@@ -14,7 +14,7 @@
 import { resolveFoliumSourceLyricsResult } from '../../vendor/lyrics-folia/match.bundle.mjs'
 import { linesOf } from './lyrics-folia.js'
 
-const EMPTY = { lrc: '', lines: [], wordLevel: false, translation: '', romaji: '', raw: {} }
+const EMPTY = { lrc: '', lines: [], wordLevel: false, translation: '', romaji: '', raw: null }
 
 /**
  * @param {unknown} raw 音源 `getLyrics` 的答复
@@ -58,6 +58,6 @@ export async function resolveSourceLyrics(raw, label) {
     translation: typeof result.translationText === 'string' ? result.translationText : '',
     romaji: typeof result.romanizationText === 'string' ? result.romanizationText : '',
     ...(result.isPureMusic === true ? { pureMusic: true } : {}),
-    raw: document === null ? {} : { ...document },
+    raw: document === null ? null : { ...document },
   }
 }

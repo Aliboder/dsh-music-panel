@@ -4,6 +4,7 @@
 
 ### 修复
 
+- 在线歌词解析不出 Folia 文档时，Host 不再下发空对象 `raw: {}`，客户端也跳过没有 `type` 的源；此前会反复打印 `[LyricParserFactory] Unknown lyric source type: undefined`，然后回退到 legacy LRC（无词曲目仍为 0 行）。
 - 在线曲目不再向 `/music/play`、`/music/playback`、`/music/position` 上报本地播放统计：这三条接口只接受曲库目录里的文件，在线曲目的 `online:<provider>:<id>` 会被 Host 判 404；播放器已改为只对本地曲目统计，DevTools 里的大片 404 随之消失。
 
 ## 0.48.0 — 2026-11-29

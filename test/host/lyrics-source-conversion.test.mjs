@@ -57,7 +57,7 @@ import { resolveSourceLyrics } from '../../src/host/services/lyrics/folia-lyrics
 {
   const resolved = await resolveSourceLyrics({ main: { format: 'bogus', text: 'x' } }, 'test')
   assert.equal(resolved.lines.length, 0)
-  assert.equal(resolved.raw.formatHint, undefined)
+  assert.equal(resolved.raw, null, '解析不出歌词时不再下发空对象，避免客户端报 Unknown lyric source type')
 }
 
 // ── 旧契约（解析好的 lines）不是上游给的形状：不能被当成歌词 ─────────────

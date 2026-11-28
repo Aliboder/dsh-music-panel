@@ -120,7 +120,9 @@ var MPLyricLoader = (function () {
     var key = keyOf(track)
     var parsed = { lyrics: [], document: null, pureMusic: false, isWordByWord: false }
     var document = null
-    if (body.raw && typeof MPFoliaLyrics !== 'undefined' && MPFoliaLyrics !== null) {
+    // 旧缓存与无词曲目可能带 {}：Folia 解析器需要明确的 source.type，空对象只会报
+    // "Unknown lyric source type"，随后仍回退 legacy，这里直接跳过。
+    if (body.raw && typeof body.raw === 'object' && typeof body.raw.type === 'string' && typeof MPFoliaLyrics !== 'undefined' && MPFoliaLyrics !== null) {
       try {
         var doc = await MPFoliaLyrics.parse(body.raw, { songId: Number(track.onlineId) || 0 })
         if (doc && Array.isArray(doc.lines) && doc.lines.length > 0) document = doc
