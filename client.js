@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.48.0"
-    var CLIENT_BUILD = "8f7859801528"
+    var CLIENT_BUILD = "e447252fb628"
 
     // ── src/client/app/runtime.js
     /**
@@ -177238,7 +177238,15 @@ window.__ModuleLoader__.load({
         return item && item.durationSec > 0 ? item.durationSec : 0
       }
 
+      /** 统计/位置接口只接受曲库目录里的本地文件；在线曲目传 online:<provider>:<id> 会被 Host 判 404。 */
+      function isLocalTrack(item) {
+        if (item === null || item === undefined) return false
+        if (item.onlineProvider) return false
+        return typeof item.path === 'string' && item.path !== '' && item.path.indexOf('online:') !== 0
+      }
+
       function recordStatsPlay(item) {
+        if (!isLocalTrack(item)) return
         try {
           postJson(API + 'play', { path: item.path }).catch(function () {})
         } catch (error) {
@@ -177249,6 +177257,10 @@ window.__ModuleLoader__.load({
       /** Flush the seconds that have not been reported yet (>= 30s only). */
       function flushListening(force) {
         if (session.preview === true) return
+        if (session.path.indexOf('online:') === 0) {
+          session.pending = 0
+          return
+        }
         if (session.path === '' || session.pending <= 0) return
         if (session.seconds < 30) {
           if (force) session.pending = 0
@@ -177264,7 +177276,7 @@ window.__ModuleLoader__.load({
       }
 
       function flushSessionPosition() {
-        if (session.path === '' || readPrefs().rememberPerTrack !== true) return
+        if (session.path === '' || session.path.indexOf('online:') === 0 || readPrefs().rememberPerTrack !== true) return
         var item = currentItem()
         if (item === null || item.path !== session.path) return
         var seconds = state.currentTime
@@ -178395,6 +178407,7 @@ window.__ModuleLoader__.load({
           if (savedSeconds > 0) whenReady(savedSeconds)
           return
         }
+        if (!isLocalTrack(item)) return
         if (readPrefs().rememberPerTrack !== true || typeof item.path !== 'string' || item.path === '') return
         getJson(API + 'position?path=' + encodeURIComponent(item.path))
           .then(function (body) {
@@ -178734,6 +178747,7 @@ window.__ModuleLoader__.load({
                 if (savedSeconds > 0) session.seek(savedSeconds)
                 return
               }
+              if (!isLocalTrack(item)) return
               if (readPrefs().rememberPerTrack !== true || typeof item.path !== 'string' || item.path === '') return
               getJson(API + 'position?path=' + encodeURIComponent(item.path))
                 .then(function (body) {
@@ -179114,7 +179128,7 @@ window.__ModuleLoader__.load({
               var resumeAt = pendingResumeSeconds
               pendingResumeSeconds = null
               api.seek(resumeAt)
-            } else if (readPrefs().rememberPerTrack === true) {
+            } else if (readPrefs().rememberPerTrack === true && isLocalTrack(item)) {
               getJson(API + 'position?path=' + encodeURIComponent(item.path))
                 .then(function (body) {
                   if (token !== loadToken) return
