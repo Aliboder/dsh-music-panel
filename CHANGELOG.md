@@ -4,6 +4,7 @@
 
 ### 在线登录
 
+- Host 登录状态机改为 Folia `providerLoginSession` 原样接管：开始串行化、轮询节拍、TTL、scanned 60 秒、瞬时失败、key 代次、失败分类与诊断都由 Folia 服务负责；插件只提供音源 auth 端口和凭据落盘。
 - 修复登录块解耦后的回归：`statusOfState` 落在 `getLoginStatus` 分支里，二维码刚出现就轮询会抛 `statusOfState is not defined`，界面显示「登录没有成功，原因不明」；状态表移回登录块，正常 801/802/803 不再被当成未知失败。
 - QQ 登录对齐 Folia：去掉登录窗的「QQ / 微信」选择器；Host 启动前先跑 Folia 的 `resolveLoginMethods()` 发现通道，桌面后端识别到 `qqmusic` 时由 `resolveQrLoginMethodId` 自动使用唯一二维码，不再强制 `mode=qq`。
 - 扫码二维码来源继续使用 Folia 音源的 `auth@1.startLogin/createQr`；修正波点/汽水的 https 二维码图：Host 先经 `/online/cover` 代理，失败再直连，不再只认 `data:` 图导致一直转圈。

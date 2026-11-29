@@ -20,7 +20,8 @@ import { createCacheWriter } from '../../services/media/cache-writer.js'
 import { omni } from '../../providers/sources/index.js'
 import { resolveLegacyStream } from '../../providers/index.js'
 import * as ND from '../../providers/navidrome.js'
-import { createLoginBridge, createQrAdapter } from '../../providers/login/bridge.js'
+import { createFoliaLoginBridge } from '../../providers/login/folia-session.js'
+import { createSourceAuthPort } from '../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../services/core/login-failure.js'
 import { kugouServiceStatus, refreshKugouAccount, restartKugouService } from '../../providers/sources/kugou-folia/status.js'
 import { createAmllClient } from '../../services/lyrics/amll.js'
@@ -432,39 +433,42 @@ export function createOnlineRoutes(deps) {
   // legacy provider store, so the rest of the plugin keeps reading one source.
   // The adapter is resolved from the registry at start time: platforms registered
   // after the routes were built (Bodian) are still found.
-  const login = createLoginBridge({
-    adapterFor: (id, kind) => {
-      const source = omni.summaries().find((entry) => entry.id === id)
-      if (source === undefined || source.capabilities?.loginQr !== true) return {}
-      return createQrAdapter({
-        sourceId: id,
-        omni,
-        mode: kind || '',
-        getSession: async () => (providerStore === undefined ? {} : await providerStore.session(id)),
-        logout: async () => {
-          if (typeof omni.logout === 'function') await omni.logout(id)
-        },
-      })
+  const loginStore = {
+    save: async (id, credentials, user) => {
+      if (providerStore !== undefined) {
+        await providerStore.setLogin(id, {
+          ...credentials,
+          ...(user !== null && user.nickname !== '' ? { nickname: user.nickname } : {}),
+        })
+      }
+      invalidateProviderCaches(id)
+      // A sign-in is the best moment to read the account; the client does not
+      // wait for it, and the snapshot is shown on the next providers read.
+      if (accountReads !== undefined) void accountReads.read(id, 'sign-in')
     },
-    store: {
-      save: async (id, credentials, user) => {
-        if (providerStore !== undefined) {
-          await providerStore.setLogin(id, {
-            ...credentials,
-            ...(user !== null && user.nickname !== '' ? { nickname: user.nickname } : {}),
-          })
-        }
-        invalidateProviderCaches(id)
-        // A sign-in is the best moment to read the account; the client does not
-        // wait for it, and the snapshot is shown on the next providers read.
-        if (accountReads !== undefined) void accountReads.read(id, 'sign-in')
-      },
-      clear: async (id) => {
-        if (providerStore !== undefined) await providerStore.clear(id)
-        if (accountReads !== undefined) await accountReads.signOut(id)
-        invalidateProviderCaches(id)
-      },
+    clear: async (id) => {
+      if (providerStore !== undefined) await providerStore.clear(id)
+      if (accountReads !== undefined) await accountReads.signOut(id)
+      invalidateProviderCaches(id)
     },
+  }
+  // Folia 的会话控制器负责开始/轮询/TTL/取消；插件只提供音源 auth 端口和落盘。
+  const login = createFoliaLoginBridge({
+    auth: createSourceAuthPort({
+      omni,
+      getSession: async (id) => (providerStore === undefined ? {} : await providerStore.session(id)),
+    }),
+    store: loginStore,
+    onConfirmed: async ({ providerId }) => {
+      let user = null
+      try { user = await omni.profile(providerId) } catch { user = null }
+      await loginStore.save(providerId, {}, user)
+      return true
+    },
+    logout: async (id) => {
+      if (typeof omni.logout === 'function') await omni.logout(id)
+    },
+    log: () => {},
   })
 
   /**

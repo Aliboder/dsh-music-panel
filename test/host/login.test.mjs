@@ -397,6 +397,45 @@ console.log('login.test.mjs ok')
   assert.match(dialogs, /mode: props\.layer\.props\.mode \|\| ''/, 'no forced qq mode reaches the source')
 }
 
+// ── Folia providerLoginSession bridge ──────────────────────────────────────
+
+{
+  const { createFoliaLoginBridge } = await import('../../src/host/providers/login/folia-session.js')
+  const bridge = createFoliaLoginBridge({
+    auth: {
+      resolveLoginMethods: async () => [],
+      startLogin: async () => ({ key: 'qr-key', imageUrl: 'data:image/png;base64,qq' }),
+      checkLogin: async () => ({ state: 'waiting' }),
+      cancelLogin: async () => {},
+      confirmsLoginInBrowser: () => false,
+      opensLoginPageItself: () => false,
+      openLoginPage: async () => {},
+      getLoginTtlMs: () => null,
+      getLoginTexts: () => null,
+      getLoginLocalService: () => null,
+      getLoginDiagnostics: async () => [],
+      canRunLoginSelfCheck: () => false,
+      runLoginSelfCheck: async () => null,
+      getProviderCapabilities: () => ({ auth: true }),
+      checksAfterLogin: () => false,
+      checkAfterLogin: async () => null,
+      hasSetup: () => false,
+      getSetup: async () => null,
+      runSetupAction: async () => null,
+      dropRequestLimits: () => {},
+    },
+    store: { save: async () => {}, clear: async () => {} },
+    onConfirmed: async () => true,
+  })
+  const started = await bridge.start('qq', '')
+  assert.equal(started.status, 'pending')
+  assert.equal(started.imageDataUrl, 'data:image/png;base64,qq')
+  assert.equal(started.key, '1')
+  const polled = await bridge.poll('qq')
+  assert.equal(polled.status, 'pending')
+  await bridge.cancel('qq', started.key)
+}
+
 // Folia-shaped account session view over the host state machine.
 {
   const pending = accountSessionOf({
