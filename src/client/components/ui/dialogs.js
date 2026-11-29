@@ -501,7 +501,7 @@ function LoginDialog(props) {
   var selectedPair = useState(initial)
   var provider = selectedPair[0]
   var setProvider = selectedPair[1]
-  var runPair = useState({ mode: props.layer.props.mode || 'qq', seq: 0 })
+  var runPair = useState({ mode: props.layer.props.mode || '', seq: 0 })
   var run = runPair[0]
   var setRun = runPair[1]
   var qrPair = useState(null)
@@ -577,7 +577,7 @@ function LoginDialog(props) {
     finishedRef.current = false
     expiresAtRef.current = 0
     scannedAtRef.current = 0
-    setRun({ mode: 'qq', seq: run.seq + 1 })
+    setRun({ mode: '', seq: run.seq + 1 })
   }
 
   function cancel(key) {
@@ -855,28 +855,8 @@ function LoginDialog(props) {
         { className: 'mp-login-view' },
         h('div', { className: 'mp-login-view-title' }, loginTitleText),
         h('div', { className: 'mp-login-view-sub' }, loginNoteText),
-        provider === 'qq'
-          ? h(
-              'div',
-              { className: 'mp-login-methods', role: 'group', 'aria-label': t('online.loginMethods') },
-              [
-                { value: 'qq', label: t('online.loginQq') },
-                { value: 'wx', label: t('online.loginWechat') },
-              ].map(function (method) {
-                return h(
-                  KitPill,
-                  {
-                    key: method.value,
-                    active: (run.mode === 'wx' ? 'wx' : 'qq') === method.value,
-                    onClick: function () {
-                      retry(method.value)
-                    },
-                  },
-                  method.label,
-                )
-              }),
-            )
-          : null,
+        // Folia 的 QQ 桌面后端只给一种扫码通道（QQ 音乐 App 扫码），登录窗口不显示 QQ/微信选择器；
+        // 具体选哪条通道由 Folia 的 resolveQrLoginMethodId 决定，客户端不传 mode。
         h(
           'div',
           { className: 'mp-login-qr-shell' },

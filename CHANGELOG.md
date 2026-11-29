@@ -4,6 +4,8 @@
 
 ### 在线登录
 
+- 修复登录块解耦后的回归：`statusOfState` 落在 `getLoginStatus` 分支里，二维码刚出现就轮询会抛 `statusOfState is not defined`，界面显示「登录没有成功，原因不明」；状态表移回登录块，正常 801/802/803 不再被当成未知失败。
+- QQ 登录对齐 Folia：去掉登录窗的「QQ / 微信」选择器；Host 启动前先跑 Folia 的 `resolveLoginMethods()` 发现通道，桌面后端识别到 `qqmusic` 时由 `resolveQrLoginMethodId` 自动使用唯一二维码，不再强制 `mode=qq`。
 - 扫码二维码来源继续使用 Folia 音源的 `auth@1.startLogin/createQr`；修正波点/汽水的 https 二维码图：Host 先经 `/online/cover` 代理，失败再直连，不再只认 `data:` 图导致一直转圈。
 - 接回 Folia 的 `getLoginTtlMs`：QQ 175 秒、波点/汽水 300 秒的二维码寿命现在会变成客户端和 Host 的绝对过期时间。
 - QQ 的「QQ / 微信」登录方式现在会传进 Folia 的 `startLogin(methodId)`；此前模式切换只影响界面，实际仍按默认方式要码。

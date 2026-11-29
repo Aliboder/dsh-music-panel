@@ -345,12 +345,17 @@ console.log('login.test.mjs ok')
 {
   const { createFoliaSource } = await import('../../src/host/providers/sources/folia-bridge/bridge.js')
   let seenMode = ''
+  let resolvedMethods = false
   const source = createFoliaSource({
     sourceId: 'demo',
     texts: {},
     definition: {
       capabilities: {
         'auth@1': {
+          async resolveLoginMethods() {
+            resolvedMethods = true
+            return []
+          },
           async startLogin(mode) {
             seenMode = mode
             return 'qr-key'
@@ -377,14 +382,19 @@ console.log('login.test.mjs ok')
   assert.equal(started.url, 'https://example.com/qr.png', 'the image URL is kept for the client proxy')
   assert.equal(started.imageDataUrl, '')
   assert.equal(seenMode, 'wx', 'Folia login methods are forwarded to the source')
+  assert.equal(resolvedMethods, true, 'the channel discovery runs before starting a QR')
   assert.ok(started.expiresAt >= before + 300000, 'the provider TTL becomes an absolute expiry')
   assert.equal(await source.cancelLogin('qr-key'), true, 'Folia cancelLogin is forwarded')
+  const waiting = await source.loginStatus('qr-key')
+  assert.equal(waiting.status, 'waiting', 'a normal QR poll maps through the login state table')
 }
 
 {
   const dialogs = readFileSync(join(ROOT, 'src/client/components/ui/dialogs.js'), 'utf8')
   assert.match(dialogs, /qr\.imageDataUrl \|\| API \+ 'online\/cover\?provider='/, 'https QR images go through the host proxy')
   assert.match(dialogs, /qr\.url/, 'the raw URL is available as a fallback')
+  assert.doesNotMatch(dialogs, /mp-login-methods/, 'QQ no longer shows a QQ/WeChat selector')
+  assert.match(dialogs, /mode: props\.layer\.props\.mode \|\| ''/, 'no forced qq mode reaches the source')
 }
 
 // Folia-shaped account session view over the host state machine.

@@ -44,7 +44,7 @@ export function credentialsOf(result) {
  * }} options
  */
 export function createQrAdapter(options) {
-  const mode = options.mode ?? 'qq'
+  const mode = options.mode ?? ''
   return {
     mode,
     async start() {

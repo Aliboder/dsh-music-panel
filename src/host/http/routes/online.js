@@ -439,7 +439,7 @@ export function createOnlineRoutes(deps) {
       return createQrAdapter({
         sourceId: id,
         omni,
-        mode: kind || 'qq',
+        mode: kind || '',
         getSession: async () => (providerStore === undefined ? {} : await providerStore.session(id)),
         logout: async () => {
           if (typeof omni.logout === 'function') await omni.logout(id)
@@ -1456,7 +1456,7 @@ export function createOnlineRoutes(deps) {
           return fail(res, 400, 'BAD_PROVIDER', '未知平台')
         }
         try {
-          const mode = String(body?.mode || 'qq')
+          const mode = String(body?.mode || '')
           const snapshot = await login.start(provider, mode)
           if (snapshot.status === 'error') {
             const failure = loginFailureOf('start', {

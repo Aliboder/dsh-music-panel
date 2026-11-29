@@ -444,7 +444,6 @@ export function createFoliaSource(options) {
 
   // ── 登录与账号 ─────────────────────────────────────────────────────────
   if (hasMethod(auth, 'getLoginStatus')) {
-    const statusOfState = { expired: 'expired', waiting: 'waiting', scanned: 'scanned', confirmed: 'success', error: 'failed' }
     source.profile = async () => {
       try {
         const user = rememberAccount(await auth.getLoginStatus())
@@ -471,8 +470,14 @@ export function createFoliaSource(options) {
     }
   }
   if (declared.loginQr) {
+      const statusOfState = { expired: 'expired', waiting: 'waiting', scanned: 'scanned', confirmed: 'success', error: 'failed' }
       source.loginStart = async (_ctx, methodId) => {
         try {
+          // Folia 的登录窗启动前先 resolveLoginMethods：QQ 桌面后端据此发现 `qqmusic`
+          // 通道并收起 QQ/微信选择器；不调用它，declaredChannels 永远是 null，会落回 qq。
+          if (typeof auth.resolveLoginMethods === 'function') {
+            try { await auth.resolveLoginMethods() } catch { /* 探测失败就沿用硬编码默认通道 */ }
+          }
           const key = await auth.startLogin(methodId)
           const image = await auth.createQr(key)
           const value = String(image ?? '')
