@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.48.0"
-    var CLIENT_BUILD = "7d0e3eb1de78"
+    var CLIENT_BUILD = "79636e31ae0f"
 
     // ── src/client/app/runtime.js
     /**
@@ -194337,7 +194337,7 @@ window.__ModuleLoader__.load({
         kind: 'G',
         message: error || (status === 'expired' ? t('online.statusexpired') : t('online.statusfailed')),
       } : null
-      var foliaPhase = signedIn ? 'confirmed' : status === 'success' ? 'confirmed' : status === 'scanned' ? 'scanned' : foliaFailed ? 'failed' : 'code'
+      var foliaPhase = signedIn ? 'confirmed' : status === 'success' ? 'confirmed' : status === 'scanned' ? 'scanned' : foliaFailed ? 'failed' : 'waiting'
       var foliaCode = qr ? (qr.imageDataUrl || (qr.url ? API + 'online/cover?provider=' + encodeURIComponent(provider) + '&url=' + encodeURIComponent(qr.url) : '')) : ''
       var foliaActions = []
       if (signedIn) {

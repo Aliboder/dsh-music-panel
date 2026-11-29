@@ -958,7 +958,7 @@ function LoginDialog(props) {
     kind: 'G',
     message: error || (status === 'expired' ? t('online.statusexpired') : t('online.statusfailed')),
   } : null
-  var foliaPhase = signedIn ? 'confirmed' : status === 'success' ? 'confirmed' : status === 'scanned' ? 'scanned' : foliaFailed ? 'failed' : 'code'
+  var foliaPhase = signedIn ? 'confirmed' : status === 'success' ? 'confirmed' : status === 'scanned' ? 'scanned' : foliaFailed ? 'failed' : 'waiting'
   var foliaCode = qr ? (qr.imageDataUrl || (qr.url ? API + 'online/cover?provider=' + encodeURIComponent(provider) + '&url=' + encodeURIComponent(qr.url) : '')) : ''
   var foliaActions = []
   if (signedIn) {
