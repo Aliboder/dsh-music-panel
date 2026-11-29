@@ -416,11 +416,39 @@ function p3SelectTrack(list, track, additive) {
   selectTrackIn(list || [], track, additive === true)
 }
 
+/**
+ * 正在浏览的播放列表（歌单页）的定位信息；不在歌单页时返回 null。
+ * 只记歌单页，因为「定位歌曲」要回到用户实际选择的那张歌单，而不是最近播放。
+ */
+function p3ActivePlaylistContext() {
+  var route = p3RouteStore.get()
+  if (!route || route.page !== 'playlist') return null
+  if (route.source === 'local') {
+    var local = playlistById(route.param)
+    if (!local) return null
+    return p3PlaylistDescriptor(local, '')
+  }
+  var collection = p3Collection.get().playlist
+  var store = onlineStore.get()
+  var id = String((collection && collection.id) || store.playlistId || route.param || '')
+  if (id === '') return null
+  var name = String((collection && collection.name) || store.playlistName || '')
+  return p3PlaylistDescriptor({ id: id, name: name }, route.source)
+}
+
 function p3PlayList(list, index) {
   if (!list || list.length === 0) return
   var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
-  player.playList(list, at)
-  if (list[at] && list[at].onlineProvider) rememberOnline(list[at])
+  // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
+  // 队列/播放状态会原样保存这个字段，重启后也能定位。
+  var context = p3ActivePlaylistContext()
+  var queue = context === null
+    ? list
+    : list.map(function (item) {
+        return item && typeof item === 'object' ? Object.assign({}, item, { sourcePlaylist: context }) : item
+      })
+  player.playList(queue, at)
+  if (queue[at] && queue[at].onlineProvider) rememberOnline(queue[at])
 }
 
 function p3PlayTrack(list, track) {

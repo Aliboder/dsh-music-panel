@@ -463,7 +463,7 @@ var mseFallbackToken = -1
   }
 
   function playbackTrackSnapshot(track) {
-    return {
+    var snapshot = {
       path: track.path,
       title: trackTitleOf(track),
       artist: trackArtistOf(track),
@@ -481,6 +481,9 @@ var mseFallbackToken = -1
       // The artist page opens on catalog ids; a restored queue must keep them too.
       artistsDetail: Array.isArray(track.artistsDetail) ? track.artistsDetail : [],
     }
+    // 来源歌单跟着队列持久化：重启后「定位歌曲」仍能回到那张歌单。
+    if (track.sourcePlaylist && typeof track.sourcePlaylist === 'object') snapshot.sourcePlaylist = track.sourcePlaylist
+    return snapshot
   }
 
   function savePlaybackState() {
@@ -585,12 +588,17 @@ var mseFallbackToken = -1
         onlineId: entry.onlineId,
         qualityHint: entry.qualityHint || '',
         artistsDetail: Array.isArray(entry.artistsDetail) ? entry.artistsDetail : [],
+        ...(entry.sourcePlaylist && typeof entry.sourcePlaylist === 'object' ? { sourcePlaylist: entry.sourcePlaylist } : {}),
         sampleRate: 0,
         size: 0,
         mtime: 0,
       }
     }
-    return byPath[entry.path] || null
+    var local = byPath[entry.path] || null
+    if (local !== null && entry.sourcePlaylist && typeof entry.sourcePlaylist === 'object') {
+      return Object.assign({}, local, { sourcePlaylist: entry.sourcePlaylist })
+    }
+    return local
   }
 
   function restorePlayback(saved, tracks) {

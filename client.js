@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.48.0"
-    var CLIENT_BUILD = "0fde1969b9de"
+    var CLIENT_BUILD = "d933f0a9a2d5"
 
     // ── src/client/app/runtime.js
     /**
@@ -9277,6 +9277,7 @@ window.__ModuleLoader__.load({
         'p3.clearQueue': '清空队列',
         'p3.clearQueueConfirm': '清空整个播放队列并停止播放？',
         'p3.playMode': '播放顺序',
+        'p3.locateNotInPlaylist': '没有在列表中定位到这首歌',
         'p3.desc': '降序',
         'p3.goSongs': '去歌曲页',
         'p3.hotSongs': '热门歌曲',
@@ -10428,6 +10429,7 @@ window.__ModuleLoader__.load({
         'p3.clearQueue': 'Clear queue',
         'p3.clearQueueConfirm': 'Clear the whole queue and stop playback?',
         'p3.playMode': 'Play order',
+        'p3.locateNotInPlaylist': 'Could not find this track in the list',
         'p3.desc': 'Descending',
         'p3.goSongs': 'Go to songs',
         'p3.hotSongs': 'Popular songs',
@@ -177313,7 +177315,7 @@ window.__ModuleLoader__.load({
       }
 
       function playbackTrackSnapshot(track) {
-        return {
+        var snapshot = {
           path: track.path,
           title: trackTitleOf(track),
           artist: trackArtistOf(track),
@@ -177331,6 +177333,9 @@ window.__ModuleLoader__.load({
           // The artist page opens on catalog ids; a restored queue must keep them too.
           artistsDetail: Array.isArray(track.artistsDetail) ? track.artistsDetail : [],
         }
+        // 来源歌单跟着队列持久化：重启后「定位歌曲」仍能回到那张歌单。
+        if (track.sourcePlaylist && typeof track.sourcePlaylist === 'object') snapshot.sourcePlaylist = track.sourcePlaylist
+        return snapshot
       }
 
       function savePlaybackState() {
@@ -177435,12 +177440,17 @@ window.__ModuleLoader__.load({
             onlineId: entry.onlineId,
             qualityHint: entry.qualityHint || '',
             artistsDetail: Array.isArray(entry.artistsDetail) ? entry.artistsDetail : [],
+            ...(entry.sourcePlaylist && typeof entry.sourcePlaylist === 'object' ? { sourcePlaylist: entry.sourcePlaylist } : {}),
             sampleRate: 0,
             size: 0,
             mtime: 0,
           }
         }
-        return byPath[entry.path] || null
+        var local = byPath[entry.path] || null
+        if (local !== null && entry.sourcePlaylist && typeof entry.sourcePlaylist === 'object') {
+          return Object.assign({}, local, { sourcePlaylist: entry.sourcePlaylist })
+        }
+        return local
       }
 
       function restorePlayback(saved, tracks) {
@@ -195441,11 +195451,39 @@ window.__ModuleLoader__.load({
       selectTrackIn(list || [], track, additive === true)
     }
 
+    /**
+     * 正在浏览的播放列表（歌单页）的定位信息；不在歌单页时返回 null。
+     * 只记歌单页，因为「定位歌曲」要回到用户实际选择的那张歌单，而不是最近播放。
+     */
+    function p3ActivePlaylistContext() {
+      var route = p3RouteStore.get()
+      if (!route || route.page !== 'playlist') return null
+      if (route.source === 'local') {
+        var local = playlistById(route.param)
+        if (!local) return null
+        return p3PlaylistDescriptor(local, '')
+      }
+      var collection = p3Collection.get().playlist
+      var store = onlineStore.get()
+      var id = String((collection && collection.id) || store.playlistId || route.param || '')
+      if (id === '') return null
+      var name = String((collection && collection.name) || store.playlistName || '')
+      return p3PlaylistDescriptor({ id: id, name: name }, route.source)
+    }
+
     function p3PlayList(list, index) {
       if (!list || list.length === 0) return
       var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
-      player.playList(list, at)
-      if (list[at] && list[at].onlineProvider) rememberOnline(list[at])
+      // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
+      // 队列/播放状态会原样保存这个字段，重启后也能定位。
+      var context = p3ActivePlaylistContext()
+      var queue = context === null
+        ? list
+        : list.map(function (item) {
+            return item && typeof item === 'object' ? Object.assign({}, item, { sourcePlaylist: context }) : item
+          })
+      player.playList(queue, at)
+      if (queue[at] && queue[at].onlineProvider) rememberOnline(queue[at])
     }
 
     function p3PlayTrack(list, track) {
@@ -198665,24 +198703,47 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function p3LocateRow(path, attempt) {
+      var rows = Array.prototype.slice.call(document.querySelectorAll('.mpv3-row'))
+      var row = null
+      for (var i = 0; i < rows.length; i += 1) {
+        if (rows[i].dataset && rows[i].dataset.path === path) { row = rows[i]; break }
+      }
+      if (row !== null) {
+        row.scrollIntoView({ block: 'center' })
+        row.classList.add('is-located')
+        window.setTimeout(function () { row.classList.remove('is-located') }, 1400)
+        return
+      }
+      // 在线歌单加载需要请求，等页面把行渲染出来再定位；最多等约 4 秒。
+      if (attempt < 40) {
+        window.setTimeout(function () { p3LocateRow(path, attempt + 1) }, 100)
+        return
+      }
+      showToast(t('p3.locateNotInPlaylist'))
+    }
+
     function p3LocateCurrent(snap) {
       var current = snap.queue[snap.index] || null
       if (!current) { showToast(t('page.noTrack')); return }
+      // 从歌单页开始播放时，歌曲带着来源歌单：定位回那张歌单，而不是最近播放。
+      var context = current.sourcePlaylist
+      if (context && typeof context === 'object' && String(context.id || '') !== '') {
+        var provider = context.source === 'local' ? '' : String(context.provider || '')
+        var targetSource = provider || 'local'
+        var route = p3RouteStore.get()
+        var same = route.page === 'playlist' &&
+          String(route.param || '') === String(context.param || context.id) &&
+          String(route.source || '') === targetSource
+        if (!same) p3OpenPlaylist(context, provider)
+        p3LocateRow(current.path, 0)
+        return
+      }
+      // 没有来源歌单（例如从最近播放、搜索或手动队列开始）：保留原来的回退逻辑。
       var source = current.onlineProvider || 'local'
       if (source !== p3BrowseStore.get().source) p3SwitchSource(source)
       p3SelectBrowseTab(current.onlineProvider ? 'recent' : 'songs')
-      window.setTimeout(function () {
-        var rows = Array.prototype.slice.call(document.querySelectorAll('.mpv3-row'))
-        var row = null
-        for (var i = 0; i < rows.length; i += 1) {
-          if (rows[i].dataset && rows[i].dataset.path === current.path) { row = rows[i]; break }
-        }
-        if (row) {
-          row.scrollIntoView({ block: 'center' })
-          row.classList.add('is-located')
-          window.setTimeout(function () { row.classList.remove('is-located') }, 1400)
-        }
-      }, 80)
+      p3LocateRow(current.path, 0)
     }
 
     function P3Shell() {

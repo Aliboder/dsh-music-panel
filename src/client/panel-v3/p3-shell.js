@@ -946,24 +946,47 @@ function P3Queue(props) {
   )
 }
 
+function p3LocateRow(path, attempt) {
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.mpv3-row'))
+  var row = null
+  for (var i = 0; i < rows.length; i += 1) {
+    if (rows[i].dataset && rows[i].dataset.path === path) { row = rows[i]; break }
+  }
+  if (row !== null) {
+    row.scrollIntoView({ block: 'center' })
+    row.classList.add('is-located')
+    window.setTimeout(function () { row.classList.remove('is-located') }, 1400)
+    return
+  }
+  // 在线歌单加载需要请求，等页面把行渲染出来再定位；最多等约 4 秒。
+  if (attempt < 40) {
+    window.setTimeout(function () { p3LocateRow(path, attempt + 1) }, 100)
+    return
+  }
+  showToast(t('p3.locateNotInPlaylist'))
+}
+
 function p3LocateCurrent(snap) {
   var current = snap.queue[snap.index] || null
   if (!current) { showToast(t('page.noTrack')); return }
+  // 从歌单页开始播放时，歌曲带着来源歌单：定位回那张歌单，而不是最近播放。
+  var context = current.sourcePlaylist
+  if (context && typeof context === 'object' && String(context.id || '') !== '') {
+    var provider = context.source === 'local' ? '' : String(context.provider || '')
+    var targetSource = provider || 'local'
+    var route = p3RouteStore.get()
+    var same = route.page === 'playlist' &&
+      String(route.param || '') === String(context.param || context.id) &&
+      String(route.source || '') === targetSource
+    if (!same) p3OpenPlaylist(context, provider)
+    p3LocateRow(current.path, 0)
+    return
+  }
+  // 没有来源歌单（例如从最近播放、搜索或手动队列开始）：保留原来的回退逻辑。
   var source = current.onlineProvider || 'local'
   if (source !== p3BrowseStore.get().source) p3SwitchSource(source)
   p3SelectBrowseTab(current.onlineProvider ? 'recent' : 'songs')
-  window.setTimeout(function () {
-    var rows = Array.prototype.slice.call(document.querySelectorAll('.mpv3-row'))
-    var row = null
-    for (var i = 0; i < rows.length; i += 1) {
-      if (rows[i].dataset && rows[i].dataset.path === current.path) { row = rows[i]; break }
-    }
-    if (row) {
-      row.scrollIntoView({ block: 'center' })
-      row.classList.add('is-located')
-      window.setTimeout(function () { row.classList.remove('is-located') }, 1400)
-    }
-  }, 80)
+  p3LocateRow(current.path, 0)
 }
 
 function P3Shell() {
