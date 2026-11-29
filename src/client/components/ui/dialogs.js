@@ -760,66 +760,91 @@ function LoginDialog(props) {
           ? t('online.loginNoteKugou')
           : t('online.qrDesc', { provider: providerLabel })
 
-  var folia = typeof MPFoliaLogin !== 'undefined' && MPFoliaLogin !== null && typeof MPFoliaLogin.LoginPanel === 'function'
-  useEffect(function () {
-    if (!folia) return undefined
-    var style = document.createElement('style')
-    style.dataset.loginFolia = '1'
-    style.textContent = String(MPFoliaLogin.css || '')
-    document.head.appendChild(style)
-    return function () { style.remove() }
-  }, [folia])
-  var foliaRows = providers.map(function (id) {
+  function loginProviderState(id) {
     var info = (onlineState.providers || {})[id] || {}
-    return {
-      providerId: id,
-      displayName: sourceLabelOf(id),
-      availability: { configured: true },
-      requiresAccount: true,
-      status: info.loggedIn === true ? 'authenticated' : 'anonymous',
-      user: info.loggedIn === true && info.nickname ? { nickname: info.nickname, avatarUrl: info.avatarUrl || '' } : null,
-    }
-  })
-  var foliaFailed = failed
-  var foliaFailure = foliaFailed ? {
-    kind: 'G',
-    message: error || (status === 'expired' ? t('online.statusexpired') : t('online.statusfailed')),
-  } : null
-  var foliaPhase = signedIn ? 'confirmed' : status === 'success' ? 'confirmed' : status === 'scanned' ? 'scanned' : foliaFailed ? 'failed' : 'waiting'
-  var foliaCode = qr ? (qr.imageDataUrl || (qr.url ? API + 'online/cover?provider=' + encodeURIComponent(provider) + '&url=' + encodeURIComponent(qr.url) : '')) : ''
-  var foliaActions = []
-  if (signedIn) {
-    foliaActions.push({ label: t('online.syncAccount'), onClick: syncAccount })
-    foliaActions.push({ label: t('online.logout'), onClick: function () { void logoutProvider(provider) } })
-  } else if (foliaFailed) {
-    foliaActions.push({ label: t('online.qrRefresh'), primary: true, onClick: function () { retry(run.mode) } })
-  } else {
-    foliaActions.push({ label: t('online.qrRefresh'), onClick: function () { retry(run.mode) } })
+    if (info.loggedIn === true) return info.nickname ? t('online.loggedInAs', { name: info.nickname }) : t('online.loggedIn')
+    return t('online.loggedOut')
   }
-  if (folia) {
+  function loginProviderItem(id) {
+    var info = (onlineState.providers || {})[id] || {}
+    var active = id === provider
     return h(
-      KitModal,
-      { title: t('online.loginWindowTitle'), className: 'mp-login-window is-folia', onClose: close },
-      h('div', { className: 'mp-login mp-login-folia' },
-        h(MPFoliaLogin.LoginPanel, {
-          rows: foliaRows,
-          providerId: provider,
-          phase: foliaPhase,
-          codeImage: foliaCode,
-          failure: foliaFailure,
-          lead: signedIn ? 'account' : 'sign-in',
-          headline: signedIn ? providerLabel + ' · ' + t('online.loggedIn') : statusLabel,
-          note: signedIn ? '' : loginNoteText,
-          actions: foliaActions,
-          onChoose: selectProvider,
-          onRefresh: function () { retry(run.mode) },
-          refreshLabel: t('online.qrRefresh'),
-          pendingText: t('online.statuswaiting'),
-        }),
+      'button',
+      {
+        key: 'provider-' + id,
+        type: 'button',
+        role: 'option',
+        'aria-selected': active,
+        className: cx('mp-login-pro-item', active && 'is-on', info.loggedIn === true && 'is-signed'),
+        onClick: function () { selectProvider(id) },
+      },
+      h('span', { className: 'mp-login-pro-item-logo' }, providerLogo(id, 30)),
+      h('span', { className: 'mp-login-pro-item-copy' },
+        h('strong', null, sourceLabelOf(id)),
+        h('small', null, info.loggedIn === true ? loginProviderState(id) : t('online.loggedOut')),
       ),
+      info.loggedIn === true ? h('i', { className: 'mp-login-pro-item-dot', 'aria-hidden': 'true' }) : null,
     )
   }
-  return null
+  var qrSrc = qr ? (qr.imageDataUrl || (qr.url ? API + 'online/cover?provider=' + encodeURIComponent(provider) + '&url=' + encodeURIComponent(qr.url) : '')) : ''
+  var signedUser = providerInfo || {}
+  var accountSrc = signedUser.avatarUrl ? API + 'online/cover?url=' + encodeURIComponent(signedUser.avatarUrl) : ''
+  var foliaBody = signedIn
+    ? h('div', { className: 'mp-login-pro-account' },
+        h('div', { className: 'mp-login-pro-avatar' },
+          accountSrc ? h('img', { src: accountSrc, alt: '' }) : providerLogo(provider, 56),
+          h('i', { className: 'mp-login-pro-avatar-dot', 'aria-hidden': 'true' }),
+        ),
+        h('h3', null, signedUser.nickname || providerLabel),
+        h('p', null, t('online.loggedInAs', { name: signedUser.nickname || providerLabel })),
+        h('div', { className: 'mp-login-pro-account-actions' },
+          h(Button, { variant: 'primary', icon: 'refresh', onClick: syncAccount }, t('online.syncAccount')),
+          h(Button, { variant: 'ghost', onClick: function () { void logoutProvider(provider) } }, t('online.logout')),
+        ),
+      )
+    : h('div', { className: 'mp-login-pro-scan' },
+        h('div', { className: cx('mp-login-pro-qr', status === 'scanned' && 'is-scanned') },
+          qrSrc
+            ? h('img', { src: qrSrc, alt: '', onError: function (event) { var img = event.currentTarget; if (img && img.getAttribute('data-direct') !== '1' && qr && qr.url) { img.setAttribute('data-direct', '1'); img.src = qr.url } } })
+            : h('div', { className: 'mp-login-pro-qr-loading' }, h('span', { className: 'mp-login-spinner' }), h('span', null, t('online.qrLoading'))),
+          h('span', { className: 'mp-login-pro-qr-corner tl' }), h('span', { className: 'mp-login-pro-qr-corner tr' }),
+          h('span', { className: 'mp-login-pro-qr-corner bl' }), h('span', { className: 'mp-login-pro-qr-corner br' }),
+        ),
+        h('div', { className: cx('mp-login-pro-status', status === 'scanned' && 'is-scanned', failed && 'is-error') },
+          h('i', { 'aria-hidden': 'true' }), h('span', null, statusLabel),
+        ),
+        h('p', { className: 'mp-login-pro-note' }, loginNoteText),
+        error !== '' ? h('div', { className: 'mp-login-pro-error', role: 'alert' }, error) : null,
+        h('div', { className: 'mp-login-pro-actions' },
+          h(Button, { variant: 'primary', icon: 'refresh', onClick: function () { retry(run.mode) } }, t('online.qrRefresh')),
+          h(Button, { variant: 'ghost', onClick: close }, t('online.close')),
+        ),
+      )
+  return h(
+    KitModal,
+    { title: '', className: 'mp-login-window is-pro', onClose: close },
+    h('div', { className: 'mp-login-pro' },
+      h('aside', { className: 'mp-login-pro-rail' },
+        h('div', { className: 'mp-login-pro-brand' },
+          h('span', { className: 'mp-login-pro-brand-mark' }, providerLogo(provider, 24)),
+          h('span', null, h('strong', null, t('online.loginWindowTitle')), h('small', null, t('online.loginBrandNote'))),
+        ),
+        h('div', { className: 'mp-login-pro-list', role: 'listbox', 'aria-label': t('online.loginAccounts') }, providers.map(loginProviderItem)),
+        h('div', { className: 'mp-login-pro-secure' }, h('span', { className: 'mp-login-pro-secure-dot', 'aria-hidden': 'true' }), t('online.loginSecureNote')),
+      ),
+      h('section', { className: 'mp-login-pro-main' },
+        h('header', { className: 'mp-login-pro-head' },
+          h('span', { className: 'mp-login-pro-head-logo' }, providerLogo(provider, 42)),
+          h('div', { className: 'mp-login-pro-head-copy' },
+            h('h2', null, signedIn ? (signedUser.nickname || providerLabel) : loginTitleText),
+            h('p', null, signedIn ? t('online.loginAccountSub') : t('online.loginScanSub', { provider: providerLabel })),
+          ),
+          signedIn ? h('span', { className: 'mp-login-pro-badge is-on' }, t('online.loggedIn')) : null,
+        ),
+        foliaBody,
+      ),
+    ),
+  )
 }
 
 var TAG_FIELDS = [

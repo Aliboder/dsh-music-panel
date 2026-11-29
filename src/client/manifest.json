@@ -93,7 +93,6 @@
     "src/client/components/ui/now-playing/editor.js",
     "src/client/components/ui/now-playing/index.js",
     "src/client/components/ui/settings.js",
-    "src/folia-build/login-panel.bundle.js",
     "src/client/components/ui/dialogs.js",
     "src/client/components/ui/details.js",
     "src/client/components/ui/online-refresh-notice.js",
