@@ -732,7 +732,15 @@ function P3Queue(props) {
   var dragFrom = useRef(null)
   var listRef = useRef(null)
   var currentRowRef = useRef(null)
+  var clearPair = useState(false)
+  var clearArmed = clearPair[0]
+  var setClearArmed = clearPair[1]
   var current = snap.queue[snap.index] || null
+
+  // 关闭队列时收起二次确认，下次打开从干净状态开始。
+  useEffect(function () {
+    if (!props.open) setClearArmed(false)
+  }, [props.open])
 
   // Opening the queue brings the playing row into view (the row before it goes to the top,
   // Folia's alignment). It runs on open only: a row the reader just clicked is already on
@@ -885,16 +893,37 @@ function P3Queue(props) {
       h('strong', null, t('page.queue')),
       h('span', null, snap.queue.length + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
       h('span', { className: 'mpv3-grow' }),
-      snap.queue.length > 0 ? h(IconButton, { icon: 'trash', size: 15, title: t('p3.clearQueue'), onClick: function () {
-        pushLayer('confirm', {
-          title: t('p3.clearQueue'),
-          text: t('p3.clearQueueConfirm'),
-          onConfirm: function () { player.clearQueue(); props.onClose() },
-        })
-      } }) : null,
+      snap.queue.length > 0 ? h(IconButton, {
+        icon: 'trash',
+        size: 15,
+        className: 'mpv3-queue-clear',
+        title: t('p3.clearQueue'),
+        onClick: function () { setClearArmed(true) },
+      }) : null,
+      h(IconButton, {
+        icon: playModeIcon(playModeOf(snap)),
+        size: 15,
+        className: 'mpv3-queue-mode',
+        active: playModeOf(snap) !== 'sequence',
+        title: t('p3.playMode') + ': ' + playModeLabel(playModeOf(snap)),
+        onClick: function () { cyclePlayMode(snap) },
+      }),
       h(IconButton, { icon: 'target', size: 15, title: t('page.locateCurrent'), onClick: function () { props.onLocate() } }),
       h(IconButton, { icon: 'x', size: 15, title: t('page.close'), onClick: props.onClose }),
     ),
+    clearArmed
+      ? h('div', { className: 'mpv3-queue-confirm', role: 'alertdialog', 'aria-label': t('p3.clearQueue') },
+          h('p', { className: 'mpv3-queue-confirm-text' }, t('p3.clearQueueConfirm')),
+          h('div', { className: 'mpv3-queue-confirm-actions' },
+            h(Button, { variant: 'ghost', onClick: function () { setClearArmed(false) } }, t('page.cancel')),
+            h(Button, { variant: 'primary', onClick: function () {
+              setClearArmed(false)
+              player.clearQueue()
+              props.onClose()
+            } }, t('page.done')),
+          ),
+        )
+      : null,
     h('div', { className: 'mpv3-queue-list', ref: listRef },
       // The whole queue, in play order, the playing row marked where it stands — the list
       // used to drop everything before the current track, so nothing already played was left.
