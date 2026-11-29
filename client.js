@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.48.0"
-    var CLIENT_BUILD = "cde30e53472c"
+    var CLIENT_BUILD = "703ee0c4b6b6"
 
     // ── src/client/app/runtime.js
     /**
@@ -184216,6 +184216,10 @@ window.__ModuleLoader__.load({
       '.mp-login-window{width:min(440px,calc(100vw - 32px))}',
       '.mp-kit-modal.mp-login-window,.mp-dialog.mp-login-window{width:min(440px,calc(100vw - 32px))}',
       '.mp-login{display:flex;flex-direction:column;min-height:480px}',
+        '.mp-login-window.is-folia{width:min(820px,calc(100vw - 32px))}',
+        '.mp-kit-modal.mp-login-window.is-folia,.mp-dialog.mp-login-window.is-folia{width:min(820px,calc(100vw - 32px))}',
+        '.mp-login-window.is-folia .mp-login{display:block;min-height:0;padding:0}',
+        '.mp-login-window.is-folia .mp-folia-login-panel{width:100%;height:min(560px,calc(100vh - 190px));min-height:420px;border-radius:0;box-shadow:none}',
       '.mp-login-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px 24px 10px}',
       '.mp-login-chip{position:relative;width:40px;height:40px;padding:0;display:grid;place-items:center;border:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:var(--dsw-radius-md,12px);background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04));cursor:pointer;transition:background .12s,border-color .12s}',
       '@media (hover: hover){.mp-login-chip:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.07))}}',
