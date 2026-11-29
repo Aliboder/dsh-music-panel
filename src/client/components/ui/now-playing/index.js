@@ -154,7 +154,7 @@ function NowPlaying(props) {
   var setSheetAnchor = anchorPair[1]
   var wordBtnRef = useRef(null)
   // Folia's player chrome auto-hides: the transport capsule and the bottom-right
-  // handle fade out after 3 s without pointer activity and come back on the next move.
+  // handle fade out after the configured idle delay and come back on the next move.
   // Any open panel keeps them visible.
   var chromePair = useState(true)
   var chromeVisible = chromePair[0]
@@ -189,14 +189,8 @@ function NowPlaying(props) {
   useEffect(
     function () {
       if (props.open !== true) return undefined
-      var chromeMode = prefs.playerChromeVisibilityMode === 'auto-hide' ||
-        (prefs.playerChromeVisibilityMode === 'always-visible' && prefs.autoHidePlayerChrome === true)
-        ? 'auto-hide'
-        : (prefs.playerChromeVisibilityMode === 'always-hidden' ? 'always-hidden' : 'always-visible')
-      if (chromeMode === 'always-hidden') {
-        setChromeVisible(false)
-        return undefined
-      }
+      var chromeMode = prefs.playerChromeVisibilityMode === 'always-visible' ? 'always-visible' : 'auto-hide'
+      var autoHideDelayMs = Math.min(5, Math.max(1, Math.round(Number(prefs.playerChromeAutoHideSeconds) || 3))) * 1000
       if (chromeMode === 'always-visible' || chromePinned) {
         setChromeVisible(true)
         return undefined
@@ -221,12 +215,12 @@ function NowPlaying(props) {
       }
       function show() {
         setChromeVisible(true)
-        schedule(3000)
+        schedule(autoHideDelayMs)
       }
       function onOut(event) {
         var left = !event.relatedTarget || event.clientY <= 0 || event.clientX <= 0 ||
           event.clientX >= window.innerWidth || event.clientY >= window.innerHeight
-        if (left) schedule(300)
+        if (left) schedule(autoHideDelayMs)
       }
       function onMove(event) {
         if (held && event.buttons === 0) held = false
@@ -248,7 +242,7 @@ function NowPlaying(props) {
       }
       function onBlur() {
         held = false
-        schedule(300)
+        schedule(autoHideDelayMs)
       }
       show()
       window.addEventListener('mouseout', onOut)
@@ -269,7 +263,7 @@ function NowPlaying(props) {
         window.removeEventListener('wheel', show)
         window.removeEventListener('blur', onBlur)
       }
-    },    [props.open, chromePinned, prefs.playerChromeVisibilityMode, prefs.autoHidePlayerChrome],
+    },    [props.open, chromePinned, prefs.playerChromeVisibilityMode, prefs.autoHidePlayerChrome, prefs.playerChromeAutoHideSeconds],
   )
   var offsetPair = useState(0)
   var offsetMs = offsetPair[0]

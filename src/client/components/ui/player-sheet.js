@@ -2021,9 +2021,8 @@ function PlayerSheetInner(props) {
           [
             { value: 'always-visible', label: t('settings.playerChromeAlwaysVisible') },
             { value: 'auto-hide', label: t('settings.playerChromeAutoHide') },
-            { value: 'always-hidden', label: t('settings.playerChromeAlwaysHidden') },
           ],
-          ['always-visible', 'auto-hide', 'always-hidden'].indexOf(prefs.playerChromeVisibilityMode) >= 0
+          ['always-visible', 'auto-hide'].indexOf(prefs.playerChromeVisibilityMode) >= 0
             ? prefs.playerChromeVisibilityMode
             : (prefs.autoHidePlayerChrome === true ? 'auto-hide' : 'always-visible'),
           function (value) {
@@ -2036,6 +2035,24 @@ function PlayerSheetInner(props) {
         ),
         t('settings.autoHidePlayerChromeDesc'),
       ),
+      prefs.playerChromeVisibilityMode === 'auto-hide'
+        ? mpPanelRow(
+            t('settings.playerChromeAutoHideSeconds'),
+            segmented(
+              [1, 2, 3, 4, 5].map(function (seconds) {
+                return {
+                  value: String(seconds),
+                  label: t('settings.playerChromeAutoHideSecondsValue', { n: String(seconds) }),
+                }
+              }),
+              String(prefs.playerChromeAutoHideSeconds || 3),
+              function (value) {
+                setPrefs({ playerChromeAutoHideSeconds: Number(value) || 3 })
+              },
+            ),
+            t('settings.playerChromeAutoHideSecondsDesc'),
+          )
+        : null,
       mpPanelRow(
         t('sheet.effects'),
         cardButton(t('sheet.open'), function () {

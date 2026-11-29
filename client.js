@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.48.0"
-    var CLIENT_BUILD = "2b5964d526bd"
+    var CLIENT_BUILD = "2f315de9b6cc"
 
     // ── src/client/app/runtime.js
     /**
@@ -8860,9 +8860,11 @@ window.__ModuleLoader__.load({
         'settings.playerChromeMode': '播放控制显示',
         'settings.playerChromeAlwaysVisible': '始终显示',
         'settings.playerChromeAutoHide': '自动隐藏',
-        'settings.playerChromeAlwaysHidden': '始终隐藏',
+        'settings.playerChromeAutoHideSeconds': '自动隐藏等待',
+        'settings.playerChromeAutoHideSecondsValue': '{n} 秒',
+        'settings.playerChromeAutoHideSecondsDesc': '鼠标离开或静止后，等待选定的秒数再收起进度条和右下角按钮。',
         'settings.autoHidePlayerChrome': '自动隐藏播放控制',
-        'settings.autoHidePlayerChromeDesc': '鼠标离开或静止后自动收起进度条和右下角按钮；默认开启，可切回始终显示。',
+        'settings.autoHidePlayerChromeDesc': '鼠标离开或静止后自动收起进度条和右下角按钮；可调 1–5 秒等待，或改为始终显示。',
         'settings.queueAddBehavior': '加入队列的默认位置',
         'settings.queueAddBehaviorDesc': '从歌曲菜单「加入队列」时，放到队尾还是当前曲之后。',
         'settings.queueAppend': '追加到末尾',
@@ -10012,9 +10014,11 @@ window.__ModuleLoader__.load({
         'settings.playerChromeMode': 'Player chrome',
         'settings.playerChromeAlwaysVisible': 'Always visible',
         'settings.playerChromeAutoHide': 'Auto-hide',
-        'settings.playerChromeAlwaysHidden': 'Always hidden',
+        'settings.playerChromeAutoHideSeconds': 'Auto-hide delay',
+        'settings.playerChromeAutoHideSecondsValue': '{n}s',
+        'settings.playerChromeAutoHideSecondsDesc': 'Wait this many seconds after the pointer leaves or rests before folding the progress bar and bottom-right button away.',
         'settings.autoHidePlayerChrome': 'Auto-hide player chrome',
-        'settings.autoHidePlayerChromeDesc': 'Fold away the progress bar and bottom-right button after the pointer leaves or rests; on by default, switchable to always visible.',
+        'settings.autoHidePlayerChromeDesc': 'Fold away the progress bar and bottom-right button after the pointer leaves or rests; pick a 1–5 s wait, or keep it always visible.',
         'settings.queueAddBehavior': 'Default position for added songs',
         'settings.queueAddBehaviorDesc': 'Where 「Add to queue」 in the song menu puts it: at the end, or right after the current song.',
         'settings.queueAppend': 'Append to queue',
@@ -170499,10 +170503,12 @@ window.__ModuleLoader__.load({
       volume: 1,
       audioOutputDeviceId: '',
       playbackFade: false,
-      /** Player chrome auto-hide is the plugin default; the three-way control can pin it visible. */
+      /** Player chrome auto-hide is the plugin default; the control can pin it visible. */
       autoHidePlayerChrome: true,
-      /** Default follows the plugin's auto-hide request; the three-way control still allows always-visible. */
+      /** Default follows the plugin's auto-hide request; the control still allows always-visible. */
       playerChromeVisibilityMode: 'auto-hide',
+      /** Idle seconds before the player chrome hides (1–5). */
+      playerChromeAutoHideSeconds: 3,
       playerChromeModeChosen: false,
       // Writing a real play to a music account is opt-in, as Folia's scrobble switch is.
       playbackReports: false,
@@ -170606,6 +170612,20 @@ window.__ModuleLoader__.load({
         merged.playerChromeVisibilityMode = 'auto-hide'
         merged.autoHidePlayerChrome = true
         merged.playerChromeModeChosen = true
+      }
+      // “始终隐藏”会连右侧设置按钮一起藏掉，用户无法再打开面板；统一迁回自动隐藏。
+      if (merged.playerChromeVisibilityMode === 'always-hidden') {
+        merged.playerChromeVisibilityMode = 'auto-hide'
+        merged.autoHidePlayerChrome = true
+        merged.playerChromeModeChosen = true
+        dropped = true
+      }
+      var chromeSeconds = Math.round(Number(merged.playerChromeAutoHideSeconds))
+      if (!Number.isFinite(chromeSeconds) || chromeSeconds < 1 || chromeSeconds > 5) {
+        merged.playerChromeAutoHideSeconds = 3
+        dropped = true
+      } else if (chromeSeconds !== merged.playerChromeAutoHideSeconds) {
+        merged.playerChromeAutoHideSeconds = chromeSeconds
       }
       // Legacy variant ids now select Folia's classic style; a stored `classic` is kept.
       if (['standard', 'glow', 'outline', 'karaoke', 'mirror', 'cappella'].indexOf(merged.lyricStyle) >= 0) merged.lyricStyle = 'classic'
@@ -188891,7 +188911,7 @@ window.__ModuleLoader__.load({
       var setSheetAnchor = anchorPair[1]
       var wordBtnRef = useRef(null)
       // Folia's player chrome auto-hides: the transport capsule and the bottom-right
-      // handle fade out after 3 s without pointer activity and come back on the next move.
+      // handle fade out after the configured idle delay and come back on the next move.
       // Any open panel keeps them visible.
       var chromePair = useState(true)
       var chromeVisible = chromePair[0]
@@ -188926,14 +188946,8 @@ window.__ModuleLoader__.load({
       useEffect(
         function () {
           if (props.open !== true) return undefined
-          var chromeMode = prefs.playerChromeVisibilityMode === 'auto-hide' ||
-            (prefs.playerChromeVisibilityMode === 'always-visible' && prefs.autoHidePlayerChrome === true)
-            ? 'auto-hide'
-            : (prefs.playerChromeVisibilityMode === 'always-hidden' ? 'always-hidden' : 'always-visible')
-          if (chromeMode === 'always-hidden') {
-            setChromeVisible(false)
-            return undefined
-          }
+          var chromeMode = prefs.playerChromeVisibilityMode === 'always-visible' ? 'always-visible' : 'auto-hide'
+          var autoHideDelayMs = Math.min(5, Math.max(1, Math.round(Number(prefs.playerChromeAutoHideSeconds) || 3))) * 1000
           if (chromeMode === 'always-visible' || chromePinned) {
             setChromeVisible(true)
             return undefined
@@ -188958,12 +188972,12 @@ window.__ModuleLoader__.load({
           }
           function show() {
             setChromeVisible(true)
-            schedule(3000)
+            schedule(autoHideDelayMs)
           }
           function onOut(event) {
             var left = !event.relatedTarget || event.clientY <= 0 || event.clientX <= 0 ||
               event.clientX >= window.innerWidth || event.clientY >= window.innerHeight
-            if (left) schedule(300)
+            if (left) schedule(autoHideDelayMs)
           }
           function onMove(event) {
             if (held && event.buttons === 0) held = false
@@ -188985,7 +188999,7 @@ window.__ModuleLoader__.load({
           }
           function onBlur() {
             held = false
-            schedule(300)
+            schedule(autoHideDelayMs)
           }
           show()
           window.addEventListener('mouseout', onOut)
@@ -189006,7 +189020,7 @@ window.__ModuleLoader__.load({
             window.removeEventListener('wheel', show)
             window.removeEventListener('blur', onBlur)
           }
-        },    [props.open, chromePinned, prefs.playerChromeVisibilityMode, prefs.autoHidePlayerChrome],
+        },    [props.open, chromePinned, prefs.playerChromeVisibilityMode, prefs.autoHidePlayerChrome, prefs.playerChromeAutoHideSeconds],
       )
       var offsetPair = useState(0)
       var offsetMs = offsetPair[0]
@@ -200962,9 +200976,8 @@ window.__ModuleLoader__.load({
               [
                 { value: 'always-visible', label: t('settings.playerChromeAlwaysVisible') },
                 { value: 'auto-hide', label: t('settings.playerChromeAutoHide') },
-                { value: 'always-hidden', label: t('settings.playerChromeAlwaysHidden') },
               ],
-              ['always-visible', 'auto-hide', 'always-hidden'].indexOf(prefs.playerChromeVisibilityMode) >= 0
+              ['always-visible', 'auto-hide'].indexOf(prefs.playerChromeVisibilityMode) >= 0
                 ? prefs.playerChromeVisibilityMode
                 : (prefs.autoHidePlayerChrome === true ? 'auto-hide' : 'always-visible'),
               function (value) {
@@ -200977,6 +200990,24 @@ window.__ModuleLoader__.load({
             ),
             t('settings.autoHidePlayerChromeDesc'),
           ),
+          prefs.playerChromeVisibilityMode === 'auto-hide'
+            ? mpPanelRow(
+                t('settings.playerChromeAutoHideSeconds'),
+                segmented(
+                  [1, 2, 3, 4, 5].map(function (seconds) {
+                    return {
+                      value: String(seconds),
+                      label: t('settings.playerChromeAutoHideSecondsValue', { n: String(seconds) }),
+                    }
+                  }),
+                  String(prefs.playerChromeAutoHideSeconds || 3),
+                  function (value) {
+                    setPrefs({ playerChromeAutoHideSeconds: Number(value) || 3 })
+                  },
+                ),
+                t('settings.playerChromeAutoHideSecondsDesc'),
+              )
+            : null,
           mpPanelRow(
             t('sheet.effects'),
             cardButton(t('sheet.open'), function () {

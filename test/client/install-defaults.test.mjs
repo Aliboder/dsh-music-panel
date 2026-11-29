@@ -51,6 +51,7 @@ test('playback defaults', () => {
   assert.equal(defaults.autoSkipUnplayable, false, 'Folia default: stop on an unplayable song')
   assert.equal(defaults.autoHidePlayerChrome, true, 'player chrome auto-hides by default')
   assert.equal(defaults.playerChromeVisibilityMode, 'auto-hide', 'player chrome auto-hides by default')
+  assert.equal(defaults.playerChromeAutoHideSeconds, 3, 'auto-hide waits 3 s by default')
   assert.equal(defaults.classicTuning.wordSpacing, 0.7, 'Folia classic tuning defaults')
   assert.equal(defaults.tiltTuning.splitProbability, 0.75, 'Folia tilt tuning defaults')
   assert.equal(defaults.partitaTuning.staggerMin, 20, 'Folia partita tuning defaults')
@@ -165,4 +166,43 @@ test('old always-visible profile migrates to auto-hide once', () => {
   assert.equal(prefs.playerChromeVisibilityMode, 'auto-hide')
   assert.equal(prefs.autoHidePlayerChrome, true)
   assert.equal(prefs.playerChromeModeChosen, true)
+})
+
+test('old always-hidden profile migrates to auto-hide so the panel can reopen', () => {
+  const stored = JSON.stringify({ playerChromeVisibilityMode: 'always-hidden', autoHidePlayerChrome: true, playerChromeModeChosen: true })
+  const context = vm.createContext({
+    window: {
+      localStorage: {
+        getItem: (key) => key === 'music.prefs.v2' ? stored : null,
+        setItem() {},
+      },
+    },
+    createStore: function (state) {
+      return { get: () => state, set() {}, subscribe: () => () => {} }
+    },
+    console,
+  })
+  vm.runInContext(source, context)
+  const prefs = vm.runInContext('readPrefs()', context)
+  assert.equal(prefs.playerChromeVisibilityMode, 'auto-hide', 'always-hidden would hide the settings button itself')
+  assert.equal(prefs.autoHidePlayerChrome, true)
+  assert.equal(prefs.playerChromeAutoHideSeconds, 3)
+})
+
+test('auto-hide seconds clamp to 1–5', () => {
+  const stored = JSON.stringify({ playerChromeVisibilityMode: 'auto-hide', playerChromeAutoHideSeconds: 99 })
+  const context = vm.createContext({
+    window: {
+      localStorage: {
+        getItem: (key) => key === 'music.prefs.v2' ? stored : null,
+        setItem() {},
+      },
+    },
+    createStore: function (state) {
+      return { get: () => state, set() {}, subscribe: () => () => {} }
+    },
+    console,
+  })
+  vm.runInContext(source, context)
+  assert.equal(vm.runInContext('readPrefs().playerChromeAutoHideSeconds', context), 3)
 })

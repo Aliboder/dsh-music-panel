@@ -343,10 +343,12 @@ var PREF_DEFAULTS = {
   volume: 1,
   audioOutputDeviceId: '',
   playbackFade: false,
-  /** Player chrome auto-hide is the plugin default; the three-way control can pin it visible. */
+  /** Player chrome auto-hide is the plugin default; the control can pin it visible. */
   autoHidePlayerChrome: true,
-  /** Default follows the plugin's auto-hide request; the three-way control still allows always-visible. */
+  /** Default follows the plugin's auto-hide request; the control still allows always-visible. */
   playerChromeVisibilityMode: 'auto-hide',
+  /** Idle seconds before the player chrome hides (1–5). */
+  playerChromeAutoHideSeconds: 3,
   playerChromeModeChosen: false,
   // Writing a real play to a music account is opt-in, as Folia's scrobble switch is.
   playbackReports: false,
@@ -450,6 +452,20 @@ function readPrefs() {
     merged.playerChromeVisibilityMode = 'auto-hide'
     merged.autoHidePlayerChrome = true
     merged.playerChromeModeChosen = true
+  }
+  // “始终隐藏”会连右侧设置按钮一起藏掉，用户无法再打开面板；统一迁回自动隐藏。
+  if (merged.playerChromeVisibilityMode === 'always-hidden') {
+    merged.playerChromeVisibilityMode = 'auto-hide'
+    merged.autoHidePlayerChrome = true
+    merged.playerChromeModeChosen = true
+    dropped = true
+  }
+  var chromeSeconds = Math.round(Number(merged.playerChromeAutoHideSeconds))
+  if (!Number.isFinite(chromeSeconds) || chromeSeconds < 1 || chromeSeconds > 5) {
+    merged.playerChromeAutoHideSeconds = 3
+    dropped = true
+  } else if (chromeSeconds !== merged.playerChromeAutoHideSeconds) {
+    merged.playerChromeAutoHideSeconds = chromeSeconds
   }
   // Legacy variant ids now select Folia's classic style; a stored `classic` is kept.
   if (['standard', 'glow', 'outline', 'karaoke', 'mirror', 'cappella'].indexOf(merged.lyricStyle) >= 0) merged.lyricStyle = 'classic'
