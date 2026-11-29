@@ -12,6 +12,8 @@ import loginCss from '../../folia/src/components/login/login.css'
 import loginTailwind from './login-tailwind.css'
 
 export const css = String(loginTailwind || '') + '\n' + String(loginCss || '') + `
+.mp-folia-login-panel button, .mp-folia-login-panel input { font: inherit; color: inherit; }
+.mp-folia-login-panel button { border: 0; background: transparent; padding: 0; cursor: pointer; }
 .mp-folia-login-panel {
   display: flex; align-items: stretch; width: min(760px, 94vw); height: min(540px, 72vh);
   overflow: hidden; border-radius: 16px; color: var(--dsw-alias-label-primary, #f4f4f5);

@@ -86,6 +86,43 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
   assert.equal((await source.loginStatus('qr-key')).status, 'waiting')
 }
 
+// ── source auth port (all platforms) ───────────────────────────────────────
+
+{
+  const { createSourceAuthPort } = await import('../../src/host/providers/login/source-auth.js')
+  let status = 'waiting'
+  const calls = []
+  const omni = {
+    summaries: () => [{ id: 'qq', loginMethods: [] }],
+    capabilities: () => ({ auth: true }),
+    loginStart: async (id, ctx, method) => {
+      calls.push(['start', id, method])
+      return { key: 'qr', imageDataUrl: 'data:image/png;base64,qr', expiresAt: Date.now() + 60_000 }
+    },
+    loginStatus: async () => {
+      if (status === 'success') return { status: 'success', userid: 'u' }
+      return { status, message: 'm', case: status === 'failed' ? 'unknown' : '' }
+    },
+    cancelLogin: async (id, key) => calls.push(['cancel', id, key]),
+  }
+  const auth = createSourceAuthPort({ omni, getSession: async () => ({ cookie: 'c' }) })
+  const started = await auth.startLogin('qq', '')
+  assert.equal(started.key, 'qr')
+  assert.equal(started.imageUrl, 'data:image/png;base64,qr')
+  assert.ok(auth.getLoginTtlMs('qq') > 0, 'source TTL is exposed to Folia')
+  assert.equal((await auth.checkLogin('qq', 'qr')).state, 'waiting')
+  status = 'scanned'
+  assert.equal((await auth.checkLogin('qq', 'qr')).state, 'scanned')
+  status = 'success'
+  assert.equal((await auth.checkLogin('qq', 'qr')).state, 'confirmed')
+  status = 'failed'
+  const failed = await auth.checkLogin('qq', 'qr')
+  assert.equal(failed.state, 'error')
+  assert.equal(failed.failure.case, 'unknown')
+  await auth.cancelLogin('qq', 'qr')
+  assert.deepEqual(calls[0], ['start', 'qq', ''])
+}
+
 // ── credential store ───────────────────────────────────────────────────────
 
 {

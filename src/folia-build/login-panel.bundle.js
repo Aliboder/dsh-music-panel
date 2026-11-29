@@ -703,6 +703,8 @@ ${shownName?.(row) ?? ""}`.toLowerCase().includes(wanted)) : [...rows];
 
   // src/folia-build/login-panel-entry.tsx
   var css = String(login_tailwind_default || "") + "\n" + String(login_default || "") + `
+.mp-folia-login-panel button, .mp-folia-login-panel input { font: inherit; color: inherit; }
+.mp-folia-login-panel button { border: 0; background: transparent; padding: 0; cursor: pointer; }
 .mp-folia-login-panel {
   display: flex; align-items: stretch; width: min(760px, 94vw); height: min(540px, 72vh);
   overflow: hidden; border-radius: 16px; color: var(--dsw-alias-label-primary, #f4f4f5);

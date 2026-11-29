@@ -729,39 +729,6 @@ function LoginDialog(props) {
               ? t('online.statusfailed')
               : t('online.statuswaiting')
   /** One provider mark in the switcher row; a dot marks accounts already signed in. */
-  function providerChip(id) {
-    var info = (onlineState.providers || {})[id] || {}
-    var signed = info.loggedIn === true
-    var label = sourceLabelOf(id)
-    var labelText = signed && info.nickname ? label + ' · ' + info.nickname : label
-    var avatar =
-      signed && typeof info.avatarUrl === 'string' && info.avatarUrl !== ''
-        ? h('img', {
-            className: 'mp-login-chip-avatar',
-            src: API + 'online/cover?provider=' + encodeURIComponent(id) + '&url=' + encodeURIComponent(info.avatarUrl),
-            alt: '',
-          })
-        : null
-    return h(
-      'button',
-      {
-        key: id,
-        type: 'button',
-        className: cx('mp-login-chip', id === provider && 'is-on'),
-        title: labelText,
-        'aria-label': labelText,
-        'aria-pressed': id === provider ? 'true' : 'false',
-        onClick: function () {
-          selectProvider(id)
-        },
-      },
-      avatar === null
-        ? h('span', { className: 'mp-login-chip-logo' }, providerLogo(id, 24))
-        : avatar,
-      signed ? h('i', { className: 'mp-login-chip-dot', 'aria-hidden': 'true' }) : null,
-    )
-  }
-
   function syncAccount() {
     void postJson(API + 'online/account-sync', { provider: provider })
       .then(function () {
@@ -774,59 +741,6 @@ function LoginDialog(props) {
         showToast(errorText(error))
       })
   }
-
-  var footNote = h('span', { className: 'mp-login-secure' }, icon('checkCircle', 12), h('span', null, t('online.qrSecure')))
-
-  function accountView() {
-    var avatar = providerInfo.avatarUrl
-      ? h('img', {
-          className: 'mp-login-avatar',
-          src: API + 'online/cover?provider=' + encodeURIComponent(provider) + '&url=' + encodeURIComponent(providerInfo.avatarUrl),
-          alt: '',
-        })
-      : h('span', { className: 'mp-login-avatar is-fallback' }, (providerInfo.nickname || '?').slice(0, 1))
-    return [
-      h(
-        'div',
-        { key: 'body', className: 'mp-login-body' },
-        h(
-          'div',
-          { className: 'mp-login-account' },
-          avatar,
-          h(
-            'div',
-            { className: 'mp-login-account-text' },
-            h(
-              'div',
-              { className: 'mp-login-account-name' },
-              providerInfo.nickname || t('online.loggedIn'),
-              providerInfo.vip === true ? h(KitTag, { tone: 'warning' }, 'VIP') : null,
-            ),
-            h('div', { className: 'mp-login-view-sub' }, providerInfo.server || providerLabel),
-          ),
-        ),
-      ),
-      h(
-        'div',
-        { key: 'foot', className: 'mp-login-foot' },
-        footNote,
-        h(
-          'div',
-          { className: 'mp-login-foot-actions' },
-          h(Button, { variant: 'ghost', icon: 'refresh', onClick: syncAccount, children: t('online.syncAccount') }),
-          h(Button, {
-            className: 'mp-login-signout',
-            icon: 'x',
-            onClick: function () {
-              void logoutProvider(provider)
-            },
-            children: t('online.logout'),
-          }),
-        ),
-      ),
-    ]
-  }
-
   // Folia's provider-specific notes: Qishui's code is a Douyin authorization (scan it in
   // the Douyin app), and Bodian/Kugou name their own app. Everything else is generic.
   var loginTitleText =
@@ -845,93 +759,6 @@ function LoginDialog(props) {
         : provider === 'kugou' || provider === 'kugouLite'
           ? t('online.loginNoteKugou')
           : t('online.qrDesc', { provider: providerLabel })
-
-  var qrView = [
-    h(
-      'div',
-      { key: 'body', className: 'mp-login-body' },
-      h(
-        'div',
-        { className: 'mp-login-view' },
-        h('div', { className: 'mp-login-view-title' }, loginTitleText),
-        h('div', { className: 'mp-login-view-sub' }, loginNoteText),
-        // Folia 的 QQ 桌面后端只给一种扫码通道（QQ 音乐 App 扫码），登录窗口不显示 QQ/微信选择器；
-        // 具体选哪条通道由 Folia 的 resolveQrLoginMethodId 决定，客户端不传 mode。
-        h(
-          'div',
-          { className: 'mp-login-qr-shell' },
-          h(
-            'div',
-            { className: cx('mp-login-qr-frame', status === 'scanned' && 'is-scanned') },
-            qr && (qr.imageDataUrl || qr.url)
-              ? h('img', {
-                  className: 'mp-login-qr-img',
-                  src: qr.imageDataUrl || API + 'online/cover?provider=' + encodeURIComponent(provider) + '&url=' + encodeURIComponent(qr.url),
-                  alt: '',
-                  onError: function (event) {
-                    var img = event.currentTarget
-                    // Bodian/Qishui 给的是 https 图片；Host 代理被 CSP/白名单挡住时再退回直连。
-                    if (img && img.getAttribute('data-direct') !== '1' && qr.url) {
-                      img.setAttribute('data-direct', '1')
-                      img.src = qr.url
-                    }
-                  },
-                })
-              : h(
-                  'div',
-                  { className: 'mp-login-qr-loading' },
-                  h('span', { className: 'mp-login-spinner' }),
-                  h('span', null, t('online.qrLoading')),
-                ),
-            h('i', { className: 'mp-login-corner tl' }),
-            h('i', { className: 'mp-login-corner tr' }),
-            h('i', { className: 'mp-login-corner bl' }),
-            h('i', { className: 'mp-login-corner br' }),
-          ),
-        ),
-        h(
-          'div',
-          {
-            className: cx(
-              'mp-login-state',
-              failed && 'is-error',
-              status === 'scanned' && 'is-scanned',
-              status === 'success' && 'is-success',
-            ),
-          },
-          h('span', { className: 'mp-login-dot' }),
-          h('span', null, statusLabel),
-        ),
-        h('div', { className: 'mp-login-hint' }, t('online.qrHintInline')),
-      ),
-    ),
-    h(
-      'div',
-      { key: 'foot', className: 'mp-login-foot' },
-      footNote,
-      h(
-        'div',
-        { className: 'mp-login-foot-actions' },
-        service && service.available === true && service.failed === true
-          ? h(Button, {
-              variant: 'ghost',
-              icon: 'refresh',
-              disabled: service.restarting === true,
-              onClick: restartService,
-              children: service.restarting === true ? t('online.restartingService') : t('online.restartService'),
-            })
-          : null,
-        h(Button, {
-          variant: failed ? 'primary' : 'ghost',
-          icon: 'refresh',
-          onClick: function () {
-            retry(run.mode)
-          },
-          children: t('online.qrRefresh'),
-        }),
-      ),
-    ),
-  ]
 
   var folia = typeof MPFoliaLogin !== 'undefined' && MPFoliaLogin !== null && typeof MPFoliaLogin.LoginPanel === 'function'
   useEffect(function () {
@@ -992,20 +819,7 @@ function LoginDialog(props) {
       ),
     )
   }
-  return h(
-    KitModal,
-    {
-      title: t('online.loginWindowTitle'),
-      className: 'mp-login-window',
-      onClose: close,
-    },
-    h(
-      'div',
-      { className: 'mp-login' },
-      h('div', { className: 'mp-login-chips', role: 'group', 'aria-label': t('online.loginAccounts') }, providers.map(providerChip)),
-      signedIn ? accountView() : qrView,
-    ),
-  )
+  return null
 }
 
 var TAG_FIELDS = [
