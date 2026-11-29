@@ -146,8 +146,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 {
   const manifest = readFileSync(join(ROOT, 'src/client/manifest.json'), 'utf8')
   const dialogs = readFileSync(join(ROOT, 'src/client/components/ui/dialogs.js'), 'utf8')
-  assert.match(manifest, /login-panel\.bundle\.js/, 'the Folia login panel is a client fragment')
-  assert.match(dialogs, /MPFoliaLogin\.LoginPanel/, 'LoginDialog renders the Folia panel when available')
+  assert.match(manifest, /provider-logos\.js/, 'provider icons are loaded before the login dialog')
+  assert.match(dialogs, /mp-login-pro/, 'LoginDialog uses the redesigned two-pane login window')
+  assert.match(dialogs, /providerLogo\(id, 30\)/, 'the platform list uses real provider icons')
 }
 
 console.log('login.test.mjs ok')
