@@ -933,6 +933,65 @@ function LoginDialog(props) {
     ),
   ]
 
+  var folia = typeof MPFoliaLogin !== 'undefined' && MPFoliaLogin !== null && typeof MPFoliaLogin.LoginPanel === 'function'
+  useEffect(function () {
+    if (!folia) return undefined
+    var style = document.createElement('style')
+    style.dataset.loginFolia = '1'
+    style.textContent = String(MPFoliaLogin.css || '')
+    document.head.appendChild(style)
+    return function () { style.remove() }
+  }, [folia])
+  var foliaRows = providers.map(function (id) {
+    var info = (onlineState.providers || {})[id] || {}
+    return {
+      providerId: id,
+      displayName: sourceLabelOf(id),
+      availability: { configured: true },
+      requiresAccount: true,
+      status: info.loggedIn === true ? 'authenticated' : 'anonymous',
+      user: info.loggedIn === true && info.nickname ? { nickname: info.nickname, avatarUrl: info.avatarUrl || '' } : null,
+    }
+  })
+  var foliaFailed = failed
+  var foliaFailure = foliaFailed ? {
+    kind: 'G',
+    message: error || (status === 'expired' ? t('online.statusexpired') : t('online.statusfailed')),
+  } : null
+  var foliaPhase = signedIn ? 'confirmed' : status === 'success' ? 'confirmed' : status === 'scanned' ? 'scanned' : foliaFailed ? 'failed' : 'code'
+  var foliaCode = qr ? (qr.imageDataUrl || (qr.url ? API + 'online/cover?provider=' + encodeURIComponent(provider) + '&url=' + encodeURIComponent(qr.url) : '')) : ''
+  var foliaActions = []
+  if (signedIn) {
+    foliaActions.push({ label: t('online.syncAccount'), onClick: syncAccount })
+    foliaActions.push({ label: t('online.logout'), onClick: function () { void logoutProvider(provider) } })
+  } else if (foliaFailed) {
+    foliaActions.push({ label: t('online.qrRefresh'), primary: true, onClick: function () { retry(run.mode) } })
+  } else {
+    foliaActions.push({ label: t('online.qrRefresh'), onClick: function () { retry(run.mode) } })
+  }
+  if (folia) {
+    return h(
+      KitModal,
+      { title: t('online.loginWindowTitle'), className: 'mp-login-window is-folia', onClose: close },
+      h('div', { className: 'mp-login mp-login-folia' },
+        h(MPFoliaLogin.LoginPanel, {
+          rows: foliaRows,
+          providerId: provider,
+          phase: foliaPhase,
+          codeImage: foliaCode,
+          failure: foliaFailure,
+          lead: signedIn ? 'account' : 'sign-in',
+          headline: signedIn ? providerLabel + ' · ' + t('online.loggedIn') : statusLabel,
+          note: signedIn ? '' : loginNoteText,
+          actions: foliaActions,
+          onChoose: selectProvider,
+          onRefresh: function () { retry(run.mode) },
+          refreshLabel: t('online.qrRefresh'),
+          pendingText: t('online.statuswaiting'),
+        }),
+      ),
+    )
+  }
   return h(
     KitModal,
     {
