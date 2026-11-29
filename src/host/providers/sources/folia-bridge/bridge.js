@@ -469,17 +469,29 @@ export function createFoliaSource(options) {
       const profile = await source.profile()
       return { vip: profile !== null && Number(profile.vipType) > 0, expiresAt: 0 }
     }
-    if (declared.loginQr) {
-      source.loginStart = async () => {
+  }
+  if (declared.loginQr) {
+      source.loginStart = async (_ctx, methodId) => {
         try {
-          const key = await auth.startLogin()
+          const key = await auth.startLogin(methodId)
           const image = await auth.createQr(key)
           const value = String(image ?? '')
+          // Folia 的 provider 自己声明二维码寿命（QQ 175s、波点/汽水 300s）；
+          // 没声明就只认平台返回的过期状态。
+          const ttlMs = typeof auth.getLoginTtlMs === 'function' ? Number(auth.getLoginTtlMs()) : 0
           return {
             key: String(key ?? ''),
             imageDataUrl: value.startsWith('data:') || value === '' ? value : (/^https?:/i.test(value) ? '' : 'data:image/png;base64,' + value),
             url: /^https?:/i.test(value) ? value : '',
+            expiresAt: Number.isFinite(ttlMs) && ttlMs > 0 ? Date.now() + ttlMs : 0,
           }
+        } catch (error) { throw foliaError(error, sourceId) }
+      }
+      source.cancelLogin = async (key) => {
+        if (typeof auth.cancelLogin !== 'function') return false
+        try {
+          await auth.cancelLogin(String(key))
+          return true
         } catch (error) { throw foliaError(error, sourceId) }
       }
       source.loginStatus = async (key) => {
@@ -490,7 +502,7 @@ export function createFoliaSource(options) {
           if (status !== 'success') {
             return { status, message: String(answered?.message ?? ''), ...(answered?.failure ? { case: String(answered.failure) } : {}) }
           }
-          const user = await source.profile()
+          const user = typeof source.profile === 'function' ? await source.profile() : null
           return {
             status: 'success',
             message: '',
@@ -503,13 +515,12 @@ export function createFoliaSource(options) {
         } catch (error) { throw foliaError(error, sourceId) }
       }
     }
-    if (hasMethod(auth, 'logout')) {
+  if (hasMethod(auth, 'logout')) {
       source.logout = async () => {
         try { await auth.logout(); accountId = ''; return true } catch (error) { throw foliaError(error, sourceId) }
       }
     }
     source.forgetTokens = () => true
-  }
 
   // 平台自己的失败说法（Folia 音源定义的 describeFailure）：宿主据此分情况提示。
   if (typeof definition.describeFailure === 'function') {

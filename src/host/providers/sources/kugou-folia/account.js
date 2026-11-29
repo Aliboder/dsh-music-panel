@@ -42,10 +42,11 @@ function qrOf(value) {
 /** 开始一次扫码登录：先要二维码的 key，再要图。 */
 export async function loginStart(provider, session = {}, mode = 'qq') {
   try {
-    const key = await auth().startLogin()
+    const key = await auth().startLogin(mode)
     if (!key) throw new MusicError('酷狗音乐没有给出二维码', { code: 'invalid-response', sourceId: SOURCE_ID })
     const image = await auth().createQr(key)
-    return { key, ...qrOf(image), expiresAt: 0 }
+    const ttlMs = typeof auth().getLoginTtlMs === 'function' ? Number(auth().getLoginTtlMs()) : 0
+    return { key, ...qrOf(image), expiresAt: Number.isFinite(ttlMs) && ttlMs > 0 ? Date.now() + ttlMs : 0 }
   } catch (error) {
     throw kugouError(error)
   }

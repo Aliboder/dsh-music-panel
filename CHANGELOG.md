@@ -2,6 +2,14 @@
 
 ## 未发布
 
+### 在线登录
+
+- 扫码二维码来源继续使用 Folia 音源的 `auth@1.startLogin/createQr`；修正波点/汽水的 https 二维码图：Host 先经 `/online/cover` 代理，失败再直连，不再只认 `data:` 图导致一直转圈。
+- 接回 Folia 的 `getLoginTtlMs`：QQ 175 秒、波点/汽水 300 秒的二维码寿命现在会变成客户端和 Host 的绝对过期时间。
+- QQ 的「QQ / 微信」登录方式现在会传进 Folia 的 `startLogin(methodId)`；此前模式切换只影响界面，实际仍按默认方式要码。
+- 接回 Folia 的 `cancelLogin`：关窗/刷新时 QQ、波点、汽水会释放平台侧会话。
+- 修正 `auth@1` 登录块被 `getLoginStatus` 能力包住的结构：有扫码但没有账号读取能力的源，不会再出现「声明了 loginQr 却没有 loginStart」。
+
 ### 播放器
 
 - 播放队列的「清空队列」二次确认改为面板内确认块，不再弹全局确认框；关闭面板会收起确认。

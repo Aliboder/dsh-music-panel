@@ -3,14 +3,18 @@
  */
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { mkdtemp, readFile, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { accountSessionOf, createLoginState, LOGIN_STATUS } from '../../src/host/providers/login/state.js'
 import { createLoginStore, SESSION_VERSION } from '../../src/host/providers/login/store.js'
 import { caseIdOf, loginFailureOf } from '../../src/host/services/core/login-failure.js'
 import { fail } from '../../src/host/http/http.js'
 import { fakeRes } from '../helpers.mjs'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 // ── state machine ───────────────────────────────────────────────────────────
 
@@ -334,6 +338,53 @@ console.log('login.test.mjs ok')
     assert.deepEqual(bodianSaved[0][1], { token: 'bd', devices: ['d'] })
     assert.equal(bodianSaved[0][2].nickname, 'B')
   }
+}
+
+// ── Folia source login contract ─────────────────────────────────────────────
+
+{
+  const { createFoliaSource } = await import('../../src/host/providers/sources/folia-bridge/bridge.js')
+  let seenMode = ''
+  const source = createFoliaSource({
+    sourceId: 'demo',
+    texts: {},
+    definition: {
+      capabilities: {
+        'auth@1': {
+          async startLogin(mode) {
+            seenMode = mode
+            return 'qr-key'
+          },
+          async createQr() {
+            return 'https://example.com/qr.png'
+          },
+          async checkLogin() {
+            return { state: 'waiting' }
+          },
+          getLoginTtlMs() {
+            return 300000
+          },
+          async cancelLogin(key) {
+            assert.equal(key, 'qr-key')
+          },
+        },
+      },
+    },
+  })
+  const before = Date.now()
+  const started = await source.loginStart({}, 'wx')
+  assert.equal(started.key, 'qr-key')
+  assert.equal(started.url, 'https://example.com/qr.png', 'the image URL is kept for the client proxy')
+  assert.equal(started.imageDataUrl, '')
+  assert.equal(seenMode, 'wx', 'Folia login methods are forwarded to the source')
+  assert.ok(started.expiresAt >= before + 300000, 'the provider TTL becomes an absolute expiry')
+  assert.equal(await source.cancelLogin('qr-key'), true, 'Folia cancelLogin is forwarded')
+}
+
+{
+  const dialogs = readFileSync(join(ROOT, 'src/client/components/ui/dialogs.js'), 'utf8')
+  assert.match(dialogs, /qr\.imageDataUrl \|\| API \+ 'online\/cover\?provider='/, 'https QR images go through the host proxy')
+  assert.match(dialogs, /qr\.url/, 'the raw URL is available as a fallback')
 }
 
 // Folia-shaped account session view over the host state machine.

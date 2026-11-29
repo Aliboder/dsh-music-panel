@@ -883,8 +883,20 @@ function LoginDialog(props) {
           h(
             'div',
             { className: cx('mp-login-qr-frame', status === 'scanned' && 'is-scanned') },
-            qr && qr.imageDataUrl
-              ? h('img', { className: 'mp-login-qr-img', src: qr.imageDataUrl, alt: '' })
+            qr && (qr.imageDataUrl || qr.url)
+              ? h('img', {
+                  className: 'mp-login-qr-img',
+                  src: qr.imageDataUrl || API + 'online/cover?provider=' + encodeURIComponent(provider) + '&url=' + encodeURIComponent(qr.url),
+                  alt: '',
+                  onError: function (event) {
+                    var img = event.currentTarget
+                    // Bodian/Qishui 给的是 https 图片；Host 代理被 CSP/白名单挡住时再退回直连。
+                    if (img && img.getAttribute('data-direct') !== '1' && qr.url) {
+                      img.setAttribute('data-direct', '1')
+                      img.src = qr.url
+                    }
+                  },
+                })
               : h(
                   'div',
                   { className: 'mp-login-qr-loading' },
