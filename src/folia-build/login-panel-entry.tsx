@@ -12,6 +12,7 @@ import loginCss from '../../folia/src/components/login/login.css'
 import loginTailwind from './login-tailwind.css'
 
 export const css = String(loginTailwind || '') + '\n' + String(loginCss || '') + `
+.mp-folia-login-panel, .mp-folia-login-panel * { box-sizing: border-box; }
 .mp-folia-login-panel button, .mp-folia-login-panel input { font: inherit; color: inherit; }
 .mp-folia-login-panel button { border: 0; background: transparent; padding: 0; cursor: pointer; }
 .mp-folia-login-panel {
@@ -24,6 +25,9 @@ export const css = String(loginTailwind || '') + '\n' + String(loginCss || '') +
   --st-line2: var(--dsw-alias-border-l2, rgba(255,255,255,.16));
   --st-fill: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.06));
   --st-fill2: var(--dsw-alias-interactive-bg-active, rgba(255,255,255,.10));
+  --st-card: var(--dsw-alias-bg-layer-1, #232324);
+  --st-fill3: var(--dsw-alias-bg-layer-2, rgba(255,255,255,.04));
+  --login-edge: var(--dsw-alias-bg-layer-1, #232324);
   --st-ok: var(--dsw-alias-state-success-primary, #4ade80);
   --st-warn: var(--dsw-alias-state-warning-primary, #fbbf24);
   --st-err: var(--dsw-alias-state-error-primary, #f87171);
