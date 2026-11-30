@@ -24,9 +24,9 @@ test('every gallery case names its adapter and carries a callable snippet', () =
   assert.match(gallery, /mp-gallery-code/, 'the snippet is rendered under the case')
 })
 
-test('the spec links the portable kit and its audit', () => {
-  assert.match(spec, /组件开发规范\/README\.md/, '§3.4 links the portable kit')
-  assert.match(spec, /宿主原语签名与CSS-0\.2\.2-rc\.5\.md/, '§3.4 links the audit inside the kit')
+test('the spec points at the GitHub UI skill', () => {
+  assert.match(spec, /github\.com\/Aliboder\/dsh-component-development/, '§3.4 links the GitHub skill')
+  assert.match(spec, /dsh-official-ui/, '§3.4 names the installed skill')
 })
 
 test('the spec points authors at the test page', () => {
