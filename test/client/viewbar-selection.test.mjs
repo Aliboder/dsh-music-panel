@@ -19,7 +19,7 @@ test('a selection only counts for songs that are on the current page', () => {
 })
 
 test('the tab strip and the selection actions share the row', () => {
-  assert.match(shell, /var tabRow = !props\.rail && route\.page !== 'search' && tabs\.length > 0/)
+  assert.match(shell, /var tabRow = route\.page !== 'search' && tabs\.length > 0/)
   const selectingAt = shell.indexOf('if (selecting) {')
   assert.ok(selectingAt >= 0, 'the selection branch still exists')
   const branch = shell.slice(selectingAt, selectingAt + 2200)

@@ -271,12 +271,6 @@ assert.match(prefsSource, /parsed\.playMode === undefined/, 'old loop/order save
 const sheetSource = readFileSync(new URL('../../src/client/components/ui/player-sheet.js', import.meta.url), 'utf8')
 assert.doesNotMatch(sheetSource, /player\.setLoop/, 'the audio sheet has no second mode control')
 
-internals.prefsStore.set(Object.assign({}, internals.prefsStore.get(), { layout: 'rail' }))
-const railTree = panel()
-assert.ok(classesOf(railTree).has('mpv3-rail'), 'rail layout renders the left rail')
-assert.ok(!classesOf(railTree).has('mpv3-tabs'), 'rail layout does not duplicate the tab strip')
-internals.prefsStore.set(Object.assign({}, internals.prefsStore.get(), { layout: 'top' }))
-
 for (const page of ['favorites', 'playlists', 'stats', 'albums', 'artists', 'folders']) {
   internals.p3RouteStore.set({ source: 'local', page, param: null, filter: null, query: '', history: [], scroll: {} })
   const tree = panel()

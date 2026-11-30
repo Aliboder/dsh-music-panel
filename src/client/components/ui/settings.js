@@ -354,32 +354,12 @@ function SettingsSheet(props) {
     patchPrefs({ lyricFilterPresets: next })
   }
 
-  function layoutChoices() {
-    return h(KitSegmented, {
-      id: 'mp-layout-choice',
-      value: prefs.layout === 'rail' ? 'rail' : 'top',
-      label: t('v2.layout'),
-      options: [
-        { value: 'top', label: t('v2.layoutTop') },
-        { value: 'rail', label: t('v2.layoutRail') },
-      ],
-      onChange: function (value) {
-        patchPrefs({ layout: value })
-      },
-    })
-  }
-
   function appearanceTab() {
     var styleId = typeof mpStyleIdOf === 'function' ? mpStyleIdOf(prefs.lyricStyle) : prefs.lyricStyle
     var bgId = typeof mpLookId === 'function' ? mpLookId(MP_BG_MODES, prefs.bgMode) : prefs.bgMode
     return [
       h('h2', { key: 'h' }, t('v2.appearance')),
       h('div', { key: 'panel-head', className: 'mp-set-label' }, t('settings.appearancePanel')),
-      h(
-        SetRow,
-        { key: 'layout', label: t('v2.layout'), desc: t('v2.layoutHint') },
-        layoutChoices(),
-      ),
       h(
         SetRow,
         {

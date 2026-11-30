@@ -10,7 +10,6 @@ var PREFS_KEY = 'music.prefs.v2'
 var LEGACY_PREFS_KEY = 'dsh-music.prefs'
 
 var PREF_DEFAULTS = {
-  layout: 'top',
   sortBy: 'title',
   sortDir: 'asc',
   /** Recent P3 search queries, newest first (max 8). */

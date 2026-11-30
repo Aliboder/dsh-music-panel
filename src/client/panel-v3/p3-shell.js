@@ -470,7 +470,7 @@ function P3ViewBar(props) {
   var tabItems = tabs.map(function (tab) { return { value: tab, label: p3PageLabel(tab) } })
   // Tabs stay on their row while songs are selected: the selection actions take the place of
   // the usual right-hand cluster, never the whole bar (the bar used to hide the tabs).
-  var tabRow = !props.rail && route.page !== 'search' && tabs.length > 0
+  var tabRow = route.page !== 'search' && tabs.length > 0
     ? h('div', { className: 'mpv3-tabs' }, h(KitSegmentedTabs, {
         items: tabItems,
         value: active,
@@ -553,39 +553,6 @@ function P3Content(props) {
       favoriteSet: favorites,
       selectedSet: selectedSet,
     }),
-  )
-}
-
-function P3Rail(props) {
-  var browse = useStore(p3BrowseStore)
-  var selection = useStore(selectionStore)
-  var source = browse.source
-  var tabs = p3Tabs(source)
-  var active = browse.tab
-  var playlists = source === 'local' ? (props.library.playlists || []) : sortOnlinePlaylists(props.online.playlists || [])
-  return h('aside', { className: 'mpv3-rail' },
-    h('div', { className: 'mpv3-rail-group' },
-      h('div', { className: 'mpv3-rail-label' }, t('v2.sectionLibrary')),
-      tabs.filter(function (tab) { return tab !== 'playlists'; }).map(function (tab) {
-        return h('button', {
-          key: tab,
-          type: 'button',
-          className: cx('mpv3-rail-item', active === tab && 'is-on'),
-          onClick: function () { p3SelectBrowseTab(tab) },
-        }, icon(tab === 'albums' ? 'disc' : tab === 'artists' ? 'user' : tab === 'folders' ? 'folder' : tab === 'favorites' ? 'heart' : tab === 'stats' ? 'chart' : tab === 'recent' ? 'clock' : tab === 'discover' ? 'disc' : tab === 'cloud' ? 'download' : 'music', 15), h('span', null, p3PageLabel(tab)))
-      }),
-    ),
-    tabs.indexOf('playlists') >= 0 ? h('div', { className: 'mpv3-rail-group' },
-      h('div', { className: 'mpv3-rail-label' }, t('v2.playlists')),
-      playlists.map(function (playlist) {
-        return h('button', {
-          key: playlist.id,
-          type: 'button',
-          className: cx('mpv3-rail-item'),
-          onClick: function () { p3OpenPlaylist(playlist, source === 'local' ? '' : source) },
-        }, icon('list', 15), h('span', null, playlist.name || t('v2.playlist')))
-      }),
-    ) : null,
   )
 }
 
@@ -1030,14 +997,6 @@ function P3Shell() {
   var [onlineNoticeOpen, setOnlineNoticeOpen] = useState(function () {
     return onlineRelaunchNoticeOpen(prefs)
   })
-  var [wide, setWide] = useState(typeof window !== 'undefined' ? window.innerWidth : 1400)
-
-  useEffect(function () {
-    function measure() { setWide(window.innerWidth) }
-    window.addEventListener('resize', measure)
-    return function () { window.removeEventListener('resize', measure) }
-  }, [])
-
   // Leaving the panel drops its queue: reopening it must not resurrect a stale one.
   useEffect(function () {
     return function () {
@@ -1155,15 +1114,13 @@ function P3Shell() {
     return function () { window.removeEventListener('keydown', onKey) }
   }, [queueOpen, npOpen, npQueueOpen])
 
-  var topLayout = prefs.layout !== 'rail' || wide < 1000
   var current = snap.queue[snap.index] || null
 
-  return h('div', { className: cx('mpv3-root', !topLayout && !search.open && !collection.snapshot && 'is-rail') },
+  return h('div', { className: 'mpv3-root' },
     h(P3TopBar, { library: library, online: online }),
     h('div', { className: 'mpv3-workspace' },
-      !topLayout && !search.open && !collection.snapshot ? h(P3Rail, { library: library, online: online, prefs: prefs }) : null,
       h('div', { className: 'mpv3-main' },
-        !search.open && !collection.snapshot ? h(P3ViewBar, { library: library, online: online, rail: !topLayout }) : null,
+        !search.open && !collection.snapshot ? h(P3ViewBar, { library: library, online: online }) : null,
         h(P3Content, { library: library, online: online, prefs: prefs }),
       ),
       h(P3Queue, { open: queueOpen, onClose: function () { setQueueOpen(false) }, onLocate: function () { p3LocateCurrent(snap); setQueueOpen(false) } }),

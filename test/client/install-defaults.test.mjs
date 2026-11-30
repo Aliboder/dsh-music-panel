@@ -20,8 +20,8 @@ const context = vm.createContext({
 vm.runInContext(source, context)
 const defaults = vm.runInContext('PREF_DEFAULTS', context)
 
-test('look and layout defaults', () => {
-  assert.equal(defaults.layout, 'top', 'top bar layout')
+test('look defaults', () => {
+  assert.equal('layout' in defaults, false, 'the left-rail layout preference is gone')
   assert.equal(defaults.composerListButton, true, 'composer list button')
   assert.equal(defaults.lyricStyle, 'classic', 'Folia classic lyrics')
   assert.equal(defaults.bgMode, 'latent', 'latent background')
