@@ -1834,6 +1834,7 @@ function PlayerSheetInner(props) {
       num('settings.monetFontScale', 'fontScale', 0.7, 1.5, 0.05),
       sw('settings.monetMirror', 'mirrorLayout'),
       sw('settings.monetKeyword', 'keywordColoringEnabled'),
+      sw('settings.monetShowDescription', 'showDescription'),
       visibility('descriptionVisibility', 'settings.monetDescription'),
       mpPanelRow(t('settings.monetCustomDescription'), h(KitInput, {
         type: 'text',
@@ -1855,6 +1856,7 @@ function PlayerSheetInner(props) {
       )),
       mpPanelRow(t('settings.monetPortraitStyle'), segmented([{ value: 'square', label: t('settings.optSquare') }, { value: 'rectangular', label: t('settings.optRect') }], tuning.portraitStyle === 'rectangular' ? 'rectangular' : 'square', function (value) { setTuning({ portraitStyle: value }) })),
       num('settings.monetPortraitOffset', 'portraitOffsetX', -150, 0, 1),
+      sw('settings.monetPortraitDragHanger', 'showPortraitDragHanger'),
       visibility('portraitHangerVisibility', 'settings.monetHanger'),
     ))
   }

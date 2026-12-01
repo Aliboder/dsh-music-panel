@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "260dc4a37036"
+    var CLIENT_BUILD = "18bf45999b3b"
 
     // ── src/client/app/runtime.js
     /**
@@ -9044,6 +9044,8 @@ window.__ModuleLoader__.load({
         'settings.monetTuning': '莫奈参数',
         'settings.monetKeyword': '关键字着色',
         'settings.monetDescription': '歌曲描述',
+        'settings.monetShowDescription': '显示歌曲描述',
+        'settings.monetPortraitDragHanger': '显示肖像拖拽按钮',
         'settings.monetAudio': '音频图案',
         'settings.monetAudioStyle': '频谱样式',
         'settings.monetFontScale': '字体缩放',
@@ -10293,6 +10295,8 @@ window.__ModuleLoader__.load({
         'settings.monetTuning': 'Monet tuning',
         'settings.monetKeyword': 'Keyword coloring',
         'settings.monetDescription': 'Song description',
+        'settings.monetShowDescription': 'Show song description',
+        'settings.monetPortraitDragHanger': 'Show portrait drag handle',
         'settings.monetAudio': 'Audio pattern',
         'settings.monetAudioStyle': 'Spectrum style',
         'settings.monetFontScale': 'Font scale',
@@ -208413,6 +208417,7 @@ window.__ModuleLoader__.load({
           num('settings.monetFontScale', 'fontScale', 0.7, 1.5, 0.05),
           sw('settings.monetMirror', 'mirrorLayout'),
           sw('settings.monetKeyword', 'keywordColoringEnabled'),
+          sw('settings.monetShowDescription', 'showDescription'),
           visibility('descriptionVisibility', 'settings.monetDescription'),
           mpPanelRow(t('settings.monetCustomDescription'), h(KitInput, {
             type: 'text',
@@ -208434,6 +208439,7 @@ window.__ModuleLoader__.load({
           )),
           mpPanelRow(t('settings.monetPortraitStyle'), segmented([{ value: 'square', label: t('settings.optSquare') }, { value: 'rectangular', label: t('settings.optRect') }], tuning.portraitStyle === 'rectangular' ? 'rectangular' : 'square', function (value) { setTuning({ portraitStyle: value }) })),
           num('settings.monetPortraitOffset', 'portraitOffsetX', -150, 0, 1),
+          sw('settings.monetPortraitDragHanger', 'showPortraitDragHanger'),
           visibility('portraitHangerVisibility', 'settings.monetHanger'),
         ))
       }
