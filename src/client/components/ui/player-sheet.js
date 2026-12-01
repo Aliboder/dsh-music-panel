@@ -836,19 +836,25 @@ function PlayerSheetInner(props) {
         ),
         h('div', { className: 'mp-random-style-grid' }, catalog.map(function (style) {
           var on = selectedSet[style.id] === true
+          var thumb = typeof mpLyricStyleThumb === 'function' ? mpLyricStyleThumb(style.id) : ''
           return h('div', {
             key: style.id,
             className: 'mp-random-style-card' + (on ? ' is-on' : ''),
           },
-            h(KitCheckbox, {
-              checked: on,
-              disabled: on && selected.length <= 1,
-              label: t(style.labelKey),
-              title: on && selected.length <= 1 ? t('sheet.randomStyleLast') : undefined,
-              onChange: function (next) { toggle(style.id, next) },
-            }),
-            h('span', { className: 'mp-random-style-time' },
-              on ? (durationSec > 0 ? fmtClock(slice) : t('sheet.randomStyleFallback')) : t('sheet.randomStyleOff'),
+            h('span', { className: 'mp-random-style-thumb' },
+              thumb !== '' ? h('img', { src: thumb, alt: '', loading: 'lazy', decoding: 'async' }) : icon(style.glyph || 'note', 16),
+            ),
+            h('span', { className: 'mp-random-style-meta' },
+              h(KitCheckbox, {
+                checked: on,
+                disabled: on && selected.length <= 1,
+                label: t(style.labelKey),
+                title: on && selected.length <= 1 ? t('sheet.randomStyleLast') : undefined,
+                onChange: function (next) { toggle(style.id, next) },
+              }),
+              h('span', { className: 'mp-random-style-time' },
+                on ? (durationSec > 0 ? fmtClock(slice) : t('sheet.randomStyleFallback')) : t('sheet.randomStyleOff'),
+              ),
             ),
           )
         })),

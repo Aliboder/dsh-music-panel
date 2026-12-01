@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "80416aa2d0ad"
+    var CLIENT_BUILD = "cf3f5687ded0"
 
     // ── src/client/app/runtime.js
     /**
@@ -191279,10 +191279,14 @@ window.__ModuleLoader__.load({
       '.mp-random-style-hint{margin:0 0 6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary)}',
       '.mp-random-style-total{margin:0 0 8px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}',
       '.mp-random-style-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:2px 0 4px}',
-      '.mp-random-style-card{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:44px;padding:6px 9px;border:.5px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);box-sizing:border-box}',
+      '.mp-random-style-card{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:48px;padding:5px 7px;border:.5px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);box-sizing:border-box}',
       '.mp-random-style-card.is-on{border-color:var(--dsw-alias-state-business-primary)}',
+      '.mp-random-style-thumb{flex:none;display:grid;place-items:center;width:48px;aspect-ratio:3 / 2;overflow:hidden;border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary)}',
+      '.mp-random-style-thumb img{width:100%;height:100%;object-fit:cover;display:block}',
+      '.mp-random-style-meta{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}',
       '.mp-random-style-card .mp-check{min-width:0;overflow:hidden}',
-      '.mp-random-style-time{flex:none;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}',
+      '.mp-random-style-card .mp-check span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mp-random-style-time{flex:none;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}',
       '.mpv3-podcast-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}',
       '.mpv3-podcast-toolbar .mp-input{flex:1 1 220px;min-width:160px}',
       '.mpv3-podcast-head{display:flex;align-items:center;margin:0 0 8px}',
@@ -207991,19 +207995,25 @@ window.__ModuleLoader__.load({
             ),
             h('div', { className: 'mp-random-style-grid' }, catalog.map(function (style) {
               var on = selectedSet[style.id] === true
+              var thumb = typeof mpLyricStyleThumb === 'function' ? mpLyricStyleThumb(style.id) : ''
               return h('div', {
                 key: style.id,
                 className: 'mp-random-style-card' + (on ? ' is-on' : ''),
               },
-                h(KitCheckbox, {
-                  checked: on,
-                  disabled: on && selected.length <= 1,
-                  label: t(style.labelKey),
-                  title: on && selected.length <= 1 ? t('sheet.randomStyleLast') : undefined,
-                  onChange: function (next) { toggle(style.id, next) },
-                }),
-                h('span', { className: 'mp-random-style-time' },
-                  on ? (durationSec > 0 ? fmtClock(slice) : t('sheet.randomStyleFallback')) : t('sheet.randomStyleOff'),
+                h('span', { className: 'mp-random-style-thumb' },
+                  thumb !== '' ? h('img', { src: thumb, alt: '', loading: 'lazy', decoding: 'async' }) : icon(style.glyph || 'note', 16),
+                ),
+                h('span', { className: 'mp-random-style-meta' },
+                  h(KitCheckbox, {
+                    checked: on,
+                    disabled: on && selected.length <= 1,
+                    label: t(style.labelKey),
+                    title: on && selected.length <= 1 ? t('sheet.randomStyleLast') : undefined,
+                    onChange: function (next) { toggle(style.id, next) },
+                  }),
+                  h('span', { className: 'mp-random-style-time' },
+                    on ? (durationSec > 0 ? fmtClock(slice) : t('sheet.randomStyleFallback')) : t('sheet.randomStyleOff'),
+                  ),
                 ),
               )
             })),
@@ -211030,6 +211040,7 @@ window.__ModuleLoader__.load({
       partita: 'partita',
       fume: 'fume',
       monet: 'monet',
+      cappella: 'cappella',
       tilt: 'tilt',
       claddagh: 'claddagh',
       cadenza: 'cadenza',

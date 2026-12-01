@@ -16,6 +16,7 @@ var MP_LYRIC_STYLE_THUMBS = {
   partita: 'partita',
   fume: 'fume',
   monet: 'monet',
+  cappella: 'cappella',
   tilt: 'tilt',
   claddagh: 'claddagh',
   cadenza: 'cadenza',
