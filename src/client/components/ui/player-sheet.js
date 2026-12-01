@@ -487,9 +487,12 @@ function PlayerSheetInner(props) {
   var panelWidthForLayout = viewportForWidth <= 560
     ? viewportForWidth - 32
     : viewportForWidth <= 760
-      ? viewportForWidth - 220
-      : Math.min(560, viewportForWidth - 260)
+      ? Math.min(448, viewportForWidth - 220)
+      : Math.min(448, viewportForWidth - 260)
   var panelContentWidth = Math.max(220, panelWidthForLayout - MP_PADDING * 2)
+  // The panel-wide type scale: every page uses the same width-derived multiplier, not
+  // only the song header. Clamped so a narrow popover does not collapse the copy.
+  var panelScale = Math.max(1, Math.min(1.35, panelWidthForLayout / 360))
   // The listener asked for 90% of the previous maximum: the card keeps a tenth of its old
   // free height as breathing room above the dock (and above the fullscreen button).
   var cardMaxH = Math.max(240, Math.round((viewportForLayout - MP_TOP_MARGIN - cardBottom) * 0.9))
@@ -2539,6 +2542,7 @@ function PlayerSheetInner(props) {
           className: 'mp-console' + (props.open === true ? ' is-open' : ''),
           style: {
             bottom: '32px',
+            '--mp-panel-scale': String(panelScale),
             maxHeight: 'max(240px, calc(90% - ' + String(Math.round((MP_TOP_MARGIN + cardBottom) * 0.9 * 10) / 10) + 'px))',
           },
         },

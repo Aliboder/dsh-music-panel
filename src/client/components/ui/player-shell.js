@@ -9,7 +9,7 @@
 var MP_PANEL_SHELL = {
   // Match the bottom transport bar: min(560px, calc(100% - 260px)), with the same
   // narrow-screen steps in CSS. The card is right-anchored, so its right edge stays put.
-  width: 'min(560px, calc(100vw - 260px))',
+  width: 'min(448px, calc(100vw - 260px))',
   topMargin: 56,
   padding: 12,
   dockHeight: 34,

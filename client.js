@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "1c1e1f49063b"
+    var CLIENT_BUILD = "b4ef37308f19"
 
     // ── src/client/app/runtime.js
     /**
@@ -191019,13 +191019,23 @@ window.__ModuleLoader__.load({
       '.mp-console-root{position:fixed;inset:0;z-index:var(--mp-z-page,70);pointer-events:none}',
       '.mp-console-catcher{position:absolute;inset:0;background:transparent;pointer-events:none}',
       '.mp-console-catcher.is-on{pointer-events:auto}',
-      '.mp-console{position:absolute;left:0;right:0;margin-inline:auto;width:min(560px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#232324) 95%,transparent);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent,0 30px 80px rgba(0,0,0,.55));backdrop-filter:blur(40px) saturate(1.3);overflow:hidden;pointer-events:auto;transition:box-shadow .2s ease}',
+      '.mp-console{position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#232324) 95%,transparent);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent,0 30px 80px rgba(0,0,0,.55));backdrop-filter:blur(40px) saturate(1.3);overflow:hidden;pointer-events:auto;transition:box-shadow .2s ease}',
       '.mp-console-panel{display:grid;grid-template-rows:0fr;min-height:0;flex:1 1 auto;overflow:hidden;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1)}',
       '.mp-console-panel-inner{display:flex;flex-direction:column;min-height:0}',
       '.mp-console-panel-pad{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}',
-      '.mp-console .mp-set-label{font-size:14px;line-height:20px}',
-      '.mp-console .mp-set-desc{font-size:12px;line-height:18px}',
-      '.mp-console .mp-set-val{font-size:12px}',
+      '.mp-console .mp-set-label{font-size:calc(13px * var(--mp-panel-scale,1));line-height:calc(18px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-tuning-grid .mp-set-row .mp-set-label{font-size:calc(13px * var(--mp-panel-scale,1));line-height:calc(18px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-set-desc{font-size:calc(12px * var(--mp-panel-scale,1));line-height:calc(18px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-set-val{font-size:calc(12px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-card-tabs [role="tab"]{font-size:calc(13px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-queue-head{font-size:calc(12px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-queue-head strong{font-size:calc(13px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-queue-name{font-size:calc(13px * var(--mp-panel-scale,1));line-height:calc(19px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-queue-artist{font-size:calc(12px * var(--mp-panel-scale,1));line-height:calc(17px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-queue-time{font-size:calc(11px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-empty strong{font-size:calc(13px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-empty span{font-size:calc(12px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-set-control button{font-size:calc(12px * var(--mp-panel-scale,1))}',
       '.mp-console-panel-pad > .mp-card-body-wrap{flex:1 1 auto;min-height:0}',
       '.mp-console.is-open .mp-console-panel{grid-template-rows:1fr}',
       '.mp-console-panel-inner{min-height:0;overflow:hidden;padding:0}',
@@ -191035,8 +191045,8 @@ window.__ModuleLoader__.load({
       '.mp-console-panel{visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1),visibility 0s .28s}',
       '.mp-console.is-open .mp-console-panel{visibility:visible;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1)}',
       '@keyframes mp-page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}',
-      '@media (max-width:760px){.mp-console{width:calc(100% - 220px)}}',
-      '@media (max-width:560px){.mp-console{width:calc(100% - 32px)}}',
+      '@media (max-width:760px){.mp-console{width:min(448px,calc(100% - 220px))}}',
+      '@media (max-width:560px){.mp-console{width:min(448px,calc(100% - 32px))}}',
       '.mp-console-bar{position:relative;z-index:1;display:flex;flex:0 0 auto;flex-direction:column;width:100%;margin:0}',
       '.mp-console-bar-inner{display:flex;align-items:center;gap:14px;padding:10px 12px;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none}',
       '.mp-cap.is-embedded{position:static;left:auto;right:auto;bottom:auto;transform:none;width:calc(100% + 24px);margin:0 -12px -12px}',
@@ -206535,7 +206545,7 @@ window.__ModuleLoader__.load({
     var MP_PANEL_SHELL = {
       // Match the bottom transport bar: min(560px, calc(100% - 260px)), with the same
       // narrow-screen steps in CSS. The card is right-anchored, so its right edge stays put.
-      width: 'min(560px, calc(100vw - 260px))',
+      width: 'min(448px, calc(100vw - 260px))',
       topMargin: 56,
       padding: 12,
       dockHeight: 34,
@@ -207106,9 +207116,12 @@ window.__ModuleLoader__.load({
       var panelWidthForLayout = viewportForWidth <= 560
         ? viewportForWidth - 32
         : viewportForWidth <= 760
-          ? viewportForWidth - 220
-          : Math.min(560, viewportForWidth - 260)
+          ? Math.min(448, viewportForWidth - 220)
+          : Math.min(448, viewportForWidth - 260)
       var panelContentWidth = Math.max(220, panelWidthForLayout - MP_PADDING * 2)
+      // The panel-wide type scale: every page uses the same width-derived multiplier, not
+      // only the song header. Clamped so a narrow popover does not collapse the copy.
+      var panelScale = Math.max(1, Math.min(1.35, panelWidthForLayout / 360))
       // The listener asked for 90% of the previous maximum: the card keeps a tenth of its old
       // free height as breathing room above the dock (and above the fullscreen button).
       var cardMaxH = Math.max(240, Math.round((viewportForLayout - MP_TOP_MARGIN - cardBottom) * 0.9))
@@ -209158,6 +209171,7 @@ window.__ModuleLoader__.load({
               className: 'mp-console' + (props.open === true ? ' is-open' : ''),
               style: {
                 bottom: '32px',
+                '--mp-panel-scale': String(panelScale),
                 maxHeight: 'max(240px, calc(90% - ' + String(Math.round((MP_TOP_MARGIN + cardBottom) * 0.9 * 10) / 10) + 'px))',
               },
             },
