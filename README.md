@@ -6,11 +6,11 @@
 
 **在 DeepSeek Harness 里，把本地曲库、在线音乐和自建服务器装进一台播放器。**
 
-本地音乐 · 网易云 · QQ 音乐 · 酷狗 · 波点 · 汽水 · Navidrome / Subsonic  
+本地音乐 · 网易云 · QQ 音乐 · 酷狗 · 波点 · 汽水 · Navidrome / Subsonic · 网易云播客  
 歌词 · Folia 歌词舞台 · 在线歌单 · 播放统计 · 音量均衡 · 均衡器
 
 [![npm](https://img.shields.io/npm/v/dsh-music-panel.svg?color=%235686fe)](https://www.npmjs.com/package/dsh-music-panel)
-[![release](https://img.shields.io/badge/release-0.49.0-5686fe)](https://github.com/Aliboder/dsh-music-panel/releases)
+[![release](https://img.shields.io/badge/release-0.50.0-5686fe)](https://github.com/Aliboder/dsh-music-panel/releases)
 [![CI](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/dsh-music-panel.svg)](LICENSE)
 
@@ -136,7 +136,7 @@ Host 在 index.js + src/host/**；客户端由 src/client/** 分片构建成单�
 
 **A real music player for DeepSeek Harness — local files, online providers, and your own Navidrome / Subsonic server in one queue.**
 
-- Local library, NetEase, QQ Music, KuGou, Bodian, Qishui, Navidrome / Subsonic.
+- Local library, NetEase, NetEase podcasts, QQ Music, KuGou, Bodian, Qishui, Navidrome / Subsonic.
 - 14 Folia lyric stages, word-level timing, translations, cover-derived themes, and dynamic backgrounds.
 - Cloud playlists, recommendations, cloud drive, cache, EQ, ReplayGain-style leveling, and smart transitions.
 - Private by design: cookies, cache, and history stay on your machine.
