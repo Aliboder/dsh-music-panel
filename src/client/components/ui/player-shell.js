@@ -7,7 +7,9 @@
  */
 
 var MP_PANEL_SHELL = {
-  width: 360,
+  // Match the bottom transport bar: min(560px, calc(100% - 260px)), with the same
+  // narrow-screen steps in CSS. The card is right-anchored, so its right edge stays put.
+  width: 'min(560px, calc(100vw - 260px))',
   topMargin: 56,
   padding: 12,
   dockHeight: 34,
@@ -25,7 +27,7 @@ function FoliaPanelShell(props) {
     position: 'absolute',
     right: props.right || '22px',
     bottom: props.bottom || '24px',
-    width: String(MP_PANEL_SHELL.width) + 'px',
+    width: MP_PANEL_SHELL.width,
     maxWidth: 'calc(100vw - 2rem)',
     maxHeight: props.maxHeight || 'none',
     display: 'flex',

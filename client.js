@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "d52d48cc711b"
+    var CLIENT_BUILD = "38bcb9e8b839"
 
     // ── src/client/app/runtime.js
     /**
@@ -191610,6 +191610,10 @@ window.__ModuleLoader__.load({
       '.mp-tuning-grid .mp-set-row.mp-tuning-range{grid-column:span 1;order:1}',
       '.mp-tuning-grid .mp-set-row.mp-tuning-toggle{grid-column:span 1;order:3}',
       '.mp-tuning-grid .mp-set-row.mp-tuning-segmented{grid-column:1/-1;order:2}',
+      '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}',
+      '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-text{flex:0 0 auto;min-width:0}',
+      '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-control{width:100%;min-width:0;margin-left:0;justify-content:flex-start;flex-wrap:nowrap}',
+      '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-control > *{width:100%;min-width:0;max-width:100%}',
       '.mp-tuning-grid .mp-set-row.mp-tuning-range .mp-set-control{width:100%;min-width:0}',
       '.mp-tuning-grid .mp-set-row.mp-tuning-range .mp-set-control{width:100%;min-width:0;flex-wrap:nowrap}',
       '.mp-tuning-grid .mp-set-label{grid-column:1/-1;order:0;padding:8px 0 0 !important;white-space:nowrap;overflow:visible}',
@@ -191948,6 +191952,8 @@ window.__ModuleLoader__.load({
       // host layer token and its controls read the host label/border tokens. It must not inherit
       // the dark player page's hardcoded white ink when the page behind it is dark.
       '.mp-card{color:var(--dsw-alias-label-primary,#1a1a1e)}',
+      '@media (max-width:760px){.mp-card{width:calc(100% - 220px)}}',
+      '@media (max-width:560px){.mp-card{width:calc(100% - 32px)}}',
       // The card's panes scroll, but a scrollbar appearing for one frame during the tab
       // animation takes width from the content and the layout jumps when it leaves again.
       // Hide it on every scroll container inside the card instead of reserving a gutter.
@@ -206502,7 +206508,9 @@ window.__ModuleLoader__.load({
      */
 
     var MP_PANEL_SHELL = {
-      width: 360,
+      // Match the bottom transport bar: min(560px, calc(100% - 260px)), with the same
+      // narrow-screen steps in CSS. The card is right-anchored, so its right edge stays put.
+      width: 'min(560px, calc(100vw - 260px))',
       topMargin: 56,
       padding: 12,
       dockHeight: 34,
@@ -206520,7 +206528,7 @@ window.__ModuleLoader__.load({
         position: 'absolute',
         right: props.right || '22px',
         bottom: props.bottom || '24px',
-        width: String(MP_PANEL_SHELL.width) + 'px',
+        width: MP_PANEL_SHELL.width,
         maxWidth: 'calc(100vw - 2rem)',
         maxHeight: props.maxHeight || 'none',
         display: 'flex',
@@ -207287,7 +207295,8 @@ window.__ModuleLoader__.load({
         var range = control && control.props && control.props.type === 'range'
         var toggle = control && control.type === Switch
         var segmented = control && control.type === KitSegmented
-        var className = range ? 'mp-tuning-range' : toggle ? 'mp-tuning-toggle' : segmented ? 'mp-tuning-segmented' : ''
+        var manySegments = segmented && control.props.options && control.props.options.length > 3
+        var className = range ? 'mp-tuning-range' : toggle ? 'mp-tuning-toggle' : segmented ? 'mp-tuning-segmented' + (manySegments ? ' mp-tuning-segmented-wide' : '') : ''
         var labelNode = range || toggle ? h(TuningLabel, { text: label }) : label
         var body = range
           ? h(TuningRange, { control: control, value: control.props.value })
@@ -207342,19 +207351,14 @@ window.__ModuleLoader__.load({
           setPrefs({ [key]: Object.assign({}, tuning, { render: Object.assign({}, current, patch) }) })
         }
         return mpSection(t('settings.renderQuality'), h('div', null,
-          mpPanelRow(t('settings.renderScale'), h(KitSelect, {
-            value: String(scale),
-            label: t('settings.renderScale'),
-            options: [
-              { value: 'global', label: t('settings.followGlobal') },
-              { value: '0.5', label: '0.5×' },
-              { value: '0.75', label: '0.75×' },
-              { value: '1', label: '1×' },
-              { value: '1.5', label: '1.5×' },
-              { value: '2', label: '2×' },
-            ],
-            onChange: function (value) { set({ [machi ? 'renderScale' : 'scale']: value === 'global' ? 'global' : Number(value) }) },
-          })),
+          mpPanelRow(t('settings.renderScale'), segmented([
+            { value: 'global', label: t('settings.followGlobal') },
+            { value: '0.5', label: '0.5×' },
+            { value: '0.75', label: '0.75×' },
+            { value: '1', label: '1×' },
+            { value: '1.5', label: '1.5×' },
+            { value: '2', label: '2×' },
+          ], String(scale), function (value) { set({ [machi ? 'renderScale' : 'scale']: value === 'global' ? 'global' : Number(value) }) })),
           mpPanelRow(t('settings.antialiasMode'), segmented([
             { value: 'global', label: t('settings.followGlobal') },
             { value: 'on', label: t('settings.antialiasOn') },

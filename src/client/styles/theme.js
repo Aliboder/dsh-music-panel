@@ -875,6 +875,10 @@ var THEME_CSS = [
   '.mp-tuning-grid .mp-set-row.mp-tuning-range{grid-column:span 1;order:1}',
   '.mp-tuning-grid .mp-set-row.mp-tuning-toggle{grid-column:span 1;order:3}',
   '.mp-tuning-grid .mp-set-row.mp-tuning-segmented{grid-column:1/-1;order:2}',
+  '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}',
+  '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-text{flex:0 0 auto;min-width:0}',
+  '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-control{width:100%;min-width:0;margin-left:0;justify-content:flex-start;flex-wrap:nowrap}',
+  '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-control > *{width:100%;min-width:0;max-width:100%}',
   '.mp-tuning-grid .mp-set-row.mp-tuning-range .mp-set-control{width:100%;min-width:0}',
   '.mp-tuning-grid .mp-set-row.mp-tuning-range .mp-set-control{width:100%;min-width:0;flex-wrap:nowrap}',
   '.mp-tuning-grid .mp-set-label{grid-column:1/-1;order:0;padding:8px 0 0 !important;white-space:nowrap;overflow:visible}',
@@ -1213,6 +1217,8 @@ var THEME_CSS = [
   // host layer token and its controls read the host label/border tokens. It must not inherit
   // the dark player page's hardcoded white ink when the page behind it is dark.
   '.mp-card{color:var(--dsw-alias-label-primary,#1a1a1e)}',
+  '@media (max-width:760px){.mp-card{width:calc(100% - 220px)}}',
+  '@media (max-width:560px){.mp-card{width:calc(100% - 32px)}}',
   // The card's panes scroll, but a scrollbar appearing for one frame during the tab
   // animation takes width from the content and the layout jumps when it leaves again.
   // Hide it on every scroll container inside the card instead of reserving a gutter.
