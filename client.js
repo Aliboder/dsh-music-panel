@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "071570261867"
+    var CLIENT_BUILD = "753f3ae805ea"
 
     // ── src/client/app/runtime.js
     /**
@@ -203960,6 +203960,7 @@ window.__ModuleLoader__.load({
           })
           .catch(function (problem) {
             if (requestRef.current !== token) return
+            try { if (typeof console !== 'undefined') console.warn('[dsh-music-panel] podcast recommend failed', problem) } catch (ignored) {}
             setError(errorText(problem))
             setPhase('error')
           })
@@ -204118,7 +204119,14 @@ window.__ModuleLoader__.load({
 
       var content
       if (phase === 'loading') content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 8 }))
-      else if (phase === 'error') content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: 'netease', error: error, retry: function () { setReload(reload + 1) } }))
+      else if (phase === 'error') content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+        h(P3Empty, {
+          icon: 'warning',
+          title: t('p3.loadFailed'),
+          hint: error || t('p3.failureHint'),
+          actions: h(Button, { variant: 'ghost', onClick: function () { setReload(reload + 1) } }, t('p3.retry')),
+        }),
+      )
       else content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
         h('div', { className: 'mpv3-podcast-toolbar' },
           h(KitInput, {
