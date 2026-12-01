@@ -122,9 +122,12 @@ for (const time of [0, 10, 25, 50, 75, 99]) {
   assert.ok(id === 'still' || id === 'classic', 'only real choices are returned')
 }
 
-// A configured pool is filtered to real styles and falls back when it has no valid entry.
-assert.deepEqual(internals.mpStyleRandomPool(['classic', 'still', 'random']).sort(), ['classic', 'still'])
+// A configured pool keeps the listener's order, is filtered to real styles, and falls back
+// when it has no valid entry.
+assert.deepEqual(internals.mpStyleRandomPool(['still', 'classic', 'random']), ['still', 'classic'])
 assert.deepEqual(internals.mpStyleRandomPool([]), realPool, 'empty pool means all styles')
+assert.equal(resolve('random', { time: 0, duration: 100, pool: ['still', 'classic'] }), 'still')
+assert.equal(resolve('random', { time: 50, duration: 100, pool: ['still', 'classic'] }), 'classic')
 
 // The picker has one tile per real style plus the random entry at the end.
 const picker = internals.mpStylePickerCatalog()

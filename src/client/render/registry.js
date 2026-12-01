@@ -59,11 +59,12 @@ function mpStyleRandomPool(preferred) {
       return id !== MP_RANDOM_STYLE_ID
     })
   if (!Array.isArray(preferred) || preferred.length === 0) return all
-  var wanted = {}
+  var known = {}
+  all.forEach(function (id) { known[id] = true })
+  var selected = []
   preferred.forEach(function (id) {
-    if (typeof id === 'string' && id !== '' && id !== MP_RANDOM_STYLE_ID) wanted[id] = true
+    if (typeof id === 'string' && known[id] === true && selected.indexOf(id) < 0) selected.push(id)
   })
-  var selected = all.filter(function (id) { return wanted[id] === true })
   // A stale configuration whose styles no longer exist falls back to the default pool.
   return selected.length > 0 ? selected : all
 }
@@ -105,8 +106,8 @@ function mpRandomStyleOrder(ids, seed) {
 /**
  * The style the page actually paints for a stored preference.
  *
- * A concrete preference passes through. `random` shuffles the non-静止 styles once
- * per song, then gives each one the same slice of the song (`duration / count`),
+ * A concrete preference passes through. `random` walks the configured pool in the
+ * listener's order, giving each style the same slice of the song (`duration / count`),
  * so a 100 s song with 13 choices changes every ~7.7 s. Time is the playback clock,
  * which makes pause, seek and replay behave: the style is a function of position,
  * not of when the page happened to render.
@@ -124,14 +125,14 @@ function mpResolveLyricStyle(pref, options) {
   }
   if (pool.length === 0) return mpStyleFromPrefs('').id
   if (pool.length === 1) return pool[0]
-  var order = mpRandomStyleOrder(pool, String(opts.seed || '') + '\u0000' + pool.join('\u0001'))
+  var order = pool
   var time = Number(opts.time)
   if (!isFinite(time) || time < 0) time = 0
   var interval = duration / order.length
   var index = Math.floor(time / interval)
   if (!isFinite(index) || index < 0) index = 0
-  // A known duration ends the song at its last slice; a stream keeps cycling.
-  index = isFinite(duration) && duration > 0 ? Math.min(index, order.length - 1) : index % order.length
+  // A known duration ends the song at its last slice; the configured order is kept.
+  index = Math.min(index, order.length - 1)
   return order[index]
 }
 

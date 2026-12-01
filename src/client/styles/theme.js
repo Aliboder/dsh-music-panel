@@ -296,6 +296,8 @@ var THEME_CSS = [
   '.mp-random-style-card .mp-check{min-width:0;overflow:hidden}',
   '.mp-random-style-card .mp-check span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
   '.mp-random-style-time{flex:none;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}',
+  '.mp-random-style-actions{display:flex;flex-direction:column;gap:0;flex:none;margin-left:auto}',
+  '.mp-random-style-actions .mp-random-style-move{width:20px;height:20px;border-radius:8px}',
   '.mpv3-podcast-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}',
   '.mpv3-podcast-toolbar .mp-input{flex:1 1 220px;min-width:160px}',
   '.mpv3-podcast-head{display:flex;align-items:center;margin:0 0 8px}',

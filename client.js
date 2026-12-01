@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "cf3f5687ded0"
+    var CLIENT_BUILD = "95ac77b4f73a"
 
     // ── src/client/app/runtime.js
     /**
@@ -9288,6 +9288,11 @@ window.__ModuleLoader__.load({
         'sheet.randomStyleFallback': '固定莫奈',
         'sheet.randomStyleOff': '不参与',
         'sheet.randomStyleLast': '至少保留一个随机样式',
+        'sheet.randomStyleOrder': '展示顺序',
+        'sheet.randomStyleMoveUp': '上移',
+        'sheet.randomStyleMoveDown': '下移',
+        'sheet.randomStyleReset': '重置',
+        'sheet.randomStyleResetDone': '随机范围已恢复默认',
       'sheet.resetStyleParams': '重置',
       'sheet.styleParamsReset': '样式参数已恢复默认',
         'sheet.lyricStyle': '歌词样式',
@@ -10568,6 +10573,11 @@ window.__ModuleLoader__.load({
         'sheet.randomStyleFallback': 'Monet fallback',
         'sheet.randomStyleOff': 'Not used',
         'sheet.randomStyleLast': 'Keep at least one random style',
+        'sheet.randomStyleOrder': 'Order',
+        'sheet.randomStyleMoveUp': 'Move up',
+        'sheet.randomStyleMoveDown': 'Move down',
+        'sheet.randomStyleReset': 'Reset',
+        'sheet.randomStyleResetDone': 'Random range reset',
       'sheet.resetStyleParams': 'Reset',
       'sheet.styleParamsReset': 'Style options reset to defaults',
         'sheet.lyricStyle': 'Lyric style',
@@ -24434,11 +24444,12 @@ window.__ModuleLoader__.load({
           return id !== MP_RANDOM_STYLE_ID
         })
       if (!Array.isArray(preferred) || preferred.length === 0) return all
-      var wanted = {}
+      var known = {}
+      all.forEach(function (id) { known[id] = true })
+      var selected = []
       preferred.forEach(function (id) {
-        if (typeof id === 'string' && id !== '' && id !== MP_RANDOM_STYLE_ID) wanted[id] = true
+        if (typeof id === 'string' && known[id] === true && selected.indexOf(id) < 0) selected.push(id)
       })
-      var selected = all.filter(function (id) { return wanted[id] === true })
       // A stale configuration whose styles no longer exist falls back to the default pool.
       return selected.length > 0 ? selected : all
     }
@@ -24480,8 +24491,8 @@ window.__ModuleLoader__.load({
     /**
      * The style the page actually paints for a stored preference.
      *
-     * A concrete preference passes through. `random` shuffles the non-静止 styles once
-     * per song, then gives each one the same slice of the song (`duration / count`),
+     * A concrete preference passes through. `random` walks the configured pool in the
+     * listener's order, giving each style the same slice of the song (`duration / count`),
      * so a 100 s song with 13 choices changes every ~7.7 s. Time is the playback clock,
      * which makes pause, seek and replay behave: the style is a function of position,
      * not of when the page happened to render.
@@ -24499,14 +24510,14 @@ window.__ModuleLoader__.load({
       }
       if (pool.length === 0) return mpStyleFromPrefs('').id
       if (pool.length === 1) return pool[0]
-      var order = mpRandomStyleOrder(pool, String(opts.seed || '') + '\u0000' + pool.join('\u0001'))
+      var order = pool
       var time = Number(opts.time)
       if (!isFinite(time) || time < 0) time = 0
       var interval = duration / order.length
       var index = Math.floor(time / interval)
       if (!isFinite(index) || index < 0) index = 0
-      // A known duration ends the song at its last slice; a stream keeps cycling.
-      index = isFinite(duration) && duration > 0 ? Math.min(index, order.length - 1) : index % order.length
+      // A known duration ends the song at its last slice; the configured order is kept.
+      index = Math.min(index, order.length - 1)
       return order[index]
     }
 
@@ -191287,6 +191298,8 @@ window.__ModuleLoader__.load({
       '.mp-random-style-card .mp-check{min-width:0;overflow:hidden}',
       '.mp-random-style-card .mp-check span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.mp-random-style-time{flex:none;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}',
+      '.mp-random-style-actions{display:flex;flex-direction:column;gap:0;flex:none;margin-left:auto}',
+      '.mp-random-style-actions .mp-random-style-move{width:20px;height:20px;border-radius:8px}',
       '.mpv3-podcast-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}',
       '.mpv3-podcast-toolbar .mp-input{flex:1 1 220px;min-width:160px}',
       '.mpv3-podcast-head{display:flex;align-items:center;margin:0 0 8px}',
@@ -207963,16 +207976,21 @@ window.__ModuleLoader__.load({
        */
       function randomStyleBlock() {
         var catalog = mpStyleCatalog()
+        var byId = {}
+        catalog.forEach(function (style) { byId[style.id] = style })
         var selected = mpStyleRandomPool(prefs.lyricStyleRandomPool)
         var selectedSet = {}
         selected.forEach(function (id) { selectedSet[id] = true })
         var durationSec = Number(snap.duration) || (track ? Number(track.durationSec) : 0) || 0
         var slice = durationSec > 0 ? durationSec / selected.length : 0
         function save(next) {
-          // Keep the catalog order so the resolver and the editor present one stable order.
-          var wanted = {}
-          next.forEach(function (id) { wanted[id] = true })
-          setPrefs({ lyricStyleRandomPool: catalog.map(function (style) { return style.id }).filter(function (id) { return wanted[id] === true }) })
+          var known = {}
+          catalog.forEach(function (style) { known[style.id] = true })
+          var ordered = []
+          next.forEach(function (id) {
+            if (known[id] === true && ordered.indexOf(id) < 0) ordered.push(id)
+          })
+          setPrefs({ lyricStyleRandomPool: ordered })
         }
         function toggle(id, checked) {
           if (checked === true) {
@@ -207986,6 +208004,22 @@ window.__ModuleLoader__.load({
           }
           save(selected.filter(function (item) { return item !== id }))
         }
+        function move(id, delta) {
+          var at = selected.indexOf(id)
+          var to = at + delta
+          if (at < 0 || to < 0 || to >= selected.length) return
+          var next = selected.slice()
+          var held = next[at]
+          next[at] = next[to]
+          next[to] = held
+          save(next)
+        }
+        function reset() {
+          setPrefs({ lyricStyleRandomPool: null })
+          if (typeof showToast === 'function') showToast(t('sheet.randomStyleResetDone'))
+        }
+        var orderedStyles = selected.map(function (id) { return byId[id] }).filter(Boolean)
+        var restStyles = catalog.filter(function (style) { return selectedSet[style.id] !== true })
         return mpSection(
           t('sheet.randomStyleRange'),
           h('div', { className: 'mp-random-style-pool' },
@@ -207993,7 +208027,7 @@ window.__ModuleLoader__.load({
             h('p', { className: 'mp-random-style-total' },
               durationSec > 0 ? t('sheet.randomStyleEvery', { time: fmtClock(slice) }) : t('sheet.randomStyleNoDuration'),
             ),
-            h('div', { className: 'mp-random-style-grid' }, catalog.map(function (style) {
+            h('div', { className: 'mp-random-style-grid' }, orderedStyles.concat(restStyles).map(function (style) {
               var on = selectedSet[style.id] === true
               var thumb = typeof mpLyricStyleThumb === 'function' ? mpLyricStyleThumb(style.id) : ''
               return h('div', {
@@ -208015,9 +208049,28 @@ window.__ModuleLoader__.load({
                     on ? (durationSec > 0 ? fmtClock(slice) : t('sheet.randomStyleFallback')) : t('sheet.randomStyleOff'),
                   ),
                 ),
+                on ? h('span', { className: 'mp-random-style-actions' },
+                  h(IconButton, {
+                    icon: 'up',
+                    size: 12,
+                    className: 'mp-random-style-move',
+                    title: t('sheet.randomStyleMoveUp'),
+                    disabled: selected.indexOf(style.id) <= 0,
+                    onClick: function () { move(style.id, -1) },
+                  }),
+                  h(IconButton, {
+                    icon: 'down',
+                    size: 12,
+                    className: 'mp-random-style-move',
+                    title: t('sheet.randomStyleMoveDown'),
+                    disabled: selected.indexOf(style.id) >= selected.length - 1,
+                    onClick: function () { move(style.id, 1) },
+                  }),
+                ) : null,
               )
             })),
           ),
+          h(Button, { variant: 'ghost', size: 'sm', onClick: reset }, t('sheet.randomStyleReset')),
         )
       }
 

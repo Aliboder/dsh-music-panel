@@ -804,16 +804,21 @@ function PlayerSheetInner(props) {
    */
   function randomStyleBlock() {
     var catalog = mpStyleCatalog()
+    var byId = {}
+    catalog.forEach(function (style) { byId[style.id] = style })
     var selected = mpStyleRandomPool(prefs.lyricStyleRandomPool)
     var selectedSet = {}
     selected.forEach(function (id) { selectedSet[id] = true })
     var durationSec = Number(snap.duration) || (track ? Number(track.durationSec) : 0) || 0
     var slice = durationSec > 0 ? durationSec / selected.length : 0
     function save(next) {
-      // Keep the catalog order so the resolver and the editor present one stable order.
-      var wanted = {}
-      next.forEach(function (id) { wanted[id] = true })
-      setPrefs({ lyricStyleRandomPool: catalog.map(function (style) { return style.id }).filter(function (id) { return wanted[id] === true }) })
+      var known = {}
+      catalog.forEach(function (style) { known[style.id] = true })
+      var ordered = []
+      next.forEach(function (id) {
+        if (known[id] === true && ordered.indexOf(id) < 0) ordered.push(id)
+      })
+      setPrefs({ lyricStyleRandomPool: ordered })
     }
     function toggle(id, checked) {
       if (checked === true) {
@@ -827,6 +832,22 @@ function PlayerSheetInner(props) {
       }
       save(selected.filter(function (item) { return item !== id }))
     }
+    function move(id, delta) {
+      var at = selected.indexOf(id)
+      var to = at + delta
+      if (at < 0 || to < 0 || to >= selected.length) return
+      var next = selected.slice()
+      var held = next[at]
+      next[at] = next[to]
+      next[to] = held
+      save(next)
+    }
+    function reset() {
+      setPrefs({ lyricStyleRandomPool: null })
+      if (typeof showToast === 'function') showToast(t('sheet.randomStyleResetDone'))
+    }
+    var orderedStyles = selected.map(function (id) { return byId[id] }).filter(Boolean)
+    var restStyles = catalog.filter(function (style) { return selectedSet[style.id] !== true })
     return mpSection(
       t('sheet.randomStyleRange'),
       h('div', { className: 'mp-random-style-pool' },
@@ -834,7 +855,7 @@ function PlayerSheetInner(props) {
         h('p', { className: 'mp-random-style-total' },
           durationSec > 0 ? t('sheet.randomStyleEvery', { time: fmtClock(slice) }) : t('sheet.randomStyleNoDuration'),
         ),
-        h('div', { className: 'mp-random-style-grid' }, catalog.map(function (style) {
+        h('div', { className: 'mp-random-style-grid' }, orderedStyles.concat(restStyles).map(function (style) {
           var on = selectedSet[style.id] === true
           var thumb = typeof mpLyricStyleThumb === 'function' ? mpLyricStyleThumb(style.id) : ''
           return h('div', {
@@ -856,9 +877,28 @@ function PlayerSheetInner(props) {
                 on ? (durationSec > 0 ? fmtClock(slice) : t('sheet.randomStyleFallback')) : t('sheet.randomStyleOff'),
               ),
             ),
+            on ? h('span', { className: 'mp-random-style-actions' },
+              h(IconButton, {
+                icon: 'up',
+                size: 12,
+                className: 'mp-random-style-move',
+                title: t('sheet.randomStyleMoveUp'),
+                disabled: selected.indexOf(style.id) <= 0,
+                onClick: function () { move(style.id, -1) },
+              }),
+              h(IconButton, {
+                icon: 'down',
+                size: 12,
+                className: 'mp-random-style-move',
+                title: t('sheet.randomStyleMoveDown'),
+                disabled: selected.indexOf(style.id) >= selected.length - 1,
+                onClick: function () { move(style.id, 1) },
+              }),
+            ) : null,
           )
         })),
       ),
+      h(Button, { variant: 'ghost', size: 'sm', onClick: reset }, t('sheet.randomStyleReset')),
     )
   }
 
