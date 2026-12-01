@@ -2085,50 +2085,41 @@ function __mpStylesBundle() {
       "folia/src/components/visualizer/glowWordVariants.ts"() {
         GLOW_WORD_ACTIVE_SCALE = 1.4;
         buildGlowWordLayoutVariants = (animationIntensity, enableWordRotation = true) => ({
-          waiting: ({ config } = {}) => {
-            const safe = config || { x: 0, y: 0, rotate: 0, scale: 1, passedRotate: 0 };
-            return {
-              opacity: 0,
-              scale: 0.5,
-              x: safe.x + Math.sin(safe.y) * 100,
-              y: safe.y + Math.cos(safe.x) * 50,
-              rotate: enableWordRotation ? safe.rotate + 20 : 0,
-              transition: { duration: 0.4 }
-            };
-          },
-          active: ({ config } = {}) => {
-            const safe = config || { x: 0, y: 0, rotate: 0, scale: 1 };
-            return {
-              opacity: 1,
-              scale: isNaN(safe.scale) ? 1.5 : safe.scale * GLOW_WORD_ACTIVE_SCALE,
-              x: safe.x,
-              y: safe.y,
-              rotate: safe.rotate,
-              transition: {
-                type: "spring",
-                stiffness: 200,
-                damping: 20,
-                opacity: { duration: 0.1 }
+          waiting: ({ config }) => ({
+            opacity: 0,
+            scale: 0.5,
+            x: config.x + Math.sin(config.y) * 100,
+            y: config.y + Math.cos(config.x) * 50,
+            rotate: enableWordRotation ? config.rotate + 20 : 0,
+            transition: { duration: 0.4 }
+          }),
+          active: ({ config }) => ({
+            opacity: 1,
+            scale: isNaN(config.scale) ? 1.5 : config.scale * GLOW_WORD_ACTIVE_SCALE,
+            x: config.x,
+            y: config.y,
+            rotate: config.rotate,
+            transition: {
+              type: "spring",
+              stiffness: 200,
+              damping: 20,
+              opacity: { duration: 0.1 }
+            }
+          }),
+          passed: ({ config, baseColor }) => ({
+            opacity: animationIntensity === "chaotic" ? 0.9 : 0.82,
+            scale: config.scale || 1,
+            x: config.x,
+            y: config.y,
+            rotate: config.rotate + config.passedRotate,
+            transition: {
+              duration: 0.5,
+              rotate: {
+                duration: 5,
+                ease: "linear"
               }
-            };
-          },
-          passed: ({ config, baseColor } = {}) => {
-            const safe = config || { x: 0, y: 0, rotate: 0, scale: 1, passedRotate: 0 };
-            return {
-              opacity: animationIntensity === "chaotic" ? 0.9 : 0.82,
-              scale: safe.scale || 1,
-              x: safe.x,
-              y: safe.y,
-              rotate: safe.rotate + safe.passedRotate,
-              transition: {
-                duration: 0.5,
-                rotate: {
-                  duration: 5,
-                  ease: "linear"
-                }
-              }
-            };
-          }
+            }
+          })
         });
         glowWordBodyVariants = {
           waiting: ({ baseColor }) => ({
@@ -77135,6 +77126,8 @@ function __mpStylesBundle() {
           });
           const graphicsBloom = bloomOf2(LUMIERE_BLOOM.graphics, tuning.bloom, 0);
           const textBloom = bloomOf2(LUMIERE_BLOOM.text, tuning.textBloom, 0);
+          graphicsBloom.antialias = "inherit";
+          textBloom.antialias = "inherit";
           text.filterArea = new pixi.Rectangle(-width, -height, width * 3, height * 3);
           graphics.filters = tuning.bloom > 0 ? [graphicsBloom] : [];
           text.filters = tuning.textBloom > 0 ? [textBloom] : [];
@@ -77394,6 +77387,7 @@ function __mpStylesBundle() {
           if (frame3.blur > BLUR_EPSILON) {
             if (!entry.blur) {
               entry.blur = new pixi.BlurFilter({ strength: frame3.blur, quality: 3, resolution: blurResolution });
+              entry.blur.antialias = "inherit";
             }
             entry.blur.strength = frame3.blur;
             if (!entry.holder.filters?.includes(entry.blur)) entry.holder.filters = [entry.blur];
@@ -77550,6 +77544,8 @@ function __mpStylesBundle() {
           view.addChild(graphics, text);
           const graphicsBloom = createBloomFilter(pixi, { ...LUMIERE_BLOOM.graphics, strength: LUMIERE_BLOOM.graphics.strength * tuning.bloom, padding: 0, tint: [1, 1, 1] });
           const textBloom = createBloomFilter(pixi, { ...LUMIERE_BLOOM.text, strength: LUMIERE_BLOOM.text.strength * tuning.textBloom, padding: 0, tint: [1, 1, 1] });
+          graphicsBloom.antialias = "inherit";
+          textBloom.antialias = "inherit";
           text.filterArea = new pixi.Rectangle(-width, -height, width * 3, height * 3);
           graphics.filters = tuning.bloom > 0 ? [graphicsBloom] : [];
           text.filters = tuning.textBloom > 0 ? [textBloom] : [];
@@ -82770,15 +82766,17 @@ function __mpStylesBundle() {
   out vec4 finalColor;
   
   uniform sampler2D uTexture;
+  uniform highp vec4 uInputSize;
+  uniform highp vec4 uInputPixel;
   uniform float uAmount;
   
-  float dotScreen(vec2 fragCoord, float angle, float value, float cellSize) {
+  float dotScreen(vec2 fragCoord, float angle, float value, float cellSize, float edge) {
       float c = cos(angle);
       float s = sin(angle);
       vec2 rotated = mat2(c, s, -s, c) * fragCoord;
       float dist = length(fract(rotated / cellSize) - 0.5) * cellSize;
       float radius = sqrt(clamp(value, 0.0, 1.0)) * cellSize * 0.62;
-      return 1.0 - smoothstep(radius - 1.2, radius + 1.2, dist);
+      return 1.0 - smoothstep(radius - edge, radius + edge, dist);
   }
   
   void main(void) {
@@ -82786,11 +82784,17 @@ function __mpStylesBundle() {
       if (color.a > 0.0) {
           color.rgb /= color.a;
       }
+      // gl_FragCoord counts the pixels of the pass, which runs at the canvas resolution (a share
+      // of it while a transition or outro blur is on): the screen is laid out in CSS pixels (cells
+      // stay 5 wide whatever the resolution) and only the dot edge is kept at 1.2 pass pixels.
+      float density = max(uInputPixel.x / uInputSize.x, 0.0001);
+      vec2 cssCoord = gl_FragCoord.xy / density;
+      float edge = 1.2 / density;
       float cellSize = 5.0;
       vec3 screened = vec3(
-          dotScreen(gl_FragCoord.xy, radians(15.0), color.r, cellSize),
-          dotScreen(gl_FragCoord.xy, radians(75.0), color.g, cellSize),
-          dotScreen(gl_FragCoord.xy, radians(0.0), color.b, cellSize)
+          dotScreen(cssCoord, radians(15.0), color.r, cellSize, edge),
+          dotScreen(cssCoord, radians(75.0), color.g, cellSize, edge),
+          dotScreen(cssCoord, radians(0.0), color.b, cellSize, edge)
       );
       color.rgb = mix(color.rgb, screened, uAmount);
       color.rgb *= color.a;
@@ -85010,6 +85014,8 @@ function __mpStylesBundle() {
   out vec4 finalColor;
   
   uniform sampler2D uTexture;
+  uniform highp vec4 uInputSize;
+  uniform highp vec4 uOutputFrame;
   uniform vec4 uInputClamp;
   uniform float uAmount;
   uniform float uSeed;
@@ -85019,16 +85025,22 @@ function __mpStylesBundle() {
   }
   
   void main(void) {
-      float coarseBand = floor(vTextureCoord.y * 26.0);
-      float fineBand = floor(vTextureCoord.y * 110.0);
+      // Bands and shifts are laid out on the viewport (the filter area), not on the pooled texture:
+      // its power-of-two size changes with the pass resolution, and the tear changed with it. The
+      // counts and widths are what a 1920x1080 window showed at resolution 1.
+      vec2 frameSize = max(uOutputFrame.zw, vec2(1.0));
+      float screenY = vTextureCoord.y * uInputSize.y / frameSize.y;
+      float shiftToUv = frameSize.x * uInputSize.z;
+      float coarseBand = floor(screenY * 14.0);
+      float fineBand = floor(screenY * 58.0);
       float coarseNoise = hash(vec2(coarseBand, uSeed));
       float fineNoise = hash(vec2(fineBand + 41.0, uSeed * 1.37));
       float coarseGate = step(0.58, coarseNoise);
       float fineGate = step(0.88, fineNoise);
       float coarseShift = (hash(vec2(coarseBand + 17.0, uSeed)) * 2.0 - 1.0)
-          * coarseGate * uAmount * 0.095;
+          * coarseGate * uAmount * 0.1 * shiftToUv;
       float fineShift = (hash(vec2(fineBand + 73.0, uSeed)) * 2.0 - 1.0)
-          * fineGate * uAmount * 0.035;
+          * fineGate * uAmount * 0.037 * shiftToUv;
       vec2 sampleUv = vec2(vTextureCoord.x + coarseShift + fineShift, vTextureCoord.y);
       vec4 color = texture(uTexture, clamp(sampleUv, uInputClamp.xy, uInputClamp.zw));
   
@@ -85051,7 +85063,12 @@ function __mpStylesBundle() {
             // ever adds off-screen pixels — while shifting the frame that the scene's vignette pass
             // derives its screen coordinates from, which made the vignette pop outward on every glitch
             // transition. The tear samples with uInputClamp, so it never needs the extra margin.
-            padding: 0
+            padding: 0,
+            // Pixi's defaults (resolution 1, antialias off) would redraw the whole scene at one pixel per
+            // CSS pixel, unsmoothed, for as long as the tear is on, whatever the canvas runs at: follow
+            // the surface instead. The scene builder raises the antialiasing to match its other passes.
+            resolution: "inherit",
+            antialias: "inherit"
           });
           filter.enabled = false;
           return {
@@ -85163,7 +85180,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/sonnet/sonnetSceneBuilder.ts
-    var colorNumber3, shouldDrawSonnetSceneBackdrop, buildSonnetScene;
+    var SONNET_TRANSITION_BLUR_RESOLUTION_SHARE, resolveSonnetSceneFilterAntialias, colorNumber3, shouldDrawSonnetSceneBackdrop, buildSonnetScene;
     var init_sonnetSceneBuilder = __esm({
       "folia/src/components/visualizer/sonnet/sonnetSceneBuilder.ts"() {
         init_fontStacks();
@@ -85178,6 +85195,12 @@ function __mpStylesBundle() {
         init_sonnetBackgroundMgVariants();
         init_sonnetBackgroundDecor();
         init_sonnetFixedGeoVariants();
+        SONNET_TRANSITION_BLUR_RESOLUTION_SHARE = 0.5;
+        resolveSonnetSceneFilterAntialias = (mode, hasPostProcessChain) => {
+          if (mode === "off") return "off";
+          if (hasPostProcessChain) return "on";
+          return mode === "on" ? "inherit" : "off";
+        };
         colorNumber3 = (pixi, color) => pixi.Color.shared.setValue(color).toNumber();
         shouldDrawSonnetSceneBackdrop = (showBackgroundMg, transparentBackground) => showBackgroundMg && !transparentBackground;
         buildSonnetScene = (pixi, options, iconTextures, paragraph) => {
@@ -85390,11 +85413,25 @@ function __mpStylesBundle() {
             );
             if (sceneFilters.length > 0) {
               container.filterArea = new pixi.Rectangle(0, 0, width, height);
+              sceneFilters.forEach((filter) => {
+                filter.resolution = "inherit";
+                if (options.antialiasMode === "off") filter.antialias = "off";
+              });
               postProcessFilters.push(...sceneFilters);
             }
           }
-          const transitionBlurFilter = options.tuning.enableTransitions && !options.staticMode ? new pixi.BlurFilter({ strength: 0, quality: 1, kernelSize: 5, resolution: 0.5 }) : null;
+          const filterAntialias = resolveSonnetSceneFilterAntialias(options.antialiasMode, postProcessFilters.length > 0);
+          const transitionBlurFilter = options.tuning.enableTransitions && !options.staticMode ? new pixi.BlurFilter({
+            strength: 0,
+            quality: 1,
+            kernelSize: 5,
+            // One container's filters share the lowest resolution among the enabled ones, so this
+            // is what the scene is drawn at while the blur is on: a share of the canvas, not a
+            // fixed 0.5 that a 3x canvas would stretch sixfold.
+            resolution: options.renderResolution * SONNET_TRANSITION_BLUR_RESOLUTION_SHARE
+          }) : null;
           if (transitionBlurFilter) {
+            transitionBlurFilter.antialias = filterAntialias;
             transitionBlurFilter.repeatEdgePixels = true;
             transitionBlurFilter.enabled = false;
             container.filters = [...container.filters ?? [], transitionBlurFilter];
@@ -85402,6 +85439,7 @@ function __mpStylesBundle() {
           }
           const transitionGlitchEffect = (options.tuning.enableTransitions || options.smartBeatEnabled) && !options.staticMode ? createSonnetGlitchEffect(pixi) : null;
           if (transitionGlitchEffect) {
+            transitionGlitchEffect.filter.antialias = filterAntialias;
             container.filters = [...container.filters ?? [], transitionGlitchEffect.filter];
             postProcessFilters.push(transitionGlitchEffect.filter);
           }
@@ -85415,6 +85453,7 @@ function __mpStylesBundle() {
             shots,
             shotTimeline: shots.map((shot) => shot.shot),
             postProcessFilters,
+            filterAntialias,
             transitionBlurFilter,
             transitionGlitchEffect,
             activeShotIndex: -1
@@ -85982,9 +86021,10 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/sonnet/sonnetOutroBlur.ts
-    var SonnetOutroBlur;
+    var OUTRO_BLUR_RESOLUTION_SHARE, SonnetOutroBlur;
     var init_sonnetOutroBlur = __esm({
       "folia/src/components/visualizer/sonnet/sonnetOutroBlur.ts"() {
+        OUTRO_BLUR_RESOLUTION_SHARE = 0.75;
         SonnetOutroBlur = class {
           constructor(pixi) {
             this.pixi = pixi;
@@ -86004,7 +86044,8 @@ function __mpStylesBundle() {
             this.filter = null;
             this.scene = null;
           }
-          update(scene, strength) {
+          /** `renderResolution` is what the canvas runs at; the scenes are rebuilt (and this cleared) when it changes. */
+          update(scene, strength, renderResolution) {
             if (strength <= 0) {
               this.clear();
               return;
@@ -86015,8 +86056,11 @@ function __mpStylesBundle() {
                 strength: 0,
                 quality: 2,
                 kernelSize: 5,
-                resolution: 0.75
+                // The scene is drawn at the lowest resolution among its enabled filters, so this is
+                // a share of the canvas, not a fixed 0.75 that a 3x canvas would stretch fourfold.
+                resolution: renderResolution * OUTRO_BLUR_RESOLUTION_SHARE
               });
+              this.filter.antialias = scene.filterAntialias;
               this.filter.repeatEdgePixels = true;
               scene.container.filters = [...scene.container.filters ?? [], this.filter];
               this.scene = scene;
@@ -86371,7 +86415,9 @@ function __mpStylesBundle() {
               smartBeatEnabled: this.options.smartBeatEnabled,
               lyricsFontScale: this.options.lyricsFontScale,
               staticMode: this.options.staticMode,
-              transparentBackground: this.options.transparentBackground
+              transparentBackground: this.options.transparentBackground,
+              renderResolution: this.app.renderer.resolution,
+              antialiasMode: this.options.antialiasMode
             }, iconTextures, song.program.paragraphs[index]);
           }
           /** The live song as a context, for building scenes against what is currently on screen. */
@@ -86483,7 +86529,7 @@ function __mpStylesBundle() {
                 scene.transitionGlitchEffect.filter.enabled = beatTearWins ? glitchAmount > 0.01 : transitionFrame.glitch > 0.01;
               }
               if (isFinalScene && hasCredits) {
-                this.outroBlur.update(scene, creditsFrame.lyricBlur);
+                this.outroBlur.update(scene, creditsFrame.lyricBlur, this.app.renderer.resolution);
               }
             });
             if (!creditsFrame.active || !hasCredits) this.outroBlur.clear();
@@ -104766,6 +104812,7 @@ function __mpStylesBundle() {
           if (frame3.blur > BLUR_EPSILON2) {
             if (!entry.blur) {
               entry.blur = new pixi.BlurFilter({ strength: frame3.blur, quality: 3, resolution: blurResolution });
+              entry.blur.antialias = "inherit";
             }
             entry.blur.strength = frame3.blur;
             if (!entry.holder.filters?.includes(entry.blur)) {

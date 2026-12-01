@@ -13,50 +13,41 @@ export const buildGlowWordLayoutVariants = (
     animationIntensity: Theme['animationIntensity'],
     enableWordRotation = true,
 ): Variants => ({
-    waiting: ({ config }: any = {}) => {
-        const safe = config || { x: 0, y: 0, rotate: 0, scale: 1, passedRotate: 0 };
-        return {
-            opacity: 0,
-            scale: 0.5,
-            x: safe.x + (Math.sin(safe.y) * 100),
-            y: safe.y + (Math.cos(safe.x) * 50),
-            rotate: enableWordRotation ? safe.rotate + 20 : 0,
-            transition: { duration: 0.4 }
-        };
-    },
-    active: ({ config }: any = {}) => {
-        const safe = config || { x: 0, y: 0, rotate: 0, scale: 1 };
-        return {
-            opacity: 1,
-            scale: isNaN(safe.scale) ? 1.5 : safe.scale * GLOW_WORD_ACTIVE_SCALE,
-            x: safe.x,
-            y: safe.y,
-            rotate: safe.rotate,
-            transition: {
-                type: "spring" as const,
-                stiffness: 200,
-                damping: 20,
-                opacity: { duration: 0.1 }
+    waiting: ({ config }: any) => ({
+        opacity: 0,
+        scale: 0.5,
+        x: config.x + (Math.sin(config.y) * 100),
+        y: config.y + (Math.cos(config.x) * 50),
+        rotate: enableWordRotation ? config.rotate + 20 : 0,
+        transition: { duration: 0.4 }
+    }),
+    active: ({ config }: any) => ({
+        opacity: 1,
+        scale: isNaN(config.scale) ? 1.5 : config.scale * GLOW_WORD_ACTIVE_SCALE,
+        x: config.x,
+        y: config.y,
+        rotate: config.rotate,
+        transition: {
+            type: "spring" as const,
+            stiffness: 200,
+            damping: 20,
+            opacity: { duration: 0.1 }
+        }
+    }),
+    passed: ({ config, baseColor }: any) => ({
+        opacity: animationIntensity === 'chaotic' ? 0.9 : 0.82,
+        scale: config.scale || 1,
+        x: config.x,
+        y: config.y,
+        rotate: config.rotate + config.passedRotate,
+        transition: {
+            duration: 0.5,
+            rotate: {
+                duration: 5,
+                ease: "linear"
             }
-        };
-    },
-    passed: ({ config, baseColor }: any = {}) => {
-        const safe = config || { x: 0, y: 0, rotate: 0, scale: 1, passedRotate: 0 };
-        return {
-            opacity: animationIntensity === 'chaotic' ? 0.9 : 0.82,
-            scale: safe.scale || 1,
-            x: safe.x,
-            y: safe.y,
-            rotate: safe.rotate + safe.passedRotate,
-            transition: {
-                duration: 0.5,
-                rotate: {
-                    duration: 5,
-                    ease: "linear"
-                }
-            }
-        };
-    }
+        }
+    })
 });
 
 // Body layer is where color transition and blur cleanup happen.

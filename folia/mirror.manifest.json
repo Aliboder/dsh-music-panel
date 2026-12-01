@@ -32,34 +32,6 @@
       "upstreamSha256": "87f629038d7c65022ef041c9479aaa4bcec58f2502bd268f73c76ee85f48edf4"
     },
     {
-      "path": "src/components/visualizer/definition.ts",
-      "upstreamSha256": "730c62f859464b41d94f3018ff97e3def910715c4d708b5bf2fb36e61674aa1c"
-    },
-    {
-      "path": "src/components/visualizer/glowWordVariants.ts",
-      "upstreamSha256": "80aec9c5ed3e6b79e508b85f2959101ce81f86c7a91a34149abe949d0798a3ac"
-    },
-    {
-      "path": "src/components/visualizer/hanabi/hanabiSceneEntry.ts",
-      "upstreamSha256": "abfd16a25ed0cb2a7c621da54fe5a716ba6c9e5b97f7eeca6d2d294ca9dfb3e5"
-    },
-    {
-      "path": "src/components/visualizer/lumiere/credits.ts",
-      "upstreamSha256": "c069426eb23705319861bd5a1d64b8dd53f53f4f4533d96b3bcd49b5d3c6ab2e"
-    },
-    {
-      "path": "src/components/visualizer/lumiere/lumiereSceneEntry.ts",
-      "upstreamSha256": "f20cc63902646cde6ebffcb2e91b40b357e121d047d9cd58587c390e4554ca50"
-    },
-    {
-      "path": "src/components/visualizer/lumiere/scene.ts",
-      "upstreamSha256": "1f702da031f1d9ef946bf905e882cd2f1c035c68ff8ee27d0f74a70d55aa8f7b"
-    },
-    {
-      "path": "src/components/visualizer/pixi/bloomFilter.ts",
-      "upstreamSha256": "a33b0b20ef2f58207168a6a2d64cd1daa29ed0e5b99976036cda8c962f0a8a41"
-    },
-    {
       "path": "src/components/visualizer/preview/LivePicture.tsx",
       "upstreamSha256": "1f0992c2a331e6bc1741022a0b6cce2bbc49eff6b8edadf47764162beac83984"
     },
@@ -70,34 +42,6 @@
     {
       "path": "src/components/visualizer/renderQuality/useLyricRenderQuality.ts",
       "upstreamSha256": "d6216b28b304afc79efebcb176d6a3dc05415756d96ccf1e0a4c396e08e7c87f"
-    },
-    {
-      "path": "src/components/visualizer/sonnet/createSonnetPixiRuntime.ts",
-      "upstreamSha256": "956b379ec8e33a4a4668a3be5012724ba5ab3cf4421d145744360d378493896b"
-    },
-    {
-      "path": "src/components/visualizer/sonnet/sonnetGlitchFilter.ts",
-      "upstreamSha256": "f5262868ef58733238a6fbf765b1afead7ec06148c3b15dab5c373346b9c55c5"
-    },
-    {
-      "path": "src/components/visualizer/sonnet/sonnetOutroBlur.ts",
-      "upstreamSha256": "d4073343412c643474a096618a44f082ef6794244c04ed02094129d05f339b7d"
-    },
-    {
-      "path": "src/components/visualizer/sonnet/sonnetPrintFilters.ts",
-      "upstreamSha256": "484ef9b815a937d57a69bf1d8269fedc814dfdf5171be5a6aca5482fb49c0dcb"
-    },
-    {
-      "path": "src/components/visualizer/sonnet/sonnetSceneBuilder.ts",
-      "upstreamSha256": "41aa7c9bd0e198221725b00bdf5fb8a7786c4f8b8aac3c56ea56e6d5095cc6ba"
-    },
-    {
-      "path": "src/components/visualizer/tuningRegistry.ts",
-      "upstreamSha256": "aca42cb82061961579de964d89fb8f94f8eed7c01f60591051c038fae3a765f8"
-    },
-    {
-      "path": "src/components/visualizer/useVisualizerStyleAssets.ts",
-      "upstreamSha256": "4483f945fbd5016dd564ccd779232f17efe84f6079f63bf487287ad3a1333196"
     },
     {
       "path": "src/components/visualizer/VisualizerBackdrop.tsx",
