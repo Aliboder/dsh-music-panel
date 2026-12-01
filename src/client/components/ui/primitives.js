@@ -117,6 +117,7 @@ function IconButton(props) {
       title: props.title,
       'aria-label': props.title || props.label || '',
       disabled: props.disabled === true,
+      ref: props.buttonRef,
       onClick: props.onClick,
       onContextMenu: props.onContextMenu,
     },

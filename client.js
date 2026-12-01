@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "38bcb9e8b839"
+    var CLIENT_BUILD = "d925c1d6142e"
 
     // ── src/client/app/runtime.js
     /**
@@ -192280,6 +192280,7 @@ window.__ModuleLoader__.load({
           title: props.title,
           'aria-label': props.title || props.label || '',
           disabled: props.disabled === true,
+          ref: props.buttonRef,
           onClick: props.onClick,
           onContextMenu: props.onContextMenu,
         },
@@ -196019,6 +196020,14 @@ window.__ModuleLoader__.load({
                 onClick: props.onToggleQueue,
               }),
             ),
+            h(IconButton, {
+              icon: 'equalizer',
+              size: 20,
+              title: t('page.settings'),
+              active: props.sheetOpen === true,
+              buttonRef: props.sheetBtnRef,
+              onClick: props.onToggleSheet,
+            }),
           ),
         ),
       )
@@ -197486,24 +197495,12 @@ window.__ModuleLoader__.load({
             { className: 'mp-np-right' },
             safeLyricStage,
           ),
-          h(NowPlayingCapsule, { onToggleQueue: toggleQueue }),
-          h(
-            'div',
-            { className: cx('mp-np-handle', sheetOpen && 'is-on') },
-              h(
-              'button',
-              {
-                type: 'button',
-                ref: wordBtnRef,
-                className: 'mp-np-handle-btn',
-                title: t('page.settings'),
-                'aria-label': t('page.settings'),
-                'aria-expanded': sheetOpen ? 'true' : 'false',
-                onClick: togglePlayerSheet,
-              },
-              icon('equalizer', 20),
-            ),
-          ),
+          h(NowPlayingCapsule, {
+            onToggleQueue: toggleQueue,
+            sheetOpen: sheetOpen,
+            sheetBtnRef: wordBtnRef,
+            onToggleSheet: togglePlayerSheet,
+          }),
           // Always mounted: AnimatePresence needs the child present to play the exit.
           h(PlayerSheet, {
                 open: sheetOpen,
@@ -207295,7 +207292,7 @@ window.__ModuleLoader__.load({
         var range = control && control.props && control.props.type === 'range'
         var toggle = control && control.type === Switch
         var segmented = control && control.type === KitSegmented
-        var manySegments = segmented && control.props.options && control.props.options.length > 3
+        var manySegments = segmented && control.props.options && control.props.options.length > 2
         var className = range ? 'mp-tuning-range' : toggle ? 'mp-tuning-toggle' : segmented ? 'mp-tuning-segmented' + (manySegments ? ' mp-tuning-segmented-wide' : '') : ''
         var labelNode = range || toggle ? h(TuningLabel, { text: label }) : label
         var body = range

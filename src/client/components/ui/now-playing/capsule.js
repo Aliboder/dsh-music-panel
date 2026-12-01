@@ -101,6 +101,14 @@ function NowPlayingCapsule(props) {
             onClick: props.onToggleQueue,
           }),
         ),
+        h(IconButton, {
+          icon: 'equalizer',
+          size: 20,
+          title: t('page.settings'),
+          active: props.sheetOpen === true,
+          buttonRef: props.sheetBtnRef,
+          onClick: props.onToggleSheet,
+        }),
       ),
     ),
   )

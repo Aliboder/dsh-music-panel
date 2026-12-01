@@ -704,7 +704,7 @@ function PlayerSheetInner(props) {
     var range = control && control.props && control.props.type === 'range'
     var toggle = control && control.type === Switch
     var segmented = control && control.type === KitSegmented
-    var manySegments = segmented && control.props.options && control.props.options.length > 3
+    var manySegments = segmented && control.props.options && control.props.options.length > 2
     var className = range ? 'mp-tuning-range' : toggle ? 'mp-tuning-toggle' : segmented ? 'mp-tuning-segmented' + (manySegments ? ' mp-tuning-segmented-wide' : '') : ''
     var labelNode = range || toggle ? h(TuningLabel, { text: label }) : label
     var body = range

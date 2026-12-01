@@ -1159,24 +1159,12 @@ function NowPlaying(props) {
         { className: 'mp-np-right' },
         safeLyricStage,
       ),
-      h(NowPlayingCapsule, { onToggleQueue: toggleQueue }),
-      h(
-        'div',
-        { className: cx('mp-np-handle', sheetOpen && 'is-on') },
-          h(
-          'button',
-          {
-            type: 'button',
-            ref: wordBtnRef,
-            className: 'mp-np-handle-btn',
-            title: t('page.settings'),
-            'aria-label': t('page.settings'),
-            'aria-expanded': sheetOpen ? 'true' : 'false',
-            onClick: togglePlayerSheet,
-          },
-          icon('equalizer', 20),
-        ),
-      ),
+      h(NowPlayingCapsule, {
+        onToggleQueue: toggleQueue,
+        sheetOpen: sheetOpen,
+        sheetBtnRef: wordBtnRef,
+        onToggleSheet: togglePlayerSheet,
+      }),
       // Always mounted: AnimatePresence needs the child present to play the exit.
       h(PlayerSheet, {
             open: sheetOpen,
