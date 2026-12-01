@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "584e3f5fcba3"
+    var CLIENT_BUILD = "8c7be3506110"
 
     // ── src/client/app/runtime.js
     /**
@@ -5678,6 +5678,11 @@ window.__ModuleLoader__.load({
 
     // Folia style bundle reads this through its lyricRenderQualityPin shim.
     if (typeof window !== 'undefined') {
+      window.__mpGlobalLyricRenderQuality = function () {
+        var antialias = 'auto'
+        try { antialias = mpNormalizeLyricAntialias(prefsStore.get().lyricAntialias) } catch (error) {}
+        return { scale: mpLyricRenderScale(), antialias: antialias }
+      }
       window.__mpLyricRenderQuality = function () {
         var antialias = 'auto'
         try { antialias = mpNormalizeLyricAntialias(prefsStore.get().lyricAntialias) } catch (error) {}
@@ -37422,11 +37427,14 @@ window.__ModuleLoader__.load({
           "folia/src/stores/useVisualizerSettingsStore.ts"() {
             STATE2 = {
               smartBeat: { mode: "off", effects: {} },
-              visualizerFrameRate: 60
+              visualizerFrameRate: 60,
+              lyricRenderQuality: { scale: 1, antialias: "auto" }
             };
             useVisualizerSettingsStore = (selector) => {
-              if (typeof selector === "function") return selector(STATE2);
-              return STATE2;
+              const quality = typeof window !== "undefined" && typeof window.__mpGlobalLyricRenderQuality === "function" ? window.__mpGlobalLyricRenderQuality() : STATE2.lyricRenderQuality;
+              const state = { ...STATE2, lyricRenderQuality: quality };
+              if (typeof selector === "function") return selector(state);
+              return state;
             };
             useVisualizerSettingsStore.getState = () => STATE2;
           }
@@ -213525,6 +213533,7 @@ window.__ModuleLoader__.load({
             onSliderPointerDown: function () {},
             onSliderCommit: function () {},
             settings: {},
+            theme: FOLIA_STYLES.DEFAULT_THEME,
             isDaylight: false,
             staticMode: false,
           })

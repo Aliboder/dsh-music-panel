@@ -831,6 +831,7 @@ function PlayerSheetInner(props) {
         onSliderPointerDown: function () {},
         onSliderCommit: function () {},
         settings: {},
+        theme: FOLIA_STYLES.DEFAULT_THEME,
         isDaylight: false,
         staticMode: false,
       })

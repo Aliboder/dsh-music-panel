@@ -11,16 +11,22 @@ export interface SmartBeatSettings {
 export interface VisualizerSettingsState {
     smartBeat: SmartBeatSettings;
     visualizerFrameRate?: number;
+    lyricRenderQuality: { scale: number; antialias: 'auto' | 'on' | 'off' };
 }
 
 const STATE: VisualizerSettingsState = {
     smartBeat: { mode: 'off', effects: {} },
     visualizerFrameRate: 60,
+    lyricRenderQuality: { scale: 1, antialias: 'auto' },
 };
 
 export const useVisualizerSettingsStore = <T,>(selector?: (state: VisualizerSettingsState) => T): T => {
-    if (typeof selector === 'function') return selector(STATE);
-    return STATE as unknown as T;
+    const quality = typeof window !== 'undefined' && typeof (window as unknown as { __mpGlobalLyricRenderQuality?: () => { scale: number; antialias: 'auto' | 'on' | 'off' } }).__mpGlobalLyricRenderQuality === 'function'
+        ? (window as unknown as { __mpGlobalLyricRenderQuality: () => { scale: number; antialias: 'auto' | 'on' | 'off' } }).__mpGlobalLyricRenderQuality()
+        : STATE.lyricRenderQuality;
+    const state = { ...STATE, lyricRenderQuality: quality };
+    if (typeof selector === 'function') return selector(state);
+    return state as unknown as T;
 };
 
 useVisualizerSettingsStore.getState = (): VisualizerSettingsState => STATE;

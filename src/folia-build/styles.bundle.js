@@ -1312,11 +1312,14 @@ function __mpStylesBundle() {
       "folia/src/stores/useVisualizerSettingsStore.ts"() {
         STATE2 = {
           smartBeat: { mode: "off", effects: {} },
-          visualizerFrameRate: 60
+          visualizerFrameRate: 60,
+          lyricRenderQuality: { scale: 1, antialias: "auto" }
         };
         useVisualizerSettingsStore = (selector) => {
-          if (typeof selector === "function") return selector(STATE2);
-          return STATE2;
+          const quality = typeof window !== "undefined" && typeof window.__mpGlobalLyricRenderQuality === "function" ? window.__mpGlobalLyricRenderQuality() : STATE2.lyricRenderQuality;
+          const state = { ...STATE2, lyricRenderQuality: quality };
+          if (typeof selector === "function") return selector(state);
+          return state;
         };
         useVisualizerSettingsStore.getState = () => STATE2;
       }
