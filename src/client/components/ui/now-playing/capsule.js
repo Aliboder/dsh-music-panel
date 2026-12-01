@@ -13,12 +13,13 @@ function NowPlayingCapsule(props) {
   var position = Math.min(Number(time.currentTime) || 0, duration || 0)
   // 顺序 → 随机 → 单曲：和面板播放条、播放页右侧是同一个三段轮转。
   var mode = playModeOf(snap)
+  var embedded = props.embedded === true
   return h(
     'div',
-    { className: 'mp-cap' + (props.embedded === true ? ' is-embedded' : '') },
+    { className: embedded ? 'mp-console-bar' : 'mp-cap' },
     h(
       'div',
-      { className: 'mp-cap-inner' },
+      { className: embedded ? 'mp-console-bar-inner' : 'mp-cap-inner' },
       h(
         'div',
         { className: 'mp-cap-transport' },

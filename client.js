@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "3190b4923c72"
+    var CLIENT_BUILD = "f41a69605545"
 
     // ── src/client/app/runtime.js
     /**
@@ -191016,6 +191016,8 @@ window.__ModuleLoader__.load({
       '.mp-np-fs .mp-iconbtn{width:36px;height:36px;border-radius:8px;color:rgba(255,255,255,.78)}',
       // Folia's player panel button: one round sliders button at the page's bottom-right.
       '.mp-cap{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);z-index:60;width:min(560px,calc(100% - 260px));pointer-events:auto;transition:opacity .25s ease,transform .25s ease}',
+      '.mp-console-bar{position:relative;z-index:1;display:flex;flex-direction:column;width:calc(100% + 24px);margin:0 -12px -12px}',
+      '.mp-console-bar-inner{display:flex;align-items:center;gap:14px;padding:10px 12px;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none}',
       '.mp-cap.is-embedded{position:static;left:auto;right:auto;bottom:auto;transform:none;width:calc(100% + 24px);margin:0 -12px -12px}',
       '.mp-cap.is-embedded .mp-cap-inner{gap:14px;padding:10px 12px;border:0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}',
       '.mp-cap-inner{display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#17171a) 88%,transparent);border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));box-shadow:0 18px 50px color-mix(in srgb,var(--dsw-alias-bg-base,#000) 35%,transparent);backdrop-filter:blur(28px) saturate(1.2);-webkit-backdrop-filter:blur(28px) saturate(1.2)}',
@@ -195934,12 +195936,13 @@ window.__ModuleLoader__.load({
       var position = Math.min(Number(time.currentTime) || 0, duration || 0)
       // 顺序 → 随机 → 单曲：和面板播放条、播放页右侧是同一个三段轮转。
       var mode = playModeOf(snap)
+      var embedded = props.embedded === true
       return h(
         'div',
-        { className: 'mp-cap' + (props.embedded === true ? ' is-embedded' : '') },
+        { className: embedded ? 'mp-console-bar' : 'mp-cap' },
         h(
           'div',
-          { className: 'mp-cap-inner' },
+          { className: embedded ? 'mp-console-bar-inner' : 'mp-cap-inner' },
           h(
             'div',
             { className: 'mp-cap-transport' },

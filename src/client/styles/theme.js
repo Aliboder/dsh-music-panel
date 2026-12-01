@@ -281,6 +281,8 @@ var THEME_CSS = [
   '.mp-np-fs .mp-iconbtn{width:36px;height:36px;border-radius:8px;color:rgba(255,255,255,.78)}',
   // Folia's player panel button: one round sliders button at the page's bottom-right.
   '.mp-cap{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);z-index:60;width:min(560px,calc(100% - 260px));pointer-events:auto;transition:opacity .25s ease,transform .25s ease}',
+  '.mp-console-bar{position:relative;z-index:1;display:flex;flex-direction:column;width:calc(100% + 24px);margin:0 -12px -12px}',
+  '.mp-console-bar-inner{display:flex;align-items:center;gap:14px;padding:10px 12px;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none}',
   '.mp-cap.is-embedded{position:static;left:auto;right:auto;bottom:auto;transform:none;width:calc(100% + 24px);margin:0 -12px -12px}',
   '.mp-cap.is-embedded .mp-cap-inner{gap:14px;padding:10px 12px;border:0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}',
   '.mp-cap-inner{display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#17171a) 88%,transparent);border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));box-shadow:0 18px 50px color-mix(in srgb,var(--dsw-alias-bg-base,#000) 35%,transparent);backdrop-filter:blur(28px) saturate(1.2);-webkit-backdrop-filter:blur(28px) saturate(1.2)}',
