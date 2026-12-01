@@ -169,8 +169,10 @@ function __mpStylesBundle() {
           temperaLayerImageAssets: []
         };
         useVisualizerAssetStore = (selector) => {
-          if (typeof selector === "function") return selector(STATE);
-          return STATE;
+          const hostState = typeof window !== "undefined" ? window.__mpVisualizerAssets : null;
+          const state = hostState ? { ...STATE, ...hostState } : STATE;
+          if (typeof selector === "function") return selector(state);
+          return state;
         };
         useVisualizerAssetStore.setState = (patch) => {
           Object.assign(STATE, patch);

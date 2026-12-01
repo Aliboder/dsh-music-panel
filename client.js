@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "8c7be3506110"
+    var CLIENT_BUILD = "018fd4746272"
 
     // ── src/client/app/runtime.js
     /**
@@ -36284,8 +36284,10 @@ window.__ModuleLoader__.load({
               temperaLayerImageAssets: []
             };
             useVisualizerAssetStore = (selector) => {
-              if (typeof selector === "function") return selector(STATE);
-              return STATE;
+              const hostState = typeof window !== "undefined" ? window.__mpVisualizerAssets : null;
+              const state = hostState ? { ...STATE, ...hostState } : STATE;
+              if (typeof selector === "function") return selector(state);
+              return state;
             };
             useVisualizerAssetStore.setState = (patch) => {
               Object.assign(STATE, patch);
@@ -213517,6 +213519,51 @@ window.__ModuleLoader__.load({
           return typeof t === 'function' ? t(text, vars) : text
         }
         if (typeof window !== 'undefined') window.MP_FOLIA_T = tf
+        function readPanelImages(files, prefix) {
+          var list = Array.prototype.slice.call(files || [])
+          return Promise.all(list.map(function (file) {
+            return new Promise(function (resolve) {
+              var reader = new FileReader()
+              reader.onload = function () {
+                resolve({ id: prefix + '-' + String(Date.now()) + '-' + String(Math.random()).slice(2), name: String(file.name || 'image').replace(/\.[^.]+$/, ''), url: String(reader.result || '') })
+              }
+              reader.onerror = function () { resolve(null) }
+              reader.readAsDataURL(file)
+            })
+          })).then(function (images) { return images.filter(function (image) { return image !== null && image.url !== '' }) })
+        }
+        if (typeof window !== 'undefined') window.__mpVisualizerAssets = {
+          cappellaCustomEmojiImages: prefs.cappellaCustomEmojiImages || [],
+          cappellaCustomAvatarImages: prefs.cappellaCustomAvatarImages || [],
+          monetPortraitImage: prefs.monetPortraitImage || null,
+          temperaLayerImageAssets: prefs.temperaLayerImageAssets || [],
+        }
+        var panelSettings = {
+          handleImportCustomCappellaEmojiPack: function (files) {
+            return readPanelImages(files, 'cappella-emoji').then(function (images) {
+              if (images.length === 0) return { ok: false, error: '没有可用图片' }
+              setPrefs({ cappellaCustomEmojiImages: images })
+              return { ok: true }
+            })
+          },
+          handleClearCustomCappellaEmojiPack: function () { setPrefs({ cappellaCustomEmojiImages: [] }); return Promise.resolve() },
+          handleImportCustomCappellaAvatar: function (files) {
+            return readPanelImages(files, 'cappella-avatar').then(function (images) {
+              if (images.length === 0) return { ok: false, error: '没有可用图片' }
+              setPrefs({ cappellaCustomAvatarImages: images })
+              return { ok: true }
+            })
+          },
+          handleClearCustomCappellaAvatar: function () { setPrefs({ cappellaCustomAvatarImages: [] }); return Promise.resolve() },
+          handleUploadMonetPortraitImage: function (files) {
+            return readPanelImages(files, 'monet-portrait').then(function (images) {
+              if (images.length === 0) return { ok: false, error: '没有可用图片' }
+              setPrefs({ monetPortraitImage: images[0] })
+              return { ok: true }
+            })
+          },
+          handleClearMonetPortraitImage: function () { setPrefs({ monetPortraitImage: null }); return Promise.resolve() },
+        }
         function change(patch) {
           var next = Object.assign({}, tuning, patch)
           ;['render', 'geometryVisibility', 'views', 'quality'].forEach(function (nested) {
@@ -213532,7 +213579,7 @@ window.__ModuleLoader__.load({
             onTuningChange: change,
             onSliderPointerDown: function () {},
             onSliderCommit: function () {},
-            settings: {},
+            settings: panelSettings,
             theme: FOLIA_STYLES.DEFAULT_THEME,
             isDaylight: false,
             staticMode: false,
