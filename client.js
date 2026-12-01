@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "95ae2cd48043"
+    var CLIENT_BUILD = "41a276f73e60"
 
     // ── src/client/app/runtime.js
     /**
@@ -161646,10 +161646,16 @@ window.__ModuleLoader__.load({
         return foliaPlainFallback(props)
       }
       if (typeof React.Component === 'function') {
+        // Cappella is React.lazy in Folia's entry; a style that suspends needs a
+        // Suspense boundary or the lazy promise falls through as a render failure.
+        var content = h(FoliaStyleStage, props)
+        if (React.Suspense) {
+          content = h(React.Suspense, { fallback: foliaPlainFallback(props) }, content)
+        }
         return h(
           FoliaStyleBoundary,
           { key: String(props.mode) + '|' + String(props.seed || ''), styleProps: props },
-          h(FoliaStyleStage, props),
+          content,
         )
       }
       return h(FoliaStyleStage, props)
