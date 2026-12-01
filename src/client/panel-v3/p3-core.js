@@ -1060,7 +1060,7 @@ function P3Grid(props) {
       onContextMenu: props.onMenu ? function (event) { event.preventDefault(); props.onMenu(item, event) } : undefined,
     },
       h('div', { className: 'mpv3-card-cover', style: item.coverSrc ? undefined : { background: p3Gradient(item.name || item.title) } },
-        item.coverSrc ? h('img', { src: item.coverSrc, alt: '', loading: 'lazy' }) : h('span', null, p3Initial(item.name || item.title)),
+        item.coverSrc ? h('img', { src: item.coverSrc, alt: '', loading: 'lazy', decoding: 'async' }) : h('span', null, p3Initial(item.name || item.title)),
       ),
       h('div', { className: 'mpv3-card-title' }, item.name || item.title || ''),
       h('div', { className: 'mpv3-card-sub' }, item.subtitle || item.artist || ''),
@@ -1071,7 +1071,7 @@ function P3Grid(props) {
 function P3Hero(props) {
   return h('div', { className: 'mpv3-hero' },
     h('div', { className: cx('mpv3-hero-cover', props.round && 'is-round'), style: props.coverSrc ? undefined : { background: p3Gradient(props.title) } },
-      props.coverSrc ? h('img', { src: props.coverSrc, alt: '' }) : h('span', null, p3Initial(props.title)),
+      props.coverSrc ? h('img', { src: props.coverSrc, alt: '', loading: 'lazy', decoding: 'async' }) : h('span', null, p3Initial(props.title)),
     ),
     h('div', { className: 'mpv3-hero-info' },
       h('div', { className: 'mpv3-hero-eyebrow' }, props.eyebrow || ''),

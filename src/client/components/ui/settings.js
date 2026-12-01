@@ -157,6 +157,9 @@ function SettingsSheet(props) {
   var lyricFilterOpen = lyricFilterOpenPair[0]
   var setLyricFilterOpen = lyricFilterOpenPair[1]
   var outputPair = useState([])
+  var perfPair = useState(null)
+  var perfResult = perfPair[0]
+  var setPerfPair = perfPair[1]
   var outputDevices = outputPair[0]
   var setOutputDevices = outputPair[1]
   var sinkSupported =
@@ -354,6 +357,54 @@ function SettingsSheet(props) {
     patchPrefs({ lyricFilterPresets: next })
   }
 
+  function perfSummary(result) {
+    if (!result) return ''
+    if (result.running === true) return t('settings.perfCheckRunning')
+    var stats = result.stats
+    var text = t('settings.perfCheckResult', {
+      fps: stats.fps.toFixed(0),
+      low: stats.lowFps.toFixed(0),
+      dropped: Math.round(stats.droppedShare * 100),
+    })
+    if (result.applied) {
+      text += ' · ' + t('settings.perfCheckApplied', {
+        scale: String(result.applied.scale) + '×',
+        antialias: result.applied.antialias,
+        frameRate: String(result.applied.frameRate),
+      })
+    } else {
+      text += ' · ' + t(result.smooth === false ? 'settings.perfCheckNoChange' : 'settings.perfCheckSmooth')
+    }
+    return text
+  }
+
+  function runPerfCheck() {
+    setPerfPair({ running: true })
+    var current = mpCurrentPerfSettings(prefs)
+    mpSampleFrameIntervals(1600).then(function (intervals) {
+      var refreshMs = 1000 / 60
+      var target = mpTargetIntervalMs(current.frameRate, refreshMs)
+      var stats = mpFrameStats(intervals, target)
+      var smooth = mpFramesSmooth(stats)
+      var steps = mpBuildPerfCheckLadder(current, { refreshMs: refreshMs, autoAntialias: true })
+      var index = smooth ? -1 : mpRecommendStep(steps, current)
+      if (index < 0) {
+        setPerfPair({ stats: stats, smooth: smooth, applied: null })
+        return
+      }
+      var next = steps[index].settings
+      patchPrefs({
+        lyricRenderScale: next.scale,
+        lyricAntialias: next.antialias,
+        visualizerFrameRate: next.frameRate,
+      })
+      mpSetGlobalFrameRate(next.frameRate)
+      setPerfPair({ stats: stats, smooth: smooth, applied: next })
+    }).catch(function () {
+      setPerfPair(null)
+    })
+  }
+
   function appearanceTab() {
     var styleId = typeof mpStyleIdOf === 'function' ? mpStyleIdOf(prefs.lyricStyle) : prefs.lyricStyle
     var bgId = typeof mpLookId === 'function' ? mpLookId(MP_BG_MODES, prefs.bgMode) : prefs.bgMode
@@ -424,6 +475,12 @@ function SettingsSheet(props) {
           onChange: function (value) { patchPrefs({ lyricAntialias: String(value) }) },
         }),
       ),
+      h(
+        SetRow,
+        { key: 'perf-check', label: t('settings.perfCheck'), desc: t('settings.perfCheckDesc') },
+        h(Button, { variant: 'outline', size: 'sm', disabled: perfResult && perfResult.running === true, onClick: runPerfCheck }, t('settings.perfCheckRun')),
+      ),
+      perfResult ? h('div', { key: 'perf-check-result', className: 'mp-set-desc' }, perfSummary(perfResult)) : null,
       h('div', { key: 'player-head', className: 'mp-set-label' }, t('settings.appearancePlayer')),
       h('div', { key: 'player-hint', className: 'mp-set-desc' }, t('settings.appearancePlayerHint')),
       h(

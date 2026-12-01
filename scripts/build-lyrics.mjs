@@ -13,6 +13,7 @@
  */
 
 import { build } from 'esbuild'
+import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, resolve } from 'node:path'
 
@@ -66,5 +67,28 @@ await build({
   plugins: [sharedPrompt, inlineWorker, icuFoliaStubs],
   logLevel: 'info',
 })
+
+// Folia parses in workers/lyricsParser.worker.ts. The plugin has no separate
+// worker asset, so bundle that entry into a string and let worker-inline.ts
+// create a Blob worker from it. The string is part of client.js, not a second
+// network request.
+const worker = await build({
+  entryPoints: [join(root, 'folia', 'src', 'workers', 'lyricsParser.worker.ts')],
+  bundle: true,
+  format: 'iife',
+  platform: 'browser',
+  target: ['chrome120'],
+  legalComments: 'none',
+  minify: true,
+  write: false,
+  plugins: [sharedPrompt, inlineWorker, icuFoliaStubs],
+  logLevel: 'info',
+})
+writeFileSync(
+  join(root, 'src', 'client', 'render', 'lyrics', 'worker-source.js'),
+  'var MP_LYRIC_WORKER_SOURCE = ' + JSON.stringify(worker.outputFiles[0].text) + '\n',
+)
+console.log('lyrics worker source written: ' + worker.outputFiles[0].text.length + ' chars')
+
 
 

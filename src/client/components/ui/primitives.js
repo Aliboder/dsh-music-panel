@@ -200,6 +200,7 @@ function Cover(props) {
           src: source,
           alt: '',
           loading: 'lazy',
+          decoding: 'async',
           draggable: false,
           onError: function () {
             setFailed(true)

@@ -992,6 +992,9 @@ function NowPlaying(props) {
     duration: Number(snap.duration) || (track && Number(track.durationSec)) || 0,
   })
     : null
+  // A broken visualizer must only lose its own stage, not blank the player page.
+  var safeBackdrop = foliaBackdrop === null ? null : h(SilentBoundary, null, foliaBackdrop)
+  var safeLyricStage = lyricStage === null ? null : h(SilentBoundary, null, lyricStage)
   return h(
     'div',
     {
@@ -1018,7 +1021,7 @@ function NowPlaying(props) {
         '--mp-look-accent': mpLookAccent(prefs, flowAccent),
       },
     },
-    foliaBackdrop,
+    safeBackdrop,
     h('div', { className: 'mp-np-shade' }),
     h(
       'div',
@@ -1154,7 +1157,7 @@ function NowPlaying(props) {
       h(
         'div',
         { className: 'mp-np-right' },
-        lyricStage,
+        safeLyricStage,
       ),
       h(NowPlayingCapsule, { onToggleQueue: toggleQueue }),
       h(

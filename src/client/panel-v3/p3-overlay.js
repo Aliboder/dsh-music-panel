@@ -8,19 +8,31 @@
 class MusicBoundary extends React.Component {
   constructor(props) {
     super(props)
-    this.state = { failed: false }
+    this.state = { failed: false, error: null }
   }
 
-  static getDerivedStateFromError() {
-    return { failed: true }
+  static getDerivedStateFromError(error) {
+    return { failed: true, error: error }
   }
 
-  componentDidCatch() {
-    // A broken render must never take the host UI down with it.
+  componentDidCatch(error, info) {
+    // A broken render must never take the host UI down with it, but a silent null
+    // makes the panel look empty with no clue why. Keep the message visible.
+    try {
+      if (typeof console !== 'undefined' && console.error) console.error('[dsh-music-panel] panel render failed', error, info)
+    } catch (ignored) {}
   }
 
   render() {
-    if (this.state.failed) return null
+    if (this.state.failed) {
+      return h(
+        'div',
+        { className: 'mpv3-error', role: 'alert' },
+        h('strong', null, '音乐面板渲染失败'),
+        h('span', null, String(this.state.error && this.state.error.message ? this.state.error.message : this.state.error || '未知错误')),
+        h(Button, { variant: 'ghost', size: 'sm', onClick: function () { this.setState({ failed: false, error: null }) }.bind(this) }, '重试'),
+      )
+    }
     return this.props.children
   }
 }
@@ -35,7 +47,11 @@ class SilentBoundary extends React.Component {
     return { failed: true }
   }
 
-  componentDidCatch() {}
+  componentDidCatch(error, info) {
+    try {
+      if (typeof console !== 'undefined' && console.warn) console.warn('[dsh-music-panel] visual stage failed', error, info)
+    } catch (ignored) {}
+  }
 
   render() {
     if (this.state.failed) return null

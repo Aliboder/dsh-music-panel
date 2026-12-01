@@ -47,3 +47,19 @@ test('the performance settings expose all three Folia controls', () => {
   assert.match(settings, /settings\.lyricAntialias/)
   assert.match(settings, /mpSetGlobalFrameRate\(next\)/)
 })
+test('the lyric parser runs in a worker when the browser allows it', () => {
+  const source = read('src/client/render/lyrics/worker-inline.ts')
+  const worker = read('src/client/render/lyrics/worker-source.js')
+  assert.match(source, /new Worker\(url\)/)
+  assert.match(source, /MP_LYRIC_WORKER_SOURCE/)
+  assert.ok(worker.length > 1000, 'worker source is bundled')
+  assert.match(worker, /parseLyricsByFormat|normalizeWorkerFormat/)
+})
+
+test('the performance ladder follows Folia order', () => {
+  const source = read('src/client/utils/perf-check.js')
+  assert.match(source, /if \(antialiased\) next\(\{ antialias: 'off' \}\)/)
+  assert.match(source, /if \(current\.scale > 0\.75\) next\(\{ scale: 0\.75 \}\)/)
+  assert.match(source, /next\(\{ frameRate: 60 \}\)/)
+  assert.match(source, /if \(steps\[steps\.length - 1\]\.settings\.scale > 0\.5\) next\(\{ scale: 0\.5 \}\)/)
+})

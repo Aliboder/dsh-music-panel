@@ -159,7 +159,10 @@ function P3TopBar(props) {
     setDraft(text)
     setHistoryOpen(false)
     rememberSearch(text)
-    p3SetSearchQuery(text)
+    // Folia commits library/search view changes as a transition so a large result
+    // list cannot hold up the input frame.
+    if (typeof startTransition === 'function') startTransition(function () { p3SetSearchQuery(text) })
+    else p3SetSearchQuery(text)
   }
 
   function onFocusSearch() {
@@ -520,6 +523,22 @@ function P3Content(props) {
   useEffect(function () {
     if (statsPage) void loadStats(props.library.statsRange || 'all')
   }, [statsPage, props.library.statsRange])
+  // Folia warms the covers for the rows below the fold while the page is idle.
+  useEffect(function () {
+    if (typeof mpWhenIdle !== 'function') return undefined
+    return mpWhenIdle(function () {
+      try {
+        p3CurrentTracks(route, props.library, props.online, props.prefs).slice(0, 10).forEach(function (track) {
+          var src = typeof trackCoverSrc === 'function' ? trackCoverSrc(track) : ''
+          if (!src || typeof Image !== 'function') return
+          var image = new Image()
+          image.decoding = 'async'
+          image.src = src
+        })
+      } catch (error) {}
+    }, 400)
+  }, [route.source, route.page, route.param, route.query, route.filter, props.library.tracks, props.online.albums, props.online.playlists])
+
   var favorites = useMemo(function () { return p3FavoriteSet(props.library.favorites) }, [props.library.favorites])
   var current = snap.queue[snap.index] || null
   var selectedSet = useMemo(function () {
