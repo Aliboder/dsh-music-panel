@@ -26,3 +26,12 @@ function mpLyricAntialias(styleDefault) {
 function mpLyricRenderScale() {
   try { return mpNormalizeLyricRenderScale(prefsStore.get().lyricRenderScale) } catch (error) { return 1 }
 }
+
+// Folia style bundle reads this through its lyricRenderQualityPin shim.
+if (typeof window !== 'undefined') {
+  window.__mpLyricRenderQuality = function () {
+    var antialias = 'auto'
+    try { antialias = mpNormalizeLyricAntialias(prefsStore.get().lyricAntialias) } catch (error) {}
+    return { scale: mpLyricRenderScale(), antialias: antialias }
+  }
+}

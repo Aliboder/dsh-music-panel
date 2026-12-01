@@ -347,18 +347,45 @@ function __mpStylesBundle() {
     });
   
     // src/folia-adapters/shims/i18n.ts
-    var pluginTranslate, useTranslation;
+    var LOGIN_FALLBACK, fallbackOf, pluginTranslate, useTranslation;
     var init_i18n = __esm({
       "src/folia-adapters/shims/i18n.ts"() {
+        LOGIN_FALLBACK = {
+          "login.title": "\u767B\u5F55\u5728\u7EBF\u8D26\u53F7",
+          "login.rowSignedIn": "\u5DF2\u767B\u5F55",
+          "login.rowSignedOut": "\u672A\u767B\u5F55",
+          "login.rowChecking": "\u6B63\u5728\u68C0\u67E5\u2026",
+          "login.rowRanOut": "\u767B\u5F55\u5DF2\u5931\u6548",
+          "login.searchPlatforms": "\u641C\u7D22\u5E73\u53F0",
+          "login.noPlatformMatch": "\u6CA1\u6709\u5339\u914D\u7684\u5E73\u53F0",
+          "login.noSourceEnabled": "\u6CA1\u6709\u53EF\u7528\u7684\u5E73\u53F0",
+          "login.noSourceInstall": "\u6CA1\u6709\u53EF\u7528\u7684\u5E73\u53F0",
+          "login.installSourceMod": "\u5B89\u88C5\u97F3\u6E90\u6A21\u7EC4",
+          "login.openBrowser": "\u6253\u5F00\u6D4F\u89C8\u5668",
+          "login.methodPending": "\u6B63\u5728\u83B7\u53D6\u4E8C\u7EF4\u7801\u2026",
+          "login.case.code-expired": "\u4E8C\u7EF4\u7801\u5DF2\u8FC7\u671F",
+          "home.loginToProvider": "\u767B\u5F55 {provider}",
+          "home.closeLogin": "\u5173\u95ED",
+          "home.loginSuccess": "\u767B\u5F55\u6210\u529F",
+          "home.loginMethodPending": "\u6B63\u5728\u83B7\u53D6\u4E8C\u7EF4\u7801\u2026",
+          "home.providerNoAccount": "\u8BE5\u5E73\u53F0\u4E0D\u9700\u8981\u8D26\u53F7",
+          "home.providerNotConfigured": "\u8BE5\u5E73\u53F0\u4E0D\u53EF\u7528"
+        };
+        fallbackOf = (key, vars) => {
+          const template = LOGIN_FALLBACK[key];
+          if (typeof template !== "string") return "";
+          return template.replace(/\{(\w+)\}/g, (_4, name) => String(vars?.[name] ?? ""));
+        };
         pluginTranslate = (key, vars) => {
           const translate = globalThis.MP_FOLIA_T;
-          if (typeof translate !== "function") return "";
-          try {
-            const text = translate(key, vars);
-            return typeof text === "string" && text !== key ? text : "";
-          } catch {
-            return "";
+          if (typeof translate === "function") {
+            try {
+              const text = translate(key, vars);
+              if (typeof text === "string" && text !== key && text !== "") return text;
+            } catch {
+            }
           }
+          return fallbackOf(key, vars);
         };
         useTranslation = () => ({
           t: pluginTranslate,
@@ -1537,8 +1564,14 @@ function __mpStylesBundle() {
         hasInlineContraction = (unit2) => unit2.words.length > 1 && !unit2.isSemantic && INLINE_CONTRACTION_REGEX.test(unit2.text);
         stripWhitespace = (text) => text.replace(/\s+/g, "");
         mapSegmentsToWords = (segments, words) => {
+          const keyedSegments = segments.map((segment2) => ({ isWordLike: segment2.isWordLike, key: stripWhitespace(segment2.segment) })).filter((segment2) => segment2.key);
+          const wordKeys = words.map((word) => stripWhitespace(word.text));
+          if (keyedSegments.map((segment2) => segment2.key).join("") !== wordKeys.join("")) {
+            return null;
+          }
           const units = [];
           let wordIndex = 0;
+          let segmentIndex = 0;
           const absorbWhitespaceWords = () => {
             const previous = units[units.length - 1];
             while (previous && wordIndex < words.length && !stripWhitespace(words[wordIndex].text)) {
@@ -1546,24 +1579,22 @@ function __mpStylesBundle() {
               wordIndex += 1;
             }
           };
-          for (const segment2 of segments) {
-            const segmentKey = stripWhitespace(segment2.segment);
-            if (!segmentKey) {
-              continue;
-            }
+          while (segmentIndex < keyedSegments.length) {
             absorbWhitespaceWords();
             const startWordIndex = wordIndex;
-            let collectedKey = "";
-            while (wordIndex < words.length && collectedKey.length < segmentKey.length) {
-              collectedKey += stripWhitespace(words[wordIndex].text);
-              wordIndex += 1;
-              if (!segmentKey.startsWith(collectedKey)) {
-                return null;
+            let segmentLength = 0;
+            let wordLength = 0;
+            let isWordLike = false;
+            do {
+              const segment2 = keyedSegments[segmentIndex];
+              segmentLength += segment2.key.length;
+              isWordLike ||= Boolean(segment2.isWordLike);
+              segmentIndex += 1;
+              while (wordIndex < words.length && wordLength < segmentLength) {
+                wordLength += wordKeys[wordIndex].length;
+                wordIndex += 1;
               }
-            }
-            if (collectedKey !== segmentKey) {
-              return null;
-            }
+            } while (segmentLength !== wordLength && segmentIndex < keyedSegments.length);
             const segmentWords2 = words.slice(startWordIndex, wordIndex);
             const firstWord = segmentWords2[0];
             const lastWord = segmentWords2[segmentWords2.length - 1];
@@ -1571,7 +1602,7 @@ function __mpStylesBundle() {
               return null;
             }
             const segmentText = segmentWords2.map((word) => word.text).join("");
-            if (!segment2.isWordLike && units.length > 0) {
+            if (!isWordLike && units.length > 0) {
               appendWordsToUnit(units[units.length - 1], segmentText, segmentWords2);
               continue;
             }
@@ -1581,7 +1612,7 @@ function __mpStylesBundle() {
               words: segmentWords2,
               startTime: firstWord.startTime,
               endTime: lastWord.endTime,
-              isSemantic: Boolean(segment2.isWordLike && hasCjkText(segmentText) && glyphWordCount > 1)
+              isSemantic: isWordLike && hasCjkText(segmentText) && glyphWordCount > 1
             });
           }
           absorbWhitespaceWords();
@@ -13922,11 +13953,14 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/renderQuality/lyricRenderQualityPin.ts
-    var QUALITY, useGlobalLyricRenderQuality, useLyricRenderQualityPin;
+    var FALLBACK, useGlobalLyricRenderQuality, useLyricRenderQualityPin;
     var init_lyricRenderQualityPin = __esm({
       "folia/src/components/visualizer/renderQuality/lyricRenderQualityPin.ts"() {
-        QUALITY = { scale: 1, antialias: "auto" };
-        useGlobalLyricRenderQuality = () => QUALITY;
+        FALLBACK = { scale: 1, antialias: "auto" };
+        useGlobalLyricRenderQuality = () => {
+          const read2 = globalThis.__mpLyricRenderQuality;
+          return typeof read2 === "function" ? read2() : FALLBACK;
+        };
         useLyricRenderQualityPin = () => null;
       }
     });
@@ -121797,11 +121831,11 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/metaphor/metaphorPalette.ts
-    var FALLBACK, read, luma, mix6, distance, awayFromPaper, resolveMetaphorKeywordColor, resolveMetaphorPalette;
+    var FALLBACK2, read, luma, mix6, distance, awayFromPaper, resolveMetaphorKeywordColor, resolveMetaphorPalette;
     var init_metaphorPalette = __esm({
       "folia/src/components/visualizer/metaphor/metaphorPalette.ts"() {
         init_colorMix();
-        FALLBACK = { paper: [0.06, 0.06, 0.07], ink: [0.95, 0.94, 0.9], accent: [0.9, 0.3, 0.2], tone: [0.5, 0.5, 0.52] };
+        FALLBACK2 = { paper: [0.06, 0.06, 0.07], ink: [0.95, 0.94, 0.9], accent: [0.9, 0.3, 0.2], tone: [0.5, 0.5, 0.52] };
         read = (color, fallback) => {
           const channels = parseColorChannels(color);
           return channels ? [channels.r / 255, channels.g / 255, channels.b / 255] : fallback;
@@ -121824,12 +121858,12 @@ function __mpStylesBundle() {
           return awayFromPaper([channels.r / 255, channels.g / 255, channels.b / 255], palette.paper, palette.ink, 0.25);
         };
         resolveMetaphorPalette = (theme, flip = false) => {
-          let paper = read(theme.backgroundColor, FALLBACK.paper);
-          let ink = read(theme.primaryColor, FALLBACK.ink);
+          let paper = read(theme.backgroundColor, FALLBACK2.paper);
+          let ink = read(theme.primaryColor, FALLBACK2.ink);
           if (Math.abs(luma(ink) - luma(paper)) < 0.18) ink = luma(paper) > 0.5 ? [0.08, 0.08, 0.09] : [0.95, 0.94, 0.9];
           if (flip) [paper, ink] = [ink, paper];
-          const tone = awayFromPaper(read(theme.secondaryColor, FALLBACK.tone), paper, ink, 0.22);
-          let accent = awayFromPaper(read(theme.accentColor, FALLBACK.accent), paper, ink, 0.25);
+          const tone = awayFromPaper(read(theme.secondaryColor, FALLBACK2.tone), paper, ink, 0.22);
+          let accent = awayFromPaper(read(theme.accentColor, FALLBACK2.accent), paper, ink, 0.25);
           if (distance(accent, ink) < 0.25) accent = mix6(paper, ink, 0.42);
           return { paper, ink, accent, tone };
         };
