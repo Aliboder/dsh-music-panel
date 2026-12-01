@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "d0230642f91f"
+    var CLIENT_BUILD = "2b6cf984cd37"
 
     // ── src/client/app/runtime.js
     /**
@@ -9154,9 +9154,9 @@ window.__ModuleLoader__.load({
         'settings.playerChromeAutoHide': '自动隐藏',
         'settings.playerChromeAutoHideSeconds': '自动隐藏等待',
         'settings.playerChromeAutoHideSecondsValue': '{n} 秒',
-        'settings.playerChromeAutoHideSecondsDesc': '鼠标离开或静止后，等待选定的秒数再收起进度条和右下角按钮。',
+        'settings.playerChromeAutoHideSecondsDesc': '自动收起前的等待时间。',
         'settings.autoHidePlayerChrome': '自动隐藏播放控制',
-        'settings.autoHidePlayerChromeDesc': '鼠标离开或静止后自动收起进度条和右下角按钮；可调 1–5 秒等待，或改为始终显示。',
+        'settings.autoHidePlayerChromeDesc': '鼠标静置后自动收起播放控制。',
         'settings.queueAddBehavior': '加入队列的默认位置',
         'settings.queueAddBehaviorDesc': '从歌曲菜单「加入队列」时，放到队尾还是当前曲之后。',
         'settings.queueAppend': '追加到末尾',
@@ -10412,9 +10412,9 @@ window.__ModuleLoader__.load({
         'settings.playerChromeAutoHide': 'Auto-hide',
         'settings.playerChromeAutoHideSeconds': 'Auto-hide delay',
         'settings.playerChromeAutoHideSecondsValue': '{n}s',
-        'settings.playerChromeAutoHideSecondsDesc': 'Wait this many seconds after the pointer leaves or rests before folding the progress bar and bottom-right button away.',
+        'settings.playerChromeAutoHideSecondsDesc': 'Delay before hiding the player controls.',
         'settings.autoHidePlayerChrome': 'Auto-hide player chrome',
-        'settings.autoHidePlayerChromeDesc': 'Fold away the progress bar and bottom-right button after the pointer leaves or rests; pick a 1–5 s wait, or keep it always visible.',
+        'settings.autoHidePlayerChromeDesc': 'Hide the player controls when the pointer rests.',
         'settings.queueAddBehavior': 'Default position for added songs',
         'settings.queueAddBehaviorDesc': 'Where 「Add to queue」 in the song menu puts it: at the end, or right after the current song.',
         'settings.queueAppend': 'Append to queue',
@@ -191125,11 +191125,14 @@ window.__ModuleLoader__.load({
       '.mp-console .mp-set-desc{font-size:calc(12px * var(--mp-panel-scale,1));line-height:calc(18px * var(--mp-panel-scale,1))}',
       '.mp-console .mp-set-val{font-size:calc(12px * var(--mp-panel-scale,1))}',
       '.mp-console .mp-card-tabs [role="tab"]{font-size:calc(13px * var(--mp-panel-scale,1))}',
-      '.mp-console .mp-queue-head{font-size:calc(12px * var(--mp-panel-scale,1))}',
-      '.mp-console .mp-queue-head strong{font-size:calc(13px * var(--mp-panel-scale,1))}',
-      '.mp-console .mp-queue-name{font-size:calc(13px * var(--mp-panel-scale,1));line-height:calc(19px * var(--mp-panel-scale,1))}',
-      '.mp-console .mp-queue-artist{font-size:calc(12px * var(--mp-panel-scale,1));line-height:calc(17px * var(--mp-panel-scale,1))}',
-      '.mp-console .mp-queue-time{font-size:calc(11px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-queue-head{height:42px;font-size:calc(13px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-queue-head strong{font-size:calc(15px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-queue-row{min-height:56px;gap:12px;padding:0 6px;border-radius:12px}',
+      '.mp-console .mp-queue-cover{width:40px;height:40px;border-radius:8px}',
+      '.mp-console .mp-queue-name{font-size:calc(15px * var(--mp-panel-scale,1));line-height:calc(22px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-queue-artist{font-size:calc(13px * var(--mp-panel-scale,1));line-height:calc(19px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-queue-time{font-size:calc(12px * var(--mp-panel-scale,1))}',
+      '.mp-console .mp-queue-actions .mp-iconbtn{width:30px;height:30px}',
       '.mp-console .mp-empty strong{font-size:calc(13px * var(--mp-panel-scale,1))}',
       '.mp-console .mp-empty span{font-size:calc(12px * var(--mp-panel-scale,1))}',
       '.mp-console .mp-set-control button{font-size:calc(12px * var(--mp-panel-scale,1))}',
