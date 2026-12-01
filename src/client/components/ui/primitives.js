@@ -603,15 +603,20 @@ var MP_SEGMENT_SEQ = 0
 
 function KitSegmented(props) {
   var options = Array.isArray(props.options) ? props.options : []
-  var value = String(props.value === undefined ? '' : props.value)
+  var rawValue = String(props.value === undefined ? '' : props.value)
   var label = props.label || ''
   var index = 0
+  var matched = false
   for (var at = 0; at < options.length; at += 1) {
-    if (String(options[at].value) === value) {
+    if (String(options[at].value) === rawValue) {
       index = at
+      matched = true
       break
     }
   }
+  // A value that is no longer in the options (old tuning, type mismatch) must not leave
+  // the host indicator at index -1; resolve the controlled value to the first segment.
+  var value = matched || options.length === 0 ? rawValue : String(options[0].value)
   // The host derives `${id}-${value}` ids and aria-controls pairs from this id. A shared
   // default (`mp-segment`) gave every control on a page the same ids, so each instance now
   // gets its own unless the caller supplies one.
@@ -670,7 +675,12 @@ function KitSegmented(props) {
 /** Controlled tab list. `items` = [{ value, label, id, panelId }]; panels are caller-owned. */
 function KitSegmentedTabs(props) {
   var items = Array.isArray(props.items) ? props.items : []
-  var value = String(props.value === undefined ? '' : props.value)
+  var rawValue = String(props.value === undefined ? '' : props.value)
+  var matchedValue = false
+  for (var valueAt = 0; valueAt < items.length; valueAt += 1) {
+    if (String(items[valueAt].value) === rawValue) { matchedValue = true; break }
+  }
+  var value = matchedValue || items.length === 0 ? rawValue : String(items[0].value)
   var size = props.size === 'sm' ? 'sm' : 'md'
   var HostTabs = hostComponent('SegmentedTabs')
   if (HostTabs !== null) {
@@ -759,6 +769,8 @@ function KitSelect(props) {
   for (var index = 0; index < options.length; index += 1) {
     if (String(options[index].value) === value) current = options[index]
   }
+  // Keep the trigger and the host menu on a value that actually exists in the list.
+  if (current === null && options.length > 0) { current = options[0]; value = String(current.value) }
   var ref = useRef(null)
   var HostMenu = hostComponent('Menu')
 

@@ -769,8 +769,10 @@ function PlayerSheetInner(props) {
     var tuning = prefs[key] || {}
     var machi = style === 'machi'
     var current = machi ? (tuning.quality || {}) : (tuning.render || {})
-    var scale = machi ? (current.renderScale || 'global') : (current.scale || 'global')
-    var antialias = machi ? (current.antialias || 'global') : (current.antialias || 'global')
+    var rawScale = String(machi ? (current.renderScale || 'global') : (current.scale || 'global'))
+    var scale = ['global', '0.5', '0.75', '1', '1.5', '2'].indexOf(rawScale) >= 0 ? rawScale : 'global'
+    var rawAntialias = String(current.antialias || 'global')
+    var antialias = ['global', 'on', 'off'].indexOf(rawAntialias) >= 0 ? rawAntialias : 'global'
     function set(patch) {
       if (machi) {
         setPrefs({ machiTuning: Object.assign({}, tuning, { quality: Object.assign({}, tuning.quality || {}, patch) }) })

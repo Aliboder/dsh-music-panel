@@ -301,6 +301,13 @@ var THEME_CSS = [
   '.mp-console .mp-empty strong{font-size:calc(13px * var(--mp-panel-scale,1))}',
   '.mp-console .mp-empty span{font-size:calc(12px * var(--mp-panel-scale,1))}',
   '.mp-console .mp-set-control button{font-size:calc(12px * var(--mp-panel-scale,1))}',
+  // Equal tracks: the host indicator computes its left edge arithmetically, so a long
+  // first label must not be allowed to widen its track (grid 1fr defaults to min-content).
+  '.mp-console .mp-set-control [role="tablist"]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}',
+  '.mp-console .mp-set-control [role="tab"]{min-width:0;padding-left:8px;padding-right:8px;overflow:hidden;text-overflow:ellipsis}',
+  '.mp-console .mp-set-control .mp-segment{grid-auto-columns:minmax(0,1fr);width:100%}',
+  '.mp-card-tabs [role="tablist"]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}',
+  '.mp-card-tabs [role="tab"]{min-width:0;overflow:hidden;text-overflow:ellipsis}',
   '.mp-console-panel-pad > .mp-card-body-wrap{flex:1 1 auto;min-height:0}',
   '.mp-console.is-open .mp-console-panel{grid-template-rows:1fr}',
   '.mp-console-panel-inner{min-height:0;overflow:hidden;padding:0}',

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "b4ef37308f19"
+    var CLIENT_BUILD = "3fd9a380f38b"
 
     // ── src/client/app/runtime.js
     /**
@@ -191036,6 +191036,13 @@ window.__ModuleLoader__.load({
       '.mp-console .mp-empty strong{font-size:calc(13px * var(--mp-panel-scale,1))}',
       '.mp-console .mp-empty span{font-size:calc(12px * var(--mp-panel-scale,1))}',
       '.mp-console .mp-set-control button{font-size:calc(12px * var(--mp-panel-scale,1))}',
+      // Equal tracks: the host indicator computes its left edge arithmetically, so a long
+      // first label must not be allowed to widen its track (grid 1fr defaults to min-content).
+      '.mp-console .mp-set-control [role="tablist"]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}',
+      '.mp-console .mp-set-control [role="tab"]{min-width:0;padding-left:8px;padding-right:8px;overflow:hidden;text-overflow:ellipsis}',
+      '.mp-console .mp-set-control .mp-segment{grid-auto-columns:minmax(0,1fr);width:100%}',
+      '.mp-card-tabs [role="tablist"]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}',
+      '.mp-card-tabs [role="tab"]{min-width:0;overflow:hidden;text-overflow:ellipsis}',
       '.mp-console-panel-pad > .mp-card-body-wrap{flex:1 1 auto;min-height:0}',
       '.mp-console.is-open .mp-console-panel{grid-template-rows:1fr}',
       '.mp-console-panel-inner{min-height:0;overflow:hidden;padding:0}',
@@ -192801,15 +192808,20 @@ window.__ModuleLoader__.load({
 
     function KitSegmented(props) {
       var options = Array.isArray(props.options) ? props.options : []
-      var value = String(props.value === undefined ? '' : props.value)
+      var rawValue = String(props.value === undefined ? '' : props.value)
       var label = props.label || ''
       var index = 0
+      var matched = false
       for (var at = 0; at < options.length; at += 1) {
-        if (String(options[at].value) === value) {
+        if (String(options[at].value) === rawValue) {
           index = at
+          matched = true
           break
         }
       }
+      // A value that is no longer in the options (old tuning, type mismatch) must not leave
+      // the host indicator at index -1; resolve the controlled value to the first segment.
+      var value = matched || options.length === 0 ? rawValue : String(options[0].value)
       // The host derives `${id}-${value}` ids and aria-controls pairs from this id. A shared
       // default (`mp-segment`) gave every control on a page the same ids, so each instance now
       // gets its own unless the caller supplies one.
@@ -192868,7 +192880,12 @@ window.__ModuleLoader__.load({
     /** Controlled tab list. `items` = [{ value, label, id, panelId }]; panels are caller-owned. */
     function KitSegmentedTabs(props) {
       var items = Array.isArray(props.items) ? props.items : []
-      var value = String(props.value === undefined ? '' : props.value)
+      var rawValue = String(props.value === undefined ? '' : props.value)
+      var matchedValue = false
+      for (var valueAt = 0; valueAt < items.length; valueAt += 1) {
+        if (String(items[valueAt].value) === rawValue) { matchedValue = true; break }
+      }
+      var value = matchedValue || items.length === 0 ? rawValue : String(items[0].value)
       var size = props.size === 'sm' ? 'sm' : 'md'
       var HostTabs = hostComponent('SegmentedTabs')
       if (HostTabs !== null) {
@@ -192957,6 +192974,8 @@ window.__ModuleLoader__.load({
       for (var index = 0; index < options.length; index += 1) {
         if (String(options[index].value) === value) current = options[index]
       }
+      // Keep the trigger and the host menu on a value that actually exists in the list.
+      if (current === null && options.length > 0) { current = options[0]; value = String(current.value) }
       var ref = useRef(null)
       var HostMenu = hostComponent('Menu')
 
@@ -207398,8 +207417,10 @@ window.__ModuleLoader__.load({
         var tuning = prefs[key] || {}
         var machi = style === 'machi'
         var current = machi ? (tuning.quality || {}) : (tuning.render || {})
-        var scale = machi ? (current.renderScale || 'global') : (current.scale || 'global')
-        var antialias = machi ? (current.antialias || 'global') : (current.antialias || 'global')
+        var rawScale = String(machi ? (current.renderScale || 'global') : (current.scale || 'global'))
+        var scale = ['global', '0.5', '0.75', '1', '1.5', '2'].indexOf(rawScale) >= 0 ? rawScale : 'global'
+        var rawAntialias = String(current.antialias || 'global')
+        var antialias = ['global', 'on', 'off'].indexOf(rawAntialias) >= 0 ? rawAntialias : 'global'
         function set(patch) {
           if (machi) {
             setPrefs({ machiTuning: Object.assign({}, tuning, { quality: Object.assign({}, tuning.quality || {}, patch) }) })
