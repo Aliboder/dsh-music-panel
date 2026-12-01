@@ -2534,7 +2534,9 @@ function PlayerSheetInner(props) {
         h(
           'div',
           { className: 'mp-console-panel' },
-          h('div', { className: 'mp-console-panel-inner' }, header, body, dock),
+          h('div', { className: 'mp-console-panel-inner' },
+            h('div', { className: 'mp-console-panel-pad' }, header, body, dock),
+          ),
         ),
         props.bar || null,
       ),
