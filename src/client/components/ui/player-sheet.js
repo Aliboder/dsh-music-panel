@@ -148,21 +148,6 @@ function TuningGrid(props) {
   return h('div', { className: 'mp-tuning-grid' }, props.children)
 }
 
-class FoliaPanelBoundary extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = { failed: false }
-  }
-  static getDerivedStateFromError() { return { failed: true } }
-  componentDidCatch(error) {
-    try { if (typeof console !== 'undefined' && console.warn) console.warn('[dsh-music] Folia settings panel failed', error) } catch (ignored) {}
-  }
-  render() {
-    if (this.state.failed) return this.props.fallback || null
-    return this.props.children
-  }
-}
-
 function PlayerSheet(props) {
   var framer = motion !== null && AnimatePresence !== null
   if (!framer) return props.open === true ? h(PlayerSheetInner, props) : null
@@ -790,114 +775,11 @@ function PlayerSheetInner(props) {
     ))
   }
 
-  /** Render Folia's own SettingsPanel for the selected style, with plugin prefs as its store. */
-  function foliaStylePanel() {
-    if (typeof FOLIA_STYLES === 'undefined' || FOLIA_STYLES === null || typeof FOLIA_STYLES.renderStyleSettingsPanel !== 'function') return null
-    var style = mpStyleIdOf(prefs.lyricStyle)
-    var key = STYLE_TUNING_PREF[style]
-    if (key === undefined) return null
-    var defaults = FOLIA_STYLES.FOLIA_TUNING_DEFAULTS && FOLIA_STYLES.FOLIA_TUNING_DEFAULTS[style] ? FOLIA_STYLES.FOLIA_TUNING_DEFAULTS[style] : {}
-    var stored = prefs[key] && typeof prefs[key] === 'object' ? prefs[key] : {}
-    var tuning = Object.assign({}, defaults, stored)
-    ;['render', 'geometryVisibility', 'views', 'quality'].forEach(function (nested) {
-      if (stored[nested] && typeof stored[nested] === 'object') tuning[nested] = Object.assign({}, defaults[nested] || {}, stored[nested])
-    })
-    var labels = typeof FOLIA_OPTION_LABELS !== 'undefined' ? FOLIA_OPTION_LABELS : { zh: {}, en: {} }
-    var lang = typeof document !== 'undefined' && document.documentElement && String(document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en'
-    function tf(translateKey, vars) {
-      var text = String(translateKey || '')
-      var bare = text.replace(/^options\./, '')
-      var value = labels[lang] && labels[lang][bare] ? labels[lang][bare] : (labels.zh && labels.zh[bare] ? labels.zh[bare] : '')
-      if (value) {
-        if (vars && typeof vars === 'object') value = value.replace(/\{(\w+)\}/g, function (_, name) { return String(vars[name] === undefined ? '' : vars[name]) })
-        return value
-      }
-      return typeof t === 'function' ? t(text, vars) : text
-    }
-    if (typeof window !== 'undefined') window.MP_FOLIA_T = tf
-    function readPanelImages(files, prefix) {
-      var list = Array.prototype.slice.call(files || [])
-      return Promise.all(list.map(function (file) {
-        return new Promise(function (resolve) {
-          var reader = new FileReader()
-          reader.onload = function () {
-            resolve({ id: prefix + '-' + String(Date.now()) + '-' + String(Math.random()).slice(2), name: String(file.name || 'image').replace(/\.[^.]+$/, ''), url: String(reader.result || '') })
-          }
-          reader.onerror = function () { resolve(null) }
-          reader.readAsDataURL(file)
-        })
-      })).then(function (images) { return images.filter(function (image) { return image !== null && image.url !== '' }) })
-    }
-    if (typeof window !== 'undefined') window.__mpVisualizerAssets = {
-      cappellaCustomEmojiImages: prefs.cappellaCustomEmojiImages || [],
-      cappellaCustomAvatarImages: prefs.cappellaCustomAvatarImages || [],
-      monetPortraitImage: prefs.monetPortraitImage || null,
-      temperaLayerImageAssets: prefs.temperaLayerImageAssets || [],
-    }
-    var panelSettings = {
-      handleImportCustomCappellaEmojiPack: function (files) {
-        return readPanelImages(files, 'cappella-emoji').then(function (images) {
-          if (images.length === 0) return { ok: false, error: '没有可用图片' }
-          setPrefs({ cappellaCustomEmojiImages: images })
-          return { ok: true }
-        })
-      },
-      handleClearCustomCappellaEmojiPack: function () { setPrefs({ cappellaCustomEmojiImages: [] }); return Promise.resolve() },
-      handleImportCustomCappellaAvatar: function (files) {
-        return readPanelImages(files, 'cappella-avatar').then(function (images) {
-          if (images.length === 0) return { ok: false, error: '没有可用图片' }
-          setPrefs({ cappellaCustomAvatarImages: images })
-          return { ok: true }
-        })
-      },
-      handleClearCustomCappellaAvatar: function () { setPrefs({ cappellaCustomAvatarImages: [] }); return Promise.resolve() },
-      handleUploadMonetPortraitImage: function (files) {
-        return readPanelImages(files, 'monet-portrait').then(function (images) {
-          if (images.length === 0) return { ok: false, error: '没有可用图片' }
-          setPrefs({ monetPortraitImage: images[0] })
-          return { ok: true }
-        })
-      },
-      handleClearMonetPortraitImage: function () { setPrefs({ monetPortraitImage: null }); return Promise.resolve() },
-    }
-    function change(patch) {
-      var next = Object.assign({}, tuning, patch)
-      ;['render', 'geometryVisibility', 'views', 'quality'].forEach(function (nested) {
-        if (patch && patch[nested] && typeof patch[nested] === 'object') next[nested] = Object.assign({}, tuning[nested] || {}, patch[nested])
-      })
-      setPrefs({ [key]: next })
-    }
-    var panel = null
-    try {
-      panel = FOLIA_STYLES.renderStyleSettingsPanel(style, {
-        t: tf,
-        tuning: tuning,
-        onTuningChange: change,
-        onSliderPointerDown: function () {},
-        onSliderCommit: function () {},
-        settings: panelSettings,
-        theme: FOLIA_STYLES.DEFAULT_THEME,
-        isDaylight: false,
-        staticMode: false,
-      })
-    } catch (error) {
-      if (typeof console !== 'undefined' && console.warn) console.warn('[dsh-music] Folia settings panel failed:', style, error)
-      return null
-    }
-    if (!panel) return null
-    return typeof React.Suspense === 'function' || React.Suspense ? h(React.Suspense, { fallback: null }, panel) : panel
-  }
-
   // 外观 tab — the stage's look: background and theme. Sound (including volume) lives on the
   // audio page, so this page only paints.
   function cardLookPane() {
-    var foliaPanel = foliaStylePanel()
     var tuningBlocks = lyricTuningBlocks()
     var renderBlock = styleRenderQualityBlock()
-    var fallbackPanel = h('div', null,
-      tuningBlocks.length > 0 ? h(TuningGrid, null, tuningBlocks) : null,
-      renderBlock,
-    )
     return h(
       'div',
       { key: 'look-pane' },
@@ -1031,15 +913,13 @@ function PlayerSheetInner(props) {
           ),
         ),
       ),
-      foliaPanel
-        ? mpSection(t('sheet.lyricStyleParams'), h(FoliaPanelBoundary, { fallback: fallbackPanel }, foliaPanel))
-        : tuningBlocks.length > 0
-          ? mpSection(
-              t('sheet.lyricStyleParams'),
-              h(TuningGrid, null, tuningBlocks),
-              cardButton(t('sheet.resetStyleParams'), resetStyleParams, t('sheet.resetStyleParams')),
-            )
-          : null,
+      tuningBlocks.length > 0
+        ? mpSection(
+            t('sheet.lyricStyleParams'),
+            h(TuningGrid, null, tuningBlocks),
+            cardButton(t('sheet.resetStyleParams'), resetStyleParams, t('sheet.resetStyleParams')),
+          )
+        : null,
       renderBlock,
     )
   }

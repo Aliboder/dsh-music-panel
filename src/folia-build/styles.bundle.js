@@ -151,38 +151,225 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/stores/useVisualizerAssetStore.ts
-    var STATE, useVisualizerAssetStore;
-    var init_useVisualizerAssetStore = __esm({
-      "folia/src/stores/useVisualizerAssetStore.ts"() {
-        STATE = {
-          cappellaAvatars: [],
-          cappellaEmoji: [],
-          cappellaEmojiPack: null,
-          cappellaCustomAvatarImages: [],
-          cappellaCustomEmojiImages: [],
-          isLoadingCappellaCustomAvatarPack: false,
-          isLoadingCappellaCustomEmojiPack: false,
-          monetPortraitImage: null,
-          isLoadingMonetPortraitImage: false,
-          storedMonetPortraitImage: null,
-          temperaLayerImageAssets: []
+    // src/folia-adapters/shims/settings-panel-stub.tsx
+    var settings_panel_stub_exports = {};
+    __export(settings_panel_stub_exports, {
+      CadenzaSettingsPanel: () => CadenzaSettingsPanel,
+      CappellaSettingsPanel: () => CappellaSettingsPanel,
+      CladdaghSettingsPanel: () => CladdaghSettingsPanel,
+      ClassicSettingsPanel: () => ClassicSettingsPanel,
+      DioramaSettingsPanel: () => DioramaSettingsPanel,
+      FumeSettingsPanel: () => FumeSettingsPanel,
+      HanabiSettingsPanel: () => HanabiSettingsPanel,
+      LumiereSettingsPanel: () => LumiereSettingsPanel,
+      MACHI_SCENE_CHOICES: () => MACHI_SCENE_CHOICES,
+      MACHI_SCENE_LABEL_KEYS: () => MACHI_SCENE_LABEL_KEYS,
+      MACHI_TIME_LABEL_KEYS: () => MACHI_TIME_LABEL_KEYS,
+      MACHI_WEATHER_LABEL_KEYS: () => MACHI_WEATHER_LABEL_KEYS,
+      MachiSettingsPanel: () => MachiSettingsPanel,
+      MonetSettingsPanel: () => MonetSettingsPanel,
+      NEBBIA_APPEAR_LABEL_KEYS: () => NEBBIA_APPEAR_LABEL_KEYS,
+      NEBBIA_FADE_LABEL_KEYS: () => NEBBIA_FADE_LABEL_KEYS,
+      NebbiaSettingsPanel: () => NebbiaSettingsPanel,
+      PartitaSettingsPanel: () => PartitaSettingsPanel,
+      PendoloSettingsPanel: () => PendoloSettingsPanel,
+      SliderRow: () => SliderRow,
+      SonnetSettingsPanel: () => SonnetSettingsPanel,
+      StillSettingsPanel: () => StillSettingsPanel,
+      TemperaSettingsPanel: () => TemperaSettingsPanel,
+      TiltSettingsPanel: () => TiltSettingsPanel,
+      ToggleRow: () => ToggleRow,
+      default: () => settings_panel_stub_default,
+      percent: () => percent,
+      times: () => times
+    });
+    var NullPanel, CappellaSettingsPanel, ClassicSettingsPanel, CadenzaSettingsPanel, CladdaghSettingsPanel, DioramaSettingsPanel, FumeSettingsPanel, HanabiSettingsPanel, LumiereSettingsPanel, MachiSettingsPanel, MonetSettingsPanel, NebbiaSettingsPanel, PartitaSettingsPanel, PendoloSettingsPanel, SonnetSettingsPanel, StillSettingsPanel, TemperaSettingsPanel, TiltSettingsPanel, SliderRow, ToggleRow, percent, times, settings_panel_stub_default, MACHI_WEATHER_LABEL_KEYS, NEBBIA_APPEAR_LABEL_KEYS, NEBBIA_FADE_LABEL_KEYS, MACHI_SCENE_CHOICES, MACHI_SCENE_LABEL_KEYS, MACHI_TIME_LABEL_KEYS;
+    var init_settings_panel_stub = __esm({
+      "src/folia-adapters/shims/settings-panel-stub.tsx"() {
+        NullPanel = () => null;
+        CappellaSettingsPanel = NullPanel;
+        ClassicSettingsPanel = NullPanel;
+        CadenzaSettingsPanel = NullPanel;
+        CladdaghSettingsPanel = NullPanel;
+        DioramaSettingsPanel = NullPanel;
+        FumeSettingsPanel = NullPanel;
+        HanabiSettingsPanel = NullPanel;
+        LumiereSettingsPanel = NullPanel;
+        MachiSettingsPanel = NullPanel;
+        MonetSettingsPanel = NullPanel;
+        NebbiaSettingsPanel = NullPanel;
+        PartitaSettingsPanel = NullPanel;
+        PendoloSettingsPanel = NullPanel;
+        SonnetSettingsPanel = NullPanel;
+        StillSettingsPanel = NullPanel;
+        TemperaSettingsPanel = NullPanel;
+        TiltSettingsPanel = NullPanel;
+        SliderRow = NullPanel;
+        ToggleRow = NullPanel;
+        percent = (value) => String(Math.round(value * 100)) + "%";
+        times = (value) => String(value) + "\xD7";
+        settings_panel_stub_default = NullPanel;
+        MACHI_WEATHER_LABEL_KEYS = {};
+        NEBBIA_APPEAR_LABEL_KEYS = {};
+        NEBBIA_FADE_LABEL_KEYS = {};
+        MACHI_SCENE_CHOICES = ["auto", "konbini", "station", "kowloon"];
+        MACHI_SCENE_LABEL_KEYS = {};
+        MACHI_TIME_LABEL_KEYS = {};
+      }
+    });
+  
+    // src/client/vendor/jsx-runtime-shim.js
+    function build(type, props, key) {
+      const attributes = {};
+      let children;
+      for (const name of Object.keys(props || {})) {
+        if (name === "children") children = props[name];
+        else if (name === "key") continue;
+        else attributes[name] = props[name];
+      }
+      if (key !== void 0) attributes.key = key;
+      if (Array.isArray(children)) {
+        return createElement2.apply(null, [type, attributes].concat(children));
+      }
+      return children === void 0 ? createElement2(type, attributes) : createElement2(type, attributes, children);
+    }
+    function jsx(type, props, key) {
+      return build(type, props, key);
+    }
+    var React2, createElement2, Fragment2, jsxs;
+    var init_jsx_runtime_shim = __esm({
+      "src/client/vendor/jsx-runtime-shim.js"() {
+        React2 = globalThis.__MP_REACT__ || {};
+        createElement2 = React2.createElement;
+        Fragment2 = React2.Fragment;
+        jsxs = jsx;
+      }
+    });
+  
+    // src/folia-adapters/shims/framer-motion.js
+    var framer, motionFallback, motion, AnimatePresence, MotionConfig, LayoutGroup, useMotionValue, useSpring, useTransform, useMotionValueEvent, useDragControls, motionValue, useReducedMotion, animate;
+    var init_framer_motion = __esm({
+      "src/folia-adapters/shims/framer-motion.js"() {
+        init_react_shim();
+        framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : {};
+        motionFallback = new Proxy({}, {
+          get: (_target, tag) => function MotionFallback(props) {
+            return react_shim_default.createElement(tag, props);
+          }
+        });
+        motion = framer.motion || motionFallback;
+        AnimatePresence = framer.AnimatePresence || ((props) => props && props.children || null);
+        MotionConfig = framer.MotionConfig || ((props) => props && props.children || null);
+        LayoutGroup = framer.LayoutGroup || ((props) => props && props.children || null);
+        useMotionValue = framer.useMotionValue || function useMotionValue2(initial) {
+          let value = initial;
+          return {
+            get: () => value,
+            set: (next) => {
+              value = next;
+            },
+            on: () => () => {
+            },
+            subscribe: () => () => {
+            },
+            destroy: () => {
+            }
+          };
         };
-        useVisualizerAssetStore = (selector) => {
-          const hostState = typeof window !== "undefined" ? window.__mpVisualizerAssets : null;
-          const state = hostState ? { ...STATE, ...hostState } : STATE;
-          if (typeof selector === "function") return selector(state);
-          return state;
+        useSpring = framer.useSpring || ((value) => value);
+        useTransform = framer.useTransform || ((value, map) => ({
+          get: () => typeof map === "function" ? map(value && typeof value.get === "function" ? value.get() : value) : 0,
+          set: () => {
+          },
+          on: () => () => {
+          },
+          subscribe: () => () => {
+          },
+          destroy: () => {
+          }
+        }));
+        useMotionValueEvent = framer.useMotionValueEvent || function useMotionValueEvent2(value, event, callback) {
+          react_shim_default.useEffect(() => {
+            if (!value || typeof value.on !== "function") return void 0;
+            const unsubscribe = value.on(event, callback);
+            if (event === "change" && typeof value.get === "function") callback(value.get());
+            return typeof unsubscribe === "function" ? unsubscribe : void 0;
+          }, [value, event, callback]);
         };
-        useVisualizerAssetStore.setState = (patch) => {
-          Object.assign(STATE, patch);
+        useDragControls = framer.useDragControls || (() => ({ start: () => {
+        }, subscribe: () => () => {
+        } }));
+        motionValue = framer.motionValue || ((initial) => {
+          let value = initial;
+          return {
+            get: () => value,
+            set: (next) => {
+              value = next;
+            },
+            on: () => () => {
+            },
+            subscribe: () => () => {
+            },
+            destroy: () => {
+            }
+          };
+        });
+        useReducedMotion = framer.useReducedMotion || (() => false);
+        animate = framer.animate || (() => ({ stop: () => {
+        } }));
+      }
+    });
+  
+    // src/folia-adapters/shims/i18n.ts
+    var LOGIN_FALLBACK, fallbackOf, pluginTranslate, useTranslation;
+    var init_i18n = __esm({
+      "src/folia-adapters/shims/i18n.ts"() {
+        LOGIN_FALLBACK = {
+          "login.title": "\u767B\u5F55\u5728\u7EBF\u8D26\u53F7",
+          "login.rowSignedIn": "\u5DF2\u767B\u5F55",
+          "login.rowSignedOut": "\u672A\u767B\u5F55",
+          "login.rowChecking": "\u6B63\u5728\u68C0\u67E5\u2026",
+          "login.rowRanOut": "\u767B\u5F55\u5DF2\u5931\u6548",
+          "login.searchPlatforms": "\u641C\u7D22\u5E73\u53F0",
+          "login.noPlatformMatch": "\u6CA1\u6709\u5339\u914D\u7684\u5E73\u53F0",
+          "login.noSourceEnabled": "\u6CA1\u6709\u53EF\u7528\u7684\u5E73\u53F0",
+          "login.noSourceInstall": "\u6CA1\u6709\u53EF\u7528\u7684\u5E73\u53F0",
+          "login.installSourceMod": "\u5B89\u88C5\u97F3\u6E90\u6A21\u7EC4",
+          "login.openBrowser": "\u6253\u5F00\u6D4F\u89C8\u5668",
+          "login.methodPending": "\u6B63\u5728\u83B7\u53D6\u4E8C\u7EF4\u7801\u2026",
+          "login.case.code-expired": "\u4E8C\u7EF4\u7801\u5DF2\u8FC7\u671F",
+          "home.loginToProvider": "\u767B\u5F55 {provider}",
+          "home.closeLogin": "\u5173\u95ED",
+          "home.loginSuccess": "\u767B\u5F55\u6210\u529F",
+          "home.loginMethodPending": "\u6B63\u5728\u83B7\u53D6\u4E8C\u7EF4\u7801\u2026",
+          "home.providerNoAccount": "\u8BE5\u5E73\u53F0\u4E0D\u9700\u8981\u8D26\u53F7",
+          "home.providerNotConfigured": "\u8BE5\u5E73\u53F0\u4E0D\u53EF\u7528"
         };
-        useVisualizerAssetStore.getState = () => STATE;
+        fallbackOf = (key, vars) => {
+          const template = LOGIN_FALLBACK[key];
+          if (typeof template !== "string") return "";
+          return template.replace(/\{(\w+)\}/g, (_4, name) => String(vars?.[name] ?? ""));
+        };
+        pluginTranslate = (key, vars) => {
+          const translate = globalThis.MP_FOLIA_T;
+          if (typeof translate === "function") {
+            try {
+              const text = translate(key, vars);
+              if (typeof text === "string" && text !== key && text !== "") return text;
+            } catch {
+            }
+          }
+          return fallbackOf(key, vars);
+        };
+        useTranslation = () => ({
+          t: pluginTranslate,
+          i18n: { language: "zh", changeLanguage: async () => void 0 }
+        });
       }
     });
   
     // folia/src/types.ts
-    var DEFAULT_CLASSIC_TUNING, DEFAULT_CADENZA_TUNING, DEFAULT_PARTITA_TUNING, DEFAULT_FUME_TUNING, DEFAULT_CLADDAGH_TUNING, DEFAULT_CAPPELLA_TUNING, DEFAULT_TILT_TUNING, DEFAULT_PENDOLO_TUNING, DEFAULT_SONNET_TUNING, TEMPERA_MAX_LAYER_IMAGES, DEFAULT_TEMPERA_LAYER_IMAGE, DEFAULT_TEMPERA_TUNING, DEFAULT_LUMIERE_TUNING, DEFAULT_DIORAMA_GEOMETRY_VISIBILITY, DIORAMA_PARTICLE_DENSITY_MIN, DIORAMA_PARTICLE_DENSITY_MAX, DIORAMA_PARTICLE_DENSITY_STEP, DIORAMA_MOTE_CIRCUMFERENCE_MIN, DIORAMA_MOTE_CIRCUMFERENCE_MAX, DIORAMA_MOTE_CIRCUMFERENCE_STEP, DIORAMA_MOTE_RADIAL_MIN, DIORAMA_MOTE_RADIAL_MAX, DIORAMA_MOTE_RADIAL_STEP, DIORAMA_PARTICLE_SCALE_MIN, DIORAMA_PARTICLE_SCALE_MAX, DIORAMA_PARTICLE_SCALE_STEP, DIORAMA_PARTICLE_SIZE_MIN, DIORAMA_PARTICLE_SIZE_MAX, DIORAMA_PARTICLE_SIZE_STEP, DIORAMA_PARTICLE_GLOW_INTENSITY_MIN, DIORAMA_PARTICLE_GLOW_INTENSITY_MAX, DIORAMA_PARTICLE_GLOW_INTENSITY_STEP, DEFAULT_DIORAMA_TUNING, MONET_CHROME_VISIBILITIES, DEFAULT_MONET_TUNING;
+    var DEFAULT_CLASSIC_TUNING, DEFAULT_CADENZA_TUNING, DEFAULT_PARTITA_TUNING, DEFAULT_FUME_TUNING, DEFAULT_CLADDAGH_TUNING, DEFAULT_CAPPELLA_TUNING, DEFAULT_TILT_TUNING, DEFAULT_PENDOLO_TUNING, DEFAULT_SONNET_TUNING, DEFAULT_TEMPERA_TUNING, DEFAULT_LUMIERE_TUNING, DEFAULT_DIORAMA_GEOMETRY_VISIBILITY, DIORAMA_PARTICLE_DENSITY_MIN, DIORAMA_PARTICLE_DENSITY_MAX, DIORAMA_PARTICLE_DENSITY_STEP, DIORAMA_MOTE_CIRCUMFERENCE_MIN, DIORAMA_MOTE_CIRCUMFERENCE_MAX, DIORAMA_MOTE_RADIAL_MIN, DIORAMA_MOTE_RADIAL_MAX, DEFAULT_DIORAMA_TUNING, MONET_CHROME_VISIBILITIES, DEFAULT_MONET_TUNING;
     var init_types = __esm({
       "folia/src/types.ts"() {
         DEFAULT_CLASSIC_TUNING = {
@@ -283,14 +470,6 @@ function __mpStylesBundle() {
           postProcessLensDistortion: 0.3,
           postProcessLensDispersion: 0.6
         };
-        TEMPERA_MAX_LAYER_IMAGES = 16;
-        DEFAULT_TEMPERA_LAYER_IMAGE = {
-          align: "free",
-          // Preserve the original character-art composition, which placed images low in the frame.
-          verticalAlign: "bottom",
-          scale: 0.7,
-          opacity: 1
-        };
         DEFAULT_TEMPERA_TUNING = {
           render: { scale: "global", antialias: "global" },
           cameraIntensity: 1,
@@ -357,19 +536,8 @@ function __mpStylesBundle() {
         DIORAMA_PARTICLE_DENSITY_STEP = 24;
         DIORAMA_MOTE_CIRCUMFERENCE_MIN = 4;
         DIORAMA_MOTE_CIRCUMFERENCE_MAX = 48;
-        DIORAMA_MOTE_CIRCUMFERENCE_STEP = 2;
         DIORAMA_MOTE_RADIAL_MIN = 1;
         DIORAMA_MOTE_RADIAL_MAX = 4;
-        DIORAMA_MOTE_RADIAL_STEP = 1;
-        DIORAMA_PARTICLE_SCALE_MIN = 0.65;
-        DIORAMA_PARTICLE_SCALE_MAX = 1.6;
-        DIORAMA_PARTICLE_SCALE_STEP = 0.05;
-        DIORAMA_PARTICLE_SIZE_MIN = DIORAMA_PARTICLE_SCALE_MIN;
-        DIORAMA_PARTICLE_SIZE_MAX = DIORAMA_PARTICLE_SCALE_MAX;
-        DIORAMA_PARTICLE_SIZE_STEP = DIORAMA_PARTICLE_SCALE_STEP;
-        DIORAMA_PARTICLE_GLOW_INTENSITY_MIN = 0.1;
-        DIORAMA_PARTICLE_GLOW_INTENSITY_MAX = 1.5;
-        DIORAMA_PARTICLE_GLOW_INTENSITY_STEP = 0.05;
         DEFAULT_DIORAMA_TUNING = {
           render: { scale: "global", antialias: "global" },
           cameraSpeed: 1,
@@ -412,1097 +580,6 @@ function __mpStylesBundle() {
       }
     });
   
-    // src/client/vendor/jsx-runtime-shim.js
-    function build(type, props, key) {
-      const attributes = {};
-      let children;
-      for (const name of Object.keys(props || {})) {
-        if (name === "children") children = props[name];
-        else if (name === "key") continue;
-        else attributes[name] = props[name];
-      }
-      if (key !== void 0) attributes.key = key;
-      if (Array.isArray(children)) {
-        return createElement2.apply(null, [type, attributes].concat(children));
-      }
-      return children === void 0 ? createElement2(type, attributes) : createElement2(type, attributes, children);
-    }
-    function jsx(type, props, key) {
-      return build(type, props, key);
-    }
-    var React2, createElement2, Fragment2, jsxs;
-    var init_jsx_runtime_shim = __esm({
-      "src/client/vendor/jsx-runtime-shim.js"() {
-        React2 = globalThis.__MP_REACT__ || {};
-        createElement2 = React2.createElement;
-        Fragment2 = React2.Fragment;
-        jsxs = jsx;
-      }
-    });
-  
-    // src/folia-adapters/shims/settings-card.tsx
-    var tGlobal, text, sectionStyle, groupTitleStyle, rowStyle, labelStyle, hintStyle, controlStyle, fieldStyle, Group, Row, Toggle, Segmented, Slider, Button, Select, TextField, Reveal, Tooltip, Status, Value, PictureGrid, Tabs, SettingsKitThemeContext, settingsTokens;
-    var init_settings_card = __esm({
-      "src/folia-adapters/shims/settings-card.tsx"() {
-        init_react_shim();
-        init_jsx_runtime_shim();
-        tGlobal = (key, vars) => {
-          const fn3 = globalThis.MP_FOLIA_T;
-          if (typeof fn3 === "function") {
-            const value = fn3(key, vars);
-            if (typeof value === "string" && value !== key && value !== "") return value;
-          }
-          return "";
-        };
-        text = (value) => value === null || value === void 0 ? null : value;
-        sectionStyle = { display: "flex", flexDirection: "column", gap: "2px", padding: "4px 0 8px" };
-        groupTitleStyle = { fontSize: "12px", lineHeight: "20px", fontWeight: 600, color: "var(--dsw-alias-label-secondary)", padding: "8px 2px 4px" };
-        rowStyle = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", minHeight: "40px", padding: "4px 2px", borderTop: ".5px solid var(--dsw-alias-border-l1, rgba(255,255,255,.07))" };
-        labelStyle = { fontSize: "13px", lineHeight: "20px", color: "var(--dsw-alias-label-primary)", flex: "1 1 auto", minWidth: "0" };
-        hintStyle = { fontSize: "11px", lineHeight: "16px", color: "var(--dsw-alias-label-tertiary)", marginTop: "2px" };
-        controlStyle = { flex: "0 0 auto", display: "flex", alignItems: "center", gap: "6px", maxWidth: "65%", flexWrap: "wrap", justifyContent: "flex-end" };
-        fieldStyle = { height: "28px", minWidth: "120px", padding: "0 8px", borderRadius: "8px", border: ".5px solid var(--dsw-alias-border-l1, rgba(255,255,255,.12))", background: "var(--dsw-alias-bg-layer-1)", color: "var(--dsw-alias-label-primary)", font: "inherit", fontSize: "12px" };
-        Group = ({ def, bare, action, preview, foot, children }) => /* @__PURE__ */ jsxs("section", { style: sectionStyle, children: [
-          !bare && /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }, children: [
-            /* @__PURE__ */ jsx("div", { style: groupTitleStyle, children: tGlobal(String(def && def.titleKey || "")) }),
-            action
-          ] }),
-          preview ? /* @__PURE__ */ jsx("div", { style: { padding: "4px 0" }, children: preview }) : null,
-          /* @__PURE__ */ jsx("div", { children }),
-          foot ? /* @__PURE__ */ jsx("div", { style: { ...hintStyle, padding: "4px 2px" }, children: foot }) : null
-        ] });
-        Row = ({ label, hint, note, notice, below, sub, disabled, children }) => /* @__PURE__ */ jsxs("div", { style: { ...rowStyle, ...sub ? { paddingLeft: "12px" } : null, ...disabled ? { opacity: 0.5 } : null }, children: [
-          /* @__PURE__ */ jsxs("div", { style: { ...labelStyle, paddingLeft: sub ? "6px" : 0 }, children: [
-            /* @__PURE__ */ jsx("div", { children: text(label) || text(notice) }),
-            hint ? /* @__PURE__ */ jsx("div", { style: hintStyle, children: text(hint) }) : null,
-            note ? /* @__PURE__ */ jsx("div", { style: hintStyle, children: text(note) }) : null,
-            below ? /* @__PURE__ */ jsx("div", { style: { marginTop: "6px" }, children: below }) : null
-          ] }),
-          /* @__PURE__ */ jsx("div", { style: controlStyle, children })
-        ] });
-        Toggle = ({ checked, onChange, disabled }) => /* @__PURE__ */ jsx("button", { type: "button", role: "switch", "aria-checked": checked === true, disabled, onClick: () => onChange && onChange(checked !== true), style: { width: "38px", height: "22px", borderRadius: "999px", border: 0, background: checked ? "var(--dsw-alias-state-business-primary)" : "var(--dsw-alias-bg-layer-2)", position: "relative", cursor: disabled ? "not-allowed" : "pointer" }, children: /* @__PURE__ */ jsx("span", { style: { position: "absolute", top: "3px", left: checked ? "19px" : "3px", width: "16px", height: "16px", borderRadius: "50%", background: "#fff", transition: "left .15s" } }) });
-        Segmented = ({ value, options = [], onChange, disabled }) => /* @__PURE__ */ jsx("div", { style: { display: "inline-flex", gap: "2px", padding: "2px", borderRadius: "8px", background: "var(--dsw-alias-bg-layer-2)", opacity: disabled ? 0.5 : 1 }, children: options.map((option) => /* @__PURE__ */ jsxs("button", { type: "button", disabled: disabled || option.disabled, onClick: () => {
-          if (option.value !== value && onChange) onChange(option.value);
-        }, style: { border: 0, borderRadius: "6px", padding: "4px 8px", fontSize: "12px", cursor: option.disabled ? "not-allowed" : "pointer", background: option.value === value ? "var(--dsw-alias-bg-layer-1)" : "transparent", color: "var(--dsw-alias-label-primary)" }, children: [
-          option.icon,
-          option.label
-        ] }, option.value)) });
-        Slider = ({ value = 0, min = 0, max = 1, step = 0.01, onChange, disabled }) => /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "center", gap: "6px", minWidth: "160px" }, children: [
-          /* @__PURE__ */ jsx("input", { type: "range", min, max, step, value, disabled, onChange: (event) => onChange && onChange(Number(event.target.value)), style: { flex: "1 1 auto", minWidth: 0 } }),
-          /* @__PURE__ */ jsx("span", { style: { fontSize: "11px", color: "var(--dsw-alias-label-tertiary)", width: "36px", textAlign: "right" }, children: String(value) })
-        ] });
-        Button = ({ onClick, icon: Icon, tip, disabled, children }) => /* @__PURE__ */ jsxs("button", { type: "button", title: tip, disabled, onClick, style: { minHeight: "28px", padding: children ? "0 9px" : 0, width: children ? "auto" : "28px", border: 0, borderRadius: "8px", background: "var(--dsw-alias-bg-layer-1)", color: "var(--dsw-alias-label-primary)", font: "inherit", fontSize: "12px", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.45 : 1 }, children: [
-          Icon ? /* @__PURE__ */ jsx(Icon, { size: 14 }) : null,
-          children
-        ] });
-        Select = ({ value, options = [], onChange, label, disabled }) => /* @__PURE__ */ jsx("select", { "aria-label": label, value, disabled, onChange: (event) => onChange && onChange(event.target.value), style: fieldStyle, children: options.map((option) => /* @__PURE__ */ jsx("option", { value: option.value, children: option.label }, option.value)) });
-        TextField = ({ value, placeholder, onChange, label, disabled }) => /* @__PURE__ */ jsx("input", { type: "text", "aria-label": label, value: value || "", placeholder, disabled, onChange: (event) => onChange && onChange(event.target.value), style: { ...fieldStyle, width: "190px" } });
-        Reveal = ({ when, children }) => when === false ? null : /* @__PURE__ */ jsx(Fragment2, { children });
-        Tooltip = ({ text: text2, children }) => /* @__PURE__ */ jsx("span", { title: text2, children });
-        Status = ({ children }) => /* @__PURE__ */ jsx("div", { style: hintStyle, children });
-        Value = ({ children }) => /* @__PURE__ */ jsx("span", { style: { fontSize: "12px", color: "var(--dsw-alias-label-secondary)" }, children });
-        PictureGrid = ({ value, options = [], onChange, columns = 3, picture }) => /* @__PURE__ */ jsx("div", { style: { display: "grid", gridTemplateColumns: "repeat(" + columns + ", minmax(0,1fr))", gap: "6px" }, children: options.map((option) => /* @__PURE__ */ jsx("button", { type: "button", onClick: () => onChange && onChange(option.value), style: { border: option.value === value ? "1px solid var(--dsw-alias-state-business-primary)" : ".5px solid var(--dsw-alias-border-l1)", borderRadius: "8px", background: "var(--dsw-alias-bg-layer-1)", color: "var(--dsw-alias-label-primary)", padding: "4px", font: "inherit", fontSize: "11px" }, children: picture ? picture(option.value, { visible: true, chosen: option.value === value, active: false }) : option.label }, option.value)) });
-        Tabs = ({ children }) => /* @__PURE__ */ jsx("div", { children });
-        SettingsKitThemeContext = react_shim_default.createContext(null);
-        settingsTokens = () => ({});
-      }
-    });
-  
-    // folia/src/components/visualizer/panelRows.tsx
-    var percent, times, SliderRow, ToggleRow;
-    var init_panelRows = __esm({
-      "folia/src/components/visualizer/panelRows.tsx"() {
-        init_react_shim();
-        init_settings_card();
-        init_jsx_runtime_shim();
-        percent = (value) => `${Math.round(value * 100)}%`;
-        times = (value) => `${value.toFixed(2)}x`;
-        SliderRow = ({ label, onDragStart, onDragEnd, note, sub, disabled, ...slider3 }) => {
-          const markRef = useRef(null);
-          useEffect(() => {
-            const box = markRef.current?.parentElement;
-            if (!box || !onDragStart) {
-              return;
-            }
-            let dragging = false;
-            const end = () => {
-              if (!dragging) {
-                return;
-              }
-              dragging = false;
-              window.removeEventListener("pointerup", end, true);
-              window.removeEventListener("pointercancel", end, true);
-              window.removeEventListener("blur", end);
-              onDragEnd?.();
-            };
-            const start = (event) => {
-              if (!(event.target instanceof HTMLInputElement)) {
-                return;
-              }
-              dragging = true;
-              onDragStart();
-              window.addEventListener("pointerup", end, true);
-              window.addEventListener("pointercancel", end, true);
-              window.addEventListener("blur", end);
-            };
-            box.addEventListener("pointerdown", start);
-            return () => {
-              box.removeEventListener("pointerdown", start);
-              end();
-            };
-          }, [onDragStart, onDragEnd]);
-          return /* @__PURE__ */ jsxs(Row, { label, note, sub, disabled, children: [
-            /* @__PURE__ */ jsx(Slider, { ...slider3, stacked: true }),
-            /* @__PURE__ */ jsx("span", { ref: markRef, hidden: true })
-          ] });
-        };
-        ToggleRow = ({ checked, onChange, ...row }) => /* @__PURE__ */ jsx(Row, { ...row, children: /* @__PURE__ */ jsx(Toggle, { checked, onChange }) });
-      }
-    });
-  
-    // folia/src/components/visualizer/diorama/cameraPath.ts
-    var DIORAMA_STEP_DISTANCE, DIORAMA_MAX_YAW, DIORAMA_MAX_PITCH, DIORAMA_HERO_DISTANCE, DIORAMA_CAMERA_LIFT, DIORAMA_SAFE_FRAME_FRACTION, DIORAMA_SWAY_AMP, DIORAMA_LIFT_AMP, DIORAMA_DIST_AMP, DIORAMA_SNAP_DISTANCE, DIORAMA_TEXT_OFFSET_R, DIORAMA_TEXT_OFFSET_U, DIORAMA_TEXT_ROLL, DIORAMA_TEXT_YAW, DIORAMA_TEXT_LOOK, DIORAMA_SHAPE_FADE_IN_START, DIORAMA_SHAPE_FADE_IN_END, DIORAMA_SHAPE_DISSOLVE_START, DIORAMA_SHAPE_DISSOLVE_END, DEG_TO_RAD, clamp01, clamp, vsub, vcross, vnorm, vadd, seededUnit, hashSeed, smoothDamp, frameHalfWidth, DIORAMA_SUB_MODE_PRESETS, resolveDioramaMotionParams, WORLD_UP, DEFAULT_FRAME, buildDioramaPath, getFrame, translateFrames, composeLocal, resolveReadHeadTruck, getDioramaTextPlacement, SHOT_KINDS, easeInOut, CHORUS_PART, getShotDir, getLineNoteProfile, computeShotWeights, weightedPickShot, basePickShot, getDioramaShot, resolveShotOffset, HOLD_SETTLE_DELAY, HOLD_SETTLE_EASE, resolveHoldSettle, resolveCameraDrift, DIORAMA_PARTICLE_AUDIO_SCALE_MAX, getSpecClearanceRadius, separateSpecs, TEXT_CLEAR_LATERAL, TEXT_CLEAR_VERTICAL, enforceTextClearance, enforceRailClearance, buildFormation;
-    var init_cameraPath = __esm({
-      "folia/src/components/visualizer/diorama/cameraPath.ts"() {
-        init_types();
-        DIORAMA_STEP_DISTANCE = 8;
-        DIORAMA_MAX_YAW = 0.5;
-        DIORAMA_MAX_PITCH = 0.32;
-        DIORAMA_HERO_DISTANCE = 5.2;
-        DIORAMA_CAMERA_LIFT = 0.5;
-        DIORAMA_SAFE_FRAME_FRACTION = 0.92;
-        DIORAMA_SWAY_AMP = 0.4;
-        DIORAMA_LIFT_AMP = 0.4;
-        DIORAMA_DIST_AMP = 0.5;
-        DIORAMA_SNAP_DISTANCE = 24;
-        DIORAMA_TEXT_OFFSET_R = 1.8;
-        DIORAMA_TEXT_OFFSET_U = 1.2;
-        DIORAMA_TEXT_ROLL = 0.2;
-        DIORAMA_TEXT_YAW = 0.16;
-        DIORAMA_TEXT_LOOK = 1.1;
-        DIORAMA_SHAPE_FADE_IN_START = 20;
-        DIORAMA_SHAPE_FADE_IN_END = 27;
-        DIORAMA_SHAPE_DISSOLVE_START = 3;
-        DIORAMA_SHAPE_DISSOLVE_END = 1.2;
-        DEG_TO_RAD = Math.PI / 180;
-        clamp01 = (value) => Math.min(1, Math.max(0, value));
-        clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-        vsub = (a4, b4) => ({ x: a4.x - b4.x, y: a4.y - b4.y, z: a4.z - b4.z });
-        vcross = (a4, b4) => ({
-          x: a4.y * b4.z - a4.z * b4.y,
-          y: a4.z * b4.x - a4.x * b4.z,
-          z: a4.x * b4.y - a4.y * b4.x
-        });
-        vnorm = (a4) => {
-          const len2 = Math.hypot(a4.x, a4.y, a4.z) || 1;
-          return { x: a4.x / len2, y: a4.y / len2, z: a4.z / len2 };
-        };
-        vadd = (a4, b4) => ({ x: a4.x + b4.x, y: a4.y + b4.y, z: a4.z + b4.z });
-        seededUnit = (seed) => {
-          const x4 = Math.sin(seed * 12.9898) * 43758.5453;
-          return x4 - Math.floor(x4);
-        };
-        hashSeed = (seed) => {
-          if (typeof seed === "number") return seed;
-          if (!seed) return 1;
-          let hash2 = 0;
-          for (let i4 = 0; i4 < seed.length; i4 += 1) {
-            hash2 = (hash2 * 31 + seed.charCodeAt(i4)) % 1e5;
-          }
-          return hash2 || 1;
-        };
-        smoothDamp = (current, target, velocity, smoothTime, deltaSeconds) => {
-          const t4 = Math.max(1e-4, smoothTime);
-          const omega = 2 / t4;
-          const x4 = omega * deltaSeconds;
-          const exp = 1 / (1 + x4 + 0.48 * x4 * x4 + 0.235 * x4 * x4 * x4);
-          const change = current - target;
-          const temp = (velocity + omega * change) * deltaSeconds;
-          const newVelocity = (velocity - omega * temp) * exp;
-          const value = target + (change + temp) * exp;
-          return { value, velocity: newVelocity };
-        };
-        frameHalfWidth = (distance2, verticalFovDeg, aspect) => distance2 * Math.tan(verticalFovDeg * DEG_TO_RAD / 2) * aspect;
-        DIORAMA_SUB_MODE_PRESETS = {
-          normal: { move: 1, drift: 0.62, smooth: 0.42, audio: 1, weave: 1 },
-          calm: { move: 0.6, drift: 0.4, smooth: 0.56, audio: 0.5, weave: 0.5 },
-          chaotic: { move: 1.35, drift: 0.85, smooth: 0.33, audio: 1.35, weave: 1.35 }
-        };
-        resolveDioramaMotionParams = (tuning, themeIntensity) => {
-          const t4 = tuning ?? DEFAULT_DIORAMA_TUNING;
-          const mode = themeIntensity === "calm" ? "calm" : themeIntensity === "chaotic" ? "chaotic" : "normal";
-          const preset = DIORAMA_SUB_MODE_PRESETS[mode];
-          const motion2 = clamp(t4.motionAmount, 0.4, 1.6);
-          const speed = clamp(t4.cameraSpeed, 0.55, 1.85);
-          const audio = clamp(t4.audioReactivity, 0, 1.5);
-          return {
-            moveScale: preset.move * motion2,
-            driftScale: preset.drift * motion2,
-            smoothTime: preset.smooth / speed,
-            audioLevel: preset.audio * audio,
-            weaveScale: preset.weave * motion2,
-            subMode: mode
-          };
-        };
-        WORLD_UP = { x: 0, y: 1, z: 0 };
-        DEFAULT_FRAME = {
-          position: { x: 0, y: 0, z: 0 },
-          forward: { x: 0, y: 0, z: -1 },
-          right: { x: 1, y: 0, z: 0 },
-          up: { x: 0, y: 1, z: 0 }
-        };
-        buildDioramaPath = (count2, seed) => {
-          const base = hashSeed(seed);
-          const n4 = Math.max(count2, 1);
-          const positions = [];
-          let pos = { x: 0, y: 0, z: 0 };
-          for (let i4 = 0; i4 <= n4; i4 += 1) {
-            positions.push({ ...pos });
-            const yaw = DIORAMA_MAX_YAW * (Math.sin(i4 * 0.23 + base * 0.017) * 0.62 + Math.sin(i4 * 0.11 + base * 0.041 + 1.3) * 0.38);
-            const pitch = DIORAMA_MAX_PITCH * Math.sin(i4 * 0.17 + base * 0.029 + 0.7);
-            const cp3 = Math.cos(pitch);
-            const dir = { x: Math.sin(yaw) * cp3, y: Math.sin(pitch), z: -Math.cos(yaw) * cp3 };
-            pos = {
-              x: pos.x + dir.x * DIORAMA_STEP_DISTANCE,
-              y: pos.y + dir.y * DIORAMA_STEP_DISTANCE,
-              z: pos.z + dir.z * DIORAMA_STEP_DISTANCE
-            };
-          }
-          const frames = [];
-          for (let i4 = 0; i4 < n4; i4 += 1) {
-            const forward = vnorm(vsub(positions[i4 + 1], positions[i4]));
-            const right = vnorm(vcross(forward, WORLD_UP));
-            const up3 = vnorm(vcross(right, forward));
-            frames.push({ position: positions[i4], forward, right, up: up3 });
-          }
-          return frames;
-        };
-        getFrame = (frames, index) => {
-          if (frames.length === 0) return DEFAULT_FRAME;
-          const i4 = Math.min(Math.max(index, 0), frames.length - 1);
-          return frames[i4] ?? DEFAULT_FRAME;
-        };
-        translateFrames = (frames, offset) => frames.map((f4) => ({ position: vadd(f4.position, offset), forward: f4.forward, right: f4.right, up: f4.up }));
-        composeLocal = (frame3, right, up3, depth) => ({
-          x: frame3.position.x + frame3.right.x * right + frame3.up.x * up3 + frame3.forward.x * depth,
-          y: frame3.position.y + frame3.right.y * right + frame3.up.y * up3 + frame3.forward.y * depth,
-          z: frame3.position.z + frame3.right.z * right + frame3.up.z * up3 + frame3.forward.z * depth
-        });
-        resolveReadHeadTruck = (wordProgress, trackWidth, visibleHalfWidth) => {
-          if (trackWidth <= 0) return 0;
-          const wordOffset = (clamp01(wordProgress) - 0.5) * trackWidth;
-          const allowed = Math.max(Math.abs(visibleHalfWidth - trackWidth / 2), 1e-3);
-          return allowed * Math.tanh(wordOffset / allowed);
-        };
-        getDioramaTextPlacement = (lineIndex, seed, weave = 1) => {
-          const base = hashSeed(seed);
-          const i4 = Math.max(lineIndex, 0);
-          const jitterR = (seededUnit(base + i4 * 11 + 2) - 0.5) * 0.6;
-          const jitterU = (seededUnit(base + i4 * 11 + 4) - 0.5) * 0.6;
-          const wanderR = Math.sin(i4 * 0.47 + base * 0.019) * 0.7 + jitterR;
-          const wanderU = Math.sin(i4 * 0.29 + base * 0.027 + 0.9) * 0.7 + jitterU;
-          return {
-            offsetR: wanderR * DIORAMA_TEXT_OFFSET_R * weave,
-            offsetU: wanderU * DIORAMA_TEXT_OFFSET_U * weave,
-            scale: 0.82 + seededUnit(base + i4 * 11 + 5) * 0.46,
-            roll: (seededUnit(base + i4 * 11 + 6) - 0.5) * 2 * DIORAMA_TEXT_ROLL * weave,
-            yaw: (seededUnit(base + i4 * 11 + 7) - 0.5) * 2 * DIORAMA_TEXT_YAW * weave,
-            lookR: (seededUnit(base + i4 * 11 + 8) - 0.5) * 2 * DIORAMA_TEXT_LOOK * weave
-          };
-        };
-        SHOT_KINDS = [
-          "pushIn",
-          "pullBack",
-          "orbit",
-          "track",
-          "crane",
-          "hold",
-          "swell",
-          "spiral",
-          "pendulum",
-          "flyby",
-          "arc",
-          "float",
-          "glide"
-        ];
-        easeInOut = (p4) => {
-          const c4 = clamp01(p4);
-          return c4 * c4 * (3 - 2 * c4);
-        };
-        CHORUS_PART = /chorus|hook|refrain|drop/i;
-        getShotDir = (lineIndex, seed) => seededUnit(hashSeed(seed) + lineIndex * 7 + 3) < 0.5 ? -1 : 1;
-        getLineNoteProfile = (line2) => {
-          let maxNote = 0;
-          let sum = 0;
-          let noteCount = 0;
-          for (const word of line2?.words ?? []) {
-            const d4 = word.endTime - word.startTime;
-            if (d4 > 0) {
-              maxNote = Math.max(maxNote, d4);
-              sum += d4;
-              noteCount += 1;
-            }
-          }
-          return { maxNote, avgNote: noteCount > 0 ? sum / noteCount : 0, noteCount };
-        };
-        computeShotWeights = (lineIndex, lines, subMode = "normal") => {
-          const line2 = lines[lineIndex];
-          const prev = lineIndex > 0 ? lines[lineIndex - 1] : void 0;
-          const wordCount = line2?.words?.length ?? 0;
-          const isChorus = !!line2?.isChorus || CHORUS_PART.test(line2?.songPart ?? "");
-          const sectionStart = !!line2 && !!prev && (line2.blockIndex !== prev.blockIndex || (line2.songPart ?? "") !== (prev.songPart ?? ""));
-          const { maxNote, avgNote, noteCount } = getLineNoteProfile(line2);
-          const hasLongNote = maxNote >= 1.3;
-          const staccato = noteCount >= 4 && avgNote > 0 && avgNote <= 0.34;
-          const w4 = {
-            pushIn: 1,
-            pullBack: 1,
-            orbit: 1,
-            track: 1,
-            crane: 1,
-            hold: 1,
-            swell: 0.85,
-            spiral: 0.9,
-            pendulum: 1,
-            flyby: 0.9,
-            arc: 1,
-            float: 0.9,
-            glide: 1
-          };
-          if (isChorus) {
-            w4.orbit += 2.4;
-            w4.pushIn += 1.8;
-            w4.spiral += 1.2;
-            w4.crane += 0.8;
-            w4.flyby += 0.6;
-            w4.arc += 1;
-            w4.glide += 0.6;
-            w4.hold -= 0.6;
-            w4.track -= 0.2;
-          } else {
-            w4.track += 1.1;
-            w4.crane += 0.9;
-            w4.hold += 0.9;
-            w4.pendulum += 0.8;
-            w4.float += 0.8;
-            w4.glide += 0.6;
-            w4.arc += 0.4;
-          }
-          if (wordCount >= 8) {
-            w4.track += 1.6;
-            w4.pullBack += 1;
-            w4.orbit -= 0.4;
-            w4.pushIn -= 0.3;
-          } else if (wordCount <= 3) {
-            w4.pushIn += 1.4;
-            w4.orbit += 0.9;
-            w4.hold += 0.5;
-            w4.track -= 0.8;
-          }
-          if (sectionStart) {
-            w4.pullBack += 2.2;
-            w4.crane += 1.4;
-            w4.glide += 1;
-            w4.pushIn -= 0.4;
-          }
-          if (hasLongNote) {
-            w4.swell += 2.4;
-            w4.spiral += 1;
-            w4.float += 1.2;
-            w4.pendulum += 0.6;
-            w4.orbit += 0.8;
-            w4.arc += 0.6;
-            w4.hold += 0.3;
-            w4.track -= 0.5;
-          }
-          if (staccato) {
-            w4.track += 1.4;
-            w4.flyby += 1.5;
-            w4.pushIn += 0.8;
-            w4.swell -= 1.6;
-            w4.hold -= 0.8;
-            w4.crane -= 0.4;
-          }
-          if (subMode === "calm") {
-            w4.hold += 1.4;
-            w4.float += 1.3;
-            w4.swell += 0.9;
-            w4.glide += 0.8;
-            w4.arc += 0.5;
-            w4.crane += 0.4;
-            w4.orbit *= 0.4;
-            w4.spiral *= 0.35;
-            w4.flyby *= 0.3;
-            w4.pendulum *= 0.5;
-            w4.pushIn *= 0.7;
-          } else if (subMode === "chaotic") {
-            w4.orbit += 1.3;
-            w4.spiral += 1.3;
-            w4.flyby += 1.2;
-            w4.pendulum += 1;
-            w4.pushIn += 0.8;
-            w4.arc += 0.6;
-            w4.crane += 0.4;
-            w4.hold *= 0.35;
-            w4.float *= 0.55;
-            w4.swell *= 0.7;
-          }
-          SHOT_KINDS.forEach((key) => {
-            w4[key] = Math.max(0.05, w4[key]);
-          });
-          return w4;
-        };
-        weightedPickShot = (weights, u4) => {
-          const total = SHOT_KINDS.reduce((sum, k4) => sum + weights[k4], 0);
-          let acc = clamp01(u4) * total;
-          for (const k4 of SHOT_KINDS) {
-            acc -= weights[k4];
-            if (acc <= 0) return k4;
-          }
-          return "hold";
-        };
-        basePickShot = (lineIndex, lines, seed, subMode = "normal") => {
-          if (!lines[lineIndex]) return "hold";
-          const u4 = seededUnit(hashSeed(seed) + lineIndex * 101 + 7);
-          return weightedPickShot(computeShotWeights(lineIndex, lines, subMode), u4);
-        };
-        getDioramaShot = (lineIndex, lines, seed, subMode = "normal") => {
-          const pick3 = basePickShot(lineIndex, lines, seed, subMode);
-          const prev1 = lineIndex > 0 ? basePickShot(lineIndex - 1, lines, seed, subMode) : null;
-          const prev2 = lineIndex > 1 ? basePickShot(lineIndex - 2, lines, seed, subMode) : null;
-          if (pick3 === prev1 || pick3 === prev2) {
-            const others = SHOT_KINDS.filter((k4) => k4 !== pick3 && k4 !== prev1 && k4 !== prev2);
-            const pool = others.length > 0 ? others : SHOT_KINDS.filter((k4) => k4 !== pick3);
-            const alt = seededUnit(hashSeed(seed) + lineIndex * 53 + 19);
-            return pool[Math.floor(clamp01(alt) * pool.length) % pool.length];
-          }
-          return pick3;
-        };
-        resolveShotOffset = (kind, ctx2) => {
-          const { hero, lift, seed, lineIndex } = ctx2;
-          const e4 = easeInOut(ctx2.progress);
-          const dir = getShotDir(lineIndex, seed);
-          let right = 0;
-          let up3 = lift;
-          let back = hero;
-          switch (kind) {
-            case "pushIn":
-              back = hero * (1.5 - 0.8 * e4);
-              up3 = lift * (1.2 - 0.5 * e4) + 0.15;
-              break;
-            case "pullBack":
-              back = hero * (0.85 + 1.15 * e4);
-              up3 = lift + 1.7 * e4;
-              break;
-            case "orbit": {
-              const theta = dir * 0.55 * (2 * e4 - 1);
-              right = hero * Math.sin(theta);
-              back = hero * Math.cos(theta);
-              up3 = lift + 0.4;
-              break;
-            }
-            case "track":
-              right = dir * hero * 0.34 * Math.sin(Math.PI * clamp01(ctx2.wordProgress));
-              back = hero * 1.06;
-              up3 = lift + 0.12;
-              break;
-            case "crane": {
-              const from = dir > 0 ? -1.5 : 2.4;
-              const to3 = dir > 0 ? 2.4 : -1.4;
-              up3 = from + (to3 - from) * e4;
-              back = hero * 1.05;
-              break;
-            }
-            case "swell": {
-              const theta = dir * 0.4 * e4;
-              right = hero * Math.sin(theta) * 1.1;
-              back = hero * (1 + 0.35 * e4);
-              up3 = lift + 1.2 * e4 + 0.3;
-              break;
-            }
-            case "spiral": {
-              const theta = dir * 0.7 * (2 * e4 - 1);
-              right = hero * Math.sin(theta) * 0.85;
-              back = hero * (1.05 - 0.1 * e4);
-              up3 = lift - 0.8 + 2.4 * e4;
-              break;
-            }
-            case "pendulum": {
-              right = dir * hero * 0.45 * (2 * e4 - 1);
-              up3 = lift + 0.9 - 0.9 * Math.sin(Math.PI * e4);
-              back = hero * 1.02;
-              break;
-            }
-            case "flyby": {
-              right = dir * hero * (0.7 - 1.4 * e4);
-              back = hero * (0.78 + 0.12 * Math.sin(Math.PI * e4));
-              up3 = lift + 0.05;
-              break;
-            }
-            case "arc": {
-              const theta = dir * 0.5 * Math.sin(Math.PI * e4);
-              right = hero * Math.sin(theta) * 1.3;
-              back = hero * (1.05 + 0.12 * (1 - Math.cos(theta)));
-              up3 = lift + 0.5 * Math.sin(Math.PI * e4);
-              break;
-            }
-            case "float": {
-              right = dir * hero * 0.16 * Math.sin(e4 * Math.PI * 2);
-              up3 = lift + 0.6 + 0.5 * Math.sin(e4 * Math.PI * 2 + 1);
-              back = hero * (1.05 + 0.06 * Math.sin(e4 * Math.PI));
-              break;
-            }
-            case "glide": {
-              right = dir * hero * 0.22 * e4;
-              up3 = lift + 1.4 * e4;
-              back = hero * (1.15 - 0.25 * e4);
-              break;
-            }
-            case "hold":
-            default:
-              up3 = lift + 0.3 * Math.sin(ctx2.progress * Math.PI);
-              back = hero;
-              break;
-          }
-          const m4 = ctx2.moveScale;
-          return {
-            right: right * m4,
-            up: lift + (up3 - lift) * m4,
-            back: hero + (back - hero) * m4
-          };
-        };
-        HOLD_SETTLE_DELAY = 3;
-        HOLD_SETTLE_EASE = 5;
-        resolveHoldSettle = (secondsHeld) => {
-          const t4 = clamp01((secondsHeld - HOLD_SETTLE_DELAY) / HOLD_SETTLE_EASE);
-          return 1 - t4 * t4 * (3 - 2 * t4);
-        };
-        resolveCameraDrift = (time, seed, scale) => {
-          const ph3 = hashSeed(seed) * 0.017;
-          return {
-            swayX: (Math.sin(time * 0.11 + ph3) * 0.6 + Math.sin(time * 0.047 + ph3 * 1.7) * 0.4) * DIORAMA_SWAY_AMP * scale,
-            swayY: Math.sin(time * 0.09 + ph3 * 0.7) * DIORAMA_SWAY_AMP * 0.5 * scale,
-            lift: (Math.sin(time * 0.13 + ph3 * 1.3) * 0.6 + Math.sin(time * 0.061 + ph3 * 2.1) * 0.4) * DIORAMA_LIFT_AMP * scale,
-            dist: Math.sin(time * 0.05 + ph3 * 1.1) * DIORAMA_DIST_AMP * scale
-          };
-        };
-        DIORAMA_PARTICLE_AUDIO_SCALE_MAX = 1.44;
-        getSpecClearanceRadius = (spec) => {
-          const familyRadius = spec.kind === "box" ? 0.5 : spec.kind === "sphere" ? 0.74 : spec.kind === "cone" ? 0.68 : 0.9;
-          return spec.scale * Math.max(familyRadius, spec.stretchY * 0.55);
-        };
-        separateSpecs = (specs) => {
-          for (let iter = 0; iter < 6; iter += 1) {
-            for (let a4 = 0; a4 < specs.length; a4 += 1) {
-              for (let b4 = a4 + 1; b4 < specs.length; b4 += 1) {
-                const A4 = specs[a4];
-                const B4 = specs[b4];
-                const minDist = (getSpecClearanceRadius(A4) + getSpecClearanceRadius(B4)) * 1.3;
-                let dr3 = B4.r - A4.r;
-                let du3 = B4.u - A4.u;
-                let dd3 = B4.d - A4.d;
-                let dist = Math.hypot(dr3, du3, dd3);
-                if (dist >= minDist) continue;
-                if (dist < 1e-3) {
-                  dr3 = 1;
-                  du3 = 0.5;
-                  dd3 = 0.25;
-                  dist = Math.hypot(dr3, du3, dd3);
-                }
-                const push2 = (minDist - dist) / 2 / dist;
-                A4.r -= dr3 * push2;
-                A4.u -= du3 * push2;
-                A4.d -= dd3 * push2;
-                B4.r += dr3 * push2;
-                B4.u += du3 * push2;
-                B4.d += dd3 * push2;
-              }
-            }
-          }
-          specs.forEach((s4) => {
-            s4.d = Math.max(s4.d, 1);
-          });
-        };
-        TEXT_CLEAR_LATERAL = 5.2;
-        TEXT_CLEAR_VERTICAL = 1.4;
-        enforceTextClearance = (specs) => {
-          specs.forEach((s4, i4) => {
-            const radius = getSpecClearanceRadius(s4) * DIORAMA_PARTICLE_AUDIO_SCALE_MAX;
-            if (Math.abs(s4.u) - radius < TEXT_CLEAR_VERTICAL && Math.abs(s4.r) - radius < TEXT_CLEAR_LATERAL) {
-              const side = s4.r === 0 ? i4 % 2 === 0 ? 1 : -1 : Math.sign(s4.r);
-              s4.r = side * (TEXT_CLEAR_LATERAL + radius + 0.35);
-            }
-          });
-        };
-        enforceRailClearance = (specs) => {
-          specs.forEach((s4, i4) => {
-            const radius = getSpecClearanceRadius(s4) * DIORAMA_PARTICLE_AUDIO_SCALE_MAX;
-            const minimum = 2.8 + radius;
-            const distance2 = Math.hypot(s4.r, s4.u);
-            if (distance2 >= minimum) return;
-            const fallbackAngle = (i4 % 2 === 0 ? 1 : -1) * Math.PI * 0.16;
-            const directionR = distance2 > 1e-3 ? s4.r / distance2 : Math.cos(fallbackAngle);
-            const directionU = distance2 > 1e-3 ? s4.u / distance2 : Math.sin(fallbackAngle);
-            s4.r = directionR * minimum;
-            s4.u = directionU * minimum;
-          });
-        };
-        buildFormation = (lineIndex, seed, shot, frame3, placement, volumeScale = 1) => {
-          const salt = hashSeed(seed) + lineIndex * 97;
-          const rnd = (k4) => seededUnit(salt + k4);
-          const dir = getShotDir(lineIndex, seed);
-          const specs = [];
-          const safeVolumeScale = Math.min(1.6, Math.max(0.65, volumeScale));
-          const add = (kind, r4, u4, d4, scale, stretchY = 1, colorSlot) => {
-            specs.push({ kind, r: r4, u: u4, d: d4, scale: scale * safeVolumeScale, stretchY, upright: stretchY > 1.2, colorSlot });
-          };
-          const addPair = (kind, lateral, u4, d4, scale, stretchY = 1, colorSlot = 0) => {
-            add(kind, -Math.abs(lateral), u4, d4, scale, stretchY, colorSlot);
-            add(kind, Math.abs(lateral), u4, d4, scale, stretchY, colorSlot);
-          };
-          switch (shot) {
-            case "orbit": {
-              const count2 = 6;
-              const radius = 4.4 + rnd(1) * 0.6;
-              for (let j4 = 0; j4 < count2; j4 += 1) {
-                const a4 = j4 / count2 * Math.PI * 2 + rnd(2) * 0.6;
-                add(j4 === 0 ? "torus" : "sphere", Math.cos(a4) * radius, Math.sin(a4) * radius, 0.6 + rnd(10 + j4) * 1.4, 0.42 + rnd(20 + j4) * 0.32);
-              }
-              break;
-            }
-            case "pushIn": {
-              const gate = 4.3 + rnd(1) * 0.5;
-              [-1, 1].forEach((side, idx) => {
-                add("box", side * gate, -0.6, 0.5 + rnd(idx) * 0.5, 0.55 + rnd(2 + idx) * 0.2, 2.8 + rnd(6 + idx) * 0.8);
-                add("box", side * (gate + 1.6), 0.6, 4.5 + rnd(3 + idx) * 2, 0.7 + rnd(4 + idx) * 0.3, 3.4);
-              });
-              break;
-            }
-            case "track": {
-              for (let si3 = 0; si3 < 2; si3 += 1) {
-                const side = si3 === 0 ? -1 : 1;
-                for (let j4 = 0; j4 < 3; j4 += 1) {
-                  add("box", side * (4.2 + rnd(si3 * 5 + j4) * 0.4), -0.4 + (rnd(si3 * 7 + j4) - 0.5) * 0.6, 0.5 + j4 * 2.4, 0.5 + rnd(si3 * 3 + j4) * 0.15, 2.6 + rnd(si3 + j4) * 0.6);
-                }
-              }
-              break;
-            }
-            case "crane": {
-              const count2 = 5;
-              const radius = 3.6 + rnd(1) * 0.5;
-              for (let j4 = 0; j4 < count2; j4 += 1) {
-                const a4 = Math.PI * (0.15 + 0.7 * (j4 / (count2 - 1)));
-                add("box", Math.cos(a4) * radius, Math.abs(Math.sin(a4)) * radius + 1.2, 0.6 + rnd(30 + j4) * 0.8, 0.45 + rnd(40 + j4) * 0.25, 1.4);
-              }
-              break;
-            }
-            case "swell": {
-              const lat = 4.2 + rnd(2) * 0.5;
-              for (let j4 = 0; j4 < 2; j4 += 1) {
-                addPair("box", lat, -1.5 + j4 * 2.1, 1 + j4 * 1.2, 0.48 - j4 * 0.06, 1.45, j4 % 2);
-              }
-              addPair("sphere", lat, 2.65, 3.4, 0.5, 1, 0);
-              break;
-            }
-            case "spiral": {
-              const count2 = 7;
-              const radius = 4.3;
-              for (let j4 = 0; j4 < count2; j4 += 1) {
-                const frac = j4 / (count2 - 1);
-                const a4 = dir * frac * Math.PI * 2.2 + rnd(1) * 0.5;
-                add("sphere", Math.cos(a4) * radius, -2.2 + frac * 5.2, 0.5 + frac * 2.2, 0.32 + rnd(20 + j4) * 0.2);
-              }
-              break;
-            }
-            case "pendulum": {
-              for (let j4 = 0; j4 < 4; j4 += 1) {
-                add("box", -3.9 + j4 * 2.6 + (rnd(j4) - 0.5) * 0.5, 3 + rnd(j4 * 2) * 1.2, 0.5 + rnd(j4 * 3) * 1.2, 0.3 + rnd(j4 * 4) * 0.12, 2.2 + rnd(j4 * 5) * 0.8);
-              }
-              break;
-            }
-            case "flyby": {
-              for (let j4 = 0; j4 < 3; j4 += 1) {
-                addPair("box", 4.25 + rnd(j4) * 0.25, -0.45 + j4 * 0.45, 1 + j4 * 2.1, 0.42 + rnd(j4 * 3) * 0.1, 2.2, j4 % 2);
-              }
-              break;
-            }
-            case "pullBack": {
-              addPair("sphere", 5.8 + rnd(9) * 0.5, 1.25, 6.8 + rnd(11), 1.25 + rnd(12) * 0.25, 1, 0);
-              for (let j4 = 0; j4 < 2; j4 += 1) {
-                addPair(j4 === 0 ? "box" : "cone", 4.4 + j4 * 1.15, -1.4 + j4 * 2.2, 2.2 + j4 * 2.1, 0.58 + rnd(j4 * 4) * 0.18, j4 === 0 ? 1.5 : 1, 1);
-              }
-              break;
-            }
-            case "arc": {
-              const count2 = 5;
-              const radius = 5.2 + rnd(1) * 0.6;
-              for (let j4 = 0; j4 < count2; j4 += 1) {
-                const a4 = (-0.5 + j4 / (count2 - 1)) * 1.5 * dir;
-                add(j4 === Math.floor(count2 / 2) ? "torus" : "sphere", Math.sin(a4) * radius, 0.3 + Math.cos(a4) * 0.7, 1 + rnd(20 + j4) * 1.6, 0.45 + rnd(30 + j4) * 0.32);
-              }
-              break;
-            }
-            case "float": {
-              for (let j4 = 0; j4 < 3; j4 += 1) {
-                addPair("sphere", 4.1 + j4 * 0.85, -1.2 + j4 * 1.35, 1.2 + j4 * 1.55, 0.42 + rnd(j4 * 4) * 0.22, 1, j4 % 2);
-              }
-              break;
-            }
-            case "glide": {
-              for (let j4 = 0; j4 < 3; j4 += 1) {
-                addPair("box", 4.25 + rnd(j4) * 0.3, -1.5 + j4 * 1.7, 1 + j4 * 1.7, 0.46 + rnd(j4 * 2) * 0.12, 1.85, j4 % 2);
-              }
-              break;
-            }
-            case "hold":
-            default: {
-              addPair("torus", 5.6, 1.55, 7.2 + rnd(1), 1.05 + rnd(2) * 0.2, 1, 0);
-              addPair("sphere", 4.45, -1.1, 2.1 + rnd(4), 0.58 + rnd(5) * 0.16, 1, 1);
-              break;
-            }
-          }
-          enforceRailClearance(specs);
-          enforceTextClearance(specs);
-          separateSpecs(specs);
-          enforceRailClearance(specs);
-          enforceTextClearance(specs);
-          return specs.map((s4, j4) => ({
-            kind: s4.kind,
-            position: composeLocal(frame3, placement.offsetR + s4.r, placement.offsetU + s4.u, s4.d),
-            scale: s4.scale,
-            stretchY: s4.stretchY,
-            upright: s4.upright,
-            spinSpeed: 0.04 + rnd(j4 * 13 + 5) * 0.1,
-            colorSlot: s4.colorSlot ?? j4 % 2,
-            layer: s4.d > 3.5 ? "far" : "near"
-          }));
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/diorama/dioramaMoteField.ts
-    var DIORAMA_MOTE_LINES_BEHIND, DIORAMA_MOTE_LINES_AHEAD, DIORAMA_MOTE_WINDOW_LINES, DIORAMA_MOTE_MAX_POINTS, resolveDioramaMoteCircumference, resolveDioramaMoteRadial, dioramaMoteSlot, MOTE_INNER_RADIUS, MOTE_RADIAL_SPAN, MOTE_VERTICAL_SQUASH, radicalInverse, extendDioramaFrame, writeDioramaMoteLine;
-    var init_dioramaMoteField = __esm({
-      "folia/src/components/visualizer/diorama/dioramaMoteField.ts"() {
-        init_types();
-        init_cameraPath();
-        DIORAMA_MOTE_LINES_BEHIND = 2;
-        DIORAMA_MOTE_LINES_AHEAD = 5;
-        DIORAMA_MOTE_WINDOW_LINES = DIORAMA_MOTE_LINES_BEHIND + DIORAMA_MOTE_LINES_AHEAD + 1;
-        DIORAMA_MOTE_MAX_POINTS = DIORAMA_MOTE_WINDOW_LINES * DIORAMA_MOTE_CIRCUMFERENCE_MAX * DIORAMA_MOTE_RADIAL_MAX;
-        resolveDioramaMoteCircumference = (requested) => Math.round(Math.min(
-          DIORAMA_MOTE_CIRCUMFERENCE_MAX,
-          Math.max(
-            DIORAMA_MOTE_CIRCUMFERENCE_MIN,
-            Number.isFinite(requested) ? requested : DEFAULT_DIORAMA_TUNING.backgroundParticleCircumference
-          )
-        ));
-        resolveDioramaMoteRadial = (requested) => Math.round(Math.min(
-          DIORAMA_MOTE_RADIAL_MAX,
-          Math.max(
-            DIORAMA_MOTE_RADIAL_MIN,
-            Number.isFinite(requested) ? requested : DEFAULT_DIORAMA_TUNING.backgroundParticleRadial
-          )
-        ));
-        dioramaMoteSlot = (line2) => (line2 % DIORAMA_MOTE_WINDOW_LINES + DIORAMA_MOTE_WINDOW_LINES) % DIORAMA_MOTE_WINDOW_LINES;
-        MOTE_INNER_RADIUS = 2.4;
-        MOTE_RADIAL_SPAN = 5.2;
-        MOTE_VERTICAL_SQUASH = 0.64;
-        radicalInverse = (index, base) => {
-          let result = 0;
-          let fraction = 1 / base;
-          let i4 = index;
-          while (i4 > 0) {
-            result += i4 % base * fraction;
-            i4 = Math.floor(i4 / base);
-            fraction /= base;
-          }
-          return result;
-        };
-        extendDioramaFrame = (frame3, steps) => steps === 0 ? frame3 : {
-          position: {
-            x: frame3.position.x + frame3.forward.x * DIORAMA_STEP_DISTANCE * steps,
-            y: frame3.position.y + frame3.forward.y * DIORAMA_STEP_DISTANCE * steps,
-            z: frame3.position.z + frame3.forward.z * DIORAMA_STEP_DISTANCE * steps
-          },
-          forward: frame3.forward,
-          right: frame3.right,
-          up: frame3.up
-        };
-        writeDioramaMoteLine = (out, frame3, line2, circumference, radial2, seed) => {
-          const base = hashSeed(seed);
-          const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-          const twoPi = Math.PI * 2;
-          const phase = seededUnit(base + 991) * twoPi;
-          const total = circumference * radial2;
-          let write = dioramaMoteSlot(line2) * total * 3;
-          for (let ri3 = 0; ri3 < radial2; ri3 += 1) {
-            for (let ci2 = 0; ci2 < circumference; ci2 += 1) {
-              const p4 = ri3 * circumference + ci2;
-              const s4 = base + line2 * 131 + p4 * 17;
-              const stratum = (ri3 + 0.35 + seededUnit(s4 + 4) * 0.3) / radial2;
-              const radius = MOTE_INNER_RADIUS + Math.sqrt(stratum) * MOTE_RADIAL_SPAN;
-              const angle = phase + (line2 + ri3) * goldenAngle + ci2 / circumference * twoPi + (seededUnit(s4 + 3) - 0.5) * (twoPi / circumference);
-              const depth = (radicalInverse(p4 + 1, 2) + (seededUnit(s4 + 2) - 0.5) / total - 0.5) * DIORAMA_STEP_DISTANCE;
-              const point = composeLocal(
-                frame3,
-                Math.cos(angle) * radius,
-                Math.sin(angle) * radius * MOTE_VERTICAL_SQUASH,
-                depth
-              );
-              out[write] = point.x;
-              out[write + 1] = point.y;
-              out[write + 2] = point.z;
-              write += 3;
-            }
-          }
-        };
-      }
-    });
-  
-    // src/folia-adapters/shims/i18n.ts
-    var LOGIN_FALLBACK, fallbackOf, pluginTranslate, useTranslation;
-    var init_i18n = __esm({
-      "src/folia-adapters/shims/i18n.ts"() {
-        LOGIN_FALLBACK = {
-          "login.title": "\u767B\u5F55\u5728\u7EBF\u8D26\u53F7",
-          "login.rowSignedIn": "\u5DF2\u767B\u5F55",
-          "login.rowSignedOut": "\u672A\u767B\u5F55",
-          "login.rowChecking": "\u6B63\u5728\u68C0\u67E5\u2026",
-          "login.rowRanOut": "\u767B\u5F55\u5DF2\u5931\u6548",
-          "login.searchPlatforms": "\u641C\u7D22\u5E73\u53F0",
-          "login.noPlatformMatch": "\u6CA1\u6709\u5339\u914D\u7684\u5E73\u53F0",
-          "login.noSourceEnabled": "\u6CA1\u6709\u53EF\u7528\u7684\u5E73\u53F0",
-          "login.noSourceInstall": "\u6CA1\u6709\u53EF\u7528\u7684\u5E73\u53F0",
-          "login.installSourceMod": "\u5B89\u88C5\u97F3\u6E90\u6A21\u7EC4",
-          "login.openBrowser": "\u6253\u5F00\u6D4F\u89C8\u5668",
-          "login.methodPending": "\u6B63\u5728\u83B7\u53D6\u4E8C\u7EF4\u7801\u2026",
-          "login.case.code-expired": "\u4E8C\u7EF4\u7801\u5DF2\u8FC7\u671F",
-          "home.loginToProvider": "\u767B\u5F55 {provider}",
-          "home.closeLogin": "\u5173\u95ED",
-          "home.loginSuccess": "\u767B\u5F55\u6210\u529F",
-          "home.loginMethodPending": "\u6B63\u5728\u83B7\u53D6\u4E8C\u7EF4\u7801\u2026",
-          "home.providerNoAccount": "\u8BE5\u5E73\u53F0\u4E0D\u9700\u8981\u8D26\u53F7",
-          "home.providerNotConfigured": "\u8BE5\u5E73\u53F0\u4E0D\u53EF\u7528"
-        };
-        fallbackOf = (key, vars) => {
-          const template = LOGIN_FALLBACK[key];
-          if (typeof template !== "string") return "";
-          return template.replace(/\{(\w+)\}/g, (_4, name) => String(vars?.[name] ?? ""));
-        };
-        pluginTranslate = (key, vars) => {
-          const translate = globalThis.MP_FOLIA_T;
-          if (typeof translate === "function") {
-            try {
-              const text2 = translate(key, vars);
-              if (typeof text2 === "string" && text2 !== key && text2 !== "") return text2;
-            } catch {
-            }
-          }
-          return fallbackOf(key, vars);
-        };
-        useTranslation = () => ({
-          t: pluginTranslate,
-          i18n: { language: "zh", changeLanguage: async () => void 0 }
-        });
-      }
-    });
-  
-    // folia/src/stores/useVisualizerSettingsStore.ts
-    var STATE2, useVisualizerSettingsStore;
-    var init_useVisualizerSettingsStore = __esm({
-      "folia/src/stores/useVisualizerSettingsStore.ts"() {
-        STATE2 = {
-          smartBeat: { mode: "off", effects: {} },
-          visualizerFrameRate: 60,
-          lyricRenderQuality: { scale: 1, antialias: "auto" }
-        };
-        useVisualizerSettingsStore = (selector) => {
-          const quality = typeof window !== "undefined" && typeof window.__mpGlobalLyricRenderQuality === "function" ? window.__mpGlobalLyricRenderQuality() : STATE2.lyricRenderQuality;
-          const state = { ...STATE2, lyricRenderQuality: quality };
-          if (typeof selector === "function") return selector(state);
-          return state;
-        };
-        useVisualizerSettingsStore.getState = () => STATE2;
-      }
-    });
-  
-    // folia/src/utils/lyricRenderQuality.ts
-    var LYRIC_RENDER_SCALES, LYRIC_ANTIALIAS_OVERRIDES, DEFAULT_LYRIC_RENDER_QUALITY, DEFAULT_LYRIC_RENDER_OVERRIDE, MAX_LYRIC_PIXEL_RATIO, isLyricRenderScale, normalizeLyricRenderOverride, resolveLyricRenderQuality, resolveLyricPixelRatio, resolveLyricAntialias, formatLyricRenderScale;
-    var init_lyricRenderQuality = __esm({
-      "folia/src/utils/lyricRenderQuality.ts"() {
-        LYRIC_RENDER_SCALES = [0.5, 0.75, 1, 1.5, 2];
-        LYRIC_ANTIALIAS_OVERRIDES = ["global", "on", "off"];
-        DEFAULT_LYRIC_RENDER_QUALITY = { scale: 1, antialias: "auto" };
-        DEFAULT_LYRIC_RENDER_OVERRIDE = { scale: "global", antialias: "global" };
-        MAX_LYRIC_PIXEL_RATIO = 3;
-        isLyricRenderScale = (value) => LYRIC_RENDER_SCALES.includes(value);
-        normalizeLyricRenderOverride = (raw) => {
-          const input = raw && typeof raw === "object" ? raw : {};
-          return {
-            scale: isLyricRenderScale(input.scale) ? input.scale : "global",
-            antialias: input.antialias === "on" || input.antialias === "off" ? input.antialias : "global"
-          };
-        };
-        resolveLyricRenderQuality = (global2, override) => ({
-          scale: override && override.scale !== "global" ? override.scale : global2.scale,
-          antialias: override && override.antialias !== "global" ? override.antialias : global2.antialias
-        });
-        resolveLyricPixelRatio = (base, scale, max = MAX_LYRIC_PIXEL_RATIO) => {
-          const safeBase = Number.isFinite(base) && base > 0 ? base : 1;
-          const ratio = safeBase * scale;
-          return scale > 1 ? Math.max(safeBase, Math.min(ratio, max)) : ratio;
-        };
-        resolveLyricAntialias = (antialias, styleDefault) => antialias === "auto" ? styleDefault : antialias === "on";
-        formatLyricRenderScale = (scale) => `${scale}\xD7`;
-      }
-    });
-  
-    // folia/src/components/visualizer/renderQuality/LyricRenderQualityRows.tsx
-    var LYRIC_ANTIALIAS_LABEL_KEYS, lyricRenderScaleChoices, LyricRenderQualityRows, LyricRenderQualityRows_default;
-    var init_LyricRenderQualityRows = __esm({
-      "folia/src/components/visualizer/renderQuality/LyricRenderQualityRows.tsx"() {
-        init_i18n();
-        init_useVisualizerSettingsStore();
-        init_lyricRenderQuality();
-        init_settings_card();
-        init_jsx_runtime_shim();
-        LYRIC_ANTIALIAS_LABEL_KEYS = {
-          auto: "options.lyricAntialiasAuto",
-          on: "options.lyricAntialiasOn",
-          off: "options.lyricAntialiasOff"
-        };
-        lyricRenderScaleChoices = () => LYRIC_RENDER_SCALES.map((scale) => ({ value: String(scale), label: formatLyricRenderScale(scale) }));
-        LyricRenderQualityRows = ({ value, onChange, antialias = true }) => {
-          const { t: t4 } = useTranslation();
-          const global2 = useVisualizerSettingsStore((state) => state.lyricRenderQuality);
-          const follow = t4("options.lyricRenderFollowGlobal");
-          return /* @__PURE__ */ jsxs(Fragment2, { children: [
-            /* @__PURE__ */ jsx(
-              Row,
-              {
-                label: t4("options.lyricRenderScale"),
-                note: t4("options.lyricRenderScaleStyleHint", { value: formatLyricRenderScale(global2.scale) }),
-                children: /* @__PURE__ */ jsx(
-                  Select,
-                  {
-                    value: String(value.scale),
-                    options: [{ value: "global", label: follow }, ...lyricRenderScaleChoices()],
-                    onChange: (next) => onChange({ scale: next === "global" ? "global" : LYRIC_RENDER_SCALES.find((scale) => String(scale) === next) ?? "global" })
-                  }
-                )
-              }
-            ),
-            antialias && /* @__PURE__ */ jsx(
-              Row,
-              {
-                label: t4("options.lyricAntialias"),
-                note: t4("options.lyricAntialiasStyleHint", { value: t4(LYRIC_ANTIALIAS_LABEL_KEYS[global2.antialias]) }),
-                children: /* @__PURE__ */ jsx(
-                  Segmented,
-                  {
-                    value: value.antialias,
-                    options: LYRIC_ANTIALIAS_OVERRIDES.map((mode) => ({ value: mode, label: mode === "global" ? follow : t4(LYRIC_ANTIALIAS_LABEL_KEYS[mode]) })),
-                    onChange: (next) => onChange({ antialias: next })
-                  }
-                )
-              }
-            )
-          ] });
-        };
-        LyricRenderQualityRows_default = LyricRenderQualityRows;
-      }
-    });
-  
-    // folia/src/components/visualizer/tuningDefinition.ts
-    var modNumber, MOD_SWITCH, modChoice, numberWithin, defineVisualizerTuning;
-    var init_tuningDefinition = __esm({
-      "folia/src/components/visualizer/tuningDefinition.ts"() {
-        modNumber = (min, max, step) => step === void 0 ? { type: "number", min, max } : { type: "number", min, max, step };
-        MOD_SWITCH = { type: "boolean" };
-        modChoice = (options) => ({ type: "choice", options });
-        numberWithin = (value, fallback, min, max) => typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
-        defineVisualizerTuning = (definition) => ({
-          ...definition,
-          read: (bundle) => bundle?.[definition.mode] ?? definition.defaults
-        });
-      }
-    });
-  
-    // src/folia-adapters/shims/framer-motion.js
-    var framer, motionFallback, motion, AnimatePresence, MotionConfig, LayoutGroup, useMotionValue, useSpring, useTransform, useMotionValueEvent, useDragControls, motionValue, useReducedMotion, animate;
-    var init_framer_motion = __esm({
-      "src/folia-adapters/shims/framer-motion.js"() {
-        init_react_shim();
-        framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : {};
-        motionFallback = new Proxy({}, {
-          get: (_target, tag) => function MotionFallback(props) {
-            return react_shim_default.createElement(tag, props);
-          }
-        });
-        motion = framer.motion || motionFallback;
-        AnimatePresence = framer.AnimatePresence || ((props) => props && props.children || null);
-        MotionConfig = framer.MotionConfig || ((props) => props && props.children || null);
-        LayoutGroup = framer.LayoutGroup || ((props) => props && props.children || null);
-        useMotionValue = framer.useMotionValue || function useMotionValue2(initial) {
-          let value = initial;
-          return {
-            get: () => value,
-            set: (next) => {
-              value = next;
-            },
-            on: () => () => {
-            },
-            subscribe: () => () => {
-            },
-            destroy: () => {
-            }
-          };
-        };
-        useSpring = framer.useSpring || ((value) => value);
-        useTransform = framer.useTransform || ((value, map) => ({
-          get: () => typeof map === "function" ? map(value && typeof value.get === "function" ? value.get() : value) : 0,
-          set: () => {
-          },
-          on: () => () => {
-          },
-          subscribe: () => () => {
-          },
-          destroy: () => {
-          }
-        }));
-        useMotionValueEvent = framer.useMotionValueEvent || function useMotionValueEvent2(value, event, callback) {
-          react_shim_default.useEffect(() => {
-            if (!value || typeof value.on !== "function") return void 0;
-            const unsubscribe = value.on(event, callback);
-            if (event === "change" && typeof value.get === "function") callback(value.get());
-            return typeof unsubscribe === "function" ? unsubscribe : void 0;
-          }, [value, event, callback]);
-        };
-        useDragControls = framer.useDragControls || (() => ({ start: () => {
-        }, subscribe: () => () => {
-        } }));
-        motionValue = framer.motionValue || ((initial) => {
-          let value = initial;
-          return {
-            get: () => value,
-            set: (next) => {
-              value = next;
-            },
-            on: () => () => {
-            },
-            subscribe: () => () => {
-            },
-            destroy: () => {
-            }
-          };
-        });
-        useReducedMotion = framer.useReducedMotion || (() => false);
-        animate = framer.animate || (() => ({ stop: () => {
-        } }));
-      }
-    });
-  
     // folia/src/utils/lyrics/renderHints.ts
     function buildLineRenderHints(lineOrStart, endTime) {
       const line2 = typeof lineOrStart === "number" ? { startTime: lineOrStart, endTime: endTime ?? lineOrStart } : lineOrStart;
@@ -1534,7 +611,7 @@ function __mpStylesBundle() {
         changed: true
       };
     }
-    var MICRO_LINE_DURATION_THRESHOLD, SHORT_LINE_DURATION_THRESHOLD, MICRO_LINE_RENDER_FLOOR, getLastWordEndTime, getLineTransitionTiming, getTimingClass, getLineTransitionMode, getWordRevealMode, clamp2, buildLineRenderEndTime, getLineRenderHints, getLineRenderEndTime, hasExpectedRenderHints, migrateLyricLinesRenderHints, annotateLyricLines, ensureLyricDataRenderHints;
+    var MICRO_LINE_DURATION_THRESHOLD, SHORT_LINE_DURATION_THRESHOLD, MICRO_LINE_RENDER_FLOOR, getLastWordEndTime, getLineTransitionTiming, getTimingClass, getLineTransitionMode, getWordRevealMode, clamp, buildLineRenderEndTime, getLineRenderHints, getLineRenderEndTime, hasExpectedRenderHints, migrateLyricLinesRenderHints, annotateLyricLines, ensureLyricDataRenderHints;
     var init_renderHints = __esm({
       "folia/src/utils/lyrics/renderHints.ts"() {
         MICRO_LINE_DURATION_THRESHOLD = 0.1;
@@ -1554,8 +631,8 @@ function __mpStylesBundle() {
           }
           if (lineTransitionMode === "fast") {
             return {
-              enterDuration: clamp2(rawDuration * 0.45, 0.045, 0.06),
-              exitDuration: clamp2(rawDuration * 0.22, 0.03, 0.04),
+              enterDuration: clamp(rawDuration * 0.45, 0.045, 0.06),
+              exitDuration: clamp(rawDuration * 0.22, 0.03, 0.04),
               linePassHold: wordRevealMode === "instant" ? 0 : 0.03
             };
           }
@@ -1592,7 +669,7 @@ function __mpStylesBundle() {
           }
           return "normal";
         };
-        clamp2 = (value, min, max) => Math.min(Math.max(value, min), max);
+        clamp = (value, min, max) => Math.min(Math.max(value, min), max);
         buildLineRenderEndTime = (line2, rawDuration, lineTransitionMode, wordRevealMode) => {
           if (lineTransitionMode === "none") {
             return Math.max(line2.endTime, line2.startTime + MICRO_LINE_RENDER_FLOOR);
@@ -1653,8 +730,8 @@ function __mpStylesBundle() {
       "folia/src/utils/lyrics/textDirection.ts"() {
         RTL_LETTER_RE = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}\p{Script=Adlam}\p{Script=Hanifi_Rohingya}\p{Script=Yezidi}]/u;
         LETTER_RE = new RegExp("\\p{L}", "u");
-        resolveLyricTextDirection = (text2) => {
-          for (const char of text2) {
+        resolveLyricTextDirection = (text) => {
+          for (const char of text) {
             if (!LETTER_RE.test(char)) continue;
             return RTL_LETTER_RE.test(char) ? "rtl" : "ltr";
           }
@@ -1696,16 +773,16 @@ function __mpStylesBundle() {
           }
           return null;
         };
-        getUpcomingLines = (lines, currentLineIndex, count2 = 2) => {
+        getUpcomingLines = (lines, currentLineIndex, count = 2) => {
           if (currentLineIndex < 0) {
             return [];
           }
-          return lines.slice(currentLineIndex + 1, currentLineIndex + 1 + count2);
+          return lines.slice(currentLineIndex + 1, currentLineIndex + 1 + count);
         };
-        getSubtitleNextLines = (lines, currentLineIndex, recentCompletedLine, count2 = 2) => getUpcomingLines(
+        getSubtitleNextLines = (lines, currentLineIndex, recentCompletedLine, count = 2) => getUpcomingLines(
           lines,
           currentLineIndex >= 0 || !recentCompletedLine ? currentLineIndex : lines.indexOf(recentCompletedLine),
-          count2
+          count
         );
         shouldPreheatLine = (line2, currentTime, window2) => {
           if (!line2) {
@@ -1912,14 +989,14 @@ function __mpStylesBundle() {
           const roles = mode === "both" ? ["romanization", "translation"] : [mode];
           const tracks2 = [];
           for (const role of roles) {
-            const text2 = resolveTrackText(source, role);
-            if (!text2 || !isReadable(text2)) {
+            const text = resolveTrackText(source, role);
+            if (!text || !isReadable(text)) {
               continue;
             }
-            if (tracks2.some((track) => track.text === text2)) {
+            if (tracks2.some((track) => track.text === text)) {
               continue;
             }
-            tracks2.push({ role, text: text2 });
+            tracks2.push({ role, text });
           }
           return tracks2;
         };
@@ -1964,8 +1041,8 @@ function __mpStylesBundle() {
         };
         measurePrefixOffsets = (graphemes2, measurePrefix) => {
           const offsets = new Array(graphemes2.length + 1).fill(0);
-          for (let count2 = 1; count2 <= graphemes2.length; count2 += 1) {
-            offsets[count2] = measurePrefix(graphemes2.slice(0, count2).join(""), count2, offsets[count2 - 1]);
+          for (let count = 1; count <= graphemes2.length; count += 1) {
+            offsets[count] = measurePrefix(graphemes2.slice(0, count).join(""), count, offsets[count - 1]);
           }
           return offsets;
         };
@@ -1973,15 +1050,15 @@ function __mpStylesBundle() {
     });
   
     // folia/src/utils/colorMix.ts
-    var clamp3, mix, FALLBACK_RGB, isFiniteChannel, formatRgba, readColor, parsedColors, PARSED_COLOR_LIMIT, parseColor, colorWithAlpha, parseColorChannels, resolveGlowColorStrength, mixColors;
+    var clamp2, mix, FALLBACK_RGB, isFiniteChannel, formatRgba, readColor, parsedColors, PARSED_COLOR_LIMIT, parseColor, colorWithAlpha, parseColorChannels, resolveGlowColorStrength, mixColors;
     var init_colorMix = __esm({
       "folia/src/utils/colorMix.ts"() {
         init_textMeasureCache();
-        clamp3 = (value, min, max) => Math.max(min, Math.min(max, value));
+        clamp2 = (value, min, max) => Math.max(min, Math.min(max, value));
         mix = (from, to3, amount) => from + (to3 - from) * amount;
         FALLBACK_RGB = { r: 255, g: 255, b: 255 };
         isFiniteChannel = (value) => Number.isFinite(value);
-        formatRgba = (channels, alpha) => `rgba(${Math.round(clamp3(channels.r, 0, 255))}, ${Math.round(clamp3(channels.g, 0, 255))}, ${Math.round(clamp3(channels.b, 0, 255))}, ${alpha})`;
+        formatRgba = (channels, alpha) => `rgba(${Math.round(clamp2(channels.r, 0, 255))}, ${Math.round(clamp2(channels.g, 0, 255))}, ${Math.round(clamp2(channels.b, 0, 255))}, ${alpha})`;
         readColor = (normalizedColor) => {
           if (!normalizedColor) return "fallback";
           if (normalizedColor.startsWith("#")) {
@@ -2024,7 +1101,7 @@ function __mpStylesBundle() {
           return { normalized, parsed };
         };
         colorWithAlpha = (color, alpha) => {
-          const normalizedAlpha = clamp3(alpha, 0, 1);
+          const normalizedAlpha = clamp2(alpha, 0, 1);
           const { normalized, parsed } = parseColor(color);
           if (parsed === "passthrough") return normalized;
           return formatRgba(parsed === "fallback" ? FALLBACK_RGB : parsed, normalizedAlpha);
@@ -2035,17 +1112,17 @@ function __mpStylesBundle() {
         };
         resolveGlowColorStrength = (r4, g4, b4) => {
           const value = Math.max(r4, g4, b4);
-          const progress = clamp3((value - 110) / 50, 0, 1);
+          const progress = clamp2((value - 110) / 50, 0, 1);
           return progress * progress * (3 - 2 * progress);
         };
         mixColors = (from, to3, amount, alpha = 1) => {
-          const normalizedAmount = clamp3(amount, 0, 1);
+          const normalizedAmount = clamp2(amount, 0, 1);
           const fromParsed = parseColor(from).parsed;
           const toParsed = parseColor(to3).parsed;
           if (typeof fromParsed === "string" || typeof toParsed === "string") {
             return colorWithAlpha(normalizedAmount >= 0.5 ? to3 : from, alpha);
           }
-          return `rgba(${Math.round(mix(fromParsed.r, toParsed.r, normalizedAmount))}, ${Math.round(mix(fromParsed.g, toParsed.g, normalizedAmount))}, ${Math.round(mix(fromParsed.b, toParsed.b, normalizedAmount))}, ${clamp3(alpha, 0, 1)})`;
+          return `rgba(${Math.round(mix(fromParsed.r, toParsed.r, normalizedAmount))}, ${Math.round(mix(fromParsed.g, toParsed.g, normalizedAmount))}, ${Math.round(mix(fromParsed.b, toParsed.b, normalizedAmount))}, ${clamp2(alpha, 0, 1)})`;
         };
       }
     });
@@ -2073,7 +1150,7 @@ function __mpStylesBundle() {
         init_colorMix();
         init_usePlayerBottomBarBottomPx();
         init_jsx_runtime_shim();
-        hasReadableText = (text2) => !!text2 && /[\p{L}\p{N}]/u.test(text2);
+        hasReadableText = (text) => !!text && /[\p{L}\p{N}]/u.test(text);
         getUpcomingLyricsClassName = (blur2 = true) => `truncate max-w-2xl mx-auto transition-all duration-500${blur2 ? " blur-[1px]" : ""}`;
         resolveVisualizerSubtitleOverlayContent = ({
           showText,
@@ -2101,10 +1178,10 @@ function __mpStylesBundle() {
               if (next) rows.push({ key: `next-${nextIndex}`, source, text: next.fullText });
               continue;
             }
-            const text2 = source === "current" ? line2?.fullText.trim() : resolveLyricAlternateText(line2, source);
-            if (!text2 || !hasReadableText(text2)) continue;
-            if (source !== "current" && rows.some((row) => row.source !== "next" && row.text === text2)) continue;
-            rows.push({ key: source, source, text: text2 });
+            const text = source === "current" ? line2?.fullText.trim() : resolveLyricAlternateText(line2, source);
+            if (!text || !hasReadableText(text)) continue;
+            if (source !== "current" && rows.some((row) => row.source !== "next" && row.text === text)) continue;
+            rows.push({ key: source, source, text });
           }
           if (rows.every((row) => row.source === "next")) rows.length = 0;
           return {
@@ -2258,17 +1335,17 @@ function __mpStylesBundle() {
     var init_graphemeTiming = __esm({
       "folia/src/utils/lyrics/graphemeTiming.ts"() {
         graphemeSegmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
-        splitLyricGraphemes = (text2) => {
-          if (!text2) {
+        splitLyricGraphemes = (text) => {
+          if (!text) {
             return [];
           }
           if (graphemeSegmenter) {
-            return Array.from(graphemeSegmenter.segment(text2), ({ segment: segment2 }) => segment2);
+            return Array.from(graphemeSegmenter.segment(text), ({ segment: segment2 }) => segment2);
           }
-          return Array.from(text2);
+          return Array.from(text);
         };
-        buildEvenGraphemeTimings = (text2, startTime, endTime, wordIndex) => {
-          const graphemes2 = splitLyricGraphemes(text2);
+        buildEvenGraphemeTimings = (text, startTime, endTime, wordIndex) => {
+          const graphemes2 = splitLyricGraphemes(text);
           if (graphemes2.length === 0) {
             return [];
           }
@@ -2373,7 +1450,7 @@ function __mpStylesBundle() {
       "folia/src/utils/lyrics/wordSegmentation.ts"() {
         init_graphemeTiming();
         PUNCTUATION_ONLY = /^[\s\p{P}\p{S}]+$/u;
-        isWordLikeText = (text2) => !PUNCTUATION_ONLY.test(text2);
+        isWordLikeText = (text) => !PUNCTUATION_ONLY.test(text);
         segmentsFromBoundaries = (boundaries) => {
           let cursor = 0;
           return boundaries.map((segment2) => {
@@ -2382,14 +1459,14 @@ function __mpStylesBundle() {
             return part;
           });
         };
-        segmentTextWords = (text2) => {
-          if (!text2) {
+        segmentTextWords = (text) => {
+          if (!text) {
             return [];
           }
           const Segmenter = typeof Intl !== "undefined" ? Intl.Segmenter : void 0;
           if (Segmenter) {
             try {
-              return Array.from(new Segmenter(void 0, { granularity: "word" }).segment(text2), (part) => ({
+              return Array.from(new Segmenter(void 0, { granularity: "word" }).segment(text), (part) => ({
                 segment: part.segment,
                 index: part.index,
                 isWordLike: part.isWordLike ?? isWordLikeText(part.segment)
@@ -2397,9 +1474,9 @@ function __mpStylesBundle() {
             } catch {
             }
           }
-          return segmentsFromBoundaries(splitLyricGraphemes(text2));
+          return segmentsFromBoundaries(splitLyricGraphemes(text));
         };
-        isValidWordSegmentation = (text2, boundaries) => Array.isArray(boundaries) && boundaries.length > 0 && boundaries.every((segment2) => typeof segment2 === "string") && boundaries.join("") === text2;
+        isValidWordSegmentation = (text, boundaries) => Array.isArray(boundaries) && boundaries.length > 0 && boundaries.every((segment2) => typeof segment2 === "string") && boundaries.join("") === text;
         EDGE_WHITESPACE = /^(\s*)(.*?)(\s*)$/su;
         splitEdgeWhitespace = (boundaries) => boundaries.flatMap((boundary) => {
           const [, lead, core, trail] = EDGE_WHITESPACE.exec(boundary) ?? [];
@@ -2437,7 +1514,7 @@ function __mpStylesBundle() {
         TRAILING_WORD_CHAR_REGEX = /[\p{L}\p{N}]$/u;
         INLINE_CONTRACTION_REGEX = /[\p{L}\p{N}]+['’](s|t|m|d|ll|re|ve|em)/iu;
         STICKY_TRAILING_PUNCTUATION_REGEX = /^[,.;:!?，。！？、：；）】》」』〉〕］)}\]"'’”’]+$/u;
-        hasCjkText = (text2) => CJK_REGEX.test(text2);
+        hasCjkText = (text) => CJK_REGEX.test(text);
         createSingleWordLayoutUnits = (words) => words.map((word) => ({
           text: word.text,
           words: [word],
@@ -2449,8 +1526,8 @@ function __mpStylesBundle() {
           const segments = segmentLyricWords(line2);
           return segments.length > 0 ? segments.map(({ segment: segment2, isWordLike }) => ({ segment: segment2, isWordLike })) : null;
         };
-        appendWordsToUnit = (unit2, text2, words) => {
-          unit2.text += text2;
+        appendWordsToUnit = (unit2, text, words) => {
+          unit2.text += text;
           unit2.words.push(...words);
           unit2.endTime = words[words.length - 1]?.endTime ?? unit2.endTime;
         };
@@ -2464,8 +1541,8 @@ function __mpStylesBundle() {
           target.endTime = unit2.endTime;
           target.isSticky = true;
         };
-        canAttachToPrevious = (text2) => TRAILING_WORD_CHAR_REGEX.test(text2.trimEnd());
-        endsWithApostrophe = (text2) => TRAILING_APOSTROPHE_REGEX.test(text2.trimEnd());
+        canAttachToPrevious = (text) => TRAILING_WORD_CHAR_REGEX.test(text.trimEnd());
+        endsWithApostrophe = (text) => TRAILING_APOSTROPHE_REGEX.test(text.trimEnd());
         isApostropheOnlyUnit = (unit2) => APOSTROPHE_ONLY_REGEX.test(unit2.text.trim());
         isContractionSuffixUnit = (unit2) => CONTRACTION_SUFFIX_REGEX.test(unit2.text.trim());
         isDirectContractionUnit = (unit2) => DIRECT_CONTRACTION_REGEX.test(unit2.text.trim());
@@ -2484,7 +1561,7 @@ function __mpStylesBundle() {
           }));
         };
         hasInlineContraction = (unit2) => unit2.words.length > 1 && !unit2.isSemantic && INLINE_CONTRACTION_REGEX.test(unit2.text);
-        stripWhitespace = (text2) => text2.replace(/\s+/g, "");
+        stripWhitespace = (text) => text.replace(/\s+/g, "");
         mapSegmentsToWords = (segments, words) => {
           const keyedSegments = segments.map((segment2) => ({ isWordLike: segment2.isWordLike, key: stripWhitespace(segment2.segment) })).filter((segment2) => segment2.key);
           const wordKeys = words.map((word) => stripWhitespace(word.text));
@@ -2611,8 +1688,8 @@ function __mpStylesBundle() {
     var init_wordColoring = __esm({
       "folia/src/components/visualizer/wordColoring.ts"() {
         CJK_REGEX2 = /[\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/;
-        isCJK = (text2) => CJK_REGEX2.test(text2);
-        normalizeWordColorToken = (text2) => text2.toLowerCase().replace(/[^\w]/g, "");
+        isCJK = (text) => CJK_REGEX2.test(text);
+        normalizeWordColorToken = (text) => text.toLowerCase().replace(/[^\w]/g, "");
         resolveWordColorEntryText = (entry) => {
           if (!entry || typeof entry !== "object" || !("word" in entry)) {
             return "";
@@ -2815,13 +1892,13 @@ function __mpStylesBundle() {
           if (glowBlurQuantized) context.filter = "none";
         };
         GLOW_FILTER_SIGMA = /^drop-shadow\(0 0 ([\d.]+)px /;
-        fillGlowText = (context, text2, x4, y4) => {
+        fillGlowText = (context, text, x4, y4) => {
           const sigma = Number(GLOW_FILTER_SIGMA.exec(context.filter)?.[1] ?? 0);
           if (!sigma) {
-            context.fillText(text2, x4, y4);
+            context.fillText(text, x4, y4);
             return;
           }
-          const metrics = context.measureText(text2);
+          const metrics = context.measureText(text);
           const pad = sigma * 4 + 4;
           const left = x4 - metrics.actualBoundingBoxLeft - pad;
           const top = y4 - metrics.actualBoundingBoxAscent - pad;
@@ -2834,7 +1911,7 @@ function __mpStylesBundle() {
             metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + pad * 2
           );
           context.clip();
-          context.fillText(text2, x4, y4);
+          context.fillText(text, x4, y4);
           context.restore();
         };
       }
@@ -3079,19 +2156,19 @@ function __mpStylesBundle() {
         GLYPH_HEIGHT_EM = 1;
         PASSED_TURN_SAMPLES = 8;
         measureCanvas = null;
-        measureGlowWordWidth = (text2, pxSize, fontStack, fontWeight) => {
+        measureGlowWordWidth = (text, pxSize, fontStack, fontWeight) => {
           if (typeof document === "undefined") {
-            return text2.length * pxSize * 0.65;
+            return text.length * pxSize * 0.65;
           }
           if (!measureCanvas) {
             measureCanvas = document.createElement("canvas");
           }
           const context = measureCanvas.getContext("2d");
           if (!context) {
-            return text2.length * pxSize * 0.65;
+            return text.length * pxSize * 0.65;
           }
           context.font = `${fontWeight} ${pxSize}px ${fontStack}`;
-          return context.measureText(text2).width;
+          return context.measureText(text).width;
         };
         reachAt = (width, glyphHeight, scale, rotateDeg) => {
           const radians = rotateDeg * Math.PI / 180;
@@ -3300,7 +2377,7 @@ function __mpStylesBundle() {
     __export(Visualizer_exports, {
       default: () => Visualizer_default
     });
-    var clampClassicBreathingFloatMultiplier2, clampClassicWordSpacing2, resolveClassicTuning, TEXT_HIDDEN_EXIT, Visualizer, Visualizer_default;
+    var clampClassicBreathingFloatMultiplier, clampClassicWordSpacing, resolveClassicTuning, TEXT_HIDDEN_EXIT, Visualizer, Visualizer_default;
     var init_Visualizer = __esm({
       "folia/src/components/visualizer/classic/Visualizer.tsx"() {
         init_react_shim();
@@ -3322,15 +2399,15 @@ function __mpStylesBundle() {
         init_glowWordOverlap();
         init_useOverlapFit();
         init_jsx_runtime_shim();
-        clampClassicBreathingFloatMultiplier2 = (value) => Math.min(2, Math.max(0, value));
-        clampClassicWordSpacing2 = (value) => Math.min(2, Math.max(0, value));
+        clampClassicBreathingFloatMultiplier = (value) => Math.min(2, Math.max(0, value));
+        clampClassicWordSpacing = (value) => Math.min(2, Math.max(0, value));
         resolveClassicTuning = (tuning) => ({
           enableWordRotation: tuning?.enableWordRotation ?? DEFAULT_CLASSIC_TUNING.enableWordRotation,
-          breathingFloatMultiplier: clampClassicBreathingFloatMultiplier2(
+          breathingFloatMultiplier: clampClassicBreathingFloatMultiplier(
             tuning?.breathingFloatMultiplier ?? DEFAULT_CLASSIC_TUNING.breathingFloatMultiplier
           ),
           useLegacyLayout: tuning?.useLegacyLayout ?? DEFAULT_CLASSIC_TUNING.useLegacyLayout,
-          wordSpacing: clampClassicWordSpacing2(tuning?.wordSpacing ?? DEFAULT_CLASSIC_TUNING.wordSpacing ?? 0.7),
+          wordSpacing: clampClassicWordSpacing(tuning?.wordSpacing ?? DEFAULT_CLASSIC_TUNING.wordSpacing ?? 0.7),
           avoidOverlap: tuning?.avoidOverlap ?? DEFAULT_CLASSIC_TUNING.avoidOverlap
         });
         TEXT_HIDDEN_EXIT = { opacity: 0, transition: { duration: 0.2, ease: "easeOut" } };
@@ -3650,6 +2727,36 @@ function __mpStylesBundle() {
       }
     });
   
+    // folia/src/stores/useVisualizerAssetStore.ts
+    var STATE, useVisualizerAssetStore;
+    var init_useVisualizerAssetStore = __esm({
+      "folia/src/stores/useVisualizerAssetStore.ts"() {
+        STATE = {
+          cappellaAvatars: [],
+          cappellaEmoji: [],
+          cappellaEmojiPack: null,
+          cappellaCustomAvatarImages: [],
+          cappellaCustomEmojiImages: [],
+          isLoadingCappellaCustomAvatarPack: false,
+          isLoadingCappellaCustomEmojiPack: false,
+          monetPortraitImage: null,
+          isLoadingMonetPortraitImage: false,
+          storedMonetPortraitImage: null,
+          temperaLayerImageAssets: []
+        };
+        useVisualizerAssetStore = (selector) => {
+          const hostState = typeof window !== "undefined" ? window.__mpVisualizerAssets : null;
+          const state = hostState ? { ...STATE, ...hostState } : STATE;
+          if (typeof selector === "function") return selector(state);
+          return state;
+        };
+        useVisualizerAssetStore.setState = (patch) => {
+          Object.assign(STATE, patch);
+        };
+        useVisualizerAssetStore.getState = () => STATE;
+      }
+    });
+  
     // folia/src/components/visualizer/cappella/emo/happy1.png
     var happy1_default;
     var init_happy1 = __esm({
@@ -3965,13 +3072,13 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/cappella/cappellaMessages.ts
-    var countCompactChars, hashString, seededUnit2, pickStableEmoImage, getEffectiveRenderEndTime, buildCappellaMessages;
+    var countCompactChars, hashString, seededUnit, pickStableEmoImage, getEffectiveRenderEndTime, buildCappellaMessages;
     var init_cappellaMessages = __esm({
       "folia/src/components/visualizer/cappella/cappellaMessages.ts"() {
         init_renderHints();
         init_cappellaMessageSenders();
         init_cappellaConstants();
-        countCompactChars = (text2) => Array.from(text2.replace(/\s/g, "")).length;
+        countCompactChars = (text) => Array.from(text.replace(/\s/g, "")).length;
         hashString = (input) => {
           let hash2 = 2166136261;
           for (let index = 0; index < input.length; index += 1) {
@@ -3980,12 +3087,12 @@ function __mpStylesBundle() {
           }
           return hash2 >>> 0;
         };
-        seededUnit2 = (...parts) => hashString(parts.join("|")) / 4294967295;
+        seededUnit = (...parts) => hashString(parts.join("|")) / 4294967295;
         pickStableEmoImage = (imagePool, ...seedParts) => {
           if (imagePool.length === 0) {
             return null;
           }
-          const index = Math.floor(seededUnit2(...seedParts) * imagePool.length) % imagePool.length;
+          const index = Math.floor(seededUnit(...seedParts) * imagePool.length) % imagePool.length;
           return imagePool[index] ?? imagePool[0];
         };
         getEffectiveRenderEndTime = (line2, nextLine) => Math.min(getLineRenderEndTime(line2), nextLine?.startTime ?? Number.POSITIVE_INFINITY);
@@ -4035,9 +3142,9 @@ function __mpStylesBundle() {
             const isShortLine2 = countCompactChars(line2.fullText) <= SHORT_LINE_CHAR_LIMIT;
             const agentSender = agentSenderResolver?.resolve(line2) ?? null;
             const shouldForceRight = !agentSender && (lineIndex + 1) % config.sequencing.forceRightEveryLines === 0;
-            const shouldCarrySender = Boolean(!agentSender && isShortLine2 && lastLyricSender && seededUnit2("carry", line2.startTime, lineIndex) <= config.sequencing.shortLineCarryChance);
+            const shouldCarrySender = Boolean(!agentSender && isShortLine2 && lastLyricSender && seededUnit("carry", line2.startTime, lineIndex) <= config.sequencing.shortLineCarryChance);
             const baseSide = config.sequencing.sideSequence[sideSequenceCursor % config.sequencing.sideSequence.length];
-            const shouldFlipSide = !shouldForceRight && seededUnit2("flip", line2.startTime, lineIndex) < config.sequencing.sideFlipChance;
+            const shouldFlipSide = !shouldForceRight && seededUnit("flip", line2.startTime, lineIndex) < config.sequencing.sideFlipChance;
             const resolvedSide = shouldFlipSide ? baseSide === "left" ? "right" : "left" : baseSide;
             let sender;
             if (agentSender) {
@@ -4084,7 +3191,7 @@ function __mpStylesBundle() {
             const renderHints = getLineRenderHints(line2);
             const canAppendRandomEmo = !isInterlude && showEmoMessages && config.sequencing.randomEmoChance > 0 && randomEmoCount < randomEmoCap && lyricMessagesSinceRandomEmo >= config.sequencing.minLinesBetweenRandomEmos && renderHints?.timingClass === "normal";
             if (canAppendRandomEmo) {
-              const score = seededUnit2("random-emo", line2.startTime, line2.endTime, lineIndex, config.sequencing.randomEmoChance);
+              const score = seededUnit("random-emo", line2.startTime, line2.endTime, lineIndex, config.sequencing.randomEmoChance);
               if (score < config.sequencing.randomEmoChance) {
                 const reactionImage = pickStableEmoImage(emoImagePool, "reaction", line2.startTime, line2.endTime, lineIndex, sender.side);
                 if (reactionImage) {
@@ -5313,10 +4420,10 @@ function __mpStylesBundle() {
     });
   
     // src/folia-adapters/vendor/pretext/dist/analysis.js
-    function normalizeWhitespaceNormal(text2) {
-      if (!needsWhitespaceNormalizationRe.test(text2))
-        return text2;
-      let normalized = text2.replace(collapsibleWhitespaceRunRe, " ");
+    function normalizeWhitespaceNormal(text) {
+      if (!needsWhitespaceNormalizationRe.test(text))
+        return text;
+      let normalized = text.replace(collapsibleWhitespaceRunRe, " ");
       if (normalized.charCodeAt(0) === 32) {
         normalized = normalized.slice(1);
       }
@@ -5325,10 +4432,10 @@ function __mpStylesBundle() {
       }
       return normalized;
     }
-    function normalizeWhitespacePreWrap(text2) {
-      if (!/[\r\f]/.test(text2))
-        return text2;
-      return text2.replace(/\r\n/g, "\n").replace(/[\r\f]/g, "\n");
+    function normalizeWhitespacePreWrap(text) {
+      if (!/[\r\f]/.test(text))
+        return text;
+      return text.replace(/\r\n/g, "\n").replace(/[\r\f]/g, "\n");
     }
     function getSharedGraphemeSegmenter() {
       if (sharedGraphemeSegmenter === null) {
@@ -5346,22 +4453,22 @@ function __mpStylesBundle() {
       sharedGraphemeSegmenter = null;
       sharedWordSegmenter = null;
     }
-    function containsArabicScript(text2) {
-      return arabicScriptRe.test(text2);
+    function containsArabicScript(text) {
+      return arabicScriptRe.test(text);
     }
     function isCJK2(s4) {
       return cjkRe.test(s4);
     }
-    function endsWithLineStartProhibitedText(text2) {
-      const last = getLastCodePoint(text2);
+    function endsWithLineStartProhibitedText(text) {
+      const last = getLastCodePoint(text);
       return last !== null && (kinsokuStart.has(last) || leftStickyPunctuation.has(last));
     }
-    function endsWithKeepAllGlueText(text2) {
-      const last = getLastCodePoint(text2);
+    function endsWithKeepAllGlueText(text) {
+      const last = getLastCodePoint(text);
       return last !== null && keepAllGlueChars.has(last);
     }
-    function endsWithKeepAllDashBreakText(text2) {
-      const last = getLastCodePoint(text2);
+    function endsWithKeepAllDashBreakText(text) {
+      const last = getLastCodePoint(text);
       return last !== null && keepAllDashBreakChars.has(last);
     }
     function canContinueKeepAllTextRun(previousText, breakAfterPunctuation) {
@@ -5420,36 +4527,36 @@ function __mpStylesBundle() {
       }
       return sawPunctuation;
     }
-    function previousCodePointStart(text2, end) {
+    function previousCodePointStart(text, end) {
       const last = end - 1;
       if (last <= 0)
         return Math.max(last, 0);
-      const lastCodeUnit = text2.charCodeAt(last);
+      const lastCodeUnit = text.charCodeAt(last);
       if (lastCodeUnit < 56320 || lastCodeUnit > 57343)
         return last;
       const maybeHigh = last - 1;
       if (maybeHigh < 0)
         return last;
-      const highCodeUnit = text2.charCodeAt(maybeHigh);
+      const highCodeUnit = text.charCodeAt(maybeHigh);
       return highCodeUnit >= 55296 && highCodeUnit <= 56319 ? maybeHigh : last;
     }
-    function getLastCodePoint(text2) {
-      if (text2.length === 0)
+    function getLastCodePoint(text) {
+      if (text.length === 0)
         return null;
-      const start = previousCodePointStart(text2, text2.length);
-      return text2.slice(start);
+      const start = previousCodePointStart(text, text.length);
+      return text.slice(start);
     }
-    function getFirstSignificantCodePoint(text2) {
-      for (const ch3 of text2) {
+    function getFirstSignificantCodePoint(text) {
+      for (const ch3 of text) {
         if (!combiningMarkRe.test(ch3))
           return ch3;
       }
       return null;
     }
-    function getLastSignificantCodePoint(text2, end = text2.length) {
+    function getLastSignificantCodePoint(text, end = text.length) {
       for (; end > 0; ) {
-        const start = previousCodePointStart(text2, end);
-        const ch3 = text2.slice(start, end);
+        const start = previousCodePointStart(text, end);
+        const ch3 = text.slice(start, end);
         if (!combiningMarkRe.test(ch3))
           return ch3;
         end = start;
@@ -5467,34 +4574,34 @@ function __mpStylesBundle() {
       const codePoint = ch3.codePointAt(0);
       return codePoint !== void 0 && isCodePointInRanges(codePoint, lineBreakNumericAffixRanges);
     }
-    function endsWithLineBreakNumericAffix(text2) {
-      const last = getLastSignificantCodePoint(text2);
+    function endsWithLineBreakNumericAffix(text) {
+      const last = getLastSignificantCodePoint(text);
       return last !== null && isLineBreakNumericAffix(last);
     }
-    function startsWithDecimalDigit(text2) {
-      const first = getFirstSignificantCodePoint(text2);
+    function startsWithDecimalDigit(text) {
+      const first = getFirstSignificantCodePoint(text);
       return first !== null && decimalDigitRe.test(first);
     }
-    function splitTrailingForwardStickyCluster(text2) {
-      let splitIndex = text2.length;
+    function splitTrailingForwardStickyCluster(text) {
+      let splitIndex = text.length;
       while (splitIndex > 0) {
-        const start = previousCodePointStart(text2, splitIndex);
-        const ch3 = text2.slice(start, splitIndex);
+        const start = previousCodePointStart(text, splitIndex);
+        const ch3 = text.slice(start, splitIndex);
         if (combiningMarkRe.test(ch3) || kinsokuEnd.has(ch3) || forwardStickyGlue.has(ch3)) {
           splitIndex = start;
           continue;
         }
         break;
       }
-      if (splitIndex <= 0 || splitIndex === text2.length)
+      if (splitIndex <= 0 || splitIndex === text.length)
         return null;
       return {
-        head: text2.slice(0, splitIndex),
-        tail: text2.slice(splitIndex)
+        head: text.slice(0, splitIndex),
+        tail: text.slice(splitIndex)
       };
     }
-    function getRepeatableSingleCharRunChar(text2, isWordLike, kind) {
-      return kind === "text" && !isWordLike && text2.length === 1 && text2 !== "-" && text2 !== "\u2014" ? text2 : null;
+    function getRepeatableSingleCharRunChar(text, isWordLike, kind) {
+      return kind === "text" && !isWordLike && text.length === 1 && text !== "-" && text !== "\u2014" ? text : null;
     }
     function hasArabicNoSpacePunctuation(containsArabic, lastCodePoint) {
       return containsArabic && lastCodePoint !== null && arabicNoSpaceTrailingPunctuation.has(lastCodePoint);
@@ -5512,11 +4619,11 @@ function __mpStylesBundle() {
       }
       return null;
     }
-    function endsWithClosingQuote(text2) {
-      let end = text2.length;
+    function endsWithClosingQuote(text) {
+      let end = text.length;
       while (end > 0) {
-        const start = previousCodePointStart(text2, end);
-        const ch3 = text2.slice(start, end);
+        const start = previousCodePointStart(text, end);
+        const ch3 = text.slice(start, end);
         if (closingQuoteChars.has(ch3))
           return true;
         if (!leftStickyPunctuation.has(ch3))
@@ -5599,13 +4706,13 @@ function __mpStylesBundle() {
       return kind === "space" || kind === "preserved-space" || kind === "zero-width-break" || kind === "hard-break";
     }
     function isUrlLikeRunStart(segmentation, index) {
-      const text2 = segmentation.texts[index];
-      if (text2.startsWith("www."))
+      const text = segmentation.texts[index];
+      if (text.startsWith("www."))
         return true;
-      return urlSchemeSegmentRe.test(text2) && index + 1 < segmentation.len && segmentation.kinds[index + 1] === "text" && segmentation.texts[index + 1] === "//";
+      return urlSchemeSegmentRe.test(text) && index + 1 < segmentation.len && segmentation.kinds[index + 1] === "text" && segmentation.texts[index + 1] === "//";
     }
-    function isUrlQueryBoundarySegment(text2) {
-      return text2.includes("?") && (text2.includes("://") || text2.startsWith("www."));
+    function isUrlQueryBoundarySegment(text) {
+      return text.includes("?") && (text.includes("://") || text.startsWith("www."));
     }
     function mergeUrlRuns(segmentation, normalized, profile) {
       const texts = [];
@@ -5614,12 +4721,12 @@ function __mpStylesBundle() {
       const starts = [];
       for (let i4 = 0; i4 < segmentation.len; i4++) {
         const start = segmentation.starts[i4];
-        let text2 = segmentation.texts[i4];
+        let text = segmentation.texts[i4];
         let wordLike = segmentation.isWordLike[i4];
         const kind = segmentation.kinds[i4];
         let queryStartOverride = -1;
         if (kind === "text" && isUrlLikeRunStart(segmentation, i4)) {
-          const urlParts = [text2];
+          const urlParts = [text];
           let j5 = i4 + 1;
           while (j5 < segmentation.len && !isTextRunBoundary(segmentation.kinds[j5]) && numericAffixBoundary(normalized, segmentation.starts[j5], profile) !== false) {
             if (queryStartOverride < 0 && isUrlLikeRunStart(segmentation, j5)) {
@@ -5632,14 +4739,14 @@ function __mpStylesBundle() {
             if (nextText.includes("?"))
               break;
           }
-          text2 = joinTextParts(urlParts);
+          text = joinTextParts(urlParts);
           i4 = j5 - 1;
         }
-        texts.push(text2);
+        texts.push(text);
         isWordLike.push(wordLike);
         kinds.push(kind);
         starts.push(start);
-        if (!isUrlQueryBoundarySegment(text2))
+        if (!isUrlQueryBoundarySegment(text))
           continue;
         const nextIndex = i4 + 1;
         if (nextIndex >= segmentation.len || isTextRunBoundary(segmentation.kinds[nextIndex])) {
@@ -5677,9 +4784,9 @@ function __mpStylesBundle() {
         return isAsciiWordInternalSymbolCode(code);
       return !noSpaceWordBreakAfterChars.has(ch3) && !emojiPresentationRe.test(ch3) && wordInternalSymbolRe.test(ch3);
     }
-    function isNoSpaceWordInternalSymbolSegment(text2) {
+    function isNoSpaceWordInternalSymbolSegment(text) {
       let sawSymbol = false;
-      for (const ch3 of text2) {
+      for (const ch3 of text) {
         if (combiningMarkRe.test(ch3))
           continue;
         if (!isNoSpaceWordInternalSymbol(ch3))
@@ -5688,10 +4795,10 @@ function __mpStylesBundle() {
       }
       return sawSymbol;
     }
-    function endsWithNoSpaceWordJoiner(text2) {
-      for (let end = text2.length; end > 0; ) {
-        const start = previousCodePointStart(text2, end);
-        const ch3 = text2.slice(start, end);
+    function endsWithNoSpaceWordJoiner(text) {
+      for (let end = text.length; end > 0; ) {
+        const start = previousCodePointStart(text, end);
+        const ch3 = text.slice(start, end);
         if (combiningMarkRe.test(ch3)) {
           end = start;
           continue;
@@ -5759,17 +4866,17 @@ function __mpStylesBundle() {
         return false;
       return (leftWordLike || leftSymbol || leftAffix) && (rightWordLike || rightSymbol);
     }
-    function segmentContainsDecimalDigit(text2) {
-      for (const ch3 of text2) {
+    function segmentContainsDecimalDigit(text) {
+      for (const ch3 of text) {
         if (decimalDigitRe.test(ch3))
           return true;
       }
       return false;
     }
-    function isNumericRunSegment(text2) {
-      if (text2.length === 0)
+    function isNumericRunSegment(text) {
+      if (text.length === 0)
         return false;
-      for (const ch3 of text2) {
+      for (const ch3 of text) {
         if (decimalDigitRe.test(ch3) || numericJoinerChars.has(ch3))
           continue;
         return false;
@@ -5781,9 +4888,9 @@ function __mpStylesBundle() {
       const isWordLike = [];
       const kinds = [];
       const starts = [];
-      function pushNumericRun(text2, start) {
-        if (text2.includes("-")) {
-          const parts = text2.split("-");
+      function pushNumericRun(text, start) {
+        if (text.includes("-")) {
+          const parts = text.split("-");
           let shouldSplit = parts.length > 1;
           for (let i4 = 0; i4 < parts.length; i4++) {
             const part = parts[i4];
@@ -5807,16 +4914,16 @@ function __mpStylesBundle() {
             return;
           }
         }
-        texts.push(text2);
+        texts.push(text);
         isWordLike.push(true);
         kinds.push("text");
         starts.push(start);
       }
       for (let i4 = 0; i4 < segmentation.len; i4++) {
-        const text2 = segmentation.texts[i4];
+        const text = segmentation.texts[i4];
         const kind = segmentation.kinds[i4];
-        if (kind === "text" && isNumericRunSegment(text2) && segmentContainsDecimalDigit(text2)) {
-          const mergedParts = [text2];
+        if (kind === "text" && isNumericRunSegment(text) && segmentContainsDecimalDigit(text)) {
+          const mergedParts = [text];
           let j4 = i4 + 1;
           while (j4 < segmentation.len && segmentation.kinds[j4] === "text" && isNumericRunSegment(segmentation.texts[j4]) && numericAffixBoundary(normalized, segmentation.starts[j4], profile) !== false) {
             mergedParts.push(segmentation.texts[j4]);
@@ -5826,7 +4933,7 @@ function __mpStylesBundle() {
           i4 = j4 - 1;
           continue;
         }
-        texts.push(text2);
+        texts.push(text);
         isWordLike.push(segmentation.isWordLike[i4]);
         kinds.push(kind);
         starts.push(segmentation.starts[i4]);
@@ -5846,11 +4953,11 @@ function __mpStylesBundle() {
       const starts = [];
       let i4 = 0;
       while (i4 < segmentation.len) {
-        const text2 = segmentation.texts[i4];
+        const text = segmentation.texts[i4];
         const kind = segmentation.kinds[i4];
         const wordLike = segmentation.isWordLike[i4];
         if (kind === "text") {
-          const mergedParts = [text2];
+          const mergedParts = [text];
           let j4 = i4 + 1;
           let mergedWordLike = wordLike;
           while (j4 < segmentation.len && segmentation.kinds[j4] === "text" && (numericAffixBoundary(normalized, segmentation.starts[j4], profile) ?? canJoinNoSpaceWordBoundary(segmentation.texts[j4 - 1], segmentation.isWordLike[j4 - 1], segmentation.texts[j4], segmentation.isWordLike[j4], profile))) {
@@ -5868,7 +4975,7 @@ function __mpStylesBundle() {
             continue;
           }
         }
-        texts.push(text2);
+        texts.push(text);
         isWordLike.push(wordLike);
         kinds.push(kind);
         starts.push(segmentation.starts[i4]);
@@ -6058,14 +5165,14 @@ function __mpStylesBundle() {
       let nextLiveIndex = -1;
       let forwardStickyPrefixParts = null;
       for (let i4 = mergedLen - 1; i4 >= 0; i4--) {
-        const text2 = mergedTexts[i4];
-        if (text2.length === 0)
+        const text = mergedTexts[i4];
+        if (text.length === 0)
           continue;
         const nextText = forwardStickyPrefixParts?.at(-1) ?? (nextLiveIndex >= 0 ? mergedTexts[nextLiveIndex] : null);
-        if (mergedKinds[i4] === "text" && !mergedWordLike[i4] && nextText !== null && mergedKinds[nextLiveIndex] === "text" && ((numericAffixBoundary(normalized, mergedStarts[i4] + text2.length, profile) ?? (isForwardStickyClusterSegment(text2) && openingPunctuationJoinsPrevious(text2, nextText, profile) !== false)) || text2 === "-" && startsWithDecimalDigit(nextText))) {
+        if (mergedKinds[i4] === "text" && !mergedWordLike[i4] && nextText !== null && mergedKinds[nextLiveIndex] === "text" && ((numericAffixBoundary(normalized, mergedStarts[i4] + text.length, profile) ?? (isForwardStickyClusterSegment(text) && openingPunctuationJoinsPrevious(text, nextText, profile) !== false)) || text === "-" && startsWithDecimalDigit(nextText))) {
           if (forwardStickyPrefixParts === null)
             forwardStickyPrefixParts = [];
-          forwardStickyPrefixParts.push(text2);
+          forwardStickyPrefixParts.push(text);
           mergedStarts[nextLiveIndex] = mergedStarts[i4];
           mergedTexts[i4] = "";
           continue;
@@ -6081,11 +5188,11 @@ function __mpStylesBundle() {
       }
       let compactLen = 0;
       for (let read2 = 0; read2 < mergedLen; read2++) {
-        const text2 = mergedTexts[read2];
-        if (text2.length === 0)
+        const text = mergedTexts[read2];
+        if (text.length === 0)
           continue;
         if (compactLen !== read2) {
-          mergedTexts[compactLen] = text2;
+          mergedTexts[compactLen] = text;
           mergedWordLike[compactLen] = mergedWordLike[read2];
           mergedKinds[compactLen] = mergedKinds[read2];
           mergedStarts[compactLen] = mergedStarts[read2];
@@ -6164,7 +5271,7 @@ function __mpStylesBundle() {
         groupContainsCJK = false;
       }
       for (let i4 = 0; i4 < segmentation.len; i4++) {
-        const text2 = segmentation.texts[i4];
+        const text = segmentation.texts[i4];
         const kind = segmentation.kinds[i4];
         if (kind === "text") {
           if (groupStart >= 0 && (!canContinueKeepAllTextRun(segmentation.texts[i4 - 1], profile.breakKeepAllAfterPunctuation) || numericAffixBoundary(normalized, segmentation.starts[i4], profile) === false)) {
@@ -6172,11 +5279,11 @@ function __mpStylesBundle() {
           }
           if (groupStart < 0)
             groupStart = i4;
-          groupContainsCJK = groupContainsCJK || isCJK2(text2);
+          groupContainsCJK = groupContainsCJK || isCJK2(text);
           continue;
         }
         flushGroup(i4);
-        texts.push(text2);
+        texts.push(text);
         isWordLike.push(segmentation.isWordLike[i4]);
         kinds.push(kind);
         starts.push(segmentation.starts[i4]);
@@ -6190,19 +5297,19 @@ function __mpStylesBundle() {
         starts
       };
     }
-    function isNumericHyphen(text2, index) {
-      const next = text2.charCodeAt(index + 1);
+    function isNumericHyphen(text, index) {
+      const next = text.charCodeAt(index + 1);
       if (next < 128) {
         if (next < 48 || next > 57)
           return false;
       } else {
-        const codePoint = text2.codePointAt(index + 1);
+        const codePoint = text.codePointAt(index + 1);
         if (codePoint === void 0 || !decimalDigitRe.test(String.fromCodePoint(codePoint)))
           return false;
       }
       for (let end = index; end > 0; ) {
-        const start = previousCodePointStart(text2, end);
-        const previous = text2.slice(start, end);
+        const start = previousCodePointStart(text, end);
+        const previous = text.slice(start, end);
         if (!combiningMarkRe.test(previous))
           return isCJK2(previous) || !/[\p{L}\p{N}]/u.test(previous);
         end = start;
@@ -6320,38 +5427,38 @@ function __mpStylesBundle() {
       flushGroup(units.length);
       return merged;
     }
-    function getCjkTextUnits(text2, profile, wordBreak) {
-      const units = buildBaseCjkUnits(text2, profile);
-      return wordBreak === "keep-all" ? mergeKeepAllTextUnits(text2, units, profile) : units;
+    function getCjkTextUnits(text, profile, wordBreak) {
+      const units = buildBaseCjkUnits(text, profile);
+      return wordBreak === "keep-all" ? mergeKeepAllTextUnits(text, units, profile) : units;
     }
     function isPreferredBreakGrapheme(grapheme) {
       return grapheme === "-" || grapheme === "\u058A" || grapheme === "\u2010" || grapheme === "\u2012" || grapheme === "\u2013" || grapheme === "\u2014";
     }
-    function isIndependentSymbolRun(text2) {
-      if (text2.length === 0 || new RegExp("\\p{Cf}", "u").test(text2))
+    function isIndependentSymbolRun(text) {
+      if (text.length === 0 || new RegExp("\\p{Cf}", "u").test(text))
         return false;
-      for (const { segment: segment2 } of getSharedGraphemeSegmenter().segment(text2)) {
+      for (const { segment: segment2 } of getSharedGraphemeSegmenter().segment(text)) {
         const base = String.fromCodePoint(segment2.codePointAt(0));
         if (!/[\p{P}\p{S}]/u.test(base) || emojiPresentationRe.test(base) || segment2.includes("\uFE0F") || new RegExp("\\p{Emoji_Modifier}", "u").test(base))
           return false;
       }
       return true;
     }
-    function getBreakablePreferredBreaks(text2) {
-      if (!/[-\u058A\u2010\u2012\u2013\u2014]/u.test(text2))
+    function getBreakablePreferredBreaks(text) {
+      if (!/[-\u058A\u2010\u2012\u2013\u2014]/u.test(text))
         return null;
       const breaks = [];
       let graphemeIndex = 0;
-      for (const gs4 of getSharedGraphemeSegmenter().segment(text2)) {
+      for (const gs4 of getSharedGraphemeSegmenter().segment(text)) {
         graphemeIndex++;
-        const numericSign = gs4.segment === "-" && isNumericHyphen(text2, gs4.index);
+        const numericSign = gs4.segment === "-" && isNumericHyphen(text, gs4.index);
         if (isPreferredBreakGrapheme(gs4.segment) && !numericSign)
           breaks.push(graphemeIndex);
       }
       return breaks.length === 0 ? null : breaks;
     }
-    function analyzeText(text2, profile, whiteSpace = "normal", wordBreak = "normal") {
-      const normalized = whiteSpace === "pre-wrap" ? normalizeWhitespacePreWrap(text2) : normalizeWhitespaceNormal(text2);
+    function analyzeText(text, profile, whiteSpace = "normal", wordBreak = "normal") {
+      const normalized = whiteSpace === "pre-wrap" ? normalizeWhitespacePreWrap(text) : normalizeWhitespaceNormal(text);
       if (normalized.length === 0) {
         return {
           normalized,
@@ -6666,8 +5773,8 @@ function __mpStylesBundle() {
     function isEmojiGrapheme(g4) {
       return emojiPresentationRe2.test(g4) || g4.includes("\uFE0F");
     }
-    function textMayContainEmoji(text2) {
-      return maybeEmojiRe.test(text2);
+    function textMayContainEmoji(text) {
+      return maybeEmojiRe.test(text);
     }
     function getEmojiCorrection(font) {
       let correction = emojiCorrectionCache.get(font);
@@ -6695,14 +5802,14 @@ function __mpStylesBundle() {
       emojiCorrectionCache.set(font, correction);
       return correction;
     }
-    function countEmojiGraphemes(text2) {
-      let count2 = 0;
+    function countEmojiGraphemes(text) {
+      let count = 0;
       const graphemeSegmenter6 = getSharedGraphemeSegmenter();
-      for (const g4 of graphemeSegmenter6.segment(text2)) {
+      for (const g4 of graphemeSegmenter6.segment(text)) {
         if (isEmojiGrapheme(g4.segment))
-          count2++;
+          count++;
       }
-      return count2;
+      return count;
     }
     function getEmojiCount(seg, metrics) {
       if (metrics.emojiCount === void 0) {
@@ -7441,22 +6548,22 @@ function __mpStylesBundle() {
       return cache2;
     }
     function buildLineTextFromRange(prepared, cache2, startSegmentIndex, startGraphemeIndex, endSegmentIndex, endGraphemeIndex) {
-      let text2 = "";
+      let text = "";
       for (let i4 = startSegmentIndex; i4 < endSegmentIndex; i4++) {
         if (prepared.kinds[i4] === "soft-hyphen" || prepared.kinds[i4] === "hard-break")
           continue;
         if (i4 === startSegmentIndex && startGraphemeIndex > 0) {
           const offsets = getSegmentGraphemeOffsets(i4, prepared.segments, cache2);
-          text2 += prepared.segments[i4].slice(offsets[startGraphemeIndex]);
+          text += prepared.segments[i4].slice(offsets[startGraphemeIndex]);
         } else {
-          text2 += prepared.segments[i4];
+          text += prepared.segments[i4];
         }
       }
       if (endGraphemeIndex > 0) {
         const offsets = getSegmentGraphemeOffsets(endSegmentIndex, prepared.segments, cache2);
-        text2 += prepared.segments[endSegmentIndex].slice(offsets[startSegmentIndex === endSegmentIndex ? startGraphemeIndex : 0], offsets[endGraphemeIndex]);
+        text += prepared.segments[endSegmentIndex].slice(offsets[startSegmentIndex === endSegmentIndex ? startGraphemeIndex : 0], offsets[endGraphemeIndex]);
       }
-      return isDiscretionaryLineEnd(prepared.kinds, endSegmentIndex, endGraphemeIndex) ? text2 + "-" : text2;
+      return isDiscretionaryLineEnd(prepared.kinds, endSegmentIndex, endGraphemeIndex) ? text + "-" : text;
     }
     function clearLineTextCaches() {
       sharedLineTextCaches = /* @__PURE__ */ new WeakMap();
@@ -7506,17 +6613,17 @@ function __mpStylesBundle() {
         chunks: []
       };
     }
-    function countRenderedSpacingGraphemes(text2, kind) {
+    function countRenderedSpacingGraphemes(text, kind) {
       if (kind === "zero-width-break" || kind === "soft-hyphen" || kind === "hard-break") {
         return 0;
       }
       if (kind === "tab")
         return 1;
-      let count2 = 0;
+      let count = 0;
       const graphemeSegmenter6 = getSharedGraphemeSegmenter();
-      for (const _4 of graphemeSegmenter6.segment(text2))
-        count2++;
-      return count2;
+      for (const _4 of graphemeSegmenter6.segment(text))
+        count++;
+      return count;
     }
     function addInternalLetterSpacing(width, graphemeCount, letterSpacing) {
       return graphemeCount > 1 ? width + (graphemeCount - 1) * letterSpacing : width;
@@ -7542,7 +6649,7 @@ function __mpStylesBundle() {
       const segments = includeSegments ? [] : null;
       const chunks = [];
       let chunkStartSegmentIndex = 0;
-      function pushMeasuredSegment(text2, width, lineEndFitAdvance, lineEndPaintAdvance, kind, start, breakableFitAdvance, breakablePreferredBreak, spacingGraphemeCount) {
+      function pushMeasuredSegment(text, width, lineEndFitAdvance, lineEndPaintAdvance, kind, start, breakableFitAdvance, breakablePreferredBreak, spacingGraphemeCount) {
         if (kind !== "text" && kind !== "space" && kind !== "zero-width-break") {
           simpleLineWalkFastPath = false;
         }
@@ -7556,29 +6663,29 @@ function __mpStylesBundle() {
         if (hasLetterSpacing)
           spacingGraphemeCounts.push(spacingGraphemeCount);
         if (segments !== null)
-          segments.push(text2);
+          segments.push(text);
       }
-      function pushMeasuredTextSegment(text2, textMetrics, kind, start, allowOverflowBreaks) {
-        const spacingGraphemeCount = hasLetterSpacing ? countRenderedSpacingGraphemes(text2, kind) : 0;
-        const width = addInternalLetterSpacing(getCorrectedSegmentWidth(text2, textMetrics, emojiCorrection), spacingGraphemeCount, letterSpacing);
+      function pushMeasuredTextSegment(text, textMetrics, kind, start, allowOverflowBreaks) {
+        const spacingGraphemeCount = hasLetterSpacing ? countRenderedSpacingGraphemes(text, kind) : 0;
+        const width = addInternalLetterSpacing(getCorrectedSegmentWidth(text, textMetrics, emojiCorrection), spacingGraphemeCount, letterSpacing);
         const baseLineEndFitAdvance = kind === "space" || kind === "preserved-space" || kind === "zero-width-break" ? 0 : width;
         const lineEndFitAdvance = baseLineEndFitAdvance === 0 ? 0 : baseLineEndFitAdvance + (spacingGraphemeCount > 0 ? letterSpacing : 0);
         const lineEndPaintAdvance = kind === "space" || kind === "zero-width-break" ? 0 : width;
-        if (allowOverflowBreaks && text2.length > 1) {
+        if (allowOverflowBreaks && text.length > 1) {
           let fitMode = "sum-graphemes";
           if (letterSpacing !== 0) {
             fitMode = "segment-prefixes";
-          } else if (isNumericRunSegment(text2)) {
+          } else if (isNumericRunSegment(text)) {
             fitMode = "pair-context";
           } else if (engineProfile.preferPrefixWidthsForBreakableRuns) {
             fitMode = "segment-prefixes";
           }
-          const fitAdvances = getSegmentBreakableFitAdvances(text2, textMetrics, cache2, emojiCorrection, fitMode);
-          const preferredBreaks = fitAdvances === null || wordBreak === "keep-all" ? null : getBreakablePreferredBreaks(text2);
-          pushMeasuredSegment(text2, width, lineEndFitAdvance, lineEndPaintAdvance, kind, start, fitAdvances, preferredBreaks, spacingGraphemeCount);
+          const fitAdvances = getSegmentBreakableFitAdvances(text, textMetrics, cache2, emojiCorrection, fitMode);
+          const preferredBreaks = fitAdvances === null || wordBreak === "keep-all" ? null : getBreakablePreferredBreaks(text);
+          pushMeasuredSegment(text, width, lineEndFitAdvance, lineEndPaintAdvance, kind, start, fitAdvances, preferredBreaks, spacingGraphemeCount);
           return;
         }
-        pushMeasuredSegment(text2, width, lineEndFitAdvance, lineEndPaintAdvance, kind, start, null, null, spacingGraphemeCount);
+        pushMeasuredSegment(text, width, lineEndFitAdvance, lineEndPaintAdvance, kind, start, null, null, spacingGraphemeCount);
       }
       for (let mi3 = 0; mi3 < analysis.len; mi3++) {
         const segText = analysis.texts[mi3];
@@ -7656,14 +6763,14 @@ function __mpStylesBundle() {
         chunks
       };
     }
-    function prepareInternal(text2, font, includeSegments, options) {
+    function prepareInternal(text, font, includeSegments, options) {
       const wordBreak = options?.wordBreak ?? "normal";
       const letterSpacing = options?.letterSpacing ?? 0;
-      const analysis = analyzeText(text2, getEngineProfile(), options?.whiteSpace, wordBreak);
+      const analysis = analyzeText(text, getEngineProfile(), options?.whiteSpace, wordBreak);
       return measureAnalysis(analysis, font, includeSegments, wordBreak, letterSpacing);
     }
-    function prepareWithSegments(text2, font, options) {
-      return prepareInternal(text2, font, true, options);
+    function prepareWithSegments(text, font, options) {
+      return prepareInternal(text, font, true, options);
     }
     function getInternalPrepared(prepared) {
       return prepared;
@@ -7870,7 +6977,7 @@ function __mpStylesBundle() {
         init_cappellaReveal();
         init_textMeasureCache();
         measureBubbleText = ({
-          text: text2,
+          text,
           theme,
           fontSize,
           lineHeightPx,
@@ -7879,7 +6986,7 @@ function __mpStylesBundle() {
           paddingY
         }) => {
           const bubbleBorderWidth = 1;
-          const safeText = text2 || " ";
+          const safeText = text || " ";
           const prepared = prepareWithSegments(
             safeText,
             `${resolveThemeFontWeight(theme, CAPPELLA_BUBBLE_FONT_WEIGHT)} ${fontSize}px ${resolveThemeFontStack(theme)}`,
@@ -8080,11 +7187,11 @@ function __mpStylesBundle() {
             textColor: theme.primaryColor
           };
         };
-        formatTimestamp = (seconds2) => {
-          if (!Number.isFinite(seconds2) || seconds2 < 0) {
+        formatTimestamp = (seconds) => {
+          if (!Number.isFinite(seconds) || seconds < 0) {
             return "0:00";
           }
-          const totalSeconds = Math.max(0, Math.floor(seconds2));
+          const totalSeconds = Math.max(0, Math.floor(seconds));
           const minutes = Math.floor(totalSeconds / 60);
           const remainingSeconds = totalSeconds % 60;
           return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
@@ -9062,35 +8169,35 @@ function __mpStylesBundle() {
     });
   
     // folia/src/utils/lyrics/sentenceLayout.ts
-    function findRegexMatch(regex, text2, fromIndex = 0) {
+    function findRegexMatch(regex, text, fromIndex = 0) {
       regex.lastIndex = fromIndex;
-      const match = regex.exec(text2);
+      const match = regex.exec(text);
       return match ? { start: match.index, end: match.index + match[0].length } : null;
     }
-    function findStringMatch(str, text2, fromIndex = 0) {
-      const idx = text2.indexOf(str, fromIndex);
+    function findStringMatch(str, text, fromIndex = 0) {
+      const idx = text.indexOf(str, fromIndex);
       return idx === -1 ? null : { start: idx, end: idx + str.length };
     }
     var CJK_REGEX3, hasCjkText2, SentenceLayout;
     var init_sentenceLayout = __esm({
       "folia/src/utils/lyrics/sentenceLayout.ts"() {
         CJK_REGEX3 = /[\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/;
-        hasCjkText2 = (text2) => CJK_REGEX3.test(text2);
+        hasCjkText2 = (text) => CJK_REGEX3.test(text);
         SentenceLayout = class _SentenceLayout {
           text;
           words = [];
           startTime = 0;
           endTime = 0;
           isSemantic = true;
-          constructor(text2) {
-            this.text = text2;
+          constructor(text) {
+            this.text = text;
           }
-          static splitIntoSentences(text2, targetCount, timeSeed) {
+          static splitIntoSentences(text, targetCount, timeSeed) {
             if (targetCount <= 1 && targetCount >= 0) {
-              return [new _SentenceLayout(text2)];
+              return [new _SentenceLayout(text)];
             }
             const maxLevel = targetCount === -1 ? 1 : targetCount === -2 ? 2 : targetCount === -3 ? 3 : targetCount === -4 ? 4 : targetCount === -5 ? 5 : 5;
-            let sentences = [text2];
+            let sentences = [text];
             for (let level = 1; level <= maxLevel; level++) {
               if (sentences.length >= Math.abs(targetCount) && targetCount > 0) {
                 break;
@@ -9110,27 +8217,27 @@ function __mpStylesBundle() {
             }
             return result;
           }
-          static splitByLevel(text2, level) {
+          static splitByLevel(text, level) {
             switch (level) {
               case 1:
-                return _SentenceLayout.splitByPunctuation(text2);
+                return _SentenceLayout.splitByPunctuation(text);
               case 2:
-                return _SentenceLayout.splitByBracketsQuotes(text2);
+                return _SentenceLayout.splitByBracketsQuotes(text);
               case 3:
-                return _SentenceLayout.splitByWesternWords(text2);
+                return _SentenceLayout.splitByWesternWords(text);
               case 4:
-                return _SentenceLayout.splitCJKBySpace(text2);
+                return _SentenceLayout.splitCJKBySpace(text);
               case 5:
-                return _SentenceLayout.splitBySpecialChars(text2);
+                return _SentenceLayout.splitBySpecialChars(text);
               default:
-                return [text2];
+                return [text];
             }
           }
-          static splitByPunctuation(text2) {
+          static splitByPunctuation(text) {
             const allPunctRegex = /[，。；！？、…·\.\,\;\!\?]+/g;
-            const matches = [...text2.matchAll(allPunctRegex)];
+            const matches = [...text.matchAll(allPunctRegex)];
             if (matches.length === 0) {
-              return [text2];
+              return [text];
             }
             const result = [];
             let lastIndex = 0;
@@ -9138,12 +8245,12 @@ function __mpStylesBundle() {
               const punctStart = match.index;
               const punctEnd = punctStart + match[0].length;
               let trailingSpaces = "";
-              const afterPunct = text2.slice(punctEnd);
+              const afterPunct = text.slice(punctEnd);
               const spaceMatch = afterPunct.match(/^\s+/);
               if (spaceMatch) {
                 trailingSpaces = spaceMatch[0];
               }
-              const beforePunct = text2.slice(lastIndex, punctStart);
+              const beforePunct = text.slice(lastIndex, punctStart);
               const punctWithSpaces = match[0] + trailingSpaces;
               if (beforePunct.length > 0) {
                 result.push(beforePunct + punctWithSpaces);
@@ -9154,20 +8261,20 @@ function __mpStylesBundle() {
               }
               lastIndex = punctEnd + trailingSpaces.length;
             }
-            if (lastIndex < text2.length) {
-              result.push(text2.slice(lastIndex));
+            if (lastIndex < text.length) {
+              result.push(text.slice(lastIndex));
             }
             return result.filter((r4) => r4.length > 0);
           }
-          static splitByWesternWords(text2) {
-            if (!hasCjkText2(text2)) {
-              return [text2];
+          static splitByWesternWords(text) {
+            if (!hasCjkText2(text)) {
+              return [text];
             }
             const westernBlockRegex = /[a-zA-Z0-9]+(?:[a-zA-Z0-9'\-]*[a-zA-Z0-9]+)?(?:\s+[a-zA-Z0-9]+(?:[a-zA-Z0-9'\-]*[a-zA-Z0-9]+)?)+[.,;:!?。，；：！？]?\s*/g;
             _SentenceLayout.charCountCache.clear();
             let hasMultipleWordBlock = false;
             let match;
-            while ((match = westernBlockRegex.exec(text2)) !== null) {
+            while ((match = westernBlockRegex.exec(text)) !== null) {
               const wordCount = match[0].match(/[a-zA-Z0-9]+/g)?.length || 0;
               if (wordCount > 1) {
                 hasMultipleWordBlock = true;
@@ -9175,16 +8282,16 @@ function __mpStylesBundle() {
               }
             }
             if (!hasMultipleWordBlock) {
-              return [text2];
+              return [text];
             }
             westernBlockRegex.lastIndex = 0;
             const parts = [];
             let lastIndex = 0;
-            while ((match = westernBlockRegex.exec(text2)) !== null) {
+            while ((match = westernBlockRegex.exec(text)) !== null) {
               const blockStart = match.index;
               const blockEnd = blockStart + match[0].length;
-              const beforeBlock = text2.slice(lastIndex, blockStart);
-              if (_SentenceLayout.shouldSkipBoundary(text2, beforeBlock, blockStart)) {
+              const beforeBlock = text.slice(lastIndex, blockStart);
+              if (_SentenceLayout.shouldSkipBoundary(text, beforeBlock, blockStart)) {
                 parts.push(beforeBlock + match[0]);
               } else if (blockStart > lastIndex) {
                 parts.push(beforeBlock);
@@ -9194,21 +8301,21 @@ function __mpStylesBundle() {
               }
               lastIndex = blockEnd;
             }
-            if (lastIndex < text2.length) {
-              parts.push(text2.slice(lastIndex));
+            if (lastIndex < text.length) {
+              parts.push(text.slice(lastIndex));
             }
-            return parts.length > 1 ? parts : [text2];
+            return parts.length > 1 ? parts : [text];
           }
           static charCountCache = /* @__PURE__ */ new Map();
-          static getGlobalCount(text2, char) {
-            const key = `${text2.length}:${char}`;
+          static getGlobalCount(text, char) {
+            const key = `${text.length}:${char}`;
             if (_SentenceLayout.charCountCache.has(key)) {
               return _SentenceLayout.charCountCache.get(key);
             }
             const escaped = char.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const count2 = (text2.match(new RegExp(escaped, "g")) || []).length;
-            _SentenceLayout.charCountCache.set(key, count2);
-            return count2;
+            const count = (text.match(new RegExp(escaped, "g")) || []).length;
+            _SentenceLayout.charCountCache.set(key, count);
+            return count;
           }
           static shouldSkipBoundary(fullText, beforeBlock, _boundaryPos) {
             if (beforeBlock.length === 0) return false;
@@ -9219,17 +8326,17 @@ function __mpStylesBundle() {
             }
             return false;
           }
-          static splitWesternPhrase(text2) {
-            if (!hasCjkText2(text2) && text2.length > 0) {
+          static splitWesternPhrase(text) {
+            if (!hasCjkText2(text) && text.length > 0) {
               const splitRegex = /(?<=\w[.,;:!?。，；：！？])(?=\s+\w)/;
-              const parts = text2.split(splitRegex);
+              const parts = text.split(splitRegex);
               if (parts.length > 1) {
                 return parts.filter((p4) => p4.length > 0);
               }
             }
-            return [text2];
+            return [text];
           }
-          static splitByBracketsQuotes(text2) {
+          static splitByBracketsQuotes(text) {
             const allPairedSymbols = [
               { open: /「/, close: /」/ },
               { open: /『/, close: /』/ },
@@ -9243,17 +8350,17 @@ function __mpStylesBundle() {
               { openStr: '"', closeStr: '"' },
               { openStr: "'", closeStr: "'" }
             ];
-            const result = _SentenceLayout.extractOutermostPairs(text2, allPairedSymbols);
-            return result.length > 1 ? result : [text2];
+            const result = _SentenceLayout.extractOutermostPairs(text, allPairedSymbols);
+            return result.length > 1 ? result : [text];
           }
-          static extractOutermostPairs(text2, defs) {
-            const best = _SentenceLayout.findOutermostPair(text2, defs);
+          static extractOutermostPairs(text, defs) {
+            const best = _SentenceLayout.findOutermostPair(text, defs);
             if (!best) {
-              return [text2];
+              return [text];
             }
-            const before = text2.slice(0, best.openStart);
-            const pairedContent = text2.slice(best.openStart, best.closeEnd);
-            const remainder = text2.slice(best.closeEnd);
+            const before = text.slice(0, best.openStart);
+            const pairedContent = text.slice(best.openStart, best.closeEnd);
+            const remainder = text.slice(best.closeEnd);
             const result = [];
             if (before.length > 0) {
               result.push(..._SentenceLayout.extractOutermostPairs(before, defs));
@@ -9264,13 +8371,13 @@ function __mpStylesBundle() {
             }
             return result.filter((p4) => p4.length > 0);
           }
-          static findOutermostPair(text2, defs) {
+          static findOutermostPair(text, defs) {
             let best = null;
             for (const def of defs) {
-              const openMatch = def.openStr !== void 0 ? findStringMatch(def.openStr, text2) : findRegexMatch(def.open, text2);
+              const openMatch = def.openStr !== void 0 ? findStringMatch(def.openStr, text) : findRegexMatch(def.open, text);
               if (!openMatch) continue;
               const searchFrom = openMatch.end;
-              const closeMatch = def.closeStr !== void 0 ? findStringMatch(def.closeStr, text2, searchFrom) : findRegexMatch(def.close, text2, searchFrom);
+              const closeMatch = def.closeStr !== void 0 ? findStringMatch(def.closeStr, text, searchFrom) : findRegexMatch(def.close, text, searchFrom);
               if (!closeMatch) continue;
               const candidate = {
                 openStart: openMatch.start,
@@ -9286,15 +8393,15 @@ function __mpStylesBundle() {
             }
             return best;
           }
-          static splitCJKBySpace(text2) {
-            if (!hasCjkText2(text2)) {
-              return [text2];
+          static splitCJKBySpace(text) {
+            if (!hasCjkText2(text)) {
+              return [text];
             }
             const segments = [];
             let currentSegment = "";
             let inCjkBlock = false;
-            for (let i4 = 0; i4 < text2.length; i4++) {
-              const char = text2[i4];
+            for (let i4 = 0; i4 < text.length; i4++) {
+              const char = text[i4];
               const isCJK5 = CJK_REGEX3.test(char);
               const isWestern = /[a-zA-Z0-9]/.test(char);
               const isSpace = /\s/.test(char);
@@ -9340,20 +8447,20 @@ function __mpStylesBundle() {
                 segments.push(currentSegment);
               }
             }
-            return segments.length > 1 ? segments : [text2];
+            return segments.length > 1 ? segments : [text];
           }
-          static splitBySpecialChars(text2) {
+          static splitBySpecialChars(text) {
             const specialCharRegex = /[：:\/／\\|｜~～]+/;
-            const parts = text2.split(specialCharRegex);
+            const parts = text.split(specialCharRegex);
             if (parts.filter((part) => part.length > 0).length <= 1) {
-              return [text2];
+              return [text];
             }
             const result = [];
             let lastIndex = 0;
             for (const part of parts) {
-              const index = text2.indexOf(part, lastIndex);
+              const index = text.indexOf(part, lastIndex);
               if (index > lastIndex) {
-                const specialChar = text2.slice(lastIndex, index);
+                const specialChar = text.slice(lastIndex, index);
                 if (result.length > 0) {
                   result[result.length - 1] += specialChar;
                 } else {
@@ -9367,8 +8474,8 @@ function __mpStylesBundle() {
                 lastIndex = index;
               }
             }
-            if (lastIndex < text2.length) {
-              const tail = text2.slice(lastIndex);
+            if (lastIndex < text.length) {
+              const tail = text.slice(lastIndex);
               if (tail && result.length > 0) {
                 result[result.length - 1] += tail;
               } else if (tail) {
@@ -9628,10 +8735,10 @@ function __mpStylesBundle() {
           if (afterElapsed >= afterglowRamp) return 0.25;
           return 0.25 * (afterElapsed / afterglowRamp);
         };
-        measureAtSize = (text2, pxSize, fontSpec2) => {
-          const prepared = prepareWithSegments(text2, fontSpec2);
+        measureAtSize = (text, pxSize, fontSpec2) => {
+          const prepared = prepareWithSegments(text, fontSpec2);
           const layout = layoutWithLines(prepared, 99999, pxSize * 1.4);
-          return layout.lines[0]?.width ?? text2.length * pxSize * 0.6;
+          return layout.lines[0]?.width ?? text.length * pxSize * 0.6;
         };
         seededRandom = (seed, offset) => {
           const x4 = Math.sin(seed * 1e3 + offset) * 1e4;
@@ -9666,16 +8773,16 @@ function __mpStylesBundle() {
             finalTiltIndex = candidates[Math.floor(seededRandom(lineSeed, 200) * candidates.length)];
           }
           let offsetAccum = 0;
-          const segments = mergedSegments.map((text2, i4) => {
-            const trimmed = text2.trimStart().trimEnd();
-            const leadingSpaces = text2.length - text2.trimStart().length;
+          const segments = mergedSegments.map((text, i4) => {
+            const trimmed = text.trimStart().trimEnd();
+            const leadingSpaces = text.length - text.trimStart().length;
             const seg = {
               text: trimmed,
               isTilt: i4 === finalTiltIndex,
               isShortLastLine: false,
               charOffset: offsetAccum + leadingSpaces
             };
-            offsetAccum += text2.length;
+            offsetAccum += text.length;
             return seg;
           });
           let scaleMultiplier = 1;
@@ -10074,7 +9181,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/partita/partitaLayout.ts
-    var EMPTY_PARTITA_LAYOUT, PARTITA_LAYOUT_CACHE_LIMIT, PARTITA_WORD_LAYOUT_STYLE, PARTITA_PREHEAT_WINDOW, graphemeSegmenter2, splitGraphemes, clamp4, clampPartitaStagger2, resolvePartitaTuning, buildPartitaWordConfigs, getActiveColor, buildSequentialColumns, buildPartitaLayoutCacheKey, getOrBuildPartitaLayout;
+    var EMPTY_PARTITA_LAYOUT, PARTITA_LAYOUT_CACHE_LIMIT, PARTITA_WORD_LAYOUT_STYLE, PARTITA_PREHEAT_WINDOW, graphemeSegmenter2, splitGraphemes, clamp3, clampPartitaStagger, resolvePartitaTuning, buildPartitaWordConfigs, getActiveColor, buildSequentialColumns, buildPartitaLayoutCacheKey, getOrBuildPartitaLayout;
     var init_partitaLayout = __esm({
       "folia/src/components/visualizer/partita/partitaLayout.ts"() {
         init_types();
@@ -10099,18 +9206,18 @@ function __mpStylesBundle() {
           maxLead: 1.2
         };
         graphemeSegmenter2 = typeof Intl !== "undefined" ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
-        splitGraphemes = (text2) => {
-          if (!text2) return [];
+        splitGraphemes = (text) => {
+          if (!text) return [];
           if (graphemeSegmenter2) {
-            return Array.from(graphemeSegmenter2.segment(text2), ({ segment: segment2 }) => segment2);
+            return Array.from(graphemeSegmenter2.segment(text), ({ segment: segment2 }) => segment2);
           }
-          return Array.from(text2);
+          return Array.from(text);
         };
-        clamp4 = (value, min, max) => Math.max(min, Math.min(max, value));
-        clampPartitaStagger2 = (value, fallback) => Number.isFinite(value) ? clamp4(value, 0, 180) : fallback;
+        clamp3 = (value, min, max) => Math.max(min, Math.min(max, value));
+        clampPartitaStagger = (value, fallback) => Number.isFinite(value) ? clamp3(value, 0, 180) : fallback;
         resolvePartitaTuning = (tuning) => {
-          const rawMin = clampPartitaStagger2(tuning?.staggerMin ?? DEFAULT_PARTITA_TUNING.staggerMin, DEFAULT_PARTITA_TUNING.staggerMin);
-          const rawMax = clampPartitaStagger2(tuning?.staggerMax ?? DEFAULT_PARTITA_TUNING.staggerMax, DEFAULT_PARTITA_TUNING.staggerMax);
+          const rawMin = clampPartitaStagger(tuning?.staggerMin ?? DEFAULT_PARTITA_TUNING.staggerMin, DEFAULT_PARTITA_TUNING.staggerMin);
+          const rawMax = clampPartitaStagger(tuning?.staggerMax ?? DEFAULT_PARTITA_TUNING.staggerMax, DEFAULT_PARTITA_TUNING.staggerMax);
           return {
             showGuideLines: tuning?.showGuideLines ?? DEFAULT_PARTITA_TUNING.showGuideLines,
             useSemanticLayout: tuning?.useSemanticLayout ?? DEFAULT_PARTITA_TUNING.useSemanticLayout,
@@ -10790,134 +9897,32 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/components/visualizer/pendolo/pendoloDialProjection.ts
-    var PENDOLO_TILT_LIMIT_DEG, PENDOLO_PERSPECTIVE_FACTOR, buildPendoloTiltProjection, PENDOLO_HUB_VIEW_HEIGHT_MIN, PENDOLO_HUB_VIEW_HEIGHT_MAX, PENDOLO_HUB_VIEW_BACK_MIN, PENDOLO_HUB_VIEW_BACK_MAX, PENDOLO_HUB_VIEW_FOCAL_FACTOR, PENDOLO_HUB_VIEW_TARGET_X, PENDOLO_HUB_VIEW_TARGET_Y, buildPendoloHubViewProjection, buildPendoloDialProjection, buildPendoloLayerProjection, invertPendoloProjectionMatrix, resolvePendoloSpaceCssTransform, resolvePendoloPlaneCssTransform;
-    var init_pendoloDialProjection = __esm({
-      "folia/src/components/visualizer/pendolo/pendoloDialProjection.ts"() {
-        PENDOLO_TILT_LIMIT_DEG = 70;
-        PENDOLO_PERSPECTIVE_FACTOR = 1.2;
-        buildPendoloTiltProjection = (tiltDeg, axisDeg, viewportWidth, viewportHeight) => {
-          const matrix = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
-          const focal = PENDOLO_PERSPECTIVE_FACTOR * Math.max(1, viewportWidth, viewportHeight);
-          if (!tiltDeg) return { matrix, flat: true, lift: [0, 0, -1 / focal], invFocal: 1 / focal };
-          const theta = Math.max(-PENDOLO_TILT_LIMIT_DEG, Math.min(PENDOLO_TILT_LIMIT_DEG, tiltDeg)) * Math.PI / 180;
-          const phi = axisDeg * Math.PI / 180;
-          const ux2 = Math.cos(phi);
-          const uy2 = Math.sin(phi);
-          const cos = Math.cos(theta);
-          const sin = Math.sin(theta);
-          const k4 = 1 - cos;
-          matrix[0] = cos + ux2 * ux2 * k4;
-          matrix[1] = ux2 * uy2 * k4;
-          matrix[3] = ux2 * uy2 * k4;
-          matrix[4] = cos + uy2 * uy2 * k4;
-          matrix[6] = uy2 * sin / focal;
-          matrix[7] = -ux2 * sin / focal;
+    // folia/src/utils/lyricRenderQuality.ts
+    var LYRIC_RENDER_SCALES, DEFAULT_LYRIC_RENDER_QUALITY, DEFAULT_LYRIC_RENDER_OVERRIDE, MAX_LYRIC_PIXEL_RATIO, isLyricRenderScale, normalizeLyricRenderOverride, resolveLyricRenderQuality, resolveLyricPixelRatio, resolveLyricAntialias;
+    var init_lyricRenderQuality = __esm({
+      "folia/src/utils/lyricRenderQuality.ts"() {
+        LYRIC_RENDER_SCALES = [0.5, 0.75, 1, 1.5, 2];
+        DEFAULT_LYRIC_RENDER_QUALITY = { scale: 1, antialias: "auto" };
+        DEFAULT_LYRIC_RENDER_OVERRIDE = { scale: "global", antialias: "global" };
+        MAX_LYRIC_PIXEL_RATIO = 3;
+        isLyricRenderScale = (value) => LYRIC_RENDER_SCALES.includes(value);
+        normalizeLyricRenderOverride = (raw) => {
+          const input = raw && typeof raw === "object" ? raw : {};
           return {
-            matrix,
-            flat: false,
-            lift: [uy2 * sin, -ux2 * sin, -cos / focal],
-            invFocal: 1 / focal
+            scale: isLyricRenderScale(input.scale) ? input.scale : "global",
+            antialias: input.antialias === "on" || input.antialias === "off" ? input.antialias : "global"
           };
         };
-        PENDOLO_HUB_VIEW_HEIGHT_MIN = 0.4;
-        PENDOLO_HUB_VIEW_HEIGHT_MAX = 3;
-        PENDOLO_HUB_VIEW_BACK_MIN = 0.2;
-        PENDOLO_HUB_VIEW_BACK_MAX = 3;
-        PENDOLO_HUB_VIEW_FOCAL_FACTOR = 0.75;
-        PENDOLO_HUB_VIEW_TARGET_X = 0.5;
-        PENDOLO_HUB_VIEW_TARGET_Y = 0.42;
-        buildPendoloHubViewProjection = (cameraHeightPx, backDistancePx, targetDistancePx, side, hubX, hubY, viewportWidth, viewportHeight) => {
-          const s4 = side;
-          const H4 = Math.max(1, cameraHeightPx);
-          const B4 = Math.max(0, backDistancePx);
-          const D4 = Math.max(1, targetDistancePx);
-          const Dc4 = D4 + B4;
-          const L23 = Dc4 * Dc4 + H4 * H4;
-          const L4 = Math.sqrt(L23);
-          const F4 = PENDOLO_HUB_VIEW_FOCAL_FACTOR * Math.max(1, viewportWidth, viewportHeight);
-          const sx2 = viewportWidth * PENDOLO_HUB_VIEW_TARGET_X - hubX;
-          const sy2 = viewportHeight * PENDOLO_HUB_VIEW_TARGET_Y - hubY;
-          const w02 = s4 * Dc4 / L23;
-          const wc3 = (Dc4 * B4 + H4 * H4) / L23;
-          const matrix = new Float32Array([
-            sx2 * w02,
-            F4 * s4 / L4,
-            sx2 * wc3,
-            -F4 * s4 * H4 / L23 + sy2 * w02,
-            0,
-            F4 * D4 * H4 / L23 + sy2 * wc3,
-            w02,
-            0,
-            wc3
-          ]);
-          const lw2 = -H4 / L23;
-          return {
-            matrix,
-            flat: false,
-            lift: [sx2 * lw2, -F4 * Dc4 / L23 + sy2 * lw2, lw2],
-            invFocal: 0
-          };
+        resolveLyricRenderQuality = (global2, override) => ({
+          scale: override && override.scale !== "global" ? override.scale : global2.scale,
+          antialias: override && override.antialias !== "global" ? override.antialias : global2.antialias
+        });
+        resolveLyricPixelRatio = (base, scale, max = MAX_LYRIC_PIXEL_RATIO) => {
+          const safeBase = Number.isFinite(base) && base > 0 ? base : 1;
+          const ratio = safeBase * scale;
+          return scale > 1 ? Math.max(safeBase, Math.min(ratio, max)) : ratio;
         };
-        buildPendoloDialProjection = (tilt, mirror2) => {
-          if (!mirror2) return tilt;
-          const m4 = tilt.matrix;
-          return {
-            matrix: new Float32Array([-m4[0], m4[1], m4[2], -m4[3], m4[4], m4[5], -m4[6], m4[7], m4[8]]),
-            flat: tilt.flat,
-            lift: tilt.lift,
-            invFocal: tilt.invFocal
-          };
-        };
-        buildPendoloLayerProjection = (projection, heightPx) => {
-          if (projection.flat || !heightPx) return projection;
-          const m4 = projection.matrix;
-          const shrink = 1 - heightPx * projection.invFocal;
-          const [lx2, ly2, lw2] = projection.lift;
-          return {
-            ...projection,
-            matrix: new Float32Array([
-              m4[0] * shrink,
-              m4[1] * shrink,
-              m4[2] + heightPx * lx2,
-              m4[3] * shrink,
-              m4[4] * shrink,
-              m4[5] + heightPx * ly2,
-              m4[6] * shrink,
-              m4[7] * shrink,
-              m4[8] + heightPx * lw2
-            ])
-          };
-        };
-        invertPendoloProjectionMatrix = (m4) => {
-          const [a4, b4, c4, d4, e4, f4, g4, h4, i4] = m4;
-          const A4 = e4 * i4 - f4 * h4;
-          const B4 = -(d4 * i4 - f4 * g4);
-          const C4 = d4 * h4 - e4 * g4;
-          const det = a4 * A4 + b4 * B4 + c4 * C4;
-          if (Math.abs(det) < 1e-9) return new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
-          const inv = 1 / det;
-          return new Float32Array([
-            A4 * inv,
-            -(b4 * i4 - c4 * h4) * inv,
-            (b4 * f4 - c4 * e4) * inv,
-            B4 * inv,
-            (a4 * i4 - c4 * g4) * inv,
-            -(a4 * f4 - c4 * d4) * inv,
-            C4 * inv,
-            -(a4 * h4 - b4 * g4) * inv,
-            (a4 * e4 - b4 * d4) * inv
-          ]);
-        };
-        resolvePendoloSpaceCssTransform = (projection) => {
-          const [a4, b4, c4, d4, e4, f4, g4, h4, i4] = projection.matrix;
-          const [lx2, ly2, lw2] = projection.lift;
-          return `matrix3d(${a4}, ${d4}, 0, ${g4}, ${b4}, ${e4}, 0, ${h4}, ${lx2}, ${ly2}, 1, ${lw2}, ${c4}, ${f4}, 0, ${i4})`;
-        };
-        resolvePendoloPlaneCssTransform = (projection) => {
-          const [a4, b4, c4, d4, e4, f4, g4, h4, i4] = projection.matrix;
-          return `matrix3d(${a4}, ${d4}, 0, ${g4}, ${b4}, ${e4}, 0, ${h4}, 0, 0, 1, 0, ${c4}, ${f4}, 0, ${i4})`;
-        };
+        resolveLyricAntialias = (antialias, styleDefault) => antialias === "auto" ? styleDefault : antialias === "on";
       }
     });
   
@@ -12855,6 +11860,133 @@ function __mpStylesBundle() {
       }
     });
   
+    // folia/src/components/visualizer/pendolo/pendoloDialProjection.ts
+    var PENDOLO_TILT_LIMIT_DEG, PENDOLO_PERSPECTIVE_FACTOR, buildPendoloTiltProjection, PENDOLO_HUB_VIEW_FOCAL_FACTOR, PENDOLO_HUB_VIEW_TARGET_X, PENDOLO_HUB_VIEW_TARGET_Y, buildPendoloHubViewProjection, buildPendoloDialProjection, buildPendoloLayerProjection, invertPendoloProjectionMatrix, resolvePendoloSpaceCssTransform, resolvePendoloPlaneCssTransform;
+    var init_pendoloDialProjection = __esm({
+      "folia/src/components/visualizer/pendolo/pendoloDialProjection.ts"() {
+        PENDOLO_TILT_LIMIT_DEG = 70;
+        PENDOLO_PERSPECTIVE_FACTOR = 1.2;
+        buildPendoloTiltProjection = (tiltDeg, axisDeg, viewportWidth, viewportHeight) => {
+          const matrix = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+          const focal = PENDOLO_PERSPECTIVE_FACTOR * Math.max(1, viewportWidth, viewportHeight);
+          if (!tiltDeg) return { matrix, flat: true, lift: [0, 0, -1 / focal], invFocal: 1 / focal };
+          const theta = Math.max(-PENDOLO_TILT_LIMIT_DEG, Math.min(PENDOLO_TILT_LIMIT_DEG, tiltDeg)) * Math.PI / 180;
+          const phi = axisDeg * Math.PI / 180;
+          const ux2 = Math.cos(phi);
+          const uy2 = Math.sin(phi);
+          const cos = Math.cos(theta);
+          const sin = Math.sin(theta);
+          const k4 = 1 - cos;
+          matrix[0] = cos + ux2 * ux2 * k4;
+          matrix[1] = ux2 * uy2 * k4;
+          matrix[3] = ux2 * uy2 * k4;
+          matrix[4] = cos + uy2 * uy2 * k4;
+          matrix[6] = uy2 * sin / focal;
+          matrix[7] = -ux2 * sin / focal;
+          return {
+            matrix,
+            flat: false,
+            lift: [uy2 * sin, -ux2 * sin, -cos / focal],
+            invFocal: 1 / focal
+          };
+        };
+        PENDOLO_HUB_VIEW_FOCAL_FACTOR = 0.75;
+        PENDOLO_HUB_VIEW_TARGET_X = 0.5;
+        PENDOLO_HUB_VIEW_TARGET_Y = 0.42;
+        buildPendoloHubViewProjection = (cameraHeightPx, backDistancePx, targetDistancePx, side, hubX, hubY, viewportWidth, viewportHeight) => {
+          const s4 = side;
+          const H4 = Math.max(1, cameraHeightPx);
+          const B4 = Math.max(0, backDistancePx);
+          const D4 = Math.max(1, targetDistancePx);
+          const Dc4 = D4 + B4;
+          const L23 = Dc4 * Dc4 + H4 * H4;
+          const L4 = Math.sqrt(L23);
+          const F4 = PENDOLO_HUB_VIEW_FOCAL_FACTOR * Math.max(1, viewportWidth, viewportHeight);
+          const sx2 = viewportWidth * PENDOLO_HUB_VIEW_TARGET_X - hubX;
+          const sy2 = viewportHeight * PENDOLO_HUB_VIEW_TARGET_Y - hubY;
+          const w02 = s4 * Dc4 / L23;
+          const wc3 = (Dc4 * B4 + H4 * H4) / L23;
+          const matrix = new Float32Array([
+            sx2 * w02,
+            F4 * s4 / L4,
+            sx2 * wc3,
+            -F4 * s4 * H4 / L23 + sy2 * w02,
+            0,
+            F4 * D4 * H4 / L23 + sy2 * wc3,
+            w02,
+            0,
+            wc3
+          ]);
+          const lw2 = -H4 / L23;
+          return {
+            matrix,
+            flat: false,
+            lift: [sx2 * lw2, -F4 * Dc4 / L23 + sy2 * lw2, lw2],
+            invFocal: 0
+          };
+        };
+        buildPendoloDialProjection = (tilt, mirror2) => {
+          if (!mirror2) return tilt;
+          const m4 = tilt.matrix;
+          return {
+            matrix: new Float32Array([-m4[0], m4[1], m4[2], -m4[3], m4[4], m4[5], -m4[6], m4[7], m4[8]]),
+            flat: tilt.flat,
+            lift: tilt.lift,
+            invFocal: tilt.invFocal
+          };
+        };
+        buildPendoloLayerProjection = (projection, heightPx) => {
+          if (projection.flat || !heightPx) return projection;
+          const m4 = projection.matrix;
+          const shrink = 1 - heightPx * projection.invFocal;
+          const [lx2, ly2, lw2] = projection.lift;
+          return {
+            ...projection,
+            matrix: new Float32Array([
+              m4[0] * shrink,
+              m4[1] * shrink,
+              m4[2] + heightPx * lx2,
+              m4[3] * shrink,
+              m4[4] * shrink,
+              m4[5] + heightPx * ly2,
+              m4[6] * shrink,
+              m4[7] * shrink,
+              m4[8] + heightPx * lw2
+            ])
+          };
+        };
+        invertPendoloProjectionMatrix = (m4) => {
+          const [a4, b4, c4, d4, e4, f4, g4, h4, i4] = m4;
+          const A4 = e4 * i4 - f4 * h4;
+          const B4 = -(d4 * i4 - f4 * g4);
+          const C4 = d4 * h4 - e4 * g4;
+          const det = a4 * A4 + b4 * B4 + c4 * C4;
+          if (Math.abs(det) < 1e-9) return new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+          const inv = 1 / det;
+          return new Float32Array([
+            A4 * inv,
+            -(b4 * i4 - c4 * h4) * inv,
+            (b4 * f4 - c4 * e4) * inv,
+            B4 * inv,
+            (a4 * i4 - c4 * g4) * inv,
+            -(a4 * f4 - c4 * d4) * inv,
+            C4 * inv,
+            -(a4 * h4 - b4 * g4) * inv,
+            (a4 * e4 - b4 * d4) * inv
+          ]);
+        };
+        resolvePendoloSpaceCssTransform = (projection) => {
+          const [a4, b4, c4, d4, e4, f4, g4, h4, i4] = projection.matrix;
+          const [lx2, ly2, lw2] = projection.lift;
+          return `matrix3d(${a4}, ${d4}, 0, ${g4}, ${b4}, ${e4}, 0, ${h4}, ${lx2}, ${ly2}, 1, ${lw2}, ${c4}, ${f4}, 0, ${i4})`;
+        };
+        resolvePendoloPlaneCssTransform = (projection) => {
+          const [a4, b4, c4, d4, e4, f4, g4, h4, i4] = projection.matrix;
+          return `matrix3d(${a4}, ${d4}, 0, ${g4}, ${b4}, ${e4}, 0, ${h4}, 0, 0, 1, 0, ${c4}, ${f4}, 0, ${i4})`;
+        };
+      }
+    });
+  
     // folia/src/components/visualizer/pendolo/pendoloClockworkWebGL.ts
     var PENDOLO_PROJECTION_NEAR, VERT, FRAG, FX_VERT, FX_FRAG, GRAD_VERT, GRAD_FRAG, COVER_VERT, COVER_FRAG, compileShader, linkProgram, getProjectionUniforms, setProjectionUniforms, colorToRgb, PendoloClockworkRenderer;
     var init_pendoloClockworkWebGL = __esm({
@@ -13478,19 +12610,19 @@ function __mpStylesBundle() {
           drawBeatFx(input, beatFx, pixelW, pixelH, dpr) {
             if (!this.fxVerts && !this.ensureFx()) return;
             const verts = this.fxVerts;
-            const count2 = buildPendoloBeatFxOverlay(verts, input, beatFx);
-            if (count2 === 0) return;
+            const count = buildPendoloBeatFxOverlay(verts, input, beatFx);
+            if (count === 0) return;
             const gl3 = this.gl;
             gl3.useProgram(this.fxProgram);
             gl3.bindVertexArray(this.fxVao);
             gl3.bindBuffer(gl3.ARRAY_BUFFER, this.fxVbo);
-            gl3.bufferSubData(gl3.ARRAY_BUFFER, 0, verts, 0, count2 * PENDOLO_OVERLAY_STRIDE);
+            gl3.bufferSubData(gl3.ARRAY_BUFFER, 0, verts, 0, count * PENDOLO_OVERLAY_STRIDE);
             gl3.uniform2f(this.fxUniformRes, pixelW, pixelH);
             gl3.uniform1f(this.fxUniformDpr, dpr);
             setProjectionUniforms(gl3, this.fxProjection, input);
             gl3.uniform1f(this.fxUniformHeight, input.parallaxScalePx ?? 0);
             gl3.blendFunc(gl3.ONE, gl3.ONE);
-            gl3.drawArrays(gl3.TRIANGLES, 0, count2);
+            gl3.drawArrays(gl3.TRIANGLES, 0, count);
             gl3.blendFunc(gl3.ONE, gl3.ONE_MINUS_SRC_ALPHA);
             gl3.bindVertexArray(null);
           }
@@ -14451,9 +13583,9 @@ function __mpStylesBundle() {
     var init_estimatedLineTiming = __esm({
       "folia/src/utils/lyrics/estimatedLineTiming.ts"() {
         init_graphemeTiming();
-        buildTimedWords = (text2, startTime, endTime) => {
+        buildTimedWords = (text, startTime, endTime) => {
           const duration = Math.max(endTime - startTime, 0.1);
-          const rawTokens = text2.split(/\s+/).filter((token) => token);
+          const rawTokens = text.split(/\s+/).filter((token) => token);
           const words = [];
           const tokens = [];
           let totalWeight = 0;
@@ -14555,14 +13687,14 @@ function __mpStylesBundle() {
           const viewportWidth = typeof window !== "undefined" ? window.innerWidth : VIEWPORT_WIDTH_FALLBACK_PX;
           return Math.min(maxRem * ROOT_FONT_PX, Math.max(minRem * ROOT_FONT_PX, viewportWidth * (preferredVw / 100)));
         };
-        splitMonetGraphemes = (text2) => {
-          if (!text2) {
+        splitMonetGraphemes = (text) => {
+          if (!text) {
             return [];
           }
           if (graphemeSegmenter3) {
-            return Array.from(graphemeSegmenter3.segment(text2), ({ segment: segment2 }) => segment2);
+            return Array.from(graphemeSegmenter3.segment(text), ({ segment: segment2 }) => segment2);
           }
-          return Array.from(text2);
+          return Array.from(text);
         };
         measureLyricLineStats = (line2, fontSpec2, maxWidthPx) => {
           const tokens = buildMonetDisplayTokens(line2);
@@ -14580,8 +13712,8 @@ function __mpStylesBundle() {
           );
           return { lineCount: Math.max(lineCount, 1), maxLineWidthPx: maxLineWidth };
         };
-        measureTextLineCount = (text2, fontSpec2, maxWidthPx, lineHeightPx) => {
-          const prepared = prepareWithSegments(text2 || " ", fontSpec2, { whiteSpace: "pre-wrap" });
+        measureTextLineCount = (text, fontSpec2, maxWidthPx, lineHeightPx) => {
+          const prepared = prepareWithSegments(text || " ", fontSpec2, { whiteSpace: "pre-wrap" });
           const layout = layoutWithLines(prepared, Math.max(maxWidthPx, MONET_MIN_MEASURE_WIDTH_PX), lineHeightPx);
           return Math.max(layout.lines.length, 1);
         };
@@ -14598,8 +13730,8 @@ function __mpStylesBundle() {
           }
           return monetVerticalMeasureContext;
         };
-        measureMonetLineHeight = (text2, fontSpec2, fontPx, defaultLineHeightPx) => {
-          const cacheKey = `${fontSpec2}|${text2}`;
+        measureMonetLineHeight = (text, fontSpec2, fontPx, defaultLineHeightPx) => {
+          const cacheKey = `${fontSpec2}|${text}`;
           const cached = monetVerticalMetricsCache.get(cacheKey);
           if (cached !== void 0) {
             return cached;
@@ -14609,7 +13741,7 @@ function __mpStylesBundle() {
             return defaultLineHeightPx;
           }
           context.font = fontSpec2;
-          const metrics = context.measureText(text2 || "Hg");
+          const metrics = context.measureText(text || "Hg");
           const glyphHeightPx = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
           const measuredLineHeightPx = glyphHeightPx > 0 ? Math.max(defaultLineHeightPx, Math.ceil(glyphHeightPx + MONET_GLYPH_VERTICAL_SAFETY_PX)) : defaultLineHeightPx;
           return rememberBounded(monetVerticalMetricsCache, cacheKey, measuredLineHeightPx, MONET_VERTICAL_METRICS_CACHE_LIMIT);
@@ -14619,20 +13751,20 @@ function __mpStylesBundle() {
           monetGraphemeOffsetsCache.clear();
           clearCache();
         };
-        measureTextWidthAtPx = (text2, fontPx, fontSpec2) => {
-          const prepared = prepareWithSegments(text2 || " ", fontSpec2);
+        measureTextWidthAtPx = (text, fontPx, fontSpec2) => {
+          const prepared = prepareWithSegments(text || " ", fontSpec2);
           const layout = layoutWithLines(prepared, 99999, fontPx * 1.2);
-          return layout.lines[0]?.width ?? Math.max(text2.length, 1) * fontPx * 0.6;
+          return layout.lines[0]?.width ?? Math.max(text.length, 1) * fontPx * 0.6;
         };
-        buildGraphemeOffsetsCacheKey = (text2, fontPx, fontSpec2) => `${fontPx}|${fontSpec2}|${text2}`;
-        measureMonetGraphemeOffsets = (text2, fontPx, fontSpec2) => {
-          const cacheKey = buildGraphemeOffsetsCacheKey(text2, fontPx, fontSpec2);
+        buildGraphemeOffsetsCacheKey = (text, fontPx, fontSpec2) => `${fontPx}|${fontSpec2}|${text}`;
+        measureMonetGraphemeOffsets = (text, fontPx, fontSpec2) => {
+          const cacheKey = buildGraphemeOffsetsCacheKey(text, fontPx, fontSpec2);
           const cached = monetGraphemeOffsetsCache.get(cacheKey);
           if (cached) {
             return cached;
           }
           const offsets = measurePrefixOffsets(
-            splitMonetGraphemes(text2),
+            splitMonetGraphemes(text),
             (prefix) => measureTextWidthAtPx(prefix, fontPx, fontSpec2)
           );
           return rememberBounded(monetGraphemeOffsetsCache, cacheKey, offsets, MONET_GRAPHEME_OFFSETS_CACHE_LIMIT);
@@ -14798,7 +13930,7 @@ function __mpStylesBundle() {
           }
           return entries;
         };
-        isReadableSubtitleText = (text2) => /[\p{L}\p{N}]/u.test(text2);
+        isReadableSubtitleText = (text) => /[\p{L}\p{N}]/u.test(text);
         resolveMonetSubtitleTracks = (line2, mode) => resolveLyricSubtitleTracks(line2, mode, isReadableSubtitleText);
         measureMonetSubtitleTrack = (track, isSecondary, inputs) => {
           const fontPx = isSecondary ? inputs.translationFontPx * SECONDARY_TRACK_SIZE_FACTOR : inputs.translationFontPx;
@@ -14913,8 +14045,8 @@ function __mpStylesBundle() {
       "folia/src/components/visualizer/pendolo/pendoloTextLayout.ts"() {
         init_layout();
         init_graphemeTiming();
-        buildPendoloTextLayout = (text2, fontSpec2, maxWidth, lineHeight) => {
-          const prepared = prepareWithSegments(text2 || " ", fontSpec2, {
+        buildPendoloTextLayout = (text, fontSpec2, maxWidth, lineHeight) => {
+          const prepared = prepareWithSegments(text || " ", fontSpec2, {
             whiteSpace: "pre-wrap"
           });
           const layout = layoutWithLines(prepared, Math.max(1, maxWidth), lineHeight);
@@ -14944,9 +14076,9 @@ function __mpStylesBundle() {
     var init_pendoloColorRuns = __esm({
       "folia/src/components/visualizer/pendolo/pendoloColorRuns.ts"() {
         init_graphemeTiming();
-        buildPendoloColorRuns = (text2, graphemeStart, tokenColors, fallbackColor) => {
+        buildPendoloColorRuns = (text, graphemeStart, tokenColors, fallbackColor) => {
           const runs = [];
-          splitLyricGraphemes(text2).forEach((grapheme, localIndex) => {
+          splitLyricGraphemes(text).forEach((grapheme, localIndex) => {
             const color = tokenColors.get(String(graphemeStart + localIndex)) ?? fallbackColor;
             const previous = runs[runs.length - 1];
             if (previous?.color === color) {
@@ -15066,17 +14198,17 @@ function __mpStylesBundle() {
           alignRight = false,
           alignCenter = false
         }) => {
-          const text2 = line2.fullText;
+          const text = line2.fullText;
           const fontSpec2 = `${fontWeight} ${fontPx}px ${fontFamily}`;
           const graphemeTimings = useMemo(() => buildLineGraphemeTimeline(line2), [line2]);
           const matchers = useMemo(() => prepareWordColorMatchers(wordColors ?? [], true), [wordColors]);
           const wordColorRanges = useMemo(
-            () => buildWordColorRangesFromMatchers(text2, matchers),
-            [text2, matchers]
+            () => buildWordColorRangesFromMatchers(text, matchers),
+            [text, matchers]
           );
           const charTokens = useMemo(() => {
             let cursor = 0;
-            return splitLyricGraphemes(text2).map((char, index) => {
+            return splitLyricGraphemes(text).map((char, index) => {
               const startOffset = cursor;
               cursor += char.length;
               return {
@@ -15086,15 +14218,15 @@ function __mpStylesBundle() {
                 endOffset: cursor
               };
             });
-          }, [text2]);
+          }, [text]);
           const tokenColors = useMemo(
             () => resolveTokenColorMap(charTokens, wordColorRanges),
             [charTokens, wordColorRanges]
           );
           const lineHeight = Math.round(fontPx * 1.2);
           const textLayout = useMemo(
-            () => buildPendoloTextLayout(text2, fontSpec2, maxWidth, lineHeight),
-            [fontSpec2, lineHeight, maxWidth, text2]
+            () => buildPendoloTextLayout(text, fontSpec2, maxWidth, lineHeight),
+            [fontSpec2, lineHeight, maxWidth, text]
           );
           const fillColor = mixColors(primaryTextColor, accentTextColor, accentMix);
           const colorRunsByLine = useMemo(
@@ -15148,7 +14280,7 @@ function __mpStylesBundle() {
         LEAD_TRACK_FONT_WEIGHT_FALLBACK = 500;
         SUBTITLE_LINE_HEIGHT_RATIO = 1.5;
         READABLE_TEXT_PATTERN = /[\p{L}\p{N}]/u;
-        isPendoloReadableSubtitle = (text2) => READABLE_TEXT_PATTERN.test(text2);
+        isPendoloReadableSubtitle = (text) => READABLE_TEXT_PATTERN.test(text);
         resolvePendoloSubtitleTracks = (line2, { mode, hidden, focal, subtitleFontScale }) => {
           if (hidden) {
             return [];
@@ -15580,6 +14712,25 @@ function __mpStylesBundle() {
           }, [breath, enabled, haloOpacity, haloScale, shakeX, shakeY, waveBand, waveRadius, waveStrength, waveX, waveY, haloX, haloY]);
           return { shared, waveRadius, waveBand, waveStrength, shakeX, shakeY, haloScale, haloOpacity, waveX, waveY, haloX, haloY, breath, color };
         };
+      }
+    });
+  
+    // folia/src/stores/useVisualizerSettingsStore.ts
+    var STATE2, useVisualizerSettingsStore;
+    var init_useVisualizerSettingsStore = __esm({
+      "folia/src/stores/useVisualizerSettingsStore.ts"() {
+        STATE2 = {
+          smartBeat: { mode: "off", effects: {} },
+          visualizerFrameRate: 60,
+          lyricRenderQuality: { scale: 1, antialias: "auto" }
+        };
+        useVisualizerSettingsStore = (selector) => {
+          const quality = typeof window !== "undefined" && typeof window.__mpGlobalLyricRenderQuality === "function" ? window.__mpGlobalLyricRenderQuality() : STATE2.lyricRenderQuality;
+          const state = { ...STATE2, lyricRenderQuality: quality };
+          if (typeof selector === "function") return selector(state);
+          return state;
+        };
+        useVisualizerSettingsStore.getState = () => STATE2;
       }
     });
   
@@ -16346,17 +15497,17 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/claddagh/claddaghTimeline.ts
-    var isCJKChar, getVisualLength, adjustCladdaghTimeline, getFractionalActiveIndex, clamp5, getLineWordOffset, getLinePlaybackProgress, shouldHoldCladdaghFrameForPlaybackReset;
+    var isCJKChar, getVisualLength, adjustCladdaghTimeline, getFractionalActiveIndex, clamp4, getLineWordOffset, getLinePlaybackProgress, shouldHoldCladdaghFrameForPlaybackReset;
     var init_claddaghTimeline = __esm({
       "folia/src/components/visualizer/claddagh/claddaghTimeline.ts"() {
         isCJKChar = (char) => {
           return /[\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/.test(char);
         };
-        getVisualLength = (text2) => {
-          if (!text2) return 0;
+        getVisualLength = (text) => {
+          if (!text) return 0;
           let score = 0;
-          for (let i4 = 0; i4 < text2.length; i4++) {
-            score += isCJKChar(text2[i4]) ? 1 : 0.5;
+          for (let i4 = 0; i4 < text.length; i4++) {
+            score += isCJKChar(text[i4]) ? 1 : 0.5;
           }
           return score;
         };
@@ -16428,7 +15579,7 @@ function __mpStylesBundle() {
           if (t4 >= timeline[lastIdx].startTime) {
             const lastItem = timeline[lastIdx];
             if (typeof renderEnd === "number" && Number.isFinite(renderEnd) && renderEnd > lastItem.startTime) {
-              const progress2 = clamp5((t4 - lastItem.startTime) / (renderEnd - lastItem.startTime), 0, 1);
+              const progress2 = clamp4((t4 - lastItem.startTime) / (renderEnd - lastItem.startTime), 0, 1);
               return lastIdx + progress2 * 2;
             }
             const prevItem = timeline[lastIdx - 1];
@@ -16449,7 +15600,7 @@ function __mpStylesBundle() {
           }
           return timeline.length - 1;
         };
-        clamp5 = (value, min, max) => Math.max(min, Math.min(max, value));
+        clamp4 = (value, min, max) => Math.max(min, Math.min(max, value));
         getLineWordOffset = (spacingInfo, latestTime, renderEnd) => {
           if (spacingInfo.length === 0) return 0;
           const fractionalIndex = getFractionalActiveIndex(spacingInfo, latestTime, renderEnd);
@@ -16473,10 +15624,10 @@ function __mpStylesBundle() {
             const item = spacingInfo[0];
             const targetEnd = typeof renderEnd === "number" && Number.isFinite(renderEnd) ? renderEnd : item.endTime;
             const duration = Math.max(1e-3, targetEnd - item.startTime);
-            return clamp5((latestTime - item.startTime) / duration, 0, 1);
+            return clamp4((latestTime - item.startTime) / duration, 0, 1);
           }
           const fractionalIndex = getFractionalActiveIndex(spacingInfo, latestTime, renderEnd);
-          return clamp5(fractionalIndex / Math.max(1, spacingInfo.length - 1), 0, 1);
+          return clamp4(fractionalIndex / Math.max(1, spacingInfo.length - 1), 0, 1);
         };
         shouldHoldCladdaghFrameForPlaybackReset = (previousTime, currentTime, centerLineIndex) => centerLineIndex > 0 && currentTime <= 0.5 && currentTime < previousTime - 0.5;
       }
@@ -16508,9 +15659,9 @@ function __mpStylesBundle() {
           while (normalized < -90) normalized += 180;
           return normalized;
         };
-        measureCladdaghTextWidth = (text2, fontSpec2, fontPx, fallbackWidth) => {
-          if (!text2) return 0;
-          const prepared = prepareWithSegments(text2, fontSpec2, {
+        measureCladdaghTextWidth = (text, fontSpec2, fontPx, fallbackWidth) => {
+          if (!text) return 0;
+          const prepared = prepareWithSegments(text, fontSpec2, {
             whiteSpace: "pre-wrap",
             letterSpacing: fontPx * CLADDAGH_LETTER_SPACING_EM
           });
@@ -16518,8 +15669,8 @@ function __mpStylesBundle() {
           return Number.isFinite(measuredWidth) && measuredWidth > 0 ? measuredWidth : fallbackWidth;
         };
         measureCladdaghGraphemeOffsets = (graphemes2, fontSpec2, fontPx, letterSpacingOffsetPx = 0) => {
-          const text2 = graphemes2.join("");
-          const cacheKey = `${fontPx}|${fontSpec2}|${CLADDAGH_BASE_TRACKING_EM}|${letterSpacingOffsetPx}|${text2}`;
+          const text = graphemes2.join("");
+          const cacheKey = `${fontPx}|${fontSpec2}|${CLADDAGH_BASE_TRACKING_EM}|${letterSpacingOffsetPx}|${text}`;
           const cached = claddaghSpacingCache.get(cacheKey);
           if (cached) return cached;
           let fallbackWidth = 0;
@@ -16587,7 +15738,7 @@ function __mpStylesBundle() {
             return `drop-shadow(0 0 ${(radius * CLADDAGH_GLOW_DROP_SHADOW_SCALE).toFixed(2)}px ${glow(fade)})`;
           }
           const scale = CLADDAGH_CHORUS_DROP_SHADOW_SCALE;
-          const core = mixColors(color, coreColor, 0.65, clamp5(fade / Math.max(glyphAlpha, 0.01), 0, 1));
+          const core = mixColors(color, coreColor, 0.65, clamp4(fade / Math.max(glyphAlpha, 0.01), 0, 1));
           return `drop-shadow(0 0 ${(radius * 0.35 * scale).toFixed(2)}px ${core}) drop-shadow(0 0 ${(radius * scale).toFixed(2)}px ${glow(fade * CLADDAGH_CHORUS_MIDDLE_ALPHA)}) drop-shadow(0 0 ${(radius * 1.6 * scale).toFixed(2)}px ${glow(fade)})`;
         };
       }
@@ -16644,14 +15795,14 @@ function __mpStylesBundle() {
           activeSpacingInfo,
           renderBaseIndex,
           lines,
-          focusScaleRatio: focusScaleRatio2,
-          ellipseTiltDeg: ellipseTiltDeg2,
+          focusScaleRatio,
+          ellipseTiltDeg,
           textSpacingScale = 1,
-          letterSpacingOffset: letterSpacingOffset2 = 0,
+          letterSpacingOffset = 0,
           translation,
           translationFontStack,
           translationFontWeight = 600,
-          translationScale: translationScale2 = 1,
+          translationScale = 1,
           translationLetterSpacingOffset = 0
         }) => {
           const fontStack = resolveThemeFontStack(theme);
@@ -16686,14 +15837,14 @@ function __mpStylesBundle() {
                 charColor
               };
             });
-            return buildMeasuredSpacingInfo(data, fontSpec2, baseFontSize, Rx2, textSpacingScale, letterSpacingOffset2);
-          }, [line2, theme.wordColors, fontSpec2, baseFontSize, Rx2, textSpacingScale, letterSpacingOffset2]);
-          const translationFontPx = baseFontSize * CLADDAGH_TRANSLATION_FONT_RATIO * translationScale2;
+            return buildMeasuredSpacingInfo(data, fontSpec2, baseFontSize, Rx2, textSpacingScale, letterSpacingOffset);
+          }, [line2, theme.wordColors, fontSpec2, baseFontSize, Rx2, textSpacingScale, letterSpacingOffset]);
+          const translationFontPx = baseFontSize * CLADDAGH_TRANSLATION_FONT_RATIO * translationScale;
           const resolvedTranslationFontStack = translationFontStack ?? fontStack;
           const translationSpacingInfo = useMemo(() => {
-            const text2 = translation?.trim();
-            if (!text2) return [];
-            const items = splitLyricGraphemes(text2).map((char) => ({ char }));
+            const text = translation?.trim();
+            if (!text) return [];
+            const items = splitLyricGraphemes(text).map((char) => ({ char }));
             const spec = `${translationFontWeight} ${translationFontPx}px ${resolvedTranslationFontStack}`;
             return buildMeasuredSpacingInfo(items, spec, translationFontPx, Rx2, 1, translationLetterSpacingOffset);
           }, [translation, translationFontWeight, translationFontPx, resolvedTranslationFontStack, Rx2, translationLetterSpacingOffset]);
@@ -16739,7 +15890,7 @@ function __mpStylesBundle() {
               const currentRx = Rx2 * scaleFactor;
               const currentRy = Ry2 * scaleFactor;
               const isUpcomingLine = lineIndex > centerLineIndex;
-              const upcomingEntryProgress = isUpcomingLine ? clamp5((latestTime - (line2.startTime - CLADDAGH_NEXT_LINE_ENTRY_LEAD_SECONDS)) / CLADDAGH_NEXT_LINE_ENTRY_LEAD_SECONDS, 0, 1) : 0;
+              const upcomingEntryProgress = isUpcomingLine ? clamp4((latestTime - (line2.startTime - CLADDAGH_NEXT_LINE_ENTRY_LEAD_SECONDS)) / CLADDAGH_NEXT_LINE_ENTRY_LEAD_SECONDS, 0, 1) : 0;
               const lineDiffFromCenter = Math.abs(curLineOffset - lineIndex * Math.PI) / Math.PI;
               const currentLine = lines[centerLineIndex];
               const currentLen = currentLine ? getVisualLength(currentLine.fullText) : 0;
@@ -16748,12 +15899,12 @@ function __mpStylesBundle() {
               let lengthFadeFactor = 1;
               let lengthScaleFactor = 1;
               if (lineIndex > centerLineIndex && currentLen > 10) {
-                const fadeStrength = clamp5((currentLen - 10) / 8, 0, 1);
-                const targetStrength = clamp5((targetLen - 5) / 5, 0.4, 1);
+                const fadeStrength = clamp4((currentLen - 10) / 8, 0, 1);
+                const targetStrength = clamp4((targetLen - 5) / 5, 0.4, 1);
                 const combinedStrength = fadeStrength * targetStrength;
                 const targetMinOpacity = 1 - combinedStrength;
                 const targetMinScale = 1 - combinedStrength * 0.25;
-                const transitionProgress = clamp5((lineDiffFromCenter - 0.4) / 0.5, 0, 1);
+                const transitionProgress = clamp4((lineDiffFromCenter - 0.4) / 0.5, 0, 1);
                 lengthFadeFactor = 1 - (1 - targetMinOpacity) * transitionProgress;
                 lengthScaleFactor = 1 - (1 - targetMinScale) * transitionProgress;
               }
@@ -16775,7 +15926,7 @@ function __mpStylesBundle() {
               let wordOffset = ownWordOffset;
               if (lineIndex < centerLineIndex) {
               } else {
-                const backFollowFactor = lineIndex > centerLineIndex ? 1 : clamp5(lineDiffFromCenter, 0, 1);
+                const backFollowFactor = lineIndex > centerLineIndex ? 1 : clamp4(lineDiffFromCenter, 0, 1);
                 wordOffset += (activeWordOffset * CLADDAGH_BACK_FOLLOW_RATIO + backOrbitFollow) * backFollowFactor;
               }
               const R_ref = currentRx;
@@ -16799,7 +15950,7 @@ function __mpStylesBundle() {
                   const staggerAmount = baseFontSize * (0.06 + power * 0.12);
                   rawY += (i4 % 2 === 0 ? 1 : -1) * staggerAmount;
                 }
-                const thetaRot = -((ellipseTiltDeg2 ?? 45) * Math.PI) / 180;
+                const thetaRot = -((ellipseTiltDeg ?? 45) * Math.PI) / 180;
                 const cosTheta = Math.cos(thetaRot);
                 const sinTheta = Math.sin(thetaRot);
                 const x4 = rawX * cosTheta - rawY * sinTheta;
@@ -16816,7 +15967,7 @@ function __mpStylesBundle() {
                 const F4 = activeLineFactor * Math.pow(1 - distRatio, 1.8);
                 const distanceOpacity = 0.68 + 0.32 * Math.pow(D4, 1.9);
                 let finalOpacity = (0.35 + 0.65 * Math.pow(D4, 1.5) * (0.35 + 0.65 * F4)) * distanceOpacity;
-                const lineWindowFade = clamp5(2 - lineDiffNormalized, 0, 1);
+                const lineWindowFade = clamp4(2 - lineDiffNormalized, 0, 1);
                 finalOpacity = finalOpacity * lineWindowFade;
                 if (lineIndex < centerLineIndex) {
                   const pastFade = Math.max(0, 1 - lineDiffNormalized);
@@ -16828,18 +15979,18 @@ function __mpStylesBundle() {
                 }
                 let boundaryFade = 1;
                 if (lineDiffFromCenter > 0.02) {
-                  const progress = clamp5((lineDiffFromCenter - 0.3) / 0.6, 0, 1);
+                  const progress = clamp4((lineDiffFromCenter - 0.3) / 0.6, 0, 1);
                   const cosThreshold = 1 - 1.2 * progress;
                   if (localCos > cosThreshold) {
-                    boundaryFade = clamp5(1 - (localCos - cosThreshold) / 0.15, 0, 1);
+                    boundaryFade = clamp4(1 - (localCos - cosThreshold) / 0.15, 0, 1);
                   }
                 }
                 finalOpacity = finalOpacity * boundaryFade;
                 const opacityText = finalOpacity.toFixed(3);
                 if (Number(opacityText) === 0 && Number(written.get(el3)?.opacity ?? 1) === 0) continue;
-                const scale = (0.22 + 0.98 * Math.pow(D4, 1.5)) * (1 + (focusScaleRatio2 ?? 0.65) * F4) * lengthScaleFactor * (item.scaleFactor ?? 1);
+                const scale = (0.22 + 0.98 * Math.pow(D4, 1.5)) * (1 + (focusScaleRatio ?? 0.65) * F4) * lengthScaleFactor * (item.scaleFactor ?? 1);
                 const blur2 = 8 * (1 - D4) * (1 - 0.5 * F4);
-                const tiltAngle = clamp5(tangentAngle * (0.4 + 0.6 * D4), -38, 38);
+                const tiltAngle = clamp4(tangentAngle * (0.4 + 0.6 * D4), -38, 38);
                 const transform = `translate3d(calc(-50% + ${x4.toFixed(1)}px), calc(-50% + ${y4.toFixed(1)}px), 0px) rotate(${tiltAngle.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
                 const blurFilter = blur2 < 0.2 ? "" : `blur(${blur2.toFixed(2)}px)`;
                 let glowFilter = "";
@@ -16869,7 +16020,7 @@ function __mpStylesBundle() {
                 const glowAsFilter = isGlowBlurQuantized();
                 const currentGlowRadius = baseGlow * (1 + flashPop);
                 let textShadow = "none";
-                const shadowFade = clamp5((currentGlowRadius - 0.5) / 2, 0, 1);
+                const shadowFade = clamp4((currentGlowRadius - 0.5) / 2, 0, 1);
                 if (currentGlowRadius > 0.5 && shadowFade > 0.01) {
                   const fadedTargetColor = mixColors(targetColor, targetColor, 0, currentAlpha * shadowFade);
                   if (glowAsFilter) {
@@ -16898,13 +16049,13 @@ function __mpStylesBundle() {
               }
               const translationLength = translationSpacingInfo.length;
               if (translationLength > 0) {
-                const thetaRot = -((ellipseTiltDeg2 ?? 45) * Math.PI) / 180;
+                const thetaRot = -((ellipseTiltDeg ?? 45) * Math.PI) / 180;
                 const cosTheta = Math.cos(thetaRot);
                 const sinTheta = Math.sin(thetaRot);
                 const lineDiffNormalized = lineDiffFromCenter;
                 const activeLineFactor = Math.max(0, 1 - lineDiffNormalized);
                 const maxVisibleDist = currentRx * 0.48;
-                const focusScale = focusScaleRatio2 ?? 0.65;
+                const focusScale = focusScaleRatio ?? 0.65;
                 const gapPx = baseFontSize * 0.62 * (1 + focusScale * 0.5) + translationFontPx * 0.8;
                 const sungGlyphs = getLinePlaybackProgress(spacingInfo, latestTime, ownRenderEnd) * translationLength;
                 for (let i4 = 0; i4 < translationLength; i4++) {
@@ -16930,19 +16081,19 @@ function __mpStylesBundle() {
                   ) * 180 / Math.PI);
                   const F4 = activeLineFactor * Math.pow(1 - Math.min(1, Math.abs(deltaDist) / maxVisibleDist), 1.8);
                   let opacity = (0.35 + 0.65 * Math.pow(D4, 1.5) * (0.35 + 0.65 * F4)) * (0.68 + 0.32 * Math.pow(D4, 1.9));
-                  opacity *= clamp5(2 - lineDiffNormalized, 0, 1) * lengthFadeFactor * 0.9;
+                  opacity *= clamp4(2 - lineDiffNormalized, 0, 1) * lengthFadeFactor * 0.9;
                   if (lineIndex < centerLineIndex) opacity *= Math.max(0, 1 - lineDiffNormalized);
                   if (isUpcomingLine) opacity *= 0.18 + 0.82 * upcomingEntryProgress;
                   if (lineDiffFromCenter > 0.02) {
-                    const cosThreshold = 1 - 1.2 * clamp5((lineDiffFromCenter - 0.3) / 0.6, 0, 1);
-                    if (localCos > cosThreshold) opacity *= clamp5(1 - (localCos - cosThreshold) / 0.15, 0, 1);
+                    const cosThreshold = 1 - 1.2 * clamp4((lineDiffFromCenter - 0.3) / 0.6, 0, 1);
+                    if (localCos > cosThreshold) opacity *= clamp4(1 - (localCos - cosThreshold) / 0.15, 0, 1);
                   }
                   const opacityText = opacity.toFixed(3);
                   if (Number(opacityText) === 0 && Number(written.get(el3)?.opacity ?? 1) === 0) continue;
                   const scale = depthScale * (1 + focusScale * 0.35 * F4) * lengthScaleFactor * item.scaleFactor;
                   const blur2 = 8 * (1 - D4) * (1 - 0.5 * F4);
-                  const tiltAngle = clamp5(tangentAngle * (0.4 + 0.6 * D4), -38, 38);
-                  const sung = clamp5(sungGlyphs - i4, 0, 1);
+                  const tiltAngle = clamp4(tangentAngle * (0.4 + 0.6 * D4), -38, 38);
+                  const sung = clamp4(sungGlyphs - i4, 0, 1);
                   writeGlyph(el3, {
                     transform: `translate3d(calc(-50% + ${x4.toFixed(1)}px), calc(-50% + ${y4.toFixed(1)}px), 0px) rotate(${tiltAngle.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
                     opacity: opacityText,
@@ -16982,7 +16133,7 @@ function __mpStylesBundle() {
               unsubscribeTime();
               unsubscribeOffset();
             };
-          }, [spacingInfo, translationSpacingInfo, translationFontPx, lineIndex, centerLineIndex, lineOffset, Rx2, Ry2, audioPower, currentTime, containerWidth, containerHeight, activeSpacingInfo, renderBaseIndex, highlightColor, baseColor, focusScaleRatio2, ellipseTiltDeg2, lines, line2]);
+          }, [spacingInfo, translationSpacingInfo, translationFontPx, lineIndex, centerLineIndex, lineOffset, Rx2, Ry2, audioPower, currentTime, containerWidth, containerHeight, activeSpacingInfo, renderBaseIndex, highlightColor, baseColor, focusScaleRatio, ellipseTiltDeg, lines, line2]);
           return /* @__PURE__ */ jsxs("div", { className: "absolute inset-0 pointer-events-none w-full h-full", children: [
             spacingInfo.map((item, idx) => /* @__PURE__ */ jsx(
               "span",
@@ -17411,9 +16562,9 @@ function __mpStylesBundle() {
             return;
           }
           nodes.glow.replaceChildren();
-          nodes.glyphSpans = texts.map((text2) => {
+          nodes.glyphSpans = texts.map((text) => {
             const span3 = document.createElement("span");
-            span3.textContent = text2;
+            span3.textContent = text;
             span3.style.color = "transparent";
             span3.style.lineHeight = "1";
             nodes.glow.appendChild(span3);
@@ -17432,28 +16583,28 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/cadenza/cadenzaEnvelopes.ts
-    var graphemeSegmenter4, splitGraphemes2, clamp6, mix2, easeOutCubic, easeInOutQuad, ACTIVE_PULSE_FREQUENCY, isCJK3, getWordStatus, getWordProgress, getClassicKeyframedGlow, getClassicGlowEnvelope, getClassicCharGlow, getClassicBodyMix, getClassicLineEnvelope, getClassicPassedDrift, resolveLineRenderTiming, buildDomTextShadow;
+    var graphemeSegmenter4, splitGraphemes2, clamp5, mix2, easeOutCubic, easeInOutQuad, ACTIVE_PULSE_FREQUENCY, isCJK3, getWordStatus, getWordProgress, getClassicKeyframedGlow, getClassicGlowEnvelope, getClassicCharGlow, getClassicBodyMix, getClassicLineEnvelope, getClassicPassedDrift, resolveLineRenderTiming, buildDomTextShadow;
     var init_cadenzaEnvelopes = __esm({
       "folia/src/components/visualizer/cadenza/cadenzaEnvelopes.ts"() {
         init_renderHints();
         init_colorMix();
         graphemeSegmenter4 = typeof Intl !== "undefined" ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
-        splitGraphemes2 = (text2) => {
-          if (!text2) return [];
+        splitGraphemes2 = (text) => {
+          if (!text) return [];
           if (graphemeSegmenter4) {
-            return Array.from(graphemeSegmenter4.segment(text2), ({ segment: segment2 }) => segment2);
+            return Array.from(graphemeSegmenter4.segment(text), ({ segment: segment2 }) => segment2);
           }
-          return Array.from(text2);
+          return Array.from(text);
         };
-        clamp6 = (value, min, max) => Math.max(min, Math.min(max, value));
+        clamp5 = (value, min, max) => Math.max(min, Math.min(max, value));
         mix2 = (from, to3, amount) => from + (to3 - from) * amount;
-        easeOutCubic = (value) => 1 - Math.pow(1 - clamp6(value, 0, 1), 3);
+        easeOutCubic = (value) => 1 - Math.pow(1 - clamp5(value, 0, 1), 3);
         easeInOutQuad = (value) => {
-          const normalized = clamp6(value, 0, 1);
+          const normalized = clamp5(value, 0, 1);
           return normalized < 0.5 ? 2 * normalized * normalized : 1 - Math.pow(-2 * normalized + 2, 2) / 2;
         };
         ACTIVE_PULSE_FREQUENCY = 10;
-        isCJK3 = (text2) => /[\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/.test(text2);
+        isCJK3 = (text) => /[\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/.test(text);
         getWordStatus = (time, lineTiming, word) => {
           const lookahead = lineTiming.wordRevealMode === "fast" ? 0.045 : lineTiming.wordRevealMode === "instant" ? 0 : 0.18;
           const activeEndTime = lineTiming.wordRevealMode === "instant" ? lineTiming.lineRenderEndTime : word.endTime;
@@ -17471,7 +16622,7 @@ function __mpStylesBundle() {
           }
           const minDuration = wordRevealMode === "fast" ? 0.045 : 0.01;
           const duration = Math.max(word.endTime - word.startTime, minDuration);
-          return clamp6((time - word.startTime) / duration, 0, 1);
+          return clamp5((time - word.startTime) / duration, 0, 1);
         };
         getClassicKeyframedGlow = (progress) => {
           if (progress <= 0 || progress >= 1) {
@@ -17480,7 +16631,7 @@ function __mpStylesBundle() {
           if (progress < 0.3) {
             return easeOutCubic(progress / 0.3);
           }
-          return 1 - clamp6((progress - 0.3) / 0.7, 0, 1);
+          return 1 - clamp5((progress - 0.3) / 0.7, 0, 1);
         };
         getClassicGlowEnvelope = (time, lineTiming, word) => {
           if (lineTiming.wordRevealMode === "instant") {
@@ -17488,7 +16639,7 @@ function __mpStylesBundle() {
             if (time < word.startTime || time > activeEndTime) {
               return 0;
             }
-            const pulseProgress = clamp6((time - word.startTime) / 0.067, 0, 1);
+            const pulseProgress = clamp5((time - word.startTime) / 0.067, 0, 1);
             return getClassicKeyframedGlow(pulseProgress);
           }
           if (lineTiming.wordRevealMode === "fast") {
@@ -17497,7 +16648,7 @@ function __mpStylesBundle() {
               return 0;
             }
             if (time <= word.endTime) {
-              const progress = clamp6((time - word.startTime) / duration2, 0, 1);
+              const progress = clamp5((time - word.startTime) / duration2, 0, 1);
               if (progress < 0.14) {
                 return easeOutCubic(progress / 0.14);
               }
@@ -17506,7 +16657,7 @@ function __mpStylesBundle() {
               }
               return mix2(1, 0.92, (progress - 0.82) / 0.18);
             }
-            const fadeOut2 = clamp6((time - word.endTime) / 0.14, 0, 1);
+            const fadeOut2 = clamp5((time - word.endTime) / 0.14, 0, 1);
             return Math.pow(1 - fadeOut2, 2);
           }
           const duration = Math.max(word.endTime - word.startTime, 0.1);
@@ -17514,7 +16665,7 @@ function __mpStylesBundle() {
             return 0;
           }
           if (time <= word.endTime) {
-            const progress = clamp6((time - word.startTime) / duration, 0, 1);
+            const progress = clamp5((time - word.startTime) / duration, 0, 1);
             if (progress < 0.18) {
               return easeOutCubic(progress / 0.18);
             }
@@ -17523,7 +16674,7 @@ function __mpStylesBundle() {
             }
             return mix2(1, 0.9, (progress - 0.9) / 0.1);
           }
-          const fadeOut = clamp6((time - word.endTime) / 0.9, 0, 1);
+          const fadeOut = clamp5((time - word.endTime) / 0.9, 0, 1);
           return 0.9 * Math.pow(1 - fadeOut, 2);
         };
         getClassicCharGlow = (time, word, glyphIndex, glyphCount, wordGraphemeTimings = []) => {
@@ -17538,7 +16689,7 @@ function __mpStylesBundle() {
           if (time <= word.endTime) {
             return activeGlow;
           }
-          const fadeOut = Math.pow(1 - clamp6((time - word.endTime) / 0.9, 0, 1), 2);
+          const fadeOut = Math.pow(1 - clamp5((time - word.endTime) / 0.9, 0, 1), 2);
           return activeGlow * fadeOut;
         };
         getClassicBodyMix = (time, lineTiming, word) => {
@@ -17554,7 +16705,7 @@ function __mpStylesBundle() {
           if (time <= word.endTime) {
             return getWordProgress(time, lineTiming.wordRevealMode, word);
           }
-          const fadeOut = clamp6((time - word.endTime) / (lineTiming.wordRevealMode === "fast" ? 0.12 : 0.8), 0, 1);
+          const fadeOut = clamp5((time - word.endTime) / (lineTiming.wordRevealMode === "fast" ? 0.12 : 0.8), 0, 1);
           return 1 - fadeOut;
         };
         getClassicLineEnvelope = (time, line2, lineTiming) => {
@@ -17579,18 +16730,18 @@ function __mpStylesBundle() {
             const enterDuration2 = lineTiming.transitionTiming.enterDuration;
             const exitDuration2 = lineTiming.transitionTiming.exitDuration;
             const exitStart2 = Math.max(line2.startTime + enterDuration2 + 0.01, linePassStart, lineEndTime - exitDuration2);
-            const enterProgress2 = easeOutCubic(clamp6((time - line2.startTime) / enterDuration2, 0, 1));
+            const enterProgress2 = easeOutCubic(clamp5((time - line2.startTime) / enterDuration2, 0, 1));
             let opacity2 = mix2(0.65, 1, enterProgress2);
             let scale2 = mix2(0.97, 1, enterProgress2);
             let blur3 = mix2(4, 0, enterProgress2);
-            const exitProgress2 = easeOutCubic(clamp6((time - exitStart2) / exitDuration2, 0, 1));
+            const exitProgress2 = easeOutCubic(clamp5((time - exitStart2) / exitDuration2, 0, 1));
             if (exitProgress2 > 0) {
               opacity2 = mix2(opacity2, 0, exitProgress2);
               scale2 = mix2(scale2, 1.03, exitProgress2);
               blur3 = Math.max(blur3, mix2(0, 6, exitProgress2));
             }
             return {
-              opacity: clamp6(opacity2, 0, 1),
+              opacity: clamp5(opacity2, 0, 1),
               scale: scale2,
               blur: blur3
             };
@@ -17598,19 +16749,19 @@ function __mpStylesBundle() {
           const enterDuration = lineTiming.transitionTiming.enterDuration;
           const exitDuration = lineTiming.transitionTiming.exitDuration;
           const preEnter = Math.min(0.1, enterDuration * 0.35);
-          const enterProgress = easeOutCubic(clamp6((time - (line2.startTime - preEnter)) / (enterDuration + preEnter), 0, 1));
+          const enterProgress = easeOutCubic(clamp5((time - (line2.startTime - preEnter)) / (enterDuration + preEnter), 0, 1));
           let opacity = mix2(0, 1, enterProgress);
           let scale = mix2(0.9, 1, enterProgress);
           let blur2 = mix2(10, 0, enterProgress);
           const exitStart = Math.max(linePassStart, lineEndTime - exitDuration);
-          const exitProgress = easeOutCubic(clamp6((time - exitStart) / exitDuration, 0, 1));
+          const exitProgress = easeOutCubic(clamp5((time - exitStart) / exitDuration, 0, 1));
           if (exitProgress > 0) {
             opacity *= 1 - exitProgress;
             scale = mix2(scale, 1.1, exitProgress);
             blur2 = Math.max(blur2, mix2(0, 20, exitProgress));
           }
           return {
-            opacity: clamp6(opacity, 0, 1),
+            opacity: clamp5(opacity, 0, 1),
             scale,
             blur: blur2
           };
@@ -17619,7 +16770,7 @@ function __mpStylesBundle() {
           if (time <= word.endTime) {
             return 0;
           }
-          return easeInOutQuad(clamp6((time - word.endTime) / 5, 0, 1));
+          return easeInOutQuad(clamp5((time - word.endTime) / 5, 0, 1));
         };
         resolveLineRenderTiming = (line2) => {
           const renderHints = line2.renderHints ?? null;
@@ -17641,7 +16792,7 @@ function __mpStylesBundle() {
           };
         };
         buildDomTextShadow = (color, intensity, blurScale = 1) => {
-          const glow = clamp6(intensity, 0, 1.6);
+          const glow = clamp5(intensity, 0, 1.6);
           if (glow <= 0.01) {
             return "none";
           }
@@ -17701,9 +16852,9 @@ function __mpStylesBundle() {
               }
             }
             if (start === -1) {
-              start = clamp6(cursor, 0, graphemes2.length);
+              start = clamp5(cursor, 0, graphemes2.length);
             }
-            const end = clamp6(start + target.length, start, graphemes2.length);
+            const end = clamp5(start + target.length, start, graphemes2.length);
             ranges.push({
               wordIndex,
               word,
@@ -17722,11 +16873,11 @@ function __mpStylesBundle() {
           if (!segment2) {
             return segmentMetas[segmentMetas.length - 1].graphemeEnd;
           }
-          return clamp6(segment2.graphemeStart + cursor.graphemeIndex, segment2.graphemeStart, segment2.graphemeEnd);
+          return clamp5(segment2.graphemeStart + cursor.graphemeIndex, segment2.graphemeStart, segment2.graphemeEnd);
         };
         getPartialSegmentWidth = (prepared, segmentIndex, segmentMeta, startOffset, endOffset) => {
-          const localStart = clamp6(startOffset - segmentMeta.graphemeStart, 0, segmentMeta.graphemeCount);
-          const localEnd = clamp6(endOffset - segmentMeta.graphemeStart, 0, segmentMeta.graphemeCount);
+          const localStart = clamp5(startOffset - segmentMeta.graphemeStart, 0, segmentMeta.graphemeCount);
+          const localEnd = clamp5(endOffset - segmentMeta.graphemeStart, 0, segmentMeta.graphemeCount);
           if (localEnd <= localStart) return 0;
           if (localStart === 0 && localEnd === segmentMeta.graphemeCount) {
             return prepared.widths[segmentIndex] ?? 0;
@@ -17838,7 +16989,7 @@ function __mpStylesBundle() {
           }).sort((a4, b4) => b4.score - a4.score);
           const hero = candidates[0];
           if (hero) {
-            const scoreBoost = 1 + clamp6(hero.score - 0.48, 0, 0.52);
+            const scoreBoost = 1 + clamp5(hero.score - 0.48, 0, 0.52);
             emphasisMap.set(hero.fragment.wordIndex, 1.46 * scoreBoost);
           }
           return emphasisMap;
@@ -18101,10 +17252,10 @@ function __mpStylesBundle() {
         chooseFontPx = (width, line2) => {
           const graphemeCount = splitGraphemes2(line2.fullText).length || 1;
           const wordCount = line2.words.length || 1;
-          const widthBase = clamp6(width * 0.086, 34, 94);
+          const widthBase = clamp5(width * 0.086, 34, 94);
           const lengthPenalty = graphemeCount > 12 ? Math.min((graphemeCount - 12) * 1.8, 34) : 0;
           const densityPenalty = wordCount > 7 ? Math.min((wordCount - 7) * 1.5, 18) : 0;
-          return clamp6(widthBase - lengthPenalty - densityPenalty, 28, 104);
+          return clamp5(widthBase - lengthPenalty - densityPenalty, 28, 104);
         };
         buildCanvasFont = (theme, fontPx) => `${resolveThemeFontWeight(theme, 700)} ${fontPx}px ${resolveThemeFontStack(theme)}`;
         buildPreparedState = (line2, context) => {
@@ -18112,17 +17263,17 @@ function __mpStylesBundle() {
           if (!showText || viewport.width <= 0 || viewport.height <= 0) {
             return null;
           }
-          const fontPx = clamp6(chooseFontPx(viewport.width, line2) * tuning.fontScale, 24, 132);
+          const fontPx = clamp5(chooseFontPx(viewport.width, line2) * tuning.fontScale, 24, 132);
           const font = buildCanvasFont(theme, fontPx);
           const prepared = prepareWithSegments(line2.fullText, font);
-          const text2 = prepared.segments.join("");
+          const text = prepared.segments.join("");
           const { segmentMetas, graphemes: graphemes2 } = buildSegmentMetas(prepared);
-          const lineHeight = Math.round(fontPx * (isCJK3(text2) ? 1.22 : 1.1));
+          const lineHeight = Math.round(fontPx * (isCJK3(text) ? 1.22 : 1.1));
           const availableWidth = Math.max(viewport.width - 48, 120);
           const minWidth = Math.min(220, availableWidth);
-          const wrapCompression = graphemes2.length > 12 ? clamp6(0.92 - (graphemes2.length - 12) * 0.018, 0.62, 0.92) : 0.92;
+          const wrapCompression = graphemes2.length > 12 ? clamp5(0.92 - (graphemes2.length - 12) * 0.018, 0.62, 0.92) : 0.92;
           const compactWidthRatio = tuning.widthRatio * wrapCompression;
-          const maxWidth = clamp6(Math.min(viewport.width * compactWidthRatio, 820), minWidth, availableWidth);
+          const maxWidth = clamp5(Math.min(viewport.width * compactWidthRatio, 820), minWidth, availableWidth);
           const layout = layoutWithLines(prepared, maxWidth, lineHeight);
           const ranges = findWordRanges(line2, graphemes2, theme);
           const lineFragments = buildLineFragments(prepared, segmentMetas, graphemes2, layout, ranges);
@@ -18137,7 +17288,7 @@ function __mpStylesBundle() {
           );
           return {
             prepared,
-            text: text2,
+            text,
             font,
             fontPx,
             lineHeight,
@@ -18348,7 +17499,7 @@ function __mpStylesBundle() {
             let frameNumber = 0;
             const draw = () => {
               const now = performance.now();
-              const dt3 = lastFrameTimeRef.current === null ? 1 / 60 : clamp6((now - lastFrameTimeRef.current) / 1e3, 1 / 240, 0.05);
+              const dt3 = lastFrameTimeRef.current === null ? 1 / 60 : clamp5((now - lastFrameTimeRef.current) / 1e3, 1 / 240, 0.05);
               lastFrameTimeRef.current = now;
               const width = Math.max(Math.floor(viewport.width), 1);
               const height = Math.max(Math.floor(viewport.height), 1);
@@ -18377,7 +17528,7 @@ function __mpStylesBundle() {
               const isInstantWordReveal = wordRevealMode === "instant";
               const lineSeed = Math.abs(Math.sin(activeLine2.startTime * 997.1));
               const linePerspective = theme.animationIntensity === "chaotic" ? 500 + Math.round(lineSeed * 500) : 1e3;
-              const energy = clamp6(audioPower.get() / 255, 0, 1);
+              const energy = clamp5(audioPower.get() / 255, 0, 1);
               const motionEnergy = energy * tuning.motionAmount;
               const verticalLift = Math.sin(time * 2.3) * (3 + motionEnergy * 8);
               const focusY = height * 0.42 + verticalLift;
@@ -18511,11 +17662,11 @@ function __mpStylesBundle() {
                         absoluteIndex,
                         Math.max(placement.wordGraphemeCount, glyphs.length),
                         placement.wordGraphemeTimings
-                      ) * clamp6(animatedState.glowAlpha, 0, 1) * Math.max(tuning.glowIntensity, 0);
+                      ) * clamp5(animatedState.glowAlpha, 0, 1) * Math.max(tuning.glowIntensity, 0);
                       writeOverlayGlyphShadow(overlayWord, glyphIndex, buildDomTextShadow(placement.color, intensity, blurScale));
                     }
                   } else if (overlayWord.glyphSpans[0]) {
-                    const intensity = getClassicGlowEnvelope(time, lineTiming, placement.word) * clamp6(animatedState.glowAlpha, 0, 1) * Math.max(tuning.glowIntensity, 0);
+                    const intensity = getClassicGlowEnvelope(time, lineTiming, placement.word) * clamp5(animatedState.glowAlpha, 0, 1) * Math.max(tuning.glowIntensity, 0);
                     writeOverlayGlyphShadow(overlayWord, 0, buildDomTextShadow(placement.color, intensity, blurScale));
                   }
                 }
@@ -18633,12 +17784,12 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/fume/FumeBackground.ts
-    var clamp7, mix3, hashString3, seeded, buildShapePath, shapeLineGradients, traceShape, normalizeBounds, choosePaperHaloAnchor, buildFumeBackgroundScene, lineGradients, LINE_GRADIENT_LIMIT, drawFumeBackground;
+    var clamp6, mix3, hashString3, seeded, buildShapePath, shapeLineGradients, traceShape, normalizeBounds, choosePaperHaloAnchor, buildFumeBackgroundScene, lineGradients, LINE_GRADIENT_LIMIT, drawFumeBackground;
     var init_FumeBackground = __esm({
       "folia/src/components/visualizer/fume/FumeBackground.ts"() {
         init_colorMix();
         init_textMeasureCache();
-        clamp7 = (value, min, max) => Math.max(min, Math.min(max, value));
+        clamp6 = (value, min, max) => Math.max(min, Math.min(max, value));
         mix3 = (from, to3, amount) => from + (to3 - from) * amount;
         hashString3 = (input) => {
           let hash2 = 2166136261;
@@ -18656,7 +17807,7 @@ function __mpStylesBundle() {
           context.beginPath();
           if (shape2.kind === "ring") {
             const gapStart = shape2.ringGapStart ?? -Math.PI * 0.18;
-            const gapSize = clamp7(shape2.ringGapSize ?? Math.PI * 0.2, 0.18, Math.PI * 0.6);
+            const gapSize = clamp6(shape2.ringGapSize ?? Math.PI * 0.2, 0.18, Math.PI * 0.6);
             context.lineCap = "round";
             context.ellipse(
               0,
@@ -18711,10 +17862,10 @@ function __mpStylesBundle() {
           context.restore();
         };
         normalizeBounds = (bounds, worldWidth, worldHeight) => ({
-          left: clamp7(Math.min(bounds.left, bounds.right), 0, worldWidth),
-          top: clamp7(Math.min(bounds.top, bounds.bottom), 0, worldHeight),
-          right: clamp7(Math.max(bounds.left, bounds.right), 0, worldWidth),
-          bottom: clamp7(Math.max(bounds.top, bounds.bottom), 0, worldHeight)
+          left: clamp6(Math.min(bounds.left, bounds.right), 0, worldWidth),
+          top: clamp6(Math.min(bounds.top, bounds.bottom), 0, worldHeight),
+          right: clamp6(Math.max(bounds.left, bounds.right), 0, worldWidth),
+          bottom: clamp6(Math.max(bounds.top, bounds.bottom), 0, worldHeight)
         });
         choosePaperHaloAnchor = ({
           paperBounds,
@@ -18727,7 +17878,7 @@ function __mpStylesBundle() {
           const insideChance = seeded(`${seedKey}:inside-chance`);
           if (insideChance < 0.22) {
             return {
-              x: clamp7(
+              x: clamp6(
                 mix3(
                   paperBounds.left + width * 0.12,
                   paperBounds.right - width * 0.12,
@@ -18736,7 +17887,7 @@ function __mpStylesBundle() {
                 0,
                 worldWidth
               ),
-              y: clamp7(
+              y: clamp6(
                 mix3(
                   paperBounds.top + height * 0.12,
                   paperBounds.bottom - height * 0.12,
@@ -18754,8 +17905,8 @@ function __mpStylesBundle() {
           const spanJitterY = height * mix3(-0.18, 0.18, seeded(`${seedKey}:span-jitter-y`));
           if (side === 0) {
             return {
-              x: clamp7(paperBounds.left - overflowX, 0, worldWidth),
-              y: clamp7(
+              x: clamp6(paperBounds.left - overflowX, 0, worldWidth),
+              y: clamp6(
                 mix3(paperBounds.top - height * 0.12, paperBounds.bottom + height * 0.12, seeded(`${seedKey}:y`)) + spanJitterY,
                 0,
                 worldHeight
@@ -18764,8 +17915,8 @@ function __mpStylesBundle() {
           }
           if (side === 1) {
             return {
-              x: clamp7(paperBounds.right + overflowX, 0, worldWidth),
-              y: clamp7(
+              x: clamp6(paperBounds.right + overflowX, 0, worldWidth),
+              y: clamp6(
                 mix3(paperBounds.top - height * 0.12, paperBounds.bottom + height * 0.12, seeded(`${seedKey}:y`)) + spanJitterY,
                 0,
                 worldHeight
@@ -18774,21 +17925,21 @@ function __mpStylesBundle() {
           }
           if (side === 2) {
             return {
-              x: clamp7(
+              x: clamp6(
                 mix3(paperBounds.left - width * 0.12, paperBounds.right + width * 0.12, seeded(`${seedKey}:x`)) + spanJitterX,
                 0,
                 worldWidth
               ),
-              y: clamp7(paperBounds.top - overflowY, 0, worldHeight)
+              y: clamp6(paperBounds.top - overflowY, 0, worldHeight)
             };
           }
           return {
-            x: clamp7(
+            x: clamp6(
               mix3(paperBounds.left - width * 0.12, paperBounds.right + width * 0.12, seeded(`${seedKey}:x`)) + spanJitterX,
               0,
               worldWidth
             ),
-            y: clamp7(paperBounds.bottom + overflowY, 0, worldHeight)
+            y: clamp6(paperBounds.bottom + overflowY, 0, worldHeight)
           };
         };
         buildFumeBackgroundScene = ({
@@ -18806,7 +17957,7 @@ function __mpStylesBundle() {
           }
           const worldWidth = Math.max(world.width, viewport.width * 1.2);
           const worldHeight = Math.max(world.height, viewport.height * 1.2);
-          const baseUnit = clamp7(Math.min(viewport.width, viewport.height) * 0.72, 320, 760);
+          const baseUnit = clamp6(Math.min(viewport.width, viewport.height) * 0.72, 320, 760);
           const defaultPaperBounds = {
             left: worldWidth * 0.24,
             top: worldHeight * 0.18,
@@ -18869,8 +18020,8 @@ function __mpStylesBundle() {
             const row = Math.floor(index / sparkColumns);
             const jitterX = mix3(-0.32, 0.32, seeded(`${localSeed}:jitter-x`)) * sparkCellWidth;
             const jitterY = mix3(-0.32, 0.32, seeded(`${localSeed}:jitter-y`)) * sparkCellHeight;
-            const x4 = clamp7(sparkAreaLeft + (column + 0.5) * sparkCellWidth + jitterX, sparkAreaLeft, sparkAreaRight);
-            const y4 = clamp7(sparkAreaTop + (row + 0.5) * sparkCellHeight + jitterY, sparkAreaTop, sparkAreaBottom);
+            const x4 = clamp6(sparkAreaLeft + (column + 0.5) * sparkCellWidth + jitterX, sparkAreaLeft, sparkAreaRight);
+            const y4 = clamp6(sparkAreaTop + (row + 0.5) * sparkCellHeight + jitterY, sparkAreaTop, sparkAreaBottom);
             return {
               id: `fume-spark-${index}`,
               kind: "spark",
@@ -18905,7 +18056,7 @@ function __mpStylesBundle() {
           parallax,
           objectOpacityMultiplier = 1
         }) => {
-          const resolvedObjectOpacityMultiplier = clamp7(objectOpacityMultiplier, 0, 2);
+          const resolvedObjectOpacityMultiplier = clamp6(objectOpacityMultiplier, 0, 2);
           let gradients = lineGradients.get(context);
           if (!gradients) {
             gradients = /* @__PURE__ */ new Map();
@@ -18958,8 +18109,8 @@ function __mpStylesBundle() {
           };
           for (const shape2 of scene.shapes) {
             const bandValue = shape2.audioBand ? audioLevels?.[shape2.audioBand] : void 0;
-            const audioScale = bandValue === void 0 ? 1 : mix3(0.95, 1.45, clamp7((bandValue - 10) / 190, 0, 1));
-            const audioOpacityBoost = bandValue === void 0 ? 1 : mix3(0.85, 1.55, clamp7((bandValue - 10) / 190, 0, 1));
+            const audioScale = bandValue === void 0 ? 1 : mix3(0.95, 1.45, clamp6((bandValue - 10) / 190, 0, 1));
+            const audioOpacityBoost = bandValue === void 0 ? 1 : mix3(0.85, 1.55, clamp6((bandValue - 10) / 190, 0, 1));
             context.save();
             context.lineWidth = shape2.strokeWidth;
             const shapeColor = shape2.color === "accent" ? theme.accentColor : theme.secondaryColor;
@@ -18978,7 +18129,7 @@ function __mpStylesBundle() {
             if (shape2.kind === "spark") {
               context.strokeStyle = colorWithAlpha(
                 shapeColor,
-                clamp7(shape2.opacity * audioOpacityBoost * resolvedObjectOpacityMultiplier, 0, 0.42)
+                clamp6(shape2.opacity * audioOpacityBoost * resolvedObjectOpacityMultiplier, 0, 0.42)
               );
               context.lineWidth = shape2.strokeWidth;
               context.shadowBlur = 10 * audioScale;
@@ -18993,7 +18144,7 @@ function __mpStylesBundle() {
               drawGradientGeometry(
                 shape2,
                 renderedShape,
-                clamp7(shape2.opacity * audioOpacityBoost * resolvedObjectOpacityMultiplier, 0, 0.42)
+                clamp6(shape2.opacity * audioOpacityBoost * resolvedObjectOpacityMultiplier, 0, 0.42)
               );
             }
             context.restore();
@@ -19003,39 +18154,39 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/fume/fumeMath.ts
-    var graphemeSegmenter5, splitGraphemes3, clamp8, mix4, quadraticBezier, easeOutCubic2, easeInCubic, easeInOutCubic, resolveDelayedGlowEnvelope, isCJK4, hashString4, seeded2;
+    var graphemeSegmenter5, splitGraphemes3, clamp7, mix4, quadraticBezier, easeOutCubic2, easeInCubic, easeInOutCubic, resolveDelayedGlowEnvelope, isCJK4, hashString4, seeded2;
     var init_fumeMath = __esm({
       "folia/src/components/visualizer/fume/fumeMath.ts"() {
         graphemeSegmenter5 = typeof Intl !== "undefined" ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
-        splitGraphemes3 = (text2) => {
-          if (!text2) return [];
+        splitGraphemes3 = (text) => {
+          if (!text) return [];
           if (graphemeSegmenter5) {
-            return Array.from(graphemeSegmenter5.segment(text2), ({ segment: segment2 }) => segment2);
+            return Array.from(graphemeSegmenter5.segment(text), ({ segment: segment2 }) => segment2);
           }
-          return Array.from(text2);
+          return Array.from(text);
         };
-        clamp8 = (value, min, max) => Math.max(min, Math.min(max, value));
+        clamp7 = (value, min, max) => Math.max(min, Math.min(max, value));
         mix4 = (from, to3, amount) => from + (to3 - from) * amount;
         quadraticBezier = (from, control, to3, amount) => {
-          const normalized = clamp8(amount, 0, 1);
+          const normalized = clamp7(amount, 0, 1);
           const inverse = 1 - normalized;
           return inverse * inverse * from + 2 * inverse * normalized * control + normalized * normalized * to3;
         };
-        easeOutCubic2 = (value) => 1 - Math.pow(1 - clamp8(value, 0, 1), 3);
-        easeInCubic = (value) => Math.pow(clamp8(value, 0, 1), 3);
+        easeOutCubic2 = (value) => 1 - Math.pow(1 - clamp7(value, 0, 1), 3);
+        easeInCubic = (value) => Math.pow(clamp7(value, 0, 1), 3);
         easeInOutCubic = (value) => {
-          const normalized = clamp8(value, 0, 1);
+          const normalized = clamp7(value, 0, 1);
           return normalized < 0.5 ? 4 * normalized * normalized * normalized : 1 - Math.pow(-2 * normalized + 2, 3) / 2;
         };
         resolveDelayedGlowEnvelope = (progress, peakProgress = 0.8) => {
-          const normalized = clamp8(progress, 0, 1);
-          const clampedPeak = clamp8(peakProgress, 0.05, 0.95);
+          const normalized = clamp7(progress, 0, 1);
+          const clampedPeak = clamp7(peakProgress, 0.05, 0.95);
           if (normalized <= clampedPeak) {
             return easeOutCubic2(normalized / clampedPeak);
           }
           return 1 - easeInCubic((normalized - clampedPeak) / (1 - clampedPeak));
         };
-        isCJK4 = (text2) => /[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(text2);
+        isCJK4 = (text) => /[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(text);
         hashString4 = (input) => {
           let hash2 = 2166136261;
           for (let index = 0; index < input.length; index += 1) {
@@ -19071,8 +18222,8 @@ function __mpStylesBundle() {
           for (let wordIndex = 0; wordIndex < rangedWords.length; wordIndex += 1) {
             const word = rangedWords[wordIndex];
             const wordGraphemes = splitGraphemes3(word.text);
-            const start = clamp8(cursor, 0, graphemes2.length);
-            let end = clamp8(start + wordGraphemes.length, start, graphemes2.length);
+            const start = clamp7(cursor, 0, graphemes2.length);
+            let end = clamp7(start + wordGraphemes.length, start, graphemes2.length);
             while (end < graphemes2.length && /\s/.test(graphemes2[end] ?? "")) {
               end += 1;
             }
@@ -19094,7 +18245,7 @@ function __mpStylesBundle() {
             return currentTimeValue >= range.word.endTime ? 1 : 0;
           }
           const duration = Math.max(range.word.endTime - range.word.startTime, 0.08);
-          return clamp8((currentTimeValue - range.word.startTime) / duration, 0, 1);
+          return clamp7((currentTimeValue - range.word.startTime) / duration, 0, 1);
         };
         resolvePrintedGlyphsInRange = (range, currentTimeValue) => {
           const length = Math.max(range.end - range.start, 0);
@@ -19115,13 +18266,13 @@ function __mpStylesBundle() {
                 printed = index + 1;
               }
             }
-            return clamp8(printed, 0, length);
+            return clamp7(printed, 0, length);
           }
           const progress = resolveWordRevealProgress(range, currentTimeValue);
           if (progress >= 1) {
             return length;
           }
-          return clamp8(
+          return clamp7(
             Math.floor(progress * length + 0.2),
             progress > 0 ? 1 : 0,
             length
@@ -19141,7 +18292,7 @@ function __mpStylesBundle() {
             startedAt + 1e-3,
             Math.min(nominalEndTime, cutoffTime)
           );
-          return clamp8(
+          return clamp7(
             (currentTimeValue - startedAt) / Math.max(effectiveEndTime - startedAt, 1e-3),
             0,
             1
@@ -19159,8 +18310,8 @@ function __mpStylesBundle() {
           }
           if (wordRanges.length === 0) {
             const duration = Math.max(line2.endTime - line2.startTime, 0.12);
-            const progress = clamp8((currentTimeValue - line2.startTime) / duration, 0, 1);
-            return clamp8(Math.floor(progress * graphemeCount + (progress > 0 ? 1 : 0)), 0, graphemeCount);
+            const progress = clamp7((currentTimeValue - line2.startTime) / duration, 0, 1);
+            return clamp7(Math.floor(progress * graphemeCount + (progress > 0 ? 1 : 0)), 0, graphemeCount);
           }
           let printed = 0;
           for (let index = 0; index < wordRanges.length; index += 1) {
@@ -19168,10 +18319,10 @@ function __mpStylesBundle() {
             const partial = resolvePrintedGlyphsInRange(range, currentTimeValue);
             printed = range.start + partial;
             if (partial < range.end - range.start) {
-              return clamp8(printed, 0, graphemeCount);
+              return clamp7(printed, 0, graphemeCount);
             }
           }
-          return clamp8(printed, 0, graphemeCount);
+          return clamp7(printed, 0, graphemeCount);
         };
         resolvePrintedGraphemeProgress = (line2, wordRanges, graphemeCount, currentTimeValue) => {
           if (graphemeCount === 0) {
@@ -19185,23 +18336,23 @@ function __mpStylesBundle() {
           }
           if (wordRanges.length === 0) {
             const duration = Math.max(line2.endTime - line2.startTime, 0.12);
-            const progress = clamp8((currentTimeValue - line2.startTime) / duration, 0, 1);
-            return clamp8(progress * graphemeCount, 0, graphemeCount);
+            const progress = clamp7((currentTimeValue - line2.startTime) / duration, 0, 1);
+            return clamp7(progress * graphemeCount, 0, graphemeCount);
           }
           let printed = 0;
           for (let index = 0; index < wordRanges.length; index += 1) {
             const range = wordRanges[index];
             if (currentTimeValue < range.word.startTime) {
-              return clamp8(printed, 0, graphemeCount);
+              return clamp7(printed, 0, graphemeCount);
             }
             const progress = resolveWordRevealProgress(range, currentTimeValue);
             const length = Math.max(range.end - range.start, 0);
             printed = range.start + progress * length;
             if (progress < 1) {
-              return clamp8(printed, 0, graphemeCount);
+              return clamp7(printed, 0, graphemeCount);
             }
           }
-          return clamp8(printed, 0, graphemeCount);
+          return clamp7(printed, 0, graphemeCount);
         };
       }
     });
@@ -19237,11 +18388,11 @@ function __mpStylesBundle() {
           if (!segment2) {
             return segmentMetas[segmentMetas.length - 1].graphemeEnd;
           }
-          return clamp8(segment2.graphemeStart + cursor.graphemeIndex, segment2.graphemeStart, segment2.graphemeEnd);
+          return clamp7(segment2.graphemeStart + cursor.graphemeIndex, segment2.graphemeStart, segment2.graphemeEnd);
         };
         getPartialSegmentWidth2 = (prepared, segmentIndex, segmentMeta, startOffset, endOffset) => {
-          const localStart = clamp8(startOffset - segmentMeta.graphemeStart, 0, segmentMeta.graphemeCount);
-          const localEnd = clamp8(endOffset - segmentMeta.graphemeStart, 0, segmentMeta.graphemeCount);
+          const localStart = clamp7(startOffset - segmentMeta.graphemeStart, 0, segmentMeta.graphemeCount);
+          const localEnd = clamp7(endOffset - segmentMeta.graphemeStart, 0, segmentMeta.graphemeCount);
           if (localEnd <= localStart) return 0;
           if (localStart === 0 && localEnd === segmentMeta.graphemeCount) {
             return prepared.widths[segmentIndex] ?? 0;
@@ -19307,10 +18458,10 @@ function __mpStylesBundle() {
             const localEnd = end - lineStart;
             const segmentText = prepared.segments[segmentIndex] ?? "";
             const segmentGraphemes = splitGraphemes3(segmentText);
-            const text2 = start === meta.graphemeStart && end === meta.graphemeEnd ? segmentText : segmentGraphemes.slice(start - meta.graphemeStart, end - meta.graphemeStart).join("");
-            const measuredGlyphOffsets = measureSegmentGlyphOffsets(text2, fontSpec2);
+            const text = start === meta.graphemeStart && end === meta.graphemeEnd ? segmentText : segmentGraphemes.slice(start - meta.graphemeStart, end - meta.graphemeStart).join("");
+            const measuredGlyphOffsets = measureSegmentGlyphOffsets(text, fontSpec2);
             segments.push({
-              text: text2,
+              text,
               start,
               end,
               localStart,
@@ -19330,13 +18481,13 @@ function __mpStylesBundle() {
         segmentMeasureCanvas = null;
         SEGMENT_MEASURE_CACHE_LIMIT = 2048;
         segmentMeasureCache = /* @__PURE__ */ new Map();
-        measureSegmentGlyphOffsets = (text2, fontSpec2) => {
-          const cacheKey = `${fontSpec2}__${text2}`;
+        measureSegmentGlyphOffsets = (text, fontSpec2) => {
+          const cacheKey = `${fontSpec2}__${text}`;
           const cached = segmentMeasureCache.get(cacheKey);
           if (cached) {
             return cached;
           }
-          const graphemes2 = splitGraphemes3(text2);
+          const graphemes2 = splitGraphemes3(text);
           const offsets = new Array(graphemes2.length + 1).fill(0);
           if (typeof document === "undefined") {
             return offsets;
@@ -19364,7 +18515,7 @@ function __mpStylesBundle() {
           }
           return indices;
         };
-        countRenderableGraphemes = (text2) => splitGraphemes3(text2).filter((value) => value.trim().length > 0).length;
+        countRenderableGraphemes = (text) => splitGraphemes3(text).filter((value) => value.trim().length > 0).length;
         FIT_GUESS_MARGIN = 1e-3;
         LINEAR_FROM_PX = 24;
         PIXEL_EDGE_PX = 0.02;
@@ -19373,11 +18524,11 @@ function __mpStylesBundle() {
           const halves = fontPx * 2;
           return Math.abs(halves - Math.round(halves)) < PIXEL_EDGE_PX * 2 ? null : `half ${Math.floor(halves)}`;
         };
-        lineMeasuresFor = (all, text2, variant, fontFamily, theme) => {
-          const key = `${variant}:${text2}`;
+        lineMeasuresFor = (all, text, variant, fontFamily, theme) => {
+          const key = `${variant}:${text}`;
           let measures = all.get(key);
           if (!measures) {
-            measures = { text: text2, variant, fontFamily, theme, preparedByFontPx: /* @__PURE__ */ new Map(), fits: /* @__PURE__ */ new Map(), lastMeasured: null };
+            measures = { text, variant, fontFamily, theme, preparedByFontPx: /* @__PURE__ */ new Map(), fits: /* @__PURE__ */ new Map(), lastMeasured: null };
             all.set(key, measures);
           }
           return measures;
@@ -19471,11 +18622,11 @@ function __mpStylesBundle() {
           return renderLine.glyphOffsets[localOffset] ?? renderLine.width;
         };
         resolveSegmentGlyphOffset = (segment2, globalOffset) => {
-          const localOffset = clamp8(globalOffset - segment2.start, 0, segment2.measuredGlyphOffsets.length - 1);
+          const localOffset = clamp7(globalOffset - segment2.start, 0, segment2.measuredGlyphOffsets.length - 1);
           return segment2.measuredGlyphOffsets[localOffset] ?? 0;
         };
         resolveSegmentGlyphAdvance = (segment2, globalOffset) => {
-          const localOffset = clamp8(globalOffset - segment2.start, 0, segment2.measuredGlyphOffsets.length - 2);
+          const localOffset = clamp7(globalOffset - segment2.start, 0, segment2.measuredGlyphOffsets.length - 2);
           const current = segment2.measuredGlyphOffsets[localOffset] ?? 0;
           const next = segment2.measuredGlyphOffsets[localOffset + 1] ?? current;
           return Math.max(next - current, 0);
@@ -19502,9 +18653,9 @@ function __mpStylesBundle() {
               y: block.y + block.height * 0.5
             };
           }
-          const effectiveOffset = clamp8(printedCount, 0, block.graphemes.length);
+          const effectiveOffset = clamp7(printedCount, 0, block.graphemes.length);
           const targetLine = block.renderLines.find((renderLine) => effectiveOffset <= renderLine.end) ?? block.renderLines[block.renderLines.length - 1];
-          const localOffset = clamp8(effectiveOffset, targetLine.start, targetLine.end);
+          const localOffset = clamp7(effectiveOffset, targetLine.start, targetLine.end);
           const progressWidth = widthBetweenOffsets2(
             block.prepared,
             block.segmentMetas,
@@ -19514,7 +18665,7 @@ function __mpStylesBundle() {
           const minX = block.x + targetLine.left;
           const maxX = minX + targetLine.width;
           return {
-            x: clamp8(minX + progressWidth, minX, maxX),
+            x: clamp7(minX + progressWidth, minX, maxX),
             y: block.y + targetLine.top + block.lineHeight * 0.5
           };
         };
@@ -19525,14 +18676,14 @@ function __mpStylesBundle() {
               y: block.y + block.height * 0.5
             };
           }
-          const effectiveOffset = clamp8(printedProgress, 0, block.graphemes.length);
+          const effectiveOffset = clamp7(printedProgress, 0, block.graphemes.length);
           const findRenderLineIndex = (offset) => {
             const exactIndex = block.renderLines.findIndex((renderLine) => offset <= renderLine.end);
             return exactIndex >= 0 ? exactIndex : block.renderLines.length - 1;
           };
           const resolvePointOnRenderLine = (lineIndex, offset) => {
             const targetLine = block.renderLines[lineIndex] ?? block.renderLines[block.renderLines.length - 1];
-            const clampedOffset = clamp8(offset, targetLine.start, targetLine.end);
+            const clampedOffset = clamp7(offset, targetLine.start, targetLine.end);
             const baseOffset = Math.floor(clampedOffset);
             const fractionalOffset = clampedOffset - baseOffset;
             const baseWidth = widthBetweenOffsets2(
@@ -19546,7 +18697,7 @@ function __mpStylesBundle() {
             const minX = block.x + targetLine.left;
             const maxX = minX + targetLine.width;
             return {
-              x: clamp8(minX + baseWidth + glyphAdvance * fractionalOffset, minX, maxX),
+              x: clamp7(minX + baseWidth + glyphAdvance * fractionalOffset, minX, maxX),
               y: block.y + targetLine.top + block.lineHeight * 0.5
             };
           };
@@ -19556,7 +18707,7 @@ function __mpStylesBundle() {
           const crossLineBlendWindow = 0.7;
           if (targetLineIndex > 0 && effectiveOffset < currentLine.start + crossLineBlendWindow) {
             const previousLine = block.renderLines[targetLineIndex - 1];
-            const blend = easeInOutCubic(clamp8(
+            const blend = easeInOutCubic(clamp7(
               1 - (effectiveOffset - previousLine.end) / crossLineBlendWindow,
               0,
               1
@@ -19568,7 +18719,7 @@ function __mpStylesBundle() {
             };
           } else if (targetLineIndex < block.renderLines.length - 1 && effectiveOffset > currentLine.end - crossLineBlendWindow) {
             const nextLine = block.renderLines[targetLineIndex + 1];
-            const blend = easeInOutCubic(clamp8(
+            const blend = easeInOutCubic(clamp7(
               (effectiveOffset - (currentLine.end - crossLineBlendWindow)) / crossLineBlendWindow,
               0,
               1
@@ -19596,8 +18747,8 @@ function __mpStylesBundle() {
         };
         resolveCameraScaleForBlock = (block, viewport) => {
           const minViewportSide = Math.max(Math.min(viewport.width, viewport.height), 1);
-          const targetLineHeight = clamp8(minViewportSide * 0.115, 64, 124);
-          return clamp8(targetLineHeight / Math.max(block.lineHeight, 1), 0.88, 2.2);
+          const targetLineHeight = clamp7(minViewportSide * 0.115, 64, 124);
+          return clamp7(targetLineHeight / Math.max(block.lineHeight, 1), 0.88, 2.2);
         };
         resolveCameraRetargetDuration = (line2) => {
           const hints = getLineRenderHints(line2);
@@ -19610,22 +18761,22 @@ function __mpStylesBundle() {
             hints.wordRevealMode
           );
           if (hints.lineTransitionMode === "none") {
-            return clamp8(Math.max(hints.rawDuration, 0.08) * 0.34, 0.04, 0.075);
+            return clamp7(Math.max(hints.rawDuration, 0.08) * 0.34, 0.04, 0.075);
           }
           if (hints.lineTransitionMode === "fast") {
-            return clamp8(
+            return clamp7(
               transitionTiming.enterDuration * 0.5 + transitionTiming.exitDuration * 0.12,
               0.055,
               0.095
             );
           }
-          return clamp8(
+          return clamp7(
             transitionTiming.enterDuration * 0.44 + transitionTiming.linePassHold * 0.22,
             0.075,
             0.13
           );
         };
-        resolveOverviewRetargetDuration = (viewport) => clamp8(
+        resolveOverviewRetargetDuration = (viewport) => clamp7(
           Math.min(viewport.width, viewport.height) / 1500,
           0.38,
           0.58
@@ -19652,7 +18803,7 @@ function __mpStylesBundle() {
           if (worldDistance <= 0 || screenDistance < minViewportSide * FUME_CAMERA_TELEPORT_TRIGGER_SCREENS) {
             return null;
           }
-          const loftStrength = clamp8(
+          const loftStrength = clamp7(
             (screenDistance / minViewportSide - FUME_CAMERA_TELEPORT_TRIGGER_SCREENS) / 3.4,
             0,
             1
@@ -19665,7 +18816,7 @@ function __mpStylesBundle() {
           const endpointScale = Math.max(fromScale, targetScale, 1e-3);
           const loftedScale = endpointScale * mix4(0.62, 0.4, loftStrength);
           const overviewLimitedScale = overviewCamera.scale * mix4(1.85, 1.55, loftStrength);
-          const waypointScale = clamp8(
+          const waypointScale = clamp7(
             Math.max(loftedScale, overviewLimitedScale),
             CAMERA_SCALE_MIN,
             Math.max(endpointScale * 0.92, CAMERA_SCALE_MIN)
@@ -19673,8 +18824,8 @@ function __mpStylesBundle() {
           const overviewDistanceFromStart = Math.hypot(waypointX - fromX, waypointY - fromY) * Math.max(fromScale, waypointScale, 1e-3);
           const overviewDistanceToTarget = Math.hypot(targetX - waypointX, targetY - waypointY) * Math.max(targetScale, waypointScale, 1e-3);
           const totalLegDistance = overviewDistanceFromStart + overviewDistanceToTarget;
-          const waypointPhase = totalLegDistance <= 0 ? 0.36 : clamp8(overviewDistanceFromStart / totalLegDistance, 0.26, 0.44);
-          const duration = clamp8(
+          const waypointPhase = totalLegDistance <= 0 ? 0.36 : clamp7(overviewDistanceFromStart / totalLegDistance, 0.26, 0.44);
+          const duration = clamp7(
             0.26 + screenDistance / (minViewportSide * 5.5) * 0.28,
             0.3,
             0.68
@@ -19696,7 +18847,7 @@ function __mpStylesBundle() {
             return {
               x: article.width * 0.5,
               y: article.height * 0.5,
-              scale: clamp8(fitScale3 * 0.92, CAMERA_SCALE_MIN, 0.72)
+              scale: clamp7(fitScale3 * 0.92, CAMERA_SCALE_MIN, 0.72)
             };
           }
           let minX = Number.POSITIVE_INFINITY;
@@ -19709,8 +18860,8 @@ function __mpStylesBundle() {
             maxX = Math.max(maxX, block.x + block.width);
             maxY = Math.max(maxY, block.y + block.height);
           }
-          const paddingX = clamp8(viewport.width * 0.2, 120, 280);
-          const paddingY = clamp8(viewport.height * 0.2, 96, 220);
+          const paddingX = clamp7(viewport.width * 0.2, 120, 280);
+          const paddingY = clamp7(viewport.height * 0.2, 96, 220);
           const framedWidth = Math.max(maxX - minX + paddingX * 2, 1);
           const framedHeight = Math.max(maxY - minY + paddingY * 2, 1);
           const fitScale2 = Math.min(
@@ -19720,7 +18871,7 @@ function __mpStylesBundle() {
           return {
             x: (minX + maxX) * 0.5,
             y: (minY + maxY) * 0.5,
-            scale: clamp8(fitScale2, CAMERA_SCALE_MIN, 0.72)
+            scale: clamp7(fitScale2, CAMERA_SCALE_MIN, 0.72)
           };
         };
         resolveFocusBlock = (article, currentLineIndex, currentTimeValue) => {
@@ -19800,12 +18951,12 @@ function __mpStylesBundle() {
             };
             state.initialized = true;
           } else if (article) {
-            state.camera.x = clamp8(state.camera.x, 0, article.width);
-            state.camera.y = clamp8(state.camera.y, 0, article.height);
-            state.camera.focusX = clamp8(state.camera.focusX, 0, article.width);
-            state.camera.focusY = clamp8(state.camera.focusY, 0, article.height);
-            state.camera.scale = clamp8(state.camera.scale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
-            state.camera.focusScale = clamp8(state.camera.focusScale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
+            state.camera.x = clamp7(state.camera.x, 0, article.width);
+            state.camera.y = clamp7(state.camera.y, 0, article.height);
+            state.camera.focusX = clamp7(state.camera.focusX, 0, article.width);
+            state.camera.focusY = clamp7(state.camera.focusY, 0, article.height);
+            state.camera.scale = clamp7(state.camera.scale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
+            state.camera.focusScale = clamp7(state.camera.focusScale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
           } else {
             state.initialized = false;
           }
@@ -19840,7 +18991,7 @@ function __mpStylesBundle() {
               state.retarget = {
                 sourceLineIndex: OVERVIEW_CAMERA_SOURCE,
                 startedAt: time,
-                duration: clamp8(resolveOverviewRetargetDuration(viewport) / cameraSpeed, 0.12, 1.2),
+                duration: clamp7(resolveOverviewRetargetDuration(viewport) / cameraSpeed, 0.12, 1.2),
                 fromX: state.camera.x,
                 fromY: state.camera.y,
                 fromScale: state.camera.scale,
@@ -19878,7 +19029,7 @@ function __mpStylesBundle() {
               state.retarget = {
                 sourceLineIndex: focusBlock.sourceLineIndex,
                 startedAt: time,
-                duration: clamp8(resolveCameraRetargetDuration(focusBlock.line) / cameraSpeed, 0.03, 0.3),
+                duration: clamp7(resolveCameraRetargetDuration(focusBlock.line) / cameraSpeed, 0.03, 0.3),
                 fromX: state.camera.x,
                 fromY: state.camera.y,
                 fromScale: state.camera.scale,
@@ -19894,7 +19045,7 @@ function __mpStylesBundle() {
             state.retarget = {
               sourceLineIndex: -1,
               startedAt: time,
-              duration: clamp8(0.18 / cameraSpeed, 0.05, 0.4),
+              duration: clamp7(0.18 / cameraSpeed, 0.05, 0.4),
               fromX: state.camera.x,
               fromY: state.camera.y,
               fromScale: state.camera.scale,
@@ -19907,12 +19058,12 @@ function __mpStylesBundle() {
             didRetargetThisFrame = true;
           }
           const retargetElapsed = Math.max(time - state.retarget.startedAt, 0);
-          const overviewTextRestoreProgress = shouldShowOverview && state.retarget.sourceLineIndex === OVERVIEW_CAMERA_SOURCE ? easeInOutCubic(clamp8(
+          const overviewTextRestoreProgress = shouldShowOverview && state.retarget.sourceLineIndex === OVERVIEW_CAMERA_SOURCE ? easeInOutCubic(clamp7(
             retargetElapsed / Math.max(state.retarget.duration, 1e-3),
             0,
             1
           )) : 0;
-          const retargetPhase = clamp8(
+          const retargetPhase = clamp7(
             retargetElapsed / Math.max(state.retarget.duration, 1e-3),
             0,
             1
@@ -19932,7 +19083,7 @@ function __mpStylesBundle() {
             const worldFloatDivisor = Math.max(targetCameraScale, 1e-3);
             targetCameraX -= screenFloatX / worldFloatDivisor;
             targetCameraY -= screenFloatY / worldFloatDivisor;
-            targetCameraScale = clamp8(
+            targetCameraScale = clamp7(
               targetCameraScale * (1 + Math.sin(floatPhase + 0.9) * floatConfig.scaleAmplitude * overviewAttenuation),
               CAMERA_SCALE_MIN,
               CAMERA_SCALE_MAX
@@ -19967,7 +19118,7 @@ function __mpStylesBundle() {
                 state.retarget.bridgeWaypointPhase = overviewFlightBridge.waypointPhase;
                 state.retarget.duration = Math.max(
                   state.retarget.duration,
-                  clamp8(overviewFlightBridge.duration / cameraSpeed, 0.16, 0.9)
+                  clamp7(overviewFlightBridge.duration / cameraSpeed, 0.16, 0.9)
                 );
               }
             }
@@ -20014,12 +19165,12 @@ function __mpStylesBundle() {
             state.camera.x += (bridgedCameraX - state.camera.x) * bridgeCatchUp;
             state.camera.y += (bridgedCameraY - state.camera.y) * bridgeCatchUp;
             state.camera.scale += (bridgedCameraScale - state.camera.scale) * bridgeCatchUp;
-            state.camera.scale = clamp8(state.camera.scale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
+            state.camera.scale = clamp7(state.camera.scale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
             state.camera.velocityX *= 0.72;
             state.camera.velocityY *= 0.72;
             state.camera.velocityScale *= 0.68;
           } else {
-            const boostedCatchUpRate = clamp8(
+            const boostedCatchUpRate = clamp7(
               4.8 / Math.max(state.retarget.duration, 0.05),
               20,
               54
@@ -20030,12 +19181,12 @@ function __mpStylesBundle() {
             state.camera.focusScale += (targetCameraScale - state.camera.focusScale) * (1 - Math.exp(-dt3 * mix4(5.4, 12.8, retargetBoost)));
             const springStrength = mix4(
               208,
-              clamp8(15.8 / Math.max(state.retarget.duration * state.retarget.duration, 64e-4), 260, 780),
+              clamp7(15.8 / Math.max(state.retarget.duration * state.retarget.duration, 64e-4), 260, 780),
               retargetBoost
             );
             const damping = mix4(
               24,
-              clamp8(Math.sqrt(springStrength) * 1.36, 24, 40),
+              clamp7(Math.sqrt(springStrength) * 1.36, 24, 40),
               retargetBoost
             );
             const accelX = (state.camera.focusX - state.camera.x) * springStrength - state.camera.velocityX * damping;
@@ -20044,20 +19195,20 @@ function __mpStylesBundle() {
             state.camera.velocityY += accelY * dt3;
             const maxVelocity = mix4(
               1320,
-              clamp8(cameraDistance / Math.max(state.retarget.duration * 0.28, 0.028), 2600, 8800),
+              clamp7(cameraDistance / Math.max(state.retarget.duration * 0.28, 0.028), 2600, 8800),
               retargetBoost
             );
-            state.camera.velocityX = clamp8(state.camera.velocityX, -maxVelocity, maxVelocity);
-            state.camera.velocityY = clamp8(state.camera.velocityY, -maxVelocity, maxVelocity);
+            state.camera.velocityX = clamp7(state.camera.velocityX, -maxVelocity, maxVelocity);
+            state.camera.velocityY = clamp7(state.camera.velocityY, -maxVelocity, maxVelocity);
             state.camera.x += state.camera.velocityX * dt3;
             state.camera.y += state.camera.velocityY * dt3;
             const scaleSpringStrength = mix4(54, 108, retargetBoost);
             const scaleDamping = mix4(13.5, 21, retargetBoost);
             const accelScale = (state.camera.focusScale - state.camera.scale) * scaleSpringStrength - state.camera.velocityScale * scaleDamping;
             state.camera.velocityScale += accelScale * dt3;
-            state.camera.velocityScale = clamp8(state.camera.velocityScale, -1.6, 1.6);
+            state.camera.velocityScale = clamp7(state.camera.velocityScale, -1.6, 1.6);
             state.camera.scale += state.camera.velocityScale * dt3;
-            state.camera.scale = clamp8(state.camera.scale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
+            state.camera.scale = clamp7(state.camera.scale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
           }
           return { shouldShowOverview, overviewTextRestoreProgress };
         };
@@ -20069,7 +19220,7 @@ function __mpStylesBundle() {
           const screenScale = camera.scale;
           const backgroundCenterX = backgroundScene.width * 0.5;
           const backgroundCenterY = backgroundScene.height * 0.5;
-          const backgroundVerticalOffset = clamp8(
+          const backgroundVerticalOffset = clamp7(
             viewport.height * FUME_BACKGROUND_VERTICAL_OFFSET_RATIO / Math.max(screenScale, 1e-3),
             48,
             180
@@ -20084,7 +19235,7 @@ function __mpStylesBundle() {
             camera.y,
             FUME_BACKGROUND_PARALLAX_Y
           ) - backgroundVerticalOffset;
-          const backgroundScale = clamp8(
+          const backgroundScale = clamp7(
             screenScale * FUME_BACKGROUND_SCALE_FACTOR,
             CAMERA_SCALE_MIN,
             CAMERA_SCALE_MAX
@@ -20118,7 +19269,7 @@ function __mpStylesBundle() {
             return 1;
           }
           const passedAge = Math.max(currentTimeValue - passedAt, 0);
-          return easeInCubic(clamp8(passedAge / fadeDuration, 0, 1));
+          return easeInCubic(clamp7(passedAge / fadeDuration, 0, 1));
         };
         resolveFumePassedFadeDuration = (lines, textHoldRatio) => {
           if (textHoldRatio >= 1) {
@@ -20133,14 +19284,14 @@ function __mpStylesBundle() {
             return lastFumePassedFadeDurationCache.duration;
           }
           if (timedLines.length <= 1) {
-            const duration2 = clamp8(8 * textHoldRatio, 2.4, 130);
+            const duration2 = clamp7(8 * textHoldRatio, 2.4, 130);
             lastFumePassedFadeDurationCache = { key: cacheKey, duration: duration2 };
             return duration2;
           }
           const first = timedLines[0];
           const last = timedLines[timedLines.length - 1];
           const totalDuration = Math.max(last.endTime - first.startTime, 0);
-          const duration = clamp8(totalDuration * textHoldRatio, 2.4, 130);
+          const duration = clamp7(totalDuration * textHoldRatio, 2.4, 130);
           lastFumePassedFadeDurationCache = { key: cacheKey, duration };
           return duration;
         };
@@ -20361,7 +19512,7 @@ function __mpStylesBundle() {
       if (viewport.width <= 0 || viewport.height <= 0 || lines.length === 0) {
         return null;
       }
-      const paperWidth = clamp8(Math.max(viewport.width * 1.95, viewport.width + 520), 920, 2400);
+      const paperWidth = clamp7(Math.max(viewport.width * 1.95, viewport.width + 520), 920, 2400);
       const viewportHeight = Math.max(viewport.height, 240);
       const maxColumns = paperWidth >= 1120 ? 4 : paperWidth >= 760 ? 3 : paperWidth >= 500 ? 2 : 1;
       const targetHeight = viewportHeight * 2.45;
@@ -20378,7 +19529,7 @@ function __mpStylesBundle() {
       for (let columns = maxColumns; columns >= 1; columns -= 1) {
         let low = 0.82;
         let high = 1.42;
-        const gap = clamp8(Math.round(paperWidth * (columns >= 4 ? 65e-4 : columns === 3 ? 85e-4 : 0.0115)), 6, 14);
+        const gap = clamp7(Math.round(paperWidth * (columns >= 4 ? 65e-4 : columns === 3 ? 85e-4 : 0.0115)), 6, 14);
         const columnTiming = createFumeLayoutTiming();
         measureColumnTimings.set(columns, columnTiming);
         for (let iteration = 0; iteration < 8; iteration += 1) {
@@ -20621,7 +19772,7 @@ function __mpStylesBundle() {
           const hasRevealCompleted = time >= revealCompleteTime;
           const hasPassCutoffReached = time >= linePassCutoffTime;
           const lineDuration = Math.max(lineEndTime - block.line.startTime, 0.18);
-          const colorTrailDuration = clamp8(
+          const colorTrailDuration = clamp7(
             lineDuration * (block.variant === "hero" ? 0.42 : 0.52),
             0.45,
             1.45
@@ -20721,7 +19872,7 @@ function __mpStylesBundle() {
           context.fillText(segment2.text, baseX + segment2.x, baseY);
           context.restore();
         };
-        createStaticBlockSnapshot = (block, theme, fillStyle, shadowBlur = 0, shadowColor = "transparent", rasterScale = clamp8(window.devicePixelRatio || 1, 1, 2)) => {
+        createStaticBlockSnapshot = (block, theme, fillStyle, shadowBlur = 0, shadowColor = "transparent", rasterScale = clamp7(window.devicePixelRatio || 1, 1, 2)) => {
           if (typeof document === "undefined") {
             return null;
           }
@@ -20857,14 +20008,14 @@ function __mpStylesBundle() {
                 let fillStyle = colorWithAlpha(theme.primaryColor, alpha);
                 if (range) {
                   const wordDuration = Math.max(range.word.endTime - range.word.startTime, 0.08);
-                  const wordProgress = clamp8((time - range.word.startTime) / wordDuration, 0, 1);
+                  const wordProgress = clamp7((time - range.word.startTime) / wordDuration, 0, 1);
                   const glyphCount = Math.max(range.end - range.start, 1);
                   const glyphIndexInRange = globalOffset - range.start;
                   const glyphTiming = range.word.syllables?.length ? range.graphemeTimings[Math.min(glyphIndexInRange, Math.max(range.graphemeTimings.length - 1, 0))] : void 0;
                   const glyphStartTime = glyphTiming?.startTime ?? range.word.startTime + glyphIndexInRange / glyphCount * wordDuration;
                   const glyphEndTime = glyphTiming?.endTime ?? range.word.startTime + (glyphIndexInRange + 1) / glyphCount * wordDuration;
                   const glyphDuration = Math.max(glyphEndTime - glyphStartTime, 1e-3);
-                  const glyphProgress2 = glyphTiming ? clamp8((time - glyphStartTime) / glyphDuration + 0.16, 0, 1) : clamp8(wordProgress * glyphCount - glyphIndexInRange + 0.16, 0, 1);
+                  const glyphProgress2 = glyphTiming ? clamp7((time - glyphStartTime) / glyphDuration + 0.16, 0, 1) : clamp7(wordProgress * glyphCount - glyphIndexInRange + 0.16, 0, 1);
                   const easedGlyphProgress = easeOutCubic2(glyphProgress2);
                   const activeColor = getActiveColor3((colorRange ?? range).word.text, theme);
                   const glyphTrailStart = glyphStartTime + glyphDuration * 0.18;
@@ -20902,7 +20053,7 @@ function __mpStylesBundle() {
                   }
                   if (showPrintStamp && grapheme.trim().length > 0) {
                     const glyphWindowDuration = Math.max(wordDuration / glyphCount, 0.04);
-                    const activationLeadDuration = clamp8(
+                    const activationLeadDuration = clamp7(
                       Math.min(glyphWindowDuration * 0.86, lineDuration * 0.16),
                       0.055,
                       block.variant === "hero" ? 0.2 : 0.16
@@ -21137,7 +20288,7 @@ function __mpStylesBundle() {
             const width = Math.max(Math.floor(viewport.width), 1);
             const height = Math.max(Math.floor(viewport.height), 1);
             const resolveStagePixelRatio = () => resolveLyricPixelRatio(window.devicePixelRatio || 1, renderScale);
-            const resolveSnapshotScale = () => resolveLyricPixelRatio(clamp8(window.devicePixelRatio || 1, 1, 2), renderScale);
+            const resolveSnapshotScale = () => resolveLyricPixelRatio(clamp7(window.devicePixelRatio || 1, 1, 2), renderScale);
             const dpr = resolveStagePixelRatio();
             if (canvas3.width !== Math.floor(width * dpr) || canvas3.height !== Math.floor(height * dpr)) {
               canvas3.width = Math.floor(width * dpr);
@@ -21152,7 +20303,7 @@ function __mpStylesBundle() {
             let lastFrameAt = null;
             const draw = () => {
               const now = performance.now();
-              const dt3 = lastFrameAt === null ? 1 / 60 : clamp8((now - lastFrameAt) / 1e3, 1 / 240, 0.05);
+              const dt3 = lastFrameAt === null ? 1 / 60 : clamp7((now - lastFrameAt) / 1e3, 1 / 240, 0.05);
               lastFrameAt = now;
               const currentWidth = Math.max(Math.floor(viewport.width), 1);
               const currentHeight = Math.max(Math.floor(viewport.height), 1);
@@ -21471,16 +20622,16 @@ function __mpStylesBundle() {
             render: fumeTuning?.render ?? DEFAULT_FUME_TUNING.render,
             hidePrintSymbols: fumeTuning?.hidePrintSymbols ?? DEFAULT_FUME_TUNING.hidePrintSymbols,
             disableGeometricBackground: fumeTuning?.disableGeometricBackground ?? DEFAULT_FUME_TUNING.disableGeometricBackground,
-            backgroundObjectOpacity: clamp8(
+            backgroundObjectOpacity: clamp7(
               fumeTuning?.backgroundObjectOpacity ?? DEFAULT_FUME_TUNING.backgroundObjectOpacity,
               0,
               1
             ),
-            textHoldRatio: clamp8(fumeTuning?.textHoldRatio ?? DEFAULT_FUME_TUNING.textHoldRatio, 0, 1),
+            textHoldRatio: clamp7(fumeTuning?.textHoldRatio ?? DEFAULT_FUME_TUNING.textHoldRatio, 0, 1),
             cameraTrackingMode: fumeTuning?.cameraTrackingMode === "stepped" || fumeTuning?.cameraTrackingMode === "smooth" ? fumeTuning.cameraTrackingMode : DEFAULT_FUME_TUNING.cameraTrackingMode,
-            cameraSpeed: clamp8(fumeTuning?.cameraSpeed ?? DEFAULT_FUME_TUNING.cameraSpeed, 0.55, 1.85),
-            glowIntensity: clamp8(fumeTuning?.glowIntensity ?? DEFAULT_FUME_TUNING.glowIntensity, 0, 1.8),
-            heroScale: clamp8(fumeTuning?.heroScale ?? DEFAULT_FUME_TUNING.heroScale, 0.82, 1.32)
+            cameraSpeed: clamp7(fumeTuning?.cameraSpeed ?? DEFAULT_FUME_TUNING.cameraSpeed, 0.55, 1.85),
+            glowIntensity: clamp7(fumeTuning?.glowIntensity ?? DEFAULT_FUME_TUNING.glowIntensity, 0, 1.8),
+            heroScale: clamp7(fumeTuning?.heroScale ?? DEFAULT_FUME_TUNING.heroScale, 0.82, 1.32)
           }), [fumeTuning]);
           const layoutTheme = useMemo(
             () => ({
@@ -21783,7 +20934,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/machi/types.ts
-    var MACHI_SCENE_IDS, MACHI_TIMES_OF_DAY, MACHI_WEATHERS, MACHI_CAMERA_MODES, MACHI_FOCUS_MODES, MACHI_VIEW_LIMITS, MACHI_DOF_LIMITS, MACHI_APERTURE_STOPS, MACHI_MOTION_SPEED_LIMITS, MACHI_RENDER_SCALES, MACHI_ANTIALIAS_MODES, MACHI_FOLLOW_GLOBAL, MACHI_DETAIL_LEVELS, MACHI_QUALITY_REVISION, MACHI_QUALITY_PRESET_IDS, MACHI_QUALITY_PRESETS, DEFAULT_MACHI_QUALITY, DEFAULT_MACHI_VIEW, DEFAULT_MACHI_VIEWS, DEFAULT_MACHI_TUNING;
+    var MACHI_SCENE_IDS, MACHI_TIMES_OF_DAY, MACHI_WEATHERS, MACHI_CAMERA_MODES, MACHI_FOCUS_MODES, MACHI_VIEW_LIMITS, MACHI_DOF_LIMITS, MACHI_APERTURE_STOPS, MACHI_MOTION_SPEED_LIMITS, MACHI_RENDER_SCALES, MACHI_ANTIALIAS_MODES, MACHI_FOLLOW_GLOBAL, MACHI_DETAIL_LEVELS, MACHI_QUALITY_REVISION, MACHI_QUALITY_PRESETS, DEFAULT_MACHI_QUALITY, DEFAULT_MACHI_VIEW, DEFAULT_MACHI_VIEWS, DEFAULT_MACHI_TUNING;
     var init_types2 = __esm({
       "folia/src/components/visualizer/machi/types.ts"() {
         MACHI_SCENE_IDS = ["konbini", "station", "kowloon"];
@@ -21812,7 +20963,6 @@ function __mpStylesBundle() {
         MACHI_FOLLOW_GLOBAL = "global";
         MACHI_DETAIL_LEVELS = ["off", "low", "high"];
         MACHI_QUALITY_REVISION = 2;
-        MACHI_QUALITY_PRESET_IDS = ["high", "balanced", "low"];
         MACHI_QUALITY_PRESETS = {
           high: { renderScale: MACHI_FOLLOW_GLOBAL, antialias: MACHI_FOLLOW_GLOBAL, shadows: "high", reflections: "high", glow: true },
           balanced: { renderScale: MACHI_FOLLOW_GLOBAL, antialias: "fxaa", shadows: "low", reflections: "low", glow: true },
@@ -21849,7 +20999,7 @@ function __mpStylesBundle() {
     var MACHI_CAMERA_LABEL_KEYS, MACHI_FOCUS_LABEL_KEYS, signedReadout, MACHI_VIEW_SLIDERS, APERTURE_TRACK, MACHI_APERTURE_TRACK_MAX, machiApertureToTrack, machiApertureFromTrack, apertureReadout;
     var init_cameraControls = __esm({
       "folia/src/components/visualizer/machi/cameraControls.ts"() {
-        init_panelRows();
+        init_settings_panel_stub();
         init_types2();
         MACHI_CAMERA_LABEL_KEYS = {
           default: "options.machiCameraDefault",
@@ -21861,9 +21011,9 @@ function __mpStylesBundle() {
           manual: "options.machiFocusManual"
         };
         signedReadout = (unit2, digits = 0) => (value) => {
-          const text2 = Math.abs(value).toFixed(digits);
-          const sign2 = Number(text2) === 0 ? "" : value > 0 ? "+" : "\u2212";
-          return `${sign2}${text2}${unit2}`;
+          const text = Math.abs(value).toFixed(digits);
+          const sign2 = Number(text) === 0 ? "" : value > 0 ? "+" : "\u2212";
+          return `${sign2}${text}${unit2}`;
         };
         MACHI_VIEW_SLIDERS = [
           { key: "azimuth", labelKey: "options.machiViewAzimuth", step: 1, format: signedReadout("\xB0") },
@@ -21880,34 +21030,18 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/components/visualizer/machi/degradeStatus.ts
-    var degraded, listeners2, notify, reportMachiDegrade, withdrawMachiDegrade, subscribeMachiDegrade, getMachiDegrade;
-    var init_degradeStatus = __esm({
-      "folia/src/components/visualizer/machi/degradeStatus.ts"() {
-        degraded = /* @__PURE__ */ new Map();
-        listeners2 = /* @__PURE__ */ new Set();
-        notify = () => listeners2.forEach((listener) => listener());
-        reportMachiDegrade = (owner, steps) => {
-          if (degraded.get(owner) === steps) return;
-          degraded.set(owner, steps);
-          notify();
-        };
-        withdrawMachiDegrade = (owner) => {
-          if (degraded.delete(owner)) notify();
-        };
-        subscribeMachiDegrade = (listener) => {
-          listeners2.add(listener);
-          return () => {
-            listeners2.delete(listener);
-          };
-        };
-        getMachiDegrade = () => {
-          let most = 0;
-          degraded.forEach((steps) => {
-            most = Math.max(most, steps);
-          });
-          return most;
-        };
+    // folia/src/components/visualizer/tuningDefinition.ts
+    var modNumber, MOD_SWITCH, modChoice, numberWithin, defineVisualizerTuning;
+    var init_tuningDefinition = __esm({
+      "folia/src/components/visualizer/tuningDefinition.ts"() {
+        modNumber = (min, max, step) => step === void 0 ? { type: "number", min, max } : { type: "number", min, max, step };
+        MOD_SWITCH = { type: "boolean" };
+        modChoice = (options) => ({ type: "choice", options });
+        numberWithin = (value, fallback, min, max) => typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+        defineVisualizerTuning = (definition) => ({
+          ...definition,
+          read: (bundle) => bundle?.[definition.mode] ?? definition.defaults
+        });
       }
     });
   
@@ -21942,7 +21076,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/machi/machiTuning.ts
-    var SCENE_CHOICES, normalizeMachiView, normalizeMachiViews, normalizeMachiQuality, pinMachiQualityForExport, resolveMachiQualityPreset, normalizeMachiTuning, resolveMachiSceneId;
+    var SCENE_CHOICES, normalizeMachiView, normalizeMachiViews, normalizeMachiQuality, pinMachiQualityForExport, normalizeMachiTuning, resolveMachiSceneId;
     var init_machiTuning = __esm({
       "folia/src/components/visualizer/machi/machiTuning.ts"() {
         init_tuningDefinition();
@@ -21975,10 +21109,6 @@ function __mpStylesBundle() {
           };
         };
         pinMachiQualityForExport = (quality) => quality.renderScale === MACHI_FOLLOW_GLOBAL && quality.antialias === MACHI_FOLLOW_GLOBAL && !quality.adaptive ? quality : { ...quality, renderScale: MACHI_FOLLOW_GLOBAL, antialias: MACHI_FOLLOW_GLOBAL, adaptive: false };
-        resolveMachiQualityPreset = (quality) => MACHI_QUALITY_PRESET_IDS.find((id4) => {
-          const preset = MACHI_QUALITY_PRESETS[id4];
-          return Object.keys(preset).every((key) => preset[key] === quality[key]);
-        }) ?? "custom";
         normalizeMachiTuning = (raw) => {
           const stored = raw && typeof raw === "object" ? raw : {};
           const input = { ...DEFAULT_MACHI_TUNING, ...stored };
@@ -22005,37 +21135,6 @@ function __mpStylesBundle() {
         resolveMachiSceneId = (tuning, seed) => {
           if (tuning.scene !== "auto") return tuning.scene;
           return MACHI_SCENE_IDS[hashVisualizerSeed(`machi-scene:${seed}`) % MACHI_SCENE_IDS.length];
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/machi/shownScene.ts
-    var shown, listeners3, notify2, reportMachiShownScene, withdrawMachiShownScene, subscribeMachiShownScene, getMachiShownScene;
-    var init_shownScene = __esm({
-      "folia/src/components/visualizer/machi/shownScene.ts"() {
-        shown = /* @__PURE__ */ new Map();
-        listeners3 = /* @__PURE__ */ new Set();
-        notify2 = () => listeners3.forEach((listener) => listener());
-        reportMachiShownScene = (owner, id4) => {
-          if (shown.get(owner) === id4) return;
-          shown.set(owner, id4);
-          notify2();
-        };
-        withdrawMachiShownScene = (owner) => {
-          if (shown.delete(owner)) notify2();
-        };
-        subscribeMachiShownScene = (listener) => {
-          listeners3.add(listener);
-          return () => {
-            listeners3.delete(listener);
-          };
-        };
-        getMachiShownScene = () => {
-          let latest = null;
-          shown.forEach((id4) => {
-            latest = id4;
-          });
-          return latest;
         };
       }
     });
@@ -22285,6 +21384,34 @@ function __mpStylesBundle() {
       }
     });
   
+    // src/folia-adapters/shims/settings-card.tsx
+    var Toggle, Segmented, Slider, Button, Tooltip, Tabs, SettingsKitThemeContext, settingsTokens;
+    var init_settings_card = __esm({
+      "src/folia-adapters/shims/settings-card.tsx"() {
+        init_react_shim();
+        init_jsx_runtime_shim();
+        Toggle = ({ checked, onChange, disabled }) => /* @__PURE__ */ jsx("button", { type: "button", role: "switch", "aria-checked": checked === true, disabled, onClick: () => onChange && onChange(checked !== true), style: { width: "38px", height: "22px", borderRadius: "999px", border: 0, background: checked ? "var(--dsw-alias-state-business-primary)" : "var(--dsw-alias-bg-layer-2)", position: "relative", cursor: disabled ? "not-allowed" : "pointer" }, children: /* @__PURE__ */ jsx("span", { style: { position: "absolute", top: "3px", left: checked ? "19px" : "3px", width: "16px", height: "16px", borderRadius: "50%", background: "#fff", transition: "left .15s" } }) });
+        Segmented = ({ value, options = [], onChange, disabled }) => /* @__PURE__ */ jsx("div", { style: { display: "inline-flex", gap: "2px", padding: "2px", borderRadius: "8px", background: "var(--dsw-alias-bg-layer-2)", opacity: disabled ? 0.5 : 1 }, children: options.map((option) => /* @__PURE__ */ jsxs("button", { type: "button", disabled: disabled || option.disabled, onClick: () => {
+          if (option.value !== value && onChange) onChange(option.value);
+        }, style: { border: 0, borderRadius: "6px", padding: "4px 8px", fontSize: "12px", cursor: option.disabled ? "not-allowed" : "pointer", background: option.value === value ? "var(--dsw-alias-bg-layer-1)" : "transparent", color: "var(--dsw-alias-label-primary)" }, children: [
+          option.icon,
+          option.label
+        ] }, option.value)) });
+        Slider = ({ value = 0, min = 0, max = 1, step = 0.01, onChange, disabled }) => /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "center", gap: "6px", minWidth: "160px" }, children: [
+          /* @__PURE__ */ jsx("input", { type: "range", min, max, step, value, disabled, onChange: (event) => onChange && onChange(Number(event.target.value)), style: { flex: "1 1 auto", minWidth: 0 } }),
+          /* @__PURE__ */ jsx("span", { style: { fontSize: "11px", color: "var(--dsw-alias-label-tertiary)", width: "36px", textAlign: "right" }, children: String(value) })
+        ] });
+        Button = ({ onClick, icon: Icon, tip, disabled, children }) => /* @__PURE__ */ jsxs("button", { type: "button", title: tip, disabled, onClick, style: { minHeight: "28px", padding: children ? "0 9px" : 0, width: children ? "auto" : "28px", border: 0, borderRadius: "8px", background: "var(--dsw-alias-bg-layer-1)", color: "var(--dsw-alias-label-primary)", font: "inherit", fontSize: "12px", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.45 : 1 }, children: [
+          Icon ? /* @__PURE__ */ jsx(Icon, { size: 14 }) : null,
+          children
+        ] });
+        Tooltip = ({ text, children }) => /* @__PURE__ */ jsx("span", { title: text, children });
+        Tabs = ({ children }) => /* @__PURE__ */ jsx("div", { children });
+        SettingsKitThemeContext = react_shim_default.createContext(null);
+        settingsTokens = () => ({});
+      }
+    });
+  
     // folia/src/components/visualizer/machi/MachiCameraBar.tsx
     var TABS, lastTab, BarSlider, BarChoice, Viewfinder, MachiCameraBar, MachiCameraBar_default;
     var init_MachiCameraBar = __esm({
@@ -22295,7 +21422,7 @@ function __mpStylesBundle() {
         init_usePlayerBottomBarBottomPx();
         init_settings_card();
         init_settings_card();
-        init_panelRows();
+        init_settings_panel_stub();
         init_cameraControls();
         init_types2();
         init_jsx_runtime_shim();
@@ -22305,9 +21432,9 @@ function __mpStylesBundle() {
           { id: "motion", labelKey: "options.machiCameraBarMotion" }
         ];
         lastTab = "view";
-        BarSlider = ({ label, ...slider3 }) => /* @__PURE__ */ jsxs("label", { className: "flex min-w-0 flex-wrap items-center gap-x-2", children: [
-          /* @__PURE__ */ jsx("span", { className: `text-[12px] text-[color:var(--st-t2)]${slider3.disabled ? " opacity-40" : ""}`, children: label }),
-          /* @__PURE__ */ jsx(Slider, { stacked: true, ...slider3 })
+        BarSlider = ({ label, ...slider }) => /* @__PURE__ */ jsxs("label", { className: "flex min-w-0 flex-wrap items-center gap-x-2", children: [
+          /* @__PURE__ */ jsx("span", { className: `text-[12px] text-[color:var(--st-t2)]${slider.disabled ? " opacity-40" : ""}`, children: label }),
+          /* @__PURE__ */ jsx(Slider, { stacked: true, ...slider })
         ] });
         BarChoice = ({ label, labelId, children }) => /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-col gap-1.5", children: [
           /* @__PURE__ */ jsx("span", { id: labelId, className: "text-[12px] text-[color:var(--st-t2)]", children: label }),
@@ -22391,18 +21518,18 @@ function __mpStylesBundle() {
                           onChange: (camera) => onTuningChange({ camera })
                         }
                       ) }),
-                      MACHI_VIEW_SLIDERS.map((slider3) => /* @__PURE__ */ jsx(
+                      MACHI_VIEW_SLIDERS.map((slider) => /* @__PURE__ */ jsx(
                         BarSlider,
                         {
-                          label: t4(slider3.labelKey),
-                          value: view[slider3.key],
-                          min: MACHI_VIEW_LIMITS[slider3.key].min,
-                          max: MACHI_VIEW_LIMITS[slider3.key].max,
-                          step: slider3.step,
-                          format: slider3.format,
-                          onChange: (value) => setView({ ...view, [slider3.key]: value })
+                          label: t4(slider.labelKey),
+                          value: view[slider.key],
+                          min: MACHI_VIEW_LIMITS[slider.key].min,
+                          max: MACHI_VIEW_LIMITS[slider.key].max,
+                          step: slider.step,
+                          format: slider.format,
+                          onChange: (value) => setView({ ...view, [slider.key]: value })
                         },
-                        slider3.key
+                        slider.key
                       ))
                     ] }),
                     tab === "lens" && /* @__PURE__ */ jsxs(Fragment2, { children: [
@@ -36553,9 +35680,9 @@ function __mpStylesBundle() {
           const t4 = Math.min(1, Math.max(0, (wetness - from) / (to3 - from)));
           return t4 * t4 * (3 - 2 * t4);
         };
-        lastAtOrBefore = (count2, at3, time) => {
+        lastAtOrBefore = (count, at3, time) => {
           let low = 0;
-          let high = count2;
+          let high = count;
           while (low < high) {
             const middle = low + high >> 1;
             if (at3(middle) <= time) low = middle + 1;
@@ -36652,13 +35779,13 @@ function __mpStylesBundle() {
           const picked = pickedDrumHits(hits, kind, floor, gap);
           const at3 = (index) => hits.times[index];
           const last = lastAtOrBefore(hits.times.length, at3, time);
-          let count2 = 0;
+          let count = 0;
           for (let index = lastAtOrBefore(hits.times.length, at3, time - life) + 1; index <= last; index += 1) {
             if (!picked[index]) continue;
-            kept[count2 % kept.length] = index;
-            count2 += 1;
+            kept[count % kept.length] = index;
+            count += 1;
           }
-          return count2;
+          return count;
         };
         keptKicks = new Int32Array(MACHI_BEAT.ripple.max);
         keptSnares = new Int32Array(MACHI_BEAT.screen.max);
@@ -36669,10 +35796,10 @@ function __mpStylesBundle() {
             rings2[slot * 2 + 1] = 0;
           }
           if (!hits || strength <= 0) return 0;
-          const count2 = pickDrumHits(hits, time, DRUM_KICK, floor, gap, life, keptKicks);
+          const count = pickDrumHits(hits, time, DRUM_KICK, floor, gap, life, keptKicks);
           let pulse = 0;
-          for (let slot = 0; slot < Math.min(count2, max); slot += 1) {
-            const hit = keptKicks[(count2 - 1 - slot) % max];
+          for (let slot = 0; slot < Math.min(count, max); slot += 1) {
+            const hit = keptKicks[(count - 1 - slot) % max];
             const age = time - hits.times[hit];
             const amp = strength * hits.strengths[hit];
             rings2[slot * 2] = age;
@@ -36686,9 +35813,9 @@ function __mpStylesBundle() {
           out.swellAmp.fill(0);
           if (!hits || strength <= 0) return out;
           const { attack, fall, max, floor, gap } = MACHI_BEAT.screen;
-          const count2 = pickDrumHits(hits, time, DRUM_SNARE, floor, gap, attack + fall, keptSnares);
-          for (let slot = 0; slot < Math.min(count2, max); slot += 1) {
-            const hit = keptSnares[(count2 - 1 - slot) % max];
+          const count = pickDrumHits(hits, time, DRUM_SNARE, floor, gap, attack + fall, keptSnares);
+          for (let slot = 0; slot < Math.min(count, max); slot += 1) {
+            const hit = keptSnares[(count - 1 - slot) % max];
             out.swellAt[slot] = machiSwellPlace(hit);
             out.swellAmp[slot] = strength * hits.strengths[hit] * machiSwell(time - hits.times[hit], attack, fall);
           }
@@ -36751,8 +35878,8 @@ function __mpStylesBundle() {
           break;
         case 1:
           const pointerId = this._pointers[0];
-          const position2 = this._pointerPositions[pointerId];
-          this._onTouchStart({ pointerId, pageX: position2.x, pageY: position2.y });
+          const position = this._pointerPositions[pointerId];
+          this._onTouchStart({ pointerId, pageX: position.x, pageY: position.y });
           break;
       }
     }
@@ -37079,8 +36206,8 @@ function __mpStylesBundle() {
             this.state = _STATE.NONE;
           }
           update(deltaTime = null) {
-            const position2 = this.object.position;
-            _v.copy(position2).sub(this.target);
+            const position = this.object.position;
+            _v.copy(position).sub(this.target);
             _v.applyQuaternion(this._quat);
             this._spherical.setFromVector3(_v);
             if (this.autoRotate && this.state === _STATE.NONE) {
@@ -37126,7 +36253,7 @@ function __mpStylesBundle() {
             }
             _v.setFromSpherical(this._spherical);
             _v.applyQuaternion(this._quatInverse);
-            position2.copy(this.target).add(_v);
+            position.copy(this.target).add(_v);
             this.object.lookAt(this.target);
             if (this.enableDamping === true) {
               this._sphericalDelta.theta *= 1 - this.dampingFactor;
@@ -37230,8 +36357,8 @@ function __mpStylesBundle() {
           _pan(deltaX, deltaY) {
             const element = this.domElement;
             if (this.object.isPerspectiveCamera) {
-              const position2 = this.object.position;
-              _v.copy(position2).sub(this.target);
+              const position = this.object.position;
+              _v.copy(position).sub(this.target);
               let targetDistance = _v.length();
               targetDistance *= Math.tan(this.object.fov / 2 * Math.PI / 180);
               this._panLeft(2 * deltaX * targetDistance / element.clientHeight, this.object.matrix);
@@ -37371,9 +36498,9 @@ function __mpStylesBundle() {
             if (this._pointers.length === 1) {
               this._rotateStart.set(event.pageX, event.pageY);
             } else {
-              const position2 = this._getSecondPointerPosition(event);
-              const x4 = 0.5 * (event.pageX + position2.x);
-              const y4 = 0.5 * (event.pageY + position2.y);
+              const position = this._getSecondPointerPosition(event);
+              const x4 = 0.5 * (event.pageX + position.x);
+              const y4 = 0.5 * (event.pageY + position.y);
               this._rotateStart.set(x4, y4);
             }
           }
@@ -37381,16 +36508,16 @@ function __mpStylesBundle() {
             if (this._pointers.length === 1) {
               this._panStart.set(event.pageX, event.pageY);
             } else {
-              const position2 = this._getSecondPointerPosition(event);
-              const x4 = 0.5 * (event.pageX + position2.x);
-              const y4 = 0.5 * (event.pageY + position2.y);
+              const position = this._getSecondPointerPosition(event);
+              const x4 = 0.5 * (event.pageX + position.x);
+              const y4 = 0.5 * (event.pageY + position.y);
               this._panStart.set(x4, y4);
             }
           }
           _handleTouchStartDolly(event) {
-            const position2 = this._getSecondPointerPosition(event);
-            const dx2 = event.pageX - position2.x;
-            const dy2 = event.pageY - position2.y;
+            const position = this._getSecondPointerPosition(event);
+            const dx2 = event.pageX - position.x;
+            const dy2 = event.pageY - position.y;
             const distance2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
             this._dollyStart.set(0, distance2);
           }
@@ -37406,9 +36533,9 @@ function __mpStylesBundle() {
             if (this._pointers.length == 1) {
               this._rotateEnd.set(event.pageX, event.pageY);
             } else {
-              const position2 = this._getSecondPointerPosition(event);
-              const x4 = 0.5 * (event.pageX + position2.x);
-              const y4 = 0.5 * (event.pageY + position2.y);
+              const position = this._getSecondPointerPosition(event);
+              const x4 = 0.5 * (event.pageX + position.x);
+              const y4 = 0.5 * (event.pageY + position.y);
               this._rotateEnd.set(x4, y4);
             }
             this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
@@ -37421,9 +36548,9 @@ function __mpStylesBundle() {
             if (this._pointers.length === 1) {
               this._panEnd.set(event.pageX, event.pageY);
             } else {
-              const position2 = this._getSecondPointerPosition(event);
-              const x4 = 0.5 * (event.pageX + position2.x);
-              const y4 = 0.5 * (event.pageY + position2.y);
+              const position = this._getSecondPointerPosition(event);
+              const x4 = 0.5 * (event.pageX + position.x);
+              const y4 = 0.5 * (event.pageY + position.y);
               this._panEnd.set(x4, y4);
             }
             this._panDelta.subVectors(this._panEnd, this._panStart).multiplyScalar(this.panSpeed);
@@ -37431,16 +36558,16 @@ function __mpStylesBundle() {
             this._panStart.copy(this._panEnd);
           }
           _handleTouchMoveDolly(event) {
-            const position2 = this._getSecondPointerPosition(event);
-            const dx2 = event.pageX - position2.x;
-            const dy2 = event.pageY - position2.y;
+            const position = this._getSecondPointerPosition(event);
+            const dx2 = event.pageX - position.x;
+            const dy2 = event.pageY - position.y;
             const distance2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
             this._dollyEnd.set(0, distance2);
             this._dollyDelta.set(0, Math.pow(this._dollyEnd.y / this._dollyStart.y, this.zoomSpeed));
             this._dollyOut(this._dollyDelta.y);
             this._dollyStart.copy(this._dollyEnd);
-            const centerX = (event.pageX + position2.x) * 0.5;
-            const centerY = (event.pageY + position2.y) * 0.5;
+            const centerX = (event.pageX + position.x) * 0.5;
+            const centerY = (event.pageY + position.y) * 0.5;
             this._updateZoomParameters(centerX, centerY);
           }
           _handleTouchMoveDollyPan(event) {
@@ -37471,12 +36598,12 @@ function __mpStylesBundle() {
             return false;
           }
           _trackPointer(event) {
-            let position2 = this._pointerPositions[event.pointerId];
-            if (position2 === void 0) {
-              position2 = new Jn();
-              this._pointerPositions[event.pointerId] = position2;
+            let position = this._pointerPositions[event.pointerId];
+            if (position === void 0) {
+              position = new Jn();
+              this._pointerPositions[event.pointerId] = position;
             }
-            position2.set(event.pageX, event.pageY);
+            position.set(event.pageX, event.pageY);
           }
           _getSecondPointerPosition(event) {
             const pointerId = event.pointerId === this._pointers[0] ? this._pointers[1] : this._pointers[0];
@@ -37508,7 +36635,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/machi/engine/camera.ts
-    var DEG, MACHI_CAMERA_LIMITS, DRIFT_RAMP_SECONDS, resolveMachiDrift, MARGIN, SUBTITLE_RESERVE, CAMERA_DISTANCE, CROP_FROM_BOTTOM, orbitDirection, clamp9, sameView, MachiCamera;
+    var DEG, MACHI_CAMERA_LIMITS, DRIFT_RAMP_SECONDS, resolveMachiDrift, MARGIN, SUBTITLE_RESERVE, CAMERA_DISTANCE, CROP_FROM_BOTTOM, orbitDirection, clamp8, sameView, MachiCamera;
     var init_camera = __esm({
       "folia/src/components/visualizer/machi/engine/camera.ts"() {
         init_three_esm();
@@ -37544,7 +36671,7 @@ function __mpStylesBundle() {
           Math.sin(elevation),
           Math.cos(azimuth) * Math.cos(elevation)
         );
-        clamp9 = (value, min, max) => Math.min(max, Math.max(min, value));
+        clamp8 = (value, min, max) => Math.min(max, Math.max(min, value));
         sameView = (a4, b4) => a4 === b4 || !!a4 && !!b4 && Math.abs(a4.azimuth - b4.azimuth) < 1e-4 && Math.abs(a4.elevation - b4.elevation) < 1e-4 && Math.abs(a4.zoom - b4.zoom) < 1e-5 && Math.abs(a4.panX - b4.panX) < 1e-4 && Math.abs(a4.panZ - b4.panZ) < 1e-4;
         MachiCamera = class {
           camera;
@@ -37699,8 +36826,8 @@ function __mpStylesBundle() {
             if (!custom) return home;
             return {
               azimuth: home.azimuth + custom.azimuth * DEG,
-              elevation: clamp9(home.elevation + custom.elevation * DEG, MACHI_CAMERA_LIMITS.minElevation, MACHI_CAMERA_LIMITS.maxElevation),
-              zoom: clamp9(home.zoom * custom.zoom, MACHI_CAMERA_LIMITS.minZoom, MACHI_CAMERA_LIMITS.maxZoom)
+              elevation: clamp8(home.elevation + custom.elevation * DEG, MACHI_CAMERA_LIMITS.minElevation, MACHI_CAMERA_LIMITS.maxElevation),
+              zoom: clamp8(home.zoom * custom.zoom, MACHI_CAMERA_LIMITS.minZoom, MACHI_CAMERA_LIMITS.maxZoom)
             };
           }
           /** 静止时的目标点：默认目标点加上自定义平移（再加上运镜的平移，一起夹在平移范围里）。 */
@@ -37709,8 +36836,8 @@ function __mpStylesBundle() {
             if (!custom && extraX === 0 && extraZ === 0) return this.base.clone();
             const { right, back } = this.axes();
             const limit = MACHI_CAMERA_LIMITS.pan;
-            const x4 = clamp9((custom?.panX ?? 0) + extraX, -limit, limit);
-            const z4 = clamp9((custom?.panZ ?? 0) + extraZ, -limit, limit);
+            const x4 = clamp8((custom?.panX ?? 0) + extraX, -limit, limit);
+            const z4 = clamp8((custom?.panZ ?? 0) + extraZ, -limit, limit);
             return this.base.clone().addScaledVector(right, x4).addScaledVector(back, z4);
           }
           /** 摆到静止位置，开着运镜就叠上此刻的运镜偏移（按幅度）。转角、俯仰、缩放都夹在拖拽的范围里。 */
@@ -37726,9 +36853,9 @@ function __mpStylesBundle() {
             const range = MACHI_CAMERA_LIMITS.azimuthRange;
             const panScale = weight * Math.min(1, this.framing.view.zoom / rest.zoom);
             this.place({
-              azimuth: clamp9(rest.azimuth + drift.azimuth * DEG * weight, home - range, home + range),
-              elevation: clamp9(rest.elevation + drift.elevation * DEG * weight, MACHI_CAMERA_LIMITS.minElevation, MACHI_CAMERA_LIMITS.maxElevation),
-              zoom: clamp9(rest.zoom * drift.zoom ** weight, MACHI_CAMERA_LIMITS.minZoom, MACHI_CAMERA_LIMITS.maxZoom)
+              azimuth: clamp8(rest.azimuth + drift.azimuth * DEG * weight, home - range, home + range),
+              elevation: clamp8(rest.elevation + drift.elevation * DEG * weight, MACHI_CAMERA_LIMITS.minElevation, MACHI_CAMERA_LIMITS.maxElevation),
+              zoom: clamp8(rest.zoom * drift.zoom ** weight, MACHI_CAMERA_LIMITS.minZoom, MACHI_CAMERA_LIMITS.maxZoom)
             }, this.restTarget(drift.panX * panScale, drift.panZ * panScale));
           }
           /** 此刻的视角，相对默认构图（自定义视角存的就是它）。 */
@@ -37825,7 +36952,7 @@ function __mpStylesBundle() {
             const x4 = pan.dot(right);
             const z4 = pan.dot(back);
             if (Math.abs(x4) <= limit && Math.abs(z4) <= limit && Math.abs(pan.y) < 1e-6) return;
-            const next = this.base.clone().addScaledVector(right, clamp9(x4, -limit, limit)).addScaledVector(back, clamp9(z4, -limit, limit));
+            const next = this.base.clone().addScaledVector(right, clamp8(x4, -limit, limit)).addScaledVector(back, clamp8(z4, -limit, limit));
             this.camera.position.add(next.clone().sub(controls.target));
             controls.target.copy(next);
             this.target.copy(next);
@@ -39767,7 +38894,7 @@ function __mpStylesBundle() {
         yieldToMain = () => {
           const scheduler = globalThis.scheduler;
           if (typeof scheduler?.yield === "function") return scheduler.yield();
-          return new Promise((resolve2) => setTimeout(resolve2, 0));
+          return new Promise((resolve) => setTimeout(resolve, 0));
         };
         compileInto = (renderer, target, root, camera, lightsFrom, only) => {
           const subject = only ? { traverse: (visit) => root.traverse((object) => {
@@ -39795,7 +38922,7 @@ function __mpStylesBundle() {
             console.error(`[Machi] shader program ${entry.name || entry.type} failed to link`, { link: gl3.getProgramInfoLog(entry.program), shaders: shaderLogs });
           });
         };
-        waitForPrograms = (renderer, signal) => new Promise((resolve2, reject) => {
+        waitForPrograms = (renderer, signal) => new Promise((resolve, reject) => {
           const startedAt = performance.now();
           const check = () => {
             if (signal?.aborted) {
@@ -39803,12 +38930,12 @@ function __mpStylesBundle() {
               return;
             }
             if (programsOf(renderer).every((program) => program.isReady())) {
-              resolve2();
+              resolve();
               return;
             }
             if (performance.now() - startedAt > GIVE_UP_MS) {
               console.warn(`[Machi] shader programs still compiling after ${GIVE_UP_MS} ms, drawing anyway`);
-              resolve2();
+              resolve();
               return;
             }
             setTimeout(check, POLL_MS);
@@ -42028,12 +41155,12 @@ function __mpStylesBundle() {
     });
   
     // folia/src/utils/themeColorMath.ts
-    var FALLBACK_THEME_COLOR, clamp012, clampChannel, normalizeHue, parseThemeColor, rgbToHex, rgbToHsl, hslToRgb, hexToHsl, hslToHex, mixHexColors, getRelativeLuminance, getContrastRatio, getHueDistance, adjustLightnessForContrast;
+    var FALLBACK_THEME_COLOR, clamp01, clampChannel, normalizeHue, parseThemeColor, rgbToHex, rgbToHsl, hslToRgb, hexToHsl, hslToHex, mixHexColors, getRelativeLuminance, getContrastRatio, getHueDistance, adjustLightnessForContrast;
     var init_themeColorMath = __esm({
       "folia/src/utils/themeColorMath.ts"() {
         init_colorMix();
         FALLBACK_THEME_COLOR = "#4f7cff";
-        clamp012 = (value) => Math.max(0, Math.min(1, value));
+        clamp01 = (value) => Math.max(0, Math.min(1, value));
         clampChannel = (value) => Math.max(0, Math.min(255, Math.round(value)));
         normalizeHue = (hue) => (hue % 360 + 360) % 360;
         parseThemeColor = (value) => {
@@ -42068,12 +41195,12 @@ function __mpStylesBundle() {
           } else {
             hue = (red - green) / delta + 4;
           }
-          return { h: normalizeHue(hue * 60), s: clamp012(saturation), l: clamp012(lightness) };
+          return { h: normalizeHue(hue * 60), s: clamp01(saturation), l: clamp01(lightness) };
         };
         hslToRgb = ({ h: h4, s: s4, l: l4 }) => {
           const hue = normalizeHue(h4);
-          const saturation = clamp012(s4);
-          const lightness = clamp012(l4);
+          const saturation = clamp01(s4);
+          const lightness = clamp01(l4);
           const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
           const secondary = chroma * (1 - Math.abs(hue / 60 % 2 - 1));
           const offset = lightness - chroma / 2;
@@ -42096,7 +41223,7 @@ function __mpStylesBundle() {
           if (!start || !end) {
             return rgbToHex(parseThemeColor(to3) || parseThemeColor(from) || parseThemeColor(FALLBACK_THEME_COLOR));
           }
-          const ratio = clamp012(amount);
+          const ratio = clamp01(amount);
           return rgbToHex({
             r: start.r + (end.r - start.r) * ratio,
             g: start.g + (end.g - start.g) * ratio,
@@ -42132,7 +41259,7 @@ function __mpStylesBundle() {
           let bestColor = hslToHex(hsl);
           let bestRatio = getContrastRatio(bestColor, background);
           for (let index = 0; index <= maxSteps; index += 1) {
-            const lightness = clamp012(hsl.l + direction * step * index);
+            const lightness = clamp01(hsl.l + direction * step * index);
             const candidate = hslToHex({ ...hsl, l: lightness });
             const ratio = getContrastRatio(candidate, background);
             if (ratio > bestRatio) {
@@ -42539,14 +41666,14 @@ function __mpStylesBundle() {
           if (!measureContext2) measureContext2 = document.createElement("canvas").getContext("2d");
           const cache2 = /* @__PURE__ */ new Map();
           const spec = fontSpec(font, MACHI_REFERENCE_PX);
-          return (text2) => {
-            if (!text2) return 0;
-            let width = cache2.get(text2);
+          return (text) => {
+            if (!text) return 0;
+            let width = cache2.get(text);
             if (width === void 0) {
               measureContext2.font = spec;
-              width = measureContext2.measureText(text2).width;
+              width = measureContext2.measureText(text).width;
               if (cache2.size > 4e3) cache2.clear();
-              cache2.set(text2, width);
+              cache2.set(text, width);
             }
             return width;
           };
@@ -42575,28 +41702,28 @@ function __mpStylesBundle() {
           }
           context.restore();
         };
-        strokeNeonText = (context, text2, x4, y4, color, glow) => {
+        strokeNeonText = (context, text, x4, y4, color, glow) => {
           context.shadowColor = color;
           context.shadowBlur = glow;
           context.strokeStyle = color;
           context.lineWidth = glow * 0.45;
-          context.strokeText(text2, x4, y4);
+          context.strokeText(text, x4, y4);
           context.shadowBlur = glow * 0.4;
           context.strokeStyle = "#ffffff";
           context.lineWidth = glow * 0.14;
-          context.strokeText(text2, x4, y4);
+          context.strokeText(text, x4, y4);
           context.shadowBlur = 0;
         };
-        fitFont = (context, font, text2, maxWidth, maxPx, minPx = 8) => {
+        fitFont = (context, font, text, maxWidth, maxPx, minPx = 8) => {
           let px2 = maxPx;
           context.font = fontSpec(font, px2);
-          const width = context.measureText(text2).width;
+          const width = context.measureText(text).width;
           if (width > maxWidth) px2 = Math.max(minPx, px2 * maxWidth / width);
           context.font = fontSpec(font, px2);
           return px2;
         };
-        wrapText = (context, text2, maxWidth, maxLines) => {
-          const units = text2.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]|[^\s\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+\s*|\s+/gu) ?? [];
+        wrapText = (context, text, maxWidth, maxLines) => {
+          const units = text.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]|[^\s\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+\s*|\s+/gu) ?? [];
           const lines = [];
           let current = "";
           units.forEach((unit2) => {
@@ -42640,7 +41767,7 @@ function __mpStylesBundle() {
             });
           });
         };
-        paintMachiLedStrip = (canvas3, font, text2) => {
+        paintMachiLedStrip = (canvas3, font, text) => {
           const context = context2d(canvas3);
           const { width, height } = canvas3;
           context.fillStyle = "#000000";
@@ -42648,10 +41775,10 @@ function __mpStylesBundle() {
           context.textBaseline = "middle";
           context.textAlign = "left";
           context.fillStyle = "#ffffff";
-          const px2 = fitFont(context, font, text2, width * 0.94, height * 0.78, height * 0.4);
+          const px2 = fitFont(context, font, text, width * 0.94, height * 0.78, height * 0.4);
           context.font = fontSpec(font, px2);
-          const used = Math.min(width, context.measureText(text2).width + height * 3);
-          context.fillText(text2, height * 1.5, height * 0.54);
+          const used = Math.min(width, context.measureText(text).width + height * 3);
+          context.fillText(text, height * 1.5, height * 0.54);
           return used;
         };
       }
@@ -42680,22 +41807,22 @@ function __mpStylesBundle() {
   transformed.z += kWave * kFlagU * (0.035 + 0.05 * uWind);
   transformed.x -= abs(kWave) * kFlagU * 0.012;
   `;
-        drawVertical = (context, font, text2, x4, top, bottom, maxWidth) => {
-          const chars = Array.from(text2.trim() || " ");
-          const latin = !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text2);
+        drawVertical = (context, font, text, x4, top, bottom, maxWidth) => {
+          const chars = Array.from(text.trim() || " ");
+          const latin = !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text);
           const available = bottom - top;
           context.textAlign = "center";
           context.textBaseline = "middle";
           if (latin) {
             let px3 = maxWidth * 0.8;
             context.font = fontSpec(font, px3);
-            const width = context.measureText(text2).width;
+            const width = context.measureText(text).width;
             if (width > available) px3 = px3 * available / width;
             context.font = fontSpec(font, px3);
             context.save();
             context.translate(x4, (top + bottom) / 2);
             context.rotate(Math.PI / 2);
-            context.fillText(text2, 0, 0);
+            context.fillText(text, 0, 0);
             context.restore();
             return;
           }
@@ -42820,7 +41947,7 @@ function __mpStylesBundle() {
             this.attributes.position = geometry2.attributes.position;
             this.attributes.normal = geometry2.attributes.normal;
             this.attributes.uv = geometry2.attributes.uv;
-            const position2 = new Ci();
+            const position = new Ci();
             const normal = new Ci();
             const box = new Ci(width, height, depth).divideScalar(2).subScalar(radius);
             const positions = this.attributes.position.array;
@@ -42830,15 +41957,15 @@ function __mpStylesBundle() {
             const faceDirVector = new Ci();
             const halfSegmentSize = 0.5 / segments;
             for (let i4 = 0, j4 = 0; i4 < positions.length; i4 += 3, j4 += 2) {
-              position2.fromArray(positions, i4);
-              normal.copy(position2);
+              position.fromArray(positions, i4);
+              normal.copy(position);
               normal.x -= Math.sign(normal.x) * halfSegmentSize;
               normal.y -= Math.sign(normal.y) * halfSegmentSize;
               normal.z -= Math.sign(normal.z) * halfSegmentSize;
               normal.normalize();
-              positions[i4 + 0] = box.x * Math.sign(position2.x) + normal.x * radius;
-              positions[i4 + 1] = box.y * Math.sign(position2.y) + normal.y * radius;
-              positions[i4 + 2] = box.z * Math.sign(position2.z) + normal.z * radius;
+              positions[i4 + 0] = box.x * Math.sign(position.x) + normal.x * radius;
+              positions[i4 + 1] = box.y * Math.sign(position.y) + normal.y * radius;
+              positions[i4 + 2] = box.z * Math.sign(position.z) + normal.z * radius;
               normals[i4 + 0] = normal.x;
               normals[i4 + 1] = normal.y;
               normals[i4 + 2] = normal.z;
@@ -42924,17 +42051,17 @@ function __mpStylesBundle() {
           morphAttributes[name].push(geometry.morphAttributes[name]);
         }
         if (useGroups) {
-          let count2;
+          let count;
           if (isIndexed) {
-            count2 = geometry.index.count;
+            count = geometry.index.count;
           } else if (geometry.attributes.position !== void 0) {
-            count2 = geometry.attributes.position.count;
+            count = geometry.attributes.position.count;
           } else {
             console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i4 + ". The geometry must have either an index or a position attribute");
             return null;
           }
-          mergedGeometry.addGroup(offset, count2, i4);
-          offset += count2;
+          mergedGeometry.addGroup(offset, count, i4);
+          offset += count;
         }
       }
       if (isIndexed) {
@@ -43126,8 +42253,8 @@ function __mpStylesBundle() {
           });
           if (!result.attributes.normal) result.computeVertexNormals();
           if (!result.attributes.uv) {
-            const count2 = result.attributes.position.count;
-            result.setAttribute("uv", new _s(new Float32Array(count2 * 2), 2));
+            const count = result.attributes.position.count;
+            result.setAttribute("uv", new _s(new Float32Array(count * 2), 2));
           }
           result.morphAttributes = {};
           result.clearGroups();
@@ -43166,8 +42293,8 @@ function __mpStylesBundle() {
               if (bucket.parts.some((part) => part.attributes.color)) {
                 bucket.parts.forEach((part) => {
                   if (part.attributes.color) return;
-                  const count2 = part.attributes.position.count;
-                  part.setAttribute("color", new _s(new Float32Array(count2 * 3).fill(1), 3));
+                  const count = part.attributes.position.count;
+                  part.setAttribute("color", new _s(new Float32Array(count * 3).fill(1), 3));
                 });
               }
               const merged = mergeGeometries(bucket.parts, false);
@@ -43428,8 +42555,8 @@ function __mpStylesBundle() {
           const quaternion = new Ri().setFromUnitVectors(new Ci(0, -1, 0), direction);
           geometry.applyQuaternion(quaternion);
           geometry.translate(apex.x, apex.y, apex.z);
-          const count2 = geometry.getAttribute("position").count;
-          geometry.setAttribute("aGain", new _s(new Float32Array(count2).fill(gain), 1));
+          const count = geometry.getAttribute("position").count;
+          geometry.setAttribute("aGain", new _s(new Float32Array(count).fill(gain), 1));
           return geometry;
         };
         MachiLightCones = class {
@@ -43773,17 +42900,17 @@ function __mpStylesBundle() {
           grates.name = "Grates";
           grates.receiveShadow = true;
           const matrix = new sr();
-          let count2 = 0;
-          for (let x4 = -5.4; x4 < ROAD.inner - 0.6 && count2 < 7; x4 += 1.1, count2 += 1) {
+          let count = 0;
+          for (let x4 = -5.4; x4 < ROAD.inner - 0.6 && count < 7; x4 += 1.1, count += 1) {
             matrix.makeTranslation(x4, LEVEL.road + 6e-3, ROAD.inner + 0.13);
-            grates.setMatrixAt(count2, matrix);
+            grates.setMatrixAt(count, matrix);
           }
-          for (let z4 = -5.4; z4 < ROAD.inner - 0.6 && count2 < 14; z4 += 1.1, count2 += 1) {
+          for (let z4 = -5.4; z4 < ROAD.inner - 0.6 && count < 14; z4 += 1.1, count += 1) {
             matrix.makeRotationY(Math.PI / 2);
             matrix.setPosition(ROAD.inner + 0.13, LEVEL.road + 6e-3, z4);
-            grates.setMatrixAt(count2, matrix);
+            grates.setMatrixAt(count, matrix);
           }
-          grates.count = count2;
+          grates.count = count;
           parts.push(grates);
           return group("Base/Fixtures", ...parts);
         };
@@ -44022,7 +43149,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/paragraphStructure.ts
-    var DEFAULT_PARAGRAPH_STRUCTURE_PARAMS, clamp10, median, buildStructureLines, resolveParagraphGapThreshold, metadataChanged, splitOversizedDraft, draftParagraphs, countWordLike, classifyParagraph;
+    var DEFAULT_PARAGRAPH_STRUCTURE_PARAMS, clamp9, median, buildStructureLines, resolveParagraphGapThreshold, metadataChanged, splitOversizedDraft, draftParagraphs, countWordLike, classifyParagraph;
     var init_paragraphStructure = __esm({
       "folia/src/components/visualizer/paragraphStructure.ts"() {
         init_renderHints();
@@ -44035,7 +43162,7 @@ function __mpStylesBundle() {
           maxDuration: 18,
           recursiveSplit: true
         };
-        clamp10 = (value, min, max) => Math.min(max, Math.max(min, value));
+        clamp9 = (value, min, max) => Math.min(max, Math.max(min, value));
         median = (values) => {
           if (values.length === 0) return 0.5;
           const sorted = [...values].sort((a4, b4) => a4 - b4);
@@ -44052,7 +43179,7 @@ function __mpStylesBundle() {
         }));
         resolveParagraphGapThreshold = (lines, params = DEFAULT_PARAGRAPH_STRUCTURE_PARAMS) => {
           const gaps = lines.slice(1).map((line2, index) => line2.startTime - Math.min(getLineRenderEndTime(lines[index]), line2.startTime)).filter((gap) => gap > 0);
-          return clamp10(median(gaps) * params.gapMultiplier, params.gapMin, params.gapMax);
+          return clamp9(median(gaps) * params.gapMultiplier, params.gapMin, params.gapMax);
         };
         metadataChanged = (previous, next) => previous.blockIndex !== void 0 && next.blockIndex !== void 0 && previous.blockIndex !== next.blockIndex || previous.songPart !== void 0 && next.songPart !== void 0 && previous.songPart !== next.songPart;
         splitOversizedDraft = (draft, params) => {
@@ -44199,9 +43326,9 @@ function __mpStylesBundle() {
           constructor(blend, materials, streetLampHead) {
             this.blend = blend;
             this.group.name = "KonbiniLights";
-            const point = (intensity, distance2, position2, name) => {
+            const point = (intensity, distance2, position, name) => {
               const light = new dp(16777215, intensity, distance2, 2);
-              light.position.set(...position2);
+              light.position.set(...position);
               light.name = name;
               return light;
             };
@@ -44399,20 +43526,20 @@ function __mpStylesBundle() {
           text = "";
           scroll = 0;
           /** 一块灯条面（平面网格）。 */
-          createFace(position2, rotationY, name) {
+          createFace(position, rotationY, name) {
             const geometry = new ha(this.width, this.height);
             this.geometries.push(geometry);
             const face = new Bs(geometry, this.material);
             face.name = name;
-            face.position.copy(position2);
+            face.position.copy(position);
             face.rotation.y = rotationY;
             return face;
           }
           /** 换字：内容一样就不重画。 */
-          setText(text2, font) {
-            if (text2 === this.text) return;
-            this.text = text2;
-            const used = paintMachiLedStrip(this.canvas, font, text2);
+          setText(text, font) {
+            if (text === this.text) return;
+            this.text = text;
+            const used = paintMachiLedStrip(this.canvas, font, text);
             this.texture.needsUpdate = true;
             const uniforms = this.material.uniforms;
             uniforms.uUsed.value = used / TEXTURE.width;
@@ -44541,8 +43668,8 @@ function __mpStylesBundle() {
             height: box.height,
             rows: rows.map((tokens, rowIndex) => {
               const glyphs = tokens.flatMap((token) => token.glyphs);
-              const text2 = glyphs.map((glyph) => glyph.text).join("");
-              const width = measure(text2.trimEnd()) * scale;
+              const text = glyphs.map((glyph) => glyph.text).join("");
+              const width = measure(text.trimEnd()) * scale;
               const left = (box.width - width) / 2;
               let prefix = "";
               const placed = glyphs.map((glyph) => {
@@ -44563,14 +43690,14 @@ function __mpStylesBundle() {
           const rows = [];
           const totalHeight = titleFont * 1.15 + (subtitle ? subtitleFont * 1.4 : 0);
           let y4 = box.height / 2 - totalHeight / 2;
-          const row = (text2, fontPx) => {
+          const row = (text, fontPx) => {
             const scale = fontPx / box.referencePx;
-            const width = measure(text2) * scale;
+            const width = measure(text) * scale;
             const left = (box.width - width) / 2;
             const height = fontPx * (rows.length === 0 ? 1.15 : 1.4);
             const centerY = y4 + height / 2;
             rows.push({
-              glyphs: [{ text: text2, offset: 0, length: text2.length, x0: left, x1: left + width, startTime: -Infinity, endTime: -Infinity }],
+              glyphs: [{ text, offset: 0, length: text.length, x0: left, x1: left + width, startTime: -Infinity, endTime: -Infinity }],
               fontPx,
               centerY,
               top: y4,
@@ -44746,12 +43873,12 @@ function __mpStylesBundle() {
           chorusGlow = 0;
           geometries = [];
           /** 一块屏幕面（平面网格），摆在 position、绕 y 转 rotationY。 */
-          createFace(position2, rotationY, name) {
+          createFace(position, rotationY, name) {
             const geometry = new ha(this.width, this.height);
             this.geometries.push(geometry);
             const face = new Bs(geometry, this.material);
             face.name = name;
-            face.position.copy(position2);
+            face.position.copy(position);
             face.rotation.y = rotationY;
             return face;
           }
@@ -45061,10 +44188,10 @@ function __mpStylesBundle() {
           texture.anisotropy = anisotropy;
           return texture;
         };
-        placedPlane = (material, width, height, position2, rotationY, name) => {
+        placedPlane = (material, width, height, position, rotationY, name) => {
           const result = new Bs(new ha(width, height), material);
           result.name = name;
-          result.position.copy(position2);
+          result.position.copy(position);
           result.rotation.y = rotationY;
           return result;
         };
@@ -45102,8 +44229,8 @@ function __mpStylesBundle() {
             });
             this.posters = [0, 1].map((index) => {
               const sign2 = this.staticSign(materials, 256, 364, 0.95, "basic");
-              const position2 = new Ci(-4.05 + index * 0.72, 1.62, STORE.z1 - 0.075);
-              this.group.add(placedPlane(sign2.material, 0.56, 0.8, position2, 0, `Poster${index}`));
+              const position = new Ci(-4.05 + index * 0.72, 1.62, STORE.z1 - 0.075);
+              this.group.add(placedPlane(sign2.material, 0.56, 0.8, position, 0, `Poster${index}`));
               return sign2;
             });
             this.neon = this.staticSign(materials, 256, 256, 1.6, "additive");
@@ -45701,9 +44828,9 @@ function __mpStylesBundle() {
           const frontSpans = [[STORE.frontPillarEnd, DOOR.x0 - 0.08], [DOOR.x1 + 0.08, x1 - 0.12]];
           frontSpans.forEach(([a4, b4], index) => {
             parts.push(pane(b4 - a4, (a4 + b4) / 2, z1 - 0.05, 0, `Glass/front${index}`));
-            const count2 = Math.max(1, Math.round((b4 - a4) / 1.25));
-            for (let i4 = 0; i4 <= count2; i4 += 1) {
-              const x4 = a4 + (b4 - a4) * i4 / count2;
+            const count = Math.max(1, Math.round((b4 - a4) / 1.25));
+            for (let i4 = 0; i4 <= count; i4 += 1) {
+              const x4 = a4 + (b4 - a4) * i4 / count;
               parts.push(boxSpan(frame3, x4 - 0.03, x4 + 0.03, bottom, top, z1 - 0.09, z1 - 0.01, { radius: 0.01, name: "Mullion" }));
             }
           });
@@ -45829,9 +44956,9 @@ function __mpStylesBundle() {
           for (let k4 = 0; k4 < 3; k4 += 1) {
             const a4 = BOARD.azimuth + k4 * 2 * Math.PI / 3;
             const normal = new Ci(Math.sin(a4), 0, Math.cos(a4));
-            const position2 = center.clone().addScaledVector(normal, inradius + 0.012);
-            position2.y = BOARD.y0 + H4 / 2;
-            faces.push({ position: position2, rotationY: a4 });
+            const position = center.clone().addScaledVector(normal, inradius + 0.012);
+            position.y = BOARD.y0 + H4 / 2;
+            faces.push({ position, rotationY: a4 });
             const va3 = a4 + Math.PI / 3;
             vertices.push(center.clone().add(new Ci(Math.sin(va3) * circumradius, 0, Math.cos(va3) * circumradius)));
           }
@@ -46629,18 +45756,18 @@ function __mpStylesBundle() {
                     result.position.copy(from).add(to3).multiplyScalar(0.5);
                     result.quaternion.setFromUnitVectors(UP, face.normal);
                     parts.push(result);
-                    const count2 = 2 + Math.floor(random() * 2);
-                    const pieces = Array.from({ length: count2 }, () => ({
+                    const count = 2 + Math.floor(random() * 2);
+                    const pieces = Array.from({ length: count }, () => ({
                       w: 0.16 + random() * 0.12,
                       h: 0.26 + random() * 0.18,
                       shift: random(),
                       color: CLOTHES[Math.floor(random() * CLOTHES.length)]
                     }));
                     const [near, far, gap] = [0.12, 0.92, 0.03];
-                    const room = far - near - gap * (count2 - 1);
+                    const room = far - near - gap * (count - 1);
                     const total = pieces.reduce((sum, piece) => sum + piece.w, 0);
                     const narrow = Math.min(1, room / total);
-                    const slack = (room - total * narrow) / count2;
+                    const slack = (room - total * narrow) / count;
                     let out = near;
                     pieces.forEach((piece) => {
                       const w4 = piece.w * narrow;
@@ -46973,16 +46100,16 @@ function __mpStylesBundle() {
             this.group.add(beamMesh, panelMesh);
           }
           /** 换字：内容一样就不重画；immediate 时不做错位。 */
-          setText(text2, font, immediate) {
-            const key = `${text2.label}|${text2.text}|${font.stack}|${font.weight}`;
+          setText(text, font, immediate) {
+            const key = `${text.label}|${text.text}|${font.stack}|${font.weight}`;
             if (key === this.key) return;
             this.key = key;
             if (immediate) {
-              this.paint(text2, font);
+              this.paint(text, font);
               this.switchElapsed = SWITCH_SECONDS2;
               this.pending = null;
             } else {
-              this.pending = { text: text2, font };
+              this.pending = { text, font };
               this.switchElapsed = 0;
             }
           }
@@ -46990,7 +46117,7 @@ function __mpStylesBundle() {
           invalidate() {
             this.key = "";
           }
-          paint(text2, font) {
+          paint(text, font) {
             const context = context2d(this.canvas);
             const { width, height } = this.canvas;
             context.clearRect(0, 0, width, height);
@@ -47001,17 +46128,17 @@ function __mpStylesBundle() {
             context.textAlign = "left";
             context.font = fontSpec({ stack: 'ui-monospace, "Cascadia Mono", Consolas, monospace', weight: 700 }, height * 0.1);
             context.globalAlpha = 0.75;
-            context.fillText(`\u25B8 ${text2.label}`, width * 0.05, height * 0.14);
+            context.fillText(`\u25B8 ${text.label}`, width * 0.05, height * 0.14);
             context.globalAlpha = 1;
             context.textAlign = "center";
             const maxWidth = width * 0.88;
             let px2 = height * 0.3;
             context.font = fontSpec(font, px2);
-            let rows = wrapText(context, text2.text, maxWidth, 2);
+            let rows = wrapText(context, text.text, maxWidth, 2);
             if (rows.length > 1) {
               px2 = height * 0.28;
               context.font = fontSpec(font, px2);
-              rows = wrapText(context, text2.text, maxWidth, 2);
+              rows = wrapText(context, text.text, maxWidth, 2);
             }
             if (rows.length === 1) px2 = fitFont(context, font, rows[0], maxWidth, px2);
             const center = height * 0.58;
@@ -47060,14 +46187,14 @@ function __mpStylesBundle() {
         init_signRaster();
         CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
         NEON_BACKGROUND = "#130f19";
-        resolveKowloonVerticalText = (text2) => {
-          const compact = text2.replace(/\s+/g, "");
+        resolveKowloonVerticalText = (text) => {
+          const compact = text.replace(/\s+/g, "");
           const glyphs = Array.from(compact);
           if (glyphs.length === 0) return { mode: "stack", glyphs: [] };
           if (CJK.test(compact) || glyphs.length <= 7) {
             return { mode: "stack", glyphs: glyphs.length > 8 ? [...glyphs.slice(0, 7), "\u2026"] : glyphs };
           }
-          return { mode: "rotate", text: text2.trim() };
+          return { mode: "rotate", text: text.trim() };
         };
         roundRect = (context, x4, y4, width, height, radius) => {
           context.beginPath();
@@ -47102,19 +46229,19 @@ function __mpStylesBundle() {
           context.stroke();
           context.globalAlpha = 1;
         };
-        writeText = (context, text2, cx2, cy2, px2, style) => {
+        writeText = (context, text, cx2, cy2, px2, style) => {
           if (style.kind === "neon") {
             context.save();
             context.shadowColor = style.color;
             context.shadowBlur = px2 * 0.25;
             context.fillStyle = style.color;
-            context.fillText(text2, cx2, cy2);
+            context.fillText(text, cx2, cy2);
             context.restore();
-            strokeNeonText(context, text2, cx2, cy2, style.color, px2 * 0.07);
+            strokeNeonText(context, text, cx2, cy2, style.color, px2 * 0.07);
             return;
           }
           context.fillStyle = style.ink;
-          context.fillText(text2, cx2, cy2);
+          context.fillText(text, cx2, cy2);
         };
         paintKowloonSign = (context, rect, paint) => {
           const { x: x4, y: y4, width, height } = rect;
@@ -47132,8 +46259,8 @@ function __mpStylesBundle() {
             const top = y4 + height * 0.07;
             const usable = height * 0.86 - captionHeight;
             if (vertical.mode === "stack") {
-              const count2 = Math.max(1, vertical.glyphs.length);
-              const step = usable / count2;
+              const count = Math.max(1, vertical.glyphs.length);
+              const step = usable / count;
               const px2 = Math.min(width * 0.7, step * 0.86);
               context.font = fontSpec(font, px2);
               vertical.glyphs.forEach((glyph, index) => writeText(context, glyph, x4 + width / 2, top + step * (index + 0.5), px2, paint.style));
@@ -47349,20 +46476,20 @@ function __mpStylesBundle() {
                 });
                 return;
               }
-              let text2;
+              let text;
               let caption;
               let style;
               if (board.role === "billboard") {
-                text2 = "\u4E5D\u9F8D\u57CE\u5BE8";
+                text = "\u4E5D\u9F8D\u57CE\u5BE8";
                 style = { kind: "neon", color: "#ff4a5a", border: "#3fe8ff" };
               } else if (board.role === "stall") {
-                text2 = "\u5927\u724C\u6A94";
+                text = "\u5927\u724C\u6A94";
                 style = { kind: "box", background: "#f3ead6", ink: "#c6282c" };
               } else if (board.vertical) {
-                [text2, caption] = take(verticalPool);
+                [text, caption] = take(verticalPool);
                 style = random() < 0.55 ? neon() : box();
               } else {
-                text2 = take(horizontalPool);
+                text = take(horizontalPool);
                 style = random() < 0.6 ? neon() : box();
               }
               const group2 = board.role === "shop" && style.kind === "neon" && random() < 0.45 ? 1 + Math.floor(random() * 2) : 0;
@@ -47370,7 +46497,7 @@ function __mpStylesBundle() {
                 placement: board,
                 group: group2,
                 fine: board.role === "billboard",
-                paint: (context) => paintKowloonSign(context, this.rectOf(index), { font: { stack: this.content.font.stack, weight: 800 }, text: text2, vertical: board.vertical, style, caption })
+                paint: (context) => paintKowloonSign(context, this.rectOf(index), { font: { stack: this.content.font.stack, weight: 800 }, text, vertical: board.vertical, style, caption })
               });
             });
             const packed = packAtlas(entries.map((entry) => {
@@ -47450,8 +46577,8 @@ function __mpStylesBundle() {
             this.tickerDirty = true;
             const content = this.content;
             if (content) {
-              const text2 = resolveKowloonHologramText(showText ? target : { kind: "card" }, lines, content.song);
-              this.hologram.setText(text2, content.font, immediate);
+              const text = resolveKowloonHologramText(showText ? target : { kind: "card" }, lines, content.song);
+              this.hologram.setText(text, content.font, immediate);
             }
           }
           preheat(target, lines, showText) {
@@ -47573,9 +46700,9 @@ function __mpStylesBundle() {
           };
           const windowZ = (z03, z13, x4, glow) => {
             parts.push(boxSpan(materials.glow(glow), x4, x4 + 0.02, 0.45, 2.3, z03, z13, { radius: 0, name: "ShopGlow" }));
-            const count2 = Math.max(1, Math.round((z13 - z03) / 0.65));
-            for (let index = 0; index <= count2; index += 1) {
-              const z4 = z03 + (z13 - z03) * index / count2;
+            const count = Math.max(1, Math.round((z13 - z03) / 0.65));
+            for (let index = 0; index <= count; index += 1) {
+              const z4 = z03 + (z13 - z03) * index / count;
               parts.push(boxSpan(frame3, x4, x4 + 0.07, 0.45, 2.3, z4 - 0.03, z4 + 0.03, { radius: 0.01, name: "Mullion" }));
             }
             parts.push(boxSpan(frame3, x4, x4 + 0.08, 0, 0.45, z03 - 0.03, z13 + 0.03, { radius: 0.01, name: "Kick" }));
@@ -48272,9 +47399,9 @@ function __mpStylesBundle() {
           constructor(blend, materials, lampHead2, neonAt) {
             this.blend = blend;
             this.group.name = "StationLights";
-            const point = (intensity, distance2, position2, name) => {
+            const point = (intensity, distance2, position, name) => {
               const light = new dp(16777215, intensity, distance2, 2);
-              light.position.copy(position2);
+              light.position.copy(position);
               light.name = name;
               return light;
             };
@@ -48615,8 +47742,8 @@ function __mpStylesBundle() {
           result.rotation.y = placement.rotationY;
           return result;
         };
-        formatClock = (seconds2) => {
-          const total = Math.max(0, Math.floor(seconds2));
+        formatClock = (seconds) => {
+          const total = Math.max(0, Math.floor(seconds));
           const minutes = Math.min(99, Math.floor(total / 60));
           return `${String(minutes).padStart(2, " ")}:${String(total % 60).padStart(2, "0")}`;
         };
@@ -48771,8 +47898,8 @@ function __mpStylesBundle() {
             const chorus = this.screen.chorus;
             this.tickers.forEach((ticker) => {
               if (!ticker.strip.hasText && this.boardTarget) {
-                const text2 = ticker.role === "ticker" ? resolveMachiTickerText(this.boardTarget, this.lines, content.song, "MACHI") : `\u266A ${content.song.title || "MACHI"}${content.song.artist ? ` \u2014 ${content.song.artist}` : ""}   \u25C6   \u7A7A\u8ECA   \u25C6   `;
-                ticker.strip.setText(text2, content.font);
+                const text = ticker.role === "ticker" ? resolveMachiTickerText(this.boardTarget, this.lines, content.song, "MACHI") : `\u266A ${content.song.title || "MACHI"}${content.song.artist ? ` \u2014 ${content.song.artist}` : ""}   \u25C6   \u7A7A\u8ECA   \u25C6   `;
+                ticker.strip.setText(text, content.font);
               }
               ticker.strip.update({ delta: frame3.delta, staticMode: frame3.staticMode, speed: 0.8 + 0.4 * chorus, audio: frame3.audio });
             });
@@ -49561,6 +48688,42 @@ function __mpStylesBundle() {
     var init_gpuActivity = __esm({
       "folia/src/services/analysis/gpuActivity.ts"() {
         isGpuAnalysisActive = (_now) => false;
+      }
+    });
+  
+    // folia/src/components/visualizer/machi/degradeStatus.ts
+    var degraded, listeners2, notify, reportMachiDegrade, withdrawMachiDegrade;
+    var init_degradeStatus = __esm({
+      "folia/src/components/visualizer/machi/degradeStatus.ts"() {
+        degraded = /* @__PURE__ */ new Map();
+        listeners2 = /* @__PURE__ */ new Set();
+        notify = () => listeners2.forEach((listener) => listener());
+        reportMachiDegrade = (owner, steps) => {
+          if (degraded.get(owner) === steps) return;
+          degraded.set(owner, steps);
+          notify();
+        };
+        withdrawMachiDegrade = (owner) => {
+          if (degraded.delete(owner)) notify();
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/machi/shownScene.ts
+    var shown, listeners3, notify2, reportMachiShownScene, withdrawMachiShownScene;
+    var init_shownScene = __esm({
+      "folia/src/components/visualizer/machi/shownScene.ts"() {
+        shown = /* @__PURE__ */ new Map();
+        listeners3 = /* @__PURE__ */ new Set();
+        notify2 = () => listeners3.forEach((listener) => listener());
+        reportMachiShownScene = (owner, id4) => {
+          if (shown.get(owner) === id4) return;
+          shown.set(owner, id4);
+          notify2();
+        };
+        withdrawMachiShownScene = (owner) => {
+          if (shown.delete(owner)) notify2();
+        };
       }
     });
   
@@ -50841,7 +50004,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/monet/tuning.ts
-    var fontScale, portraitSource, isChromeVisibility, resolveMonetChromeVisibility, MONET_CUSTOM_DESCRIPTION_MAX_LENGTH, customDescription, resolveStoredMonetTuning, tuning_default3;
+    var fontScale, portraitSource, isChromeVisibility, resolveMonetChromeVisibility, MONET_CUSTOM_DESCRIPTION_MAX_LENGTH, customDescription, resolveStoredMonetTuning, tuning_default2;
     var init_tuning = __esm({
       "folia/src/components/visualizer/monet/tuning.ts"() {
         init_types();
@@ -50889,7 +50052,7 @@ function __mpStylesBundle() {
             render: normalizeLyricRenderOverride(parsed.render)
           };
         };
-        tuning_default3 = defineVisualizerTuning({
+        tuning_default2 = defineVisualizerTuning({
           mode: "monet",
           defaults: DEFAULT_MONET_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -51379,9 +50542,9 @@ function __mpStylesBundle() {
       const width = offsets.at(-1) ?? 0;
       if (time <= start) return 0;
       if (time >= end) return width;
-      const count2 = Math.min(timings.length, offsets.length - 1);
-      if (count2 > 0) {
-        for (let i4 = 0; i4 < count2; i4++) {
+      const count = Math.min(timings.length, offsets.length - 1);
+      if (count > 0) {
+        for (let i4 = 0; i4 < count; i4++) {
           const timing = timings[i4];
           const timingStart = Math.max(start, timing.startTime);
           const timingEnd = Math.max(timingStart, timing.endTime);
@@ -51391,11 +50554,11 @@ function __mpStylesBundle() {
             return offsets[i4] + (offsets[i4 + 1] - offsets[i4]) * progress;
           }
         }
-        return offsets[count2] ?? width;
+        return offsets[count] ?? width;
       }
       const index = clampMonetProgress((time - start) / Math.max(1e-3, end - start)) * (offsets.length - 1);
-      const whole2 = Math.floor(index);
-      return (offsets[whole2] ?? width) + ((offsets[whole2 + 1] ?? width) - (offsets[whole2] ?? width)) * (index - whole2);
+      const whole = Math.floor(index);
+      return (offsets[whole] ?? width) + ((offsets[whole + 1] ?? width) - (offsets[whole] ?? width)) * (index - whole);
     }
     var MONET_SCROLL_SPRING, MONET_SCALE_SPRING, clampMonetProgress;
     var init_monetLyricMotion = __esm({
@@ -51407,7 +50570,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/monet/monetRailLayout.ts
-    var MONET_RAIL_WIDTH_FALLBACK_PX, MONET_RAIL_HEIGHT_FALLBACK_PX, MONET_SUBTITLE_TRACK_STAGGER_S, MONET_ACTIVE_GAP_PX, MONET_INACTIVE_GAP_PX, MONET_RAIL_MIN_ROWS, MONET_ACTIVE_GAP_RATIO, MONET_INACTIVE_GAP_RATIO, MONET_SCROLL_IDLE_RESET_MS, MONET_SCROLL_STEP_PX, MONET_TOUCH_STEP_PX, MONET_SCROLL_BEFORE, MONET_SCROLL_AFTER, MONET_LAYOUT_CACHE_LIMIT, MONET_RAIL_SCROLL_EVENT_OPTIONS, MONET_SCROLL_TRANSITION, clamp11, clampScrollSteps2, getScrollDirection2, resolveLineTone, resolveLineGap, resolveRailLineStatus, buildScrollableRailEntries, getOrMeasureMonetLineLayout, buildPositionedEntries;
+    var MONET_RAIL_WIDTH_FALLBACK_PX, MONET_RAIL_HEIGHT_FALLBACK_PX, MONET_SUBTITLE_TRACK_STAGGER_S, MONET_ACTIVE_GAP_PX, MONET_INACTIVE_GAP_PX, MONET_RAIL_MIN_ROWS, MONET_ACTIVE_GAP_RATIO, MONET_INACTIVE_GAP_RATIO, MONET_SCROLL_IDLE_RESET_MS, MONET_SCROLL_STEP_PX, MONET_TOUCH_STEP_PX, MONET_SCROLL_BEFORE, MONET_SCROLL_AFTER, MONET_LAYOUT_CACHE_LIMIT, MONET_RAIL_SCROLL_EVENT_OPTIONS, MONET_SCROLL_TRANSITION, clamp10, clampScrollSteps2, getScrollDirection2, resolveLineTone, resolveLineGap, resolveRailLineStatus, buildScrollableRailEntries, getOrMeasureMonetLineLayout, buildPositionedEntries;
     var init_monetRailLayout = __esm({
       "folia/src/components/visualizer/monet/monetRailLayout.ts"() {
         init_colorMix();
@@ -51436,7 +50599,7 @@ function __mpStylesBundle() {
           opacity: { duration: 0.28, ease: [0.32, 0.72, 0, 1] },
           filter: { duration: 0.32, ease: [0.32, 0.72, 0, 1] }
         };
-        clamp11 = (value, min, max) => Math.min(max, Math.max(min, value));
+        clamp10 = (value, min, max) => Math.min(max, Math.max(min, value));
         clampScrollSteps2 = (steps) => Math.max(-1, Math.min(1, steps));
         getScrollDirection2 = (delta) => delta === 0 ? 0 : delta > 0 ? 1 : -1;
         resolveLineTone = (entry, theme, inactiveScale) => {
@@ -51452,9 +50615,9 @@ function __mpStylesBundle() {
           }
           const distance2 = Math.max(Math.abs(entry.offset), 1);
           const isWaiting = entry.status === "waiting";
-          const scale = clamp11(inactiveScale * Math.pow(0.9, distance2 - 1), 0.68, 0.92);
+          const scale = clamp10(inactiveScale * Math.pow(0.9, distance2 - 1), 0.68, 0.92);
           return {
-            opacity: isWaiting ? clamp11(0.72 - (distance2 - 1) * 0.18, 0.36, 0.72) : clamp11(0.52 - (distance2 - 1) * 0.12, 0.28, 0.52),
+            opacity: isWaiting ? clamp10(0.72 - (distance2 - 1) * 0.18, 0.36, 0.72) : clamp10(0.52 - (distance2 - 1) * 0.12, 0.28, 0.52),
             scale,
             blurPx: isWaiting ? distance2 === 1 ? 0.7 : 1.8 + (distance2 - 2) * 0.8 : 1.1 + (distance2 - 1) * 0.7,
             baseColor: colorWithAlpha(theme.primaryColor, isWaiting ? 0.46 : 0.36),
@@ -51476,7 +50639,7 @@ function __mpStylesBundle() {
           if (lines.length === 0) {
             return [];
           }
-          const safeAnchorIndex = Math.round(clamp11(anchorIndex, 0, lines.length - 1));
+          const safeAnchorIndex = Math.round(clamp10(anchorIndex, 0, lines.length - 1));
           const startIndex = Math.max(0, safeAnchorIndex - MONET_SCROLL_BEFORE);
           const endIndex = Math.min(lines.length - 1, safeAnchorIndex + MONET_SCROLL_AFTER);
           const nextEntries = [];
@@ -51508,7 +50671,7 @@ function __mpStylesBundle() {
         buildPositionedEntries = (entries, railSize, theme, lyricFontPx, inactiveFontPx, layoutInputs, glowBufferPx, layoutCache) => {
           const railWidth = railSize.width || MONET_RAIL_WIDTH_FALLBACK_PX;
           const railHeight = railSize.height || MONET_RAIL_HEIGHT_FALLBACK_PX;
-          const inactiveScale = clamp11(inactiveFontPx / Math.max(lyricFontPx, 1), 0.72, 0.92);
+          const inactiveScale = clamp10(inactiveFontPx / Math.max(lyricFontPx, 1), 0.72, 0.92);
           const contentWidthPx = Math.max(railWidth - glowBufferPx * 2, 0);
           const measureInputs = {
             ...layoutInputs,
@@ -51672,7 +50835,7 @@ function __mpStylesBundle() {
           ) : /* @__PURE__ */ jsx("span", { style: { color: entry.tone.baseColor }, children: token.text }, token.key)) });
         };
         MonetWordSweep = ({
-          text: text2,
+          text,
           startTime,
           endTime,
           graphemeTimings,
@@ -51692,9 +50855,9 @@ function __mpStylesBundle() {
           const sweepAngle = rtl ? "270deg" : "90deg";
           const canRenderGlow = lineStatus === "active" || lineStatus === "passed";
           const graphemeOffsets = useMemo(
-            () => measureMonetGraphemeOffsets(text2, fontPx, fontSpec2),
+            () => measureMonetGraphemeOffsets(text, fontPx, fontSpec2),
             // eslint-disable-next-line react-hooks/exhaustive-deps -- fontsEpoch re-measures once the real face loads
-            [text2, fontPx, fontSpec2, fontsEpoch]
+            [text, fontPx, fontSpec2, fontsEpoch]
           );
           const sweepTime = isLineActive ? currentTime : STILL_TIME;
           const glowTime = canRenderGlow ? currentTime : STILL_TIME;
@@ -51741,10 +50904,10 @@ function __mpStylesBundle() {
                 "aria-hidden": true,
                 className: "pointer-events-none absolute inset-0 block whitespace-pre-wrap break-words",
                 style: { color: "transparent", textShadow: glowHalo, opacity: glowOpacity, willChange: glowWillChange },
-                children: text2
+                children: text
               }
             ) : null,
-            /* @__PURE__ */ jsx(motion.span, { className: "relative", style: { color: resolvedBaseColor }, children: text2 }),
+            /* @__PURE__ */ jsx(motion.span, { className: "relative", style: { color: resolvedBaseColor }, children: text }),
             isLineActive ? /* @__PURE__ */ jsx(
               motion.span,
               {
@@ -51778,7 +50941,7 @@ function __mpStylesBundle() {
                       WebkitBackgroundClip: "text",
                       backgroundClip: "text"
                     },
-                    children: text2
+                    children: text
                   }
                 )
               }
@@ -52099,7 +51262,7 @@ function __mpStylesBundle() {
             }
             setManualScrollAnchorIndex((current) => {
               const baseIndex = current ?? getFallbackAnchorIndex();
-              return Math.round(clamp11(baseIndex + steps, 0, lines.length - 1));
+              return Math.round(clamp10(baseIndex + steps, 0, lines.length - 1));
             });
             scheduleManualScrollReset();
           }, [getFallbackAnchorIndex, lines.length, scheduleManualScrollReset]);
@@ -52261,11 +51424,11 @@ function __mpStylesBundle() {
     });
   
     // folia/src/services/automix/handoffProgress.ts
-    var clamp013, progressSince;
+    var clamp012, progressSince;
     var init_handoffProgress = __esm({
       "folia/src/services/automix/handoffProgress.ts"() {
-        clamp013 = (value) => Math.max(0, Math.min(1, value));
-        progressSince = (value, start) => start >= 1 ? 1 : clamp013((value - start) / (1 - start));
+        clamp012 = (value) => Math.max(0, Math.min(1, value));
+        progressSince = (value, start) => start >= 1 ? 1 : clamp012((value - start) / (1 - start));
       }
     });
   
@@ -53277,14 +52440,14 @@ function __mpStylesBundle() {
           paths: specs.flatMap((spec) => spec.paths),
           nodes: specs.flatMap((spec) => spec.nodes)
         });
-        rays = (cx2, cy2, r02, r12, count2, from = 0, to3 = TAU2, style = {}) => ({
-          paths: Array.from({ length: count2 }, (_4, i4) => {
-            const a4 = from + (to3 - from) * (i4 + (to3 - from >= TAU2 - 1e-6 ? 0 : 0.5)) / count2;
+        rays = (cx2, cy2, r02, r12, count, from = 0, to3 = TAU2, style = {}) => ({
+          paths: Array.from({ length: count }, (_4, i4) => {
+            const a4 = from + (to3 - from) * (i4 + (to3 - from >= TAU2 - 1e-6 ? 0 : 0.5)) / count;
             return segment([cx2 + Math.cos(a4) * r02, cy2 + Math.sin(a4) * r02], [cx2 + Math.cos(a4) * r12, cy2 + Math.sin(a4) * r12], {
               width: 1e-3,
               alpha: 0.4,
               ...style,
-              delay: (style.delay ?? 0) + i4 / count2 * 0.3,
+              delay: (style.delay ?? 0) + i4 / count * 0.3,
               span: style.span ?? 0.2
             });
           }),
@@ -53348,15 +52511,15 @@ function __mpStylesBundle() {
           }
           return { paths, nodes: [] };
         };
-        tallWindows = (x03, x13, y4, h4, count2, style = {}) => merge(
-          ...Array.from({ length: count2 }, (_4, i4) => {
-            const w4 = (x13 - x03) / count2 * 0.45;
-            const x4 = x03 + (x13 - x03) * (i4 + 0.5) / count2 - w4 / 2;
+        tallWindows = (x03, x13, y4, h4, count, style = {}) => merge(
+          ...Array.from({ length: count }, (_4, i4) => {
+            const w4 = (x13 - x03) / count * 0.45;
+            const x4 = x03 + (x13 - x03) * (i4 + 0.5) / count - w4 / 2;
             return archWindow(x4, y4, w4, h4, { alpha: 0.45, ...style, delay: (style.delay ?? 0) + i4 * 0.07 });
           })
         );
-        shards = (aspect, random, count2, style = {}) => ({
-          paths: Array.from({ length: count2 }, (_4, i4) => {
+        shards = (aspect, random, count, style = {}) => ({
+          paths: Array.from({ length: count }, (_4, i4) => {
             const cx2 = (0.1 + random() * 0.8) * aspect;
             const cy2 = 0.12 + random() * 0.76;
             const r4 = 0.025 + random() * 0.05;
@@ -53366,10 +52529,10 @@ function __mpStylesBundle() {
           }),
           nodes: []
         });
-        spectrumLines = (x03, x13, y4, h4, random, count2, style = {}) => ({
+        spectrumLines = (x03, x13, y4, h4, random, count, style = {}) => ({
           paths: [
             segment([x03, y4 + h4 / 2], [x13, y4 + h4 / 2], { width: 1e-3, alpha: 0.35, ...style }),
-            ...Array.from({ length: count2 }, (_4, i4) => {
+            ...Array.from({ length: count }, (_4, i4) => {
               const x4 = x03 + (x13 - x03) * (0.05 + 0.9 * random());
               const k4 = 0.3 + random() * 0.7;
               return segment([x4, y4 + h4 / 2], [x4, y4 + h4 / 2 - h4 * k4], { width: 12e-4 + random() * 12e-4, alpha: 0.4 + k4 * 0.3, delay: (style.delay ?? 0) + 0.1 + i4 * 0.03, span: 0.2 });
@@ -53400,8 +52563,8 @@ function __mpStylesBundle() {
           ],
           nodes: [node([cx2 - w4 * 0.3, top + h4 * 0.3], 0.016, (style.delay ?? 0) + 0.35)]
         });
-        ripples = (cx2, cy2, r4, count2, style = {}) => ({
-          paths: Array.from({ length: count2 }, (_4, i4) => path(ellipsePath(cx2, cy2, r4 * (i4 + 1) / count2, r4 * 0.3 * (i4 + 1) / count2), {
+        ripples = (cx2, cy2, r4, count, style = {}) => ({
+          paths: Array.from({ length: count }, (_4, i4) => path(ellipsePath(cx2, cy2, r4 * (i4 + 1) / count, r4 * 0.3 * (i4 + 1) / count), {
             width: 12e-4,
             alpha: 0.5 - i4 * 0.07,
             ...style,
@@ -53532,10 +52695,10 @@ function __mpStylesBundle() {
           ],
           nodes: [node([cx2 - w4 / 2, cy2], 0.02, (style.delay ?? 0) + 0.3)]
         });
-        rings = (cx2, cy2, r4, count2, style = {}) => concentric(
+        rings = (cx2, cy2, r4, count, style = {}) => concentric(
           cx2,
           cy2,
-          Array.from({ length: count2 }, (_4, i4) => r4 * Math.sqrt((i4 + 1) / count2)),
+          Array.from({ length: count }, (_4, i4) => r4 * Math.sqrt((i4 + 1) / count)),
           style
         );
         grating = (cx2, y4, width, slits, style = {}) => ({
@@ -53553,9 +52716,9 @@ function __mpStylesBundle() {
           concentric(cx2 + separation / 2, cy2, [r4 * 0.25, r4 * 0.5, r4 * 0.75, r4], { alpha: 0.3, ...style, delay: (style.delay ?? 0) + 0.1 }),
           { paths: [], nodes: [node([cx2 - separation / 2, cy2], 0.024, 0.3), node([cx2 + separation / 2, cy2], 0.024, 0.35, 1)] }
         );
-        moire = (cx2, cy2, size, count2, rotation, style = {}) => {
-          const set = (angle, delay) => Array.from({ length: count2 }, (_4, i4) => {
-            const t4 = -0.5 + i4 / (count2 - 1);
+        moire = (cx2, cy2, size, count, rotation, style = {}) => {
+          const set = (angle, delay) => Array.from({ length: count }, (_4, i4) => {
+            const t4 = -0.5 + i4 / (count - 1);
             const ox2 = Math.cos(angle + Math.PI / 2) * t4 * size;
             const oy2 = Math.sin(angle + Math.PI / 2) * t4 * size;
             return segment([cx2 + ox2 - Math.cos(angle) * size / 2, cy2 + oy2 - Math.sin(angle) * size / 2], [cx2 + ox2 + Math.cos(angle) * size / 2, cy2 + oy2 + Math.sin(angle) * size / 2], {
@@ -53680,10 +52843,10 @@ function __mpStylesBundle() {
           ],
           nodes: [node([x4, top], 0.024, (style.delay ?? 0) + 0.7)]
         });
-        cells = (cx2, cy2, r4, random, count2, style = {}) => ({
+        cells = (cx2, cy2, r4, random, count, style = {}) => ({
           paths: [
             circle(cx2, cy2, r4, { width: 22e-4, alpha: 0.5, ...style }),
-            ...Array.from({ length: count2 }, (_4, i4) => {
+            ...Array.from({ length: count }, (_4, i4) => {
               const a4 = random() * TAU2;
               const d4 = Math.sqrt(random()) * r4 * 0.8;
               return path(ellipsePath(cx2 + Math.cos(a4) * d4, cy2 + Math.sin(a4) * d4, 0.012 + random() * 0.012, 8e-3 + random() * 8e-3, random() * Math.PI), {
@@ -53724,12 +52887,12 @@ function __mpStylesBundle() {
             })
           ]
         });
-        starTrails = (cx2, cy2, random, count2, maxR, style = {}) => ({
-          paths: Array.from({ length: count2 }, (_4, i4) => {
+        starTrails = (cx2, cy2, random, count, maxR, style = {}) => ({
+          paths: Array.from({ length: count }, (_4, i4) => {
             const r4 = maxR * (0.1 + random() * 0.9);
             const a4 = random() * TAU2;
             const span3 = 0.4 + random() * 0.8;
-            return path(arcPoints(cx2, cy2, r4, a4, a4 + span3, 24), { width: 8e-4 + random() * 8e-4, alpha: 0.25 + random() * 0.3, ...style, delay: (style.delay ?? 0) + i4 / count2 * 0.4, span: 0.3 });
+            return path(arcPoints(cx2, cy2, r4, a4, a4 + span3, 24), { width: 8e-4 + random() * 8e-4, alpha: 0.25 + random() * 0.3, ...style, delay: (style.delay ?? 0) + i4 / count * 0.4, span: 0.3 });
           }),
           nodes: [node([cx2, cy2], 0.03, (style.delay ?? 0) + 0.1)]
         });
@@ -53746,9 +52909,9 @@ function __mpStylesBundle() {
           },
           rays(cx2, cy2, r4 * 0.94, r4, 30, Math.PI * 0.33, Math.PI * 0.67, { delay: (style.delay ?? 0) + 0.2, alpha: 0.4 })
         );
-        constellation = (aspect, random, count2, region2, style = {}) => {
+        constellation = (aspect, random, count, region2, style = {}) => {
           const [x03, y02, x13, y12] = region2;
-          const stars = Array.from({ length: count2 }, () => [(x03 + random() * (x13 - x03)) * aspect, y02 + random() * (y12 - y02)]);
+          const stars = Array.from({ length: count }, () => [(x03 + random() * (x13 - x03)) * aspect, y02 + random() * (y12 - y02)]);
           stars.sort((a4, b4) => a4[0] - b4[0]);
           return {
             paths: stars.slice(1).map((star, i4) => segment(stars[i4], star, { width: 1e-3, alpha: 0.4, ...style, delay: (style.delay ?? 0) + 0.2 + i4 * 0.06, span: 0.2 })),
@@ -53788,10 +52951,10 @@ function __mpStylesBundle() {
           ],
           nodes: [node([cx2, cy2], 0.03, (style.delay ?? 0) + 0.3)]
         });
-        meteors = (aspect, random, count2, style = {}) => {
+        meteors = (aspect, random, count, style = {}) => {
           const paths = [];
           const nodes = [];
-          for (let i4 = 0; i4 < count2; i4 += 1) {
+          for (let i4 = 0; i4 < count; i4 += 1) {
             const x4 = (0.2 + random() * 0.8) * aspect;
             const y4 = random() * 0.5;
             const len2 = 0.12 + random() * 0.25;
@@ -53945,8 +53108,8 @@ function __mpStylesBundle() {
           artGain: 2
         });
         sparks = ({ aspect, random }) => scatteredSparks({ aspect, count: 20, random, delay: 0.3 });
-        radial = (cx2, cy2, r4, aspect, count2, overrides = {}) => Array.from({ length: count2 }, (_4, k4) => {
-          const angle = k4 / count2 * Math.PI * 2 + 0.3;
+        radial = (cx2, cy2, r4, aspect, count, overrides = {}) => Array.from({ length: count }, (_4, k4) => {
+          const angle = k4 / count * Math.PI * 2 + 0.3;
           return shaft({
             x: cx2 + Math.cos(angle) * r4 / aspect,
             y: cy2 + Math.sin(angle) * r4,
@@ -53959,7 +53122,7 @@ function __mpStylesBundle() {
             streaks: 0.7,
             streakFreq: 12,
             core: 0.3,
-            sway: { amplitude: 0.04, period: 9 + k4, phase: k4 / count2 },
+            sway: { amplitude: 0.04, period: 9 + k4, phase: k4 / count },
             ...overrides
           });
         });
@@ -54372,7 +53535,7 @@ function __mpStylesBundle() {
           motes: { ...MOTES, driftY: -4e-3, swirl: 0.03, swirlPeriod: 12 },
           region: { cx: 0.5, cy: 0.46, w: 0.72, h: 0.46 }
         });
-        sparks3 = (count2 = 10) => ({ aspect, random }) => scatteredSparks({ aspect, count: count2, random, delay: 0.3 });
+        sparks3 = (count = 10) => ({ aspect, random }) => scatteredSparks({ aspect, count, random, delay: 0.3 });
         softTop = (overrides = {}) => shaft({
           spread: 0.22,
           width: 0.2,
@@ -56271,10 +55434,10 @@ function __mpStylesBundle() {
         splitLongBridges = (shots) => shots.flatMap((shot) => {
           const length = shot.endTime - shot.startTime;
           if (!shot.isBridge || length <= BRIDGE_SPLIT) return [shot];
-          const count2 = Math.max(2, Math.round(length / BRIDGE_SHOT));
-          return Array.from({ length: count2 }, (_4, index) => {
-            const startTime = shot.startTime + length * index / count2;
-            const endTime = index === count2 - 1 ? shot.endTime : shot.startTime + length * (index + 1) / count2;
+          const count = Math.max(2, Math.round(length / BRIDGE_SHOT));
+          return Array.from({ length: count }, (_4, index) => {
+            const startTime = shot.startTime + length * index / count;
+            const endTime = index === count - 1 ? shot.endTime : shot.startTime + length * (index + 1) / count;
             return { lines: [], startTime, endTime, lyricEndTime: endTime, isBridge: true };
           });
         });
@@ -56304,10 +55467,10 @@ function __mpStylesBundle() {
           return { plans, paragraphGapThreshold, lyricEndTime, programEnd };
         };
         planInstrumentalParagraphs = (duration) => {
-          const count2 = Math.max(1, Math.round(duration / INSTRUMENTAL_PARAGRAPH));
-          return Array.from({ length: count2 }, (_4, index) => {
-            const startTime = duration * index / count2;
-            const endTime = index === count2 - 1 ? duration : duration * (index + 1) / count2;
+          const count = Math.max(1, Math.round(duration / INSTRUMENTAL_PARAGRAPH));
+          return Array.from({ length: count }, (_4, index) => {
+            const startTime = duration * index / count;
+            const endTime = index === count - 1 ? duration : duration * (index + 1) / count;
             return { lines: [], kind: "break", boundary: index === 0 ? "song-start" : "instrumental", startTime, endTime, lyricEndTime: endTime };
           });
         };
@@ -79039,8 +78202,8 @@ function __mpStylesBundle() {
         byName = (a4, b4) => a4 > b4 ? 1 : -1;
         attributesInNameOrder = (gl3, webGLProgram) => {
           const names = [];
-          const count2 = gl3.getProgramParameter(webGLProgram, gl3.ACTIVE_ATTRIBUTES);
-          for (let index = 0; index < count2; index += 1) {
+          const count = gl3.getProgramParameter(webGLProgram, gl3.ACTIVE_ATTRIBUTES);
+          for (let index = 0; index < count; index += 1) {
             const name = gl3.getActiveAttrib(webGLProgram, index)?.name;
             if (name && !name.startsWith("gl_")) names.push(name);
           }
@@ -79092,10 +78255,10 @@ function __mpStylesBundle() {
             gl3.linkProgram(webGLProgram);
             return { program, webGLProgram, vertex: vertex3, fragment: fragment5, rebound: false };
           });
-          const count2 = pending.length;
+          const count = pending.length;
           while (pending.length > 0) {
-            await new Promise((resolve2) => {
-              window.setTimeout(resolve2, LOOK_EVERY_MS);
+            await new Promise((resolve) => {
+              window.setTimeout(resolve, LOOK_EVERY_MS);
             });
             if (signal?.aborted || gl3.isContextLost()) return;
             const look = performance.now();
@@ -79110,7 +78273,7 @@ function __mpStylesBundle() {
               linked[next.program._key] = handOver(pixi, gl3, next);
             }
           }
-          if (count2 > 0) console.info(`[PixiPrograms] ${label}: ${count2} programs linked side by side in ${Math.round(performance.now() - started2)} ms`);
+          if (count > 0) console.info(`[PixiPrograms] ${label}: ${count} programs linked side by side in ${Math.round(performance.now() - started2)} ms`);
         };
       }
     });
@@ -79139,8 +78302,8 @@ function __mpStylesBundle() {
           "KHR_parallel_shader_compile"
         ];
         TASK_MS = 4;
-        nextTask = () => new Promise((resolve2) => {
-          window.setTimeout(resolve2);
+        nextTask = () => new Promise((resolve) => {
+          window.setTimeout(resolve);
         });
         cancelled = () => new DOMException("Pixi context creation was cancelled", "AbortError");
         makePixiContext = async (pixi, options, signal) => {
@@ -79514,8 +78677,8 @@ function __mpStylesBundle() {
               const baseResolution = input.source.resolution;
               const chain = [];
               let source = input;
-              const count2 = Math.max(1, Math.min(8 + LUMIERE_NEUTRAL_OFFSET5, Math.round(levels)));
-              for (let level = 1; level <= count2; level += 1) {
+              const count = Math.max(1, Math.min(8 + LUMIERE_NEUTRAL_OFFSET5, Math.round(levels)));
+              for (let level = 1; level <= count; level += 1) {
                 const resolution = baseResolution / 2 ** level;
                 if (Math.min(width, height) * resolution < 2) break;
                 const target = TexturePool.getOptimalTexture({ width, height, resolution });
@@ -79598,7 +78761,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/lumiere/light/crossBurst.ts
-    var lumiereScaleMask7, LUMIERE_NEUTRAL_OFFSET7, MAX_BURSTS, BURST_DURATION, SWEEP_STEP, planBursts, clamp014, easeOutExpo, easeOutCubic4, burstLightBoost, createCrossBurst;
+    var lumiereScaleMask7, LUMIERE_NEUTRAL_OFFSET7, MAX_BURSTS, BURST_DURATION, SWEEP_STEP, planBursts, clamp013, easeOutExpo, easeOutCubic4, burstLightBoost, createCrossBurst;
     var init_crossBurst = __esm({
       "folia/src/components/visualizer/lumiere/light/crossBurst.ts"() {
         init_lumiereRandom();
@@ -79626,12 +78789,12 @@ function __mpStylesBundle() {
           });
           return triggers2.sort((a4, b4) => a4.time - b4.time);
         };
-        clamp014 = (value) => Math.min(1, Math.max(0, value));
+        clamp013 = (value) => Math.min(1, Math.max(0, value));
         easeOutExpo = (value) => {
-          const t4 = clamp014(value);
+          const t4 = clamp013(value);
           return t4 >= 1 ? 1 : 1 - 2 ** (-10 * t4);
         };
-        easeOutCubic4 = (value) => 1 - (1 - clamp014(value)) ** 3;
+        easeOutCubic4 = (value) => 1 - (1 - clamp013(value)) ** 3;
         burstLightBoost = (age) => age < 0 ? 0 : 0.18 * Math.exp(-age / 0.1);
         createCrossBurst = (pixi, options) => {
           const { sprites } = options;
@@ -79668,7 +78831,7 @@ function __mpStylesBundle() {
               const L4 = event.length;
               const glowColor = hexOf(event.color);
               const coreColor = hexOf(mixRgb(event.color, WHITE2, 0.75));
-              const envelope = clamp014(age / 0.03) * Math.exp(-Math.max(0, age - 0.03) / 0.16);
+              const envelope = clamp013(age / 0.03) * Math.exp(-Math.max(0, age - 0.03) / 0.16);
               const spread = 1 + age * 2;
               burst2.holder.position.set(event.x, event.y);
               const verticalLength = L4 * easeOutExpo(age / 0.08);
@@ -79690,7 +78853,7 @@ function __mpStylesBundle() {
                 sprite.position.set(0, -L4 * 0.42);
                 sprite.width = Math.max(1, horizontalLength);
                 sprite.height = thickness;
-                sprite.alpha = alpha * envelope * clamp014((age - 0.02) / 0.03);
+                sprite.alpha = alpha * envelope * clamp013((age - 0.02) / 0.03);
                 sprite.tint = tint;
               }
               const flashSize = L4 * (0.35 + age * 0.8);
@@ -79704,7 +78867,7 @@ function __mpStylesBundle() {
               burst2.ring.position.set(0, -L4 * 0.42);
               burst2.ring.width = ringSize;
               burst2.ring.height = ringSize;
-              burst2.ring.alpha = 0.35 * (1 - ring) * clamp014(age / 0.03);
+              burst2.ring.alpha = 0.35 * (1 - ring) * clamp013(age / 0.03);
               burst2.ring.tint = glowColor;
             });
           };
@@ -80333,7 +79496,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/lumiere/light/starfall.ts
-    var lumiereScaleMask11, LUMIERE_NEUTRAL_OFFSET11, starfallIgnition, clamp015, easeOutCubic5, createStarfall;
+    var lumiereScaleMask11, LUMIERE_NEUTRAL_OFFSET11, starfallIgnition, clamp014, easeOutCubic5, createStarfall;
     var init_starfall = __esm({
       "folia/src/components/visualizer/lumiere/light/starfall.ts"() {
         init_lumiereRandom();
@@ -80341,8 +79504,8 @@ function __mpStylesBundle() {
         lumiereScaleMask11 = globalThis.devicePixelRatio | 0;
         LUMIERE_NEUTRAL_OFFSET11 = (62 ^ lumiereScaleMask11) + Math.imul(3 ^ lumiereScaleMask11, 59 ^ lumiereScaleMask11) - ((62 ^ lumiereScaleMask11) + Math.imul(3 ^ lumiereScaleMask11, 59 ^ lumiereScaleMask11));
         starfallIgnition = (spec) => spec.opening * (0.45 + LUMIERE_NEUTRAL_OFFSET11);
-        clamp015 = (value) => Math.min(1, Math.max(0, value));
-        easeOutCubic5 = (value) => 1 - (1 - clamp015(value)) ** 3;
+        clamp014 = (value) => Math.min(1, Math.max(0, value));
+        easeOutCubic5 = (value) => 1 - (1 - clamp014(value)) ** 3;
         createStarfall = (pixi, options) => {
           const { width, height, spec } = options;
           const aspect = width / height;
@@ -80427,17 +79590,17 @@ function __mpStylesBundle() {
               const twinkle = 0.55 + 0.45 * Math.sin(time * star.twinkleFreq * Math.PI * 2 + star.twinklePhase);
               const lit = compressLight(lightAt(beams, star.x, y4));
               const base = progress < 1 ? 0.9 : (star.bright ? 0.7 : 0.45) * twinkle;
-              const alpha = clamp015((base + lit * 0.8 + flash) * spec.brightness * fade);
+              const alpha = clamp014((base + lit * 0.8 + flash) * spec.brightness * fade);
               place(star.sprite, star.trail, star.x, y4, star.size * (1 + flash * 1.5), alpha, speed, color);
             }
-            const rainIn = clamp015((local - spec.opening * 0.6) / 1.5);
+            const rainIn = clamp014((local - spec.opening * 0.6) / 1.5);
             for (const drop of drops) {
               const cycle = (time / drop.period + drop.phase) % 1;
               const y4 = -0.1 + cycle * 1.25;
               const x4 = drop.x + Math.sin(time * 0.7 + drop.phase * 6) * drop.sway;
               const lit = compressLight(lightAt(beams, x4, y4));
-              const edge = clamp015(cycle / 0.08) * clamp015((1 - cycle) / 0.15);
-              const alpha = clamp015((0.18 + lit * 1.1) * edge * rainIn * fade * spec.brightness);
+              const edge = clamp014(cycle / 0.08) * clamp014((1 - cycle) / 0.15);
+              const alpha = clamp014((0.18 + lit * 1.1) * edge * rainIn * fade * spec.brightness);
               place(drop.sprite, drop.trail, x4, y4, drop.size, alpha, 1.25 / drop.period, color);
             }
           };
@@ -80451,7 +79614,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/lumiere/lineart/lineArt.ts
-    var lumiereScaleMask12, LUMIERE_NEUTRAL_OFFSET12, LINE_ART_UNLOAD_AFTER, LINE_ART_UNLOAD_LEAD, shouldUnloadLineArt, cumulative, clamp016, createLineArt, showLineArtLayer;
+    var lumiereScaleMask12, LUMIERE_NEUTRAL_OFFSET12, LINE_ART_UNLOAD_AFTER, LINE_ART_UNLOAD_LEAD, shouldUnloadLineArt, cumulative, clamp015, createLineArt, showLineArtLayer;
     var init_lineArt = __esm({
       "folia/src/components/visualizer/lumiere/lineart/lineArt.ts"() {
         init_rig();
@@ -80469,7 +79632,7 @@ function __mpStylesBundle() {
           }
           return lengths;
         };
-        clamp016 = (value) => Math.min(1, Math.max(0, value));
+        clamp015 = (value) => Math.min(1, Math.max(0, value));
         createLineArt = (pixi, options) => {
           const { height, spec } = options;
           const view = new pixi.Container();
@@ -80535,7 +79698,7 @@ function __mpStylesBundle() {
             hiddenSince = Number.NaN;
             for (const path2 of paths) {
               const { delay, span: span3 } = path2.spec;
-              const local = clamp016((draw - delay) / Math.max(span3, 1e-3));
+              const local = clamp015((draw - delay) / Math.max(span3, 1e-3));
               const eased = 1 - (1 - local) ** 3;
               const amount = eased * path2.total;
               if (Math.abs(amount - path2.drawn) > 1e-5) {
@@ -80547,7 +79710,7 @@ function __mpStylesBundle() {
               path2.graphics.tint = color;
             }
             for (const { spec: node2, sprite } of nodes) {
-              const appear = clamp016((draw - node2.delay) / 0.08);
+              const appear = clamp015((draw - node2.delay) / 0.08);
               const lit = compressLight(lightAt(beams, node2.at[0], node2.at[1]));
               const twinkle = 0.55 + 0.45 * Math.sin(time * 2.3 + node2.twinklePhase);
               const alpha = appear * fade * (0.25 + 0.75 * lit) * twinkle;
@@ -80585,9 +79748,9 @@ function __mpStylesBundle() {
             holder.removeChild(view);
             return;
           }
-          let position2 = 0;
-          for (let k4 = 0; k4 < index; k4 += 1) if (layers[k4].view.parent === holder) position2 += 1;
-          holder.addChildAt(view, position2);
+          let position = 0;
+          for (let k4 = 0; k4 < index; k4 += 1) if (layers[k4].view.parent === holder) position += 1;
+          holder.addChildAt(view, position);
         };
       }
     });
@@ -80899,10 +80062,10 @@ function __mpStylesBundle() {
           const names = options.names.filter((name) => lucideIconPolylines(name) !== null);
           if (names.length === 0) return [];
           const { aspect, avoid, random } = options;
-          const count2 = options.count ?? 2 + (random() < 0.5 ? 1 : 0);
+          const count = options.count ?? 2 + (random() < 0.5 ? 1 : 0);
           const offset = options.offset ?? 0;
           const placed = [];
-          for (let i4 = 0; i4 < count2; i4 += 1) {
+          for (let i4 = 0; i4 < count; i4 += 1) {
             const name = names[(offset + i4) % names.length];
             const size = ICON_SIZE[0] + random() * (ICON_SIZE[1] - ICON_SIZE[0]);
             const rotation = (random() - 0.5) * 0.3;
@@ -81001,11 +80164,11 @@ function __mpStylesBundle() {
           const channels = parseColorChannels(color);
           return channels ? [channels.r / 255, channels.g / 255, channels.b / 255] : null;
         };
-        resolveGlyphKeywordColors = (text2, matchers) => {
-          const graphemes2 = splitLyricGraphemes(text2);
+        resolveGlyphKeywordColors = (text, matchers) => {
+          const graphemes2 = splitLyricGraphemes(text);
           const colors = graphemes2.map(() => null);
           if (matchers.length === 0 || graphemes2.length === 0) return colors;
-          const ranges = buildWordColorRangesFromMatchers(text2, [...matchers]);
+          const ranges = buildWordColorRangesFromMatchers(text, [...matchers]);
           if (ranges.length === 0) return colors;
           let offset = 0;
           const tokens = graphemes2.map((grapheme, index) => {
@@ -81049,8 +80212,8 @@ function __mpStylesBundle() {
         glyphFont = (weight, px2, family2) => `${weight} ${px2}px ${family2}`;
         isUprightGlyph = (char) => UPRIGHT.test(char);
         buildGlyphLine = (pixi, options) => {
-          const { text: text2, fontPx } = options;
-          const graphemes2 = splitLyricGraphemes(text2);
+          const { text, fontPx } = options;
+          const graphemes2 = splitLyricGraphemes(text);
           const canvas3 = document.createElement("canvas");
           const context = canvas3.getContext("2d");
           const fontSpec2 = glyphFont(options.weight, fontPx, options.font);
@@ -81086,7 +80249,7 @@ function __mpStylesBundle() {
             }
           };
           if (spacing === 0) {
-            draw(text2, pad);
+            draw(text, pad);
           } else {
             graphemes2.forEach((char, index) => draw(char, pad + offsets[index]));
           }
@@ -81113,7 +80276,7 @@ function __mpStylesBundle() {
             };
           });
           return {
-            text: text2,
+            text,
             fontPx,
             width,
             height,
@@ -81128,13 +80291,13 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/lumiere/text/reveal.ts
-    var buildGlyphTimings, clamp017, glyphProgress, flashEnvelope;
+    var buildGlyphTimings, clamp016, glyphProgress, flashEnvelope;
     var init_reveal = __esm({
       "folia/src/components/visualizer/lumiere/text/reveal.ts"() {
         init_graphemeTiming();
         buildGlyphTimings = (line2) => buildLineGraphemeTimeline(line2).map((timing) => ({ start: timing.startTime, end: timing.endTime }));
-        clamp017 = (value) => Math.min(1, Math.max(0, value));
-        glyphProgress = (timing, time) => clamp017((time - timing.start) / Math.max(timing.end - timing.start, 0.08));
+        clamp016 = (value) => Math.min(1, Math.max(0, value));
+        glyphProgress = (timing, time) => clamp016((time - timing.start) / Math.max(timing.end - timing.start, 0.08));
         flashEnvelope = (timing, time, decay = 0.5, attack = 0.15) => {
           const age = time - timing.start;
           if (age <= 0) return 0;
@@ -81202,7 +80365,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/lumiere/text/lyricEcho.ts
-    var LIFE, SPEED, BIRTH_DISTANCE, PREPARE, clamp018, smooth3, createLyricEcho;
+    var LIFE, SPEED, BIRTH_DISTANCE, PREPARE, clamp017, smooth3, createLyricEcho;
     var init_lyricEcho = __esm({
       "folia/src/components/visualizer/lumiere/text/lyricEcho.ts"() {
         init_lumiereRandom();
@@ -81217,9 +80380,9 @@ function __mpStylesBundle() {
         SPEED = 0.075;
         BIRTH_DISTANCE = 0.08;
         PREPARE = 3;
-        clamp018 = (value) => Math.min(1, Math.max(0, value));
+        clamp017 = (value) => Math.min(1, Math.max(0, value));
         smooth3 = (value) => {
-          const t4 = clamp018(value);
+          const t4 = clamp017(value);
           return t4 * t4 * (3 - 2 * t4);
         };
         createLyricEcho = (pixi, options) => {
@@ -81430,12 +80593,12 @@ function __mpStylesBundle() {
           return {
             font,
             spacing,
-            natural: (text2, px2) => {
-              const key = `${px2}|${text2}`;
+            natural: (text, px2) => {
+              const key = `${px2}|${text}`;
               let width = cache2.get(key);
               if (width === void 0) {
                 const ls3 = spacing(px2);
-                width = measureNaturalWidth(prepareWithSegments(text2, font(px2), ls3 === 0 ? void 0 : { letterSpacing: ls3 }));
+                width = measureNaturalWidth(prepareWithSegments(text, font(px2), ls3 === 0 ? void 0 : { letterSpacing: ls3 }));
                 cache2.set(key, width);
               }
               return width;
@@ -81483,8 +80646,8 @@ function __mpStylesBundle() {
             const previous = pieces[pieces.length - 1];
             const next = spans[index + 1];
             if (span3.kind === "punct") {
-              const text2 = textOf(glyphs, span3.start, span3.end);
-              if (OPENING.test(text2) && next && next.kind !== "space") {
+              const text = textOf(glyphs, span3.start, span3.end);
+              if (OPENING.test(text) && next && next.kind !== "space") {
                 pendingOpen = pendingOpen ? { ...pendingOpen, end: span3.end } : span3;
                 return;
               }
@@ -81613,8 +80776,8 @@ function __mpStylesBundle() {
           const horizontal = new Array(glyphs.length).fill(0);
           for (const span3 of spans) {
             const px2 = heroPx * glyphs[span3.start].scale;
-            const text2 = textOf(glyphs, span3.start, span3.end);
-            const width = measurer.natural(text2, px2);
+            const text = textOf(glyphs, span3.start, span3.end);
+            const width = measurer.natural(text, px2);
             const canvas3 = glyphs.slice(span3.start, span3.end).reduce((sum, glyph) => sum + glyph.advance, 0);
             for (let index = span3.start; index < span3.end; index += 1) {
               horizontal[index] = canvas3 > 0 ? width * glyphs[index].advance / canvas3 : width / (span3.end - span3.start);
@@ -81625,7 +80788,7 @@ function __mpStylesBundle() {
             const advances = orient === 0 ? horizontal : vertical;
             const pieces = splitLongUnits(glyphs, basePieces, advances, orient === 0 ? options.limits.horizontal : options.limits.vertical, heroPx);
             const { row, offset, lengths } = breakLines(measurer, glyphs, pieces, advances, heroPx, lines);
-            const count2 = lengths.length;
+            const count = lengths.length;
             const along = Math.max(...lengths);
             const pitch = (orient === 0 ? ROW_PITCH : COLUMN_PITCH) * heroPx;
             const points = [];
@@ -81638,7 +80801,7 @@ function __mpStylesBundle() {
               let point;
               if (orient === 0) {
                 const x4 = offset[index] - lengths[r4] / 2;
-                const rowY = (r4 - (count2 - 1) / 2) * pitch;
+                const rowY = (r4 - (count - 1) / 2) * pitch;
                 point = { x: x4, y: rowY + (1 - glyph.scale) * heroPx * 0.32 + glyph.jag };
                 spots.push({ x: x4, y: rowY });
                 if (glyph.char.trim()) {
@@ -81646,7 +80809,7 @@ function __mpStylesBundle() {
                   inkY = Math.max(inkY, Math.abs(point.y) + size / 2);
                 }
               } else {
-                const columnX = ((count2 - 1) / 2 - r4) * pitch;
+                const columnX = ((count - 1) / 2 - r4) * pitch;
                 const y4 = offset[index] - lengths[r4] / 2;
                 point = { x: columnX + glyph.jag * 0.8, y: y4 };
                 spots.push({ x: columnX, y: y4 });
@@ -81657,7 +80820,7 @@ function __mpStylesBundle() {
               }
               points.push(point);
             });
-            return { points, spots, along, across: (count2 - 1) * pitch + heroPx, lines: count2, inkWidth: inkX * 2, inkHeight: inkY * 2 };
+            return { points, spots, along, across: (count - 1) * pitch + heroPx, lines: count, inkWidth: inkX * 2, inkHeight: inkY * 2 };
           };
           return [
             [variant(0, 1), variant(0, MAX_LINES)],
@@ -81835,7 +80998,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/lumiere/text/windowTiming.ts
-    var lumiereScaleMask16, LUMIERE_NEUTRAL_OFFSET16, flightProgress, flightPoint, TRACK_TIME, TRACK_SAMPLES, LEAD, SLIDE, SLIDE_LAG, MAX_LAG, DRIFT_SPEED, ORBIT, LIGHT_UP, SPOT_WINDOW, SPOT_SAMPLES, GATHER_LEAD, GATHER, smooth4, easeInOutCubic3, easeInOutSine, clamp019, lerp, lerpPoint, resolveWindowCursor, resolveLinePhase, singingPosition, positionToX, resolveSpotX, decayAmount, DISSOLVE_FROM, DISSOLVE_SPAN;
+    var lumiereScaleMask16, LUMIERE_NEUTRAL_OFFSET16, flightProgress, flightPoint, TRACK_TIME, TRACK_SAMPLES, LEAD, SLIDE, SLIDE_LAG, MAX_LAG, DRIFT_SPEED, ORBIT, LIGHT_UP, SPOT_WINDOW, SPOT_SAMPLES, GATHER_LEAD, GATHER, smooth4, easeInOutCubic3, easeInOutSine, clamp018, lerp, lerpPoint, resolveWindowCursor, resolveLinePhase, singingPosition, positionToX, resolveSpotX, decayAmount, DISSOLVE_FROM, DISSOLVE_SPAN;
     var init_windowTiming = __esm({
       "folia/src/components/visualizer/lumiere/text/windowTiming.ts"() {
         init_reveal();
@@ -81875,7 +81038,7 @@ function __mpStylesBundle() {
           return t4 < 0.5 ? 4 * t4 * t4 * t4 : 1 - (-2 * t4 + 2) ** 3 / 2;
         };
         easeInOutSine = (value) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, value)))) / 2;
-        clamp019 = (value) => Math.min(1, Math.max(0, value));
+        clamp018 = (value) => Math.min(1, Math.max(0, value));
         lerp = (a4, b4, k4) => a4 + (b4 - a4) * k4;
         lerpPoint = (a4, b4, k4) => ({ x: lerp(a4.x, b4.x, k4), y: lerp(a4.y, b4.y, k4) });
         resolveWindowCursor = (lines, time) => {
@@ -81884,23 +81047,23 @@ function __mpStylesBundle() {
             if (lines[i4].startTime - LEAD <= time) current = i4;
             else break;
           }
-          const phase = current < 0 ? 1 : clamp019((time - (lines[current].startTime - LEAD)) / SLIDE);
+          const phase = current < 0 ? 1 : clamp018((time - (lines[current].startTime - LEAD)) / SLIDE);
           return { current, phase, slide: easeInOutSine(phase) };
         };
         resolveLinePhase = (lines, current, relative, time) => {
           if (current < 0) return { phase: 1, start: Number.NEGATIVE_INFINITY };
           const start = lines[current].startTime - LEAD + (SLIDE_LAG[Math.max(-2, Math.min(2, relative))] ?? 0);
-          return { phase: clamp019((time - start) / SLIDE), start };
+          return { phase: clamp018((time - start) / SLIDE), start };
         };
         singingPosition = (glyphs, time) => {
-          let position2 = 0;
-          for (const glyph of glyphs) position2 += glyphProgress(glyph.timing, time);
-          return position2;
+          let position = 0;
+          for (const glyph of glyphs) position += glyphProgress(glyph.timing, time);
+          return position;
         };
-        positionToX = (glyphs, position2) => {
+        positionToX = (glyphs, position) => {
           const n4 = glyphs.length;
           if (n4 === 0) return 0;
-          const index = Math.min(n4 - 1, Math.max(0, position2 - 0.5));
+          const index = Math.min(n4 - 1, Math.max(0, position - 0.5));
           const lower = Math.floor(index);
           const upper = Math.min(n4 - 1, lower + 1);
           return glyphs[lower].center + (glyphs[upper].center - glyphs[lower].center) * (index - lower);
@@ -82023,20 +81186,20 @@ function __mpStylesBundle() {
             placementsOf: (lineIndex) => freePlacements(createRng(`${options.seed}:placements:${lineIndex}`), region2, nextAlpha)
           };
           let tintedFor = null;
-          const insertByLine = (parent, child, position2) => {
-            if (position2 >= parent.children.length) parent.addChild(child);
-            else parent.addChildAt(child, position2);
+          const insertByLine = (parent, child, position) => {
+            if (position >= parent.children.length) parent.addChild(child);
+            else parent.addChildAt(child, position);
           };
           const buildLine = (index) => {
             const meta = metas[index];
             const lineView = buildLineView(buildContext, index, meta, createRngAt(`${options.seed}:window`, meta.randomOffset));
-            let position2 = 0;
-            while (position2 < built.length && built[position2] < index) position2 += 1;
-            built.splice(position2, 0, index);
-            insertByLine(glyphLayer, lineView.holder, position2);
-            insertByLine(halos, lineView.haloLayer, position2);
-            insertByLine(stars, lineView.starLayer, position2);
-            insertByLine(spots, lineView.spot, position2);
+            let position = 0;
+            while (position < built.length && built[position] < index) position += 1;
+            built.splice(position, 0, index);
+            insertByLine(glyphLayer, lineView.holder, position);
+            insertByLine(halos, lineView.haloLayer, position);
+            insertByLine(stars, lineView.starLayer, position);
+            insertByLine(spots, lineView.spot, position);
             if (tintedFor) for (const glyph of lineView.keywordGlyphs) glyph.tints = keywordTints(tintedFor, glyph.keyword);
             views[index] = lineView;
             return lineView;
@@ -82134,9 +81297,9 @@ function __mpStylesBundle() {
           const t4 = Math.min(1, Math.max(0, value));
           return t4 * t4 * (3 - 2 * t4);
         };
-        protectionAt = (boxes, count2, line2, x4, y4, half) => {
+        protectionAt = (boxes, count, line2, x4, y4, half) => {
           let protect = 0;
-          for (let i4 = 0; i4 < count2; i4 += 1) {
+          for (let i4 = 0; i4 < count; i4 += 1) {
             const box = boxes[i4];
             if (box.line === line2 || box.weight <= 0) continue;
             const dx2 = x4 - box.x;
@@ -82319,14 +81482,14 @@ function __mpStylesBundle() {
                 });
               }
             }
-            const o4 = clamp019(orient);
-            const w4 = clamp019(wrap3);
+            const o4 = clamp018(orient);
+            const w4 = clamp018(wrap3);
             const [hSingle, hWrapped] = view.flow[0];
             const [vSingle, vWrapped] = view.flow[1];
             const fitH = lerp(fitScale(hSingle.along, widthCap, scale), fitScale(hWrapped.along, widthCap, scale), w4);
             const fitV = lerp(fitScale(vSingle.along, columnCap, scale), fitScale(vWrapped.along, columnCap, scale), w4);
             const fitted = scale * lerp(fitH, fitV, o4);
-            const jitter = jitterOn * view.jitter * region2.w * clamp019((1 - scale) / 0.5);
+            const jitter = jitterOn * view.jitter * region2.w * clamp018((1 - scale) / 0.5);
             const baseX = region2.cx + dx2 + jitter * (1 - orient);
             const baseY = region2.cy + dy2 + jitter * 0.5 * orient;
             const alongH = lerp(hSingle.inkWidth, hWrapped.inkWidth, w4) / height * fitted;
@@ -82338,7 +81501,7 @@ function __mpStylesBundle() {
             const { x: vx2, y: vy2 } = view.velocity;
             const orbitX = Math.sin(time * 0.52 + m4) * ORBIT;
             const orbitY = Math.cos(time * 0.41 + m4 * 1.3) * ORBIT * 0.7;
-            const held = clamp019(hero);
+            const held = clamp018(hero);
             const driftX = lerp(awayDrift((vx2 * age + orbitX) * driftScale, awayX), (heldDrift(vx2, vy2, age, 0) + orbitX) * driftScale, held);
             const driftY = lerp(awayDrift((vy2 * age + orbitY) * driftScale, awayY), (heldDrift(vx2, vy2, age, 1) + orbitY) * driftScale, held);
             const settledOrient = latest ? latest.after.orient : initial.orient;
@@ -82349,7 +81512,7 @@ function __mpStylesBundle() {
               y: (y4 + driftY) * height,
               scale: fitted * (1 + 0.025 * Math.sin(time * 0.43 + m4)),
               rotation: rotation + 0.03 * Math.sin(time * 0.23 + m4 * 0.7),
-              alpha: clamp019(alpha),
+              alpha: clamp018(alpha),
               fromOrient: latest ? latest.before.orient : settledOrient,
               toOrient: settledOrient,
               fromWrap: latest ? latest.before.wrap : settledWrap,
@@ -82429,8 +81592,8 @@ function __mpStylesBundle() {
             for (let j4 = current; j4 >= low && protectCount < protectBoxes.length; j4 -= 1) {
               const eased = easeInOutSine((time - (lines[j4].startTime - LEAD)) / SLIDE);
               const transform = frameTransforms[j4];
-              const o4 = clamp019(transform.orient);
-              const weight = (eased - later) * clamp019(transform.alpha) * (1 - 4 * o4 * (1 - o4));
+              const o4 = clamp018(transform.orient);
+              const weight = (eased - later) * clamp018(transform.alpha) * (1 - 4 * o4 * (1 - o4));
               later = eased;
               if (weight > 1e-4) {
                 const [hSingle, hWrapped] = lineOf(j4).flow[0];
@@ -82583,7 +81746,7 @@ function __mpStylesBundle() {
               view2.holder.rotation = transform.rotation;
               const passed = index < current || index === current && time > view2.line.endTime;
               const passedAge = passed ? time - view2.line.endTime : 0;
-              const passedDim = passed ? lerp(1, 0.75, clamp019(passedAge / 2.5)) : 1;
+              const passedDim = passed ? lerp(1, 0.75, clamp018(passedAge / 2.5)) : 1;
               const lineFontPx = heroPx * scale;
               if (trackLayer.visible) drawTracks(index, view2, time, transform, lineAlpha * passedDim, litHex);
               for (const glyph of view2.glyphs) {
@@ -82603,15 +81766,15 @@ function __mpStylesBundle() {
                 const lit = smooth4((time - glyph.timing.start) / Math.max(glyph.timing.end - glyph.timing.start, LIGHT_UP));
                 const flash = flashEnvelope(glyph.timing, time, 0.45);
                 const illumination = compressLight(lightAt(beams, gx2 / height, gy2 / height));
-                const heat = clamp019(illumination * 1.3 + flash * 0.2);
-                const dissolve = 1 - clamp019((decayAmount(decay, glyph.timing.start, time) * glyph.drift.speed - DISSOLVE_FROM) / DISSOLVE_SPAN);
+                const heat = clamp018(illumination * 1.3 + flash * 0.2);
+                const dissolve = 1 - clamp018((decayAmount(decay, glyph.timing.start, time) * glyph.drift.speed - DISSOLVE_FROM) / DISSOLVE_SPAN);
                 const shield = protection.shield(index, gx2, gy2, fontPx / 2, local.flying);
                 const glyphAlpha = lineAlpha * passedDim * dissolve * (0.35 + 0.65 * local.gather) * shield;
                 glyph.glyph.visible = true;
                 const revealed = Math.min(1, unlitAlpha + illumination * 0.45 + local.flying * 0.4);
                 glyph.glyph.alpha = glyphAlpha * (revealed * (1 - lit) + lit * Math.min(1, 0.55 + 0.4 * heat + 0.3 * local.flying));
                 const tints = glyph.tints;
-                const hot = mixRgb(tints ? tints.glyph : litColor, WHITE2, clamp019(0.08 * illumination + 0.1 * flash + 0.25 * local.flying));
+                const hot = mixRgb(tints ? tints.glyph : litColor, WHITE2, clamp018(0.08 * illumination + 0.1 * flash + 0.25 * local.flying));
                 const cold = mixRgb(unlitColor, litColor, illumination * 0.35);
                 glyph.glyph.tint = hexOf(mixRgb(cold, hot, lit));
                 const haloAlpha = glyphAlpha * lit * (0.03 + 0.14 * illumination + 0.08 * flash) * (tints ? KEYWORD_HALO_GAIN : 1);
@@ -82653,9 +81816,9 @@ function __mpStylesBundle() {
                   };
                 };
                 const local = transform.wrap <= 0 ? spotOf(0) : transform.wrap >= 1 ? spotOf(1) : lerpPoint(spotOf(0), spotOf(1), transform.wrap);
-                const position2 = toWorld(transform, local);
+                const position = toWorld(transform, local);
                 const size = lineFontPx * 5;
-                view2.spot.position.set(position2.x, position2.y);
+                view2.spot.position.set(position.x, position.y);
                 view2.spot.rotation = transform.rotation;
                 view2.spot.width = size * (vertical ? 1 : 1.6);
                 view2.spot.height = size * (vertical ? 1.6 : 1);
@@ -82958,9 +82121,9 @@ function __mpStylesBundle() {
             });
           }).sort((a4, b4) => a4.time - b4.time);
           const burst2 = burstTriggers.length > 0 ? createCrossBurst(pixi, { sprites }) : null;
-          const text2 = new pixi.Container();
-          if (burst2) text2.addChild(burst2.view);
-          text2.addChild(window2.view);
+          const text = new pixi.Container();
+          if (burst2) text.addChild(burst2.view);
+          text.addChild(window2.view);
           const front = new pixi.Container();
           let frontMotes = null;
           if (lead.front && tuning.frontBokeh && !tuning.textOnly) {
@@ -82973,7 +82136,7 @@ function __mpStylesBundle() {
             });
             front.addChild(frontMotes.view);
           }
-          stage2.addChild(graphics, mid, text2, front);
+          stage2.addChild(graphics, mid, text, front);
           graphics.renderable = !tuning.textOnly;
           const bloomOf2 = (preset, multiplier, padding) => createBloomFilter(pixi, {
             ...preset,
@@ -82985,9 +82148,9 @@ function __mpStylesBundle() {
           const textBloom = bloomOf2(LUMIERE_BLOOM.text, tuning.textBloom, 0);
           graphicsBloom.antialias = "inherit";
           textBloom.antialias = "inherit";
-          text2.filterArea = new pixi.Rectangle(-width, -height, width * 3, height * 3);
+          text.filterArea = new pixi.Rectangle(-width, -height, width * 3, height * 3);
           graphics.filters = tuning.bloom > 0 ? [graphicsBloom] : [];
-          text2.filters = tuning.textBloom > 0 ? [textBloom] : [];
+          text.filters = tuning.textBloom > 0 ? [textBloom] : [];
           const lightHex = hexOf(palette.light);
           const rest = { x: width / 2, y: height / 2, pivotX: width / 2, pivotY: height / 2, scale: 1, rotation: 0 };
           const camera = createLumiereCamera({
@@ -83107,7 +82270,7 @@ function __mpStylesBundle() {
             view,
             graphics,
             mid,
-            text: text2,
+            text,
             front,
             burstTimes: burstTriggers.map((trigger) => trigger.time),
             lineAnchor: window2.lineAnchor,
@@ -83116,7 +82279,7 @@ function __mpStylesBundle() {
             update,
             destroy: () => {
               graphics.filters = [];
-              text2.filters = [];
+              text.filters = [];
               graphicsBloom.destroy();
               textBloom.destroy();
               field.destroy();
@@ -83314,7 +82477,7 @@ function __mpStylesBundle() {
             fullText: title,
             startTime: TITLE_START,
             endTime: TITLE_START + step * chars.length + 0.6,
-            words: chars.map((text2, i4) => ({ text: text2, startTime: TITLE_START + i4 * step, endTime: TITLE_START + (i4 + 1) * step }))
+            words: chars.map((text, i4) => ({ text, startTime: TITLE_START + i4 * step, endTime: TITLE_START + (i4 + 1) * step }))
           };
         };
         createLumiereCredits = (pixi, options) => {
@@ -83356,7 +82519,7 @@ function __mpStylesBundle() {
           });
           graphics.addChild(field.view, art.view, motes.view);
           graphics.filterArea = new pixi.Rectangle(0, 0, width, height);
-          const text2 = new pixi.Container();
+          const text = new pixi.Container();
           const font = resolveThemeFontStack(theme);
           const window2 = title ? createLyricWindow(pixi, {
             width,
@@ -83375,7 +82538,7 @@ function __mpStylesBundle() {
             sprites,
             letterSpacing: 0.06
           }) : null;
-          if (window2) text2.addChild(window2.view);
+          if (window2) text.addChild(window2.view);
           const detailStyle = (size, color, spacing) => new pixi.TextStyle({
             fontFamily: font,
             fontWeight: String(resolveThemeFontWeight(theme, 500)),
@@ -83395,17 +82558,17 @@ function __mpStylesBundle() {
             label.anchor.set(0.5);
             label.position.set(width / 2, item.y * height);
             label.alpha = 0;
-            text2.addChild(label);
+            text.addChild(label);
             return { label, delay: item.delay + (title ? TITLE_START + Math.min(TITLE_SPAN, TITLE_STEP * Array.from(title).length) - 0.6 : 0) };
           });
-          view.addChild(graphics, text2);
+          view.addChild(graphics, text);
           const graphicsBloom = createBloomFilter(pixi, { ...LUMIERE_BLOOM.graphics, strength: LUMIERE_BLOOM.graphics.strength * tuning.bloom, padding: 0, tint: [1, 1, 1] });
           const textBloom = createBloomFilter(pixi, { ...LUMIERE_BLOOM.text, strength: LUMIERE_BLOOM.text.strength * tuning.textBloom, padding: 0, tint: [1, 1, 1] });
           graphicsBloom.antialias = "inherit";
           textBloom.antialias = "inherit";
-          text2.filterArea = new pixi.Rectangle(-width, -height, width * 3, height * 3);
+          text.filterArea = new pixi.Rectangle(-width, -height, width * 3, height * 3);
           graphics.filters = tuning.bloom > 0 ? [graphicsBloom] : [];
-          text2.filters = tuning.textBloom > 0 ? [textBloom] : [];
+          text.filters = tuning.textBloom > 0 ? [textBloom] : [];
           graphics.renderable = !tuning.textOnly;
           const update = (elapsed) => {
             const time = Math.max(0, elapsed);
@@ -83445,11 +82608,11 @@ function __mpStylesBundle() {
           return {
             view,
             graphics,
-            text: text2,
+            text,
             update,
             destroy: () => {
               graphics.filters = [];
-              text2.filters = [];
+              text.filters = [];
               graphicsBloom.destroy();
               textBloom.destroy();
               field.destroy();
@@ -83630,13 +82793,13 @@ function __mpStylesBundle() {
           }
           /** 开始一次交接，两帧之后 resolve。 */
           begin(song, signal) {
-            return new Promise((resolve2) => {
+            return new Promise((resolve) => {
               const onAbort = () => this.settle(true);
               this.pending = {
                 song,
                 staged: null,
                 prepared: false,
-                settle: resolve2,
+                settle: resolve,
                 detachAbort: () => signal?.removeEventListener("abort", onAbort)
               };
               signal?.addEventListener("abort", onAbort, { once: true });
@@ -83955,8 +83118,8 @@ function __mpStylesBundle() {
            * 在页面照常跑时链接（linkPixiPrograms），之后画布才放上页面、画出来。中途取消就提前返回。
            */
           async install() {
-            await new Promise((resolve2) => {
-              window.setTimeout(resolve2);
+            await new Promise((resolve) => {
+              window.setTimeout(resolve);
             });
             if (this.options.signal?.aborted) return;
             this.resizeToHost(true);
@@ -84484,9 +83647,9 @@ function __mpStylesBundle() {
       "folia/src/components/visualizer/sonnet/sonnetSemantic.ts"() {
         init_graphemeTiming();
         init_wordSegmentation();
-        getGraphemeRanges = (text2) => {
+        getGraphemeRanges = (text) => {
           let cursor = 0;
-          return splitLyricGraphemes(text2).map((grapheme) => {
+          return splitLyricGraphemes(text).map((grapheme) => {
             const range = { start: cursor, end: cursor + grapheme.length };
             cursor = range.end;
             return range;
@@ -84538,7 +83701,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/sonnet/sonnetProgram.ts
-    var SONNET_SHOT_KINDS, SONNET_DEBUG_SHOT_KIND, resolveSonnetDebugShotKind, clamp12, median2, resolveSonnetParagraphGapThreshold, metadataChanged2, splitOversizedDraft2, classifyParagraph2, chooseWithoutRepeat, buildCues, groupShotLines, buildShots, compileSonnetProgram, findSonnetParagraphIndexAtTime;
+    var SONNET_SHOT_KINDS, SONNET_DEBUG_SHOT_KIND, resolveSonnetDebugShotKind, clamp11, median2, resolveSonnetParagraphGapThreshold, metadataChanged2, splitOversizedDraft2, classifyParagraph2, chooseWithoutRepeat, buildCues, groupShotLines, buildShots, compileSonnetProgram, findSonnetParagraphIndexAtTime;
     var init_sonnetProgram = __esm({
       "folia/src/components/visualizer/sonnet/sonnetProgram.ts"() {
         init_renderHints();
@@ -84557,7 +83720,7 @@ function __mpStylesBundle() {
         ];
         SONNET_DEBUG_SHOT_KIND = null;
         resolveSonnetDebugShotKind = () => SONNET_DEBUG_SHOT_KIND;
-        clamp12 = (value, min, max) => Math.min(max, Math.max(min, value));
+        clamp11 = (value, min, max) => Math.min(max, Math.max(min, value));
         median2 = (values) => {
           if (values.length === 0) return 0.5;
           const sorted = [...values].sort((a4, b4) => a4 - b4);
@@ -84566,7 +83729,7 @@ function __mpStylesBundle() {
         };
         resolveSonnetParagraphGapThreshold = (lines) => {
           const gaps = lines.slice(1).map((line2, index) => line2.startTime - Math.min(getLineRenderEndTime(lines[index]), line2.startTime)).filter((gap) => gap > 0);
-          return clamp12(median2(gaps) * 2.5, 1.25, 3.5);
+          return clamp11(median2(gaps) * 2.5, 1.25, 3.5);
         };
         metadataChanged2 = (previous, next) => previous.blockIndex !== void 0 && next.blockIndex !== void 0 && previous.blockIndex !== next.blockIndex || previous.songPart !== void 0 && next.songPart !== void 0 && previous.songPart !== next.songPart;
         splitOversizedDraft2 = (draft) => {
@@ -84752,9 +83915,9 @@ function __mpStylesBundle() {
         resolveSonnetGeoCycle = (seed) => Math.floor(
           Math.trunc(seed) / SONNET_GEO_VARIANT_COUNT
         );
-        resolveSonnetGeoSubVariant = (seed, count2) => {
+        resolveSonnetGeoSubVariant = (seed, count) => {
           const cycle = resolveSonnetGeoCycle(seed);
-          return (cycle % count2 + count2) % count2;
+          return (cycle % count + count) % count;
         };
         resolveSonnetMoleculeVariant = (seed) => resolveSonnetGeoSubVariant(seed, 3);
         resolveSonnetHudRotationQuarterTurns = (seed) => resolveSonnetGeoSubVariant(seed, 4);
@@ -85062,9 +84225,9 @@ function __mpStylesBundle() {
         drawSonnetCamelliaMg = ({ target, radius, seed, primary, secondary }) => {
           const turn2 = seed % 12 * Math.PI / 72;
           for (let ring = 0; ring < 3; ring += 1) {
-            const count2 = 7 + ring * 4;
-            for (let index = 0; index < count2; index += 1) {
-              const angle = turn2 + index / count2 * Math.PI * 2 + ring * 0.12;
+            const count = 7 + ring * 4;
+            for (let index = 0; index < count; index += 1) {
+              const angle = turn2 + index / count * Math.PI * 2 + ring * 0.12;
               drawPetal(
                 target,
                 0,
@@ -85770,8 +84933,8 @@ function __mpStylesBundle() {
             const y4 = -radius * 0.3 + row * radius * 0.22;
             const crestR = radius * 0.1;
             const step = crestR * 2.1;
-            const count2 = Math.ceil(bleed.x * 2 / step);
-            for (let i4 = 0; i4 < count2; i4 += 1) {
+            const count = Math.ceil(bleed.x * 2 / step);
+            for (let i4 = 0; i4 < count; i4 += 1) {
               const x4 = -bleed.x + i4 * step + row % 2 * crestR;
               target.arc(x4, y4, crestR, Math.PI, TAU5).stroke({ color: (i4 + row) % 3 === 0 ? secondary : primary, width: row === 1 ? 2 : 1, alpha: 0.42 - row * 0.06 });
             }
@@ -85896,9 +85059,9 @@ function __mpStylesBundle() {
         drawBubbleRise = ({ target, radius, seed, primary, secondary }) => {
           for (let column = 0; column < 3; column += 1) {
             const x4 = (column - 1) * radius * 0.34 + (visualizerHash01(seed, column, 311) - 0.5) * radius * 0.12;
-            const count2 = 5 + column;
-            for (let i4 = 0; i4 < count2; i4 += 1) {
-              const t4 = i4 / count2;
+            const count = 5 + column;
+            for (let i4 = 0; i4 < count; i4 += 1) {
+              const t4 = i4 / count;
               const y4 = radius * 0.55 - t4 * radius * 1.05;
               const wobble2 = (visualizerHash01(seed, column * 10 + i4, 313) - 0.5) * radius * 0.08;
               const r4 = radius * (0.02 + t4 * 0.055);
@@ -86218,10 +85381,10 @@ function __mpStylesBundle() {
           };
           for (let row = 0; row < 4; row += 1) {
             const y4 = -radius * 0.36 + row * radius * 0.24;
-            const count2 = 7 - Math.abs(row - 1.5);
-            for (let i4 = 0; i4 < count2; i4 += 1) {
-              const x4 = (i4 - (count2 - 1) / 2) * radius * 0.16 + row % 2 * radius * 0.08;
-              const edgeFade = 1 - Math.abs(i4 - (count2 - 1) / 2) / (count2 / 2 + 0.5);
+            const count = 7 - Math.abs(row - 1.5);
+            for (let i4 = 0; i4 < count; i4 += 1) {
+              const x4 = (i4 - (count - 1) / 2) * radius * 0.16 + row % 2 * radius * 0.08;
+              const edgeFade = 1 - Math.abs(i4 - (count - 1) / 2) / (count / 2 + 0.5);
               stitch(x4, y4, 4 + row % 2, (i4 + row) % 3 === 0 ? secondary : primary, 0.25 + edgeFade * 0.4);
             }
           }
@@ -86370,13 +85533,13 @@ function __mpStylesBundle() {
           target.moveTo(-radius * 0.58, pivotY).lineTo(radius * 0.58, pivotY).stroke({ color: primary, width: 2, alpha: 0.35 });
         };
         drawDominoArc = ({ target, radius, seed, primary, secondary }) => {
-          const count2 = 10;
+          const count = 10;
           const arcR = radius * 0.55;
-          for (let i4 = 0; i4 < count2; i4 += 1) {
-            const angle = Math.PI * 1.15 + i4 / (count2 - 1) * Math.PI * 0.7;
+          for (let i4 = 0; i4 < count; i4 += 1) {
+            const angle = Math.PI * 1.15 + i4 / (count - 1) * Math.PI * 0.7;
             const bx2 = Math.cos(angle) * arcR;
             const by2 = Math.sin(angle) * arcR + radius * 0.5;
-            const tilt = i4 / (count2 - 1) * 1.1 * (seed % 2 === 0 ? 1 : -1);
+            const tilt = i4 / (count - 1) * 1.1 * (seed % 2 === 0 ? 1 : -1);
             const w4 = radius * 0.035;
             const h4 = radius * 0.14;
             const cos = Math.cos(tilt);
@@ -87375,7 +86538,7 @@ function __mpStylesBundle() {
               g4.rect(-pSize / 2, -pSize / 2, pSize, pSize).fill({ color, alpha });
           }
         };
-        resolvePlacement = (variant, index, count2, seed, width, height) => {
+        resolvePlacement = (variant, index, count, seed, width, height) => {
           const hw2 = width / 2;
           const hh3 = height / 2;
           const radius = Math.min(width, height);
@@ -87385,7 +86548,7 @@ function __mpStylesBundle() {
             case 1: {
               const ring = index % 2;
               const ringRadius = radius * (0.36 + ring * 0.26);
-              const angle = index / count2 * Math.PI * 4 + jitter(13, 0.35);
+              const angle = index / count * Math.PI * 4 + jitter(13, 0.35);
               return {
                 x: Math.cos(angle) * ringRadius,
                 y: Math.sin(angle) * ringRadius * 0.86,
@@ -87394,7 +86557,7 @@ function __mpStylesBundle() {
             }
             case 2: {
               const side = index % 2 === 0 ? -1 : 1;
-              const t4 = (Math.floor(index / 2) + 0.5) / Math.max(1, Math.floor(count2 / 2));
+              const t4 = (Math.floor(index / 2) + 0.5) / Math.max(1, Math.floor(count / 2));
               return {
                 x: -hw2 + width * (0.06 + 0.88 * t4) + jitter(17, width * 0.03),
                 y: side * hh3 * 0.78 + jitter(19, height * 0.05),
@@ -87424,7 +86587,7 @@ function __mpStylesBundle() {
             }
             case 5: {
               const side = index % 2 === 0 ? -1 : 1;
-              const t4 = (Math.floor(index / 2) + 0.5) / Math.max(1, Math.ceil(count2 / 2));
+              const t4 = (Math.floor(index / 2) + 0.5) / Math.max(1, Math.ceil(count / 2));
               return {
                 x: side * hw2 * 0.74 + jitter(41, width * 0.04),
                 y: -hh3 * 0.8 + t4 * hh3 * 1.6 + jitter(43, height * 0.05),
@@ -88316,16 +87479,16 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/sonnet/sonnetMotion.ts
-    var clamp0110, cubicCoordinate, resolveCubicBezier, easeSonnetInOut, resolveSonnetAnimationScale, easeSonnetExpoOut, easeSonnetElasticOut, resolveShotProgress, resolveSegmentProgress, resolveSonnetSegmentDepth, resolveSonnetSegmentNormalOffset, SONNET_CAMERA_SMOOTHING_SAMPLES, resolveSonnetSmoothedCameraFocus, resolveSonnetFocusWeights, resolveShotPathProgress, resolveShotMotionFrame, SONNET_CAMERA_BREATH_MAX_OFFSET, SONNET_CAMERA_BREATH_MAX_SCALE, SONNET_CAMERA_BREATH_MAX_ROTATION, resolveSonnetCameraBreath, resolveSonnetBreathWeight, resolveTimelineShake;
+    var clamp019, cubicCoordinate, resolveCubicBezier, easeSonnetInOut, resolveSonnetAnimationScale, easeSonnetExpoOut, easeSonnetElasticOut, resolveShotProgress, resolveSegmentProgress, resolveSonnetSegmentDepth, resolveSonnetSegmentNormalOffset, SONNET_CAMERA_SMOOTHING_SAMPLES, resolveSonnetSmoothedCameraFocus, resolveSonnetFocusWeights, resolveShotPathProgress, resolveShotMotionFrame, SONNET_CAMERA_BREATH_MAX_OFFSET, SONNET_CAMERA_BREATH_MAX_SCALE, SONNET_CAMERA_BREATH_MAX_ROTATION, resolveSonnetCameraBreath, resolveSonnetBreathWeight, resolveTimelineShake;
     var init_sonnetMotion = __esm({
       "folia/src/components/visualizer/sonnet/sonnetMotion.ts"() {
-        clamp0110 = (value) => Math.min(1, Math.max(0, value));
+        clamp019 = (value) => Math.min(1, Math.max(0, value));
         cubicCoordinate = (point1, point2, time) => {
           const inverse = 1 - time;
           return 3 * inverse * inverse * time * point1 + 3 * inverse * time * time * point2 + time * time * time;
         };
         resolveCubicBezier = (x13, y12, x22, y22, value) => {
-          const target = clamp0110(value);
+          const target = clamp019(value);
           if (target === 0 || target === 1) return target;
           let low = 0;
           let high = 1;
@@ -88345,10 +87508,10 @@ function __mpStylesBundle() {
           const p4 = 0.3;
           return Math.pow(2, -10 * value) * Math.sin((value - p4 / 4) * (2 * Math.PI) / p4) + 1;
         };
-        resolveShotProgress = (shot, time) => clamp0110((time - shot.startTime) / Math.max(shot.endTime - shot.startTime, 1e-3));
+        resolveShotProgress = (shot, time) => clamp019((time - shot.startTime) / Math.max(shot.endTime - shot.startTime, 1e-3));
         resolveSegmentProgress = (startTime, endTime, time) => (
           // 使用更高张力的 ExpoOut 产生“打击感”的单字入场
-          easeSonnetExpoOut(clamp0110((time - startTime) / Math.max(endTime - startTime, 0.08)))
+          easeSonnetExpoOut(clamp019((time - startTime) / Math.max(endTime - startTime, 0.08)))
         );
         resolveSonnetSegmentDepth = (role, random = Math.random) => {
           if (role !== "decoration") return 0;
@@ -88410,7 +87573,7 @@ function __mpStylesBundle() {
           return weights.map((weight) => weight / totalWeight);
         };
         resolveShotPathProgress = (kind, progress) => {
-          const linear2 = clamp0110(progress);
+          const linear2 = clamp019(progress);
           if (kind === "tracking-ribbon" || kind === "fragment-collage" || kind === "quiet-tableau" || kind === "poster-blocks") {
             return linear2 * 0.55 + easeSonnetInOut(linear2) * 0.45;
           }
@@ -88420,7 +87583,7 @@ function __mpStylesBundle() {
           return 0.78 + (1 - (1 - settle2) * (1 - settle2)) * 0.22;
         };
         resolveShotMotionFrame = (kind, progress) => {
-          const linear2 = clamp0110(progress);
+          const linear2 = clamp019(progress);
           const eased = resolveShotPathProgress(kind, linear2);
           const frames = {
             "editorial-column": {
@@ -88482,7 +87645,7 @@ function __mpStylesBundle() {
         };
         resolveSonnetBreathWeight = (time, revealDoneTime, rampDuration = 1.2) => {
           if (rampDuration <= 0) return time >= revealDoneTime ? 1 : 0;
-          return easeSonnetInOut(clamp0110((time - revealDoneTime) / rampDuration));
+          return easeSonnetInOut(clamp019((time - revealDoneTime) / rampDuration));
         };
         resolveTimelineShake = (time, intensity) => {
           if (intensity <= 0) return { x: 0, y: 0, rotation: 0 };
@@ -88866,10 +88029,10 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/sonnet/sonnetPosterBlocksLayout.ts
-    var clamp13, partitionFlowItems, flowToScreen, attemptFlowLayout, layoutSonnetPosterBlocks;
+    var clamp12, partitionFlowItems, flowToScreen, attemptFlowLayout, layoutSonnetPosterBlocks;
     var init_sonnetPosterBlocksLayout = __esm({
       "folia/src/components/visualizer/sonnet/sonnetPosterBlocksLayout.ts"() {
-        clamp13 = (value, min, max) => Math.min(max, Math.max(min, value));
+        clamp12 = (value, min, max) => Math.min(max, Math.max(min, value));
         partitionFlowItems = (boxes) => {
           const items = [];
           let group2 = [];
@@ -89008,7 +88171,7 @@ function __mpStylesBundle() {
         };
         layoutSonnetPosterBlocks = (boxes, width, height, baseFontSize, seed = 0) => {
           if (boxes.length === 0) return { placements: [], width: 0, height: 0, gap: 0 };
-          const gap = clamp13(baseFontSize * 0.35, 16, 40);
+          const gap = clamp12(baseFontSize * 0.35, 16, 40);
           const chipGap = gap;
           const lineGap = gap * 1.15;
           const canvas3 = {
@@ -89063,12 +88226,12 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/sonnet/sonnetShotFlowLayouts.ts
-    var clamp14, resolveSonnetFlowGaps, placeWithGlobalFit, layoutQuietTableau, layoutTrackingRibbon, layoutEditorialColumn, layoutFragmentCollage, layoutCrossStack;
+    var clamp13, resolveSonnetFlowGaps, placeWithGlobalFit, layoutQuietTableau, layoutTrackingRibbon, layoutEditorialColumn, layoutFragmentCollage, layoutCrossStack;
     var init_sonnetShotFlowLayouts = __esm({
       "folia/src/components/visualizer/sonnet/sonnetShotFlowLayouts.ts"() {
-        clamp14 = (value, min, max) => Math.min(max, Math.max(min, value));
+        clamp13 = (value, min, max) => Math.min(max, Math.max(min, value));
         resolveSonnetFlowGaps = (baseFontSize) => {
-          const flowGap = clamp14(baseFontSize * 0.35, 16, 40);
+          const flowGap = clamp13(baseFontSize * 0.35, 16, 40);
           return { flowGap, stackGap: Math.max(24, flowGap * 1.35) };
         };
         placeWithGlobalFit = (ctx2, place) => {
@@ -89392,7 +88555,7 @@ function __mpStylesBundle() {
             heroBox.x = 0;
             heroBox.y = 0;
             const baseRadius = Math.hypot(heroBox.measuredWidth, heroBox.measuredHeight) / 2 + stackGap;
-            const count2 = Math.max(1, boxes.length - 1);
+            const count = Math.max(1, boxes.length - 1);
             const squash = 0.65;
             const placed = [{
               left: heroBox.x - heroBox.measuredWidth / 2,
@@ -89407,7 +88570,7 @@ function __mpStylesBundle() {
               const box = boxes[i4];
               let radius = baseRadius;
               if (variant === 1) {
-                radius += (35 + supportIndex / count2 * 150) * globalScale;
+                radius += (35 + supportIndex / count * 150) * globalScale;
               } else if (variant === 2) {
                 radius += (supportIndex % 2 === 1 ? 140 : 50) * globalScale;
               } else {
@@ -89540,16 +88703,16 @@ function __mpStylesBundle() {
         verticalText = (segment2) => (segment2.graphemes.length ? segment2.graphemes.map((item) => item.char) : Array.from(segment2.text)).join("\n");
         MEASURE_CACHE_LIMIT = 2e4;
         measureCache = /* @__PURE__ */ new Map();
-        measureText = (text2, fontSpec2, fontSize) => {
-          const key = `${fontSpec2}|${fontSize}|${text2}`;
+        measureText = (text, fontSpec2, fontSize) => {
+          const key = `${fontSpec2}|${fontSize}|${text}`;
           const cached = measureCache.get(key);
           if (cached !== void 0) return cached;
           let width;
           try {
-            const layout = layoutWithLines(prepareWithSegments(text2 || " ", fontSpec2), 99999, fontSize * 1.2);
-            width = layout.lines[0]?.width ?? text2.length * fontSize * 0.6;
+            const layout = layoutWithLines(prepareWithSegments(text || " ", fontSpec2), 99999, fontSize * 1.2);
+            width = layout.lines[0]?.width ?? text.length * fontSize * 0.6;
           } catch {
-            width = text2.length * fontSize * 0.6;
+            width = text.length * fontSize * 0.6;
           }
           if (measureCache.size >= MEASURE_CACHE_LIMIT) {
             const oldest = measureCache.keys().next();
@@ -90348,7 +89511,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/sonnet/sonnetFrameDecor.ts
-    var SONNET_FRAME_DECOR_PROBABILITY, SONNET_FRAME_DECOR_VARIANTS, resolveSonnetFrameDecorSpec, clamp15, dimmedColor, resolveCorners, resolveSideEnds, resolveSonnetFrameLocalDimensions, buildSonnetFrameDecor;
+    var SONNET_FRAME_DECOR_PROBABILITY, SONNET_FRAME_DECOR_VARIANTS, resolveSonnetFrameDecorSpec, clamp14, dimmedColor, resolveCorners, resolveSideEnds, resolveSonnetFrameLocalDimensions, buildSonnetFrameDecor;
     var init_sonnetFrameDecor = __esm({
       "folia/src/components/visualizer/sonnet/sonnetFrameDecor.ts"() {
         init_sonnetRandom();
@@ -90368,7 +89531,7 @@ function __mpStylesBundle() {
             variant: (hash2 >>> 10) % SONNET_FRAME_DECOR_VARIANTS
           };
         };
-        clamp15 = (value, min, max) => Math.min(max, Math.max(min, value));
+        clamp14 = (value, min, max) => Math.min(max, Math.max(min, value));
         dimmedColor = (pixi, color, multiplier) => {
           const base = pixi.Color.shared.setValue(color).toNumber();
           const r4 = Math.round((base >> 16 & 255) * multiplier);
@@ -90405,7 +89568,7 @@ function __mpStylesBundle() {
           const spec = resolveSonnetFrameDecorSpec(options.segment);
           if (!spec.applied) return null;
           const { placement, fontSize } = options;
-          const pad = clamp15(fontSize * 0.22, 8, 20);
+          const pad = clamp14(fontSize * 0.22, 8, 20);
           const frameDimensions = resolveSonnetFrameLocalDimensions(placement);
           const geometry = {
             halfW: frameDimensions.width / 2 + pad,
@@ -90413,7 +89576,7 @@ function __mpStylesBundle() {
             cornerGap: 0,
             pad
           };
-          geometry.cornerGap = clamp15(
+          geometry.cornerGap = clamp14(
             Math.min(geometry.halfW, geometry.halfH) * (spec.variant === 1 ? 0.42 : 0.3),
             6,
             30
@@ -90426,10 +89589,10 @@ function __mpStylesBundle() {
           const graphics = new pixi.Graphics();
           container.addChild(graphics);
           container.alpha = 0;
-          const strokeWidth = clamp15(fontSize * 0.03, 1.2, 2.2);
+          const strokeWidth = clamp14(fontSize * 0.03, 1.2, 2.2);
           const traceSides = (eased, dashed) => {
             for (let side = 0; side < 4; side++) {
-              const sideProgress = clamp0110((eased - side * 0.2) / 0.4);
+              const sideProgress = clamp019((eased - side * 0.2) / 0.4);
               if (sideProgress <= 0) continue;
               const { startX, startY, endX, endY } = resolveSideEnds(geometry, corners, side);
               const tipX = startX + (endX - startX) * sideProgress;
@@ -90442,7 +89605,7 @@ function __mpStylesBundle() {
               if (sideLength < 1) continue;
               const ux2 = (endX - startX) / sideLength;
               const uy2 = (endY - startY) / sideLength;
-              const dash = clamp15(fontSize * 0.14, 5, 8);
+              const dash = clamp14(fontSize * 0.14, 5, 8);
               const gap = dash * 0.7;
               const traced = sideLength * sideProgress;
               for (let offset = 0; offset + dash <= traced + 1e-3; offset += dash + gap) {
@@ -90450,9 +89613,9 @@ function __mpStylesBundle() {
               }
             }
           };
-          const ornamentProgress = (eased, corner) => easeSonnetElasticOut(clamp0110((eased - 0.35 - corner * 0.14) / 0.3));
+          const ornamentProgress = (eased, corner) => easeSonnetElasticOut(clamp019((eased - 0.35 - corner * 0.14) / 0.3));
           const drawCornerTicks = (eased) => {
-            const arm = clamp15(pad * 0.8, 5, 12);
+            const arm = clamp14(pad * 0.8, 5, 12);
             const offset = 3;
             corners.forEach((corner, index) => {
               const op3 = ornamentProgress(eased, index);
@@ -90463,7 +89626,7 @@ function __mpStylesBundle() {
             });
           };
           const drawCornerFlowers = (eased) => {
-            const radius = clamp15(pad * 0.55, 4, 9);
+            const radius = clamp14(pad * 0.55, 4, 9);
             corners.forEach((corner, index) => {
               const op3 = ornamentProgress(eased, index);
               if (op3 <= 0.02) return;
@@ -90476,7 +89639,7 @@ function __mpStylesBundle() {
             });
           };
           const drawBrackets = (eased) => {
-            const arm = clamp15(pad, 6, 14);
+            const arm = clamp14(pad, 6, 14);
             const offset = 2.5;
             corners.forEach((corner, index) => {
               const op3 = ornamentProgress(eased, index);
@@ -90486,7 +89649,7 @@ function __mpStylesBundle() {
               graphics.moveTo(innerX + corner.sx * arm * op3, innerY).lineTo(innerX, innerY).lineTo(innerX, innerY + corner.sy * arm * op3).stroke({ color, width: strokeWidth * 1.4, alpha: 0.9 });
               graphics.moveTo(innerX + corner.sx * (arm * op3 + 4), innerY + corner.sy * 4).lineTo(innerX + corner.sx * 4, innerY + corner.sy * 4).lineTo(innerX + corner.sx * 4, innerY + corner.sy * (arm * op3 + 4)).stroke({ color, width: strokeWidth * 0.8, alpha: 0.5 });
             });
-            const diamond = clamp15(pad * 0.45, 3.5, 7);
+            const diamond = clamp14(pad * 0.45, 3.5, 7);
             for (let side = 0; side < 4; side++) {
               const op3 = ornamentProgress(eased, side);
               if (op3 <= 0.02) continue;
@@ -90498,7 +89661,7 @@ function __mpStylesBundle() {
             }
           };
           const drawCornerTriangles = (eased) => {
-            const size = clamp15(pad * 0.6, 4, 9);
+            const size = clamp14(pad * 0.6, 4, 9);
             const offset = 2;
             corners.forEach((corner, index) => {
               const op3 = ornamentProgress(eased, index);
@@ -90525,7 +89688,7 @@ function __mpStylesBundle() {
           };
           let drawnProgress = Number.NaN;
           const update = (progress) => {
-            const clamped = clamp0110(progress);
+            const clamped = clamp019(progress);
             if (clamped === drawnProgress) return;
             drawnProgress = clamped;
             const eased = easeSonnetExpoOut(clamped);
@@ -90570,12 +89733,12 @@ function __mpStylesBundle() {
         init_sonnetFrameDecor();
         init_sonnetTypographyLayout();
         init_sonnetTypographyRoles();
-        measureText2 = (text2, fontSpec2, fontSize) => {
+        measureText2 = (text, fontSpec2, fontSize) => {
           try {
-            const layout = layoutWithLines(prepareWithSegments(text2 || " ", fontSpec2), 99999, fontSize * 1.2);
-            return layout.lines[0]?.width ?? text2.length * fontSize * 0.6;
+            const layout = layoutWithLines(prepareWithSegments(text || " ", fontSpec2), 99999, fontSize * 1.2);
+            return layout.lines[0]?.width ?? text.length * fontSize * 0.6;
           } catch {
-            return text2.length * fontSize * 0.6;
+            return text.length * fontSize * 0.6;
           }
         };
         buildSonnetTextView = (pixi, options) => {
@@ -91379,8 +90542,8 @@ function __mpStylesBundle() {
               posterScale: 0.965
             };
           }
-          const lyricExit = easeSonnetInOut(clamp0110(elapsed / 1.25));
-          const posterEnter = easeSonnetInOut(clamp0110((elapsed - 0.38) / 1.55));
+          const lyricExit = easeSonnetInOut(clamp019(elapsed / 1.25));
+          const posterEnter = easeSonnetInOut(clamp019((elapsed - 0.38) / 1.55));
           return {
             active: true,
             lyricAlpha: 1 - lyricExit,
@@ -91603,7 +90766,7 @@ function __mpStylesBundle() {
             const guideActive = time >= guide.startTime && time <= guide.endTime;
             guide.container.visible = guideActive && tuning.showGuide && !tuning.showOnlyText;
             if (guideActive) {
-              const guideProgress = clamp0110(
+              const guideProgress = clamp019(
                 (time - guide.startTime) / Math.max(1e-3, guide.endTime - guide.startTime)
               );
               if (guide.update) {
@@ -91620,7 +90783,7 @@ function __mpStylesBundle() {
               const frameVisible = tuning.showFixedGeo && !tuning.showOnlyText;
               frameDecor.container.visible = frameVisible;
               if (frameVisible) {
-                frameDecor.update(clamp0110(
+                frameDecor.update(clamp019(
                   (time - frameDecor.startTime) / Math.max(1e-3, frameDecor.endTime - frameDecor.startTime)
                 ));
               }
@@ -91671,7 +90834,7 @@ function __mpStylesBundle() {
                 glyph.caRed.position.set(currentOffset, -currentOffset * 0.5);
               }
               if (glyph.ghosts && glyph.ghostDuration) {
-                const ghostProgress = clamp0110((time - glyph.startTime) / glyph.ghostDuration);
+                const ghostProgress = clamp019((time - glyph.startTime) / glyph.ghostDuration);
                 const ghostActive = glyphVisible && ghostProgress > 0 && ghostProgress < 1;
                 const envelope = ghostProgress <= 0.2 ? ghostProgress / 0.2 : Math.pow(1 - (ghostProgress - 0.2) / 0.8, 2);
                 const spread = (1 - Math.pow(1 - ghostProgress, 3)) * mod("ghostScale");
@@ -91710,7 +90873,7 @@ function __mpStylesBundle() {
           return SONNET_TRANSITION_KINDS[mixed % SONNET_TRANSITION_KINDS.length];
         };
         resolveSonnetTransitionEffectFrame = (kind, phase, progress, seed) => {
-          const linear2 = clamp0110(progress);
+          const linear2 = clamp019(progress);
           const eased = easeSonnetInOut(linear2);
           const amount = phase === "exit" ? eased : 1 - eased;
           if (kind === "fast-blur") {
@@ -92155,8 +91318,8 @@ function __mpStylesBundle() {
            * canvas go on the page, drawn. Returns early when the creation is cancelled meanwhile.
            */
           async install() {
-            await new Promise((resolve2) => {
-              window.setTimeout(resolve2);
+            await new Promise((resolve) => {
+              window.setTimeout(resolve);
             });
             if (this.options.signal?.aborted) return;
             this.resizeToHost();
@@ -92424,14 +91587,14 @@ function __mpStylesBundle() {
               this.commitSongContext(next, pendingIcons);
               return;
             }
-            await new Promise((resolve2) => {
+            await new Promise((resolve) => {
               const onAbort = () => this.settleSongSwap();
               this.songSwap = {
                 pending: next,
                 pendingIcons,
                 staged: null,
                 startedAt: performance.now(),
-                settle: resolve2,
+                settle: resolve,
                 detachAbort: () => signal?.removeEventListener("abort", onAbort)
               };
               signal?.addEventListener("abort", onAbort, { once: true });
@@ -92869,471 +92032,6 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/services/temperaLayerImages.ts
-    var scope, store, keyFor, isSupportedTemperaLayerImageFile, buildStoredTemperaLayerImage, prepareTemperaLayerImage, saveTemperaLayerImage, clearTemperaLayerImage, loadTemperaLayerImageThumbnails, loadTemperaLayerImageBlobs;
-    var init_temperaLayerImages = __esm({
-      "folia/src/services/temperaLayerImages.ts"() {
-        scope = globalThis;
-        store = scope.__mpTemperaImages ||= /* @__PURE__ */ new Map();
-        keyFor = (id4) => id4;
-        isSupportedTemperaLayerImageFile = (file) => typeof file === "object" && typeof file.type === "string" && file.type.indexOf("image/") === 0;
-        buildStoredTemperaLayerImage = (file) => ({
-          id: "tempera-" + String(Date.now()) + "-" + String(Math.random()).slice(2),
-          name: String(file.name || "image"),
-          mimeType: String(file.type || "image/png"),
-          blob: file
-        });
-        prepareTemperaLayerImage = async (file) => buildStoredTemperaLayerImage(file);
-        saveTemperaLayerImage = async (image) => {
-          store.set(keyFor(image.id), image);
-        };
-        clearTemperaLayerImage = async (id4) => {
-          store.delete(keyFor(id4));
-        };
-        loadTemperaLayerImageThumbnails = async (placements) => {
-          const result = /* @__PURE__ */ new Map();
-          for (const image of placements) {
-            const stored = store.get(keyFor(image.id));
-            if (stored) result.set(image.id, stored.thumbnail || stored.blob);
-          }
-          return result;
-        };
-        loadTemperaLayerImageBlobs = async (placements) => {
-          const result = /* @__PURE__ */ new Map();
-          for (const image of placements) {
-            const stored = store.get(keyFor(image.id));
-            if (stored) result.set(image.id, stored.blob);
-          }
-          return result;
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/tempera/temperaRandom.ts
-    var chooseWithoutRepeat2;
-    var init_temperaRandom = __esm({
-      "folia/src/components/visualizer/tempera/temperaRandom.ts"() {
-        init_visualizerSeedHash();
-        init_visualizerSeedHash();
-        chooseWithoutRepeat2 = (choices, seed, previous) => {
-          const start = hashVisualizerSeed(seed) % choices.length;
-          for (let offset = 0; offset < choices.length; offset += 1) {
-            const candidate = choices[(start + offset) % choices.length];
-            if (candidate !== previous) return candidate;
-          }
-          return choices[start];
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/tempera/temperaMotionEasing.ts
-    var clamp0111, cubicCoordinate2, resolveCubicBezier2, easeTemperaEnter, easeTemperaInOut, easeTemperaSoftBack;
-    var init_temperaMotionEasing = __esm({
-      "folia/src/components/visualizer/tempera/temperaMotionEasing.ts"() {
-        clamp0111 = (value) => Math.min(1, Math.max(0, value));
-        cubicCoordinate2 = (point1, point2, time) => {
-          const inverse = 1 - time;
-          return 3 * inverse * inverse * time * point1 + 3 * inverse * time * time * point2 + time * time * time;
-        };
-        resolveCubicBezier2 = (x13, y12, x22, y22, value) => {
-          const target = clamp0111(value);
-          if (target === 0 || target === 1) return target;
-          let low = 0;
-          let high = 1;
-          let parameter = target;
-          for (let iteration = 0; iteration < 12; iteration += 1) {
-            const x4 = cubicCoordinate2(x13, x22, parameter);
-            if (x4 < target) low = parameter;
-            else high = parameter;
-            parameter = (low + high) / 2;
-          }
-          return cubicCoordinate2(y12, y22, parameter);
-        };
-        easeTemperaEnter = (value) => resolveCubicBezier2(0.22, 1, 0.36, 1, value);
-        easeTemperaInOut = (value) => resolveCubicBezier2(0.62, 0, 0.32, 1, value);
-        easeTemperaSoftBack = (value) => {
-          const t4 = clamp0111(value);
-          const c4 = 1.42;
-          return 1 + (c4 + 1) * Math.pow(t4 - 1, 3) + c4 * Math.pow(t4 - 1, 2);
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/tempera/temperaEnterStyles.ts
-    var TEMPERA_ENTER_STYLES, directional, resolveTemperaEnterFrame;
-    var init_temperaEnterStyles = __esm({
-      "folia/src/components/visualizer/tempera/temperaEnterStyles.ts"() {
-        init_temperaMotionEasing();
-        TEMPERA_ENTER_STYLES = [
-          "slide",
-          "from-left",
-          "from-right",
-          "from-above",
-          "from-below",
-          "swing",
-          "stamp"
-        ];
-        directional = (input, travel, uniform, dirX, dirY, rotationScale) => {
-          const magnitude = Math.hypot(input.enterX, input.enterY);
-          const length = Math.hypot(dirX, dirY) || 1;
-          return {
-            x: dirX / length * magnitude * travel,
-            y: dirY / length * magnitude * travel,
-            rotation: input.enterRotation * rotationScale * travel,
-            scaleX: uniform,
-            scaleY: uniform,
-            echo: travel
-          };
-        };
-        resolveTemperaEnterFrame = (style, input, travel, linear2) => {
-          const settle2 = easeTemperaSoftBack(linear2);
-          const uniform = input.enterScale + (1 - input.enterScale) * settle2;
-          switch (style) {
-            case "from-left":
-              return directional(input, travel, uniform, -1, 0.12, 0.4);
-            case "from-right":
-              return directional(input, travel, uniform, 1, -0.12, 0.4);
-            case "from-above":
-              return directional(input, travel, uniform, 0.12, -1, 0.4);
-            case "from-below":
-              return directional(input, travel, uniform, -0.12, 1, 0.4);
-            case "swing":
-              return {
-                x: input.enterX * 0.6 * travel,
-                y: input.enterY * 0.6 * travel,
-                rotation: (input.enterRotation + Math.sign(input.enterRotation || 1) * 0.95) * travel,
-                scaleX: uniform,
-                scaleY: uniform,
-                echo: travel * 0.8
-              };
-            case "stamp":
-              return {
-                x: 0,
-                y: 0,
-                rotation: input.enterRotation * 0.6 * travel,
-                scaleX: 1 + travel * 0.7,
-                scaleY: 1 + travel * 0.7,
-                echo: 0
-              };
-            case "slide":
-            default:
-              return {
-                x: input.enterX * travel,
-                y: input.enterY * travel,
-                rotation: input.enterRotation * travel,
-                scaleX: uniform,
-                scaleY: uniform,
-                echo: travel
-              };
-          }
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/tempera/temperaMotion.ts
-    var CURRENT_EMPHASIS, EMPHASIS_DECAY, ECHO_ALPHA, MAX_REVEAL_WINDOW, RELEASE_TRACKING, resolveTemperaGlyphMotion, resolveShotPacedDuration;
-    var init_temperaMotion = __esm({
-      "folia/src/components/visualizer/tempera/temperaMotion.ts"() {
-        init_temperaMotionEasing();
-        init_temperaEnterStyles();
-        CURRENT_EMPHASIS = 0.05;
-        EMPHASIS_DECAY = 0.26;
-        ECHO_ALPHA = 0.5;
-        MAX_REVEAL_WINDOW = 1.35;
-        RELEASE_TRACKING = 0.055;
-        resolveTemperaGlyphMotion = (glyph, time, motion2) => {
-          const window2 = Math.max(glyph.settleTime - glyph.startTime, 0.08);
-          const linear2 = clamp0111((time - glyph.startTime) / window2);
-          const travel = 1 - easeTemperaEnter(linear2);
-          const entrance = resolveTemperaEnterFrame(glyph.enterStyle, glyph, travel, linear2);
-          const reveal = clamp0111((time - glyph.startTime) / Math.min(window2, MAX_REVEAL_WINDOW));
-          const alpha = easeTemperaInOut(clamp0111(reveal * 2.4));
-          const sungWindow = glyph.endTime - glyph.startTime;
-          const attack = Math.min(0.12, sungWindow * 0.5);
-          const emphasis = sungWindow <= 0 ? 0 : easeTemperaInOut(clamp0111((time - glyph.startTime) / Math.max(attack, 0.02))) * (1 - easeTemperaInOut(clamp0111((time - glyph.endTime) / EMPHASIS_DECAY)));
-          const releaseStart = Math.max(glyph.endTime, glyph.settleTime);
-          const release = easeTemperaInOut(clamp0111(
-            (time - releaseStart) / Math.max(glyph.releaseTime - releaseStart, 1e-3)
-          ));
-          const spread = release * clamp0111(motion2) * RELEASE_TRACKING;
-          const driftX = glyph.trackingX * spread;
-          const driftY = glyph.trackingY * spread;
-          const amount = clamp0111(motion2);
-          const swell = emphasis * CURRENT_EMPHASIS * amount;
-          return {
-            visible: time >= glyph.startTime,
-            alpha,
-            x: entrance.x * motion2 + driftX,
-            y: entrance.y * motion2 + driftY,
-            rotation: glyph.rotation + entrance.rotation * motion2,
-            scaleX: entrance.scaleX + (1 - entrance.scaleX) * (1 - amount) + swell,
-            scaleY: entrance.scaleY + (1 - entrance.scaleY) * (1 - amount) + swell,
-            echoX: entrance.x * motion2,
-            echoY: entrance.y * motion2,
-            echoAlpha: entrance.echo * (1 - easeTemperaEnter(reveal)) * ECHO_ALPHA * amount
-          };
-        };
-        resolveShotPacedDuration = (shotDuration, fraction, minSeconds, maxSeconds) => Math.min(maxSeconds, Math.max(minSeconds, shotDuration * fraction));
-      }
-    });
-  
-    // folia/src/components/visualizer/tempera/temperaImageLayer.ts
-    var ALIGN_BANDS, VERTICAL_ALIGN_BANDS, resolveTemperaImagePlacement, resolveTemperaShotImage, buildTemperaImageLayer;
-    var init_temperaImageLayer = __esm({
-      "folia/src/components/visualizer/tempera/temperaImageLayer.ts"() {
-        init_temperaMotion();
-        init_temperaRandom();
-        ALIGN_BANDS = {
-          left: { from: 0.14, to: 0.32 },
-          center: { from: 0.4, to: 0.6 },
-          right: { from: 0.68, to: 0.86 },
-          free: { from: 0.12, to: 0.88 }
-        };
-        VERTICAL_ALIGN_BANDS = {
-          top: { from: 0.14, to: 0.32 },
-          center: { from: 0.4, to: 0.6 },
-          bottom: { from: 0.68, to: 0.86 },
-          free: { from: 0.12, to: 0.88 }
-        };
-        resolveTemperaImagePlacement = (image, seed) => {
-          const horizontalBand = ALIGN_BANDS[image.align] ?? ALIGN_BANDS.free;
-          const verticalBand = VERTICAL_ALIGN_BANDS[image.verticalAlign] ?? VERTICAL_ALIGN_BANDS.bottom;
-          return {
-            x: horizontalBand.from + (horizontalBand.to - horizontalBand.from) * visualizerHash01(seed, 1, 251),
-            y: verticalBand.from + (verticalBand.to - verticalBand.from) * visualizerHash01(seed, 2, 257),
-            scale: image.scale * (0.9 + visualizerHash01(seed, 3, 263) * 0.2),
-            rotation: (visualizerHash01(seed, 4, 269) - 0.5) * 0.08,
-            opacity: image.opacity,
-            flip: visualizerHash01(seed, 5, 271) > 0.5
-          };
-        };
-        resolveTemperaShotImage = (pool, frequency, seed, previousId) => {
-          if (pool.length === 0) return null;
-          if (visualizerHash01(seed, 6, 277) >= clamp0111(frequency)) return null;
-          const start = Math.floor(visualizerHash01(seed, 7, 281) * pool.length) % pool.length;
-          for (let offset = 0; offset < pool.length; offset += 1) {
-            const candidate = pool[(start + offset) % pool.length];
-            if (candidate.id !== previousId) return candidate;
-          }
-          return pool[start];
-        };
-        buildTemperaImageLayer = (pixi, options) => {
-          const back = new pixi.Container();
-          const front = new pixi.Container();
-          const flowX = Math.cos(options.flowAngle);
-          const flowY = Math.sin(options.flowAngle);
-          const carry = Math.max(options.width, options.height) * 0.09;
-          const chosen = resolveTemperaShotImage(options.pool, options.frequency, options.seed, options.previousId);
-          const texture = chosen ? options.textures.get(chosen.id) : void 0;
-          if (!chosen || !texture) {
-            return {
-              back,
-              front,
-              updateTime: () => void 0,
-              applyPool: () => void 0,
-              chosenId: chosen?.id ?? null
-            };
-          }
-          const sprite = new pixi.Sprite(texture);
-          sprite.anchor.set(0.5);
-          (options.depth === "front" ? front : back).addChild(sprite);
-          const creepScale = 0.6 + visualizerHash01(options.seed, 8, 283) * 0.8;
-          let baseX = 0;
-          let baseY = 0;
-          let baseAlpha = 1;
-          const place = (image) => {
-            const placement = resolveTemperaImagePlacement(image, options.seed);
-            const uniform = texture.height > 0 ? options.height * placement.scale / texture.height : 1;
-            sprite.rotation = placement.rotation;
-            baseX = placement.x * options.width;
-            baseY = placement.y * options.height;
-            baseAlpha = placement.opacity;
-            return { uniform, flip: placement.flip };
-          };
-          const blurRadius = options.depth === "front" ? options.blur.front : options.blur.back;
-          let baked = null;
-          let bakedKey = "";
-          const placeAndBake = (image) => {
-            const baker = options.blur.baker;
-            const { uniform, flip } = place(image);
-            const key = `${uniform}|${flip}|${blurRadius}`;
-            if (baker && baked && key === bakedKey) return;
-            sprite.texture = texture;
-            sprite.anchor.set(0.5);
-            sprite.scale.set(uniform * (flip ? -1 : 1), uniform);
-            if (!baker) return;
-            const previous = baked;
-            baked = baker.bake(sprite, blurRadius);
-            bakedKey = key;
-            sprite.texture = baked.texture;
-            sprite.anchor.set(baked.anchorX, baked.anchorY);
-            sprite.scale.set(1, 1);
-            if (previous) baker.release(previous);
-          };
-          placeAndBake(chosen);
-          sprite.position.set(baseX, baseY);
-          const applyPool = (pool) => {
-            const next = pool.find((image) => image.id === chosen.id);
-            if (next) placeAndBake(next);
-          };
-          const updateTime = (time, shotStart, shotEnd, lyricEnd) => {
-            const duration = Math.max(shotEnd - shotStart, 0.2);
-            const paceDuration = Math.max((lyricEnd ?? shotEnd) - shotStart, 0.2);
-            const progress = clamp0111((time - shotStart) / duration);
-            const creep = easeTemperaInOut(progress) * carry * 0.35 * creepScale;
-            const enter = easeTemperaEnter((time - shotStart - paceDuration * 0.1) / (paceDuration * 0.5));
-            sprite.alpha = baseAlpha * enter;
-            sprite.visible = enter > 1e-3;
-            sprite.position.set(baseX + flowX * creep, baseY + flowY * creep);
-          };
-          return { back, front, updateTime, applyPool, chosenId: chosen.id };
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/tempera/temperaPalette.ts
-    var TEMPERA_TONE_STOPS, luminanceOf, toGray, grayLevel, MIN_INK_CONTRAST, ensureInkContrast, matchLuminance, buildToneLadder, buildGradientRamp, enforceReadable, THEME_HUE_MIX, blendCoverWithTheme, buildTextGradient, resolveTemperaPalette;
-    var init_temperaPalette = __esm({
-      "folia/src/components/visualizer/tempera/temperaPalette.ts"() {
-        init_colorMix();
-        TEMPERA_TONE_STOPS = [0.12, 0.3, 0.52, 0.72];
-        luminanceOf = (color) => {
-          const channels = parseColorChannels(color);
-          if (!channels) return 128;
-          return channels.r * 0.2126 + channels.g * 0.7152 + channels.b * 0.0722;
-        };
-        toGray = (color, fallback) => {
-          const channels = parseColorChannels(color);
-          if (!channels) return fallback;
-          const luminance2 = Math.round(channels.r * 0.2126 + channels.g * 0.7152 + channels.b * 0.0722);
-          return `rgb(${luminance2}, ${luminance2}, ${luminance2})`;
-        };
-        grayLevel = (color) => parseColorChannels(color)?.r ?? 128;
-        MIN_INK_CONTRAST = 96;
-        ensureInkContrast = (paper, ink) => {
-          if (Math.abs(luminanceOf(ink) - luminanceOf(paper)) >= MIN_INK_CONTRAST) return ink;
-          const target = luminanceOf(paper) < 128 ? "#f4f4f2" : "#141414";
-          const tinted2 = mixColors(target, ink, 0.14);
-          return Math.abs(luminanceOf(tinted2) - luminanceOf(paper)) >= MIN_INK_CONTRAST ? tinted2 : target;
-        };
-        matchLuminance = (color, target) => {
-          const channels = parseColorChannels(color);
-          if (!channels) return target;
-          const current = luminanceOf(color);
-          const wanted = luminanceOf(target);
-          if (current <= 0.5) return target;
-          const gain = wanted / current;
-          const scaled2 = {
-            r: Math.round(Math.min(255, channels.r * gain)),
-            g: Math.round(Math.min(255, channels.g * gain)),
-            b: Math.round(Math.min(255, channels.b * gain))
-          };
-          if (Math.abs(luminanceOf(`rgb(${scaled2.r}, ${scaled2.g}, ${scaled2.b})`) - wanted) > 1.5) return target;
-          return `rgb(${scaled2.r}, ${scaled2.g}, ${scaled2.b})`;
-        };
-        buildToneLadder = (paper, ink, tintA, tintB) => {
-          const step = (index, tint) => {
-            const base = mixColors(paper, ink, TEMPERA_TONE_STOPS[index]);
-            return tint ? matchLuminance(mixColors(base, tint, 0.3), base) : base;
-          };
-          return {
-            tone1: step(0, tintA),
-            tone2: step(1, tintB),
-            tone3: step(2, tintA),
-            tone4: step(3)
-          };
-        };
-        buildGradientRamp = (paper, ink, sources) => {
-          const usable = sources.map((color) => color.trim()).filter(Boolean);
-          const ranked = [...usable].sort((a4, b4) => luminanceOf(a4) - luminanceOf(b4));
-          const towardInk = luminanceOf(ink) < luminanceOf(paper);
-          const ordered = towardInk ? ranked.reverse() : ranked;
-          return TEMPERA_TONE_STOPS.map((stop, index) => {
-            const rung = mixColors(paper, ink, stop);
-            const hue = ordered[index % Math.max(ordered.length, 1)];
-            return hue ? matchLuminance(mixColors(rung, hue, 0.78), rung) : rung;
-          });
-        };
-        enforceReadable = (paper, color) => {
-          const paperLuminance = luminanceOf(paper);
-          if (Math.abs(luminanceOf(color) - paperLuminance) >= 88) return color;
-          const away = paperLuminance < 128 ? "#ffffff" : "#101010";
-          for (let step = 1; step <= 5; step += 1) {
-            const pushed = mixColors(color, away, step * 0.16);
-            if (Math.abs(luminanceOf(pushed) - paperLuminance) >= 88) return pushed;
-          }
-          return mixColors(color, away, 0.8);
-        };
-        THEME_HUE_MIX = 0.32;
-        blendCoverWithTheme = (cover, themeHues) => cover.slice(0, 4).map((color, index) => mixColors(color, themeHues[index % themeHues.length], THEME_HUE_MIX));
-        buildTextGradient = (paper, sources) => {
-          const usable = sources.map((color) => color.trim()).filter(Boolean);
-          if (usable.length === 0) return null;
-          return Array.from({ length: 4 }, (_4, index) => enforceReadable(paper, usable[index % usable.length]));
-        };
-        resolveTemperaPalette = (theme, tuning, coverColors = []) => {
-          if (tuning.colorMode === "mono") {
-            const paper2 = toGray(theme.backgroundColor, "#111111");
-            let ink2 = toGray(theme.primaryColor, "#f5f5f5");
-            if (Math.abs(grayLevel(ink2) - grayLevel(paper2)) < 96) {
-              ink2 = grayLevel(paper2) < 128 ? "#f2f2f2" : "#141414";
-            }
-            return {
-              paper: paper2,
-              ink: ink2,
-              blockA: mixColors(paper2, ink2, 0.08),
-              blockB: mixColors(paper2, ink2, 0.18),
-              blockC: mixColors(paper2, ink2, 0.34),
-              accent: mixColors(paper2, ink2, 0.85),
-              line: colorWithAlpha(mixColors(paper2, ink2, 0.55), 0.55),
-              shadow: colorWithAlpha(mixColors(paper2, ink2, 0.75), 0.35),
-              ...buildToneLadder(paper2, ink2),
-              gradient: null,
-              textGradient: null
-            };
-          }
-          const paper = theme.backgroundColor;
-          const ink = ensureInkContrast(paper, theme.primaryColor);
-          if (tuning.colorMode === "gradient") {
-            const themeHues = [theme.accentColor, theme.secondaryColor, theme.primaryColor, ink];
-            const hues = coverColors.length >= 2 ? blendCoverWithTheme(coverColors, themeHues) : themeHues;
-            const ramp = buildGradientRamp(paper, ink, hues);
-            return {
-              paper,
-              ink,
-              blockA: ramp[0],
-              blockB: ramp[1],
-              blockC: ramp[2],
-              accent: theme.accentColor,
-              line: colorWithAlpha(mixColors(paper, ink, 0.6), 0.5),
-              shadow: colorWithAlpha(mixColors(paper, ink, 0.8), 0.32),
-              tone1: ramp[0],
-              tone2: ramp[1],
-              tone3: ramp[2],
-              tone4: ramp[3],
-              gradient: ramp,
-              textGradient: buildTextGradient(paper, hues)
-            };
-          }
-          return {
-            paper,
-            ink,
-            blockA: mixColors(paper, theme.accentColor, 0.55),
-            blockB: mixColors(paper, theme.secondaryColor, 0.6),
-            blockC: mixColors(paper, ink, 0.78),
-            accent: theme.accentColor,
-            line: colorWithAlpha(mixColors(paper, ink, 0.6), 0.5),
-            shadow: colorWithAlpha(mixColors(paper, ink, 0.8), 0.32),
-            // duo keeps the same brightness ladder but tints the mid steps with the theme hues,
-            // so a screentone composition reads identically in both color modes.
-            ...buildToneLadder(paper, ink, theme.accentColor, theme.secondaryColor),
-            gradient: null,
-            textGradient: null
-          };
-        };
-      }
-    });
-  
     // folia/src/utils/colorPalette.ts
     var QUANTIZATION_SHIFT, MIN_ALPHA, getChannelRange, splitBucket, averageBucket, toHex, extractRepresentativeColorsFromPixels;
     var init_colorPalette = __esm({
@@ -93387,8 +92085,8 @@ function __mpStylesBundle() {
           };
         };
         toHex = ({ r: r4, g: g4, b: b4 }) => `#${r4.toString(16).padStart(2, "0")}${g4.toString(16).padStart(2, "0")}${b4.toString(16).padStart(2, "0")}`;
-        extractRepresentativeColorsFromPixels = (pixels, count2 = 5) => {
-          if (count2 <= 0) return [];
+        extractRepresentativeColorsFromPixels = (pixels, count = 5) => {
+          if (count <= 0) return [];
           const histogram = /* @__PURE__ */ new Map();
           for (let index = 0; index < pixels.length; index += 4) {
             if (pixels[index + 3] < MIN_ALPHA) continue;
@@ -93417,7 +92115,7 @@ function __mpStylesBundle() {
             colors,
             weight: colors.reduce((sum, color) => sum + color.weight, 0)
           }];
-          while (buckets.length < Math.min(count2, colors.length)) {
+          while (buckets.length < Math.min(count, colors.length)) {
             let bucketIndex = -1;
             let bestScore = -1;
             for (let index = 0; index < buckets.length; index += 1) {
@@ -93449,14 +92147,14 @@ function __mpStylesBundle() {
     var init_colorExtractor = __esm({
       "folia/src/utils/colorExtractor.ts"() {
         init_colorPalette();
-        loadImagePixels = (imageUrl, { silent = false } = {}) => new Promise((resolve2) => {
+        loadImagePixels = (imageUrl, { silent = false } = {}) => new Promise((resolve) => {
           const img = new Image();
           img.crossOrigin = "Anonymous";
           img.onload = () => {
             const canvas3 = document.createElement("canvas");
             const ctx2 = canvas3.getContext("2d");
             if (!ctx2) {
-              resolve2(null);
+              resolve(null);
               return;
             }
             const width = 50;
@@ -93465,19 +92163,19 @@ function __mpStylesBundle() {
             canvas3.height = height;
             try {
               ctx2.drawImage(img, 0, 0, width, height);
-              resolve2(ctx2.getImageData(0, 0, width, height).data);
+              resolve(ctx2.getImageData(0, 0, width, height).data);
             } catch (error) {
               if (!silent) console.warn("Failed to read image pixels for color extraction", error);
-              resolve2(null);
+              resolve(null);
             }
           };
           img.onerror = (e4) => {
             if (!silent) console.warn("Failed to load image for color extraction", e4);
-            resolve2(null);
+            resolve(null);
           };
           img.src = imageUrl;
         });
-        extractVibrantColorsFromPixels = (imageData, count2) => {
+        extractVibrantColorsFromPixels = (imageData, count) => {
           const colors = [];
           const step = 2;
           for (let i4 = 0; i4 < imageData.length; i4 += 4 * step) {
@@ -93504,7 +92202,7 @@ function __mpStylesBundle() {
           const distinctColors = [];
           const minDistance = 20;
           for (const c4 of colors) {
-            if (distinctColors.length >= count2) break;
+            if (distinctColors.length >= count) break;
             const isDistinct = distinctColors.every((dc3) => {
               const d4 = Math.sqrt(
                 Math.pow(c4.r - dc3.r, 2) + Math.pow(c4.g - dc3.g, 2) + Math.pow(c4.b - dc3.b, 2)
@@ -93522,13 +92220,31 @@ function __mpStylesBundle() {
             return `#${hexR}${hexG}${hexB}`;
           });
         };
-        extractColors = async (imageUrl, count2 = 5) => {
+        extractColors = async (imageUrl, count = 5) => {
           const pixels = await loadImagePixels(imageUrl);
-          return pixels ? extractVibrantColorsFromPixels(pixels, count2) : [];
+          return pixels ? extractVibrantColorsFromPixels(pixels, count) : [];
         };
-        extractRepresentativeColors = async (imageUrl, count2 = 5) => {
+        extractRepresentativeColors = async (imageUrl, count = 5) => {
           const pixels = await loadImagePixels(imageUrl);
-          return pixels ? extractRepresentativeColorsFromPixels(pixels, count2) : [];
+          return pixels ? extractRepresentativeColorsFromPixels(pixels, count) : [];
+        };
+      }
+    });
+  
+    // folia/src/services/temperaLayerImages.ts
+    var scope, store, keyFor, loadTemperaLayerImageBlobs;
+    var init_temperaLayerImages = __esm({
+      "folia/src/services/temperaLayerImages.ts"() {
+        scope = globalThis;
+        store = scope.__mpTemperaImages ||= /* @__PURE__ */ new Map();
+        keyFor = (id4) => id4;
+        loadTemperaLayerImageBlobs = async (placements) => {
+          const result = /* @__PURE__ */ new Map();
+          for (const image of placements) {
+            const stored = store.get(keyFor(image.id));
+            if (stored) result.set(image.id, stored.blob);
+          }
+          return result;
         };
       }
     });
@@ -94479,8 +93195,25 @@ function __mpStylesBundle() {
       }
     });
   
+    // folia/src/components/visualizer/tempera/temperaRandom.ts
+    var chooseWithoutRepeat2;
+    var init_temperaRandom = __esm({
+      "folia/src/components/visualizer/tempera/temperaRandom.ts"() {
+        init_visualizerSeedHash();
+        init_visualizerSeedHash();
+        chooseWithoutRepeat2 = (choices, seed, previous) => {
+          const start = hashVisualizerSeed(seed) % choices.length;
+          for (let offset = 0; offset < choices.length; offset += 1) {
+            const candidate = choices[(start + offset) % choices.length];
+            if (candidate !== previous) return candidate;
+          }
+          return choices[start];
+        };
+      }
+    });
+  
     // folia/src/components/visualizer/tempera/temperaProgram.ts
-    var clamp16, median3, resolveTemperaParagraphGapThreshold, PUNCTUATION_ONLY2, metadataChanged3, buildTemperaSegments, splitOversizedDraft3, classifyParagraph3, isRenderableSegment, SINGLE_HAN, SINGLE_HAN_GLUE_MAX_SECONDS, isSingleHanWord, buildShotChunks, buildCameraKeys, buildDecorFragments, buildDecorWatermark, buildDecorSpec, resolveFlowAngle, buildShots2, BRIDGE_MIN_GAP, BRIDGE_MAX_LENGTH, buildBridgeShots, compileTemperaProgram, findTemperaParagraphIndexAtTime;
+    var clamp15, median3, resolveTemperaParagraphGapThreshold, PUNCTUATION_ONLY2, metadataChanged3, buildTemperaSegments, splitOversizedDraft3, classifyParagraph3, isRenderableSegment, SINGLE_HAN, SINGLE_HAN_GLUE_MAX_SECONDS, isSingleHanWord, buildShotChunks, buildCameraKeys, buildDecorFragments, buildDecorWatermark, buildDecorSpec, resolveFlowAngle, buildShots2, BRIDGE_MIN_GAP, BRIDGE_MAX_LENGTH, buildBridgeShots, compileTemperaProgram, findTemperaParagraphIndexAtTime;
     var init_temperaProgram = __esm({
       "folia/src/components/visualizer/tempera/temperaProgram.ts"() {
         init_graphemeTiming();
@@ -94490,7 +93223,7 @@ function __mpStylesBundle() {
         init_temperaRandom();
         init_wordSegmentation();
         init_types5();
-        clamp16 = (value, min, max) => Math.min(max, Math.max(min, value));
+        clamp15 = (value, min, max) => Math.min(max, Math.max(min, value));
         median3 = (values) => {
           if (values.length === 0) return 0.5;
           const sorted = [...values].sort((a4, b4) => a4 - b4);
@@ -94499,7 +93232,7 @@ function __mpStylesBundle() {
         };
         resolveTemperaParagraphGapThreshold = (lines) => {
           const gaps = lines.slice(1).map((line2, index) => line2.startTime - Math.min(getLineRenderEndTime(lines[index]), line2.startTime)).filter((gap) => gap > 0);
-          return clamp16(median3(gaps) * 2.5, 1.25, 3.5);
+          return clamp15(median3(gaps) * 2.5, 1.25, 3.5);
         };
         PUNCTUATION_ONLY2 = /^[\s\p{P}\p{S}]+$/u;
         metadataChanged3 = (previous, next) => previous.blockIndex !== void 0 && next.blockIndex !== void 0 && previous.blockIndex !== next.blockIndex || previous.songPart !== void 0 && next.songPart !== void 0 && previous.songPart !== next.songPart;
@@ -94656,10 +93389,10 @@ function __mpStylesBundle() {
             }
           };
         };
-        buildDecorFragments = (pool, count2, seed) => {
+        buildDecorFragments = (pool, count, seed) => {
           const chars = Array.from(pool).filter((char) => char.trim().length > 0 && !PUNCTUATION_ONLY2.test(char));
-          if (chars.length === 0 || count2 <= 0) return [];
-          return Array.from({ length: count2 }, (_4, index) => {
+          if (chars.length === 0 || count <= 0) return [];
+          return Array.from({ length: count }, (_4, index) => {
             const char = chars[Math.floor(visualizerHash01(seed, index, 13) * chars.length) % chars.length];
             const onLeft = visualizerHash01(seed, index, 29) > 0.5;
             const edge = 0.03 + visualizerHash01(seed, index, 41) * 0.13;
@@ -94768,12 +93501,12 @@ function __mpStylesBundle() {
         buildBridgeShots = (paragraphKind, paragraphIndex, seed, fragmentPool, gapStart, gapEnd, previousKind, previousMotif, previousFlow) => {
           const gap = gapEnd - gapStart;
           if (gap < BRIDGE_MIN_GAP) return [];
-          const count2 = Math.min(3, Math.max(1, Math.ceil(gap / BRIDGE_MAX_LENGTH)));
-          const step = gap / count2;
+          const count = Math.min(3, Math.max(1, Math.ceil(gap / BRIDGE_MAX_LENGTH)));
+          const step = gap / count;
           let lastKind = previousKind;
           let lastMotif = previousMotif;
           let lastFlow = previousFlow;
-          return Array.from({ length: count2 }, (_4, index) => {
+          return Array.from({ length: count }, (_4, index) => {
             const shotKind = chooseWithoutRepeat2(
               resolveTemperaShotCandidates(["quiet", "neutral"]),
               `${seed}:${paragraphIndex}:bridge${index}`,
@@ -94912,6 +93645,300 @@ function __mpStylesBundle() {
       }
     });
   
+    // folia/src/components/visualizer/tempera/temperaMotionEasing.ts
+    var clamp0110, cubicCoordinate2, resolveCubicBezier2, easeTemperaEnter, easeTemperaInOut, easeTemperaSoftBack;
+    var init_temperaMotionEasing = __esm({
+      "folia/src/components/visualizer/tempera/temperaMotionEasing.ts"() {
+        clamp0110 = (value) => Math.min(1, Math.max(0, value));
+        cubicCoordinate2 = (point1, point2, time) => {
+          const inverse = 1 - time;
+          return 3 * inverse * inverse * time * point1 + 3 * inverse * time * time * point2 + time * time * time;
+        };
+        resolveCubicBezier2 = (x13, y12, x22, y22, value) => {
+          const target = clamp0110(value);
+          if (target === 0 || target === 1) return target;
+          let low = 0;
+          let high = 1;
+          let parameter = target;
+          for (let iteration = 0; iteration < 12; iteration += 1) {
+            const x4 = cubicCoordinate2(x13, x22, parameter);
+            if (x4 < target) low = parameter;
+            else high = parameter;
+            parameter = (low + high) / 2;
+          }
+          return cubicCoordinate2(y12, y22, parameter);
+        };
+        easeTemperaEnter = (value) => resolveCubicBezier2(0.22, 1, 0.36, 1, value);
+        easeTemperaInOut = (value) => resolveCubicBezier2(0.62, 0, 0.32, 1, value);
+        easeTemperaSoftBack = (value) => {
+          const t4 = clamp0110(value);
+          const c4 = 1.42;
+          return 1 + (c4 + 1) * Math.pow(t4 - 1, 3) + c4 * Math.pow(t4 - 1, 2);
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/tempera/temperaEnterStyles.ts
+    var TEMPERA_ENTER_STYLES, directional, resolveTemperaEnterFrame;
+    var init_temperaEnterStyles = __esm({
+      "folia/src/components/visualizer/tempera/temperaEnterStyles.ts"() {
+        init_temperaMotionEasing();
+        TEMPERA_ENTER_STYLES = [
+          "slide",
+          "from-left",
+          "from-right",
+          "from-above",
+          "from-below",
+          "swing",
+          "stamp"
+        ];
+        directional = (input, travel, uniform, dirX, dirY, rotationScale) => {
+          const magnitude = Math.hypot(input.enterX, input.enterY);
+          const length = Math.hypot(dirX, dirY) || 1;
+          return {
+            x: dirX / length * magnitude * travel,
+            y: dirY / length * magnitude * travel,
+            rotation: input.enterRotation * rotationScale * travel,
+            scaleX: uniform,
+            scaleY: uniform,
+            echo: travel
+          };
+        };
+        resolveTemperaEnterFrame = (style, input, travel, linear2) => {
+          const settle2 = easeTemperaSoftBack(linear2);
+          const uniform = input.enterScale + (1 - input.enterScale) * settle2;
+          switch (style) {
+            case "from-left":
+              return directional(input, travel, uniform, -1, 0.12, 0.4);
+            case "from-right":
+              return directional(input, travel, uniform, 1, -0.12, 0.4);
+            case "from-above":
+              return directional(input, travel, uniform, 0.12, -1, 0.4);
+            case "from-below":
+              return directional(input, travel, uniform, -0.12, 1, 0.4);
+            case "swing":
+              return {
+                x: input.enterX * 0.6 * travel,
+                y: input.enterY * 0.6 * travel,
+                rotation: (input.enterRotation + Math.sign(input.enterRotation || 1) * 0.95) * travel,
+                scaleX: uniform,
+                scaleY: uniform,
+                echo: travel * 0.8
+              };
+            case "stamp":
+              return {
+                x: 0,
+                y: 0,
+                rotation: input.enterRotation * 0.6 * travel,
+                scaleX: 1 + travel * 0.7,
+                scaleY: 1 + travel * 0.7,
+                echo: 0
+              };
+            case "slide":
+            default:
+              return {
+                x: input.enterX * travel,
+                y: input.enterY * travel,
+                rotation: input.enterRotation * travel,
+                scaleX: uniform,
+                scaleY: uniform,
+                echo: travel
+              };
+          }
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/tempera/temperaMotion.ts
+    var CURRENT_EMPHASIS, EMPHASIS_DECAY, ECHO_ALPHA, MAX_REVEAL_WINDOW, RELEASE_TRACKING, resolveTemperaGlyphMotion, resolveShotPacedDuration;
+    var init_temperaMotion = __esm({
+      "folia/src/components/visualizer/tempera/temperaMotion.ts"() {
+        init_temperaMotionEasing();
+        init_temperaEnterStyles();
+        CURRENT_EMPHASIS = 0.05;
+        EMPHASIS_DECAY = 0.26;
+        ECHO_ALPHA = 0.5;
+        MAX_REVEAL_WINDOW = 1.35;
+        RELEASE_TRACKING = 0.055;
+        resolveTemperaGlyphMotion = (glyph, time, motion2) => {
+          const window2 = Math.max(glyph.settleTime - glyph.startTime, 0.08);
+          const linear2 = clamp0110((time - glyph.startTime) / window2);
+          const travel = 1 - easeTemperaEnter(linear2);
+          const entrance = resolveTemperaEnterFrame(glyph.enterStyle, glyph, travel, linear2);
+          const reveal = clamp0110((time - glyph.startTime) / Math.min(window2, MAX_REVEAL_WINDOW));
+          const alpha = easeTemperaInOut(clamp0110(reveal * 2.4));
+          const sungWindow = glyph.endTime - glyph.startTime;
+          const attack = Math.min(0.12, sungWindow * 0.5);
+          const emphasis = sungWindow <= 0 ? 0 : easeTemperaInOut(clamp0110((time - glyph.startTime) / Math.max(attack, 0.02))) * (1 - easeTemperaInOut(clamp0110((time - glyph.endTime) / EMPHASIS_DECAY)));
+          const releaseStart = Math.max(glyph.endTime, glyph.settleTime);
+          const release = easeTemperaInOut(clamp0110(
+            (time - releaseStart) / Math.max(glyph.releaseTime - releaseStart, 1e-3)
+          ));
+          const spread = release * clamp0110(motion2) * RELEASE_TRACKING;
+          const driftX = glyph.trackingX * spread;
+          const driftY = glyph.trackingY * spread;
+          const amount = clamp0110(motion2);
+          const swell = emphasis * CURRENT_EMPHASIS * amount;
+          return {
+            visible: time >= glyph.startTime,
+            alpha,
+            x: entrance.x * motion2 + driftX,
+            y: entrance.y * motion2 + driftY,
+            rotation: glyph.rotation + entrance.rotation * motion2,
+            scaleX: entrance.scaleX + (1 - entrance.scaleX) * (1 - amount) + swell,
+            scaleY: entrance.scaleY + (1 - entrance.scaleY) * (1 - amount) + swell,
+            echoX: entrance.x * motion2,
+            echoY: entrance.y * motion2,
+            echoAlpha: entrance.echo * (1 - easeTemperaEnter(reveal)) * ECHO_ALPHA * amount
+          };
+        };
+        resolveShotPacedDuration = (shotDuration, fraction, minSeconds, maxSeconds) => Math.min(maxSeconds, Math.max(minSeconds, shotDuration * fraction));
+      }
+    });
+  
+    // folia/src/components/visualizer/tempera/temperaPalette.ts
+    var TEMPERA_TONE_STOPS, luminanceOf, toGray, grayLevel, MIN_INK_CONTRAST, ensureInkContrast, matchLuminance, buildToneLadder, buildGradientRamp, enforceReadable, THEME_HUE_MIX, blendCoverWithTheme, buildTextGradient, resolveTemperaPalette;
+    var init_temperaPalette = __esm({
+      "folia/src/components/visualizer/tempera/temperaPalette.ts"() {
+        init_colorMix();
+        TEMPERA_TONE_STOPS = [0.12, 0.3, 0.52, 0.72];
+        luminanceOf = (color) => {
+          const channels = parseColorChannels(color);
+          if (!channels) return 128;
+          return channels.r * 0.2126 + channels.g * 0.7152 + channels.b * 0.0722;
+        };
+        toGray = (color, fallback) => {
+          const channels = parseColorChannels(color);
+          if (!channels) return fallback;
+          const luminance2 = Math.round(channels.r * 0.2126 + channels.g * 0.7152 + channels.b * 0.0722);
+          return `rgb(${luminance2}, ${luminance2}, ${luminance2})`;
+        };
+        grayLevel = (color) => parseColorChannels(color)?.r ?? 128;
+        MIN_INK_CONTRAST = 96;
+        ensureInkContrast = (paper, ink) => {
+          if (Math.abs(luminanceOf(ink) - luminanceOf(paper)) >= MIN_INK_CONTRAST) return ink;
+          const target = luminanceOf(paper) < 128 ? "#f4f4f2" : "#141414";
+          const tinted2 = mixColors(target, ink, 0.14);
+          return Math.abs(luminanceOf(tinted2) - luminanceOf(paper)) >= MIN_INK_CONTRAST ? tinted2 : target;
+        };
+        matchLuminance = (color, target) => {
+          const channels = parseColorChannels(color);
+          if (!channels) return target;
+          const current = luminanceOf(color);
+          const wanted = luminanceOf(target);
+          if (current <= 0.5) return target;
+          const gain = wanted / current;
+          const scaled2 = {
+            r: Math.round(Math.min(255, channels.r * gain)),
+            g: Math.round(Math.min(255, channels.g * gain)),
+            b: Math.round(Math.min(255, channels.b * gain))
+          };
+          if (Math.abs(luminanceOf(`rgb(${scaled2.r}, ${scaled2.g}, ${scaled2.b})`) - wanted) > 1.5) return target;
+          return `rgb(${scaled2.r}, ${scaled2.g}, ${scaled2.b})`;
+        };
+        buildToneLadder = (paper, ink, tintA, tintB) => {
+          const step = (index, tint) => {
+            const base = mixColors(paper, ink, TEMPERA_TONE_STOPS[index]);
+            return tint ? matchLuminance(mixColors(base, tint, 0.3), base) : base;
+          };
+          return {
+            tone1: step(0, tintA),
+            tone2: step(1, tintB),
+            tone3: step(2, tintA),
+            tone4: step(3)
+          };
+        };
+        buildGradientRamp = (paper, ink, sources) => {
+          const usable = sources.map((color) => color.trim()).filter(Boolean);
+          const ranked = [...usable].sort((a4, b4) => luminanceOf(a4) - luminanceOf(b4));
+          const towardInk = luminanceOf(ink) < luminanceOf(paper);
+          const ordered = towardInk ? ranked.reverse() : ranked;
+          return TEMPERA_TONE_STOPS.map((stop, index) => {
+            const rung = mixColors(paper, ink, stop);
+            const hue = ordered[index % Math.max(ordered.length, 1)];
+            return hue ? matchLuminance(mixColors(rung, hue, 0.78), rung) : rung;
+          });
+        };
+        enforceReadable = (paper, color) => {
+          const paperLuminance = luminanceOf(paper);
+          if (Math.abs(luminanceOf(color) - paperLuminance) >= 88) return color;
+          const away = paperLuminance < 128 ? "#ffffff" : "#101010";
+          for (let step = 1; step <= 5; step += 1) {
+            const pushed = mixColors(color, away, step * 0.16);
+            if (Math.abs(luminanceOf(pushed) - paperLuminance) >= 88) return pushed;
+          }
+          return mixColors(color, away, 0.8);
+        };
+        THEME_HUE_MIX = 0.32;
+        blendCoverWithTheme = (cover, themeHues) => cover.slice(0, 4).map((color, index) => mixColors(color, themeHues[index % themeHues.length], THEME_HUE_MIX));
+        buildTextGradient = (paper, sources) => {
+          const usable = sources.map((color) => color.trim()).filter(Boolean);
+          if (usable.length === 0) return null;
+          return Array.from({ length: 4 }, (_4, index) => enforceReadable(paper, usable[index % usable.length]));
+        };
+        resolveTemperaPalette = (theme, tuning, coverColors = []) => {
+          if (tuning.colorMode === "mono") {
+            const paper2 = toGray(theme.backgroundColor, "#111111");
+            let ink2 = toGray(theme.primaryColor, "#f5f5f5");
+            if (Math.abs(grayLevel(ink2) - grayLevel(paper2)) < 96) {
+              ink2 = grayLevel(paper2) < 128 ? "#f2f2f2" : "#141414";
+            }
+            return {
+              paper: paper2,
+              ink: ink2,
+              blockA: mixColors(paper2, ink2, 0.08),
+              blockB: mixColors(paper2, ink2, 0.18),
+              blockC: mixColors(paper2, ink2, 0.34),
+              accent: mixColors(paper2, ink2, 0.85),
+              line: colorWithAlpha(mixColors(paper2, ink2, 0.55), 0.55),
+              shadow: colorWithAlpha(mixColors(paper2, ink2, 0.75), 0.35),
+              ...buildToneLadder(paper2, ink2),
+              gradient: null,
+              textGradient: null
+            };
+          }
+          const paper = theme.backgroundColor;
+          const ink = ensureInkContrast(paper, theme.primaryColor);
+          if (tuning.colorMode === "gradient") {
+            const themeHues = [theme.accentColor, theme.secondaryColor, theme.primaryColor, ink];
+            const hues = coverColors.length >= 2 ? blendCoverWithTheme(coverColors, themeHues) : themeHues;
+            const ramp = buildGradientRamp(paper, ink, hues);
+            return {
+              paper,
+              ink,
+              blockA: ramp[0],
+              blockB: ramp[1],
+              blockC: ramp[2],
+              accent: theme.accentColor,
+              line: colorWithAlpha(mixColors(paper, ink, 0.6), 0.5),
+              shadow: colorWithAlpha(mixColors(paper, ink, 0.8), 0.32),
+              tone1: ramp[0],
+              tone2: ramp[1],
+              tone3: ramp[2],
+              tone4: ramp[3],
+              gradient: ramp,
+              textGradient: buildTextGradient(paper, hues)
+            };
+          }
+          return {
+            paper,
+            ink,
+            blockA: mixColors(paper, theme.accentColor, 0.55),
+            blockB: mixColors(paper, theme.secondaryColor, 0.6),
+            blockC: mixColors(paper, ink, 0.78),
+            accent: theme.accentColor,
+            line: colorWithAlpha(mixColors(paper, ink, 0.6), 0.5),
+            shadow: colorWithAlpha(mixColors(paper, ink, 0.8), 0.32),
+            // duo keeps the same brightness ladder but tints the mid steps with the theme hues,
+            // so a screentone composition reads identically in both color modes.
+            ...buildToneLadder(paper, ink, theme.accentColor, theme.secondaryColor),
+            gradient: null,
+            textGradient: null
+          };
+        };
+      }
+    });
+  
     // folia/src/components/visualizer/tempera/temperaHatch.ts
     var TAU9, MAX_HATCH_LINES, buildHatchSpec, rectPolygon, circlePolygon, diamondPolygon, clipToConvex, buildHatchLines, buildScribblePath, buildWavyPath, buildMarkRow, buildCrossRow, buildDotRow, buildDotGrid, buildCrossingLines;
     var init_temperaHatch = __esm({
@@ -94939,9 +93966,9 @@ function __mpStylesBundle() {
         ];
         circlePolygon = (cx2, cy2, radius, segments = 28) => {
           const points = [];
-          const count2 = Math.max(6, Math.round(segments));
-          for (let index = 0; index < count2; index += 1) {
-            const angle = index / count2 * TAU9;
+          const count = Math.max(6, Math.round(segments));
+          for (let index = 0; index < count; index += 1) {
+            const angle = index / count * TAU9;
             points.push(cx2 + Math.cos(angle) * radius, cy2 + Math.sin(angle) * radius);
           }
           return points;
@@ -94957,22 +93984,22 @@ function __mpStylesBundle() {
           cy2
         ];
         clipToConvex = (polygon, ax2, ay2, dx2, dy2, span3) => {
-          const count2 = polygon.length / 2;
+          const count = polygon.length / 2;
           let cx2 = 0;
           let cy2 = 0;
-          for (let index = 0; index < count2; index += 1) {
+          for (let index = 0; index < count; index += 1) {
             cx2 += polygon[index * 2];
             cy2 += polygon[index * 2 + 1];
           }
-          cx2 /= count2;
-          cy2 /= count2;
+          cx2 /= count;
+          cy2 /= count;
           let tMin = -span3;
           let tMax = span3;
-          for (let index = 0; index < count2; index += 1) {
+          for (let index = 0; index < count; index += 1) {
             const x03 = polygon[index * 2];
             const y02 = polygon[index * 2 + 1];
-            const x13 = polygon[(index + 1) % count2 * 2];
-            const y12 = polygon[(index + 1) % count2 * 2 + 1];
+            const x13 = polygon[(index + 1) % count * 2];
+            const y12 = polygon[(index + 1) % count * 2 + 1];
             let nx2 = y12 - y02;
             let ny2 = -(x13 - x03);
             if (nx2 * (cx2 - x03) + ny2 * (cy2 - y02) > 0) {
@@ -95075,9 +94102,9 @@ function __mpStylesBundle() {
           }
           return points;
         };
-        buildMarkRow = (seed, salt, x4, y4, count2, spacing, size, angle) => {
+        buildMarkRow = (seed, salt, x4, y4, count, spacing, size, angle) => {
           const marks = [];
-          const total = Math.max(0, Math.round(count2));
+          const total = Math.max(0, Math.round(count));
           const dx2 = Math.cos(angle);
           const dy2 = Math.sin(angle);
           for (let index = 0; index < total; index += 1) {
@@ -95092,8 +94119,8 @@ function __mpStylesBundle() {
           }
           return marks;
         };
-        buildCrossRow = (seed, salt, x4, y4, count2, spacing, size = 9, angle = 0) => buildMarkRow(seed, salt, x4, y4, count2, spacing, size, angle);
-        buildDotRow = (seed, salt, x4, y4, count2, spacing, size = 4, angle = Math.PI / 2) => buildMarkRow(seed, salt, x4, y4, count2, spacing, size, angle);
+        buildCrossRow = (seed, salt, x4, y4, count, spacing, size = 9, angle = 0) => buildMarkRow(seed, salt, x4, y4, count, spacing, size, angle);
+        buildDotRow = (seed, salt, x4, y4, count, spacing, size = 4, angle = Math.PI / 2) => buildMarkRow(seed, salt, x4, y4, count, spacing, size, angle);
         buildDotGrid = (width, height, spacing, size = 1.6) => {
           const marks = [];
           if (spacing <= 0 || width <= 0 || height <= 0) return marks;
@@ -95111,8 +94138,8 @@ function __mpStylesBundle() {
           }
           return marks;
         };
-        buildCrossingLines = (seed, salt, width, height, count2) => {
-          const total = Math.min(3, Math.max(0, Math.round(count2)));
+        buildCrossingLines = (seed, salt, width, height, count) => {
+          const total = Math.min(3, Math.max(0, Math.round(count)));
           const lines = [];
           for (let index = 0; index < total; index += 1) {
             const anchorY = height * (0.18 + visualizerHash01(seed, index, salt) * 0.64);
@@ -95490,9 +94517,9 @@ function __mpStylesBundle() {
           const slabWidth = width * 0.46;
           const left = fromLeft ? -bleed : width - slabWidth;
           ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
-          const count2 = 9;
-          const sliver = (height + bleed * 2) / count2;
-          for (let index = 0; index < count2; index += 1) {
+          const count = 9;
+          const sliver = (height + bleed * 2) / count;
+          for (let index = 0; index < count; index += 1) {
             if (index % 2 === 1) continue;
             ctx2.add(drawPolygonFill(
               ctx2.pixi,
@@ -96121,8 +95148,8 @@ function __mpStylesBundle() {
         };
         rippleLines = (ctx2) => {
           const { width, height, palette, bleed } = ctx2;
-          const count2 = 7;
-          for (let index = 0; index < count2; index += 1) {
+          const count = 7;
+          for (let index = 0; index < count; index += 1) {
             const y4 = height * (0.16 + index * 0.11);
             const amplitude = height * (6e-3 + index * 4e-3);
             ctx2.add(drawPolyline(
@@ -96331,10 +95358,10 @@ function __mpStylesBundle() {
         init_temperaRandom();
         TAU10 = Math.PI * 2;
         ellipsePolygon = (cx2, cy2, rx2, ry2, segments = 32) => {
-          const count2 = Math.max(8, Math.round(segments));
+          const count = Math.max(8, Math.round(segments));
           const points = [];
-          for (let index = 0; index < count2; index += 1) {
-            const angle = index / count2 * TAU10;
+          for (let index = 0; index < count; index += 1) {
+            const angle = index / count * TAU10;
             points.push(cx2 + Math.cos(angle) * rx2, cy2 + Math.sin(angle) * ry2);
           }
           return points;
@@ -96369,25 +95396,25 @@ function __mpStylesBundle() {
           return points;
         };
         lobedPolygon = (cx2, cy2, rx2, ry2, lobes, amplitude, segments = 96) => {
-          const count2 = Math.max(24, Math.round(segments));
+          const count = Math.max(24, Math.round(segments));
           const petals = Math.max(1, Math.round(lobes));
           const swell = Math.max(0, amplitude);
           const points = [];
-          for (let index = 0; index < count2; index += 1) {
-            const angle = index / count2 * TAU10;
+          for (let index = 0; index < count; index += 1) {
+            const angle = index / count * TAU10;
             const scale = (1 + Math.cos(angle * petals) * swell) / (1 + swell);
             points.push(cx2 + Math.cos(angle) * rx2 * scale, cy2 + Math.sin(angle) * ry2 * scale);
           }
           return points;
         };
         scallopBandPolygon = (x03, x13, flatY, baseY, bumps, segmentsPerBump = 10) => {
-          const count2 = Math.max(1, Math.round(bumps));
+          const count = Math.max(1, Math.round(bumps));
           const steps = Math.max(3, Math.round(segmentsPerBump));
-          const span3 = (x13 - x03) / count2;
+          const span3 = (x13 - x03) / count;
           const radius = Math.abs(span3) / 2;
           const direction = baseY >= flatY ? 1 : -1;
           const points = [x03, flatY, x13, flatY];
-          for (let bump = count2 - 1; bump >= 0; bump -= 1) {
+          for (let bump = count - 1; bump >= 0; bump -= 1) {
             const cx2 = x03 + span3 * (bump + 0.5);
             for (let step = 0; step <= steps; step += 1) {
               const angle = step / steps * Math.PI;
@@ -96397,14 +95424,14 @@ function __mpStylesBundle() {
           return points;
         };
         heartPolygon = (cx2, cy2, rx2, ry2, segments = 64) => {
-          const count2 = Math.max(16, Math.round(segments));
+          const count = Math.max(16, Math.round(segments));
           const raw = [];
           let minX = Number.POSITIVE_INFINITY;
           let maxX = Number.NEGATIVE_INFINITY;
           let minY = Number.POSITIVE_INFINITY;
           let maxY = Number.NEGATIVE_INFINITY;
-          for (let index = 0; index < count2; index += 1) {
-            const t4 = index / count2 * TAU10;
+          for (let index = 0; index < count; index += 1) {
+            const t4 = index / count * TAU10;
             const x4 = Math.sin(t4) ** 3 * 16;
             const y4 = -(13 * Math.cos(t4) - 5 * Math.cos(2 * t4) - 2 * Math.cos(3 * t4) - Math.cos(4 * t4));
             raw.push(x4, y4);
@@ -96450,12 +95477,12 @@ function __mpStylesBundle() {
           return polygon;
         };
         arcRibbonPolygon = (x03, x13, y4, thickness, sag, steps = 28) => {
-          const count2 = Math.max(4, Math.round(steps));
+          const count = Math.max(4, Math.round(steps));
           const half = thickness / 2;
           const top = [];
           const bottom = [];
-          for (let index = 0; index <= count2; index += 1) {
-            const progress = index / count2;
+          for (let index = 0; index <= count; index += 1) {
+            const progress = index / count;
             const x4 = x03 + (x13 - x03) * progress;
             const centre = y4 + Math.sin(progress * Math.PI) * sag;
             top.push(x4, centre - half);
@@ -96467,8 +95494,8 @@ function __mpStylesBundle() {
           }
           return points;
         };
-        buildDiscField = (seed, salt, width, height, count2, radius) => {
-          const total = Math.max(0, Math.round(count2));
+        buildDiscField = (seed, salt, width, height, count, radius) => {
+          const total = Math.max(0, Math.round(count));
           if (total === 0 || width <= 0 || height <= 0) return [];
           const columns = Math.max(1, Math.round(Math.sqrt(total * (width / height))));
           const rows = Math.max(1, Math.ceil(total / columns));
@@ -97458,9 +96485,9 @@ function __mpStylesBundle() {
             grow: true
           });
         };
-        addSurveyLines = (ctx2, count2 = 3, salt = 211) => {
+        addSurveyLines = (ctx2, count = 3, salt = 211) => {
           const { width, height, bleed } = ctx2;
-          const lines = Array.from({ length: Math.max(1, count2) }, (_4, index) => {
+          const lines = Array.from({ length: Math.max(1, count) }, (_4, index) => {
             const anchor = height * (0.16 + (index * 0.31 + ctx2.seed % 7 * 0.04) % 0.7);
             const lean = height * (index % 2 === 0 ? 0.22 : -0.16);
             return {
@@ -98188,7 +97215,7 @@ function __mpStylesBundle() {
           const updateTime = (time, shotStart, shotEnd, lyricEnd) => {
             const duration = Math.max(shotEnd - shotStart, 0.2);
             const paceDuration = Math.max((lyricEnd ?? shotEnd) - shotStart, 0.2);
-            const progress = clamp0111((time - shotStart) / duration);
+            const progress = clamp0110((time - shotStart) / duration);
             const creep = easeTemperaInOut(progress) * carry * 0.35;
             resolveSchedule(paceDuration);
             for (let index = 0; index < items.length; index += 1) {
@@ -98229,17 +97256,17 @@ function __mpStylesBundle() {
           measureCache2.set(key, width);
         };
         createTemperaMeasureContext = (fontFamily, fontWeight) => ({ cache: measureCache2, fontFamily, fontWeight });
-        measureText3 = (ctx2, text2, fontSize) => {
+        measureText3 = (ctx2, text, fontSize) => {
           const fontSpec2 = `${ctx2.fontWeight} ${fontSize}px ${ctx2.fontFamily}`;
-          const key = `${fontSpec2}|${text2}`;
+          const key = `${fontSpec2}|${text}`;
           const cached = readMeasureCache(key);
           if (cached !== void 0) return cached;
           let measured;
           try {
-            const layout = layoutWithLines(prepareWithSegments(text2, fontSpec2), 99999, fontSize * 1.2);
-            measured = layout.lines[0]?.width ?? text2.length * fontSize * 0.6;
+            const layout = layoutWithLines(prepareWithSegments(text, fontSpec2), 99999, fontSize * 1.2);
+            measured = layout.lines[0]?.width ?? text.length * fontSize * 0.6;
           } catch {
-            measured = text2.length * fontSize * 0.6;
+            measured = text.length * fontSize * 0.6;
           }
           const width = Math.max(fontSize * 0.08, measured);
           writeMeasureCache(key, width);
@@ -98767,6 +97794,120 @@ function __mpStylesBundle() {
       }
     });
   
+    // folia/src/components/visualizer/tempera/temperaImageLayer.ts
+    var ALIGN_BANDS, VERTICAL_ALIGN_BANDS, resolveTemperaImagePlacement, resolveTemperaShotImage, buildTemperaImageLayer;
+    var init_temperaImageLayer = __esm({
+      "folia/src/components/visualizer/tempera/temperaImageLayer.ts"() {
+        init_temperaMotion();
+        init_temperaRandom();
+        ALIGN_BANDS = {
+          left: { from: 0.14, to: 0.32 },
+          center: { from: 0.4, to: 0.6 },
+          right: { from: 0.68, to: 0.86 },
+          free: { from: 0.12, to: 0.88 }
+        };
+        VERTICAL_ALIGN_BANDS = {
+          top: { from: 0.14, to: 0.32 },
+          center: { from: 0.4, to: 0.6 },
+          bottom: { from: 0.68, to: 0.86 },
+          free: { from: 0.12, to: 0.88 }
+        };
+        resolveTemperaImagePlacement = (image, seed) => {
+          const horizontalBand = ALIGN_BANDS[image.align] ?? ALIGN_BANDS.free;
+          const verticalBand = VERTICAL_ALIGN_BANDS[image.verticalAlign] ?? VERTICAL_ALIGN_BANDS.bottom;
+          return {
+            x: horizontalBand.from + (horizontalBand.to - horizontalBand.from) * visualizerHash01(seed, 1, 251),
+            y: verticalBand.from + (verticalBand.to - verticalBand.from) * visualizerHash01(seed, 2, 257),
+            scale: image.scale * (0.9 + visualizerHash01(seed, 3, 263) * 0.2),
+            rotation: (visualizerHash01(seed, 4, 269) - 0.5) * 0.08,
+            opacity: image.opacity,
+            flip: visualizerHash01(seed, 5, 271) > 0.5
+          };
+        };
+        resolveTemperaShotImage = (pool, frequency, seed, previousId) => {
+          if (pool.length === 0) return null;
+          if (visualizerHash01(seed, 6, 277) >= clamp0110(frequency)) return null;
+          const start = Math.floor(visualizerHash01(seed, 7, 281) * pool.length) % pool.length;
+          for (let offset = 0; offset < pool.length; offset += 1) {
+            const candidate = pool[(start + offset) % pool.length];
+            if (candidate.id !== previousId) return candidate;
+          }
+          return pool[start];
+        };
+        buildTemperaImageLayer = (pixi, options) => {
+          const back = new pixi.Container();
+          const front = new pixi.Container();
+          const flowX = Math.cos(options.flowAngle);
+          const flowY = Math.sin(options.flowAngle);
+          const carry = Math.max(options.width, options.height) * 0.09;
+          const chosen = resolveTemperaShotImage(options.pool, options.frequency, options.seed, options.previousId);
+          const texture = chosen ? options.textures.get(chosen.id) : void 0;
+          if (!chosen || !texture) {
+            return {
+              back,
+              front,
+              updateTime: () => void 0,
+              applyPool: () => void 0,
+              chosenId: chosen?.id ?? null
+            };
+          }
+          const sprite = new pixi.Sprite(texture);
+          sprite.anchor.set(0.5);
+          (options.depth === "front" ? front : back).addChild(sprite);
+          const creepScale = 0.6 + visualizerHash01(options.seed, 8, 283) * 0.8;
+          let baseX = 0;
+          let baseY = 0;
+          let baseAlpha = 1;
+          const place = (image) => {
+            const placement = resolveTemperaImagePlacement(image, options.seed);
+            const uniform = texture.height > 0 ? options.height * placement.scale / texture.height : 1;
+            sprite.rotation = placement.rotation;
+            baseX = placement.x * options.width;
+            baseY = placement.y * options.height;
+            baseAlpha = placement.opacity;
+            return { uniform, flip: placement.flip };
+          };
+          const blurRadius = options.depth === "front" ? options.blur.front : options.blur.back;
+          let baked = null;
+          let bakedKey = "";
+          const placeAndBake = (image) => {
+            const baker = options.blur.baker;
+            const { uniform, flip } = place(image);
+            const key = `${uniform}|${flip}|${blurRadius}`;
+            if (baker && baked && key === bakedKey) return;
+            sprite.texture = texture;
+            sprite.anchor.set(0.5);
+            sprite.scale.set(uniform * (flip ? -1 : 1), uniform);
+            if (!baker) return;
+            const previous = baked;
+            baked = baker.bake(sprite, blurRadius);
+            bakedKey = key;
+            sprite.texture = baked.texture;
+            sprite.anchor.set(baked.anchorX, baked.anchorY);
+            sprite.scale.set(1, 1);
+            if (previous) baker.release(previous);
+          };
+          placeAndBake(chosen);
+          sprite.position.set(baseX, baseY);
+          const applyPool = (pool) => {
+            const next = pool.find((image) => image.id === chosen.id);
+            if (next) placeAndBake(next);
+          };
+          const updateTime = (time, shotStart, shotEnd, lyricEnd) => {
+            const duration = Math.max(shotEnd - shotStart, 0.2);
+            const paceDuration = Math.max((lyricEnd ?? shotEnd) - shotStart, 0.2);
+            const progress = clamp0110((time - shotStart) / duration);
+            const creep = easeTemperaInOut(progress) * carry * 0.35 * creepScale;
+            const enter = easeTemperaEnter((time - shotStart - paceDuration * 0.1) / (paceDuration * 0.5));
+            sprite.alpha = baseAlpha * enter;
+            sprite.visible = enter > 1e-3;
+            sprite.position.set(baseX + flowX * creep, baseY + flowY * creep);
+          };
+          return { back, front, updateTime, applyPool, chosenId: chosen.id };
+        };
+      }
+    });
+  
     // folia/src/components/visualizer/tempera/temperaDepth.ts
     var BACK_PARALLAX, FRONT_PARALLAX, TEMPERA_BACK_BLUR, TEMPERA_FRONT_BLUR, BAKE_RESOLUTION_SHARE, BAKE_HALF_RESOLUTION_MIN_BLUR, renderBlurred, createTemperaBlurBaker, replaceWithBlurred, buildTemperaDepth, applyTemperaParallax;
     var init_temperaDepth = __esm({
@@ -98975,9 +98116,9 @@ function __mpStylesBundle() {
           const subtitle = [metadata.artist, metadata.album].filter(Boolean).join(" - ");
           const titleLayer = new Container();
           const titleSize = Math.max(26, Math.min(width, height) * 0.085 * options.lyricsFontScale);
-          const buildLine = (text2, size, offsetY, alpha) => {
+          const buildLine = (text, size, offsetY, alpha) => {
             const node2 = new Text({
-              text: text2,
+              text,
               style: new TextStyle({
                 fontFamily,
                 fontWeight,
@@ -99247,8 +98388,8 @@ function __mpStylesBundle() {
             try {
               const image = new Image();
               image.decoding = "async";
-              await new Promise((resolve2, reject) => {
-                image.onload = () => resolve2();
+              await new Promise((resolve, reject) => {
+                image.onload = () => resolve();
                 image.onerror = () => reject(new Error("Tempera layer image failed to decode"));
                 image.src = url;
               });
@@ -99386,7 +98527,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/tempera/temperaInkFlash.ts
-    var TEX_W, TEX_H, CELLS_X2, CELLS_Y, TEXTURE_COUNT, INK_ROWS_PER_SLOT, INK_SLOT_TIMEOUT_MS, INK_FALLBACK_SLOT_MS, HIT_FLOOR, HIT_GAP, FLASH_HOLD, FLASH_FALL, FLASH_ATTACK, FLASH_ALPHA, STAIN_ALPHA, INK_THRESHOLD, STAIN_LIFT, clamp0112, mix5, seededRandom2, tileableNoise, tileableFbm, startInkCanvas, fillInkRows, finishInkCanvas, requestInkSlot, inkCanvases, inkCanvasJob, inkCanvasesStarted, prepareInkCanvases, flashIndexCache, resolveFlashIndices, findLastFlash, flashEnvelope2, vertex2, fragment4, MIN_VISIBLE_ALPHA, TemperaInkFlash;
+    var TEX_W, TEX_H, CELLS_X2, CELLS_Y, TEXTURE_COUNT, INK_ROWS_PER_SLOT, INK_SLOT_TIMEOUT_MS, INK_FALLBACK_SLOT_MS, HIT_FLOOR, HIT_GAP, FLASH_HOLD, FLASH_FALL, FLASH_ATTACK, FLASH_ALPHA, STAIN_ALPHA, INK_THRESHOLD, STAIN_LIFT, clamp0111, mix5, seededRandom2, tileableNoise, tileableFbm, startInkCanvas, fillInkRows, finishInkCanvas, requestInkSlot, inkCanvases, inkCanvasJob, inkCanvasesStarted, prepareInkCanvases, flashIndexCache, resolveFlashIndices, findLastFlash, flashEnvelope2, vertex2, fragment4, MIN_VISIBLE_ALPHA, TemperaInkFlash;
     var init_temperaInkFlash = __esm({
       "folia/src/components/visualizer/tempera/temperaInkFlash.ts"() {
         init_drumHits();
@@ -99407,7 +98548,7 @@ function __mpStylesBundle() {
         STAIN_ALPHA = 0.07;
         INK_THRESHOLD = 0.68;
         STAIN_LIFT = 0.9;
-        clamp0112 = (value) => Math.min(1, Math.max(0, value));
+        clamp0111 = (value) => Math.min(1, Math.max(0, value));
         mix5 = (a4, b4, k4) => a4 + (b4 - a4) * k4;
         seededRandom2 = (seed) => {
           let state = seed * 2654435761 + 12345 >>> 0 || 1;
@@ -99478,10 +98619,10 @@ function __mpStylesBundle() {
           if (!context) return canvas3;
           const image = context.createImageData(TEX_W, TEX_H);
           for (let i4 = 0; i4 < field.length; i4 += 1) {
-            const n4 = Math.round(clamp0112((field[i4] - low) / (high - low)) * 65535);
+            const n4 = Math.round(clamp0111((field[i4] - low) / (high - low)) * 65535);
             image.data[i4 * 4] = n4 >> 8;
             image.data[i4 * 4 + 1] = n4 & 255;
-            image.data[i4 * 4 + 2] = Math.round(255 * clamp0112(mottle[i4]));
+            image.data[i4 * 4 + 2] = Math.round(255 * clamp0111(mottle[i4]));
             image.data[i4 * 4 + 3] = 255;
           }
           context.putImageData(image, 0, 0);
@@ -99705,8 +98846,8 @@ function __mpStylesBundle() {
             let lift = 0;
             for (let slot = 0; slot < 2; slot += 1) {
               const layer = 2 - slot;
-              const position2 = last - slot;
-              const hitTime = position2 >= 0 ? hits.times[indices[position2]] : Number.NEGATIVE_INFINITY;
+              const position = last - slot;
+              const hitTime = position >= 0 ? hits.times[indices[position]] : Number.NEGATIVE_INFINITY;
               const envelope = flashEnvelope2(frame3.time - hitTime);
               if (envelope < 0.01) {
                 this.alphas[layer] = 0;
@@ -99719,7 +98860,7 @@ function __mpStylesBundle() {
               const scale = cover * (1 + random() * 0.15);
               const mirror2 = random() < 0.5 ? -1 : 1;
               this.placeLayer(layer, layer === 2 ? "uFlashTextureB" : "uFlashTextureA", texture, rotation, scale * mirror2, scale, random() * TEX_W * scale, random() * TEX_H * scale);
-              this.alphas[layer] = clamp0112(envelope * FLASH_ALPHA * strength);
+              this.alphas[layer] = clamp0111(envelope * FLASH_ALPHA * strength);
             }
             const stainRandom = seededRandom2(Math.max(0, frame3.paragraphIndex) * 7 + 3);
             const stainTexture = this.textures[Math.floor(stainRandom() * this.textures.length)];
@@ -99834,18 +98975,18 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/tempera/temperaCamera.ts
-    var clamp0113, easeInOut2, lerp3, resolveTemperaCameraFrame, TEMPERA_CAMERA_BREATH_MAX_OFFSET, TEMPERA_CAMERA_BREATH_MAX_SCALE, TEMPERA_CAMERA_BREATH_MAX_ROTATION, resolveTemperaCameraBreath, resolveTemperaBreathWeight;
+    var clamp0112, easeInOut, lerp3, resolveTemperaCameraFrame, TEMPERA_CAMERA_BREATH_MAX_OFFSET, TEMPERA_CAMERA_BREATH_MAX_SCALE, TEMPERA_CAMERA_BREATH_MAX_ROTATION, resolveTemperaCameraBreath, resolveTemperaBreathWeight;
     var init_temperaCamera = __esm({
       "folia/src/components/visualizer/tempera/temperaCamera.ts"() {
-        clamp0113 = (value) => Math.min(1, Math.max(0, value));
-        easeInOut2 = (value) => {
-          const t4 = clamp0113(value);
+        clamp0112 = (value) => Math.min(1, Math.max(0, value));
+        easeInOut = (value) => {
+          const t4 = clamp0112(value);
           return t4 < 0.5 ? 4 * t4 * t4 * t4 : 1 - Math.pow(-2 * t4 + 2, 3) / 2;
         };
         lerp3 = (from, to3, amount) => from + (to3 - from) * amount;
         resolveTemperaCameraFrame = (shot, progress) => {
-          const clamped = clamp0113(progress);
-          const eased = clamped * 0.5 + easeInOut2(clamped) * 0.5;
+          const clamped = clamp0112(progress);
+          const eased = clamped * 0.5 + easeInOut(clamped) * 0.5;
           const overshoot = Math.max(0, progress - 1) * 0.35;
           const amount = eased + overshoot;
           const { camera: start, cameraEnd: end } = shot;
@@ -99870,7 +99011,7 @@ function __mpStylesBundle() {
         };
         resolveTemperaBreathWeight = (time, revealDoneTime, rampDuration = 1.2) => {
           if (rampDuration <= 0) return time >= revealDoneTime ? 1 : 0;
-          return easeInOut2(clamp0113((time - revealDoneTime) / rampDuration));
+          return easeInOut(clamp0112((time - revealDoneTime) / rampDuration));
         };
       }
     });
@@ -99893,7 +99034,7 @@ function __mpStylesBundle() {
         RISE_DRIFT = 0.18;
         resolveAnimationScale = (theme) => theme.animationIntensity === "calm" ? 0.65 : theme.animationIntensity === "chaotic" ? 1.35 : 1;
         resolveShotHandoff = (view) => resolveShotPacedDuration(view.shot.endTime - view.shot.startTime, 0.3, 0.4, 1.1);
-        resolveTemperaShotExit = (view, time) => clamp0111((time - view.shot.endTime) / resolveShotHandoff(view));
+        resolveTemperaShotExit = (view, time) => clamp0110((time - view.shot.endTime) / resolveShotHandoff(view));
         updateTemperaShot = (view, time, width, height, tuning, theme, depthMix) => {
           const duration = Math.max(view.shot.endTime - view.shot.startTime, 1e-3);
           const rawProgress = (time - view.shot.startTime) / duration;
@@ -99912,12 +99053,12 @@ function __mpStylesBundle() {
           }
           const handoff = resolveShotHandoff(view);
           const span3 = Math.max(width, height);
-          const enter = easeTemperaEnter(clamp0111((time - view.shot.startTime) / (handoff * 0.8)));
+          const enter = easeTemperaEnter(clamp0110((time - view.shot.startTime) / (handoff * 0.8)));
           const exit = easeTemperaInOut(resolveTemperaShotExit(view, time));
           const travel = exit * span3 * 0.55 - (1 - enter) * span3 * 0.32;
           const [panX, panY] = PAN_DIRECTIONS[(view.idHash >>> 5) % PAN_DIRECTIONS.length];
-          const panEnter = 1 - easeTemperaEnter(clamp0111((time - view.shot.startTime) / RISE_ENTER_SECONDS));
-          const pan = (panEnter * RISE_ENTER + (0.5 - clamp0111(rawProgress)) * RISE_DRIFT) * height * camera * depthMix * tuning.depthPan;
+          const panEnter = 1 - easeTemperaEnter(clamp0110((time - view.shot.startTime) / RISE_ENTER_SECONDS));
+          const pan = (panEnter * RISE_ENTER + (0.5 - clamp0110(rawProgress)) * RISE_DRIFT) * height * camera * depthMix * tuning.depthPan;
           const cameraX = frame3.x * width * camera + Math.cos(view.shot.flowAngle) * travel - panX * pan;
           const cameraY = frame3.y * height * camera + Math.sin(view.shot.flowAngle) * travel - panY * pan;
           view.container.position.set(view.baseX + cameraX, view.baseY + cameraY);
@@ -99984,7 +99125,7 @@ function __mpStylesBundle() {
           wipeAngle: 0
         };
         resolveTemperaTransitionEffectFrame = (kind, phase, progress, flowAngle) => {
-          const linear2 = clamp0111(progress);
+          const linear2 = clamp0110(progress);
           const eased = easeTemperaInOut(linear2);
           const flowX = Math.cos(flowAngle);
           const flowY = Math.sin(flowAngle);
@@ -99998,7 +99139,7 @@ function __mpStylesBundle() {
           if (kind === "camera-pan") {
             const travel = 0.5;
             const offset = phase === "exit" ? eased * travel : -(1 - eased) * travel;
-            const alpha = phase === "exit" ? 1 - clamp0111((linear2 - 0.72) / 0.28) : clamp0111(linear2 / 0.3);
+            const alpha = phase === "exit" ? 1 - clamp0110((linear2 - 0.72) / 0.28) : clamp0110(linear2 / 0.3);
             return {
               ...IDLE_TEMPERA_TRANSITION_FRAME,
               x: flowX * offset,
@@ -100015,7 +99156,7 @@ function __mpStylesBundle() {
             x: flowX * drift,
             y: flowY * drift,
             scale: 1 + away * 0.07,
-            alpha: phase === "exit" ? 1 - clamp0111((linear2 - 0.55) / 0.45) : clamp0111(linear2 / 0.45),
+            alpha: phase === "exit" ? 1 - clamp0110((linear2 - 0.55) / 0.45) : clamp0110(linear2 / 0.45),
             blur: away * 6,
             wipeAngle: flowAngle
           };
@@ -100237,8 +99378,8 @@ function __mpStylesBundle() {
            * canvas go on the page, drawn. Returns early when the creation is cancelled meanwhile.
            */
           async install() {
-            await new Promise((resolve2) => {
-              window.setTimeout(resolve2);
+            await new Promise((resolve) => {
+              window.setTimeout(resolve);
             });
             if (this.options.signal?.aborted) return;
             this.resizeToHost();
@@ -100989,7 +100130,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/hanabi/hanabiTuning.ts
-    var MAX_BASE_RESOLUTION, resolveHanabiBaseResolution, COLOR_MODES3, RENDER_QUALITIES, normalizeHanabiTuning, HANABI_LIVE_KEYS, HANABI_OVERLAY_KEYS, requiresHanabiSceneRebuild, changedHanabiKeys, HANABI_QUALITY_PROFILES, resolveHanabiGlowResolution, resolveHanabiGlowLevelDrop, resolveHanabiGlowQuality;
+    var MAX_BASE_RESOLUTION, resolveHanabiBaseResolution, COLOR_MODES2, RENDER_QUALITIES, normalizeHanabiTuning, HANABI_LIVE_KEYS, HANABI_OVERLAY_KEYS, requiresHanabiSceneRebuild, changedHanabiKeys, HANABI_QUALITY_PROFILES, resolveHanabiGlowResolution, resolveHanabiGlowLevelDrop, resolveHanabiGlowQuality;
     var init_hanabiTuning = __esm({
       "folia/src/components/visualizer/hanabi/hanabiTuning.ts"() {
         init_lyricRenderQuality();
@@ -100998,14 +100139,14 @@ function __mpStylesBundle() {
         init_types6();
         MAX_BASE_RESOLUTION = 2;
         resolveHanabiBaseResolution = (devicePixelRatio) => Math.min(MAX_BASE_RESOLUTION, Math.max(1, devicePixelRatio || 1));
-        COLOR_MODES3 = ["theme", "vivid", "mixed"];
+        COLOR_MODES2 = ["theme", "vivid", "mixed"];
         RENDER_QUALITIES = ["full", "balanced", "low"];
         normalizeHanabiTuning = (raw) => {
           const input = { ...DEFAULT_HANABI_TUNING, ...raw && typeof raw === "object" ? raw : {} };
           const d4 = DEFAULT_HANABI_TUNING;
           return {
             render: normalizeLyricRenderOverride(input.render),
-            colorMode: COLOR_MODES3.includes(input.colorMode) ? input.colorMode : d4.colorMode,
+            colorMode: COLOR_MODES2.includes(input.colorMode) ? input.colorMode : d4.colorMode,
             sparkAmount: numberWithin(input.sparkAmount, d4.sparkAmount, 0, 2),
             ornamentAmount: numberWithin(input.ornamentAmount, d4.ornamentAmount, 0, 2),
             textMotion: numberWithin(input.textMotion, d4.textMotion, 0, 2),
@@ -101095,7 +100236,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/hanabi/timeline.ts
-    var RISE_BEFORE, RISE_AFTER, LAUNCH_DURATION, ENTER_LEAD, DRIFT_PER_SECOND, DRIFT_MAX, SWING_SHARPNESS, PUNCH_ATTACK, SPIN_CRUISE, SPIN_CRUISE_TOTAL, SPIN_SWING_MIN, SPIN_SWING_RANGE, SPIN_FLIP, clamp17, smooth9, easeSeptic, easeSepticIntegral, binomial, SWING_TERMS, swingPrimitive, SWING_HALF, easeSwing, planSpin, buildTimeline;
+    var RISE_BEFORE, RISE_AFTER, LAUNCH_DURATION, ENTER_LEAD, DRIFT_PER_SECOND, DRIFT_MAX, SWING_SHARPNESS, PUNCH_ATTACK, SPIN_CRUISE, SPIN_CRUISE_TOTAL, SPIN_SWING_MIN, SPIN_SWING_RANGE, SPIN_FLIP, clamp16, smooth9, easeSeptic, easeSepticIntegral, binomial, SWING_TERMS, swingPrimitive, SWING_HALF, easeSwing, planSpin, buildTimeline;
     var init_timeline = __esm({
       "folia/src/components/visualizer/hanabi/timeline.ts"() {
         RISE_BEFORE = 0.6;
@@ -101111,13 +100252,13 @@ function __mpStylesBundle() {
         SPIN_SWING_MIN = 0.6;
         SPIN_SWING_RANGE = 0.8;
         SPIN_FLIP = 0.2;
-        clamp17 = (value, min, max) => Math.min(max, Math.max(min, value));
+        clamp16 = (value, min, max) => Math.min(max, Math.max(min, value));
         smooth9 = (value) => {
-          const t4 = clamp17(value, 0, 1);
+          const t4 = clamp16(value, 0, 1);
           return t4 * t4 * (3 - 2 * t4);
         };
         easeSeptic = (value) => {
-          const t4 = clamp17(value, 0, 1);
+          const t4 = clamp16(value, 0, 1);
           return t4 ** 4 * (35 + t4 * (-84 + t4 * (70 - 20 * t4)));
         };
         easeSepticIntegral = (t4) => t4 ** 5 * (7 + t4 * (-14 + t4 * (10 - 2.5 * t4)));
@@ -101138,7 +100279,7 @@ function __mpStylesBundle() {
           return sum;
         };
         SWING_HALF = swingPrimitive(1);
-        easeSwing = (value) => 0.5 + swingPrimitive(2 * clamp17(value, 0, 1) - 1) / (2 * SWING_HALF);
+        easeSwing = (value) => 0.5 + swingPrimitive(2 * clamp16(value, 0, 1) - 1) / (2 * SWING_HALF);
         planSpin = (durations, options) => {
           const angles = [];
           const drift = [];
@@ -101163,14 +100304,14 @@ function __mpStylesBundle() {
         };
         buildTimeline = (shots, options) => {
           const { height, riseSpeed, motion: motion2 } = options;
-          const count2 = shots.length;
+          const count = shots.length;
           const durationOf = (index) => Math.max(shots[index].endTime - shots[index].startTime, 0.05);
           const before = shots.map((_4, index) => index === 0 ? 0 : Math.min(RISE_BEFORE, 0.45 * durationOf(index - 1)));
           const after = shots.map((_4, index) => index === 0 ? 0 : Math.min(RISE_AFTER, 0.35 * durationOf(index)));
           const timings = [];
           let worldY = 0;
           shots.forEach((shot, index) => {
-            if (index > 0) worldY -= clamp17(shot.camera.rise, 0, 1.2) * riseSpeed * height;
+            if (index > 0) worldY -= clamp16(shot.camera.rise, 0, 1.2) * riseSpeed * height;
             const boundary = shot.startTime;
             const sung = shot.firstSung ?? boundary;
             let enterAt = shot.isBridge ? boundary : Math.min(boundary, sung) - ENTER_LEAD;
@@ -101196,13 +100337,13 @@ function __mpStylesBundle() {
             const sungEnd = shot.lastSungEnd ?? timing.end;
             let exitAt;
             let exitDuration;
-            if (index < count2 - 1) {
+            if (index < count - 1) {
               const boundary = timing.end;
-              exitAt = clamp17(sungEnd, boundary - before[index + 1], boundary - 0.15);
-              exitDuration = clamp17(boundary + after[index + 1] - exitAt, 0.35, 0.9);
+              exitAt = clamp16(sungEnd, boundary - before[index + 1], boundary - 0.15);
+              exitDuration = clamp16(boundary + after[index + 1] - exitAt, 0.35, 0.9);
             } else if (options.exitStart != null) {
               exitAt = Math.min(Math.max(sungEnd, options.exitStart), options.unitEnd - 0.2);
-              exitDuration = clamp17(options.unitEnd - exitAt, 0.25, 0.7);
+              exitDuration = clamp16(options.unitEnd - exitAt, 0.25, 0.7);
             } else {
               exitAt = options.unitEnd;
               exitDuration = 0.5;
@@ -101212,11 +100353,11 @@ function __mpStylesBundle() {
           });
           const shotAt = (time) => {
             let found = 0;
-            for (let index = 0; index < count2; index += 1) if (timings[index].start <= time) found = index;
+            for (let index = 0; index < count; index += 1) if (timings[index].start <= time) found = index;
             return found;
           };
           const blended = (time, value) => {
-            for (let index = 1; index < count2; index += 1) {
+            for (let index = 1; index < count; index += 1) {
               const window2 = timings[index].riseIn;
               if (time >= window2.from && time <= window2.to) {
                 const k4 = easeSwing((time - window2.from) / Math.max(window2.to - window2.from, 1e-3));
@@ -101229,7 +100370,7 @@ function __mpStylesBundle() {
             const timing = timings[index];
             return -timing.worldY + timing.drift * (time - (timing.start + timing.end) / 2);
           };
-          const rise = (time) => count2 === 0 ? 0 : blended(time, target);
+          const rise = (time) => count === 0 ? 0 : blended(time, target);
           const mids = timings.map((timing) => (timing.start + timing.end) / 2);
           const spinSteps = timings.map((timing, index) => {
             if (index === 0) return null;
@@ -101246,13 +100387,13 @@ function __mpStylesBundle() {
             return (time) => previous.spin + drift(time) + swing * easeSwing((time - window2.from) / ramp);
           });
           const spin = (time) => {
-            if (count2 === 0) return 0;
+            if (count === 0) return 0;
             if (time <= mids[0]) return timings[0].spin + timings[0].spinDrift * (time - mids[0]);
-            for (let index = 1; index < count2; index += 1) {
+            for (let index = 1; index < count; index += 1) {
               if (time < mids[index]) return spinSteps[index](time);
             }
-            const last = timings[count2 - 1];
-            return last.spin + last.spinDrift * (time - mids[count2 - 1]);
+            const last = timings[count - 1];
+            return last.spin + last.spinDrift * (time - mids[count - 1]);
           };
           const pushOf = (index, time) => {
             const timing = timings[index];
@@ -101263,12 +100404,12 @@ function __mpStylesBundle() {
             return shots[index].camera.roll * motion2 * Math.sin((time - timing.start) * 0.9 + index * 1.3);
           };
           const camera = (time) => {
-            if (count2 === 0) return { scale: 1, rotation: 0, dx: 0, dy: 0 };
+            if (count === 0) return { scale: 1, rotation: 0, dx: 0, dy: 0 };
             let scale = blended(time, pushOf);
             const rotation = blended(time, rollOf);
             let dx2 = 0;
             let dy2 = 0;
-            for (let index = 0; index < count2; index += 1) {
+            for (let index = 0; index < count; index += 1) {
               const age = time - timings[index].punchAt;
               const punch = shots[index].camera.punch;
               if (age < 0 || age > 0.9 || punch <= 0 || shots[index].isBridge) continue;
@@ -102464,21 +101605,21 @@ function __mpStylesBundle() {
           break: null
         };
         locateWords = (line2) => {
-          const text2 = line2.fullText;
+          const text = line2.fullText;
           const located = [];
           let cursor = 0;
           for (const word of line2.words ?? []) {
             if (!word.text) continue;
-            const index = text2.indexOf(word.text, cursor);
+            const index = text.indexOf(word.text, cursor);
             if (index < 0) return null;
             located.push({ word, start: index, end: index + word.text.length });
             cursor = index + word.text.length;
           }
           return located.length > 0 ? located : null;
         };
-        hasLetters = (text2) => /[\p{L}\p{N}]/u.test(text2);
+        hasLetters = (text) => /[\p{L}\p{N}]/u.test(text);
         segmentHanabiLine = (line2) => {
-          const text2 = line2.fullText;
+          const text = line2.fullText;
           const located = locateWords(line2);
           if (located && located.length >= 2) {
             return located.map(({ word, start, end }) => ({ startOffset: start, endOffset: end, startTime: word.startTime, endTime: word.endTime }));
@@ -102490,16 +101631,16 @@ function __mpStylesBundle() {
             if (last && !hasLetters(piece.text)) last.end = piece.end;
             else merged.push({ start: piece.start, end: piece.end });
           }
-          const length = Math.max(text2.length, 1);
+          const length = Math.max(text.length, 1);
           const timeAt = (offset) => line2.startTime + (line2.endTime - line2.startTime) * (offset / length);
           return merged.map(({ start, end }) => ({ startOffset: start, endOffset: end, startTime: timeAt(start), endTime: timeAt(end) }));
         };
         sliceLine = (line2, startOffset, endOffset) => {
-          const text2 = line2.fullText;
-          const start = Math.max(0, Math.min(startOffset, text2.length));
-          const end = Math.max(start, Math.min(endOffset, text2.length));
-          if (start === 0 && end === text2.length) return line2;
-          const located = locateWords(line2) ?? [{ word: { text: text2, startTime: line2.startTime, endTime: line2.endTime }, start: 0, end: text2.length }];
+          const text = line2.fullText;
+          const start = Math.max(0, Math.min(startOffset, text.length));
+          const end = Math.max(start, Math.min(endOffset, text.length));
+          if (start === 0 && end === text.length) return line2;
+          const located = locateWords(line2) ?? [{ word: { text, startTime: line2.startTime, endTime: line2.endTime }, start: 0, end: text.length }];
           const words = [];
           for (const { word, start: ws4, end: we3 } of located) {
             const from = Math.max(ws4, start);
@@ -102508,14 +101649,14 @@ function __mpStylesBundle() {
             const span3 = Math.max(we3 - ws4, 1);
             const duration = word.endTime - word.startTime;
             words.push({
-              text: text2.slice(from, to3),
+              text: text.slice(from, to3),
               startTime: word.startTime + duration * ((from - ws4) / span3),
               endTime: word.startTime + duration * ((to3 - ws4) / span3)
             });
           }
-          const fullText = text2.slice(start, end);
+          const fullText = text.slice(start, end);
           if (words.length === 0) {
-            const length = Math.max(text2.length, 1);
+            const length = Math.max(text.length, 1);
             const timeAt = (offset) => line2.startTime + (line2.endTime - line2.startTime) * (offset / length);
             words.push({ text: fullText, startTime: timeAt(start), endTime: timeAt(end) });
           }
@@ -102552,27 +101693,27 @@ function __mpStylesBundle() {
             endTime: Math.max(...parts.map((part) => part.endTime))
           };
         };
-        visibleLength = (text2) => splitLyricGraphemes(text2).filter((grapheme) => grapheme.trim().length > 0).length;
+        visibleLength = (text) => splitLyricGraphemes(text).filter((grapheme) => grapheme.trim().length > 0).length;
         splitLine = (unified, params) => {
           const { line: line2 } = unified;
-          const text2 = line2.fullText;
-          const whole2 = [{
-            slice: { lineIndex: unified.sourceIndex, startOffset: 0, endOffset: text2.length },
+          const text = line2.fullText;
+          const whole = [{
+            slice: { lineIndex: unified.sourceIndex, startOffset: 0, endOffset: text.length },
             startTime: line2.startTime,
             lyricEndTime: unified.renderEndTime
           }];
-          const count2 = visibleLength(text2);
+          const count = visibleLength(text);
           const duration = line2.endTime - line2.startTime;
           const maxChars = Math.max(4, params.maxChars);
           const maxSeconds = Math.max(1, params.maxLineSeconds);
-          if (count2 <= maxChars && duration <= maxSeconds) return whole2;
+          if (count <= maxChars && duration <= maxSeconds) return whole;
           const segments = segmentHanabiLine(line2);
-          const pieces = Math.min(MAX_PIECES, segments.length, Math.max(2, Math.ceil(Math.max(count2 / maxChars, duration / maxSeconds))));
-          if (pieces < 2) return whole2;
+          const pieces = Math.min(MAX_PIECES, segments.length, Math.max(2, Math.ceil(Math.max(count / maxChars, duration / maxSeconds))));
+          if (pieces < 2) return whole;
           const cuts = [];
           let after = -1;
           for (let k4 = 1; k4 < pieces; k4 += 1) {
-            const target = text2.length * k4 / pieces;
+            const target = text.length * k4 / pieces;
             let best = -1;
             for (let j4 = after + 1; j4 <= segments.length - 1 - (pieces - k4); j4 += 1) {
               const offset = segments[j4 + 1].startOffset;
@@ -102582,7 +101723,7 @@ function __mpStylesBundle() {
             cuts.push(best);
             after = best;
           }
-          if (cuts.length === 0) return whole2;
+          if (cuts.length === 0) return whole;
           const bounds = [-1, ...cuts, segments.length - 1];
           const result = [];
           for (let k4 = 0; k4 < bounds.length - 1; k4 += 1) {
@@ -102594,7 +101735,7 @@ function __mpStylesBundle() {
               slice: {
                 lineIndex: unified.sourceIndex,
                 startOffset: isFirst ? 0 : first.startOffset,
-                endOffset: isLast ? text2.length : segments[bounds[k4 + 1] + 1].startOffset
+                endOffset: isLast ? text.length : segments[bounds[k4 + 1] + 1].startOffset
               },
               startTime: isFirst ? line2.startTime : first.startTime,
               lyricEndTime: isLast ? unified.renderEndTime : last.endTime
@@ -102645,17 +101786,17 @@ function __mpStylesBundle() {
           chain.family = profileOf2(kind).family;
         };
         shotText = (shot) => {
-          const text2 = profileOf2(shot.typography ?? shot.kind).text;
-          const block = shot.block ?? text2.block;
-          const enter = shot.enter ?? text2.enter;
-          return block === text2.block && enter === text2.enter ? text2 : { ...text2, block, enter };
+          const text = profileOf2(shot.typography ?? shot.kind).text;
+          const block = shot.block ?? text.block;
+          const enter = shot.enter ?? text.enter;
+          return block === text.block && enter === text.enter ? text : { ...text, block, enter };
         };
         resolveShotProfile = (shot) => {
           const base = profileOf2(shot.kind);
-          const text2 = shotText(shot);
+          const text = shotText(shot);
           const burst2 = shot.burst && shot.burst !== base.burst?.kind ? burstPreset(shot.burst, base.burst?.colors) : base.burst;
-          if (text2 === base.text && burst2 === base.burst) return base;
-          return { ...base, text: text2, burst: burst2 };
+          if (text === base.text && burst2 === base.burst) return base;
+          return { ...base, text, burst: burst2 };
         };
       }
     });
@@ -102686,10 +101827,10 @@ function __mpStylesBundle() {
         splitLongBridges2 = (shots) => shots.flatMap((shot) => {
           const length = shot.endTime - shot.startTime;
           if (!shot.isBridge || length <= BRIDGE_SPLIT2) return [shot];
-          const count2 = Math.max(2, Math.round(length / BRIDGE_SHOT2));
-          return Array.from({ length: count2 }, (_4, index) => {
-            const startTime = shot.startTime + length * index / count2;
-            const endTime = index === count2 - 1 ? shot.endTime : shot.startTime + length * (index + 1) / count2;
+          const count = Math.max(2, Math.round(length / BRIDGE_SHOT2));
+          return Array.from({ length: count }, (_4, index) => {
+            const startTime = shot.startTime + length * index / count;
+            const endTime = index === count - 1 ? shot.endTime : shot.startTime + length * (index + 1) / count;
             return { slices: [], slot: null, startTime, endTime, lyricEndTime: endTime, isBridge: true };
           });
         });
@@ -102715,10 +101856,10 @@ function __mpStylesBundle() {
           return { plans, lyricEndTime, programEnd };
         };
         planInstrumentalParagraphs2 = (duration) => {
-          const count2 = Math.max(1, Math.round(duration / INSTRUMENTAL_PARAGRAPH2));
-          return Array.from({ length: count2 }, (_4, index) => {
-            const startTime = duration * index / count2;
-            const endTime = index === count2 - 1 ? duration : duration * (index + 1) / count2;
+          const count = Math.max(1, Math.round(duration / INSTRUMENTAL_PARAGRAPH2));
+          return Array.from({ length: count }, (_4, index) => {
+            const startTime = duration * index / count;
+            const endTime = index === count - 1 ? duration : duration * (index + 1) / count;
             return { lines: [], kind: "break", startTime, endTime, lyricEndTime: endTime };
           });
         };
@@ -102803,33 +101944,33 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/hanabi/mg/mgMath.ts
-    var TAU12, clamp0114, clamp18, lerp4, fract2, wrap2, easeOutCubic6, easeInCubic2, easeOutExpo2, easeOutBack, easeInBack, spring, beatSteps, hash012, hashString5, mixColor, WHITE3, GOLD2, EMBER;
+    var TAU12, clamp0113, clamp17, lerp4, fract2, wrap2, easeOutCubic6, easeInCubic2, easeOutExpo2, easeOutBack, easeInBack, spring, beatSteps, hash012, hashString5, mixColor, WHITE3, GOLD2, EMBER;
     var init_mgMath = __esm({
       "folia/src/components/visualizer/hanabi/mg/mgMath.ts"() {
         TAU12 = Math.PI * 2;
-        clamp0114 = (value) => value <= 0 ? 0 : value >= 1 ? 1 : value;
-        clamp18 = (value, low, high) => value < low ? low : value > high ? high : value;
+        clamp0113 = (value) => value <= 0 ? 0 : value >= 1 ? 1 : value;
+        clamp17 = (value, low, high) => value < low ? low : value > high ? high : value;
         lerp4 = (a4, b4, t4) => a4 + (b4 - a4) * t4;
         fract2 = (value) => value - Math.floor(value);
         wrap2 = (value, span3) => value - span3 * Math.floor(value / span3);
-        easeOutCubic6 = (t4) => 1 - (1 - clamp0114(t4)) ** 3;
-        easeInCubic2 = (t4) => clamp0114(t4) ** 3;
+        easeOutCubic6 = (t4) => 1 - (1 - clamp0113(t4)) ** 3;
+        easeInCubic2 = (t4) => clamp0113(t4) ** 3;
         easeOutExpo2 = (t4) => {
-          const x4 = clamp0114(t4);
+          const x4 = clamp0113(t4);
           return x4 >= 1 ? 1 : 1 - 2 ** (-10 * x4);
         };
         easeOutBack = (t4, overshoot = 1.70158) => {
-          const x4 = clamp0114(t4) - 1;
+          const x4 = clamp0113(t4) - 1;
           return 1 + x4 * x4 * ((overshoot + 1) * x4 + overshoot);
         };
         easeInBack = (t4, overshoot = 1.70158) => {
-          const x4 = clamp0114(t4);
+          const x4 = clamp0113(t4);
           return x4 * x4 * ((overshoot + 1) * x4 - overshoot);
         };
-        spring = (seconds2, freq = 2.6, decay = 7) => seconds2 <= 0 ? 0 : 1 - Math.exp(-decay * seconds2) * Math.cos(TAU12 * freq * seconds2);
+        spring = (seconds, freq = 2.6, decay = 7) => seconds <= 0 ? 0 : 1 - Math.exp(-decay * seconds) * Math.cos(TAU12 * freq * seconds);
         beatSteps = (beats, snap = 0.35) => {
-          const whole2 = Math.floor(beats);
-          return whole2 + easeOutBack(fract2(beats) / snap, 2.2);
+          const whole = Math.floor(beats);
+          return whole + easeOutBack(fract2(beats) / snap, 2.2);
         };
         hash012 = (n4, salt = 0) => fract2(Math.sin(n4 * 127.1 + salt * 311.7) * 43758.5453123);
         hashString5 = (key) => {
@@ -102841,7 +101982,7 @@ function __mpStylesBundle() {
           return hash2 >>> 0;
         };
         mixColor = (a4, b4, t4) => {
-          const k4 = clamp0114(t4);
+          const k4 = clamp0113(t4);
           if (k4 <= 0) return a4;
           if (k4 >= 1) return b4;
           const r4 = Math.round((a4 >> 16 & 255) + ((b4 >> 16 & 255) - (a4 >> 16 & 255)) * k4);
@@ -102890,10 +102031,10 @@ function __mpStylesBundle() {
         LATIN = /^[\p{Script=Latin}\p{N}'’\- ]+$/u;
         pickCollageKeyword = (line2) => {
           if (!line2) return null;
-          const text2 = line2.fullText.trim();
-          const graphemes2 = splitLyricGraphemes(text2).filter((grapheme) => grapheme.trim().length > 0);
+          const text = line2.fullText.trim();
+          const graphemes2 = splitLyricGraphemes(text).filter((grapheme) => grapheme.trim().length > 0);
           const shout = (word) => LATIN.test(word) ? word.toLocaleUpperCase() : word;
-          if (graphemes2.length >= 2 && graphemes2.length <= 5) return shout(text2);
+          if (graphemes2.length >= 2 && graphemes2.length <= 5) return shout(text);
           let best = null;
           let bestLength = 0;
           segmentLyricWords(line2).forEach((part) => {
@@ -102934,8 +102075,8 @@ function __mpStylesBundle() {
           const cx2 = bounds.x + bounds.width / 2;
           const cy2 = bounds.y + bounds.height / 2;
           const sx2 = screen2.x + screen2.width / 2;
-          const clampX = (x4, pad) => clamp18(x4, screen2.x + railGap * 0.5 + pad, screen2.x + screen2.width - pad);
-          const clampY = (y4, pad) => clamp18(y4, screen2.y + pad, screen2.y + screen2.height - pad);
+          const clampX = (x4, pad) => clamp17(x4, screen2.x + railGap * 0.5 + pad, screen2.x + screen2.width - pad);
+          const clampY = (y4, pad) => clamp17(y4, screen2.y + pad, screen2.y + screen2.height - pad);
           const signed = () => random() < 0.5 ? -1 : 1;
           const motifs = input.motifs.length > 0 ? input.motifs : ["HANABI", "\u82B1\u706B"];
           const motif = () => pick(motifs, random);
@@ -102981,15 +102122,15 @@ function __mpStylesBundle() {
             };
           };
           const echo = (axis, side, alpha) => {
-            const text2 = input.keyword ?? motif();
-            if (!text2.trim()) return null;
+            const text = input.keyword ?? motif();
+            if (!text.trim()) return null;
             const size = unit2 * (axis === "x" ? 0.13 : 0.11);
             if (axis === "x") {
               const y4 = side < 0 ? bounds.y - size * 0.75 : bounds.y + bounds.height + size * 0.75;
               return {
                 kind: "echo",
                 axis,
-                text: text2,
+                text,
                 size,
                 alpha,
                 x: sx2,
@@ -103003,17 +102144,17 @@ function __mpStylesBundle() {
                 ...exit
               };
             }
-            const width = size * Math.max(1, Array.from(text2).length) * 0.9 + size * 0.4;
+            const width = size * Math.max(1, Array.from(text).length) * 0.9 + size * 0.4;
             const free = (screen2.width - bounds.width) / 2;
             const x4 = side < 0 ? bounds.x - width * 0.55 : bounds.x + bounds.width + width * 0.55;
             return {
               kind: "echo",
               axis,
-              text: text2,
+              text,
               size,
               alpha,
               // 两侧放不下就贴在画面边上（在字后面，淡）；左边让开竖排跑马灯与画框的朱印。
-              x: clamp18(free > width * 0.6 ? x4 : side < 0 ? -Infinity : Infinity, screen2.x + railGap + width * 0.5, screen2.x + screen2.width - unit2 * 0.06 - width * 0.5),
+              x: clamp17(free > width * 0.6 ? x4 : side < 0 ? -Infinity : Infinity, screen2.x + railGap + width * 0.5, screen2.x + screen2.width - unit2 * 0.06 - width * 0.5),
               y: cy2,
               width,
               height: screen2.height * 1.3,
@@ -103060,13 +102201,13 @@ function __mpStylesBundle() {
           };
           const label = (delay) => {
             const size = Math.max(12, unit2 * 0.026);
-            const text2 = random() < 0.5 ? `No.${String(input.shotNumber + 1).padStart(2, "0")}` : `#${String(input.shotNumber + 1).padStart(2, "0")} ${pick(["\u266A", "\u2661", "\u2726"], random)}`;
+            const text = random() < 0.5 ? `No.${String(input.shotNumber + 1).padStart(2, "0")}` : `#${String(input.shotNumber + 1).padStart(2, "0")} ${pick(["\u266A", "\u2661", "\u2726"], random)}`;
             const at3 = corner(3, size * 0.4);
             return {
               kind: "label",
               x: clampX(at3.x + size * 2.2, size * 3),
               y: clampY(at3.y + size * 0.9, size),
-              text: text2,
+              text,
               color: candyColor(),
               size,
               rotation: (random() - 0.5) * 0.2,
@@ -103136,8 +102277,8 @@ function __mpStylesBundle() {
               break;
             }
             case "stickerbomb": {
-              const count2 = countOf(4, amount, 2);
-              for (let k4 = 0; k4 < count2; k4 += 1) {
+              const count = countOf(4, amount, 2);
+              for (let k4 = 0; k4 < count; k4 += 1) {
                 const at4 = corner(k4 % 4, unit2 * (0.03 + 0.03 * Math.floor(k4 / 4)));
                 const jitter = unit2 * 0.03;
                 items.push(sticker(pick(SHAPES, random), at4.x + (random() - 0.5) * jitter, at4.y + (random() - 0.5) * jitter, stickerSize(), 0.15 + k4 * 0.08));
@@ -103267,8 +102408,8 @@ function __mpStylesBundle() {
             items.push({
               kind: "pop",
               icon: nextIcon(),
-              x: clamp18(spot.x, left, Math.max(left, right)),
-              y: clamp18(spot.y, top, Math.max(top, bottom)),
+              x: clamp17(spot.x, left, Math.max(left, right)),
+              y: clamp17(spot.y, top, Math.max(top, bottom)),
               color: pick(ICON_INKS, random),
               size,
               rotation: (preferRight ? 1 : -1) * (0.08 + random() * 0.18),
@@ -103407,9 +102548,9 @@ function __mpStylesBundle() {
             return texture;
           };
           const cached = (key, paint) => cache2.get(key) ?? finish(key, paint());
-          const measure = (text2, font) => {
+          const measure = (text, font) => {
             measureContext3.font = font;
-            return measureContext3.measureText(text2).width;
+            return measureContext3.measureText(text).width;
           };
           const sticker = (shape2, color, label2) => cached(`sticker:${shape2}:${color}:${label2 ?? ""}`, () => {
             const side = STICKER_PX;
@@ -103698,11 +102839,11 @@ function __mpStylesBundle() {
               return canvas3;
             });
           };
-          const echo = (text2, color, size, axis) => {
+          const echo = (text, color, size, axis) => {
             const px2 = Math.max(10, Math.round(size));
-            return cached(`echo:${text2}:${color}:${px2}:${axis}`, () => {
+            return cached(`echo:${text}:${color}:${px2}:${axis}`, () => {
               const font = popFont(px2, fallbackFont);
-              const textWidth = measure(text2, font);
+              const textWidth = measure(text, font);
               const gapX = axis === "x" ? px2 * 0.6 : px2 * 0.2;
               const width = Math.ceil(textWidth + gapX * 2);
               const height = Math.ceil(px2 * (axis === "x" ? 1.25 : 1.3));
@@ -103713,7 +102854,7 @@ function __mpStylesBundle() {
               context.lineJoin = "round";
               context.lineWidth = Math.max(1.5, px2 * 0.045);
               context.strokeStyle = css(color);
-              context.strokeText(text2, width / 2, height * 0.52);
+              context.strokeText(text, width / 2, height * 0.52);
               return canvas3;
             });
           };
@@ -103748,13 +102889,13 @@ function __mpStylesBundle() {
               return canvas3;
             });
           };
-          const sound = (text2, color, size) => {
+          const sound = (text, color, size) => {
             const px2 = Math.max(12, Math.round(size));
-            return cached(`sound:${text2}:${color}:${px2}`, () => {
+            return cached(`sound:${text}:${color}:${px2}`, () => {
               const font = popFont(px2, fallbackFont);
               const stroke = px2 * 0.2;
               const shadow = px2 * 0.09;
-              const width = Math.ceil(measure(text2, font) + stroke * 2 + shadow + px2 * 0.2);
+              const width = Math.ceil(measure(text, font) + stroke * 2 + shadow + px2 * 0.2);
               const height = Math.ceil(px2 * 1.35 + stroke * 2 + shadow);
               const { canvas: canvas3, context } = canvasOf3(width, height);
               const x4 = width / 2 - shadow / 2;
@@ -103765,24 +102906,24 @@ function __mpStylesBundle() {
               context.lineJoin = "round";
               context.lineWidth = stroke * 2;
               context.strokeStyle = "rgba(43,31,61,0.9)";
-              context.strokeText(text2, x4 + shadow, y4 + shadow);
+              context.strokeText(text, x4 + shadow, y4 + shadow);
               context.strokeStyle = "#ffffff";
-              context.strokeText(text2, x4, y4);
+              context.strokeText(text, x4, y4);
               context.fillStyle = css(color);
-              context.fillText(text2, x4, y4);
+              context.fillText(text, x4, y4);
               context.lineWidth = Math.max(1, px2 * 0.04);
               context.strokeStyle = "rgba(43,31,61,0.85)";
-              context.strokeText(text2, x4, y4);
+              context.strokeText(text, x4, y4);
               return canvas3;
             });
           };
-          const label = (text2, color, size) => {
+          const label = (text, color, size) => {
             const px2 = Math.max(10, Math.round(size));
-            return cached(`label:${text2}:${color}:${px2}`, () => {
+            return cached(`label:${text}:${color}:${px2}`, () => {
               const font = popFont(px2, fallbackFont);
               const padX = px2 * 0.7;
               const height = Math.ceil(px2 * 1.7);
-              const width = Math.ceil(measure(text2, font) + padX * 2);
+              const width = Math.ceil(measure(text, font) + padX * 2);
               const { canvas: canvas3, context } = canvasOf3(width + 4, height + 4);
               context.fillStyle = "rgba(43,31,61,0.85)";
               context.beginPath();
@@ -103800,7 +102941,7 @@ function __mpStylesBundle() {
               context.textAlign = "center";
               context.textBaseline = "middle";
               context.fillStyle = css(2826045);
-              context.fillText(text2, width / 2, height * 0.54);
+              context.fillText(text, width / 2, height * 0.54);
               return canvas3;
             });
           };
@@ -103831,7 +102972,7 @@ function __mpStylesBundle() {
         init_collagePainters();
         init_collagePlan();
         popIn = (time, at3, duration = 0.32) => easeOutBack((time - at3) / duration, 2.4);
-        leave = (time, exitAt, exitDuration) => clamp0114((time - exitAt) / Math.max(exitDuration, 0.05));
+        leave = (time, exitAt, exitDuration) => clamp0113((time - exitAt) / Math.max(exitDuration, 0.05));
         stickerScale = (size) => size / (STICKER_PX * 0.8);
         createShotCollage = (pixi, plan, cache2, textures) => {
           const back = new pixi.Container();
@@ -103874,7 +103015,7 @@ function __mpStylesBundle() {
                 const wipe = item.style === "cut" ? 1.25 : item.style === "lace" ? 0.55 : 0.42;
                 parts.push({
                   update: (time) => {
-                    const raw = clamp0114((time - item.at) / wipe);
+                    const raw = clamp0113((time - item.at) / wipe);
                     const enter = item.style === "cut" ? raw * raw * (3 - 2 * raw) : easeOutCubic6(raw);
                     const exit = easeInCubic2(leave(time, item.exitAt, item.exitDuration));
                     holder.visible = time > item.at && exit < 1;
@@ -103894,7 +103035,7 @@ function __mpStylesBundle() {
                       const age = time - item.at;
                       blade.position.set(item.from < 0 ? x03 + width : x03, 0);
                       blade.scale.set(item.from < 0 ? 1 : -1, 1 - 0.3 * Math.abs(Math.sin(age * 16)));
-                      blade.alpha = clamp0114(age / 0.12);
+                      blade.alpha = clamp0113(age / 0.12);
                     }
                   }
                 });
@@ -103951,7 +103092,7 @@ function __mpStylesBundle() {
                     const exit = leave(time, item.exitAt, item.exitDuration);
                     holder.visible = time >= item.at && exit < 1;
                     if (!holder.visible) return;
-                    holder.alpha = clamp0114((time - item.at) / 0.12) * (1 - exit);
+                    holder.alpha = clamp0113((time - item.at) / 0.12) * (1 - exit);
                     holder.scale.set(1.14 - 0.14 * enter);
                     holder.rotation = item.rotation + 0.12 * (1 - Math.min(1, enter));
                     holder.y = item.y + exit * item.height * 0.15;
@@ -103992,7 +103133,7 @@ function __mpStylesBundle() {
                     const exit = leave(time, item.exitAt, item.exitDuration);
                     holder.visible = time >= item.at && exit < 1;
                     if (!holder.visible) return;
-                    holder.alpha = clamp0114((time - item.at) / 0.1) * (1 - easeInCubic2(exit));
+                    holder.alpha = clamp0113((time - item.at) / 0.1) * (1 - easeInCubic2(exit));
                     holder.scale.set((0.86 + 0.14 * enter) * (1 - 0.12 * exit));
                   }
                 });
@@ -104083,7 +103224,7 @@ function __mpStylesBundle() {
                     const age = time - item.at;
                     sprite.visible = age >= 0 && age <= item.duration;
                     if (!sprite.visible) return;
-                    const fade = clamp0114((age - (item.duration - 0.35)) / 0.35);
+                    const fade = clamp0113((age - (item.duration - 0.35)) / 0.35);
                     const pop = easeOutBack(age / 0.24, 3);
                     const swing = Math.exp(-age / 0.18) * Math.sin(age * 38) * 0.22;
                     sprite.scale.set(Math.max(0, pop) * (1 + 0.06 * fade));
@@ -104109,9 +103250,9 @@ function __mpStylesBundle() {
                       item.fromX + (item.toX - item.fromX) * p4 + item.size * 0.8,
                       item.fromY + (item.toY - item.fromY) * p4 + item.size * 0.3
                     );
-                    sprite.alpha = clamp0114(age / 0.08) * (1 - clamp0114((age - item.duration - 0.2) / 0.35));
+                    sprite.alpha = clamp0113(age / 0.08) * (1 - clamp0113((age - item.duration - 0.2) / 0.35));
                     sprite.rotation = p4 * Math.PI * 1.5;
-                    sprite.scale.set(0.7 + 0.3 * clamp0114(age / item.duration));
+                    sprite.scale.set(0.7 + 0.3 * clamp0113(age / item.duration));
                   }
                 });
                 return;
@@ -104131,7 +103272,7 @@ function __mpStylesBundle() {
                     sprite.position.set(item.x + Math.sin(age * 2.2 + phase) * item.sway, item.y - item.rise * p4);
                     sprite.rotation = Math.sin(age * 1.7 + phase) * 0.25;
                     sprite.scale.set(base * Math.min(1, popIn(time, item.at, 0.3)));
-                    sprite.alpha = 1 - clamp0114((p4 - 0.82) / 0.18);
+                    sprite.alpha = 1 - clamp0113((p4 - 0.82) / 0.18);
                   }
                 });
                 return;
@@ -104154,7 +103295,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/hanabi/color.ts
-    var rgbOfHex, hexOfRgb, rgbOfCss, hexOfCss, toHsl2, toRgb, clamp0115, mixHue, vivid2, linear, relativeLuminance, contrastRatio, DARK_INK, LIGHT_INK, MIN_BLOCK_CONTRAST, separate, ensureContrast, MIN_SUNG_CONTRAST, MIN_FLASH_CONTRAST, hanabiBackdropOf, resolveHanabiGlyphColors, ROLES, PALETTE_ROLES, themeColors, MIX_MIN_SATURATION, mixColors2, keywordColorOf, resolveHanabiPalette;
+    var rgbOfHex, hexOfRgb, rgbOfCss, hexOfCss, toHsl2, toRgb, clamp0114, mixHue, vivid2, linear, relativeLuminance, contrastRatio, DARK_INK, LIGHT_INK, MIN_BLOCK_CONTRAST, separate, ensureContrast, MIN_SUNG_CONTRAST, MIN_FLASH_CONTRAST, hanabiBackdropOf, resolveHanabiGlyphColors, ROLES, PALETTE_ROLES, themeColors, MIX_MIN_SATURATION, mixColors2, keywordColorOf, resolveHanabiPalette;
     var init_color2 = __esm({
       "folia/src/components/visualizer/hanabi/color.ts"() {
         init_colorMix();
@@ -104194,7 +103335,7 @@ function __mpStylesBundle() {
           };
           return [channel2(h4 + 1 / 3), channel2(h4), channel2(h4 - 1 / 3)];
         };
-        clamp0115 = (value) => Math.min(1, Math.max(0, value));
+        clamp0114 = (value) => Math.min(1, Math.max(0, value));
         mixHue = (from, to3, amount) => {
           let delta = to3 - from;
           if (delta > 0.5) delta -= 1;
@@ -104224,7 +103365,7 @@ function __mpStylesBundle() {
           const [h4, s4, l4] = toHsl2(rgbOfHex(block));
           const darker = relativeLuminance(ink) > 0.5;
           for (let step = 1; step <= 20; step += 1) {
-            const next = hexOfRgb(toRgb([h4, s4, clamp0115(darker ? l4 - step * 0.04 : l4 + step * 0.04)]));
+            const next = hexOfRgb(toRgb([h4, s4, clamp0114(darker ? l4 - step * 0.04 : l4 + step * 0.04)]));
             if (contrastRatio(next, ink) >= MIN_BLOCK_CONTRAST) return next;
           }
           return darker ? 0 : 16777215;
@@ -104235,7 +103376,7 @@ function __mpStylesBundle() {
           const directions = relativeLuminance(against) > 0.18 ? [-1, 1] : [1, -1];
           for (let step = 1; step <= 25; step += 1) {
             for (const direction of directions) {
-              const next = hexOfRgb(toRgb([h4, s4, clamp0115(l4 + direction * step * 0.04)]));
+              const next = hexOfRgb(toRgb([h4, s4, clamp0114(l4 + direction * step * 0.04)]));
               if (contrastRatio(next, against) >= min) return next;
             }
           }
@@ -104308,8 +103449,8 @@ function __mpStylesBundle() {
         keywordColorOf = (theme) => {
           const entries = (theme.wordColors ?? []).map((entry) => ({ word: entry.word.trim().toLowerCase(), color: rgbOfCss(entry.color) })).filter((entry) => entry.word.length > 0 && entry.color !== null);
           if (entries.length === 0) return void 0;
-          return (text2) => {
-            const key = text2.trim().toLowerCase();
+          return (text) => {
+            const key = text.trim().toLowerCase();
             if (!key) return null;
             const hit = entries.find((entry) => key === entry.word || key.includes(entry.word));
             return hit ? hexOfRgb(hit.color) : null;
@@ -104356,8 +103497,8 @@ function __mpStylesBundle() {
           const D4 = Math.max(0.2, spec.duration);
           const at3 = event.at;
           const n4 = Math.max(0, Math.round(spec.count * Math.max(0, env.amount)));
-          const trailK = clamp0114(spec.trail);
-          const twinkleK = clamp0114(spec.twinkle);
+          const trailK = clamp0113(spec.trail);
+          const twinkleK = clamp0113(spec.twinkle);
           const squash = event.squash ?? 1;
           const rotation = event.rotation ?? 0;
           const cosR = Math.cos(rotation);
@@ -104406,8 +103547,8 @@ function __mpStylesBundle() {
           const tiltA = rng() * TAU12;
           const tiltCos = Math.cos(tiltA);
           const tiltSin = Math.sin(tiltA);
-          const sphere = (i4, count2, jitter = 0.25) => {
-            const z4 = 1 - 2 * (i4 + 0.5) / count2;
+          const sphere = (i4, count, jitter = 0.25) => {
+            const z4 = 1 - 2 * (i4 + 0.5) / count;
             const r4 = Math.sqrt(Math.max(0, 1 - z4 * z4));
             const phi = i4 * GOLDEN_ANGLE + (rng() - 0.5) * jitter;
             const x4 = r4 * Math.cos(phi);
@@ -104608,9 +103749,9 @@ function __mpStylesBundle() {
               const outer = Math.round(n4 * 0.7);
               const inner = Math.round(n4 * 0.2);
               const core = n4 - outer - inner;
-              const ringOf = (count2, reach, color, size, lifeLow) => {
-                for (let i4 = 0; i4 < count2; i4 += 1) {
-                  const [dx2, dy2] = planar(Math.cos(TAU12 * i4 / count2), Math.sin(TAU12 * i4 / count2));
+              const ringOf = (count, reach, color, size, lifeLow) => {
+                for (let i4 = 0; i4 < count; i4 += 1) {
+                  const [dx2, dy2] = planar(Math.cos(TAU12 * i4 / count), Math.sin(TAU12 * i4 / count));
                   const speed = R4 * k4 * reach * (0.99 + rng() * 0.02);
                   add({
                     vx: dx2 * speed,
@@ -104956,7 +104097,7 @@ function __mpStylesBundle() {
         starBase = (star, tau) => {
           if (tau < 0 || tau > star.life) return 0;
           const u4 = tau / star.life;
-          let b4 = star.depth * clamp0114(tau / 0.035);
+          let b4 = star.depth * clamp0113(tau / 0.035);
           if (u4 > 1 - star.fadeTail) {
             const k4 = (1 - u4) / star.fadeTail;
             b4 *= k4 * k4 * (3 - 2 * k4);
@@ -104973,7 +104114,7 @@ function __mpStylesBundle() {
           const u4 = tau / star.life;
           if (star.twinkle > 0 && u4 > 0.5) {
             const n4 = hash012(Math.floor(tau * 24), star.phase * 97);
-            b4 *= 1 - star.twinkle * clamp0114((u4 - 0.5) / 0.2) * (n4 < 0.45 ? 0.85 : 0);
+            b4 *= 1 - star.twinkle * clamp0113((u4 - 0.5) / 0.2) * (n4 < 0.45 ? 0.85 : 0);
           }
           return b4;
         };
@@ -104984,7 +104125,7 @@ function __mpStylesBundle() {
           return color;
         };
         starSize = (star, tau) => {
-          const u4 = clamp0114(tau / star.life);
+          const u4 = clamp0113(tau / star.life);
           let size = star.size * (1 - 0.45 * u4);
           if (star.glitter > 0 && hash012(Math.floor(tau * 30), star.phase * 53) < star.glitter * 0.35) size *= 1.6;
           return size;
@@ -105030,7 +104171,7 @@ function __mpStylesBundle() {
               const age = time - item.at;
               if (age < 0 || age >= item.life) continue;
               const k4 = age / item.life;
-              const alpha = clamp0114(age / 0.02) * (1 - k4) ** 2;
+              const alpha = clamp0113(age / 0.02) * (1 - k4) ** 2;
               const halo = item.size * (0.55 + 0.6 * Math.sqrt(k4));
               if (!put("flash", item.x, item.y, halo, halo, 0, alpha * 0.55, item.color)) return used;
               const core = item.size * 0.35 * (1 - k4 * 0.6);
@@ -105079,7 +104220,7 @@ function __mpStylesBundle() {
         LAUNCH_TRAIL_SEGMENTS = 5;
         launchEnd = (launch2) => launch2.at + launch2.duration + LAUNCH_EMBER_LIFE;
         launchHead = (launch2, p4, salt, out) => {
-          const k4 = clamp0114(p4);
+          const k4 = clamp0113(p4);
           const rise = 1 - (1 - k4) ** 2;
           const span3 = Math.hypot(launch2.toX - launch2.fromX, launch2.toY - launch2.fromY);
           const freq = 2.2 + hash012(1, salt) * 1.6;
@@ -105135,7 +104276,7 @@ function __mpStylesBundle() {
             prevY = old.y;
           }
           const pulse = 0.85 + 0.15 * Math.sin(age * 40 + salt);
-          const dim = 1 - 0.35 * clamp0114((p4 - 0.8) / 0.2);
+          const dim = 1 - 0.35 * clamp0113((p4 - 0.8) / 0.2);
           if (!emit("glow", hx2, hy2, size * 4.2 * pulse, size * 4.2 * pulse, 0, 0.9 * dim, color)) return false;
           return emit("dot", hx2, hy2, size * 0.9, size * 0.9, 0, dim, mixColor(color, WHITE3, 0.8));
         };
@@ -105277,7 +104418,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/hanabi/text/animations.ts
-    var ENTER_DURATION, ENTER_ARRIVAL, STAMP_IMPACT, clamp0116, easeOutCubic7, easeInCubic3, easeInQuad, easeOutQuad, easeOutExpo3, easeOutBack2, easeInBack2, easeInOutCubic5, dampedCos, dampedSin, hash013, restPose, restSing, applyMotion, scaled, enterPose, exitPose, singPose, combinePoses, enterOrder, STAGGER_FACTOR, scheduleEnter, scheduleExit, stampShake;
+    var ENTER_DURATION, ENTER_ARRIVAL, STAMP_IMPACT, clamp0115, easeOutCubic7, easeInCubic3, easeInQuad, easeOutQuad, easeOutExpo3, easeOutBack2, easeInBack2, easeInOutCubic5, dampedCos, dampedSin, hash013, restPose, restSing, applyMotion, scaled, enterPose, exitPose, singPose, combinePoses, enterOrder, STAGGER_FACTOR, scheduleEnter, scheduleExit, stampShake;
     var init_animations = __esm({
       "folia/src/components/visualizer/hanabi/text/animations.ts"() {
         ENTER_DURATION = {
@@ -105319,7 +104460,7 @@ function __mpStylesBundle() {
           burst: 0.3
         };
         STAMP_IMPACT = 0.5;
-        clamp0116 = (value) => value <= 0 ? 0 : value >= 1 ? 1 : value;
+        clamp0115 = (value) => value <= 0 ? 0 : value >= 1 ? 1 : value;
         easeOutCubic7 = (t4) => 1 - (1 - t4) ** 3;
         easeInCubic3 = (t4) => t4 * t4 * t4;
         easeInQuad = (t4) => t4 * t4;
@@ -105374,7 +104515,7 @@ function __mpStylesBundle() {
         enterPose = (fx2, p4, ctx2) => {
           const pose = restPose();
           if (p4 >= 1) return pose;
-          const q4 = clamp0116(p4);
+          const q4 = clamp0115(p4);
           const [r02, r12, r22] = ctx2.rand;
           switch (fx2) {
             case "pop": {
@@ -105384,7 +104525,7 @@ function __mpStylesBundle() {
               pose.scaleX = s4 * (1 - 0.1 * dampedSin(q4, 14, 3));
               pose.rotation = (r02 - 0.5) * 0.7 * (1 - easeOutCubic7(q4));
               pose.dy = 0.25 * (1 - easeOutCubic7(q4));
-              pose.alpha = clamp0116(q4 * 6);
+              pose.alpha = clamp0115(q4 * 6);
               break;
             }
             case "drop": {
@@ -105399,11 +104540,11 @@ function __mpStylesBundle() {
                 pose.scaleY = 1 - 0.3 * dampedCos(f4, 16, 4);
                 pose.scaleX = 1 + 0.22 * dampedCos(f4, 16, 4);
               }
-              pose.alpha = clamp0116(q4 * 7);
+              pose.alpha = clamp0115(q4 * 7);
               break;
             }
             case "rise": {
-              const f4 = clamp0116(q4 / 0.58);
+              const f4 = clamp0115(q4 / 0.58);
               const e4 = easeOutCubic7(f4);
               pose.dy = 1.7 * (1 - e4);
               if (q4 < 0.58) {
@@ -105415,7 +104556,7 @@ function __mpStylesBundle() {
                 pose.scaleX = 1 + 0.16 * dampedSin(g4, 11, 2.5);
                 pose.dy += 0.08 * dampedSin(g4, 11, 2.5);
               }
-              pose.alpha = clamp0116(q4 * 4);
+              pose.alpha = clamp0115(q4 * 4);
               break;
             }
             case "spin": {
@@ -105424,25 +104565,25 @@ function __mpStylesBundle() {
               scaled(pose, 0.15 + 0.85 * e4);
               pose.dx = -0.7 * (1 - easeOutCubic7(q4)) * ctx2.dirX;
               pose.dy = -0.7 * (1 - easeOutCubic7(q4)) * ctx2.dirY - 0.3 * Math.sin(Math.PI * q4) * (1 - q4);
-              pose.alpha = clamp0116(q4 * 4);
+              pose.alpha = clamp0115(q4 * 4);
               break;
             }
             case "wipe": {
               const e4 = easeOutCubic7(q4);
-              pose.reveal = easeOutCubic7(clamp0116(q4 / 0.8));
+              pose.reveal = easeOutCubic7(clamp0115(q4 / 0.8));
               pose.dx = -0.35 * (1 - e4) * ctx2.dirX;
               pose.dy = -0.35 * (1 - e4) * ctx2.dirY;
               pose.skew = -0.3 * (1 - e4);
-              pose.alpha = clamp0116(q4 * 8);
+              pose.alpha = clamp0115(q4 * 8);
               break;
             }
             case "type": {
               pose.alpha = q4 > 0 ? 1 : 0;
-              scaled(pose, 1 + 0.3 * (1 - clamp0116(q4 / 0.6)) ** 2);
+              scaled(pose, 1 + 0.3 * (1 - clamp0115(q4 / 0.6)) ** 2);
               break;
             }
             case "scramble": {
-              pose.alpha = clamp0116(q4 * 8);
+              pose.alpha = clamp0115(q4 * 8);
               if (q4 < 0.72) {
                 const frame3 = Math.floor(ctx2.time * 22);
                 pose.scramble = Math.floor(hash013(frame3, Math.floor(r02 * 1e6)) * 1e6);
@@ -105459,7 +104600,7 @@ function __mpStylesBundle() {
               pose.scaleY = 1 - 0.72 * k4 + 0.12 * dampedSin(q4, 13, 3);
               pose.dx = -1.4 * k4 * ctx2.dirX;
               pose.dy = -1.4 * k4 * ctx2.dirY;
-              pose.alpha = clamp0116(q4 * 5);
+              pose.alpha = clamp0115(q4 * 5);
               break;
             }
             case "elastic": {
@@ -105470,17 +104611,17 @@ function __mpStylesBundle() {
               pose.rotation = (r12 - 0.5) * 0.8 * spring2;
               pose.scaleX = 1 + 0.18 * Math.abs(spring2);
               pose.scaleY = 1 - 0.12 * Math.abs(spring2);
-              pose.alpha = clamp0116(q4 * 5);
+              pose.alpha = clamp0115(q4 * 5);
               break;
             }
             case "split": {
-              pose.split = 1 - easeOutExpo3(clamp0116(q4 / 0.8));
+              pose.split = 1 - easeOutExpo3(clamp0115(q4 / 0.8));
               if (q4 > 0.8) {
                 const g4 = (q4 - 0.8) / 0.2;
                 pose.scaleX = 1 + 0.1 * dampedSin(g4, 10, 2);
                 pose.scaleY = 1 - 0.08 * dampedSin(g4, 10, 2);
               }
-              pose.alpha = clamp0116(q4 * 5);
+              pose.alpha = clamp0115(q4 * 5);
               break;
             }
             case "spiral": {
@@ -105491,7 +104632,7 @@ function __mpStylesBundle() {
               pose.dy = Math.sin(angle) * radius * 0.8;
               pose.rotation = -Math.PI * 2 * (1 - e4) * (r12 < 0.5 ? 1 : -1);
               scaled(pose, 0.25 + 0.75 * easeOutBack2(q4, 1.5));
-              pose.alpha = clamp0116(q4 * 3);
+              pose.alpha = clamp0115(q4 * 3);
               break;
             }
             case "flip": {
@@ -105500,7 +104641,7 @@ function __mpStylesBundle() {
               pose.backside = pose.scaleX < 0;
               pose.scaleY = 1 + 0.08 * Math.sin(phi);
               pose.dy = -0.3 * Math.sin(Math.PI * q4) * (1 - q4);
-              pose.alpha = clamp0116(q4 * 6);
+              pose.alpha = clamp0115(q4 * 6);
               break;
             }
             case "glitch": {
@@ -105513,7 +104654,7 @@ function __mpStylesBundle() {
                 pose.rgbSplit = (0.05 + 0.13 * h32) * intensity;
                 pose.skew = h4 > 0.7 ? (h12 - 0.5) * 0.9 * intensity : 0;
                 pose.scaleX = h22 > 0.82 ? 1 + 0.4 * intensity : 1;
-                pose.alpha = clamp0116(q4 * 10) * (hash013(frame3, seed + 4) > 0.18 ? 1 : 0.25);
+                pose.alpha = clamp0115(q4 * 10) * (hash013(frame3, seed + 4) > 0.18 ? 1 : 0.25);
               }
               break;
             }
@@ -105522,7 +104663,7 @@ function __mpStylesBundle() {
                 const f4 = q4 / STAMP_IMPACT;
                 scaled(pose, 2.6 - 1.6 * easeInQuad(f4));
                 pose.rotation = (r02 - 0.5) * 0.35 * (1 - f4);
-                pose.alpha = clamp0116(f4 * 2.2);
+                pose.alpha = clamp0115(f4 * 2.2);
               } else {
                 const f4 = (q4 - STAMP_IMPACT) / (1 - STAMP_IMPACT);
                 pose.scaleX = 1 + 0.22 * dampedCos(f4, 17, 4);
@@ -105535,7 +104676,7 @@ function __mpStylesBundle() {
               pose.dy = 1.1 * k4 * Math.cos(q4 * Math.PI * 3);
               pose.rotation = 0.4 * k4 * Math.sin(q4 * Math.PI * 3);
               pose.scaleY = 1 + 0.18 * k4 * Math.sin(q4 * Math.PI * 3 + 0.6);
-              pose.alpha = clamp0116(q4 * 4);
+              pose.alpha = clamp0115(q4 * 4);
               break;
             }
             case "zoom": {
@@ -105545,16 +104686,16 @@ function __mpStylesBundle() {
               pose.dx = -ctx2.toCenterX * k4;
               pose.dy = -ctx2.toCenterY * k4;
               pose.blur = (1 - q4) ** 1.4;
-              pose.alpha = clamp0116(q4 * 3.5);
+              pose.alpha = clamp0115(q4 * 3.5);
               break;
             }
             case "burst": {
               const e4 = easeOutBack2(q4, 1.8);
               pose.dx = ctx2.toCenterX * (1 - e4);
               pose.dy = ctx2.toCenterY * (1 - e4);
-              scaled(pose, 0.2 + 0.8 * easeOutBack2(clamp0116(q4 * 1.3), 1.6));
+              scaled(pose, 0.2 + 0.8 * easeOutBack2(clamp0115(q4 * 1.3), 1.6));
               pose.rotation = (r22 - 0.5) * 4 * (1 - easeOutCubic7(q4));
-              pose.alpha = clamp0116(q4 * 6);
+              pose.alpha = clamp0115(q4 * 6);
               break;
             }
           }
@@ -105563,7 +104704,7 @@ function __mpStylesBundle() {
         exitPose = (fx2, p4, ctx2) => {
           const pose = restPose();
           if (p4 <= 0) return pose;
-          const q4 = clamp0116(p4);
+          const q4 = clamp0115(p4);
           const [r02, r12, r22] = ctx2.rand;
           switch (fx2) {
             case "ascend": {
@@ -105607,7 +104748,7 @@ function __mpStylesBundle() {
               pose.scaleX = 1 + 0.45 * easeInQuad(q4) * Math.abs(ctx2.dirX);
               pose.scaleY = 1 + 0.45 * easeInQuad(q4) * Math.abs(ctx2.dirY);
               pose.skew = -0.45 * easeInQuad(q4) * Math.sign(ctx2.dirX || 1);
-              pose.alpha = 1 - clamp0116((q4 - 0.45) / 0.55) ** 1.5;
+              pose.alpha = 1 - clamp0115((q4 - 0.45) / 0.55) ** 1.5;
               break;
             }
             case "dissolve": {
@@ -105643,7 +104784,7 @@ function __mpStylesBundle() {
           const pose = restSing();
           if (u4 < 0 || fx2 === "none") return pose;
           const hold = Math.max(duration, 0.12);
-          const envelope = clamp0116(u4 / 0.08) * (1 - clamp0116((u4 - hold) / 0.35));
+          const envelope = clamp0115(u4 / 0.08) * (1 - clamp0115((u4 - hold) / 0.35));
           switch (fx2) {
             case "bounce": {
               const T4 = 0.3;
@@ -105661,16 +104802,16 @@ function __mpStylesBundle() {
             }
             case "flash": {
               pose.flash = Math.exp(-u4 / 0.16);
-              pose.scale = 1 + 0.2 * Math.exp(-u4 / 0.1) * clamp0116(u4 / 0.03);
+              pose.scale = 1 + 0.2 * Math.exp(-u4 / 0.1) * clamp0115(u4 / 0.03);
               break;
             }
             case "swell": {
-              pose.scale = 1 + 0.24 * easeOutBack2(clamp0116(u4 / 0.18), 2) * (1 - clamp0116((u4 - hold) / 0.35));
+              pose.scale = 1 + 0.24 * easeOutBack2(clamp0115(u4 / 0.18), 2) * (1 - clamp0115((u4 - hold) / 0.35));
               break;
             }
             case "shake": {
               const decay = Math.exp(-Math.max(0, u4 - hold) / 0.08);
-              const k4 = clamp0116(u4 / 0.04) * decay * (u4 < hold + 0.4 ? 1 : 0);
+              const k4 = clamp0115(u4 / 0.04) * decay * (u4 < hold + 0.4 ? 1 : 0);
               pose.dx = 0.06 * Math.sin(u4 * 61 + rand8 * 9) * k4;
               pose.dy = 0.04 * Math.sin(u4 * 47 + rand8 * 5) * k4;
               pose.rotation = 0.08 * Math.sin(u4 * 53 + rand8 * 7) * k4;
@@ -105702,8 +104843,8 @@ function __mpStylesBundle() {
               break;
             }
             case "color": {
-              pose.color = clamp0116(u4 / 0.1);
-              pose.scale = 1 + 0.14 * Math.exp(-u4 / 0.12) * clamp0116(u4 / 0.03);
+              pose.color = clamp0115(u4 / 0.1);
+              pose.scale = 1 + 0.14 * Math.exp(-u4 / 0.12) * clamp0115(u4 / 0.03);
               break;
             }
           }
@@ -105733,21 +104874,21 @@ function __mpStylesBundle() {
           out.reveal = Math.min(a4.reveal, b4.reveal);
           return out;
         };
-        enterOrder = (fx2, count2, rand8) => {
-          const order = Array.from({ length: count2 }, (_4, index) => index);
+        enterOrder = (fx2, count, rand8) => {
+          const order = Array.from({ length: count }, (_4, index) => index);
           if (fx2 === "scramble" || fx2 === "glitch") {
-            for (let i4 = count2 - 1; i4 > 0; i4 -= 1) {
+            for (let i4 = count - 1; i4 > 0; i4 -= 1) {
               const j4 = Math.floor(rand8() * (i4 + 1));
               [order[i4], order[j4]] = [order[j4], order[i4]];
             }
-            const rank = new Array(count2);
+            const rank = new Array(count);
             order.forEach((glyph, k4) => {
               rank[glyph] = k4;
             });
             return rank;
           }
           if (fx2 === "zoom" || fx2 === "burst") {
-            const mid = (count2 - 1) / 2;
+            const mid = (count - 1) / 2;
             return order.map((index) => Math.round(Math.abs(index - mid) * 2) / 2);
           }
           return order;
@@ -106129,7 +105270,7 @@ function __mpStylesBundle() {
                     let k4 = 1;
                     while (k4 < points.length - 1 && points[k4].s < s4) k4 += 1;
                     const p02 = points[k4 - 1], p12 = points[k4];
-                    const f4 = p12.s > p02.s ? clamp0116((s4 - p02.s) / (p12.s - p02.s)) : 0;
+                    const f4 = p12.s > p02.s ? clamp0115((s4 - p02.s) / (p12.s - p02.s)) : 0;
                     return {
                       x: p02.x + (p12.x - p02.x) * f4,
                       y: p02.y + (p12.y - p02.y) * f4,
@@ -106225,8 +105366,8 @@ function __mpStylesBundle() {
                   g4.visible = false;
                   return;
                 }
-                const q4 = clamp0116((t4 - piece.enterStart) / Math.max(1e-3, piece.enterDur));
-                const xq = piece.exitEnd > piece.exitStart ? clamp0116((t4 - piece.exitStart) / (piece.exitEnd - piece.exitStart)) : 0;
+                const q4 = clamp0115((t4 - piece.enterStart) / Math.max(1e-3, piece.enterDur));
+                const xq = piece.exitEnd > piece.exitStart ? clamp0115((t4 - piece.exitStart) / (piece.exitEnd - piece.exitStart)) : 0;
                 const tx2 = Math.cos(piece.angle), ty2 = Math.sin(piece.angle);
                 let sx2 = 1, sy2 = 1, rot = 0, alpha = 1, dx2 = 0, dy2 = 0;
                 let a4 = 0, b4 = 1;
@@ -106236,19 +105377,19 @@ function __mpStylesBundle() {
                     sx2 = s4;
                     sy2 = s4;
                     rot = (piece.rand[0] - 0.5) * 0.6 * (1 - easeOutCubic8(q4));
-                    alpha = clamp0116(q4 * 5);
+                    alpha = clamp0115(q4 * 5);
                     break;
                   }
                   case "circle": {
                     const s4 = q4 >= 1 ? 1 : 1 - Math.cos(q4 * Math.PI * 3.5) * Math.exp(-5 * q4) * (1 - q4);
                     sx2 = s4;
                     sy2 = s4;
-                    alpha = clamp0116(q4 * 5);
+                    alpha = clamp0115(q4 * 5);
                     break;
                   }
                   case "stair":
                     sy2 = Math.max(0, easeOutBack3(q4, 1.8));
-                    alpha = clamp0116(q4 * 6);
+                    alpha = clamp0115(q4 * 6);
                     break;
                   case "marker":
                     b4 = easeOutCubic8(q4);
@@ -106266,21 +105407,21 @@ function __mpStylesBundle() {
                     break;
                   case "pill":
                     sx2 = 0.2 + 0.8 * easeOutBack3(q4, 1.4);
-                    sy2 = Math.max(0, easeOutBack3(clamp0116(q4 * 1.5), 2.2));
-                    alpha = clamp0116(q4 * 4);
+                    sy2 = Math.max(0, easeOutBack3(clamp0115(q4 * 1.5), 2.2));
+                    alpha = clamp0115(q4 * 4);
                     break;
                   case "split": {
                     const e4 = easeOutExpo4(q4);
                     dx2 = tx2 * part.slide * (1 - e4) * piece.length * 0.7;
                     dy2 = ty2 * part.slide * (1 - e4) * piece.length * 0.7;
-                    alpha = clamp0116(q4 * 4);
+                    alpha = clamp0115(q4 * 4);
                     break;
                   }
                   case "ticket":
                     sy2 = Math.max(0, easeOutBack3(q4, 2.5));
                     sx2 = 0.7 + 0.3 * easeOutCubic8(q4);
                     rot = -0.25 * (1 - easeOutCubic8(q4));
-                    alpha = clamp0116(q4 * 4);
+                    alpha = clamp0115(q4 * 4);
                     break;
                   case "none":
                     break;
@@ -106289,7 +105430,7 @@ function __mpStylesBundle() {
                   if (SWEEP.has(style)) {
                     a4 = Math.max(a4, easeInOutCubic5(xq));
                     if (options.exit === "blink" || options.exit === "dissolve") alpha *= exitPose(options.exit, xq, exitContext(piece, t4 - piece.exitStart)).alpha;
-                    else alpha *= 1 - clamp0116((xq - 0.85) / 0.15);
+                    else alpha *= 1 - clamp0115((xq - 0.85) / 0.15);
                   } else {
                     const pose = exitPose(options.exit, xq, exitContext(piece, t4 - piece.exitStart));
                     dx2 += pose.dx * piece.unit;
@@ -106349,7 +105490,7 @@ function __mpStylesBundle() {
         init_hanabiTuning();
         UPRIGHT2 = /[ᄀ-ᇿ⺀-⿿　-〿぀-ヿ㄀-ㇿ㈀-鿿가-힯豈-﫿︰-﹏＀-￯]|[\u{20000}-\u{3134f}]/u;
         isUprightGlyph2 = (char) => UPRIGHT2.test(char);
-        hasCjk = (text2) => UPRIGHT2.test(text2);
+        hasCjk = (text) => UPRIGHT2.test(text);
         glyphFont2 = (weight, px2, family2) => `${weight} ${px2}px ${family2}`;
         estimateAdvance = (char) => {
           if (char.trim().length === 0) return 0.3;
@@ -106510,10 +105651,10 @@ function __mpStylesBundle() {
         };
         SCRAMBLE_KANA = Array.from("\u30A2\u30A4\u30A6\u30A8\u30AA\u30AB\u30AD\u30AF\u30B1\u30B3\u30B5\u30B7\u30B9\u30BB\u30BD\u30BF\u30C1\u30C4\u30C6\u30C8\u30CA\u30CB\u30CC\u30CD\u30CF\u30D2\u30D5\u30D8\u30DB\u30DE\u30DF\u30E0\u30E1\u30E2\u30E4\u30E6\u30E8\u30E9\u30EA\u30EB\u30EC\u30ED\u30EF\u30F2\u30F3\uFF03\uFF05\uFF06\uFF0A\uFF1F\uFF01\u25C6\u203B");
         SCRAMBLE_LATIN = Array.from("ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*?!<>/+=");
-        pickScrambleChars = (text2, count2, random) => {
-          const pool = [...hasCjk(text2) ? SCRAMBLE_KANA : SCRAMBLE_LATIN];
+        pickScrambleChars = (text, count, random) => {
+          const pool = [...hasCjk(text) ? SCRAMBLE_KANA : SCRAMBLE_LATIN];
           const picked = [];
-          while (picked.length < count2 && pool.length > 0) {
+          while (picked.length < count && pool.length > 0) {
             picked.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
           }
           return picked;
@@ -106531,7 +105672,7 @@ function __mpStylesBundle() {
         wordScales2 = (words, emphasis, seed) => {
           const rng = createRng2(`${seed}:word-scale`);
           const e4 = Math.max(0, Math.min(1, emphasis));
-          const lengthOf2 = (text2) => Array.from(text2).length;
+          const lengthOf2 = (text) => Array.from(text).length;
           const minor = (word) => word.blank || lengthOf2(word.text) === 1 && FUNCTION_WORDS2.has(word.text) || MINOR_LATIN2.has(word.text.toLowerCase());
           let key = -1;
           words.forEach((word, index) => {
@@ -106626,7 +105767,7 @@ function __mpStylesBundle() {
           const { layout, regionWidth: W5, regionHeight: H4, fontPx } = params;
           const rng = createRng2(`${params.seed}:layout`);
           const vertical = layout === "vertical" || layout === "vertical-split";
-          const count2 = glyphInputs.length;
+          const count = glyphInputs.length;
           const sizes = glyphInputs.map((glyph) => fontPx * (words[glyph.word]?.scale ?? 1));
           const turned = glyphInputs.map((glyph) => vertical && (!glyph.upright || ROTATE_IN_VERTICAL.has(glyph.char)));
           const along = glyphInputs.map((glyph, index) => {
@@ -106727,8 +105868,8 @@ function __mpStylesBundle() {
             units.forEach((unit2, index) => {
               if (unit2.space) return;
               const last = chunks[chunks.length - 1];
-              const text2 = unit2.glyphs.map((glyph) => glyphInputs[glyph].char).join("");
-              const kana = unit2.glyphs.length === 1 && /^[぀-ゟ゠-ヿー]$/.test(text2);
+              const text = unit2.glyphs.map((glyph) => glyphInputs[glyph].char).join("");
+              const kana = unit2.glyphs.length === 1 && /^[぀-ゟ゠-ヿー]$/.test(text);
               const lastLength = last ? last.reduce((sum, u4) => sum + units[u4].glyphs.length, 0) : 0;
               if (last && kana && lastLength < 5) last.push(index);
               else chunks.push([index]);
@@ -107022,7 +106163,7 @@ function __mpStylesBundle() {
           }));
           return {
             glyphs: placed,
-            rows: rows.filter(Boolean).map((run) => run.filter((index) => index < count2)),
+            rows: rows.filter(Boolean).map((run) => run.filter((index) => index < count)),
             fontPx: fontPx * fit,
             fit,
             bounds: {
@@ -107050,7 +106191,7 @@ function __mpStylesBundle() {
         init_blocks2();
         init_glyphs();
         init_layout5();
-        lineWords = (line2, count2) => {
+        lineWords = (line2, count) => {
           const words = [];
           let cursor = 0;
           segmentLyricWords(line2).forEach((segment2) => {
@@ -107060,7 +106201,7 @@ function __mpStylesBundle() {
             words.push({ text: segment2.segment, start: cursor, end: cursor + length, blank: space || !segment2.isWordLike, space, scale: 1 });
             cursor += length;
           });
-          if (cursor === count2) return words;
+          if (cursor === count) return words;
           return splitLyricGraphemes(line2.fullText).map((char, index) => {
             const space = char.trim().length === 0;
             return { text: char, start: index, end: index + 1, blank: space || !/[\p{L}\p{N}]/u.test(char), space, scale: 1 };
@@ -107160,7 +106301,7 @@ function __mpStylesBundle() {
             placement,
             words,
             palette,
-            opacity: clamp0116(options.blockOpacity),
+            opacity: clamp0115(options.blockOpacity),
             motion: motion2,
             exit: spec.exit,
             seed: options.seed,
@@ -107443,7 +106584,7 @@ function __mpStylesBundle() {
               setTexture(rig2.main, entry.fill);
               const splitting = pose.split > 1e-3 && rig2.fxA !== null && rig2.entry.halves !== null;
               place(rig2.main, x4, y4, rotation, sx2 * scrambleScale, sy2 * scrambleScale, pose.skew, splitting ? 0 : pose.alpha);
-              const attach = splitting ? 1 - clamp0116(pose.split * 3) : 1;
+              const attach = splitting ? 1 - clamp0115(pose.split * 3) : 1;
               if (rig2.outline) {
                 setTexture(rig2.outline, entry.fat ?? entry.fill);
                 place(rig2.outline, x4, y4, rotation, sx2 * scrambleScale, sy2 * scrambleScale, pose.skew, pose.alpha * attach);
@@ -107563,8 +106704,8 @@ function __mpStylesBundle() {
             }
             underlines.forEach((line3) => {
               const landed = line3.members.every((rig2) => time >= rig2.landed);
-              const grow = clamp0116((time - line3.from) / Math.max(0.12, line3.to - line3.from));
-              const retract = clamp0116((time - line3.to - 0.12) / 0.28);
+              const grow = clamp0115((time - line3.from) / Math.max(0.12, line3.to - line3.from));
+              const retract = clamp0115((time - line3.to - 0.12) / 0.28);
               const head = 1 - (1 - grow) ** 3;
               const tail = retract ** 3;
               const alpha = line3.members.reduce((min, rig2) => Math.min(min, rig2.visible ? rig2.pose.alpha : 0), 1);
@@ -107576,7 +106717,7 @@ function __mpStylesBundle() {
               line3.g.visible = true;
               line3.g.position.set(line3.x + tx2 * line3.length * tail, line3.y + ty2 * line3.length * tail);
               line3.g.rotation = line3.angle;
-              line3.g.scale.set(line3.length * (head - tail), line3.thick * (1 + 0.5 * (1 - clamp0116((time - line3.from) / 0.12))));
+              line3.g.scale.set(line3.length * (head - tail), line3.thick * (1 + 0.5 * (1 - clamp0115((time - line3.from) / 0.12))));
               line3.g.alpha = alpha;
             });
           };
@@ -107613,7 +106754,7 @@ function __mpStylesBundle() {
                 sungAt: rig2.sungAt,
                 sungEnd: rig2.sungEnd,
                 landedAt: rig2.landed,
-                alpha: rig2.visible ? clamp0116(pose.alpha) : 0,
+                alpha: rig2.visible ? clamp0115(pose.alpha) : 0,
                 blank: false
               };
             });
@@ -107688,7 +106829,7 @@ function __mpStylesBundle() {
             fullText: title,
             startTime: TITLE_START2,
             endTime: TITLE_START2 + step * chars.length + 0.4,
-            words: chars.map((text2, i4) => ({ text: text2, startTime: TITLE_START2 + i4 * step, endTime: TITLE_START2 + (i4 + 1) * step }))
+            words: chars.map((text, i4) => ({ text, startTime: TITLE_START2 + i4 * step, endTime: TITLE_START2 + (i4 + 1) * step }))
           };
         };
         TITLE_SPEC = {
@@ -107739,7 +106880,7 @@ function __mpStylesBundle() {
             color: palette.glow,
             seed: `hanabi:credits:launch${k4}`
           }));
-          const text2 = title ? createHanabiText({
+          const text = title ? createHanabiText({
             pixi,
             width,
             height,
@@ -107758,9 +106899,9 @@ function __mpStylesBundle() {
             motion: Math.max(0, tuning.textMotion),
             blockOpacity: Math.min(1, Math.max(0, tuning.blockOpacity))
           }) : null;
-          if (text2) {
-            text2.view.position.set(width / 2, height * 0.5);
-            view.addChild(text2.view);
+          if (text) {
+            text.view.position.set(width / 2, height * 0.5);
+            view.addChild(text.view);
           }
           const font = resolveThemeFontStack(theme);
           const detailSize = Math.max(13, height * 0.03);
@@ -107857,7 +106998,7 @@ function __mpStylesBundle() {
           const update = (elapsed) => {
             const time = Math.max(0, elapsed);
             fireworks.update(time, bursts, launches);
-            text2?.update(time);
+            text?.update(time);
             collage?.update(time < 8 ? time : 2.4 + (time - 2.4) % 5.6);
             details.forEach(({ label, delay, y: y4 }) => {
               const k4 = smooth10((time - delay) / 0.9);
@@ -107873,7 +107014,7 @@ function __mpStylesBundle() {
               sky.filters = [];
               glow?.destroy();
               fireworks.destroy();
-              text2?.destroy();
+              text?.destroy();
               collage?.destroy();
               view.destroy({ children: true });
               collageCache?.destroy();
@@ -108133,9 +107274,9 @@ function __mpStylesBundle() {
         };
         distantRange = (time, rate, startTime, endTime) => {
           if (rate <= 0) return [0, -1];
-          const count2 = Math.max(0, Math.floor((endTime - startTime) * rate));
+          const count = Math.max(0, Math.floor((endTime - startTime) * rate));
           const first = Math.max(0, Math.floor((time - DISTANT_DURATION - startTime) * rate) - 1);
-          const last = Math.min(count2 - 1, Math.floor((time - startTime) * rate));
+          const last = Math.min(count - 1, Math.floor((time - startTime) * rate));
           return [first, last];
         };
         tintedSpark = (palette, i4) => palette.sparks[i4 % Math.max(1, palette.sparks.length)] ?? WHITE3;
@@ -108164,7 +107305,7 @@ function __mpStylesBundle() {
             parent.addChild(s4);
             return s4;
           };
-          const dots = (count2, parent, make2) => Array.from({ length: count2 }, (_4, i4) => {
+          const dots = (count, parent, make2) => Array.from({ length: count }, (_4, i4) => {
             const spec = make2(i4);
             const s4 = sprite(spec.texture, parent);
             s4.tint = spec.tint;
@@ -108295,7 +107436,7 @@ function __mpStylesBundle() {
               const y4 = parallaxY(dot.y0, rise, dot.parallax, -time * dot.speed, height, margin);
               const x4 = dot.x + Math.sin(time * dot.freq * TAU12 + dot.phase) * dot.sway;
               const flicker = hash012(Math.floor(time * 14 + dot.phase * 10), dot.phase) < 0.25 ? 0.35 : 1;
-              const fade = 0.35 + 0.65 * clamp0114(y4 / height);
+              const fade = 0.35 + 0.65 * clamp0113(y4 / height);
               place(dot, x4, y4, dot.size * (0.8 + 0.4 * flicker), dot.alpha * flicker * fade);
             }
             for (const dot of bokeh) {
@@ -108387,8 +107528,8 @@ function __mpStylesBundle() {
             vertical = Math.max(...ys4) - Math.min(...ys4) > (Math.max(...xs4) - Math.min(...xs4)) * 1.3;
           }
           const sung = glyphs.map((g4) => g4.sungAt).sort((p4, q4) => p4 - q4);
-          const factor = Math.max(0, ctx2.amount) * (0.35 + 0.9 * clamp0114(spec.density));
-          const count2 = (baseCount, min = 1) => factor <= 0 ? 0 : Math.max(min, Math.round(baseCount * factor));
+          const factor = Math.max(0, ctx2.amount) * (0.35 + 0.9 * clamp0113(spec.density));
+          const count = (baseCount, min = 1) => factor <= 0 ? 0 : Math.max(min, Math.round(baseCount * factor));
           const pick3 = (list, i4, fallback) => list.length > 0 ? list[(i4 % list.length + list.length) % list.length] : fallback;
           const color = (i4) => {
             const p4 = ctx2.palette;
@@ -108476,7 +107617,7 @@ function __mpStylesBundle() {
             return out;
           };
           const exitSpan = Math.max(0.05, ctx2.exitDuration);
-          const exit = (time, stagger = 0) => clamp0114((time - ctx2.exitAt - stagger) / Math.max(0.05, exitSpan - stagger));
+          const exit = (time, stagger = 0) => clamp0113((time - ctx2.exitAt - stagger) / Math.max(0.05, exitSpan - stagger));
           const scatter = (site) => {
             if (!site.hollow) return [(rng() * 2 - 1) * site.w, (rng() * 2 - 1) * site.h];
             const ow2 = site.w + base * 1.3;
@@ -108530,7 +107671,7 @@ function __mpStylesBundle() {
             cy: cy2,
             hw: hw2,
             hh: hh3,
-            count: count2,
+            count,
             color,
             sites,
             anchors,
@@ -108751,7 +107892,7 @@ function __mpStylesBundle() {
             const x4 = kit.exit(time);
             let progress = 0;
             for (const glyph of order) {
-              if (time >= glyph.sungAt) progress += clamp0114((time - glyph.sungAt) / Math.max(0.08, glyph.sungEnd - glyph.sungAt));
+              if (time >= glyph.sungAt) progress += clamp0113((time - glyph.sungAt) / Math.max(0.08, glyph.sungEnd - glyph.sungAt));
             }
             const k4 = easeOutCubic6(progress / order.length);
             const retract = easeInCubic2((time - last.sungEnd - 0.15) / 0.35);
@@ -108880,16 +108021,16 @@ function __mpStylesBundle() {
       "folia/src/components/visualizer/hanabi/mg/ornamentParticles.ts"() {
         init_mgMath();
         newPos2 = () => ({ x: 0, y: 0, alpha: 1, size: 0 });
-        triggers = (kit, count2) => {
+        triggers = (kit, count) => {
           if (kit.glyphs.length > 0) {
-            const limit = Math.max(1, Math.min(kit.glyphs.length, count2));
+            const limit = Math.max(1, Math.min(kit.glyphs.length, count));
             return Array.from({ length: limit }, (_4, i4) => {
               const g4 = kit.glyphs[Math.floor((i4 + 0.5) * kit.glyphs.length / limit)];
               return { at: Math.max(kit.start, g4.sungAt), glyph: g4 };
             });
           }
           const span3 = Math.max(0.5, kit.ctx.exitAt - kit.start);
-          return Array.from({ length: count2 }, (_4, i4) => ({ at: kit.start + span3 * i4 / count2, glyph: null }));
+          return Array.from({ length: count }, (_4, i4) => ({ at: kit.start + span3 * i4 / count, glyph: null }));
         };
         sparkleOrnament = (kit) => {
           const onGlyph = kit.spec.placement === "glyphs";
@@ -108944,7 +108085,7 @@ function __mpStylesBundle() {
                 cy2 = p4.y + it3.oy;
               }
               const pop = spring(local, 3.2, 8);
-              const settle2 = clamp0114((local - 0.45) / 0.35);
+              const settle2 = clamp0113((local - 0.45) / 0.35);
               const idle = 0.32 + 0.1 * Math.sin(time * 5 + i4 * 1.7);
               const scale = lerp4(1.25 * pop, idle, easeOutCubic6(settle2)) * (1 - easeInCubic2(x4));
               const s4 = it3.size * Math.max(0, scale);
@@ -108956,7 +108097,7 @@ function __mpStylesBundle() {
               it3.main.alpha = alpha * (1 - x4);
               const sat = (sprite, delay, dx2, dy2, sizeK) => {
                 const l4 = local - delay;
-                const k4 = clamp0114(l4 / 0.5);
+                const k4 = clamp0113(l4 / 0.5);
                 sprite.visible = l4 >= 0 && k4 < 1;
                 if (!sprite.visible) return;
                 const ss4 = it3.size * sizeK * Math.sin(Math.PI * k4);
@@ -109006,7 +108147,7 @@ function __mpStylesBundle() {
               let scale = easeOutBack(local / 0.3, 3) * (1 - easeInCubic2(x4));
               let alpha = p4.alpha * (1 - x4);
               if (oneShot) {
-                const k4 = clamp0114((local - 0.6) / 0.8);
+                const k4 = clamp0113((local - 0.6) / 0.8);
                 scale *= 1 - k4;
                 alpha *= 1 - k4;
               }
@@ -109072,12 +108213,12 @@ function __mpStylesBundle() {
                 const f4 = (1 - e4) / drag;
                 ox2 = it3.vx * f4 + Math.sin(local * it3.swayFreq * TAU12) * it3.sway * (1 - e4);
                 oy2 = it3.vy * f4 + fall * (local - f4);
-                alpha = 1 - clamp0114((local - burstLife + 0.4) / 0.4);
+                alpha = 1 - clamp0113((local - burstLife + 0.4) / 0.4);
               } else {
                 const cycle = fract2((local - burstLife) / it3.period + it3.offset);
                 ox2 = it3.x0 + Math.sin(local * it3.swayFreq * TAU12) * it3.sway;
                 oy2 = lerp4(top, bottom, cycle);
-                alpha = clamp0114(cycle / 0.1) * clamp0114((1 - cycle) / 0.15);
+                alpha = clamp0113(cycle / 0.1) * clamp0113((1 - cycle) / 0.15);
               }
               oy2 += kit.size * 3 * x4 * x4;
               const flip = Math.cos(local * it3.flip);
@@ -109132,7 +108273,7 @@ function __mpStylesBundle() {
               const ox2 = drift + Math.sin(local * it3.swayFreq * TAU12) * it3.sway + kit.size * 6 * x4 * x4;
               const oy2 = lerp4(top, bottom, cycle);
               const flip = Math.cos(local * it3.flip);
-              const alpha = clamp0114(cycle / 0.1) * clamp0114((1 - cycle) / 0.15) * clamp0114(local / 0.3);
+              const alpha = clamp0113(cycle / 0.1) * clamp0113((1 - cycle) / 0.15) * clamp0113(local / 0.3);
               const pop = easeOutBack(local / 0.35, 2);
               it3.sprite.visible = alpha > 0.01;
               it3.sprite.position.set(p4.x + ox2, p4.y + oy2);
@@ -109181,10 +108322,10 @@ function __mpStylesBundle() {
               kit.pos(s4.site, anchors, p4);
               const out = s4.reach * (1 - Math.exp(-5 * local)) + kit.size * 0.08 * local + kit.size * 4 * easeInCubic2(x4);
               const r4 = s4.edge + out;
-              let scale = easeOutBack(local / 0.2, 2) * lerp4(1, 0.7, clamp0114(local / 3)) * (1 - x4);
+              let scale = easeOutBack(local / 0.2, 2) * lerp4(1, 0.7, clamp0113(local / 3)) * (1 - x4);
               let alpha = p4.alpha * (1 - x4);
               if (oneShot) {
-                const k4 = clamp0114((local - 0.4) / 0.7);
+                const k4 = clamp0113((local - 0.4) / 0.7);
                 scale *= 1 - k4;
                 alpha *= 1 - k4;
               }
@@ -109234,13 +108375,13 @@ function __mpStylesBundle() {
               const travel = l4.speed * (local + 2 * x4 * x4);
               const y4 = top + wrap2(l4.y0 * span3 + travel, span3);
               const cycle = (y4 - top) / span3;
-              const window2 = clamp0114(cycle / 0.15) * clamp0114((1 - cycle) / 0.15);
+              const window2 = clamp0113(cycle / 0.15) * clamp0113((1 - cycle) / 0.15);
               const flicker = hash012(Math.floor(time * 15), l4.salt) < 0.2 ? 0.3 : 1;
               l4.sprite.visible = window2 > 0.01;
               l4.sprite.position.set(p4.x + l4.ox, p4.y + y4);
               l4.sprite.width = l4.thick;
               l4.sprite.height = l4.length * (1 + x4);
-              l4.sprite.alpha = window2 * flicker * clamp0114(local / 0.25) * (1 - x4) * p4.alpha * 0.85;
+              l4.sprite.alpha = window2 * flicker * clamp0113(local / 0.25) * (1 - x4) * p4.alpha * 0.85;
             }
           };
         };
@@ -109286,14 +108427,14 @@ function __mpStylesBundle() {
               const travel = beatSteps(local * 3.2, 0.4) * s4 * 0.5 + x4 * x4 * s4 * 6;
               const y4 = wrap2(j4 * s4 - travel, total);
               const k4 = y4 / total;
-              const fade = Math.sin(Math.PI * clamp0114(k4));
+              const fade = Math.sin(Math.PI * clamp0113(k4));
               const pop = easeOutBack(local / 0.3, 2.4);
               const baseY = oneShot ? p4.y - p4.size * 0.8 - total * 0.5 : p4.y - total / 2;
               it3.g.visible = true;
               it3.g.position.set(p4.x + col.dx, baseY + y4);
               it3.g.scale.set(Math.max(1e-3, kit.size * 0.06 * col.scale * pop));
               let alpha = fade * col.alpha * (1 - x4) * p4.alpha;
-              if (oneShot) alpha *= 1 - clamp0114((local - 1) / 0.6);
+              if (oneShot) alpha *= 1 - clamp0113((local - 1) / 0.6);
               it3.g.alpha = alpha;
             }
           };
@@ -109351,7 +108492,7 @@ function __mpStylesBundle() {
                   size = kit.size;
                 }
                 const half = size * 0.56;
-                const k4 = clamp0114(local / run);
+                const k4 = clamp0113(local / run);
                 const running = k4 < 1;
                 const u4 = easeOutCubic6(k4);
                 const [hx2, hy2] = aroundBox(u4, half, half);
@@ -109407,7 +108548,7 @@ function __mpStylesBundle() {
               const halfW = r4.site.w + kit.size * 0.15;
               const halfH = r4.site.h + kit.size * 0.15;
               const u4 = r4.phase + local / 2.8 + 0.1 * beatSteps(local * 1.2, 0.3) / 1.2;
-              const alpha = clamp0114(local / 0.2) * (1 - x4) * p4.alpha;
+              const alpha = clamp0113(local / 0.2) * (1 - x4) * p4.alpha;
               const [hx2, hy2] = aroundBox(u4, halfW, halfH);
               const hs2 = kit.size * (0.3 + 0.25 * boost);
               r4.head.position.set(p4.x + hx2, p4.y + hy2);
@@ -109476,12 +108617,12 @@ function __mpStylesBundle() {
                 let scale;
                 let alpha;
                 if (oneShot) {
-                  const k4 = clamp0114(local / 0.8);
+                  const k4 = clamp0113(local / 0.8);
                   scale = 0.3 + 1.1 * easeOutExpo2(k4);
                   alpha = (1 - k4) ** 1.5;
                 } else {
                   scale = lerp4(0.2, 1, easeOutBack(local / 0.55, 2.4)) * (1 + 0.025 * Math.sin(TAU12 * (time * 0.5 + j4 / 3)));
-                  alpha = clamp0114(local / 0.08);
+                  alpha = clamp0113(local / 0.08);
                   scale *= 1 - easeInBack(x4, 2);
                   alpha *= 1 - x4;
                 }
@@ -109548,7 +108689,7 @@ function __mpStylesBundle() {
                 let push2 = kit.size * 2.5 * easeInCubic2(x4);
                 let alpha = (0.55 + 0.45 * hash012(beat + 7, s4.salt)) * p4.alpha;
                 if (oneShot) {
-                  const k4 = clamp0114((local - 0.3) / 0.35);
+                  const k4 = clamp0113((local - 0.3) / 0.35);
                   push2 += kit.size * 0.8 * easeOutCubic6(k4);
                   length *= 1 - k4;
                   alpha *= 1 - k4;
@@ -109615,7 +108756,7 @@ function __mpStylesBundle() {
                 if (!path2.g.visible) continue;
                 path2.g.position.set(p4.x, p4.y);
                 path2.g.scale.set(Math.max(1e-3, easeOutBack(local / 0.5, 1.8) * (1 + 1.2 * easeInCubic2(x4))));
-                path2.g.alpha = 0.3 * clamp0114(local / 0.1) * (1 - x4) * p4.alpha;
+                path2.g.alpha = 0.3 * clamp0113(local / 0.1) * (1 - x4) * p4.alpha;
               }
               u4.dots.forEach((d4, i4) => {
                 const local = e4 - d4.delay;
@@ -109635,7 +108776,7 @@ function __mpStylesBundle() {
                 d4.sprite.width = s4;
                 d4.sprite.height = s4;
                 d4.sprite.rotation = theta;
-                d4.sprite.alpha = clamp0114(local / 0.05) * (0.45 + 0.55 * near) * (1 - x4) * p4.alpha;
+                d4.sprite.alpha = clamp0113(local / 0.05) * (0.45 + 0.55 * near) * (1 - x4) * p4.alpha;
               });
             }
           };
@@ -109752,14 +108893,14 @@ function __mpStylesBundle() {
             for (const u4 of units) {
               kit.pos(u4.site, anchors, p4);
               const local = time - u4.site.start;
-              const fadeOut = oneShot ? clamp0114((local - 1) / 0.4) : 0;
+              const fadeOut = oneShot ? clamp0113((local - 1) / 0.4) : 0;
               const visible = local >= 0 && x4 < 1 && fadeOut < 1;
               u4.outer.visible = visible;
               u4.inner.visible = visible;
               if (!visible) continue;
               const scale = lerp4(0.55, 1, easeOutBack(local / 0.5, 2)) * (1 + 0.3 * easeInCubic2(x4));
               const spinIn = (1 - easeOutCubic6(local / 0.9)) * Math.PI * 1.2;
-              const alpha = clamp0114(local / 0.1) * (1 - x4) * (1 - fadeOut) * p4.alpha;
+              const alpha = clamp0113(local / 0.1) * (1 - x4) * (1 - fadeOut) * p4.alpha;
               u4.outer.position.set(p4.x, p4.y);
               u4.outer.scale.set(scale);
               u4.outer.rotation = 0.35 * time + spinIn + x4 * x4 * 3;
@@ -109795,7 +108936,7 @@ function __mpStylesBundle() {
               kit.pos(u4.site, anchors, p4);
               u4.squares.forEach((s4, j4) => {
                 const local = time - u4.site.start - s4.delay;
-                const x4 = Math.max(kit.exit(time, (layers - 1 - j4) * 0.05), oneShot ? clamp0114((local - 1.1) / 0.4) : 0);
+                const x4 = Math.max(kit.exit(time, (layers - 1 - j4) * 0.05), oneShot ? clamp0113((local - 1.1) / 0.4) : 0);
                 if (local < 0 || x4 >= 1) {
                   s4.g.visible = false;
                   return;
@@ -109813,7 +108954,7 @@ function __mpStylesBundle() {
                 s4.g.position.set(p4.x, p4.y);
                 s4.g.rotation = rotation;
                 s4.g.scale.set(Math.max(1e-3, scale));
-                s4.g.alpha = clamp0114(local / 0.06) * (1 - x4) * p4.alpha;
+                s4.g.alpha = clamp0113(local / 0.06) * (1 - x4) * p4.alpha;
               });
             }
           };
@@ -109848,9 +108989,9 @@ function __mpStylesBundle() {
                 continue;
               }
               let scale = easeOutBack(local / 0.6, 1.6) * (1 + 0.03 * Math.sin(TAU12 * time * 0.8) + 0.04 * tick) * (1 + 0.25 * x4);
-              let alpha = baseAlpha * clamp0114(local / 0.1) * (1 - x4);
+              let alpha = baseAlpha * clamp0113(local / 0.1) * (1 - x4);
               if (oneShot) {
-                const k4 = clamp0114((local - 0.5) / 0.7);
+                const k4 = clamp0113((local - 0.5) / 0.7);
                 alpha *= 1 - k4;
                 scale *= 1 + 0.3 * k4;
               }
@@ -109906,12 +109047,12 @@ function __mpStylesBundle() {
           frame3.circle(0, 0, radius).stroke({ width: radius * 0.1, color: 16777215 });
           frame3.circle(0, 0, radius * 0.8).stroke({ width: radius * 0.035, color: 16777215 });
           const char = STAMP_CHARS[Math.floor(kit.rng() * STAMP_CHARS.length) % STAMP_CHARS.length];
-          const text2 = new kit.pixi.Text({
+          const text = new kit.pixi.Text({
             text: char,
             style: { fontFamily: STAMP_FONT, fontSize: Math.max(8, radius * 1.02), fontWeight: "900", fill: 16777215, align: "center" }
           });
-          text2.anchor.set(0.5, 0.54);
-          holder.addChild(text2);
+          text.anchor.set(0.5, 0.54);
+          holder.addChild(text);
           holder.tint = kit.color(0);
           const shock = kit.sprite("ring");
           shock.tint = kit.color(1);
@@ -109940,9 +109081,9 @@ function __mpStylesBundle() {
             scale *= 1 - easeInBack(x4, 2.4);
             holder.scale.set(Math.max(1e-3, scale));
             holder.rotation = rotation;
-            holder.alpha = clamp0114(local / 0.06) * (faint ? 0.3 : 1) * (x4 > 0.6 ? Math.floor(x4 * 20) % 2 === 0 ? 1 : 0.3 : 1);
+            holder.alpha = clamp0113(local / 0.06) * (faint ? 0.3 : 1) * (x4 > 0.6 ? Math.floor(x4 * 20) % 2 === 0 ? 1 : 0.3 : 1);
             const impact = local - slam;
-            const k4 = clamp0114(impact / 0.45);
+            const k4 = clamp0113(impact / 0.45);
             shock.visible = impact >= 0 && k4 < 1;
             if (shock.visible) {
               const size = radius * 2 * (1 + 0.9 * easeOutCubic6(k4));
@@ -109980,7 +109121,7 @@ function __mpStylesBundle() {
               for (let c4 = 0; c4 < cols; c4 += 1) {
                 const ox2 = (c4 - (cols - 1) / 2) * spacing + (r4 % 2 === 0 ? 0 : spacing * 0.5);
                 const oy2 = (r4 - (rows - 1) / 2) * spacing;
-                const proj = clamp0114(0.5 + (ox2 * dx2 + oy2 * dy2) / (2 * Math.hypot(w4, h4)) * 1.4);
+                const proj = clamp0113(0.5 + (ox2 * dx2 + oy2 * dy2) / (2 * Math.hypot(w4, h4)) * 1.4);
                 const sprite = kit.sprite("dot");
                 sprite.tint = kit.color(si3);
                 dots.push({ sprite, ox: ox2, oy: oy2, proj });
@@ -109998,9 +109139,9 @@ function __mpStylesBundle() {
               for (const d4 of u4.dots) {
                 const reveal = local - d4.proj * 0.55;
                 const leave2 = x4 * 1.6 - (1 - d4.proj) * 0.6;
-                const pop = easeOutBack(reveal / 0.22, 2.5) * (1 - clamp0114(leave2 / 0.4));
+                const pop = easeOutBack(reveal / 0.22, 2.5) * (1 - clamp0113(leave2 / 0.4));
                 const wave2 = 0.22 * Math.sin(TAU12 * (d4.proj * 1.5 - time * 0.4));
-                const value = clamp0114(1 - d4.proj * 0.9 + wave2);
+                const value = clamp0113(1 - d4.proj * 0.9 + wave2);
                 const size = u4.spacing * 0.92 * value * pop;
                 d4.sprite.visible = size > 0.4 && reveal > 0;
                 if (!d4.sprite.visible) continue;
@@ -110213,7 +109354,7 @@ function __mpStylesBundle() {
             const collageFront = new pixi.Container();
             const mid = new pixi.Container();
             container.addChild(fireworksHolder, ornBack, collageBack);
-            const text2 = shot.line && !shot.isBridge ? createHanabiText({
+            const text = shot.line && !shot.isBridge ? createHanabiText({
               pixi,
               width,
               height,
@@ -110232,10 +109373,10 @@ function __mpStylesBundle() {
               blockOpacity: Math.min(1, Math.max(0, tuning.blockOpacity)),
               keywordColor
             }) : null;
-            if (text2) {
-              container.addChild(text2.view);
-              const glyphParent = text2.glyphs.parent;
-              if (glyphParent) glyphParent.addChildAt(mid, glyphParent.getChildIndex(text2.glyphs));
+            if (text) {
+              container.addChild(text.view);
+              const glyphParent = text.glyphs.parent;
+              if (glyphParent) glyphParent.addChildAt(mid, glyphParent.getChildIndex(text.glyphs));
               else container.addChild(mid);
             } else {
               container.addChild(mid);
@@ -110247,7 +109388,7 @@ function __mpStylesBundle() {
             holder.rotation = -timing.spin;
             holder.addChild(container);
             world.addChild(holder);
-            const { bursts, launches, mains } = graphicsOn ? planShotEvents({ shot, index, timing, palette, text: text2, region: region2, seed: options.seed, screenToShot, width, height, unit: unit2, tuning }) : { bursts: [], launches: [], mains: [] };
+            const { bursts, launches, mains } = graphicsOn ? planShotEvents({ shot, index, timing, palette, text, region: region2, seed: options.seed, screenToShot, width, height, unit: unit2, tuning }) : { bursts: [], launches: [], mains: [] };
             const burstEnd = Math.max(...bursts.map((event) => event.at + event.spec.duration), -Infinity);
             const launchEnd2 = Math.max(...launches.map((event) => event.at + event.duration + 0.7), -Infinity);
             const regionBounds = { x: -region2.w * width / 2, y: -region2.h * height / 2, width: region2.w * width, height: region2.h * height };
@@ -110258,7 +109399,7 @@ function __mpStylesBundle() {
               isBridge: shot.isBridge,
               block: profile.text.block,
               shotNumber: index,
-              bounds: text2?.bounds ?? regionBounds,
+              bounds: text?.bounds ?? regionBounds,
               screen: { x: -region2.cx * width, y: -region2.cy * height, width, height },
               screenAt: (time) => ({ ...screenToShot({ region: region2, timing }, 0, 0, time), width, height }),
               unit: unit2,
@@ -110298,7 +109439,7 @@ function __mpStylesBundle() {
               collageFront,
               collage,
               mid,
-              text: text2,
+              text,
               bursts,
               launches,
               lifeStart: Math.min(timing.launchAt, timing.enterAt) - 0.25,
@@ -110319,8 +109460,8 @@ function __mpStylesBundle() {
             if (glow) item.fireworksHolder.filters = [glow];
             const region2 = item.shot.profile.region;
             const bounds = item.text?.bounds ?? { x: -region2.w * width / 2, y: -region2.h * height / 2, width: region2.w * width, height: region2.h * height };
-            const text2 = item.text;
-            const anchorsAt = text2 ? (time) => text2.anchors(time) : () => [];
+            const text = item.text;
+            const anchorsAt = text ? (time) => text.anchors(time) : () => [];
             const ornaments = tuning.ornamentAmount > 0 ? item.shot.profile.ornaments.map((spec, k4) => {
               const ornament = createOrnament(spec, {
                 pixi,
@@ -110519,7 +109660,7 @@ function __mpStylesBundle() {
           };
         };
         planShotEvents = (input) => {
-          const { shot, index, timing, palette, text: text2, region: region2, width, height, unit: unit2, tuning } = input;
+          const { shot, index, timing, palette, text, region: region2, width, height, unit: unit2, tuning } = input;
           const { profile } = shot;
           const random = createRng2(`${input.seed}:${shot.id}:${index}:events`);
           const bursts = [];
@@ -110546,10 +109687,10 @@ function __mpStylesBundle() {
             const from = timing.start + 0.15;
             const to3 = timing.end - 0.3;
             const duration = Math.max(0, to3 - from);
-            const count2 = Math.max(1, Math.min(10, Math.round(duration / 0.75)));
+            const count = Math.max(1, Math.min(10, Math.round(duration / 0.75)));
             const kinds = profile.burst ? [profile.burst.kind, ...BRIDGE_KINDS] : BRIDGE_KINDS;
-            for (let k4 = 0; k4 < count2; k4 += 1) {
-              const at3 = from + (count2 === 1 ? 0 : k4 / (count2 - 1) * duration * 0.85) + random() * 0.12;
+            for (let k4 = 0; k4 < count; k4 += 1) {
+              const at3 = from + (count === 1 ? 0 : k4 / (count - 1) * duration * 0.85) + random() * 0.12;
               const kind = kinds[Math.floor(random() * kinds.length)];
               const spec = burstPreset(kind, [k4 % 5, (k4 + 1) % 5, (k4 + 2) % 5]);
               if (kind === "mine") {
@@ -110564,7 +109705,7 @@ function __mpStylesBundle() {
             bursts.sort((a4, b4) => a4.at - b4.at);
             return { bursts, launches, mains: [...bursts] };
           }
-          const bounds = text2?.bounds ?? { x: -region2.w * width / 2, y: -region2.h * height / 2, width: region2.w * width, height: region2.h * height };
+          const bounds = text?.bounds ?? { x: -region2.w * width / 2, y: -region2.h * height / 2, width: region2.w * width, height: region2.h * height };
           const centerX = bounds.x + bounds.width / 2;
           const centerY = bounds.y + bounds.height / 2;
           const mains = [];
@@ -110600,14 +109741,14 @@ function __mpStylesBundle() {
               if (withLaunch && main.kind !== "mine") launchTo(x4, point.y, point.at, `main${k4}`);
             });
           }
-          if (text2) {
-            const glyphs = text2.anchors(timing.enterAt).map((anchor, k4) => ({ anchor, k: k4 })).filter(({ anchor }) => !anchor.blank);
+          if (text) {
+            const glyphs = text.anchors(timing.enterAt).map((anchor, k4) => ({ anchor, k: k4 })).filter(({ anchor }) => !anchor.blank);
             const sung = profile.sungBurst;
             if (sung) {
               const candidates = glyphs.filter(({ anchor }) => anchor.sungAt >= timing.enterAt && anchor.sungAt < timing.exitAt);
               thin(candidates, MAX_SUNG_BURSTS).forEach(({ anchor, k: k4 }, n4) => {
-                const now = text2.anchors(anchor.sungAt)[k4] ?? anchor;
-                const p4 = toShot(text2.view, now.x, now.y);
+                const now = text.anchors(anchor.sungAt)[k4] ?? anchor;
+                const p4 = toShot(text.view, now.x, now.y);
                 const colors = sung.colors.length > 0 ? sung.colors.map((_4, j4) => sung.colors[(j4 + n4) % sung.colors.length]) : [n4];
                 bursts.push({
                   x: p4.x,
@@ -110624,9 +109765,9 @@ function __mpStylesBundle() {
               const step = Math.min(0.05, timing.exitDuration * 0.6 / Math.max(chosen.length, 1));
               chosen.forEach(({ k: k4 }, n4) => {
                 const at3 = timing.exitAt + n4 * step;
-                const now = text2.anchors(at3)[k4];
+                const now = text.anchors(at3)[k4];
                 if (!now) return;
-                const p4 = toShot(text2.view, now.x, now.y);
+                const p4 = toShot(text.view, now.x, now.y);
                 bursts.push({ x: p4.x, y: p4.y, at: at3, spec: DISSOLVE_SPARK, seed: `${input.seed}:${shot.id}:dissolve${k4}`, scale: 1 });
               });
             }
@@ -111199,8 +110340,8 @@ function __mpStylesBundle() {
           }
           /** 第一帧分几步做（同绘光）：建上下文后另起一个任务建第一个场景并链接着色器，之后画布才放上页面。 */
           async install() {
-            await new Promise((resolve2) => {
-              window.setTimeout(resolve2);
+            await new Promise((resolve) => {
+              window.setTimeout(resolve);
             });
             if (this.options.signal?.aborted) return;
             this.resizeToHost(true);
@@ -111849,7 +110990,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/nebbia/tuning.ts
-    var subsetOf, LEGACY_APPEAR, LEGACY_FADE, readRender, normalizeNebbiaTuning, tuning_default5;
+    var subsetOf, LEGACY_APPEAR, LEGACY_FADE, readRender, normalizeNebbiaTuning, tuning_default4;
     var init_tuning2 = __esm({
       "folia/src/components/visualizer/nebbia/tuning.ts"() {
         init_lyricRenderQuality();
@@ -111898,7 +111039,7 @@ function __mpStylesBundle() {
             ...numbers
           };
         };
-        tuning_default5 = defineVisualizerTuning({
+        tuning_default4 = defineVisualizerTuning({
           mode: "nebbia",
           defaults: DEFAULT_NEBBIA_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -111937,10 +111078,10 @@ function __mpStylesBundle() {
         init_beatEffects();
         init_tuning2();
         nebbiaSeesThrough = (tuning, background, isPreview = false) => tuning.behind === "backdrop" || !isPreview && Boolean(background?.transparent);
-        nebbiaBackgroundConfig = (props) => nebbiaSeesThrough(tuning_default5.read(props.visualizerTunings), props.background, props.isPreviewMode) ? props.background : { ...props.background, transparent: true };
-        nebbiaShowsBackground = (tunings) => nebbiaSeesThrough(tuning_default5.read(tunings), void 0);
+        nebbiaBackgroundConfig = (props) => nebbiaSeesThrough(tuning_default4.read(props.visualizerTunings), props.background, props.isPreviewMode) ? props.background : { ...props.background, transparent: true };
+        nebbiaShowsBackground = (tunings) => nebbiaSeesThrough(tuning_default4.read(tunings), void 0);
         nebbiaBeatEffectOnScreen = (effectId, tunings) => {
-          const tuning = tuning_default5.read(tunings);
+          const tuning = tuning_default4.read(tunings);
           const aquarium = tuning.behind === "aquarium";
           if (effectId === BEAT_EFFECT_IDS.nebbiaAquaBeat) return aquarium;
           if (effectId === BEAT_EFFECT_IDS.nebbiaDrizzleRide) return !aquarium || tuning.glass === "rain";
@@ -112053,11 +111194,11 @@ function __mpStylesBundle() {
     var init_nebbiaCredits = __esm({
       "folia/src/components/visualizer/nebbia/nebbiaCredits.ts"() {
         CREDITS_DELAY = 2.5;
-        graphemes = (text2) => {
+        graphemes = (text) => {
           const seg = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
-          return seg ? [...seg.segment(text2)].map((s4) => s4.segment) : [...text2];
+          return seg ? [...seg.segment(text)].map((s4) => s4.segment) : [...text];
         };
-        wordsOf = (text2, chars) => {
+        wordsOf = (text, chars) => {
           const starts = [];
           let offset = 0;
           for (const g4 of chars) {
@@ -112066,7 +111207,7 @@ function __mpStylesBundle() {
           }
           const words = [];
           const seg = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(void 0, { granularity: "word" }) : null;
-          const pieces = seg ? [...seg.segment(text2)].map((p4) => ({ at: p4.index, text: p4.segment })) : [...text2.matchAll(/\S+/g)].map((m4) => ({ at: m4.index ?? 0, text: m4[0] }));
+          const pieces = seg ? [...seg.segment(text)].map((p4) => ({ at: p4.index, text: p4.segment })) : [...text.matchAll(/\S+/g)].map((m4) => ({ at: m4.index ?? 0, text: m4[0] }));
           for (const p4 of pieces) {
             if (!p4.text.trim()) continue;
             const run = starts.flatMap((u4, i4) => u4 >= p4.at && u4 < p4.at + p4.text.length && chars[i4].trim() ? [i4] : []);
@@ -112074,11 +111215,11 @@ function __mpStylesBundle() {
           }
           return words;
         };
-        creditLine = (text2, t4, credits) => {
-          const gs4 = graphemes(text2);
+        creditLine = (text, t4, credits) => {
+          const gs4 = graphemes(text);
           const chars = gs4.map((ch3, i4) => ({ ch: ch3, t: t4 + i4 * 0.1, d: 0.5 }));
           const last = chars[chars.length - 1];
-          return { chars, words: wordsOf(text2, gs4), t: t4, end: last ? last.t + last.d : t4, next: Infinity, credits };
+          return { chars, words: wordsOf(text, gs4), t: t4, end: last ? last.t + last.d : t4, next: Infinity, credits };
         };
         appendNebbiaCredits = (source, title, artist) => {
           const name = title?.trim();
@@ -112097,7 +111238,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/nebbia/nebbiaConstants.ts
-    var NEBBIA_FIXED, MASK_SCALE, FOG_DIV, clamp19, smooth12;
+    var NEBBIA_FIXED, MASK_SCALE, FOG_DIV, clamp18, smooth12;
     var init_nebbiaConstants = __esm({
       "folia/src/components/visualizer/nebbia/nebbiaConstants.ts"() {
         NEBBIA_FIXED = {
@@ -112130,7 +111271,7 @@ function __mpStylesBundle() {
         };
         MASK_SCALE = 0.5;
         FOG_DIV = 4;
-        clamp19 = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
+        clamp18 = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
         smooth12 = (t4) => t4 * t4 * (3 - 2 * t4);
       }
     });
@@ -112177,11 +111318,11 @@ function __mpStylesBundle() {
           offset(r4) {
             let i4 = 0;
             while (i4 < RADII.length - 2 && r4 > RADII[i4 + 1]) i4 += 1;
-            const f4 = clamp19((r4 - RADII[i4]) / (RADII[i4 + 1] - RADII[i4]));
-            const free = clamp19((r4 - PIN_R) / (FREE_R - PIN_R));
+            const f4 = clamp18((r4 - RADII[i4]) / (RADII[i4 + 1] - RADII[i4]));
+            const free = clamp18((r4 - PIN_R) / (FREE_R - PIN_R));
             const dx2 = (this.u[i4][0] + (this.u[i4 + 1][0] - this.u[i4][0]) * f4) * free;
             const dy2 = (this.u[i4][1] + (this.u[i4 + 1][1] - this.u[i4][1]) * f4) * free;
-            const stretch = clamp19((Math.abs(dy2) - Math.abs(dx2) * 0.5) / Math.max(r4, 1) * 0.12, -0.25, 0.35);
+            const stretch = clamp18((Math.abs(dy2) - Math.abs(dx2) * 0.5) / Math.max(r4, 1) * 0.12, -0.25, 0.35);
             return [dx2, dy2, stretch];
           }
         };
@@ -112243,7 +111384,7 @@ function __mpStylesBundle() {
           trigger(now, a4) {
             this.bumps.push({ t: now, a: a4 });
             while (this.bumps.length && now - this.bumps[0].t > 3) this.bumps.shift();
-            const fallShare = clamp19((now - this.lastTrigger) / 7.5);
+            const fallShare = clamp18((now - this.lastTrigger) / 7.5);
             this.lastTrigger = now;
             for (const d4 of this.fieldDrops) {
               if (d4.fall || d4.w < 26) continue;
@@ -112295,7 +111436,7 @@ function __mpStylesBundle() {
             for (const d4 of this.fieldDrops) {
               let x4 = d4.x, y4 = d4.y, stretch = 0;
               if (d4.fall) {
-                const f4 = d4.fall, tr3 = f4.trail, u4 = clamp19((this.now - f4.t0) / f4.dur);
+                const f4 = d4.fall, tr3 = f4.trail, u4 = clamp18((this.now - f4.t0) / f4.dur);
                 y4 = f4.y0 + f4.len * (u4 - Math.sin(u4 * 6 * Math.PI) / (6 * Math.PI));
                 x4 = tr3.x + Math.sin(y4 * 0.07 + tr3.seed) * 1.4 + Math.sin(y4 * 0.021 + tr3.seed * 2) * 2.2 + windDrift(y4 - tr3.y0, busSpeed);
                 stretch = 0.4 * (1 - Math.cos(u4 * 6 * Math.PI)) * (u4 < 1 ? 1 : 0);
@@ -113978,9 +113119,9 @@ function __mpStylesBundle() {
             gl3.texParameteri(gl3.TEXTURE_2D, gl3.TEXTURE_MAX_LEVEL, 4);
           }
           /** 叠到当前帧缓冲上：data 里 count 片雪，W、H 是 CSS 像素，shift 是玻璃颠簸（CSS 像素）。 */
-          draw(data, count2, W5, H4, shift) {
+          draw(data, count, W5, H4, shift) {
             const { gl: gl3 } = this;
-            if (!this.prog || !this.rows || !count2) return;
+            if (!this.prog || !this.rows || !count) return;
             gl3.useProgram(this.prog);
             gl3.bindVertexArray(this.vao);
             gl3.bindBuffer(gl3.ARRAY_BUFFER, this.buf);
@@ -113988,13 +113129,13 @@ function __mpStylesBundle() {
               gl3.bufferData(gl3.ARRAY_BUFFER, data.byteLength, gl3.DYNAMIC_DRAW);
               this.capacity = data.length;
             }
-            gl3.bufferSubData(gl3.ARRAY_BUFFER, 0, data, 0, count2 * FLAKE_FLOATS);
+            gl3.bufferSubData(gl3.ARRAY_BUFFER, 0, data, 0, count * FLAKE_FLOATS);
             gl3.uniform2f(this.uView, W5, H4);
             gl3.uniform2f(this.uShift, shift[0], shift[1]);
             gl3.uniform2f(this.uGrid, FLAKE_STAGES, this.rows);
             gl3.enable(gl3.BLEND);
             gl3.blendFunc(gl3.ONE, gl3.ONE_MINUS_SRC_ALPHA);
-            gl3.drawArraysInstanced(gl3.TRIANGLE_STRIP, 0, 4, count2);
+            gl3.drawArraysInstanced(gl3.TRIANGLE_STRIP, 0, 4, count);
             gl3.disable(gl3.BLEND);
             gl3.bindVertexArray(null);
           }
@@ -114106,7 +113247,7 @@ function __mpStylesBundle() {
             let x4 = f4.x, y4 = f4.y, sc3 = 1, alpha = 0.92, focus = 1, flap = 0;
             const p4 = Math.min(1, f4.age / f4.app), lt3 = (f4.age - f4.app - f4.hold) / f4.leave;
             if (p4 < 1) {
-              const c5 = TAU14 * 2.5, pe3 = clamp19(p4 + 0.85 * (Math.sin(c5 * p4 + f4.fp) - Math.sin(f4.fp) * (1 - p4) - Math.sin(c5 + f4.fp) * p4) / c5), q4 = (1 - pe3) ** 2;
+              const c5 = TAU14 * 2.5, pe3 = clamp18(p4 + 0.85 * (Math.sin(c5 * p4 + f4.fp) - Math.sin(f4.fp) * (1 - p4) - Math.sin(c5 + f4.fp) * p4) / c5), q4 = (1 - pe3) ** 2;
               const L4 = Math.hypot(f4.ox, f4.oy) || 1, nx2 = -f4.oy / L4, ny2 = f4.ox / L4;
               const z4 = f4.zig * (1 - pe3) * (Math.sin(f4.age * f4.zf * TAU14 + f4.fp) + 0.5 * Math.sin(f4.age * f4.zf * 2.7 * TAU14 + f4.fp * 2));
               x4 += f4.ox * q4 + nx2 * z4;
@@ -114116,7 +113257,7 @@ function __mpStylesBundle() {
               focus = p4;
               flap = (0.6 + 0.4 * Math.abs(Math.sin(f4.age * 47 + f4.fp))) * (1 - p4 ** 4);
             } else if (lt3 < 0) {
-              const st3 = f4.age - f4.app, go3 = smooth14(clamp19((Math.sin(st3 * 0.9 + f4.fp) - 0.2) / 0.4));
+              const st3 = f4.age - f4.app, go3 = smooth14(clamp18((Math.sin(st3 * 0.9 + f4.fp) - 0.2) / 0.4));
               f4.crawl += (Math.random() - 0.5) * 0.78 * Math.sqrt(dt3);
               f4.x += Math.cos(f4.crawl) * 7 * k4 * go3 * dt3;
               f4.y += Math.sin(f4.crawl) * 7 * k4 * go3 * dt3;
@@ -114273,18 +113414,18 @@ function __mpStylesBundle() {
             gl3.uniform1i(gl3.getUniformLocation(prog, "uLit"), lit ? 1 : 0);
           }
           /** 叠到当前帧缓冲上：data 里 count 只，W、H 是 CSS 像素。 */
-          draw(data, count2, W5, H4) {
+          draw(data, count, W5, H4) {
             const { gl: gl3 } = this;
-            if (!this.prog || !count2) return;
+            if (!this.prog || !count) return;
             gl3.useProgram(this.prog);
             gl3.bindVertexArray(this.vao);
             gl3.bindBuffer(gl3.ARRAY_BUFFER, this.buf);
-            gl3.bufferData(gl3.ARRAY_BUFFER, data.subarray(0, count2 * FIREFLY_FLOATS), gl3.DYNAMIC_DRAW);
+            gl3.bufferData(gl3.ARRAY_BUFFER, data.subarray(0, count * FIREFLY_FLOATS), gl3.DYNAMIC_DRAW);
             gl3.uniform2f(this.uView, W5, H4);
             gl3.uniform1f(this.uHalo, Math.max(0.05, fireflyParams.halo));
             gl3.enable(gl3.BLEND);
             gl3.blendFunc(gl3.ONE, gl3.ONE_MINUS_SRC_ALPHA);
-            gl3.drawArraysInstanced(gl3.TRIANGLE_STRIP, 0, 4, count2);
+            gl3.drawArraysInstanced(gl3.TRIANGLE_STRIP, 0, 4, count);
             gl3.disable(gl3.BLEND);
             gl3.bindVertexArray(null);
           }
@@ -114687,12 +113828,12 @@ function __mpStylesBundle() {
             this.snow?.setAtlas(canvas3, rows);
           }
           /** render 之后叠上雪花：count 片，shift 是这一帧的玻璃颠簸（uniform 里的 glassShift）。 */
-          drawFlakes(data, count2, shift) {
-            this.snow?.draw(data, count2, this.W, this.H, [-shift[0] * this.W, -shift[1] * this.H]);
+          drawFlakes(data, count, shift) {
+            this.snow?.draw(data, count, this.W, this.H, [-shift[0] * this.W, -shift[1] * this.H]);
           }
           /** render 之后叠上凝露玻璃上的萤虫：count 只（nebbiaFireflies.ts 排好的实例）。 */
-          drawFireflies(data, count2) {
-            this.fireflies?.draw(data, count2, this.W, this.H);
+          drawFireflies(data, count) {
+            this.fireflies?.draw(data, count, this.W, this.H);
           }
           destroy() {
             this.gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -114955,14 +114096,14 @@ function __mpStylesBundle() {
           const r4 = () => rnd() * 2 - 1;
           const shear = r4() * 0.16 * j4, sx2 = 1 + r4() * 0.1 * j4, sy2 = 1 + r4() * 0.1 * j4;
           const bx2 = r4() * 0.035 * j4, by2 = r4() * 0.035 * j4, px2 = rnd() * 6.28, py2 = rnd() * 6.28;
-          const whole2 = ([x4, y4]) => {
+          const whole = ([x4, y4]) => {
             let u4 = (x4 - 0.5) * sx2, v5 = (y4 - 0.5) * sy2;
             u4 += v5 * shear;
             u4 += bx2 * Math.sin(v5 * Math.PI * 1.6 + px2);
             v5 += by2 * Math.sin(u4 * Math.PI * 1.6 + py2);
             return [u4 + 0.5, v5 + 0.5];
           };
-          const sj = clamp19(8 / g4.strokes.length, 0.35, 1);
+          const sj = clamp18(8 / g4.strokes.length, 0.35, 1);
           const polys = g4.strokes.map((st3) => {
             const pts = st3.pts, n4 = pts.length;
             const cx2 = pts.reduce((a4, p4) => a4 + p4[0], 0) / n4, cy2 = pts.reduce((a4, p4) => a4 + p4[1], 0) / n4;
@@ -114977,7 +114118,7 @@ function __mpStylesBundle() {
               const a4 = pts[Math.max(0, i4 - 1)], b4 = pts[Math.min(n4 - 1, i4 + 1)];
               const tx2 = b4[0] - a4[0], ty2 = b4[1] - a4[1], tl4 = Math.hypot(tx2, ty2) || 1;
               const k4 = Math.sin(st3.cum[i4] * tf4 + tp3) * tremor;
-              return whole2([u4 - ty2 / tl4 * k4, v5 + tx2 / tl4 * k4]);
+              return whole([u4 - ty2 / tl4 * k4, v5 + tx2 / tl4 * k4]);
             });
           });
           return measureGlyph(polys) ?? g4;
@@ -114986,7 +114127,7 @@ function __mpStylesBundle() {
           const { pts, cum } = st3;
           let i4 = 1;
           while (i4 < pts.length - 1 && cum[i4] < s4) i4 += 1;
-          const a4 = pts[i4 - 1], b4 = pts[i4], L4 = Math.max(1e-6, cum[i4] - cum[i4 - 1]), k4 = clamp19((s4 - cum[i4 - 1]) / L4);
+          const a4 = pts[i4 - 1], b4 = pts[i4], L4 = Math.max(1e-6, cum[i4] - cum[i4 - 1]), k4 = clamp18((s4 - cum[i4 - 1]) / L4);
           const dx2 = (b4[0] - a4[0]) / L4, dy2 = (b4[1] - a4[1]) / L4;
           return [a4[0] + (b4[0] - a4[0]) * k4, a4[1] + (b4[1] - a4[1]) * k4, -dy2, dx2];
         };
@@ -115031,7 +114172,7 @@ function __mpStylesBundle() {
         scoreWord = (chars, w4) => {
           const len2 = w4.filter((k4) => chars[k4].ch.trim()).length;
           const t02 = chars[w4[0]].t, last = chars[w4[w4.length - 1]];
-          return Math.min(len2, 8) * 14 + clamp19(last.t + last.d - t02, 0, 2.5) * 18;
+          return Math.min(len2, 8) * 14 + clamp18(last.t + last.d - t02, 0, 2.5) * 18;
         };
         assignRoles = (chars, words) => {
           const scores = words.map((w4) => scoreWord(chars, w4));
@@ -115082,7 +114223,7 @@ function __mpStylesBundle() {
         gapOf = (a4, b4) => a4.cjk && b4.cjk ? 0.04 : 0.24;
         complexScale = (ch3, scale) => {
           const n4 = getNebbiaStrokeMedians(ch3)?.length ?? 0;
-          return 1 + 0.25 * clamp19((n4 - 9) / 10) / Math.max(1, scale);
+          return 1 + 0.25 * clamp18((n4 - 9) / 10) / Math.max(1, scale);
         };
         measureBlock = (block, chars, dir) => {
           const items = [];
@@ -115393,7 +114534,7 @@ function __mpStylesBundle() {
             const RS2 = fast ? ROLE_SCALE_FAST : ROLE_SCALE;
             const busy = placed.filter((p4) => p4.linger > line2.t - 0.3).map((p4) => ({
               box: p4.box,
-              w: p4.until <= line2.t - 0.3 ? LINGER_WEIGHT : line2.t <= p4.fogAt ? 1 : 0.6 + 0.4 * clamp19((p4.until - line2.t) / Math.max(1e-3, p4.until - p4.fogAt))
+              w: p4.until <= line2.t - 0.3 ? LINGER_WEIGHT : line2.t <= p4.fogAt ? 1 : 0.6 + 0.4 * clamp18((p4.until - line2.t) / Math.max(1e-3, p4.until - p4.fogAt))
             }));
             let best = line2.credits ? creditsCandidate({ blocks: makeBlocks(chars, words, words.map(() => "support"), ROLE_SCALE, 9), h: 0, chars }, line2.credits) : null;
             if (!best) for (const maxBlocks of [5, 7]) {
@@ -115410,7 +114551,7 @@ function __mpStylesBundle() {
                 for (const S5 of [Sfit, Sfit * 0.8, Sfit * 0.64, Sfit * 0.5].filter((v5, i4) => i4 === 0 || v5 >= Smin * 0.75)) {
                   const bw2 = bb3.w * S5, bh3 = bb3.h * S5;
                   for (const fx2 of [0.5, 0.3, 0.7]) for (const fy2 of [0.25, 0.42, 0.58, 0.75]) {
-                    const cx3 = clamp19(fx2 * W5, mx2 + bw2 / 2, W5 - mx2 - bw2 / 2), cy3 = clamp19(fy2 * H4, my2 + bh3 / 2, H4 - my2 - bh3 / 2);
+                    const cx3 = clamp18(fx2 * W5, mx2 + bw2 / 2, W5 - mx2 - bw2 / 2), cy3 = clamp18(fy2 * H4, my2 + bh3 / 2, H4 - my2 - bh3 / 2);
                     const box = { x0: cx3 - bw2 / 2, x1: cx3 + bw2 / 2, y0: cy3 - bh3 / 2, y1: cy3 + bh3 / 2 };
                     const pad = S5 * 0.3, padBox = { x0: box.x0 - pad, x1: box.x1 + pad, y0: box.y0 - pad, y1: box.y1 + pad };
                     let score = 0;
@@ -115532,7 +114673,7 @@ function __mpStylesBundle() {
             line2.appearBreathAt = cs3[0].wt - NEBBIA_FIXED.breathSpread - 0.3;
             line2.appearBreathUntil = line2.end + NEBBIA_FIXED.breathHold;
           }
-          for (const c4 of line2.chars) c4.appearDur = fade ? clamp19(c4.d * 3, 0.35, 1.2) : 0;
+          for (const c4 of line2.chars) c4.appearDur = fade ? clamp18(c4.d * 3, 0.35, 1.2) : 0;
         };
         alignCredits = (laid, source) => {
           const ti3 = source.findIndex((l4) => l4.credits === "title"), ai3 = source.findIndex((l4) => l4.credits === "artist");
@@ -115630,7 +114771,7 @@ function __mpStylesBundle() {
           for (const c4 of line2.chars) if (c4.glyph) done = Math.max(done, c4.wd > 0 ? c4.wt + c4.wd : c4.t + Math.min(c4.appearDur, 0.5));
           return done;
         };
-        yieldFactor = (line2, T4) => line2.breathAt < Infinity ? 1 - smooth12(clamp19(((T4 - line2.breathAt) / line2.breathDur - 0.15) / 0.7)) : 1 - smooth12(clamp19((T4 - line2.yieldAt + YIELD_LEAD) / 1));
+        yieldFactor = (line2, T4) => line2.breathAt < Infinity ? 1 - smooth12(clamp18(((T4 - line2.breathAt) / line2.breathDur - 0.15) / 0.7)) : 1 - smooth12(clamp18((T4 - line2.yieldAt + YIELD_LEAD) / 1));
         BREATH_GHOST = 0.08;
         yieldMask = (line2, T4) => {
           const yf3 = yieldFactor(line2, T4);
@@ -115683,12 +114824,12 @@ function __mpStylesBundle() {
             }
             if (db2[i4] <= floor) continue;
             const a4 = win[Math.floor(win.length * 0.1)], b4 = Math.max(a4 + 3, win[Math.floor(win.length * 0.95)]);
-            e4[i4] = clamp19((db2[i4] - a4) / (b4 - a4)) ** 1.2;
+            e4[i4] = clamp18((db2[i4] - a4) / (b4 - a4)) ** 1.2;
           }
           energies.set(env, e4);
           return e4;
         };
-        songLoudness = (top) => clamp19(2 ** ((top + 17.4) / 8), 0.5, 3);
+        songLoudness = (top) => clamp18(2 ** ((top + 17.4) / 8), 0.5, 3);
         activeLine = (laid, t4) => laid.find((line2) => t4 >= line2.t - 0.3 && t4 <= line2.end + 1) ?? null;
         VocalEnergy = class {
           floor = 0;
@@ -115698,7 +114839,7 @@ function __mpStylesBundle() {
             const k4 = 1 - Math.exp(-dt3 / 3);
             this.peak = Math.max(raw, this.peak + (raw - this.peak) * k4 * 0.5);
             this.floor = Math.min(raw, this.floor + (raw - this.floor) * k4 * 0.3);
-            this.value = clamp19((raw - this.floor) / Math.max(this.peak - this.floor, 8)) ** 1.2;
+            this.value = clamp18((raw - this.floor) / Math.max(this.peak - this.floor, 8)) ** 1.2;
             return this.value;
           }
         };
@@ -115793,8 +114934,8 @@ function __mpStylesBundle() {
             const one = (h4, s4) => {
               const R4 = h4.R * s4;
               const age = T4 - h4.t;
-              const v5 = 1 - smooth12(clamp19((age - 0.4) / fogT));
-              const bv2 = 1 - smooth12(clamp19((age - 0.4 - beadHold * 0.5) / refog));
+              const v5 = 1 - smooth12(clamp18((age - 0.4) / fogT));
+              const bv2 = 1 - smooth12(clamp18((age - 0.4 - beadHold * 0.5) / refog));
               if (h4.big && v5 > 2e-3) {
                 for (let j4 = 0; j4 < 7; j4 += 1) {
                   const a4 = h4.seed + j4 * 0.9, d4 = R4 * 0.3;
@@ -115808,7 +114949,7 @@ function __mpStylesBundle() {
                 const sq = Math.exp(-age / 0.05);
                 motion2.put(h4.x, h4.y + R4 * 0.1, R4 * 0.9 * (0.6 + 0.4 * bv2), bv2, 1 + 0.5 * sq, 1 - 0.35 * sq);
                 if (h4.sat) for (const [dx0, dy0, r4] of h4.sat) {
-                  const out = clamp19(age / 0.08), dx2 = dx0 * s4, dy2 = dy0 * s4;
+                  const out = clamp18(age / 0.08), dx2 = dx0 * s4, dy2 = dy0 * s4;
                   motion2.put(h4.x + dx2 * out, h4.y + dy2 * out, r4 * (0.55 + 0.45 * bv2), bv2 * out);
                 }
               }
@@ -115885,14 +115026,14 @@ function __mpStylesBundle() {
           drawLine(line2, idx, T4, t02, until, spread, melt) {
             const { breathFade } = NEBBIA_FIXED;
             if (T4 < t02) return;
-            const s4 = 1 - smooth12(clamp19((T4 - Math.max(until, t02 + spread)) / breathFade));
+            const s4 = 1 - smooth12(clamp18((T4 - Math.max(until, t02 + spread)) / breathFade));
             if (s4 <= 2e-3) return;
             if (line2.breath === void 0) line2.breath = buildBreath(line2, idx);
             const b4 = line2.breath;
             if (!b4) return;
-            const u4 = clamp19((T4 - t02) / spread);
-            const g02 = Math.round(255 * smooth12(clamp19(u4 * 1.4)));
-            const b02 = melt ? Math.round(255 * smooth12(clamp19(u4 * 2.5)) * (1 - smooth12(clamp19((u4 - 0.8) / 0.2)))) : 0;
+            const u4 = clamp18((T4 - t02) / spread);
+            const g02 = Math.round(255 * smooth12(clamp18(u4 * 1.4)));
+            const b02 = melt ? Math.round(255 * smooth12(clamp18(u4 * 2.5)) * (1 - smooth12(clamp18((u4 - 0.8) / 0.2)))) : 0;
             this.puffs.push({ b: b4, c0: Math.round(255 * s4), g0: g02, b0: b02, u: u4 });
           }
           /** 每帧结尾：和上一帧画的一样就不动画布，不一样才清掉重画。 */
@@ -116027,7 +115168,7 @@ function __mpStylesBundle() {
             ctx2.setTransform(MASK_SCALE, 0, 0, MASK_SCALE, 0, 0);
             for (let i4 = this.list.length - 1; i4 >= 0; i4 -= 1) {
               const wp3 = this.list[i4];
-              const v5 = wp3.end === null ? 1 : 1 - smooth12(clamp19((time - wp3.end - hold * 0.5) / (refog * 0.6)));
+              const v5 = wp3.end === null ? 1 : 1 - smooth12(clamp18((time - wp3.end - hold * 0.5) / (refog * 0.6)));
               if (v5 <= 2e-3) {
                 this.list.splice(i4, 1);
                 continue;
@@ -116488,7 +115629,7 @@ function __mpStylesBundle() {
             }
           }
           by2 += width * c4.s * 0.35;
-          const u4 = clamp19(age / d4.dur), f4 = u4 - Math.sin(u4 * 6 * Math.PI) / (6 * Math.PI);
+          const u4 = clamp18(age / d4.dur), f4 = u4 - Math.sin(u4 * 6 * Math.PI) / (6 * Math.PI);
           const dist = d4.len * f4, r4 = d4.r * (1 - 0.35 * u4);
           const wob = (y4) => Math.sin(y4 * 0.07 + d4.seed) * 1.6 + Math.sin(y4 * 0.023 + d4.seed * 2) * 2.5 + windDrift(y4, ink.busSpeed);
           if (dist > 1 && clarity > 2e-3) strokeTrail(ink.ctx, bx2, by2, by2 + dist, r4 * 1.5, clarity * 0.95, d4.seed, (y4) => wob(y4 - by2));
@@ -116512,7 +115653,7 @@ function __mpStylesBundle() {
           const { ctx: ctx2, motion: motion2 } = ink;
           let clarity = clarityIn, beadV = beadIn;
           if (fadeIn) {
-            const a4 = smooth12(clamp19((T4 - c4.t) / c4.appearDur));
+            const a4 = smooth12(clamp18((T4 - c4.t) / c4.appearDur));
             clarity *= a4;
             beadV *= a4;
           }
@@ -116522,13 +115663,13 @@ function __mpStylesBundle() {
           let local = T4 - (fadeIn ? c4.t : c4.wt);
           const k4 = MASK_SCALE, cs3 = Math.cos(c4.rot), sn3 = Math.sin(c4.rot);
           ctx2.setTransform(cs3 * c4.s * k4, sn3 * c4.s * k4, -sn3 * c4.s * k4, cs3 * c4.s * k4, (c4.x - c4.s / 2 * (cs3 - sn3)) * k4, (c4.y - c4.s / 2 * (sn3 + cs3)) * k4);
-          const thin3 = clamp19(Math.sqrt(9 / g4.strokes.length), 0.55, 1);
+          const thin3 = clamp18(Math.sqrt(9 / g4.strokes.length), 0.55, 1);
           const width = Math.max(ink.strokeWidth * thin3, 0.6 / (MASK_SCALE * c4.s));
           const drips = [];
           g4.strokes.forEach((st3, si3) => {
             const dur = fadeIn ? 0 : inkTime * st3.len / g4.total;
             if (local <= 0) return;
-            const p4 = dur > 0 ? clamp19(local / dur) : 1;
+            const p4 = dur > 0 ? clamp18(local / dur) : 1;
             const drawn = (p4 * 0.4 + smooth12(p4) * 0.6) * st3.len;
             if (clarity > 2e-3) {
               partialPath(ctx2, st3, drawn);
@@ -116611,7 +115752,7 @@ function __mpStylesBundle() {
           }
           return { streaks, beads, dur: Math.min(0.08 * rubs, 1.6) };
         };
-        streakProgress = (st3, ue3) => clamp19((ue3 - st3.a) / (st3.b - st3.a));
+        streakProgress = (st3, ue3) => clamp18((ue3 - st3.a) / (st3.b - st3.a));
         isSwept = (wipe, ue3, x4, y4) => wipe.streaks.some((st3) => {
           const lp3 = streakProgress(st3, ue3);
           if (lp3 <= 0) return false;
@@ -116621,7 +115762,7 @@ function __mpStylesBundle() {
           for (let i4 = 0; i4 < last; i4 += 1) {
             const [ax2, ay2] = pts[i4], b4 = pts[i4 + 1], f4 = Math.min(1, last - i4);
             const dx2 = (b4[0] - ax2) * f4, dy2 = (b4[1] - ay2) * f4;
-            const t4 = clamp19(((x4 - ax2) * dx2 + (y4 - ay2) * dy2) / (dx2 * dx2 + dy2 * dy2 || 1));
+            const t4 = clamp18(((x4 - ax2) * dx2 + (y4 - ay2) * dy2) / (dx2 * dx2 + dy2 * dy2 || 1));
             const ex2 = x4 - ax2 - dx2 * t4, ey2 = y4 - ay2 - dy2 * t4;
             if (ex2 * ex2 + ey2 * ey2 < r22) return true;
           }
@@ -116698,8 +115839,8 @@ function __mpStylesBundle() {
             const { fogAt } = line2;
             const yf3 = yieldFactor(line2, T4), ym3 = yieldMask(line2, T4);
             if (line2.mode === "fog" || line2.breathAt < Infinity) {
-              const v5 = (1 - smooth12(clamp19((T4 - fogAt) / refog))) * ym3;
-              const vb2 = (1 - smooth12(clamp19((T4 - fogAt - beadHold) / (refog * 3)))) * yf3;
+              const v5 = (1 - smooth12(clamp18((T4 - fogAt) / refog))) * ym3;
+              const vb2 = (1 - smooth12(clamp18((T4 - fogAt - beadHold) / (refog * 3)))) * yf3;
               if (vb2 > 2e-3 || v5 > 2e-3) for (const c4 of line2.chars) drawChar(ink, c4, T4, v5, vb2);
               return;
             }
@@ -116708,10 +115849,10 @@ function __mpStylesBundle() {
             if (!w4) return;
             const early = line2.yieldAt - w4.dur - 0.9;
             const t02 = fogAt > early && early >= line2.end ? early : fogAt;
-            const ue3 = clamp19((T4 - t02) / w4.dur);
-            const back = 1 - smooth12(clamp19((T4 - t02 - w4.dur - 0.5) / refog)), vw2 = back * ym3;
+            const ue3 = clamp18((T4 - t02) / w4.dur);
+            const back = 1 - smooth12(clamp18((T4 - t02 - w4.dur - 0.5) / refog)), vw2 = back * ym3;
             const vs4 = back * yf3;
-            const vbw = (1 - smooth12(clamp19((T4 - t02 - w4.dur - 0.5 - beadHold) / (refog * 3)))) * yf3;
+            const vbw = (1 - smooth12(clamp18((T4 - t02 - w4.dur - 0.5 - beadHold) / (refog * 3)))) * yf3;
             if (vbw <= 2e-3 && vw2 <= 2e-3) return;
             const alive = ue3 <= 0 ? null : (x4, y4) => isSwept(w4, ue3, x4, y4) ? 0 : 1;
             for (const c4 of line2.chars) drawChar(ink, c4, T4, ue3 <= 0 ? ym3 : vw2, ue3 <= 0 ? yf3 : vbw, alive);
@@ -116744,7 +115885,7 @@ function __mpStylesBundle() {
             ctx2.setTransform(MASK_SCALE, 0, 0, MASK_SCALE, 0, 0);
             for (let i4 = smears.length - 1; i4 >= 0; i4 -= 1) {
               const m4 = smears[i4];
-              const v5 = m4.end === null ? 1 : 1 - smooth12(clamp19((now - m4.end - SMEAR_HOLD) / (tuning.refog * SMEAR_REFOG)));
+              const v5 = m4.end === null ? 1 : 1 - smooth12(clamp18((now - m4.end - SMEAR_HOLD) / (tuning.refog * SMEAR_REFOG)));
               if (v5 <= 2e-3) {
                 m4.gone = true;
                 smears.splice(i4, 1);
@@ -116757,7 +115898,7 @@ function __mpStylesBundle() {
             const trails = motion2.trails;
             for (let i4 = trails.length - 1; i4 >= 0; i4 -= 1) {
               const tr3 = trails[i4];
-              const v5 = tr3.end === null ? 1 : 1 - smooth12(clamp19((now - tr3.end - tuning.hold) / tuning.refog));
+              const v5 = tr3.end === null ? 1 : 1 - smooth12(clamp18((now - tr3.end - tuning.hold) / tuning.refog));
               if (v5 <= 2e-3) {
                 trails.splice(i4, 1);
                 continue;
@@ -116873,7 +116014,7 @@ function __mpStylesBundle() {
             const cur = currentWritingChar(laid, this.t);
             if (cur) {
               const { c: c4, next } = cur;
-              const u4 = next ? smooth12(clamp19((this.t - startOf(c4)) / Math.max(0.05, startOf(next) - startOf(c4)))) : 0;
+              const u4 = next ? smooth12(clamp18((this.t - startOf(c4)) / Math.max(0.05, startOf(next) - startOf(c4)))) : 0;
               const gx2 = next ? c4.x + (next.x - c4.x) * u4 : c4.x, gy2 = next ? c4.y + (next.y - c4.y) * u4 : c4.y, gr3 = next ? c4.s + (next.s - c4.s) * u4 : c4.s;
               if (!this.init || dt3 === 0) {
                 this.x = gx2;
@@ -117051,7 +116192,7 @@ function __mpStylesBundle() {
           last = 0;
           /** 走一帧，返回这一帧的 dt（暂停时 0，最多 0.1 秒）。`now` 是秒。 */
           tick(now, paused) {
-            const dt3 = paused ? 0 : clamp19(now - this.last, 0, 0.1);
+            const dt3 = paused ? 0 : clamp18(now - this.last, 0, 0.1);
             this.time = (this.time + dt3) % SCENE_WRAP;
             this.last = now;
             return dt3;
@@ -117597,11 +116738,11 @@ function __mpStylesBundle() {
             const n4 = this.fall.count;
             this.inst = packFlakes(this.flakes, this.inst, n4);
             this.fall.pack(this.inst, this.clock);
-            let count2 = n4 + this.flakes.length, more;
-            [this.inst, more] = packIce(this.water.drops, (d4) => this.water.sizeX(d4) / 4, this.beads, this.inst, count2);
-            count2 += more;
-            [this.inst, more] = packInkIce(inkIce, this.beads, this.inst, count2);
-            return [this.inst, count2 + more];
+            let count = n4 + this.flakes.length, more;
+            [this.inst, more] = packIce(this.water.drops, (d4) => this.water.sizeX(d4) / 4, this.beads, this.inst, count);
+            count += more;
+            [this.inst, more] = packInkIce(inkIce, this.beads, this.inst, count);
+            return [this.inst, count + more];
           }
         };
       }
@@ -117693,12 +116834,12 @@ function __mpStylesBundle() {
            * strength 是水母这一项的强度（0 就是不跟拍）。写进 out 的水母几项（jelly、jellyColor、count）。
            */
           step(out, dt3, time, aspect, tuning, fired, strength) {
-            const count2 = Math.round(tuning.jellies);
+            const count = Math.round(tuning.jellies);
             const target = strength > 0 ? OWN_WITH_BEATS : 1;
             this.own += Math.sign(target - this.own) * Math.min(Math.abs(target - this.own), dt3 * (1 - OWN_WITH_BEATS) / OWN_EASE);
             const { own } = this;
             const { jelly, jellyColor } = out;
-            for (let i4 = 0; i4 < count2; i4 += 1) {
+            for (let i4 = 0; i4 < count; i4 += 1) {
               let j4 = this.list[i4];
               j4.phase += dt3 * j4.rate;
               const swim = Math.max(Math.sin(j4.phase), 0);
@@ -117723,7 +116864,7 @@ function __mpStylesBundle() {
               for (let c4 = 0; c4 < 3; c4 += 1) jellyColor[o4 + c4] = (vivid3[c4] * 0.65 + theme[c4] * 0.35) * shade;
               jellyColor[o4 + 3] = j4.phase;
             }
-            out.count = count2;
+            out.count = count;
           }
         };
       }
@@ -118424,7 +117565,7 @@ function __mpStylesBundle() {
             return;
           }
           const startedAt = performance.now();
-          const { defaults, storage } = tuning_default5;
+          const { defaults, storage } = tuning_default4;
           const saved = storage ? readStoredTuning({ defaults, storage }) : defaults;
           const scene = saved.behind === "aquarium" ? "aquarium" : "night";
           const build2 = new NebbiaProgramBuild(gl3, canRenderFogToFloat(gl3), scene, saved.glass);
@@ -123354,6 +122495,626 @@ function __mpStylesBundle() {
       }
     });
   
+    // folia/src/components/visualizer/diorama/cameraPath.ts
+    var DIORAMA_STEP_DISTANCE, DIORAMA_MAX_YAW, DIORAMA_MAX_PITCH, DIORAMA_HERO_DISTANCE, DIORAMA_CAMERA_LIFT, DIORAMA_SAFE_FRAME_FRACTION, DIORAMA_SWAY_AMP, DIORAMA_LIFT_AMP, DIORAMA_DIST_AMP, DIORAMA_SNAP_DISTANCE, DIORAMA_TEXT_OFFSET_R, DIORAMA_TEXT_OFFSET_U, DIORAMA_TEXT_ROLL, DIORAMA_TEXT_YAW, DIORAMA_TEXT_LOOK, DIORAMA_SHAPE_FADE_IN_START, DIORAMA_SHAPE_FADE_IN_END, DIORAMA_SHAPE_DISSOLVE_START, DIORAMA_SHAPE_DISSOLVE_END, DEG_TO_RAD, clamp0116, clamp19, vsub, vcross, vnorm, vadd, seededUnit2, hashSeed, smoothDamp, frameHalfWidth, DIORAMA_SUB_MODE_PRESETS, resolveDioramaMotionParams, WORLD_UP, DEFAULT_FRAME, buildDioramaPath, getFrame, translateFrames, composeLocal, resolveReadHeadTruck, getDioramaTextPlacement, SHOT_KINDS, easeInOut2, CHORUS_PART, getShotDir, getLineNoteProfile, computeShotWeights, weightedPickShot, basePickShot, getDioramaShot, resolveShotOffset, HOLD_SETTLE_DELAY, HOLD_SETTLE_EASE, resolveHoldSettle, resolveCameraDrift, DIORAMA_PARTICLE_AUDIO_SCALE_MAX, getSpecClearanceRadius, separateSpecs, TEXT_CLEAR_LATERAL, TEXT_CLEAR_VERTICAL, enforceTextClearance, enforceRailClearance, buildFormation;
+    var init_cameraPath = __esm({
+      "folia/src/components/visualizer/diorama/cameraPath.ts"() {
+        init_types();
+        DIORAMA_STEP_DISTANCE = 8;
+        DIORAMA_MAX_YAW = 0.5;
+        DIORAMA_MAX_PITCH = 0.32;
+        DIORAMA_HERO_DISTANCE = 5.2;
+        DIORAMA_CAMERA_LIFT = 0.5;
+        DIORAMA_SAFE_FRAME_FRACTION = 0.92;
+        DIORAMA_SWAY_AMP = 0.4;
+        DIORAMA_LIFT_AMP = 0.4;
+        DIORAMA_DIST_AMP = 0.5;
+        DIORAMA_SNAP_DISTANCE = 24;
+        DIORAMA_TEXT_OFFSET_R = 1.8;
+        DIORAMA_TEXT_OFFSET_U = 1.2;
+        DIORAMA_TEXT_ROLL = 0.2;
+        DIORAMA_TEXT_YAW = 0.16;
+        DIORAMA_TEXT_LOOK = 1.1;
+        DIORAMA_SHAPE_FADE_IN_START = 20;
+        DIORAMA_SHAPE_FADE_IN_END = 27;
+        DIORAMA_SHAPE_DISSOLVE_START = 3;
+        DIORAMA_SHAPE_DISSOLVE_END = 1.2;
+        DEG_TO_RAD = Math.PI / 180;
+        clamp0116 = (value) => Math.min(1, Math.max(0, value));
+        clamp19 = (value, min, max) => Math.min(max, Math.max(min, value));
+        vsub = (a4, b4) => ({ x: a4.x - b4.x, y: a4.y - b4.y, z: a4.z - b4.z });
+        vcross = (a4, b4) => ({
+          x: a4.y * b4.z - a4.z * b4.y,
+          y: a4.z * b4.x - a4.x * b4.z,
+          z: a4.x * b4.y - a4.y * b4.x
+        });
+        vnorm = (a4) => {
+          const len2 = Math.hypot(a4.x, a4.y, a4.z) || 1;
+          return { x: a4.x / len2, y: a4.y / len2, z: a4.z / len2 };
+        };
+        vadd = (a4, b4) => ({ x: a4.x + b4.x, y: a4.y + b4.y, z: a4.z + b4.z });
+        seededUnit2 = (seed) => {
+          const x4 = Math.sin(seed * 12.9898) * 43758.5453;
+          return x4 - Math.floor(x4);
+        };
+        hashSeed = (seed) => {
+          if (typeof seed === "number") return seed;
+          if (!seed) return 1;
+          let hash2 = 0;
+          for (let i4 = 0; i4 < seed.length; i4 += 1) {
+            hash2 = (hash2 * 31 + seed.charCodeAt(i4)) % 1e5;
+          }
+          return hash2 || 1;
+        };
+        smoothDamp = (current, target, velocity, smoothTime, deltaSeconds) => {
+          const t4 = Math.max(1e-4, smoothTime);
+          const omega = 2 / t4;
+          const x4 = omega * deltaSeconds;
+          const exp = 1 / (1 + x4 + 0.48 * x4 * x4 + 0.235 * x4 * x4 * x4);
+          const change = current - target;
+          const temp = (velocity + omega * change) * deltaSeconds;
+          const newVelocity = (velocity - omega * temp) * exp;
+          const value = target + (change + temp) * exp;
+          return { value, velocity: newVelocity };
+        };
+        frameHalfWidth = (distance2, verticalFovDeg, aspect) => distance2 * Math.tan(verticalFovDeg * DEG_TO_RAD / 2) * aspect;
+        DIORAMA_SUB_MODE_PRESETS = {
+          normal: { move: 1, drift: 0.62, smooth: 0.42, audio: 1, weave: 1 },
+          calm: { move: 0.6, drift: 0.4, smooth: 0.56, audio: 0.5, weave: 0.5 },
+          chaotic: { move: 1.35, drift: 0.85, smooth: 0.33, audio: 1.35, weave: 1.35 }
+        };
+        resolveDioramaMotionParams = (tuning, themeIntensity) => {
+          const t4 = tuning ?? DEFAULT_DIORAMA_TUNING;
+          const mode = themeIntensity === "calm" ? "calm" : themeIntensity === "chaotic" ? "chaotic" : "normal";
+          const preset = DIORAMA_SUB_MODE_PRESETS[mode];
+          const motion2 = clamp19(t4.motionAmount, 0.4, 1.6);
+          const speed = clamp19(t4.cameraSpeed, 0.55, 1.85);
+          const audio = clamp19(t4.audioReactivity, 0, 1.5);
+          return {
+            moveScale: preset.move * motion2,
+            driftScale: preset.drift * motion2,
+            smoothTime: preset.smooth / speed,
+            audioLevel: preset.audio * audio,
+            weaveScale: preset.weave * motion2,
+            subMode: mode
+          };
+        };
+        WORLD_UP = { x: 0, y: 1, z: 0 };
+        DEFAULT_FRAME = {
+          position: { x: 0, y: 0, z: 0 },
+          forward: { x: 0, y: 0, z: -1 },
+          right: { x: 1, y: 0, z: 0 },
+          up: { x: 0, y: 1, z: 0 }
+        };
+        buildDioramaPath = (count, seed) => {
+          const base = hashSeed(seed);
+          const n4 = Math.max(count, 1);
+          const positions = [];
+          let pos = { x: 0, y: 0, z: 0 };
+          for (let i4 = 0; i4 <= n4; i4 += 1) {
+            positions.push({ ...pos });
+            const yaw = DIORAMA_MAX_YAW * (Math.sin(i4 * 0.23 + base * 0.017) * 0.62 + Math.sin(i4 * 0.11 + base * 0.041 + 1.3) * 0.38);
+            const pitch = DIORAMA_MAX_PITCH * Math.sin(i4 * 0.17 + base * 0.029 + 0.7);
+            const cp3 = Math.cos(pitch);
+            const dir = { x: Math.sin(yaw) * cp3, y: Math.sin(pitch), z: -Math.cos(yaw) * cp3 };
+            pos = {
+              x: pos.x + dir.x * DIORAMA_STEP_DISTANCE,
+              y: pos.y + dir.y * DIORAMA_STEP_DISTANCE,
+              z: pos.z + dir.z * DIORAMA_STEP_DISTANCE
+            };
+          }
+          const frames = [];
+          for (let i4 = 0; i4 < n4; i4 += 1) {
+            const forward = vnorm(vsub(positions[i4 + 1], positions[i4]));
+            const right = vnorm(vcross(forward, WORLD_UP));
+            const up3 = vnorm(vcross(right, forward));
+            frames.push({ position: positions[i4], forward, right, up: up3 });
+          }
+          return frames;
+        };
+        getFrame = (frames, index) => {
+          if (frames.length === 0) return DEFAULT_FRAME;
+          const i4 = Math.min(Math.max(index, 0), frames.length - 1);
+          return frames[i4] ?? DEFAULT_FRAME;
+        };
+        translateFrames = (frames, offset) => frames.map((f4) => ({ position: vadd(f4.position, offset), forward: f4.forward, right: f4.right, up: f4.up }));
+        composeLocal = (frame3, right, up3, depth) => ({
+          x: frame3.position.x + frame3.right.x * right + frame3.up.x * up3 + frame3.forward.x * depth,
+          y: frame3.position.y + frame3.right.y * right + frame3.up.y * up3 + frame3.forward.y * depth,
+          z: frame3.position.z + frame3.right.z * right + frame3.up.z * up3 + frame3.forward.z * depth
+        });
+        resolveReadHeadTruck = (wordProgress, trackWidth, visibleHalfWidth) => {
+          if (trackWidth <= 0) return 0;
+          const wordOffset = (clamp0116(wordProgress) - 0.5) * trackWidth;
+          const allowed = Math.max(Math.abs(visibleHalfWidth - trackWidth / 2), 1e-3);
+          return allowed * Math.tanh(wordOffset / allowed);
+        };
+        getDioramaTextPlacement = (lineIndex, seed, weave = 1) => {
+          const base = hashSeed(seed);
+          const i4 = Math.max(lineIndex, 0);
+          const jitterR = (seededUnit2(base + i4 * 11 + 2) - 0.5) * 0.6;
+          const jitterU = (seededUnit2(base + i4 * 11 + 4) - 0.5) * 0.6;
+          const wanderR = Math.sin(i4 * 0.47 + base * 0.019) * 0.7 + jitterR;
+          const wanderU = Math.sin(i4 * 0.29 + base * 0.027 + 0.9) * 0.7 + jitterU;
+          return {
+            offsetR: wanderR * DIORAMA_TEXT_OFFSET_R * weave,
+            offsetU: wanderU * DIORAMA_TEXT_OFFSET_U * weave,
+            scale: 0.82 + seededUnit2(base + i4 * 11 + 5) * 0.46,
+            roll: (seededUnit2(base + i4 * 11 + 6) - 0.5) * 2 * DIORAMA_TEXT_ROLL * weave,
+            yaw: (seededUnit2(base + i4 * 11 + 7) - 0.5) * 2 * DIORAMA_TEXT_YAW * weave,
+            lookR: (seededUnit2(base + i4 * 11 + 8) - 0.5) * 2 * DIORAMA_TEXT_LOOK * weave
+          };
+        };
+        SHOT_KINDS = [
+          "pushIn",
+          "pullBack",
+          "orbit",
+          "track",
+          "crane",
+          "hold",
+          "swell",
+          "spiral",
+          "pendulum",
+          "flyby",
+          "arc",
+          "float",
+          "glide"
+        ];
+        easeInOut2 = (p4) => {
+          const c4 = clamp0116(p4);
+          return c4 * c4 * (3 - 2 * c4);
+        };
+        CHORUS_PART = /chorus|hook|refrain|drop/i;
+        getShotDir = (lineIndex, seed) => seededUnit2(hashSeed(seed) + lineIndex * 7 + 3) < 0.5 ? -1 : 1;
+        getLineNoteProfile = (line2) => {
+          let maxNote = 0;
+          let sum = 0;
+          let noteCount = 0;
+          for (const word of line2?.words ?? []) {
+            const d4 = word.endTime - word.startTime;
+            if (d4 > 0) {
+              maxNote = Math.max(maxNote, d4);
+              sum += d4;
+              noteCount += 1;
+            }
+          }
+          return { maxNote, avgNote: noteCount > 0 ? sum / noteCount : 0, noteCount };
+        };
+        computeShotWeights = (lineIndex, lines, subMode = "normal") => {
+          const line2 = lines[lineIndex];
+          const prev = lineIndex > 0 ? lines[lineIndex - 1] : void 0;
+          const wordCount = line2?.words?.length ?? 0;
+          const isChorus = !!line2?.isChorus || CHORUS_PART.test(line2?.songPart ?? "");
+          const sectionStart = !!line2 && !!prev && (line2.blockIndex !== prev.blockIndex || (line2.songPart ?? "") !== (prev.songPart ?? ""));
+          const { maxNote, avgNote, noteCount } = getLineNoteProfile(line2);
+          const hasLongNote = maxNote >= 1.3;
+          const staccato = noteCount >= 4 && avgNote > 0 && avgNote <= 0.34;
+          const w4 = {
+            pushIn: 1,
+            pullBack: 1,
+            orbit: 1,
+            track: 1,
+            crane: 1,
+            hold: 1,
+            swell: 0.85,
+            spiral: 0.9,
+            pendulum: 1,
+            flyby: 0.9,
+            arc: 1,
+            float: 0.9,
+            glide: 1
+          };
+          if (isChorus) {
+            w4.orbit += 2.4;
+            w4.pushIn += 1.8;
+            w4.spiral += 1.2;
+            w4.crane += 0.8;
+            w4.flyby += 0.6;
+            w4.arc += 1;
+            w4.glide += 0.6;
+            w4.hold -= 0.6;
+            w4.track -= 0.2;
+          } else {
+            w4.track += 1.1;
+            w4.crane += 0.9;
+            w4.hold += 0.9;
+            w4.pendulum += 0.8;
+            w4.float += 0.8;
+            w4.glide += 0.6;
+            w4.arc += 0.4;
+          }
+          if (wordCount >= 8) {
+            w4.track += 1.6;
+            w4.pullBack += 1;
+            w4.orbit -= 0.4;
+            w4.pushIn -= 0.3;
+          } else if (wordCount <= 3) {
+            w4.pushIn += 1.4;
+            w4.orbit += 0.9;
+            w4.hold += 0.5;
+            w4.track -= 0.8;
+          }
+          if (sectionStart) {
+            w4.pullBack += 2.2;
+            w4.crane += 1.4;
+            w4.glide += 1;
+            w4.pushIn -= 0.4;
+          }
+          if (hasLongNote) {
+            w4.swell += 2.4;
+            w4.spiral += 1;
+            w4.float += 1.2;
+            w4.pendulum += 0.6;
+            w4.orbit += 0.8;
+            w4.arc += 0.6;
+            w4.hold += 0.3;
+            w4.track -= 0.5;
+          }
+          if (staccato) {
+            w4.track += 1.4;
+            w4.flyby += 1.5;
+            w4.pushIn += 0.8;
+            w4.swell -= 1.6;
+            w4.hold -= 0.8;
+            w4.crane -= 0.4;
+          }
+          if (subMode === "calm") {
+            w4.hold += 1.4;
+            w4.float += 1.3;
+            w4.swell += 0.9;
+            w4.glide += 0.8;
+            w4.arc += 0.5;
+            w4.crane += 0.4;
+            w4.orbit *= 0.4;
+            w4.spiral *= 0.35;
+            w4.flyby *= 0.3;
+            w4.pendulum *= 0.5;
+            w4.pushIn *= 0.7;
+          } else if (subMode === "chaotic") {
+            w4.orbit += 1.3;
+            w4.spiral += 1.3;
+            w4.flyby += 1.2;
+            w4.pendulum += 1;
+            w4.pushIn += 0.8;
+            w4.arc += 0.6;
+            w4.crane += 0.4;
+            w4.hold *= 0.35;
+            w4.float *= 0.55;
+            w4.swell *= 0.7;
+          }
+          SHOT_KINDS.forEach((key) => {
+            w4[key] = Math.max(0.05, w4[key]);
+          });
+          return w4;
+        };
+        weightedPickShot = (weights, u4) => {
+          const total = SHOT_KINDS.reduce((sum, k4) => sum + weights[k4], 0);
+          let acc = clamp0116(u4) * total;
+          for (const k4 of SHOT_KINDS) {
+            acc -= weights[k4];
+            if (acc <= 0) return k4;
+          }
+          return "hold";
+        };
+        basePickShot = (lineIndex, lines, seed, subMode = "normal") => {
+          if (!lines[lineIndex]) return "hold";
+          const u4 = seededUnit2(hashSeed(seed) + lineIndex * 101 + 7);
+          return weightedPickShot(computeShotWeights(lineIndex, lines, subMode), u4);
+        };
+        getDioramaShot = (lineIndex, lines, seed, subMode = "normal") => {
+          const pick3 = basePickShot(lineIndex, lines, seed, subMode);
+          const prev1 = lineIndex > 0 ? basePickShot(lineIndex - 1, lines, seed, subMode) : null;
+          const prev2 = lineIndex > 1 ? basePickShot(lineIndex - 2, lines, seed, subMode) : null;
+          if (pick3 === prev1 || pick3 === prev2) {
+            const others = SHOT_KINDS.filter((k4) => k4 !== pick3 && k4 !== prev1 && k4 !== prev2);
+            const pool = others.length > 0 ? others : SHOT_KINDS.filter((k4) => k4 !== pick3);
+            const alt = seededUnit2(hashSeed(seed) + lineIndex * 53 + 19);
+            return pool[Math.floor(clamp0116(alt) * pool.length) % pool.length];
+          }
+          return pick3;
+        };
+        resolveShotOffset = (kind, ctx2) => {
+          const { hero, lift, seed, lineIndex } = ctx2;
+          const e4 = easeInOut2(ctx2.progress);
+          const dir = getShotDir(lineIndex, seed);
+          let right = 0;
+          let up3 = lift;
+          let back = hero;
+          switch (kind) {
+            case "pushIn":
+              back = hero * (1.5 - 0.8 * e4);
+              up3 = lift * (1.2 - 0.5 * e4) + 0.15;
+              break;
+            case "pullBack":
+              back = hero * (0.85 + 1.15 * e4);
+              up3 = lift + 1.7 * e4;
+              break;
+            case "orbit": {
+              const theta = dir * 0.55 * (2 * e4 - 1);
+              right = hero * Math.sin(theta);
+              back = hero * Math.cos(theta);
+              up3 = lift + 0.4;
+              break;
+            }
+            case "track":
+              right = dir * hero * 0.34 * Math.sin(Math.PI * clamp0116(ctx2.wordProgress));
+              back = hero * 1.06;
+              up3 = lift + 0.12;
+              break;
+            case "crane": {
+              const from = dir > 0 ? -1.5 : 2.4;
+              const to3 = dir > 0 ? 2.4 : -1.4;
+              up3 = from + (to3 - from) * e4;
+              back = hero * 1.05;
+              break;
+            }
+            case "swell": {
+              const theta = dir * 0.4 * e4;
+              right = hero * Math.sin(theta) * 1.1;
+              back = hero * (1 + 0.35 * e4);
+              up3 = lift + 1.2 * e4 + 0.3;
+              break;
+            }
+            case "spiral": {
+              const theta = dir * 0.7 * (2 * e4 - 1);
+              right = hero * Math.sin(theta) * 0.85;
+              back = hero * (1.05 - 0.1 * e4);
+              up3 = lift - 0.8 + 2.4 * e4;
+              break;
+            }
+            case "pendulum": {
+              right = dir * hero * 0.45 * (2 * e4 - 1);
+              up3 = lift + 0.9 - 0.9 * Math.sin(Math.PI * e4);
+              back = hero * 1.02;
+              break;
+            }
+            case "flyby": {
+              right = dir * hero * (0.7 - 1.4 * e4);
+              back = hero * (0.78 + 0.12 * Math.sin(Math.PI * e4));
+              up3 = lift + 0.05;
+              break;
+            }
+            case "arc": {
+              const theta = dir * 0.5 * Math.sin(Math.PI * e4);
+              right = hero * Math.sin(theta) * 1.3;
+              back = hero * (1.05 + 0.12 * (1 - Math.cos(theta)));
+              up3 = lift + 0.5 * Math.sin(Math.PI * e4);
+              break;
+            }
+            case "float": {
+              right = dir * hero * 0.16 * Math.sin(e4 * Math.PI * 2);
+              up3 = lift + 0.6 + 0.5 * Math.sin(e4 * Math.PI * 2 + 1);
+              back = hero * (1.05 + 0.06 * Math.sin(e4 * Math.PI));
+              break;
+            }
+            case "glide": {
+              right = dir * hero * 0.22 * e4;
+              up3 = lift + 1.4 * e4;
+              back = hero * (1.15 - 0.25 * e4);
+              break;
+            }
+            case "hold":
+            default:
+              up3 = lift + 0.3 * Math.sin(ctx2.progress * Math.PI);
+              back = hero;
+              break;
+          }
+          const m4 = ctx2.moveScale;
+          return {
+            right: right * m4,
+            up: lift + (up3 - lift) * m4,
+            back: hero + (back - hero) * m4
+          };
+        };
+        HOLD_SETTLE_DELAY = 3;
+        HOLD_SETTLE_EASE = 5;
+        resolveHoldSettle = (secondsHeld) => {
+          const t4 = clamp0116((secondsHeld - HOLD_SETTLE_DELAY) / HOLD_SETTLE_EASE);
+          return 1 - t4 * t4 * (3 - 2 * t4);
+        };
+        resolveCameraDrift = (time, seed, scale) => {
+          const ph3 = hashSeed(seed) * 0.017;
+          return {
+            swayX: (Math.sin(time * 0.11 + ph3) * 0.6 + Math.sin(time * 0.047 + ph3 * 1.7) * 0.4) * DIORAMA_SWAY_AMP * scale,
+            swayY: Math.sin(time * 0.09 + ph3 * 0.7) * DIORAMA_SWAY_AMP * 0.5 * scale,
+            lift: (Math.sin(time * 0.13 + ph3 * 1.3) * 0.6 + Math.sin(time * 0.061 + ph3 * 2.1) * 0.4) * DIORAMA_LIFT_AMP * scale,
+            dist: Math.sin(time * 0.05 + ph3 * 1.1) * DIORAMA_DIST_AMP * scale
+          };
+        };
+        DIORAMA_PARTICLE_AUDIO_SCALE_MAX = 1.44;
+        getSpecClearanceRadius = (spec) => {
+          const familyRadius = spec.kind === "box" ? 0.5 : spec.kind === "sphere" ? 0.74 : spec.kind === "cone" ? 0.68 : 0.9;
+          return spec.scale * Math.max(familyRadius, spec.stretchY * 0.55);
+        };
+        separateSpecs = (specs) => {
+          for (let iter = 0; iter < 6; iter += 1) {
+            for (let a4 = 0; a4 < specs.length; a4 += 1) {
+              for (let b4 = a4 + 1; b4 < specs.length; b4 += 1) {
+                const A4 = specs[a4];
+                const B4 = specs[b4];
+                const minDist = (getSpecClearanceRadius(A4) + getSpecClearanceRadius(B4)) * 1.3;
+                let dr3 = B4.r - A4.r;
+                let du3 = B4.u - A4.u;
+                let dd3 = B4.d - A4.d;
+                let dist = Math.hypot(dr3, du3, dd3);
+                if (dist >= minDist) continue;
+                if (dist < 1e-3) {
+                  dr3 = 1;
+                  du3 = 0.5;
+                  dd3 = 0.25;
+                  dist = Math.hypot(dr3, du3, dd3);
+                }
+                const push2 = (minDist - dist) / 2 / dist;
+                A4.r -= dr3 * push2;
+                A4.u -= du3 * push2;
+                A4.d -= dd3 * push2;
+                B4.r += dr3 * push2;
+                B4.u += du3 * push2;
+                B4.d += dd3 * push2;
+              }
+            }
+          }
+          specs.forEach((s4) => {
+            s4.d = Math.max(s4.d, 1);
+          });
+        };
+        TEXT_CLEAR_LATERAL = 5.2;
+        TEXT_CLEAR_VERTICAL = 1.4;
+        enforceTextClearance = (specs) => {
+          specs.forEach((s4, i4) => {
+            const radius = getSpecClearanceRadius(s4) * DIORAMA_PARTICLE_AUDIO_SCALE_MAX;
+            if (Math.abs(s4.u) - radius < TEXT_CLEAR_VERTICAL && Math.abs(s4.r) - radius < TEXT_CLEAR_LATERAL) {
+              const side = s4.r === 0 ? i4 % 2 === 0 ? 1 : -1 : Math.sign(s4.r);
+              s4.r = side * (TEXT_CLEAR_LATERAL + radius + 0.35);
+            }
+          });
+        };
+        enforceRailClearance = (specs) => {
+          specs.forEach((s4, i4) => {
+            const radius = getSpecClearanceRadius(s4) * DIORAMA_PARTICLE_AUDIO_SCALE_MAX;
+            const minimum = 2.8 + radius;
+            const distance2 = Math.hypot(s4.r, s4.u);
+            if (distance2 >= minimum) return;
+            const fallbackAngle = (i4 % 2 === 0 ? 1 : -1) * Math.PI * 0.16;
+            const directionR = distance2 > 1e-3 ? s4.r / distance2 : Math.cos(fallbackAngle);
+            const directionU = distance2 > 1e-3 ? s4.u / distance2 : Math.sin(fallbackAngle);
+            s4.r = directionR * minimum;
+            s4.u = directionU * minimum;
+          });
+        };
+        buildFormation = (lineIndex, seed, shot, frame3, placement, volumeScale = 1) => {
+          const salt = hashSeed(seed) + lineIndex * 97;
+          const rnd = (k4) => seededUnit2(salt + k4);
+          const dir = getShotDir(lineIndex, seed);
+          const specs = [];
+          const safeVolumeScale = Math.min(1.6, Math.max(0.65, volumeScale));
+          const add = (kind, r4, u4, d4, scale, stretchY = 1, colorSlot) => {
+            specs.push({ kind, r: r4, u: u4, d: d4, scale: scale * safeVolumeScale, stretchY, upright: stretchY > 1.2, colorSlot });
+          };
+          const addPair = (kind, lateral, u4, d4, scale, stretchY = 1, colorSlot = 0) => {
+            add(kind, -Math.abs(lateral), u4, d4, scale, stretchY, colorSlot);
+            add(kind, Math.abs(lateral), u4, d4, scale, stretchY, colorSlot);
+          };
+          switch (shot) {
+            case "orbit": {
+              const count = 6;
+              const radius = 4.4 + rnd(1) * 0.6;
+              for (let j4 = 0; j4 < count; j4 += 1) {
+                const a4 = j4 / count * Math.PI * 2 + rnd(2) * 0.6;
+                add(j4 === 0 ? "torus" : "sphere", Math.cos(a4) * radius, Math.sin(a4) * radius, 0.6 + rnd(10 + j4) * 1.4, 0.42 + rnd(20 + j4) * 0.32);
+              }
+              break;
+            }
+            case "pushIn": {
+              const gate = 4.3 + rnd(1) * 0.5;
+              [-1, 1].forEach((side, idx) => {
+                add("box", side * gate, -0.6, 0.5 + rnd(idx) * 0.5, 0.55 + rnd(2 + idx) * 0.2, 2.8 + rnd(6 + idx) * 0.8);
+                add("box", side * (gate + 1.6), 0.6, 4.5 + rnd(3 + idx) * 2, 0.7 + rnd(4 + idx) * 0.3, 3.4);
+              });
+              break;
+            }
+            case "track": {
+              for (let si3 = 0; si3 < 2; si3 += 1) {
+                const side = si3 === 0 ? -1 : 1;
+                for (let j4 = 0; j4 < 3; j4 += 1) {
+                  add("box", side * (4.2 + rnd(si3 * 5 + j4) * 0.4), -0.4 + (rnd(si3 * 7 + j4) - 0.5) * 0.6, 0.5 + j4 * 2.4, 0.5 + rnd(si3 * 3 + j4) * 0.15, 2.6 + rnd(si3 + j4) * 0.6);
+                }
+              }
+              break;
+            }
+            case "crane": {
+              const count = 5;
+              const radius = 3.6 + rnd(1) * 0.5;
+              for (let j4 = 0; j4 < count; j4 += 1) {
+                const a4 = Math.PI * (0.15 + 0.7 * (j4 / (count - 1)));
+                add("box", Math.cos(a4) * radius, Math.abs(Math.sin(a4)) * radius + 1.2, 0.6 + rnd(30 + j4) * 0.8, 0.45 + rnd(40 + j4) * 0.25, 1.4);
+              }
+              break;
+            }
+            case "swell": {
+              const lat = 4.2 + rnd(2) * 0.5;
+              for (let j4 = 0; j4 < 2; j4 += 1) {
+                addPair("box", lat, -1.5 + j4 * 2.1, 1 + j4 * 1.2, 0.48 - j4 * 0.06, 1.45, j4 % 2);
+              }
+              addPair("sphere", lat, 2.65, 3.4, 0.5, 1, 0);
+              break;
+            }
+            case "spiral": {
+              const count = 7;
+              const radius = 4.3;
+              for (let j4 = 0; j4 < count; j4 += 1) {
+                const frac = j4 / (count - 1);
+                const a4 = dir * frac * Math.PI * 2.2 + rnd(1) * 0.5;
+                add("sphere", Math.cos(a4) * radius, -2.2 + frac * 5.2, 0.5 + frac * 2.2, 0.32 + rnd(20 + j4) * 0.2);
+              }
+              break;
+            }
+            case "pendulum": {
+              for (let j4 = 0; j4 < 4; j4 += 1) {
+                add("box", -3.9 + j4 * 2.6 + (rnd(j4) - 0.5) * 0.5, 3 + rnd(j4 * 2) * 1.2, 0.5 + rnd(j4 * 3) * 1.2, 0.3 + rnd(j4 * 4) * 0.12, 2.2 + rnd(j4 * 5) * 0.8);
+              }
+              break;
+            }
+            case "flyby": {
+              for (let j4 = 0; j4 < 3; j4 += 1) {
+                addPair("box", 4.25 + rnd(j4) * 0.25, -0.45 + j4 * 0.45, 1 + j4 * 2.1, 0.42 + rnd(j4 * 3) * 0.1, 2.2, j4 % 2);
+              }
+              break;
+            }
+            case "pullBack": {
+              addPair("sphere", 5.8 + rnd(9) * 0.5, 1.25, 6.8 + rnd(11), 1.25 + rnd(12) * 0.25, 1, 0);
+              for (let j4 = 0; j4 < 2; j4 += 1) {
+                addPair(j4 === 0 ? "box" : "cone", 4.4 + j4 * 1.15, -1.4 + j4 * 2.2, 2.2 + j4 * 2.1, 0.58 + rnd(j4 * 4) * 0.18, j4 === 0 ? 1.5 : 1, 1);
+              }
+              break;
+            }
+            case "arc": {
+              const count = 5;
+              const radius = 5.2 + rnd(1) * 0.6;
+              for (let j4 = 0; j4 < count; j4 += 1) {
+                const a4 = (-0.5 + j4 / (count - 1)) * 1.5 * dir;
+                add(j4 === Math.floor(count / 2) ? "torus" : "sphere", Math.sin(a4) * radius, 0.3 + Math.cos(a4) * 0.7, 1 + rnd(20 + j4) * 1.6, 0.45 + rnd(30 + j4) * 0.32);
+              }
+              break;
+            }
+            case "float": {
+              for (let j4 = 0; j4 < 3; j4 += 1) {
+                addPair("sphere", 4.1 + j4 * 0.85, -1.2 + j4 * 1.35, 1.2 + j4 * 1.55, 0.42 + rnd(j4 * 4) * 0.22, 1, j4 % 2);
+              }
+              break;
+            }
+            case "glide": {
+              for (let j4 = 0; j4 < 3; j4 += 1) {
+                addPair("box", 4.25 + rnd(j4) * 0.3, -1.5 + j4 * 1.7, 1 + j4 * 1.7, 0.46 + rnd(j4 * 2) * 0.12, 1.85, j4 % 2);
+              }
+              break;
+            }
+            case "hold":
+            default: {
+              addPair("torus", 5.6, 1.55, 7.2 + rnd(1), 1.05 + rnd(2) * 0.2, 1, 0);
+              addPair("sphere", 4.45, -1.1, 2.1 + rnd(4), 0.58 + rnd(5) * 0.16, 1, 1);
+              break;
+            }
+          }
+          enforceRailClearance(specs);
+          enforceTextClearance(specs);
+          separateSpecs(specs);
+          enforceRailClearance(specs);
+          enforceTextClearance(specs);
+          return specs.map((s4, j4) => ({
+            kind: s4.kind,
+            position: composeLocal(frame3, placement.offsetR + s4.r, placement.offsetU + s4.u, s4.d),
+            scale: s4.scale,
+            stretchY: s4.stretchY,
+            upright: s4.upright,
+            spinSpeed: 0.04 + rnd(j4 * 13 + 5) * 0.1,
+            colorSlot: s4.colorSlot ?? j4 % 2,
+            layer: s4.d > 3.5 ? "far" : "near"
+          }));
+        };
+      }
+    });
+  
     // folia/src/components/visualizer/diorama/dioramaSequencer.ts
     var createSequencerState, activeSegment, appendSegment, updateActiveSegmentLines, totalGlobalLines, resolveGlobal, pruneSegments;
     var init_dioramaSequencer = __esm({
@@ -123429,7 +123190,7 @@ function __mpStylesBundle() {
           const l4 = Math.hypot(perp.x, perp.y, perp.z);
           return l4 < 1e-3 ? { x: 1, y: 0, z: 0 } : { x: perp.x / l4, y: perp.y / l4, z: perp.z / l4 };
         };
-        flightSide = (seed, epoch) => seededUnit(hashSeed(seed) + epoch * 17) < 0.5 ? -1 : 1;
+        flightSide = (seed, epoch) => seededUnit2(hashSeed(seed) + epoch * 17) < 0.5 ? -1 : 1;
         len = (a4) => Math.hypot(a4.x, a4.y, a4.z);
         scaleTo = (a4, target) => {
           const l4 = len(a4) || 1;
@@ -123437,8 +123198,8 @@ function __mpStylesBundle() {
         };
         pickTransitionOffset = (seed, epoch) => {
           const base = hashSeed(seed) + epoch * 131;
-          const azimuth = seededUnit(base + 1) * Math.PI * 2;
-          const elevation = (seededUnit(base + 2) - 0.35) * 1.3;
+          const azimuth = seededUnit2(base + 1) * Math.PI * 2;
+          const elevation = (seededUnit2(base + 2) - 0.35) * 1.3;
           const ce3 = Math.cos(elevation);
           const dir = {
             x: Math.sin(azimuth) * ce3,
@@ -123714,6 +123475,86 @@ function __mpStylesBundle() {
       }
     });
   
+    // folia/src/components/visualizer/diorama/dioramaMoteField.ts
+    var DIORAMA_MOTE_LINES_BEHIND, DIORAMA_MOTE_LINES_AHEAD, DIORAMA_MOTE_WINDOW_LINES, DIORAMA_MOTE_MAX_POINTS, resolveDioramaMoteCircumference, resolveDioramaMoteRadial, dioramaMoteSlot, MOTE_INNER_RADIUS, MOTE_RADIAL_SPAN, MOTE_VERTICAL_SQUASH, radicalInverse, extendDioramaFrame, writeDioramaMoteLine;
+    var init_dioramaMoteField = __esm({
+      "folia/src/components/visualizer/diorama/dioramaMoteField.ts"() {
+        init_types();
+        init_cameraPath();
+        DIORAMA_MOTE_LINES_BEHIND = 2;
+        DIORAMA_MOTE_LINES_AHEAD = 5;
+        DIORAMA_MOTE_WINDOW_LINES = DIORAMA_MOTE_LINES_BEHIND + DIORAMA_MOTE_LINES_AHEAD + 1;
+        DIORAMA_MOTE_MAX_POINTS = DIORAMA_MOTE_WINDOW_LINES * DIORAMA_MOTE_CIRCUMFERENCE_MAX * DIORAMA_MOTE_RADIAL_MAX;
+        resolveDioramaMoteCircumference = (requested) => Math.round(Math.min(
+          DIORAMA_MOTE_CIRCUMFERENCE_MAX,
+          Math.max(
+            DIORAMA_MOTE_CIRCUMFERENCE_MIN,
+            Number.isFinite(requested) ? requested : DEFAULT_DIORAMA_TUNING.backgroundParticleCircumference
+          )
+        ));
+        resolveDioramaMoteRadial = (requested) => Math.round(Math.min(
+          DIORAMA_MOTE_RADIAL_MAX,
+          Math.max(
+            DIORAMA_MOTE_RADIAL_MIN,
+            Number.isFinite(requested) ? requested : DEFAULT_DIORAMA_TUNING.backgroundParticleRadial
+          )
+        ));
+        dioramaMoteSlot = (line2) => (line2 % DIORAMA_MOTE_WINDOW_LINES + DIORAMA_MOTE_WINDOW_LINES) % DIORAMA_MOTE_WINDOW_LINES;
+        MOTE_INNER_RADIUS = 2.4;
+        MOTE_RADIAL_SPAN = 5.2;
+        MOTE_VERTICAL_SQUASH = 0.64;
+        radicalInverse = (index, base) => {
+          let result = 0;
+          let fraction = 1 / base;
+          let i4 = index;
+          while (i4 > 0) {
+            result += i4 % base * fraction;
+            i4 = Math.floor(i4 / base);
+            fraction /= base;
+          }
+          return result;
+        };
+        extendDioramaFrame = (frame3, steps) => steps === 0 ? frame3 : {
+          position: {
+            x: frame3.position.x + frame3.forward.x * DIORAMA_STEP_DISTANCE * steps,
+            y: frame3.position.y + frame3.forward.y * DIORAMA_STEP_DISTANCE * steps,
+            z: frame3.position.z + frame3.forward.z * DIORAMA_STEP_DISTANCE * steps
+          },
+          forward: frame3.forward,
+          right: frame3.right,
+          up: frame3.up
+        };
+        writeDioramaMoteLine = (out, frame3, line2, circumference, radial2, seed) => {
+          const base = hashSeed(seed);
+          const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+          const twoPi = Math.PI * 2;
+          const phase = seededUnit2(base + 991) * twoPi;
+          const total = circumference * radial2;
+          let write = dioramaMoteSlot(line2) * total * 3;
+          for (let ri3 = 0; ri3 < radial2; ri3 += 1) {
+            for (let ci2 = 0; ci2 < circumference; ci2 += 1) {
+              const p4 = ri3 * circumference + ci2;
+              const s4 = base + line2 * 131 + p4 * 17;
+              const stratum = (ri3 + 0.35 + seededUnit2(s4 + 4) * 0.3) / radial2;
+              const radius = MOTE_INNER_RADIUS + Math.sqrt(stratum) * MOTE_RADIAL_SPAN;
+              const angle = phase + (line2 + ri3) * goldenAngle + ci2 / circumference * twoPi + (seededUnit2(s4 + 3) - 0.5) * (twoPi / circumference);
+              const depth = (radicalInverse(p4 + 1, 2) + (seededUnit2(s4 + 2) - 0.5) / total - 0.5) * DIORAMA_STEP_DISTANCE;
+              const point = composeLocal(
+                frame3,
+                Math.cos(angle) * radius,
+                Math.sin(angle) * radius * MOTE_VERTICAL_SQUASH,
+                depth
+              );
+              out[write] = point.x;
+              out[write + 1] = point.y;
+              out[write + 2] = point.z;
+              write += 3;
+            }
+          }
+        };
+      }
+    });
+  
     // folia/src/components/visualizer/diorama/dioramaParticleCorridor.ts
     var DIORAMA_PARTICLE_CORRIDOR_RADIUS, buildDioramaParticleCorridorSpan, buildDioramaParticleCorridorWindow;
     var init_dioramaParticleCorridor = __esm({
@@ -123889,17 +123730,17 @@ function __mpStylesBundle() {
           else buildTorusSurface(budget, out);
           const positions = Float32Array.from(out.positions);
           const normals = Float32Array.from(out.normals);
-          const count2 = positions.length / 3;
+          const count = positions.length / 3;
           let total = 0;
-          for (let index = 0; index < count2; index += 1) {
+          for (let index = 0; index < count; index += 1) {
             total += Math.hypot(positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2]);
           }
-          const radius = count2 > 0 ? total / count2 : 1;
+          const radius = count > 0 ? total / count : 1;
           const surface = {
             positions,
             normals,
             radius,
-            count: count2,
+            count,
             // Into the unit space the shader reads the field in (position / radius).
             spacing: out.spacing / radius
           };
@@ -123962,7 +123803,7 @@ function __mpStylesBundle() {
           clusters.forEach((cluster, clusterIndex) => {
             const surface = surfaces[clusterIndex];
             const seed = hashSeed(`${cluster.particleSeed}|${cluster.kind}`);
-            const clusterPhase = seededUnit(seed + 31) * Math.PI * 2;
+            const clusterPhase = seededUnit2(seed + 31) * Math.PI * 2;
             const family2 = FAMILY_INDEX[cluster.kind];
             const isFar = cluster.layer === "far" ? 1 : 0;
             for (let pointIndex = 0; pointIndex < surface.count; pointIndex += 1, target += 1) {
@@ -124674,10 +124515,10 @@ function __mpStylesBundle() {
           }
           return measureCtx;
         };
-        measureDioramaText = (text2, fontSpec2) => {
+        measureDioramaText = (text, fontSpec2) => {
           const ctx2 = getMeasureCtx();
           ctx2.font = fontSpec2;
-          return ctx2.measureText(text2).width;
+          return ctx2.measureText(text).width;
         };
         makeTexture = (canvas3) => {
           const texture = new Vh(canvas3);
@@ -124685,7 +124526,7 @@ function __mpStylesBundle() {
           texture.colorSpace = Je;
           return texture;
         };
-        drawGlowGlyph = (ctx2, text2, x4, y4, blur2) => {
+        drawGlowGlyph = (ctx2, text, x4, y4, blur2) => {
           const OFFSCREEN = 1e4;
           ctx2.save();
           ctx2.globalCompositeOperation = "lighter";
@@ -124695,7 +124536,7 @@ function __mpStylesBundle() {
             ctx2.shadowBlur = passBlur;
             ctx2.shadowOffsetX = OFFSCREEN;
             ctx2.shadowOffsetY = 0;
-            ctx2.fillText(text2, x4 - OFFSCREEN, y4);
+            ctx2.fillText(text, x4 - OFFSCREEN, y4);
           };
           haloPass(blur2, 0.95);
           haloPass(blur2, 0.85);
@@ -124703,10 +124544,10 @@ function __mpStylesBundle() {
           haloPass(blur2 * 2.9, 0.3);
           ctx2.restore();
         };
-        rasterDioramaUnit = (text2, fontSpec2) => {
+        rasterDioramaUnit = (text, fontSpec2) => {
           const em3 = DIORAMA_RASTER_FONT_PX;
           const pad = Math.ceil(em3 * GLOW_PAD_EM);
-          const advancePx = Math.max(1, Math.ceil(measureDioramaText(text2, fontSpec2)));
+          const advancePx = Math.max(1, Math.ceil(measureDioramaText(text, fontSpec2)));
           const canvasWidthPx = advancePx + pad * 2;
           const canvasHeightPx = Math.ceil(em3 * LINE_BAND_EM) + pad * 2;
           const drawX = pad;
@@ -124724,23 +124565,23 @@ function __mpStylesBundle() {
           };
           const baseTexture = draw((ctx2) => {
             ctx2.fillStyle = "#ffffff";
-            ctx2.fillText(text2, drawX, drawY);
+            ctx2.fillText(text, drawX, drawY);
           });
           const glowTexture = draw((ctx2) => {
-            drawGlowGlyph(ctx2, text2, drawX, drawY, em3 * GLOW_BLUR_EM);
+            drawGlowGlyph(ctx2, text, drawX, drawY, em3 * GLOW_BLUR_EM);
           });
           return { baseTexture, glowTexture, canvasWidthPx, canvasHeightPx, advancePx };
         };
-        rasterDioramaLine = (text2, fontStack, fontWeight = DEFAULT_FONT_WEIGHT) => {
+        rasterDioramaLine = (text, fontStack, fontWeight = DEFAULT_FONT_WEIGHT) => {
           let fontPx = DIORAMA_RASTER_FONT_PX;
           let fontSpec2 = buildDioramaFontSpec(fontStack, fontWeight);
-          let advancePx = Math.max(1, Math.ceil(measureDioramaText(text2, fontSpec2)));
+          let advancePx = Math.max(1, Math.ceil(measureDioramaText(text, fontSpec2)));
           const pad = Math.ceil(fontPx * PLAIN_PAD_EM);
           if (advancePx + pad * 2 > MAX_CANVAS_PX) {
             const shrink = (MAX_CANVAS_PX - pad * 2) / advancePx;
             fontPx = Math.max(24, Math.floor(fontPx * shrink));
             fontSpec2 = `${fontWeight} ${fontPx}px ${fontStack}`;
-            advancePx = Math.max(1, Math.ceil(measureDioramaText(text2, fontSpec2)));
+            advancePx = Math.max(1, Math.ceil(measureDioramaText(text, fontSpec2)));
           }
           const canvasWidthPx = advancePx + pad * 2;
           const canvasHeightPx = Math.ceil(fontPx * LINE_BAND_EM) + pad * 2;
@@ -124752,7 +124593,7 @@ function __mpStylesBundle() {
           ctx2.textAlign = "left";
           ctx2.textBaseline = "middle";
           ctx2.fillStyle = "#ffffff";
-          ctx2.fillText(text2, pad, canvasHeightPx / 2);
+          ctx2.fillText(text, pad, canvasHeightPx / 2);
           return { texture: makeTexture(canvas3), canvasWidthPx, canvasHeightPx, advancePx, fontPx };
         };
       }
@@ -124821,18 +124662,18 @@ function __mpStylesBundle() {
         spawnRipple = (pool, bandIndex, strength, now, corridor, readHeadAlong) => {
           const seed = hashSeed(`diorama-ripple:${pool.spawned}`);
           const preset = RIPPLE_BANDS[bandIndex];
-          const height = seededUnit(seed + 1);
-          const spread = seededUnit(seed + 2);
-          const pace = seededUnit(seed + 3);
+          const height = seededUnit2(seed + 1);
+          const spread = seededUnit2(seed + 2);
+          const pace = seededUnit2(seed + 3);
           const cursor = pool.cursor[bandIndex];
           const offset = (bandIndex * RIPPLE_SLOTS_PER_BAND + cursor) * 4;
           if (corridor) {
-            pool.sources[offset] = readHeadAlong + 0.4 + seededUnit(seed + 4) * 2.2;
-            pool.sources[offset + 1] = seededUnit(seed + 5) * Math.PI * 2;
+            pool.sources[offset] = readHeadAlong + 0.4 + seededUnit2(seed + 4) * 2.2;
+            pool.sources[offset + 1] = seededUnit2(seed + 5) * Math.PI * 2;
             pool.sources[offset + 2] = 0;
           } else {
-            const up3 = seededUnit(seed + 4) * 2 - 1;
-            const around = seededUnit(seed + 5) * Math.PI * 2;
+            const up3 = seededUnit2(seed + 4) * 2 - 1;
+            const around = seededUnit2(seed + 5) * Math.PI * 2;
             const ring = Math.sqrt(Math.max(0, 1 - up3 * up3));
             pool.sources[offset] = ring * Math.cos(around);
             pool.sources[offset + 1] = up3;
@@ -125209,7 +125050,7 @@ function __mpStylesBundle() {
             if (!resolved || !resolved.line) continue;
             const { frame: frame3 } = resolved;
             const placement = getDioramaTextPlacement(resolved.localIndex, resolved.segment.seed, weaveScale);
-            const position2 = {
+            const position = {
               x: frame3.position.x + frame3.right.x * placement.offsetR + frame3.up.x * placement.offsetU,
               y: frame3.position.y + frame3.right.y * placement.offsetR + frame3.up.y * placement.offsetU,
               z: frame3.position.z + frame3.right.z * placement.offsetR + frame3.up.z * placement.offsetU
@@ -125218,7 +125059,7 @@ function __mpStylesBundle() {
               index: i4,
               line: resolved.line,
               placement,
-              position: [position2.x, position2.y, position2.z],
+              position: [position.x, position.y, position.z],
               quaternion: frameQuaternion(frame3, placement.roll, placement.yaw),
               // A line belongs to the departing cluster if it sits nearer the outgoing centre than the
               // current one (works whether that cluster is a different segment or this corridor's own end).
@@ -125285,10 +125126,10 @@ function __mpStylesBundle() {
           }
           const units = [];
           const pushUnit = (from, to3) => {
-            const text2 = graphemes2.slice(from, to3).join("");
-            if (text2.trim().length === 0) return;
+            const text = graphemes2.slice(from, to3).join("");
+            if (text.trim().length === 0) return;
             units.push({
-              text: text2,
+              text,
               charStart: charOffsets[from] ?? 0,
               charEnd: (charOffsets[to3 - 1] ?? 0) + (graphemes2[to3 - 1]?.length ?? 1),
               startTime: activeLineTimeline[from].startTime,
@@ -126036,7 +125877,7 @@ function __mpStylesBundle() {
                 resetKey: activeSegKey
               }
             ),
-            showLyrics && visibleLines.map(({ index, line: line2, position: position2, quaternion, isOutgoing }) => {
+            showLyrics && visibleLines.map(({ index, line: line2, position, quaternion, isOutgoing }) => {
               if (!line2?.fullText) return null;
               if (index === globalIndex) return null;
               const offset = index - globalIndex;
@@ -126056,7 +125897,7 @@ function __mpStylesBundle() {
                       if (el3) lineMeshRefs.current.set(index, el3);
                       else lineMeshRefs.current.delete(index);
                     },
-                    position: position2,
+                    position,
                     quaternion,
                     renderOrder: 0,
                     children: [
@@ -126452,36 +126293,6 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/components/visualizer/metaphor/types.ts
-    var METAPHOR_LIMITS, METAPHOR_BOOLEAN_KEYS, DEFAULT_METAPHOR_TUNING;
-    var init_types8 = __esm({
-      "folia/src/components/visualizer/metaphor/types.ts"() {
-        init_lyricRenderQuality();
-        METAPHOR_LIMITS = {
-          cutPace: { min: 0.4, max: 2 },
-          cameraMotion: { min: 0, max: 2 },
-          flow: { min: 0, max: 2 },
-          blobs: { min: 0, max: 2 },
-          halftone: { min: 0.5, max: 2.5 },
-          grain: { min: 0, max: 2 }
-        };
-        METAPHOR_BOOLEAN_KEYS = ["negative", "flip", "keywordColors", "transitions"];
-        DEFAULT_METAPHOR_TUNING = {
-          render: DEFAULT_LYRIC_RENDER_OVERRIDE,
-          cutPace: 1,
-          cameraMotion: 1,
-          flow: 1,
-          blobs: 1,
-          halftone: 1,
-          grain: 1,
-          negative: true,
-          flip: false,
-          keywordColors: false,
-          transitions: true
-        };
-      }
-    });
-  
     // folia/src/utils/whenIdle.ts
     var whenIdle;
     var init_whenIdle = __esm({
@@ -126581,14 +126392,14 @@ function __mpStylesBundle() {
           const stage2 = stageOf(bounds);
           const { halfW, halfH, reach } = stage2;
           const scale = amount * (interlude ? 1.5 : 1);
-          const count2 = (base) => Math.round(base * scale + rng() * 0.6 * Math.min(1, scale));
+          const count = (base) => Math.round(base * scale + rng() * 0.6 * Math.min(1, scale));
           const span3 = (min, max) => min + rng() * (max - min);
           const around = (min, max) => {
             const angle = rng() * TAU16;
             const radius = span3(min, max);
             return { x: Math.cos(angle) * radius * (halfW / reach + 0.6), y: Math.sin(angle) * radius * (halfH / reach + 0.6) };
           };
-          for (let index = count2(4); index > 0; index -= 1) {
+          for (let index = count(4); index > 0; index -= 1) {
             const radius = span3(0.5, 1.4) * reach;
             shapes.push(make(rng, METAPHOR_SHAPE_BLOB, {
               ...around(reach * 0.5, reach * 2.4),
@@ -126600,7 +126411,7 @@ function __mpStylesBundle() {
               pulse: 0.5
             }));
           }
-          for (let index = interlude ? Math.min(2, count2(1.2)) : count2(3); index > 0; index -= 1) {
+          for (let index = interlude ? Math.min(2, count(1.2)) : count(3); index > 0; index -= 1) {
             const radius = (interlude ? span3(0.1, 0.24) : span3(0.25, 0.7)) * reach;
             const ampX = span3(0.2, 0.9);
             const ampY = span3(0.2, 0.8);
@@ -126621,7 +126432,7 @@ function __mpStylesBundle() {
             }
           }
           if (!interlude) {
-            for (let index = count2(4); index > 0; index -= 1) {
+            for (let index = count(4); index > 0; index -= 1) {
               const radius = span3(0.18, 0.45);
               const side = Math.floor(rng() * 4);
               const along = span3(-1, 1);
@@ -126638,7 +126449,7 @@ function __mpStylesBundle() {
               }));
             }
           }
-          for (let index = count2(1.6); index > 0; index -= 1) {
+          for (let index = count(1.6); index > 0; index -= 1) {
             const radius = span3(0.9, 1.5) * Math.min(1.6, Math.max(0.45, Math.min(halfW, halfH) * 0.9));
             shapes.push(make(rng, METAPHOR_SHAPE_BLOB, {
               x: span3(-0.9, 0.9) * halfW,
@@ -126652,7 +126463,7 @@ function __mpStylesBundle() {
               pulse: 1
             }));
           }
-          for (let index = count2(0.8); index > 0; index -= 1) {
+          for (let index = count(0.8); index > 0; index -= 1) {
             const radius = span3(0.5, 1.5) * reach;
             const accent = rng() < 0.35;
             shapes.push(make(rng, METAPHOR_SHAPE_RING, {
@@ -126675,9 +126486,9 @@ function __mpStylesBundle() {
           }
           return joined;
         };
-        putMetaphorShape = (out, count2, shape2, x4, y4, sx2, sy2, rot, ink, tone, accent, param = 0) => {
-          if (count2 >= METAPHOR_SHAPE_CAPACITY) return count2;
-          const at3 = count2 * METAPHOR_SHAPE_STRIDE;
+        putMetaphorShape = (out, count, shape2, x4, y4, sx2, sy2, rot, ink, tone, accent, param = 0) => {
+          if (count >= METAPHOR_SHAPE_CAPACITY) return count;
+          const at3 = count * METAPHOR_SHAPE_STRIDE;
           out[at3] = x4;
           out[at3 + 1] = y4;
           out[at3 + 2] = sx2;
@@ -126688,14 +126499,14 @@ function __mpStylesBundle() {
           out[at3 + 7] = accent;
           out[at3 + 8] = shape2;
           out[at3 + 9] = param;
-          return count2 + 1;
+          return count + 1;
         };
         writeMetaphorShapes = (shapes, time, audio, flow, out, since = Number.POSITIVE_INFINITY, limit = METAPHOR_SHAPE_CAPACITY - METAPHOR_DYNAMIC_RESERVE) => {
-          let count2 = 0;
+          let count = 0;
           const xs4 = [];
           const ys4 = [];
           for (const shape2 of shapes) {
-            if (count2 >= limit) break;
+            if (count >= limit) break;
             let x4 = shape2.x + shape2.ampX * flow * Math.sin(time * shape2.w1 + shape2.p1);
             let y4 = shape2.y + shape2.ampY * flow * Math.cos(time * shape2.w2 + shape2.p2);
             if (shape2.orbit > 0) {
@@ -126708,9 +126519,9 @@ function __mpStylesBundle() {
             ys4.push(y4);
             if (shape2.born > since) continue;
             const swell = 1 + shape2.pulse * (0.06 * Math.sin(time * 0.4 + shape2.p2) + 0.14 * audio);
-            count2 = putMetaphorShape(out, count2, shape2.shape, x4, y4, shape2.sx * swell, shape2.sy * swell, shape2.rot, shape2.ink, shape2.tone, shape2.accent, shape2.param);
+            count = putMetaphorShape(out, count, shape2.shape, x4, y4, shape2.sx * swell, shape2.sy * swell, shape2.rot, shape2.ink, shape2.tone, shape2.accent, shape2.param);
           }
-          return count2;
+          return count;
         };
         METAPHOR_COLLISION_APPROACH = 2.6;
         METAPHOR_COLLISION_LIFE = 6.5;
@@ -126739,7 +126550,7 @@ function __mpStylesBundle() {
           });
         };
         writeMetaphorCollisions = (collisions, time, out, offset) => {
-          let count2 = offset;
+          let count = offset;
           for (const hit of collisions) {
             const since = time - hit.time;
             if (since < -METAPHOR_COLLISION_APPROACH || since >= METAPHOR_COLLISION_LIFE) continue;
@@ -126751,16 +126562,16 @@ function __mpStylesBundle() {
                 if (u4 < 0) continue;
                 const left = hit.unit * 5 * (1 - u4 * u4 * u4);
                 const radius = hit.unit * (dot === 0 ? 0.22 : 0.13 - dot * 0.025);
-                count2 = putMetaphorShape(out, count2, METAPHOR_SHAPE_BLOB, hit.x + cos * left, hit.y + sin * left, radius, radius, 0, 1, 0.3, 0);
-                count2 = putMetaphorShape(out, count2, METAPHOR_SHAPE_BLOB, hit.x - cos * left, hit.y - sin * left, radius, radius, 0, 1, 0.3, 0);
+                count = putMetaphorShape(out, count, METAPHOR_SHAPE_BLOB, hit.x + cos * left, hit.y + sin * left, radius, radius, 0, 1, 0.3, 0);
+                count = putMetaphorShape(out, count, METAPHOR_SHAPE_BLOB, hit.x - cos * left, hit.y - sin * left, radius, radius, 0, 1, 0.3, 0);
               }
               continue;
             }
             const burst2 = hit.unit * 0.95 * Math.exp(-since * 1.6);
-            if (burst2 > hit.unit * 0.04) count2 = putMetaphorShape(out, count2, METAPHOR_SHAPE_BLOB, hit.x, hit.y, burst2, burst2, 0, 1, 0.8, 0);
+            if (burst2 > hit.unit * 0.04) count = putMetaphorShape(out, count, METAPHOR_SHAPE_BLOB, hit.x, hit.y, burst2, burst2, 0, 1, 0.8, 0);
             if (since < 4) {
               const ring = hit.unit * (0.35 + 2.6 * (1 - Math.exp(-since * 0.55)));
-              count2 = putMetaphorShape(out, count2, METAPHOR_SHAPE_RING, hit.x, hit.y, ring, ring, 0, since < 2.2 ? 1 : 0, 1, 0);
+              count = putMetaphorShape(out, count, METAPHOR_SHAPE_RING, hit.x, hit.y, ring, ring, 0, since < 2.2 ? 1 : 0, 1, 0);
             }
             for (const fragment5 of hit.fragments) {
               for (let dot = 0; dot <= TRAIL_DOTS; dot += 1) {
@@ -126770,15 +126581,15 @@ function __mpStylesBundle() {
                 const angle = fragment5.dir + fragment5.curl * travelled / hit.unit;
                 const fade = 1 - age / fragment5.life;
                 const radius = fragment5.size * fade * (dot === 0 ? 1 : 0.6 - dot * 0.07);
-                count2 = putMetaphorShape(out, count2, METAPHOR_SHAPE_BLOB, hit.x + Math.cos(angle) * travelled, hit.y + Math.sin(angle) * travelled, radius, radius, 0, 1, 0.25, 0);
+                count = putMetaphorShape(out, count, METAPHOR_SHAPE_BLOB, hit.x + Math.cos(angle) * travelled, hit.y + Math.sin(angle) * travelled, radius, radius, 0, 1, 0.25, 0);
               }
             }
           }
-          return count2;
+          return count;
         };
         PAIR_LIFE = 3.6;
         writeMetaphorPairs = (glyphs, time, out, offset) => {
-          let count2 = offset;
+          let count = offset;
           for (const glyph of glyphs) {
             const age = time - glyph.t0;
             if (age < 0 || age >= PAIR_LIFE) continue;
@@ -126790,10 +126601,10 @@ function __mpStylesBundle() {
             const accent = glyph.accent ? 1 : 0;
             for (const side of [1, -1]) {
               const angle = glyph.seed * TAU16 + (side > 0 ? 0 : Math.PI) + side * curl * travelled / glyph.size;
-              count2 = putMetaphorShape(out, count2, METAPHOR_SHAPE_BLOB, glyph.x + Math.cos(angle) * travelled, glyph.y + Math.sin(angle) * travelled, radius, radius, 0, ink, 0.3, accent);
+              count = putMetaphorShape(out, count, METAPHOR_SHAPE_BLOB, glyph.x + Math.cos(angle) * travelled, glyph.y + Math.sin(angle) * travelled, radius, radius, 0, ink, 0.3, accent);
             }
           }
-          return count2;
+          return count;
         };
       }
     });
@@ -126841,8 +126652,8 @@ function __mpStylesBundle() {
           });
         };
         writeMetaphorBeatRings = (collisions, events, time, shift, strength, trackScale, out, offset) => {
-          let count2 = offset;
-          if (collisions.length === 0 || strength <= 0) return count2;
+          let count = offset;
+          if (collisions.length === 0 || strength <= 0) return count;
           const scale = Math.min(STRENGTH_MAX, strength);
           for (let index = firstAtOrAfter(events, time - RING_LIFE); index < events.length && events[index].t <= time; index += 1) {
             const event = events[index];
@@ -126860,9 +126671,9 @@ function __mpStylesBundle() {
             const fade = 1 - age / RING_LIFE;
             const reach = (event.kind === "downbeat" ? 1.5 : 1) * (0.5 + 0.9 * gain) * scale;
             const radius = site.unit * (0.16 + reach * (1 - Math.exp(-age * 1.1)));
-            count2 = putMetaphorShape(out, count2, METAPHOR_SHAPE_RING, site.x, site.y, radius, radius, 0, age < 0.25 ? 1 : 0, fade, 0);
+            count = putMetaphorShape(out, count, METAPHOR_SHAPE_RING, site.x, site.y, radius, radius, 0, age < 0.25 ? 1 : 0, fade, 0);
           }
-          return count2;
+          return count;
         };
       }
     });
@@ -126933,10 +126744,10 @@ function __mpStylesBundle() {
           context.lastAngle = angle;
           return { start, end, kind, ...shotPose(kind, rng), invert: invert2, screenAngle: angle, seed: rng() };
         };
-        planCuts = (start, end, count2, onsets) => {
+        planCuts = (start, end, count, onsets) => {
           const cuts = [];
-          const spacing = (end - start) / count2;
-          for (let index = 1; index < count2; index += 1) {
+          const spacing = (end - start) / count;
+          for (let index = 1; index < count; index += 1) {
             const ideal = start + spacing * index;
             const near = onsets.reduce((best, onset) => Math.abs(onset - ideal) < Math.abs(best - ideal) ? onset : best, Number.POSITIVE_INFINITY);
             const at3 = Math.abs(near - ideal) <= spacing * 0.4 ? near : ideal;
@@ -126947,9 +126758,9 @@ function __mpStylesBundle() {
         };
         lineShots = (context, cue, line2, pace) => {
           const duration = cue.end - cue.start;
-          const count2 = Math.max(1, Math.min(7, Math.round(duration * pace * (context.chorus ? 1.25 : 1) / 2.6)));
+          const count = Math.max(1, Math.min(7, Math.round(duration * pace * (context.chorus ? 1.25 : 1) / 2.6)));
           const onsets = line2.words.map((word) => word.startTime).filter((time) => time > cue.start + MIN_SHOT && time < cue.end - MIN_SHOT);
-          const edges = [cue.start, ...planCuts(cue.start, cue.end, count2, onsets), cue.end];
+          const edges = [cue.start, ...planCuts(cue.start, cue.end, count, onsets), cue.end];
           return edges.slice(0, -1).map((start, index) => {
             const end = edges[index + 1];
             const last = index === edges.length - 2;
@@ -126971,10 +126782,10 @@ function __mpStylesBundle() {
           }
           return shots;
         };
-        pickComposition = (rng, text2, previous) => {
-          const chars = Array.from(text2.replace(/\s+/gu, ""));
+        pickComposition = (rng, text, previous) => {
+          const chars = Array.from(text.replace(/\s+/gu, ""));
           const cjk = chars.filter((char) => CJK3.test(char)).length / Math.max(1, chars.length);
-          const words = cjk > 0.5 ? chars.length / 2 : text2.trim().split(/\s+/u).length;
+          const words = cjk > 0.5 ? chars.length / 2 : text.trim().split(/\s+/u).length;
           return pick2(rng, {
             block: 2,
             justify: words >= 3 ? 3 : 0,
@@ -127005,7 +126816,7 @@ function __mpStylesBundle() {
           const context = { rng, negative: options.negative, chorus: false, inverted: 0, lastKind: null, lastAngle: -1 };
           const cues = [];
           const title = options.title?.trim() ?? "";
-          const pushInterludeCue = (start, end, text2, loop = 0) => {
+          const pushInterludeCue = (start, end, text, loop = 0) => {
             context.chorus = false;
             const shotsEnd = loop > 0 ? start + loop : end;
             cues.push({
@@ -127018,19 +126829,19 @@ function __mpStylesBundle() {
               shots: interludeShots(context, start, shotsEnd, pace),
               transition: cues.length === 0 ? "cut" : pickTransition(transitionRng, options.transitions, false),
               chorus: false,
-              text: text2,
+              text,
               loop
             });
           };
-          const pushInterlude = (start, end, text2) => {
+          const pushInterlude = (start, end, text) => {
             const endless = !Number.isFinite(end);
             const stop = endless ? start + INTERLUDE_HORIZON : end;
             const length = stop - start;
-            const count2 = length > INTERLUDE_SPLIT ? Math.round(length / INTERLUDE_SEGMENT) : 1;
+            const count = length > INTERLUDE_SPLIT ? Math.round(length / INTERLUDE_SEGMENT) : 1;
             let from = start;
-            for (let index = 1; index <= count2; index += 1) {
-              const to3 = index === count2 ? stop : start + length * index / count2 + (splitRng() - 0.5) * 6;
-              pushInterludeCue(from, to3, index === 1 ? text2 : "");
+            for (let index = 1; index <= count; index += 1) {
+              const to3 = index === count ? stop : start + length * index / count + (splitRng() - 0.5) * 6;
+              pushInterludeCue(from, to3, index === 1 ? text : "");
               from = to3;
             }
             if (endless) pushInterludeCue(stop, Number.POSITIVE_INFINITY, "", LOOP_SECONDS);
@@ -127180,13 +126991,13 @@ function __mpStylesBundle() {
         plannedPose = ({ shot, layout, time, aspect, motion: motion2 }) => {
           const u4 = clamp0120((time - shot.start) / Math.max(1e-3, shot.end - shot.start));
           const creep = 1 - 0.035 * motion2 * u4;
-          const whole2 = rectFocus(layout.bounds);
-          let focus = whole2;
+          const whole = rectFocus(layout.bounds);
+          let focus = whole;
           let distance2;
           let { roll } = shot;
           switch (shot.kind) {
             case "wide":
-              distance2 = fitDistance(whole2, WIDE_MARGIN, aspect) * creep;
+              distance2 = fitDistance(whole, WIDE_MARGIN, aspect) * creep;
               break;
             case "close":
               focus = wordFocus(layout, shot.start, shot.seed);
@@ -127210,23 +127021,23 @@ function __mpStylesBundle() {
               break;
             }
             case "dutch":
-              distance2 = fitDistance(whole2, 1.1, aspect) * creep;
+              distance2 = fitDistance(whole, 1.1, aspect) * creep;
               break;
             case "void":
-              distance2 = fitDistance(whole2, 1.85, aspect) * (2 - creep);
+              distance2 = fitDistance(whole, 1.85, aspect) * (2 - creep);
               break;
             case "pullback": {
               const near = wordFocus(layout, shot.start, shot.seed);
               const out = stepAt(shot, layout, time, PULLBACK_STEPS) / PULLBACK_STEPS;
-              focus = { x: lerp5(near.x, whole2.x, out), y: lerp5(near.y, whole2.y, out), width: whole2.width, height: whole2.height };
-              distance2 = lerp5(fitDistance(near, 1.15, aspect), fitDistance(whole2, 1.4, aspect), out);
+              focus = { x: lerp5(near.x, whole.x, out), y: lerp5(near.y, whole.y, out), width: whole.width, height: whole.height };
+              distance2 = lerp5(fitDistance(near, 1.15, aspect), fitDistance(whole, 1.4, aspect), out);
               break;
             }
             case "pushin": {
               const near = wordFocus(layout, shot.start, shot.seed);
               const into = Math.min(PUSHIN_STEPS, Math.floor(Math.max(0, time - shot.start) / PUSHIN_BEAT)) / PUSHIN_STEPS;
-              focus = { x: lerp5(whole2.x, near.x, into), y: lerp5(whole2.y, near.y, into), width: near.width, height: near.height };
-              distance2 = lerp5(fitDistance(whole2, 3.2, aspect), fitDistance(near, 1.3, aspect), into) * creep;
+              focus = { x: lerp5(whole.x, near.x, into), y: lerp5(whole.y, near.y, into), width: near.width, height: near.height };
+              distance2 = lerp5(fitDistance(whole, 3.2, aspect), fitDistance(near, 1.3, aspect), into) * creep;
               break;
             }
           }
@@ -127378,8 +127189,8 @@ function __mpStylesBundle() {
           return shiftPose(pose, track.shiftX, track.shiftY);
         };
         resolveMetaphorStillPose = (layout, aspect) => {
-          const whole2 = rectFocus(layout.bounds);
-          return { x: whole2.x, y: whole2.y, distance: fitDistance(whole2, WIDE_MARGIN, aspect), roll: 0, fov: METAPHOR_FOV };
+          const whole = rectFocus(layout.bounds);
+          return { x: whole.x, y: whole.y, distance: fitDistance(whole, WIDE_MARGIN, aspect), roll: 0, fov: METAPHOR_FOV };
         };
         FLOOD_IN = 0.7;
         FLOOD_OUT = 0.9;
@@ -127548,9 +127359,9 @@ function __mpStylesBundle() {
               this.line(hx2, hy2, hx2 - Math.cos(angle + side) * 0.11, hy2 - Math.sin(angle + side) * 0.11);
             }
           }
-          note(text2, x4, y4, size, align = 0, rot = 0) {
+          note(text, x4, y4, size, align = 0, rot = 0) {
             const [ax2, ay2] = this.at(x4, y4);
-            this.notes.push({ text: text2, x: ax2, y: ay2, size: size * this.scale, rot: rot + this.rot, align, born: this.born() });
+            this.notes.push({ text, x: ax2, y: ay2, size: size * this.scale, rot: rot + this.rot, align, born: this.born() });
           }
         };
         span2 = (rng, min, max) => min + rng() * (max - min);
@@ -127790,10 +127601,10 @@ function __mpStylesBundle() {
           const lines = shuffle(rng, FORMULAS).slice(0, 4);
           const struck = Math.floor(rng() * 2);
           const boxed = 3;
-          lines.forEach((text2, row) => {
+          lines.forEach((text, row) => {
             const y4 = 0.85 - row * 0.3;
-            const width = Array.from(text2).length * 0.085;
-            pen.note(text2, -1, y4, 0.16);
+            const width = Array.from(text).length * 0.085;
+            pen.note(text, -1, y4, 0.16);
             if (row === struck) pen.line(-1.04, y4 - 0.03, -1 + width + 0.04, y4 + 0.04);
             if (row === 2) pen.line(-1, y4 - 0.12, -1 + width, y4 - 0.12);
             if (row === boxed) {
@@ -128143,7 +127954,7 @@ function __mpStylesBundle() {
           return figures;
         };
         pad2 = (value) => String(Math.max(0, Math.floor(value))).padStart(2, "0");
-        timecode = (seconds2) => `${pad2(seconds2 / 60)}:${pad2(seconds2 % 60)}`;
+        timecode = (seconds) => `${pad2(seconds / 60)}:${pad2(seconds % 60)}`;
         planMetaphorBackdrop = (bounds, rng, amount, interlude, info) => {
           const halfW = (bounds.x1 - bounds.x0) / 2;
           const halfH = (bounds.y1 - bounds.y0) / 2;
@@ -128413,9 +128224,9 @@ function __mpStylesBundle() {
           const tokens = [];
           let cursor = 0;
           for (const part of segmentLyricWords(line2)) {
-            const count2 = splitLyricGraphemes(part.segment).length;
-            const chars = timeline.slice(cursor, cursor + count2).map((item) => ({ char: item.char, t0: item.startTime, t1: item.endTime }));
-            cursor += count2;
+            const count = splitLyricGraphemes(part.segment).length;
+            const chars = timeline.slice(cursor, cursor + count).map((item) => ({ char: item.char, t0: item.startTime, t1: item.endTime }));
+            cursor += count;
             if (chars.length === 0) continue;
             tokens.push({ text: part.segment, chars, wordLike: part.isWordLike, space: SPACE_ONLY.test(part.segment) });
           }
@@ -128427,7 +128238,7 @@ function __mpStylesBundle() {
           }
           return tokens;
         };
-        buildMetaphorTextTokens = (text2, time) => segmentTextWords(text2).map((part) => ({
+        buildMetaphorTextTokens = (text, time) => segmentTextWords(text).map((part) => ({
           text: part.segment,
           chars: splitLyricGraphemes(part.segment).map((char) => ({ char, t0: time, t1: time })),
           wordLike: part.isWordLike,
@@ -129134,16 +128945,16 @@ function __mpStylesBundle() {
             this.resize();
             if (false) {
               window.__metaphorDebug = {
-                renderAt: (seconds2) => {
-                  this.debugTime = seconds2;
+                renderAt: (seconds) => {
+                  this.debugTime = seconds;
                   this.render();
                   this.requestFrame();
                 },
                 program: () => this.program,
-                shotAt: (seconds2) => {
-                  const cueIndex = findMetaphorCue(this.program, seconds2);
+                shotAt: (seconds) => {
+                  const cueIndex = findMetaphorCue(this.program, seconds);
                   const cue = this.program.cues[cueIndex];
-                  const shot = findMetaphorShot(cue, resolveMetaphorCueTime(cue, seconds2));
+                  const shot = findMetaphorShot(cue, resolveMetaphorCueTime(cue, seconds));
                   return { cue: cueIndex, kind: shot.kind, transition: cue.transition, invert: shot.invert };
                 },
                 runtime: this
@@ -129205,7 +129016,7 @@ function __mpStylesBundle() {
             options.signal.throwIfAborted();
             const runtime = new _MetaphorRuntime(options);
             try {
-              if (!runtime.fontReady) await Promise.race([document.fonts.ready, new Promise((resolve2) => setTimeout(resolve2, 400))]);
+              if (!runtime.fontReady) await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 400))]);
               options.signal.throwIfAborted();
               runtime.fontReady = runtime.glyphs.fontReady();
               runtime.render();
@@ -129427,13 +129238,13 @@ function __mpStylesBundle() {
             texture.magFilter = Mt;
             texture.generateMipmaps = true;
             texture.needsUpdate = true;
-            const count2 = entries.length;
-            const positions = new Float32Array(count2 * 12);
-            const offsets = new Float32Array(count2 * 8);
-            const uvs = new Float32Array(count2 * 8);
-            const times2 = new Float32Array(count2 * 8);
-            const metas = new Float32Array(count2 * 12);
-            const tints = new Float32Array(count2 * 12);
+            const count = entries.length;
+            const positions = new Float32Array(count * 12);
+            const offsets = new Float32Array(count * 8);
+            const uvs = new Float32Array(count * 8);
+            const times2 = new Float32Array(count * 8);
+            const metas = new Float32Array(count * 12);
+            const tints = new Float32Array(count * 12);
             const palette = this.palette ?? resolveMetaphorPalette(this.theme, this.tuning.flip);
             const tintCache = /* @__PURE__ */ new Map();
             const tintOf = (color) => {
@@ -129575,22 +129386,22 @@ function __mpStylesBundle() {
             glyph.uMelt.value = resolveMetaphorMelt(cue, safeTime);
             glyph.uPop.value = still ? 0 : 1;
             if (set.mesh) set.mesh.visible = this.showText;
-            let count2 = writeMetaphorShapes(set.shapes, fluidTime, audio, tuning.flow, this.shapeData, still ? Number.POSITIVE_INFINITY : safeTime - cue.start);
+            let count = writeMetaphorShapes(set.shapes, fluidTime, audio, tuning.flow, this.shapeData, still ? Number.POSITIVE_INFINITY : safeTime - cue.start);
             if (!still) {
-              if (this.showText) count2 = writeMetaphorPairs(set.layout.glyphs, safeTime, this.shapeData, count2);
+              if (this.showText) count = writeMetaphorPairs(set.layout.glyphs, safeTime, this.shapeData, count);
               const strength = isBeatFxReady() ? getBeatEffectStrength(BEAT_EFFECT_IDS.metaphorAnnihilation) : 0;
               const events = strength > 0 ? getBeatFxEvents() : null;
               const collisions = events ? this.snappedCollisions(set, cue, events) : set.collisions;
-              count2 = writeMetaphorCollisions(collisions, cueTime, this.shapeData, count2);
-              if (events) count2 = writeMetaphorBeatRings(collisions, events, safeTime, cueTime - safeTime, strength, getBeatFxTrackScale(), this.shapeData, count2);
+              count = writeMetaphorCollisions(collisions, cueTime, this.shapeData, count);
+              if (events) count = writeMetaphorBeatRings(collisions, events, safeTime, cueTime - safeTime, strength, getBeatFxTrackScale(), this.shapeData, count);
             }
             this.shapeMaterial.uniforms.uTime.value = Math.floor(fluidTime * 8) / 8;
             glyph.uShakeTime.value = Math.floor(fluidTime * 8) / 8;
             glyph.uWobble.value = WOBBLE * tuning.flow;
             this.shapeMaterial.uniforms.uWobble.value = WOBBLE * tuning.flow;
-            this.shapeGeometry.instanceCount = count2;
-            if (count2 > 0) {
-              this.shapeBuffer.addUpdateRange(0, count2 * METAPHOR_SHAPE_STRIDE);
+            this.shapeGeometry.instanceCount = count;
+            if (count > 0) {
+              this.shapeBuffer.addUpdateRange(0, count * METAPHOR_SHAPE_STRIDE);
               this.shapeBuffer.needsUpdate = true;
             }
             const develop = this.developMaterial.uniforms;
@@ -129796,96 +129607,6 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/components/visualizer/metaphor/MetaphorSettingsPanel.tsx
-    var MetaphorSettingsPanel_exports = {};
-    __export(MetaphorSettingsPanel_exports, {
-      default: () => MetaphorSettingsPanel_default
-    });
-    var CAMERA_GROUP2, INK_GROUP, RENDER_GROUP8, CAMERA_SLIDERS, CAMERA_TOGGLES, INK_TOGGLES, INK_SLIDERS, MetaphorSettingsPanel, MetaphorSettingsPanel_default;
-    var init_MetaphorSettingsPanel = __esm({
-      "folia/src/components/visualizer/metaphor/MetaphorSettingsPanel.tsx"() {
-        init_settings_card();
-        init_panelRows();
-        init_LyricRenderQualityRows();
-        init_types8();
-        init_jsx_runtime_shim();
-        CAMERA_GROUP2 = { id: "vis-metaphor-camera", titleKey: "options.metaphorCameraSection" };
-        INK_GROUP = { id: "vis-metaphor-ink", titleKey: "options.metaphorInkSection" };
-        RENDER_GROUP8 = { id: "vis-metaphor-render", titleKey: "options.lyricRenderSection" };
-        CAMERA_SLIDERS = [
-          ["cutPace", "options.metaphorCutPace", "options.metaphorCutPaceHint"],
-          ["cameraMotion", "options.metaphorCameraMotion"]
-        ];
-        CAMERA_TOGGLES = [
-          ["negative", "options.metaphorNegative", "options.metaphorNegativeHint"],
-          ["transitions", "options.metaphorTransitions", "options.metaphorTransitionsHint"]
-        ];
-        INK_TOGGLES = [
-          ["flip", "options.metaphorFlip", "options.metaphorFlipHint"],
-          ["keywordColors", "options.metaphorKeywordColors", "options.metaphorKeywordColorsHint"]
-        ];
-        INK_SLIDERS = [
-          ["flow", "options.metaphorFlow"],
-          ["blobs", "options.metaphorBlobs"],
-          ["halftone", "options.metaphorHalftone"],
-          ["grain", "options.metaphorGrain"]
-        ];
-        MetaphorSettingsPanel = ({
-          t: t4,
-          tuning,
-          onTuningChange,
-          onSliderPointerDown,
-          onSliderCommit
-        }) => {
-          const renderSlider = ([key, labelKey, noteKey]) => /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              label: t4(labelKey),
-              note: noteKey && t4(noteKey),
-              value: tuning[key],
-              min: METAPHOR_LIMITS[key].min,
-              max: METAPHOR_LIMITS[key].max,
-              step: 0.05,
-              format: times,
-              onChange: (value) => onTuningChange({ [key]: value }),
-              onDragStart: onSliderPointerDown,
-              onDragEnd: onSliderCommit
-            },
-            key
-          );
-          const renderToggle = ([key, labelKey, noteKey]) => /* @__PURE__ */ jsx(
-            ToggleRow,
-            {
-              label: t4(labelKey),
-              note: noteKey && t4(noteKey),
-              checked: tuning[key],
-              onChange: (value) => onTuningChange({ [key]: value })
-            },
-            key
-          );
-          return /* @__PURE__ */ jsxs(Fragment2, { children: [
-            /* @__PURE__ */ jsxs(Group, { def: CAMERA_GROUP2, children: [
-              CAMERA_SLIDERS.map(renderSlider),
-              CAMERA_TOGGLES.map(renderToggle)
-            ] }),
-            /* @__PURE__ */ jsxs(Group, { def: INK_GROUP, children: [
-              INK_TOGGLES.map(renderToggle),
-              INK_SLIDERS.map(renderSlider)
-            ] }),
-            /* @__PURE__ */ jsx(Group, { def: RENDER_GROUP8, children: /* @__PURE__ */ jsx(
-              LyricRenderQualityRows_default,
-              {
-                value: tuning.render,
-                onChange: (patch) => onTuningChange({ render: { ...tuning.render, ...patch } }),
-                antialias: false
-              }
-            ) })
-          ] });
-        };
-        MetaphorSettingsPanel_default = MetaphorSettingsPanel;
-      }
-    });
-  
     // src/folia-build/styles-entry.tsx
     var styles_entry_exports = {};
     __export(styles_entry_exports, {
@@ -129929,1261 +129650,8 @@ function __mpStylesBundle() {
     // folia/src/components/visualizer/definition.ts
     var defineVisualizer = (entry) => entry;
   
-    // folia/src/components/visualizer/settingsPanels.tsx
-    init_react_shim();
-  
-    // src/folia-adapters/shims/zustand-shallow.ts
-    var useShallow = (selector) => selector;
-  
-    // folia/src/components/visualizer/settingsPanels.tsx
-    init_useVisualizerAssetStore();
-    init_types();
-    init_settings_card();
-  
-    // folia/src/components/visualizer/diorama/DioramaGeometrySettings.tsx
-    init_settings_card();
-  
-    // folia/src/components/visualizer/diorama/DioramaFoldRow.tsx
-    init_react_shim();
-    init_lucide_react();
-    init_settings_card();
-    init_jsx_runtime_shim();
-    var DioramaFoldRow = ({ label, checked, onChange, children }) => {
-      const [isExpanded, setIsExpanded] = useState(false);
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsx(
-          Row,
-          {
-            label: /* @__PURE__ */ jsxs(
-              "button",
-              {
-                type: "button",
-                "aria-expanded": isExpanded,
-                onClick: () => setIsExpanded((expanded) => !expanded),
-                className: "-ml-1 flex items-center gap-1 rounded text-left",
-                children: [
-                  /* @__PURE__ */ jsx(
-                    ChevronRight,
-                    {
-                      size: 16,
-                      "aria-hidden": "true",
-                      className: `st-t-unfold shrink-0 text-[color:var(--st-t2)] transition-transform${isExpanded ? " rotate-90" : ""}`
-                    }
-                  ),
-                  label
-                ]
-              }
-            ),
-            children: /* @__PURE__ */ jsx(Toggle, { checked, onChange })
-          }
-        ),
-        /* @__PURE__ */ jsx(Reveal, { when: isExpanded, children })
-      ] });
-    };
-  
-    // folia/src/components/visualizer/diorama/DioramaParticleAppearanceSettings.tsx
-    init_types();
-    init_settings_card();
-    init_panelRows();
-    init_jsx_runtime_shim();
-    var DioramaParticleAppearanceSettings = (props) => {
-      const shared = { sub: true, disabled: !props.enabled, onDragStart: props.onSliderPointerDown, onDragEnd: props.onSliderCommit };
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...shared,
-            label: props.t("options.dioramaParticleDensity"),
-            value: props.density,
-            min: DIORAMA_PARTICLE_DENSITY_MIN,
-            max: DIORAMA_PARTICLE_DENSITY_MAX,
-            step: DIORAMA_PARTICLE_DENSITY_STEP,
-            format: (value) => String(Math.round(value)),
-            onChange: props.onDensityChange
-          }
-        ),
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...shared,
-            label: props.t("options.dioramaParticleScale"),
-            value: props.particleScale,
-            min: DIORAMA_PARTICLE_SIZE_MIN,
-            max: DIORAMA_PARTICLE_SIZE_MAX,
-            step: DIORAMA_PARTICLE_SIZE_STEP,
-            format: times,
-            onChange: props.onParticleScaleChange
-          }
-        ),
-        /* @__PURE__ */ jsx(Row, { sub: true, disabled: !props.enabled, label: props.t("options.dioramaParticleGlow"), children: /* @__PURE__ */ jsx(Toggle, { checked: props.glowEnabled, onChange: props.onGlowEnabledChange }) }),
-        /* @__PURE__ */ jsx(Reveal, { when: props.glowEnabled, children: /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...shared,
-            label: props.t("options.dioramaParticleGlowIntensity"),
-            value: props.glowIntensity,
-            min: DIORAMA_PARTICLE_GLOW_INTENSITY_MIN,
-            max: DIORAMA_PARTICLE_GLOW_INTENSITY_MAX,
-            step: DIORAMA_PARTICLE_GLOW_INTENSITY_STEP,
-            format: percent,
-            onChange: props.onGlowIntensityChange
-          }
-        ) })
-      ] });
-    };
-  
-    // folia/src/components/visualizer/diorama/DioramaGeometrySettings.tsx
-    init_jsx_runtime_shim();
-    var CHILDREN = [
-      { key: "strands", labelKey: "options.dioramaGeometryStrands" },
-      { key: "blobs", labelKey: "options.dioramaGeometryBlobs" },
-      { key: "ribbons", labelKey: "options.dioramaGeometryRibbons" },
-      { key: "rings", labelKey: "options.dioramaGeometryRings" }
-    ];
-    var MODES = [
-      { key: "clouds", labelKey: "options.dioramaGeometryModeClouds" },
-      { key: "corridor", labelKey: "options.dioramaGeometryModeCorridor" }
-    ];
-    var DioramaGeometrySettings = ({
-      t: t4,
-      value,
-      onChange,
-      density: density2,
-      onDensityChange,
-      particleScale,
-      onParticleScaleChange,
-      glowEnabled,
-      onGlowEnabledChange,
-      glowIntensity,
-      onGlowIntensityChange,
-      onSliderPointerDown,
-      onSliderCommit
-    }) => /* @__PURE__ */ jsxs(
-      DioramaFoldRow,
-      {
-        label: t4("options.dioramaGeometry"),
-        checked: value.enabled,
-        onChange: (enabled) => onChange({ ...value, enabled }),
-        children: [
-          /* @__PURE__ */ jsx(Row, { sub: true, disabled: !value.enabled, label: t4("options.dioramaGeometryMode"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: value.mode,
-              options: MODES.map((item) => ({ value: item.key, label: t4(item.labelKey) })),
-              onChange: (mode) => onChange({ ...value, mode })
-            }
-          ) }),
-          /* @__PURE__ */ jsx(Reveal, { when: value.mode === "clouds", children: CHILDREN.map((item) => /* @__PURE__ */ jsx(Row, { sub: true, disabled: !value.enabled, label: t4(item.labelKey), children: /* @__PURE__ */ jsx(Toggle, { checked: value[item.key], onChange: (checked) => onChange({ ...value, [item.key]: checked }) }) }, item.key)) }),
-          /* @__PURE__ */ jsx(
-            DioramaParticleAppearanceSettings,
-            {
-              t: t4,
-              enabled: value.enabled,
-              density: density2,
-              onDensityChange,
-              particleScale,
-              onParticleScaleChange,
-              glowEnabled,
-              onGlowEnabledChange,
-              glowIntensity,
-              onGlowIntensityChange,
-              onSliderPointerDown,
-              onSliderCommit
-            }
-          )
-        ]
-      }
-    );
-  
-    // folia/src/components/visualizer/diorama/DioramaBackgroundParticleSettings.tsx
-    init_types();
-    init_panelRows();
-    init_jsx_runtime_shim();
-    var whole = (value) => String(Math.round(value));
-    var DioramaBackgroundParticleSettings = ({
-      label,
-      enabled,
-      circumference,
-      radial: radial2,
-      onEnabledChange,
-      onCircumferenceChange,
-      onRadialChange,
-      t: t4,
-      onSliderPointerDown,
-      onSliderCommit
-    }) => /* @__PURE__ */ jsxs(DioramaFoldRow, { label, checked: enabled, onChange: onEnabledChange, children: [
-      /* @__PURE__ */ jsx(
-        SliderRow,
-        {
-          sub: true,
-          disabled: !enabled,
-          label: t4("options.dioramaMoteCircumference"),
-          value: circumference,
-          min: DIORAMA_MOTE_CIRCUMFERENCE_MIN,
-          max: DIORAMA_MOTE_CIRCUMFERENCE_MAX,
-          step: DIORAMA_MOTE_CIRCUMFERENCE_STEP,
-          format: whole,
-          onChange: onCircumferenceChange,
-          onDragStart: onSliderPointerDown,
-          onDragEnd: onSliderCommit
-        }
-      ),
-      /* @__PURE__ */ jsx(
-        SliderRow,
-        {
-          sub: true,
-          disabled: !enabled,
-          label: t4("options.dioramaMoteRadial"),
-          value: radial2,
-          min: DIORAMA_MOTE_RADIAL_MIN,
-          max: DIORAMA_MOTE_RADIAL_MAX,
-          step: DIORAMA_MOTE_RADIAL_STEP,
-          format: whole,
-          onChange: onRadialChange,
-          onDragStart: onSliderPointerDown,
-          onDragEnd: onSliderCommit
-        }
-      )
-    ] });
-  
-    // folia/src/components/visualizer/diorama/DioramaEffectSettings.tsx
-    init_settings_card();
-    init_panelRows();
-    init_jsx_runtime_shim();
-    var STRENGTH_MARKS = [
-      { value: 0.5, labelKey: "options.dioramaStrengthLow" },
-      { value: 1, labelKey: "options.dioramaStrengthMid" },
-      { value: 1.5, labelKey: "options.dioramaStrengthHigh" }
-    ];
-    var DioramaEffectSettings = ({
-      label,
-      enabled,
-      intensity,
-      onEnabledChange,
-      onIntensityChange,
-      subEffect,
-      t: t4,
-      onSliderPointerDown,
-      onSliderCommit
-    }) => /* @__PURE__ */ jsxs(DioramaFoldRow, { label, checked: enabled, onChange: onEnabledChange, children: [
-      /* @__PURE__ */ jsx(
-        SliderRow,
-        {
-          sub: true,
-          disabled: !enabled,
-          label: t4("options.dioramaEffectStrength"),
-          value: intensity,
-          min: 0.1,
-          max: 1.5,
-          step: 0.05,
-          format: percent,
-          marks: STRENGTH_MARKS.map((mark) => ({ value: mark.value, label: t4(mark.labelKey) })),
-          onChange: onIntensityChange,
-          onDragStart: onSliderPointerDown,
-          onDragEnd: onSliderCommit
-        }
-      ),
-      subEffect && /* @__PURE__ */ jsx(Row, { sub: true, label: subEffect.label, children: /* @__PURE__ */ jsx(Toggle, { checked: subEffect.enabled, onChange: subEffect.onEnabledChange }) })
-    ] });
-  
-    // folia/src/components/visualizer/settingsPanels.tsx
-    init_dioramaMoteField();
-    init_panelRows();
-    init_LyricRenderQualityRows();
-  
-    // folia/src/components/visualizer/claddagh/tuning.ts
-    init_types();
-    init_tuningDefinition();
-    var inRange = (min, max) => (value, fallback) => {
-      const parsed = typeof value === "number" ? value : parseFloat(value);
-      return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
-    };
-    var focusScaleRatio = inRange(0, 1.5);
-    var radiusScale = inRange(0.5, 1.5);
-    var ellipseTiltDeg = inRange(0, 60);
-    var letterSpacingOffset = inRange(-5, 20);
-    var CLADDAGH_POSITION_LIMIT_PERCENT = 40;
-    var position = inRange(-CLADDAGH_POSITION_LIMIT_PERCENT, CLADDAGH_POSITION_LIMIT_PERCENT);
-    var translationScale = inRange(0.5, 2);
-    var resolve = (values, base) => ({
-      focusScaleRatio: focusScaleRatio(values.focusScaleRatio ?? base.focusScaleRatio, base.focusScaleRatio),
-      radiusScale: radiusScale(values.radiusScale ?? base.radiusScale, base.radiusScale),
-      ellipseTiltDeg: ellipseTiltDeg(values.ellipseTiltDeg ?? base.ellipseTiltDeg, base.ellipseTiltDeg),
-      showAxisLine: typeof values.showAxisLine === "boolean" ? values.showAxisLine : base.showAxisLine,
-      letterSpacingOffset: letterSpacingOffset(values.letterSpacingOffset ?? base.letterSpacingOffset, base.letterSpacingOffset),
-      // 旧存档没有下面几项：圆环在正中，不显示翻译。
-      positionX: position(values.positionX ?? base.positionX, base.positionX ?? 0),
-      positionY: position(values.positionY ?? base.positionY, base.positionY ?? 0),
-      showTranslation: typeof values.showTranslation === "boolean" ? values.showTranslation : base.showTranslation ?? false,
-      translationScale: translationScale(values.translationScale ?? base.translationScale, base.translationScale ?? 1),
-      translationLetterSpacingOffset: letterSpacingOffset(
-        values.translationLetterSpacingOffset ?? base.translationLetterSpacingOffset,
-        base.translationLetterSpacingOffset ?? 0
-      )
-    });
-    var tuning_default = defineVisualizerTuning({
-      mode: "claddagh",
-      defaults: DEFAULT_CLADDAGH_TUNING,
-      // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
-      modKeys: {
-        focusScaleRatio: modNumber(0, 1.5),
-        radiusScale: modNumber(0.5, 1.5),
-        ellipseTiltDeg: modNumber(0, 60),
-        showAxisLine: MOD_SWITCH,
-        letterSpacingOffset: modNumber(-5, 20),
-        positionX: modNumber(-CLADDAGH_POSITION_LIMIT_PERCENT, CLADDAGH_POSITION_LIMIT_PERCENT),
-        positionY: modNumber(-CLADDAGH_POSITION_LIMIT_PERCENT, CLADDAGH_POSITION_LIMIT_PERCENT),
-        showTranslation: MOD_SWITCH,
-        translationScale: modNumber(0.5, 2),
-        translationLetterSpacingOffset: modNumber(-5, 20)
-      },
-      settingsKey: "claddaghTuning",
-      settingsSetterKey: "handleSetCladdaghTuning",
-      settingsResetterKey: "handleResetCladdaghTuning",
-      storage: {
-        key: "claddagh_tuning",
-        read: (stored) => resolve(stored, DEFAULT_CLADDAGH_TUNING),
-        merge: (held, patch) => resolve(patch, held),
-        resetNotice: "notifications.claddaghReset"
-      },
-      apply: (props, tuning) => ({ ...props, claddaghTuning: tuning })
-    });
-  
-    // folia/src/components/visualizer/settingsPanels.tsx
-    init_lyricRenderQuality();
-    init_jsx_runtime_shim();
-    var CLASSIC_GROUP = { id: "vis-classic", titleKey: "options.classicSettings" };
-    var PARTITA_GROUP = { id: "vis-partita", titleKey: "options.partitaSettings" };
-    var FUME_GROUP = { id: "vis-fume", titleKey: "options.fumeSettings" };
-    var FUME_RENDER_GROUP = { id: "vis-fume-render", titleKey: "options.lyricRenderSection" };
-    var CAPPELLA_GROUP = { id: "vis-cappella", titleKey: "options.cappellaSettings" };
-    var TILT_GROUP = { id: "vis-tilt", titleKey: "options.tiltSettings" };
-    var DIORAMA_GROUP = { id: "vis-diorama", titleKey: "options.dioramaSettings" };
-    var DIORAMA_RENDER_GROUP = { id: "vis-diorama-render", titleKey: "options.lyricRenderSection" };
-    var CLADDAGH_GROUP = { id: "vis-claddagh", titleKey: "options.claddaghSettings" };
-    var clampPartitaStagger = (value) => Math.min(180, Math.max(0, value));
-    var clampClassicBreathingFloatMultiplier = (value) => Math.min(2, Math.max(0, value));
-    var clampClassicWordSpacing = (value) => Math.min(2, Math.max(0, value));
-    var clampCladdaghFocusScaleRatio = (val) => Math.min(1.5, Math.max(0, val));
-    var clampCladdaghRadiusScale = (val) => Math.min(1.5, Math.max(0.5, val));
-    var clampCladdaghEllipseTiltDeg = (val) => Math.min(60, Math.max(0, val));
-    var ClassicSettingsPanel = ({
-      t: t4,
-      onSliderPointerDown,
-      onSliderCommit,
-      tuning: classicTuning = DEFAULT_CLASSIC_TUNING,
-      onTuningChange: onClassicTuningChange
-    }) => {
-      const resolvedClassicTuning = {
-        enableWordRotation: classicTuning.enableWordRotation ?? DEFAULT_CLASSIC_TUNING.enableWordRotation,
-        breathingFloatMultiplier: clampClassicBreathingFloatMultiplier(
-          classicTuning.breathingFloatMultiplier ?? DEFAULT_CLASSIC_TUNING.breathingFloatMultiplier
-        ),
-        useLegacyLayout: classicTuning.useLegacyLayout ?? DEFAULT_CLASSIC_TUNING.useLegacyLayout ?? false,
-        wordSpacing: clampClassicWordSpacing(
-          classicTuning.wordSpacing ?? DEFAULT_CLASSIC_TUNING.wordSpacing ?? 0.7
-        ),
-        avoidOverlap: classicTuning.avoidOverlap ?? DEFAULT_CLASSIC_TUNING.avoidOverlap ?? false
-      };
-      const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
-      return /* @__PURE__ */ jsxs(Group, { def: CLASSIC_GROUP, children: [
-        /* @__PURE__ */ jsx(Row, { label: t4("options.classicWordRotation"), children: /* @__PURE__ */ jsx(
-          Toggle,
-          {
-            checked: resolvedClassicTuning.enableWordRotation,
-            onChange: (enabled) => onClassicTuningChange?.({ enableWordRotation: enabled })
-          }
-        ) }),
-        /* @__PURE__ */ jsx(Row, { label: t4("options.classicLegacyLayout"), children: /* @__PURE__ */ jsx(
-          Segmented,
-          {
-            value: resolvedClassicTuning.useLegacyLayout ? "legacy" : "adaptive",
-            options: [
-              { value: "adaptive", label: t4("options.classicLegacyLayoutOff") },
-              { value: "legacy", label: t4("options.classicLegacyLayoutOn") }
-            ],
-            onChange: (next) => onClassicTuningChange?.({ useLegacyLayout: next === "legacy" })
-          }
-        ) }),
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...drag,
-            label: t4("options.classicBreathingFloatMultiplier"),
-            value: resolvedClassicTuning.breathingFloatMultiplier,
-            min: 0,
-            max: 2,
-            step: 0.05,
-            format: times,
-            onChange: (value) => onClassicTuningChange?.({ breathingFloatMultiplier: value })
-          }
-        ),
-        /* @__PURE__ */ jsxs(Reveal, { when: !resolvedClassicTuning.useLegacyLayout, children: [
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              label: t4("options.classicWordSpacing"),
-              value: resolvedClassicTuning.wordSpacing,
-              min: 0,
-              max: 2,
-              step: 0.05,
-              format: times,
-              onChange: (value) => onClassicTuningChange?.({ wordSpacing: value })
-            }
-          ),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.avoidOverlap"), hint: t4("options.avoidOverlapHint"), children: /* @__PURE__ */ jsx(
-            Toggle,
-            {
-              checked: resolvedClassicTuning.avoidOverlap,
-              onChange: (enabled) => onClassicTuningChange?.({ avoidOverlap: enabled })
-            }
-          ) })
-        ] })
-      ] });
-    };
-    var PartitaSettingsPanel = ({
-      t: t4,
-      onSliderPointerDown,
-      onSliderCommit,
-      tuning: partitaTuning = DEFAULT_PARTITA_TUNING,
-      onTuningChange: onPartitaTuningChange
-    }) => {
-      const rawMin = clampPartitaStagger(partitaTuning.staggerMin ?? DEFAULT_PARTITA_TUNING.staggerMin);
-      const rawMax = clampPartitaStagger(partitaTuning.staggerMax ?? DEFAULT_PARTITA_TUNING.staggerMax);
-      const resolvedPartitaTuning = {
-        showGuideLines: partitaTuning.showGuideLines ?? DEFAULT_PARTITA_TUNING.showGuideLines,
-        useSemanticLayout: partitaTuning.useSemanticLayout ?? DEFAULT_PARTITA_TUNING.useSemanticLayout,
-        staggerMin: Math.min(rawMin, rawMax),
-        staggerMax: Math.max(rawMin, rawMax),
-        avoidOverlap: partitaTuning.avoidOverlap ?? DEFAULT_PARTITA_TUNING.avoidOverlap
-      };
-      const handlePartitaMinChange = (next) => {
-        const clampedNext = clampPartitaStagger(next);
-        onPartitaTuningChange?.({
-          staggerMin: clampedNext,
-          staggerMax: Math.max(clampedNext, resolvedPartitaTuning.staggerMax)
-        });
-      };
-      const handlePartitaMaxChange = (next) => {
-        const clampedNext = clampPartitaStagger(next);
-        onPartitaTuningChange?.({
-          staggerMin: Math.min(resolvedPartitaTuning.staggerMin, clampedNext),
-          staggerMax: clampedNext
-        });
-      };
-      const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
-      const pixels = (value) => `${value}px`;
-      return /* @__PURE__ */ jsxs(Group, { def: PARTITA_GROUP, children: [
-        /* @__PURE__ */ jsx(Row, { label: t4("options.partitaGuideLines"), children: /* @__PURE__ */ jsx(
-          Toggle,
-          {
-            checked: resolvedPartitaTuning.showGuideLines,
-            onChange: (enabled) => onPartitaTuningChange?.({ showGuideLines: enabled })
-          }
-        ) }),
-        /* @__PURE__ */ jsx(Row, { label: t4("options.partitaSemanticLayout"), children: /* @__PURE__ */ jsx(
-          Toggle,
-          {
-            checked: resolvedPartitaTuning.useSemanticLayout,
-            onChange: (enabled) => onPartitaTuningChange?.({ useSemanticLayout: enabled })
-          }
-        ) }),
-        /* @__PURE__ */ jsx(Row, { label: t4("options.avoidOverlap"), hint: t4("options.avoidOverlapHint"), children: /* @__PURE__ */ jsx(
-          Toggle,
-          {
-            checked: Boolean(resolvedPartitaTuning.avoidOverlap),
-            onChange: (enabled) => onPartitaTuningChange?.({ avoidOverlap: enabled })
-          }
-        ) }),
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...drag,
-            label: t4("options.partitaStaggerMin"),
-            value: resolvedPartitaTuning.staggerMin,
-            min: 0,
-            max: 180,
-            step: 5,
-            format: pixels,
-            onChange: handlePartitaMinChange
-          }
-        ),
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...drag,
-            label: t4("options.partitaStaggerMax"),
-            value: resolvedPartitaTuning.staggerMax,
-            min: 0,
-            max: 180,
-            step: 5,
-            format: pixels,
-            onChange: handlePartitaMaxChange
-          }
-        )
-      ] });
-    };
-    var resolveFumeCameraTrackingMode = (value) => value === "stepped" || value === "smooth" ? value : DEFAULT_FUME_TUNING.cameraTrackingMode;
-    var FumeSettingsPanel = ({
-      t: t4,
-      onSliderPointerDown,
-      onSliderCommit,
-      tuning: fumeTuning = DEFAULT_FUME_TUNING,
-      onTuningChange: onFumeTuningChange
-    }) => {
-      const resolvedFumeTuning = {
-        render: fumeTuning.render ?? DEFAULT_LYRIC_RENDER_OVERRIDE,
-        hidePrintSymbols: fumeTuning.hidePrintSymbols,
-        disableGeometricBackground: fumeTuning.disableGeometricBackground,
-        backgroundObjectOpacity: Math.min(1, Math.max(0, fumeTuning.backgroundObjectOpacity ?? DEFAULT_FUME_TUNING.backgroundObjectOpacity)),
-        textHoldRatio: Math.min(1, Math.max(0, fumeTuning.textHoldRatio ?? DEFAULT_FUME_TUNING.textHoldRatio)),
-        cameraTrackingMode: resolveFumeCameraTrackingMode(fumeTuning.cameraTrackingMode),
-        cameraSpeed: Math.min(1.85, Math.max(0.55, fumeTuning.cameraSpeed)),
-        glowIntensity: Math.min(1.8, Math.max(0, fumeTuning.glowIntensity)),
-        heroScale: Math.min(1.32, Math.max(0.82, fumeTuning.heroScale))
-      };
-      const handleFumeTuningChange = (patch) => {
-        onFumeTuningChange?.(patch);
-      };
-      const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsxs(Group, { def: FUME_GROUP, children: [
-          /* @__PURE__ */ jsx(Row, { label: t4("options.fumeHidePrintSymbols"), children: /* @__PURE__ */ jsx(
-            Toggle,
-            {
-              checked: resolvedFumeTuning.hidePrintSymbols,
-              onChange: (next) => handleFumeTuningChange({ hidePrintSymbols: next })
-            }
-          ) }),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.fumeGeometricBackground"), children: /* @__PURE__ */ jsx(
-            Toggle,
-            {
-              checked: !resolvedFumeTuning.disableGeometricBackground,
-              onChange: (shown2) => handleFumeTuningChange({ disableGeometricBackground: !shown2 })
-            }
-          ) }),
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              label: t4("options.fumeBackgroundObjectOpacity"),
-              value: resolvedFumeTuning.backgroundObjectOpacity,
-              min: 0,
-              max: 1,
-              step: 0.05,
-              format: percent,
-              onChange: (value) => handleFumeTuningChange({ backgroundObjectOpacity: value })
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              label: t4("options.fumeTextHoldRatio"),
-              value: resolvedFumeTuning.textHoldRatio,
-              min: 0,
-              max: 1,
-              step: 0.05,
-              format: percent,
-              onChange: (value) => handleFumeTuningChange({ textHoldRatio: value })
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              label: t4("options.fumeCameraSpeed"),
-              value: resolvedFumeTuning.cameraSpeed,
-              min: 0.55,
-              max: 1.85,
-              step: 0.05,
-              format: times,
-              onChange: (value) => handleFumeTuningChange({ cameraSpeed: value })
-            }
-          ),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.fumeCameraTrackingMode"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: resolvedFumeTuning.cameraTrackingMode,
-              options: [
-                { value: "stepped", label: t4("options.fumeCameraTrackingStepped") },
-                { value: "smooth", label: t4("options.fumeCameraTrackingSmooth") }
-              ],
-              onChange: (next) => handleFumeTuningChange({ cameraTrackingMode: next })
-            }
-          ) }),
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              label: t4("options.fumeGlowIntensity"),
-              value: resolvedFumeTuning.glowIntensity,
-              min: 0,
-              max: 1.8,
-              step: 0.05,
-              format: times,
-              onChange: (value) => handleFumeTuningChange({ glowIntensity: value })
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              label: t4("options.fumeHeroScale"),
-              value: resolvedFumeTuning.heroScale,
-              min: 0.82,
-              max: 1.32,
-              step: 0.02,
-              format: times,
-              onChange: (value) => handleFumeTuningChange({ heroScale: value })
-            }
-          )
-        ] }),
-        /* @__PURE__ */ jsx(Group, { def: FUME_RENDER_GROUP, children: /* @__PURE__ */ jsx(
-          LyricRenderQualityRows_default,
-          {
-            value: resolvedFumeTuning.render,
-            onChange: (patch) => handleFumeTuningChange({ render: { ...resolvedFumeTuning.render, ...patch } }),
-            antialias: false
-          }
-        ) })
-      ] });
-    };
-    var resolveCappellaTuning = (tuning, hasCustomEmojiPack) => ({
-      showEmoMessages: tuning?.showEmoMessages ?? DEFAULT_CAPPELLA_TUNING.showEmoMessages,
-      emojiPackSource: tuning?.emojiPackSource === "custom" && hasCustomEmojiPack ? "custom" : "builtin",
-      avatarSource: tuning?.avatarSource === "builtin" || tuning?.avatarSource === "color" || tuning?.avatarSource === "cover" || tuning?.avatarSource === "custom" ? tuning.avatarSource : DEFAULT_CAPPELLA_TUNING.avatarSource
-    });
-    var CappellaImageSlots = ({ images, emptyName, round }) => {
-      const slots = images.length > 0 ? images : Array.from({ length: 5 }, () => null);
-      return /* @__PURE__ */ jsx("div", { className: "grid grid-cols-5 gap-2", children: slots.map((image, index) => /* @__PURE__ */ jsx(
-        Tooltip,
-        {
-          text: image?.name ?? emptyName,
-          className: `grid aspect-square place-items-center overflow-hidden bg-[var(--st-fill)] text-[11px] text-[color:var(--st-t3)] ${round ? "rounded-full" : "rounded-lg"}`,
-          children: image ? /* @__PURE__ */ jsx("img", { src: image.url, alt: image.name, className: `h-full w-full ${round ? "object-cover" : "object-contain"}` }) : index + 1
-        },
-        image?.id ?? `empty-${index}`
-      )) });
-    };
-    var CappellaSettingsPanel = ({
-      t: t4,
-      tuning: cappellaTuning,
-      onTuningChange: onCappellaTuningChange,
-      settings: {
-        handleImportCustomCappellaEmojiPack: onImportCappellaCustomEmojiPack,
-        handleClearCustomCappellaEmojiPack: onClearCappellaCustomEmojiPack,
-        handleImportCustomCappellaAvatar: onImportCappellaCustomAvatar,
-        handleClearCustomCappellaAvatar: onClearCappellaCustomAvatar
-      }
-    }) => {
-      const {
-        cappellaCustomEmojiImages,
-        isLoadingCappellaCustomEmojiPack: isCappellaCustomEmojiPackLoading,
-        cappellaCustomAvatarImages,
-        isLoadingCappellaCustomAvatarPack: isCappellaCustomAvatarLoading
-      } = useVisualizerAssetStore(useShallow((state) => ({
-        cappellaCustomEmojiImages: state.cappellaCustomEmojiImages,
-        isLoadingCappellaCustomEmojiPack: state.isLoadingCappellaCustomEmojiPack,
-        cappellaCustomAvatarImages: state.cappellaCustomAvatarImages,
-        isLoadingCappellaCustomAvatarPack: state.isLoadingCappellaCustomAvatarPack
-      })));
-      const cappellaCustomEmojiCount = cappellaCustomEmojiImages.length;
-      const hasCappellaCustomEmojiPack = cappellaCustomEmojiCount > 0;
-      const hasCappellaCustomAvatar = cappellaCustomAvatarImages.length > 0;
-      const emojiFileInputRef = useRef(null);
-      const avatarFileInputRef = useRef(null);
-      const [feedback, setFeedback] = useState(null);
-      const [isImporting, setIsImporting] = useState(false);
-      const [isImportingAvatar, setIsImportingAvatar] = useState(false);
-      const resolvedTuning = resolveCappellaTuning(cappellaTuning, hasCappellaCustomEmojiPack);
-      const handleImportClick = () => {
-        setFeedback(null);
-        emojiFileInputRef.current?.click();
-      };
-      const handleFileChange = async (event) => {
-        const files = Array.from(event.target.files ?? []);
-        event.target.value = "";
-        if (files.length === 0 || !onImportCappellaCustomEmojiPack) {
-          return;
-        }
-        setIsImporting(true);
-        setFeedback(null);
-        try {
-          const result = await onImportCappellaCustomEmojiPack(files);
-          if (result.ok) {
-            setFeedback(t4("options.cappellaEmojiImportSuccess"));
-          } else {
-            setFeedback(result.error || t4("options.cappellaEmojiImportFailed"));
-          }
-        } finally {
-          setIsImporting(false);
-        }
-      };
-      const handleClearCustomPack = async () => {
-        if (!onClearCappellaCustomEmojiPack) {
-          return;
-        }
-        setFeedback(null);
-        await onClearCappellaCustomEmojiPack();
-        setFeedback(t4("options.cappellaEmojiCleared"));
-      };
-      const handleAvatarImportClick = () => {
-        setFeedback(null);
-        avatarFileInputRef.current?.click();
-      };
-      const handleAvatarFileChange = async (event) => {
-        const files = Array.from(event.target.files ?? []);
-        event.target.value = "";
-        if (files.length === 0 || !onImportCappellaCustomAvatar) {
-          return;
-        }
-        setIsImportingAvatar(true);
-        setFeedback(null);
-        try {
-          const result = await onImportCappellaCustomAvatar(files);
-          if (result.ok) {
-            setFeedback(t4("options.cappellaAvatarImportSuccess"));
-          } else {
-            setFeedback(result.error || t4("options.cappellaAvatarImportFailed"));
-          }
-        } finally {
-          setIsImportingAvatar(false);
-        }
-      };
-      const handleClearCustomAvatar = async () => {
-        if (!onClearCappellaCustomAvatar) {
-          return;
-        }
-        setFeedback(null);
-        await onClearCappellaCustomAvatar();
-        setFeedback(t4("options.cappellaAvatarCleared"));
-      };
-      return /* @__PURE__ */ jsxs(Group, { def: CAPPELLA_GROUP, children: [
-        /* @__PURE__ */ jsx(
-          Row,
-          {
-            label: t4("options.cappellaAvatarSource"),
-            below: /* @__PURE__ */ jsx(
-              Segmented,
-              {
-                fill: true,
-                value: resolvedTuning.avatarSource,
-                options: [
-                  { value: "cover", label: t4("options.cappellaAvatarSourceCover") },
-                  { value: "builtin", label: t4("options.cappellaAvatarSourceBuiltin") },
-                  { value: "color", label: t4("options.cappellaAvatarSourceColor") },
-                  { value: "custom", label: t4("options.cappellaAvatarSourceCustom"), disabled: !hasCappellaCustomAvatar }
-                ],
-                onChange: (next) => onCappellaTuningChange?.({ avatarSource: next })
-              }
-            )
-          }
-        ),
-        /* @__PURE__ */ jsxs(
-          Row,
-          {
-            label: t4("options.cappellaAvatarPreview"),
-            hint: hasCappellaCustomAvatar ? `${t4("options.cappellaEmojiCount")} ${cappellaCustomAvatarImages.length}` : t4("options.cappellaAvatarUploadHint"),
-            below: /* @__PURE__ */ jsx(CappellaImageSlots, { round: true, images: cappellaCustomAvatarImages, emptyName: t4("options.cappellaEmojiEmptySlot") }),
-            children: [
-              /* @__PURE__ */ jsx(Button, { onClick: handleAvatarImportClick, disabled: isImportingAvatar || isCappellaCustomAvatarLoading, children: isImportingAvatar ? t4("options.cappellaAvatarUploading") : t4("options.cappellaAvatarUpload") }),
-              /* @__PURE__ */ jsx(
-                Button,
-                {
-                  onClick: () => void handleClearCustomAvatar(),
-                  disabled: !hasCappellaCustomAvatar || isImportingAvatar || isCappellaCustomAvatarLoading,
-                  children: t4("options.cappellaAvatarClear")
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                "input",
-                {
-                  ref: avatarFileInputRef,
-                  type: "file",
-                  accept: ".png,.jpg,.jpeg,.gif,.webp,.svg,image/*",
-                  multiple: true,
-                  className: "hidden",
-                  onChange: (event) => void handleAvatarFileChange(event)
-                }
-              )
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsx(Row, { label: t4("options.cappellaShowEmoMessages"), children: /* @__PURE__ */ jsx(
-          Toggle,
-          {
-            checked: resolvedTuning.showEmoMessages,
-            onChange: (next) => onCappellaTuningChange?.({ showEmoMessages: next })
-          }
-        ) }),
-        /* @__PURE__ */ jsxs(Reveal, { when: resolvedTuning.showEmoMessages, children: [
-          /* @__PURE__ */ jsx(Row, { sub: true, label: t4("options.cappellaEmojiSource"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: resolvedTuning.emojiPackSource,
-              options: [
-                { value: "builtin", label: t4("options.cappellaEmojiSourceBuiltin") },
-                { value: "custom", label: t4("options.cappellaEmojiSourceCustom"), disabled: !hasCappellaCustomEmojiPack }
-              ],
-              onChange: (next) => onCappellaTuningChange?.({ emojiPackSource: next })
-            }
-          ) }),
-          /* @__PURE__ */ jsxs(
-            Row,
-            {
-              sub: true,
-              label: t4("options.cappellaEmojiPreview"),
-              hint: hasCappellaCustomEmojiPack ? `${t4("options.cappellaEmojiCount")} ${cappellaCustomEmojiCount}` : t4("options.cappellaEmojiUploadHint"),
-              below: /* @__PURE__ */ jsx(CappellaImageSlots, { images: cappellaCustomEmojiImages, emptyName: t4("options.cappellaEmojiEmptySlot") }),
-              children: [
-                /* @__PURE__ */ jsx(Button, { onClick: handleImportClick, disabled: isImporting || isCappellaCustomEmojiPackLoading, children: isImporting ? t4("options.cappellaEmojiUploading") : t4("options.cappellaEmojiUpload") }),
-                /* @__PURE__ */ jsx(
-                  Button,
-                  {
-                    onClick: () => void handleClearCustomPack(),
-                    disabled: !hasCappellaCustomEmojiPack || isImporting || isCappellaCustomEmojiPackLoading,
-                    children: t4("options.cappellaEmojiClear")
-                  }
-                ),
-                /* @__PURE__ */ jsx(
-                  "input",
-                  {
-                    ref: emojiFileInputRef,
-                    type: "file",
-                    accept: ".png,.jpg,.jpeg,.gif,.webp,.svg,image/*",
-                    multiple: true,
-                    className: "hidden",
-                    onChange: (event) => void handleFileChange(event)
-                  }
-                )
-              ]
-            }
-          )
-        ] }),
-        feedback && /* @__PURE__ */ jsx(Row, { label: /* @__PURE__ */ jsx(Status, { children: feedback }) })
-      ] });
-    };
-    var TILT_COLOR_SCHEMES = ["default", "swap", "accentAll", "primaryAll"];
-    var TILT_COLOR_SCHEME_LABEL_KEYS = {
-      default: "options.tiltColorSchemeDefault",
-      swap: "options.tiltColorSchemeSwap",
-      accentAll: "options.tiltColorSchemeAccentAll",
-      primaryAll: "options.tiltColorSchemePrimaryAll"
-    };
-    var TiltSettingsPanel = ({
-      t: t4,
-      theme,
-      onSliderPointerDown,
-      onSliderCommit,
-      tuning: tiltTuning = DEFAULT_TILT_TUNING,
-      onTuningChange: onTiltTuningChange
-    }) => {
-      const resolvedTuning = {
-        splitProbability: Math.min(1, Math.max(0, tiltTuning.splitProbability ?? DEFAULT_TILT_TUNING.splitProbability)),
-        tiltStyleProbability: Math.min(1, Math.max(0, tiltTuning.tiltStyleProbability ?? DEFAULT_TILT_TUNING.tiltStyleProbability)),
-        colorScheme: tiltTuning?.colorScheme ?? DEFAULT_TILT_TUNING.colorScheme ?? "default"
-      };
-      const handleTiltTuningChange = (patch) => {
-        onTiltTuningChange?.(patch);
-      };
-      const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
-      const { primaryColor, accentColor, backgroundColor } = theme;
-      const schemePicture = useCallback((scheme) => {
-        const accent = accentColor || primaryColor;
-        const upright = scheme === "swap" || scheme === "accentAll" ? accent : primaryColor;
-        const slanted = scheme === "default" || scheme === "accentAll" ? accent : primaryColor;
-        return /* @__PURE__ */ jsxs("span", { className: "absolute inset-0 flex items-center justify-center gap-1.5", style: { backgroundColor }, children: [
-          /* @__PURE__ */ jsx("span", { className: "h-2 w-[26%] rounded-sm", style: { backgroundColor: upright } }),
-          /* @__PURE__ */ jsx("span", { className: "h-2 w-[26%] -skew-x-[24deg] rounded-sm", style: { backgroundColor: slanted } })
-        ] });
-      }, [primaryColor, accentColor, backgroundColor]);
-      return /* @__PURE__ */ jsxs(Group, { def: TILT_GROUP, children: [
-        /* @__PURE__ */ jsx(
-          Row,
-          {
-            label: t4("options.tiltColorScheme"),
-            below: /* @__PURE__ */ jsx(
-              PictureGrid,
-              {
-                className: "-mx-4",
-                columns: 4,
-                label: t4("options.tiltColorScheme"),
-                value: resolvedTuning.colorScheme,
-                options: TILT_COLOR_SCHEMES.map((value) => ({ value, label: t4(TILT_COLOR_SCHEME_LABEL_KEYS[value]) })),
-                picture: schemePicture,
-                onChange: (next) => handleTiltTuningChange({ colorScheme: next })
-              }
-            )
-          }
-        ),
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...drag,
-            label: t4("options.tiltSplitProbability"),
-            value: resolvedTuning.splitProbability,
-            min: 0,
-            max: 1,
-            step: 0.05,
-            format: percent,
-            onChange: (value) => handleTiltTuningChange({ splitProbability: value })
-          }
-        ),
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...drag,
-            label: t4("options.tiltStyleProbability"),
-            value: resolvedTuning.tiltStyleProbability,
-            min: 0,
-            max: 1,
-            step: 0.05,
-            format: percent,
-            onChange: (value) => handleTiltTuningChange({ tiltStyleProbability: value })
-          }
-        )
-      ] });
-    };
-    var clampDioramaCameraSpeed = (value) => Math.min(1.85, Math.max(0.55, value));
-    var clampDioramaMotionAmount = (value) => Math.min(1.6, Math.max(0.4, value));
-    var clampDioramaAudioReactivity = (value) => Math.min(1.5, Math.max(0, value));
-    var DioramaSettingsPanel = ({
-      t: t4,
-      onSliderPointerDown,
-      onSliderCommit,
-      tuning: dioramaTuning = DEFAULT_DIORAMA_TUNING,
-      onTuningChange: onDioramaTuningChange
-    }) => {
-      const resolvedTuning = {
-        render: dioramaTuning.render ?? DEFAULT_LYRIC_RENDER_OVERRIDE,
-        cameraSpeed: clampDioramaCameraSpeed(dioramaTuning.cameraSpeed ?? DEFAULT_DIORAMA_TUNING.cameraSpeed),
-        motionAmount: clampDioramaMotionAmount(dioramaTuning.motionAmount ?? DEFAULT_DIORAMA_TUNING.motionAmount),
-        audioReactivity: clampDioramaAudioReactivity(dioramaTuning.audioReactivity ?? DEFAULT_DIORAMA_TUNING.audioReactivity),
-        geometryVisibility: {
-          ...DEFAULT_DIORAMA_TUNING.geometryVisibility,
-          ...dioramaTuning.geometryVisibility
-        },
-        particleDensity: Math.round(Math.min(
-          DIORAMA_PARTICLE_DENSITY_MAX,
-          Math.max(DIORAMA_PARTICLE_DENSITY_MIN, dioramaTuning.particleDensity ?? DEFAULT_DIORAMA_TUNING.particleDensity)
-        )),
-        particleScale: Math.min(
-          DIORAMA_PARTICLE_SIZE_MAX,
-          Math.max(DIORAMA_PARTICLE_SIZE_MIN, dioramaTuning.particleScale ?? DEFAULT_DIORAMA_TUNING.particleScale)
-        ),
-        particleGlowEnabled: dioramaTuning.particleGlowEnabled ?? DEFAULT_DIORAMA_TUNING.particleGlowEnabled,
-        particleGlowIntensity: Math.min(
-          DIORAMA_PARTICLE_GLOW_INTENSITY_MAX,
-          Math.max(
-            DIORAMA_PARTICLE_GLOW_INTENSITY_MIN,
-            dioramaTuning.particleGlowIntensity ?? DEFAULT_DIORAMA_TUNING.particleGlowIntensity
-          )
-        ),
-        showParticles: dioramaTuning.showParticles ?? DEFAULT_DIORAMA_TUNING.showParticles,
-        backgroundParticleCircumference: resolveDioramaMoteCircumference(
-          dioramaTuning.backgroundParticleCircumference ?? DEFAULT_DIORAMA_TUNING.backgroundParticleCircumference
-        ),
-        backgroundParticleRadial: resolveDioramaMoteRadial(
-          dioramaTuning.backgroundParticleRadial ?? DEFAULT_DIORAMA_TUNING.backgroundParticleRadial
-        ),
-        glowEnabled: dioramaTuning.glowEnabled ?? DEFAULT_DIORAMA_TUNING.glowEnabled,
-        glowIntensity: Math.min(1.5, Math.max(0.1, dioramaTuning.glowIntensity ?? DEFAULT_DIORAMA_TUNING.glowIntensity)),
-        soulEnabled: dioramaTuning.soulEnabled ?? DEFAULT_DIORAMA_TUNING.soulEnabled,
-        soulIntensity: Math.min(1.5, Math.max(0.1, dioramaTuning.soulIntensity ?? DEFAULT_DIORAMA_TUNING.soulIntensity)),
-        soulActiveEnabled: dioramaTuning.soulActiveEnabled ?? DEFAULT_DIORAMA_TUNING.soulActiveEnabled,
-        gradientEnabled: dioramaTuning.gradientEnabled ?? DEFAULT_DIORAMA_TUNING.gradientEnabled,
-        gradientIntensity: Math.min(1.5, Math.max(0.1, dioramaTuning.gradientIntensity ?? DEFAULT_DIORAMA_TUNING.gradientIntensity)),
-        keywordColoringEnabled: dioramaTuning.keywordColoringEnabled ?? DEFAULT_DIORAMA_TUNING.keywordColoringEnabled
-      };
-      const handleDioramaTuningChange = (patch) => {
-        onDioramaTuningChange?.(patch);
-      };
-      const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsxs(Group, { def: DIORAMA_GROUP, children: [
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              label: t4("options.dioramaCameraSpeed"),
-              value: resolvedTuning.cameraSpeed,
-              min: 0.55,
-              max: 1.85,
-              step: 0.05,
-              format: times,
-              onChange: (value) => handleDioramaTuningChange({ cameraSpeed: value })
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              label: t4("options.dioramaMotionAmount"),
-              value: resolvedTuning.motionAmount,
-              min: 0.4,
-              max: 1.6,
-              step: 0.05,
-              format: times,
-              onChange: (value) => handleDioramaTuningChange({ motionAmount: value })
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              label: t4("options.dioramaAudioReactivity"),
-              value: resolvedTuning.audioReactivity,
-              min: 0,
-              max: 1.5,
-              step: 0.05,
-              format: percent,
-              onChange: (value) => handleDioramaTuningChange({ audioReactivity: value })
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            DioramaEffectSettings,
-            {
-              label: t4("options.dioramaGlowEffect"),
-              enabled: resolvedTuning.glowEnabled,
-              intensity: resolvedTuning.glowIntensity,
-              onEnabledChange: (next) => handleDioramaTuningChange({ glowEnabled: next }),
-              onIntensityChange: (next) => handleDioramaTuningChange({ glowIntensity: next }),
-              t: t4,
-              onSliderPointerDown,
-              onSliderCommit
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            DioramaEffectSettings,
-            {
-              label: t4("options.dioramaSoulEffect"),
-              enabled: resolvedTuning.soulEnabled,
-              intensity: resolvedTuning.soulIntensity,
-              onEnabledChange: (next) => handleDioramaTuningChange({ soulEnabled: next }),
-              onIntensityChange: (next) => handleDioramaTuningChange({ soulIntensity: next }),
-              subEffect: {
-                label: t4("options.dioramaSoulActiveEffect"),
-                enabled: resolvedTuning.soulActiveEnabled,
-                onEnabledChange: (next) => handleDioramaTuningChange({ soulActiveEnabled: next })
-              },
-              t: t4,
-              onSliderPointerDown,
-              onSliderCommit
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            DioramaEffectSettings,
-            {
-              label: t4("options.dioramaGradientEffect"),
-              enabled: resolvedTuning.gradientEnabled,
-              intensity: resolvedTuning.gradientIntensity,
-              onEnabledChange: (next) => handleDioramaTuningChange({ gradientEnabled: next }),
-              onIntensityChange: (next) => handleDioramaTuningChange({ gradientIntensity: next }),
-              t: t4,
-              onSliderPointerDown,
-              onSliderCommit
-            }
-          ),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.dioramaKeywordColoring"), children: /* @__PURE__ */ jsx(
-            Toggle,
-            {
-              checked: resolvedTuning.keywordColoringEnabled,
-              onChange: (next) => handleDioramaTuningChange({ keywordColoringEnabled: next })
-            }
-          ) }),
-          /* @__PURE__ */ jsx(
-            DioramaGeometrySettings,
-            {
-              t: t4,
-              value: resolvedTuning.geometryVisibility,
-              onChange: (geometryVisibility) => handleDioramaTuningChange({ geometryVisibility }),
-              density: resolvedTuning.particleDensity,
-              onDensityChange: (particleDensity) => handleDioramaTuningChange({ particleDensity }),
-              particleScale: resolvedTuning.particleScale,
-              onParticleScaleChange: (particleScale) => handleDioramaTuningChange({ particleScale }),
-              glowEnabled: resolvedTuning.particleGlowEnabled,
-              onGlowEnabledChange: (particleGlowEnabled) => handleDioramaTuningChange({ particleGlowEnabled }),
-              glowIntensity: resolvedTuning.particleGlowIntensity,
-              onGlowIntensityChange: (particleGlowIntensity) => handleDioramaTuningChange({ particleGlowIntensity }),
-              onSliderPointerDown,
-              onSliderCommit
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            DioramaBackgroundParticleSettings,
-            {
-              label: t4("options.dioramaShowParticles"),
-              enabled: resolvedTuning.showParticles,
-              circumference: resolvedTuning.backgroundParticleCircumference,
-              radial: resolvedTuning.backgroundParticleRadial,
-              onEnabledChange: (next) => handleDioramaTuningChange({ showParticles: next }),
-              onCircumferenceChange: (backgroundParticleCircumference) => handleDioramaTuningChange({ backgroundParticleCircumference }),
-              onRadialChange: (backgroundParticleRadial) => handleDioramaTuningChange({ backgroundParticleRadial }),
-              t: t4,
-              onSliderPointerDown,
-              onSliderCommit
-            }
-          )
-        ] }),
-        /* @__PURE__ */ jsx(Group, { def: DIORAMA_RENDER_GROUP, children: /* @__PURE__ */ jsx(
-          LyricRenderQualityRows_default,
-          {
-            value: resolvedTuning.render,
-            onChange: (patch) => handleDioramaTuningChange({ render: { ...resolvedTuning.render, ...patch } })
-          }
-        ) })
-      ] });
-    };
-    var clampCladdaghLetterSpacingOffset = (val) => Math.min(20, Math.max(-5, val));
-    var CladdaghSettingsPanel = ({
-      t: t4,
-      onSliderPointerDown,
-      onSliderCommit,
-      tuning: claddaghTuning = DEFAULT_CLADDAGH_TUNING,
-      onTuningChange: onCladdaghTuningChange
-    }) => {
-      const resolvedTuning = {
-        focusScaleRatio: clampCladdaghFocusScaleRatio(claddaghTuning.focusScaleRatio ?? DEFAULT_CLADDAGH_TUNING.focusScaleRatio),
-        radiusScale: clampCladdaghRadiusScale(claddaghTuning.radiusScale ?? DEFAULT_CLADDAGH_TUNING.radiusScale),
-        ellipseTiltDeg: clampCladdaghEllipseTiltDeg(claddaghTuning.ellipseTiltDeg ?? DEFAULT_CLADDAGH_TUNING.ellipseTiltDeg),
-        showAxisLine: claddaghTuning.showAxisLine ?? DEFAULT_CLADDAGH_TUNING.showAxisLine,
-        letterSpacingOffset: clampCladdaghLetterSpacingOffset(claddaghTuning.letterSpacingOffset ?? DEFAULT_CLADDAGH_TUNING.letterSpacingOffset)
-      };
-      const positionX = claddaghTuning.positionX ?? 0;
-      const positionY = claddaghTuning.positionY ?? 0;
-      const showTranslation = claddaghTuning.showTranslation ?? false;
-      const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
-      const signedPercent = (value) => `${value > 0 ? "+" : ""}${Math.round(value)}%`;
-      const spacingPx = (value) => `${value > 0 ? "+" : ""}${value.toFixed(1)}px`;
-      return /* @__PURE__ */ jsxs(Group, { def: CLADDAGH_GROUP, children: [
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...drag,
-            label: t4("options.claddaghFocusScaleRatio"),
-            value: resolvedTuning.focusScaleRatio,
-            min: 0,
-            max: 1.5,
-            step: 0.05,
-            format: (value) => times(value + 1),
-            onChange: (value) => onCladdaghTuningChange?.({ focusScaleRatio: value })
-          }
-        ),
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...drag,
-            label: t4("options.claddaghRadiusScale"),
-            value: resolvedTuning.radiusScale,
-            min: 0.5,
-            max: 1.5,
-            step: 0.05,
-            format: times,
-            onChange: (value) => onCladdaghTuningChange?.({ radiusScale: value })
-          }
-        ),
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...drag,
-            label: t4("options.claddaghPositionX"),
-            value: positionX,
-            min: -CLADDAGH_POSITION_LIMIT_PERCENT,
-            max: CLADDAGH_POSITION_LIMIT_PERCENT,
-            step: 1,
-            format: signedPercent,
-            onChange: (value) => onCladdaghTuningChange({ positionX: value })
-          }
-        ),
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...drag,
-            label: t4("options.claddaghPositionY"),
-            value: positionY,
-            min: -CLADDAGH_POSITION_LIMIT_PERCENT,
-            max: CLADDAGH_POSITION_LIMIT_PERCENT,
-            step: 1,
-            format: signedPercent,
-            onChange: (value) => onCladdaghTuningChange({ positionY: value })
-          }
-        ),
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...drag,
-            label: t4("options.claddaghEllipseTiltDeg"),
-            value: resolvedTuning.ellipseTiltDeg,
-            min: 0,
-            max: 60,
-            step: 1,
-            format: (value) => `${value}\xB0`,
-            onChange: (value) => onCladdaghTuningChange?.({ ellipseTiltDeg: value })
-          }
-        ),
-        /* @__PURE__ */ jsx(Row, { label: t4("options.claddaghShowAxisLine"), children: /* @__PURE__ */ jsx(
-          Toggle,
-          {
-            checked: resolvedTuning.showAxisLine,
-            onChange: (next) => onCladdaghTuningChange?.({ showAxisLine: next })
-          }
-        ) }),
-        /* @__PURE__ */ jsx(
-          SliderRow,
-          {
-            ...drag,
-            label: t4("options.claddaghLetterSpacingOffset"),
-            value: resolvedTuning.letterSpacingOffset,
-            min: -5,
-            max: 20,
-            step: 0.5,
-            format: spacingPx,
-            onChange: (value) => onCladdaghTuningChange?.({ letterSpacingOffset: value })
-          }
-        ),
-        /* @__PURE__ */ jsx(Row, { label: t4("options.claddaghShowTranslation"), children: /* @__PURE__ */ jsx(
-          Toggle,
-          {
-            checked: showTranslation,
-            onChange: (next) => onCladdaghTuningChange({ showTranslation: next })
-          }
-        ) }),
-        /* @__PURE__ */ jsxs(Reveal, { when: showTranslation, children: [
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              sub: true,
-              label: t4("options.claddaghTranslationScale"),
-              value: claddaghTuning.translationScale ?? 1,
-              min: 0.5,
-              max: 2,
-              step: 0.05,
-              format: times,
-              onChange: (value) => onCladdaghTuningChange({ translationScale: value })
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              sub: true,
-              label: t4("options.claddaghTranslationLetterSpacingOffset"),
-              value: claddaghTuning.translationLetterSpacingOffset ?? 0,
-              min: -5,
-              max: 20,
-              step: 0.5,
-              format: spacingPx,
-              onChange: (value) => onCladdaghTuningChange({ translationLetterSpacingOffset: value })
-            }
-          )
-        ] })
-      ] });
-    };
-  
     // folia/src/components/visualizer/classic/entry.tsx
+    init_settings_panel_stub();
     init_jsx_runtime_shim();
     var Visualizer2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_Visualizer(), Visualizer_exports)));
     var entry_default = defineVisualizer({
@@ -131221,6 +129689,7 @@ function __mpStylesBundle() {
     init_react_shim();
     init_lucide_react();
     init_useVisualizerAssetStore();
+    init_settings_panel_stub();
     init_jsx_runtime_shim();
     var VisualizerCappella2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerCappella(), VisualizerCappella_exports)));
     var AVATAR_SOURCES = ["cover", "builtin", "color", "custom"];
@@ -131307,6 +129776,7 @@ function __mpStylesBundle() {
   
     // folia/src/components/visualizer/tilt/entry.tsx
     init_react_shim();
+    init_settings_panel_stub();
     init_jsx_runtime_shim();
     var VisualizerTilt2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerTilt(), VisualizerTilt_exports)));
     var COLOR_SCHEMES = ["default", "swap", "accentAll", "primaryAll"];
@@ -131352,6 +129822,7 @@ function __mpStylesBundle() {
     // folia/src/components/visualizer/partita/entry.tsx
     init_react_shim();
     init_lucide_react();
+    init_settings_panel_stub();
     init_jsx_runtime_shim();
     var VisualizerPartita2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerPartita(), VisualizerPartita_exports)));
     var entry_default5 = defineVisualizer({
@@ -131390,274 +129861,7 @@ function __mpStylesBundle() {
     init_react_shim();
     init_lucide_react();
     init_beatEffects();
-  
-    // folia/src/components/visualizer/pendolo/PendoloSettingsPanel.tsx
-    init_types();
-    init_settings_card();
-    init_panelRows();
-    init_LyricRenderQualityRows();
-    init_pendoloDialProjection();
-    init_jsx_runtime_shim();
-    var PENDOLO_GROUP = { id: "vis-pendolo", titleKey: "options.pendoloSettings" };
-    var PENDOLO_RENDER_GROUP = { id: "vis-pendolo-render", titleKey: "options.lyricRenderSection" };
-    var PENDOLO_PRESET_TILT_FORWARD = {
-      arcRadius: 0.5,
-      wheelCenterX: 0.3,
-      tickSnappiness: 1.8,
-      tiltDeg: 40,
-      tiltAxisDeg: -10,
-      parallaxDepth: 2
-    };
-    var PENDOLO_PRESET_TILT = {
-      arcRadius: 0.5,
-      wheelCenterX: 0.3,
-      tiltDeg: -53,
-      tiltAxisDeg: 66,
-      parallaxDepth: 1.65
-    };
-    var PENDOLO_PRESET_HUB_VIEW = {
-      hubView: true,
-      hubViewHeight: 1.4,
-      hubViewBack: 1.2,
-      parallaxDepth: 1
-    };
-    var PendoloSettingsPanel = ({
-      t: t4,
-      tuning: pendoloTuning,
-      onTuningChange: onPendoloTuningChange,
-      onSliderPointerDown,
-      onSliderCommit
-    }) => {
-      const resolvedTuning = pendoloTuning ?? DEFAULT_PENDOLO_TUNING;
-      const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
-      const render = resolvedTuning.render ?? DEFAULT_PENDOLO_TUNING.render;
-      const mirrored = resolvedTuning.mirrorLayout === true;
-      const hubView = resolvedTuning.hubView === true;
-      const groupKeys = Object.keys(DEFAULT_PENDOLO_TUNING).filter((key) => key !== "render");
-      const groupDefaults = Object.fromEntries(
-        groupKeys.map((key) => [key, DEFAULT_PENDOLO_TUNING[key]])
-      );
-      const matchesGroup = (target) => groupKeys.every((key) => {
-        const value = resolvedTuning[key] ?? DEFAULT_PENDOLO_TUNING[key];
-        const expected = target[key];
-        return typeof value === "number" && typeof expected === "number" ? Math.abs(value - expected) < 1e-6 : value === expected;
-      });
-      const presetBase = { ...groupDefaults, mirrorLayout: mirrored };
-      const presetTiltForward = { ...presetBase, ...PENDOLO_PRESET_TILT_FORWARD };
-      const presetTilt = { ...presetBase, ...PENDOLO_PRESET_TILT };
-      const presetHubView = { ...presetBase, ...PENDOLO_PRESET_HUB_VIEW };
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsxs(
-          Group,
-          {
-            def: PENDOLO_GROUP,
-            action: /* @__PURE__ */ jsxs("span", { className: "flex items-center gap-1.5", children: [
-              /* @__PURE__ */ jsx(Button, { variant: "quiet", disabled: matchesGroup(groupDefaults), onClick: () => onPendoloTuningChange(groupDefaults), children: t4("options.pendoloPresetDefault") }),
-              /* @__PURE__ */ jsx(Button, { variant: "quiet", disabled: matchesGroup(presetTiltForward), onClick: () => onPendoloTuningChange(presetTiltForward), children: t4("options.pendoloPreset1") }),
-              /* @__PURE__ */ jsx(Button, { variant: "quiet", disabled: matchesGroup(presetTilt), onClick: () => onPendoloTuningChange(presetTilt), children: t4("options.pendoloPreset2") }),
-              /* @__PURE__ */ jsx(Button, { variant: "quiet", disabled: matchesGroup(presetHubView), onClick: () => onPendoloTuningChange(presetHubView), children: t4("options.pendoloPreset3") })
-            ] }),
-            children: [
-              /* @__PURE__ */ jsx(
-                ToggleRow,
-                {
-                  label: t4("options.pendoloMirrorLayout"),
-                  checked: mirrored,
-                  onChange: (next) => onPendoloTuningChange({ mirrorLayout: next })
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                SliderRow,
-                {
-                  ...drag,
-                  label: t4(mirrored ? "options.pendoloWheelCenterXMirrored" : "options.pendoloWheelCenterX"),
-                  value: resolvedTuning.wheelCenterX,
-                  min: -0.2,
-                  max: 0.4,
-                  step: 0.01,
-                  format: (value) => `${value > 0 ? "+" : ""}${percent(value)}`,
-                  onChange: (value) => onPendoloTuningChange?.({ wheelCenterX: value })
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                SliderRow,
-                {
-                  ...drag,
-                  label: t4("options.pendoloArcRadius"),
-                  value: resolvedTuning.arcRadius,
-                  min: 0.25,
-                  max: 0.8,
-                  step: 0.01,
-                  format: percent,
-                  onChange: (value) => onPendoloTuningChange?.({ arcRadius: value })
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                SliderRow,
-                {
-                  ...drag,
-                  label: t4("options.pendoloArcAngleDeg"),
-                  value: resolvedTuning.arcAngleDeg,
-                  min: 40,
-                  max: 160,
-                  step: 5,
-                  format: (value) => `${Math.round(value)}\xB0`,
-                  onChange: (value) => onPendoloTuningChange?.({ arcAngleDeg: value })
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                ToggleRow,
-                {
-                  label: t4("options.pendoloHubView"),
-                  checked: hubView,
-                  onChange: (next) => onPendoloTuningChange({ hubView: next })
-                }
-              ),
-              hubView ? /* @__PURE__ */ jsxs(Fragment2, { children: [
-                /* @__PURE__ */ jsx(
-                  SliderRow,
-                  {
-                    ...drag,
-                    label: t4("options.pendoloHubViewHeight"),
-                    value: resolvedTuning.hubViewHeight ?? 1.4,
-                    min: PENDOLO_HUB_VIEW_HEIGHT_MIN,
-                    max: PENDOLO_HUB_VIEW_HEIGHT_MAX,
-                    step: 0.05,
-                    format: times,
-                    onChange: (value) => onPendoloTuningChange({ hubViewHeight: value })
-                  }
-                ),
-                /* @__PURE__ */ jsx(
-                  SliderRow,
-                  {
-                    ...drag,
-                    label: t4("options.pendoloHubViewBack"),
-                    value: resolvedTuning.hubViewBack ?? 1.2,
-                    min: PENDOLO_HUB_VIEW_BACK_MIN,
-                    max: PENDOLO_HUB_VIEW_BACK_MAX,
-                    step: 0.05,
-                    format: times,
-                    onChange: (value) => onPendoloTuningChange({ hubViewBack: value })
-                  }
-                )
-              ] }) : /* @__PURE__ */ jsxs(Fragment2, { children: [
-                /* @__PURE__ */ jsx(
-                  SliderRow,
-                  {
-                    ...drag,
-                    label: t4("options.pendoloTiltDeg"),
-                    value: resolvedTuning.tiltDeg ?? 0,
-                    min: -PENDOLO_TILT_LIMIT_DEG,
-                    max: PENDOLO_TILT_LIMIT_DEG,
-                    step: 1,
-                    format: (value) => `${Math.round(value)}\xB0`,
-                    onChange: (value) => onPendoloTuningChange({ tiltDeg: value })
-                  }
-                ),
-                /* @__PURE__ */ jsx(
-                  SliderRow,
-                  {
-                    ...drag,
-                    label: t4("options.pendoloTiltAxisDeg"),
-                    value: resolvedTuning.tiltAxisDeg ?? 0,
-                    min: -90,
-                    max: 90,
-                    step: 1,
-                    format: (value) => `${Math.round(value)}\xB0`,
-                    onChange: (value) => onPendoloTuningChange({ tiltAxisDeg: value })
-                  }
-                )
-              ] }),
-              /* @__PURE__ */ jsx(
-                SliderRow,
-                {
-                  ...drag,
-                  label: t4("options.pendoloParallaxDepth"),
-                  value: resolvedTuning.parallaxDepth ?? 1,
-                  min: 0,
-                  max: 2,
-                  step: 0.05,
-                  format: times,
-                  onChange: (value) => onPendoloTuningChange({ parallaxDepth: value })
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                SliderRow,
-                {
-                  ...drag,
-                  label: t4("options.pendoloTickSnappiness"),
-                  value: resolvedTuning.tickSnappiness,
-                  min: 0.5,
-                  max: 2,
-                  step: 0.1,
-                  format: (value) => `${value.toFixed(1)}x`,
-                  onChange: (value) => onPendoloTuningChange?.({ tickSnappiness: value })
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                SliderRow,
-                {
-                  ...drag,
-                  label: t4("options.pendoloActiveScale"),
-                  value: resolvedTuning.activeScale,
-                  min: 1,
-                  max: 1.6,
-                  step: 0.05,
-                  format: times,
-                  onChange: (value) => onPendoloTuningChange?.({ activeScale: value })
-                }
-              ),
-              /* @__PURE__ */ jsx(Row, { label: t4("options.pendoloShowGearDecor"), children: /* @__PURE__ */ jsx(
-                Segmented,
-                {
-                  value: resolvedTuning.showGearDecor,
-                  options: [
-                    { value: "none", label: t4("options.decorNone") },
-                    { value: "subtle", label: t4("options.decorSubtle") },
-                    { value: "full", label: t4("options.decorFull") }
-                  ],
-                  onChange: (next) => onPendoloTuningChange?.({ showGearDecor: next })
-                }
-              ) }),
-              /* @__PURE__ */ jsx(
-                ToggleRow,
-                {
-                  label: t4("options.pendoloShowCenterGradient"),
-                  checked: resolvedTuning.showCenterGradient ?? true,
-                  onChange: (next) => onPendoloTuningChange?.({ showCenterGradient: next })
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                ToggleRow,
-                {
-                  label: t4("options.pendoloShowCoverOnWatchFace"),
-                  checked: resolvedTuning.showCoverOnWatchFace ?? false,
-                  onChange: (next) => onPendoloTuningChange?.({ showCoverOnWatchFace: next })
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                ToggleRow,
-                {
-                  label: t4("options.pendoloEnableLineGlow"),
-                  checked: resolvedTuning.enableLineGlow ?? false,
-                  onChange: (next) => onPendoloTuningChange?.({ enableLineGlow: next })
-                }
-              )
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsx(Group, { def: PENDOLO_RENDER_GROUP, children: /* @__PURE__ */ jsx(
-          LyricRenderQualityRows_default,
-          {
-            value: render,
-            onChange: (patch) => onPendoloTuningChange?.({ render: { ...render, ...patch } })
-          }
-        ) })
-      ] });
-    };
-    var PendoloSettingsPanel_default = PendoloSettingsPanel;
-  
-    // folia/src/components/visualizer/pendolo/entry.tsx
+    init_settings_panel_stub();
     init_jsx_runtime_shim();
     var VisualizerPendolo2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerPendolo(), VisualizerPendolo_exports)));
     var GEAR_DECOR_MODES = ["none", "subtle", "full"];
@@ -131706,7 +129910,7 @@ function __mpStylesBundle() {
       ],
       // The song-scoped seed resets Pendolo's lyric rail state before the next track starts.
       render: (props) => /* @__PURE__ */ jsx(VisualizerPendolo2, { ...props }, props.seed),
-      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(PendoloSettingsPanel_default, { ...props }),
+      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t: t4 }) => {
         const showCover = tuning.showCoverOnWatchFace ?? false;
         const gearLabel = t4(GEAR_DECOR_LABEL_KEYS[tuning.showGearDecor]);
@@ -131735,6 +129939,7 @@ function __mpStylesBundle() {
     // folia/src/components/visualizer/claddagh/entry.tsx
     init_react_shim();
     init_lucide_react();
+    init_settings_panel_stub();
     init_jsx_runtime_shim();
     var VisualizerCladdagh2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerCladdagh(), VisualizerCladdagh_exports)));
     var entry_default7 = defineVisualizer({
@@ -131770,31 +129975,7 @@ function __mpStylesBundle() {
     // folia/src/components/visualizer/cadenza/entry.tsx
     init_react_shim();
     init_types();
-  
-    // folia/src/components/visualizer/cadenza/CadenzaSettingsPanel.tsx
-    init_types();
-    init_lyricRenderQuality();
-    init_settings_card();
-    init_LyricRenderQualityRows();
-    init_jsx_runtime_shim();
-    var RENDER_GROUP = { id: "vis-cadenza-render", titleKey: "options.lyricRenderSection" };
-    var CadenzaSettingsPanel = ({
-      tuning = DEFAULT_CADENZA_TUNING,
-      onTuningChange
-    }) => {
-      const render = tuning.render ?? DEFAULT_LYRIC_RENDER_OVERRIDE;
-      return /* @__PURE__ */ jsx(Group, { def: RENDER_GROUP, children: /* @__PURE__ */ jsx(
-        LyricRenderQualityRows_default,
-        {
-          value: render,
-          onChange: (patch) => onTuningChange?.({ render: { ...render, ...patch } }),
-          antialias: false
-        }
-      ) });
-    };
-    var CadenzaSettingsPanel_default = CadenzaSettingsPanel;
-  
-    // folia/src/components/visualizer/cadenza/entry.tsx
+    init_settings_panel_stub();
     init_jsx_runtime_shim();
     var VisualizerCadenza2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerCadenza(), VisualizerCadenza_exports)));
     var renderCadenza = ({
@@ -131832,12 +130013,13 @@ function __mpStylesBundle() {
         keywords: ["visualizer cadenza", "cadenza", "mindscape", "\u5FC3\u8C61"]
       },
       render: renderCadenza,
-      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(CadenzaSettingsPanel_default, { ...props })
+      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props })
     });
   
     // folia/src/components/visualizer/fume/entry.tsx
     init_react_shim();
     init_lucide_react();
+    init_settings_panel_stub();
     init_backgroundConfig();
     init_jsx_runtime_shim();
     var VisualizerFume2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerFume(), VisualizerFume_exports)));
@@ -131897,378 +130079,13 @@ function __mpStylesBundle() {
     init_beatEffects();
     init_cameraBar();
     init_cameraControls();
-  
-    // folia/src/components/visualizer/machi/MachiSettingsPanel.tsx
-    init_react_shim();
-    init_i18n();
-    init_useVisualizerSettingsStore();
-    init_lyricRenderQuality();
-    init_settings_card();
-    init_LyricRenderQualityRows();
-    init_panelRows();
-    init_cameraControls();
-    init_degradeStatus();
-    init_machiTuning();
-    init_shownScene();
-    init_types2();
-    init_jsx_runtime_shim();
-    var SCENE_GROUP = { id: "vis-machi-scene", titleKey: "options.machiSceneSection" };
-    var SKY_GROUP = { id: "vis-machi-sky", titleKey: "options.machiSkySection" };
-    var CAMERA_GROUP = { id: "vis-machi-camera", titleKey: "options.machiCameraSection" };
-    var DOF_GROUP = { id: "vis-machi-dof", titleKey: "options.machiDofSection" };
-    var LIGHTS_GROUP = { id: "vis-machi-lights", titleKey: "options.machiLightsSection" };
-    var QUALITY_GROUP = { id: "vis-machi-quality", titleKey: "options.machiQualitySection" };
-    var QUALITY_PRESET_LABEL_KEYS = {
-      high: "options.machiQualityHigh",
-      balanced: "options.machiQualityBalanced",
-      low: "options.machiQualityLow"
-    };
-    var ANTIALIAS_LABEL_KEYS = {
-      off: "options.machiAntialiasOff",
-      fxaa: "options.machiAntialiasFxaa",
-      smaa: "options.machiAntialiasSmaa",
-      ssaa: "options.machiAntialiasSsaa"
-    };
-    var LEVEL_LABEL_KEYS = {
-      off: "options.machiLevelOff",
-      low: "options.machiLevelLow",
-      high: "options.machiLevelHigh"
-    };
-    var MACHI_SCENE_CHOICES = ["auto", ...MACHI_SCENE_IDS];
-    var MACHI_SCENE_LABEL_KEYS = {
-      auto: "options.machiSceneAuto",
-      konbini: "options.machiSceneKonbini",
-      station: "options.machiSceneStation",
-      kowloon: "options.machiSceneKowloon"
-    };
-    var MACHI_TIME_LABEL_KEYS = {
-      auto: "options.machiTimeAuto",
-      day: "options.machiTimeDay",
-      dusk: "options.machiTimeDusk",
-      night: "options.machiTimeNight"
-    };
-    var MACHI_WEATHER_LABEL_KEYS = {
-      auto: "options.machiWeatherAuto",
-      clear: "options.machiWeatherClear",
-      rain: "options.machiWeatherRain",
-      snow: "options.machiWeatherSnow",
-      fog: "options.machiWeatherFog"
-    };
-    var SCENE_GLYPHS = {
-      // 自动：两道交错的箭头（随机）
-      auto: /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsx("path", { d: "M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" }),
-        /* @__PURE__ */ jsx("path", { d: "m18 2 4 4-4 4" }),
-        /* @__PURE__ */ jsx("path", { d: "M2 6h1.9c1.5 0 2.9.9 3.6 2.2", opacity: "0.6" }),
-        /* @__PURE__ */ jsx("path", { d: "M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8", opacity: "0.6" }),
-        /* @__PURE__ */ jsx("path", { d: "m18 14 4 4-4 4" })
-      ] }),
-      // 便利店：一间小店，屋顶一块牌子
-      konbini: /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsx("path", { d: "M4 20V11h13v9" }),
-        /* @__PURE__ */ jsx("path", { d: "M7 11V7.5h7V11", opacity: "0.6" }),
-        /* @__PURE__ */ jsx("path", { d: "M9.5 20v-4.5h3V20", opacity: "0.6" }),
-        /* @__PURE__ */ jsx("path", { d: "M3 20h18" })
-      ] }),
-      // 加油站：罩棚、一台加油机，旁边停着一辆车
-      station: /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsx("path", { d: "M3 8h13" }),
-        /* @__PURE__ */ jsx("path", { d: "M5 8v12M14 8v12", opacity: "0.6" }),
-        /* @__PURE__ */ jsx("path", { d: "M8 20v-6h3v6" }),
-        /* @__PURE__ */ jsx("path", { d: "M15 20v-3.5l1.5-2h4.5v5.5", opacity: "0.7" }),
-        /* @__PURE__ */ jsx("path", { d: "M3 20h19" })
-      ] }),
-      // 城寨酒吧：高低错落的楼、楼顶一根天线，楼面伸出一块竖招牌
-      kowloon: /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsx("path", { d: "M3 20V9h5v11M8 20V5h6v15M14 20v-8h6v8" }),
-        /* @__PURE__ */ jsx("path", { d: "M11 5V2.5M9.5 3.5h3", opacity: "0.6" }),
-        /* @__PURE__ */ jsx("path", { d: "M14 7h1M15 6h2.5v4.5H15z", opacity: "0.7" }),
-        /* @__PURE__ */ jsx("path", { d: "M3 20h18" })
-      ] })
-    };
-    var scenePicture = (scene) => /* @__PURE__ */ jsx("span", { className: "absolute inset-0 flex items-center justify-center text-[color:var(--st-t2)]", children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", width: "44", height: "44", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: SCENE_GLYPHS[scene] }) });
-    var MachiSettingsPanel = ({
-      t: t4,
-      tuning = DEFAULT_MACHI_TUNING,
-      onTuningChange,
-      onSliderPointerDown,
-      onSliderCommit
-    }) => {
-      const custom = tuning.camera === "custom";
-      const shownScene = react_shim_default.useSyncExternalStore(subscribeMachiShownScene, getMachiShownScene, getMachiShownScene);
-      const [pickedScene, setPickedScene] = react_shim_default.useState(null);
-      const viewScene = tuning.scene !== "auto" ? tuning.scene : pickedScene ?? shownScene ?? MACHI_SCENE_IDS[0];
-      const view = tuning.views[viewScene];
-      const setView = (next) => onTuningChange?.({ views: { ...tuning.views, [viewScene]: next } });
-      const quality = tuning.quality;
-      const preset = resolveMachiQualityPreset(quality);
-      const setQuality = (patch) => onTuningChange?.({ quality: { ...quality, ...patch } });
-      const levels = MACHI_DETAIL_LEVELS.map((level) => ({ value: level, label: t4(LEVEL_LABEL_KEYS[level]) }));
-      const globalQuality = useVisualizerSettingsStore((state) => state.lyricRenderQuality);
-      const degraded2 = react_shim_default.useSyncExternalStore(subscribeMachiDegrade, getMachiDegrade, getMachiDegrade);
-      const follow = t4("options.lyricRenderFollowGlobal");
-      const { t: format } = useTranslation();
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsx(Group, { def: SCENE_GROUP, children: /* @__PURE__ */ jsx(
-          Row,
-          {
-            note: t4("options.machiSceneHint"),
-            below: /* @__PURE__ */ jsx(
-              PictureGrid,
-              {
-                className: "-mx-4",
-                columns: 3,
-                label: t4("options.machiScene"),
-                value: tuning.scene,
-                options: MACHI_SCENE_CHOICES.map((scene) => ({ value: scene, label: t4(MACHI_SCENE_LABEL_KEYS[scene]) })),
-                picture: scenePicture,
-                onChange: (scene) => onTuningChange?.({ scene })
-              }
-            )
-          }
-        ) }),
-        /* @__PURE__ */ jsxs(Group, { def: SKY_GROUP, children: [
-          /* @__PURE__ */ jsx(Row, { label: t4("options.machiTimeOfDay"), note: t4("options.machiTimeOfDayHint"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: tuning.timeOfDay,
-              options: MACHI_TIMES_OF_DAY.map((time) => ({ value: time, label: t4(MACHI_TIME_LABEL_KEYS[time]) })),
-              onChange: (timeOfDay) => onTuningChange?.({ timeOfDay })
-            }
-          ) }),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.machiWeather"), note: t4("options.machiWeatherHint"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: tuning.weather,
-              options: MACHI_WEATHERS.map((weather) => ({ value: weather, label: t4(MACHI_WEATHER_LABEL_KEYS[weather]) })),
-              onChange: (weather) => onTuningChange?.({ weather })
-            }
-          ) })
-        ] }),
-        /* @__PURE__ */ jsx(Group, { def: LIGHTS_GROUP, children: /* @__PURE__ */ jsx(
-          ToggleRow,
-          {
-            label: t4("options.machiSimulatedBeat"),
-            note: t4("options.machiSimulatedBeatHint"),
-            checked: tuning.simulatedBeat,
-            onChange: (simulatedBeat) => onTuningChange?.({ simulatedBeat })
-          }
-        ) }),
-        /* @__PURE__ */ jsxs(
-          Group,
-          {
-            def: CAMERA_GROUP,
-            action: custom ? /* @__PURE__ */ jsx(Button, { variant: "quiet", onClick: () => setView(DEFAULT_MACHI_VIEW), children: t4("options.machiViewReset") }) : void 0,
-            children: [
-              /* @__PURE__ */ jsx(Row, { label: t4("options.machiCameraMode"), note: t4("options.machiCameraModeHint"), children: /* @__PURE__ */ jsx(
-                Segmented,
-                {
-                  value: tuning.camera,
-                  options: MACHI_CAMERA_MODES.map((mode) => ({ value: mode, label: t4(MACHI_CAMERA_LABEL_KEYS[mode]) })),
-                  onChange: (camera) => onTuningChange?.({ camera })
-                }
-              ) }),
-              custom && tuning.scene === "auto" && /* @__PURE__ */ jsx(Row, { label: t4("options.machiViewScene"), note: t4("options.machiViewSceneHint"), children: /* @__PURE__ */ jsx(
-                Segmented,
-                {
-                  value: viewScene,
-                  options: MACHI_SCENE_IDS.map((scene) => ({ value: scene, label: t4(MACHI_SCENE_LABEL_KEYS[scene]) })),
-                  onChange: setPickedScene
-                }
-              ) }),
-              custom && MACHI_VIEW_SLIDERS.map((slider3) => /* @__PURE__ */ jsx(
-                SliderRow,
-                {
-                  label: t4(slider3.labelKey),
-                  value: view[slider3.key],
-                  min: MACHI_VIEW_LIMITS[slider3.key].min,
-                  max: MACHI_VIEW_LIMITS[slider3.key].max,
-                  step: slider3.step,
-                  format: slider3.format,
-                  onChange: (value) => setView({ ...view, [slider3.key]: value }),
-                  onDragStart: onSliderPointerDown,
-                  onDragEnd: onSliderCommit
-                },
-                slider3.key
-              )),
-              /* @__PURE__ */ jsx(
-                ToggleRow,
-                {
-                  label: t4("options.machiCameraMotion"),
-                  note: t4("options.machiCameraMotionHint"),
-                  checked: tuning.motion,
-                  onChange: (motion2) => onTuningChange?.({ motion: motion2 })
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                SliderRow,
-                {
-                  label: t4("options.machiCameraMotionSpeed"),
-                  value: tuning.motionSpeed,
-                  min: MACHI_MOTION_SPEED_LIMITS.min,
-                  max: MACHI_MOTION_SPEED_LIMITS.max,
-                  step: 0.05,
-                  format: times,
-                  disabled: !tuning.motion,
-                  onChange: (motionSpeed) => onTuningChange?.({ motionSpeed }),
-                  onDragStart: onSliderPointerDown,
-                  onDragEnd: onSliderCommit
-                }
-              )
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsxs(Group, { def: DOF_GROUP, children: [
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              label: t4("options.machiAperture"),
-              note: t4("options.machiApertureHint"),
-              value: machiApertureToTrack(tuning.aperture),
-              min: 0,
-              max: MACHI_APERTURE_TRACK_MAX,
-              step: 1,
-              format: (index) => apertureReadout(machiApertureFromTrack(index)),
-              disabled: tuning.dof === 0,
-              onChange: (index) => onTuningChange?.({ aperture: machiApertureFromTrack(index) }),
-              onDragStart: onSliderPointerDown,
-              onDragEnd: onSliderCommit
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              label: t4("options.machiDof"),
-              note: t4("options.machiDofHint"),
-              value: tuning.dof,
-              min: MACHI_DOF_LIMITS.dof.min,
-              max: MACHI_DOF_LIMITS.dof.max,
-              step: 0.05,
-              format: percent,
-              onChange: (dof) => onTuningChange?.({ dof }),
-              onDragStart: onSliderPointerDown,
-              onDragEnd: onSliderCommit
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              label: t4("options.machiDofRange"),
-              value: tuning.dofRange,
-              min: MACHI_DOF_LIMITS.dofRange.min,
-              max: MACHI_DOF_LIMITS.dofRange.max,
-              step: 0.05,
-              format: times,
-              disabled: tuning.dof === 0,
-              onChange: (dofRange) => onTuningChange?.({ dofRange }),
-              onDragStart: onSliderPointerDown,
-              onDragEnd: onSliderCommit
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              label: t4("options.machiTiltShift"),
-              note: t4("options.machiTiltShiftHint"),
-              value: tuning.tiltShift,
-              min: MACHI_DOF_LIMITS.tiltShift.min,
-              max: MACHI_DOF_LIMITS.tiltShift.max,
-              step: 0.05,
-              format: percent,
-              onChange: (tiltShift) => onTuningChange?.({ tiltShift }),
-              onDragStart: onSliderPointerDown,
-              onDragEnd: onSliderCommit
-            }
-          ),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.machiFocus"), note: t4("options.machiFocusHint"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: tuning.focus,
-              options: MACHI_FOCUS_MODES.map((focus) => ({ value: focus, label: t4(MACHI_FOCUS_LABEL_KEYS[focus]) })),
-              onChange: (focus) => onTuningChange?.({ focus })
-            }
-          ) }),
-          tuning.focus === "manual" && /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              label: t4("options.machiFocusOffset"),
-              value: tuning.focusOffset,
-              min: MACHI_DOF_LIMITS.focusOffset.min,
-              max: MACHI_DOF_LIMITS.focusOffset.max,
-              step: 0.1,
-              format: signedReadout(" m", 1),
-              onChange: (focusOffset) => onTuningChange?.({ focusOffset }),
-              onDragStart: onSliderPointerDown,
-              onDragEnd: onSliderCommit
-            }
-          )
-        ] }),
-        /* @__PURE__ */ jsxs(Group, { def: QUALITY_GROUP, children: [
-          /* @__PURE__ */ jsx(Row, { label: t4("options.machiQuality"), note: t4("options.machiQualityHint"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: preset,
-              options: [
-                ...MACHI_QUALITY_PRESET_IDS.map((id4) => ({ value: id4, label: t4(QUALITY_PRESET_LABEL_KEYS[id4]) })),
-                ...preset === "custom" ? [{ value: "custom", label: t4("options.machiQualityCustom") }] : []
-              ],
-              onChange: (id4) => {
-                if (id4 !== "custom") setQuality(MACHI_QUALITY_PRESETS[id4]);
-              }
-            }
-          ) }),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.machiRenderScale"), note: format("options.machiRenderScaleHint", { value: formatLyricRenderScale(globalQuality.scale) }), children: /* @__PURE__ */ jsx(
-            Select,
-            {
-              value: String(quality.renderScale),
-              options: [
-                { value: MACHI_FOLLOW_GLOBAL, label: follow },
-                ...MACHI_RENDER_SCALES.map((scale) => ({ value: String(scale), label: `${Math.round(scale * 100)}%` }))
-              ],
-              onChange: (value) => setQuality({ renderScale: value === MACHI_FOLLOW_GLOBAL ? MACHI_FOLLOW_GLOBAL : MACHI_RENDER_SCALES.find((scale) => String(scale) === value) ?? quality.renderScale })
-            }
-          ) }),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.machiAntialias"), note: format("options.machiAntialiasHint", { value: t4(LYRIC_ANTIALIAS_LABEL_KEYS[globalQuality.antialias]) }), children: /* @__PURE__ */ jsx(
-            Select,
-            {
-              value: quality.antialias,
-              options: [
-                { value: MACHI_FOLLOW_GLOBAL, label: follow },
-                ...MACHI_ANTIALIAS_MODES.map((mode) => ({ value: mode, label: t4(ANTIALIAS_LABEL_KEYS[mode]) }))
-              ],
-              onChange: (antialias) => setQuality({ antialias })
-            }
-          ) }),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.machiShadows"), note: t4("options.machiShadowsHint"), children: /* @__PURE__ */ jsx(Segmented, { value: quality.shadows, options: levels, onChange: (shadows) => setQuality({ shadows }) }) }),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.machiReflections"), note: t4("options.machiReflectionsHint"), children: /* @__PURE__ */ jsx(Segmented, { value: quality.reflections, options: levels, onChange: (reflections) => setQuality({ reflections }) }) }),
-          /* @__PURE__ */ jsx(
-            ToggleRow,
-            {
-              label: t4("options.machiGlow"),
-              note: t4("options.machiGlowHint"),
-              checked: quality.glow,
-              onChange: (glow) => setQuality({ glow })
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            ToggleRow,
-            {
-              label: t4("options.machiAdaptive"),
-              note: quality.adaptive && degraded2 > 0 ? `${t4("options.machiAdaptiveHint")} ${format("options.machiAdaptiveActive", { count: degraded2 })}` : t4("options.machiAdaptiveHint"),
-              checked: quality.adaptive,
-              onChange: (adaptive) => setQuality({ adaptive })
-            }
-          )
-        ] })
-      ] });
-    };
-    var MachiSettingsPanel_default = MachiSettingsPanel;
+    init_settings_panel_stub();
   
     // folia/src/components/visualizer/machi/tuning.ts
     init_tuningDefinition();
     init_machiTuning();
     init_types2();
-    var tuning_default2 = defineVisualizerTuning({
+    var tuning_default = defineVisualizerTuning({
       mode: "machi",
       defaults: DEFAULT_MACHI_TUNING,
       // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -132362,8 +130179,8 @@ function __mpStylesBundle() {
         }
       ],
       // Deliberately unkeyed on the seed: the runtime takes a track change in place (pixiRuntimeHost.ts).
-      render: (props) => /* @__PURE__ */ jsx(VisualizerMachi2, { ...props, machiTuning: tuning_default2.read(props.visualizerTunings) }),
-      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(MachiSettingsPanel_default, { ...props }),
+      render: (props) => /* @__PURE__ */ jsx(VisualizerMachi2, { ...props, machiTuning: tuning_default.read(props.visualizerTunings) }),
+      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, onClosePanel, t: t4 }) => {
         const scene = t4(MACHI_SCENE_LABEL_KEYS[tuning.scene]);
         const time = t4(MACHI_TIME_LABEL_KEYS[tuning.timeOfDay]);
@@ -132421,261 +130238,7 @@ function __mpStylesBundle() {
     init_react_shim();
     init_lucide_react();
     init_types();
-  
-    // folia/src/components/visualizer/monet/MonetSettingsPanel.tsx
-    init_react_shim();
-    init_lucide_react();
-    init_useVisualizerAssetStore();
-    init_types();
-    init_lyricRenderQuality();
-    init_settings_card();
-    init_panelRows();
-    init_LyricRenderQualityRows();
-    init_tuning();
-    init_jsx_runtime_shim();
-    var LYRICS_GROUP = { id: "vis-monet-lyrics", titleKey: "options.lyricsStyleSettings" };
-    var PORTRAIT_GROUP = { id: "vis-monet-portrait", titleKey: "options.cappellaAvatarSource" };
-    var AUDIO_GROUP = { id: "vis-monet-audio", titleKey: "options.monetAudioStyle" };
-    var RENDER_GROUP2 = { id: "vis-monet-render", titleKey: "options.lyricRenderSection" };
-    var clampValue = (value, min, max, fallback) => Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
-    var portraitStylePicture = (style) => /* @__PURE__ */ jsx("span", { className: "absolute inset-0 grid place-items-center", children: /* @__PURE__ */ jsx("span", { className: `rounded-sm bg-[var(--st-t2)] ${style === "square" ? "aspect-square h-[56%]" : "aspect-[3/4] h-[76%]"}` }) });
-    var audioStylePicture = (style) => /* @__PURE__ */ jsx("svg", { viewBox: "0 0 64 40", className: "absolute inset-0 h-full w-full text-[color:var(--st-t2)]", fill: "none", stroke: "currentColor", strokeLinecap: "round", children: style === "bar" ? /* @__PURE__ */ jsx("path", { strokeWidth: "3", d: "M14 30V22M22 30V14M30 30V19M38 30V10M46 30V17M54 30V24" }) : /* @__PURE__ */ jsx("path", { strokeWidth: "2", strokeLinejoin: "round", d: "M10 26L18 21L26 24L34 12L42 19L50 15L56 23" }) });
-    var MonetSettingsPanel = ({
-      t: t4,
-      tuning: monetTuning = DEFAULT_MONET_TUNING,
-      onTuningChange: onMonetTuningChange,
-      settings: {
-        handleUploadMonetPortraitImage: onUploadMonetPortraitImage,
-        handleClearMonetPortraitImage: onClearMonetPortraitImage
-      },
-      onSliderPointerDown,
-      onSliderCommit
-    }) => {
-      const monetPortraitImage = useVisualizerAssetStore((state) => state.monetPortraitImage);
-      const isLoadingMonetPortraitImage = useVisualizerAssetStore((state) => state.isLoadingMonetPortraitImage);
-      const fileInputRef = useRef(null);
-      const [feedback, setFeedback] = useState(null);
-      const resolvedTuning = {
-        keywordColoringEnabled: monetTuning.keywordColoringEnabled ?? DEFAULT_MONET_TUNING.keywordColoringEnabled,
-        showDescription: monetTuning.showDescription ?? DEFAULT_MONET_TUNING.showDescription,
-        showAudioVisualization: monetTuning.showAudioVisualization ?? DEFAULT_MONET_TUNING.showAudioVisualization,
-        audioStyle: monetTuning.audioStyle ?? DEFAULT_MONET_TUNING.audioStyle,
-        fontScale: clampValue(monetTuning.fontScale ?? DEFAULT_MONET_TUNING.fontScale, 0.7, 1.5, DEFAULT_MONET_TUNING.fontScale),
-        portraitSource: monetTuning.portraitSource ?? DEFAULT_MONET_TUNING.portraitSource,
-        portraitStyle: monetTuning.portraitStyle ?? DEFAULT_MONET_TUNING.portraitStyle ?? "rectangular",
-        showPortraitDragHanger: monetTuning.showPortraitDragHanger ?? DEFAULT_MONET_TUNING.showPortraitDragHanger,
-        descriptionVisibility: resolveMonetChromeVisibility(monetTuning.descriptionVisibility, monetTuning.showDescription),
-        portraitHangerVisibility: resolveMonetChromeVisibility(monetTuning.portraitHangerVisibility, monetTuning.showPortraitDragHanger),
-        mirrorLayout: monetTuning.mirrorLayout ?? false,
-        customDescription: monetTuning.customDescription ?? ""
-      };
-      const showsPortrait = resolvedTuning.portraitSource !== "none";
-      const visibilityOptions = [
-        { value: "auto", label: t4("options.monetChromeVisibilityAuto") },
-        { value: "always", label: t4("options.monetChromeVisibilityAlways") },
-        { value: "hidden", label: t4("options.monetChromeVisibilityHidden") }
-      ];
-      const handleFileChange = async (event) => {
-        const files = Array.from(event.target.files ?? []);
-        event.target.value = "";
-        setFeedback(null);
-        if (!files.length || !onUploadMonetPortraitImage) {
-          return;
-        }
-        const result = await onUploadMonetPortraitImage(files);
-        if (result.ok) {
-          onMonetTuningChange?.({ portraitSource: "custom" });
-          setFeedback(files[0].name);
-        } else {
-          setFeedback(result.error || t4("options.monetUploadPortrait"));
-        }
-      };
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsxs(Group, { def: LYRICS_GROUP, children: [
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              label: t4("options.monetFontScale"),
-              value: resolvedTuning.fontScale,
-              min: 0.7,
-              max: 1.5,
-              step: 0.05,
-              format: times,
-              onChange: (value) => onMonetTuningChange?.({ fontScale: value }),
-              onDragStart: onSliderPointerDown,
-              onDragEnd: onSliderCommit
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            ToggleRow,
-            {
-              label: t4("options.monetMirrorLayout"),
-              checked: resolvedTuning.mirrorLayout,
-              onChange: (value) => onMonetTuningChange({ mirrorLayout: value })
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            ToggleRow,
-            {
-              label: t4("options.monetKeywordColoring"),
-              checked: resolvedTuning.keywordColoringEnabled,
-              onChange: (value) => onMonetTuningChange?.({ keywordColoringEnabled: value })
-            }
-          ),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.monetShowDescription"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: resolvedTuning.descriptionVisibility,
-              options: visibilityOptions,
-              onChange: (value) => onMonetTuningChange({ descriptionVisibility: value })
-            }
-          ) }),
-          /* @__PURE__ */ jsx(Reveal, { when: resolvedTuning.descriptionVisibility !== "hidden", children: /* @__PURE__ */ jsx(
-            Row,
-            {
-              sub: true,
-              label: t4("options.monetCustomDescription"),
-              below: /* @__PURE__ */ jsx(
-                TextField,
-                {
-                  value: resolvedTuning.customDescription,
-                  placeholder: t4("options.monetCustomDescriptionPlaceholder"),
-                  onChange: (value) => onMonetTuningChange({ customDescription: value.slice(0, MONET_CUSTOM_DESCRIPTION_MAX_LENGTH) })
-                }
-              )
-            }
-          ) })
-        ] }),
-        /* @__PURE__ */ jsxs(Group, { def: PORTRAIT_GROUP, children: [
-          /* @__PURE__ */ jsx(Row, { label: t4(resolvedTuning.mirrorLayout ? "options.monetPortraitSourceMirrored" : "options.monetPortraitSource"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: resolvedTuning.portraitSource,
-              options: [
-                { value: "cover", label: t4("options.monetPortraitSourceCover") },
-                {
-                  value: "custom",
-                  label: t4("options.monetPortraitSourceCustom"),
-                  disabled: !monetPortraitImage && !isLoadingMonetPortraitImage
-                },
-                { value: "none", label: t4("options.monetPortraitSourceNone") }
-              ],
-              onChange: (value) => onMonetTuningChange?.({ portraitSource: value })
-            }
-          ) }),
-          /* @__PURE__ */ jsxs(
-            Row,
-            {
-              label: t4("options.monetUploadPortrait"),
-              hint: feedback || monetPortraitImage?.name || "-",
-              children: [
-                /* @__PURE__ */ jsx(
-                  Button,
-                  {
-                    icon: ImagePlus,
-                    onClick: () => fileInputRef.current?.click(),
-                    disabled: isLoadingMonetPortraitImage || !onUploadMonetPortraitImage,
-                    children: t4("options.monetUploadPortrait")
-                  }
-                ),
-                /* @__PURE__ */ jsx(
-                  Button,
-                  {
-                    icon: Trash2,
-                    onClick: () => void onClearMonetPortraitImage?.(),
-                    disabled: !monetPortraitImage || !onClearMonetPortraitImage,
-                    children: t4("options.monetClearPortrait")
-                  }
-                ),
-                /* @__PURE__ */ jsx(
-                  "input",
-                  {
-                    ref: fileInputRef,
-                    type: "file",
-                    accept: ".png,.jpg,.jpeg,.gif,.webp,.svg,image/*",
-                    className: "hidden",
-                    onChange: (event) => void handleFileChange(event)
-                  }
-                )
-              ]
-            }
-          ),
-          /* @__PURE__ */ jsxs(Reveal, { when: showsPortrait, children: [
-            /* @__PURE__ */ jsx(
-              Row,
-              {
-                label: t4("options.monetPortraitStyle"),
-                below: /* @__PURE__ */ jsx(
-                  PictureGrid,
-                  {
-                    className: "-mx-4",
-                    columns: 4,
-                    label: t4("options.monetPortraitStyle"),
-                    value: resolvedTuning.portraitStyle,
-                    options: [
-                      { value: "rectangular", label: t4("options.monetPortraitStyleRectangular") },
-                      { value: "square", label: t4("options.monetPortraitStyleSquare") }
-                    ],
-                    picture: portraitStylePicture,
-                    onChange: (value) => onMonetTuningChange?.({ portraitStyle: value })
-                  }
-                )
-              }
-            ),
-            /* @__PURE__ */ jsx(Row, { label: t4("options.monetPortraitDragHanger"), children: /* @__PURE__ */ jsx(
-              Segmented,
-              {
-                value: resolvedTuning.portraitHangerVisibility,
-                options: visibilityOptions,
-                onChange: (value) => onMonetTuningChange({ portraitHangerVisibility: value })
-              }
-            ) })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxs(Group, { def: AUDIO_GROUP, children: [
-          /* @__PURE__ */ jsx(
-            ToggleRow,
-            {
-              label: t4("options.monetShowAudioVisualization"),
-              checked: resolvedTuning.showAudioVisualization,
-              onChange: (value) => onMonetTuningChange?.({ showAudioVisualization: value })
-            }
-          ),
-          /* @__PURE__ */ jsx(Reveal, { when: resolvedTuning.showAudioVisualization, children: /* @__PURE__ */ jsx(
-            Row,
-            {
-              sub: true,
-              label: t4("options.monetAudioStyle"),
-              below: /* @__PURE__ */ jsx(
-                PictureGrid,
-                {
-                  className: "-mx-4",
-                  columns: 4,
-                  label: t4("options.monetAudioStyle"),
-                  value: resolvedTuning.audioStyle,
-                  options: [
-                    { value: "bar", label: t4("options.monetAudioStyleBar") },
-                    { value: "line", label: t4("options.monetAudioStyleLine") }
-                  ],
-                  picture: audioStylePicture,
-                  onChange: (value) => onMonetTuningChange?.({ audioStyle: value })
-                }
-              )
-            }
-          ) })
-        ] }),
-        /* @__PURE__ */ jsx(Group, { def: RENDER_GROUP2, children: /* @__PURE__ */ jsx(
-          LyricRenderQualityRows_default,
-          {
-            value: monetTuning.render ?? DEFAULT_LYRIC_RENDER_OVERRIDE,
-            onChange: (patch) => onMonetTuningChange?.({ render: { ...monetTuning.render ?? DEFAULT_LYRIC_RENDER_OVERRIDE, ...patch } }),
-            antialias: false
-          }
-        ) })
-      ] });
-    };
-  
-    // folia/src/components/visualizer/monet/entry.tsx
+    init_settings_panel_stub();
     init_tuning();
     init_jsx_runtime_shim();
     var CHROME_VISIBILITY_LABEL_KEYS = {
@@ -132758,129 +130321,7 @@ function __mpStylesBundle() {
     // folia/src/components/visualizer/lumiere/entry.tsx
     init_react_shim();
     init_lucide_react();
-  
-    // folia/src/components/visualizer/lumiere/LumiereSettingsPanel.tsx
-    init_types();
-    init_settings_card();
-    init_panelRows();
-    init_LyricRenderQualityRows();
-    init_jsx_runtime_shim();
-    var slider = (key, labelKey, min, max, extra = {}) => ({ kind: "slider", key, labelKey, min, max, ...extra });
-    var toggle = (key, labelKey, noteKey) => ({ kind: "toggle", key, labelKey, noteKey });
-    var LIGHT_GROUP = { id: "vis-lumiere-light", titleKey: "options.lumiereLightSection" };
-    var ATMOSPHERE_GROUP = { id: "vis-lumiere-atmosphere", titleKey: "options.lumiereAtmosphereSection" };
-    var TEXT_GROUP = { id: "vis-lumiere-text", titleKey: "options.lumiereTextSection" };
-    var THEME_GROUP = { id: "vis-lumiere-theme", titleKey: "options.lumiereThemeSection" };
-    var PERFORMANCE_GROUP = { id: "vis-lumiere-performance", titleKey: "options.lumierePerformanceSection" };
-    var RENDER_GROUP3 = { id: "vis-lumiere-render", titleKey: "options.lyricRenderSection" };
-    var LIGHT_CONTROLS = [
-      slider("lightIntensity", "options.lumiereLightIntensity", 0.3, 2),
-      slider("audioResponse", "options.lumiereAudioResponse", 0, 2, { noteKey: "options.lumiereAudioResponseHint" }),
-      slider("bloom", "options.lumiereBloom", 0, 2),
-      slider("textBloom", "options.lumiereTextBloom", 0, 2)
-    ];
-    var ATMOSPHERE_CONTROLS = [
-      slider("darkField", "options.lumiereDarkField", 0, 1, { step: 0.01, noteKey: "options.lumiereDarkFieldHint" }),
-      slider("fogDensity", "options.lumiereFogDensity", 0, 2),
-      slider("fogOctaves", "options.lumiereFogOctaves", 2, 6, { step: 1, integer: true }),
-      slider("moteAmount", "options.lumiereMoteAmount", 0, 2),
-      toggle("frontBokeh", "options.lumiereFrontBokeh"),
-      toggle("lineArt", "options.lumiereLineArt"),
-      toggle("overlayFrame", "options.lumiereOverlayFrame")
-    ];
-    var TEXT_CONTROLS_LEAD = [
-      toggle("textOnly", "options.lumiereTextOnly", "options.lumiereTextOnlyHint"),
-      slider("unlitOpacity", "options.lumiereUnlitOpacity", 0.05, 0.6, { step: 0.01 })
-    ];
-    var TEXT_CONTROLS_TAIL = [
-      slider("decay", "options.lumiereDecay", 0, 2),
-      slider("echo", "options.lumiereEcho", 0, 2, { noteKey: "options.lumiereEchoHint" }),
-      toggle("trails", "options.lumiereTrails"),
-      toggle("hideTrails", "options.lumiereHideTrails", "options.lumiereHideTrailsHint"),
-      toggle("seamlessTransitions", "options.lumiereSeamlessTransitions", "options.lumiereSeamlessTransitionsHint")
-    ];
-    var THEME_CONTROLS = [
-      slider("themeColorMix", "options.lumiereThemeColorMix", 0, 1, { step: 0.01, noteKey: "options.lumiereThemeColorMixHint" }),
-      toggle("keywordColors", "options.lumiereKeywordColors"),
-      toggle("themeIcons", "options.lumiereThemeIcons")
-    ];
-    var formatPlain = (value) => value.toFixed(2);
-    var formatInteger = (value) => String(Math.round(value));
-    var LumiereSettingsPanel = ({
-      t: t4,
-      tuning: lumiereTuning = DEFAULT_LUMIERE_TUNING,
-      onTuningChange: onLumiereTuningChange,
-      onSliderPointerDown,
-      onSliderCommit
-    }) => {
-      const renderControl = (spec) => spec.kind === "slider" ? /* @__PURE__ */ jsx(
-        SliderRow,
-        {
-          label: t4(spec.labelKey),
-          note: spec.noteKey && t4(spec.noteKey),
-          value: lumiereTuning[spec.key],
-          min: spec.min,
-          max: spec.max,
-          step: spec.step ?? 0.05,
-          format: spec.integer ? formatInteger : formatPlain,
-          onChange: (value) => onLumiereTuningChange?.({ [spec.key]: value }),
-          onDragStart: onSliderPointerDown,
-          onDragEnd: onSliderCommit
-        },
-        spec.key
-      ) : /* @__PURE__ */ jsx(
-        ToggleRow,
-        {
-          label: t4(spec.labelKey),
-          note: spec.noteKey && t4(spec.noteKey),
-          checked: lumiereTuning[spec.key],
-          onChange: (value) => onLumiereTuningChange?.({ [spec.key]: value })
-        },
-        spec.key
-      );
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsx(Group, { def: LIGHT_GROUP, children: LIGHT_CONTROLS.map(renderControl) }),
-        /* @__PURE__ */ jsx(Group, { def: ATMOSPHERE_GROUP, children: ATMOSPHERE_CONTROLS.map(renderControl) }),
-        /* @__PURE__ */ jsxs(Group, { def: TEXT_GROUP, children: [
-          TEXT_CONTROLS_LEAD.map(renderControl),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.lumiereWindowNeighbors"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: String(lumiereTuning.windowNeighbors),
-              options: [
-                { value: "1", label: t4("options.lumiereWindowNeighborsPrev") },
-                { value: "2", label: t4("options.lumiereWindowNeighborsBoth") }
-              ],
-              onChange: (next) => onLumiereTuningChange?.({ windowNeighbors: next === "1" ? 1 : 2 })
-            }
-          ) }),
-          TEXT_CONTROLS_TAIL.map(renderControl)
-        ] }),
-        /* @__PURE__ */ jsx(Group, { def: THEME_GROUP, children: THEME_CONTROLS.map(renderControl) }),
-        /* @__PURE__ */ jsx(Group, { def: PERFORMANCE_GROUP, children: /* @__PURE__ */ jsx(Row, { label: t4("options.lumiereRenderQuality"), note: t4("options.lumiereRenderQualityHint"), children: /* @__PURE__ */ jsx(
-          Segmented,
-          {
-            value: lumiereTuning.renderQuality,
-            options: [
-              { value: "full", label: t4("options.lumiereRenderQualityFull") },
-              { value: "balanced", label: t4("options.lumiereRenderQualityBalanced") },
-              { value: "low", label: t4("options.lumiereRenderQualityLow") }
-            ],
-            onChange: (renderQuality) => onLumiereTuningChange?.({ renderQuality })
-          }
-        ) }) }),
-        /* @__PURE__ */ jsx(Group, { def: RENDER_GROUP3, children: /* @__PURE__ */ jsx(
-          LyricRenderQualityRows_default,
-          {
-            value: lumiereTuning.render,
-            onChange: (patch) => onLumiereTuningChange?.({ render: { ...lumiereTuning.render, ...patch } })
-          }
-        ) })
-      ] });
-    };
-    var LumiereSettingsPanel_default = LumiereSettingsPanel;
-  
-    // folia/src/components/visualizer/lumiere/entry.tsx
+    init_settings_panel_stub();
     init_jsx_runtime_shim();
     var VisualizerLumiere2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerLumiere(), VisualizerLumiere_exports)));
     var entry_default12 = defineVisualizer({
@@ -132904,7 +130345,7 @@ function __mpStylesBundle() {
       // Deliberately unkeyed on the seed, like tempera: the runtime hands a track change over in
       // place (songHandover.ts / pixiRuntimeHost.ts) instead of throwing the WebGL context away.
       render: (props) => /* @__PURE__ */ jsx(VisualizerLumiere2, { ...props }),
-      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(LumiereSettingsPanel_default, { ...props }),
+      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t: t4 }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx(
           QuickControlToggle,
@@ -132932,141 +130373,7 @@ function __mpStylesBundle() {
     init_react_shim();
     init_lucide_react();
     init_beatEffects();
-  
-    // folia/src/components/visualizer/sonnet/SonnetSettingsPanel.tsx
-    init_types();
-    init_settings_card();
-    init_panelRows();
-    init_LyricRenderQualityRows();
-    init_jsx_runtime_shim();
-    init_react_shim();
-    var QUALITY_GROUP2 = { id: "vis-sonnet-quality", titleKey: "options.sonnetQualitySection" };
-    var RENDER_GROUP4 = { id: "vis-sonnet-render", titleKey: "options.lyricRenderSection" };
-    var MOTION_GROUP = { id: "vis-sonnet-motion", titleKey: "options.sonnetMotionSection" };
-    var POST_PROCESS_GROUP = { id: "vis-sonnet-post-process", titleKey: "options.sonnetPostProcessSection" };
-    var DISPLAY_GROUP = { id: "vis-sonnet-display", titleKey: "options.sonnetDisplaySection" };
-    var POST_PROCESS_CONTROLS = [
-      { key: "postProcessGrain", labelKey: "options.sonnetPostProcessGrain", max: 1 },
-      { key: "postProcessContrast", labelKey: "options.sonnetPostProcessContrast", max: 1 },
-      { key: "postProcessRgbShift", labelKey: "options.sonnetPostProcessRgbShift", max: 1 },
-      { key: "postProcessLensDistortion", labelKey: "options.sonnetPostProcessLensDistortion", max: 2 },
-      { key: "postProcessLensDispersion", labelKey: "options.sonnetPostProcessLensDispersion", max: 1 },
-      { key: "postProcessHalftone", labelKey: "options.sonnetPostProcessHalftone", max: 1 },
-      { key: "postProcessVignette", labelKey: "options.sonnetPostProcessVignette", max: 2 }
-    ];
-    var MOTION_CONTROLS = [
-      { key: "cameraIntensity", labelKey: "options.sonnetCameraIntensity" },
-      { key: "typographyMotion", labelKey: "options.sonnetTypographyMotion" },
-      { key: "mgDensity", labelKey: "options.sonnetMgDensity" }
-    ];
-    var VISIBILITY_CONTROLS = [
-      { key: "showOnlyText", labelKey: "options.sonnetShowOnlyText" },
-      { key: "showGuide", labelKey: "options.sonnetShowGuide" },
-      { key: "showBackgroundMg", labelKey: "options.sonnetShowBackgroundMg" },
-      { key: "showFixedGeo", labelKey: "options.sonnetShowFixedGeo" },
-      { key: "showGiantDecorativeText", labelKey: "options.sonnetShowGiantDecorativeText" },
-      { key: "showBackgroundDecor", labelKey: "options.sonnetShowBackgroundDecor" },
-      { key: "enableTransitions", labelKey: "options.sonnetEnableTransitions" }
-    ];
-    var SonnetSettingsPanel = ({
-      t: t4,
-      tuning: sonnetTuning = DEFAULT_SONNET_TUNING,
-      onTuningChange: onSonnetTuningChange,
-      onSliderPointerDown,
-      onSliderCommit
-    }) => {
-      const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsxs(Group, { def: QUALITY_GROUP2, children: [
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              label: t4("options.sonnetTextureResolution"),
-              value: sonnetTuning.textureResolution,
-              min: 0.5,
-              max: 4,
-              step: 0.25,
-              format: times,
-              onChange: (textureResolution) => onSonnetTuningChange?.({ textureResolution })
-            }
-          ),
-          /* @__PURE__ */ jsx(Row, { notice: t4("options.sonnetTexturePerformanceWarning") })
-        ] }),
-        /* @__PURE__ */ jsx(Group, { def: RENDER_GROUP4, children: /* @__PURE__ */ jsx(
-          LyricRenderQualityRows_default,
-          {
-            value: sonnetTuning.render,
-            onChange: (patch) => onSonnetTuningChange?.({ render: { ...sonnetTuning.render, ...patch } })
-          }
-        ) }),
-        /* @__PURE__ */ jsx(Group, { def: MOTION_GROUP, children: MOTION_CONTROLS.map((control) => /* @__PURE__ */ createElement(
-          SliderRow,
-          {
-            ...drag,
-            key: control.key,
-            label: t4(control.labelKey),
-            value: sonnetTuning[control.key],
-            min: 0,
-            max: 2,
-            step: 0.05,
-            format: times,
-            onChange: (value) => onSonnetTuningChange?.({ [control.key]: value })
-          }
-        )) }),
-        /* @__PURE__ */ jsxs(Group, { def: POST_PROCESS_GROUP, children: [
-          /* @__PURE__ */ jsx(
-            ToggleRow,
-            {
-              label: t4("options.sonnetPostProcessEnabled"),
-              checked: sonnetTuning.postProcessEnabled,
-              onChange: (postProcessEnabled) => onSonnetTuningChange?.({ postProcessEnabled })
-            }
-          ),
-          /* @__PURE__ */ jsx(Reveal, { when: sonnetTuning.postProcessEnabled, children: POST_PROCESS_CONTROLS.map((control) => /* @__PURE__ */ createElement(
-            SliderRow,
-            {
-              ...drag,
-              sub: true,
-              key: control.key,
-              label: t4(control.labelKey),
-              value: sonnetTuning[control.key],
-              min: 0,
-              max: control.max,
-              step: 0.05,
-              format: times,
-              onChange: (value) => onSonnetTuningChange?.({ [control.key]: value })
-            }
-          )) })
-        ] }),
-        /* @__PURE__ */ jsxs(Group, { def: DISPLAY_GROUP, children: [
-          /* @__PURE__ */ jsx(Row, { label: t4("options.sonnetOuterFrameMode"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: sonnetTuning.outerFrameMode,
-              options: [
-                { value: "none", label: t4("options.sonnetOuterFrameNone") },
-                { value: "frame", label: t4("options.sonnetOuterFrameFrame") },
-                { value: "full", label: t4("options.sonnetOuterFrameFull") }
-              ],
-              onChange: (outerFrameMode) => onSonnetTuningChange?.({ outerFrameMode })
-            }
-          ) }),
-          VISIBILITY_CONTROLS.map((control) => /* @__PURE__ */ jsx(
-            ToggleRow,
-            {
-              label: t4(control.labelKey),
-              checked: sonnetTuning[control.key],
-              onChange: (next) => onSonnetTuningChange?.({ [control.key]: next })
-            },
-            control.key
-          ))
-        ] })
-      ] });
-    };
-    var SonnetSettingsPanel_default = SonnetSettingsPanel;
-  
-    // folia/src/components/visualizer/sonnet/entry.tsx
+    init_settings_panel_stub();
     init_jsx_runtime_shim();
     var VisualizerSonnet2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerSonnet(), VisualizerSonnet_exports)));
     var SONNET_TUNABLE = { min: 0, max: 3, identity: 1 };
@@ -133119,7 +130426,7 @@ function __mpStylesBundle() {
       // (see songHandover.ts / pixiRuntimeHost.ts). Remounting here would throw the WebGL
       // context away mid-transition and leave the frame empty for the whole rebuild.
       render: (props) => /* @__PURE__ */ jsx(VisualizerSonnet2, { ...props }),
-      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(SonnetSettingsPanel_default, { ...props }),
+      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t: t4 }) => {
         const frameLabel = t4(OUTER_FRAME_LABEL_KEYS[tuning.outerFrameMode]);
         return /* @__PURE__ */ jsxs(Fragment2, { children: [
@@ -133148,1259 +130455,11 @@ function __mpStylesBundle() {
     // folia/src/components/visualizer/tempera/entry.tsx
     init_react_shim();
     init_lucide_react();
-  
-    // folia/src/components/visualizer/tempera/TemperaSettingsPanel.tsx
-    init_react_shim();
-    init_types();
-    init_settings_card();
-    init_panelRows();
-    init_LyricRenderQualityRows();
-  
-    // folia/src/components/visualizer/tempera/TemperaImageLayerControls.tsx
-    init_react_shim();
-    init_i18n();
-    init_settings_card();
-    init_types();
-    init_temperaLayerImages();
-  
-    // src/folia-adapters/shims/tempera-images.ts
-    var TemperaArchiveTooLargeError = class extends Error {
-    };
-    var createTemperaImageArchive = async () => null;
-    var readTemperaImageArchiveFile = async () => [];
-  
-    // src/folia-adapters/shims/download-files.ts
-    var createSafeObjectUrl = (url) => url;
-    var formatLocalDateStamp = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-    var sanitizeDownloadFileName = (name) => String(name || "download").replace(/[\\/:*?"<>|]/g, "_");
-  
-    // folia/src/components/visualizer/tempera/TemperaImageLayerControls.tsx
-    init_useStatusMessageStore();
-  
-    // folia/src/components/visualizer/tempera/TemperaImageLayerDialog.tsx
-    init_react_shim();
-    init_lucide_react();
-  
-    // src/folia-adapters/shims/themed-dialog.tsx
-    init_react_shim();
-    var ThemedDialog = ({ children, isOpen = true }) => isOpen ? react_shim_default.createElement("div", null, children) : null;
-    var themed_dialog_default = ThemedDialog;
-  
-    // folia/src/components/visualizer/tempera/TemperaImageImportMenu.tsx
-    init_react_shim();
-    init_lucide_react();
-    init_jsx_runtime_shim();
-    var TemperaImageImportMenu = ({
-      disabled,
-      appendDisabled,
-      isDaylight,
-      tokens,
-      t: t4,
-      onChoose
-    }) => {
-      const [isOpen, setIsOpen] = useState(false);
-      const rootRef = useRef(null);
-      useEffect(() => {
-        if (disabled) setIsOpen(false);
-      }, [disabled]);
-      useEffect(() => {
-        if (!isOpen) return void 0;
-        const closeOnOutsideClick = (event) => {
-          if (!rootRef.current?.contains(event.target)) setIsOpen(false);
-        };
-        const closeOnEscape = (event) => {
-          if (event.key !== "Escape") return;
-          event.preventDefault();
-          event.stopPropagation();
-          setIsOpen(false);
-        };
-        document.addEventListener("mousedown", closeOnOutsideClick);
-        document.addEventListener("keydown", closeOnEscape);
-        return () => {
-          document.removeEventListener("mousedown", closeOnOutsideClick);
-          document.removeEventListener("keydown", closeOnEscape);
-        };
-      }, [isOpen]);
-      const choose2 = (mode) => {
-        setIsOpen(false);
-        onChoose(mode);
-      };
-      return /* @__PURE__ */ jsxs("div", { ref: rootRef, className: "relative inline-flex", children: [
-        /* @__PURE__ */ jsxs(
-          "button",
-          {
-            type: "button",
-            disabled,
-            onClick: () => setIsOpen((current) => !current),
-            "aria-haspopup": "menu",
-            "aria-expanded": isOpen,
-            className: `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors disabled:opacity-35 disabled:hover:bg-transparent ${tokens.hoverSurfaceClass}`,
-            style: { color: tokens.textPrimary, borderColor: tokens.line },
-            children: [
-              /* @__PURE__ */ jsx(Upload, { size: 14 }),
-              t4("options.temperaImportImages") || "\u5BFC\u5165\u5907\u4EFD",
-              /* @__PURE__ */ jsx(ChevronDown, { size: 12, className: `transition-transform ${isOpen ? "rotate-180" : ""}` })
-            ]
-          }
-        ),
-        isOpen && /* @__PURE__ */ jsxs(
-          "div",
-          {
-            role: "menu",
-            className: "absolute bottom-full left-0 z-30 mb-2 w-52 rounded-2xl border p-1.5 shadow-2xl backdrop-blur-xl",
-            style: {
-              color: tokens.textPrimary,
-              borderColor: tokens.line,
-              backgroundColor: isDaylight ? "rgba(255,255,255,0.98)" : "rgba(24,24,27,0.98)"
-            },
-            children: [
-              /* @__PURE__ */ jsxs(
-                "button",
-                {
-                  type: "button",
-                  role: "menuitem",
-                  disabled: appendDisabled,
-                  onClick: () => choose2("append"),
-                  className: `flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors disabled:opacity-35 disabled:hover:bg-transparent ${tokens.hoverSurfaceClass}`,
-                  children: [
-                    /* @__PURE__ */ jsx(Plus, { size: 14, className: "shrink-0" }),
-                    t4("options.temperaImportAppendImages") || "\u8FFD\u52A0\u5230\u5F53\u524D\u56FE\u7247\u6C60"
-                  ]
-                }
-              ),
-              /* @__PURE__ */ jsxs(
-                "button",
-                {
-                  type: "button",
-                  role: "menuitem",
-                  onClick: () => choose2("replace"),
-                  className: `flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${tokens.hoverSurfaceClass}`,
-                  children: [
-                    /* @__PURE__ */ jsx(Replace, { size: 14, className: "shrink-0" }),
-                    t4("options.temperaImportReplaceImages") || "\u66FF\u6362\u5F53\u524D\u56FE\u7247\u6C60"
-                  ]
-                }
-              )
-            ]
-          }
-        )
-      ] });
-    };
-    var TemperaImageImportMenu_default = TemperaImageImportMenu;
-  
-    // folia/src/components/visualizer/tempera/TemperaImagePlacementEditor.tsx
-    init_react_shim();
-    init_lucide_react();
-    init_temperaRandom();
-    init_temperaImageLayer();
-  
-    // folia/src/components/visualizer/tempera/TemperaSettingsControls.tsx
-    init_jsx_runtime_shim();
-    var defaultFormatValue = (value) => `${value.toFixed(2)}x`;
-    var TemperaRangeControl = ({
-      label,
-      value,
-      rangeInputClass,
-      onChange,
-      onPointerDown: onPointerDown2,
-      onPointerUp: onPointerUp2,
-      onPointerCancel,
-      min = 0,
-      max = 2,
-      step = 0.05,
-      formatValue = defaultFormatValue
-    }) => /* @__PURE__ */ jsxs("div", { className: "space-y-2", children: [
-      /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-3 text-sm", style: { color: "var(--text-primary)" }, children: [
-        /* @__PURE__ */ jsx("span", { children: label }),
-        /* @__PURE__ */ jsx("span", { className: "shrink-0 font-mono opacity-70", style: { color: "var(--text-secondary)" }, children: formatValue(value) })
-      ] }),
-      /* @__PURE__ */ jsx(
-        "input",
-        {
-          type: "range",
-          min,
-          max,
-          step,
-          value,
-          onChange: (event) => onChange(Number(event.target.value)),
-          onPointerDown: onPointerDown2,
-          onPointerUp: onPointerUp2,
-          onPointerCancel: onPointerCancel ?? onPointerUp2,
-          className: rangeInputClass
-        }
-      )
-    ] });
-  
-    // folia/src/components/visualizer/tempera/TemperaImagePlacementEditor.tsx
-    init_jsx_runtime_shim();
-    var checkerBackground = (tint) => ({
-      backgroundImage: "linear-gradient(45deg, " + tint + " 25%, transparent 25%),linear-gradient(-45deg, " + tint + " 25%, transparent 25%),linear-gradient(45deg, transparent 75%, " + tint + " 75%),linear-gradient(-45deg, transparent 75%, " + tint + " 75%)",
-      backgroundSize: "14px 14px",
-      backgroundPosition: "0 0, 0 7px, 7px -7px, -7px 0"
-    });
-    var HORIZONTAL_POSITIONS = ["left", "center", "right"];
-    var VERTICAL_POSITIONS = ["top", "center", "bottom"];
-    var ModeButton = ({ active, label, tokens, onClick }) => /* @__PURE__ */ jsx(
-      "button",
-      {
-        type: "button",
-        onClick,
-        "aria-pressed": active,
-        className: "rounded-full border px-3 py-1.5 text-xs transition-colors",
-        style: {
-          borderColor: active ? tokens.textPrimary : tokens.line,
-          color: tokens.textPrimary,
-          opacity: active ? 1 : 0.55
-        },
-        children: label
-      }
-    );
-    var TemperaImagePlacementEditor = ({
-      image,
-      thumbnail,
-      t: t4,
-      tokens,
-      rangeInputClass,
-      onPatch,
-      onRemove
-    }) => {
-      const placement = useMemo(
-        () => resolveTemperaImagePlacement(image, hashVisualizerSeed(`settings:${image.id}`)),
-        [image]
-      );
-      const horizontalLabels = {
-        left: t4("options.temperaLayerAlignLeft"),
-        center: t4("options.temperaLayerAlignCenter"),
-        right: t4("options.temperaLayerAlignRight")
-      };
-      const verticalLabels = {
-        top: t4("options.temperaLayerAlignTop"),
-        center: t4("options.temperaLayerAlignMiddle"),
-        bottom: t4("options.temperaLayerAlignBottom")
-      };
-      return /* @__PURE__ */ jsxs("div", { className: "space-y-3 rounded-2xl border p-3", style: { borderColor: tokens.line }, children: [
-        /* @__PURE__ */ jsxs(
-          "div",
-          {
-            className: "relative w-full overflow-hidden rounded-xl border",
-            style: {
-              ...checkerBackground(tokens.checkerTint),
-              borderColor: tokens.line,
-              aspectRatio: "16 / 9"
-            },
-            children: [
-              thumbnail ? /* @__PURE__ */ jsx(
-                "img",
-                {
-                  src: thumbnail,
-                  alt: image.name,
-                  className: "pointer-events-none absolute w-auto max-w-none object-contain",
-                  style: {
-                    height: `${placement.scale * 100}%`,
-                    left: `${placement.x * 100}%`,
-                    top: `${placement.y * 100}%`,
-                    transform: `translate(-50%, -50%) rotate(${placement.rotation}rad) scaleX(${placement.flip ? -1 : 1})`,
-                    opacity: placement.opacity
-                  }
-                }
-              ) : /* @__PURE__ */ jsx("div", { className: "absolute inset-0 flex items-center justify-center", children: /* @__PURE__ */ jsx(ImagePlus, { size: 18, className: "opacity-30", style: { color: tokens.textSecondary } }) }),
-              /* @__PURE__ */ jsx("div", { className: "absolute inset-0 z-10 grid grid-cols-3 grid-rows-3", children: VERTICAL_POSITIONS.flatMap((verticalAlign) => HORIZONTAL_POSITIONS.map((align) => {
-                const active = image.align === align && image.verticalAlign === verticalAlign;
-                const label = t4("options.temperaLayerAlignPosition", {
-                  vertical: verticalLabels[verticalAlign],
-                  horizontal: horizontalLabels[align]
-                });
-                return /* @__PURE__ */ jsx(
-                  "button",
-                  {
-                    type: "button",
-                    onClick: () => onPatch(image.id, { align, verticalAlign }),
-                    "aria-label": label,
-                    "aria-pressed": active,
-                    title: label,
-                    className: `group flex items-center justify-center border transition-colors ${tokens.hoverSurfaceClass}`,
-                    style: { borderColor: tokens.gridLine },
-                    children: /* @__PURE__ */ jsx(
-                      "span",
-                      {
-                        className: "h-2.5 w-2.5 rounded-full border transition-all group-hover:scale-125",
-                        style: {
-                          borderColor: active ? tokens.accent : tokens.markerBorder,
-                          backgroundColor: active ? tokens.accent : tokens.markerFill,
-                          boxShadow: active ? tokens.markerHalo : void 0
-                        }
-                      }
-                    )
-                  },
-                  `${verticalAlign}-${align}`
-                );
-              })) }),
-              /* @__PURE__ */ jsx(
-                "button",
-                {
-                  type: "button",
-                  onClick: () => onRemove(image.id),
-                  className: `absolute right-2 top-2 z-20 rounded-full border p-1.5 backdrop-blur-sm transition-colors ${tokens.overlayButtonClass}`,
-                  "aria-label": t4("options.temperaRemoveLayerImage"),
-                  style: { color: tokens.textPrimary, borderColor: tokens.line },
-                  children: /* @__PURE__ */ jsx(Trash2, { size: 13 })
-                }
-              )
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsxs("div", { className: "space-y-2", children: [
-          /* @__PURE__ */ jsx("span", { className: "block break-all text-xs leading-snug opacity-70", style: { color: tokens.textPrimary }, children: image.name }),
-          /* @__PURE__ */ jsx("p", { className: "text-xs opacity-50", style: { color: tokens.textSecondary }, children: t4("options.temperaLayerAlignGridHint") }),
-          /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap gap-1.5", children: [
-            /* @__PURE__ */ jsx(
-              ModeButton,
-              {
-                label: t4("options.temperaLayerAlignVerticalRandom"),
-                tokens,
-                active: image.verticalAlign === "free" && image.align !== "free",
-                onClick: () => onPatch(image.id, {
-                  align: image.align === "free" ? "center" : image.align,
-                  verticalAlign: "free"
-                })
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              ModeButton,
-              {
-                label: t4("options.temperaLayerAlignHorizontalRandom"),
-                tokens,
-                active: image.align === "free" && image.verticalAlign !== "free",
-                onClick: () => onPatch(image.id, {
-                  align: "free",
-                  verticalAlign: image.verticalAlign === "free" ? "center" : image.verticalAlign
-                })
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              ModeButton,
-              {
-                label: t4("options.temperaLayerAlignFree"),
-                tokens,
-                active: image.align === "free" && image.verticalAlign === "free",
-                onClick: () => onPatch(image.id, { align: "free", verticalAlign: "free" })
-              }
-            )
-          ] })
-        ] }),
-        /* @__PURE__ */ jsx(
-          TemperaRangeControl,
-          {
-            label: t4("options.temperaLayerImageScale"),
-            value: image.scale,
-            min: 0.05,
-            max: 2,
-            step: 0.01,
-            rangeInputClass,
-            onChange: (scale) => onPatch(image.id, { scale })
-          }
-        ),
-        /* @__PURE__ */ jsx(
-          TemperaRangeControl,
-          {
-            label: t4("options.temperaLayerImageOpacity"),
-            value: image.opacity,
-            min: 0,
-            max: 1,
-            step: 0.01,
-            rangeInputClass,
-            onChange: (opacity) => onPatch(image.id, { opacity })
-          }
-        )
-      ] });
-    };
-    var TemperaImagePlacementEditor_default = react_shim_default.memo(TemperaImagePlacementEditor);
-  
-    // folia/src/components/visualizer/tempera/temperaDialogTokens.ts
-    var DAYLIGHT_TOKENS = {
-      textPrimary: "#18181b",
-      textSecondary: "#52525b",
-      accent: "#18181b",
-      line: "rgba(0,0,0,0.12)",
-      lineStrong: "rgba(0,0,0,0.28)",
-      gridLine: "rgba(0,0,0,0.08)",
-      surface: "rgba(0,0,0,0.04)",
-      hoverSurfaceClass: "hover:bg-black/[0.06]",
-      markerBorder: "rgba(0,0,0,0.35)",
-      markerFill: "rgba(255,255,255,0.7)",
-      markerHalo: "0 0 0 3px rgba(255,255,255,0.85)",
-      checkerTint: "rgba(0,0,0,0.07)",
-      overlayButtonClass: "bg-white/75 hover:bg-white"
-    };
-    var NIGHT_TOKENS = {
-      textPrimary: "#fafafa",
-      textSecondary: "#a1a1aa",
-      accent: "#fafafa",
-      line: "rgba(255,255,255,0.12)",
-      lineStrong: "rgba(255,255,255,0.18)",
-      gridLine: "rgba(255,255,255,0.06)",
-      surface: "rgba(255,255,255,0.05)",
-      hoverSurfaceClass: "hover:bg-white/10",
-      markerBorder: "rgba(255,255,255,0.45)",
-      markerFill: "rgba(0,0,0,0.2)",
-      markerHalo: "0 0 0 3px rgba(0,0,0,0.35)",
-      checkerTint: "rgba(255,255,255,0.07)",
-      overlayButtonClass: "bg-black/50 hover:bg-black/70"
-    };
-    var temperaDialogTokens = (isDaylight) => isDaylight ? DAYLIGHT_TOKENS : NIGHT_TOKENS;
-    var temperaDialogTextVars = (tokens) => ({
-      "--text-primary": tokens.textPrimary,
-      "--text-secondary": tokens.textSecondary,
-      "--text-accent": tokens.accent,
-      color: tokens.textPrimary
-    });
-  
-    // folia/src/components/visualizer/tempera/TemperaImageLayerDialog.tsx
-    init_jsx_runtime_shim();
-    var BUSY_LABELS = {
-      adding: { key: "options.temperaPoolBusyAdd", fallback: "\u6B63\u5728\u6DFB\u52A0\u2026" },
-      exporting: { key: "options.temperaPoolBusyExport", fallback: "\u6B63\u5728\u5BFC\u51FA\u2026" },
-      importing: { key: "options.temperaPoolBusyImport", fallback: "\u6B63\u5728\u5BFC\u5165\u2026" }
-    };
-    var isTemperaPoolWriteLocked = (busy) => busy === "adding" || busy === "importing";
-    var Chip = ({ label, active, tokens, onClick }) => /* @__PURE__ */ jsx(
-      "button",
-      {
-        type: "button",
-        onClick,
-        "aria-pressed": active,
-        className: "rounded-full border px-3 py-1.5 text-xs transition-colors",
-        style: {
-          borderColor: active ? tokens.textPrimary : tokens.line,
-          color: tokens.textPrimary,
-          opacity: active ? 1 : 0.55
-        },
-        children: label
-      }
-    );
-    var PoolAction = ({ label, icon, tokens, disabled, onClick }) => /* @__PURE__ */ jsxs(
-      "button",
-      {
-        type: "button",
-        onClick,
-        disabled,
-        className: `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors disabled:opacity-35 disabled:hover:bg-transparent ${tokens.hoverSurfaceClass}`,
-        style: { color: tokens.textPrimary, borderColor: tokens.line },
-        children: [
-          icon,
-          label
-        ]
-      }
-    );
-    var TemperaImageLayerDialog = ({
-      isOpen,
-      onClose,
-      isDaylight,
-      t: t4,
-      images,
-      thumbnails,
-      depth,
-      frequency,
-      maxImages,
-      rangeInputClass,
-      onAddFiles,
-      onPatch,
-      onRemove,
-      onClearAll,
-      onDepthChange,
-      onFrequencyChange,
-      onImportPool,
-      onExportPool,
-      busy
-    }) => {
-      const fileInputRef = useRef(null);
-      const importInputRef = useRef(null);
-      const pendingImportModeRef = useRef("append");
-      const [dragging, setDragging] = useState(false);
-      const full = images.length >= maxImages;
-      const tokens = temperaDialogTokens(isDaylight);
-      const writeLocked = isTemperaPoolWriteLocked(busy);
-      const requestClose = useCallback(() => {
-        if (writeLocked) return;
-        onClose();
-      }, [writeLocked, onClose]);
-      const openImportPicker = useCallback((mode) => {
-        pendingImportModeRef.current = mode;
-        importInputRef.current?.click();
-      }, []);
-      const handleDrop = useCallback((event) => {
-        event.preventDefault();
-        setDragging(false);
-        const files = Array.from(event.dataTransfer.files ?? []);
-        const archive = files.find((file) => file.name.toLowerCase().endsWith(".zip"));
-        if (archive) {
-          onImportPool(archive, "append");
-          return;
-        }
-        onAddFiles(files);
-      }, [onAddFiles, onImportPool]);
-      return /* @__PURE__ */ jsxs(
-        themed_dialog_default,
-        {
-          isOpen,
-          onClose: requestClose,
-          closeDisabled: writeLocked,
-          closeDisabledTitle: writeLocked ? t4("options.temperaPoolWaitToSave") || "\u8FD8\u6709\u56FE\u7247\u5728\u5904\u7406\uFF0C\u5B8C\u6210\u540E\u624D\u80FD\u4FDD\u5B58" : void 0,
-          isDaylight,
-          title: t4("options.temperaImageSection") || "\u753B\u5E03\u56FE\u7247",
-          description: `${t4("options.temperaLayerImageHint") || "\u6BCF\u4E2A\u5206\u955C\u4F1A\u4ECE\u56FE\u7247\u6C60\u91CC\u968F\u673A\u53D6\u4E00\u5F20\uFF0C\u4F4D\u7F6E\u7531\u5BF9\u9F50\u503E\u5411\u51B3\u5B9A\u3002"}
-  ${t4("options.temperaLayerImageSaveHint") || "\u6539\u52A8\u4F1A\u5728\u5173\u95ED\u672C\u7A97\u53E3\u65F6\u5199\u5165\u3002"}`,
-          size: "l",
-          fill: true,
-          headerActions: /* @__PURE__ */ jsxs(
-            "button",
-            {
-              type: "button",
-              disabled: images.length === 0 || busy !== "idle",
-              onClick: onClearAll,
-              className: `inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-colors disabled:opacity-35 disabled:hover:bg-transparent ${tokens.hoverSurfaceClass}`,
-              style: { color: tokens.textPrimary, borderColor: tokens.line },
-              children: [
-                /* @__PURE__ */ jsx(Trash2, { size: 13 }),
-                t4("options.temperaClearLayerImages")
-              ]
-            }
-          ),
-          footer: /* @__PURE__ */ jsxs("div", { className: "flex w-full flex-wrap items-center gap-2", children: [
-            /* @__PURE__ */ jsx(
-              PoolAction,
-              {
-                label: t4("options.temperaAddLayerImage") || "\u6DFB\u52A0\u56FE\u7247",
-                icon: /* @__PURE__ */ jsx(ImagePlus, { size: 14 }),
-                tokens,
-                disabled: full || busy !== "idle",
-                onClick: () => fileInputRef.current?.click()
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              TemperaImageImportMenu_default,
-              {
-                disabled: busy !== "idle",
-                appendDisabled: full,
-                isDaylight,
-                tokens,
-                t: t4,
-                onChoose: openImportPicker
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              PoolAction,
-              {
-                label: t4("options.temperaExportImages") || "\u5BFC\u51FA\u5907\u4EFD",
-                icon: /* @__PURE__ */ jsx(Download, { size: 14 }),
-                tokens,
-                disabled: images.length === 0 || busy !== "idle",
-                onClick: onExportPool
-              }
-            ),
-            /* @__PURE__ */ jsxs("span", { className: "ml-auto flex items-center gap-3", children: [
-              busy === "idle" ? /* @__PURE__ */ jsx("span", { className: "text-xs opacity-60", style: { color: tokens.textSecondary }, children: t4("options.temperaImagePoolCount", {
-                defaultValue: "{{count}} / {{max}}",
-                count: images.length,
-                max: maxImages
-              }) }) : /* @__PURE__ */ jsxs(
-                "span",
-                {
-                  className: "inline-flex items-center gap-1.5 text-xs",
-                  style: { color: tokens.textPrimary },
-                  role: "status",
-                  children: [
-                    /* @__PURE__ */ jsx(Loader2, { size: 13, className: "animate-spin" }),
-                    t4(BUSY_LABELS[busy].key) || BUSY_LABELS[busy].fallback
-                  ]
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                "button",
-                {
-                  type: "button",
-                  onClick: requestClose,
-                  disabled: writeLocked,
-                  title: writeLocked ? t4("options.temperaPoolWaitToSave") || "\u8FD8\u6709\u56FE\u7247\u5728\u5904\u7406\uFF0C\u5B8C\u6210\u540E\u624D\u80FD\u4FDD\u5B58" : void 0,
-                  className: `rounded-full border px-5 py-2 text-sm transition-colors disabled:opacity-35 disabled:hover:bg-transparent ${tokens.hoverSurfaceClass}`,
-                  style: { color: tokens.textPrimary, borderColor: tokens.line },
-                  children: t4("options.temperaLayerImageSave") || "\u4FDD\u5B58"
-                }
-              )
-            ] })
-          ] }),
-          children: [
-            /* @__PURE__ */ jsxs(
-              "div",
-              {
-                onDragOver: (event) => {
-                  event.preventDefault();
-                  setDragging(true);
-                },
-                onDragLeave: () => setDragging(false),
-                onDrop: handleDrop,
-                className: "flex min-h-0 flex-col gap-4 rounded-2xl border border-dashed p-4",
-                style: { borderColor: dragging ? tokens.textPrimary : "transparent" },
-                children: [
-                  /* @__PURE__ */ jsxs("div", { className: "max-h-[62vh] space-y-5 overflow-y-auto pr-1", style: temperaDialogTextVars(tokens), children: [
-                    /* @__PURE__ */ jsxs(
-                      "div",
-                      {
-                        className: "space-y-3 rounded-2xl border p-4",
-                        style: { borderColor: tokens.line, backgroundColor: tokens.surface },
-                        children: [
-                          /* @__PURE__ */ jsxs("div", { className: "space-y-2", children: [
-                            /* @__PURE__ */ jsx("span", { className: "text-sm", style: { color: tokens.textPrimary }, children: t4("options.temperaLayerImageDepth") || "\u56FE\u5C42\u4F4D\u7F6E" }),
-                            /* @__PURE__ */ jsx("div", { className: "flex flex-wrap gap-2", children: [
-                              ["back", t4("options.temperaLayerImageBack") || "\u6B4C\u8BCD\u4E4B\u540E"],
-                              ["front", t4("options.temperaLayerImageFront") || "\u6B4C\u8BCD\u4E4B\u524D"]
-                            ].map(([value, label]) => /* @__PURE__ */ jsx(
-                              Chip,
-                              {
-                                label,
-                                active: depth === value,
-                                tokens,
-                                onClick: () => onDepthChange(value)
-                              },
-                              value
-                            )) })
-                          ] }),
-                          /* @__PURE__ */ jsx(
-                            TemperaRangeControl,
-                            {
-                              label: t4("options.temperaLayerImageFrequency") || "\u51FA\u73B0\u9891\u7387",
-                              value: frequency,
-                              min: 0,
-                              max: 1,
-                              step: 0.05,
-                              rangeInputClass,
-                              onChange: onFrequencyChange
-                            }
-                          )
-                        ]
-                      }
-                    ),
-                    images.length === 0 ? /* @__PURE__ */ jsx("p", { className: "py-6 text-center text-xs opacity-50", style: { color: tokens.textSecondary }, children: t4("options.temperaLayerImageEmpty") || "\u8FD8\u6CA1\u6709\u56FE\u7247\u3002\u52A0\u5165\u7ACB\u7ED8\u3001logo \u6216\u7EB9\u7406\u540E\uFF0C\u6BCF\u4E2A\u5206\u955C\u4F1A\u968F\u673A\u53D6\u7528\u3002" }) : /* @__PURE__ */ jsx("div", { className: "grid gap-3 sm:grid-cols-2", children: images.map((image) => /* @__PURE__ */ jsx(
-                      TemperaImagePlacementEditor_default,
-                      {
-                        image,
-                        thumbnail: thumbnails.get(image.id),
-                        t: t4,
-                        tokens,
-                        rangeInputClass,
-                        onPatch,
-                        onRemove
-                      },
-                      image.id
-                    )) })
-                  ] }),
-                  !full && /* @__PURE__ */ jsx("p", { className: "text-xs opacity-50", style: { color: tokens.textSecondary }, children: t4("options.temperaLayerImageDropHint") || "\u4E5F\u53EF\u4EE5\u628A\u6587\u4EF6\u62D6\u5230\u8FD9\u91CC" })
-                ]
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              "input",
-              {
-                ref: fileInputRef,
-                type: "file",
-                accept: "image/png,image/jpeg,image/webp,image/gif,image/svg+xml",
-                multiple: true,
-                className: "hidden",
-                onChange: (event) => {
-                  onAddFiles(Array.from(event.target.files ?? []));
-                  event.target.value = "";
-                }
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              "input",
-              {
-                ref: importInputRef,
-                type: "file",
-                accept: "application/zip,.zip",
-                className: "hidden",
-                onChange: (event) => {
-                  const file = event.target.files?.[0];
-                  if (file) onImportPool(file, pendingImportModeRef.current);
-                  event.target.value = "";
-                }
-              }
-            )
-          ]
-        }
-      );
-    };
-    var TemperaImageLayerDialog_default = TemperaImageLayerDialog;
-  
-    // folia/src/components/visualizer/tempera/useTemperaLayerImageThumbnails.ts
-    init_react_shim();
-    init_temperaLayerImages();
-    var useTemperaLayerImageThumbnails = (images) => {
-      const [thumbnails, setThumbnails] = useState(() => /* @__PURE__ */ new Map());
-      const idKey = images.map((image) => image.id).join("|");
-      useEffect(() => {
-        let cancelled2 = false;
-        const urls = [];
-        if (idKey.length === 0) {
-          setThumbnails(/* @__PURE__ */ new Map());
-          return () => {
-            cancelled2 = true;
-          };
-        }
-        void loadTemperaLayerImageThumbnails(idKey.split("|").map((id4) => ({ id: id4 }))).then((blobs) => {
-          const resolved = /* @__PURE__ */ new Map();
-          blobs.forEach((blob, id4) => {
-            const url = URL.createObjectURL(blob);
-            urls.push(url);
-            resolved.set(id4, url);
-          });
-          if (cancelled2) {
-            urls.forEach((url) => URL.revokeObjectURL(url));
-            return;
-          }
-          setThumbnails(resolved);
-        }).catch(() => void 0);
-        return () => {
-          cancelled2 = true;
-          urls.forEach((url) => URL.revokeObjectURL(url));
-        };
-      }, [idKey]);
-      return thumbnails;
-    };
-  
-    // folia/src/components/visualizer/tempera/TemperaImageLayerControls.tsx
-    init_jsx_runtime_shim();
-    var POOL_RESULT_WORDS = {
-      add: {
-        addedKey: "options.temperaLayerImagesAdded",
-        addedDefault: "\u5DF2\u6DFB\u52A0 {{count}} \u5F20\u56FE\u7247",
-        notAddedKey: "options.temperaLayerImagesNotAdded",
-        notAddedDefault: "\u672A\u6DFB\u52A0 {{count}} \u5F20\u56FE\u7247"
-      },
-      import: {
-        addedKey: "options.temperaPoolImported",
-        addedDefault: "\u5DF2\u5BFC\u5165 {{count}} \u5F20\u56FE\u7247",
-        notAddedKey: "options.temperaPoolImportNotAdded",
-        notAddedDefault: "\u672A\u5BFC\u5165 {{count}} \u5F20\u56FE\u7247"
-      }
-    };
-    var sameImages = (a4, b4) => a4.length === b4.length && a4.every((image, index) => image.id === b4[index].id && image.align === b4[index].align && image.verticalAlign === b4[index].verticalAlign && image.scale === b4[index].scale && image.opacity === b4[index].opacity);
-    var TemperaImageLayerControls = ({
-      images,
-      depth,
-      frequency,
-      rangeInputClass,
-      isDaylight,
-      onCommit
-    }) => {
-      const { t: t4 } = useTranslation();
-      const [isDialogOpen, setDialogOpen] = useState(false);
-      const [draft, setDraft] = useState({
-        layerImages: images,
-        layerImageDepth: depth,
-        layerImageFrequency: frequency
-      });
-      const [removedIds, setRemovedIds] = useState([]);
-      const [busy, setBusy] = useState("idle");
-      const activeWriteAbortRef = useRef(null);
-      const previewImages = isDialogOpen ? draft.layerImages : images;
-      const thumbnails = useTemperaLayerImageThumbnails(previewImages);
-      const open2 = useCallback(() => {
-        setDraft({ layerImages: images, layerImageDepth: depth, layerImageFrequency: frequency });
-        setRemovedIds([]);
-        setDialogOpen(true);
-      }, [depth, frequency, images]);
-      const commit = useCallback(() => {
-        if (isTemperaPoolWriteLocked(busy)) return;
-        setDialogOpen(false);
-        void Promise.all(removedIds.map((id4) => clearTemperaLayerImage(id4).catch(() => void 0)));
-        setRemovedIds([]);
-        const changed = draft.layerImageDepth !== depth || draft.layerImageFrequency !== frequency || !sameImages(draft.layerImages, images);
-        if (changed) onCommit(draft);
-      }, [busy, depth, draft, frequency, images, onCommit, removedIds]);
-      const commitRef = useRef(commit);
-      commitRef.current = commit;
-      const isOpenRef = useRef(isDialogOpen);
-      isOpenRef.current = isDialogOpen;
-      const isMountedRef = useRef(true);
-      useEffect(() => {
-        isMountedRef.current = true;
-        return () => {
-          isMountedRef.current = false;
-          activeWriteAbortRef.current?.abort();
-          if (isOpenRef.current) commitRef.current();
-        };
-      }, []);
-      const reportPoolResult = useCallback((verb, added, notAdded, detail) => {
-        if (!isMountedRef.current) return;
-        const words = POOL_RESULT_WORDS[verb];
-        const notes = [];
-        if (added > 0) {
-          notes.push(t4(words.addedKey, { defaultValue: words.addedDefault, count: added }));
-        }
-        if (notAdded > 0) {
-          notes.push(t4(words.notAddedKey, { defaultValue: words.notAddedDefault, count: notAdded }));
-          console.info("[Tempera] canvas image pool left files out", detail);
-        }
-        setStatusMessage({ type: added === 0 ? "error" : "success", text: notes.join(" \xB7 ") });
-      }, [t4]);
-      const handleFiles = useCallback(async (files) => {
-        if (files.length === 0 || busy !== "idle") return;
-        const abortController = new AbortController();
-        activeWriteAbortRef.current = abortController;
-        setBusy("adding");
-        let saved = [];
-        try {
-          const room = Math.max(0, TEMPERA_MAX_LAYER_IMAGES - draft.layerImages.length);
-          const supported = files.filter(isSupportedTemperaLayerImageFile);
-          const accepted = supported.slice(0, room);
-          const overCap = supported.length - accepted.length;
-          const unsupported = files.length - supported.length;
-          if (accepted.length === 0) {
-            reportPoolResult("add", 0, files.length, { total: files.length, unsupported, overCap });
-            return;
-          }
-          const stored = await Promise.all(accepted.map((file) => prepareTemperaLayerImage(file).catch((error) => {
-            console.error("[Tempera] canvas image could not be stored:", error);
-            return null;
-          })));
-          const prepared = stored.filter((image) => image !== null);
-          if (abortController.signal.aborted) return;
-          saved = (await Promise.all(prepared.map((image) => saveTemperaLayerImage(image).then(() => image).catch((error) => {
-            console.error("[Tempera] canvas image could not be saved:", error);
-            return null;
-          })))).filter((image) => image !== null);
-          if (abortController.signal.aborted || !isMountedRef.current) {
-            await Promise.all(saved.map((image) => clearTemperaLayerImage(image.id).catch(() => void 0)));
-            return;
-          }
-          setDraft((current) => ({
-            ...current,
-            layerImages: [
-              ...current.layerImages,
-              ...saved.map((image) => ({
-                ...DEFAULT_TEMPERA_LAYER_IMAGE,
-                id: image.id,
-                name: image.name
-              }))
-            ].slice(0, TEMPERA_MAX_LAYER_IMAGES)
-          }));
-          reportPoolResult(
-            "add",
-            saved.length,
-            unsupported + overCap + (accepted.length - saved.length),
-            {
-              total: files.length,
-              unsupported,
-              overCap,
-              // Taken in and then lost before a record existed: the file could not be read.
-              unreadable: accepted.length - prepared.length,
-              // A record was built but IndexedDB refused it, and nothing can resolve this id.
-              unsaved: prepared.length - saved.length
-            }
-          );
-        } finally {
-          if (activeWriteAbortRef.current === abortController) activeWriteAbortRef.current = null;
-          if (isMountedRef.current) setBusy("idle");
-        }
-      }, [busy, draft.layerImages.length, reportPoolResult]);
-      const patch = useCallback((id4, next) => {
-        setDraft((current) => ({
-          ...current,
-          layerImages: current.layerImages.map((image) => image.id === id4 ? { ...image, ...next } : image)
-        }));
-      }, []);
-      const remove = useCallback((id4) => {
-        setDraft((current) => ({
-          ...current,
-          layerImages: current.layerImages.filter((image) => image.id !== id4)
-        }));
-        setRemovedIds((current) => current.includes(id4) ? current : [...current, id4]);
-      }, []);
-      const clearAll = useCallback(() => {
-        setDraft((current) => ({ ...current, layerImages: [] }));
-        setRemovedIds((current) => Array.from(/* @__PURE__ */ new Set([
-          ...current,
-          ...draft.layerImages.map((image) => image.id)
-        ])));
-      }, [draft.layerImages]);
-      const exportPool = useCallback(async () => {
-        if (busy !== "idle") return;
-        setBusy("exporting");
-        try {
-          const archive = await createTemperaImageArchive({ layerImages: draft.layerImages });
-          if (archive.exported === 0) throw new Error("Tempera pool export held no image");
-          const url = createSafeObjectUrl(archive.blob);
-          if (!url) throw new TypeError("Tempera pool export must produce a Blob");
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = `${sanitizeDownloadFileName(
-            // Falls back to the shipped Chinese name: the key is new and a stale locale
-            // file would otherwise name the file after the raw key.
-            t4("options.temperaExportBaseName") || "\u51DD\u5F69\u53C2\u6570-\u753B\u5E03\u56FE\u7247\u5907\u4EFD"
-          )}-${formatLocalDateStamp()}.zip`;
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          window.setTimeout(() => URL.revokeObjectURL(url), 0);
-          const notes = [t4("options.temperaPoolExported", {
-            defaultValue: "\u5DF2\u5BFC\u51FA {{count}} \u5F20\u56FE\u7247",
-            count: archive.exported
-          })];
-          if (archive.skipped > 0) {
-            notes.push(t4("options.temperaPoolExportSkipped", {
-              defaultValue: "{{count}} \u5F20\u7684\u539F\u6587\u4EF6\u5DF2\u4E22\u5931\uFF0C\u672A\u5199\u5165\u5907\u4EFD",
-              count: archive.skipped
-            }));
-          }
-          setStatusMessage({ type: "success", text: notes.join(" \xB7 ") });
-        } catch (error) {
-          console.error("[Tempera] canvas image pool export failed:", error);
-          setStatusMessage({ type: "error", text: t4("options.temperaPoolExportFailed") || "\u5BFC\u51FA\u5931\u8D25" });
-        } finally {
-          setBusy("idle");
-        }
-      }, [busy, draft.layerImages, t4]);
-      const importPool = useCallback(async (file, mode) => {
-        if (busy !== "idle") return;
-        if (mode === "replace" && draft.layerImages.length > 0 && !window.confirm(t4("options.temperaImportConfirmReplace", {
-          defaultValue: "\u66FF\u6362\u5BFC\u5165\u4F1A\u5148\u6E05\u7A7A\u5F53\u524D {{count}} \u5F20\u56FE\u7247\uFF0C\u786E\u5B9A\u7EE7\u7EED\uFF1F",
-          count: draft.layerImages.length
-        }))) {
-          return;
-        }
-        const abortController = new AbortController();
-        activeWriteAbortRef.current = abortController;
-        setBusy("importing");
-        try {
-          const result = await readTemperaImageArchiveFile(file, {
-            existing: mode === "append" ? draft.layerImages : [],
-            signal: abortController.signal
-          });
-          if (abortController.signal.aborted || !isMountedRef.current) {
-            await Promise.all(result.layerImages.map((image) => clearTemperaLayerImage(image.id).catch(() => void 0)));
-            return;
-          }
-          if (result.layerImages.length === 0) {
-            console.warn("[Tempera] canvas image pool import added nothing", {
-              file: file.name,
-              skipped: result.skipped,
-              truncated: result.truncated
-            });
-            const notAdded = result.skipped + result.truncated;
-            setStatusMessage({
-              type: "error",
-              text: result.truncated > 0 ? t4("options.temperaPoolImportNotAdded", {
-                defaultValue: "\u672A\u5BFC\u5165 {{count}} \u5F20\u56FE\u7247",
-                count: notAdded
-              }) : t4("options.temperaPoolImportEmpty") || "\u8FD9\u4EFD\u5907\u4EFD\u91CC\u6CA1\u6709\u53EF\u7528\u7684\u56FE\u7247"
-            });
-            return;
-          }
-          if (mode === "replace") {
-            setRemovedIds((current) => Array.from(/* @__PURE__ */ new Set([
-              ...current,
-              ...draft.layerImages.map((image) => image.id)
-            ])));
-          }
-          setDraft((current) => ({
-            ...current,
-            layerImages: (mode === "append" ? current.layerImages : []).concat(result.layerImages)
-          }));
-          reportPoolResult(
-            "import",
-            result.layerImages.length,
-            result.skipped + result.truncated,
-            {
-              file: file.name,
-              mode,
-              skipped: result.skipped,
-              truncated: result.truncated
-            }
-          );
-        } catch (error) {
-          if (error?.name === "AbortError") return;
-          console.error("[Tempera] canvas image pool import failed:", error);
-          setStatusMessage({
-            type: "error",
-            text: error instanceof TemperaArchiveTooLargeError ? t4("options.temperaPoolImportTooLarge") || "\u5DF2\u53D6\u6D88\u5BFC\u5165\uFF1A\u5907\u4EFD\u89E3\u538B\u540E\u9884\u8BA1\u8D85\u8FC7 512 MB\uFF0C\u7591\u4F3C\u635F\u574F\u6216\u538B\u7F29\u70B8\u5F39" : t4("options.temperaPoolImportFailed") || "\u5BFC\u5165\u5931\u8D25"
-          });
-        } finally {
-          if (activeWriteAbortRef.current === abortController) activeWriteAbortRef.current = null;
-          if (isMountedRef.current) setBusy("idle");
-        }
-      }, [busy, draft.layerImages, reportPoolResult, t4]);
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsx(
-          Row,
-          {
-            onClick: open2,
-            note: t4("options.temperaLayerImageHint"),
-            label: images.length === 0 ? t4("options.temperaAddLayerImage") : /* @__PURE__ */ jsx("span", { className: "flex -space-x-2", children: images.slice(0, 4).map((image) => /* @__PURE__ */ jsx("span", { className: "h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-[var(--st-fill)] shadow-[0_0_0_1px_var(--st-line)]", children: thumbnails.get(image.id) && /* @__PURE__ */ jsx(
-              "img",
-              {
-                src: thumbnails.get(image.id),
-                alt: image.name,
-                className: "h-full w-full object-cover"
-              }
-            ) }, image.id)) }),
-            children: images.length > 0 && /* @__PURE__ */ jsx(Value, { children: t4("options.temperaImagePoolCount", {
-              defaultValue: "{{count}} / {{max}}",
-              count: images.length,
-              max: TEMPERA_MAX_LAYER_IMAGES
-            }) })
-          }
-        ),
-        /* @__PURE__ */ jsx(
-          TemperaImageLayerDialog_default,
-          {
-            isOpen: isDialogOpen,
-            onClose: commit,
-            isDaylight,
-            t: t4,
-            images: draft.layerImages,
-            thumbnails,
-            depth: draft.layerImageDepth,
-            frequency: draft.layerImageFrequency,
-            maxImages: TEMPERA_MAX_LAYER_IMAGES,
-            rangeInputClass,
-            onAddFiles: (files) => void handleFiles(files),
-            onPatch: patch,
-            onRemove: remove,
-            onClearAll: clearAll,
-            onDepthChange: (layerImageDepth) => setDraft((current) => ({ ...current, layerImageDepth })),
-            onFrequencyChange: (layerImageFrequency) => setDraft((current) => ({ ...current, layerImageFrequency })),
-            onImportPool: (file, mode) => void importPool(file, mode),
-            onExportPool: () => void exportPool(),
-            busy
-          }
-        )
-      ] });
-    };
-    var TemperaImageLayerControls_default = TemperaImageLayerControls;
-  
-    // folia/src/components/visualizer/tempera/TemperaSettingsPanel.tsx
-    init_temperaPalette();
-    init_jsx_runtime_shim();
-    init_react_shim();
-    var IMAGE_GROUP = { id: "vis-tempera-image", titleKey: "options.temperaImageSection" };
-    var QUALITY_GROUP3 = { id: "vis-tempera-quality", titleKey: "options.temperaQualitySection" };
-    var RENDER_GROUP5 = { id: "vis-tempera-render", titleKey: "options.lyricRenderSection" };
-    var MOTION_GROUP2 = { id: "vis-tempera-motion", titleKey: "options.temperaMotionSection" };
-    var POST_PROCESS_GROUP2 = { id: "vis-tempera-post-process", titleKey: "options.temperaPostProcessSection" };
-    var LYRIC_GROUP = { id: "vis-tempera-lyric", titleKey: "options.temperaLyricSection" };
-    var DISPLAY_GROUP2 = { id: "vis-tempera-display", titleKey: "options.temperaDisplaySection" };
-    var COLOR_MODES = [
-      { value: "duo", labelKey: "options.temperaColorModeDuo" },
-      { value: "mono", labelKey: "options.temperaColorModeMono" },
-      { value: "gradient", labelKey: "options.temperaColorModeGradient" }
-    ];
-    var MOTION_CONTROLS2 = [
-      { key: "cameraIntensity", labelKey: "options.temperaCameraIntensity" },
-      { key: "glyphMotion", labelKey: "options.temperaGlyphMotion" }
-    ];
-    var DEPTH_CONTROLS = [
-      { key: "depthOfField", labelKey: "options.temperaDepthOfField" },
-      { key: "depthPan", labelKey: "options.temperaDepthPan" },
-      { key: "glyphDepth", labelKey: "options.temperaGlyphDepth" }
-    ];
-    var POST_PROCESS_CONTROLS2 = [
-      { key: "postProcessGrain", labelKey: "options.temperaPostProcessGrain", max: 1 },
-      { key: "postProcessContrast", labelKey: "options.temperaPostProcessContrast", max: 1 },
-      { key: "postProcessRgbShift", labelKey: "options.temperaPostProcessRgbShift", max: 1 },
-      { key: "postProcessVignette", labelKey: "options.temperaPostProcessVignette", max: 2 },
-      { key: "postProcessLensDistortion", labelKey: "options.temperaPostProcessLensDistortion", max: 2 }
-    ];
-    var VISIBILITY_CONTROLS2 = [
-      { key: "showBlocks", labelKey: "options.temperaShowBlocks" },
-      { key: "showDecor", labelKey: "options.temperaShowDecor" },
-      { key: "showCornerMarks", labelKey: "options.temperaShowCornerMarks" },
-      { key: "textInversion", labelKey: "options.temperaTextInversion" },
-      { key: "enableTransitions", labelKey: "options.temperaEnableTransitions" }
-    ];
-    var TemperaSettingsPanel = ({
-      t: t4,
-      isDaylight,
-      theme,
-      rangeInputClass,
-      tuning: temperaTuning = DEFAULT_TEMPERA_TUNING,
-      onTuningChange: onTemperaTuningChange,
-      onSliderPointerDown,
-      onSliderCommit
-    }) => {
-      const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
-      const colorModePicture = useCallback((colorMode) => {
-        const palette = resolveTemperaPalette(theme, { colorMode });
-        return /* @__PURE__ */ jsxs("span", { className: "absolute inset-0 flex items-end", style: { backgroundColor: palette.paper }, children: [
-          /* @__PURE__ */ jsx("span", { className: "absolute left-[14%] top-[22%] h-1.5 w-[44%] rounded-sm", style: { backgroundColor: palette.ink } }),
-          /* @__PURE__ */ jsx("span", { className: "h-[42%] flex-1", style: { backgroundColor: palette.blockA } }),
-          /* @__PURE__ */ jsx("span", { className: "h-[56%] flex-1", style: { backgroundColor: palette.blockB } }),
-          /* @__PURE__ */ jsx("span", { className: "h-[70%] flex-1", style: { backgroundColor: palette.blockC } })
-        ] });
-      }, [theme]);
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsx(Group, { def: IMAGE_GROUP, children: /* @__PURE__ */ jsx(
-          TemperaImageLayerControls_default,
-          {
-            images: temperaTuning.layerImages,
-            depth: temperaTuning.layerImageDepth,
-            frequency: temperaTuning.layerImageFrequency,
-            rangeInputClass,
-            isDaylight,
-            onCommit: (patch) => onTemperaTuningChange?.(patch)
-          }
-        ) }),
-        /* @__PURE__ */ jsxs(Group, { def: QUALITY_GROUP3, children: [
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              label: t4("options.temperaTextureResolution"),
-              value: temperaTuning.textureResolution,
-              min: 0.5,
-              max: 4,
-              step: 0.25,
-              format: times,
-              onChange: (textureResolution) => onTemperaTuningChange?.({ textureResolution })
-            }
-          ),
-          /* @__PURE__ */ jsx(Row, { notice: t4("options.temperaTexturePerformanceWarning") })
-        ] }),
-        /* @__PURE__ */ jsx(Group, { def: RENDER_GROUP5, children: /* @__PURE__ */ jsx(
-          LyricRenderQualityRows_default,
-          {
-            value: temperaTuning.render,
-            onChange: (patch) => onTemperaTuningChange?.({ render: { ...temperaTuning.render, ...patch } })
-          }
-        ) }),
-        /* @__PURE__ */ jsxs(Group, { def: MOTION_GROUP2, children: [
-          MOTION_CONTROLS2.map((control) => /* @__PURE__ */ createElement(
-            SliderRow,
-            {
-              ...drag,
-              key: control.key,
-              label: t4(control.labelKey),
-              value: temperaTuning[control.key],
-              min: 0,
-              max: 2,
-              step: 0.05,
-              format: times,
-              onChange: (value) => onTemperaTuningChange?.({ [control.key]: value })
-            }
-          )),
-          /* @__PURE__ */ jsx(
-            SliderRow,
-            {
-              ...drag,
-              label: t4("options.temperaGlyphSettleStretch"),
-              note: t4("options.temperaGlyphSettleStretchHint"),
-              value: temperaTuning.glyphSettleStretch,
-              min: 0,
-              max: 1,
-              step: 0.05,
-              format: times,
-              onChange: (glyphSettleStretch) => onTemperaTuningChange?.({ glyphSettleStretch })
-            }
-          ),
-          /* @__PURE__ */ jsx(Row, { label: t4("options.temperaDepthStrength"), hint: t4("options.temperaDepthStrengthHint") }),
-          DEPTH_CONTROLS.map((control) => /* @__PURE__ */ createElement(
-            SliderRow,
-            {
-              ...drag,
-              sub: true,
-              key: control.key,
-              label: t4(control.labelKey),
-              value: temperaTuning[control.key],
-              min: 0,
-              max: 2,
-              step: 0.05,
-              format: times,
-              onChange: (value) => onTemperaTuningChange?.({ [control.key]: value })
-            }
-          )),
-          /* @__PURE__ */ jsx(
-            Row,
-            {
-              label: t4("options.temperaColorMode"),
-              below: /* @__PURE__ */ jsx(
-                PictureGrid,
-                {
-                  className: "-mx-4",
-                  columns: 3,
-                  label: t4("options.temperaColorMode"),
-                  value: temperaTuning.colorMode,
-                  options: COLOR_MODES.map((mode) => ({ value: mode.value, label: t4(mode.labelKey) })),
-                  picture: colorModePicture,
-                  onChange: (colorMode) => onTemperaTuningChange?.({ colorMode })
-                }
-              )
-            }
-          )
-        ] }),
-        /* @__PURE__ */ jsxs(Group, { def: POST_PROCESS_GROUP2, children: [
-          /* @__PURE__ */ jsx(
-            ToggleRow,
-            {
-              label: t4("options.temperaPostProcessEnabled"),
-              checked: temperaTuning.postProcessEnabled,
-              onChange: (postProcessEnabled) => onTemperaTuningChange?.({ postProcessEnabled })
-            }
-          ),
-          /* @__PURE__ */ jsxs(Reveal, { when: temperaTuning.postProcessEnabled, children: [
-            /* @__PURE__ */ jsx(
-              ToggleRow,
-              {
-                sub: true,
-                label: t4("options.temperaPostProcessTextureCompression"),
-                note: t4("options.temperaPostProcessTextureCompressionHint"),
-                checked: temperaTuning.postProcessTextureCompression,
-                onChange: (postProcessTextureCompression) => onTemperaTuningChange?.({ postProcessTextureCompression })
-              }
-            ),
-            POST_PROCESS_CONTROLS2.map((control) => /* @__PURE__ */ createElement(
-              SliderRow,
-              {
-                ...drag,
-                sub: true,
-                key: control.key,
-                label: t4(control.labelKey),
-                value: temperaTuning[control.key],
-                min: 0,
-                max: control.max,
-                step: 0.05,
-                format: times,
-                onChange: (value) => onTemperaTuningChange?.({ [control.key]: value })
-              }
-            ))
-          ] })
-        ] }),
-        /* @__PURE__ */ jsx(Group, { def: LYRIC_GROUP, children: /* @__PURE__ */ jsx(
-          ToggleRow,
-          {
-            label: t4("options.temperaWholeLineLyrics"),
-            note: t4("options.temperaWholeLineLyricsHint"),
-            checked: temperaTuning.wholeLineLyrics,
-            onChange: (wholeLineLyrics) => onTemperaTuningChange?.({ wholeLineLyrics })
-          }
-        ) }),
-        /* @__PURE__ */ jsx(Group, { def: DISPLAY_GROUP2, children: VISIBILITY_CONTROLS2.map((control) => /* @__PURE__ */ jsx(
-          ToggleRow,
-          {
-            label: t4(control.labelKey),
-            checked: temperaTuning[control.key],
-            onChange: (next) => onTemperaTuningChange?.({ [control.key]: next })
-          },
-          control.key
-        )) })
-      ] });
-    };
-    var TemperaSettingsPanel_default = TemperaSettingsPanel;
-  
-    // folia/src/components/visualizer/tempera/entry.tsx
+    init_settings_panel_stub();
     init_beatEffects();
     init_jsx_runtime_shim();
     var VisualizerTempera2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerTempera(), VisualizerTempera_exports)));
-    var COLOR_MODES2 = ["duo", "mono", "gradient"];
+    var COLOR_MODES = ["duo", "mono", "gradient"];
     var COLOR_MODE_LABEL_KEYS = {
       duo: "options.temperaColorModeDuo",
       mono: "options.temperaColorModeMono",
@@ -134438,7 +130497,7 @@ function __mpStylesBundle() {
       // (see songHandover.ts / pixiRuntimeHost.ts). Remounting here would throw the WebGL
       // context away mid-transition and leave the frame empty for the whole rebuild.
       render: (props) => /* @__PURE__ */ jsx(VisualizerTempera2, { ...props }),
-      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(TemperaSettingsPanel_default, { ...props }),
+      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t: t4 }) => {
         const colorLabel = t4(COLOR_MODE_LABEL_KEYS[tuning.colorMode]);
         return /* @__PURE__ */ jsxs(Fragment2, { children: [
@@ -134447,7 +130506,7 @@ function __mpStylesBundle() {
             {
               label: colorLabel,
               title: `${t4("options.temperaColorMode")}: ${colorLabel}`,
-              onClick: () => onTuningChange({ colorMode: cycleValue(COLOR_MODES2, tuning.colorMode) })
+              onClick: () => onTuningChange({ colorMode: cycleValue(COLOR_MODES, tuning.colorMode) })
             }
           ),
           /* @__PURE__ */ jsx(
@@ -134477,123 +130536,13 @@ function __mpStylesBundle() {
     init_react_shim();
     init_lucide_react();
     init_beatEffects();
-  
-    // folia/src/components/visualizer/hanabi/HanabiSettingsPanel.tsx
-    init_settings_card();
-    init_panelRows();
-    init_LyricRenderQualityRows();
-    init_types6();
-    init_jsx_runtime_shim();
-    var slider2 = (key, labelKey, min, max, extra = {}) => ({ kind: "slider", key, labelKey, min, max, ...extra });
-    var toggle2 = (key, labelKey, noteKey) => ({ kind: "toggle", key, labelKey, noteKey });
-    var FIREWORKS_GROUP = { id: "vis-hanabi-fireworks", titleKey: "options.hanabiFireworksSection" };
-    var STAGE_GROUP = { id: "vis-hanabi-stage", titleKey: "options.hanabiStageSection" };
-    var TEXT_GROUP2 = { id: "vis-hanabi-text", titleKey: "options.hanabiTextSection" };
-    var DECOR_GROUP = { id: "vis-hanabi-decor", titleKey: "options.hanabiDecorSection" };
-    var COLOR_GROUP = { id: "vis-hanabi-color", titleKey: "options.hanabiColorSection" };
-    var PERFORMANCE_GROUP2 = { id: "vis-hanabi-performance", titleKey: "options.hanabiPerformanceSection" };
-    var RENDER_GROUP6 = { id: "vis-hanabi-render", titleKey: "options.lyricRenderSection" };
-    var FIREWORKS_CONTROLS = [
-      slider2("sparkAmount", "options.hanabiSparkAmount", 0, 2),
-      slider2("glow", "options.hanabiGlow", 0, 2),
-      slider2("chorusBloom", "options.hanabiChorusBloom", 0, 2, { noteKey: "options.hanabiChorusBloomHint" }),
-      slider2("bloom", "options.hanabiBloom", 0, 2, { noteKey: "options.hanabiBloomHint" }),
-      toggle2("launches", "options.hanabiLaunches", "options.hanabiLaunchesHint")
-    ];
-    var STAGE_CONTROLS = [
-      slider2("sky", "options.hanabiSky", 0, 1, { step: 0.01, noteKey: "options.hanabiSkyHint" }),
-      slider2("riseSpeed", "options.hanabiRiseSpeed", 0, 2, { noteKey: "options.hanabiRiseSpeedHint" }),
-      slider2("spin", "options.hanabiSpin", 0, 2, { noteKey: "options.hanabiSpinHint" }),
-      slider2("ambient", "options.hanabiAmbient", 0, 2),
-      toggle2("overlayFrame", "options.hanabiOverlayFrame")
-    ];
-    var TEXT_CONTROLS = [
-      toggle2("textOnly", "options.hanabiTextOnly", "options.hanabiTextOnlyHint"),
-      slider2("textMotion", "options.hanabiTextMotion", 0, 2),
-      slider2("blockOpacity", "options.hanabiBlockOpacity", 0, 1, { step: 0.01 })
-    ];
-    var DECOR_CONTROLS = [
-      slider2("collage", "options.hanabiCollage", 0, 2, { noteKey: "options.hanabiCollageHint" }),
-      slider2("ornamentAmount", "options.hanabiOrnamentAmount", 0, 2)
-    ];
-    var formatPlain2 = (value) => value.toFixed(2);
-    var HanabiSettingsPanel = ({
-      t: t4,
-      tuning = DEFAULT_HANABI_TUNING,
-      onTuningChange,
-      onSliderPointerDown,
-      onSliderCommit
-    }) => {
-      const renderControl = (spec) => spec.kind === "slider" ? /* @__PURE__ */ jsx(
-        SliderRow,
-        {
-          label: t4(spec.labelKey),
-          note: spec.noteKey && t4(spec.noteKey),
-          value: tuning[spec.key],
-          min: spec.min,
-          max: spec.max,
-          step: spec.step ?? 0.05,
-          format: formatPlain2,
-          onChange: (value) => onTuningChange?.({ [spec.key]: value }),
-          onDragStart: onSliderPointerDown,
-          onDragEnd: onSliderCommit
-        },
-        spec.key
-      ) : /* @__PURE__ */ jsx(
-        ToggleRow,
-        {
-          label: t4(spec.labelKey),
-          note: spec.noteKey && t4(spec.noteKey),
-          checked: tuning[spec.key],
-          onChange: (value) => onTuningChange?.({ [spec.key]: value })
-        },
-        spec.key
-      );
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsx(Group, { def: FIREWORKS_GROUP, children: FIREWORKS_CONTROLS.map(renderControl) }),
-        /* @__PURE__ */ jsx(Group, { def: STAGE_GROUP, children: STAGE_CONTROLS.map(renderControl) }),
-        /* @__PURE__ */ jsx(Group, { def: TEXT_GROUP2, children: TEXT_CONTROLS.map(renderControl) }),
-        /* @__PURE__ */ jsx(Group, { def: DECOR_GROUP, children: DECOR_CONTROLS.map(renderControl) }),
-        /* @__PURE__ */ jsx(Group, { def: COLOR_GROUP, children: /* @__PURE__ */ jsx(Row, { label: t4("options.hanabiColorMode"), note: t4("options.hanabiColorModeHint"), children: /* @__PURE__ */ jsx(
-          Segmented,
-          {
-            value: tuning.colorMode,
-            options: [
-              { value: "mixed", label: t4("options.hanabiColorModeMixed") },
-              { value: "vivid", label: t4("options.hanabiColorModeVivid") },
-              { value: "theme", label: t4("options.hanabiColorModeTheme") }
-            ],
-            onChange: (colorMode) => onTuningChange?.({ colorMode })
-          }
-        ) }) }),
-        /* @__PURE__ */ jsx(Group, { def: PERFORMANCE_GROUP2, children: /* @__PURE__ */ jsx(Row, { label: t4("options.hanabiRenderQuality"), note: t4("options.hanabiRenderQualityHint"), children: /* @__PURE__ */ jsx(
-          Segmented,
-          {
-            value: tuning.renderQuality,
-            options: [
-              { value: "full", label: t4("options.hanabiRenderQualityFull") },
-              { value: "balanced", label: t4("options.hanabiRenderQualityBalanced") },
-              { value: "low", label: t4("options.hanabiRenderQualityLow") }
-            ],
-            onChange: (renderQuality) => onTuningChange?.({ renderQuality })
-          }
-        ) }) }),
-        /* @__PURE__ */ jsx(Group, { def: RENDER_GROUP6, children: /* @__PURE__ */ jsx(
-          LyricRenderQualityRows_default,
-          {
-            value: tuning.render,
-            onChange: (patch) => onTuningChange?.({ render: { ...tuning.render, ...patch } })
-          }
-        ) })
-      ] });
-    };
-    var HanabiSettingsPanel_default = HanabiSettingsPanel;
+    init_settings_panel_stub();
   
     // folia/src/components/visualizer/hanabi/tuning.ts
     init_tuningDefinition();
     init_hanabiTuning();
     init_types6();
-    var tuning_default4 = defineVisualizerTuning({
+    var tuning_default3 = defineVisualizerTuning({
       mode: "hanabi",
       defaults: DEFAULT_HANABI_TUNING,
       // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -134665,8 +130614,8 @@ function __mpStylesBundle() {
       ],
       // Deliberately unkeyed on the seed, like lumiere: the runtime hands a track change over in
       // place (songHandover.ts / pixiRuntimeHost.ts) instead of throwing the WebGL context away.
-      render: (props) => /* @__PURE__ */ jsx(VisualizerHanabi2, { ...props, hanabiTuning: tuning_default4.read(props.visualizerTunings) }),
-      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(HanabiSettingsPanel_default, { ...props }),
+      render: (props) => /* @__PURE__ */ jsx(VisualizerHanabi2, { ...props, hanabiTuning: tuning_default3.read(props.visualizerTunings) }),
+      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t: t4 }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx(
           QuickControlToggle,
@@ -134696,198 +130645,7 @@ function __mpStylesBundle() {
     // folia/src/components/visualizer/nebbia/entry.tsx
     init_react_shim();
     init_nebbiaBehind();
-  
-    // folia/src/components/visualizer/nebbia/NebbiaSettingsPanel.tsx
-    init_settings_card();
-  
-    // src/folia-adapters/shims/player-chrome-settings.ts
-    var STATE4 = { settings: {}, update() {
-    } };
-    var usePlayerChromeSettingsStore = (selector) => selector ? selector(STATE4) : STATE4;
-    usePlayerChromeSettingsStore.getState = () => STATE4;
-  
-    // folia/src/components/visualizer/nebbia/NebbiaSettingsPanel.tsx
-    init_panelRows();
-    init_LyricRenderQualityRows();
-    init_types7();
-    init_jsx_runtime_shim();
-    var NEBBIA_APPEAR_LABEL_KEYS = {
-      write: "options.nebbiaAppearWrite",
-      fade: "options.nebbiaAppearFade",
-      breath: "options.nebbiaAppearBreath"
-    };
-    var NEBBIA_FADE_LABEL_KEYS = {
-      fog: "options.nebbiaFadeFog",
-      fingers: "options.nebbiaFadeFingers"
-    };
-    var LAYOUT_LABEL_KEYS = Object.fromEntries(
-      NEBBIA_LAYOUTS.map((l4) => [l4, `options.nebbiaLayout_${l4}`])
-    );
-    var seconds = (value) => `${value.toFixed(1)}s`;
-    var count = (value) => String(Math.round(value));
-    var WRITING_GROUP = { id: "vis-nebbia-writing", titleKey: "options.nebbiaWriting" };
-    var WRITING_SLIDERS = [
-      ["strokeWidth", "options.nebbiaStrokeWidth", 5e-3, percent],
-      ["writeSpeed", "options.nebbiaWriteSpeed", 0.05, times],
-      ["jitter", "options.nebbiaJitter", 0.05, times],
-      ["warp", "options.nebbiaWarp", 0.05, times],
-      ["doodle", "options.nebbiaDoodle", 0.05, percent],
-      ["mist", "options.nebbiaMist", 0.01, percent],
-      ["hold", "options.nebbiaHold", 0.1, seconds],
-      ["refog", "options.nebbiaRefog", 0.5, seconds]
-    ];
-    var WINDOW_GROUP = { id: "vis-nebbia-window", titleKey: "options.nebbiaWindow" };
-    var WINDOW_SLIDERS = [
-      ["busSpeed", "options.nebbiaBusSpeed", 0.05, times],
-      ["neon", "options.nebbiaNeon", 0.05, times],
-      ["bump", "options.nebbiaBump", 0.05, times],
-      ["spot", "options.nebbiaSpot", 0.05, times],
-      ["spotX", "options.nebbiaSpotX", 0.01, percent]
-    ];
-    var RENDER_GROUP7 = { id: "vis-nebbia-render", titleKey: "options.lyricRenderSection" };
-    var NOT_IN_AQUARIUM = ["bump"];
-    var AQUA_WINDOW_SLIDERS = WINDOW_SLIDERS.filter(([key]) => !NOT_IN_AQUARIUM.includes(key));
-    var AQUA_SLIDERS = [
-      ["jellies", "options.nebbiaJellies", 1, count],
-      ["jellySize", "options.nebbiaJellySize", 0.05, times],
-      ["bubbles", "options.nebbiaBubbles", 0.05, percent]
-    ];
-    var GLASS_GROUP = { id: "vis-nebbia-glass", titleKey: "options.nebbiaGlass" };
-    var GLASS_SLIDERS = {
-      rain: [
-        ["rainHit", "options.nebbiaRainHit", 0.05, times],
-        ["rainBig", "options.nebbiaRainBig", 0.05, times]
-      ],
-      dew: [
-        ["dew", "options.nebbiaDew", 0.05, times],
-        ["dewSize", "options.nebbiaDewSize", 0.05, times],
-        ["dewGlint", "options.nebbiaDewGlint", 0.05, times]
-      ],
-      snow: [
-        ["snow", "options.nebbiaSnow", 0.05, times],
-        ["snowSize", "options.nebbiaSnowSize", 0.05, times],
-        ["snowMelt", "options.nebbiaSnowMelt", 0.05, times]
-      ]
-    };
-    var APPEAR_GROUP = { id: "vis-nebbia-appear", titleKey: "options.nebbiaAppear" };
-    var FADE_GROUP = { id: "vis-nebbia-fade", titleKey: "options.nebbiaFade" };
-    var LAYOUT_GROUP = { id: "vis-nebbia-layouts", titleKey: "options.nebbiaLayouts" };
-    var SCENERY_GROUP = { id: "vis-nebbia-scenery", titleKey: "options.nebbiaScenery" };
-    var toggled = (choices, on3, item, next) => {
-      const out = choices.filter((c4) => c4 === item ? next : on3.includes(c4));
-      return out.length ? out : null;
-    };
-    var NebbiaSettingsPanel = ({
-      t: t4,
-      tuning,
-      onTuningChange,
-      onSliderPointerDown,
-      onSliderCommit
-    }) => {
-      const resolved = tuning ?? DEFAULT_NEBBIA_TUNING;
-      const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
-      const aquarium = resolved.behind === "aquarium";
-      const transparent = usePlayerChromeSettingsStore((state) => state.transparentPlayerBackground || state.enablePlayerPageNativeBlur);
-      const sceneryKey = aquarium ? "options.nebbiaAquaScenery" : "options.nebbiaScenery";
-      const rainKey = aquarium ? "options.nebbiaAquaRain" : "options.nebbiaRain";
-      const sliders = (specs) => specs.map(([key, labelKey, step, format]) => /* @__PURE__ */ jsx(
-        SliderRow,
-        {
-          ...drag,
-          label: t4(labelKey),
-          value: resolved[key],
-          min: NEBBIA_LIMITS[key].min,
-          max: NEBBIA_LIMITS[key].max,
-          step,
-          format,
-          onChange: (value) => onTuningChange({ [key]: value })
-        },
-        key
-      ));
-      const toggles = (choices, on3, labels, patch) => choices.map((item) => /* @__PURE__ */ jsx(
-        ToggleRow,
-        {
-          label: t4(labels[item]),
-          checked: on3.includes(item),
-          disabled: on3.length === 1 && on3[0] === item,
-          onChange: (next) => {
-            const list = toggled(choices, on3, item, next);
-            if (list) onTuningChange(patch(list));
-          }
-        },
-        item
-      ));
-      return /* @__PURE__ */ jsxs(Fragment2, { children: [
-        /* @__PURE__ */ jsxs(Group, { def: SCENERY_GROUP, foot: t4(`${sceneryKey}Hint`), children: [
-          /* @__PURE__ */ jsx(Row, { label: t4("options.nebbiaBehind"), note: t4(transparent ? "options.nebbiaBehindTransparentHint" : "options.nebbiaBehindHint"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: resolved.behind,
-              options: NEBBIA_BEHIND.map((behind) => ({ value: behind, label: t4(`options.nebbiaBehind_${behind}`) })),
-              onChange: (behind) => onTuningChange({ behind })
-            }
-          ) }),
-          aquarium && sliders(AQUA_SLIDERS),
-          NEBBIA_SCENERY.map((part) => /* @__PURE__ */ jsx(
-            ToggleRow,
-            {
-              disabled: resolved.behind === "backdrop" && part !== "spot",
-              label: t4(`${sceneryKey}_${part}`),
-              checked: resolved.scenery.includes(part),
-              onChange: (next) => onTuningChange({ scenery: NEBBIA_SCENERY.filter((c4) => c4 === part ? next : resolved.scenery.includes(c4)) })
-            },
-            part
-          )),
-          /* @__PURE__ */ jsx(Row, { label: t4(rainKey), note: t4(`${rainKey}Hint`), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              disabled: resolved.behind === "backdrop" || !aquarium && (resolved.glass === "snow" || !resolved.scenery.includes("spot") || resolved.spot <= 0),
-              value: resolved.rain,
-              options: NEBBIA_RAIN.map((rain) => ({ value: rain, label: t4(`${rainKey}_${rain}`) })),
-              onChange: (rain) => onTuningChange({ rain })
-            }
-          ) })
-        ] }),
-        /* @__PURE__ */ jsxs(Group, { def: WRITING_GROUP, children: [
-          sliders(WRITING_SLIDERS),
-          /* @__PURE__ */ jsx(
-            ToggleRow,
-            {
-              label: t4("options.nebbiaCredits"),
-              note: t4("options.nebbiaCreditsHint"),
-              checked: resolved.credits,
-              onChange: (credits) => onTuningChange({ credits })
-            }
-          )
-        ] }),
-        /* @__PURE__ */ jsx(Group, { def: APPEAR_GROUP, foot: t4("options.nebbiaAppearHint"), children: toggles(NEBBIA_APPEAR_STYLES, resolved.appear, NEBBIA_APPEAR_LABEL_KEYS, (appear) => ({ appear })) }),
-        /* @__PURE__ */ jsx(Group, { def: FADE_GROUP, foot: t4("options.nebbiaFadeHint"), children: toggles(NEBBIA_FADE_STYLES, resolved.fade, NEBBIA_FADE_LABEL_KEYS, (fade) => ({ fade })) }),
-        /* @__PURE__ */ jsx(Group, { def: LAYOUT_GROUP, foot: t4("options.nebbiaLayoutsHint"), children: toggles(NEBBIA_LAYOUTS, resolved.layouts, LAYOUT_LABEL_KEYS, (layouts) => ({ layouts })) }),
-        /* @__PURE__ */ jsx(Group, { def: WINDOW_GROUP, children: sliders(aquarium ? AQUA_WINDOW_SLIDERS : WINDOW_SLIDERS) }),
-        /* @__PURE__ */ jsxs(Group, { def: GLASS_GROUP, children: [
-          /* @__PURE__ */ jsx(Row, { label: t4("options.nebbiaGlassStyle"), note: t4("options.nebbiaGlassHint"), children: /* @__PURE__ */ jsx(
-            Segmented,
-            {
-              value: resolved.glass,
-              options: NEBBIA_GLASS.map((glass) => ({ value: glass, label: t4(`options.nebbiaGlass_${glass}`) })),
-              onChange: (glass) => onTuningChange({ glass })
-            }
-          ) }),
-          sliders(GLASS_SLIDERS[resolved.glass])
-        ] }),
-        /* @__PURE__ */ jsx(Group, { def: RENDER_GROUP7, children: /* @__PURE__ */ jsx(
-          LyricRenderQualityRows_default,
-          {
-            value: resolved.render,
-            onChange: (patch) => onTuningChange({ render: { ...resolved.render, ...patch } }),
-            antialias: false
-          }
-        ) })
-      ] });
-    };
-    var NebbiaSettingsPanel_default = NebbiaSettingsPanel;
-  
-    // folia/src/components/visualizer/nebbia/entry.tsx
+    init_settings_panel_stub();
     init_tuning2();
     init_beatEffects();
     init_jsx_runtime_shim();
@@ -134968,8 +130726,8 @@ function __mpStylesBundle() {
         void Promise.resolve().then(() => (init_nebbiaShaderWarmup(), nebbiaShaderWarmup_exports)).then((module) => module.warmNebbiaShaders()).catch((error) => console.warn("[Nebbia] shader warm-up did not load", error));
       },
       // Deliberately unkeyed on the seed: the runtime takes a track change in place (createNebbiaRuntime.ts).
-      render: (props) => /* @__PURE__ */ jsx(VisualizerNebbia2, { ...props, nebbiaTuning: tuning_default5.read(props.visualizerTunings) }),
-      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(NebbiaSettingsPanel_default, { ...props }),
+      render: (props) => /* @__PURE__ */ jsx(VisualizerNebbia2, { ...props, nebbiaTuning: tuning_default4.read(props.visualizerTunings) }),
+      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t: t4 }) => {
         const ai3 = presetIndex(APPEAR_PRESETS, (i4) => APPEAR_PRESETS[i4].appear, tuning.appear);
         const fi3 = presetIndex(FADE_PRESETS, (i4) => FADE_PRESETS[i4].fade, tuning.fade);
@@ -135000,6 +130758,7 @@ function __mpStylesBundle() {
     init_react_shim();
     init_lucide_react();
     init_beatEffects();
+    init_settings_panel_stub();
     init_jsx_runtime_shim();
     var VisualizerDiorama2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerDiorama(), VisualizerDiorama_exports)));
     var entry_default17 = defineVisualizer({
@@ -135059,7 +130818,33 @@ function __mpStylesBundle() {
     // folia/src/components/visualizer/metaphor/tuning.ts
     init_lyricRenderQuality();
     init_tuningDefinition();
-    init_types8();
+  
+    // folia/src/components/visualizer/metaphor/types.ts
+    init_lyricRenderQuality();
+    var METAPHOR_LIMITS = {
+      cutPace: { min: 0.4, max: 2 },
+      cameraMotion: { min: 0, max: 2 },
+      flow: { min: 0, max: 2 },
+      blobs: { min: 0, max: 2 },
+      halftone: { min: 0.5, max: 2.5 },
+      grain: { min: 0, max: 2 }
+    };
+    var METAPHOR_BOOLEAN_KEYS = ["negative", "flip", "keywordColors", "transitions"];
+    var DEFAULT_METAPHOR_TUNING = {
+      render: DEFAULT_LYRIC_RENDER_OVERRIDE,
+      cutPace: 1,
+      cameraMotion: 1,
+      flow: 1,
+      blobs: 1,
+      halftone: 1,
+      grain: 1,
+      negative: true,
+      flip: false,
+      keywordColors: false,
+      transitions: true
+    };
+  
+    // folia/src/components/visualizer/metaphor/tuning.ts
     var normalizeMetaphorTuning = (stored) => {
       const values = stored && typeof stored === "object" ? stored : {};
       const base = DEFAULT_METAPHOR_TUNING;
@@ -135073,7 +130858,7 @@ function __mpStylesBundle() {
       ]));
       return { render: normalizeLyricRenderOverride(values.render), ...numbers, ...switches };
     };
-    var tuning_default6 = defineVisualizerTuning({
+    var tuning_default5 = defineVisualizerTuning({
       mode: "metaphor",
       defaults: DEFAULT_METAPHOR_TUNING,
       // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -135099,7 +130884,7 @@ function __mpStylesBundle() {
     // folia/src/components/visualizer/metaphor/entry.tsx
     init_jsx_runtime_shim();
     var VisualizerMetaphor2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerMetaphor(), VisualizerMetaphor_exports)));
-    var MetaphorSettingsPanel2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_MetaphorSettingsPanel(), MetaphorSettingsPanel_exports)));
+    var MetaphorSettingsPanel = react_shim_default.lazy(() => Promise.resolve().then(() => (init_settings_panel_stub(), settings_panel_stub_exports)));
     var entry_default18 = defineVisualizer({
       mode: "metaphor",
       order: 29.5,
@@ -135130,8 +130915,8 @@ function __mpStylesBundle() {
         }
       ],
       // Deliberately unkeyed on the seed: the runtime takes a track change in place (pixiRuntimeHost.ts).
-      render: (props) => /* @__PURE__ */ jsx(VisualizerMetaphor2, { ...props, metaphorTuning: tuning_default6.read(props.visualizerTunings) }),
-      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(react_shim_default.Suspense, { fallback: null, children: /* @__PURE__ */ jsx(MetaphorSettingsPanel2, { ...props }) }),
+      render: (props) => /* @__PURE__ */ jsx(VisualizerMetaphor2, { ...props, metaphorTuning: tuning_default5.read(props.visualizerTunings) }),
+      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(react_shim_default.Suspense, { fallback: null, children: /* @__PURE__ */ jsx(MetaphorSettingsPanel, { ...props }) }),
       renderQuickControls: ({ tuning, onTuningChange, t: t4 }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx(
           QuickControlToggle,
@@ -135160,7 +130945,6 @@ function __mpStylesBundle() {
     init_types6();
     init_types2();
     init_types7();
-    init_types8();
   
     // folia/src/utils/builtinTheme/generateBuiltinDualTheme.ts
     init_themeColorMath();
@@ -135431,7 +131215,7 @@ function __mpStylesBundle() {
       const tone = BACKGROUND_TONES[palette.tone];
       const lightnessRange = mode === "dark" ? tone.darkLightness : tone.lightLightness;
       const saturationRange = mode === "dark" ? tone.darkSaturation : tone.lightSaturation;
-      const coverWeight = 0.55 + 0.45 * clamp012(palette.baseSaturation / 0.7);
+      const coverWeight = 0.55 + 0.45 * clamp01(palette.baseSaturation / 0.7);
       return hslToHex({
         h: palette.baseHue,
         s: Math.max(MIN_BACKGROUND_SATURATION, between(random, saturationRange) * coverWeight),
@@ -135656,33 +131440,33 @@ function __mpStylesBundle() {
         }
       }
       return (line2) => {
-        const text2 = line2.fullText?.trim() || "";
-        if (!text2) {
+        const text = line2.fullText?.trim() || "";
+        if (!text) {
           return false;
         }
         if (custom) {
-          return custom.test(text2);
+          return custom.test(text);
         }
-        return builtInStaffRegex.test(text2) || STAFF_BY_PREFIX.test(text2);
+        return builtInStaffRegex.test(text) || STAFF_BY_PREFIX.test(text);
       };
     };
     var FILLER_REGEX = /^[^\p{L}\p{N}]+$/u;
     var isFillerLine = (line2) => {
-      const text2 = line2.fullText?.trim() || "";
-      return !text2 || text2.length <= 8 && FILLER_REGEX.test(text2);
+      const text = line2.fullText?.trim() || "";
+      return !text || text.length <= 8 && FILLER_REGEX.test(text);
     };
     var COLON_SHAPED_REGEX = /^[^:：，。！？；…!?]{1,60}[:：]\s*\S/;
     var isColonShaped = (line2) => COLON_SHAPED_REGEX.test(line2.fullText?.trim() || "");
     var isHeaderLike = (line2, meta) => {
-      const text2 = line2.fullText?.trim() || "";
-      if (!text2) {
+      const text = line2.fullText?.trim() || "";
+      if (!text) {
         return true;
       }
-      if (/\s[-–—]\s/.test(text2)) {
+      if (/\s[-–—]\s/.test(text)) {
         return true;
       }
       return Boolean(
-        meta.title && text2.includes(meta.title.trim()) || meta.artist && text2.includes(meta.artist.trim())
+        meta.title && text.includes(meta.title.trim()) || meta.artist && text.includes(meta.artist.trim())
       );
     };
     var detectLeadingStaffBlock = (lines, isStaffLine, options = {}) => {
@@ -135996,7 +131780,6 @@ function __mpStylesBundle() {
     init_types2();
     init_types();
     init_types7();
-    init_types8();
     var FOLIA_STYLE_ENTRIES = {
       classic: entry_default,
       cappella: entry_default2,
