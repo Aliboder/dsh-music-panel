@@ -420,6 +420,7 @@ function FoliaStyleStage(props) {
     cadenzaTuning: tunings.cadenza,
     sonnetTuning: tunings.sonnet,
     monetTuning: tunings.monet,
+    monetPortraitImage: prefs.monetPortraitImage || null,
     machiTuning: tunings.machi,
     lumiereTuning: tunings.lumiere,
     dioramaTuning: tunings.diorama,

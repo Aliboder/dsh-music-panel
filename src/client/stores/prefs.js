@@ -195,6 +195,12 @@ var PREF_DEFAULTS = {
   },
   machiTuning: {
     scene: 'auto',
+    views: {
+      konbini: { azimuth: 0, elevation: 0, zoom: 1, panX: 0, panZ: 0 },
+      station: { azimuth: 0, elevation: 0, zoom: 1, panX: 0, panZ: 0 },
+      kowloon: { azimuth: 0, elevation: 0, zoom: 1, panX: 0, panZ: 0 },
+    },
+    quality: { renderScale: 'global', antialias: 'global', shadows: 'high', reflections: 'high', glow: true, adaptive: true, revision: 2 },
     timeOfDay: 'auto',
     weather: 'auto',
     camera: 'default',
@@ -208,7 +214,9 @@ var PREF_DEFAULTS = {
     focusOffset: 0,
     simulatedBeat: true,
   },
+  monetPortraitImage: null,
   monetTuning: {
+    customDescription: '',
     keywordColoringEnabled: true,
     showDescription: true,
     descriptionVisibility: 'auto',
@@ -519,6 +527,7 @@ function readPrefs() {
   merged.monetTuning = {
     keywordColoringEnabled: storedMonet.keywordColoringEnabled !== false,
     showDescription: storedMonet.showDescription !== false,
+    customDescription: typeof storedMonet.customDescription === 'string' ? storedMonet.customDescription.slice(0, 80) : '',
     descriptionVisibility: monetVisibility('descriptionVisibility'),
     showAudioVisualization: storedMonet.showAudioVisualization !== false,
     audioStyle: storedMonet.audioStyle === 'line' ? 'line' : 'bar',
@@ -723,6 +732,8 @@ function readPrefs() {
     focus: machiChoice('focus', ['center', 'lyrics', 'manual']),
     focusOffset: machiNumber('focusOffset', -10, 10),
     simulatedBeat: storedMachi.simulatedBeat !== false,
+    views: Object.assign({}, machiDefaults.views, storedMachi.views && typeof storedMachi.views === 'object' ? storedMachi.views : {}),
+    quality: Object.assign({}, machiDefaults.quality, storedMachi.quality && typeof storedMachi.quality === 'object' ? storedMachi.quality : {}),
   }
   // Folia sonnet tuning: ranges and switches from its resolve().
   var sonnetDefaults = PREF_DEFAULTS.sonnetTuning

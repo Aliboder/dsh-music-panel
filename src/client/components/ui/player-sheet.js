@@ -194,6 +194,10 @@ function PlayerSheetInner(props) {
   var lookPicker = lookPickerPair[0]
   var setLookPicker = lookPickerPair[1]
 
+  var machiViewScenePair = useState('auto')
+  var machiViewScene = machiViewScenePair[0]
+  var setMachiViewScene = machiViewScenePair[1]
+
   var bodyHPair = useState(0)
   var bodyH = bodyHPair[0]
   var setBodyH = bodyHPair[1]
@@ -1515,18 +1519,13 @@ function PlayerSheetInner(props) {
   }
   /** Folia classic's own tuning controls (settings are DSH rows; values are Folia's). */
   function classicTuningBlock() {
-    var tuning = prefs.classicTuning || {}
+    var tuning = Object.assign({ enableWordRotation: true, breathingFloatMultiplier: 1, useLegacyLayout: false, wordSpacing: 0.7, avoidOverlap: false }, prefs.classicTuning || {})
     function range(key, min, max, step) {
       var value = Number(tuning[key])
-      if (!isFinite(value)) value = 0
+      if (!isFinite(value)) value = min
       return h('input', {
-        type: 'range',
-        className: 'mp-range',
-        min: String(min),
-        max: String(max),
-        step: String(step),
-        value: String(value),
-        'aria-label': t(key === 'breathingFloatMultiplier' ? 'settings.classicBreathing' : 'settings.classicWordSpacing'),
+        type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
+        value: String(value), 'aria-label': t(key === 'breathingFloatMultiplier' ? 'settings.classicBreathing' : 'settings.classicWordSpacing'),
         onChange: function (event) {
           var next = Object.assign({}, tuning)
           next[key] = Number(event.target.value)
@@ -1534,22 +1533,27 @@ function PlayerSheetInner(props) {
         },
       })
     }
-    return mpSection(
-      t('settings.classicTuning'),
-      h(
-        'div',
-        null,
-        mpPanelRow(t('settings.classicWordRotation'), h(Switch, {
-          value: tuning.enableWordRotation !== false,
-          label: t('settings.classicWordRotation'),
-          onChange: function (value) {
-            setPrefs({ classicTuning: Object.assign({}, tuning, { enableWordRotation: value }) })
-          },
-        })),
-        mpPanelRow(t('settings.classicBreathing'), range('breathingFloatMultiplier', 0, 2, 0.1)),
-        mpPanelRow(t('settings.classicWordSpacing'), range('wordSpacing', 0, 2, 0.1)),
-      ),
-    )
+    var adaptive = tuning.useLegacyLayout !== true
+    return mpSection(t('settings.classicTuning'), h('div', null,
+      mpPanelRow(t('settings.classicWordRotation'), h(Switch, {
+        value: tuning.enableWordRotation !== false,
+        label: t('settings.classicWordRotation'),
+        onChange: function (value) { setPrefs({ classicTuning: Object.assign({}, tuning, { enableWordRotation: value }) }) },
+      })),
+      mpPanelRow(t('settings.classicLegacyLayout'), segmented([
+        { value: 'adaptive', label: t('settings.classicLegacyOff') },
+        { value: 'legacy', label: t('settings.classicLegacyOn') },
+      ], adaptive ? 'adaptive' : 'legacy', function (value) {
+        setPrefs({ classicTuning: Object.assign({}, tuning, { useLegacyLayout: value === 'legacy' }) })
+      })),
+      mpPanelRow(t('settings.classicBreathing'), range('breathingFloatMultiplier', 0, 2, 0.05)),
+      adaptive ? mpPanelRow(t('settings.classicWordSpacing'), range('wordSpacing', 0, 2, 0.05)) : null,
+      adaptive ? mpPanelRow(t('settings.partitaAvoidOverlap'), h(Switch, {
+        value: tuning.avoidOverlap === true,
+        label: t('settings.partitaAvoidOverlap'),
+        onChange: function (value) { setPrefs({ classicTuning: Object.assign({}, tuning, { avoidOverlap: value }) }) },
+      })) : null,
+    ))
   }
   /** Folia tilt's tuning: two probabilities plus its colour scheme. */
   function tiltTuningBlock() {
@@ -1572,10 +1576,10 @@ function PlayerSheetInner(props) {
         mpPanelRow(t('settings.tiltStyle'), probability('tiltStyleProbability', 'settings.tiltStyle')),
         mpPanelRow(t('settings.tiltColorScheme'), segmented(
           [
-            { value: 'default', label: t('settings.optDefault') },
-            { value: 'swap', label: t('settings.optSwap') },
-            { value: 'accentAll', label: t('settings.optAccent') },
-            { value: 'primaryAll', label: t('settings.optPrimary') },
+            { value: 'default', label: t('settings.tiltColorDefault') },
+            { value: 'swap', label: t('settings.tiltColorSwap') },
+            { value: 'accentAll', label: t('settings.tiltColorAccent') },
+            { value: 'primaryAll', label: t('settings.tiltColorPrimary') },
           ],
           ['default', 'swap', 'accentAll', 'primaryAll'].indexOf(tuning.colorScheme) >= 0 ? tuning.colorScheme : 'default',
           function (value) { setPrefs({ tiltTuning: Object.assign({}, tuning, { colorScheme: value }) }) },
@@ -1590,7 +1594,7 @@ function PlayerSheetInner(props) {
       var value = Number(tuning[key])
       if (!isFinite(value)) value = 0
       return h('input', {
-        type: 'range', className: 'mp-range', min: '0', max: '180', step: '1',
+        type: 'range', className: 'mp-range', min: '0', max: '180', step: '5',
         value: String(value), 'aria-label': t(label),
         onChange: function (event) {
           setPrefs({ partitaTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) })
@@ -1761,54 +1765,130 @@ function PlayerSheetInner(props) {
   }
   /** Folia monet tuning: description, audio strip, portrait and mirror. */
   function monetTuningBlock() {
-    var tuning = prefs.monetTuning || {}
+    var tuning = Object.assign({ customDescription: '', descriptionVisibility: 'auto', portraitHangerVisibility: 'auto' }, prefs.monetTuning || {})
+    function setTuning(patch) { setPrefs({ monetTuning: Object.assign({}, tuning, patch) }) }
     function num(label, key, min, max, step) {
       var value = Number(tuning[key])
       if (!isFinite(value)) value = min
       return mpPanelRow(t(label), h('input', {
         type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
         value: String(value), 'aria-label': t(label),
-        onChange: function (event) { setPrefs({ monetTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
+        onChange: function (event) { setTuning({ [key]: Number(event.target.value) }) },
       }))
     }
     function sw(label, key) {
-      return mpPanelRow(t(label), h(Switch, { value: tuning[key] === true, label: t(label), onChange: function (next) { setPrefs({ monetTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
+      return mpPanelRow(t(label), h(Switch, { value: tuning[key] === true, label: t(label), onChange: function (next) { setTuning({ [key]: next }) } }))
+    }
+    function visibility(key, label) {
+      return mpPanelRow(t(label), segmented([
+        { value: 'auto', label: t('settings.monetVisibilityAuto') },
+        { value: 'always', label: t('settings.monetVisibilityAlways') },
+        { value: 'hidden', label: t('settings.monetVisibilityHidden') },
+      ], tuning[key] === 'always' || tuning[key] === 'hidden' ? tuning[key] : 'auto', function (value) { setTuning({ [key]: value }) }))
+    }
+    function uploadPortrait() {
+      var input = document.createElement('input')
+      input.type = 'file'; input.accept = 'image/*'; input.style.display = 'none'
+      input.onchange = function () {
+        var file = input.files && input.files[0]
+        if (file) {
+          var reader = new FileReader()
+          reader.onload = function () {
+            setPrefs({ monetPortraitImage: { id: 'monet-portrait', name: file.name, url: String(reader.result || '') } })
+            setTuning({ portraitSource: 'custom' })
+          }
+          reader.readAsDataURL(file)
+        }
+        input.remove()
+      }
+      document.body.appendChild(input); input.click()
     }
     return mpSection(t('settings.monetTuning'), h('div', null,
-      sw('settings.monetKeyword', 'keywordColoringEnabled'),
-      sw('settings.monetDescription', 'showDescription'),
-      sw('settings.monetAudio', 'showAudioVisualization'),
-      mpPanelRow(t('settings.monetAudioStyle'), segmented([{ value: 'bar', label: t('settings.optBar') }, { value: 'line', label: t('settings.optLine') }], tuning.audioStyle === 'line' ? 'line' : 'bar', function (value) { setPrefs({ monetTuning: Object.assign({}, tuning, { audioStyle: value }) }) })),
-      num('settings.monetFontScale', 'fontScale', 0.7, 1.5, 0.01),
-      mpPanelRow(t('settings.monetPortrait'), segmented([{ value: 'cover', label: t('settings.optCover') }, { value: 'none', label: t('settings.optNone') }], tuning.portraitSource === 'none' ? 'none' : 'cover', function (value) { setPrefs({ monetTuning: Object.assign({}, tuning, { portraitSource: value }) }) })),
-      mpPanelRow(t('settings.monetPortraitStyle'), segmented([{ value: 'square', label: t('settings.optSquare') }, { value: 'rectangular', label: t('settings.optRect') }], tuning.portraitStyle === 'rectangular' ? 'rectangular' : 'square', function (value) { setPrefs({ monetTuning: Object.assign({}, tuning, { portraitStyle: value }) }) })),
-      num('settings.monetPortraitOffset', 'portraitOffsetX', -150, 0, 1),
-      sw('settings.monetHanger', 'showPortraitDragHanger'),
+      num('settings.monetFontScale', 'fontScale', 0.7, 1.5, 0.05),
       sw('settings.monetMirror', 'mirrorLayout'),
+      sw('settings.monetKeyword', 'keywordColoringEnabled'),
+      visibility('descriptionVisibility', 'settings.monetDescription'),
+      mpPanelRow(t('settings.monetCustomDescription'), h(KitInput, {
+        type: 'text',
+        value: String(tuning.customDescription || ''),
+        placeholder: t('settings.monetCustomDescriptionPlaceholder'),
+        label: t('settings.monetCustomDescription'),
+        onChange: function (value) { setTuning({ customDescription: String(value).slice(0, 80) }) },
+      })),
+      mpPanelRow(t('settings.monetAudio'), h(Switch, { value: tuning.showAudioVisualization === true, label: t('settings.monetAudio'), onChange: function (value) { setTuning({ showAudioVisualization: value }) } })),
+      mpPanelRow(t('settings.monetAudioStyle'), segmented([{ value: 'bar', label: t('settings.optBar') }, { value: 'line', label: t('settings.optLine') }], tuning.audioStyle === 'line' ? 'line' : 'bar', function (value) { setTuning({ audioStyle: value }) })),
+      mpPanelRow(t('settings.monetPortrait'), segmented([
+        { value: 'cover', label: t('settings.optCover') },
+        { value: 'custom', label: t('settings.monetPortraitCustom') },
+        { value: 'none', label: t('settings.optNone') },
+      ], tuning.portraitSource === 'custom' || tuning.portraitSource === 'none' ? tuning.portraitSource : 'cover', function (value) { setTuning({ portraitSource: value }) })),
+      mpPanelRow(t('settings.monetUploadPortrait'), h('div', { style: { display: 'flex', gap: '6px' } },
+        cardButton(t('settings.monetUploadPortrait'), uploadPortrait),
+        prefs.monetPortraitImage ? cardButton(t('settings.monetClearPortrait'), function () { setPrefs({ monetPortraitImage: null }); setTuning({ portraitSource: 'cover' }) }) : null,
+      )),
+      mpPanelRow(t('settings.monetPortraitStyle'), segmented([{ value: 'square', label: t('settings.optSquare') }, { value: 'rectangular', label: t('settings.optRect') }], tuning.portraitStyle === 'rectangular' ? 'rectangular' : 'square', function (value) { setTuning({ portraitStyle: value }) })),
+      num('settings.monetPortraitOffset', 'portraitOffsetX', -150, 0, 1),
+      visibility('portraitHangerVisibility', 'settings.monetHanger'),
     ))
   }
-  /** Folia machi tuning: scene, time, weather, camera and lens. */
+  /** Folia machi tuning: scene, view, lens and quality. */
   function machiTuningBlock() {
-    var tuning = prefs.machiTuning || {}
+    var defaults = {
+      scene: 'auto', timeOfDay: 'auto', weather: 'auto', camera: 'default',
+      views: { konbini: {}, station: {}, kowloon: {} },
+      motion: false, motionSpeed: 1, aperture: 8, dof: 1, dofRange: 1, tiltShift: 0.3,
+      focus: 'center', focusOffset: 0, simulatedBeat: true,
+      quality: { renderScale: 'global', antialias: 'global', shadows: 'high', reflections: 'high', glow: true, adaptive: true },
+    }
+    var tuning = Object.assign({}, defaults, prefs.machiTuning || {})
+    var views = Object.assign({}, defaults.views, tuning.views || {})
+    var quality = Object.assign({}, defaults.quality, tuning.quality || {})
+    var viewScene = machiViewScene === 'auto' ? (tuning.scene === 'auto' ? 'konbini' : tuning.scene) : machiViewScene
+    var view = Object.assign({ azimuth: 0, elevation: 0, zoom: 1, panX: 0, panZ: 0 }, views[viewScene] || {})
+    function setTuning(patch) { setPrefs({ machiTuning: Object.assign({}, tuning, patch) }) }
+    function setView(key, value) {
+      var next = Object.assign({}, views)
+      next[viewScene] = Object.assign({}, view, { [key]: value })
+      setTuning({ views: next, camera: 'custom' })
+    }
+    function setQuality(patch) { setTuning({ quality: Object.assign({}, quality, patch) }) }
     function num(label, key, min, max, step) {
       var value = Number(tuning[key])
-      if (!isFinite(value)) value = min
+      if (!isFinite(value)) value = defaults[key]
       return mpPanelRow(t(label), h('input', {
         type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
         value: String(value), 'aria-label': t(label),
-        onChange: function (event) { setPrefs({ machiTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
+        onChange: function (event) { setTuning({ [key]: Number(event.target.value) }) },
+      }))
+    }
+    function viewNum(label, key, min, max, step) {
+      return mpPanelRow(t(label), h('input', {
+        type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
+        value: String(Number(view[key]) || 0), 'aria-label': t(label),
+        onChange: function (event) { setView(key, Number(event.target.value)) },
       }))
     }
     function choice(label, key, options) {
       var current = options.some(function (item) { return item.value === tuning[key] }) ? tuning[key] : options[0].value
-      return mpPanelRow(t(label), segmented(options, current, function (value) { setPrefs({ machiTuning: Object.assign({}, tuning, { [key]: value }) }) }))
+      return mpPanelRow(t(label), segmented(options, current, function (value) { setTuning({ [key]: value }) }))
+    }
+    function qualityChoice(label, key, options) {
+      var current = options.some(function (item) { return item.value === quality[key] }) ? quality[key] : options[0].value
+      return mpPanelRow(t(label), segmented(options, current, function (value) { setQuality({ [key]: value }) }))
     }
     return mpSection(t('settings.machiTuning'), h('div', null,
-      choice('settings.machiScene', 'scene', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'konbini', label: t('settings.optKonbini') }, { value: 'station', label: t('settings.optStation') }, { value: 'kowloon', label: t('settings.optKowloon') }]),
+      choice('settings.machiScene', 'scene', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'konbini', label: t('settings.machiSceneKonbini') }, { value: 'station', label: t('settings.machiSceneStation') }, { value: 'kowloon', label: t('settings.machiSceneKowloon') }]),
       choice('settings.machiTime', 'timeOfDay', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'day', label: t('settings.optDay') }, { value: 'dusk', label: t('settings.optDusk') }, { value: 'night', label: t('settings.optNight') }]),
-      choice('settings.machiWeather', 'weather', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'clear', label: t('settings.optClear') }, { value: 'rain', label: t('settings.optRain') }, { value: 'snow', label: t('settings.optSnow') }, { value: 'fog', label: t('settings.optFog') }]),
+      choice('settings.machiWeather', 'weather', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'clear', label: t('settings.optClear') }, { value: 'rain', label: t('settings.optRain') }, { value: 'snow', label: t('settings.optSnow') }, { value: 'fog', label: t('settings.machiWeatherFog') }]),
       choice('settings.machiCamera', 'camera', [{ value: 'default', label: t('settings.optDefault') }, { value: 'custom', label: t('settings.optCustom') }]),
-      mpPanelRow(t('settings.machiMotion'), h(Switch, { value: tuning.motion === true, label: t('settings.machiMotion'), onChange: function (value) { setPrefs({ machiTuning: Object.assign({}, tuning, { motion: value }) }) } })),
+      mpPanelRow(t('settings.machiViewScene'), segmented([{ value: 'auto', label: t('settings.optAuto') }, { value: 'konbini', label: t('settings.machiSceneKonbini') }, { value: 'station', label: t('settings.machiSceneStation') }, { value: 'kowloon', label: t('settings.machiSceneKowloon') }], machiViewScene, setMachiViewScene)),
+      viewNum('settings.machiViewAzimuth', 'azimuth', -75, 75, 1),
+      viewNum('settings.machiViewElevation', 'elevation', -12, 40, 1),
+      viewNum('settings.machiViewZoom', 'zoom', 0.5, 2.8, 0.05),
+      viewNum('settings.machiViewPanX', 'panX', -5, 5, 0.1),
+      viewNum('settings.machiViewPanZ', 'panZ', -5, 5, 0.1),
+      mpPanelRow(t('settings.machiViewReset'), cardButton(t('settings.machiViewReset'), function () { setView('azimuth', 0); setView('elevation', 0); setView('zoom', 1); setView('panX', 0); setView('panZ', 0); })),
+      mpPanelRow(t('settings.machiMotion'), h(Switch, { value: tuning.motion === true, label: t('settings.machiMotion'), onChange: function (value) { setTuning({ motion: value }) } })),
       num('settings.machiMotionSpeed', 'motionSpeed', 0.25, 3, 0.05),
       num('settings.machiAperture', 'aperture', 1.4, 16, 0.1),
       num('settings.machiDof', 'dof', 0, 2, 0.05),
@@ -1816,9 +1896,28 @@ function PlayerSheetInner(props) {
       num('settings.machiTilt', 'tiltShift', 0, 1, 0.01),
       choice('settings.machiFocus', 'focus', [{ value: 'center', label: t('settings.optCenter') }, { value: 'lyrics', label: t('settings.optLyrics') }, { value: 'manual', label: t('settings.optManual') }]),
       num('settings.machiFocusOffset', 'focusOffset', -10, 10, 0.1),
-      mpPanelRow(t('settings.machiBeat'), h(Switch, { value: tuning.simulatedBeat !== false, label: t('settings.machiBeat'), onChange: function (value) { setPrefs({ machiTuning: Object.assign({}, tuning, { simulatedBeat: value }) }) } })),
+      mpPanelRow(t('settings.machiBeat'), h(Switch, { value: tuning.simulatedBeat !== false, label: t('settings.machiBeat'), onChange: function (value) { setTuning({ simulatedBeat: value }) } })),
+      mpPanelRow(t('settings.machiQuality'), segmented([
+        { value: 'high', label: t('settings.machiQualityHigh') },
+        { value: 'balanced', label: t('settings.machiQualityBalanced') },
+        { value: 'low', label: t('settings.machiQualityLow') },
+      ], quality.preset || 'high', function (value) {
+        var presets = {
+          high: { renderScale: 'global', antialias: 'global', shadows: 'high', reflections: 'high', glow: true },
+          balanced: { renderScale: 'global', antialias: 'fxaa', shadows: 'low', reflections: 'low', glow: true },
+          low: { renderScale: 0.75, antialias: 'off', shadows: 'off', reflections: 'off', glow: false },
+        }
+        setQuality(Object.assign({}, presets[value] || presets.high, { preset: value }))
+      })),
+      qualityChoice('settings.machiRenderScale', 'renderScale', [{ value: 'global', label: t('settings.followGlobal') }, { value: 1, label: '1×' }, { value: 0.75, label: '0.75×' }, { value: 0.5, label: '0.5×' }]),
+      qualityChoice('settings.machiAntialias', 'antialias', [{ value: 'global', label: t('settings.followGlobal') }, { value: 'off', label: t('settings.optOff') }, { value: 'fxaa', label: t('settings.machiAntialiasFxaa') }, { value: 'smaa', label: t('settings.machiAntialiasSmaa') }, { value: 'ssaa', label: t('settings.machiAntialiasSsaa') }]),
+      qualityChoice('settings.machiShadows', 'shadows', [{ value: 'high', label: t('settings.levelHigh') }, { value: 'low', label: t('settings.levelLow') }, { value: 'off', label: t('settings.optOff') }]),
+      qualityChoice('settings.machiReflections', 'reflections', [{ value: 'high', label: t('settings.levelHigh') }, { value: 'low', label: t('settings.levelLow') }, { value: 'off', label: t('settings.optOff') }]),
+      mpPanelRow(t('settings.machiGlow'), h(Switch, { value: quality.glow !== false, label: t('settings.machiGlow'), onChange: function (value) { setQuality({ glow: value }) } })),
+      mpPanelRow(t('settings.machiAdaptive'), h(Switch, { value: quality.adaptive !== false, label: t('settings.machiAdaptive'), onChange: function (value) { setQuality({ adaptive: value }) } })),
     ))
   }
+
   /** Folia lumiere tuning: light field, effects and switches. */
   function lumiereTuningBlock() {
     var tuning = prefs.lumiereTuning || {}
@@ -1860,29 +1959,71 @@ function PlayerSheetInner(props) {
       mpPanelRow(t('settings.lumiereTuning'), segmented([{ value: 'full', label: t('settings.lumiereFull') }, { value: 'balanced', label: t('settings.optBalanced') }, { value: 'low', label: t('settings.optLow') }], ['full', 'balanced', 'low'].indexOf(tuning.renderQuality) >= 0 ? tuning.renderQuality : 'full', function (value) { setPrefs({ lumiereTuning: Object.assign({}, tuning, { renderQuality: value }) }) })),
     ))
   }
-  /** Folia pendolo tuning: arc geometry, tick response and tilt. */
+  /** Folia pendolo tuning: geometry, camera, decor and presets. */
   function pendoloTuningBlock() {
-    var tuning = prefs.pendoloTuning || {}
+    var defaults = (typeof FOLIA_STYLES !== 'undefined' && FOLIA_STYLES && FOLIA_STYLES.DEFAULT_PENDOLO_TUNING) || {
+      arcRadius: 0.42, arcAngleDeg: 100, wheelCenterX: 0, wheelCenterY: 0.5, tickSnappiness: 2,
+      activeScale: 1.25, showGearDecor: 'subtle', showCenterGradient: true, showCoverOnWatchFace: false,
+      enableLineGlow: false, mirrorLayout: false, tiltDeg: 0, tiltAxisDeg: 0, parallaxDepth: 1,
+      hubView: false, hubViewHeight: 1.4, hubViewBack: 1.2,
+    }
+    var tuning = Object.assign({}, defaults, prefs.pendoloTuning || {})
+    function setTuning(patch) { setPrefs({ pendoloTuning: Object.assign({}, tuning, patch) }) }
     function num(label, key, min, max, step) {
       var value = Number(tuning[key])
-      if (!isFinite(value)) value = min
+      if (!isFinite(value)) value = defaults[key]
       return mpPanelRow(t(label), h('input', {
         type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
         value: String(value), 'aria-label': t(label),
-        onChange: function (event) { setPrefs({ pendoloTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
+        onChange: function (event) { setTuning({ [key]: Number(event.target.value) }) },
       }))
     }
+    function sw(label, key) {
+      return mpPanelRow(t(label), h(Switch, {
+        value: tuning[key] === true,
+        label: t(label),
+        onChange: function (next) { setTuning({ [key]: next }) },
+      }))
+    }
+    var presets = {
+      default: {},
+      p1: { arcRadius: 0.5, wheelCenterX: 0.3, tickSnappiness: 1.8, tiltDeg: 40, tiltAxisDeg: -10, parallaxDepth: 2 },
+      p2: { arcRadius: 0.5, wheelCenterX: 0.3, tiltDeg: -53, tiltAxisDeg: 66, parallaxDepth: 1.65 },
+      p3: { hubView: true, hubViewHeight: 1.4, hubViewBack: 1.2, parallaxDepth: 1 },
+    }
+    var presetActions = h('div', { style: { display: 'flex', gap: '4px' } },
+      cardButton(t('settings.pendoloPresetDefault'), function () { setTuning(Object.assign({}, defaults, { mirrorLayout: tuning.mirrorLayout })) }),
+      cardButton(t('settings.pendoloPreset1'), function () { setTuning(Object.assign({}, defaults, { mirrorLayout: tuning.mirrorLayout }, presets.p1)) }),
+      cardButton(t('settings.pendoloPreset2'), function () { setTuning(Object.assign({}, defaults, { mirrorLayout: tuning.mirrorLayout }, presets.p2)) }),
+      cardButton(t('settings.pendoloPreset3'), function () { setTuning(Object.assign({}, defaults, { mirrorLayout: tuning.mirrorLayout }, presets.p3)) }),
+    )
     return mpSection(t('settings.pendoloTuning'), h('div', null,
-      num('settings.pendoloArcRadius', 'arcRadius', 0.2, 0.6, 0.01),
-      num('settings.pendoloArcAngle', 'arcAngleDeg', 30, 180, 1),
-      num('settings.pendoloCenterX', 'wheelCenterX', -0.5, 0.5, 0.01),
-      num('settings.pendoloCenterY', 'wheelCenterY', 0, 1, 0.01),
-      num('settings.pendoloSnappiness', 'tickSnappiness', 0.5, 4, 0.05),
-      num('settings.pendoloActiveScale', 'activeScale', 0.8, 1.6, 0.01),
-      num('settings.pendoloTilt', 'tiltDeg', -45, 45, 1),
+      mpPanelRow(t(tuning.mirrorLayout ? 'settings.pendoloMirror' : 'settings.pendoloMirror'), h(Switch, { value: tuning.mirrorLayout === true, label: t('settings.pendoloMirror'), onChange: function (value) { setTuning({ mirrorLayout: value }) } })),
+      num(tuning.mirrorLayout ? 'settings.pendoloCenterXMirrored' : 'settings.pendoloCenterX', 'wheelCenterX', -0.2, 0.4, 0.01),
+      num('settings.pendoloArcRadius', 'arcRadius', 0.25, 0.8, 0.01),
+      num('settings.pendoloArcAngle', 'arcAngleDeg', 40, 160, 5),
+      mpPanelRow(t('settings.pendoloHubView'), h(Switch, { value: tuning.hubView === true, label: t('settings.pendoloHubView'), onChange: function (value) { setTuning({ hubView: value }) } })),
+      tuning.hubView === true
+        ? h('div', null,
+            num('settings.pendoloHubHeight', 'hubViewHeight', 0.4, 3, 0.05),
+            num('settings.pendoloHubBack', 'hubViewBack', 0.2, 3, 0.05),
+          )
+        : h('div', null,
+            num('settings.pendoloTilt', 'tiltDeg', -70, 70, 1),
+            num('settings.pendoloTiltAxis', 'tiltAxisDeg', -90, 90, 1),
+          ),
       num('settings.pendoloParallax', 'parallaxDepth', 0, 2, 0.05),
-      mpPanelRow(t('settings.pendoloMirror'), h(Switch, { value: tuning.mirrorLayout === true, label: t('settings.pendoloMirror'), onChange: function (value) { setPrefs({ pendoloTuning: Object.assign({}, tuning, { mirrorLayout: value }) }) } })),
-    ))
+      num('settings.pendoloSnappiness', 'tickSnappiness', 0.5, 2, 0.1),
+      num('settings.pendoloActiveScale', 'activeScale', 1, 1.6, 0.05),
+      mpPanelRow(t('settings.pendoloGearDecor'), segmented([
+        { value: 'none', label: t('settings.decorNone') },
+        { value: 'subtle', label: t('settings.decorSubtle') },
+        { value: 'full', label: t('settings.decorFull') },
+      ], tuning.showGearDecor, function (value) { setTuning({ showGearDecor: value }) })),
+      sw('settings.pendoloCenterGradient', 'showCenterGradient'),
+      sw('settings.pendoloCoverOnFace', 'showCoverOnWatchFace'),
+      sw('settings.pendoloLineGlow', 'enableLineGlow'),
+    ), presetActions)
   }
   /** Folia diorama tuning: camera, particles and follow-singing effects. */
   function dioramaTuningBlock() {
