@@ -124,17 +124,38 @@ async function peekFirstChunk(body) {
 async function writeUpstreamBody(res, upstream, firstChunk, reader, onStop) {
   // A Buffer is a Uint8Array, but writing one through a plain Node response is fine while a
   // fake/test sink stringifies it differently. Hand over a plain view either way.
-  const writeChunk = (chunk) => {
-    res.write(Buffer.isBuffer(chunk)
-      ? new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength)
-      : chunk)
+  const writeChunk = (chunk) => res.write(Buffer.isBuffer(chunk)
+    ? new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength)
+    : chunk)
+  // `res.write` returning false is the consumer's backpressure signal (the browser's
+  // media buffer is full). A podcast file is tens of megabytes, so ignoring it lets the
+  // upstream download run far ahead into the Node response queue. The socket then holds
+  // most of the file and playback can sit silent until the queue drains. Stop reading
+  // upstream until the response drains.
+  const awaitDrain = () => new Promise((resolve) => {
+    if (typeof res.once !== 'function') { resolve(); return }
+    let settled = false
+    const done = () => {
+      if (settled) return
+      settled = true
+      res.removeListener('drain', done)
+      res.removeListener('close', done)
+      res.removeListener('error', done)
+      resolve()
+    }
+    res.once('drain', done)
+    res.once('close', done)
+    res.once('error', done)
+  })
+  const write = async (chunk) => {
+    if (writeChunk(chunk) === false) await awaitDrain()
   }
   if (firstChunk !== null && firstChunk.length > 0) {
     if (res.writableEnded || res.destroyed) {
       if (reader !== null) reader.cancel().catch(() => {})
       return
     }
-    writeChunk(firstChunk)
+    await write(firstChunk)
   }
   if (reader !== null) {
     while (true) {
@@ -145,7 +166,7 @@ async function writeUpstreamBody(res, upstream, firstChunk, reader, onStop) {
         reader.cancel().catch(() => {})
         return
       }
-      writeChunk(next.value)
+      await write(next.value)
     }
   }
   if (upstream.body === null) return
@@ -154,7 +175,7 @@ async function writeUpstreamBody(res, upstream, firstChunk, reader, onStop) {
       if (typeof onStop === 'function') onStop()
       break
     }
-    res.write(chunk)
+    await write(chunk)
   }
 }
 
