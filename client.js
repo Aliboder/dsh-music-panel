@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "94efa11f7b8e"
+    var CLIENT_BUILD = "071570261867"
 
     // ── src/client/app/runtime.js
     /**
@@ -9571,6 +9571,22 @@ window.__ModuleLoader__.load({
         'p3.account': '账号',
         'p3.discover': '推荐',
         'p3.cloud': '云盘',
+        'p3.podcasts': '播客',
+        'p3.podcastSearch': '搜索播客',
+        'p3.podcastSearchPlaceholder': '搜索播客或电台',
+        'p3.podcastAll': '全部播客',
+        'p3.podcastEmpty': '没有找到播客',
+        'p3.podcastEmptyHint': '换一个关键词试试。',
+        'p3.podcastBack': '返回播客',
+        'p3.podcastPrograms': '节目',
+        'p3.podcastProgramCount': '{n} 个节目',
+        'p3.podcastNoPrograms': '这个播客还没有节目。',
+        'p3.podcastPlay': '播放节目',
+        'p3.podcastPlayFailed': '这个节目没有可播放的音频。',
+        'p3.podcastPaid': '付费',
+        'p3.podcastFree': '免费',
+        'p3.podcastPaidHint': '付费节目，能否完整播放取决于当前账号权限。',
+        'p3.podcastExit': '返回音乐',
         'p3.personalFm': '私人 FM',
         'p3.fmEmpty': '私人 FM 暂时没有歌曲',
         'p3.discoverEmpty': '暂无推荐',
@@ -10825,6 +10841,22 @@ window.__ModuleLoader__.load({
         'p3.account': 'Account',
         'p3.discover': 'Discover',
         'p3.cloud': 'Cloud',
+        'p3.podcasts': 'Podcasts',
+        'p3.podcastSearch': 'Search podcasts',
+        'p3.podcastSearchPlaceholder': 'Search podcasts or radio',
+        'p3.podcastAll': 'All podcasts',
+        'p3.podcastEmpty': 'No podcasts found',
+        'p3.podcastEmptyHint': 'Try another keyword.',
+        'p3.podcastBack': 'Back to podcasts',
+        'p3.podcastPrograms': 'Programmes',
+        'p3.podcastProgramCount': '{n} programmes',
+        'p3.podcastNoPrograms': 'This podcast has no programmes yet.',
+        'p3.podcastPlay': 'Play programme',
+        'p3.podcastPlayFailed': 'This programme has no playable audio.',
+        'p3.podcastPaid': 'Paid',
+        'p3.podcastFree': 'Free',
+        'p3.podcastPaidHint': 'Paid programme; full playback depends on the account permissions.',
+        'p3.podcastExit': 'Back to music',
         'p3.personalFm': 'Personal FM',
         'p3.fmEmpty': 'Personal FM has no tracks right now',
         'p3.discoverEmpty': 'Nothing to discover yet',
@@ -12376,8 +12408,13 @@ window.__ModuleLoader__.load({
       var listeners = new Map()
 
       /** The identity of a song, the same key the Host's lyric record uses. */
+      function isPodcastTrack(track) {
+        return Boolean(track && typeof track === 'object' && (track.kind === 'podcast' || track.podcastProgramId))
+      }
+
       function keyOf(track) {
         if (track === null || typeof track !== 'object') return ''
+        if (isPodcastTrack(track)) return 'podcast:' + String(track.podcastProgramId || track.path || '')
         if (track.onlineProvider) {
           return 'online:' + String(track.onlineProvider) + ':' + String(track.onlineId || '')
         }
@@ -12551,6 +12588,7 @@ window.__ModuleLoader__.load({
       function load(track) {
         var key = keyOf(track)
         if (key === '') return Promise.resolve(emptyResult(''))
+        if (isPodcastTrack(track)) return Promise.resolve(emptyResult(key))
         var hit = cache.get(key)
         if (hit !== undefined) return Promise.resolve(hit)
         var running = inflight.get(key)
@@ -12579,7 +12617,7 @@ window.__ModuleLoader__.load({
         if (!Array.isArray(tracks)) return
         for (var index = 0; index < tracks.length; index += 1) {
           var track = tracks[index]
-          if (!track || !track.onlineProvider) continue
+          if (!track || isPodcastTrack(track) || !track.onlineProvider) continue
           load(track).catch(function () {})
         }
       }
@@ -12591,6 +12629,7 @@ window.__ModuleLoader__.load({
        * alone, for word timing or nothing.
        */
       async function upgrade(track, base, options) {
+        if (isPodcastTrack(track)) return null
         var key = keyOf(track)
         var provider = String(track.onlineProvider || '')
         var wanted = lyricPrefs()
@@ -184512,7 +184551,7 @@ window.__ModuleLoader__.load({
       'getGainState',
     ]
     /** The snapshot fields this bundle reads; an older engine's state has no such keys. */
-    var PLAYER_REQUIRED_STATE = ['gainAppliedDb', 'gainEstimated', 'gainAvailable', 'gainTags', 'quality', 'qualityRequested', 'qualitySource']
+    var PLAYER_REQUIRED_STATE = ['gainAppliedDb', 'gainEstimated', 'gainAvailable', 'gainTags', 'quality', 'qualityRequested', 'qualitySource', 'podcastMode']
 
     /** True when an engine object serves every method and state field this bundle reads. */
     function playerApiComplete(player) {
@@ -184645,6 +184684,8 @@ window.__ModuleLoader__.load({
       /** What the balance asked for this play (null until it set one), and whether it already moved once. */
       var balanceMoved = false
       var balanceAppliedDb = null
+    /** The normal song queue to restore after an independent podcast queue. */
+    var savedPodcastPlayback = null
 
     var prefetchedProfilePath = ''
     var profileToken = 0
@@ -184695,6 +184736,8 @@ window.__ModuleLoader__.load({
         /** The preference this load asked for; changing the preference does not rewrite it. */
         qualityRequested: 'standard',
         qualitySource: '',
+        /** True while the queue is a podcast queue, not the listener's music queue. */
+        podcastMode: false,
       }
 
       // ── resume + listening statistics ───────────────────────────────────
@@ -184734,7 +184777,7 @@ window.__ModuleLoader__.load({
        * request for local tracks and platforms without reports.
        */
       function reportProviderPlayback(item) {
-        if (item === null || item === undefined || session.reported === true) return
+        if (item === null || item === undefined || item.kind === 'podcast' || session.reported === true) return
         if (session.preview === true) return
         if (session.seconds < 30) return
         if (readPrefs().playbackReports !== true) return
@@ -184764,7 +184807,7 @@ window.__ModuleLoader__.load({
        * decision (preview / half song / limit) belongs to the Host.
        */
       function reportPlayed(item) {
-        if (item === null || item === undefined) return
+        if (item === null || item === undefined || item.kind === 'podcast') return
         if (!item.onlineProvider || !item.onlineId) return
         var settings = readPrefs()
         if (settings.onlineCacheEnabled !== true) return
@@ -187526,6 +187569,12 @@ window.__ModuleLoader__.load({
         },
         playList: function (list, at) {
           if (!list || list.length === 0) return
+          // A normal song selection ends podcast mode; the saved music queue is no longer
+          // the thing to restore, because the listener has chosen a new song queue.
+          if (state.podcastMode === true) {
+            savedPodcastPlayback = null
+            state = Object.assign({}, state, { podcastMode: false })
+          }
           var base = list.slice()
           if (state.playMode === 'random') {
             // 随机模式里开新队列：点的那首钉在随机表第一位，其余随机。
@@ -187536,6 +187585,35 @@ window.__ModuleLoader__.load({
           }
           state = Object.assign({}, state, { baseQueue: base, queue: base.slice(), index: at })
           load(at, true)
+        },
+        /** Play an episode list without mixing it into the listener's music queue. */
+        playPodcastList: function (list, at) {
+          if (!Array.isArray(list) || list.length === 0) return
+          if (savedPodcastPlayback === null) {
+            savedPodcastPlayback = {
+              baseQueue: state.baseQueue.slice(),
+              queue: state.queue.slice(),
+              index: state.index,
+              playMode: state.playMode,
+              loop: state.loop,
+            }
+          }
+          api.playList(list, at)
+          state = Object.assign({}, state, { podcastMode: true })
+          emit()
+        },
+        /** Leave podcast playback and restore the music queue the listener had before it. */
+        exitPodcast: function () {
+          var saved = savedPodcastPlayback
+          savedPodcastPlayback = null
+          if (saved === null) {
+            state = Object.assign({}, state, { podcastMode: false })
+            emit()
+            return
+          }
+          state = Object.assign({}, state, { podcastMode: false, playMode: saved.playMode, loop: saved.loop })
+          api.playList(saved.queue, Math.max(0, saved.index))
+          emit()
         },
         /** Insert one track immediately after the current one, without interrupting playback. */
         enqueueNext: function (track) {
@@ -191116,6 +191194,12 @@ window.__ModuleLoader__.load({
       '.mp-console-root{position:fixed;inset:0;z-index:var(--mp-z-page,70);pointer-events:none}',
       '.mp-console-catcher{position:absolute;inset:0;background:transparent;pointer-events:none}',
       '.mp-console-catcher.is-on{pointer-events:auto}',
+      '.mpv3-podcast-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}',
+      '.mpv3-podcast-toolbar .mp-input{flex:1 1 220px;min-width:160px}',
+      '.mpv3-podcast-head{display:flex;align-items:center;margin:0 0 8px}',
+      '.mpv3-podcast-desc{margin:2px 0 16px;max-width:70ch;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary,#c7c9cc);white-space:pre-wrap}',
+      '.mpv3-podcast-play{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:var(--dsw-alias-label-secondary,#c7c9cc)}',
+      '.mpv3-podcast-empty{padding:40px 16px}',
       '.mp-console{position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#232324) 95%,transparent);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent,0 30px 80px rgba(0,0,0,.55));backdrop-filter:blur(40px) saturate(1.3);overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
       '.mp-np.is-chrome-hidden .mp-console{opacity:0;transform:translateY(10px);pointer-events:none}',
       '.mp-console-panel{display:grid;grid-template-rows:0fr;min-height:0;flex:1 1 auto;overflow:hidden;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1)}',
@@ -202323,7 +202407,7 @@ window.__ModuleLoader__.load({
     }
 
     function p3NavIsTab(page) {
-      return ['songs', 'albums', 'artists', 'folders', 'favorites', 'playlists', 'stats', 'recent'].indexOf(page) >= 0
+      return ['songs', 'albums', 'artists', 'folders', 'favorites', 'playlists', 'stats', 'recent', 'discover', 'cloud', 'podcasts'].indexOf(page) >= 0
     }
 
     function p3CollectionKey(item) {
@@ -202868,6 +202952,8 @@ window.__ModuleLoader__.load({
       }
       if (caps.userPlaylists === true) tabs.push('playlists')
       if (caps.recommendations === true) tabs.push('discover')
+      // NetEase podcasts/radio: Folia has no such capability, so this is a plugin tab.
+      if (source === 'netease') tabs.push('podcasts')
       tabs.push('recent')
       if (caps.userCloud === true && p3SourceLoggedIn(source)) tabs.push('cloud')
       if (source === 'navidrome') tabs.push('songs')
@@ -202906,6 +202992,7 @@ window.__ModuleLoader__.load({
         recent: t('v2.recent'),
         discover: t('p3.discover'),
         cloud: t('p3.cloud'),
+        podcasts: t('p3.podcasts'),
         album: t('v2.album'),
         artist: t('v2.artist'),
         playlist: t('v2.playlist'),
@@ -202922,7 +203009,7 @@ window.__ModuleLoader__.load({
       if (page === 'playlist') return t('v2.playlist')
       if (page === 'search') return t('page.search')
       if (page === 'favorites' || page === 'playlists' || page === 'stats') return t('v2.sectionCollection')
-      if (page === 'recent' || page === 'discover' || page === 'cloud') return t('v2.sectionOnline')
+      if (page === 'recent' || page === 'discover' || page === 'cloud' || page === 'podcasts') return t('v2.sectionOnline')
       return t('v2.sectionLibrary')
     }
 
@@ -203837,6 +203924,224 @@ window.__ModuleLoader__.load({
           h('div', { className: 'mpv3-hero-actions' }, props.actions || null),
         ),
       )
+    }
+
+    // ── src/client/panel-v3/p3-podcasts.js
+    /**
+     * NetEase podcasts/radio: a plugin page, independent of the Folia mirror.
+     *
+     * Folia has no podcast capability. NetEase's public DJ-radio endpoints do, so this page
+     * keeps its own channel/program model and never puts programmes into the normal song queue.
+     * Programme audio is resolved through the normal /online/stream path from mainTrackId.
+     */
+
+    function P3PodcastPage(props) {
+      var [phase, setPhase] = useState('loading')
+      var [error, setError] = useState('')
+      var [channels, setChannels] = useState([])
+      var [query, setQuery] = useState('')
+      var [channel, setChannel] = useState(null)
+      var [programState, setProgramState] = useState({ phase: 'idle', items: [], total: 0, hasMore: false, nextOffset: 0 })
+      var [reload, setReload] = useState(0)
+      var requestRef = useRef(0)
+      var searchRef = useRef(null)
+      var snap = usePlayerSnapshot()
+
+      function loadRecommend() {
+        var token = requestRef.current + 1
+        requestRef.current = token
+        setPhase('loading')
+        setError('')
+        getJson(API + 'online/podcasts?provider=netease&mode=recommend&limit=30')
+          .then(function (body) {
+            if (requestRef.current !== token) return
+            setChannels(Array.isArray(body.channels) ? body.channels : [])
+            setPhase('ready')
+          })
+          .catch(function (problem) {
+            if (requestRef.current !== token) return
+            setError(errorText(problem))
+            setPhase('error')
+          })
+      }
+
+      function searchChannels() {
+        var text = String(query || '').trim()
+        if (text === '') { loadRecommend(); return }
+        var token = requestRef.current + 1
+        requestRef.current = token
+        setPhase('loading')
+        setError('')
+        getJson(API + 'online/podcasts?provider=netease&mode=search&q=' + encodeURIComponent(text) + '&limit=24')
+          .then(function (body) {
+            if (requestRef.current !== token) return
+            setChannels(Array.isArray(body.channels) ? body.channels : [])
+            setPhase('ready')
+          })
+          .catch(function (problem) {
+            if (requestRef.current !== token) return
+            setError(errorText(problem))
+            setPhase('error')
+          })
+      }
+
+      function openChannel(next) {
+        setChannel(next)
+        setProgramState({ phase: 'loading', items: [], total: 0, hasMore: false, nextOffset: 0 })
+        getJson(API + 'online/podcasts/programs?provider=netease&id=' + encodeURIComponent(next.id) + '&limit=30&offset=0')
+          .then(function (body) {
+            var items = Array.isArray(body.programs) ? body.programs : []
+            setProgramState({ phase: 'ready', items: items, total: Number(body.total) || items.length, hasMore: body.hasMore === true, nextOffset: Number(body.nextOffset) || items.length })
+          })
+          .catch(function (problem) {
+            setProgramState({ phase: 'error', items: [], total: 0, hasMore: false, nextOffset: 0, error: errorText(problem) })
+          })
+      }
+
+      function loadMorePrograms() {
+        if (channel === null || programState.hasMore !== true) return
+        var token = requestRef.current
+        setProgramState(Object.assign({}, programState, { phase: 'loadingMore' }))
+        getJson(API + 'online/podcasts/programs?provider=netease&id=' + encodeURIComponent(channel.id) + '&limit=30&offset=' + String(programState.nextOffset))
+          .then(function (body) {
+            if (requestRef.current !== token) return
+            var more = Array.isArray(body.programs) ? body.programs : []
+            setProgramState({
+              phase: 'ready',
+              items: programState.items.concat(more),
+              total: Number(body.total) || programState.total,
+              hasMore: body.hasMore === true,
+              nextOffset: Number(body.nextOffset) || programState.nextOffset + more.length,
+            })
+          })
+          .catch(function (problem) {
+            if (requestRef.current !== token) return
+            setProgramState(Object.assign({}, programState, { phase: 'ready', error: errorText(problem) }))
+          })
+      }
+
+      useEffect(function () { loadRecommend() }, [props.route.source, reload])
+
+      function podcastTrackOf(program) {
+        var cover = typeof program.cover === 'string' ? program.cover : ''
+        return {
+          path: 'online:netease:podcast:' + String(program.id || program.mainTrackId || ''),
+          title: String(program.title || ''),
+          artist: String(program.channelName || '网易云播客'),
+          album: String(program.channelName || ''),
+          durationSec: Number(program.durationSec) || 0,
+          coverUrl: cover,
+          hasCover: cover !== '',
+          onlineProvider: 'netease',
+          onlineId: String(program.mainTrackId || ''),
+          kind: 'podcast',
+          podcastProgramId: String(program.id || ''),
+          podcastChannelId: String(program.channelId || ''),
+          podcastChannelName: String(program.channelName || ''),
+          podcastPaid: program.paid === true,
+          qualityHint: program.paid === true ? t('p3.podcastPaid') : t('p3.podcastFree'),
+          sampleRate: 0,
+          size: 0,
+          mtime: 0,
+        }
+      }
+
+      function playProgram(program) {
+        if (!program || !program.mainTrackId) {
+          if (typeof showToast === 'function') showToast(t('p3.podcastPlayFailed'))
+          return
+        }
+        if (program.paid === true && typeof showToast === 'function') showToast(t('p3.podcastPaidHint'))
+        var tracks = programState.items.map(podcastTrackOf).filter(function (item) { return item.onlineId !== '' })
+        var at = 0
+        for (var index = 0; index < programState.items.length; index += 1) {
+          if (String(programState.items[index].id) === String(program.id)) { at = index; break }
+        }
+        player.playPodcastList(tracks, at)
+      }
+
+      function leavePodcast() {
+        setChannel(null)
+        setQuery('')
+        setPhase('loading')
+        loadRecommend()
+      }
+
+      if (channel !== null) {
+        var programPhase = programState.phase
+        var body
+        if (programPhase === 'loading') body = h(P3Skeleton, { count: 7 })
+        else if (programPhase === 'error') body = p3FailureEmpty({ source: 'netease', error: programState.error, retry: function () { openChannel(channel) } })
+        else if (programState.items.length === 0) body = h(P3Empty, { icon: 'disc', title: t('p3.podcastNoPrograms') })
+        else {
+          body = h('div', { className: 'mpv3-plain-list' },
+            programState.items.map(function (program) {
+              return h('button', {
+                key: program.id,
+                type: 'button',
+                className: 'mpv3-entity-row',
+                onClick: function () { playProgram(program) },
+                title: t('p3.podcastPlay'),
+              },
+                h('span', { className: 'mpv3-entity-cover' },
+                  program.cover ? h('img', { src: program.cover, alt: '', loading: 'lazy' }) : h('span', null, icon('disc', 20)),
+                ),
+                h('span', { className: 'mpv3-entity-main' },
+                  h('span', { className: 'mpv3-entity-title' }, program.title),
+                  h('span', { className: 'mpv3-entity-sub' }, [program.channelName, fmtClock(program.durationSec), program.paid === true ? t('p3.podcastPaid') : t('p3.podcastFree')].filter(Boolean).join(' · ')),
+                ),
+                h('span', { className: 'mpv3-podcast-play' }, icon('play', 16)),
+              )
+            }),
+            programState.hasMore === true
+              ? h('div', { className: 'mpv3-more' }, h(Button, { variant: 'ghost', disabled: programPhase === 'loadingMore', onClick: loadMorePrograms }, programPhase === 'loadingMore' ? t('p3.loadingMore') : t('p3.loadMore')))
+              : null,
+          )
+        }
+        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+          h('div', { className: 'mpv3-podcast-head' },
+            h(Button, { variant: 'ghost', onClick: leavePodcast }, icon('back', 14), ' ' + t('p3.podcastBack')),
+            h('div', { className: 'mpv3-grow' }),
+            snap.podcastMode === true ? h(Button, { variant: 'outline', onClick: function () { player.exitPodcast() } }, t('p3.podcastExit')) : null,
+          ),
+          h(P3Hero, {
+            title: channel.name,
+            eyebrow: t('p3.podcasts'),
+            coverSrc: channel.cover,
+            meta: [channel.host, channel.category, t('p3.podcastProgramCount', { n: String(channel.programCount || 0) })].filter(Boolean).join(' · '),
+            actions: h(Button, { variant: 'primary', disabled: programState.items.length === 0, onClick: function () { playProgram(programState.items[0]) } }, icon('play', 14), ' ' + t('p3.podcastPlay')),
+          }),
+          channel.description ? h('p', { className: 'mpv3-podcast-desc' }, channel.description) : null,
+          body,
+        )
+      }
+
+      var content
+      if (phase === 'loading') content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 8 }))
+      else if (phase === 'error') content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: 'netease', error: error, retry: function () { setReload(reload + 1) } }))
+      else content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+        h('div', { className: 'mpv3-podcast-toolbar' },
+          h(KitInput, {
+            value: query,
+            placeholder: t('p3.podcastSearchPlaceholder'),
+            label: t('p3.podcastSearch'),
+            onChange: function (value) { setQuery(value) },
+            onKeyDown: function (event) { if (event.key === 'Enter') searchChannels() },
+          }),
+          h(Button, { variant: 'primary', onClick: searchChannels }, t('p3.podcastSearch')),
+          query !== '' ? h(Button, { variant: 'ghost', onClick: function () { setQuery(''); loadRecommend() } }, t('p3.podcastAll')) : null,
+          snap.podcastMode === true ? h(Button, { variant: 'outline', onClick: function () { player.exitPodcast() } }, t('p3.podcastExit')) : null,
+        ),
+        channels.length === 0
+          ? h(P3Empty, { icon: 'disc', title: t('p3.podcastEmpty'), hint: t('p3.podcastEmptyHint') })
+          : h(P3Grid, {
+              items: channels.map(function (item) {
+                return { key: item.id, name: item.name, subtitle: [item.host, item.category].filter(Boolean).join(' · '), coverSrc: item.cover, channel: item }
+              }),
+              onOpen: function (item) { openChannel(item.channel) },
+            }),
+      )
+      return content
     }
 
     // ── src/client/panel-v3/p3-pages.js
@@ -205294,6 +205599,7 @@ window.__ModuleLoader__.load({
       if (route.page === 'recent') return h(P3RecentPage, props)
       if (route.page === 'discover') return h(P3DiscoverPage, props)
       if (route.page === 'cloud') return h(P3CloudPage, props)
+      if (route.page === 'podcasts') return h(P3PodcastPage, props)
       if (route.page === 'album') return h(P3AlbumPage, props)
       if (route.page === 'artist') return h(P3ArtistPage, props)
       if (route.page === 'artistSongs') return h(P3OnlineArtistSongsPage, props)

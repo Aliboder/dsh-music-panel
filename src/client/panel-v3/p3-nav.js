@@ -53,7 +53,7 @@ function p3NavDefaultTab(source) {
 }
 
 function p3NavIsTab(page) {
-  return ['songs', 'albums', 'artists', 'folders', 'favorites', 'playlists', 'stats', 'recent'].indexOf(page) >= 0
+  return ['songs', 'albums', 'artists', 'folders', 'favorites', 'playlists', 'stats', 'recent', 'discover', 'cloud', 'podcasts'].indexOf(page) >= 0
 }
 
 function p3CollectionKey(item) {

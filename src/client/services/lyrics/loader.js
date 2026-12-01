@@ -24,8 +24,13 @@ var MPLyricLoader = (function () {
   var listeners = new Map()
 
   /** The identity of a song, the same key the Host's lyric record uses. */
+  function isPodcastTrack(track) {
+    return Boolean(track && typeof track === 'object' && (track.kind === 'podcast' || track.podcastProgramId))
+  }
+
   function keyOf(track) {
     if (track === null || typeof track !== 'object') return ''
+    if (isPodcastTrack(track)) return 'podcast:' + String(track.podcastProgramId || track.path || '')
     if (track.onlineProvider) {
       return 'online:' + String(track.onlineProvider) + ':' + String(track.onlineId || '')
     }
@@ -199,6 +204,7 @@ var MPLyricLoader = (function () {
   function load(track) {
     var key = keyOf(track)
     if (key === '') return Promise.resolve(emptyResult(''))
+    if (isPodcastTrack(track)) return Promise.resolve(emptyResult(key))
     var hit = cache.get(key)
     if (hit !== undefined) return Promise.resolve(hit)
     var running = inflight.get(key)
@@ -227,7 +233,7 @@ var MPLyricLoader = (function () {
     if (!Array.isArray(tracks)) return
     for (var index = 0; index < tracks.length; index += 1) {
       var track = tracks[index]
-      if (!track || !track.onlineProvider) continue
+      if (!track || isPodcastTrack(track) || !track.onlineProvider) continue
       load(track).catch(function () {})
     }
   }
@@ -239,6 +245,7 @@ var MPLyricLoader = (function () {
    * alone, for word timing or nothing.
    */
   async function upgrade(track, base, options) {
+    if (isPodcastTrack(track)) return null
     var key = keyOf(track)
     var provider = String(track.onlineProvider || '')
     var wanted = lyricPrefs()

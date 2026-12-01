@@ -107,7 +107,7 @@ var PLAYER_REQUIRED_API = [
   'getGainState',
 ]
 /** The snapshot fields this bundle reads; an older engine's state has no such keys. */
-var PLAYER_REQUIRED_STATE = ['gainAppliedDb', 'gainEstimated', 'gainAvailable', 'gainTags', 'quality', 'qualityRequested', 'qualitySource']
+var PLAYER_REQUIRED_STATE = ['gainAppliedDb', 'gainEstimated', 'gainAvailable', 'gainTags', 'quality', 'qualityRequested', 'qualitySource', 'podcastMode']
 
 /** True when an engine object serves every method and state field this bundle reads. */
 function playerApiComplete(player) {
@@ -240,6 +240,8 @@ function createPlayer() {
   /** What the balance asked for this play (null until it set one), and whether it already moved once. */
   var balanceMoved = false
   var balanceAppliedDb = null
+/** The normal song queue to restore after an independent podcast queue. */
+var savedPodcastPlayback = null
 
 var prefetchedProfilePath = ''
 var profileToken = 0
@@ -290,6 +292,8 @@ var mseFallbackToken = -1
     /** The preference this load asked for; changing the preference does not rewrite it. */
     qualityRequested: 'standard',
     qualitySource: '',
+    /** True while the queue is a podcast queue, not the listener's music queue. */
+    podcastMode: false,
   }
 
   // ── resume + listening statistics ───────────────────────────────────
@@ -329,7 +333,7 @@ var mseFallbackToken = -1
    * request for local tracks and platforms without reports.
    */
   function reportProviderPlayback(item) {
-    if (item === null || item === undefined || session.reported === true) return
+    if (item === null || item === undefined || item.kind === 'podcast' || session.reported === true) return
     if (session.preview === true) return
     if (session.seconds < 30) return
     if (readPrefs().playbackReports !== true) return
@@ -359,7 +363,7 @@ var mseFallbackToken = -1
    * decision (preview / half song / limit) belongs to the Host.
    */
   function reportPlayed(item) {
-    if (item === null || item === undefined) return
+    if (item === null || item === undefined || item.kind === 'podcast') return
     if (!item.onlineProvider || !item.onlineId) return
     var settings = readPrefs()
     if (settings.onlineCacheEnabled !== true) return
@@ -3121,6 +3125,12 @@ var mseFallbackToken = -1
     },
     playList: function (list, at) {
       if (!list || list.length === 0) return
+      // A normal song selection ends podcast mode; the saved music queue is no longer
+      // the thing to restore, because the listener has chosen a new song queue.
+      if (state.podcastMode === true) {
+        savedPodcastPlayback = null
+        state = Object.assign({}, state, { podcastMode: false })
+      }
       var base = list.slice()
       if (state.playMode === 'random') {
         // 随机模式里开新队列：点的那首钉在随机表第一位，其余随机。
@@ -3131,6 +3141,35 @@ var mseFallbackToken = -1
       }
       state = Object.assign({}, state, { baseQueue: base, queue: base.slice(), index: at })
       load(at, true)
+    },
+    /** Play an episode list without mixing it into the listener's music queue. */
+    playPodcastList: function (list, at) {
+      if (!Array.isArray(list) || list.length === 0) return
+      if (savedPodcastPlayback === null) {
+        savedPodcastPlayback = {
+          baseQueue: state.baseQueue.slice(),
+          queue: state.queue.slice(),
+          index: state.index,
+          playMode: state.playMode,
+          loop: state.loop,
+        }
+      }
+      api.playList(list, at)
+      state = Object.assign({}, state, { podcastMode: true })
+      emit()
+    },
+    /** Leave podcast playback and restore the music queue the listener had before it. */
+    exitPodcast: function () {
+      var saved = savedPodcastPlayback
+      savedPodcastPlayback = null
+      if (saved === null) {
+        state = Object.assign({}, state, { podcastMode: false })
+        emit()
+        return
+      }
+      state = Object.assign({}, state, { podcastMode: false, playMode: saved.playMode, loop: saved.loop })
+      api.playList(saved.queue, Math.max(0, saved.index))
+      emit()
     },
     /** Insert one track immediately after the current one, without interrupting playback. */
     enqueueNext: function (track) {

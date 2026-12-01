@@ -28,6 +28,7 @@ import { createAmllClient } from '../../services/lyrics/amll.js'
 import { pickBestLyricCandidate } from '../../services/lyrics/lyrics-match.js'
 import { classifyOnlineFailure } from '../../services/playback/online-failure.js'
 import { buildLyricSourceOrder, isLyricSource } from '../../services/lyrics/lyrics-sources.js'
+import { recommendPodcasts, searchPodcasts, channelPrograms, podcastProgram } from '../../services/online/netease-podcasts.js'
 import {
   buildLyricSearchQuery,
   findBestLyrics,
@@ -1354,6 +1355,65 @@ export function createOnlineRoutes(deps) {
           return sendJson(res, 200, { ok: true, chorus })
         } catch (error) {
           return fail(res, 502, 'CHORUS_FAILED', error instanceof Error ? error.message : '副歌信息获取失败')
+        }
+      }
+
+      // NetEase podcasts/radio: a plugin-side read model over the embedded API.
+      // Guest can browse recommendations and free programs; the stored cookie is passed
+      // through so a signed-in account can resolve paid/VIP programs as far as it is allowed.
+      if (pathname === '/online/podcasts' && method === 'GET') {
+        const provider = (params.get('provider') || 'netease').trim()
+        if (provider !== 'netease') return fail(res, 400, 'BAD_PROVIDER', '播客目前只支持网易云')
+        const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+        try {
+          const mode = (params.get('mode') || 'recommend').trim()
+          if (mode === 'search') {
+            const result = await searchPodcasts(
+              cookie,
+              params.get('q') || '',
+              Number(params.get('limit')) || 20,
+              Number(params.get('offset')) || 0,
+            )
+            return sendJson(res, 200, { ok: true, ...result })
+          }
+          const channels = await recommendPodcasts(cookie, Number(params.get('limit')) || 30)
+          return sendJson(res, 200, { ok: true, channels })
+        } catch (error) {
+          return fail(res, 502, 'PODCAST_FAILED', error instanceof Error ? error.message : '播客读取失败')
+        }
+      }
+
+      if (pathname === '/online/podcasts/programs' && method === 'GET') {
+        const provider = (params.get('provider') || 'netease').trim()
+        if (provider !== 'netease') return fail(res, 400, 'BAD_PROVIDER', '播客目前只支持网易云')
+        const id = (params.get('id') || '').trim()
+        if (id === '') return fail(res, 400, 'BAD_REQUEST', '缺少播客 id')
+        const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+        try {
+          const result = await channelPrograms(
+            cookie,
+            id,
+            Number(params.get('limit')) || 30,
+            Number(params.get('offset')) || 0,
+          )
+          return sendJson(res, 200, { ok: true, ...result })
+        } catch (error) {
+          return fail(res, 502, 'PODCAST_FAILED', error instanceof Error ? error.message : '播客节目读取失败')
+        }
+      }
+
+      if (pathname === '/online/podcasts/program' && method === 'GET') {
+        const provider = (params.get('provider') || 'netease').trim()
+        if (provider !== 'netease') return fail(res, 400, 'BAD_PROVIDER', '播客目前只支持网易云')
+        const id = (params.get('id') || '').trim()
+        if (id === '') return fail(res, 400, 'BAD_REQUEST', '缺少节目 id')
+        const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+        try {
+          const program = await podcastProgram(cookie, id)
+          if (program === null) return fail(res, 404, 'NOT_FOUND', '没有这个节目')
+          return sendJson(res, 200, { ok: true, program })
+        } catch (error) {
+          return fail(res, 502, 'PODCAST_FAILED', error instanceof Error ? error.message : '播客节目读取失败')
         }
       }
 

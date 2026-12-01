@@ -1452,6 +1452,7 @@ function P3PageSwitch(props) {
   if (route.page === 'recent') return h(P3RecentPage, props)
   if (route.page === 'discover') return h(P3DiscoverPage, props)
   if (route.page === 'cloud') return h(P3CloudPage, props)
+  if (route.page === 'podcasts') return h(P3PodcastPage, props)
   if (route.page === 'album') return h(P3AlbumPage, props)
   if (route.page === 'artist') return h(P3ArtistPage, props)
   if (route.page === 'artistSongs') return h(P3OnlineArtistSongsPage, props)
