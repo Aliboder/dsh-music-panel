@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "41a276f73e60"
+    var CLIENT_BUILD = "89e52ae45dc4"
 
     // ── src/client/app/runtime.js
     /**
@@ -161668,11 +161668,11 @@ window.__ModuleLoader__.load({
     class FoliaStyleBoundary extends React.Component {
       constructor(props) {
         super(props)
-        this.state = { failed: false }
+        this.state = { failed: false, error: null }
       }
 
-      static getDerivedStateFromError() {
-        return { failed: true }
+      static getDerivedStateFromError(error) {
+        return { failed: true, error: error }
       }
 
       componentDidCatch(error) {
@@ -161683,7 +161683,14 @@ window.__ModuleLoader__.load({
 
       render() {
         if (this.state.failed === true) {
-          return foliaPlainFallback(this.props.styleProps)
+          var mode = this.props.styleProps && this.props.styleProps.mode ? String(this.props.styleProps.mode) : 'unknown'
+          var message = this.state.error && this.state.error.message ? this.state.error.message : String(this.state.error || '未知错误')
+          return h(
+            'div',
+            { className: 'mpv3-style-failure', role: 'alert' },
+            h('div', null, '歌词样式 ' + mode + ' 渲染失败：' + message),
+            foliaPlainFallback(this.props.styleProps),
+          )
         }
         return this.props.children
       }
