@@ -834,9 +834,12 @@ function PlayerSheetInner(props) {
         h('p', { className: 'mp-random-style-total' },
           durationSec > 0 ? t('sheet.randomStyleEvery', { time: fmtClock(slice) }) : t('sheet.randomStyleNoDuration'),
         ),
-        catalog.map(function (style) {
+        h('div', { className: 'mp-random-style-grid' }, catalog.map(function (style) {
           var on = selectedSet[style.id] === true
-          return h('div', { key: style.id, className: 'mp-random-style-row' },
+          return h('div', {
+            key: style.id,
+            className: 'mp-random-style-card' + (on ? ' is-on' : ''),
+          },
             h(KitCheckbox, {
               checked: on,
               disabled: on && selected.length <= 1,
@@ -848,7 +851,7 @@ function PlayerSheetInner(props) {
               on ? (durationSec > 0 ? fmtClock(slice) : t('sheet.randomStyleFallback')) : t('sheet.randomStyleOff'),
             ),
           )
-        }),
+        })),
       ),
     )
   }
