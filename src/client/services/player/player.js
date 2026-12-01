@@ -107,7 +107,7 @@ var PLAYER_REQUIRED_API = [
   'getGainState',
 ]
 /** The snapshot fields this bundle reads; an older engine's state has no such keys. */
-var PLAYER_REQUIRED_STATE = ['gainAppliedDb', 'gainEstimated', 'gainAvailable', 'gainTags']
+var PLAYER_REQUIRED_STATE = ['gainAppliedDb', 'gainEstimated', 'gainAvailable', 'gainTags', 'quality', 'qualityRequested', 'qualitySource']
 
 /** True when an engine object serves every method and state field this bundle reads. */
 function playerApiComplete(player) {
@@ -285,6 +285,11 @@ var mseFallbackToken = -1
     gainAvailable: false,
     /** The current song's own figures (Folia's `currentSong.replayGain`), for the panel's readout. */
     gainTags: null,
+    /** What this song actually got: '', 'local', or a quality level returned by the source/cache. */
+    quality: '',
+    /** The preference this load asked for; changing the preference does not rewrite it. */
+    qualityRequested: 'standard',
+    qualitySource: '',
   }
 
   // ── resume + listening statistics ───────────────────────────────────
@@ -339,7 +344,7 @@ var mseFallbackToken = -1
         artist: trackArtistOf(item),
         playedSeconds: Math.round(session.seconds),
         totalSeconds: Math.round(durationOf(item)),
-        quality: String(readPrefs().onlineQuality || 'high'),
+        quality: String(readPrefs().onlineQuality || 'standard'),
       }).catch(function () {
         // Reporting is a background courtesy; a failure never touches playback.
       })
@@ -363,7 +368,7 @@ var mseFallbackToken = -1
       postJson(API + 'online/played', {
         provider: String(item.onlineProvider),
         id: String(item.onlineId),
-        quality: String(settings.onlineQuality || 'high'),
+        quality: String(settings.onlineQuality || 'standard'),
         limitGb: isFinite(limitGb) && limitGb >= 0 ? limitGb : 5,
         durationSec: Number(item.durationSec) || 0,
         coverUrl: typeof item.coverUrl === 'string' ? item.coverUrl : '',
@@ -1746,6 +1751,9 @@ var mseFallbackToken = -1
             onlineFailureSkipOrStop(info.case)
             return
           }
+          if (info && typeof info.quality === 'string' && info.quality !== '') {
+            patch({ quality: String(info.quality), qualitySource: 'online' })
+          }
           if (info && info.preview === true && session.preview !== true) {
             session.preview = true
             session.clipStartMs = Math.max(0, Number(info.clipStartMs) || 0)
@@ -1769,6 +1777,15 @@ var mseFallbackToken = -1
           return
         }
         if (info && info.cached === true) {
+          // The cached copy carries the level it was written at. If it is the level
+          // currently requested, that is the sound; otherwise the route will refetch and
+          // the displayed level is the requested one until the stream reports back.
+          var cachedQuality = info.quality ? String(info.quality) : ''
+          var requestedQuality = normalizeAudioQuality(readPrefs().onlineQuality)
+          patch({
+            quality: cachedQuality && cachedQuality === requestedQuality ? cachedQuality : requestedQuality,
+            qualitySource: 'cache',
+          })
           startOnlineBlob(item, token, loudness)
           return
         }
@@ -2225,6 +2242,11 @@ var mseFallbackToken = -1
       buffered: 0,
       // The panel reads this song's own figures, whether this is its first play or its tenth.
       gainTags: gainRecordFor(item),
+      // A new load reads the preference now; the previous song's served level must not leak
+      // into this one before the cache/stream answer arrives.
+      qualityRequested: normalizeAudioQuality(readPrefs().onlineQuality),
+      quality: item.onlineProvider ? '' : 'local',
+      qualitySource: item.onlineProvider ? 'online' : 'local',
     })
     emit()
     syncMediaSession()

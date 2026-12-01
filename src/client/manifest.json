@@ -24,6 +24,7 @@
     "src/client/utils/when-idle.js",
     "src/client/utils/text-measure-cache.js",
     "src/client/utils/perf-check.js",
+    "src/client/utils/audioQuality.js",
     "src/client/services/lyrics/lyrics.js",
     "src/client/services/lyrics/loader.js",
     "src/client/render/lyrics/worker-source.js",

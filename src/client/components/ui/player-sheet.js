@@ -2372,21 +2372,53 @@ function PlayerSheetInner(props) {
 
   // 音频 tab — quality, volume, how playback flows, the loudness fix and the effects window.
   function cardAudioPane() {
-    var options = [
-      { value: 'standard', label: t('sheet.qStandard') },
-      { value: 'high', label: t('sheet.qHigh') },
-      { value: 'lossless', label: t('sheet.qLossless') },
-      { value: 'hires', label: t('sheet.qHires') },
-    ]
+    var providerId = track && track.onlineProvider
+      ? String(track.onlineProvider)
+      : online && online.provider
+        ? String(online.provider)
+        : ''
+    var providers = online && online.providers ? online.providers : {}
+    var qualityLevels = audioQualityLevelsOf(providers, providerId)
+    var preference = normalizeAudioQuality(prefs.onlineQuality)
+    var litQuality = resolveAudioQuality(providers, providerId, preference)
+    var currentQuality = snap && typeof snap.quality === 'string' ? snap.quality : ''
+    var currentLabel = currentQuality === 'local'
+      ? t('settings.audioQualityLocal')
+      : currentQuality
+        ? t(audioQualityLabelKey(currentQuality) || 'settings.audioQualityUnknown')
+        : t('settings.audioQualityUnknown')
+    var nextLabel = t(audioQualityLabelKey(litQuality) || 'settings.audioQualityUnknown')
+    var qualityHint = t('settings.audioQualityNextHint')
+    if (preference !== litQuality) qualityHint += ' ' + t('settings.audioQualityFallback', { value: nextLabel })
     return h(
       'div',
       { key: 'audio-pane' },
-      // AccountTab puts audio quality on a PanelRow with a Segments control.
+      // Folia's account tab: one provider-filtered quality pick list; a provider that does
+      // not list a level resolves to the nearest one it does list. The preference is global;
+      // a change here only affects the next song, never the current stream.
       mpPanelRow(
-        t('sheet.quality'),
-        segmented(options, prefs.onlineQuality || 'high', function (value) {
-          setPrefs({ onlineQuality: value })
+        t('settings.onlineQuality'),
+        h(KitSelect, {
+          value: litQuality,
+          label: t('settings.onlineQuality'),
+          preferAbove: true,
+          options: qualityLevels.map(function (level) {
+            return { value: level, label: t(audioQualityLabelKey(level) || 'settings.audioQualityUnknown') }
+          }),
+          onChange: function (value) {
+            // Folia: choosing the level already lit for this provider changes nothing;
+            // it must not lower the stored preference for providers that support more.
+            if (value !== litQuality) setPrefs({ onlineQuality: normalizeAudioQuality(value) })
+          },
         }),
+        qualityHint,
+      ),
+      mpPanelRow(
+        t('settings.audioQualityCurrent'),
+        h('span', { className: 'mp-set-val' }, currentLabel),
+        currentQuality !== '' && currentQuality !== 'local' && currentQuality !== litQuality
+          ? t('settings.onlineQuality') + '：' + nextLabel
+          : null,
       ),
       mpPanelRow(t('sheet.volume'), volumeBlock()),
       // 播放模式只有一个入口：底栏那颗按钮（顺序 → 单曲 → 随机）。这里不再放第二套控件。

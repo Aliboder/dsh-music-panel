@@ -688,7 +688,7 @@ export function createOnlineRoutes(deps) {
         const requestedQuality = (params.get('quality') || '').trim()
         const quality = ['standard', 'high', 'lossless', 'hires'].includes(requestedQuality)
           ? requestedQuality
-          : config.onlineQuality || 'high'
+          : config.onlineQuality || 'standard'
         try {
           const stream = await resolveStreamInfo(provider, id, quality)
           return sendJson(res, 200, {
@@ -726,7 +726,7 @@ export function createOnlineRoutes(deps) {
         const requestedQuality = (params.get('quality') || '').trim()
         const quality = ['standard', 'high', 'lossless', 'hires'].includes(requestedQuality)
           ? requestedQuality
-          : config.onlineQuality || 'high'
+          : config.onlineQuality || 'standard'
         const legacyStreamRequest = params.get('legacy') === '1'
         try {
           // 1) A copy written after a full play (Folia's rule) plays before the platform is
@@ -1367,7 +1367,7 @@ export function createOnlineRoutes(deps) {
           const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
           const session = providerStore === undefined ? {} : await providerStore.session(provider)
           const config = await settings.read()
-          const stream = await omni.stream(provider, id, { cookie, session }, config.onlineQuality || 'high')
+          const stream = await omni.stream(provider, id, { cookie, session }, config.onlineQuality || 'standard')
           return sendJson(res, 200, { ok: true, quality: stream.quality || '', playable: stream.url !== '' })
         } catch {
           // The badge is cosmetic: never surface a hard error here.
@@ -1400,7 +1400,7 @@ export function createOnlineRoutes(deps) {
           }, {
             playedSeconds,
             totalSeconds: Number(body?.totalSeconds) || 0,
-            quality: String(body?.quality || 'high'),
+            quality: String(body?.quality || 'standard'),
           }, { cookie, session })
           return sendJson(res, 200, { ok: true, reported: true })
         } catch (error) {
@@ -2269,7 +2269,7 @@ export function createOnlineRoutes(deps) {
         const requestedQuality = String(body?.quality || '')
         const quality = ['standard', 'high', 'lossless', 'hires'].includes(requestedQuality)
           ? requestedQuality
-          : (await settings.read()).onlineQuality || 'high'
+          : (await settings.read()).onlineQuality || 'standard'
         const result = await cacheWriter.storePlayed({
           provider,
           id,

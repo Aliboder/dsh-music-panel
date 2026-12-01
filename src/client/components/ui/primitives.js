@@ -832,7 +832,7 @@ function KitSelect(props) {
       onClose: function () {
         setOpen(false)
       },
-      side: 'bottom',
+      side: props.preferAbove === true ? 'top' : 'bottom',
       align: 'start',
       portal: true,
       compact: true,

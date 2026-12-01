@@ -1280,7 +1280,7 @@ function SettingsSheet(props) {
           desc: t('settings.onlineQualityDesc'),
         },
         h(KitSelect, {
-          value: ['standard', 'high', 'lossless', 'hires'].indexOf(prefs.onlineQuality) >= 0 ? prefs.onlineQuality : 'high',
+          value: ['standard', 'high', 'lossless', 'hires'].indexOf(prefs.onlineQuality) >= 0 ? prefs.onlineQuality : 'standard',
           label: t('settings.onlineQuality'),
           options: [
             { value: 'standard', label: t('sheet.qStandard') },

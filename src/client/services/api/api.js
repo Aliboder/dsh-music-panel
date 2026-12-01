@@ -19,7 +19,7 @@ function onlineStreamUrl(provider, id, quality, direct) {
   var level =
     typeof quality === 'string' && quality !== ''
       ? quality
-      : (readPrefs().onlineQuality || 'high')
+      : (readPrefs().onlineQuality || 'standard')
   return (
     API +
     'online/stream?provider=' +
@@ -41,7 +41,7 @@ function onlineStreamInfo(provider, id, quality) {
   var level =
     typeof quality === 'string' && quality !== ''
       ? quality
-      : (readPrefs().onlineQuality || 'high')
+      : (readPrefs().onlineQuality || 'standard')
   return getJson(
     API +
       'online/stream-info?provider=' +

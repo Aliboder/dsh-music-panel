@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "3fd9a380f38b"
+    var CLIENT_BUILD = "a8f180baaf7f"
 
     // ── src/client/app/runtime.js
     /**
@@ -8750,7 +8750,6 @@ window.__ModuleLoader__.load({
         'settings.themeSourceDesc': '主题强调色的来源。',
         'settings.themeAccent': '自定义强调色',
         'settings.themeAccentDesc': '形如 #f2607a；留空时使用默认强调色',
-        'settings.onlineQuality': '在线音质',
         'settings.onlineQualityDesc': '在线播放时优先请求的音质；平台不支持时会自动降级。',
         'settings.crossfadeSeconds': '过渡上限',
         'settings.crossfadeSecondsHint': '最长淡入淡出时间；实际长度还会受曲目剩余空间和静音边限制。',
@@ -9260,9 +9259,17 @@ window.__ModuleLoader__.load({
         'sheet.manageOnline': '在线设置',
         'sheet.login': '登录',
         'sheet.qStandard': '标准',
-        'sheet.qHigh': '较高',
+        'sheet.qHigh': '极高',
+        'sheet.qUltra': '超高',
         'sheet.qLossless': '无损',
-        'sheet.qHires': '高解析',
+        'sheet.qHires': 'Hi-Res',
+        'settings.audioQualityCurrent': '当前播放音质',
+        'settings.audioQualityUnknown': '未知',
+        'settings.audioQualityLocal': '本地文件',
+        'settings.audioQualityNextHint': '切换后下一首生效，当前歌曲不中断。',
+        'settings.audioQualityFallback': '平台实际：{value}',
+        'settings.audioQualityOriginal': '原始',
+        'settings.onlineQuality': '默认音质',
         'sheet.loopOff': '不循环',
         'sheet.loopActionOff': '关闭循环',
         'sheet.loopActionOn': '开启循环',
@@ -10000,7 +10007,6 @@ window.__ModuleLoader__.load({
         'settings.themeSourceDesc': 'Where the accent colour comes from.',
         'settings.themeAccent': 'Custom accent colour',
         'settings.themeAccentDesc': 'A value like #f2607a; empty keeps the default accent',
-        'settings.onlineQuality': 'Online quality',
         'settings.onlineQualityDesc': 'The preferred quality for online playback; unsupported levels fall back automatically.',
         'settings.crossfadeSeconds': 'Maximum transition',
         'settings.crossfadeSecondsHint': 'The longest crossfade; track room and silence edges can shorten it.',
@@ -10511,9 +10517,17 @@ window.__ModuleLoader__.load({
         'sheet.manageOnline': 'Online settings',
         'sheet.login': 'Sign in',
         'sheet.qStandard': 'Standard',
-        'sheet.qHigh': 'High',
+        'sheet.qHigh': 'Very High',
+        'sheet.qUltra': 'Ultra High',
         'sheet.qLossless': 'Lossless',
-        'sheet.qHires': 'Hi-res',
+        'sheet.qHires': 'Hi-Res',
+        'settings.audioQualityCurrent': 'Current audio quality',
+        'settings.audioQualityUnknown': 'Unknown',
+        'settings.audioQualityLocal': 'Local file',
+        'settings.audioQualityNextHint': 'Takes effect on the next song; the current song is not interrupted.',
+        'settings.audioQualityFallback': 'Served: {value}',
+        'settings.audioQualityOriginal': 'Original',
+        'settings.onlineQuality': 'Default quality',
         'sheet.loopOff': 'No repeat',
         'sheet.loopAll': 'Repeat all',
         'sheet.loopOne': 'Repeat one',
@@ -11669,6 +11683,67 @@ window.__ModuleLoader__.load({
         scale: mpNormalizeLyricRenderScale(prefs.lyricRenderScale),
         antialias: mpNormalizeLyricAntialias(prefs.lyricAntialias),
       }
+    }
+
+    // ── src/client/utils/audioQuality.js
+    /**
+     * Audio quality levels, in Folia's order and fallback semantics.
+     *
+     * Ported from Folia:
+     *   src/services/onlineMusic/omni.ts (AUDIO_QUALITY_LEVELS / resolveAudioQuality)
+     *   src/stores/useAudioSettingsStore.ts (stored quality normalisation)
+     *
+     * Plugin difference: the stored default is 'standard', not Folia's 'high'.
+     *
+     * The preference is global; a provider only lights the nearest level it supports.
+     * The preference is read when the next song is loaded, not retroactively.
+     */
+
+    var AUDIO_QUALITY_LEVELS = ['standard', 'high', 'ultra', 'lossless', 'hires']
+    var UNLISTED_AUDIO_QUALITY_LEVELS = ['standard', 'high', 'lossless', 'hires']
+    var AUDIO_QUALITY_LABEL_KEYS = {
+      standard: 'sheet.qStandard',
+      high: 'sheet.qHigh',
+      ultra: 'sheet.qUltra',
+      lossless: 'sheet.qLossless',
+      hires: 'sheet.qHires',
+      original: 'settings.audioQualityOriginal',
+    }
+
+    /** The levels a provider tells apart; an unknown provider gets Folia's unlisted set. */
+    function audioQualityLevelsOf(providers, providerId) {
+      var provider = providers && providerId ? providers[providerId] : null
+      var listed = provider && Array.isArray(provider.qualityLevels) ? provider.qualityLevels : null
+      if (!listed || listed.length === 0) return UNLISTED_AUDIO_QUALITY_LEVELS.slice()
+      var ordered = AUDIO_QUALITY_LEVELS.filter(function (level) { return listed.indexOf(level) >= 0 })
+      // Folia's provider contract lists levels it tells apart. A provider with only a
+      // private label (the plugin's legacy 'original') is treated as unlisted instead of
+      // leaving the picker empty.
+      return ordered.length > 0 ? ordered : UNLISTED_AUDIO_QUALITY_LEVELS.slice()
+    }
+
+    /** The nearest supported level at or below the preference, as Folia's omni does. */
+    function resolveAudioQuality(providers, providerId, preference) {
+      var levels = audioQualityLevelsOf(providers, providerId)
+      var wanted = normalizeAudioQuality(preference)
+      var rank = AUDIO_QUALITY_LEVELS.indexOf(wanted)
+      var resolved = null
+      for (var index = levels.length - 1; index >= 0; index -= 1) {
+        if (AUDIO_QUALITY_LEVELS.indexOf(levels[index]) <= rank) {
+          resolved = levels[index]
+          break
+        }
+      }
+      return resolved || levels[0] || 'standard'
+    }
+
+    /** Valid stored preference; the plugin default is standard (Folia uses high). */
+    function normalizeAudioQuality(value) {
+      return AUDIO_QUALITY_LEVELS.indexOf(String(value || '')) >= 0 ? String(value) : 'standard'
+    }
+
+    function audioQualityLabelKey(value) {
+      return AUDIO_QUALITY_LABEL_KEYS[String(value || '')] || ''
     }
 
     // ── src/client/services/lyrics/lyrics.js
@@ -24035,7 +24110,7 @@ window.__ModuleLoader__.load({
       var level =
         typeof quality === 'string' && quality !== ''
           ? quality
-          : (readPrefs().onlineQuality || 'high')
+          : (readPrefs().onlineQuality || 'standard')
       return (
         API +
         'online/stream?provider=' +
@@ -24057,7 +24132,7 @@ window.__ModuleLoader__.load({
       var level =
         typeof quality === 'string' && quality !== ''
           ? quality
-          : (readPrefs().onlineQuality || 'high')
+          : (readPrefs().onlineQuality || 'standard')
       return getJson(
         API +
           'online/stream-info?provider=' +
@@ -184437,7 +184512,7 @@ window.__ModuleLoader__.load({
       'getGainState',
     ]
     /** The snapshot fields this bundle reads; an older engine's state has no such keys. */
-    var PLAYER_REQUIRED_STATE = ['gainAppliedDb', 'gainEstimated', 'gainAvailable', 'gainTags']
+    var PLAYER_REQUIRED_STATE = ['gainAppliedDb', 'gainEstimated', 'gainAvailable', 'gainTags', 'quality', 'qualityRequested', 'qualitySource']
 
     /** True when an engine object serves every method and state field this bundle reads. */
     function playerApiComplete(player) {
@@ -184615,6 +184690,11 @@ window.__ModuleLoader__.load({
         gainAvailable: false,
         /** The current song's own figures (Folia's `currentSong.replayGain`), for the panel's readout. */
         gainTags: null,
+        /** What this song actually got: '', 'local', or a quality level returned by the source/cache. */
+        quality: '',
+        /** The preference this load asked for; changing the preference does not rewrite it. */
+        qualityRequested: 'standard',
+        qualitySource: '',
       }
 
       // ── resume + listening statistics ───────────────────────────────────
@@ -184669,7 +184749,7 @@ window.__ModuleLoader__.load({
             artist: trackArtistOf(item),
             playedSeconds: Math.round(session.seconds),
             totalSeconds: Math.round(durationOf(item)),
-            quality: String(readPrefs().onlineQuality || 'high'),
+            quality: String(readPrefs().onlineQuality || 'standard'),
           }).catch(function () {
             // Reporting is a background courtesy; a failure never touches playback.
           })
@@ -184693,7 +184773,7 @@ window.__ModuleLoader__.load({
           postJson(API + 'online/played', {
             provider: String(item.onlineProvider),
             id: String(item.onlineId),
-            quality: String(settings.onlineQuality || 'high'),
+            quality: String(settings.onlineQuality || 'standard'),
             limitGb: isFinite(limitGb) && limitGb >= 0 ? limitGb : 5,
             durationSec: Number(item.durationSec) || 0,
             coverUrl: typeof item.coverUrl === 'string' ? item.coverUrl : '',
@@ -186076,6 +186156,9 @@ window.__ModuleLoader__.load({
                 onlineFailureSkipOrStop(info.case)
                 return
               }
+              if (info && typeof info.quality === 'string' && info.quality !== '') {
+                patch({ quality: String(info.quality), qualitySource: 'online' })
+              }
               if (info && info.preview === true && session.preview !== true) {
                 session.preview = true
                 session.clipStartMs = Math.max(0, Number(info.clipStartMs) || 0)
@@ -186099,6 +186182,15 @@ window.__ModuleLoader__.load({
               return
             }
             if (info && info.cached === true) {
+              // The cached copy carries the level it was written at. If it is the level
+              // currently requested, that is the sound; otherwise the route will refetch and
+              // the displayed level is the requested one until the stream reports back.
+              var cachedQuality = info.quality ? String(info.quality) : ''
+              var requestedQuality = normalizeAudioQuality(readPrefs().onlineQuality)
+              patch({
+                quality: cachedQuality && cachedQuality === requestedQuality ? cachedQuality : requestedQuality,
+                qualitySource: 'cache',
+              })
               startOnlineBlob(item, token, loudness)
               return
             }
@@ -186555,6 +186647,11 @@ window.__ModuleLoader__.load({
           buffered: 0,
           // The panel reads this song's own figures, whether this is its first play or its tenth.
           gainTags: gainRecordFor(item),
+          // A new load reads the preference now; the previous song's served level must not leak
+          // into this one before the cache/stream answer arrives.
+          qualityRequested: normalizeAudioQuality(readPrefs().onlineQuality),
+          quality: item.onlineProvider ? '' : 'local',
+          qualitySource: item.onlineProvider ? 'online' : 'local',
         })
         emit()
         syncMediaSession()
@@ -193037,7 +193134,7 @@ window.__ModuleLoader__.load({
           onClose: function () {
             setOpen(false)
           },
-          side: 'bottom',
+          side: props.preferAbove === true ? 'top' : 'bottom',
           align: 'start',
           portal: true,
           compact: true,
@@ -199062,7 +199159,7 @@ window.__ModuleLoader__.load({
               desc: t('settings.onlineQualityDesc'),
             },
             h(KitSelect, {
-              value: ['standard', 'high', 'lossless', 'hires'].indexOf(prefs.onlineQuality) >= 0 ? prefs.onlineQuality : 'high',
+              value: ['standard', 'high', 'lossless', 'hires'].indexOf(prefs.onlineQuality) >= 0 ? prefs.onlineQuality : 'standard',
               label: t('settings.onlineQuality'),
               options: [
                 { value: 'standard', label: t('sheet.qStandard') },
@@ -209020,21 +209117,53 @@ window.__ModuleLoader__.load({
 
       // 音频 tab — quality, volume, how playback flows, the loudness fix and the effects window.
       function cardAudioPane() {
-        var options = [
-          { value: 'standard', label: t('sheet.qStandard') },
-          { value: 'high', label: t('sheet.qHigh') },
-          { value: 'lossless', label: t('sheet.qLossless') },
-          { value: 'hires', label: t('sheet.qHires') },
-        ]
+        var providerId = track && track.onlineProvider
+          ? String(track.onlineProvider)
+          : online && online.provider
+            ? String(online.provider)
+            : ''
+        var providers = online && online.providers ? online.providers : {}
+        var qualityLevels = audioQualityLevelsOf(providers, providerId)
+        var preference = normalizeAudioQuality(prefs.onlineQuality)
+        var litQuality = resolveAudioQuality(providers, providerId, preference)
+        var currentQuality = snap && typeof snap.quality === 'string' ? snap.quality : ''
+        var currentLabel = currentQuality === 'local'
+          ? t('settings.audioQualityLocal')
+          : currentQuality
+            ? t(audioQualityLabelKey(currentQuality) || 'settings.audioQualityUnknown')
+            : t('settings.audioQualityUnknown')
+        var nextLabel = t(audioQualityLabelKey(litQuality) || 'settings.audioQualityUnknown')
+        var qualityHint = t('settings.audioQualityNextHint')
+        if (preference !== litQuality) qualityHint += ' ' + t('settings.audioQualityFallback', { value: nextLabel })
         return h(
           'div',
           { key: 'audio-pane' },
-          // AccountTab puts audio quality on a PanelRow with a Segments control.
+          // Folia's account tab: one provider-filtered quality pick list; a provider that does
+          // not list a level resolves to the nearest one it does list. The preference is global;
+          // a change here only affects the next song, never the current stream.
           mpPanelRow(
-            t('sheet.quality'),
-            segmented(options, prefs.onlineQuality || 'high', function (value) {
-              setPrefs({ onlineQuality: value })
+            t('settings.onlineQuality'),
+            h(KitSelect, {
+              value: litQuality,
+              label: t('settings.onlineQuality'),
+              preferAbove: true,
+              options: qualityLevels.map(function (level) {
+                return { value: level, label: t(audioQualityLabelKey(level) || 'settings.audioQualityUnknown') }
+              }),
+              onChange: function (value) {
+                // Folia: choosing the level already lit for this provider changes nothing;
+                // it must not lower the stored preference for providers that support more.
+                if (value !== litQuality) setPrefs({ onlineQuality: normalizeAudioQuality(value) })
+              },
             }),
+            qualityHint,
+          ),
+          mpPanelRow(
+            t('settings.audioQualityCurrent'),
+            h('span', { className: 'mp-set-val' }, currentLabel),
+            currentQuality !== '' && currentQuality !== 'local' && currentQuality !== litQuality
+              ? t('settings.onlineQuality') + '：' + nextLabel
+              : null,
           ),
           mpPanelRow(t('sheet.volume'), volumeBlock()),
           // 播放模式只有一个入口：底栏那颗按钮（顺序 → 单曲 → 随机）。这里不再放第二套控件。

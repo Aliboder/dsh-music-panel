@@ -92,7 +92,7 @@ test('外观 page exposes the selected style tuning', () => {
 })
 
 test('音频 page: quality, volume, fade, gain and the effects window', () => {
-  for (const key of ['sheet.quality', 'sheet.smartFade', 'sheet.effects']) {
+  for (const key of ['settings.onlineQuality', 'sheet.smartFade', 'sheet.effects']) {
     assert.ok(audio.includes("t('" + key + "')"), key + ' is on the audio page')
   }
   // 播放模式只有底栏那一颗按钮；音频页不再放第二套控件（第 124 条踩坑）。
