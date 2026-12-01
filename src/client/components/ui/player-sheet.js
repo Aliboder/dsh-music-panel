@@ -1320,7 +1320,6 @@ function PlayerSheetInner(props) {
     if (style === 'fume') blocks.push(fumeTuningBlock())
     if (style === 'claddagh') blocks.push(claddaghTuningBlock())
     if (style === 'hanabi') blocks.push(hanabiTuningBlock())
-    if (style === 'cadenza') blocks.push(cadenzaTuningBlock())
     if (style === 'sonnet') blocks.push(sonnetTuningBlock())
     if (style === 'monet') blocks.push(monetTuningBlock())
     if (style === 'machi') blocks.push(machiTuningBlock())
@@ -1330,6 +1329,7 @@ function PlayerSheetInner(props) {
     if (style === 'tempera') blocks.push(temperaTuningBlock())
     if (style === 'nebbia') blocks.push(nebbiaTuningBlock())
     if (style === 'metaphor') blocks.push(metaphorTuningBlock())
+    if (style === 'cadenza') blocks.push(cadenzaTuningBlock())
     if (style === 'cappella') blocks.push(cappellaTuningBlock())
     return blocks
   }

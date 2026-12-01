@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "02d2372c7367"
+    var CLIENT_BUILD = "99670e4cfed6"
 
     // ── src/client/app/runtime.js
     /**
@@ -8729,7 +8729,7 @@ window.__ModuleLoader__.load({
         'settings.optManual': '手动',
         'settings.optBalanced': '平衡',
         'settings.optLow': '低',
-        'settings.optDuo': '双色',
+        'settings.optDuo': '主题双色',
         'settings.optMono': '黑白灰',
         'settings.optGradient': '封面渐变',
         'settings.optAquarium': '水族箱',
@@ -9970,7 +9970,7 @@ window.__ModuleLoader__.load({
         'settings.optManual': 'Manual',
         'settings.optBalanced': 'Balanced',
         'settings.optLow': 'Low',
-        'settings.optDuo': 'Duo',
+        'settings.optDuo': 'Theme duo',
         'settings.optMono': 'Black & white',
         'settings.optGradient': 'Cover gradient',
         'settings.optAquarium': 'Aquarium',
@@ -202955,7 +202955,6 @@ window.__ModuleLoader__.load({
         if (style === 'fume') blocks.push(fumeTuningBlock())
         if (style === 'claddagh') blocks.push(claddaghTuningBlock())
         if (style === 'hanabi') blocks.push(hanabiTuningBlock())
-        if (style === 'cadenza') blocks.push(cadenzaTuningBlock())
         if (style === 'sonnet') blocks.push(sonnetTuningBlock())
         if (style === 'monet') blocks.push(monetTuningBlock())
         if (style === 'machi') blocks.push(machiTuningBlock())
@@ -202965,6 +202964,7 @@ window.__ModuleLoader__.load({
         if (style === 'tempera') blocks.push(temperaTuningBlock())
         if (style === 'nebbia') blocks.push(nebbiaTuningBlock())
         if (style === 'metaphor') blocks.push(metaphorTuningBlock())
+        if (style === 'cadenza') blocks.push(cadenzaTuningBlock())
         if (style === 'cappella') blocks.push(cappellaTuningBlock())
         return blocks
       }
