@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "18bf45999b3b"
+    var CLIENT_BUILD = "d52d48cc711b"
 
     // ── src/client/app/runtime.js
     /**
@@ -9024,8 +9024,8 @@ window.__ModuleLoader__.load({
         'settings.machiWeatherFog': '雾',
         'settings.followGlobal': '跟随全局',
         'settings.renderQuality': '渲染质量',
-        'settings.renderScale': '分辨率',
-        'settings.antialiasMode': '抗锯齿',
+        'settings.renderScale': '歌词画布分辨率',
+        'settings.antialiasMode': '歌词画布抗锯齿',
         'settings.levelHigh': '高',
         'settings.levelLow': '低',
         'settings.machiScene': '场景',
@@ -10275,8 +10275,8 @@ window.__ModuleLoader__.load({
         'settings.machiWeatherFog': 'Fog',
         'settings.followGlobal': 'Follow global',
         'settings.renderQuality': 'Render quality',
-        'settings.renderScale': 'Resolution',
-        'settings.antialiasMode': 'Anti-aliasing',
+        'settings.renderScale': 'Lyric canvas resolution',
+        'settings.antialiasMode': 'Lyric canvas anti-aliasing',
         'settings.levelHigh': 'High',
         'settings.levelLow': 'Low',
         'settings.machiScene': 'Scene',
@@ -207342,14 +207342,19 @@ window.__ModuleLoader__.load({
           setPrefs({ [key]: Object.assign({}, tuning, { render: Object.assign({}, current, patch) }) })
         }
         return mpSection(t('settings.renderQuality'), h('div', null,
-          mpPanelRow(t('settings.renderScale'), segmented([
-            { value: 'global', label: t('settings.followGlobal') },
-            { value: '0.5', label: '0.5×' },
-            { value: '0.75', label: '0.75×' },
-            { value: '1', label: '1×' },
-            { value: '1.5', label: '1.5×' },
-            { value: '2', label: '2×' },
-          ], String(scale), function (value) { set({ [machi ? 'renderScale' : 'scale']: value === 'global' ? 'global' : Number(value) }) })),
+          mpPanelRow(t('settings.renderScale'), h(KitSelect, {
+            value: String(scale),
+            label: t('settings.renderScale'),
+            options: [
+              { value: 'global', label: t('settings.followGlobal') },
+              { value: '0.5', label: '0.5×' },
+              { value: '0.75', label: '0.75×' },
+              { value: '1', label: '1×' },
+              { value: '1.5', label: '1.5×' },
+              { value: '2', label: '2×' },
+            ],
+            onChange: function (value) { set({ [machi ? 'renderScale' : 'scale']: value === 'global' ? 'global' : Number(value) }) },
+          })),
           mpPanelRow(t('settings.antialiasMode'), segmented([
             { value: 'global', label: t('settings.followGlobal') },
             { value: 'on', label: t('settings.antialiasOn') },
