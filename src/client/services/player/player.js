@@ -1610,6 +1610,30 @@ var mseFallbackToken = -1
   }
 
   /**
+   * Large streams (a one-hour podcast is over 100 MB) must not become a Blob first:
+   * response.blob() waits for the whole file, so the listener hears nothing until the
+   * download finishes. A large track needs a second route: let the media element read the
+   * Host URL (it supports Range) while the download is still in flight. The Host proxy sets
+   * Content-Length and answers byte ranges, so the element can play and seek progressively.
+   */
+  function startOnlineDirect(item, token, loudness, headers) {
+    if (token !== loadToken) return
+    stopOnlineMse()
+    prepareOnlineElement()
+    var resolved = onlineUrlFor(item)
+    if (resolved === '') {
+      loudness.resolve()
+      onError(t('page.playbackFailedNoReason'))
+      return
+    }
+    if (headers === undefined || headers === null || !applyPlatformGain(headers)) loadOnlineHeadGain(item, token)
+    loadActiveSource(resolved)
+    applyDirectSavedStart(item, token)
+    loudness.resolve()
+    if (pendingAutoplay) playAfterLoudness(token)
+  }
+
+  /**
    * Folia hands the media element a CDN URL and seeks natively. Behind the Host proxy,
    * writing currentTime on the HTTP stream is dropped by the Electron media stack (the old
    * reason MSE exists), so download the response into a Blob: local media seeks reliably and
@@ -1827,7 +1851,9 @@ var mseFallbackToken = -1
         // stream the same Host URL without that cap, so keep large files out of MSE.
         if (mpMseStreamTooLarge(response.headers)) {
           if (response.body !== null) response.body.cancel().catch(function () {})
-          startOnlineBlob(item, token, loudness, response.headers)
+          // A podcast is tens of megabytes: response.blob() would wait for the entire file.
+          // Let the element read the Host URL progressively instead.
+          startOnlineDirect(item, token, loudness, response.headers)
           return null
         }
         applyPlatformGain(response.headers)
@@ -1885,7 +1911,8 @@ var mseFallbackToken = -1
           // ends up paused at 0:00 with no error and no ended event.
           if (captureMseFallbackIntent()) pendingAutoplay = true
           if (reason !== undefined && reason !== null) console.warn('[Player] MSE fell back to direct playback:', reason)
-          startOnlineBlob(item, token, loudness, response.headers)
+          if (mpMseStreamTooLarge(response.headers)) startOnlineDirect(item, token, loudness, response.headers)
+          else startOnlineBlob(item, token, loudness, response.headers)
         }
         function covers(target) {
           if (sourceBuffer === null || sourceBuffer.buffered.length === 0) return false
