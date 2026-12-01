@@ -112,7 +112,11 @@ var PREF_DEFAULTS = {
     keywordColors: false,
     transitions: true,
   },
+  temperaLayerImageAssets: [],
   temperaTuning: {
+    layerImages: [],
+    layerImageDepth: 'back',
+    layerImageFrequency: 1,
     cameraIntensity: 1,
     glyphMotion: 1,
     wholeLineLyrics: false,
@@ -639,6 +643,9 @@ function readPrefs() {
     return typeof storedTempera[key] === 'boolean' ? storedTempera[key] : fallback
   }
   merged.temperaTuning = {
+    layerImages: Array.isArray(storedTempera.layerImages) ? storedTempera.layerImages : [],
+    layerImageDepth: storedTempera.layerImageDepth === 'front' ? 'front' : 'back',
+    layerImageFrequency: isFinite(Number(storedTempera.layerImageFrequency)) ? Math.min(1, Math.max(0, Number(storedTempera.layerImageFrequency))) : 1,
     cameraIntensity: temperaNumber('cameraIntensity', 0, 2),
     glyphMotion: temperaNumber('glyphMotion', 0, 2),
     wholeLineLyrics: temperaSwitch('wholeLineLyrics', false),

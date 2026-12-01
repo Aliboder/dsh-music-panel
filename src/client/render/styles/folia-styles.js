@@ -436,6 +436,7 @@ function FoliaStyleStage(props) {
     dioramaTuning: tunings.diorama,
     nebbiaTuning: tunings.nebbia,
     temperaTuning: tunings.tempera,
+    temperaLayerImageAssets: Array.isArray(prefs.temperaLayerImageAssets) ? prefs.temperaLayerImageAssets : [],
     hanabiTuning: tunings.hanabi,
     claddaghTuning: tunings.claddagh,
     metaphorTuning: tunings.metaphor,

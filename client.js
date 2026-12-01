@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "99670e4cfed6"
+    var CLIENT_BUILD = "92af0227fe03"
 
     // ── src/client/app/runtime.js
     /**
@@ -8887,6 +8887,13 @@ window.__ModuleLoader__.load({
         'settings.nebbiaSnowSize': '雪花大小',
         'settings.nebbiaSnowMelt': '融化速度',
         'settings.temperaTuning': '凝彩参数',
+        'settings.temperaImagePool': '画布图片',
+        'settings.temperaAddImage': '添加图片',
+        'settings.temperaClearImages': '清空全部',
+        'settings.temperaImageFrequency': '出现频率',
+        'settings.temperaImageDepth': '图层位置',
+        'settings.temperaImageBack': '歌词之后',
+        'settings.temperaImageFront': '歌词之前',
         'settings.temperaCamera': '镜头运动强度',
         'settings.temperaGlyphMotion': '字形动效',
         'settings.temperaWholeLine': '整行歌词',
@@ -10129,6 +10136,13 @@ window.__ModuleLoader__.load({
         'settings.nebbiaSnowSize': 'Snowflake size',
         'settings.nebbiaSnowMelt': 'Melt speed',
         'settings.temperaTuning': 'Tempera tuning',
+        'settings.temperaImagePool': 'Canvas images',
+        'settings.temperaAddImage': 'Add images',
+        'settings.temperaClearImages': 'Clear all',
+        'settings.temperaImageFrequency': 'Frequency',
+        'settings.temperaImageDepth': 'Layer position',
+        'settings.temperaImageBack': 'Behind lyrics',
+        'settings.temperaImageFront': 'In front of lyrics',
         'settings.temperaCamera': 'Camera intensity',
         'settings.temperaGlyphMotion': 'Glyph motion',
         'settings.temperaWholeLine': 'Whole-line lyrics',
@@ -162005,6 +162019,7 @@ window.__ModuleLoader__.load({
         dioramaTuning: tunings.diorama,
         nebbiaTuning: tunings.nebbia,
         temperaTuning: tunings.tempera,
+        temperaLayerImageAssets: Array.isArray(prefs.temperaLayerImageAssets) ? prefs.temperaLayerImageAssets : [],
         hanabiTuning: tunings.hanabi,
         claddaghTuning: tunings.claddagh,
         metaphorTuning: tunings.metaphor,
@@ -172774,7 +172789,11 @@ window.__ModuleLoader__.load({
         keywordColors: false,
         transitions: true,
       },
+      temperaLayerImageAssets: [],
       temperaTuning: {
+        layerImages: [],
+        layerImageDepth: 'back',
+        layerImageFrequency: 1,
         cameraIntensity: 1,
         glyphMotion: 1,
         wholeLineLyrics: false,
@@ -173301,6 +173320,9 @@ window.__ModuleLoader__.load({
         return typeof storedTempera[key] === 'boolean' ? storedTempera[key] : fallback
       }
       merged.temperaTuning = {
+        layerImages: Array.isArray(storedTempera.layerImages) ? storedTempera.layerImages : [],
+        layerImageDepth: storedTempera.layerImageDepth === 'front' ? 'front' : 'back',
+        layerImageFrequency: isFinite(Number(storedTempera.layerImageFrequency)) ? Math.min(1, Math.max(0, Number(storedTempera.layerImageFrequency))) : 1,
         cameraIntensity: temperaNumber('cameraIntensity', 0, 2),
         glyphMotion: temperaNumber('glyphMotion', 0, 2),
         wholeLineLyrics: temperaSwitch('wholeLineLyrics', false),
@@ -203771,7 +203793,43 @@ window.__ModuleLoader__.load({
           var value = fallback ? tuning[key] !== false : tuning[key] === true
           return mpPanelRow(t(label), h(Switch, { value: value, label: t(label), onChange: function (next) { setPrefs({ temperaTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
         }
+        function setTuning(patch) { setPrefs({ temperaTuning: Object.assign({}, tuning, patch) }) }
+        function uploadImages() {
+          var input = document.createElement('input')
+          input.type = 'file'; input.accept = 'image/*'; input.multiple = true; input.style.display = 'none'
+          input.onchange = function () {
+            var files = Array.prototype.slice.call(input.files || []).slice(0, 16)
+            Promise.all(files.map(function (file) {
+              return new Promise(function (resolve) {
+                var reader = new FileReader()
+                reader.onload = function () {
+                  resolve({ id: 'tempera-' + String(Date.now()) + '-' + String(Math.random()).slice(2), name: file.name, url: String(reader.result || '') })
+                }
+                reader.onerror = function () { resolve(null) }
+                reader.readAsDataURL(file)
+              })
+            })).then(function (images) {
+              var clean = images.filter(function (image) { return image !== null && image.url !== '' })
+              if (clean.length === 0) return
+              var assets = (Array.isArray(prefs.temperaLayerImageAssets) ? prefs.temperaLayerImageAssets : []).concat(clean)
+              var placements = (Array.isArray(tuning.layerImages) ? tuning.layerImages : []).concat(clean.map(function (image) {
+                return { id: image.id, name: image.name, align: 'free', verticalAlign: 'bottom', scale: 0.7, opacity: 1 }
+              }))
+              setPrefs({ temperaLayerImageAssets: assets })
+              setTuning({ layerImages: placements })
+            }).catch(function () {})
+            input.remove()
+          }
+          document.body.appendChild(input); input.click()
+        }
         return mpSection(t('settings.temperaTuning'), h('div', null,
+          mpPanelRow(t('settings.temperaImagePool'), h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+            h('span', { style: { fontSize: '12px', opacity: '.65' } }, String((tuning.layerImages || []).length) + ' / 16'),
+            cardButton(t('settings.temperaAddImage'), uploadImages),
+            (tuning.layerImages || []).length > 0 ? cardButton(t('settings.temperaClearImages'), function () { setTuning({ layerImages: [] }); setPrefs({ temperaLayerImageAssets: [] }) }) : null,
+          )),
+          num('settings.temperaImageFrequency', 'layerImageFrequency', 0, 1, 0.05),
+          mpPanelRow(t('settings.temperaImageDepth'), segmented([{ value: 'back', label: t('settings.temperaImageBack') }, { value: 'front', label: t('settings.temperaImageFront') }], tuning.layerImageDepth === 'front' ? 'front' : 'back', function (value) { setTuning({ layerImageDepth: value }) })),
           num('settings.temperaCamera', 'cameraIntensity', 0, 2, 0.05),
           num('settings.temperaGlyphMotion', 'glyphMotion', 0, 2, 0.05),
           sw('settings.temperaWholeLine', 'wholeLineLyrics', false),
