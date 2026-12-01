@@ -113,6 +113,8 @@ test('外观 page: background and theme, and nothing that makes sound', () => {
   assert.doesNotMatch(look, /sheet\.volume/, 'the volume row is on the audio page, not here')
   assert.match(look, /sheet\.lyricStyleParams/, 'the style tuning moved into the look page')
   assert.match(look, /lyricTuningBlocks\(\)/, 'the look page routes the selected style tuning')
+  assert.match(look, /TuningGrid/, 'the look page renders our own tuning controls')
+  assert.doesNotMatch(look, /renderStyleSettingsPanel|FoliaPanelBoundary|FoliaStyleSettingsPanel/, 'the look page does not mount a Folia settings panel')
   assert.doesNotMatch(look, /t\('sheet\.lyricStyle'\)/, 'the style selector stayed on the lyrics page')
   assert.doesNotMatch(look, /sheet\.smartFade|sheet\.effects/, 'sound controls left the look page')
   assert.doesNotMatch(look, /player\.setLoop/, 'the play mode left the look page')
