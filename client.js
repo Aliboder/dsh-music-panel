@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "e08830480f80"
+    var CLIENT_BUILD = "584e3f5fcba3"
 
     // ── src/client/app/runtime.js
     /**
@@ -213540,8 +213540,12 @@ window.__ModuleLoader__.load({
       // audio page, so this page only paints.
       function cardLookPane() {
         var foliaPanel = foliaStylePanel()
-        var tuningBlocks = foliaPanel ? [] : lyricTuningBlocks()
-        var renderBlock = foliaPanel ? null : styleRenderQualityBlock()
+        var tuningBlocks = lyricTuningBlocks()
+        var renderBlock = styleRenderQualityBlock()
+        var fallbackPanel = h('div', null,
+          tuningBlocks.length > 0 ? h(TuningGrid, null, tuningBlocks) : null,
+          renderBlock,
+        )
         return h(
           'div',
           { key: 'look-pane' },
@@ -213676,7 +213680,7 @@ window.__ModuleLoader__.load({
             ),
           ),
           foliaPanel
-            ? mpSection(t('sheet.lyricStyleParams'), h(FoliaPanelBoundary, null, foliaPanel))
+            ? mpSection(t('sheet.lyricStyleParams'), h(FoliaPanelBoundary, { fallback: fallbackPanel }, foliaPanel))
             : tuningBlocks.length > 0
               ? mpSection(
                   t('sheet.lyricStyleParams'),

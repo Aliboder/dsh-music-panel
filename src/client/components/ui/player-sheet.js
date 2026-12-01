@@ -846,8 +846,12 @@ function PlayerSheetInner(props) {
   // audio page, so this page only paints.
   function cardLookPane() {
     var foliaPanel = foliaStylePanel()
-    var tuningBlocks = foliaPanel ? [] : lyricTuningBlocks()
-    var renderBlock = foliaPanel ? null : styleRenderQualityBlock()
+    var tuningBlocks = lyricTuningBlocks()
+    var renderBlock = styleRenderQualityBlock()
+    var fallbackPanel = h('div', null,
+      tuningBlocks.length > 0 ? h(TuningGrid, null, tuningBlocks) : null,
+      renderBlock,
+    )
     return h(
       'div',
       { key: 'look-pane' },
@@ -982,7 +986,7 @@ function PlayerSheetInner(props) {
         ),
       ),
       foliaPanel
-        ? mpSection(t('sheet.lyricStyleParams'), h(FoliaPanelBoundary, null, foliaPanel))
+        ? mpSection(t('sheet.lyricStyleParams'), h(FoliaPanelBoundary, { fallback: fallbackPanel }, foliaPanel))
         : tuningBlocks.length > 0
           ? mpSection(
               t('sheet.lyricStyleParams'),
