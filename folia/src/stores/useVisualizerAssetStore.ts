@@ -7,7 +7,14 @@ const STATE = {
     cappellaAvatars: [],
     cappellaEmoji: [],
     cappellaEmojiPack: null,
+    cappellaCustomAvatarImages: [],
+    cappellaCustomEmojiImages: [],
+    isLoadingCappellaCustomAvatarPack: false,
+    isLoadingCappellaCustomEmojiPack: false,
+    monetPortraitImage: null,
+    isLoadingMonetPortraitImage: false,
     storedMonetPortraitImage: null,
+    temperaLayerImageAssets: [],
 };
 
 export const useVisualizerAssetStore = <T,>(selector?: (state: typeof STATE) => T): T => {

@@ -19,6 +19,7 @@
     "src/folia-build/folia-tailwind.js",
     "src/client/i18n/i18n.js",
     "src/client/i18n/strings.js",
+    "src/client/i18n/folia-options.js",
     "src/client/styles/base.js",
     "src/client/components/common/icons.js",
     "src/client/utils/when-idle.js",

@@ -3,6 +3,7 @@ import cappella from '../../folia/src/components/visualizer/cappella/entry';
 import still from '../../folia/src/components/visualizer/still/entry';
 import tilt from '../../folia/src/components/visualizer/tilt/entry';
 import partita from '../../folia/src/components/visualizer/partita/entry';
+import pendolo from '../../folia/src/components/visualizer/pendolo/entry';
 import claddagh from '../../folia/src/components/visualizer/claddagh/entry';
 import cadenza from '../../folia/src/components/visualizer/cadenza/entry';
 import fume from '../../folia/src/components/visualizer/fume/entry';
@@ -27,6 +28,7 @@ export const FOLIA_STYLE_ENTRIES = {
     still,
     tilt,
     partita,
+    pendolo,
     claddagh,
     cadenza,
     fume,
@@ -39,6 +41,12 @@ export const FOLIA_STYLE_ENTRIES = {
     diorama,
     metaphor,
 };
+
+import { DEFAULT_CLASSIC_TUNING, DEFAULT_TILT_TUNING, DEFAULT_PARTITA_TUNING, DEFAULT_FUME_TUNING, DEFAULT_CLADDAGH_TUNING, DEFAULT_CADENZA_TUNING, DEFAULT_SONNET_TUNING, DEFAULT_MONET_TUNING, DEFAULT_CAPPELLA_TUNING, DEFAULT_LUMIERE_TUNING, DEFAULT_DIORAMA_TUNING, DEFAULT_TEMPERA_TUNING, DEFAULT_PENDOLO_TUNING } from '../../folia/src/types';
+import { DEFAULT_HANABI_TUNING } from '../../folia/src/components/visualizer/hanabi/types';
+import { DEFAULT_MACHI_TUNING } from '../../folia/src/components/visualizer/machi/types';
+import { DEFAULT_NEBBIA_TUNING } from '../../folia/src/components/visualizer/nebbia/types';
+import { DEFAULT_METAPHOR_TUNING } from '../../folia/src/components/visualizer/metaphor/types';
 
 // Folia's cover-derived theme generator (used by every style when the page provides a cover).
 export { generateBuiltinDualTheme } from '../../folia/src/utils/builtinTheme/generateBuiltinDualTheme';
@@ -53,3 +61,29 @@ export { DEFAULT_MACHI_TUNING } from '../../folia/src/components/visualizer/mach
 export { DEFAULT_LUMIERE_TUNING, DEFAULT_DIORAMA_TUNING, DEFAULT_TEMPERA_TUNING } from '../../folia/src/types';
 export { DEFAULT_NEBBIA_TUNING } from '../../folia/src/components/visualizer/nebbia/types';
 export { DEFAULT_METAPHOR_TUNING } from '../../folia/src/components/visualizer/metaphor/types';
+// The plugin's player sheet hosts Folia's own SettingsPanel, not a reimplementation.
+export const FOLIA_TUNING_DEFAULTS: Record<string, unknown> = {
+  classic: DEFAULT_CLASSIC_TUNING,
+  tilt: DEFAULT_TILT_TUNING,
+  partita: DEFAULT_PARTITA_TUNING,
+  fume: DEFAULT_FUME_TUNING,
+  claddagh: DEFAULT_CLADDAGH_TUNING,
+  hanabi: DEFAULT_HANABI_TUNING,
+  cadenza: DEFAULT_CADENZA_TUNING,
+  sonnet: DEFAULT_SONNET_TUNING,
+  monet: DEFAULT_MONET_TUNING,
+  machi: DEFAULT_MACHI_TUNING,
+  lumiere: DEFAULT_LUMIERE_TUNING,
+  diorama: DEFAULT_DIORAMA_TUNING,
+  tempera: DEFAULT_TEMPERA_TUNING,
+  metaphor: DEFAULT_METAPHOR_TUNING,
+  nebbia: DEFAULT_NEBBIA_TUNING,
+  pendolo: DEFAULT_PENDOLO_TUNING,
+  cappella: DEFAULT_CAPPELLA_TUNING,
+}
+
+export function renderStyleSettingsPanel(mode: string, props: Record<string, unknown>) {
+  const entry = (FOLIA_STYLE_ENTRIES as Record<string, { renderSettingsPanel?: (props: Record<string, unknown>) => unknown }>)[mode]
+  if (!entry || typeof entry.renderSettingsPanel !== 'function') return null
+  return entry.renderSettingsPanel(props)
+}

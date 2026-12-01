@@ -14,3 +14,7 @@ export const clearTemperaLayerImages = async (): Promise<void> => undefined;
 export const importTemperaImageArchive = async (): Promise<void> => undefined;
 
 export const exportTemperaImageArchive = async (): Promise<Blob | null> => null;
+export const clearTemperaLayerImage = async (): Promise<void> => undefined;
+export const isSupportedTemperaLayerImageFile = (_file: unknown): boolean => false;
+export const prepareTemperaLayerImage = async (): Promise<unknown> => null;
+export const loadTemperaLayerImageThumbnails = async (): Promise<Map<string, string>> => new Map();

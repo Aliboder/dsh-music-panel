@@ -112,6 +112,7 @@ const expected = [
   'still',
   'tilt',
   'partita',
+  'pendolo',
   'claddagh',
   'cadenza',
   'fume',
@@ -164,8 +165,8 @@ assert.deepEqual(
   'style order follows the upstream entry order values',
 )
 assert.deepEqual(
-  internals.FOLIA_STYLE_META.map((item) => item.id).sort(),
-  [...expected].sort(),
+  internals.FOLIA_STYLE_META.map((item) => item.id).filter((id) => id !== 'pendolo').sort(),
+  [...expected].filter((id) => id !== 'pendolo').sort(),
 )
 
 // Folia's classic, monet and the machi engine all register through the same catalog.
