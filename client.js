@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "9a7429bad5e0"
+    var CLIENT_BUILD = "cca2812a22bc"
 
     // ── src/client/app/runtime.js
     /**
@@ -189783,15 +189783,20 @@ window.__ModuleLoader__.load({
         : track.onlineProvider
           ? String(track.onlineId || track.path || '')
           : String(track.id || track.path || '')
-      var foliaBackdrop = h(FoliaBackgroundHost, {
-        mode: mpLookId(MP_BG_MODES, prefs.bgMode),
-        cover: cover,
-        accent: flowAccent,
-        seed: visualizerSeed,
-        url: typeof prefs.bgUrl === 'string' ? prefs.bgUrl : '',
-        latentDisplayMode: prefs.latentDisplayMode,
-        latentColorSource: prefs.latentColorSource,
-      })
+      // The player page stays mounted while closed for its slide transition. Do not
+      // mount the WebGL/canvas backdrop until the page is actually open: its rAF and
+      // shader work otherwise keep running behind the panel and cause frame drops.
+      var foliaBackdrop = props.open === true
+        ? h(FoliaBackgroundHost, {
+            mode: mpLookId(MP_BG_MODES, prefs.bgMode),
+            cover: cover,
+            accent: flowAccent,
+            seed: visualizerSeed,
+            url: typeof prefs.bgUrl === 'string' ? prefs.bgUrl : '',
+            latentDisplayMode: prefs.latentDisplayMode,
+            latentColorSource: prefs.latentColorSource,
+          })
+        : null
       // 外观 · 随机: the page paints one concrete style per slice of the song. The same
       // resolved id drives both the stage and the `mp-style-*` class, so CSS variants and
       // the renderer never disagree. The clock is the raw playback position, not the
@@ -189801,7 +189806,11 @@ window.__ModuleLoader__.load({
         time: Number(time.currentTime) || 0,
         duration: duration,
       })
-      var lyricStage = h(LyricStage, {
+      // Same for the lyric stage: canvas/three/pixi visualizers are expensive and
+      // must not render while the fullscreen player is hidden. Wait for the 360ms
+      // entrance before starting the stage (staged is set by the effect above).
+      var lyricStage = props.open === true && staged === true
+        ? h(LyricStage, {
         lines: lyrics,
         // The stage builds its own clock from the player's position; hand it the combined
         // correction so the word sweep and the active line both honour the global offset.
@@ -189818,6 +189827,7 @@ window.__ModuleLoader__.load({
         album: track && track.album ? track.album : '',
         duration: Number(snap.duration) || (track && Number(track.durationSec)) || 0,
       })
+        : null
       return h(
         'div',
         {
