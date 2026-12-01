@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "de4797bd33d4"
+    var CLIENT_BUILD = "a91b3ad74f56"
 
     // ── src/client/app/runtime.js
     /**
@@ -191027,14 +191027,14 @@ window.__ModuleLoader__.load({
       '.mp-console.is-open .mp-console-panel{grid-template-rows:1fr}',
       '.mp-console-panel-inner{min-height:0;overflow:hidden;padding:0}',
       '.mp-console-panel-pad{min-height:0;padding:12px}',
-      '.mp-console-dock{display:none;padding:0 12px}',
+      '.mp-console-dock{display:none;flex:0 0 auto;position:relative;z-index:2;padding:0 12px}',
       '.mp-console.is-open .mp-console-dock{display:block}',
       '.mp-console-panel{visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1),visibility 0s .28s}',
       '.mp-console.is-open .mp-console-panel{visibility:visible;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1)}',
       '@keyframes mp-page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}',
       '@media (max-width:760px){.mp-console{width:calc(100% - 220px)}}',
       '@media (max-width:560px){.mp-console{width:calc(100% - 32px)}}',
-      '.mp-console-bar{position:relative;z-index:1;display:flex;flex-direction:column;width:100%;margin:0}',
+      '.mp-console-bar{position:relative;z-index:1;display:flex;flex:0 0 auto;flex-direction:column;width:100%;margin:0}',
       '.mp-console-bar-inner{display:flex;align-items:center;gap:14px;padding:10px 12px;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none}',
       '.mp-cap.is-embedded{position:static;left:auto;right:auto;bottom:auto;transform:none;width:calc(100% + 24px);margin:0 -12px -12px}',
       '.mp-cap.is-embedded .mp-cap-inner{gap:14px;padding:10px 12px;border:0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}',
