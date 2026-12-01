@@ -1162,7 +1162,7 @@ var EXTRA_STRINGS = {
     'p3.podcastPaid': '付费',
     'p3.podcastFree': '免费',
     'p3.podcastPaidHint': '付费节目，能否完整播放取决于当前账号权限。',
-    'p3.podcastLoadWaitHint': '该播客需完全加载完成后才会开始播放，预计耗时约 10 秒。',
+    'p3.podcastLoadWaitHint': '该播客需完全加载完成后才会开始播放，预计耗时约 10 秒',
     'p3.podcastExit': '返回音乐',
     'p3.personalFm': '私人 FM',
     'p3.fmEmpty': '私人 FM 暂时没有歌曲',
