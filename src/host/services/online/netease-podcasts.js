@@ -3,9 +3,11 @@
  *
  * NetEase exposes public podcast channels and programs through its DJ-radio endpoints. The
  * upstream Folia source has no podcast capability, so this is a plugin-side read-only adapter.
- * It uses the same embedded NetEase API package as the NetEase source; a stored account cookie
- * is passed through for paid / VIP programs, while guest recommendations and free episodes work
- * without one.
+ *
+ * The source host already runs the embedded NetEase API in its worker; using that local HTTP
+ * service avoids loading a second copy of the API package in the main process (and keeps the
+ * same device/cookie state as song playback). The package call remains a fallback for tests
+ * and for a not-yet-started source.
  *
  * Episode audio is addressed through the program's mainTrackId: /online/stream with provider
  * 'netease' and id mainTrackId resolves it through the normal player path.
@@ -76,7 +78,44 @@ function programOf(raw, channel) {
   }
 }
 
+/**
+ * The source host's local API, when it is running. This is the same server the song source
+ * talks to, so it has the same device identity, proxy and cookie handling.
+ */
+async function localApi(path, query, cookie) {
+  let mod
+  try {
+    mod = await import('../../providers/sources/netease-folia/index.js')
+    const current = mod.neteaseFolia()
+    let status = await current.call('status')
+    // A cold source may still be starting; give it a short window, then fall back.
+    for (let attempt = 0; attempt < 6 && status?.status === 'starting'; attempt += 1) {
+      await new Promise(resolve => setTimeout(resolve, 300))
+      status = await current.call('status')
+    }
+    if (!status || status.status !== 'running' || !status.port) return null
+    const url = new URL('http://127.0.0.1:' + String(status.port) + path)
+    for (const [key, value] of Object.entries(query || {})) {
+      if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value))
+    }
+    if (cookie) url.searchParams.set('cookie', cookie)
+    const response = await fetch(url, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(15000),
+    })
+    const body = await response.json().catch(() => null)
+    if (!response.ok || body === null) throw new Error('网易云本地播客接口 HTTP ' + response.status)
+    return body
+  } catch (error) {
+    return null
+  }
+}
+
 export async function recommendPodcasts(cookie, limit = 30) {
+  const local = await localApi('/dj/recommend', {}, cookie)
+  if (local && Array.isArray(local.djRadios)) {
+    return local.djRadios.slice(0, Math.max(1, Math.min(60, Number(limit) || 30))).map(channelOf)
+  }
   const body = bodyOf(await neteaseApi().dj_recommend({ cookie: cookie || '' }))
   if (!codeOk(body)) throw new Error('网易云播客推荐失败 (code ' + String(body.code || 'unknown') + ')')
   const list = Array.isArray(body.djRadios) ? body.djRadios : []
@@ -86,6 +125,19 @@ export async function recommendPodcasts(cookie, limit = 30) {
 export async function searchPodcasts(cookie, keyword, limit = 20, offset = 0) {
   const query = String(keyword || '').trim()
   if (query === '') return { channels: [], hasMore: false, nextOffset: 0, total: 0 }
+  const local = await localApi('/cloudsearch', {
+    keywords: query,
+    type: 1009,
+    limit: Math.max(1, Math.min(30, Number(limit) || 20)),
+    offset: Math.max(0, Number(offset) || 0),
+  }, cookie)
+  const result = local?.result && typeof local.result === 'object' ? local.result : null
+  if (result) {
+    const list = Array.isArray(result.djRadios) ? result.djRadios : []
+    const total = Number(result.djRadiosCount) || list.length
+    const nextOffset = Math.max(0, Number(offset) || 0) + list.length
+    return { channels: list.map(channelOf), total, hasMore: nextOffset < total, nextOffset }
+  }
   const body = bodyOf(await neteaseApi().cloudsearch({
     cookie: cookie || '',
     keywords: query,
@@ -94,21 +146,27 @@ export async function searchPodcasts(cookie, keyword, limit = 20, offset = 0) {
     offset: Math.max(0, Number(offset) || 0),
   }))
   if (!codeOk(body)) throw new Error('网易云播客搜索失败 (code ' + String(body.code || 'unknown') + ')')
-  const result = body.result && typeof body.result === 'object' ? body.result : {}
-  const list = Array.isArray(result.djRadios) ? result.djRadios : []
-  const total = Number(result.djRadiosCount) || list.length
+  const fallbackResult = body.result && typeof body.result === 'object' ? body.result : {}
+  const list = Array.isArray(fallbackResult.djRadios) ? fallbackResult.djRadios : []
+  const total = Number(fallbackResult.djRadiosCount) || list.length
   const nextOffset = Math.max(0, Number(offset) || 0) + list.length
-  return {
-    channels: list.map(channelOf),
-    total,
-    hasMore: nextOffset < total,
-    nextOffset,
-  }
+  return { channels: list.map(channelOf), total, hasMore: nextOffset < total, nextOffset }
 }
 
 export async function channelPrograms(cookie, channelId, limit = 30, offset = 0) {
   const id = String(channelId || '').trim()
   if (id === '') return { programs: [], hasMore: false, nextOffset: 0, total: 0 }
+  const local = await localApi('/dj/program', {
+    rid: id,
+    limit: Math.max(1, Math.min(100, Number(limit) || 30)),
+    offset: Math.max(0, Number(offset) || 0),
+  }, cookie)
+  if (local && Array.isArray(local.programs)) {
+    const list = local.programs
+    const total = Number(local.count) || list.length
+    const nextOffset = Math.max(0, Number(offset) || 0) + list.length
+    return { programs: list.map(program => programOf(program)), total, hasMore: nextOffset < total, nextOffset }
+  }
   const body = bodyOf(await neteaseApi().dj_program({
     cookie: cookie || '',
     rid: id,
@@ -119,17 +177,14 @@ export async function channelPrograms(cookie, channelId, limit = 30, offset = 0)
   const list = Array.isArray(body.programs) ? body.programs : []
   const total = Number(body.count) || list.length
   const nextOffset = Math.max(0, Number(offset) || 0) + list.length
-  return {
-    programs: list.map(program => programOf(program)),
-    total,
-    hasMore: nextOffset < total,
-    nextOffset,
-  }
+  return { programs: list.map(program => programOf(program)), total, hasMore: nextOffset < total, nextOffset }
 }
 
 export async function podcastProgram(cookie, programId) {
   const id = String(programId || '').trim()
   if (id === '') return null
+  const local = await localApi('/dj/program/detail', { id }, cookie)
+  if (local && local.program) return programOf(local.program)
   const body = bodyOf(await neteaseApi().dj_program_detail({ cookie: cookie || '', id }))
   if (!codeOk(body)) throw new Error('网易云播客节目详情失败 (code ' + String(body.code || 'unknown') + ')')
   const program = body.program && typeof body.program === 'object' ? body.program : null
