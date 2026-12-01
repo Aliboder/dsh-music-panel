@@ -45,6 +45,8 @@ const aliases = [
   [/^react-i18next$/, `${FOLIA_ADAPTERS}/shims/i18n.ts`],
   [/^i18next$/, `${FOLIA_ADAPTERS}/shims/i18n.ts`],
   [/^@\/mods\//, `${FOLIA_ADAPTERS}/shims/mods.ts`],
+  [/^\.\/avatarImages$/, `${FOLIA_ADAPTERS}/components/visualizer/cappella/avatarImages.ts`],
+  [/^\.\/emoImages$/, `${FOLIA_ADAPTERS}/components/visualizer/cappella/emoImages.ts`],
 ]
 
 try {
