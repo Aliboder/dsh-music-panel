@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "a8f180baaf7f"
+    var CLIENT_BUILD = "d0230642f91f"
 
     // ── src/client/app/runtime.js
     /**
@@ -9266,7 +9266,7 @@ window.__ModuleLoader__.load({
         'settings.audioQualityCurrent': '当前播放音质',
         'settings.audioQualityUnknown': '未知',
         'settings.audioQualityLocal': '本地文件',
-        'settings.audioQualityNextHint': '切换后下一首生效，当前歌曲不中断。',
+        'settings.audioQualityNextHint': '切换后下一首生效。',
         'settings.audioQualityFallback': '平台实际：{value}',
         'settings.audioQualityOriginal': '原始',
         'settings.onlineQuality': '默认音质',
@@ -10524,7 +10524,7 @@ window.__ModuleLoader__.load({
         'settings.audioQualityCurrent': 'Current audio quality',
         'settings.audioQualityUnknown': 'Unknown',
         'settings.audioQualityLocal': 'Local file',
-        'settings.audioQualityNextHint': 'Takes effect on the next song; the current song is not interrupted.',
+        'settings.audioQualityNextHint': 'Takes effect on the next song.',
         'settings.audioQualityFallback': 'Served: {value}',
         'settings.audioQualityOriginal': 'Original',
         'settings.onlineQuality': 'Default quality',
