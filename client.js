@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "fe5a7a5efdac"
+    var CLIENT_BUILD = "02d2372c7367"
 
     // ── src/client/app/runtime.js
     /**
@@ -8730,7 +8730,8 @@ window.__ModuleLoader__.load({
         'settings.optBalanced': '平衡',
         'settings.optLow': '低',
         'settings.optDuo': '双色',
-        'settings.optMono': '单色',
+        'settings.optMono': '黑白灰',
+        'settings.optGradient': '封面渐变',
         'settings.optAquarium': '水族箱',
         'settings.optBackdrop': '共用背景',
         'settings.optDew': '凝露',
@@ -8908,6 +8909,14 @@ window.__ModuleLoader__.load({
         'settings.temperaVignette': '暗角',
         'settings.temperaLens': '透镜扭曲',
         'settings.dioramaTuning': '镜台参数',
+        'settings.dioramaGeometry': '点云几何',
+        'settings.dioramaGeometryMode': '几何形态',
+        'settings.dioramaGeometryClouds': '点云',
+        'settings.dioramaGeometryCorridor': '长廊',
+        'settings.dioramaGeometryStrands': '点云立方体',
+        'settings.dioramaGeometryBlobs': '点云圆柱体',
+        'settings.dioramaGeometryRibbons': '三角晶体',
+        'settings.dioramaGeometryRings': '点云圆环',
         'settings.dioramaCamera': '镜头速度',
         'settings.dioramaMotion': '运动幅度',
         'settings.dioramaAudio': '点云音频响应',
@@ -9002,6 +9011,9 @@ window.__ModuleLoader__.load({
         'settings.machiSceneKowloon': '城寨酒吧',
         'settings.machiWeatherFog': '雾',
         'settings.followGlobal': '跟随全局',
+        'settings.renderQuality': '渲染质量',
+        'settings.renderScale': '分辨率',
+        'settings.antialiasMode': '抗锯齿',
         'settings.levelHigh': '高',
         'settings.levelLow': '低',
         'settings.machiScene': '场景',
@@ -9064,6 +9076,10 @@ window.__ModuleLoader__.load({
         'settings.cadenzaGlow': '辉光',
         'settings.hanabiTuning': '花火参数',
         'settings.hanabiColorMode': '配色',
+        'settings.hanabiRenderQuality': '画质',
+        'settings.hanabiFull': '全分辨率',
+        'settings.optBalanced': '均衡',
+        'settings.optLow': '省电',
         'settings.hanabiSpark': '火花数量',
         'settings.hanabiOrnament': 'MG 装饰件',
         'settings.hanabiTextMotion': '文字动作',
@@ -9955,7 +9971,8 @@ window.__ModuleLoader__.load({
         'settings.optBalanced': 'Balanced',
         'settings.optLow': 'Low',
         'settings.optDuo': 'Duo',
-        'settings.optMono': 'Mono',
+        'settings.optMono': 'Black & white',
+        'settings.optGradient': 'Cover gradient',
         'settings.optAquarium': 'Aquarium',
         'settings.optBackdrop': 'Backdrop',
         'settings.optDew': 'Dew',
@@ -10134,6 +10151,14 @@ window.__ModuleLoader__.load({
         'settings.temperaVignette': 'Vignette',
         'settings.temperaLens': 'Lens distortion',
         'settings.dioramaTuning': 'Diorama tuning',
+        'settings.dioramaGeometry': 'Point-cloud geometry',
+        'settings.dioramaGeometryMode': 'Geometry shape',
+        'settings.dioramaGeometryClouds': 'Clouds',
+        'settings.dioramaGeometryCorridor': 'Corridor',
+        'settings.dioramaGeometryStrands': 'Point cubes',
+        'settings.dioramaGeometryBlobs': 'Point cylinders',
+        'settings.dioramaGeometryRibbons': 'Triangular crystals',
+        'settings.dioramaGeometryRings': 'Point rings',
         'settings.dioramaCamera': 'Camera speed',
         'settings.dioramaMotion': 'Motion amount',
         'settings.dioramaAudio': 'Point cloud audio response',
@@ -10228,6 +10253,9 @@ window.__ModuleLoader__.load({
         'settings.machiSceneKowloon': 'Kowloon bar',
         'settings.machiWeatherFog': 'Fog',
         'settings.followGlobal': 'Follow global',
+        'settings.renderQuality': 'Render quality',
+        'settings.renderScale': 'Resolution',
+        'settings.antialiasMode': 'Anti-aliasing',
         'settings.levelHigh': 'High',
         'settings.levelLow': 'Low',
         'settings.machiScene': 'Scene',
@@ -10290,6 +10318,10 @@ window.__ModuleLoader__.load({
         'settings.cadenzaGlow': 'Glow',
         'settings.hanabiTuning': 'Hanabi tuning',
         'settings.hanabiColorMode': 'Color mode',
+        'settings.hanabiRenderQuality': 'Quality',
+        'settings.hanabiFull': 'Full resolution',
+        'settings.optBalanced': 'Balanced',
+        'settings.optLow': 'Eco',
         'settings.hanabiSpark': 'Spark count',
         'settings.hanabiOrnament': 'MG ornaments',
         'settings.hanabiTextMotion': 'Text motion',
@@ -49829,8 +49861,14 @@ window.__ModuleLoader__.load({
           "folia/src/components/visualizer/renderQuality/lyricRenderQualityPin.ts"() {
             FALLBACK = { scale: 1, antialias: "auto" };
             useGlobalLyricRenderQuality = () => {
-              const read2 = globalThis.__mpLyricRenderQuality;
-              return typeof read2 === "function" ? read2() : FALLBACK;
+              const scope = globalThis;
+              const base = typeof scope.__mpLyricRenderQuality === "function" ? scope.__mpLyricRenderQuality() : FALLBACK;
+              const style = scope.__mpStyleRenderQuality;
+              if (!style) return base;
+              return {
+                scale: style.scale === "global" || style.scale === void 0 ? base.scale : style.scale,
+                antialias: style.antialias === "global" || style.antialias === void 0 ? base.antialias : style.antialias
+              };
             };
             useLyricRenderQualityPin = () => null;
           }
@@ -161888,6 +161926,16 @@ window.__ModuleLoader__.load({
       probeRef.current.mode = String(props.mode || '')
       var theme = useFoliaCoverTheme(props.coverUrl, props.seed, props.accent)
       var prefs = props.prefs || {}
+      // Folia styles read the render override through their own settings hook. The plugin's
+      // stage is the one place that knows the selected style, so expose its override there.
+      try {
+        var styleTuning = prefs[String(props.mode) + 'Tuning'] || {}
+        var styleRender = styleTuning.render || null
+        if (props.mode === 'machi' && styleTuning.quality) {
+          styleRender = { scale: styleTuning.quality.renderScale || 'global', antialias: styleTuning.quality.antialias || 'global' }
+        }
+        if (typeof window !== 'undefined') window.__mpStyleRenderQuality = styleRender
+      } catch (error) {}
       var intensity = prefs.lyricIntensity === 'calm' || prefs.lyricIntensity === 'chaotic'
         ? prefs.lyricIntensity
         : 'normal'
@@ -172750,6 +172798,7 @@ window.__ModuleLoader__.load({
         postProcessLensDistortion: 0.3,
       },
       dioramaTuning: {
+        geometryVisibility: { enabled: true, mode: 'clouds', strands: true, blobs: true, ribbons: true, rings: true },
         cameraSpeed: 1.3,
         motionAmount: 0.9,
         audioReactivity: 1.5,
@@ -172772,14 +172821,22 @@ window.__ModuleLoader__.load({
       // 时计（Folia 的 pendolo）的出厂调参。2026-11 按用户调好的手感定为默认：
       // 弧更平、指针回弹更快、当前字更大、整盘微倾。
       pendoloTuning: {
-        arcRadius: 0.48,
+        arcRadius: 0.42,
         arcAngleDeg: 100,
         wheelCenterX: 0,
         wheelCenterY: 0.5,
-        tickSnappiness: 3,
-        activeScale: 1.41,
-        tiltDeg: 2,
+        tickSnappiness: 2,
+        activeScale: 1.25,
+        showGearDecor: 'subtle',
+        showCenterGradient: true,
+        showCoverOnWatchFace: false,
+        enableLineGlow: false,
+        tiltDeg: 0,
+        tiltAxisDeg: 0,
         parallaxDepth: 1,
+        hubView: false,
+        hubViewHeight: 1.4,
+        hubViewBack: 1.2,
         mirrorLayout: false,
       },
       lumiereTuning: {
@@ -172873,6 +172930,7 @@ window.__ModuleLoader__.load({
         glowIntensity: 1,
       },
       hanabiTuning: {
+        renderQuality: 'full',
         hanabiColorMode: 'mixed',
         sparkAmount: 0.5,
         ornamentAmount: 2,
@@ -173161,14 +173219,22 @@ window.__ModuleLoader__.load({
         return isFinite(value) ? Math.min(max, Math.max(min, value)) : pendoloDefaults[key]
       }
       merged.pendoloTuning = {
-        arcRadius: pendoloNumber('arcRadius', 0.2, 0.6),
-        arcAngleDeg: pendoloNumber('arcAngleDeg', 30, 180),
-        wheelCenterX: pendoloNumber('wheelCenterX', -0.5, 0.5),
-        wheelCenterY: pendoloNumber('wheelCenterY', 0, 1),
-        tickSnappiness: pendoloNumber('tickSnappiness', 0.5, 4),
-        activeScale: pendoloNumber('activeScale', 0.8, 1.6),
-        tiltDeg: pendoloNumber('tiltDeg', -45, 45),
+        arcRadius: pendoloNumber('arcRadius', 0.25, 0.8),
+        arcAngleDeg: pendoloNumber('arcAngleDeg', 40, 160),
+        wheelCenterX: pendoloNumber('wheelCenterX', -0.2, 0.4),
+        wheelCenterY: pendoloNumber('wheelCenterY', 0.2, 0.8),
+        tickSnappiness: pendoloNumber('tickSnappiness', 0.5, 2),
+        activeScale: pendoloNumber('activeScale', 1, 1.6),
+        showGearDecor: ['none', 'subtle', 'full'].indexOf(storedPendolo.showGearDecor) >= 0 ? storedPendolo.showGearDecor : 'subtle',
+        showCenterGradient: storedPendolo.showCenterGradient !== false,
+        showCoverOnWatchFace: storedPendolo.showCoverOnWatchFace === true,
+        enableLineGlow: storedPendolo.enableLineGlow === true,
+        tiltDeg: pendoloNumber('tiltDeg', -70, 70),
+        tiltAxisDeg: pendoloNumber('tiltAxisDeg', -90, 90),
         parallaxDepth: pendoloNumber('parallaxDepth', 0, 2),
+        hubView: storedPendolo.hubView === true,
+        hubViewHeight: pendoloNumber('hubViewHeight', 0.4, 3),
+        hubViewBack: pendoloNumber('hubViewBack', 0.2, 3),
         mirrorLayout: storedPendolo.mirrorLayout === true,
       }
       // Folia nebbia tuning: window/glass choices and the handwriting/mist core.
@@ -173242,7 +173308,7 @@ window.__ModuleLoader__.load({
         depthOfField: temperaNumber('depthOfField', 0, 2),
         depthPan: temperaNumber('depthPan', 0, 2),
         glyphDepth: temperaNumber('glyphDepth', 0, 2),
-        temperaColorMode: storedTempera.temperaColorMode === 'mono' ? 'mono' : 'duo',
+        temperaColorMode: ['duo', 'mono', 'gradient'].indexOf(storedTempera.temperaColorMode) >= 0 ? storedTempera.temperaColorMode : 'duo',
         showBlocks: temperaSwitch('showBlocks', true),
         showDecor: temperaSwitch('showDecor', true),
         showCornerMarks: temperaSwitch('showCornerMarks', true),
@@ -173268,6 +173334,7 @@ window.__ModuleLoader__.load({
         return typeof storedDiorama[key] === 'boolean' ? storedDiorama[key] : fallback
       }
       merged.dioramaTuning = {
+        geometryVisibility: Object.assign({}, dioramaDefaults.geometryVisibility, storedDiorama.geometryVisibility && typeof storedDiorama.geometryVisibility === 'object' ? storedDiorama.geometryVisibility : {}),
         cameraSpeed: dioramaNumber('cameraSpeed', 0.55, 1.85),
         motionAmount: dioramaNumber('motionAmount', 0.4, 1.6),
         audioReactivity: dioramaNumber('audioReactivity', 0, 1.5),
@@ -173402,6 +173469,7 @@ window.__ModuleLoader__.load({
         return isFinite(value) ? Math.min(max, Math.max(min, value)) : hanabiDefaults[key]
       }
       merged.hanabiTuning = {
+        renderQuality: ['full', 'balanced', 'low'].indexOf(storedHanabi.renderQuality) >= 0 ? storedHanabi.renderQuality : 'full',
         hanabiColorMode: ['theme', 'vivid', 'mixed'].indexOf(storedHanabi.hanabiColorMode) >= 0 ? storedHanabi.hanabiColorMode : hanabiDefaults.hanabiColorMode,
         sparkAmount: hanabiNumber('sparkAmount', 0, 2),
         ornamentAmount: hanabiNumber('ornamentAmount', 0, 2),
@@ -202307,10 +202375,45 @@ window.__ModuleLoader__.load({
         )
       }
 
+      /** Folia's per-style render override: scale/antialias follows the global setting or this style. */
+      function styleRenderQualityBlock() {
+        var style = mpStyleIdOf(prefs.lyricStyle)
+        var key = STYLE_TUNING_PREF[style]
+        if (key === undefined) return null
+        var tuning = prefs[key] || {}
+        var machi = style === 'machi'
+        var current = machi ? (tuning.quality || {}) : (tuning.render || {})
+        var scale = machi ? (current.renderScale || 'global') : (current.scale || 'global')
+        var antialias = machi ? (current.antialias || 'global') : (current.antialias || 'global')
+        function set(patch) {
+          if (machi) {
+            setPrefs({ machiTuning: Object.assign({}, tuning, { quality: Object.assign({}, tuning.quality || {}, patch) }) })
+            return
+          }
+          setPrefs({ [key]: Object.assign({}, tuning, { render: Object.assign({}, current, patch) }) })
+        }
+        return mpSection(t('settings.renderQuality'), h('div', null,
+          mpPanelRow(t('settings.renderScale'), segmented([
+            { value: 'global', label: t('settings.followGlobal') },
+            { value: '0.5', label: '0.5×' },
+            { value: '0.75', label: '0.75×' },
+            { value: '1', label: '1×' },
+            { value: '1.5', label: '1.5×' },
+            { value: '2', label: '2×' },
+          ], String(scale), function (value) { set({ [machi ? 'renderScale' : 'scale']: value === 'global' ? 'global' : Number(value) }) })),
+          mpPanelRow(t('settings.antialiasMode'), segmented([
+            { value: 'global', label: t('settings.followGlobal') },
+            { value: 'on', label: t('settings.antialiasOn') },
+            { value: 'off', label: t('settings.antialiasOff') },
+          ], String(antialias), function (value) { set({ antialias: value }) })),
+        ))
+      }
+
       // 外观 tab — the stage's look: background and theme. Sound (including volume) lives on the
       // audio page, so this page only paints.
       function cardLookPane() {
         var tuningBlocks = lyricTuningBlocks()
+        var renderBlock = styleRenderQualityBlock()
         return h(
           'div',
           { key: 'look-pane' },
@@ -202451,6 +202554,7 @@ window.__ModuleLoader__.load({
                 cardButton(t('sheet.resetStyleParams'), resetStyleParams, t('sheet.resetStyleParams')),
               )
             : null,
+          renderBlock,
         )
       }
 
@@ -203271,6 +203375,11 @@ window.__ModuleLoader__.load({
           sw('settings.hanabiTextOnly', 'textOnly', false),
           num('settings.hanabiSky', 'sky', 0, 1, 0.05),
           num('settings.hanabiCollage', 'collage', 0, 2, 0.05),
+          mpPanelRow(t('settings.hanabiRenderQuality'), segmented([
+            { value: 'full', label: t('settings.hanabiFull') },
+            { value: 'balanced', label: t('settings.optBalanced') },
+            { value: 'low', label: t('settings.optLow') },
+          ], tuning.renderQuality === 'balanced' || tuning.renderQuality === 'low' ? tuning.renderQuality : 'full', function (value) { setPrefs({ hanabiTuning: Object.assign({}, tuning, { renderQuality: value }) }) })),
         ))
       }
       /** Folia cadenza tuning: font/width ratio, motion and glow. */
@@ -203440,8 +203549,10 @@ window.__ModuleLoader__.load({
           return mpPanelRow(t(label), segmented(options, current, function (value) { setTuning({ [key]: value }) }))
         }
         function qualityChoice(label, key, options) {
-          var current = options.some(function (item) { return item.value === quality[key] }) ? quality[key] : options[0].value
-          return mpPanelRow(t(label), segmented(options, current, function (value) { setQuality({ [key]: value }) }))
+          var current = options.some(function (item) { return String(item.value) === String(quality[key]) }) ? quality[key] : options[0].value
+          return mpPanelRow(t(label), segmented(options, current, function (value) {
+            setQuality({ [key]: key === 'renderScale' && value !== 'global' ? Number(value) : value })
+          }))
         }
         return mpSection(t('settings.machiTuning'), h('div', null,
           choice('settings.machiScene', 'scene', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'konbini', label: t('settings.machiSceneKonbini') }, { value: 'station', label: t('settings.machiSceneStation') }, { value: 'kowloon', label: t('settings.machiSceneKowloon') }]),
@@ -203454,7 +203565,11 @@ window.__ModuleLoader__.load({
           viewNum('settings.machiViewZoom', 'zoom', 0.5, 2.8, 0.05),
           viewNum('settings.machiViewPanX', 'panX', -5, 5, 0.1),
           viewNum('settings.machiViewPanZ', 'panZ', -5, 5, 0.1),
-          mpPanelRow(t('settings.machiViewReset'), cardButton(t('settings.machiViewReset'), function () { setView('azimuth', 0); setView('elevation', 0); setView('zoom', 1); setView('panX', 0); setView('panZ', 0); })),
+          mpPanelRow(t('settings.machiViewReset'), cardButton(t('settings.machiViewReset'), function () {
+            var next = Object.assign({}, views)
+            next[viewScene] = { azimuth: 0, elevation: 0, zoom: 1, panX: 0, panZ: 0 }
+            setTuning({ views: next, camera: 'default' })
+          })),
           mpPanelRow(t('settings.machiMotion'), h(Switch, { value: tuning.motion === true, label: t('settings.machiMotion'), onChange: function (value) { setTuning({ motion: value }) } })),
           num('settings.machiMotionSpeed', 'motionSpeed', 0.25, 3, 0.05),
           num('settings.machiAperture', 'aperture', 1.4, 16, 0.1),
@@ -203608,11 +203723,22 @@ window.__ModuleLoader__.load({
           var value = fallback ? tuning[key] !== false : tuning[key] === true
           return mpPanelRow(t(label), h(Switch, { value: value, label: t(label), onChange: function (next) { setPrefs({ dioramaTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
         }
+        var geometry = Object.assign({ enabled: true, mode: 'clouds', strands: true, blobs: true, ribbons: true, rings: true }, tuning.geometryVisibility || {})
+        function setGeometry(patch) { setPrefs({ dioramaTuning: Object.assign({}, tuning, { geometryVisibility: Object.assign({}, geometry, patch) }) }) }
+        function geometrySwitch(label, key) {
+          return mpPanelRow(t(label), h(Switch, { value: geometry[key] !== false, label: t(label), onChange: function (next) { setGeometry({ [key]: next }) } }))
+        }
         return mpSection(t('settings.dioramaTuning'), h('div', null,
+          mpPanelRow(t('settings.dioramaGeometry'), h(Switch, { value: geometry.enabled !== false, label: t('settings.dioramaGeometry'), onChange: function (value) { setGeometry({ enabled: value }) } })),
+          mpPanelRow(t('settings.dioramaGeometryMode'), segmented([{ value: 'clouds', label: t('settings.dioramaGeometryClouds') }, { value: 'corridor', label: t('settings.dioramaGeometryCorridor') }], geometry.mode === 'corridor' ? 'corridor' : 'clouds', function (value) { setGeometry({ mode: value }) })),
+          geometry.mode !== 'corridor' ? geometrySwitch('settings.dioramaGeometryStrands', 'strands') : null,
+          geometry.mode !== 'corridor' ? geometrySwitch('settings.dioramaGeometryBlobs', 'blobs') : null,
+          geometry.mode !== 'corridor' ? geometrySwitch('settings.dioramaGeometryRibbons', 'ribbons') : null,
+          geometry.mode !== 'corridor' ? geometrySwitch('settings.dioramaGeometryRings', 'rings') : null,
           num('settings.dioramaCamera', 'cameraSpeed', 0.55, 1.85, 0.05),
           num('settings.dioramaMotion', 'motionAmount', 0.4, 1.6, 0.05),
           num('settings.dioramaAudio', 'audioReactivity', 0, 1.5, 0.05),
-          num('settings.dioramaDensity', 'particleDensity', 32, 2048, 32),
+          num('settings.dioramaDensity', 'particleDensity', 96, 1536, 24),
           num('settings.dioramaScale', 'particleScale', 0.5, 2, 0.05),
           sw('settings.dioramaParticleGlow', 'particleGlowEnabled', true),
           num('settings.dioramaParticleGlowIntensity', 'particleGlowIntensity', 0, 1.5, 0.05),
@@ -203653,7 +203779,7 @@ window.__ModuleLoader__.load({
           num('settings.temperaDof', 'depthOfField', 0, 2, 0.05),
           num('settings.temperaDepthPan', 'depthPan', 0, 2, 0.05),
           num('settings.temperaGlyphDepth', 'glyphDepth', 0, 2, 0.05),
-          mpPanelRow(t('settings.temperaColorMode'), segmented([{ value: 'duo', label: t('settings.optDuo') }, { value: 'mono', label: t('settings.optMono') }], tuning.temperaColorMode === 'mono' ? 'mono' : 'duo', function (value) { setPrefs({ temperaTuning: Object.assign({}, tuning, { temperaColorMode: value }) }) })),
+          mpPanelRow(t('settings.temperaColorMode'), segmented([{ value: 'duo', label: t('settings.optDuo') }, { value: 'mono', label: t('settings.optMono') }, { value: 'gradient', label: t('settings.optGradient') }], tuning.temperaColorMode === 'mono' || tuning.temperaColorMode === 'gradient' ? tuning.temperaColorMode : 'duo', function (value) { setPrefs({ temperaTuning: Object.assign({}, tuning, { temperaColorMode: value }) }) })),
           sw('settings.temperaBlocks', 'showBlocks', true),
           sw('settings.temperaDecor', 'showDecor', true),
           sw('settings.temperaCorners', 'showCornerMarks', true),

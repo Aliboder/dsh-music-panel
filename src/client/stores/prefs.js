@@ -136,6 +136,7 @@ var PREF_DEFAULTS = {
     postProcessLensDistortion: 0.3,
   },
   dioramaTuning: {
+    geometryVisibility: { enabled: true, mode: 'clouds', strands: true, blobs: true, ribbons: true, rings: true },
     cameraSpeed: 1.3,
     motionAmount: 0.9,
     audioReactivity: 1.5,
@@ -158,14 +159,22 @@ var PREF_DEFAULTS = {
   // 时计（Folia 的 pendolo）的出厂调参。2026-11 按用户调好的手感定为默认：
   // 弧更平、指针回弹更快、当前字更大、整盘微倾。
   pendoloTuning: {
-    arcRadius: 0.48,
+    arcRadius: 0.42,
     arcAngleDeg: 100,
     wheelCenterX: 0,
     wheelCenterY: 0.5,
-    tickSnappiness: 3,
-    activeScale: 1.41,
-    tiltDeg: 2,
+    tickSnappiness: 2,
+    activeScale: 1.25,
+    showGearDecor: 'subtle',
+    showCenterGradient: true,
+    showCoverOnWatchFace: false,
+    enableLineGlow: false,
+    tiltDeg: 0,
+    tiltAxisDeg: 0,
     parallaxDepth: 1,
+    hubView: false,
+    hubViewHeight: 1.4,
+    hubViewBack: 1.2,
     mirrorLayout: false,
   },
   lumiereTuning: {
@@ -259,6 +268,7 @@ var PREF_DEFAULTS = {
     glowIntensity: 1,
   },
   hanabiTuning: {
+    renderQuality: 'full',
     hanabiColorMode: 'mixed',
     sparkAmount: 0.5,
     ornamentAmount: 2,
@@ -547,14 +557,22 @@ function readPrefs() {
     return isFinite(value) ? Math.min(max, Math.max(min, value)) : pendoloDefaults[key]
   }
   merged.pendoloTuning = {
-    arcRadius: pendoloNumber('arcRadius', 0.2, 0.6),
-    arcAngleDeg: pendoloNumber('arcAngleDeg', 30, 180),
-    wheelCenterX: pendoloNumber('wheelCenterX', -0.5, 0.5),
-    wheelCenterY: pendoloNumber('wheelCenterY', 0, 1),
-    tickSnappiness: pendoloNumber('tickSnappiness', 0.5, 4),
-    activeScale: pendoloNumber('activeScale', 0.8, 1.6),
-    tiltDeg: pendoloNumber('tiltDeg', -45, 45),
+    arcRadius: pendoloNumber('arcRadius', 0.25, 0.8),
+    arcAngleDeg: pendoloNumber('arcAngleDeg', 40, 160),
+    wheelCenterX: pendoloNumber('wheelCenterX', -0.2, 0.4),
+    wheelCenterY: pendoloNumber('wheelCenterY', 0.2, 0.8),
+    tickSnappiness: pendoloNumber('tickSnappiness', 0.5, 2),
+    activeScale: pendoloNumber('activeScale', 1, 1.6),
+    showGearDecor: ['none', 'subtle', 'full'].indexOf(storedPendolo.showGearDecor) >= 0 ? storedPendolo.showGearDecor : 'subtle',
+    showCenterGradient: storedPendolo.showCenterGradient !== false,
+    showCoverOnWatchFace: storedPendolo.showCoverOnWatchFace === true,
+    enableLineGlow: storedPendolo.enableLineGlow === true,
+    tiltDeg: pendoloNumber('tiltDeg', -70, 70),
+    tiltAxisDeg: pendoloNumber('tiltAxisDeg', -90, 90),
     parallaxDepth: pendoloNumber('parallaxDepth', 0, 2),
+    hubView: storedPendolo.hubView === true,
+    hubViewHeight: pendoloNumber('hubViewHeight', 0.4, 3),
+    hubViewBack: pendoloNumber('hubViewBack', 0.2, 3),
     mirrorLayout: storedPendolo.mirrorLayout === true,
   }
   // Folia nebbia tuning: window/glass choices and the handwriting/mist core.
@@ -628,7 +646,7 @@ function readPrefs() {
     depthOfField: temperaNumber('depthOfField', 0, 2),
     depthPan: temperaNumber('depthPan', 0, 2),
     glyphDepth: temperaNumber('glyphDepth', 0, 2),
-    temperaColorMode: storedTempera.temperaColorMode === 'mono' ? 'mono' : 'duo',
+    temperaColorMode: ['duo', 'mono', 'gradient'].indexOf(storedTempera.temperaColorMode) >= 0 ? storedTempera.temperaColorMode : 'duo',
     showBlocks: temperaSwitch('showBlocks', true),
     showDecor: temperaSwitch('showDecor', true),
     showCornerMarks: temperaSwitch('showCornerMarks', true),
@@ -654,6 +672,7 @@ function readPrefs() {
     return typeof storedDiorama[key] === 'boolean' ? storedDiorama[key] : fallback
   }
   merged.dioramaTuning = {
+    geometryVisibility: Object.assign({}, dioramaDefaults.geometryVisibility, storedDiorama.geometryVisibility && typeof storedDiorama.geometryVisibility === 'object' ? storedDiorama.geometryVisibility : {}),
     cameraSpeed: dioramaNumber('cameraSpeed', 0.55, 1.85),
     motionAmount: dioramaNumber('motionAmount', 0.4, 1.6),
     audioReactivity: dioramaNumber('audioReactivity', 0, 1.5),
@@ -788,6 +807,7 @@ function readPrefs() {
     return isFinite(value) ? Math.min(max, Math.max(min, value)) : hanabiDefaults[key]
   }
   merged.hanabiTuning = {
+    renderQuality: ['full', 'balanced', 'low'].indexOf(storedHanabi.renderQuality) >= 0 ? storedHanabi.renderQuality : 'full',
     hanabiColorMode: ['theme', 'vivid', 'mixed'].indexOf(storedHanabi.hanabiColorMode) >= 0 ? storedHanabi.hanabiColorMode : hanabiDefaults.hanabiColorMode,
     sparkAmount: hanabiNumber('sparkAmount', 0, 2),
     ornamentAmount: hanabiNumber('ornamentAmount', 0, 2),

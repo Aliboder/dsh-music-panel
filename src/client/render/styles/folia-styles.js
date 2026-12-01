@@ -357,6 +357,16 @@ function FoliaStyleStage(props) {
   probeRef.current.mode = String(props.mode || '')
   var theme = useFoliaCoverTheme(props.coverUrl, props.seed, props.accent)
   var prefs = props.prefs || {}
+  // Folia styles read the render override through their own settings hook. The plugin's
+  // stage is the one place that knows the selected style, so expose its override there.
+  try {
+    var styleTuning = prefs[String(props.mode) + 'Tuning'] || {}
+    var styleRender = styleTuning.render || null
+    if (props.mode === 'machi' && styleTuning.quality) {
+      styleRender = { scale: styleTuning.quality.renderScale || 'global', antialias: styleTuning.quality.antialias || 'global' }
+    }
+    if (typeof window !== 'undefined') window.__mpStyleRenderQuality = styleRender
+  } catch (error) {}
   var intensity = prefs.lyricIntensity === 'calm' || prefs.lyricIntensity === 'chaotic'
     ? prefs.lyricIntensity
     : 'normal'

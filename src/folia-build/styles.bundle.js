@@ -15707,8 +15707,14 @@ function __mpStylesBundle() {
       "folia/src/components/visualizer/renderQuality/lyricRenderQualityPin.ts"() {
         FALLBACK = { scale: 1, antialias: "auto" };
         useGlobalLyricRenderQuality = () => {
-          const read2 = globalThis.__mpLyricRenderQuality;
-          return typeof read2 === "function" ? read2() : FALLBACK;
+          const scope = globalThis;
+          const base = typeof scope.__mpLyricRenderQuality === "function" ? scope.__mpLyricRenderQuality() : FALLBACK;
+          const style = scope.__mpStyleRenderQuality;
+          if (!style) return base;
+          return {
+            scale: style.scale === "global" || style.scale === void 0 ? base.scale : style.scale,
+            antialias: style.antialias === "global" || style.antialias === void 0 ? base.antialias : style.antialias
+          };
         };
         useLyricRenderQualityPin = () => null;
       }

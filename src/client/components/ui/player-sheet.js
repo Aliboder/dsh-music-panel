@@ -740,10 +740,45 @@ function PlayerSheetInner(props) {
     )
   }
 
+  /** Folia's per-style render override: scale/antialias follows the global setting or this style. */
+  function styleRenderQualityBlock() {
+    var style = mpStyleIdOf(prefs.lyricStyle)
+    var key = STYLE_TUNING_PREF[style]
+    if (key === undefined) return null
+    var tuning = prefs[key] || {}
+    var machi = style === 'machi'
+    var current = machi ? (tuning.quality || {}) : (tuning.render || {})
+    var scale = machi ? (current.renderScale || 'global') : (current.scale || 'global')
+    var antialias = machi ? (current.antialias || 'global') : (current.antialias || 'global')
+    function set(patch) {
+      if (machi) {
+        setPrefs({ machiTuning: Object.assign({}, tuning, { quality: Object.assign({}, tuning.quality || {}, patch) }) })
+        return
+      }
+      setPrefs({ [key]: Object.assign({}, tuning, { render: Object.assign({}, current, patch) }) })
+    }
+    return mpSection(t('settings.renderQuality'), h('div', null,
+      mpPanelRow(t('settings.renderScale'), segmented([
+        { value: 'global', label: t('settings.followGlobal') },
+        { value: '0.5', label: '0.5×' },
+        { value: '0.75', label: '0.75×' },
+        { value: '1', label: '1×' },
+        { value: '1.5', label: '1.5×' },
+        { value: '2', label: '2×' },
+      ], String(scale), function (value) { set({ [machi ? 'renderScale' : 'scale']: value === 'global' ? 'global' : Number(value) }) })),
+      mpPanelRow(t('settings.antialiasMode'), segmented([
+        { value: 'global', label: t('settings.followGlobal') },
+        { value: 'on', label: t('settings.antialiasOn') },
+        { value: 'off', label: t('settings.antialiasOff') },
+      ], String(antialias), function (value) { set({ antialias: value }) })),
+    ))
+  }
+
   // 外观 tab — the stage's look: background and theme. Sound (including volume) lives on the
   // audio page, so this page only paints.
   function cardLookPane() {
     var tuningBlocks = lyricTuningBlocks()
+    var renderBlock = styleRenderQualityBlock()
     return h(
       'div',
       { key: 'look-pane' },
@@ -884,6 +919,7 @@ function PlayerSheetInner(props) {
             cardButton(t('sheet.resetStyleParams'), resetStyleParams, t('sheet.resetStyleParams')),
           )
         : null,
+      renderBlock,
     )
   }
 
@@ -1704,6 +1740,11 @@ function PlayerSheetInner(props) {
       sw('settings.hanabiTextOnly', 'textOnly', false),
       num('settings.hanabiSky', 'sky', 0, 1, 0.05),
       num('settings.hanabiCollage', 'collage', 0, 2, 0.05),
+      mpPanelRow(t('settings.hanabiRenderQuality'), segmented([
+        { value: 'full', label: t('settings.hanabiFull') },
+        { value: 'balanced', label: t('settings.optBalanced') },
+        { value: 'low', label: t('settings.optLow') },
+      ], tuning.renderQuality === 'balanced' || tuning.renderQuality === 'low' ? tuning.renderQuality : 'full', function (value) { setPrefs({ hanabiTuning: Object.assign({}, tuning, { renderQuality: value }) }) })),
     ))
   }
   /** Folia cadenza tuning: font/width ratio, motion and glow. */
@@ -1873,8 +1914,10 @@ function PlayerSheetInner(props) {
       return mpPanelRow(t(label), segmented(options, current, function (value) { setTuning({ [key]: value }) }))
     }
     function qualityChoice(label, key, options) {
-      var current = options.some(function (item) { return item.value === quality[key] }) ? quality[key] : options[0].value
-      return mpPanelRow(t(label), segmented(options, current, function (value) { setQuality({ [key]: value }) }))
+      var current = options.some(function (item) { return String(item.value) === String(quality[key]) }) ? quality[key] : options[0].value
+      return mpPanelRow(t(label), segmented(options, current, function (value) {
+        setQuality({ [key]: key === 'renderScale' && value !== 'global' ? Number(value) : value })
+      }))
     }
     return mpSection(t('settings.machiTuning'), h('div', null,
       choice('settings.machiScene', 'scene', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'konbini', label: t('settings.machiSceneKonbini') }, { value: 'station', label: t('settings.machiSceneStation') }, { value: 'kowloon', label: t('settings.machiSceneKowloon') }]),
@@ -1887,7 +1930,11 @@ function PlayerSheetInner(props) {
       viewNum('settings.machiViewZoom', 'zoom', 0.5, 2.8, 0.05),
       viewNum('settings.machiViewPanX', 'panX', -5, 5, 0.1),
       viewNum('settings.machiViewPanZ', 'panZ', -5, 5, 0.1),
-      mpPanelRow(t('settings.machiViewReset'), cardButton(t('settings.machiViewReset'), function () { setView('azimuth', 0); setView('elevation', 0); setView('zoom', 1); setView('panX', 0); setView('panZ', 0); })),
+      mpPanelRow(t('settings.machiViewReset'), cardButton(t('settings.machiViewReset'), function () {
+        var next = Object.assign({}, views)
+        next[viewScene] = { azimuth: 0, elevation: 0, zoom: 1, panX: 0, panZ: 0 }
+        setTuning({ views: next, camera: 'default' })
+      })),
       mpPanelRow(t('settings.machiMotion'), h(Switch, { value: tuning.motion === true, label: t('settings.machiMotion'), onChange: function (value) { setTuning({ motion: value }) } })),
       num('settings.machiMotionSpeed', 'motionSpeed', 0.25, 3, 0.05),
       num('settings.machiAperture', 'aperture', 1.4, 16, 0.1),
@@ -2041,11 +2088,22 @@ function PlayerSheetInner(props) {
       var value = fallback ? tuning[key] !== false : tuning[key] === true
       return mpPanelRow(t(label), h(Switch, { value: value, label: t(label), onChange: function (next) { setPrefs({ dioramaTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
     }
+    var geometry = Object.assign({ enabled: true, mode: 'clouds', strands: true, blobs: true, ribbons: true, rings: true }, tuning.geometryVisibility || {})
+    function setGeometry(patch) { setPrefs({ dioramaTuning: Object.assign({}, tuning, { geometryVisibility: Object.assign({}, geometry, patch) }) }) }
+    function geometrySwitch(label, key) {
+      return mpPanelRow(t(label), h(Switch, { value: geometry[key] !== false, label: t(label), onChange: function (next) { setGeometry({ [key]: next }) } }))
+    }
     return mpSection(t('settings.dioramaTuning'), h('div', null,
+      mpPanelRow(t('settings.dioramaGeometry'), h(Switch, { value: geometry.enabled !== false, label: t('settings.dioramaGeometry'), onChange: function (value) { setGeometry({ enabled: value }) } })),
+      mpPanelRow(t('settings.dioramaGeometryMode'), segmented([{ value: 'clouds', label: t('settings.dioramaGeometryClouds') }, { value: 'corridor', label: t('settings.dioramaGeometryCorridor') }], geometry.mode === 'corridor' ? 'corridor' : 'clouds', function (value) { setGeometry({ mode: value }) })),
+      geometry.mode !== 'corridor' ? geometrySwitch('settings.dioramaGeometryStrands', 'strands') : null,
+      geometry.mode !== 'corridor' ? geometrySwitch('settings.dioramaGeometryBlobs', 'blobs') : null,
+      geometry.mode !== 'corridor' ? geometrySwitch('settings.dioramaGeometryRibbons', 'ribbons') : null,
+      geometry.mode !== 'corridor' ? geometrySwitch('settings.dioramaGeometryRings', 'rings') : null,
       num('settings.dioramaCamera', 'cameraSpeed', 0.55, 1.85, 0.05),
       num('settings.dioramaMotion', 'motionAmount', 0.4, 1.6, 0.05),
       num('settings.dioramaAudio', 'audioReactivity', 0, 1.5, 0.05),
-      num('settings.dioramaDensity', 'particleDensity', 32, 2048, 32),
+      num('settings.dioramaDensity', 'particleDensity', 96, 1536, 24),
       num('settings.dioramaScale', 'particleScale', 0.5, 2, 0.05),
       sw('settings.dioramaParticleGlow', 'particleGlowEnabled', true),
       num('settings.dioramaParticleGlowIntensity', 'particleGlowIntensity', 0, 1.5, 0.05),
@@ -2086,7 +2144,7 @@ function PlayerSheetInner(props) {
       num('settings.temperaDof', 'depthOfField', 0, 2, 0.05),
       num('settings.temperaDepthPan', 'depthPan', 0, 2, 0.05),
       num('settings.temperaGlyphDepth', 'glyphDepth', 0, 2, 0.05),
-      mpPanelRow(t('settings.temperaColorMode'), segmented([{ value: 'duo', label: t('settings.optDuo') }, { value: 'mono', label: t('settings.optMono') }], tuning.temperaColorMode === 'mono' ? 'mono' : 'duo', function (value) { setPrefs({ temperaTuning: Object.assign({}, tuning, { temperaColorMode: value }) }) })),
+      mpPanelRow(t('settings.temperaColorMode'), segmented([{ value: 'duo', label: t('settings.optDuo') }, { value: 'mono', label: t('settings.optMono') }, { value: 'gradient', label: t('settings.optGradient') }], tuning.temperaColorMode === 'mono' || tuning.temperaColorMode === 'gradient' ? tuning.temperaColorMode : 'duo', function (value) { setPrefs({ temperaTuning: Object.assign({}, tuning, { temperaColorMode: value }) }) })),
       sw('settings.temperaBlocks', 'showBlocks', true),
       sw('settings.temperaDecor', 'showDecor', true),
       sw('settings.temperaCorners', 'showCornerMarks', true),
