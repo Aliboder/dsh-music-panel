@@ -15,7 +15,7 @@ test('the body is clamped with the real viewport and bottom anchor', () => {
   assert.match(sheet, /var gap = bottom >= 0 \? bottom : MP_BOTTOM_GAP/)
   assert.match(sheet, /MP_BODY_GAP - MP_BODY_LINE - MP_BODY_UNDER/)
   assert.match(sheet, /clampCardBodyHeight\(el\.scrollHeight, viewportH, cardBottom\)/)
-  assert.match(sheet, /var cardBottom = props\.anchor && props\.anchor\.bottom >= 0/)
+  assert.match(sheet, /var cardBottom = props\.bar \? 32 : props\.anchor && props\.anchor\.bottom >= 0/)
 })
 
 test('the surface and the cover are capped by the free height', () => {

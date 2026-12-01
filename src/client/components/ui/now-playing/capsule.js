@@ -15,7 +15,7 @@ function NowPlayingCapsule(props) {
   var mode = playModeOf(snap)
   return h(
     'div',
-    { className: 'mp-cap' },
+    { className: 'mp-cap' + (props.embedded === true ? ' is-embedded' : '') },
     h(
       'div',
       { className: 'mp-cap-inner' },

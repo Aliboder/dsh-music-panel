@@ -206,7 +206,9 @@ function PlayerSheetInner(props) {
   var viewportPair = useState(0)
   var viewportH = viewportPair[0]
   var setViewportH = viewportPair[1]
-  var cardBottom = props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
+  // Integrated panel: its transport is inside the card, so the card sits on the capsule's
+  // own bottom edge instead of above it. Standalone mode keeps the old anchor.
+  var cardBottom = props.bar ? 32 : props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
 
   var contentRef = useRef(null)
   var underRef = useRef(null)
@@ -2524,6 +2526,7 @@ function PlayerSheetInner(props) {
     header: header,
     body: body,
     dock: dock,
+    bar: props.bar || null,
   })
 }
 

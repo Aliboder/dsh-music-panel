@@ -25,7 +25,9 @@ function FoliaPanelShell(props) {
   var framer = props.framer || null
   var style = {
     position: 'absolute',
-    right: props.right || '22px',
+    left: 0,
+    right: 0,
+    marginInline: 'auto',
     bottom: props.bottom || '24px',
     width: MP_PANEL_SHELL.width,
     maxWidth: 'calc(100vw - 2rem)',
@@ -83,6 +85,7 @@ function FoliaPanelShell(props) {
       props.header,
       props.body,
       props.dock,
+      props.bar || null,
     ),
   )
 }

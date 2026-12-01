@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "d925c1d6142e"
+    var CLIENT_BUILD = "3190b4923c72"
 
     // ── src/client/app/runtime.js
     /**
@@ -191016,6 +191016,8 @@ window.__ModuleLoader__.load({
       '.mp-np-fs .mp-iconbtn{width:36px;height:36px;border-radius:8px;color:rgba(255,255,255,.78)}',
       // Folia's player panel button: one round sliders button at the page's bottom-right.
       '.mp-cap{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);z-index:60;width:min(560px,calc(100% - 260px));pointer-events:auto;transition:opacity .25s ease,transform .25s ease}',
+      '.mp-cap.is-embedded{position:static;left:auto;right:auto;bottom:auto;transform:none;width:calc(100% + 24px);margin:0 -12px -12px}',
+      '.mp-cap.is-embedded .mp-cap-inner{gap:14px;padding:10px 12px;border:0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}',
       '.mp-cap-inner{display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#17171a) 88%,transparent);border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));box-shadow:0 18px 50px color-mix(in srgb,var(--dsw-alias-bg-base,#000) 35%,transparent);backdrop-filter:blur(28px) saturate(1.2);-webkit-backdrop-filter:blur(28px) saturate(1.2)}',
       '.mp-cap-play{width:48px;height:48px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--dsw-alias-label-primary,#f4f4f5);color:var(--dsw-alias-label-primary-foreground,#0b0b0d);transition:transform .15s ease}',
       '.mp-cap-play:hover:not(:disabled){transform:scale(1.05)}',
@@ -195934,7 +195936,7 @@ window.__ModuleLoader__.load({
       var mode = playModeOf(snap)
       return h(
         'div',
-        { className: 'mp-cap' },
+        { className: 'mp-cap' + (props.embedded === true ? ' is-embedded' : '') },
         h(
           'div',
           { className: 'mp-cap-inner' },
@@ -197495,15 +197497,24 @@ window.__ModuleLoader__.load({
             { className: 'mp-np-right' },
             safeLyricStage,
           ),
-          h(NowPlayingCapsule, {
-            onToggleQueue: toggleQueue,
-            sheetOpen: sheetOpen,
-            sheetBtnRef: wordBtnRef,
-            onToggleSheet: togglePlayerSheet,
-          }),
+          sheetOpen
+            ? null
+            : h(NowPlayingCapsule, {
+                onToggleQueue: toggleQueue,
+                sheetOpen: sheetOpen,
+                sheetBtnRef: wordBtnRef,
+                onToggleSheet: togglePlayerSheet,
+              }),
           // Always mounted: AnimatePresence needs the child present to play the exit.
           h(PlayerSheet, {
                 open: sheetOpen,
+                bar: h(NowPlayingCapsule, {
+                  embedded: true,
+                  onToggleQueue: toggleQueue,
+                  sheetOpen: sheetOpen,
+                  sheetBtnRef: wordBtnRef,
+                  onToggleSheet: togglePlayerSheet,
+                }),
                 // Same cover the page itself shows (local file cover or the provider's).
                 cover: track === null ? '' : trackCoverSrc(track),
                 songTitle: track ? trackTitleOf(track) : '',
@@ -206523,7 +206534,9 @@ window.__ModuleLoader__.load({
       var framer = props.framer || null
       var style = {
         position: 'absolute',
-        right: props.right || '22px',
+        left: 0,
+        right: 0,
+        marginInline: 'auto',
         bottom: props.bottom || '24px',
         width: MP_PANEL_SHELL.width,
         maxWidth: 'calc(100vw - 2rem)',
@@ -206581,6 +206594,7 @@ window.__ModuleLoader__.load({
           props.header,
           props.body,
           props.dock,
+          props.bar || null,
         ),
       )
     }
@@ -206794,7 +206808,9 @@ window.__ModuleLoader__.load({
       var viewportPair = useState(0)
       var viewportH = viewportPair[0]
       var setViewportH = viewportPair[1]
-      var cardBottom = props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
+      // Integrated panel: its transport is inside the card, so the card sits on the capsule's
+      // own bottom edge instead of above it. Standalone mode keeps the old anchor.
+      var cardBottom = props.bar ? 32 : props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
 
       var contentRef = useRef(null)
       var underRef = useRef(null)
@@ -209112,6 +209128,7 @@ window.__ModuleLoader__.load({
         header: header,
         body: body,
         dock: dock,
+        bar: props.bar || null,
       })
     }
 

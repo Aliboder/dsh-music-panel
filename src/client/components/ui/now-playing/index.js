@@ -1159,15 +1159,24 @@ function NowPlaying(props) {
         { className: 'mp-np-right' },
         safeLyricStage,
       ),
-      h(NowPlayingCapsule, {
-        onToggleQueue: toggleQueue,
-        sheetOpen: sheetOpen,
-        sheetBtnRef: wordBtnRef,
-        onToggleSheet: togglePlayerSheet,
-      }),
+      sheetOpen
+        ? null
+        : h(NowPlayingCapsule, {
+            onToggleQueue: toggleQueue,
+            sheetOpen: sheetOpen,
+            sheetBtnRef: wordBtnRef,
+            onToggleSheet: togglePlayerSheet,
+          }),
       // Always mounted: AnimatePresence needs the child present to play the exit.
       h(PlayerSheet, {
             open: sheetOpen,
+            bar: h(NowPlayingCapsule, {
+              embedded: true,
+              onToggleQueue: toggleQueue,
+              sheetOpen: sheetOpen,
+              sheetBtnRef: wordBtnRef,
+              onToggleSheet: togglePlayerSheet,
+            }),
             // Same cover the page itself shows (local file cover or the provider's).
             cover: track === null ? '' : trackCoverSrc(track),
             songTitle: track ? trackTitleOf(track) : '',
