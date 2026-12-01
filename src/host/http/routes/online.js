@@ -1367,17 +1367,25 @@ export function createOnlineRoutes(deps) {
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         try {
           const mode = (params.get('mode') || 'recommend').trim()
-          if (mode === 'search') {
-            const result = await searchPodcasts(
-              cookie,
-              params.get('q') || '',
-              Number(params.get('limit')) || 20,
-              Number(params.get('offset')) || 0,
-            )
-            return sendJson(res, 200, { ok: true, ...result })
+          async function read(useCookie) {
+            if (mode === 'search') {
+              return searchPodcasts(
+                useCookie,
+                params.get('q') || '',
+                Number(params.get('limit')) || 20,
+                Number(params.get('offset')) || 0,
+              )
+            }
+            return { channels: await recommendPodcasts(useCookie, Number(params.get('limit')) || 30) }
           }
-          const channels = await recommendPodcasts(cookie, Number(params.get('limit')) || 30)
-          return sendJson(res, 200, { ok: true, channels })
+          let result
+          try { result = await read(cookie) } catch (error) {
+            // A stale signed-in cookie must not make public podcast browsing fail; retry the
+            // public read as a guest. Paid programmes still require the account later.
+            if (cookie === '') throw error
+            result = await read('')
+          }
+          return sendJson(res, 200, { ok: true, ...result })
         } catch (error) {
           return fail(res, 502, 'PODCAST_FAILED', error instanceof Error ? error.message : '播客读取失败')
         }
@@ -1390,12 +1398,11 @@ export function createOnlineRoutes(deps) {
         if (id === '') return fail(res, 400, 'BAD_REQUEST', '缺少播客 id')
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         try {
-          const result = await channelPrograms(
-            cookie,
-            id,
-            Number(params.get('limit')) || 30,
-            Number(params.get('offset')) || 0,
-          )
+          let result
+          try { result = await channelPrograms(cookie, id, Number(params.get('limit')) || 30, Number(params.get('offset')) || 0) } catch (error) {
+            if (cookie === '') throw error
+            result = await channelPrograms('', id, Number(params.get('limit')) || 30, Number(params.get('offset')) || 0)
+          }
           return sendJson(res, 200, { ok: true, ...result })
         } catch (error) {
           return fail(res, 502, 'PODCAST_FAILED', error instanceof Error ? error.message : '播客节目读取失败')
@@ -1409,7 +1416,11 @@ export function createOnlineRoutes(deps) {
         if (id === '') return fail(res, 400, 'BAD_REQUEST', '缺少节目 id')
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         try {
-          const program = await podcastProgram(cookie, id)
+          let program
+          try { program = await podcastProgram(cookie, id) } catch (error) {
+            if (cookie === '') throw error
+            program = await podcastProgram('', id)
+          }
           if (program === null) return fail(res, 404, 'NOT_FOUND', '没有这个节目')
           return sendJson(res, 200, { ok: true, program })
         } catch (error) {
