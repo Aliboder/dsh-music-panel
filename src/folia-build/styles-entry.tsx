@@ -1,4 +1,5 @@
 import classic from '../../folia/src/components/visualizer/classic/entry';
+import cappella from '../../folia/src/components/visualizer/cappella/entry';
 import still from '../../folia/src/components/visualizer/still/entry';
 import tilt from '../../folia/src/components/visualizer/tilt/entry';
 import partita from '../../folia/src/components/visualizer/partita/entry';
@@ -21,6 +22,7 @@ import metaphor from '../../folia/src/components/visualizer/metaphor/entry';
 
 export const FOLIA_STYLE_ENTRIES = {
     classic,
+    cappella,
     machi,
     still,
     tilt,
@@ -43,7 +45,7 @@ export { generateBuiltinDualTheme } from '../../folia/src/utils/builtinTheme/gen
 export { extractColors } from '../../folia/src/utils/colorExtractor';
 export { DEFAULT_THEME, DAYLIGHT_THEME } from '../../folia/src/services/baseThemes';
 export { applyLyricStaffPolicy } from '../../folia/src/utils/lyrics/staffCreditsPolicy';
-export { DEFAULT_CLASSIC_TUNING, DEFAULT_TILT_TUNING, DEFAULT_PARTITA_TUNING, DEFAULT_FUME_TUNING, DEFAULT_CLADDAGH_TUNING, DEFAULT_HANABI_TUNING, DEFAULT_CADENZA_TUNING, DEFAULT_SONNET_TUNING, DEFAULT_MONET_TUNING } from '../../folia/src/types';
+export { DEFAULT_CLASSIC_TUNING, DEFAULT_TILT_TUNING, DEFAULT_PARTITA_TUNING, DEFAULT_FUME_TUNING, DEFAULT_CLADDAGH_TUNING, DEFAULT_HANABI_TUNING, DEFAULT_CADENZA_TUNING, DEFAULT_SONNET_TUNING, DEFAULT_MONET_TUNING, DEFAULT_CAPPELLA_TUNING } from '../../folia/src/types';
 
 
 

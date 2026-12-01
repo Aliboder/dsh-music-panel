@@ -40,16 +40,8 @@
       "upstreamSha256": "80aec9c5ed3e6b79e508b85f2959101ce81f86c7a91a34149abe949d0798a3ac"
     },
     {
-      "path": "src/components/visualizer/hanabi/createHanabiPixiRuntime.ts",
-      "upstreamSha256": "002f86ec4d711cbb9a143f5d66470b4847a47df40bcd4bdeeeec5daf841ef466"
-    },
-    {
       "path": "src/components/visualizer/hanabi/hanabiSceneEntry.ts",
       "upstreamSha256": "abfd16a25ed0cb2a7c621da54fe5a716ba6c9e5b97f7eeca6d2d294ca9dfb3e5"
-    },
-    {
-      "path": "src/components/visualizer/lumiere/createLumierePixiRuntime.ts",
-      "upstreamSha256": "c62fa61acafe73d1c14b0c5df2b09065b3623c99ad1a86354b7a7f76f665d224"
     },
     {
       "path": "src/components/visualizer/lumiere/credits.ts",
@@ -62,10 +54,6 @@
     {
       "path": "src/components/visualizer/lumiere/scene.ts",
       "upstreamSha256": "1f702da031f1d9ef946bf905e882cd2f1c035c68ff8ee27d0f74a70d55aa8f7b"
-    },
-    {
-      "path": "src/components/visualizer/monet/VisualizerMonet.tsx",
-      "upstreamSha256": "5c2e38b188a1efa70c04f32b0c300f6787682f360f092d1cfa0a5b46a36763f4"
     },
     {
       "path": "src/components/visualizer/pixi/bloomFilter.ts",
@@ -102,10 +90,6 @@
     {
       "path": "src/components/visualizer/sonnet/sonnetSceneBuilder.ts",
       "upstreamSha256": "41aa7c9bd0e198221725b00bdf5fb8a7786c4f8b8aac3c56ea56e6d5095cc6ba"
-    },
-    {
-      "path": "src/components/visualizer/sonnet/VisualizerSonnet.tsx",
-      "upstreamSha256": "f47492cb430f82e5bbe1ec12084e0389addec9d7d6fd0cc06a0b8a366cf87bb3"
     },
     {
       "path": "src/components/visualizer/tuningRegistry.ts",

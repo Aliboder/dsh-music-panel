@@ -34,6 +34,7 @@ var FOLIA_STYLE_META = [
   { id: 'tilt', labelKey: 'sheet.foliaStyleTilt', glyph: 'note', order: 70 },
   { id: 'claddagh', labelKey: 'sheet.foliaStyleCladdagh', glyph: 'disc', order: 80 },
   { id: 'monet', labelKey: 'sheet.foliaStyleMonet', glyph: 'disc', order: 90 },
+  { id: 'cappella', labelKey: 'ui.visualizerCappella', glyph: 'user', order: 110 },
   { id: 'diorama', labelKey: 'sheet.foliaStyleDiorama', glyph: 'disc', order: 120 },
   { id: 'still', labelKey: 'sheet.foliaStyleStill', glyph: 'note', order: 130 },
 ]
@@ -400,6 +401,7 @@ function FoliaStyleStage(props) {
     hanabi: foliaTuning(FOLIA_STYLES.DEFAULT_HANABI_TUNING, prefs.hanabiTuning, { colorMode: prefs.hanabiTuning && prefs.hanabiTuning.hanabiColorMode }),
     claddagh: foliaTuning(FOLIA_STYLES.DEFAULT_CLADDAGH_TUNING, prefs.claddaghTuning, { translationScale: prefs.claddaghTuning && prefs.claddaghTuning.translationFontScale }),
     metaphor: foliaTuning(FOLIA_STYLES.DEFAULT_METAPHOR_TUNING, prefs.metaphorTuning),
+  cappella: foliaTuning(FOLIA_STYLES.DEFAULT_CAPPELLA_TUNING, prefs.cappellaTuning),
   }
   var shared = {
     currentTime: clock,
@@ -426,6 +428,7 @@ function FoliaStyleStage(props) {
     hanabiTuning: tunings.hanabi,
     claddaghTuning: tunings.claddagh,
     metaphorTuning: tunings.metaphor,
+    cappellaTuning: tunings.cappella,
     // Monet ignores hideTranslationSubtitle and only reads the content mode (resolveSubtitleContentMode
     // returns the given mode as-is), so the mode itself has to carry the translation switch.
     subtitleContentMode: showTranslation ? 'translation' : 'none',

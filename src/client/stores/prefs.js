@@ -472,7 +472,7 @@ function readPrefs() {
     merged.playerChromeAutoHideSeconds = chromeSeconds
   }
   // Legacy variant ids now select Folia's classic style; a stored `classic` is kept.
-  if (['standard', 'glow', 'outline', 'karaoke', 'mirror', 'cappella'].indexOf(merged.lyricStyle) >= 0) merged.lyricStyle = 'classic'
+  if (['standard', 'glow', 'outline', 'karaoke', 'mirror'].indexOf(merged.lyricStyle) >= 0) merged.lyricStyle = 'classic'
   // The old default was Monet. Move a preference the user never chose to Folia's
   // default once; an explicit later choice writes `lyricStyleChosen` and is kept.
   if (merged.lyricStyleChosen !== true && merged.lyricStyle === 'monet') {
