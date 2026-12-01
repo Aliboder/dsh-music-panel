@@ -22158,9 +22158,9 @@ function __mpStylesBundle() {
       "folia/src/components/visualizer/renderQuality/lyricRenderQualityPin.ts"() {
         FALLBACK = { scale: 1, antialias: "auto" };
         useGlobalLyricRenderQuality = () => {
-          const scope = globalThis;
-          const base = typeof scope.__mpLyricRenderQuality === "function" ? scope.__mpLyricRenderQuality() : FALLBACK;
-          const style = scope.__mpStyleRenderQuality;
+          const scope2 = globalThis;
+          const base = typeof scope2.__mpLyricRenderQuality === "function" ? scope2.__mpLyricRenderQuality() : FALLBACK;
+          const style = scope2.__mpStyleRenderQuality;
           if (!style) return base;
           return {
             scale: style.scale === "global" || style.scale === void 0 ? base.scale : style.scale,
@@ -39657,11 +39657,11 @@ function __mpStylesBundle() {
               type: Ut
             });
             this.weightsRT.texture.name = "SMAAPass.weights";
-            const scope = this;
+            const scope2 = this;
             const areaTextureImage = new Image();
             areaTextureImage.src = this.getAreaTexture();
             areaTextureImage.onload = function() {
-              scope.areaTexture.needsUpdate = true;
+              scope2.areaTexture.needsUpdate = true;
             };
             this.areaTexture = new yi();
             this.areaTexture.name = "SMAAPass.area";
@@ -39672,7 +39672,7 @@ function __mpStylesBundle() {
             const searchTextureImage = new Image();
             searchTextureImage.src = this.getSearchTexture();
             searchTextureImage.onload = function() {
-              scope.searchTexture.needsUpdate = true;
+              scope2.searchTexture.needsUpdate = true;
             };
             this.searchTexture = new yi();
             this.searchTexture.name = "SMAAPass.search";
@@ -45887,7 +45887,7 @@ function __mpStylesBundle() {
           const door = buildDoor(materials);
           const fascia = buildFascia(materials);
           const tower = buildBoardTower(materials);
-          const store = group(
+          const store2 = group(
             "Store",
             buildShell(materials),
             buildGlazing(materials),
@@ -45898,7 +45898,7 @@ function __mpStylesBundle() {
             interior
           );
           return {
-            group: store,
+            group: store2,
             doorPanels: door.panels,
             boardFaces: tower.faces,
             fasciaFaces: fascia.faces,
@@ -46021,7 +46021,7 @@ function __mpStylesBundle() {
             this.doorEvents = buildKonbiniDoorEvents(context.song.lines, variation);
             materials.defineGlows(KONBINI_GLOWS);
             this.root.name = "Konbini";
-            const { base, interior, store, props, songProps } = withGeometryCache(geometryCache, () => {
+            const { base, interior, store: store2, props, songProps } = withGeometryCache(geometryCache, () => {
               const builtInterior = buildKonbiniInterior(materials, variation.shelfSeed);
               return {
                 base: buildKonbiniBase(materials),
@@ -46032,14 +46032,14 @@ function __mpStylesBundle() {
               };
             });
             this.productBatches = [...interior.productBatches, ...props.productBatches];
-            this.doorPanels = store.doorPanels;
+            this.doorPanels = store2.doorPanels;
             this.fans = props.fans;
             this.world.name = "Konbini/world";
-            this.world.add(base.group, store.group, props.group, songProps);
+            this.world.add(base.group, store2.group, props.group, songProps);
             this.world.traverse((object) => {
               if (!(object instanceof Bs) || Array.isArray(object.material)) return;
               const isGlow = object.material.name.startsWith("machi:glow");
-              const isStoreBody = !object.material.transparent && object.parent !== null && isInside(object, store.group);
+              const isStoreBody = !object.material.transparent && object.parent !== null && isInside(object, store2.group);
               if (isGlow || isStoreBody) object.layers.enable(MACHI_REFLECT_LAYER);
             });
             this.surfaces = { road: [base.roadSurface], lot: base.lotSurfaces };
@@ -46048,11 +46048,11 @@ function __mpStylesBundle() {
             this.songProps = songProps;
             this.lights = new KonbiniLights(blend, materials, props.streetLampHead);
             this.signs = new KonbiniSigns(materials, blend, {
-              boardFaces: store.boardFaces,
-              fasciaFaces: store.fasciaFaces,
+              boardFaces: store2.boardFaces,
+              fasciaFaces: store2.fasciaFaces,
               pylonFaces: props.pylonFaces,
               aFrameFaces: props.aFrameFaces,
-              boardLid: store.boardLid
+              boardLid: store2.boardLid
             });
             this.signs.group.traverse((object) => {
               if (object instanceof Bs && !object.name.startsWith("Poster") && !object.name.startsWith("AFrame") && object.name !== "Board/roofLogo") object.layers.enable(MACHI_REFLECT_LAYER);
@@ -92870,15 +92870,42 @@ function __mpStylesBundle() {
     });
   
     // folia/src/services/temperaLayerImages.ts
-    var loadTemperaLayerImageBlobs, saveTemperaLayerImage, clearTemperaLayerImage, isSupportedTemperaLayerImageFile, prepareTemperaLayerImage, loadTemperaLayerImageThumbnails;
+    var scope, store, keyFor, isSupportedTemperaLayerImageFile, buildStoredTemperaLayerImage, prepareTemperaLayerImage, saveTemperaLayerImage, clearTemperaLayerImage, loadTemperaLayerImageThumbnails, loadTemperaLayerImageBlobs;
     var init_temperaLayerImages = __esm({
       "folia/src/services/temperaLayerImages.ts"() {
-        loadTemperaLayerImageBlobs = async (_placements) => /* @__PURE__ */ new Map();
-        saveTemperaLayerImage = async () => void 0;
-        clearTemperaLayerImage = async () => void 0;
-        isSupportedTemperaLayerImageFile = (_file) => false;
-        prepareTemperaLayerImage = async () => null;
-        loadTemperaLayerImageThumbnails = async () => /* @__PURE__ */ new Map();
+        scope = globalThis;
+        store = scope.__mpTemperaImages ||= /* @__PURE__ */ new Map();
+        keyFor = (id4) => id4;
+        isSupportedTemperaLayerImageFile = (file) => typeof file === "object" && typeof file.type === "string" && file.type.indexOf("image/") === 0;
+        buildStoredTemperaLayerImage = (file) => ({
+          id: "tempera-" + String(Date.now()) + "-" + String(Math.random()).slice(2),
+          name: String(file.name || "image"),
+          mimeType: String(file.type || "image/png"),
+          blob: file
+        });
+        prepareTemperaLayerImage = async (file) => buildStoredTemperaLayerImage(file);
+        saveTemperaLayerImage = async (image) => {
+          store.set(keyFor(image.id), image);
+        };
+        clearTemperaLayerImage = async (id4) => {
+          store.delete(keyFor(id4));
+        };
+        loadTemperaLayerImageThumbnails = async (placements) => {
+          const result = /* @__PURE__ */ new Map();
+          for (const image of placements) {
+            const stored = store.get(keyFor(image.id));
+            if (stored) result.set(image.id, stored.thumbnail || stored.blob);
+          }
+          return result;
+        };
+        loadTemperaLayerImageBlobs = async (placements) => {
+          const result = /* @__PURE__ */ new Map();
+          for (const image of placements) {
+            const stored = store.get(keyFor(image.id));
+            if (stored) result.set(image.id, stored.blob);
+          }
+          return result;
+        };
       }
     });
   
