@@ -745,6 +745,7 @@ function PlayerSheetInner(props) {
     var style = mpStyleIdOf(prefs.lyricStyle)
     var key = STYLE_TUNING_PREF[style]
     if (key === undefined) return null
+    if (['classic', 'tilt', 'partita', 'claddagh', 'cappella'].indexOf(style) >= 0) return null
     var tuning = prefs[key] || {}
     var machi = style === 'machi'
     var current = machi ? (tuning.quality || {}) : (tuning.render || {})
@@ -1747,24 +1748,9 @@ function PlayerSheetInner(props) {
       ], tuning.renderQuality === 'balanced' || tuning.renderQuality === 'low' ? tuning.renderQuality : 'full', function (value) { setPrefs({ hanabiTuning: Object.assign({}, tuning, { renderQuality: value }) }) })),
     ))
   }
-  /** Folia cadenza tuning: font/width ratio, motion and glow. */
+  /** Folia's Cadenza panel has only its render-quality group; the generic render section covers it. */
   function cadenzaTuningBlock() {
-    var tuning = prefs.cadenzaTuning || {}
-    function num(label, key, min, max, step) {
-      var value = Number(tuning[key])
-      if (!isFinite(value)) value = min
-      return mpPanelRow(t(label), h('input', {
-        type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-        value: String(value), 'aria-label': t(label),
-        onChange: function (event) { setPrefs({ cadenzaTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
-      }))
-    }
-    return mpSection(t('settings.cadenzaTuning'), h('div', null,
-      num('settings.cadenzaFontScale', 'fontScale', 0.7, 1.5, 0.01),
-      num('settings.cadenzaWidthRatio', 'widthRatio', 0.3, 1, 0.01),
-      num('settings.cadenzaMotion', 'motionAmount', 0, 2, 0.05),
-      num('settings.cadenzaGlow', 'glowIntensity', 0, 2, 0.05),
-    ))
+    return null
   }
   /** Folia sonnet tuning: camera, typography, scene switches and post-process. */
   function sonnetTuningBlock() {
