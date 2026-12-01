@@ -123,6 +123,7 @@ function P3PodcastPage(props) {
       if (typeof showToast === 'function') showToast(t('p3.podcastPlayFailed'))
       return
     }
+    if (typeof showToast === 'function') showToast(t('p3.podcastLoadWaitHint'))
     if (program.paid === true && typeof showToast === 'function') showToast(t('p3.podcastPaidHint'))
     var tracks = programState.items.map(podcastTrackOf).filter(function (item) { return item.onlineId !== '' })
     var at = 0

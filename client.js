@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "d43a35fc2aca"
+    var CLIENT_BUILD = "1fb575472ed3"
 
     // ── src/client/app/runtime.js
     /**
@@ -9586,6 +9586,7 @@ window.__ModuleLoader__.load({
         'p3.podcastPaid': '付费',
         'p3.podcastFree': '免费',
         'p3.podcastPaidHint': '付费节目，能否完整播放取决于当前账号权限。',
+        'p3.podcastLoadWaitHint': '该播客需完全加载完成后才会开始播放，预计耗时约 10 秒。',
         'p3.podcastExit': '返回音乐',
         'p3.personalFm': '私人 FM',
         'p3.fmEmpty': '私人 FM 暂时没有歌曲',
@@ -10856,6 +10857,7 @@ window.__ModuleLoader__.load({
         'p3.podcastPaid': 'Paid',
         'p3.podcastFree': 'Free',
         'p3.podcastPaidHint': 'Paid programme; full playback depends on the account permissions.',
+        'p3.podcastLoadWaitHint': 'This podcast must load completely before playback; this usually takes about 10 seconds.',
         'p3.podcastExit': 'Back to music',
         'p3.personalFm': 'Personal FM',
         'p3.fmEmpty': 'Personal FM has no tracks right now',
@@ -186205,6 +186207,13 @@ window.__ModuleLoader__.load({
 
       function playOnlineEntry(item, token, loudness) {
         var playStream = function () {
+          // Podcasts are intentionally whole-file loads: unlike a song, a long episode should
+          // not begin on a partially downloaded blob. The UI tells the listener this takes a
+          // short while; after the blob exists, playback starts in one step.
+          if (item.kind === 'podcast') {
+            startOnlineBlob(item, token, loudness)
+            return
+          }
           // Folia asks the provider for audio before it starts, and the answer says whether this
           // account gets a preview clip; the notice belongs before sound, not after a duration check.
           if (typeof onlineStreamInfo !== 'function') {
@@ -204079,6 +204088,7 @@ window.__ModuleLoader__.load({
           if (typeof showToast === 'function') showToast(t('p3.podcastPlayFailed'))
           return
         }
+        if (typeof showToast === 'function') showToast(t('p3.podcastLoadWaitHint'))
         if (program.paid === true && typeof showToast === 'function') showToast(t('p3.podcastPaidHint'))
         var tracks = programState.items.map(podcastTrackOf).filter(function (item) { return item.onlineId !== '' })
         var at = 0

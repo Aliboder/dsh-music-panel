@@ -1761,6 +1761,13 @@ var mseFallbackToken = -1
 
   function playOnlineEntry(item, token, loudness) {
     var playStream = function () {
+      // Podcasts are intentionally whole-file loads: unlike a song, a long episode should
+      // not begin on a partially downloaded blob. The UI tells the listener this takes a
+      // short while; after the blob exists, playback starts in one step.
+      if (item.kind === 'podcast') {
+        startOnlineBlob(item, token, loudness)
+        return
+      }
       // Folia asks the provider for audio before it starts, and the answer says whether this
       // account gets a preview clip; the notice belongs before sound, not after a duration check.
       if (typeof onlineStreamInfo !== 'function') {
