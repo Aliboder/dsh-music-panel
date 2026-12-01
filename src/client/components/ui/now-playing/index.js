@@ -1159,17 +1159,10 @@ function NowPlaying(props) {
         { className: 'mp-np-right' },
         safeLyricStage,
       ),
-      sheetOpen
-        ? null
-        : h(NowPlayingCapsule, {
-            onToggleQueue: toggleQueue,
-            sheetOpen: sheetOpen,
-            sheetBtnRef: wordBtnRef,
-            onToggleSheet: togglePlayerSheet,
-          }),
-      // Always mounted: AnimatePresence needs the child present to play the exit.
+      // Always mounted: the bottom bar is part of the same persistent console as the panel.
       h(PlayerSheet, {
             open: sheetOpen,
+            integrated: true,
             bar: h(NowPlayingCapsule, {
               embedded: true,
               onToggleQueue: toggleQueue,

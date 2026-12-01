@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "f41a69605545"
+    var CLIENT_BUILD = "f434bfd933e6"
 
     // ── src/client/app/runtime.js
     /**
@@ -191016,7 +191016,16 @@ window.__ModuleLoader__.load({
       '.mp-np-fs .mp-iconbtn{width:36px;height:36px;border-radius:8px;color:rgba(255,255,255,.78)}',
       // Folia's player panel button: one round sliders button at the page's bottom-right.
       '.mp-cap{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);z-index:60;width:min(560px,calc(100% - 260px));pointer-events:auto;transition:opacity .25s ease,transform .25s ease}',
-      '.mp-console-bar{position:relative;z-index:1;display:flex;flex-direction:column;width:calc(100% + 24px);margin:0 -12px -12px}',
+      '.mp-console-root{position:fixed;inset:0;z-index:var(--mp-z-page,70);pointer-events:none}',
+      '.mp-console-catcher{position:absolute;inset:0;background:transparent;pointer-events:none}',
+      '.mp-console-catcher.is-on{pointer-events:auto}',
+      '.mp-console{position:absolute;left:0;right:0;margin-inline:auto;width:min(560px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#232324) 95%,transparent);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent,0 30px 80px rgba(0,0,0,.55));backdrop-filter:blur(40px) saturate(1.3);overflow:hidden;pointer-events:auto;transition:box-shadow .2s ease}',
+      '.mp-console-panel{display:grid;grid-template-rows:0fr;min-height:0;overflow:hidden;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1)}',
+      '.mp-console.is-open .mp-console-panel{grid-template-rows:1fr}',
+      '.mp-console-panel-inner{min-height:0;overflow:hidden;padding:12px}',
+      '@media (max-width:760px){.mp-console{width:calc(100% - 220px)}}',
+      '@media (max-width:560px){.mp-console{width:calc(100% - 32px)}}',
+      '.mp-console-bar{position:relative;z-index:1;display:flex;flex-direction:column;width:100%;margin:0}',
       '.mp-console-bar-inner{display:flex;align-items:center;gap:14px;padding:10px 12px;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none}',
       '.mp-cap.is-embedded{position:static;left:auto;right:auto;bottom:auto;transform:none;width:calc(100% + 24px);margin:0 -12px -12px}',
       '.mp-cap.is-embedded .mp-cap-inner{gap:14px;padding:10px 12px;border:0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}',
@@ -197500,17 +197509,10 @@ window.__ModuleLoader__.load({
             { className: 'mp-np-right' },
             safeLyricStage,
           ),
-          sheetOpen
-            ? null
-            : h(NowPlayingCapsule, {
-                onToggleQueue: toggleQueue,
-                sheetOpen: sheetOpen,
-                sheetBtnRef: wordBtnRef,
-                onToggleSheet: togglePlayerSheet,
-              }),
-          // Always mounted: AnimatePresence needs the child present to play the exit.
+          // Always mounted: the bottom bar is part of the same persistent console as the panel.
           h(PlayerSheet, {
                 open: sheetOpen,
+                integrated: true,
                 bar: h(NowPlayingCapsule, {
                   embedded: true,
                   onToggleQueue: toggleQueue,
@@ -206754,6 +206756,9 @@ window.__ModuleLoader__.load({
     }
 
     function PlayerSheet(props) {
+      // Integrated mode owns the bottom bar and the panel in one persistent surface; it must
+      // stay mounted while collapsed so the bar is not swapped for a second control.
+      if (props.integrated === true) return h(PlayerSheetInner, props)
       var framer = motion !== null && AnimatePresence !== null
       if (!framer) return props.open === true ? h(PlayerSheetInner, props) : null
       return h(
@@ -209115,6 +209120,33 @@ window.__ModuleLoader__.load({
           },
         }),
       )
+
+      if (props.integrated === true) {
+        return h(
+          'div',
+          { className: 'mp-console-root' },
+          h('div', {
+            className: 'mp-console-catcher' + (props.open === true ? ' is-on' : ''),
+            onClick: onClose,
+          }),
+          h(
+            'div',
+            {
+              className: 'mp-console' + (props.open === true ? ' is-open' : ''),
+              style: {
+                bottom: '32px',
+                maxHeight: 'max(240px, calc(90% - ' + String(Math.round((MP_TOP_MARGIN + cardBottom) * 0.9 * 10) / 10) + 'px))',
+              },
+            },
+            h(
+              'div',
+              { className: 'mp-console-panel' },
+              h('div', { className: 'mp-console-panel-inner' }, header, body, dock),
+            ),
+            props.bar || null,
+          ),
+        )
+      }
 
       return h(FoliaPanelShell, {
         framer: framer,

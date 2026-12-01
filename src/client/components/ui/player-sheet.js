@@ -149,6 +149,9 @@ function TuningGrid(props) {
 }
 
 function PlayerSheet(props) {
+  // Integrated mode owns the bottom bar and the panel in one persistent surface; it must
+  // stay mounted while collapsed so the bar is not swapped for a second control.
+  if (props.integrated === true) return h(PlayerSheetInner, props)
   var framer = motion !== null && AnimatePresence !== null
   if (!framer) return props.open === true ? h(PlayerSheetInner, props) : null
   return h(
@@ -2510,6 +2513,33 @@ function PlayerSheetInner(props) {
       },
     }),
   )
+
+  if (props.integrated === true) {
+    return h(
+      'div',
+      { className: 'mp-console-root' },
+      h('div', {
+        className: 'mp-console-catcher' + (props.open === true ? ' is-on' : ''),
+        onClick: onClose,
+      }),
+      h(
+        'div',
+        {
+          className: 'mp-console' + (props.open === true ? ' is-open' : ''),
+          style: {
+            bottom: '32px',
+            maxHeight: 'max(240px, calc(90% - ' + String(Math.round((MP_TOP_MARGIN + cardBottom) * 0.9 * 10) / 10) + 'px))',
+          },
+        },
+        h(
+          'div',
+          { className: 'mp-console-panel' },
+          h('div', { className: 'mp-console-panel-inner' }, header, body, dock),
+        ),
+        props.bar || null,
+      ),
+    )
+  }
 
   return h(FoliaPanelShell, {
     framer: framer,
