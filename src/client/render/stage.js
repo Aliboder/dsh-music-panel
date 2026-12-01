@@ -14,6 +14,7 @@ function LyricStage(props) {
         seed: props.seed,
         time: props.now,
         duration: props.duration,
+        pool: props.pool,
       }),
     )
   }

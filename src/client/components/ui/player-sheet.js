@@ -797,6 +797,62 @@ function PlayerSheetInner(props) {
     ))
   }
 
+  /**
+   * Random lyric style is its own editor, not a concrete style's tuning block. It lists
+   * every real style (including 静止), keeps at least one selected, and shows the equal
+   * slice each selected style will own for the current song.
+   */
+  function randomStyleBlock() {
+    var catalog = mpStyleCatalog()
+    var selected = mpStyleRandomPool(prefs.lyricStyleRandomPool)
+    var selectedSet = {}
+    selected.forEach(function (id) { selectedSet[id] = true })
+    var durationSec = Number(snap.duration) || (track ? Number(track.durationSec) : 0) || 0
+    var slice = durationSec > 0 ? durationSec / selected.length : 0
+    function save(next) {
+      // Keep the catalog order so the resolver and the editor present one stable order.
+      var wanted = {}
+      next.forEach(function (id) { wanted[id] = true })
+      setPrefs({ lyricStyleRandomPool: catalog.map(function (style) { return style.id }).filter(function (id) { return wanted[id] === true }) })
+    }
+    function toggle(id, checked) {
+      if (checked === true) {
+        if (selectedSet[id] === true) return
+        save(selected.concat([id]))
+        return
+      }
+      if (selected.length <= 1) {
+        if (typeof showToast === 'function') showToast(t('sheet.randomStyleLast'))
+        return
+      }
+      save(selected.filter(function (item) { return item !== id }))
+    }
+    return mpSection(
+      t('sheet.randomStyleRange'),
+      h('div', { className: 'mp-random-style-pool' },
+        h('p', { className: 'mp-random-style-hint' }, t('sheet.randomStyleHint')),
+        h('p', { className: 'mp-random-style-total' },
+          durationSec > 0 ? t('sheet.randomStyleEvery', { time: fmtClock(slice) }) : t('sheet.randomStyleNoDuration'),
+        ),
+        catalog.map(function (style) {
+          var on = selectedSet[style.id] === true
+          return h('div', { key: style.id, className: 'mp-random-style-row' },
+            h(KitCheckbox, {
+              checked: on,
+              disabled: on && selected.length <= 1,
+              label: t(style.labelKey),
+              title: on && selected.length <= 1 ? t('sheet.randomStyleLast') : undefined,
+              onChange: function (next) { toggle(style.id, next) },
+            }),
+            h('span', { className: 'mp-random-style-time' },
+              on ? (durationSec > 0 ? fmtClock(slice) : t('sheet.randomStyleFallback')) : t('sheet.randomStyleOff'),
+            ),
+          )
+        }),
+      ),
+    )
+  }
+
   // 外观 tab — the stage's look: background and theme. Sound (including volume) lives on the
   // audio page, so this page only paints.
   function cardLookPane() {
@@ -935,6 +991,7 @@ function PlayerSheetInner(props) {
           ),
         ),
       ),
+      prefs.lyricStyle === 'random' ? randomStyleBlock() : null,
       tuningBlocks.length > 0
         ? mpSection(
             t('sheet.lyricStyleParams'),

@@ -10,8 +10,6 @@ var MP_STYLE_REGISTRY = []
 
 /** The picker's pseudo style: it has no renderer, the page resolves it per song. */
 var MP_RANDOM_STYLE_ID = 'random'
-/** Songs without a usable duration still rotate; this is the slot length. */
-var MP_RANDOM_STYLE_FALLBACK_SECONDS = 8
 
 function mpRegisterStyle(entry) {
   if (typeof window !== 'undefined') window.__mpStyleIds = (window.__mpStyleIds || []).concat([entry && entry.id])
@@ -51,15 +49,23 @@ function mpStylePickerCatalog() {
   ])
 }
 
-/** What random may choose from: every real style except 静止 (the plain one). */
-function mpStyleRandomPool() {
-  return mpStyleCatalog()
+/** The default random pool: every real style, including 静止. */
+function mpStyleRandomPool(preferred) {
+  var all = mpStyleCatalog()
     .map(function (entry) {
       return entry.id
     })
     .filter(function (id) {
-      return id !== 'still' && id !== MP_RANDOM_STYLE_ID
+      return id !== MP_RANDOM_STYLE_ID
     })
+  if (!Array.isArray(preferred) || preferred.length === 0) return all
+  var wanted = {}
+  preferred.forEach(function (id) {
+    if (typeof id === 'string' && id !== '' && id !== MP_RANDOM_STYLE_ID) wanted[id] = true
+  })
+  var selected = all.filter(function (id) { return wanted[id] === true })
+  // A stale configuration whose styles no longer exist falls back to the default pool.
+  return selected.length > 0 ? selected : all
 }
 
 /** FNV-1a: a tiny stable string hash for the per-song shuffle. */
@@ -108,17 +114,20 @@ function mpRandomStyleOrder(ids, seed) {
 function mpResolveLyricStyle(pref, options) {
   if (pref !== MP_RANDOM_STYLE_ID) return mpStyleFromPrefs(pref).id
   var opts = options !== null && typeof options === 'object' ? options : {}
-  var pool = Array.isArray(opts.pool) ? opts.pool.slice() : mpStyleRandomPool()
-  pool = pool.filter(function (id) {
-    return typeof id === 'string' && id !== '' && id !== 'still' && id !== MP_RANDOM_STYLE_ID
-  })
+  var pool = mpStyleRandomPool(opts.pool)
+  var duration = Number(opts.duration)
+  // Without a usable song duration there is no meaningful time slice. The agreed
+  // fallback is the Monet renderer rather than a made-up rotation interval.
+  if (!isFinite(duration) || duration <= 0) {
+    if (mpStyleOf('monet') !== null) return 'monet'
+    return pool.length > 0 ? pool[0] : mpStyleFromPrefs('').id
+  }
   if (pool.length === 0) return mpStyleFromPrefs('').id
   if (pool.length === 1) return pool[0]
   var order = mpRandomStyleOrder(pool, String(opts.seed || '') + '\u0000' + pool.join('\u0001'))
-  var duration = Number(opts.duration)
   var time = Number(opts.time)
   if (!isFinite(time) || time < 0) time = 0
-  var interval = isFinite(duration) && duration > 0 ? duration / order.length : MP_RANDOM_STYLE_FALLBACK_SECONDS
+  var interval = duration / order.length
   var index = Math.floor(time / interval)
   if (!isFinite(index) || index < 0) index = 0
   // A known duration ends the song at its last slice; a stream keeps cycling.

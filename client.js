@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "ff443cccaa54"
+    var CLIENT_BUILD = "6ca7d6888ff0"
 
     // ── src/client/app/runtime.js
     /**
@@ -9281,6 +9281,13 @@ window.__ModuleLoader__.load({
         'sheet.mute': '静音',
         'sheet.unmute': '取消静音',
         'sheet.lyricStyleParams': '样式参数',
+        'sheet.randomStyleRange': '随机范围',
+        'sheet.randomStyleHint': '勾选参与随机的歌词样式，至少保留一个。',
+        'sheet.randomStyleEvery': '每个样式展示约 {time}',
+        'sheet.randomStyleNoDuration': '当前歌曲没有可用时长，随机时固定显示莫奈样式。',
+        'sheet.randomStyleFallback': '固定莫奈',
+        'sheet.randomStyleOff': '不参与',
+        'sheet.randomStyleLast': '至少保留一个随机样式',
       'sheet.resetStyleParams': '重置',
       'sheet.styleParamsReset': '样式参数已恢复默认',
         'sheet.lyricStyle': '歌词样式',
@@ -10554,6 +10561,13 @@ window.__ModuleLoader__.load({
         'sheet.mute': 'Mute',
         'sheet.unmute': 'Unmute',
         'sheet.lyricStyleParams': 'Style options',
+        'sheet.randomStyleRange': 'Random range',
+        'sheet.randomStyleHint': 'Choose the lyric styles used by Random. Keep at least one.',
+        'sheet.randomStyleEvery': 'About {time} per style',
+        'sheet.randomStyleNoDuration': 'This song has no usable duration; Random will show Monet.',
+        'sheet.randomStyleFallback': 'Monet fallback',
+        'sheet.randomStyleOff': 'Not used',
+        'sheet.randomStyleLast': 'Keep at least one random style',
       'sheet.resetStyleParams': 'Reset',
       'sheet.styleParamsReset': 'Style options reset to defaults',
         'sheet.lyricStyle': 'Lyric style',
@@ -24371,8 +24385,6 @@ window.__ModuleLoader__.load({
 
     /** The picker's pseudo style: it has no renderer, the page resolves it per song. */
     var MP_RANDOM_STYLE_ID = 'random'
-    /** Songs without a usable duration still rotate; this is the slot length. */
-    var MP_RANDOM_STYLE_FALLBACK_SECONDS = 8
 
     function mpRegisterStyle(entry) {
       if (typeof window !== 'undefined') window.__mpStyleIds = (window.__mpStyleIds || []).concat([entry && entry.id])
@@ -24412,15 +24424,23 @@ window.__ModuleLoader__.load({
       ])
     }
 
-    /** What random may choose from: every real style except 静止 (the plain one). */
-    function mpStyleRandomPool() {
-      return mpStyleCatalog()
+    /** The default random pool: every real style, including 静止. */
+    function mpStyleRandomPool(preferred) {
+      var all = mpStyleCatalog()
         .map(function (entry) {
           return entry.id
         })
         .filter(function (id) {
-          return id !== 'still' && id !== MP_RANDOM_STYLE_ID
+          return id !== MP_RANDOM_STYLE_ID
         })
+      if (!Array.isArray(preferred) || preferred.length === 0) return all
+      var wanted = {}
+      preferred.forEach(function (id) {
+        if (typeof id === 'string' && id !== '' && id !== MP_RANDOM_STYLE_ID) wanted[id] = true
+      })
+      var selected = all.filter(function (id) { return wanted[id] === true })
+      // A stale configuration whose styles no longer exist falls back to the default pool.
+      return selected.length > 0 ? selected : all
     }
 
     /** FNV-1a: a tiny stable string hash for the per-song shuffle. */
@@ -24469,17 +24489,20 @@ window.__ModuleLoader__.load({
     function mpResolveLyricStyle(pref, options) {
       if (pref !== MP_RANDOM_STYLE_ID) return mpStyleFromPrefs(pref).id
       var opts = options !== null && typeof options === 'object' ? options : {}
-      var pool = Array.isArray(opts.pool) ? opts.pool.slice() : mpStyleRandomPool()
-      pool = pool.filter(function (id) {
-        return typeof id === 'string' && id !== '' && id !== 'still' && id !== MP_RANDOM_STYLE_ID
-      })
+      var pool = mpStyleRandomPool(opts.pool)
+      var duration = Number(opts.duration)
+      // Without a usable song duration there is no meaningful time slice. The agreed
+      // fallback is the Monet renderer rather than a made-up rotation interval.
+      if (!isFinite(duration) || duration <= 0) {
+        if (mpStyleOf('monet') !== null) return 'monet'
+        return pool.length > 0 ? pool[0] : mpStyleFromPrefs('').id
+      }
       if (pool.length === 0) return mpStyleFromPrefs('').id
       if (pool.length === 1) return pool[0]
       var order = mpRandomStyleOrder(pool, String(opts.seed || '') + '\u0000' + pool.join('\u0001'))
-      var duration = Number(opts.duration)
       var time = Number(opts.time)
       if (!isFinite(time) || time < 0) time = 0
-      var interval = isFinite(duration) && duration > 0 ? duration / order.length : MP_RANDOM_STYLE_FALLBACK_SECONDS
+      var interval = duration / order.length
       var index = Math.floor(time / interval)
       if (!isFinite(index) || index < 0) index = 0
       // A known duration ends the song at its last slice; a stream keeps cycling.
@@ -24576,6 +24599,7 @@ window.__ModuleLoader__.load({
             seed: props.seed,
             time: props.now,
             duration: props.duration,
+            pool: props.pool,
           }),
         )
       }
@@ -177761,6 +177785,8 @@ window.__ModuleLoader__.load({
       /** 外观: lyric style, Folia shell background and where the accent comes from (28-look.js). */
       lyricStyle: 'classic',
       lyricStyleChosen: false,
+      /** Style ids in the random lyric pool; null means every real style (including 静止). */
+      lyricStyleRandomPool: null,
       /** Folia classic's own tuning; defaults are the upstream DEFAULT_CLASSIC_TUNING. */
       nebbiaTuning: {
         appear: ['write', 'fade'],
@@ -178203,6 +178229,25 @@ window.__ModuleLoader__.load({
         merged.lyricStyle = 'classic'
         merged.lyricStyleChosen = true
         dropped = true
+      }
+      // Random pool: null/empty means "every real style". Reject non-string entries and
+      // values that are not arrays; the actual style registry is checked by the resolver.
+      if (merged.lyricStyleRandomPool !== null) {
+        if (!Array.isArray(merged.lyricStyleRandomPool)) {
+          merged.lyricStyleRandomPool = null
+          dropped = true
+        } else {
+          var randomPool = merged.lyricStyleRandomPool.filter(function (id) {
+            return typeof id === 'string' && id !== ''
+          })
+          if (randomPool.length === 0) {
+            merged.lyricStyleRandomPool = null
+            dropped = true
+          } else if (randomPool.length !== merged.lyricStyleRandomPool.length) {
+            merged.lyricStyleRandomPool = randomPool
+            dropped = true
+          }
+        }
       }
       // The player page switched from the old ambient/flow backdrop to Folia's six shell
       // backgrounds; a stored old id falls back to Folia's default (latent).
@@ -191230,6 +191275,13 @@ window.__ModuleLoader__.load({
       '.mp-console-root{position:fixed;inset:0;z-index:var(--mp-z-page,70);pointer-events:none}',
       '.mp-console-catcher{position:absolute;inset:0;background:transparent;pointer-events:none}',
       '.mp-console-catcher.is-on{pointer-events:auto}',
+      '.mp-random-style-pool{display:flex;flex-direction:column;gap:0;padding:2px 4px 4px}',
+      '.mp-random-style-hint{margin:0 0 6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary)}',
+      '.mp-random-style-total{margin:0 0 8px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}',
+      '.mp-random-style-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:0 2px;border-bottom:.5px solid var(--dsw-alias-border-l1)}',
+      '.mp-random-style-row:last-child{border-bottom:0}',
+      '.mp-random-style-row .mp-check{min-width:0}',
+      '.mp-random-style-time{flex:none;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}',
       '.mpv3-podcast-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}',
       '.mpv3-podcast-toolbar .mp-input{flex:1 1 220px;min-width:160px}',
       '.mpv3-podcast-head{display:flex;align-items:center;margin:0 0 8px}',
@@ -197582,6 +197634,7 @@ window.__ModuleLoader__.load({
         seed: visualizerSeed,
         time: Number(time.currentTime) || 0,
         duration: duration,
+        pool: mpStyleRandomPool(prefs.lyricStyleRandomPool),
       })
       // Same for the lyric stage: canvas/three/pixi visualizers are expensive and
       // must not render while the fullscreen player is hidden. Wait for the 360ms
@@ -207898,6 +207951,62 @@ window.__ModuleLoader__.load({
         ))
       }
 
+      /**
+       * Random lyric style is its own editor, not a concrete style's tuning block. It lists
+       * every real style (including 静止), keeps at least one selected, and shows the equal
+       * slice each selected style will own for the current song.
+       */
+      function randomStyleBlock() {
+        var catalog = mpStyleCatalog()
+        var selected = mpStyleRandomPool(prefs.lyricStyleRandomPool)
+        var selectedSet = {}
+        selected.forEach(function (id) { selectedSet[id] = true })
+        var durationSec = Number(snap.duration) || (track ? Number(track.durationSec) : 0) || 0
+        var slice = durationSec > 0 ? durationSec / selected.length : 0
+        function save(next) {
+          // Keep the catalog order so the resolver and the editor present one stable order.
+          var wanted = {}
+          next.forEach(function (id) { wanted[id] = true })
+          setPrefs({ lyricStyleRandomPool: catalog.map(function (style) { return style.id }).filter(function (id) { return wanted[id] === true }) })
+        }
+        function toggle(id, checked) {
+          if (checked === true) {
+            if (selectedSet[id] === true) return
+            save(selected.concat([id]))
+            return
+          }
+          if (selected.length <= 1) {
+            if (typeof showToast === 'function') showToast(t('sheet.randomStyleLast'))
+            return
+          }
+          save(selected.filter(function (item) { return item !== id }))
+        }
+        return mpSection(
+          t('sheet.randomStyleRange'),
+          h('div', { className: 'mp-random-style-pool' },
+            h('p', { className: 'mp-random-style-hint' }, t('sheet.randomStyleHint')),
+            h('p', { className: 'mp-random-style-total' },
+              durationSec > 0 ? t('sheet.randomStyleEvery', { time: fmtClock(slice) }) : t('sheet.randomStyleNoDuration'),
+            ),
+            catalog.map(function (style) {
+              var on = selectedSet[style.id] === true
+              return h('div', { key: style.id, className: 'mp-random-style-row' },
+                h(KitCheckbox, {
+                  checked: on,
+                  disabled: on && selected.length <= 1,
+                  label: t(style.labelKey),
+                  title: on && selected.length <= 1 ? t('sheet.randomStyleLast') : undefined,
+                  onChange: function (next) { toggle(style.id, next) },
+                }),
+                h('span', { className: 'mp-random-style-time' },
+                  on ? (durationSec > 0 ? fmtClock(slice) : t('sheet.randomStyleFallback')) : t('sheet.randomStyleOff'),
+                ),
+              )
+            }),
+          ),
+        )
+      }
+
       // 外观 tab — the stage's look: background and theme. Sound (including volume) lives on the
       // audio page, so this page only paints.
       function cardLookPane() {
@@ -208036,6 +208145,7 @@ window.__ModuleLoader__.load({
               ),
             ),
           ),
+          prefs.lyricStyle === 'random' ? randomStyleBlock() : null,
           tuningBlocks.length > 0
             ? mpSection(
                 t('sheet.lyricStyleParams'),
@@ -212920,6 +213030,7 @@ window.__ModuleLoader__.load({
           // Random lyric style: the per-song shuffle and slot maths are pure, so a
           // test can assert the order and boundaries without mounting a renderer.
           mpRandomStyleOrder: typeof mpRandomStyleOrder === 'function' ? mpRandomStyleOrder : null,
+          mpStyleRandomPool: typeof mpStyleRandomPool === 'function' ? mpStyleRandomPool : null,
           mpResolveLyricStyle: typeof mpResolveLyricStyle === 'function' ? mpResolveLyricStyle : null,
           mpStylePickerCatalog: typeof mpStylePickerCatalog === 'function' ? mpStylePickerCatalog : null,
           mpStyleIdOf: typeof mpStyleIdOf === 'function' ? mpStyleIdOf : null,

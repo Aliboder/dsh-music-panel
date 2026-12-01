@@ -75,7 +75,10 @@ assert.equal(typeof internals.mpStylePickerCatalog, 'function', 'the picker cata
 
 const order = internals.mpRandomStyleOrder
 const resolve = internals.mpResolveLyricStyle
-const pool = ['a', 'b', 'c', 'd', 'e']
+const realPool = internals.mpStyleRandomPool()
+assert.ok(realPool.includes('still'), '静止 is in the default random pool')
+assert.ok(!realPool.includes('random'), 'the pseudo style is never a candidate')
+const pool = realPool.slice(0, 5)
 
 // The same song must always get the same order, and every choice exactly once.
 const first = order(pool, 'D:/Music/song.flac')
@@ -84,39 +87,44 @@ assert.deepEqual(first, second, 'one song gets one order')
 assert.deepEqual([...first].sort(), [...pool].sort(), 'the shuffle is a permutation')
 assert.notDeepEqual(order(pool, 'D:/Music/other.flac'), first, 'another song gets another order')
 // The input must not be mutated.
-assert.deepEqual(pool, ['a', 'b', 'c', 'd', 'e'], 'the shuffle does not mutate its input')
+const poolBefore = pool.slice()
+order(pool, 'D:/Music/mutation.flac')
+assert.deepEqual(pool, poolBefore, 'the shuffle does not mutate its input')
 
 // Concrete preferences pass through; an unknown one still falls back.
 assert.equal(resolve('monet', { seed: 'x', time: 0, duration: 100 }), 'monet')
 assert.equal(resolve('whatever', { seed: 'x', time: 0, duration: 100 }), 'classic')
 
 // 99 s over three choices: each style owns 33 s, and a seek lands on the same slot.
-const at = (time, duration = 99) => resolve('random', { seed: 'song', time, duration, pool: ['a', 'b', 'c'] })
+const three = realPool.slice(0, 3)
+const at = (time, duration = 99) => resolve('random', { seed: 'song', time, duration, pool: three })
 assert.equal(at(0), at(0.1), 'the first slice is stable')
 assert.notEqual(at(0), at(33.1), 'the next slice is a different style')
 assert.equal(at(33.1), at(65.9), 'a seek inside the middle slice keeps the style')
 assert.equal(at(98), at(999), 'a known duration ends on its last slice')
 assert.notEqual(at(0), at(66.1), 'the last slice is a different style')
 
-// No duration: an 8 s fallback and a wrapping cycle, so a stream still rotates.
-const stream = (time) => resolve('random', { seed: 'radio', time, duration: 0, pool: ['a', 'b', 'c'] })
-assert.notEqual(stream(0), stream(8), 'the fallback slice advances')
-assert.equal(stream(24), stream(0), 'the fallback cycle wraps')
+// Without a usable song duration, random is the agreed Monet fallback.
+assert.equal(resolve('random', { seed: 'radio', time: 0, duration: 0, pool: three }), 'monet')
+assert.equal(resolve('random', { seed: 'radio', time: 50, duration: NaN, pool: three }), 'monet')
 
-// 静止 and the pseudo style are never candidates.
+// 静止 is allowed when selected; the pseudo style is never a candidate.
 const filtered = (time) =>
   resolve('random', {
     seed: 'song',
     time,
     duration: 100,
-    pool: ['still', 'random', 'a', 'b'],
+    pool: ['still', 'classic', 'random'],
   })
 for (const time of [0, 10, 25, 50, 75, 99]) {
   const id = filtered(time)
-  assert.notEqual(id, 'still', '静止 is not in the random pool')
   assert.notEqual(id, 'random', 'random never resolves to itself')
-  assert.ok(id === 'a' || id === 'b', 'only real choices are returned')
+  assert.ok(id === 'still' || id === 'classic', 'only real choices are returned')
 }
+
+// A configured pool is filtered to real styles and falls back when it has no valid entry.
+assert.deepEqual(internals.mpStyleRandomPool(['classic', 'still', 'random']).sort(), ['classic', 'still'])
+assert.deepEqual(internals.mpStyleRandomPool([]), realPool, 'empty pool means all styles')
 
 // The picker has one tile per real style plus the random entry at the end.
 const picker = internals.mpStylePickerCatalog()

@@ -64,6 +64,8 @@ var PREF_DEFAULTS = {
   /** 外观: lyric style, Folia shell background and where the accent comes from (28-look.js). */
   lyricStyle: 'classic',
   lyricStyleChosen: false,
+  /** Style ids in the random lyric pool; null means every real style (including 静止). */
+  lyricStyleRandomPool: null,
   /** Folia classic's own tuning; defaults are the upstream DEFAULT_CLASSIC_TUNING. */
   nebbiaTuning: {
     appear: ['write', 'fade'],
@@ -506,6 +508,25 @@ function readPrefs() {
     merged.lyricStyle = 'classic'
     merged.lyricStyleChosen = true
     dropped = true
+  }
+  // Random pool: null/empty means "every real style". Reject non-string entries and
+  // values that are not arrays; the actual style registry is checked by the resolver.
+  if (merged.lyricStyleRandomPool !== null) {
+    if (!Array.isArray(merged.lyricStyleRandomPool)) {
+      merged.lyricStyleRandomPool = null
+      dropped = true
+    } else {
+      var randomPool = merged.lyricStyleRandomPool.filter(function (id) {
+        return typeof id === 'string' && id !== ''
+      })
+      if (randomPool.length === 0) {
+        merged.lyricStyleRandomPool = null
+        dropped = true
+      } else if (randomPool.length !== merged.lyricStyleRandomPool.length) {
+        merged.lyricStyleRandomPool = randomPool
+        dropped = true
+      }
+    }
   }
   // The player page switched from the old ambient/flow backdrop to Folia's six shell
   // backgrounds; a stored old id falls back to Folia's default (latent).

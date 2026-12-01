@@ -969,6 +969,7 @@ function NowPlaying(props) {
     seed: visualizerSeed,
     time: Number(time.currentTime) || 0,
     duration: duration,
+    pool: mpStyleRandomPool(prefs.lyricStyleRandomPool),
   })
   // Same for the lyric stage: canvas/three/pixi visualizers are expensive and
   // must not render while the fullscreen player is hidden. Wait for the 360ms

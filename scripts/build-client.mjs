@@ -211,6 +211,7 @@ ${body}
           // Random lyric style: the per-song shuffle and slot maths are pure, so a
           // test can assert the order and boundaries without mounting a renderer.
           mpRandomStyleOrder: typeof mpRandomStyleOrder === 'function' ? mpRandomStyleOrder : null,
+          mpStyleRandomPool: typeof mpStyleRandomPool === 'function' ? mpStyleRandomPool : null,
           mpResolveLyricStyle: typeof mpResolveLyricStyle === 'function' ? mpResolveLyricStyle : null,
           mpStylePickerCatalog: typeof mpStylePickerCatalog === 'function' ? mpStylePickerCatalog : null,
           mpStyleIdOf: typeof mpStyleIdOf === 'function' ? mpStyleIdOf : null,
