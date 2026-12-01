@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "cca2812a22bc"
+    var CLIENT_BUILD = "ccbed91913cc"
 
     // ── src/client/app/runtime.js
     /**
@@ -5530,6 +5530,152 @@ window.__ModuleLoader__.load({
       '--mp-z-page:60;--mp-z-page-raised:70;--mp-z-menu:80;--mp-z-dialog:85;' +
       '--mp-z-guide:86;--mp-z-toast:90;--mp-z-over-page:120;--mp-z-over-all:200'
 
+    // ── src/client/components/common/page-visibility.js
+    /** Page visibility, mirroring Folia's background hold input: hidden/minimized pages must stop cosmetic work. */
+    function pageIsHidden() {
+      return typeof document !== 'undefined' && document.visibilityState === 'hidden'
+    }
+
+    function usePageHidden() {
+      var pair = useState(pageIsHidden())
+      var hidden = pair[0]
+      var setHidden = pair[1]
+      useEffect(function () {
+        function sync() { setHidden(pageIsHidden()) }
+        document.addEventListener('visibilitychange', sync)
+        return function () { document.removeEventListener('visibilitychange', sync) }
+      }, [])
+      return hidden
+    }
+
+    // ── src/client/render/frame-rate-limiter.js
+    /**
+     * Shared RAF gate ported from Folia src/utils/frameRateLimiter.ts.
+     * A single queue means all visualizer callbacks flush on the same allowed frame.
+     */
+    var MP_FRAME_RATE_OPTIONS = [60, 90, 120]
+    var MP_FRAME_RATE_STORAGE_KEY = 'dsh_music_visualizer_frame_rate'
+    var MP_FRAME_INTERVAL_TOLERANCE_MS = 1
+    var mpInstalledFrameLimiter = null
+
+    function mpParseFrameRate(value) {
+      if (value === 'off' || value === 'auto' || value === null || value === undefined) return 'off'
+      var parsed = Number(value)
+      return MP_FRAME_RATE_OPTIONS.indexOf(parsed) >= 0 ? parsed : 'off'
+    }
+
+    function mpShouldProcessFrameAtRate(timestampMs, lastProcessedTimestampMs, frameRate) {
+      if (frameRate === 'off') return true
+      var intervalMs = 1000 / frameRate - MP_FRAME_INTERVAL_TOLERANCE_MS
+      return lastProcessedTimestampMs === 0 || timestampMs - lastProcessedTimestampMs >= intervalMs
+    }
+
+    function mpCreateFrameRateLimitedRaf(nativeRequest, nativeCancel, initialFrameRate) {
+      var frameRate = initialFrameRate
+      var nextHandle = 1
+      var nativeFrameHandle = null
+      var lastProcessedTimestamp = 0
+      var callbacks = new Map()
+      function scheduleNativeFrame() {
+        if (nativeFrameHandle !== null || callbacks.size === 0) return
+        nativeFrameHandle = nativeRequest(processNativeFrame)
+      }
+      function processNativeFrame(timestamp) {
+        nativeFrameHandle = null
+        if (!mpShouldProcessFrameAtRate(timestamp, lastProcessedTimestamp, frameRate)) {
+          scheduleNativeFrame()
+          return
+        }
+        lastProcessedTimestamp = timestamp
+        var handles = Array.from(callbacks.keys())
+        for (var i = 0; i < handles.length; i += 1) {
+          var callback = callbacks.get(handles[i])
+          if (callback === undefined) continue
+          callbacks.delete(handles[i])
+          try { callback(timestamp) } catch (error) { setTimeout(function () { throw error }, 0) }
+        }
+        scheduleNativeFrame()
+      }
+      return {
+        requestAnimationFrame: function (callback) {
+          var handle = nextHandle
+          nextHandle += 1
+          callbacks.set(handle, callback)
+          scheduleNativeFrame()
+          return handle
+        },
+        cancelAnimationFrame: function (handle) {
+          callbacks.delete(handle)
+          if (callbacks.size === 0 && nativeFrameHandle !== null) {
+            nativeCancel(nativeFrameHandle)
+            nativeFrameHandle = null
+          }
+        },
+        setFrameRate: function (nextFrameRate) {
+          frameRate = nextFrameRate
+          lastProcessedTimestamp = 0
+          if (nativeFrameHandle !== null) { nativeCancel(nativeFrameHandle); nativeFrameHandle = null }
+          scheduleNativeFrame()
+        },
+        getFrameRate: function () { return frameRate },
+      }
+    }
+
+    function mpRestoreGlobalFrameRateLimiter() {
+      if (typeof window === 'undefined') return
+      if (window.__dshMusicNativeRAF) window.requestAnimationFrame = window.__dshMusicNativeRAF
+      if (window.__dshMusicNativeCAF) window.cancelAnimationFrame = window.__dshMusicNativeCAF
+      mpInstalledFrameLimiter = null
+    }
+
+    function mpSetGlobalFrameRate(frameRate) {
+      if (typeof window === 'undefined') return
+      var rate = mpParseFrameRate(frameRate)
+      if (rate === 'off') { mpRestoreGlobalFrameRateLimiter(); return }
+      if (mpInstalledFrameLimiter !== null) { mpInstalledFrameLimiter.setFrameRate(rate); return }
+      window.__dshMusicNativeRAF = window.__dshMusicNativeRAF || window.requestAnimationFrame
+      window.__dshMusicNativeCAF = window.__dshMusicNativeCAF || window.cancelAnimationFrame
+      var nativeRequest = function (cb) { return window.__dshMusicNativeRAF.call(window, cb) }
+      var nativeCancel = function (handle) { window.__dshMusicNativeCAF.call(window, handle) }
+      mpInstalledFrameLimiter = mpCreateFrameRateLimitedRaf(nativeRequest, nativeCancel, rate)
+      window.requestAnimationFrame = mpInstalledFrameLimiter.requestAnimationFrame
+      window.cancelAnimationFrame = mpInstalledFrameLimiter.cancelAnimationFrame
+    }
+
+    function mpApplyVisualizerFrameRate() {
+      try { mpSetGlobalFrameRate(prefsStore.get().visualizerFrameRate) } catch (error) {}
+    }
+
+    // ── src/client/render/render-quality.js
+    /** Lyric canvas quality, ported from Folia src/utils/lyricRenderQuality.ts. */
+    var MP_LYRIC_RENDER_SCALES = [0.5, 0.75, 1, 1.5, 2]
+    var MP_LYRIC_ANTIALIAS_MODES = ['auto', 'on', 'off']
+    var MP_MAX_LYRIC_PIXEL_RATIO = 3
+
+    function mpNormalizeLyricRenderScale(value) {
+      return MP_LYRIC_RENDER_SCALES.indexOf(Number(value)) >= 0 ? Number(value) : 1
+    }
+
+    function mpNormalizeLyricAntialias(value) {
+      return MP_LYRIC_ANTIALIAS_MODES.indexOf(value) >= 0 ? value : 'auto'
+    }
+
+    function mpLyricPixelRatio(base, scale) {
+      var safeBase = isFinite(base) && base > 0 ? base : 1
+      var factor = mpNormalizeLyricRenderScale(scale)
+      return factor > 1 ? Math.max(safeBase, Math.min(safeBase * factor, MP_MAX_LYRIC_PIXEL_RATIO)) : safeBase * factor
+    }
+
+    function mpLyricAntialias(styleDefault) {
+      var mode = 'auto'
+      try { mode = mpNormalizeLyricAntialias(prefsStore.get().lyricAntialias) } catch (error) {}
+      return mode === 'auto' ? styleDefault : mode === 'on'
+    }
+
+    function mpLyricRenderScale() {
+      try { return mpNormalizeLyricRenderScale(prefsStore.get().lyricRenderScale) } catch (error) { return 1 }
+    }
+
     // ── src/client/components/common/autoanimate.js
     /**
      * AutoAnimate 0.10.2 (MIT) — vendored for the zero-build client.
@@ -7388,6 +7534,17 @@ window.__ModuleLoader__.load({
         'settings.composerTranslationDesc': '关闭后输入框上方只显示原文',
         'settings.composerListButton': '输入框列表按钮',
         'settings.composerListButtonDesc': '在对话输入框里显示当前歌曲的列表按钮，点开即可查看队列；关闭后输入框不再显示音乐控件',
+        'settings.performance': '性能',
+        'settings.visualizerFrameRate': '视觉器帧率上限',
+        'settings.visualizerFrameRateDesc': '限制歌词与背景动画的刷新率，降低 GPU/CPU 占用；关闭则跟随显示器刷新率',
+        'settings.frameRateOff': '关闭（跟随显示器）',
+        'settings.lyricRenderScale': '歌词画布分辨率',
+        'settings.lyricRenderScaleDesc': '降低 Canvas/Pixi/Three 歌词的画布像素密度，掉帧时先调低',
+        'settings.lyricAntialias': '歌词抗锯齿',
+        'settings.lyricAntialiasDesc': '自动跟随样式默认；掉帧时可关闭抗锯齿',
+        'settings.antialiasAuto': '自动',
+        'settings.antialiasOn': '开',
+        'settings.antialiasOff': '关',
           'settings.placeInputLeft': '输入框内（播放列表按钮左侧）',
         'settings.placeAbove': '输入框上方',
         // ── Folia login window (src/render/login/folia-src) ─────────────────────────
@@ -8069,6 +8226,17 @@ window.__ModuleLoader__.load({
         'settings.composerTranslationDesc': 'Turn off to show only the original line above the input',
         'settings.composerListButton': 'Composer list button',
         'settings.composerListButtonDesc': 'Shows the current track beside the chat input and opens the queue; turn off to remove the music control from the input bar',
+        'settings.performance': 'Performance',
+        'settings.visualizerFrameRate': 'Visualizer frame cap',
+        'settings.visualizerFrameRateDesc': 'Caps lyric and background animation FPS to reduce GPU/CPU load; off follows the display refresh rate',
+        'settings.frameRateOff': 'Off (follow display)',
+        'settings.lyricRenderScale': 'Lyric canvas resolution',
+        'settings.lyricRenderScaleDesc': 'Lower the pixel density of Canvas/Pixi/Three lyrics when frames drop',
+        'settings.lyricAntialias': 'Lyric anti-aliasing',
+        'settings.lyricAntialiasDesc': 'Auto follows each style default; turn off if frames drop',
+        'settings.antialiasAuto': 'Auto',
+        'settings.antialiasOn': 'On',
+        'settings.antialiasOff': 'Off',
           'settings.placeInputLeft': 'Left of the queue button',
         'settings.placeAbove': 'Above input',
         // ── Folia login window (src/render/login/folia-src) ─────────────────────────
@@ -23961,7 +24129,7 @@ window.__ModuleLoader__.load({
           var raf = 0
           var width = 0
           var height = 0
-          var dpr = Math.min(2, window.devicePixelRatio || 1)
+          var dpr = mpLyricPixelRatio(Math.min(2, window.devicePixelRatio || 1), mpLyricRenderScale())
           var resize = function () {
             var box = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 0, height: 0 }
             width = Math.max(1, Math.round(box.width))
@@ -24076,8 +24244,8 @@ window.__ModuleLoader__.load({
               width: width,
               height: height,
               backgroundAlpha: 0,
-              antialias: true,
-              resolution: Math.min(2, window.devicePixelRatio || 1),
+              antialias: mpLyricAntialias(true),
+              resolution: mpLyricPixelRatio(Math.min(2, window.devicePixelRatio || 1), mpLyricRenderScale()),
               autoDensity: true,
             })
             .then(function () {
@@ -24188,8 +24356,8 @@ window.__ModuleLoader__.load({
           var renderer = null
           var scene3 = null
           try {
-            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true })
-            renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: mpLyricAntialias(true), alpha: true })
+            renderer.setPixelRatio(mpLyricPixelRatio(Math.min(2, window.devicePixelRatio || 1), mpLyricRenderScale()))
             renderer.setSize(width, height, false)
             scene3 = entry.create(THREE, { width: width, height: height, canvas: canvas, renderer: renderer })
           } catch (error) {
@@ -170200,6 +170368,11 @@ window.__ModuleLoader__.load({
       lyricKeepProviderWordTiming: true,
       /** Folia's device-wide lyric offset, added on top of the per-song one (limited to ±2000 ms). */
       lyricGlobalOffsetMs: 0,
+      /** Folia's visualizer frame-rate cap: off | 60 | 90 | 120. */
+      visualizerFrameRate: 'off',
+      /** Folia's lyric canvas scale and antialias mode. */
+      lyricRenderScale: 1,
+      lyricAntialias: 'auto',
       /** Folia's `subtitleOverlayBackground`: a soft halo behind the bottom subtitle line. */
       subtitleOverlayBackground: true,
       /** Folia's `localLyricFormatOrder`: which sidecar lyric file wins when several exist. */
@@ -184691,13 +184864,15 @@ window.__ModuleLoader__.load({
       return pair[0]
     }
 
-    function usePlayerTime() {
+    function usePlayerTime(enabled) {
       var pair = useState(player.getTime())
+      var active = enabled !== false
       useEffect(function () {
+        if (!active) return undefined
         return player.subscribeTime(function () {
           pair[1](player.getTime())
         })
-      }, [])
+      }, [active])
       return pair[0]
     }
 
@@ -188844,7 +189019,22 @@ window.__ModuleLoader__.load({
 
     function NowPlaying(props) {
       var snap = usePlayerSnapshot()
-      var time = usePlayerTime()
+      var pageHiddenPair = useState(false)
+      var pageHidden = pageHiddenPair[0]
+      var setPageHidden = pageHiddenPair[1]
+      useEffect(function () {
+        function sync() {
+          setPageHidden(document.visibilityState === 'hidden')
+        }
+        sync()
+        document.addEventListener('visibilitychange', sync)
+        return function () {
+          document.removeEventListener('visibilitychange', sync)
+        }
+      }, [])
+      // The full-screen page is always mounted for its transition. Do not drive it with
+      // 4 Hz time updates while it is closed or while the window is hidden.
+      var time = usePlayerTime(props.open === true && pageHidden !== true)
       var prefs = usePrefs()
       var track = snap.queue[snap.index] || null
       var trackPath = track ? track.path : ''
@@ -189170,19 +189360,6 @@ window.__ModuleLoader__.load({
         })
         return undefined
       }, [props.open, prefs.themeSource, trackPath, cover, lyrics])
-      var pageHiddenPair = useState(false)
-      var pageHidden = pageHiddenPair[0]
-      var setPageHidden = pageHiddenPair[1]
-      useEffect(function () {
-        function sync() {
-          setPageHidden(document.visibilityState === 'hidden')
-        }
-        sync()
-        document.addEventListener('visibilitychange', sync)
-        return function () {
-          document.removeEventListener('visibilitychange', sync)
-        }
-      }, [])
       // The player page's backdrop is Folia's shell background (src/render/styles/folia-backdrop.js);
       // the old blurred-cover/ambient layer is gone from the page.
       // Cached online streams carry real codec/sample-rate/bitrate facts; probe the
@@ -189243,7 +189420,7 @@ window.__ModuleLoader__.load({
       var setStaged = stagedPair[1]
       useEffect(
         function () {
-          if (props.open !== true) {
+          if (props.open !== true || pageHidden === true) {
             setStaged(false)
             return undefined
           }
@@ -189256,7 +189433,7 @@ window.__ModuleLoader__.load({
             clearTimeout(timer)
           }
         },
-        [props.open],
+        [props.open, pageHidden],
       )
       var sourceInfoPair = useState(null)
       var sourceInfo = sourceInfoPair[0]
@@ -189786,7 +189963,7 @@ window.__ModuleLoader__.load({
       // The player page stays mounted while closed for its slide transition. Do not
       // mount the WebGL/canvas backdrop until the page is actually open: its rAF and
       // shader work otherwise keep running behind the panel and cause frame drops.
-      var foliaBackdrop = props.open === true
+      var foliaBackdrop = props.open === true && pageHidden !== true
         ? h(FoliaBackgroundHost, {
             mode: mpLookId(MP_BG_MODES, prefs.bgMode),
             cover: cover,
@@ -189809,7 +189986,7 @@ window.__ModuleLoader__.load({
       // Same for the lyric stage: canvas/three/pixi visualizers are expensive and
       // must not render while the fullscreen player is hidden. Wait for the 360ms
       // entrance before starting the stage (staged is set by the effect above).
-      var lyricStage = props.open === true && staged === true
+      var lyricStage = props.open === true && staged === true && pageHidden !== true
         ? h(LyricStage, {
         lines: lyrics,
         // The stage builds its own clock from the player's position; hand it the combined
@@ -190606,6 +190783,56 @@ window.__ModuleLoader__.load({
               onChange: function (value) {
                 patchPrefs({ composerListButton: value })
               },
+            }),
+          ),
+          h('div', { key: 'perf-head', className: 'mp-set-label' }, t('settings.performance')),
+          h(
+            SetRow,
+            { key: 'visualizer-frame-rate', label: t('settings.visualizerFrameRate'), desc: t('settings.visualizerFrameRateDesc') },
+            h(KitSelect, {
+              value: String(prefs.visualizerFrameRate || 'off'),
+              label: t('settings.visualizerFrameRate'),
+              options: [
+                { value: 'off', label: t('settings.frameRateOff') },
+                { value: '60', label: '60 fps' },
+                { value: '90', label: '90 fps' },
+                { value: '120', label: '120 fps' },
+              ],
+              onChange: function (value) {
+                var next = value === 'off' ? 'off' : Number(value)
+                patchPrefs({ visualizerFrameRate: next })
+                mpSetGlobalFrameRate(next)
+              },
+            }),
+          ),
+          h(
+            SetRow,
+            { key: 'lyric-render-scale', label: t('settings.lyricRenderScale'), desc: t('settings.lyricRenderScaleDesc') },
+            h(KitSelect, {
+              value: String(mpNormalizeLyricRenderScale(prefs.lyricRenderScale)),
+              label: t('settings.lyricRenderScale'),
+              options: [
+                { value: '0.5', label: '0.5×' },
+                { value: '0.75', label: '0.75×' },
+                { value: '1', label: '1×' },
+                { value: '1.5', label: '1.5×' },
+                { value: '2', label: '2×' },
+              ],
+              onChange: function (value) { patchPrefs({ lyricRenderScale: Number(value) }) },
+            }),
+          ),
+          h(
+            SetRow,
+            { key: 'lyric-antialias', label: t('settings.lyricAntialias'), desc: t('settings.lyricAntialiasDesc') },
+            h(KitSelect, {
+              value: mpNormalizeLyricAntialias(prefs.lyricAntialias),
+              label: t('settings.lyricAntialias'),
+              options: [
+                { value: 'auto', label: t('settings.antialiasAuto') },
+                { value: 'on', label: t('settings.antialiasOn') },
+                { value: 'off', label: t('settings.antialiasOff') },
+              ],
+              onChange: function (value) { patchPrefs({ lyricAntialias: String(value) }) },
             }),
           ),
           h('div', { key: 'player-head', className: 'mp-set-label' }, t('settings.appearancePlayer')),
@@ -203758,6 +203985,7 @@ window.__ModuleLoader__.load({
 
     function MusicSideIcon() {
       var snap = usePlayerSnapshot()
+      var pageHidden = usePageHidden()
       var ref = useRef(null)
       var widePair = useState(false)
       var wide = widePair[0]
@@ -203825,7 +204053,7 @@ window.__ModuleLoader__.load({
 
       useEffect(
         function () {
-          if (snap.playing !== true || snap.queue.length === 0) {
+          if (pageHidden === true || snap.playing !== true || snap.queue.length === 0) {
             if (levels.some(function (level) { return level > 0.01 })) {
               setWaveVisible(true)
               setWaveFading(true)
@@ -203848,7 +204076,7 @@ window.__ModuleLoader__.load({
           var frame = 0
           var last = 0
           function tick(now) {
-            if (now - last >= 60) {
+            if (now - last >= 100) {
               last = now
               var data = player.getWave()
               if (data !== null) {
@@ -203872,7 +204100,7 @@ window.__ModuleLoader__.load({
             cancelAnimationFrame(frame)
           }
         },
-        [snap.playing, snap.queue.length],
+        [snap.playing, snap.queue.length, pageHidden],
       )
 
       function control(key, name, title, run) {
@@ -204051,6 +204279,8 @@ window.__ModuleLoader__.load({
     }
 
     function apply(ctx) {
+      // Folia applies its stored visualizer frame cap at startup.
+      mpApplyVisualizerFrameRate()
       // Kept for the update pill: it opens the plugin's own DSH page through pluginNavigation.
       p3ClientContext = ctx
       try {

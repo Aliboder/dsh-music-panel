@@ -33,8 +33,8 @@ function ThreeLyricStage(props) {
       var renderer = null
       var scene3 = null
       try {
-        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true })
-        renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: mpLyricAntialias(true), alpha: true })
+        renderer.setPixelRatio(mpLyricPixelRatio(Math.min(2, window.devicePixelRatio || 1), mpLyricRenderScale()))
         renderer.setSize(width, height, false)
         scene3 = entry.create(THREE, { width: width, height: height, canvas: canvas, renderer: renderer })
       } catch (error) {

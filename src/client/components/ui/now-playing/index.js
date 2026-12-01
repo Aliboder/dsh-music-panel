@@ -6,7 +6,22 @@
 
 function NowPlaying(props) {
   var snap = usePlayerSnapshot()
-  var time = usePlayerTime()
+  var pageHiddenPair = useState(false)
+  var pageHidden = pageHiddenPair[0]
+  var setPageHidden = pageHiddenPair[1]
+  useEffect(function () {
+    function sync() {
+      setPageHidden(document.visibilityState === 'hidden')
+    }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    return function () {
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [])
+  // The full-screen page is always mounted for its transition. Do not drive it with
+  // 4 Hz time updates while it is closed or while the window is hidden.
+  var time = usePlayerTime(props.open === true && pageHidden !== true)
   var prefs = usePrefs()
   var track = snap.queue[snap.index] || null
   var trackPath = track ? track.path : ''
@@ -332,19 +347,6 @@ function NowPlaying(props) {
     })
     return undefined
   }, [props.open, prefs.themeSource, trackPath, cover, lyrics])
-  var pageHiddenPair = useState(false)
-  var pageHidden = pageHiddenPair[0]
-  var setPageHidden = pageHiddenPair[1]
-  useEffect(function () {
-    function sync() {
-      setPageHidden(document.visibilityState === 'hidden')
-    }
-    sync()
-    document.addEventListener('visibilitychange', sync)
-    return function () {
-      document.removeEventListener('visibilitychange', sync)
-    }
-  }, [])
   // The player page's backdrop is Folia's shell background (src/render/styles/folia-backdrop.js);
   // the old blurred-cover/ambient layer is gone from the page.
   // Cached online streams carry real codec/sample-rate/bitrate facts; probe the
@@ -405,7 +407,7 @@ function NowPlaying(props) {
   var setStaged = stagedPair[1]
   useEffect(
     function () {
-      if (props.open !== true) {
+      if (props.open !== true || pageHidden === true) {
         setStaged(false)
         return undefined
       }
@@ -418,7 +420,7 @@ function NowPlaying(props) {
         clearTimeout(timer)
       }
     },
-    [props.open],
+    [props.open, pageHidden],
   )
   var sourceInfoPair = useState(null)
   var sourceInfo = sourceInfoPair[0]
@@ -948,7 +950,7 @@ function NowPlaying(props) {
   // The player page stays mounted while closed for its slide transition. Do not
   // mount the WebGL/canvas backdrop until the page is actually open: its rAF and
   // shader work otherwise keep running behind the panel and cause frame drops.
-  var foliaBackdrop = props.open === true
+  var foliaBackdrop = props.open === true && pageHidden !== true
     ? h(FoliaBackgroundHost, {
         mode: mpLookId(MP_BG_MODES, prefs.bgMode),
         cover: cover,
@@ -971,7 +973,7 @@ function NowPlaying(props) {
   // Same for the lyric stage: canvas/three/pixi visualizers are expensive and
   // must not render while the fullscreen player is hidden. Wait for the 360ms
   // entrance before starting the stage (staged is set by the effect above).
-  var lyricStage = props.open === true && staged === true
+  var lyricStage = props.open === true && staged === true && pageHidden !== true
     ? h(LyricStage, {
     lines: lyrics,
     // The stage builds its own clock from the player's position; hand it the combined

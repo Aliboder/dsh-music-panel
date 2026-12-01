@@ -374,6 +374,56 @@ function SettingsSheet(props) {
           },
         }),
       ),
+      h('div', { key: 'perf-head', className: 'mp-set-label' }, t('settings.performance')),
+      h(
+        SetRow,
+        { key: 'visualizer-frame-rate', label: t('settings.visualizerFrameRate'), desc: t('settings.visualizerFrameRateDesc') },
+        h(KitSelect, {
+          value: String(prefs.visualizerFrameRate || 'off'),
+          label: t('settings.visualizerFrameRate'),
+          options: [
+            { value: 'off', label: t('settings.frameRateOff') },
+            { value: '60', label: '60 fps' },
+            { value: '90', label: '90 fps' },
+            { value: '120', label: '120 fps' },
+          ],
+          onChange: function (value) {
+            var next = value === 'off' ? 'off' : Number(value)
+            patchPrefs({ visualizerFrameRate: next })
+            mpSetGlobalFrameRate(next)
+          },
+        }),
+      ),
+      h(
+        SetRow,
+        { key: 'lyric-render-scale', label: t('settings.lyricRenderScale'), desc: t('settings.lyricRenderScaleDesc') },
+        h(KitSelect, {
+          value: String(mpNormalizeLyricRenderScale(prefs.lyricRenderScale)),
+          label: t('settings.lyricRenderScale'),
+          options: [
+            { value: '0.5', label: '0.5×' },
+            { value: '0.75', label: '0.75×' },
+            { value: '1', label: '1×' },
+            { value: '1.5', label: '1.5×' },
+            { value: '2', label: '2×' },
+          ],
+          onChange: function (value) { patchPrefs({ lyricRenderScale: Number(value) }) },
+        }),
+      ),
+      h(
+        SetRow,
+        { key: 'lyric-antialias', label: t('settings.lyricAntialias'), desc: t('settings.lyricAntialiasDesc') },
+        h(KitSelect, {
+          value: mpNormalizeLyricAntialias(prefs.lyricAntialias),
+          label: t('settings.lyricAntialias'),
+          options: [
+            { value: 'auto', label: t('settings.antialiasAuto') },
+            { value: 'on', label: t('settings.antialiasOn') },
+            { value: 'off', label: t('settings.antialiasOff') },
+          ],
+          onChange: function (value) { patchPrefs({ lyricAntialias: String(value) }) },
+        }),
+      ),
       h('div', { key: 'player-head', className: 'mp-set-label' }, t('settings.appearancePlayer')),
       h('div', { key: 'player-hint', className: 'mp-set-desc' }, t('settings.appearancePlayerHint')),
       h(

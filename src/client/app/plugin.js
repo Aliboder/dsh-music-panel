@@ -6,6 +6,7 @@ var SIDE_BANDS = [0, 2, 4, 8, 14, 24, 40, 64, 96]
 
 function MusicSideIcon() {
   var snap = usePlayerSnapshot()
+  var pageHidden = usePageHidden()
   var ref = useRef(null)
   var widePair = useState(false)
   var wide = widePair[0]
@@ -73,7 +74,7 @@ function MusicSideIcon() {
 
   useEffect(
     function () {
-      if (snap.playing !== true || snap.queue.length === 0) {
+      if (pageHidden === true || snap.playing !== true || snap.queue.length === 0) {
         if (levels.some(function (level) { return level > 0.01 })) {
           setWaveVisible(true)
           setWaveFading(true)
@@ -96,7 +97,7 @@ function MusicSideIcon() {
       var frame = 0
       var last = 0
       function tick(now) {
-        if (now - last >= 60) {
+        if (now - last >= 100) {
           last = now
           var data = player.getWave()
           if (data !== null) {
@@ -120,7 +121,7 @@ function MusicSideIcon() {
         cancelAnimationFrame(frame)
       }
     },
-    [snap.playing, snap.queue.length],
+    [snap.playing, snap.queue.length, pageHidden],
   )
 
   function control(key, name, title, run) {
@@ -299,6 +300,8 @@ function NewPlaylistDialog(props) {
 }
 
 function apply(ctx) {
+  // Folia applies its stored visualizer frame cap at startup.
+  mpApplyVisualizerFrameRate()
   // Kept for the update pill: it opens the plugin's own DSH page through pluginNavigation.
   p3ClientContext = ctx
   try {

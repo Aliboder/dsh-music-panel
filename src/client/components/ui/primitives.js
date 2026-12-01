@@ -12,13 +12,15 @@ function usePlayerSnapshot() {
   return pair[0]
 }
 
-function usePlayerTime() {
+function usePlayerTime(enabled) {
   var pair = useState(player.getTime())
+  var active = enabled !== false
   useEffect(function () {
+    if (!active) return undefined
     return player.subscribeTime(function () {
       pair[1](player.getTime())
     })
-  }, [])
+  }, [active])
   return pair[0]
 }
 

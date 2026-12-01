@@ -49,8 +49,8 @@ function PixiLyricStage(props) {
           width: width,
           height: height,
           backgroundAlpha: 0,
-          antialias: true,
-          resolution: Math.min(2, window.devicePixelRatio || 1),
+          antialias: mpLyricAntialias(true),
+          resolution: mpLyricPixelRatio(Math.min(2, window.devicePixelRatio || 1), mpLyricRenderScale()),
           autoDensity: true,
         })
         .then(function () {

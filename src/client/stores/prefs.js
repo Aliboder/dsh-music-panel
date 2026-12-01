@@ -28,6 +28,11 @@ var PREF_DEFAULTS = {
   lyricKeepProviderWordTiming: true,
   /** Folia's device-wide lyric offset, added on top of the per-song one (limited to ±2000 ms). */
   lyricGlobalOffsetMs: 0,
+  /** Folia's visualizer frame-rate cap: off | 60 | 90 | 120. */
+  visualizerFrameRate: 'off',
+  /** Folia's lyric canvas scale and antialias mode. */
+  lyricRenderScale: 1,
+  lyricAntialias: 'auto',
   /** Folia's `subtitleOverlayBackground`: a soft halo behind the bottom subtitle line. */
   subtitleOverlayBackground: true,
   /** Folia's `localLyricFormatOrder`: which sidecar lyric file wins when several exist. */

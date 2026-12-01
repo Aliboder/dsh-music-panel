@@ -36,7 +36,7 @@ function CanvasLyricStage(props) {
       var raf = 0
       var width = 0
       var height = 0
-      var dpr = Math.min(2, window.devicePixelRatio || 1)
+      var dpr = mpLyricPixelRatio(Math.min(2, window.devicePixelRatio || 1), mpLyricRenderScale())
       var resize = function () {
         var box = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 0, height: 0 }
         width = Math.max(1, Math.round(box.width))
