@@ -33,6 +33,10 @@ var PREF_DEFAULTS = {
   /** Folia's lyric canvas scale and antialias mode. */
   lyricRenderScale: 1,
   lyricAntialias: 'auto',
+  /** Cappella's Folia tuning and listener-owned assets. */
+  cappellaTuning: { showEmoMessages: true, emojiPackSource: 'builtin', avatarSource: 'cover' },
+  cappellaCustomEmojiImages: [],
+  cappellaCustomAvatarImages: [],
   /** Folia's `subtitleOverlayBackground`: a soft halo behind the bottom subtitle line. */
   subtitleOverlayBackground: true,
   /** Folia's `localLyricFormatOrder`: which sidecar lyric file wins when several exist. */

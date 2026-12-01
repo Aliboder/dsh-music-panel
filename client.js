@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "ce40542ffb2c"
+    var CLIENT_BUILD = "612ece009541"
 
     // ── src/client/app/runtime.js
     /**
@@ -9351,6 +9351,21 @@ window.__ModuleLoader__.load({
         'sheet.foliaStyleNebbia': '雾笺',
         'sheet.foliaStyleMetaphor': '隐喻',
         'settings.metaphorTuning': '隐喻参数',
+      'settings.cappellaTuning': '群唱参数',
+      'settings.cappellaAvatarSource': '头像来源',
+      'settings.cappellaAvatarCover': '封面',
+      'settings.cappellaAvatarBuiltin': '内置',
+      'settings.cappellaAvatarColor': '纯色',
+      'settings.cappellaAvatarCustom': '自定义',
+      'settings.cappellaShowEmo': '表情消息',
+      'settings.cappellaEmojiPack': '表情包',
+      'settings.cappellaEmojiBuiltin': '内置',
+      'settings.cappellaEmojiCustom': '自定义',
+      'settings.cappellaAvatarImages': '自定义头像',
+      'settings.cappellaEmojiImages': '自定义表情',
+      'settings.cappellaUpload': '上传',
+      'settings.cappellaClear': '清除',
+      'settings.cappellaAssetCount': '{count} 张',
         'settings.metaphorCutPace': '切换快慢',
         'settings.metaphorCameraMotion': '运镜幅度',
         'settings.metaphorFlow': '流体',
@@ -10501,6 +10516,21 @@ window.__ModuleLoader__.load({
         'sheet.foliaStyleNebbia': 'Nebbia',
         'sheet.foliaStyleMetaphor': 'Metaphor',
         'settings.metaphorTuning': 'Metaphor tuning',
+      'settings.cappellaTuning': 'Cappella options',
+      'settings.cappellaAvatarSource': 'Avatar source',
+      'settings.cappellaAvatarCover': 'Cover',
+      'settings.cappellaAvatarBuiltin': 'Built-in',
+      'settings.cappellaAvatarColor': 'Color',
+      'settings.cappellaAvatarCustom': 'Custom',
+      'settings.cappellaShowEmo': 'Emoji messages',
+      'settings.cappellaEmojiPack': 'Emoji pack',
+      'settings.cappellaEmojiBuiltin': 'Built-in',
+      'settings.cappellaEmojiCustom': 'Custom',
+      'settings.cappellaAvatarImages': 'Custom avatars',
+      'settings.cappellaEmojiImages': 'Custom emoji',
+      'settings.cappellaUpload': 'Upload',
+      'settings.cappellaClear': 'Clear',
+      'settings.cappellaAssetCount': '{count} images',
         'settings.metaphorCutPace': 'Cutting pace',
         'settings.metaphorCameraMotion': 'Camera motion',
         'settings.metaphorFlow': 'Fluid',
@@ -161814,6 +161844,8 @@ window.__ModuleLoader__.load({
         claddaghTuning: tunings.claddagh,
         metaphorTuning: tunings.metaphor,
         cappellaTuning: tunings.cappella,
+        cappellaCustomEmojiImages: Array.isArray(prefs.cappellaCustomEmojiImages) ? prefs.cappellaCustomEmojiImages : [],
+        cappellaCustomAvatarImages: Array.isArray(prefs.cappellaCustomAvatarImages) ? prefs.cappellaCustomAvatarImages : [],
         // Monet ignores hideTranslationSubtitle and only reads the content mode (resolveSubtitleContentMode
         // returns the given mode as-is), so the mode itself has to carry the translation switch.
         subtitleContentMode: showTranslation ? 'translation' : 'none',
@@ -172498,6 +172530,10 @@ window.__ModuleLoader__.load({
       /** Folia's lyric canvas scale and antialias mode. */
       lyricRenderScale: 1,
       lyricAntialias: 'auto',
+      /** Cappella's Folia tuning and listener-owned assets. */
+      cappellaTuning: { showEmoMessages: true, emojiPackSource: 'builtin', avatarSource: 'cover' },
+      cappellaCustomEmojiImages: [],
+      cappellaCustomAvatarImages: [],
       /** Folia's `subtitleOverlayBackground`: a soft halo behind the bottom subtitle line. */
       subtitleOverlayBackground: true,
       /** Folia's `localLyricFormatOrder`: which sidecar lyric file wins when several exist. */
@@ -202548,6 +202584,7 @@ window.__ModuleLoader__.load({
         tempera: 'temperaTuning',
         nebbia: 'nebbiaTuning',
         metaphor: 'metaphorTuning',
+        cappella: 'cappellaTuning',
       }
 
       /** 样式参数的重置：当前歌词样式的调参对象回到出厂默认（Folia 的 tuning defaults）。 */
@@ -202559,6 +202596,117 @@ window.__ModuleLoader__.load({
         if (defaults === undefined) return
         setPrefs({ [key]: defaults })
         if (typeof showToast === 'function') showToast(t('sheet.styleParamsReset'))
+      }
+
+      /** Cappella's Folia tuning plus the listener's own avatar/emoji images. */
+      function cappellaTuningBlock() {
+        var tuning = Object.assign({ showEmoMessages: true, emojiPackSource: 'builtin', avatarSource: 'cover' }, prefs.cappellaTuning || {})
+        var avatars = Array.isArray(prefs.cappellaCustomAvatarImages) ? prefs.cappellaCustomAvatarImages : []
+        var emoji = Array.isArray(prefs.cappellaCustomEmojiImages) ? prefs.cappellaCustomEmojiImages : []
+        function setTuning(patch) {
+          setPrefs({ cappellaTuning: Object.assign({}, tuning, patch) })
+        }
+        function readImages(files, key, limit) {
+          var list = Array.prototype.slice.call(files || []).slice(0, limit)
+          if (list.length === 0) return
+          Promise.all(list.map(function (file) {
+            return new Promise(function (resolve) {
+              var reader = new FileReader()
+              reader.onload = function () {
+                resolve({
+                  id: key + '-' + String(Date.now()) + '-' + String(Math.random()).slice(2),
+                  name: String(file.name || 'image').replace(/\.[^.]+$/, ''),
+                  url: String(reader.result || ''),
+                })
+              }
+              reader.onerror = function () { resolve(null) }
+              reader.readAsDataURL(file)
+            })
+          })).then(function (images) {
+            var clean = images.filter(function (image) { return image !== null && image.url !== '' })
+            if (clean.length === 0) return
+            var patch = {}
+            patch[key] = clean
+            if (key === 'cappellaCustomAvatarImages') setTuning({ avatarSource: 'custom' })
+            if (key === 'cappellaCustomEmojiImages') setTuning({ emojiPackSource: 'custom' })
+            setPrefs(patch)
+          }).catch(function () {})
+        }
+        function pickFiles(key, limit) {
+          var input = document.createElement('input')
+          input.type = 'file'
+          input.accept = 'image/*'
+          input.multiple = true
+          input.style.display = 'none'
+          input.onchange = function () {
+            readImages(input.files, key, limit)
+            input.remove()
+          }
+          document.body.appendChild(input)
+          input.click()
+        }
+        function assetCount(count) {
+          return t('settings.cappellaAssetCount', { count: String(count) })
+        }
+        return mpSection(
+          t('settings.cappellaTuning'),
+          h('div', null,
+            mpPanelRow(
+              t('settings.cappellaAvatarSource'),
+              segmented(
+                [
+                  { value: 'cover', label: t('settings.cappellaAvatarCover') },
+                  { value: 'builtin', label: t('settings.cappellaAvatarBuiltin') },
+                  { value: 'color', label: t('settings.cappellaAvatarColor') },
+                  { value: 'custom', label: t('settings.cappellaAvatarCustom') },
+                ],
+                tuning.avatarSource,
+                function (next) { setTuning({ avatarSource: next }) },
+              ),
+            ),
+            mpPanelRow(
+              t('settings.cappellaShowEmo'),
+              h(Switch, {
+                value: tuning.showEmoMessages !== false,
+                label: t('settings.cappellaShowEmo'),
+                onChange: function (next) { setTuning({ showEmoMessages: next }) },
+              }),
+            ),
+            mpPanelRow(
+              t('settings.cappellaEmojiPack'),
+              segmented(
+                [
+                  { value: 'builtin', label: t('settings.cappellaEmojiBuiltin') },
+                  { value: 'custom', label: t('settings.cappellaEmojiCustom') },
+                ],
+                tuning.emojiPackSource,
+                function (next) { setTuning({ emojiPackSource: next }) },
+              ),
+            ),
+            mpPanelRow(
+              t('settings.cappellaAvatarImages'),
+              h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+                h('span', { style: { fontSize: '12px', opacity: '.65' } }, assetCount(avatars.length)),
+                cardButton(t('settings.cappellaUpload'), function () { pickFiles('cappellaCustomAvatarImages', 8) }),
+                avatars.length > 0 ? cardButton(t('settings.cappellaClear'), function () {
+                  setPrefs({ cappellaCustomAvatarImages: [] })
+                  setTuning({ avatarSource: 'cover' })
+                }) : null,
+              ),
+            ),
+            mpPanelRow(
+              t('settings.cappellaEmojiImages'),
+              h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+                h('span', { style: { fontSize: '12px', opacity: '.65' } }, assetCount(emoji.length)),
+                cardButton(t('settings.cappellaUpload'), function () { pickFiles('cappellaCustomEmojiImages', 24) }),
+                emoji.length > 0 ? cardButton(t('settings.cappellaClear'), function () {
+                  setPrefs({ cappellaCustomEmojiImages: [] })
+                  setTuning({ emojiPackSource: 'builtin' })
+                }) : null,
+              ),
+            ),
+          ),
+        )
       }
 
       /** The selected style's Folia tuning, rendered in the 外观 tab. */
@@ -202581,6 +202729,7 @@ window.__ModuleLoader__.load({
         if (style === 'tempera') blocks.push(temperaTuningBlock())
         if (style === 'nebbia') blocks.push(nebbiaTuningBlock())
         if (style === 'metaphor') blocks.push(metaphorTuningBlock())
+        if (style === 'cappella') blocks.push(cappellaTuningBlock())
         return blocks
       }
       function segmented(options, value, onChange) {

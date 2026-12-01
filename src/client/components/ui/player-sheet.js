@@ -1145,6 +1145,7 @@ function PlayerSheetInner(props) {
     tempera: 'temperaTuning',
     nebbia: 'nebbiaTuning',
     metaphor: 'metaphorTuning',
+    cappella: 'cappellaTuning',
   }
 
   /** 样式参数的重置：当前歌词样式的调参对象回到出厂默认（Folia 的 tuning defaults）。 */
@@ -1156,6 +1157,117 @@ function PlayerSheetInner(props) {
     if (defaults === undefined) return
     setPrefs({ [key]: defaults })
     if (typeof showToast === 'function') showToast(t('sheet.styleParamsReset'))
+  }
+
+  /** Cappella's Folia tuning plus the listener's own avatar/emoji images. */
+  function cappellaTuningBlock() {
+    var tuning = Object.assign({ showEmoMessages: true, emojiPackSource: 'builtin', avatarSource: 'cover' }, prefs.cappellaTuning || {})
+    var avatars = Array.isArray(prefs.cappellaCustomAvatarImages) ? prefs.cappellaCustomAvatarImages : []
+    var emoji = Array.isArray(prefs.cappellaCustomEmojiImages) ? prefs.cappellaCustomEmojiImages : []
+    function setTuning(patch) {
+      setPrefs({ cappellaTuning: Object.assign({}, tuning, patch) })
+    }
+    function readImages(files, key, limit) {
+      var list = Array.prototype.slice.call(files || []).slice(0, limit)
+      if (list.length === 0) return
+      Promise.all(list.map(function (file) {
+        return new Promise(function (resolve) {
+          var reader = new FileReader()
+          reader.onload = function () {
+            resolve({
+              id: key + '-' + String(Date.now()) + '-' + String(Math.random()).slice(2),
+              name: String(file.name || 'image').replace(/\.[^.]+$/, ''),
+              url: String(reader.result || ''),
+            })
+          }
+          reader.onerror = function () { resolve(null) }
+          reader.readAsDataURL(file)
+        })
+      })).then(function (images) {
+        var clean = images.filter(function (image) { return image !== null && image.url !== '' })
+        if (clean.length === 0) return
+        var patch = {}
+        patch[key] = clean
+        if (key === 'cappellaCustomAvatarImages') setTuning({ avatarSource: 'custom' })
+        if (key === 'cappellaCustomEmojiImages') setTuning({ emojiPackSource: 'custom' })
+        setPrefs(patch)
+      }).catch(function () {})
+    }
+    function pickFiles(key, limit) {
+      var input = document.createElement('input')
+      input.type = 'file'
+      input.accept = 'image/*'
+      input.multiple = true
+      input.style.display = 'none'
+      input.onchange = function () {
+        readImages(input.files, key, limit)
+        input.remove()
+      }
+      document.body.appendChild(input)
+      input.click()
+    }
+    function assetCount(count) {
+      return t('settings.cappellaAssetCount', { count: String(count) })
+    }
+    return mpSection(
+      t('settings.cappellaTuning'),
+      h('div', null,
+        mpPanelRow(
+          t('settings.cappellaAvatarSource'),
+          segmented(
+            [
+              { value: 'cover', label: t('settings.cappellaAvatarCover') },
+              { value: 'builtin', label: t('settings.cappellaAvatarBuiltin') },
+              { value: 'color', label: t('settings.cappellaAvatarColor') },
+              { value: 'custom', label: t('settings.cappellaAvatarCustom') },
+            ],
+            tuning.avatarSource,
+            function (next) { setTuning({ avatarSource: next }) },
+          ),
+        ),
+        mpPanelRow(
+          t('settings.cappellaShowEmo'),
+          h(Switch, {
+            value: tuning.showEmoMessages !== false,
+            label: t('settings.cappellaShowEmo'),
+            onChange: function (next) { setTuning({ showEmoMessages: next }) },
+          }),
+        ),
+        mpPanelRow(
+          t('settings.cappellaEmojiPack'),
+          segmented(
+            [
+              { value: 'builtin', label: t('settings.cappellaEmojiBuiltin') },
+              { value: 'custom', label: t('settings.cappellaEmojiCustom') },
+            ],
+            tuning.emojiPackSource,
+            function (next) { setTuning({ emojiPackSource: next }) },
+          ),
+        ),
+        mpPanelRow(
+          t('settings.cappellaAvatarImages'),
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+            h('span', { style: { fontSize: '12px', opacity: '.65' } }, assetCount(avatars.length)),
+            cardButton(t('settings.cappellaUpload'), function () { pickFiles('cappellaCustomAvatarImages', 8) }),
+            avatars.length > 0 ? cardButton(t('settings.cappellaClear'), function () {
+              setPrefs({ cappellaCustomAvatarImages: [] })
+              setTuning({ avatarSource: 'cover' })
+            }) : null,
+          ),
+        ),
+        mpPanelRow(
+          t('settings.cappellaEmojiImages'),
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+            h('span', { style: { fontSize: '12px', opacity: '.65' } }, assetCount(emoji.length)),
+            cardButton(t('settings.cappellaUpload'), function () { pickFiles('cappellaCustomEmojiImages', 24) }),
+            emoji.length > 0 ? cardButton(t('settings.cappellaClear'), function () {
+              setPrefs({ cappellaCustomEmojiImages: [] })
+              setTuning({ emojiPackSource: 'builtin' })
+            }) : null,
+          ),
+        ),
+      ),
+    )
   }
 
   /** The selected style's Folia tuning, rendered in the 外观 tab. */
@@ -1178,6 +1290,7 @@ function PlayerSheetInner(props) {
     if (style === 'tempera') blocks.push(temperaTuningBlock())
     if (style === 'nebbia') blocks.push(nebbiaTuningBlock())
     if (style === 'metaphor') blocks.push(metaphorTuningBlock())
+    if (style === 'cappella') blocks.push(cappellaTuningBlock())
     return blocks
   }
   function segmented(options, value, onChange) {
