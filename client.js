@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.49.0"
-    var CLIENT_BUILD = "a91b3ad74f56"
+    var CLIENT_BUILD = "1c1e1f49063b"
 
     // ── src/client/app/runtime.js
     /**
@@ -191023,6 +191023,9 @@ window.__ModuleLoader__.load({
       '.mp-console-panel{display:grid;grid-template-rows:0fr;min-height:0;flex:1 1 auto;overflow:hidden;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1)}',
       '.mp-console-panel-inner{display:flex;flex-direction:column;min-height:0}',
       '.mp-console-panel-pad{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}',
+      '.mp-console .mp-set-label{font-size:14px;line-height:20px}',
+      '.mp-console .mp-set-desc{font-size:12px;line-height:18px}',
+      '.mp-console .mp-set-val{font-size:12px}',
       '.mp-console-panel-pad > .mp-card-body-wrap{flex:1 1 auto;min-height:0}',
       '.mp-console.is-open .mp-console-panel{grid-template-rows:1fr}',
       '.mp-console-panel-inner{min-height:0;overflow:hidden;padding:0}',
@@ -196044,7 +196047,7 @@ window.__ModuleLoader__.load({
               }),
             ),
             h(IconButton, {
-              icon: 'equalizer',
+              icon: 'settings',
               size: 20,
               title: t('page.settings'),
               active: props.sheetOpen === true,
@@ -207002,9 +207005,9 @@ window.__ModuleLoader__.load({
             'div',
             {
               style: {
-                fontSize: compact ? '14px' : '18px',
+                fontSize: compact ? '14px' : String(Math.round(18 * coverScale)) + 'px',
                 fontWeight: '600',
-                lineHeight: compact ? '20px' : '26px',
+                lineHeight: compact ? '20px' : String(Math.round(26 * coverScale)) + 'px',
                 display: '-webkit-box',
                 WebkitLineClamp: compact ? '1' : '2',
                 WebkitBoxOrient: 'vertical',
@@ -207019,8 +207022,8 @@ window.__ModuleLoader__.load({
             {
               style: {
                 marginTop: compact ? '0' : '2px',
-                fontSize: compact ? '12px' : '13px',
-                lineHeight: compact ? '18px' : '20px',
+                fontSize: compact ? '12px' : String(Math.round(13 * coverScale)) + 'px',
+                lineHeight: compact ? '18px' : String(Math.round(20 * coverScale)) + 'px',
                 opacity: '.72',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -207034,8 +207037,8 @@ window.__ModuleLoader__.load({
                 'div',
                 {
                   style: {
-                    fontSize: '12px',
-                    lineHeight: '18px',
+                    fontSize: String(Math.round(12 * coverScale)) + 'px',
+                    lineHeight: String(Math.round(18 * coverScale)) + 'px',
                     opacity: '.5',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -207097,11 +207100,22 @@ window.__ModuleLoader__.load({
       // The cover is capped by the room left after padding, dock, gap and the title block,
       // otherwise a tall cover pushes the dock under the clipped edge on short windows.
       var viewportForLayout = viewportH > 0 ? viewportH : 800
+      var viewportForWidth = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1400
+      // The panel is wider than the old 360px card now; keep the cover a square and let it
+      // grow with the available content width instead of leaving a portrait window.
+      var panelWidthForLayout = viewportForWidth <= 560
+        ? viewportForWidth - 32
+        : viewportForWidth <= 760
+          ? viewportForWidth - 220
+          : Math.min(560, viewportForWidth - 260)
+      var panelContentWidth = Math.max(220, panelWidthForLayout - MP_PADDING * 2)
       // The listener asked for 90% of the previous maximum: the card keeps a tenth of its old
       // free height as breathing room above the dock (and above the fullscreen button).
       var cardMaxH = Math.max(240, Math.round((viewportForLayout - MP_TOP_MARGIN - cardBottom) * 0.9))
       var coverRoom = cardMaxH - MP_PADDING * 2 - MP_DOCK_HEIGHT - MP_DOCK_GAP - MP_COVER_GAP - underHForLayout
-      var coverBig = 'min(336px, 52vh, ' + String(Math.max(140, coverRoom)) + 'px)'
+      var coverSizePx = Math.max(140, Math.min(panelContentWidth, Math.round(viewportForLayout * 0.52), Math.round(coverRoom)))
+      var coverBig = String(coverSizePx) + 'px'
+      var coverScale = Math.max(1, Math.min(1.45, coverSizePx / 336))
       var headerH = isCover
         ? 'calc(' + coverBig + ' + ' + String(MP_COVER_GAP) + 'px + ' + String(underHForLayout) + 'px)'
         : String(MP_FOLDED) + 'px'
@@ -207141,7 +207155,7 @@ window.__ModuleLoader__.load({
               position: 'absolute',
               left: '0',
               top: '0',
-              width: isCover ? '100%' : String(MP_FOLDED) + 'px',
+              width: isCover ? coverBig : String(MP_FOLDED) + 'px',
               height: isCover ? coverBig : String(MP_FOLDED) + 'px',
               display: 'grid',
               placeItems: 'center',

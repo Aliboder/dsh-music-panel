@@ -21,7 +21,7 @@ test('the body is clamped with the real viewport and bottom anchor', () => {
 test('the surface and the cover are capped by the free height', () => {
   assert.match(sheet, /var cardMaxH = Math\.max\(240, Math\.round\(\(viewportForLayout - MP_TOP_MARGIN - cardBottom\) \* 0\.9\)\)/)
   assert.match(sheet, /var coverRoom = cardMaxH - MP_PADDING \* 2 - MP_DOCK_HEIGHT - MP_DOCK_GAP - MP_COVER_GAP - underHForLayout/)
-  assert.match(sheet, /min\(336px, 52vh, /)
+  assert.match(sheet, /Math\.min\(panelContentWidth, Math\.round\(viewportForLayout \* 0\.52\)/, 'cover is capped by width, viewport and remaining card room')
   assert.match(sheet, /maxHeight: 'max\(240px, calc\(90% - '/)
   assert.doesNotMatch(sheet, /maxHeight:[\s\S]{0,120}100dvh/)
 })

@@ -386,9 +386,9 @@ function PlayerSheetInner(props) {
         'div',
         {
           style: {
-            fontSize: compact ? '14px' : '18px',
+            fontSize: compact ? '14px' : String(Math.round(18 * coverScale)) + 'px',
             fontWeight: '600',
-            lineHeight: compact ? '20px' : '26px',
+            lineHeight: compact ? '20px' : String(Math.round(26 * coverScale)) + 'px',
             display: '-webkit-box',
             WebkitLineClamp: compact ? '1' : '2',
             WebkitBoxOrient: 'vertical',
@@ -403,8 +403,8 @@ function PlayerSheetInner(props) {
         {
           style: {
             marginTop: compact ? '0' : '2px',
-            fontSize: compact ? '12px' : '13px',
-            lineHeight: compact ? '18px' : '20px',
+            fontSize: compact ? '12px' : String(Math.round(13 * coverScale)) + 'px',
+            lineHeight: compact ? '18px' : String(Math.round(20 * coverScale)) + 'px',
             opacity: '.72',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -418,8 +418,8 @@ function PlayerSheetInner(props) {
             'div',
             {
               style: {
-                fontSize: '12px',
-                lineHeight: '18px',
+                fontSize: String(Math.round(12 * coverScale)) + 'px',
+                lineHeight: String(Math.round(18 * coverScale)) + 'px',
                 opacity: '.5',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -481,11 +481,22 @@ function PlayerSheetInner(props) {
   // The cover is capped by the room left after padding, dock, gap and the title block,
   // otherwise a tall cover pushes the dock under the clipped edge on short windows.
   var viewportForLayout = viewportH > 0 ? viewportH : 800
+  var viewportForWidth = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1400
+  // The panel is wider than the old 360px card now; keep the cover a square and let it
+  // grow with the available content width instead of leaving a portrait window.
+  var panelWidthForLayout = viewportForWidth <= 560
+    ? viewportForWidth - 32
+    : viewportForWidth <= 760
+      ? viewportForWidth - 220
+      : Math.min(560, viewportForWidth - 260)
+  var panelContentWidth = Math.max(220, panelWidthForLayout - MP_PADDING * 2)
   // The listener asked for 90% of the previous maximum: the card keeps a tenth of its old
   // free height as breathing room above the dock (and above the fullscreen button).
   var cardMaxH = Math.max(240, Math.round((viewportForLayout - MP_TOP_MARGIN - cardBottom) * 0.9))
   var coverRoom = cardMaxH - MP_PADDING * 2 - MP_DOCK_HEIGHT - MP_DOCK_GAP - MP_COVER_GAP - underHForLayout
-  var coverBig = 'min(336px, 52vh, ' + String(Math.max(140, coverRoom)) + 'px)'
+  var coverSizePx = Math.max(140, Math.min(panelContentWidth, Math.round(viewportForLayout * 0.52), Math.round(coverRoom)))
+  var coverBig = String(coverSizePx) + 'px'
+  var coverScale = Math.max(1, Math.min(1.45, coverSizePx / 336))
   var headerH = isCover
     ? 'calc(' + coverBig + ' + ' + String(MP_COVER_GAP) + 'px + ' + String(underHForLayout) + 'px)'
     : String(MP_FOLDED) + 'px'
@@ -525,7 +536,7 @@ function PlayerSheetInner(props) {
           position: 'absolute',
           left: '0',
           top: '0',
-          width: isCover ? '100%' : String(MP_FOLDED) + 'px',
+          width: isCover ? coverBig : String(MP_FOLDED) + 'px',
           height: isCover ? coverBig : String(MP_FOLDED) + 'px',
           display: 'grid',
           placeItems: 'center',

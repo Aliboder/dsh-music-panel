@@ -103,7 +103,7 @@ function NowPlayingCapsule(props) {
           }),
         ),
         h(IconButton, {
-          icon: 'equalizer',
+          icon: 'settings',
           size: 20,
           title: t('page.settings'),
           active: props.sheetOpen === true,
