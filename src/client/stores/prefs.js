@@ -67,7 +67,7 @@ var PREF_DEFAULTS = {
   /** Style ids in the random lyric pool; null means every real style (including 静止). */
   lyricStyleRandomPool: null,
   /** Sidebar panellist row controls: always / hover / off. */
-  sidebarControls: 'hover',
+  sidebarControls: 'always',
   /** Folia classic's own tuning; defaults are the upstream DEFAULT_CLASSIC_TUNING. */
   nebbiaTuning: {
     appear: ['write', 'fade'],
@@ -506,7 +506,7 @@ function readPrefs() {
   if (['standard', 'glow', 'outline', 'karaoke', 'mirror'].indexOf(merged.lyricStyle) >= 0) merged.lyricStyle = 'classic'
   // The old default was Monet. Move a preference the user never chose to Folia's
   // default once; an explicit later choice writes `lyricStyleChosen` and is kept.
-  if (['always', 'hover', 'off'].indexOf(merged.sidebarControls) < 0) merged.sidebarControls = 'hover'
+  if (['always', 'hover', 'off'].indexOf(merged.sidebarControls) < 0) merged.sidebarControls = 'always'
   if (merged.lyricStyleChosen !== true && merged.lyricStyle === 'monet') {
     merged.lyricStyle = 'classic'
     merged.lyricStyleChosen = true

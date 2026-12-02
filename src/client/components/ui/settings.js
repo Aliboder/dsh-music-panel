@@ -434,7 +434,7 @@ function SettingsSheet(props) {
           desc: t('settings.sidebarControlsDesc'),
         },
         h(KitSelect, {
-          value: ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'hover',
+          value: ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'always',
           label: t('settings.sidebarControls'),
           options: [
             { value: 'always', label: t('settings.sidebarControlsAlways') },

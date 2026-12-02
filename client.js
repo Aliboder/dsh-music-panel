@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "f79efca38ee3"
+    var CLIENT_BUILD = "0847ee23d034"
 
     // ── src/client/app/runtime.js
     /**
@@ -177811,7 +177811,7 @@ window.__ModuleLoader__.load({
       /** Style ids in the random lyric pool; null means every real style (including 静止). */
       lyricStyleRandomPool: null,
       /** Sidebar panellist row controls: always / hover / off. */
-      sidebarControls: 'hover',
+      sidebarControls: 'always',
       /** Folia classic's own tuning; defaults are the upstream DEFAULT_CLASSIC_TUNING. */
       nebbiaTuning: {
         appear: ['write', 'fade'],
@@ -178250,7 +178250,7 @@ window.__ModuleLoader__.load({
       if (['standard', 'glow', 'outline', 'karaoke', 'mirror'].indexOf(merged.lyricStyle) >= 0) merged.lyricStyle = 'classic'
       // The old default was Monet. Move a preference the user never chose to Folia's
       // default once; an explicit later choice writes `lyricStyleChosen` and is kept.
-      if (['always', 'hover', 'off'].indexOf(merged.sidebarControls) < 0) merged.sidebarControls = 'hover'
+      if (['always', 'hover', 'off'].indexOf(merged.sidebarControls) < 0) merged.sidebarControls = 'always'
       if (merged.lyricStyleChosen !== true && merged.lyricStyle === 'monet') {
         merged.lyricStyle = 'classic'
         merged.lyricStyleChosen = true
@@ -198527,7 +198527,7 @@ window.__ModuleLoader__.load({
               desc: t('settings.sidebarControlsDesc'),
             },
             h(KitSelect, {
-              value: ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'hover',
+              value: ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'always',
               label: t('settings.sidebarControls'),
               options: [
                 { value: 'always', label: t('settings.sidebarControlsAlways') },
@@ -212592,7 +212592,7 @@ window.__ModuleLoader__.load({
       var volumeRectPair = useState(null)
       var volumeRect = volumeRectPair[0]
       var setVolumeRect = volumeRectPair[1]
-      var sidebarControls = ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'hover'
+      var sidebarControls = ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'always'
       // 常驻显示 is explicit: it may show the controls even when the sidebar is too
       // narrow for the hover layout. Hover keeps the width guard so it never covers text.
       var showSideExtras = sidebarControls !== 'off' && snap.queue.length > 0 && (wide || sidebarControls === 'always')
