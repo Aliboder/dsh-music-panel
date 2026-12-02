@@ -1049,7 +1049,10 @@ var mseFallbackToken = -1
     if (state.loop === 'one') {
       reportProviderPlayback(currentItem())
       resetSession(currentItem())
-      if (audio) {
+      if (mpHifiActive()) {
+        mpHifiSeek(0)
+        mpHifiPlay()
+      } else if (audio) {
         audio.currentTime = 0
         audio.play().catch(function () {})
       }
@@ -2261,6 +2264,7 @@ var mseFallbackToken = -1
   function load(at, autoplay) {
     var item = state.queue[at]
     if (!item) return
+    if (mpHifiActive() && !mpHifiEligible(item)) mpHifiStop()
     abortCrossfade()
     stopOnlineMse()
     cancelPrefetch()
@@ -2305,6 +2309,27 @@ var mseFallbackToken = -1
     balanceAppliedDb = null
     if (balanceMeter !== null && typeof balanceMeter.reset === 'function') balanceMeter.reset()
     loadReplayGainFor(item)
+    if (mpHifiEligible(item)) {
+      // The Host owns mpv for this song; the Web Audio deck must not play at all.
+      if (audio !== null) {
+        audio.pause()
+        audio.removeAttribute('src')
+        audio.load()
+      }
+      var hifiToken = token
+      state = Object.assign({}, state, { playing: autoplay === true, duration: Number(item.durationSec) || 0 })
+      emit()
+      void mpHifiLoad(item, 0, autoplay).then(function (ok) {
+        if (hifiToken !== loadToken) return
+        if (ok === false) {
+          // No mpv/runtime: fall back to the normal Web Audio path for the rest of this session.
+          load(at, autoplay)
+          return
+        }
+        syncMediaSession()
+      })
+      return
+    }
     var loudness = createLoudnessGate()
     if (audio === null) {
       loudness.resolve()
@@ -2960,6 +2985,21 @@ var mseFallbackToken = -1
     })
   }
 
+  mpHifiSetHandlers({
+    onState: function (snapshot) {
+      if (!mpHifiActive()) return
+      state = Object.assign({}, state, {
+        currentTime: snapshot.position,
+        duration: snapshot.duration > 0 ? snapshot.duration : state.duration,
+        playing: snapshot.playing === true,
+      })
+      emit()
+    },
+    onEnded: function () {
+      onEnded({ target: audio })
+    },
+  })
+
   var api = {
     subscribe: function (fn) {
       listeners.push(fn)
@@ -3006,6 +3046,15 @@ var mseFallbackToken = -1
       emit()
     },
     getTime: function () {
+      if (mpHifiActive()) {
+        return {
+          currentTime: mpHifiPosition(),
+          duration: mpHifiDuration(),
+          buffered: 0,
+          preview: false,
+          clipStartMs: 0,
+        }
+      }
       return {
         currentTime: state.currentTime,
         duration: state.duration,
@@ -3021,6 +3070,15 @@ var mseFallbackToken = -1
      * that is actually sounding, including after a crossfade swaps A and B.
      */
     getPlaybackTime: function () {
+      if (mpHifiActive()) {
+        return {
+          currentTime: mpHifiPosition(),
+          duration: mpHifiDuration(),
+          buffered: 0,
+          preview: false,
+          clipStartMs: 0,
+        }
+      }
       var source = audio
       var currentTime = source !== null && isFinite(source.currentTime) ? source.currentTime : state.currentTime
       var duration = source !== null && isFinite(source.duration) ? source.duration : state.duration
@@ -3352,6 +3410,12 @@ var mseFallbackToken = -1
     },
     play: function () {
       if (!leader) return
+      if (mpHifiActive()) {
+        pendingAutoplay = true
+        mpHifiPlay()
+        patch({ playing: true })
+        return
+      }
       if (state.index < 0) {
         if (state.queue.length > 0) load(0, true)
         return
@@ -3398,6 +3462,11 @@ var mseFallbackToken = -1
     },
     pause: function () {
       pendingAutoplay = false
+      if (mpHifiActive()) {
+        mpHifiPause()
+        patch({ playing: false })
+        return
+      }
       abortCrossfade()
       if (foliaTransport !== null) foliaTransport.pause(foliaTransport.getActiveDeck())
       else if (audio) audio.pause()
@@ -3423,6 +3492,12 @@ var mseFallbackToken = -1
       load(previous, true)
     },
     seek: function (seconds) {
+      if (mpHifiActive()) {
+        mpHifiSeek(seconds)
+        state = Object.assign({}, state, { currentTime: mpHifiPosition() })
+        emitTime()
+        return
+      }
       if (audio === null) return
       // A seek during a fade would desync the two decks; drop the fade first.
       abortCrossfade()

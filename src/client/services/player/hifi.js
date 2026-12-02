@@ -1,0 +1,211 @@
+/**
+ * Client-side HiFi transport.
+ *
+ * The host owns mpv; this module is the thin HTTP adapter and the virtual clock the
+ * player uses while mpv is sounding. It is intentionally local-only for now: online
+ * platforms and podcasts stay on the Web Audio route.
+ */
+
+var mpHifi = {
+  active: false,
+  blocked: false,
+  itemPath: '',
+  trackKey: '',
+  songKey: '',
+  position: 0,
+  duration: 0,
+  playing: false,
+  status: 'idle',
+  sampledAt: 0,
+  endedKey: '',
+  timer: null,
+  inFlight: false,
+  handlers: null,
+}
+
+function mpHifiEligible(item) {
+  if (mpHifi.blocked) return false
+  if (!item || typeof item.path !== 'string' || item.path === '') return false
+  if (item.onlineProvider || item.path.indexOf('online:') === 0) return false
+  return readPrefs().hifiEnabled === true
+}
+
+function mpHifiActive() {
+  return mpHifi.active === true
+}
+
+function mpHifiPosition() {
+  if (!mpHifi.active) return 0
+  if (mpHifi.playing && mpHifi.sampledAt > 0) {
+    return mpHifi.position + (Date.now() - mpHifi.sampledAt) / 1000
+  }
+  return mpHifi.position
+}
+
+function mpHifiDuration() {
+  return mpHifi.duration
+}
+
+function mpHifiSetHandlers(handlers) {
+  mpHifi.handlers = handlers
+}
+
+function mpHifiNotifyState() {
+  if (mpHifi.handlers && typeof mpHifi.handlers.onState === 'function') {
+    mpHifi.handlers.onState({
+      active: mpHifi.active,
+      playing: mpHifi.playing,
+      position: mpHifiPosition(),
+      duration: mpHifi.duration,
+      status: mpHifi.status,
+    })
+  }
+}
+
+function mpHifiStopTimer() {
+  if (mpHifi.timer !== null) {
+    clearInterval(mpHifi.timer)
+    mpHifi.timer = null
+  }
+}
+
+function mpHifiStop() {
+  mpHifiStopTimer()
+  var wasActive = mpHifi.active
+  mpHifi.active = false
+  mpHifi.playing = false
+  mpHifi.status = 'stopped'
+  mpHifi.itemPath = ''
+  mpHifi.trackKey = ''
+  mpHifi.songKey = ''
+  mpHifi.position = 0
+  mpHifi.duration = 0
+  mpHifi.sampledAt = 0
+  mpHifi.endedKey = ''
+  if (wasActive) {
+    postJson(API + 'hifi/stop', {}).catch(function () {})
+    mpHifiNotifyState()
+  }
+}
+
+function mpHifiApplyState(state) {
+  if (!state || typeof state !== 'object') return
+  if (state.trackKey && mpHifi.trackKey && state.trackKey !== mpHifi.trackKey) return
+  mpHifi.status = String(state.status || mpHifi.status)
+  mpHifi.playing = state.status === 'playing' && state.paused !== true
+  if (isFinite(Number(state.positionSec))) {
+    mpHifi.position = Number(state.positionSec)
+    mpHifi.sampledAt = Date.now()
+  }
+  if (isFinite(Number(state.durationSec)) && Number(state.durationSec) > 0) {
+    mpHifi.duration = Number(state.durationSec)
+  }
+  if (state.status === 'ended' && mpHifi.endedKey !== mpHifi.trackKey) {
+    mpHifi.endedKey = mpHifi.trackKey
+    mpHifi.playing = false
+    mpHifiNotifyState()
+    if (mpHifi.handlers && typeof mpHifi.handlers.onEnded === 'function') mpHifi.handlers.onEnded()
+    return
+  }
+  mpHifiNotifyState()
+}
+
+function mpHifiPoll() {
+  if (!mpHifi.active || mpHifi.inFlight) return
+  mpHifi.inFlight = true
+  getJson(API + 'hifi/session')
+    .then(function (body) {
+      mpHifiApplyState(body.state)
+      if (body.clock && body.clock.trackKey === mpHifi.trackKey) {
+        mpHifi.position = Number(body.clock.positionSec) || mpHifi.position
+        mpHifi.sampledAt = Number(body.clock.sampledAtMs) || Date.now()
+      }
+    })
+    .catch(function () {})
+    .finally(function () { mpHifi.inFlight = false })
+}
+
+function mpHifiStartTimer() {
+  if (mpHifi.timer !== null) return
+  mpHifi.timer = setInterval(mpHifiPoll, 500)
+}
+
+function mpHifiConfigure() {
+  var prefs = readPrefs()
+  return hifiConfigure({
+    audioDevice: prefs.hifiDevice || 'auto',
+    exclusive: prefs.hifiExclusive !== false,
+    dsdMode: prefs.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
+    softwareVolume: prefs.hifiSoftwareVolume === true,
+    volume: 100,
+    muted: false,
+  })
+}
+
+function mpHifiLoad(item, startSec, autoplay) {
+  mpHifiStopTimer()
+  var trackKey = String(item.path) + '#' + String(Date.now())
+  var songKey = String(item.path)
+  mpHifi.active = true
+  mpHifi.itemPath = String(item.path)
+  mpHifi.trackKey = trackKey
+  mpHifi.songKey = songKey
+  mpHifi.position = Number(startSec) || 0
+  mpHifi.duration = Number(item.durationSec) || 0
+  mpHifi.playing = false
+  mpHifi.status = 'loading'
+  mpHifi.sampledAt = Date.now()
+  mpHifi.endedKey = ''
+  mpHifiStartTimer()
+  return mpHifiConfigure()
+    .then(function () {
+      return postJson(API + 'hifi/load', {
+        path: item.path,
+        trackKey: trackKey,
+        songKey: songKey,
+        startSec: Number(startSec) || 0,
+        paused: autoplay !== true,
+        loopFile: false,
+      })
+    })
+    .then(function (body) {
+      if (!body || body.ok !== true) throw new Error('HiFi 载入失败')
+      mpHifi.status = autoplay === true ? 'playing' : 'paused'
+      mpHifi.playing = autoplay === true
+      mpHifi.sampledAt = Date.now()
+      if (autoplay === true) return postJson(API + 'hifi/play', {})
+      return null
+    })
+    .catch(function () {
+      mpHifi.blocked = true
+      mpHifi.active = false
+      mpHifiStopTimer()
+      return false
+    })
+}
+
+function mpHifiPlay() {
+  if (!mpHifi.active) return Promise.resolve(false)
+  mpHifi.playing = true
+  mpHifi.status = 'playing'
+  mpHifi.sampledAt = Date.now()
+  return postJson(API + 'hifi/play', {}).catch(function () { return null })
+}
+
+function mpHifiPause() {
+  if (!mpHifi.active) return Promise.resolve(false)
+  mpHifi.position = mpHifiPosition()
+  mpHifi.playing = false
+  mpHifi.status = 'paused'
+  mpHifi.sampledAt = Date.now()
+  return postJson(API + 'hifi/pause', {}).catch(function () { return null })
+}
+
+function mpHifiSeek(seconds) {
+  if (!mpHifi.active) return Promise.resolve(false)
+  var target = Math.max(0, Number(seconds) || 0)
+  if (mpHifi.duration > 0) target = Math.min(target, mpHifi.duration)
+  mpHifi.position = target
+  mpHifi.sampledAt = Date.now()
+  return postJson(API + 'hifi/seek', { positionSec: target }).catch(function () { return null })
+}
