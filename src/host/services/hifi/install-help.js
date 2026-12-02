@@ -10,7 +10,7 @@
  * Chinese on purpose (the maintainer's call); the surrounding UI labels are localized.
  */
 import { createRequire } from 'node:module'
-import { join } from 'node:path'
+import { posix, win32 } from 'node:path'
 
 const require = createRequire(import.meta.url)
 const {
@@ -68,15 +68,18 @@ export function createMpvInstallHelp({
 } = {}) {
   if (typeof dataDir !== 'string' || dataDir === '') throw new Error('mpv install help needs a data directory')
 
+  // The prompt describes the machine it will be pasted into, so separators follow the
+  // requested platform rather than the host this generator happens to run on.
+  const pathModule = platform === 'win32' ? win32 : posix
   const target = resolveInstallTarget({ manifest: manifestOverride, platform, arch, systemVersion })
   const build = target ? target.build : null
   const version = target ? target.version : manifestOverride.recommended
-  const runtimeRoot = join(dataDir, ...RUNTIME_DIR_SEGMENTS)
-  const runtimeDir = join(runtimeRoot, String(version))
+  const runtimeRoot = pathModule.join(dataDir, ...RUNTIME_DIR_SEGMENTS)
+  const runtimeDir = pathModule.join(runtimeRoot, String(version))
   const executable = build && typeof build.executable === 'string'
     ? build.executable
     : (platform === 'win32' ? 'mpv.exe' : 'mpv')
-  const executablePath = join(runtimeDir, ...executable.split('/'))
+  const executablePath = pathModule.join(runtimeDir, ...executable.split('/'))
   const mirrors = Array.isArray(manifestOverride.mirrors) ? manifestOverride.mirrors.filter((item) => typeof item === 'string') : []
 
   const lines = [
