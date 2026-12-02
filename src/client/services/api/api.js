@@ -65,6 +65,29 @@ function subsonicCoverUrl(coverArtId) {
   return API + 'online/subsonic-cover?provider=navidrome&id=' + encodeURIComponent(coverArtId)
 }
 
+/** HiFi runtime status; refresh=1 asks the Host to probe mpv again. */
+function hifiStatus(refresh) {
+  return getJson(API + 'hifi/status' + (refresh === true ? '?refresh=1' : ''))
+}
+
+/** Start the Folia mpv runtime download; the caller polls hifiStatus. */
+function hifiInstall() {
+  return postJson(API + 'hifi/install', {})
+}
+
+function hifiInstallCancel() {
+  return postJson(API + 'hifi/install/cancel', {})
+}
+
+/** Push the output device/exclusive/DSD settings to the running mpv. */
+function hifiConfigure(config) {
+  return postJson(API + 'hifi/config', config)
+}
+
+function hifiDevices() {
+  return getJson(API + 'hifi/devices')
+}
+
 /**
  * GET one Host route.
  *

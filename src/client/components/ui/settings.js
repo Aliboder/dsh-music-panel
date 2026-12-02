@@ -1017,7 +1017,158 @@ function SettingsSheet(props) {
     )
   }
 
-  function playbackTab() {
+  /**
+ * 播放控制 → 原生 HiFi: Folia's mpv runtime and output settings.
+ *
+ * This block only owns the runtime/device/configuration surface. The playback route
+ * (local + Navidrome only) is wired into the player separately.
+ */
+function HifiSettings() {
+  var prefs = usePrefs()
+  var statusPair = useState(null)
+  var status = statusPair[0]
+  var setStatus = statusPair[1]
+  var devicesPair = useState([])
+  var devices = devicesPair[0]
+  var setDevices = devicesPair[1]
+  var busyPair = useState(false)
+  var busy = busyPair[0]
+  var setBusy = busyPair[1]
+  var errorPair = useState('')
+  var error = errorPair[0]
+  var setError = errorPair[1]
+  var installing = !!(status && status.download && status.download.installing)
+
+  function refresh(force) {
+    return hifiStatus(force === true)
+      .then(function (body) {
+        setStatus(body.status || null)
+        if (body.status && body.status.available === true) {
+          hifiDevices()
+            .then(function (answer) { setDevices(Array.isArray(answer.devices) ? answer.devices : []) })
+            .catch(function () { setDevices([]) })
+        }
+        return body
+      })
+      .catch(function (problem) { setError(String(problem && problem.message ? problem.message : problem)) })
+  }
+
+  useEffect(function () { void refresh(false) }, [])
+  useEffect(
+    function () {
+      if (!installing) return undefined
+      var timer = setInterval(function () { void refresh(false) }, 1000)
+      return function () { clearInterval(timer) }
+    },
+    [installing],
+  )
+
+  function install() {
+    setBusy(true)
+    setError('')
+    hifiInstall()
+      .then(function () { return refresh(false) })
+      .catch(function (problem) { setError(String(problem && problem.message ? problem.message : problem)) })
+      .finally(function () { setBusy(false) })
+  }
+
+  function pushConfig(overrides) {
+    var next = Object.assign({
+      audioDevice: prefs.hifiDevice,
+      exclusive: prefs.hifiExclusive,
+      dsdMode: prefs.hifiDsdMode,
+      softwareVolume: prefs.hifiSoftwareVolume,
+      volume: 100,
+      muted: false,
+    }, overrides || {})
+    patchPrefs(overrides || {})
+    hifiConfigure(next).catch(function (problem) {
+      setError(String(problem && problem.message ? problem.message : problem))
+    })
+  }
+
+  var runtimeText = '—'
+  if (status) {
+    if (status.available === true) {
+      runtimeText = 'mpv ' + String(status.version || '') + ' · ' + String(status.source || '')
+    } else if (installing) {
+      runtimeText = t('settings.hifiInstalling')
+    } else {
+      runtimeText = t('settings.hifiRuntimeMissing')
+    }
+  }
+
+  var deviceOptions = [{ value: 'auto', label: t('settings.hifiDeviceAuto') }]
+  for (var deviceAt = 0; deviceAt < devices.length; deviceAt += 1) {
+    var device = devices[deviceAt]
+    if (!device || !device.name || device.name === 'auto') continue
+    deviceOptions.push({ value: String(device.name), label: String(device.description || device.name) })
+  }
+
+  return h(
+    'div',
+    { className: 'mp-set-group' },
+    h('div', { className: 'mp-set-label' }, t('settings.hifiGroup')),
+    h(
+      SetRow,
+      { key: 'hifi-enabled', label: t('settings.hifiEnabled'), desc: t('settings.hifiEnabledDesc') },
+      h(Switch, { value: prefs.hifiEnabled, onChange: function (value) { patchPrefs({ hifiEnabled: value }) } }),
+    ),
+    prefs.hifiEnabled
+      ? h(
+          'div',
+          { className: 'mp-set-group' },
+          h(
+            SetRow,
+            { key: 'hifi-runtime', label: t('settings.hifiRuntime'), desc: runtimeText },
+            h(Button, {
+              variant: 'outline',
+              size: 'sm',
+              disabled: busy || installing,
+              onClick: install,
+            }, installing ? t('settings.hifiInstalling') : t('settings.hifiInstall')),
+          ),
+          h(
+            SetRow,
+            { key: 'hifi-exclusive', label: t('settings.hifiExclusive'), desc: t('settings.hifiExclusiveDesc') },
+            h(Switch, { value: prefs.hifiExclusive, onChange: function (value) { pushConfig({ hifiExclusive: value }) } }),
+          ),
+          h(
+            SetRow,
+            { key: 'hifi-device', label: t('settings.hifiDevice'), desc: t('settings.hifiDeviceDesc') },
+            h(KitSelect, {
+              value: prefs.hifiDevice,
+              label: t('settings.hifiDevice'),
+              options: deviceOptions,
+              onChange: function (value) { pushConfig({ hifiDevice: String(value) }) },
+            }),
+          ),
+          h(
+            SetRow,
+            { key: 'hifi-dsd', label: t('settings.hifiDsd'), desc: t('settings.hifiDsdDesc') },
+            h(KitSelect, {
+              value: prefs.hifiDsdMode,
+              label: t('settings.hifiDsd'),
+              options: [
+                { value: 'pcm', label: t('settings.hifiDsdPcm') },
+                { value: 'dop', label: t('settings.hifiDsdDop') },
+              ],
+              onChange: function (value) { pushConfig({ hifiDsdMode: String(value) }) },
+            }),
+          ),
+          h(
+            SetRow,
+            { key: 'hifi-software-volume', label: t('settings.hifiSoftwareVolume'), desc: t('settings.hifiSoftwareVolumeDesc') },
+            h(Switch, { value: prefs.hifiSoftwareVolume, onChange: function (value) { pushConfig({ hifiSoftwareVolume: value }) } }),
+          ),
+          h('div', { className: 'mp-online-hint-text' }, t('settings.hifiScope')),
+          error ? h('div', { className: 'mp-online-hint-text' }, error) : null,
+        )
+      : null,
+  )
+}
+
+function playbackTab() {
     // Folia's 播放控制 page: 智能过渡 / 声音与设备 / 播放行为, then the plugin's own
     // extras (startup, online quality, reports, audio focus, sleep) in 插件.
     var reportSupported = availableSources().some(function (provider) { return supports(provider, 'playbackReports') })
@@ -1415,6 +1566,7 @@ function SettingsSheet(props) {
       h('h2', { key: 'h' }, t('v2.playback')),
       settingsGroup('transition', 'settings.groupTransition', transitionRows, t('settings.transitionNote')),
       settingsGroup('sound', 'settings.groupSound', soundRows),
+      h('div', { key: 'hifi' }, h(HifiSettings)),
       settingsGroup('behavior', 'settings.groupBehavior', behaviorRows),
       settingsGroup('plugin', 'settings.groupPlugin', pluginRows),
     ]

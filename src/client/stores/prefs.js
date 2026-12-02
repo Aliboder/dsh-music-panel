@@ -43,6 +43,12 @@ var PREF_DEFAULTS = {
   lyricFormatOrder: ['lrc', 'vtt', 'ttml', 'qrc', 'yrc', 'krc'],
   /** Preferred online audio level: standard | high | lossless | hires. */
   onlineQuality: 'standard',
+  /** Native HiFi (mpv) output for local library and Navidrome; online stays on Web Audio. */
+  hifiEnabled: false,
+  hifiExclusive: true,
+  hifiDevice: 'auto',
+  hifiDsdMode: 'pcm',
+  hifiSoftwareVolume: false,
   /**
    * Folia's `enableMediaCache`: cache a song's audio only after it was played through.
    * Off by default, exactly as upstream; reads use the cache either way.
@@ -507,6 +513,11 @@ function readPrefs() {
   // The old default was Monet. Move a preference the user never chose to Folia's
   // default once; an explicit later choice writes `lyricStyleChosen` and is kept.
   if (['always', 'hover', 'off'].indexOf(merged.sidebarControls) < 0) merged.sidebarControls = 'always'
+  merged.hifiEnabled = merged.hifiEnabled === true
+  merged.hifiExclusive = merged.hifiExclusive !== false
+  merged.hifiDevice = typeof merged.hifiDevice === 'string' && merged.hifiDevice !== '' ? merged.hifiDevice : 'auto'
+  merged.hifiDsdMode = merged.hifiDsdMode === 'dop' ? 'dop' : 'pcm'
+  merged.hifiSoftwareVolume = merged.hifiSoftwareVolume === true
   if (merged.lyricStyleChosen !== true && merged.lyricStyle === 'monet') {
     merged.lyricStyle = 'classic'
     merged.lyricStyleChosen = true

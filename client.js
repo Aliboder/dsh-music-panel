@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "041502ee5370"
+    var CLIENT_BUILD = "85c52f53d38c"
 
     // ── src/client/app/runtime.js
     /**
@@ -8804,6 +8804,26 @@ window.__ModuleLoader__.load({
         'settings.groupTransition': 'Folia 智能过渡',
         'settings.groupBehavior': '播放行为',
         'settings.groupPlugin': '插件',
+        'settings.hifiGroup': '原生 HiFi（mpv）',
+        'settings.hifiEnabled': '启用原生 HiFi 输出',
+        'settings.hifiEnabledDesc': '本地曲库与 Navidrome 走 mpv；在线歌曲仍用 Web 音频。',
+        'settings.hifiRuntime': 'mpv 运行时',
+        'settings.hifiRuntimeMissing': '未找到 mpv',
+        'settings.hifiInstalling': '正在安装…',
+        'settings.hifiInstall': '安装 mpv',
+        'settings.hifiExclusive': 'WASAPI 独占',
+        'settings.hifiExclusiveDesc': '绕过 Windows 混音器；播放时其他程序可能没有声音。',
+        'settings.hifiDevice': '输出设备',
+        'settings.hifiDeviceDesc': 'mpv 的输出端点；切换后重新打开输出。',
+        'settings.hifiDeviceAuto': '自动',
+        'settings.hifiDsd': 'DSD 输出',
+        'settings.hifiDsdDesc': 'DoP 仅在 Windows WASAPI 独占下可用。',
+        'settings.hifiDsdPcm': 'DSD 转 PCM',
+        'settings.hifiDsdDop': 'DoP',
+        'settings.hifiSoftwareVolume': '软件音量',
+        'settings.hifiSoftwareVolumeDesc': '关闭时保持 bit-perfect；开启后由 mpv 调音量。',
+        'settings.hifiScope': 'HiFi 仅覆盖本地曲库与 Navidrome；在线歌曲继续使用 Web 音频。',
+
         'settings.transition': '过渡',
         'settings.transitionNote': '只有交叉淡入淡出，不含 automix。',
         'settings.groupAudioFocus': '音频焦点',
@@ -10091,6 +10111,26 @@ window.__ModuleLoader__.load({
         'settings.groupTransition': 'Folia smart transition',
         'settings.groupBehavior': 'Playback behavior',
         'settings.groupPlugin': 'Plugins',
+        'settings.hifiGroup': 'Native HiFi (mpv)',
+        'settings.hifiEnabled': 'Enable native HiFi output',
+        'settings.hifiEnabledDesc': 'Local library and Navidrome use mpv; online songs stay on Web Audio.',
+        'settings.hifiRuntime': 'mpv runtime',
+        'settings.hifiRuntimeMissing': 'mpv not found',
+        'settings.hifiInstalling': 'Installing…',
+        'settings.hifiInstall': 'Install mpv',
+        'settings.hifiExclusive': 'WASAPI exclusive',
+        'settings.hifiExclusiveDesc': 'Bypasses the Windows mixer; other apps may have no sound while playing.',
+        'settings.hifiDevice': 'Output device',
+        'settings.hifiDeviceDesc': 'The endpoint mpv opens; changes reopen the output.',
+        'settings.hifiDeviceAuto': 'Automatic',
+        'settings.hifiDsd': 'DSD output',
+        'settings.hifiDsdDesc': 'DoP is available only with WASAPI exclusive on Windows.',
+        'settings.hifiDsdPcm': 'DSD to PCM',
+        'settings.hifiDsdDop': 'DoP',
+        'settings.hifiSoftwareVolume': 'Software volume',
+        'settings.hifiSoftwareVolumeDesc': 'Off keeps bit-perfect; on lets mpv control volume.',
+        'settings.hifiScope': 'HiFi covers the local library and Navidrome only; online songs stay on Web Audio.',
+
         'settings.transition': 'Transition',
         'settings.transitionNote': 'Crossfade only; no automix.',
         'settings.groupAudioFocus': 'Audio focus',
@@ -24233,6 +24273,29 @@ window.__ModuleLoader__.load({
     function subsonicCoverUrl(coverArtId) {
       if (typeof coverArtId !== 'string' || coverArtId === '') return ''
       return API + 'online/subsonic-cover?provider=navidrome&id=' + encodeURIComponent(coverArtId)
+    }
+
+    /** HiFi runtime status; refresh=1 asks the Host to probe mpv again. */
+    function hifiStatus(refresh) {
+      return getJson(API + 'hifi/status' + (refresh === true ? '?refresh=1' : ''))
+    }
+
+    /** Start the Folia mpv runtime download; the caller polls hifiStatus. */
+    function hifiInstall() {
+      return postJson(API + 'hifi/install', {})
+    }
+
+    function hifiInstallCancel() {
+      return postJson(API + 'hifi/install/cancel', {})
+    }
+
+    /** Push the output device/exclusive/DSD settings to the running mpv. */
+    function hifiConfigure(config) {
+      return postJson(API + 'hifi/config', config)
+    }
+
+    function hifiDevices() {
+      return getJson(API + 'hifi/devices')
     }
 
     /**
@@ -177789,6 +177852,12 @@ window.__ModuleLoader__.load({
       lyricFormatOrder: ['lrc', 'vtt', 'ttml', 'qrc', 'yrc', 'krc'],
       /** Preferred online audio level: standard | high | lossless | hires. */
       onlineQuality: 'standard',
+      /** Native HiFi (mpv) output for local library and Navidrome; online stays on Web Audio. */
+      hifiEnabled: false,
+      hifiExclusive: true,
+      hifiDevice: 'auto',
+      hifiDsdMode: 'pcm',
+      hifiSoftwareVolume: false,
       /**
        * Folia's `enableMediaCache`: cache a song's audio only after it was played through.
        * Off by default, exactly as upstream; reads use the cache either way.
@@ -178253,6 +178322,11 @@ window.__ModuleLoader__.load({
       // The old default was Monet. Move a preference the user never chose to Folia's
       // default once; an explicit later choice writes `lyricStyleChosen` and is kept.
       if (['always', 'hover', 'off'].indexOf(merged.sidebarControls) < 0) merged.sidebarControls = 'always'
+      merged.hifiEnabled = merged.hifiEnabled === true
+      merged.hifiExclusive = merged.hifiExclusive !== false
+      merged.hifiDevice = typeof merged.hifiDevice === 'string' && merged.hifiDevice !== '' ? merged.hifiDevice : 'auto'
+      merged.hifiDsdMode = merged.hifiDsdMode === 'dop' ? 'dop' : 'pcm'
+      merged.hifiSoftwareVolume = merged.hifiSoftwareVolume === true
       if (merged.lyricStyleChosen !== true && merged.lyricStyle === 'monet') {
         merged.lyricStyle = 'classic'
         merged.lyricStyleChosen = true
@@ -199130,7 +199204,158 @@ window.__ModuleLoader__.load({
         )
       }
 
-      function playbackTab() {
+      /**
+     * 播放控制 → 原生 HiFi: Folia's mpv runtime and output settings.
+     *
+     * This block only owns the runtime/device/configuration surface. The playback route
+     * (local + Navidrome only) is wired into the player separately.
+     */
+    function HifiSettings() {
+      var prefs = usePrefs()
+      var statusPair = useState(null)
+      var status = statusPair[0]
+      var setStatus = statusPair[1]
+      var devicesPair = useState([])
+      var devices = devicesPair[0]
+      var setDevices = devicesPair[1]
+      var busyPair = useState(false)
+      var busy = busyPair[0]
+      var setBusy = busyPair[1]
+      var errorPair = useState('')
+      var error = errorPair[0]
+      var setError = errorPair[1]
+      var installing = !!(status && status.download && status.download.installing)
+
+      function refresh(force) {
+        return hifiStatus(force === true)
+          .then(function (body) {
+            setStatus(body.status || null)
+            if (body.status && body.status.available === true) {
+              hifiDevices()
+                .then(function (answer) { setDevices(Array.isArray(answer.devices) ? answer.devices : []) })
+                .catch(function () { setDevices([]) })
+            }
+            return body
+          })
+          .catch(function (problem) { setError(String(problem && problem.message ? problem.message : problem)) })
+      }
+
+      useEffect(function () { void refresh(false) }, [])
+      useEffect(
+        function () {
+          if (!installing) return undefined
+          var timer = setInterval(function () { void refresh(false) }, 1000)
+          return function () { clearInterval(timer) }
+        },
+        [installing],
+      )
+
+      function install() {
+        setBusy(true)
+        setError('')
+        hifiInstall()
+          .then(function () { return refresh(false) })
+          .catch(function (problem) { setError(String(problem && problem.message ? problem.message : problem)) })
+          .finally(function () { setBusy(false) })
+      }
+
+      function pushConfig(overrides) {
+        var next = Object.assign({
+          audioDevice: prefs.hifiDevice,
+          exclusive: prefs.hifiExclusive,
+          dsdMode: prefs.hifiDsdMode,
+          softwareVolume: prefs.hifiSoftwareVolume,
+          volume: 100,
+          muted: false,
+        }, overrides || {})
+        patchPrefs(overrides || {})
+        hifiConfigure(next).catch(function (problem) {
+          setError(String(problem && problem.message ? problem.message : problem))
+        })
+      }
+
+      var runtimeText = '—'
+      if (status) {
+        if (status.available === true) {
+          runtimeText = 'mpv ' + String(status.version || '') + ' · ' + String(status.source || '')
+        } else if (installing) {
+          runtimeText = t('settings.hifiInstalling')
+        } else {
+          runtimeText = t('settings.hifiRuntimeMissing')
+        }
+      }
+
+      var deviceOptions = [{ value: 'auto', label: t('settings.hifiDeviceAuto') }]
+      for (var deviceAt = 0; deviceAt < devices.length; deviceAt += 1) {
+        var device = devices[deviceAt]
+        if (!device || !device.name || device.name === 'auto') continue
+        deviceOptions.push({ value: String(device.name), label: String(device.description || device.name) })
+      }
+
+      return h(
+        'div',
+        { className: 'mp-set-group' },
+        h('div', { className: 'mp-set-label' }, t('settings.hifiGroup')),
+        h(
+          SetRow,
+          { key: 'hifi-enabled', label: t('settings.hifiEnabled'), desc: t('settings.hifiEnabledDesc') },
+          h(Switch, { value: prefs.hifiEnabled, onChange: function (value) { patchPrefs({ hifiEnabled: value }) } }),
+        ),
+        prefs.hifiEnabled
+          ? h(
+              'div',
+              { className: 'mp-set-group' },
+              h(
+                SetRow,
+                { key: 'hifi-runtime', label: t('settings.hifiRuntime'), desc: runtimeText },
+                h(Button, {
+                  variant: 'outline',
+                  size: 'sm',
+                  disabled: busy || installing,
+                  onClick: install,
+                }, installing ? t('settings.hifiInstalling') : t('settings.hifiInstall')),
+              ),
+              h(
+                SetRow,
+                { key: 'hifi-exclusive', label: t('settings.hifiExclusive'), desc: t('settings.hifiExclusiveDesc') },
+                h(Switch, { value: prefs.hifiExclusive, onChange: function (value) { pushConfig({ hifiExclusive: value }) } }),
+              ),
+              h(
+                SetRow,
+                { key: 'hifi-device', label: t('settings.hifiDevice'), desc: t('settings.hifiDeviceDesc') },
+                h(KitSelect, {
+                  value: prefs.hifiDevice,
+                  label: t('settings.hifiDevice'),
+                  options: deviceOptions,
+                  onChange: function (value) { pushConfig({ hifiDevice: String(value) }) },
+                }),
+              ),
+              h(
+                SetRow,
+                { key: 'hifi-dsd', label: t('settings.hifiDsd'), desc: t('settings.hifiDsdDesc') },
+                h(KitSelect, {
+                  value: prefs.hifiDsdMode,
+                  label: t('settings.hifiDsd'),
+                  options: [
+                    { value: 'pcm', label: t('settings.hifiDsdPcm') },
+                    { value: 'dop', label: t('settings.hifiDsdDop') },
+                  ],
+                  onChange: function (value) { pushConfig({ hifiDsdMode: String(value) }) },
+                }),
+              ),
+              h(
+                SetRow,
+                { key: 'hifi-software-volume', label: t('settings.hifiSoftwareVolume'), desc: t('settings.hifiSoftwareVolumeDesc') },
+                h(Switch, { value: prefs.hifiSoftwareVolume, onChange: function (value) { pushConfig({ hifiSoftwareVolume: value }) } }),
+              ),
+              h('div', { className: 'mp-online-hint-text' }, t('settings.hifiScope')),
+              error ? h('div', { className: 'mp-online-hint-text' }, error) : null,
+            )
+          : null,
+      )
+    }
+
+    function playbackTab() {
         // Folia's 播放控制 page: 智能过渡 / 声音与设备 / 播放行为, then the plugin's own
         // extras (startup, online quality, reports, audio focus, sleep) in 插件.
         var reportSupported = availableSources().some(function (provider) { return supports(provider, 'playbackReports') })
@@ -199528,6 +199753,7 @@ window.__ModuleLoader__.load({
           h('h2', { key: 'h' }, t('v2.playback')),
           settingsGroup('transition', 'settings.groupTransition', transitionRows, t('settings.transitionNote')),
           settingsGroup('sound', 'settings.groupSound', soundRows),
+          h('div', { key: 'hifi' }, h(HifiSettings)),
           settingsGroup('behavior', 'settings.groupBehavior', behaviorRows),
           settingsGroup('plugin', 'settings.groupPlugin', pluginRows),
         ]
