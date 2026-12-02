@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "6b23013fdc01"
+    var CLIENT_BUILD = "900ef22d1d9a"
 
     // ── src/client/app/runtime.js
     /**
@@ -191324,7 +191324,10 @@ window.__ModuleLoader__.load({
       '.mpv3-podcast-desc{margin:2px 0 16px;max-width:70ch;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary,#c7c9cc);white-space:pre-wrap}',
       '.mpv3-podcast-play{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:var(--dsw-alias-label-secondary,#c7c9cc)}',
       '.mpv3-podcast-empty{padding:40px 16px}',
-      '.mp-console{position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#232324) 95%,transparent);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent,0 30px 80px rgba(0,0,0,.55));backdrop-filter:blur(40px) saturate(1.3);overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
+      // .mp-np is the dark fullscreen stage and sets a fixed light text colour for its own
+      // layers. The console is a host-theme surface inside it; reset the inherited colour
+      // here so SegmentedTabs' currentColor (and its hover fills) follow the host theme.
+      '.mp-console{color:var(--dsw-alias-label-primary);position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#232324) 95%,transparent);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent,0 30px 80px rgba(0,0,0,.55));backdrop-filter:blur(40px) saturate(1.3);overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
       '.mp-np.is-chrome-hidden .mp-console{opacity:0;transform:translateY(10px);pointer-events:none}',
       '.mp-console-panel{display:grid;grid-template-rows:0fr;min-height:0;flex:1 1 auto;overflow:hidden;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1)}',
       '.mp-console-panel-inner{display:flex;flex-direction:column;min-height:0}',
