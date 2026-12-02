@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+/**
+ * Guard the host layer Folia's components assume exists.
+ *
+ *   node scripts/check-folia-base.mjs
+ *
+ * Folia renders inside its own app, which provides Tailwind preflight, a full theme and
+ * the utilities its sources use. The plugin reproduces that environment for the ported
+ * subtree (`folia/`) and the adapter layer. This check fails when a mirrored style starts
+ * relying on something the environment no longer provides, so a new port cannot silently
+ * render with a missing rule — which is how the cappella bubbles lost their bottom padding
+ * (see A_other/docs/踩坑记录.md #138).
+ */
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const ROOT = resolve(HERE, '..')
+const problems = []
+const read = (path) => readFileSync(join(ROOT, path), 'utf8')
+
+function evalVar(path, name) {
+  const fn = new Function(read(path) + '\nreturn typeof ' + name + ' !== "undefined" ? ' + name + ' : "";')
+  return String(fn())
+}
+
+const BASE = evalVar('src/folia-build/folia-base.js', 'FOLIA_BASE_CSS')
+const HAND = evalVar('src/folia-build/folia-css.js', 'FOLIA_CSS')
+const GENERATED = evalVar('src/folia-build/folia-tailwind.js', 'FOLIA_TAILWIND')
+const SHEETS = [BASE, HAND, GENERATED].join('\n')
+/** CSS escapes to the literal text Tailwind writes in source files (\32 xl -> 2xl). */
+const unescapeCss = (text) => text
+  .replace(/\\([0-9a-fA-F]{1,6})[ \t]?/g, (_, hex) => {
+    const code = Number.parseInt(hex, 16)
+    return code >= 0x20 && code < 0x7f ? String.fromCharCode(code) : ''
+  })
+  .replace(/\\/g, '')
+const FLAT = unescapeCss(SHEETS)
+
+const THEME_TOKENS = /^--(st|dsw|dsh|mp)-/
+const NON_UTILITY = new Set(['group', 'peer', 'visualizer-still', 'contents', 'isolate', 'sr-only'])
+/** Folia's settings kit classes (.st-*) belong to panels the plugin stubs out. */
+const SETTINGS_CLASS = /^st-/
+const STYLE_SETTING_FILES = /(settings|Settings|preview|Preview|Panel|Dialog|Menu|FoldRow)/
+
+/** Base rules a ported component may assume. Each name maps to a marker in folia-base.js. */
+const REQUIRED_BASE = [
+  ['box-sizing:border-box', 'border-box sizing for the visualizer subtree'],
+  ['margin:0;padding:0', 'preflight margin/padding reset'],
+  ['border:0 solid', 'preflight border reset (Tailwind utilities only set the width)'],
+  ['line-height:1.5', 'preflight line box'],
+  ['font:inherit', 'form controls inherit the theme font'],
+  ['display:block;vertical-align:middle', 'block-level media (no inline baseline gap)'],
+]
+for (const [marker, what] of REQUIRED_BASE) {
+  if (!BASE.includes(marker)) problems.push('folia-base.js 缺少 preflight 规则：' + what)
+}
+
+const shell = read('folia/src/components/visualizer/VisualizerShell.tsx')
+if (!shell.includes('mp-folia-visualizer')) {
+  problems.push('VisualizerShell 没有 .mp-folia-visualizer：基座规则会失去作用域')
+}
+if (!GENERATED.includes('.mp-np, .mp-folia-visualizer {')) {
+  problems.push('folia-tailwind.js 未按 .mp-np, .mp-folia-visualizer 作用域生成')
+}
+
+const VISUALS = join(ROOT, 'folia/src/components/visualizer')
+const styles = readdirSync(VISUALS, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .filter((name) => existsSync(join(VISUALS, name, 'entry.tsx')))
+
+const resolves = (token) => {
+  const needle = '.' + token
+  return FLAT.includes(needle + '{') || FLAT.includes(needle + ' ') || FLAT.includes(needle + ',')
+    || FLAT.includes(needle + ':') || FLAT.includes(needle + ')') || FLAT.includes(needle + '>')
+    || FLAT.includes(needle + '[')
+}
+
+for (const style of styles) {
+  const dir = join(VISUALS, style)
+  const files = readdirSync(dir).filter((name) => /\.tsx$/.test(name) && !STYLE_SETTING_FILES.test(name))
+  const tokens = new Set()
+  const vars = new Set()
+  const animations = new Set()
+  for (const file of files) {
+    const text = readFileSync(join(dir, file), 'utf8')
+    for (const match of text.matchAll(/className\s*=\s*(?:\{`([^`]*)`\}|'([^']*)'|"([^"]*)")/g)) {
+      const raw = match[1] ?? match[2] ?? match[3] ?? ''
+      for (const token of raw.replace(/\$\{[^}]*\}/g, ' ').split(/\s+/)) {
+        if (token === '' || token.includes('${') || token.startsWith('{')) continue
+        tokens.add(token)
+      }
+    }
+    for (const match of text.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)) vars.add(match[1])
+    // Only a declaration that actually carries a duration is an animation reference;
+    // prose like "lyric animation: the lyrics ..." must not read as one.
+    for (const match of text.matchAll(/animation(?:Name|-name)?\s*:\s*([^;{}\n]+)/g)) {
+      const value = match[1]
+      if (!/\d+(\.\d+)?\s*m?s\b/.test(value)) continue
+      const name = value.trim().match(/^['"`]?([A-Za-z][A-Za-z0-9_-]*)/)
+      if (name) animations.add(name[1])
+    }
+  }
+  for (const token of tokens) {
+    if (NON_UTILITY.has(token) || SETTINGS_CLASS.test(token) || token.startsWith('group/') || token.startsWith('peer/')) continue
+    if (token.includes('/') && /^(group|peer)\//.test(token)) continue
+    if (resolves(token)) continue
+    problems.push(style + ': 类名 ' + token + ' 在发行表里没有对应选择器')
+  }
+  for (const name of vars) {
+    if (THEME_TOKENS.test(name)) continue
+    if (name.endsWith('-') || !SHEETS.includes(name + ':')) problems.push(style + ': 变量 ' + name + ' 没有定义')
+  }
+  for (const name of animations) {
+    if (name === 'none' || name === 'inherit' || name === 'initial') continue
+    const inline = files.some((file) => readFileSync(join(dir, file), 'utf8').includes('@keyframes ' + name))
+    if (!inline && !SHEETS.includes('@keyframes ' + name)) problems.push(style + ': 动画 ' + name + ' 没有 @keyframes')
+  }
+}
+
+if (problems.length > 0) {
+  console.log('FOLIA BASE 检查失败（' + problems.length + '）：')
+  for (const problem of problems) console.log('  - ' + problem)
+  process.exitCode = 1
+} else {
+  console.log('OK folia-base (' + styles.length + ' 个歌词样式，基座与发行表齐全)')
+}

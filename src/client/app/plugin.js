@@ -354,6 +354,8 @@ function apply(ctx) {
     style.textContent =
       THEME_TEXT +
       '\n' +
+      (typeof FOLIA_BASE_CSS === 'string' ? FOLIA_BASE_CSS : '') +
+      '\n' +
       (typeof FOLIA_CSS === 'string' ? FOLIA_CSS : '') +
       '\n' +
       (typeof FOLIA_TAILWIND === 'string' ? FOLIA_TAILWIND : '') +

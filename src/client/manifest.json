@@ -15,6 +15,7 @@
     "src/client/render/render-quality.js",
     "src/client/components/common/autoanimate.js",
     "src/client/app/host-ui.js",
+    "src/folia-build/folia-base.js",
     "src/folia-build/folia-css.js",
     "src/folia-build/folia-tailwind.js",
     "src/client/i18n/i18n.js",

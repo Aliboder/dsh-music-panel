@@ -1,0 +1,9 @@
+/* Tailwind entry for the ported Folia subtree. Compiled by scripts/build-folia-tw.mjs.
+   Only the theme and the utilities are imported: the preflight belongs in
+   folia-base.js, scoped to .mp-folia-visualizer. Automatic source detection is
+   disabled so the scan is exactly the ported sources — never the built bundles. */
+@import "tailwindcss/theme.css" layer(theme) source(none);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../../folia/src";
+@source "../folia-adapters";
