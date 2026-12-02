@@ -31,6 +31,7 @@ import { omni, registerBodianFoliaSource, registerKugouSource, registerLocalSour
 import { createAudioFocusService } from './src/host/services/audio-focus.js'
 import { createUpdateChecker } from './src/host/services/update/checker.js'
 import { createHifiRuntime } from './src/host/services/hifi/runtime.js'
+import { createHifiInstaller } from './src/host/services/hifi/installer.js'
 
 /** Cordis plugin name. */
 export const name = 'music'
@@ -132,7 +133,8 @@ export function apply(ctx, rawConfig) {
   }
   // New-version check: lazy (the client asks when the panel/About opens), cached on disk,
   // and disabled entirely by the settings switch.
-  const hifi = createHifiRuntime({ dataDir: settings.dir })
+  const hifiInstaller = createHifiInstaller({ dataDir: settings.dir })
+  const hifi = createHifiRuntime({ dataDir: settings.dir, isInstalling: hifiInstaller.isInstalling })
   const updateChecker = createUpdateChecker({
     dir: settings.dir,
     getConfig: () => settings.read(),
@@ -156,6 +158,7 @@ export function apply(ctx, rawConfig) {
     audioFocus,
     updateChecker,
     hifi,
+    hifiInstaller,
   })
 
 

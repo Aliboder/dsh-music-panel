@@ -91,6 +91,7 @@
     "crypto-js": "4.2.0",
     "dotenv": "16.6.1",
     "express": "4.22.3",
+    "fflate": "0.8.2",
     "flac-tagger": "^2.1.0",
     "framer-motion": "^14.14.0",
     "music-metadata": "^12.3.4",

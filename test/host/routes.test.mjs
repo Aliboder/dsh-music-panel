@@ -28,7 +28,14 @@ const hifi = {
   status() { return null },
   async runtimeDir() { return 'C:/dsh-home/music/hifi-runtime/mpv' },
 }
-const handle = createRoutes({ settings, library, hifi })
+let hifiInstallCalls = 0
+let hifiCancelCalls = 0
+const hifiInstaller = {
+  async install() { hifiInstallCalls += 1; return { ok: true } },
+  async cancel() { hifiCancelCalls += 1; return null },
+  isInstalling() { return false },
+}
+const handle = createRoutes({ settings, library, hifi, hifiInstaller })
 
 // config
 let res = fakeRes()
@@ -43,6 +50,18 @@ await handle(fakeReq('/music/hifi/status?refresh=1'), res)
 assert.equal(res.status, 200)
 assert.equal(res.json().status.version, '0.42.0')
 assert.equal(res.json().runtimeDir, 'C:/dsh-home/music/hifi-runtime/mpv')
+
+res = fakeRes()
+await handle(fakeReq('/music/hifi/install', 'POST'), res)
+assert.equal(res.status, 202)
+assert.equal(res.json().installing, true)
+await new Promise((resolve) => setTimeout(resolve, 0))
+assert.equal(hifiInstallCalls, 1)
+
+res = fakeRes()
+await handle(fakeReq('/music/hifi/install/cancel', 'POST'), res)
+assert.equal(res.status, 200)
+assert.equal(hifiCancelCalls, 1)
 
 // library
 res = fakeRes()

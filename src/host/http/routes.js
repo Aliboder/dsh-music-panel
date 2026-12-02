@@ -255,6 +255,7 @@ export function createRoutes({
   getLibraryRevision,
   updateChecker,
   hifi,
+  hifiInstaller,
 }) {
   /** '' in settings means the plugin's own data directory. */
   const settingsDir = typeof settings.dir === 'string' && settings.dir !== '' ? settings.dir : ''
@@ -564,6 +565,27 @@ export function createRoutes({
       if (pathname.startsWith('/online/')) {
         await online(req, res, { url, pathname, method, params })
         return
+      }
+
+      if (pathname === '/hifi/install' && method === 'POST') {
+        if (hifiInstaller === undefined || hifiInstaller === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+        try {
+          // Start the download and return immediately; the client polls /hifi/status.
+          void hifiInstaller.install().then(() => hifi?.detect?.()).catch((error) => console.warn('[HiFi] install failed', error))
+          return sendJson(res, 202, { ok: true, installing: true })
+        } catch (error) {
+          return fail(res, 502, 'HIFI_INSTALL_FAILED', error instanceof Error ? error.message : 'HiFi 安装失败')
+        }
+      }
+
+      if (pathname === '/hifi/install/cancel' && method === 'POST') {
+        if (hifiInstaller === undefined || hifiInstaller === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+        try {
+          await hifiInstaller.cancel()
+          return sendJson(res, 200, { ok: true, installing: false })
+        } catch (error) {
+          return fail(res, 502, 'HIFI_INSTALL_FAILED', error instanceof Error ? error.message : '取消安装失败')
+        }
       }
 
       if (pathname === '/hifi/status' && method === 'GET') {

@@ -32,6 +32,9 @@ importers:
       express:
         specifier: 4.22.3
         version: 4.22.3(supports-color@5.5.0)
+      fflate:
+        specifier: 0.8.2
+        version: 0.8.2
       flac-tagger:
         specifier: ^2.1.0
         version: 2.1.0
@@ -969,6 +972,9 @@ packages:
 
   fast-safe-stringify@2.1.1:
     resolution: {integrity: sha512-W+KJc2dmILlPplD/H4K9l9LcAHAfPtP6BY84uVLXQ6Evcz9Lcg33Y2z1IVblT6xdY54PXYVHEv+0Wpq8Io6zkA==}
+
+  fflate@0.8.2:
+    resolution: {integrity: sha512-cPJU47OaAoCbg0pBvzsgpTPhmhqI5eJjh/JIu8tPj5q+T7iLvW/JAYUqmE7KOB4R1ZyEhzBaIQpQpardBF5z8A==}
 
   file-type@21.3.4:
     resolution: {integrity: sha512-Ievi/yy8DS3ygGvT47PjSfdFoX+2isQueoYP1cntFW1JLYAuS4GD7NUPGg4zv2iZfV52uDyk5w5Z0TdpRS6Q1g==}
@@ -2852,6 +2858,8 @@ snapshots:
   fast-redact@3.5.0: {}
 
   fast-safe-stringify@2.1.1: {}
+
+  fflate@0.8.2: {}
 
   file-type@21.3.4(supports-color@5.5.0):
     dependencies:
