@@ -369,6 +369,9 @@ var THEME_CSS = [
   '.mp-cap-actions{display:flex;align-items:center;gap:2px;flex:none}',
   '.mp-cap-actions .mp-iconbtn{width:32px;height:32px;color:var(--dsw-alias-label-secondary,#a1a1aa)}',
   '.mp-cap-actions .mp-iconbtn:hover{background:rgba(255,255,255,.1);color:#fff}',
+  // The embedded console bar is a host-theme surface. The capsule's hover styling is
+  // for the dark stage; on a light bar the hardcoded white background/text disappears.
+  '.mp-console .mp-console-bar .mp-cap-actions .mp-iconbtn:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}',
   '.mp-cap-queue{position:relative}',
   '.mp-np-handle{position:absolute;right:24px;bottom:44px;z-index:9999;width:48px;height:48px;display:flex;align-items:center;justify-content:flex-end;pointer-events:auto;transition:opacity .25s ease,transform .25s ease}',
   '.mp-np-handle-btn{position:relative;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--dsw-alias-label-primary,#f4f4f5);background:var(--dsw-alias-bg-layer-1,#17171a);border:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.14));box-shadow:var(--dsw-elevation-soft,0 8px 24px rgba(0,0,0,.28));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .15s ease,filter .15s ease}',
