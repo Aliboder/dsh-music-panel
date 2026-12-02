@@ -206,7 +206,21 @@ export async function myPlaylists(provider, cookie = '', session = {}) {
   } catch (error) {
     throw kugouError(error)
   }
-  if (cloud) rememberCollection(cloud)
+  if (cloud) {
+    // The upstream cloud collection is only an id/name/type entry; unlike a playlist
+    // row it carries no trackCount. Read its first page once so the card can show the
+    // size the detail page already has (37 songs in the reported case, while the card
+    // said 0). A failed count must not hide the cloud drive itself.
+    try {
+      const cloudPage = await capability('catalog@1').getCloudTracks(100, 0)
+      const total = Number(cloudPage?.total)
+      const count = Number.isFinite(total) && total > 0 ? total : (Array.isArray(cloudPage?.items) ? cloudPage.items.length : 0)
+      if (count > 0) cloud = { ...cloud, trackCount: count }
+    } catch {
+      // The cloud collection itself is still returned.
+    }
+    rememberCollection(cloud)
+  }
   return [...rankCards, ...collections, ...(cloud ? [cloud] : [])].map((collection) => playlistRowOf(collection, canAdd))
 }
 

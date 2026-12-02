@@ -47,6 +47,11 @@ assert.equal(KUGOU_FACADE_METHODS.length >= 40, true)
   assert.equal(song.variant, 'cloud')
   assert.equal(song.popularity, 12)
   assert.equal(song.artistsDetail[1].ref, false, 'a made-up artist id does not open')
+
+  const cloud = songOf({ id: 'CLOUD1', title: '9277.mp3', variant: 'cloud', artists: [] })
+  assert.equal(cloud.title, '9277', 'a cloud upload does not show its audio suffix')
+  const normal = songOf({ id: 'SONG1', title: 'Track.flac', artists: [] })
+  assert.equal(normal.title, 'Track.flac', 'a normal song title is not rewritten')
 }
 
 // ── 我的一张歌单行：自建 / 收藏 / 我喜欢 ────────────────────────────────────

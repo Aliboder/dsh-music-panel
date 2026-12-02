@@ -31,6 +31,13 @@ import { vipOfSong } from '../song-vip.js'
 
 const artistNames = (artists) => (Array.isArray(artists) ? artists.map((artist) => String(artist?.name ?? '')).filter(Boolean).join(' / ') : '')
 
+/** Cloud-drive rows carry the uploaded file name; the title is the name without its audio suffix. */
+function titleOf(song) {
+  const title = String(song?.title ?? '')
+  if (song?.variant !== 'cloud') return title
+  return title.replace(/\.(mp3|flac|m4a|mp4|aac|ogg|opus|wav|ape|wma)$/i, '')
+}
+
 /** 一首上游的歌 → 门面的 shape() 形状。 */
 export function songOf(song) {
   const item = song && typeof song === 'object' ? song : {}
@@ -45,7 +52,7 @@ export function songOf(song) {
   return {
     provider: SOURCE_ID,
     id,
-    title: String(item.title ?? ''),
+    title: titleOf(item),
     artist: artistNames(artists),
     album: String(album.name ?? ''),
     albumId: String(album.id ?? data.albumId ?? ''),
