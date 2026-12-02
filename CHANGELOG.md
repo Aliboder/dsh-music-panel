@@ -2,6 +2,15 @@
 
 ## 未发布
 
+### 原生 HiFi（mpv）
+
+- 移植 Folia 的 HiFi 后端：mpv 运行时检测 / 安装、设备列表、会话状态机与本地来源桥。
+- 本地曲库与 Navidrome 可切换到 mpv 输出；在线歌曲与播客继续使用 Web Audio。
+- 支持 WASAPI 独占（Windows）与 Core Audio 独占（macOS）、输出设备选择、DSD 转 PCM / DoP、软件音量。
+- 设置 → 播放控制新增「原生 HiFi（mpv）」：启用、安装运行时、独占、设备、DSD 与软件音量。
+- 独占模式使用 `--wasapi-exclusive-buffer=min`，避免部分 Windows 端点的缓冲区对齐失败。
+- mpv 不可用或载入失败时自动回退 Web Audio；播放位置与歌词跟随 mpv 时钟。
+
 ### 随机歌词样式
 
 - 外观页在歌词样式为「随机」时新增「随机范围」编辑：可勾选参与随机的样式，至少保留一个；默认包含全部真实样式（含「静止」）。

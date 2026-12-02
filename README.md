@@ -46,6 +46,7 @@
 | **本地音乐** | 多目录扫描、歌曲 / 专辑 / 歌手 / 文件夹 / 喜欢 / 统计、续播、回收站、右键查看详细信息。 |
 | **在线音乐** | 网易云、QQ、酷狗、波点、汽水；扫码登录、云端歌单、推荐、云盘、VIP 识别。 |
 | **Navidrome** | 连接自建 Navidrome / Subsonic，搜索、播放、歌词、封面、收藏与歌单。 |
+| **原生 HiFi** | Windows / macOS 可选 mpv 输出：本地曲库与 Navidrome 支持 WASAPI / Core Audio 独占、设备选择、DSD 转 PCM / DoP 与软件音量；在线仍走 Web Audio。 |
 | **歌词** | LRC / KRC / QRC / YRC / TTML / VTT、逐字高亮、翻译、罗马音、偏移与字号。 |
 | **Folia 舞台** | 17 种歌词样式、封面取色、动态背景、逐字时钟，支持随机轮换。 |
 | **播放体验** | 10 段均衡器、AutoEQ、EBU R128 音量均衡、智能过渡、音频焦点避让；侧栏、队列与播放页均可调音量，音量条支持滚轮 5% 微调。 |
@@ -54,7 +55,7 @@
 
 ## 安装
 
-**要求：DSH Web / Desktop。** 插件需要浏览器载体播放音频，并依赖 DSH 提供的网络与存储。
+**要求：DSH Web / Desktop。** 插件需要浏览器载体播放音频，并依赖 DSH 提供的网络与存储；原生 HiFi 仅 Desktop（Windows / macOS），使用应用下载或系统提供的 mpv。
 
 ### 插件市场（推荐）
 
@@ -80,7 +81,9 @@ pnpm add dsh-music-panel
 
 **在线音乐**：顶栏切到网易云 / QQ / 酷狗 / 波点 / 汽水 → 设置 → 在线 → 扫码登录。未登录也可以播放平台免费曲目。
 
-**Navidrome**：设置 → 在线 → Navidrome → 填写服务器地址与账号 → 连接。  
+**Navidrome**：设置 → 在线 → Navidrome → 填写服务器地址与账号 → 连接。
+
+**原生 HiFi（可选）**：设置 → 播放控制 → 原生 HiFi（mpv）→ 启用并确认 mpv 运行时可用；选择真实声卡 / USB DAC 后播放本地或 Navidrome 歌曲。独占模式会绕过系统混音器，期间其他程序可能没有声音；DSD 保持「DSD 转 PCM」最稳，DAC 支持时再试 DoP。  
 需要完整曲库时勾选「保存密码，启用完整曲库」；默认使用随机采样的全部歌曲。
 
 ## 截图
@@ -96,6 +99,7 @@ pnpm add dsh-music-panel
 ## 隐私与边界
 
 - Cookie、token、缓存和播放记录保存在 ~/.dsh/music/；在线请求由 Host 代理。
+- 原生 HiFi 的 mpv 运行时下载到 ~/.dsh/music/hifi-runtime/，播放时由 Host 启动独立的 mpv 进程；在线音频仍由 Host / Web Audio 处理。
 - Navidrome 默认只保存盐化 token；勾选「保存密码，启用完整曲库」会把密码额外写入本机，请只在可信设备上使用。
 - 在线平台使用非官方接口，可能失效、限流或改版；失败会在界面提示，不影响本地播放。
 - Folia 的 Automix（节拍 / 分轨）引擎尚未移植，目前只有 crossfade 模式。
