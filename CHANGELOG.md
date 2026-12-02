@@ -8,6 +8,9 @@
 - 本地曲库与 Navidrome 可切换到 mpv 输出；在线歌曲与播客继续使用 Web Audio。
 - 支持 WASAPI 独占（Windows）与 Core Audio 独占（macOS）、输出设备选择、DSD 转 PCM / DoP、软件音量。
 - 设置 → 播放控制新增「原生 HiFi（mpv）」：启用、安装运行时、独占、设备、DSD 与软件音量。
+- HiFi 设置拆为「原生 HiFi（mpv）」运行时组与「HiFi 输出」组，按官方设置卡片与行布局排列。
+- 运行时状态和设备列表仅在变化时刷新，避免开关、下拉和选项反复闪烁。
+- mpv 已可用时按钮显示「重新安装」，状态显示「已安装」。
 - 独占模式使用 `--wasapi-exclusive-buffer=min`，避免部分 Windows 端点的缓冲区对齐失败。
 - mpv 不可用或载入失败时自动回退 Web Audio；播放位置与歌词跟随 mpv 时钟。
 

@@ -1037,16 +1037,23 @@ function HifiSettings() {
   var errorPair = useState('')
   var error = errorPair[0]
   var setError = errorPair[1]
+  var lastStatusRef = useRef('')
+  var devicesLoadedRef = useRef(false)
   var installing = !!(status && status.download && status.download.installing)
 
   function refresh(force) {
     return hifiStatus(force === true)
       .then(function (body) {
-        setStatus(body.status || null)
-        if (body.status && body.status.available === true) {
+        var key = JSON.stringify(body.status || null)
+        if (key !== lastStatusRef.current) {
+          lastStatusRef.current = key
+          setStatus(body.status || null)
+        }
+        if (body.status && body.status.available === true && devicesLoadedRef.current !== true) {
+          devicesLoadedRef.current = true
           hifiDevices()
             .then(function (answer) { setDevices(Array.isArray(answer.devices) ? answer.devices : []) })
-            .catch(function () { setDevices([]) })
+            .catch(function () { devicesLoadedRef.current = false; setDevices([]) })
         }
         return body
       })
@@ -1075,7 +1082,7 @@ function HifiSettings() {
     setBusy(true)
     setError('')
     hifiInstall()
-      .then(function () { mpHifiReset(); return refresh(false) })
+      .then(function () { mpHifiReset(); devicesLoadedRef.current = false; return refresh(false) })
       .catch(function (problem) { setError(String(problem && problem.message ? problem.message : problem)) })
       .finally(function () { setBusy(false) })
   }
@@ -1098,7 +1105,7 @@ function HifiSettings() {
   var runtimeText = '—'
   if (status) {
     if (status.available === true) {
-      runtimeText = 'mpv ' + String(status.version || '') + ' · ' + String(status.source || '')
+      runtimeText = 'mpv ' + String(status.version || '') + ' · ' + (status.source === 'downloaded' ? t('settings.hifiInstalled') : String(status.source || ''))
     } else if (installing) {
       runtimeText = t('settings.hifiInstalling')
     } else {
@@ -1113,69 +1120,83 @@ function HifiSettings() {
     deviceOptions.push({ value: String(device.name), label: String(device.description || device.name) })
   }
 
-  return h(
-    'div',
-    { className: 'mp-set-group' },
-    h('div', { className: 'mp-set-label' }, t('settings.hifiGroup')),
+  function group(key, labelKey, rows, foot) {
+    return h(
+      'section',
+      { key: key, className: 'mp-set-group' },
+      h('div', { className: 'mp-set-group-head' }, h('span', { className: 'mp-set-label' }, t(labelKey))),
+      h('div', { className: 'mp-set-card' }, h('div', { className: 'mp-set-card-body' }, rows)),
+      foot ? h('div', { key: 'foot', className: 'mp-set-foot' }, foot) : null,
+    )
+  }
+
+  var runtimeRows = [
     h(
       SetRow,
       { key: 'hifi-enabled', label: t('settings.hifiEnabled'), desc: t('settings.hifiEnabledDesc') },
       h(Switch, { value: prefs.hifiEnabled, onChange: function (value) { mpHifiReset(); patchPrefs({ hifiEnabled: value }) } }),
     ),
-    prefs.hifiEnabled
-      ? h(
-          'div',
-          { className: 'mp-set-group' },
-          h(
-            SetRow,
-            { key: 'hifi-runtime', label: t('settings.hifiRuntime'), desc: runtimeText },
-            h(Button, {
-              variant: 'outline',
-              size: 'sm',
-              disabled: busy || installing,
-              onClick: install,
-            }, installing ? t('settings.hifiInstalling') : t('settings.hifiInstall')),
-            installing ? h(Button, { variant: 'ghost', size: 'sm', disabled: busy, onClick: cancelInstall }, t('settings.hifiCancel')) : null,
-          ),
-          h(
-            SetRow,
-            { key: 'hifi-exclusive', label: t('settings.hifiExclusive'), desc: t('settings.hifiExclusiveDesc') },
-            h(Switch, { value: prefs.hifiExclusive, onChange: function (value) { pushConfig({ hifiExclusive: value }) } }),
-          ),
-          h(
-            SetRow,
-            { key: 'hifi-device', label: t('settings.hifiDevice'), desc: t('settings.hifiDeviceDesc') },
-            h(KitSelect, {
-              value: prefs.hifiDevice,
-              label: t('settings.hifiDevice'),
-              options: deviceOptions,
-              onChange: function (value) { pushConfig({ hifiDevice: String(value) }) },
-            }),
-          ),
-          h(
-            SetRow,
-            { key: 'hifi-dsd', label: t('settings.hifiDsd'), desc: t('settings.hifiDsdDesc') },
-            h(KitSelect, {
-              value: prefs.hifiDsdMode,
-              label: t('settings.hifiDsd'),
-              options: [
-                { value: 'pcm', label: t('settings.hifiDsdPcm') },
-                { value: 'dop', label: t('settings.hifiDsdDop') },
-              ],
-              onChange: function (value) { pushConfig({ hifiDsdMode: String(value) }) },
-            }),
-          ),
-          h(
-            SetRow,
-            { key: 'hifi-software-volume', label: t('settings.hifiSoftwareVolume'), desc: t('settings.hifiSoftwareVolumeDesc') },
-            h(Switch, { value: prefs.hifiSoftwareVolume, onChange: function (value) { pushConfig({ hifiSoftwareVolume: value }) } }),
-          ),
-          h('div', { className: 'mp-online-hint-text' }, t('settings.hifiScope')),
-          error ? h('div', { className: 'mp-online-hint-text' }, error) : null,
-        )
-      : null,
+    h(
+      SetRow,
+      { key: 'hifi-runtime', label: t('settings.hifiRuntime'), desc: runtimeText },
+      h(Button, {
+        variant: 'outline',
+        size: 'sm',
+        disabled: busy || installing,
+        onClick: install,
+      }, installing ? t('settings.hifiInstalling') : (status && status.available === true ? t('settings.hifiReinstall') : t('settings.hifiInstall'))),
+      installing ? h(Button, { variant: 'ghost', size: 'sm', disabled: busy, onClick: cancelInstall }, t('settings.hifiCancel')) : null,
+    ),
+  ]
+
+  var outputRows = [
+    h(
+      SetRow,
+      { key: 'hifi-exclusive', label: t('settings.hifiExclusive'), desc: t('settings.hifiExclusiveDesc') },
+      h(Switch, { value: prefs.hifiExclusive, onChange: function (value) { pushConfig({ hifiExclusive: value }) } }),
+    ),
+    h(
+      SetRow,
+      { key: 'hifi-device', label: t('settings.hifiDevice'), desc: t('settings.hifiDeviceDesc') },
+      h(KitSelect, {
+        value: prefs.hifiDevice,
+        label: t('settings.hifiDevice'),
+        options: deviceOptions,
+        onChange: function (value) { pushConfig({ hifiDevice: String(value) }) },
+      }),
+    ),
+    h(
+      SetRow,
+      { key: 'hifi-dsd', label: t('settings.hifiDsd'), desc: t('settings.hifiDsdDesc') },
+      h(KitSelect, {
+        value: prefs.hifiDsdMode,
+        label: t('settings.hifiDsd'),
+        options: [
+          { value: 'pcm', label: t('settings.hifiDsdPcm') },
+          { value: 'dop', label: t('settings.hifiDsdDop') },
+        ],
+        onChange: function (value) { pushConfig({ hifiDsdMode: String(value) }) },
+      }),
+    ),
+    h(
+      SetRow,
+      { key: 'hifi-software-volume', label: t('settings.hifiSoftwareVolume'), desc: t('settings.hifiSoftwareVolumeDesc') },
+      h(Switch, { value: prefs.hifiSoftwareVolume, onChange: function (value) { pushConfig({ hifiSoftwareVolume: value }) } }),
+    ),
+  ]
+
+  return h(
+    'div',
+    { className: 'mp-hifi-settings' },
+    group('hifi', 'settings.hifiGroup', runtimeRows),
+    prefs.hifiEnabled ? group('hifi-output', 'settings.hifiOutput', outputRows, t('settings.hifiScope')) : null,
+    error ? h('div', { className: 'mp-set-foot' }, error) : null,
   )
 }
+
+var HifiSettingsView = typeof React !== 'undefined' && React !== null && typeof React.memo === 'function'
+  ? React.memo(HifiSettings)
+  : HifiSettings
 
 function playbackTab() {
     // Folia's 播放控制 page: 智能过渡 / 声音与设备 / 播放行为, then the plugin's own
@@ -1575,7 +1596,7 @@ function playbackTab() {
       h('h2', { key: 'h' }, t('v2.playback')),
       settingsGroup('transition', 'settings.groupTransition', transitionRows, t('settings.transitionNote')),
       settingsGroup('sound', 'settings.groupSound', soundRows),
-      h('div', { key: 'hifi' }, h(HifiSettings)),
+      h('div', { key: 'hifi' }, h(HifiSettingsView)),
       settingsGroup('behavior', 'settings.groupBehavior', behaviorRows),
       settingsGroup('plugin', 'settings.groupPlugin', pluginRows),
     ]
