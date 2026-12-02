@@ -442,10 +442,10 @@ assert.ok(internals.p3Tabs('navidrome').indexOf('artists') >= 0, 'Navidrome expo
   assert.equal(internals.prefsStore.get().lyricsFontScale, 1.2, 'dragging it writes the multiplier')
   internals.prefsStore.set(Object.assign({}, internals.prefsStore.get(), { lyricStyle: 'monet' }))
   const monetText = textOf(expand(internals.SettingsSheet({ open: true, initialTab: 'lyrics' })))
-  assert.ok(monetText.includes('不受这个开关影响'), '莫奈 explains why the subtitle background does nothing here')
+  assert.ok(monetText.includes('莫奈样式自绘译文，不受此开关影响'), '莫奈 explains why the subtitle background does nothing here')
   internals.prefsStore.set(Object.assign({}, internals.prefsStore.get(), { lyricStyle: 'tilt' }))
   const tiltText = textOf(expand(internals.SettingsSheet({ open: true, initialTab: 'lyrics' })))
-  assert.ok(tiltText.includes('为底部歌词加一层随主题的柔和背景'), 'a subtitle-overlay style keeps the normal description')
+  assert.ok(tiltText.includes('为底部歌词加柔和背景'), 'a subtitle-overlay style keeps the normal description')
   internals.prefsStore.set(Object.assign({}, internals.prefsStore.get(), { lyricStyle: 'monet', lyricsFontScale: 1 }))
 }
 
