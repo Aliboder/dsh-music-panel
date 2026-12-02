@@ -425,6 +425,25 @@ function SettingsSheet(props) {
           },
         }),
       ),
+      h('div', { key: 'sidebar-head', className: 'mp-set-label' }, t('settings.appearanceSidebar')),
+      h(
+        SetRow,
+        {
+          key: 'sidebar-controls',
+          label: t('settings.sidebarControls'),
+          desc: t('settings.sidebarControlsDesc'),
+        },
+        h(KitSelect, {
+          value: ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'hover',
+          label: t('settings.sidebarControls'),
+          options: [
+            { value: 'always', label: t('settings.sidebarControlsAlways') },
+            { value: 'hover', label: t('settings.sidebarControlsHover') },
+            { value: 'off', label: t('settings.sidebarControlsOff') },
+          ],
+          onChange: function (value) { patchPrefs({ sidebarControls: String(value) }) },
+        }),
+      ),
       h('div', { key: 'perf-head', className: 'mp-set-label' }, t('settings.performance')),
       h(
         SetRow,

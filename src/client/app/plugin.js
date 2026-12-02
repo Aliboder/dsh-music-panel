@@ -6,6 +6,7 @@ var SIDE_BANDS = [0, 2, 4, 8, 14, 24, 40, 64, 96]
 
 function MusicSideIcon() {
   var snap = usePlayerSnapshot()
+  var prefs = usePrefs()
   var pageHidden = usePageHidden()
   var ref = useRef(null)
   var widePair = useState(false)
@@ -26,6 +27,12 @@ function MusicSideIcon() {
   var volumeRectPair = useState(null)
   var volumeRect = volumeRectPair[0]
   var setVolumeRect = volumeRectPair[1]
+  var sidebarControls = ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'hover'
+  var showSideExtras = sidebarControls !== 'off' && wide && snap.queue.length > 0
+
+  useEffect(function () {
+    if (!showSideExtras) setVolumeOpen(false)
+  }, [showSideExtras])
 
   useEffect(
     function () {
@@ -154,10 +161,10 @@ function MusicSideIcon() {
     'span',
     { className: 'mp-side-icon', ref: ref },
     icon('note', 16),
-    wide && snap.queue.length > 0
+    showSideExtras
       ? h(
           'span',
-          { className: 'mp-side-extras' },
+          { className: 'mp-side-extras' + (sidebarControls === 'always' ? ' is-always' : '') },
           waveVisible
             ? h(
                 'span',
@@ -213,7 +220,7 @@ function MusicSideIcon() {
           ),
         )
       : null,
-    volumeOpen
+    volumeOpen && showSideExtras
       ? h(VolumePopover, {
           rect: volumeRect,
           onClose: function () { setVolumeOpen(false) },

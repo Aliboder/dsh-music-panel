@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "34252a52ec0a"
+    var CLIENT_BUILD = "f3f7889e8d5b"
 
     // ── src/client/app/runtime.js
     /**
@@ -7548,6 +7548,12 @@ window.__ModuleLoader__.load({
         'settings.composerTranslationDesc': '关闭后输入框上方只显示原文',
         'settings.composerListButton': '输入框列表按钮',
         'settings.composerListButtonDesc': '在对话输入框里显示当前歌曲的列表按钮，点开即可查看队列；关闭后输入框不再显示音乐控件',
+        'settings.appearanceSidebar': '侧栏',
+        'settings.sidebarControls': '音乐行播放控件',
+        'settings.sidebarControlsDesc': '控制侧栏「音乐」一行的上一首、播放、下一首和音量按钮何时显示。',
+        'settings.sidebarControlsAlways': '常驻显示',
+        'settings.sidebarControlsHover': '悬停显示',
+        'settings.sidebarControlsOff': '关闭',
         'settings.performance': '性能',
         'settings.visualizerFrameRate': '视觉器帧率上限',
         'settings.visualizerFrameRateDesc': '限制歌词与背景动画的刷新率，降低 GPU/CPU 占用；关闭则跟随显示器刷新率',
@@ -8248,6 +8254,12 @@ window.__ModuleLoader__.load({
         'settings.composerTranslationDesc': 'Turn off to show only the original line above the input',
         'settings.composerListButton': 'Composer list button',
         'settings.composerListButtonDesc': 'Shows the current track beside the chat input and opens the queue; turn off to remove the music control from the input bar',
+        'settings.appearanceSidebar': 'Sidebar',
+        'settings.sidebarControls': 'Music row controls',
+        'settings.sidebarControlsDesc': 'Controls when the previous, play, next and volume buttons appear on the sidebar Music row.',
+        'settings.sidebarControlsAlways': 'Always show',
+        'settings.sidebarControlsHover': 'Show on hover',
+        'settings.sidebarControlsOff': 'Off',
         'settings.performance': 'Performance',
         'settings.visualizerFrameRate': 'Visualizer frame cap',
         'settings.visualizerFrameRateDesc': 'Caps lyric and background animation FPS to reduce GPU/CPU load; off follows the display refresh rate',
@@ -177798,6 +177810,8 @@ window.__ModuleLoader__.load({
       lyricStyleChosen: false,
       /** Style ids in the random lyric pool; null means every real style (including 静止). */
       lyricStyleRandomPool: null,
+      /** Sidebar panellist row controls: always / hover / off. */
+      sidebarControls: 'hover',
       /** Folia classic's own tuning; defaults are the upstream DEFAULT_CLASSIC_TUNING. */
       nebbiaTuning: {
         appear: ['write', 'fade'],
@@ -178236,6 +178250,7 @@ window.__ModuleLoader__.load({
       if (['standard', 'glow', 'outline', 'karaoke', 'mirror'].indexOf(merged.lyricStyle) >= 0) merged.lyricStyle = 'classic'
       // The old default was Monet. Move a preference the user never chose to Folia's
       // default once; an explicit later choice writes `lyricStyleChosen` and is kept.
+      if (['always', 'hover', 'off'].indexOf(merged.sidebarControls) < 0) merged.sidebarControls = 'hover'
       if (merged.lyricStyleChosen !== true && merged.lyricStyle === 'monet') {
         merged.lyricStyle = 'classic'
         merged.lyricStyleChosen = true
@@ -192253,6 +192268,7 @@ window.__ModuleLoader__.load({
       '.mp-side-row{position:relative}',
       '.mp-side-icon{position:static;display:grid;place-items:center;width:16px;height:16px}',
       '.mp-side-extras{position:absolute;right:42px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
+      '.mp-side-extras.is-always{opacity:1;pointer-events:auto}',
       '.mp-side-row:focus-within .mp-side-extras{opacity:1;pointer-events:auto}',
       '@media (hover: hover){.mp-side-row:hover .mp-side-extras{opacity:1;pointer-events:auto}}',
       '.mp-side-wave{display:inline-flex;align-items:flex-end;justify-content:center;gap:2px;width:42px;height:22px;margin:0 3px;flex:none;transform-origin:50% 100%;transition:opacity .3s ease,transform .3s ease}.mp-side-wave.is-fading{opacity:0;transform:scaleY(.15)}',
@@ -198500,6 +198516,25 @@ window.__ModuleLoader__.load({
               onChange: function (value) {
                 patchPrefs({ composerListButton: value })
               },
+            }),
+          ),
+          h('div', { key: 'sidebar-head', className: 'mp-set-label' }, t('settings.appearanceSidebar')),
+          h(
+            SetRow,
+            {
+              key: 'sidebar-controls',
+              label: t('settings.sidebarControls'),
+              desc: t('settings.sidebarControlsDesc'),
+            },
+            h(KitSelect, {
+              value: ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'hover',
+              label: t('settings.sidebarControls'),
+              options: [
+                { value: 'always', label: t('settings.sidebarControlsAlways') },
+                { value: 'hover', label: t('settings.sidebarControlsHover') },
+                { value: 'off', label: t('settings.sidebarControlsOff') },
+              ],
+              onChange: function (value) { patchPrefs({ sidebarControls: String(value) }) },
             }),
           ),
           h('div', { key: 'perf-head', className: 'mp-set-label' }, t('settings.performance')),
@@ -212536,6 +212571,7 @@ window.__ModuleLoader__.load({
 
     function MusicSideIcon() {
       var snap = usePlayerSnapshot()
+      var prefs = usePrefs()
       var pageHidden = usePageHidden()
       var ref = useRef(null)
       var widePair = useState(false)
@@ -212556,6 +212592,12 @@ window.__ModuleLoader__.load({
       var volumeRectPair = useState(null)
       var volumeRect = volumeRectPair[0]
       var setVolumeRect = volumeRectPair[1]
+      var sidebarControls = ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'hover'
+      var showSideExtras = sidebarControls !== 'off' && wide && snap.queue.length > 0
+
+      useEffect(function () {
+        if (!showSideExtras) setVolumeOpen(false)
+      }, [showSideExtras])
 
       useEffect(
         function () {
@@ -212684,10 +212726,10 @@ window.__ModuleLoader__.load({
         'span',
         { className: 'mp-side-icon', ref: ref },
         icon('note', 16),
-        wide && snap.queue.length > 0
+        showSideExtras
           ? h(
               'span',
-              { className: 'mp-side-extras' },
+              { className: 'mp-side-extras' + (sidebarControls === 'always' ? ' is-always' : '') },
               waveVisible
                 ? h(
                     'span',
@@ -212743,7 +212785,7 @@ window.__ModuleLoader__.load({
               ),
             )
           : null,
-        volumeOpen
+        volumeOpen && showSideExtras
           ? h(VolumePopover, {
               rect: volumeRect,
               onClose: function () { setVolumeOpen(false) },

@@ -1251,6 +1251,7 @@ var THEME_CSS = [
   '.mp-side-row{position:relative}',
   '.mp-side-icon{position:static;display:grid;place-items:center;width:16px;height:16px}',
   '.mp-side-extras{position:absolute;right:42px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
+  '.mp-side-extras.is-always{opacity:1;pointer-events:auto}',
   '.mp-side-row:focus-within .mp-side-extras{opacity:1;pointer-events:auto}',
   '@media (hover: hover){.mp-side-row:hover .mp-side-extras{opacity:1;pointer-events:auto}}',
   '.mp-side-wave{display:inline-flex;align-items:flex-end;justify-content:center;gap:2px;width:42px;height:22px;margin:0 3px;flex:none;transform-origin:50% 100%;transition:opacity .3s ease,transform .3s ease}.mp-side-wave.is-fading{opacity:0;transform:scaleY(.15)}',
