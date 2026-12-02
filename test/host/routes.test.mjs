@@ -35,8 +35,16 @@ const hifiInstaller = {
   async cancel() { hifiCancelCalls += 1; return null },
   isInstalling() { return false },
 }
+let lastHifiConfig = null
+let lastHifiLoad = null
 const hifiSession = {
   async devices() { return [{ name: 'auto', description: '自动', driver: 'auto', direct: false }] },
+  async configure(config) { lastHifiConfig = config },
+  async load(request) { lastHifiLoad = request; return { ok: true } },
+  async play() {},
+  async pause() {},
+  async seek() {},
+  async stop() {},
   snapshot() { return { status: 'idle' } },
   clock() { return null },
   error() { return null },
@@ -78,6 +86,19 @@ res = fakeRes()
 await handle(fakeReq('/music/hifi/session'), res)
 assert.equal(res.status, 200)
 assert.equal(res.json().state.status, 'idle')
+
+res = fakeRes()
+await handle(fakeReq('/music/hifi/config', 'POST', {}, JSON.stringify({ audioDevice: 'wasapi/{x}', exclusive: true })), res)
+assert.equal(res.status, 200)
+assert.equal(lastHifiConfig.audioDevice, 'wasapi/{x}')
+assert.equal(lastHifiConfig.exclusive, true)
+
+res = fakeRes()
+await handle(fakeReq('/music/hifi/load', 'POST', {}, JSON.stringify({ path: file, songKey: 'song-1' })), res)
+assert.equal(res.status, 200)
+assert.equal(lastHifiLoad.source.kind, 'local')
+assert.equal(lastHifiLoad.source.path, file)
+assert.ok(lastHifiLoad.source.size > 0)
 
 // library
 res = fakeRes()

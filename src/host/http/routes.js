@@ -23,7 +23,7 @@
  */
 
 import { spawn } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { copyFile, mkdir, readdir, readFile, realpath, rename, rm, stat, unlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
@@ -587,6 +587,83 @@ export function createRoutes({
         } catch (error) {
           return fail(res, 502, 'HIFI_INSTALL_FAILED', error instanceof Error ? error.message : '取消安装失败')
         }
+      }
+
+      if (pathname === '/hifi/config' && method === 'POST') {
+        if (hifiSession === undefined || hifiSession === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+        try {
+          const body = await readJson(req)
+          const config = {
+            mpvPath: null,
+            audioDevice: typeof body?.audioDevice === 'string' && body.audioDevice !== '' ? body.audioDevice : 'auto',
+            exclusive: body?.exclusive !== false,
+            dsdMode: body?.dsdMode === 'dop' ? 'dop' : 'pcm',
+            softwareVolume: body?.softwareVolume === true,
+            volume: Number.isFinite(body?.volume) ? Math.max(0, Math.min(100, Number(body.volume))) : 100,
+            muted: body?.muted === true,
+          }
+          await hifiSession.configure(config)
+          return sendJson(res, 200, { ok: true, config })
+        } catch (error) {
+          return fail(res, 502, 'HIFI_CONFIG_FAILED', error instanceof Error ? error.message : 'HiFi 配置失败')
+        }
+      }
+
+      if (pathname === '/hifi/load' && method === 'POST') {
+        if (hifiSession === undefined || hifiSession === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+        try {
+          const body = await readJson(req)
+          const config = await settings.read()
+          const roots = Array.isArray(config.roots) ? config.roots : []
+          const path = await resolveTrack(body?.path, roots)
+          if (path === null) return fail(res, 404, 'NOT_FOUND', '曲目不在曲库中')
+          const info = await stat(path)
+          const sourceKey = randomBytes(16).toString('hex')
+          const result = await hifiSession.load({
+            trackKey: typeof body?.trackKey === 'string' ? body.trackKey : sourceKey,
+            songKey: typeof body?.songKey === 'string' ? body.songKey : path,
+            source: {
+              kind: 'local',
+              sourceKey,
+              size: info.size,
+              mimeType: mimeOf(path),
+              fileName: basename(path),
+              path,
+            },
+            startSec: Number.isFinite(body?.startSec) ? Math.max(0, Number(body.startSec)) : 0,
+            paused: body?.paused === true,
+            loopFile: body?.loopFile === true,
+          })
+          return sendJson(res, 200, { ok: result?.ok === true, result })
+        } catch (error) {
+          return fail(res, 502, 'HIFI_LOAD_FAILED', error instanceof Error ? error.message : 'HiFi 载入失败')
+        }
+      }
+
+      if (pathname === '/hifi/play' && method === 'POST') {
+        if (hifiSession === undefined || hifiSession === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+        try { await hifiSession.play(); return sendJson(res, 200, { ok: true }) } catch (error) { return fail(res, 502, 'HIFI_TRANSPORT_FAILED', error instanceof Error ? error.message : 'HiFi 播放失败') }
+      }
+
+      if (pathname === '/hifi/pause' && method === 'POST') {
+        if (hifiSession === undefined || hifiSession === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+        try { await hifiSession.pause(); return sendJson(res, 200, { ok: true }) } catch (error) { return fail(res, 502, 'HIFI_TRANSPORT_FAILED', error instanceof Error ? error.message : 'HiFi 暂停失败') }
+      }
+
+      if (pathname === '/hifi/seek' && method === 'POST') {
+        if (hifiSession === undefined || hifiSession === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+        try {
+          const body = await readJson(req)
+          const position = Number(body?.positionSec)
+          if (!Number.isFinite(position) || position < 0) return fail(res, 400, 'BAD_POSITION', '位置无效')
+          await hifiSession.seek(position)
+          return sendJson(res, 200, { ok: true })
+        } catch (error) { return fail(res, 502, 'HIFI_TRANSPORT_FAILED', error instanceof Error ? error.message : 'HiFi 跳转失败') }
+      }
+
+      if (pathname === '/hifi/stop' && method === 'POST') {
+        if (hifiSession === undefined || hifiSession === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+        try { await hifiSession.stop(); return sendJson(res, 200, { ok: true }) } catch (error) { return fail(res, 502, 'HIFI_TRANSPORT_FAILED', error instanceof Error ? error.message : 'HiFi 停止失败') }
       }
 
       if (pathname === '/hifi/devices' && method === 'GET') {
