@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "f3f7889e8d5b"
+    var CLIENT_BUILD = "f79efca38ee3"
 
     // ── src/client/app/runtime.js
     /**
@@ -212593,7 +212593,9 @@ window.__ModuleLoader__.load({
       var volumeRect = volumeRectPair[0]
       var setVolumeRect = volumeRectPair[1]
       var sidebarControls = ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'hover'
-      var showSideExtras = sidebarControls !== 'off' && wide && snap.queue.length > 0
+      // 常驻显示 is explicit: it may show the controls even when the sidebar is too
+      // narrow for the hover layout. Hover keeps the width guard so it never covers text.
+      var showSideExtras = sidebarControls !== 'off' && snap.queue.length > 0 && (wide || sidebarControls === 'always')
 
       useEffect(function () {
         if (!showSideExtras) setVolumeOpen(false)
