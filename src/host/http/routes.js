@@ -254,6 +254,7 @@ export function createRoutes({
   watcher,
   getLibraryRevision,
   updateChecker,
+  hifi,
 }) {
   /** '' in settings means the plugin's own data directory. */
   const settingsDir = typeof settings.dir === 'string' && settings.dir !== '' ? settings.dir : ''
@@ -563,6 +564,16 @@ export function createRoutes({
       if (pathname.startsWith('/online/')) {
         await online(req, res, { url, pathname, method, params })
         return
+      }
+
+      if (pathname === '/hifi/status' && method === 'GET') {
+        if (hifi === undefined || hifi === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+        try {
+          const status = params.get('refresh') === '1' ? await hifi.detect() : (hifi.status() || await hifi.detect())
+          return sendJson(res, 200, { ok: true, status, runtimeDir: await hifi.runtimeDir() })
+        } catch (error) {
+          return fail(res, 502, 'HIFI_FAILED', error instanceof Error ? error.message : 'HiFi 检测失败')
+        }
       }
 
       if (pathname === '/config' && method === 'GET') {

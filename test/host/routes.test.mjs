@@ -23,7 +23,12 @@ const library = {
     scannedAt: 0,
   }),
 }
-const handle = createRoutes({ settings, library })
+const hifi = {
+  async detect() { return { supported: true, path: 'C:/tools/mpv.exe', version: '0.42.0' } },
+  status() { return null },
+  async runtimeDir() { return 'C:/dsh-home/music/hifi-runtime/mpv' },
+}
+const handle = createRoutes({ settings, library, hifi })
 
 // config
 let res = fakeRes()
@@ -31,6 +36,13 @@ await handle(fakeReq('/music/config'), res)
 assert.equal(res.status, 200)
 assert.equal(res.json().ok, true)
 assert.equal(res.json().config.depth, 2)
+
+// hifi runtime status (refresh forces a probe)
+res = fakeRes()
+await handle(fakeReq('/music/hifi/status?refresh=1'), res)
+assert.equal(res.status, 200)
+assert.equal(res.json().status.version, '0.42.0')
+assert.equal(res.json().runtimeDir, 'C:/dsh-home/music/hifi-runtime/mpv')
 
 // library
 res = fakeRes()

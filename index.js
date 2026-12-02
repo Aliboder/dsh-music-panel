@@ -30,6 +30,7 @@ import { initSongRegistry, clearSongRegistry } from './src/host/providers/source
 import { omni, registerBodianFoliaSource, registerKugouSource, registerLocalSource, registerNeteaseFoliaSource, registerOnlineSources, registerQqFoliaSource, registerQishuiFoliaSource, resetSources } from './src/host/providers/sources/index.js'
 import { createAudioFocusService } from './src/host/services/audio-focus.js'
 import { createUpdateChecker } from './src/host/services/update/checker.js'
+import { createHifiRuntime } from './src/host/services/hifi/runtime.js'
 
 /** Cordis plugin name. */
 export const name = 'music'
@@ -131,6 +132,7 @@ export function apply(ctx, rawConfig) {
   }
   // New-version check: lazy (the client asks when the panel/About opens), cached on disk,
   // and disabled entirely by the settings switch.
+  const hifi = createHifiRuntime({ dataDir: settings.dir })
   const updateChecker = createUpdateChecker({
     dir: settings.dir,
     getConfig: () => settings.read(),
@@ -153,6 +155,7 @@ export function apply(ctx, rawConfig) {
     lyricState,
     audioFocus,
     updateChecker,
+    hifi,
   })
 
 
