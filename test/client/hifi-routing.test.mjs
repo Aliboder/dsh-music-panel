@@ -109,7 +109,10 @@ const plugin = definition.factory((name) => {
 })
 const player = plugin.__internals.player
 player.attachAudio(createAudioElement())
-player.playList([{ path: 'D:/music/hifi-test.flac', title: 'HiFi Test', artist: 'Test', durationSec: 200 }], 0)
+player.playList([
+  { path: 'D:/music/hifi-test.flac', title: 'HiFi Test', artist: 'Test', durationSec: 200 },
+  { path: 'D:/music/hifi-next.flac', title: 'HiFi Next', artist: 'Test', durationSec: 180 },
+], 0)
 await new Promise((resolve) => setTimeout(resolve, 30))
 assert.ok(calls.some((call) => call.path === 'music/hifi/config'), 'the output config is pushed before loading')
 const loadCall = calls.find((call) => call.path === 'music/hifi/load')
@@ -126,6 +129,13 @@ assert.ok(calls.some((call) => call.path === 'music/hifi/seek' && call.body.posi
 player.pause()
 await new Promise((resolve) => setTimeout(resolve, 10))
 assert.ok(calls.some((call) => call.path === 'music/hifi/pause'), 'pause goes to mpv')
+player.setVolume(0.5)
+await new Promise((resolve) => setTimeout(resolve, 10))
+const volumeCall = calls.filter((call) => call.path === 'music/hifi/config').at(-1)
+assert.ok(volumeCall.body.volume > 70 && volumeCall.body.volume < 85, 'the player volume reaches mpv config')
+player.next()
+await new Promise((resolve) => setTimeout(resolve, 30))
+assert.equal(calls.filter((call) => call.path === 'music/hifi/load').at(-1).body.path, 'D:/music/hifi-next.flac', 'next loads the next song through mpv')
 player.playList([{ path: 'online:navidrome:7', title: 'Navidrome Test', onlineProvider: 'navidrome', onlineId: '7', durationSec: 100 }], 0)
 await new Promise((resolve) => setTimeout(resolve, 30))
 const navLoad = calls.filter((call) => call.path === 'music/hifi/load').at(-1)
