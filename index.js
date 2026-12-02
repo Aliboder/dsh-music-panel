@@ -32,6 +32,7 @@ import { createAudioFocusService } from './src/host/services/audio-focus.js'
 import { createUpdateChecker } from './src/host/services/update/checker.js'
 import { createHifiRuntime } from './src/host/services/hifi/runtime.js'
 import { createHifiInstaller } from './src/host/services/hifi/installer.js'
+import { createHifiSession } from './src/host/services/hifi/session.js'
 
 /** Cordis plugin name. */
 export const name = 'music'
@@ -114,6 +115,9 @@ export function apply(ctx, rawConfig) {
   }, 'music: audio focus')
 
   // Watchers do not outlive the plugin; config writes resync them from the route.
+  ctx.effect(() => () => {
+    void hifiSession.dispose().catch(() => {})
+  }, 'music: hifi session')
   ctx.effect(() => () => watcher.stop(), 'music: folder watcher')
 
   // Register every source while apply() is still running. The HTTP route must not
@@ -135,6 +139,7 @@ export function apply(ctx, rawConfig) {
   // and disabled entirely by the settings switch.
   const hifiInstaller = createHifiInstaller({ dataDir: settings.dir })
   const hifi = createHifiRuntime({ dataDir: settings.dir, isInstalling: hifiInstaller.isInstalling })
+  const hifiSession = createHifiSession({ runtime: hifi, dataDir: settings.dir })
   const updateChecker = createUpdateChecker({
     dir: settings.dir,
     getConfig: () => settings.read(),
@@ -159,6 +164,7 @@ export function apply(ctx, rawConfig) {
     updateChecker,
     hifi,
     hifiInstaller,
+    hifiSession,
   })
 
 

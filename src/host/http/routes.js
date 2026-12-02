@@ -256,6 +256,7 @@ export function createRoutes({
   updateChecker,
   hifi,
   hifiInstaller,
+  hifiSession,
 }) {
   /** '' in settings means the plugin's own data directory. */
   const settingsDir = typeof settings.dir === 'string' && settings.dir !== '' ? settings.dir : ''
@@ -586,6 +587,25 @@ export function createRoutes({
         } catch (error) {
           return fail(res, 502, 'HIFI_INSTALL_FAILED', error instanceof Error ? error.message : '取消安装失败')
         }
+      }
+
+      if (pathname === '/hifi/devices' && method === 'GET') {
+        if (hifiSession === undefined || hifiSession === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+        try {
+          return sendJson(res, 200, { ok: true, devices: await hifiSession.devices() })
+        } catch (error) {
+          return fail(res, 502, 'HIFI_DEVICES_FAILED', error instanceof Error ? error.message : '设备列表失败')
+        }
+      }
+
+      if (pathname === '/hifi/session' && method === 'GET') {
+        if (hifiSession === undefined || hifiSession === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+        return sendJson(res, 200, {
+          ok: true,
+          state: hifiSession.snapshot(),
+          clock: hifiSession.clock(),
+          error: hifiSession.error(),
+        })
       }
 
       if (pathname === '/hifi/status' && method === 'GET') {

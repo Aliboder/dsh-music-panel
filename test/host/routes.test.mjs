@@ -35,7 +35,13 @@ const hifiInstaller = {
   async cancel() { hifiCancelCalls += 1; return null },
   isInstalling() { return false },
 }
-const handle = createRoutes({ settings, library, hifi, hifiInstaller })
+const hifiSession = {
+  async devices() { return [{ name: 'auto', description: '自动', driver: 'auto', direct: false }] },
+  snapshot() { return { status: 'idle' } },
+  clock() { return null },
+  error() { return null },
+}
+const handle = createRoutes({ settings, library, hifi, hifiInstaller, hifiSession })
 
 // config
 let res = fakeRes()
@@ -62,6 +68,16 @@ res = fakeRes()
 await handle(fakeReq('/music/hifi/install/cancel', 'POST'), res)
 assert.equal(res.status, 200)
 assert.equal(hifiCancelCalls, 1)
+
+res = fakeRes()
+await handle(fakeReq('/music/hifi/devices'), res)
+assert.equal(res.status, 200)
+assert.equal(res.json().devices[0].name, 'auto')
+
+res = fakeRes()
+await handle(fakeReq('/music/hifi/session'), res)
+assert.equal(res.status, 200)
+assert.equal(res.json().state.status, 'idle')
 
 // library
 res = fakeRes()
