@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "be36dc8eb1fa"
+    var CLIENT_BUILD = "5cbe3437fadd"
 
     // ── src/client/app/runtime.js
     /**
@@ -191795,6 +191795,7 @@ window.__ModuleLoader__.load({
       '.mp-online-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}',
       '.mp-online-card{--mp-brand:#4176E6;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:13px;border-radius:16px;border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));background:var(--dsw-alias-bg-layer-2,#1e1e22);min-width:0;min-height:0}',
       '.mp-online-card.is-expanded{grid-column:1/-1;min-height:0}',
+      '.mp-online-card.is-now-playing{margin-bottom:10px}',
       '.mp-online-card:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 8px 8px 0;background:var(--mp-brand)}',
       '.mp-online-card.is-netease{--mp-brand:#e60026}',
       '.mp-online-card.is-qq{--mp-brand:#31c27c}',
