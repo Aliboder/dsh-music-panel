@@ -102,6 +102,10 @@ const buildMpvArgs = ({ platform, ipc, exclusive, dsdMode, ao } = {}) => {
         '--audio-device=auto',
         `--audio-exclusive=${effectiveExclusive(platform, exclusive) ? 'yes' : 'no'}`,
     ];
+    // mpv 0.42's default exclusive buffer is not device-period aligned on some
+    // Windows endpoints and fails with AUDCLNT_E_BUFFER_SIZE_NOT_ALIGNED. The
+    // minimum period is the value that initializes successfully on those devices.
+    if (platform === 'win32' && effectiveExclusive(platform, exclusive)) args.push('--wasapi-exclusive-buffer=min');
     if (dsdMode === 'dop') args.push('--audio-spdif=dsd');
     args.push(buildIpcArg(platform, ipc));
     if (ao !== undefined && ao !== null && ao !== '') {

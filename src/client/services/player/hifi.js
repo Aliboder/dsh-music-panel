@@ -126,6 +126,9 @@ function mpHifiPoll() {
       if (body.clock && body.clock.trackKey === mpHifi.trackKey) {
         mpHifi.position = Number(body.clock.positionSec) || mpHifi.position
         mpHifi.sampledAt = Number(body.clock.sampledAtMs) || Date.now()
+        // The state snapshot's positionSec only moves when another state field
+        // changes; the clock is the value the player must follow.
+        if (mpHifi.active) mpHifiNotifyState()
       }
     })
     .catch(function () {})

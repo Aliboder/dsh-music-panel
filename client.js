@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "dab94b17a0b3"
+    var CLIENT_BUILD = "5501a918a273"
 
     // ── src/client/app/runtime.js
     /**
@@ -184721,6 +184721,9 @@ window.__ModuleLoader__.load({
           if (body.clock && body.clock.trackKey === mpHifi.trackKey) {
             mpHifi.position = Number(body.clock.positionSec) || mpHifi.position
             mpHifi.sampledAt = Number(body.clock.sampledAtMs) || Date.now()
+            // The state snapshot's positionSec only moves when another state field
+            // changes; the clock is the value the player must follow.
+            if (mpHifi.active) mpHifiNotifyState()
           }
         })
         .catch(function () {})

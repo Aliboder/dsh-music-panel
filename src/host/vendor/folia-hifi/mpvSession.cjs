@@ -334,6 +334,7 @@ const createMpvSession = ({
         durationSec: mpv.duration,
         positionSec: position(),
         paused: isPlayingEntry() ? mpv.paused : true,
+        pausedForCache: mpv.pausedForCache === true,
         loopFile: proc && mpv.loopFile !== null ? mpv.loopFile : loopFile,
         audioParams: mpv.audioParams,
         audioOutParams: mpv.audioOutParams,

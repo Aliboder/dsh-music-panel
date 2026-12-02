@@ -34,3 +34,9 @@ Folia 的运行边界是 Electron IPC + preload；DSH 插件没有这层 IPC，�
 - 设置页 `播放控制 → HiFi`
 - mpv 运行时下载 / 手动路径
 - 本地文件与 Navidrome 的来源桥
+
+## 本插件适配
+
+Windows 独占额外传 `--wasapi-exclusive-buffer=min`。mpv 0.42 的默认独占缓冲区在部分
+WASAPI 端点上会报 `AUDCLNT_E_BUFFER_SIZE_NOT_ALIGNED`，导致时间轴不前进；最小设备周期在
+本机 Realtek / 虚拟声卡上均可初始化。其余参数保持 Folia 原样。
