@@ -100,6 +100,20 @@ assert.equal(lastHifiLoad.source.kind, 'local')
 assert.equal(lastHifiLoad.source.path, file)
 assert.ok(lastHifiLoad.source.size > 0)
 
+res = fakeRes()
+await handle(fakeReq('/music/hifi/load', 'POST', {}, JSON.stringify({
+  url: 'http://127.0.0.1:1234/music/online/stream?provider=navidrome&id=7',
+  fileName: 'Navidrome song',
+  songKey: 'nav-7',
+})), res)
+assert.equal(res.status, 200)
+assert.equal(lastHifiLoad.source.kind, 'navidrome')
+assert.ok(lastHifiLoad.source.url.indexOf('/music/online/stream') > 0)
+
+res = fakeRes()
+await handle(fakeReq('/music/hifi/load', 'POST', {}, JSON.stringify({ url: 'https://example.com/evil' })), res)
+assert.equal(res.status, 400)
+
 // library
 res = fakeRes()
 await handle(fakeReq('/music/library'), res)

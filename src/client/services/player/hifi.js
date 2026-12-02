@@ -30,6 +30,9 @@ function mpHifiReset() {
 function mpHifiEligible(item) {
   if (mpHifi.blocked) return false
   if (!item || typeof item.path !== 'string' || item.path === '') return false
+  if (item.onlineProvider === 'navidrome' && typeof item.onlineId === 'string' && item.onlineId !== '') {
+    return readPrefs().hifiEnabled === true
+  }
   if (item.onlineProvider || item.path.indexOf('online:') === 0) return false
   return readPrefs().hifiEnabled === true
 }
@@ -175,9 +178,26 @@ function mpHifiLoad(item, startSec, autoplay) {
   mpHifi.sampledAt = Date.now()
   mpHifi.endedKey = ''
   mpHifiStartTimer()
+  var navidrome = item.onlineProvider === 'navidrome' && typeof item.onlineId === 'string' && item.onlineId !== ''
+  var navidromeUrl = ''
+  if (navidrome) {
+    try {
+      navidromeUrl = new URL(onlineStreamUrl('navidrome', item.onlineId), window.location.href).toString()
+    } catch (error) {
+      navidromeUrl = ''
+    }
+  }
   return mpHifiConfigure()
     .then(function () {
-      return postJson(API + 'hifi/load', {
+      return postJson(API + 'hifi/load', navidrome ? {
+        url: navidromeUrl,
+        fileName: item.title || 'stream',
+        trackKey: trackKey,
+        songKey: songKey,
+        startSec: Number(startSec) || 0,
+        paused: autoplay !== true,
+        loopFile: false,
+      } : {
         path: item.path,
         trackKey: trackKey,
         songKey: songKey,

@@ -615,21 +615,44 @@ export function createRoutes({
           const body = await readJson(req)
           const config = await settings.read()
           const roots = Array.isArray(config.roots) ? config.roots : []
-          const path = await resolveTrack(body?.path, roots)
-          if (path === null) return fail(res, 404, 'NOT_FOUND', '曲目不在曲库中')
-          const info = await stat(path)
-          const sourceKey = randomBytes(16).toString('hex')
-          const result = await hifiSession.load({
-            trackKey: typeof body?.trackKey === 'string' ? body.trackKey : sourceKey,
-            songKey: typeof body?.songKey === 'string' ? body.songKey : path,
-            source: {
+          let source
+          let sourceKey = ''
+          let songKey = typeof body?.songKey === 'string' ? body.songKey : ''
+          if (typeof body?.url === 'string' && body.url !== '') {
+            // Navidrome goes through this Host's own stream proxy, so mpv never sees the account token.
+            let parsed = null
+            try { parsed = new URL(body.url) } catch { return fail(res, 400, 'BAD_URL', 'HiFi 来源地址无效') }
+            const host = parsed.hostname === 'localhost' ? '127.0.0.1' : parsed.hostname
+            if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || (host !== '127.0.0.1' && host !== '::1')) {
+              return fail(res, 400, 'BAD_URL', 'HiFi 来源必须是本机代理')
+            }
+            if (parsed.pathname !== '/music/online/stream' && parsed.pathname !== '/music/stream') {
+              return fail(res, 400, 'BAD_URL', 'HiFi 来源路径不允许')
+            }
+            if (parsed.pathname === '/music/online/stream' && parsed.searchParams.get('provider') !== 'navidrome') {
+              return fail(res, 400, 'BAD_URL', 'HiFi 来源只接受 Navidrome')
+            }
+            source = { kind: 'navidrome', url: parsed.toString(), fileName: typeof body?.fileName === 'string' ? body.fileName : 'stream' }
+            songKey = songKey || parsed.toString()
+          } else {
+            const path = await resolveTrack(body?.path, roots)
+            if (path === null) return fail(res, 404, 'NOT_FOUND', '曲目不在曲库中')
+            const info = await stat(path)
+            sourceKey = randomBytes(16).toString('hex')
+            source = {
               kind: 'local',
               sourceKey,
               size: info.size,
               mimeType: mimeOf(path),
               fileName: basename(path),
               path,
-            },
+            }
+            songKey = songKey || path
+          }
+          const result = await hifiSession.load({
+            trackKey: typeof body?.trackKey === 'string' ? body.trackKey : (sourceKey || songKey),
+            songKey,
+            source,
             startSec: Number.isFinite(body?.startSec) ? Math.max(0, Number(body.startSec)) : 0,
             paused: body?.paused === true,
             loopFile: body?.loopFile === true,

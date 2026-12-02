@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "4747bb73c647"
+    var CLIENT_BUILD = "15264f8ce488"
 
     // ── src/client/app/runtime.js
     /**
@@ -184623,6 +184623,9 @@ window.__ModuleLoader__.load({
     function mpHifiEligible(item) {
       if (mpHifi.blocked) return false
       if (!item || typeof item.path !== 'string' || item.path === '') return false
+      if (item.onlineProvider === 'navidrome' && typeof item.onlineId === 'string' && item.onlineId !== '') {
+        return readPrefs().hifiEnabled === true
+      }
       if (item.onlineProvider || item.path.indexOf('online:') === 0) return false
       return readPrefs().hifiEnabled === true
     }
@@ -184768,9 +184771,26 @@ window.__ModuleLoader__.load({
       mpHifi.sampledAt = Date.now()
       mpHifi.endedKey = ''
       mpHifiStartTimer()
+      var navidrome = item.onlineProvider === 'navidrome' && typeof item.onlineId === 'string' && item.onlineId !== ''
+      var navidromeUrl = ''
+      if (navidrome) {
+        try {
+          navidromeUrl = new URL(onlineStreamUrl('navidrome', item.onlineId), window.location.href).toString()
+        } catch (error) {
+          navidromeUrl = ''
+        }
+      }
       return mpHifiConfigure()
         .then(function () {
-          return postJson(API + 'hifi/load', {
+          return postJson(API + 'hifi/load', navidrome ? {
+            url: navidromeUrl,
+            fileName: item.title || 'stream',
+            trackKey: trackKey,
+            songKey: songKey,
+            startSec: Number(startSec) || 0,
+            paused: autoplay !== true,
+            loopFile: false,
+          } : {
             path: item.path,
             trackKey: trackKey,
             songKey: songKey,
