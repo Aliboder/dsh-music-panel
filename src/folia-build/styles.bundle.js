@@ -4,12 +4,6 @@ function __mpStylesBundle() {
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
     var __getOwnPropNames = Object.getOwnPropertyNames;
     var __hasOwnProp = Object.prototype.hasOwnProperty;
-    var __require = /* @__PURE__ */ ((x4) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x4, {
-      get: (a4, b4) => (typeof require !== "undefined" ? require : a4)[b4]
-    }) : x4)(function(x4) {
-      if (typeof require !== "undefined") return require.apply(this, arguments);
-      if (x4 === 'react') return globalThis.__MP_REACT__; if (x4 === 'react-dom') return globalThis.__MP_REACT_DOM__ || {}; if (x4 === 'react/jsx-runtime') return globalThis.__MP_REACT__; throw Error('Dynamic require of "' + x4 + '" is not supported');
-    });
     var __esm = (fn3, res, err) => function __init() {
       if (err) throw err[0];
       try {
@@ -5361,15 +5355,15 @@ function __mpStylesBundle() {
         }
         unitIsSingleKinsokuEnd = false;
       }
-      for (const gs4 of getSharedGraphemeSegmenter().segment(segText)) {
-        const grapheme = gs4.segment;
+      for (const gs3 of getSharedGraphemeSegmenter().segment(segText)) {
+        const grapheme = gs3.segment;
         const graphemeContainsCJK = isCJK2(grapheme);
         if (unitEnd === unitStart) {
-          startUnit(grapheme, gs4.index, graphemeContainsCJK);
+          startUnit(grapheme, gs3.index, graphemeContainsCJK);
           continue;
         }
         const attachHyphen = grapheme === "-" && unitContainsCJK;
-        if (attachHyphen && isNumericHyphen(segText, gs4.index))
+        if (attachHyphen && isNumericHyphen(segText, gs3.index))
           unitHasNumericHyphen = true;
         if (unitIsSingleKinsokuEnd || kinsokuStart.has(grapheme) || leftStickyPunctuation.has(grapheme) || attachHyphen || unitHasNumericHyphen && !graphemeContainsCJK || profile.carryCJKAfterClosingQuote && graphemeContainsCJK && unitEndsWithClosingQuote) {
           appendToUnit(grapheme, graphemeContainsCJK);
@@ -5380,7 +5374,7 @@ function __mpStylesBundle() {
           continue;
         }
         pushUnit();
-        startUnit(grapheme, gs4.index, graphemeContainsCJK);
+        startUnit(grapheme, gs3.index, graphemeContainsCJK);
       }
       pushUnit();
       return units;
@@ -5450,10 +5444,10 @@ function __mpStylesBundle() {
         return null;
       const breaks = [];
       let graphemeIndex = 0;
-      for (const gs4 of getSharedGraphemeSegmenter().segment(text)) {
+      for (const gs3 of getSharedGraphemeSegmenter().segment(text)) {
         graphemeIndex++;
-        const numericSign = gs4.segment === "-" && isNumericHyphen(text, gs4.index);
-        if (isPreferredBreakGrapheme(gs4.segment) && !numericSign)
+        const numericSign = gs3.segment === "-" && isNumericHyphen(text, gs3.index);
+        if (isPreferredBreakGrapheme(gs3.segment) && !numericSign)
           breaks.push(graphemeIndex);
       }
       return breaks.length === 0 ? null : breaks;
@@ -5830,8 +5824,8 @@ function __mpStylesBundle() {
       metrics.breakableFitMode = mode;
       const graphemeSegmenter6 = getSharedGraphemeSegmenter();
       const graphemes2 = [];
-      for (const gs4 of graphemeSegmenter6.segment(seg)) {
-        graphemes2.push(gs4.segment);
+      for (const gs3 of graphemeSegmenter6.segment(seg)) {
+        graphemes2.push(gs3.segment);
       }
       if (graphemes2.length <= 1) {
         metrics.breakableFitAdvances = null;
@@ -6534,8 +6528,8 @@ function __mpStylesBundle() {
         return offsets;
       offsets = [0];
       const graphemeSegmenter6 = getSharedGraphemeSegmenter();
-      for (const gs4 of graphemeSegmenter6.segment(segments[segmentIndex])) {
-        offsets.push(gs4.index + gs4.segment.length);
+      for (const gs3 of graphemeSegmenter6.segment(segments[segmentIndex])) {
+        offsets.push(gs3.index + gs3.segment.length);
       }
       cache2.set(segmentIndex, offsets);
       return offsets;
@@ -10616,13 +10610,13 @@ function __mpStylesBundle() {
               const speed = 180 + random() * 320;
               const spread = (random() - 0.5) * 0.9;
               const life = 0.18 + random() * 0.22;
-              const at3 = state.sparkCursor * PENDOLO_SPARK_STRIDE;
-              state.sparks[at3] = point.x;
-              state.sparks[at3 + 1] = point.y;
-              state.sparks[at3 + 2] = (tx2 * direction + ty2 * spread) * speed;
-              state.sparks[at3 + 3] = (ty2 * direction - tx2 * spread) * speed;
-              state.sparks[at3 + 4] = life;
-              state.sparks[at3 + 5] = life;
+              const at4 = state.sparkCursor * PENDOLO_SPARK_STRIDE;
+              state.sparks[at4] = point.x;
+              state.sparks[at4 + 1] = point.y;
+              state.sparks[at4 + 2] = (tx2 * direction + ty2 * spread) * speed;
+              state.sparks[at4 + 3] = (ty2 * direction - tx2 * spread) * speed;
+              state.sparks[at4 + 4] = life;
+              state.sparks[at4 + 5] = life;
               state.sparkCursor = (state.sparkCursor + 1) % PENDOLO_MAX_SPARKS;
             }
           }
@@ -10662,13 +10656,13 @@ function __mpStylesBundle() {
           if (state.shake < 0.01) state.shake = 0;
           if (state.waveStart >= 0 && now - state.waveStart > state.waveDuration) state.waveStart = -1;
           const drag = Math.exp(-SPARK_DRAG * dt3);
-          for (let at3 = 0; at3 < state.sparks.length; at3 += PENDOLO_SPARK_STRIDE) {
-            if (state.sparks[at3 + 4] <= 0) continue;
-            state.sparks[at3] += state.sparks[at3 + 2] * dt3;
-            state.sparks[at3 + 1] += state.sparks[at3 + 3] * dt3;
-            state.sparks[at3 + 2] *= drag;
-            state.sparks[at3 + 3] = state.sparks[at3 + 3] * drag + SPARK_GRAVITY * dt3;
-            state.sparks[at3 + 4] -= dt3;
+          for (let at4 = 0; at4 < state.sparks.length; at4 += PENDOLO_SPARK_STRIDE) {
+            if (state.sparks[at4 + 4] <= 0) continue;
+            state.sparks[at4] += state.sparks[at4 + 2] * dt3;
+            state.sparks[at4 + 1] += state.sparks[at4 + 3] * dt3;
+            state.sparks[at4 + 2] *= drag;
+            state.sparks[at4 + 3] = state.sparks[at4 + 3] * drag + SPARK_GRAVITY * dt3;
+            state.sparks[at4 + 4] -= dt3;
           }
           return state;
         };
@@ -10750,21 +10744,21 @@ function __mpStylesBundle() {
           if (state.jewelFlare > 0.01 || state.smallJewelFlare > 0.01 || state.shake > 0.01) return false;
           if (state.tickDialLight > 0 || state.outerDialLight > 0) return false;
           if (state.waveStart >= 0) return false;
-          for (let at3 = 4; at3 < state.sparks.length; at3 += PENDOLO_SPARK_STRIDE) if (state.sparks[at3] > 0) return false;
+          for (let at4 = 4; at4 < state.sparks.length; at4 += PENDOLO_SPARK_STRIDE) if (state.sparks[at4] > 0) return false;
           return true;
         };
         GOLD = [243, 196, 107];
         toHsl = (r4, g4, b4) => {
           const rn3 = r4 / 255;
           const gn3 = g4 / 255;
-          const bn4 = b4 / 255;
-          const max = Math.max(rn3, gn3, bn4);
-          const min = Math.min(rn3, gn3, bn4);
+          const bn3 = b4 / 255;
+          const max = Math.max(rn3, gn3, bn3);
+          const min = Math.min(rn3, gn3, bn3);
           const l4 = (max + min) / 2;
           if (max === min) return [0, 0, l4];
           const d4 = max - min;
           const s4 = l4 > 0.5 ? d4 / (2 - max - min) : d4 / (max + min);
-          const h4 = max === rn3 ? (gn3 - bn4) / d4 + (gn3 < bn4 ? 6 : 0) : max === gn3 ? (bn4 - rn3) / d4 + 2 : (rn3 - gn3) / d4 + 4;
+          const h4 = max === rn3 ? (gn3 - bn3) / d4 + (gn3 < bn3 ? 6 : 0) : max === gn3 ? (bn3 - rn3) / d4 + 2 : (rn3 - gn3) / d4 + 4;
           return [h4 / 6, s4, l4];
         };
         fromHsl = (h4, s4, l4) => {
@@ -10906,12 +10900,12 @@ function __mpStylesBundle() {
         hasOverlay = (fx2) => {
           if (fx2.jewelFlare > 0.01 || fx2.smallJewelFlare > 0.01) return true;
           if (fx2.tickDialLight > 0 || fx2.outerDialLight > 0) return true;
-          for (let at3 = 4; at3 < fx2.sparks.length; at3 += PENDOLO_SPARK_STRIDE) if (fx2.sparks[at3] > 0) return true;
+          for (let at4 = 4; at4 < fx2.sparks.length; at4 += PENDOLO_SPARK_STRIDE) if (fx2.sparks[at4] > 0) return true;
           return false;
         };
         PENDOLO_OVERLAY_STRIDE = 9;
         PENDOLO_OVERLAY_MAX_VERTICES = (TICK_COUNT + DIAL_SEGMENTS * 4 + 8 + PENDOLO_MAX_SPARKS * 2) * 6;
-        pushQuad = (out, at3, corners, color, alpha, radial2, height = PENDOLO_BEAT_OVERLAY_HEIGHT) => {
+        pushQuad = (out, at4, corners, color, alpha, radial2, height = PENDOLO_BEAT_OVERLAY_HEIGHT) => {
           const [x03, y02, x13, y12, x22, y22, x32, y32] = corners;
           const r4 = color[0] / 255 * alpha;
           const g4 = color[1] / 255 * alpha;
@@ -10924,7 +10918,7 @@ function __mpStylesBundle() {
             [x13, y12, 1, -1],
             [x32, y32, 1, 1]
           ];
-          let offset = at3 * PENDOLO_OVERLAY_STRIDE;
+          let offset = at4 * PENDOLO_OVERLAY_STRIDE;
           for (const [x4, y4, u4, v5] of verts) {
             out[offset] = x4;
             out[offset + 1] = y4;
@@ -10937,15 +10931,15 @@ function __mpStylesBundle() {
             out[offset + 8] = height;
             offset += PENDOLO_OVERLAY_STRIDE;
           }
-          return at3 + 6;
+          return at4 + 6;
         };
-        pushSegment = (out, at3, ax2, ay2, bx2, by2, width, color, alpha, height = PENDOLO_BEAT_OVERLAY_HEIGHT) => {
+        pushSegment = (out, at4, ax2, ay2, bx2, by2, width, color, alpha, height = PENDOLO_BEAT_OVERLAY_HEIGHT) => {
           const length = Math.hypot(bx2 - ax2, by2 - ay2) || 1;
           const nx2 = -(by2 - ay2) / length * width * 0.5;
           const ny2 = (bx2 - ax2) / length * width * 0.5;
-          return pushQuad(out, at3, [ax2 + nx2, ay2 + ny2, bx2 + nx2, by2 + ny2, ax2 - nx2, ay2 - ny2, bx2 - nx2, by2 - ny2], color, alpha, false, height);
+          return pushQuad(out, at4, [ax2 + nx2, ay2 + ny2, bx2 + nx2, by2 + ny2, ax2 - nx2, ay2 - ny2, bx2 - nx2, by2 - ny2], color, alpha, false, height);
         };
-        pushLitRing = (out, at3, centerX, centerY, dialR, light, color) => {
+        pushLitRing = (out, at4, centerX, centerY, dialR, light, color) => {
           const height = 0;
           const hot = heatPendoloBeatFxColor(color, 0.3 * light);
           for (let index = 0; index < DIAL_SEGMENTS; index += 1) {
@@ -10955,14 +10949,14 @@ function __mpStylesBundle() {
             const y02 = centerY + dialR * Math.sin(a02);
             const x13 = centerX + dialR * Math.cos(a12);
             const y12 = centerY + dialR * Math.sin(a12);
-            at3 = pushSegment(out, at3, x03, y02, x13, y12, DIAL_GLOW_WIDTH, color, 0.22 * light, height);
-            at3 = pushSegment(out, at3, x03, y02, x13, y12, 1.5 + 1.5 * light, hot, light, height);
+            at4 = pushSegment(out, at4, x03, y02, x13, y12, DIAL_GLOW_WIDTH, color, 0.22 * light, height);
+            at4 = pushSegment(out, at4, x03, y02, x13, y12, 1.5 + 1.5 * light, hot, light, height);
           }
-          return at3;
+          return at4;
         };
         buildPendoloBeatFxOverlay = (out, input, fx2) => {
           if (!hasOverlay(fx2)) return 0;
-          let at3 = 0;
+          let at4 = 0;
           const { centerX, centerY, baseRadius, escapementAngle } = input;
           if (fx2.tickDialLight > 0) {
             const outerTickR = baseRadius * PENDOLO_TICK_DIAL;
@@ -10972,9 +10966,9 @@ function __mpStylesBundle() {
               const tickLen = index % 5 === 0 ? 12 : 6;
               const cos = Math.cos(angle);
               const sin = Math.sin(angle);
-              at3 = pushSegment(
+              at4 = pushSegment(
                 out,
-                at3,
+                at4,
                 centerX + outerTickR * cos,
                 centerY + outerTickR * sin,
                 centerX + (outerTickR + tickLen) * cos,
@@ -10985,15 +10979,15 @@ function __mpStylesBundle() {
               );
             }
           }
-          if (fx2.tickDialLight > 0) at3 = pushLitRing(out, at3, centerX, centerY, baseRadius * PENDOLO_TICK_DIAL, fx2.tickDialLight, fx2.color);
-          if (fx2.outerDialLight > 0) at3 = pushLitRing(out, at3, centerX, centerY, baseRadius * PENDOLO_OUTER_DIAL, fx2.outerDialLight, fx2.color);
+          if (fx2.tickDialLight > 0) at4 = pushLitRing(out, at4, centerX, centerY, baseRadius * PENDOLO_TICK_DIAL, fx2.tickDialLight, fx2.color);
+          if (fx2.outerDialLight > 0) at4 = pushLitRing(out, at4, centerX, centerY, baseRadius * PENDOLO_OUTER_DIAL, fx2.outerDialLight, fx2.color);
           if (fx2.jewelFlare > 0.01 || fx2.smallJewelFlare > 0.01) {
             const hot = heatPendoloBeatFxColor(fx2.color, 0.6);
             for (const jewel of resolveJewels(input)) {
               const flare = jewel.small ? Math.max(fx2.jewelFlare, fx2.smallJewelFlare) : fx2.jewelFlare;
               if (flare <= 0.01) continue;
               const r4 = flareRadius(flare, jewel.small);
-              at3 = pushQuad(out, at3, [jewel.x - r4, jewel.y - r4, jewel.x + r4, jewel.y - r4, jewel.x - r4, jewel.y + r4, jewel.x + r4, jewel.y + r4], hot, Math.min(1, flare), true, jewel.height);
+              at4 = pushQuad(out, at4, [jewel.x - r4, jewel.y - r4, jewel.x + r4, jewel.y - r4, jewel.x - r4, jewel.y + r4, jewel.x + r4, jewel.y + r4], hot, Math.min(1, flare), true, jewel.height);
             }
           }
           const tail = fx2.color;
@@ -11006,10 +11000,10 @@ function __mpStylesBundle() {
             const vx2 = fx2.sparks[p4 + 2];
             const vy2 = fx2.sparks[p4 + 3];
             const alpha = sparkAlpha(life);
-            at3 = pushSegment(out, at3, x4, y4, x4 - vx2 * SPARK_TRAIL, y4 - vy2 * SPARK_TRAIL, SPARK_WIDTH, tail, alpha);
-            at3 = pushSegment(out, at3, x4, y4, x4 - vx2 * SPARK_HEAD, y4 - vy2 * SPARK_HEAD, SPARK_HEAD_WIDTH, head, alpha);
+            at4 = pushSegment(out, at4, x4, y4, x4 - vx2 * SPARK_TRAIL, y4 - vy2 * SPARK_TRAIL, SPARK_WIDTH, tail, alpha);
+            at4 = pushSegment(out, at4, x4, y4, x4 - vx2 * SPARK_HEAD, y4 - vy2 * SPARK_HEAD, SPARK_HEAD_WIDTH, head, alpha);
           }
-          return at3;
+          return at4;
         };
         resolvePendoloWaveUniform = (wave2) => wave2 ? [wave2.radius, wave2.band, PENDOLO_WAVE_PUSH * wave2.strength, PENDOLO_WAVE_LIGHT * wave2.strength] : [0, 0, 0, 0];
         rgba = (color, alpha) => `rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
@@ -11795,8 +11789,8 @@ function __mpStylesBundle() {
             }
             base.setActivePartId(baseId);
             if (outline.kind === "polyline") {
-              const [wr3, wg2, wb2, wa3] = outline.rgba;
-              base.appendWall(outline.pts, sourceId, baseId, [wr3, wg2, wb2, wa3 * PENDOLO_GEAR_WALL_ALPHA]);
+              const [wr3, wg3, wb3, wa3] = outline.rgba;
+              base.appendWall(outline.pts, sourceId, baseId, [wr3, wg3, wb3, wa3 * PENDOLO_GEAR_WALL_ALPHA]);
               base.setActivePartId(baseId);
               base.appendPolyline(outline.pts, outline.lineWidth, outline.rgba, true);
             } else {
@@ -11899,14 +11893,14 @@ function __mpStylesBundle() {
           const H4 = Math.max(1, cameraHeightPx);
           const B4 = Math.max(0, backDistancePx);
           const D4 = Math.max(1, targetDistancePx);
-          const Dc4 = D4 + B4;
-          const L23 = Dc4 * Dc4 + H4 * H4;
+          const Dc3 = D4 + B4;
+          const L23 = Dc3 * Dc3 + H4 * H4;
           const L4 = Math.sqrt(L23);
           const F4 = PENDOLO_HUB_VIEW_FOCAL_FACTOR * Math.max(1, viewportWidth, viewportHeight);
           const sx2 = viewportWidth * PENDOLO_HUB_VIEW_TARGET_X - hubX;
           const sy2 = viewportHeight * PENDOLO_HUB_VIEW_TARGET_Y - hubY;
-          const w02 = s4 * Dc4 / L23;
-          const wc3 = (Dc4 * B4 + H4 * H4) / L23;
+          const w02 = s4 * Dc3 / L23;
+          const wc3 = (Dc3 * B4 + H4 * H4) / L23;
           const matrix = new Float32Array([
             sx2 * w02,
             F4 * s4 / L4,
@@ -11922,7 +11916,7 @@ function __mpStylesBundle() {
           return {
             matrix,
             flat: false,
-            lift: [sx2 * lw2, -F4 * Dc4 / L23 + sy2 * lw2, lw2],
+            lift: [sx2 * lw2, -F4 * Dc3 / L23 + sy2 * lw2, lw2],
             invFocal: 0
           };
         };
@@ -12271,16 +12265,16 @@ function __mpStylesBundle() {
           return shader;
         };
         linkProgram = (gl3, vert, frag) => {
-          const vs4 = compileShader(gl3, gl3.VERTEX_SHADER, vert);
-          const fs4 = compileShader(gl3, gl3.FRAGMENT_SHADER, frag);
-          if (!vs4 || !fs4) return null;
+          const vs3 = compileShader(gl3, gl3.VERTEX_SHADER, vert);
+          const fs3 = compileShader(gl3, gl3.FRAGMENT_SHADER, frag);
+          if (!vs3 || !fs3) return null;
           const program = gl3.createProgram();
           if (!program) return null;
-          gl3.attachShader(program, vs4);
-          gl3.attachShader(program, fs4);
+          gl3.attachShader(program, vs3);
+          gl3.attachShader(program, fs3);
           gl3.linkProgram(program);
-          gl3.deleteShader(vs4);
-          gl3.deleteShader(fs4);
+          gl3.deleteShader(vs3);
+          gl3.deleteShader(fs3);
           if (!gl3.getProgramParameter(program, gl3.LINK_STATUS)) {
             console.warn("[pendoloClockworkWebGL] program link", gl3.getProgramInfoLog(program));
             gl3.deleteProgram(program);
@@ -15182,8 +15176,8 @@ function __mpStylesBundle() {
           });
           const haloBackground = useMemo(() => {
             const [r4, g4, b4] = beatFx.color;
-            const at3 = (alpha) => `rgba(${r4},${g4},${b4},${alpha})`;
-            return `radial-gradient(circle closest-side, ${at3(0)} 0%, ${at3(0)} 45%, ${at3(PENDOLO_HALO_ALPHA * 0.15)} 65%, ${at3(PENDOLO_HALO_ALPHA)} 88%, ${at3(0)} 100%)`;
+            const at4 = (alpha) => `rgba(${r4},${g4},${b4},${alpha})`;
+            return `radial-gradient(circle closest-side, ${at4(0)} 0%, ${at4(0)} 45%, ${at4(PENDOLO_HALO_ALPHA * 0.15)} 65%, ${at4(PENDOLO_HALO_ALPHA)} 88%, ${at4(0)} 100%)`;
           }, [beatFx.color]);
           const balanceGearX = centerX + sideSign * baseRadius * 0.2;
           const balanceGearY = centerY - baseRadius * 0.75;
@@ -18583,8 +18577,8 @@ function __mpStylesBundle() {
           if (regime === "linear" && !fit.guessed && last && last.naturalWidth > 0) {
             fit.guessed = true;
             const guess = last.fontPx * width / last.naturalWidth;
-            for (const at3 of [guess * (1 - FIT_GUESS_MARGIN), guess * (1 + FIT_GUESS_MARGIN)]) {
-              if (at3 > fit.fits && at3 < fit.overflows && at3 >= LINEAR_FROM_PX) prepareLineAt(measures, at3);
+            for (const at4 of [guess * (1 - FIT_GUESS_MARGIN), guess * (1 + FIT_GUESS_MARGIN)]) {
+              if (at4 > fit.fits && at4 < fit.overflows && at4 >= LINEAR_FROM_PX) prepareLineAt(measures, at4);
             }
             if (fontPx <= fit.fits) return true;
             if (fontPx >= fit.overflows) return false;
@@ -23318,10 +23312,10 @@ function __mpStylesBundle() {
           const t5 = pa[b4];
           E4 = t5.vertexShader, A4 = t5.fragmentShader;
         } else E4 = s5.vertexShader, A4 = s5.fragmentShader, l4.update(s5), R4 = l4.getVertexShaderID(s5), C4 = l4.getFragmentShaderID(s5);
-        const P4 = t4.getRenderTarget(), L4 = t4.state.buffers.depth.getReversed(), U4 = true === v5.isInstancedMesh, D4 = true === v5.isBatchedMesh, N4 = !!s5.map, O4 = !!s5.matcap, F4 = !!M5, B4 = !!s5.aoMap, z4 = !!s5.lightMap, k4 = !!s5.bumpMap, V4 = !!s5.normalMap, H4 = !!s5.displacementMap, G4 = !!s5.emissiveMap, W5 = !!s5.metalnessMap, X4 = !!s5.roughnessMap, j4 = s5.anisotropy > 0, q4 = s5.clearcoat > 0, Y4 = s5.dispersion > 0, Z4 = s5.iridescence > 0, J4 = s5.sheen > 0, K4 = s5.transmission > 0, $4 = j4 && !!s5.anisotropyMap, Q4 = q4 && !!s5.clearcoatMap, tt3 = q4 && !!s5.clearcoatNormalMap, et2 = q4 && !!s5.clearcoatRoughnessMap, nt2 = Z4 && !!s5.iridescenceMap, it3 = Z4 && !!s5.iridescenceThicknessMap, rt3 = J4 && !!s5.sheenColorMap, st3 = J4 && !!s5.sheenRoughnessMap, at3 = !!s5.specularMap, ot2 = !!s5.specularColorMap, lt3 = !!s5.specularIntensityMap, ct3 = K4 && !!s5.transmissionMap, ht2 = K4 && !!s5.thicknessMap, ut3 = !!s5.gradientMap, pt4 = !!s5.alphaMap, mt2 = s5.alphaTest > 0, ft3 = !!s5.alphaHash, gt3 = !!s5.extensions;
+        const P4 = t4.getRenderTarget(), L4 = t4.state.buffers.depth.getReversed(), U4 = true === v5.isInstancedMesh, D4 = true === v5.isBatchedMesh, N4 = !!s5.map, O4 = !!s5.matcap, F4 = !!M5, B4 = !!s5.aoMap, z4 = !!s5.lightMap, k4 = !!s5.bumpMap, V4 = !!s5.normalMap, H4 = !!s5.displacementMap, G4 = !!s5.emissiveMap, W5 = !!s5.metalnessMap, X4 = !!s5.roughnessMap, j4 = s5.anisotropy > 0, q4 = s5.clearcoat > 0, Y4 = s5.dispersion > 0, Z4 = s5.iridescence > 0, J4 = s5.sheen > 0, K4 = s5.transmission > 0, $4 = j4 && !!s5.anisotropyMap, Q4 = q4 && !!s5.clearcoatMap, tt3 = q4 && !!s5.clearcoatNormalMap, et2 = q4 && !!s5.clearcoatRoughnessMap, nt2 = Z4 && !!s5.iridescenceMap, it4 = Z4 && !!s5.iridescenceThicknessMap, rt3 = J4 && !!s5.sheenColorMap, st3 = J4 && !!s5.sheenRoughnessMap, at4 = !!s5.specularMap, ot2 = !!s5.specularColorMap, lt3 = !!s5.specularIntensityMap, ct3 = K4 && !!s5.transmissionMap, ht2 = K4 && !!s5.thicknessMap, ut3 = !!s5.gradientMap, pt3 = !!s5.alphaMap, mt2 = s5.alphaTest > 0, ft3 = !!s5.alphaHash, gt3 = !!s5.extensions;
         let vt3 = 0;
         s5.toneMapped && (null !== P4 && true !== P4.isXRRenderTarget || (vt3 = t4.toneMapping));
-        const _t2 = { shaderID: b4, shaderType: s5.type, shaderName: s5.name, vertexShader: E4, fragmentShader: A4, defines: s5.defines, customVertexShaderID: R4, customFragmentShaderID: C4, isRawShaderMaterial: true === s5.isRawShaderMaterial, glslVersion: s5.glslVersion, precision: p4, batching: D4, batchingColor: D4 && null !== v5._colorsTexture, instancing: U4, instancingColor: U4 && null !== v5.instanceColor, instancingMorph: U4 && null !== v5.morphTexture, supportsVertexTextures: d4, outputColorSpace: null === P4 ? t4.outputColorSpace : true === P4.isXRRenderTarget ? P4.texture.colorSpace : Ke, alphaToCoverage: !!s5.alphaToCoverage, map: N4, matcap: O4, envMap: F4, envMapMode: F4 && M5.mapping, envMapCubeUVHeight: S4, aoMap: B4, lightMap: z4, bumpMap: k4, normalMap: V4, displacementMap: d4 && H4, emissiveMap: G4, normalMapObjectSpace: V4 && 1 === s5.normalMapType, normalMapTangentSpace: V4 && 0 === s5.normalMapType, metalnessMap: W5, roughnessMap: X4, anisotropy: j4, anisotropyMap: $4, clearcoat: q4, clearcoatMap: Q4, clearcoatNormalMap: tt3, clearcoatRoughnessMap: et2, dispersion: Y4, iridescence: Z4, iridescenceMap: nt2, iridescenceThicknessMap: it3, sheen: J4, sheenColorMap: rt3, sheenRoughnessMap: st3, specularMap: at3, specularColorMap: ot2, specularIntensityMap: lt3, transmission: K4, transmissionMap: ct3, thicknessMap: ht2, gradientMap: ut3, opaque: false === s5.transparent && 1 === s5.blending && false === s5.alphaToCoverage, alphaMap: pt4, alphaTest: mt2, alphaHash: ft3, combine: s5.combine, mapUv: N4 && f4(s5.map.channel), aoMapUv: B4 && f4(s5.aoMap.channel), lightMapUv: z4 && f4(s5.lightMap.channel), bumpMapUv: k4 && f4(s5.bumpMap.channel), normalMapUv: V4 && f4(s5.normalMap.channel), displacementMapUv: H4 && f4(s5.displacementMap.channel), emissiveMapUv: G4 && f4(s5.emissiveMap.channel), metalnessMapUv: W5 && f4(s5.metalnessMap.channel), roughnessMapUv: X4 && f4(s5.roughnessMap.channel), anisotropyMapUv: $4 && f4(s5.anisotropyMap.channel), clearcoatMapUv: Q4 && f4(s5.clearcoatMap.channel), clearcoatNormalMapUv: tt3 && f4(s5.clearcoatNormalMap.channel), clearcoatRoughnessMapUv: et2 && f4(s5.clearcoatRoughnessMap.channel), iridescenceMapUv: nt2 && f4(s5.iridescenceMap.channel), iridescenceThicknessMapUv: it3 && f4(s5.iridescenceThicknessMap.channel), sheenColorMapUv: rt3 && f4(s5.sheenColorMap.channel), sheenRoughnessMapUv: st3 && f4(s5.sheenRoughnessMap.channel), specularMapUv: at3 && f4(s5.specularMap.channel), specularColorMapUv: ot2 && f4(s5.specularColorMap.channel), specularIntensityMapUv: lt3 && f4(s5.specularIntensityMap.channel), transmissionMapUv: ct3 && f4(s5.transmissionMap.channel), thicknessMapUv: ht2 && f4(s5.thicknessMap.channel), alphaMapUv: pt4 && f4(s5.alphaMap.channel), vertexTangents: !!x4.attributes.tangent && (V4 || j4), vertexColors: s5.vertexColors, vertexAlphas: true === s5.vertexColors && !!x4.attributes.color && 4 === x4.attributes.color.itemSize, pointsUvs: true === v5.isPoints && !!x4.attributes.uv && (N4 || pt4), fog: !!_4, useFog: true === s5.fog, fogExp2: !!_4 && _4.isFogExp2, flatShading: true === s5.flatShading, sizeAttenuation: true === s5.sizeAttenuation, logarithmicDepthBuffer: u4, reverseDepthBuffer: L4, skinning: true === v5.isSkinnedMesh, morphTargets: void 0 !== x4.morphAttributes.position, morphNormals: void 0 !== x4.morphAttributes.normal, morphColors: void 0 !== x4.morphAttributes.color, morphTargetsCount: w4, morphTextureStride: I4, numDirLights: o5.directional.length, numPointLights: o5.point.length, numSpotLights: o5.spot.length, numSpotLightMaps: o5.spotLightMap.length, numRectAreaLights: o5.rectArea.length, numHemiLights: o5.hemi.length, numDirLightShadows: o5.directionalShadowMap.length, numPointLightShadows: o5.pointShadowMap.length, numSpotLightShadows: o5.spotShadowMap.length, numSpotLightShadowsWithMaps: o5.numSpotLightShadowsWithMaps, numLightProbes: o5.numLightProbes, numClippingPlanes: a4.numPlanes, numClipIntersection: a4.numIntersection, dithering: s5.dithering, shadowMapEnabled: t4.shadowMap.enabled && h5.length > 0, shadowMapType: t4.shadowMap.type, toneMapping: vt3, decodeVideoTexture: N4 && true === s5.map.isVideoTexture && ai.getTransfer(s5.map.colorSpace) === Qe, decodeVideoTextureEmissive: G4 && true === s5.emissiveMap.isVideoTexture && ai.getTransfer(s5.emissiveMap.colorSpace) === Qe, premultipliedAlpha: s5.premultipliedAlpha, doubleSided: 2 === s5.side, flipSided: 1 === s5.side, useDepthPacking: s5.depthPacking >= 0, depthPacking: s5.depthPacking || 0, index0AttributeName: s5.index0AttributeName, extensionClipCullDistance: gt3 && true === s5.extensions.clipCullDistance && i4.has("WEBGL_clip_cull_distance"), extensionMultiDraw: (gt3 && true === s5.extensions.multiDraw || D4) && i4.has("WEBGL_multi_draw"), rendererExtensionParallelShaderCompile: i4.has("KHR_parallel_shader_compile"), customProgramCacheKey: s5.customProgramCacheKey() };
+        const _t2 = { shaderID: b4, shaderType: s5.type, shaderName: s5.name, vertexShader: E4, fragmentShader: A4, defines: s5.defines, customVertexShaderID: R4, customFragmentShaderID: C4, isRawShaderMaterial: true === s5.isRawShaderMaterial, glslVersion: s5.glslVersion, precision: p4, batching: D4, batchingColor: D4 && null !== v5._colorsTexture, instancing: U4, instancingColor: U4 && null !== v5.instanceColor, instancingMorph: U4 && null !== v5.morphTexture, supportsVertexTextures: d4, outputColorSpace: null === P4 ? t4.outputColorSpace : true === P4.isXRRenderTarget ? P4.texture.colorSpace : Ke, alphaToCoverage: !!s5.alphaToCoverage, map: N4, matcap: O4, envMap: F4, envMapMode: F4 && M5.mapping, envMapCubeUVHeight: S4, aoMap: B4, lightMap: z4, bumpMap: k4, normalMap: V4, displacementMap: d4 && H4, emissiveMap: G4, normalMapObjectSpace: V4 && 1 === s5.normalMapType, normalMapTangentSpace: V4 && 0 === s5.normalMapType, metalnessMap: W5, roughnessMap: X4, anisotropy: j4, anisotropyMap: $4, clearcoat: q4, clearcoatMap: Q4, clearcoatNormalMap: tt3, clearcoatRoughnessMap: et2, dispersion: Y4, iridescence: Z4, iridescenceMap: nt2, iridescenceThicknessMap: it4, sheen: J4, sheenColorMap: rt3, sheenRoughnessMap: st3, specularMap: at4, specularColorMap: ot2, specularIntensityMap: lt3, transmission: K4, transmissionMap: ct3, thicknessMap: ht2, gradientMap: ut3, opaque: false === s5.transparent && 1 === s5.blending && false === s5.alphaToCoverage, alphaMap: pt3, alphaTest: mt2, alphaHash: ft3, combine: s5.combine, mapUv: N4 && f4(s5.map.channel), aoMapUv: B4 && f4(s5.aoMap.channel), lightMapUv: z4 && f4(s5.lightMap.channel), bumpMapUv: k4 && f4(s5.bumpMap.channel), normalMapUv: V4 && f4(s5.normalMap.channel), displacementMapUv: H4 && f4(s5.displacementMap.channel), emissiveMapUv: G4 && f4(s5.emissiveMap.channel), metalnessMapUv: W5 && f4(s5.metalnessMap.channel), roughnessMapUv: X4 && f4(s5.roughnessMap.channel), anisotropyMapUv: $4 && f4(s5.anisotropyMap.channel), clearcoatMapUv: Q4 && f4(s5.clearcoatMap.channel), clearcoatNormalMapUv: tt3 && f4(s5.clearcoatNormalMap.channel), clearcoatRoughnessMapUv: et2 && f4(s5.clearcoatRoughnessMap.channel), iridescenceMapUv: nt2 && f4(s5.iridescenceMap.channel), iridescenceThicknessMapUv: it4 && f4(s5.iridescenceThicknessMap.channel), sheenColorMapUv: rt3 && f4(s5.sheenColorMap.channel), sheenRoughnessMapUv: st3 && f4(s5.sheenRoughnessMap.channel), specularMapUv: at4 && f4(s5.specularMap.channel), specularColorMapUv: ot2 && f4(s5.specularColorMap.channel), specularIntensityMapUv: lt3 && f4(s5.specularIntensityMap.channel), transmissionMapUv: ct3 && f4(s5.transmissionMap.channel), thicknessMapUv: ht2 && f4(s5.thicknessMap.channel), alphaMapUv: pt3 && f4(s5.alphaMap.channel), vertexTangents: !!x4.attributes.tangent && (V4 || j4), vertexColors: s5.vertexColors, vertexAlphas: true === s5.vertexColors && !!x4.attributes.color && 4 === x4.attributes.color.itemSize, pointsUvs: true === v5.isPoints && !!x4.attributes.uv && (N4 || pt3), fog: !!_4, useFog: true === s5.fog, fogExp2: !!_4 && _4.isFogExp2, flatShading: true === s5.flatShading, sizeAttenuation: true === s5.sizeAttenuation, logarithmicDepthBuffer: u4, reverseDepthBuffer: L4, skinning: true === v5.isSkinnedMesh, morphTargets: void 0 !== x4.morphAttributes.position, morphNormals: void 0 !== x4.morphAttributes.normal, morphColors: void 0 !== x4.morphAttributes.color, morphTargetsCount: w4, morphTextureStride: I4, numDirLights: o5.directional.length, numPointLights: o5.point.length, numSpotLights: o5.spot.length, numSpotLightMaps: o5.spotLightMap.length, numRectAreaLights: o5.rectArea.length, numHemiLights: o5.hemi.length, numDirLightShadows: o5.directionalShadowMap.length, numPointLightShadows: o5.pointShadowMap.length, numSpotLightShadows: o5.spotShadowMap.length, numSpotLightShadowsWithMaps: o5.numSpotLightShadowsWithMaps, numLightProbes: o5.numLightProbes, numClippingPlanes: a4.numPlanes, numClipIntersection: a4.numIntersection, dithering: s5.dithering, shadowMapEnabled: t4.shadowMap.enabled && h5.length > 0, shadowMapType: t4.shadowMap.type, toneMapping: vt3, decodeVideoTexture: N4 && true === s5.map.isVideoTexture && ai.getTransfer(s5.map.colorSpace) === Qe, decodeVideoTextureEmissive: G4 && true === s5.emissiveMap.isVideoTexture && ai.getTransfer(s5.emissiveMap.colorSpace) === Qe, premultipliedAlpha: s5.premultipliedAlpha, doubleSided: 2 === s5.side, flipSided: 1 === s5.side, useDepthPacking: s5.depthPacking >= 0, depthPacking: s5.depthPacking || 0, index0AttributeName: s5.index0AttributeName, extensionClipCullDistance: gt3 && true === s5.extensions.clipCullDistance && i4.has("WEBGL_clip_cull_distance"), extensionMultiDraw: (gt3 && true === s5.extensions.multiDraw || D4) && i4.has("WEBGL_multi_draw"), rendererExtensionParallelShaderCompile: i4.has("KHR_parallel_shader_compile"), customProgramCacheKey: s5.customProgramCacheKey() };
         return _t2.vertexUv1s = c4.has(1), _t2.vertexUv2s = c4.has(2), _t2.vertexUv3s = c4.has(3), c4.clear(), _t2;
       }, getProgramCacheKey: function(e5) {
         const n5 = [];
@@ -23791,20 +23785,20 @@ function __mpStylesBundle() {
         for (let a6 = 0; a6 < i5; a6++) e5 === t4.TEXTURE_3D || e5 === t4.TEXTURE_2D_ARRAY ? t4.texImage3D(n5, 0, t4.RGBA, 1, 1, r5, 0, t4.RGBA, t4.UNSIGNED_BYTE, s5) : t4.texImage2D(n5 + a6, 0, t4.RGBA, 1, 1, 0, t4.RGBA, t4.UNSIGNED_BYTE, s5);
         return a5;
       }
-      const it3 = {};
+      const it4 = {};
       function rt3(e5) {
         true !== o4[e5] && (t4.enable(e5), o4[e5] = true);
       }
       function st3(e5) {
         false !== o4[e5] && (t4.disable(e5), o4[e5] = false);
       }
-      it3[t4.TEXTURE_2D] = nt2(t4.TEXTURE_2D, t4.TEXTURE_2D, 1), it3[t4.TEXTURE_CUBE_MAP] = nt2(t4.TEXTURE_CUBE_MAP, t4.TEXTURE_CUBE_MAP_POSITIVE_X, 6), it3[t4.TEXTURE_2D_ARRAY] = nt2(t4.TEXTURE_2D_ARRAY, t4.TEXTURE_2D_ARRAY, 1, 1), it3[t4.TEXTURE_3D] = nt2(t4.TEXTURE_3D, t4.TEXTURE_3D, 1, 1), n4.setClear(0, 0, 0, 1), i4.setClear(1), r4.setClear(0), rt3(t4.DEPTH_TEST), i4.setFunc(3), ct3(false), ht2(1), rt3(t4.CULL_FACE), lt3(0);
-      const at3 = { [y]: t4.FUNC_ADD, [M]: t4.FUNC_SUBTRACT, [S]: t4.FUNC_REVERSE_SUBTRACT };
-      at3[103] = t4.MIN, at3[104] = t4.MAX;
+      it4[t4.TEXTURE_2D] = nt2(t4.TEXTURE_2D, t4.TEXTURE_2D, 1), it4[t4.TEXTURE_CUBE_MAP] = nt2(t4.TEXTURE_CUBE_MAP, t4.TEXTURE_CUBE_MAP_POSITIVE_X, 6), it4[t4.TEXTURE_2D_ARRAY] = nt2(t4.TEXTURE_2D_ARRAY, t4.TEXTURE_2D_ARRAY, 1, 1), it4[t4.TEXTURE_3D] = nt2(t4.TEXTURE_3D, t4.TEXTURE_3D, 1, 1), n4.setClear(0, 0, 0, 1), i4.setClear(1), r4.setClear(0), rt3(t4.DEPTH_TEST), i4.setFunc(3), ct3(false), ht2(1), rt3(t4.CULL_FACE), lt3(0);
+      const at4 = { [y]: t4.FUNC_ADD, [M]: t4.FUNC_SUBTRACT, [S]: t4.FUNC_REVERSE_SUBTRACT };
+      at4[103] = t4.MIN, at4[104] = t4.MAX;
       const ot2 = { [w]: t4.ZERO, [E]: t4.ONE, [A]: t4.SRC_COLOR, [C]: t4.SRC_ALPHA, [N]: t4.SRC_ALPHA_SATURATE, [U]: t4.DST_COLOR, [P]: t4.DST_ALPHA, [R]: t4.ONE_MINUS_SRC_COLOR, [I]: t4.ONE_MINUS_SRC_ALPHA, [D]: t4.ONE_MINUS_DST_COLOR, [L]: t4.ONE_MINUS_DST_ALPHA, [O]: t4.CONSTANT_COLOR, [F]: t4.ONE_MINUS_CONSTANT_COLOR, [B]: t4.CONSTANT_ALPHA, [z]: t4.ONE_MINUS_CONSTANT_ALPHA };
       function lt3(e5, n5, i5, r5, s5, a5, o5, l5, c5, h5) {
         if (0 !== e5) {
-          if (false === d4 && (rt3(t4.BLEND), d4 = true), 5 === e5) s5 = s5 || n5, a5 = a5 || i5, o5 = o5 || r5, n5 === m4 && s5 === v5 || (t4.blendEquationSeparate(at3[n5], at3[s5]), m4 = n5, v5 = s5), i5 === f4 && r5 === g4 && a5 === _4 && o5 === x4 || (t4.blendFuncSeparate(ot2[i5], ot2[r5], ot2[a5], ot2[o5]), f4 = i5, g4 = r5, _4 = a5, x4 = o5), false !== l5.equals(b4) && c5 === T4 || (t4.blendColor(l5.r, l5.g, l5.b, c5), b4.copy(l5), T4 = c5), p4 = e5, k4 = false;
+          if (false === d4 && (rt3(t4.BLEND), d4 = true), 5 === e5) s5 = s5 || n5, a5 = a5 || i5, o5 = o5 || r5, n5 === m4 && s5 === v5 || (t4.blendEquationSeparate(at4[n5], at4[s5]), m4 = n5, v5 = s5), i5 === f4 && r5 === g4 && a5 === _4 && o5 === x4 || (t4.blendFuncSeparate(ot2[i5], ot2[r5], ot2[a5], ot2[o5]), f4 = i5, g4 = r5, _4 = a5, x4 = o5), false !== l5.equals(b4) && c5 === T4 || (t4.blendColor(l5.r, l5.g, l5.b, c5), b4.copy(l5), T4 = c5), p4 = e5, k4 = false;
           else if (e5 !== p4 || h5 !== k4) {
             if (m4 === y && v5 === y || (t4.blendEquation(t4.FUNC_ADD), m4 = y, v5 = y), h5) switch (e5) {
               case 1:
@@ -23881,7 +23875,7 @@ function __mpStylesBundle() {
       }, bindTexture: function(e5, n5, i5) {
         void 0 === i5 && (i5 = null === J4 ? t4.TEXTURE0 + j4 - 1 : J4);
         let r5 = K4[i5];
-        void 0 === r5 && (r5 = { type: void 0, texture: void 0 }, K4[i5] = r5), r5.type === e5 && r5.texture === n5 || (J4 !== i5 && (t4.activeTexture(i5), J4 = i5), t4.bindTexture(e5, n5 || it3[e5]), r5.type = e5, r5.texture = n5);
+        void 0 === r5 && (r5 = { type: void 0, texture: void 0 }, K4[i5] = r5), r5.type === e5 && r5.texture === n5 || (J4 !== i5 && (t4.activeTexture(i5), J4 = i5), t4.bindTexture(e5, n5 || it4[e5]), r5.type = e5, r5.texture = n5);
       }, unbindTexture: function() {
         const e5 = K4[J4];
         void 0 !== e5 && void 0 !== e5.type && (t4.bindTexture(e5.type, null), e5.type = void 0, e5.texture = void 0);
@@ -29466,13 +29460,13 @@ function __mpStylesBundle() {
             function Z4() {
               return null === T4 ? D4 : 1;
             }
-            let J4, K4, $4, Q4, tt3, et2, nt2, it3, rt3, st3, at3, ot2, lt3, ct3, ht2, ut3, dt3, pt4, mt2, ft3, gt3, vt3, _t2, xt3, yt3 = i4;
+            let J4, K4, $4, Q4, tt3, et2, nt2, it4, rt3, st3, at4, ot2, lt3, ct3, ht2, ut3, dt3, pt3, mt2, ft3, gt3, vt3, _t2, xt4, yt3 = i4;
             function Mt3(t4, e5) {
               return n4.getContext(t4, e5);
             }
             try {
               const e5 = { alpha: true, depth: r4, stencil: s4, antialias: o4, premultipliedAlpha: l4, preserveDrawingBuffer: c4, powerPreference: h4, failIfMajorPerformanceCaveat: u4 };
-              if ("setAttribute" in n4 && n4.setAttribute("data-engine", `three.js r${t}`), n4.addEventListener("webglcontextlost", wt3, false), n4.addEventListener("webglcontextrestored", At3, false), n4.addEventListener("webglcontextcreationerror", Rt3, false), null === yt3) {
+              if ("setAttribute" in n4 && n4.setAttribute("data-engine", `three.js r${t}`), n4.addEventListener("webglcontextlost", wt3, false), n4.addEventListener("webglcontextrestored", At3, false), n4.addEventListener("webglcontextcreationerror", Rt4, false), null === yt3) {
                 const t4 = "webgl2";
                 if (yt3 = Mt3(t4, e5), null === yt3) throw Mt3(t4) ? new Error("Error creating WebGL context with your selected attributes.") : new Error("Error creating WebGL context.");
               }
@@ -29480,7 +29474,7 @@ function __mpStylesBundle() {
               throw console.error("THREE.WebGLRenderer: " + t4.message), t4;
             }
             function St3() {
-              J4 = new Ha(yt3), J4.init(), vt3 = new Wl(yt3, J4), K4 = new ya(yt3, J4, e4, vt3), $4 = new kl(yt3, J4), K4.reverseDepthBuffer && d4 && $4.buffers.depth.setReversed(true), Q4 = new Xa(yt3), tt3 = new wl(), et2 = new Gl(yt3, J4, $4, tt3, K4, vt3, Q4), nt2 = new Sa(y4), it3 = new Va(y4), rt3 = new ca(yt3), _t2 = new _a(yt3, rt3), st3 = new Ga(yt3, rt3, Q4, _t2), at3 = new qa(yt3, st3, rt3, Q4), mt2 = new ja(yt3, K4, et2), ut3 = new Ma(tt3), ot2 = new Tl(y4, nt2, it3, J4, K4, _t2, ut3), lt3 = new Ql(y4, tt3), ct3 = new Cl(), ht2 = new Nl(J4), pt4 = new va(y4, nt2, it3, $4, at3, p4, l4), dt3 = new Bl(y4, at3, K4), xt3 = new tc(yt3, Q4, K4, $4), ft3 = new xa(yt3, J4, Q4), gt3 = new Wa(yt3, J4, Q4), Q4.programs = ot2.programs, y4.capabilities = K4, y4.extensions = J4, y4.properties = tt3, y4.renderLists = ct3, y4.shadowMap = dt3, y4.state = $4, y4.info = Q4;
+              J4 = new Ha(yt3), J4.init(), vt3 = new Wl(yt3, J4), K4 = new ya(yt3, J4, e4, vt3), $4 = new kl(yt3, J4), K4.reverseDepthBuffer && d4 && $4.buffers.depth.setReversed(true), Q4 = new Xa(yt3), tt3 = new wl(), et2 = new Gl(yt3, J4, $4, tt3, K4, vt3, Q4), nt2 = new Sa(y4), it4 = new Va(y4), rt3 = new ca(yt3), _t2 = new _a(yt3, rt3), st3 = new Ga(yt3, rt3, Q4, _t2), at4 = new qa(yt3, st3, rt3, Q4), mt2 = new ja(yt3, K4, et2), ut3 = new Ma(tt3), ot2 = new Tl(y4, nt2, it4, J4, K4, _t2, ut3), lt3 = new Ql(y4, tt3), ct3 = new Cl(), ht2 = new Nl(J4), pt3 = new va(y4, nt2, it4, $4, at4, p4, l4), dt3 = new Bl(y4, at4, K4), xt4 = new tc(yt3, Q4, K4, $4), ft3 = new xa(yt3, J4, Q4), gt3 = new Wa(yt3, J4, Q4), Q4.programs = ot2.programs, y4.capabilities = K4, y4.extensions = J4, y4.properties = tt3, y4.renderLists = ct3, y4.shadowMap = dt3, y4.state = $4, y4.info = Q4;
             }
             St3();
             const bt3 = new Jl(y4, yt3);
@@ -29492,7 +29486,7 @@ function __mpStylesBundle() {
               const t4 = Q4.autoReset, e5 = dt3.enabled, n5 = dt3.autoUpdate, i5 = dt3.needsUpdate, r5 = dt3.type;
               St3(), Q4.autoReset = t4, dt3.enabled = e5, dt3.autoUpdate = n5, dt3.needsUpdate = i5, dt3.type = r5;
             }
-            function Rt3(t4) {
+            function Rt4(t4) {
               console.error("THREE.WebGLRenderer: A WebGL context could not be created. Reason: ", t4.statusMessage);
             }
             function It3(t4) {
@@ -29507,7 +29501,7 @@ function __mpStylesBundle() {
               })(e5);
             }
             function Lt3(t4, e5, n5) {
-              true === t4.transparent && 2 === t4.side && false === t4.forceSinglePass ? (t4.side = 1, t4.needsUpdate = true, qt4(t4, e5, n5), t4.side = 0, t4.needsUpdate = true, qt4(t4, e5, n5), t4.side = 2) : qt4(t4, e5, n5);
+              true === t4.transparent && 2 === t4.side && false === t4.forceSinglePass ? (t4.side = 1, t4.needsUpdate = true, qt3(t4, e5, n5), t4.side = 0, t4.needsUpdate = true, qt3(t4, e5, n5), t4.side = 2) : qt3(t4, e5, n5);
             }
             this.xr = bt3, this.getContext = function() {
               return yt3;
@@ -29550,13 +29544,13 @@ function __mpStylesBundle() {
             }, this.setTransparentSort = function(t4) {
               O4 = t4;
             }, this.getClearColor = function(t4) {
-              return t4.copy(pt4.getClearColor());
+              return t4.copy(pt3.getClearColor());
             }, this.setClearColor = function() {
-              pt4.setClearColor.apply(pt4, arguments);
+              pt3.setClearColor.apply(pt3, arguments);
             }, this.getClearAlpha = function() {
-              return pt4.getClearAlpha();
+              return pt3.getClearAlpha();
             }, this.setClearAlpha = function() {
-              pt4.setClearAlpha.apply(pt4, arguments);
+              pt3.setClearAlpha.apply(pt3, arguments);
             }, this.clear = function(t4 = true, e5 = true, n5 = true) {
               let i5 = 0;
               if (t4) {
@@ -29566,7 +29560,7 @@ function __mpStylesBundle() {
                   t5 = e6 === Jt || e6 === Yt || e6 === jt;
                 }
                 if (t5) {
-                  const t6 = T4.texture.type, e6 = t6 === Et || t6 === Pt || t6 === Ct || t6 === Ot || t6 === Dt || t6 === Nt, n6 = pt4.getClearColor(), i6 = pt4.getClearAlpha(), r5 = n6.r, s5 = n6.g, a5 = n6.b;
+                  const t6 = T4.texture.type, e6 = t6 === Et || t6 === Pt || t6 === Ct || t6 === Ot || t6 === Dt || t6 === Nt, n6 = pt3.getClearColor(), i6 = pt3.getClearAlpha(), r5 = n6.r, s5 = n6.g, a5 = n6.b;
                   e6 ? (m4[0] = r5, m4[1] = s5, m4[2] = a5, m4[3] = i6, yt3.clearBufferuiv(yt3.COLOR, 0, m4)) : (f4[0] = r5, f4[1] = s5, f4[2] = a5, f4[3] = i6, yt3.clearBufferiv(yt3.COLOR, 0, f4));
                 } else i5 |= yt3.COLOR_BUFFER_BIT;
               }
@@ -29578,13 +29572,13 @@ function __mpStylesBundle() {
             }, this.clearStencil = function() {
               this.clear(false, false, true);
             }, this.dispose = function() {
-              n4.removeEventListener("webglcontextlost", wt3, false), n4.removeEventListener("webglcontextrestored", At3, false), n4.removeEventListener("webglcontextcreationerror", Rt3, false), ct3.dispose(), ht2.dispose(), tt3.dispose(), nt2.dispose(), it3.dispose(), at3.dispose(), _t2.dispose(), xt3.dispose(), ot2.dispose(), bt3.dispose(), bt3.removeEventListener("sessionstart", Bt3), bt3.removeEventListener("sessionend", zt3), kt3.stop();
+              n4.removeEventListener("webglcontextlost", wt3, false), n4.removeEventListener("webglcontextrestored", At3, false), n4.removeEventListener("webglcontextcreationerror", Rt4, false), ct3.dispose(), ht2.dispose(), tt3.dispose(), nt2.dispose(), it4.dispose(), at4.dispose(), _t2.dispose(), xt4.dispose(), ot2.dispose(), bt3.dispose(), bt3.removeEventListener("sessionstart", Bt3), bt3.removeEventListener("sessionend", zt3), kt3.stop();
             }, this.renderBufferDirect = function(t4, e5, n5, i5, r5, s5) {
               null === e5 && (e5 = q4);
               const a5 = r5.isMesh && r5.matrixWorld.determinant() < 0, o5 = (function(t5, e6, n6, i6, r6) {
                 true !== e6.isScene && (e6 = q4);
                 et2.resetTextureUnits();
-                const s6 = e6.fog, a6 = i6.isMeshStandardMaterial ? e6.environment : null, o6 = null === T4 ? y4.outputColorSpace : true === T4.isXRRenderTarget ? T4.texture.colorSpace : Ke, l6 = (i6.isMeshStandardMaterial ? it3 : nt2).get(i6.envMap || a6), c6 = true === i6.vertexColors && !!n6.attributes.color && 4 === n6.attributes.color.itemSize, h6 = !!n6.attributes.tangent && (!!i6.normalMap || i6.anisotropy > 0), u6 = !!n6.morphAttributes.position, d6 = !!n6.morphAttributes.normal, p6 = !!n6.morphAttributes.color;
+                const s6 = e6.fog, a6 = i6.isMeshStandardMaterial ? e6.environment : null, o6 = null === T4 ? y4.outputColorSpace : true === T4.isXRRenderTarget ? T4.texture.colorSpace : Ke, l6 = (i6.isMeshStandardMaterial ? it4 : nt2).get(i6.envMap || a6), c6 = true === i6.vertexColors && !!n6.attributes.color && 4 === n6.attributes.color.itemSize, h6 = !!n6.attributes.tangent && (!!i6.normalMap || i6.anisotropy > 0), u6 = !!n6.morphAttributes.position, d6 = !!n6.morphAttributes.normal, p6 = !!n6.morphAttributes.color;
                 let m6 = 0;
                 i6.toneMapped && (null !== T4 && true !== T4.isXRRenderTarget || (m6 = y4.toneMapping));
                 const f6 = n6.morphAttributes.position || n6.morphAttributes.normal || n6.morphAttributes.color, g6 = void 0 !== f6 ? f6.length : 0, _5 = tt3.get(i6), x5 = v5.state.lights;
@@ -29595,7 +29589,7 @@ function __mpStylesBundle() {
                 let M6 = false;
                 i6.version === _5.__version ? _5.needsLights && _5.lightsStateVersion !== x5.state.version || _5.outputColorSpace !== o6 || r6.isBatchedMesh && false === _5.batching ? M6 = true : r6.isBatchedMesh || true !== _5.batching ? r6.isBatchedMesh && true === _5.batchingColor && null === r6.colorTexture || r6.isBatchedMesh && false === _5.batchingColor && null !== r6.colorTexture || r6.isInstancedMesh && false === _5.instancing ? M6 = true : r6.isInstancedMesh || true !== _5.instancing ? r6.isSkinnedMesh && false === _5.skinning ? M6 = true : r6.isSkinnedMesh || true !== _5.skinning ? r6.isInstancedMesh && true === _5.instancingColor && null === r6.instanceColor || r6.isInstancedMesh && false === _5.instancingColor && null !== r6.instanceColor || r6.isInstancedMesh && true === _5.instancingMorph && null === r6.morphTexture || r6.isInstancedMesh && false === _5.instancingMorph && null !== r6.morphTexture || _5.envMap !== l6 || true === i6.fog && _5.fog !== s6 ? M6 = true : void 0 === _5.numClippingPlanes || _5.numClippingPlanes === ut3.numPlanes && _5.numIntersection === ut3.numIntersection ? (_5.vertexAlphas !== c6 || _5.vertexTangents !== h6 || _5.morphTargets !== u6 || _5.morphNormals !== d6 || _5.morphColors !== p6 || _5.toneMapping !== m6 || _5.morphTargetsCount !== g6) && (M6 = true) : M6 = true : M6 = true : M6 = true : M6 = true : (M6 = true, _5.__version = i6.version);
                 let S5 = _5.currentProgram;
-                true === M6 && (S5 = qt4(i6, e6, r6));
+                true === M6 && (S5 = qt3(i6, e6, r6));
                 let b5 = false, A5 = false, R5 = false;
                 const C5 = S5.getUniforms(), I5 = _5.uniforms;
                 $4.useProgram(S5.program) && (b5 = true, A5 = true, R5 = true);
@@ -29630,7 +29624,7 @@ function __mpStylesBundle() {
                   const t6 = i6.uniformsGroups;
                   for (let e7 = 0, n7 = t6.length; e7 < n7; e7++) {
                     const n8 = t6[e7];
-                    xt3.update(n8, S5), xt3.bind(n8, S5);
+                    xt4.update(n8, S5), xt4.bind(n8, S5);
                   }
                 }
                 return S5;
@@ -29709,11 +29703,11 @@ function __mpStylesBundle() {
                 else if (t4.isSprite) {
                   if (!t4.frustumCulled || k4.intersectsSprite(t4)) {
                     i5 && j4.setFromMatrixPosition(t4.matrixWorld).applyMatrix4(W5);
-                    const e6 = at3.update(t4), r6 = t4.material;
+                    const e6 = at4.update(t4), r6 = t4.material;
                     r6.visible && g4.push(t4, e6, r6, n5, j4.z, null);
                   }
                 } else if ((t4.isMesh || t4.isLine || t4.isPoints) && (!t4.frustumCulled || k4.intersectsObject(t4))) {
-                  const e6 = at3.update(t4), r6 = t4.material;
+                  const e6 = at4.update(t4), r6 = t4.material;
                   if (i5 && (void 0 !== t4.boundingSphere ? (null === t4.boundingSphere && t4.computeBoundingSphere(), j4.copy(t4.boundingSphere.center)) : (null === e6.boundingSphere && e6.computeBoundingSphere(), j4.copy(e6.boundingSphere.center)), j4.applyMatrix4(t4.matrixWorld).applyMatrix4(W5)), Array.isArray(r6)) {
                     const i6 = e6.groups;
                     for (let s5 = 0, a5 = i6.length; s5 < a5; s5++) {
@@ -29736,7 +29730,7 @@ function __mpStylesBundle() {
               const r5 = v5.state.transmissionRenderTarget[i5.id], a5 = i5.viewport || A4;
               r5.setSize(a5.z, a5.w);
               const o5 = y4.getRenderTarget();
-              y4.setRenderTarget(r5), y4.getClearColor(I4), P4 = y4.getClearAlpha(), P4 < 1 && y4.setClearColor(16777215, 0.5), y4.clear(), Y4 && pt4.render(n5);
+              y4.setRenderTarget(r5), y4.getClearColor(I4), P4 = y4.getClearAlpha(), P4 < 1 && y4.setClearColor(16777215, 0.5), y4.clear(), Y4 && pt3.render(n5);
               const l5 = y4.toneMapping;
               y4.toneMapping = 0;
               const c5 = i5.viewport;
@@ -29763,17 +29757,17 @@ function __mpStylesBundle() {
             function Xt3(t4, e5, n5, i5, r5, s5) {
               t4.onBeforeRender(y4, e5, n5, i5, r5, s5), t4.modelViewMatrix.multiplyMatrices(n5.matrixWorldInverse, t4.matrixWorld), t4.normalMatrix.getNormalMatrix(t4.modelViewMatrix), r5.onBeforeRender(y4, e5, n5, i5, t4, s5), true === r5.transparent && 2 === r5.side && false === r5.forceSinglePass ? (r5.side = 1, r5.needsUpdate = true, y4.renderBufferDirect(n5, e5, i5, r5, t4, s5), r5.side = 0, r5.needsUpdate = true, y4.renderBufferDirect(n5, e5, i5, r5, t4, s5), r5.side = 2) : y4.renderBufferDirect(n5, e5, i5, r5, t4, s5), t4.onAfterRender(y4, e5, n5, i5, r5, s5);
             }
-            function qt4(t4, e5, n5) {
+            function qt3(t4, e5, n5) {
               true !== e5.isScene && (e5 = q4);
               const i5 = tt3.get(t4), r5 = v5.state.lights, s5 = v5.state.shadowsArray, a5 = r5.state.version, o5 = ot2.getParameters(t4, r5.state, s5, e5, n5), l5 = ot2.getProgramCacheKey(o5);
               let c5 = i5.programs;
-              i5.environment = t4.isMeshStandardMaterial ? e5.environment : null, i5.fog = e5.fog, i5.envMap = (t4.isMeshStandardMaterial ? it3 : nt2).get(t4.envMap || i5.environment), i5.envMapRotation = null !== i5.environment && null === t4.envMap ? e5.environmentRotation : t4.envMapRotation, void 0 === c5 && (t4.addEventListener("dispose", It3), c5 = /* @__PURE__ */ new Map(), i5.programs = c5);
+              i5.environment = t4.isMeshStandardMaterial ? e5.environment : null, i5.fog = e5.fog, i5.envMap = (t4.isMeshStandardMaterial ? it4 : nt2).get(t4.envMap || i5.environment), i5.envMapRotation = null !== i5.environment && null === t4.envMap ? e5.environmentRotation : t4.envMapRotation, void 0 === c5 && (t4.addEventListener("dispose", It3), c5 = /* @__PURE__ */ new Map(), i5.programs = c5);
               let h5 = c5.get(l5);
               if (void 0 !== h5) {
-                if (i5.currentProgram === h5 && i5.lightsStateVersion === a5) return Kt4(t4, o5), h5;
+                if (i5.currentProgram === h5 && i5.lightsStateVersion === a5) return Kt3(t4, o5), h5;
               } else o5.uniforms = ot2.getUniforms(t4), t4.onBeforeCompile(o5, y4), h5 = ot2.acquireProgram(o5, l5), c5.set(l5, h5), i5.uniforms = o5.uniforms;
               const u5 = i5.uniforms;
-              return (t4.isShaderMaterial || t4.isRawShaderMaterial) && true !== t4.clipping || (u5.clippingPlanes = ut3.uniform), Kt4(t4, o5), i5.needsLights = (function(t5) {
+              return (t4.isShaderMaterial || t4.isRawShaderMaterial) && true !== t4.clipping || (u5.clippingPlanes = ut3.uniform), Kt3(t4, o5), i5.needsLights = (function(t5) {
                 return t5.isMeshLambertMaterial || t5.isMeshToonMaterial || t5.isMeshPhongMaterial || t5.isMeshStandardMaterial || t5.isShadowMaterial || t5.isShaderMaterial && true === t5.lights;
               })(t4), i5.lightsStateVersion = a5, i5.needsLights && (u5.ambientLightColor.value = r5.state.ambient, u5.lightProbe.value = r5.state.probe, u5.directionalLights.value = r5.state.directional, u5.directionalLightShadows.value = r5.state.directionalShadow, u5.spotLights.value = r5.state.spot, u5.spotLightShadows.value = r5.state.spotShadow, u5.rectAreaLights.value = r5.state.rectArea, u5.ltc_1.value = r5.state.rectAreaLTC1, u5.ltc_2.value = r5.state.rectAreaLTC2, u5.pointLights.value = r5.state.point, u5.pointLightShadows.value = r5.state.pointShadow, u5.hemisphereLights.value = r5.state.hemi, u5.directionalShadowMap.value = r5.state.directionalShadowMap, u5.directionalShadowMatrix.value = r5.state.directionalShadowMatrix, u5.spotShadowMap.value = r5.state.spotShadowMap, u5.spotLightMatrix.value = r5.state.spotLightMatrix, u5.spotLightMap.value = r5.state.spotLightMap, u5.pointShadowMap.value = r5.state.pointShadowMap, u5.pointShadowMatrix.value = r5.state.pointShadowMatrix), i5.currentProgram = h5, i5.uniformsList = null, h5;
             }
@@ -29784,7 +29778,7 @@ function __mpStylesBundle() {
               }
               return t4.uniformsList;
             }
-            function Kt4(t4, e5) {
+            function Kt3(t4, e5) {
               const n5 = tt3.get(t4);
               n5.outputColorSpace = e5.outputColorSpace, n5.batching = e5.batching, n5.batchingColor = e5.batchingColor, n5.instancing = e5.instancing, n5.instancingColor = e5.instancingColor, n5.instancingMorph = e5.instancingMorph, n5.skinning = e5.skinning, n5.morphTargets = e5.morphTargets, n5.morphNormals = e5.morphNormals, n5.morphColors = e5.morphColors, n5.morphTargetsCount = e5.morphTargetsCount, n5.numClippingPlanes = e5.numClippingPlanes, n5.numIntersection = e5.numClipIntersection, n5.vertexAlphas = e5.vertexAlphas, n5.vertexTangents = e5.vertexTangents, n5.toneMapping = e5.toneMapping;
             }
@@ -29799,7 +29793,7 @@ function __mpStylesBundle() {
                 const t5 = y4.xr.getDepthSensingMesh();
                 null !== t5 && Vt3(t5, e5, -1 / 0, y4.sortObjects);
               }
-              Vt3(t4, e5, 0, y4.sortObjects), g4.finish(), true === y4.sortObjects && g4.sort(N4, O4), Y4 = false === bt3.enabled || false === bt3.isPresenting || false === bt3.hasDepthSensing(), Y4 && pt4.addToRenderList(g4, t4), this.info.render.frame++, true === V4 && ut3.beginShadows();
+              Vt3(t4, e5, 0, y4.sortObjects), g4.finish(), true === y4.sortObjects && g4.sort(N4, O4), Y4 = false === bt3.enabled || false === bt3.isPresenting || false === bt3.hasDepthSensing(), Y4 && pt3.addToRenderList(g4, t4), this.info.render.frame++, true === V4 && ut3.beginShadows();
               const n5 = v5.state.shadowsArray;
               dt3.render(n5, t4, e5), true === V4 && ut3.endShadows(), true === this.info.autoReset && this.info.reset();
               const i5 = g4.opaque, r5 = g4.transmissive;
@@ -29808,12 +29802,12 @@ function __mpStylesBundle() {
                 if (r5.length > 0) for (let e6 = 0, s5 = n6.length; e6 < s5; e6++) {
                   Gt2(i5, r5, t4, n6[e6]);
                 }
-                Y4 && pt4.render(t4);
+                Y4 && pt3.render(t4);
                 for (let e6 = 0, i6 = n6.length; e6 < i6; e6++) {
                   const i7 = n6[e6];
                   Ht3(g4, t4, i7, i7.viewport);
                 }
-              } else r5.length > 0 && Gt2(i5, r5, t4, e5), Y4 && pt4.render(t4), Ht3(g4, t4, e5);
+              } else r5.length > 0 && Gt2(i5, r5, t4, e5), Y4 && pt3.render(t4), Ht3(g4, t4, e5);
               null !== T4 && (et2.updateMultisampleRenderTarget(T4), et2.updateRenderTargetMipmap(T4)), true === t4.isScene && t4.onAfterRender(y4, t4, e5), _t2.resetDefaultState(), w4 = -1, E4 = null, x4.pop(), x4.length > 0 ? (v5 = x4[x4.length - 1], true === V4 && ut3.setGlobalState(y4.clippingPlanes, v5.state.camera)) : v5 = null, _4.pop(), g4 = _4.length > 0 ? _4[_4.length - 1] : null;
             }, this.getActiveCubeFace = function() {
               return S4;
@@ -35681,12 +35675,12 @@ function __mpStylesBundle() {
           const t4 = Math.min(1, Math.max(0, (wetness - from) / (to3 - from)));
           return t4 * t4 * (3 - 2 * t4);
         };
-        lastAtOrBefore = (count, at3, time) => {
+        lastAtOrBefore = (count, at4, time) => {
           let low = 0;
           let high = count;
           while (low < high) {
             const middle = low + high >> 1;
-            if (at3(middle) <= time) low = middle + 1;
+            if (at4(middle) <= time) low = middle + 1;
             else high = middle;
           }
           return low - 1;
@@ -35729,7 +35723,7 @@ function __mpStylesBundle() {
           const life = neonLife();
           groupSwells.fill(0);
           let bar = 0;
-          for (let index = lastAtOrBefore(events.length, (at3) => events[at3].t, time); index >= 0; index -= 1) {
+          for (let index = lastAtOrBefore(events.length, (at4) => events[at4].t, time); index >= 0; index -= 1) {
             const event = events[index];
             const age = time - event.t;
             if (age >= life) break;
@@ -35778,10 +35772,10 @@ function __mpStylesBundle() {
         };
         pickDrumHits = (hits, time, kind, floor, gap, life, kept) => {
           const picked = pickedDrumHits(hits, kind, floor, gap);
-          const at3 = (index) => hits.times[index];
-          const last = lastAtOrBefore(hits.times.length, at3, time);
+          const at4 = (index) => hits.times[index];
+          const last = lastAtOrBefore(hits.times.length, at4, time);
           let count = 0;
-          for (let index = lastAtOrBefore(hits.times.length, at3, time - life) + 1; index <= last; index += 1) {
+          for (let index = lastAtOrBefore(hits.times.length, at4, time - life) + 1; index <= last; index += 1) {
             if (!picked[index]) continue;
             kept[count % kept.length] = index;
             count += 1;
@@ -36765,14 +36759,14 @@ function __mpStylesBundle() {
             const direction = orbitDirection(view.azimuth, view.elevation);
             const forward = direction.clone().negate();
             const right = new Ci().crossVectors(forward, new Ci(0, 1, 0)).normalize();
-            const up3 = new Ci().crossVectors(right, forward).normalize();
+            const up4 = new Ci().crossVectors(right, forward).normalize();
             let minR = Infinity;
             let maxR = -Infinity;
             let minU = Infinity;
             let maxU = -Infinity;
             this.framing.points.forEach((point) => {
               const r4 = point.dot(right);
-              const u4 = point.dot(up3);
+              const u4 = point.dot(up4);
               minR = Math.min(minR, r4);
               maxR = Math.max(maxR, r4);
               minU = Math.min(minU, u4);
@@ -36780,8 +36774,8 @@ function __mpStylesBundle() {
             });
             const centerR = (minR + maxR) / 2;
             const centerU = (minU + maxU) / 2;
-            this.fitUp.copy(up3);
-            this.fitCenter.copy(right.multiplyScalar(centerR)).add(up3.clone().multiplyScalar(centerU));
+            this.fitUp.copy(up4);
+            this.fitCenter.copy(right.multiplyScalar(centerR)).add(up4.clone().multiplyScalar(centerU));
             this.fitHalf = { width: (maxR - minR) / 2, height: (maxU - minU) / 2 };
             this.applyFrustum();
           }
@@ -37218,7 +37212,7 @@ function __mpStylesBundle() {
             }
           }
           if (since > 1.2) return 0;
-          const flash = (at3, width, height) => height * Math.exp(-((since - at3) ** 2) / (width * width));
+          const flash = (at4, width, height) => height * Math.exp(-((since - at4) ** 2) / (width * width));
           return Math.min(1, flash(0.04, 0.05, 1) + flash(0.24, 0.06, 0.7) + 0.25 * Math.exp(-since * 3.5));
         };
         resolveMachiTickerText = (target, lines, song, fallbackTitle) => {
@@ -37933,7 +37927,7 @@ function __mpStylesBundle() {
             }
             const currentRenderTarget = this.renderer.getRenderTarget();
             let maskActive = false;
-            for (let i4 = 0, il4 = this.passes.length; i4 < il4; i4++) {
+            for (let i4 = 0, il3 = this.passes.length; i4 < il3; i4++) {
               const pass = this.passes[i4];
               if (pass.enabled === false) continue;
               pass.renderToScreen = this.renderToScreen && this.isLastEnabledPass(i4);
@@ -42201,10 +42195,10 @@ function __mpStylesBundle() {
           if (options.dynamic) result.userData.dynamic = true;
           return result;
         };
-        boxAt = (material, size, at3, options = {}) => {
+        boxAt = (material, size, at4, options = {}) => {
           const [width, height, depth] = size;
           const result = mesh(roundedBox(width, height, depth, options.radius ?? 0.03), material, options);
-          result.position.set(at3[0], at3[1] + height / 2, at3[2]);
+          result.position.set(at4[0], at4[1] + height / 2, at4[2]);
           if (options.rotationY) result.rotation.y = options.rotationY;
           return result;
         };
@@ -42214,10 +42208,10 @@ function __mpStylesBundle() {
           [(x03 + x13) / 2, Math.min(y02, y12), (z03 + z13) / 2],
           options
         );
-        cylinderAt = (material, radius, height, at3, options = {}) => {
+        cylinderAt = (material, radius, height, at4, options = {}) => {
           const geometry = new pu(options.radiusTop ?? radius, radius, height, options.segments ?? 12);
           const result = mesh(geometry, material, options);
-          result.position.set(at3[0], at3[1] + height / 2, at3[2]);
+          result.position.set(at4[0], at4[1] + height / 2, at4[2]);
           return result;
         };
         tubeBetween = (material, from, to3, radius, options = {}) => {
@@ -43346,7 +43340,7 @@ function __mpStylesBundle() {
             this.street.position.copy(streetLampHead);
             this.street.target.position.set(streetLampHead.x - 0.3, 0, streetLampHead.z);
             this.vending = point(2.4, 3.2, [PROPS.vending.x + PROPS.vending.depth + 0.5, 1.3, (PROPS.vending.z[0] + PROPS.vending.z[1]) / 2], "Lights/vending");
-            const pool = (key, level, size, at3, round) => {
+            const pool = (key, level, size, at4, round) => {
               const material = materials.track(new es({
                 color: 16777215,
                 map: round ? this.roundTexture : this.stripTexture,
@@ -43357,7 +43351,7 @@ function __mpStylesBundle() {
               const geometry = new ha(size[0], size[1]);
               geometry.rotateX(-Math.PI / 2);
               const result = new Bs(geometry, material);
-              result.position.set(at3[0], LEVEL.lot + 6e-3, at3[1]);
+              result.position.set(at4[0], LEVEL.lot + 6e-3, at4[1]);
               result.renderOrder = 1;
               result.name = `Pool/${key}`;
               this.pools.push(result);
@@ -44731,9 +44725,9 @@ function __mpStylesBundle() {
             shade[index] = 1.1;
           });
           const acUnits = [
-            ...PROPS.roofAc.map((at3, index) => {
+            ...PROPS.roofAc.map((at4, index) => {
               const unit2 = buildAcUnit(materials, `RoofAc${index}`, fans);
-              unit2.position.set(at3.x, STORE.roofTop, at3.z);
+              unit2.position.set(at4.x, STORE.roofTop, at4.z);
               unit2.rotation.y = index === 0 ? 0 : Math.PI / 2;
               return unit2;
             }),
@@ -45702,18 +45696,18 @@ function __mpStylesBundle() {
                 const bottom = hitsAny(faceBounds(face, s4 - 0.05, s4 + 0.05, 0, FLOORS.ground, 0.04, 0.14), ground) ? FLOORS.ground - 0.03 : 0;
                 const bounds = faceBounds(face, s4 - 0.05, s4 + 0.05, bottom, top2, 0.04, 0.14);
                 if (hitsAny(bounds, overhead) || !claim(bounds)) continue;
-                const at3 = facePoint(face, s4, 0, 0.09);
-                parts.push(cylinderAt(pipe, 0.045, top2 - bottom, [at3.x, bottom, at3.z], { name: "Pipe", segments: 6 }));
+                const at4 = facePoint(face, s4, 0, 0.09);
+                parts.push(cylinderAt(pipe, 0.045, top2 - bottom, [at4.x, bottom, at4.z], { name: "Pipe", segments: 6 }));
               }
               for (let y4 = FLOORS.ground; y4 + 0.85 <= block.height - 0.15; y4 += FLOORS.height) {
                 for (let column = 0; column < columns; column += 1) {
                   const s4 = (column + 0.5) * spacing + (random() - 0.5) * 0.08;
                   const center = y4 + 0.55;
-                  const probes = [-0.27, 0, 0.27].map((ds4) => facePoint(face, s4 + ds4, center, 0.12));
+                  const probes = [-0.27, 0, 0.27].map((ds3) => facePoint(face, s4 + ds3, center, 0.12));
                   if (probes.some((point) => insideAnyBlock(point))) continue;
                   if (probes.some((point) => insideAny(point, avoid))) continue;
                   const blocked = [...signs, ...avoid];
-                  const nearSign = (out, dy2 = 0) => [-0.26, 0, 0.26].some((ds4) => insideAny(facePoint(face, s4 + ds4, center + dy2, out), blocked));
+                  const nearSign = (out, dy2 = 0) => [-0.26, 0, 0.26].some((ds3) => insideAny(facePoint(face, s4 + ds3, center + dy2, out), blocked));
                   const roll = random();
                   if (!outer && roll < 0.08 && !nearSign(0.3) && claim(faceBounds(face, s4 - 0.3, s4 + 0.3, y4 + 0.06, y4 + 0.92, 0, 0.4))) {
                     const color = random() < 0.5 ? "wallD" : "wallB";
@@ -45733,9 +45727,9 @@ function __mpStylesBundle() {
                     const top2 = center + 0.34;
                     parts.push(faceBox(material, face, s4, top2, [0.54, 0.03, depth], depth / 2, "Cage"));
                     parts.push(faceBox(material, face, s4, bottom - 0.03, [0.54, 0.03, depth], depth / 2, "Cage"));
-                    [-0.25, -0.125, 0, 0.125, 0.25].forEach((ds4) => parts.push(faceBox(material, face, s4 + ds4, bottom, [0.02, top2 - bottom, 0.02], depth, "Cage")));
+                    [-0.25, -0.125, 0, 0.125, 0.25].forEach((ds3) => parts.push(faceBox(material, face, s4 + ds3, bottom, [0.02, top2 - bottom, 0.02], depth, "Cage")));
                     parts.push(faceBox(material, face, s4, center, [0.54, 0.02, 0.02], depth, "Cage"));
-                    [-0.25, 0.25].forEach((ds4) => parts.push(faceBox(material, face, s4 + ds4, center, [0.02, 0.02, depth], depth / 2, "Cage")));
+                    [-0.25, 0.25].forEach((ds3) => parts.push(faceBox(material, face, s4 + ds3, center, [0.02, 0.02, depth], depth / 2, "Cage")));
                     if (random() < 0.4) parts.push(faceBox(materials.toon("plant"), face, s4 + (random() - 0.5) * 0.24, bottom, [0.14, 0.14, 0.14], 0.14, "Plant"));
                   } else if (roll < 0.7 && !nearSign(0.2, -0.4) && claim(faceBounds(face, s4 - 0.21, s4 + 0.21, center - 0.72, center - 0.42, 0, 0.33))) {
                     const acY = center - 0.72;
@@ -45746,8 +45740,8 @@ function __mpStylesBundle() {
                       parts.push(faceBox(stain, face, s4 + (random() - 0.5) * 0.2, acY - length, [0.08 + random() * 0.08, length, 0.012], 6e-3, "Stain"));
                     }
                     if (drips.length < 28 && random() < 0.6) {
-                      const at3 = facePoint(face, s4 + 0.12, acY, 0.3);
-                      drips.push({ x: at3.x, z: at3.z, from: acY, to: LEVEL2.ground, period: 1.4 + random() * 2.2, phase: random() });
+                      const at4 = facePoint(face, s4 + 0.12, acY, 0.3);
+                      drips.push({ x: at4.x, z: at4.z, from: acY, to: LEVEL2.ground, period: 1.4 + random() * 2.2, phase: random() });
                     }
                   } else if (roll < 0.82 && !nearSign(0.6, 0.35) && claim(faceBounds(face, s4 - 0.03, s4 + 0.03, center - 0.08, center + 0.4, 0, 0.96))) {
                     const poleY = center + 0.38;
@@ -45875,9 +45869,9 @@ function __mpStylesBundle() {
           constructor(blend, materials, lampHead2, stallBulb) {
             this.blend = blend;
             this.group.name = "KowloonLights";
-            const point = (key, intensity, distance2, at3, source, name) => {
+            const point = (key, intensity, distance2, at4, source, name) => {
               const light = new dp(16777215, intensity, distance2, 2);
-              light.position.copy(at3);
+              light.position.copy(at4);
               light.name = `Lights/${name}`;
               this.points.push({ light, key, intensity, source });
               this.group.add(light);
@@ -45894,11 +45888,11 @@ function __mpStylesBundle() {
             this.lamp.target.position.set(lampHead2.x - 0.25, 0, lampHead2.z + 0.1);
             this.glow.name = "Lights/cityGlow";
             this.group.add(this.lamp, this.lamp.target, this.glow);
-            const pool = (key, level, source, size, at3) => {
+            const pool = (key, level, source, size, at4) => {
               const material = materials.track(new es({ color: 16777215, map: this.texture, transparent: true, blending: g, depthWrite: false }));
               const geometry = new ha(size[0], size[1]).rotateX(-Math.PI / 2);
               const result = new Bs(geometry, material);
-              result.position.set(at3[0], LEVEL2.ground + 8e-3, at3[1]);
+              result.position.set(at4[0], LEVEL2.ground + 8e-3, at4[1]);
               result.renderOrder = 1;
               result.name = `Pool/${source}`;
               this.pools.push({ mesh: result, material, key, level, source });
@@ -46924,7 +46918,7 @@ function __mpStylesBundle() {
           });
           return group("Props", ...parts);
         };
-        buildScooter = (materials, color, at3, rotationY) => {
+        buildScooter = (materials, color, at4, rotationY) => {
           const body = materials.toon(color);
           const dark = materials.toon("rubber");
           const parts = [
@@ -46941,7 +46935,7 @@ function __mpStylesBundle() {
             parts.push(wheel2);
           });
           const scooter = group("Scooter", ...parts);
-          scooter.position.copy(at3);
+          scooter.position.copy(at4);
           scooter.rotation.y = rotationY;
           return scooter;
         };
@@ -47421,11 +47415,11 @@ function __mpStylesBundle() {
             this.screen = point(2.4, 5.5, new Ci(TRUCK_SCREEN.x, TRUCK_SCREEN.y - 0.4, TRUCK_SCREEN.z + 1.4), "Lights/screen");
             const strip = createSoftEllipseTexture();
             this.textures.push(strip);
-            const pool = (key, level, source, size, at3) => {
+            const pool = (key, level, source, size, at4) => {
               const material = materials.track(new es({ color: 16777215, map: strip, transparent: true, blending: g, depthWrite: false }));
               const geometry = new ha(size[0], size[1]).rotateX(-Math.PI / 2);
               const result = new Bs(geometry, material);
-              result.position.set(at3[0], at3[1] + 0.016, at3[2]);
+              result.position.set(at4[0], at4[1] + 0.016, at4[2]);
               result.renderOrder = 1;
               result.name = `Pool/${source}`;
               this.pools.push({ mesh: result, material, key, level, source });
@@ -51044,7 +51038,7 @@ function __mpStylesBundle() {
                     style: {
                       // An ellipse touching the box's sides, reaching past the line above and below,
                       // gone before any edge: no straight edge shows, and no blur is needed to hide one.
-                      background: `radial-gradient(closest-side, ${CHORUS_GLOW_STOPS.map(([alpha, at3]) => `${colorWithAlpha(theme.accentColor, alpha)} ${at3}%`).join(", ")}, transparent 100%)`
+                      background: `radial-gradient(closest-side, ${CHORUS_GLOW_STOPS.map(([alpha, at4]) => `${colorWithAlpha(theme.accentColor, alpha)} ${at4}%`).join(", ")}, transparent 100%)`
                     }
                   }
                 ),
@@ -52334,25 +52328,25 @@ function __mpStylesBundle() {
             const base = [cx2, baseY];
             const tip = [base[0] + d4[0] * size, base[1] + d4[1] * size - size * 0.12];
             const bulge = size * 0.34;
-            const at3 = (along, across) => [
+            const at4 = (along, across) => [
               base[0] + d4[0] * size * along + n4[0] * across,
               base[1] + d4[1] * size * along + n4[1] * across - size * 0.12 * along * along
             ];
             const leafDelay = delay + 0.22 + index * 0.08;
-            paths.push({ points: cubicPoints(base, at3(0.3, bulge), at3(0.78, bulge * 0.9), tip, 48), width: 26e-4, alpha, delay: leafDelay, span: 0.35 });
-            paths.push({ points: cubicPoints(base, at3(0.3, -bulge * 0.95), at3(0.8, -bulge * 0.6), tip, 48), width: 26e-4, alpha, delay: leafDelay + 0.04, span: 0.35 });
-            paths.push({ points: cubicPoints(base, at3(0.35, bulge * 0.08), at3(0.7, bulge * 0.05), tip, 32), width: 11e-4, alpha: alpha * 0.7, delay: leafDelay + 0.12, span: 0.3 });
+            paths.push({ points: cubicPoints(base, at4(0.3, bulge), at4(0.78, bulge * 0.9), tip, 48), width: 26e-4, alpha, delay: leafDelay, span: 0.35 });
+            paths.push({ points: cubicPoints(base, at4(0.3, -bulge * 0.95), at4(0.8, -bulge * 0.6), tip, 48), width: 26e-4, alpha, delay: leafDelay + 0.04, span: 0.35 });
+            paths.push({ points: cubicPoints(base, at4(0.35, bulge * 0.08), at4(0.7, bulge * 0.05), tip, 32), width: 11e-4, alpha: alpha * 0.7, delay: leafDelay + 0.12, span: 0.3 });
             for (let v5 = 1; v5 <= 4; v5 += 1) {
               const f4 = v5 / 5.2;
-              const start = at3(f4, bulge * 0.04);
+              const start = at4(f4, bulge * 0.04);
               for (const s4 of [1, -1]) {
-                const end = at3(f4 + 0.14, s4 * bulge * (0.72 - f4 * 0.35));
-                paths.push({ points: cubicPoints(start, at3(f4 + 0.04, s4 * bulge * 0.25), at3(f4 + 0.1, s4 * bulge * 0.5), end, 16), width: 8e-4, alpha: alpha * 0.45, delay: leafDelay + 0.2 + v5 * 0.03, span: 0.18 });
+                const end = at4(f4 + 0.14, s4 * bulge * (0.72 - f4 * 0.35));
+                paths.push({ points: cubicPoints(start, at4(f4 + 0.04, s4 * bulge * 0.25), at4(f4 + 0.1, s4 * bulge * 0.5), end, 16), width: 8e-4, alpha: alpha * 0.45, delay: leafDelay + 0.2 + v5 * 0.03, span: 0.18 });
               }
             }
             nodes.push({ at: tip, size: 0.03, delay: leafDelay + 0.3, twinklePhase: index * 2.1 });
-            nodes.push({ at: at3(0.45, bulge * 0.86), size: 0.014, delay: leafDelay + 0.33, twinklePhase: index * 2.1 + 1 });
-            nodes.push({ at: at3(0.6, -bulge * 0.8), size: 0.012, delay: leafDelay + 0.36, twinklePhase: index * 2.1 + 2 });
+            nodes.push({ at: at4(0.45, bulge * 0.86), size: 0.014, delay: leafDelay + 0.33, twinklePhase: index * 2.1 + 1 });
+            nodes.push({ at: at4(0.6, -bulge * 0.8), size: 0.012, delay: leafDelay + 0.36, twinklePhase: index * 2.1 + 2 });
           };
           leaf(-1, 0);
           leaf(1, 1);
@@ -52395,7 +52389,7 @@ function __mpStylesBundle() {
               { points: [top, right, left, top], width: 22e-4, alpha, delay, span: 0.5 },
               { points: [top, [cx2, cy2 + h4 / 3]], width: 8e-4, alpha: alpha * 0.4, delay: delay + 0.3, span: 0.3, dash: [4e-3, 8e-3] }
             ],
-            nodes: [top, left, right].map((at3, i4) => ({ at: at3, size: 0.02, delay: delay + 0.4 + i4 * 0.05, twinklePhase: i4 * 1.3 }))
+            nodes: [top, left, right].map((at4, i4) => ({ at: at4, size: 0.02, delay: delay + 0.4 + i4 * 0.05, twinklePhase: i4 * 1.3 }))
           };
         };
         slitBarrier = (options) => {
@@ -52429,7 +52423,7 @@ function __mpStylesBundle() {
           span: style.span ?? 0.4,
           ...style.dash ? { dash: style.dash } : {}
         });
-        node = (at3, size = 0.018, delay = 0.4, twinklePhase = 0) => ({ at: at3, size, delay, twinklePhase });
+        node = (at4, size = 0.018, delay = 0.4, twinklePhase = 0) => ({ at: at4, size, delay, twinklePhase });
         segment = (a4, b4, style = {}) => path([a4, b4], style);
         ellipsePath = (cx2, cy2, rx2, ry2, rotation = 0, from = 0, to3 = TAU2, steps = 96) => {
           const cos = Math.cos(rotation);
@@ -52595,7 +52589,7 @@ function __mpStylesBundle() {
               path(outer, { width: 2e-3, alpha: 0.55, ...style }),
               ...[0, 1, 2].map((i4) => segment(outer[i4], outer[i4 + 3], { width: 9e-4, alpha: 0.3, delay: (style.delay ?? 0) + 0.15 + i4 * 0.05 }))
             ],
-            nodes: outer.slice(0, 6).filter((_4, i4) => i4 % 2 === 0).map((at3, i4) => node(at3, 0.016, (style.delay ?? 0) + 0.4, i4))
+            nodes: outer.slice(0, 6).filter((_4, i4) => i4 % 2 === 0).map((at4, i4) => node(at4, 0.016, (style.delay ?? 0) + 0.4, i4))
           };
         };
         lens = (cx2, cy2, h4, convex, aspect, style = {}) => {
@@ -52755,17 +52749,17 @@ function __mpStylesBundle() {
         bigLeaf = (cx2, cy2, length, angle, style = {}) => {
           const d4 = [Math.cos(angle), Math.sin(angle)];
           const n4 = [-d4[1], d4[0]];
-          const at3 = (along, across) => [cx2 + d4[0] * length * (along - 0.5) + n4[0] * across, cy2 + d4[1] * length * (along - 0.5) + n4[1] * across];
+          const at4 = (along, across) => [cx2 + d4[0] * length * (along - 0.5) + n4[0] * across, cy2 + d4[1] * length * (along - 0.5) + n4[1] * across];
           const bulge = length * 0.3;
           const paths = [
-            path(cubicPoints(at3(0, 0), at3(0.3, bulge), at3(0.75, bulge * 0.8), at3(1, 0), 48), { width: 2e-3, alpha: 0.6, ...style, span: 0.4 }),
-            path(cubicPoints(at3(0, 0), at3(0.3, -bulge), at3(0.75, -bulge * 0.8), at3(1, 0), 48), { width: 2e-3, alpha: 0.6, ...style, delay: (style.delay ?? 0) + 0.05, span: 0.4 }),
-            path([at3(-0.12, 0), at3(1, 0)], { width: 14e-4, alpha: 0.5, delay: (style.delay ?? 0) + 0.15, span: 0.4 })
+            path(cubicPoints(at4(0, 0), at4(0.3, bulge), at4(0.75, bulge * 0.8), at4(1, 0), 48), { width: 2e-3, alpha: 0.6, ...style, span: 0.4 }),
+            path(cubicPoints(at4(0, 0), at4(0.3, -bulge), at4(0.75, -bulge * 0.8), at4(1, 0), 48), { width: 2e-3, alpha: 0.6, ...style, delay: (style.delay ?? 0) + 0.05, span: 0.4 }),
+            path([at4(-0.12, 0), at4(1, 0)], { width: 14e-4, alpha: 0.5, delay: (style.delay ?? 0) + 0.15, span: 0.4 })
           ];
           for (let v5 = 1; v5 <= 6; v5 += 1) {
             const f4 = v5 / 7.5;
             for (const s4 of [1, -1]) {
-              paths.push(path(cubicPoints(at3(f4, 0), at3(f4 + 0.05, s4 * bulge * 0.3), at3(f4 + 0.1, s4 * bulge * 0.55), at3(f4 + 0.15, s4 * bulge * (0.8 - f4 * 0.35)), 16), {
+              paths.push(path(cubicPoints(at4(f4, 0), at4(f4 + 0.05, s4 * bulge * 0.3), at4(f4 + 0.1, s4 * bulge * 0.55), at4(f4 + 0.15, s4 * bulge * (0.8 - f4 * 0.35)), 16), {
                 width: 9e-4,
                 alpha: 0.4,
                 delay: (style.delay ?? 0) + 0.25 + v5 * 0.05,
@@ -52773,7 +52767,7 @@ function __mpStylesBundle() {
               }));
             }
           }
-          return { paths, nodes: [node(at3(1, 0), 0.026, (style.delay ?? 0) + 0.6)] };
+          return { paths, nodes: [node(at4(1, 0), 0.026, (style.delay ?? 0) + 0.6)] };
         };
         canopy = (aspect, random, style = {}) => {
           const paths = [];
@@ -52916,7 +52910,7 @@ function __mpStylesBundle() {
           stars.sort((a4, b4) => a4[0] - b4[0]);
           return {
             paths: stars.slice(1).map((star, i4) => segment(stars[i4], star, { width: 1e-3, alpha: 0.4, ...style, delay: (style.delay ?? 0) + 0.2 + i4 * 0.06, span: 0.2 })),
-            nodes: stars.map((at3, i4) => node(at3, 0.018 + random() * 0.016, (style.delay ?? 0) + i4 * 0.05, i4))
+            nodes: stars.map((at4, i4) => node(at4, 0.018 + random() * 0.016, (style.delay ?? 0) + i4 * 0.05, i4))
           };
         };
         corona = (cx2, cy2, r4, random, style = {}) => ({
@@ -72677,8 +72671,8 @@ function __mpStylesBundle() {
                 if (!hs2) continue;
                 const di2 = Ze2, pi2 = us2;
                 if (di2 === 0 || pi2 === 0) continue;
-                const Ge2 = 1 / di2, cs3 = 1 / pi2, Vc2 = (q4.x1 - q4.x0) * Ge2, Yc3 = (q4.y1 - q4.y0) * Ge2, Kc3 = (q4.x3 - q4.x0) * cs3, qc3 = (q4.y3 - q4.y0) * cs3, OS = q4.x0 - Vc2 * Qe2 - Kc3 * Je2, GS = q4.y0 - Yc3 * Qe2 - qc3 * Je2, ko2 = b4.source.pixelWidth, Lo2 = b4.source.pixelHeight;
-                wr2._tempPatternMatrix.set(Vc2 * ko2, Yc3 * Lo2, Kc3 * ko2, qc3 * Lo2, OS * ko2, GS * Lo2), Z3.applyPatternTransform(hs2, wr2._tempPatternMatrix), g4.fillStyle = hs2, g4.fillRect(Qe2, Je2, Ze2, us2);
+                const Ge2 = 1 / di2, cs2 = 1 / pi2, Vc2 = (q4.x1 - q4.x0) * Ge2, Yc2 = (q4.y1 - q4.y0) * Ge2, Kc2 = (q4.x3 - q4.x0) * cs2, qc2 = (q4.y3 - q4.y0) * cs2, OS = q4.x0 - Vc2 * Qe2 - Kc2 * Je2, GS = q4.y0 - Yc2 * Qe2 - qc2 * Je2, ko2 = b4.source.pixelWidth, Lo2 = b4.source.pixelHeight;
+                wr2._tempPatternMatrix.set(Vc2 * ko2, Yc2 * Lo2, Kc2 * ko2, qc2 * Lo2, OS * ko2, GS * Lo2), Z3.applyPatternTransform(hs2, wr2._tempPatternMatrix), g4.fillStyle = hs2, g4.fillRect(Qe2, Je2, Ze2, us2);
               } else {
                 const Oe2 = I4 !== 16777215 || _t2 ? Z3.getTintedCanvas({ texture: b4 }, I4) : S4, te2 = Oe2 !== S4;
                 g4.drawImage(Oe2, te2 ? 0 : $4, te2 ? 0 : z4, te2 ? Oe2.width : et2, te2 ? Oe2.height : mt2, Qe2, Je2, Ze2, us2);
@@ -77780,8 +77774,8 @@ function __mpStylesBundle() {
               if (ci2 <= 0) continue;
               const hs2 = Cc2[te2][0], di2 = Cc2[te2][1], pi2 = Mc2[te2][0];
               for (let Ge2 = 0; Ge2 < 3; Ge2++) {
-                const cs3 = Oc2[Ge2][1];
-                cs3 <= 0 || h4.drawImage(C4, hs2, Rc2[Ge2][0], di2, Rc2[Ge2][1], pi2, Oc2[Ge2][0], ci2, cs3);
+                const cs2 = Oc2[Ge2][1];
+                cs2 <= 0 || h4.drawImage(C4, hs2, Rc2[Ge2][0], di2, Rc2[Ge2][1], pi2, Oc2[Ge2][0], ci2, cs2);
               }
             }
             h4.restore();
@@ -78629,7 +78623,7 @@ function __mpStylesBundle() {
             uAddMap: { value: new Float32Array(4), type: "vec4<f32>" },
             uAddClamp: { value: new Float32Array(4), type: "vec4<f32>" }
           });
-          const up3 = new Filter({
+          const up4 = new Filter({
             glProgram: program(upFragment, "lumiere-bloom-up"),
             resources: { bloomUp: upUniforms, uAdd: pixi.Texture.EMPTY.source }
           });
@@ -78654,7 +78648,7 @@ function __mpStylesBundle() {
           class LumiereBloomFilter extends Filter {
             options;
             /** 分遍画用的三个 filter。放在字段上，第一帧之前 linkPixiPrograms 才找得到它们的着色器程序。 */
-            passes = [down, up3, combine];
+            passes = [down, up4, combine];
             constructor(options) {
               super({ resources: {}, compatibleRenderers: pixi.RendererType.BOTH });
               this.options = { ...options };
@@ -78704,9 +78698,9 @@ function __mpStylesBundle() {
                 const target = TexturePool.getOptimalTexture({ width, height, resolution: same.source.resolution });
                 mapFor(current, same, upUniforms.uniforms.uAddMap, upUniforms.uniforms.uAddClamp, spread);
                 upUniforms.update();
-                up3.resources.uAdd = same.source;
-                up3.blendMode = "normal";
-                filterManager.applyFilter(up3, current, target, true);
+                up4.resources.uAdd = same.source;
+                up4.blendMode = "normal";
+                filterManager.applyFilter(up4, current, target, true);
                 scratch.push(target);
                 current = target;
               }
@@ -78724,7 +78718,7 @@ function __mpStylesBundle() {
             }
             destroy() {
               down.destroy();
-              up3.destroy();
+              up4.destroy();
               combine.destroy();
               super.destroy();
             }
@@ -79661,7 +79655,7 @@ function __mpStylesBundle() {
             const { points, dash } = path2.spec;
             const limit = Math.min(amount, path2.total);
             const period = dash ? dash[0] + dash[1] : 0;
-            const at3 = (index, distance2) => {
+            const at4 = (index, distance2) => {
               const [ax2, ay2] = points[index - 1];
               const [bx2, by2] = points[index];
               const segment2 = path2.lengths[index] - path2.lengths[index - 1];
@@ -79674,7 +79668,7 @@ function __mpStylesBundle() {
               const end = Math.min(path2.lengths[i4], limit);
               if (start >= limit) break;
               if (!dash) {
-                const [x4, y4] = at3(i4, end);
+                const [x4, y4] = at4(i4, end);
                 g4.lineTo(x4, y4);
                 continue;
               }
@@ -79682,8 +79676,8 @@ function __mpStylesBundle() {
                 const from = Math.max(start, k4 * period);
                 const to3 = Math.min(end, k4 * period + dash[0]);
                 if (to3 <= from) continue;
-                const [ax2, ay2] = at3(i4, from);
-                const [bx2, by2] = at3(i4, to3);
+                const [ax2, ay2] = at4(i4, from);
+                const [bx2, by2] = at4(i4, to3);
                 g4.moveTo(ax2, ay2);
                 g4.lineTo(bx2, by2);
               }
@@ -81530,12 +81524,12 @@ function __mpStylesBundle() {
             };
           };
           const glyphLocal = (view, glyph, time, transform) => {
-            const at3 = (orient, wrap3) => view.flow[orient >= 0.5 ? 1 : 0][wrap3 >= 0.5 ? 1 : 0].points[glyph.index];
-            let point = at3(transform.restOrient, transform.restWrap);
+            const at4 = (orient, wrap3) => view.flow[orient >= 0.5 ? 1 : 0][wrap3 >= 0.5 ? 1 : 0].points[glyph.index];
+            let point = at4(transform.restOrient, transform.restWrap);
             let orientation = transform.restOrient;
             let flying = 0;
             for (const move of transform.moves) {
-              const target = at3(move.toOrient, move.toWrap);
+              const target = at4(move.toOrient, move.toWrap);
               if (move.fly) {
                 const s4 = flightProgress(glyph.flight, move.phase);
                 point = flightPoint(glyph.flight, point, target, s4);
@@ -85429,14 +85423,14 @@ function __mpStylesBundle() {
             { x: radius * 0.18, y: -radius * 0.12, s: radius * 0.24, up: false },
             { x: radius * 0.05, y: radius * 0.2, s: radius * 0.2, up: true }
           ];
-          configs.forEach(({ x: x4, y: y4, s: s4, up: up3 }, index) => {
-            const topY = up3 ? y4 - s4 * 0.6 : y4;
-            const baseY = up3 ? y4 + s4 * 0.4 : y4 + s4;
+          configs.forEach(({ x: x4, y: y4, s: s4, up: up4 }, index) => {
+            const topY = up4 ? y4 - s4 * 0.6 : y4;
+            const baseY = up4 ? y4 + s4 * 0.4 : y4 + s4;
             target.moveTo(x4, topY).lineTo(x4 + s4 * 0.55, baseY).lineTo(x4 - s4 * 0.55, baseY).lineTo(x4, topY).stroke({ color: index === 1 ? secondary : primary, width: 2, alpha: 0.55 });
             for (let stripe = 1; stripe <= 3; stripe += 1) {
               const t4 = stripe / 4;
               const sy2 = topY + (baseY - topY) * t4;
-              const half = s4 * 0.55 * (up3 ? t4 : 1 - t4);
+              const half = s4 * 0.55 * (up4 ? t4 : 1 - t4);
               target.moveTo(x4 - half, sy2).lineTo(x4 + half, sy2).stroke({ color: index === 1 ? primary : secondary, width: 1, alpha: 0.35 });
             }
           });
@@ -86894,8 +86888,8 @@ function __mpStylesBundle() {
         resolveSonnetIconOnsetPop = (time, cues) => {
           let lastAt = Number.NEGATIVE_INFINITY;
           for (let index = 0; index < cues.length; index += 1) {
-            const at3 = cues[index].at;
-            if (at3 <= time && at3 > lastAt) lastAt = at3;
+            const at4 = cues[index].at;
+            if (at4 <= time && at4 > lastAt) lastAt = at4;
           }
           const elapsedMs = (time - lastAt) * 1e3;
           return elapsedMs >= 0 && Number.isFinite(elapsedMs) ? Math.exp(-elapsedMs / SONNET_BEAT_FX.iconDecayMs * 2.3) : 0;
@@ -86941,11 +86935,11 @@ function __mpStylesBundle() {
           const primary = colorNumber(pixi, theme.primaryColor);
           const secondary = colorNumber(pixi, theme.secondaryColor);
           const radius = Math.min(width, height);
-          const bg2 = new AnimatedGraphics(pixi);
+          const bg3 = new AnimatedGraphics(pixi);
           const hw2 = width / 2;
           const hh3 = height / 2;
           drawSonnetBackgroundMgHud({
-            target: bg2,
+            target: bg3,
             variant: resolveSonnetBackgroundMgVariant(seed),
             width,
             height,
@@ -87376,17 +87370,17 @@ function __mpStylesBundle() {
           } else if (kind === "editorial-column") {
             for (let i4 = 1; i4 <= 6; i4++) {
               const x4 = -hw2 + width * (i4 / 7);
-              bg2.moveTo(x4, -hh3).lineTo(x4, hh3).stroke({ color: primary, width: 1, alpha: 0.15 });
+              bg3.moveTo(x4, -hh3).lineTo(x4, hh3).stroke({ color: primary, width: 1, alpha: 0.15 });
             }
             for (let i4 = 1; i4 <= 4; i4++) {
               const y4 = -hh3 + height * (i4 / 5);
-              bg2.moveTo(-hw2, y4).lineTo(hw2, y4).stroke({ color: primary, width: 1, alpha: 0.15 });
+              bg3.moveTo(-hw2, y4).lineTo(hw2, y4).stroke({ color: primary, width: 1, alpha: 0.15 });
             }
-            bg2.rect(-hw2 + width * 0.2, -hh3 + height * 0.2, width * 0.6, height * 0.6).stroke({ color: primary, width: 4, alpha: 0.5 });
+            bg3.rect(-hw2 + width * 0.2, -hh3 + height * 0.2, width * 0.6, height * 0.6).stroke({ color: primary, width: 4, alpha: 0.5 });
           } else {
             for (let i4 = 0; i4 < 5; i4++) {
               const size = 10 + seed % (i4 + 1) * 5;
-              bg2.rect(
+              bg3.rect(
                 -hw2 + width * (0.2 + (seed * 11 + i4) % 60 / 100),
                 -hh3 + height * (0.2 + (seed * 17 + i4) % 60 / 100),
                 size,
@@ -87394,15 +87388,15 @@ function __mpStylesBundle() {
               ).fill({ color: primary, alpha: 0.4 });
             }
           }
-          container.bg = bg2;
-          container.bgLayer = bg2.display;
+          container.bg = bg3;
+          container.bgLayer = bg3.display;
           if (geo) {
             container.geo = geo;
             container.geoLayer = geo.display;
           }
           container.fixedGeoParts = fixedGeoParts;
           container.fixedGeoLayer = fixedGeoLayer;
-          container.addChild(bg2.display);
+          container.addChild(bg3.display);
           const decor = buildSonnetBackgroundDecor({
             pixi,
             kind,
@@ -89619,45 +89613,45 @@ function __mpStylesBundle() {
             const arm = clamp14(pad * 0.8, 5, 12);
             const offset = 3;
             corners.forEach((corner, index) => {
-              const op3 = ornamentProgress(eased, index);
-              if (op3 <= 0.02) return;
+              const op4 = ornamentProgress(eased, index);
+              if (op4 <= 0.02) return;
               const innerX = corner.x + corner.sx * offset;
               const innerY = corner.y + corner.sy * offset;
-              graphics.moveTo(innerX + corner.sx * arm * op3, innerY).lineTo(innerX, innerY).lineTo(innerX, innerY + corner.sy * arm * op3).stroke({ color, width: strokeWidth, alpha: 0.9 * Math.min(1, op3) });
+              graphics.moveTo(innerX + corner.sx * arm * op4, innerY).lineTo(innerX, innerY).lineTo(innerX, innerY + corner.sy * arm * op4).stroke({ color, width: strokeWidth, alpha: 0.9 * Math.min(1, op4) });
             });
           };
           const drawCornerFlowers = (eased) => {
             const radius = clamp14(pad * 0.55, 4, 9);
             corners.forEach((corner, index) => {
-              const op3 = ornamentProgress(eased, index);
-              if (op3 <= 0.02) return;
-              const petal = radius * 0.44 * op3;
+              const op4 = ornamentProgress(eased, index);
+              if (op4 <= 0.02) return;
+              const petal = radius * 0.44 * op4;
               graphics.circle(corner.x - radius, corner.y, petal).fill({ color, alpha: 0.8 });
               graphics.circle(corner.x + radius, corner.y, petal).fill({ color, alpha: 0.8 });
               graphics.circle(corner.x, corner.y - radius, petal).fill({ color, alpha: 0.8 });
               graphics.circle(corner.x, corner.y + radius, petal).fill({ color, alpha: 0.8 });
-              graphics.circle(corner.x, corner.y, radius * 0.3 * op3).fill({ color: 16777215, alpha: 0.5 });
+              graphics.circle(corner.x, corner.y, radius * 0.3 * op4).fill({ color: 16777215, alpha: 0.5 });
             });
           };
           const drawBrackets = (eased) => {
             const arm = clamp14(pad, 6, 14);
             const offset = 2.5;
             corners.forEach((corner, index) => {
-              const op3 = ornamentProgress(eased, index);
-              if (op3 <= 0.02) return;
+              const op4 = ornamentProgress(eased, index);
+              if (op4 <= 0.02) return;
               const innerX = corner.x + corner.sx * offset;
               const innerY = corner.y + corner.sy * offset;
-              graphics.moveTo(innerX + corner.sx * arm * op3, innerY).lineTo(innerX, innerY).lineTo(innerX, innerY + corner.sy * arm * op3).stroke({ color, width: strokeWidth * 1.4, alpha: 0.9 });
-              graphics.moveTo(innerX + corner.sx * (arm * op3 + 4), innerY + corner.sy * 4).lineTo(innerX + corner.sx * 4, innerY + corner.sy * 4).lineTo(innerX + corner.sx * 4, innerY + corner.sy * (arm * op3 + 4)).stroke({ color, width: strokeWidth * 0.8, alpha: 0.5 });
+              graphics.moveTo(innerX + corner.sx * arm * op4, innerY).lineTo(innerX, innerY).lineTo(innerX, innerY + corner.sy * arm * op4).stroke({ color, width: strokeWidth * 1.4, alpha: 0.9 });
+              graphics.moveTo(innerX + corner.sx * (arm * op4 + 4), innerY + corner.sy * 4).lineTo(innerX + corner.sx * 4, innerY + corner.sy * 4).lineTo(innerX + corner.sx * 4, innerY + corner.sy * (arm * op4 + 4)).stroke({ color, width: strokeWidth * 0.8, alpha: 0.5 });
             });
             const diamond = clamp14(pad * 0.45, 3.5, 7);
             for (let side = 0; side < 4; side++) {
-              const op3 = ornamentProgress(eased, side);
-              if (op3 <= 0.02) continue;
+              const op4 = ornamentProgress(eased, side);
+              if (op4 <= 0.02) continue;
               const { startX, startY, endX, endY } = resolveSideEnds(geometry, corners, side);
               const midX = (startX + endX) / 2;
               const midY = (startY + endY) / 2;
-              const size = diamond * op3;
+              const size = diamond * op4;
               graphics.poly([midX, midY - size, midX + size, midY, midX, midY + size, midX - size, midY]).fill({ color, alpha: 0.85 });
             }
           };
@@ -89665,17 +89659,17 @@ function __mpStylesBundle() {
             const size = clamp14(pad * 0.6, 4, 9);
             const offset = 2;
             corners.forEach((corner, index) => {
-              const op3 = ornamentProgress(eased, index);
-              if (op3 <= 0.02) return;
+              const op4 = ornamentProgress(eased, index);
+              if (op4 <= 0.02) return;
               const diagX = corner.sx / Math.SQRT2;
               const diagY = corner.sy / Math.SQRT2;
               const perpX = corner.sy / Math.SQRT2;
               const perpY = -corner.sx / Math.SQRT2;
-              const tipX = corner.x + diagX * (offset + size * op3);
-              const tipY = corner.y + diagY * (offset + size * op3);
+              const tipX = corner.x + diagX * (offset + size * op4);
+              const tipY = corner.y + diagY * (offset + size * op4);
               const baseX = corner.x + diagX * offset;
               const baseY = corner.y + diagY * offset;
-              const half = size * 0.7 * op3;
+              const half = size * 0.7 * op4;
               graphics.poly([
                 tipX,
                 tipY,
@@ -94028,16 +94022,16 @@ function __mpStylesBundle() {
         };
         buildHatchLines = (polygon, spec, coverage = 1) => {
           if (polygon.length < 6 || spec.spacing <= 0) return [];
-          const xs4 = [];
-          const ys4 = [];
+          const xs3 = [];
+          const ys3 = [];
           for (let index = 0; index < polygon.length; index += 2) {
-            xs4.push(polygon[index]);
-            ys4.push(polygon[index + 1]);
+            xs3.push(polygon[index]);
+            ys3.push(polygon[index + 1]);
           }
-          const minX = Math.min(...xs4);
-          const maxX = Math.max(...xs4);
-          const minY = Math.min(...ys4);
-          const maxY = Math.max(...ys4);
+          const minX = Math.min(...xs3);
+          const maxX = Math.max(...xs3);
+          const minY = Math.min(...ys3);
+          const maxY = Math.max(...ys3);
           const centerX = (minX + maxX) / 2;
           const centerY = (minY + maxY) / 2;
           const diagonal = Math.hypot(maxX - minX, maxY - minY);
@@ -98565,13 +98559,13 @@ function __mpStylesBundle() {
           const wrap3 = (value, period) => (value % period + period) % period;
           return (x4, y4, periodX, periodY) => {
             const xi3 = Math.floor(x4);
-            const yi4 = Math.floor(y4);
+            const yi3 = Math.floor(y4);
             const xf2 = x4 - xi3;
-            const yf3 = y4 - yi4;
+            const yf2 = y4 - yi3;
             const u4 = xf2 * xf2 * (3 - 2 * xf2);
-            const v5 = yf3 * yf3 * (3 - 2 * yf3);
-            const at3 = (a4, b4) => table[wrap3(b4, periodY) << 8 | wrap3(a4, periodX)];
-            return mix5(mix5(at3(xi3, yi4), at3(xi3 + 1, yi4), u4), mix5(at3(xi3, yi4 + 1), at3(xi3 + 1, yi4 + 1), u4), v5);
+            const v5 = yf2 * yf2 * (3 - 2 * yf2);
+            const at4 = (a4, b4) => table[wrap3(b4, periodY) << 8 | wrap3(a4, periodX)];
+            return mix5(mix5(at4(xi3, yi3), at4(xi3 + 1, yi3), u4), mix5(at4(xi3, yi3 + 1), at4(xi3 + 1, yi3 + 1), u4), v5);
           };
         };
         tileableFbm = (noise, u4, v5, cellsX, cellsY, octaves) => {
@@ -101643,16 +101637,16 @@ function __mpStylesBundle() {
           if (start === 0 && end === text.length) return line2;
           const located = locateWords(line2) ?? [{ word: { text, startTime: line2.startTime, endTime: line2.endTime }, start: 0, end: text.length }];
           const words = [];
-          for (const { word, start: ws4, end: we3 } of located) {
-            const from = Math.max(ws4, start);
+          for (const { word, start: ws3, end: we3 } of located) {
+            const from = Math.max(ws3, start);
             const to3 = Math.min(we3, end);
             if (to3 <= from) continue;
-            const span3 = Math.max(we3 - ws4, 1);
+            const span3 = Math.max(we3 - ws3, 1);
             const duration = word.endTime - word.startTime;
             words.push({
               text: text.slice(from, to3),
-              startTime: word.startTime + duration * ((from - ws4) / span3),
-              endTime: word.startTime + duration * ((to3 - ws4) / span3)
+              startTime: word.startTime + duration * ((from - ws3) / span3),
+              endTime: word.startTime + duration * ((to3 - ws3) / span3)
             });
           }
           const fullText = text.slice(start, end);
@@ -102203,11 +102197,11 @@ function __mpStylesBundle() {
           const label = (delay) => {
             const size = Math.max(12, unit2 * 0.026);
             const text = random() < 0.5 ? `No.${String(input.shotNumber + 1).padStart(2, "0")}` : `#${String(input.shotNumber + 1).padStart(2, "0")} ${pick(["\u266A", "\u2661", "\u2726"], random)}`;
-            const at3 = corner(3, size * 0.4);
+            const at4 = corner(3, size * 0.4);
             return {
               kind: "label",
-              x: clampX(at3.x + size * 2.2, size * 3),
-              y: clampY(at3.y + size * 0.9, size),
+              x: clampX(at4.x + size * 2.2, size * 3),
+              y: clampY(at4.y + size * 0.9, size),
               text,
               color: candyColor(),
               size,
@@ -102226,8 +102220,8 @@ function __mpStylesBundle() {
               const first = Math.floor(random() * 2);
               items.push(tape(first, 0.05, around), tape(first + 2, 0.12, around));
               for (let k4 = 0; k4 < countOf(1.5, amount); k4 += 1) {
-                const at3 = corner((first + 1 + k4 * 2) % 4, unit2 * 0.03);
-                items.push(sticker(pick(SHAPES, random), at3.x, at3.y, stickerSize(), 0.25 + k4 * 0.1));
+                const at4 = corner((first + 1 + k4 * 2) % 4, unit2 * 0.03);
+                items.push(sticker(pick(SHAPES, random), at4.x, at4.y, stickerSize(), 0.25 + k4 * 0.1));
               }
               items.push(label(0.3));
               break;
@@ -102238,8 +102232,8 @@ function __mpStylesBundle() {
               items.push(strip(first, side, -0.1));
               if (amount >= 0.75) items.push(strip(pick(STRIP_STYLES.filter((style) => style !== first), random), side === -1 ? 1 : -1, 0.05));
               for (let k4 = 0; k4 < countOf(2, amount); k4 += 1) {
-                const at3 = corner((k4 * 2 + (side < 0 ? 1 : 0)) % 4, unit2 * 0.04);
-                items.push(sticker(k4 % 2 === 0 ? "sparkle" : "star", at3.x, at3.y, stickerSize() * 0.85, 0.2 + k4 * 0.12));
+                const at4 = corner((k4 * 2 + (side < 0 ? 1 : 0)) % 4, unit2 * 0.04);
+                items.push(sticker(k4 % 2 === 0 ? "sparkle" : "star", at4.x, at4.y, stickerSize() * 0.85, 0.2 + k4 * 0.12));
               }
               break;
             }
@@ -102249,8 +102243,8 @@ function __mpStylesBundle() {
               const second = echo(vertical ? "y" : "x", 1, 0.3);
               if (first) items.push(first);
               if (second && amount >= 0.75) items.push(second);
-              const at3 = corner(1, unit2 * 0.04);
-              items.push(sticker("bubble", at3.x, at3.y, stickerSize() * 1.6, 0.3, "front", pick(BUBBLE_LABELS, random)));
+              const at4 = corner(1, unit2 * 0.04);
+              items.push(sticker("bubble", at4.x, at4.y, stickerSize() * 1.6, 0.3, "front", pick(BUBBLE_LABELS, random)));
               break;
             }
             case "window": {
@@ -102272,27 +102266,27 @@ function __mpStylesBundle() {
               };
               items.push(win);
               for (let k4 = 0; k4 < countOf(2, amount); k4 += 1) {
-                const at3 = corner(k4 === 0 ? 0 : 2, unit2 * 0.035);
-                items.push(sticker(pick(SHAPES, random), at3.x, at3.y, stickerSize(), 0.25 + k4 * 0.12));
+                const at4 = corner(k4 === 0 ? 0 : 2, unit2 * 0.035);
+                items.push(sticker(pick(SHAPES, random), at4.x, at4.y, stickerSize(), 0.25 + k4 * 0.12));
               }
               break;
             }
             case "stickerbomb": {
               const count = countOf(4, amount, 2);
               for (let k4 = 0; k4 < count; k4 += 1) {
-                const at4 = corner(k4 % 4, unit2 * (0.03 + 0.03 * Math.floor(k4 / 4)));
+                const at5 = corner(k4 % 4, unit2 * (0.03 + 0.03 * Math.floor(k4 / 4)));
                 const jitter = unit2 * 0.03;
-                items.push(sticker(pick(SHAPES, random), at4.x + (random() - 0.5) * jitter, at4.y + (random() - 0.5) * jitter, stickerSize(), 0.15 + k4 * 0.08));
+                items.push(sticker(pick(SHAPES, random), at5.x + (random() - 0.5) * jitter, at5.y + (random() - 0.5) * jitter, stickerSize(), 0.15 + k4 * 0.08));
               }
-              const at3 = corner(Math.floor(random() * 4), unit2 * 0.09);
-              items.push(sticker("bubble", at3.x, at3.y, stickerSize() * 1.5, 0.4, "front", pick(BUBBLE_LABELS, random)));
+              const at4 = corner(Math.floor(random() * 4), unit2 * 0.09);
+              items.push(sticker("bubble", at4.x, at4.y, stickerSize() * 1.5, 0.4, "front", pick(BUBBLE_LABELS, random)));
               break;
             }
             case "quiet": {
               const row = echo("x", random() < 0.5 ? -1 : 1, 0.16);
               if (row) items.push(row);
-              const at3 = corner(Math.floor(random() * 4), unit2 * 0.03);
-              items.push(sticker("sparkle", at3.x, at3.y, stickerSize() * 0.7, 0.35));
+              const at4 = corner(Math.floor(random() * 4), unit2 * 0.03);
+              items.push(sticker("sparkle", at4.x, at4.y, stickerSize() * 0.7, 0.35));
               break;
             }
             case "opening": {
@@ -102303,7 +102297,7 @@ function __mpStylesBundle() {
               const bar = Math.max(16, unit2 * 0.045);
               const height = titleSize * 1.9 + bar + (opening.artist ? unit2 * 0.06 : 0);
               const y4 = screen2.y + screen2.height * 0.42;
-              const at3 = input.start + 0.25;
+              const at4 = input.start + 0.25;
               items.push({
                 kind: "window",
                 x: sx2,
@@ -102313,7 +102307,7 @@ function __mpStylesBundle() {
                 rotation: -0.02,
                 bar,
                 title: "\u266A now playing",
-                at: at3,
+                at: at4,
                 ...leave2
               }, {
                 kind: "headline",
@@ -102323,7 +102317,7 @@ function __mpStylesBundle() {
                 color: candyColor(),
                 size: titleSize,
                 rotation: -0.03,
-                at: at3 + 0.18,
+                at: at4 + 0.18,
                 ...leave2
               });
               if (opening.artist) {
@@ -102335,7 +102329,7 @@ function __mpStylesBundle() {
                   color: candyColor(),
                   size: Math.max(12, unit2 * 0.028),
                   rotation: 0.02,
-                  at: at3 + 0.4,
+                  at: at4 + 0.4,
                   ...leave2
                 });
               }
@@ -102343,7 +102337,7 @@ function __mpStylesBundle() {
               [0, 1, 2, 3].forEach((k4) => {
                 const x4 = k4 === 0 || k4 === 3 ? card.x : card.x + card.width;
                 const cornerY = k4 < 2 ? card.y : card.y + card.height;
-                items.push({ ...sticker(pick(["heart", "star", "ribbon", "sparkle"], random), x4, cornerY, unit2 * 0.075, 0), at: at3 + 0.3 + k4 * 0.08, ...leave2 });
+                items.push({ ...sticker(pick(["heart", "star", "ribbon", "sparkle"], random), x4, cornerY, unit2 * 0.075, 0), at: at4 + 0.3 + k4 * 0.08, ...leave2 });
               });
               const floaters = countOf(5, amount, 2);
               for (let k4 = 0; k4 < floaters; k4 += 1) {
@@ -102370,7 +102364,7 @@ function __mpStylesBundle() {
               const floaters = countOf(7, amount, 3);
               const span3 = Math.max(0.5, input.end - input.start);
               for (let k4 = 0; k4 < floaters; k4 += 1) {
-                const at3 = input.start + k4 / floaters * span3 * 0.8 + random() * 0.3;
+                const at4 = input.start + k4 / floaters * span3 * 0.8 + random() * 0.3;
                 items.push({
                   kind: "floater",
                   shape: pick(["heart", "star", "sparkle", "flower"], random),
@@ -102379,7 +102373,7 @@ function __mpStylesBundle() {
                   rise: screen2.height * (1.25 + random() * 0.3),
                   size: unit2 * (0.05 + random() * 0.05),
                   color: candyColor(),
-                  at: at3,
+                  at: at4,
                   duration: 3.2 + random() * 1.6,
                   sway: unit2 * (0.02 + random() * 0.03)
                 });
@@ -102972,7 +102966,7 @@ function __mpStylesBundle() {
         init_mgMath();
         init_collagePainters();
         init_collagePlan();
-        popIn = (time, at3, duration = 0.32) => easeOutBack((time - at3) / duration, 2.4);
+        popIn = (time, at4, duration = 0.32) => easeOutBack((time - at4) / duration, 2.4);
         leave = (time, exitAt, exitDuration) => clamp0113((time - exitAt) / Math.max(exitDuration, 0.05));
         stickerScale = (size) => size / (STICKER_PX * 0.8);
         createShotCollage = (pixi, plan, cache2, textures) => {
@@ -103355,8 +103349,8 @@ function __mpStylesBundle() {
         };
         contrastRatio = (a4, b4) => {
           const la3 = relativeLuminance(a4);
-          const lb2 = relativeLuminance(b4);
-          return (Math.max(la3, lb2) + 0.05) / (Math.min(la3, lb2) + 0.05);
+          const lb3 = relativeLuminance(b4);
+          return (Math.max(la3, lb3) + 0.05) / (Math.min(la3, lb3) + 0.05);
         };
         DARK_INK = 2826045;
         LIGHT_INK = 16777215;
@@ -103496,7 +103490,7 @@ function __mpStylesBundle() {
           const rng = createRng2(`${event.seed}:${kind}`);
           const R4 = Math.max(4, spec.radius * env.unit * (event.scale || 1));
           const D4 = Math.max(0.2, spec.duration);
-          const at3 = event.at;
+          const at4 = event.at;
           const n4 = Math.max(0, Math.round(spec.count * Math.max(0, env.amount)));
           const trailK = clamp0113(spec.trail);
           const twinkleK = clamp0113(spec.twinkle);
@@ -103519,7 +103513,7 @@ function __mpStylesBundle() {
               vy: input.vy,
               drag: input.drag,
               fall: input.fall ?? 0,
-              start: at3 + delay,
+              start: at4 + delay,
               life: life2,
               size: Math.max(minSize, input.size),
               color: input.color,
@@ -103543,7 +103537,7 @@ function __mpStylesBundle() {
           };
           const flash = (x4, y4, delay, size, color, life2 = 0.32) => {
             if (delay >= D4) return;
-            flashes.push({ x: event.x + x4, y: event.y + y4, at: at3 + delay, size, color: mixColor(color, WHITE3, 0.7), life: Math.min(life2, D4 - delay) });
+            flashes.push({ x: event.x + x4, y: event.y + y4, at: at4 + delay, size, color: mixColor(color, WHITE3, 0.7), life: Math.min(life2, D4 - delay) });
           };
           const tiltA = rng() * TAU12;
           const tiltCos = Math.cos(tiltA);
@@ -103840,8 +103834,8 @@ function __mpStylesBundle() {
               const gold = mixColor(c02, GOLD2, 0.45);
               for (let b4 = 0; b4 < branches; b4 += 1) {
                 const angle = TAU12 * b4 / branches + (rng() - 0.5) * 0.35;
-                const up3 = -Math.sin(angle);
-                const reach = 1 + up3 * 0.15 + (rng() - 0.5) * 0.1;
+                const up4 = -Math.sin(angle);
+                const reach = 1 + up4 * 0.15 + (rng() - 0.5) * 0.1;
                 const dx2 = Math.cos(angle);
                 const dy2 = Math.sin(angle);
                 const speed = R4 * k4 * reach;
@@ -103913,13 +103907,13 @@ function __mpStylesBundle() {
                 const turn2 = angle + Math.PI / 4 + (rng() - 0.5) * 0.3;
                 for (let q4 = 0; q4 < 4; q4 += 1) {
                   const a4 = turn2 + q4 * Math.PI / 2;
-                  const cs3 = R4 * kc3 * 0.36;
+                  const cs2 = R4 * kc3 * 0.36;
                   add({
                     x0: sx2,
                     y0: sy2,
                     start: split,
-                    vx: svx * 0.35 + Math.cos(a4) * cs3,
-                    vy: svy * 0.35 + Math.sin(a4) * cs3,
+                    vx: svx * 0.35 + Math.cos(a4) * cs2,
+                    vy: svy * 0.35 + Math.sin(a4) * cs2,
                     drag: kc3,
                     fall: R4 * 0.38,
                     life: D4 * (0.45 + rng() * 0.12),
@@ -104074,10 +104068,10 @@ function __mpStylesBundle() {
             }
           }
           for (let i4 = 0; i4 < stars.length; i4 += 1) stars[i4].rank = (i4 + 1) * GOLDEN % 1;
-          let end = at3;
+          let end = at4;
           for (const star of stars) end = Math.max(end, star.start + star.life);
           for (const item of flashes) end = Math.max(end, item.at + item.life);
-          return { at: at3, end, stars, flashes };
+          return { at: at4, end, stars, flashes };
         };
         starPosition = (star, tau, out) => {
           const t4 = tau < 0 ? 0 : tau;
@@ -104986,10 +104980,10 @@ function __mpStylesBundle() {
           members.forEach((glyph) => {
             if (Math.abs(Math.atan2(Math.sin(glyph.angle - angle), Math.cos(glyph.angle - angle))) > 0.08) curved = true;
             const px2 = glyph.x - origin.x, py2 = glyph.y - origin.y;
-            const pt4 = px2 * tx2 + py2 * ty2;
+            const pt3 = px2 * tx2 + py2 * ty2;
             const pn3 = px2 * nx2 + py2 * ny2;
-            minT = Math.min(minT, pt4 - glyph.advance / 2);
-            maxT = Math.max(maxT, pt4 + glyph.advance / 2);
+            minT = Math.min(minT, pt3 - glyph.advance / 2);
+            maxT = Math.max(maxT, pt3 + glyph.advance / 2);
             minN = Math.min(minN, pn3 - glyph.size * 0.56);
             maxN = Math.max(maxN, pn3 + glyph.size * 0.56);
           });
@@ -105267,7 +105261,7 @@ function __mpStylesBundle() {
                   g4.clear();
                   if (b4 <= a4) return;
                   const sa3 = a4 * total, sb2 = b4 * total;
-                  const at3 = (s4) => {
+                  const at4 = (s4) => {
                     let k4 = 1;
                     while (k4 < points.length - 1 && points[k4].s < s4) k4 += 1;
                     const p02 = points[k4 - 1], p12 = points[k4];
@@ -105279,7 +105273,7 @@ function __mpStylesBundle() {
                       ny: p02.ny + (p12.ny - p02.ny) * f4
                     };
                   };
-                  const spine = [at3(sa3), ...points.filter((point) => point.s > sa3 && point.s < sb2), at3(sb2)];
+                  const spine = [at4(sa3), ...points.filter((point) => point.s > sa3 && point.s < sb2), at4(sb2)];
                   const half = T4 / 2 * thick;
                   const top = [];
                   spine.forEach((point) => top.push(point.x - point.nx * half, point.y - point.ny * half));
@@ -106933,7 +106927,7 @@ function __mpStylesBundle() {
           if (collageCache) {
             const unit2 = Math.min(width, height);
             const stay = { exitAt: 1e6, exitDuration: 1 };
-            const band2 = (style, y4, rotation, color, at3, from) => ({
+            const band2 = (style, y4, rotation, color, at4, from) => ({
               kind: "strip",
               style,
               x: width / 2,
@@ -106944,7 +106938,7 @@ function __mpStylesBundle() {
               color,
               speed: from * unit2 * (style === "film" ? 0.12 : 0.05),
               from,
-              at: at3,
+              at: at4,
               ...stay
             });
             const items = [
@@ -107245,18 +107239,18 @@ function __mpStylesBundle() {
         distantBurstAt = (seed, k4, rate, startTime, width, span3) => {
           const salt = hashString5(seed) % 9973;
           const h4 = (i4) => hash012(k4 * 17 + i4, salt + 0.37);
-          const at3 = startTime + (k4 + 0.1 + h4(1) * 0.8) / rate;
+          const at4 = startTime + (k4 + 0.1 + h4(1) * 0.8) / rate;
           const kind = DISTANT_KINDS[Math.floor(h4(2) * DISTANT_KINDS.length) % DISTANT_KINDS.length];
           const x4 = width * (0.06 + h4(3) * 0.88);
           const y02 = span3 * h4(4);
           return {
-            at: at3,
+            at: at4,
             x: x4,
             y0: y02,
             event: {
               x: x4,
               y: 0,
-              at: at3,
+              at: at4,
               seed: `${seed}:distant:${k4}`,
               scale: 1,
               squash: 0.35 + h4(6) * 0.65,
@@ -107524,9 +107518,9 @@ function __mpStylesBundle() {
           const size = base * Math.max(0.1, spec.scale);
           let vertical = false;
           if (glyphs.length > 1) {
-            const xs4 = glyphs.map((g4) => g4.x);
-            const ys4 = glyphs.map((g4) => g4.y);
-            vertical = Math.max(...ys4) - Math.min(...ys4) > (Math.max(...xs4) - Math.min(...xs4)) * 1.3;
+            const xs3 = glyphs.map((g4) => g4.x);
+            const ys3 = glyphs.map((g4) => g4.y);
+            vertical = Math.max(...ys3) - Math.min(...ys3) > (Math.max(...xs3) - Math.min(...xs3)) * 1.3;
           }
           const sung = glyphs.map((g4) => g4.sungAt).sort((p4, q4) => p4 - q4);
           const factor = Math.max(0, ctx2.amount) * (0.35 + 0.9 * clamp0113(spec.density));
@@ -107633,9 +107627,9 @@ function __mpStylesBundle() {
           };
           const lastSung = (time) => {
             let result = Number.NEGATIVE_INFINITY;
-            for (const at3 of sung) {
-              if (at3 > time) break;
-              result = at3;
+            for (const at4 of sung) {
+              if (at4 > time) break;
+              result = at4;
             }
             return result;
           };
@@ -107849,23 +107843,23 @@ function __mpStylesBundle() {
             return (time) => {
               const anchors = kit.anchors(time);
               const x4 = kit.exit(time);
-              for (const it3 of items) {
-                const anchor = anchors[it3.glyph.index];
-                const size = anchor?.size ?? it3.glyph.size;
-                const gx2 = anchor?.x ?? it3.glyph.x;
-                const gy2 = anchor?.y ?? it3.glyph.y;
+              for (const it4 of items) {
+                const anchor = anchors[it4.glyph.index];
+                const size = anchor?.size ?? it4.glyph.size;
+                const gx2 = anchor?.x ?? it4.glyph.x;
+                const gy2 = anchor?.y ?? it4.glyph.y;
                 const alpha = (anchor?.alpha ?? 1) * (1 - x4);
-                const local = time - it3.glyph.sungAt;
-                const retract = easeInCubic2((time - it3.glyph.sungEnd - 0.1) / 0.25);
+                const local = time - it4.glyph.sungAt;
+                const retract = easeInCubic2((time - it4.glyph.sungEnd - 0.1) / 0.25);
                 const grow = easeOutExpo2(local / 0.18);
                 const length2 = size * 1.04;
                 const ox2 = vertical ? gx2 + size * 0.6 : gx2 - length2 / 2;
                 const oy2 = vertical ? gy2 - length2 / 2 : gy2 + size * 0.6;
-                bar(it3.main, ox2, oy2, length2, retract, local < 0 ? 0 : grow, thick(size), alpha);
+                bar(it4.main, ox2, oy2, length2, retract, local < 0 ? 0 : grow, thick(size), alpha);
                 const growEcho = easeOutExpo2((local - 0.06) / 0.2);
-                const retractEcho = easeInCubic2((time - it3.glyph.sungEnd - 0.16) / 0.25);
+                const retractEcho = easeInCubic2((time - it4.glyph.sungEnd - 0.16) / 0.25);
                 bar(
-                  it3.echo,
+                  it4.echo,
                   ox2 + (vertical ? thick(size) * 1.6 : 0),
                   oy2 + (vertical ? 0 : thick(size) * 1.6),
                   length2,
@@ -107921,15 +107915,15 @@ function __mpStylesBundle() {
           const dots = [];
           const litOf = (along) => {
             let best = Number.POSITIVE_INFINITY;
-            let at3 = kit.start + 0.6;
+            let at4 = kit.start + 0.6;
             for (const glyph of kit.glyphs) {
               const d4 = Math.abs((vertical ? glyph.y : glyph.x) - along);
               if (d4 < best) {
                 best = d4;
-                at3 = glyph.sungAt;
+                at4 = glyph.sungAt;
               }
             }
-            return at3;
+            return at4;
           };
           const push2 = (x4, y4, order, litAt, size, glyph = null) => {
             const sprite = kit.sprite("dot");
@@ -108062,53 +108056,53 @@ function __mpStylesBundle() {
           const p4 = newPos2();
           return (time) => {
             const anchors = kit.anchors(time);
-            items.forEach((it3, i4) => {
-              const local = time - it3.trigger.at;
+            items.forEach((it4, i4) => {
+              const local = time - it4.trigger.at;
               const x4 = kit.exit(time, i4 % 6 * 0.03);
               if (local < 0 || x4 >= 1) {
-                it3.main.visible = false;
-                it3.satA.visible = false;
-                it3.satB.visible = false;
+                it4.main.visible = false;
+                it4.satA.visible = false;
+                it4.satB.visible = false;
                 return;
               }
               let cx2;
               let cy2;
               let alpha = 1;
-              if (onGlyph && it3.trigger.glyph) {
-                const anchor = anchors[it3.trigger.glyph.index];
-                const size = anchor?.size ?? it3.trigger.glyph.size;
-                cx2 = (anchor?.x ?? it3.trigger.glyph.x) + it3.ox * size;
-                cy2 = (anchor?.y ?? it3.trigger.glyph.y) + it3.oy * size;
+              if (onGlyph && it4.trigger.glyph) {
+                const anchor = anchors[it4.trigger.glyph.index];
+                const size = anchor?.size ?? it4.trigger.glyph.size;
+                cx2 = (anchor?.x ?? it4.trigger.glyph.x) + it4.ox * size;
+                cy2 = (anchor?.y ?? it4.trigger.glyph.y) + it4.oy * size;
                 alpha = anchor?.alpha ?? 1;
               } else {
-                kit.pos(it3.site, anchors, p4);
-                cx2 = p4.x + it3.ox;
-                cy2 = p4.y + it3.oy;
+                kit.pos(it4.site, anchors, p4);
+                cx2 = p4.x + it4.ox;
+                cy2 = p4.y + it4.oy;
               }
               const pop = spring(local, 3.2, 8);
               const settle2 = clamp0113((local - 0.45) / 0.35);
               const idle = 0.32 + 0.1 * Math.sin(time * 5 + i4 * 1.7);
               const scale = lerp4(1.25 * pop, idle, easeOutCubic6(settle2)) * (1 - easeInCubic2(x4));
-              const s4 = it3.size * Math.max(0, scale);
-              it3.main.visible = s4 > 0.5;
-              it3.main.position.set(cx2, cy2);
-              it3.main.width = s4;
-              it3.main.height = s4;
-              it3.main.rotation = -Math.PI / 4 * (1 - easeOutCubic6(local / 0.3)) + it3.spin * local + x4 * 3;
-              it3.main.alpha = alpha * (1 - x4);
+              const s4 = it4.size * Math.max(0, scale);
+              it4.main.visible = s4 > 0.5;
+              it4.main.position.set(cx2, cy2);
+              it4.main.width = s4;
+              it4.main.height = s4;
+              it4.main.rotation = -Math.PI / 4 * (1 - easeOutCubic6(local / 0.3)) + it4.spin * local + x4 * 3;
+              it4.main.alpha = alpha * (1 - x4);
               const sat = (sprite, delay, dx2, dy2, sizeK) => {
                 const l4 = local - delay;
                 const k4 = clamp0113(l4 / 0.5);
                 sprite.visible = l4 >= 0 && k4 < 1;
                 if (!sprite.visible) return;
-                const ss4 = it3.size * sizeK * Math.sin(Math.PI * k4);
-                sprite.position.set(cx2 + dx2 * it3.size, cy2 + dy2 * it3.size);
-                sprite.width = ss4;
-                sprite.height = ss4;
+                const ss3 = it4.size * sizeK * Math.sin(Math.PI * k4);
+                sprite.position.set(cx2 + dx2 * it4.size, cy2 + dy2 * it4.size);
+                sprite.width = ss3;
+                sprite.height = ss3;
                 sprite.alpha = alpha;
               };
-              sat(it3.satA, 0.08, it3.side * 0.55, 0.35, 0.45);
-              sat(it3.satB, 0.15, -it3.side * 0.4, -0.5, 0.16);
+              sat(it4.satA, 0.08, it4.side * 0.55, 0.35, 0.45);
+              sat(it4.satB, 0.15, -it4.side * 0.4, -0.5, 0.16);
             });
           };
         };
@@ -108137,14 +108131,14 @@ function __mpStylesBundle() {
           const p4 = newPos2();
           return (time) => {
             const anchors = kit.anchors(time);
-            items.forEach((it3, i4) => {
-              const local = time - it3.site.start - it3.delay;
+            items.forEach((it4, i4) => {
+              const local = time - it4.site.start - it4.delay;
               const x4 = kit.exit(time, i4 % 8 * 0.03);
               if (local < 0 || x4 >= 1 || oneShot && local > 1.4) {
-                it3.g.visible = false;
+                it4.g.visible = false;
                 return;
               }
-              kit.pos(it3.site, anchors, p4);
+              kit.pos(it4.site, anchors, p4);
               let scale = easeOutBack(local / 0.3, 3) * (1 - easeInCubic2(x4));
               let alpha = p4.alpha * (1 - x4);
               if (oneShot) {
@@ -108152,11 +108146,11 @@ function __mpStylesBundle() {
                 scale *= 1 - k4;
                 alpha *= 1 - k4;
               }
-              it3.g.visible = scale > 0.01;
-              it3.g.position.set(p4.x + it3.ox, p4.y + it3.oy - it3.rise * Math.sin(time * 0.8 + it3.offset * TAU12));
-              it3.g.scale.set(Math.max(1e-3, it3.size * scale));
-              it3.g.rotation = beatSteps(local / 1.2 + it3.offset) * (Math.PI / 2) + x4 * 4;
-              it3.g.alpha = alpha;
+              it4.g.visible = scale > 0.01;
+              it4.g.position.set(p4.x + it4.ox, p4.y + it4.oy - it4.rise * Math.sin(time * 0.8 + it4.offset * TAU12));
+              it4.g.scale.set(Math.max(1e-3, it4.size * scale));
+              it4.g.rotation = beatSteps(local / 1.2 + it4.offset) * (Math.PI / 2) + x4 * 4;
+              it4.g.alpha = alpha;
             });
           };
         };
@@ -108196,14 +108190,14 @@ function __mpStylesBundle() {
           return (time) => {
             const anchors = kit.anchors(time);
             const x4 = kit.exit(time);
-            for (const it3 of pieces) {
-              const local = time - it3.site.start - it3.delay;
+            for (const it4 of pieces) {
+              const local = time - it4.site.start - it4.delay;
               if (local < 0 || x4 >= 1) {
-                it3.sprite.visible = false;
+                it4.sprite.visible = false;
                 continue;
               }
-              kit.pos(it3.site, anchors, p4);
-              const { top, bottom } = fallerLayout(kit, it3.site);
+              kit.pos(it4.site, anchors, p4);
+              const { top, bottom } = fallerLayout(kit, it4.site);
               let ox2;
               let oy2;
               let alpha = 1;
@@ -108212,23 +108206,23 @@ function __mpStylesBundle() {
                 const fall = kit.size * 1.6;
                 const e4 = Math.exp(-drag * local);
                 const f4 = (1 - e4) / drag;
-                ox2 = it3.vx * f4 + Math.sin(local * it3.swayFreq * TAU12) * it3.sway * (1 - e4);
-                oy2 = it3.vy * f4 + fall * (local - f4);
+                ox2 = it4.vx * f4 + Math.sin(local * it4.swayFreq * TAU12) * it4.sway * (1 - e4);
+                oy2 = it4.vy * f4 + fall * (local - f4);
                 alpha = 1 - clamp0113((local - burstLife + 0.4) / 0.4);
               } else {
-                const cycle = fract2((local - burstLife) / it3.period + it3.offset);
-                ox2 = it3.x0 + Math.sin(local * it3.swayFreq * TAU12) * it3.sway;
+                const cycle = fract2((local - burstLife) / it4.period + it4.offset);
+                ox2 = it4.x0 + Math.sin(local * it4.swayFreq * TAU12) * it4.sway;
                 oy2 = lerp4(top, bottom, cycle);
                 alpha = clamp0113(cycle / 0.1) * clamp0113((1 - cycle) / 0.15);
               }
               oy2 += kit.size * 3 * x4 * x4;
-              const flip = Math.cos(local * it3.flip);
-              it3.sprite.visible = alpha > 0.01;
-              it3.sprite.position.set(p4.x + ox2, p4.y + oy2);
-              it3.sprite.width = it3.size * Math.max(0.08, Math.abs(flip));
-              it3.sprite.height = it3.size * it3.aspect;
-              it3.sprite.rotation = local * it3.spin;
-              it3.sprite.alpha = alpha * (1 - x4) * p4.alpha * (0.75 + 0.25 * Math.abs(flip));
+              const flip = Math.cos(local * it4.flip);
+              it4.sprite.visible = alpha > 0.01;
+              it4.sprite.position.set(p4.x + ox2, p4.y + oy2);
+              it4.sprite.width = it4.size * Math.max(0.08, Math.abs(flip));
+              it4.sprite.height = it4.size * it4.aspect;
+              it4.sprite.rotation = local * it4.spin;
+              it4.sprite.alpha = alpha * (1 - x4) * p4.alpha * (0.75 + 0.25 * Math.abs(flip));
             }
           };
         };
@@ -108260,28 +108254,28 @@ function __mpStylesBundle() {
           return (time) => {
             const anchors = kit.anchors(time);
             const x4 = kit.exit(time);
-            for (const it3 of petals) {
-              const local = time - it3.site.start - it3.delay;
+            for (const it4 of petals) {
+              const local = time - it4.site.start - it4.delay;
               if (local < 0 || x4 >= 1) {
-                it3.sprite.visible = false;
+                it4.sprite.visible = false;
                 continue;
               }
-              kit.pos(it3.site, anchors, p4);
-              const { top, bottom } = fallerLayout(kit, it3.site);
-              const cycle = fract2(local / it3.period + it3.offset);
-              const span3 = it3.site.w + kit.size * 2;
-              const drift = wrap2(it3.x0 + span3 + cycle * kit.size * 2.5 + span3, span3 * 2) - span3;
-              const ox2 = drift + Math.sin(local * it3.swayFreq * TAU12) * it3.sway + kit.size * 6 * x4 * x4;
+              kit.pos(it4.site, anchors, p4);
+              const { top, bottom } = fallerLayout(kit, it4.site);
+              const cycle = fract2(local / it4.period + it4.offset);
+              const span3 = it4.site.w + kit.size * 2;
+              const drift = wrap2(it4.x0 + span3 + cycle * kit.size * 2.5 + span3, span3 * 2) - span3;
+              const ox2 = drift + Math.sin(local * it4.swayFreq * TAU12) * it4.sway + kit.size * 6 * x4 * x4;
               const oy2 = lerp4(top, bottom, cycle);
-              const flip = Math.cos(local * it3.flip);
+              const flip = Math.cos(local * it4.flip);
               const alpha = clamp0113(cycle / 0.1) * clamp0113((1 - cycle) / 0.15) * clamp0113(local / 0.3);
               const pop = easeOutBack(local / 0.35, 2);
-              it3.sprite.visible = alpha > 0.01;
-              it3.sprite.position.set(p4.x + ox2, p4.y + oy2);
-              it3.sprite.width = it3.size * Math.max(0.1, Math.abs(flip)) * pop;
-              it3.sprite.height = it3.size * it3.aspect * pop;
-              it3.sprite.rotation = 0.6 + Math.sin(local * 0.9 + it3.offset * TAU12) * 0.7 + local * it3.spin * 0.2;
-              it3.sprite.alpha = alpha * (1 - x4) * p4.alpha * 0.9;
+              it4.sprite.visible = alpha > 0.01;
+              it4.sprite.position.set(p4.x + ox2, p4.y + oy2);
+              it4.sprite.width = it4.size * Math.max(0.1, Math.abs(flip)) * pop;
+              it4.sprite.height = it4.size * it4.aspect * pop;
+              it4.sprite.rotation = 0.6 + Math.sin(local * 0.9 + it4.offset * TAU12) * 0.7 + local * it4.spin * 0.2;
+              it4.sprite.alpha = alpha * (1 - x4) * p4.alpha * 0.9;
             }
           };
         };
@@ -108415,11 +108409,11 @@ function __mpStylesBundle() {
           return (time) => {
             const anchors = kit.anchors(time);
             const x4 = kit.exit(time);
-            for (const it3 of items) {
-              const { col, j: j4 } = it3;
+            for (const it4 of items) {
+              const { col, j: j4 } = it4;
               const local = time - col.site.start - j4 * 0.05;
               if (local < 0 || x4 >= 1 || oneShot && local > 1.6) {
-                it3.g.visible = false;
+                it4.g.visible = false;
                 continue;
               }
               kit.pos(col.site, anchors, p4);
@@ -108431,12 +108425,12 @@ function __mpStylesBundle() {
               const fade = Math.sin(Math.PI * clamp0113(k4));
               const pop = easeOutBack(local / 0.3, 2.4);
               const baseY = oneShot ? p4.y - p4.size * 0.8 - total * 0.5 : p4.y - total / 2;
-              it3.g.visible = true;
-              it3.g.position.set(p4.x + col.dx, baseY + y4);
-              it3.g.scale.set(Math.max(1e-3, kit.size * 0.06 * col.scale * pop));
+              it4.g.visible = true;
+              it4.g.position.set(p4.x + col.dx, baseY + y4);
+              it4.g.scale.set(Math.max(1e-3, kit.size * 0.06 * col.scale * pop));
               let alpha = fade * col.alpha * (1 - x4) * p4.alpha;
               if (oneShot) alpha *= 1 - clamp0113((local - 1) / 0.6);
-              it3.g.alpha = alpha;
+              it4.g.alpha = alpha;
             }
           };
         };
@@ -108469,22 +108463,22 @@ function __mpStylesBundle() {
             return (time) => {
               const anchors = kit.anchors(time);
               const x4 = kit.exit(time);
-              items.forEach((it3) => {
-                const local = time - it3.trigger.at;
+              items.forEach((it4) => {
+                const local = time - it4.trigger.at;
                 const hide = local < 0 || x4 >= 1;
-                it3.head.visible = !hide;
-                it3.tail.visible = !hide;
-                it3.spark.visible = !hide;
+                it4.head.visible = !hide;
+                it4.tail.visible = !hide;
+                it4.spark.visible = !hide;
                 if (hide) return;
                 let gx2;
                 let gy2;
                 let size;
                 let alpha = 1;
-                if (it3.trigger.glyph) {
-                  const anchor = anchors[it3.trigger.glyph.index];
-                  gx2 = anchor?.x ?? it3.trigger.glyph.x;
-                  gy2 = anchor?.y ?? it3.trigger.glyph.y;
-                  size = anchor?.size ?? it3.trigger.glyph.size;
+                if (it4.trigger.glyph) {
+                  const anchor = anchors[it4.trigger.glyph.index];
+                  gx2 = anchor?.x ?? it4.trigger.glyph.x;
+                  gy2 = anchor?.y ?? it4.trigger.glyph.y;
+                  size = anchor?.size ?? it4.trigger.glyph.size;
                   alpha = anchor?.alpha ?? 1;
                 } else {
                   kit.pos(site, anchors, p5);
@@ -108499,27 +108493,27 @@ function __mpStylesBundle() {
                 const [hx2, hy2] = aroundBox(u4, half, half);
                 const [tx2, ty2] = aroundBox(Math.max(0, u4 - 0.08), half, half);
                 const hs2 = kit.size * 0.35;
-                it3.head.visible = running;
-                it3.tail.visible = running;
+                it4.head.visible = running;
+                it4.tail.visible = running;
                 if (running) {
-                  it3.head.position.set(gx2 + hx2, gy2 + hy2);
-                  it3.head.width = hs2;
-                  it3.head.height = hs2;
-                  it3.head.alpha = alpha;
-                  it3.tail.position.set(gx2 + tx2, gy2 + ty2);
-                  it3.tail.width = hs2 * 0.25;
-                  it3.tail.height = hs2 * 0.25;
-                  it3.tail.alpha = alpha * 0.7;
+                  it4.head.position.set(gx2 + hx2, gy2 + hy2);
+                  it4.head.width = hs2;
+                  it4.head.height = hs2;
+                  it4.head.alpha = alpha;
+                  it4.tail.position.set(gx2 + tx2, gy2 + ty2);
+                  it4.tail.width = hs2 * 0.25;
+                  it4.tail.height = hs2 * 0.25;
+                  it4.tail.alpha = alpha * 0.7;
                 }
-                const [cx2, cy2] = aroundBox(it3.corner, half, half);
+                const [cx2, cy2] = aroundBox(it4.corner, half, half);
                 const after = local - run;
-                const twinkle = after < 0 ? 0 : spring(after, 2.5, 6) * (0.55 + 0.45 * Math.sin(time * 7 + it3.corner * 20));
-                const ss4 = kit.size * 0.4 * twinkle * (1 - easeInCubic2(x4));
-                it3.spark.visible = ss4 > 0.5;
-                it3.spark.position.set(gx2 + cx2, gy2 + cy2);
-                it3.spark.width = ss4;
-                it3.spark.height = ss4;
-                it3.spark.alpha = alpha * (1 - x4);
+                const twinkle = after < 0 ? 0 : spring(after, 2.5, 6) * (0.55 + 0.45 * Math.sin(time * 7 + it4.corner * 20));
+                const ss3 = kit.size * 0.4 * twinkle * (1 - easeInCubic2(x4));
+                it4.spark.visible = ss3 > 0.5;
+                it4.spark.position.set(gx2 + cx2, gy2 + cy2);
+                it4.spark.width = ss3;
+                it4.spark.height = ss3;
+                it4.spark.alpha = alpha * (1 - x4);
               });
             };
           }
@@ -109548,9 +109542,9 @@ function __mpStylesBundle() {
               const burst2 = { x: p4.x, y: p4.y, at: event.t, spec: shell.spec, seed: shell.seed, scale: 1 };
               let launch2 = null;
               if (shell.launch && tuning.launches) {
-                const at3 = event.t - LAUNCH_DURATION;
-                const bottom = screenToShot(located, shell.sx * width, height * 1.03, at3);
-                launch2 = { fromX: p4.x, fromY: Math.max(bottom.y, p4.y + height * 0.2), toX: p4.x, toY: p4.y, at: at3, duration: LAUNCH_DURATION, color: item.palette.glow, seed: `${shell.seed}:launch` };
+                const at4 = event.t - LAUNCH_DURATION;
+                const bottom = screenToShot(located, shell.sx * width, height * 1.03, at4);
+                launch2 = { fromX: p4.x, fromY: Math.max(bottom.y, p4.y + height * 0.2), toX: p4.x, toY: p4.y, at: at4, duration: LAUNCH_DURATION, color: item.palette.glow, seed: `${shell.seed}:launch` };
               }
               placed = { shot, burst: burst2, launch: launch2 };
             }
@@ -109670,14 +109664,14 @@ function __mpStylesBundle() {
           const launchColor = palette.glow;
           const withLaunch = profile.launch && tuning.launches;
           const launchTo = (x4, y4, arrive, key) => {
-            const at3 = arrive - LAUNCH_DURATION;
-            const bottom = locate2(0, height * 1.03, at3).y;
+            const at4 = arrive - LAUNCH_DURATION;
+            const bottom = locate2(0, height * 1.03, at4).y;
             launches.push({
               fromX: x4 + (random() - 0.5) * width * 0.08,
               fromY: Math.max(bottom, y4 + height * 0.2),
               toX: x4,
               toY: y4,
-              at: at3,
+              at: at4,
               duration: LAUNCH_DURATION,
               color: launchColor,
               seed: `${input.seed}:${shot.id}:${key}:launch`
@@ -109691,17 +109685,17 @@ function __mpStylesBundle() {
             const count = Math.max(1, Math.min(10, Math.round(duration / 0.75)));
             const kinds = profile.burst ? [profile.burst.kind, ...BRIDGE_KINDS] : BRIDGE_KINDS;
             for (let k4 = 0; k4 < count; k4 += 1) {
-              const at3 = from + (count === 1 ? 0 : k4 / (count - 1) * duration * 0.85) + random() * 0.12;
+              const at4 = from + (count === 1 ? 0 : k4 / (count - 1) * duration * 0.85) + random() * 0.12;
               const kind = kinds[Math.floor(random() * kinds.length)];
               const spec = burstPreset(kind, [k4 % 5, (k4 + 1) % 5, (k4 + 2) % 5]);
               if (kind === "mine") {
-                const p5 = locate2(width * (0.2 + random() * 0.6), height * 0.94, at3);
-                bursts.push({ x: p5.x, y: p5.y, at: at3, spec, seed: `${input.seed}:${shot.id}:b${k4}`, scale: 0.8 + random() * 0.3 });
+                const p5 = locate2(width * (0.2 + random() * 0.6), height * 0.94, at4);
+                bursts.push({ x: p5.x, y: p5.y, at: at4, spec, seed: `${input.seed}:${shot.id}:b${k4}`, scale: 0.8 + random() * 0.3 });
                 continue;
               }
-              const p4 = locate2(width * (0.15 + random() * 0.7), height * (0.14 + random() * 0.34), at3);
-              bursts.push({ x: p4.x, y: p4.y, at: at3, spec, seed: `${input.seed}:${shot.id}:b${k4}`, scale: 0.55 + random() * 0.4, ...shape2(spec) });
-              if (tuning.launches) launchTo(p4.x, p4.y, at3, `b${k4}`);
+              const p4 = locate2(width * (0.15 + random() * 0.7), height * (0.14 + random() * 0.34), at4);
+              bursts.push({ x: p4.x, y: p4.y, at: at4, spec, seed: `${input.seed}:${shot.id}:b${k4}`, scale: 0.55 + random() * 0.4, ...shape2(spec) });
+              if (tuning.launches) launchTo(p4.x, p4.y, at4, `b${k4}`);
             }
             bursts.sort((a4, b4) => a4.at - b4.at);
             return { bursts, launches, mains: [...bursts] };
@@ -109713,26 +109707,26 @@ function __mpStylesBundle() {
           const main = profile.burst;
           if (main) {
             const radius = main.radius * unit2;
-            const at3 = timing.enterAt;
+            const at4 = timing.enterAt;
             const key = `${input.seed}:${shot.id}:main`;
             const minY = height * 0.12 - region2.cy * height;
             const maxX = width * 0.42;
             const points = [];
             if (main.kind === "mine") {
               const sx2 = profile.burstAt === "sides" ? [0.25, 0.75] : [0.3 + random() * 0.4];
-              sx2.forEach((x4, k4) => points.push({ x: x4 * width - region2.cx * width, y: height * 0.94 - region2.cy * height, at: at3 + k4 * 0.15 }));
+              sx2.forEach((x4, k4) => points.push({ x: x4 * width - region2.cx * width, y: height * 0.94 - region2.cy * height, at: at4 + k4 * 0.15 }));
             } else if (profile.burstAt === "behind") {
-              points.push({ x: centerX + (random() - 0.5) * bounds.width * 0.15, y: centerY - radius * 0.15, at: at3 });
+              points.push({ x: centerX + (random() - 0.5) * bounds.width * 0.15, y: centerY - radius * 0.15, at: at4 });
             } else if (profile.burstAt === "above") {
-              points.push({ x: centerX + (random() - 0.5) * bounds.width * 0.3, y: Math.max(minY, bounds.y - radius * 0.45), at: at3 });
+              points.push({ x: centerX + (random() - 0.5) * bounds.width * 0.3, y: Math.max(minY, bounds.y - radius * 0.45), at: at4 });
             } else if (profile.burstAt === "sides") {
               const dx2 = Math.min(maxX, bounds.width / 2 + radius * 0.35);
-              points.push({ x: centerX - dx2, y: Math.max(minY, centerY - radius * 0.3), at: at3 });
-              points.push({ x: centerX + dx2, y: Math.max(minY, centerY - radius * 0.3), at: at3 + 0.15 });
+              points.push({ x: centerX - dx2, y: Math.max(minY, centerY - radius * 0.3), at: at4 });
+              points.push({ x: centerX + dx2, y: Math.max(minY, centerY - radius * 0.3), at: at4 + 0.15 });
             } else {
               const settled = timing.enterAt + 0.6;
               const p4 = locate2(width * (0.2 + random() * 0.6), height * (0.12 + random() * 0.22), settled);
-              points.push({ x: p4.x, y: p4.y, at: at3 });
+              points.push({ x: p4.x, y: p4.y, at: at4 });
             }
             points.forEach((point, k4) => {
               const x4 = Math.max(-region2.cx * width + width * 0.06, Math.min(width * (1 - region2.cx) - width * 0.06, point.x));
@@ -109765,11 +109759,11 @@ function __mpStylesBundle() {
               const chosen = thin(glyphs, MAX_DISSOLVE_BURSTS);
               const step = Math.min(0.05, timing.exitDuration * 0.6 / Math.max(chosen.length, 1));
               chosen.forEach(({ k: k4 }, n4) => {
-                const at3 = timing.exitAt + n4 * step;
-                const now = text.anchors(at3)[k4];
+                const at4 = timing.exitAt + n4 * step;
+                const now = text.anchors(at4)[k4];
                 if (!now) return;
                 const p4 = toShot(text.view, now.x, now.y);
-                bursts.push({ x: p4.x, y: p4.y, at: at3, spec: DISSOLVE_SPARK, seed: `${input.seed}:${shot.id}:dissolve${k4}`, scale: 1 });
+                bursts.push({ x: p4.x, y: p4.y, at: at4, spec: DISSOLVE_SPARK, seed: `${input.seed}:${shot.id}:dissolve${k4}`, scale: 1 });
               });
             }
           }
@@ -111180,8 +111174,8 @@ function __mpStylesBundle() {
             const rng = createVisualizerRng(base + Math.imul(index + 1, 977) + 31 >>> 0);
             const last = chars[chars.length - 1];
             if (last && doodles.length && !chars.some((c4) => isIconChar(c4.ch)) && rng() < doodle) {
-              const at3 = last.t + last.d;
-              chars.push({ ch: " ", t: at3, d: 0 }, { ch: ICON_PREFIX + doodles[Math.floor(rng() * doodles.length)], t: at3 + 0.08, d: 1.1 });
+              const at4 = last.t + last.d;
+              chars.push({ ch: " ", t: at4, d: 0 }, { ch: ICON_PREFIX + doodles[Math.floor(rng() * doodles.length)], t: at4 + 0.08, d: 1.1 });
               words.push([chars.length - 1]);
             }
             return { chars, words, t: line2.startTime, end, next };
@@ -111217,17 +111211,17 @@ function __mpStylesBundle() {
           return words;
         };
         creditLine = (text, t4, credits) => {
-          const gs4 = graphemes(text);
-          const chars = gs4.map((ch3, i4) => ({ ch: ch3, t: t4 + i4 * 0.1, d: 0.5 }));
+          const gs3 = graphemes(text);
+          const chars = gs3.map((ch3, i4) => ({ ch: ch3, t: t4 + i4 * 0.1, d: 0.5 }));
           const last = chars[chars.length - 1];
-          return { chars, words: wordsOf(text, gs4), t: t4, end: last ? last.t + last.d : t4, next: Infinity, credits };
+          return { chars, words: wordsOf(text, gs3), t: t4, end: last ? last.t + last.d : t4, next: Infinity, credits };
         };
         appendNebbiaCredits = (source, title, artist) => {
           const name = title?.trim();
           if (!source.length || !name) return source;
-          const at3 = Math.max(...source.map((l4) => l4.end)) + CREDITS_DELAY;
-          const out = source.map((l4, i4) => i4 === source.length - 1 ? { ...l4, next: Math.min(l4.next, at3) } : l4);
-          const titleLine3 = creditLine(name, at3, "title");
+          const at4 = Math.max(...source.map((l4) => l4.end)) + CREDITS_DELAY;
+          const out = source.map((l4, i4) => i4 === source.length - 1 ? { ...l4, next: Math.min(l4.next, at4) } : l4);
+          const titleLine3 = creditLine(name, at4, "title");
           out.push(titleLine3);
           const by2 = artist?.trim();
           if (by2) {
@@ -111427,8 +111421,8 @@ function __mpStylesBundle() {
           put(x4, y4, r4, alpha, sx2 = 1, sy2 = 1) {
             if (r4 < 0.5 || alpha <= 0.01) return;
             const [dx2, dy2, st3] = this.spring.offset(r4);
-            const wb2 = this.wobble(x4 * 0.05 + y4 * 0.03) - st3;
-            const w4 = r4 * 8 * sx2 * (1 + wb2), h4 = r4 * 8 * sy2 * (1 - wb2);
+            const wb3 = this.wobble(x4 * 0.05 + y4 * 0.03) - st3;
+            const w4 = r4 * 8 * sx2 * (1 + wb3), h4 = r4 * 8 * sy2 * (1 - wb3);
             this.drops.push(x4 + dx2, y4 + dy2, w4, h4, w4 / 100, Math.min(1, alpha));
           }
           /** 雾上水珠这一帧的实例：晃动，掉落中的往下走走停停并拉长。 */
@@ -111456,8 +111450,8 @@ function __mpStylesBundle() {
               }
               const [dx2, dy2, st3] = this.spring.offset(d4.w / 8);
               if (!d4.fall) this.trackSmear(d4, dx2, dy2);
-              const wb2 = this.wobble(d4.phase) - st3;
-              out.push(x4 + dx2, y4 + dy2, d4.w * (1 + wb2), d4.h * (1 - wb2 + stretch), d4.w / 100, 1);
+              const wb3 = this.wobble(d4.phase) - st3;
+              out.push(x4 + dx2, y4 + dy2, d4.w * (1 + wb3), d4.h * (1 - wb3 + stretch), d4.w / 100, 1);
             }
             return out;
           }
@@ -111508,10 +111502,10 @@ function __mpStylesBundle() {
           gl3.compileShader(s4);
           return s4;
         };
-        startProgram = (gl3, vs4, fs4, attribs) => {
+        startProgram = (gl3, vs3, fs3, attribs) => {
           const p4 = gl3.createProgram();
-          gl3.attachShader(p4, vs4);
-          gl3.attachShader(p4, fs4);
+          gl3.attachShader(p4, vs3);
+          gl3.attachShader(p4, fs3);
           for (const [name, index] of Object.entries(attribs)) gl3.bindAttribLocation(p4, index, name);
           gl3.linkProgram(p4);
           return p4;
@@ -112820,17 +112814,17 @@ function __mpStylesBundle() {
           const armWidth = rand(0.13, 0.18);
           const branchesFor = (len2) => {
             const out = [];
-            for (let at3 = rand(0.2, 0.4); at3 < len2 - 0.08; at3 += rand(0.14, 0.28)) {
+            for (let at4 = rand(0.2, 0.4); at4 < len2 - 0.08; at4 += rand(0.14, 0.28)) {
               if (Math.random() < 0.3) continue;
-              out.push({ at: at3, len: rand(0.1, 0.3) * (1 - at3), ang: rand(0.85, 1.2), side: Math.random() < 0.25 ? Math.random() < 0.5 ? 1 : -1 : 0 });
+              out.push({ at: at4, len: rand(0.1, 0.3) * (1 - at4), ang: rand(0.85, 1.2), side: Math.random() < 0.25 ? Math.random() < 0.5 ? 1 : -1 : 0 });
             }
             return out;
           };
           if (type === "bead") {
             discs.push({ x: rand(-0.05, 0.05), y: rand(-0.05, 0.05), r: rand(0.45, 0.55), a: 0.95 });
             for (let i4 = 0, n4 = 4 + Math.floor(Math.random() * 3); i4 < n4; i4 += 1) {
-              const a4 = Math.random() * TAU13, dd3 = rand(0.15, 0.32);
-              discs.push({ x: Math.cos(a4) * dd3, y: Math.sin(a4) * dd3, r: rand(0.18, 0.3), a: rand(0.55, 0.8) });
+              const a4 = Math.random() * TAU13, dd4 = rand(0.15, 0.32);
+              discs.push({ x: Math.cos(a4) * dd4, y: Math.sin(a4) * dd4, r: rand(0.18, 0.3), a: rand(0.55, 0.8) });
             }
             for (let i4 = 0, n4 = 5 + Math.floor(Math.random() * 3); i4 < n4; i4 += 1) {
               arms.push({ ang: Math.random() * TAU13, len: rand(0.45, 0.75), w: rand(0.04, 0.07), branches: [] });
@@ -112859,11 +112853,11 @@ function __mpStylesBundle() {
           }
           for (let i4 = 0, n4 = 6 + Math.floor(Math.random() * 14); i4 < n4; i4 += 1) {
             if (arms.length && Math.random() < 0.6) {
-              const arm = arms[Math.floor(Math.random() * arms.length)], at3 = Math.random() * arm.len;
-              specks.push({ x: Math.cos(arm.ang) * at3 + rand(-0.04, 0.04), y: Math.sin(arm.ang) * at3 + rand(-0.04, 0.04), r: rand(0.025, 0.06) });
+              const arm = arms[Math.floor(Math.random() * arms.length)], at4 = Math.random() * arm.len;
+              specks.push({ x: Math.cos(arm.ang) * at4 + rand(-0.04, 0.04), y: Math.sin(arm.ang) * at4 + rand(-0.04, 0.04), r: rand(0.025, 0.06) });
             } else {
-              const d4 = discs[Math.floor(Math.random() * discs.length)], a4 = Math.random() * TAU13, dd3 = Math.random() * d4.r;
-              specks.push({ x: d4.x + Math.cos(a4) * dd3, y: d4.y + Math.sin(a4) * dd3, r: rand(0.03, 0.07) });
+              const d4 = discs[Math.floor(Math.random() * discs.length)], a4 = Math.random() * TAU13, dd4 = Math.random() * d4.r;
+              specks.push({ x: d4.x + Math.cos(a4) * dd4, y: d4.y + Math.sin(a4) * dd4, r: rand(0.03, 0.07) });
             }
           }
           const lumps = discs.slice().sort((p4, q4) => q4.r - p4.r).slice(0, 3).map((d4) => ({ x: d4.x, y: d4.y, w: d4.r * d4.r }));
@@ -112927,10 +112921,10 @@ function __mpStylesBundle() {
             const m4 = s4 / (FLAKE_STAGES - 1), t4 = m4 * 0.85;
             const img = new ImageData(FLAKE_SPRITE, FLAKE_SPRITE), o4 = img.data;
             for (let i4 = 0; i4 < D4.length; i4 += 1) {
-              const d4 = D4[i4] / 255, ds4 = S4[i4] / 255;
+              const d4 = D4[i4] / 255, ds3 = S4[i4] / 255;
               const keep = smooth13(t4, t4 + 0.3, d4), ice = keep * (0.88 - 0.45 * m4);
               const wet = m4 > 0 ? smooth13(t4 - 0.2, t4, d4) * smooth13(0.04, 0.12, d4) * (1 - keep) * 0.32 * Math.min(1, m4 * 2) : 0;
-              const halo = Math.min(1, ds4 * 2) * (1 - keep) * 0.2 * (1 - m4);
+              const halo = Math.min(1, ds3 * 2) * (1 - keep) * 0.2 * (1 - m4);
               const a22 = ice + wet;
               if (a22 + halo < 4e-3) continue;
               const spec = smooth13(0.8, 1, d4) * (1 - m4), a4 = a22 + halo * (1 - a22);
@@ -113166,8 +113160,8 @@ function __mpStylesBundle() {
           spawnAcc = 0;
           /** 尾巴光挑的颜色：主题的三个灯光色（nebbiaPalette.ts 的 la、lb、lc），提亮到最亮的通道是 1；后两个固定，是窗外路灯的钠黄（SODIUM）和车灯的白 */
           palette = [[1, 0.81, 0.54], [0.54, 0.8, 1], [0.8, 0.54, 1], [1, 0.68, 0.32], [1, 0.95, 0.85]];
-          setPalette(la3, lb2, lc3) {
-            const theme = [la3, lb2, lc3].map((c4) => {
+          setPalette(la3, lb3, lc3) {
+            const theme = [la3, lb3, lc3].map((c4) => {
               const m4 = Math.max(c4[0], c4[1], c4[2], 0.05);
               return c4.map((v5) => v5 / m4);
             });
@@ -113463,16 +113457,16 @@ function __mpStylesBundle() {
           constructor(gl3, fogToFloat, scene = "night", glass = "rain") {
             this.gl = gl3;
             this.parallel = gl3.getExtension("KHR_parallel_shader_compile");
-            const vs4 = compileShader2(gl3, gl3.VERTEX_SHADER, NEBBIA_VS);
+            const vs3 = compileShader2(gl3, gl3.VERTEX_SHADER, NEBBIA_VS);
             const frag = (src) => compileShader2(gl3, gl3.FRAGMENT_SHADER, src);
             const shaders = nebbiaSceneShaders(scene, glass);
             this.programs = {
-              fog: fogToFloat ? startProgram(gl3, vs4, frag(shaders.fog), { aPos: 0 }) : null,
-              main: startProgram(gl3, vs4, frag(fogToFloat ? shaders.main : shaders.mainFallback), { aPos: 0 }),
+              fog: fogToFloat ? startProgram(gl3, vs3, frag(shaders.fog), { aPos: 0 }) : null,
+              main: startProgram(gl3, vs3, frag(fogToFloat ? shaders.main : shaders.mainFallback), { aPos: 0 }),
               sprite: startProgram(gl3, compileShader2(gl3, gl3.VERTEX_SHADER, NEBBIA_SPRITE_VS), frag(NEBBIA_SPRITE_FS), { aCorner: 0, aRect: 1, aParam: 2 }),
               mask: startProgram(gl3, compileShader2(gl3, gl3.VERTEX_SHADER, NEBBIA_MASK_VS), frag(NEBBIA_MASK_FS), { aCorner: 0, aSeg: 1, aParam: 2 }),
-              bldFill: scene === "night" ? startProgram(gl3, vs4, frag(NEBBIA_BLD_FILL_FS), { aPos: 0 }) : null,
-              noise: startProgram(gl3, vs4, frag(NEBBIA_NOISE_FS), { aPos: 0 }),
+              bldFill: scene === "night" ? startProgram(gl3, vs3, frag(NEBBIA_BLD_FILL_FS), { aPos: 0 }) : null,
+              noise: startProgram(gl3, vs3, frag(NEBBIA_NOISE_FS), { aPos: 0 }),
               flake: glass === "snow" ? startProgram(gl3, compileShader2(gl3, gl3.VERTEX_SHADER, NEBBIA_FLAKE_VS), frag(NEBBIA_FLAKE_FS), { aCorner: 0, aA: 1, aB: 2, aC: 3 }) : null,
               firefly: glass === "dew" ? startProgram(gl3, compileShader2(gl3, gl3.VERTEX_SHADER, NEBBIA_FIREFLY_VS), frag(NEBBIA_FIREFLY_FS), { aCorner: 0, aA: 1, aB: 2, aC: 3 }) : null
             };
@@ -113675,11 +113669,11 @@ function __mpStylesBundle() {
             img.src = nebbiaRaindrop_default;
           }
           /** 主题配色：天色两档、三个灯光色，0..1 的 RGB。 */
-          setPalette(sky0, sky1, la3, lb2, lc3) {
-            this.palette = [sky0, sky1, la3, lb2, lc3];
+          setPalette(sky0, sky1, la3, lb3, lc3) {
+            this.palette = [sky0, sky1, la3, lb3, lc3];
             if (this.linked) this.applyPalette(this.palette);
           }
-          applyPalette([sky0, sky1, la3, lb2, lc3]) {
+          applyPalette([sky0, sky1, la3, lb3, lc3]) {
             const { gl: gl3 } = this;
             const { main, fog, bldFill } = this.build.programs;
             for (const [prog, L4] of [[main, this.U], [fog, this.F], [bldFill, this.B]]) {
@@ -113688,7 +113682,7 @@ function __mpStylesBundle() {
               gl3.uniform3fv(L4.uSky0, sky0);
               gl3.uniform3fv(L4.uSky1, sky1);
               gl3.uniform3fv(L4.uLa, la3);
-              gl3.uniform3fv(L4.uLb, lb2);
+              gl3.uniform3fv(L4.uLb, lb3);
               gl3.uniform3fv(L4.uLc, lc3);
             }
             this.bld?.invalidate();
@@ -113851,7 +113845,7 @@ function __mpStylesBundle() {
         canvas2 = null;
         ctx = null;
         thin2 = (img) => {
-          const at3 = (x4, y4) => x4 < 0 || y4 < 0 || x4 >= SK || y4 >= SK ? 0 : img[y4 * SK + x4];
+          const at4 = (x4, y4) => x4 < 0 || y4 < 0 || x4 >= SK || y4 >= SK ? 0 : img[y4 * SK + x4];
           let changed = true;
           while (changed) {
             changed = false;
@@ -113859,7 +113853,7 @@ function __mpStylesBundle() {
               const del = [];
               for (let y4 = 0; y4 < SK; y4 += 1) for (let x4 = 0; x4 < SK; x4 += 1) {
                 if (!img[y4 * SK + x4]) continue;
-                const n4 = [at3(x4, y4 - 1), at3(x4 + 1, y4 - 1), at3(x4 + 1, y4), at3(x4 + 1, y4 + 1), at3(x4, y4 + 1), at3(x4 - 1, y4 + 1), at3(x4 - 1, y4), at3(x4 - 1, y4 - 1)];
+                const n4 = [at4(x4, y4 - 1), at4(x4 + 1, y4 - 1), at4(x4 + 1, y4), at4(x4 + 1, y4 + 1), at4(x4, y4 + 1), at4(x4 - 1, y4 + 1), at4(x4 - 1, y4), at4(x4 - 1, y4 - 1)];
                 const b4 = n4.reduce((s4, v5) => s4 + v5, 0);
                 if (b4 < 2 || b4 > 6) continue;
                 let a4 = 0;
@@ -114010,8 +114004,8 @@ function __mpStylesBundle() {
             const p02 = pts[Math.max(0, i4 - 1)], p12 = pts[i4], p22 = pts[i4 + 1], p32 = pts[Math.min(pts.length - 1, i4 + 2)];
             for (let k4 = 0; k4 < n4; k4 += 1) {
               const t4 = k4 / n4, t22 = t4 * t4, t32 = t22 * t4;
-              const at3 = (j4) => 0.5 * (2 * p12[j4] + (-p02[j4] + p22[j4]) * t4 + (2 * p02[j4] - 5 * p12[j4] + 4 * p22[j4] - p32[j4]) * t22 + (-p02[j4] + 3 * p12[j4] - 3 * p22[j4] + p32[j4]) * t32);
-              out.push([at3(0), at3(1)]);
+              const at4 = (j4) => 0.5 * (2 * p12[j4] + (-p02[j4] + p22[j4]) * t4 + (2 * p02[j4] - 5 * p12[j4] + 4 * p22[j4] - p32[j4]) * t22 + (-p02[j4] + 3 * p12[j4] - 3 * p22[j4] + p32[j4]) * t32);
+              out.push([at4(0), at4(1)]);
             }
           }
           out.push(pts[pts.length - 1]);
@@ -114110,16 +114104,16 @@ function __mpStylesBundle() {
             const cx2 = pts.reduce((a4, p4) => a4 + p4[0], 0) / n4, cy2 = pts.reduce((a4, p4) => a4 + p4[1], 0) / n4;
             const rot = r4() * 0.09 * j4 * sj, len2 = 1 + r4() * 0.1 * j4 * sj, ox2 = r4() * 0.022 * j4 * sj, oy2 = r4() * 0.022 * j4 * sj;
             const cr3 = Math.cos(rot), sr3 = Math.sin(rot), [x03, y02] = pts[0];
-            const tremor = 6e-3 * j4, tf4 = 18 + rnd() * 14, tp3 = rnd() * 6.28;
+            const tremor = 6e-3 * j4, tf3 = 18 + rnd() * 14, tp4 = rnd() * 6.28;
             return pts.map(([x4, y4], i4) => {
               let u4 = x03 + (x4 - x03) * len2, v5 = y02 + (y4 - y02) * len2;
               const du3 = u4 - cx2, dv2 = v5 - cy2;
               u4 = cx2 + du3 * cr3 - dv2 * sr3 + ox2;
               v5 = cy2 + du3 * sr3 + dv2 * cr3 + oy2;
               const a4 = pts[Math.max(0, i4 - 1)], b4 = pts[Math.min(n4 - 1, i4 + 1)];
-              const tx2 = b4[0] - a4[0], ty2 = b4[1] - a4[1], tl4 = Math.hypot(tx2, ty2) || 1;
-              const k4 = Math.sin(st3.cum[i4] * tf4 + tp3) * tremor;
-              return whole([u4 - ty2 / tl4 * k4, v5 + tx2 / tl4 * k4]);
+              const tx2 = b4[0] - a4[0], ty2 = b4[1] - a4[1], tl3 = Math.hypot(tx2, ty2) || 1;
+              const k4 = Math.sin(st3.cum[i4] * tf3 + tp4) * tremor;
+              return whole([u4 - ty2 / tl3 * k4, v5 + tx2 / tl3 * k4]);
             });
           });
           return measureGlyph(polys) ?? g4;
@@ -114245,12 +114239,12 @@ function __mpStylesBundle() {
           return dir === "h" ? { dir, items, w: pen, h: thick } : { dir, items, w: thick, h: pen };
         };
         emitBlock = (m4, cx2, cy2, out) => {
-          for (const it3 of m4.items) {
-            if (m4.dir === "h") out.push({ k: it3.k, x: cx2 - m4.w / 2 + it3.off, y: cy2 + m4.h / 2 - it3.s / 2, s: it3.s, rot: 0 });
-            else out.push({ k: it3.k, x: cx2 + (it3.punct ? it3.s * 0.3 : 0), y: cy2 - m4.h / 2 + it3.off - (it3.punct ? it3.s * 0.2 : 0), s: it3.s, rot: it3.rot });
+          for (const it4 of m4.items) {
+            if (m4.dir === "h") out.push({ k: it4.k, x: cx2 - m4.w / 2 + it4.off, y: cy2 + m4.h / 2 - it4.s / 2, s: it4.s, rot: 0 });
+            else out.push({ k: it4.k, x: cx2 + (it4.punct ? it4.s * 0.3 : 0), y: cy2 - m4.h / 2 + it4.off - (it4.punct ? it4.s * 0.2 : 0), s: it4.s, rot: it4.rot });
           }
         };
-        hasTurned = (m4) => m4.items.some((it3) => it3.rot) ? 1 : 0;
+        hasTurned = (m4) => m4.items.some((it4) => it4.rot) ? 1 : 0;
       }
     });
   
@@ -114263,13 +114257,13 @@ function __mpStylesBundle() {
         flowRows = (ctx2, rows, shifts) => {
           const out = [];
           const rowMs = rows.map((r4) => r4.map((i4) => M4(ctx2, i4, "h")));
-          const rowW = rowMs.map((ms4) => ms4.reduce((s4, m4) => s4 + m4.w, 0) + FLOW_GAP * (ms4.length - 1));
+          const rowW = rowMs.map((ms3) => ms3.reduce((s4, m4) => s4 + m4.w, 0) + FLOW_GAP * (ms3.length - 1));
           const widest = Math.max(...rowW);
           let y4 = 0;
-          rowMs.forEach((ms4, ri3) => {
-            const rh3 = Math.max(...ms4.map((m4) => m4.h));
+          rowMs.forEach((ms3, ri3) => {
+            const rh3 = Math.max(...ms3.map((m4) => m4.h));
             let x4 = -rowW[ri3] / 2 + shifts[ri3] * widest;
-            ms4.forEach((m4) => {
+            ms3.forEach((m4) => {
               emitBlock(m4, x4 + m4.w / 2, y4 + rh3 - m4.h / 2, out);
               x4 += m4.w + FLOW_GAP;
             });
@@ -114284,9 +114278,9 @@ function __mpStylesBundle() {
           lines2(ctx2) {
             const n4 = ctx2.blocks.length;
             if (n4 < 2) return null;
-            const ms4 = ctx2.blocks.map((_4, i4) => M4(ctx2, i4, "h")), total = ms4.reduce((s4, m4) => s4 + m4.w, 0);
+            const ms3 = ctx2.blocks.map((_4, i4) => M4(ctx2, i4, "h")), total = ms3.reduce((s4, m4) => s4 + m4.w, 0);
             let acc = 0, cut = 1, best = Infinity;
-            ms4.forEach((m4, i4) => {
+            ms3.forEach((m4, i4) => {
               acc += m4.w;
               if (i4 < n4 - 1 && Math.abs(acc - total / 2) < best) {
                 best = Math.abs(acc - total / 2);
@@ -114299,10 +114293,10 @@ function __mpStylesBundle() {
           lines3(ctx2) {
             const n4 = ctx2.blocks.length;
             if (n4 < 3) return null;
-            const ms4 = ctx2.blocks.map((_4, i4) => M4(ctx2, i4, "h")), total = ms4.reduce((s4, m4) => s4 + m4.w, 0);
+            const ms3 = ctx2.blocks.map((_4, i4) => M4(ctx2, i4, "h")), total = ms3.reduce((s4, m4) => s4 + m4.w, 0);
             const rows = [[]];
             let acc = 0;
-            ms4.forEach((m4, i4) => {
+            ms3.forEach((m4, i4) => {
               if (rows[rows.length - 1].length && rows.length < 3 && (acc + m4.w / 2 > total / 3 * rows.length || n4 - i4 <= 3 - rows.length)) rows.push([]);
               rows[rows.length - 1].push(i4);
               acc += m4.w;
@@ -114388,11 +114382,11 @@ function __mpStylesBundle() {
             const out = [], hm3 = M4(ctx2, h4, "h");
             emitBlock(hm3, 0, 0, out);
             if (h4 > 0) {
-              const ms4 = blocks.slice(0, h4).map((_4, i4) => M4(ctx2, i4, "h"));
-              const rowW = ms4.reduce((s4, m4) => s4 + m4.w, 0) + FLOW_GAP * (h4 - 1), rowH = Math.max(...ms4.map((m4) => m4.h));
+              const ms3 = blocks.slice(0, h4).map((_4, i4) => M4(ctx2, i4, "h"));
+              const rowW = ms3.reduce((s4, m4) => s4 + m4.w, 0) + FLOW_GAP * (h4 - 1), rowH = Math.max(...ms3.map((m4) => m4.h));
               let x4 = -rowW / 2;
               const y5 = -hm3.h / 2 - STACK_GAP2 - rowH / 2;
-              ms4.forEach((m4) => {
+              ms3.forEach((m4) => {
                 emitBlock(m4, x4 + m4.w / 2, y5 + (rowH - m4.h) / 2, out);
                 x4 += m4.w + FLOW_GAP;
               });
@@ -114413,12 +114407,12 @@ function __mpStylesBundle() {
             const { blocks, h: h4 } = ctx2, n4 = blocks.length;
             if (n4 < 3 || n4 > 7 || h4 !== 0) return null;
             const out = [], hm3 = M4(ctx2, 0, "v");
-            const ms4 = blocks.slice(1).map((_4, i4) => M4(ctx2, i4 + 1, "h"));
-            const colW = Math.max(Math.max(...ms4.map((m4) => m4.w)), hm3.h * 0.9);
+            const ms3 = blocks.slice(1).map((_4, i4) => M4(ctx2, i4 + 1, "h"));
+            const colW = Math.max(Math.max(...ms3.map((m4) => m4.w)), hm3.h * 0.9);
             emitBlock(hm3, hm3.w / 2, hm3.h / 2, out);
             let x4 = hm3.w + FLOW_GAP, y4 = 0, rowH = 0;
             const left = () => y4 < hm3.h ? hm3.w + FLOW_GAP : 0;
-            ms4.forEach((m4) => {
+            ms3.forEach((m4) => {
               if (x4 > left() && x4 + m4.w > hm3.w + FLOW_GAP + colW) {
                 y4 += rowH + STACK_GAP2;
                 x4 = left();
@@ -114491,11 +114485,11 @@ function __mpStylesBundle() {
         LINGER_WEIGHT = 0.03;
         bboxOf = (items) => {
           let x03 = Infinity, x13 = -Infinity, y02 = Infinity, y12 = -Infinity;
-          for (const it3 of items) {
-            x03 = Math.min(x03, it3.x - it3.s / 2);
-            x13 = Math.max(x13, it3.x + it3.s / 2);
-            y02 = Math.min(y02, it3.y - it3.s / 2);
-            y12 = Math.max(y12, it3.y + it3.s / 2);
+          for (const it4 of items) {
+            x03 = Math.min(x03, it4.x - it4.s / 2);
+            x13 = Math.max(x13, it4.x + it4.s / 2);
+            y02 = Math.min(y02, it4.y - it4.s / 2);
+            y12 = Math.max(y12, it4.y + it4.s / 2);
           }
           return { x0: x03, x1: x13, y0: y02, y1: y12, w: x13 - x03, h: y12 - y02 };
         };
@@ -114588,18 +114582,18 @@ function __mpStylesBundle() {
             prev = chosen;
             const { bb: bb2, S: S4, cx: cx2, cy: cy2 } = chosen;
             const tilt = (rnd() - 0.5) * 0.04 * jitter;
-            const byK = new Map(chosen.items.map((it3) => [it3.k, it3]));
+            const byK = new Map(chosen.items.map((it4) => [it4.k, it4]));
             let lastPos = { x: cx2, y: cy2, s: S4, rot: 0 };
             return chars.map((_4, k4) => {
-              const it3 = byK.get(k4);
-              if (!it3) return { ...lastPos, rot: 0 };
-              const x4 = cx2 + (it3.x - (bb2.x0 + bb2.x1) / 2) * S4, y02 = cy2 + (it3.y - (bb2.y0 + bb2.y1) / 2) * S4;
-              const s4 = it3.s * S4 * (1 + (rnd() - 0.5) * 0.08 * jitter);
+              const it4 = byK.get(k4);
+              if (!it4) return { ...lastPos, rot: 0 };
+              const x4 = cx2 + (it4.x - (bb2.x0 + bb2.x1) / 2) * S4, y02 = cy2 + (it4.y - (bb2.y0 + bb2.y1) / 2) * S4;
+              const s4 = it4.s * S4 * (1 + (rnd() - 0.5) * 0.08 * jitter);
               lastPos = {
                 x: x4 + (rnd() - 0.5) * S4 * 0.04 * jitter,
                 y: y02 + (x4 - cx2) * tilt + (rnd() - 0.5) * S4 * 0.05 * jitter,
                 s: s4,
-                rot: it3.rot + (rnd() - 0.5) * 0.08 * jitter + tilt
+                rot: it4.rot + (rnd() - 0.5) * 0.08 * jitter + tilt
               };
               return lastPos;
             });
@@ -114638,9 +114632,9 @@ function __mpStylesBundle() {
           c4.ends = g4.strokes.map(() => ({ h: rnd(), j: rnd() }));
         };
         naturalWriteTime = (g4, speed) => (g4.total * 0.28 + (g4.strokes.length - 1) * 0.06) / speed;
-        scheduleWrite = (cs3, nat, k4) => {
+        scheduleWrite = (cs2, nat, k4) => {
           let end = -Infinity;
-          const starts = cs3.map((c4, i4) => {
+          const starts = cs2.map((c4, i4) => {
             const t02 = Math.max(c4.t, end);
             end = t02 + nat[i4] * k4;
             return t02;
@@ -114651,27 +114645,27 @@ function __mpStylesBundle() {
           const kinds = tuning.appear.filter((a4) => a4 !== "fade");
           const canFade = tuning.appear.includes("fade");
           const kind = kinds.length ? kinds[Math.floor(createVisualizerRng(seed + idx * 613 + 11 >>> 0)() * kinds.length)] : null;
-          const cs3 = line2.chars.filter((c4) => c4.glyph);
-          const nat = cs3.map((c4) => naturalWriteTime(c4.glyph, tuning.writeSpeed));
+          const cs2 = line2.chars.filter((c4) => c4.glyph);
+          const nat = cs2.map((c4) => naturalWriteTime(c4.glyph, tuning.writeSpeed));
           const until = Math.max(line2.next, line2.end);
           let k4 = 1;
-          if (scheduleWrite(cs3, nat, 1).end > until) {
+          if (scheduleWrite(cs2, nat, 1).end > until) {
             let lo3 = 0.3, hi3 = 1;
             for (let n4 = 0; n4 < 14; n4 += 1) {
               const m4 = (lo3 + hi3) / 2;
-              if (scheduleWrite(cs3, nat, m4).end > until) hi3 = m4;
+              if (scheduleWrite(cs2, nat, m4).end > until) hi3 = m4;
               else lo3 = m4;
             }
             k4 = lo3;
           }
-          const plan = scheduleWrite(cs3, nat, k4);
-          const fade = !kind || canFade && cs3.length > 0 && plan.end > until + 1e-3;
-          cs3.forEach((c4, i4) => {
+          const plan = scheduleWrite(cs2, nat, k4);
+          const fade = !kind || canFade && cs2.length > 0 && plan.end > until + 1e-3;
+          cs2.forEach((c4, i4) => {
             c4.wt = plan.starts[i4];
             c4.wd = nat[i4] * k4;
           });
-          if (kind === "breath" && !fade && cs3.length) {
-            line2.appearBreathAt = cs3[0].wt - NEBBIA_FIXED.breathSpread - 0.3;
+          if (kind === "breath" && !fade && cs2.length) {
+            line2.appearBreathAt = cs2[0].wt - NEBBIA_FIXED.breathSpread - 0.3;
             line2.appearBreathUntil = line2.end + NEBBIA_FIXED.breathHold;
           }
           for (const c4 of line2.chars) c4.appearDur = fade ? clamp18(c4.d * 3, 0.35, 1.2) : 0;
@@ -114775,8 +114769,8 @@ function __mpStylesBundle() {
         yieldFactor = (line2, T4) => line2.breathAt < Infinity ? 1 - smooth12(clamp18(((T4 - line2.breathAt) / line2.breathDur - 0.15) / 0.7)) : 1 - smooth12(clamp18((T4 - line2.yieldAt + YIELD_LEAD) / 1));
         BREATH_GHOST = 0.08;
         yieldMask = (line2, T4) => {
-          const yf3 = yieldFactor(line2, T4);
-          return line2.breathAt < Infinity ? Math.max(yf3, BREATH_GHOST) : yf3;
+          const yf2 = yieldFactor(line2, T4);
+          return line2.breathAt < Infinity ? Math.max(yf2, BREATH_GHOST) : yf2;
         };
       }
     });
@@ -115058,9 +115052,9 @@ function __mpStylesBundle() {
             const kx2 = 0.7 + 0.3 * e4, ky2 = 0.08 + 0.92 * e4;
             const { ctx: ctx2 } = this;
             ctx2.globalCompositeOperation = "lighten";
-            for (const lb2 of b4.lobes) {
-              const x4 = b4.cx + (lb2.x - b4.cx) * kx2, y4 = b4.cy + (lb2.y - b4.cy) * ky2;
-              ctx2.setTransform(BREATH_SCALE * lb2.rx * kx2, 0, 0, BREATH_SCALE * Math.max(lb2.ry * ky2, 4), BREATH_SCALE * x4, BREATH_SCALE * y4);
+            for (const lb3 of b4.lobes) {
+              const x4 = b4.cx + (lb3.x - b4.cx) * kx2, y4 = b4.cy + (lb3.y - b4.cy) * ky2;
+              ctx2.setTransform(BREATH_SCALE * lb3.rx * kx2, 0, 0, BREATH_SCALE * Math.max(lb3.ry * ky2, 4), BREATH_SCALE * x4, BREATH_SCALE * y4);
               const gr3 = ctx2.createRadialGradient(0, 0, 0, 0, 0, 1);
               gr3.addColorStop(0, `rgb(${c02},${g02},${b02})`);
               gr3.addColorStop(0.45, `rgb(${Math.round(c02 * 0.7)},${g02},${b02})`);
@@ -115600,8 +115594,8 @@ function __mpStylesBundle() {
           }
         };
         toScreen = (c4, u4, v5) => {
-          const cs3 = Math.cos(c4.rot), sn3 = Math.sin(c4.rot), lx2 = (u4 - 0.5) * c4.s, ly2 = (v5 - 0.5) * c4.s;
-          return [c4.x + cs3 * lx2 - sn3 * ly2, c4.y + sn3 * lx2 + cs3 * ly2];
+          const cs2 = Math.cos(c4.rot), sn3 = Math.sin(c4.rot), lx2 = (u4 - 0.5) * c4.s, ly2 = (v5 - 0.5) * c4.s;
+          return [c4.x + cs2 * lx2 - sn3 * ly2, c4.y + sn3 * lx2 + cs2 * ly2];
         };
         PEN_TAIL = 24;
         pushPen = (pens, c4, st3, drawn, width) => {
@@ -115662,8 +115656,8 @@ function __mpStylesBundle() {
           const gap = Math.min(0.06 / ink.writeSpeed, wd3 * 0.08);
           const inkTime = wd3 - gap * (g4.strokes.length - 1);
           let local = T4 - (fadeIn ? c4.t : c4.wt);
-          const k4 = MASK_SCALE, cs3 = Math.cos(c4.rot), sn3 = Math.sin(c4.rot);
-          ctx2.setTransform(cs3 * c4.s * k4, sn3 * c4.s * k4, -sn3 * c4.s * k4, cs3 * c4.s * k4, (c4.x - c4.s / 2 * (cs3 - sn3)) * k4, (c4.y - c4.s / 2 * (sn3 + cs3)) * k4);
+          const k4 = MASK_SCALE, cs2 = Math.cos(c4.rot), sn3 = Math.sin(c4.rot);
+          ctx2.setTransform(cs2 * c4.s * k4, sn3 * c4.s * k4, -sn3 * c4.s * k4, cs2 * c4.s * k4, (c4.x - c4.s / 2 * (cs2 - sn3)) * k4, (c4.y - c4.s / 2 * (sn3 + cs2)) * k4);
           const thin3 = clamp18(Math.sqrt(9 / g4.strokes.length), 0.55, 1);
           const width = Math.max(ink.strokeWidth * thin3, 0.6 / (MASK_SCALE * c4.s));
           const drips = [];
@@ -115726,11 +115720,11 @@ function __mpStylesBundle() {
           const handW = gap + fw2, cy2 = (y02 + y12) / 2, pad = S4 * 0.3;
           const fingers = [{ w: fw2 * (0.92 + rnd() * 0.08), lenK: 0.88 + rnd() * 0.04 }, { w: fw2 * (0.97 + rnd() * 0.08), lenK: 1 }];
           const bowDir = rnd() < 0.5 ? 1 : -1, phase = rnd() * Math.PI * 2, swing = 0.45 + rnd() * 0.15;
-          const len2 = y12 - y02 + pad * 2, slant = Math.sin(swing) * len2 * 0.5, xs4 = x03 - pad - slant, xe3 = x13 + pad + slant;
-          const rubs = Math.max(6, Math.ceil((xe3 - xs4) / (handW * 0.5)));
+          const len2 = y12 - y02 + pad * 2, slant = Math.sin(swing) * len2 * 0.5, xs3 = x03 - pad - slant, xe3 = x13 + pad + slant;
+          const rubs = Math.max(6, Math.ceil((xe3 - xs3) / (handW * 0.5)));
           const streaks = [];
           for (let k4 = 0; k4 < rubs; k4 += 1) {
-            const hx2 = xs4 + (xe3 - xs4) * (k4 + 0.5) / rubs, down = k4 % 2 === 0 ? 1 : -1, pair = Math.floor(k4 / 2);
+            const hx2 = xs3 + (xe3 - xs3) * (k4 + 0.5) / rubs, down = k4 % 2 === 0 ? 1 : -1, pair = Math.floor(k4 / 2);
             const ang = swing * Math.sin(phase + pair * 0.5) + (rnd() - 0.5) * 0.06, ca3 = Math.cos(ang), sa3 = Math.sin(ang);
             const L4 = len2 * (0.95 + rnd() * 0.1), bow = bowDir * S4 * (0.08 + rnd() * 0.03);
             const a4 = k4 / rubs * 0.96, b4 = Math.min(1, (k4 + 1) / rubs * 0.96 + 0.04);
@@ -115755,11 +115749,11 @@ function __mpStylesBundle() {
         };
         streakProgress = (st3, ue3) => clamp18((ue3 - st3.a) / (st3.b - st3.a));
         isSwept = (wipe, ue3, x4, y4) => wipe.streaks.some((st3) => {
-          const lp3 = streakProgress(st3, ue3);
-          if (lp3 <= 0) return false;
+          const lp4 = streakProgress(st3, ue3);
+          if (lp4 <= 0) return false;
           const bx2 = st3.box;
           if (x4 < bx2[0] || x4 > bx2[2] || y4 < bx2[1] || y4 > bx2[3]) return false;
-          const pts = st3.pts, last = lp3 * (pts.length - 1), r4 = st3.w * 0.7, r22 = r4 * r4;
+          const pts = st3.pts, last = lp4 * (pts.length - 1), r4 = st3.w * 0.7, r22 = r4 * r4;
           for (let i4 = 0; i4 < last; i4 += 1) {
             const [ax2, ay2] = pts[i4], b4 = pts[i4 + 1], f4 = Math.min(1, last - i4);
             const dx2 = (b4[0] - ax2) * f4, dy2 = (b4[1] - ay2) * f4;
@@ -115838,11 +115832,11 @@ function __mpStylesBundle() {
           drawLine(ink, line2, idx, T4, tuning) {
             const { refog } = tuning, beadHold = NEBBIA_FIXED.beadHold;
             const { fogAt } = line2;
-            const yf3 = yieldFactor(line2, T4), ym3 = yieldMask(line2, T4);
+            const yf2 = yieldFactor(line2, T4), ym3 = yieldMask(line2, T4);
             if (line2.mode === "fog" || line2.breathAt < Infinity) {
               const v5 = (1 - smooth12(clamp18((T4 - fogAt) / refog))) * ym3;
-              const vb2 = (1 - smooth12(clamp18((T4 - fogAt - beadHold) / (refog * 3)))) * yf3;
-              if (vb2 > 2e-3 || v5 > 2e-3) for (const c4 of line2.chars) drawChar(ink, c4, T4, v5, vb2);
+              const vb3 = (1 - smooth12(clamp18((T4 - fogAt - beadHold) / (refog * 3)))) * yf2;
+              if (vb3 > 2e-3 || v5 > 2e-3) for (const c4 of line2.chars) drawChar(ink, c4, T4, v5, vb3);
               return;
             }
             if (line2.wipe === void 0) line2.wipe = buildWipe(line2, idx);
@@ -115852,26 +115846,26 @@ function __mpStylesBundle() {
             const t02 = fogAt > early && early >= line2.end ? early : fogAt;
             const ue3 = clamp18((T4 - t02) / w4.dur);
             const back = 1 - smooth12(clamp18((T4 - t02 - w4.dur - 0.5) / refog)), vw2 = back * ym3;
-            const vs4 = back * yf3;
-            const vbw = (1 - smooth12(clamp18((T4 - t02 - w4.dur - 0.5 - beadHold) / (refog * 3)))) * yf3;
+            const vs3 = back * yf2;
+            const vbw = (1 - smooth12(clamp18((T4 - t02 - w4.dur - 0.5 - beadHold) / (refog * 3)))) * yf2;
             if (vbw <= 2e-3 && vw2 <= 2e-3) return;
             const alive = ue3 <= 0 ? null : (x4, y4) => isSwept(w4, ue3, x4, y4) ? 0 : 1;
-            for (const c4 of line2.chars) drawChar(ink, c4, T4, ue3 <= 0 ? ym3 : vw2, ue3 <= 0 ? yf3 : vbw, alive);
+            for (const c4 of line2.chars) drawChar(ink, c4, T4, ue3 <= 0 ? ym3 : vw2, ue3 <= 0 ? yf2 : vbw, alive);
             if (ue3 <= 0) return;
             const { ctx: ctx2 } = ink;
             ctx2.setTransform(MASK_SCALE, 0, 0, MASK_SCALE, 0, 0);
-            if (vs4 > 2e-3) for (const st3 of w4.streaks) {
-              const lp3 = streakProgress(st3, ue3);
-              if (lp3 <= 0) continue;
-              const pts = st3.pts, n4 = pts.length - 1, f4 = lp3 * n4, i4 = Math.floor(f4);
+            if (vs3 > 2e-3) for (const st3 of w4.streaks) {
+              const lp4 = streakProgress(st3, ue3);
+              if (lp4 <= 0) continue;
+              const pts = st3.pts, n4 = pts.length - 1, f4 = lp4 * n4, i4 = Math.floor(f4);
               ctx2.moveTo(pts[0][0], pts[0][1]);
               for (let k4 = 1; k4 <= Math.min(i4, n4); k4 += 1) ctx2.lineTo(pts[k4][0], pts[k4][1]);
               if (i4 < n4) {
                 const a4 = pts[i4], b4 = pts[i4 + 1], r4 = f4 - i4;
                 ctx2.lineTo(a4[0] + (b4[0] - a4[0]) * r4, a4[1] + (b4[1] - a4[1]) * r4);
               }
-              ctx2.stroke(st3.w, vs4);
-              if (ink.sweeps && lp3 < 1) {
+              ctx2.stroke(st3.w, vs3);
+              if (ink.sweeps && lp4 < 1) {
                 const [ax2, ay2] = pts[Math.max(0, i4 - 1)], b4 = pts[Math.min(n4, i4 + 1)];
                 ink.sweeps.push(ax2, ay2, b4[0], b4[1], st3.w);
               }
@@ -115949,16 +115943,16 @@ function __mpStylesBundle() {
         };
         resolveNebbiaPalette = (theme) => {
           const accent = rgbOf2(theme.accentColor, [1, 0.81, 0.54]);
-          const bg2 = rgbOf2(theme.backgroundColor, [0.04, 0.06, 0.09]);
+          const bg3 = rgbOf2(theme.backgroundColor, [0.04, 0.06, 0.09]);
           const vivid3 = [theme.secondaryColor, theme.primaryColor, ...(theme.wordColors ?? []).map((w4) => w4.color)].map((c4) => rgbOf2(c4, [0, 0, 0])).filter((c4) => toHsl3(c4)[1] > 0.3 && toHsl3(c4)[2] > 0.25 && toHsl3(c4)[2] < 0.9);
           const [ah3, as3, al3] = toHsl3(accent);
-          const lb2 = vivid3[0] ?? fromHsl2([(ah3 + 0.55) % 1, as3, al3]);
+          const lb3 = vivid3[0] ?? fromHsl2([(ah3 + 0.55) % 1, as3, al3]);
           const lc3 = vivid3[1] ?? fromHsl2([(ah3 + 0.9) % 1, as3, al3]);
           return {
-            sky0: asSky(bg2, 0.05),
-            sky1: asSky(bg2.map((v5, i4) => v5 * 0.7 + accent[i4] * 0.3), 0.14),
+            sky0: asSky(bg3, 0.05),
+            sky1: asSky(bg3.map((v5, i4) => v5 * 0.7 + accent[i4] * 0.3), 0.14),
             la: asLight(accent),
-            lb: asLight(lb2),
+            lb: asLight(lb3),
             lc: asLight(lc3)
           };
         };
@@ -116078,9 +116072,9 @@ function __mpStylesBundle() {
             let amount = 0;
             const { times: times2, strengths, kinds } = hits;
             for (; this.next < times2.length && times2[this.next] <= T4; this.next += 1) {
-              const at3 = times2[this.next];
-              if (kinds[this.next] !== DRUM_KICK || strengths[this.next] < MIN_STRENGTH || at3 - this.lastBump < MIN_GAP) continue;
-              this.lastBump = at3;
+              const at4 = times2[this.next];
+              if (kinds[this.next] !== DRUM_KICK || strengths[this.next] < MIN_STRENGTH || at4 - this.lastBump < MIN_GAP) continue;
+              this.lastBump = at4;
               amount = Math.max(amount, 0.3 + 0.7 * strengths[this.next]);
             }
             this.lastT = T4;
@@ -116827,8 +116821,8 @@ function __mpStylesBundle() {
           /** 自己那份节奏留多少：不跟拍 1，跟拍 OWN_WITH_BEATS，切换时慢慢过渡。 */
           own = 1;
           /** 主题的三个灯光色（nebbiaPalette.ts 的 la、lb、lc）。 */
-          setPalette(la3, lb2, lc3) {
-            this.palette = [la3, lb2, lc3];
+          setPalette(la3, lb3, lc3) {
+            this.palette = [la3, lb3, lc3];
           }
           /**
            * 走一帧：dt 是窗外时钟走的秒数（暂停时 0），time 是窗外时钟，aspect 是画面宽高比；fired 是这一帧走过的拍，
@@ -116947,8 +116941,8 @@ function __mpStylesBundle() {
           weed = new NebbiaWeedSway();
           /** 下一排泡写进哪一格（环形）。 */
           nextBurst = 0;
-          setPalette(la3, lb2, lc3) {
-            this.jellies.setPalette(la3, lb2, lc3);
+          setPalette(la3, lb3, lc3) {
+            this.jellies.setPalette(la3, lb3, lc3);
           }
           /**
            * 走一帧：dt 是窗外时钟走的秒数（暂停时 0），time 是窗外时钟，aspect 是画面宽高比；
@@ -117572,9 +117566,9 @@ function __mpStylesBundle() {
           const build2 = new NebbiaProgramBuild(gl3, canRenderFogToFloat(gl3), scene, saved.glass);
           const finish = (outcome, error) => {
             gl3.getExtension("WEBGL_lose_context")?.loseContext();
-            const ms4 = Math.round(performance.now() - startedAt);
-            if (error) console.warn(`[Nebbia] shader warm-up ${outcome} after ${ms4} ms`, error);
-            else console.info(`[Nebbia] shader warm-up ${outcome} in ${ms4} ms`);
+            const ms3 = Math.round(performance.now() - startedAt);
+            if (error) console.warn(`[Nebbia] shader warm-up ${outcome} after ${ms3} ms`, error);
+            else console.info(`[Nebbia] shader warm-up ${outcome} in ${ms3} ms`);
           };
           const poll = () => {
             if (gl3.isContextLost()) return finish("lost the context");
@@ -117591,760 +117585,52 @@ function __mpStylesBundle() {
       }
     });
   
-    // src/folia-adapters/vendor/r3f/r3f8.mjs
-    function Bc3(o4) {
-      let u4, s4 = /* @__PURE__ */ new Set(), d4 = (C4, c4) => {
-        let h4 = typeof C4 == "function" ? C4(u4) : C4;
-        if (h4 !== u4) {
-          let z4 = u4;
-          u4 = c4 ? h4 : Object.assign({}, u4, h4), s4.forEach((x4) => x4(u4, z4));
-        }
-      }, v5 = () => u4, E4 = (C4, c4 = v5, h4 = Object.is) => {
-        console.warn("[DEPRECATED] Please use `subscribeWithSelector` middleware");
-        let z4 = c4(u4);
-        function x4() {
-          let k4 = c4(u4);
-          if (!h4(z4, k4)) {
-            let j4 = z4;
-            C4(z4 = k4, j4);
-          }
-        }
-        return s4.add(x4), () => s4.delete(x4);
-      }, R4 = { setState: d4, getState: v5, subscribe: (C4, c4, h4) => c4 || h4 ? E4(C4, c4, h4) : (s4.add(C4), () => s4.delete(C4)), destroy: () => s4.clear() };
-      return u4 = o4(d4, v5, R4), R4;
+    // src/folia-adapters/vendor/r3f/r3f9.mjs
+    function tg2(l4, a4, u4, f4, c4) {
+      let h4 = useSyncExternalStore(l4, a4, u4), m4 = useRef({ hasValue: false, value: void 0 }).current, g4 = f4(h4);
+      return m4.hasValue && (c4 ? c4(m4.value, g4) : Object.is(m4.value, g4)) ? m4.value : (m4.hasValue = true, m4.value = g4, g4);
     }
-    function Vu3(o4) {
-      let u4 = typeof o4 == "function" ? Bc3(o4) : o4, s4 = (d4 = u4.getState, v5 = Object.is) => {
-        let [, E4] = useReducer((L4) => L4 + 1, 0), m4 = u4.getState(), _4 = useRef(m4), R4 = useRef(d4), C4 = useRef(v5), c4 = useRef(false), h4 = useRef();
-        h4.current === void 0 && (h4.current = d4(m4));
-        let z4, x4 = false;
-        (_4.current !== m4 || R4.current !== d4 || C4.current !== v5 || c4.current) && (z4 = d4(m4), x4 = !v5(h4.current, z4)), Wu3(() => {
-          x4 && (h4.current = z4), _4.current = m4, R4.current = d4, C4.current = v5, c4.current = false;
-        });
-        let k4 = useRef(m4);
-        Wu3(() => {
-          let L4 = () => {
-            try {
-              let P4 = u4.getState(), T4 = R4.current(P4);
-              C4.current(h4.current, T4) || (_4.current = P4, h4.current = T4, E4());
-            } catch {
-              c4.current = true, E4();
-            }
-          }, w4 = u4.subscribe(L4);
-          return u4.getState() !== k4.current && L4(), w4;
-        }, []);
-        let j4 = x4 ? z4 : h4.current;
-        return useDebugValue(j4), j4;
-      };
-      return Object.assign(s4, u4), s4[Symbol.iterator] = function() {
-        console.warn("[useStore, api] = create() is deprecated and will be removed in v4");
-        let d4 = [s4, u4];
-        return { next() {
-          let v5 = d4.length <= 0;
-          return { value: d4.shift(), done: v5 };
-        } };
-      }, s4;
+    function ag2(l4, a4 = ig2, u4) {
+      let f4 = rg2(l4.subscribe, l4.getState, l4.getInitialState, a4, u4);
+      return react_shim_default.useDebugValue(f4), f4;
     }
-    function Gu3(o4, u4, s4 = (d4, v5) => d4 === v5) {
-      if (o4 === u4) return true;
-      if (!o4 || !u4) return false;
-      let d4 = o4.length;
-      if (u4.length !== d4) return false;
-      for (let v5 = 0; v5 < d4; v5++) if (!s4(o4[v5], u4[v5])) return false;
+    function id3(l4, a4, u4 = (f4, c4) => f4 === c4) {
+      if (l4 === a4) return true;
+      if (!l4 || !a4) return false;
+      let f4 = l4.length;
+      if (a4.length !== f4) return false;
+      for (let c4 = 0; c4 < f4; c4++) if (!u4(l4[c4], a4[c4])) return false;
       return true;
     }
-    function Xu3(o4, u4 = null, s4 = false, d4 = {}) {
-      u4 === null && (u4 = [o4]);
-      for (let E4 of Kt3) if (Gu3(u4, E4.keys, E4.equal)) {
-        if (s4) return;
-        if (Object.prototype.hasOwnProperty.call(E4, "error")) throw E4.error;
-        if (Object.prototype.hasOwnProperty.call(E4, "response")) return d4.lifespan && d4.lifespan > 0 && (E4.timeout && clearTimeout(E4.timeout), E4.timeout = setTimeout(E4.remove, d4.lifespan)), E4.response;
-        if (!s4) throw E4.promise;
+    function ad3(l4, a4 = null, u4 = false, f4 = {}) {
+      a4 === null && (a4 = [l4]);
+      for (let h4 of Zt3) if (id3(a4, h4.keys, h4.equal)) {
+        if (u4) return;
+        if (Object.prototype.hasOwnProperty.call(h4, "error")) throw h4.error;
+        if (Object.prototype.hasOwnProperty.call(h4, "response")) return f4.lifespan && f4.lifespan > 0 && (h4.timeout && clearTimeout(h4.timeout), h4.timeout = setTimeout(h4.remove, f4.lifespan)), h4.response;
+        if (!u4) throw h4.promise;
       }
-      let v5 = { keys: u4, equal: d4.equal, remove: () => {
-        let E4 = Kt3.indexOf(v5);
-        E4 !== -1 && Kt3.splice(E4, 1);
-      }, promise: (Wc3(o4) ? o4 : o4(...u4)).then((E4) => {
-        v5.response = E4, d4.lifespan && d4.lifespan > 0 && (v5.timeout = setTimeout(v5.remove, d4.lifespan));
-      }).catch((E4) => v5.error = E4) };
-      if (Kt3.push(v5), !s4) throw v5.promise;
+      let c4 = { keys: a4, equal: f4.equal, remove: () => {
+        let h4 = Zt3.indexOf(c4);
+        h4 !== -1 && Zt3.splice(h4, 1);
+      }, promise: (lg2(l4) ? l4 : l4(...a4)).then((h4) => {
+        c4.response = h4, f4.lifespan && f4.lifespan > 0 && (c4.timeout = setTimeout(c4.remove, f4.lifespan));
+      }).catch((h4) => c4.error = h4) };
+      if (Zt3.push(c4), !u4) throw c4.promise;
     }
-    function Gc3(o4, u4) {
-      function s4(c4, { args: h4 = [], attach: z4, ...x4 }, k4) {
-        let j4 = `${c4[0].toUpperCase()}${c4.slice(1)}`, L4;
-        if (c4 === "primitive") {
-          if (x4.object === void 0) throw new Error("R3F: Primitives without 'object' are invalid!");
-          let w4 = x4.object;
-          L4 = wn3(w4, { type: c4, root: k4, attach: z4, primitive: true });
-        } else {
-          let w4 = Bi3[j4];
-          if (!w4) throw new Error(`R3F: ${j4} is not part of the THREE namespace! Did you forget to extend? See: https://docs.pmnd.rs/react-three-fiber/api/objects#using-3rd-party-objects-declaratively`);
-          if (!Array.isArray(h4)) throw new Error("R3F: The args prop must be an array!");
-          L4 = wn3(new w4(...h4), { type: c4, root: k4, attach: z4, memoizedProps: { args: h4 } });
-        }
-        return L4.__r3f.attach === void 0 && (L4.isBufferGeometry ? L4.__r3f.attach = "geometry" : L4.isMaterial && (L4.__r3f.attach = "material")), j4 !== "inject" && Mi3(L4, x4), L4;
-      }
-      function d4(c4, h4) {
-        let z4 = false;
-        if (h4) {
-          var x4, k4;
-          (x4 = h4.__r3f) != null && x4.attach ? Ti3(c4, h4, h4.__r3f.attach) : h4.isObject3D && c4.isObject3D && (c4.add(h4), z4 = true), z4 || (k4 = c4.__r3f) == null || k4.objects.push(h4), h4.__r3f || wn3(h4, {}), h4.__r3f.parent = c4, ji3(h4), En3(h4);
-        }
-      }
-      function v5(c4, h4, z4) {
-        let x4 = false;
-        if (h4) {
-          var k4, j4;
-          if ((k4 = h4.__r3f) != null && k4.attach) Ti3(c4, h4, h4.__r3f.attach);
-          else if (h4.isObject3D && c4.isObject3D) {
-            h4.parent = c4, h4.dispatchEvent({ type: "added" }), c4.dispatchEvent({ type: "childadded", child: h4 });
-            let L4 = c4.children.filter((P4) => P4 !== h4), w4 = L4.indexOf(z4);
-            c4.children = [...L4.slice(0, w4), h4, ...L4.slice(w4)], x4 = true;
-          }
-          x4 || (j4 = c4.__r3f) == null || j4.objects.push(h4), h4.__r3f || wn3(h4, {}), h4.__r3f.parent = c4, ji3(h4), En3(h4);
-        }
-      }
-      function E4(c4, h4, z4 = false) {
-        c4 && [...c4].forEach((x4) => m4(h4, x4, z4));
-      }
-      function m4(c4, h4, z4) {
-        if (h4) {
-          var x4, k4, j4;
-          if (h4.__r3f && (h4.__r3f.parent = null), (x4 = c4.__r3f) != null && x4.objects && (c4.__r3f.objects = c4.__r3f.objects.filter((A4) => A4 !== h4)), (k4 = h4.__r3f) != null && k4.attach) ms3(c4, h4, h4.__r3f.attach);
-          else if (h4.isObject3D && c4.isObject3D) {
-            var L4;
-            c4.remove(h4), (L4 = h4.__r3f) != null && L4.root && Zc3(ll3(h4), h4);
-          }
-          let P4 = (j4 = h4.__r3f) == null ? void 0 : j4.primitive, T4 = !P4 && (z4 === void 0 ? h4.dispose !== null : z4);
-          if (!P4) {
-            var w4;
-            E4((w4 = h4.__r3f) == null ? void 0 : w4.objects, h4, T4), E4(h4.children, h4, T4);
-          }
-          if (delete h4.__r3f, T4 && h4.dispose && h4.type !== "Scene") {
-            let A4 = () => {
-              try {
-                h4.dispose();
-              } catch {
-              }
-            };
-            typeof IS_REACT_ACT_ENVIRONMENT > "u" ? (0, il3.unstable_scheduleCallback)(il3.unstable_IdlePriority, A4) : A4();
-          }
-          En3(c4);
-        }
-      }
-      function _4(c4, h4, z4, x4) {
-        var k4;
-        let j4 = (k4 = c4.__r3f) == null ? void 0 : k4.parent;
-        if (!j4) return;
-        let L4 = s4(h4, z4, c4.__r3f.root);
-        if (c4.children) {
-          for (let w4 of c4.children) w4.__r3f && d4(L4, w4);
-          c4.children = c4.children.filter((w4) => !w4.__r3f);
-        }
-        c4.__r3f.objects.forEach((w4) => d4(L4, w4)), c4.__r3f.objects = [], c4.__r3f.autoRemovedBeforeAppend || m4(j4, c4), L4.parent && (L4.__r3f.autoRemovedBeforeAppend = true), d4(j4, L4), L4.raycast && L4.__r3f.eventCount && ll3(L4).getState().internal.interaction.push(L4), [x4, x4.alternate].forEach((w4) => {
-          w4 !== null && (w4.stateNode = L4, w4.ref && (typeof w4.ref == "function" ? w4.ref(L4) : w4.ref.current = L4));
-        });
-      }
-      let R4 = () => {
-      };
-      return { reconciler: (0, gs3.default)({ createInstance: s4, removeChild: m4, appendChild: d4, appendInitialChild: d4, insertBefore: v5, supportsMutation: true, isPrimaryRenderer: false, supportsPersistence: false, supportsHydration: false, noTimeout: -1, appendChildToContainer: (c4, h4) => {
-        if (!h4) return;
-        let z4 = c4.getState().scene;
-        z4.__r3f && (z4.__r3f.root = c4, d4(z4, h4));
-      }, removeChildFromContainer: (c4, h4) => {
-        h4 && m4(c4.getState().scene, h4);
-      }, insertInContainerBefore: (c4, h4, z4) => {
-        if (!h4 || !z4) return;
-        let x4 = c4.getState().scene;
-        x4.__r3f && v5(x4, h4, z4);
-      }, getRootHostContext: () => null, getChildHostContext: (c4) => c4, finalizeInitialChildren(c4) {
-        var h4;
-        return !!((h4 = c4?.__r3f) != null ? h4 : {}).handlers;
-      }, prepareUpdate(c4, h4, z4, x4) {
-        var k4;
-        if (((k4 = c4?.__r3f) != null ? k4 : {}).primitive && x4.object && x4.object !== c4) return [true];
-        {
-          let { args: L4 = [], children: w4, ...P4 } = x4, { args: T4 = [], children: A4, ...G4 } = z4;
-          if (!Array.isArray(L4)) throw new Error("R3F: the args prop must be an array!");
-          if (L4.some(($4, oe3) => $4 !== T4[oe3])) return [true];
-          let V4 = ks3(c4, P4, G4, true);
-          return V4.changes.length ? [false, V4] : null;
-        }
-      }, commitUpdate(c4, [h4, z4], x4, k4, j4, L4) {
-        h4 ? _4(c4, x4, j4, L4) : Mi3(c4, z4);
-      }, commitMount(c4, h4, z4, x4) {
-        var k4;
-        let j4 = (k4 = c4.__r3f) != null ? k4 : {};
-        c4.raycast && j4.handlers && j4.eventCount && ll3(c4).getState().internal.interaction.push(c4);
-      }, getPublicInstance: (c4) => c4, prepareForCommit: () => null, preparePortalMount: (c4) => wn3(c4.getState().scene), resetAfterCommit: () => {
-      }, shouldSetTextContent: () => false, clearContainer: () => false, hideInstance(c4) {
-        var h4;
-        let { attach: z4, parent: x4 } = (h4 = c4.__r3f) != null ? h4 : {};
-        z4 && x4 && ms3(x4, c4, z4), c4.isObject3D && (c4.visible = false), En3(c4);
-      }, unhideInstance(c4, h4) {
-        var z4;
-        let { attach: x4, parent: k4 } = (z4 = c4.__r3f) != null ? z4 : {};
-        x4 && k4 && Ti3(k4, c4, x4), (c4.isObject3D && h4.visible == null || h4.visible) && (c4.visible = true), En3(c4);
-      }, createTextInstance: R4, hideTextInstance: R4, unhideTextInstance: R4, getCurrentEventPriority: () => u4 ? u4() : pt3.DefaultEventPriority, beforeActiveInstanceBlur: () => {
-      }, afterActiveInstanceBlur: () => {
-      }, detachDeletedInstance: () => {
-      }, now: typeof performance < "u" && le3.fun(performance.now) ? performance.now : le3.fun(Date.now) ? Date.now : () => 0, scheduleTimeout: le3.fun(setTimeout) ? setTimeout : void 0, cancelTimeout: le3.fun(clearTimeout) ? clearTimeout : void 0 }), applyProps: Mi3 };
-    }
-    function Wi3(o4) {
-      let u4 = useRef(o4);
-      return xn3(() => {
-        u4.current = o4;
-      }, [o4]), u4;
-    }
-    function Es3({ set: o4 }) {
-      return xn3(() => (o4(new Promise(() => null)), () => o4(false)), [o4]), null;
-    }
-    function xs3(o4) {
-      var u4;
-      let s4 = typeof window < "u" ? (u4 = window.devicePixelRatio) != null ? u4 : 2 : 1;
-      return Array.isArray(o4) ? Math.min(Math.max(o4[0], s4), o4[1]) : o4;
-    }
-    function ll3(o4) {
-      let u4 = o4.__r3f.root;
-      for (; u4.getState().previousRoot; ) u4 = u4.getState().previousRoot;
-      return u4;
-    }
-    function Ps3(o4) {
-      let u4 = { nodes: {}, materials: {} };
-      return o4 && o4.traverse((s4) => {
-        s4.name && (u4.nodes[s4.name] = s4), s4.material && !u4.materials[s4.material.name] && (u4.materials[s4.material.name] = s4.material);
-      }), u4;
-    }
-    function Rs3(o4) {
-      o4.dispose && o4.type !== "Scene" && o4.dispose();
-      for (let u4 in o4) u4.dispose == null || u4.dispose(), delete o4[u4];
-    }
-    function wn3(o4, u4) {
-      let s4 = o4;
-      return s4.__r3f = { type: "", root: null, previousAttach: null, memoizedProps: {}, eventCount: 0, handlers: {}, objects: [], parent: null, ...u4 }, o4;
-    }
-    function Hi3(o4, u4) {
-      let s4 = o4;
-      if (u4.includes("-")) {
-        let d4 = u4.split("-"), v5 = d4.pop();
-        return s4 = d4.reduce((E4, m4) => E4[m4], o4), { target: s4, key: v5 };
-      } else return { target: s4, key: u4 };
-    }
-    function Ti3(o4, u4, s4) {
-      if (le3.str(s4)) {
-        if (ps3.test(s4)) {
-          let E4 = s4.replace(ps3, ""), { target: m4, key: _4 } = Hi3(o4, E4);
-          Array.isArray(m4[_4]) || (m4[_4] = []);
-        }
-        let { target: d4, key: v5 } = Hi3(o4, s4);
-        u4.__r3f.previousAttach = d4[v5], d4[v5] = u4;
-      } else u4.__r3f.previousAttach = s4(o4, u4);
-    }
-    function ms3(o4, u4, s4) {
-      var d4, v5;
-      if (le3.str(s4)) {
-        let { target: E4, key: m4 } = Hi3(o4, s4), _4 = u4.__r3f.previousAttach;
-        _4 === void 0 ? delete E4[m4] : E4[m4] = _4;
-      } else (d4 = u4.__r3f) == null || d4.previousAttach == null || d4.previousAttach(o4, u4);
-      (v5 = u4.__r3f) == null || delete v5.previousAttach;
-    }
-    function ks3(o4, { children: u4, key: s4, ref: d4, ...v5 }, { children: E4, key: m4, ref: _4, ...R4 } = {}, C4 = false) {
-      let c4 = o4.__r3f, h4 = Object.entries(v5), z4 = [];
-      if (C4) {
-        let k4 = Object.keys(R4);
-        for (let j4 = 0; j4 < k4.length; j4++) v5.hasOwnProperty(k4[j4]) || h4.unshift([k4[j4], _s3 + "remove"]);
-      }
-      h4.forEach(([k4, j4]) => {
-        var L4;
-        if ((L4 = o4.__r3f) != null && L4.primitive && k4 === "object" || le3.equ(j4, R4[k4])) return;
-        if (/^on(Pointer|Click|DoubleClick|ContextMenu|Wheel)/.test(k4)) return z4.push([k4, j4, true, []]);
-        let w4 = [];
-        k4.includes("-") && (w4 = k4.split("-")), z4.push([k4, j4, false, w4]);
-        for (let P4 in v5) {
-          let T4 = v5[P4];
-          P4.startsWith(`${k4}-`) && z4.push([P4, T4, false, P4.split("-")]);
-        }
-      });
-      let x4 = { ...v5 };
-      return c4 != null && c4.memoizedProps && c4 != null && c4.memoizedProps.args && (x4.args = c4.memoizedProps.args), c4 != null && c4.memoizedProps && c4 != null && c4.memoizedProps.attach && (x4.attach = c4.memoizedProps.attach), { memoized: x4, changes: z4 };
-    }
-    function Mi3(o4, u4) {
-      var s4;
-      let d4 = o4.__r3f, v5 = d4?.root, E4 = v5 == null || v5.getState == null ? void 0 : v5.getState(), { memoized: m4, changes: _4 } = Xc3(u4) ? u4 : ks3(o4, u4), R4 = d4?.eventCount;
-      o4.__r3f && (o4.__r3f.memoizedProps = m4);
-      for (let z4 = 0; z4 < _4.length; z4++) {
-        let [x4, k4, j4, L4] = _4[z4];
-        if (Ni3(o4)) {
-          let A4 = "srgb", G4 = "srgb-linear";
-          x4 === "encoding" ? (x4 = "colorSpace", k4 = k4 === 3001 ? A4 : G4) : x4 === "outputEncoding" && (x4 = "outputColorSpace", k4 = k4 === 3001 ? A4 : G4);
-        }
-        let w4 = o4, P4 = w4[x4];
-        if (L4.length && (P4 = L4.reduce((T4, A4) => T4[A4], o4), !(P4 && P4.set))) {
-          let [T4, ...A4] = L4.reverse();
-          w4 = A4.reverse().reduce((G4, V4) => G4[V4], o4), x4 = T4;
-        }
-        if (k4 === _s3 + "remove") if (w4.constructor) {
-          let T4 = ds3.get(w4.constructor);
-          T4 || (T4 = new w4.constructor(), ds3.set(w4.constructor, T4)), k4 = T4[x4];
-        } else k4 = 0;
-        if (j4 && d4) k4 ? d4.handlers[x4] = k4 : delete d4.handlers[x4], d4.eventCount = Object.keys(d4.handlers).length;
-        else if (P4 && P4.set && (P4.copy || P4 instanceof gr)) {
-          if (Array.isArray(k4)) P4.fromArray ? P4.fromArray(k4) : P4.set(...k4);
-          else if (P4.copy && k4 && k4.constructor && (Yc2 ? P4.constructor.name === k4.constructor.name : P4.constructor === k4.constructor)) P4.copy(k4);
-          else if (k4 !== void 0) {
-            var C4;
-            let T4 = (C4 = P4) == null ? void 0 : C4.isColor;
-            !T4 && P4.setScalar ? P4.setScalar(k4) : P4 instanceof gr && k4 instanceof gr ? P4.mask = k4.mask : P4.set(k4), !ys3() && E4 && !E4.linear && T4 && P4.convertSRGBToLinear();
-          }
-        } else {
-          var c4;
-          if (w4[x4] = k4, (c4 = w4[x4]) != null && c4.isTexture && w4[x4].format === kt && w4[x4].type === Et && E4) {
-            let T4 = w4[x4];
-            Ni3(T4) && Ni3(E4.gl) ? T4.colorSpace = E4.gl.outputColorSpace : T4.encoding = E4.gl.outputEncoding;
-          }
-        }
-        En3(o4);
-      }
-      if (d4 && d4.parent && o4.raycast && R4 !== d4.eventCount) {
-        let z4 = ll3(o4).getState().internal, x4 = z4.interaction.indexOf(o4);
-        x4 > -1 && z4.interaction.splice(x4, 1), d4.eventCount && z4.interaction.push(o4);
-      }
-      return !(_4.length === 1 && _4[0][0] === "onUpdate") && _4.length && (s4 = o4.__r3f) != null && s4.parent && ji3(o4), o4;
-    }
-    function En3(o4) {
-      var u4, s4;
-      let d4 = (u4 = o4.__r3f) == null || (s4 = u4.root) == null || s4.getState == null ? void 0 : s4.getState();
-      d4 && d4.internal.frames === 0 && d4.invalidate();
-    }
-    function ji3(o4) {
-      o4.onUpdate == null || o4.onUpdate(o4);
-    }
-    function Kc2(o4, u4) {
-      o4.manual || (Ss3(o4) ? (o4.left = u4.width / -2, o4.right = u4.width / 2, o4.top = u4.height / 2, o4.bottom = u4.height / -2) : o4.aspect = u4.width / u4.height, o4.updateProjectionMatrix(), o4.updateMatrixWorld());
-    }
-    function nl3(o4) {
-      return (o4.eventObject || o4.object).uuid + "/" + o4.index + o4.instanceId;
-    }
-    function Jc3() {
-      var o4;
-      let u4 = typeof self < "u" && self || typeof window < "u" && window;
-      if (!u4) return pt3.DefaultEventPriority;
-      switch ((o4 = u4.event) == null ? void 0 : o4.type) {
-        case "click":
-        case "contextmenu":
-        case "dblclick":
-        case "pointercancel":
-        case "pointerdown":
-        case "pointerup":
-          return pt3.DiscreteEventPriority;
-        case "pointermove":
-        case "pointerout":
-        case "pointerover":
-        case "pointerenter":
-        case "pointerleave":
-        case "wheel":
-          return pt3.ContinuousEventPriority;
-        default:
-          return pt3.DefaultEventPriority;
+    function yr3(l4, a4, u4) {
+      if (!l4) return;
+      if (u4(l4) === true) return l4;
+      let f4 = a4 ? l4.return : l4.child;
+      for (; f4; ) {
+        let c4 = yr3(f4, a4, u4);
+        if (c4) return c4;
+        f4 = a4 ? null : f4.sibling;
       }
     }
-    function zs3(o4, u4, s4, d4) {
-      let v5 = s4.get(u4);
-      v5 && (s4.delete(u4), s4.size === 0 && (o4.delete(d4), v5.target.releasePointerCapture(d4)));
-    }
-    function Zc3(o4, u4) {
-      let { internal: s4 } = o4.getState();
-      s4.interaction = s4.interaction.filter((d4) => d4 !== u4), s4.initialHits = s4.initialHits.filter((d4) => d4 !== u4), s4.hovered.forEach((d4, v5) => {
-        (d4.eventObject === u4 || d4.object === u4) && s4.hovered.delete(v5);
-      }), s4.capturedMap.forEach((d4, v5) => {
-        zs3(s4.capturedMap, u4, d4, v5);
-      });
-    }
-    function Cs3(o4) {
-      function u4(R4) {
-        let { internal: C4 } = o4.getState(), c4 = R4.offsetX - C4.initialClick[0], h4 = R4.offsetY - C4.initialClick[1];
-        return Math.round(Math.sqrt(c4 * c4 + h4 * h4));
-      }
-      function s4(R4) {
-        return R4.filter((C4) => ["Move", "Over", "Enter", "Out", "Leave"].some((c4) => {
-          var h4;
-          return (h4 = C4.__r3f) == null ? void 0 : h4.handlers["onPointer" + c4];
-        }));
-      }
-      function d4(R4, C4) {
-        let c4 = o4.getState(), h4 = /* @__PURE__ */ new Set(), z4 = [], x4 = C4 ? C4(c4.internal.interaction) : c4.internal.interaction;
-        for (let w4 = 0; w4 < x4.length; w4++) {
-          let P4 = Sn3(x4[w4]);
-          P4 && (P4.raycaster.camera = void 0);
-        }
-        c4.previousRoot || c4.events.compute == null || c4.events.compute(R4, c4);
-        function k4(w4) {
-          let P4 = Sn3(w4);
-          if (!P4 || !P4.events.enabled || P4.raycaster.camera === null) return [];
-          if (P4.raycaster.camera === void 0) {
-            var T4;
-            P4.events.compute == null || P4.events.compute(R4, P4, (T4 = P4.previousRoot) == null ? void 0 : T4.getState()), P4.raycaster.camera === void 0 && (P4.raycaster.camera = null);
-          }
-          return P4.raycaster.camera ? P4.raycaster.intersectObject(w4, true) : [];
-        }
-        let j4 = x4.flatMap(k4).sort((w4, P4) => {
-          let T4 = Sn3(w4.object), A4 = Sn3(P4.object);
-          return !T4 || !A4 ? w4.distance - P4.distance : A4.events.priority - T4.events.priority || w4.distance - P4.distance;
-        }).filter((w4) => {
-          let P4 = nl3(w4);
-          return h4.has(P4) ? false : (h4.add(P4), true);
-        });
-        c4.events.filter && (j4 = c4.events.filter(j4, c4));
-        for (let w4 of j4) {
-          let P4 = w4.object;
-          for (; P4; ) {
-            var L4;
-            (L4 = P4.__r3f) != null && L4.eventCount && z4.push({ ...w4, eventObject: P4 }), P4 = P4.parent;
-          }
-        }
-        if ("pointerId" in R4 && c4.internal.capturedMap.has(R4.pointerId)) for (let w4 of c4.internal.capturedMap.get(R4.pointerId).values()) h4.has(nl3(w4.intersection)) || z4.push(w4.intersection);
-        return z4;
-      }
-      function v5(R4, C4, c4, h4) {
-        let z4 = o4.getState();
-        if (R4.length) {
-          let x4 = { stopped: false };
-          for (let k4 of R4) {
-            let j4 = Sn3(k4.object) || z4, { raycaster: L4, pointer: w4, camera: P4, internal: T4 } = j4, A4 = new Ci(w4.x, w4.y, 0).unproject(P4), G4 = (K4) => {
-              var F4, ee3;
-              return (F4 = (ee3 = T4.capturedMap.get(K4)) == null ? void 0 : ee3.has(k4.eventObject)) != null ? F4 : false;
-            }, V4 = (K4) => {
-              let F4 = { intersection: k4, target: C4.target };
-              T4.capturedMap.has(K4) ? T4.capturedMap.get(K4).set(k4.eventObject, F4) : T4.capturedMap.set(K4, /* @__PURE__ */ new Map([[k4.eventObject, F4]])), C4.target.setPointerCapture(K4);
-            }, $4 = (K4) => {
-              let F4 = T4.capturedMap.get(K4);
-              F4 && zs3(T4.capturedMap, k4.eventObject, F4, K4);
-            }, oe3 = {};
-            for (let K4 in C4) {
-              let F4 = C4[K4];
-              typeof F4 != "function" && (oe3[K4] = F4);
-            }
-            let b4 = { ...k4, ...oe3, pointer: w4, intersections: R4, stopped: x4.stopped, delta: c4, unprojectedPoint: A4, ray: L4.ray, camera: P4, stopPropagation() {
-              let K4 = "pointerId" in C4 && T4.capturedMap.get(C4.pointerId);
-              if ((!K4 || K4.has(k4.eventObject)) && (b4.stopped = x4.stopped = true, T4.hovered.size && Array.from(T4.hovered.values()).find((F4) => F4.eventObject === k4.eventObject))) {
-                let F4 = R4.slice(0, R4.indexOf(k4));
-                E4([...F4, k4]);
-              }
-            }, target: { hasPointerCapture: G4, setPointerCapture: V4, releasePointerCapture: $4 }, currentTarget: { hasPointerCapture: G4, setPointerCapture: V4, releasePointerCapture: $4 }, nativeEvent: C4 };
-            if (h4(b4), x4.stopped === true) break;
-          }
-        }
-        return R4;
-      }
-      function E4(R4) {
-        let { internal: C4 } = o4.getState();
-        for (let c4 of C4.hovered.values()) if (!R4.length || !R4.find((h4) => h4.object === c4.object && h4.index === c4.index && h4.instanceId === c4.instanceId)) {
-          let z4 = c4.eventObject.__r3f, x4 = z4?.handlers;
-          if (C4.hovered.delete(nl3(c4)), z4 != null && z4.eventCount) {
-            let k4 = { ...c4, intersections: R4 };
-            x4.onPointerOut == null || x4.onPointerOut(k4), x4.onPointerLeave == null || x4.onPointerLeave(k4);
-          }
-        }
-      }
-      function m4(R4, C4) {
-        for (let c4 = 0; c4 < C4.length; c4++) {
-          let h4 = C4[c4].__r3f;
-          h4 == null || h4.handlers.onPointerMissed == null || h4.handlers.onPointerMissed(R4);
-        }
-      }
-      function _4(R4) {
-        switch (R4) {
-          case "onPointerLeave":
-          case "onPointerCancel":
-            return () => E4([]);
-          case "onLostPointerCapture":
-            return (C4) => {
-              let { internal: c4 } = o4.getState();
-              "pointerId" in C4 && c4.capturedMap.has(C4.pointerId) && requestAnimationFrame(() => {
-                c4.capturedMap.has(C4.pointerId) && (c4.capturedMap.delete(C4.pointerId), E4([]));
-              });
-            };
-        }
-        return function(c4) {
-          let { onPointerMissed: h4, internal: z4 } = o4.getState();
-          z4.lastEvent.current = c4;
-          let x4 = R4 === "onPointerMove", k4 = R4 === "onClick" || R4 === "onContextMenu" || R4 === "onDoubleClick", L4 = d4(c4, x4 ? s4 : void 0), w4 = k4 ? u4(c4) : 0;
-          R4 === "onPointerDown" && (z4.initialClick = [c4.offsetX, c4.offsetY], z4.initialHits = L4.map((T4) => T4.eventObject)), k4 && !L4.length && w4 <= 2 && (m4(c4, z4.interaction), h4 && h4(c4)), x4 && E4(L4);
-          function P4(T4) {
-            let A4 = T4.eventObject, G4 = A4.__r3f, V4 = G4?.handlers;
-            if (G4 != null && G4.eventCount) if (x4) {
-              if (V4.onPointerOver || V4.onPointerEnter || V4.onPointerOut || V4.onPointerLeave) {
-                let $4 = nl3(T4), oe3 = z4.hovered.get($4);
-                oe3 ? oe3.stopped && T4.stopPropagation() : (z4.hovered.set($4, T4), V4.onPointerOver == null || V4.onPointerOver(T4), V4.onPointerEnter == null || V4.onPointerEnter(T4));
-              }
-              V4.onPointerMove == null || V4.onPointerMove(T4);
-            } else {
-              let $4 = V4[R4];
-              $4 ? (!k4 || z4.initialHits.includes(A4)) && (m4(c4, z4.interaction.filter((oe3) => !z4.initialHits.includes(oe3))), $4(T4)) : k4 && z4.initialHits.includes(A4) && m4(c4, z4.interaction.filter((oe3) => !z4.initialHits.includes(oe3)));
-            }
-          }
-          v5(L4, c4, w4, P4);
-        };
-      }
-      return { handlePointer: _4 };
-    }
-    function Li3(o4, u4) {
-      if (o4.size) for (let { callback: s4 } of o4.values()) s4(u4);
-    }
-    function _n3(o4, u4) {
-      switch (o4) {
-        case "before":
-          return Li3($c3, u4);
-        case "after":
-          return Li3(bc3, u4);
-        case "tail":
-          return Li3(ef3, u4);
-      }
-    }
-    function Fi3(o4, u4, s4) {
-      let d4 = u4.clock.getDelta();
-      for (u4.frameloop === "never" && typeof o4 == "number" && (d4 = o4 - u4.clock.elapsedTime, u4.clock.oldTime = u4.clock.elapsedTime, u4.clock.elapsedTime = o4), Ii3 = u4.internal.subscribers, rl3 = 0; rl3 < Ii3.length; rl3++) Oi3 = Ii3[rl3], Oi3.ref.current(Oi3.store.getState(), d4, s4);
-      return !u4.internal.priority && u4.gl.render && u4.gl.render(u4.scene, u4.camera), u4.internal.frames = Math.max(0, u4.internal.frames - 1), u4.frameloop === "always" ? 1 : u4.internal.frames;
-    }
-    function tf3(o4) {
-      let u4 = false, s4 = false, d4, v5, E4;
-      function m4(C4) {
-        v5 = requestAnimationFrame(m4), u4 = true, d4 = 0, _n3("before", C4), s4 = true;
-        for (let h4 of o4.values()) {
-          var c4;
-          E4 = h4.store.getState(), E4.internal.active && (E4.frameloop === "always" || E4.internal.frames > 0) && !((c4 = E4.gl.xr) != null && c4.isPresenting) && (d4 += Fi3(C4, E4));
-        }
-        if (s4 = false, _n3("after", C4), d4 === 0) return _n3("tail", C4), u4 = false, cancelAnimationFrame(v5);
-      }
-      function _4(C4, c4 = 1) {
-        var h4;
-        if (!C4) return o4.forEach((z4) => _4(z4.store.getState(), c4));
-        (h4 = C4.gl.xr) != null && h4.isPresenting || !C4.internal.active || C4.frameloop === "never" || (c4 > 1 ? C4.internal.frames = Math.min(60, C4.internal.frames + c4) : s4 ? C4.internal.frames = 2 : C4.internal.frames = 1, u4 || (u4 = true, requestAnimationFrame(m4)));
-      }
-      function R4(C4, c4 = true, h4, z4) {
-        if (c4 && _n3("before", C4), h4) Fi3(C4, h4, z4);
-        else for (let x4 of o4.values()) Fi3(C4, x4.store.getState());
-        c4 && _n3("after", C4);
-      }
-      return { loop: m4, invalidate: _4, advance: R4 };
-    }
-    function Gi3() {
-      let o4 = useContext(Vi3);
-      if (!o4) throw new Error("R3F: Hooks can only be used within the Canvas component!");
-      return o4;
-    }
-    function Ts3(o4 = (s4) => s4, u4) {
-      return Gi3()(o4, u4);
-    }
-    function Ms3(o4, u4 = 0) {
-      let s4 = Gi3(), d4 = s4.getState().internal.subscribe, v5 = Wi3(o4);
-      return xn3(() => d4(v5, u4, s4), [u4, d4, s4]), null;
-    }
-    function Ls3(o4, u4) {
-      return function(s4, ...d4) {
-        let v5 = vs3.get(s4);
-        return v5 || (v5 = new s4(), vs3.set(s4, v5)), o4 && o4(v5), Promise.all(d4.map((E4) => new Promise((m4, _4) => v5.load(E4, (R4) => {
-          R4.scene && Object.assign(R4, Ps3(R4.scene)), m4(R4);
-        }, u4, (R4) => _4(new Error(`Could not load ${E4}: ${R4?.message}`))))));
-      };
-    }
-    function Xi3(o4, u4, s4, d4) {
-      let v5 = Array.isArray(u4) ? u4 : [u4], E4 = Yu3(Ls3(s4, d4), [o4, ...v5], { equal: le3.equ });
-      return Array.isArray(u4) ? E4 : E4[0];
-    }
-    function rf3(o4, u4) {
-      let s4 = typeof HTMLCanvasElement < "u" && o4 instanceof HTMLCanvasElement;
-      if (u4) {
-        let { width: d4, height: v5, top: E4, left: m4, updateStyle: _4 = s4 } = u4;
-        return { width: d4, height: v5, top: E4, left: m4, updateStyle: _4 };
-      } else if (typeof HTMLCanvasElement < "u" && o4 instanceof HTMLCanvasElement && o4.parentElement) {
-        let { width: d4, height: v5, top: E4, left: m4 } = o4.parentElement.getBoundingClientRect();
-        return { width: d4, height: v5, top: E4, left: m4, updateStyle: s4 };
-      } else if (typeof OffscreenCanvas < "u" && o4 instanceof OffscreenCanvas) return { width: o4.width, height: o4.height, top: 0, left: 0, updateStyle: s4 };
-      return { width: 0, height: 0, top: 0, left: 0 };
-    }
-    function Yi3(o4) {
-      let u4 = qt3.get(o4), s4 = u4?.fiber, d4 = u4?.store;
-      u4 && console.warn("R3F.createRoot should only be called once!");
-      let v5 = typeof reportError == "function" ? reportError : console.error, E4 = d4 || qc2(Ui3, Ai3), m4 = s4 || qn3.createContainer(E4, pt3.ConcurrentRoot, null, false, null, "", v5, null);
-      u4 || qt3.set(o4, { fiber: m4, store: E4 });
-      let _4, R4 = false, C4;
-      return { configure(c4 = {}) {
-        let { gl: h4, size: z4, scene: x4, events: k4, onCreated: j4, shadows: L4 = false, linear: w4 = false, flat: P4 = false, legacy: T4 = false, orthographic: A4 = false, frameloop: G4 = "always", dpr: V4 = [1, 2], performance: $4, raycaster: oe3, camera: b4, onPointerMissed: K4 } = c4, F4 = E4.getState(), ee3 = F4.gl;
-        F4.gl || F4.set({ gl: ee3 = nf3(h4, o4) });
-        let Le2 = F4.raycaster;
-        Le2 || F4.set({ raycaster: Le2 = new pm() });
-        let { params: Pt3, ...mt2 } = oe3 || {};
-        if (le3.equ(mt2, Le2, yn3) || Zt3(Le2, { ...mt2 }), le3.equ(Pt3, Le2.params, yn3) || Zt3(Le2, { params: { ...Le2.params, ...Pt3 } }), !F4.camera || F4.camera === C4 && !le3.equ(C4, b4, yn3)) {
-          C4 = b4;
-          let de3 = b4 instanceof js, ue3 = de3 ? b4 : A4 ? new ba(0, 0, 0, 0, 0.1, 1e3) : new Js(75, 0, 0.1, 1e3);
-          de3 || (ue3.position.z = 5, b4 && (Zt3(ue3, b4), ("aspect" in b4 || "left" in b4 || "right" in b4 || "bottom" in b4 || "top" in b4) && (ue3.manual = true, ue3.updateProjectionMatrix())), !F4.camera && !(b4 != null && b4.rotation) && ue3.lookAt(0, 0, 0)), F4.set({ camera: ue3 }), Le2.camera = ue3;
-        }
-        if (!F4.scene) {
-          let de3;
-          x4 != null && x4.isScene ? de3 = x4 : (de3 = new rc(), x4 && Zt3(de3, x4)), F4.set({ scene: wn3(de3) });
-        }
-        if (!F4.xr) {
-          var vt3;
-          let de3 = (se3, bt3) => {
-            let Rt3 = E4.getState();
-            Rt3.frameloop !== "never" && Ai3(se3, true, Rt3, bt3);
-          }, ue3 = () => {
-            let se3 = E4.getState();
-            se3.gl.xr.enabled = se3.gl.xr.isPresenting, se3.gl.xr.setAnimationLoop(se3.gl.xr.isPresenting ? de3 : null), se3.gl.xr.isPresenting || Ui3(se3);
-          }, be3 = { connect() {
-            let se3 = E4.getState().gl;
-            se3.xr.addEventListener("sessionstart", ue3), se3.xr.addEventListener("sessionend", ue3);
-          }, disconnect() {
-            let se3 = E4.getState().gl;
-            se3.xr.removeEventListener("sessionstart", ue3), se3.xr.removeEventListener("sessionend", ue3);
-          } };
-          typeof ((vt3 = ee3.xr) == null ? void 0 : vt3.addEventListener) == "function" && be3.connect(), F4.set({ xr: be3 });
-        }
-        if (ee3.shadowMap) {
-          let de3 = ee3.shadowMap.enabled, ue3 = ee3.shadowMap.type;
-          if (ee3.shadowMap.enabled = !!L4, le3.boo(L4)) ee3.shadowMap.type = c;
-          else if (le3.str(L4)) {
-            var $t3;
-            let be3 = { basic: o, percentage: l, soft: c, variance: h };
-            ee3.shadowMap.type = ($t3 = be3[L4]) != null ? $t3 : c;
-          } else le3.obj(L4) && Object.assign(ee3.shadowMap, L4);
-          (de3 !== ee3.shadowMap.enabled || ue3 !== ee3.shadowMap.type) && (ee3.shadowMap.needsUpdate = true);
-        }
-        let We3 = ys3();
-        We3 && ("enabled" in We3 ? We3.enabled = !T4 : "legacyMode" in We3 && (We3.legacyMode = T4)), R4 || Zt3(ee3, { outputEncoding: w4 ? 3e3 : 3001, toneMapping: P4 ? K : et }), F4.legacy !== T4 && F4.set(() => ({ legacy: T4 })), F4.linear !== w4 && F4.set(() => ({ linear: w4 })), F4.flat !== P4 && F4.set(() => ({ flat: P4 })), h4 && !le3.fun(h4) && !Ns3(h4) && !le3.equ(h4, ee3, yn3) && Zt3(ee3, h4), k4 && !F4.events.handlers && F4.set({ events: k4(E4) });
-        let ht2 = rf3(o4, z4);
-        return le3.equ(ht2, F4.size, yn3) || F4.setSize(ht2.width, ht2.height, ht2.updateStyle, ht2.top, ht2.left), V4 && F4.viewport.dpr !== xs3(V4) && F4.setDpr(V4), F4.frameloop !== G4 && F4.setFrameloop(G4), F4.onPointerMissed || F4.set({ onPointerMissed: K4 }), $4 && !le3.equ($4, F4.performance, yn3) && F4.set((de3) => ({ performance: { ...de3.performance, ...$4 } })), _4 = j4, R4 = true, this;
-      }, render(c4) {
-        return R4 || this.configure(), qn3.updateContainer(jsx(lf2, { store: E4, children: c4, onCreated: _4, rootElement: o4 }), m4, null, () => {
-        }), E4;
-      }, unmount() {
-        ol3(o4);
-      } };
-    }
-    function lf2({ store: o4, children: u4, onCreated: s4, rootElement: d4 }) {
-      return xn3(() => {
-        let v5 = o4.getState();
-        v5.set((E4) => ({ internal: { ...E4.internal, active: true } })), s4 && s4(v5), o4.getState().events.connected || v5.events.connect == null || v5.events.connect(d4);
-      }, []), jsx(Vi3.Provider, { value: o4, children: u4 });
-    }
-    function ol3(o4, u4) {
-      let s4 = qt3.get(o4), d4 = s4?.fiber;
-      if (d4) {
-        let v5 = s4?.store.getState();
-        v5 && (v5.internal.active = false), qn3.updateContainer(null, d4, null, () => {
-          v5 && setTimeout(() => {
-            try {
-              var E4, m4, _4, R4;
-              v5.events.disconnect == null || v5.events.disconnect(), (E4 = v5.gl) == null || (m4 = E4.renderLists) == null || m4.dispose == null || m4.dispose(), (_4 = v5.gl) == null || _4.forceContextLoss == null || _4.forceContextLoss(), (R4 = v5.gl) != null && R4.xr && v5.xr.disconnect(), Rs3(v5), qt3.delete(o4), u4 && u4(o4);
-            } catch {
-            }
-          }, 500);
-        });
-      }
-    }
-    function ul3(o4) {
-      let { handlePointer: u4 } = Cs3(o4);
-      return { priority: 1, enabled: true, compute(s4, d4, v5) {
-        d4.pointer.set(s4.offsetX / d4.size.width * 2 - 1, -(s4.offsetY / d4.size.height) * 2 + 1), d4.raycaster.setFromCamera(d4.pointer, d4.camera);
-      }, connected: void 0, handlers: Object.keys(Di3).reduce((s4, d4) => ({ ...s4, [d4]: u4(d4) }), {}), update: () => {
-        var s4;
-        let { events: d4, internal: v5 } = o4.getState();
-        (s4 = v5.lastEvent) != null && s4.current && d4.handlers && d4.handlers.onPointerMove(v5.lastEvent.current);
-      }, connect: (s4) => {
-        var d4;
-        let { set: v5, events: E4 } = o4.getState();
-        E4.disconnect == null || E4.disconnect(), v5((m4) => ({ events: { ...m4.events, connected: s4 } })), Object.entries((d4 = E4.handlers) != null ? d4 : []).forEach(([m4, _4]) => {
-          let [R4, C4] = Di3[m4];
-          s4.addEventListener(R4, _4, { passive: C4 });
-        });
-      }, disconnect: () => {
-        let { set: s4, events: d4 } = o4.getState();
-        if (d4.connected) {
-          var v5;
-          Object.entries((v5 = d4.handlers) != null ? v5 : []).forEach(([E4, m4]) => {
-            if (d4 && d4.connected instanceof HTMLElement) {
-              let [_4] = Di3[E4];
-              d4.connected.removeEventListener(_4, m4);
-            }
-          }), s4((E4) => ({ events: { ...E4.events, connected: void 0 } }));
-        }
-      } };
-    }
-    function Os3(o4, u4) {
-      let s4;
-      return (...d4) => {
-        window.clearTimeout(s4), s4 = window.setTimeout(() => o4(...d4), u4);
-      };
-    }
-    function Fs3({ debounce: o4, scroll: u4, polyfill: s4, offsetSize: d4 } = { debounce: 0, scroll: false, offsetSize: false }) {
-      let v5 = s4 || (typeof window > "u" ? class {
-      } : window.ResizeObserver);
-      if (!v5) throw new Error("This browser does not support ResizeObserver out of the box. See: https://github.com/react-spring/react-use-measure/#resize-observer-polyfills");
-      let [E4, m4] = useState({ left: 0, top: 0, width: 0, height: 0, bottom: 0, right: 0, x: 0, y: 0 }), _4 = useRef({ element: null, scrollContainers: null, resizeObserver: null, lastBounds: E4, orientationHandler: null }), R4 = o4 ? typeof o4 == "number" ? o4 : o4.scroll : null, C4 = o4 ? typeof o4 == "number" ? o4 : o4.resize : null, c4 = useRef(false);
-      useEffect(() => (c4.current = true, () => {
-        c4.current = false;
-      }));
-      let [h4, z4, x4] = useMemo(() => {
-        let w4 = () => {
-          if (!_4.current.element) return;
-          let { left: P4, top: T4, width: A4, height: G4, bottom: V4, right: $4, x: oe3, y: b4 } = _4.current.element.getBoundingClientRect(), K4 = { left: P4, top: T4, width: A4, height: G4, bottom: V4, right: $4, x: oe3, y: b4 };
-          _4.current.element instanceof HTMLElement && d4 && (K4.height = _4.current.element.offsetHeight, K4.width = _4.current.element.offsetWidth), Object.freeze(K4), c4.current && !ff2(_4.current.lastBounds, K4) && m4(_4.current.lastBounds = K4);
-        };
-        return [w4, C4 ? Os3(w4, C4) : w4, R4 ? Os3(w4, R4) : w4];
-      }, [m4, d4, R4, C4]);
-      function k4() {
-        _4.current.scrollContainers && (_4.current.scrollContainers.forEach((w4) => w4.removeEventListener("scroll", x4, true)), _4.current.scrollContainers = null), _4.current.resizeObserver && (_4.current.resizeObserver.disconnect(), _4.current.resizeObserver = null), _4.current.orientationHandler && ("orientation" in screen && "removeEventListener" in screen.orientation ? screen.orientation.removeEventListener("change", _4.current.orientationHandler) : "onorientationchange" in window && window.removeEventListener("orientationchange", _4.current.orientationHandler));
-      }
-      function j4() {
-        _4.current.element && (_4.current.resizeObserver = new v5(x4), _4.current.resizeObserver.observe(_4.current.element), u4 && _4.current.scrollContainers && _4.current.scrollContainers.forEach((w4) => w4.addEventListener("scroll", x4, { capture: true, passive: true })), _4.current.orientationHandler = () => {
-          x4();
-        }, "orientation" in screen && "addEventListener" in screen.orientation ? screen.orientation.addEventListener("change", _4.current.orientationHandler) : "onorientationchange" in window && window.addEventListener("orientationchange", _4.current.orientationHandler));
-      }
-      let L4 = (w4) => {
-        !w4 || w4 === _4.current.element || (k4(), _4.current.element = w4, _4.current.scrollContainers = Ds3(w4), j4());
-      };
-      return af2(x4, !!u4), sf2(z4), useEffect(() => {
-        k4(), j4();
-      }, [u4, x4, z4]), useEffect(() => k4, []), [L4, E4, h4];
-    }
-    function sf2(o4) {
-      useEffect(() => {
-        let u4 = o4;
-        return window.addEventListener("resize", u4), () => {
-          window.removeEventListener("resize", u4);
-        };
-      }, [o4]);
-    }
-    function af2(o4, u4) {
-      useEffect(() => {
-        if (u4) {
-          let s4 = o4;
-          return window.addEventListener("scroll", s4, { capture: true, passive: true }), () => {
-            window.removeEventListener("scroll", s4, true);
-          };
-        }
-      }, [o4, u4]);
-    }
-    function Ds3(o4) {
-      let u4 = [];
-      if (!o4 || o4 === document.body) return u4;
-      let { overflow: s4, overflowX: d4, overflowY: v5 } = window.getComputedStyle(o4);
-      return [s4, d4, v5].some((E4) => E4 === "auto" || E4 === "scroll") && u4.push(o4), [...u4, ...Ds3(o4.parentElement)];
-    }
-    function Ws3(o4, u4, s4) {
-      if (!o4) return;
-      if (s4(o4) === true) return o4;
-      let d4 = u4 ? o4.return : o4.child;
-      for (; d4; ) {
-        let v5 = Ws3(d4, u4, s4);
-        if (v5) return v5;
-        d4 = u4 ? null : d4.sibling;
-      }
-    }
-    function Vs3(o4) {
+    function cd3(l4) {
       try {
-        return Object.defineProperties(o4, { _currentRenderer: { get() {
+        return Object.defineProperties(l4, { _currentRenderer: { get() {
           return null;
         }, set() {
         } }, _currentRenderer2: { get() {
@@ -118352,3981 +117638,6278 @@ function __mpStylesBundle() {
         }, set() {
         } } });
       } catch {
-        return o4;
+        return l4;
       }
     }
-    function yf2() {
-      let o4 = useContext(Ki3);
-      if (o4 === null) throw new Error("its-fine: useFiber must be called within a <FiberProvider />!");
-      let u4 = useId();
-      return useMemo(() => {
-        for (let d4 of [o4, o4?.alternate]) {
-          if (!d4) continue;
-          let v5 = Ws3(d4, false, (E4) => {
-            let m4 = E4.memoizedState;
-            for (; m4; ) {
-              if (m4.memoizedState === u4) return true;
-              m4 = m4.next;
+    function Ui3() {
+      let l4 = react_shim_default.useContext(su3);
+      if (l4 === null) throw new Error("its-fine: useFiber must be called within a <FiberProvider />!");
+      let a4 = react_shim_default.useId();
+      return react_shim_default.useMemo(() => {
+        for (let u4 of [l4, l4?.alternate]) {
+          if (!u4) continue;
+          let f4 = yr3(u4, false, (c4) => {
+            let h4 = c4.memoizedState;
+            for (; h4; ) {
+              if (h4.memoizedState === a4) return true;
+              h4 = h4.next;
             }
           });
-          if (v5) return v5;
+          if (f4) return f4;
         }
-      }, [o4, u4]);
+      }, [l4, a4]);
     }
-    function Sf2() {
-      let o4 = yf2(), [u4] = useState(() => /* @__PURE__ */ new Map());
-      u4.clear();
-      let s4 = o4;
-      for (; s4; ) {
-        if (s4.type && typeof s4.type == "object") {
-          let v5 = s4.type._context === void 0 && s4.type.Provider === s4.type ? s4.type : s4.type._context;
-          v5 && v5 !== Ki3 && !u4.has(v5) && u4.set(v5, useContext(Vs3(v5)));
+    function cg2() {
+      let l4 = Ui3(), [a4] = react_shim_default.useState(() => /* @__PURE__ */ new Map());
+      a4.clear();
+      let u4 = l4;
+      for (; u4; ) {
+        let f4 = u4.type;
+        sg2(f4) && f4 !== su3 && !a4.has(f4) && a4.set(f4, react_shim_default.use(cd3(f4))), u4 = u4.return;
+      }
+      return a4;
+    }
+    function fd3() {
+      let l4 = cg2();
+      return react_shim_default.useMemo(() => Array.from(l4.keys()).reduce((a4, u4) => (f4) => react_shim_default.createElement(a4, null, react_shim_default.createElement(u4.Provider, { ...f4, value: l4.get(u4) })), (a4) => react_shim_default.createElement(vr3, { ...a4 })), [l4]);
+    }
+    function fg2(l4) {
+      if (typeof requestAnimationFrame == "function") {
+        let u4 = requestAnimationFrame(l4);
+        return () => cancelAnimationFrame(u4);
+      }
+      let a4 = setTimeout(l4, 16);
+      return () => clearTimeout(a4);
+    }
+    function dd3() {
+      if (!react_shim_default.Activity) throw new Error("its-fine: useActivityBridge requires React 19.2 or later!");
+      let l4 = Ui3(), [a4] = react_shim_default.useState(() => {
+        let u4 = [], f4 = false;
+        yr3(l4, true, (g4) => {
+          var k4, T4;
+          if (g4.elementType === react_shim_default.Activity) {
+            let P4 = ((k4 = g4.child) == null ? void 0 : k4.tag) === 22 ? g4.child.stateNode : null;
+            if (typeof P4?._visibility != "number") throw new Error("its-fine: unsupported React Activity internals!");
+            u4.push(P4);
+          } else g4.tag === 22 && ((T4 = g4.return) == null ? void 0 : T4.elementType) !== react_shim_default.Activity && (f4 = true);
+        });
+        let c4 = "hidden", h4 = /* @__PURE__ */ new Set(), S4, m4 = { mounted: false, connected: false, subscribe(g4) {
+          return h4.add(g4), () => {
+            h4.delete(g4);
+          };
+        }, sync(g4) {
+          m4.mounted && !m4.connected && f4 && u4.length > 0 ? S4 || (S4 = fg2(() => {
+            S4 = void 0, m4.sync(true);
+          })) : (S4?.(), S4 = void 0);
+          let k4 = c4;
+          if (m4.mounted ? m4.connected ? k4 = "visible" : g4 && (k4 = u4.every((T4) => (T4._visibility & 1) !== 0) ? "visible" : "hidden") : k4 = "hidden", c4 !== k4) {
+            c4 = k4;
+            for (let T4 of h4) T4();
+          }
+        }, Bridge({ children: g4 }) {
+          return react_shim_default.createElement(react_shim_default.Activity, { mode: react_shim_default.useSyncExternalStore(m4.subscribe, () => c4, () => "hidden") }, g4);
+        } };
+        return m4;
+      });
+      return react_shim_default.useInsertionEffect(() => (a4.mounted = true, queueMicrotask(() => a4.sync(false)), () => {
+        a4.mounted = false, queueMicrotask(() => a4.sync(false));
+      }), [a4]), react_shim_default.useLayoutEffect(() => (a4.connected = true, a4.sync(false), () => {
+        a4.connected = false, a4.sync(true);
+      }), [a4]), a4.Bridge;
+    }
+    function na3(l4) {
+      let a4 = useRef(l4);
+      return Rt3(() => {
+        a4.current = l4;
+      }, [l4]), a4;
+    }
+    function bg2({ promise: l4, onSettled: a4 }) {
+      return use(l4), Rt3(a4, [a4]), null;
+    }
+    function jd3() {
+      let [l4, a4] = useState(null), u4 = useCallback(() => a4(null), []), f4 = useCallback((h4) => a4((S4) => S4 ?? Promise.resolve(h4).then(() => {
+      }, () => {
+      })), []);
+      return [l4 ? jsx(Suspense, { fallback: null, children: jsx(bg2, { promise: l4, onSettled: u4 }) }) : null, f4];
+    }
+    function Dd3() {
+      let l4 = Ui3(), a4 = fd3(), u4 = vg2();
+      return useMemo(() => ({ children: f4 }) => {
+        let h4 = !!yr3(l4, true, (S4) => S4.type === StrictMode) ? StrictMode : Fragment;
+        return jsx(h4, { children: jsx(u4, { children: jsx(a4, { children: f4 }) }) });
+      }, [l4, a4, u4]);
+    }
+    function Md3({ set: l4 }) {
+      return Rt3(() => (l4(new Promise(() => null)), () => l4(false)), [l4]), null;
+    }
+    function Iu3(l4) {
+      let a4 = l4.root;
+      for (; a4.getState().previousRoot; ) a4 = a4.getState().previousRoot;
+      return a4;
+    }
+    function Lu3(l4) {
+      var a4;
+      let u4 = typeof window < "u" ? (a4 = window.devicePixelRatio) != null ? a4 : 2 : 1;
+      return Array.isArray(l4) ? Math.min(Math.max(l4[0], u4), l4[1]) : l4;
+    }
+    function Sg2(l4) {
+      if (typeof window > "u" || typeof window.matchMedia != "function" || !window.devicePixelRatio) return () => {
+      };
+      let a4, u4 = () => {
+        try {
+          var h4, S4;
+          a4 = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`), typeof ((h4 = a4) == null ? void 0 : h4.addEventListener) == "function" ? a4.addEventListener("change", c4) : (S4 = a4) == null || S4.addListener == null || S4.addListener(c4);
+        } catch {
+          a4 = void 0;
         }
-        s4 = s4.return;
+      }, f4 = () => {
+        var h4, S4;
+        typeof ((h4 = a4) == null ? void 0 : h4.removeEventListener) == "function" ? a4.removeEventListener("change", c4) : (S4 = a4) == null || S4.removeListener == null || S4.removeListener(c4), a4 = void 0;
+      }, c4 = () => {
+        f4(), u4(), l4();
+      };
+      return u4(), f4;
+    }
+    function Yt3(l4) {
+      var a4;
+      return (a4 = l4.__r3f) == null ? void 0 : a4.root.getState();
+    }
+    function Hu3(l4) {
+      let a4 = { nodes: {}, materials: {}, meshes: {} };
+      return l4 && l4.traverse((u4) => {
+        u4.name && (a4.nodes[u4.name] = u4), u4.material && !a4.materials[u4.material.name] && (a4.materials[u4.material.name] = u4.material), u4.isMesh && !a4.meshes[u4.name] && (a4.meshes[u4.name] = u4);
+      }), a4;
+    }
+    function Ud3(l4) {
+      l4.type !== "Scene" && (l4.dispose == null || l4.dispose());
+      for (let a4 in l4) {
+        let u4 = l4[a4];
+        u4?.type !== "Scene" && (u4 == null || u4.dispose == null || u4.dispose());
+      }
+    }
+    function Eu3(l4) {
+      let a4 = {};
+      for (let u4 in l4) Vd3.includes(u4) || (a4[u4] = l4[u4]);
+      return a4;
+    }
+    function Ji3(l4, a4, u4, f4) {
+      let c4 = l4, h4 = c4?.__r3f;
+      return h4 || (h4 = { root: a4, type: u4, parent: null, children: [], props: Eu3(f4), object: c4, eventCount: 0, handlers: {}, previousVisible: void 0, isHidden: false }, c4 && (c4.__r3f = h4)), h4;
+    }
+    function Er3(l4, a4) {
+      if (!a4.includes("-")) return { root: l4, key: a4, target: l4[a4] };
+      if (a4 in l4) return { root: l4, key: a4, target: l4[a4] };
+      let u4 = l4, f4 = a4.split("-");
+      for (let c4 of f4) {
+        if (typeof u4 != "object" || u4 === null) {
+          if (u4 !== void 0) {
+            let h4 = f4.slice(f4.indexOf(c4)).join("-");
+            return { root: u4, key: h4, target: void 0 };
+          }
+          return { root: l4, key: a4, target: void 0 };
+        }
+        a4 = c4, l4 = u4, u4 = u4[a4];
+      }
+      return { root: l4, key: a4, target: u4 };
+    }
+    function Ki3(l4, a4) {
+      if (Te3.str(a4.props.attach)) {
+        if (_d3.test(a4.props.attach)) {
+          let c4 = a4.props.attach.replace(_d3, ""), { root: h4, key: S4 } = Er3(l4.object, c4);
+          Array.isArray(h4[S4]) || (h4[S4] = []);
+        }
+        let { root: u4, key: f4 } = Er3(l4.object, a4.props.attach);
+        a4.previousAttach = u4[f4], u4[f4] = a4.object;
+      } else Te3.fun(a4.props.attach) && (a4.previousAttach = a4.props.attach(l4.object, a4.object));
+    }
+    function Xi3(l4, a4) {
+      if (Te3.str(a4.props.attach)) {
+        let { root: u4, key: f4 } = Er3(l4.object, a4.props.attach), c4 = a4.previousAttach;
+        c4 === void 0 ? delete u4[f4] : u4[f4] = c4;
+      } else a4.previousAttach == null || a4.previousAttach(l4.object, a4.object);
+      delete a4.previousAttach;
+    }
+    function wg2(l4) {
+      let a4 = Ed3.get(l4.constructor);
+      try {
+        a4 || (a4 = new l4.constructor(), Ed3.set(l4.constructor, a4));
+      } catch {
+      }
+      return a4;
+    }
+    function kg2(l4, a4) {
+      let u4 = {};
+      for (let f4 in a4) if (!Nu3.includes(f4) && !Te3.equ(a4[f4], l4.props[f4])) {
+        u4[f4] = a4[f4];
+        for (let c4 in a4) c4.startsWith(`${f4}-`) && (u4[c4] = a4[c4]);
+      }
+      for (let f4 in l4.props) {
+        if (Nu3.includes(f4) || a4.hasOwnProperty(f4)) continue;
+        let { root: c4, key: h4 } = Er3(l4.object, f4);
+        if (c4.constructor && c4.constructor.length === 0) {
+          let S4 = wg2(c4);
+          Te3.und(S4) || (u4[f4] = S4[h4]);
+        } else u4[f4] = 0;
       }
       return u4;
     }
-    function Gs3() {
-      let o4 = Sf2();
-      return useMemo(() => Array.from(o4.keys()).reduce((u4, s4) => (d4) => createElement(u4, null, createElement(s4.Provider, gf2(Us3({}, d4), { value: o4.get(s4) }))), (u4) => createElement(bn3, Us3({}, u4))), [o4]);
+    function xt3(l4, a4) {
+      var u4;
+      let f4 = l4.__r3f, c4 = f4 && Iu3(f4).getState(), h4 = f4?.eventCount;
+      for (let m4 in a4) {
+        let g4 = a4[m4];
+        if (Nu3.includes(m4)) continue;
+        if (f4 && Tg2.test(m4)) {
+          typeof g4 == "function" ? f4.handlers[m4] = g4 : delete f4.handlers[m4], f4.eventCount = Object.keys(f4.handlers).length;
+          continue;
+        }
+        if (g4 === void 0) continue;
+        if (m4 === "visible" && f4 != null && f4.isHidden && f4.previousVisible !== void 0) {
+          f4.previousVisible = g4;
+          continue;
+        }
+        let { root: k4, key: T4, target: P4 } = Er3(l4, m4);
+        if (P4 === void 0 && (typeof k4 != "object" || k4 === null)) throw Error(`R3F: Cannot set "${m4}". Ensure it is an object before setting "${T4}".`);
+        if (P4 instanceof gr && g4 instanceof gr) P4.mask = g4.mask;
+        else if (P4 instanceof Kr && yg2(g4)) P4.set(g4);
+        else if (P4 !== null && typeof P4 == "object" && typeof P4.set == "function" && typeof P4.copy == "function" && g4 != null && g4.constructor && P4.constructor === g4.constructor) P4.copy(g4);
+        else if (P4 !== null && typeof P4 == "object" && typeof P4.set == "function" && Array.isArray(g4)) typeof P4.fromArray == "function" ? P4.fromArray(g4) : P4.set(...g4);
+        else if (P4 !== null && typeof P4 == "object" && typeof P4.set == "function" && typeof g4 == "number") typeof P4.setScalar == "function" ? P4.setScalar(g4) : P4.set(g4);
+        else if (k4 instanceof Xs && T4 === "uniforms" && Te3.obj(g4)) {
+          Te3.obj(k4.uniforms) || (k4.uniforms = {});
+          let L4 = k4.uniforms, x4 = g4;
+          for (let I4 in x4) {
+            let K4 = x4[I4], A4 = L4[I4];
+            A4 ? Object.assign(A4, K4) : L4[I4] = { ...K4 };
+          }
+        } else {
+          var S4;
+          k4[T4] = g4, c4 && !c4.linear && zg2.includes(T4) && (S4 = k4[T4]) != null && S4.isTexture && k4[T4].format === kt && k4[T4].type === Et && (k4[T4].colorSpace = Je);
+        }
+      }
+      if (f4 != null && f4.parent && c4 != null && c4.internal && (u4 = f4.object) != null && u4.isObject3D && h4 !== f4.eventCount) {
+        let m4 = f4.object, g4 = c4.internal.interaction.indexOf(m4);
+        g4 > -1 && c4.internal.interaction.splice(g4, 1), f4.eventCount && m4.raycast !== null && c4.internal.interaction.push(m4);
+      }
+      return f4 && f4.props.attach === void 0 && (f4.object.isBufferGeometry ? f4.props.attach = "geometry" : f4.object.isMaterial && (f4.props.attach = "material")), f4 && Pr3(f4), l4;
     }
-    var Tc3, Au3, Mc3, Lc3, Ic3, Oc3, Fc3, vn3, Dc3, hn3, Bu3, yi3, is3, tl3, ss3, Ci3, pt3, Qc3, Wu3, Wc3, Kt3, Yu3, Ku3, Ju3, gs3, il3, Bi3, Qi3, cs2, fs3, Ni3, ys3, Ss3, ws3, xn3, Zn3, _s3, ds3, Xc3, Sn3, le3, ps3, Yc2, Ns3, Vi3, qc2, rl3, $c3, bc3, ef3, Ii3, Oi3, vs3, qt3, Ui3, Ai3, qn3, Zt3, yn3, nf3, Di3, cf2, ff2, df2, pf2, mf2, Hs3, vf2, hf2, js3, Us3, gf2, As3, Bs3, Bf2, Qs3, Ki3, bn3, rd3, ld3, id3, Ef2, _f2;
-    var init_r3f8 = __esm({
-      "src/folia-adapters/vendor/r3f/r3f8.mjs"() {
-        init_three_esm();
-        init_react_shim();
-        init_react_shim();
-        init_jsx_runtime_shim();
-        init_react_shim();
-        init_three_esm();
-        init_react_shim();
-        init_react_shim();
-        init_jsx_runtime_shim();
-        Tc3 = Object.create;
-        Au3 = Object.defineProperty;
-        Mc3 = Object.getOwnPropertyDescriptor;
-        Lc3 = Object.getOwnPropertyNames;
-        Ic3 = Object.getPrototypeOf;
-        Oc3 = Object.prototype.hasOwnProperty;
-        Fc3 = ((o4) => typeof __require < "u" ? __require : typeof Proxy < "u" ? new Proxy(o4, { get: (u4, s4) => (typeof __require < "u" ? __require : u4)[s4] }) : o4)(function(o4) {
-          if (typeof __require < "u") return __require.apply(this, arguments);
-          throw Error('Dynamic require of "' + o4 + '" is not supported');
+    function Pr3(l4) {
+      var a4;
+      if (!l4.parent) return;
+      l4.props.onUpdate == null || l4.props.onUpdate(l4.object);
+      let u4 = (a4 = l4.root) == null || a4.getState == null ? void 0 : a4.getState();
+      u4 && u4.internal.frames === 0 && u4.invalidate();
+    }
+    function $d3(l4, a4) {
+      l4.manual || (Bd3(l4) ? (l4.left = a4.width / -2, l4.right = a4.width / 2, l4.top = a4.height / 2, l4.bottom = a4.height / -2) : l4.aspect = a4.width / a4.height, l4.updateProjectionMatrix());
+    }
+    function Tr3(l4) {
+      return (l4.eventObject || l4.object).uuid + "/" + l4.index + l4.instanceId;
+    }
+    function Qd3(l4, a4, u4, f4) {
+      let c4 = u4.get(a4);
+      c4 && (u4.delete(a4), u4.size === 0 && (l4.delete(f4), c4.target.releasePointerCapture(f4)));
+    }
+    function _g2(l4, a4, u4) {
+      let { internal: f4 } = l4.getState();
+      for (let c4 = 0; c4 < f4.interaction.length; c4++) f4.interaction[c4] === a4 && (f4.interaction[c4] = u4);
+      for (let c4 = 0; c4 < f4.initialHits.length; c4++) f4.initialHits[c4] === a4 && (f4.initialHits[c4] = u4);
+      f4.hovered.forEach((c4, h4) => {
+        if (c4.eventObject === a4 || c4.object === a4) {
+          f4.hovered.delete(h4);
+          let S4 = { ...c4, eventObject: c4.eventObject === a4 ? u4 : c4.eventObject, object: c4.object === a4 ? u4 : c4.object };
+          f4.hovered.set(Tr3(S4), S4);
+        }
+      }), f4.capturedMap.forEach((c4) => {
+        for (let [h4, S4] of Array.from(c4)) {
+          let { intersection: m4 } = S4;
+          h4 !== a4 && m4.object !== a4 && m4.eventObject !== a4 || (h4 === a4 && c4.delete(h4), c4.set(h4 === a4 ? u4 : h4, { ...S4, intersection: { ...m4, object: m4.object === a4 ? u4 : m4.object, eventObject: m4.eventObject === a4 ? u4 : m4.eventObject } }));
+        }
+      });
+    }
+    function Eg2(l4, a4) {
+      let { internal: u4 } = l4.getState();
+      u4.interaction = u4.interaction.filter((f4) => f4 !== a4), u4.initialHits = u4.initialHits.filter((f4) => f4 !== a4), u4.hovered.forEach((f4, c4) => {
+        (f4.eventObject === a4 || f4.object === a4) && u4.hovered.delete(c4);
+      }), u4.capturedMap.forEach((f4, c4) => {
+        Qd3(u4.capturedMap, a4, f4, c4);
+      });
+    }
+    function Gd3(l4) {
+      function a4(g4) {
+        let { internal: k4 } = l4.getState(), T4 = g4.offsetX - k4.initialClick[0], P4 = g4.offsetY - k4.initialClick[1];
+        return Math.round(Math.sqrt(T4 * T4 + P4 * P4));
+      }
+      function u4(g4) {
+        return g4.filter((k4) => ["Move", "Over", "Enter", "Out", "Leave"].some((T4) => {
+          var P4;
+          return (P4 = k4.__r3f) == null ? void 0 : P4.handlers["onPointer" + T4];
+        }));
+      }
+      function f4(g4, k4) {
+        let T4 = l4.getState(), P4 = /* @__PURE__ */ new Set(), L4 = [], x4 = k4 ? k4(T4.internal.interaction) : T4.internal.interaction;
+        for (let z4 = 0; z4 < x4.length; z4++) {
+          let E4 = Yt3(x4[z4]);
+          E4 && (E4.raycaster.camera = void 0);
+        }
+        T4.previousRoot || T4.events.compute == null || T4.events.compute(g4, T4);
+        function I4(z4) {
+          let E4 = Yt3(z4);
+          if (!E4 || !E4.events.enabled || E4.raycaster.camera === null) return [];
+          if (E4.raycaster.camera === void 0) {
+            var U4;
+            E4.events.compute == null || E4.events.compute(g4, E4, (U4 = E4.previousRoot) == null ? void 0 : U4.getState()), E4.raycaster.camera === void 0 && (E4.raycaster.camera = null);
+          }
+          return E4.raycaster.camera ? E4.raycaster.intersectObject(z4, true) : [];
+        }
+        let K4 = x4.flatMap(I4).sort((z4, E4) => {
+          let U4 = Yt3(z4.object), W5 = Yt3(E4.object);
+          return !U4 || !W5 ? z4.distance - E4.distance : W5.events.priority - U4.events.priority || z4.distance - E4.distance;
+        }).filter((z4) => {
+          let E4 = Tr3(z4);
+          return P4.has(E4) ? false : (P4.add(E4), true);
         });
-        vn3 = (o4, u4) => () => {
-          try {
-            return u4 || o4((u4 = { exports: {} }).exports, u4), u4.exports;
-          } catch (s4) {
-            throw u4 = 0, s4;
+        T4.events.filter && (K4 = T4.events.filter(K4, T4));
+        for (let z4 of K4) {
+          let E4 = z4.object;
+          for (; E4; ) {
+            var A4;
+            (A4 = E4.__r3f) != null && A4.eventCount && L4.push({ ...z4, eventObject: E4 }), E4 = E4.parent;
           }
-        };
-        Dc3 = (o4, u4, s4, d4) => {
-          if (u4 && typeof u4 == "object" || typeof u4 == "function") for (let v5 of Lc3(u4)) !Oc3.call(o4, v5) && v5 !== s4 && Au3(o4, v5, { get: () => u4[v5], enumerable: !(d4 = Mc3(u4, v5)) || d4.enumerable });
-          return o4;
-        };
-        hn3 = (o4, u4, s4) => (s4 = o4 != null ? Tc3(Ic3(o4)) : {}, Dc3(u4 || !o4 || !o4.__esModule ? Au3(s4, "default", { value: o4, enumerable: true }) : s4, o4));
-        Bu3 = vn3((Yt3) => {
-          "use strict";
-          Yt3.ConcurrentRoot = 1;
-          Yt3.ContinuousEventPriority = 4;
-          Yt3.DefaultEventPriority = 16;
-          Yt3.DiscreteEventPriority = 1;
-          Yt3.IdleEventPriority = 536870912;
-          Yt3.LegacyRoot = 0;
-        });
-        yi3 = vn3((Rf2, Qu3) => {
-          "use strict";
-          Qu3.exports = Bu3();
-        });
-        is3 = vn3((re3) => {
-          "use strict";
-          function _i3(o4, u4) {
-            var s4 = o4.length;
-            o4.push(u4);
-            e: for (; 0 < s4; ) {
-              var d4 = s4 - 1 >>> 1, v5 = o4[d4];
-              if (0 < Zr3(v5, u4)) o4[d4] = u4, o4[s4] = v5, s4 = d4;
-              else break e;
-            }
-          }
-          function lt3(o4) {
-            return o4.length === 0 ? null : o4[0];
-          }
-          function $r3(o4) {
-            if (o4.length === 0) return null;
-            var u4 = o4[0], s4 = o4.pop();
-            if (s4 !== u4) {
-              o4[0] = s4;
-              e: for (var d4 = 0, v5 = o4.length, E4 = v5 >>> 1; d4 < E4; ) {
-                var m4 = 2 * (d4 + 1) - 1, _4 = o4[m4], R4 = m4 + 1, C4 = o4[R4];
-                if (0 > Zr3(_4, s4)) R4 < v5 && 0 > Zr3(C4, _4) ? (o4[d4] = C4, o4[R4] = s4, d4 = R4) : (o4[d4] = _4, o4[m4] = s4, d4 = m4);
-                else if (R4 < v5 && 0 > Zr3(C4, s4)) o4[d4] = C4, o4[R4] = s4, d4 = R4;
-                else break e;
+        }
+        if ("pointerId" in g4 && T4.internal.capturedMap.has(g4.pointerId)) for (let z4 of T4.internal.capturedMap.get(g4.pointerId).values()) P4.has(Tr3(z4.intersection)) || L4.push(z4.intersection);
+        return L4;
+      }
+      function c4(g4, k4, T4, P4) {
+        if (g4.length) {
+          let L4 = { stopped: false };
+          for (let x4 of g4) {
+            let I4 = Yt3(x4.object);
+            if (I4 || x4.object.traverseAncestors((K4) => {
+              let A4 = Yt3(K4);
+              if (A4) return I4 = A4, false;
+            }), I4) {
+              let { raycaster: K4, pointer: A4, camera: z4, internal: E4 } = I4, U4 = new Ci(A4.x, A4.y, 0).unproject(z4), W5 = (Y4) => {
+                var F4, re3;
+                return (F4 = (re3 = E4.capturedMap.get(Y4)) == null ? void 0 : re3.has(x4.eventObject)) != null ? F4 : false;
+              }, X4 = (Y4) => {
+                let F4 = { intersection: x4, target: k4.target };
+                E4.capturedMap.has(Y4) ? E4.capturedMap.get(Y4).set(x4.eventObject, F4) : E4.capturedMap.set(Y4, /* @__PURE__ */ new Map([[x4.eventObject, F4]])), k4.target.setPointerCapture(Y4);
+              }, Z4 = (Y4) => {
+                let F4 = E4.capturedMap.get(Y4);
+                F4 && Qd3(E4.capturedMap, x4.eventObject, F4, Y4);
+              }, se3 = {};
+              for (let Y4 in k4) {
+                let F4 = k4[Y4];
+                typeof F4 != "function" && (se3[Y4] = F4);
               }
-            }
-            return u4;
-          }
-          function Zr3(o4, u4) {
-            var s4 = o4.sortIndex - u4.sortIndex;
-            return s4 !== 0 ? s4 : o4.id - u4.id;
-          }
-          typeof performance == "object" && typeof performance.now == "function" ? (Zu3 = performance, re3.unstable_now = function() {
-            return Zu3.now();
-          }) : (Si3 = Date, qu3 = Si3.now(), re3.unstable_now = function() {
-            return Si3.now() - qu3;
-          });
-          var Zu3, Si3, qu3, dt3 = [], Dt3 = [], Vc2 = 1, $e3 = null, Ne3 = 3, br3 = false, Jt3 = false, Kn3 = false, es3 = typeof setTimeout == "function" ? setTimeout : null, ts3 = typeof clearTimeout == "function" ? clearTimeout : null, $u3 = typeof setImmediate < "u" ? setImmediate : null;
-          typeof navigator < "u" && navigator.scheduling !== void 0 && navigator.scheduling.isInputPending !== void 0 && navigator.scheduling.isInputPending.bind(navigator.scheduling);
-          function xi3(o4) {
-            for (var u4 = lt3(Dt3); u4 !== null; ) {
-              if (u4.callback === null) $r3(Dt3);
-              else if (u4.startTime <= o4) $r3(Dt3), u4.sortIndex = u4.expirationTime, _i3(dt3, u4);
-              else break;
-              u4 = lt3(Dt3);
+              let ke3 = { ...x4, ...se3, pointer: A4, intersections: g4, stopped: L4.stopped, delta: T4, unprojectedPoint: U4, ray: K4.ray, camera: z4, stopPropagation() {
+                let Y4 = "pointerId" in k4 && E4.capturedMap.get(k4.pointerId);
+                if ((!Y4 || Y4.has(x4.eventObject)) && (ke3.stopped = L4.stopped = true, E4.hovered.size && Array.from(E4.hovered.values()).find((F4) => F4.eventObject === x4.eventObject))) {
+                  let F4 = g4.slice(0, g4.indexOf(x4));
+                  h4([...F4, x4]);
+                }
+              }, target: { hasPointerCapture: W5, setPointerCapture: X4, releasePointerCapture: Z4 }, currentTarget: { hasPointerCapture: W5, setPointerCapture: X4, releasePointerCapture: Z4 }, nativeEvent: k4 };
+              if (P4(ke3), L4.stopped === true) break;
             }
           }
-          function Pi3(o4) {
-            if (Kn3 = false, xi3(o4), !Jt3) if (lt3(dt3) !== null) Jt3 = true, ki3(Ri3);
-            else {
-              var u4 = lt3(Dt3);
-              u4 !== null && zi3(Pi3, u4.startTime - o4);
-            }
+        }
+        return g4;
+      }
+      function h4(g4) {
+        let { internal: k4 } = l4.getState();
+        for (let T4 of k4.hovered.values()) if (!g4.length || !g4.find((P4) => P4.object === T4.object && P4.index === T4.index && P4.instanceId === T4.instanceId)) {
+          let L4 = T4.eventObject.__r3f;
+          if (k4.hovered.delete(Tr3(T4)), L4 != null && L4.eventCount) {
+            let x4 = L4.handlers, I4 = { ...T4, intersections: g4 };
+            x4.onPointerOut == null || x4.onPointerOut(I4), x4.onPointerLeave == null || x4.onPointerLeave(I4);
           }
-          function Ri3(o4, u4) {
-            Jt3 = false, Kn3 && (Kn3 = false, ts3(Jn3), Jn3 = -1), br3 = true;
-            var s4 = Ne3;
-            try {
-              for (xi3(u4), $e3 = lt3(dt3); $e3 !== null && (!($e3.expirationTime > u4) || o4 && !ls3()); ) {
-                var d4 = $e3.callback;
-                if (typeof d4 == "function") {
-                  $e3.callback = null, Ne3 = $e3.priorityLevel;
-                  var v5 = d4($e3.expirationTime <= u4);
-                  u4 = re3.unstable_now(), typeof v5 == "function" ? $e3.callback = v5 : $e3 === lt3(dt3) && $r3(dt3), xi3(u4);
-                } else $r3(dt3);
-                $e3 = lt3(dt3);
-              }
-              if ($e3 !== null) var E4 = true;
-              else {
-                var m4 = lt3(Dt3);
-                m4 !== null && zi3(Pi3, m4.startTime - u4), E4 = false;
-              }
-              return E4;
-            } finally {
-              $e3 = null, Ne3 = s4, br3 = false;
-            }
-          }
-          var el3 = false, qr3 = null, Jn3 = -1, ns3 = 5, rs3 = -1;
-          function ls3() {
-            return !(re3.unstable_now() - rs3 < ns3);
-          }
-          function wi3() {
-            if (qr3 !== null) {
-              var o4 = re3.unstable_now();
-              rs3 = o4;
-              var u4 = true;
-              try {
-                u4 = qr3(true, o4);
-              } finally {
-                u4 ? Yn3() : (el3 = false, qr3 = null);
-              }
-            } else el3 = false;
-          }
-          var Yn3;
-          typeof $u3 == "function" ? Yn3 = function() {
-            $u3(wi3);
-          } : typeof MessageChannel < "u" ? (Ei3 = new MessageChannel(), bu3 = Ei3.port2, Ei3.port1.onmessage = wi3, Yn3 = function() {
-            bu3.postMessage(null);
-          }) : Yn3 = function() {
-            es3(wi3, 0);
-          };
-          var Ei3, bu3;
-          function ki3(o4) {
-            qr3 = o4, el3 || (el3 = true, Yn3());
-          }
-          function zi3(o4, u4) {
-            Jn3 = es3(function() {
-              o4(re3.unstable_now());
-            }, u4);
-          }
-          re3.unstable_IdlePriority = 5;
-          re3.unstable_ImmediatePriority = 1;
-          re3.unstable_LowPriority = 4;
-          re3.unstable_NormalPriority = 3;
-          re3.unstable_Profiling = null;
-          re3.unstable_UserBlockingPriority = 2;
-          re3.unstable_cancelCallback = function(o4) {
-            o4.callback = null;
-          };
-          re3.unstable_continueExecution = function() {
-            Jt3 || br3 || (Jt3 = true, ki3(Ri3));
-          };
-          re3.unstable_forceFrameRate = function(o4) {
-            0 > o4 || 125 < o4 ? console.error("forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported") : ns3 = 0 < o4 ? Math.floor(1e3 / o4) : 5;
-          };
-          re3.unstable_getCurrentPriorityLevel = function() {
-            return Ne3;
-          };
-          re3.unstable_getFirstCallbackNode = function() {
-            return lt3(dt3);
-          };
-          re3.unstable_next = function(o4) {
-            switch (Ne3) {
-              case 1:
-              case 2:
-              case 3:
-                var u4 = 3;
-                break;
-              default:
-                u4 = Ne3;
-            }
-            var s4 = Ne3;
-            Ne3 = u4;
-            try {
-              return o4();
-            } finally {
-              Ne3 = s4;
-            }
-          };
-          re3.unstable_pauseExecution = function() {
-          };
-          re3.unstable_requestPaint = function() {
-          };
-          re3.unstable_runWithPriority = function(o4, u4) {
-            switch (o4) {
-              case 1:
-              case 2:
-              case 3:
-              case 4:
-              case 5:
-                break;
-              default:
-                o4 = 3;
-            }
-            var s4 = Ne3;
-            Ne3 = o4;
-            try {
-              return u4();
-            } finally {
-              Ne3 = s4;
-            }
-          };
-          re3.unstable_scheduleCallback = function(o4, u4, s4) {
-            var d4 = re3.unstable_now();
-            switch (typeof s4 == "object" && s4 !== null ? (s4 = s4.delay, s4 = typeof s4 == "number" && 0 < s4 ? d4 + s4 : d4) : s4 = d4, o4) {
-              case 1:
-                var v5 = -1;
-                break;
-              case 2:
-                v5 = 250;
-                break;
-              case 5:
-                v5 = 1073741823;
-                break;
-              case 4:
-                v5 = 1e4;
-                break;
-              default:
-                v5 = 5e3;
-            }
-            return v5 = s4 + v5, o4 = { id: Vc2++, callback: u4, priorityLevel: o4, startTime: s4, expirationTime: v5, sortIndex: -1 }, s4 > d4 ? (o4.sortIndex = s4, _i3(Dt3, o4), lt3(dt3) === null && o4 === lt3(Dt3) && (Kn3 ? (ts3(Jn3), Jn3 = -1) : Kn3 = true, zi3(Pi3, s4 - d4))) : (o4.sortIndex = v5, _i3(dt3, o4), Jt3 || br3 || (Jt3 = true, ki3(Ri3))), o4;
-          };
-          re3.unstable_shouldYield = ls3;
-          re3.unstable_wrapCallback = function(o4) {
-            var u4 = Ne3;
-            return function() {
-              var s4 = Ne3;
-              Ne3 = u4;
-              try {
-                return o4.apply(this, arguments);
-              } finally {
-                Ne3 = s4;
-              }
+        }
+      }
+      function S4(g4, k4) {
+        for (let T4 = 0; T4 < k4.length; T4++) {
+          let P4 = k4[T4].__r3f;
+          P4 == null || P4.handlers.onPointerMissed == null || P4.handlers.onPointerMissed(g4);
+        }
+      }
+      function m4(g4) {
+        switch (g4) {
+          case "onPointerLeave":
+          case "onPointerCancel":
+            return () => h4([]);
+          case "onLostPointerCapture":
+            return (k4) => {
+              let { internal: T4 } = l4.getState();
+              "pointerId" in k4 && T4.capturedMap.has(k4.pointerId) && requestAnimationFrame(() => {
+                T4.capturedMap.has(k4.pointerId) && (T4.capturedMap.delete(k4.pointerId), h4([]));
+              });
             };
-          };
-        });
-        tl3 = vn3((Tf2, os3) => {
-          "use strict";
-          os3.exports = is3();
-        });
-        ss3 = vn3((Mf2, us2) => {
-          us2.exports = function(u4) {
-            var s4 = {}, d4 = Fc3("react"), v5 = tl3(), E4 = Object.assign;
-            function m4(e4) {
-              for (var t4 = "https://reactjs.org/docs/error-decoder.html?invariant=" + e4, n4 = 1; n4 < arguments.length; n4++) t4 += "&args[]=" + encodeURIComponent(arguments[n4]);
-              return "Minified React error #" + e4 + "; visit " + t4 + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
-            }
-            var _4 = d4.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED, R4 = /* @__PURE__ */ Symbol.for("react.element"), C4 = /* @__PURE__ */ Symbol.for("react.portal"), c4 = /* @__PURE__ */ Symbol.for("react.fragment"), h4 = /* @__PURE__ */ Symbol.for("react.strict_mode"), z4 = /* @__PURE__ */ Symbol.for("react.profiler"), x4 = /* @__PURE__ */ Symbol.for("react.provider"), k4 = /* @__PURE__ */ Symbol.for("react.context"), j4 = /* @__PURE__ */ Symbol.for("react.forward_ref"), L4 = /* @__PURE__ */ Symbol.for("react.suspense"), w4 = /* @__PURE__ */ Symbol.for("react.suspense_list"), P4 = /* @__PURE__ */ Symbol.for("react.memo"), T4 = /* @__PURE__ */ Symbol.for("react.lazy"), A4 = /* @__PURE__ */ Symbol.for("react.offscreen"), G4 = Symbol.iterator;
-            function V4(e4) {
-              return e4 === null || typeof e4 != "object" ? null : (e4 = G4 && e4[G4] || e4["@@iterator"], typeof e4 == "function" ? e4 : null);
-            }
-            function $4(e4) {
-              if (e4 == null) return null;
-              if (typeof e4 == "function") return e4.displayName || e4.name || null;
-              if (typeof e4 == "string") return e4;
-              switch (e4) {
-                case c4:
-                  return "Fragment";
-                case C4:
-                  return "Portal";
-                case z4:
-                  return "Profiler";
-                case h4:
-                  return "StrictMode";
-                case L4:
-                  return "Suspense";
-                case w4:
-                  return "SuspenseList";
+        }
+        return function(T4) {
+          let { onPointerMissed: P4, internal: L4 } = l4.getState();
+          L4.lastEvent.current = T4;
+          let x4 = g4 === "onPointerMove", I4 = g4 === "onClick" || g4 === "onContextMenu" || g4 === "onDoubleClick", A4 = f4(T4, x4 ? u4 : void 0), z4 = I4 ? a4(T4) : 0;
+          g4 === "onPointerDown" && (L4.initialClick = [T4.offsetX, T4.offsetY], L4.initialHits = A4.map((U4) => U4.eventObject)), I4 && !A4.length && z4 <= 2 && (S4(T4, L4.interaction), P4 && P4(T4)), x4 && h4(A4);
+          function E4(U4) {
+            let W5 = U4.eventObject, X4 = W5.__r3f;
+            if (!(X4 != null && X4.eventCount)) return;
+            let Z4 = X4.handlers;
+            if (x4) {
+              if (Z4.onPointerOver || Z4.onPointerEnter || Z4.onPointerOut || Z4.onPointerLeave) {
+                let se3 = Tr3(U4), ke3 = L4.hovered.get(se3);
+                ke3 ? ke3.stopped && U4.stopPropagation() : (L4.hovered.set(se3, U4), Z4.onPointerOver == null || Z4.onPointerOver(U4), Z4.onPointerEnter == null || Z4.onPointerEnter(U4));
               }
-              if (typeof e4 == "object") switch (e4.$$typeof) {
-                case k4:
-                  return (e4.displayName || "Context") + ".Consumer";
-                case x4:
-                  return (e4._context.displayName || "Context") + ".Provider";
-                case j4:
-                  var t4 = e4.render;
-                  return e4 = e4.displayName, e4 || (e4 = t4.displayName || t4.name || "", e4 = e4 !== "" ? "ForwardRef(" + e4 + ")" : "ForwardRef"), e4;
-                case P4:
-                  return t4 = e4.displayName || null, t4 !== null ? t4 : $4(e4.type) || "Memo";
-                case T4:
-                  t4 = e4._payload, e4 = e4._init;
-                  try {
-                    return $4(e4(t4));
-                  } catch {
-                  }
-              }
-              return null;
-            }
-            function oe3(e4) {
-              var t4 = e4.type;
-              switch (e4.tag) {
-                case 24:
-                  return "Cache";
-                case 9:
-                  return (t4.displayName || "Context") + ".Consumer";
-                case 10:
-                  return (t4._context.displayName || "Context") + ".Provider";
-                case 18:
-                  return "DehydratedFragment";
-                case 11:
-                  return e4 = t4.render, e4 = e4.displayName || e4.name || "", t4.displayName || (e4 !== "" ? "ForwardRef(" + e4 + ")" : "ForwardRef");
-                case 7:
-                  return "Fragment";
-                case 5:
-                  return t4;
-                case 4:
-                  return "Portal";
-                case 3:
-                  return "Root";
-                case 6:
-                  return "Text";
-                case 16:
-                  return $4(t4);
-                case 8:
-                  return t4 === h4 ? "StrictMode" : "Mode";
-                case 22:
-                  return "Offscreen";
-                case 12:
-                  return "Profiler";
-                case 21:
-                  return "Scope";
-                case 13:
-                  return "Suspense";
-                case 19:
-                  return "SuspenseList";
-                case 25:
-                  return "TracingMarker";
-                case 1:
-                case 0:
-                case 17:
-                case 2:
-                case 14:
-                case 15:
-                  if (typeof t4 == "function") return t4.displayName || t4.name || null;
-                  if (typeof t4 == "string") return t4;
-              }
-              return null;
-            }
-            function b4(e4) {
-              var t4 = e4, n4 = e4;
-              if (e4.alternate) for (; t4.return; ) t4 = t4.return;
-              else {
-                e4 = t4;
-                do
-                  t4 = e4, (t4.flags & 4098) !== 0 && (n4 = t4.return), e4 = t4.return;
-                while (e4);
-              }
-              return t4.tag === 3 ? n4 : null;
-            }
-            function K4(e4) {
-              if (b4(e4) !== e4) throw Error(m4(188));
-            }
-            function F4(e4) {
-              var t4 = e4.alternate;
-              if (!t4) {
-                if (t4 = b4(e4), t4 === null) throw Error(m4(188));
-                return t4 !== e4 ? null : e4;
-              }
-              for (var n4 = e4, r4 = t4; ; ) {
-                var l4 = n4.return;
-                if (l4 === null) break;
-                var i4 = l4.alternate;
-                if (i4 === null) {
-                  if (r4 = l4.return, r4 !== null) {
-                    n4 = r4;
-                    continue;
-                  }
-                  break;
-                }
-                if (l4.child === i4.child) {
-                  for (i4 = l4.child; i4; ) {
-                    if (i4 === n4) return K4(l4), e4;
-                    if (i4 === r4) return K4(l4), t4;
-                    i4 = i4.sibling;
-                  }
-                  throw Error(m4(188));
-                }
-                if (n4.return !== r4.return) n4 = l4, r4 = i4;
-                else {
-                  for (var a4 = false, f4 = l4.child; f4; ) {
-                    if (f4 === n4) {
-                      a4 = true, n4 = l4, r4 = i4;
-                      break;
-                    }
-                    if (f4 === r4) {
-                      a4 = true, r4 = l4, n4 = i4;
-                      break;
-                    }
-                    f4 = f4.sibling;
-                  }
-                  if (!a4) {
-                    for (f4 = i4.child; f4; ) {
-                      if (f4 === n4) {
-                        a4 = true, n4 = i4, r4 = l4;
-                        break;
-                      }
-                      if (f4 === r4) {
-                        a4 = true, r4 = i4, n4 = l4;
-                        break;
-                      }
-                      f4 = f4.sibling;
-                    }
-                    if (!a4) throw Error(m4(189));
-                  }
-                }
-                if (n4.alternate !== r4) throw Error(m4(190));
-              }
-              if (n4.tag !== 3) throw Error(m4(188));
-              return n4.stateNode.current === n4 ? e4 : t4;
-            }
-            function ee3(e4) {
-              return e4 = F4(e4), e4 !== null ? Le2(e4) : null;
-            }
-            function Le2(e4) {
-              if (e4.tag === 5 || e4.tag === 6) return e4;
-              for (e4 = e4.child; e4 !== null; ) {
-                var t4 = Le2(e4);
-                if (t4 !== null) return t4;
-                e4 = e4.sibling;
-              }
-              return null;
-            }
-            function Pt3(e4) {
-              if (e4.tag === 5 || e4.tag === 6) return e4;
-              for (e4 = e4.child; e4 !== null; ) {
-                if (e4.tag !== 4) {
-                  var t4 = Pt3(e4);
-                  if (t4 !== null) return t4;
-                }
-                e4 = e4.sibling;
-              }
-              return null;
-            }
-            var mt2 = Array.isArray, vt3 = u4.getPublicInstance, $t3 = u4.getRootHostContext, We3 = u4.getChildHostContext, ht2 = u4.prepareForCommit, de3 = u4.resetAfterCommit, ue3 = u4.createInstance, be3 = u4.appendInitialChild, se3 = u4.finalizeInitialChildren, bt3 = u4.prepareUpdate, Rt3 = u4.shouldSetTextContent, Ji3 = u4.createTextInstance, Zi3 = u4.scheduleTimeout, Xs3 = u4.cancelTimeout, sl3 = u4.noTimeout, er3 = u4.isPrimaryRenderer, et2 = u4.supportsMutation, tr3 = u4.supportsPersistence, je3 = u4.supportsHydration, Ys3 = u4.getInstanceFromNode, Ks3 = u4.preparePortalMount, Js3 = u4.getCurrentEventPriority, Zs3 = u4.detachDeletedInstance, qs3 = u4.supportsMicrotasks, $s3 = u4.scheduleMicrotask, Pn3 = u4.supportsTestSelectors, bs3 = u4.findFiberRoot, ea3 = u4.getBoundingRect, ta3 = u4.getTextContent, Rn3 = u4.isHiddenSubtree, na3 = u4.matchAccessibilityRole, ra3 = u4.setFocusIfFocusable, la3 = u4.setupIntersectionObserver, ia3 = u4.appendChild, oa3 = u4.appendChildToContainer, ua3 = u4.commitTextUpdate, sa3 = u4.commitMount, aa3 = u4.commitUpdate, ca3 = u4.insertBefore, fa3 = u4.insertInContainerBefore, da3 = u4.removeChild, pa3 = u4.removeChildFromContainer, qi3 = u4.resetTextContent, ma3 = u4.hideInstance, va3 = u4.hideTextInstance, ha3 = u4.unhideInstance, ga3 = u4.unhideTextInstance, ya3 = u4.clearContainer, Sa3 = u4.cloneInstance, $i3 = u4.createContainerChildSet, bi3 = u4.appendChildToContainerChildSet, wa3 = u4.finalizeContainerChildren, eo3 = u4.replaceContainerChildren, to3 = u4.cloneHiddenInstance, no3 = u4.cloneHiddenTextInstance, Ea3 = u4.canHydrateInstance, _a3 = u4.canHydrateTextInstance, xa3 = u4.canHydrateSuspenseInstance, ro3 = u4.isSuspenseInstancePending, al3 = u4.isSuspenseInstanceFallback, Pa3 = u4.registerSuspenseInstanceRetry, kn3 = u4.getNextHydratableSibling, Ra3 = u4.getFirstHydratableChild, ka3 = u4.getFirstHydratableChildWithinContainer, za3 = u4.getFirstHydratableChildWithinSuspenseInstance, Ca3 = u4.hydrateInstance, Na3 = u4.hydrateTextInstance, Ta3 = u4.hydrateSuspenseInstance, Ma3 = u4.getNextHydratableInstanceAfterSuspenseInstance, lo3 = u4.commitHydratedContainer, La3 = u4.commitHydratedSuspenseInstance, Ia3 = u4.clearSuspenseBoundary, Oa3 = u4.clearSuspenseBoundaryFromContainer, Fa3 = u4.shouldDeleteUnhydratedTailInstances, Da3 = u4.didNotMatchHydratedContainerTextInstance, Ha3 = u4.didNotMatchHydratedTextInstance, cl3;
-            function zn3(e4) {
-              if (cl3 === void 0) try {
-                throw Error();
-              } catch (n4) {
-                var t4 = n4.stack.trim().match(/\n( *(at )?)/);
-                cl3 = t4 && t4[1] || "";
-              }
-              return `
-  ` + cl3 + e4;
-            }
-            var fl3 = false;
-            function dl3(e4, t4) {
-              if (!e4 || fl3) return "";
-              fl3 = true;
-              var n4 = Error.prepareStackTrace;
-              Error.prepareStackTrace = void 0;
-              try {
-                if (t4) if (t4 = function() {
-                  throw Error();
-                }, Object.defineProperty(t4.prototype, "props", { set: function() {
-                  throw Error();
-                } }), typeof Reflect == "object" && Reflect.construct) {
-                  try {
-                    Reflect.construct(t4, []);
-                  } catch (N4) {
-                    var r4 = N4;
-                  }
-                  Reflect.construct(e4, [], t4);
-                } else {
-                  try {
-                    t4.call();
-                  } catch (N4) {
-                    r4 = N4;
-                  }
-                  e4.call(t4.prototype);
-                }
-                else {
-                  try {
-                    throw Error();
-                  } catch (N4) {
-                    r4 = N4;
-                  }
-                  e4();
-                }
-              } catch (N4) {
-                if (N4 && r4 && typeof N4.stack == "string") {
-                  for (var l4 = N4.stack.split(`
-  `), i4 = r4.stack.split(`
-  `), a4 = l4.length - 1, f4 = i4.length - 1; 1 <= a4 && 0 <= f4 && l4[a4] !== i4[f4]; ) f4--;
-                  for (; 1 <= a4 && 0 <= f4; a4--, f4--) if (l4[a4] !== i4[f4]) {
-                    if (a4 !== 1 || f4 !== 1) do
-                      if (a4--, f4--, 0 > f4 || l4[a4] !== i4[f4]) {
-                        var S4 = `
-  ` + l4[a4].replace(" at new ", " at ");
-                        return e4.displayName && S4.includes("<anonymous>") && (S4 = S4.replace("<anonymous>", e4.displayName)), S4;
-                      }
-                    while (1 <= a4 && 0 <= f4);
-                    break;
-                  }
-                }
-              } finally {
-                fl3 = false, Error.prepareStackTrace = n4;
-              }
-              return (e4 = e4 ? e4.displayName || e4.name : "") ? zn3(e4) : "";
-            }
-            var ja3 = Object.prototype.hasOwnProperty, pl3 = [], en3 = -1;
-            function kt3(e4) {
-              return { current: e4 };
-            }
-            function ie3(e4) {
-              0 > en3 || (e4.current = pl3[en3], pl3[en3] = null, en3--);
-            }
-            function ne3(e4, t4) {
-              en3++, pl3[en3] = e4.current, e4.current = t4;
-            }
-            var zt3 = {}, Pe3 = kt3(zt3), Ie3 = kt3(false), Ht3 = zt3;
-            function tn3(e4, t4) {
-              var n4 = e4.type.contextTypes;
-              if (!n4) return zt3;
-              var r4 = e4.stateNode;
-              if (r4 && r4.__reactInternalMemoizedUnmaskedChildContext === t4) return r4.__reactInternalMemoizedMaskedChildContext;
-              var l4 = {}, i4;
-              for (i4 in n4) l4[i4] = t4[i4];
-              return r4 && (e4 = e4.stateNode, e4.__reactInternalMemoizedUnmaskedChildContext = t4, e4.__reactInternalMemoizedMaskedChildContext = l4), l4;
-            }
-            function Oe2(e4) {
-              return e4 = e4.childContextTypes, e4 != null;
-            }
-            function nr3() {
-              ie3(Ie3), ie3(Pe3);
-            }
-            function io3(e4, t4, n4) {
-              if (Pe3.current !== zt3) throw Error(m4(168));
-              ne3(Pe3, t4), ne3(Ie3, n4);
-            }
-            function oo3(e4, t4, n4) {
-              var r4 = e4.stateNode;
-              if (t4 = t4.childContextTypes, typeof r4.getChildContext != "function") return n4;
-              r4 = r4.getChildContext();
-              for (var l4 in r4) if (!(l4 in t4)) throw Error(m4(108, oe3(e4) || "Unknown", l4));
-              return E4({}, n4, r4);
-            }
-            function rr3(e4) {
-              return e4 = (e4 = e4.stateNode) && e4.__reactInternalMemoizedMergedChildContext || zt3, Ht3 = Pe3.current, ne3(Pe3, e4), ne3(Ie3, Ie3.current), true;
-            }
-            function uo3(e4, t4, n4) {
-              var r4 = e4.stateNode;
-              if (!r4) throw Error(m4(169));
-              n4 ? (e4 = oo3(e4, t4, Ht3), r4.__reactInternalMemoizedMergedChildContext = e4, ie3(Ie3), ie3(Pe3), ne3(Pe3, e4)) : ie3(Ie3), ne3(Ie3, n4);
-            }
-            var tt3 = Math.clz32 ? Math.clz32 : Ba3, Ua3 = Math.log, Aa3 = Math.LN2;
-            function Ba3(e4) {
-              return e4 >>>= 0, e4 === 0 ? 32 : 31 - (Ua3(e4) / Aa3 | 0) | 0;
-            }
-            var lr3 = 64, ir3 = 4194304;
-            function Cn3(e4) {
-              switch (e4 & -e4) {
-                case 1:
-                  return 1;
-                case 2:
-                  return 2;
-                case 4:
-                  return 4;
-                case 8:
-                  return 8;
-                case 16:
-                  return 16;
-                case 32:
-                  return 32;
-                case 64:
-                case 128:
-                case 256:
-                case 512:
-                case 1024:
-                case 2048:
-                case 4096:
-                case 8192:
-                case 16384:
-                case 32768:
-                case 65536:
-                case 131072:
-                case 262144:
-                case 524288:
-                case 1048576:
-                case 2097152:
-                  return e4 & 4194240;
-                case 4194304:
-                case 8388608:
-                case 16777216:
-                case 33554432:
-                case 67108864:
-                  return e4 & 130023424;
-                case 134217728:
-                  return 134217728;
-                case 268435456:
-                  return 268435456;
-                case 536870912:
-                  return 536870912;
-                case 1073741824:
-                  return 1073741824;
-                default:
-                  return e4;
-              }
-            }
-            function or3(e4, t4) {
-              var n4 = e4.pendingLanes;
-              if (n4 === 0) return 0;
-              var r4 = 0, l4 = e4.suspendedLanes, i4 = e4.pingedLanes, a4 = n4 & 268435455;
-              if (a4 !== 0) {
-                var f4 = a4 & ~l4;
-                f4 !== 0 ? r4 = Cn3(f4) : (i4 &= a4, i4 !== 0 && (r4 = Cn3(i4)));
-              } else a4 = n4 & ~l4, a4 !== 0 ? r4 = Cn3(a4) : i4 !== 0 && (r4 = Cn3(i4));
-              if (r4 === 0) return 0;
-              if (t4 !== 0 && t4 !== r4 && (t4 & l4) === 0 && (l4 = r4 & -r4, i4 = t4 & -t4, l4 >= i4 || l4 === 16 && (i4 & 4194240) !== 0)) return t4;
-              if ((r4 & 4) !== 0 && (r4 |= n4 & 16), t4 = e4.entangledLanes, t4 !== 0) for (e4 = e4.entanglements, t4 &= r4; 0 < t4; ) n4 = 31 - tt3(t4), l4 = 1 << n4, r4 |= e4[n4], t4 &= ~l4;
-              return r4;
-            }
-            function Qa3(e4, t4) {
-              switch (e4) {
-                case 1:
-                case 2:
-                case 4:
-                  return t4 + 250;
-                case 8:
-                case 16:
-                case 32:
-                case 64:
-                case 128:
-                case 256:
-                case 512:
-                case 1024:
-                case 2048:
-                case 4096:
-                case 8192:
-                case 16384:
-                case 32768:
-                case 65536:
-                case 131072:
-                case 262144:
-                case 524288:
-                case 1048576:
-                case 2097152:
-                  return t4 + 5e3;
-                case 4194304:
-                case 8388608:
-                case 16777216:
-                case 33554432:
-                case 67108864:
-                  return -1;
-                case 134217728:
-                case 268435456:
-                case 536870912:
-                case 1073741824:
-                  return -1;
-                default:
-                  return -1;
-              }
-            }
-            function Wa3(e4, t4) {
-              for (var n4 = e4.suspendedLanes, r4 = e4.pingedLanes, l4 = e4.expirationTimes, i4 = e4.pendingLanes; 0 < i4; ) {
-                var a4 = 31 - tt3(i4), f4 = 1 << a4, S4 = l4[a4];
-                S4 === -1 ? ((f4 & n4) === 0 || (f4 & r4) !== 0) && (l4[a4] = Qa3(f4, t4)) : S4 <= t4 && (e4.expiredLanes |= f4), i4 &= ~f4;
-              }
-            }
-            function ml3(e4) {
-              return e4 = e4.pendingLanes & -1073741825, e4 !== 0 ? e4 : e4 & 1073741824 ? 1073741824 : 0;
-            }
-            function vl3(e4) {
-              for (var t4 = [], n4 = 0; 31 > n4; n4++) t4.push(e4);
-              return t4;
-            }
-            function Nn3(e4, t4, n4) {
-              e4.pendingLanes |= t4, t4 !== 536870912 && (e4.suspendedLanes = 0, e4.pingedLanes = 0), e4 = e4.eventTimes, t4 = 31 - tt3(t4), e4[t4] = n4;
-            }
-            function Va3(e4, t4) {
-              var n4 = e4.pendingLanes & ~t4;
-              e4.pendingLanes = t4, e4.suspendedLanes = 0, e4.pingedLanes = 0, e4.expiredLanes &= t4, e4.mutableReadLanes &= t4, e4.entangledLanes &= t4, t4 = e4.entanglements;
-              var r4 = e4.eventTimes;
-              for (e4 = e4.expirationTimes; 0 < n4; ) {
-                var l4 = 31 - tt3(n4), i4 = 1 << l4;
-                t4[l4] = 0, r4[l4] = -1, e4[l4] = -1, n4 &= ~i4;
-              }
-            }
-            function hl3(e4, t4) {
-              var n4 = e4.entangledLanes |= t4;
-              for (e4 = e4.entanglements; n4; ) {
-                var r4 = 31 - tt3(n4), l4 = 1 << r4;
-                l4 & t4 | e4[r4] & t4 && (e4[r4] |= t4), n4 &= ~l4;
-              }
-            }
-            var J4 = 0;
-            function so3(e4) {
-              return e4 &= -e4, 1 < e4 ? 4 < e4 ? (e4 & 268435455) !== 0 ? 16 : 536870912 : 4 : 1;
-            }
-            var gl3 = v5.unstable_scheduleCallback, ao3 = v5.unstable_cancelCallback, Ga3 = v5.unstable_shouldYield, Xa3 = v5.unstable_requestPaint, Se3 = v5.unstable_now, yl3 = v5.unstable_ImmediatePriority, Ya3 = v5.unstable_UserBlockingPriority, Sl3 = v5.unstable_NormalPriority, Ka3 = v5.unstable_IdlePriority, ur3 = null, it3 = null;
-            function Ja3(e4) {
-              if (it3 && typeof it3.onCommitFiberRoot == "function") try {
-                it3.onCommitFiberRoot(ur3, e4, void 0, (e4.current.flags & 128) === 128);
-              } catch {
-              }
-            }
-            function Za3(e4, t4) {
-              return e4 === t4 && (e4 !== 0 || 1 / e4 === 1 / t4) || e4 !== e4 && t4 !== t4;
-            }
-            var ot2 = typeof Object.is == "function" ? Object.is : Za3, gt3 = null, sr3 = false, wl3 = false;
-            function co3(e4) {
-              gt3 === null ? gt3 = [e4] : gt3.push(e4);
-            }
-            function qa3(e4) {
-              sr3 = true, co3(e4);
-            }
-            function ut3() {
-              if (!wl3 && gt3 !== null) {
-                wl3 = true;
-                var e4 = 0, t4 = J4;
-                try {
-                  var n4 = gt3;
-                  for (J4 = 1; e4 < n4.length; e4++) {
-                    var r4 = n4[e4];
-                    do
-                      r4 = r4(true);
-                    while (r4 !== null);
-                  }
-                  gt3 = null, sr3 = false;
-                } catch (l4) {
-                  throw gt3 !== null && (gt3 = gt3.slice(e4 + 1)), gl3(yl3, ut3), l4;
-                } finally {
-                  J4 = t4, wl3 = false;
-                }
-              }
-              return null;
-            }
-            var $a3 = _4.ReactCurrentBatchConfig;
-            function ar3(e4, t4) {
-              if (ot2(e4, t4)) return true;
-              if (typeof e4 != "object" || e4 === null || typeof t4 != "object" || t4 === null) return false;
-              var n4 = Object.keys(e4), r4 = Object.keys(t4);
-              if (n4.length !== r4.length) return false;
-              for (r4 = 0; r4 < n4.length; r4++) {
-                var l4 = n4[r4];
-                if (!ja3.call(t4, l4) || !ot2(e4[l4], t4[l4])) return false;
-              }
-              return true;
-            }
-            function ba3(e4) {
-              switch (e4.tag) {
-                case 5:
-                  return zn3(e4.type);
-                case 16:
-                  return zn3("Lazy");
-                case 13:
-                  return zn3("Suspense");
-                case 19:
-                  return zn3("SuspenseList");
-                case 0:
-                case 2:
-                case 15:
-                  return e4 = dl3(e4.type, false), e4;
-                case 11:
-                  return e4 = dl3(e4.type.render, false), e4;
-                case 1:
-                  return e4 = dl3(e4.type, true), e4;
-                default:
-                  return "";
-              }
-            }
-            function nt2(e4, t4) {
-              if (e4 && e4.defaultProps) {
-                t4 = E4({}, t4), e4 = e4.defaultProps;
-                for (var n4 in e4) t4[n4] === void 0 && (t4[n4] = e4[n4]);
-                return t4;
-              }
-              return t4;
-            }
-            var cr3 = kt3(null), fr3 = null, nn3 = null, El3 = null;
-            function _l3() {
-              El3 = nn3 = fr3 = null;
-            }
-            function fo3(e4, t4, n4) {
-              er3 ? (ne3(cr3, t4._currentValue), t4._currentValue = n4) : (ne3(cr3, t4._currentValue2), t4._currentValue2 = n4);
-            }
-            function xl3(e4) {
-              var t4 = cr3.current;
-              ie3(cr3), er3 ? e4._currentValue = t4 : e4._currentValue2 = t4;
-            }
-            function Pl3(e4, t4, n4) {
-              for (; e4 !== null; ) {
-                var r4 = e4.alternate;
-                if ((e4.childLanes & t4) !== t4 ? (e4.childLanes |= t4, r4 !== null && (r4.childLanes |= t4)) : r4 !== null && (r4.childLanes & t4) !== t4 && (r4.childLanes |= t4), e4 === n4) break;
-                e4 = e4.return;
-              }
-            }
-            function rn3(e4, t4) {
-              fr3 = e4, El3 = nn3 = null, e4 = e4.dependencies, e4 !== null && e4.firstContext !== null && ((e4.lanes & t4) !== 0 && (Be3 = true), e4.firstContext = null);
-            }
-            function Ve3(e4) {
-              var t4 = er3 ? e4._currentValue : e4._currentValue2;
-              if (El3 !== e4) if (e4 = { context: e4, memoizedValue: t4, next: null }, nn3 === null) {
-                if (fr3 === null) throw Error(m4(308));
-                nn3 = e4, fr3.dependencies = { lanes: 0, firstContext: e4 };
-              } else nn3 = nn3.next = e4;
-              return t4;
-            }
-            var st3 = null, Ct3 = false;
-            function Rl3(e4) {
-              e4.updateQueue = { baseState: e4.memoizedState, firstBaseUpdate: null, lastBaseUpdate: null, shared: { pending: null, interleaved: null, lanes: 0 }, effects: null };
-            }
-            function po3(e4, t4) {
-              e4 = e4.updateQueue, t4.updateQueue === e4 && (t4.updateQueue = { baseState: e4.baseState, firstBaseUpdate: e4.firstBaseUpdate, lastBaseUpdate: e4.lastBaseUpdate, shared: e4.shared, effects: e4.effects });
-            }
-            function yt3(e4, t4) {
-              return { eventTime: e4, lane: t4, tag: 0, payload: null, callback: null, next: null };
-            }
-            function Nt3(e4, t4) {
-              var n4 = e4.updateQueue;
-              n4 !== null && (n4 = n4.shared, ve3 !== null && (e4.mode & 1) !== 0 && (Y4 & 2) === 0 ? (e4 = n4.interleaved, e4 === null ? (t4.next = t4, st3 === null ? st3 = [n4] : st3.push(n4)) : (t4.next = e4.next, e4.next = t4), n4.interleaved = t4) : (e4 = n4.pending, e4 === null ? t4.next = t4 : (t4.next = e4.next, e4.next = t4), n4.pending = t4));
-            }
-            function dr3(e4, t4, n4) {
-              if (t4 = t4.updateQueue, t4 !== null && (t4 = t4.shared, (n4 & 4194240) !== 0)) {
-                var r4 = t4.lanes;
-                r4 &= e4.pendingLanes, n4 |= r4, t4.lanes = n4, hl3(e4, n4);
-              }
-            }
-            function mo3(e4, t4) {
-              var n4 = e4.updateQueue, r4 = e4.alternate;
-              if (r4 !== null && (r4 = r4.updateQueue, n4 === r4)) {
-                var l4 = null, i4 = null;
-                if (n4 = n4.firstBaseUpdate, n4 !== null) {
-                  do {
-                    var a4 = { eventTime: n4.eventTime, lane: n4.lane, tag: n4.tag, payload: n4.payload, callback: n4.callback, next: null };
-                    i4 === null ? l4 = i4 = a4 : i4 = i4.next = a4, n4 = n4.next;
-                  } while (n4 !== null);
-                  i4 === null ? l4 = i4 = t4 : i4 = i4.next = t4;
-                } else l4 = i4 = t4;
-                n4 = { baseState: r4.baseState, firstBaseUpdate: l4, lastBaseUpdate: i4, shared: r4.shared, effects: r4.effects }, e4.updateQueue = n4;
-                return;
-              }
-              e4 = n4.lastBaseUpdate, e4 === null ? n4.firstBaseUpdate = t4 : e4.next = t4, n4.lastBaseUpdate = t4;
-            }
-            function pr3(e4, t4, n4, r4) {
-              var l4 = e4.updateQueue;
-              Ct3 = false;
-              var i4 = l4.firstBaseUpdate, a4 = l4.lastBaseUpdate, f4 = l4.shared.pending;
-              if (f4 !== null) {
-                l4.shared.pending = null;
-                var S4 = f4, N4 = S4.next;
-                S4.next = null, a4 === null ? i4 = N4 : a4.next = N4, a4 = S4;
-                var O4 = e4.alternate;
-                O4 !== null && (O4 = O4.updateQueue, f4 = O4.lastBaseUpdate, f4 !== a4 && (f4 === null ? O4.firstBaseUpdate = N4 : f4.next = N4, O4.lastBaseUpdate = S4));
-              }
-              if (i4 !== null) {
-                var B4 = l4.baseState;
-                a4 = 0, O4 = N4 = S4 = null, f4 = i4;
-                do {
-                  var U4 = f4.lane, te2 = f4.eventTime;
-                  if ((r4 & U4) === U4) {
-                    O4 !== null && (O4 = O4.next = { eventTime: te2, lane: 0, tag: f4.tag, payload: f4.payload, callback: f4.callback, next: null });
-                    e: {
-                      var H4 = e4, Ce3 = f4;
-                      switch (U4 = t4, te2 = n4, Ce3.tag) {
-                        case 1:
-                          if (H4 = Ce3.payload, typeof H4 == "function") {
-                            B4 = H4.call(te2, B4, U4);
-                            break e;
-                          }
-                          B4 = H4;
-                          break e;
-                        case 3:
-                          H4.flags = H4.flags & -65537 | 128;
-                        case 0:
-                          if (H4 = Ce3.payload, U4 = typeof H4 == "function" ? H4.call(te2, B4, U4) : H4, U4 == null) break e;
-                          B4 = E4({}, B4, U4);
-                          break e;
-                        case 2:
-                          Ct3 = true;
-                      }
-                    }
-                    f4.callback !== null && f4.lane !== 0 && (e4.flags |= 64, U4 = l4.effects, U4 === null ? l4.effects = [f4] : U4.push(f4));
-                  } else te2 = { eventTime: te2, lane: U4, tag: f4.tag, payload: f4.payload, callback: f4.callback, next: null }, O4 === null ? (N4 = O4 = te2, S4 = B4) : O4 = O4.next = te2, a4 |= U4;
-                  if (f4 = f4.next, f4 === null) {
-                    if (f4 = l4.shared.pending, f4 === null) break;
-                    U4 = f4, f4 = U4.next, U4.next = null, l4.lastBaseUpdate = U4, l4.shared.pending = null;
-                  }
-                } while (true);
-                if (O4 === null && (S4 = B4), l4.baseState = S4, l4.firstBaseUpdate = N4, l4.lastBaseUpdate = O4, t4 = l4.shared.interleaved, t4 !== null) {
-                  l4 = t4;
-                  do
-                    a4 |= l4.lane, l4 = l4.next;
-                  while (l4 !== t4);
-                } else i4 === null && (l4.shared.lanes = 0);
-                pn3 |= a4, e4.lanes = a4, e4.memoizedState = B4;
-              }
-            }
-            function vo3(e4, t4, n4) {
-              if (e4 = t4.effects, t4.effects = null, e4 !== null) for (t4 = 0; t4 < e4.length; t4++) {
-                var r4 = e4[t4], l4 = r4.callback;
-                if (l4 !== null) {
-                  if (r4.callback = null, r4 = n4, typeof l4 != "function") throw Error(m4(191, l4));
-                  l4.call(r4);
-                }
-              }
-            }
-            var ho3 = new d4.Component().refs;
-            function kl3(e4, t4, n4, r4) {
-              t4 = e4.memoizedState, n4 = n4(r4, t4), n4 = n4 == null ? t4 : E4({}, t4, n4), e4.memoizedState = n4, e4.lanes === 0 && (e4.updateQueue.baseState = n4);
-            }
-            var mr3 = { isMounted: function(e4) {
-              return (e4 = e4._reactInternals) ? b4(e4) === e4 : false;
-            }, enqueueSetState: function(e4, t4, n4) {
-              e4 = e4._reactInternals;
-              var r4 = Me2(), l4 = Lt3(e4), i4 = yt3(r4, l4);
-              i4.payload = t4, n4 != null && (i4.callback = n4), Nt3(e4, i4), t4 = Je2(e4, l4, r4), t4 !== null && dr3(t4, e4, l4);
-            }, enqueueReplaceState: function(e4, t4, n4) {
-              e4 = e4._reactInternals;
-              var r4 = Me2(), l4 = Lt3(e4), i4 = yt3(r4, l4);
-              i4.tag = 1, i4.payload = t4, n4 != null && (i4.callback = n4), Nt3(e4, i4), t4 = Je2(e4, l4, r4), t4 !== null && dr3(t4, e4, l4);
-            }, enqueueForceUpdate: function(e4, t4) {
-              e4 = e4._reactInternals;
-              var n4 = Me2(), r4 = Lt3(e4), l4 = yt3(n4, r4);
-              l4.tag = 2, t4 != null && (l4.callback = t4), Nt3(e4, l4), t4 = Je2(e4, r4, n4), t4 !== null && dr3(t4, e4, r4);
-            } };
-            function go3(e4, t4, n4, r4, l4, i4, a4) {
-              return e4 = e4.stateNode, typeof e4.shouldComponentUpdate == "function" ? e4.shouldComponentUpdate(r4, i4, a4) : t4.prototype && t4.prototype.isPureReactComponent ? !ar3(n4, r4) || !ar3(l4, i4) : true;
-            }
-            function yo3(e4, t4, n4) {
-              var r4 = false, l4 = zt3, i4 = t4.contextType;
-              return typeof i4 == "object" && i4 !== null ? i4 = Ve3(i4) : (l4 = Oe2(t4) ? Ht3 : Pe3.current, r4 = t4.contextTypes, i4 = (r4 = r4 != null) ? tn3(e4, l4) : zt3), t4 = new t4(n4, i4), e4.memoizedState = t4.state !== null && t4.state !== void 0 ? t4.state : null, t4.updater = mr3, e4.stateNode = t4, t4._reactInternals = e4, r4 && (e4 = e4.stateNode, e4.__reactInternalMemoizedUnmaskedChildContext = l4, e4.__reactInternalMemoizedMaskedChildContext = i4), t4;
-            }
-            function So3(e4, t4, n4, r4) {
-              e4 = t4.state, typeof t4.componentWillReceiveProps == "function" && t4.componentWillReceiveProps(n4, r4), typeof t4.UNSAFE_componentWillReceiveProps == "function" && t4.UNSAFE_componentWillReceiveProps(n4, r4), t4.state !== e4 && mr3.enqueueReplaceState(t4, t4.state, null);
-            }
-            function zl3(e4, t4, n4, r4) {
-              var l4 = e4.stateNode;
-              l4.props = n4, l4.state = e4.memoizedState, l4.refs = ho3, Rl3(e4);
-              var i4 = t4.contextType;
-              typeof i4 == "object" && i4 !== null ? l4.context = Ve3(i4) : (i4 = Oe2(t4) ? Ht3 : Pe3.current, l4.context = tn3(e4, i4)), l4.state = e4.memoizedState, i4 = t4.getDerivedStateFromProps, typeof i4 == "function" && (kl3(e4, t4, i4, n4), l4.state = e4.memoizedState), typeof t4.getDerivedStateFromProps == "function" || typeof l4.getSnapshotBeforeUpdate == "function" || typeof l4.UNSAFE_componentWillMount != "function" && typeof l4.componentWillMount != "function" || (t4 = l4.state, typeof l4.componentWillMount == "function" && l4.componentWillMount(), typeof l4.UNSAFE_componentWillMount == "function" && l4.UNSAFE_componentWillMount(), t4 !== l4.state && mr3.enqueueReplaceState(l4, l4.state, null), pr3(e4, n4, l4, r4), l4.state = e4.memoizedState), typeof l4.componentDidMount == "function" && (e4.flags |= 4194308);
-            }
-            var ln3 = [], on3 = 0, vr3 = null, hr3 = 0, Ge2 = [], Xe3 = 0, jt3 = null, St3 = 1, wt3 = "";
-            function Ut3(e4, t4) {
-              ln3[on3++] = hr3, ln3[on3++] = vr3, vr3 = e4, hr3 = t4;
-            }
-            function wo3(e4, t4, n4) {
-              Ge2[Xe3++] = St3, Ge2[Xe3++] = wt3, Ge2[Xe3++] = jt3, jt3 = e4;
-              var r4 = St3;
-              e4 = wt3;
-              var l4 = 32 - tt3(r4) - 1;
-              r4 &= ~(1 << l4), n4 += 1;
-              var i4 = 32 - tt3(t4) + l4;
-              if (30 < i4) {
-                var a4 = l4 - l4 % 5;
-                i4 = (r4 & (1 << a4) - 1).toString(32), r4 >>= a4, l4 -= a4, St3 = 1 << 32 - tt3(t4) + l4 | n4 << l4 | r4, wt3 = i4 + e4;
-              } else St3 = 1 << i4 | n4 << l4 | r4, wt3 = e4;
-            }
-            function Cl3(e4) {
-              e4.return !== null && (Ut3(e4, 1), wo3(e4, 1, 0));
-            }
-            function Nl3(e4) {
-              for (; e4 === vr3; ) vr3 = ln3[--on3], ln3[on3] = null, hr3 = ln3[--on3], ln3[on3] = null;
-              for (; e4 === jt3; ) jt3 = Ge2[--Xe3], Ge2[Xe3] = null, wt3 = Ge2[--Xe3], Ge2[Xe3] = null, St3 = Ge2[--Xe3], Ge2[Xe3] = null;
-            }
-            var Ue3 = null, Ae3 = null, ae3 = false, Tn3 = false, rt3 = null;
-            function Eo3(e4, t4) {
-              var n4 = Ze2(5, null, null, 0);
-              n4.elementType = "DELETED", n4.stateNode = t4, n4.return = e4, t4 = e4.deletions, t4 === null ? (e4.deletions = [n4], e4.flags |= 16) : t4.push(n4);
-            }
-            function _o3(e4, t4) {
-              switch (e4.tag) {
-                case 5:
-                  return t4 = Ea3(t4, e4.type, e4.pendingProps), t4 !== null ? (e4.stateNode = t4, Ue3 = e4, Ae3 = Ra3(t4), true) : false;
-                case 6:
-                  return t4 = _a3(t4, e4.pendingProps), t4 !== null ? (e4.stateNode = t4, Ue3 = e4, Ae3 = null, true) : false;
-                case 13:
-                  if (t4 = xa3(t4), t4 !== null) {
-                    var n4 = jt3 !== null ? { id: St3, overflow: wt3 } : null;
-                    return e4.memoizedState = { dehydrated: t4, treeContext: n4, retryLane: 1073741824 }, n4 = Ze2(18, null, null, 0), n4.stateNode = t4, n4.return = e4, e4.child = n4, Ue3 = e4, Ae3 = null, true;
-                  }
-                  return false;
-                default:
-                  return false;
-              }
-            }
-            function Tl3(e4) {
-              return (e4.mode & 1) !== 0 && (e4.flags & 128) === 0;
-            }
-            function Ml3(e4) {
-              if (ae3) {
-                var t4 = Ae3;
-                if (t4) {
-                  var n4 = t4;
-                  if (!_o3(e4, t4)) {
-                    if (Tl3(e4)) throw Error(m4(418));
-                    t4 = kn3(n4);
-                    var r4 = Ue3;
-                    t4 && _o3(e4, t4) ? Eo3(r4, n4) : (e4.flags = e4.flags & -4097 | 2, ae3 = false, Ue3 = e4);
-                  }
-                } else {
-                  if (Tl3(e4)) throw Error(m4(418));
-                  e4.flags = e4.flags & -4097 | 2, ae3 = false, Ue3 = e4;
-                }
-              }
-            }
-            function xo3(e4) {
-              for (e4 = e4.return; e4 !== null && e4.tag !== 5 && e4.tag !== 3 && e4.tag !== 13; ) e4 = e4.return;
-              Ue3 = e4;
-            }
-            function Mn3(e4) {
-              if (!je3 || e4 !== Ue3) return false;
-              if (!ae3) return xo3(e4), ae3 = true, false;
-              if (e4.tag !== 3 && (e4.tag !== 5 || Fa3(e4.type) && !Rt3(e4.type, e4.memoizedProps))) {
-                var t4 = Ae3;
-                if (t4) {
-                  if (Tl3(e4)) {
-                    for (e4 = Ae3; e4; ) e4 = kn3(e4);
-                    throw Error(m4(418));
-                  }
-                  for (; t4; ) Eo3(e4, t4), t4 = kn3(t4);
-                }
-              }
-              if (xo3(e4), e4.tag === 13) {
-                if (!je3) throw Error(m4(316));
-                if (e4 = e4.memoizedState, e4 = e4 !== null ? e4.dehydrated : null, !e4) throw Error(m4(317));
-                Ae3 = Ma3(e4);
-              } else Ae3 = Ue3 ? kn3(e4.stateNode) : null;
-              return true;
-            }
-            function un3() {
-              je3 && (Ae3 = Ue3 = null, Tn3 = ae3 = false);
-            }
-            function Ll3(e4) {
-              rt3 === null ? rt3 = [e4] : rt3.push(e4);
-            }
-            function Ln3(e4, t4, n4) {
-              if (e4 = n4.ref, e4 !== null && typeof e4 != "function" && typeof e4 != "object") {
-                if (n4._owner) {
-                  if (n4 = n4._owner, n4) {
-                    if (n4.tag !== 1) throw Error(m4(309));
-                    var r4 = n4.stateNode;
-                  }
-                  if (!r4) throw Error(m4(147, e4));
-                  var l4 = r4, i4 = "" + e4;
-                  return t4 !== null && t4.ref !== null && typeof t4.ref == "function" && t4.ref._stringRef === i4 ? t4.ref : (t4 = function(a4) {
-                    var f4 = l4.refs;
-                    f4 === ho3 && (f4 = l4.refs = {}), a4 === null ? delete f4[i4] : f4[i4] = a4;
-                  }, t4._stringRef = i4, t4);
-                }
-                if (typeof e4 != "string") throw Error(m4(284));
-                if (!n4._owner) throw Error(m4(290, e4));
-              }
-              return e4;
-            }
-            function gr3(e4, t4) {
-              throw e4 = Object.prototype.toString.call(t4), Error(m4(31, e4 === "[object Object]" ? "object with keys {" + Object.keys(t4).join(", ") + "}" : e4));
-            }
-            function Po3(e4) {
-              var t4 = e4._init;
-              return t4(e4._payload);
-            }
-            function Ro3(e4) {
-              function t4(g4, p4) {
-                if (e4) {
-                  var y4 = g4.deletions;
-                  y4 === null ? (g4.deletions = [p4], g4.flags |= 16) : y4.push(p4);
-                }
-              }
-              function n4(g4, p4) {
-                if (!e4) return null;
-                for (; p4 !== null; ) t4(g4, p4), p4 = p4.sibling;
-                return null;
-              }
-              function r4(g4, p4) {
-                for (g4 = /* @__PURE__ */ new Map(); p4 !== null; ) p4.key !== null ? g4.set(p4.key, p4) : g4.set(p4.index, p4), p4 = p4.sibling;
-                return g4;
-              }
-              function l4(g4, p4) {
-                return g4 = Ot3(g4, p4), g4.index = 0, g4.sibling = null, g4;
-              }
-              function i4(g4, p4, y4) {
-                return g4.index = y4, e4 ? (y4 = g4.alternate, y4 !== null ? (y4 = y4.index, y4 < p4 ? (g4.flags |= 2, p4) : y4) : (g4.flags |= 2, p4)) : (g4.flags |= 1048576, p4);
-              }
-              function a4(g4) {
-                return e4 && g4.alternate === null && (g4.flags |= 2), g4;
-              }
-              function f4(g4, p4, y4, I4) {
-                return p4 === null || p4.tag !== 6 ? (p4 = vi3(y4, g4.mode, I4), p4.return = g4, p4) : (p4 = l4(p4, y4), p4.return = g4, p4);
-              }
-              function S4(g4, p4, y4, I4) {
-                var D4 = y4.type;
-                return D4 === c4 ? O4(g4, p4, y4.props.children, I4, y4.key) : p4 !== null && (p4.elementType === D4 || typeof D4 == "object" && D4 !== null && D4.$$typeof === T4 && Po3(D4) === p4.type) ? (I4 = l4(p4, y4.props), I4.ref = Ln3(g4, p4, y4), I4.return = g4, I4) : (I4 = Kr3(y4.type, y4.key, y4.props, null, g4.mode, I4), I4.ref = Ln3(g4, p4, y4), I4.return = g4, I4);
-              }
-              function N4(g4, p4, y4, I4) {
-                return p4 === null || p4.tag !== 4 || p4.stateNode.containerInfo !== y4.containerInfo || p4.stateNode.implementation !== y4.implementation ? (p4 = hi3(y4, g4.mode, I4), p4.return = g4, p4) : (p4 = l4(p4, y4.children || []), p4.return = g4, p4);
-              }
-              function O4(g4, p4, y4, I4, D4) {
-                return p4 === null || p4.tag !== 7 ? (p4 = Xt3(y4, g4.mode, I4, D4), p4.return = g4, p4) : (p4 = l4(p4, y4), p4.return = g4, p4);
-              }
-              function B4(g4, p4, y4) {
-                if (typeof p4 == "string" && p4 !== "" || typeof p4 == "number") return p4 = vi3("" + p4, g4.mode, y4), p4.return = g4, p4;
-                if (typeof p4 == "object" && p4 !== null) {
-                  switch (p4.$$typeof) {
-                    case R4:
-                      return y4 = Kr3(p4.type, p4.key, p4.props, null, g4.mode, y4), y4.ref = Ln3(g4, null, p4), y4.return = g4, y4;
-                    case C4:
-                      return p4 = hi3(p4, g4.mode, y4), p4.return = g4, p4;
-                    case T4:
-                      var I4 = p4._init;
-                      return B4(g4, I4(p4._payload), y4);
-                  }
-                  if (mt2(p4) || V4(p4)) return p4 = Xt3(p4, g4.mode, y4, null), p4.return = g4, p4;
-                  gr3(g4, p4);
-                }
-                return null;
-              }
-              function U4(g4, p4, y4, I4) {
-                var D4 = p4 !== null ? p4.key : null;
-                if (typeof y4 == "string" && y4 !== "" || typeof y4 == "number") return D4 !== null ? null : f4(g4, p4, "" + y4, I4);
-                if (typeof y4 == "object" && y4 !== null) {
-                  switch (y4.$$typeof) {
-                    case R4:
-                      return y4.key === D4 ? S4(g4, p4, y4, I4) : null;
-                    case C4:
-                      return y4.key === D4 ? N4(g4, p4, y4, I4) : null;
-                    case T4:
-                      return D4 = y4._init, U4(g4, p4, D4(y4._payload), I4);
-                  }
-                  if (mt2(y4) || V4(y4)) return D4 !== null ? null : O4(g4, p4, y4, I4, null);
-                  gr3(g4, y4);
-                }
-                return null;
-              }
-              function te2(g4, p4, y4, I4, D4) {
-                if (typeof I4 == "string" && I4 !== "" || typeof I4 == "number") return g4 = g4.get(y4) || null, f4(p4, g4, "" + I4, D4);
-                if (typeof I4 == "object" && I4 !== null) {
-                  switch (I4.$$typeof) {
-                    case R4:
-                      return g4 = g4.get(I4.key === null ? y4 : I4.key) || null, S4(p4, g4, I4, D4);
-                    case C4:
-                      return g4 = g4.get(I4.key === null ? y4 : I4.key) || null, N4(p4, g4, I4, D4);
-                    case T4:
-                      var X4 = I4._init;
-                      return te2(g4, p4, y4, X4(I4._payload), D4);
-                  }
-                  if (mt2(I4) || V4(I4)) return g4 = g4.get(y4) || null, O4(p4, g4, I4, D4, null);
-                  gr3(p4, I4);
-                }
-                return null;
-              }
-              function H4(g4, p4, y4, I4) {
-                for (var D4 = null, X4 = null, Q4 = p4, Z4 = p4 = 0, Ee3 = null; Q4 !== null && Z4 < y4.length; Z4++) {
-                  Q4.index > Z4 ? (Ee3 = Q4, Q4 = null) : Ee3 = Q4.sibling;
-                  var q4 = U4(g4, Q4, y4[Z4], I4);
-                  if (q4 === null) {
-                    Q4 === null && (Q4 = Ee3);
-                    break;
-                  }
-                  e4 && Q4 && q4.alternate === null && t4(g4, Q4), p4 = i4(q4, p4, Z4), X4 === null ? D4 = q4 : X4.sibling = q4, X4 = q4, Q4 = Ee3;
-                }
-                if (Z4 === y4.length) return n4(g4, Q4), ae3 && Ut3(g4, Z4), D4;
-                if (Q4 === null) {
-                  for (; Z4 < y4.length; Z4++) Q4 = B4(g4, y4[Z4], I4), Q4 !== null && (p4 = i4(Q4, p4, Z4), X4 === null ? D4 = Q4 : X4.sibling = Q4, X4 = Q4);
-                  return ae3 && Ut3(g4, Z4), D4;
-                }
-                for (Q4 = r4(g4, Q4); Z4 < y4.length; Z4++) Ee3 = te2(Q4, g4, Z4, y4[Z4], I4), Ee3 !== null && (e4 && Ee3.alternate !== null && Q4.delete(Ee3.key === null ? Z4 : Ee3.key), p4 = i4(Ee3, p4, Z4), X4 === null ? D4 = Ee3 : X4.sibling = Ee3, X4 = Ee3);
-                return e4 && Q4.forEach(function(Ft3) {
-                  return t4(g4, Ft3);
-                }), ae3 && Ut3(g4, Z4), D4;
-              }
-              function Ce3(g4, p4, y4, I4) {
-                var D4 = V4(y4);
-                if (typeof D4 != "function") throw Error(m4(150));
-                if (y4 = D4.call(y4), y4 == null) throw Error(m4(151));
-                for (var X4 = D4 = null, Q4 = p4, Z4 = p4 = 0, Ee3 = null, q4 = y4.next(); Q4 !== null && !q4.done; Z4++, q4 = y4.next()) {
-                  Q4.index > Z4 ? (Ee3 = Q4, Q4 = null) : Ee3 = Q4.sibling;
-                  var Ft3 = U4(g4, Q4, q4.value, I4);
-                  if (Ft3 === null) {
-                    Q4 === null && (Q4 = Ee3);
-                    break;
-                  }
-                  e4 && Q4 && Ft3.alternate === null && t4(g4, Q4), p4 = i4(Ft3, p4, Z4), X4 === null ? D4 = Ft3 : X4.sibling = Ft3, X4 = Ft3, Q4 = Ee3;
-                }
-                if (q4.done) return n4(g4, Q4), ae3 && Ut3(g4, Z4), D4;
-                if (Q4 === null) {
-                  for (; !q4.done; Z4++, q4 = y4.next()) q4 = B4(g4, q4.value, I4), q4 !== null && (p4 = i4(q4, p4, Z4), X4 === null ? D4 = q4 : X4.sibling = q4, X4 = q4);
-                  return ae3 && Ut3(g4, Z4), D4;
-                }
-                for (Q4 = r4(g4, Q4); !q4.done; Z4++, q4 = y4.next()) q4 = te2(Q4, g4, Z4, q4.value, I4), q4 !== null && (e4 && q4.alternate !== null && Q4.delete(q4.key === null ? Z4 : q4.key), p4 = i4(q4, p4, Z4), X4 === null ? D4 = q4 : X4.sibling = q4, X4 = q4);
-                return e4 && Q4.forEach(function(Nc3) {
-                  return t4(g4, Nc3);
-                }), ae3 && Ut3(g4, Z4), D4;
-              }
-              function qe3(g4, p4, y4, I4) {
-                if (typeof y4 == "object" && y4 !== null && y4.type === c4 && y4.key === null && (y4 = y4.props.children), typeof y4 == "object" && y4 !== null) {
-                  switch (y4.$$typeof) {
-                    case R4:
-                      e: {
-                        for (var D4 = y4.key, X4 = p4; X4 !== null; ) {
-                          if (X4.key === D4) {
-                            if (D4 = y4.type, D4 === c4) {
-                              if (X4.tag === 7) {
-                                n4(g4, X4.sibling), p4 = l4(X4, y4.props.children), p4.return = g4, g4 = p4;
-                                break e;
-                              }
-                            } else if (X4.elementType === D4 || typeof D4 == "object" && D4 !== null && D4.$$typeof === T4 && Po3(D4) === X4.type) {
-                              n4(g4, X4.sibling), p4 = l4(X4, y4.props), p4.ref = Ln3(g4, X4, y4), p4.return = g4, g4 = p4;
-                              break e;
-                            }
-                            n4(g4, X4);
-                            break;
-                          } else t4(g4, X4);
-                          X4 = X4.sibling;
-                        }
-                        y4.type === c4 ? (p4 = Xt3(y4.props.children, g4.mode, I4, y4.key), p4.return = g4, g4 = p4) : (I4 = Kr3(y4.type, y4.key, y4.props, null, g4.mode, I4), I4.ref = Ln3(g4, p4, y4), I4.return = g4, g4 = I4);
-                      }
-                      return a4(g4);
-                    case C4:
-                      e: {
-                        for (X4 = y4.key; p4 !== null; ) {
-                          if (p4.key === X4) if (p4.tag === 4 && p4.stateNode.containerInfo === y4.containerInfo && p4.stateNode.implementation === y4.implementation) {
-                            n4(g4, p4.sibling), p4 = l4(p4, y4.children || []), p4.return = g4, g4 = p4;
-                            break e;
-                          } else {
-                            n4(g4, p4);
-                            break;
-                          }
-                          else t4(g4, p4);
-                          p4 = p4.sibling;
-                        }
-                        p4 = hi3(y4, g4.mode, I4), p4.return = g4, g4 = p4;
-                      }
-                      return a4(g4);
-                    case T4:
-                      return X4 = y4._init, qe3(g4, p4, X4(y4._payload), I4);
-                  }
-                  if (mt2(y4)) return H4(g4, p4, y4, I4);
-                  if (V4(y4)) return Ce3(g4, p4, y4, I4);
-                  gr3(g4, y4);
-                }
-                return typeof y4 == "string" && y4 !== "" || typeof y4 == "number" ? (y4 = "" + y4, p4 !== null && p4.tag === 6 ? (n4(g4, p4.sibling), p4 = l4(p4, y4), p4.return = g4, g4 = p4) : (n4(g4, p4), p4 = vi3(y4, g4.mode, I4), p4.return = g4, g4 = p4), a4(g4)) : n4(g4, p4);
-              }
-              return qe3;
-            }
-            var sn3 = Ro3(true), ko2 = Ro3(false), In3 = {}, Ye3 = kt3(In3), On3 = kt3(In3), an3 = kt3(In3);
-            function at3(e4) {
-              if (e4 === In3) throw Error(m4(174));
-              return e4;
-            }
-            function Il3(e4, t4) {
-              ne3(an3, t4), ne3(On3, e4), ne3(Ye3, In3), e4 = $t3(t4), ie3(Ye3), ne3(Ye3, e4);
-            }
-            function cn3() {
-              ie3(Ye3), ie3(On3), ie3(an3);
-            }
-            function zo3(e4) {
-              var t4 = at3(an3.current), n4 = at3(Ye3.current);
-              t4 = We3(n4, e4.type, t4), n4 !== t4 && (ne3(On3, e4), ne3(Ye3, t4));
-            }
-            function Ol3(e4) {
-              On3.current === e4 && (ie3(Ye3), ie3(On3));
-            }
-            var fe3 = kt3(0);
-            function yr3(e4) {
-              for (var t4 = e4; t4 !== null; ) {
-                if (t4.tag === 13) {
-                  var n4 = t4.memoizedState;
-                  if (n4 !== null && (n4 = n4.dehydrated, n4 === null || ro3(n4) || al3(n4))) return t4;
-                } else if (t4.tag === 19 && t4.memoizedProps.revealOrder !== void 0) {
-                  if ((t4.flags & 128) !== 0) return t4;
-                } else if (t4.child !== null) {
-                  t4.child.return = t4, t4 = t4.child;
+              Z4.onPointerMove == null || Z4.onPointerMove(U4);
+            } else {
+              let se3 = Z4[g4];
+              se3 ? (!I4 || L4.initialHits.includes(W5)) && (S4(T4, L4.interaction.filter((ke3) => !L4.initialHits.includes(ke3))), se3(U4)) : I4 && L4.initialHits.includes(W5) && S4(T4, L4.interaction.filter((ke3) => !L4.initialHits.includes(ke3)));
+            }
+          }
+          c4(A4, T4, z4, E4);
+        };
+      }
+      return { handlePointer: m4 };
+    }
+    function xg2(l4, a4) {
+      let u4 = { canvas: l4, powerPreference: "high-performance", antialias: true, alpha: true };
+      return typeof a4 == "function" ? a4(u4) : Ou3(a4) ? a4 : new ec({ ...u4, ...a4 });
+    }
+    function Rg2(l4) {
+      if ((l4.hasInitialized == null ? void 0 : l4.hasInitialized()) === false) return;
+      let a4 = _r3(() => {
+        var u4;
+        return l4.dispose ? l4.dispose() : (u4 = l4.renderLists) == null || u4.dispose == null ? void 0 : u4.dispose();
+      });
+      if (Fu3(a4)) return Promise.resolve(a4).catch((u4) => console.warn("[R3F] Error disposing renderer", u4)).then(() => _r3(() => l4.forceContextLoss == null ? void 0 : l4.forceContextLoss()));
+      _r3(() => l4.forceContextLoss == null ? void 0 : l4.forceContextLoss());
+    }
+    function Ig2(l4, a4) {
+      if (l4) {
+        if (a4) return Rg2(l4);
+        _r3(() => {
+          var u4;
+          return (u4 = l4.renderLists) == null || u4.dispose == null ? void 0 : u4.dispose();
+        }), _r3(() => l4.forceContextLoss == null ? void 0 : l4.forceContextLoss());
+      }
+    }
+    function _r3(l4) {
+      try {
+        return l4();
+      } catch (a4) {
+        console.warn("[R3F] Error while unmounting root; teardown may be incomplete:", a4);
+      }
+    }
+    function oa3() {
+      let l4 = useContext(ta3);
+      if (!l4) throw new Error("R3F: Hooks can only be used within the Canvas component!");
+      return l4;
+    }
+    function Fg2(l4 = (u4) => u4, a4) {
+      return oa3()(l4, a4);
+    }
+    function Og2(l4, a4 = 0) {
+      let u4 = oa3(), f4 = u4.getState().internal.subscribe, c4 = na3(l4);
+      return Rt3(() => f4(c4, a4, u4), [a4, f4, u4]), null;
+    }
+    function qd3(l4, a4) {
+      return function(u4, ...f4) {
+        let c4;
+        return Dg2(u4) ? (c4 = Nd3.get(u4), c4 || (c4 = new u4(), Nd3.set(u4, c4))) : c4 = u4, l4 && l4(c4), Promise.all(f4.map((h4) => new Promise((S4, m4) => c4.load(h4, (g4) => {
+          Xe3(g4?.scene) && Object.assign(g4, Hu3(g4.scene)), S4(g4);
+        }, a4, (g4) => m4(new Error(`Could not load ${h4}: ${g4?.message}`))))));
+      };
+    }
+    function ju3(l4, a4, u4, f4) {
+      let c4 = Array.isArray(a4) ? a4 : [a4], h4 = ld3(qd3(u4, f4), [l4, ...c4], { equal: Te3.equ });
+      return Array.isArray(a4) ? h4 : h4[0];
+    }
+    function Wg2(l4, a4) {
+      if (!a4 && typeof HTMLCanvasElement < "u" && l4 instanceof HTMLCanvasElement && l4.parentElement) {
+        let { width: u4, height: f4, top: c4, left: h4 } = l4.parentElement.getBoundingClientRect();
+        return { width: u4, height: f4, top: c4, left: h4 };
+      } else if (!a4 && typeof OffscreenCanvas < "u" && l4 instanceof OffscreenCanvas) return { width: l4.width, height: l4.height, top: 0, left: 0 };
+      return { width: 0, height: 0, top: 0, left: 0, ...a4 };
+    }
+    function Ug2({ store: l4, configuration: a4 }, u4, f4) {
+      let { gl: c4, scene: h4, camera: S4, shadows: m4 = false, linear: g4 = false, flat: k4 = false, legacy: T4 = false, frameloop: P4 = "always", dpr: L4 = [1, 2], performance: x4, onPointerMissed: I4 } = f4, K4 = Wg2(u4, f4.size), A4 = { ...f4, shadows: m4, linear: g4, flat: k4, legacy: T4, frameloop: P4, size: K4 }, z4 = l4.getState(), E4 = z4.gl, U4 = a4.previous, W5 = (F4) => !U4 || !Te3.equ(A4[F4], U4[F4], Bg2);
+      a4.previous = void 0;
+      let X4 = z4.raycaster;
+      if (X4 || z4.set({ raycaster: X4 = new pm() }), W5("raycaster")) {
+        var Z4;
+        let { params: F4, ...re3 } = (Z4 = f4.raycaster) != null ? Z4 : {};
+        xt3(X4, { ...re3, params: { ...X4.params, ...F4 } });
+      }
+      if (!z4.camera || z4.camera === a4.camera && W5("camera")) {
+        a4.camera = S4;
+        let F4 = S4?.isCamera, re3 = F4 ? S4 : f4.orthographic ? new ba(0, 0, 0, 0, 0.1, 1e3) : new Js(75, 0, 0.1, 1e3);
+        F4 || (re3.position.z = 5, S4 && (xt3(re3, S4), re3.manual || ("aspect" in S4 || "left" in S4 || "right" in S4 || "bottom" in S4 || "top" in S4) && (re3.manual = true, re3.updateProjectionMatrix())), !z4.camera && !(S4 != null && S4.rotation) && re3.lookAt(0, 0, 0)), z4.set({ camera: re3 }), X4.camera = re3;
+      }
+      if (!z4.scene) {
+        let F4;
+        h4 != null && h4.isScene ? (F4 = h4, Ji3(F4, l4, "", {})) : (F4 = new rc(), Ji3(F4, l4, "", {}), h4 && xt3(F4, h4)), z4.set({ scene: F4 });
+      }
+      if (f4.events && !z4.events.handlers && z4.set({ events: f4.events(l4) }), W5("size") && z4.setSize(K4.width, K4.height, K4.top, K4.left), z4.viewport.dpr !== Lu3(L4) && z4.setDpr(L4), W5("frameloop") && z4.setFrameloop(P4), W5("onPointerMissed") && z4.set({ onPointerMissed: I4 }), x4 && W5("performance") && z4.set((F4) => ({ performance: { ...F4.performance, ...x4 } })), !z4.xr) {
+        var se3;
+        let F4 = (Ee3, rn3) => {
+          let Ze2 = l4.getState();
+          Ze2.frameloop !== "never" && Uu3(Ee3, true, Ze2, rn3);
+        }, re3 = () => {
+          let Ee3 = l4.getState();
+          Ee3.gl.xr.enabled = Ee3.gl.xr.isPresenting, Ee3.gl.xr.setAnimationLoop(Ee3.gl.xr.isPresenting ? F4 : null), Ee3.gl.xr.isPresenting || ia3(Ee3);
+        }, qe3 = { connect() {
+          let Ee3 = l4.getState().gl;
+          Ee3.xr.addEventListener("sessionstart", re3), Ee3.xr.addEventListener("sessionend", re3);
+        }, disconnect() {
+          let Ee3 = l4.getState().gl;
+          Ee3.xr.removeEventListener("sessionstart", re3), Ee3.xr.removeEventListener("sessionend", re3);
+        } };
+        typeof ((se3 = E4.xr) == null ? void 0 : se3.addEventListener) == "function" && qe3.connect(), z4.set({ xr: qe3 });
+      }
+      if (E4.shadowMap && W5("shadows")) {
+        let F4 = E4.shadowMap.enabled, re3 = E4.shadowMap.type;
+        if (E4.shadowMap.enabled = !!m4, Te3.boo(m4)) E4.shadowMap.type = c;
+        else if (Te3.str(m4)) {
+          var ke3;
+          let qe3 = { basic: o, percentage: l, soft: c, variance: h };
+          E4.shadowMap.type = (ke3 = qe3[m4]) != null ? ke3 : c;
+        } else Te3.obj(m4) && Object.assign(E4.shadowMap, m4);
+        (F4 !== E4.shadowMap.enabled || re3 !== E4.shadowMap.type) && (E4.shadowMap.needsUpdate = true);
+      }
+      let Y4 = c4 && !Te3.fun(c4) && !Ou3(c4) ? c4 : void 0;
+      W5("legacy") && (ai.enabled = !T4, z4.set({ legacy: T4 })), W5("linear") && (Y4?.outputColorSpace === void 0 && (E4.outputColorSpace = g4 ? Ke : Je), z4.set({ linear: g4 })), W5("flat") && (Y4?.toneMapping === void 0 && (E4.toneMapping = k4 ? K : et), z4.set({ flat: k4 })), Y4 && W5("gl") && xt3(E4, Y4), a4.previous = A4;
+    }
+    function Vg2(l4) {
+      let a4 = () => {
+        var c4;
+        return (c4 = l4.store.getState().gl) == null ? void 0 : c4.xr;
+      }, u4 = () => {
+        var c4, h4, S4, m4;
+        let g4 = l4.store.getState();
+        if ((c4 = a4()) != null && c4.isPresenting || (h4 = a4()) != null && h4.getSession != null && h4.getSession()) {
+          a4().addEventListener("sessionend", u4);
+          return;
+        }
+        (S4 = a4()) == null || S4.removeEventListener == null || S4.removeEventListener("sessionend", u4);
+        let k4 = l4.configuration.previous;
+        if (!k4) return;
+        let T4 = (m4 = k4.dpr) != null ? m4 : [1, 2];
+        g4.viewport.dpr !== Lu3(T4) && g4.setDpr(T4);
+      }, f4 = Sg2(u4);
+      return () => {
+        var c4;
+        f4(), (c4 = a4()) == null || c4.removeEventListener == null || c4.removeEventListener("sessionend", u4);
+      };
+    }
+    function Qg2(l4) {
+      return l4 && l4.__esModule && Object.prototype.hasOwnProperty.call(l4, "default") ? l4.default : l4;
+    }
+    function Gg2() {
+      return Rd3 || (Rd3 = 1, (function(l4) {
+        l4.exports = function(a4) {
+          function u4(e4, n4, t4, o4) {
+            return new Dp3(e4, n4, t4, o4);
+          }
+          function f4() {
+          }
+          function c4(e4) {
+            var n4 = "https://react.dev/errors/" + e4;
+            if (1 < arguments.length) {
+              n4 += "?args[]=" + encodeURIComponent(arguments[1]);
+              for (var t4 = 2; t4 < arguments.length; t4++) n4 += "&args[]=" + encodeURIComponent(arguments[t4]);
+            }
+            return "Minified React error #" + e4 + "; visit " + n4 + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
+          }
+          function h4(e4) {
+            for (var n4 = e4, t4 = n4; t4 && !t4.alternate; ) n4 = t4, (n4.flags & 4098) !== 0 && (e4 = n4.return), t4 = n4.return;
+            for (; n4.return; ) n4 = n4.return;
+            return n4.tag === 3 ? e4 : null;
+          }
+          function S4(e4) {
+            if (h4(e4) !== e4) throw Error(c4(188));
+          }
+          function m4(e4) {
+            var n4 = e4.alternate;
+            if (!n4) {
+              if (n4 = h4(e4), n4 === null) throw Error(c4(188));
+              return n4 !== e4 ? null : e4;
+            }
+            for (var t4 = e4, o4 = n4; ; ) {
+              var r4 = t4.return;
+              if (r4 === null) break;
+              var i4 = r4.alternate;
+              if (i4 === null) {
+                if (o4 = r4.return, o4 !== null) {
+                  t4 = o4;
                   continue;
                 }
-                if (t4 === e4) break;
-                for (; t4.sibling === null; ) {
-                  if (t4.return === null || t4.return === e4) return null;
-                  t4 = t4.return;
+                break;
+              }
+              if (r4.child === i4.child) {
+                for (i4 = r4.child; i4; ) {
+                  if (i4 === t4) return S4(r4), e4;
+                  if (i4 === o4) return S4(r4), n4;
+                  i4 = i4.sibling;
                 }
-                t4.sibling.return = t4.return, t4 = t4.sibling;
+                throw Error(c4(188));
               }
-              return null;
-            }
-            var Fl3 = [];
-            function Dl3() {
-              for (var e4 = 0; e4 < Fl3.length; e4++) {
-                var t4 = Fl3[e4];
-                er3 ? t4._workInProgressVersionPrimary = null : t4._workInProgressVersionSecondary = null;
-              }
-              Fl3.length = 0;
-            }
-            var Sr3 = _4.ReactCurrentDispatcher, Ke3 = _4.ReactCurrentBatchConfig, fn3 = 0, pe3 = null, Re3 = null, we3 = null, wr3 = false, Fn3 = false, Dn3 = 0, ec3 = 0;
-            function ke3() {
-              throw Error(m4(321));
-            }
-            function Hl3(e4, t4) {
-              if (t4 === null) return false;
-              for (var n4 = 0; n4 < t4.length && n4 < e4.length; n4++) if (!ot2(e4[n4], t4[n4])) return false;
-              return true;
-            }
-            function jl3(e4, t4, n4, r4, l4, i4) {
-              if (fn3 = i4, pe3 = t4, t4.memoizedState = null, t4.updateQueue = null, t4.lanes = 0, Sr3.current = e4 === null || e4.memoizedState === null ? lc3 : ic3, e4 = n4(r4, l4), Fn3) {
-                i4 = 0;
-                do {
-                  if (Fn3 = false, Dn3 = 0, 25 <= i4) throw Error(m4(301));
-                  i4 += 1, we3 = Re3 = null, t4.updateQueue = null, Sr3.current = oc3, e4 = n4(r4, l4);
-                } while (Fn3);
-              }
-              if (Sr3.current = Rr3, t4 = Re3 !== null && Re3.next !== null, fn3 = 0, we3 = Re3 = pe3 = null, wr3 = false, t4) throw Error(m4(300));
-              return e4;
-            }
-            function Ul3() {
-              var e4 = Dn3 !== 0;
-              return Dn3 = 0, e4;
-            }
-            function Et2() {
-              var e4 = { memoizedState: null, baseState: null, baseQueue: null, queue: null, next: null };
-              return we3 === null ? pe3.memoizedState = we3 = e4 : we3 = we3.next = e4, we3;
-            }
-            function ct3() {
-              if (Re3 === null) {
-                var e4 = pe3.alternate;
-                e4 = e4 !== null ? e4.memoizedState : null;
-              } else e4 = Re3.next;
-              var t4 = we3 === null ? pe3.memoizedState : we3.next;
-              if (t4 !== null) we3 = t4, Re3 = e4;
+              if (t4.return !== o4.return) t4 = r4, o4 = i4;
               else {
-                if (e4 === null) throw Error(m4(310));
-                Re3 = e4, e4 = { memoizedState: Re3.memoizedState, baseState: Re3.baseState, baseQueue: Re3.baseQueue, queue: Re3.queue, next: null }, we3 === null ? pe3.memoizedState = we3 = e4 : we3 = we3.next = e4;
-              }
-              return we3;
-            }
-            function At3(e4, t4) {
-              return typeof t4 == "function" ? t4(e4) : t4;
-            }
-            function Er3(e4) {
-              var t4 = ct3(), n4 = t4.queue;
-              if (n4 === null) throw Error(m4(311));
-              n4.lastRenderedReducer = e4;
-              var r4 = Re3, l4 = r4.baseQueue, i4 = n4.pending;
-              if (i4 !== null) {
-                if (l4 !== null) {
-                  var a4 = l4.next;
-                  l4.next = i4.next, i4.next = a4;
-                }
-                r4.baseQueue = l4 = i4, n4.pending = null;
-              }
-              if (l4 !== null) {
-                i4 = l4.next, r4 = r4.baseState;
-                var f4 = a4 = null, S4 = null, N4 = i4;
-                do {
-                  var O4 = N4.lane;
-                  if ((fn3 & O4) === O4) S4 !== null && (S4 = S4.next = { lane: 0, action: N4.action, hasEagerState: N4.hasEagerState, eagerState: N4.eagerState, next: null }), r4 = N4.hasEagerState ? N4.eagerState : e4(r4, N4.action);
-                  else {
-                    var B4 = { lane: O4, action: N4.action, hasEagerState: N4.hasEagerState, eagerState: N4.eagerState, next: null };
-                    S4 === null ? (f4 = S4 = B4, a4 = r4) : S4 = S4.next = B4, pe3.lanes |= O4, pn3 |= O4;
+                for (var s4 = false, d4 = r4.child; d4; ) {
+                  if (d4 === t4) {
+                    s4 = true, t4 = r4, o4 = i4;
+                    break;
                   }
-                  N4 = N4.next;
-                } while (N4 !== null && N4 !== i4);
-                S4 === null ? a4 = r4 : S4.next = f4, ot2(r4, t4.memoizedState) || (Be3 = true), t4.memoizedState = r4, t4.baseState = a4, t4.baseQueue = S4, n4.lastRenderedState = r4;
-              }
-              if (e4 = n4.interleaved, e4 !== null) {
-                l4 = e4;
-                do
-                  i4 = l4.lane, pe3.lanes |= i4, pn3 |= i4, l4 = l4.next;
-                while (l4 !== e4);
-              } else l4 === null && (n4.lanes = 0);
-              return [t4.memoizedState, n4.dispatch];
-            }
-            function _r3(e4) {
-              var t4 = ct3(), n4 = t4.queue;
-              if (n4 === null) throw Error(m4(311));
-              n4.lastRenderedReducer = e4;
-              var r4 = n4.dispatch, l4 = n4.pending, i4 = t4.memoizedState;
-              if (l4 !== null) {
-                n4.pending = null;
-                var a4 = l4 = l4.next;
-                do
-                  i4 = e4(i4, a4.action), a4 = a4.next;
-                while (a4 !== l4);
-                ot2(i4, t4.memoizedState) || (Be3 = true), t4.memoizedState = i4, t4.baseQueue === null && (t4.baseState = i4), n4.lastRenderedState = i4;
-              }
-              return [i4, r4];
-            }
-            function Co3() {
-            }
-            function No3(e4, t4) {
-              var n4 = pe3, r4 = ct3(), l4 = t4(), i4 = !ot2(r4.memoizedState, l4);
-              if (i4 && (r4.memoizedState = l4, Be3 = true), r4 = r4.queue, jn3(Lo2.bind(null, n4, r4, e4), [e4]), r4.getSnapshot !== t4 || i4 || we3 !== null && we3.memoizedState.tag & 1) {
-                if (n4.flags |= 2048, Hn3(9, Mo3.bind(null, n4, r4, l4, t4), void 0, null), ve3 === null) throw Error(m4(349));
-                (fn3 & 30) !== 0 || To3(n4, t4, l4);
-              }
-              return l4;
-            }
-            function To3(e4, t4, n4) {
-              e4.flags |= 16384, e4 = { getSnapshot: t4, value: n4 }, t4 = pe3.updateQueue, t4 === null ? (t4 = { lastEffect: null, stores: null }, pe3.updateQueue = t4, t4.stores = [e4]) : (n4 = t4.stores, n4 === null ? t4.stores = [e4] : n4.push(e4));
-            }
-            function Mo3(e4, t4, n4, r4) {
-              t4.value = n4, t4.getSnapshot = r4, Io3(t4) && Je2(e4, 1, -1);
-            }
-            function Lo2(e4, t4, n4) {
-              return n4(function() {
-                Io3(t4) && Je2(e4, 1, -1);
-              });
-            }
-            function Io3(e4) {
-              var t4 = e4.getSnapshot;
-              e4 = e4.value;
-              try {
-                var n4 = t4();
-                return !ot2(e4, n4);
-              } catch {
-                return true;
-              }
-            }
-            function Al3(e4) {
-              var t4 = Et2();
-              return typeof e4 == "function" && (e4 = e4()), t4.memoizedState = t4.baseState = e4, e4 = { pending: null, interleaved: null, lanes: 0, dispatch: null, lastRenderedReducer: At3, lastRenderedState: e4 }, t4.queue = e4, e4 = e4.dispatch = rc3.bind(null, pe3, e4), [t4.memoizedState, e4];
-            }
-            function Hn3(e4, t4, n4, r4) {
-              return e4 = { tag: e4, create: t4, destroy: n4, deps: r4, next: null }, t4 = pe3.updateQueue, t4 === null ? (t4 = { lastEffect: null, stores: null }, pe3.updateQueue = t4, t4.lastEffect = e4.next = e4) : (n4 = t4.lastEffect, n4 === null ? t4.lastEffect = e4.next = e4 : (r4 = n4.next, n4.next = e4, e4.next = r4, t4.lastEffect = e4)), e4;
-            }
-            function Oo3() {
-              return ct3().memoizedState;
-            }
-            function xr3(e4, t4, n4, r4) {
-              var l4 = Et2();
-              pe3.flags |= e4, l4.memoizedState = Hn3(1 | t4, n4, void 0, r4 === void 0 ? null : r4);
-            }
-            function Pr3(e4, t4, n4, r4) {
-              var l4 = ct3();
-              r4 = r4 === void 0 ? null : r4;
-              var i4 = void 0;
-              if (Re3 !== null) {
-                var a4 = Re3.memoizedState;
-                if (i4 = a4.destroy, r4 !== null && Hl3(r4, a4.deps)) {
-                  l4.memoizedState = Hn3(t4, n4, i4, r4);
-                  return;
+                  if (d4 === o4) {
+                    s4 = true, o4 = r4, t4 = i4;
+                    break;
+                  }
+                  d4 = d4.sibling;
+                }
+                if (!s4) {
+                  for (d4 = i4.child; d4; ) {
+                    if (d4 === t4) {
+                      s4 = true, t4 = i4, o4 = r4;
+                      break;
+                    }
+                    if (d4 === o4) {
+                      s4 = true, o4 = i4, t4 = r4;
+                      break;
+                    }
+                    d4 = d4.sibling;
+                  }
+                  if (!s4) throw Error(c4(189));
                 }
               }
-              pe3.flags |= e4, l4.memoizedState = Hn3(1 | t4, n4, i4, r4);
+              if (t4.alternate !== o4) throw Error(c4(190));
             }
-            function Bl3(e4, t4) {
-              return xr3(8390656, 8, e4, t4);
+            if (t4.tag !== 3) throw Error(c4(188));
+            return t4.stateNode.current === t4 ? e4 : n4;
+          }
+          function g4(e4) {
+            var n4 = e4.tag;
+            if (n4 === 5 || n4 === 26 || n4 === 27 || n4 === 6) return e4;
+            for (e4 = e4.child; e4 !== null; ) {
+              if (n4 = g4(e4), n4 !== null) return n4;
+              e4 = e4.sibling;
             }
-            function jn3(e4, t4) {
-              return Pr3(2048, 8, e4, t4);
+            return null;
+          }
+          function k4(e4) {
+            var n4 = e4.tag;
+            if (n4 === 5 || n4 === 26 || n4 === 27 || n4 === 6) return e4;
+            for (e4 = e4.child; e4 !== null; ) {
+              if (e4.tag !== 4 && (n4 = k4(e4), n4 !== null)) return n4;
+              e4 = e4.sibling;
             }
-            function Fo3(e4, t4) {
-              return Pr3(4, 2, e4, t4);
+            return null;
+          }
+          function T4(e4) {
+            return e4 === null || typeof e4 != "object" ? null : (e4 = mf2 && e4[mf2] || e4["@@iterator"], typeof e4 == "function" ? e4 : null);
+          }
+          function P4(e4) {
+            if (e4 == null) return null;
+            if (typeof e4 == "function") return e4.$$typeof === $p3 ? null : e4.displayName || e4.name || null;
+            if (typeof e4 == "string") return e4;
+            switch (e4) {
+              case mo3:
+                return "Fragment";
+              case El3:
+                return "Profiler";
+              case df2:
+                return "StrictMode";
+              case Pl3:
+                return "Suspense";
+              case Cl3:
+                return "SuspenseList";
+              case Rl3:
+                return "Activity";
+              case Il3:
+                return "ViewTransition";
             }
-            function Do3(e4, t4) {
-              return Pr3(4, 4, e4, t4);
-            }
-            function Ho3(e4, t4) {
-              if (typeof t4 == "function") return e4 = e4(), t4(e4), function() {
-                t4(null);
-              };
-              if (t4 != null) return e4 = e4(), t4.current = e4, function() {
-                t4.current = null;
-              };
-            }
-            function jo3(e4, t4, n4) {
-              return n4 = n4 != null ? n4.concat([e4]) : null, Pr3(4, 4, Ho3.bind(null, t4, e4), n4);
-            }
-            function Ql3() {
-            }
-            function Uo3(e4, t4) {
-              var n4 = ct3();
-              t4 = t4 === void 0 ? null : t4;
-              var r4 = n4.memoizedState;
-              return r4 !== null && t4 !== null && Hl3(t4, r4[1]) ? r4[0] : (n4.memoizedState = [e4, t4], e4);
-            }
-            function Ao3(e4, t4) {
-              var n4 = ct3();
-              t4 = t4 === void 0 ? null : t4;
-              var r4 = n4.memoizedState;
-              return r4 !== null && t4 !== null && Hl3(t4, r4[1]) ? r4[0] : (e4 = e4(), n4.memoizedState = [e4, t4], e4);
-            }
-            function tc3(e4, t4) {
-              var n4 = J4;
-              J4 = n4 !== 0 && 4 > n4 ? n4 : 4, e4(true);
-              var r4 = Ke3.transition;
-              Ke3.transition = {};
-              try {
-                e4(false), t4();
-              } finally {
-                J4 = n4, Ke3.transition = r4;
-              }
-            }
-            function Bo3() {
-              return ct3().memoizedState;
-            }
-            function nc3(e4, t4, n4) {
-              var r4 = Lt3(e4);
-              n4 = { lane: r4, action: n4, hasEagerState: false, eagerState: null, next: null }, Qo3(e4) ? Wo3(t4, n4) : (Vo3(e4, t4, n4), n4 = Me2(), e4 = Je2(e4, r4, n4), e4 !== null && Go3(e4, t4, r4));
-            }
-            function rc3(e4, t4, n4) {
-              var r4 = Lt3(e4), l4 = { lane: r4, action: n4, hasEagerState: false, eagerState: null, next: null };
-              if (Qo3(e4)) Wo3(t4, l4);
-              else {
-                Vo3(e4, t4, l4);
-                var i4 = e4.alternate;
-                if (e4.lanes === 0 && (i4 === null || i4.lanes === 0) && (i4 = t4.lastRenderedReducer, i4 !== null)) try {
-                  var a4 = t4.lastRenderedState, f4 = i4(a4, n4);
-                  if (l4.hasEagerState = true, l4.eagerState = f4, ot2(f4, a4)) return;
+            if (typeof e4 == "object") switch (e4.$$typeof) {
+              case po3:
+                return "Portal";
+              case Zn3:
+                return e4.displayName || "Context";
+              case pf2:
+                return (e4._context.displayName || "Context") + ".Consumer";
+              case Nl3:
+                var n4 = e4.render;
+                return e4 = e4.displayName, e4 || (e4 = n4.displayName || n4.name || "", e4 = e4 !== "" ? "ForwardRef(" + e4 + ")" : "ForwardRef"), e4;
+              case xl3:
+                return n4 = e4.displayName || null, n4 !== null ? n4 : P4(e4.type) || "Memo";
+              case vt3:
+                n4 = e4._payload, e4 = e4._init;
+                try {
+                  return P4(e4(n4));
                 } catch {
                 }
-                n4 = Me2(), e4 = Je2(e4, r4, n4), e4 !== null && Go3(e4, t4, r4);
+            }
+            return null;
+          }
+          function L4(e4) {
+            return { current: e4 };
+          }
+          function x4(e4) {
+            0 > bo3 || (e4.current = Al3[bo3], Al3[bo3] = null, bo3--);
+          }
+          function I4(e4, n4) {
+            bo3++, Al3[bo3] = e4.current, e4.current = n4;
+          }
+          function K4(e4) {
+            return e4 >>>= 0, e4 === 0 ? 32 : 31 - (Ih3(e4) / Lh3 | 0) | 0;
+          }
+          function A4(e4) {
+            var n4 = e4 & 42;
+            if (n4 !== 0) return n4;
+            switch (e4 & -e4) {
+              case 1:
+                return 1;
+              case 2:
+                return 2;
+              case 4:
+                return 4;
+              case 8:
+                return 8;
+              case 16:
+                return 16;
+              case 32:
+                return 32;
+              case 64:
+                return 64;
+              case 128:
+                return 128;
+              case 256:
+              case 512:
+              case 1024:
+              case 2048:
+              case 4096:
+              case 8192:
+              case 16384:
+              case 32768:
+              case 65536:
+              case 131072:
+                return e4 & -e4;
+              case 262144:
+              case 524288:
+              case 1048576:
+              case 2097152:
+                return e4 & 3932160;
+              case 4194304:
+              case 8388608:
+              case 16777216:
+              case 33554432:
+                return e4 & 62914560;
+              case 67108864:
+                return 67108864;
+              case 134217728:
+                return 134217728;
+              case 268435456:
+                return 268435456;
+              case 536870912:
+                return 536870912;
+              case 1073741824:
+                return 0;
+              default:
+                return e4;
+            }
+          }
+          function z4(e4, n4, t4) {
+            var o4 = e4.pendingLanes;
+            if (o4 === 0) return 0;
+            var r4 = 0, i4 = e4.suspendedLanes, s4 = e4.pingedLanes;
+            e4 = e4.warmLanes;
+            var d4 = o4 & 134217727;
+            return d4 !== 0 ? (o4 = d4 & ~i4, o4 !== 0 ? r4 = A4(o4) : (s4 &= d4, s4 !== 0 ? r4 = A4(s4) : t4 || (t4 = d4 & ~e4, t4 !== 0 && (r4 = A4(t4))))) : (d4 = o4 & ~i4, d4 !== 0 ? r4 = A4(d4) : s4 !== 0 ? r4 = A4(s4) : t4 || (t4 = o4 & ~e4, t4 !== 0 && (r4 = A4(t4)))), r4 === 0 ? 0 : n4 !== 0 && n4 !== r4 && (n4 & i4) === 0 && (i4 = r4 & -r4, t4 = n4 & -n4, i4 >= t4 || i4 === 32 && (t4 & 4194048) !== 0) ? n4 : r4;
+          }
+          function E4(e4, n4) {
+            return (e4.pendingLanes & ~(e4.suspendedLanes & ~e4.pingedLanes) & n4) === 0;
+          }
+          function U4(e4, n4) {
+            (n4 & 8) !== 0 && (n4 |= n4 & 32);
+            var t4 = e4.entangledLanes;
+            if (t4 !== 0) for (e4 = e4.entanglements, t4 &= n4; 0 < t4; ) {
+              var o4 = 31 - fn3(t4), r4 = 1 << o4;
+              n4 |= e4[o4], t4 &= ~r4;
+            }
+            return n4;
+          }
+          function W5(e4, n4) {
+            switch (e4) {
+              case 1:
+              case 2:
+              case 4:
+              case 8:
+              case 64:
+                return n4 + 250;
+              case 16:
+              case 32:
+              case 128:
+              case 256:
+              case 512:
+              case 1024:
+              case 2048:
+              case 4096:
+              case 8192:
+              case 16384:
+              case 32768:
+              case 65536:
+              case 131072:
+              case 262144:
+              case 524288:
+              case 1048576:
+              case 2097152:
+                return n4 + 5e3;
+              case 4194304:
+              case 8388608:
+              case 16777216:
+              case 33554432:
+                return -1;
+              case 67108864:
+              case 134217728:
+              case 268435456:
+              case 536870912:
+              case 1073741824:
+                return -1;
+              default:
+                return -1;
+            }
+          }
+          function X4() {
+            var e4 = Si3;
+            return Si3 <<= 1, (Si3 & 62914560) === 0 && (Si3 = 4194304), e4;
+          }
+          function Z4(e4) {
+            for (var n4 = [], t4 = 0; 31 > t4; t4++) n4.push(e4);
+            return n4;
+          }
+          function se3(e4, n4) {
+            e4.pendingLanes |= n4, n4 !== 268435456 && (e4.suspendedLanes = 0, e4.pingedLanes = 0, e4.warmLanes = 0);
+          }
+          function ke3(e4, n4, t4, o4, r4, i4) {
+            var s4 = e4.pendingLanes;
+            e4.pendingLanes = t4, e4.suspendedLanes = 0, e4.pingedLanes = 0, e4.warmLanes = 0, e4.expiredLanes &= t4, e4.entangledLanes &= t4, e4.errorRecoveryDisabledLanes &= t4, e4.shellSuspendCounter = 0;
+            var d4 = e4.entanglements, v5 = e4.expirationTimes, w4 = e4.hiddenUpdates;
+            for (t4 = s4 & ~t4; 0 < t4; ) {
+              var _4 = 31 - fn3(t4), C4 = 1 << _4;
+              d4[_4] = 0, v5[_4] = -1;
+              var R4 = w4[_4];
+              if (R4 !== null) for (w4[_4] = null, _4 = 0; _4 < R4.length; _4++) {
+                var $4 = R4[_4];
+                $4 !== null && ($4.lane &= -536870913);
+              }
+              t4 &= ~C4;
+            }
+            o4 !== 0 && Y4(e4, o4, 0), i4 !== 0 && r4 === 0 && e4.tag !== 0 && (e4.suspendedLanes |= i4 & ~(s4 & ~n4));
+          }
+          function Y4(e4, n4, t4) {
+            e4.pendingLanes |= n4, e4.suspendedLanes &= ~n4;
+            var o4 = 31 - fn3(n4);
+            e4.entangledLanes |= n4, e4.entanglements[o4] = e4.entanglements[o4] | 1073741824 | t4 & 261930;
+          }
+          function F4(e4, n4) {
+            var t4 = e4.entangledLanes |= n4;
+            for (e4 = e4.entanglements; t4; ) {
+              var o4 = 31 - fn3(t4), r4 = 1 << o4;
+              r4 & n4 | e4[o4] & n4 && (e4[o4] |= n4), t4 &= ~r4;
+            }
+          }
+          function re3(e4, n4) {
+            var t4 = n4 & -n4;
+            return t4 = (t4 & 42) !== 0 ? 1 : qe3(t4), (t4 & (e4.suspendedLanes | n4)) !== 0 ? 0 : t4;
+          }
+          function qe3(e4) {
+            switch (e4) {
+              case 2:
+                e4 = 1;
+                break;
+              case 8:
+                e4 = 4;
+                break;
+              case 32:
+                e4 = 16;
+                break;
+              case 256:
+              case 512:
+              case 1024:
+              case 2048:
+              case 4096:
+              case 8192:
+              case 16384:
+              case 32768:
+              case 65536:
+              case 131072:
+              case 262144:
+              case 524288:
+              case 1048576:
+              case 2097152:
+              case 4194304:
+              case 8388608:
+              case 16777216:
+              case 33554432:
+                e4 = 128;
+                break;
+              case 268435456:
+                e4 = 134217728;
+                break;
+              default:
+                e4 = 0;
+            }
+            return e4;
+          }
+          function Ee3(e4) {
+            return e4 &= -e4, 2 < e4 ? 8 < e4 ? (e4 & 134217727) !== 0 ? 32 : 268435456 : 8 : 2;
+          }
+          function rn3(e4) {
+            if (typeof Dh3 == "function" && Mh3(e4), dn3 && typeof dn3.setStrictMode == "function") try {
+              dn3.setStrictMode(ar3, e4);
+            } catch {
+            }
+          }
+          function Ze2(e4, n4) {
+            if (e4.name != null && e4.name !== "auto") return e4.name;
+            if (n4.autoName !== null) return n4.autoName;
+            e4 = xn3.identifierPrefix;
+            var t4 = Ah3++;
+            return e4 = "_" + e4 + "t_" + t4.toString(32) + "_", n4.autoName = e4;
+          }
+          function Do3(e4) {
+            var n4;
+            if (e4 == null || typeof e4 == "string") return e4;
+            var t4 = null, o4 = Lo2;
+            if (o4 !== null) for (var r4 = 0; r4 < o4.length; r4++) {
+              var i4 = e4[o4[r4]];
+              if (i4 != null) {
+                if (i4 === "none") return "none";
+                t4 = t4 == null ? i4 : t4 + (" " + i4);
               }
             }
-            function Qo3(e4) {
-              var t4 = e4.alternate;
-              return e4 === pe3 || t4 !== null && t4 === pe3;
+            return (n4 = t4) != null ? n4 : e4.default;
+          }
+          function bn3(e4, n4) {
+            return e4 = Do3(e4), n4 = Do3(n4), n4 == null ? e4 === "auto" ? null : e4 : n4 === "auto" ? null : n4;
+          }
+          function vn3(e4, n4) {
+            return e4 === n4 && (e4 !== 0 || 1 / e4 === 1 / n4) || e4 !== e4 && n4 !== n4;
+          }
+          function Rn3(e4) {
+            if (Ul3 === void 0) try {
+              throw Error();
+            } catch (t4) {
+              var n4 = t4.stack.trim().match(/\n( *(at )?)/);
+              Ul3 = n4 && n4[1] || "", Uf2 = -1 < t4.stack.indexOf(`
+      at`) ? " (<anonymous>)" : -1 < t4.stack.indexOf("@") ? "@unknown:0:0" : "";
             }
-            function Wo3(e4, t4) {
-              Fn3 = wr3 = true;
-              var n4 = e4.pending;
-              n4 === null ? t4.next = t4 : (t4.next = n4.next, n4.next = t4), e4.pending = t4;
-            }
-            function Vo3(e4, t4, n4) {
-              ve3 !== null && (e4.mode & 1) !== 0 && (Y4 & 2) === 0 ? (e4 = t4.interleaved, e4 === null ? (n4.next = n4, st3 === null ? st3 = [t4] : st3.push(t4)) : (n4.next = e4.next, e4.next = n4), t4.interleaved = n4) : (e4 = t4.pending, e4 === null ? n4.next = n4 : (n4.next = e4.next, e4.next = n4), t4.pending = n4);
-            }
-            function Go3(e4, t4, n4) {
-              if ((n4 & 4194240) !== 0) {
-                var r4 = t4.lanes;
-                r4 &= e4.pendingLanes, n4 |= r4, t4.lanes = n4, hl3(e4, n4);
-              }
-            }
-            var Rr3 = { readContext: Ve3, useCallback: ke3, useContext: ke3, useEffect: ke3, useImperativeHandle: ke3, useInsertionEffect: ke3, useLayoutEffect: ke3, useMemo: ke3, useReducer: ke3, useRef: ke3, useState: ke3, useDebugValue: ke3, useDeferredValue: ke3, useTransition: ke3, useMutableSource: ke3, useSyncExternalStore: ke3, useId: ke3, unstable_isNewReconciler: false }, lc3 = { readContext: Ve3, useCallback: function(e4, t4) {
-              return Et2().memoizedState = [e4, t4 === void 0 ? null : t4], e4;
-            }, useContext: Ve3, useEffect: Bl3, useImperativeHandle: function(e4, t4, n4) {
-              return n4 = n4 != null ? n4.concat([e4]) : null, xr3(4194308, 4, Ho3.bind(null, t4, e4), n4);
-            }, useLayoutEffect: function(e4, t4) {
-              return xr3(4194308, 4, e4, t4);
-            }, useInsertionEffect: function(e4, t4) {
-              return xr3(4, 2, e4, t4);
-            }, useMemo: function(e4, t4) {
-              var n4 = Et2();
-              return t4 = t4 === void 0 ? null : t4, e4 = e4(), n4.memoizedState = [e4, t4], e4;
-            }, useReducer: function(e4, t4, n4) {
-              var r4 = Et2();
-              return t4 = n4 !== void 0 ? n4(t4) : t4, r4.memoizedState = r4.baseState = t4, e4 = { pending: null, interleaved: null, lanes: 0, dispatch: null, lastRenderedReducer: e4, lastRenderedState: t4 }, r4.queue = e4, e4 = e4.dispatch = nc3.bind(null, pe3, e4), [r4.memoizedState, e4];
-            }, useRef: function(e4) {
-              var t4 = Et2();
-              return e4 = { current: e4 }, t4.memoizedState = e4;
-            }, useState: Al3, useDebugValue: Ql3, useDeferredValue: function(e4) {
-              var t4 = Al3(e4), n4 = t4[0], r4 = t4[1];
-              return Bl3(function() {
-                var l4 = Ke3.transition;
-                Ke3.transition = {};
+            return `
+  ` + Ul3 + e4 + Uf2;
+          }
+          function Mo3(e4, n4) {
+            if (!e4 || Vl3) return "";
+            Vl3 = true;
+            var t4 = Error.prepareStackTrace;
+            Error.prepareStackTrace = void 0;
+            try {
+              var o4 = { DetermineComponentFrameRoot: function() {
                 try {
-                  r4(e4);
-                } finally {
-                  Ke3.transition = l4;
+                  if (n4) {
+                    var C4 = function() {
+                      throw Error();
+                    };
+                    if (Object.defineProperty(C4.prototype, "props", { set: function() {
+                      throw Error();
+                    } }), typeof Reflect == "object" && Reflect.construct) {
+                      try {
+                        Reflect.construct(C4, []);
+                      } catch (ne3) {
+                        var R4 = ne3;
+                      }
+                      Reflect.construct(e4, [], C4);
+                    } else {
+                      try {
+                        C4.call();
+                      } catch (ne3) {
+                        R4 = ne3;
+                      }
+                      C4 = false;
+                      try {
+                        var $4 = Object.getOwnPropertyDescriptor(e4.prototype, "props");
+                        Object.defineProperty(e4.prototype, "props", { configurable: true, set: function() {
+                          throw Error();
+                        } }), C4 = true, new e4();
+                      } finally {
+                        C4 && ($4 !== void 0 ? Object.defineProperty(e4.prototype, "props", $4) : delete e4.prototype.props);
+                      }
+                    }
+                  } else {
+                    try {
+                      throw Error();
+                    } catch (ne3) {
+                      R4 = ne3;
+                    }
+                    (C4 = e4()) && typeof C4.catch == "function" && C4.catch(function() {
+                    });
+                  }
+                } catch (ne3) {
+                  if (ne3 && R4 && typeof ne3.stack == "string") return [ne3.stack, R4.stack];
                 }
-              }, [e4]), n4;
-            }, useTransition: function() {
-              var e4 = Al3(false), t4 = e4[0];
-              return e4 = tc3.bind(null, e4[1]), Et2().memoizedState = e4, [t4, e4];
-            }, useMutableSource: function() {
-            }, useSyncExternalStore: function(e4, t4, n4) {
-              var r4 = pe3, l4 = Et2();
-              if (ae3) {
-                if (n4 === void 0) throw Error(m4(407));
-                n4 = n4();
-              } else {
-                if (n4 = t4(), ve3 === null) throw Error(m4(349));
-                (fn3 & 30) !== 0 || To3(r4, t4, n4);
-              }
-              l4.memoizedState = n4;
-              var i4 = { value: n4, getSnapshot: t4 };
-              return l4.queue = i4, Bl3(Lo2.bind(null, r4, i4, e4), [e4]), r4.flags |= 2048, Hn3(9, Mo3.bind(null, r4, i4, n4, t4), void 0, null), n4;
-            }, useId: function() {
-              var e4 = Et2(), t4 = ve3.identifierPrefix;
-              if (ae3) {
-                var n4 = wt3, r4 = St3;
-                n4 = (r4 & ~(1 << 32 - tt3(r4) - 1)).toString(32) + n4, t4 = ":" + t4 + "R" + n4, n4 = Dn3++, 0 < n4 && (t4 += "H" + n4.toString(32)), t4 += ":";
-              } else n4 = ec3++, t4 = ":" + t4 + "r" + n4.toString(32) + ":";
-              return e4.memoizedState = t4;
-            }, unstable_isNewReconciler: false }, ic3 = { readContext: Ve3, useCallback: Uo3, useContext: Ve3, useEffect: jn3, useImperativeHandle: jo3, useInsertionEffect: Fo3, useLayoutEffect: Do3, useMemo: Ao3, useReducer: Er3, useRef: Oo3, useState: function() {
-              return Er3(At3);
-            }, useDebugValue: Ql3, useDeferredValue: function(e4) {
-              var t4 = Er3(At3), n4 = t4[0], r4 = t4[1];
-              return jn3(function() {
-                var l4 = Ke3.transition;
-                Ke3.transition = {};
-                try {
-                  r4(e4);
-                } finally {
-                  Ke3.transition = l4;
+                return [null, null];
+              } };
+              o4.DetermineComponentFrameRoot.displayName = "DetermineComponentFrameRoot";
+              var r4 = Object.getOwnPropertyDescriptor(o4.DetermineComponentFrameRoot, "name");
+              r4 && r4.configurable && Object.defineProperty(o4.DetermineComponentFrameRoot, "name", { value: "DetermineComponentFrameRoot" });
+              var i4 = o4.DetermineComponentFrameRoot(), s4 = i4[0], d4 = i4[1];
+              if (s4 && d4) {
+                var v5 = s4.split(`
+  `), w4 = d4.split(`
+  `);
+                for (r4 = o4 = 0; o4 < v5.length && !v5[o4].includes("DetermineComponentFrameRoot"); ) o4++;
+                for (; r4 < w4.length && !w4[r4].includes("DetermineComponentFrameRoot"); ) r4++;
+                if (o4 === v5.length || r4 === w4.length) for (o4 = v5.length - 1, r4 = w4.length - 1; 1 <= o4 && 0 <= r4 && v5[o4] !== w4[r4]; ) r4--;
+                for (; 1 <= o4 && 0 <= r4; o4--, r4--) if (v5[o4] !== w4[r4]) {
+                  if (o4 !== 1 || r4 !== 1) do
+                    if (o4--, r4--, 0 > r4 || v5[o4] !== w4[r4]) {
+                      var _4 = `
+  ` + v5[o4].replace(" at new ", " at ");
+                      return e4.displayName && _4.includes("<anonymous>") && (_4 = _4.replace("<anonymous>", e4.displayName)), _4;
+                    }
+                  while (1 <= o4 && 0 <= r4);
+                  break;
                 }
-              }, [e4]), n4;
-            }, useTransition: function() {
-              var e4 = Er3(At3)[0], t4 = ct3().memoizedState;
-              return [e4, t4];
-            }, useMutableSource: Co3, useSyncExternalStore: No3, useId: Bo3, unstable_isNewReconciler: false }, oc3 = { readContext: Ve3, useCallback: Uo3, useContext: Ve3, useEffect: jn3, useImperativeHandle: jo3, useInsertionEffect: Fo3, useLayoutEffect: Do3, useMemo: Ao3, useReducer: _r3, useRef: Oo3, useState: function() {
-              return _r3(At3);
-            }, useDebugValue: Ql3, useDeferredValue: function(e4) {
-              var t4 = _r3(At3), n4 = t4[0], r4 = t4[1];
-              return jn3(function() {
-                var l4 = Ke3.transition;
-                Ke3.transition = {};
-                try {
-                  r4(e4);
-                } finally {
-                  Ke3.transition = l4;
+              }
+            } finally {
+              Vl3 = false, Error.prepareStackTrace = t4;
+            }
+            return (t4 = e4 ? e4.displayName || e4.name : "") ? Rn3(t4) : "";
+          }
+          function xr3(e4, n4) {
+            switch (e4.tag) {
+              case 26:
+              case 27:
+              case 5:
+                return Rn3(e4.type);
+              case 16:
+                return Rn3("Lazy");
+              case 13:
+                return e4.child !== n4 && n4 !== null ? Rn3("Suspense Fallback") : Rn3("Suspense");
+              case 19:
+                return Rn3("SuspenseList");
+              case 0:
+              case 15:
+                return Mo3(e4.type, false);
+              case 11:
+                return Mo3(e4.type.render, false);
+              case 1:
+                return Mo3(e4.type, true);
+              case 31:
+                return Rn3("Activity");
+              case 30:
+                return Rn3("ViewTransition");
+              default:
+                return "";
+            }
+          }
+          function Ao3(e4) {
+            try {
+              var n4 = "", t4 = null;
+              do
+                n4 += xr3(e4, t4), t4 = e4, e4 = e4.return;
+              while (e4);
+              return n4;
+            } catch (o4) {
+              return `
+  Error generating stack: ` + o4.message + `
+  ` + o4.stack;
+            }
+          }
+          function an3(e4, n4) {
+            if (typeof e4 == "object" && e4 !== null) {
+              var t4 = Vf2.get(e4);
+              return t4 !== void 0 ? t4 : (n4 = { value: e4, source: n4, stack: Ao3(n4) }, Vf2.set(e4, n4), n4);
+            }
+            return { value: e4, source: n4, stack: Ao3(n4) };
+          }
+          function ye3(e4, n4) {
+            yo3[So3++] = lr3, yo3[So3++] = ki3, ki3 = e4, lr3 = n4;
+          }
+          function Ve3(e4, n4, t4) {
+            wn3[kn3++] = Dn3, wn3[kn3++] = Mn3, wn3[kn3++] = yt3, yt3 = e4;
+            var o4 = Dn3;
+            e4 = Mn3;
+            var r4 = 32 - fn3(o4) - 1;
+            o4 &= ~(1 << r4), t4 += 1;
+            var i4 = 32 - fn3(n4) + r4;
+            if (30 < i4) {
+              var s4 = r4 - r4 % 5;
+              i4 = (o4 & (1 << s4) - 1).toString(32), o4 >>= s4, r4 -= s4, Dn3 = 1 << 32 - fn3(n4) + r4 | t4 << r4 | o4, Mn3 = i4 + e4;
+            } else Dn3 = 1 << i4 | t4 << r4 | o4, Mn3 = e4;
+          }
+          function En3(e4) {
+            e4.return !== null && (ye3(e4, 1), Ve3(e4, 1, 0));
+          }
+          function eo3(e4) {
+            for (; e4 === ki3; ) ki3 = yo3[--So3], yo3[So3] = null, lr3 = yo3[--So3], yo3[So3] = null;
+            for (; e4 === yt3; ) yt3 = wn3[--kn3], wn3[kn3] = null, Mn3 = wn3[--kn3], wn3[kn3] = null, Dn3 = wn3[--kn3], wn3[kn3] = null;
+          }
+          function Qn3(e4, n4) {
+            wn3[kn3++] = Dn3, wn3[kn3++] = Mn3, wn3[kn3++] = yt3, Dn3 = n4.id, Mn3 = n4.overflow, yt3 = e4;
+          }
+          function no3(e4, n4) {
+            I4(St3, n4), I4(ur3, e4), I4(Ae3, null), e4 = qp3(n4), x4(Ae3), I4(Ae3, e4);
+          }
+          function lt3() {
+            x4(Ae3), x4(ur3), x4(St3);
+          }
+          function aa3(e4) {
+            var n4 = e4.memoizedState;
+            n4 !== null && (n4 = n4.memoizedState, On3 ? et2._currentValue = n4 : et2._currentValue2 = n4, I4(zi3, e4)), n4 = Ae3.current;
+            var t4 = Jp3(n4, e4.type);
+            n4 !== t4 && (I4(ur3, e4), I4(Ae3, t4));
+          }
+          function Rr3(e4) {
+            ur3.current === e4 && (x4(Ae3), x4(ur3)), zi3.current === e4 && (x4(zi3), On3 ? et2._currentValue = ho3 : et2._currentValue2 = ho3);
+          }
+          function Gn3(e4) {
+            var n4 = Error(c4(418, 1 < arguments.length && arguments[1] !== void 0 && arguments[1] ? "text" : "HTML", ""));
+            throw Bo3(an3(n4, e4)), $l3;
+          }
+          function $u3(e4, n4) {
+            if (!Me2) throw Error(c4(175));
+            sh3(e4.stateNode, e4.type, e4.memoizedProps, n4, e4) || Gn3(e4, true);
+          }
+          function Ir3(e4) {
+            for (Le2 = e4.return; Le2; ) switch (Le2.tag) {
+              case 5:
+              case 31:
+              case 13:
+                zn3 = false;
+                return;
+              case 27:
+              case 3:
+                zn3 = true;
+                return;
+              default:
+                Le2 = Le2.return;
+            }
+          }
+          function to3(e4) {
+            if (!Me2 || e4 !== Le2) return false;
+            if (!V4) return Ir3(e4), V4 = true, false;
+            var n4 = e4.tag;
+            if (me3 ? n4 !== 3 && n4 !== 27 && (n4 !== 5 || Rf2(e4.type) && !hi3(e4.type, e4.memoizedProps)) && fe3 && Gn3(e4) : n4 !== 3 && (n4 !== 5 || Rf2(e4.type) && !hi3(e4.type, e4.memoizedProps)) && fe3 && Gn3(e4), Ir3(e4), n4 === 13) {
+              if (!Me2) throw Error(c4(316));
+              if (e4 = e4.memoizedState, e4 = e4 !== null ? e4.dehydrated : null, !e4) throw Error(c4(317));
+              fe3 = mh3(e4);
+            } else if (n4 === 31) {
+              if (e4 = e4.memoizedState, e4 = e4 !== null ? e4.dehydrated : null, !e4) throw Error(c4(317));
+              fe3 = ph3(e4);
+            } else fe3 = me3 && n4 === 27 ? Ym3(e4.type, fe3) : Le2 ? xf2(e4.stateNode) : null;
+            return true;
+          }
+          function Lt3() {
+            Me2 && (fe3 = Le2 = null, V4 = false);
+          }
+          function la3() {
+            var e4 = wt3;
+            return e4 !== null && (on3 === null ? on3 = e4 : on3.push.apply(on3, e4), wt3 = null), e4;
+          }
+          function Bo3(e4) {
+            wt3 === null ? wt3 = [e4] : wt3.push(e4);
+          }
+          function ut3(e4, n4, t4) {
+            On3 ? (I4(Ti3, n4._currentValue), n4._currentValue = t4) : (I4(Ti3, n4._currentValue2), n4._currentValue2 = t4);
+          }
+          function qn3(e4) {
+            var n4 = Ti3.current;
+            On3 ? e4._currentValue = n4 : e4._currentValue2 = n4, x4(Ti3);
+          }
+          function Lr3(e4, n4, t4) {
+            for (; e4 !== null; ) {
+              var o4 = e4.alternate;
+              if ((e4.childLanes & n4) !== n4 ? (e4.childLanes |= n4, o4 !== null && (o4.childLanes |= n4)) : o4 !== null && (o4.childLanes & n4) !== n4 && (o4.childLanes |= n4), e4 === t4) break;
+              e4 = e4.return;
+            }
+          }
+          function ua3(e4, n4, t4, o4) {
+            var r4 = e4.child;
+            for (r4 !== null && (r4.return = e4); r4 !== null; ) {
+              var i4 = r4.dependencies;
+              if (i4 !== null) {
+                var s4 = r4.child;
+                i4 = i4.firstContext;
+                e: for (; i4 !== null; ) {
+                  var d4 = i4;
+                  i4 = r4;
+                  for (var v5 = 0; v5 < n4.length; v5++) if (d4.context === n4[v5]) {
+                    i4.lanes |= t4, d4 = i4.alternate, d4 !== null && (d4.lanes |= t4), Lr3(i4.return, t4, e4), o4 || (s4 = null);
+                    break e;
+                  }
+                  i4 = d4.next;
                 }
-              }, [e4]), n4;
-            }, useTransition: function() {
-              var e4 = _r3(At3)[0], t4 = ct3().memoizedState;
-              return [e4, t4];
-            }, useMutableSource: Co3, useSyncExternalStore: No3, useId: Bo3, unstable_isNewReconciler: false };
-            function Wl3(e4, t4) {
-              try {
-                var n4 = "", r4 = t4;
-                do
-                  n4 += ba3(r4), r4 = r4.return;
-                while (r4);
-                var l4 = n4;
-              } catch (i4) {
-                l4 = `
-  Error generating stack: ` + i4.message + `
-  ` + i4.stack;
+              } else if (r4.tag === 18) {
+                if (s4 = r4.return, s4 === null) throw Error(c4(341));
+                s4.lanes |= t4, i4 = s4.alternate, i4 !== null && (i4.lanes |= t4), Lr3(s4, t4, e4), s4 = null;
+              } else r4.tag === 13 && r4.memoizedState !== null && r4.memoizedState.dehydrated === null ? (r4.lanes |= t4, s4 = r4.alternate, s4 !== null && (s4.lanes |= t4), Lr3(r4.return, t4, e4), s4 = r4.child, s4 = s4 !== null ? s4.sibling : null) : s4 = r4.child;
+              if (s4 !== null) s4.return = r4;
+              else for (s4 = r4; s4 !== null; ) {
+                if (s4 === e4) {
+                  s4 = null;
+                  break;
+                }
+                if (r4 = s4.sibling, r4 !== null) {
+                  r4.return = s4.return, s4 = r4;
+                  break;
+                }
+                s4 = s4.return;
               }
-              return { value: e4, source: t4, stack: l4 };
+              r4 = s4;
             }
-            function Vl3(e4, t4) {
-              try {
-                console.error(t4.value);
-              } catch (n4) {
-                setTimeout(function() {
-                  throw n4;
-                });
+          }
+          function Ht3(e4, n4, t4, o4) {
+            e4 = null;
+            for (var r4 = n4, i4 = false; r4 !== null; ) {
+              if (!i4) {
+                if ((r4.flags & 524288) !== 0) i4 = true;
+                else if ((r4.flags & 262144) !== 0) break;
+              }
+              if (r4.tag === 10) {
+                var s4 = r4.alternate;
+                if (s4 === null) throw Error(c4(387));
+                if (s4 = s4.memoizedProps, s4 !== null) {
+                  var d4 = r4.type;
+                  pn3(r4.pendingProps.value, s4.value) || (e4 !== null ? e4.push(d4) : e4 = [d4]);
+                }
+              } else if (r4 === zi3.current) {
+                if (s4 = r4.alternate, s4 === null) throw Error(c4(387));
+                s4.memoizedState.memoizedState !== r4.memoizedState.memoizedState && (e4 !== null ? e4.push(et2) : e4 = [et2]);
+              }
+              r4 = r4.return;
+            }
+            return e4 !== null && ua3(n4, e4, t4, o4), n4.flags |= 262144, e4 !== null;
+          }
+          function Hr3(e4) {
+            for (e4 = e4.firstContext; e4 !== null; ) {
+              var n4 = e4.context;
+              if (!pn3(On3 ? n4._currentValue : n4._currentValue2, e4.memoizedValue)) return true;
+              e4 = e4.next;
+            }
+            return false;
+          }
+          function Ft3(e4) {
+            Bt3 = e4, nt2 = null, e4 = e4.dependencies, e4 !== null && (e4.firstContext = null);
+          }
+          function Oe2(e4) {
+            return Qu3(Bt3, e4);
+          }
+          function Fr3(e4, n4) {
+            return Bt3 === null && Ft3(e4), Qu3(e4, n4);
+          }
+          function Qu3(e4, n4) {
+            var t4 = On3 ? n4._currentValue : n4._currentValue2;
+            if (n4 = { context: n4, memoizedValue: t4, next: null }, nt2 === null) {
+              if (e4 === null) throw Error(c4(308));
+              nt2 = n4, e4.dependencies = { lanes: 0, firstContext: n4 }, e4.flags |= 524288;
+            } else nt2 = nt2.next = n4;
+            return t4;
+          }
+          function sa3() {
+            return { controller: new Wh3(), data: /* @__PURE__ */ new Map(), refCount: 0 };
+          }
+          function Wo3(e4) {
+            e4.refCount--, e4.refCount === 0 && Uh3(Vh3, function() {
+              e4.controller.abort();
+            });
+          }
+          function Gu3(e4, n4) {
+            if ((e4.pendingLanes & 4194048) !== 0) {
+              var t4 = e4.transitionTypes;
+              for (t4 === null && (t4 = e4.transitionTypes = []), e4 = 0; e4 < n4.length; e4++) {
+                var o4 = n4[e4];
+                t4.indexOf(o4) === -1 && t4.push(o4);
               }
             }
-            var uc3 = typeof WeakMap == "function" ? WeakMap : Map;
-            function Xo3(e4, t4, n4) {
-              n4 = yt3(-1, n4), n4.tag = 3, n4.payload = { element: null };
-              var r4 = t4.value;
-              return n4.callback = function() {
-                Br3 || (Br3 = true, si3 = r4), Vl3(e4, t4);
-              }, n4;
+          }
+          function sp3(e4) {
+            var n4 = e4.transitionTypes;
+            return e4.transitionTypes = null, n4;
+          }
+          function Or3() {
+          }
+          function In3(e4) {
+            e4 !== ko2 && e4.next === null && (ko2 === null ? wo3 = ko2 = e4 : ko2 = ko2.next = e4), _i3 = true, Ql3 || (Ql3 = true, cp3());
+          }
+          function oo3(e4, n4) {
+            if (!Gl3 && _i3) {
+              Gl3 = true;
+              do
+                for (var t4 = false, o4 = wo3; o4 !== null; ) {
+                  if (!n4) if (e4 !== 0) {
+                    var r4 = o4.pendingLanes;
+                    if (r4 === 0) var i4 = 0;
+                    else {
+                      var s4 = o4.suspendedLanes, d4 = o4.pingedLanes;
+                      i4 = (1 << 31 - fn3(42 | e4) + 1) - 1, i4 &= r4 & ~(s4 & ~d4), i4 = i4 & 201326741 ? i4 & 201326741 | 1 : i4 ? i4 | 2 : 0;
+                    }
+                    i4 !== 0 && (t4 = true, Zu3(o4, i4));
+                  } else i4 = J4, i4 = z4(o4, o4 === ue3 ? i4 : 0, o4.cancelPendingCommit !== null || o4.timeoutHandle !== At3), (i4 & 3) === 0 || E4(o4, i4) || (t4 = true, Zu3(o4, i4));
+                  o4 = o4.next;
+                }
+              while (t4);
+              Gl3 = false;
             }
-            function Yo3(e4, t4, n4) {
-              n4 = yt3(-1, n4), n4.tag = 3;
-              var r4 = e4.type.getDerivedStateFromError;
-              if (typeof r4 == "function") {
-                var l4 = t4.value;
-                n4.payload = function() {
-                  return r4(l4);
-                }, n4.callback = function() {
-                  Vl3(e4, t4);
-                };
+          }
+          function qu3() {
+            Ju3();
+          }
+          function Ju3() {
+            _i3 = Ql3 = false;
+            var e4 = 0;
+            Wt2 !== 0 && rm3() && (e4 = Wt2);
+            for (var n4 = en3(), t4 = null, o4 = wo3; o4 !== null; ) {
+              var r4 = o4.next, i4 = Ku3(o4, n4);
+              i4 === 0 ? (o4.next = null, t4 === null ? wo3 = r4 : t4.next = r4, r4 === null && (ko2 = t4)) : (t4 = o4, (e4 !== 0 || (i4 & 3) !== 0) && (_i3 = true)), o4 = r4;
+            }
+            ge3 !== 0 && ge3 !== 5 || oo3(e4, false), Wt2 !== 0 && (Wt2 = 0);
+          }
+          function Ku3(e4, n4) {
+            for (var t4 = e4.suspendedLanes, o4 = e4.pingedLanes, r4 = e4.expirationTimes, i4 = e4.pendingLanes & -62914561; 0 < i4; ) {
+              var s4 = 31 - fn3(i4), d4 = 1 << s4, v5 = r4[s4];
+              v5 === -1 ? ((d4 & t4) === 0 || (d4 & o4) !== 0) && (r4[s4] = W5(d4, n4)) : v5 <= n4 && (e4.expiredLanes |= d4), i4 &= ~d4;
+            }
+            if (n4 = ue3, t4 = J4, t4 = z4(e4, e4 === n4 ? t4 : 0, e4.cancelPendingCommit !== null || e4.timeoutHandle !== At3), o4 = e4.callbackNode, t4 === 0 || e4 === n4 && (ae3 === 2 || ae3 === 9) || e4.cancelPendingCommit !== null) return o4 !== null && o4 !== null && Bl3(o4), e4.callbackNode = null, e4.callbackPriority = 0;
+            if ((t4 & 3) === 0 || E4(e4, t4)) {
+              if (n4 = t4 & -t4, n4 === e4.callbackPriority) return n4;
+              switch (o4 !== null && Bl3(o4), Ee3(t4)) {
+                case 2:
+                case 8:
+                  t4 = Oh3;
+                  break;
+                case 32:
+                  t4 = Wl3;
+                  break;
+                case 268435456:
+                  t4 = jh3;
+                  break;
+                default:
+                  t4 = Wl3;
               }
-              var i4 = e4.stateNode;
-              return i4 !== null && typeof i4.componentDidCatch == "function" && (n4.callback = function() {
-                Vl3(e4, t4), typeof r4 != "function" && (Tt2 === null ? Tt2 = /* @__PURE__ */ new Set([this]) : Tt2.add(this));
-                var a4 = t4.stack;
-                this.componentDidCatch(t4.value, { componentStack: a4 !== null ? a4 : "" });
-              }), n4;
+              return o4 = Xu3.bind(null, e4), t4 = wi3(t4, o4), e4.callbackPriority = n4, e4.callbackNode = t4, n4;
             }
-            function Ko3(e4, t4, n4) {
-              var r4 = e4.pingCache;
-              if (r4 === null) {
-                r4 = e4.pingCache = new uc3();
-                var l4 = /* @__PURE__ */ new Set();
-                r4.set(t4, l4);
-              } else l4 = r4.get(t4), l4 === void 0 && (l4 = /* @__PURE__ */ new Set(), r4.set(t4, l4));
-              l4.has(n4) || (l4.add(n4), e4 = Ec3.bind(null, e4, t4, n4), t4.then(e4, e4));
+            return o4 !== null && o4 !== null && Bl3(o4), e4.callbackPriority = 2, e4.callbackNode = null, 2;
+          }
+          function Xu3(e4, n4) {
+            if (ge3 !== 0 && ge3 !== 5) return e4.callbackNode = null, e4.callbackPriority = 0, null;
+            var t4 = e4.callbackNode;
+            if (tr3() && e4.callbackNode !== t4) return null;
+            var o4 = J4;
+            return o4 = z4(e4, e4 === ue3 ? o4 : 0, e4.cancelPendingCommit !== null || e4.timeoutHandle !== At3), o4 === 0 ? null : (Vc2(e4, o4, n4), Ku3(e4, en3()), e4.callbackNode != null && e4.callbackNode === t4 ? Xu3.bind(null, e4) : null);
+          }
+          function Zu3(e4, n4) {
+            if (tr3()) return null;
+            Vc2(e4, n4, true);
+          }
+          function cp3() {
+            dm3 ? pm3(function() {
+              (G4 & 6) !== 0 ? wi3(Bf2, qu3) : Ju3();
+            }) : wi3(Bf2, qu3);
+          }
+          function ca3() {
+            if (Wt2 === 0) {
+              var e4 = Ut3;
+              e4 === 0 && (e4 = vi3, vi3 <<= 1, (vi3 & 261888) === 0 && (vi3 = 256)), Wt2 = e4;
             }
-            function Jo3(e4) {
-              do {
-                var t4;
-                if ((t4 = e4.tag === 13) && (t4 = e4.memoizedState, t4 = t4 !== null ? t4.dehydrated !== null : true), t4) return e4;
-                e4 = e4.return;
-              } while (e4 !== null);
+            return Wt2;
+          }
+          function fp3(e4, n4) {
+            if (cr3 === null) {
+              var t4 = cr3 = [];
+              ql3 = 0, Ut3 = ca3(), zo3 = { status: "pending", value: void 0, then: function(o4) {
+                t4.push(o4);
+              } };
+            }
+            return ql3++, n4.then(Yu3, Yu3), n4;
+          }
+          function Yu3() {
+            if (--ql3 === 0 && (sr3 = null, cr3 !== null)) {
+              zo3 !== null && (zo3.status = "fulfilled");
+              var e4 = cr3;
+              cr3 = null, Ut3 = 0, zo3 = null;
+              for (var n4 = 0; n4 < e4.length; n4++) (0, e4[n4])();
+            }
+          }
+          function dp3(e4, n4) {
+            var t4 = [], o4 = { status: "pending", value: null, reason: null, then: function(r4) {
+              t4.push(r4);
+            } };
+            return e4.then(function() {
+              o4.status = "fulfilled", o4.value = n4;
+              for (var r4 = 0; r4 < t4.length; r4++) (0, t4[r4])(n4);
+            }, function(r4) {
+              for (o4.status = "rejected", o4.reason = r4, r4 = 0; r4 < t4.length; r4++) (0, t4[r4])(void 0);
+            }), o4;
+          }
+          function fa3() {
+            var e4 = Vt3.current;
+            return e4 !== null ? e4 : ue3.pooledCache;
+          }
+          function jr3(e4, n4) {
+            n4 === null ? I4(Vt3, Vt3.current) : I4(Vt3, n4.pool);
+          }
+          function es3() {
+            var e4 = fa3();
+            return e4 === null ? null : { parent: On3 ? he3._currentValue : he3._currentValue2, pool: e4 };
+          }
+          function Dr3(e4, n4) {
+            if (pn3(e4, n4)) return true;
+            if (typeof e4 != "object" || e4 === null || typeof n4 != "object" || n4 === null) return false;
+            var t4 = Object.keys(e4), o4 = Object.keys(n4);
+            if (t4.length !== o4.length) return false;
+            for (o4 = 0; o4 < t4.length; o4++) {
+              var r4 = t4[o4];
+              if (!Bh3.call(n4, r4) || !pn3(e4[r4], n4[r4])) return false;
+            }
+            return true;
+          }
+          function ns3(e4) {
+            return e4 = e4.status, e4 === "fulfilled" || e4 === "rejected";
+          }
+          function ts3(e4, n4, t4) {
+            switch (t4 = e4[t4], t4 === void 0 ? e4.push(n4) : t4 !== n4 && (n4.then(Or3, Or3), n4 = t4), n4.status) {
+              case "fulfilled":
+                return n4.value;
+              case "rejected":
+                throw e4 = n4.reason, rs3(e4), e4 === void 0 && !("reason" in n4) ? Error(c4(600)) : e4;
+              default:
+                if (typeof n4.status == "string") n4.then(Or3, Or3);
+                else {
+                  if (e4 = ue3, e4 !== null && 100 < e4.shellSuspendCounter) throw Error(c4(482));
+                  e4 = n4, e4.status = "pending", e4.then(function(o4) {
+                    if (n4.status === "pending") {
+                      var r4 = n4;
+                      r4.status = "fulfilled", r4.value = o4;
+                    }
+                  }, function(o4) {
+                    if (n4.status === "pending") {
+                      var r4 = n4;
+                      r4.status = "rejected", r4.reason = o4;
+                    }
+                  });
+                }
+                switch (n4.status) {
+                  case "fulfilled":
+                    return n4.value;
+                  case "rejected":
+                    throw e4 = n4.reason, rs3(e4), e4;
+                }
+                throw $t3 = n4, To3;
+            }
+          }
+          function Ot3(e4) {
+            try {
+              var n4 = e4._init;
+              return n4(e4._payload);
+            } catch (t4) {
+              throw t4 !== null && typeof t4 == "object" && typeof t4.then == "function" ? ($t3 = t4, To3) : t4;
+            }
+          }
+          function os3() {
+            if ($t3 === null) throw Error(c4(459));
+            var e4 = $t3;
+            return $t3 = null, e4;
+          }
+          function rs3(e4) {
+            if (e4 === To3 || e4 === Ei3) throw Error(c4(483));
+          }
+          function Mr3(e4) {
+            var n4 = fr3;
+            return fr3 += 1, _o3 === null && (_o3 = []), ts3(_o3, e4, n4);
+          }
+          function st3(e4, n4) {
+            n4 = n4.props.ref, e4.ref = n4 !== void 0 ? n4 : null;
+          }
+          function Ar3(e4, n4) {
+            throw n4.$$typeof === Bp3 ? Error(c4(525)) : (e4 = Object.prototype.toString.call(n4), Error(c4(31, e4 === "[object Object]" ? "object with keys {" + Object.keys(n4).join(", ") + "}" : e4)));
+          }
+          function is3(e4) {
+            function n4(b4, p4) {
+              if (e4) {
+                var y4 = b4.deletions;
+                y4 === null ? (b4.deletions = [p4], b4.flags |= 16) : y4.push(p4);
+              }
+            }
+            function t4(b4, p4) {
+              if (!e4) return null;
+              for (; p4 !== null; ) n4(b4, p4), p4 = p4.sibling;
               return null;
             }
-            function Zo3(e4, t4, n4, r4, l4) {
-              return (e4.mode & 1) === 0 ? (e4 === t4 ? e4.flags |= 65536 : (e4.flags |= 128, n4.flags |= 131072, n4.flags &= -52805, n4.tag === 1 && (n4.alternate === null ? n4.tag = 17 : (t4 = yt3(-1, 1), t4.tag = 2, Nt3(n4, t4))), n4.lanes |= 1), e4) : (e4.flags |= 65536, e4.lanes = l4, e4);
+            function o4(b4) {
+              for (var p4 = /* @__PURE__ */ new Map(); b4 !== null; ) b4.key === null ? p4.set(b4.index, b4) : p4.set(b4.key, b4), b4 = b4.sibling;
+              return p4;
             }
-            function ft3(e4) {
-              e4.flags |= 4;
+            function r4(b4, p4) {
+              return b4 = Xn3(b4, p4), b4.index = 0, b4.sibling = null, b4;
             }
-            function qo3(e4, t4) {
-              if (e4 !== null && e4.child === t4.child) return true;
-              if ((t4.flags & 16) !== 0) return false;
-              for (e4 = t4.child; e4 !== null; ) {
-                if ((e4.flags & 12854) !== 0 || (e4.subtreeFlags & 12854) !== 0) return false;
-                e4 = e4.sibling;
+            function i4(b4, p4, y4) {
+              return b4.index = y4, e4 ? (y4 = b4.alternate, y4 !== null ? (y4 = y4.index, y4 < p4 ? (b4.flags |= 2, p4) : y4) : (b4.flags |= 134217730, p4)) : (b4.flags |= 1048576, p4);
+            }
+            function s4(b4) {
+              return e4 && b4.alternate === null && (b4.flags |= 134217730), b4;
+            }
+            function d4(b4, p4, y4, N4) {
+              return p4 === null || p4.tag !== 6 ? (p4 = kl3(y4, b4.mode, N4), p4.return = b4, p4) : (p4 = r4(p4, y4), p4.return = b4, p4);
+            }
+            function v5(b4, p4, y4, N4) {
+              var j4 = y4.type;
+              return j4 === mo3 ? (b4 = _4(b4, p4, y4.props.children, N4, y4.key), st3(b4, y4), b4) : p4 !== null && (p4.elementType === j4 || typeof j4 == "object" && j4 !== null && j4.$$typeof === vt3 && Ot3(j4) === p4.type) ? (p4 = r4(p4, y4.props), st3(p4, y4), p4.return = b4, p4) : (p4 = di2(y4.type, y4.key, y4.props, null, b4.mode, N4), st3(p4, y4), p4.return = b4, p4);
+            }
+            function w4(b4, p4, y4, N4) {
+              return p4 === null || p4.tag !== 4 || p4.stateNode.containerInfo !== y4.containerInfo || p4.stateNode.implementation !== y4.implementation ? (p4 = zl3(y4, b4.mode, N4), p4.return = b4, p4) : (p4 = r4(p4, y4.children || []), p4.return = b4, p4);
+            }
+            function _4(b4, p4, y4, N4, j4) {
+              return p4 === null || p4.tag !== 7 ? (p4 = Mt3(y4, b4.mode, N4, j4), p4.return = b4, p4) : (p4 = r4(p4, y4), p4.return = b4, p4);
+            }
+            function C4(b4, p4, y4) {
+              if (typeof p4 == "string" && p4 !== "" || typeof p4 == "number" || typeof p4 == "bigint") return p4 = kl3("" + p4, b4.mode, y4), p4.return = b4, p4;
+              if (typeof p4 == "object" && p4 !== null) {
+                switch (p4.$$typeof) {
+                  case pi2:
+                    return y4 = di2(p4.type, p4.key, p4.props, null, b4.mode, y4), st3(y4, p4), y4.return = b4, y4;
+                  case po3:
+                    return p4 = zl3(p4, b4.mode, y4), p4.return = b4, p4;
+                  case vt3:
+                    return p4 = Ot3(p4), C4(b4, p4, y4);
+                }
+                if (mi3(p4) || T4(p4)) return p4 = Mt3(p4, b4.mode, y4, null), p4.return = b4, p4;
+                if (typeof p4.then == "function") return C4(b4, Mr3(p4), y4);
+                if (p4.$$typeof === Zn3) return C4(b4, Fr3(b4, p4), y4);
+                Ar3(b4, p4);
               }
+              return null;
+            }
+            function R4(b4, p4, y4, N4) {
+              var j4 = p4 !== null ? p4.key : null;
+              if (typeof y4 == "string" && y4 !== "" || typeof y4 == "number" || typeof y4 == "bigint") return j4 !== null ? null : d4(b4, p4, "" + y4, N4);
+              if (typeof y4 == "object" && y4 !== null) {
+                switch (y4.$$typeof) {
+                  case pi2:
+                    return y4.key === j4 ? v5(b4, p4, y4, N4) : null;
+                  case po3:
+                    return y4.key === j4 ? w4(b4, p4, y4, N4) : null;
+                  case vt3:
+                    return y4 = Ot3(y4), R4(b4, p4, y4, N4);
+                }
+                if (mi3(y4) || T4(y4)) return j4 !== null ? null : _4(b4, p4, y4, N4, null);
+                if (typeof y4.then == "function") return R4(b4, p4, Mr3(y4), N4);
+                if (y4.$$typeof === Zn3) return R4(b4, p4, Fr3(b4, y4), N4);
+                Ar3(b4, y4);
+              }
+              return null;
+            }
+            function $4(b4, p4, y4, N4, j4) {
+              if (typeof N4 == "string" && N4 !== "" || typeof N4 == "number" || typeof N4 == "bigint") return b4 = b4.get(y4) || null, d4(p4, b4, "" + N4, j4);
+              if (typeof N4 == "object" && N4 !== null) {
+                switch (N4.$$typeof) {
+                  case pi2:
+                    return b4 = b4.get(N4.key === null ? y4 : N4.key) || null, v5(p4, b4, N4, j4);
+                  case po3:
+                    return b4 = b4.get(N4.key === null ? y4 : N4.key) || null, w4(p4, b4, N4, j4);
+                  case vt3:
+                    return N4 = Ot3(N4), $4(b4, p4, y4, N4, j4);
+                }
+                if (mi3(N4) || T4(N4)) return b4 = b4.get(y4) || null, _4(p4, b4, N4, j4, null);
+                if (typeof N4.then == "function") return $4(b4, p4, y4, Mr3(N4), j4);
+                if (N4.$$typeof === Zn3) return $4(b4, p4, y4, Fr3(p4, N4), j4);
+                Ar3(p4, N4);
+              }
+              return null;
+            }
+            function ne3(b4, p4, y4, N4) {
+              for (var j4 = null, be3 = null, D4 = p4, oe3 = p4 = 0, xe3 = null; D4 !== null && oe3 < y4.length; oe3++) {
+                D4.index > oe3 ? (xe3 = D4, D4 = null) : xe3 = D4.sibling;
+                var ee3 = R4(b4, D4, y4[oe3], N4);
+                if (ee3 === null) {
+                  D4 === null && (D4 = xe3);
+                  break;
+                }
+                e4 && D4 && ee3.alternate === null && n4(b4, D4), p4 = i4(ee3, p4, oe3), be3 === null ? j4 = ee3 : be3.sibling = ee3, be3 = ee3, D4 = xe3;
+              }
+              if (oe3 === y4.length) return t4(b4, D4), V4 && ye3(b4, oe3), j4;
+              if (D4 === null) {
+                for (; oe3 < y4.length; oe3++) D4 = C4(b4, y4[oe3], N4), D4 !== null && (p4 = i4(D4, p4, oe3), be3 === null ? j4 = D4 : be3.sibling = D4, be3 = D4);
+                return V4 && ye3(b4, oe3), j4;
+              }
+              for (D4 = o4(D4); oe3 < y4.length; oe3++) xe3 = $4(D4, b4, oe3, y4[oe3], N4), xe3 !== null && (e4 && (ee3 = xe3.alternate, ee3 !== null && D4.delete(ee3.key === null ? oe3 : ee3.key)), p4 = i4(xe3, p4, oe3), be3 === null ? j4 = xe3 : be3.sibling = xe3, be3 = xe3);
+              return e4 && D4.forEach(function(Pt3) {
+                return n4(b4, Pt3);
+              }), V4 && ye3(b4, oe3), j4;
+            }
+            function Nt3(b4, p4, y4, N4) {
+              if (y4 == null) throw Error(c4(151));
+              for (var j4 = null, be3 = null, D4 = p4, oe3 = p4 = 0, xe3 = null, ee3 = y4.next(); D4 !== null && !ee3.done; oe3++, ee3 = y4.next()) {
+                D4.index > oe3 ? (xe3 = D4, D4 = null) : xe3 = D4.sibling;
+                var Pt3 = R4(b4, D4, ee3.value, N4);
+                if (Pt3 === null) {
+                  D4 === null && (D4 = xe3);
+                  break;
+                }
+                e4 && D4 && Pt3.alternate === null && n4(b4, D4), p4 = i4(Pt3, p4, oe3), be3 === null ? j4 = Pt3 : be3.sibling = Pt3, be3 = Pt3, D4 = xe3;
+              }
+              if (ee3.done) return t4(b4, D4), V4 && ye3(b4, oe3), j4;
+              if (D4 === null) {
+                for (; !ee3.done; oe3++, ee3 = y4.next()) ee3 = C4(b4, ee3.value, N4), ee3 !== null && (p4 = i4(ee3, p4, oe3), be3 === null ? j4 = ee3 : be3.sibling = ee3, be3 = ee3);
+                return V4 && ye3(b4, oe3), j4;
+              }
+              for (D4 = o4(D4); !ee3.done; oe3++, ee3 = y4.next()) ee3 = $4(D4, b4, oe3, ee3.value, N4), ee3 !== null && (e4 && (xe3 = ee3.alternate, xe3 !== null && D4.delete(xe3.key === null ? oe3 : xe3.key)), p4 = i4(ee3, p4, oe3), be3 === null ? j4 = ee3 : be3.sibling = ee3, be3 = ee3);
+              return e4 && D4.forEach(function(Jh3) {
+                return n4(b4, Jh3);
+              }), V4 && ye3(b4, oe3), j4;
+            }
+            function Xt3(b4, p4, y4, N4) {
+              if (typeof y4 == "object" && y4 !== null && y4.type === mo3 && y4.key === null && y4.props.ref === void 0 && (y4 = y4.props.children), typeof y4 == "object" && y4 !== null) {
+                switch (y4.$$typeof) {
+                  case pi2:
+                    e: {
+                      for (var j4 = y4.key; p4 !== null; ) {
+                        if (p4.key === j4) {
+                          if (j4 = y4.type, j4 === mo3) {
+                            if (p4.tag === 7) {
+                              t4(b4, p4.sibling), N4 = r4(p4, y4.props.children), st3(N4, y4), N4.return = b4, b4 = N4;
+                              break e;
+                            }
+                          } else if (p4.elementType === j4 || typeof j4 == "object" && j4 !== null && j4.$$typeof === vt3 && Ot3(j4) === p4.type) {
+                            t4(b4, p4.sibling), N4 = r4(p4, y4.props), st3(N4, y4), N4.return = b4, b4 = N4;
+                            break e;
+                          }
+                          t4(b4, p4);
+                          break;
+                        } else n4(b4, p4);
+                        p4 = p4.sibling;
+                      }
+                      y4.type === mo3 ? (N4 = Mt3(y4.props.children, b4.mode, N4, y4.key), st3(N4, y4), N4.return = b4, b4 = N4) : (N4 = di2(y4.type, y4.key, y4.props, null, b4.mode, N4), st3(N4, y4), N4.return = b4, b4 = N4);
+                    }
+                    return s4(b4);
+                  case po3:
+                    e: {
+                      for (j4 = y4.key; p4 !== null; ) {
+                        if (p4.key === j4) if (p4.tag === 4 && p4.stateNode.containerInfo === y4.containerInfo && p4.stateNode.implementation === y4.implementation) {
+                          t4(b4, p4.sibling), N4 = r4(p4, y4.children || []), N4.return = b4, b4 = N4;
+                          break e;
+                        } else {
+                          t4(b4, p4);
+                          break;
+                        }
+                        else n4(b4, p4);
+                        p4 = p4.sibling;
+                      }
+                      N4 = zl3(y4, b4.mode, N4), N4.return = b4, b4 = N4;
+                    }
+                    return s4(b4);
+                  case vt3:
+                    return y4 = Ot3(y4), Xt3(b4, p4, y4, N4);
+                }
+                if (mi3(y4)) return ne3(b4, p4, y4, N4);
+                if (T4(y4)) {
+                  if (j4 = T4(y4), typeof j4 != "function") throw Error(c4(150));
+                  return y4 = j4.call(y4), Nt3(b4, p4, y4, N4);
+                }
+                if (typeof y4.then == "function") return Xt3(b4, p4, Mr3(y4), N4);
+                if (y4.$$typeof === Zn3) return Xt3(b4, p4, Fr3(b4, y4), N4);
+                Ar3(b4, y4);
+              }
+              return typeof y4 == "string" && y4 !== "" || typeof y4 == "number" || typeof y4 == "bigint" ? (y4 = "" + y4, p4 !== null && p4.tag === 6 ? (t4(b4, p4.sibling), N4 = r4(p4, y4), N4.return = b4, b4 = N4) : (t4(b4, p4), N4 = kl3(y4, b4.mode, N4), N4.return = b4, b4 = N4), s4(b4)) : t4(b4, p4);
+            }
+            return function(b4, p4, y4, N4) {
+              try {
+                fr3 = 0;
+                var j4 = Xt3(b4, p4, y4, N4);
+                return _o3 = null, j4;
+              } catch (D4) {
+                if (D4 === To3 || D4 === Ei3) throw D4;
+                var be3 = u4(29, D4, null, b4.mode);
+                return be3.lanes = N4, be3.return = b4, be3;
+              }
+            };
+          }
+          function Br3() {
+            for (var e4 = Eo3, n4 = Kl3 = Eo3 = 0; n4 < e4; ) {
+              var t4 = Tn3[n4];
+              Tn3[n4++] = null;
+              var o4 = Tn3[n4];
+              Tn3[n4++] = null;
+              var r4 = Tn3[n4];
+              Tn3[n4++] = null;
+              var i4 = Tn3[n4];
+              if (Tn3[n4++] = null, o4 !== null && r4 !== null) {
+                var s4 = o4.pending;
+                s4 === null ? r4.next = r4 : (r4.next = s4.next, s4.next = r4), o4.pending = r4;
+              }
+              i4 !== 0 && as3(t4, r4, i4);
+            }
+          }
+          function Wr3(e4, n4, t4, o4) {
+            Tn3[Eo3++] = e4, Tn3[Eo3++] = n4, Tn3[Eo3++] = t4, Tn3[Eo3++] = o4, Kl3 |= o4, e4.lanes |= o4, e4 = e4.alternate, e4 !== null && (e4.lanes |= o4);
+          }
+          function da3(e4, n4, t4, o4) {
+            return Wr3(e4, n4, t4, o4), Ur3(e4);
+          }
+          function jt3(e4, n4) {
+            return Wr3(e4, null, null, n4), Ur3(e4);
+          }
+          function as3(e4, n4, t4) {
+            e4.lanes |= t4;
+            var o4 = e4.alternate;
+            o4 !== null && (o4.lanes |= t4);
+            for (var r4 = false, i4 = e4.return; i4 !== null; ) i4.childLanes |= t4, o4 = i4.alternate, o4 !== null && (o4.childLanes |= t4), i4.tag === 22 && (e4 = i4.stateNode, e4 === null || e4._visibility & 1 || (r4 = true)), e4 = i4, i4 = i4.return;
+            return e4.tag === 3 ? (i4 = e4.stateNode, r4 && n4 !== null && (r4 = 31 - fn3(t4), e4 = i4.hiddenUpdates, o4 = e4[r4], o4 === null ? e4[r4] = [n4] : o4.push(n4), n4.lane = t4 | 536870912), i4) : null;
+          }
+          function Ur3(e4) {
+            if (50 < br3) throw br3 = 0, Bi3 = null, Error(c4(185));
+            for (var n4 = e4.return; n4 !== null; ) e4 = n4, n4 = e4.return;
+            return e4.tag === 3 ? e4.stateNode : null;
+          }
+          function pa3(e4) {
+            e4.updateQueue = { baseState: e4.memoizedState, firstBaseUpdate: null, lastBaseUpdate: null, shared: { pending: null, lanes: 0, hiddenCallbacks: null }, callbacks: null };
+          }
+          function ma3(e4, n4) {
+            e4 = e4.updateQueue, n4.updateQueue === e4 && (n4.updateQueue = { baseState: e4.baseState, firstBaseUpdate: e4.firstBaseUpdate, lastBaseUpdate: e4.lastBaseUpdate, shared: e4.shared, callbacks: null });
+          }
+          function ct3(e4) {
+            return { lane: e4, tag: 0, payload: null, callback: null, next: null };
+          }
+          function ft3(e4, n4, t4) {
+            var o4 = e4.updateQueue;
+            if (o4 === null) return null;
+            if (o4 = o4.shared, (G4 & 2) !== 0) {
+              var r4 = o4.pending;
+              return r4 === null ? n4.next = n4 : (n4.next = r4.next, r4.next = n4), o4.pending = n4, n4 = Ur3(e4), as3(e4, null, t4), n4;
+            }
+            return Wr3(e4, o4, n4, t4), Ur3(e4);
+          }
+          function Uo3(e4, n4, t4) {
+            if (n4 = n4.updateQueue, n4 !== null && (n4 = n4.shared, (t4 & 4194048) !== 0)) {
+              var o4 = n4.lanes;
+              o4 &= e4.pendingLanes, t4 |= o4, n4.lanes = t4, F4(e4, t4);
+            }
+          }
+          function ha3(e4, n4) {
+            var t4 = e4.updateQueue, o4 = e4.alternate;
+            if (o4 !== null && (o4 = o4.updateQueue, t4 === o4)) {
+              var r4 = null, i4 = null;
+              if (t4 = t4.firstBaseUpdate, t4 !== null) {
+                do {
+                  var s4 = { lane: t4.lane, tag: t4.tag, payload: t4.payload, callback: null, next: null };
+                  i4 === null ? r4 = i4 = s4 : i4 = i4.next = s4, t4 = t4.next;
+                } while (t4 !== null);
+                i4 === null ? r4 = i4 = n4 : i4 = i4.next = n4;
+              } else r4 = i4 = n4;
+              t4 = { baseState: o4.baseState, firstBaseUpdate: r4, lastBaseUpdate: i4, shared: o4.shared, callbacks: o4.callbacks }, e4.updateQueue = t4;
+              return;
+            }
+            e4 = t4.lastBaseUpdate, e4 === null ? t4.firstBaseUpdate = n4 : e4.next = n4, t4.lastBaseUpdate = n4;
+          }
+          function Vo3() {
+            if (Xl3) {
+              var e4 = zo3;
+              if (e4 !== null) throw e4;
+            }
+          }
+          function $o3(e4, n4, t4, o4) {
+            Xl3 = false;
+            var r4 = e4.updateQueue;
+            kt3 = false;
+            var i4 = r4.firstBaseUpdate, s4 = r4.lastBaseUpdate, d4 = r4.shared.pending;
+            if (d4 !== null) {
+              r4.shared.pending = null;
+              var v5 = d4, w4 = v5.next;
+              v5.next = null, s4 === null ? i4 = w4 : s4.next = w4, s4 = v5;
+              var _4 = e4.alternate;
+              _4 !== null && (_4 = _4.updateQueue, d4 = _4.lastBaseUpdate, d4 !== s4 && (d4 === null ? _4.firstBaseUpdate = w4 : d4.next = w4, _4.lastBaseUpdate = v5));
+            }
+            if (i4 !== null) {
+              var C4 = r4.baseState;
+              s4 = 0, _4 = w4 = v5 = null, d4 = i4;
+              do {
+                var R4 = d4.lane & -536870913, $4 = R4 !== d4.lane;
+                if ($4 ? (J4 & R4) === R4 : (o4 & R4) === R4) {
+                  R4 !== 0 && R4 === Ut3 && (Xl3 = true), _4 !== null && (_4 = _4.next = { lane: 0, tag: d4.tag, payload: d4.payload, callback: null, next: null });
+                  e: {
+                    var ne3 = e4, Nt3 = d4;
+                    R4 = n4;
+                    var Xt3 = t4;
+                    switch (Nt3.tag) {
+                      case 1:
+                        if (ne3 = Nt3.payload, typeof ne3 == "function") {
+                          C4 = ne3.call(Xt3, C4, R4);
+                          break e;
+                        }
+                        C4 = ne3;
+                        break e;
+                      case 3:
+                        ne3.flags = ne3.flags & -65537 | 128;
+                      case 0:
+                        if (ne3 = Nt3.payload, R4 = typeof ne3 == "function" ? ne3.call(Xt3, C4, R4) : ne3, R4 == null) break e;
+                        C4 = _l3({}, C4, R4);
+                        break e;
+                      case 2:
+                        kt3 = true;
+                    }
+                  }
+                  R4 = d4.callback, R4 !== null && (e4.flags |= 64, $4 && (e4.flags |= 8192), $4 = r4.callbacks, $4 === null ? r4.callbacks = [R4] : $4.push(R4));
+                } else $4 = { lane: R4, tag: d4.tag, payload: d4.payload, callback: d4.callback, next: null }, _4 === null ? (w4 = _4 = $4, v5 = C4) : _4 = _4.next = $4, s4 |= R4;
+                if (d4 = d4.next, d4 === null) {
+                  if (d4 = r4.shared.pending, d4 === null) break;
+                  $4 = d4, d4 = $4.next, $4.next = null, r4.lastBaseUpdate = $4, r4.shared.pending = null;
+                }
+              } while (true);
+              _4 === null && (v5 = C4), r4.baseState = v5, r4.firstBaseUpdate = w4, r4.lastBaseUpdate = _4, i4 === null && (r4.shared.lanes = 0), _t2 |= s4, e4.lanes = s4, e4.memoizedState = C4;
+            }
+          }
+          function ls3(e4, n4) {
+            if (typeof e4 != "function") throw Error(c4(191, e4));
+            e4.call(n4);
+          }
+          function us2(e4, n4) {
+            var t4 = e4.callbacks;
+            if (t4 !== null) for (e4.callbacks = null, e4 = 0; e4 < t4.length; e4++) ls3(t4[e4], n4);
+          }
+          function ss3(e4, n4) {
+            e4 = ot2, I4(Pi3, e4), I4(zt3, n4), ot2 = e4 | n4.baseLanes;
+          }
+          function ga3() {
+            I4(Pi3, ot2), I4(zt3, zt3.current);
+          }
+          function ba3() {
+            ot2 = Pi3.current, x4(zt3), x4(Pi3);
+          }
+          function dt3(e4) {
+            var n4 = e4.alternate;
+            I4(We3, We3.current & 1), I4(Be3, e4), Ke3 === null && (n4 === null || zt3.current !== null || n4.memoizedState !== null) && (Ke3 = e4);
+          }
+          function va3(e4) {
+            I4(We3, We3.current), I4(Be3, e4), Ke3 === null && (Ke3 = e4);
+          }
+          function cs2(e4) {
+            e4.tag === 22 ? (I4(We3, We3.current), I4(Be3, e4), Ke3 === null && (Ke3 = e4)) : pt3();
+          }
+          function pt3() {
+            I4(We3, We3.current), I4(Be3, Be3.current);
+          }
+          function ln3(e4) {
+            x4(Be3), Ke3 === e4 && (Ke3 = null), x4(We3);
+          }
+          function Qo3(e4, n4) {
+            I4(Be3, Be3.current), I4(We3, n4);
+          }
+          function ya3(e4) {
+            x4(We3), x4(Be3), Ke3 === e4 && (Ke3 = null);
+          }
+          function Vr3(e4) {
+            for (var n4 = e4; n4 !== null; ) {
+              if (n4.tag === 13) {
+                var t4 = n4.memoizedState;
+                if (t4 !== null && (t4 = t4.dehydrated, t4 === null || Ol3(t4) || jl3(t4))) return n4;
+              } else if (n4.tag === 19 && n4.memoizedProps.revealOrder !== "independent") {
+                if ((n4.flags & 128) !== 0) return n4;
+              } else if (n4.child !== null) {
+                n4.child.return = n4, n4 = n4.child;
+                continue;
+              }
+              if (n4 === e4) break;
+              for (; n4.sibling === null; ) {
+                if (n4.return === null || n4.return === e4) return null;
+                n4 = n4.return;
+              }
+              n4.sibling.return = n4.return, n4 = n4.sibling;
+            }
+            return null;
+          }
+          function Se3() {
+            throw Error(c4(321));
+          }
+          function Sa3(e4, n4) {
+            if (n4 === null) return false;
+            for (var t4 = 0; t4 < n4.length && t4 < e4.length; t4++) if (!pn3(e4[t4], n4[t4])) return false;
+            return true;
+          }
+          function wa3(e4, n4, t4, o4, r4, i4) {
+            return tt3 = i4, B4 = n4, n4.memoizedState = null, n4.updateQueue = null, n4.lanes = 0, O4.H = e4 === null || e4.memoizedState === null ? Gf2 : qf2, Gt2 = false, i4 = t4(o4, r4), Gt2 = false, No3 && (i4 = ds3(n4, t4, o4, r4)), fs3(e4), i4;
+          }
+          function fs3(e4) {
+            O4.H = Ri3;
+            var n4 = le3 !== null && le3.next !== null;
+            if (tt3 = 0, Ne3 = le3 = B4 = null, Ci3 = false, dr3 = 0, Po3 = null, n4) throw Error(c4(300));
+            e4 === null || Pe3 || (e4 = e4.dependencies, e4 !== null && Hr3(e4) && (Pe3 = true));
+          }
+          function ds3(e4, n4, t4, o4) {
+            B4 = e4;
+            var r4 = 0;
+            do {
+              if (No3 && (Po3 = null), dr3 = 0, No3 = false, 25 <= r4) throw Error(c4(301));
+              if (r4 += 1, Ne3 = le3 = null, e4.updateQueue != null) {
+                var i4 = e4.updateQueue;
+                i4.lastEffect = null, i4.events = null, i4.stores = null, i4.memoCache != null && (i4.memoCache.index = 0);
+              }
+              O4.H = Qh3, i4 = n4(t4, o4);
+            } while (No3);
+            return i4;
+          }
+          function pp3() {
+            var e4 = O4.H, n4 = e4.useState()[0];
+            return n4 = typeof n4.then == "function" ? Go3(n4) : n4, e4 = e4.useState()[0], (le3 !== null ? le3.memoizedState : null) !== e4 && (B4.flags |= 1024), n4;
+          }
+          function ka3() {
+            var e4 = xi3 !== 0;
+            return xi3 = 0, e4;
+          }
+          function za3(e4, n4, t4) {
+            n4.updateQueue = e4.updateQueue, n4.flags &= -2053, e4.lanes &= ~t4;
+          }
+          function Ta3(e4) {
+            if (Ci3) {
+              for (e4 = e4.memoizedState; e4 !== null; ) {
+                var n4 = e4.queue;
+                n4 !== null && (n4.pending = null), e4 = e4.next;
+              }
+              Ci3 = false;
+            }
+            tt3 = 0, Ne3 = le3 = B4 = null, No3 = false, dr3 = xi3 = 0, Po3 = null;
+          }
+          function Je2() {
+            var e4 = { memoizedState: null, baseState: null, baseQueue: null, queue: null, next: null };
+            return Ne3 === null ? B4.memoizedState = Ne3 = e4 : Ne3 = Ne3.next = e4, Ne3;
+          }
+          function ze3() {
+            if (le3 === null) {
+              var e4 = B4.alternate;
+              e4 = e4 !== null ? e4.memoizedState : null;
+            } else e4 = le3.next;
+            var n4 = Ne3 === null ? B4.memoizedState : Ne3.next;
+            if (n4 !== null) Ne3 = n4, le3 = e4;
+            else {
+              if (e4 === null) throw B4.alternate === null ? Error(c4(467)) : Error(c4(310));
+              le3 = e4, e4 = { memoizedState: le3.memoizedState, baseState: le3.baseState, baseQueue: le3.baseQueue, queue: le3.queue, next: null }, Ne3 === null ? B4.memoizedState = Ne3 = e4 : Ne3 = Ne3.next = e4;
+            }
+            return Ne3;
+          }
+          function $r3() {
+            return { lastEffect: null, events: null, stores: null, memoCache: null };
+          }
+          function Go3(e4) {
+            var n4 = dr3;
+            return dr3 += 1, Po3 === null && (Po3 = []), e4 = ts3(Po3, e4, n4), n4 = B4, (Ne3 === null ? n4.memoizedState : Ne3.next) === null && (n4 = n4.alternate, O4.H = n4 === null || n4.memoizedState === null ? Gf2 : qf2), e4;
+          }
+          function Qr3(e4) {
+            if (e4 !== null && typeof e4 == "object") {
+              if (typeof e4.then == "function") return Go3(e4);
+              if (e4.$$typeof === Vp3) return;
+              if (e4.$$typeof === Zn3) return Oe2(e4);
+            }
+            throw Error(c4(438, String(e4)));
+          }
+          function _a3(e4) {
+            var n4 = null, t4 = B4.updateQueue;
+            if (t4 !== null && (n4 = t4.memoCache), n4 == null) {
+              var o4 = B4.alternate;
+              o4 !== null && (o4 = o4.updateQueue, o4 !== null && (o4 = o4.memoCache, o4 != null && (n4 = { data: o4.data.map(function(r4) {
+                return r4.slice();
+              }), index: 0 })));
+            }
+            if (n4 == null && (n4 = { data: [], index: 0 }), t4 === null && (t4 = $r3(), B4.updateQueue = t4), t4.memoCache = n4, t4 = n4.data[n4.index], t4 === void 0) for (t4 = n4.data[n4.index] = Array(e4), o4 = 0; o4 < e4; o4++) t4[o4] = Up3;
+            return n4.index++, t4;
+          }
+          function Jn3(e4, n4) {
+            return typeof n4 == "function" ? n4(e4) : n4;
+          }
+          function Gr3(e4) {
+            var n4 = ze3();
+            return Ea3(n4, le3, e4);
+          }
+          function Ea3(e4, n4, t4) {
+            var o4 = e4.queue;
+            if (o4 === null) throw Error(c4(311));
+            o4.lastRenderedReducer = t4;
+            var r4 = e4.baseQueue, i4 = o4.pending;
+            if (i4 !== null) {
+              if (r4 !== null) {
+                var s4 = r4.next;
+                r4.next = i4.next, i4.next = s4;
+              }
+              n4.baseQueue = r4 = i4, o4.pending = null;
+            }
+            if (i4 = e4.baseState, r4 === null) e4.memoizedState = i4;
+            else {
+              n4 = r4.next;
+              var d4 = s4 = null, v5 = null, w4 = n4, _4 = false;
+              do {
+                var C4 = w4.lane & -536870913;
+                if (C4 !== w4.lane ? (J4 & C4) === C4 : (tt3 & C4) === C4) {
+                  var R4 = w4.revertLane;
+                  if (R4 === 0) v5 !== null && (v5 = v5.next = { lane: 0, revertLane: 0, gesture: null, action: w4.action, hasEagerState: w4.hasEagerState, eagerState: w4.eagerState, next: null }), C4 === Ut3 && (_4 = true);
+                  else if ((tt3 & R4) === R4) {
+                    w4 = w4.next, R4 === Ut3 && (_4 = true);
+                    continue;
+                  } else C4 = { lane: 0, revertLane: w4.revertLane, gesture: null, action: w4.action, hasEagerState: w4.hasEagerState, eagerState: w4.eagerState, next: null }, v5 === null ? (d4 = v5 = C4, s4 = i4) : v5 = v5.next = C4, B4.lanes |= R4, _t2 |= R4;
+                  C4 = w4.action, Gt2 && t4(i4, C4), i4 = w4.hasEagerState ? w4.eagerState : t4(i4, C4);
+                } else R4 = { lane: C4, revertLane: w4.revertLane, gesture: w4.gesture, action: w4.action, hasEagerState: w4.hasEagerState, eagerState: w4.eagerState, next: null }, v5 === null ? (d4 = v5 = R4, s4 = i4) : v5 = v5.next = R4, B4.lanes |= C4, _t2 |= C4;
+                w4 = w4.next;
+              } while (w4 !== null && w4 !== n4);
+              if (v5 === null ? s4 = i4 : v5.next = d4, !pn3(i4, e4.memoizedState) && (Pe3 = true, _4 && (t4 = zo3, t4 !== null))) throw t4;
+              e4.memoizedState = i4, e4.baseState = s4, e4.baseQueue = v5, o4.lastRenderedState = i4;
+            }
+            return r4 === null && (o4.lanes = 0), [e4.memoizedState, o4.dispatch];
+          }
+          function Na3(e4) {
+            var n4 = ze3(), t4 = n4.queue;
+            if (t4 === null) throw Error(c4(311));
+            t4.lastRenderedReducer = e4;
+            var o4 = t4.dispatch, r4 = t4.pending, i4 = n4.memoizedState;
+            if (r4 !== null) {
+              t4.pending = null;
+              var s4 = r4 = r4.next;
+              do
+                i4 = e4(i4, s4.action), s4 = s4.next;
+              while (s4 !== r4);
+              pn3(i4, n4.memoizedState) || (Pe3 = true), n4.memoizedState = i4, n4.baseQueue === null && (n4.baseState = i4), t4.lastRenderedState = i4;
+            }
+            return [i4, o4];
+          }
+          function ps3(e4, n4, t4) {
+            var o4 = B4, r4 = ze3(), i4 = V4;
+            if (i4) {
+              if (t4 === void 0) throw Error(c4(407));
+              t4 = t4();
+            } else t4 = n4();
+            var s4 = !pn3((le3 || r4).memoizedState, t4);
+            if (s4 && (r4.memoizedState = t4, Pe3 = true), r4 = r4.queue, xa3(gs3.bind(null, o4, r4, e4), [e4]), e4 = r4.getSnapshot !== n4 || s4 || Ne3 !== null && (Ne3.memoizedState.tag & 1) !== 0, ro3(e4 ? 9 : 8, { destroy: void 0 }, hs2.bind(null, o4, r4, t4, n4), null), e4) {
+              if (o4.flags |= 2048, ue3 === null) throw Error(c4(349));
+              i4 || (tt3 & 127) !== 0 || ms3(o4, n4, t4);
+            }
+            return t4;
+          }
+          function ms3(e4, n4, t4) {
+            e4.flags |= 16384, e4 = { getSnapshot: n4, value: t4 }, n4 = B4.updateQueue, n4 === null ? (n4 = $r3(), B4.updateQueue = n4, n4.stores = [e4]) : (t4 = n4.stores, t4 === null ? n4.stores = [e4] : t4.push(e4));
+          }
+          function hs2(e4, n4, t4, o4) {
+            n4.value = t4, n4.getSnapshot = o4, bs3(n4) && vs3(e4);
+          }
+          function gs3(e4, n4, t4) {
+            return t4(function() {
+              bs3(n4) && vs3(e4);
+            });
+          }
+          function bs3(e4) {
+            var n4 = e4.getSnapshot;
+            e4 = e4.value;
+            try {
+              var t4 = n4();
+              return !pn3(e4, t4);
+            } catch {
               return true;
             }
-            var Un3, An3, kr3, zr3;
-            if (et2) Un3 = function(e4, t4) {
-              for (var n4 = t4.child; n4 !== null; ) {
-                if (n4.tag === 5 || n4.tag === 6) be3(e4, n4.stateNode);
-                else if (n4.tag !== 4 && n4.child !== null) {
-                  n4.child.return = n4, n4 = n4.child;
+          }
+          function vs3(e4) {
+            var n4 = jt3(e4, 2);
+            n4 !== null && Ye3(n4, e4, 2);
+          }
+          function Pa3(e4) {
+            var n4 = Je2();
+            if (typeof e4 == "function") {
+              var t4 = e4;
+              if (e4 = t4(), Gt2) {
+                rn3(true);
+                try {
+                  t4();
+                } finally {
+                  rn3(false);
+                }
+              }
+            }
+            return n4.memoizedState = n4.baseState = e4, n4.queue = { pending: null, lanes: 0, dispatch: null, lastRenderedReducer: Jn3, lastRenderedState: e4 }, n4;
+          }
+          function ys3(e4, n4, t4, o4) {
+            return e4.baseState = t4, Ea3(e4, le3, typeof o4 == "function" ? o4 : Jn3);
+          }
+          function mp3(e4, n4, t4, o4, r4) {
+            if (Kr3(e4)) throw Error(c4(485));
+            if (e4 = n4.action, e4 !== null) {
+              var i4 = { payload: r4, action: e4, next: null, isTransition: true, status: "pending", value: null, reason: null, listeners: [], then: function(s4) {
+                i4.listeners.push(s4);
+              } };
+              O4.T !== null ? t4(true) : i4.isTransition = false, o4(i4), t4 = n4.pending, t4 === null ? (i4.next = n4.pending = i4, Ss3(n4, i4)) : (i4.next = t4.next, n4.pending = t4.next = i4);
+            }
+          }
+          function Ss3(e4, n4) {
+            var t4 = n4.action, o4 = n4.payload, r4 = e4.state;
+            if (n4.isTransition) {
+              var i4 = O4.T, s4 = {};
+              s4.types = i4 !== null ? i4.types : null, O4.T = s4;
+              try {
+                var d4 = t4(r4, o4), v5 = O4.S;
+                v5 !== null && v5(s4, d4), ws3(e4, n4, d4);
+              } catch (w4) {
+                Ca3(e4, n4, w4);
+              } finally {
+                i4 !== null && s4.types !== null && (i4.types = s4.types), O4.T = i4;
+              }
+            } else try {
+              i4 = t4(r4, o4), ws3(e4, n4, i4);
+            } catch (w4) {
+              Ca3(e4, n4, w4);
+            }
+          }
+          function ws3(e4, n4, t4) {
+            t4 !== null && typeof t4 == "object" && typeof t4.then == "function" ? t4.then(function(o4) {
+              ks3(e4, n4, o4);
+            }, function(o4) {
+              return Ca3(e4, n4, o4);
+            }) : ks3(e4, n4, t4);
+          }
+          function ks3(e4, n4, t4) {
+            n4.status = "fulfilled", n4.value = t4, zs3(n4), e4.state = t4, n4 = e4.pending, n4 !== null && (t4 = n4.next, t4 === n4 ? e4.pending = null : (t4 = t4.next, n4.next = t4, Ss3(e4, t4)));
+          }
+          function Ca3(e4, n4, t4) {
+            var o4 = e4.pending;
+            if (e4.pending = null, o4 !== null) {
+              o4 = o4.next;
+              do
+                n4.status = "rejected", n4.reason = t4, zs3(n4), n4 = n4.next;
+              while (n4 !== o4);
+            }
+            e4.action = null;
+          }
+          function zs3(e4) {
+            e4 = e4.listeners;
+            for (var n4 = 0; n4 < e4.length; n4++) (0, e4[n4])();
+          }
+          function Ts3(e4, n4) {
+            return n4;
+          }
+          function _s3(e4, n4) {
+            if (V4) {
+              var t4 = ue3.formState;
+              if (t4 !== null) {
+                e: {
+                  var o4 = B4;
+                  if (V4) {
+                    if (fe3) {
+                      var r4 = Xm3(fe3, zn3);
+                      if (r4) {
+                        fe3 = xf2(r4), o4 = Zm3(r4);
+                        break e;
+                      }
+                    }
+                    Gn3(o4);
+                  }
+                  o4 = false;
+                }
+                o4 && (n4 = t4[0]);
+              }
+            }
+            t4 = Je2(), t4.memoizedState = t4.baseState = n4, o4 = { pending: null, lanes: 0, dispatch: null, lastRenderedReducer: Ts3, lastRenderedState: n4 }, t4.queue = o4, t4 = Us3.bind(null, B4, o4), o4.dispatch = t4, o4 = Pa3(false);
+            var i4 = Ha3.bind(null, B4, false, o4.queue);
+            return o4 = Je2(), r4 = { state: n4, dispatch: null, action: e4, pending: null }, o4.queue = r4, t4 = mp3.bind(null, B4, r4, i4, t4), r4.dispatch = t4, o4.memoizedState = e4, [n4, t4, false];
+          }
+          function Es3(e4) {
+            var n4 = ze3();
+            return Ns3(n4, le3, e4);
+          }
+          function Ns3(e4, n4, t4) {
+            if (n4 = Ea3(e4, n4, Ts3)[0], e4 = Gr3(Jn3)[0], typeof n4 == "object" && n4 !== null && typeof n4.then == "function") try {
+              var o4 = Go3(n4);
+            } catch (s4) {
+              throw s4 === To3 ? Ei3 : s4;
+            }
+            else o4 = n4;
+            n4 = ze3();
+            var r4 = n4.queue, i4 = r4.dispatch;
+            return t4 !== n4.memoizedState && (B4.flags |= 2048, ro3(9, { destroy: void 0 }, hp3.bind(null, r4, t4), null)), [o4, i4, e4];
+          }
+          function hp3(e4, n4) {
+            e4.action = n4;
+          }
+          function Ps3(e4) {
+            var n4 = ze3(), t4 = le3;
+            if (t4 !== null) return Ns3(n4, t4, e4);
+            ze3(), n4 = n4.memoizedState, t4 = ze3();
+            var o4 = t4.queue.dispatch;
+            return t4.memoizedState = e4, [n4, o4, false];
+          }
+          function ro3(e4, n4, t4, o4) {
+            return e4 = { tag: e4, create: t4, deps: o4, inst: n4, next: null }, n4 = B4.updateQueue, n4 === null && (n4 = $r3(), B4.updateQueue = n4), t4 = n4.lastEffect, t4 === null ? n4.lastEffect = e4.next = e4 : (o4 = t4.next, t4.next = e4, e4.next = o4, n4.lastEffect = e4), e4;
+          }
+          function Cs3() {
+            return ze3().memoizedState;
+          }
+          function qr3(e4, n4, t4, o4) {
+            var r4 = Je2();
+            B4.flags |= e4, r4.memoizedState = ro3(1 | n4, { destroy: void 0 }, t4, o4 === void 0 ? null : o4);
+          }
+          function Jr3(e4, n4, t4, o4) {
+            var r4 = ze3();
+            o4 = o4 === void 0 ? null : o4;
+            var i4 = r4.memoizedState.inst;
+            le3 !== null && o4 !== null && Sa3(o4, le3.memoizedState.deps) ? r4.memoizedState = ro3(n4, i4, t4, o4) : (B4.flags |= e4, r4.memoizedState = ro3(1 | n4, i4, t4, o4));
+          }
+          function xs3(e4, n4) {
+            qr3(8390656, 8, e4, n4);
+          }
+          function xa3(e4, n4) {
+            Jr3(2048, 8, e4, n4);
+          }
+          function gp3(e4) {
+            B4.flags |= 4;
+            var n4 = B4.updateQueue;
+            if (n4 === null) n4 = $r3(), B4.updateQueue = n4, n4.events = [e4];
+            else {
+              var t4 = n4.events;
+              t4 === null ? n4.events = [e4] : t4.push(e4);
+            }
+          }
+          function Rs3(e4) {
+            var n4 = ze3().memoizedState;
+            return gp3({ ref: n4, nextImpl: e4 }), function() {
+              if ((G4 & 2) !== 0) throw Error(c4(440));
+              return n4.impl.apply(void 0, arguments);
+            };
+          }
+          function Is3(e4, n4) {
+            return Jr3(4, 2, e4, n4);
+          }
+          function Ls3(e4, n4) {
+            return Jr3(4, 4, e4, n4);
+          }
+          function Hs3(e4, n4) {
+            if (typeof n4 == "function") {
+              e4 = e4();
+              var t4 = n4(e4);
+              return function() {
+                typeof t4 == "function" ? t4() : n4(null);
+              };
+            }
+            if (n4 != null) return e4 = e4(), n4.current = e4, function() {
+              n4.current = null;
+            };
+          }
+          function Fs3(e4, n4, t4) {
+            t4 = t4 != null ? t4.concat([e4]) : null, Jr3(4, 4, Hs3.bind(null, n4, e4), t4);
+          }
+          function Ra3() {
+          }
+          function Os3(e4, n4) {
+            var t4 = ze3();
+            n4 = n4 === void 0 ? null : n4;
+            var o4 = t4.memoizedState;
+            return n4 !== null && Sa3(n4, o4[1]) ? o4[0] : (t4.memoizedState = [e4, n4], e4);
+          }
+          function js3(e4, n4) {
+            var t4 = ze3();
+            n4 = n4 === void 0 ? null : n4;
+            var o4 = t4.memoizedState;
+            if (n4 !== null && Sa3(n4, o4[1])) return o4[0];
+            if (o4 = e4(), Gt2) {
+              rn3(true);
+              try {
+                e4();
+              } finally {
+                rn3(false);
+              }
+            }
+            return t4.memoizedState = [o4, n4], o4;
+          }
+          function Ia3(e4, n4, t4) {
+            return t4 === void 0 || (tt3 & 1073741824) !== 0 && (J4 & 261930) === 0 ? e4.memoizedState = n4 : (e4.memoizedState = t4, e4 = Uc3(), B4.lanes |= e4, _t2 |= e4, t4);
+          }
+          function Ds3(e4, n4, t4, o4) {
+            return pn3(t4, n4) ? t4 : zt3.current !== null ? (e4 = Ia3(e4, t4, o4), pn3(e4, n4) || (Pe3 = true), e4) : (tt3 & 106) === 0 || (tt3 & 1073741824) !== 0 && (J4 & 261930) === 0 ? (Pe3 = true, e4.memoizedState = t4) : (e4 = Uc3(), B4.lanes |= e4, _t2 |= e4, n4);
+          }
+          function Ms3(e4, n4, t4, o4, r4) {
+            var i4 = Yn3();
+            Ie3(i4 !== 0 && 8 > i4 ? i4 : 8);
+            var s4 = O4.T, d4 = {};
+            d4.types = s4 !== null ? s4.types : null, O4.T = d4, Ha3(e4, false, n4, t4);
+            try {
+              var v5 = r4(), w4 = O4.S;
+              if (w4 !== null && w4(d4, v5), v5 !== null && typeof v5 == "object" && typeof v5.then == "function") {
+                var _4 = dp3(v5, o4);
+                qo3(e4, n4, _4, sn3(e4));
+              } else qo3(e4, n4, o4, sn3(e4));
+            } catch (C4) {
+              qo3(e4, n4, { then: function() {
+              }, status: "rejected", reason: C4 }, sn3());
+            } finally {
+              Ie3(i4), s4 !== null && d4.types !== null && (s4.types = d4.types), O4.T = s4;
+            }
+          }
+          function As3(e4) {
+            var n4 = e4.memoizedState;
+            if (n4 !== null) return n4;
+            n4 = { memoizedState: ho3, baseState: ho3, baseQueue: null, queue: { pending: null, lanes: 0, dispatch: null, lastRenderedReducer: Jn3, lastRenderedState: ho3 }, next: null };
+            var t4 = {};
+            return n4.next = { memoizedState: t4, baseState: t4, baseQueue: null, queue: { pending: null, lanes: 0, dispatch: null, lastRenderedReducer: Jn3, lastRenderedState: t4 }, next: null }, e4.memoizedState = n4, e4 = e4.alternate, e4 !== null && (e4.memoizedState = n4), n4;
+          }
+          function La3() {
+            return Oe2(et2);
+          }
+          function Bs3() {
+            return ze3().memoizedState;
+          }
+          function Ws3() {
+            return ze3().memoizedState;
+          }
+          function bp3(e4) {
+            for (var n4 = e4.return; n4 !== null; ) {
+              switch (n4.tag) {
+                case 24:
+                case 3:
+                  var t4 = sn3();
+                  e4 = ct3(t4);
+                  var o4 = ft3(n4, e4, t4);
+                  o4 !== null && (Ye3(o4, n4, t4), Uo3(o4, n4, t4)), n4 = { cache: sa3() }, e4.payload = n4;
+                  return;
+              }
+              n4 = n4.return;
+            }
+          }
+          function vp3(e4, n4, t4) {
+            var o4 = sn3();
+            t4 = { lane: o4, revertLane: 0, gesture: null, action: t4, hasEagerState: false, eagerState: null, next: null }, Kr3(e4) ? Vs3(n4, t4) : (t4 = da3(e4, n4, t4, o4), t4 !== null && (Ye3(t4, e4, o4), $s3(t4, n4, o4)));
+          }
+          function Us3(e4, n4, t4) {
+            var o4 = sn3();
+            qo3(e4, n4, t4, o4);
+          }
+          function qo3(e4, n4, t4, o4) {
+            var r4 = { lane: o4, revertLane: 0, gesture: null, action: t4, hasEagerState: false, eagerState: null, next: null };
+            if (Kr3(e4)) Vs3(n4, r4);
+            else {
+              var i4 = e4.alternate;
+              if (e4.lanes === 0 && (i4 === null || i4.lanes === 0) && (i4 = n4.lastRenderedReducer, i4 !== null)) try {
+                var s4 = n4.lastRenderedState, d4 = i4(s4, t4);
+                if (r4.hasEagerState = true, r4.eagerState = d4, pn3(d4, s4)) return Wr3(e4, n4, r4, 0), ue3 === null && Br3(), false;
+              } catch {
+              }
+              if (t4 = da3(e4, n4, r4, o4), t4 !== null) return Ye3(t4, e4, o4), $s3(t4, n4, o4), true;
+            }
+            return false;
+          }
+          function Ha3(e4, n4, t4, o4) {
+            if (o4 = { lane: 2, revertLane: ca3(), gesture: null, action: o4, hasEagerState: false, eagerState: null, next: null }, Kr3(e4)) {
+              if (n4) throw Error(c4(479));
+            } else n4 = da3(e4, t4, o4, 2), n4 !== null && Ye3(n4, e4, 2);
+          }
+          function Kr3(e4) {
+            var n4 = e4.alternate;
+            return e4 === B4 || n4 !== null && n4 === B4;
+          }
+          function Vs3(e4, n4) {
+            No3 = Ci3 = true;
+            var t4 = e4.pending;
+            t4 === null ? n4.next = n4 : (n4.next = t4.next, t4.next = n4), e4.pending = n4;
+          }
+          function $s3(e4, n4, t4) {
+            if ((t4 & 4194048) !== 0) {
+              var o4 = n4.lanes;
+              o4 &= e4.pendingLanes, t4 |= o4, n4.lanes = t4, F4(e4, t4);
+            }
+          }
+          function Fa3(e4, n4, t4, o4) {
+            n4 = e4.memoizedState, t4 = t4(o4, n4), t4 = t4 == null ? n4 : _l3({}, n4, t4), e4.memoizedState = t4, e4.lanes === 0 && (e4.updateQueue.baseState = t4);
+          }
+          function Qs3(e4, n4, t4, o4, r4, i4, s4) {
+            return e4 = e4.stateNode, typeof e4.shouldComponentUpdate == "function" ? e4.shouldComponentUpdate(o4, i4, s4) : n4.prototype && n4.prototype.isPureReactComponent ? !Dr3(t4, o4) || !Dr3(r4, i4) : true;
+          }
+          function Gs3(e4, n4, t4, o4) {
+            e4 = n4.state, typeof n4.componentWillReceiveProps == "function" && n4.componentWillReceiveProps(t4, o4), typeof n4.UNSAFE_componentWillReceiveProps == "function" && n4.UNSAFE_componentWillReceiveProps(t4, o4), n4.state !== e4 && Zl3.enqueueReplaceState(n4, n4.state, null);
+          }
+          function Dt3(e4, n4) {
+            var t4 = n4;
+            if ("ref" in n4) {
+              t4 = {};
+              for (var o4 in n4) o4 !== "ref" && (t4[o4] = n4[o4]);
+            }
+            if (e4 = e4.defaultProps) {
+              t4 === n4 && (t4 = _l3({}, t4));
+              for (var r4 in e4) t4[r4] === void 0 && (t4[r4] = e4[r4]);
+            }
+            return t4;
+          }
+          function Xr3(e4, n4) {
+            try {
+              var t4 = e4.onUncaughtError;
+              t4(n4.value, { componentStack: n4.stack });
+            } catch (o4) {
+              setTimeout(function() {
+                throw o4;
+              });
+            }
+          }
+          function qs3(e4, n4, t4) {
+            try {
+              var o4 = e4.onCaughtError;
+              o4(t4.value, { componentStack: t4.stack, errorBoundary: n4.tag === 1 ? n4.stateNode : null });
+            } catch (r4) {
+              setTimeout(function() {
+                throw r4;
+              });
+            }
+          }
+          function Oa3(e4, n4, t4) {
+            return t4 = ct3(t4), t4.tag = 3, t4.payload = { element: null }, t4.callback = function() {
+              Xr3(e4, n4);
+            }, t4;
+          }
+          function Js3(e4) {
+            return e4 = ct3(e4), e4.tag = 3, e4;
+          }
+          function Ks3(e4, n4, t4, o4) {
+            var r4 = t4.type.getDerivedStateFromError;
+            if (typeof r4 == "function") {
+              var i4 = o4.value;
+              e4.payload = function() {
+                return r4(i4);
+              }, e4.callback = function() {
+                qs3(n4, t4, o4);
+              };
+            }
+            var s4 = t4.stateNode;
+            s4 !== null && typeof s4.componentDidCatch == "function" && (e4.callback = function() {
+              qs3(n4, t4, o4), typeof r4 != "function" && (Et2 === null ? Et2 = /* @__PURE__ */ new Set([this]) : Et2.add(this));
+              var d4 = o4.stack;
+              this.componentDidCatch(o4.value, { componentStack: d4 !== null ? d4 : "" });
+            });
+          }
+          function yp3(e4, n4, t4, o4, r4) {
+            if (t4.flags |= 32768, o4 !== null && typeof o4 == "object" && typeof o4.then == "function") {
+              if (n4 = t4.alternate, n4 !== null && Ht3(n4, t4, r4, true), t4 = Be3.current, t4 !== null) {
+                switch (t4.tag) {
+                  case 31:
+                  case 13:
+                  case 19:
+                    return Ke3 === null ? ci2() : t4.alternate === null && we3 === 0 && (we3 = 3), t4.flags &= -257, t4.flags |= 65536, t4.lanes = r4, o4 === Ni3 ? t4.flags |= 16384 : (n4 = t4.updateQueue, n4 === null ? t4.updateQueue = /* @__PURE__ */ new Set([o4]) : n4.add(o4), Sl3(e4, o4, r4)), false;
+                  case 22:
+                    return t4.flags |= 65536, o4 === Ni3 ? t4.flags |= 16384 : (n4 = t4.updateQueue, n4 === null ? (n4 = { transitions: null, markerInstances: null, retryQueue: /* @__PURE__ */ new Set([o4]) }, t4.updateQueue = n4) : (t4 = n4.retryQueue, t4 === null ? n4.retryQueue = /* @__PURE__ */ new Set([o4]) : t4.add(o4)), Sl3(e4, o4, r4)), false;
+                }
+                throw Error(c4(435, t4.tag));
+              }
+              return Sl3(e4, o4, r4), ci2(), false;
+            }
+            if (V4) return n4 = Be3.current, n4 !== null ? ((n4.flags & 65536) === 0 && (n4.flags |= 256), n4.flags |= 65536, n4.lanes = r4, o4 !== $l3 && (e4 = Error(c4(422), { cause: o4 }), Bo3(an3(e4, t4)))) : (o4 !== $l3 && (n4 = Error(c4(423), { cause: o4 }), Bo3(an3(n4, t4))), e4 = e4.current.alternate, e4.flags |= 65536, r4 &= -r4, e4.lanes |= r4, o4 = an3(o4, t4), r4 = Oa3(e4.stateNode, o4, r4), ha3(e4, r4), we3 !== 4 && (we3 = 2)), false;
+            var i4 = Error(c4(520), { cause: o4 });
+            if (i4 = an3(i4, t4), hr3 === null ? hr3 = [i4] : hr3.push(i4), we3 !== 4 && (we3 = 2), n4 === null) return true;
+            o4 = an3(o4, t4), t4 = n4;
+            do {
+              switch (t4.tag) {
+                case 3:
+                  return t4.flags |= 65536, e4 = r4 & -r4, t4.lanes |= e4, e4 = Oa3(t4.stateNode, o4, e4), ha3(t4, e4), false;
+                case 1:
+                  if (n4 = t4.type, i4 = t4.stateNode, (t4.flags & 128) === 0 && (typeof n4.getDerivedStateFromError == "function" || i4 !== null && typeof i4.componentDidCatch == "function" && (Et2 === null || !Et2.has(i4)))) return t4.flags |= 65536, r4 &= -r4, t4.lanes |= r4, r4 = Js3(r4), Ks3(r4, e4, t4, o4), ha3(t4, r4), false;
+                  break;
+                case 22:
+                  if (t4.memoizedState !== null) return t4.flags |= 65536, false;
+              }
+              t4 = t4.return;
+            } while (t4 !== null);
+            return false;
+          }
+          function Re3(e4, n4, t4, o4) {
+            n4.child = e4 === null ? Qf2(n4, null, t4, o4) : Qt3(n4, e4.child, t4, o4);
+          }
+          function Xs3(e4, n4, t4, o4, r4) {
+            t4 = t4.render;
+            var i4 = n4.ref;
+            if ("ref" in o4) {
+              var s4 = {};
+              for (var d4 in o4) d4 !== "ref" && (s4[d4] = o4[d4]);
+            } else s4 = o4;
+            return Ft3(n4), o4 = wa3(e4, n4, t4, s4, i4, r4), d4 = ka3(), e4 !== null && !Pe3 ? (za3(e4, n4, r4), Kn3(e4, n4, r4)) : (V4 && d4 && En3(n4), n4.flags |= 1, Re3(e4, n4, o4, r4), n4.child);
+          }
+          function Zs3(e4, n4, t4, o4, r4) {
+            if (e4 === null) {
+              var i4 = t4.type;
+              return typeof i4 == "function" && !wl3(i4) && i4.defaultProps === void 0 && t4.compare === null ? (n4.tag = 15, n4.type = i4, Ys3(e4, n4, i4, o4, r4)) : (e4 = di2(t4.type, null, o4, n4, n4.mode, r4), e4.ref = n4.ref, e4.return = n4, n4.child = e4);
+            }
+            if (i4 = e4.child, !Ua3(e4, r4)) {
+              var s4 = i4.memoizedProps;
+              if (t4 = t4.compare, t4 = t4 !== null ? t4 : Dr3, t4(s4, o4) && e4.ref === n4.ref) return Kn3(e4, n4, r4);
+            }
+            return n4.flags |= 1, e4 = Xn3(i4, o4), e4.ref = n4.ref, e4.return = n4, n4.child = e4;
+          }
+          function Ys3(e4, n4, t4, o4, r4) {
+            if (e4 !== null) {
+              var i4 = e4.memoizedProps;
+              if (Dr3(i4, o4) && e4.ref === n4.ref) if (Pe3 = false, n4.pendingProps = o4 = i4, Ua3(e4, r4)) (e4.flags & 131072) !== 0 && (Pe3 = true);
+              else return n4.lanes = e4.lanes, Kn3(e4, n4, r4);
+            }
+            return ja3(e4, n4, t4, o4, r4);
+          }
+          function ec3(e4, n4, t4, o4) {
+            var r4 = o4.children, i4 = e4 !== null ? e4.memoizedState : null;
+            if (e4 === null && n4.stateNode === null && (n4.stateNode = { _visibility: 1, _pendingMarkers: null, _retryCache: null, _transitions: null }), o4.mode === "hidden") {
+              if ((n4.flags & 128) !== 0) {
+                if (i4 = i4 !== null ? i4.baseLanes | t4 : t4, e4 !== null) {
+                  for (o4 = n4.child = e4.child, r4 = 0; o4 !== null; ) r4 = r4 | o4.lanes | o4.childLanes, o4 = o4.sibling;
+                  o4 = r4 & ~i4;
+                } else o4 = 0, n4.child = null;
+                return nc3(e4, n4, i4, t4, o4);
+              }
+              if ((t4 & 536870912) !== 0) n4.memoizedState = { baseLanes: 0, cachePool: null }, e4 !== null && jr3(n4, i4 !== null ? i4.cachePool : null), i4 !== null ? ss3(n4, i4) : ga3(), cs2(n4);
+              else return o4 = n4.lanes = 536870912, nc3(e4, n4, i4 !== null ? i4.baseLanes | t4 : t4, t4, o4);
+            } else i4 !== null ? (jr3(n4, i4.cachePool), ss3(n4, i4), pt3(), n4.memoizedState = null) : (e4 !== null && jr3(n4, null), ga3(), pt3());
+            return Re3(e4, n4, r4, t4), n4.child;
+          }
+          function Jo3(e4, n4) {
+            return e4 !== null && e4.tag === 22 || n4.stateNode !== null || (n4.stateNode = { _visibility: 1, _pendingMarkers: null, _retryCache: null, _transitions: null }), n4.sibling;
+          }
+          function nc3(e4, n4, t4, o4, r4) {
+            var i4 = fa3();
+            return i4 = i4 === null ? null : { parent: On3 ? he3._currentValue : he3._currentValue2, pool: i4 }, n4.memoizedState = { baseLanes: t4, cachePool: i4 }, e4 !== null && jr3(n4, null), ga3(), cs2(n4), e4 !== null && Ht3(e4, n4, o4, true), n4.childLanes = r4, null;
+          }
+          function Zr3(e4, n4) {
+            return n4 = Yr3({ mode: n4.mode, children: n4.children }, e4.mode), n4.ref = e4.ref, e4.child = n4, n4.return = e4, n4;
+          }
+          function tc3(e4, n4, t4) {
+            return Qt3(n4, e4.child, null, t4), e4 = Zr3(n4, n4.pendingProps), e4.flags |= 2, ln3(n4), n4.memoizedState = null, e4;
+          }
+          function Sp3(e4, n4, t4) {
+            var o4 = n4.pendingProps, r4 = (n4.flags & 128) !== 0;
+            if (n4.flags &= -129, e4 === null) {
+              if (V4) {
+                if (o4.mode === "hidden") return e4 = Zr3(n4, o4), n4.lanes = 536870912, e4.memoizedState = { baseLanes: 0, cachePool: null }, Jo3(null, e4);
+                if (va3(n4), (e4 = fe3) ? (e4 = lh3(e4, zn3), e4 !== null && (n4.memoizedState = { dehydrated: e4, treeContext: yt3 !== null ? { id: Dn3, overflow: Mn3 } : null, retryLane: 536870912, hydrationErrors: null }, t4 = af2(e4), t4.return = n4, n4.child = t4, Le2 = n4, fe3 = null)) : e4 = null, e4 === null) throw Gn3(n4);
+                return n4.lanes = 536870912, null;
+              }
+              return Zr3(n4, o4);
+            }
+            var i4 = e4.memoizedState;
+            if (i4 !== null) {
+              var s4 = i4.dehydrated;
+              if (va3(n4), r4) if (n4.flags & 256) n4.flags &= -257, n4 = tc3(e4, n4, t4);
+              else if (n4.memoizedState !== null) n4.child = e4.child, n4.flags |= 128, n4 = null;
+              else throw Error(c4(558));
+              else if (Pe3 || Ht3(e4, n4, t4, false), r4 = (t4 & e4.childLanes) !== 0, Pe3 || r4) {
+                if (zt3.current === null) {
+                  if (o4 = ue3, o4 !== null && (s4 = re3(o4, t4), s4 !== 0 && s4 !== i4.retryLane)) throw i4.retryLane = s4, jt3(e4, s4), Ye3(o4, e4, s4), Yl3;
+                  ci2();
+                }
+                n4 = tc3(e4, n4, t4);
+              } else e4 = i4.treeContext, Me2 && (fe3 = th3(s4), Le2 = n4, V4 = true, wt3 = null, zn3 = false, e4 !== null && Qn3(n4, e4)), n4 = Zr3(n4, o4), n4.flags |= 134221824;
+              return n4;
+            }
+            return e4 = Xn3(e4.child, { mode: o4.mode, children: o4.children }), e4.ref = n4.ref, n4.child = e4, e4.return = n4, e4;
+          }
+          function io3(e4, n4) {
+            var t4 = n4.ref;
+            if (t4 === null) e4 !== null && e4.ref !== null && (n4.flags |= 4194816);
+            else {
+              if (typeof t4 != "function" && typeof t4 != "object") throw Error(c4(284));
+              (e4 === null || e4.ref !== t4) && (n4.flags |= 4194816);
+            }
+          }
+          function ja3(e4, n4, t4, o4, r4) {
+            return Ft3(n4), t4 = wa3(e4, n4, t4, o4, void 0, r4), o4 = ka3(), e4 !== null && !Pe3 ? (za3(e4, n4, r4), Kn3(e4, n4, r4)) : (V4 && o4 && En3(n4), n4.flags |= 1, Re3(e4, n4, t4, r4), n4.child);
+          }
+          function oc3(e4, n4, t4, o4, r4, i4) {
+            return Ft3(n4), n4.updateQueue = null, t4 = ds3(n4, o4, t4, r4), fs3(e4), o4 = ka3(), e4 !== null && !Pe3 ? (za3(e4, n4, i4), Kn3(e4, n4, i4)) : (V4 && o4 && En3(n4), n4.flags |= 1, Re3(e4, n4, t4, i4), n4.child);
+          }
+          function rc3(e4, n4, t4, o4, r4) {
+            if (Ft3(n4), n4.stateNode === null) {
+              var i4 = vo3, s4 = t4.contextType;
+              typeof s4 == "object" && s4 !== null && (i4 = Oe2(s4)), i4 = new t4(o4, i4), n4.memoizedState = i4.state !== null && i4.state !== void 0 ? i4.state : null, i4.updater = Zl3, n4.stateNode = i4, i4._reactInternals = n4, i4 = n4.stateNode, i4.props = o4, i4.state = n4.memoizedState, i4.refs = {}, pa3(n4), s4 = t4.contextType, i4.context = typeof s4 == "object" && s4 !== null ? Oe2(s4) : vo3, i4.state = n4.memoizedState, s4 = t4.getDerivedStateFromProps, typeof s4 == "function" && (Fa3(n4, t4, s4, o4), i4.state = n4.memoizedState), typeof t4.getDerivedStateFromProps == "function" || typeof i4.getSnapshotBeforeUpdate == "function" || typeof i4.UNSAFE_componentWillMount != "function" && typeof i4.componentWillMount != "function" || (s4 = i4.state, typeof i4.componentWillMount == "function" && i4.componentWillMount(), typeof i4.UNSAFE_componentWillMount == "function" && i4.UNSAFE_componentWillMount(), s4 !== i4.state && Zl3.enqueueReplaceState(i4, i4.state, null), $o3(n4, o4, i4, r4), Vo3(), i4.state = n4.memoizedState), typeof i4.componentDidMount == "function" && (n4.flags |= 4194308), o4 = true;
+            } else if (e4 === null) {
+              i4 = n4.stateNode;
+              var d4 = n4.memoizedProps, v5 = Dt3(t4, d4);
+              i4.props = v5;
+              var w4 = i4.context, _4 = t4.contextType;
+              s4 = vo3, typeof _4 == "object" && _4 !== null && (s4 = Oe2(_4));
+              var C4 = t4.getDerivedStateFromProps;
+              _4 = typeof C4 == "function" || typeof i4.getSnapshotBeforeUpdate == "function", d4 = n4.pendingProps !== d4, _4 || typeof i4.UNSAFE_componentWillReceiveProps != "function" && typeof i4.componentWillReceiveProps != "function" || (d4 || w4 !== s4) && Gs3(n4, i4, o4, s4), kt3 = false;
+              var R4 = n4.memoizedState;
+              i4.state = R4, $o3(n4, o4, i4, r4), Vo3(), w4 = n4.memoizedState, d4 || R4 !== w4 || kt3 ? (typeof C4 == "function" && (Fa3(n4, t4, C4, o4), w4 = n4.memoizedState), (v5 = kt3 || Qs3(n4, t4, v5, o4, R4, w4, s4)) ? (_4 || typeof i4.UNSAFE_componentWillMount != "function" && typeof i4.componentWillMount != "function" || (typeof i4.componentWillMount == "function" && i4.componentWillMount(), typeof i4.UNSAFE_componentWillMount == "function" && i4.UNSAFE_componentWillMount()), typeof i4.componentDidMount == "function" && (n4.flags |= 4194308)) : (typeof i4.componentDidMount == "function" && (n4.flags |= 4194308), n4.memoizedProps = o4, n4.memoizedState = w4), i4.props = o4, i4.state = w4, i4.context = s4, o4 = v5) : (typeof i4.componentDidMount == "function" && (n4.flags |= 4194308), o4 = false);
+            } else {
+              i4 = n4.stateNode, ma3(e4, n4), s4 = n4.memoizedProps, _4 = Dt3(t4, s4), i4.props = _4, C4 = n4.pendingProps, R4 = i4.context, w4 = t4.contextType, v5 = vo3, typeof w4 == "object" && w4 !== null && (v5 = Oe2(w4)), d4 = t4.getDerivedStateFromProps, (w4 = typeof d4 == "function" || typeof i4.getSnapshotBeforeUpdate == "function") || typeof i4.UNSAFE_componentWillReceiveProps != "function" && typeof i4.componentWillReceiveProps != "function" || (s4 !== C4 || R4 !== v5) && Gs3(n4, i4, o4, v5), kt3 = false, R4 = n4.memoizedState, i4.state = R4, $o3(n4, o4, i4, r4), Vo3();
+              var $4 = n4.memoizedState;
+              s4 !== C4 || R4 !== $4 || kt3 || e4 !== null && e4.dependencies !== null && Hr3(e4.dependencies) ? (typeof d4 == "function" && (Fa3(n4, t4, d4, o4), $4 = n4.memoizedState), (_4 = kt3 || Qs3(n4, t4, _4, o4, R4, $4, v5) || e4 !== null && e4.dependencies !== null && Hr3(e4.dependencies)) ? (w4 || typeof i4.UNSAFE_componentWillUpdate != "function" && typeof i4.componentWillUpdate != "function" || (typeof i4.componentWillUpdate == "function" && i4.componentWillUpdate(o4, $4, v5), typeof i4.UNSAFE_componentWillUpdate == "function" && i4.UNSAFE_componentWillUpdate(o4, $4, v5)), typeof i4.componentDidUpdate == "function" && (n4.flags |= 4), typeof i4.getSnapshotBeforeUpdate == "function" && (n4.flags |= 1024)) : (typeof i4.componentDidUpdate != "function" || s4 === e4.memoizedProps && R4 === e4.memoizedState || (n4.flags |= 4), typeof i4.getSnapshotBeforeUpdate != "function" || s4 === e4.memoizedProps && R4 === e4.memoizedState || (n4.flags |= 1024), n4.memoizedProps = o4, n4.memoizedState = $4), i4.props = o4, i4.state = $4, i4.context = v5, o4 = _4) : (typeof i4.componentDidUpdate != "function" || s4 === e4.memoizedProps && R4 === e4.memoizedState || (n4.flags |= 4), typeof i4.getSnapshotBeforeUpdate != "function" || s4 === e4.memoizedProps && R4 === e4.memoizedState || (n4.flags |= 1024), o4 = false);
+            }
+            return i4 = o4, io3(e4, n4), o4 = (n4.flags & 128) !== 0, i4 || o4 ? (i4 = n4.stateNode, t4 = o4 && typeof t4.getDerivedStateFromError != "function" ? null : i4.render(), n4.flags |= 1, e4 !== null && o4 ? (n4.child = Qt3(n4, e4.child, null, r4), n4.child = Qt3(n4, null, t4, r4)) : Re3(e4, n4, t4, r4), n4.memoizedState = i4.state, e4 = n4.child) : e4 = Kn3(e4, n4, r4), e4;
+          }
+          function ic3(e4, n4, t4, o4) {
+            return Lt3(), n4.flags |= 256, Re3(e4, n4, t4, o4), n4.child;
+          }
+          function Da3(e4) {
+            return { baseLanes: e4, cachePool: es3() };
+          }
+          function Ma3(e4, n4, t4) {
+            return e4 = e4 !== null ? e4.childLanes & ~t4 : 0, n4 && (e4 |= gn3), e4;
+          }
+          function ac3(e4, n4, t4) {
+            var o4 = n4.pendingProps, r4 = false, i4 = (n4.flags & 128) !== 0, s4;
+            if ((s4 = i4) || (s4 = e4 !== null && e4.memoizedState === null ? false : (We3.current & 2) !== 0), s4 && (r4 = true, n4.flags &= -129), s4 = (n4.flags & 32) !== 0, n4.flags &= -33, e4 === null) {
+              if (V4) {
+                if (r4 ? dt3(n4) : pt3(), (e4 = fe3) ? (e4 = uh3(e4, zn3), e4 !== null && (n4.memoizedState = { dehydrated: e4, treeContext: yt3 !== null ? { id: Dn3, overflow: Mn3 } : null, retryLane: 536870912, hydrationErrors: null }, t4 = af2(e4), t4.return = n4, n4.child = t4, Le2 = n4, fe3 = null)) : e4 = null, e4 === null) throw Gn3(n4);
+                return jl3(e4) ? n4.lanes = 32 : n4.lanes = 536870912, null;
+              }
+              return i4 = o4.children, o4 = o4.fallback, r4 ? (pt3(), r4 = n4.mode, i4 = Yr3({ mode: "hidden", children: i4 }, r4), o4 = Mt3(o4, r4, t4, null), i4.return = n4, o4.return = n4, i4.sibling = o4, n4.child = i4, o4 = n4.child, o4.memoizedState = Da3(t4), o4.childLanes = Ma3(e4, s4, t4), n4.memoizedState = eu3, Jo3(null, o4)) : (dt3(n4), Aa3(n4, i4));
+            }
+            var d4 = e4.memoizedState;
+            if (d4 !== null) {
+              var v5 = d4.dehydrated;
+              if (v5 !== null) return wp3(e4, n4, i4, s4, o4, v5, d4, t4);
+            }
+            return r4 ? (pt3(), r4 = o4.fallback, i4 = n4.mode, d4 = e4.child, v5 = d4.sibling, o4 = Xn3(d4, { mode: "hidden", children: o4.children }), o4.subtreeFlags = d4.subtreeFlags & 1206910976, v5 !== null ? r4 = Xn3(v5, r4) : (r4 = Mt3(r4, i4, t4, null), r4.flags |= 2), r4.return = n4, o4.return = n4, o4.sibling = r4, n4.child = o4, Jo3(null, o4), o4 = n4.child, r4 = e4.child.memoizedState, r4 === null ? r4 = Da3(t4) : (i4 = r4.cachePool, i4 !== null ? (d4 = On3 ? he3._currentValue : he3._currentValue2, i4 = i4.parent !== d4 ? { parent: d4, pool: d4 } : i4) : i4 = es3(), r4 = { baseLanes: r4.baseLanes | t4, cachePool: i4 }), o4.memoizedState = r4, o4.childLanes = Ma3(e4, s4, t4), n4.memoizedState = eu3, Jo3(e4.child, o4)) : (dt3(n4), t4 = e4.child, e4 = t4.sibling, t4 = Xn3(t4, { mode: "visible", children: o4.children }), t4.return = n4, t4.sibling = null, e4 !== null && (s4 = n4.deletions, s4 === null ? (n4.deletions = [e4], n4.flags |= 16) : s4.push(e4)), n4.child = t4, n4.memoizedState = null, t4);
+          }
+          function Aa3(e4, n4) {
+            return n4 = Yr3({ mode: "visible", children: n4 }, e4.mode), n4.return = e4, e4.child = n4;
+          }
+          function Yr3(e4, n4) {
+            return e4 = u4(22, e4, null, n4), e4.lanes = 0, e4;
+          }
+          function ei3(e4, n4, t4) {
+            return Qt3(n4, e4.child, null, t4), e4 = Aa3(n4, n4.pendingProps.children), e4.flags |= 2, n4.memoizedState = null, e4;
+          }
+          function wp3(e4, n4, t4, o4, r4, i4, s4, d4) {
+            if (t4) return n4.flags & 256 ? (dt3(n4), n4.flags &= -257, ei3(e4, n4, d4)) : n4.memoizedState !== null ? (pt3(), n4.child = e4.child, n4.flags |= 128, null) : (pt3(), i4 = r4.fallback, s4 = n4.mode, r4 = Yr3({ mode: "visible", children: r4.children }, s4), i4 = Mt3(i4, s4, d4, null), i4.flags |= 2, r4.return = n4, i4.return = n4, r4.sibling = i4, n4.child = r4, Qt3(n4, e4.child, null, d4), r4 = n4.child, r4.memoizedState = Da3(d4), r4.childLanes = Ma3(e4, o4, d4), n4.memoizedState = eu3, Jo3(null, r4));
+            if (dt3(n4), jl3(i4)) return o4 = Jm3(i4).digest, o4 !== "" && (r4 = Error(c4(419)), r4.stack = "", r4.digest = o4, Bo3({ value: r4, source: null, stack: null })), ei3(e4, n4, d4);
+            if (Pe3 || Ht3(e4, n4, d4, false), o4 = (d4 & e4.childLanes) !== 0, Pe3 || o4) {
+              if (zt3.current !== null) return ei3(e4, n4, d4);
+              if (o4 = ue3, o4 !== null && (r4 = re3(o4, d4), r4 !== 0 && r4 !== s4.retryLane)) throw s4.retryLane = r4, jt3(e4, r4), Ye3(o4, e4, r4), Yl3;
+              return Ol3(i4) || ci2(), ei3(e4, n4, d4);
+            }
+            return Ol3(i4) ? (n4.flags |= 192, n4.child = e4.child, null) : (e4 = s4.treeContext, Me2 && (fe3 = oh3(i4), Le2 = n4, V4 = true, wt3 = null, zn3 = false, e4 !== null && Qn3(n4, e4)), n4 = Aa3(n4, r4.children), n4.flags |= 134221824, n4);
+          }
+          function lc3(e4, n4, t4) {
+            e4.lanes |= n4;
+            var o4 = e4.alternate;
+            o4 !== null && (o4.lanes |= n4), Lr3(e4.return, n4, t4);
+          }
+          function uc3(e4) {
+            for (var n4 = null; e4 !== null; ) {
+              var t4 = e4.alternate;
+              t4 !== null && Vr3(t4) === null && (n4 = e4), e4 = e4.sibling;
+            }
+            return n4;
+          }
+          function ni3(e4, n4, t4, o4, r4, i4) {
+            var s4 = e4.memoizedState;
+            s4 === null ? e4.memoizedState = { isBackwards: n4, rendering: null, renderingStartTime: 0, last: o4, tail: t4, tailMode: r4, treeForkCount: i4 } : (s4.isBackwards = n4, s4.rendering = null, s4.renderingStartTime = 0, s4.last = o4, s4.tail = t4, s4.tailMode = r4, s4.treeForkCount = i4);
+          }
+          function Ba3(e4) {
+            var n4 = e4.child;
+            for (e4.child = null; n4 !== null; ) {
+              var t4 = n4.sibling;
+              n4.sibling = e4.child, e4.child = n4, n4 = t4;
+            }
+          }
+          function Wa3(e4, n4, t4) {
+            var o4 = n4.pendingProps, r4 = o4.revealOrder, i4 = o4.tail;
+            o4 = o4.children;
+            var s4 = We3.current;
+            if (n4.flags & 128) return Qo3(n4, s4), null;
+            var d4 = (s4 & 2) !== 0;
+            if (d4 ? (s4 = s4 & 1 | 2, n4.flags |= 128) : s4 &= 1, Qo3(n4, s4), r4 === "backwards" && e4 !== null ? (Ba3(e4), Re3(e4, n4, o4, t4), Ba3(e4)) : Re3(e4, n4, o4, t4), o4 = V4 ? lr3 : 0, !d4 && e4 !== null && (e4.flags & 128) !== 0) e: for (e4 = n4.child; e4 !== null; ) {
+              if (e4.tag === 13) e4.memoizedState !== null && lc3(e4, t4, n4);
+              else if (e4.tag === 19) lc3(e4, t4, n4);
+              else if (e4.child !== null) {
+                e4.child.return = e4, e4 = e4.child;
+                continue;
+              }
+              if (e4 === n4) break e;
+              for (; e4.sibling === null; ) {
+                if (e4.return === null || e4.return === n4) break e;
+                e4 = e4.return;
+              }
+              e4.sibling.return = e4.return, e4 = e4.sibling;
+            }
+            switch (r4) {
+              case "backwards":
+                t4 = uc3(n4.child), t4 === null ? (r4 = n4.child, n4.child = null) : (r4 = t4.sibling, t4.sibling = null, Ba3(n4)), ni3(n4, true, r4, null, i4, o4);
+                break;
+              case "unstable_legacy-backwards":
+                for (t4 = null, r4 = n4.child, n4.child = null; r4 !== null; ) {
+                  if (e4 = r4.alternate, e4 !== null && Vr3(e4) === null) {
+                    n4.child = r4;
+                    break;
+                  }
+                  e4 = r4.sibling, r4.sibling = t4, t4 = r4, r4 = e4;
+                }
+                ni3(n4, true, t4, null, i4, o4);
+                break;
+              case "together":
+                ni3(n4, false, null, null, void 0, o4);
+                break;
+              case "independent":
+                n4.memoizedState = null;
+                break;
+              default:
+                t4 = uc3(n4.child), t4 === null ? (r4 = n4.child, n4.child = null) : (r4 = t4.sibling, t4.sibling = null), ni3(n4, false, r4, t4, i4, o4);
+            }
+            return n4.child;
+          }
+          function sc3(e4, n4, t4) {
+            var o4 = n4.pendingProps;
+            return ut3(n4, n4.type, o4.value), Re3(e4, n4, o4.children, t4), n4.child;
+          }
+          function Kn3(e4, n4, t4) {
+            if (e4 !== null && (n4.dependencies = e4.dependencies), _t2 |= n4.lanes, (t4 & n4.childLanes) === 0) if (e4 !== null) {
+              if (Ht3(e4, n4, t4, false), (t4 & n4.childLanes) === 0) return null;
+            } else return null;
+            if (e4 !== null && n4.child !== e4.child) throw Error(c4(153));
+            if (n4.child !== null) {
+              for (e4 = n4.child, t4 = Xn3(e4, e4.pendingProps), n4.child = t4, t4.return = n4; e4.sibling !== null; ) e4 = e4.sibling, t4 = t4.sibling = Xn3(e4, e4.pendingProps), t4.return = n4;
+              t4.sibling = null;
+            }
+            return n4.child;
+          }
+          function Ua3(e4, n4) {
+            return (e4.lanes & n4) !== 0 ? true : (e4 = e4.dependencies, !!(e4 !== null && Hr3(e4)));
+          }
+          function kp3(e4, n4, t4) {
+            switch (n4.tag) {
+              case 3:
+                no3(n4, n4.stateNode.containerInfo), ut3(n4, he3, e4.memoizedState.cache), Lt3();
+                break;
+              case 27:
+              case 5:
+                aa3(n4);
+                break;
+              case 4:
+                no3(n4, n4.stateNode.containerInfo);
+                break;
+              case 10:
+                ut3(n4, n4.type, n4.memoizedProps.value);
+                break;
+              case 31:
+                if (n4.memoizedState !== null) return n4.flags |= 128, va3(n4), null;
+                break;
+              case 13:
+                var o4 = n4.memoizedState;
+                if (o4 !== null) {
+                  if (o4.dehydrated !== null) return dt3(n4), n4.flags |= 128, null;
+                  o4 = Ht3(e4, n4, t4, false);
+                  var r4 = n4.child.childLanes;
+                  return o4 || (t4 & r4) !== 0 ? ac3(e4, n4, t4) : (dt3(n4), e4 = Kn3(e4, n4, t4), e4 !== null ? e4.sibling : null);
+                }
+                dt3(n4);
+                break;
+              case 19:
+                if (n4.flags & 128) return Wa3(e4, n4, t4);
+                if (r4 = (e4.flags & 128) !== 0, o4 = (t4 & n4.childLanes) !== 0, o4 || (Ht3(e4, n4, t4, false), o4 = (t4 & n4.childLanes) !== 0), r4) {
+                  if (o4) return Wa3(e4, n4, t4);
+                  n4.flags |= 128;
+                }
+                if (r4 = n4.memoizedState, r4 !== null && (r4.rendering = null, r4.tail = null, r4.lastEffect = null), Qo3(n4, We3.current), o4) break;
+                return null;
+              case 22:
+                return n4.lanes = 0, ec3(e4, n4, t4, n4.pendingProps);
+              case 24:
+                ut3(n4, he3, e4.memoizedState.cache);
+            }
+            return Kn3(e4, n4, t4);
+          }
+          function cc3(e4, n4, t4) {
+            if (e4 !== null) if (e4.memoizedProps !== n4.pendingProps) Pe3 = true;
+            else {
+              if (!Ua3(e4, t4) && (n4.flags & 128) === 0) return Pe3 = false, kp3(e4, n4, t4);
+              Pe3 = (e4.flags & 131072) !== 0;
+            }
+            else Pe3 = false, V4 && (n4.flags & 1048576) !== 0 && Ve3(n4, lr3, n4.index);
+            switch (n4.lanes = 0, n4.tag) {
+              case 16:
+                e: {
+                  var o4 = n4.pendingProps;
+                  if (e4 = Ot3(n4.elementType), n4.type = e4, typeof e4 == "function") wl3(e4) ? (o4 = Dt3(e4, o4), n4.tag = 1, n4 = rc3(null, n4, e4, o4, t4)) : (n4.tag = 0, n4 = ja3(null, n4, e4, o4, t4));
+                  else {
+                    if (e4 != null) {
+                      var r4 = e4.$$typeof;
+                      if (r4 === Nl3) {
+                        n4.tag = 11, n4 = Xs3(null, n4, e4, o4, t4);
+                        break e;
+                      } else if (r4 === xl3) {
+                        n4.tag = 14, n4 = Zs3(null, n4, e4, o4, t4);
+                        break e;
+                      } else if (r4 === Zn3) {
+                        n4.tag = 10, n4.type = e4, n4 = sc3(null, n4, t4);
+                        break e;
+                      }
+                    }
+                    throw n4 = P4(e4) || e4, Error(c4(306, n4, ""));
+                  }
+                }
+                return n4;
+              case 0:
+                return ja3(e4, n4, n4.type, n4.pendingProps, t4);
+              case 1:
+                return o4 = n4.type, r4 = Dt3(o4, n4.pendingProps), rc3(e4, n4, o4, r4, t4);
+              case 3:
+                e: {
+                  if (no3(n4, n4.stateNode.containerInfo), e4 === null) throw Error(c4(387));
+                  var i4 = n4.pendingProps;
+                  r4 = n4.memoizedState, o4 = r4.element, ma3(e4, n4), $o3(n4, i4, null, t4);
+                  var s4 = n4.memoizedState;
+                  if (i4 = s4.cache, ut3(n4, he3, i4), i4 !== r4.cache && ua3(n4, [he3], t4, true), Vo3(), i4 = s4.element, Me2 && r4.isDehydrated) if (r4 = { element: i4, isDehydrated: false, cache: s4.cache }, n4.updateQueue.baseState = r4, n4.memoizedState = r4, n4.flags & 256) {
+                    n4 = ic3(e4, n4, i4, t4);
+                    break e;
+                  } else if (i4 !== o4) {
+                    o4 = an3(Error(c4(424)), n4), Bo3(o4), n4 = ic3(e4, n4, i4, t4);
+                    break e;
+                  } else for (Me2 && (fe3 = nh3(n4.stateNode.containerInfo), Le2 = n4, V4 = true, wt3 = null, zn3 = true), t4 = Qf2(n4, null, i4, t4), n4.child = t4; t4; ) t4.flags = t4.flags & -3 | 134221824, t4 = t4.sibling;
+                  else {
+                    if (Lt3(), i4 === o4) {
+                      n4 = Kn3(e4, n4, t4);
+                      break e;
+                    }
+                    Re3(e4, n4, i4, t4);
+                  }
+                  n4 = n4.child;
+                }
+                return n4;
+              case 26:
+                if (Sn3) return io3(e4, n4), e4 === null ? (t4 = Lf2(n4.type, null, n4.pendingProps, null)) ? n4.memoizedState = t4 : V4 || (n4.stateNode = Of2(n4.type, n4.pendingProps, St3.current, n4)) : n4.memoizedState = Lf2(n4.type, e4.memoizedProps, n4.pendingProps, e4.memoizedState), null;
+              case 27:
+                if (me3) return aa3(n4), e4 === null && me3 && V4 && (o4 = n4.stateNode = Df2(n4.type, n4.pendingProps, St3.current, Ae3.current, false), Le2 = n4, zn3 = true, fe3 = rh3(n4.type, o4, fe3)), Re3(e4, n4, n4.pendingProps.children, t4), io3(e4, n4), e4 === null && (n4.flags |= 4194304), n4.child;
+              case 5:
+                return e4 === null && V4 && (_h3(n4.type, n4.pendingProps, Ae3.current), (r4 = o4 = fe3) && (o4 = ih3(o4, n4.type, n4.pendingProps, zn3), o4 !== null ? (n4.stateNode = o4, Le2 = n4, fe3 = eh3(o4), zn3 = false, r4 = true) : r4 = false), r4 || Gn3(n4)), aa3(n4), r4 = n4.type, i4 = n4.pendingProps, s4 = e4 !== null ? e4.memoizedProps : null, o4 = i4.children, hi3(r4, i4) ? o4 = null : s4 !== null && hi3(r4, s4) && (n4.flags |= 32), n4.memoizedState !== null && (r4 = wa3(e4, n4, pp3, null, null, t4), On3 ? et2._currentValue = r4 : et2._currentValue2 = r4), io3(e4, n4), Re3(e4, n4, o4, t4), n4.child;
+              case 6:
+                return e4 === null && V4 && (Eh3(n4.pendingProps, Ae3.current), (e4 = t4 = fe3) && (t4 = ah3(t4, n4.pendingProps, zn3), t4 !== null ? (n4.stateNode = t4, Le2 = n4, fe3 = null, e4 = true) : e4 = false), e4 || Gn3(n4)), null;
+              case 13:
+                return ac3(e4, n4, t4);
+              case 4:
+                return no3(n4, n4.stateNode.containerInfo), o4 = n4.pendingProps, e4 === null ? n4.child = Qt3(n4, null, o4, t4) : Re3(e4, n4, o4, t4), n4.child;
+              case 11:
+                return Xs3(e4, n4, n4.type, n4.pendingProps, t4);
+              case 7:
+                return o4 = n4.pendingProps, io3(e4, n4), Re3(e4, n4, o4, t4), n4.child;
+              case 8:
+                return Re3(e4, n4, n4.pendingProps.children, t4), n4.child;
+              case 12:
+                return Re3(e4, n4, n4.pendingProps.children, t4), n4.child;
+              case 10:
+                return sc3(e4, n4, t4);
+              case 9:
+                return r4 = n4.type._context, o4 = n4.pendingProps.children, Ft3(n4), r4 = Oe2(r4), o4 = o4(r4), n4.flags |= 1, Re3(e4, n4, o4, t4), n4.child;
+              case 14:
+                return Zs3(e4, n4, n4.type, n4.pendingProps, t4);
+              case 15:
+                return Ys3(e4, n4, n4.type, n4.pendingProps, t4);
+              case 19:
+                return Wa3(e4, n4, t4);
+              case 31:
+                return Sp3(e4, n4, t4);
+              case 22:
+                return ec3(e4, n4, t4, n4.pendingProps);
+              case 24:
+                return Ft3(n4), o4 = Oe2(he3), e4 === null ? (r4 = fa3(), r4 === null && (r4 = ue3, i4 = sa3(), r4.pooledCache = i4, i4.refCount++, i4 !== null && (r4.pooledCacheLanes |= t4), r4 = i4), n4.memoizedState = { parent: o4, cache: r4 }, pa3(n4), ut3(n4, he3, r4)) : ((e4.lanes & t4) !== 0 && (ma3(e4, n4), $o3(n4, null, null, t4), Vo3()), r4 = e4.memoizedState, i4 = n4.memoizedState, r4.parent !== o4 ? (r4 = { parent: o4, cache: o4 }, n4.memoizedState = r4, n4.lanes === 0 && (n4.memoizedState = n4.updateQueue.baseState = r4), ut3(n4, he3, o4)) : (o4 = i4.cache, ut3(n4, he3, o4), o4 !== r4.cache && ua3(n4, [he3], t4, true))), Re3(e4, n4, n4.pendingProps.children, t4), n4.child;
+              case 30:
+                return n4.stateNode === null && (n4.stateNode = { autoName: null, paired: null, clones: null, ref: null }), o4 = n4.pendingProps, o4.name != null && o4.name !== "auto" ? n4.flags |= e4 === null ? 18882560 : 18874368 : V4 && En3(n4), e4 !== null && e4.memoizedProps.name !== o4.name ? n4.flags |= 4194816 : io3(e4, n4), Re3(e4, n4, o4.children, t4), n4.child;
+              case 29:
+                throw n4.pendingProps;
+            }
+            throw Error(c4(156, n4.tag));
+          }
+          function Nn3(e4) {
+            e4.flags |= 4;
+          }
+          function ti3(e4) {
+            jn3 && (e4.flags |= 8);
+          }
+          function fc3(e4, n4) {
+            if (e4 !== null && e4.child === n4.child) return false;
+            if ((n4.flags & 16) !== 0) return true;
+            for (e4 = n4.child; e4 !== null; ) {
+              if ((e4.flags & 8218) !== 0 || (e4.subtreeFlags & 8218) !== 0) return true;
+              e4 = e4.sibling;
+            }
+            return false;
+          }
+          function Va3(e4, n4, t4, o4) {
+            if (pe3) for (t4 = n4.child; t4 !== null; ) {
+              if (t4.tag === 5 || t4.tag === 6) Ll3(e4, t4.stateNode);
+              else if (!(t4.tag === 4 || me3 && t4.tag === 27) && t4.child !== null) {
+                t4.child.return = t4, t4 = t4.child;
+                continue;
+              }
+              if (t4 === n4) break;
+              for (; t4.sibling === null; ) {
+                if (t4.return === null || t4.return === n4) return;
+                t4 = t4.return;
+              }
+              t4.sibling.return = t4.return, t4 = t4.sibling;
+            }
+            else if (jn3) for (var r4 = n4.child; r4 !== null; ) {
+              if (r4.tag === 5) {
+                var i4 = r4.stateNode;
+                t4 && o4 && (i4 = Pf2(i4, r4.type, r4.memoizedProps)), Ll3(e4, i4);
+              } else if (r4.tag === 6) i4 = r4.stateNode, t4 && o4 && (i4 = Cf2(i4, r4.memoizedProps)), Ll3(e4, i4);
+              else if (r4.tag !== 4) {
+                if (r4.tag === 22 && r4.memoizedState !== null) i4 = r4.child, i4 !== null && (i4.return = r4), Va3(e4, r4, true, true);
+                else if (r4.child !== null) {
+                  r4.child.return = r4, r4 = r4.child;
                   continue;
                 }
-                if (n4 === t4) break;
+              }
+              if (r4 === n4) break;
+              for (; r4.sibling === null; ) {
+                if (r4.return === null || r4.return === n4) return;
+                r4 = r4.return;
+              }
+              r4.sibling.return = r4.return, r4 = r4.sibling;
+            }
+          }
+          function dc3(e4, n4, t4, o4) {
+            var r4 = false;
+            if (jn3) for (var i4 = n4.child; i4 !== null; ) {
+              if (i4.tag === 5) {
+                var s4 = i4.stateNode;
+                t4 && o4 && (s4 = Pf2(s4, i4.type, i4.memoizedProps)), Ef2(e4, s4);
+              } else if (i4.tag === 6) s4 = i4.stateNode, t4 && o4 && (s4 = Cf2(s4, i4.memoizedProps)), Ef2(e4, s4);
+              else if (i4.tag !== 4) {
+                if (i4.tag === 22 && i4.memoizedState !== null) r4 = i4.child, r4 !== null && (r4.return = i4), dc3(e4, i4, true, true), r4 = true;
+                else if (i4.child !== null) {
+                  i4.child.return = i4, i4 = i4.child;
+                  continue;
+                }
+              }
+              if (i4 === n4) break;
+              for (; i4.sibling === null; ) {
+                if (i4.return === null || i4.return === n4) return r4;
+                i4 = i4.return;
+              }
+              i4.sibling.return = i4.return, i4 = i4.sibling;
+            }
+            return r4;
+          }
+          function pc3(e4, n4) {
+            if (jn3 && fc3(e4, n4)) {
+              e4 = n4.stateNode;
+              var t4 = e4.containerInfo, o4 = _f2();
+              dc3(o4, n4, false, false), e4.pendingChildren = o4, Nn3(n4), qm3(t4, o4);
+            }
+          }
+          function $a3(e4, n4, t4, o4) {
+            if (pe3) e4.memoizedProps !== o4 && Nn3(n4);
+            else if (jn3) {
+              var r4 = e4.stateNode, i4 = e4.memoizedProps;
+              if ((e4 = fc3(e4, n4)) || i4 !== o4) {
+                var s4 = Ae3.current;
+                i4 = Gm3(r4, t4, i4, o4, !e4, null), i4 === r4 ? n4.stateNode = r4 : (ti3(n4), bf2(i4, t4, o4, s4) && Nn3(n4), n4.stateNode = i4, e4 && Va3(i4, n4, false, false));
+              } else n4.stateNode = r4;
+            }
+          }
+          function Qa3(e4, n4, t4, o4, r4) {
+            if ((e4.mode & 32) !== 0 && (t4 === null ? am3(n4, o4) : lm3(n4, t4, o4))) {
+              if (e4.flags |= 16777216, (r4 & 335544128) === r4 || Hl3(n4, o4)) if (yf2(e4.stateNode, n4, o4)) e4.flags |= 8192;
+              else if (qc2()) e4.flags |= 8192;
+              else throw $t3 = Ni3, Jl3;
+            } else e4.flags &= -16777217;
+          }
+          function mc3(e4, n4) {
+            if (Ch3(n4)) {
+              if (e4.flags |= 16777216, !jf2(n4)) if (qc2()) e4.flags |= 8192;
+              else throw $t3 = Ni3, Jl3;
+            } else e4.flags &= -16777217;
+          }
+          function oi3(e4, n4) {
+            n4 !== null && (e4.flags |= 4), e4.flags & 16384 && (n4 = e4.tag !== 22 ? X4() : 536870912, e4.lanes |= n4, xo3 |= n4);
+          }
+          function Ko3(e4, n4) {
+            if (!V4) switch (e4.tailMode) {
+              case "visible":
+                break;
+              case "collapsed":
+                for (var t4 = e4.tail, o4 = null; t4 !== null; ) t4.alternate !== null && (o4 = t4), t4 = t4.sibling;
+                o4 === null ? n4 || e4.tail === null ? e4.tail = null : e4.tail.sibling = null : o4.sibling = null;
+                break;
+              default:
+                for (n4 = e4.tail, t4 = null; n4 !== null; ) n4.alternate !== null && (t4 = n4), n4 = n4.sibling;
+                t4 === null ? e4.tail = null : t4.sibling = null;
+            }
+          }
+          function ce3(e4) {
+            var n4 = e4.alternate !== null && e4.alternate.child === e4.child, t4 = 0, o4 = 0;
+            if (n4) for (var r4 = e4.child; r4 !== null; ) t4 |= r4.lanes | r4.childLanes, o4 |= r4.subtreeFlags & 1206910976, o4 |= r4.flags & 1206910976, r4.return = e4, r4 = r4.sibling;
+            else for (r4 = e4.child; r4 !== null; ) t4 |= r4.lanes | r4.childLanes, o4 |= r4.subtreeFlags, o4 |= r4.flags, r4.return = e4, r4 = r4.sibling;
+            return e4.subtreeFlags |= o4, e4.childLanes = t4, n4;
+          }
+          function zp3(e4, n4, t4) {
+            var o4 = n4.pendingProps;
+            switch (eo3(n4), n4.tag) {
+              case 16:
+              case 15:
+              case 0:
+              case 11:
+              case 7:
+              case 8:
+              case 12:
+              case 9:
+              case 14:
+                return ce3(n4), null;
+              case 1:
+                return ce3(n4), null;
+              case 3:
+                return t4 = n4.stateNode, o4 = null, e4 !== null && (o4 = e4.memoizedState.cache), n4.memoizedState.cache !== o4 && (n4.flags |= 2048), qn3(he3), lt3(), t4.pendingContext && (t4.context = t4.pendingContext, t4.pendingContext = null), (e4 === null || e4.child === null) && (to3(n4) ? Nn3(n4) : e4 === null || e4.memoizedState.isDehydrated && (n4.flags & 256) === 0 || (n4.flags |= 1024, la3())), pc3(e4, n4), ce3(n4), null;
+              case 26:
+                if (Sn3) {
+                  var r4 = n4.type, i4 = n4.memoizedState;
+                  return e4 === null ? (Nn3(n4), i4 !== null ? (ce3(n4), mc3(n4, i4)) : (ce3(n4), Qa3(n4, r4, null, o4, t4))) : i4 ? i4 !== e4.memoizedState ? (Nn3(n4), ce3(n4), mc3(n4, i4)) : (ce3(n4), n4.flags &= -16777217) : (i4 = e4.memoizedProps, pe3 ? i4 !== o4 && Nn3(n4) : $a3(e4, n4, r4, o4), ce3(n4), Qa3(n4, r4, i4, o4, t4)), null;
+                }
+              case 27:
+                if (me3) {
+                  if (Rr3(n4), t4 = St3.current, r4 = n4.type, e4 !== null && n4.stateNode != null) pe3 ? e4.memoizedProps !== o4 && Nn3(n4) : $a3(e4, n4, r4, o4);
+                  else {
+                    if (!o4) {
+                      if (n4.stateNode === null) throw Error(c4(166));
+                      return ce3(n4), n4.subtreeFlags &= -33554433, null;
+                    }
+                    e4 = Ae3.current, to3(n4) ? $u3(n4, e4) : (e4 = Df2(r4, o4, t4, e4, true), n4.stateNode = e4, Nn3(n4));
+                  }
+                  return ce3(n4), n4.subtreeFlags &= -33554433, null;
+                }
+              case 5:
+                if (Rr3(n4), r4 = n4.type, e4 !== null && n4.stateNode != null) $a3(e4, n4, r4, o4);
+                else {
+                  if (!o4) {
+                    if (n4.stateNode === null) throw Error(c4(166));
+                    return ce3(n4), n4.subtreeFlags &= -33554433, null;
+                  }
+                  if (i4 = Ae3.current, to3(n4)) $u3(n4, i4), yh3(n4.stateNode, r4, o4, i4) && (n4.flags |= 64);
+                  else {
+                    var s4 = Zp3(r4, o4, St3.current, i4, n4);
+                    ti3(n4), Va3(s4, n4, false, false), n4.stateNode = s4, bf2(s4, r4, o4, i4) && Nn3(n4);
+                  }
+                }
+                return ce3(n4), n4.subtreeFlags &= -33554433, Qa3(n4, n4.type, e4 === null ? null : e4.memoizedProps, n4.pendingProps, t4), null;
+              case 6:
+                if (e4 && n4.stateNode != null) t4 = e4.memoizedProps, pe3 ? t4 !== o4 && Nn3(n4) : jn3 && (t4 !== o4 ? (e4 = St3.current, t4 = Ae3.current, ti3(n4), n4.stateNode = vf2(o4, e4, t4, n4)) : n4.stateNode = e4.stateNode);
+                else {
+                  if (typeof o4 != "string" && n4.stateNode === null) throw Error(c4(166));
+                  if (e4 = St3.current, t4 = Ae3.current, to3(n4)) {
+                    if (!Me2) throw Error(c4(176));
+                    if (e4 = n4.stateNode, t4 = n4.memoizedProps, o4 = null, r4 = Le2, r4 !== null) switch (r4.tag) {
+                      case 27:
+                      case 5:
+                        o4 = r4.memoizedProps;
+                    }
+                    ch3(e4, t4, n4, o4) || Gn3(n4, true);
+                  } else ti3(n4), n4.stateNode = vf2(o4, e4, t4, n4);
+                }
+                return ce3(n4), null;
+              case 31:
+                if (t4 = n4.memoizedState, e4 === null || e4.memoizedState !== null) {
+                  if (o4 = to3(n4), t4 !== null) {
+                    if (e4 === null) {
+                      if (!o4) throw Error(c4(318));
+                      if (!Me2) throw Error(c4(556));
+                      if (e4 = n4.memoizedState, e4 = e4 !== null ? e4.dehydrated : null, !e4) throw Error(c4(557));
+                      fh3(e4, n4);
+                    } else Lt3(), (n4.flags & 128) === 0 && (n4.memoizedState = null), n4.flags |= 4;
+                    ce3(n4), e4 = false;
+                  } else t4 = la3(), e4 !== null && e4.memoizedState !== null && (e4.memoizedState.hydrationErrors = t4), e4 = true;
+                  if (!e4) return n4.flags & 256 ? (ln3(n4), n4) : (ln3(n4), null);
+                  if ((n4.flags & 128) !== 0) throw Error(c4(558));
+                }
+                return ce3(n4), null;
+              case 13:
+                if (o4 = n4.memoizedState, e4 === null || e4.memoizedState !== null && e4.memoizedState.dehydrated !== null) {
+                  if (r4 = to3(n4), o4 !== null && o4.dehydrated !== null) {
+                    if (e4 === null) {
+                      if (!r4) throw Error(c4(318));
+                      if (!Me2) throw Error(c4(344));
+                      if (r4 = n4.memoizedState, r4 = r4 !== null ? r4.dehydrated : null, !r4) throw Error(c4(317));
+                      dh3(r4, n4);
+                    } else Lt3(), (n4.flags & 128) === 0 && (n4.memoizedState = null), n4.flags |= 4;
+                    ce3(n4), r4 = false;
+                  } else r4 = la3(), e4 !== null && e4.memoizedState !== null && (e4.memoizedState.hydrationErrors = r4), r4 = true;
+                  if (!r4) return n4.flags & 256 ? (ln3(n4), n4) : (ln3(n4), null);
+                }
+                return ln3(n4), (n4.flags & 128) !== 0 ? (n4.lanes = t4, n4) : (t4 = o4 !== null, e4 = e4 !== null && e4.memoizedState !== null, t4 && (o4 = n4.child, r4 = null, o4.alternate !== null && o4.alternate.memoizedState !== null && o4.alternate.memoizedState.cachePool !== null && (r4 = o4.alternate.memoizedState.cachePool.pool), i4 = null, o4.memoizedState !== null && o4.memoizedState.cachePool !== null && (i4 = o4.memoizedState.cachePool.pool), i4 !== r4 && (o4.flags |= 2048)), t4 !== e4 && t4 && (n4.child.flags |= 8192), oi3(n4, n4.updateQueue), ce3(n4), null);
+              case 4:
+                return lt3(), pc3(e4, n4), e4 === null && tm3(n4.stateNode.containerInfo), n4.flags |= 67108864, ce3(n4), null;
+              case 10:
+                return qn3(n4.type), ce3(n4), null;
+              case 19:
+                if (ya3(n4), o4 = n4.memoizedState, o4 === null) return ce3(n4), null;
+                if (r4 = (n4.flags & 128) !== 0, i4 = o4.rendering, i4 === null) if (r4) Ko3(o4, false);
+                else {
+                  if (we3 !== 0 || e4 !== null && (e4.flags & 128) !== 0) for (e4 = n4.child; e4 !== null; ) {
+                    if (i4 = Vr3(e4), i4 !== null) {
+                      for (n4.flags |= 128, Ko3(o4, false), e4 = i4.updateQueue, n4.updateQueue = e4, oi3(n4, e4), n4.subtreeFlags = 0, e4 = t4, t4 = n4.child; t4 !== null; ) rf3(t4, e4), t4 = t4.sibling;
+                      return Qo3(n4, We3.current & 1 | 2), V4 && ye3(n4, o4.treeForkCount), n4.child;
+                    }
+                    e4 = e4.sibling;
+                  }
+                  o4.tail !== null && en3() > gr3 && (n4.flags |= 128, r4 = true, Ko3(o4, false), n4.lanes = 4194304);
+                }
+                else {
+                  if (!r4) if (e4 = Vr3(i4), e4 !== null) {
+                    if (n4.flags |= 128, r4 = true, e4 = e4.updateQueue, n4.updateQueue = e4, oi3(n4, e4), Ko3(o4, true), o4.tail === null && o4.tailMode !== "collapsed" && o4.tailMode !== "visible" && !i4.alternate && !V4) return ce3(n4), null;
+                  } else 2 * en3() - o4.renderingStartTime > gr3 && t4 !== 536870912 && (n4.flags |= 128, r4 = true, Ko3(o4, false), n4.lanes = 4194304);
+                  o4.isBackwards ? (i4.sibling = n4.child, n4.child = i4) : (e4 = o4.last, e4 !== null ? e4.sibling = i4 : n4.child = i4, o4.last = i4);
+                }
+                if (o4.tail !== null) {
+                  e4 = o4.tail;
+                  e: {
+                    for (t4 = e4; t4 !== null; ) {
+                      if (t4.alternate !== null) {
+                        t4 = false;
+                        break e;
+                      }
+                      t4 = t4.sibling;
+                    }
+                    t4 = true;
+                  }
+                  return o4.rendering = e4, o4.tail = e4.sibling, o4.renderingStartTime = en3(), e4.sibling = null, i4 = We3.current, i4 = r4 ? i4 & 1 | 2 : i4 & 1, o4.tailMode === "visible" || o4.tailMode === "collapsed" || !t4 || V4 ? Qo3(n4, i4) : (t4 = i4, I4(Be3, n4), I4(We3, t4), Ke3 === null && (Ke3 = n4)), V4 && ye3(n4, o4.treeForkCount), e4;
+                }
+                return ce3(n4), null;
+              case 22:
+              case 23:
+                return ln3(n4), ba3(), o4 = n4.memoizedState !== null, e4 !== null ? e4.memoizedState !== null !== o4 && (n4.flags |= 8192) : o4 && (n4.flags |= 8192), o4 ? (t4 & 536870912) !== 0 && (n4.flags & 128) === 0 && (ce3(n4), n4.subtreeFlags & 6 && (n4.flags |= 8192)) : ce3(n4), t4 = n4.updateQueue, t4 !== null && oi3(n4, t4.retryQueue), t4 = null, e4 !== null && e4.memoizedState !== null && e4.memoizedState.cachePool !== null && (t4 = e4.memoizedState.cachePool.pool), o4 = null, n4.memoizedState !== null && n4.memoizedState.cachePool !== null && (o4 = n4.memoizedState.cachePool.pool), o4 !== t4 && (n4.flags |= 2048), e4 !== null && x4(Vt3), null;
+              case 24:
+                return t4 = null, e4 !== null && (t4 = e4.memoizedState.cache), n4.memoizedState.cache !== t4 && (n4.flags |= 2048), qn3(he3), ce3(n4), null;
+              case 25:
+                return null;
+              case 30:
+                return n4.flags |= 33554432, ce3(n4), null;
+            }
+            throw Error(c4(156, n4.tag));
+          }
+          function Tp3(e4, n4) {
+            switch (eo3(n4), n4.tag) {
+              case 1:
+                return e4 = n4.flags, e4 & 65536 ? (n4.flags = e4 & -65537 | 128, n4) : null;
+              case 3:
+                return qn3(he3), lt3(), e4 = n4.flags, (e4 & 65536) !== 0 && (e4 & 128) === 0 ? (n4.flags = e4 & -65537 | 128, n4) : null;
+              case 26:
+              case 27:
+              case 5:
+                return Rr3(n4), null;
+              case 31:
+                if (n4.memoizedState !== null) {
+                  if (ln3(n4), n4.alternate === null) throw Error(c4(340));
+                  Lt3();
+                }
+                return e4 = n4.flags, e4 & 65536 ? (n4.flags = e4 & -65537 | 128, n4) : null;
+              case 13:
+                if (ln3(n4), e4 = n4.memoizedState, e4 !== null && e4.dehydrated !== null) {
+                  if (n4.alternate === null) throw Error(c4(340));
+                  Lt3();
+                }
+                return e4 = n4.flags, e4 & 65536 ? (n4.flags = e4 & -65537 | 128, n4) : null;
+              case 19:
+                return ya3(n4), e4 = n4.flags, e4 & 65536 ? (n4.flags = e4 & -65537 | 128, e4 = n4.memoizedState, e4 !== null && (e4.rendering = null, e4.tail = null), n4.flags |= 4, n4) : null;
+              case 4:
+                return lt3(), null;
+              case 10:
+                return qn3(n4.type), null;
+              case 22:
+              case 23:
+                return ln3(n4), ba3(), e4 !== null && x4(Vt3), e4 = n4.flags, e4 & 65536 ? (n4.flags = e4 & -65537 | 128, n4) : null;
+              case 24:
+                return qn3(he3), null;
+              case 25:
+                return null;
+              default:
+                return null;
+            }
+          }
+          function hc3(e4, n4) {
+            switch (eo3(n4), n4.tag) {
+              case 3:
+                qn3(he3), lt3();
+                break;
+              case 26:
+              case 27:
+              case 5:
+                Rr3(n4);
+                break;
+              case 4:
+                lt3();
+                break;
+              case 31:
+                n4.memoizedState !== null && ln3(n4);
+                break;
+              case 13:
+                ln3(n4);
+                break;
+              case 19:
+                ya3(n4);
+                break;
+              case 10:
+                qn3(n4.type);
+                break;
+              case 22:
+              case 23:
+                ln3(n4), ba3(), e4 !== null && x4(Vt3);
+                break;
+              case 24:
+                qn3(he3);
+            }
+          }
+          function Xo3(e4, n4) {
+            try {
+              var t4 = n4.updateQueue, o4 = t4 !== null ? t4.lastEffect : null;
+              if (o4 !== null) {
+                var r4 = o4.next;
+                t4 = r4;
+                do {
+                  if ((t4.tag & e4) === e4) {
+                    o4 = void 0;
+                    var i4 = t4.create, s4 = t4.inst;
+                    o4 = i4(), s4.destroy = o4;
+                  }
+                  t4 = t4.next;
+                } while (t4 !== r4);
+              }
+            } catch (d4) {
+              te2(n4, n4.return, d4);
+            }
+          }
+          function mt2(e4, n4, t4) {
+            try {
+              var o4 = n4.updateQueue, r4 = o4 !== null ? o4.lastEffect : null;
+              if (r4 !== null) {
+                var i4 = r4.next;
+                o4 = i4;
+                do {
+                  if ((o4.tag & e4) === e4) {
+                    var s4 = o4.inst, d4 = s4.destroy;
+                    if (d4 !== void 0) {
+                      s4.destroy = void 0, r4 = n4;
+                      var v5 = t4, w4 = d4;
+                      try {
+                        w4();
+                      } catch (_4) {
+                        te2(r4, v5, _4);
+                      }
+                    }
+                  }
+                  o4 = o4.next;
+                } while (o4 !== i4);
+              }
+            } catch (_4) {
+              te2(n4, n4.return, _4);
+            }
+          }
+          function gc3(e4) {
+            var n4 = e4.updateQueue;
+            if (n4 !== null) {
+              var t4 = e4.stateNode;
+              try {
+                us2(n4, t4);
+              } catch (o4) {
+                te2(e4, e4.return, o4);
+              }
+            }
+          }
+          function bc3(e4, n4, t4) {
+            t4.props = Dt3(e4.type, e4.memoizedProps), t4.state = e4.memoizedState;
+            try {
+              t4.componentWillUnmount();
+            } catch (o4) {
+              te2(e4, n4, o4);
+            }
+          }
+          function Ln3(e4, n4) {
+            try {
+              var t4 = e4.ref;
+              if (t4 !== null) {
+                switch (e4.tag) {
+                  case 26:
+                  case 27:
+                  case 5:
+                    var o4 = or3(e4.stateNode);
+                    break;
+                  case 30:
+                    var r4 = e4.stateNode, i4 = Ze2(e4.memoizedProps, r4);
+                    (r4.ref === null || r4.ref.name !== i4) && (r4.ref = zf2(i4)), o4 = r4.ref;
+                    break;
+                  case 7:
+                    e4.stateNode === null && (e4.stateNode = Vm3(e4)), o4 = e4.stateNode;
+                    break;
+                  default:
+                    o4 = e4.stateNode;
+                }
+                typeof t4 == "function" ? e4.refCleanup = t4(o4) : t4.current = o4;
+              }
+            } catch (s4) {
+              te2(e4, n4, s4);
+            }
+          }
+          function je3(e4, n4) {
+            var t4 = e4.ref, o4 = e4.refCleanup;
+            if (t4 !== null) if (typeof o4 == "function") try {
+              o4();
+            } catch (r4) {
+              te2(e4, n4, r4);
+            } finally {
+              e4.refCleanup = null, e4 = e4.alternate, e4 != null && (e4.refCleanup = null);
+            }
+            else if (typeof t4 == "function") try {
+              t4(null);
+            } catch (r4) {
+              te2(e4, n4, r4);
+            }
+            else t4.current = null;
+          }
+          function vc3() {
+            var e4 = Qe2;
+            return Qe2 = false, e4;
+          }
+          function Zo3(e4, n4) {
+            if ((e4.tag === 5 || e4.tag === 27 || e4.tag === 6) && e4.alternate === null && n4 !== null) for (var t4 = 0; t4 < n4.length; t4++) Tf2(e4.stateNode, n4[t4]);
+          }
+          function yc3(e4) {
+            for (var n4 = e4.return; n4 !== null && (qa3(n4) && Tf2(e4.stateNode, n4.stateNode), !Ga3(n4)); ) n4 = n4.return;
+          }
+          function Yo3(e4) {
+            for (var n4 = e4.return; n4 !== null && (qa3(n4) && Qm3(e4.stateNode, n4.stateNode), !Ga3(n4)); ) n4 = n4.return;
+          }
+          function Ga3(e4) {
+            return e4.tag === 5 || e4.tag === 3 || (me3 ? e4.tag === 27 : false);
+          }
+          function qa3(e4) {
+            return e4 && e4.tag === 7 && e4.stateNode !== null;
+          }
+          function Ja3(e4) {
+            var n4 = e4.type, t4 = e4.memoizedProps, o4 = e4.stateNode;
+            try {
+              zm3(o4, n4, t4, e4);
+            } catch (r4) {
+              te2(e4, e4.return, r4);
+            }
+          }
+          function Ka3(e4, n4, t4) {
+            try {
+              Tm3(e4.stateNode, e4.type, t4, n4, e4);
+            } catch (o4) {
+              te2(e4, e4.return, o4);
+            }
+          }
+          function Sc3(e4) {
+            return e4.tag === 5 || e4.tag === 3 || (Sn3 ? e4.tag === 26 : false) || (me3 ? e4.tag === 27 && go3(e4.type) : false) || e4.tag === 4;
+          }
+          function Xa3(e4) {
+            e: for (; ; ) {
+              for (; e4.sibling === null; ) {
+                if (e4.return === null || Sc3(e4.return)) return null;
+                e4 = e4.return;
+              }
+              for (e4.sibling.return = e4.return, e4 = e4.sibling; e4.tag !== 5 && e4.tag !== 6 && e4.tag !== 18; ) {
+                if (me3 && e4.tag === 27 && go3(e4.type) || e4.flags & 2 || e4.child === null || e4.tag === 4) continue e;
+                e4.child.return = e4, e4 = e4.child;
+              }
+              if (!(e4.flags & 2)) return e4.stateNode;
+            }
+          }
+          function Za3(e4, n4, t4, o4) {
+            var r4 = e4.tag;
+            if (r4 === 5 || r4 === 6) r4 = e4.stateNode, n4 ? Em3(t4, r4, n4) : wm3(t4, r4), Zo3(e4, o4), Qe2 = true;
+            else if (r4 !== 4 && (me3 && r4 === 27 && (Zo3(e4, o4), o4 = null, go3(e4.type) && (t4 = e4.stateNode, n4 = null)), e4 = e4.child, e4 !== null)) for (Za3(e4, n4, t4, o4), e4 = e4.sibling; e4 !== null; ) Za3(e4, n4, t4, o4), e4 = e4.sibling;
+          }
+          function ri3(e4, n4, t4, o4) {
+            var r4 = e4.tag;
+            if (r4 === 5 || r4 === 6) r4 = e4.stateNode, n4 ? _m3(t4, r4, n4) : Sm3(t4, r4), Zo3(e4, o4), Qe2 = true;
+            else if (r4 !== 4 && (me3 && r4 === 27 && (Zo3(e4, o4), o4 = null, go3(e4.type) && (t4 = e4.stateNode)), e4 = e4.child, e4 !== null)) for (ri3(e4, n4, t4, o4), e4 = e4.sibling; e4 !== null; ) ri3(e4, n4, t4, o4), e4 = e4.sibling;
+          }
+          function Ya3(e4, n4) {
+            if (e4.tag === 5 || me3 && e4.tag === 27) Zo3(e4, n4);
+            else if (e4.tag !== 4 && (e4 = e4.child, e4 !== null)) for (Ya3(e4, n4), e4 = e4.sibling; e4 !== null; ) Ya3(e4, n4), e4 = e4.sibling;
+          }
+          function wc3(e4, n4, t4) {
+            e4 = e4.containerInfo;
+            try {
+              Nf2(e4, t4);
+            } catch (o4) {
+              te2(n4, n4.return, o4);
+            }
+          }
+          function kc3(e4) {
+            var n4 = e4.stateNode, t4 = e4.memoizedProps;
+            try {
+              Rh3(e4.type, t4, n4, e4);
+            } catch (o4) {
+              te2(e4, e4.return, o4);
+            }
+          }
+          function zc3(e4) {
+            (e4.tag === 30 || (e4.subtreeFlags & 33554432) !== 0) && (Ii3 = true);
+          }
+          function Tc3() {
+            var e4 = An3;
+            return An3 = null, e4;
+          }
+          function ao3(e4, n4, t4, o4, r4) {
+            return nn3 = 0, _c3(e4.child, n4, t4, o4, r4);
+          }
+          function _c3(e4, n4, t4, o4, r4) {
+            if (!pe3) return false;
+            for (var i4 = false; e4 !== null; ) {
+              if (e4.tag === 5) {
+                var s4 = e4.stateNode;
+                if (o4 !== null) {
+                  var d4 = Fl3(s4);
+                  o4.push(d4), gi3(d4) && (i4 = true);
+                } else i4 || gi3(Fl3(s4)) && (i4 = true);
+                Ii3 = true, kf2(s4, nn3 === 0 ? n4 : n4 + "_" + nn3, t4), nn3++;
+              } else (e4.tag !== 22 || e4.memoizedState === null) && (e4.tag === 30 && r4 || _c3(e4.child, n4, t4, o4, r4) && (i4 = true));
+              e4 = e4.sibling;
+            }
+            return i4;
+          }
+          function Hn3(e4, n4) {
+            if (pe3) for (; e4 !== null; ) e4.tag === 5 ? Lm3(e4.stateNode, e4.memoizedProps) : (e4.tag !== 22 || e4.memoizedState === null) && (e4.tag === 30 && n4 || Hn3(e4.child, n4)), e4 = e4.sibling;
+          }
+          function ii3(e4) {
+            if ((e4.subtreeFlags & 18874368) !== 0) for (e4 = e4.child; e4 !== null; ) {
+              if ((e4.tag !== 22 || e4.memoizedState === null) && (ii3(e4), e4.tag === 30 && (e4.flags & 18874368) !== 0 && e4.stateNode.paired)) {
+                var n4 = e4.memoizedProps;
+                if (n4.name == null || n4.name === "auto") throw Error(c4(544));
+                var t4 = n4.name;
+                n4 = bn3(n4.default, n4.share), n4 !== "none" && (ao3(e4, t4, n4, null, false) || Hn3(e4.child, false));
+              }
+              e4 = e4.sibling;
+            }
+          }
+          function el3(e4, n4) {
+            if (e4.tag === 30) {
+              var t4 = e4.stateNode, o4 = e4.memoizedProps, r4 = Ze2(o4, t4), i4 = bn3(o4.default, t4.paired ? o4.share : o4.enter);
+              i4 !== "none" ? ao3(e4, r4, i4, null, false) ? (ii3(e4), t4.paired || n4 || so3(e4, o4.onEnter)) : Hn3(e4.child, false) : ii3(e4);
+            } else if ((e4.subtreeFlags & 33554432) !== 0) for (e4 = e4.child; e4 !== null; ) el3(e4, n4), e4 = e4.sibling;
+            else ii3(e4);
+          }
+          function nl3(e4) {
+            if (mn3 !== null && mn3.size !== 0) {
+              var n4 = mn3;
+              if ((e4.subtreeFlags & 18874368) !== 0) for (e4 = e4.child; e4 !== null; ) {
+                if (e4.tag !== 22 || e4.memoizedState === null) {
+                  if (e4.tag === 30 && (e4.flags & 18874368) !== 0) {
+                    var t4 = e4.memoizedProps, o4 = t4.name;
+                    if (o4 != null && o4 !== "auto") {
+                      var r4 = n4.get(o4);
+                      if (r4 !== void 0) {
+                        var i4 = bn3(t4.default, t4.share);
+                        if (i4 !== "none" && (ao3(e4, o4, i4, null, false) ? (i4 = e4.stateNode, r4.paired = i4, i4.paired = r4, so3(e4, t4.onShare)) : Hn3(e4.child, false)), n4.delete(o4), n4.size === 0) break;
+                      }
+                    }
+                  }
+                  nl3(e4);
+                }
+                e4 = e4.sibling;
+              }
+            }
+          }
+          function tl3(e4) {
+            if (e4.tag === 30) {
+              var n4 = e4.memoizedProps, t4 = Ze2(n4, e4.stateNode), o4 = mn3 !== null ? mn3.get(t4) : void 0, r4 = bn3(n4.default, o4 !== void 0 ? n4.share : n4.exit);
+              r4 !== "none" && (ao3(e4, t4, r4, null, false) ? o4 !== void 0 ? (r4 = e4.stateNode, o4.paired = r4, r4.paired = o4, mn3.delete(t4), so3(e4, n4.onShare)) : so3(e4, n4.onExit) : Hn3(e4.child, false)), mn3 !== null && nl3(e4);
+            } else if ((e4.subtreeFlags & 33554432) !== 0) for (e4 = e4.child; e4 !== null; ) tl3(e4), e4 = e4.sibling;
+            else mn3 !== null && nl3(e4);
+          }
+          function Ec3(e4) {
+            for (e4 = e4.child; e4 !== null; ) {
+              if (e4.tag === 30) {
+                var n4 = e4.memoizedProps, t4 = Ze2(n4, e4.stateNode);
+                n4 = bn3(n4.default, n4.update), e4.flags &= -5, n4 !== "none" && ao3(e4, t4, n4, e4.memoizedState = [], false);
+              } else (e4.subtreeFlags & 33554432) !== 0 && Ec3(e4);
+              e4 = e4.sibling;
+            }
+          }
+          function ol3(e4) {
+            if ((e4.subtreeFlags & 18874368) !== 0) for (e4 = e4.child; e4 !== null; ) {
+              if (e4.tag !== 22 || e4.memoizedState === null) {
+                if (e4.tag === 30 && (e4.flags & 18874368) !== 0) {
+                  var n4 = e4.stateNode;
+                  n4.paired !== null && (n4.paired = null, Hn3(e4.child, false));
+                }
+                ol3(e4);
+              }
+              e4 = e4.sibling;
+            }
+          }
+          function ai3(e4) {
+            if (e4.tag === 30) e4.stateNode.paired = null, Hn3(e4.child, false), ol3(e4);
+            else if ((e4.subtreeFlags & 33554432) !== 0) for (e4 = e4.child; e4 !== null; ) ai3(e4), e4 = e4.sibling;
+            else ol3(e4);
+          }
+          function Nc3(e4) {
+            for (e4 = e4.child; e4 !== null; ) e4.tag === 30 ? Hn3(e4.child, false) : (e4.subtreeFlags & 33554432) !== 0 && Nc3(e4), e4 = e4.sibling;
+          }
+          function rl3(e4, n4, t4, o4, r4, i4, s4) {
+            if (!pe3) return false;
+            for (var d4 = false; n4 !== null; ) {
+              if (n4.tag === 5) {
+                var v5 = n4.stateNode;
+                if (i4 !== null && nn3 < i4.length) {
+                  var w4 = i4[nn3], _4 = Fl3(v5);
+                  (gi3(w4) || gi3(_4)) && (d4 = true), (e4.flags & 4) === 0 && Dm3(w4, _4) && (e4.flags |= 4), Mm3(w4, _4) && (e4.flags |= 32);
+                } else e4.flags |= 32;
+                (e4.flags & 4) !== 0 && kf2(v5, nn3 === 0 ? t4 : t4 + "_" + nn3, r4), d4 && (e4.flags & 4) !== 0 || (An3 === null && (An3 = []), An3.push(v5, nn3 === 0 ? o4 : o4 + "_" + nn3, n4.memoizedProps)), nn3++;
+              } else (n4.tag !== 22 || n4.memoizedState === null) && (n4.tag === 30 && s4 ? e4.flags |= n4.flags & 32 : rl3(e4, n4.child, t4, o4, r4, i4, s4) && (d4 = true));
+              n4 = n4.sibling;
+            }
+            return d4;
+          }
+          function Pc3(e4, n4) {
+            for (e4 = e4.child; e4 !== null; ) {
+              if (e4.tag === 30) {
+                var t4 = e4.memoizedProps, o4 = e4.stateNode, r4 = Ze2(t4, o4), i4 = bn3(t4.default, t4.update);
+                if (n4) {
+                  o4 = o4.clones;
+                  var s4 = o4 === null ? null : o4.map(jm3);
+                } else s4 = e4.memoizedState, e4.memoizedState = null;
+                o4 = e4;
+                var d4 = e4.child;
+                nn3 = 0, r4 = rl3(o4, d4, r4, r4, i4, s4, false), (e4.flags & 4) !== 0 && r4 && (n4 || so3(e4, t4.onUpdate));
+              } else (e4.subtreeFlags & 33554432) !== 0 && Pc3(e4, n4);
+              e4 = e4.sibling;
+            }
+          }
+          function _p3(e4, n4, t4) {
+            for (Kp3(e4.containerInfo), e4 = (t4 & 335544064) === t4, Fe3 = n4, n4 = e4 ? 9270 : 1024; Fe3 !== null; ) {
+              if (t4 = Fe3, e4) {
+                var o4 = t4.deletions;
+                if (o4 !== null) for (var r4 = 0; r4 < o4.length; r4++) e4 && tl3(o4[r4]);
+              }
+              if (t4.alternate === null && (t4.flags & 2) !== 0) e4 && zc3(t4), li3(e4);
+              else {
+                if (t4.tag === 22) {
+                  if (o4 = t4.alternate, t4.memoizedState !== null) {
+                    o4 !== null && o4.memoizedState === null && e4 && tl3(o4), li3(e4);
+                    continue;
+                  } else if (o4 !== null && o4.memoizedState !== null) {
+                    e4 && zc3(t4), li3(e4);
+                    continue;
+                  }
+                }
+                o4 = t4.child, (t4.subtreeFlags & n4) !== 0 && o4 !== null ? (o4.return = t4, Fe3 = o4) : (e4 && Ec3(t4), li3(e4));
+              }
+            }
+            mn3 = null;
+          }
+          function li3(e4) {
+            for (; Fe3 !== null; ) {
+              var n4 = Fe3, t4 = e4, o4 = n4.alternate, r4 = n4.flags;
+              switch (n4.tag) {
+                case 0:
+                case 11:
+                case 15:
+                  break;
+                case 1:
+                  if ((r4 & 1024) !== 0 && o4 !== null) {
+                    t4 = void 0, r4 = o4.memoizedProps, o4 = o4.memoizedState;
+                    var i4 = n4.stateNode;
+                    try {
+                      var s4 = Dt3(n4.type, r4);
+                      t4 = i4.getSnapshotBeforeUpdate(s4, o4), i4.__reactInternalSnapshotBeforeUpdate = t4;
+                    } catch (d4) {
+                      te2(n4, n4.return, d4);
+                    }
+                  }
+                  break;
+                case 3:
+                  (r4 & 1024) !== 0 && pe3 && Um3(n4.stateNode.containerInfo);
+                  break;
+                case 5:
+                case 26:
+                case 27:
+                case 6:
+                case 4:
+                case 17:
+                  break;
+                case 30:
+                  t4 && o4 !== null && (t4 = Ze2(o4.memoizedProps, o4.stateNode), r4 = n4.memoizedProps, r4 = bn3(r4.default, r4.update), r4 !== "none" && ao3(o4, t4, r4, o4.memoizedState = [], true));
+                  break;
+                default:
+                  if ((r4 & 1024) !== 0) throw Error(c4(163));
+              }
+              if (o4 = n4.sibling, o4 !== null) {
+                o4.return = n4.return, Fe3 = o4;
+                break;
+              }
+              Fe3 = n4.return;
+            }
+          }
+          function Cc3(e4, n4, t4) {
+            var o4 = t4.flags;
+            switch (t4.tag) {
+              case 0:
+              case 11:
+              case 15:
+                Fn3(e4, t4), o4 & 4 && Xo3(5, t4);
+                break;
+              case 1:
+                if (Fn3(e4, t4), o4 & 4) if (e4 = t4.stateNode, n4 === null) try {
+                  e4.componentDidMount();
+                } catch (s4) {
+                  te2(t4, t4.return, s4);
+                }
+                else {
+                  var r4 = Dt3(t4.type, n4.memoizedProps);
+                  n4 = n4.memoizedState;
+                  try {
+                    e4.componentDidUpdate(r4, n4, e4.__reactInternalSnapshotBeforeUpdate);
+                  } catch (s4) {
+                    te2(t4, t4.return, s4);
+                  }
+                }
+                o4 & 64 && gc3(t4), o4 & 512 && Ln3(t4, t4.return);
+                break;
+              case 3:
+                if (Fn3(e4, t4), o4 & 64 && (o4 = t4.updateQueue, o4 !== null)) {
+                  if (e4 = null, t4.child !== null) switch (t4.child.tag) {
+                    case 27:
+                    case 5:
+                      e4 = or3(t4.child.stateNode);
+                      break;
+                    case 1:
+                      e4 = t4.child.stateNode;
+                  }
+                  try {
+                    us2(o4, e4);
+                  } catch (s4) {
+                    te2(t4, t4.return, s4);
+                  }
+                }
+                break;
+              case 27:
+                me3 && n4 === null && o4 & 4 && kc3(t4);
+              case 26:
+              case 5:
+                if (Fn3(e4, t4), n4 === null) {
+                  if (o4 & 4) Ja3(t4);
+                  else if (o4 & 64) {
+                    e4 = t4.type, n4 = t4.memoizedProps, r4 = t4.stateNode;
+                    try {
+                      hh3(r4, e4, n4, t4);
+                    } catch (s4) {
+                      te2(t4, t4.return, s4);
+                    }
+                  }
+                }
+                o4 & 512 && Ln3(t4, t4.return);
+                break;
+              case 12:
+                Fn3(e4, t4);
+                break;
+              case 31:
+                Fn3(e4, t4), o4 & 4 && Ic3(e4, t4);
+                break;
+              case 13:
+                Fn3(e4, t4), o4 & 4 && Lc3(e4, t4), o4 & 64 && (o4 = t4.memoizedState, o4 !== null && (o4 = o4.dehydrated, o4 !== null && (t4 = Fp3.bind(null, t4), Km3(o4, t4))));
+                break;
+              case 22:
+                if (o4 = t4.memoizedState !== null || He3, !o4) {
+                  var i4 = n4 !== null && n4.memoizedState !== null || ie3;
+                  n4 = He3, r4 = ie3, He3 = o4, (ie3 = i4) && !r4 ? (o4 = me3 ? 2 : 0, (t4.subtreeFlags & 8772) !== 0 && (o4 |= 1), Pn3(e4, t4, o4)) : Fn3(e4, t4), He3 = n4, ie3 = r4;
+                }
+                break;
+              case 30:
+                Fn3(e4, t4), o4 & 512 && Ln3(t4, t4.return);
+                break;
+              case 7:
+                o4 & 512 && Ln3(t4, t4.return);
+              default:
+                Fn3(e4, t4);
+            }
+          }
+          function il3(e4, n4) {
+            if (pe3) for (e4 = e4.child; e4 !== null; ) xc3(e4, n4), e4 = e4.sibling;
+          }
+          function xc3(e4, n4) {
+            if (pe3) switch (e4.tag) {
+              case 5:
+              case 26:
+                try {
+                  var t4 = e4.stateNode;
+                  n4 ? Cm3(t4) : Rm3(e4.stateNode, e4.memoizedProps);
+                } catch (i4) {
+                  te2(e4, e4.return, i4);
+                }
+                al3(e4, n4);
+                break;
+              case 6:
+                try {
+                  var o4 = e4.stateNode;
+                  n4 ? xm3(o4) : Im3(o4, e4.memoizedProps), Qe2 = true;
+                } catch (i4) {
+                  te2(e4, e4.return, i4);
+                }
+                break;
+              case 18:
+                try {
+                  var r4 = e4.stateNode;
+                  n4 ? zh3(r4) : Th3(e4.stateNode);
+                } catch (i4) {
+                  te2(e4, e4.return, i4);
+                }
+                break;
+              case 22:
+              case 23:
+                e4.memoizedState === null && il3(e4, n4);
+                break;
+              default:
+                il3(e4, n4);
+            }
+          }
+          function al3(e4, n4) {
+            if (pe3 && e4.subtreeFlags & 67108864) for (e4 = e4.child; e4 !== null; ) {
+              var t4 = e4, o4 = n4;
+              if (pe3) switch (t4.tag) {
+                case 4:
+                  xc3(t4, o4);
+                  break;
+                case 22:
+                  t4.memoizedState === null && al3(t4, o4);
+                  break;
+                default:
+                  al3(t4, o4);
+              }
+              e4 = e4.sibling;
+            }
+          }
+          function Rc3(e4) {
+            var n4 = e4.alternate;
+            n4 !== null && (e4.alternate = null, Rc3(n4)), e4.child = null, e4.deletions = null, e4.sibling = null, e4.tag === 5 && (n4 = e4.stateNode, n4 !== null && im3(n4)), e4.stateNode = null, e4.return = null, e4.dependencies = null, e4.memoizedProps = null, e4.memoizedState = null, e4.pendingProps = null, e4.stateNode = null, e4.updateQueue = null;
+          }
+          function un3(e4, n4, t4) {
+            for (t4 = t4.child; t4 !== null; ) ll3(e4, n4, t4), t4 = t4.sibling;
+          }
+          function ll3(e4, n4, t4) {
+            if (dn3 && typeof dn3.onCommitFiberUnmount == "function") try {
+              dn3.onCommitFiberUnmount(ar3, t4);
+            } catch {
+            }
+            switch (t4.tag) {
+              case 26:
+                if (Sn3) {
+                  ie3 || je3(t4, n4), un3(e4, n4, t4), t4.memoizedState ? Ff2(t4.memoizedState) : t4.stateNode && (ie3 || Ml3(t4.stateNode));
+                  break;
+                }
+              case 27:
+                if (me3) {
+                  ie3 || je3(t4, n4), Yo3(t4);
+                  var o4 = Ce3, r4 = tn3;
+                  go3(t4.type) && (Ce3 = t4.stateNode, tn3 = false), un3(e4, n4, t4), Mf2(t4.stateNode, t4.type, t4.memoizedProps), Ce3 = o4, tn3 = r4;
+                  break;
+                }
+              case 5:
+                ie3 || je3(t4, n4), Yo3(t4);
+              case 6:
+                if (t4.tag === 6 && Yo3(t4), pe3) {
+                  if (o4 = Ce3, r4 = tn3, Ce3 = null, un3(e4, n4, t4), Ce3 = o4, tn3 = r4, Ce3 !== null) if (tn3) try {
+                    Pm3(Ce3, t4.stateNode), Qe2 = true;
+                  } catch (i4) {
+                    te2(t4, n4, i4);
+                  }
+                  else try {
+                    Nm3(Ce3, t4.stateNode), Qe2 = true;
+                  } catch (i4) {
+                    te2(t4, n4, i4);
+                  }
+                } else un3(e4, n4, t4);
+                break;
+              case 18:
+                pe3 && Ce3 !== null && (tn3 ? kh3(Ce3, t4.stateNode) : wh3(Ce3, t4.stateNode));
+                break;
+              case 4:
+                pe3 ? (o4 = Ce3, r4 = tn3, Ce3 = t4.stateNode.containerInfo, tn3 = true, un3(e4, n4, t4), Ce3 = o4, tn3 = r4) : (jn3 && wc3(t4.stateNode, t4, _f2()), un3(e4, n4, t4));
+                break;
+              case 0:
+              case 11:
+              case 14:
+              case 15:
+                mt2(2, t4, n4), ie3 || mt2(4, t4, n4), un3(e4, n4, t4);
+                break;
+              case 1:
+                ie3 || (je3(t4, n4), o4 = t4.stateNode, typeof o4.componentWillUnmount == "function" && bc3(t4, n4, o4)), un3(e4, n4, t4);
+                break;
+              case 21:
+                un3(e4, n4, t4);
+                break;
+              case 22:
+                ie3 = (o4 = ie3) || t4.memoizedState !== null, un3(e4, n4, t4), ie3 = o4;
+                break;
+              case 30:
+                je3(t4, n4), un3(e4, n4, t4);
+                break;
+              case 7:
+                ie3 || je3(t4, n4), un3(e4, n4, t4);
+                break;
+              default:
+                un3(e4, n4, t4);
+            }
+          }
+          function Ic3(e4, n4) {
+            if (Me2 && n4.memoizedState === null && (e4 = n4.alternate, e4 !== null && (e4 = e4.memoizedState, e4 !== null))) {
+              e4 = e4.dehydrated;
+              try {
+                bh3(e4);
+              } catch (t4) {
+                te2(n4, n4.return, t4);
+              }
+            }
+          }
+          function Lc3(e4, n4) {
+            if (Me2 && n4.memoizedState === null && (e4 = n4.alternate, e4 !== null && (e4 = e4.memoizedState, e4 !== null && (e4 = e4.dehydrated, e4 !== null)))) try {
+              vh3(e4);
+            } catch (t4) {
+              te2(n4, n4.return, t4);
+            }
+          }
+          function Ep3(e4) {
+            switch (e4.tag) {
+              case 31:
+              case 13:
+              case 19:
+                var n4 = e4.stateNode;
+                return n4 === null && (n4 = e4.stateNode = new Jf2()), n4;
+              case 22:
+                return e4 = e4.stateNode, n4 = e4._retryCache, n4 === null && (n4 = e4._retryCache = new Jf2()), n4;
+              default:
+                throw Error(c4(435, e4.tag));
+            }
+          }
+          function ui3(e4, n4) {
+            var t4 = Ep3(e4);
+            n4.forEach(function(o4) {
+              if (!t4.has(o4)) {
+                t4.add(o4);
+                var r4 = Op3.bind(null, e4, o4);
+                o4.then(r4, r4);
+              }
+            });
+          }
+          function De3(e4, n4, t4) {
+            var o4 = n4.deletions;
+            if (o4 !== null) for (var r4 = 0; r4 < o4.length; r4++) {
+              var i4 = o4[r4], s4 = e4, d4 = n4;
+              if (pe3) {
+                var v5 = d4;
+                e: for (; v5 !== null; ) {
+                  switch (v5.tag) {
+                    case 27:
+                      if (me3) {
+                        if (go3(v5.type)) {
+                          Ce3 = v5.stateNode, tn3 = false;
+                          break e;
+                        }
+                        break;
+                      }
+                    case 5:
+                      Ce3 = v5.stateNode, tn3 = false;
+                      break e;
+                    case 3:
+                    case 4:
+                      Ce3 = v5.stateNode.containerInfo, tn3 = true;
+                      break e;
+                  }
+                  v5 = v5.return;
+                }
+                if (Ce3 === null) throw Error(c4(160));
+                ll3(s4, d4, i4), Ce3 = null, tn3 = false;
+              } else ll3(s4, d4, i4);
+              s4 = i4.alternate, s4 !== null && (s4.return = null), i4.return = null;
+            }
+            if (n4.subtreeFlags & 13886) for (n4 = n4.child; n4 !== null; ) Hc3(n4, e4, t4), n4 = n4.sibling;
+          }
+          function Hc3(e4, n4, t4) {
+            var o4 = e4.alternate, r4 = e4.flags;
+            switch (e4.tag) {
+              case 0:
+              case 11:
+              case 14:
+              case 15:
+                if (r4 & 4 && (o4 = e4.updateQueue, o4 = o4 !== null ? o4.events : null, o4 !== null)) for (var i4 = 0; i4 < o4.length; i4++) {
+                  var s4 = o4[i4];
+                  s4.ref.impl = s4.nextImpl;
+                }
+                De3(n4, e4, t4), $e3(e4), r4 & 4 && (mt2(3, e4, e4.return), Xo3(3, e4), mt2(5, e4, e4.return));
+                break;
+              case 1:
+                De3(n4, e4, t4), $e3(e4), r4 & 512 && (ie3 || o4 === null || je3(o4, o4.return)), r4 & 64 && He3 && (e4 = e4.updateQueue, e4 !== null && (n4 = e4.callbacks, n4 !== null && (r4 = e4.shared.hiddenCallbacks, e4.shared.hiddenCallbacks = r4 === null ? n4 : r4.concat(n4))));
+                break;
+              case 26:
+                if (Sn3) {
+                  i4 = Cn3, De3(n4, e4, t4), $e3(e4), r4 & 512 && (ie3 || o4 === null || je3(o4, o4.return)), r4 & 4 && (t4 = o4 !== null ? o4.memoizedState : null, r4 = e4.memoizedState, o4 === null ? r4 === null ? e4.stateNode === null ? e4.stateNode = He3 ? Of2(e4.type, e4.memoizedProps, n4.containerInfo, e4) : Nh3(i4, e4.type, e4.memoizedProps, e4) : He3 || Dl3(i4, e4.type, e4.stateNode) : e4.stateNode = Hf2(i4, r4, e4.memoizedProps) : t4 !== r4 ? (t4 === null ? (n4 = o4.stateNode, n4 === null || ie3 || Ml3(n4)) : Ff2(t4), r4 === null ? He3 || Dl3(i4, e4.type, e4.stateNode) : Hf2(i4, r4, e4.memoizedProps)) : r4 === null && e4.stateNode !== null && Ka3(e4, e4.memoizedProps, o4.memoizedProps));
+                  break;
+                }
+              case 27:
+                if (me3) {
+                  De3(n4, e4, t4), $e3(e4), r4 & 512 && (ie3 || o4 === null || je3(o4, o4.return)), o4 !== null && r4 & 4 && Ka3(e4, e4.memoizedProps, o4.memoizedProps);
+                  break;
+                }
+              case 5:
+                if (i4 = Bn3, Bn3 = false, De3(n4, e4, t4), Bn3 = i4, $e3(e4), r4 & 512 && (ie3 || o4 === null || je3(o4, o4.return)), pe3) {
+                  if (e4.flags & 32) {
+                    n4 = e4.stateNode;
+                    try {
+                      wf2(n4), Qe2 = true;
+                    } catch (_4) {
+                      te2(e4, e4.return, _4);
+                    }
+                  }
+                  r4 & 4 && e4.stateNode != null && (n4 = e4.memoizedProps, Ka3(e4, n4, o4 !== null ? o4.memoizedProps : n4)), r4 & 1024 && (nu3 = true);
+                } else jn3 && e4.alternate !== null && (e4.alternate.stateNode = e4.stateNode);
+                break;
+              case 6:
+                if (De3(n4, e4, t4), $e3(e4), r4 & 4 && pe3) {
+                  if (e4.stateNode === null) throw Error(c4(162));
+                  n4 = e4.memoizedProps, r4 = o4 !== null ? o4.memoizedProps : n4, t4 = e4.stateNode;
+                  try {
+                    km3(t4, r4, n4), Qe2 = true;
+                  } catch (_4) {
+                    te2(e4, e4.return, _4);
+                  }
+                }
+                break;
+              case 3:
+                if (Qe2 = false, Sn3 ? (Ph3(), i4 = Cn3, Cn3 = bi3(n4.containerInfo), De3(n4, e4, t4), Cn3 = i4) : De3(n4, e4, t4), $e3(e4), r4 & 4) {
+                  if (pe3 && Me2 && o4 !== null && o4.memoizedState.isDehydrated) try {
+                    gh3(n4.containerInfo);
+                  } catch (_4) {
+                    te2(e4, e4.return, _4);
+                  }
+                  if (jn3) {
+                    r4 = n4.containerInfo, n4 = n4.pendingChildren;
+                    try {
+                      Nf2(r4, n4), Qe2 = true;
+                    } catch (_4) {
+                      te2(e4, e4.return, _4);
+                    }
+                  }
+                }
+                nu3 && (nu3 = false, Fc3(e4)), Qe2 = false;
+                break;
+              case 4:
+                o4 = Bn3, Bn3 = He3, i4 = vc3(), Sn3 ? (s4 = Cn3, Cn3 = bi3(e4.stateNode.containerInfo), De3(n4, e4, t4), $e3(e4), Cn3 = s4) : (De3(n4, e4, t4), $e3(e4)), Qe2 && pr3 && (Li3 = true), Qe2 = i4, Bn3 = o4, r4 & 4 && jn3 && wc3(e4.stateNode, e4, e4.stateNode.pendingChildren);
+                break;
+              case 12:
+                De3(n4, e4, t4), $e3(e4);
+                break;
+              case 31:
+                De3(n4, e4, t4), $e3(e4), r4 & 4 && (n4 = e4.updateQueue, n4 !== null && (e4.updateQueue = null, ui3(e4, n4)));
+                break;
+              case 13:
+                De3(n4, e4, t4), $e3(e4), e4.child.flags & 8192 && e4.memoizedState !== null != (o4 !== null && o4.memoizedState !== null) && (Mi3 = en3()), r4 & 4 && (n4 = e4.updateQueue, n4 !== null && (e4.updateQueue = null, ui3(e4, n4)));
+                break;
+              case 22:
+                i4 = e4.memoizedState !== null, s4 = o4 !== null && o4.memoizedState !== null;
+                var d4 = He3, v5 = ie3, w4 = Bn3;
+                He3 = d4 || i4, Bn3 = w4 || i4, ie3 = v5 || s4, De3(n4, e4, t4), ie3 = v5, Bn3 = w4, He3 = d4, $e3(e4), r4 & 8192 && (n4 = e4.stateNode, n4._visibility = i4 ? n4._visibility & -2 : n4._visibility | 1, !i4 || o4 === null || s4 || He3 || ie3 || (n4 = me3 ? 2 : 0, t4 = s4 || ie3, o4 = He3, s4 = ie3, He3 = i4 || He3, ie3 = t4, ht2(e4, n4), He3 = o4, ie3 = s4), pe3 && (i4 || !Bn3) && il3(e4, i4)), r4 & 4 && (n4 = e4.updateQueue, n4 !== null && (r4 = n4.retryQueue, r4 !== null && (n4.retryQueue = null, ui3(e4, r4))));
+                break;
+              case 19:
+                De3(n4, e4, t4), $e3(e4), r4 & 4 && (n4 = e4.updateQueue, n4 !== null && (e4.updateQueue = null, ui3(e4, n4)));
+                break;
+              case 30:
+                r4 & 512 && (ie3 || o4 === null || je3(o4, o4.return)), r4 = vc3(), i4 = pr3, s4 = (t4 & 335544064) === t4, d4 = e4.memoizedProps, pr3 = s4 && bn3(d4.default, d4.update) !== "none", De3(n4, e4, t4), $e3(e4), s4 && o4 !== null && Qe2 && (e4.flags |= 4), pr3 = i4, Qe2 = r4;
+                break;
+              case 21:
+                break;
+              case 7:
+                r4 & 512 && (ie3 || o4 === null || je3(o4, o4.return)), o4 && o4.stateNode !== null && $m3(e4, o4.stateNode);
+              default:
+                De3(n4, e4, t4), $e3(e4);
+            }
+          }
+          function $e3(e4) {
+            var n4 = e4.flags;
+            if (n4 & 2) {
+              try {
+                for (var t4, o4 = e4.return; o4 !== null; ) {
+                  if (Sc3(o4)) {
+                    t4 = o4;
+                    break;
+                  }
+                  o4 = o4.return;
+                }
+                o4 = null;
+                for (var r4 = e4.return; r4 !== null; ) {
+                  if (qa3(r4)) {
+                    var i4 = r4.stateNode;
+                    o4 === null ? o4 = [i4] : o4.push(i4);
+                  }
+                  if (Ga3(r4)) break;
+                  r4 = r4.return;
+                }
+                var s4 = o4;
+                if (pe3) {
+                  if (t4 == null) throw Error(c4(160));
+                  switch (t4.tag) {
+                    case 27:
+                      if (me3) {
+                        var d4 = t4.stateNode, v5 = Xa3(e4);
+                        ri3(e4, v5, d4, s4);
+                        break;
+                      }
+                    case 5:
+                      var w4 = t4.stateNode;
+                      t4.flags & 32 && (wf2(w4), t4.flags &= -33);
+                      var _4 = Xa3(e4);
+                      ri3(e4, _4, w4, s4);
+                      break;
+                    case 3:
+                    case 4:
+                      var C4 = t4.stateNode.containerInfo, R4 = Xa3(e4);
+                      Za3(e4, R4, C4, s4);
+                      break;
+                    default:
+                      throw Error(c4(161));
+                  }
+                } else Ya3(e4, s4);
+              } catch ($4) {
+                te2(e4, e4.return, $4);
+              }
+              e4.flags &= -3;
+            }
+            n4 & 4096 && (e4.flags &= -4097);
+          }
+          function Fc3(e4) {
+            if (e4.subtreeFlags & 1024) for (e4 = e4.child; e4 !== null; ) {
+              var n4 = e4;
+              Fc3(n4), n4.tag === 5 && n4.flags & 1024 && fm3(n4.stateNode), e4 = e4.sibling;
+            }
+          }
+          function lo3(e4, n4) {
+            if (n4.subtreeFlags & 9270) for (n4 = n4.child; n4 !== null; ) Oc3(n4, e4), n4 = n4.sibling;
+            else Pc3(n4, false);
+          }
+          function Oc3(e4, n4) {
+            var t4 = e4.alternate;
+            if (t4 === null) el3(e4, false);
+            else switch (e4.tag) {
+              case 3:
+                if (tu3 = Wn3 = false, Tc3(), lo3(n4, e4), !Wn3 && !Li3) {
+                  if (e4 = An3, e4 !== null) for (var o4 = 0; o4 < e4.length; o4 += 3) Hm3(e4[o4], e4[o4 + 1], e4[o4 + 2]);
+                  Fm3(n4.containerInfo), tu3 = true;
+                }
+                An3 = null;
+                break;
+              case 5:
+                lo3(n4, e4);
+                break;
+              case 4:
+                o4 = Wn3, Wn3 = false, lo3(n4, e4), Wn3 && (Li3 = true), Wn3 = o4;
+                break;
+              case 22:
+                e4.memoizedState === null && (t4.memoizedState !== null ? el3(e4, false) : lo3(n4, e4));
+                break;
+              case 30:
+                o4 = Wn3;
+                var r4 = Tc3();
+                Wn3 = false, lo3(n4, e4), Wn3 && (e4.flags |= 4);
+                var i4 = e4.memoizedProps, s4 = e4.stateNode;
+                n4 = Ze2(i4, s4), s4 = Ze2(t4.memoizedProps, s4);
+                var d4 = bn3(i4.default, i4.update);
+                d4 === "none" ? t4 = false : (i4 = t4.memoizedState, t4.memoizedState = null, t4 = e4.child, nn3 = 0, t4 = rl3(e4, t4, n4, s4, d4, i4, true), nn3 !== (i4 === null ? 0 : i4.length) && (e4.flags |= 32)), (e4.flags & 4) !== 0 && t4 ? (so3(e4, e4.memoizedProps.onUpdate), An3 = r4) : r4 !== null && (r4.push.apply(r4, An3), An3 = r4), Wn3 = (e4.flags & 32) !== 0 ? true : o4;
+                break;
+              default:
+                lo3(n4, e4);
+            }
+          }
+          function Fn3(e4, n4) {
+            if (n4.subtreeFlags & 8772) for (n4 = n4.child; n4 !== null; ) Cc3(e4, n4.alternate, n4), n4 = n4.sibling;
+          }
+          function ht2(e4, n4) {
+            for (e4 = e4.child; e4 !== null; ) {
+              var t4 = e4, o4 = n4;
+              switch (t4.tag) {
+                case 0:
+                case 11:
+                case 14:
+                case 15:
+                  mt2(4, t4, t4.return), ht2(t4, o4);
+                  break;
+                case 1:
+                  je3(t4, t4.return);
+                  var r4 = t4.stateNode;
+                  typeof r4.componentWillUnmount == "function" && bc3(t4, t4.return, r4), ht2(t4, o4);
+                  break;
+                case 27:
+                  me3 && (o4 & 2) !== 0 && Mf2(t4.stateNode, t4.type, t4.memoizedProps);
+                case 5:
+                  je3(t4, t4.return), t4.tag !== 5 && t4.tag !== 27 || Yo3(t4), ht2(t4, o4);
+                  break;
+                case 6:
+                  Yo3(t4);
+                  break;
+                case 26:
+                  je3(t4, t4.return), Sn3 && (r4 = t4.stateNode, t4.memoizedState !== null || r4 === null || ie3 || Ml3(r4)), ht2(t4, o4);
+                  break;
+                case 22:
+                  t4.memoizedState === null && ht2(t4, o4);
+                  break;
+                case 30:
+                  je3(t4, t4.return), ht2(t4, o4);
+                  break;
+                case 7:
+                  je3(t4, t4.return);
+                default:
+                  ht2(t4, o4);
+              }
+              e4 = e4.sibling;
+            }
+          }
+          function Pn3(e4, n4, t4) {
+            for (t4 = (n4.subtreeFlags & 8772) !== 0 ? t4 : t4 & -2, n4 = n4.child; n4 !== null; ) {
+              var o4 = n4.alternate, r4 = e4, i4 = n4, s4 = i4.flags, d4 = (t4 & 1) !== 0;
+              switch (i4.tag) {
+                case 0:
+                case 11:
+                case 15:
+                  Pn3(r4, i4, t4), Xo3(4, i4);
+                  break;
+                case 1:
+                  if (Pn3(r4, i4, t4), o4 = i4, r4 = o4.stateNode, typeof r4.componentDidMount == "function") try {
+                    r4.componentDidMount();
+                  } catch (_4) {
+                    te2(o4, o4.return, _4);
+                  }
+                  if (o4 = i4, r4 = o4.updateQueue, r4 !== null) {
+                    var v5 = o4.stateNode;
+                    try {
+                      var w4 = r4.shared.hiddenCallbacks;
+                      if (w4 !== null) for (r4.shared.hiddenCallbacks = null, r4 = 0; r4 < w4.length; r4++) ls3(w4[r4], v5);
+                    } catch (_4) {
+                      te2(o4, o4.return, _4);
+                    }
+                  }
+                  d4 && s4 & 64 && gc3(i4), Ln3(i4, i4.return);
+                  break;
+                case 27:
+                  me3 && (t4 & 2) !== 0 && kc3(i4);
+                case 5:
+                  i4.tag !== 5 && i4.tag !== 27 || yc3(i4), Pn3(r4, i4, t4), d4 && o4 === null && s4 & 4 && Ja3(i4), Ln3(i4, i4.return);
+                  break;
+                case 6:
+                  yc3(i4);
+                  break;
+                case 26:
+                  Sn3 && (v5 = i4.stateNode, i4.memoizedState !== null || v5 === null || He3 || Dl3(bi3(v5.ownerDocument), i4.type, v5)), Pn3(r4, i4, t4), d4 && o4 === null && s4 & 4 && Ja3(i4), Ln3(i4, i4.return);
+                  break;
+                case 12:
+                  Pn3(r4, i4, t4);
+                  break;
+                case 31:
+                  Pn3(r4, i4, t4), d4 && s4 & 4 && Ic3(r4, i4);
+                  break;
+                case 13:
+                  Pn3(r4, i4, t4), d4 && s4 & 4 && Lc3(r4, i4);
+                  break;
+                case 22:
+                  i4.memoizedState === null && Pn3(r4, i4, t4), Ln3(i4, i4.return);
+                  break;
+                case 30:
+                  Pn3(r4, i4, t4), Ln3(i4, i4.return);
+                  break;
+                case 7:
+                  Ln3(i4, i4.return);
+                default:
+                  Pn3(r4, i4, t4);
+              }
+              n4 = n4.sibling;
+            }
+          }
+          function ul3(e4, n4) {
+            var t4 = null;
+            e4 !== null && e4.memoizedState !== null && e4.memoizedState.cachePool !== null && (t4 = e4.memoizedState.cachePool.pool), e4 = null, n4.memoizedState !== null && n4.memoizedState.cachePool !== null && (e4 = n4.memoizedState.cachePool.pool), e4 !== t4 && (e4 != null && e4.refCount++, t4 != null && Wo3(t4));
+          }
+          function sl3(e4, n4) {
+            e4 = null, n4.alternate !== null && (e4 = n4.alternate.memoizedState.cache), n4 = n4.memoizedState.cache, n4 !== e4 && (n4.refCount++, e4 != null && Wo3(e4));
+          }
+          function yn3(e4, n4, t4, o4) {
+            var r4 = (t4 & 335544064) === t4;
+            if (n4.subtreeFlags & (r4 ? 10262 : 10256)) for (n4 = n4.child; n4 !== null; ) jc3(e4, n4, t4, o4), n4 = n4.sibling;
+            else r4 && Nc3(n4);
+          }
+          function jc3(e4, n4, t4, o4) {
+            var r4 = (t4 & 335544064) === t4;
+            r4 && n4.alternate === null && n4.return !== null && n4.return.alternate !== null && ai3(n4);
+            var i4 = n4.flags;
+            switch (n4.tag) {
+              case 0:
+              case 11:
+              case 15:
+                yn3(e4, n4, t4, o4), i4 & 2048 && Xo3(9, n4);
+                break;
+              case 1:
+                yn3(e4, n4, t4, o4);
+                break;
+              case 3:
+                yn3(e4, n4, t4, o4), r4 && pe3 && tu3 && Om3(e4.containerInfo), i4 & 2048 && (e4 = null, n4.alternate !== null && (e4 = n4.alternate.memoizedState.cache), n4 = n4.memoizedState.cache, n4 !== e4 && (n4.refCount++, e4 != null && Wo3(e4)));
+                break;
+              case 12:
+                if (i4 & 2048) {
+                  yn3(e4, n4, t4, o4), e4 = n4.stateNode;
+                  try {
+                    var s4 = n4.memoizedProps, d4 = s4.id, v5 = s4.onPostCommit;
+                    typeof v5 == "function" && v5(d4, n4.alternate === null ? "mount" : "update", e4.passiveEffectDuration, -0);
+                  } catch (w4) {
+                    te2(n4, n4.return, w4);
+                  }
+                } else yn3(e4, n4, t4, o4);
+                break;
+              case 31:
+                yn3(e4, n4, t4, o4);
+                break;
+              case 13:
+                yn3(e4, n4, t4, o4);
+                break;
+              case 23:
+                break;
+              case 22:
+                s4 = n4.stateNode, d4 = n4.alternate, n4.memoizedState !== null ? (r4 && d4 !== null && d4.memoizedState === null && ai3(d4), s4._visibility & 2 ? yn3(e4, n4, t4, o4) : er3(e4, n4)) : (r4 && d4 !== null && d4.memoizedState !== null && ai3(n4), s4._visibility & 2 ? yn3(e4, n4, t4, o4) : (s4._visibility |= 2, uo3(e4, n4, t4, o4, (n4.subtreeFlags & 10256) !== 0 || false))), i4 & 2048 && ul3(d4, n4);
+                break;
+              case 24:
+                yn3(e4, n4, t4, o4), i4 & 2048 && sl3(n4.alternate, n4);
+                break;
+              case 30:
+                r4 && (r4 = n4.alternate, r4 !== null && (Hn3(r4.child, true), Hn3(n4.child, true))), yn3(e4, n4, t4, o4);
+                break;
+              default:
+                yn3(e4, n4, t4, o4);
+            }
+          }
+          function uo3(e4, n4, t4, o4, r4) {
+            for (r4 = r4 && ((n4.subtreeFlags & 10256) !== 0 || false), n4 = n4.child; n4 !== null; ) {
+              var i4 = e4, s4 = n4, d4 = t4, v5 = o4, w4 = s4.flags;
+              switch (s4.tag) {
+                case 0:
+                case 11:
+                case 15:
+                  uo3(i4, s4, d4, v5, r4), Xo3(8, s4);
+                  break;
+                case 23:
+                  break;
+                case 22:
+                  var _4 = s4.stateNode;
+                  s4.memoizedState !== null ? _4._visibility & 2 ? uo3(i4, s4, d4, v5, r4) : er3(i4, s4) : (_4._visibility |= 2, uo3(i4, s4, d4, v5, r4)), r4 && w4 & 2048 && ul3(s4.alternate, s4);
+                  break;
+                case 24:
+                  uo3(i4, s4, d4, v5, r4), r4 && w4 & 2048 && sl3(s4.alternate, s4);
+                  break;
+                default:
+                  uo3(i4, s4, d4, v5, r4);
+              }
+              n4 = n4.sibling;
+            }
+          }
+          function er3(e4, n4) {
+            if (n4.subtreeFlags & 10256) for (n4 = n4.child; n4 !== null; ) {
+              var t4 = e4, o4 = n4, r4 = o4.flags;
+              switch (o4.tag) {
+                case 22:
+                  er3(t4, o4), r4 & 2048 && ul3(o4.alternate, o4);
+                  break;
+                case 24:
+                  er3(t4, o4), r4 & 2048 && sl3(o4.alternate, o4);
+                  break;
+                default:
+                  er3(t4, o4);
+              }
+              n4 = n4.sibling;
+            }
+          }
+          function gt3(e4, n4, t4) {
+            if (e4.subtreeFlags & qt3) for (e4 = e4.child; e4 !== null; ) Dc3(e4, n4, t4), e4 = e4.sibling;
+          }
+          function Dc3(e4, n4, t4) {
+            switch (e4.tag) {
+              case 26:
+                if (gt3(e4, n4, t4), e4.flags & qt3) if (e4.memoizedState !== null) xh3(t4, Cn3, e4.memoizedState, e4.memoizedProps);
+                else {
+                  var o4 = e4.stateNode, r4 = e4.type;
+                  e4 = e4.memoizedProps, ((n4 & 335544128) === n4 || Hl3(r4, e4)) && Sf2(t4, o4, r4, e4);
+                }
+                break;
+              case 5:
+                gt3(e4, n4, t4), e4.flags & qt3 && (o4 = e4.stateNode, r4 = e4.type, e4 = e4.memoizedProps, ((n4 & 335544128) === n4 || Hl3(r4, e4)) && Sf2(t4, o4, r4, e4));
+                break;
+              case 3:
+              case 4:
+                Sn3 ? (o4 = Cn3, Cn3 = bi3(e4.stateNode.containerInfo), gt3(e4, n4, t4), Cn3 = o4) : gt3(e4, n4, t4);
+                break;
+              case 22:
+                e4.memoizedState === null && (o4 = e4.alternate, o4 !== null && o4.memoizedState !== null ? (o4 = qt3, qt3 = 16777216, gt3(e4, n4, t4), qt3 = o4) : gt3(e4, n4, t4));
+                break;
+              case 30:
+                (e4.flags & qt3) !== 0 && (o4 = e4.memoizedProps.name, o4 != null && o4 !== "auto" && (r4 = e4.stateNode, r4.paired = null, mn3 === null && (mn3 = /* @__PURE__ */ new Map()), mn3.set(o4, r4))), gt3(e4, n4, t4);
+                break;
+              default:
+                gt3(e4, n4, t4);
+            }
+          }
+          function Mc3(e4) {
+            var n4 = e4.alternate;
+            if (n4 !== null && (e4 = n4.child, e4 !== null)) {
+              n4.child = null;
+              do
+                n4 = e4.sibling, e4.sibling = null, e4 = n4;
+              while (e4 !== null);
+            }
+          }
+          function nr3(e4) {
+            var n4 = e4.deletions;
+            if ((e4.flags & 16) !== 0) {
+              if (n4 !== null) for (var t4 = 0; t4 < n4.length; t4++) {
+                var o4 = n4[t4];
+                Fe3 = o4, Bc3(o4, e4);
+              }
+              Mc3(e4);
+            }
+            if (e4.subtreeFlags & 10256) for (e4 = e4.child; e4 !== null; ) Ac3(e4), e4 = e4.sibling;
+          }
+          function Ac3(e4) {
+            switch (e4.tag) {
+              case 0:
+              case 11:
+              case 15:
+                nr3(e4), e4.flags & 2048 && mt2(9, e4, e4.return);
+                break;
+              case 3:
+                nr3(e4);
+                break;
+              case 12:
+                nr3(e4);
+                break;
+              case 22:
+                var n4 = e4.stateNode;
+                e4.memoizedState !== null && n4._visibility & 2 && (e4.return === null || e4.return.tag !== 13) ? (n4._visibility &= -3, si3(e4)) : nr3(e4);
+                break;
+              default:
+                nr3(e4);
+            }
+          }
+          function si3(e4) {
+            var n4 = e4.deletions;
+            if ((e4.flags & 16) !== 0) {
+              if (n4 !== null) for (var t4 = 0; t4 < n4.length; t4++) {
+                var o4 = n4[t4];
+                Fe3 = o4, Bc3(o4, e4);
+              }
+              Mc3(e4);
+            }
+            for (e4 = e4.child; e4 !== null; ) {
+              switch (n4 = e4, n4.tag) {
+                case 0:
+                case 11:
+                case 15:
+                  mt2(8, n4, n4.return), si3(n4);
+                  break;
+                case 22:
+                  t4 = n4.stateNode, t4._visibility & 2 && (t4._visibility &= -3, si3(n4));
+                  break;
+                default:
+                  si3(n4);
+              }
+              e4 = e4.sibling;
+            }
+          }
+          function Bc3(e4, n4) {
+            for (; Fe3 !== null; ) {
+              var t4 = Fe3;
+              switch (t4.tag) {
+                case 0:
+                case 11:
+                case 15:
+                  mt2(8, t4, n4);
+                  break;
+                case 23:
+                case 22:
+                  if (t4.memoizedState !== null && t4.memoizedState.cachePool !== null) {
+                    var o4 = t4.memoizedState.cachePool.pool;
+                    o4 != null && o4.refCount++;
+                  }
+                  break;
+                case 24:
+                  Wo3(t4.memoizedState.cache);
+              }
+              if (o4 = t4.child, o4 !== null) o4.return = t4, Fe3 = o4;
+              else e: for (t4 = e4; Fe3 !== null; ) {
+                o4 = Fe3;
+                var r4 = o4.sibling, i4 = o4.return;
+                if (Rc3(o4), o4 === t4) {
+                  Fe3 = null;
+                  break e;
+                }
+                if (r4 !== null) {
+                  r4.return = i4, Fe3 = r4;
+                  break e;
+                }
+                Fe3 = i4;
+              }
+            }
+          }
+          function cl3(e4) {
+            var n4 = nm3(e4);
+            if (n4 != null) {
+              if (typeof n4.memoizedProps["data-testname"] != "string") throw Error(c4(364));
+              return n4;
+            }
+            if (e4 = mm3(e4), e4 === null) throw Error(c4(362));
+            return e4.stateNode.current;
+          }
+          function fl3(e4, n4) {
+            var t4 = e4.tag;
+            switch (n4.$$typeof) {
+              case Hi3:
+                if (e4.type === n4.value) return true;
+                break;
+              case Fi3:
+                e: {
+                  for (n4 = n4.value, e4 = [e4, 0], t4 = 0; t4 < e4.length; ) {
+                    var o4 = e4[t4++], r4 = o4.tag, i4 = e4[t4++], s4 = n4[i4];
+                    if (r4 !== 5 && r4 !== 26 && r4 !== 27 || !ir3(o4)) {
+                      for (; s4 != null && fl3(o4, s4); ) i4++, s4 = n4[i4];
+                      if (i4 === n4.length) {
+                        n4 = true;
+                        break e;
+                      } else for (o4 = o4.child; o4 !== null; ) e4.push(o4, i4), o4 = o4.sibling;
+                    }
+                  }
+                  n4 = false;
+                }
+                return n4;
+              case Oi3:
+                if ((t4 === 5 || t4 === 26 || t4 === 27) && bm3(e4.stateNode, n4.value)) return true;
+                break;
+              case Di3:
+                if ((t4 === 5 || t4 === 6 || t4 === 26 || t4 === 27) && (e4 = gm3(e4), e4 !== null && 0 <= e4.indexOf(n4.value))) return true;
+                break;
+              case ji3:
+                if ((t4 === 5 || t4 === 26 || t4 === 27) && (e4 = e4.memoizedProps["data-testname"], typeof e4 == "string" && e4.toLowerCase() === n4.value.toLowerCase())) return true;
+                break;
+              default:
+                throw Error(c4(365));
+            }
+            return false;
+          }
+          function dl3(e4) {
+            switch (e4.$$typeof) {
+              case Hi3:
+                return "<" + (P4(e4.value) || "Unknown") + ">";
+              case Fi3:
+                return ":has(" + (dl3(e4) || "") + ")";
+              case Oi3:
+                return '[role="' + e4.value + '"]';
+              case Di3:
+                return '"' + e4.value + '"';
+              case ji3:
+                return '[data-testname="' + e4.value + '"]';
+              default:
+                throw Error(c4(365));
+            }
+          }
+          function Wc3(e4, n4) {
+            var t4 = [];
+            e4 = [e4, 0];
+            for (var o4 = 0; o4 < e4.length; ) {
+              var r4 = e4[o4++], i4 = r4.tag, s4 = e4[o4++], d4 = n4[s4];
+              if (i4 !== 5 && i4 !== 26 && i4 !== 27 || !ir3(r4)) {
+                for (; d4 != null && fl3(r4, d4); ) s4++, d4 = n4[s4];
+                if (s4 === n4.length) t4.push(r4);
+                else for (r4 = r4.child; r4 !== null; ) e4.push(r4, s4), r4 = r4.sibling;
+              }
+            }
+            return t4;
+          }
+          function pl3(e4, n4) {
+            if (!rr3) throw Error(c4(363));
+            e4 = cl3(e4), e4 = Wc3(e4, n4), n4 = [], e4 = Array.from(e4);
+            for (var t4 = 0; t4 < e4.length; ) {
+              var o4 = e4[t4++], r4 = o4.tag;
+              if (r4 === 5 || r4 === 26 || r4 === 27) ir3(o4) || n4.push(o4.stateNode);
+              else for (o4 = o4.child; o4 !== null; ) e4.push(o4), o4 = o4.sibling;
+            }
+            return n4;
+          }
+          function sn3() {
+            return (G4 & 2) !== 0 && J4 !== 0 ? J4 & -J4 : O4.T !== null ? ca3() : om3();
+          }
+          function Uc3() {
+            if (gn3 === 0) if ((J4 & 536870912) === 0 || V4) {
+              var e4 = yi3;
+              yi3 <<= 1, (yi3 & 3932160) === 0 && (yi3 = 262144), gn3 = e4;
+            } else gn3 = 536870912;
+            return e4 = Be3.current, e4 !== null && (e4.flags |= 32), gn3;
+          }
+          function so3(e4, n4) {
+            if (n4 != null) {
+              var t4 = e4.stateNode, o4 = t4.ref;
+              o4 === null && (o4 = t4.ref = zf2(Ze2(e4.memoizedProps, t4))), Io3 === null && (Io3 = []), Io3.push(n4.bind(null, o4));
+            }
+          }
+          function Ye3(e4, n4, t4) {
+            (e4 === ue3 && (ae3 === 2 || ae3 === 9) || e4.cancelPendingCommit !== null) && (co3(e4, 0), bt3(e4, J4, gn3, false)), se3(e4, t4), ((G4 & 2) === 0 || e4 !== ue3) && (e4 === ue3 && ((G4 & 2) === 0 && (Jt3 |= t4), we3 === 4 && bt3(e4, J4, gn3, false)), In3(e4));
+          }
+          function Vc2(e4, n4, t4) {
+            if ((G4 & 6) !== 0) throw Error(c4(327));
+            var o4 = !t4 && (n4 & 127) === 0 && (n4 & e4.expiredLanes) === 0 || E4(e4, n4), r4 = o4 ? Cp3(e4, n4) : hl3(e4, n4, true), i4 = o4;
+            do {
+              if (r4 === 0) {
+                Co3 && !o4 && bt3(e4, n4, 0, false);
+                break;
+              } else {
+                if (t4 = e4.current.alternate, i4 && !Np3(t4)) {
+                  r4 = hl3(e4, n4, false), i4 = false;
+                  continue;
+                }
+                if (r4 === 2) {
+                  if (i4 = n4, e4.errorRecoveryDisabledLanes & i4) var s4 = 0;
+                  else s4 = e4.pendingLanes & -536870913, s4 = s4 !== 0 ? s4 : s4 & 536870912 ? 536870912 : 0;
+                  if (s4 !== 0) {
+                    n4 = s4;
+                    e: {
+                      var d4 = e4;
+                      r4 = hr3;
+                      var v5 = Me2 && d4.current.memoizedState.isDehydrated;
+                      if (v5 && (co3(d4, s4).flags |= 256), s4 = hl3(d4, s4, false), s4 !== 2 && s4 !== 6) {
+                        if (ou3 && !v5) {
+                          d4.errorRecoveryDisabledLanes |= i4, Jt3 |= i4, r4 = 4;
+                          break e;
+                        }
+                        i4 = on3, on3 = r4, i4 !== null && (on3 === null ? on3 = i4 : on3.push.apply(on3, i4));
+                      }
+                      r4 = s4;
+                    }
+                    if (i4 = false, r4 !== 2) continue;
+                  }
+                }
+                if (r4 === 1) {
+                  co3(e4, 0), bt3(e4, n4, 0, true);
+                  break;
+                }
+                e: {
+                  switch (o4 = e4, i4 = r4, i4) {
+                    case 0:
+                    case 1:
+                      throw Error(c4(345));
+                    case 4:
+                      if ((n4 & 4194048) !== n4 && (n4 & 62914560) !== n4) break;
+                    case 6:
+                      bt3(o4, n4, gn3, !Tt2);
+                      break e;
+                    case 2:
+                      on3 = null;
+                      break;
+                    case 3:
+                    case 5:
+                      break;
+                    default:
+                      throw Error(c4(329));
+                  }
+                  if ((n4 & 62914560) === n4 && (r4 = Mi3 + 300 - en3(), 10 < r4)) {
+                    if (bt3(o4, n4, gn3, !Tt2), z4(o4, 0, true) !== 0) break e;
+                    Un3 = n4, o4.timeoutHandle = Yp3($c3.bind(null, o4, t4, on3, Ai3, iu3, n4, gn3, Jt3, xo3, Tt2, i4, "Throttled", -0, 0), r4);
+                    break e;
+                  }
+                  $c3(o4, t4, on3, Ai3, iu3, n4, gn3, Jt3, xo3, Tt2, i4, null, -0, 0);
+                }
+              }
+              break;
+            } while (true);
+            In3(e4);
+          }
+          function $c3(e4, n4, t4, o4, r4, i4, s4, d4, v5, w4, _4, C4, R4, $4) {
+            e4.timeoutHandle = At3;
+            var ne3 = n4.subtreeFlags, Nt3 = (i4 & 335544064) === i4;
+            if (C4 = null, (Nt3 || ne3 & 8192 || (ne3 & 16785408) === 16785408) && (C4 = um3(), mn3 = null, Dc3(n4, i4, C4), Nt3 && sm3(C4, e4.containerInfo), ne3 = (i4 & 62914560) === i4 ? Mi3 - en3() : (i4 & 4194048) === i4 ? Kf2 - en3() : 0, ne3 = cm3(C4, ne3), ne3 !== null)) {
+              Un3 = i4, e4.cancelPendingCommit = ne3(ef3.bind(null, e4, n4, i4, t4, o4, r4, s4, d4, v5, w4, _4, C4, null, R4, $4)), bt3(e4, i4, s4, !w4);
+              return;
+            }
+            ef3(e4, n4, i4, t4, o4, r4, s4, d4, v5, w4, _4, C4);
+          }
+          function Np3(e4) {
+            for (var n4 = e4; ; ) {
+              var t4 = n4.tag;
+              if ((t4 === 0 || t4 === 11 || t4 === 15) && n4.flags & 16384 && (t4 = n4.updateQueue, t4 !== null && (t4 = t4.stores, t4 !== null))) for (var o4 = 0; o4 < t4.length; o4++) {
+                var r4 = t4[o4], i4 = r4.getSnapshot;
+                r4 = r4.value;
+                try {
+                  if (!pn3(i4(), r4)) return false;
+                } catch {
+                  return false;
+                }
+              }
+              if (t4 = n4.child, n4.subtreeFlags & 16384 && t4 !== null) t4.return = n4, n4 = t4;
+              else {
+                if (n4 === e4) break;
                 for (; n4.sibling === null; ) {
-                  if (n4.return === null || n4.return === t4) return;
+                  if (n4.return === null || n4.return === e4) return true;
                   n4 = n4.return;
                 }
                 n4.sibling.return = n4.return, n4 = n4.sibling;
               }
-            }, An3 = function() {
-            }, kr3 = function(e4, t4, n4, r4, l4) {
-              if (e4 = e4.memoizedProps, e4 !== r4) {
-                var i4 = t4.stateNode, a4 = at3(Ye3.current);
-                n4 = bt3(i4, n4, e4, r4, l4, a4), (t4.updateQueue = n4) && ft3(t4);
-              }
-            }, zr3 = function(e4, t4, n4, r4) {
-              n4 !== r4 && ft3(t4);
-            };
-            else if (tr3) {
-              Un3 = function(e4, t4, n4, r4) {
-                for (var l4 = t4.child; l4 !== null; ) {
-                  if (l4.tag === 5) {
-                    var i4 = l4.stateNode;
-                    n4 && r4 && (i4 = to3(i4, l4.type, l4.memoizedProps, l4)), be3(e4, i4);
-                  } else if (l4.tag === 6) i4 = l4.stateNode, n4 && r4 && (i4 = no3(i4, l4.memoizedProps, l4)), be3(e4, i4);
-                  else if (l4.tag !== 4) {
-                    if (l4.tag === 22 && l4.memoizedState !== null) i4 = l4.child, i4 !== null && (i4.return = l4), Un3(e4, l4, true, true);
-                    else if (l4.child !== null) {
-                      l4.child.return = l4, l4 = l4.child;
-                      continue;
-                    }
-                  }
-                  if (l4 === t4) break;
-                  for (; l4.sibling === null; ) {
-                    if (l4.return === null || l4.return === t4) return;
-                    l4 = l4.return;
-                  }
-                  l4.sibling.return = l4.return, l4 = l4.sibling;
-                }
-              };
-              var $o3 = function(e4, t4, n4, r4) {
-                for (var l4 = t4.child; l4 !== null; ) {
-                  if (l4.tag === 5) {
-                    var i4 = l4.stateNode;
-                    n4 && r4 && (i4 = to3(i4, l4.type, l4.memoizedProps, l4)), bi3(e4, i4);
-                  } else if (l4.tag === 6) i4 = l4.stateNode, n4 && r4 && (i4 = no3(i4, l4.memoizedProps, l4)), bi3(e4, i4);
-                  else if (l4.tag !== 4) {
-                    if (l4.tag === 22 && l4.memoizedState !== null) i4 = l4.child, i4 !== null && (i4.return = l4), $o3(e4, l4, true, true);
-                    else if (l4.child !== null) {
-                      l4.child.return = l4, l4 = l4.child;
-                      continue;
-                    }
-                  }
-                  if (l4 === t4) break;
-                  for (; l4.sibling === null; ) {
-                    if (l4.return === null || l4.return === t4) return;
-                    l4 = l4.return;
-                  }
-                  l4.sibling.return = l4.return, l4 = l4.sibling;
-                }
-              };
-              An3 = function(e4, t4) {
-                var n4 = t4.stateNode;
-                if (!qo3(e4, t4)) {
-                  e4 = n4.containerInfo;
-                  var r4 = $i3(e4);
-                  $o3(r4, t4, false, false), n4.pendingChildren = r4, ft3(t4), wa3(e4, r4);
-                }
-              }, kr3 = function(e4, t4, n4, r4, l4) {
-                var i4 = e4.stateNode, a4 = e4.memoizedProps;
-                if ((e4 = qo3(e4, t4)) && a4 === r4) t4.stateNode = i4;
-                else {
-                  var f4 = t4.stateNode, S4 = at3(Ye3.current), N4 = null;
-                  a4 !== r4 && (N4 = bt3(f4, n4, a4, r4, l4, S4)), e4 && N4 === null ? t4.stateNode = i4 : (i4 = Sa3(i4, N4, n4, a4, r4, t4, e4, f4), se3(i4, n4, r4, l4, S4) && ft3(t4), t4.stateNode = i4, e4 ? ft3(t4) : Un3(i4, t4, false, false));
-                }
-              }, zr3 = function(e4, t4, n4, r4) {
-                n4 !== r4 ? (e4 = at3(an3.current), n4 = at3(Ye3.current), t4.stateNode = Ji3(r4, e4, n4, t4), ft3(t4)) : t4.stateNode = e4.stateNode;
-              };
-            } else An3 = function() {
-            }, kr3 = function() {
-            }, zr3 = function() {
-            };
-            function Bn3(e4, t4) {
-              if (!ae3) switch (e4.tailMode) {
-                case "hidden":
-                  t4 = e4.tail;
-                  for (var n4 = null; t4 !== null; ) t4.alternate !== null && (n4 = t4), t4 = t4.sibling;
-                  n4 === null ? e4.tail = null : n4.sibling = null;
-                  break;
-                case "collapsed":
-                  n4 = e4.tail;
-                  for (var r4 = null; n4 !== null; ) n4.alternate !== null && (r4 = n4), n4 = n4.sibling;
-                  r4 === null ? t4 || e4.tail === null ? e4.tail = null : e4.tail.sibling = null : r4.sibling = null;
-              }
             }
-            function ze3(e4) {
-              var t4 = e4.alternate !== null && e4.alternate.child === e4.child, n4 = 0, r4 = 0;
-              if (t4) for (var l4 = e4.child; l4 !== null; ) n4 |= l4.lanes | l4.childLanes, r4 |= l4.subtreeFlags & 14680064, r4 |= l4.flags & 14680064, l4.return = e4, l4 = l4.sibling;
-              else for (l4 = e4.child; l4 !== null; ) n4 |= l4.lanes | l4.childLanes, r4 |= l4.subtreeFlags, r4 |= l4.flags, l4.return = e4, l4 = l4.sibling;
-              return e4.subtreeFlags |= r4, e4.childLanes = n4, t4;
+            return true;
+          }
+          function bt3(e4, n4, t4, o4) {
+            n4 = U4(e4, n4), n4 &= ~ru3, n4 &= ~Jt3, e4.suspendedLanes |= n4, e4.pingedLanes &= ~n4, o4 && (e4.warmLanes |= n4), o4 = e4.expirationTimes;
+            for (var r4 = n4; 0 < r4; ) {
+              var i4 = 31 - fn3(r4), s4 = 1 << i4;
+              o4[i4] = -1, r4 &= ~s4;
             }
-            function sc3(e4, t4, n4) {
-              var r4 = t4.pendingProps;
-              switch (Nl3(t4), t4.tag) {
-                case 2:
-                case 16:
-                case 15:
-                case 0:
-                case 11:
-                case 7:
-                case 8:
-                case 12:
-                case 9:
-                case 14:
-                  return ze3(t4), null;
-                case 1:
-                  return Oe2(t4.type) && nr3(), ze3(t4), null;
-                case 3:
-                  return r4 = t4.stateNode, cn3(), ie3(Ie3), ie3(Pe3), Dl3(), r4.pendingContext && (r4.context = r4.pendingContext, r4.pendingContext = null), (e4 === null || e4.child === null) && (Mn3(t4) ? ft3(t4) : e4 === null || e4.memoizedState.isDehydrated && (t4.flags & 256) === 0 || (t4.flags |= 1024, rt3 !== null && (fi3(rt3), rt3 = null))), An3(e4, t4), ze3(t4), null;
-                case 5:
-                  Ol3(t4), n4 = at3(an3.current);
-                  var l4 = t4.type;
-                  if (e4 !== null && t4.stateNode != null) kr3(e4, t4, l4, r4, n4), e4.ref !== t4.ref && (t4.flags |= 512, t4.flags |= 2097152);
-                  else {
-                    if (!r4) {
-                      if (t4.stateNode === null) throw Error(m4(166));
-                      return ze3(t4), null;
-                    }
-                    if (e4 = at3(Ye3.current), Mn3(t4)) {
-                      if (!je3) throw Error(m4(175));
-                      e4 = Ca3(t4.stateNode, t4.type, t4.memoizedProps, n4, e4, t4, !Tn3), t4.updateQueue = e4, e4 !== null && ft3(t4);
-                    } else {
-                      var i4 = ue3(l4, r4, n4, e4, t4);
-                      Un3(i4, t4, false, false), t4.stateNode = i4, se3(i4, l4, r4, n4, e4) && ft3(t4);
-                    }
-                    t4.ref !== null && (t4.flags |= 512, t4.flags |= 2097152);
-                  }
-                  return ze3(t4), null;
-                case 6:
-                  if (e4 && t4.stateNode != null) zr3(e4, t4, e4.memoizedProps, r4);
-                  else {
-                    if (typeof r4 != "string" && t4.stateNode === null) throw Error(m4(166));
-                    if (e4 = at3(an3.current), n4 = at3(Ye3.current), Mn3(t4)) {
-                      if (!je3) throw Error(m4(176));
-                      if (e4 = t4.stateNode, r4 = t4.memoizedProps, (n4 = Na3(e4, r4, t4, !Tn3)) && (l4 = Ue3, l4 !== null)) switch (i4 = (l4.mode & 1) !== 0, l4.tag) {
-                        case 3:
-                          Da3(l4.stateNode.containerInfo, e4, r4, i4);
-                          break;
-                        case 5:
-                          Ha3(l4.type, l4.memoizedProps, l4.stateNode, e4, r4, i4);
-                      }
-                      n4 && ft3(t4);
-                    } else t4.stateNode = Ji3(r4, e4, n4, t4);
-                  }
-                  return ze3(t4), null;
-                case 13:
-                  if (ie3(fe3), r4 = t4.memoizedState, ae3 && Ae3 !== null && (t4.mode & 1) !== 0 && (t4.flags & 128) === 0) {
-                    for (e4 = Ae3; e4; ) e4 = kn3(e4);
-                    return un3(), t4.flags |= 98560, t4;
-                  }
-                  if (r4 !== null && r4.dehydrated !== null) {
-                    if (r4 = Mn3(t4), e4 === null) {
-                      if (!r4) throw Error(m4(318));
-                      if (!je3) throw Error(m4(344));
-                      if (e4 = t4.memoizedState, e4 = e4 !== null ? e4.dehydrated : null, !e4) throw Error(m4(317));
-                      Ta3(e4, t4);
-                    } else un3(), (t4.flags & 128) === 0 && (t4.memoizedState = null), t4.flags |= 4;
-                    return ze3(t4), null;
-                  }
-                  return rt3 !== null && (fi3(rt3), rt3 = null), (t4.flags & 128) !== 0 ? (t4.lanes = n4, t4) : (r4 = r4 !== null, n4 = false, e4 === null ? Mn3(t4) : n4 = e4.memoizedState !== null, r4 && !n4 && (t4.child.flags |= 8192, (t4.mode & 1) !== 0 && (e4 === null || (fe3.current & 1) !== 0 ? ye3 === 0 && (ye3 = 3) : pi2())), t4.updateQueue !== null && (t4.flags |= 4), ze3(t4), null);
-                case 4:
-                  return cn3(), An3(e4, t4), e4 === null && Ks3(t4.stateNode.containerInfo), ze3(t4), null;
-                case 10:
-                  return xl3(t4.type._context), ze3(t4), null;
-                case 17:
-                  return Oe2(t4.type) && nr3(), ze3(t4), null;
-                case 19:
-                  if (ie3(fe3), l4 = t4.memoizedState, l4 === null) return ze3(t4), null;
-                  if (r4 = (t4.flags & 128) !== 0, i4 = l4.rendering, i4 === null) if (r4) Bn3(l4, false);
-                  else {
-                    if (ye3 !== 0 || e4 !== null && (e4.flags & 128) !== 0) for (e4 = t4.child; e4 !== null; ) {
-                      if (i4 = yr3(e4), i4 !== null) {
-                        for (t4.flags |= 128, Bn3(l4, false), e4 = i4.updateQueue, e4 !== null && (t4.updateQueue = e4, t4.flags |= 4), t4.subtreeFlags = 0, e4 = n4, r4 = t4.child; r4 !== null; ) n4 = r4, l4 = e4, n4.flags &= 14680066, i4 = n4.alternate, i4 === null ? (n4.childLanes = 0, n4.lanes = l4, n4.child = null, n4.subtreeFlags = 0, n4.memoizedProps = null, n4.memoizedState = null, n4.updateQueue = null, n4.dependencies = null, n4.stateNode = null) : (n4.childLanes = i4.childLanes, n4.lanes = i4.lanes, n4.child = i4.child, n4.subtreeFlags = 0, n4.deletions = null, n4.memoizedProps = i4.memoizedProps, n4.memoizedState = i4.memoizedState, n4.updateQueue = i4.updateQueue, n4.type = i4.type, l4 = i4.dependencies, n4.dependencies = l4 === null ? null : { lanes: l4.lanes, firstContext: l4.firstContext }), r4 = r4.sibling;
-                        return ne3(fe3, fe3.current & 1 | 2), t4.child;
-                      }
-                      e4 = e4.sibling;
-                    }
-                    l4.tail !== null && Se3() > ui3 && (t4.flags |= 128, r4 = true, Bn3(l4, false), t4.lanes = 4194304);
-                  }
-                  else {
-                    if (!r4) if (e4 = yr3(i4), e4 !== null) {
-                      if (t4.flags |= 128, r4 = true, e4 = e4.updateQueue, e4 !== null && (t4.updateQueue = e4, t4.flags |= 4), Bn3(l4, true), l4.tail === null && l4.tailMode === "hidden" && !i4.alternate && !ae3) return ze3(t4), null;
-                    } else 2 * Se3() - l4.renderingStartTime > ui3 && n4 !== 1073741824 && (t4.flags |= 128, r4 = true, Bn3(l4, false), t4.lanes = 4194304);
-                    l4.isBackwards ? (i4.sibling = t4.child, t4.child = i4) : (e4 = l4.last, e4 !== null ? e4.sibling = i4 : t4.child = i4, l4.last = i4);
-                  }
-                  return l4.tail !== null ? (t4 = l4.tail, l4.rendering = t4, l4.tail = t4.sibling, l4.renderingStartTime = Se3(), t4.sibling = null, e4 = fe3.current, ne3(fe3, r4 ? e4 & 1 | 2 : e4 & 1), t4) : (ze3(t4), null);
-                case 22:
-                case 23:
-                  return di2(), r4 = t4.memoizedState !== null, e4 !== null && e4.memoizedState !== null !== r4 && (t4.flags |= 8192), r4 && (t4.mode & 1) !== 0 ? (Qe2 & 1073741824) !== 0 && (ze3(t4), et2 && t4.subtreeFlags & 6 && (t4.flags |= 8192)) : ze3(t4), null;
-                case 24:
-                  return null;
-                case 25:
-                  return null;
-              }
-              throw Error(m4(156, t4.tag));
+            t4 !== 0 && Y4(e4, t4, n4);
+          }
+          function Qc3() {
+            return (G4 & 6) === 0 ? (oo3(0, false), false) : true;
+          }
+          function ml3() {
+            if (q4 !== null) {
+              if (ae3 === 0) var e4 = q4.return;
+              else e4 = q4, nt2 = Bt3 = null, Ta3(e4), _o3 = null, fr3 = 0, e4 = q4;
+              for (; e4 !== null; ) hc3(e4.alternate, e4), e4 = e4.return;
+              q4 = null;
             }
-            var ac3 = _4.ReactCurrentOwner, Be3 = false;
-            function Te3(e4, t4, n4, r4) {
-              t4.child = e4 === null ? ko2(t4, null, n4, r4) : sn3(t4, e4.child, n4, r4);
-            }
-            function bo3(e4, t4, n4, r4, l4) {
-              n4 = n4.render;
-              var i4 = t4.ref;
-              return rn3(t4, l4), r4 = jl3(e4, t4, n4, r4, i4, l4), n4 = Ul3(), e4 !== null && !Be3 ? (t4.updateQueue = e4.updateQueue, t4.flags &= -2053, e4.lanes &= ~l4, _t2(e4, t4, l4)) : (ae3 && n4 && Cl3(t4), t4.flags |= 1, Te3(e4, t4, r4, l4), t4.child);
-            }
-            function eu3(e4, t4, n4, r4, l4) {
-              if (e4 === null) {
-                var i4 = n4.type;
-                return typeof i4 == "function" && !mi3(i4) && i4.defaultProps === void 0 && n4.compare === null && n4.defaultProps === void 0 ? (t4.tag = 15, t4.type = i4, tu3(e4, t4, i4, r4, l4)) : (e4 = Kr3(n4.type, null, r4, t4, t4.mode, l4), e4.ref = t4.ref, e4.return = t4, t4.child = e4);
-              }
-              if (i4 = e4.child, (e4.lanes & l4) === 0) {
-                var a4 = i4.memoizedProps;
-                if (n4 = n4.compare, n4 = n4 !== null ? n4 : ar3, n4(a4, r4) && e4.ref === t4.ref) return _t2(e4, t4, l4);
-              }
-              return t4.flags |= 1, e4 = Ot3(i4, r4), e4.ref = t4.ref, e4.return = t4, t4.child = e4;
-            }
-            function tu3(e4, t4, n4, r4, l4) {
-              if (e4 !== null && ar3(e4.memoizedProps, r4) && e4.ref === t4.ref) if (Be3 = false, (e4.lanes & l4) !== 0) (e4.flags & 131072) !== 0 && (Be3 = true);
-              else return t4.lanes = e4.lanes, _t2(e4, t4, l4);
-              return Gl3(e4, t4, n4, r4, l4);
-            }
-            function nu3(e4, t4, n4) {
-              var r4 = t4.pendingProps, l4 = r4.children, i4 = e4 !== null ? e4.memoizedState : null;
-              if (r4.mode === "hidden") if ((t4.mode & 1) === 0) t4.memoizedState = { baseLanes: 0, cachePool: null }, ne3(dn3, Qe2), Qe2 |= n4;
-              else if ((n4 & 1073741824) !== 0) t4.memoizedState = { baseLanes: 0, cachePool: null }, r4 = i4 !== null ? i4.baseLanes : n4, ne3(dn3, Qe2), Qe2 |= r4;
-              else return e4 = i4 !== null ? i4.baseLanes | n4 : n4, t4.lanes = t4.childLanes = 1073741824, t4.memoizedState = { baseLanes: e4, cachePool: null }, t4.updateQueue = null, ne3(dn3, Qe2), Qe2 |= e4, null;
-              else i4 !== null ? (r4 = i4.baseLanes | n4, t4.memoizedState = null) : r4 = n4, ne3(dn3, Qe2), Qe2 |= r4;
-              return Te3(e4, t4, l4, n4), t4.child;
-            }
-            function ru3(e4, t4) {
-              var n4 = t4.ref;
-              (e4 === null && n4 !== null || e4 !== null && e4.ref !== n4) && (t4.flags |= 512, t4.flags |= 2097152);
-            }
-            function Gl3(e4, t4, n4, r4, l4) {
-              var i4 = Oe2(n4) ? Ht3 : Pe3.current;
-              return i4 = tn3(t4, i4), rn3(t4, l4), n4 = jl3(e4, t4, n4, r4, i4, l4), r4 = Ul3(), e4 !== null && !Be3 ? (t4.updateQueue = e4.updateQueue, t4.flags &= -2053, e4.lanes &= ~l4, _t2(e4, t4, l4)) : (ae3 && r4 && Cl3(t4), t4.flags |= 1, Te3(e4, t4, n4, l4), t4.child);
-            }
-            function lu3(e4, t4, n4, r4, l4) {
-              if (Oe2(n4)) {
-                var i4 = true;
-                rr3(t4);
-              } else i4 = false;
-              if (rn3(t4, l4), t4.stateNode === null) e4 !== null && (e4.alternate = null, t4.alternate = null, t4.flags |= 2), yo3(t4, n4, r4), zl3(t4, n4, r4, l4), r4 = true;
-              else if (e4 === null) {
-                var a4 = t4.stateNode, f4 = t4.memoizedProps;
-                a4.props = f4;
-                var S4 = a4.context, N4 = n4.contextType;
-                typeof N4 == "object" && N4 !== null ? N4 = Ve3(N4) : (N4 = Oe2(n4) ? Ht3 : Pe3.current, N4 = tn3(t4, N4));
-                var O4 = n4.getDerivedStateFromProps, B4 = typeof O4 == "function" || typeof a4.getSnapshotBeforeUpdate == "function";
-                B4 || typeof a4.UNSAFE_componentWillReceiveProps != "function" && typeof a4.componentWillReceiveProps != "function" || (f4 !== r4 || S4 !== N4) && So3(t4, a4, r4, N4), Ct3 = false;
-                var U4 = t4.memoizedState;
-                a4.state = U4, pr3(t4, r4, a4, l4), S4 = t4.memoizedState, f4 !== r4 || U4 !== S4 || Ie3.current || Ct3 ? (typeof O4 == "function" && (kl3(t4, n4, O4, r4), S4 = t4.memoizedState), (f4 = Ct3 || go3(t4, n4, f4, r4, U4, S4, N4)) ? (B4 || typeof a4.UNSAFE_componentWillMount != "function" && typeof a4.componentWillMount != "function" || (typeof a4.componentWillMount == "function" && a4.componentWillMount(), typeof a4.UNSAFE_componentWillMount == "function" && a4.UNSAFE_componentWillMount()), typeof a4.componentDidMount == "function" && (t4.flags |= 4194308)) : (typeof a4.componentDidMount == "function" && (t4.flags |= 4194308), t4.memoizedProps = r4, t4.memoizedState = S4), a4.props = r4, a4.state = S4, a4.context = N4, r4 = f4) : (typeof a4.componentDidMount == "function" && (t4.flags |= 4194308), r4 = false);
-              } else {
-                a4 = t4.stateNode, po3(e4, t4), f4 = t4.memoizedProps, N4 = t4.type === t4.elementType ? f4 : nt2(t4.type, f4), a4.props = N4, B4 = t4.pendingProps, U4 = a4.context, S4 = n4.contextType, typeof S4 == "object" && S4 !== null ? S4 = Ve3(S4) : (S4 = Oe2(n4) ? Ht3 : Pe3.current, S4 = tn3(t4, S4));
-                var te2 = n4.getDerivedStateFromProps;
-                (O4 = typeof te2 == "function" || typeof a4.getSnapshotBeforeUpdate == "function") || typeof a4.UNSAFE_componentWillReceiveProps != "function" && typeof a4.componentWillReceiveProps != "function" || (f4 !== B4 || U4 !== S4) && So3(t4, a4, r4, S4), Ct3 = false, U4 = t4.memoizedState, a4.state = U4, pr3(t4, r4, a4, l4);
-                var H4 = t4.memoizedState;
-                f4 !== B4 || U4 !== H4 || Ie3.current || Ct3 ? (typeof te2 == "function" && (kl3(t4, n4, te2, r4), H4 = t4.memoizedState), (N4 = Ct3 || go3(t4, n4, N4, r4, U4, H4, S4) || false) ? (O4 || typeof a4.UNSAFE_componentWillUpdate != "function" && typeof a4.componentWillUpdate != "function" || (typeof a4.componentWillUpdate == "function" && a4.componentWillUpdate(r4, H4, S4), typeof a4.UNSAFE_componentWillUpdate == "function" && a4.UNSAFE_componentWillUpdate(r4, H4, S4)), typeof a4.componentDidUpdate == "function" && (t4.flags |= 4), typeof a4.getSnapshotBeforeUpdate == "function" && (t4.flags |= 1024)) : (typeof a4.componentDidUpdate != "function" || f4 === e4.memoizedProps && U4 === e4.memoizedState || (t4.flags |= 4), typeof a4.getSnapshotBeforeUpdate != "function" || f4 === e4.memoizedProps && U4 === e4.memoizedState || (t4.flags |= 1024), t4.memoizedProps = r4, t4.memoizedState = H4), a4.props = r4, a4.state = H4, a4.context = S4, r4 = N4) : (typeof a4.componentDidUpdate != "function" || f4 === e4.memoizedProps && U4 === e4.memoizedState || (t4.flags |= 4), typeof a4.getSnapshotBeforeUpdate != "function" || f4 === e4.memoizedProps && U4 === e4.memoizedState || (t4.flags |= 1024), r4 = false);
-              }
-              return Xl3(e4, t4, n4, r4, i4, l4);
-            }
-            function Xl3(e4, t4, n4, r4, l4, i4) {
-              ru3(e4, t4);
-              var a4 = (t4.flags & 128) !== 0;
-              if (!r4 && !a4) return l4 && uo3(t4, n4, false), _t2(e4, t4, i4);
-              r4 = t4.stateNode, ac3.current = t4;
-              var f4 = a4 && typeof n4.getDerivedStateFromError != "function" ? null : r4.render();
-              return t4.flags |= 1, e4 !== null && a4 ? (t4.child = sn3(t4, e4.child, null, i4), t4.child = sn3(t4, null, f4, i4)) : Te3(e4, t4, f4, i4), t4.memoizedState = r4.state, l4 && uo3(t4, n4, true), t4.child;
-            }
-            function iu3(e4) {
-              var t4 = e4.stateNode;
-              t4.pendingContext ? io3(e4, t4.pendingContext, t4.pendingContext !== t4.context) : t4.context && io3(e4, t4.context, false), Il3(e4, t4.containerInfo);
-            }
-            function ou3(e4, t4, n4, r4, l4) {
-              return un3(), Ll3(l4), t4.flags |= 256, Te3(e4, t4, n4, r4), t4.child;
-            }
-            var Cr3 = { dehydrated: null, treeContext: null, retryLane: 0 };
-            function Nr3(e4) {
-              return { baseLanes: e4, cachePool: null };
-            }
-            function uu3(e4, t4, n4) {
-              var r4 = t4.pendingProps, l4 = fe3.current, i4 = false, a4 = (t4.flags & 128) !== 0, f4;
-              if ((f4 = a4) || (f4 = e4 !== null && e4.memoizedState === null ? false : (l4 & 2) !== 0), f4 ? (i4 = true, t4.flags &= -129) : (e4 === null || e4.memoizedState !== null) && (l4 |= 1), ne3(fe3, l4 & 1), e4 === null) return Ml3(t4), e4 = t4.memoizedState, e4 !== null && (e4 = e4.dehydrated, e4 !== null) ? ((t4.mode & 1) === 0 ? t4.lanes = 1 : al3(e4) ? t4.lanes = 8 : t4.lanes = 1073741824, null) : (l4 = r4.children, e4 = r4.fallback, i4 ? (r4 = t4.mode, i4 = t4.child, l4 = { mode: "hidden", children: l4 }, (r4 & 1) === 0 && i4 !== null ? (i4.childLanes = 0, i4.pendingProps = l4) : i4 = Jr3(l4, r4, 0, null), e4 = Xt3(e4, r4, n4, null), i4.return = t4, e4.return = t4, i4.sibling = e4, t4.child = i4, t4.child.memoizedState = Nr3(n4), t4.memoizedState = Cr3, e4) : Yl3(t4, l4));
-              if (l4 = e4.memoizedState, l4 !== null) {
-                if (f4 = l4.dehydrated, f4 !== null) {
-                  if (a4) return t4.flags & 256 ? (t4.flags &= -257, Tr3(e4, t4, n4, Error(m4(422)))) : t4.memoizedState !== null ? (t4.child = e4.child, t4.flags |= 128, null) : (i4 = r4.fallback, l4 = t4.mode, r4 = Jr3({ mode: "visible", children: r4.children }, l4, 0, null), i4 = Xt3(i4, l4, n4, null), i4.flags |= 2, r4.return = t4, i4.return = t4, r4.sibling = i4, t4.child = r4, (t4.mode & 1) !== 0 && sn3(t4, e4.child, null, n4), t4.child.memoizedState = Nr3(n4), t4.memoizedState = Cr3, i4);
-                  if ((t4.mode & 1) === 0) t4 = Tr3(e4, t4, n4, null);
-                  else if (al3(f4)) t4 = Tr3(e4, t4, n4, Error(m4(419)));
-                  else if (r4 = (n4 & e4.childLanes) !== 0, Be3 || r4) {
-                    if (r4 = ve3, r4 !== null) {
-                      switch (n4 & -n4) {
-                        case 4:
-                          i4 = 2;
-                          break;
-                        case 16:
-                          i4 = 8;
-                          break;
-                        case 64:
-                        case 128:
-                        case 256:
-                        case 512:
-                        case 1024:
-                        case 2048:
-                        case 4096:
-                        case 8192:
-                        case 16384:
-                        case 32768:
-                        case 65536:
-                        case 131072:
-                        case 262144:
-                        case 524288:
-                        case 1048576:
-                        case 2097152:
-                        case 4194304:
-                        case 8388608:
-                        case 16777216:
-                        case 33554432:
-                        case 67108864:
-                          i4 = 32;
-                          break;
-                        case 536870912:
-                          i4 = 268435456;
-                          break;
-                        default:
-                          i4 = 0;
-                      }
-                      r4 = (i4 & (r4.suspendedLanes | n4)) !== 0 ? 0 : i4, r4 !== 0 && r4 !== l4.retryLane && (l4.retryLane = r4, Je2(e4, r4, -1));
-                    }
-                    pi2(), t4 = Tr3(e4, t4, n4, Error(m4(421)));
-                  } else ro3(f4) ? (t4.flags |= 128, t4.child = e4.child, t4 = _c3.bind(null, e4), Pa3(f4, t4), t4 = null) : (n4 = l4.treeContext, je3 && (Ae3 = za3(f4), Ue3 = t4, ae3 = true, rt3 = null, Tn3 = false, n4 !== null && (Ge2[Xe3++] = St3, Ge2[Xe3++] = wt3, Ge2[Xe3++] = jt3, St3 = n4.id, wt3 = n4.overflow, jt3 = t4)), t4 = Yl3(t4, t4.pendingProps.children), t4.flags |= 4096);
-                  return t4;
-                }
-                return i4 ? (r4 = au3(e4, t4, r4.children, r4.fallback, n4), i4 = t4.child, l4 = e4.child.memoizedState, i4.memoizedState = l4 === null ? Nr3(n4) : { baseLanes: l4.baseLanes | n4, cachePool: null }, i4.childLanes = e4.childLanes & ~n4, t4.memoizedState = Cr3, r4) : (n4 = su3(e4, t4, r4.children, n4), t4.memoizedState = null, n4);
-              }
-              return i4 ? (r4 = au3(e4, t4, r4.children, r4.fallback, n4), i4 = t4.child, l4 = e4.child.memoizedState, i4.memoizedState = l4 === null ? Nr3(n4) : { baseLanes: l4.baseLanes | n4, cachePool: null }, i4.childLanes = e4.childLanes & ~n4, t4.memoizedState = Cr3, r4) : (n4 = su3(e4, t4, r4.children, n4), t4.memoizedState = null, n4);
-            }
-            function Yl3(e4, t4) {
-              return t4 = Jr3({ mode: "visible", children: t4 }, e4.mode, 0, null), t4.return = e4, e4.child = t4;
-            }
-            function su3(e4, t4, n4, r4) {
-              var l4 = e4.child;
-              return e4 = l4.sibling, n4 = Ot3(l4, { mode: "visible", children: n4 }), (t4.mode & 1) === 0 && (n4.lanes = r4), n4.return = t4, n4.sibling = null, e4 !== null && (r4 = t4.deletions, r4 === null ? (t4.deletions = [e4], t4.flags |= 16) : r4.push(e4)), t4.child = n4;
-            }
-            function au3(e4, t4, n4, r4, l4) {
-              var i4 = t4.mode;
-              e4 = e4.child;
-              var a4 = e4.sibling, f4 = { mode: "hidden", children: n4 };
-              return (i4 & 1) === 0 && t4.child !== e4 ? (n4 = t4.child, n4.childLanes = 0, n4.pendingProps = f4, t4.deletions = null) : (n4 = Ot3(e4, f4), n4.subtreeFlags = e4.subtreeFlags & 14680064), a4 !== null ? r4 = Ot3(a4, r4) : (r4 = Xt3(r4, i4, l4, null), r4.flags |= 2), r4.return = t4, n4.return = t4, n4.sibling = r4, t4.child = n4, r4;
-            }
-            function Tr3(e4, t4, n4, r4) {
-              return r4 !== null && Ll3(r4), sn3(t4, e4.child, null, n4), e4 = Yl3(t4, t4.pendingProps.children), e4.flags |= 2, t4.memoizedState = null, e4;
-            }
-            function cu3(e4, t4, n4) {
-              e4.lanes |= t4;
-              var r4 = e4.alternate;
-              r4 !== null && (r4.lanes |= t4), Pl3(e4.return, t4, n4);
-            }
-            function Kl3(e4, t4, n4, r4, l4) {
-              var i4 = e4.memoizedState;
-              i4 === null ? e4.memoizedState = { isBackwards: t4, rendering: null, renderingStartTime: 0, last: r4, tail: n4, tailMode: l4 } : (i4.isBackwards = t4, i4.rendering = null, i4.renderingStartTime = 0, i4.last = r4, i4.tail = n4, i4.tailMode = l4);
-            }
-            function fu3(e4, t4, n4) {
-              var r4 = t4.pendingProps, l4 = r4.revealOrder, i4 = r4.tail;
-              if (Te3(e4, t4, r4.children, n4), r4 = fe3.current, (r4 & 2) !== 0) r4 = r4 & 1 | 2, t4.flags |= 128;
-              else {
-                if (e4 !== null && (e4.flags & 128) !== 0) e: for (e4 = t4.child; e4 !== null; ) {
-                  if (e4.tag === 13) e4.memoizedState !== null && cu3(e4, n4, t4);
-                  else if (e4.tag === 19) cu3(e4, n4, t4);
-                  else if (e4.child !== null) {
-                    e4.child.return = e4, e4 = e4.child;
-                    continue;
-                  }
-                  if (e4 === t4) break e;
-                  for (; e4.sibling === null; ) {
-                    if (e4.return === null || e4.return === t4) break e;
-                    e4 = e4.return;
-                  }
-                  e4.sibling.return = e4.return, e4 = e4.sibling;
-                }
-                r4 &= 1;
-              }
-              if (ne3(fe3, r4), (t4.mode & 1) === 0) t4.memoizedState = null;
-              else switch (l4) {
-                case "forwards":
-                  for (n4 = t4.child, l4 = null; n4 !== null; ) e4 = n4.alternate, e4 !== null && yr3(e4) === null && (l4 = n4), n4 = n4.sibling;
-                  n4 = l4, n4 === null ? (l4 = t4.child, t4.child = null) : (l4 = n4.sibling, n4.sibling = null), Kl3(t4, false, l4, n4, i4);
-                  break;
-                case "backwards":
-                  for (n4 = null, l4 = t4.child, t4.child = null; l4 !== null; ) {
-                    if (e4 = l4.alternate, e4 !== null && yr3(e4) === null) {
-                      t4.child = l4;
-                      break;
-                    }
-                    e4 = l4.sibling, l4.sibling = n4, n4 = l4, l4 = e4;
-                  }
-                  Kl3(t4, true, n4, null, i4);
-                  break;
-                case "together":
-                  Kl3(t4, false, null, null, void 0);
-                  break;
-                default:
-                  t4.memoizedState = null;
-              }
-              return t4.child;
-            }
-            function _t2(e4, t4, n4) {
-              if (e4 !== null && (t4.dependencies = e4.dependencies), pn3 |= t4.lanes, (n4 & t4.childLanes) === 0) return null;
-              if (e4 !== null && t4.child !== e4.child) throw Error(m4(153));
-              if (t4.child !== null) {
-                for (e4 = t4.child, n4 = Ot3(e4, e4.pendingProps), t4.child = n4, n4.return = t4; e4.sibling !== null; ) e4 = e4.sibling, n4 = n4.sibling = Ot3(e4, e4.pendingProps), n4.return = t4;
-                n4.sibling = null;
-              }
-              return t4.child;
-            }
-            function cc3(e4, t4, n4) {
-              switch (t4.tag) {
-                case 3:
-                  iu3(t4), un3();
-                  break;
-                case 5:
-                  zo3(t4);
-                  break;
-                case 1:
-                  Oe2(t4.type) && rr3(t4);
-                  break;
-                case 4:
-                  Il3(t4, t4.stateNode.containerInfo);
-                  break;
-                case 10:
-                  fo3(t4, t4.type._context, t4.memoizedProps.value);
-                  break;
-                case 13:
-                  var r4 = t4.memoizedState;
-                  if (r4 !== null) return r4.dehydrated !== null ? (ne3(fe3, fe3.current & 1), t4.flags |= 128, null) : (n4 & t4.child.childLanes) !== 0 ? uu3(e4, t4, n4) : (ne3(fe3, fe3.current & 1), e4 = _t2(e4, t4, n4), e4 !== null ? e4.sibling : null);
-                  ne3(fe3, fe3.current & 1);
-                  break;
-                case 19:
-                  if (r4 = (n4 & t4.childLanes) !== 0, (e4.flags & 128) !== 0) {
-                    if (r4) return fu3(e4, t4, n4);
-                    t4.flags |= 128;
-                  }
-                  var l4 = t4.memoizedState;
-                  if (l4 !== null && (l4.rendering = null, l4.tail = null, l4.lastEffect = null), ne3(fe3, fe3.current), r4) break;
-                  return null;
-                case 22:
-                case 23:
-                  return t4.lanes = 0, nu3(e4, t4, n4);
-              }
-              return _t2(e4, t4, n4);
-            }
-            function fc3(e4, t4) {
-              switch (Nl3(t4), t4.tag) {
-                case 1:
-                  return Oe2(t4.type) && nr3(), e4 = t4.flags, e4 & 65536 ? (t4.flags = e4 & -65537 | 128, t4) : null;
-                case 3:
-                  return cn3(), ie3(Ie3), ie3(Pe3), Dl3(), e4 = t4.flags, (e4 & 65536) !== 0 && (e4 & 128) === 0 ? (t4.flags = e4 & -65537 | 128, t4) : null;
-                case 5:
-                  return Ol3(t4), null;
-                case 13:
-                  if (ie3(fe3), e4 = t4.memoizedState, e4 !== null && e4.dehydrated !== null) {
-                    if (t4.alternate === null) throw Error(m4(340));
-                    un3();
-                  }
-                  return e4 = t4.flags, e4 & 65536 ? (t4.flags = e4 & -65537 | 128, t4) : null;
-                case 19:
-                  return ie3(fe3), null;
-                case 4:
-                  return cn3(), null;
-                case 10:
-                  return xl3(t4.type._context), null;
-                case 22:
-                case 23:
-                  return di2(), null;
-                case 24:
-                  return null;
-                default:
-                  return null;
-              }
-            }
-            var Mr3 = false, Bt3 = false, dc3 = typeof WeakSet == "function" ? WeakSet : Set, M5 = null;
-            function Lr3(e4, t4) {
-              var n4 = e4.ref;
-              if (n4 !== null) if (typeof n4 == "function") try {
-                n4(null);
-              } catch (r4) {
-                He3(e4, t4, r4);
-              }
-              else n4.current = null;
-            }
-            function Jl3(e4, t4, n4) {
+          }
+          function co3(e4, n4) {
+            var t4 = e4.timeoutHandle;
+            return t4 !== At3 && (e4.timeoutHandle = At3, em3(t4)), t4 = e4.cancelPendingCommit, t4 !== null && (e4.cancelPendingCommit = null, t4()), Un3 = 0, ml3(), ue3 = e4, q4 = t4 = Xn3(e4.current, null), J4 = n4, ae3 = 0, hn3 = null, Tt2 = false, Co3 = E4(e4, n4), ou3 = false, xo3 = gn3 = ru3 = Jt3 = _t2 = we3 = 0, on3 = hr3 = null, iu3 = false, ot2 = U4(e4, n4), Br3(), t4;
+          }
+          function Gc3(e4, n4) {
+            B4 = null, O4.H = Ri3, n4 === To3 || n4 === Ei3 ? (n4 = os3(), ae3 = 3) : n4 === Jl3 ? (n4 = os3(), ae3 = 4) : ae3 = n4 === Yl3 ? 8 : n4 !== null && typeof n4 == "object" && typeof n4.then == "function" ? 6 : 1, hn3 = n4, q4 === null && (we3 = 1, Xr3(e4, an3(n4, e4.current)));
+          }
+          function qc2() {
+            var e4 = Be3.current;
+            return e4 === null ? true : (J4 & 4194048) === J4 ? Ke3 === null : (J4 & 62914560) === J4 || (J4 & 536870912) !== 0 ? e4 === Ke3 : false;
+          }
+          function Jc3() {
+            var e4 = O4.H;
+            return O4.H = Ri3, e4 === null ? Ri3 : e4;
+          }
+          function Kc2() {
+            var e4 = O4.A;
+            return O4.A = Gh3, e4;
+          }
+          function ci2() {
+            we3 = 4, Tt2 || (J4 & 4194048) !== J4 && Be3.current !== null || (Co3 = true), (_t2 & 134217727) === 0 && (Jt3 & 134217727) === 0 || ue3 === null || bt3(ue3, J4, gn3, false);
+          }
+          function hl3(e4, n4, t4) {
+            var o4 = G4;
+            G4 |= 2;
+            var r4 = Jc3(), i4 = Kc2();
+            (ue3 !== e4 || J4 !== n4) && (Ai3 = null, co3(e4, n4)), n4 = false;
+            var s4 = we3;
+            e: do
               try {
-                n4();
-              } catch (r4) {
-                He3(e4, t4, r4);
-              }
-            }
-            var du3 = false;
-            function pc3(e4, t4) {
-              for (ht2(e4.containerInfo), M5 = t4; M5 !== null; ) if (e4 = M5, t4 = e4.child, (e4.subtreeFlags & 1028) !== 0 && t4 !== null) t4.return = e4, M5 = t4;
-              else for (; M5 !== null; ) {
-                e4 = M5;
-                try {
-                  var n4 = e4.alternate;
-                  if ((e4.flags & 1024) !== 0) switch (e4.tag) {
-                    case 0:
-                    case 11:
-                    case 15:
-                      break;
-                    case 1:
-                      if (n4 !== null) {
-                        var r4 = n4.memoizedProps, l4 = n4.memoizedState, i4 = e4.stateNode, a4 = i4.getSnapshotBeforeUpdate(e4.elementType === e4.type ? r4 : nt2(e4.type, r4), l4);
-                        i4.__reactInternalSnapshotBeforeUpdate = a4;
-                      }
-                      break;
+                if (ae3 !== 0 && q4 !== null) {
+                  var d4 = q4, v5 = hn3;
+                  switch (ae3) {
+                    case 8:
+                      ml3(), s4 = 6;
+                      break e;
                     case 3:
-                      et2 && ya3(e4.stateNode.containerInfo);
-                      break;
-                    case 5:
+                    case 2:
+                    case 9:
                     case 6:
-                    case 4:
-                    case 17:
+                      Be3.current === null && (n4 = true);
+                      var w4 = ae3;
+                      if (ae3 = 0, hn3 = null, fo3(e4, d4, v5, w4), t4 && Co3) {
+                        s4 = 0;
+                        break e;
+                      }
                       break;
                     default:
-                      throw Error(m4(163));
+                      w4 = ae3, ae3 = 0, hn3 = null, fo3(e4, d4, v5, w4);
                   }
-                } catch (f4) {
-                  He3(e4, e4.return, f4);
                 }
-                if (t4 = e4.sibling, t4 !== null) {
-                  t4.return = e4.return, M5 = t4;
-                  break;
+                Pp3(), s4 = we3;
+                break;
+              } catch (_4) {
+                Gc3(e4, _4);
+              }
+            while (true);
+            return n4 && e4.shellSuspendCounter++, nt2 = Bt3 = null, G4 = o4, O4.H = r4, O4.A = i4, q4 === null && (ue3 = null, J4 = 0, Br3()), s4;
+          }
+          function Pp3() {
+            for (; q4 !== null; ) Xc3(q4);
+          }
+          function Cp3(e4, n4) {
+            var t4 = G4;
+            G4 |= 2;
+            var o4 = Jc3(), r4 = Kc2();
+            ue3 !== e4 || J4 !== n4 ? (Ai3 = null, gr3 = en3() + 500, co3(e4, n4)) : Co3 = E4(e4, n4);
+            e: do
+              try {
+                if (ae3 !== 0 && q4 !== null) {
+                  n4 = q4;
+                  var i4 = hn3;
+                  n: switch (ae3) {
+                    case 1:
+                      ae3 = 0, hn3 = null, fo3(e4, n4, i4, 1);
+                      break;
+                    case 2:
+                    case 9:
+                      if (ns3(i4)) {
+                        ae3 = 0, hn3 = null, Zc3(n4);
+                        break;
+                      }
+                      n4 = function() {
+                        ae3 !== 2 && ae3 !== 9 || ue3 !== e4 || (ae3 = 7), In3(e4);
+                      }, i4.then(n4, n4);
+                      break e;
+                    case 3:
+                      ae3 = 7;
+                      break e;
+                    case 4:
+                      ae3 = 5;
+                      break e;
+                    case 7:
+                      ns3(i4) ? (ae3 = 0, hn3 = null, Zc3(n4)) : (ae3 = 0, hn3 = null, fo3(e4, n4, i4, 7));
+                      break;
+                    case 5:
+                      var s4 = null;
+                      switch (q4.tag) {
+                        case 26:
+                          s4 = q4.memoizedState;
+                        case 5:
+                        case 27:
+                          var d4 = q4, v5 = d4.type, w4 = d4.pendingProps;
+                          if (s4 ? jf2(s4) : yf2(d4.stateNode, v5, w4)) {
+                            ae3 = 0, hn3 = null;
+                            var _4 = d4.sibling;
+                            if (_4 !== null) q4 = _4;
+                            else {
+                              var C4 = d4.return;
+                              C4 !== null ? (q4 = C4, fi3(C4)) : q4 = null;
+                            }
+                            break n;
+                          }
+                      }
+                      ae3 = 0, hn3 = null, fo3(e4, n4, i4, 5);
+                      break;
+                    case 6:
+                      ae3 = 0, hn3 = null, fo3(e4, n4, i4, 6);
+                      break;
+                    case 8:
+                      ml3(), we3 = 6;
+                      break e;
+                    default:
+                      throw Error(c4(462));
+                  }
                 }
-                M5 = e4.return;
+                xp3();
+                break;
+              } catch (R4) {
+                Gc3(e4, R4);
               }
-              return n4 = du3, du3 = false, n4;
+            while (true);
+            return nt2 = Bt3 = null, O4.H = o4, O4.A = r4, G4 = t4, q4 !== null ? 0 : (ue3 = null, J4 = 0, Br3(), we3);
+          }
+          function xp3() {
+            for (; q4 !== null && !Hh3(); ) Xc3(q4);
+          }
+          function Xc3(e4) {
+            var n4 = cc3(e4.alternate, e4, ot2);
+            e4.memoizedProps = e4.pendingProps, n4 === null ? fi3(e4) : q4 = n4;
+          }
+          function Zc3(e4) {
+            var n4 = e4, t4 = n4.alternate;
+            switch (n4.tag) {
+              case 15:
+              case 0:
+                n4 = oc3(t4, n4, n4.pendingProps, n4.type, void 0, J4);
+                break;
+              case 11:
+                n4 = oc3(t4, n4, n4.pendingProps, n4.type.render, n4.ref, J4);
+                break;
+              case 5:
+                Ta3(n4);
+                var o4 = n4;
+                Me2 && o4 === Le2 && (V4 ? (Ir3(o4), o4.tag === 5 && o4.stateNode != null && (fe3 = o4.stateNode)) : (Ir3(o4), V4 = true));
+              default:
+                hc3(t4, n4), n4 = q4 = rf3(n4, ot2), n4 = cc3(t4, n4, ot2);
             }
-            function Qt3(e4, t4, n4) {
-              var r4 = t4.updateQueue;
-              if (r4 = r4 !== null ? r4.lastEffect : null, r4 !== null) {
-                var l4 = r4 = r4.next;
-                do {
-                  if ((l4.tag & e4) === e4) {
-                    var i4 = l4.destroy;
-                    l4.destroy = void 0, i4 !== void 0 && Jl3(t4, n4, i4);
-                  }
-                  l4 = l4.next;
-                } while (l4 !== r4);
+            e4.memoizedProps = e4.pendingProps, n4 === null ? fi3(e4) : q4 = n4;
+          }
+          function fo3(e4, n4, t4, o4) {
+            nt2 = Bt3 = null, Ta3(n4), _o3 = null, fr3 = 0;
+            var r4 = n4.return;
+            try {
+              if (yp3(e4, r4, n4, t4, J4)) {
+                we3 = 1, Xr3(e4, an3(t4, e4.current)), q4 = null;
+                return;
               }
+            } catch (i4) {
+              if (r4 !== null) throw q4 = r4, i4;
+              we3 = 1, Xr3(e4, an3(t4, e4.current)), q4 = null;
+              return;
             }
-            function Qn3(e4, t4) {
-              if (t4 = t4.updateQueue, t4 = t4 !== null ? t4.lastEffect : null, t4 !== null) {
-                var n4 = t4 = t4.next;
-                do {
-                  if ((n4.tag & e4) === e4) {
-                    var r4 = n4.create;
-                    n4.destroy = r4();
-                  }
-                  n4 = n4.next;
-                } while (n4 !== t4);
+            n4.flags & 32768 ? (V4 || o4 === 1 ? e4 = true : Co3 || (J4 & 536870912) !== 0 ? e4 = false : (Tt2 = e4 = true, (o4 === 2 || o4 === 9 || o4 === 3 || o4 === 6) && (o4 = Be3.current, o4 !== null && o4.tag === 13 && (o4.flags |= 16384))), Yc2(n4, e4)) : fi3(n4);
+          }
+          function fi3(e4) {
+            var n4 = e4;
+            do {
+              if ((n4.flags & 32768) !== 0) {
+                Yc2(n4, Tt2);
+                return;
               }
-            }
-            function Zl3(e4) {
-              var t4 = e4.ref;
+              e4 = n4.return;
+              var t4 = zp3(n4.alternate, n4, ot2);
               if (t4 !== null) {
-                var n4 = e4.stateNode;
-                e4.tag === 5 ? e4 = vt3(n4) : e4 = n4, typeof t4 == "function" ? t4(e4) : t4.current = e4;
+                q4 = t4;
+                return;
+              }
+              if (n4 = n4.sibling, n4 !== null) {
+                q4 = n4;
+                return;
+              }
+              q4 = n4 = e4;
+            } while (n4 !== null);
+            we3 === 0 && (we3 = 5);
+          }
+          function Yc2(e4, n4) {
+            do {
+              var t4 = Tp3(e4.alternate, e4);
+              if (t4 !== null) {
+                t4.flags &= 32767, q4 = t4;
+                return;
+              }
+              if (t4 = e4.return, t4 !== null && (t4.flags |= 32768, t4.subtreeFlags = 0, t4.deletions = null), !n4 && (e4 = e4.sibling, e4 !== null)) {
+                q4 = e4;
+                return;
+              }
+              q4 = e4 = t4;
+            } while (e4 !== null);
+            we3 = 6, q4 = null;
+          }
+          function ef3(e4, n4, t4, o4, r4, i4, s4, d4, v5, w4, _4, C4) {
+            e4.cancelPendingCommit = null;
+            do
+              tr3();
+            while (ge3 !== 0);
+            if ((G4 & 6) !== 0) throw Error(c4(327));
+            if (n4 !== null) {
+              if (n4 === e4.current) throw Error(c4(177));
+              e4 === ue3 && (q4 = ue3 = null, J4 = 0), Kt3 = n4, xn3 = e4, Un3 = t4, lu3 = r4, Xf2 = o4, Rp3(e4, n4, t4, s4, d4, v5, C4);
+            }
+          }
+          function Rp3(e4, n4, t4, o4, r4, i4, s4) {
+            var d4 = n4.lanes | n4.childLanes;
+            if (au3 = d4, d4 |= Kl3, ke3(e4, t4, d4, o4, r4, i4), Io3 = null, (t4 & 335544064) === t4 ? (Lo2 = sp3(e4), o4 = 10262) : (Lo2 = null, o4 = 10256), (n4.subtreeFlags & o4) !== 0 || (n4.flags & o4) !== 0 ? (e4.callbackNode = null, e4.callbackPriority = 0, jp3(Wl3, function() {
+              return yl3(), null;
+            })) : (e4.callbackNode = null, e4.callbackPriority = 0), Ii3 = false, o4 = (n4.flags & 13878) !== 0, (n4.subtreeFlags & 13878) !== 0 || o4) {
+              o4 = O4.T, O4.T = null, r4 = Yn3(), Ie3(2), i4 = G4, G4 |= 4;
+              try {
+                _p3(e4, n4, t4);
+              } finally {
+                G4 = i4, Ie3(r4), O4.T = o4;
               }
             }
-            function pu3(e4, t4, n4) {
-              if (it3 && typeof it3.onCommitFiberUnmount == "function") try {
-                it3.onCommitFiberUnmount(ur3, t4);
+            ge3 = 1, Ii3 ? Ro3 = Am3(s4, e4.containerInfo, Lo2, gl3, bl3, Lp3, vl3, yl3, Ip3, null, null) : (gl3(), bl3(), vl3());
+          }
+          function Ip3(e4) {
+            if (ge3 !== 0) {
+              var n4 = xn3.onRecoverableError;
+              n4(e4, { componentStack: null });
+            }
+          }
+          function Lp3() {
+            ge3 === 3 && (ge3 = 0, Oc3(Kt3, xn3), ge3 = 4);
+          }
+          function gl3() {
+            if (ge3 === 1) {
+              ge3 = 0;
+              var e4 = xn3, n4 = Kt3, t4 = Un3, o4 = (n4.flags & 13878) !== 0;
+              if ((n4.subtreeFlags & 13878) !== 0 || o4) {
+                o4 = O4.T, O4.T = null;
+                var r4 = Yn3();
+                Ie3(2);
+                var i4 = G4;
+                G4 |= 4;
+                try {
+                  pr3 = Li3 = false, Hc3(n4, e4, t4), Xp3(e4.containerInfo);
+                } finally {
+                  G4 = i4, Ie3(r4), O4.T = o4;
+                }
+              }
+              e4.current = n4, ge3 = 2;
+            }
+          }
+          function bl3() {
+            if (ge3 === 2) {
+              ge3 = 0;
+              var e4 = xn3, n4 = Kt3, t4 = (n4.flags & 8772) !== 0;
+              if ((n4.subtreeFlags & 8772) !== 0 || t4) {
+                t4 = O4.T, O4.T = null;
+                var o4 = Yn3();
+                Ie3(2);
+                var r4 = G4;
+                G4 |= 4;
+                try {
+                  Cc3(e4, n4.alternate, n4);
+                } finally {
+                  G4 = r4, Ie3(o4), O4.T = t4;
+                }
+              }
+              ge3 = 3;
+            }
+          }
+          function vl3() {
+            if (ge3 === 4 || ge3 === 3) {
+              ge3 = 0;
+              var e4 = Ro3;
+              Ro3 = null, Fh3();
+              var n4 = xn3, t4 = Kt3, o4 = Un3, r4 = Xf2, i4 = (o4 & 335544064) === o4 ? 10262 : 10256;
+              if ((t4.subtreeFlags & i4) !== 0 || (t4.flags & i4) !== 0 ? ge3 = 5 : (ge3 = 0, Kt3 = xn3 = null, nf3(n4, n4.pendingLanes)), i4 = n4.pendingLanes, i4 === 0 && (Et2 = null), Ee3(o4), t4 = t4.stateNode, dn3 && typeof dn3.onCommitFiberRoot == "function") try {
+                dn3.onCommitFiberRoot(ar3, t4, void 0, (t4.current.flags & 128) === 128);
               } catch {
               }
-              switch (t4.tag) {
-                case 0:
-                case 11:
-                case 14:
-                case 15:
-                  if (e4 = t4.updateQueue, e4 !== null && (e4 = e4.lastEffect, e4 !== null)) {
-                    var r4 = e4 = e4.next;
-                    do {
-                      var l4 = r4, i4 = l4.destroy;
-                      l4 = l4.tag, i4 !== void 0 && ((l4 & 2) !== 0 || (l4 & 4) !== 0) && Jl3(t4, n4, i4), r4 = r4.next;
-                    } while (r4 !== e4);
-                  }
-                  break;
-                case 1:
-                  if (Lr3(t4, n4), e4 = t4.stateNode, typeof e4.componentWillUnmount == "function") try {
-                    e4.props = t4.memoizedProps, e4.state = t4.memoizedState, e4.componentWillUnmount();
-                  } catch (a4) {
-                    He3(t4, n4, a4);
-                  }
-                  break;
-                case 5:
-                  Lr3(t4, n4);
-                  break;
-                case 4:
-                  et2 ? Su3(e4, t4, n4) : tr3 && tr3 && (t4 = t4.stateNode.containerInfo, n4 = $i3(t4), eo3(t4, n4));
-              }
-            }
-            function mu3(e4, t4, n4) {
-              for (var r4 = t4; ; ) if (pu3(e4, r4, n4), r4.child === null || et2 && r4.tag === 4) {
-                if (r4 === t4) break;
-                for (; r4.sibling === null; ) {
-                  if (r4.return === null || r4.return === t4) return;
-                  r4 = r4.return;
-                }
-                r4.sibling.return = r4.return, r4 = r4.sibling;
-              } else r4.child.return = r4, r4 = r4.child;
-            }
-            function vu3(e4) {
-              var t4 = e4.alternate;
-              t4 !== null && (e4.alternate = null, vu3(t4)), e4.child = null, e4.deletions = null, e4.sibling = null, e4.tag === 5 && (t4 = e4.stateNode, t4 !== null && Zs3(t4)), e4.stateNode = null, e4.return = null, e4.dependencies = null, e4.memoizedProps = null, e4.memoizedState = null, e4.pendingProps = null, e4.stateNode = null, e4.updateQueue = null;
-            }
-            function hu3(e4) {
-              return e4.tag === 5 || e4.tag === 3 || e4.tag === 4;
-            }
-            function gu3(e4) {
-              e: for (; ; ) {
-                for (; e4.sibling === null; ) {
-                  if (e4.return === null || hu3(e4.return)) return null;
-                  e4 = e4.return;
-                }
-                for (e4.sibling.return = e4.return, e4 = e4.sibling; e4.tag !== 5 && e4.tag !== 6 && e4.tag !== 18; ) {
-                  if (e4.flags & 2 || e4.child === null || e4.tag === 4) continue e;
-                  e4.child.return = e4, e4 = e4.child;
-                }
-                if (!(e4.flags & 2)) return e4.stateNode;
-              }
-            }
-            function yu3(e4) {
-              if (et2) {
-                e: {
-                  for (var t4 = e4.return; t4 !== null; ) {
-                    if (hu3(t4)) break e;
-                    t4 = t4.return;
-                  }
-                  throw Error(m4(160));
-                }
-                var n4 = t4;
-                switch (n4.tag) {
-                  case 5:
-                    t4 = n4.stateNode, n4.flags & 32 && (qi3(t4), n4.flags &= -33), n4 = gu3(e4), $l3(e4, n4, t4);
-                    break;
-                  case 3:
-                  case 4:
-                    t4 = n4.stateNode.containerInfo, n4 = gu3(e4), ql3(e4, n4, t4);
-                    break;
-                  default:
-                    throw Error(m4(161));
-                }
-              }
-            }
-            function ql3(e4, t4, n4) {
-              var r4 = e4.tag;
-              if (r4 === 5 || r4 === 6) e4 = e4.stateNode, t4 ? fa3(n4, e4, t4) : oa3(n4, e4);
-              else if (r4 !== 4 && (e4 = e4.child, e4 !== null)) for (ql3(e4, t4, n4), e4 = e4.sibling; e4 !== null; ) ql3(e4, t4, n4), e4 = e4.sibling;
-            }
-            function $l3(e4, t4, n4) {
-              var r4 = e4.tag;
-              if (r4 === 5 || r4 === 6) e4 = e4.stateNode, t4 ? ca3(n4, e4, t4) : ia3(n4, e4);
-              else if (r4 !== 4 && (e4 = e4.child, e4 !== null)) for ($l3(e4, t4, n4), e4 = e4.sibling; e4 !== null; ) $l3(e4, t4, n4), e4 = e4.sibling;
-            }
-            function Su3(e4, t4, n4) {
-              for (var r4 = t4, l4 = false, i4, a4; ; ) {
-                if (!l4) {
-                  l4 = r4.return;
-                  e: for (; ; ) {
-                    if (l4 === null) throw Error(m4(160));
-                    switch (i4 = l4.stateNode, l4.tag) {
-                      case 5:
-                        a4 = false;
-                        break e;
-                      case 3:
-                        i4 = i4.containerInfo, a4 = true;
-                        break e;
-                      case 4:
-                        i4 = i4.containerInfo, a4 = true;
-                        break e;
-                    }
-                    l4 = l4.return;
-                  }
-                  l4 = true;
-                }
-                if (r4.tag === 5 || r4.tag === 6) mu3(e4, r4, n4), a4 ? pa3(i4, r4.stateNode) : da3(i4, r4.stateNode);
-                else if (r4.tag === 18) a4 ? Oa3(i4, r4.stateNode) : Ia3(i4, r4.stateNode);
-                else if (r4.tag === 4) {
-                  if (r4.child !== null) {
-                    i4 = r4.stateNode.containerInfo, a4 = true, r4.child.return = r4, r4 = r4.child;
-                    continue;
-                  }
-                } else if (pu3(e4, r4, n4), r4.child !== null) {
-                  r4.child.return = r4, r4 = r4.child;
-                  continue;
-                }
-                if (r4 === t4) break;
-                for (; r4.sibling === null; ) {
-                  if (r4.return === null || r4.return === t4) return;
-                  r4 = r4.return, r4.tag === 4 && (l4 = false);
-                }
-                r4.sibling.return = r4.return, r4 = r4.sibling;
-              }
-            }
-            function bl3(e4, t4) {
-              if (et2) {
-                switch (t4.tag) {
-                  case 0:
-                  case 11:
-                  case 14:
-                  case 15:
-                    Qt3(3, t4, t4.return), Qn3(3, t4), Qt3(5, t4, t4.return);
-                    return;
-                  case 1:
-                    return;
-                  case 5:
-                    var n4 = t4.stateNode;
-                    if (n4 != null) {
-                      var r4 = t4.memoizedProps;
-                      e4 = e4 !== null ? e4.memoizedProps : r4;
-                      var l4 = t4.type, i4 = t4.updateQueue;
-                      t4.updateQueue = null, i4 !== null && aa3(n4, i4, l4, e4, r4, t4);
-                    }
-                    return;
-                  case 6:
-                    if (t4.stateNode === null) throw Error(m4(162));
-                    n4 = t4.memoizedProps, ua3(t4.stateNode, e4 !== null ? e4.memoizedProps : n4, n4);
-                    return;
-                  case 3:
-                    je3 && e4 !== null && e4.memoizedState.isDehydrated && lo3(t4.stateNode.containerInfo);
-                    return;
-                  case 12:
-                    return;
-                  case 13:
-                    Ir3(t4);
-                    return;
-                  case 19:
-                    Ir3(t4);
-                    return;
-                  case 17:
-                    return;
-                }
-                throw Error(m4(163));
-              }
-              switch (t4.tag) {
-                case 0:
-                case 11:
-                case 14:
-                case 15:
-                  Qt3(3, t4, t4.return), Qn3(3, t4), Qt3(5, t4, t4.return);
-                  return;
-                case 12:
-                  return;
-                case 13:
-                  Ir3(t4);
-                  return;
-                case 19:
-                  Ir3(t4);
-                  return;
-                case 3:
-                  je3 && e4 !== null && e4.memoizedState.isDehydrated && lo3(t4.stateNode.containerInfo);
-                  break;
-                case 22:
-                case 23:
-                  return;
-              }
-              e: if (tr3) {
-                switch (t4.tag) {
-                  case 1:
-                  case 5:
-                  case 6:
-                    break e;
-                  case 3:
-                  case 4:
-                    t4 = t4.stateNode, eo3(t4.containerInfo, t4.pendingChildren);
-                    break e;
-                }
-                throw Error(m4(163));
-              }
-            }
-            function Ir3(e4) {
-              var t4 = e4.updateQueue;
-              if (t4 !== null) {
-                e4.updateQueue = null;
-                var n4 = e4.stateNode;
-                n4 === null && (n4 = e4.stateNode = new dc3()), t4.forEach(function(r4) {
-                  var l4 = xc3.bind(null, e4, r4);
-                  n4.has(r4) || (n4.add(r4), r4.then(l4, l4));
-                });
-              }
-            }
-            function mc3(e4, t4) {
-              for (M5 = t4; M5 !== null; ) {
-                t4 = M5;
-                var n4 = t4.deletions;
-                if (n4 !== null) for (var r4 = 0; r4 < n4.length; r4++) {
-                  var l4 = n4[r4];
-                  try {
-                    var i4 = e4;
-                    et2 ? Su3(i4, l4, t4) : mu3(i4, l4, t4);
-                    var a4 = l4.alternate;
-                    a4 !== null && (a4.return = null), l4.return = null;
-                  } catch (D4) {
-                    He3(l4, t4, D4);
-                  }
-                }
-                if (n4 = t4.child, (t4.subtreeFlags & 12854) !== 0 && n4 !== null) n4.return = t4, M5 = n4;
-                else for (; M5 !== null; ) {
-                  t4 = M5;
-                  try {
-                    var f4 = t4.flags;
-                    if (f4 & 32 && et2 && qi3(t4.stateNode), f4 & 512) {
-                      var S4 = t4.alternate;
-                      if (S4 !== null) {
-                        var N4 = S4.ref;
-                        N4 !== null && (typeof N4 == "function" ? N4(null) : N4.current = null);
-                      }
-                    }
-                    if (f4 & 8192) switch (t4.tag) {
-                      case 13:
-                        if (t4.memoizedState !== null) {
-                          var O4 = t4.alternate;
-                          (O4 === null || O4.memoizedState === null) && (oi3 = Se3());
-                        }
-                        break;
-                      case 22:
-                        var B4 = t4.memoizedState !== null, U4 = t4.alternate, te2 = U4 !== null && U4.memoizedState !== null;
-                        if (n4 = t4, et2) {
-                          e: if (r4 = n4, l4 = B4, i4 = null, et2) for (var H4 = r4; ; ) {
-                            if (H4.tag === 5) {
-                              if (i4 === null) {
-                                i4 = H4;
-                                var Ce3 = H4.stateNode;
-                                l4 ? ma3(Ce3) : ha3(H4.stateNode, H4.memoizedProps);
-                              }
-                            } else if (H4.tag === 6) {
-                              if (i4 === null) {
-                                var qe3 = H4.stateNode;
-                                l4 ? va3(qe3) : ga3(qe3, H4.memoizedProps);
-                              }
-                            } else if ((H4.tag !== 22 && H4.tag !== 23 || H4.memoizedState === null || H4 === r4) && H4.child !== null) {
-                              H4.child.return = H4, H4 = H4.child;
-                              continue;
-                            }
-                            if (H4 === r4) break;
-                            for (; H4.sibling === null; ) {
-                              if (H4.return === null || H4.return === r4) break e;
-                              i4 === H4 && (i4 = null), H4 = H4.return;
-                            }
-                            i4 === H4 && (i4 = null), H4.sibling.return = H4.return, H4 = H4.sibling;
-                          }
-                        }
-                        if (B4 && !te2 && (n4.mode & 1) !== 0) {
-                          M5 = n4;
-                          for (var g4 = n4.child; g4 !== null; ) {
-                            for (n4 = M5 = g4; M5 !== null; ) {
-                              r4 = M5;
-                              var p4 = r4.child;
-                              switch (r4.tag) {
-                                case 0:
-                                case 11:
-                                case 14:
-                                case 15:
-                                  Qt3(4, r4, r4.return);
-                                  break;
-                                case 1:
-                                  Lr3(r4, r4.return);
-                                  var y4 = r4.stateNode;
-                                  if (typeof y4.componentWillUnmount == "function") {
-                                    var I4 = r4.return;
-                                    try {
-                                      y4.props = r4.memoizedProps, y4.state = r4.memoizedState, y4.componentWillUnmount();
-                                    } catch (D4) {
-                                      He3(r4, I4, D4);
-                                    }
-                                  }
-                                  break;
-                                case 5:
-                                  Lr3(r4, r4.return);
-                                  break;
-                                case 22:
-                                  if (r4.memoizedState !== null) {
-                                    _u3(n4);
-                                    continue;
-                                  }
-                              }
-                              p4 !== null ? (p4.return = r4, M5 = p4) : _u3(n4);
-                            }
-                            g4 = g4.sibling;
-                          }
-                        }
-                    }
-                    switch (f4 & 4102) {
-                      case 2:
-                        yu3(t4), t4.flags &= -3;
-                        break;
-                      case 6:
-                        yu3(t4), t4.flags &= -3, bl3(t4.alternate, t4);
-                        break;
-                      case 4096:
-                        t4.flags &= -4097;
-                        break;
-                      case 4100:
-                        t4.flags &= -4097, bl3(t4.alternate, t4);
-                        break;
-                      case 4:
-                        bl3(t4.alternate, t4);
-                    }
-                  } catch (D4) {
-                    He3(t4, t4.return, D4);
-                  }
-                  if (n4 = t4.sibling, n4 !== null) {
-                    n4.return = t4.return, M5 = n4;
-                    break;
-                  }
-                  M5 = t4.return;
-                }
-              }
-            }
-            function vc3(e4, t4, n4) {
-              M5 = e4, wu3(e4, t4, n4);
-            }
-            function wu3(e4, t4, n4) {
-              for (var r4 = (e4.mode & 1) !== 0; M5 !== null; ) {
-                var l4 = M5, i4 = l4.child;
-                if (l4.tag === 22 && r4) {
-                  var a4 = l4.memoizedState !== null || Mr3;
-                  if (!a4) {
-                    var f4 = l4.alternate, S4 = f4 !== null && f4.memoizedState !== null || Bt3;
-                    f4 = Mr3;
-                    var N4 = Bt3;
-                    if (Mr3 = a4, (Bt3 = S4) && !N4) for (M5 = l4; M5 !== null; ) a4 = M5, S4 = a4.child, a4.tag === 22 && a4.memoizedState !== null ? xu3(l4) : S4 !== null ? (S4.return = a4, M5 = S4) : xu3(l4);
-                    for (; i4 !== null; ) M5 = i4, wu3(i4, t4, n4), i4 = i4.sibling;
-                    M5 = l4, Mr3 = f4, Bt3 = N4;
-                  }
-                  Eu3(e4, t4, n4);
-                } else (l4.subtreeFlags & 8772) !== 0 && i4 !== null ? (i4.return = l4, M5 = i4) : Eu3(e4, t4, n4);
-              }
-            }
-            function Eu3(e4) {
-              for (; M5 !== null; ) {
-                var t4 = M5;
-                if ((t4.flags & 8772) !== 0) {
-                  var n4 = t4.alternate;
-                  try {
-                    if ((t4.flags & 8772) !== 0) switch (t4.tag) {
-                      case 0:
-                      case 11:
-                      case 15:
-                        Bt3 || Qn3(5, t4);
-                        break;
-                      case 1:
-                        var r4 = t4.stateNode;
-                        if (t4.flags & 4 && !Bt3) if (n4 === null) r4.componentDidMount();
-                        else {
-                          var l4 = t4.elementType === t4.type ? n4.memoizedProps : nt2(t4.type, n4.memoizedProps);
-                          r4.componentDidUpdate(l4, n4.memoizedState, r4.__reactInternalSnapshotBeforeUpdate);
-                        }
-                        var i4 = t4.updateQueue;
-                        i4 !== null && vo3(t4, i4, r4);
-                        break;
-                      case 3:
-                        var a4 = t4.updateQueue;
-                        if (a4 !== null) {
-                          if (n4 = null, t4.child !== null) switch (t4.child.tag) {
-                            case 5:
-                              n4 = vt3(t4.child.stateNode);
-                              break;
-                            case 1:
-                              n4 = t4.child.stateNode;
-                          }
-                          vo3(t4, a4, n4);
-                        }
-                        break;
-                      case 5:
-                        var f4 = t4.stateNode;
-                        n4 === null && t4.flags & 4 && sa3(f4, t4.type, t4.memoizedProps, t4);
-                        break;
-                      case 6:
-                        break;
-                      case 4:
-                        break;
-                      case 12:
-                        break;
-                      case 13:
-                        if (je3 && t4.memoizedState === null) {
-                          var S4 = t4.alternate;
-                          if (S4 !== null) {
-                            var N4 = S4.memoizedState;
-                            if (N4 !== null) {
-                              var O4 = N4.dehydrated;
-                              O4 !== null && La3(O4);
-                            }
-                          }
-                        }
-                        break;
-                      case 19:
-                      case 17:
-                      case 21:
-                      case 22:
-                      case 23:
-                        break;
-                      default:
-                        throw Error(m4(163));
-                    }
-                    Bt3 || t4.flags & 512 && Zl3(t4);
-                  } catch (B4) {
-                    He3(t4, t4.return, B4);
-                  }
-                }
-                if (t4 === e4) {
-                  M5 = null;
-                  break;
-                }
-                if (n4 = t4.sibling, n4 !== null) {
-                  n4.return = t4.return, M5 = n4;
-                  break;
-                }
-                M5 = t4.return;
-              }
-            }
-            function _u3(e4) {
-              for (; M5 !== null; ) {
-                var t4 = M5;
-                if (t4 === e4) {
-                  M5 = null;
-                  break;
-                }
-                var n4 = t4.sibling;
-                if (n4 !== null) {
-                  n4.return = t4.return, M5 = n4;
-                  break;
-                }
-                M5 = t4.return;
-              }
-            }
-            function xu3(e4) {
-              for (; M5 !== null; ) {
-                var t4 = M5;
+              if (r4 !== null) {
+                t4 = O4.T, i4 = Yn3(), Ie3(2), O4.T = null;
                 try {
-                  switch (t4.tag) {
-                    case 0:
-                    case 11:
-                    case 15:
-                      var n4 = t4.return;
-                      try {
-                        Qn3(4, t4);
-                      } catch (S4) {
-                        He3(t4, n4, S4);
-                      }
-                      break;
-                    case 1:
-                      var r4 = t4.stateNode;
-                      if (typeof r4.componentDidMount == "function") {
-                        var l4 = t4.return;
-                        try {
-                          r4.componentDidMount();
-                        } catch (S4) {
-                          He3(t4, l4, S4);
-                        }
-                      }
-                      var i4 = t4.return;
-                      try {
-                        Zl3(t4);
-                      } catch (S4) {
-                        He3(t4, i4, S4);
-                      }
-                      break;
-                    case 5:
-                      var a4 = t4.return;
-                      try {
-                        Zl3(t4);
-                      } catch (S4) {
-                        He3(t4, a4, S4);
-                      }
+                  for (var s4 = n4.onRecoverableError, d4 = 0; d4 < r4.length; d4++) {
+                    var v5 = r4[d4];
+                    s4(v5.value, { componentStack: v5.stack });
                   }
-                } catch (S4) {
-                  He3(t4, t4.return, S4);
-                }
-                if (t4 === e4) {
-                  M5 = null;
-                  break;
-                }
-                var f4 = t4.sibling;
-                if (f4 !== null) {
-                  f4.return = t4.return, M5 = f4;
-                  break;
-                }
-                M5 = t4.return;
-              }
-            }
-            var Or3 = 0, Fr3 = 1, Dr3 = 2, Hr3 = 3, jr3 = 4;
-            if (typeof Symbol == "function" && Symbol.for) {
-              var Wn3 = Symbol.for;
-              Or3 = Wn3("selector.component"), Fr3 = Wn3("selector.has_pseudo_class"), Dr3 = Wn3("selector.role"), Hr3 = Wn3("selector.test_id"), jr3 = Wn3("selector.text");
-            }
-            function ei3(e4) {
-              var t4 = Ys3(e4);
-              if (t4 != null) {
-                if (typeof t4.memoizedProps["data-testname"] != "string") throw Error(m4(364));
-                return t4;
-              }
-              if (e4 = bs3(e4), e4 === null) throw Error(m4(362));
-              return e4.stateNode.current;
-            }
-            function ti3(e4, t4) {
-              switch (t4.$$typeof) {
-                case Or3:
-                  if (e4.type === t4.value) return true;
-                  break;
-                case Fr3:
-                  e: {
-                    t4 = t4.value, e4 = [e4, 0];
-                    for (var n4 = 0; n4 < e4.length; ) {
-                      var r4 = e4[n4++], l4 = e4[n4++], i4 = t4[l4];
-                      if (r4.tag !== 5 || !Rn3(r4)) {
-                        for (; i4 != null && ti3(r4, i4); ) l4++, i4 = t4[l4];
-                        if (l4 === t4.length) {
-                          t4 = true;
-                          break e;
-                        } else for (r4 = r4.child; r4 !== null; ) e4.push(r4, l4), r4 = r4.sibling;
-                      }
-                    }
-                    t4 = false;
-                  }
-                  return t4;
-                case Dr3:
-                  if (e4.tag === 5 && na3(e4.stateNode, t4.value)) return true;
-                  break;
-                case jr3:
-                  if ((e4.tag === 5 || e4.tag === 6) && (e4 = ta3(e4), e4 !== null && 0 <= e4.indexOf(t4.value))) return true;
-                  break;
-                case Hr3:
-                  if (e4.tag === 5 && (e4 = e4.memoizedProps["data-testname"], typeof e4 == "string" && e4.toLowerCase() === t4.value.toLowerCase())) return true;
-                  break;
-                default:
-                  throw Error(m4(365));
-              }
-              return false;
-            }
-            function ni3(e4) {
-              switch (e4.$$typeof) {
-                case Or3:
-                  return "<" + ($4(e4.value) || "Unknown") + ">";
-                case Fr3:
-                  return ":has(" + (ni3(e4) || "") + ")";
-                case Dr3:
-                  return '[role="' + e4.value + '"]';
-                case jr3:
-                  return '"' + e4.value + '"';
-                case Hr3:
-                  return '[data-testname="' + e4.value + '"]';
-                default:
-                  throw Error(m4(365));
-              }
-            }
-            function Pu3(e4, t4) {
-              var n4 = [];
-              e4 = [e4, 0];
-              for (var r4 = 0; r4 < e4.length; ) {
-                var l4 = e4[r4++], i4 = e4[r4++], a4 = t4[i4];
-                if (l4.tag !== 5 || !Rn3(l4)) {
-                  for (; a4 != null && ti3(l4, a4); ) i4++, a4 = t4[i4];
-                  if (i4 === t4.length) n4.push(l4);
-                  else for (l4 = l4.child; l4 !== null; ) e4.push(l4, i4), l4 = l4.sibling;
+                } finally {
+                  O4.T = t4, Ie3(i4);
                 }
               }
-              return n4;
+              if (r4 = Io3, s4 = Lo2, Lo2 = null, r4 !== null && (Io3 = null, s4 === null && (s4 = []), e4 !== null)) for (v5 = 0; v5 < r4.length; v5++) t4 = (0, r4[v5])(s4), t4 !== void 0 && Wm3(e4, t4);
+              (Un3 & 3) !== 0 && tr3(), In3(n4), i4 = n4.pendingLanes, (o4 & 261930) !== 0 && (i4 & 42) !== 0 ? n4 === Bi3 ? br3++ : (br3 = 0, Bi3 = n4) : (br3 = 0, Bi3 = null), Me2 && Sh3(), oo3(0, false);
             }
-            function ri3(e4, t4) {
-              if (!Pn3) throw Error(m4(363));
-              e4 = ei3(e4), e4 = Pu3(e4, t4), t4 = [], e4 = Array.from(e4);
-              for (var n4 = 0; n4 < e4.length; ) {
-                var r4 = e4[n4++];
-                if (r4.tag === 5) Rn3(r4) || t4.push(r4.stateNode);
-                else for (r4 = r4.child; r4 !== null; ) e4.push(r4), r4 = r4.sibling;
-              }
-              return t4;
-            }
-            var hc3 = Math.ceil, Ur3 = _4.ReactCurrentDispatcher, li3 = _4.ReactCurrentOwner, me3 = _4.ReactCurrentBatchConfig, Y4 = 0, ve3 = null, he3 = null, xe3 = 0, Qe2 = 0, dn3 = kt3(0), ye3 = 0, Vn3 = null, pn3 = 0, Ar3 = 0, ii3 = 0, Gn3 = null, Fe3 = null, oi3 = 0, ui3 = 1 / 0;
-            function mn3() {
-              ui3 = Se3() + 500;
-            }
-            var Br3 = false, si3 = null, Tt2 = null, Qr3 = false, Mt3 = null, Wr3 = 0, Xn3 = 0, ai3 = null, Vr3 = -1, Gr3 = 0;
-            function Me2() {
-              return (Y4 & 6) !== 0 ? Se3() : Vr3 !== -1 ? Vr3 : Vr3 = Se3();
-            }
-            function Lt3(e4) {
-              return (e4.mode & 1) === 0 ? 1 : (Y4 & 2) !== 0 && xe3 !== 0 ? xe3 & -xe3 : $a3.transition !== null ? (Gr3 === 0 && (e4 = lr3, lr3 <<= 1, (lr3 & 4194240) === 0 && (lr3 = 64), Gr3 = e4), Gr3) : (e4 = J4, e4 !== 0 ? e4 : Js3());
-            }
-            function Je2(e4, t4, n4) {
-              if (50 < Xn3) throw Xn3 = 0, ai3 = null, Error(m4(185));
-              var r4 = Xr3(e4, t4);
-              return r4 === null ? null : (Nn3(r4, t4, n4), ((Y4 & 2) === 0 || r4 !== ve3) && (r4 === ve3 && ((Y4 & 2) === 0 && (Ar3 |= t4), ye3 === 4 && It3(r4, xe3)), De3(r4, n4), t4 === 1 && Y4 === 0 && (e4.mode & 1) === 0 && (mn3(), sr3 && ut3())), r4);
-            }
-            function Xr3(e4, t4) {
-              e4.lanes |= t4;
-              var n4 = e4.alternate;
-              for (n4 !== null && (n4.lanes |= t4), n4 = e4, e4 = e4.return; e4 !== null; ) e4.childLanes |= t4, n4 = e4.alternate, n4 !== null && (n4.childLanes |= t4), n4 = e4, e4 = e4.return;
-              return n4.tag === 3 ? n4.stateNode : null;
-            }
-            function De3(e4, t4) {
-              var n4 = e4.callbackNode;
-              Wa3(e4, t4);
-              var r4 = or3(e4, e4 === ve3 ? xe3 : 0);
-              if (r4 === 0) n4 !== null && ao3(n4), e4.callbackNode = null, e4.callbackPriority = 0;
-              else if (t4 = r4 & -r4, e4.callbackPriority !== t4) {
-                if (n4 != null && ao3(n4), t4 === 1) e4.tag === 0 ? qa3(ku3.bind(null, e4)) : co3(ku3.bind(null, e4)), qs3 ? $s3(function() {
-                  Y4 === 0 && ut3();
-                }) : gl3(yl3, ut3), n4 = null;
-                else {
-                  switch (so3(r4)) {
-                    case 1:
-                      n4 = yl3;
-                      break;
-                    case 4:
-                      n4 = Ya3;
-                      break;
-                    case 16:
-                      n4 = Sl3;
-                      break;
-                    case 536870912:
-                      n4 = Ka3;
-                      break;
-                    default:
-                      n4 = Sl3;
-                  }
-                  n4 = Fu3(n4, Ru3.bind(null, e4));
-                }
-                e4.callbackPriority = t4, e4.callbackNode = n4;
-              }
-            }
-            function Ru3(e4, t4) {
-              if (Vr3 = -1, Gr3 = 0, (Y4 & 6) !== 0) throw Error(m4(327));
-              var n4 = e4.callbackNode;
-              if (Gt2() && e4.callbackNode !== n4) return null;
-              var r4 = or3(e4, e4 === ve3 ? xe3 : 0);
-              if (r4 === 0) return null;
-              if ((r4 & 30) !== 0 || (r4 & e4.expiredLanes) !== 0 || t4) t4 = Yr3(e4, r4);
-              else {
-                t4 = r4;
-                var l4 = Y4;
-                Y4 |= 2;
-                var i4 = Nu3();
-                (ve3 !== e4 || xe3 !== t4) && (mn3(), Wt2(e4, t4));
-                do
-                  try {
-                    Sc3();
-                    break;
-                  } catch (f4) {
-                    Cu3(e4, f4);
-                  }
-                while (true);
-                _l3(), Ur3.current = i4, Y4 = l4, he3 !== null ? t4 = 0 : (ve3 = null, xe3 = 0, t4 = ye3);
-              }
-              if (t4 !== 0) {
-                if (t4 === 2 && (l4 = ml3(e4), l4 !== 0 && (r4 = l4, t4 = ci2(e4, l4))), t4 === 1) throw n4 = Vn3, Wt2(e4, 0), It3(e4, r4), De3(e4, Se3()), n4;
-                if (t4 === 6) It3(e4, r4);
-                else {
-                  if (l4 = e4.current.alternate, (r4 & 30) === 0 && !gc3(l4) && (t4 = Yr3(e4, r4), t4 === 2 && (i4 = ml3(e4), i4 !== 0 && (r4 = i4, t4 = ci2(e4, i4))), t4 === 1)) throw n4 = Vn3, Wt2(e4, 0), It3(e4, r4), De3(e4, Se3()), n4;
-                  switch (e4.finishedWork = l4, e4.finishedLanes = r4, t4) {
-                    case 0:
-                    case 1:
-                      throw Error(m4(345));
-                    case 2:
-                      Vt3(e4, Fe3);
-                      break;
-                    case 3:
-                      if (It3(e4, r4), (r4 & 130023424) === r4 && (t4 = oi3 + 500 - Se3(), 10 < t4)) {
-                        if (or3(e4, 0) !== 0) break;
-                        if (l4 = e4.suspendedLanes, (l4 & r4) !== r4) {
-                          Me2(), e4.pingedLanes |= e4.suspendedLanes & l4;
-                          break;
-                        }
-                        e4.timeoutHandle = Zi3(Vt3.bind(null, e4, Fe3), t4);
-                        break;
-                      }
-                      Vt3(e4, Fe3);
-                      break;
-                    case 4:
-                      if (It3(e4, r4), (r4 & 4194240) === r4) break;
-                      for (t4 = e4.eventTimes, l4 = -1; 0 < r4; ) {
-                        var a4 = 31 - tt3(r4);
-                        i4 = 1 << a4, a4 = t4[a4], a4 > l4 && (l4 = a4), r4 &= ~i4;
-                      }
-                      if (r4 = l4, r4 = Se3() - r4, r4 = (120 > r4 ? 120 : 480 > r4 ? 480 : 1080 > r4 ? 1080 : 1920 > r4 ? 1920 : 3e3 > r4 ? 3e3 : 4320 > r4 ? 4320 : 1960 * hc3(r4 / 1960)) - r4, 10 < r4) {
-                        e4.timeoutHandle = Zi3(Vt3.bind(null, e4, Fe3), r4);
-                        break;
-                      }
-                      Vt3(e4, Fe3);
-                      break;
-                    case 5:
-                      Vt3(e4, Fe3);
-                      break;
-                    default:
-                      throw Error(m4(329));
-                  }
-                }
-              }
-              return De3(e4, Se3()), e4.callbackNode === n4 ? Ru3.bind(null, e4) : null;
-            }
-            function ci2(e4, t4) {
-              var n4 = Gn3;
-              return e4.current.memoizedState.isDehydrated && (Wt2(e4, t4).flags |= 256), e4 = Yr3(e4, t4), e4 !== 2 && (t4 = Fe3, Fe3 = n4, t4 !== null && fi3(t4)), e4;
-            }
-            function fi3(e4) {
-              Fe3 === null ? Fe3 = e4 : Fe3.push.apply(Fe3, e4);
-            }
-            function gc3(e4) {
-              for (var t4 = e4; ; ) {
-                if (t4.flags & 16384) {
-                  var n4 = t4.updateQueue;
-                  if (n4 !== null && (n4 = n4.stores, n4 !== null)) for (var r4 = 0; r4 < n4.length; r4++) {
-                    var l4 = n4[r4], i4 = l4.getSnapshot;
-                    l4 = l4.value;
-                    try {
-                      if (!ot2(i4(), l4)) return false;
-                    } catch {
-                      return false;
-                    }
-                  }
-                }
-                if (n4 = t4.child, t4.subtreeFlags & 16384 && n4 !== null) n4.return = t4, t4 = n4;
-                else {
-                  if (t4 === e4) break;
-                  for (; t4.sibling === null; ) {
-                    if (t4.return === null || t4.return === e4) return true;
-                    t4 = t4.return;
-                  }
-                  t4.sibling.return = t4.return, t4 = t4.sibling;
-                }
+          }
+          function nf3(e4, n4) {
+            (e4.pooledCacheLanes &= n4) === 0 && (n4 = e4.pooledCache, n4 != null && (e4.pooledCache = null, Wo3(n4)));
+          }
+          function tr3() {
+            return Ro3 !== null && (Bm3(Ro3), Ro3 = null), gl3(), bl3(), vl3(), yl3();
+          }
+          function yl3() {
+            if (ge3 !== 5) return false;
+            var e4 = xn3, n4 = au3;
+            au3 = 0;
+            var t4 = Ee3(Un3), o4 = 32 > t4 ? 32 : t4;
+            t4 = O4.T;
+            var r4 = Yn3();
+            try {
+              Ie3(o4), O4.T = null, o4 = lu3, lu3 = null;
+              var i4 = xn3, s4 = Un3;
+              if (ge3 = 0, Kt3 = xn3 = null, Un3 = 0, (G4 & 6) !== 0) throw Error(c4(331));
+              var d4 = G4;
+              if (G4 |= 4, Ac3(i4.current), jc3(i4, i4.current, s4, o4), G4 = d4, oo3(0, false), dn3 && typeof dn3.onPostCommitFiberRoot == "function") try {
+                dn3.onPostCommitFiberRoot(ar3, i4);
+              } catch {
               }
               return true;
+            } finally {
+              Ie3(r4), O4.T = t4, nf3(e4, n4);
             }
-            function It3(e4, t4) {
-              for (t4 &= ~ii3, t4 &= ~Ar3, e4.suspendedLanes |= t4, e4.pingedLanes &= ~t4, e4 = e4.expirationTimes; 0 < t4; ) {
-                var n4 = 31 - tt3(t4), r4 = 1 << n4;
-                e4[n4] = -1, t4 &= ~r4;
+          }
+          function tf3(e4, n4, t4) {
+            n4 = an3(t4, n4), n4 = Oa3(e4.stateNode, n4, 2), e4 = ft3(e4, n4, 2), e4 !== null && (se3(e4, 2), In3(e4));
+          }
+          function te2(e4, n4, t4) {
+            if (e4.tag === 3) tf3(e4, e4, t4);
+            else for (; n4 !== null; ) {
+              if (n4.tag === 3) {
+                tf3(n4, e4, t4);
+                break;
+              } else if (n4.tag === 1) {
+                var o4 = n4.stateNode;
+                if (typeof n4.type.getDerivedStateFromError == "function" || typeof o4.componentDidCatch == "function" && (Et2 === null || !Et2.has(o4))) {
+                  e4 = an3(t4, e4), t4 = Js3(2), o4 = ft3(n4, t4, 2), o4 !== null && (Ks3(t4, o4, n4, e4), se3(o4, 2), In3(o4));
+                  break;
+                }
+              }
+              n4 = n4.return;
+            }
+          }
+          function Sl3(e4, n4, t4) {
+            var o4 = e4.pingCache;
+            if (o4 === null) {
+              o4 = e4.pingCache = new qh3();
+              var r4 = /* @__PURE__ */ new Set();
+              o4.set(n4, r4);
+            } else r4 = o4.get(n4), r4 === void 0 && (r4 = /* @__PURE__ */ new Set(), o4.set(n4, r4));
+            r4.has(t4) || (ou3 = true, r4.add(t4), e4 = Hp3.bind(null, e4, n4, t4), n4.then(e4, e4));
+          }
+          function Hp3(e4, n4, t4) {
+            var o4 = e4.pingCache;
+            o4 !== null && o4.delete(n4), e4.pingedLanes |= e4.suspendedLanes & t4, e4.warmLanes &= ~t4, ue3 === e4 && (J4 & t4) === t4 && ((we3 === 4 || we3 === 3 && (J4 & 62914560) === J4 && 300 > en3() - Mi3) && (G4 & 2) === 0 ? co3(e4, 0) : ru3 |= t4, xo3 === J4 && (xo3 = 0)), In3(e4);
+          }
+          function of2(e4, n4) {
+            n4 === 0 && (n4 = X4()), e4 = jt3(e4, n4), e4 !== null && (se3(e4, n4), In3(e4));
+          }
+          function Fp3(e4) {
+            var n4 = e4.memoizedState, t4 = 0;
+            n4 !== null && (t4 = n4.retryLane), of2(e4, t4);
+          }
+          function Op3(e4, n4) {
+            var t4 = 0;
+            switch (e4.tag) {
+              case 31:
+              case 13:
+                var o4 = e4.stateNode, r4 = e4.memoizedState;
+                r4 !== null && (t4 = r4.retryLane);
+                break;
+              case 19:
+                o4 = e4.stateNode;
+                break;
+              case 22:
+                o4 = e4.stateNode._retryCache;
+                break;
+              default:
+                throw Error(c4(314));
+            }
+            o4 !== null && o4.delete(n4), of2(e4, t4);
+          }
+          function jp3(e4, n4) {
+            return wi3(e4, n4);
+          }
+          function Dp3(e4, n4, t4, o4) {
+            this.tag = e4, this.key = t4, this.sibling = this.child = this.return = this.stateNode = this.type = this.elementType = null, this.index = 0, this.refCleanup = this.ref = null, this.pendingProps = n4, this.dependencies = this.memoizedState = this.updateQueue = this.memoizedProps = null, this.mode = o4, this.subtreeFlags = this.flags = 0, this.deletions = null, this.childLanes = this.lanes = 0, this.alternate = null;
+          }
+          function wl3(e4) {
+            return e4 = e4.prototype, !(!e4 || !e4.isReactComponent);
+          }
+          function Xn3(e4, n4) {
+            var t4 = e4.alternate;
+            return t4 === null ? (t4 = u4(e4.tag, n4, e4.key, e4.mode), t4.elementType = e4.elementType, t4.type = e4.type, t4.stateNode = e4.stateNode, t4.alternate = e4, e4.alternate = t4) : (t4.pendingProps = n4, t4.type = e4.type, t4.flags = 0, t4.subtreeFlags = 0, t4.deletions = null), t4.flags = e4.flags & 1206910976, t4.childLanes = e4.childLanes, t4.lanes = e4.lanes, t4.child = e4.child, t4.memoizedProps = e4.memoizedProps, t4.memoizedState = e4.memoizedState, t4.updateQueue = e4.updateQueue, n4 = e4.dependencies, t4.dependencies = n4 === null ? null : { lanes: n4.lanes, firstContext: n4.firstContext }, t4.sibling = e4.sibling, t4.index = e4.index, t4.ref = e4.ref, t4.refCleanup = e4.refCleanup, t4;
+          }
+          function rf3(e4, n4) {
+            e4.flags &= 1206910978;
+            var t4 = e4.alternate;
+            return t4 === null ? (e4.childLanes = 0, e4.lanes = n4, e4.child = null, e4.subtreeFlags = 0, e4.memoizedProps = null, e4.memoizedState = null, e4.updateQueue = null, e4.dependencies = null, e4.stateNode = null) : (e4.childLanes = t4.childLanes, e4.lanes = t4.lanes, e4.child = t4.child, e4.subtreeFlags = 0, e4.deletions = null, e4.memoizedProps = t4.memoizedProps, e4.memoizedState = t4.memoizedState, e4.updateQueue = t4.updateQueue, e4.type = t4.type, n4 = t4.dependencies, e4.dependencies = n4 === null ? null : { lanes: n4.lanes, firstContext: n4.firstContext }), e4;
+          }
+          function di2(e4, n4, t4, o4, r4, i4) {
+            var s4 = 0;
+            if (o4 = e4, typeof o4 == "function") wl3(o4) && (s4 = 1);
+            else if (typeof o4 == "string") s4 = Sn3 && me3 ? If2(e4, t4, Ae3.current) ? 26 : Af2(e4) ? 27 : 5 : Sn3 ? If2(e4, t4, Ae3.current) ? 26 : 5 : me3 && Af2(e4) ? 27 : 5;
+            else e: switch (o4) {
+              case Rl3:
+                return e4 = u4(31, t4, n4, r4), e4.elementType = Rl3, e4.lanes = i4, e4;
+              case mo3:
+                return Mt3(t4.children, r4, i4, n4);
+              case df2:
+                s4 = 8, r4 |= 24;
+                break;
+              case El3:
+                return e4 = u4(12, t4, n4, r4 | 2), e4.elementType = El3, e4.lanes = i4, e4;
+              case Pl3:
+                return e4 = u4(13, t4, n4, r4), e4.elementType = Pl3, e4.lanes = i4, e4;
+              case Cl3:
+                return e4 = u4(19, t4, n4, r4), e4.elementType = Cl3, e4.lanes = i4, e4;
+              case Wp3:
+              case Il3:
+                return e4 = r4 | 32, e4 = u4(30, t4, n4, e4), e4.elementType = Il3, e4.lanes = i4, e4.stateNode = { autoName: null, paired: null, clones: null, ref: null }, e4;
+              default:
+                if (typeof o4 == "object" && o4 !== null) switch (o4.$$typeof) {
+                  case Zn3:
+                    s4 = 10;
+                    break e;
+                  case pf2:
+                    s4 = 9;
+                    break e;
+                  case Nl3:
+                    s4 = 11;
+                    break e;
+                  case xl3:
+                    s4 = 14;
+                    break e;
+                  case vt3:
+                    s4 = 16, o4 = null;
+                    break e;
+                }
+                s4 = 29, t4 = Error(c4(130, e4 === null ? "null" : typeof e4, "")), o4 = null;
+            }
+            return n4 = u4(s4, t4, n4, r4), n4.elementType = e4, n4.type = o4, n4.lanes = i4, n4;
+          }
+          function Mt3(e4, n4, t4, o4) {
+            return e4 = u4(7, e4, o4, n4), e4.lanes = t4, e4;
+          }
+          function kl3(e4, n4, t4) {
+            return e4 = u4(6, e4, null, n4), e4.lanes = t4, e4;
+          }
+          function af2(e4) {
+            var n4 = u4(18, null, null, 0);
+            return n4.stateNode = e4, n4;
+          }
+          function zl3(e4, n4, t4) {
+            return n4 = u4(4, e4.children !== null ? e4.children : [], e4.key, n4), n4.lanes = t4, n4.stateNode = { containerInfo: e4.containerInfo, pendingChildren: null, implementation: e4.implementation }, n4;
+          }
+          function Mp3(e4, n4, t4, o4, r4, i4, s4, d4, v5) {
+            this.tag = 1, this.containerInfo = e4, this.pingCache = this.current = this.pendingChildren = null, this.timeoutHandle = At3, this.callbackNode = this.next = this.pendingContext = this.context = this.cancelPendingCommit = null, this.callbackPriority = 0, this.expirationTimes = Z4(-1), this.entangledLanes = this.shellSuspendCounter = this.errorRecoveryDisabledLanes = this.expiredLanes = this.warmLanes = this.pingedLanes = this.suspendedLanes = this.pendingLanes = 0, this.entanglements = Z4(0), this.hiddenUpdates = Z4(null), this.identifierPrefix = o4, this.onUncaughtError = r4, this.onCaughtError = i4, this.onRecoverableError = s4, this.pooledCache = null, this.pooledCacheLanes = 0, this.formState = v5, this.transitionTypes = null, this.incompleteTransitions = /* @__PURE__ */ new Map();
+          }
+          function lf2(e4, n4, t4, o4, r4, i4, s4, d4, v5, w4, _4, C4) {
+            return e4 = new Mp3(e4, n4, t4, s4, v5, w4, _4, C4, d4), n4 = 1, i4 === true && (n4 |= 24), i4 = u4(3, null, null, n4), e4.current = i4, i4.stateNode = e4, n4 = sa3(), n4.refCount++, e4.pooledCache = n4, n4.refCount++, i4.memoizedState = { element: o4, isDehydrated: t4, cache: n4 }, pa3(i4), e4;
+          }
+          function uf2(e4) {
+            return e4 ? (e4 = vo3, e4) : vo3;
+          }
+          function sf2(e4) {
+            var n4 = e4._reactInternals;
+            if (n4 === void 0) throw typeof e4.render == "function" ? Error(c4(188)) : (e4 = Object.keys(e4).join(","), Error(c4(268, e4)));
+            return e4 = m4(n4), e4 = e4 !== null ? g4(e4) : null, e4 === null ? null : or3(e4.stateNode);
+          }
+          function cf2(e4, n4, t4, o4, r4, i4) {
+            r4 = uf2(r4), o4.context === null ? o4.context = r4 : o4.pendingContext = r4, o4 = ct3(n4), o4.payload = { element: t4 }, i4 = i4 === void 0 ? null : i4, i4 !== null && (o4.callback = i4), t4 = ft3(e4, o4, n4), t4 !== null && (Ye3(t4, e4, n4), Uo3(t4, e4, n4));
+          }
+          function ff2(e4, n4) {
+            if (e4 = e4.memoizedState, e4 !== null && e4.dehydrated !== null) {
+              var t4 = e4.retryLane;
+              e4.retryLane = t4 !== 0 && t4 < n4 ? t4 : n4;
+            }
+          }
+          function Tl3(e4, n4) {
+            ff2(e4, n4), (e4 = e4.alternate) && ff2(e4, n4);
+          }
+          var Q4 = {}, Ap3 = react_shim_default, cn3 = Ue3.default, _l3 = Object.assign, Bp3 = /* @__PURE__ */ Symbol.for("react.element"), pi2 = /* @__PURE__ */ Symbol.for("react.transitional.element"), po3 = /* @__PURE__ */ Symbol.for("react.portal"), mo3 = /* @__PURE__ */ Symbol.for("react.fragment"), df2 = /* @__PURE__ */ Symbol.for("react.strict_mode"), El3 = /* @__PURE__ */ Symbol.for("react.profiler"), pf2 = /* @__PURE__ */ Symbol.for("react.consumer"), Zn3 = /* @__PURE__ */ Symbol.for("react.context"), Nl3 = /* @__PURE__ */ Symbol.for("react.forward_ref"), Pl3 = /* @__PURE__ */ Symbol.for("react.suspense"), Cl3 = /* @__PURE__ */ Symbol.for("react.suspense_list"), xl3 = /* @__PURE__ */ Symbol.for("react.memo"), vt3 = /* @__PURE__ */ Symbol.for("react.lazy"), Rl3 = /* @__PURE__ */ Symbol.for("react.activity"), Wp3 = /* @__PURE__ */ Symbol.for("react.legacy_hidden"), Up3 = /* @__PURE__ */ Symbol.for("react.memo_cache_sentinel"), Il3 = /* @__PURE__ */ Symbol.for("react.view_transition"), Vp3 = /* @__PURE__ */ Symbol.for("react.recoverable"), mf2 = Symbol.iterator, hf2 = /* @__PURE__ */ Symbol.for("react.optimistic_key"), $p3 = /* @__PURE__ */ Symbol.for("react.client.reference"), mi3 = Array.isArray, O4 = Ap3.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, Qp3 = a4.rendererVersion, Gp3 = a4.rendererPackageName, gf2 = a4.extraDevToolsConfig, or3 = a4.getPublicInstance, qp3 = a4.getRootHostContext, Jp3 = a4.getChildHostContext, Kp3 = a4.prepareForCommit, Xp3 = a4.resetAfterCommit, Zp3 = a4.createInstance;
+          a4.cloneMutableInstance;
+          var Ll3 = a4.appendInitialChild, bf2 = a4.finalizeInitialChildren, hi3 = a4.shouldSetTextContent, vf2 = a4.createTextInstance;
+          a4.cloneMutableTextInstance;
+          var Yp3 = a4.scheduleTimeout, em3 = a4.cancelTimeout, At3 = a4.noTimeout, On3 = a4.isPrimaryRenderer;
+          a4.warnsIfNotActing;
+          var pe3 = a4.supportsMutation, jn3 = a4.supportsPersistence, Me2 = a4.supportsHydration, nm3 = a4.getInstanceFromNode;
+          a4.beforeActiveInstanceBlur;
+          var tm3 = a4.preparePortalMount;
+          a4.prepareScopeUpdate, a4.getInstanceFromScope;
+          var Ie3 = a4.setCurrentUpdatePriority, Yn3 = a4.getCurrentUpdatePriority, om3 = a4.resolveUpdatePriority;
+          a4.trackSchedulerEvent, a4.resolveEventType, a4.resolveEventTimeStamp;
+          var rm3 = a4.shouldAttemptEagerTransition, im3 = a4.detachDeletedInstance;
+          a4.requestPostPaintCallback;
+          var am3 = a4.maySuspendCommit, lm3 = a4.maySuspendCommitOnUpdate, Hl3 = a4.maySuspendCommitInSyncRender, yf2 = a4.preloadInstance, um3 = a4.startSuspendingCommit, Sf2 = a4.suspendInstance, sm3 = a4.suspendOnActiveViewTransition, cm3 = a4.waitForCommitToBeReady;
+          a4.getSuspendedCommitReason;
+          var ho3 = a4.NotPendingTransition, et2 = a4.HostTransitionContext, fm3 = a4.resetFormInstance;
+          a4.bindToConsole;
+          var dm3 = a4.supportsMicrotasks, pm3 = a4.scheduleMicrotask, rr3 = a4.supportsTestSelectors, mm3 = a4.findFiberRoot, hm3 = a4.getBoundingRect, gm3 = a4.getTextContent, ir3 = a4.isHiddenSubtree, bm3 = a4.matchAccessibilityRole, vm3 = a4.setFocusIfFocusable, ym3 = a4.setupIntersectionObserver, Sm3 = a4.appendChild, wm3 = a4.appendChildToContainer, km3 = a4.commitTextUpdate, zm3 = a4.commitMount, Tm3 = a4.commitUpdate, _m3 = a4.insertBefore, Em3 = a4.insertInContainerBefore, Nm3 = a4.removeChild, Pm3 = a4.removeChildFromContainer, wf2 = a4.resetTextContent, Cm3 = a4.hideInstance, xm3 = a4.hideTextInstance, Rm3 = a4.unhideInstance, Im3 = a4.unhideTextInstance, kf2 = a4.applyViewTransitionName, Lm3 = a4.restoreViewTransitionName, Hm3 = a4.cancelViewTransitionName, Fm3 = a4.cancelRootViewTransitionName, Om3 = a4.restoreRootViewTransitionName;
+          a4.cloneRootViewTransitionContainer, a4.removeRootViewTransitionClone;
+          var Fl3 = a4.measureInstance, jm3 = a4.measureClonedInstance, gi3 = a4.wasInstanceInViewport, Dm3 = a4.hasInstanceChanged, Mm3 = a4.hasInstanceAffectedParent, Am3 = a4.startViewTransition;
+          a4.startGestureTransition;
+          var Bm3 = a4.stopViewTransition, Wm3 = a4.addViewTransitionFinishedListener;
+          a4.getCurrentGestureOffset;
+          var zf2 = a4.createViewTransitionInstance, Um3 = a4.clearContainer, Vm3 = a4.createFragmentInstance, $m3 = a4.updateFragmentInstanceFiber, Tf2 = a4.commitNewChildToFragmentInstance, Qm3 = a4.deleteChildFromFragmentInstance, Gm3 = a4.cloneInstance, _f2 = a4.createContainerChildSet, Ef2 = a4.appendChildToContainerChildSet, qm3 = a4.finalizeContainerChildren, Nf2 = a4.replaceContainerChildren, Pf2 = a4.cloneHiddenInstance, Cf2 = a4.cloneHiddenTextInstance, Ol3 = a4.isSuspenseInstancePending, jl3 = a4.isSuspenseInstanceFallback, Jm3 = a4.getSuspenseInstanceFallbackErrorDetails, Km3 = a4.registerSuspenseInstanceRetry, Xm3 = a4.canHydrateFormStateMarker, Zm3 = a4.isFormStateMarkerMatching, xf2 = a4.getNextHydratableSibling, Ym3 = a4.getNextHydratableSiblingAfterSingleton, eh3 = a4.getFirstHydratableChild, nh3 = a4.getFirstHydratableChildWithinContainer, th3 = a4.getFirstHydratableChildWithinActivityInstance, oh3 = a4.getFirstHydratableChildWithinSuspenseInstance, rh3 = a4.getFirstHydratableChildWithinSingleton, ih3 = a4.canHydrateInstance, ah3 = a4.canHydrateTextInstance, lh3 = a4.canHydrateActivityInstance, uh3 = a4.canHydrateSuspenseInstance, sh3 = a4.hydrateInstance, ch3 = a4.hydrateTextInstance, fh3 = a4.hydrateActivityInstance, dh3 = a4.hydrateSuspenseInstance, ph3 = a4.getNextHydratableInstanceAfterActivityInstance, mh3 = a4.getNextHydratableInstanceAfterSuspenseInstance, hh3 = a4.commitHydratedInstance, gh3 = a4.commitHydratedContainer, bh3 = a4.commitHydratedActivityInstance, vh3 = a4.commitHydratedSuspenseInstance, yh3 = a4.finalizeHydratedChildren, Sh3 = a4.flushHydrationEvents;
+          a4.clearActivityBoundary;
+          var wh3 = a4.clearSuspenseBoundary;
+          a4.clearActivityBoundaryFromContainer;
+          var kh3 = a4.clearSuspenseBoundaryFromContainer, zh3 = a4.hideDehydratedBoundary, Th3 = a4.unhideDehydratedBoundary, Rf2 = a4.shouldDeleteUnhydratedTailInstances;
+          a4.diffHydratedPropsForDevWarnings, a4.diffHydratedTextForDevWarnings, a4.describeHydratableInstanceForDevWarnings;
+          var _h3 = a4.validateHydratableInstance, Eh3 = a4.validateHydratableTextInstance, Sn3 = a4.supportsResources, If2 = a4.isHostHoistableType, bi3 = a4.getHoistableRoot, Lf2 = a4.getResource, Hf2 = a4.acquireResource, Ff2 = a4.releaseResource, Nh3 = a4.hydrateHoistable, Dl3 = a4.mountHoistable, Ml3 = a4.unmountHoistable, Of2 = a4.createHoistableInstance, Ph3 = a4.prepareToCommitHoistables, Ch3 = a4.mayResourceSuspendCommit, jf2 = a4.preloadResource, xh3 = a4.suspendResource, me3 = a4.supportsSingletons, Df2 = a4.resolveSingletonInstance, Rh3 = a4.acquireSingletonInstance, Mf2 = a4.releaseSingletonInstance, Af2 = a4.isHostSingletonType, go3 = a4.isSingletonScope, Al3 = [], bo3 = -1, vo3 = {}, fn3 = Math.clz32 ? Math.clz32 : K4, Ih3 = Math.log, Lh3 = Math.LN2, vi3 = 256, yi3 = 262144, Si3 = 4194304, wi3 = cn3.unstable_scheduleCallback, Bl3 = cn3.unstable_cancelCallback, Hh3 = cn3.unstable_shouldYield, Fh3 = cn3.unstable_requestPaint, en3 = cn3.unstable_now, Bf2 = cn3.unstable_ImmediatePriority, Oh3 = cn3.unstable_UserBlockingPriority, Wl3 = cn3.unstable_NormalPriority, jh3 = cn3.unstable_IdlePriority, Dh3 = cn3.log, Mh3 = cn3.unstable_setDisableYieldValue, ar3 = null, dn3 = null, Ah3 = 0, pn3 = typeof Object.is == "function" ? Object.is : vn3, Wf2 = typeof reportError == "function" ? reportError : function(e4) {
+            if (typeof window == "object" && typeof window.ErrorEvent == "function") {
+              var n4 = new window.ErrorEvent("error", { bubbles: true, cancelable: true, message: typeof e4 == "object" && e4 !== null && typeof e4.message == "string" ? String(e4.message) : String(e4), error: e4 });
+              if (!window.dispatchEvent(n4)) return;
+            } else if (typeof process == "object" && typeof process.emit == "function") {
+              process.emit("uncaughtException", e4);
+              return;
+            }
+            console.error(e4);
+          }, Bh3 = Object.prototype.hasOwnProperty, Ul3, Uf2, Vl3 = false, Vf2 = /* @__PURE__ */ new WeakMap(), yo3 = [], So3 = 0, ki3 = null, lr3 = 0, wn3 = [], kn3 = 0, yt3 = null, Dn3 = 1, Mn3 = "", Ae3 = L4(null), ur3 = L4(null), St3 = L4(null), zi3 = L4(null), Le2 = null, fe3 = null, V4 = false, wt3 = null, zn3 = false, $l3 = Error(c4(519)), Ti3 = L4(null), Bt3 = null, nt2 = null, Wh3 = typeof AbortController < "u" ? AbortController : function() {
+            var e4 = [], n4 = this.signal = { aborted: false, addEventListener: function(t4, o4) {
+              e4.push(o4);
+            } };
+            this.abort = function() {
+              n4.aborted = true, e4.forEach(function(t4) {
+                return t4();
+              });
+            };
+          }, Uh3 = cn3.unstable_scheduleCallback, Vh3 = cn3.unstable_NormalPriority, he3 = { $$typeof: Zn3, Consumer: null, Provider: null, _currentValue: null, _currentValue2: null, _threadCount: 0 }, sr3 = null, wo3 = null, ko2 = null, Ql3 = false, _i3 = false, Gl3 = false, Wt2 = 0, cr3 = null, ql3 = 0, Ut3 = 0, zo3 = null, $f2 = O4.S;
+          O4.S = function(e4, n4) {
+            if (Kf2 = en3(), typeof n4 == "object" && n4 !== null && typeof n4.then == "function" && fp3(e4, n4), sr3 !== null) for (var t4 = wo3; t4 !== null; ) Gu3(t4, sr3), t4 = t4.next;
+            if (t4 = e4.types, t4 != null) {
+              for (var o4 = wo3; o4 !== null; ) Gu3(o4, t4), o4 = o4.next;
+              if (Ut3 !== 0) {
+                o4 = sr3, o4 === null && (o4 = sr3 = []);
+                for (var r4 = 0; r4 < t4.length; r4++) {
+                  var i4 = t4[r4];
+                  o4.indexOf(i4) === -1 && o4.push(i4);
+                }
               }
             }
-            function ku3(e4) {
-              if ((Y4 & 6) !== 0) throw Error(m4(327));
-              Gt2();
-              var t4 = or3(e4, 0);
-              if ((t4 & 1) === 0) return De3(e4, Se3()), null;
-              var n4 = Yr3(e4, t4);
-              if (e4.tag !== 0 && n4 === 2) {
-                var r4 = ml3(e4);
-                r4 !== 0 && (t4 = r4, n4 = ci2(e4, r4));
-              }
-              if (n4 === 1) throw n4 = Vn3, Wt2(e4, 0), It3(e4, t4), De3(e4, Se3()), n4;
-              if (n4 === 6) throw Error(m4(345));
-              return e4.finishedWork = e4.current.alternate, e4.finishedLanes = t4, Vt3(e4, Fe3), De3(e4, Se3()), null;
-            }
-            function zu3(e4) {
-              Mt3 !== null && Mt3.tag === 0 && (Y4 & 6) === 0 && Gt2();
-              var t4 = Y4;
-              Y4 |= 1;
-              var n4 = me3.transition, r4 = J4;
+            $f2 !== null && $f2(e4, n4);
+          };
+          var Vt3 = L4(null), To3 = Error(c4(460)), Jl3 = Error(c4(474)), Ei3 = Error(c4(542)), Ni3 = { then: function() {
+          } }, $t3 = null, _o3 = null, fr3 = 0, Qt3 = is3(true), Qf2 = is3(false), Tn3 = [], Eo3 = 0, Kl3 = 0, kt3 = false, Xl3 = false, zt3 = L4(null), Pi3 = L4(0), Be3 = L4(null), Ke3 = null, We3 = L4(0), tt3 = 0, B4 = null, le3 = null, Ne3 = null, Ci3 = false, No3 = false, Gt2 = false, xi3 = 0, dr3 = 0, Po3 = null, $h3 = 0, Ri3 = { readContext: Oe2, use: Qr3, useCallback: Se3, useContext: Se3, useEffect: Se3, useImperativeHandle: Se3, useLayoutEffect: Se3, useInsertionEffect: Se3, useMemo: Se3, useReducer: Se3, useRef: Se3, useState: Se3, useDebugValue: Se3, useDeferredValue: Se3, useTransition: Se3, useSyncExternalStore: Se3, useId: Se3, useHostTransitionStatus: Se3, useFormState: Se3, useActionState: Se3, useOptimistic: Se3, useMemoCache: Se3, useCacheRefresh: Se3, useEffectEvent: Se3 }, Gf2 = { readContext: Oe2, use: Qr3, useCallback: function(e4, n4) {
+            return Je2().memoizedState = [e4, n4 === void 0 ? null : n4], e4;
+          }, useContext: Oe2, useEffect: xs3, useImperativeHandle: function(e4, n4, t4) {
+            t4 = t4 != null ? t4.concat([e4]) : null, qr3(4194308, 4, Hs3.bind(null, n4, e4), t4);
+          }, useLayoutEffect: function(e4, n4) {
+            return qr3(4194308, 4, e4, n4);
+          }, useInsertionEffect: function(e4, n4) {
+            qr3(4, 2, e4, n4);
+          }, useMemo: function(e4, n4) {
+            var t4 = Je2();
+            n4 = n4 === void 0 ? null : n4;
+            var o4 = e4();
+            if (Gt2) {
+              rn3(true);
               try {
-                if (me3.transition = null, J4 = 1, e4) return e4();
+                e4();
               } finally {
-                J4 = r4, me3.transition = n4, Y4 = t4, (Y4 & 6) === 0 && ut3();
+                rn3(false);
               }
             }
-            function di2() {
-              Qe2 = dn3.current, ie3(dn3);
-            }
-            function Wt2(e4, t4) {
-              e4.finishedWork = null, e4.finishedLanes = 0;
-              var n4 = e4.timeoutHandle;
-              if (n4 !== sl3 && (e4.timeoutHandle = sl3, Xs3(n4)), he3 !== null) for (n4 = he3.return; n4 !== null; ) {
-                var r4 = n4;
-                switch (Nl3(r4), r4.tag) {
-                  case 1:
-                    r4 = r4.type.childContextTypes, r4 != null && nr3();
-                    break;
-                  case 3:
-                    cn3(), ie3(Ie3), ie3(Pe3), Dl3();
-                    break;
-                  case 5:
-                    Ol3(r4);
-                    break;
-                  case 4:
-                    cn3();
-                    break;
-                  case 13:
-                    ie3(fe3);
-                    break;
-                  case 19:
-                    ie3(fe3);
-                    break;
-                  case 10:
-                    xl3(r4.type._context);
-                    break;
-                  case 22:
-                  case 23:
-                    di2();
-                }
-                n4 = n4.return;
-              }
-              if (ve3 = e4, he3 = e4 = Ot3(e4.current, null), xe3 = Qe2 = t4, ye3 = 0, Vn3 = null, ii3 = Ar3 = pn3 = 0, Fe3 = Gn3 = null, st3 !== null) {
-                for (t4 = 0; t4 < st3.length; t4++) if (n4 = st3[t4], r4 = n4.interleaved, r4 !== null) {
-                  n4.interleaved = null;
-                  var l4 = r4.next, i4 = n4.pending;
-                  if (i4 !== null) {
-                    var a4 = i4.next;
-                    i4.next = l4, r4.next = a4;
-                  }
-                  n4.pending = r4;
-                }
-                st3 = null;
-              }
-              return e4;
-            }
-            function Cu3(e4, t4) {
-              do {
-                var n4 = he3;
+            return t4.memoizedState = [o4, n4], o4;
+          }, useReducer: function(e4, n4, t4) {
+            var o4 = Je2();
+            if (t4 !== void 0) {
+              var r4 = t4(n4);
+              if (Gt2) {
+                rn3(true);
                 try {
-                  if (_l3(), Sr3.current = Rr3, wr3) {
-                    for (var r4 = pe3.memoizedState; r4 !== null; ) {
-                      var l4 = r4.queue;
-                      l4 !== null && (l4.pending = null), r4 = r4.next;
+                  t4(n4);
+                } finally {
+                  rn3(false);
+                }
+              }
+            } else r4 = n4;
+            return o4.memoizedState = o4.baseState = r4, e4 = { pending: null, lanes: 0, dispatch: null, lastRenderedReducer: e4, lastRenderedState: r4 }, o4.queue = e4, e4 = e4.dispatch = vp3.bind(null, B4, e4), [o4.memoizedState, e4];
+          }, useRef: function(e4) {
+            var n4 = Je2();
+            return e4 = { current: e4 }, n4.memoizedState = e4;
+          }, useState: function(e4) {
+            e4 = Pa3(e4);
+            var n4 = e4.queue, t4 = Us3.bind(null, B4, n4);
+            return n4.dispatch = t4, [e4.memoizedState, t4];
+          }, useDebugValue: Ra3, useDeferredValue: function(e4, n4) {
+            var t4 = Je2();
+            return Ia3(t4, e4, n4);
+          }, useTransition: function() {
+            var e4 = Pa3(false);
+            return e4 = Ms3.bind(null, B4, e4.queue, true, false), Je2().memoizedState = e4, [false, e4];
+          }, useSyncExternalStore: function(e4, n4, t4) {
+            var o4 = B4, r4 = Je2();
+            if (V4) {
+              if (t4 === void 0) throw Error(c4(407));
+              t4 = t4();
+            } else {
+              if (t4 = n4(), ue3 === null) throw Error(c4(349));
+              (J4 & 127) !== 0 || ms3(o4, n4, t4);
+            }
+            r4.memoizedState = t4;
+            var i4 = { value: t4, getSnapshot: n4 };
+            return r4.queue = i4, xs3(gs3.bind(null, o4, i4, e4), [e4]), o4.flags |= 2048, ro3(9, { destroy: void 0 }, hs2.bind(null, o4, i4, t4, n4), null), t4;
+          }, useId: function() {
+            var e4 = Je2(), n4 = ue3.identifierPrefix;
+            if (V4) {
+              var t4 = Mn3, o4 = Dn3;
+              t4 = (o4 & ~(1 << 32 - fn3(o4) - 1)).toString(32) + t4, n4 = "_" + n4 + "R_" + t4, t4 = xi3++, 0 < t4 && (n4 += "H" + t4.toString(32)), n4 += "_";
+            } else t4 = $h3++, n4 = "_" + n4 + "r_" + t4.toString(32) + "_";
+            return e4.memoizedState = n4;
+          }, useHostTransitionStatus: La3, useFormState: _s3, useActionState: _s3, useOptimistic: function(e4) {
+            var n4 = Je2();
+            n4.memoizedState = n4.baseState = e4;
+            var t4 = { pending: null, lanes: 0, dispatch: null, lastRenderedReducer: null, lastRenderedState: null };
+            return n4.queue = t4, n4 = Ha3.bind(null, B4, true, t4), t4.dispatch = n4, [e4, n4];
+          }, useMemoCache: _a3, useCacheRefresh: function() {
+            return Je2().memoizedState = bp3.bind(null, B4);
+          }, useEffectEvent: function(e4) {
+            var n4 = Je2(), t4 = { impl: e4 };
+            return n4.memoizedState = t4, function() {
+              if ((G4 & 2) !== 0) throw Error(c4(440));
+              return t4.impl.apply(void 0, arguments);
+            };
+          } }, qf2 = { readContext: Oe2, use: Qr3, useCallback: Os3, useContext: Oe2, useEffect: xa3, useImperativeHandle: Fs3, useInsertionEffect: Is3, useLayoutEffect: Ls3, useMemo: js3, useReducer: Gr3, useRef: Cs3, useState: function() {
+            return Gr3(Jn3);
+          }, useDebugValue: Ra3, useDeferredValue: function(e4, n4) {
+            var t4 = ze3();
+            return Ds3(t4, le3.memoizedState, e4, n4);
+          }, useTransition: function() {
+            var e4 = Gr3(Jn3)[0], n4 = ze3().memoizedState;
+            return [typeof e4 == "boolean" ? e4 : Go3(e4), n4];
+          }, useSyncExternalStore: ps3, useId: Bs3, useHostTransitionStatus: La3, useFormState: Es3, useActionState: Es3, useOptimistic: function(e4, n4) {
+            var t4 = ze3();
+            return ys3(t4, le3, e4, n4);
+          }, useMemoCache: _a3, useCacheRefresh: Ws3, useEffectEvent: Rs3 }, Qh3 = { readContext: Oe2, use: Qr3, useCallback: Os3, useContext: Oe2, useEffect: xa3, useImperativeHandle: Fs3, useInsertionEffect: Is3, useLayoutEffect: Ls3, useMemo: js3, useReducer: Na3, useRef: Cs3, useState: function() {
+            return Na3(Jn3);
+          }, useDebugValue: Ra3, useDeferredValue: function(e4, n4) {
+            var t4 = ze3();
+            return le3 === null ? Ia3(t4, e4, n4) : Ds3(t4, le3.memoizedState, e4, n4);
+          }, useTransition: function() {
+            var e4 = Na3(Jn3)[0], n4 = ze3().memoizedState;
+            return [typeof e4 == "boolean" ? e4 : Go3(e4), n4];
+          }, useSyncExternalStore: ps3, useId: Bs3, useHostTransitionStatus: La3, useFormState: Ps3, useActionState: Ps3, useOptimistic: function(e4, n4) {
+            var t4 = ze3();
+            return le3 !== null ? ys3(t4, le3, e4, n4) : (t4.baseState = e4, [e4, t4.queue.dispatch]);
+          }, useMemoCache: _a3, useCacheRefresh: Ws3, useEffectEvent: Rs3 }, Zl3 = { enqueueSetState: function(e4, n4, t4) {
+            e4 = e4._reactInternals;
+            var o4 = sn3(), r4 = ct3(o4);
+            r4.payload = n4, t4 != null && (r4.callback = t4), n4 = ft3(e4, r4, o4), n4 !== null && (Ye3(n4, e4, o4), Uo3(n4, e4, o4));
+          }, enqueueReplaceState: function(e4, n4, t4) {
+            e4 = e4._reactInternals;
+            var o4 = sn3(), r4 = ct3(o4);
+            r4.tag = 1, r4.payload = n4, t4 != null && (r4.callback = t4), n4 = ft3(e4, r4, o4), n4 !== null && (Ye3(n4, e4, o4), Uo3(n4, e4, o4));
+          }, enqueueForceUpdate: function(e4, n4) {
+            e4 = e4._reactInternals;
+            var t4 = sn3(), o4 = ct3(t4);
+            o4.tag = 2, n4 != null && (o4.callback = n4), n4 = ft3(e4, o4, t4), n4 !== null && (Ye3(n4, e4, t4), Uo3(n4, e4, t4));
+          } }, Yl3 = Error(c4(461)), Pe3 = false, eu3 = { dehydrated: null, treeContext: null, retryLane: 0, hydrationErrors: null }, Qe2 = false, Ii3 = false, mn3 = null, An3 = null, nn3 = 0, He3 = false, ie3 = false, Bn3 = false, nu3 = false, Jf2 = typeof WeakSet == "function" ? WeakSet : Set, Fe3 = null, Wn3 = false, pr3 = false, Li3 = false, tu3 = false, Ce3 = null, tn3 = false, Cn3 = null, qt3 = 8192, Gh3 = { getCacheForType: function(e4) {
+            var n4 = Oe2(he3), t4 = n4.data.get(e4);
+            return t4 === void 0 && (t4 = e4(), n4.data.set(e4, t4)), t4;
+          }, cacheSignal: function() {
+            return Oe2(he3).controller.signal;
+          } }, Hi3 = 0, Fi3 = 1, Oi3 = 2, ji3 = 3, Di3 = 4;
+          if (typeof Symbol == "function" && Symbol.for) {
+            var mr3 = Symbol.for;
+            Hi3 = mr3("selector.component"), Fi3 = mr3("selector.has_pseudo_class"), Oi3 = mr3("selector.role"), ji3 = mr3("selector.test_id"), Di3 = mr3("selector.text");
+          }
+          var qh3 = typeof WeakMap == "function" ? WeakMap : Map, G4 = 0, ue3 = null, q4 = null, J4 = 0, ae3 = 0, hn3 = null, Tt2 = false, Co3 = false, ou3 = false, ot2 = 0, we3 = 0, _t2 = 0, Jt3 = 0, ru3 = 0, gn3 = 0, xo3 = 0, hr3 = null, on3 = null, iu3 = false, Mi3 = 0, Kf2 = 0, gr3 = 1 / 0, Ai3 = null, Et2 = null, ge3 = 0, xn3 = null, Kt3 = null, Un3 = 0, au3 = 0, lu3 = null, Xf2 = null, Ro3 = null, Io3 = null, Lo2 = null, br3 = 0, Bi3 = null;
+          return Q4.attemptContinuousHydration = function(e4) {
+            if (e4.tag === 13 || e4.tag === 31) {
+              var n4 = jt3(e4, 67108864);
+              n4 !== null && Ye3(n4, e4, 67108864), Tl3(e4, 67108864);
+            }
+          }, Q4.attemptHydrationAtCurrentPriority = function(e4) {
+            if (e4.tag === 13 || e4.tag === 31) {
+              var n4 = sn3();
+              n4 = qe3(n4);
+              var t4 = jt3(e4, n4);
+              t4 !== null && Ye3(t4, e4, n4), Tl3(e4, n4);
+            }
+          }, Q4.attemptSynchronousHydration = function(e4) {
+            switch (e4.tag) {
+              case 3:
+                if (e4 = e4.stateNode, e4.current.memoizedState.isDehydrated) {
+                  var n4 = A4(e4.pendingLanes);
+                  if (n4 !== 0) {
+                    for (e4.pendingLanes |= 2, e4.entangledLanes |= 2; n4; ) {
+                      var t4 = 1 << 31 - fn3(n4);
+                      e4.entanglements[1] |= t4, n4 &= ~t4;
                     }
-                    wr3 = false;
+                    In3(e4), (G4 & 6) === 0 && (gr3 = en3() + 500, oo3(0, false));
                   }
-                  if (fn3 = 0, we3 = Re3 = pe3 = null, Fn3 = false, Dn3 = 0, li3.current = null, n4 === null || n4.return === null) {
-                    ye3 = 1, Vn3 = t4, he3 = null;
-                    break;
-                  }
-                  e: {
-                    var i4 = e4, a4 = n4.return, f4 = n4, S4 = t4;
-                    if (t4 = xe3, f4.flags |= 32768, S4 !== null && typeof S4 == "object" && typeof S4.then == "function") {
-                      var N4 = S4, O4 = f4, B4 = O4.tag;
-                      if ((O4.mode & 1) === 0 && (B4 === 0 || B4 === 11 || B4 === 15)) {
-                        var U4 = O4.alternate;
-                        U4 ? (O4.updateQueue = U4.updateQueue, O4.memoizedState = U4.memoizedState, O4.lanes = U4.lanes) : (O4.updateQueue = null, O4.memoizedState = null);
-                      }
-                      var te2 = Jo3(a4);
-                      if (te2 !== null) {
-                        te2.flags &= -257, Zo3(te2, a4, f4, i4, t4), te2.mode & 1 && Ko3(i4, N4, t4), t4 = te2, S4 = N4;
-                        var H4 = t4.updateQueue;
-                        if (H4 === null) {
-                          var Ce3 = /* @__PURE__ */ new Set();
-                          Ce3.add(S4), t4.updateQueue = Ce3;
-                        } else H4.add(S4);
-                        break e;
-                      } else {
-                        if ((t4 & 1) === 0) {
-                          Ko3(i4, N4, t4), pi2();
-                          break e;
-                        }
-                        S4 = Error(m4(426));
-                      }
-                    } else if (ae3 && f4.mode & 1) {
-                      var qe3 = Jo3(a4);
-                      if (qe3 !== null) {
-                        (qe3.flags & 65536) === 0 && (qe3.flags |= 256), Zo3(qe3, a4, f4, i4, t4), Ll3(S4);
-                        break e;
-                      }
-                    }
-                    i4 = S4, ye3 !== 4 && (ye3 = 2), Gn3 === null ? Gn3 = [i4] : Gn3.push(i4), S4 = Wl3(S4, f4), f4 = a4;
-                    do {
-                      switch (f4.tag) {
-                        case 3:
-                          f4.flags |= 65536, t4 &= -t4, f4.lanes |= t4;
-                          var g4 = Xo3(f4, S4, t4);
-                          mo3(f4, g4);
-                          break e;
-                        case 1:
-                          i4 = S4;
-                          var p4 = f4.type, y4 = f4.stateNode;
-                          if ((f4.flags & 128) === 0 && (typeof p4.getDerivedStateFromError == "function" || y4 !== null && typeof y4.componentDidCatch == "function" && (Tt2 === null || !Tt2.has(y4)))) {
-                            f4.flags |= 65536, t4 &= -t4, f4.lanes |= t4;
-                            var I4 = Yo3(f4, i4, t4);
-                            mo3(f4, I4);
-                            break e;
-                          }
-                      }
-                      f4 = f4.return;
-                    } while (f4 !== null);
-                  }
-                  Mu3(n4);
-                } catch (D4) {
-                  t4 = D4, he3 === n4 && n4 !== null && (he3 = n4 = n4.return);
-                  continue;
                 }
                 break;
-              } while (true);
+              case 31:
+              case 13:
+                n4 = jt3(e4, 2), n4 !== null && Ye3(n4, e4, 2), Qc3(), Tl3(e4, 2);
             }
-            function Nu3() {
-              var e4 = Ur3.current;
-              return Ur3.current = Rr3, e4 === null ? Rr3 : e4;
+          }, Q4.batchedUpdates = function(e4, n4) {
+            return e4(n4);
+          }, Q4.createComponentSelector = function(e4) {
+            return { $$typeof: Hi3, value: e4 };
+          }, Q4.createContainer = function(e4, n4, t4, o4, r4, i4, s4, d4, v5, w4) {
+            return lf2(e4, n4, false, null, t4, o4, i4, null, s4, d4, v5, w4);
+          }, Q4.createHasPseudoClassSelector = function(e4) {
+            return { $$typeof: Fi3, value: e4 };
+          }, Q4.createHydrationContainer = function(e4, n4, t4, o4, r4, i4, s4, d4, v5, w4, _4, C4, R4, $4) {
+            var ne3;
+            return e4 = lf2(t4, o4, true, e4, r4, i4, d4, $4, v5, w4, _4, C4), e4.context = uf2(null), t4 = e4.current, o4 = sn3(), o4 = qe3(o4), r4 = ct3(o4), r4.callback = (ne3 = n4) != null ? ne3 : null, ft3(t4, r4, o4), n4 = o4, e4.current.lanes = n4, se3(e4, n4), In3(e4), e4;
+          }, Q4.createPortal = function(e4, n4, t4) {
+            var o4 = 3 < arguments.length && arguments[3] !== void 0 ? arguments[3] : null;
+            return { $$typeof: po3, key: o4 == null ? null : o4 === hf2 ? hf2 : "" + o4, children: e4, containerInfo: n4, implementation: t4 };
+          }, Q4.createRoleSelector = function(e4) {
+            return { $$typeof: Oi3, value: e4 };
+          }, Q4.createTestNameSelector = function(e4) {
+            return { $$typeof: ji3, value: e4 };
+          }, Q4.createTextSelector = function(e4) {
+            return { $$typeof: Di3, value: e4 };
+          }, Q4.defaultOnCaughtError = function(e4) {
+            console.error(e4);
+          }, Q4.defaultOnRecoverableError = function(e4) {
+            Wf2(e4);
+          }, Q4.defaultOnUncaughtError = function(e4) {
+            Wf2(e4);
+          }, Q4.deferredUpdates = function(e4) {
+            var n4 = O4.T, t4 = Yn3();
+            try {
+              return Ie3(32), O4.T = null, e4();
+            } finally {
+              Ie3(t4), O4.T = n4;
             }
-            function pi2() {
-              (ye3 === 0 || ye3 === 3 || ye3 === 2) && (ye3 = 4), ve3 === null || (pn3 & 268435455) === 0 && (Ar3 & 268435455) === 0 || It3(ve3, xe3);
+          }, Q4.discreteUpdates = function(e4, n4, t4, o4, r4) {
+            var i4 = O4.T, s4 = Yn3();
+            try {
+              return Ie3(2), O4.T = null, e4(n4, t4, o4, r4);
+            } finally {
+              Ie3(s4), O4.T = i4, G4 === 0 && (gr3 = en3() + 500);
             }
-            function Yr3(e4, t4) {
-              var n4 = Y4;
-              Y4 |= 2;
-              var r4 = Nu3();
-              ve3 === e4 && xe3 === t4 || Wt2(e4, t4);
-              do
-                try {
-                  yc3();
+          }, Q4.findAllNodes = pl3, Q4.findBoundingRects = function(e4, n4) {
+            if (!rr3) throw Error(c4(363));
+            n4 = pl3(e4, n4), e4 = [];
+            for (var t4 = 0; t4 < n4.length; t4++) e4.push(hm3(n4[t4]));
+            for (n4 = e4.length - 1; 0 < n4; n4--) {
+              t4 = e4[n4];
+              for (var o4 = t4.x, r4 = o4 + t4.width, i4 = t4.y, s4 = i4 + t4.height, d4 = n4 - 1; 0 <= d4; d4--) if (n4 !== d4) {
+                var v5 = e4[d4], w4 = v5.x, _4 = w4 + v5.width, C4 = v5.y, R4 = C4 + v5.height;
+                if (o4 >= w4 && i4 >= C4 && r4 <= _4 && s4 <= R4) {
+                  e4.splice(n4, 1);
                   break;
-                } catch (l4) {
-                  Cu3(e4, l4);
-                }
-              while (true);
-              if (_l3(), Y4 = n4, Ur3.current = r4, he3 !== null) throw Error(m4(261));
-              return ve3 = null, xe3 = 0, ye3;
-            }
-            function yc3() {
-              for (; he3 !== null; ) Tu3(he3);
-            }
-            function Sc3() {
-              for (; he3 !== null && !Ga3(); ) Tu3(he3);
-            }
-            function Tu3(e4) {
-              var t4 = Ou3(e4.alternate, e4, Qe2);
-              e4.memoizedProps = e4.pendingProps, t4 === null ? Mu3(e4) : he3 = t4, li3.current = null;
-            }
-            function Mu3(e4) {
-              var t4 = e4;
-              do {
-                var n4 = t4.alternate;
-                if (e4 = t4.return, (t4.flags & 32768) === 0) {
-                  if (n4 = sc3(n4, t4, Qe2), n4 !== null) {
-                    he3 = n4;
-                    return;
+                } else if (o4 !== w4 || t4.width !== v5.width || R4 < i4 || C4 > s4) {
+                  if (!(i4 !== C4 || t4.height !== v5.height || _4 < o4 || w4 > r4)) {
+                    w4 > o4 && (v5.width += w4 - o4, v5.x = o4), _4 < r4 && (v5.width = r4 - w4), e4.splice(n4, 1);
+                    break;
                   }
                 } else {
-                  if (n4 = fc3(n4, t4), n4 !== null) {
-                    n4.flags &= 32767, he3 = n4;
-                    return;
-                  }
-                  if (e4 !== null) e4.flags |= 32768, e4.subtreeFlags = 0, e4.deletions = null;
-                  else {
-                    ye3 = 6, he3 = null;
-                    return;
-                  }
-                }
-                if (t4 = t4.sibling, t4 !== null) {
-                  he3 = t4;
-                  return;
-                }
-                he3 = t4 = e4;
-              } while (t4 !== null);
-              ye3 === 0 && (ye3 = 5);
-            }
-            function Vt3(e4, t4) {
-              var n4 = J4, r4 = me3.transition;
-              try {
-                me3.transition = null, J4 = 1, wc3(e4, t4, n4);
-              } finally {
-                me3.transition = r4, J4 = n4;
-              }
-              return null;
-            }
-            function wc3(e4, t4, n4) {
-              do
-                Gt2();
-              while (Mt3 !== null);
-              if ((Y4 & 6) !== 0) throw Error(m4(327));
-              var r4 = e4.finishedWork, l4 = e4.finishedLanes;
-              if (r4 === null) return null;
-              if (e4.finishedWork = null, e4.finishedLanes = 0, r4 === e4.current) throw Error(m4(177));
-              e4.callbackNode = null, e4.callbackPriority = 0;
-              var i4 = r4.lanes | r4.childLanes;
-              if (Va3(e4, i4), e4 === ve3 && (he3 = ve3 = null, xe3 = 0), (r4.subtreeFlags & 2064) === 0 && (r4.flags & 2064) === 0 || Qr3 || (Qr3 = true, Fu3(Sl3, function() {
-                return Gt2(), null;
-              })), i4 = (r4.flags & 15990) !== 0, (r4.subtreeFlags & 15990) !== 0 || i4) {
-                i4 = me3.transition, me3.transition = null;
-                var a4 = J4;
-                J4 = 1;
-                var f4 = Y4;
-                Y4 |= 4, li3.current = null, pc3(e4, r4), mc3(e4, r4, l4), de3(e4.containerInfo), e4.current = r4, vc3(r4, e4, l4), Xa3(), Y4 = f4, J4 = a4, me3.transition = i4;
-              } else e4.current = r4;
-              if (Qr3 && (Qr3 = false, Mt3 = e4, Wr3 = l4), i4 = e4.pendingLanes, i4 === 0 && (Tt2 = null), Ja3(r4.stateNode, n4), De3(e4, Se3()), t4 !== null) for (n4 = e4.onRecoverableError, r4 = 0; r4 < t4.length; r4++) n4(t4[r4]);
-              if (Br3) throw Br3 = false, e4 = si3, si3 = null, e4;
-              return (Wr3 & 1) !== 0 && e4.tag !== 0 && Gt2(), i4 = e4.pendingLanes, (i4 & 1) !== 0 ? e4 === ai3 ? Xn3++ : (Xn3 = 0, ai3 = e4) : Xn3 = 0, ut3(), null;
-            }
-            function Gt2() {
-              if (Mt3 !== null) {
-                var e4 = so3(Wr3), t4 = me3.transition, n4 = J4;
-                try {
-                  if (me3.transition = null, J4 = 16 > e4 ? 16 : e4, Mt3 === null) var r4 = false;
-                  else {
-                    if (e4 = Mt3, Mt3 = null, Wr3 = 0, (Y4 & 6) !== 0) throw Error(m4(331));
-                    var l4 = Y4;
-                    for (Y4 |= 4, M5 = e4.current; M5 !== null; ) {
-                      var i4 = M5, a4 = i4.child;
-                      if ((M5.flags & 16) !== 0) {
-                        var f4 = i4.deletions;
-                        if (f4 !== null) {
-                          for (var S4 = 0; S4 < f4.length; S4++) {
-                            var N4 = f4[S4];
-                            for (M5 = N4; M5 !== null; ) {
-                              var O4 = M5;
-                              switch (O4.tag) {
-                                case 0:
-                                case 11:
-                                case 15:
-                                  Qt3(8, O4, i4);
-                              }
-                              var B4 = O4.child;
-                              if (B4 !== null) B4.return = O4, M5 = B4;
-                              else for (; M5 !== null; ) {
-                                O4 = M5;
-                                var U4 = O4.sibling, te2 = O4.return;
-                                if (vu3(O4), O4 === N4) {
-                                  M5 = null;
-                                  break;
-                                }
-                                if (U4 !== null) {
-                                  U4.return = te2, M5 = U4;
-                                  break;
-                                }
-                                M5 = te2;
-                              }
-                            }
-                          }
-                          var H4 = i4.alternate;
-                          if (H4 !== null) {
-                            var Ce3 = H4.child;
-                            if (Ce3 !== null) {
-                              H4.child = null;
-                              do {
-                                var qe3 = Ce3.sibling;
-                                Ce3.sibling = null, Ce3 = qe3;
-                              } while (Ce3 !== null);
-                            }
-                          }
-                          M5 = i4;
-                        }
-                      }
-                      if ((i4.subtreeFlags & 2064) !== 0 && a4 !== null) a4.return = i4, M5 = a4;
-                      else e: for (; M5 !== null; ) {
-                        if (i4 = M5, (i4.flags & 2048) !== 0) switch (i4.tag) {
-                          case 0:
-                          case 11:
-                          case 15:
-                            Qt3(9, i4, i4.return);
-                        }
-                        var g4 = i4.sibling;
-                        if (g4 !== null) {
-                          g4.return = i4.return, M5 = g4;
-                          break e;
-                        }
-                        M5 = i4.return;
-                      }
-                    }
-                    var p4 = e4.current;
-                    for (M5 = p4; M5 !== null; ) {
-                      a4 = M5;
-                      var y4 = a4.child;
-                      if ((a4.subtreeFlags & 2064) !== 0 && y4 !== null) y4.return = a4, M5 = y4;
-                      else e: for (a4 = p4; M5 !== null; ) {
-                        if (f4 = M5, (f4.flags & 2048) !== 0) try {
-                          switch (f4.tag) {
-                            case 0:
-                            case 11:
-                            case 15:
-                              Qn3(9, f4);
-                          }
-                        } catch (D4) {
-                          He3(f4, f4.return, D4);
-                        }
-                        if (f4 === a4) {
-                          M5 = null;
-                          break e;
-                        }
-                        var I4 = f4.sibling;
-                        if (I4 !== null) {
-                          I4.return = f4.return, M5 = I4;
-                          break e;
-                        }
-                        M5 = f4.return;
-                      }
-                    }
-                    if (Y4 = l4, ut3(), it3 && typeof it3.onPostCommitFiberRoot == "function") try {
-                      it3.onPostCommitFiberRoot(ur3, e4);
-                    } catch {
-                    }
-                    r4 = true;
-                  }
-                  return r4;
-                } finally {
-                  J4 = n4, me3.transition = t4;
-                }
-              }
-              return false;
-            }
-            function Lu3(e4, t4, n4) {
-              t4 = Wl3(n4, t4), t4 = Xo3(e4, t4, 1), Nt3(e4, t4), t4 = Me2(), e4 = Xr3(e4, 1), e4 !== null && (Nn3(e4, 1, t4), De3(e4, t4));
-            }
-            function He3(e4, t4, n4) {
-              if (e4.tag === 3) Lu3(e4, e4, n4);
-              else for (; t4 !== null; ) {
-                if (t4.tag === 3) {
-                  Lu3(t4, e4, n4);
+                  C4 > i4 && (v5.height += C4 - i4, v5.y = i4), R4 < s4 && (v5.height = s4 - C4), e4.splice(n4, 1);
                   break;
-                } else if (t4.tag === 1) {
-                  var r4 = t4.stateNode;
-                  if (typeof t4.type.getDerivedStateFromError == "function" || typeof r4.componentDidCatch == "function" && (Tt2 === null || !Tt2.has(r4))) {
-                    e4 = Wl3(n4, e4), e4 = Yo3(t4, e4, 1), Nt3(t4, e4), e4 = Me2(), t4 = Xr3(t4, 1), t4 !== null && (Nn3(t4, 1, e4), De3(t4, e4));
-                    break;
-                  }
-                }
-                t4 = t4.return;
-              }
-            }
-            function Ec3(e4, t4, n4) {
-              var r4 = e4.pingCache;
-              r4 !== null && r4.delete(t4), t4 = Me2(), e4.pingedLanes |= e4.suspendedLanes & n4, ve3 === e4 && (xe3 & n4) === n4 && (ye3 === 4 || ye3 === 3 && (xe3 & 130023424) === xe3 && 500 > Se3() - oi3 ? Wt2(e4, 0) : ii3 |= n4), De3(e4, t4);
-            }
-            function Iu3(e4, t4) {
-              t4 === 0 && ((e4.mode & 1) === 0 ? t4 = 1 : (t4 = ir3, ir3 <<= 1, (ir3 & 130023424) === 0 && (ir3 = 4194304)));
-              var n4 = Me2();
-              e4 = Xr3(e4, t4), e4 !== null && (Nn3(e4, t4, n4), De3(e4, n4));
-            }
-            function _c3(e4) {
-              var t4 = e4.memoizedState, n4 = 0;
-              t4 !== null && (n4 = t4.retryLane), Iu3(e4, n4);
-            }
-            function xc3(e4, t4) {
-              var n4 = 0;
-              switch (e4.tag) {
-                case 13:
-                  var r4 = e4.stateNode, l4 = e4.memoizedState;
-                  l4 !== null && (n4 = l4.retryLane);
-                  break;
-                case 19:
-                  r4 = e4.stateNode;
-                  break;
-                default:
-                  throw Error(m4(314));
-              }
-              r4 !== null && r4.delete(t4), Iu3(e4, n4);
-            }
-            var Ou3;
-            Ou3 = function(e4, t4, n4) {
-              if (e4 !== null) if (e4.memoizedProps !== t4.pendingProps || Ie3.current) Be3 = true;
-              else {
-                if ((e4.lanes & n4) === 0 && (t4.flags & 128) === 0) return Be3 = false, cc3(e4, t4, n4);
-                Be3 = (e4.flags & 131072) !== 0;
-              }
-              else Be3 = false, ae3 && (t4.flags & 1048576) !== 0 && wo3(t4, hr3, t4.index);
-              switch (t4.lanes = 0, t4.tag) {
-                case 2:
-                  var r4 = t4.type;
-                  e4 !== null && (e4.alternate = null, t4.alternate = null, t4.flags |= 2), e4 = t4.pendingProps;
-                  var l4 = tn3(t4, Pe3.current);
-                  rn3(t4, n4), l4 = jl3(null, t4, r4, e4, l4, n4);
-                  var i4 = Ul3();
-                  return t4.flags |= 1, typeof l4 == "object" && l4 !== null && typeof l4.render == "function" && l4.$$typeof === void 0 ? (t4.tag = 1, t4.memoizedState = null, t4.updateQueue = null, Oe2(r4) ? (i4 = true, rr3(t4)) : i4 = false, t4.memoizedState = l4.state !== null && l4.state !== void 0 ? l4.state : null, Rl3(t4), l4.updater = mr3, t4.stateNode = l4, l4._reactInternals = t4, zl3(t4, r4, e4, n4), t4 = Xl3(null, t4, r4, true, i4, n4)) : (t4.tag = 0, ae3 && i4 && Cl3(t4), Te3(null, t4, l4, n4), t4 = t4.child), t4;
-                case 16:
-                  r4 = t4.elementType;
-                  e: {
-                    switch (e4 !== null && (e4.alternate = null, t4.alternate = null, t4.flags |= 2), e4 = t4.pendingProps, l4 = r4._init, r4 = l4(r4._payload), t4.type = r4, l4 = t4.tag = Rc3(r4), e4 = nt2(r4, e4), l4) {
-                      case 0:
-                        t4 = Gl3(null, t4, r4, e4, n4);
-                        break e;
-                      case 1:
-                        t4 = lu3(null, t4, r4, e4, n4);
-                        break e;
-                      case 11:
-                        t4 = bo3(null, t4, r4, e4, n4);
-                        break e;
-                      case 14:
-                        t4 = eu3(null, t4, r4, nt2(r4.type, e4), n4);
-                        break e;
-                    }
-                    throw Error(m4(306, r4, ""));
-                  }
-                  return t4;
-                case 0:
-                  return r4 = t4.type, l4 = t4.pendingProps, l4 = t4.elementType === r4 ? l4 : nt2(r4, l4), Gl3(e4, t4, r4, l4, n4);
-                case 1:
-                  return r4 = t4.type, l4 = t4.pendingProps, l4 = t4.elementType === r4 ? l4 : nt2(r4, l4), lu3(e4, t4, r4, l4, n4);
-                case 3:
-                  e: {
-                    if (iu3(t4), e4 === null) throw Error(m4(387));
-                    r4 = t4.pendingProps, i4 = t4.memoizedState, l4 = i4.element, po3(e4, t4), pr3(t4, r4, null, n4);
-                    var a4 = t4.memoizedState;
-                    if (r4 = a4.element, je3 && i4.isDehydrated) if (i4 = { element: r4, isDehydrated: false, cache: a4.cache, transitions: a4.transitions }, t4.updateQueue.baseState = i4, t4.memoizedState = i4, t4.flags & 256) {
-                      l4 = Error(m4(423)), t4 = ou3(e4, t4, r4, n4, l4);
-                      break e;
-                    } else if (r4 !== l4) {
-                      l4 = Error(m4(424)), t4 = ou3(e4, t4, r4, n4, l4);
-                      break e;
-                    } else for (je3 && (Ae3 = ka3(t4.stateNode.containerInfo), Ue3 = t4, ae3 = true, rt3 = null, Tn3 = false), n4 = ko2(t4, null, r4, n4), t4.child = n4; n4; ) n4.flags = n4.flags & -3 | 4096, n4 = n4.sibling;
-                    else {
-                      if (un3(), r4 === l4) {
-                        t4 = _t2(e4, t4, n4);
-                        break e;
-                      }
-                      Te3(e4, t4, r4, n4);
-                    }
-                    t4 = t4.child;
-                  }
-                  return t4;
-                case 5:
-                  return zo3(t4), e4 === null && Ml3(t4), r4 = t4.type, l4 = t4.pendingProps, i4 = e4 !== null ? e4.memoizedProps : null, a4 = l4.children, Rt3(r4, l4) ? a4 = null : i4 !== null && Rt3(r4, i4) && (t4.flags |= 32), ru3(e4, t4), Te3(e4, t4, a4, n4), t4.child;
-                case 6:
-                  return e4 === null && Ml3(t4), null;
-                case 13:
-                  return uu3(e4, t4, n4);
-                case 4:
-                  return Il3(t4, t4.stateNode.containerInfo), r4 = t4.pendingProps, e4 === null ? t4.child = sn3(t4, null, r4, n4) : Te3(e4, t4, r4, n4), t4.child;
-                case 11:
-                  return r4 = t4.type, l4 = t4.pendingProps, l4 = t4.elementType === r4 ? l4 : nt2(r4, l4), bo3(e4, t4, r4, l4, n4);
-                case 7:
-                  return Te3(e4, t4, t4.pendingProps, n4), t4.child;
-                case 8:
-                  return Te3(e4, t4, t4.pendingProps.children, n4), t4.child;
-                case 12:
-                  return Te3(e4, t4, t4.pendingProps.children, n4), t4.child;
-                case 10:
-                  e: {
-                    if (r4 = t4.type._context, l4 = t4.pendingProps, i4 = t4.memoizedProps, a4 = l4.value, fo3(t4, r4, a4), i4 !== null) if (ot2(i4.value, a4)) {
-                      if (i4.children === l4.children && !Ie3.current) {
-                        t4 = _t2(e4, t4, n4);
-                        break e;
-                      }
-                    } else for (i4 = t4.child, i4 !== null && (i4.return = t4); i4 !== null; ) {
-                      var f4 = i4.dependencies;
-                      if (f4 !== null) {
-                        a4 = i4.child;
-                        for (var S4 = f4.firstContext; S4 !== null; ) {
-                          if (S4.context === r4) {
-                            if (i4.tag === 1) {
-                              S4 = yt3(-1, n4 & -n4), S4.tag = 2;
-                              var N4 = i4.updateQueue;
-                              if (N4 !== null) {
-                                N4 = N4.shared;
-                                var O4 = N4.pending;
-                                O4 === null ? S4.next = S4 : (S4.next = O4.next, O4.next = S4), N4.pending = S4;
-                              }
-                            }
-                            i4.lanes |= n4, S4 = i4.alternate, S4 !== null && (S4.lanes |= n4), Pl3(i4.return, n4, t4), f4.lanes |= n4;
-                            break;
-                          }
-                          S4 = S4.next;
-                        }
-                      } else if (i4.tag === 10) a4 = i4.type === t4.type ? null : i4.child;
-                      else if (i4.tag === 18) {
-                        if (a4 = i4.return, a4 === null) throw Error(m4(341));
-                        a4.lanes |= n4, f4 = a4.alternate, f4 !== null && (f4.lanes |= n4), Pl3(a4, n4, t4), a4 = i4.sibling;
-                      } else a4 = i4.child;
-                      if (a4 !== null) a4.return = i4;
-                      else for (a4 = i4; a4 !== null; ) {
-                        if (a4 === t4) {
-                          a4 = null;
-                          break;
-                        }
-                        if (i4 = a4.sibling, i4 !== null) {
-                          i4.return = a4.return, a4 = i4;
-                          break;
-                        }
-                        a4 = a4.return;
-                      }
-                      i4 = a4;
-                    }
-                    Te3(e4, t4, l4.children, n4), t4 = t4.child;
-                  }
-                  return t4;
-                case 9:
-                  return l4 = t4.type, r4 = t4.pendingProps.children, rn3(t4, n4), l4 = Ve3(l4), r4 = r4(l4), t4.flags |= 1, Te3(e4, t4, r4, n4), t4.child;
-                case 14:
-                  return r4 = t4.type, l4 = nt2(r4, t4.pendingProps), l4 = nt2(r4.type, l4), eu3(e4, t4, r4, l4, n4);
-                case 15:
-                  return tu3(e4, t4, t4.type, t4.pendingProps, n4);
-                case 17:
-                  return r4 = t4.type, l4 = t4.pendingProps, l4 = t4.elementType === r4 ? l4 : nt2(r4, l4), e4 !== null && (e4.alternate = null, t4.alternate = null, t4.flags |= 2), t4.tag = 1, Oe2(r4) ? (e4 = true, rr3(t4)) : e4 = false, rn3(t4, n4), yo3(t4, r4, l4), zl3(t4, r4, l4, n4), Xl3(null, t4, r4, true, e4, n4);
-                case 19:
-                  return fu3(e4, t4, n4);
-                case 22:
-                  return nu3(e4, t4, n4);
-              }
-              throw Error(m4(156, t4.tag));
-            };
-            function Fu3(e4, t4) {
-              return gl3(e4, t4);
-            }
-            function Pc3(e4, t4, n4, r4) {
-              this.tag = e4, this.key = n4, this.sibling = this.child = this.return = this.stateNode = this.type = this.elementType = null, this.index = 0, this.ref = null, this.pendingProps = t4, this.dependencies = this.memoizedState = this.updateQueue = this.memoizedProps = null, this.mode = r4, this.subtreeFlags = this.flags = 0, this.deletions = null, this.childLanes = this.lanes = 0, this.alternate = null;
-            }
-            function Ze2(e4, t4, n4, r4) {
-              return new Pc3(e4, t4, n4, r4);
-            }
-            function mi3(e4) {
-              return e4 = e4.prototype, !(!e4 || !e4.isReactComponent);
-            }
-            function Rc3(e4) {
-              if (typeof e4 == "function") return mi3(e4) ? 1 : 0;
-              if (e4 != null) {
-                if (e4 = e4.$$typeof, e4 === j4) return 11;
-                if (e4 === P4) return 14;
-              }
-              return 2;
-            }
-            function Ot3(e4, t4) {
-              var n4 = e4.alternate;
-              return n4 === null ? (n4 = Ze2(e4.tag, t4, e4.key, e4.mode), n4.elementType = e4.elementType, n4.type = e4.type, n4.stateNode = e4.stateNode, n4.alternate = e4, e4.alternate = n4) : (n4.pendingProps = t4, n4.type = e4.type, n4.flags = 0, n4.subtreeFlags = 0, n4.deletions = null), n4.flags = e4.flags & 14680064, n4.childLanes = e4.childLanes, n4.lanes = e4.lanes, n4.child = e4.child, n4.memoizedProps = e4.memoizedProps, n4.memoizedState = e4.memoizedState, n4.updateQueue = e4.updateQueue, t4 = e4.dependencies, n4.dependencies = t4 === null ? null : { lanes: t4.lanes, firstContext: t4.firstContext }, n4.sibling = e4.sibling, n4.index = e4.index, n4.ref = e4.ref, n4;
-            }
-            function Kr3(e4, t4, n4, r4, l4, i4) {
-              var a4 = 2;
-              if (r4 = e4, typeof e4 == "function") mi3(e4) && (a4 = 1);
-              else if (typeof e4 == "string") a4 = 5;
-              else e: switch (e4) {
-                case c4:
-                  return Xt3(n4.children, l4, i4, t4);
-                case h4:
-                  a4 = 8, l4 |= 8;
-                  break;
-                case z4:
-                  return e4 = Ze2(12, n4, t4, l4 | 2), e4.elementType = z4, e4.lanes = i4, e4;
-                case L4:
-                  return e4 = Ze2(13, n4, t4, l4), e4.elementType = L4, e4.lanes = i4, e4;
-                case w4:
-                  return e4 = Ze2(19, n4, t4, l4), e4.elementType = w4, e4.lanes = i4, e4;
-                case A4:
-                  return Jr3(n4, l4, i4, t4);
-                default:
-                  if (typeof e4 == "object" && e4 !== null) switch (e4.$$typeof) {
-                    case x4:
-                      a4 = 10;
-                      break e;
-                    case k4:
-                      a4 = 9;
-                      break e;
-                    case j4:
-                      a4 = 11;
-                      break e;
-                    case P4:
-                      a4 = 14;
-                      break e;
-                    case T4:
-                      a4 = 16, r4 = null;
-                      break e;
-                  }
-                  throw Error(m4(130, e4 == null ? e4 : typeof e4, ""));
-              }
-              return t4 = Ze2(a4, n4, t4, l4), t4.elementType = e4, t4.type = r4, t4.lanes = i4, t4;
-            }
-            function Xt3(e4, t4, n4, r4) {
-              return e4 = Ze2(7, e4, r4, t4), e4.lanes = n4, e4;
-            }
-            function Jr3(e4, t4, n4, r4) {
-              return e4 = Ze2(22, e4, r4, t4), e4.elementType = A4, e4.lanes = n4, e4.stateNode = {}, e4;
-            }
-            function vi3(e4, t4, n4) {
-              return e4 = Ze2(6, e4, null, t4), e4.lanes = n4, e4;
-            }
-            function hi3(e4, t4, n4) {
-              return t4 = Ze2(4, e4.children !== null ? e4.children : [], e4.key, t4), t4.lanes = n4, t4.stateNode = { containerInfo: e4.containerInfo, pendingChildren: null, implementation: e4.implementation }, t4;
-            }
-            function kc3(e4, t4, n4, r4, l4) {
-              this.tag = t4, this.containerInfo = e4, this.finishedWork = this.pingCache = this.current = this.pendingChildren = null, this.timeoutHandle = sl3, this.callbackNode = this.pendingContext = this.context = null, this.callbackPriority = 0, this.eventTimes = vl3(0), this.expirationTimes = vl3(-1), this.entangledLanes = this.finishedLanes = this.mutableReadLanes = this.expiredLanes = this.pingedLanes = this.suspendedLanes = this.pendingLanes = 0, this.entanglements = vl3(0), this.identifierPrefix = r4, this.onRecoverableError = l4, je3 && (this.mutableSourceEagerHydrationData = null);
-            }
-            function Du3(e4, t4, n4, r4, l4, i4, a4, f4, S4) {
-              return e4 = new kc3(e4, t4, n4, f4, S4), t4 === 1 ? (t4 = 1, i4 === true && (t4 |= 8)) : t4 = 0, i4 = Ze2(3, null, null, t4), e4.current = i4, i4.stateNode = e4, i4.memoizedState = { element: r4, isDehydrated: n4, cache: null, transitions: null }, Rl3(i4), e4;
-            }
-            function Hu3(e4) {
-              if (!e4) return zt3;
-              e4 = e4._reactInternals;
-              e: {
-                if (b4(e4) !== e4 || e4.tag !== 1) throw Error(m4(170));
-                var t4 = e4;
-                do {
-                  switch (t4.tag) {
-                    case 3:
-                      t4 = t4.stateNode.context;
-                      break e;
-                    case 1:
-                      if (Oe2(t4.type)) {
-                        t4 = t4.stateNode.__reactInternalMemoizedMergedChildContext;
-                        break e;
-                      }
-                  }
-                  t4 = t4.return;
-                } while (t4 !== null);
-                throw Error(m4(171));
-              }
-              if (e4.tag === 1) {
-                var n4 = e4.type;
-                if (Oe2(n4)) return oo3(e4, n4, t4);
-              }
-              return t4;
-            }
-            function ju3(e4) {
-              var t4 = e4._reactInternals;
-              if (t4 === void 0) throw typeof e4.render == "function" ? Error(m4(188)) : (e4 = Object.keys(e4).join(","), Error(m4(268, e4)));
-              return e4 = ee3(t4), e4 === null ? null : e4.stateNode;
-            }
-            function Uu3(e4, t4) {
-              if (e4 = e4.memoizedState, e4 !== null && e4.dehydrated !== null) {
-                var n4 = e4.retryLane;
-                e4.retryLane = n4 !== 0 && n4 < t4 ? n4 : t4;
-              }
-            }
-            function gi3(e4, t4) {
-              Uu3(e4, t4), (e4 = e4.alternate) && Uu3(e4, t4);
-            }
-            function zc3(e4) {
-              return e4 = ee3(e4), e4 === null ? null : e4.stateNode;
-            }
-            function Cc3() {
-              return null;
-            }
-            return s4.attemptContinuousHydration = function(e4) {
-              if (e4.tag === 13) {
-                var t4 = Me2();
-                Je2(e4, 134217728, t4), gi3(e4, 134217728);
-              }
-            }, s4.attemptHydrationAtCurrentPriority = function(e4) {
-              if (e4.tag === 13) {
-                var t4 = Me2(), n4 = Lt3(e4);
-                Je2(e4, n4, t4), gi3(e4, n4);
-              }
-            }, s4.attemptSynchronousHydration = function(e4) {
-              switch (e4.tag) {
-                case 3:
-                  var t4 = e4.stateNode;
-                  if (t4.current.memoizedState.isDehydrated) {
-                    var n4 = Cn3(t4.pendingLanes);
-                    n4 !== 0 && (hl3(t4, n4 | 1), De3(t4, Se3()), (Y4 & 6) === 0 && (mn3(), ut3()));
-                  }
-                  break;
-                case 13:
-                  var r4 = Me2();
-                  zu3(function() {
-                    return Je2(e4, 1, r4);
-                  }), gi3(e4, 1);
-              }
-            }, s4.batchedUpdates = function(e4, t4) {
-              var n4 = Y4;
-              Y4 |= 1;
-              try {
-                return e4(t4);
-              } finally {
-                Y4 = n4, Y4 === 0 && (mn3(), sr3 && ut3());
-              }
-            }, s4.createComponentSelector = function(e4) {
-              return { $$typeof: Or3, value: e4 };
-            }, s4.createContainer = function(e4, t4, n4, r4, l4, i4, a4) {
-              return Du3(e4, t4, false, null, n4, r4, l4, i4, a4);
-            }, s4.createHasPseudoClassSelector = function(e4) {
-              return { $$typeof: Fr3, value: e4 };
-            }, s4.createHydrationContainer = function(e4, t4, n4, r4, l4, i4, a4, f4, S4) {
-              return e4 = Du3(n4, r4, true, e4, l4, i4, a4, f4, S4), e4.context = Hu3(null), n4 = e4.current, r4 = Me2(), l4 = Lt3(n4), i4 = yt3(r4, l4), i4.callback = t4 ?? null, Nt3(n4, i4), e4.current.lanes = l4, Nn3(e4, l4, r4), De3(e4, r4), e4;
-            }, s4.createPortal = function(e4, t4, n4) {
-              var r4 = 3 < arguments.length && arguments[3] !== void 0 ? arguments[3] : null;
-              return { $$typeof: C4, key: r4 == null ? null : "" + r4, children: e4, containerInfo: t4, implementation: n4 };
-            }, s4.createRoleSelector = function(e4) {
-              return { $$typeof: Dr3, value: e4 };
-            }, s4.createTestNameSelector = function(e4) {
-              return { $$typeof: Hr3, value: e4 };
-            }, s4.createTextSelector = function(e4) {
-              return { $$typeof: jr3, value: e4 };
-            }, s4.deferredUpdates = function(e4) {
-              var t4 = J4, n4 = me3.transition;
-              try {
-                return me3.transition = null, J4 = 16, e4();
-              } finally {
-                J4 = t4, me3.transition = n4;
-              }
-            }, s4.discreteUpdates = function(e4, t4, n4, r4, l4) {
-              var i4 = J4, a4 = me3.transition;
-              try {
-                return me3.transition = null, J4 = 1, e4(t4, n4, r4, l4);
-              } finally {
-                J4 = i4, me3.transition = a4, Y4 === 0 && mn3();
-              }
-            }, s4.findAllNodes = ri3, s4.findBoundingRects = function(e4, t4) {
-              if (!Pn3) throw Error(m4(363));
-              t4 = ri3(e4, t4), e4 = [];
-              for (var n4 = 0; n4 < t4.length; n4++) e4.push(ea3(t4[n4]));
-              for (t4 = e4.length - 1; 0 < t4; t4--) {
-                n4 = e4[t4];
-                for (var r4 = n4.x, l4 = r4 + n4.width, i4 = n4.y, a4 = i4 + n4.height, f4 = t4 - 1; 0 <= f4; f4--) if (t4 !== f4) {
-                  var S4 = e4[f4], N4 = S4.x, O4 = N4 + S4.width, B4 = S4.y, U4 = B4 + S4.height;
-                  if (r4 >= N4 && i4 >= B4 && l4 <= O4 && a4 <= U4) {
-                    e4.splice(t4, 1);
-                    break;
-                  } else if (r4 !== N4 || n4.width !== S4.width || U4 < i4 || B4 > a4) {
-                    if (!(i4 !== B4 || n4.height !== S4.height || O4 < r4 || N4 > l4)) {
-                      N4 > r4 && (S4.width += N4 - r4, S4.x = r4), O4 < l4 && (S4.width = l4 - N4), e4.splice(t4, 1);
-                      break;
-                    }
-                  } else {
-                    B4 > i4 && (S4.height += B4 - i4, S4.y = i4), U4 < a4 && (S4.height = a4 - B4), e4.splice(t4, 1);
-                    break;
-                  }
                 }
               }
-              return e4;
-            }, s4.findHostInstance = ju3, s4.findHostInstanceWithNoPortals = function(e4) {
-              return e4 = F4(e4), e4 = e4 !== null ? Pt3(e4) : null, e4 === null ? null : e4.stateNode;
-            }, s4.findHostInstanceWithWarning = function(e4) {
-              return ju3(e4);
-            }, s4.flushControlled = function(e4) {
-              var t4 = Y4;
-              Y4 |= 1;
-              var n4 = me3.transition, r4 = J4;
-              try {
-                me3.transition = null, J4 = 1, e4();
-              } finally {
-                J4 = r4, me3.transition = n4, Y4 = t4, Y4 === 0 && (mn3(), ut3());
+            }
+            return e4;
+          }, Q4.findHostInstance = sf2, Q4.findHostInstanceWithNoPortals = function(e4) {
+            return e4 = m4(e4), e4 = e4 !== null ? k4(e4) : null, e4 === null ? null : or3(e4.stateNode);
+          }, Q4.findHostInstanceWithWarning = function(e4) {
+            return sf2(e4);
+          }, Q4.flushPassiveEffects = tr3, Q4.flushSyncFromReconciler = function(e4) {
+            var n4 = G4;
+            G4 |= 1;
+            var t4 = O4.T, o4 = Yn3();
+            try {
+              if (Ie3(2), O4.T = null, e4) return e4();
+            } finally {
+              Ie3(o4), O4.T = t4, G4 = n4, (G4 & 6) === 0 && oo3(0, false);
+            }
+          }, Q4.flushSyncWork = Qc3, Q4.focusWithin = function(e4, n4) {
+            if (!rr3) throw Error(c4(363));
+            for (e4 = cl3(e4), n4 = Wc3(e4, n4), n4 = Array.from(n4), e4 = 0; e4 < n4.length; ) {
+              var t4 = n4[e4++], o4 = t4.tag;
+              if (!ir3(t4)) {
+                if ((o4 === 5 || o4 === 26 || o4 === 27) && vm3(t4.stateNode)) return true;
+                for (t4 = t4.child; t4 !== null; ) n4.push(t4), t4 = t4.sibling;
               }
-            }, s4.flushPassiveEffects = Gt2, s4.flushSync = zu3, s4.focusWithin = function(e4, t4) {
-              if (!Pn3) throw Error(m4(363));
-              for (e4 = ei3(e4), t4 = Pu3(e4, t4), t4 = Array.from(t4), e4 = 0; e4 < t4.length; ) {
-                var n4 = t4[e4++];
-                if (!Rn3(n4)) {
-                  if (n4.tag === 5 && ra3(n4.stateNode)) return true;
-                  for (n4 = n4.child; n4 !== null; ) t4.push(n4), n4 = n4.sibling;
-                }
-              }
-              return false;
-            }, s4.getCurrentUpdatePriority = function() {
-              return J4;
-            }, s4.getFindAllNodesFailureDescription = function(e4, t4) {
-              if (!Pn3) throw Error(m4(363));
-              var n4 = 0, r4 = [];
-              e4 = [ei3(e4), 0];
-              for (var l4 = 0; l4 < e4.length; ) {
-                var i4 = e4[l4++], a4 = e4[l4++], f4 = t4[a4];
-                if ((i4.tag !== 5 || !Rn3(i4)) && (ti3(i4, f4) && (r4.push(ni3(f4)), a4++, a4 > n4 && (n4 = a4)), a4 < t4.length)) for (i4 = i4.child; i4 !== null; ) e4.push(i4, a4), i4 = i4.sibling;
-              }
-              if (n4 < t4.length) {
-                for (e4 = []; n4 < t4.length; n4++) e4.push(ni3(t4[n4]));
-                return `findAllNodes was able to match part of the selector:
-    ` + (r4.join(" > ") + `
+            }
+            return false;
+          }, Q4.getFindAllNodesFailureDescription = function(e4, n4) {
+            if (!rr3) throw Error(c4(363));
+            var t4 = 0, o4 = [];
+            e4 = [cl3(e4), 0];
+            for (var r4 = 0; r4 < e4.length; ) {
+              var i4 = e4[r4++], s4 = i4.tag, d4 = e4[r4++], v5 = n4[d4];
+              if ((s4 !== 5 && s4 !== 26 && s4 !== 27 || !ir3(i4)) && (fl3(i4, v5) && (o4.push(dl3(v5)), d4++, d4 > t4 && (t4 = d4)), d4 < n4.length)) for (i4 = i4.child; i4 !== null; ) e4.push(i4, d4), i4 = i4.sibling;
+            }
+            if (t4 < n4.length) {
+              for (e4 = []; t4 < n4.length; t4++) e4.push(dl3(n4[t4]));
+              return `findAllNodes was able to match part of the selector:
+    ` + (o4.join(" > ") + `
   
   No matching component was found for:
     `) + e4.join(" > ");
-              }
-              return null;
-            }, s4.getPublicRootInstance = function(e4) {
-              return e4 = e4.current, e4.child ? e4.child.tag === 5 ? vt3(e4.child.stateNode) : e4.child.stateNode : null;
-            }, s4.injectIntoDevTools = function(e4) {
-              if (e4 = { bundleType: e4.bundleType, version: e4.version, rendererPackageName: e4.rendererPackageName, rendererConfig: e4.rendererConfig, overrideHookState: null, overrideHookStateDeletePath: null, overrideHookStateRenamePath: null, overrideProps: null, overridePropsDeletePath: null, overridePropsRenamePath: null, setErrorHandler: null, setSuspenseHandler: null, scheduleUpdate: null, currentDispatcherRef: _4.ReactCurrentDispatcher, findHostInstanceByFiber: zc3, findFiberByHostInstance: e4.findFiberByHostInstance || Cc3, findHostInstancesForRefresh: null, scheduleRefresh: null, scheduleRoot: null, setRefreshHandler: null, getCurrentFiber: null, reconcilerVersion: "18.0.0-fc46dba67-20220329" }, typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ > "u") e4 = false;
+            }
+            return null;
+          }, Q4.getPublicRootInstance = function(e4) {
+            if (e4 = e4.current, !e4.child) return null;
+            switch (e4.child.tag) {
+              case 27:
+              case 5:
+                return or3(e4.child.stateNode);
+              default:
+                return e4.child.stateNode;
+            }
+          }, Q4.injectIntoDevTools = function() {
+            var e4 = { bundleType: 0, version: Qp3, rendererPackageName: Gp3, currentDispatcherRef: O4, reconcilerVersion: "19.3.0" };
+            if (gf2 !== null && (e4.rendererConfig = gf2), typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ > "u") e4 = false;
+            else {
+              var n4 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
+              if (n4.isDisabled || !n4.supportsFiber) e4 = true;
               else {
-                var t4 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
-                if (t4.isDisabled || !t4.supportsFiber) e4 = true;
-                else {
-                  try {
-                    ur3 = t4.inject(e4), it3 = t4;
-                  } catch {
-                  }
-                  e4 = !!t4.checkDCE;
+                try {
+                  ar3 = n4.inject(e4), dn3 = n4;
+                } catch {
                 }
+                e4 = !!n4.checkDCE;
               }
-              return e4;
-            }, s4.isAlreadyRendering = function() {
-              return false;
-            }, s4.observeVisibleRects = function(e4, t4, n4, r4) {
-              if (!Pn3) throw Error(m4(363));
-              e4 = ri3(e4, t4);
-              var l4 = la3(e4, n4, r4).disconnect;
-              return { disconnect: function() {
-                l4();
-              } };
-            }, s4.registerMutableSourceForHydration = function(e4, t4) {
-              var n4 = t4._getVersion;
-              n4 = n4(t4._source), e4.mutableSourceEagerHydrationData == null ? e4.mutableSourceEagerHydrationData = [t4, n4] : e4.mutableSourceEagerHydrationData.push(t4, n4);
-            }, s4.runWithPriority = function(e4, t4) {
-              var n4 = J4;
-              try {
-                return J4 = e4, t4();
-              } finally {
-                J4 = n4;
-              }
-            }, s4.shouldError = function() {
-              return null;
-            }, s4.shouldSuspend = function() {
-              return false;
-            }, s4.updateContainer = function(e4, t4, n4, r4) {
-              var l4 = t4.current, i4 = Me2(), a4 = Lt3(l4);
-              return n4 = Hu3(n4), t4.context === null ? t4.context = n4 : t4.pendingContext = n4, t4 = yt3(i4, a4), t4.payload = { element: e4 }, r4 = r4 === void 0 ? null : r4, r4 !== null && (t4.callback = r4), Nt3(l4, t4), e4 = Je2(l4, a4, i4), e4 !== null && dr3(e4, l4, a4), a4;
-            }, s4;
-          };
-        });
-        Ci3 = vn3((Lf2, as3) => {
-          "use strict";
-          as3.exports = ss3();
-        });
-        pt3 = hn3(yi3());
-        Qc3 = typeof window > "u" || !window.navigator || /ServerSideRendering|^Deno\//.test(window.navigator.userAgent);
-        Wu3 = Qc3 ? useEffect : useLayoutEffect;
-        Wc3 = (o4) => typeof o4 == "object" && typeof o4.then == "function";
-        Kt3 = [];
-        Yu3 = (o4, u4, s4) => Xu3(o4, u4, false, s4);
-        Ku3 = (o4, u4, s4) => {
-          Xu3(o4, u4, true, s4);
-        };
-        Ju3 = (o4) => {
-          if (o4 === void 0 || o4.length === 0) Kt3.splice(0, Kt3.length);
-          else {
-            let u4 = Kt3.find((s4) => Gu3(o4, s4.keys, s4.equal));
-            u4 && u4.remove();
+            }
+            return e4;
+          }, Q4.isAlreadyRendering = function() {
+            return (G4 & 6) !== 0;
+          }, Q4.observeVisibleRects = function(e4, n4, t4, o4) {
+            if (!rr3) throw Error(c4(363));
+            e4 = pl3(e4, n4);
+            var r4 = ym3(e4, t4, o4).disconnect;
+            return { disconnect: function() {
+              r4();
+            } };
+          }, Q4.shouldError = function() {
+            return null;
+          }, Q4.shouldSuspend = function() {
+            return false;
+          }, Q4.startHostTransition = function(e4, n4, t4, o4) {
+            if (e4.tag !== 5) throw Error(c4(476));
+            var r4 = As3(e4).queue;
+            Ms3(e4, r4, n4, ho3, t4 === null ? f4 : function() {
+              var i4 = As3(e4);
+              return i4.next === null && (i4 = e4.alternate.memoizedState), qo3(e4, i4.next.queue, {}, sn3()), t4(o4);
+            });
+          }, Q4.updateContainer = function(e4, n4, t4, o4) {
+            var r4 = n4.current, i4 = sn3();
+            return cf2(r4, i4, e4, n4, t4, o4), i4;
+          }, Q4.updateContainerSync = function(e4, n4, t4, o4) {
+            return cf2(n4.current, 2, e4, n4, t4, o4), 2;
+          }, Q4;
+        }, l4.exports.default = l4.exports, Object.defineProperty(l4.exports, "__esModule", { value: true });
+      })(Pu3)), Pu3.exports;
+    }
+    function Jg2() {
+      return Id3 || (Id3 = 1, xd3.exports = Gg2()), xd3.exports;
+    }
+    function Yg2(l4) {
+      return l4 in Zi3;
+    }
+    function Du3(l4) {
+      return Zi3[l4];
+    }
+    function Mu3(l4) {
+      if (typeof l4 == "function") {
+        let a4 = `${Zg2++}`;
+        return Zi3[a4] = l4, a4;
+      } else Object.assign(Zi3, l4);
+    }
+    function eb2(l4) {
+      let a4 = Xg2(l4);
+      return a4.injectIntoDevTools(), a4;
+    }
+    function Kd3(l4, a4) {
+      let u4 = ra3(l4), f4 = Du3(u4);
+      if (l4 !== "primitive" && !f4) throw new Error(`R3F: ${u4} is not part of the THREE namespace! Did you forget to extend? See: https://docs.pmnd.rs/react-three-fiber/api/objects#using-3rd-party-objects-declaratively`);
+      if (l4 === "primitive" && !a4.object) throw new Error("R3F: Primitives without 'object' are invalid!");
+      if (a4.args !== void 0 && !Array.isArray(a4.args)) throw new Error("R3F: The args prop must be an array!");
+    }
+    function tb2(l4, a4, u4) {
+      var f4;
+      return l4 = Yg2(ra3(l4)) ? l4 : l4.replace(nb2, ""), Kd3(l4, a4), l4 === "primitive" && (f4 = a4.object) != null && f4.__r3f && delete a4.object.__r3f, Ji3(a4.object, u4, l4, a4);
+    }
+    function ob2(l4) {
+      if (!l4.isHidden) {
+        var a4;
+        l4.props.attach && (a4 = l4.parent) != null && a4.object ? Xi3(l4.parent, l4) : Xe3(l4.object) && (l4.previousVisible = l4.object.visible, l4.object.visible = false), l4.isHidden = true, Pr3(l4);
+      }
+    }
+    function Xd3(l4) {
+      if (l4.isHidden) {
+        var a4;
+        if (l4.props.attach && (a4 = l4.parent) != null && a4.object) Ki3(l4.parent, l4);
+        else if (Xe3(l4.object)) {
+          var u4;
+          l4.object.visible = (u4 = l4.previousVisible) != null ? u4 : true;
+        }
+        l4.previousVisible = void 0, l4.isHidden = false, Pr3(l4);
+      }
+    }
+    function Au3(l4, a4, u4) {
+      let f4 = a4.root.getState();
+      if (!(!l4.parent && l4.object !== f4.scene)) {
+        if (!a4.object) {
+          var c4, h4;
+          let S4 = Du3(ra3(a4.type));
+          a4.object = (c4 = a4.props.object) != null ? c4 : new S4(...(h4 = a4.props.args) != null ? h4 : []), a4.object.__r3f = a4;
+        }
+        if (xt3(a4.object, a4.props), a4.props.attach) Ki3(l4, a4);
+        else if (Xe3(a4.object) && Xe3(l4.object)) {
+          let S4 = l4.object.children.indexOf(u4?.object);
+          if (u4 && S4 !== -1) {
+            let m4 = l4.object.children.indexOf(a4.object);
+            if (m4 !== -1) {
+              l4.object.children.splice(m4, 1);
+              let g4 = m4 < S4 ? S4 - 1 : S4;
+              l4.object.children.splice(g4, 0, a4.object);
+            } else a4.object.parent = l4.object, l4.object.children.splice(S4, 0, a4.object), a4.object.dispatchEvent({ type: "added" }), l4.object.dispatchEvent({ type: "childadded", child: a4.object });
+          } else l4.object.add(a4.object);
+        }
+        for (let S4 of a4.children) Au3(a4, S4);
+        Pr3(a4);
+      }
+    }
+    function yu3(l4, a4) {
+      if (a4) {
+        if (a4.parent === l4) {
+          let u4 = l4.children.indexOf(a4);
+          u4 !== -1 && l4.children.splice(u4, 1);
+        }
+        a4.parent = l4, l4.children.push(a4), Au3(l4, a4);
+      }
+    }
+    function Ld3(l4, a4, u4) {
+      if (!a4 || !u4) return;
+      if (a4.parent === l4) {
+        let c4 = l4.children.indexOf(a4);
+        c4 !== -1 && l4.children.splice(c4, 1);
+      }
+      a4.parent = l4;
+      let f4 = l4.children.indexOf(u4);
+      f4 !== -1 ? l4.children.splice(f4, 0, a4) : l4.children.push(a4), Au3(l4, a4, u4);
+    }
+    function Zd3(l4) {
+      if (typeof l4.dispose == "function") {
+        let a4 = () => {
+          try {
+            l4.dispose();
+          } catch {
           }
         };
-        gs3 = hn3(Ci3());
-        il3 = hn3(tl3());
-        Bi3 = {};
-        Qi3 = (o4) => {
-          Object.assign(Bi3, o4);
+        typeof IS_REACT_ACT_ENVIRONMENT < "u" ? a4() : (0, Ue3.unstable_scheduleCallback)(Ue3.unstable_IdlePriority, a4);
+      }
+    }
+    function Cu3(l4, a4, u4) {
+      if (!a4) return;
+      let f4 = !!a4.parent;
+      a4.parent = null;
+      let c4 = l4.children.indexOf(a4);
+      c4 !== -1 && l4.children.splice(c4, 1), a4.props.attach ? Xi3(l4, a4) : Xe3(a4.object) && Xe3(l4.object) && (l4.object.remove(a4.object), Eg2(Iu3(a4), a4.object));
+      let h4 = a4.props.dispose !== null && u4 !== false;
+      for (let m4 = a4.children.length - 1; m4 >= 0; m4--) {
+        let g4 = a4.children[m4];
+        Cu3(a4, g4, h4);
+      }
+      if (a4.children.length = 0, delete a4.object.__r3f, h4 && a4.type !== "primitive" && a4.object.type !== "Scene" && Zd3(a4.object), u4 === void 0 && f4) {
+        var S4;
+        let m4 = (S4 = a4.root) == null || S4.getState == null ? void 0 : S4.getState();
+        m4 && m4.internal.frames === 0 && m4.invalidate();
+      }
+    }
+    function rb2(l4, a4) {
+      for (let u4 of [l4, l4.alternate]) if (u4 !== null) if (typeof u4.ref == "function") {
+        u4.refCleanup == null || u4.refCleanup();
+        let f4 = u4.ref(a4);
+        typeof f4 == "function" && (u4.refCleanup = f4);
+      } else u4.ref && (u4.ref.current = a4);
+    }
+    function ib2() {
+      if (Nr3.length !== 0) try {
+        ab2();
+      } finally {
+        Nr3.length = 0;
+      }
+    }
+    function ab2() {
+      for (let [u4] of Nr3) {
+        let f4 = u4.parent;
+        if (f4) {
+          u4.props.attach ? Xi3(f4, u4) : Xe3(u4.object) && Xe3(f4.object) && f4.object.remove(u4.object);
+          for (let c4 of u4.children) c4.props.attach ? Xi3(u4, c4) : Xe3(c4.object) && Xe3(u4.object) && u4.object.remove(c4.object);
+        }
+        u4.isHidden && Xd3(u4), u4.object.__r3f && delete u4.object.__r3f, u4.type !== "primitive" && Zd3(u4.object);
+      }
+      for (let [u4, f4, c4] of Nr3) {
+        u4.props = f4;
+        let h4 = u4.parent;
+        if (h4) {
+          var l4, a4;
+          let S4 = Du3(ra3(u4.type)), m4 = u4.object;
+          u4.object = (l4 = u4.props.object) != null ? l4 : new S4(...(a4 = u4.props.args) != null ? a4 : []), u4.object.__r3f = u4, rb2(c4, u4.object), _g2(Iu3(u4), m4, u4.object), xt3(u4.object, u4.props), u4.props.attach ? Ki3(h4, u4) : Xe3(u4.object) && Xe3(h4.object) && h4.object.add(u4.object);
+          for (let g4 of u4.children) g4.props.attach ? Ki3(u4, g4) : Xe3(g4.object) && Xe3(u4.object) && u4.object.add(g4.object);
+          Pr3(u4);
+        }
+      }
+    }
+    function lb2(l4) {
+      switch (l4) {
+        case "beforetoggle":
+        case "cancel":
+        case "click":
+        case "close":
+        case "contextmenu":
+        case "copy":
+        case "cut":
+        case "auxclick":
+        case "dblclick":
+        case "dragend":
+        case "dragstart":
+        case "drop":
+        case "focusin":
+        case "focusout":
+        case "input":
+        case "invalid":
+        case "keydown":
+        case "keypress":
+        case "keyup":
+        case "mousedown":
+        case "mouseup":
+        case "paste":
+        case "pause":
+        case "play":
+        case "pointercancel":
+        case "pointerdown":
+        case "pointerup":
+        case "ratechange":
+        case "reset":
+        case "resize":
+        case "seeked":
+        case "submit":
+        case "touchcancel":
+        case "touchend":
+        case "touchstart":
+        case "volumechange":
+        case "change":
+        case "selectionchange":
+        case "compositionstart":
+        case "compositionend":
+        case "compositionupdate":
+        case "beforeinput":
+        case "blur":
+        case "fullscreenchange":
+        case "focus":
+        case "hashchange":
+        case "popstate":
+        case "select":
+        case "selectstart":
+          return Cd3;
+        case "drag":
+        case "dragenter":
+        case "dragexit":
+        case "dragleave":
+        case "dragover":
+        case "mousemove":
+        case "mouseout":
+        case "mouseover":
+        case "pointermove":
+        case "pointerout":
+        case "pointerover":
+        case "scroll":
+        case "touchmove":
+        case "wheel":
+        case "mouseenter":
+        case "mouseleave":
+        case "pointerenter":
+        case "pointerleave":
+          return Pd3;
+        case "message":
+          switch ((0, Ue3.unstable_getCurrentPriorityLevel)()) {
+            case Ue3.unstable_ImmediatePriority:
+              return Cd3;
+            case Ue3.unstable_UserBlockingPriority:
+              return Pd3;
+            case Ue3.unstable_NormalPriority:
+            case Ue3.unstable_LowPriority:
+              return qi3;
+            case Ue3.unstable_IdlePriority:
+              return Ag2;
+            default:
+              return qi3;
+          }
+        default:
+          return qi3;
+      }
+    }
+    function ub2(l4) {
+      typeof queueMicrotask == "function" ? queueMicrotask(l4) : typeof Promise < "u" ? Promise.resolve().then(l4).catch((a4) => {
+        setTimeout(() => {
+          throw a4;
+        });
+      }) : setTimeout(l4);
+    }
+    function Yi3(l4, a4) {
+      let u4 = l4.state;
+      switch (a4.type) {
+        case "use":
+          return u4.status === "disposed" ? false : (l4.state = { status: "open" }, true);
+        case "unmount":
+          return u4.status === "disposed" ? false : (l4.state = { status: "closing", token: a4.token }, true);
+        case "dispose":
+          return u4.status !== "closing" || u4.token !== a4.token ? false : (l4.state = { status: "disposed" }, true);
+      }
+    }
+    function Bu3(l4) {
+      let a4 = at3.get(l4), u4 = a4?.fiber, f4 = a4?.store;
+      a4 && console.warn("R3F.createRoot should only be called once!");
+      let c4 = typeof reportError == "function" ? reportError : console.error, h4 = f4 || Lg2(ia3, Uu3), S4 = u4 || it3.createContainer(h4, Mg2, null, false, null, "", c4, c4, c4, null), m4 = a4 || { fiber: S4, store: h4, state: { status: "open" }, ready: Ng2(void 0), configuration: {}, ownsRenderer: false };
+      a4 || at3.set(l4, m4);
+      let g4 = false;
+      return { get ready() {
+        return m4.ready;
+      }, configure(k4 = {}) {
+        if (!Yi3(m4, { type: "use" })) return Pg2(new Error("R3F: Cannot configure a root after disposal has started."));
+        let T4 = m4.ready, { promise: P4, resolve: L4, reject: x4 } = Cg2();
+        m4.ready = P4;
+        let I4 = (A4) => {
+          let z4 = h4.getState();
+          z4.gl || (m4.ownsRenderer = !Ou3(k4.gl), z4.set({ gl: A4 })), Ug2(m4, l4, k4), !m4.unwatchDpr && (k4.dpr === void 0 || Array.isArray(k4.dpr)) && (m4.unwatchDpr = Vg2(m4)), L4(this);
+        }, K4 = () => {
+          try {
+            var A4;
+            let z4 = (A4 = h4.getState().gl) != null ? A4 : xg2(l4, k4.gl);
+            Fu3(z4) ? Promise.resolve(z4).then(I4).catch(x4) : I4(z4);
+          } catch (z4) {
+            x4(z4);
+          }
         };
-        Ni3 = (o4) => "colorSpace" in o4 || "outputColorSpace" in o4;
-        ys3 = () => {
-          var o4;
-          return (o4 = Bi3.ColorManagement) != null ? o4 : null;
+        return T4.status === "pending" ? T4.then(K4, x4) : K4(), P4;
+      }, render(k4) {
+        if (!Yi3(m4, { type: "use" })) return h4;
+        if (!h4.getState().gl && m4.ready.status === "fulfilled" && this.configure(), m4.ready.status === "rejected") throw m4.ready.reason;
+        let T4 = () => {
+          var P4;
+          if (m4.state.status !== "open" || m4.ready.status === "rejected") return;
+          if (m4.ready.status === "pending") {
+            m4.ready.then(T4, c4);
+            return;
+          }
+          let L4 = (P4 = m4.configuration.previous) == null ? void 0 : P4.onCreated, x4 = jsx(cb2, { store: h4, children: k4, onCreated: L4, rootElement: l4 });
+          if (g4) {
+            it3.updateContainer(x4, S4, null, Td3);
+            return;
+          }
+          g4 = true, it3.updateContainerSync(x4, S4, null, Td3), it3.flushSyncWork();
         };
-        Ss3 = (o4) => o4 && o4.isOrthographicCamera;
-        ws3 = (o4) => o4 && o4.hasOwnProperty("current");
-        xn3 = typeof window < "u" && ((cs2 = window.document) != null && cs2.createElement || ((fs3 = window.navigator) == null ? void 0 : fs3.product) === "ReactNative") ? useLayoutEffect : useEffect;
-        Zn3 = class extends Component {
+        return T4(), h4;
+      }, unmount() {
+        at3.get(l4) === m4 && Yd3(l4);
+      } };
+    }
+    function cb2({ store: l4, children: a4, onCreated: u4, rootElement: f4 }) {
+      return Rt3(() => {
+        let c4 = l4.getState();
+        c4.set((h4) => ({ internal: { ...h4.internal, active: true } })), u4 && u4(c4), l4.getState().events.connected || c4.events.connect == null || c4.events.connect(f4);
+      }, []), jsx(ta3.Provider, { value: l4, children: a4 });
+    }
+    function zr3(l4) {
+      try {
+        return l4();
+      } catch (a4) {
+        console.warn("[R3F] Error while unmounting root; teardown may be incomplete:", a4);
+      }
+    }
+    function Yd3(l4, a4) {
+      let u4 = at3.get(l4), f4 = /* @__PURE__ */ Symbol("unmount");
+      if (!u4 || !Yi3(u4, { type: "unmount", token: f4 })) return;
+      let c4 = () => {
+        var h4;
+        if (u4.ready.status === "pending") {
+          u4.ready.then(c4, c4);
+          return;
+        }
+        if (!Yi3(u4, { type: "dispose", token: f4 })) return;
+        at3.delete(l4);
+        let S4 = u4.store.getState();
+        S4.internal.active = false, zr3(() => u4.unwatchDpr == null ? void 0 : u4.unwatchDpr()), zr3(() => S4.events.disconnect == null ? void 0 : S4.events.disconnect()), (h4 = S4.gl) != null && h4.xr && zr3(() => S4.xr.disconnect()), S4.scene && zr3(() => Ud3(S4.scene));
+        let m4 = zr3(() => Ig2(S4.gl, u4.ownsRenderer));
+        Fu3(m4) ? m4.then(() => a4?.(l4)) : a4?.(l4);
+      };
+      it3.updateContainer(null, u4.fiber, null, () => {
+        u4.state.status !== "closing" || u4.state.token !== f4 || it3.updateContainer(null, u4.fiber, null, c4);
+      });
+    }
+    function wu3(l4, a4) {
+      if (l4.size) for (let { callback: u4 } of l4.values()) u4(a4);
+    }
+    function jo3(l4, a4) {
+      switch (l4) {
+        case "before":
+          return wu3(ep3, a4);
+        case "after":
+          return wu3(np3, a4);
+        case "tail":
+          return wu3(tp3, a4);
+      }
+    }
+    function xu3(l4, a4, u4) {
+      let f4 = a4.clock.getDelta();
+      a4.frameloop === "never" && typeof l4 == "number" && (f4 = l4 - a4.clock.elapsedTime, a4.clock.oldTime = a4.clock.elapsedTime, a4.clock.elapsedTime = l4), ku3 = a4.internal.subscribers;
+      for (let c4 = 0; c4 < ku3.length; c4++) zu3 = ku3[c4], zu3.ref.current(zu3.store.getState(), f4, u4);
+      return !a4.internal.priority && a4.gl.render && a4.gl.render(a4.scene, a4.camera), a4.internal.frames = Math.max(0, a4.internal.frames - 1), a4.frameloop === "always" ? 1 : a4.internal.frames;
+    }
+    function op3(l4) {
+      Fd3 = requestAnimationFrame(op3), ea3 = true, Tu3 = 0, jo3("before", l4), Ru3 = true;
+      for (let u4 of at3.values()) {
+        var a4;
+        Oo3 = u4.store.getState(), Oo3.internal.active && (Oo3.frameloop === "always" || Oo3.internal.frames > 0) && !((a4 = Oo3.gl.xr) != null && a4.isPresenting) && (Tu3 += xu3(l4, Oo3));
+      }
+      if (Ru3 = false, jo3("after", l4), Tu3 === 0) return jo3("tail", l4), ea3 = false, cancelAnimationFrame(Fd3);
+    }
+    function ia3(l4, a4 = 1) {
+      var u4;
+      if (!l4) return at3.forEach((f4) => ia3(f4.store.getState(), a4));
+      (u4 = l4.gl.xr) != null && u4.isPresenting || !l4.internal.active || l4.frameloop === "never" || (a4 > 1 ? l4.internal.frames = Math.min(60, l4.internal.frames + a4) : Ru3 ? l4.internal.frames = 2 : l4.internal.frames = 1, ea3 || (ea3 = true, requestAnimationFrame(op3)));
+    }
+    function Uu3(l4, a4 = true, u4, f4) {
+      if (a4 && jo3("before", l4), u4) xu3(l4, u4, f4);
+      else for (let c4 of at3.values()) xu3(l4, c4.store.getState());
+      a4 && jo3("after", l4);
+    }
+    function Vu3(l4) {
+      let { handlePointer: a4 } = Gd3(l4);
+      return { priority: 1, enabled: true, compute(u4, f4, c4) {
+        f4.pointer.set(u4.offsetX / f4.size.width * 2 - 1, -(u4.offsetY / f4.size.height) * 2 + 1), f4.raycaster.setFromCamera(f4.pointer, f4.camera);
+      }, connected: void 0, handlers: Object.keys(_u3).reduce((u4, f4) => ({ ...u4, [f4]: a4(f4) }), {}), update: () => {
+        var u4;
+        let { events: f4, internal: c4 } = l4.getState();
+        (u4 = c4.lastEvent) != null && u4.current && f4.handlers && f4.handlers.onPointerMove(c4.lastEvent.current);
+      }, connect: (u4) => {
+        let { set: f4, events: c4 } = l4.getState();
+        if (c4.disconnect == null || c4.disconnect(), f4((h4) => ({ events: { ...h4.events, connected: u4 } })), c4.handlers) for (let h4 in c4.handlers) {
+          let S4 = c4.handlers[h4], [m4, g4] = _u3[h4];
+          u4.addEventListener(m4, S4, { passive: g4 });
+        }
+      }, disconnect: () => {
+        let { set: u4, events: f4 } = l4.getState();
+        if (f4.connected) {
+          if (f4.handlers) for (let c4 in f4.handlers) {
+            let h4 = f4.handlers[c4], [S4] = _u3[c4];
+            f4.connected.removeEventListener(S4, h4);
+          }
+          u4((c4) => ({ events: { ...c4.events, connected: void 0 } }));
+        }
+      } };
+    }
+    function ap3(l4, a4) {
+      let u4;
+      return (...f4) => {
+        window.clearTimeout(u4), u4 = window.setTimeout(() => l4(...f4), a4);
+      };
+    }
+    function lp3({ debounce: l4, scroll: a4, polyfill: u4, offsetSize: f4 } = { debounce: 0, scroll: false, offsetSize: false }) {
+      let c4 = u4 || (typeof window > "u" ? class {
+      } : window.ResizeObserver);
+      if (!c4) throw new Error("This browser does not support ResizeObserver out of the box. See: https://github.com/react-spring/react-use-measure/#resize-observer-polyfills");
+      let [h4, S4] = useState({ left: 0, top: 0, width: 0, height: 0, bottom: 0, right: 0, x: 0, y: 0 }), m4 = useRef({ element: null, scrollContainers: null, resizeObserver: null, lastBounds: h4, orientationHandler: null }), g4 = l4 ? typeof l4 == "number" ? l4 : l4.scroll : null, k4 = l4 ? typeof l4 == "number" ? l4 : l4.resize : null, T4 = useRef(false);
+      useEffect(() => (T4.current = true, () => {
+        T4.current = false;
+      }));
+      let [P4, L4, x4] = useMemo(() => {
+        let z4 = () => {
+          if (!m4.current.element) return;
+          let { left: E4, top: U4, width: W5, height: X4, bottom: Z4, right: se3, x: ke3, y: Y4 } = m4.current.element.getBoundingClientRect(), F4 = { left: E4, top: U4, width: W5, height: X4, bottom: Z4, right: se3, x: ke3, y: Y4 };
+          m4.current.element instanceof HTMLElement && f4 && (F4.height = m4.current.element.offsetHeight, F4.width = m4.current.element.offsetWidth), Object.freeze(F4), T4.current && !wb2(m4.current.lastBounds, F4) && S4(m4.current.lastBounds = F4);
+        };
+        return [z4, k4 ? ap3(z4, k4) : z4, g4 ? ap3(z4, g4) : z4];
+      }, [S4, f4, g4, k4]);
+      function I4() {
+        m4.current.scrollContainers && (m4.current.scrollContainers.forEach((z4) => z4.removeEventListener("scroll", x4, true)), m4.current.scrollContainers = null), m4.current.resizeObserver && (m4.current.resizeObserver.disconnect(), m4.current.resizeObserver = null), m4.current.orientationHandler && ("orientation" in screen && "removeEventListener" in screen.orientation ? screen.orientation.removeEventListener("change", m4.current.orientationHandler) : "onorientationchange" in window && window.removeEventListener("orientationchange", m4.current.orientationHandler));
+      }
+      function K4() {
+        m4.current.element && (m4.current.resizeObserver = new c4(x4), m4.current.resizeObserver.observe(m4.current.element), a4 && m4.current.scrollContainers && m4.current.scrollContainers.forEach((z4) => z4.addEventListener("scroll", x4, { capture: true, passive: true })), m4.current.orientationHandler = () => {
+          x4();
+        }, "orientation" in screen && "addEventListener" in screen.orientation ? screen.orientation.addEventListener("change", m4.current.orientationHandler) : "onorientationchange" in window && window.addEventListener("orientationchange", m4.current.orientationHandler));
+      }
+      let A4 = (z4) => {
+        !z4 || z4 === m4.current.element || (I4(), m4.current.element = z4, m4.current.scrollContainers = up3(z4), K4());
+      };
+      return yb2(x4, !!a4), vb2(L4), useEffect(() => {
+        I4(), K4();
+      }, [a4, x4, L4]), useEffect(() => I4, []), [A4, h4, P4];
+    }
+    function vb2(l4) {
+      useEffect(() => {
+        let a4 = l4;
+        return window.addEventListener("resize", a4), () => {
+          window.removeEventListener("resize", a4);
+        };
+      }, [l4]);
+    }
+    function yb2(l4, a4) {
+      useEffect(() => {
+        if (a4) {
+          let u4 = l4;
+          return window.addEventListener("scroll", u4, { capture: true, passive: true }), () => {
+            window.removeEventListener("scroll", u4, true);
+          };
+        }
+      }, [l4, a4]);
+    }
+    function up3(l4) {
+      let a4 = [];
+      if (!l4 || l4 === document.body) return a4;
+      let { overflow: u4, overflowX: f4, overflowY: c4 } = window.getComputedStyle(l4);
+      return [u4, f4, c4].some((h4) => h4 === "auto" || h4 === "scroll") && a4.push(l4), [...a4, ...up3(l4.parentElement)];
+    }
+    function Tb2({ ref: l4, children: a4, fallback: u4, resize: f4, style: c4, gl: h4, events: S4 = Vu3, eventSource: m4, eventPrefix: g4, shadows: k4, linear: T4, flat: P4, legacy: L4, orthographic: x4, frameloop: I4, dpr: K4, performance: A4, raycaster: z4, camera: E4, scene: U4, onPointerMissed: W5, onCreated: X4, ...Z4 }) {
+      useMemo(() => Mu3(three_esm_exports), []);
+      let se3 = Dd3(), [ke3, Y4] = lp3({ scroll: true, debounce: { scroll: 50, resize: 0 }, ...f4 }), F4 = useRef(null), re3 = useRef(null);
+      useImperativeHandle(l4, () => F4.current);
+      let qe3 = na3(W5), Ee3 = useCallback((ye3) => qe3.current == null ? void 0 : qe3.current(ye3), [qe3]), [rn3, Ze2] = useState(false), [Do3, bn3] = useState(false);
+      if (rn3) throw rn3;
+      if (Do3) throw Do3;
+      let vn3 = useRef(null), [Rn3, Mo3] = jd3(), xr3 = useRef(null), Ao3 = () => m4 ? Wd3(m4) ? m4.current : m4 : re3.current;
+      return useInsertionEffect(() => () => {
+        let ye3 = vn3.current;
+        vn3.current = null, ye3?.unmount();
+      }, []), Rt3(() => {
+        let ye3 = F4.current;
+        Y4.width > 0 && Y4.height > 0 && ye3 && (vn3.current || (vn3.current = Bu3(ye3)), vn3.current.configure({ gl: h4, scene: U4, events: S4, shadows: k4, linear: T4, flat: P4, legacy: L4, orthographic: x4, frameloop: I4, dpr: K4, performance: A4, raycaster: z4, camera: E4, size: Y4, onPointerMissed: Ee3, onCreated: (Ve3) => {
+          var En3;
+          xr3.current = Ve3, Ve3.events.connect == null || Ve3.events.connect((En3 = Ao3()) != null ? En3 : re3.current), g4 && Ve3.setEvents({ compute: (eo3, Qn3) => {
+            let no3 = eo3[g4 + "X"], lt3 = eo3[g4 + "Y"];
+            Qn3.pointer.set(no3 / Qn3.size.width * 2 - 1, -(lt3 / Qn3.size.height) * 2 + 1), Qn3.raycaster.setFromCamera(Qn3.pointer, Qn3.camera);
+          } }), X4?.(Ve3);
+        } }).catch(bn3), vn3.current.ready.status === "fulfilled" ? vn3.current.render(jsx(se3, { children: jsx(Ad3, { set: bn3, children: jsx(Suspense, { fallback: jsx(Md3, { set: Ze2 }), children: a4 ?? null }) }) })) : vn3.current.ready.status === "pending" && Mo3(vn3.current.ready));
+      }), useEffect(() => {
+        var ye3;
+        let Ve3 = (ye3 = xr3.current) == null ? void 0 : ye3.get(), En3 = Ao3();
+        Ve3 && En3 && Ve3.events.connected !== En3 && (Ve3.events.connect == null || Ve3.events.connect(En3));
+      }), useEffect(() => {
+        let ye3 = F4.current;
+        return () => {
+          var Ve3;
+          ye3.isConnected || (Ve3 = vn3.current) == null || Ve3.unmount();
+        };
+      }, []), jsxs("div", { ref: re3, style: { position: "relative", width: "100%", height: "100%", overflow: "hidden", pointerEvents: m4 ? "none" : "auto", ...c4 }, ...Z4, children: [jsx("div", { ref: ke3, style: { width: "100%", height: "100%" }, children: jsx("canvas", { ref: F4, style: { display: "block" }, children: u4 }) }), Rn3] });
+    }
+    function Yb2(l4) {
+      return jsx(vr3, { children: jsx(Tb2, { ...l4 }) });
+    }
+    var Kh3, Zf2, Xh3, Zh3, Yh3, eg2, Yf2, ng2, ed3, kd3, vu3, nd3, td3, od3, rg2, ig2, rd3, uu3, lg2, Zt3, ld3, ud3, sd3, Hb2, su3, vr3, ug2, sg2, Ue3, hg2, Rt3, vg2, Ad3, Bd3, Wd3, yg2, Td3, Te3, Vd3, _d3, Nu3, Ed3, zg2, Tg2, Xe3, Fu3, Ng2, Pg2, Cg2, Ou3, ta3, Lg2, Nd3, Dg2, Mg2, Pd3, qi3, Cd3, Ag2, Bg2, $g2, xd3, Pu3, Rd3, qg2, Id3, Kg2, Xg2, Zi3, Zg2, ra3, Jd3, nb2, Nr3, Su3, Hd3, Gi3, it3, at3, ep3, np3, tp3, ku3, zu3, ea3, Ru3, Tu3, Fd3, Oo3, _u3, Sb2, wb2, Zb2;
+    var init_r3f9 = __esm({
+      "src/folia-adapters/vendor/r3f/r3f9.mjs"() {
+        init_react_shim();
+        init_react_shim();
+        init_three_esm();
+        init_jsx_runtime_shim();
+        init_react_shim();
+        init_react_shim();
+        init_react_shim();
+        init_react_shim();
+        init_three_esm();
+        init_react_shim();
+        init_jsx_runtime_shim();
+        Kh3 = Object.create;
+        Zf2 = Object.defineProperty;
+        Xh3 = Object.getOwnPropertyDescriptor;
+        Zh3 = Object.getOwnPropertyNames;
+        Yh3 = Object.getPrototypeOf;
+        eg2 = Object.prototype.hasOwnProperty;
+        Yf2 = (l4, a4) => () => {
+          try {
+            return a4 || l4((a4 = { exports: {} }).exports, a4), a4.exports;
+          } catch (u4) {
+            throw a4 = 0, u4;
+          }
+        };
+        ng2 = (l4, a4, u4, f4) => {
+          if (a4 && typeof a4 == "object" || typeof a4 == "function") for (let c4 of Zh3(a4)) !eg2.call(l4, c4) && c4 !== u4 && Zf2(l4, c4, { get: () => a4[c4], enumerable: !(f4 = Xh3(a4, c4)) || f4.enumerable });
+          return l4;
+        };
+        ed3 = (l4, a4, u4) => (u4 = l4 != null ? Kh3(Yh3(l4)) : {}, ng2(a4 || !l4 || !l4.__esModule ? Zf2(u4, "default", { value: l4, enumerable: true }) : u4, l4));
+        kd3 = Yf2((de3) => {
+          "use strict";
+          function pu3(l4, a4) {
+            var u4 = l4.length;
+            l4.push(a4);
+            e: for (; 0 < u4; ) {
+              var f4 = u4 - 1 >>> 1, c4 = l4[f4];
+              if (0 < Vi3(c4, a4)) l4[f4] = a4, l4[u4] = c4, u4 = f4;
+              else break e;
+            }
+          }
+          function Vn3(l4) {
+            return l4.length === 0 ? null : l4[0];
+          }
+          function Qi3(l4) {
+            if (l4.length === 0) return null;
+            var a4 = l4[0], u4 = l4.pop();
+            if (u4 !== a4) {
+              l4[0] = u4;
+              e: for (var f4 = 0, c4 = l4.length, h4 = c4 >>> 1; f4 < h4; ) {
+                var S4 = 2 * (f4 + 1) - 1, m4 = l4[S4], g4 = S4 + 1, k4 = l4[g4];
+                if (0 > Vi3(m4, u4)) g4 < c4 && 0 > Vi3(k4, m4) ? (l4[f4] = k4, l4[g4] = u4, f4 = g4) : (l4[f4] = m4, l4[S4] = u4, f4 = S4);
+                else if (g4 < c4 && 0 > Vi3(k4, u4)) l4[f4] = k4, l4[g4] = u4, f4 = g4;
+                else break e;
+              }
+            }
+            return a4;
+          }
+          function Vi3(l4, a4) {
+            var u4 = l4.sortIndex - a4.sortIndex;
+            return u4 !== 0 ? u4 : l4.id - a4.id;
+          }
+          de3.unstable_now = void 0;
+          typeof performance == "object" && typeof performance.now == "function" ? (pd3 = performance, de3.unstable_now = function() {
+            return pd3.now();
+          }) : (cu3 = Date, md3 = cu3.now(), de3.unstable_now = function() {
+            return cu3.now() - md3;
+          });
+          var pd3, cu3, md3, rt3 = [], Ct3 = [], dg2 = 1, _n3 = null, Ge2 = 3, mu3 = false, Sr3 = false, wr3 = false, hu3 = false, bd3 = typeof setTimeout == "function" ? setTimeout : null, vd3 = typeof clearTimeout == "function" ? clearTimeout : null, hd3 = typeof setImmediate < "u" ? setImmediate : null;
+          function $i3(l4) {
+            for (var a4 = Vn3(Ct3); a4 !== null; ) {
+              if (a4.callback === null) Qi3(Ct3);
+              else if (a4.startTime <= l4) Qi3(Ct3), a4.sortIndex = a4.expirationTime, pu3(rt3, a4);
+              else break;
+              a4 = Vn3(Ct3);
+            }
+          }
+          function gu3(l4) {
+            if (wr3 = false, $i3(l4), !Sr3) if (Vn3(rt3) !== null) Sr3 = true, Fo3 || (Fo3 = true, Ho3());
+            else {
+              var a4 = Vn3(Ct3);
+              a4 !== null && bu3(gu3, a4.startTime - l4);
+            }
+          }
+          var Fo3 = false, kr3 = -1, yd3 = 5, Sd3 = -1;
+          function wd3() {
+            return hu3 ? true : !(de3.unstable_now() - Sd3 < yd3);
+          }
+          function fu3() {
+            if (hu3 = false, Fo3) {
+              var l4 = de3.unstable_now();
+              Sd3 = l4;
+              var a4 = true;
+              try {
+                e: {
+                  Sr3 = false, wr3 && (wr3 = false, vd3(kr3), kr3 = -1), mu3 = true;
+                  var u4 = Ge2;
+                  try {
+                    n: {
+                      for ($i3(l4), _n3 = Vn3(rt3); _n3 !== null && !(_n3.expirationTime > l4 && wd3()); ) {
+                        var f4 = _n3.callback;
+                        if (typeof f4 == "function") {
+                          _n3.callback = null, Ge2 = _n3.priorityLevel;
+                          var c4 = f4(_n3.expirationTime <= l4);
+                          if (l4 = de3.unstable_now(), typeof c4 == "function") {
+                            _n3.callback = c4, $i3(l4), a4 = true;
+                            break n;
+                          }
+                          _n3 === Vn3(rt3) && Qi3(rt3), $i3(l4);
+                        } else Qi3(rt3);
+                        _n3 = Vn3(rt3);
+                      }
+                      if (_n3 !== null) a4 = true;
+                      else {
+                        var h4 = Vn3(Ct3);
+                        h4 !== null && bu3(gu3, h4.startTime - l4), a4 = false;
+                      }
+                    }
+                    break e;
+                  } finally {
+                    _n3 = null, Ge2 = u4, mu3 = false;
+                  }
+                  a4 = void 0;
+                }
+              } finally {
+                a4 ? Ho3() : Fo3 = false;
+              }
+            }
+          }
+          var Ho3;
+          typeof hd3 == "function" ? Ho3 = function() {
+            hd3(fu3);
+          } : typeof MessageChannel < "u" ? (du3 = new MessageChannel(), gd3 = du3.port2, du3.port1.onmessage = fu3, Ho3 = function() {
+            gd3.postMessage(null);
+          }) : Ho3 = function() {
+            bd3(fu3, 0);
+          };
+          var du3, gd3;
+          function bu3(l4, a4) {
+            kr3 = bd3(function() {
+              l4(de3.unstable_now());
+            }, a4);
+          }
+          de3.unstable_IdlePriority = 5;
+          de3.unstable_ImmediatePriority = 1;
+          de3.unstable_LowPriority = 4;
+          de3.unstable_NormalPriority = 3;
+          de3.unstable_Profiling = null;
+          de3.unstable_UserBlockingPriority = 2;
+          de3.unstable_cancelCallback = function(l4) {
+            l4.callback = null;
+          };
+          de3.unstable_forceFrameRate = function(l4) {
+            0 > l4 || 125 < l4 ? console.error("forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported") : yd3 = 0 < l4 ? Math.floor(1e3 / l4) : 5;
+          };
+          de3.unstable_getCurrentPriorityLevel = function() {
+            return Ge2;
+          };
+          de3.unstable_next = function(l4) {
+            switch (Ge2) {
+              case 1:
+              case 2:
+              case 3:
+                var a4 = 3;
+                break;
+              default:
+                a4 = Ge2;
+            }
+            var u4 = Ge2;
+            Ge2 = a4;
+            try {
+              return l4();
+            } finally {
+              Ge2 = u4;
+            }
+          };
+          de3.unstable_requestPaint = function() {
+            hu3 = true;
+          };
+          de3.unstable_runWithPriority = function(l4, a4) {
+            switch (l4) {
+              case 1:
+              case 2:
+              case 3:
+              case 4:
+              case 5:
+                break;
+              default:
+                l4 = 3;
+            }
+            var u4 = Ge2;
+            Ge2 = l4;
+            try {
+              return a4();
+            } finally {
+              Ge2 = u4;
+            }
+          };
+          de3.unstable_scheduleCallback = function(l4, a4, u4) {
+            var f4 = de3.unstable_now();
+            switch (typeof u4 == "object" && u4 !== null ? (u4 = u4.delay, u4 = typeof u4 == "number" && 0 < u4 ? f4 + u4 : f4) : u4 = f4, l4) {
+              case 1:
+                var c4 = -1;
+                break;
+              case 2:
+                c4 = 250;
+                break;
+              case 5:
+                c4 = 1073741823;
+                break;
+              case 4:
+                c4 = 1e4;
+                break;
+              default:
+                c4 = 5e3;
+            }
+            return c4 = u4 + c4, l4 = { id: dg2++, callback: a4, priorityLevel: l4, startTime: u4, expirationTime: c4, sortIndex: -1 }, u4 > f4 ? (l4.sortIndex = u4, pu3(Ct3, l4), Vn3(rt3) === null && l4 === Vn3(Ct3) && (wr3 ? (vd3(kr3), kr3 = -1) : wr3 = true, bu3(gu3, u4 - f4))) : (l4.sortIndex = c4, pu3(rt3, l4), Sr3 || mu3 || (Sr3 = true, Fo3 || (Fo3 = true, Ho3()))), l4;
+          };
+          de3.unstable_shouldYield = wd3;
+          de3.unstable_wrapCallback = function(l4) {
+            var a4 = Ge2;
+            return function() {
+              var u4 = Ge2;
+              Ge2 = a4;
+              try {
+                return l4.apply(this, arguments);
+              } finally {
+                Ge2 = u4;
+              }
+            };
+          };
+        });
+        vu3 = Yf2((jb2, zd3) => {
+          "use strict";
+          zd3.exports = kd3();
+        });
+        nd3 = { useSyncExternalStoreWithSelector: tg2 };
+        td3 = (l4) => {
+          let a4, u4 = /* @__PURE__ */ new Set(), f4 = (k4, T4) => {
+            let P4 = typeof k4 == "function" ? k4(a4) : k4;
+            if (!Object.is(P4, a4)) {
+              let L4 = a4;
+              a4 = T4 ?? (typeof P4 != "object" || P4 === null) ? P4 : Object.assign({}, a4, P4), u4.forEach((x4) => x4(a4, L4));
+            }
+          }, c4 = () => a4, m4 = { setState: f4, getState: c4, getInitialState: () => g4, subscribe: (k4) => (u4.add(k4), () => u4.delete(k4)) }, g4 = a4 = l4(f4, c4, m4);
+          return m4;
+        };
+        od3 = ((l4) => l4 ? td3(l4) : td3);
+        ({ useSyncExternalStoreWithSelector: rg2 } = nd3);
+        ig2 = (l4) => l4;
+        rd3 = (l4, a4) => {
+          let u4 = od3(l4), f4 = (c4, h4 = a4) => ag2(u4, c4, h4);
+          return Object.assign(f4, u4), f4;
+        };
+        uu3 = ((l4, a4) => l4 ? rd3(l4, a4) : rd3);
+        lg2 = (l4) => typeof l4 == "object" && typeof l4.then == "function";
+        Zt3 = [];
+        ld3 = (l4, a4, u4) => ad3(l4, a4, false, u4);
+        ud3 = (l4, a4, u4) => {
+          ad3(l4, a4, true, u4);
+        };
+        sd3 = (l4) => {
+          if (l4 === void 0 || l4.length === 0) Zt3.splice(0, Zt3.length);
+          else {
+            let a4 = Zt3.find((u4) => id3(l4, u4.keys, u4.equal));
+            a4 && a4.remove();
+          }
+        };
+        Hb2 = (() => {
+          var l4, a4;
+          return typeof window < "u" && (((l4 = window.document) == null ? void 0 : l4.createElement) || ((a4 = window.navigator) == null ? void 0 : a4.product) === "ReactNative");
+        })() ? react_shim_default.useLayoutEffect : react_shim_default.useEffect;
+        su3 = cd3(react_shim_default.createContext(null));
+        vr3 = class extends react_shim_default.Component {
+          render() {
+            return react_shim_default.createElement(su3.Provider, { value: this._reactInternals }, this.props.children);
+          }
+        };
+        ug2 = /* @__PURE__ */ Symbol.for("react.context");
+        sg2 = (l4) => l4 !== null && typeof l4 == "object" && "$$typeof" in l4 && l4.$$typeof === ug2;
+        Ue3 = ed3(vu3());
+        hg2 = Object.freeze({ __proto__: null });
+        Rt3 = ((l4, a4) => typeof window < "u" && (((l4 = window.document) == null ? void 0 : l4.createElement) || ((a4 = window.navigator) == null ? void 0 : a4.product) === "ReactNative"))() ? useLayoutEffect : useEffect;
+        vg2 = void 0 ? dd3 : () => Fragment;
+        Ad3 = ((l4) => (l4 = class extends Component {
           constructor(...u4) {
             super(...u4), this.state = { error: false };
           }
@@ -122336,163 +123919,215 @@ function __mpStylesBundle() {
           render() {
             return this.state.error ? null : this.props.children;
           }
+        }, l4.getDerivedStateFromError = () => ({ error: true }), l4))();
+        Bd3 = (l4) => l4 && l4.isOrthographicCamera;
+        Wd3 = (l4) => l4 && l4.hasOwnProperty("current");
+        yg2 = (l4) => l4 != null && (typeof l4 == "string" || typeof l4 == "number" || l4.isColor);
+        Td3 = () => {
         };
-        Zn3.getDerivedStateFromError = () => ({ error: true });
-        _s3 = "__default";
-        ds3 = /* @__PURE__ */ new Map();
-        Xc3 = (o4) => o4 && !!o4.memoized && !!o4.changes;
-        Sn3 = (o4) => {
-          var u4;
-          return (u4 = o4.__r3f) == null ? void 0 : u4.root.getState();
-        };
-        le3 = { obj: (o4) => o4 === Object(o4) && !le3.arr(o4) && typeof o4 != "function", fun: (o4) => typeof o4 == "function", str: (o4) => typeof o4 == "string", num: (o4) => typeof o4 == "number", boo: (o4) => typeof o4 == "boolean", und: (o4) => o4 === void 0, arr: (o4) => Array.isArray(o4), equ(o4, u4, { arrays: s4 = "shallow", objects: d4 = "reference", strict: v5 = true } = {}) {
-          if (typeof o4 != typeof u4 || !!o4 != !!u4) return false;
-          if (le3.str(o4) || le3.num(o4) || le3.boo(o4)) return o4 === u4;
-          let E4 = le3.obj(o4);
-          if (E4 && d4 === "reference") return o4 === u4;
-          let m4 = le3.arr(o4);
-          if (m4 && s4 === "reference") return o4 === u4;
-          if ((m4 || E4) && o4 === u4) return true;
-          let _4;
-          for (_4 in o4) if (!(_4 in u4)) return false;
-          if (E4 && s4 === "shallow" && d4 === "shallow") {
-            for (_4 in v5 ? u4 : o4) if (!le3.equ(o4[_4], u4[_4], { strict: v5, objects: "reference" })) return false;
-          } else for (_4 in v5 ? u4 : o4) if (o4[_4] !== u4[_4]) return false;
-          if (le3.und(_4)) {
-            if (m4 && o4.length === 0 && u4.length === 0 || E4 && Object.keys(o4).length === 0 && Object.keys(u4).length === 0) return true;
-            if (o4 !== u4) return false;
+        Te3 = { obj: (l4) => l4 === Object(l4) && !Te3.arr(l4) && typeof l4 != "function", fun: (l4) => typeof l4 == "function", str: (l4) => typeof l4 == "string", num: (l4) => typeof l4 == "number", boo: (l4) => typeof l4 == "boolean", und: (l4) => l4 === void 0, nul: (l4) => l4 === null, arr: (l4) => Array.isArray(l4), equ(l4, a4, { arrays: u4 = "shallow", objects: f4 = "reference", strict: c4 = true } = {}) {
+          if (typeof l4 != typeof a4 || !!l4 != !!a4) return false;
+          if (Te3.str(l4) || Te3.num(l4) || Te3.boo(l4)) return l4 === a4;
+          let h4 = Te3.obj(l4);
+          if (h4 && f4 === "reference") return l4 === a4;
+          let S4 = Te3.arr(l4);
+          if (S4 && u4 === "reference") return l4 === a4;
+          if ((S4 || h4) && l4 === a4) return true;
+          let m4;
+          for (m4 in l4) if (!(m4 in a4)) return false;
+          if (h4 && u4 === "shallow" && f4 === "shallow") {
+            for (m4 in c4 ? a4 : l4) if (!Te3.equ(l4[m4], a4[m4], { strict: c4, objects: "reference" })) return false;
+          } else for (m4 in c4 ? a4 : l4) if (l4[m4] !== a4[m4]) return false;
+          if (Te3.und(m4)) {
+            if (S4 && l4.length === 0 && a4.length === 0 || h4 && Object.keys(l4).length === 0 && Object.keys(a4).length === 0) return true;
+            if (l4 !== a4) return false;
           }
           return true;
         } };
-        ps3 = /-\d+$/;
-        Yc2 = typeof process < "u" && false;
-        Ns3 = (o4) => !!(o4 != null && o4.render);
-        Vi3 = createContext(null);
-        qc2 = (o4, u4) => {
-          let s4 = Vu3((_4, R4) => {
-            let C4 = new Ci(), c4 = new Ci(), h4 = new Ci();
-            function z4(w4 = R4().camera, P4 = c4, T4 = R4().size) {
-              let { width: A4, height: G4, top: V4, left: $4 } = T4, oe3 = A4 / G4;
-              P4.isVector3 ? h4.copy(P4) : h4.set(...P4);
-              let b4 = w4.getWorldPosition(C4).distanceTo(h4);
-              if (Ss3(w4)) return { width: A4 / w4.zoom, height: G4 / w4.zoom, top: V4, left: $4, factor: 1, distance: b4, aspect: oe3 };
+        Vd3 = ["children", "key", "ref"];
+        _d3 = /-\d+$/;
+        Nu3 = [...Vd3, "args", "dispose", "attach", "object", "onUpdate", "dispose"];
+        Ed3 = /* @__PURE__ */ new Map();
+        zg2 = ["map", "emissiveMap", "sheenColorMap", "specularColorMap", "envMap"];
+        Tg2 = /^on(Pointer|Click|DoubleClick|ContextMenu|Wheel)/;
+        Xe3 = (l4) => l4?.isObject3D;
+        Fu3 = (l4) => typeof l4?.then == "function";
+        Ng2 = (l4) => Object.assign(Promise.resolve(l4), { status: "fulfilled", value: l4 });
+        Pg2 = (l4) => {
+          let a4 = Promise.reject(l4);
+          return a4.catch(() => {
+          }), Object.assign(a4, { status: "rejected", reason: l4 });
+        };
+        Cg2 = () => {
+          let l4, a4, u4 = new Promise((f4, c4) => {
+            l4 = (h4) => {
+              Object.assign(u4, { status: "fulfilled", value: h4 }), f4(h4);
+            }, a4 = (h4) => {
+              Object.assign(u4, { status: "rejected", reason: h4 }), c4(h4);
+            };
+          });
+          return u4.status = "pending", u4.catch(() => {
+          }), { promise: u4, resolve: l4, reject: a4 };
+        };
+        Ou3 = (l4) => !!(l4 != null && l4.render);
+        ta3 = createContext(null);
+        Lg2 = (l4, a4) => {
+          let u4 = uu3((m4, g4) => {
+            let k4 = new Ci(), T4 = new Ci(), P4 = new Ci();
+            function L4(z4 = g4().camera, E4 = T4, U4 = g4().size) {
+              let { width: W5, height: X4, top: Z4, left: se3 } = U4, ke3 = W5 / X4;
+              E4.isVector3 ? P4.copy(E4) : P4.set(...E4);
+              let Y4 = z4.getWorldPosition(k4).distanceTo(P4);
+              if (Bd3(z4)) return { width: W5 / z4.zoom, height: X4 / z4.zoom, top: Z4, left: se3, factor: 1, distance: Y4, aspect: ke3 };
               {
-                let K4 = w4.fov * Math.PI / 180, F4 = 2 * Math.tan(K4 / 2) * b4, ee3 = F4 * (A4 / G4);
-                return { width: ee3, height: F4, top: V4, left: $4, factor: A4 / ee3, distance: b4, aspect: oe3 };
+                let F4 = z4.fov * Math.PI / 180, re3 = 2 * Math.tan(F4 / 2) * Y4, qe3 = re3 * (W5 / X4);
+                return { width: qe3, height: re3, top: Z4, left: se3, factor: W5 / qe3, distance: Y4, aspect: ke3 };
               }
             }
-            let x4, k4 = (w4) => _4((P4) => ({ performance: { ...P4.performance, current: w4 } })), j4 = new Jn();
-            return { set: _4, get: R4, gl: null, camera: null, raycaster: null, events: { priority: 1, enabled: true, connected: false }, xr: null, scene: null, invalidate: (w4 = 1) => o4(R4(), w4), advance: (w4, P4) => u4(w4, P4, R4()), legacy: false, linear: false, flat: false, controls: null, clock: new Np(), pointer: j4, mouse: j4, frameloop: "always", onPointerMissed: void 0, performance: { current: 1, min: 0.5, max: 1, debounce: 200, regress: () => {
-              let w4 = R4();
-              x4 && clearTimeout(x4), w4.performance.current !== w4.performance.min && k4(w4.performance.min), x4 = setTimeout(() => k4(R4().performance.max), w4.performance.debounce);
-            } }, size: { width: 0, height: 0, top: 0, left: 0, updateStyle: false }, viewport: { initialDpr: 0, dpr: 0, width: 0, height: 0, top: 0, left: 0, aspect: 0, distance: 0, factor: 0, getCurrentViewport: z4 }, setEvents: (w4) => _4((P4) => ({ ...P4, events: { ...P4.events, ...w4 } })), setSize: (w4, P4, T4, A4, G4) => {
-              let V4 = R4().camera, $4 = { width: w4, height: P4, top: A4 || 0, left: G4 || 0, updateStyle: T4 };
-              _4((oe3) => ({ size: $4, viewport: { ...oe3.viewport, ...z4(V4, c4, $4) } }));
-            }, setDpr: (w4) => _4((P4) => {
-              let T4 = xs3(w4);
-              return { viewport: { ...P4.viewport, dpr: T4, initialDpr: P4.viewport.initialDpr || T4 } };
-            }), setFrameloop: (w4 = "always") => {
-              let P4 = R4().clock;
-              P4.stop(), P4.elapsedTime = 0, w4 !== "never" && (P4.start(), P4.elapsedTime = 0), _4(() => ({ frameloop: w4 }));
-            }, previousRoot: void 0, internal: { active: false, priority: 0, frames: 0, lastEvent: createRef(), interaction: [], hovered: /* @__PURE__ */ new Map(), subscribers: [], initialClick: [0, 0], initialHits: [], capturedMap: /* @__PURE__ */ new Map(), subscribe: (w4, P4, T4) => {
-              let A4 = R4().internal;
-              return A4.priority = A4.priority + (P4 > 0 ? 1 : 0), A4.subscribers.push({ ref: w4, priority: P4, store: T4 }), A4.subscribers = A4.subscribers.sort((G4, V4) => G4.priority - V4.priority), () => {
-                let G4 = R4().internal;
-                G4 != null && G4.subscribers && (G4.priority = G4.priority - (P4 > 0 ? 1 : 0), G4.subscribers = G4.subscribers.filter((V4) => V4.ref !== w4));
+            let x4, I4 = (z4) => m4((E4) => ({ performance: { ...E4.performance, current: z4 } })), K4 = new Jn();
+            return { set: m4, get: g4, gl: null, camera: null, raycaster: null, events: { priority: 1, enabled: true, connected: false }, scene: null, xr: null, invalidate: (z4 = 1) => l4(g4(), z4), advance: (z4, E4) => a4(z4, E4, g4()), legacy: false, linear: false, flat: false, controls: null, clock: new Np(), pointer: K4, mouse: K4, frameloop: "always", onPointerMissed: void 0, performance: { current: 1, min: 0.5, max: 1, debounce: 200, regress: () => {
+              let z4 = g4();
+              x4 && clearTimeout(x4), z4.performance.current !== z4.performance.min && I4(z4.performance.min), x4 = setTimeout(() => I4(g4().performance.max), z4.performance.debounce);
+            } }, size: { width: 0, height: 0, top: 0, left: 0 }, viewport: { initialDpr: 0, dpr: 0, width: 0, height: 0, top: 0, left: 0, aspect: 0, distance: 0, factor: 0, getCurrentViewport: L4 }, setEvents: (z4) => m4((E4) => ({ ...E4, events: { ...E4.events, ...z4 } })), setSize: (z4, E4, U4 = 0, W5 = 0) => {
+              let X4 = g4().camera, Z4 = { width: z4, height: E4, top: U4, left: W5 };
+              m4((se3) => ({ size: Z4, viewport: { ...se3.viewport, ...L4(X4, T4, Z4) } }));
+            }, setDpr: (z4) => m4((E4) => {
+              let U4 = Lu3(z4);
+              return { viewport: { ...E4.viewport, dpr: U4, initialDpr: E4.viewport.initialDpr || U4 } };
+            }), setFrameloop: (z4 = "always") => {
+              let E4 = g4().clock;
+              E4.stop(), E4.elapsedTime = 0, z4 !== "never" && (E4.start(), E4.elapsedTime = 0), m4(() => ({ frameloop: z4 }));
+            }, previousRoot: void 0, internal: { interaction: [], hovered: /* @__PURE__ */ new Map(), subscribers: [], initialClick: [0, 0], initialHits: [], capturedMap: /* @__PURE__ */ new Map(), lastEvent: createRef(), active: false, frames: 0, priority: 0, subscribe: (z4, E4, U4) => {
+              let W5 = g4().internal;
+              return W5.priority = W5.priority + (E4 > 0 ? 1 : 0), W5.subscribers.push({ ref: z4, priority: E4, store: U4 }), W5.subscribers = W5.subscribers.sort((X4, Z4) => X4.priority - Z4.priority), () => {
+                let X4 = g4().internal;
+                X4 != null && X4.subscribers && (X4.priority = X4.priority - (E4 > 0 ? 1 : 0), X4.subscribers = X4.subscribers.filter((Z4) => Z4.ref !== z4));
               };
             } } };
-          }), d4 = s4.getState(), v5 = d4.size, E4 = d4.viewport.dpr, m4 = d4.camera;
-          return s4.subscribe(() => {
-            let { camera: _4, size: R4, viewport: C4, gl: c4, set: h4 } = s4.getState();
-            if (R4.width !== v5.width || R4.height !== v5.height || C4.dpr !== E4) {
-              var z4;
-              v5 = R4, E4 = C4.dpr, Kc2(_4, R4), c4.setPixelRatio(C4.dpr);
-              let x4 = (z4 = R4.updateStyle) != null ? z4 : typeof HTMLCanvasElement < "u" && c4.domElement instanceof HTMLCanvasElement;
-              c4.setSize(R4.width, R4.height, x4);
+          }), f4 = u4.getState(), c4 = f4.size, h4 = f4.viewport.dpr, S4 = f4.camera;
+          return u4.subscribe(() => {
+            let { camera: m4, size: g4, viewport: k4, gl: T4, set: P4 } = u4.getState();
+            if (g4.width !== c4.width || g4.height !== c4.height || k4.dpr !== h4) {
+              c4 = g4, h4 = k4.dpr, $d3(m4, g4), k4.dpr > 0 && T4.setPixelRatio(k4.dpr);
+              let L4 = typeof HTMLCanvasElement < "u" && T4.domElement instanceof HTMLCanvasElement;
+              T4.setSize(g4.width, g4.height, L4);
             }
-            _4 !== m4 && (m4 = _4, h4((x4) => ({ viewport: { ...x4.viewport, ...x4.viewport.getCurrentViewport(_4) } })));
-          }), s4.subscribe((_4) => o4(_4)), s4;
+            m4 !== S4 && (S4 = m4, P4((L4) => ({ viewport: { ...L4.viewport, ...L4.viewport.getCurrentViewport(m4) } })));
+          }), u4.subscribe((m4) => l4(m4)), u4;
         };
-        $c3 = /* @__PURE__ */ new Set();
-        bc3 = /* @__PURE__ */ new Set();
-        ef3 = /* @__PURE__ */ new Set();
-        vs3 = /* @__PURE__ */ new WeakMap();
-        Xi3.preload = function(o4, u4, s4) {
-          let d4 = Array.isArray(u4) ? u4 : [u4];
-          return Ku3(Ls3(s4), [o4, ...d4]);
+        Nd3 = /* @__PURE__ */ new WeakMap();
+        Dg2 = (l4) => {
+          var a4;
+          return typeof l4 == "function" && (l4 == null || (a4 = l4.prototype) == null ? void 0 : a4.constructor) === l4;
         };
-        Xi3.clear = function(o4, u4) {
-          let s4 = Array.isArray(u4) ? u4 : [u4];
-          return Ju3([o4, ...s4]);
+        ju3.preload = function(l4, a4, u4) {
+          let f4 = Array.isArray(a4) ? a4 : [a4];
+          return ud3(qd3(u4), [l4, ...f4]);
         };
-        qt3 = /* @__PURE__ */ new Map();
-        ({ invalidate: Ui3, advance: Ai3 } = tf3(qt3));
-        ({ reconciler: qn3, applyProps: Zt3 } = Gc3(qt3, Jc3));
-        yn3 = { objects: "shallow", strict: false };
-        nf3 = (o4, u4) => {
-          let s4 = typeof o4 == "function" ? o4(u4) : o4;
-          return Ns3(s4) ? s4 : new ec({ powerPreference: "high-performance", canvas: u4, antialias: true, alpha: true, ...o4 });
+        ju3.clear = function(l4, a4) {
+          let u4 = Array.isArray(a4) ? a4 : [a4];
+          return sd3([l4, ...u4]);
         };
-        qn3.injectIntoDevTools({ bundleType: 0, rendererPackageName: "@react-three/fiber", version });
-        Di3 = { onClick: ["click", false], onContextMenu: ["contextmenu", false], onDoubleClick: ["dblclick", false], onWheel: ["wheel", true], onPointerDown: ["pointerdown", true], onPointerUp: ["pointerup", true], onPointerLeave: ["pointerleave", true], onPointerMove: ["pointermove", true], onPointerCancel: ["pointercancel", true], onLostPointerCapture: ["lostpointercapture", true] };
-        cf2 = ["x", "y", "top", "bottom", "left", "right", "width", "height"];
-        ff2 = (o4, u4) => cf2.every((s4) => o4[s4] === u4[s4]);
-        df2 = Object.defineProperty;
-        pf2 = Object.defineProperties;
-        mf2 = Object.getOwnPropertyDescriptors;
-        Hs3 = Object.getOwnPropertySymbols;
-        vf2 = Object.prototype.hasOwnProperty;
-        hf2 = Object.prototype.propertyIsEnumerable;
-        js3 = (o4, u4, s4) => u4 in o4 ? df2(o4, u4, { enumerable: true, configurable: true, writable: true, value: s4 }) : o4[u4] = s4;
-        Us3 = (o4, u4) => {
-          for (var s4 in u4 || (u4 = {})) vf2.call(u4, s4) && js3(o4, s4, u4[s4]);
-          if (Hs3) for (var s4 of Hs3(u4)) hf2.call(u4, s4) && js3(o4, s4, u4[s4]);
-          return o4;
+        Mg2 = 1;
+        Pd3 = 8;
+        qi3 = 32;
+        Cd3 = 2;
+        Ag2 = 268435456;
+        Bg2 = { objects: "shallow" };
+        $g2 = { name: "@react-three/fiber", version: "9.8.2", description: "A React renderer for Threejs", keywords: ["react", "renderer", "fiber", "three", "threejs"], author: "Paul Henschel (https://github.com/drcmda)", license: "MIT", maintainers: ["Josh Ellis (https://github.com/joshuaellis)", "Cody Bennett (https://github.com/codyjasonbennett)", "Kris Baumgarter (https://github.com/krispya)"], bugs: { url: "https://github.com/pmndrs/react-three-fiber/issues" }, homepage: "https://github.com/pmndrs/react-three-fiber#readme", repository: { type: "git", url: "git+https://github.com/pmndrs/react-three-fiber.git" }, collective: { type: "opencollective", url: "https://opencollective.com/react-three-fiber" }, main: "dist/react-three-fiber.cjs.js", module: "dist/react-three-fiber.esm.js", types: "dist/react-three-fiber.cjs.d.ts", "react-native": "native/dist/react-three-fiber-native.cjs.js", files: ["dist", "native", "react-reconciler", "CHANGELOG.md"], sideEffects: false, preconstruct: { entrypoints: ["index.tsx", "native.tsx"] }, scripts: { prebuild: "cp ../../readme.md readme.md" }, devDependencies: { "@types/react-reconciler": "^0.33.0", "react-reconciler": "^0.34.0" }, dependencies: { "@babel/runtime": "^7.17.8", "@types/webxr": "*", "base64-js": "^1.5.1", buffer: "^6.0.3", "its-fine": "^2.1.1", "react-use-measure": "^2.1.7", scheduler: "^0.28.0", "suspend-react": "^0.1.3", "use-sync-external-store": "^1.4.0", zustand: "^5.0.3" }, peerDependencies: { expo: ">=43.0", "expo-asset": ">=8.4", "expo-file-system": ">=11.0", "expo-gl": ">=11.0", react: ">=19 <19.4", "react-dom": ">=19 <19.4", "react-native": ">=0.78", three: ">=0.156" }, peerDependenciesMeta: { "react-dom": { optional: true }, "react-native": { optional: true }, expo: { optional: true }, "expo-asset": { optional: true }, "expo-file-system": { optional: true }, "expo-gl": { optional: true } } };
+        xd3 = { exports: {} };
+        Pu3 = { exports: {} };
+        Pu3.exports;
+        qg2 = { exports: {} };
+        qg2.exports;
+        Kg2 = Jg2();
+        Xg2 = Qg2(Kg2);
+        Zi3 = {};
+        Zg2 = 0;
+        ra3 = (l4) => `${l4[0].toUpperCase()}${l4.slice(1)}`;
+        Jd3 = 0;
+        nb2 = /^three(?=[A-Z])/;
+        Nr3 = [];
+        Su3 = () => {
         };
-        gf2 = (o4, u4) => pf2(o4, mf2(u4));
-        Bf2 = typeof window < "u" && ((As3 = window.document) != null && As3.createElement || ((Bs3 = window.navigator) == null ? void 0 : Bs3.product) === "ReactNative") ? useLayoutEffect : useEffect;
-        Qs3 = console.error;
-        console.error = function() {
-          let o4 = [...arguments].join("");
-          if (o4?.startsWith("Warning:") && o4.includes("useContext")) {
-            console.error = Qs3;
-            return;
+        Hd3 = {};
+        Gi3 = Jd3;
+        it3 = eb2({ isPrimaryRenderer: false, warnsIfNotActing: false, supportsMutation: true, supportsPersistence: false, supportsHydration: false, createInstance: tb2, removeChild: Cu3, appendChild: yu3, appendInitialChild: yu3, insertBefore: Ld3, appendChildToContainer(l4, a4) {
+          let u4 = l4.getState().scene.__r3f;
+          !a4 || !u4 || yu3(u4, a4);
+        }, removeChildFromContainer(l4, a4) {
+          let u4 = l4.getState().scene.__r3f;
+          !a4 || !u4 || Cu3(u4, a4);
+        }, insertInContainerBefore(l4, a4, u4) {
+          let f4 = l4.getState().scene.__r3f;
+          !a4 || !u4 || !f4 || Ld3(f4, a4, u4);
+        }, getRootHostContext: () => Hd3, getChildHostContext: () => Hd3, commitUpdate(l4, a4, u4, f4, c4) {
+          var h4, S4, m4;
+          Kd3(a4, f4);
+          let g4 = false;
+          if ((l4.type === "primitive" && u4.object !== f4.object || ((h4 = f4.args) == null ? void 0 : h4.length) !== ((S4 = u4.args) == null ? void 0 : S4.length) || (m4 = f4.args) != null && m4.some((k4, T4) => {
+            var P4;
+            return k4 !== ((P4 = u4.args) == null ? void 0 : P4[T4]);
+          })) && (g4 = true), g4) Nr3.push([l4, Eu3(f4), c4]);
+          else {
+            let k4 = kg2(l4, f4), T4 = l4.props.attach;
+            l4.props = Eu3(f4), T4 !== void 0 ? l4.props.attach = T4 : delete l4.props.attach, Object.keys(k4).length && xt3(l4.object, k4);
           }
-          return Qs3.apply(this, arguments);
-        };
-        Ki3 = Vs3(createContext(null));
-        bn3 = class extends Component {
-          render() {
-            return createElement(Ki3.Provider, { value: this._reactInternals }, this.props.children);
-          }
-        };
-        rd3 = hn3(yi3());
-        ld3 = hn3(Ci3());
-        id3 = hn3(tl3());
-        Ef2 = forwardRef(function({ children: u4, fallback: s4, resize: d4, style: v5, gl: E4, events: m4 = ul3, eventSource: _4, eventPrefix: R4, shadows: C4, linear: c4, flat: h4, legacy: z4, orthographic: x4, frameloop: k4, dpr: j4, performance: L4, raycaster: w4, camera: P4, scene: T4, onPointerMissed: A4, onCreated: G4, ...V4 }, $4) {
-          useMemo(() => Qi3(three_esm_exports), []);
-          let oe3 = Gs3(), [b4, K4] = Fs3({ scroll: true, debounce: { scroll: 50, resize: 0 }, ...d4 }), F4 = useRef(null), ee3 = useRef(null);
-          useImperativeHandle($4, () => F4.current);
-          let Le2 = Wi3(A4), [Pt3, mt2] = useState(false), [vt3, $t3] = useState(false);
-          if (Pt3) throw Pt3;
-          if (vt3) throw vt3;
-          let We3 = useRef(null);
-          return xn3(() => {
-            let de3 = F4.current;
-            K4.width > 0 && K4.height > 0 && de3 && (We3.current || (We3.current = Yi3(de3)), We3.current.configure({ gl: E4, events: m4, shadows: C4, linear: c4, flat: h4, legacy: z4, orthographic: x4, frameloop: k4, dpr: j4, performance: L4, raycaster: w4, camera: P4, scene: T4, size: K4, onPointerMissed: (...ue3) => Le2.current == null ? void 0 : Le2.current(...ue3), onCreated: (ue3) => {
-              ue3.events.connect == null || ue3.events.connect(_4 ? ws3(_4) ? _4.current : _4 : ee3.current), R4 && ue3.setEvents({ compute: (be3, se3) => {
-                let bt3 = be3[R4 + "X"], Rt3 = be3[R4 + "Y"];
-                se3.pointer.set(bt3 / se3.size.width * 2 - 1, -(Rt3 / se3.size.height) * 2 + 1), se3.raycaster.setFromCamera(se3.pointer, se3.camera);
-              } }), G4?.(ue3);
-            } }), We3.current.render(jsx(oe3, { children: jsx(Zn3, { set: $t3, children: jsx(Suspense, { fallback: jsx(Es3, { set: mt2 }), children: u4 ?? null }) }) })));
-          }), useEffect(() => {
-            let de3 = F4.current;
-            if (de3) return () => ol3(de3);
-          }, []), jsx("div", { ref: ee3, style: { position: "relative", width: "100%", height: "100%", overflow: "hidden", pointerEvents: _4 ? "none" : "auto", ...v5 }, ...V4, children: jsx("div", { ref: b4, style: { width: "100%", height: "100%" }, children: jsx("canvas", { ref: F4, style: { display: "block" }, children: s4 }) }) });
-        });
-        _f2 = forwardRef(function(u4, s4) {
-          return jsx(bn3, { children: jsx(Ef2, { ...u4, ref: s4 }) });
-        });
+        }, finalizeInitialChildren: () => false, commitMount() {
+        }, getPublicInstance: (l4) => l4?.object, prepareForCommit: () => null, preparePortalMount: (l4) => Ji3(l4.getState().scene, l4, "", {}), resetAfterCommit: ib2, shouldSetTextContent: () => false, clearContainer: () => false, hideInstance: ob2, unhideInstance: Xd3, createTextInstance: Su3, hideTextInstance: Su3, unhideTextInstance: Su3, supportsMicrotasks: true, scheduleMicrotask: ub2, scheduleTimeout: typeof setTimeout == "function" ? setTimeout : void 0, cancelTimeout: typeof clearTimeout == "function" ? clearTimeout : void 0, noTimeout: -1, getInstanceFromNode: () => null, beforeActiveInstanceBlur() {
+        }, afterActiveInstanceBlur() {
+        }, detachDeletedInstance() {
+        }, prepareScopeUpdate() {
+        }, getInstanceFromScope: () => null, shouldAttemptEagerTransition: () => false, trackSchedulerEvent: () => {
+        }, resolveEventType: () => null, resolveEventTimeStamp: () => -1.1, requestPostPaintCallback() {
+        }, maySuspendCommit: () => false, preloadInstance: () => true, suspendInstance() {
+        }, waitForCommitToBeReady: () => null, NotPendingTransition: null, HostTransitionContext: createContext(null), setCurrentUpdatePriority(l4) {
+          Gi3 = l4;
+        }, getCurrentUpdatePriority() {
+          return Gi3;
+        }, resolveUpdatePriority() {
+          var l4;
+          if (Gi3 !== Jd3) return Gi3;
+          let a4 = typeof window < "u" ? (l4 = window.event) == null ? void 0 : l4.type : void 0;
+          return a4 === void 0 ? qi3 : lb2(a4);
+        }, resetFormInstance() {
+        }, rendererPackageName: "@react-three/fiber", rendererVersion: $g2.version, applyViewTransitionName(l4, a4, u4) {
+        }, restoreViewTransitionName(l4, a4) {
+        }, cancelViewTransitionName(l4, a4, u4) {
+        }, cancelRootViewTransitionName(l4) {
+        }, restoreRootViewTransitionName(l4) {
+        }, InstanceMeasurement: null, measureInstance: (l4) => null, wasInstanceInViewport: (l4) => true, hasInstanceChanged: (l4, a4) => false, hasInstanceAffectedParent: (l4, a4) => false, suspendOnActiveViewTransition(l4, a4) {
+        }, startViewTransition(l4, a4, u4, f4, c4, h4, S4, m4, g4, k4, T4) {
+          return f4(), c4(), T4?.(), S4(), null;
+        }, startGestureTransition(l4, a4, u4, f4, c4, h4, S4, m4, g4, k4) {
+          return S4(), m4(), k4?.(), null;
+        }, stopViewTransition(l4) {
+        }, addViewTransitionFinishedListener(l4, a4) {
+          a4();
+        }, createViewTransitionInstance: (l4) => null, getCurrentGestureOffset(l4) {
+          throw new Error("startGestureTransition is not yet supported in react-three-fiber.");
+        }, cloneMutableInstance(l4, a4) {
+          return l4;
+        }, cloneMutableTextInstance(l4) {
+          return l4;
+        }, cloneRootViewTransitionContainer(l4) {
+          throw new Error("Not implemented.");
+        }, removeRootViewTransitionClone(l4, a4) {
+          throw new Error("Not implemented.");
+        }, createFragmentInstance: (l4) => null, updateFragmentInstanceFiber(l4, a4) {
+        }, commitNewChildToFragmentInstance(l4, a4) {
+        }, deleteChildFromFragmentInstance(l4, a4) {
+        }, measureClonedInstance: (l4) => null, maySuspendCommitOnUpdate: (l4, a4, u4) => false, maySuspendCommitInSyncRender: (l4, a4) => false, startSuspendingCommit: () => null, getSuspendedCommitReason: (l4, a4) => null });
+        at3 = /* @__PURE__ */ new Map();
+        ep3 = /* @__PURE__ */ new Set();
+        np3 = /* @__PURE__ */ new Set();
+        tp3 = /* @__PURE__ */ new Set();
+        ea3 = false;
+        Ru3 = false;
+        _u3 = { onClick: ["click", false], onContextMenu: ["contextmenu", false], onDoubleClick: ["dblclick", false], onWheel: ["wheel", true], onPointerDown: ["pointerdown", true], onPointerUp: ["pointerup", true], onPointerLeave: ["pointerleave", true], onPointerMove: ["pointermove", true], onPointerCancel: ["pointercancel", true], onLostPointerCapture: ["lostpointercapture", true] };
+        Sb2 = ["x", "y", "top", "bottom", "left", "right", "width", "height"];
+        wb2 = (l4, a4) => Sb2.every((u4) => l4[u4] === a4[u4]);
+        Zb2 = ed3(vu3());
       }
     });
   
@@ -122608,8 +124243,8 @@ function __mpStylesBundle() {
           for (let i4 = 0; i4 < n4; i4 += 1) {
             const forward = vnorm(vsub(positions[i4 + 1], positions[i4]));
             const right = vnorm(vcross(forward, WORLD_UP));
-            const up3 = vnorm(vcross(right, forward));
-            frames.push({ position: positions[i4], forward, right, up: up3 });
+            const up4 = vnorm(vcross(right, forward));
+            frames.push({ position: positions[i4], forward, right, up: up4 });
           }
           return frames;
         };
@@ -122619,10 +124254,10 @@ function __mpStylesBundle() {
           return frames[i4] ?? DEFAULT_FRAME;
         };
         translateFrames = (frames, offset) => frames.map((f4) => ({ position: vadd(f4.position, offset), forward: f4.forward, right: f4.right, up: f4.up }));
-        composeLocal = (frame3, right, up3, depth) => ({
-          x: frame3.position.x + frame3.right.x * right + frame3.up.x * up3 + frame3.forward.x * depth,
-          y: frame3.position.y + frame3.right.y * right + frame3.up.y * up3 + frame3.forward.y * depth,
-          z: frame3.position.z + frame3.right.z * right + frame3.up.z * up3 + frame3.forward.z * depth
+        composeLocal = (frame3, right, up4, depth) => ({
+          x: frame3.position.x + frame3.right.x * right + frame3.up.x * up4 + frame3.forward.x * depth,
+          y: frame3.position.y + frame3.right.y * right + frame3.up.y * up4 + frame3.forward.y * depth,
+          z: frame3.position.z + frame3.right.z * right + frame3.up.z * up4 + frame3.forward.z * depth
         });
         resolveReadHeadTruck = (wordProgress, trackWidth, visibleHalfWidth) => {
           if (trackWidth <= 0) return 0;
@@ -122819,33 +124454,33 @@ function __mpStylesBundle() {
           const e4 = easeInOut2(ctx2.progress);
           const dir = getShotDir(lineIndex, seed);
           let right = 0;
-          let up3 = lift;
+          let up4 = lift;
           let back = hero;
           switch (kind) {
             case "pushIn":
               back = hero * (1.5 - 0.8 * e4);
-              up3 = lift * (1.2 - 0.5 * e4) + 0.15;
+              up4 = lift * (1.2 - 0.5 * e4) + 0.15;
               break;
             case "pullBack":
               back = hero * (0.85 + 1.15 * e4);
-              up3 = lift + 1.7 * e4;
+              up4 = lift + 1.7 * e4;
               break;
             case "orbit": {
               const theta = dir * 0.55 * (2 * e4 - 1);
               right = hero * Math.sin(theta);
               back = hero * Math.cos(theta);
-              up3 = lift + 0.4;
+              up4 = lift + 0.4;
               break;
             }
             case "track":
               right = dir * hero * 0.34 * Math.sin(Math.PI * clamp0116(ctx2.wordProgress));
               back = hero * 1.06;
-              up3 = lift + 0.12;
+              up4 = lift + 0.12;
               break;
             case "crane": {
               const from = dir > 0 ? -1.5 : 2.4;
               const to3 = dir > 0 ? 2.4 : -1.4;
-              up3 = from + (to3 - from) * e4;
+              up4 = from + (to3 - from) * e4;
               back = hero * 1.05;
               break;
             }
@@ -122853,57 +124488,57 @@ function __mpStylesBundle() {
               const theta = dir * 0.4 * e4;
               right = hero * Math.sin(theta) * 1.1;
               back = hero * (1 + 0.35 * e4);
-              up3 = lift + 1.2 * e4 + 0.3;
+              up4 = lift + 1.2 * e4 + 0.3;
               break;
             }
             case "spiral": {
               const theta = dir * 0.7 * (2 * e4 - 1);
               right = hero * Math.sin(theta) * 0.85;
               back = hero * (1.05 - 0.1 * e4);
-              up3 = lift - 0.8 + 2.4 * e4;
+              up4 = lift - 0.8 + 2.4 * e4;
               break;
             }
             case "pendulum": {
               right = dir * hero * 0.45 * (2 * e4 - 1);
-              up3 = lift + 0.9 - 0.9 * Math.sin(Math.PI * e4);
+              up4 = lift + 0.9 - 0.9 * Math.sin(Math.PI * e4);
               back = hero * 1.02;
               break;
             }
             case "flyby": {
               right = dir * hero * (0.7 - 1.4 * e4);
               back = hero * (0.78 + 0.12 * Math.sin(Math.PI * e4));
-              up3 = lift + 0.05;
+              up4 = lift + 0.05;
               break;
             }
             case "arc": {
               const theta = dir * 0.5 * Math.sin(Math.PI * e4);
               right = hero * Math.sin(theta) * 1.3;
               back = hero * (1.05 + 0.12 * (1 - Math.cos(theta)));
-              up3 = lift + 0.5 * Math.sin(Math.PI * e4);
+              up4 = lift + 0.5 * Math.sin(Math.PI * e4);
               break;
             }
             case "float": {
               right = dir * hero * 0.16 * Math.sin(e4 * Math.PI * 2);
-              up3 = lift + 0.6 + 0.5 * Math.sin(e4 * Math.PI * 2 + 1);
+              up4 = lift + 0.6 + 0.5 * Math.sin(e4 * Math.PI * 2 + 1);
               back = hero * (1.05 + 0.06 * Math.sin(e4 * Math.PI));
               break;
             }
             case "glide": {
               right = dir * hero * 0.22 * e4;
-              up3 = lift + 1.4 * e4;
+              up4 = lift + 1.4 * e4;
               back = hero * (1.15 - 0.25 * e4);
               break;
             }
             case "hold":
             default:
-              up3 = lift + 0.3 * Math.sin(ctx2.progress * Math.PI);
+              up4 = lift + 0.3 * Math.sin(ctx2.progress * Math.PI);
               back = hero;
               break;
           }
           const m4 = ctx2.moveScale;
           return {
             right: right * m4,
-            up: lift + (up3 - lift) * m4,
+            up: lift + (up4 - lift) * m4,
             back: hero + (back - hero) * m4
           };
         };
@@ -122936,22 +124571,22 @@ function __mpStylesBundle() {
                 const minDist = (getSpecClearanceRadius(A4) + getSpecClearanceRadius(B4)) * 1.3;
                 let dr3 = B4.r - A4.r;
                 let du3 = B4.u - A4.u;
-                let dd3 = B4.d - A4.d;
-                let dist = Math.hypot(dr3, du3, dd3);
+                let dd4 = B4.d - A4.d;
+                let dist = Math.hypot(dr3, du3, dd4);
                 if (dist >= minDist) continue;
                 if (dist < 1e-3) {
                   dr3 = 1;
                   du3 = 0.5;
-                  dd3 = 0.25;
-                  dist = Math.hypot(dr3, du3, dd3);
+                  dd4 = 0.25;
+                  dist = Math.hypot(dr3, du3, dd4);
                 }
                 const push2 = (minDist - dist) / 2 / dist;
                 A4.r -= dr3 * push2;
                 A4.u -= du3 * push2;
-                A4.d -= dd3 * push2;
+                A4.d -= dd4 * push2;
                 B4.r += dr3 * push2;
                 B4.u += du3 * push2;
-                B4.d += dd3 * push2;
+                B4.d += dd4 * push2;
               }
             }
           }
@@ -123221,7 +124856,7 @@ function __mpStylesBundle() {
     var init_CameraRig = __esm({
       "folia/src/components/visualizer/diorama/CameraRig.tsx"() {
         init_react_shim();
-        init_r3f8();
+        init_r3f9();
         init_three_esm();
         init_graphemeTiming();
         init_renderHints();
@@ -123329,7 +124964,7 @@ function __mpStylesBundle() {
             () => getDioramaTextPlacement(resolved?.localIndex ?? 0, resolved?.segment.seed, motion2.weaveScale),
             [resolved, motion2.weaveScale]
           );
-          Ms3((state, delta) => {
+          Og2((state, delta) => {
             if (!resolved) return;
             const now = currentTime.get();
             const wordProgress = line2 ? resolveWordProgress(line2, timeline, now) : 0;
@@ -123687,9 +125322,9 @@ function __mpStylesBundle() {
             for (let i4 = 0; i4 <= steps; i4 += 1) {
               for (let j4 = 0; j4 <= steps - i4; j4 += 1) {
                 const wa3 = i4 / steps;
-                const wb2 = j4 / steps;
-                const wc3 = 1 - wa3 - wb2;
-                const p4 = [0, 1, 2].map((axis) => a4[axis] * wa3 + b4[axis] * wb2 + c4[axis] * wc3);
+                const wb3 = j4 / steps;
+                const wc3 = 1 - wa3 - wb3;
+                const p4 = [0, 1, 2].map((axis) => a4[axis] * wa3 + b4[axis] * wb3 + c4[axis] * wc3);
                 push(out, p4, radialNormal(p4, TETRA_CENTER));
               }
             }
@@ -123861,7 +125496,7 @@ function __mpStylesBundle() {
                 span3.startRight.y + (span3.endRight.y - span3.startRight.y) * t4,
                 span3.startRight.z + (span3.endRight.z - span3.startRight.z) * t4
               );
-              const up3 = normalizeVec(
+              const up4 = normalizeVec(
                 span3.startUp.x + (span3.endUp.x - span3.startUp.x) * t4,
                 span3.startUp.y + (span3.endUp.y - span3.startUp.y) * t4,
                 span3.startUp.z + (span3.endUp.z - span3.startUp.z) * t4
@@ -123872,9 +125507,9 @@ function __mpStylesBundle() {
                 const cos = Math.cos(angle);
                 const sin = Math.sin(angle);
                 const radial2 = normalizeVec(
-                  right.x * cos + up3.x * sin,
-                  right.y * cos + up3.y * sin,
-                  right.z * cos + up3.z * sin
+                  right.x * cos + up4.x * sin,
+                  right.y * cos + up4.y * sin,
+                  right.z * cos + up4.z * sin
                 );
                 const v5 = target * 3;
                 const s4 = target * 3;
@@ -124643,7 +126278,7 @@ function __mpStylesBundle() {
     var init_DioramaParticleField = __esm({
       "folia/src/components/visualizer/diorama/DioramaParticleField.tsx"() {
         init_react_shim();
-        init_r3f8();
+        init_r3f9();
         init_three_esm();
         init_cameraPath();
         init_dioramaParticleCorridor();
@@ -124673,11 +126308,11 @@ function __mpStylesBundle() {
             pool.sources[offset + 1] = seededUnit2(seed + 5) * Math.PI * 2;
             pool.sources[offset + 2] = 0;
           } else {
-            const up3 = seededUnit2(seed + 4) * 2 - 1;
+            const up4 = seededUnit2(seed + 4) * 2 - 1;
             const around = seededUnit2(seed + 5) * Math.PI * 2;
-            const ring = Math.sqrt(Math.max(0, 1 - up3 * up3));
+            const ring = Math.sqrt(Math.max(0, 1 - up4 * up4));
             pool.sources[offset] = ring * Math.cos(around);
-            pool.sources[offset + 1] = up3;
+            pool.sources[offset + 1] = up4;
             pool.sources[offset + 2] = ring * Math.sin(around);
           }
           pool.sources[offset + 3] = now;
@@ -124760,7 +126395,7 @@ function __mpStylesBundle() {
             trackersRef.current = RIPPLE_BANDS.map(() => createDioramaBandTracker());
             beatCounterRef.current = createDioramaBeatCounter();
           }, [resetKey]);
-          Ms3((frameState, rawDelta) => {
+          Og2((frameState, rawDelta) => {
             const delta = Math.min(rawDelta, 0.1);
             const bassTarget = Math.min(1, audioBands.bass.get() / 255);
             const midTarget = Math.min(1, (audioBands.lowMid.get() * 0.5 + audioBands.mid.get() * 0.5) / 255);
@@ -125229,17 +126864,17 @@ function __mpStylesBundle() {
             }
             let cancelled2 = false;
             let rafId = 0;
-            let qi3 = 0;
+            let qi4 = 0;
             const buildBatch = () => {
               if (cancelled2) return;
-              for (let n4 = 0; n4 < NEIGHBOR_RASTER_BUDGET && qi3 < missing.length; n4 += 1, qi3 += 1) {
-                const entry = visibleLines.find((e4) => e4.index === missing[qi3]);
-                if (entry?.line?.fullText && !cache2.has(missing[qi3])) {
-                  cache2.set(missing[qi3], rasterDioramaLine(entry.line.fullText, fontStack, fontWeight));
+              for (let n4 = 0; n4 < NEIGHBOR_RASTER_BUDGET && qi4 < missing.length; n4 += 1, qi4 += 1) {
+                const entry = visibleLines.find((e4) => e4.index === missing[qi4]);
+                if (entry?.line?.fullText && !cache2.has(missing[qi4])) {
+                  cache2.set(missing[qi4], rasterDioramaLine(entry.line.fullText, fontStack, fontWeight));
                 }
               }
               onChange();
-              if (qi3 < missing.length) rafId = requestAnimationFrame(buildBatch);
+              if (qi4 < missing.length) rafId = requestAnimationFrame(buildBatch);
             };
             rafId = requestAnimationFrame(buildBatch);
             return () => {
@@ -125516,7 +127151,7 @@ function __mpStylesBundle() {
     var init_DioramaScene = __esm({
       "folia/src/components/visualizer/diorama/DioramaScene.tsx"() {
         init_react_shim();
-        init_r3f8();
+        init_r3f9();
         init_three_esm();
         init_graphemeTiming();
         init_fontStacks();
@@ -125704,7 +127339,7 @@ function __mpStylesBundle() {
           if (transitionOutgoingIndex != null) {
             lineRasters.ensureOutgoing(transitionOutgoingIndex, visibleLines, fontStack, fontWeight);
           }
-          const scene = Ts3((state) => state.scene);
+          const scene = Fg2((state) => state.scene);
           useEffect(() => {
             const previous = scene.fog;
             scene.fog = new ic(colorTargets.bg.getHex(), FOG_NEAR, FOG_FAR);
@@ -125712,7 +127347,7 @@ function __mpStylesBundle() {
               scene.fog = previous;
             };
           }, [scene]);
-          Ms3((frameState, delta) => {
+          Og2((frameState, delta) => {
             if (!dampedColorsRef.current) {
               dampedColorsRef.current = {
                 primary: colorTargets.primary.clone(),
@@ -125953,7 +127588,7 @@ function __mpStylesBundle() {
     var init_VisualizerDiorama = __esm({
       "folia/src/components/visualizer/diorama/VisualizerDiorama.tsx"() {
         init_react_shim();
-        init_r3f8();
+        init_r3f9();
         init_framer_motion();
         init_i18n();
         init_types();
@@ -126001,7 +127636,7 @@ function __mpStylesBundle() {
           useEffect(() => () => {
             mounted.current = false;
           }, []);
-          Ms3(({ gl: gl3, scene, camera }) => {
+          Og2(({ gl: gl3, scene, camera }) => {
             if (linking.current === "not yet") {
               linking.current = "started";
               const materials = gl3.compile(scene, camera);
@@ -126201,7 +127836,7 @@ function __mpStylesBundle() {
               sharedProps: props,
               children: [
                 /* @__PURE__ */ jsx("div", { className: "absolute inset-0 z-0", children: /* @__PURE__ */ jsxs(
-                  _f2,
+                  Yb2,
                   {
                     camera: { position: [0, 0.6, 9], fov: 55 },
                     dpr: canvasDpr,
@@ -126489,23 +128124,23 @@ function __mpStylesBundle() {
         };
         putMetaphorShape = (out, count, shape2, x4, y4, sx2, sy2, rot, ink, tone, accent, param = 0) => {
           if (count >= METAPHOR_SHAPE_CAPACITY) return count;
-          const at3 = count * METAPHOR_SHAPE_STRIDE;
-          out[at3] = x4;
-          out[at3 + 1] = y4;
-          out[at3 + 2] = sx2;
-          out[at3 + 3] = sy2;
-          out[at3 + 4] = rot;
-          out[at3 + 5] = ink;
-          out[at3 + 6] = tone;
-          out[at3 + 7] = accent;
-          out[at3 + 8] = shape2;
-          out[at3 + 9] = param;
+          const at4 = count * METAPHOR_SHAPE_STRIDE;
+          out[at4] = x4;
+          out[at4 + 1] = y4;
+          out[at4 + 2] = sx2;
+          out[at4 + 3] = sy2;
+          out[at4 + 4] = rot;
+          out[at4 + 5] = ink;
+          out[at4 + 6] = tone;
+          out[at4 + 7] = accent;
+          out[at4 + 8] = shape2;
+          out[at4 + 9] = param;
           return count + 1;
         };
         writeMetaphorShapes = (shapes, time, audio, flow, out, since = Number.POSITIVE_INFINITY, limit = METAPHOR_SHAPE_CAPACITY - METAPHOR_DYNAMIC_RESERVE) => {
           let count = 0;
-          const xs4 = [];
-          const ys4 = [];
+          const xs3 = [];
+          const ys3 = [];
           for (const shape2 of shapes) {
             if (count >= limit) break;
             let x4 = shape2.x + shape2.ampX * flow * Math.sin(time * shape2.w1 + shape2.p1);
@@ -126513,11 +128148,11 @@ function __mpStylesBundle() {
             if (shape2.orbit > 0) {
               const angle = time * shape2.orbitSpeed + shape2.p1;
               const radius = shape2.steady ? shape2.orbit : shape2.orbit * (0.8 + 0.35 * Math.sin(time * 0.3 + shape2.p2));
-              x4 = (shape2.parent >= 0 ? xs4[shape2.parent] : x4) + Math.cos(angle) * radius;
-              y4 = (shape2.parent >= 0 ? ys4[shape2.parent] : y4) + Math.sin(angle) * radius;
+              x4 = (shape2.parent >= 0 ? xs3[shape2.parent] : x4) + Math.cos(angle) * radius;
+              y4 = (shape2.parent >= 0 ? ys3[shape2.parent] : y4) + Math.sin(angle) * radius;
             }
-            xs4.push(x4);
-            ys4.push(y4);
+            xs3.push(x4);
+            ys3.push(y4);
             if (shape2.born > since) continue;
             const swell = 1 + shape2.pulse * (0.06 * Math.sin(time * 0.4 + shape2.p2) + 0.14 * audio);
             count = putMetaphorShape(out, count, shape2.shape, x4, y4, shape2.sx * swell, shape2.sy * swell, shape2.rot, shape2.ink, shape2.tone, shape2.accent, shape2.param);
@@ -126660,14 +128295,14 @@ function __mpStylesBundle() {
             const event = events[index];
             const gain = resolveBeatFxAccentGain(event, trackScale);
             if (gain <= 0) continue;
-            const at3 = event.t + shift;
+            const at4 = event.t + shift;
             let site = null;
             for (const hit of collisions) {
-              const since = at3 - hit.time;
+              const since = at4 - hit.time;
               if (since < -METAPHOR_COLLISION_APPROACH || since >= METAPHOR_COLLISION_LIFE) continue;
-              if (!site || Math.abs(since) < Math.abs(at3 - site.time)) site = hit;
+              if (!site || Math.abs(since) < Math.abs(at4 - site.time)) site = hit;
             }
-            if (!site || Math.abs(at3 - site.time) < 0.05) continue;
+            if (!site || Math.abs(at4 - site.time) < 0.05) continue;
             const age = time - event.t;
             const fade = 1 - age / RING_LIFE;
             const reach = (event.kind === "downbeat" ? 1.5 : 1) * (0.5 + 0.9 * gain) * scale;
@@ -126751,9 +128386,9 @@ function __mpStylesBundle() {
           for (let index = 1; index < count; index += 1) {
             const ideal = start + spacing * index;
             const near = onsets.reduce((best, onset) => Math.abs(onset - ideal) < Math.abs(best - ideal) ? onset : best, Number.POSITIVE_INFINITY);
-            const at3 = Math.abs(near - ideal) <= spacing * 0.4 ? near : ideal;
+            const at4 = Math.abs(near - ideal) <= spacing * 0.4 ? near : ideal;
             const previous = cuts.length > 0 ? cuts[cuts.length - 1] : start;
-            if (at3 - previous >= MIN_SHOT && end - at3 >= MIN_SHOT) cuts.push(at3);
+            if (at4 - previous >= MIN_SHOT && end - at4 >= MIN_SHOT) cuts.push(at4);
           }
           return cuts;
         };
@@ -126774,12 +128409,12 @@ function __mpStylesBundle() {
         };
         interludeShots = (context, start, end, pace) => {
           const shots = [];
-          let at3 = start;
-          while (end - at3 > 0.01) {
+          let at4 = start;
+          while (end - at4 > 0.01) {
             const length = span(context.rng, 4.5, 8) / pace;
-            const next = end - (at3 + length) < 2.5 ? end : at3 + length;
-            shots.push(makeShot(context, at3, next, pick2(context.rng, INTERLUDE_SHOT, context.lastKind)));
-            at3 = next;
+            const next = end - (at4 + length) < 2.5 ? end : at4 + length;
+            shots.push(makeShot(context, at4, next, pick2(context.rng, INTERLUDE_SHOT, context.lastKind)));
+            at4 = next;
           }
           return shots;
         };
@@ -126979,7 +128614,7 @@ function __mpStylesBundle() {
           } else {
             for (let index = 1; index <= steps; index += 1) times2.push(shot.start + (shot.end - shot.start) * index / (steps + 1));
           }
-          return times2.filter((at3) => at3 <= time).length;
+          return times2.filter((at4) => at4 <= time).length;
         };
         wobble = (time, phase) => Math.sin(time * 0.23 + phase) * 0.6 + Math.sin(time * 0.37 + phase * 2.3) * 0.4;
         WIDE_MARGIN = 1.1;
@@ -127058,12 +128693,12 @@ function __mpStylesBundle() {
         MIN_SHIFT = 0.06;
         LOOK_AHEAD = /* @__PURE__ */ new Set(["close", "pushin"]);
         MIN_SUNG = 0.3;
-        sungUnitAt = (units, at3) => {
+        sungUnitAt = (units, at4) => {
           let found = null;
           for (const unit2 of units) {
-            if (unit2.t0 <= at3 && (!found || unit2.t0 >= found.t0)) found = unit2;
+            if (unit2.t0 <= at4 && (!found || unit2.t0 >= found.t0)) found = unit2;
           }
-          return found && at3 < Math.max(found.t1, found.t0 + MIN_SUNG) ? found : null;
+          return found && at4 < Math.max(found.t1, found.t0 + MIN_SUNG) ? found : null;
         };
         frame2 = (pose, rect, aspect, inner) => {
           const halfHeight = pose.distance * Math.tan(pose.fov * Math.PI / 360);
@@ -127132,7 +128767,7 @@ function __mpStylesBundle() {
             }
           }
           if (shot.kind === "pushin") times2.push(shot.start + PUSHIN_STEPS * PUSHIN_BEAT);
-          const after = [...new Set(times2)].filter((at3) => at3 > shot.start).sort((a4, b4) => a4 - b4);
+          const after = [...new Set(times2)].filter((at4) => at4 > shot.start).sort((a4, b4) => a4 - b4);
           return [shot.start, ...after];
         };
         tracks = /* @__PURE__ */ new WeakMap();
@@ -127159,20 +128794,20 @@ function __mpStylesBundle() {
         need = { x: 0, y: 0 };
         advance = (track, input) => {
           const { shot, aspect } = input;
-          const at3 = track.times[track.next];
+          const at4 = track.times[track.next];
           track.next += 1;
-          const still = plannedPose({ ...input, time: at3, motion: 0 });
+          const still = plannedPose({ ...input, time: at4, motion: 0 });
           const previous = track.still;
           track.still = still;
           if (previous && (still.x !== previous.x || still.y !== previous.y || still.distance !== previous.distance)) {
             track.shiftX = 0;
             track.shiftY = 0;
           }
-          const unit2 = sungUnitAt(track.units, at3);
+          const unit2 = sungUnitAt(track.units, at4);
           if (!unit2 || unit2 === track.skip) return;
-          const planned = plannedPose({ ...input, time: at3 });
+          const planned = plannedPose({ ...input, time: at4 });
           const until = Math.min(track.times[track.next] ?? shot.end, Math.max(unit2.t1, unit2.t0 + MIN_SUNG), shot.end) - 1e-3;
-          const later = until > at3 ? plannedPose({ ...input, time: until }) : planned;
+          const later = until > at4 ? plannedPose({ ...input, time: until }) : planned;
           if (!outside(shiftPose(planned, track.shiftX, track.shiftY), unit2, aspect, need) && !outside(shiftPose(later, track.shiftX, track.shiftY), unit2, aspect, need)) return;
           fitShift(planned, placeTarget(shot, track.order, unit2, [planned, later], aspect), aspect, KEEP_IN, need);
           if (outside(shiftPose(later, need.x, need.y), unit2, aspect, { x: 0, y: 0 })) fitShift(later, unit2, aspect, KEEP_IN, need);
@@ -127351,11 +128986,11 @@ function __mpStylesBundle() {
             }));
           }
           /** 带箭头的线：箭头在线上 at 处，朝终点。 */
-          arrow(x03, y02, x13, y12, at3 = 0.55) {
+          arrow(x03, y02, x13, y12, at4 = 0.55) {
             this.line(x03, y02, x13, y12);
             const angle = Math.atan2(y12 - y02, x13 - x03);
-            const hx2 = x03 + (x13 - x03) * at3;
-            const hy2 = y02 + (y12 - y02) * at3;
+            const hx2 = x03 + (x13 - x03) * at4;
+            const hy2 = y02 + (y12 - y02) * at4;
             for (const side of [0.45, -0.45]) {
               this.line(hx2, hy2, hx2 - Math.cos(angle + side) * 0.11, hy2 - Math.sin(angle + side) * 0.11);
             }
@@ -127422,22 +129057,22 @@ function __mpStylesBundle() {
           const pitch = 0.46;
           const bx2 = Math.cos(gamma) * pitch;
           const by2 = Math.sin(gamma) * pitch;
-          const at3 = (column, row) => [(column - 1.5) * pitch + (row - 1) * bx2, (row - 1) * by2];
+          const at4 = (column, row) => [(column - 1.5) * pitch + (row - 1) * bx2, (row - 1) * by2];
           for (let row = 0; row < 3; row += 1) {
             for (let column = 0; column < 4; column += 1) {
-              const [x4, y4] = at3(column, row);
-              if (column < 3) pen.line(x4, y4, ...at3(column + 1, row));
-              if (row < 2) pen.line(x4, y4, ...at3(column, row + 1));
+              const [x4, y4] = at4(column, row);
+              if (column < 3) pen.line(x4, y4, ...at4(column + 1, row));
+              if (row < 2) pen.line(x4, y4, ...at4(column, row + 1));
               pen.dot(x4, y4, 0.045);
             }
           }
-          const [ox2, oy2] = at3(1, 0);
-          pen.line(ox2, oy2, ...at3(2, 0), 0, 2.2);
-          pen.line(ox2, oy2, ...at3(1, 1), 0, 2.2);
+          const [ox2, oy2] = at4(1, 0);
+          pen.line(ox2, oy2, ...at4(2, 0), 0, 2.2);
+          pen.line(ox2, oy2, ...at4(1, 1), 0, 2.2);
           pen.note("a", ox2 + pitch / 2, oy2 - 0.14, 0.16, 0.5);
           pen.note("b", ox2 + bx2 / 2 - 0.14, oy2 + by2 / 2, 0.16, 0.5);
           for (let column = 0; column < 3; column += 1) {
-            const [x4, y4] = at3(column, 1);
+            const [x4, y4] = at4(column, 1);
             pen.arc(x4 + (pitch + bx2) / 2, y4 + by2 / 2, 0.05);
           }
           pen.note(choose(rng, ["n\u03BB = 2d sin\u03B8", "a = 5.43 \xC5", "(1 1 1)", "G \xB7 R = 2\u03C0n"]), -0.9, -0.82, 0.15);
@@ -129313,7 +130948,7 @@ function __mpStylesBundle() {
             }
             const times2 = [];
             const end = cue.loop > 0 ? cue.start + cue.loop : cue.end;
-            for (let at3 = cue.start + METAPHOR_COLLISION_APPROACH; at3 < end - METAPHOR_COLLISION_LIFE && times2.length < 12; at3 += 5 + rng() * 4) times2.push(at3);
+            for (let at4 = cue.start + METAPHOR_COLLISION_APPROACH; at4 < end - METAPHOR_COLLISION_LIFE && times2.length < 12; at4 += 5 + rng() * 4) times2.push(at4);
             return times2;
           }
           /** 挪到拍上的那组对撞。循环的 cue 时间会折回去，对不上拍，不挪。 */
@@ -131848,38 +133483,45 @@ function __mpStylesBundle() {
   */
   /*! Bundled license information:
   
-  react-reconciler/cjs/react-reconciler-constants.production.min.js:
+  scheduler/cjs/scheduler.production.js:
     (**
      * @license React
-     * react-reconciler-constants.production.min.js
+     * scheduler.production.js
      *
-     * Copyright (c) Facebook, Inc. and its affiliates.
+     * Copyright (c) Meta Platforms, Inc. and affiliates.
      *
      * This source code is licensed under the MIT license found in the
      * LICENSE file in the root directory of this source tree.
      *)
   
-  scheduler/cjs/scheduler.production.min.js:
+  @react-three/fiber/dist/events-e51d7528.esm.js:
     (**
      * @license React
-     * scheduler.production.min.js
+     * react-reconciler-constants.production.js
      *
-     * Copyright (c) Facebook, Inc. and its affiliates.
+     * Copyright (c) Meta Platforms, Inc. and affiliates.
      *
      * This source code is licensed under the MIT license found in the
      * LICENSE file in the root directory of this source tree.
      *)
-  
-  react-reconciler/cjs/react-reconciler.production.min.js:
     (**
-     * @license React
-     * react-reconciler.production.min.js
-     *
-     * Copyright (c) Facebook, Inc. and its affiliates.
-     *
-     * This source code is licensed under the MIT license found in the
-     * LICENSE file in the root directory of this source tree.
-     *)
+    * @license React
+    * react-reconciler.production.js
+    *
+    * Copyright (c) Meta Platforms, Inc. and affiliates.
+    *
+    * This source code is licensed under the MIT license found in the
+    * LICENSE file in the root directory of this source tree.
+    *)
+    (**
+    * @license React
+    * react-reconciler.development.js
+    *
+    * Copyright (c) Meta Platforms, Inc. and affiliates.
+    *
+    * This source code is licensed under the MIT license found in the
+    * LICENSE file in the root directory of this source tree.
+    *)
   */
   
   return typeof MPFoliaStyles === "undefined" ? null : MPFoliaStyles

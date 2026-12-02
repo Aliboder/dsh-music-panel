@@ -22,7 +22,7 @@ const aliases = [
   [/^@chenglou\/pretext\/rich-inline$/, `${FOLIA_ADAPTERS}/vendor/pretext/dist/rich-inline.js`],
   [/^pixi\.js$/, `${FOLIA_ADAPTERS}/vendor/pixi/pixi.min.mjs`],
   [/^pixi\.js\/advanced-blend-modes$/, `${FOLIA_ADAPTERS}/vendor/pixi/pixi.min.mjs`],
-  [/^@react-three\/fiber$/, `${FOLIA_ADAPTERS}/vendor/r3f/r3f8.mjs`],
+  [/^@react-three\/fiber$/, `${FOLIA_ADAPTERS}/vendor/r3f/r3f9.mjs`],
   [/^three$/, 'src/client/vendor/three.esm.js'],
   [/^three\/examples\/jsm\/controls\/OrbitControls\.js$/, 'src/client/vendor/three-examples/controls/OrbitControls.js'],
   [/^three\/examples\/jsm\/postprocessing\/Pass\.js$/, 'src/client/vendor/three-examples/postprocessing/Pass.js'],

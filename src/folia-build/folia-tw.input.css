@@ -7,3 +7,4 @@
 
 @source "../../folia/src";
 @source "../folia-adapters";
+@source not "../folia-adapters/vendor";

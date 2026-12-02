@@ -51,6 +51,7 @@ node scripts/build-folia-tw.mjs --check    # 只检查 folia-tailwind.js 是否�
 node scripts/check-folia-base.mjs         # 校验基座规则与各歌词样式的类名/变量/@keyframes
 
 node scripts/build-vendor.mjs             # 仅升级 framer 时
+node scripts/build-vendor-r3f.mjs          # 升级 @react-three/fiber 时（需先 npm i --no-save 一组依赖）
 node scripts/build-vendor-three.mjs       # 仅升级 three 时
 node scripts/build-vendor-pixi.mjs        # 仅升级 pixi 时
 ```

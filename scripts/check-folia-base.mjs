@@ -61,6 +61,16 @@ const shell = read('folia/src/components/visualizer/VisualizerShell.tsx')
 if (!shell.includes('mp-folia-visualizer')) {
   problems.push('VisualizerShell 没有 .mp-folia-visualizer：基座规则会失去作用域')
 }
+// The host runs React 19. A bundle still reaching for React 18's internals object
+// (or the reconciler built around it) throws before its first render — that is how
+// the three-based styles died with "ReactCurrentBatchConfig" on the release build.
+const stylesBundle = read('src/folia-build/styles.bundle.js')
+if (stylesBundle.includes('__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED')) {
+  problems.push('styles.bundle.js 仍引用 React 18 的 __SECRET_INTERNALS…：宿主是 React 19，模块一初始化就会抛错')
+}
+if (stylesBundle.includes('ReactCurrentBatchConfig')) {
+  problems.push('styles.bundle.js 仍使用 ReactCurrentBatchConfig：React 19 已移除该内部字段')
+}
 if (!GENERATED.includes('.mp-np, .mp-folia-visualizer {')) {
   problems.push('folia-tailwind.js 未按 .mp-np, .mp-folia-visualizer 作用域生成')
 }
