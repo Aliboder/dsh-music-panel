@@ -46,6 +46,9 @@ node scripts/build-icu-folia.mjs          # 重新生成 icu-folia 词典（需�
 node scripts/build-pendolo.mjs            # 改 Folia 歌词样式 bundle 后
 node scripts/build-backgrounds.mjs
 node scripts/build-styles.mjs
+node scripts/build-folia-tw.mjs           # 改了 folia/src 里的类名或主题后重建 Tailwind 表
+node scripts/build-folia-tw.mjs --check    # 只检查 folia-tailwind.js 是否最新
+node scripts/check-folia-base.mjs         # 校验基座规则与各歌词样式的类名/变量/@keyframes
 
 node scripts/build-vendor.mjs             # 仅升级 framer 时
 node scripts/build-vendor-three.mjs       # 仅升级 three 时
@@ -84,6 +87,8 @@ folia/                       Folia 镜像，与上游仓库根 1:1（最小子�
   README.md                  镜像规则、如何继续移植
 src/folia-adapters/          插件适配：shims / vendor / 插件特有实现
 src/folia-build/             构建入口与 bundle（styles / backgrounds / pendolo / css）
+                             folia-base.js 是 preflight 基座（作用域 .mp-folia-visualizer），
+                             folia-tailwind.js 由 scripts/build-folia-tw.mjs 生成，别手改
 src/shared/types.ts          Host/Client 共享类型
 scripts/                     构建与检查脚本（见「命令」）
 test/                        client / host / integration / manual
