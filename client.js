@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.1"
-    var CLIENT_BUILD = "5980a0680c88"
+    var CLIENT_BUILD = "b52c8ca7d136"
 
     // ── src/client/app/runtime.js
     /**
@@ -8937,6 +8937,15 @@ window.__ModuleLoader__.load({
       'settings.hifiInstallFailed': '安装失败',
       'settings.hifiUnsupported': '当前平台不支持自动安装，请手动安装 mpv 后重试',
       'settings.hifiRetry': '重试',
+      'settings.hifiHelp': '帮助',
+      'settings.hifiHelpTitle': '手动安装 mpv',
+      'settings.hifiHelpIntro': '把下面这段提示词复制到你当前的 DSH 会话里发送，DSH 会按你的网络环境想办法装好 mpv；装好后点「重新检测」。',
+      'settings.hifiHelpCopy': '复制提示词',
+      'settings.hifiHelpCopied': '已复制',
+      'settings.hifiHelpRecheck': '重新检测',
+      'settings.hifiHelpRechecked': '已重新检测',
+      'settings.hifiHelpClose': '关闭',
+      'settings.hifiHelpLoading': '正在生成提示词…',
         'settings.hifiInstall': '安装 mpv',
         'settings.hifiReinstall': '重新安装',
         'settings.hifiInstalled': '已安装',
@@ -10254,6 +10263,15 @@ window.__ModuleLoader__.load({
       'settings.hifiInstallFailed': 'Install failed',
       'settings.hifiUnsupported': 'Automatic install is unavailable on this platform; install mpv manually and retry',
       'settings.hifiRetry': 'Retry',
+      'settings.hifiHelp': 'Help',
+      'settings.hifiHelpTitle': 'Install mpv manually',
+      'settings.hifiHelpIntro': 'Copy the prompt below into your current DSH session; DSH will work out how to install mpv for your network. Press “Re-check” when it is done.',
+      'settings.hifiHelpCopy': 'Copy prompt',
+      'settings.hifiHelpCopied': 'Copied',
+      'settings.hifiHelpRecheck': 'Re-check',
+      'settings.hifiHelpRechecked': 'Re-checked',
+      'settings.hifiHelpClose': 'Close',
+      'settings.hifiHelpLoading': 'Building the prompt…',
         'settings.hifiInstall': 'Install mpv',
         'settings.hifiReinstall': 'Reinstall',
         'settings.hifiInstalled': 'installed',
@@ -24427,6 +24445,11 @@ window.__ModuleLoader__.load({
 
     function hifiInstallCancel() {
       return postJson(API + 'hifi/install/cancel', {})
+    }
+
+    /** The copyable prompt for a machine whose mpv download keeps failing. */
+    function hifiInstallHelp() {
+      return getJson(API + 'hifi/install-help')
     }
 
     /** Push the output device/exclusive/DSD settings to the running mpv. */
@@ -199619,6 +199642,11 @@ window.__ModuleLoader__.load({
       '.mp-set-text{min-width:0;flex:1 1 220px}',
       '.mp-set-label{font-size:13px;line-height:18px;font-weight:500}',
       '.mp-set-desc{font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#8a8a93);margin-top:2px}',
+      // mpv manual-install help: the copyable prompt is a read-only mono textarea; the dialog
+      // shell itself is KitModal (host Modal when available).
+      '.mp-hifi-help{display:flex;flex-direction:column;gap:10px;min-height:0}',
+      '.mp-hifi-help-intro{margin:0;font-size:12.5px;line-height:1.6;color:var(--dsw-alias-label-secondary,#b4b4bb)}',
+      '.mp-hifi-help-prompt{width:100%;height:min(46vh,340px);padding:10px 12px;border:.5px solid var(--dsw-alias-border-l4,rgba(255,255,255,.12));border-radius:var(--dsw-radius-md,12px);background:var(--dsw-alias-bg-layer-1,#1b1b1c);color:var(--dsw-alias-label-primary,#eee);font-family:var(--dsw-font-family-code,ui-monospace,"Cascadia Mono",Consolas,monospace);font-size:12px;line-height:1.55;resize:vertical;box-sizing:border-box}',
       '.mp-set-control{flex:0 1 auto;max-width:100%;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}',
       '.mp-set-control select{height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.14));background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04));color:var(--dsw-alias-label-primary,#f4f4f5);font-size:12px}',
       '.mp-range{box-sizing:border-box;width:140px;height:20px;padding:0;border:0;background:transparent;appearance:none;-webkit-appearance:none;accent-color:var(--dsw-alias-state-business-primary);cursor:pointer}',
@@ -205813,6 +205841,22 @@ window.__ModuleLoader__.load({
       var lastStatusRef = useRef('')
       var devicesLoadedRef = useRef(false)
       var statusFailuresRef = useRef(0)
+      var helpPair = useState(false)
+      var helpOpen = helpPair[0]
+      var setHelpOpen = helpPair[1]
+      var helpPromptPair = useState('')
+      var helpPrompt = helpPromptPair[0]
+      var setHelpPrompt = helpPromptPair[1]
+      var helpBusyPair = useState(false)
+      var helpBusy = helpBusyPair[0]
+      var setHelpBusy = helpBusyPair[1]
+      var helpErrorPair = useState('')
+      var helpError = helpErrorPair[0]
+      var setHelpError = helpErrorPair[1]
+      var helpCopiedPair = useState(false)
+      var helpCopied = helpCopiedPair[0]
+      var setHelpCopied = helpCopiedPair[1]
+      var helpTextRef = useRef(null)
       function patchPrefs(patch) {
         setPrefs(patch)
       }
@@ -205875,6 +205919,56 @@ window.__ModuleLoader__.load({
           .then(function () { mpHifiReset(); devicesLoadedRef.current = false; return refresh(false) })
           .catch(function (problem) { setError(String(problem && problem.message ? problem.message : problem)) })
           .finally(function () { setBusy(false) })
+      }
+
+      /**
+       * Manual-install help: the host generates a Chinese prompt from the mpv manifest (version,
+       * URL, SHA256, runtime directory, FOLIA_MPV_PATH) plus the current detection state; the
+       * listener copies it into a DSH session and that agent does the install.
+       */
+      function openInstallHelp() {
+        setHelpOpen(true)
+        setHelpBusy(true)
+        setHelpError('')
+        setHelpCopied(false)
+        hifiInstallHelp()
+          .then(function (body) { setHelpPrompt(String((body && body.prompt) || '')) })
+          .catch(function (problem) { setHelpError(String(problem && problem.message ? problem.message : problem)) })
+          .finally(function () { setHelpBusy(false) })
+      }
+
+      function closeInstallHelp() {
+        setHelpOpen(false)
+      }
+
+      function copyInstallHelp() {
+        if (helpPrompt === '') return
+        function copied() {
+          setHelpCopied(true)
+          showToast(t('settings.hifiHelpCopied'))
+          setTimeout(function () { setHelpCopied(false) }, 1600)
+        }
+        function fallbackCopy() {
+          var node = helpTextRef.current
+          if (node === null) return
+          node.focus()
+          node.select()
+          try {
+            document.execCommand('copy')
+            copied()
+          } catch (problem) {
+            setHelpError(String(problem && problem.message ? problem.message : problem))
+          }
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(helpPrompt).then(copied).catch(fallbackCopy)
+          return
+        }
+        fallbackCopy()
+      }
+
+      function recheckInstallHelp() {
+        void refresh(true).then(function () { showToast(t('settings.hifiHelpRechecked')) })
       }
 
       function pushConfig(overrides) {
@@ -205965,6 +206059,7 @@ window.__ModuleLoader__.load({
             ? t('settings.hifiInstalling')
             : (phase === 'error' ? t('settings.hifiRetry') : (status && status.available === true ? t('settings.hifiReinstall') : t('settings.hifiInstall')))),
           installing ? h(Button, { variant: 'ghost', size: 'sm', disabled: busy, onClick: cancelInstall }, t('settings.hifiCancel')) : null,
+          h(Button, { variant: 'ghost', size: 'sm', onClick: openInstallHelp }, t('settings.hifiHelp')),
         ),
       ]
 
@@ -206010,6 +206105,42 @@ window.__ModuleLoader__.load({
         group('hifi', 'settings.hifiGroup', runtimeRows),
         prefs.hifiEnabled ? group('hifi-output', 'settings.hifiOutput', outputRows, t('settings.hifiScope')) : null,
         error ? h('div', { className: 'mp-set-foot' }, error) : null,
+        helpOpen
+          ? h(
+              KitModal,
+              {
+                title: t('settings.hifiHelpTitle'),
+                onClose: closeInstallHelp,
+                footer: [
+                  h(Button, { key: 'close', variant: 'ghost', onClick: closeInstallHelp }, t('settings.hifiHelpClose')),
+                  h(Button, { key: 'recheck', onClick: recheckInstallHelp }, t('settings.hifiHelpRecheck')),
+                  h(Button, {
+                    key: 'copy',
+                    variant: 'primary',
+                    disabled: helpBusy || helpPrompt === '',
+                    onClick: copyInstallHelp,
+                  }, helpCopied ? t('settings.hifiHelpCopied') : t('settings.hifiHelpCopy')),
+                ],
+              },
+              h(
+                'div',
+                { className: 'mp-hifi-help' },
+                h('p', { className: 'mp-hifi-help-intro' }, t('settings.hifiHelpIntro')),
+                helpBusy
+                  ? h('p', { className: 'mp-hifi-help-intro' }, t('settings.hifiHelpLoading'))
+                  : helpError !== ''
+                    ? h('p', { className: 'mp-hifi-help-intro' }, helpError)
+                    : h('textarea', {
+                        ref: helpTextRef,
+                        className: 'mp-hifi-help-prompt',
+                        readOnly: true,
+                        spellCheck: false,
+                        value: helpPrompt,
+                        onFocus: function (event) { event.currentTarget.select() },
+                      }),
+              ),
+            )
+          : null,
       )
     }
 

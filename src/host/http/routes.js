@@ -48,6 +48,7 @@ import * as providers from '../providers/index.js'
 import { createOnlineRoutes, onlineSongId } from './routes/online.js'
 import { omni } from '../providers/sources/index.js'
 import { createLyricMatchService } from '../services/lyrics/lyrics-match-service.js'
+import { createMpvInstallHelp } from '../services/hifi/install-help.js'
 
 export { onlineSongId }
 
@@ -721,6 +722,20 @@ export function createRoutes({
           return sendJson(res, 200, { ok: true, status: withProgress, runtimeDir: await hifi.runtimeDir() })
         } catch (error) {
           return fail(res, 502, 'HIFI_FAILED', error instanceof Error ? error.message : 'HiFi 检测失败')
+        }
+      }
+
+      // The copyable "install mpv yourself" prompt: the settings page shows it for networks
+      // where the built-in download cannot succeed, and the listener hands it to their DSH
+      // session. Generated from the manifest so version/url/sha never go stale.
+      if (pathname === '/hifi/install-help' && method === 'GET') {
+        if (hifi === undefined || hifi === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+        try {
+          const status = await hifi.detect()
+          const help = createMpvInstallHelp({ dataDir: settings.dir, status })
+          return sendJson(res, 200, { ok: true, ...help })
+        } catch (error) {
+          return fail(res, 502, 'HIFI_FAILED', error instanceof Error ? error.message : '提示词生成失败')
         }
       }
 
@@ -1797,6 +1812,5 @@ export function createRoutes({
     }
   }
 }
-
 
 

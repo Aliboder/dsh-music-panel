@@ -79,6 +79,11 @@ function hifiInstallCancel() {
   return postJson(API + 'hifi/install/cancel', {})
 }
 
+/** The copyable prompt for a machine whose mpv download keeps failing. */
+function hifiInstallHelp() {
+  return getJson(API + 'hifi/install-help')
+}
+
 /** Push the output device/exclusive/DSD settings to the running mpv. */
 function hifiConfigure(config) {
   return postJson(API + 'hifi/config', config)
