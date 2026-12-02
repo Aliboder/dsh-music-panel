@@ -2994,6 +2994,7 @@ var mseFallbackToken = -1
         playing: snapshot.playing === true,
       })
       emit()
+      emitTime()
     },
     onEnded: function () {
       onEnded({ target: audio })

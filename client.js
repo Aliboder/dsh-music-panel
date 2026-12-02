@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "5501a918a273"
+    var CLIENT_BUILD = "d699b43e20dd"
 
     // ── src/client/app/runtime.js
     /**
@@ -187843,6 +187843,7 @@ window.__ModuleLoader__.load({
             playing: snapshot.playing === true,
           })
           emit()
+          emitTime()
         },
         onEnded: function () {
           onEnded({ target: audio })
