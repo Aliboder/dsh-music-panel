@@ -1,6 +1,6 @@
-// three.js examples used by the machi engine. These are real implementations (three
-// 0.170 examples + the 0.185 FXAAPass), not inert stubs: the engine's post-processing
-// chain needs EffectComposer/UnrealBloomPass to actually render.
+// three.js examples used by the machi engine, taken from three 0.185.1 (the version
+// Folia pins). These are real implementations, not inert stubs: the engine's
+// post-processing chain needs EffectComposer/UnrealBloomPass to actually render.
 export { FullScreenQuad, Pass } from './postprocessing/Pass.js'
 export { EffectComposer } from './postprocessing/EffectComposer.js'
 export { RenderPass } from './postprocessing/RenderPass.js'

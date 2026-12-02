@@ -1,5 +1,12 @@
 #!/usr/bin/env node
-/** Bundle three.js into one committed fragment, like pixi and framer. */
+/**
+ * Bundle three.js into one committed fragment, like pixi and framer.
+ *
+ * Keep the version in step with upstream Folia (three ^0.185.1): its lyric styles are
+ * built against that release's renderer and examples. src/client/vendor/three.esm.js is
+ * produced from the npm package — since r175 the build is split into three.module.js +
+ * three.core.js, so it is an esbuild bundle of the two, minified ESM.
+ */
 import { build } from 'esbuild'
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
