@@ -36,6 +36,10 @@ export const memo = React.memo
 export const Component = React.Component
 export const Fragment = React.Fragment
 export const StrictMode = React.StrictMode
+// React 19 exports <Activity>. @react-three/fiber v9 probes it at load and uses the
+// Activity bridge when present, Fragment otherwise — forward it so the vendored
+// renderer behaves exactly as it does in Folia's app (same React 19 host).
+export const Activity = React.Activity
 
 export const useState = React.useState
 export const useReducer = React.useReducer

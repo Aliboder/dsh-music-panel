@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.1"
-    var CLIENT_BUILD = "2c424dc8e52d"
+    var CLIENT_BUILD = "2658fe664545"
 
     // ── src/client/app/runtime.js
     /**
@@ -34276,7 +34276,7 @@ window.__ModuleLoader__.load({
         var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
       
         // src/client/vendor/react-shim.js
-        var BaseReact, React, react_shim_default, Children, createElement, cloneElement, isValidElement, createContext, forwardRef, memo, Component, Fragment, StrictMode, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useRef, useMemo, useCallback, useContext, useId, useImperativeHandle, useDebugValue, useSyncExternalStore, useTransition, useDeferredValue, startTransition, useOptimistic, use, createRef, Suspense, lazy, PureComponent, version;
+        var BaseReact, React, react_shim_default, Children, createElement, cloneElement, isValidElement, createContext, forwardRef, memo, Component, Fragment, StrictMode, Activity, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useRef, useMemo, useCallback, useContext, useId, useImperativeHandle, useDebugValue, useSyncExternalStore, useTransition, useDeferredValue, startTransition, useOptimistic, use, createRef, Suspense, lazy, PureComponent, version;
         var init_react_shim = __esm({
           "src/client/vendor/react-shim.js"() {
             BaseReact = globalThis.__MP_REACT__ || {};
@@ -34299,6 +34299,7 @@ window.__ModuleLoader__.load({
             Component = React.Component;
             Fragment = React.Fragment;
             StrictMode = React.StrictMode;
+            Activity = React.Activity;
             useState = React.useState;
             useReducer = React.useReducer;
             useEffect = React.useEffect;
@@ -158157,7 +158158,7 @@ window.__ModuleLoader__.load({
             Ue3 = ed3(vu3());
             hg2 = Object.freeze({ __proto__: null });
             Rt3 = ((l4, a4) => typeof window < "u" && (((l4 = window.document) == null ? void 0 : l4.createElement) || ((a4 = window.navigator) == null ? void 0 : a4.product) === "ReactNative"))() ? useLayoutEffect : useEffect;
-            vg2 = void 0 ? dd3 : () => Fragment;
+            vg2 = Activity ? dd3 : () => Fragment;
             Ad3 = ((l4) => (l4 = class extends Component {
               constructor(...u4) {
                 super(...u4), this.state = { error: false };
