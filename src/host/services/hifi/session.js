@@ -16,7 +16,7 @@ const { createSourceBridge } = require('../../vendor/folia-hifi/sourceBridge.cjs
 const DEFAULT_CONFIG = Object.freeze({
   mpvPath: null,
   audioDevice: 'auto',
-  exclusive: true,
+  exclusive: false,
   dsdMode: 'pcm',
   softwareVolume: false,
   volume: 100,
