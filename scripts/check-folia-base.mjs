@@ -52,6 +52,10 @@ const REQUIRED_BASE = [
   ['line-height:1.5', 'preflight line box'],
   ['font:inherit', 'form controls inherit the theme font'],
   ['display:block;vertical-align:middle', 'block-level media (no inline baseline gap)'],
+  ['letter-spacing:normal', 'text metrics reset (pretext measures without host spacing)'],
+  ['word-spacing:normal', 'text metrics reset'],
+  ['font-size-adjust:none', 'text metrics reset'],
+  ['font-feature-settings:normal', 'text metrics reset'],
 ]
 for (const [marker, what] of REQUIRED_BASE) {
   if (!BASE.includes(marker)) problems.push('folia-base.js 缺少 preflight 规则：' + what)
@@ -65,6 +69,18 @@ if (!shell.includes('mp-folia-visualizer')) {
 // (or the reconciler built around it) throws before its first render — that is how
 // the three-based styles died with "ReactCurrentBatchConfig" on the release build.
 const stylesBundle = read('src/folia-build/styles.bundle.js')
+
+// Cappella measures each bubble with pretext and sizes the box from that result. If the
+// adapter copy stops flooring the frame at the browser's own layout, any measurement /
+// rendering difference (host spacing, sub-pixel rounding, width animation lag) wraps the
+// last glyph and the fixed height clips it (踩坑记录 #142).
+const bubbleParts = read('src/folia-adapters/components/visualizer/cappella/CappellaBubbleParts.tsx')
+if (!bubbleParts.includes("minWidth: 'fit-content'")) {
+  problems.push('cappella 气泡外框缺少 minWidth: fit-content：预量宽度比实际排版小时会折行并被裁掉')
+}
+if (!stylesBundle.includes('minWidth: "fit-content"') && !stylesBundle.includes("minWidth: 'fit-content'")) {
+  problems.push('styles.bundle.js 没有带上 cappella 气泡的 fit-content 兜底（重跑 build-styles）')
+}
 if (stylesBundle.includes('__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED')) {
   problems.push('styles.bundle.js 仍引用 React 18 的 __SECRET_INTERNALS…：宿主是 React 19，模块一初始化就会抛错')
 }

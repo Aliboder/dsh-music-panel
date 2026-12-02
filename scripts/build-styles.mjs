@@ -54,6 +54,9 @@ const aliases = [
   [/shared\/ThemedDialog$/, `${FOLIA_ADAPTERS}/shims/themed-dialog.tsx`],
   [/^\.\/avatarImages$/, `${FOLIA_ADAPTERS}/components/visualizer/cappella/avatarImages.ts`],
   [/^\.\/emoImages$/, `${FOLIA_ADAPTERS}/components/visualizer/cappella/emoImages.ts`],
+  // Cappella: floor the bubble frame at fit-content so the measured width can never make
+  // the rendered text wrap into a clipped second line (see 踩坑记录 #142).
+  [/CappellaBubbleParts$/, `${FOLIA_ADAPTERS}/components/visualizer/cappella/CappellaBubbleParts.tsx`],
 ]
 
 try {
@@ -114,4 +117,3 @@ try {
   )
   process.exitCode = 1
 }
-

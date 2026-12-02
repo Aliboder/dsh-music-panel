@@ -27,7 +27,15 @@ var FOLIA_BASE_CSS = [
     + '.mp-folia-visualizer *::before,'
     + '.mp-folia-visualizer *::after,'
     + '.mp-folia-visualizer *::backdrop{box-sizing:border-box;margin:0;padding:0;border:0 solid}',
-  '.mp-folia-visualizer{line-height:1.5;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}',
+  // Folia renders as a standalone app: nothing above its visualizer sets typography that
+  // pretext (the width measurer) does not know about. The host page can carry inherited
+  // text metrics (letter-spacing, word-spacing, font-size-adjust, font-feature-settings,
+  // text-transform) from surrounding UI; those widen or reshape the glyphs without changing
+  // font-family/size, so the measured bubble box ends up narrower than the rendered text and
+  // the last glyph wraps into a second line that the fixed height then clips
+  // (A_other/docs/踩坑记录.md #142). Reset them exactly as the standalone app has them.
+  '.mp-folia-visualizer{line-height:1.5;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent'
+    + ';letter-spacing:normal;word-spacing:normal;font-size-adjust:none;font-variant:normal;font-feature-settings:normal;text-transform:none}',
   '.mp-folia-visualizer :where(a){color:inherit;text-decoration:inherit}',
   '.mp-folia-visualizer :where(b,strong){font-weight:bolder}',
   '.mp-folia-visualizer :where(code,kbd,samp,pre){font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-size:1em}',

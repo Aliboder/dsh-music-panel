@@ -7409,10 +7409,10 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/components/visualizer/cappella/CappellaBubbleParts.tsx
+    // src/folia-adapters/components/visualizer/cappella/CappellaBubbleParts.tsx
     var CappellaAvatar, CappellaText, CappellaTimestamp, AnimatedBubbleFrame, ActiveCappellaText, CappellaBubbleGlow;
     var init_CappellaBubbleParts = __esm({
-      "folia/src/components/visualizer/cappella/CappellaBubbleParts.tsx"() {
+      "src/folia-adapters/components/visualizer/cappella/CappellaBubbleParts.tsx"() {
         init_react_shim();
         init_framer_motion();
         init_cappellaConstants();
@@ -7492,7 +7492,12 @@ function __mpStylesBundle() {
               },
               style: {
                 width: targetSize ? targetSize.width : "fit-content",
-                height: targetSize ? targetSize.height : "auto"
+                height: targetSize ? targetSize.height : "auto",
+                // 插件适配：上游用 pretext 的预量宽度定死盒子。宿主排版只要比预量大一点
+                // （宿主继承的 letter-spacing/字体度量差异、宽度动画落后于逐字上屏），
+                // 最后一个字就会折到第二行，而高度仍是预量行数，overflow:hidden 把第二行裁掉。
+                // fit-content 把浏览器自己的排版结果作为下限：盒子永远不会窄于实际文字。
+                minWidth: "fit-content"
               },
               children: [
                 /* @__PURE__ */ jsx(

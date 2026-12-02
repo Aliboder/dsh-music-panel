@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "0c937a09ef39"
+    var CLIENT_BUILD = "8b9b7981053b"
 
     // ── src/client/app/runtime.js
     /**
@@ -7016,7 +7016,15 @@ window.__ModuleLoader__.load({
         + '.mp-folia-visualizer *::before,'
         + '.mp-folia-visualizer *::after,'
         + '.mp-folia-visualizer *::backdrop{box-sizing:border-box;margin:0;padding:0;border:0 solid}',
-      '.mp-folia-visualizer{line-height:1.5;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}',
+      // Folia renders as a standalone app: nothing above its visualizer sets typography that
+      // pretext (the width measurer) does not know about. The host page can carry inherited
+      // text metrics (letter-spacing, word-spacing, font-size-adjust, font-feature-settings,
+      // text-transform) from surrounding UI; those widen or reshape the glyphs without changing
+      // font-family/size, so the measured bubble box ends up narrower than the rendered text and
+      // the last glyph wraps into a second line that the fixed height then clips
+      // (A_other/docs/踩坑记录.md #142). Reset them exactly as the standalone app has them.
+      '.mp-folia-visualizer{line-height:1.5;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent'
+        + ';letter-spacing:normal;word-spacing:normal;font-size-adjust:none;font-variant:normal;font-feature-settings:normal;text-transform:none}',
       '.mp-folia-visualizer :where(a){color:inherit;text-decoration:inherit}',
       '.mp-folia-visualizer :where(b,strong){font-weight:bolder}',
       '.mp-folia-visualizer :where(code,kbd,samp,pre){font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-size:1em}',
@@ -41977,10 +41985,10 @@ window.__ModuleLoader__.load({
           }
         });
       
-        // folia/src/components/visualizer/cappella/CappellaBubbleParts.tsx
+        // src/folia-adapters/components/visualizer/cappella/CappellaBubbleParts.tsx
         var CappellaAvatar, CappellaText, CappellaTimestamp, AnimatedBubbleFrame, ActiveCappellaText, CappellaBubbleGlow;
         var init_CappellaBubbleParts = __esm({
-          "folia/src/components/visualizer/cappella/CappellaBubbleParts.tsx"() {
+          "src/folia-adapters/components/visualizer/cappella/CappellaBubbleParts.tsx"() {
             init_react_shim();
             init_framer_motion();
             init_cappellaConstants();
@@ -42060,7 +42068,12 @@ window.__ModuleLoader__.load({
                   },
                   style: {
                     width: targetSize ? targetSize.width : "fit-content",
-                    height: targetSize ? targetSize.height : "auto"
+                    height: targetSize ? targetSize.height : "auto",
+                    // 插件适配：上游用 pretext 的预量宽度定死盒子。宿主排版只要比预量大一点
+                    // （宿主继承的 letter-spacing/字体度量差异、宽度动画落后于逐字上屏），
+                    // 最后一个字就会折到第二行，而高度仍是预量行数，overflow:hidden 把第二行裁掉。
+                    // fit-content 把浏览器自己的排版结果作为下限：盒子永远不会窄于实际文字。
+                    minWidth: "fit-content"
                   },
                   children: [
                     /* @__PURE__ */ jsx(
