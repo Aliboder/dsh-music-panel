@@ -8,8 +8,8 @@ window.__ModuleLoader__.load({
   id: 'dsh-music-panel',
   factory: function (require) {
     'use strict'
-    var APP_VERSION = "0.50.1"
-    var CLIENT_BUILD = "b52c8ca7d136"
+    var APP_VERSION = "0.50.2"
+    var CLIENT_BUILD = "0c937a09ef39"
 
     // ── src/client/app/runtime.js
     /**
@@ -199645,7 +199645,7 @@ window.__ModuleLoader__.load({
       // mpv manual-install help: the copyable prompt is a read-only mono textarea; the dialog
       // shell itself is KitModal (host Modal when available).
       '.mp-hifi-help{display:flex;flex-direction:column;gap:10px;min-height:0}',
-      '.mp-hifi-help-intro{margin:0;font-size:12.5px;line-height:1.6;color:var(--dsw-alias-label-secondary,#b4b4bb)}',
+      '.mp-hifi-help-intro{margin:0;font-size:12px;line-height:19px;color:var(--dsw-alias-label-secondary,#b4b4bb)}',
       '.mp-hifi-help-prompt{width:100%;height:min(46vh,340px);padding:10px 12px;border:.5px solid var(--dsw-alias-border-l4,rgba(255,255,255,.12));border-radius:var(--dsw-radius-md,12px);background:var(--dsw-alias-bg-layer-1,#1b1b1c);color:var(--dsw-alias-label-primary,#eee);font-family:var(--dsw-font-family-code,ui-monospace,"Cascadia Mono",Consolas,monospace);font-size:12px;line-height:1.55;resize:vertical;box-sizing:border-box}',
       '.mp-set-control{flex:0 1 auto;max-width:100%;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}',
       '.mp-set-control select{height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.14));background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04));color:var(--dsw-alias-label-primary,#f4f4f5);font-size:12px}',

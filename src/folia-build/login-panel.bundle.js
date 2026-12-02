@@ -45,6 +45,7 @@ var MPFoliaLogin = (() => {
   var Component = React.Component;
   var Fragment = React.Fragment;
   var StrictMode = React.StrictMode;
+  var Activity = React.Activity;
   var useState = React.useState;
   var useReducer = React.useReducer;
   var useEffect = React.useEffect;

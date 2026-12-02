@@ -2,6 +2,30 @@
 
 ## 未发布
 
+## 0.50.2 — 2026-12-03
+
+### 歌词舞台（对齐 Folia 运行环境）
+
+- 修复群唱气泡文字贴顶、气泡下边缘多出一截空白的问题：给 Folia 可视化子树补回 `box-sizing: border-box` 基座（作用域 `.mp-folia-visualizer`），并补齐 Tailwind preflight 的 margin/padding/border 重置、表单控件继承字体、图片块级化等规则。
+- 歌词样式的 Tailwind 表改为生成式：用仓库自带的 tailwindcss 从 `folia/` 与适配层全量编译，替换此前手抄的工具类与半张主题表；补齐 `max-w-6xl`、`content-center` 等缺失类，经典样式恢复 72rem 行宽与整块居中。
+- 补上 Folia 的两条 serif `@font-face`，衬线字体主题的字形与上游一致。
+- 新增 `scripts/check-folia-base.mjs` 守卫：基座规则、作用域类、每个样式的类名 / CSS 变量 / `@keyframes` 是否能被发行表解析，缺一项就让 `npm run check` 失败。
+
+### 三维歌词样式（diorama / metaphor / machi）
+
+- 修复三个 three.js 样式在 React 19 下加载即失败、回退成纯文本的问题：内置 `@react-three/fiber` 升到 v9（9.8.2），与上游的 `^9.8` 对齐；three 从 r170 升到 0.185.1，`three-examples` 同步到同版本。
+- 新增 `scripts/build-vendor-r3f.mjs` 用于重打包 r3f；`check-folia-base` 增加守卫，样式包里不得再出现 React 18 的内部对象。
+
+### 原生 HiFi（mpv）
+
+- 修复 mpv 运行时安装会永远停在「正在安装」的问题：每个下载源都有停滞（60 秒无数据）与低速（30 秒后平均低于 32 KB/s）判定，整次安装 20 分钟总时限，Windows 解压补 5 分钟超时。
+- 设置页显示真实进度与阶段：「正在下载 43% · 12.3 MB / 28.7 MB」「正在校验…」「正在解压…」；失败显示错误码并把按钮换成「重试」；平台不支持时给出明确文案。
+- 安装失败不再只写进日志；状态请求连续失败时界面不会停在「正在安装」。
+- 新增「帮助」按钮：弹窗里是可复制的提示词（按 mpv 清单与本机检测状态生成），发送到 DSH 会话后由 DSH 帮忙装好 mpv；弹窗提供「重新检测」。
+
+### 测试
+
+- 新增 HiFi 安装看门狗（卡死 / 低速 / 总时限 / 解压不回调）与手动安装提示词两组测试。
 ## 0.50.1 — 2026-12-02
 
 ### 在线歌单

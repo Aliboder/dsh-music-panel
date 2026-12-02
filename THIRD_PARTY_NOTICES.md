@@ -215,12 +215,13 @@ SOFTWARE.
 ## @react-three/fiber
 
 - Project: https://github.com/pmndrs/react-three-fiber
-- Package: `@react-three/fiber@8.18.0`
+- Package: `@react-three/fiber@9.8.2`
 - License: MIT
-- Vendored as `src/render/folia/vendor/r3f/r3f.mjs` (bundled with its MIT-licensed
-  helpers: `zustand`, `suspend-react`, `its-fine`, `react-use-measure`, `scheduler`).
-  Folia's `diorama` 3D lyric stage renders through it; React and three stay external and
-  come from the host/plugin.
+- Vendored as `src/folia-adapters/vendor/r3f/r3f9.mjs` (bundled with its MIT-licensed
+  helpers: `zustand`, `suspend-react`, `its-fine`, `react-use-measure`, `scheduler`;
+  `use-sync-external-store/shim/with-selector` is replaced by an in-repo ESM stand-in
+  because the published shim is CommonJS). Folia's `diorama` 3D lyric stage renders
+  through it; React and three stay external and come from the host/plugin.
 
 ```text
 The MIT License (MIT)
@@ -249,9 +250,11 @@ THE SOFTWARE.
 ## three.js
 
 - Project: https://github.com/mrdoob/three.js
+- Package: `three@0.185.1` (the release upstream Folia pins)
 - License: MIT
-- Vendored in `src/vendor/three.esm.js` and `src/vendor/three-examples/`; Folia's
-  `machi` engine and the copied `nebbia`/shader helpers use it.
+- Vendored in `src/client/vendor/three.esm.js`, `three.bundle.js` and
+  `src/client/vendor/three-examples/`; Folia's `diorama`/`metaphor`/`machi` stages and
+  the copied shader helpers use it.
 
 ```text
 The MIT License

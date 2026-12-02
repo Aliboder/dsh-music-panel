@@ -180,14 +180,19 @@ for (const id of ['classic', 'monet', 'pendolo', ...expected]) {
 assert.equal(internals.mpStyleOf('classic').id, 'classic')
 
 // ── the boundary helpers the renderers rely on ───────────────────────────────
-// Folia's compiled Tailwind sheet is written against its theme variables; the plugin has to
-// define them or every utility that uses one (spacing, blur, radii, text sizes) is dropped
-// by the browser — the subtitle glow then paints as a hard box.
-const foliaCss = readFileSync(join(ROOT, 'src/folia-build/folia-css.js'), 'utf8')
-assert.match(foliaCss, /--spacing:\.25rem/, 'the Tailwind spacing scale is defined')
-assert.match(foliaCss, /--blur-2xl:40px/, 'the blur scale the subtitle glow uses is defined')
-assert.match(foliaCss, /--radius-2xl:1rem/, 'the radius scale is defined')
-assert.match(foliaCss, /--text-sm:/, 'the text scale is defined')
+// Folia's compiled Tailwind sheet is written against its theme variables. They now live in
+// the generated sheet (scripts/build-folia-tw.mjs); without them every utility that uses one
+// (spacing, blur, radii, text sizes) is dropped by the browser.
+const foliaTailwind = readFileSync(join(ROOT, 'src/folia-build/folia-tailwind.js'), 'utf8')
+assert.match(foliaTailwind, /--spacing:\s*0\.25rem/, 'the Tailwind spacing scale is defined')
+assert.match(foliaTailwind, /--blur-2xl:\s*40px/, 'the blur scale the subtitle glow uses is defined')
+assert.match(foliaTailwind, /--radius-2xl:\s*1rem/, 'the radius scale is defined')
+assert.match(foliaTailwind, /--text-sm:\s*0\.875rem/, 'the text scale is defined')
+assert.match(foliaTailwind, /--container-6xl:\s*72rem/, 'the container scale max-w-6xl needs is defined')
+// The preflight equivalent is what makes ported DOM boxes (cappella bubbles) lay out.
+const foliaBase = readFileSync(join(ROOT, 'src/folia-build/folia-base.js'), 'utf8')
+assert.match(foliaBase, /\.mp-folia-visualizer/, 'the base layer is scoped to the visualizer subtree')
+assert.match(foliaBase, /box-sizing:border-box/, 'border-box sizing is restored for ported components')
 
 // The style host passes Folia's subtitle-background setting through.
 const stylesHost = readFileSync(join(ROOT, 'src/client/render/styles/folia-styles.js'), 'utf8')
@@ -231,4 +236,3 @@ test('styles merge the full Folia tuning defaults', () => {
   assert.match(host, /DEFAULT_TEMPERA_TUNING/)
   assert.match(host, /DEFAULT_NEBBIA_TUNING/)
 })
-
