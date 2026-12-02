@@ -488,6 +488,7 @@ function P3ViewBar(props) {
       h('div', { className: 'mpv3-grow' }),
       h('div', { className: 'mpv3-selection-bar' },
         h('strong', { className: 'mpv3-selection-count' }, t('p3.selectedCount', { n: selected.length })),
+        h('span', { className: 'mpv3-selection-hint' }, t('p3.selectionMultiHint')),
         h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('play') } }, icon('play', 14), t('page.play')),
         h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('like') } }, icon('heart', 14), t('page.favorite')),
         h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('add') } }, icon('plus', 14), t('p3.addToPlaylist')),

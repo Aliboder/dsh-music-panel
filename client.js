@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "5cbe3437fadd"
+    var CLIENT_BUILD = "c18261c2f39f"
 
     // ── src/client/app/runtime.js
     /**
@@ -9710,6 +9710,7 @@ window.__ModuleLoader__.load({
         'p3.searchTitle': '搜索“{q}”',
         'p3.sections': '分区',
         'p3.selectedCount': '已选 {n} 首',
+        'p3.selectionMultiHint': '按住 Ctrl 可多选',
         'p3.sequence': '顺序',
         'p3.shuffle': '随机播放',
         'p3.sourceSettings': '来源设置',
@@ -10993,6 +10994,7 @@ window.__ModuleLoader__.load({
         'p3.searchTitle': 'Search "{q}"',
         'p3.sections': 'Sections',
         'p3.selectedCount': '{n} selected',
+        'p3.selectionMultiHint': 'Hold Ctrl to select multiple',
         'p3.sequence': 'In order',
         'p3.shuffle': 'Shuffle',
         'p3.sourceSettings': 'Source settings',
@@ -191315,6 +191317,7 @@ window.__ModuleLoader__.load({
       '.mp-random-style-time{flex:none;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}',
       '.mp-random-style-actions{display:flex;flex-direction:column;gap:0;flex:none;margin-left:auto}',
       '.mp-random-style-actions .mp-random-style-move{width:20px;height:20px;border-radius:8px}',
+      '.mpv3-selection-hint{flex:none;font-size:11px;line-height:18px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;margin:0 4px}',
       '.mpv3-podcast-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}',
       '.mpv3-podcast-toolbar .mp-input{flex:1 1 220px;min-width:160px}',
       '.mpv3-podcast-head{display:flex;align-items:center;margin:0 0 8px}',
@@ -206427,6 +206430,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'mpv3-grow' }),
           h('div', { className: 'mpv3-selection-bar' },
             h('strong', { className: 'mpv3-selection-count' }, t('p3.selectedCount', { n: selected.length })),
+            h('span', { className: 'mpv3-selection-hint' }, t('p3.selectionMultiHint')),
             h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('play') } }, icon('play', 14), t('page.play')),
             h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('like') } }, icon('heart', 14), t('page.favorite')),
             h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('add') } }, icon('plus', 14), t('p3.addToPlaylist')),
