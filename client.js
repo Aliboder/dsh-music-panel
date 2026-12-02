@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "95ac77b4f73a"
+    var CLIENT_BUILD = "34252a52ec0a"
 
     // ── src/client/app/runtime.js
     /**
@@ -192252,7 +192252,9 @@ window.__ModuleLoader__.load({
       '.mp-cbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.mp-side-row{position:relative}',
       '.mp-side-icon{position:static;display:grid;place-items:center;width:16px;height:16px}',
-      '.mp-side-extras{position:absolute;right:42px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1}',
+      '.mp-side-extras{position:absolute;right:42px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
+      '.mp-side-row:focus-within .mp-side-extras{opacity:1;pointer-events:auto}',
+      '@media (hover: hover){.mp-side-row:hover .mp-side-extras{opacity:1;pointer-events:auto}}',
       '.mp-side-wave{display:inline-flex;align-items:flex-end;justify-content:center;gap:2px;width:42px;height:22px;margin:0 3px;flex:none;transform-origin:50% 100%;transition:opacity .3s ease,transform .3s ease}.mp-side-wave.is-fading{opacity:0;transform:scaleY(.15)}',
       '.mp-side-wave i{width:3px;min-height:4px;border-radius:2px;background:linear-gradient(180deg,#9cbcff,#4d7dff);box-shadow:0 0 5px rgba(80,130,255,.35);opacity:1;transition:height .07s linear}',
       '.mp-side-btn{width:20px;height:20px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#a1a1aa);cursor:pointer;padding:0;flex:none}',
