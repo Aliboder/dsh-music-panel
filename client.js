@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "d699b43e20dd"
+    var CLIENT_BUILD = "51a4a5897700"
 
     // ── src/client/app/runtime.js
     /**
@@ -188001,7 +188001,7 @@ window.__ModuleLoader__.load({
         },
         /** Hand the resident <audio> element to the engine (null detaches). */
         attachAudio: function (el) {
-          if (el !== null && mpHifiActive()) mpHifiStop()
+          if (mpHifiActive()) mpHifiStop()
           if (audio === el && (el === null || foliaGraph !== null)) return
           abortCrossfade()
           cancelPrefetch()

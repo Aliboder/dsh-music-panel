@@ -3152,7 +3152,7 @@ var mseFallbackToken = -1
     },
     /** Hand the resident <audio> element to the engine (null detaches). */
     attachAudio: function (el) {
-      if (el !== null && mpHifiActive()) mpHifiStop()
+      if (mpHifiActive()) mpHifiStop()
       if (audio === el && (el === null || foliaGraph !== null)) return
       abortCrossfade()
       cancelPrefetch()
