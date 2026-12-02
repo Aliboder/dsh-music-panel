@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "5348f4ccd3ed"
+    var CLIENT_BUILD = "041502ee5370"
 
     // ── src/client/app/runtime.js
     /**
@@ -204068,7 +204068,7 @@ window.__ModuleLoader__.load({
           onContextMenu: props.onMenu ? function (event) { event.preventDefault(); props.onMenu(item, event) } : undefined,
         },
           h('div', { className: 'mpv3-card-cover', style: item.coverSrc ? undefined : { background: p3Gradient(item.name || item.title) } },
-            item.coverSrc ? h('img', { src: item.coverSrc, alt: '', loading: 'lazy', decoding: 'async' }) : h('span', { className: 'mpv3-card-fallback' }, icon(item.glyph || 'disc', 28)),
+            item.coverSrc ? h('img', { src: item.coverSrc, alt: '', loading: 'lazy', decoding: 'async' }) : h('span', { className: 'mpv3-card-fallback' }, icon(item.glyph || 'disc', 56)),
           ),
           h('div', { className: 'mpv3-card-title' }, item.name || item.title || ''),
           h('div', { className: 'mpv3-card-sub' }, item.subtitle || item.artist || ''),
