@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "b3da72e43906"
+    var CLIENT_BUILD = "4747bb73c647"
 
     // ── src/client/app/runtime.js
     /**
@@ -184616,6 +184616,10 @@ window.__ModuleLoader__.load({
       handlers: null,
     }
 
+    function mpHifiReset() {
+      mpHifi.blocked = false
+    }
+
     function mpHifiEligible(item) {
       if (mpHifi.blocked) return false
       if (!item || typeof item.path !== 'string' || item.path === '') return false
@@ -184723,6 +184727,20 @@ window.__ModuleLoader__.load({
       mpHifi.timer = setInterval(mpHifiPoll, 500)
     }
 
+    function mpHifiSendVolume(value, muted) {
+      if (!mpHifi.active) return
+      var prefs = readPrefs()
+      var level = Math.max(0, Math.min(1, Number(value) || 0))
+      hifiConfigure({
+        audioDevice: prefs.hifiDevice || 'auto',
+        exclusive: prefs.hifiExclusive !== false,
+        dsdMode: prefs.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
+        softwareVolume: prefs.hifiSoftwareVolume === true,
+        volume: Math.round(Math.cbrt(level) * 1000) / 10,
+        muted: muted === true,
+      }).catch(function () {})
+    }
+
     function mpHifiConfigure() {
       var prefs = readPrefs()
       return hifiConfigure({
@@ -184730,7 +184748,7 @@ window.__ModuleLoader__.load({
         exclusive: prefs.hifiExclusive !== false,
         dsdMode: prefs.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
         softwareVolume: prefs.hifiSoftwareVolume === true,
-        volume: 100,
+        volume: Math.round(Math.cbrt(Math.max(0, Math.min(1, Number(prefs.volume) || 1))) * 1000) / 10,
         muted: false,
       })
     }
@@ -187957,6 +187975,7 @@ window.__ModuleLoader__.load({
         },
         /** Hand the resident <audio> element to the engine (null detaches). */
         attachAudio: function (el) {
+          if (el !== null && mpHifiActive()) mpHifiStop()
           if (audio === el && (el === null || foliaGraph !== null)) return
           abortCrossfade()
           cancelPrefetch()
@@ -188124,6 +188143,7 @@ window.__ModuleLoader__.load({
           load(at, true)
         },
         clearQueue: function () {
+          if (mpHifiActive()) mpHifiStop()
           if (audio !== null) audio.pause()
           state = Object.assign({}, state, {
             queue: [],
@@ -188458,6 +188478,7 @@ window.__ModuleLoader__.load({
           var next = clamp(value, 0, 1)
           state = Object.assign({}, state, { volume: next, muted: next > 0 ? state.muted : false })
           applyOutputVolume()
+          mpHifiSendVolume(next, state.muted)
           savePrefs({ volume: next })
           emit()
         },
@@ -188502,6 +188523,7 @@ window.__ModuleLoader__.load({
             if (audio) audio.muted = value
             if (audioB) audioB.muted = value
           }
+          mpHifiSendVolume(state.volume, value)
           emit()
         },
         /**
@@ -199542,7 +199564,7 @@ window.__ModuleLoader__.load({
         setBusy(true)
         setError('')
         hifiInstall()
-          .then(function () { return refresh(false) })
+          .then(function () { mpHifiReset(); return refresh(false) })
           .catch(function (problem) { setError(String(problem && problem.message ? problem.message : problem)) })
           .finally(function () { setBusy(false) })
       }
@@ -199587,7 +199609,7 @@ window.__ModuleLoader__.load({
         h(
           SetRow,
           { key: 'hifi-enabled', label: t('settings.hifiEnabled'), desc: t('settings.hifiEnabledDesc') },
-          h(Switch, { value: prefs.hifiEnabled, onChange: function (value) { patchPrefs({ hifiEnabled: value }) } }),
+          h(Switch, { value: prefs.hifiEnabled, onChange: function (value) { mpHifiReset(); patchPrefs({ hifiEnabled: value }) } }),
         ),
         prefs.hifiEnabled
           ? h(

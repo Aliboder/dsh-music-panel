@@ -23,6 +23,10 @@ var mpHifi = {
   handlers: null,
 }
 
+function mpHifiReset() {
+  mpHifi.blocked = false
+}
+
 function mpHifiEligible(item) {
   if (mpHifi.blocked) return false
   if (!item || typeof item.path !== 'string' || item.path === '') return false
@@ -130,6 +134,20 @@ function mpHifiStartTimer() {
   mpHifi.timer = setInterval(mpHifiPoll, 500)
 }
 
+function mpHifiSendVolume(value, muted) {
+  if (!mpHifi.active) return
+  var prefs = readPrefs()
+  var level = Math.max(0, Math.min(1, Number(value) || 0))
+  hifiConfigure({
+    audioDevice: prefs.hifiDevice || 'auto',
+    exclusive: prefs.hifiExclusive !== false,
+    dsdMode: prefs.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
+    softwareVolume: prefs.hifiSoftwareVolume === true,
+    volume: Math.round(Math.cbrt(level) * 1000) / 10,
+    muted: muted === true,
+  }).catch(function () {})
+}
+
 function mpHifiConfigure() {
   var prefs = readPrefs()
   return hifiConfigure({
@@ -137,7 +155,7 @@ function mpHifiConfigure() {
     exclusive: prefs.hifiExclusive !== false,
     dsdMode: prefs.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
     softwareVolume: prefs.hifiSoftwareVolume === true,
-    volume: 100,
+    volume: Math.round(Math.cbrt(Math.max(0, Math.min(1, Number(prefs.volume) || 1))) * 1000) / 10,
     muted: false,
   })
 }

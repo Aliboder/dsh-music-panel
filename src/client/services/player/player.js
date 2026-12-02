@@ -3151,6 +3151,7 @@ var mseFallbackToken = -1
     },
     /** Hand the resident <audio> element to the engine (null detaches). */
     attachAudio: function (el) {
+      if (el !== null && mpHifiActive()) mpHifiStop()
       if (audio === el && (el === null || foliaGraph !== null)) return
       abortCrossfade()
       cancelPrefetch()
@@ -3318,6 +3319,7 @@ var mseFallbackToken = -1
       load(at, true)
     },
     clearQueue: function () {
+      if (mpHifiActive()) mpHifiStop()
       if (audio !== null) audio.pause()
       state = Object.assign({}, state, {
         queue: [],
@@ -3652,6 +3654,7 @@ var mseFallbackToken = -1
       var next = clamp(value, 0, 1)
       state = Object.assign({}, state, { volume: next, muted: next > 0 ? state.muted : false })
       applyOutputVolume()
+      mpHifiSendVolume(next, state.muted)
       savePrefs({ volume: next })
       emit()
     },
@@ -3696,6 +3699,7 @@ var mseFallbackToken = -1
         if (audio) audio.muted = value
         if (audioB) audioB.muted = value
       }
+      mpHifiSendVolume(state.volume, value)
       emit()
     },
     /**

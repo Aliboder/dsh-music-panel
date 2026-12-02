@@ -1067,7 +1067,7 @@ function HifiSettings() {
     setBusy(true)
     setError('')
     hifiInstall()
-      .then(function () { return refresh(false) })
+      .then(function () { mpHifiReset(); return refresh(false) })
       .catch(function (problem) { setError(String(problem && problem.message ? problem.message : problem)) })
       .finally(function () { setBusy(false) })
   }
@@ -1112,7 +1112,7 @@ function HifiSettings() {
     h(
       SetRow,
       { key: 'hifi-enabled', label: t('settings.hifiEnabled'), desc: t('settings.hifiEnabledDesc') },
-      h(Switch, { value: prefs.hifiEnabled, onChange: function (value) { patchPrefs({ hifiEnabled: value }) } }),
+      h(Switch, { value: prefs.hifiEnabled, onChange: function (value) { mpHifiReset(); patchPrefs({ hifiEnabled: value }) } }),
     ),
     prefs.hifiEnabled
       ? h(
