@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "7d8458083f46"
+    var CLIENT_BUILD = "6b23013fdc01"
 
     // ── src/client/app/runtime.js
     /**
@@ -191664,6 +191664,15 @@ window.__ModuleLoader__.load({
       '.mp-np .mp-cap .mp-seek::after{background:var(--dsw-alias-state-business-primary,#4176E6)}',
       '.mp-np .mp-cap .mp-seek input::-webkit-slider-thumb{background:var(--dsw-alias-label-primary,#1a1a1e);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent)}',
       '.mp-np .mp-cap .mp-seek input::-moz-range-thumb{background:var(--dsw-alias-label-primary,#1a1a1e);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent)}',
+      // The integrated console bar is a host-theme surface, but it still sits under
+      // .mp-np: the player page's white seek overrides would otherwise make the track
+      // nearly invisible on a light bar. Use the host labels for the track and the
+      // business accent for the filled part, in both themes.
+      '.mp-console .mp-console-bar .mp-seek::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#1a1a1e) 18%,transparent)}',
+      '.mp-console .mp-console-bar .mp-seek-buffer{background:color-mix(in srgb,var(--dsw-alias-label-primary,#1a1a1e) 30%,transparent)}',
+      '.mp-console .mp-console-bar .mp-seek::after{background:var(--dsw-alias-state-business-primary,#4176E6)}',
+      '.mp-console .mp-console-bar .mp-seek input::-webkit-slider-thumb{background:var(--dsw-alias-label-primary,#1a1a1e);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent)}',
+      '.mp-console .mp-console-bar .mp-seek input::-moz-range-thumb{background:var(--dsw-alias-label-primary,#1a1a1e);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent)}',
       '.mp-bgmode-cover .mp-np-bg-drift img{filter:blur(2px) saturate(1.25) brightness(.9);transform:scale(1.02)}',
       '.mp-bgmode-off .mp-np-bg{display:none}',
       '.mp-shell{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;color:#f4f4f5;background:#101014;font-family:inherit}',
