@@ -381,6 +381,12 @@ function p3FailureEmpty(options) {
 }
 function P3PlaylistsPage(props) {
   var source = props.route.source
+  function playlistGlyph(playlist) {
+    var name = String(playlist && playlist.name || '')
+    if (String(playlist && playlist.id || '') === 'cloud' || /云盘|cloud/i.test(name)) return 'server'
+    if (playlist && playlist.isLike === true || /^我喜欢/.test(name)) return 'heart'
+    return 'list'
+  }
   var local = (props.library.playlists || []).map(function (playlist) {
     var tracks = playlistTracks(playlist)
     return {
@@ -388,6 +394,7 @@ function P3PlaylistsPage(props) {
       name: playlist.name,
       subtitle: tracks.length + ' ' + t('p3.unitSong'),
       coverSrc: tracks[0] ? trackCoverSrc(tracks[0]) : '',
+      glyph: playlistGlyph(playlist),
       playlist: playlist,
     }
   })
@@ -397,6 +404,7 @@ function P3PlaylistsPage(props) {
       name: playlist.name || '',
       subtitle: (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
       coverSrc: p3OnlineCover(playlist, source, 'playlist'),
+      glyph: playlistGlyph(playlist),
       playlist: playlist,
     }
   })

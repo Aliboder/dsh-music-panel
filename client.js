@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "44d546c16e96"
+    var CLIENT_BUILD = "5348f4ccd3ed"
 
     // ── src/client/app/runtime.js
     /**
@@ -191317,6 +191317,7 @@ window.__ModuleLoader__.load({
       '.mp-random-style-time{flex:none;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}',
       '.mp-random-style-actions{display:flex;flex-direction:column;gap:0;flex:none;margin-left:auto}',
       '.mp-random-style-actions .mp-random-style-move{width:20px;height:20px;border-radius:8px}',
+      '.mpv3-card-fallback{display:grid;place-items:center}',
       '.mpv3-selection-hint{flex:none;font-size:11px;line-height:18px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;margin:0 4px}',
       '.mpv3-podcast-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}',
       '.mpv3-podcast-toolbar .mp-input{flex:1 1 220px;min-width:160px}',
@@ -204067,7 +204068,7 @@ window.__ModuleLoader__.load({
           onContextMenu: props.onMenu ? function (event) { event.preventDefault(); props.onMenu(item, event) } : undefined,
         },
           h('div', { className: 'mpv3-card-cover', style: item.coverSrc ? undefined : { background: p3Gradient(item.name || item.title) } },
-            item.coverSrc ? h('img', { src: item.coverSrc, alt: '', loading: 'lazy', decoding: 'async' }) : h('span', null, p3Initial(item.name || item.title)),
+            item.coverSrc ? h('img', { src: item.coverSrc, alt: '', loading: 'lazy', decoding: 'async' }) : h('span', { className: 'mpv3-card-fallback' }, icon(item.glyph || 'disc', 28)),
           ),
           h('div', { className: 'mpv3-card-title' }, item.name || item.title || ''),
           h('div', { className: 'mpv3-card-sub' }, item.subtitle || item.artist || ''),
@@ -204700,6 +204701,12 @@ window.__ModuleLoader__.load({
     }
     function P3PlaylistsPage(props) {
       var source = props.route.source
+      function playlistGlyph(playlist) {
+        var name = String(playlist && playlist.name || '')
+        if (String(playlist && playlist.id || '') === 'cloud' || /云盘|cloud/i.test(name)) return 'server'
+        if (playlist && playlist.isLike === true || /^我喜欢/.test(name)) return 'heart'
+        return 'list'
+      }
       var local = (props.library.playlists || []).map(function (playlist) {
         var tracks = playlistTracks(playlist)
         return {
@@ -204707,6 +204714,7 @@ window.__ModuleLoader__.load({
           name: playlist.name,
           subtitle: tracks.length + ' ' + t('p3.unitSong'),
           coverSrc: tracks[0] ? trackCoverSrc(tracks[0]) : '',
+          glyph: playlistGlyph(playlist),
           playlist: playlist,
         }
       })
@@ -204716,6 +204724,7 @@ window.__ModuleLoader__.load({
           name: playlist.name || '',
           subtitle: (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
           coverSrc: p3OnlineCover(playlist, source, 'playlist'),
+          glyph: playlistGlyph(playlist),
           playlist: playlist,
         }
       })
