@@ -88,6 +88,9 @@ const createMpvRuntimeInstaller = ({
     clearTimeoutFn = clearTimeout,
     // 和 mpvRuntime 一样：macOS 上传 process.getSystemVersion()，系统版本不够的构建当作不支持。
     systemVersion = null,
+    // 插件适配：Windows 的 fflate 解压没有系统命令的超时，worker 一旦不回调就永久卡住安装。
+    // Folia 原文件只有 macOS 的 ditto/tar 走 execFile 超时；这里给解压本身补一个。
+    unzipTimeoutMs = EXTRACT_TIMEOUT_MS,
     logInfo = (...args) => console.info(...args),
     logWarn = (...args) => console.warn(...args),
 } = {}) => {
@@ -273,14 +276,16 @@ const createMpvRuntimeInstaller = ({
         }
     };
 
-    /** 交给 fflate 的异步 unzip；取消时终止它的 worker。 */
-    const inflateZip = (data, filter, signal) => new Promise((resolve, reject) => {
+    /** 交给 fflate 的异步 unzip；取消或超时时终止它的 worker。 */
+    const inflateZip = (data, filter, signal, timeoutMs) => new Promise((resolve, reject) => {
         let settled = false;
         let terminate = null;
+        let timeout = null;
         const finish = (error, entries) => {
             if (settled) return;
             settled = true;
             signal.removeEventListener('abort', onAbort);
+            if (timeout !== null) clearTimeoutFn(timeout);
             if (error) reject(error);
             else resolve(entries);
         };
@@ -293,6 +298,15 @@ const createMpvRuntimeInstaller = ({
             finish(createHifiError('INSTALL_CANCELLED'));
         };
         signal.addEventListener('abort', onAbort, { once: true });
+        // 插件适配：见工厂参数 unzipTimeoutMs。
+        timeout = setTimeoutFn(() => {
+            try {
+                terminate?.();
+            } catch {
+                // worker 已经退出。
+            }
+            finish(createHifiError('INSTALL_FAILED', `unzip timed out after ${Math.round(timeoutMs / 100) / 10}s`));
+        }, timeoutMs);
         try {
             terminate = unzipFn(data, { filter }, finish);
         } catch (error) {
@@ -313,7 +327,7 @@ const createMpvRuntimeInstaller = ({
                 return false;
             }
             return segments !== null && !SKIPPED_ENTRY_PATTERN.test(file.name);
-        }, signal);
+        }, signal, unzipTimeoutMs);
         if (unsafeName !== null) throw createHifiError('INSTALL_FAILED', `unsafe zip entry ${unsafeName}`);
         const root = path.resolve(tmpDir);
         for (const [name, data] of Object.entries(entries)) {

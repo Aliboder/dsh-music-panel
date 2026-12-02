@@ -40,3 +40,8 @@ Folia 的运行边界是 Electron IPC + preload；DSH 插件没有这层 IPC，�
 Windows 独占额外传 `--wasapi-exclusive-buffer=min`。mpv 0.42 的默认独占缓冲区在部分
 WASAPI 端点上会报 `AUDCLNT_E_BUFFER_SIZE_NOT_ALIGNED`，导致时间轴不前进；最小设备周期在
 本机 Realtek / 虚拟声卡上均可初始化。其余参数保持 Folia 原样。
+
+安装器另有一处适配：Windows 的 fflate 解压补了 `unzipTimeoutMs`（Folia 只给 macOS 的
+`ditto`/`tar` 配了 execFile 超时），worker 不回调时按 `INSTALL_FAILED` 结束。下载源的
+停滞/低速看门狗与整次安装总时限在宿主适配层 `src/host/services/hifi/installer.js`，
+vendor 只多了这一个解压超时。详见踩坑记录 #141。

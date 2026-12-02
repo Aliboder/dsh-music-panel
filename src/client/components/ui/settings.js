@@ -94,14 +94,18 @@ function HifiSettings() {
   var setError = errorPair[1]
   var lastStatusRef = useRef('')
   var devicesLoadedRef = useRef(false)
+  var statusFailuresRef = useRef(0)
   function patchPrefs(patch) {
     setPrefs(patch)
   }
-  var installing = !!(status && status.download && status.download.installing)
+  var download = status && status.download ? status.download : null
+  var installing = !!(download && download.installing)
+  var phase = download && typeof download.phase === 'string' ? download.phase : ''
 
   function refresh(force) {
     return hifiStatus(force === true)
       .then(function (body) {
+        statusFailuresRef.current = 0
         var key = JSON.stringify(body.status || null)
         if (key !== lastStatusRef.current) {
           lastStatusRef.current = key
@@ -115,7 +119,17 @@ function HifiSettings() {
         }
         return body
       })
-      .catch(function (problem) { setError(String(problem && problem.message ? problem.message : problem)) })
+      .catch(function (problem) {
+        setError(String(problem && problem.message ? problem.message : problem))
+        // A status request that keeps failing must not leave the row saying "installing"
+        // forever; after a few misses show the runtime as unknown and let the user retry.
+        statusFailuresRef.current += 1
+        if (statusFailuresRef.current >= 3) {
+          setStatus(function (current) {
+            return current && current.download ? Object.assign({}, current, { download: Object.assign({}, current.download, { installing: false }) }) : current
+          })
+        }
+      })
   }
 
   useEffect(function () { void refresh(false) }, [])
@@ -160,12 +174,39 @@ function HifiSettings() {
     })
   }
 
+  function formatMega(bytes) {
+    var value = Number(bytes)
+    if (!isFinite(value) || value <= 0) return ''
+    return String(Math.round(value / 104857.6) / 10) + ' MB'
+  }
+  function installStatusText() {
+    if (phase === 'downloading') {
+      var received = Number(download && download.receivedBytes) || 0
+      var total = Number(download && download.totalBytes) || 0
+      var label = t('settings.hifiDownloading')
+      if (total > 0) {
+        var percent = Math.max(0, Math.min(100, Math.round((received * 100) / total)))
+        return label + ' ' + percent + '% · ' + formatMega(received) + ' / ' + formatMega(total)
+      }
+      return received > 0 ? label + ' · ' + formatMega(received) : label
+    }
+    if (phase === 'verifying') return t('settings.hifiVerifying')
+    if (phase === 'extracting') return t('settings.hifiExtracting')
+    if (phase === 'error') {
+      var code = download && download.errorCode ? String(download.errorCode) : ''
+      if (code === 'UNSUPPORTED_PLATFORM') return t('settings.hifiUnsupported')
+      return t('settings.hifiInstallFailed') + (code ? ' · ' + code : '')
+    }
+    return t('settings.hifiInstalling')
+  }
   var runtimeText = '—'
   if (status) {
-    if (status.available === true) {
+    if (installing) {
+      runtimeText = installStatusText()
+    } else if (status.available === true) {
       runtimeText = 'mpv ' + String(status.version || '') + ' · ' + (status.source === 'downloaded' ? t('settings.hifiInstalled') : String(status.source || ''))
-    } else if (installing) {
-      runtimeText = t('settings.hifiInstalling')
+    } else if (phase === 'error') {
+      runtimeText = installStatusText()
     } else {
       runtimeText = t('settings.hifiRuntimeMissing')
     }
@@ -202,7 +243,9 @@ function HifiSettings() {
         size: 'sm',
         disabled: busy || installing,
         onClick: install,
-      }, installing ? t('settings.hifiInstalling') : (status && status.available === true ? t('settings.hifiReinstall') : t('settings.hifiInstall'))),
+      }, installing
+        ? t('settings.hifiInstalling')
+        : (phase === 'error' ? t('settings.hifiRetry') : (status && status.available === true ? t('settings.hifiReinstall') : t('settings.hifiInstall')))),
       installing ? h(Button, { variant: 'ghost', size: 'sm', disabled: busy, onClick: cancelInstall }, t('settings.hifiCancel')) : null,
     ),
   ]
@@ -2720,5 +2763,3 @@ function aboutTab() {
     ),
   )
 }
-
-

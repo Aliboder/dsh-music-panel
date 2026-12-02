@@ -375,6 +375,12 @@ var EXTRA_STRINGS = {
     'settings.hifiRuntime': 'mpv 运行时',
     'settings.hifiRuntimeMissing': '未找到 mpv',
     'settings.hifiInstalling': '正在安装…',
+  'settings.hifiDownloading': '正在下载',
+  'settings.hifiVerifying': '正在校验…',
+  'settings.hifiExtracting': '正在解压…',
+  'settings.hifiInstallFailed': '安装失败',
+  'settings.hifiUnsupported': '当前平台不支持自动安装，请手动安装 mpv 后重试',
+  'settings.hifiRetry': '重试',
     'settings.hifiInstall': '安装 mpv',
     'settings.hifiReinstall': '重新安装',
     'settings.hifiInstalled': '已安装',
@@ -1686,6 +1692,12 @@ var EXTRA_STRINGS = {
     'settings.hifiRuntime': 'mpv runtime',
     'settings.hifiRuntimeMissing': 'mpv not found',
     'settings.hifiInstalling': 'Installing…',
+  'settings.hifiDownloading': 'Downloading',
+  'settings.hifiVerifying': 'Verifying…',
+  'settings.hifiExtracting': 'Extracting…',
+  'settings.hifiInstallFailed': 'Install failed',
+  'settings.hifiUnsupported': 'Automatic install is unavailable on this platform; install mpv manually and retry',
+  'settings.hifiRetry': 'Retry',
     'settings.hifiInstall': 'Install mpv',
     'settings.hifiReinstall': 'Reinstall',
     'settings.hifiInstalled': 'installed',
@@ -2634,7 +2646,6 @@ Object.keys(EXTRA_STRINGS).forEach(function (lang) {
     DICTS[lang][key] = EXTRA_STRINGS[lang][key]
   })
 })
-
 
 
 

@@ -712,7 +712,13 @@ export function createRoutes({
         if (hifi === undefined || hifi === null) return fail(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
         try {
           const status = params.get('refresh') === '1' ? await hifi.detect() : (hifi.status() || await hifi.detect())
-          return sendJson(res, 200, { ok: true, status, runtimeDir: await hifi.runtimeDir() })
+          // The installer knows the phase, byte counts and the failure code; without them
+          // the page can only say "installing…" and a stalled download looks alive forever.
+          const progress = typeof hifiInstaller?.progress === 'function' ? hifiInstaller.progress() : null
+          const withProgress = progress === null || progress === undefined || status?.download === undefined
+            ? status
+            : { ...status, download: { ...status.download, ...progress } }
+          return sendJson(res, 200, { ok: true, status: withProgress, runtimeDir: await hifi.runtimeDir() })
         } catch (error) {
           return fail(res, 502, 'HIFI_FAILED', error instanceof Error ? error.message : 'HiFi 检测失败')
         }
@@ -1791,7 +1797,6 @@ export function createRoutes({
     }
   }
 }
-
 
 
 
