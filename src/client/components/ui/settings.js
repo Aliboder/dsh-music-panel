@@ -1063,6 +1063,14 @@ function HifiSettings() {
     [installing],
   )
 
+  function cancelInstall() {
+    setBusy(true)
+    hifiInstallCancel()
+      .then(function () { return refresh(false) })
+      .catch(function (problem) { setError(String(problem && problem.message ? problem.message : problem)) })
+      .finally(function () { setBusy(false) })
+  }
+
   function install() {
     setBusy(true)
     setError('')
@@ -1127,6 +1135,7 @@ function HifiSettings() {
               disabled: busy || installing,
               onClick: install,
             }, installing ? t('settings.hifiInstalling') : t('settings.hifiInstall')),
+            installing ? h(Button, { variant: 'ghost', size: 'sm', disabled: busy, onClick: cancelInstall }, t('settings.hifiCancel')) : null,
           ),
           h(
             SetRow,

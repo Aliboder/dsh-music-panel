@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "15264f8ce488"
+    var CLIENT_BUILD = "dab94b17a0b3"
 
     // ── src/client/app/runtime.js
     /**
@@ -8811,6 +8811,7 @@ window.__ModuleLoader__.load({
         'settings.hifiRuntimeMissing': '未找到 mpv',
         'settings.hifiInstalling': '正在安装…',
         'settings.hifiInstall': '安装 mpv',
+        'settings.hifiCancel': '取消安装',
         'settings.hifiExclusive': 'WASAPI 独占',
         'settings.hifiExclusiveDesc': '绕过 Windows 混音器；播放时其他程序可能没有声音。',
         'settings.hifiDevice': '输出设备',
@@ -10118,6 +10119,7 @@ window.__ModuleLoader__.load({
         'settings.hifiRuntimeMissing': 'mpv not found',
         'settings.hifiInstalling': 'Installing…',
         'settings.hifiInstall': 'Install mpv',
+        'settings.hifiCancel': 'Cancel install',
         'settings.hifiExclusive': 'WASAPI exclusive',
         'settings.hifiExclusiveDesc': 'Bypasses the Windows mixer; other apps may have no sound while playing.',
         'settings.hifiDevice': 'Output device',
@@ -199580,6 +199582,14 @@ window.__ModuleLoader__.load({
         [installing],
       )
 
+      function cancelInstall() {
+        setBusy(true)
+        hifiInstallCancel()
+          .then(function () { return refresh(false) })
+          .catch(function (problem) { setError(String(problem && problem.message ? problem.message : problem)) })
+          .finally(function () { setBusy(false) })
+      }
+
       function install() {
         setBusy(true)
         setError('')
@@ -199644,6 +199654,7 @@ window.__ModuleLoader__.load({
                   disabled: busy || installing,
                   onClick: install,
                 }, installing ? t('settings.hifiInstalling') : t('settings.hifiInstall')),
+                installing ? h(Button, { variant: 'ghost', size: 'sm', disabled: busy, onClick: cancelInstall }, t('settings.hifiCancel')) : null,
               ),
               h(
                 SetRow,
