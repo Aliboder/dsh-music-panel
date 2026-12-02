@@ -1,0 +1,36 @@
+# Folia HiFi 后端（照搬）
+
+本目录是 Folia 桌面版 HiFi 引擎的后端部分，按原文件照搬，尚未接上 DSH 插件：
+
+- `mpvArgs.cjs`
+- `mpvIpcClient.cjs`
+- `mpvRuntime.cjs`
+- `mpvRuntimeInstaller.cjs`
+- `mpvSession.cjs`
+- `sourceBridge.cjs`
+- `hifiErrors.cjs`
+- `approvedMpvPath.cjs`
+- `pipewireProbe.cjs`
+- `mpvRuntimeManifest.json`
+
+源码来自 Folia 的 `electron/hifi/`，许可见仓库根的 `THIRD_PARTY_NOTICES.md`（AGPL-3.0-only）。
+
+Folia 的运行边界是 Electron IPC + preload；DSH 插件没有这层 IPC，因此下一步需要在
+`src/host/services/hifi/` 写适配层，用 Host HTTP/SSE 暴露状态、设备、安装、载入和传输。
+本目录中的 mpv 算法、参数与状态机不改，改的只有宿主入口。
+
+当前范围（与 Folia 一致）：
+
+- 本地曲库：可走 HiFi
+- Navidrome：可走 HiFi（开关默认开）
+- 在线歌曲：继续 Web Audio，不走 HiFi 独占
+- Windows / macOS：可请求独占
+- Linux：Folia 本身固定 `--audio-exclusive=no`，只用直连 ALSA hw: 设备
+
+尚未完成：
+
+- DSH Host 适配与 HTTP/SSE
+- 客户端 HiFi 路由、Web 引擎让位和时钟同步
+- 设置页 `播放控制 → HiFi`
+- mpv 运行时下载 / 手动路径
+- 本地文件与 Navidrome 的来源桥
