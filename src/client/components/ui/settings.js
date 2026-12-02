@@ -94,6 +94,9 @@ function HifiSettings() {
   var setError = errorPair[1]
   var lastStatusRef = useRef('')
   var devicesLoadedRef = useRef(false)
+  function patchPrefs(patch) {
+    setPrefs(patch)
+  }
   var installing = !!(status && status.download && status.download.installing)
 
   function refresh(force) {

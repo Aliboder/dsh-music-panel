@@ -111,4 +111,17 @@ test('睡眠定时、ReplayGain、在线音质由插件生命周期接管', () =
   assert.match(player, /onlineStreamUrl\(item\.onlineProvider, item\.onlineId, undefined, direct === true\)/, 'and read the current quality preference')
 })
 
+
+test('HiFi 设置组件在设置页外定义，并且点击会写入偏好', () => {
+  const hifiAt = settings.indexOf('function HifiSettings()')
+  const viewAt = settings.indexOf('var HifiSettingsView')
+  const sheetAt = settings.indexOf('function SettingsSheet(props)')
+  assert.ok(hifiAt >= 0 && viewAt > hifiAt, 'the HiFi component and its memo wrapper exist')
+  assert.ok(viewAt < sheetAt, 'both are declared before SettingsSheet so re-renders cannot recreate them')
+  const hifiSource = settings.slice(hifiAt, sheetAt)
+  assert.match(hifiSource, /function patchPrefs\(patch\) \{\s*setPrefs\(patch\)/, 'HiFi controls write through the global preferences setter')
+  assert.match(hifiSource, /mp-hifi-settings/, 'the two HiFi groups render as official settings cards')
+  assert.match(hifiSource, /settings\.hifiOutput/, 'runtime and output are separate groups')
+})
+
 console.log('playback-settings.test.mjs ok')

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.0"
-    var CLIENT_BUILD = "f93abf611565"
+    var CLIENT_BUILD = "2b931db9927a"
 
     // ── src/client/app/runtime.js
     /**
@@ -198623,6 +198623,9 @@ window.__ModuleLoader__.load({
       var setError = errorPair[1]
       var lastStatusRef = useRef('')
       var devicesLoadedRef = useRef(false)
+      function patchPrefs(patch) {
+        setPrefs(patch)
+      }
       var installing = !!(status && status.download && status.download.installing)
 
       function refresh(force) {
