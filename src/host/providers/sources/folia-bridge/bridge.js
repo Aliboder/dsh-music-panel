@@ -34,6 +34,9 @@ export function createFoliaSource(options) {
   const recommendations = caps['recommendations@1']
   const mutations = caps['mutations@1']
   const reports = caps['reports@1']
+  const canAddToPlaylist = mutations && hasMethod(mutations, 'canAddToPlaylist')
+    ? mutations.canAddToPlaylist.bind(mutations)
+    : null
 
   // 集合的完整对象（上游有些方法要它带着 data 侧车），读到就记下来。
   const collections = new Map()
@@ -238,7 +241,7 @@ export function createFoliaSource(options) {
       try {
         const answered = await allPages((limit, offset) => library.getUserPlaylists(accountId || undefined, limit, offset))
         for (const item of answered.items) rememberCollection(item)
-        return answered.items.map((item) => playlistRowOf(item, sourceId, texts))
+        return answered.items.map((item) => playlistRowOf(item, sourceId, texts, canAddToPlaylist))
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }
