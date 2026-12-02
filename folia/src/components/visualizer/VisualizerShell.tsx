@@ -20,6 +20,9 @@ export interface VisualizerShellProps {
 const VisualizerShell = React.forwardRef<HTMLDivElement, VisualizerShellProps>(({ theme, children }, ref) => (
     <div
         ref={ref}
+        // Host-side base rules (see src/folia-build/folia-css.js) hang off this class: Folia's
+        // app carries Tailwind preflight for everything it renders, the host page does not.
+        className="mp-folia-visualizer"
         style={{
             position: 'absolute',
             inset: 0,

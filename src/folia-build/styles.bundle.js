@@ -939,6 +939,7 @@ function __mpStylesBundle() {
           "div",
           {
             ref,
+            className: "mp-folia-visualizer",
             style: {
               position: "absolute",
               inset: 0,

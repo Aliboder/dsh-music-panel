@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.1"
-    var CLIENT_BUILD = "2b931db9927a"
+    var CLIENT_BUILD = "c715dfff4751"
 
     // ── src/client/app/runtime.js
     /**
@@ -6713,6 +6713,14 @@ window.__ModuleLoader__.load({
      */
 
     var FOLIA_CSS = [
+      // Folia's app gets Tailwind preflight from `@import "tailwindcss"`; the DSH page has no
+      // such reset (its own CSS uses per-component box-sizing only). Ported components are
+      // written for border-box — a bubble's height is computed by the renderer and its
+      // padding must sit inside that height. With content-box the padding is added a second
+      // time, the painted bubble grows by 2×paddingY and the text stays pinned to its top
+      // (cappella's chat bubbles). Scoped to the visualizer subtree so the panel's own UI,
+      // which is laid out against the host default, is untouched.
+      '.mp-folia-visualizer,.mp-folia-visualizer *,.mp-folia-visualizer *::before,.mp-folia-visualizer *::after{box-sizing:border-box}',
       // Folia compiles Tailwind with its default theme. The plugin ships the compiled sheet
       // (`folia-tailwind.js`) but not that theme, so every utility written as
       // `calc(var(--spacing) * 4)` or `blur(var(--blur-2xl))` resolved to nothing and was
@@ -35352,6 +35360,7 @@ window.__ModuleLoader__.load({
               "div",
               {
                 ref,
+                className: "mp-folia-visualizer",
                 style: {
                   position: "absolute",
                   inset: 0,
