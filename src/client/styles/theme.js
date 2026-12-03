@@ -1004,15 +1004,9 @@ var THEME_CSS = [
   '.mp-danger-btn:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent)!important;color:var(--dsw-alias-state-error-primary,#e5484d)!important}',
   // 统一页头模板：所有页签标题同一套（左对齐、与内容同缩进、上下留统一空距）。
   // 输入框歌词的逐词填充：未唱的词用 tertiary，唱到的词由行内样式覆盖成 business primary。
-  // 输入框歌词前的波形：四根小竖条，播放中跳动，暂停时静止。
+  // 输入框歌词前的波形：高度由实时频谱逐帧写入（没有循环动画）。
   '.mp-composer-eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;flex:none;margin-right:1px}',
-  '.mp-composer-eq i{width:2px;border-radius:1px;background:var(--dsw-alias-state-business-primary,#7aaaff);animation:mp-composer-eq .9s ease-in-out infinite}',
-  '.mp-composer-eq i:nth-child(2){animation-delay:.18s}',
-  '.mp-composer-eq i:nth-child(3){animation-delay:.36s}',
-  '.mp-composer-eq i:nth-child(4){animation-delay:.54s}',
-  '.mp-composer-eq.is-paused i{animation-play-state:paused;height:4px}',
-  '@keyframes mp-composer-eq{0%,100%{height:3px}50%{height:12px}}',
-  '@media (prefers-reduced-motion:reduce){.mp-composer-eq i{animation:none;height:5px}}',
+  '.mp-composer-eq i{width:2px;height:3px;border-radius:1px;background:var(--dsw-alias-state-business-primary,#7aaaff);transition:height 70ms linear}',
   // 逐词：颜色由行内渐变给出（不做 color 过渡，避免一帧闪）；放大只走 transform 过渡。
   '.mp-composer-lyric-word{display:inline-block;color:var(--dsw-alias-label-tertiary,#8a8a93);transform:scale(1);transform-origin:50% 78%;transition:transform 180ms cubic-bezier(.22,.8,.24,1)}',
   '.mp-composer-lyric-word.is-current{transform:scale(1.12);will-change:transform;text-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 42%,transparent)}',
