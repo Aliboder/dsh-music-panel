@@ -926,9 +926,8 @@ function P3DiscoverPage(props) {
       card.sub ? h('div', { className: 'mp-radio-sub' }, card.sub) : null,
     )
   }))
-  // 刷新放在标题旁边（清缓存并让页面重读），不再自动刷新。
-  var actions = h(Button, { variant: 'outline', size: 'md', icon: 'refresh', className: 'mp-danger-btn', title: t('page.refresh'), onClick: function () { p3PageRefreshAll(source) } }, t('page.refresh'))
-  var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs, actions: actions })
+  // Folia 的推荐页没有刷新入口（只有集合/歌手的重新加载命令），这里也不放。
+  var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
   if (state.phase === 'loading') {
     return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
       head,

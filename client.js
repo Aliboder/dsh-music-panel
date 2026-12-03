@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "11b50de0e1a6"
+    var CLIENT_BUILD = "4814ed11123f"
 
     // ── src/client/app/runtime.js
     /**
@@ -213044,9 +213044,8 @@ window.__ModuleLoader__.load({
         p3PlayList(p3OnlineTrackList(queue), at)
       }
 
-      // 刷新放在标题旁边（清缓存并让探索页重读）。
-      var actions = h(Button, { variant: 'outline', size: 'md', icon: 'refresh', className: 'mp-danger-btn', title: t('page.refresh'), onClick: function () { p3PageRefreshAll(source) } }, t('page.refresh'))
-      var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs, actions: actions })
+      // Folia 的探索页同样没有刷新入口，这里也不放。
+      var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
       if (state.phase === 'loading') {
         return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
           head,
@@ -214008,9 +214007,8 @@ window.__ModuleLoader__.load({
           card.sub ? h('div', { className: 'mp-radio-sub' }, card.sub) : null,
         )
       }))
-      // 刷新放在标题旁边（清缓存并让页面重读），不再自动刷新。
-      var actions = h(Button, { variant: 'outline', size: 'md', icon: 'refresh', className: 'mp-danger-btn', title: t('page.refresh'), onClick: function () { p3PageRefreshAll(source) } }, t('page.refresh'))
-      var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs, actions: actions })
+      // Folia 的推荐页没有刷新入口（只有集合/歌手的重新加载命令），这里也不放。
+      var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
       if (state.phase === 'loading') {
         return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
           head,
