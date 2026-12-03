@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.4"
-    var CLIENT_BUILD = "c378c44b8d4d"
+    var CLIENT_BUILD = "d89ddf364c07"
     var BOOT_STARTED_AT = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : 0
 
     // ── src/client/app/runtime.js
@@ -200116,6 +200116,8 @@ window.__ModuleLoader__.load({
       '.mp-composer-lyric-word{display:inline-block;color:var(--dsw-alias-label-tertiary,#8a8a93);transform:scale(1);transform-origin:50% 78%;transition:transform 180ms cubic-bezier(.22,.8,.24,1)}',
       // 词与词之间的原文（空格等）：原文可能包含连续空格，按原样保留。
       '.mp-composer-lyric-glue{white-space:pre}',
+      // 拉丁词预留左右 1px 呼吸空间，放大时不会与邻词贴住；CJK 字符之间不加。
+      '.mp-composer-lyric-word.is-latin{margin-inline:2px}',
       '.mp-composer-lyric-word.is-current{transform:scale(1.12);will-change:transform;text-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 42%,transparent)}',
       '.mpv3-page-head-main{display:flex;align-items:baseline;gap:10px;min-width:0}',
       '.mpv3-page-actions{display:flex;align-items:center;gap:8px;flex:none}',
@@ -200438,11 +200440,13 @@ window.__ModuleLoader__.load({
       '.mp-composer-lyrics{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:calc(100% - var(--dsh-composer-side-clearance,0px) - var(--dsh-composer-side-clearance,0px));max-width:var(--dsh-composer-card-max-width,100%);flex:0 0 auto;min-height:calc(24px + var(--dsh-content-font-delta,0px));margin:0 auto 6px;padding:0 2px;color:var(--dsw-alias-label-secondary,#cfd3d6);font-family:var(--dsw-font-family,inherit);font-size:calc(12px + var(--dsh-content-font-delta,0px));line-height:calc(20px + var(--dsh-content-font-delta,0px));overflow:visible;white-space:nowrap;position:relative;z-index:2}',
       '.mp-composer-lyric-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--dsw-alias-label-tertiary,#8a8a93);opacity:.9}',
       '.mp-composer-lyric-icon svg{width:calc(12px + var(--dsh-content-font-delta,0px));height:calc(12px + var(--dsh-content-font-delta,0px))}',
-      '.mp-composer-lyric-viewport{position:relative;display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;height:calc(22px + var(--dsh-content-font-delta,0px));padding-right:3px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%)}',
+      '.mp-composer-lyric-viewport{position:relative;display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;height:calc(22px + var(--dsh-content-font-delta,0px));padding-inline:5px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%)}',
       '.mp-composer-lyric-layer{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap}',
       '.mp-composer-lyric-layer.is-entering{animation:mp-composer-lyric-enter .32s cubic-bezier(.22,.8,.24,1) both}',
       '.mp-composer-lyric-layer.is-leaving{position:absolute;left:0;top:0;animation:mp-composer-lyric-leave .32s cubic-bezier(.22,.8,.24,1) both;pointer-events:none;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-      '.mp-composer-lyric-main{min-width:0;overflow:hidden;text-overflow:ellipsis}',
+      // 不要在这里 overflow:hidden：放大后的词会超出内容盒，由视口的左右内边距负责留白，
+      // 否则行尾最后一个词的右侧会被裁掉一小截（用户截图里的问题）。
+      '.mp-composer-lyric-main{min-width:0}',
       '.mp-composer-lyric-trans{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(11px + var(--dsh-content-font-delta-secondary,0px));color:var(--dsw-alias-label-tertiary,#8a8a93)}',
       '.mp-composer-lyric-trans::before{content:"·";margin-right:5px;opacity:.6}',
       '@keyframes mp-composer-lyric-enter{from{opacity:.25;transform:translate3d(0,100%,0)}to{opacity:1;transform:translate3d(0,0,0)}}',
@@ -221403,6 +221407,12 @@ window.__ModuleLoader__.load({
      * （Ishouldgetapiercingthroughmyheart）。这里按词在整行原文里的位置切出 glue；
      * 任何词在原文里定位不到时返回 null，调用方退回整行文本，避免错位或重复。
      */
+    /** 是否为需要预留左右呼吸空间的拉丁词（含数字/Latin 扩展字母）；CJK 字符之间不留缝。 */
+    function composerIsLatinWord(text) {
+      var value = String(text || '')
+      if (/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]/.test(value)) return false
+      return /[A-Za-z0-9\u00c0-\u024f]/.test(value)
+    }
     function composerWordChunks(words, text) {
       var source = String(text || '')
       var chunks = []
@@ -221443,7 +221453,7 @@ window.__ModuleLoader__.load({
           cursor = coreSourceAt + core.length
         }
         if (lead !== '') chunks.push({ glue: lead })
-        chunks.push({ word: { text: core, start: word.start, end: word.end }, index: index })
+        chunks.push({ word: { text: core, start: word.start, end: word.end, latin: composerIsLatinWord(core) }, index: index })
         // 行尾的尾随空白不画：它只会多出一段无意义宽度（原文的行尾空格同样不显示）。
         if (trail !== '' && index < words.length - 1) chunks.push({ glue: trail })
       }
@@ -221499,7 +221509,7 @@ window.__ModuleLoader__.load({
               }
               return h('span', {
                 key: 'w-' + chunk.index,
-                className: 'mp-composer-lyric-word' + (chunk.index === currentWord ? ' is-current' : ''),
+                className: 'mp-composer-lyric-word' + (chunk.word.latin ? ' is-latin' : '') + (chunk.index === currentWord ? ' is-current' : ''),
                 style: wordStyle(chunk.word),
               }, chunk.word.text)
             }),

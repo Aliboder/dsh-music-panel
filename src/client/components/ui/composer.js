@@ -79,6 +79,12 @@ function composerLyricRows(lines) {
  * （Ishouldgetapiercingthroughmyheart）。这里按词在整行原文里的位置切出 glue；
  * 任何词在原文里定位不到时返回 null，调用方退回整行文本，避免错位或重复。
  */
+/** 是否为需要预留左右呼吸空间的拉丁词（含数字/Latin 扩展字母）；CJK 字符之间不留缝。 */
+function composerIsLatinWord(text) {
+  var value = String(text || '')
+  if (/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]/.test(value)) return false
+  return /[A-Za-z0-9\u00c0-\u024f]/.test(value)
+}
 function composerWordChunks(words, text) {
   var source = String(text || '')
   var chunks = []
@@ -119,7 +125,7 @@ function composerWordChunks(words, text) {
       cursor = coreSourceAt + core.length
     }
     if (lead !== '') chunks.push({ glue: lead })
-    chunks.push({ word: { text: core, start: word.start, end: word.end }, index: index })
+    chunks.push({ word: { text: core, start: word.start, end: word.end, latin: composerIsLatinWord(core) }, index: index })
     // 行尾的尾随空白不画：它只会多出一段无意义宽度（原文的行尾空格同样不显示）。
     if (trail !== '' && index < words.length - 1) chunks.push({ glue: trail })
   }
@@ -175,7 +181,7 @@ function composerLyricContent(entry, clockValue) {
           }
           return h('span', {
             key: 'w-' + chunk.index,
-            className: 'mp-composer-lyric-word' + (chunk.index === currentWord ? ' is-current' : ''),
+            className: 'mp-composer-lyric-word' + (chunk.word.latin ? ' is-latin' : '') + (chunk.index === currentWord ? ' is-current' : ''),
             style: wordStyle(chunk.word),
           }, chunk.word.text)
         }),

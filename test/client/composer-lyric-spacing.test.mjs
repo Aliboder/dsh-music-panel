@@ -59,6 +59,7 @@ test('CJK characters stay contiguous (no spaces invented)', () => {
   const chunks = chunksOf(words, '你好')
   assert.equal(joinChunks(chunks), '你好')
   assert.equal(chunks.some((chunk) => chunk.word === undefined), false, 'no glue between CJK characters')
+  assert.deepEqual(chunks.filter((chunk) => chunk.word !== undefined).map((chunk) => chunk.word.latin), [false, false], 'CJK characters do not get extra margins')
 })
 
 test('punctuation outside the words is preserved', () => {
@@ -87,6 +88,7 @@ test('word-internal trailing spaces survive an inline-block span (QRC style)', (
   assert.ok(chunks)
   assert.equal(joinChunks(chunks), "Don't back down")
   assert.deepEqual(chunks.filter((chunk) => chunk.word !== undefined).map((chunk) => chunk.word.text), ["Don't", 'back', 'down'])
+  assert.deepEqual(chunks.filter((chunk) => chunk.word !== undefined).map((chunk) => chunk.word.latin), [true, true, true], 'Latin words carry the breathing-room flag')
 })
 
 test('word-internal spaces are restored even when fullText has none', () => {
