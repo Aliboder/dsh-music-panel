@@ -76,6 +76,8 @@ function VolumeControl(props) {
     h('input', {
       type: 'range',
       className: cx('mp-range', 'mp-volume-range'),
+      // 左实右空：Chromium 的 range 轨道没有原生 progress 层，用变量把已填充比例交给 CSS 渐变。
+      style: { '--mp-fill': percent + '%' },
       min: '0',
       max: '1',
       step: '0.01',

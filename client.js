@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "951951acfa2b"
+    var CLIENT_BUILD = "2a206084e5bf"
 
     // ── src/client/app/runtime.js
     /**
@@ -200148,7 +200148,7 @@ window.__ModuleLoader__.load({
       '.mp-set-control{flex:0 1 auto;max-width:100%;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}',
       '.mp-set-control select{height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.14));background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04));color:var(--dsw-alias-label-primary,#f4f4f5);font-size:12px}',
       '.mp-range{box-sizing:border-box;width:140px;height:20px;padding:0;border:0;background:transparent;appearance:none;-webkit-appearance:none;accent-color:var(--dsw-alias-state-business-primary);cursor:pointer}',
-      '.mp-range::-webkit-slider-runnable-track{height:4px;border-radius:999px;corner-shape:round;background:var(--dsw-alias-border-l2)}',
+      '.mp-range::-webkit-slider-runnable-track{height:4px;border-radius:999px;corner-shape:round;background:linear-gradient(90deg,var(--dsw-alias-state-business-primary) 0%,var(--dsw-alias-state-business-primary) var(--mp-fill,0%),var(--dsw-alias-border-l2) var(--mp-fill,0%),var(--dsw-alias-border-l2) 100%)}',
       '.mp-range::-webkit-slider-thumb{box-sizing:border-box;width:16px;height:16px;margin-top:-6px;border:0;border-radius:999px;corner-shape:round;background:var(--dsw-alias-state-business-primary);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1);appearance:none;-webkit-appearance:none}',
       '.mp-range::-moz-range-track{height:4px;border:0;border-radius:999px;background:var(--dsw-alias-border-l2)}',
       '.mp-range::-moz-range-progress{height:4px;border-radius:999px;background:var(--dsw-alias-state-business-primary)}',
@@ -201677,6 +201677,8 @@ window.__ModuleLoader__.load({
         h('input', {
           type: 'range',
           className: cx('mp-range', 'mp-volume-range'),
+          // 左实右空：Chromium 的 range 轨道没有原生 progress 层，用变量把已填充比例交给 CSS 渐变。
+          style: { '--mp-fill': percent + '%' },
           min: '0',
           max: '1',
           step: '0.01',
