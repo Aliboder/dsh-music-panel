@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "a2b7fbff7802"
+    var CLIENT_BUILD = "95c58ac25d70"
 
     // ── src/client/app/runtime.js
     /**
@@ -200014,7 +200014,8 @@ window.__ModuleLoader__.load({
       '.mp-danger-btn:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent)!important;color:var(--dsw-alias-state-error-primary,#e5484d)!important}',
       // 统一页头模板：所有页签标题同一套（左对齐、与内容同缩进、上下留统一空距）。
       // 输入框歌词的逐词填充：未唱的词用 tertiary，唱到的词由行内样式覆盖成 business primary。
-      '.mp-composer-lyric-word{color:var(--dsw-alias-label-tertiary,#8a8a93)}',
+      '.mp-composer-lyric-word{display:inline-block;color:var(--dsw-alias-label-tertiary,#8a8a93);transform-origin:50% 85%;transition:color 120ms ease,transform 120ms ease}',
+      '.mp-composer-lyric-word.is-current{transform:scale(1.15);color:var(--dsw-alias-state-business-primary,#7aaaff)}',
       '.mpv3-page-head-main{display:flex;align-items:baseline;gap:10px;min-width:0}',
       '.mpv3-page-actions{display:flex;align-items:center;gap:8px;flex:none}',
       '.mp-prefs-wrap{position:relative}',
@@ -221104,12 +221105,24 @@ window.__ModuleLoader__.load({
           WebkitTextFillColor: 'transparent',
         }
       }
+      // 当前正在唱的词：最后一个已开始的词，且还没到它的结束时间。
+      var currentWord = -1
+      if (clock !== null && Array.isArray(entry.words)) {
+        for (var wordIndex = 0; wordIndex < entry.words.length; wordIndex += 1) {
+          var candidate = entry.words[wordIndex]
+          if (clock >= (Number(candidate.start) || 0)) currentWord = wordIndex
+        }
+        if (currentWord >= 0) {
+          var currentRef = entry.words[currentWord]
+          if (Number(currentRef.end) > Number(currentRef.start) && clock >= Number(currentRef.end)) currentWord = -1
+        }
+      }
       var main = clock !== null && Array.isArray(entry.words) && entry.words.length > 0
         ? h('span', { key: 'main', className: 'mp-composer-lyric-main' },
             entry.words.map(function (word, index) {
               return h('span', {
                 key: 'w-' + index,
-                className: 'mp-composer-lyric-word',
+                className: 'mp-composer-lyric-word' + (index === currentWord ? ' is-current' : ''),
                 style: wordStyle(word),
               }, word.text)
             }),

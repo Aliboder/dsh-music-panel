@@ -55,12 +55,24 @@ function composerLyricContent(entry, clockValue) {
       WebkitTextFillColor: 'transparent',
     }
   }
+  // 当前正在唱的词：最后一个已开始的词，且还没到它的结束时间。
+  var currentWord = -1
+  if (clock !== null && Array.isArray(entry.words)) {
+    for (var wordIndex = 0; wordIndex < entry.words.length; wordIndex += 1) {
+      var candidate = entry.words[wordIndex]
+      if (clock >= (Number(candidate.start) || 0)) currentWord = wordIndex
+    }
+    if (currentWord >= 0) {
+      var currentRef = entry.words[currentWord]
+      if (Number(currentRef.end) > Number(currentRef.start) && clock >= Number(currentRef.end)) currentWord = -1
+    }
+  }
   var main = clock !== null && Array.isArray(entry.words) && entry.words.length > 0
     ? h('span', { key: 'main', className: 'mp-composer-lyric-main' },
         entry.words.map(function (word, index) {
           return h('span', {
             key: 'w-' + index,
-            className: 'mp-composer-lyric-word',
+            className: 'mp-composer-lyric-word' + (index === currentWord ? ' is-current' : ''),
             style: wordStyle(word),
           }, word.text)
         }),
