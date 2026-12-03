@@ -341,7 +341,7 @@ assert.match(p3Pages, /openArtistSongsList\(/, 'the full list is the artist_song
 assert.match(p3Pages, /type: 'artistSongs'/, 'the layer is a pushed collection, like Folia\'s artist_songs')
 assert.match(p3Pages, /props\.online\.artistAllHasMore === true/, 'the layer pages through P3List')
 const p3Nav = readFileSync(new URL('../../src/client/panel-v3/p3-nav.js', import.meta.url), 'utf8')
-assert.match(p3Nav, /'playlist', 'artistSongs', 'daily'\]/, 'the layer survives a restart like the other collections (daily = 每日推荐)')
+assert.match(p3Nav, /'artistSongs', 'daily', 'searchAlbums'\]/, 'the layer survives a restart like the other collections (daily = 每日推荐, searchAlbums = 专辑查看全部)')
 assert.match(p3Pages, /openArtistSongsLayerByArtistId/, 'a layer restored without its descriptor can still load by artist id')
 assert.doesNotMatch(p3Pages, /items\.slice\(0, 10\)/, 'the artist page no longer hard-cuts the loaded list at ten')
 
@@ -834,7 +834,7 @@ internals.overlayStore.set({ layers: [] })
     favoriteSet: {},
     selectedSet: {},
   })
-  for (const page of ['discover', 'explore', 'daily', 'userAlbums']) {
+  for (const page of ['discover', 'explore', 'daily', 'userAlbums', 'searchAlbums']) {
     // classesOf 会展开函数组件：页面体真的执行一次，不是只看返回的元素对象。
     assert.ok(classesOf(internals.P3PageSwitch(pageProps(page))), 'online page ' + page + ' renders')
   }

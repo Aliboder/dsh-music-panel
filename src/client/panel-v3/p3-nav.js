@@ -98,7 +98,8 @@ function p3ProjectedRoute() {
     route.page = top.type
     route.param = top.param || top.id || null
     route.filter = null
-    route.query = ''
+    // 搜索专辑网格这类层要把搜索词带进路由（否则返回/恢复后查不到）。
+    route.query = top.type === 'searchAlbums' ? String(top.query || '') : ''
     return route
   }
   if (search.open) {
@@ -201,6 +202,7 @@ function p3SerializeCollection(snapshot) {
         coverArtId: item.coverArtId || '',
         trackCount: Number(item.trackCount) || 0,
         year: Number(item.year) || 0,
+        query: item.query || '',
       }
     }),
   }
@@ -258,7 +260,7 @@ function p3ReadStoredNav() {
             origin: saved.collection.origin === 'search' ? 'search' : 'browse',
             stack: saved.collection.stack.filter(function (item) {
               // Folia's artist_songs layer must survive a restart like album/artist/playlist.
-  return item && typeof item.type === 'string' && ['album', 'artist', 'playlist', 'artistSongs', 'daily'].indexOf(item.type) >= 0
+  return item && typeof item.type === 'string' && ['album', 'artist', 'playlist', 'artistSongs', 'daily', 'searchAlbums'].indexOf(item.type) >= 0
             }),
           }
         : null,

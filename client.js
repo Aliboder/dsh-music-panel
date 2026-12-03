@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "464c456b99e2"
+    var CLIENT_BUILD = "18b57a23136c"
 
     // ── src/client/app/runtime.js
     /**
@@ -211021,7 +211021,8 @@ window.__ModuleLoader__.load({
         route.page = top.type
         route.param = top.param || top.id || null
         route.filter = null
-        route.query = ''
+        // 搜索专辑网格这类层要把搜索词带进路由（否则返回/恢复后查不到）。
+        route.query = top.type === 'searchAlbums' ? String(top.query || '') : ''
         return route
       }
       if (search.open) {
@@ -211124,6 +211125,7 @@ window.__ModuleLoader__.load({
             coverArtId: item.coverArtId || '',
             trackCount: Number(item.trackCount) || 0,
             year: Number(item.year) || 0,
+            query: item.query || '',
           }
         }),
       }
@@ -211181,7 +211183,7 @@ window.__ModuleLoader__.load({
                 origin: saved.collection.origin === 'search' ? 'search' : 'browse',
                 stack: saved.collection.stack.filter(function (item) {
                   // Folia's artist_songs layer must survive a restart like album/artist/playlist.
-      return item && typeof item.type === 'string' && ['album', 'artist', 'playlist', 'artistSongs', 'daily'].indexOf(item.type) >= 0
+      return item && typeof item.type === 'string' && ['album', 'artist', 'playlist', 'artistSongs', 'daily', 'searchAlbums'].indexOf(item.type) >= 0
                 }),
               }
             : null,
@@ -214829,9 +214831,6 @@ window.__ModuleLoader__.load({
       var local = source === 'local'
       var canAlbums = local || p3SearchKinds(source).indexOf('album') >= 0
       var [albumState, setAlbumState] = useState({ phase: canAlbums ? 'idle' : 'disabled', items: [], total: 0, page: 1 })
-      // 「查看全部」：把专辑结果换成网格页（仍在本页内切换），大结果集不用在一行里横向翻。
-      var [albumView, setAlbumView] = useState(false)
-      var [albumMore, setAlbumMore] = useState({ loading: false, error: '' })
 
       useEffect(function () {
         if (local) return undefined
@@ -214963,31 +214962,20 @@ window.__ModuleLoader__.load({
         else p3PushCollection(p3OnlineAlbumDescriptor(source, album))
       }
 
-      // 专辑结果的下一页：只在「查看全部」的网格里用，按 id 去重，总数以上游的 total 为准。
-      function loadMoreAlbums() {
-        if (albumMore.loading || albumState.phase !== 'ready') return
-        if (albumState.items.length >= albumState.total) return
-        var nextPage = (Number(albumState.page) || 1) + 1
-        setAlbumMore({ loading: true, error: '' })
-        getJson(API + 'online/search?provider=' + encodeURIComponent(source) + '&kind=album&q=' + encodeURIComponent(query) + '&page=' + nextPage)
-          .then(function (body) {
-            var incoming = Array.isArray(body.collections) ? body.collections : []
-            setAlbumState(function (current) {
-              var seen = {}
-              var merged = current.items.slice()
-              merged.forEach(function (item) { var key = String(item.id || item.key || ''); if (key !== '') seen[key] = true })
-              incoming.forEach(function (item) {
-                var key = String(item.id || item.key || '')
-                if (key !== '' && seen[key] === true) return
-                if (key !== '') seen[key] = true
-                merged.push(item)
-              })
-              return Object.assign({}, current, { items: merged, total: Math.max(Number(body.total) || current.total, merged.length), page: nextPage })
-            })
-            setAlbumMore({ loading: false, error: '' })
-          })
-          .catch(function (error) { setAlbumMore({ loading: false, error: errorText(error) }) })
+      // 「查看全部」：作为导航栈的一层推进去（和专辑/歌手页同一套返回逻辑）。
+      function openAllAlbums() {
+        if (!canAlbums || local) return
+        p3PushCollection({
+          type: 'searchAlbums',
+          source: 'online',
+          provider: source,
+          id: 'searchAlbums:' + query,
+          param: 'searchAlbums:' + query,
+          query: query,
+          name: query,
+        })
       }
+
 
       var albumRow = canAlbums && albums.length > 0 ? h('div', { className: 'mpv3-hrow' },
         albums.map(function (album) {
@@ -215009,7 +214997,7 @@ window.__ModuleLoader__.load({
           key: 'view-all-albums',
           type: 'button',
           className: 'mpv3-card mpv3-hcard mpv3-hcard-all',
-          onClick: function () { setAlbumView(true) },
+          onClick: function () { openAllAlbums() },
         },
           h('span', { className: 'mpv3-card-cover mpv3-cover-all' }, icon('right', 22)),
           h('span', { className: 'mpv3-card-title' }, t('p3.viewAllAlbums')),
@@ -215021,23 +215009,6 @@ window.__ModuleLoader__.load({
         return h(P3Row, { key: track.path, track: track, index: index, list: tracks, currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selected: false, tabIndex: -1 })
       })
 
-      // 「查看全部专辑」：本页内切到网格视图（返回按钮回到歌曲结果）。
-      if (albumView && canAlbums && albums.length > 0) {
-        var gridFaces = albums.map(albumFace)
-        var gridTotal = Math.max(Number(albumState.total) || 0, albums.length)
-        return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
-          h('div', { className: 'mpv3-head-bar' },
-            h(P3PageHead, { title: t('p3.searchAlbumsTitle', { q: query }), count: gridTotal + ' ' + t('p3.unitAlbum') }),
-            h(Button, { variant: 'ghost', onClick: function () { setAlbumView(false) } }, t('page.back')),
-          ),
-          h(P3Grid, { items: gridFaces, onOpen: function (item) { openAlbum(item.album) } }),
-          albums.length < gridTotal ? h('div', { className: 'mpv3-more' },
-            h(Button, { variant: 'ghost', disabled: albumMore.loading === true, onClick: loadMoreAlbums },
-              albumMore.loading === true ? t('p3.loadingMore') : t('p3.loadMore')),
-          ) : null,
-          albumMore.error ? h('div', { className: 'mp-set-desc' }, albumMore.error) : null,
-        ))
-      }
 
       return h('div', { className: 'mpv3-scroll' },
         h('div', { className: 'mpv3-scroll-inner is-static' },
@@ -215051,7 +215022,7 @@ window.__ModuleLoader__.load({
               h('strong', null, t('v2.albums')),
               h('span', null, String(Number(albumState.total) || albums.length)),
               canAlbums && !local ? h('span', { style: { marginLeft: 'auto' } },
-                h(Button, { variant: 'ghost', size: 'sm', onClick: function () { setAlbumView(true) } }, t('p3.viewAllAlbums')),
+                h(Button, { variant: 'ghost', size: 'sm', onClick: function () { openAllAlbums() } }, t('p3.viewAllAlbums')),
               ) : null,
             ),
             albumRow,
@@ -215071,6 +215042,119 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /**
+     * 搜索专辑网格：导航栈里的一层（从搜索结果「查看全部」推进来）。
+     * 返回只走统一的一套（外壳左上角 → p3GoBack），不再有页内第二套返回按钮。
+     */
+    function P3SearchAlbumsPage(props) {
+      var provider = props.route.source
+      var query = String(props.route.query || '').trim()
+      var statePair = useState({ phase: 'loading', items: [], total: 0, page: 1, error: '', loadingMore: false })
+      var state = statePair[0]
+      var setState = statePair[1]
+      var reloadPair = useState(0)
+      var reload = reloadPair[0]
+      var setReload = reloadPair[1]
+
+      useEffect(function () {
+        if (query === '') {
+          setState({ phase: 'ready', items: [], total: 0, page: 1, error: '', loadingMore: false })
+          return undefined
+        }
+        var cancelled = false
+        setState({ phase: 'loading', items: [], total: 0, page: 1, error: '', loadingMore: false })
+        getJson(API + 'online/search?provider=' + encodeURIComponent(provider) + '&kind=album&q=' + encodeURIComponent(query) + '&page=1')
+          .then(function (body) {
+            if (cancelled) return
+            var items = Array.isArray(body.collections) ? body.collections : []
+            setState({ phase: 'ready', items: items, total: Number(body.total) || items.length, page: 1, error: '', loadingMore: false })
+          })
+          .catch(function (error) {
+            if (cancelled) return
+            setState({ phase: 'error', items: [], total: 0, page: 1, error: errorText(error), loadingMore: false })
+          })
+        return function () { cancelled = true }
+      }, [provider, query, reload])
+
+      function loadMore() {
+        if (state.loadingMore || state.phase !== 'ready') return
+        if (state.items.length >= state.total) return
+        var nextPage = (Number(state.page) || 1) + 1
+        setState(function (current) { return Object.assign({}, current, { loadingMore: true }) })
+        getJson(API + 'online/search?provider=' + encodeURIComponent(provider) + '&kind=album&q=' + encodeURIComponent(query) + '&page=' + nextPage)
+          .then(function (body) {
+            var incoming = Array.isArray(body.collections) ? body.collections : []
+            setState(function (current) {
+              var seen = {}
+              var merged = current.items.slice()
+              merged.forEach(function (item) { var key = String(item.id || ''); if (key !== '') seen[key] = true })
+              incoming.forEach(function (item) {
+                var key = String(item.id || '')
+                if (key !== '' && seen[key] === true) return
+                if (key !== '') seen[key] = true
+                merged.push(item)
+              })
+              return {
+                phase: 'ready',
+                items: merged,
+                total: Math.max(Number(body.total) || current.total, merged.length),
+                page: nextPage,
+                error: '',
+                loadingMore: false,
+              }
+            })
+          })
+          .catch(function (error) {
+            setState(function (current) { return Object.assign({}, current, { loadingMore: false }) })
+            showToast(errorText(error))
+          })
+      }
+
+      var head = h('div', { className: 'mpv3-head-bar' },
+        h(P3PageHead, {
+          title: t('p3.searchAlbumsTitle', { q: query }),
+          count: (Number(state.total) || state.items.length) + ' ' + t('p3.unitAlbum'),
+        }),
+      )
+
+      if (state.phase === 'loading') {
+        return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
+          head,
+          h(P3Skeleton, { count: 10 }),
+        ))
+      }
+      if (state.phase === 'error') {
+        return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
+          head,
+          p3FailureEmpty({ source: provider, error: state.error, retry: function () { setReload(function (value) { return value + 1 }) } }),
+        ))
+      }
+      if (state.items.length === 0) {
+        return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
+          head,
+          h(P3Empty, { icon: 'disc', title: t('p3.searchNoResult'), hint: t('p3.searchNoResultHint') }),
+        ))
+      }
+      return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
+        head,
+        h(P3Grid, {
+          items: state.items.map(function (album) {
+            return {
+              key: String(album.id || album.name || ''),
+              name: String(album.name || ''),
+              subtitle: String(album.artist || album.creator || ''),
+              coverSrc: p3OnlineCover(album, provider, 'album'),
+              album: album,
+            }
+          }),
+          onOpen: function (item) { p3PushCollection(p3OnlineAlbumDescriptor(provider, item.album)) },
+        }),
+        state.items.length < state.total ? h('div', { className: 'mpv3-more' },
+          h(Button, { variant: 'ghost', disabled: state.loadingMore === true, onClick: loadMore },
+            state.loadingMore === true ? t('p3.loadingMore') : t('p3.loadMore')),
+        ) : null,
+      ))
+    }
     function P3PageSwitch(props) {
       var route = props.route
       if (route.page === 'songs') {
@@ -215095,6 +215179,7 @@ window.__ModuleLoader__.load({
       if (route.page === 'artistSongs') return h(P3OnlineArtistSongsPage, props)
       if (route.page === 'playlist') return h(P3PlaylistPage, props)
       if (route.page === 'search') return h(P3SearchPage, props)
+      if (route.page === 'searchAlbums') return h(P3SearchAlbumsPage, props)
       return h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Empty, { icon: 'search', title: t('p3.pageMissing') }))
     }
 
