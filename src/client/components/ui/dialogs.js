@@ -255,6 +255,19 @@ function ContextMenu(props) {
         pushLayer('onlineAddTo', { provider: track.onlineProvider, song: track })
       },
     })
+    // Folia 的 recommendations@1.dislikeSong：有推荐能力的平台才给这一项。
+    if (p3SourceCaps(track.onlineProvider).recommendations === true) {
+      items.push({
+        key: 'dislike',
+        icon: 'trash',
+        label: t('online.dislikeSong'),
+        run: function () {
+          postJson(API + 'online/dislike', { provider: track.onlineProvider, song: track })
+            .then(function () { showToast(t('online.dislikeDone')) })
+            .catch(function (error) { showToast(errorText(error)) })
+        },
+      })
+    }
   } else {
     items.push({
       key: 'fav',

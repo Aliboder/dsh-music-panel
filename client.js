@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "5ad640397dcd"
+    var CLIENT_BUILD = "4b77710dd207"
 
     // ── src/client/app/runtime.js
     /**
@@ -9772,6 +9772,8 @@ window.__ModuleLoader__.load({
       'p3.dailyStyleSave': '保存并刷新',
       'p3.dailyStyleEmpty': '这个平台没有可选的日推风格',
       'p3.dailyStyleSaved': '已更新每日风格',
+      'online.dislikeSong': '不喜欢这首',
+      'online.dislikeDone': '已标记不喜欢',
       'p3.fmModes': 'FM 模式',
       'p3.fmModesEmpty': '这个平台没有可选的 FM 模式',
       'p3.userAlbums': '收藏专辑',
@@ -11122,6 +11124,8 @@ window.__ModuleLoader__.load({
       'p3.dailyStyleSave': 'Save and refresh',
       'p3.dailyStyleEmpty': 'No daily styles for this platform',
       'p3.dailyStyleSaved': 'Daily style updated',
+      'online.dislikeSong': "Don't like this",
+      'online.dislikeDone': 'Marked as not liked',
       'p3.fmModes': 'FM modes',
       'p3.fmModesEmpty': 'No FM modes for this platform',
       'p3.userAlbums': 'Saved albums',
@@ -209265,6 +209269,19 @@ window.__ModuleLoader__.load({
             pushLayer('onlineAddTo', { provider: track.onlineProvider, song: track })
           },
         })
+        // Folia 的 recommendations@1.dislikeSong：有推荐能力的平台才给这一项。
+        if (p3SourceCaps(track.onlineProvider).recommendations === true) {
+          items.push({
+            key: 'dislike',
+            icon: 'trash',
+            label: t('online.dislikeSong'),
+            run: function () {
+              postJson(API + 'online/dislike', { provider: track.onlineProvider, song: track })
+                .then(function () { showToast(t('online.dislikeDone')) })
+                .catch(function (error) { showToast(errorText(error)) })
+            },
+          })
+        }
       } else {
         items.push({
           key: 'fav',
