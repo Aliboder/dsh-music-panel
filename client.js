@@ -8,8 +8,8 @@ window.__ModuleLoader__.load({
   id: 'dsh-music-panel',
   factory: function (require) {
     'use strict'
-    var APP_VERSION = "0.50.3"
-    var CLIENT_BUILD = "14e5b4f5427b"
+    var APP_VERSION = "0.50.4"
+    var CLIENT_BUILD = "cfb44fece16f"
     var BOOT_STARTED_AT = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : 0
 
     // ── src/client/app/runtime.js
@@ -200114,6 +200114,8 @@ window.__ModuleLoader__.load({
       '.mp-composer-eq i{width:2px;height:3px;border-radius:1px;background:var(--dsw-alias-state-business-primary,#7aaaff);transition:height 70ms linear}',
       // 逐词：颜色由行内渐变给出（不做 color 过渡，避免一帧闪）；放大只走 transform 过渡。
       '.mp-composer-lyric-word{display:inline-block;color:var(--dsw-alias-label-tertiary,#8a8a93);transform:scale(1);transform-origin:50% 78%;transition:transform 180ms cubic-bezier(.22,.8,.24,1)}',
+      // 词与词之间的原文（空格等）：原文可能包含连续空格，按原样保留。
+      '.mp-composer-lyric-glue{white-space:pre}',
       '.mp-composer-lyric-word.is-current{transform:scale(1.12);will-change:transform;text-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 42%,transparent)}',
       '.mpv3-page-head-main{display:flex;align-items:baseline;gap:10px;min-width:0}',
       '.mpv3-page-actions{display:flex;align-items:center;gap:8px;flex:none}',
@@ -221394,6 +221396,28 @@ window.__ModuleLoader__.load({
       })
     }
 
+    /**
+     * 逐词 span 之间要把原文的词间内容原样填回去。
+     * 事实：Folia 的 `words[].text` 只包含词本身，空格不在任何词里；
+     * 而每个词 span 都是 inline-block，直接相邻就会让英文单词粘成一片
+     * （Ishouldgetapiercingthroughmyheart）。这里按词在整行原文里的位置切出 glue；
+     * 任何词在原文里定位不到时返回 null，调用方退回整行文本，避免错位或重复。
+     */
+    function composerWordChunks(words, text) {
+      var source = String(text || '')
+      var chunks = []
+      var cursor = 0
+      for (var index = 0; index < words.length; index += 1) {
+        var word = words[index]
+        var at = source.indexOf(word.text, cursor)
+        if (at < 0) return null
+        if (at > cursor) chunks.push({ glue: source.slice(cursor, at) })
+        chunks.push({ word: word, index: index })
+        cursor = at + word.text.length
+      }
+      if (cursor < source.length) chunks.push({ glue: source.slice(cursor) })
+      return chunks
+    }
     function composerLyricContent(entry, clockValue) {
       var translation = firstComposerTranslation(entry.translation)
       var clock = typeof clockValue === 'number' ? clockValue : null
@@ -221429,14 +221453,21 @@ window.__ModuleLoader__.load({
           if (clock >= (Number(entry.words[wordIndex].start) || 0)) currentWord = wordIndex
         }
       }
-      var main = clock !== null && Array.isArray(entry.words) && entry.words.length > 0
+      // 逐词渲染时把词间原文（空格等）作为 glue 一起渲染；找不到就退回整行文本。
+      var chunks = clock !== null && Array.isArray(entry.words) && entry.words.length > 0
+        ? composerWordChunks(entry.words, entry.text)
+        : null
+      var main = chunks !== null
         ? h('span', { key: 'main', className: 'mp-composer-lyric-main' },
-            entry.words.map(function (word, index) {
+            chunks.map(function (chunk, chunkIndex) {
+              if (chunk.word === undefined) {
+                return h('span', { key: 'g-' + chunkIndex, className: 'mp-composer-lyric-glue' }, chunk.glue)
+              }
               return h('span', {
-                key: 'w-' + index,
-                className: 'mp-composer-lyric-word' + (index === currentWord ? ' is-current' : ''),
-                style: wordStyle(word),
-              }, word.text)
+                key: 'w-' + chunk.index,
+                className: 'mp-composer-lyric-word' + (chunk.index === currentWord ? ' is-current' : ''),
+                style: wordStyle(chunk.word),
+              }, chunk.word.text)
             }),
           )
         : h('span', { key: 'main', className: 'mp-composer-lyric-main' }, entry.text)
@@ -223036,6 +223067,8 @@ window.__ModuleLoader__.load({
           foliaLyricLines: typeof foliaLyricLines === 'function' ? foliaLyricLines : null,
           legacyLinesToFolia: typeof legacyLinesToFolia === 'function' ? legacyLinesToFolia : null,
           mpLineStart: typeof mpLineStart === 'function' ? mpLineStart : null,
+          // 输入框歌词的词间原文回填（英文空格回归）。
+          composerWordChunks: typeof composerWordChunks === 'function' ? composerWordChunks : null,
           lyricActiveIndex: typeof lyricActiveIndex === 'function' ? lyricActiveIndex : null,
           foliaStyleLines: typeof foliaStyleLines === 'function' ? foliaStyleLines : null,
           foliaLineIndex: typeof foliaLineIndex === 'function' ? foliaLineIndex : null,

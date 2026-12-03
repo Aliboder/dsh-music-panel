@@ -2,8 +2,15 @@
 
 ## 未发布
 
+## 0.50.4 — 2026-12-03
+
+### 修复内容
+
+- 修复输入框歌词在英文歌曲里单词之间没有空格、整行连成一片的问题：逐词渲染按词在原文里的位置回填词间内容（空格 / 标点），中日韩字符保持连续；无法在原文定位时退回整行文本。
+
 ### 其他
 
+- 新增 `composer-lyric-spacing` 回归测试，锁住英文空格、中文连续、标点与无法定位时的回退。
 - 新增 `scripts/verify-release.mjs` 与 `verify:release`：发布后轮询 registry（带缓存穿透）并校验 dist-tag、license 与 tarball，CI publish 工作流最后一步也执行；发布手册补充 Trusted Publishing 与 npm 异步传播的说明。
 
 ## 0.50.3 — 2026-12-03

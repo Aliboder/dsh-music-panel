@@ -1021,6 +1021,8 @@ var THEME_CSS = [
   '.mp-composer-eq i{width:2px;height:3px;border-radius:1px;background:var(--dsw-alias-state-business-primary,#7aaaff);transition:height 70ms linear}',
   // 逐词：颜色由行内渐变给出（不做 color 过渡，避免一帧闪）；放大只走 transform 过渡。
   '.mp-composer-lyric-word{display:inline-block;color:var(--dsw-alias-label-tertiary,#8a8a93);transform:scale(1);transform-origin:50% 78%;transition:transform 180ms cubic-bezier(.22,.8,.24,1)}',
+  // 词与词之间的原文（空格等）：原文可能包含连续空格，按原样保留。
+  '.mp-composer-lyric-glue{white-space:pre}',
   '.mp-composer-lyric-word.is-current{transform:scale(1.12);will-change:transform;text-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 42%,transparent)}',
   '.mpv3-page-head-main{display:flex;align-items:baseline;gap:10px;min-width:0}',
   '.mpv3-page-actions{display:flex;align-items:center;gap:8px;flex:none}',

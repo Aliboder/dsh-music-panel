@@ -72,6 +72,28 @@ function composerLyricRows(lines) {
   })
 }
 
+/**
+ * 逐词 span 之间要把原文的词间内容原样填回去。
+ * 事实：Folia 的 `words[].text` 只包含词本身，空格不在任何词里；
+ * 而每个词 span 都是 inline-block，直接相邻就会让英文单词粘成一片
+ * （Ishouldgetapiercingthroughmyheart）。这里按词在整行原文里的位置切出 glue；
+ * 任何词在原文里定位不到时返回 null，调用方退回整行文本，避免错位或重复。
+ */
+function composerWordChunks(words, text) {
+  var source = String(text || '')
+  var chunks = []
+  var cursor = 0
+  for (var index = 0; index < words.length; index += 1) {
+    var word = words[index]
+    var at = source.indexOf(word.text, cursor)
+    if (at < 0) return null
+    if (at > cursor) chunks.push({ glue: source.slice(cursor, at) })
+    chunks.push({ word: word, index: index })
+    cursor = at + word.text.length
+  }
+  if (cursor < source.length) chunks.push({ glue: source.slice(cursor) })
+  return chunks
+}
 function composerLyricContent(entry, clockValue) {
   var translation = firstComposerTranslation(entry.translation)
   var clock = typeof clockValue === 'number' ? clockValue : null
@@ -107,14 +129,21 @@ function composerLyricContent(entry, clockValue) {
       if (clock >= (Number(entry.words[wordIndex].start) || 0)) currentWord = wordIndex
     }
   }
-  var main = clock !== null && Array.isArray(entry.words) && entry.words.length > 0
+  // 逐词渲染时把词间原文（空格等）作为 glue 一起渲染；找不到就退回整行文本。
+  var chunks = clock !== null && Array.isArray(entry.words) && entry.words.length > 0
+    ? composerWordChunks(entry.words, entry.text)
+    : null
+  var main = chunks !== null
     ? h('span', { key: 'main', className: 'mp-composer-lyric-main' },
-        entry.words.map(function (word, index) {
+        chunks.map(function (chunk, chunkIndex) {
+          if (chunk.word === undefined) {
+            return h('span', { key: 'g-' + chunkIndex, className: 'mp-composer-lyric-glue' }, chunk.glue)
+          }
           return h('span', {
-            key: 'w-' + index,
-            className: 'mp-composer-lyric-word' + (index === currentWord ? ' is-current' : ''),
-            style: wordStyle(word),
-          }, word.text)
+            key: 'w-' + chunk.index,
+            className: 'mp-composer-lyric-word' + (chunk.index === currentWord ? ' is-current' : ''),
+            style: wordStyle(chunk.word),
+          }, chunk.word.text)
         }),
       )
     : h('span', { key: 'main', className: 'mp-composer-lyric-main' }, entry.text)

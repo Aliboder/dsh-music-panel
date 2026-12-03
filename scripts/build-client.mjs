@@ -233,6 +233,8 @@ ${body}
           foliaLyricLines: typeof foliaLyricLines === 'function' ? foliaLyricLines : null,
           legacyLinesToFolia: typeof legacyLinesToFolia === 'function' ? legacyLinesToFolia : null,
           mpLineStart: typeof mpLineStart === 'function' ? mpLineStart : null,
+          // 输入框歌词的词间原文回填（英文空格回归）。
+          composerWordChunks: typeof composerWordChunks === 'function' ? composerWordChunks : null,
           lyricActiveIndex: typeof lyricActiveIndex === 'function' ? lyricActiveIndex : null,
           foliaStyleLines: typeof foliaStyleLines === 'function' ? foliaStyleLines : null,
           foliaLineIndex: typeof foliaLineIndex === 'function' ? foliaLineIndex : null,
