@@ -30,6 +30,7 @@
   ],
   "scripts": {
     "build": "node scripts/build-client.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
     "build:audio": "node scripts/build-audio.mjs",
     "build:profile": "node scripts/build-profile.mjs",
     "build:folia": "node scripts/build-folia-tw.mjs && node scripts/build-pendolo.mjs && node scripts/build-backgrounds.mjs && node scripts/build-styles.mjs",

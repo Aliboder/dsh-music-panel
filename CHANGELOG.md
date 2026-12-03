@@ -2,6 +2,10 @@
 
 ## 未发布
 
+### 其他
+
+- 新增 `scripts/verify-release.mjs` 与 `verify:release`：发布后轮询 registry（带缓存穿透）并校验 dist-tag、license 与 tarball，CI publish 工作流最后一步也执行；发布手册补充 Trusted Publishing 与 npm 异步传播的说明。
+
 ## 0.50.3 — 2026-12-03
 
 ### 新特性

@@ -47,3 +47,8 @@ jobs:
       - name: Publish
         if: steps.check.outputs.exists == 'false'
         run: npm publish --access public
+      - name: Verify registry propagation
+        # npm 的发布在服务端异步处理：publish 成功不等于 registry 立刻可读，
+        # 这里用带缓存穿透的轮询确认版本、dist-tags 与 tarball 都到位。
+        if: steps.check.outputs.exists == 'false'
+        run: node scripts/verify-release.mjs --timeout 900
