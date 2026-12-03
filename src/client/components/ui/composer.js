@@ -287,6 +287,10 @@ function ComposerLyrics() {
     'div',
     { className: 'mp-composer-lyrics' },
     h('span', { className: 'mp-composer-lyric-icon' }, icon('note', 12)),
+    // 正在播放时在音符与歌词之间给一条小波形（暂停时静止）。
+    h('span', { className: 'mp-composer-eq' + (snap.playing === true ? '' : ' is-paused'), 'aria-hidden': 'true' },
+      h('i'), h('i'), h('i'), h('i'),
+    ),
     h(ComposerLyricText, {
       line: line,
       index: index,
