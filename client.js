@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "37ae7008e82f"
+    var CLIENT_BUILD = "0f218acebf10"
 
     // ── src/client/app/runtime.js
     /**
@@ -212961,9 +212961,16 @@ window.__ModuleLoader__.load({
             return candidate && candidate.key === face.key
           })
         })[0]
-        var queue = section ? (section.items || []).map(p3ExploreFace).filter(function (candidate) { return candidate && candidate.kind === 'song' }).map(function (candidate) { return candidate.song }) : []
-        if (queue.length === 0) queue = [face.song]
-        p3PlayAll(p3OnlineTrackList(queue))
+        // 以本区歌曲为队列，从点中的这首开始（以前一律从队列第 0 首起播，点谁都是第一首）。
+        var songFaces = section
+          ? (section.items || []).map(p3ExploreFace).filter(function (candidate) { return candidate && candidate.kind === 'song' })
+          : [{ key: face.key, song: face.song }]
+        var queue = songFaces.map(function (candidate) { return candidate.song })
+        var at = 0
+        for (var index = 0; index < songFaces.length; index += 1) {
+          if (songFaces[index].key === face.key) { at = index; break }
+        }
+        p3PlayList(p3OnlineTrackList(queue), at)
       }
 
       var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
