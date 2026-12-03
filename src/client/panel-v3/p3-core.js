@@ -152,6 +152,7 @@ function p3PageLabel(page) {
     recent: t('v2.recent'),
     discover: t('p3.discover'),
     explore: t('p3.explore'),
+    daily: t('p3.dailyRecommendations'),
     cloud: t('p3.cloud'),
     podcasts: t('p3.podcasts'),
     album: t('v2.album'),
@@ -170,7 +171,7 @@ function p3ParentLabel(page) {
   if (page === 'playlist') return t('v2.playlist')
   if (page === 'search') return t('page.search')
   if (page === 'favorites' || page === 'playlists' || page === 'stats') return t('v2.sectionCollection')
-  if (page === 'recent' || page === 'discover' || page === 'explore' || page === 'cloud' || page === 'podcasts') return t('v2.sectionOnline')
+  if (page === 'recent' || page === 'discover' || page === 'explore' || page === 'daily' || page === 'cloud' || page === 'podcasts') return t('v2.sectionOnline')
   return t('v2.sectionLibrary')
 }
 

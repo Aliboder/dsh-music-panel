@@ -38,7 +38,7 @@ var p3CollectionNavStore = createStore({
 })
 
 /** Top-descriptor payload kept for the existing detail page components. */
-var p3Collection = createStore({ album: null, artist: null, playlist: null, artistSongs: null })
+var p3Collection = createStore({ album: null, artist: null, playlist: null, artistSongs: null, daily: null })
 
 var p3RouteStore = createStore({
   source: 'local',
@@ -101,6 +101,7 @@ function p3SyncCollectionPayload() {
     // Folia's artist_songs layer (#918): the id is the artist's, the name is
     // 「全部歌曲 · <artist>」, and the tracks page through catalog.getArtistSongs.
     artistSongs: top && top.type === 'artistSongs' ? top : null,
+    daily: top && top.type === 'daily' ? top : null,
   })
 }
 
@@ -237,7 +238,7 @@ function p3ReadStoredNav() {
             origin: saved.collection.origin === 'search' ? 'search' : 'browse',
             stack: saved.collection.stack.filter(function (item) {
               // Folia's artist_songs layer must survive a restart like album/artist/playlist.
-              return item && typeof item.type === 'string' && ['album', 'artist', 'playlist', 'artistSongs'].indexOf(item.type) >= 0
+  return item && typeof item.type === 'string' && ['album', 'artist', 'playlist', 'artistSongs', 'daily'].indexOf(item.type) >= 0
             }),
           }
         : null,

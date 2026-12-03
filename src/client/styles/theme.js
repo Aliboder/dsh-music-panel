@@ -995,6 +995,15 @@ var THEME_CSS = [
   '.mp-set-text{min-width:0;flex:1 1 220px}',
   '.mp-set-label{font-size:13px;line-height:18px;font-weight:500}',
   // 探索页（p3-explore.js）：排版照 Folia 的在线探索页，颜色/圆角只用 DSH token。
+  // 推荐页（Folia 的推荐/电台页）：FM / 每日推荐 / 推荐歌单摆成卡片网格。
+  '.mp-radio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:20px 16px;margin-top:16px}',
+  '.mp-radio-card{display:flex;flex-direction:column;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}',
+  '.mp-radio-cover{position:relative;width:100%;aspect-ratio:1;border-radius:var(--dsw-radius-lg,14px);overflow:hidden;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.06))}',
+  '.mp-radio-cover img{width:100%;height:100%;object-fit:cover;display:block}',
+  '.mp-radio-card:hover .mp-radio-cover{filter:brightness(1.05)}',
+  '.mp-radio-badge{position:absolute;left:8px;top:8px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;line-height:15px;font-weight:600}',
+  '.mp-radio-title{margin-top:8px;font-size:13px;line-height:18px;font-weight:500;color:var(--dsw-alias-label-primary,#f4f4f5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+  '.mp-radio-sub{margin-top:2px;font-size:12px;line-height:16px;color:var(--dsw-alias-label-tertiary,#8a8a93);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
   '.mp-explore-head{display:flex;align-items:center;gap:12px;margin:22px 0 12px}',
   '.mp-explore-title{margin:0;flex:none;font-size:20px;line-height:28px;font-weight:600;color:var(--dsw-alias-label-primary,#f4f4f5)}',
   '.mp-explore-rule{flex:1;height:1px;background:var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',

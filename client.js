@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "ce6bd053135b"
+    var CLIENT_BUILD = "30084578dab3"
 
     // ── src/client/app/runtime.js
     /**
@@ -9767,6 +9767,12 @@ window.__ModuleLoader__.load({
       'p3.scrollLeft': '向左滚动',
       'p3.scrollRight': '向右滚动',
       'p3.play': '播放',
+      'p3.dailyRecommendations': '每日推荐',
+      'p3.dailyBadge': '每日',
+      'p3.dailyEmpty': '还没有每日推荐',
+      'p3.dailyEmptyHint': '重新登录或稍后刷新再试。',
+      'p3.fmCardHint': '为你自动连播',
+      'p3.partialHint': '部分内容这次没读到，可以刷新重试。',
       'p3.exploreRecent': '最近播放',
       'p3.exploreAgain': '再听一次',
       'p3.exploreEmpty': '暂时没有推荐内容',
@@ -11101,6 +11107,12 @@ window.__ModuleLoader__.load({
       'p3.scrollLeft': 'Scroll left',
       'p3.scrollRight': 'Scroll right',
       'p3.play': 'Play',
+      'p3.dailyRecommendations': 'Daily recommendations',
+      'p3.dailyBadge': 'Daily',
+      'p3.dailyEmpty': 'No daily recommendations yet',
+      'p3.dailyEmptyHint': 'Sign in again or refresh later.',
+      'p3.fmCardHint': 'Endless radio for you',
+      'p3.partialHint': 'Some sections failed; refresh to try again.',
       'p3.exploreRecent': 'Recently played',
       'p3.exploreAgain': 'Play again',
       'p3.exploreEmpty': 'Nothing to explore yet',
@@ -199950,6 +199962,15 @@ window.__ModuleLoader__.load({
       '.mp-set-text{min-width:0;flex:1 1 220px}',
       '.mp-set-label{font-size:13px;line-height:18px;font-weight:500}',
       // 探索页（p3-explore.js）：排版照 Folia 的在线探索页，颜色/圆角只用 DSH token。
+      // 推荐页（Folia 的推荐/电台页）：FM / 每日推荐 / 推荐歌单摆成卡片网格。
+      '.mp-radio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:20px 16px;margin-top:16px}',
+      '.mp-radio-card{display:flex;flex-direction:column;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}',
+      '.mp-radio-cover{position:relative;width:100%;aspect-ratio:1;border-radius:var(--dsw-radius-lg,14px);overflow:hidden;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.06))}',
+      '.mp-radio-cover img{width:100%;height:100%;object-fit:cover;display:block}',
+      '.mp-radio-card:hover .mp-radio-cover{filter:brightness(1.05)}',
+      '.mp-radio-badge{position:absolute;left:8px;top:8px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;line-height:15px;font-weight:600}',
+      '.mp-radio-title{margin-top:8px;font-size:13px;line-height:18px;font-weight:500;color:var(--dsw-alias-label-primary,#f4f4f5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mp-radio-sub{margin-top:2px;font-size:12px;line-height:16px;color:var(--dsw-alias-label-tertiary,#8a8a93);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.mp-explore-head{display:flex;align-items:center;gap:12px;margin:22px 0 12px}',
       '.mp-explore-title{margin:0;flex:none;font-size:20px;line-height:28px;font-weight:600;color:var(--dsw-alias-label-primary,#f4f4f5)}',
       '.mp-explore-rule{flex:1;height:1px;background:var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',
@@ -210858,7 +210879,7 @@ window.__ModuleLoader__.load({
     })
 
     /** Top-descriptor payload kept for the existing detail page components. */
-    var p3Collection = createStore({ album: null, artist: null, playlist: null, artistSongs: null })
+    var p3Collection = createStore({ album: null, artist: null, playlist: null, artistSongs: null, daily: null })
 
     var p3RouteStore = createStore({
       source: 'local',
@@ -210921,6 +210942,7 @@ window.__ModuleLoader__.load({
         // Folia's artist_songs layer (#918): the id is the artist's, the name is
         // 「全部歌曲 · <artist>」, and the tracks page through catalog.getArtistSongs.
         artistSongs: top && top.type === 'artistSongs' ? top : null,
+        daily: top && top.type === 'daily' ? top : null,
       })
     }
 
@@ -211057,7 +211079,7 @@ window.__ModuleLoader__.load({
                 origin: saved.collection.origin === 'search' ? 'search' : 'browse',
                 stack: saved.collection.stack.filter(function (item) {
                   // Folia's artist_songs layer must survive a restart like album/artist/playlist.
-                  return item && typeof item.type === 'string' && ['album', 'artist', 'playlist', 'artistSongs'].indexOf(item.type) >= 0
+      return item && typeof item.type === 'string' && ['album', 'artist', 'playlist', 'artistSongs', 'daily'].indexOf(item.type) >= 0
                 }),
               }
             : null,
@@ -211459,6 +211481,7 @@ window.__ModuleLoader__.load({
         recent: t('v2.recent'),
         discover: t('p3.discover'),
         explore: t('p3.explore'),
+        daily: t('p3.dailyRecommendations'),
         cloud: t('p3.cloud'),
         podcasts: t('p3.podcasts'),
         album: t('v2.album'),
@@ -211477,7 +211500,7 @@ window.__ModuleLoader__.load({
       if (page === 'playlist') return t('v2.playlist')
       if (page === 'search') return t('page.search')
       if (page === 'favorites' || page === 'playlists' || page === 'stats') return t('v2.sectionCollection')
-      if (page === 'recent' || page === 'discover' || page === 'explore' || page === 'cloud' || page === 'podcasts') return t('v2.sectionOnline')
+      if (page === 'recent' || page === 'discover' || page === 'explore' || page === 'daily' || page === 'cloud' || page === 'podcasts') return t('v2.sectionOnline')
       return t('v2.sectionLibrary')
     }
 
@@ -213496,33 +213519,55 @@ window.__ModuleLoader__.load({
 
     var P3_ONLINE_SONG_PAGE = 100
 
+    /**
+     * 推荐页（在线音源的「推荐」）：对齐 Folia 的推荐（电台）页——
+     * 私人 FM、每日推荐、推荐歌单/猜你喜欢都摆成卡片，点卡进各自的页或直接起播。
+     */
+    function p3RadioCardOfCollection(collection, source) {
+      var type = collection && collection.type === 'album' ? 'album' : collection && collection.type === 'radio' ? 'radio' : 'playlist'
+      return {
+        key: 'collection:' + String((collection && collection.source) || source) + ':' + String((collection && collection.id) || ''),
+        kind: collection && collection.personalFm ? 'radio' : type,
+        name: String((collection && collection.name) || ''),
+        sub: String((collection && (collection.description || collection.creator)) || (Number(collection && collection.trackCount) > 0 ? collection.trackCount + ' ' + t('p3.unitSong') : '')),
+        cover: String((collection && collection.cover) || ''),
+        collection: collection,
+      }
+    }
+
     function P3DiscoverPage(props) {
       var source = props.route.source
-      var [state, setState] = useState({ phase: 'loading', songs: [], playlists: [], error: '' })
-      var [reload, setReload] = useState(0)
-      var [fmBusy, setFmBusy] = useState(false)
+      var statePair = useState({ phase: 'loading', personalFm: [], songs: [], playlists: [], partial: false, error: '' })
+      var state = statePair[0]
+      var setState = statePair[1]
+      var reloadPair = useState(0)
+      var setReload = reloadPair[1]
+      var fmPair = useState(false)
+      var fmBusy = fmPair[0]
+      var setFmBusy = fmPair[1]
 
       useEffect(function () {
         var cancelled = false
-        setState({ phase: 'loading', songs: [], playlists: [], error: '' })
+        setState({ phase: 'loading', personalFm: [], songs: [], playlists: [], partial: false, error: '' })
         getJson(API + 'online/discover?provider=' + encodeURIComponent(source))
           .then(function (body) {
             if (cancelled) return
             setState({
               phase: 'ready',
-              songs: Array.isArray(body.songs) ? body.songs : [],
-              playlists: Array.isArray(body.playlists) ? body.playlists : [],
+              personalFm: Array.isArray(body && body.personalFm) ? body.personalFm : [],
+              songs: Array.isArray(body && body.songs) ? body.songs : [],
+              playlists: Array.isArray(body && body.playlists) ? body.playlists : [],
+              partial: body && body.partial === true,
               error: '',
             })
           })
           .catch(function (error) {
             if (cancelled) return
-            setState({ phase: 'error', songs: [], playlists: [], error: errorText(error) })
+            setState({ phase: 'error', personalFm: [], songs: [], playlists: [], partial: false, error: errorText(error) })
           })
         return function () { cancelled = true }
       }, [source, reload])
 
-      // 电台卡（QQ 猜你喜欢）带 personalFm：点是开播这个电台，不是打开歌单。
       function startFm(launch) {
         if (fmBusy) return
         setFmBusy(true)
@@ -213534,7 +213579,7 @@ window.__ModuleLoader__.load({
         }
         getJson(API + 'online/personal-fm?provider=' + encodeURIComponent(source) + query)
           .then(function (body) {
-            var tracks = p3OnlineTrackList(Array.isArray(body.songs) ? body.songs : [])
+            var tracks = p3OnlineTrackList(Array.isArray(body && body.songs) ? body.songs : [])
             if (tracks.length === 0) {
               showToast(t('p3.fmEmpty'))
               return
@@ -213545,71 +213590,124 @@ window.__ModuleLoader__.load({
           .finally(function () { setFmBusy(false) })
       }
 
-      var items = p3OnlineTrackList(state.songs)
-      var playlistItems = state.playlists.map(function (playlist) {
-        var radio = Boolean(playlist && playlist.personalFm && typeof playlist.personalFm === 'object')
-        return {
-          id: playlist.id,
-          name: playlist.name || '',
-          subtitle: radio
-            ? (playlist.description || t('p3.radio'))
-            : (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
-          coverSrc: p3OnlineCover(playlist, source, 'playlist'),
-          playlist: playlist,
-        }
-      })
-      var actions = h('div', { className: 'mpv3-more' },
-        h(Button, { variant: 'ghost', disabled: fmBusy, onClick: startFm }, fmBusy ? t('p3.loadingMore') : t('p3.personalFm')),
-        h(Button, { variant: 'ghost', onClick: function () { setReload(reload + 1) } }, t('page.refresh')),
-      )
-      var playlistsBlock = playlistItems.length > 0 ? h('div', { className: 'mpv3-discover-playlists' },
-        h(P3Grid, {
-          items: playlistItems,
-          onOpen: function (item) {
-            if (item.playlist && item.playlist.personalFm) {
-              startFm(item.playlist.personalFm)
-              return
-            }
-            p3OpenPlaylist(item.playlist, source)
-          },
-        }),
-      ) : null
-      var header = h('div', null,
-        h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }),
-        actions,
-        playlistsBlock,
-      )
+      function openDaily() {
+        var tracks = p3OnlineTrackList(state.songs)
+        if (tracks.length === 0) return
+        p3PushCollection({
+          type: 'daily',
+          source: 'online',
+          provider: source,
+          id: 'daily',
+          name: t('p3.dailyRecommendations'),
+          cover: String((state.songs[0] && state.songs[0].coverUrl) || ''),
+          songs: tracks,
+        })
+      }
 
+      function openCollection(collection) {
+        if (!collection) return
+        if (collection.personalFm) {
+          startFm(collection.personalFm)
+          return
+        }
+        if (collection.type === 'album') {
+          p3PushCollection(p3OnlineAlbumDescriptor(source, {
+            onlineProvider: source,
+            albumId: String(collection.id || ''),
+            album: String(collection.name || ''),
+            coverUrl: String(collection.cover || ''),
+          }))
+          return
+        }
+        p3OpenPlaylist(collection, source)
+      }
+
+      var cards = []
+      if (state.phase === 'ready') {
+        // 私人 FM 卡：Folia 的 radio feed 里 FM 只取封面；没有 FM 歌时也保留入口（点开才知道空）。
+        if (p3SourceCaps(source).recommendations === true) {
+          cards.push({
+            key: 'fm',
+            kind: 'fm',
+            name: t('p3.personalFm'),
+            sub: t('p3.fmCardHint'),
+            cover: String((state.personalFm[0] && state.personalFm[0].coverUrl) || ''),
+          })
+        }
+        if (state.songs.length > 0) {
+          cards.push({
+            key: 'daily',
+            kind: 'daily',
+            name: t('p3.dailyRecommendations'),
+            sub: state.songs.length + ' ' + t('p3.unitSong'),
+            cover: String((state.songs[0] && state.songs[0].coverUrl) || ''),
+          })
+        }
+        state.playlists.forEach(function (collection) { cards.push(p3RadioCardOfCollection(collection, source)) })
+      }
+      var grid = h('div', { className: 'mp-radio-grid' }, cards.map(function (card) {
+        return h('button', {
+          key: card.key,
+          type: 'button',
+          className: 'mp-radio-card',
+          onClick: function () {
+            if (card.kind === 'fm') { startFm(); return }
+            if (card.kind === 'daily') { openDaily(); return }
+            openCollection(card.collection)
+          },
+          title: card.name,
+        },
+          h('div', { className: 'mp-radio-cover' },
+            card.cover ? h('img', { src: p3OnlineCover({ coverUrl: card.cover, id: card.key }, source, 'playlist'), alt: '', loading: 'lazy', decoding: 'async' }) : null,
+            card.kind === 'fm' ? h('span', { className: 'mp-radio-badge' }, 'FM') : null,
+            card.kind === 'daily' ? h('span', { className: 'mp-radio-badge' }, t('p3.dailyBadge')) : null,
+          ),
+          h('div', { className: 'mp-radio-title' }, card.name),
+          card.sub ? h('div', { className: 'mp-radio-sub' }, card.sub) : null,
+        )
+      }))
+      var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
+      var actions = h('div', { className: 'mpv3-more' },
+        h(Button, { variant: 'ghost', disabled: fmBusy, onClick: function () { startFm() } }, fmBusy ? t('p3.loadingMore') : t('p3.personalFm')),
+        h(Button, { variant: 'ghost', onClick: function () { setReload(function (value) { return value + 1 }) } }, t('page.refresh')),
+      )
       if (state.phase === 'loading') {
         return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
-          h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }),
+          head,
           h(P3Skeleton, { count: 8 }),
         ))
       }
       if (state.phase === 'error') {
         return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-          p3FailureEmpty({ source: source, error: state.error, retry: function () { setReload(reload + 1) } }),
+          p3FailureEmpty({ source: source, error: state.error, retry: function () { setReload(function (value) { return value + 1 }) } }),
         )
       }
-      if (items.length === 0 && playlistItems.length === 0) {
+      if (cards.length === 0) {
         return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
           h(P3Empty, { icon: 'music', title: t('p3.discoverEmpty'), hint: t('p3.discoverEmptyHint') }),
         )
       }
-      if (items.length === 0) {
-        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-          actions,
-          playlistsBlock,
-        )
-      }
+      return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner' },
+        head,
+        actions,
+        state.partial ? h('div', { className: 'mp-set-desc' }, t('p3.partialHint')) : null,
+        grid,
+      ))
+    }
+
+    /** 每日推荐页：卡片里点开，歌曲列表来自打开时带过来的那份 FM/日推数据。 */
+    function P3DailyPage(props) {
+      var collection = p3Collection.get().daily
+      var songs = collection && Array.isArray(collection.songs) ? collection.songs : []
       return h(P3List, {
-        items: items,
-        header: header,
+        items: songs,
+        header: h(P3PageHead, { title: t('p3.dailyRecommendations'), count: songs.length + ' ' + t('p3.unitSong') }),
         currentPath: props.currentPath,
         playing: props.playing,
         favoriteSet: props.favoriteSet,
         selectedSet: {},
-        resetKey: 'online-discover:' + source + ':' + reload,
+        resetKey: 'daily:' + props.route.source + ':' + songs.length,
+        empty: h(P3Empty, { icon: 'music', title: t('p3.dailyEmpty'), hint: t('p3.dailyEmptyHint') }),
       })
     }
 
@@ -214387,6 +214485,7 @@ window.__ModuleLoader__.load({
       if (route.page === 'recent') return h(P3RecentPage, props)
         if (route.page === 'discover') return h(P3DiscoverPage, props)
         if (route.page === 'explore') return h(P3ExplorePage, props)
+        if (route.page === 'daily') return h(P3DailyPage, props)
       if (route.page === 'cloud') return h(P3CloudPage, props)
       if (route.page === 'podcasts') return h(P3PodcastPage, props)
       if (route.page === 'album') return h(P3AlbumPage, props)

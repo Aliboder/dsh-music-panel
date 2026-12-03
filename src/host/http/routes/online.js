@@ -1835,11 +1835,25 @@ export function createOnlineRoutes(deps) {
           const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
           const caps = omni.capabilities(provider)
           if (caps.recommendations !== true) return sendJson(res, 200, { ok: true, provider, songs: [], playlists: [] })
-          const [songs, playlists] = await Promise.all([
-            omni.dailySongs(provider, { cookie, session }).catch(() => []),
-            omni.recommendedCollections(provider, { cookie, session }, 30).catch(() => []),
+          // Folia 的 getHomeFeed：FM / 每日推荐 / 推荐歌单三块各自成败，一块失败只让那一块为空，
+          // 结果标 partial；三块都失败才算整次失败。
+          const settled = await Promise.allSettled([
+            omni.personalFm(provider, { cookie, session }, {}),
+            omni.dailySongs(provider, { cookie, session }),
+            omni.recommendedCollections(provider, { cookie, session }, 30),
           ])
-          return sendJson(res, 200, { ok: true, provider, songs, playlists })
+          const failures = settled.filter((result) => result.status === 'rejected')
+          if (failures.length === settled.length) throw failures[0].reason
+          const valueOf = (result) => (result.status === 'fulfilled' ? result.value : [])
+          const [personalFm, songs, playlists] = settled.map(valueOf)
+          return sendJson(res, 200, {
+            ok: true,
+            provider,
+            personalFm,
+            songs,
+            playlists,
+            ...(failures.length > 0 ? { partial: true } : {}),
+          })
         } catch (error) {
           return fail(res, 502, 'DISCOVER_FAILED', error instanceof Error ? error.message : '推荐获取失败')
         }
