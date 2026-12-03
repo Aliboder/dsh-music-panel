@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "da86edee0d96"
+    var CLIENT_BUILD = "464c456b99e2"
 
     // ── src/client/app/runtime.js
     /**
@@ -9781,6 +9781,8 @@ window.__ModuleLoader__.load({
       'online.dislikeDone': '已标记不喜欢',
       'p3.fmModes': 'FM 模式',
       'p3.fmModesEmpty': '这个平台没有可选的 FM 模式',
+      'p3.viewAllAlbums': '查看全部',
+      'p3.searchAlbumsTitle': '搜索专辑 · {q}',
       'p3.userAlbums': '收藏专辑',
       'p3.noUserAlbums': '还没有收藏的专辑',
       'p3.noUserAlbumsHint': '在平台上收藏专辑后会出现在这里。',
@@ -11138,6 +11140,8 @@ window.__ModuleLoader__.load({
       'online.dislikeDone': 'Marked as not liked',
       'p3.fmModes': 'FM modes',
       'p3.fmModesEmpty': 'No FM modes for this platform',
+      'p3.viewAllAlbums': 'View all',
+      'p3.searchAlbumsTitle': 'Albums for “{q}”',
       'p3.userAlbums': 'Saved albums',
       'p3.noUserAlbums': 'No saved albums',
       'p3.noUserAlbumsHint': 'Albums you save on the platform show up here.',
@@ -200000,6 +200004,8 @@ window.__ModuleLoader__.load({
       '.mp-set-label{font-size:13px;line-height:18px;font-weight:500}',
       // 探索页（p3-explore.js）：排版照 Folia 的在线探索页，颜色/圆角只用 DSH token。
       // 推荐页（Folia 的推荐/电台页）：FM / 每日推荐 / 推荐歌单摆成卡片网格。
+      '.mpv3-hcard-all .mpv3-card-cover{display:grid;place-items:center;color:var(--dsw-alias-label-tertiary,#8a8a93);background:transparent;border:1px dashed var(--dsw-alias-border-l2,rgba(255,255,255,.18));box-shadow:none}',
+      '.mpv3-hcard-all .mpv3-card-title{color:var(--dsw-alias-label-secondary,#b4b4bb)}',
       '.mpv3-head-bar{display:flex;align-items:center;justify-content:space-between;gap:16px}',
       '.mpv3-head-bar > :first-child{flex:1;min-width:0}',
       '.mpv3-head-bar > .mpv3-more{flex:none;padding:0;justify-content:flex-end;align-items:center;gap:8px}',
@@ -214822,7 +214828,10 @@ window.__ModuleLoader__.load({
       var source = route.source
       var local = source === 'local'
       var canAlbums = local || p3SearchKinds(source).indexOf('album') >= 0
-      var [albumState, setAlbumState] = useState({ phase: canAlbums ? 'idle' : 'disabled', items: [], total: 0 })
+      var [albumState, setAlbumState] = useState({ phase: canAlbums ? 'idle' : 'disabled', items: [], total: 0, page: 1 })
+      // 「查看全部」：把专辑结果换成网格页（仍在本页内切换），大结果集不用在一行里横向翻。
+      var [albumView, setAlbumView] = useState(false)
+      var [albumMore, setAlbumMore] = useState({ loading: false, error: '' })
 
       useEffect(function () {
         if (local) return undefined
@@ -214854,7 +214863,7 @@ window.__ModuleLoader__.load({
             .then(function (body) {
               if (cancelled) return
               var items = Array.isArray(body.collections) ? body.collections : []
-              setAlbumState({ phase: 'ready', items: items, total: Number(body.total) || items.length })
+              setAlbumState({ phase: 'ready', items: items, total: Number(body.total) || items.length, page: 1 })
             })
             .catch(function () {
               if (cancelled) return
@@ -214939,34 +214948,96 @@ window.__ModuleLoader__.load({
         ),
       ) : null
 
+      function albumFace(album) {
+        return {
+          key: local ? String(album.key || '') : String(album.id || album.name || ''),
+          name: String(album.name || ''),
+          subtitle: String(local ? album.artist : (album.artist || album.creator || '')),
+          coverSrc: local ? (album.coverTrack ? trackCoverSrc(album.coverTrack) : '') : p3OnlineCover(album, source, 'album'),
+          album: album,
+        }
+      }
+
+      function openAlbum(album) {
+        if (local) p3PushCollection(p3LocalAlbumDescriptor(album))
+        else p3PushCollection(p3OnlineAlbumDescriptor(source, album))
+      }
+
+      // 专辑结果的下一页：只在「查看全部」的网格里用，按 id 去重，总数以上游的 total 为准。
+      function loadMoreAlbums() {
+        if (albumMore.loading || albumState.phase !== 'ready') return
+        if (albumState.items.length >= albumState.total) return
+        var nextPage = (Number(albumState.page) || 1) + 1
+        setAlbumMore({ loading: true, error: '' })
+        getJson(API + 'online/search?provider=' + encodeURIComponent(source) + '&kind=album&q=' + encodeURIComponent(query) + '&page=' + nextPage)
+          .then(function (body) {
+            var incoming = Array.isArray(body.collections) ? body.collections : []
+            setAlbumState(function (current) {
+              var seen = {}
+              var merged = current.items.slice()
+              merged.forEach(function (item) { var key = String(item.id || item.key || ''); if (key !== '') seen[key] = true })
+              incoming.forEach(function (item) {
+                var key = String(item.id || item.key || '')
+                if (key !== '' && seen[key] === true) return
+                if (key !== '') seen[key] = true
+                merged.push(item)
+              })
+              return Object.assign({}, current, { items: merged, total: Math.max(Number(body.total) || current.total, merged.length), page: nextPage })
+            })
+            setAlbumMore({ loading: false, error: '' })
+          })
+          .catch(function (error) { setAlbumMore({ loading: false, error: errorText(error) }) })
+      }
+
       var albumRow = canAlbums && albums.length > 0 ? h('div', { className: 'mpv3-hrow' },
         albums.map(function (album) {
-          var name = local ? album.name : album.name
-          var subtitle = local ? album.artist : (album.artist || album.creator || '')
-          var cover = local
-            ? (album.coverTrack ? trackCoverSrc(album.coverTrack) : '')
-            : p3OnlineCover(album, source, 'album')
+          var face = albumFace(album)
           return h('button', {
-            key: local ? album.key : album.id,
+            key: face.key,
             type: 'button',
             className: 'mpv3-card mpv3-hcard',
-            onClick: function () {
-              if (local) p3PushCollection(p3LocalAlbumDescriptor(album))
-              else p3PushCollection(p3OnlineAlbumDescriptor(source, album))
-            },
+            onClick: function () { openAlbum(album) },
           },
             h('span', { className: 'mpv3-card-cover' },
-              cover ? h('img', { src: cover, alt: '' }) : h('span', { className: 'mpv3-hcard-fallback' }, icon('disc', 22)),
+              face.coverSrc ? h('img', { src: face.coverSrc, alt: '' }) : h('span', { className: 'mpv3-hcard-fallback' }, icon('disc', 22)),
             ),
-            h('span', { className: 'mpv3-card-title' }, name),
-            h('span', { className: 'mpv3-card-sub' }, subtitle),
+            h('span', { className: 'mpv3-card-title' }, face.name),
+            h('span', { className: 'mpv3-card-sub' }, face.subtitle),
           )
         }),
+        canAlbums && !local ? h('button', {
+          key: 'view-all-albums',
+          type: 'button',
+          className: 'mpv3-card mpv3-hcard mpv3-hcard-all',
+          onClick: function () { setAlbumView(true) },
+        },
+          h('span', { className: 'mpv3-card-cover mpv3-cover-all' }, icon('right', 22)),
+          h('span', { className: 'mpv3-card-title' }, t('p3.viewAllAlbums')),
+          h('span', { className: 'mpv3-card-sub' }, (Number(albumState.total) || albums.length) + ' ' + t('p3.unitAlbum')),
+        ) : null,
       ) : null
 
       var songRows = tracks.map(function (track, index) {
         return h(P3Row, { key: track.path, track: track, index: index, list: tracks, currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selected: false, tabIndex: -1 })
       })
+
+      // 「查看全部专辑」：本页内切到网格视图（返回按钮回到歌曲结果）。
+      if (albumView && canAlbums && albums.length > 0) {
+        var gridFaces = albums.map(albumFace)
+        var gridTotal = Math.max(Number(albumState.total) || 0, albums.length)
+        return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
+          h('div', { className: 'mpv3-head-bar' },
+            h(P3PageHead, { title: t('p3.searchAlbumsTitle', { q: query }), count: gridTotal + ' ' + t('p3.unitAlbum') }),
+            h(Button, { variant: 'ghost', onClick: function () { setAlbumView(false) } }, t('page.back')),
+          ),
+          h(P3Grid, { items: gridFaces, onOpen: function (item) { openAlbum(item.album) } }),
+          albums.length < gridTotal ? h('div', { className: 'mpv3-more' },
+            h(Button, { variant: 'ghost', disabled: albumMore.loading === true, onClick: loadMoreAlbums },
+              albumMore.loading === true ? t('p3.loadingMore') : t('p3.loadMore')),
+          ) : null,
+          albumMore.error ? h('div', { className: 'mp-set-desc' }, albumMore.error) : null,
+        ))
+      }
 
       return h('div', { className: 'mpv3-scroll' },
         h('div', { className: 'mpv3-scroll-inner is-static' },
@@ -214976,7 +215047,13 @@ window.__ModuleLoader__.load({
             artistRow,
           ) : null,
           albumRow ? h('div', { className: 'mpv3-section' },
-            h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.albums')), h('span', null, albums.length)),
+            h('div', { className: 'mpv3-section-head' },
+              h('strong', null, t('v2.albums')),
+              h('span', null, String(Number(albumState.total) || albums.length)),
+              canAlbums && !local ? h('span', { style: { marginLeft: 'auto' } },
+                h(Button, { variant: 'ghost', size: 'sm', onClick: function () { setAlbumView(true) } }, t('p3.viewAllAlbums')),
+              ) : null,
+            ),
             albumRow,
           ) : null,
           tracks.length > 0 ? h('div', { className: 'mpv3-section' },
