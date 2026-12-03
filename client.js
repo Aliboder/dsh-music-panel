@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "4aebb060400f"
+    var CLIENT_BUILD = "11044a95331c"
 
     // ── src/client/app/runtime.js
     /**
@@ -214412,27 +214412,33 @@ window.__ModuleLoader__.load({
           .catch(function (error) { showToast(errorText(error)) })
       }
       // 大歌单：列表按 100 条一页加载，但「播放全部/随机播放」要整张歌单。
-      // 先把剩余分页读完再起播，否则队列只会停在第一页（240 首的歌单只播 100 首）。
+      // Folia 的队列是「集合 + 懒加载页」；本插件播放器是固定数组，所以这里按 Folia 的页语义
+      // 一次拿一大页（上游按自己的上限返回：网易云最多 1000、酷狗 100），按歌 id 去重，
+      // 直到拿满歌单元数据里的总数或上游说没有了。不再依赖列表分页的 hasMore。
       function playWholePlaylist(shuffle) {
         if (playAllBusy) return
         if (!collection || !collection.id) return
-        if (props.online.playlistHasMore !== true) {
-          if (shuffle) p3ShuffleAll(items)
-          else p3PlayAll(items)
-          return
-        }
-        setPlayAllBusy(true)
         var provider = props.route.source
-        var songs = (props.online.playlistSongs || []).slice()
+        var total = Number(props.online.playlistTrackCount) || items.length
+        var songs = []
         var seen = {}
-        songs.forEach(function (song) {
-          var key = onlineSongKey(song, provider)
-          if (key !== '') seen[key] = true
-        })
-        var offset = Number(props.online.playlistNextOffset) || songs.length
+        var offset = 0
         var rounds = 0
+        setPlayAllBusy(true)
+        function add(list) {
+          var added = 0
+          ;(list || []).forEach(function (song) {
+            var key = onlineSongKey(song, provider)
+            if (key !== '' && seen[key] === true) return
+            if (key !== '') seen[key] = true
+            songs.push(song)
+            added += 1
+          })
+          return added
+        }
         function finish() {
           setPlayAllBusy(false)
+          if (songs.length === 0) songs = (props.online.playlistSongs || []).slice()
           var tracks = p3OnlineTrackList(songs)
           if (tracks.length === 0) return
           if (shuffle) p3ShuffleAll(tracks)
@@ -214440,20 +214446,13 @@ window.__ModuleLoader__.load({
         }
         function pull() {
           rounds += 1
-          if (rounds > 100) { finish(); return }
-          fetchPlaylistPage(provider, collection.id, offset, false)
-            .then(function (page) {
-              var added = 0
-              ;(page.songs || []).forEach(function (song) {
-                var key = onlineSongKey(song, provider)
-                if (key !== '' && seen[key] === true) return
-                if (key !== '') seen[key] = true
-                songs.push(song)
-                added += 1
-              })
-              var nextOffset = Number(page.nextOffset) || offset + added
-              // 页码没有前进（上游重复同一页）就停，别死循环。
-              if (page.hasMore === true && nextOffset > offset) {
+          if (rounds > 20) { finish(); return }
+          getJson(API + 'online/playlist-songs?provider=' + encodeURIComponent(provider) + '&id=' + encodeURIComponent(String(collection.id)) + '&limit=1000&offset=' + offset)
+            .then(function (body) {
+              var added = add(body && body.songs)
+              var nextOffset = Number(body && body.nextOffset) || offset + added
+              var more = (body && body.hasMore === true) || (songs.length < total && added > 0)
+              if (more && added > 0 && nextOffset > offset) {
                 offset = nextOffset
                 pull()
                 return
