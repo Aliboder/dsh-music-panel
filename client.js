@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "b55bd93181e8"
+    var CLIENT_BUILD = "5ad640397dcd"
 
     // ── src/client/app/runtime.js
     /**
@@ -9767,6 +9767,11 @@ window.__ModuleLoader__.load({
       'p3.scrollLeft': '向左滚动',
       'p3.scrollRight': '向右滚动',
       'p3.play': '播放',
+      'p3.dailyStyle': '风格推荐',
+      'p3.dailyStyleClose': '收起风格',
+      'p3.dailyStyleSave': '保存并刷新',
+      'p3.dailyStyleEmpty': '这个平台没有可选的日推风格',
+      'p3.dailyStyleSaved': '已更新每日风格',
       'p3.fmModes': 'FM 模式',
       'p3.fmModesEmpty': '这个平台没有可选的 FM 模式',
       'p3.userAlbums': '收藏专辑',
@@ -11112,6 +11117,11 @@ window.__ModuleLoader__.load({
       'p3.scrollLeft': 'Scroll left',
       'p3.scrollRight': 'Scroll right',
       'p3.play': 'Play',
+      'p3.dailyStyle': 'Daily styles',
+      'p3.dailyStyleClose': 'Hide styles',
+      'p3.dailyStyleSave': 'Save and refresh',
+      'p3.dailyStyleEmpty': 'No daily styles for this platform',
+      'p3.dailyStyleSaved': 'Daily style updated',
       'p3.fmModes': 'FM modes',
       'p3.fmModesEmpty': 'No FM modes for this platform',
       'p3.userAlbums': 'Saved albums',
@@ -199978,6 +199988,16 @@ window.__ModuleLoader__.load({
       '.mp-fm-menu-item{display:block;width:100%;padding:7px 10px;border:0;border-radius:var(--dsw-radius-sm,8px);background:transparent;color:var(--dsw-alias-label-primary,#f4f4f5);font-size:13px;line-height:18px;text-align:left;cursor:pointer}',
       '.mp-fm-menu-item:hover{background:var(--dsw-alias-bg-layer-4,rgba(255,255,255,.08))}',
       '.mp-fm-menu-empty{padding:7px 10px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
+      '.mp-daily-bar{display:flex;align-items:center;gap:8px;margin:0 0 12px}',
+      '.mp-style-panel{margin:0 0 16px;padding:14px;border-radius:var(--dsw-radius-lg,14px);background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04))}',
+      '.mp-style-group{margin-bottom:12px}',
+      '.mp-style-group:last-of-type{margin-bottom:6px}',
+      '.mp-style-group-name{margin-bottom:6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
+      '.mp-style-tags{display:flex;flex-wrap:wrap;gap:8px}',
+      '.mp-style-tag{padding:4px 10px;border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.1));border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary,#b4b4bb);font-size:12px;line-height:18px;cursor:pointer}',
+      '.mp-style-tag:hover{border-color:var(--dsw-alias-border-l2,rgba(255,255,255,.18))}',
+      '.mp-style-tag.is-on{border-color:transparent;background:var(--dsw-alias-bg-layer-4,rgba(255,255,255,.12));color:var(--dsw-alias-label-primary,#f4f4f5)}',
+      '.mp-style-actions{display:flex;justify-content:flex-end;margin-top:6px}',
       '.mp-radio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:20px 16px;margin-top:16px}',
       '.mp-radio-card{display:flex;flex-direction:column;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}',
       '.mp-radio-cover{position:relative;width:100%;aspect-ratio:1;border-radius:var(--dsw-radius-lg,14px);overflow:hidden;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.06))}',
@@ -213857,11 +213877,111 @@ window.__ModuleLoader__.load({
 
     /** 每日推荐页：卡片里点开，歌曲列表来自打开时带过来的那份 FM/日推数据。 */
     function P3DailyPage(props) {
+      var source = props.route.source
+      var caps = p3SourceCaps(source)
       var collection = p3Collection.get().daily
       var songs = collection && Array.isArray(collection.songs) ? collection.songs : []
+      var supportsStyle = caps.dailyStyleRecommendations === true
+      var stylePair = useState({ open: false, groups: [], selection: null, busy: false })
+      var style = stylePair[0]
+      var setStyle = stylePair[1]
+
+      function closeStyle() {
+        setStyle({ open: false, groups: [], selection: null, busy: false })
+      }
+
+      function openStyle() {
+        setStyle({ open: true, groups: [], selection: null, busy: true })
+        getJson(API + 'online/daily-style?provider=' + encodeURIComponent(source))
+          .then(function (body) {
+            setStyle({
+              open: true,
+              groups: Array.isArray(body && body.groups) ? body.groups : [],
+              selection: body && body.selection && typeof body.selection === 'object' ? body.selection : null,
+              busy: false,
+            })
+          })
+          .catch(function (error) {
+            closeStyle()
+            showToast(errorText(error))
+          })
+      }
+
+      function toggleTag(group, tag) {
+        var groupId = String(group && group.id || '')
+        var tagId = String(tag && tag.id || '')
+        if (groupId === '' || tagId === '') return
+        var current = style.selection && typeof style.selection === 'object' ? style.selection : null
+        var tagIds = current && String(current.groupId) === groupId && Array.isArray(current.tagIds) ? current.tagIds.slice() : []
+        var at = tagIds.indexOf(tagId)
+        if (at >= 0) tagIds.splice(at, 1)
+        else tagIds.push(tagId)
+        setStyle(Object.assign({}, style, {
+          selection: tagIds.length > 0 ? { groupId: groupId, tagIds: tagIds } : null,
+        }))
+      }
+
+      function saveStyle() {
+        if (!style.selection || style.busy) return
+        setStyle(Object.assign({}, style, { busy: true }))
+        postJson(API + 'online/daily-style', { provider: source, selection: style.selection })
+          .then(function () { return getJson(API + 'online/daily-style?provider=' + encodeURIComponent(source)) })
+          .then(function (body) {
+            var nextSongs = p3OnlineTrackList(Array.isArray(body && body.songs) ? body.songs : [])
+            var current = p3Collection.get().daily
+            if (current && nextSongs.length > 0) {
+              p3Collection.set({ daily: Object.assign({}, current, { songs: nextSongs }) })
+            }
+            closeStyle()
+            showToast(t('p3.dailyStyleSaved'))
+          })
+          .catch(function (error) {
+            setStyle(Object.assign({}, style, { busy: false }))
+            showToast(errorText(error))
+          })
+      }
+
+      var toolbar = supportsStyle
+        ? h('div', null,
+            h('div', { className: 'mp-daily-bar' },
+              h(Button, { variant: 'ghost', onClick: style.open ? closeStyle : openStyle }, style.open ? t('p3.dailyStyleClose') : t('p3.dailyStyle')),
+            ),
+            style.open
+              ? h('div', { className: 'mp-style-panel' },
+                  style.busy && style.groups.length === 0 ? h('div', { className: 'mp-style-group-name' }, t('p3.loadingMore')) : null,
+                  !style.busy && style.groups.length === 0 ? h('div', { className: 'mp-style-group-name' }, t('p3.dailyStyleEmpty')) : null,
+                  style.groups.map(function (group, groupIndex) {
+                    var tags = Array.isArray(group && group.tags) ? group.tags : []
+                    var groupId = String(group && group.id || '')
+                    var name = String(group && (group.name || group.label) || '')
+                    return h('div', { key: groupId || String(groupIndex), className: 'mp-style-group' },
+                      name !== '' ? h('div', { className: 'mp-style-group-name' }, name) : null,
+                      h('div', { className: 'mp-style-tags' }, tags.map(function (tag) {
+                        var tagId = String(tag && tag.id || '')
+                        var on = style.selection !== null && String(style.selection.groupId) === groupId && Array.isArray(style.selection.tagIds) && style.selection.tagIds.indexOf(tagId) >= 0
+                        return h('button', {
+                          key: tagId,
+                          type: 'button',
+                          className: cx('mp-style-tag', on && 'is-on'),
+                          onClick: function () { toggleTag(group, tag) },
+                        }, String(tag && tag.name || tagId))
+                      })),
+                    )
+                  }),
+                  h('div', { className: 'mp-style-actions' },
+                    h(Button, { variant: 'primary', disabled: !style.selection || style.busy === true, onClick: saveStyle }, t('p3.dailyStyleSave')),
+                  ),
+                )
+              : null,
+          )
+        : null
+
       return h(P3List, {
         items: songs,
-        header: h(P3PageHead, { title: t('p3.dailyRecommendations'), count: songs.length + ' ' + t('p3.unitSong') }),
+        header: h('div', null,
+          h(P3PageHead, { title: t('p3.dailyRecommendations'), count: songs.length + ' ' + t('p3.unitSong') }),
+          toolbar,
+        ),
         currentPath: props.currentPath,
         playing: props.playing,
         favoriteSet: props.favoriteSet,

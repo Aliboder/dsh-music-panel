@@ -503,6 +503,7 @@ export function createFoliaSource(options) {
         const groups = await recommendations.getDailyStyleGroups()
         return (Array.isArray(groups) ? groups : []).map((group) => ({
           id: String(group?.id ?? ''),
+          name: textOfValue(texts, group?.name ?? group?.label),
           tags: (Array.isArray(group?.tags) ? group.tags : []).map((tag) => ({
             id: String(tag?.id ?? ''),
             name: textOfValue(texts, tag?.name),
