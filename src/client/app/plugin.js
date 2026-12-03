@@ -393,6 +393,11 @@ function apply(ctx) {
     return startControlDrainer()
   })
 
+  // 探索页的最近播放/再听一次：跟着插件生命周期记录，和面板是否打开无关。
+  ctx.effect(function () {
+    return startRecentPlaysRecorder()
+  })
+
   ctx.effect(function () {
     function onVisibility() {
       if (document.visibilityState === 'hidden') player.flushOnHide()

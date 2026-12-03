@@ -20,12 +20,12 @@ try {
   }
   assert.equal(typeof host.texts.text('name.short'), 'string')
 
-  // 映射层：汽水的能力族里没有 explore 的入口，我们也不声明它。
+  // 汽水也有 explore 能力族，探索页同样接上。
   const source = createFoliaSource({ definition, sourceId: 'qishui', texts: host.texts, qualityLevels: ['standard', 'high', 'lossless'] })
   assert.equal(source.id, 'qishui')
   assert.equal(source.capabilities.search, true)
   assert.equal(source.capabilities.playback, true)
-  assert.equal(source.capabilities.explore, false, 'explore@1 has no place in our UI yet')
+  assert.equal(source.capabilities.explore, true, 'explore@1 powers the 探索 page')
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

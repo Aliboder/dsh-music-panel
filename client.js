@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "868c5020023f"
+    var CLIENT_BUILD = "ce6bd053135b"
 
     // ── src/client/app/runtime.js
     /**
@@ -9761,6 +9761,16 @@ window.__ModuleLoader__.load({
         'eq.fxPunch': '动态压缩',
         'p3.account': '账号',
         'p3.discover': '推荐',
+      'page.refresh': '刷新',
+      'p3.explore': '探索',
+      'p3.more': '更多',
+      'p3.scrollLeft': '向左滚动',
+      'p3.scrollRight': '向右滚动',
+      'p3.play': '播放',
+      'p3.exploreRecent': '最近播放',
+      'p3.exploreAgain': '再听一次',
+      'p3.exploreEmpty': '暂时没有推荐内容',
+      'p3.exploreEmptyHint': '换个平台，或稍后刷新再试。',
         'p3.cloud': '云盘',
         'p3.podcasts': '播客',
         'p3.podcastSearch': '搜索播客',
@@ -11085,6 +11095,16 @@ window.__ModuleLoader__.load({
         'eq.fxPunch': 'Punch',
         'p3.account': 'Account',
         'p3.discover': 'Discover',
+      'page.refresh': 'Refresh',
+      'p3.explore': 'Explore',
+      'p3.more': 'More',
+      'p3.scrollLeft': 'Scroll left',
+      'p3.scrollRight': 'Scroll right',
+      'p3.play': 'Play',
+      'p3.exploreRecent': 'Recently played',
+      'p3.exploreAgain': 'Play again',
+      'p3.exploreEmpty': 'Nothing to explore yet',
+      'p3.exploreEmptyHint': 'Try another platform, or refresh later.',
         'p3.cloud': 'Cloud',
         'p3.podcasts': 'Podcasts',
         'p3.podcastSearch': 'Search podcasts',
@@ -188245,6 +188265,279 @@ window.__ModuleLoader__.load({
       return t('update.daysAgo', { n: Math.floor(seconds / 86400) })
     }
 
+    // ── src/client/stores/recent-plays.js
+    /**
+     * 探索页自己的两个分区：最近播放 / 再听一次。
+     *
+     * 规则照搬 Folia 的 recentPlays.ts + ownSections.ts：每首歌只记一条；7 天内算「最近播放」；
+     * 听过不止一次的歌按权重进「再听一次」（30 天保留、凌晨 4 点换天、按天记次数、
+     * 7 天半衰期、同一天多次按 log2(1+n) 计权）；给平台页面的 listened 最多 30 首。
+     * 记录按「平台:账号」隔离，存在本机 localStorage；播放器侧由 recent-plays-recorder.js 上报。
+     */
+
+    var MP_PLAYS_STORAGE_KEY = 'dsh-music:recent-plays'
+    var MP_PLAYS_KEPT_MS = 30 * 24 * 60 * 60 * 1000
+    var MP_PLAYS_RECENT_MS = 7 * 24 * 60 * 60 * 1000
+    var MP_PLAYS_MAX = 300
+    var MP_REPLAYED_MAX = 30
+    var MP_PLAYS_DAY_BEGINS_HOUR = 4
+    var MP_PLAYS_HALF_LIFE_DAYS = 7
+    var MP_PLAYS_LISTENING_KEEP_DAYS = MP_PLAYS_KEPT_MS / (24 * 60 * 60 * 1000)
+    var MP_LISTENED_MAX = 30
+
+    var recentPlaysStore = createStore({ plays: {} })
+    var mpPlaysWatchers = []
+
+    function mpPlaysStorage() {
+      try { return typeof localStorage !== 'undefined' ? localStorage : null } catch (error) { return null }
+    }
+
+    function mpPlaysDayOf(at) {
+      var offset = new Date(at).getTimezoneOffset() * 60 * 1000
+      return Math.floor((at - offset - MP_PLAYS_DAY_BEGINS_HOUR * 60 * 60 * 1000) / (24 * 60 * 60 * 1000))
+    }
+
+    function mpPlaysCountedOn(days, day) {
+      return (Array.isArray(days) ? days : []).filter(function (entry) {
+        return Array.isArray(entry) && day - entry[0] < MP_PLAYS_LISTENING_KEEP_DAYS
+      })
+    }
+
+    function mpPlaysListeningsIn(days) {
+      return (Array.isArray(days) ? days : []).reduce(function (sum, entry) { return sum + (Number(entry[1]) || 0) }, 0)
+    }
+
+    function mpPlaysWithListening(days, day) {
+      var counted = mpPlaysCountedOn(days, day)
+      var before = 0
+      counted.forEach(function (entry) { if (entry[0] === day) before = Number(entry[1]) || 0 })
+      return [[day, before + 1]].concat(counted.filter(function (entry) { return entry[0] !== day }))
+    }
+
+    function mpPlaysWeightOf(days, day) {
+      return (Array.isArray(days) ? days : []).reduce(function (sum, entry) {
+        return sum + Math.log2(1 + (Number(entry[1]) || 0)) * Math.pow(0.5, Math.max(0, day - entry[0]) / MP_PLAYS_HALF_LIFE_DAYS)
+      }, 0)
+    }
+
+    function mpPlaysRead() {
+      var now = Date.now()
+      var plays = {}
+      try {
+        var stored = JSON.parse((mpPlaysStorage() && mpPlaysStorage().getItem(MP_PLAYS_STORAGE_KEY)) || 'null')
+        if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+          Object.keys(stored).forEach(function (scope) {
+            var entries = stored[scope]
+            if (!Array.isArray(entries)) return
+            plays[scope] = entries.filter(function (entry) {
+              return entry && typeof entry === 'object' && entry.song && Number.isFinite(entry.at) && now - entry.at <= MP_PLAYS_KEPT_MS
+            }).slice(0, MP_PLAYS_MAX)
+          })
+        }
+      } catch (error) { plays = {} }
+      recentPlaysStore.set({ plays: plays })
+      return plays
+    }
+
+    function mpPlaysWrite(plays) {
+      recentPlaysStore.set({ plays: plays })
+      try {
+        var storage = mpPlaysStorage()
+        if (storage) storage.setItem(MP_PLAYS_STORAGE_KEY, JSON.stringify(plays))
+      } catch (error) {}
+    }
+
+    function mpPlaysScope(provider, accountId) {
+      return String(provider || '') + ':' + String(accountId || '')
+    }
+
+    function mpPlaysOf(provider, accountId) {
+      var plays = mpPlaysRead()
+      return plays[mpPlaysScope(provider, accountId)] || []
+    }
+
+    function mpPlaysKeyOf(track) {
+      if (!track) return ''
+      return String(track.onlineProvider || track.provider || '') + ':' + String(track.onlineId || track.id || '')
+    }
+
+    /** 7 天内听过、最新在前。 */
+    function mpRecentPlaysOf(provider, accountId) {
+      var now = Date.now()
+      return mpPlaysOf(provider, accountId).filter(function (play) {
+        return now - play.at <= MP_PLAYS_RECENT_MS
+      }).map(function (play) { return play.song })
+    }
+
+    /** 听过不止一次的歌，按权重（近期多听优先）排；同权重听的时间靠后在前。 */
+    function mpReplayedSongsOf(provider, accountId) {
+      var now = Date.now()
+      var today = mpPlaysDayOf(now)
+      return mpPlaysOf(provider, accountId).map(function (play) {
+        var days = mpPlaysCountedOn(play.days, today)
+        return { play: play, days: days, listenings: mpPlaysListeningsIn(days), weight: mpPlaysWeightOf(days, today) }
+      }).filter(function (entry) { return entry.listenings > 1 })
+        .sort(function (one, other) { return other.weight - one.weight || other.play.at - one.play.at })
+        .slice(0, MP_REPLAYED_MAX)
+        .map(function (entry) { return entry.play.song })
+    }
+
+    /** 交给平台页面的 listened：去重、最多 30 首，取 Folia 音源的歌形状（id/title/artists/variant）。 */
+    function mpListenedSongsOf(provider, accountId) {
+      var seen = {}
+      var songs = []
+      var source = mpReplayedSongsOf(provider, accountId).concat(mpRecentPlaysOf(provider, accountId))
+      source.forEach(function (track) {
+        var key = mpPlaysKeyOf(track)
+        if (key === '' || seen[key]) return
+        seen[key] = true
+        songs.push(mpFoliaSongOf(track))
+      })
+      return songs.slice(0, MP_LISTENED_MAX)
+    }
+
+    function mpFoliaSongOf(track) {
+      var detail = Array.isArray(track.artistsDetail) ? track.artistsDetail : []
+      var artists = detail.length > 0
+        ? detail.map(function (artist) { return { id: String(artist.id || ''), name: String(artist.name || '') } })
+        : (track.artist ? String(track.artist).split(' / ').map(function (name) { return { id: '', name: name } }) : [])
+      var song = {
+        id: String(track.onlineId || track.id || ''),
+        title: String(track.title || ''),
+        artists: artists,
+        album: { id: String(track.albumId || ''), name: String(track.album || '') },
+        durationMs: Number(track.durationMs) || (Number(track.durationSec) || 0) * 1000,
+      }
+      if (track.coverUrl) song.coverUrl = String(track.coverUrl)
+      if (track.variant) song.variant = String(track.variant)
+      if (track.lyricIds && typeof track.lyricIds === 'object') song.lyricIds = track.lyricIds
+      return song
+    }
+
+    function mpPlaysNote(track, provider, accountId, listening) {
+      if (!track) return
+      var key = mpPlaysKeyOf(track)
+      if (key === '' || key.indexOf(':') === 0) return
+      var scope = mpPlaysScope(provider, accountId)
+      var now = Date.now()
+      var plays = mpPlaysRead()
+      var list = (plays[scope] || []).filter(function (play) { return now - play.at <= MP_PLAYS_KEPT_MS })
+      var again = null
+      list.forEach(function (play) { if (play.key === key) again = play })
+      var counted = listening !== undefined && listening !== null
+      if (counted && again && now >= (Number(again.heardAt) || 0) && now - (Number(again.heardAt) || 0) < Number(listening.lengthMs || 0) && listening.wentStraightOn !== true) counted = false
+      var play = {
+        key: key,
+        song: track,
+        at: now,
+        heardAt: counted ? now : (again ? Number(again.heardAt) || 0 : 0),
+        days: counted ? mpPlaysWithListening(again ? again.days : [], mpPlaysDayOf(now)) : (again ? again.days : []),
+      }
+      var next = [play].concat(list.filter(function (other) { return other !== again })).slice(0, MP_PLAYS_MAX)
+      plays[scope] = next
+      mpPlaysWrite(plays)
+      mpPlaysWatchers.slice().forEach(function (watcher) { try { watcher() } catch (error) {} })
+    }
+
+    function mpNoteSongPlayed(track, provider, accountId) {
+      mpPlaysNote(track, provider, accountId, null)
+    }
+
+    function mpNoteSongListened(track, provider, accountId, lengthMs, wentStraightOn) {
+      mpPlaysNote(track, provider, accountId, { lengthMs: Number(lengthMs) || 0, wentStraightOn: wentStraightOn === true })
+    }
+
+    function mpWatchRecentPlays(watcher) {
+      mpPlaysWatchers.push(watcher)
+      return function () {
+        var at = mpPlaysWatchers.indexOf(watcher)
+        if (at >= 0) mpPlaysWatchers.splice(at, 1)
+      }
+    }
+
+    // ── src/client/services/explore/recent-plays-recorder.js
+    /**
+     * 播放器侧的「最近播放 / 再听一次」上报：Folia useRecentPlaysRecorder.ts 的移植。
+     * 听到 5 秒算播放过；听到 min(半首, 4 分钟) 算一次听过，之后每多听整首再算一次；
+     * 暂停时间与 seek 不计。只在客户端记录，面板折叠也一直在跑（跟着插件生命周期启动）。
+     */
+
+    var MP_PLAYS_PLAY_SECONDS = 5
+    var MP_PLAYS_LISTEN_SHARE = 0.5
+    var MP_PLAYS_LISTEN_AT_MOST_SECONDS = 4 * 60
+    var MP_PLAYS_USUAL_SECONDS = 4 * 60
+    var MP_PLAYS_MAX_STEP_SECONDS = 2
+
+    function mpPlaysAccountOf(provider) {
+      try {
+        var info = (onlineStore.get().providers || {})[provider] || {}
+        return String(info.accountId || (info.user && info.user.id) || info.nickname || '')
+      } catch (error) { return '' }
+    }
+
+    function startRecentPlaysRecorder() {
+      if (typeof player === 'undefined' || player === null || typeof player.subscribeTime !== 'function') {
+        return function () {}
+      }
+      var state = { key: '', heard: 0, reports: 0, last: 0, lengthSeconds: MP_PLAYS_USUAL_SECONDS }
+
+      function currentTrack() {
+        try {
+          var snap = player.getSnapshot()
+          var track = snap && Array.isArray(snap.queue) ? snap.queue[snap.index] : null
+          if (!track || !track.onlineProvider || track.onlineProvider === 'local') return null
+          return track
+        } catch (error) { return null }
+      }
+
+      function playbackTime() {
+        try {
+          if (typeof player.getPlaybackTime === 'function') {
+            var playback = player.getPlaybackTime()
+            if (playback && isFinite(playback.currentTime)) return Number(playback.currentTime)
+          }
+          var time = player.getTime()
+          return time && isFinite(time.currentTime) ? Number(time.currentTime) : null
+        } catch (error) { return null }
+      }
+
+      function dueAt(reports) {
+        var length = state.lengthSeconds
+        if (reports === 0) return MP_PLAYS_PLAY_SECONDS
+        return Math.min(length * MP_PLAYS_LISTEN_SHARE, MP_PLAYS_LISTEN_AT_MOST_SECONDS) + (reports - 1) * length
+      }
+
+      function tick() {
+        var track = currentTrack()
+        if (!track) { state.key = ''; return }
+        var key = String(track.onlineProvider) + ':' + String(track.onlineId || track.id || '')
+        if (state.key !== key) {
+          state.key = key
+          state.heard = 0
+          state.reports = 0
+          state.last = 0
+          var length = Number(track.durationMs) ? Number(track.durationMs) / 1000 : Number(track.durationSec) || 0
+          state.lengthSeconds = Math.max(length > 0 ? length : MP_PLAYS_USUAL_SECONDS, 2 * MP_PLAYS_PLAY_SECONDS)
+        }
+        var time = playbackTime()
+        if (time === null) return
+        var step = time - state.last
+        state.last = time
+        if (step <= 0 || step > MP_PLAYS_MAX_STEP_SECONDS) return
+        state.heard += step
+        var provider = String(track.onlineProvider)
+        while (state.heard >= dueAt(state.reports)) {
+          var reports = state.reports
+          state.reports += 1
+          var account = mpPlaysAccountOf(provider)
+          if (reports === 0) mpNoteSongPlayed(track, provider, account)
+          else mpNoteSongListened(track, provider, account, state.lengthSeconds * 1000, reports > 1)
+        }
+      }
+
+      return player.subscribeTime(tick)
+    }
+
     // ── src/client/components/library/filter.js
     /**
      * in-view search: match a track against what the user typed in the header.
@@ -199656,6 +199949,36 @@ window.__ModuleLoader__.load({
       '.mp-set-choice-row{display:flex;flex-wrap:wrap;gap:4px}',
       '.mp-set-text{min-width:0;flex:1 1 220px}',
       '.mp-set-label{font-size:13px;line-height:18px;font-weight:500}',
+      // 探索页（p3-explore.js）：排版照 Folia 的在线探索页，颜色/圆角只用 DSH token。
+      '.mp-explore-head{display:flex;align-items:center;gap:12px;margin:22px 0 12px}',
+      '.mp-explore-title{margin:0;flex:none;font-size:20px;line-height:28px;font-weight:600;color:var(--dsw-alias-label-primary,#f4f4f5)}',
+      '.mp-explore-rule{flex:1;height:1px;background:var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',
+      '.mp-explore-actions{display:flex;align-items:center;gap:6px;flex:none}',
+      '.mp-explore-lead{display:flex;align-items:stretch;gap:18px}',
+      '.mp-explore-lead-main{flex:1;min-width:0;display:flex;align-items:center;gap:16px;padding:16px;border:0;border-radius:var(--dsw-radius-lg,14px);background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04));color:inherit;text-align:left;cursor:pointer}',
+      '.mp-explore-lead-main:hover{background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.07))}',
+      '.mp-explore-lead-cover{width:96px;height:96px;flex:none;border-radius:var(--dsw-radius-md,10px);overflow:hidden;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.06))}',
+      '.mp-explore-lead-cover img,.mp-explore-line-cover img,.mp-explore-card-cover img{width:100%;height:100%;object-fit:cover;display:block}',
+      '.mp-explore-lead-text{flex:1;min-width:0}',
+      '.mp-explore-lead-title{font-size:18px;line-height:26px;font-weight:600;color:var(--dsw-alias-label-primary,#f4f4f5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mp-explore-lead-sub{margin-top:4px;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary,#b4b4bb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mp-explore-lead-play{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:999px;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f4f4f5)}',
+      '.mp-explore-list{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}',
+      '.mp-explore-line{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 8px;border:0;border-radius:var(--dsw-radius-md,10px);background:transparent;color:inherit;text-align:left;cursor:pointer}',
+      '.mp-explore-line:hover{background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.06))}',
+      '.mp-explore-line-cover{width:36px;height:36px;flex:none;border-radius:8px;overflow:hidden;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.06))}',
+      '.mp-explore-line-text{flex:1;min-width:0}',
+      '.mp-explore-line-title{font-size:13px;line-height:18px;color:var(--dsw-alias-label-primary,#f4f4f5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mp-explore-line-sub{font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary,#8a8a93);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mp-explore-row{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:none}',
+      '.mp-explore-row::-webkit-scrollbar{display:none}',
+      '.mp-explore-card{flex:0 0 auto;width:162px;scroll-snap-align:start;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}',
+      '.mp-explore-card.is-wide{width:288px}',
+      '.mp-explore-card-cover{position:relative;width:100%;aspect-ratio:1;border-radius:var(--dsw-radius-lg,12px);overflow:hidden;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.06))}',
+      '.mp-explore-card.is-wide .mp-explore-card-cover{aspect-ratio:16/9}',
+      '.mp-explore-chip{position:absolute;right:8px;bottom:8px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;line-height:16px;font-variant-numeric:tabular-nums}',
+      '.mp-explore-card-title{margin-top:8px;font-size:13px;line-height:18px;font-weight:500;color:var(--dsw-alias-label-primary,#f4f4f5);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}',
+      '.mp-explore-card-sub{margin-top:2px;font-size:12px;line-height:16px;color:var(--dsw-alias-label-tertiary,#8a8a93);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.mp-set-desc{font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#8a8a93);margin-top:2px}',
       // mpv manual-install help: the copyable prompt is a read-only mono textarea; the dialog
       // shell itself is KitModal (host Modal when available).
@@ -211095,6 +211418,7 @@ window.__ModuleLoader__.load({
       }
       if (caps.userPlaylists === true) tabs.push('playlists')
       if (caps.recommendations === true) tabs.push('discover')
+      if (caps.explore === true) tabs.push('explore')
       // NetEase podcasts/radio: Folia has no such capability, so this is a plugin tab.
       if (source === 'netease') tabs.push('podcasts')
       tabs.push('recent')
@@ -211134,6 +211458,7 @@ window.__ModuleLoader__.load({
         stats: t('v2.stats'),
         recent: t('v2.recent'),
         discover: t('p3.discover'),
+        explore: t('p3.explore'),
         cloud: t('p3.cloud'),
         podcasts: t('p3.podcasts'),
         album: t('v2.album'),
@@ -211152,7 +211477,7 @@ window.__ModuleLoader__.load({
       if (page === 'playlist') return t('v2.playlist')
       if (page === 'search') return t('page.search')
       if (page === 'favorites' || page === 'playlists' || page === 'stats') return t('v2.sectionCollection')
-      if (page === 'recent' || page === 'discover' || page === 'cloud' || page === 'podcasts') return t('v2.sectionOnline')
+      if (page === 'recent' || page === 'discover' || page === 'explore' || page === 'cloud' || page === 'podcasts') return t('v2.sectionOnline')
       return t('v2.sectionLibrary')
     }
 
@@ -212294,6 +212619,293 @@ window.__ModuleLoader__.load({
             }),
       )
       return content
+    }
+
+    // ── src/client/panel-v3/p3-explore.js
+    /**
+     * 探索页：排版照 Folia 的在线探索页（首区大卡 + 其余横滑行，标题 + 细线 + 更多/箭头），
+     * 数据来自 Host 的 /online/explore（Folia 的 explore@1 原样接出来），风格全用 DSH token。
+     */
+
+    function p3ExploreDuration(ms) {
+      var seconds = Math.max(0, Math.round((Number(ms) || 0) / 1000))
+      var minutes = Math.floor(seconds / 60)
+      var rest = seconds % 60
+      return minutes + ':' + (rest < 10 ? '0' : '') + rest
+    }
+
+    function p3ExploreFace(item) {
+      if (!item || typeof item !== 'object') return null
+      if (item.kind === 'song') {
+        var song = item.song || {}
+        var provider = String(song.provider || song.onlineProvider || '')
+        var id = String(song.id || song.onlineId || '')
+        var artists = Array.isArray(song.artistsDetail) ? song.artistsDetail.map(function (entry) { return entry && entry.name }).filter(Boolean).join(' / ') : String(song.artist || '')
+        return {
+          key: 'song:' + provider + ':' + id,
+          kind: 'song',
+          title: String(song.title || ''),
+          subtitle: String(item.subtitle || artists || ''),
+          cover: String(song.coverUrl || ''),
+          durationMs: Number(song.durationMs) || (Number(song.durationSec) || 0) * 1000,
+          wide: typeof item.wideCoverUrl === 'string' && item.wideCoverUrl !== '',
+          picture: String(item.wideCoverUrl || song.coverUrl || ''),
+          song: song,
+        }
+      }
+      var collection = item.collection || {}
+      var type = collection.type === 'album' ? 'album' : collection.type === 'radio' ? 'radio' : 'playlist'
+      return {
+        key: 'collection:' + String(collection.source || '') + ':' + String(collection.id || ''),
+        kind: type,
+        title: String(collection.name || ''),
+        subtitle: String(item.subtitle || collection.description || collection.creator || (Number(collection.trackCount) > 0 ? collection.trackCount + ' ' + t('p3.unitSong') : '')),
+        cover: String(collection.cover || ''),
+        durationMs: 0,
+        wide: typeof item.wideCoverUrl === 'string' && item.wideCoverUrl !== '',
+        picture: String(item.wideCoverUrl || collection.cover || ''),
+        collection: collection,
+      }
+    }
+
+    // 平台封面走 Host 的代理（和面板其它地方一致）；宽图是上游给的直链，也经同一个代理。
+    function p3OnlineCoverSrcOf(face, source) {
+      var payload = face.song || face.collection || {}
+      var url = face.picture || face.cover || ''
+      if (url === '') return ''
+      return API + 'online/cover?provider=' + encodeURIComponent(source) + '&id=' + encodeURIComponent(String(payload.id || payload.onlineId || '')) + '&url=' + encodeURIComponent(url)
+    }
+
+    function P3ExploreSectionHead(props) {
+      var section = props.section
+      return h('div', { className: 'mp-explore-head' },
+        h('h2', { className: 'mp-explore-title' }, String(section.title || '')),
+        h('span', { className: 'mp-explore-rule', 'aria-hidden': 'true' }),
+        h('div', { className: 'mp-explore-actions' },
+          section.moreCursor ? h(Button, { variant: 'ghost', size: 'sm', disabled: props.moreBusy === true, onClick: props.onMore }, t('p3.more')) : null,
+          props.onLeft ? h(IconButton, { icon: 'chevronLeft', size: 16, title: t('p3.scrollLeft'), onClick: props.onLeft }) : null,
+          props.onRight ? h(IconButton, { icon: 'chevronRight', size: 16, title: t('p3.scrollRight'), onClick: props.onRight }) : null,
+        ),
+      )
+    }
+
+    function P3ExploreLead(props) {
+      var section = props.section
+      var items = (section.items || []).map(p3ExploreFace).filter(Boolean)
+      if (items.length === 0) return null
+      var main = items[0]
+      var rest = items.slice(1, 6)
+      return h('div', null,
+        h(P3ExploreSectionHead, { section: section, moreBusy: props.moreBusy, onMore: props.onMore }),
+        h('div', { className: 'mp-explore-lead' },
+          h('button', { type: 'button', className: 'mp-explore-lead-main', onClick: function () { props.onPick(main) } },
+            h('div', { className: 'mp-explore-lead-cover' }, main.cover ? h('img', { src: p3OnlineCoverSrcOf(main, props.source), alt: '', loading: 'lazy' }) : null),
+            h('div', { className: 'mp-explore-lead-text' },
+              h('div', { className: 'mp-explore-lead-title' }, main.title),
+              main.subtitle ? h('div', { className: 'mp-explore-lead-sub' }, main.subtitle) : null,
+            ),
+            h('span', { className: 'mp-explore-lead-play', 'aria-hidden': 'true' }, icon('play', 18)),
+          ),
+          rest.length > 0 ? h('div', { className: 'mp-explore-list' }, rest.map(function (face) {
+            return h('button', { key: face.key, type: 'button', className: 'mp-explore-line', onClick: function () { props.onPick(face) } },
+              h('div', { className: 'mp-explore-line-cover' }, face.cover ? h('img', { src: p3OnlineCoverSrcOf(face, props.source), alt: '', loading: 'lazy' }) : null),
+              h('div', { className: 'mp-explore-line-text' },
+                h('div', { className: 'mp-explore-line-title' }, face.title),
+                face.subtitle ? h('div', { className: 'mp-explore-line-sub' }, face.subtitle) : null,
+              ),
+              face.durationMs > 0 ? h('span', { className: 'mp-explore-line-sub' }, p3ExploreDuration(face.durationMs)) : null,
+            )
+          })) : null,
+        ),
+      )
+    }
+
+    function P3ExploreRow(props) {
+      var section = props.section
+      var items = (section.items || []).map(p3ExploreFace).filter(Boolean)
+      var rowRef = useRef(null)
+      var scroll = function (direction) {
+        var node = rowRef.current
+        if (!node) return
+        node.scrollBy({ left: direction * node.clientWidth * 0.8, behavior: 'smooth' })
+      }
+      if (items.length === 0) return null
+      return h('div', { className: 'mp-explore-section' },
+        h(P3ExploreSectionHead, {
+          section: section,
+          moreBusy: props.moreBusy,
+          onMore: props.onMore,
+          onLeft: function () { scroll(-1) },
+          onRight: function () { scroll(1) },
+        }),
+        h('div', { className: 'mp-explore-row', ref: rowRef }, items.map(function (face) {
+          return h('button', {
+            key: face.key,
+            type: 'button',
+            className: cx('mp-explore-card', face.wide && 'is-wide'),
+            onClick: function () { props.onPick(face) },
+            title: face.title,
+          },
+            h('div', { className: 'mp-explore-card-cover' },
+              face.cover ? h('img', { src: p3OnlineCoverSrcOf(face, props.source), alt: '', loading: 'lazy', decoding: 'async' }) : null,
+              face.durationMs > 0 ? h('span', { className: 'mp-explore-chip' }, p3ExploreDuration(face.durationMs)) : null,
+            ),
+            h('div', { className: 'mp-explore-card-title' }, face.title),
+            face.subtitle ? h('div', { className: 'mp-explore-card-sub' }, face.subtitle) : null,
+          )
+        })),
+      )
+    }
+
+    function P3ExplorePage(props) {
+      var source = props.route.source
+      function accountOf() { return mpPlaysAccountOf(source) }
+
+      // Folia 自己的两个分区：最近播放、再听一次（有内容才出现，排在最前）。
+      function ownSections() {
+        var account = accountOf()
+        var recent = mpRecentPlaysOf(source, account)
+        var again = mpReplayedSongsOf(source, account)
+        var sections = []
+        if (recent.length > 0) {
+          sections.push({ id: 'own-recent', title: t('p3.exploreRecent'), items: recent.map(function (song) { return { kind: 'song', song: song } }) })
+        }
+        if (again.length > 0) {
+          sections.push({ id: 'own-again', title: t('p3.exploreAgain'), items: again.map(function (song) { return { kind: 'song', song: song } }) })
+        }
+        return sections
+      }
+
+      var statePair = useState({ phase: 'loading', sections: [], error: '' })
+      var state = statePair[0]
+      var setState = statePair[1]
+      var reloadPair = useState(0)
+      var setReload = reloadPair[1]
+      var morePair = useState('')
+      var moreBusy = morePair[0]
+      var setMoreBusy = morePair[1]
+
+      useEffect(function () {
+        var cancelled = false
+        setState({ phase: 'loading', sections: [], error: '' })
+        postJson(API + 'online/explore', { provider: source, cursor: '', listened: mpListenedSongsOf(source, accountOf()) })
+          .then(function (body) {
+            if (cancelled) return
+            var platform = Array.isArray(body && body.sections) ? body.sections : []
+            setState({ phase: 'ready', sections: ownSections().concat(platform), error: '' })
+          })
+          .catch(function (error) {
+            if (cancelled) return
+            setState({ phase: 'error', sections: [], error: errorText(error) })
+          })
+        return function () { cancelled = true }
+      }, [source, reloadPair[0]])
+
+      // 播了新歌：自己的分区在前面，换掉即可，平台分区不动。
+      useEffect(function () {
+        return mpWatchRecentPlays(function () {
+          setState(function (current) {
+            if (current.phase !== 'ready') return current
+            var platform = (current.sections || []).filter(function (section) { return String(section.id || '').indexOf('own-') !== 0 })
+            return Object.assign({}, current, { sections: ownSections().concat(platform) })
+          })
+        })
+      }, [source])
+
+      function loadMore(section) {
+        if (!section || !section.moreCursor || moreBusy !== '') return
+        setMoreBusy(section.id)
+        getJson(API + 'online/explore/items?provider=' + encodeURIComponent(source) + '&cursor=' + encodeURIComponent(section.moreCursor))
+          .then(function (body) {
+            var more = Array.isArray(body && body.items) ? body.items : []
+            setState(function (current) {
+              if (current.phase !== 'ready' || more.length === 0) return current
+              return {
+                phase: 'ready',
+                error: '',
+                sections: current.sections.map(function (entry) {
+                  if (entry.id !== section.id) return entry
+                  var seen = {}
+                  var merged = (entry.items || []).concat(more).filter(function (item) {
+                    var face = p3ExploreFace(item)
+                    if (!face || seen[face.key]) return false
+                    seen[face.key] = true
+                    return true
+                  })
+                  return Object.assign({}, entry, { items: merged, moreCursor: (body && body.moreCursor) || '' })
+                }),
+              }
+            })
+          })
+          .catch(function (error) { showToast(errorText(error)) })
+          .finally(function () { setMoreBusy('') })
+      }
+
+      function pick(face) {
+        if (!face) return
+        if (face.kind !== 'song') {
+          var collection = face.collection || {}
+          if (collection.personalFm) {
+            getJson(API + 'online/personal-fm?provider=' + encodeURIComponent(source) + '&station=' + encodeURIComponent(String(collection.personalFm.station || '')))
+              .then(function (body) { p3PlayAll(p3OnlineTrackList(Array.isArray(body && body.songs) ? body.songs : [])) })
+              .catch(function (error) { showToast(errorText(error)) })
+            return
+          }
+          if (face.kind === 'album') {
+            p3PushCollection(p3OnlineAlbumDescriptor(source, { onlineProvider: source, albumId: String(collection.id || ''), album: String(collection.name || ''), coverUrl: String(collection.cover || '') }))
+            return
+          }
+          p3OpenPlaylist(collection, source)
+          return
+        }
+        // 以本区歌曲为队列起播。
+        var section = (state.sections || []).filter(function (entry) {
+          return (entry.items || []).some(function (item) {
+            var candidate = p3ExploreFace(item)
+            return candidate && candidate.key === face.key
+          })
+        })[0]
+        var queue = section ? (section.items || []).map(p3ExploreFace).filter(function (candidate) { return candidate && candidate.kind === 'song' }).map(function (candidate) { return candidate.song }) : []
+        if (queue.length === 0) queue = [face.song]
+        p3PlayAll(p3OnlineTrackList(queue))
+      }
+
+      var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
+      var actions = h('div', { className: 'mpv3-more' },
+        h(Button, { variant: 'ghost', onClick: function () { setReload(function (value) { return value + 1 }) } }, t('page.refresh')),
+      )
+
+      if (state.phase === 'loading') {
+        return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
+          head,
+          h(P3Skeleton, { count: 8 }),
+        ))
+      }
+      if (state.phase === 'error') {
+        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+          p3FailureEmpty({ source: source, error: state.error, retry: function () { setReload(function (value) { return value + 1 }) } }),
+        )
+      }
+      if (state.sections.length === 0) {
+        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+          h(P3Empty, { icon: 'music', title: t('p3.exploreEmpty'), hint: t('p3.exploreEmptyHint') }),
+        )
+      }
+      return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner' },
+        head,
+        actions,
+        state.sections.map(function (section, index) {
+          var common = {
+            key: section.id || String(index),
+            section: section,
+            source: source,
+            moreBusy: moreBusy === section.id,
+            onMore: function () { loadMore(section) },
+            onPick: pick,
+          }
+          return index === 0 ? h(P3ExploreLead, common) : h(P3ExploreRow, common)
+        }),
+      ))
     }
 
     // ── src/client/panel-v3/p3-pages.js
@@ -213773,7 +214385,8 @@ window.__ModuleLoader__.load({
       if (route.page === 'playlists') return h(P3PlaylistsPage, props)
       if (route.page === 'stats') return h(P3StatsPage, props)
       if (route.page === 'recent') return h(P3RecentPage, props)
-      if (route.page === 'discover') return h(P3DiscoverPage, props)
+        if (route.page === 'discover') return h(P3DiscoverPage, props)
+        if (route.page === 'explore') return h(P3ExplorePage, props)
       if (route.page === 'cloud') return h(P3CloudPage, props)
       if (route.page === 'podcasts') return h(P3PodcastPage, props)
       if (route.page === 'album') return h(P3AlbumPage, props)
@@ -220980,6 +221593,11 @@ window.__ModuleLoader__.load({
       // must not stop the model from controlling playback.
       ctx.effect(function () {
         return startControlDrainer()
+      })
+
+      // 探索页的最近播放/再听一次：跟着插件生命周期记录，和面板是否打开无关。
+      ctx.effect(function () {
+        return startRecentPlaysRecorder()
       })
 
       ctx.effect(function () {

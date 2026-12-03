@@ -111,6 +111,7 @@ function p3Tabs(source) {
   }
   if (caps.userPlaylists === true) tabs.push('playlists')
   if (caps.recommendations === true) tabs.push('discover')
+  if (caps.explore === true) tabs.push('explore')
   // NetEase podcasts/radio: Folia has no such capability, so this is a plugin tab.
   if (source === 'netease') tabs.push('podcasts')
   tabs.push('recent')
@@ -150,6 +151,7 @@ function p3PageLabel(page) {
     stats: t('v2.stats'),
     recent: t('v2.recent'),
     discover: t('p3.discover'),
+    explore: t('p3.explore'),
     cloud: t('p3.cloud'),
     podcasts: t('p3.podcasts'),
     album: t('v2.album'),
@@ -168,7 +170,7 @@ function p3ParentLabel(page) {
   if (page === 'playlist') return t('v2.playlist')
   if (page === 'search') return t('page.search')
   if (page === 'favorites' || page === 'playlists' || page === 'stats') return t('v2.sectionCollection')
-  if (page === 'recent' || page === 'discover' || page === 'cloud' || page === 'podcasts') return t('v2.sectionOnline')
+  if (page === 'recent' || page === 'discover' || page === 'explore' || page === 'cloud' || page === 'podcasts') return t('v2.sectionOnline')
   return t('v2.sectionLibrary')
 }
 

@@ -29,7 +29,10 @@ try {
   assert.equal(source.capabilities.search, true)
   assert.equal(source.capabilities.playback, true)
   assert.equal(source.capabilities.playbackReports, true, 'netease implements reports@1')
-  assert.equal(source.capabilities.explore, false, 'explore@1 has no place in our UI yet')
+  // 探索页接上后，explore@1 是网易云探索 tab 的数据源。
+  assert.equal(source.capabilities.explore, true, 'explore@1 powers the 探索 page')
+  assert.equal(typeof source.exploreFeed, 'function')
+  assert.equal(typeof source.exploreSectionItems, 'function')
 } finally {
   await module.dispose()
   rmSync(dir, { recursive: true, force: true })

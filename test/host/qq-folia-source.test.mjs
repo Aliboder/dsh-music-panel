@@ -27,7 +27,9 @@ try {
   const source = createFoliaSource({ definition, sourceId: 'qq', texts: host.texts, qualityLevels: ['standard', 'high', 'lossless', 'hires'] })
   assert.equal(source.capabilities.search, true)
   assert.equal(source.capabilities.playback, true)
-  assert.equal(source.capabilities.explore, false, 'explore@1 has no place in our UI yet')
+  assert.equal(source.capabilities.explore, true, 'explore@1 powers the 探索 page')
+  assert.equal(typeof source.exploreFeed, 'function')
+  assert.equal(typeof source.exploreSectionItems, 'function')
   // 断开：不调 status，别把内嵌后端拉起来。
   await host.dispose()
 } finally {
