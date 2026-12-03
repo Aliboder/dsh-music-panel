@@ -275,8 +275,7 @@ function P3ExplorePage(props) {
     )
   }
   return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner' },
-    head,
-    actions,
+    h('div', { className: 'mpv3-head-bar' }, head, actions),
     state.sections.map(function (section, index) {
       var common = {
         key: section.id || String(index),

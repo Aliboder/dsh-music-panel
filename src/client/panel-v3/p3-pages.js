@@ -990,8 +990,7 @@ function P3DiscoverPage(props) {
     )
   }
   return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner' },
-    head,
-    actions,
+    h('div', { className: 'mpv3-head-bar' }, head, actions),
     state.partial ? h('div', { className: 'mp-set-desc' }, t('p3.partialHint')) : null,
     grid,
   ))

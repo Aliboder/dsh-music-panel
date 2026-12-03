@@ -996,6 +996,9 @@ var THEME_CSS = [
   '.mp-set-label{font-size:13px;line-height:18px;font-weight:500}',
   // 探索页（p3-explore.js）：排版照 Folia 的在线探索页，颜色/圆角只用 DSH token。
   // 推荐页（Folia 的推荐/电台页）：FM / 每日推荐 / 推荐歌单摆成卡片网格。
+  '.mpv3-head-bar{display:flex;align-items:center;justify-content:space-between;gap:16px}',
+  '.mpv3-head-bar > :first-child{flex:1;min-width:0}',
+  '.mpv3-head-bar > .mpv3-more{flex:none;padding:0;justify-content:flex-end;align-items:center;gap:8px}',
   '.mp-prefs-wrap{position:relative}',
   '.mp-prefs-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:29;width:320px;max-height:62vh;overflow:auto;padding:14px;border-radius:var(--dsw-radius-lg,14px);background:var(--dsw-alias-bg-layer-3,rgba(32,32,36,.98));border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));box-shadow:0 12px 32px rgba(0,0,0,.38)}',
   '.mp-prefs-item{margin-bottom:12px}',
