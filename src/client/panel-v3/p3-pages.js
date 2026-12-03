@@ -705,7 +705,18 @@ function p3RadioCardOfCollection(collection, source) {
 
 function P3DiscoverPage(props) {
   var source = props.route.source
-  var statePair = useState({ phase: 'loading', personalFm: [], songs: [], playlists: [], partial: false, error: '' })
+  // 上次抓到的推荐 feed：切窗口回来重新挂载时直接显示，不再自动重拉（刷新由用户点）。
+  var cachedFeed = p3PageCacheGet('discover', source)
+  var statePair = useState(cachedFeed
+    ? {
+        phase: 'ready',
+        personalFm: Array.isArray(cachedFeed.personalFm) ? cachedFeed.personalFm : [],
+        songs: Array.isArray(cachedFeed.songs) ? cachedFeed.songs : [],
+        playlists: Array.isArray(cachedFeed.playlists) ? cachedFeed.playlists : [],
+        partial: cachedFeed.partial === true,
+        error: '',
+      }
+    : { phase: 'loading', personalFm: [], songs: [], playlists: [], partial: false, error: '' })
   var state = statePair[0]
   var setState = statePair[1]
   var reloadPair = useState(0)
@@ -727,19 +738,28 @@ function P3DiscoverPage(props) {
   var setPrefs = prefsPair[1]
 
   useEffect(function () {
+    // 有缓存且不是用户点刷新（reload 仍为 0）：沿用上次内容。
+    if (reload === 0 && p3PageCacheGet('discover', source)) return undefined
     var cancelled = false
     setState({ phase: 'loading', personalFm: [], songs: [], playlists: [], partial: false, error: '' })
     getJson(API + 'online/discover?provider=' + encodeURIComponent(source))
       .then(function (body) {
         if (cancelled) return
-        setState({
+        var next = {
           phase: 'ready',
           personalFm: Array.isArray(body && body.personalFm) ? body.personalFm : [],
           songs: Array.isArray(body && body.songs) ? body.songs : [],
           playlists: Array.isArray(body && body.playlists) ? body.playlists : [],
           partial: body && body.partial === true,
           error: '',
+        }
+        p3PageCacheSet('discover', source, {
+          personalFm: next.personalFm,
+          songs: next.songs,
+          playlists: next.playlists,
+          partial: next.partial,
         })
+        setState(next)
       })
       .catch(function (error) {
         if (cancelled) return

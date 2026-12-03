@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "a09d155be4a7"
+    var CLIENT_BUILD = "54b5b7b00224"
 
     // ── src/client/app/runtime.js
     /**
@@ -210954,6 +210954,26 @@ window.__ModuleLoader__.load({
     /** Top-descriptor payload kept for the existing detail page components. */
     var p3Collection = createStore({ album: null, artist: null, playlist: null, artistSongs: null, daily: null })
 
+
+    // 页面数据缓存（探索/推荐）：切到会话窗口再回来时组件会重新挂载，
+    // 有缓存就直接显示上次的内容；只有用户点「刷新」才重新请求——推荐内容是随机的，
+    // 自动重拉会把用户正在看的那一页换掉。
+    var p3PageData = createStore({ explore: {}, discover: {} })
+
+    function p3PageCacheGet(kind, source) {
+      var data = p3PageData.get()
+      var bucket = data && data[kind] ? data[kind] : {}
+      return bucket[source] || null
+    }
+
+    function p3PageCacheSet(kind, source, value) {
+      var data = p3PageData.get()
+      var bucket = Object.assign({}, data && data[kind] ? data[kind] : {})
+      bucket[source] = value
+      var next = Object.assign({}, data)
+      next[kind] = bucket
+      p3PageData.set(next)
+    }
     var p3RouteStore = createStore({
       source: 'local',
       page: 'songs',
@@ -212875,7 +212895,11 @@ window.__ModuleLoader__.load({
         return sections
       }
 
-      var statePair = useState({ phase: 'loading', sections: [], error: '' })
+      // 上次抓到的平台分区：切窗口回来重新挂载时直接显示，不再自动重拉。
+      var cachedSections = p3PageCacheGet('explore', source)
+      var statePair = useState(cachedSections
+        ? { phase: 'ready', platform: cachedSections, sections: ownSections().concat(cachedSections), error: '' }
+        : { phase: 'loading', platform: [], sections: [], error: '' })
       var state = statePair[0]
       var setState = statePair[1]
       var reloadPair = useState(0)
@@ -212885,17 +212909,20 @@ window.__ModuleLoader__.load({
       var setMoreBusy = morePair[1]
 
       useEffect(function () {
+        // 有缓存且不是用户点刷新（reload 仍为 0）：沿用上次内容。
+        if (reloadPair[0] === 0 && p3PageCacheGet('explore', source)) return undefined
         var cancelled = false
-        setState({ phase: 'loading', sections: [], error: '' })
+        setState({ phase: 'loading', platform: [], sections: [], error: '' })
         postJson(API + 'online/explore', { provider: source, cursor: '', listened: mpListenedSongsOf(source, accountOf()) })
           .then(function (body) {
             if (cancelled) return
             var platform = Array.isArray(body && body.sections) ? body.sections : []
-            setState({ phase: 'ready', sections: ownSections().concat(platform), error: '' })
+            p3PageCacheSet('explore', source, platform)
+            setState({ phase: 'ready', platform: platform, sections: ownSections().concat(platform), error: '' })
           })
           .catch(function (error) {
             if (cancelled) return
-            setState({ phase: 'error', sections: [], error: errorText(error) })
+            setState({ phase: 'error', platform: [], sections: [], error: errorText(error) })
           })
         return function () { cancelled = true }
       }, [source, reloadPair[0]])
@@ -212905,8 +212932,7 @@ window.__ModuleLoader__.load({
         return mpWatchRecentPlays(function () {
           setState(function (current) {
             if (current.phase !== 'ready') return current
-            var platform = (current.sections || []).filter(function (section) { return String(section.id || '').indexOf('own-') !== 0 })
-            return Object.assign({}, current, { sections: ownSections().concat(platform) })
+            return Object.assign({}, current, { sections: ownSections().concat(current.platform || []) })
           })
         })
       }, [source])
@@ -212919,21 +212945,19 @@ window.__ModuleLoader__.load({
             var more = Array.isArray(body && body.items) ? body.items : []
             setState(function (current) {
               if (current.phase !== 'ready' || more.length === 0) return current
-              return {
-                phase: 'ready',
-                error: '',
-                sections: current.sections.map(function (entry) {
-                  if (entry.id !== section.id) return entry
-                  var seen = {}
-                  var merged = (entry.items || []).concat(more).filter(function (item) {
-                    var face = p3ExploreFace(item)
-                    if (!face || seen[face.key]) return false
-                    seen[face.key] = true
-                    return true
-                  })
-                  return Object.assign({}, entry, { items: merged, moreCursor: (body && body.moreCursor) || '' })
-                }),
-              }
+              var platform = (current.platform || []).map(function (entry) {
+                if (entry.id !== section.id) return entry
+                var seen = {}
+                var merged = (entry.items || []).concat(more).filter(function (item) {
+                  var face = p3ExploreFace(item)
+                  if (!face || seen[face.key]) return false
+                  seen[face.key] = true
+                  return true
+                })
+                return Object.assign({}, entry, { items: merged, moreCursor: (body && body.moreCursor) || '' })
+              })
+              p3PageCacheSet('explore', source, platform)
+              return { phase: 'ready', platform: platform, error: '', sections: ownSections().concat(platform) }
             })
           })
           .catch(function (error) { showToast(errorText(error)) })
@@ -213721,7 +213745,18 @@ window.__ModuleLoader__.load({
 
     function P3DiscoverPage(props) {
       var source = props.route.source
-      var statePair = useState({ phase: 'loading', personalFm: [], songs: [], playlists: [], partial: false, error: '' })
+      // 上次抓到的推荐 feed：切窗口回来重新挂载时直接显示，不再自动重拉（刷新由用户点）。
+      var cachedFeed = p3PageCacheGet('discover', source)
+      var statePair = useState(cachedFeed
+        ? {
+            phase: 'ready',
+            personalFm: Array.isArray(cachedFeed.personalFm) ? cachedFeed.personalFm : [],
+            songs: Array.isArray(cachedFeed.songs) ? cachedFeed.songs : [],
+            playlists: Array.isArray(cachedFeed.playlists) ? cachedFeed.playlists : [],
+            partial: cachedFeed.partial === true,
+            error: '',
+          }
+        : { phase: 'loading', personalFm: [], songs: [], playlists: [], partial: false, error: '' })
       var state = statePair[0]
       var setState = statePair[1]
       var reloadPair = useState(0)
@@ -213743,19 +213778,28 @@ window.__ModuleLoader__.load({
       var setPrefs = prefsPair[1]
 
       useEffect(function () {
+        // 有缓存且不是用户点刷新（reload 仍为 0）：沿用上次内容。
+        if (reload === 0 && p3PageCacheGet('discover', source)) return undefined
         var cancelled = false
         setState({ phase: 'loading', personalFm: [], songs: [], playlists: [], partial: false, error: '' })
         getJson(API + 'online/discover?provider=' + encodeURIComponent(source))
           .then(function (body) {
             if (cancelled) return
-            setState({
+            var next = {
               phase: 'ready',
               personalFm: Array.isArray(body && body.personalFm) ? body.personalFm : [],
               songs: Array.isArray(body && body.songs) ? body.songs : [],
               playlists: Array.isArray(body && body.playlists) ? body.playlists : [],
               partial: body && body.partial === true,
               error: '',
+            }
+            p3PageCacheSet('discover', source, {
+              personalFm: next.personalFm,
+              songs: next.songs,
+              playlists: next.playlists,
+              partial: next.partial,
             })
+            setState(next)
           })
           .catch(function (error) {
             if (cancelled) return

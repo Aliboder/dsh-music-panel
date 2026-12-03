@@ -40,6 +40,26 @@ var p3CollectionNavStore = createStore({
 /** Top-descriptor payload kept for the existing detail page components. */
 var p3Collection = createStore({ album: null, artist: null, playlist: null, artistSongs: null, daily: null })
 
+
+// 页面数据缓存（探索/推荐）：切到会话窗口再回来时组件会重新挂载，
+// 有缓存就直接显示上次的内容；只有用户点「刷新」才重新请求——推荐内容是随机的，
+// 自动重拉会把用户正在看的那一页换掉。
+var p3PageData = createStore({ explore: {}, discover: {} })
+
+function p3PageCacheGet(kind, source) {
+  var data = p3PageData.get()
+  var bucket = data && data[kind] ? data[kind] : {}
+  return bucket[source] || null
+}
+
+function p3PageCacheSet(kind, source, value) {
+  var data = p3PageData.get()
+  var bucket = Object.assign({}, data && data[kind] ? data[kind] : {})
+  bucket[source] = value
+  var next = Object.assign({}, data)
+  next[kind] = bucket
+  p3PageData.set(next)
+}
 var p3RouteStore = createStore({
   source: 'local',
   page: 'songs',

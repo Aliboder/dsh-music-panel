@@ -152,7 +152,11 @@ function P3ExplorePage(props) {
     return sections
   }
 
-  var statePair = useState({ phase: 'loading', sections: [], error: '' })
+  // 上次抓到的平台分区：切窗口回来重新挂载时直接显示，不再自动重拉。
+  var cachedSections = p3PageCacheGet('explore', source)
+  var statePair = useState(cachedSections
+    ? { phase: 'ready', platform: cachedSections, sections: ownSections().concat(cachedSections), error: '' }
+    : { phase: 'loading', platform: [], sections: [], error: '' })
   var state = statePair[0]
   var setState = statePair[1]
   var reloadPair = useState(0)
@@ -162,17 +166,20 @@ function P3ExplorePage(props) {
   var setMoreBusy = morePair[1]
 
   useEffect(function () {
+    // 有缓存且不是用户点刷新（reload 仍为 0）：沿用上次内容。
+    if (reloadPair[0] === 0 && p3PageCacheGet('explore', source)) return undefined
     var cancelled = false
-    setState({ phase: 'loading', sections: [], error: '' })
+    setState({ phase: 'loading', platform: [], sections: [], error: '' })
     postJson(API + 'online/explore', { provider: source, cursor: '', listened: mpListenedSongsOf(source, accountOf()) })
       .then(function (body) {
         if (cancelled) return
         var platform = Array.isArray(body && body.sections) ? body.sections : []
-        setState({ phase: 'ready', sections: ownSections().concat(platform), error: '' })
+        p3PageCacheSet('explore', source, platform)
+        setState({ phase: 'ready', platform: platform, sections: ownSections().concat(platform), error: '' })
       })
       .catch(function (error) {
         if (cancelled) return
-        setState({ phase: 'error', sections: [], error: errorText(error) })
+        setState({ phase: 'error', platform: [], sections: [], error: errorText(error) })
       })
     return function () { cancelled = true }
   }, [source, reloadPair[0]])
@@ -182,8 +189,7 @@ function P3ExplorePage(props) {
     return mpWatchRecentPlays(function () {
       setState(function (current) {
         if (current.phase !== 'ready') return current
-        var platform = (current.sections || []).filter(function (section) { return String(section.id || '').indexOf('own-') !== 0 })
-        return Object.assign({}, current, { sections: ownSections().concat(platform) })
+        return Object.assign({}, current, { sections: ownSections().concat(current.platform || []) })
       })
     })
   }, [source])
@@ -196,21 +202,19 @@ function P3ExplorePage(props) {
         var more = Array.isArray(body && body.items) ? body.items : []
         setState(function (current) {
           if (current.phase !== 'ready' || more.length === 0) return current
-          return {
-            phase: 'ready',
-            error: '',
-            sections: current.sections.map(function (entry) {
-              if (entry.id !== section.id) return entry
-              var seen = {}
-              var merged = (entry.items || []).concat(more).filter(function (item) {
-                var face = p3ExploreFace(item)
-                if (!face || seen[face.key]) return false
-                seen[face.key] = true
-                return true
-              })
-              return Object.assign({}, entry, { items: merged, moreCursor: (body && body.moreCursor) || '' })
-            }),
-          }
+          var platform = (current.platform || []).map(function (entry) {
+            if (entry.id !== section.id) return entry
+            var seen = {}
+            var merged = (entry.items || []).concat(more).filter(function (item) {
+              var face = p3ExploreFace(item)
+              if (!face || seen[face.key]) return false
+              seen[face.key] = true
+              return true
+            })
+            return Object.assign({}, entry, { items: merged, moreCursor: (body && body.moreCursor) || '' })
+          })
+          p3PageCacheSet('explore', source, platform)
+          return { phase: 'ready', platform: platform, error: '', sections: ownSections().concat(platform) }
         })
       })
       .catch(function (error) { showToast(errorText(error)) })
