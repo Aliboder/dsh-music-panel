@@ -9,3 +9,8 @@ node_modules/
 
 # Folia upstream checkout used as the reference for the ported visualizer/lyrics/analysis code
 folia-major-main/
+
+# 只读上游参考检出（体积大，不入库）
+A_other/upstream/
+# 本地临时比对文件
+.tmp-compare/
