@@ -1356,6 +1356,9 @@ function P3SubscribeButton(props) {
 }
 
 function P3OnlinePlaylistPage(props) {
+  var playAllPair = useState(false)
+  var playAllBusy = playAllPair[0]
+  var setPlayAllBusy = playAllPair[1]
   var collection = p3Collection.get().playlist
   if (!collection && props.route.param) {
     var rawPlaylist = String(props.route.param)
@@ -1390,6 +1393,63 @@ function P3OnlinePlaylistPage(props) {
       })
       .catch(function (error) { showToast(errorText(error)) })
   }
+  // 大歌单：列表按 100 条一页加载，但「播放全部/随机播放」要整张歌单。
+  // 先把剩余分页读完再起播，否则队列只会停在第一页（240 首的歌单只播 100 首）。
+  function playWholePlaylist(shuffle) {
+    if (playAllBusy) return
+    if (!collection || !collection.id) return
+    if (props.online.playlistHasMore !== true) {
+      if (shuffle) p3ShuffleAll(items)
+      else p3PlayAll(items)
+      return
+    }
+    setPlayAllBusy(true)
+    var provider = props.route.source
+    var songs = (props.online.playlistSongs || []).slice()
+    var seen = {}
+    songs.forEach(function (song) {
+      var key = onlineSongKey(song, provider)
+      if (key !== '') seen[key] = true
+    })
+    var offset = Number(props.online.playlistNextOffset) || songs.length
+    var rounds = 0
+    function finish() {
+      setPlayAllBusy(false)
+      var tracks = p3OnlineTrackList(songs)
+      if (tracks.length === 0) return
+      if (shuffle) p3ShuffleAll(tracks)
+      else p3PlayAll(tracks)
+    }
+    function pull() {
+      rounds += 1
+      if (rounds > 100) { finish(); return }
+      fetchPlaylistPage(provider, collection.id, offset, false)
+        .then(function (page) {
+          var added = 0
+          ;(page.songs || []).forEach(function (song) {
+            var key = onlineSongKey(song, provider)
+            if (key !== '' && seen[key] === true) return
+            if (key !== '') seen[key] = true
+            songs.push(song)
+            added += 1
+          })
+          var nextOffset = Number(page.nextOffset) || offset + added
+          // 页码没有前进（上游重复同一页）就停，别死循环。
+          if (page.hasMore === true && nextOffset > offset) {
+            offset = nextOffset
+            pull()
+            return
+          }
+          finish()
+        })
+        .catch(function (error) {
+          showToast(errorText(error))
+          finish()
+        })
+    }
+    pull()
+  }
+
   if (props.online.playlistPhase === 'loading') return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, h(P3Skeleton, { count: 8 })))
   if (props.online.playlistPhase === 'error') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: props.online.error, retry: function () { void openOnlinePlaylist(collection) } }))
   return h(P3List, {
@@ -1400,8 +1460,8 @@ function P3OnlinePlaylistPage(props) {
       coverSrc: collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
       meta: h('span', null, totalCount + ' ' + t('p3.unitSong')),
       actions: h('div', { className: 'mpv3-hero-actions' },
-        h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
-        h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+        h(Button, { variant: 'primary', icon: 'play', disabled: playAllBusy, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
+        h(Button, { variant: 'ghost', icon: 'shuffle', disabled: playAllBusy, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
         collection && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
       ),
     }),
