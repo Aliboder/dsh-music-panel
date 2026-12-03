@@ -164,6 +164,8 @@ function P3ExplorePage(props) {
   var morePair = useState('')
   var moreBusy = morePair[0]
   var setMoreBusy = morePair[1]
+  // 顶栏「刷新」按钮的手动刷新信号（版本号变化 → 重读一次）。
+  var refreshVersion = useStore(p3PageRefreshStore).version
 
   useEffect(function () {
     // 有缓存且不是用户点刷新（reload 仍为 0）：沿用上次内容。
@@ -182,7 +184,7 @@ function P3ExplorePage(props) {
         setState({ phase: 'error', platform: [], sections: [], error: errorText(error) })
       })
     return function () { cancelled = true }
-  }, [source, reloadPair[0]])
+  }, [source, reloadPair[0], refreshVersion])
 
   // 播了新歌：自己的分区在前面，换掉即可，平台分区不动。
   useEffect(function () {

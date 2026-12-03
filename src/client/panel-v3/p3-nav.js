@@ -44,7 +44,7 @@ var p3Collection = createStore({ album: null, artist: null, playlist: null, arti
 // 页面数据缓存（探索/推荐）：切到会话窗口再回来时组件会重新挂载，
 // 有缓存就直接显示上次的内容；只有用户点「刷新」才重新请求——推荐内容是随机的，
 // 自动重拉会把用户正在看的那一页换掉。
-var p3PageData = createStore({ explore: {}, discover: {} })
+var p3PageData = createStore({ explore: {}, discover: {}, userAlbums: {} })
 
 function p3PageCacheGet(kind, source) {
   var data = p3PageData.get()
@@ -70,6 +70,16 @@ function p3PageCacheDelete(kind, source) {
   var next = Object.assign({}, data)
   next[kind] = nextBucket
   p3PageData.set(next)
+}
+
+// 手动刷新：清掉当前平台的页面缓存，并让已挂载的页面重读一次（版本号进依赖）。
+var p3PageRefreshStore = createStore({ version: 0 })
+
+function p3PageRefreshAll(source) {
+  p3PageCacheDelete('discover', source)
+  p3PageCacheDelete('explore', source)
+  p3PageCacheDelete('userAlbums', source)
+  p3PageRefreshStore.set({ version: p3PageRefreshStore.get().version + 1 })
 }
 
 var p3RouteStore = createStore({
@@ -439,12 +449,6 @@ function p3SetBrowseFilter(filter) {
 
 function p3SelectBrowseTab(tab, options) {
   options = options || {}
-  // Folia 的首页在重新进入页签时重读一次；窗口切走再回来不算（缓存保留）。
-  var current = p3BrowseStore.get()
-  if (tab !== current.tab) {
-    p3PageCacheDelete('discover', current.source)
-    p3PageCacheDelete('explore', current.source)
-  }
   p3NavSaveScroll()
   p3CollectionNavStore.set({ snapshot: null, scroll: {} })
   p3SearchStore.set({ open: false })

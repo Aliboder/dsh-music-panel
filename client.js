@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "c390acd037e9"
+    var CLIENT_BUILD = "12039801fa08"
 
     // ── src/client/app/runtime.js
     /**
@@ -210971,7 +210971,7 @@ window.__ModuleLoader__.load({
     // 页面数据缓存（探索/推荐）：切到会话窗口再回来时组件会重新挂载，
     // 有缓存就直接显示上次的内容；只有用户点「刷新」才重新请求——推荐内容是随机的，
     // 自动重拉会把用户正在看的那一页换掉。
-    var p3PageData = createStore({ explore: {}, discover: {} })
+    var p3PageData = createStore({ explore: {}, discover: {}, userAlbums: {} })
 
     function p3PageCacheGet(kind, source) {
       var data = p3PageData.get()
@@ -210997,6 +210997,16 @@ window.__ModuleLoader__.load({
       var next = Object.assign({}, data)
       next[kind] = nextBucket
       p3PageData.set(next)
+    }
+
+    // 手动刷新：清掉当前平台的页面缓存，并让已挂载的页面重读一次（版本号进依赖）。
+    var p3PageRefreshStore = createStore({ version: 0 })
+
+    function p3PageRefreshAll(source) {
+      p3PageCacheDelete('discover', source)
+      p3PageCacheDelete('explore', source)
+      p3PageCacheDelete('userAlbums', source)
+      p3PageRefreshStore.set({ version: p3PageRefreshStore.get().version + 1 })
     }
 
     var p3RouteStore = createStore({
@@ -211366,12 +211376,6 @@ window.__ModuleLoader__.load({
 
     function p3SelectBrowseTab(tab, options) {
       options = options || {}
-      // Folia 的首页在重新进入页签时重读一次；窗口切走再回来不算（缓存保留）。
-      var current = p3BrowseStore.get()
-      if (tab !== current.tab) {
-        p3PageCacheDelete('discover', current.source)
-        p3PageCacheDelete('explore', current.source)
-      }
       p3NavSaveScroll()
       p3CollectionNavStore.set({ snapshot: null, scroll: {} })
       p3SearchStore.set({ open: false })
@@ -212940,6 +212944,8 @@ window.__ModuleLoader__.load({
       var morePair = useState('')
       var moreBusy = morePair[0]
       var setMoreBusy = morePair[1]
+      // 顶栏「刷新」按钮的手动刷新信号（版本号变化 → 重读一次）。
+      var refreshVersion = useStore(p3PageRefreshStore).version
 
       useEffect(function () {
         // 有缓存且不是用户点刷新（reload 仍为 0）：沿用上次内容。
@@ -212958,7 +212964,7 @@ window.__ModuleLoader__.load({
             setState({ phase: 'error', platform: [], sections: [], error: errorText(error) })
           })
         return function () { cancelled = true }
-      }, [source, reloadPair[0]])
+      }, [source, reloadPair[0], refreshVersion])
 
       // 播了新歌：自己的分区在前面，换掉即可，平台分区不动。
       useEffect(function () {
@@ -213521,21 +213527,26 @@ window.__ModuleLoader__.load({
     /** 收藏专辑：Folia 的 library@1.getUserAlbums（账号在平台上收藏的专辑，分页 50）。 */
     function P3UserAlbumsPage(props) {
       var source = props.route.source
-      var statePair = useState({ phase: 'loading', items: [], total: 0, hasMore: false, nextOffset: 0, error: '', loadingMore: false })
+      var cached = p3PageCacheGet('userAlbums', source)
+      var statePair = useState(cached
+        ? { phase: 'ready', items: cached.items || [], total: cached.total || 0, hasMore: cached.hasMore === true, nextOffset: cached.nextOffset || 0, error: '', loadingMore: false }
+        : { phase: 'loading', items: [], total: 0, hasMore: false, nextOffset: 0, error: '', loadingMore: false })
       var state = statePair[0]
       var setState = statePair[1]
       var reloadPair = useState(0)
       var reload = reloadPair[0]
       var setReload = reloadPair[1]
+      var refreshVersion = useStore(p3PageRefreshStore).version
 
       useEffect(function () {
+        if (reload === 0 && p3PageCacheGet('userAlbums', source)) return undefined
         var cancelled = false
         setState({ phase: 'loading', items: [], total: 0, hasMore: false, nextOffset: 0, error: '', loadingMore: false })
         getJson(API + 'online/user-albums?provider=' + encodeURIComponent(source) + '&limit=50&offset=0')
           .then(function (body) {
             if (cancelled) return
             var items = Array.isArray(body && body.items) ? body.items : []
-            setState({
+            var next = {
               phase: 'ready',
               items: items,
               total: Number(body && body.total) || items.length,
@@ -213543,14 +213554,16 @@ window.__ModuleLoader__.load({
               nextOffset: Number(body && body.nextOffset) || items.length,
               error: '',
               loadingMore: false,
-            })
+            }
+            p3PageCacheSet('userAlbums', source, { items: next.items, total: next.total, hasMore: next.hasMore, nextOffset: next.nextOffset })
+            setState(next)
           })
           .catch(function (error) {
             if (cancelled) return
             setState({ phase: 'error', items: [], total: 0, hasMore: false, nextOffset: 0, error: errorText(error), loadingMore: false })
           })
         return function () { cancelled = true }
-      }, [source, reload])
+      }, [source, reload, refreshVersion])
 
       function loadMore() {
         if (state.loadingMore || state.hasMore !== true) return
@@ -213805,6 +213818,8 @@ window.__ModuleLoader__.load({
       var prefsPair = useState({ open: false, phase: 'idle', items: [], note: '', draft: {}, busy: false })
       var prefs = prefsPair[0]
       var setPrefs = prefsPair[1]
+      // 顶栏「刷新」按钮的手动刷新信号（版本号变化 → 重读一次）。
+      var refreshVersion = useStore(p3PageRefreshStore).version
 
       useEffect(function () {
         // 有缓存且不是用户点刷新（reload 仍为 0）：沿用上次内容。
@@ -213835,7 +213850,7 @@ window.__ModuleLoader__.load({
             setState({ phase: 'error', personalFm: [], songs: [], playlists: [], partial: false, error: errorText(error) })
           })
         return function () { cancelled = true }
-      }, [source, reload])
+      }, [source, reload, refreshVersion])
 
       function startFm(launch) {
         if (fmBusy) return
@@ -215547,6 +215562,8 @@ window.__ModuleLoader__.load({
         } else {
           void loadProviders()
           void loadMyPlaylists(source)
+          // 手动刷新才清缓存并让推荐/探索/收藏专辑重读；页签切换与窗口切换都不再自动刷新。
+          p3PageRefreshAll(source)
           showToast(t('p3.refreshOnline'))
         }
       }

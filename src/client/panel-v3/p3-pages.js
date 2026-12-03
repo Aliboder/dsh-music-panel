@@ -452,21 +452,26 @@ function P3PlaylistsPage(props) {
 /** 收藏专辑：Folia 的 library@1.getUserAlbums（账号在平台上收藏的专辑，分页 50）。 */
 function P3UserAlbumsPage(props) {
   var source = props.route.source
-  var statePair = useState({ phase: 'loading', items: [], total: 0, hasMore: false, nextOffset: 0, error: '', loadingMore: false })
+  var cached = p3PageCacheGet('userAlbums', source)
+  var statePair = useState(cached
+    ? { phase: 'ready', items: cached.items || [], total: cached.total || 0, hasMore: cached.hasMore === true, nextOffset: cached.nextOffset || 0, error: '', loadingMore: false }
+    : { phase: 'loading', items: [], total: 0, hasMore: false, nextOffset: 0, error: '', loadingMore: false })
   var state = statePair[0]
   var setState = statePair[1]
   var reloadPair = useState(0)
   var reload = reloadPair[0]
   var setReload = reloadPair[1]
+  var refreshVersion = useStore(p3PageRefreshStore).version
 
   useEffect(function () {
+    if (reload === 0 && p3PageCacheGet('userAlbums', source)) return undefined
     var cancelled = false
     setState({ phase: 'loading', items: [], total: 0, hasMore: false, nextOffset: 0, error: '', loadingMore: false })
     getJson(API + 'online/user-albums?provider=' + encodeURIComponent(source) + '&limit=50&offset=0')
       .then(function (body) {
         if (cancelled) return
         var items = Array.isArray(body && body.items) ? body.items : []
-        setState({
+        var next = {
           phase: 'ready',
           items: items,
           total: Number(body && body.total) || items.length,
@@ -474,14 +479,16 @@ function P3UserAlbumsPage(props) {
           nextOffset: Number(body && body.nextOffset) || items.length,
           error: '',
           loadingMore: false,
-        })
+        }
+        p3PageCacheSet('userAlbums', source, { items: next.items, total: next.total, hasMore: next.hasMore, nextOffset: next.nextOffset })
+        setState(next)
       })
       .catch(function (error) {
         if (cancelled) return
         setState({ phase: 'error', items: [], total: 0, hasMore: false, nextOffset: 0, error: errorText(error), loadingMore: false })
       })
     return function () { cancelled = true }
-  }, [source, reload])
+  }, [source, reload, refreshVersion])
 
   function loadMore() {
     if (state.loadingMore || state.hasMore !== true) return
@@ -736,6 +743,8 @@ function P3DiscoverPage(props) {
   var prefsPair = useState({ open: false, phase: 'idle', items: [], note: '', draft: {}, busy: false })
   var prefs = prefsPair[0]
   var setPrefs = prefsPair[1]
+  // 顶栏「刷新」按钮的手动刷新信号（版本号变化 → 重读一次）。
+  var refreshVersion = useStore(p3PageRefreshStore).version
 
   useEffect(function () {
     // 有缓存且不是用户点刷新（reload 仍为 0）：沿用上次内容。
@@ -766,7 +775,7 @@ function P3DiscoverPage(props) {
         setState({ phase: 'error', personalFm: [], songs: [], playlists: [], partial: false, error: errorText(error) })
       })
     return function () { cancelled = true }
-  }, [source, reload])
+  }, [source, reload, refreshVersion])
 
   function startFm(launch) {
     if (fmBusy) return

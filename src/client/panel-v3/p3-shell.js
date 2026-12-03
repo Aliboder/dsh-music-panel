@@ -244,6 +244,8 @@ function P3TopBar(props) {
     } else {
       void loadProviders()
       void loadMyPlaylists(source)
+      // 手动刷新才清缓存并让推荐/探索/收藏专辑重读；页签切换与窗口切换都不再自动刷新。
+      p3PageRefreshAll(source)
       showToast(t('p3.refreshOnline'))
     }
   }
