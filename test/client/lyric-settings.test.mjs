@@ -149,7 +149,7 @@ test('保留平台逐字歌词与全局偏移都有真实消费者', () => {
   const pendolo = readFileSync(join(root, 'src/client/render/styles/folia-pendolo.js'), 'utf8')
   assert.match(pendolo, /player\.seek\(\(Number\(seconds\) \|\| 0\) - clipStartSec \+ offsetRef\.current\)/, '时计 line clicks too')
   const composer = readFileSync(join(root, 'src/client/components/ui/composer.js'), 'utf8')
-  assert.match(composer, /lyricClock\(time\.currentTime \+ composerClipStartSec, lyricOffsetMs, prefs\.lyricGlobalOffsetMs\)/, 'the composer strip uses the same clip-aware clock')
+  assert.match(composer, /lyricClock\(\s*time\.currentTime \+ composerClipStartSec,\s*lyricOffsetMs,\s*prefs\.lyricGlobalOffsetMs,?\s*\)/, 'the composer strip uses the same clip-aware clock')
   assert.match(composer, /mpPrepareLyrics\(saved\.document, trackPath, saved\.chorusRanges\)/, 'a filter change re-bakes the composer strip too')
   assert.match(composer, /lyricSourceKey/, 'a source/priority change refreshes the composer strip')
   const lyrics = readFileSync(join(root, 'src/client/services/lyrics/lyrics.js'), 'utf8')

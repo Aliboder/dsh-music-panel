@@ -1405,7 +1405,12 @@ const createMpvSession = ({
         };
         const commands = [];
         if (target.audioDevice !== applied.audioDevice) commands.push(['set_property', 'audio-device', target.audioDevice]);
-        if (target.exclusive !== applied.exclusive) commands.push(['set_property', 'audio-exclusive', target.exclusive]);
+        if (target.exclusive !== applied.exclusive) {
+            commands.push(['set_property', 'audio-exclusive', target.exclusive]);
+            // 独占开关变化时再设一次 audio-device，逼 mpv 重开音频输出：
+            // 只改 audio-exclusive 不一定立即解除 WASAPI 独占锁，别的程序会一直没声音。
+            commands.push(['set_property', 'audio-device', target.audioDevice]);
+        }
         if (target.spdif !== applied.spdif) commands.push(['set_property', 'audio-spdif', target.spdif]);
         if (target.volume !== applied.volume) commands.push(['set_property', 'volume', target.volume]);
         if (target.mute !== applied.mute) commands.push(['set_property', 'mute', target.mute]);

@@ -20,7 +20,8 @@ test('the strip keeps its own height in a tight composer stack', () => {
 
 test('the viewport still owns the horizontal clip', () => {
   const viewport = theme.slice(theme.indexOf('.mp-composer-lyric-viewport{'), theme.indexOf('.mp-composer-lyric-layer{'))
-  assert.match(viewport, /height:calc\(20px \+ var\(--dsh-content-font-delta,0px\)\)/)
+  assert.match(viewport, /height:calc\(22px \+ var\(--dsh-content-font-delta,0px\)\)/)
+  assert.match(viewport, /padding-right:3px/, 'room for the enlarged last word on the right')
   assert.match(viewport, /overflow:hidden/)
 })
 console.log('composer-lyrics-layout.test.mjs ok')

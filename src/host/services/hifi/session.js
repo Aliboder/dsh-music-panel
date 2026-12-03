@@ -96,6 +96,8 @@ export function createHifiSession({ runtime, dataDir } = {}) {
       await bridge.stop()
     },
     async stopSync() { session.killSync(); await bridge.stop() },
+    /** 进程退出路径：同步杀掉 mpv，别让它继续占着 WASAPI 独占设备。 */
+    kill() { try { session.killSync() } catch (error) { /* best effort */ } },
     dataDir,
   }
 }

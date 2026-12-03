@@ -115,7 +115,12 @@ export function apply(ctx, rawConfig) {
   }, 'music: audio focus')
 
   // Watchers do not outlive the plugin; config writes resync them from the route.
+  // 退出/卸载时同步杀掉 mpv：只走异步 dispose() 时进程可能在 app 退出前来不及退，
+  // 独占模式下 WASAPI 设备会被它继续占着，别的程序要等它超时才恢复声音。
+  const killHifiOnExit = () => { try { hifiSession.kill() } catch (error) { /* best effort */ } }
+  process.on('exit', killHifiOnExit)
   ctx.effect(() => () => {
+    process.removeListener('exit', killHifiOnExit)
     void hifiSession.dispose().catch(() => {})
   }, 'music: hifi session')
   ctx.effect(() => () => watcher.stop(), 'music: folder watcher')
