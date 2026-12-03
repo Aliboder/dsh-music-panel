@@ -210,10 +210,44 @@ function P3FavoritesPage(props) {
   return h(P3LocalList, Object.assign({}, props, { items: items }))
 }
 
+/** 歌单内搜索：标题 / 歌手 / 专辑，大小写不敏感。 */
+function p3TrackMatches(track, query) {
+  var q = String(query || '').trim().toLowerCase()
+  if (q === '') return true
+  var fields = [track && track.title, track && track.artist, track && track.album, track && track.alias]
+  for (var i = 0; i < fields.length; i += 1) {
+    if (String(fields[i] || '').toLowerCase().indexOf(q) >= 0) return true
+  }
+  return false
+}
+
+function p3PlaylistSearchRow(props) {
+  return h('div', { className: 'mpv3-list-search' },
+    icon('search', 13),
+    h('input', {
+      type: 'search',
+      value: props.value,
+      placeholder: t('p3.playlistSearchPlaceholder'),
+      'aria-label': t('p3.playlistSearchPlaceholder'),
+      autoComplete: 'off',
+      onChange: function (event) { props.onChange(event.target.value) },
+    }),
+    props.loading === true ? h('span', { className: 'mpv3-list-search-hint' }, t('p3.playlistSearchLoading')) : null,
+    props.value !== '' && props.loading !== true
+      ? h('span', { className: 'mpv3-list-search-count' }, props.matched + ' / ' + props.total)
+      : null,
+    props.value !== ''
+      ? h('button', { type: 'button', className: 'mpv3-list-search-clear', title: t('p3.clearSearch'), onClick: function () { props.onChange('') } }, icon('close', 12))
+      : null,
+  )
+}
 function P3PlaylistPage(props) {
   var source = props.route.source
   if (source !== 'local') return h(P3OnlinePlaylistPage, props)
   var items = p3CurrentTracks(props.route, props.library, props.online, props.prefs)
+  var searchPair = useState('')
+  var searchQuery = searchPair[0]
+  var setSearchQuery = searchPair[1]
   var playlist = p3CurrentPlaylist('local')
   if (!playlist) {
     return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
@@ -221,8 +255,10 @@ function P3PlaylistPage(props) {
     ))
   }
   var cover = items[0]
+  var shownItems = searchQuery.trim() === '' ? items : items.filter(function (track) { return p3TrackMatches(track, searchQuery) })
+  var searching = searchQuery.trim() !== ''
   return h(P3List, {
-    items: items,
+    items: shownItems,
     header: h('div', null,
       h(P3Hero, {
         eyebrow: t('v2.playlist'),
@@ -235,13 +271,16 @@ function P3PlaylistPage(props) {
           h(IconButton, { icon: 'more', title: t('page.more'), onClick: function () { openP3Playlist('manage', playlist) } }),
         ),
       }),
+      p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length }),
     ),
     currentPath: props.currentPath,
     playing: props.playing,
     favoriteSet: props.favoriteSet,
     selectedSet: {},
     resetKey: 'playlist:' + playlist.id,
-    empty: h(P3Empty, { icon: 'list', title: t('p3.playlistEmpty'), hint: t('p3.playlistEmptyHint') }),
+    empty: searching
+      ? h(P3Empty, { icon: 'search', title: t('p3.playlistSearchEmpty') })
+      : h(P3Empty, { icon: 'list', title: t('p3.playlistEmpty'), hint: t('p3.playlistEmptyHint') }),
   })
 }
 
@@ -1305,7 +1344,35 @@ function P3OnlinePlaylistPage(props) {
     if (!collection) return
     if (String(store.playlistId) !== String(collection.id) || store.playlistPhase === 'idle' || store.playlistPhase === 'error') void openOnlinePlaylist(collection)
   }, [props.route.param, props.route.source])
+  var searchPair = useState('')
+  var searchQuery = searchPair[0]
+  var setSearchQuery = searchPair[1]
+  var searchLoadPair = useState(false)
+  var searchLoading = searchLoadPair[0]
+  var setSearchLoading = searchLoadPair[1]
+  // 大歌单的搜索要覆盖整张歌单：输入后把剩下的分页补完再过滤。
+  useEffect(function () {
+    var query = String(searchQuery || '').trim()
+    if (query.length < 2) { setSearchLoading(false); return undefined }
+    if (props.online.playlistHasMore !== true) { setSearchLoading(false); return undefined }
+    var cancelled = false
+    setSearchLoading(true)
+    ;(async function () {
+      var guard = 0
+      while (!cancelled && guard < 30) {
+        var state = onlineStore.get()
+        if (state.playlistHasMore !== true) break
+        if (collection && String(state.playlistId) !== String(collection.id)) break
+        await loadMoreOnlinePlaylist()
+        guard += 1
+      }
+      if (!cancelled) setSearchLoading(false)
+    })()
+    return function () { cancelled = true }
+  }, [searchQuery, props.online.playlistHasMore])
   var items = p3OnlineTrackList(props.online.playlistSongs)
+  var searching = searchQuery.trim() !== ''
+  var shownItems = searching ? items.filter(function (track) { return p3TrackMatches(track, searchQuery) }) : items
   var totalCount = Number(props.online.playlistTrackCount) || items.length
   var canRemove = collection && collection.isOwned === true && p3SourceCaps(props.route.source).playlistTrackMutations === true
   function removeTrack(track) {
@@ -1398,19 +1465,22 @@ function P3OnlinePlaylistPage(props) {
   if (props.online.playlistPhase === 'loading') return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, h(P3Skeleton, { count: 8 })))
   if (props.online.playlistPhase === 'error') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: props.online.error, retry: function () { void openOnlinePlaylist(collection) } }))
   return h(P3List, {
-    items: items,
-    header: h(P3Hero, {
-      eyebrow: t('v2.playlist'),
-      title: props.online.playlistName || (collection && collection.name) || t('v2.playlist'),
-      coverSrc: collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
-      meta: h('span', null, totalCount + ' ' + t('p3.unitSong')),
-      actions: h('div', { className: 'mpv3-hero-actions' },
-        h(Button, { variant: 'primary', icon: 'play', disabled: playAllBusy, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
-        h(Button, { variant: 'ghost', icon: 'shuffle', disabled: playAllBusy, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
-        h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true) } }, t('p3.reload')),
-        collection && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
-      ),
-    }),
+    items: shownItems,
+    header: h('div', null,
+      h(P3Hero, {
+        eyebrow: t('v2.playlist'),
+        title: props.online.playlistName || (collection && collection.name) || t('v2.playlist'),
+        coverSrc: collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
+        meta: h('span', null, totalCount + ' ' + t('p3.unitSong')),
+        actions: h('div', { className: 'mpv3-hero-actions' },
+          h(Button, { variant: 'primary', icon: 'play', disabled: playAllBusy, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
+          h(Button, { variant: 'ghost', icon: 'shuffle', disabled: playAllBusy, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
+          h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true) } }, t('p3.reload')),
+          collection && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
+        ),
+      }),
+      p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length, loading: searchLoading }),
+    ),
     currentPath: props.currentPath,
     playing: props.playing,
     favoriteSet: props.favoriteSet,
@@ -1423,7 +1493,9 @@ function P3OnlinePlaylistPage(props) {
     loadMoreError: props.online.playlistPageError || '',
     onLoadMore: function () { void loadMoreOnlinePlaylist() },
     resetKey: 'online-playlist:' + props.route.param,
-    empty: h(P3Empty, { icon: 'list', title: t('p3.playlistEmpty') }),
+    empty: searching
+      ? h(P3Empty, { icon: 'search', title: t('p3.playlistSearchEmpty') })
+      : h(P3Empty, { icon: 'list', title: t('p3.playlistEmpty') }),
   })
 }
 

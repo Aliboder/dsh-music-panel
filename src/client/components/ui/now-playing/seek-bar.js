@@ -1,6 +1,11 @@
 function WaveSeekBar(props) {
   var accent = useCoverAccent(props.cover || '', props.imageRef)
   var time = usePlayerTime()
+  var snap = usePlayerSnapshot()
+  var prefs = usePrefs()
+  var track = snap.queue[snap.index] || null
+  var chorusStart = useChorusStart(track)
+  var chorusFraction = mpChorusFractionOf(chorusStart, readSavedLyricOffset(track ? track.path : '') + Number(prefs.lyricGlobalOffsetMs || 0), effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true))
   var seekPair = useState(null)
   var seeking = seekPair[0]
   var setSeeking = seekPair[1]
@@ -273,6 +278,9 @@ function WaveSeekBar(props) {
       className: cx('mp-np-reflect-wave', active !== true && 'is-fading', props.wave === false && 'is-rail'),
       'aria-hidden': 'true',
     }),
+    chorusFraction !== null
+      ? h('span', { className: 'mp-seek-chorus', style: { left: (chorusFraction * 100) + '%' }, 'aria-hidden': 'true', title: t('player.chorusMarker') })
+      : null,
     h('input', {
       type: 'range',
       className: 'mp-wave-seek-input',

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "377cf0085a4d"
+    var CLIENT_BUILD = "951951acfa2b"
 
     // ── src/client/app/runtime.js
     /**
@@ -8608,6 +8608,7 @@ window.__ModuleLoader__.load({
         'v2.back': '全部',
         'v2.cached': '已缓存',
         'v2.cacheProgress': '缓存中 {pct}%',
+      'player.chorusMarker': '高潮起点',
         'v2.sortTitle': '标题',
         'v2.sortArtist': '歌手',
         'v2.sortDuration': '时长',
@@ -9878,6 +9879,9 @@ window.__ModuleLoader__.load({
         'p3.playlistDeleteConfirm': '删除歌单「{name}」？',
         'p3.playlistDeleted': '歌单已删除',
         'p3.playlistEmpty': '歌单是空的',
+      'p3.playlistSearchPlaceholder': '在歌单中搜索',
+      'p3.playlistSearchLoading': '正在加载剩余歌曲…',
+      'p3.playlistSearchEmpty': '没有匹配的歌曲',
         'p3.playlistEmptyHint': '右键歌曲加入这个歌单。',
         'p3.playlistMissing': '找不到这个歌单',
         'p3.playlistManage': '管理歌单',
@@ -9973,6 +9977,7 @@ window.__ModuleLoader__.load({
         'v2.back': 'All',
         'v2.cached': 'Cached',
         'v2.cacheProgress': 'Caching {pct}%',
+      'player.chorusMarker': 'Chorus starts here',
         'v2.sortTitle': 'Title',
         'v2.sortArtist': 'Artist',
         'v2.sortDuration': 'Duration',
@@ -11239,6 +11244,9 @@ window.__ModuleLoader__.load({
         'p3.playlistDeleteConfirm': 'Delete playlist "{name}"?',
         'p3.playlistDeleted': 'Playlist deleted',
         'p3.playlistEmpty': 'This playlist is empty',
+      'p3.playlistSearchPlaceholder': 'Search this playlist',
+      'p3.playlistSearchLoading': 'Loading the remaining songs…',
+      'p3.playlistSearchEmpty': 'No matching songs',
         'p3.playlistEmptyHint': 'Right-click a song to add it.',
         'p3.playlistMissing': 'Playlist not found',
         'p3.playlistManage': 'Manage playlist',
@@ -199284,6 +199292,16 @@ window.__ModuleLoader__.load({
       '.mp-time{font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary,#8a8a93);font-variant-numeric:tabular-nums;width:38px;text-align:center;flex:none;transition:color .12s}',
       '.mp-time.is-preview{color:var(--dsw-alias-state-business-primary,#4176E6)}',
       '.mp-seek{position:relative;flex:1;height:18px;display:flex;align-items:center;min-width:0;cursor:pointer}',
+      // 歌单内搜索行（放在列表头里，Hero 下方）。
+      '.mpv3-list-search{display:flex;align-items:center;gap:8px;margin:0 6px 14px;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);min-height:34px}',
+      '.mpv3-list-search:focus-within{box-shadow:0 0 0 1px var(--dsw-alias-state-business-primary)}',
+      '.mpv3-list-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}',
+      '.mpv3-list-search input::placeholder{color:var(--dsw-alias-label-tertiary)}',
+      '.mpv3-list-search-hint,.mpv3-list-search-count{font-size:12px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;flex:none}',
+      '.mpv3-list-search-clear{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;padding:2px;flex:none}',
+      // 进度条上的高潮起点标记（Folia 的 chorus marker）。
+      '.mp-seek-chorus{position:absolute;top:50%;transform:translate(-50%,-50%);width:2px;height:10px;border-radius:1px;background:var(--dsw-alias-state-business-primary,#7aaaff);opacity:.9;pointer-events:none;z-index:2}',
+      '.mp-wave-seek .mp-seek-chorus{height:14px}',
       '.mp-seek::before{content:\'\';position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary,#f4f4f5) 16%,transparent);pointer-events:none;transition:height .16s,background .16s}',
       '.mp-seek-buffer{position:absolute;left:0;top:50%;height:3px;transform:translateY(-50%);border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary,#f4f4f5) 24%,transparent);pointer-events:none;transition:height .16s,width .2s}',
       '.mp-seek::after{content:\'\';position:absolute;left:0;top:50%;height:3px;width:var(--mp-p,0%);transform:translateY(-50%);border-radius:999px;background:linear-gradient(90deg,var(--dsw-alias-state-business-primary,#4176E6),#8bd0ff);pointer-events:none;transition:height .16s}',
@@ -200872,8 +200890,66 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // 在线歌曲的高潮（chorus）起点：与 Folia 的进度条高潮标记同源（provider 的 getChorusRanges）。
+    // 缓存按 provider:id，取到后通知订阅者重算位置。
+    var mpChorusStartCache = {}
+    var mpChorusStartWaiters = []
+
+    function mpChorusStartOf(track) {
+      if (!track || typeof track.onlineProvider !== 'string' || track.onlineProvider === '' || track.onlineProvider === 'local') return null
+      if (typeof track.onlineId !== 'string' || track.onlineId === '') return null
+      var key = track.onlineProvider + ':' + track.onlineId
+      if (Object.prototype.hasOwnProperty.call(mpChorusStartCache, key)) return mpChorusStartCache[key]
+      mpChorusStartCache[key] = null
+      getJson(API + 'online/chorus?provider=' + encodeURIComponent(track.onlineProvider) + '&id=' + encodeURIComponent(track.onlineId))
+        .then(function (body) {
+          var ranges = Array.isArray(body && body.chorus) ? body.chorus : []
+          var start = null
+          ranges.forEach(function (range) {
+            var at = Number(range && (range.startTime !== undefined ? range.startTime : range.start))
+            if (isFinite(at) && at >= 0 && (start === null || at < start)) start = at
+          })
+          mpChorusStartCache[key] = start
+          mpChorusStartWaiters.slice().forEach(function (notify) { notify(key) })
+        })
+        .catch(function () {
+          mpChorusStartCache[key] = null
+        })
+      return null
+    }
+
+    function useChorusStart(track) {
+      var key = track && typeof track.onlineProvider === 'string' && track.onlineProvider !== '' ? track.onlineProvider + ':' + track.onlineId : ''
+      var pair = useState(null)
+      useEffect(function () {
+        if (key === '') { pair[1](null); return undefined }
+        var cached = mpChorusStartCache[key]
+        pair[1](cached === undefined ? null : cached)
+        mpChorusStartOf(track)
+        function notify(changed) { if (changed === key) pair[1](mpChorusStartCache[key]) }
+        mpChorusStartWaiters.push(notify)
+        return function () {
+          var at = mpChorusStartWaiters.indexOf(notify)
+          if (at >= 0) mpChorusStartWaiters.splice(at, 1)
+        }
+      }, [key])
+      return pair[0]
+    }
+
+    /** 高潮标记在进度条上的比例；和 Folia 一样，贴着两端 1% 内的不画。 */
+    function mpChorusFractionOf(startSec, offsetMs, durationSec) {
+      if (startSec === null || !(durationSec > 0)) return null
+      var fraction = (Number(startSec) + (Number(offsetMs) || 0) / 1000) / durationSec
+      if (!isFinite(fraction) || fraction <= 0.01 || fraction >= 0.99) return null
+      return fraction
+    }
     function SeekBar(props) {
       var time = usePlayerTime()
+      var snap = usePlayerSnapshot()
+      var prefs = usePrefs()
+      var track = snap.queue[snap.index] || null
+      var chorusStart = useChorusStart(track)
+      var chorusFraction = mpChorusFractionOf(chorusStart, readSavedLyricOffset(track ? track.path : '') + Number(prefs.lyricGlobalOffsetMs || 0), effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true))
       var pair = useState(null)
       var seeking = pair[0]
       var setSeeking = pair[1]
@@ -200907,6 +200983,9 @@ window.__ModuleLoader__.load({
           },
         },
         h('span', { className: 'mp-seek-buffer', style: { width: bufferedPercent + '%' } }),
+        chorusFraction !== null
+          ? h('span', { className: 'mp-seek-chorus', style: { left: (chorusFraction * 100) + '%' }, 'aria-hidden': 'true', title: t('player.chorusMarker') })
+          : null,
         h('input', {
           type: 'range',
           min: 0,
@@ -203743,6 +203822,11 @@ window.__ModuleLoader__.load({
     function WaveSeekBar(props) {
       var accent = useCoverAccent(props.cover || '', props.imageRef)
       var time = usePlayerTime()
+      var snap = usePlayerSnapshot()
+      var prefs = usePrefs()
+      var track = snap.queue[snap.index] || null
+      var chorusStart = useChorusStart(track)
+      var chorusFraction = mpChorusFractionOf(chorusStart, readSavedLyricOffset(track ? track.path : '') + Number(prefs.lyricGlobalOffsetMs || 0), effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true))
       var seekPair = useState(null)
       var seeking = seekPair[0]
       var setSeeking = seekPair[1]
@@ -204015,6 +204099,9 @@ window.__ModuleLoader__.load({
           className: cx('mp-np-reflect-wave', active !== true && 'is-fading', props.wave === false && 'is-rail'),
           'aria-hidden': 'true',
         }),
+        chorusFraction !== null
+          ? h('span', { className: 'mp-seek-chorus', style: { left: (chorusFraction * 100) + '%' }, 'aria-hidden': 'true', title: t('player.chorusMarker') })
+          : null,
         h('input', {
           type: 'range',
           className: 'mp-wave-seek-input',
@@ -213347,10 +213434,44 @@ window.__ModuleLoader__.load({
       return h(P3LocalList, Object.assign({}, props, { items: items }))
     }
 
+    /** 歌单内搜索：标题 / 歌手 / 专辑，大小写不敏感。 */
+    function p3TrackMatches(track, query) {
+      var q = String(query || '').trim().toLowerCase()
+      if (q === '') return true
+      var fields = [track && track.title, track && track.artist, track && track.album, track && track.alias]
+      for (var i = 0; i < fields.length; i += 1) {
+        if (String(fields[i] || '').toLowerCase().indexOf(q) >= 0) return true
+      }
+      return false
+    }
+
+    function p3PlaylistSearchRow(props) {
+      return h('div', { className: 'mpv3-list-search' },
+        icon('search', 13),
+        h('input', {
+          type: 'search',
+          value: props.value,
+          placeholder: t('p3.playlistSearchPlaceholder'),
+          'aria-label': t('p3.playlistSearchPlaceholder'),
+          autoComplete: 'off',
+          onChange: function (event) { props.onChange(event.target.value) },
+        }),
+        props.loading === true ? h('span', { className: 'mpv3-list-search-hint' }, t('p3.playlistSearchLoading')) : null,
+        props.value !== '' && props.loading !== true
+          ? h('span', { className: 'mpv3-list-search-count' }, props.matched + ' / ' + props.total)
+          : null,
+        props.value !== ''
+          ? h('button', { type: 'button', className: 'mpv3-list-search-clear', title: t('p3.clearSearch'), onClick: function () { props.onChange('') } }, icon('close', 12))
+          : null,
+      )
+    }
     function P3PlaylistPage(props) {
       var source = props.route.source
       if (source !== 'local') return h(P3OnlinePlaylistPage, props)
       var items = p3CurrentTracks(props.route, props.library, props.online, props.prefs)
+      var searchPair = useState('')
+      var searchQuery = searchPair[0]
+      var setSearchQuery = searchPair[1]
       var playlist = p3CurrentPlaylist('local')
       if (!playlist) {
         return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
@@ -213358,8 +213479,10 @@ window.__ModuleLoader__.load({
         ))
       }
       var cover = items[0]
+      var shownItems = searchQuery.trim() === '' ? items : items.filter(function (track) { return p3TrackMatches(track, searchQuery) })
+      var searching = searchQuery.trim() !== ''
       return h(P3List, {
-        items: items,
+        items: shownItems,
         header: h('div', null,
           h(P3Hero, {
             eyebrow: t('v2.playlist'),
@@ -213372,13 +213495,16 @@ window.__ModuleLoader__.load({
               h(IconButton, { icon: 'more', title: t('page.more'), onClick: function () { openP3Playlist('manage', playlist) } }),
             ),
           }),
+          p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length }),
         ),
         currentPath: props.currentPath,
         playing: props.playing,
         favoriteSet: props.favoriteSet,
         selectedSet: {},
         resetKey: 'playlist:' + playlist.id,
-        empty: h(P3Empty, { icon: 'list', title: t('p3.playlistEmpty'), hint: t('p3.playlistEmptyHint') }),
+        empty: searching
+          ? h(P3Empty, { icon: 'search', title: t('p3.playlistSearchEmpty') })
+          : h(P3Empty, { icon: 'list', title: t('p3.playlistEmpty'), hint: t('p3.playlistEmptyHint') }),
       })
     }
 
@@ -214442,7 +214568,35 @@ window.__ModuleLoader__.load({
         if (!collection) return
         if (String(store.playlistId) !== String(collection.id) || store.playlistPhase === 'idle' || store.playlistPhase === 'error') void openOnlinePlaylist(collection)
       }, [props.route.param, props.route.source])
+      var searchPair = useState('')
+      var searchQuery = searchPair[0]
+      var setSearchQuery = searchPair[1]
+      var searchLoadPair = useState(false)
+      var searchLoading = searchLoadPair[0]
+      var setSearchLoading = searchLoadPair[1]
+      // 大歌单的搜索要覆盖整张歌单：输入后把剩下的分页补完再过滤。
+      useEffect(function () {
+        var query = String(searchQuery || '').trim()
+        if (query.length < 2) { setSearchLoading(false); return undefined }
+        if (props.online.playlistHasMore !== true) { setSearchLoading(false); return undefined }
+        var cancelled = false
+        setSearchLoading(true)
+        ;(async function () {
+          var guard = 0
+          while (!cancelled && guard < 30) {
+            var state = onlineStore.get()
+            if (state.playlistHasMore !== true) break
+            if (collection && String(state.playlistId) !== String(collection.id)) break
+            await loadMoreOnlinePlaylist()
+            guard += 1
+          }
+          if (!cancelled) setSearchLoading(false)
+        })()
+        return function () { cancelled = true }
+      }, [searchQuery, props.online.playlistHasMore])
       var items = p3OnlineTrackList(props.online.playlistSongs)
+      var searching = searchQuery.trim() !== ''
+      var shownItems = searching ? items.filter(function (track) { return p3TrackMatches(track, searchQuery) }) : items
       var totalCount = Number(props.online.playlistTrackCount) || items.length
       var canRemove = collection && collection.isOwned === true && p3SourceCaps(props.route.source).playlistTrackMutations === true
       function removeTrack(track) {
@@ -214535,19 +214689,22 @@ window.__ModuleLoader__.load({
       if (props.online.playlistPhase === 'loading') return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, h(P3Skeleton, { count: 8 })))
       if (props.online.playlistPhase === 'error') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: props.online.error, retry: function () { void openOnlinePlaylist(collection) } }))
       return h(P3List, {
-        items: items,
-        header: h(P3Hero, {
-          eyebrow: t('v2.playlist'),
-          title: props.online.playlistName || (collection && collection.name) || t('v2.playlist'),
-          coverSrc: collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
-          meta: h('span', null, totalCount + ' ' + t('p3.unitSong')),
-          actions: h('div', { className: 'mpv3-hero-actions' },
-            h(Button, { variant: 'primary', icon: 'play', disabled: playAllBusy, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
-            h(Button, { variant: 'ghost', icon: 'shuffle', disabled: playAllBusy, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
-            h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true) } }, t('p3.reload')),
-            collection && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
-          ),
-        }),
+        items: shownItems,
+        header: h('div', null,
+          h(P3Hero, {
+            eyebrow: t('v2.playlist'),
+            title: props.online.playlistName || (collection && collection.name) || t('v2.playlist'),
+            coverSrc: collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
+            meta: h('span', null, totalCount + ' ' + t('p3.unitSong')),
+            actions: h('div', { className: 'mpv3-hero-actions' },
+              h(Button, { variant: 'primary', icon: 'play', disabled: playAllBusy, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
+              h(Button, { variant: 'ghost', icon: 'shuffle', disabled: playAllBusy, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
+              h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true) } }, t('p3.reload')),
+              collection && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
+            ),
+          }),
+          p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length, loading: searchLoading }),
+        ),
         currentPath: props.currentPath,
         playing: props.playing,
         favoriteSet: props.favoriteSet,
@@ -214560,7 +214717,9 @@ window.__ModuleLoader__.load({
         loadMoreError: props.online.playlistPageError || '',
         onLoadMore: function () { void loadMoreOnlinePlaylist() },
         resetKey: 'online-playlist:' + props.route.param,
-        empty: h(P3Empty, { icon: 'list', title: t('p3.playlistEmpty') }),
+        empty: searching
+          ? h(P3Empty, { icon: 'search', title: t('p3.playlistSearchEmpty') })
+          : h(P3Empty, { icon: 'list', title: t('p3.playlistEmpty') }),
       })
     }
 
