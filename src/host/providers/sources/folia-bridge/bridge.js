@@ -21,6 +21,40 @@ const unavailable = (sourceId, what) => {
   throw new MusicError('这个音源不支持 ' + what, { code: 'unavailable', sourceId })
 }
 
+/** FoliaText → 当前语言的字符串（上游的 label 可能已经是字符串）。 */
+const textOfValue = (texts, value) => {
+  if (value === null || value === undefined) return ''
+  try {
+    return texts ? texts.resolveText(value) : (typeof value === 'string' ? value : '')
+  } catch {
+    return typeof value === 'string' ? value : ''
+  }
+}
+
+/** Folia 的 getPersonalFmCatalog → 面板认的 FM 目录（模式 / 场景 / 分类）。 */
+const fmCatalogOf = (value, texts) => {
+  const answer = value && typeof value === 'object' ? value : {}
+  const listOf = (entries) => (Array.isArray(entries) ? entries : [])
+  return {
+    name: textOfValue(texts, answer.name),
+    modes: listOf(answer.modes).filter((mode) => mode && typeof mode === 'object').map((mode) => ({
+      id: String(mode.id ?? ''),
+      label: textOfValue(texts, mode.label),
+      keywords: listOf(mode.keywords).map((keyword) => textOfValue(texts, keyword)).filter(Boolean),
+    })),
+    scenes: listOf(answer.scenes).filter((scene) => scene && typeof scene === 'object').map((scene) => ({
+      id: String(scene.id ?? ''),
+      category: String(scene.category ?? ''),
+      label: textOfValue(texts, scene.label),
+      keywords: listOf(scene.keywords).map((keyword) => textOfValue(texts, keyword)).filter(Boolean),
+    })),
+    categories: listOf(answer.categories).filter((category) => category && typeof category === 'object').map((category) => ({
+      id: String(category.id ?? ''),
+      label: textOfValue(texts, category.label),
+    })),
+  }
+}
+
 export function createFoliaSource(options) {
   const { definition, sourceId, texts } = options
   const caps = definition?.capabilities ?? {}
@@ -133,6 +167,13 @@ export function createFoliaSource(options) {
     historyRecommendations: hasMethod(recommendations, 'getHistoryDates') && hasMethod(recommendations, 'getHistorySongs'),
     // 听歌上报：只有实现了 report 的平台才声明（网易云有，酷狗/波点/汽水都没有）。
     playbackReports: hasMethod(reports, 'report'),
+    // Folia 的 deriveFoliumSourceCapabilities 里剩下的几项：歌曲族（详情/可用性/替换/原页面）、
+    // FM 模式目录、日推风格、推荐偏好。声明与实现同源：方法在哪一项才为 true。
+    songDetail: Boolean(songsFamily),
+    personalFmModes: recommendations?.personalFmModes === true,
+    dailyStyleRecommendations: hasMethod(recommendations, 'getDailyStyleGroups'),
+    recommendationPreferences: hasMethod(recommendations, 'getRecommendationPreferences')
+      && hasMethod(recommendations, 'saveRecommendationPreferences'),
   }
 
   const source = {
@@ -248,6 +289,22 @@ export function createFoliaSource(options) {
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }
+  if (hasMethod(library, 'getUserAlbums')) {
+    source.myAlbums = async (ctx, page = {}) => {
+      const limit = Math.max(1, Number(page.limit) || 50)
+      const offset = Math.max(0, Number(page.offset) || 0)
+      try {
+        const answered = await library.getUserAlbums(accountId || undefined, limit, offset)
+        const items = Array.isArray(answered?.items) ? answered.items : []
+        return {
+          items: items.map((item) => albumCardOf(item, sourceId, texts)),
+          total: Number(answered?.total) || offset + items.length,
+          hasMore: answered?.hasMore === true,
+          nextOffset: Number(answered?.nextOffset) || offset + items.length,
+        }
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
   if (declared.playlistSongs) {
     source.playlistSongsPage = async (id, ctx, page = {}) => {
       const limit = Number(page.limit) || PAGE_SIZE
@@ -304,6 +361,14 @@ export function createFoliaSource(options) {
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }
+  if (hasMethod(mutations, 'createPlaylist')) {
+    source.createPlaylist = async (name) => {
+      try {
+        const made = await mutations.createPlaylist(String(name ?? ''))
+        return made ? playlistCardOf(made, sourceId, texts) : null
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
   if (declared.playlistTrackMutations) {
     source.removeFromPlaylist = async (song, playlistId) => {
       try {
@@ -328,6 +393,43 @@ export function createFoliaSource(options) {
           unavailable(sourceId, '订阅')
         }
         return true
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+
+  // ── 歌曲族（Folia songs@1）：详情 / 可用性 / 替换 / 原页面 / 曲库引用 ──────
+  if (hasMethod(songsFamily, 'getSong')) {
+    source.songDetail = async (id) => {
+      try {
+        const answered = await songsFamily.getSong(String(id ?? ''))
+        return answered ? songOf(answered, sourceId, texts) : null
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+  if (hasMethod(songsFamily, 'getAvailability')) {
+    // Folia 的 getAvailability 是同步的（画行时问）；这里原样保持同步。
+    source.songAvailability = (song) => {
+      try { return songsFamily.getAvailability(fullSongOf(song)) ?? null } catch { return null }
+    }
+  }
+  if (hasMethod(songsFamily, 'getReplacement')) {
+    source.songReplacement = async (song) => {
+      try {
+        const answered = await songsFamily.getReplacement(fullSongOf(song))
+        if (!answered || !answered.song) return null
+        return { song: songOf(answered.song, sourceId, texts), label: textOfValue(texts, answered.label) }
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+  if (hasMethod(songsFamily, 'getPageUrl')) {
+    source.songPageUrl = (song) => {
+      try { return String(songsFamily.getPageUrl(fullSongOf(song)) ?? '') } catch { return '' }
+    }
+  }
+  if (hasMethod(catalog, 'resolveSongCatalogRefs')) {
+    source.songCatalogRefs = async (song) => {
+      try {
+        return songOf(await catalog.resolveSongCatalogRefs(fullSongOf(song)), sourceId, texts)
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }
@@ -371,6 +473,74 @@ export function createFoliaSource(options) {
     }
   }
 
+  if (hasMethod(recommendations, 'getPersonalFmCatalog')) {
+    source.fmCatalog = async (station = '') => {
+      try {
+        const raw = await recommendations.getPersonalFmCatalog(station === '' ? undefined : String(station))
+        return fmCatalogOf(raw, texts)
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+  if (hasMethod(recommendations, 'getHistoryEntries')) {
+    source.historyEntries = async () => {
+      try {
+        const entries = await recommendations.getHistoryEntries()
+        return (Array.isArray(entries) ? entries : []).map((entry) => ({
+          id: String(entry?.id ?? ''),
+          label: textOfValue(texts, entry?.label),
+        }))
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+  if (hasMethod(recommendations, 'dislikeSong')) {
+    source.dislikeSong = async (song) => {
+      try { return await recommendations.dislikeSong(fullSongOf(song)) } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+  if (hasMethod(recommendations, 'getDailyStyleGroups')) {
+    source.dailyStyleGroups = async () => {
+      try {
+        const groups = await recommendations.getDailyStyleGroups()
+        return (Array.isArray(groups) ? groups : []).map((group) => ({
+          id: String(group?.id ?? ''),
+          tags: (Array.isArray(group?.tags) ? group.tags : []).map((tag) => ({
+            id: String(tag?.id ?? ''),
+            name: textOfValue(texts, tag?.name),
+          })),
+        }))
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+  if (hasMethod(recommendations, 'getDailyStyleSongs')) {
+    source.dailyStyleSongs = async () => {
+      try {
+        const answered = await recommendations.getDailyStyleSongs()
+        return {
+          songs: songsOf(answered?.songs, sourceId, texts),
+          selection: answered?.selection && typeof answered.selection === 'object' ? answered.selection : null,
+        }
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+  if (hasMethod(recommendations, 'setDailyStyle')) {
+    source.setDailyStyle = async (selection) => {
+      try {
+        await recommendations.setDailyStyle(selection ?? {})
+        return true
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+  if (hasMethod(recommendations, 'getRecommendationPreferences')) {
+    source.recommendationPreferences = async (entry) => {
+      try { return await recommendations.getRecommendationPreferences(entry) } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+  if (hasMethod(recommendations, 'saveRecommendationPreferences')) {
+    source.saveRecommendationPreferences = async (entry, preferences) => {
+      try { return await recommendations.saveRecommendationPreferences(entry, preferences) } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+
   // ── 探索页（Folia 的 explore@1：按游标分栏读，游标由上游自己的读取状态解释） ──
   if (declared.explore) {
     source.exploreFeed = async (ctx, cursor = '', listened = []) => {
@@ -396,6 +566,21 @@ export function createFoliaSource(options) {
       try {
         const answered = await catalog.getCloudTracks(PAGE_SIZE, (pageNumber - 1) * PAGE_SIZE)
         return songsOf(answered?.items, sourceId, texts).map((song) => ({ ...song, variant: 'cloud' }))
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+  if (hasMethod(library, 'getCloudCollection')) {
+    source.cloudCollection = async () => {
+      try {
+        const answered = await library.getCloudCollection()
+        return answered ? playlistCardOf(answered, sourceId, texts) : null
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+  if (hasMethod(library, 'getListeningRankCollections')) {
+    source.listeningRankCollections = async () => {
+      try {
+        return (await library.getListeningRankCollections() ?? []).map((item) => playlistCardOf(item, sourceId, texts))
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }
@@ -467,6 +652,11 @@ export function createFoliaSource(options) {
   if (hasMethod(lyrics, 'getChorusRanges')) {
     source.chorus = async (id) => {
       try { return await lyrics.getChorusRanges(String(id)) } catch { return null }
+    }
+  }
+  if (hasMethod(lyrics, 'getAlternateArtistName')) {
+    source.alternateArtistName = async (song) => {
+      try { return String((await lyrics.getAlternateArtistName(fullSongOf(song))) ?? '') } catch { return '' }
     }
   }
 

@@ -128,7 +128,8 @@ const KUGOU_CAPABILITIES = {
   userCloud: true,
   listeningRank: true,
   userAlbums: false,
-  playlistSubscription: false,
+  // 委派表里 subscriptionStatus/subscribeCollection 已经接到上游 mutations@1，能力表跟上。
+  playlistSubscription: true,
 }
 
 /** Navidrome signs in with credentials, not a QR code. */
