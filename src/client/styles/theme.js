@@ -352,7 +352,7 @@ var THEME_CSS = [
   '.mp-console.is-open .mp-console-panel{grid-template-rows:1fr}',
   '.mp-console-panel-inner{min-height:0;overflow:hidden;padding:0}',
   '.mp-console-panel-pad{min-height:0;padding:12px}',
-  '.mp-console-dock{display:none;flex:0 0 auto;position:relative;z-index:2;padding:0 12px}',
+  '.mp-console-dock{display:none;flex:0 0 auto;position:relative;z-index:2;padding:0 12px;margin-bottom:6px}',
   '.mp-console.is-open .mp-console-dock{display:block}',
   '.mp-console-panel{visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1),visibility 0s .28s}',
   '.mp-console.is-open .mp-console-panel{visibility:visible;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1)}',
