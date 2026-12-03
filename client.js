@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.4"
-    var CLIENT_BUILD = "cfb44fece16f"
+    var CLIENT_BUILD = "c378c44b8d4d"
     var BOOT_STARTED_AT = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : 0
 
     // ── src/client/app/runtime.js
@@ -221407,15 +221407,49 @@ window.__ModuleLoader__.load({
       var source = String(text || '')
       var chunks = []
       var cursor = 0
+      // 有的平台（QQ QRC / YRC）把词后的空格放在 word.text 的尾部：
+      // 这个词又被渲染成 inline-block，尾部空格会在行内块里被折叠掉，于是英文粘连。
+      // 所以这里把每个词的文本拆成「前导空白 + 核心词 + 尾部空白」：
+      // 空白一律作为 glue 输出，核心词才参与高亮/放大；fullText 里的间隙也并进 glue。
       for (var index = 0; index < words.length; index += 1) {
         var word = words[index]
-        var at = source.indexOf(word.text, cursor)
-        if (at < 0) return null
-        if (at > cursor) chunks.push({ glue: source.slice(cursor, at) })
-        chunks.push({ word: word, index: index })
-        cursor = at + word.text.length
+        var raw = String(word.text || '')
+        var core = raw.trim()
+        if (core === '') {
+          if (raw === '') continue
+          // 纯空白词（逐字符回退时会出现）：正常对齐并作为 glue 输出，不能重复计空格。
+          var spaceAt = source.indexOf(raw, cursor)
+          if (spaceAt >= 0) {
+            if (spaceAt > cursor) chunks.push({ glue: source.slice(cursor, spaceAt) })
+            chunks.push({ glue: raw })
+            cursor = spaceAt + raw.length
+          } else {
+            chunks.push({ glue: raw })
+          }
+          continue
+        }
+        var coreAt = raw.indexOf(core)
+        var lead = coreAt > 0 ? raw.slice(0, coreAt) : ''
+        var trail = coreAt + core.length < raw.length ? raw.slice(coreAt + core.length) : ''
+        var at = source.indexOf(raw, cursor)
+        if (at >= 0) {
+          if (at > cursor) chunks.push({ glue: source.slice(cursor, at) })
+          cursor = at + raw.length
+        } else {
+          // fullText 已被平台拼成无空格文本：用核心词对齐，空格仍从词自带的尾部补回。
+          var coreSourceAt = source.indexOf(core, cursor)
+          if (coreSourceAt < 0) return null
+          if (coreSourceAt > cursor) chunks.push({ glue: source.slice(cursor, coreSourceAt) })
+          cursor = coreSourceAt + core.length
+        }
+        if (lead !== '') chunks.push({ glue: lead })
+        chunks.push({ word: { text: core, start: word.start, end: word.end }, index: index })
+        // 行尾的尾随空白不画：它只会多出一段无意义宽度（原文的行尾空格同样不显示）。
+        if (trail !== '' && index < words.length - 1) chunks.push({ glue: trail })
       }
-      if (cursor < source.length) chunks.push({ glue: source.slice(cursor) })
+      var tail = cursor < source.length ? source.slice(cursor) : ''
+      tail = tail.replace(/\s+$/, '')
+      if (tail !== '') chunks.push({ glue: tail })
       return chunks
     }
     function composerLyricContent(entry, clockValue) {

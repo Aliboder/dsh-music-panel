@@ -76,4 +76,35 @@ test('falls back to the whole line when a word cannot be located', () => {
   assert.equal(chunks, null, 'the caller must fall back rather than render a wrong order')
 })
 
+
+test('word-internal trailing spaces survive an inline-block span (QRC style)', () => {
+  const words = [
+    { text: "Don't ", start: 0, end: 0.4 },
+    { text: 'back ', start: 0.4, end: 0.8 },
+    { text: 'down', start: 0.8, end: 1.2 },
+  ]
+  const chunks = chunksOf(words, "Don't back down")
+  assert.ok(chunks)
+  assert.equal(joinChunks(chunks), "Don't back down")
+  assert.deepEqual(chunks.filter((chunk) => chunk.word !== undefined).map((chunk) => chunk.word.text), ["Don't", 'back', 'down'])
+})
+
+test('word-internal spaces are restored even when fullText has none', () => {
+  const words = [
+    { text: "Don't ", start: 0, end: 0.4 },
+    { text: 'back ', start: 0.4, end: 0.8 },
+    { text: 'down ', start: 0.8, end: 1.2 },
+  ]
+  const chunks = chunksOf(words, "Don'tbackdown")
+  assert.ok(chunks)
+  assert.equal(joinChunks(chunks), "Don't back down")
+})
+
+test('whitespace-only words are not double counted', () => {
+  const text = 'a b'
+  const words = Array.from(text).map((char, index) => ({ text: char, start: index * 0.1, end: index * 0.1 + 0.1 }))
+  const chunks = chunksOf(words, text)
+  assert.equal(joinChunks(chunks), text)
+})
+
 console.log('composer-lyric-spacing.test.mjs ok')
