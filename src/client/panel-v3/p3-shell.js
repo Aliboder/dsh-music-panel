@@ -375,7 +375,15 @@ function P3TopBar(props) {
           )
         : null,
     ),
-    h(IconButton, { icon: 'refresh', size: 16, title: t('page.refresh'), onClick: refresh }),
+    // 刷新：用可见的按钮 + danger token（官方 Button 没有红色变体，红色取自 --dsw-alias-state-error-primary）。
+    h(Button, {
+      variant: 'outline',
+      size: 'sm',
+      icon: 'refresh',
+      className: 'mp-danger-btn',
+      title: t('page.refresh'),
+      onClick: refresh,
+    }, t('page.refresh')),
     h(IconButton, { icon: 'settings', size: 16, title: t('page.settings'), onClick: function () { pushLayer('settings') } }),
     contactOpen ? h(P3ContactDialog, { onClose: function () { setContactOpen(false) } }) : null,
   )

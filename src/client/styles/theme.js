@@ -999,6 +999,9 @@ var THEME_CSS = [
   '.mpv3-hcard-all .mpv3-card-cover{display:grid;place-items:center;color:var(--dsw-alias-label-tertiary,#8a8a93);background:transparent;border:1px dashed var(--dsw-alias-border-l2,rgba(255,255,255,.18));box-shadow:none}',
   '.mpv3-hcard-all .mpv3-card-title{color:var(--dsw-alias-label-secondary,#b4b4bb)}',
   // 页头：标题与操作按钮紧挨着排（不再把按钮推到最右），两者同一行垂直居中。
+  // 顶栏刷新：红色危险色（官方 Button 没有红色变体，颜色取 danger token）。
+  '.mpv3-topbar .mp-danger-btn{color:var(--dsw-alias-state-error-primary,#e5484d)!important;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 42%,transparent)}',
+  '.mpv3-topbar .mp-danger-btn:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent)!important;color:var(--dsw-alias-state-error-primary,#e5484d)!important}',
   '.mpv3-head-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}',
   '.mpv3-head-bar > .mpv3-page-head{padding:0;min-height:0;flex:0 1 auto;min-width:0}',
   '.mpv3-head-bar > .mpv3-more{flex:none;padding:0;margin:0;justify-content:flex-start;align-items:center;gap:8px}',
