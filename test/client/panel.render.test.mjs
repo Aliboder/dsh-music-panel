@@ -834,7 +834,7 @@ internals.overlayStore.set({ layers: [] })
     favoriteSet: {},
     selectedSet: {},
   })
-  for (const page of ['discover', 'explore', 'daily']) {
+  for (const page of ['discover', 'explore', 'daily', 'userAlbums']) {
     // classesOf 会展开函数组件：页面体真的执行一次，不是只看返回的元素对象。
     assert.ok(classesOf(internals.P3PageSwitch(pageProps(page))), 'online page ' + page + ' renders')
   }

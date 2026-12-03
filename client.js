@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "b9f1c24b9e24"
+    var CLIENT_BUILD = "b55bd93181e8"
 
     // ── src/client/app/runtime.js
     /**
@@ -9767,6 +9767,11 @@ window.__ModuleLoader__.load({
       'p3.scrollLeft': '向左滚动',
       'p3.scrollRight': '向右滚动',
       'p3.play': '播放',
+      'p3.fmModes': 'FM 模式',
+      'p3.fmModesEmpty': '这个平台没有可选的 FM 模式',
+      'p3.userAlbums': '收藏专辑',
+      'p3.noUserAlbums': '还没有收藏的专辑',
+      'p3.noUserAlbumsHint': '在平台上收藏专辑后会出现在这里。',
       'p3.dailyRecommendations': '每日推荐',
       'p3.dailyBadge': '每日',
       'p3.dailyEmpty': '还没有每日推荐',
@@ -11107,6 +11112,11 @@ window.__ModuleLoader__.load({
       'p3.scrollLeft': 'Scroll left',
       'p3.scrollRight': 'Scroll right',
       'p3.play': 'Play',
+      'p3.fmModes': 'FM modes',
+      'p3.fmModesEmpty': 'No FM modes for this platform',
+      'p3.userAlbums': 'Saved albums',
+      'p3.noUserAlbums': 'No saved albums',
+      'p3.noUserAlbumsHint': 'Albums you save on the platform show up here.',
       'p3.dailyRecommendations': 'Daily recommendations',
       'p3.dailyBadge': 'Daily',
       'p3.dailyEmpty': 'No daily recommendations yet',
@@ -199963,6 +199973,11 @@ window.__ModuleLoader__.load({
       '.mp-set-label{font-size:13px;line-height:18px;font-weight:500}',
       // 探索页（p3-explore.js）：排版照 Folia 的在线探索页，颜色/圆角只用 DSH token。
       // 推荐页（Folia 的推荐/电台页）：FM / 每日推荐 / 推荐歌单摆成卡片网格。
+      '.mp-fm-menu-wrap{position:relative}',
+      '.mp-fm-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:150px;padding:6px;border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-bg-layer-3,rgba(32,32,36,.98));border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));box-shadow:0 10px 28px rgba(0,0,0,.35)}',
+      '.mp-fm-menu-item{display:block;width:100%;padding:7px 10px;border:0;border-radius:var(--dsw-radius-sm,8px);background:transparent;color:var(--dsw-alias-label-primary,#f4f4f5);font-size:13px;line-height:18px;text-align:left;cursor:pointer}',
+      '.mp-fm-menu-item:hover{background:var(--dsw-alias-bg-layer-4,rgba(255,255,255,.08))}',
+      '.mp-fm-menu-empty{padding:7px 10px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
       '.mp-radio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:20px 16px;margin-top:16px}',
       '.mp-radio-card{display:flex;flex-direction:column;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}',
       '.mp-radio-cover{position:relative;width:100%;aspect-ratio:1;border-radius:var(--dsw-radius-lg,14px);overflow:hidden;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.06))}',
@@ -211445,6 +211460,8 @@ window.__ModuleLoader__.load({
       if (source === 'netease') tabs.push('podcasts')
       tabs.push('recent')
       if (caps.userCloud === true && p3SourceLoggedIn(source)) tabs.push('cloud')
+      // Folia 的收藏专辑（library@1.getUserAlbums）：账号有这一族才有这一页。
+      if (caps.userAlbums === true && p3SourceLoggedIn(source)) tabs.push('userAlbums')
       if (source === 'navidrome') tabs.push('songs')
       if (caps.browseAlbums === true) tabs.push('albums')
       if (caps.browseArtists === true) tabs.push('artists')
@@ -211482,6 +211499,7 @@ window.__ModuleLoader__.load({
         discover: t('p3.discover'),
         explore: t('p3.explore'),
         daily: t('p3.dailyRecommendations'),
+        userAlbums: t('p3.userAlbums'),
         cloud: t('p3.cloud'),
         podcasts: t('p3.podcasts'),
         album: t('v2.album'),
@@ -211500,7 +211518,7 @@ window.__ModuleLoader__.load({
       if (page === 'playlist') return t('v2.playlist')
       if (page === 'search') return t('page.search')
       if (page === 'favorites' || page === 'playlists' || page === 'stats') return t('v2.sectionCollection')
-      if (page === 'recent' || page === 'discover' || page === 'explore' || page === 'daily' || page === 'cloud' || page === 'podcasts') return t('v2.sectionOnline')
+      if (page === 'recent' || page === 'discover' || page === 'explore' || page === 'daily' || page === 'cloud' || page === 'userAlbums' || page === 'podcasts') return t('v2.sectionOnline')
       return t('v2.sectionLibrary')
     }
 
@@ -213383,6 +213401,108 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /** 收藏专辑：Folia 的 library@1.getUserAlbums（账号在平台上收藏的专辑，分页 50）。 */
+    function P3UserAlbumsPage(props) {
+      var source = props.route.source
+      var statePair = useState({ phase: 'loading', items: [], total: 0, hasMore: false, nextOffset: 0, error: '', loadingMore: false })
+      var state = statePair[0]
+      var setState = statePair[1]
+      var reloadPair = useState(0)
+      var reload = reloadPair[0]
+      var setReload = reloadPair[1]
+
+      useEffect(function () {
+        var cancelled = false
+        setState({ phase: 'loading', items: [], total: 0, hasMore: false, nextOffset: 0, error: '', loadingMore: false })
+        getJson(API + 'online/user-albums?provider=' + encodeURIComponent(source) + '&limit=50&offset=0')
+          .then(function (body) {
+            if (cancelled) return
+            var items = Array.isArray(body && body.items) ? body.items : []
+            setState({
+              phase: 'ready',
+              items: items,
+              total: Number(body && body.total) || items.length,
+              hasMore: body && body.hasMore === true,
+              nextOffset: Number(body && body.nextOffset) || items.length,
+              error: '',
+              loadingMore: false,
+            })
+          })
+          .catch(function (error) {
+            if (cancelled) return
+            setState({ phase: 'error', items: [], total: 0, hasMore: false, nextOffset: 0, error: errorText(error), loadingMore: false })
+          })
+        return function () { cancelled = true }
+      }, [source, reload])
+
+      function loadMore() {
+        if (state.loadingMore || state.hasMore !== true) return
+        setState(function (current) { return Object.assign({}, current, { loadingMore: true }) })
+        getJson(API + 'online/user-albums?provider=' + encodeURIComponent(source) + '&limit=50&offset=' + state.nextOffset)
+          .then(function (body) {
+            var incoming = Array.isArray(body && body.items) ? body.items : []
+            setState(function (current) {
+              var items = current.items.concat(incoming)
+              return {
+                phase: 'ready',
+                items: items,
+                total: Number(body && body.total) || current.total,
+                hasMore: body && body.hasMore === true,
+                nextOffset: Number(body && body.nextOffset) || items.length,
+                error: '',
+                loadingMore: false,
+              }
+            })
+          })
+          .catch(function (error) {
+            setState(function (current) { return Object.assign({}, current, { loadingMore: false }) })
+            showToast(errorText(error))
+          })
+      }
+
+      if (state.phase === 'loading') {
+        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+          h(P3Skeleton, { count: 8 }),
+        )
+      }
+      if (state.phase === 'error') {
+        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+          p3FailureEmpty({ source: source, error: state.error, retry: function () { setReload(function (value) { return value + 1 }) } }),
+        )
+      }
+      if (state.items.length === 0) {
+        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+          h(P3Empty, { icon: 'disc', title: t('p3.noUserAlbums'), hint: t('p3.noUserAlbumsHint') }),
+        )
+      }
+      return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+        h('div', null,
+          h(P3Grid, {
+            items: state.items.map(function (album) {
+              return {
+                key: String(album.id || album.name || ''),
+                name: String(album.name || ''),
+                subtitle: [String(album.artist || ''), Number(album.trackCount) > 0 ? album.trackCount + ' ' + t('p3.unitSong') : ''].filter(Boolean).join(' · '),
+                coverSrc: p3OnlineCover({ coverUrl: String(album.cover || ''), id: String(album.id || '') }, source, 'album'),
+                albumId: String(album.id || ''),
+                cover: String(album.cover || ''),
+              }
+            }),
+            onOpen: function (item) {
+              p3PushCollection(p3OnlineAlbumDescriptor(source, {
+                onlineProvider: source,
+                albumId: String(item.albumId || ''),
+                album: String(item.name || ''),
+                coverUrl: String(item.cover || ''),
+              }))
+            },
+          }),
+          state.hasMore ? h('div', { className: 'mpv3-more' },
+            h(Button, { variant: 'ghost', disabled: state.loadingMore, onClick: loadMore }, state.loadingMore ? t('p3.loadingMore') : t('p3.loadMore')),
+          ) : null,
+        ),
+      )
+    }
     function P3AlbumsPage(props) {
       if (props.route.source !== 'local') return h(P3OnlineAlbumsPage, props)
       var albums = p3LocalAlbums(props.library, props.prefs, props.route.query)
@@ -213546,6 +213666,13 @@ window.__ModuleLoader__.load({
       var fmPair = useState(false)
       var fmBusy = fmPair[0]
       var setFmBusy = fmPair[1]
+      // Folia 的 FM 模式目录（getPersonalFmCatalog）：有这一族的平台才显示模式菜单。
+      var fmModesPair = useState([])
+      var fmModes = fmModesPair[0]
+      var setFmModes = fmModesPair[1]
+      var fmMenuPair = useState(false)
+      var fmMenuOpen = fmMenuPair[0]
+      var setFmMenuOpen = fmMenuPair[1]
 
       useEffect(function () {
         var cancelled = false
@@ -213589,6 +213716,15 @@ window.__ModuleLoader__.load({
           })
           .catch(function (error) { showToast(errorText(error)) })
           .finally(function () { setFmBusy(false) })
+      }
+
+      function toggleFmMenu() {
+        var next = !fmMenuOpen
+        setFmMenuOpen(next)
+        if (!next || fmModes.length > 0) return
+        getJson(API + 'online/fm-catalog?provider=' + encodeURIComponent(source))
+          .then(function (body) { setFmModes(Array.isArray(body && body.modes) ? body.modes : []) })
+          .catch(function (error) { showToast(errorText(error)) })
       }
 
       function openDaily() {
@@ -213669,6 +213805,29 @@ window.__ModuleLoader__.load({
       }))
       var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
       var actions = h('div', { className: 'mpv3-more' },
+        p3SourceCaps(source).personalFmModes === true
+          ? h('div', { className: 'mp-fm-menu-wrap' },
+              h(Button, { variant: 'ghost', onClick: toggleFmMenu, 'aria-expanded': fmMenuOpen ? 'true' : 'false' }, t('p3.fmModes')),
+              fmMenuOpen
+                ? h('div', { className: 'mp-fm-menu', role: 'menu' },
+                    fmModes.length === 0
+                      ? h('div', { className: 'mp-fm-menu-empty' }, t('p3.fmModesEmpty'))
+                      : fmModes.map(function (mode) {
+                          return h('button', {
+                            key: String(mode.id || mode.label || ''),
+                            type: 'button',
+                            role: 'menuitem',
+                            className: 'mp-fm-menu-item',
+                            onClick: function () {
+                              setFmMenuOpen(false)
+                              startFm({ mode: mode.id })
+                            },
+                          }, String(mode.label || mode.id || ''))
+                        }),
+                  )
+                : null,
+            )
+          : null,
         h(Button, { variant: 'ghost', disabled: fmBusy, onClick: function () { startFm() } }, fmBusy ? t('p3.loadingMore') : t('p3.personalFm')),
         h(Button, { variant: 'ghost', onClick: function () { setReload(function (value) { return value + 1 }) } }, t('page.refresh')),
       )
@@ -214487,6 +214646,7 @@ window.__ModuleLoader__.load({
         if (route.page === 'discover') return h(P3DiscoverPage, props)
         if (route.page === 'explore') return h(P3ExplorePage, props)
         if (route.page === 'daily') return h(P3DailyPage, props)
+        if (route.page === 'userAlbums') return h(P3UserAlbumsPage, props)
       if (route.page === 'cloud') return h(P3CloudPage, props)
       if (route.page === 'podcasts') return h(P3PodcastPage, props)
       if (route.page === 'album') return h(P3AlbumPage, props)
