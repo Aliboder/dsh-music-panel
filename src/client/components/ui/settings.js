@@ -226,16 +226,21 @@ function HifiSettings() {
   }
 
   function pushConfig(overrides) {
-    var next = Object.assign({
-      audioDevice: prefs.hifiDevice,
-      exclusive: prefs.hifiExclusive,
-      dsdMode: prefs.hifiDsdMode,
-      softwareVolume: prefs.hifiSoftwareVolume,
-      volume: 100,
-      muted: false,
-    }, overrides || {})
     patchPrefs(overrides || {})
-    hifiConfigure(next).catch(function (problem) {
+    // 先把「改动后的设置」合并出来，再映射成 Host 认的字段。
+    // 之前直接把 overrides（hifiXxx 命名）塞进 Host 配置，Host 收到的一直是旧值，
+    // 只有重新打开设置页/重载后才生效——这就是「关了再开才能调」的来源。
+    var merged = Object.assign({}, prefs, overrides || {})
+    var currentVolume = 1
+    try { currentVolume = Math.max(0, Math.min(1, Number(player.getSnapshot().volume) || 1)) } catch (error) { currentVolume = 1 }
+    hifiConfigure({
+      audioDevice: typeof merged.hifiDevice === 'string' && merged.hifiDevice !== '' ? merged.hifiDevice : 'auto',
+      exclusive: merged.hifiExclusive !== false,
+      dsdMode: merged.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
+      softwareVolume: merged.hifiSoftwareVolume === true,
+      volume: Math.round(Math.cbrt(currentVolume) * 1000) / 10,
+      muted: false,
+    }).catch(function (problem) {
       setError(String(problem && problem.message ? problem.message : problem))
     })
   }

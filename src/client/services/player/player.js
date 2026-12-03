@@ -242,6 +242,8 @@ function createPlayer() {
   var balanceAppliedDb = null
 /** The normal song queue to restore after an independent podcast queue. */
 var savedPodcastPlayback = null
+// 独占模式里第一次拖音量时只提示一次「已自动开启软件音量」。
+var mpHifiVolumePromiseHinted = false
 
 var prefetchedProfilePath = ''
 var profileToken = 0
@@ -3655,6 +3657,15 @@ var mseFallbackToken = -1
       var next = clamp(value, 0, 1)
       state = Object.assign({}, state, { volume: next, muted: next > 0 ? state.muted : false })
       applyOutputVolume()
+      // 独占模式下 Windows 混音器被绕过，软件音量关着时 mpv 固定 100：
+      // 用户拖音量就自动打开软件音量，否则滑块怎么拖都不会有变化。
+      if (mpHifiActive() && readPrefs().hifiExclusive !== false && readPrefs().hifiSoftwareVolume !== true) {
+        savePrefs({ hifiSoftwareVolume: true })
+        if (!mpHifiVolumePromiseHinted) {
+          mpHifiVolumePromiseHinted = true
+          showToast(t('settings.hifiSoftwareVolumeAuto'))
+        }
+      }
       mpHifiSendVolume(next, state.muted)
       savePrefs({ volume: next })
       emit()

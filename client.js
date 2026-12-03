@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "d90fe9a1adb3"
+    var CLIENT_BUILD = "4d6aec252cc6"
 
     // ── src/client/app/runtime.js
     /**
@@ -8969,6 +8969,7 @@ window.__ModuleLoader__.load({
         'settings.hifiDsdDop': 'DoP',
         'settings.hifiSoftwareVolume': '软件音量',
         'settings.hifiSoftwareVolumeDesc': '关闭时保持 bit-perfect；开启后由 mpv 调音量。',
+      'settings.hifiSoftwareVolumeAuto': '已自动开启软件音量：独占模式下由播放器调节音量（不再 bit-perfect）。',
         'settings.hifiScope': 'HiFi 仅覆盖本地曲库与 Navidrome；在线歌曲继续使用 Web 音频。',
 
         'settings.transition': '过渡',
@@ -10332,6 +10333,7 @@ window.__ModuleLoader__.load({
         'settings.hifiDsdDop': 'DoP',
         'settings.hifiSoftwareVolume': 'Software volume',
         'settings.hifiSoftwareVolumeDesc': 'Off keeps bit-perfect; on lets mpv control volume.',
+      'settings.hifiSoftwareVolumeAuto': 'Software volume turned on automatically: exclusive mode now uses player volume (no longer bit-perfect).',
         'settings.hifiScope': 'HiFi covers the local library and Navidrome only; online songs stay on Web Audio.',
 
         'settings.transition': 'Transition',
@@ -192316,18 +192318,33 @@ window.__ModuleLoader__.load({
       mpHifi.timer = setInterval(mpHifiPoll, 500)
     }
 
+    var mpHifiVolumeTimer = null
+    var mpHifiVolumePending = null
+
+    /**
+     * 音量滑动时合并请求：每 90ms 最多发一次 configure，发的是最后一次的值。
+     * 之前每个 input 事件都发一次 HTTP，滑起来会滞后（用户说的"不灵敏"）。
+     */
     function mpHifiSendVolume(value, muted) {
       if (!mpHifi.active) return
-      var prefs = readPrefs()
-      var level = Math.max(0, Math.min(1, Number(value) || 0))
-      hifiConfigure({
-        audioDevice: prefs.hifiDevice || 'auto',
-        exclusive: prefs.hifiExclusive !== false,
-        dsdMode: prefs.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
-        softwareVolume: prefs.hifiSoftwareVolume === true,
-        volume: Math.round(Math.cbrt(level) * 1000) / 10,
-        muted: muted === true,
-      }).catch(function () {})
+      mpHifiVolumePending = { value: value, muted: muted === true }
+      if (mpHifiVolumeTimer !== null) return
+      mpHifiVolumeTimer = setTimeout(function () {
+        mpHifiVolumeTimer = null
+        var pending = mpHifiVolumePending
+        mpHifiVolumePending = null
+        if (!mpHifi.active || pending === null) return
+        var prefs = readPrefs()
+        var level = Math.max(0, Math.min(1, Number(pending.value) || 0))
+        hifiConfigure({
+          audioDevice: prefs.hifiDevice || 'auto',
+          exclusive: prefs.hifiExclusive !== false,
+          dsdMode: prefs.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
+          softwareVolume: prefs.hifiSoftwareVolume === true,
+          volume: Math.round(Math.cbrt(level) * 1000) / 10,
+          muted: pending.muted,
+        }).catch(function () {})
+      }, 90)
     }
 
     function mpHifiConfigure() {
@@ -192672,6 +192689,8 @@ window.__ModuleLoader__.load({
       var balanceAppliedDb = null
     /** The normal song queue to restore after an independent podcast queue. */
     var savedPodcastPlayback = null
+    // 独占模式里第一次拖音量时只提示一次「已自动开启软件音量」。
+    var mpHifiVolumePromiseHinted = false
 
     var prefetchedProfilePath = ''
     var profileToken = 0
@@ -196085,6 +196104,15 @@ window.__ModuleLoader__.load({
           var next = clamp(value, 0, 1)
           state = Object.assign({}, state, { volume: next, muted: next > 0 ? state.muted : false })
           applyOutputVolume()
+          // 独占模式下 Windows 混音器被绕过，软件音量关着时 mpv 固定 100：
+          // 用户拖音量就自动打开软件音量，否则滑块怎么拖都不会有变化。
+          if (mpHifiActive() && readPrefs().hifiExclusive !== false && readPrefs().hifiSoftwareVolume !== true) {
+            savePrefs({ hifiSoftwareVolume: true })
+            if (!mpHifiVolumePromiseHinted) {
+              mpHifiVolumePromiseHinted = true
+              showToast(t('settings.hifiSoftwareVolumeAuto'))
+            }
+          }
           mpHifiSendVolume(next, state.muted)
           savePrefs({ volume: next })
           emit()
@@ -206413,16 +206441,21 @@ window.__ModuleLoader__.load({
       }
 
       function pushConfig(overrides) {
-        var next = Object.assign({
-          audioDevice: prefs.hifiDevice,
-          exclusive: prefs.hifiExclusive,
-          dsdMode: prefs.hifiDsdMode,
-          softwareVolume: prefs.hifiSoftwareVolume,
-          volume: 100,
-          muted: false,
-        }, overrides || {})
         patchPrefs(overrides || {})
-        hifiConfigure(next).catch(function (problem) {
+        // 先把「改动后的设置」合并出来，再映射成 Host 认的字段。
+        // 之前直接把 overrides（hifiXxx 命名）塞进 Host 配置，Host 收到的一直是旧值，
+        // 只有重新打开设置页/重载后才生效——这就是「关了再开才能调」的来源。
+        var merged = Object.assign({}, prefs, overrides || {})
+        var currentVolume = 1
+        try { currentVolume = Math.max(0, Math.min(1, Number(player.getSnapshot().volume) || 1)) } catch (error) { currentVolume = 1 }
+        hifiConfigure({
+          audioDevice: typeof merged.hifiDevice === 'string' && merged.hifiDevice !== '' ? merged.hifiDevice : 'auto',
+          exclusive: merged.hifiExclusive !== false,
+          dsdMode: merged.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
+          softwareVolume: merged.hifiSoftwareVolume === true,
+          volume: Math.round(Math.cbrt(currentVolume) * 1000) / 10,
+          muted: false,
+        }).catch(function (problem) {
           setError(String(problem && problem.message ? problem.message : problem))
         })
       }

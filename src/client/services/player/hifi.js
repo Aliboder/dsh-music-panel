@@ -140,18 +140,33 @@ function mpHifiStartTimer() {
   mpHifi.timer = setInterval(mpHifiPoll, 500)
 }
 
+var mpHifiVolumeTimer = null
+var mpHifiVolumePending = null
+
+/**
+ * 音量滑动时合并请求：每 90ms 最多发一次 configure，发的是最后一次的值。
+ * 之前每个 input 事件都发一次 HTTP，滑起来会滞后（用户说的"不灵敏"）。
+ */
 function mpHifiSendVolume(value, muted) {
   if (!mpHifi.active) return
-  var prefs = readPrefs()
-  var level = Math.max(0, Math.min(1, Number(value) || 0))
-  hifiConfigure({
-    audioDevice: prefs.hifiDevice || 'auto',
-    exclusive: prefs.hifiExclusive !== false,
-    dsdMode: prefs.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
-    softwareVolume: prefs.hifiSoftwareVolume === true,
-    volume: Math.round(Math.cbrt(level) * 1000) / 10,
-    muted: muted === true,
-  }).catch(function () {})
+  mpHifiVolumePending = { value: value, muted: muted === true }
+  if (mpHifiVolumeTimer !== null) return
+  mpHifiVolumeTimer = setTimeout(function () {
+    mpHifiVolumeTimer = null
+    var pending = mpHifiVolumePending
+    mpHifiVolumePending = null
+    if (!mpHifi.active || pending === null) return
+    var prefs = readPrefs()
+    var level = Math.max(0, Math.min(1, Number(pending.value) || 0))
+    hifiConfigure({
+      audioDevice: prefs.hifiDevice || 'auto',
+      exclusive: prefs.hifiExclusive !== false,
+      dsdMode: prefs.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
+      softwareVolume: prefs.hifiSoftwareVolume === true,
+      volume: Math.round(Math.cbrt(level) * 1000) / 10,
+      muted: pending.muted,
+    }).catch(function () {})
+  }, 90)
 }
 
 function mpHifiConfigure() {

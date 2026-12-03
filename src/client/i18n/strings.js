@@ -405,6 +405,7 @@ var EXTRA_STRINGS = {
     'settings.hifiDsdDop': 'DoP',
     'settings.hifiSoftwareVolume': '软件音量',
     'settings.hifiSoftwareVolumeDesc': '关闭时保持 bit-perfect；开启后由 mpv 调音量。',
+  'settings.hifiSoftwareVolumeAuto': '已自动开启软件音量：独占模式下由播放器调节音量（不再 bit-perfect）。',
     'settings.hifiScope': 'HiFi 仅覆盖本地曲库与 Navidrome；在线歌曲继续使用 Web 音频。',
 
     'settings.transition': '过渡',
@@ -1768,6 +1769,7 @@ var EXTRA_STRINGS = {
     'settings.hifiDsdDop': 'DoP',
     'settings.hifiSoftwareVolume': 'Software volume',
     'settings.hifiSoftwareVolumeDesc': 'Off keeps bit-perfect; on lets mpv control volume.',
+  'settings.hifiSoftwareVolumeAuto': 'Software volume turned on automatically: exclusive mode now uses player volume (no longer bit-perfect).',
     'settings.hifiScope': 'HiFi covers the local library and Navidrome only; online songs stay on Web Audio.',
 
     'settings.transition': 'Transition',
