@@ -235,10 +235,12 @@ var THEME_CSS = [
   '.mp-time{font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary,#8a8a93);font-variant-numeric:tabular-nums;width:38px;text-align:center;flex:none;transition:color .12s}',
   '.mp-time.is-preview{color:var(--dsw-alias-state-business-primary,#4176E6)}',
   '.mp-seek{position:relative;flex:1;height:18px;display:flex;align-items:center;min-width:0;cursor:pointer}',
-  // 歌单内搜索行（放在列表头里，Hero 下方）。
-  '.mpv3-list-search{display:flex;align-items:center;gap:8px;margin:0 6px 14px;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);min-height:34px}',
-  '.mpv3-list-search:focus-within{box-shadow:0 0 0 1px var(--dsw-alias-state-business-primary)}',
+  // 歌单内搜索：放在 Hero 操作行最右侧（和按钮同一行），样式与顶栏搜索一致。
+  '.mpv3-hero-search{margin-left:auto;flex:1 1 180px;display:flex;justify-content:flex-end;min-width:0;max-width:340px}',
+  '.mpv3-list-search{display:flex;align-items:center;gap:6px;height:32px;width:100%;max-width:320px;min-width:0;padding:0 10px;border:.5px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}',
+  '.mpv3-list-search:focus-within{border-color:var(--dsw-alias-state-business-primary)}',
   '.mpv3-list-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}',
+  '.mpv3-list-search input:focus-visible{outline:none}',
   '.mpv3-list-search input::placeholder{color:var(--dsw-alias-label-tertiary)}',
   '.mpv3-list-search-hint,.mpv3-list-search-count{font-size:12px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;flex:none}',
   '.mpv3-list-search-clear{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;padding:2px;flex:none}',
