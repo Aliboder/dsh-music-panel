@@ -103,6 +103,62 @@ export function searchPageOf(page, pageNumber, sourceId, texts) {
   }
 }
 
+/** 探索页的一条：歌曲或集合卡（Folia 的 ProviderExploreItem）。 */
+export function exploreItemOf(item, sourceId, texts) {
+  const entry = item && typeof item === 'object' ? item : {}
+  const extra = {
+    ...(typeof entry.wideCoverUrl === 'string' && entry.wideCoverUrl !== '' ? { wideCoverUrl: entry.wideCoverUrl } : {}),
+    ...(entry.isMix === true ? { isMix: true } : {}),
+    ...(typeof entry.subtitle === 'string' && entry.subtitle !== '' ? { subtitle: entry.subtitle } : {}),
+  }
+  if (entry.kind === 'song') {
+    const song = songOf(entry.song, sourceId, texts)
+    return song.id === '' ? null : { kind: 'song', song, ...extra }
+  }
+  if (entry.kind === 'collection') {
+    const collection = playlistCardOf(entry.collection, sourceId, texts)
+    return collection.id === '' ? null : { kind: 'collection', collection, ...extra }
+  }
+  return null
+}
+
+export function exploreItemsOf(items, sourceId, texts) {
+  return (Array.isArray(items) ? items : [])
+    .map((item) => exploreItemOf(item, sourceId, texts))
+    .filter((item) => item !== null)
+}
+
+/** 探索页的一栏（Folia 的 ProviderExploreSection）：标题 + 卡片 + 「更多」游标。 */
+export function exploreSectionOf(section, sourceId, texts) {
+  const value = section && typeof section === 'object' ? section : {}
+  return {
+    id: String(value.id ?? ''),
+    title: textOf(texts, value.title),
+    items: exploreItemsOf(value.items, sourceId, texts),
+    ...(typeof value.moreCursor === 'string' && value.moreCursor !== '' ? { moreCursor: value.moreCursor } : {}),
+    ...(value.changesWithRead === true ? { changesWithRead: true } : {}),
+  }
+}
+
+/** 探索页的一整页读出（Folia 的 ProviderExplorePage）。 */
+export function explorePageOf(page, sourceId, texts) {
+  const value = page && typeof page === 'object' ? page : {}
+  return {
+    sections: (Array.isArray(value.sections) ? value.sections : []).map((section) => exploreSectionOf(section, sourceId, texts)),
+    ...(typeof value.nextCursor === 'string' && value.nextCursor !== '' ? { nextCursor: value.nextCursor } : {}),
+    ...(value.refreshReadsAnew === true ? { refreshReadsAnew: true } : {}),
+  }
+}
+
+/** 某一栏的「更多」（Folia 的 ProviderExploreItemsPage）。 */
+export function exploreItemsPageOf(page, sourceId, texts) {
+  const value = page && typeof page === 'object' ? page : {}
+  return {
+    items: exploreItemsOf(value.items, sourceId, texts),
+    ...(typeof value.moreCursor === 'string' && value.moreCursor !== '' ? { moreCursor: value.moreCursor } : {}),
+  }
+}
+
 /** 一张歌单/专辑/歌手/电台的卡片（搜索页与推荐行共用）。 */
 export function playlistCardOf(collection, sourceId, texts) {
   const item = collection && typeof collection === 'object' ? collection : {}

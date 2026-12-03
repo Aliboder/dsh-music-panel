@@ -168,6 +168,8 @@ export function createOmni(registry) {
   dailySongs: route('dailySongs'),
   recommendedCollections: route('recommendedCollections'),
   personalFm: route('personalFm'),
+  exploreFeed: route('exploreFeed'),
+  exploreSectionItems: route('exploreSectionItems'),
   historyDates: route('historyDates'),
   historySongs: route('historySongs'),
   cloudSongs: route('cloudSongs'),

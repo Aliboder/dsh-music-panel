@@ -1864,6 +1864,54 @@ export function createOnlineRoutes(deps) {
         }
       }
 
+      // 探索页：Folia 的 explore feed。POST 带 listened（本机记下的最近播放），GET 只带游标
+      // （继续读下一栏 / 换一批）。栏目的形状、游标语义、换一批规则都由上游 provider 决定。
+      if (pathname === '/online/explore' && (method === 'GET' || method === 'POST')) {
+        let body = null
+        if (method === 'POST') {
+          try {
+            body = await readJson(req)
+          } catch {
+            return fail(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
+          }
+        }
+        const provider = String((method === 'POST' ? body?.provider : params.get('provider')) ?? '').trim()
+        if (!isOnlineSource(provider)) return fail(res, 400, 'BAD_PROVIDER', '未知平台')
+        try {
+          const caps = omni.capabilities(provider)
+          if (caps.explore !== true) {
+            return sendJson(res, 200, { ok: true, provider, sections: [], refreshReadsAnew: false })
+          }
+          const session = providerStore === undefined ? {} : await providerStore.session(provider)
+          const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+          const cursor = String((method === 'POST' ? body?.cursor : params.get('cursor')) ?? '').trim()
+          // Folia 每页最多把 30 首「在这里听过的歌」交给平台；这里再兜一层上限。
+          const listened = method === 'POST' && Array.isArray(body?.listened) ? body.listened.slice(0, 50) : []
+          const page = await omni.exploreFeed(provider, { cookie, session }, cursor, listened)
+          return sendJson(res, 200, { ok: true, provider, ...page })
+        } catch (error) {
+          return fail(res, 502, 'EXPLORE_FAILED', error instanceof Error ? error.message : '探索页获取失败')
+        }
+      }
+
+      // 某一栏的「更多」：游标来自该栏的 moreCursor，由上游自己的读取状态解释。
+      if (pathname === '/online/explore/items' && method === 'GET') {
+        const provider = (params.get('provider') || '').trim()
+        if (!isOnlineSource(provider)) return fail(res, 400, 'BAD_PROVIDER', '未知平台')
+        try {
+          const caps = omni.capabilities(provider)
+          if (caps.explore !== true) return sendJson(res, 200, { ok: true, provider, items: [] })
+          const cursor = (params.get('cursor') || '').trim()
+          if (cursor === '') return fail(res, 400, 'BAD_CURSOR', '缺少游标')
+          const session = providerStore === undefined ? {} : await providerStore.session(provider)
+          const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+          const page = await omni.exploreSectionItems(provider, { cookie, session }, cursor)
+          return sendJson(res, 200, { ok: true, provider, ...page })
+        } catch (error) {
+          return fail(res, 502, 'EXPLORE_FAILED', error instanceof Error ? error.message : '探索页栏目获取失败')
+        }
+      }
+
       if (pathname === '/online/cloud' && method === 'GET') {
         const provider = (params.get('provider') || '').trim()
         if (!isOnlineSource(provider)) return fail(res, 400, 'BAD_PROVIDER', '未知平台')

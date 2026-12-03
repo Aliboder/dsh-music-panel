@@ -9,7 +9,7 @@
  */
 import { capabilities as buildCapabilities } from '../../../services/core/contract.js'
 import { MusicError } from '../../../services/core/errors.js'
-import { albumCardOf, artistCardOf, playlistCardOf, playlistRowOf, searchPageOf, songOf, songsOf, songsPageOf } from './dto.js'
+import { albumCardOf, artistCardOf, exploreItemsPageOf, explorePageOf, playlistCardOf, playlistRowOf, searchPageOf, songOf, songsOf, songsPageOf } from './dto.js'
 import { foliaError, hasMethod } from './errors.js'
 import { playbackSongOf } from '../song-registry.js'
 import { resolveSourceLyrics } from '../../../services/lyrics/folia-lyrics-source.js'
@@ -32,6 +32,7 @@ export function createFoliaSource(options) {
   const library = caps['library@1']
   const catalog = caps['catalog@1']
   const recommendations = caps['recommendations@1']
+  const exploreCaps = caps['explore@1']
   const mutations = caps['mutations@1']
   const reports = caps['reports@1']
   const canAddToPlaylist = mutations && hasMethod(mutations, 'canAddToPlaylist')
@@ -120,6 +121,8 @@ export function createFoliaSource(options) {
     auth: hasMethod(auth, 'getLoginStatus'),
     userLibrary: hasMethod(library, 'getUserPlaylists'),
     recommendations: hasMethod(recommendations, 'getDailySongs') || hasMethod(recommendations, 'getPersonalFm'),
+    // 探索页：上游的 explore@1（网易云/QQ/汽水有，酷狗/波点没有）。
+    explore: hasMethod(exploreCaps, 'getFeed'),
     wordByWordLyrics: hasMethod(lyrics, 'getLyrics'),
     userAlbums: hasMethod(library, 'getUserAlbums'),
     mutations: hasMethod(mutations, 'likeSong') || hasMethod(mutations, 'updatePlaylistTracks'),
@@ -364,6 +367,26 @@ export function createFoliaSource(options) {
       try {
         const answered = await recommendations.getHistorySongs(wanted)
         return songsOf(answered?.items ?? answered, sourceId, texts)
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+
+  // ── 探索页（Folia 的 explore@1：按游标分栏读，游标由上游自己的读取状态解释） ──
+  if (declared.explore) {
+    source.exploreFeed = async (ctx, cursor = '', listened = []) => {
+      try {
+        const page = await exploreCaps.getFeed(
+          typeof cursor === 'string' && cursor !== '' ? cursor : undefined,
+          Array.isArray(listened) ? listened : [],
+        )
+        return explorePageOf(page, sourceId, texts)
+      } catch (error) { throw foliaError(error, sourceId) }
+    }
+  }
+  if (declared.explore && hasMethod(exploreCaps, 'getSectionItems')) {
+    source.exploreSectionItems = async (ctx, cursor = '') => {
+      try {
+        return exploreItemsPageOf(await exploreCaps.getSectionItems(String(cursor ?? '')), sourceId, texts)
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }

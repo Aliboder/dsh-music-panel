@@ -123,6 +123,8 @@ export const METHOD_CAPABILITY = {
   dailySongs: 'recommendations',
   recommendedCollections: 'recommendations',
   personalFm: 'recommendations',
+  exploreFeed: 'explore',
+  exploreSectionItems: 'explore',
   historyDates: 'historyRecommendations',
   historySongs: 'historyRecommendations',
   cloudSongs: 'userCloud',
@@ -164,6 +166,7 @@ export const PROVIDER_API_GROUPS = Object.freeze({
   catalog: ['artists', 'albums', 'artistSongs', 'artistAlbums', 'albumSongs'],
   mutations: ['setLiked', 'addToPlaylist', 'removeFromPlaylist', 'subscriptionStatus', 'subscribeCollection'],
   recommendations: ['dailySongs', 'recommendedCollections', 'personalFm', 'historyDates', 'historySongs'],
+  explore: ['exploreFeed', 'exploreSectionItems'],
   cloud: ['cloudSongs'],
 })
 
