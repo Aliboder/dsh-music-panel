@@ -13,22 +13,61 @@ function firstComposerTranslation(value) {
 }
 
 /** The strip reads {time, text, translation}; Folia's lines carry the same data. */
+/** 按字符数把一段文本铺到 [start, end) 上：没有可靠逐词时间时用它保证仍能逐字填充。 */
+function composerDistributeWords(parts, start, end) {
+  var list = parts.filter(function (part) { return part !== '' })
+  if (list.length === 0) return []
+  if (!(end > start)) end = start + Math.max(2, Math.min(8, String(list.join('')).length * 0.25))
+  var total = list.reduce(function (sum, part) { return sum + Math.max(1, Array.from(part).length) }, 0)
+  var at = start
+  return list.map(function (part) {
+    var weight = Math.max(1, Array.from(part).length)
+    var span = (end - start) * (weight / total)
+    var word = { text: part, start: at, end: at + span }
+    at += span
+    return word
+  })
+}
+
 function composerLyricRows(lines) {
-  return (Array.isArray(lines) ? lines : []).map(function (line) {
+  var source = Array.isArray(lines) ? lines : []
+  return source.map(function (line, index) {
+    var text = String(line.fullText !== undefined ? line.fullText : line.text || '')
+    var start = Number(mpLineStart(line)) || 0
+    var nextAt = index + 1 < source.length ? Number(mpLineStart(source[index + 1])) : NaN
+    var end = Number(mpLineEnd(line))
+    if (!isFinite(end) || end <= start) {
+      end = isFinite(nextAt) && nextAt > start ? nextAt : start + Math.max(2, Math.min(8, text.length * 0.25))
+    }
+    // 逐词时间：与播放页同一份 Folia Line 的 words（text/startTime/endTime）。
+    var words = (Array.isArray(line.words) ? line.words : [])
+      .filter(function (word) { return word && String(word.text || '') !== '' })
+      .map(function (word) {
+        return {
+          text: String(word.text || ''),
+          start: Number(word.startTime) || 0,
+          end: Number(word.endTime) || 0,
+        }
+      })
+    // 逐词时间可用的条件：至少两个词、时间单调、跨度覆盖这行的过半时间。
+    var timed = words.length > 1 && words[0].start >= start - 1 && words[0].start < end
+    var lastStart = -Infinity
+    words.forEach(function (word) {
+      if (word.start < lastStart - 0.01) timed = false
+      if (word.end < word.start) timed = false
+      lastStart = word.start
+    })
+    if (timed && words[words.length - 1].end - words[0].start < (end - start) * 0.4) timed = false
+    if (!timed) {
+      // 逐行歌词（LRC）或时间不可信的来源：拆成字符，按字符数铺满整行。
+      var units = Array.from(text)
+      words = composerDistributeWords(units, start, end)
+    }
     return {
-      time: mpLineStart(line),
-      text: String(line.fullText !== undefined ? line.fullText : line.text || ''),
+      time: start,
+      text: text,
       translation: typeof line.translation === 'string' ? line.translation : '',
-      // 逐词时间：与播放页同一份 Folia Line 的 words（text/startTime/endTime）。
-      words: (Array.isArray(line.words) ? line.words : [])
-        .filter(function (word) { return word && String(word.text || '') !== '' })
-        .map(function (word) {
-          return {
-            text: String(word.text || ''),
-            start: Number(word.startTime) || 0,
-            end: Number(word.endTime) || 0,
-          }
-        }),
+      words: words,
     }
   })
 }
@@ -92,8 +131,10 @@ function ComposerLyricText(props) {
   var text = line ? line.text : props.fallback
   var translation = showTranslation && line ? firstComposerTranslation(line.translation) : ''
   var key = (props.index >= 0 ? props.index : 'fallback') + '|' + text + '|' + translation
+  // 逐词数据必须跟着视图状态走：只存 text/translation 的话，渲染时拿不到 words。
+  var words = line && Array.isArray(line.words) ? line.words : []
   var pair = useState(function () {
-    return { current: { key: key, text: text, translation: translation }, previous: null }
+    return { current: { key: key, text: text, translation: translation, words: words }, previous: null }
   })
   var view = pair[0]
   var setView = pair[1]
@@ -102,12 +143,12 @@ function ComposerLyricText(props) {
       setView(function (previous) {
         if (previous.current && previous.current.key === key) return previous
         return {
-          current: { key: key, text: text, translation: translation },
+          current: { key: key, text: text, translation: translation, words: words },
           previous: previous.current,
         }
       })
     },
-    [key, text, translation],
+    [key, text, translation, line],
   )
   var current = view.current
   var leaving = view.previous
