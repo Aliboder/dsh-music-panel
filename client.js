@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "4b77710dd207"
+    var CLIENT_BUILD = "37ae7008e82f"
 
     // ── src/client/app/runtime.js
     /**
@@ -9771,6 +9771,11 @@ window.__ModuleLoader__.load({
       'p3.dailyStyleClose': '收起风格',
       'p3.dailyStyleSave': '保存并刷新',
       'p3.dailyStyleEmpty': '这个平台没有可选的日推风格',
+      'p3.preferences': '音乐偏好',
+      'p3.prefsSave': '保存偏好',
+      'p3.prefsEmpty': '这个账号还没有可调的推荐偏好',
+      'p3.prefsSaved': '偏好已保存',
+      'p3.prefsUnconfirmed': '已保存，暂时没核对上，稍后刷新再看',
       'p3.dailyStyleSaved': '已更新每日风格',
       'online.dislikeSong': '不喜欢这首',
       'online.dislikeDone': '已标记不喜欢',
@@ -11123,6 +11128,11 @@ window.__ModuleLoader__.load({
       'p3.dailyStyleClose': 'Hide styles',
       'p3.dailyStyleSave': 'Save and refresh',
       'p3.dailyStyleEmpty': 'No daily styles for this platform',
+      'p3.preferences': 'Music preferences',
+      'p3.prefsSave': 'Save preferences',
+      'p3.prefsEmpty': 'No adjustible preferences for this account',
+      'p3.prefsSaved': 'Preferences saved',
+      'p3.prefsUnconfirmed': 'Saved without confirmation; refresh later to check',
       'p3.dailyStyleSaved': 'Daily style updated',
       'online.dislikeSong': "Don't like this",
       'online.dislikeDone': 'Marked as not liked',
@@ -199987,6 +199997,14 @@ window.__ModuleLoader__.load({
       '.mp-set-label{font-size:13px;line-height:18px;font-weight:500}',
       // 探索页（p3-explore.js）：排版照 Folia 的在线探索页，颜色/圆角只用 DSH token。
       // 推荐页（Folia 的推荐/电台页）：FM / 每日推荐 / 推荐歌单摆成卡片网格。
+      '.mp-prefs-wrap{position:relative}',
+      '.mp-prefs-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:29;width:320px;max-height:62vh;overflow:auto;padding:14px;border-radius:var(--dsw-radius-lg,14px);background:var(--dsw-alias-bg-layer-3,rgba(32,32,36,.98));border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));box-shadow:0 12px 32px rgba(0,0,0,.38)}',
+      '.mp-prefs-item{margin-bottom:12px}',
+      '.mp-prefs-label{margin-bottom:6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#b4b4bb)}',
+      '.mp-prefs-ratio{display:flex;align-items:center;gap:10px}',
+      '.mp-prefs-ratio input[type=range]{flex:1;accent-color:var(--dsw-alias-label-primary,#f4f4f5)}',
+      '.mp-prefs-value{min-width:26px;text-align:right;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#8a8a93);font-variant-numeric:tabular-nums}',
+      '.mp-prefs-actions{display:flex;justify-content:flex-end;margin-top:6px}',
       '.mp-fm-menu-wrap{position:relative}',
       '.mp-fm-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:150px;padding:6px;border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-bg-layer-3,rgba(32,32,36,.98));border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));box-shadow:0 10px 28px rgba(0,0,0,.35)}',
       '.mp-fm-menu-item{display:block;width:100%;padding:7px 10px;border:0;border-radius:var(--dsw-radius-sm,8px);background:transparent;color:var(--dsw-alias-label-primary,#f4f4f5);font-size:13px;line-height:18px;text-align:left;cursor:pointer}',
@@ -213710,6 +213728,10 @@ window.__ModuleLoader__.load({
       var fmMenuPair = useState(false)
       var fmMenuOpen = fmMenuPair[0]
       var setFmMenuOpen = fmMenuPair[1]
+      // Folia 的 recommendations@1 推荐偏好（QQ 的「音乐偏好」）：读一项改一项，整份交回。
+      var prefsPair = useState({ open: false, phase: 'idle', items: [], note: '', draft: {}, busy: false })
+      var prefs = prefsPair[0]
+      var setPrefs = prefsPair[1]
 
       useEffect(function () {
         var cancelled = false
@@ -213762,6 +213784,48 @@ window.__ModuleLoader__.load({
         getJson(API + 'online/fm-catalog?provider=' + encodeURIComponent(source))
           .then(function (body) { setFmModes(Array.isArray(body && body.modes) ? body.modes : []) })
           .catch(function (error) { showToast(errorText(error)) })
+      }
+
+      function closePrefs() {
+        setPrefs({ open: false, phase: 'idle', items: [], note: '', draft: {}, busy: false })
+      }
+
+      function openPrefs() {
+        setPrefs({ open: true, phase: 'loading', items: [], note: '', draft: {}, busy: false })
+        getJson(API + 'online/preferences?provider=' + encodeURIComponent(source))
+          .then(function (body) {
+            var raw = body && body.preferences && typeof body.preferences === 'object' ? body.preferences : {}
+            var items = Array.isArray(raw.items) ? raw.items : []
+            var draft = {}
+            items.forEach(function (item) { if (item && item.key) draft[String(item.key)] = item.value })
+            setPrefs({ open: true, phase: 'ready', items: items, note: String(raw.note || ''), draft: draft, busy: false })
+          })
+          .catch(function (error) {
+            closePrefs()
+            showToast(errorText(error))
+          })
+      }
+
+      function setPrefValue(key, value) {
+        setPrefs(function (current) {
+          var draft = Object.assign({}, current.draft)
+          draft[key] = value
+          return Object.assign({}, current, { draft: draft })
+        })
+      }
+
+      function savePrefs() {
+        if (prefs.busy === true) return
+        setPrefs(Object.assign({}, prefs, { busy: true }))
+        postJson(API + 'online/preferences', { provider: source, preferences: prefs.draft })
+          .then(function (body) {
+            closePrefs()
+            showToast(body && body.saved === true ? t('p3.prefsSaved') : t('p3.prefsUnconfirmed'))
+          })
+          .catch(function (error) {
+            setPrefs(Object.assign({}, prefs, { busy: false }))
+            showToast(errorText(error))
+          })
       }
 
       function openDaily() {
@@ -213842,6 +213906,54 @@ window.__ModuleLoader__.load({
       }))
       var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
       var actions = h('div', { className: 'mpv3-more' },
+        p3SourceCaps(source).recommendationPreferences === true
+          ? h('div', { className: 'mp-prefs-wrap' },
+              h(Button, { variant: 'ghost', onClick: prefs.open === true ? closePrefs : openPrefs }, t('p3.preferences')),
+              prefs.open === true
+                ? h('div', { className: 'mp-prefs-panel', role: 'dialog', 'aria-label': t('p3.preferences') },
+                    prefs.phase === 'loading'
+                      ? h('div', { className: 'mp-prefs-label' }, t('p3.loadingMore'))
+                      : prefs.items.length === 0
+                        ? h('div', { className: 'mp-prefs-label' }, t('p3.prefsEmpty'))
+                        : prefs.items.map(function (item) {
+                            var key = String(item && item.key || '')
+                            var value = prefs.draft[key]
+                            var label = String(item && item.label || key)
+                            return h('div', { key: key, className: 'mp-prefs-item' },
+                              h('div', { className: 'mp-prefs-label' }, label),
+                              item.kind === 'choice'
+                                ? h('div', { className: 'mp-style-tags' }, (Array.isArray(item.options) ? item.options : []).map(function (option) {
+                                    var optionValue = String(option && option.value)
+                                    return h('button', {
+                                      key: optionValue,
+                                      type: 'button',
+                                      className: cx('mp-style-tag', String(value) === optionValue && 'is-on'),
+                                      onClick: function () { setPrefValue(key, option.value) },
+                                    }, String(option && option.label || optionValue))
+                                  }))
+                                : item.kind === 'ratio'
+                                  ? h('div', { className: 'mp-prefs-ratio' },
+                                      h('input', {
+                                        type: 'range',
+                                        min: Number(item.min) || 0,
+                                        max: Number(item.max) || 100,
+                                        step: 1,
+                                        value: Number(value) || 0,
+                                        'aria-label': label,
+                                        onChange: function (event) { setPrefValue(key, Number(event.target.value)) },
+                                      }),
+                                      h('span', { className: 'mp-prefs-value' }, String(value)),
+                                    )
+                                  : null,
+                            )
+                          }),
+                    h('div', { className: 'mp-prefs-actions' },
+                      h(Button, { variant: 'primary', disabled: prefs.busy === true, onClick: savePrefs }, t('p3.prefsSave')),
+                    ),
+                  )
+                : null,
+            )
+          : null,
         p3SourceCaps(source).personalFmModes === true
           ? h('div', { className: 'mp-fm-menu-wrap' },
               h(Button, { variant: 'ghost', onClick: toggleFmMenu, 'aria-expanded': fmMenuOpen ? 'true' : 'false' }, t('p3.fmModes')),

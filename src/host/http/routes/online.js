@@ -2071,7 +2071,9 @@ export function createOnlineRoutes(deps) {
           const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
           if (method === 'POST') {
             const saved = await omni.saveRecommendationPreferences(provider, { cookie, session }, body?.entry ?? '', body?.preferences ?? {})
-            return sendJson(res, 200, { ok: true, provider, saved: saved === true })
+            // QQ 交回 { confirmed }：确认存上才算 saved，没确认让客户端提示稍后再试。
+            const confirmed = saved === true || Boolean(saved && saved.confirmed === true)
+            return sendJson(res, 200, { ok: true, provider, saved: confirmed })
           }
           const preferences = await omni.recommendationPreferences(provider, { cookie, session }, (params.get('entry') || '').trim())
           return sendJson(res, 200, { ok: true, provider, preferences })

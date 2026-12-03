@@ -996,6 +996,14 @@ var THEME_CSS = [
   '.mp-set-label{font-size:13px;line-height:18px;font-weight:500}',
   // 探索页（p3-explore.js）：排版照 Folia 的在线探索页，颜色/圆角只用 DSH token。
   // 推荐页（Folia 的推荐/电台页）：FM / 每日推荐 / 推荐歌单摆成卡片网格。
+  '.mp-prefs-wrap{position:relative}',
+  '.mp-prefs-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:29;width:320px;max-height:62vh;overflow:auto;padding:14px;border-radius:var(--dsw-radius-lg,14px);background:var(--dsw-alias-bg-layer-3,rgba(32,32,36,.98));border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));box-shadow:0 12px 32px rgba(0,0,0,.38)}',
+  '.mp-prefs-item{margin-bottom:12px}',
+  '.mp-prefs-label{margin-bottom:6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#b4b4bb)}',
+  '.mp-prefs-ratio{display:flex;align-items:center;gap:10px}',
+  '.mp-prefs-ratio input[type=range]{flex:1;accent-color:var(--dsw-alias-label-primary,#f4f4f5)}',
+  '.mp-prefs-value{min-width:26px;text-align:right;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#8a8a93);font-variant-numeric:tabular-nums}',
+  '.mp-prefs-actions{display:flex;justify-content:flex-end;margin-top:6px}',
   '.mp-fm-menu-wrap{position:relative}',
   '.mp-fm-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:150px;padding:6px;border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-bg-layer-3,rgba(32,32,36,.98));border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));box-shadow:0 10px 28px rgba(0,0,0,.35)}',
   '.mp-fm-menu-item{display:block;width:100%;padding:7px 10px;border:0;border-radius:var(--dsw-radius-sm,8px);background:transparent;color:var(--dsw-alias-label-primary,#f4f4f5);font-size:13px;line-height:18px;text-align:left;cursor:pointer}',

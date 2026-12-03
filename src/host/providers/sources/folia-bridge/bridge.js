@@ -538,7 +538,9 @@ export function createFoliaSource(options) {
   }
   if (hasMethod(recommendations, 'saveRecommendationPreferences')) {
     source.saveRecommendationPreferences = async (entry, preferences) => {
-      try { return await recommendations.saveRecommendationPreferences(entry, preferences) } catch (error) { throw foliaError(error, sourceId) }
+      // Folia 的 provider 只把「改动项」交给音源（QQ 的 saveQqRecommendationPreferences(changes)），
+      // entry 只是宿主的入口标记，不进请求。
+      try { return await recommendations.saveRecommendationPreferences(preferences) } catch (error) { throw foliaError(error, sourceId) }
     }
   }
 
