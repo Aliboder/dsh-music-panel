@@ -208,8 +208,11 @@ function onlineTrackOf(result) {
   // Native sources historically carried only `sourceRef`; legacy rows carry `provider`.
   // Without one the stream URL and cover proxy are built with `provider=undefined`.
   var provider = result.provider || result.onlineProvider || (result.sourceRef && result.sourceRef.sourceId) || ''
+  // 播放器存过的队列行只有 onlineId；缺这个回退时路径会变成 online:<provider>:undefined，
+  // 取流就报「Invalid NetEase id: undefined」（探索页的最近播放点开必现）。
+  var id = result.id === undefined || result.id === null || result.id === '' ? (result.onlineId === undefined || result.onlineId === null ? '' : result.onlineId) : result.id
   return {
-    path: 'online:' + provider + ':' + result.id,
+    path: 'online:' + provider + ':' + id,
     title: result.title || result.name || result.songname || '',
     artist: result.artist || (Array.isArray(result.artists) ? result.artists.join(' / ') : ''),
     album: result.album,
@@ -224,9 +227,9 @@ function onlineTrackOf(result) {
     // Navidrome identifies artwork by id (`mf-…` song art, `al-…` album art),
     // which trackCoverSrc resolves through the host proxy.
     coverArtId: result.coverArtId || '',
-    onlineUrl: onlineStreamUrl(provider, result.id),
+    onlineUrl: onlineStreamUrl(provider, id),
     onlineProvider: provider,
-    onlineId: result.id,
+    onlineId: id,
     fileId: result.fileId || 0,
     qualityHint: result.qualityHint || '',
     addedAt: Number(result.addedAt || result.createdAt || 0) || 0,
