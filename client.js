@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "30084578dab3"
+    var CLIENT_BUILD = "b9f1c24b9e24"
 
     // ── src/client/app/runtime.js
     /**
@@ -213541,6 +213541,7 @@ window.__ModuleLoader__.load({
       var state = statePair[0]
       var setState = statePair[1]
       var reloadPair = useState(0)
+      var reload = reloadPair[0]
       var setReload = reloadPair[1]
       var fmPair = useState(false)
       var fmBusy = fmPair[0]

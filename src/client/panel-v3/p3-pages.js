@@ -607,6 +607,7 @@ function P3DiscoverPage(props) {
   var state = statePair[0]
   var setState = statePair[1]
   var reloadPair = useState(0)
+  var reload = reloadPair[0]
   var setReload = reloadPair[1]
   var fmPair = useState(false)
   var fmBusy = fmPair[0]

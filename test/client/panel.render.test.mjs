@@ -530,6 +530,7 @@ assert.equal(internals.p3BrowseStore.get().tab, 'playlists', 'online sources def
 internals.p3SwitchSource('local')
 assert.ok(!classesOf(onlineTree).has('mpv3-account-btn'), 'the separate account button is gone')
 
+
 internals.onlineStore.set({
   provider: 'netease', phase: 'ready', searchTotal: 1, searchPage: 1,
   providers: { netease: { loggedIn: true, capabilities: { recent: true, searchAlbums: true, searchPlaylists: true, search: true } } },
@@ -817,6 +818,26 @@ internals.overlayStore.set({ layers: [] })
   assert.ok(settingsText.includes('最新版本'), 'the About page shows the latest version row')
   assert.ok(settingsText.includes('检查更新'), 'the About page offers the manual check')
   internals.overlayStore.set({ layers: [] })
+}
+
+// 在线页直接渲一遍（不经过壳与导航）：推荐（电台卡片）、探索、每日推荐的页面体
+// 在这里真正执行一次，组件里的引用错误（例如依赖数组里写了不存在的变量）会当场抛出。
+{
+  const baseRoute = { source: 'netease', page: 'discover', param: null, filter: null, query: '', history: [], scroll: {} }
+  const pageProps = (page) => ({
+    route: { ...baseRoute, page },
+    library: internals.libraryStore.get(),
+    online: internals.onlineStore.get(),
+    prefs: internals.prefsStore.get(),
+    currentPath: '',
+    playing: null,
+    favoriteSet: {},
+    selectedSet: {},
+  })
+  for (const page of ['discover', 'explore', 'daily']) {
+    // classesOf 会展开函数组件：页面体真的执行一次，不是只看返回的元素对象。
+    assert.ok(classesOf(internals.P3PageSwitch(pageProps(page))), 'online page ' + page + ' renders')
+  }
 }
 
 console.log('panel.render.test.mjs ok')
