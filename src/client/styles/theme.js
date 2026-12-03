@@ -1002,7 +1002,7 @@ var THEME_CSS = [
   // 刷新按钮的红色危险色（官方 Button 没有红色变体，颜色取 danger token）。
   '.mp-danger-btn{color:var(--dsw-alias-state-error-primary,#e5484d)!important;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 42%,transparent)}',
   '.mp-danger-btn:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent)!important;color:var(--dsw-alias-state-error-primary,#e5484d)!important}',
-  '.mpv3-head-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}',
+  '.mpv3-head-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 0}',
   '.mpv3-head-bar > .mpv3-page-head{padding:0;min-height:0;flex:0 1 auto;min-width:0}',
   '.mpv3-head-bar > .mpv3-more{flex:none;padding:0;margin:0;justify-content:flex-start;align-items:center;gap:8px}',
   '.mp-prefs-wrap{position:relative}',
