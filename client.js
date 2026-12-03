@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "8b9b7981053b"
+    var CLIENT_BUILD = "868c5020023f"
 
     // ── src/client/app/runtime.js
     /**
@@ -9780,6 +9780,7 @@ window.__ModuleLoader__.load({
         'p3.podcastLoadWaitHint': '该播客需完全加载完成后才会开始播放，预计耗时约 10 秒',
         'p3.podcastExit': '返回音乐',
         'p3.personalFm': '私人 FM',
+      'p3.radio': '电台',
         'p3.fmEmpty': '私人 FM 暂时没有歌曲',
         'p3.discoverEmpty': '暂无推荐',
         'p3.discoverEmptyHint': '当前平台没有可展示的每日推荐或推荐歌单。',
@@ -11103,6 +11104,7 @@ window.__ModuleLoader__.load({
         'p3.podcastLoadWaitHint': 'This podcast must load completely before playback; this usually takes about 10 seconds.',
         'p3.podcastExit': 'Back to music',
         'p3.personalFm': 'Personal FM',
+      'p3.radio': 'Radio',
         'p3.fmEmpty': 'Personal FM has no tracks right now',
         'p3.discoverEmpty': 'Nothing to discover yet',
         'p3.discoverEmptyHint': 'This platform has no daily picks or recommended playlists to show.',
@@ -212908,10 +212910,17 @@ window.__ModuleLoader__.load({
         return function () { cancelled = true }
       }, [source, reload])
 
-      function startFm() {
+      // 电台卡（QQ 猜你喜欢）带 personalFm：点是开播这个电台，不是打开歌单。
+      function startFm(launch) {
         if (fmBusy) return
         setFmBusy(true)
-        getJson(API + 'online/personal-fm?provider=' + encodeURIComponent(source))
+        var query = ''
+        if (launch && typeof launch === 'object') {
+          if (launch.mode) query += '&mode=' + encodeURIComponent(String(launch.mode))
+          if (launch.scene) query += '&scene=' + encodeURIComponent(String(launch.scene))
+          if (launch.station) query += '&station=' + encodeURIComponent(String(launch.station))
+        }
+        getJson(API + 'online/personal-fm?provider=' + encodeURIComponent(source) + query)
           .then(function (body) {
             var tracks = p3OnlineTrackList(Array.isArray(body.songs) ? body.songs : [])
             if (tracks.length === 0) {
@@ -212926,10 +212935,13 @@ window.__ModuleLoader__.load({
 
       var items = p3OnlineTrackList(state.songs)
       var playlistItems = state.playlists.map(function (playlist) {
+        var radio = Boolean(playlist && playlist.personalFm && typeof playlist.personalFm === 'object')
         return {
           id: playlist.id,
           name: playlist.name || '',
-          subtitle: (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
+          subtitle: radio
+            ? (playlist.description || t('p3.radio'))
+            : (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
           coverSrc: p3OnlineCover(playlist, source, 'playlist'),
           playlist: playlist,
         }
@@ -212941,7 +212953,13 @@ window.__ModuleLoader__.load({
       var playlistsBlock = playlistItems.length > 0 ? h('div', { className: 'mpv3-discover-playlists' },
         h(P3Grid, {
           items: playlistItems,
-          onOpen: function (item) { p3OpenPlaylist(item.playlist, source) },
+          onOpen: function (item) {
+            if (item.playlist && item.playlist.personalFm) {
+              startFm(item.playlist.personalFm)
+              return
+            }
+            p3OpenPlaylist(item.playlist, source)
+          },
         }),
       ) : null
       var header = h('div', null,

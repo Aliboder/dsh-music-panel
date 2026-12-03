@@ -103,18 +103,24 @@ export function searchPageOf(page, pageNumber, sourceId, texts) {
   }
 }
 
-/** 一张歌单/专辑/歌手的卡片（搜索页与推荐行共用）。 */
+/** 一张歌单/专辑/歌手/电台的卡片（搜索页与推荐行共用）。 */
 export function playlistCardOf(collection, sourceId, texts) {
   const item = collection && typeof collection === 'object' ? collection : {}
+  // Folia 的电台卡（QQ 猜你喜欢等）带 personalFm：点开是直接播这个电台，不是读歌单曲目。
+  // 这里必须原样保留 type 与 personalFm，否则客户端会把 station-… 当成歌单 id 去读 playlist_tracks。
+  const personalFm = item.personalFm && typeof item.personalFm === 'object' ? item.personalFm : null
+  const type = item.type === 'album' ? 'album' : (item.type === 'radio' || personalFm !== null ? 'radio' : 'playlist')
   return {
     id: String(item.id ?? ''),
     name: textOf(texts, item.name),
     cover: String(item.coverUrl ?? ''),
     creator: item.creator?.nickname ? String(item.creator.nickname) : '',
+    description: textOf(texts, item.description),
     trackCount: Number(item.trackCount) || 0,
     playCount: Number(item.playCount) || 0,
     source: sourceId,
-    type: item.type === 'album' ? 'album' : 'playlist',
+    type,
+    ...(personalFm !== null ? { personalFm } : {}),
     data: item.data && typeof item.data === 'object' ? item.data : {},
   }
 }

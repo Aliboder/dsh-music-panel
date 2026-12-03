@@ -1851,7 +1851,13 @@ export function createOnlineRoutes(deps) {
         try {
           const session = providerStore === undefined ? {} : await providerStore.session(provider)
           const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
-          const songs = await omni.personalFm(provider, { cookie, session })
+          // 电台卡（QQ 猜你喜欢）要带自己的 station/mode/scene；普通私人 FM 不带，仍是上游默认。
+          const launch = {}
+          for (const key of ['station', 'mode', 'scene']) {
+            const value = (params.get(key) || '').trim().slice(0, 64)
+            if (value !== '') launch[key] = value
+          }
+          const songs = await omni.personalFm(provider, { cookie, session }, launch)
           return sendJson(res, 200, { ok: true, provider, songs })
         } catch (error) {
           return fail(res, 502, 'FM_FAILED', error instanceof Error ? error.message : '私人 FM 获取失败')
@@ -2557,4 +2563,3 @@ export function createOnlineRoutes(deps) {
     fail(res, 404, 'NOT_FOUND', '接口不存在')
   }
 }
-

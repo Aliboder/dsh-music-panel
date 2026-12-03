@@ -345,8 +345,10 @@ export function createFoliaSource(options) {
     }
   }
   if (hasMethod(recommendations, 'getPersonalFm')) {
-    source.personalFm = async () => {
-      try { return songsOf(await recommendations.getPersonalFm(), sourceId, texts) } catch (error) { throw foliaError(error, sourceId) }
+    // 上游的电台卡（QQ 猜你喜欢）带 station；直接把 launch 原样交给 getPersonalFm，
+    // 不带参数时仍是各平台自己的默认私人 FM。
+    source.personalFm = async (ctx, launch = {}) => {
+      try { return songsOf(await recommendations.getPersonalFm(launch ?? {}), sourceId, texts) } catch (error) { throw foliaError(error, sourceId) }
     }
   }
   if (declared.historyRecommendations) {

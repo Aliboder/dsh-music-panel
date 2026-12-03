@@ -611,10 +611,17 @@ function P3DiscoverPage(props) {
     return function () { cancelled = true }
   }, [source, reload])
 
-  function startFm() {
+  // 电台卡（QQ 猜你喜欢）带 personalFm：点是开播这个电台，不是打开歌单。
+  function startFm(launch) {
     if (fmBusy) return
     setFmBusy(true)
-    getJson(API + 'online/personal-fm?provider=' + encodeURIComponent(source))
+    var query = ''
+    if (launch && typeof launch === 'object') {
+      if (launch.mode) query += '&mode=' + encodeURIComponent(String(launch.mode))
+      if (launch.scene) query += '&scene=' + encodeURIComponent(String(launch.scene))
+      if (launch.station) query += '&station=' + encodeURIComponent(String(launch.station))
+    }
+    getJson(API + 'online/personal-fm?provider=' + encodeURIComponent(source) + query)
       .then(function (body) {
         var tracks = p3OnlineTrackList(Array.isArray(body.songs) ? body.songs : [])
         if (tracks.length === 0) {
@@ -629,10 +636,13 @@ function P3DiscoverPage(props) {
 
   var items = p3OnlineTrackList(state.songs)
   var playlistItems = state.playlists.map(function (playlist) {
+    var radio = Boolean(playlist && playlist.personalFm && typeof playlist.personalFm === 'object')
     return {
       id: playlist.id,
       name: playlist.name || '',
-      subtitle: (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
+      subtitle: radio
+        ? (playlist.description || t('p3.radio'))
+        : (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
       coverSrc: p3OnlineCover(playlist, source, 'playlist'),
       playlist: playlist,
     }
@@ -644,7 +654,13 @@ function P3DiscoverPage(props) {
   var playlistsBlock = playlistItems.length > 0 ? h('div', { className: 'mpv3-discover-playlists' },
     h(P3Grid, {
       items: playlistItems,
-      onOpen: function (item) { p3OpenPlaylist(item.playlist, source) },
+      onOpen: function (item) {
+        if (item.playlist && item.playlist.personalFm) {
+          startFm(item.playlist.personalFm)
+          return
+        }
+        p3OpenPlaylist(item.playlist, source)
+      },
     }),
   ) : null
   var header = h('div', null,
