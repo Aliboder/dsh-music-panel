@@ -362,7 +362,7 @@ export function createFoliaSource(options) {
     }
   }
   if (hasMethod(mutations, 'createPlaylist')) {
-    source.createPlaylist = async (name) => {
+    source.createPlaylist = async (ctx, name) => {
       try {
         const made = await mutations.createPlaylist(String(name ?? ''))
         return made ? playlistCardOf(made, sourceId, texts) : null
@@ -399,7 +399,7 @@ export function createFoliaSource(options) {
 
   // ── 歌曲族（Folia songs@1）：详情 / 可用性 / 替换 / 原页面 / 曲库引用 ──────
   if (hasMethod(songsFamily, 'getSong')) {
-    source.songDetail = async (id) => {
+    source.songDetail = async (ctx, id) => {
       try {
         const answered = await songsFamily.getSong(String(id ?? ''))
         return answered ? songOf(answered, sourceId, texts) : null
@@ -408,12 +408,12 @@ export function createFoliaSource(options) {
   }
   if (hasMethod(songsFamily, 'getAvailability')) {
     // Folia 的 getAvailability 是同步的（画行时问）；这里原样保持同步。
-    source.songAvailability = (song) => {
+    source.songAvailability = (ctx, song) => {
       try { return songsFamily.getAvailability(fullSongOf(song)) ?? null } catch { return null }
     }
   }
   if (hasMethod(songsFamily, 'getReplacement')) {
-    source.songReplacement = async (song) => {
+    source.songReplacement = async (ctx, song) => {
       try {
         const answered = await songsFamily.getReplacement(fullSongOf(song))
         if (!answered || !answered.song) return null
@@ -422,12 +422,12 @@ export function createFoliaSource(options) {
     }
   }
   if (hasMethod(songsFamily, 'getPageUrl')) {
-    source.songPageUrl = (song) => {
+    source.songPageUrl = (ctx, song) => {
       try { return String(songsFamily.getPageUrl(fullSongOf(song)) ?? '') } catch { return '' }
     }
   }
   if (hasMethod(catalog, 'resolveSongCatalogRefs')) {
-    source.songCatalogRefs = async (song) => {
+    source.songCatalogRefs = async (ctx, song) => {
       try {
         return songOf(await catalog.resolveSongCatalogRefs(fullSongOf(song)), sourceId, texts)
       } catch (error) { throw foliaError(error, sourceId) }
@@ -474,7 +474,7 @@ export function createFoliaSource(options) {
   }
 
   if (hasMethod(recommendations, 'getPersonalFmCatalog')) {
-    source.fmCatalog = async (station = '') => {
+    source.fmCatalog = async (ctx, station = '') => {
       try {
         const raw = await recommendations.getPersonalFmCatalog(station === '' ? undefined : String(station))
         return fmCatalogOf(raw, texts)
@@ -493,12 +493,12 @@ export function createFoliaSource(options) {
     }
   }
   if (hasMethod(recommendations, 'dislikeSong')) {
-    source.dislikeSong = async (song) => {
+    source.dislikeSong = async (ctx, song) => {
       try { return await recommendations.dislikeSong(fullSongOf(song)) } catch (error) { throw foliaError(error, sourceId) }
     }
   }
   if (hasMethod(recommendations, 'getDailyStyleGroups')) {
-    source.dailyStyleGroups = async () => {
+    source.dailyStyleGroups = async (ctx) => {
       try {
         const groups = await recommendations.getDailyStyleGroups()
         return (Array.isArray(groups) ? groups : []).map((group) => ({
@@ -513,7 +513,7 @@ export function createFoliaSource(options) {
     }
   }
   if (hasMethod(recommendations, 'getDailyStyleSongs')) {
-    source.dailyStyleSongs = async () => {
+    source.dailyStyleSongs = async (ctx) => {
       try {
         const answered = await recommendations.getDailyStyleSongs()
         return {
@@ -524,7 +524,7 @@ export function createFoliaSource(options) {
     }
   }
   if (hasMethod(recommendations, 'setDailyStyle')) {
-    source.setDailyStyle = async (selection) => {
+    source.setDailyStyle = async (ctx, selection) => {
       try {
         await recommendations.setDailyStyle(selection ?? {})
         return true
@@ -532,12 +532,12 @@ export function createFoliaSource(options) {
     }
   }
   if (hasMethod(recommendations, 'getRecommendationPreferences')) {
-    source.recommendationPreferences = async (entry) => {
+    source.recommendationPreferences = async (ctx, entry) => {
       try { return await recommendations.getRecommendationPreferences(entry) } catch (error) { throw foliaError(error, sourceId) }
     }
   }
   if (hasMethod(recommendations, 'saveRecommendationPreferences')) {
-    source.saveRecommendationPreferences = async (entry, preferences) => {
+    source.saveRecommendationPreferences = async (ctx, entry, preferences) => {
       // Folia 的 provider 只把「改动项」交给音源（QQ 的 saveQqRecommendationPreferences(changes)），
       // entry 只是宿主的入口标记，不进请求。
       try { return await recommendations.saveRecommendationPreferences(preferences) } catch (error) { throw foliaError(error, sourceId) }
@@ -658,7 +658,7 @@ export function createFoliaSource(options) {
     }
   }
   if (hasMethod(lyrics, 'getAlternateArtistName')) {
-    source.alternateArtistName = async (song) => {
+    source.alternateArtistName = async (ctx, song) => {
       try { return String((await lyrics.getAlternateArtistName(fullSongOf(song))) ?? '') } catch { return '' }
     }
   }

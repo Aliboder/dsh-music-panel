@@ -258,10 +258,6 @@ function P3ExplorePage(props) {
   }
 
   var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
-  var actions = h('div', { className: 'mpv3-more' },
-    h(Button, { variant: 'ghost', onClick: function () { setReload(function (value) { return value + 1 }) } }, t('page.refresh')),
-  )
-
   if (state.phase === 'loading') {
     return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
       head,
@@ -279,7 +275,7 @@ function P3ExplorePage(props) {
     )
   }
   return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner' },
-    h('div', { className: 'mpv3-head-bar' }, head, actions),
+    head,
     state.sections.map(function (section, index) {
       var common = {
         key: section.id || String(index),

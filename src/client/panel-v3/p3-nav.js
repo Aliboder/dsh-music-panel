@@ -60,6 +60,18 @@ function p3PageCacheSet(kind, source, value) {
   next[kind] = bucket
   p3PageData.set(next)
 }
+
+function p3PageCacheDelete(kind, source) {
+  var data = p3PageData.get()
+  var bucket = data && data[kind] ? data[kind] : {}
+  if (!Object.prototype.hasOwnProperty.call(bucket, source)) return
+  var nextBucket = Object.assign({}, bucket)
+  delete nextBucket[source]
+  var next = Object.assign({}, data)
+  next[kind] = nextBucket
+  p3PageData.set(next)
+}
+
 var p3RouteStore = createStore({
   source: 'local',
   page: 'songs',
@@ -427,6 +439,12 @@ function p3SetBrowseFilter(filter) {
 
 function p3SelectBrowseTab(tab, options) {
   options = options || {}
+  // Folia 的首页在重新进入页签时重读一次；窗口切走再回来不算（缓存保留）。
+  var current = p3BrowseStore.get()
+  if (tab !== current.tab) {
+    p3PageCacheDelete('discover', current.source)
+    p3PageCacheDelete('explore', current.source)
+  }
   p3NavSaveScroll()
   p3CollectionNavStore.set({ snapshot: null, scroll: {} })
   p3SearchStore.set({ open: false })

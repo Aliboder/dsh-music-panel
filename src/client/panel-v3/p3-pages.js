@@ -918,81 +918,6 @@ function P3DiscoverPage(props) {
     )
   }))
   var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
-  var actions = h('div', { className: 'mpv3-more' },
-    p3SourceCaps(source).recommendationPreferences === true
-      ? h('div', { className: 'mp-prefs-wrap' },
-          h(Button, { variant: 'ghost', onClick: prefs.open === true ? closePrefs : openPrefs }, t('p3.preferences')),
-          prefs.open === true
-            ? h('div', { className: 'mp-prefs-panel', role: 'dialog', 'aria-label': t('p3.preferences') },
-                prefs.phase === 'loading'
-                  ? h('div', { className: 'mp-prefs-label' }, t('p3.loadingMore'))
-                  : prefs.items.length === 0
-                    ? h('div', { className: 'mp-prefs-label' }, t('p3.prefsEmpty'))
-                    : prefs.items.map(function (item) {
-                        var key = String(item && item.key || '')
-                        var value = prefs.draft[key]
-                        var label = String(item && item.label || key)
-                        return h('div', { key: key, className: 'mp-prefs-item' },
-                          h('div', { className: 'mp-prefs-label' }, label),
-                          item.kind === 'choice'
-                            ? h('div', { className: 'mp-style-tags' }, (Array.isArray(item.options) ? item.options : []).map(function (option) {
-                                var optionValue = String(option && option.value)
-                                return h('button', {
-                                  key: optionValue,
-                                  type: 'button',
-                                  className: cx('mp-style-tag', String(value) === optionValue && 'is-on'),
-                                  onClick: function () { setPrefValue(key, option.value) },
-                                }, String(option && option.label || optionValue))
-                              }))
-                            : item.kind === 'ratio'
-                              ? h('div', { className: 'mp-prefs-ratio' },
-                                  h('input', {
-                                    type: 'range',
-                                    min: Number(item.min) || 0,
-                                    max: Number(item.max) || 100,
-                                    step: 1,
-                                    value: Number(value) || 0,
-                                    'aria-label': label,
-                                    onChange: function (event) { setPrefValue(key, Number(event.target.value)) },
-                                  }),
-                                  h('span', { className: 'mp-prefs-value' }, String(value)),
-                                )
-                              : null,
-                        )
-                      }),
-                h('div', { className: 'mp-prefs-actions' },
-                  h(Button, { variant: 'primary', disabled: prefs.busy === true, onClick: savePrefs }, t('p3.prefsSave')),
-                ),
-              )
-            : null,
-        )
-      : null,
-    p3SourceCaps(source).personalFmModes === true
-      ? h('div', { className: 'mp-fm-menu-wrap' },
-          h(Button, { variant: 'ghost', onClick: toggleFmMenu, 'aria-expanded': fmMenuOpen ? 'true' : 'false' }, t('p3.fmModes')),
-          fmMenuOpen
-            ? h('div', { className: 'mp-fm-menu', role: 'menu' },
-                fmModes.length === 0
-                  ? h('div', { className: 'mp-fm-menu-empty' }, t('p3.fmModesEmpty'))
-                  : fmModes.map(function (mode) {
-                      return h('button', {
-                        key: String(mode.id || mode.label || ''),
-                        type: 'button',
-                        role: 'menuitem',
-                        className: 'mp-fm-menu-item',
-                        onClick: function () {
-                          setFmMenuOpen(false)
-                          startFm({ mode: mode.id })
-                        },
-                      }, String(mode.label || mode.id || ''))
-                    }),
-              )
-            : null,
-        )
-      : null,
-    h(Button, { variant: 'ghost', disabled: fmBusy, onClick: function () { startFm() } }, fmBusy ? t('p3.loadingMore') : t('p3.personalFm')),
-    h(Button, { variant: 'ghost', onClick: function () { setReload(function (value) { return value + 1 }) } }, t('page.refresh')),
-  )
   if (state.phase === 'loading') {
     return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
       head,
@@ -1010,7 +935,7 @@ function P3DiscoverPage(props) {
     )
   }
   return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner' },
-    h('div', { className: 'mpv3-head-bar' }, head, actions),
+    head,
     state.partial ? h('div', { className: 'mp-set-desc' }, t('p3.partialHint')) : null,
     grid,
   ))
