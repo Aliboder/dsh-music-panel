@@ -9,17 +9,22 @@
  * renderer itself.
  */
 
-var FOLIA_PENDOLO = (function () {
+// 延迟构建：pendolo 包约 350 KB，启动阶段用不到。
+var FOLIA_PENDOLO_CACHE = null
+var FOLIA_PENDOLO_LOADED = false
+function foliaPendolo() {
+  if (FOLIA_PENDOLO_LOADED) return FOLIA_PENDOLO_CACHE
+  FOLIA_PENDOLO_LOADED = true
   try {
-    if (typeof __mpPendoloBundle !== 'function') return null
-    return __mpPendoloBundle()
+    FOLIA_PENDOLO_CACHE = typeof __mpPendoloBundle === 'function' ? __mpPendoloBundle() : null
   } catch (error) {
     if (typeof console !== 'undefined' && console.warn) {
       console.warn('[dsh-music] Folia pendolo unavailable:', error && error.message)
     }
-    return null
+    FOLIA_PENDOLO_CACHE = null
   }
-})()
+  return FOLIA_PENDOLO_CACHE
+}
 
 /** Folia's default sans stack; the theme builder resolves it for the renderer. */
 var FOLIA_PENDOLO_FONT_STACK = [
@@ -106,7 +111,7 @@ function foliaPendoloTheme(accent) {
 function foliaPendoloLines(lines) {
   var source = Array.isArray(lines) ? lines : []
   var out = []
-  var bundle = FOLIA_PENDOLO
+  var bundle = foliaPendolo()
 
   function nextStart(index) {
     for (var i = index + 1; i < source.length; i += 1) {
@@ -189,9 +194,17 @@ function foliaPendoloLines(lines) {
 // The band maths lives in folia-audio.js (Folia's own write path); this stage only
 // pushes a frame of it into its MotionValues.
 
-var FoliaPendoloRenderer = FOLIA_PENDOLO !== null && FOLIA_PENDOLO.VisualizerPendolo
-  ? (typeof React.memo === 'function' ? React.memo(FOLIA_PENDOLO.VisualizerPendolo) : FOLIA_PENDOLO.VisualizerPendolo)
-  : null
+var FoliaPendoloRendererCache = null
+var FoliaPendoloRendererResolved = false
+function foliaPendoloRenderer() {
+  if (FoliaPendoloRendererResolved) return FoliaPendoloRendererCache
+  FoliaPendoloRendererResolved = true
+  var bundle = foliaPendolo()
+  FoliaPendoloRendererCache = bundle !== null && bundle.VisualizerPendolo
+    ? (typeof React.memo === 'function' ? React.memo(bundle.VisualizerPendolo) : bundle.VisualizerPendolo)
+    : null
+  return FoliaPendoloRendererCache
+}
 
 function FoliaPendoloStage(props) {
   var snapshot = usePlayerSnapshot()
@@ -322,14 +335,14 @@ function FoliaPendoloStage(props) {
     staticMode: false,
     seed: seed,
     coverUrl: '',
-    pendoloTuning: Object.assign({}, FOLIA_PENDOLO.DEFAULT_PENDOLO_TUNING, prefs.pendoloTuning || {}),
+    pendoloTuning: Object.assign({}, foliaPendolo().DEFAULT_PENDOLO_TUNING, prefs.pendoloTuning || {}),
     onLyricLineSeek: seek,
   }
-  return h(FoliaPendoloRenderer, foliaProps)
+  return h(foliaPendoloRenderer(), foliaProps)
 }
 
 function renderFoliaPendolo(props) {
-  if (FoliaPendoloRenderer === null || typeof useMotionValue !== 'function') {
+  if (foliaPendoloRenderer() === null || typeof useMotionValue !== 'function') {
     var classic = mpStyleOf('monet')
     return classic === null ? null : classic.render(Object.assign({}, props, { variant: 'standard' }))
   }

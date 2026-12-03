@@ -197,7 +197,7 @@ function foliaLyricLines(document) {
 
 /** Folia's parser always leaves line.words non-empty; the legacy bridge must too, or word-driven styles (partita/cadenza) draw nothing. */
 function legacyWordTimeline(text, start, end) {
-  var bundle = typeof FOLIA_PENDOLO !== 'undefined' ? FOLIA_PENDOLO : null
+  var bundle = typeof foliaPendolo() !== 'undefined' ? foliaPendolo() : null
   if (bundle && typeof bundle.buildTimedWords === 'function') {
     return bundle.buildTimedWords(String(text || ''), Number(start) || 0, Number(end) || (Number(start) || 0) + 4)
   }

@@ -9,7 +9,8 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "04d7af8792bc"
+    var CLIENT_BUILD = "14e5b4f5427b"
+    var BOOT_STARTED_AT = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : 0
 
     // ── src/client/app/runtime.js
     /**
@@ -12310,7 +12311,7 @@ window.__ModuleLoader__.load({
 
     /** Folia's parser always leaves line.words non-empty; the legacy bridge must too, or word-driven styles (partita/cadenza) draw nothing. */
     function legacyWordTimeline(text, start, end) {
-      var bundle = typeof FOLIA_PENDOLO !== 'undefined' ? FOLIA_PENDOLO : null
+      var bundle = typeof foliaPendolo() !== 'undefined' ? foliaPendolo() : null
       if (bundle && typeof bundle.buildTimedWords === 'function') {
         return bundle.buildTimedWords(String(text || ''), Number(start) || 0, Number(end) || (Number(start) || 0) + 4)
       }
@@ -34327,17 +34328,22 @@ window.__ModuleLoader__.load({
      * renderer itself.
      */
 
-    var FOLIA_PENDOLO = (function () {
+    // 延迟构建：pendolo 包约 350 KB，启动阶段用不到。
+    var FOLIA_PENDOLO_CACHE = null
+    var FOLIA_PENDOLO_LOADED = false
+    function foliaPendolo() {
+      if (FOLIA_PENDOLO_LOADED) return FOLIA_PENDOLO_CACHE
+      FOLIA_PENDOLO_LOADED = true
       try {
-        if (typeof __mpPendoloBundle !== 'function') return null
-        return __mpPendoloBundle()
+        FOLIA_PENDOLO_CACHE = typeof __mpPendoloBundle === 'function' ? __mpPendoloBundle() : null
       } catch (error) {
         if (typeof console !== 'undefined' && console.warn) {
           console.warn('[dsh-music] Folia pendolo unavailable:', error && error.message)
         }
-        return null
+        FOLIA_PENDOLO_CACHE = null
       }
-    })()
+      return FOLIA_PENDOLO_CACHE
+    }
 
     /** Folia's default sans stack; the theme builder resolves it for the renderer. */
     var FOLIA_PENDOLO_FONT_STACK = [
@@ -34424,7 +34430,7 @@ window.__ModuleLoader__.load({
     function foliaPendoloLines(lines) {
       var source = Array.isArray(lines) ? lines : []
       var out = []
-      var bundle = FOLIA_PENDOLO
+      var bundle = foliaPendolo()
 
       function nextStart(index) {
         for (var i = index + 1; i < source.length; i += 1) {
@@ -34507,9 +34513,17 @@ window.__ModuleLoader__.load({
     // The band maths lives in folia-audio.js (Folia's own write path); this stage only
     // pushes a frame of it into its MotionValues.
 
-    var FoliaPendoloRenderer = FOLIA_PENDOLO !== null && FOLIA_PENDOLO.VisualizerPendolo
-      ? (typeof React.memo === 'function' ? React.memo(FOLIA_PENDOLO.VisualizerPendolo) : FOLIA_PENDOLO.VisualizerPendolo)
-      : null
+    var FoliaPendoloRendererCache = null
+    var FoliaPendoloRendererResolved = false
+    function foliaPendoloRenderer() {
+      if (FoliaPendoloRendererResolved) return FoliaPendoloRendererCache
+      FoliaPendoloRendererResolved = true
+      var bundle = foliaPendolo()
+      FoliaPendoloRendererCache = bundle !== null && bundle.VisualizerPendolo
+        ? (typeof React.memo === 'function' ? React.memo(bundle.VisualizerPendolo) : bundle.VisualizerPendolo)
+        : null
+      return FoliaPendoloRendererCache
+    }
 
     function FoliaPendoloStage(props) {
       var snapshot = usePlayerSnapshot()
@@ -34640,14 +34654,14 @@ window.__ModuleLoader__.load({
         staticMode: false,
         seed: seed,
         coverUrl: '',
-        pendoloTuning: Object.assign({}, FOLIA_PENDOLO.DEFAULT_PENDOLO_TUNING, prefs.pendoloTuning || {}),
+        pendoloTuning: Object.assign({}, foliaPendolo().DEFAULT_PENDOLO_TUNING, prefs.pendoloTuning || {}),
         onLyricLineSeek: seek,
       }
-      return h(FoliaPendoloRenderer, foliaProps)
+      return h(foliaPendoloRenderer(), foliaProps)
     }
 
     function renderFoliaPendolo(props) {
-      if (FoliaPendoloRenderer === null || typeof useMotionValue !== 'function') {
+      if (foliaPendoloRenderer() === null || typeof useMotionValue !== 'function') {
         var classic = mpStyleOf('monet')
         return classic === null ? null : classic.render(Object.assign({}, props, { variant: 'standard' }))
       }
@@ -173961,7 +173975,7 @@ window.__ModuleLoader__.load({
 
     /** Build one dark Theme from cover colours + lyric mood. Returns null without Folia's generator. */
     function mpBuildLocalTheme(input) {
-      if (typeof FOLIA_STYLES === 'undefined' || FOLIA_STYLES === null || typeof FOLIA_STYLES.generateBuiltinDualTheme !== 'function') {
+      if (typeof foliaStyles() === 'undefined' || foliaStyles() === null || typeof foliaStyles().generateBuiltinDualTheme !== 'function') {
         return null
       }
       var source = input || {}
@@ -173973,7 +173987,7 @@ window.__ModuleLoader__.load({
       var random = typeof mpSeededRandom === 'function'
         ? mpSeededRandom(String(source.key || '') + '|' + mood + '|' + String(source.variation || 0))
         : Math.random
-      var dual = FOLIA_STYLES.generateBuiltinDualTheme({
+      var dual = foliaStyles().generateBuiltinDualTheme({
         coverColors: coverColors.concat(moodColors),
         random: random,
       })
@@ -174004,8 +174018,8 @@ window.__ModuleLoader__.load({
         if (stored !== null) MP_LOCAL_THEME_SIGNATURES[key] = signature
         return stored
       }
-      if (source.cover && typeof FOLIA_STYLES !== 'undefined' && FOLIA_STYLES !== null && typeof FOLIA_STYLES.extractColors === 'function') {
-        return FOLIA_STYLES.extractColors(source.cover, 5).then(build, function () {
+      if (source.cover && typeof foliaStyles() !== 'undefined' && foliaStyles() !== null && typeof foliaStyles().extractColors === 'function') {
+        return foliaStyles().extractColors(source.cover, 5).then(build, function () {
           return build([])
         })
       }
@@ -174043,17 +174057,23 @@ window.__ModuleLoader__.load({
      * lines, theme, audio bands) and mounts the selected style once per song.
      */
 
-    var FOLIA_STYLES = (function () {
+    // 延迟构建：styles.bundle 约 11.9 MB（含 4.7 MB 内嵌图片），启动阶段用不到。
+    // 首次真正渲染歌词样式时才构建，避免每次 DSH 启动都执行它（启动优化的关键一步）。
+    var FOLIA_STYLES_CACHE = null
+    var FOLIA_STYLES_LOADED = false
+    function foliaStyles() {
+      if (FOLIA_STYLES_LOADED) return FOLIA_STYLES_CACHE
+      FOLIA_STYLES_LOADED = true
       try {
-        if (typeof __mpStylesBundle !== 'function') return null
-        return __mpStylesBundle()
+        FOLIA_STYLES_CACHE = typeof __mpStylesBundle === 'function' ? __mpStylesBundle() : null
       } catch (error) {
         if (typeof console !== 'undefined' && console.warn) {
           console.warn('[dsh-music] Folia styles unavailable:', error && error.message)
         }
-        return null
+        FOLIA_STYLES_CACHE = null
       }
-    })()
+      return FOLIA_STYLES_CACHE
+    }
 
     var FOLIA_STYLE_META = [
       // Same order values as each style's own entry.tsx in Folia.
@@ -174077,8 +174097,8 @@ window.__ModuleLoader__.load({
     ]
 
     function foliaStyleEntry(mode) {
-      if (FOLIA_STYLES === null) return null
-      var entries = FOLIA_STYLES.FOLIA_STYLE_ENTRIES || {}
+      if (foliaStyles() === null) return null
+      var entries = foliaStyles().FOLIA_STYLE_ENTRIES || {}
       return entries[mode] || null
     }
 
@@ -174092,7 +174112,7 @@ window.__ModuleLoader__.load({
     function ensureStyleLineWords(line) {
       if (line === null || line === undefined) return line
       if (Array.isArray(line.words) && line.words.length > 0) return line
-      var bundle = typeof FOLIA_PENDOLO !== 'undefined' ? FOLIA_PENDOLO : null
+      var bundle = typeof foliaPendolo() !== 'undefined' ? foliaPendolo() : null
       var start = Number(line.startTime) || 0
       var end = Number(line.endTime) || start + 4
       var words = bundle && typeof bundle.buildTimedWords === 'function'
@@ -174103,9 +174123,9 @@ window.__ModuleLoader__.load({
 
     function foliaStyleLines(raw, title, artist) {
       var lines = foliaPendoloLines(raw)
-      if (FOLIA_STYLES !== null && typeof FOLIA_STYLES.applyLyricStaffPolicy === 'function') {
+      if (foliaStyles() !== null && typeof foliaStyles().applyLyricStaffPolicy === 'function') {
         try {
-          var data = FOLIA_STYLES.applyLyricStaffPolicy(
+          var data = foliaStyles().applyLyricStaffPolicy(
             { lines: lines, title: title || '', artist: artist || '' },
             { policy: 'smart' },
           )
@@ -174185,7 +174205,7 @@ window.__ModuleLoader__.load({
         function () {
           var cancelled = false
           var cover = typeof coverUrl === 'string' ? coverUrl : ''
-          if (cover === '' || FOLIA_STYLES === null || typeof FOLIA_STYLES.extractColors !== 'function') {
+          if (cover === '' || foliaStyles() === null || typeof foliaStyles().extractColors !== 'function') {
             setTheme(null)
             return function () {
               cancelled = true
@@ -174197,11 +174217,11 @@ window.__ModuleLoader__.load({
               cancelled = true
             }
           }
-          FOLIA_STYLES.extractColors(cover, 5)
+          foliaStyles().extractColors(cover, 5)
             .then(function (colors) {
               if (cancelled) return
               try {
-                var dual = FOLIA_STYLES.generateBuiltinDualTheme({
+                var dual = foliaStyles().generateBuiltinDualTheme({
                   coverColors: Array.isArray(colors) ? colors : [],
                   random: mpSeededRandom(seed || cover),
                 })
@@ -174433,22 +174453,22 @@ window.__ModuleLoader__.load({
       // looks the tuning up by mode id. Build one object and feed both, so a style never silently
       // falls back to its defaults.
       var tunings = {
-        classic: foliaTuning(FOLIA_STYLES.DEFAULT_CLASSIC_TUNING, prefs.classicTuning),
-        tilt: foliaTuning(FOLIA_STYLES.DEFAULT_TILT_TUNING, prefs.tiltTuning),
-        partita: foliaTuning(FOLIA_STYLES.DEFAULT_PARTITA_TUNING, prefs.partitaTuning),
-        fume: foliaTuning(FOLIA_STYLES.DEFAULT_FUME_TUNING, prefs.fumeTuning),
-        cadenza: foliaTuning(FOLIA_STYLES.DEFAULT_CADENZA_TUNING, prefs.cadenzaTuning),
-        sonnet: foliaTuning(FOLIA_STYLES.DEFAULT_SONNET_TUNING, prefs.sonnetTuning),
-        monet: foliaTuning(FOLIA_STYLES.DEFAULT_MONET_TUNING, prefs.monetTuning),
-        machi: foliaTuning(FOLIA_STYLES.DEFAULT_MACHI_TUNING, prefs.machiTuning),
-        lumiere: foliaTuning(FOLIA_STYLES.DEFAULT_LUMIERE_TUNING, prefs.lumiereTuning),
-        diorama: foliaTuning(FOLIA_STYLES.DEFAULT_DIORAMA_TUNING, prefs.dioramaTuning),
-        nebbia: foliaTuning(FOLIA_STYLES.DEFAULT_NEBBIA_TUNING, prefs.nebbiaTuning),
-        tempera: foliaTuning(FOLIA_STYLES.DEFAULT_TEMPERA_TUNING, prefs.temperaTuning, { colorMode: prefs.temperaTuning && prefs.temperaTuning.temperaColorMode }),
-        hanabi: foliaTuning(FOLIA_STYLES.DEFAULT_HANABI_TUNING, prefs.hanabiTuning, { colorMode: prefs.hanabiTuning && prefs.hanabiTuning.hanabiColorMode }),
-        claddagh: foliaTuning(FOLIA_STYLES.DEFAULT_CLADDAGH_TUNING, prefs.claddaghTuning, { translationScale: prefs.claddaghTuning && prefs.claddaghTuning.translationFontScale }),
-        metaphor: foliaTuning(FOLIA_STYLES.DEFAULT_METAPHOR_TUNING, prefs.metaphorTuning),
-      cappella: foliaTuning(FOLIA_STYLES.DEFAULT_CAPPELLA_TUNING, prefs.cappellaTuning),
+        classic: foliaTuning(foliaStyles().DEFAULT_CLASSIC_TUNING, prefs.classicTuning),
+        tilt: foliaTuning(foliaStyles().DEFAULT_TILT_TUNING, prefs.tiltTuning),
+        partita: foliaTuning(foliaStyles().DEFAULT_PARTITA_TUNING, prefs.partitaTuning),
+        fume: foliaTuning(foliaStyles().DEFAULT_FUME_TUNING, prefs.fumeTuning),
+        cadenza: foliaTuning(foliaStyles().DEFAULT_CADENZA_TUNING, prefs.cadenzaTuning),
+        sonnet: foliaTuning(foliaStyles().DEFAULT_SONNET_TUNING, prefs.sonnetTuning),
+        monet: foliaTuning(foliaStyles().DEFAULT_MONET_TUNING, prefs.monetTuning),
+        machi: foliaTuning(foliaStyles().DEFAULT_MACHI_TUNING, prefs.machiTuning),
+        lumiere: foliaTuning(foliaStyles().DEFAULT_LUMIERE_TUNING, prefs.lumiereTuning),
+        diorama: foliaTuning(foliaStyles().DEFAULT_DIORAMA_TUNING, prefs.dioramaTuning),
+        nebbia: foliaTuning(foliaStyles().DEFAULT_NEBBIA_TUNING, prefs.nebbiaTuning),
+        tempera: foliaTuning(foliaStyles().DEFAULT_TEMPERA_TUNING, prefs.temperaTuning, { colorMode: prefs.temperaTuning && prefs.temperaTuning.temperaColorMode }),
+        hanabi: foliaTuning(foliaStyles().DEFAULT_HANABI_TUNING, prefs.hanabiTuning, { colorMode: prefs.hanabiTuning && prefs.hanabiTuning.hanabiColorMode }),
+        claddagh: foliaTuning(foliaStyles().DEFAULT_CLADDAGH_TUNING, prefs.claddaghTuning, { translationScale: prefs.claddaghTuning && prefs.claddaghTuning.translationFontScale }),
+        metaphor: foliaTuning(foliaStyles().DEFAULT_METAPHOR_TUNING, prefs.metaphorTuning),
+      cappella: foliaTuning(foliaStyles().DEFAULT_CAPPELLA_TUNING, prefs.cappellaTuning),
       }
       var shared = {
         currentTime: clock,
@@ -174542,7 +174562,7 @@ window.__ModuleLoader__.load({
     }
 
     function FoliaStyleHost(props) {
-      if (FOLIA_STYLES === null || typeof useMotionValue !== 'function') {
+      if (foliaStyles() === null || typeof useMotionValue !== 'function') {
         return foliaPlainFallback(props)
       }
       if (typeof React.Component === 'function') {
@@ -174597,7 +174617,8 @@ window.__ModuleLoader__.load({
     }
 
     function registerFoliaStyle(meta) {
-      if (FOLIA_STYLES === null || foliaStyleEntry(meta.id) === null) return
+      // 注册本身不碰 Folia 包：样式目录只是元数据，真正渲染时才通过 foliaStyleEntry 拉 bundle。
+      // （之前这里同步检查 bundle，等于每次启动都执行 11.9 MB 的 styles.bundle。）
       mpRegisterStyle({
         id: meta.id,
         labelKey: meta.labelKey,
@@ -184886,28 +184907,41 @@ window.__ModuleLoader__.load({
      * mounts the renderer once, and replaces the plugin's old ambient-cover background.
      */
 
-    var FOLIA_BG = (function () {
+    // 延迟构建：backgrounds 包约 390 KB，启动阶段用不到。
+    var FOLIA_BG_CACHE = null
+    var FOLIA_BG_LOADED = false
+    function foliaBackgrounds() {
+      if (FOLIA_BG_LOADED) return FOLIA_BG_CACHE
+      FOLIA_BG_LOADED = true
       try {
-        if (typeof __mpBackgroundsBundle !== 'function') return null
-        return __mpBackgroundsBundle()
+        FOLIA_BG_CACHE = typeof __mpBackgroundsBundle === 'function' ? __mpBackgroundsBundle() : null
       } catch (error) {
         if (typeof console !== 'undefined' && console.warn) {
           console.warn('[dsh-music] Folia backgrounds unavailable:', error && error.message)
         }
-        return null
+        FOLIA_BG_CACHE = null
       }
-    })()
+      return FOLIA_BG_CACHE
+    }
 
-    var FoliaBackgroundRenderer = FOLIA_BG !== null && FOLIA_BG.VisualizerBackgroundRenderer
-      ? (typeof React.memo === 'function' ? React.memo(FOLIA_BG.VisualizerBackgroundRenderer) : FOLIA_BG.VisualizerBackgroundRenderer)
-      : null
+    var FoliaBackgroundRendererCache = null
+    var FoliaBackgroundRendererResolved = false
+    function foliaBackgroundRenderer() {
+      if (FoliaBackgroundRendererResolved) return FoliaBackgroundRendererCache
+      FoliaBackgroundRendererResolved = true
+      var bundle = foliaBackgrounds()
+      FoliaBackgroundRendererCache = bundle !== null && bundle.VisualizerBackgroundRenderer
+        ? (typeof React.memo === 'function' ? React.memo(bundle.VisualizerBackgroundRenderer) : bundle.VisualizerBackgroundRenderer)
+        : null
+      return FoliaBackgroundRendererCache
+    }
 
     /** Modes the player sheet offers; ids match Folia's registry. */
     var FOLIA_BG_NONE = 'none'
 
     function foliaBackgroundConfig(mode, url, transparent, latentDisplayMode, latentColorSource) {
-      if (FOLIA_BG === null) return null
-      var resolved = mode === FOLIA_BG_NONE ? FOLIA_BG.DEFAULT_VISUALIZER_BACKGROUND_MODE : mode
+      if (foliaBackgrounds() === null) return null
+      var resolved = mode === FOLIA_BG_NONE ? foliaBackgrounds().DEFAULT_VISUALIZER_BACKGROUND_MODE : mode
       var items = typeof url === 'string' && url.trim() !== ''
         ? [{ id: 'custom', url: url.trim(), note: '' }]
         : []
@@ -184921,16 +184955,16 @@ window.__ModuleLoader__.load({
           disableVignette: false,
         },
         latent: {
-          tuning: Object.assign({}, FOLIA_BG.DEFAULT_LATENT_BACKGROUND_TUNING, {
+          tuning: Object.assign({}, foliaBackgrounds().DEFAULT_LATENT_BACKGROUND_TUNING, {
             displayMode: latentDisplayMode === 'dithering' || latentDisplayMode === 'mesh'
               ? latentDisplayMode
               : 'both',
             colorSource: latentColorSource === 'cover-only' ? 'cover-only' : 'cover-theme',
           }),
         },
-        monet: { tuning: FOLIA_BG.DEFAULT_MONET_BACKGROUND_TUNING },
-        nomand: { tuning: FOLIA_BG.DEFAULT_NOMAND_BACKGROUND_TUNING },
-        sora: { tuning: FOLIA_BG.DEFAULT_SORA_BACKGROUND_TUNING },
+        monet: { tuning: foliaBackgrounds().DEFAULT_MONET_BACKGROUND_TUNING },
+        nomand: { tuning: foliaBackgrounds().DEFAULT_NOMAND_BACKGROUND_TUNING },
+        sora: { tuning: foliaBackgrounds().DEFAULT_SORA_BACKGROUND_TUNING },
         url: { items: items, selectedId: items.length > 0 ? 'custom' : null },
       }
     }
@@ -185001,7 +185035,7 @@ window.__ModuleLoader__.load({
         return foliaBackgroundConfig(props.mode, props.url, props.transparent, props.latentDisplayMode, props.latentColorSource)
       }, [props.mode, props.transparent, props.url, props.latentDisplayMode, props.latentColorSource])
 
-      if (config === null || FoliaBackgroundRenderer === null) {
+      if (config === null || foliaBackgroundRenderer() === null) {
         // A solid backdrop is still better than the old ambient layer when the bundle
         // cannot load; the page keeps its own base colour underneath.
         return null
@@ -185021,7 +185055,7 @@ window.__ModuleLoader__.load({
             pointerEvents: 'none',
           },
         },
-        h(FoliaBackgroundRenderer, {
+        h(foliaBackgroundRenderer(), {
           config: config,
           theme: theme,
           isDaylight: false,
@@ -185037,13 +185071,13 @@ window.__ModuleLoader__.load({
     }
 
     function renderFoliaBackground(props) {
-      if (FoliaBackgroundRenderer === null || typeof useMotionValue !== 'function') return null
+      if (foliaBackgroundRenderer() === null || typeof useMotionValue !== 'function') return null
       return h(FoliaBackgroundStage, props)
     }
 
     /** The player page mounts this; it checks the bundle before the hook-bearing stage. */
     function FoliaBackgroundHost(props) {
-      if (FoliaBackgroundRenderer === null || typeof useMotionValue !== 'function') return null
+      if (foliaBackgroundRenderer() === null || typeof useMotionValue !== 'function') return null
       return h(FoliaBackgroundStage, props)
     }
 
@@ -218999,7 +219033,7 @@ window.__ModuleLoader__.load({
       }
       /** Folia pendolo tuning: geometry, camera, decor and presets. */
       function pendoloTuningBlock() {
-        var defaults = (typeof FOLIA_STYLES !== 'undefined' && FOLIA_STYLES && FOLIA_STYLES.DEFAULT_PENDOLO_TUNING) || {
+        var defaults = (typeof foliaStyles() !== 'undefined' && foliaStyles() && foliaStyles().DEFAULT_PENDOLO_TUNING) || {
           arcRadius: 0.42, arcAngleDeg: 100, wheelCenterX: 0, wheelCenterY: 0.5, tickSnappiness: 2,
           activeScale: 1.25, showGearDecor: 'subtle', showCenterGradient: true, showCoverOnWatchFace: false,
           enableLineGlow: false, mirrorLayout: false, tiltDeg: 0, tiltAxisDeg: 0, parallaxDepth: 1,
@@ -222991,8 +223025,9 @@ window.__ModuleLoader__.load({
           // unmodified Folia renderer, and that the compiled bundle really loaded.
           foliaPendoloLines: typeof foliaPendoloLines === 'function' ? foliaPendoloLines : null,
           foliaPendoloTheme: typeof foliaPendoloTheme === 'function' ? foliaPendoloTheme : null,
-          FOLIA_PENDOLO: typeof FOLIA_PENDOLO !== 'undefined' ? FOLIA_PENDOLO : null,
-          FOLIA_BG: typeof FOLIA_BG !== 'undefined' ? FOLIA_BG : null,
+          // 延迟构建的 Folia 包：这里只挂 getter，测试读取时才真正构建（见下方 defineProperty）。
+          FOLIA_PENDOLO: null,
+          FOLIA_BG: null,
           foliaBackgroundConfig: typeof foliaBackgroundConfig === 'function' ? foliaBackgroundConfig : null,
           // Folia's band maths (folia-audio.js): pure, so a test can feed it a wave.
           foliaAudioBandsFromWave: typeof foliaAudioBandsFromWave === 'function' ? foliaAudioBandsFromWave : null,
@@ -223015,7 +223050,7 @@ window.__ModuleLoader__.load({
           mpLocalWords: typeof mpLocalWords === 'function' ? mpLocalWords : null,
           mpGenerateLocalThemeForSong: typeof mpGenerateLocalThemeForSong === 'function' ? mpGenerateLocalThemeForSong : null,
           mpGetLocalTheme: typeof mpGetLocalTheme === 'function' ? mpGetLocalTheme : null,
-          FOLIA_STYLES: typeof FOLIA_STYLES !== 'undefined' ? FOLIA_STYLES : null,
+          FOLIA_STYLES: null,
           FOLIA_STYLE_META: typeof FOLIA_STYLE_META !== 'undefined' ? FOLIA_STYLE_META : null,
           // Saved word segmentation (Folia's lyricSegmentationRecord): the dialog test drives
           // the exchange end to end, and the display pass must bake what it saved.
@@ -223036,9 +223071,31 @@ window.__ModuleLoader__.load({
         },
         enumerable: false,
       })
+      // 这三个 Folia 包延迟到首次渲染/首次读取时才构建：启动阶段不执行十几 MB 的样式代码。
+      Object.defineProperty(plugin.__internals, 'FOLIA_STYLES', {
+        enumerable: true,
+        get: function () { return typeof foliaStyles === 'function' ? foliaStyles() : null },
+      })
+      Object.defineProperty(plugin.__internals, 'FOLIA_BG', {
+        enumerable: true,
+        get: function () { return typeof foliaBackgrounds === 'function' ? foliaBackgrounds() : null },
+      })
+      Object.defineProperty(plugin.__internals, 'FOLIA_PENDOLO', {
+        enumerable: true,
+        get: function () { return typeof foliaPendolo === 'function' ? foliaPendolo() : null },
+      })
     } catch (error) {
       // Older engines without defineProperty simply skip the hook.
     }
+    // 启动埋点：factory 的墙钟耗时（DSH 控制台可读），用于以后排查启动回归。
+    try {
+      if (typeof window !== 'undefined') {
+        window.__dshMusicBoot = window.__dshMusicBoot || {}
+        window.__dshMusicBoot.version = APP_VERSION
+        window.__dshMusicBoot.build = CLIENT_BUILD
+        window.__dshMusicBoot.factoryMs = Math.round((typeof performance !== 'undefined' ? performance.now() : 0) - BOOT_STARTED_AT)
+      }
+    } catch (error) {}
     return plugin
   },
 })

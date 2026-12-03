@@ -116,6 +116,7 @@ function build() {
     'use strict'
     var APP_VERSION = ${JSON.stringify(PKG.version)}
     var CLIENT_BUILD = ${JSON.stringify(buildId)}
+    var BOOT_STARTED_AT = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : 0
 
 ${body}
 
@@ -221,8 +222,9 @@ ${body}
           // unmodified Folia renderer, and that the compiled bundle really loaded.
           foliaPendoloLines: typeof foliaPendoloLines === 'function' ? foliaPendoloLines : null,
           foliaPendoloTheme: typeof foliaPendoloTheme === 'function' ? foliaPendoloTheme : null,
-          FOLIA_PENDOLO: typeof FOLIA_PENDOLO !== 'undefined' ? FOLIA_PENDOLO : null,
-          FOLIA_BG: typeof FOLIA_BG !== 'undefined' ? FOLIA_BG : null,
+          // 延迟构建的 Folia 包：这里只挂 getter，测试读取时才真正构建（见下方 defineProperty）。
+          FOLIA_PENDOLO: null,
+          FOLIA_BG: null,
           foliaBackgroundConfig: typeof foliaBackgroundConfig === 'function' ? foliaBackgroundConfig : null,
           // Folia's band maths (folia-audio.js): pure, so a test can feed it a wave.
           foliaAudioBandsFromWave: typeof foliaAudioBandsFromWave === 'function' ? foliaAudioBandsFromWave : null,
@@ -245,7 +247,7 @@ ${body}
           mpLocalWords: typeof mpLocalWords === 'function' ? mpLocalWords : null,
           mpGenerateLocalThemeForSong: typeof mpGenerateLocalThemeForSong === 'function' ? mpGenerateLocalThemeForSong : null,
           mpGetLocalTheme: typeof mpGetLocalTheme === 'function' ? mpGetLocalTheme : null,
-          FOLIA_STYLES: typeof FOLIA_STYLES !== 'undefined' ? FOLIA_STYLES : null,
+          FOLIA_STYLES: null,
           FOLIA_STYLE_META: typeof FOLIA_STYLE_META !== 'undefined' ? FOLIA_STYLE_META : null,
           // Saved word segmentation (Folia's lyricSegmentationRecord): the dialog test drives
           // the exchange end to end, and the display pass must bake what it saved.
@@ -266,9 +268,31 @@ ${body}
         },
         enumerable: false,
       })
+      // 这三个 Folia 包延迟到首次渲染/首次读取时才构建：启动阶段不执行十几 MB 的样式代码。
+      Object.defineProperty(plugin.__internals, 'FOLIA_STYLES', {
+        enumerable: true,
+        get: function () { return typeof foliaStyles === 'function' ? foliaStyles() : null },
+      })
+      Object.defineProperty(plugin.__internals, 'FOLIA_BG', {
+        enumerable: true,
+        get: function () { return typeof foliaBackgrounds === 'function' ? foliaBackgrounds() : null },
+      })
+      Object.defineProperty(plugin.__internals, 'FOLIA_PENDOLO', {
+        enumerable: true,
+        get: function () { return typeof foliaPendolo === 'function' ? foliaPendolo() : null },
+      })
     } catch (error) {
       // Older engines without defineProperty simply skip the hook.
     }
+    // 启动埋点：factory 的墙钟耗时（DSH 控制台可读），用于以后排查启动回归。
+    try {
+      if (typeof window !== 'undefined') {
+        window.__dshMusicBoot = window.__dshMusicBoot || {}
+        window.__dshMusicBoot.version = APP_VERSION
+        window.__dshMusicBoot.build = CLIENT_BUILD
+        window.__dshMusicBoot.factoryMs = Math.round((typeof performance !== 'undefined' ? performance.now() : 0) - BOOT_STARTED_AT)
+      }
+    } catch (error) {}
     return plugin
   },
 })

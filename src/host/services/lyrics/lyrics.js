@@ -15,7 +15,12 @@
 
 import { readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
-import { parseFile } from 'music-metadata'
+// 只在内嵌歌词回退路径用到，延迟到真正读文件时再加载。
+let musicMetadataModule = null
+function loadMusicMetadata() {
+  if (musicMetadataModule === null) musicMetadataModule = import('music-metadata')
+  return musicMetadataModule
+}
 
 const TIME_TAG = /\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g
 const META_TAG = /^\[(ar|al|ti|by|offset|re|ve|length)\s*:[^\]]*\]$/i
@@ -214,6 +219,7 @@ export function parseLyricsText(text, source) {
  */
 export async function readEmbeddedLyrics(audioFile) {
   try {
+    const { parseFile } = await loadMusicMetadata()
     const meta = await parseFile(audioFile, { duration: false })
     const common = Array.isArray(meta.common.lyrics) ? meta.common.lyrics : []
     // `common.lyrics` is the normalised view; a file whose tag layout the parser only
