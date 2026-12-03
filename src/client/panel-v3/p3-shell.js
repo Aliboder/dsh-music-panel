@@ -267,7 +267,6 @@ function P3TopBar(props) {
       'aria-label': t('page.back'),
       onClick: function () { p3GoBack() },
     }, icon('back', 16), h('span', null, t('page.back'))) : null,
-    h('span', { className: 'mpv3-parent' }, meta.parent),
     h('div', { className: 'mpv3-source-wrap' },
       h('button', {
         type: 'button',
