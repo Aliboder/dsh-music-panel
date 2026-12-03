@@ -14,7 +14,7 @@
  */
 import { MusicError } from '../../../services/core/errors.js'
 import { SOURCE_ID, kugouDefinition, kugouError, kugouUserId } from './instance.js'
-import { playlistRowOf, songsPageOf, text as foliaText } from './dto.js'
+import { albumCardOf, playlistRowOf, songsPageOf, text as foliaText } from './dto.js'
 import { collectionOf, foliaSongOf, rememberCollection, rememberCollections, rememberSong } from './cache.js'
 
 /** 上游一页的上限（KUGOU_MAX_PAGE_SIZE）；门面要更多时也只能按这个宽度往前翻。 */
