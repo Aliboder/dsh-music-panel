@@ -1004,8 +1004,9 @@ var THEME_CSS = [
   '.mp-danger-btn:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent)!important;color:var(--dsw-alias-state-error-primary,#e5484d)!important}',
   // 统一页头模板：所有页签标题同一套（左对齐、与内容同缩进、上下留统一空距）。
   // 输入框歌词的逐词填充：未唱的词用 tertiary，唱到的词由行内样式覆盖成 business primary。
-  '.mp-composer-lyric-word{display:inline-block;color:var(--dsw-alias-label-tertiary,#8a8a93);transform-origin:50% 85%;transition:color 120ms ease,transform 120ms ease}',
-  '.mp-composer-lyric-word.is-current{transform:scale(1.15);color:var(--dsw-alias-state-business-primary,#7aaaff)}',
+  // 逐词：颜色由行内渐变给出（不做 color 过渡，避免一帧闪）；放大只走 transform 过渡。
+  '.mp-composer-lyric-word{display:inline-block;color:var(--dsw-alias-label-tertiary,#8a8a93);transform:scale(1);transform-origin:50% 78%;transition:transform 180ms cubic-bezier(.22,.8,.24,1)}',
+  '.mp-composer-lyric-word.is-current{transform:scale(1.12);will-change:transform;text-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 42%,transparent)}',
   '.mpv3-page-head-main{display:flex;align-items:baseline;gap:10px;min-width:0}',
   '.mpv3-page-actions{display:flex;align-items:center;gap:8px;flex:none}',
   '.mp-prefs-wrap{position:relative}',
@@ -1327,7 +1328,7 @@ var THEME_CSS = [
   '.mp-composer-lyrics{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:calc(100% - var(--dsh-composer-side-clearance,0px) - var(--dsh-composer-side-clearance,0px));max-width:var(--dsh-composer-card-max-width,100%);flex:0 0 auto;min-height:calc(24px + var(--dsh-content-font-delta,0px));margin:0 auto 6px;padding:0 2px;color:var(--dsw-alias-label-secondary,#cfd3d6);font-family:var(--dsw-font-family,inherit);font-size:calc(12px + var(--dsh-content-font-delta,0px));line-height:calc(20px + var(--dsh-content-font-delta,0px));overflow:visible;white-space:nowrap;position:relative;z-index:2}',
   '.mp-composer-lyric-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--dsw-alias-label-tertiary,#8a8a93);opacity:.9}',
   '.mp-composer-lyric-icon svg{width:calc(12px + var(--dsh-content-font-delta,0px));height:calc(12px + var(--dsh-content-font-delta,0px))}',
-  '.mp-composer-lyric-viewport{position:relative;display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;height:calc(20px + var(--dsh-content-font-delta,0px));overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%)}',
+  '.mp-composer-lyric-viewport{position:relative;display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;height:calc(22px + var(--dsh-content-font-delta,0px));overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%)}',
   '.mp-composer-lyric-layer{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap}',
   '.mp-composer-lyric-layer.is-entering{animation:mp-composer-lyric-enter .32s cubic-bezier(.22,.8,.24,1) both}',
   '.mp-composer-lyric-layer.is-leaving{position:absolute;left:0;top:0;animation:mp-composer-lyric-leave .32s cubic-bezier(.22,.8,.24,1) both;pointer-events:none;color:var(--dsw-alias-label-tertiary,#8a8a93)}',

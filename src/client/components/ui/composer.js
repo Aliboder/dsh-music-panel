@@ -77,17 +77,21 @@ function composerLyricContent(entry, clockValue) {
   var clock = typeof clockValue === 'number' ? clockValue : null
   // 逐词精确时间：每个词按自己的 startTime/endTime 上色；正在唱的那个词内部再做一次渐变，
   // 和播放页的字词计时同源（Folia Line.words）。没有逐词数据的行退回整行文本。
+  var HIGHLIGHT = 'var(--dsw-alias-state-business-primary, #7aaaff)'
+  var DIM = 'var(--dsw-alias-label-tertiary, #8a8a93)'
   function wordStyle(word) {
     if (clock === null) return undefined
     var start = Number(word.start) || 0
     var end = Number(word.end) || 0
-    if (!(clock >= start)) return undefined
-    if (!(end > start) || clock >= end) return { color: 'var(--dsw-alias-state-business-primary, #7aaaff)' }
-    var ratio = Math.max(0, Math.min(1, (clock - start) / (end - start)))
+    if (clock < start) return { color: DIM }
+    if (!(end > start) || clock >= end) return { color: HIGHLIGHT }
+    // 成熟做法（Apple Music 风格的逐词组件如 am-lyrics 也是这样）：
+    // 颜色由一个带羽化边界的线性渐变给出，而不是硬切一半，过渡看起来更顺。
+    var p = Math.max(0, Math.min(1, (clock - start) / (end - start))) * 100
+    var lo = Math.max(0, p - 6)
+    var hi = Math.min(100, p + 6)
     return {
-      backgroundImage: 'linear-gradient(90deg, var(--dsw-alias-state-business-primary, #7aaaff) ' +
-        (ratio * 100).toFixed(1) + '%, var(--dsw-alias-label-tertiary, #8a8a93) ' +
-        (ratio * 100).toFixed(1) + '%)',
+      backgroundImage: 'linear-gradient(90deg, ' + HIGHLIGHT + ' ' + lo.toFixed(1) + '%, ' + DIM + ' ' + hi.toFixed(1) + '%)',
       WebkitBackgroundClip: 'text',
       backgroundClip: 'text',
       color: 'transparent',
@@ -95,15 +99,12 @@ function composerLyricContent(entry, clockValue) {
     }
   }
   // 当前正在唱的词：最后一个已开始的词，且还没到它的结束时间。
+  // 当前词 = 最后一个已经开始的词，一直保持到下一个词开始。
+  // （之前到词尾就取消，词与词之间会掉一帧，看起来像闪；也避免间隙里没有词被放大。）
   var currentWord = -1
   if (clock !== null && Array.isArray(entry.words)) {
     for (var wordIndex = 0; wordIndex < entry.words.length; wordIndex += 1) {
-      var candidate = entry.words[wordIndex]
-      if (clock >= (Number(candidate.start) || 0)) currentWord = wordIndex
-    }
-    if (currentWord >= 0) {
-      var currentRef = entry.words[currentWord]
-      if (Number(currentRef.end) > Number(currentRef.start) && clock >= Number(currentRef.end)) currentWord = -1
+      if (clock >= (Number(entry.words[wordIndex].start) || 0)) currentWord = wordIndex
     }
   }
   var main = clock !== null && Array.isArray(entry.words) && entry.words.length > 0
