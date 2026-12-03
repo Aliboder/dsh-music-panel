@@ -1397,6 +1397,7 @@ function P3OnlinePlaylistPage(props) {
       actions: h('div', { className: 'mpv3-hero-actions' },
         h(Button, { variant: 'primary', icon: 'play', disabled: playAllBusy, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
         h(Button, { variant: 'ghost', icon: 'shuffle', disabled: playAllBusy, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
+        h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true) } }, t('p3.reload')),
         collection && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
       ),
     }),
@@ -1444,6 +1445,16 @@ function P3OnlineAlbumPage(props) {
       actions: h('div', { className: 'mpv3-hero-actions' },
         h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
         h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+        // Folia 的 grid-reload-online-collection：跳过缓存重新读整张专辑。
+        h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () {
+          void openOnlineAlbum({
+            onlineProvider: props.route.source,
+            album: props.online.albumName || (collection && collection.album) || '',
+            albumId: props.online.albumId || (collection && collection.albumId) || '',
+            artist: props.online.albumArtist || (collection && collection.artist) || '',
+            coverUrl: props.online.albumCover || (collection && collection.coverUrl) || '',
+          })
+        } }, t('p3.reload')),
         h(P3SubscribeButton, { provider: props.route.source, type: 'album', id: collection && collection.albumId ? collection.albumId : String(props.route.param || '').split(':').pop() }),
       ),
     }),
@@ -1519,6 +1530,15 @@ function P3OnlineArtistPage(props) {
     actions: h('div', { className: 'mpv3-hero-actions' },
       h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
       h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+      // Folia 的 artist-reload：整页重新读一次（歌 + 专辑）。
+      h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () {
+        void openOnlineArtist({ onlineProvider: artistProvider, artist: artistName, artistsDetail: artistId ? [{ name: artistName, id: artistId }] : [] })
+        if (artistId) {
+          getJson(API + 'online/artist?provider=' + encodeURIComponent(artistProvider) + '&id=' + encodeURIComponent(artistId))
+            .then(function (body) { setDetail(body || null) })
+            .catch(function () { setDetail(null) })
+        }
+      } }, t('p3.reload')),
       hasMoreSongs
         ? h(Button, { variant: 'ghost', icon: 'list', onClick: openAllSongs }, t('p3.allSongs'))
         : null,
