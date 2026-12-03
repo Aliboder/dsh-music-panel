@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "3d0a468d7949"
+    var CLIENT_BUILD = "9b052d250b72"
 
     // ── src/client/app/runtime.js
     /**
@@ -221070,10 +221070,23 @@ window.__ModuleLoader__.load({
       })
     }
 
-    function composerLyricContent(entry) {
+    function composerLyricContent(entry, fill) {
       var translation = firstComposerTranslation(entry.translation)
+      var ratio = typeof fill === 'number' ? Math.max(0, Math.min(1, fill)) : null
+      // 逐词填充：把整行按时间切成「已唱/未唱」两段，用 background-clip: text 给文字上色。
+      var mainStyle = ratio === null
+        ? undefined
+        : {
+            backgroundImage: 'linear-gradient(90deg, var(--dsw-alias-state-business-primary, #7aaaff) ' +
+              (ratio * 100).toFixed(1) + '%, var(--dsw-alias-label-tertiary, #8a8a93) ' +
+              (ratio * 100).toFixed(1) + '%)',
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            color: 'transparent',
+            WebkitTextFillColor: 'transparent',
+          }
       return [
-        h('span', { key: 'main', className: 'mp-composer-lyric-main' }, entry.text),
+        h('span', { key: 'main', className: 'mp-composer-lyric-main', style: mainStyle }, entry.text),
         translation
           ? h('span', { key: 'trans', className: 'mp-composer-lyric-trans' }, translation)
           : null,
@@ -221118,7 +221131,7 @@ window.__ModuleLoader__.load({
         h(
           'span',
           { key: 'in-' + current.key, className: 'mp-composer-lyric-layer is-entering' },
-          composerLyricContent(current),
+          composerLyricContent(current, props.fill),
         ),
       )
     }
@@ -221226,11 +221239,24 @@ window.__ModuleLoader__.load({
       // Same clock as the player page: the lyric record's per-song offset plus the global one,
       // and the preview clip's start (Folia adds it in the one lyric clock every surface uses).
       var composerClipStartSec = (Number(time.clipStartMs) || 0) / 1000
-      var index = lyricActiveIndex(
-        lines,
-        lyricClock(time.currentTime + composerClipStartSec, lyricOffsetMs, prefs.lyricGlobalOffsetMs),
+      var clockSec = lyricClock(
+        time.currentTime + composerClipStartSec,
+        lyricOffsetMs,
+        prefs.lyricGlobalOffsetMs,
       )
+      var index = lyricActiveIndex(lines, clockSec)
       var line = index >= 0 ? lines[index] : null
+      // 这一行唱到哪：用下一行的开始时间当结束；没有下一行时按字数估 2~8 秒，
+      // 进度只影响颜色填充，不影响歌词切换。
+      var fill = 0
+      if (line !== null) {
+        var lineStart = Number(line.time) || 0
+        var nextAt = index + 1 < lines.length ? Number(lines[index + 1].time) : 0
+        var spanSec = nextAt > lineStart
+          ? nextAt - lineStart
+          : Math.max(2, Math.min(8, String(line.text || '').length * 0.25))
+        fill = Math.max(0, Math.min(1, (clockSec - lineStart) / spanSec))
+      }
       return h(
         'div',
         { className: 'mp-composer-lyrics' },
@@ -221238,6 +221264,7 @@ window.__ModuleLoader__.load({
         h(ComposerLyricText, {
           line: line,
           index: index,
+          fill: fill,
           fallback: trackTitleOf(track),
           showTranslation:
             prefs.composerTranslation !== false && prefs.showTranslation === true,
