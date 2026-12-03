@@ -24,6 +24,7 @@ const ROUTES = {
   albumSongs: [read, 'albumSongs'],
   artistAlbums: [read, 'artistAlbums'],
   songs: [read, 'songs'],
+  songDetail: [read, 'songDetail'],
   nativeSongs: [read, 'nativeSongs'],
   artists: [read, 'artists'],
   albums: [read, 'albums'],
@@ -37,6 +38,7 @@ const ROUTES = {
   historySongs: [read, 'historySongs'],
   // ── 歌单 / 喜欢 / 写入 ───────────────────────────────────────────────
   myPlaylists: [library, 'myPlaylists'],
+  myAlbums: [library, 'myAlbums'],
   playlistSongs: [library, 'playlistSongs'],
   playlistSongsPage: [library, 'playlistSongsPage'],
   onlineLiked: [library, 'onlineLiked'],

@@ -353,6 +353,25 @@ export function songs() {
   return []
 }
 
+/**
+ * 单曲详情（Folia songs@1.getSong）：门面的 /online/song-detail。
+ * 上游只实现 getSong 一项，所以能力表里的 songDetail 就按这一族在不在算。
+ */
+export async function songDetail(provider, id) {
+  const songs = capabilities('songs@1')
+  if (typeof songs.getSong !== 'function') {
+    throw new MusicError('酷狗音源不支持单曲详情', { code: 'unavailable', sourceId: SOURCE_ID })
+  }
+  const wanted = String(id === null || id === undefined ? '' : id)
+  let answered = null
+  try {
+    answered = await songs.getSong(wanted)
+  } catch (error) { throw kugouError(error) }
+  if (!answered) return null
+  rememberSong(answered)
+  return songOf(answered)
+}
+
 /** 只有 Navidrome 有原生全库列表；这里照门面的形状答空。 */
 export function nativeSongs() {
   return { songs: [], total: 0, offset: 0 }

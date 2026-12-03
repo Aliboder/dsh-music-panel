@@ -439,6 +439,21 @@ export async function myPlaylists(provider, cookie = '', session = {}) {
 }
 
 /**
+ * The account's saved albums (Folia library@1.getUserAlbums).
+ * @returns {Promise<{ items: object[], total: number, hasMore: boolean, nextOffset: number }>}
+ */
+export async function myAlbums(provider, cookie = '', session = {}, page = {}) {
+  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('myAlbums', arguments)
+  throw new Error('未知平台：' + provider)
+}
+
+/** One song's details (Folia songs@1.getSong). */
+export async function songDetail(provider, id, cookie = '', session = {}) {
+  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('songDetail', arguments)
+  throw new Error('未知平台：' + provider)
+}
+
+/**
  * One playlist's songs, normalised like search results.
  * @returns {Promise<{ name: string, cover: string, trackCount: number, songs: object[] }>}
  */

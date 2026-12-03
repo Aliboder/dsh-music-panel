@@ -171,6 +171,27 @@ function fileIdOf(song) {
  *
  * @returns {Promise<object[]>} 门面的 shapePlaylist 形状
  */
+/** 收藏的专辑（Folia library@1.getUserAlbums）：/online/user-albums 用。 */
+export async function myAlbums(provider, cookie = '', session = {}, page = {}) {
+  const library = capability('library@1')
+  if (typeof library.getUserAlbums !== 'function') {
+    throw new MusicError('酷狗音源不支持收藏专辑', { code: 'unavailable', sourceId: SOURCE_ID })
+  }
+  const { limit, offset } = pageBounds(page)
+  let answered = null
+  try {
+    answered = await library.getUserAlbums(userIdOf(session), limit, offset)
+  } catch (error) { throw kugouError(error) }
+  const rows = Array.isArray(answered?.items) ? answered.items : []
+  rememberCollections(rows)
+  return {
+    items: rows.map(albumCardOf),
+    total: Number(answered?.total) || offset + rows.length,
+    hasMore: answered?.hasMore === true,
+    nextOffset: Number(answered?.nextOffset) || offset + rows.length,
+  }
+}
+
 export async function myPlaylists(provider, cookie = '', session = {}) {
   const userId = userIdOf(session)
   const library = capability('library@1')

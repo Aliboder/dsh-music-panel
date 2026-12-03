@@ -113,5 +113,22 @@ for (const [id, load, factory] of PLATFORMS) {
     await module.dispose?.()
   }
 }
+// 酷狗：能力表是委派适配层自己维护的（不是通用桥接），单独比一次。
+{
+  const { ONLINE_SPECS } = await import('../../src/host/providers/sources/index.js')
+  const spec = ONLINE_SPECS.find((entry) => entry.id === 'kugouLite')
+  assert.ok(spec, 'kugouLite spec is registered')
+  const module = await import('../../src/host/vendor/kugou-folia/source.bundle.mjs')
+  const instance = module.createFoliaKugou({ dir, language: 'zh-CN' })
+  try {
+    const folia = foliaFlags(instance.definition)
+    const ours = oursOf({ capabilities: spec.capabilities })
+    for (const key of Object.keys(folia)) {
+      assert.equal(ours[key], folia[key], `kugou: capability ${key} must match Folia (folia=${folia[key]}, ours=${ours[key]})`)
+    }
+  } finally {
+    await instance.dispose?.()
+  }
+}
 rmSync(dir, { recursive: true, force: true })
 console.log('folia-capability-parity.test ok')

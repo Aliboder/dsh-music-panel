@@ -1926,6 +1926,159 @@ export function createOnlineRoutes(deps) {
         }
       }
 
+      // Folia 的 songs@1：单曲详情（面板的行刷新、详情卡用）。
+      if (pathname === '/online/song-detail' && method === 'GET') {
+        const provider = (params.get('provider') || '').trim()
+        const id = (params.get('id') || '').trim()
+        if (!isOnlineSource(provider)) return fail(res, 400, 'BAD_PROVIDER', '未知平台')
+        if (id === '') return fail(res, 400, 'BAD_ID', '缺少歌曲 id')
+        try {
+          const caps = omni.capabilities(provider)
+          if (caps.songDetail !== true) return sendJson(res, 200, { ok: true, provider, song: null })
+          const session = providerStore === undefined ? {} : await providerStore.session(provider)
+          const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+          const song = await omni.songDetail(provider, { cookie, session }, id)
+          return sendJson(res, 200, { ok: true, provider, song })
+        } catch (error) {
+          return fail(res, 502, 'SONG_DETAIL_FAILED', error instanceof Error ? error.message : '单曲详情获取失败')
+        }
+      }
+
+      // Folia 的 library@1.getUserAlbums：收藏的专辑（收藏专辑页）。
+      if (pathname === '/online/user-albums' && method === 'GET') {
+        const provider = (params.get('provider') || '').trim()
+        if (!isOnlineSource(provider)) return fail(res, 400, 'BAD_PROVIDER', '未知平台')
+        try {
+          const caps = omni.capabilities(provider)
+          if (caps.userAlbums !== true) return sendJson(res, 200, { ok: true, provider, items: [], total: 0, hasMore: false, nextOffset: 0 })
+          const session = providerStore === undefined ? {} : await providerStore.session(provider)
+          const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+          const page = await omni.myAlbums(provider, { cookie, session }, {
+            limit: Number(params.get('limit')) || 50,
+            offset: Number(params.get('offset')) || 0,
+          })
+          return sendJson(res, 200, { ok: true, provider, ...page })
+        } catch (error) {
+          return fail(res, 502, 'USER_ALBUMS_FAILED', error instanceof Error ? error.message : '收藏专辑获取失败')
+        }
+      }
+
+      // Folia 的 recommendations@1.getPersonalFmCatalog：FM 的模式 / 场景 / 分类目录。
+      if (pathname === '/online/fm-catalog' && method === 'GET') {
+        const provider = (params.get('provider') || '').trim()
+        if (!isOnlineSource(provider)) return fail(res, 400, 'BAD_PROVIDER', '未知平台')
+        try {
+          const caps = omni.capabilities(provider)
+          if (caps.personalFmModes !== true) return sendJson(res, 200, { ok: true, provider, name: '', modes: [], scenes: [], categories: [] })
+          const session = providerStore === undefined ? {} : await providerStore.session(provider)
+          const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+          const catalog = await omni.fmCatalog(provider, { cookie, session }, (params.get('station') || '').trim())
+          return sendJson(res, 200, { ok: true, provider, ...catalog })
+        } catch (error) {
+          return fail(res, 502, 'FM_CATALOG_FAILED', error instanceof Error ? error.message : 'FM 目录获取失败')
+        }
+      }
+
+      // Folia 的 recommendations@1.getHistoryEntries：日推历史日期（带文案）。
+      if (pathname === '/online/history-entries' && method === 'GET') {
+        const provider = (params.get('provider') || '').trim()
+        if (!isOnlineSource(provider)) return fail(res, 400, 'BAD_PROVIDER', '未知平台')
+        try {
+          const caps = omni.capabilities(provider)
+          if (caps.historyRecommendations !== true) return sendJson(res, 200, { ok: true, provider, entries: [] })
+          const session = providerStore === undefined ? {} : await providerStore.session(provider)
+          const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+          const entries = await omni.historyEntries(provider, { cookie, session })
+          return sendJson(res, 200, { ok: true, provider, entries })
+        } catch (error) {
+          return fail(res, 502, 'HISTORY_ENTRIES_FAILED', error instanceof Error ? error.message : '日推历史获取失败')
+        }
+      }
+
+      // Folia 的 recommendations@1.dislikeSong：不喜欢（日推/电台里换掉一首）。
+      if (pathname === '/online/dislike' && method === 'POST') {
+        let body = null
+        try {
+          body = await readJson(req)
+        } catch {
+          return fail(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
+        }
+        const provider = String(body?.provider ?? '').trim()
+        if (!isOnlineSource(provider)) return fail(res, 400, 'BAD_PROVIDER', '未知平台')
+        try {
+          const caps = omni.capabilities(provider)
+          if (caps.recommendations !== true) return sendJson(res, 200, { ok: true, provider, result: null })
+          const session = providerStore === undefined ? {} : await providerStore.session(provider)
+          const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+          const result = await omni.dislikeSong(provider, { cookie, session }, body?.song ?? body ?? {})
+          return sendJson(res, 200, { ok: true, provider, result })
+        } catch (error) {
+          return fail(res, 502, 'DISLIKE_FAILED', error instanceof Error ? error.message : '不喜欢失败')
+        }
+      }
+
+      // Folia 的 recommendations@1 日推风格：GET 读风格组与当前风格歌曲，POST 设风格。
+      if (pathname === '/online/daily-style' && (method === 'GET' || method === 'POST')) {
+        let body = null
+        if (method === 'POST') {
+          try {
+            body = await readJson(req)
+          } catch {
+            return fail(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
+          }
+        }
+        const provider = String((method === 'POST' ? body?.provider : params.get('provider')) ?? '').trim()
+        if (!isOnlineSource(provider)) return fail(res, 400, 'BAD_PROVIDER', '未知平台')
+        try {
+          const caps = omni.capabilities(provider)
+          if (caps.dailyStyleRecommendations !== true) {
+            return sendJson(res, 200, { ok: true, provider, groups: [], songs: [], selection: null })
+          }
+          const session = providerStore === undefined ? {} : await providerStore.session(provider)
+          const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+          if (method === 'POST') {
+            await omni.setDailyStyle(provider, { cookie, session }, body?.selection ?? {})
+            return sendJson(res, 200, { ok: true, provider, saved: true })
+          }
+          const [groups, picked] = await Promise.all([
+            omni.dailyStyleGroups(provider, { cookie, session }),
+            omni.dailyStyleSongs(provider, { cookie, session }),
+          ])
+          return sendJson(res, 200, { ok: true, provider, groups, ...picked })
+        } catch (error) {
+          return fail(res, 502, 'DAILY_STYLE_FAILED', error instanceof Error ? error.message : '日推风格获取失败')
+        }
+      }
+
+      // Folia 的 recommendations@1 推荐偏好（QQ 的「音乐偏好」）。
+      if (pathname === '/online/preferences' && (method === 'GET' || method === 'POST')) {
+        let body = null
+        if (method === 'POST') {
+          try {
+            body = await readJson(req)
+          } catch {
+            return fail(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
+          }
+        }
+        const provider = String((method === 'POST' ? body?.provider : params.get('provider')) ?? '').trim()
+        if (!isOnlineSource(provider)) return fail(res, 400, 'BAD_PROVIDER', '未知平台')
+        try {
+          const caps = omni.capabilities(provider)
+          if (caps.recommendationPreferences !== true) {
+            return sendJson(res, 200, { ok: true, provider, preferences: null })
+          }
+          const session = providerStore === undefined ? {} : await providerStore.session(provider)
+          const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+          if (method === 'POST') {
+            const saved = await omni.saveRecommendationPreferences(provider, { cookie, session }, body?.entry ?? '', body?.preferences ?? {})
+            return sendJson(res, 200, { ok: true, provider, saved: saved === true })
+          }
+          const preferences = await omni.recommendationPreferences(provider, { cookie, session }, (params.get('entry') || '').trim())
+          return sendJson(res, 200, { ok: true, provider, preferences })
+        } catch (error) {
+          return fail(res, 502, 'PREFERENCES_FAILED', error instanceof Error ? error.message : '推荐偏好获取失败')
+        }
+      }
       if (pathname === '/online/cloud' && method === 'GET') {
         const provider = (params.get('provider') || '').trim()
         if (!isOnlineSource(provider)) return fail(res, 400, 'BAD_PROVIDER', '未知平台')

@@ -91,7 +91,7 @@ const KUGOU_LITE_CAPABILITIES = {
   // 能力门挡住，实现存在却永远跑不到。
   mutations: true,
   playlistTrackMutations: true,
-  userAlbums: false,
+  userAlbums: true,
 }
 
 /**
@@ -127,9 +127,10 @@ const KUGOU_CAPABILITIES = {
   historyRecommendations: true,
   userCloud: true,
   listeningRank: true,
-  userAlbums: false,
-  // 委派表里 subscriptionStatus/subscribeCollection 已经接到上游 mutations@1，能力表跟上。
+  // 委派表里已有 subscriptionStatus/subscribeCollection、getUserAlbums、songs@1.getSong，能力表跟上。
+  userAlbums: true,
   playlistSubscription: true,
+  songDetail: true,
 }
 
 /** Navidrome signs in with credentials, not a QR code. */

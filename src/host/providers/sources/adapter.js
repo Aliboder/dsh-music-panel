@@ -134,6 +134,14 @@ export function createOnlineAdapter(spec) {
       const { cookie, session } = parts(ctx)
       return call('myPlaylists', cookie, session)
     },
+    myAlbums(ctx, page) {
+      const { cookie, session } = parts(ctx)
+      return call('myAlbums', cookie, session, page)
+    },
+    songDetail(id, ctx) {
+      const { cookie, session } = parts(ctx)
+      return call('songDetail', id, cookie, session)
+    },
     playlistSongs(id, ctx) {
       const { cookie, session } = parts(ctx)
       return call('playlistSongs', id, cookie, session)
