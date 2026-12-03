@@ -259,11 +259,9 @@ function P3ExplorePage(props) {
     p3PlayList(p3OnlineTrackList(queue), at)
   }
 
-  var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
   // 刷新放在标题旁边（清缓存并让探索页重读）。
-  var actions = h('div', { className: 'mpv3-more' },
-    h(Button, { variant: 'outline', size: 'md', icon: 'refresh', className: 'mp-danger-btn', title: t('page.refresh'), onClick: function () { p3PageRefreshAll(source) } }, t('page.refresh')),
-  )
+  var actions = h(Button, { variant: 'outline', size: 'md', icon: 'refresh', className: 'mp-danger-btn', title: t('page.refresh'), onClick: function () { p3PageRefreshAll(source) } }, t('page.refresh'))
+  var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs, actions: actions })
   if (state.phase === 'loading') {
     return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
       head,
@@ -281,7 +279,7 @@ function P3ExplorePage(props) {
     )
   }
   return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner' },
-    h('div', { className: 'mpv3-head-bar' }, head, actions),
+    head,
     state.sections.map(function (section, index) {
       var common = {
         key: section.id || String(index),

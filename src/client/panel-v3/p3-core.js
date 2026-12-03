@@ -745,8 +745,13 @@ function P3PageHead(props) {
   return h(
     'div',
     { className: 'mpv3-page-head' },
-    h('h1', { className: 'mpv3-page-title' }, props.title),
-    count !== '' ? h('span', { className: 'mpv3-page-count' }, count) : null,
+    h(
+      'div',
+      { className: 'mpv3-page-head-main' },
+      h('h1', { className: 'mpv3-page-title' }, props.title),
+      count !== '' ? h('span', { className: 'mpv3-page-count' }, count) : null,
+    ),
+    props.actions ? h('div', { className: 'mpv3-page-actions' }, props.actions) : null,
   )
 }
 

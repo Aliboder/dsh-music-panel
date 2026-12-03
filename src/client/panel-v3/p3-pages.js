@@ -142,7 +142,7 @@ function p3SearchTotal(route, library, online) {
 
 function P3PageHeadFor(props) {
   var meta = p3PageMeta(props.route, props.library, props.online, props.prefs)
-  return h(P3PageHead, { title: meta.title, count: meta.count })
+  return h(P3PageHead, { title: meta.title, count: meta.count, actions: props.actions })
 }
 
 function P3LocalList(props) {
@@ -926,11 +926,9 @@ function P3DiscoverPage(props) {
       card.sub ? h('div', { className: 'mp-radio-sub' }, card.sub) : null,
     )
   }))
-  var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
   // 刷新放在标题旁边（清缓存并让页面重读），不再自动刷新。
-  var actions = h('div', { className: 'mpv3-more' },
-    h(Button, { variant: 'outline', size: 'md', icon: 'refresh', className: 'mp-danger-btn', title: t('page.refresh'), onClick: function () { p3PageRefreshAll(source) } }, t('page.refresh')),
-  )
+  var actions = h(Button, { variant: 'outline', size: 'md', icon: 'refresh', className: 'mp-danger-btn', title: t('page.refresh'), onClick: function () { p3PageRefreshAll(source) } }, t('page.refresh'))
+  var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs, actions: actions })
   if (state.phase === 'loading') {
     return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
       head,
@@ -948,7 +946,7 @@ function P3DiscoverPage(props) {
     )
   }
   return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner' },
-    h('div', { className: 'mpv3-head-bar' }, head, actions),
+    head,
     state.partial ? h('div', { className: 'mp-set-desc' }, t('p3.partialHint')) : null,
     grid,
   ))
@@ -1997,12 +1995,10 @@ function P3SearchAlbumsPage(props) {
       })
   }
 
-  var head = h('div', { className: 'mpv3-head-bar' },
-    h(P3PageHead, {
-      title: t('p3.searchAlbumsTitle', { q: query }),
-      count: (Number(state.total) || state.items.length) + ' ' + t('p3.unitAlbum'),
-    }),
-  )
+  var head = h(P3PageHead, {
+    title: t('p3.searchAlbumsTitle', { q: query }),
+    count: (Number(state.total) || state.items.length) + ' ' + t('p3.unitAlbum'),
+  })
 
   if (state.phase === 'loading') {
     return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },

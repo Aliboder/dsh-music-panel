@@ -1002,9 +1002,9 @@ var THEME_CSS = [
   // 刷新按钮的红色危险色（官方 Button 没有红色变体，颜色取 danger token）。
   '.mp-danger-btn{color:var(--dsw-alias-state-error-primary,#e5484d)!important;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 42%,transparent)}',
   '.mp-danger-btn:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent)!important;color:var(--dsw-alias-state-error-primary,#e5484d)!important}',
-  '.mpv3-head-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 0}',
-  '.mpv3-head-bar > .mpv3-page-head{padding:0;min-height:0;flex:0 1 auto;min-width:0}',
-  '.mpv3-head-bar > .mpv3-more{flex:none;padding:0;margin:0;justify-content:flex-start;align-items:center;gap:8px}',
+  // 统一页头模板：所有页签标题同一套（左对齐、与内容同缩进、上下留统一空距）。
+  '.mpv3-page-head-main{display:flex;align-items:baseline;gap:10px;min-width:0}',
+  '.mpv3-page-actions{display:flex;align-items:center;gap:8px;flex:none}',
   '.mp-prefs-wrap{position:relative}',
   '.mp-prefs-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:29;width:320px;max-height:62vh;overflow:auto;padding:14px;border-radius:var(--dsw-radius-lg,14px);background:var(--dsw-alias-bg-layer-3,rgba(32,32,36,.98));border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));box-shadow:0 12px 32px rgba(0,0,0,.38)}',
   '.mp-prefs-item{margin-bottom:12px}',
