@@ -109,4 +109,17 @@ test('whitespace-only words are not double counted', () => {
   assert.equal(joinChunks(chunks), text)
 })
 
+test('accent colour prefers the picked hex and falls back to the theme', () => {
+  const accentOf = api.__internals.composerLyricAccent
+  assert.equal(accentOf('#ff7ab6', null), '#ff7ab6')
+  assert.equal(accentOf('', null), '')
+  assert.equal(accentOf('not-a-colour', null), '')
+})
+
+test('follow mode turns the cover accent into a readable hsl colour', () => {
+  const accentOf = api.__internals.composerLyricAccent
+  const colour = accentOf('follow', { h: 210, s: 20, l: 30 })
+  assert.match(colour, /^hsl\(210 (45|90)% (60|78)%\)$/)
+  assert.equal(accentOf('follow', null), '')
+})
 console.log('composer-lyric-spacing.test.mjs ok')

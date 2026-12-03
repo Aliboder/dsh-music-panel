@@ -27,6 +27,10 @@ function MusicSideIcon() {
   var volumeRectPair = useState(null)
   var volumeRect = volumeRectPair[0]
   var setVolumeRect = volumeRectPair[1]
+  // 侧栏控件组与宿主行的占位：控件是绝对定位的，必须在行里预留出它的宽度，
+  // 否则名字会画到控件下面（截图里的重叠）。
+  var extrasRef = useRef(null)
+  var rowStateRef = useRef({ row: null, basePadding: 0 })
   var sidebarControls = ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'always'
   // 常驻显示 is explicit: it may show the controls even when the sidebar is too
   // narrow for the hover layout. Hover keeps the width guard so it never covers text.
@@ -45,7 +49,15 @@ function MusicSideIcon() {
       // made them escape to the nearest positioned ancestor (often the whole
       // sidebar). Mark the host row here instead of relying on its CSS.
       var row = node.closest('button') || node.closest('[role="button"]') || node.closest('a')
-      if (row !== null) row.classList.add('mp-side-row')
+      if (row !== null) {
+        row.classList.add('mp-side-row')
+        rowStateRef.current = {
+          row: row,
+          basePadding: (function () {
+            try { return parseFloat(window.getComputedStyle(row).paddingRight) || 0 } catch (error) { return 0 }
+          })(),
+        }
+      }
       // Composer-side controls open the panel queue by clicking this row: the host owns
       // panel visibility, so asking its own entry is the only supported way to show it.
       if (row !== null) row.setAttribute('data-music-panel-row', '1')
@@ -75,10 +87,43 @@ function MusicSideIcon() {
         if (row !== null) {
           row.classList.remove('mp-side-row')
           row.removeAttribute('data-music-panel-row')
+          row.style.paddingRight = rowStateRef.current.basePadding > 0 ? rowStateRef.current.basePadding + 'px' : ''
+          rowStateRef.current = { row: null, basePadding: 0 }
         }
       }
     },
     [],
+  )
+
+  // 控件显示时，按控件实际宽度给宿主行加右内边距：名字（及宿主自己的右图标）
+  // 在剩余空间里排布，不会再画到播放控件下面。
+  useEffect(
+    function () {
+      var state = rowStateRef.current
+      if (state.row === null) return undefined
+      function apply() {
+        var width = extrasRef.current !== null ? extrasRef.current.getBoundingClientRect().width : 0
+        // 优先保证名字：控件右侧只留 10px，且给图标 + 名字至少留 96px。
+        var reserve = Math.ceil(width) + 18
+        var rowWidth = state.row.getBoundingClientRect().width
+        var fits = width > 0 && rowWidth >= reserve + 96
+        var extras = extrasRef.current
+        if (extras !== null) extras.style.display = showSideExtras && !fits ? 'none' : ''
+        if (showSideExtras && fits) {
+          state.row.style.paddingRight = (state.basePadding + reserve) + 'px'
+        } else {
+          state.row.style.paddingRight = state.basePadding > 0 ? state.basePadding + 'px' : ''
+        }
+      }
+      apply()
+      var observer = typeof ResizeObserver === 'function' && extrasRef.current !== null ? new ResizeObserver(apply) : null
+      if (observer !== null && extrasRef.current !== null) observer.observe(extrasRef.current)
+      return function () {
+        if (observer !== null) observer.disconnect()
+        if (state.row !== null) state.row.style.paddingRight = state.basePadding > 0 ? state.basePadding + 'px' : ''
+      }
+    },
+    [showSideExtras, wide, sidebarControls, snap.queue.length, pageHidden],
   )
 
   useEffect(
@@ -166,7 +211,7 @@ function MusicSideIcon() {
     showSideExtras
       ? h(
           'span',
-          { className: 'mp-side-extras' + (sidebarControls === 'always' ? ' is-always' : '') },
+          { ref: extrasRef, className: 'mp-side-extras' + (sidebarControls === 'always' ? ' is-always' : '') },
           waveVisible
             ? h(
                 'span',

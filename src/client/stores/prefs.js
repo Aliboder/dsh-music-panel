@@ -376,6 +376,8 @@ var PREF_DEFAULTS = {
   npBeatAmount: 300,
   composerLyrics: true,
   composerTranslation: true,
+  /** 输入框歌词高亮色：'' 用主题默认，'follow' 跟随封面主题色，或 #rrggbb。 */
+  composerLyricColor: '',
   /**
    * The composer seat: one list button beside the chat input that opens the queue.
    * Off removes the seat, not just its content; the lyric strip keeps `composerLyrics`.

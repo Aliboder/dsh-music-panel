@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.4"
-    var CLIENT_BUILD = "d89ddf364c07"
+    var CLIENT_BUILD = "7bb2181532aa"
     var BOOT_STARTED_AT = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : 0
 
     // ── src/client/app/runtime.js
@@ -7675,6 +7675,11 @@ window.__ModuleLoader__.load({
         'settings.composerLyrics': '输入框歌词',
         'settings.composerTranslation': '输入框歌词翻译',
         'settings.composerTranslationDesc': '关闭后输入框上方只显示原文',
+      'settings.composerLyricColor': '歌词颜色',
+      'settings.composerLyricColorDesc': '输入框上方歌词的高亮颜色；可跟随歌曲封面主题色。',
+      'settings.composerLyricColorFollow': '跟随歌曲',
+      'settings.composerLyricColorCustom': '自定义',
+      'settings.composerLyricColorDefault': '默认',
         'settings.composerListButton': '输入框列表按钮',
         'settings.composerListButtonDesc': '在输入框显示歌曲列表按钮。',
         'settings.appearanceSidebar': '侧栏',
@@ -8381,6 +8386,11 @@ window.__ModuleLoader__.load({
         'settings.composerLyrics': 'Composer lyrics',
         'settings.composerTranslation': 'Composer lyric translation',
         'settings.composerTranslationDesc': 'Turn off to show only the original line above the input',
+      'settings.composerLyricColor': 'Lyric colour',
+      'settings.composerLyricColorDesc': 'Highlight colour of the lyric line above the composer; can follow the cover theme.',
+      'settings.composerLyricColorFollow': 'Follow song',
+      'settings.composerLyricColorCustom': 'Custom',
+      'settings.composerLyricColorDefault': 'Default',
         'settings.composerListButton': 'Composer list button',
         'settings.composerListButtonDesc': 'Show a queue button beside the chat input.',
         'settings.appearanceSidebar': 'Sidebar',
@@ -185541,6 +185551,8 @@ window.__ModuleLoader__.load({
       npBeatAmount: 300,
       composerLyrics: true,
       composerTranslation: true,
+      /** 输入框歌词高亮色：'' 用主题默认，'follow' 跟随封面主题色，或 #rrggbb。 */
+      composerLyricColor: '',
       /**
        * The composer seat: one list button beside the chat input that opens the queue.
        * Off removes the seat, not just its content; the lyric strip keeps `composerLyrics`.
@@ -200108,17 +200120,24 @@ window.__ModuleLoader__.load({
       '.mp-danger-btn{color:var(--dsw-alias-state-error-primary,#e5484d)!important;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 42%,transparent)}',
       '.mp-danger-btn:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent)!important;color:var(--dsw-alias-state-error-primary,#e5484d)!important}',
       // 统一页头模板：所有页签标题同一套（左对齐、与内容同缩进、上下留统一空距）。
-      // 输入框歌词的逐词填充：未唱的词用 tertiary，唱到的词由行内样式覆盖成 business primary。
+      // 输入框歌词颜色：预设色点 + 跟随 + 自定义 + 默认。
+      '.mp-color-control{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;max-width:360px}',
+      '.mp-color-dot{width:18px;height:18px;padding:0;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;cursor:pointer}',
+      '.mp-color-dot.is-on{box-shadow:0 0 0 2px var(--dsw-alias-label-primary)}',
+      '.mp-color-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer}',
+      '.mp-color-chip.is-on{border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-label-primary)}',
+      '.mp-color-custom input{width:18px;height:18px;padding:0;border:0;background:transparent;cursor:pointer}',
+      // 输入框歌词的逐词填充：未唱的词用 tertiary，唱到的词由行内样式覆盖成 business primary / 自定义色。
       // 输入框歌词前的波形：高度由实时频谱逐帧写入（没有循环动画）。
       '.mp-composer-eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;flex:none;margin-right:1px}',
-      '.mp-composer-eq i{width:2px;height:3px;border-radius:1px;background:var(--dsw-alias-state-business-primary,#7aaaff);transition:height 70ms linear}',
+      '.mp-composer-eq i{width:2px;height:3px;border-radius:1px;background:var(--mp-composer-accent,var(--dsw-alias-state-business-primary,#7aaaff));transition:height 70ms linear}',
       // 逐词：颜色由行内渐变给出（不做 color 过渡，避免一帧闪）；放大只走 transform 过渡。
       '.mp-composer-lyric-word{display:inline-block;color:var(--dsw-alias-label-tertiary,#8a8a93);transform:scale(1);transform-origin:50% 78%;transition:transform 180ms cubic-bezier(.22,.8,.24,1)}',
       // 词与词之间的原文（空格等）：原文可能包含连续空格，按原样保留。
       '.mp-composer-lyric-glue{white-space:pre}',
       // 拉丁词预留左右 1px 呼吸空间，放大时不会与邻词贴住；CJK 字符之间不加。
       '.mp-composer-lyric-word.is-latin{margin-inline:2px}',
-      '.mp-composer-lyric-word.is-current{transform:scale(1.12);will-change:transform;text-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 42%,transparent)}',
+      '.mp-composer-lyric-word.is-current{transform:scale(1.12);will-change:transform;text-shadow:0 0 8px color-mix(in srgb,var(--mp-composer-accent,var(--dsw-alias-state-business-primary,#7aaaff)) 42%,transparent)}',
       '.mpv3-page-head-main{display:flex;align-items:baseline;gap:10px;min-width:0}',
       '.mpv3-page-actions{display:flex;align-items:center;gap:8px;flex:none}',
       '.mp-prefs-wrap{position:relative}',
@@ -200438,7 +200457,7 @@ window.__ModuleLoader__.load({
       // session): without flex:none its overflow:hidden made min-height 0, so it shrank and the
       // glyphs were clipped. The decorative mask moved into the viewport only.
       '.mp-composer-lyrics{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:calc(100% - var(--dsh-composer-side-clearance,0px) - var(--dsh-composer-side-clearance,0px));max-width:var(--dsh-composer-card-max-width,100%);flex:0 0 auto;min-height:calc(24px + var(--dsh-content-font-delta,0px));margin:0 auto 6px;padding:0 2px;color:var(--dsw-alias-label-secondary,#cfd3d6);font-family:var(--dsw-font-family,inherit);font-size:calc(12px + var(--dsh-content-font-delta,0px));line-height:calc(20px + var(--dsh-content-font-delta,0px));overflow:visible;white-space:nowrap;position:relative;z-index:2}',
-      '.mp-composer-lyric-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--dsw-alias-label-tertiary,#8a8a93);opacity:.9}',
+      '.mp-composer-lyric-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--mp-composer-accent,var(--dsw-alias-label-tertiary,#8a8a93));opacity:.9}',
       '.mp-composer-lyric-icon svg{width:calc(12px + var(--dsh-content-font-delta,0px));height:calc(12px + var(--dsh-content-font-delta,0px))}',
       '.mp-composer-lyric-viewport{position:relative;display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;height:calc(22px + var(--dsh-content-font-delta,0px));padding-inline:5px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%)}',
       '.mp-composer-lyric-layer{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap}',
@@ -200460,9 +200479,9 @@ window.__ModuleLoader__.load({
       '.mp-cbtn{height:28px;min-width:28px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#a1a1aa);font-size:12px;cursor:pointer;max-width:150px;overflow:hidden}',
       '.mp-cbtn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f4f4f5)}',
       '.mp-cbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.mp-side-row{position:relative}',
+      '.mp-side-row{position:relative;min-width:0}',
       '.mp-side-icon{position:static;display:grid;place-items:center;width:16px;height:16px}',
-      '.mp-side-extras{position:absolute;right:42px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
+      '.mp-side-extras{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
       '.mp-side-extras.is-always{opacity:1;pointer-events:auto}',
       '.mp-side-row:focus-within .mp-side-extras{opacity:1;pointer-events:auto}',
       '@media (hover: hover){.mp-side-row:hover .mp-side-extras{opacity:1;pointer-events:auto}}',
@@ -206385,6 +206404,46 @@ window.__ModuleLoader__.load({
     var LYRIC_FORMAT_FALLBACK = ['lrc', 'vtt', 'ttml', 'qrc', 'yrc', 'krc']
     var LYRIC_GLOBAL_OFFSET_LIMIT_MS = 2000
 
+    var MP_COMPOSER_LYRIC_COLOR_PRESETS = ['#7aaaff', '#5ad1e6', '#63d58b', '#f2c94c', '#ff9f5a', '#ff7ab6', '#b48cff', '#f2f2f2']
+
+    /** 输入框歌词颜色：8 个预设 + 跟随封面 + 自由取色 + 默认。 */
+    function ComposerLyricColorControl(props) {
+      var value = typeof props.value === 'string' ? props.value : ''
+      var follow = value === 'follow'
+      var custom = /^#[0-9a-fA-F]{6}$/.test(value) ? value : '#7aaaff'
+      function pick(next) {
+        if (typeof props.onChange === 'function') props.onChange(next)
+      }
+      return h('div', { className: 'mp-color-control' },
+        MP_COMPOSER_LYRIC_COLOR_PRESETS.map(function (color) {
+          return h('button', {
+            key: color,
+            type: 'button',
+            title: color,
+            className: 'mp-color-dot' + (!follow && value.toLowerCase() === color ? ' is-on' : ''),
+            style: { background: color },
+            onClick: function () { pick(color) },
+          })
+        }),
+        h('button', {
+          type: 'button',
+          className: 'mp-color-chip' + (follow ? ' is-on' : ''),
+          title: t('settings.composerLyricColorFollow'),
+          onClick: function () { pick('follow') },
+        }, t('settings.composerLyricColorFollow')),
+        h('label', { className: 'mp-color-chip mp-color-custom', title: t('settings.composerLyricColorCustom') },
+          t('settings.composerLyricColorCustom'),
+          h('input', { type: 'color', value: custom, onChange: function (event) { pick(event.target.value) } }),
+        ),
+        h('button', {
+          type: 'button',
+          className: 'mp-color-chip' + (value === '' ? ' is-on' : ''),
+          onClick: function () { pick('') },
+        }, t('settings.composerLyricColorDefault')),
+      )
+    }
+
+
     function clampLyricGlobalOffset(value) {
       var number = Number(value)
       if (!isFinite(number)) number = 0
@@ -207557,6 +207616,20 @@ window.__ModuleLoader__.load({
               value: prefs.composerTranslation !== false,
               onChange: function (value) {
                 patchPrefs({ composerTranslation: value })
+              },
+            }),
+          ),
+          h(
+            SetRow,
+            {
+              key: 'composer-lyric-color',
+              label: t('settings.composerLyricColor'),
+              desc: t('settings.composerLyricColorDesc'),
+            },
+            h(ComposerLyricColorControl, {
+              value: prefs.composerLyricColor,
+              onChange: function (value) {
+                patchPrefs({ composerLyricColor: value })
               },
             }),
           ),
@@ -221467,7 +221540,7 @@ window.__ModuleLoader__.load({
       var clock = typeof clockValue === 'number' ? clockValue : null
       // 逐词精确时间：每个词按自己的 startTime/endTime 上色；正在唱的那个词内部再做一次渐变，
       // 和播放页的字词计时同源（Folia Line.words）。没有逐词数据的行退回整行文本。
-      var HIGHLIGHT = 'var(--dsw-alias-state-business-primary, #7aaaff)'
+      var HIGHLIGHT = 'var(--mp-composer-accent, var(--dsw-alias-state-business-primary, #7aaaff))'
       var DIM = 'var(--dsw-alias-label-tertiary, #8a8a93)'
       function wordStyle(word) {
         if (clock === null) return undefined
@@ -221630,6 +221703,49 @@ window.__ModuleLoader__.load({
         }),
       )
     }
+    var MP_COMPOSER_ACCENT_FALLBACK = '#7aaaff'
+
+    /** 设置里的颜色 → CSS 颜色；'' 表示跟随主题默认。 */
+    function composerLyricAccent(value, accent) {
+      var setting = typeof value === 'string' ? value : ''
+      if (/^#[0-9a-fA-F]{6}$/.test(setting)) return setting
+      if (setting !== 'follow' || accent === null || typeof accent !== 'object') return ''
+      var hue = Number(accent.h)
+      var sat = Number(accent.s)
+      var light = Number(accent.l)
+      if (!isFinite(hue) || !isFinite(sat) || !isFinite(light)) return ''
+      // 深色底上保证可读：饱和度 45–90、亮度 60–78。
+      sat = Math.max(45, Math.min(90, sat))
+      light = Math.max(60, Math.min(78, light))
+      return 'hsl(' + Math.round((hue % 360 + 360) % 360) + ' ' + Math.round(sat) + '% ' + Math.round(light) + '%)'
+    }
+
+    /** 跟随歌曲：取当前封面的主题色（与播放页同一个取色实现）。 */
+    function useComposerLyricAccent(coverUrl, enabled) {
+      var pair = useState(null)
+      useEffect(function () {
+        if (enabled !== true || coverUrl === '' || typeof Image === 'undefined' || typeof coverAccentFromUrl !== 'function') {
+          pair[1](null)
+          return undefined
+        }
+        var cancelled = false
+        var img = new Image()
+        img.onload = function () {
+          if (cancelled) return
+          coverAccentFromUrl(coverUrl, img).then(function (accent) {
+            if (!cancelled) pair[1](accent)
+          })
+        }
+        img.onerror = function () { if (!cancelled) pair[1](null) }
+        img.src = coverUrl
+        return function () {
+          cancelled = true
+          img.onload = null
+          img.onerror = null
+        }
+      }, [coverUrl, enabled])
+      return pair[0]
+    }
     function ComposerLyrics() {
       var prefs = usePrefs()
       var snap = usePlayerSnapshot()
@@ -221729,6 +221845,9 @@ window.__ModuleLoader__.load({
         [lyricRulesKey],
       )
 
+      var composerCoverUrl = track !== null && typeof trackCoverSrc === 'function' ? String(trackCoverSrc(track) || '') : ''
+      var lyricCoverAccent = useComposerLyricAccent(composerCoverUrl, prefs.composerLyricColor === 'follow')
+      var lyricAccentColor = composerLyricAccent(prefs.composerLyricColor, lyricCoverAccent)
       if (prefs.composerLyrics !== true || track === null) return null
       // Same clock as the player page: the lyric record's per-song offset plus the global one,
       // and the preview clip's start (Folia adds it in the one lyric clock every surface uses).
@@ -221744,7 +221863,7 @@ window.__ModuleLoader__.load({
       // 这里只把同一个时钟交给渲染层（与播放页同一套时间基准）。
       return h(
         'div',
-        { className: 'mp-composer-lyrics' },
+        { className: 'mp-composer-lyrics', style: lyricAccentColor === '' ? undefined : { '--mp-composer-accent': lyricAccentColor } },
         h('span', { className: 'mp-composer-lyric-icon' }, icon('note', 12)),
         // 正在播放时在音符与歌词之间给一条实时频谱波形（暂停时落平）。
         h(ComposerEq, { playing: snap.playing === true }),
@@ -222531,6 +222650,10 @@ window.__ModuleLoader__.load({
       var volumeRectPair = useState(null)
       var volumeRect = volumeRectPair[0]
       var setVolumeRect = volumeRectPair[1]
+      // 侧栏控件组与宿主行的占位：控件是绝对定位的，必须在行里预留出它的宽度，
+      // 否则名字会画到控件下面（截图里的重叠）。
+      var extrasRef = useRef(null)
+      var rowStateRef = useRef({ row: null, basePadding: 0 })
       var sidebarControls = ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'always'
       // 常驻显示 is explicit: it may show the controls even when the sidebar is too
       // narrow for the hover layout. Hover keeps the width guard so it never covers text.
@@ -222549,7 +222672,15 @@ window.__ModuleLoader__.load({
           // made them escape to the nearest positioned ancestor (often the whole
           // sidebar). Mark the host row here instead of relying on its CSS.
           var row = node.closest('button') || node.closest('[role="button"]') || node.closest('a')
-          if (row !== null) row.classList.add('mp-side-row')
+          if (row !== null) {
+            row.classList.add('mp-side-row')
+            rowStateRef.current = {
+              row: row,
+              basePadding: (function () {
+                try { return parseFloat(window.getComputedStyle(row).paddingRight) || 0 } catch (error) { return 0 }
+              })(),
+            }
+          }
           // Composer-side controls open the panel queue by clicking this row: the host owns
           // panel visibility, so asking its own entry is the only supported way to show it.
           if (row !== null) row.setAttribute('data-music-panel-row', '1')
@@ -222579,10 +222710,43 @@ window.__ModuleLoader__.load({
             if (row !== null) {
               row.classList.remove('mp-side-row')
               row.removeAttribute('data-music-panel-row')
+              row.style.paddingRight = rowStateRef.current.basePadding > 0 ? rowStateRef.current.basePadding + 'px' : ''
+              rowStateRef.current = { row: null, basePadding: 0 }
             }
           }
         },
         [],
+      )
+
+      // 控件显示时，按控件实际宽度给宿主行加右内边距：名字（及宿主自己的右图标）
+      // 在剩余空间里排布，不会再画到播放控件下面。
+      useEffect(
+        function () {
+          var state = rowStateRef.current
+          if (state.row === null) return undefined
+          function apply() {
+            var width = extrasRef.current !== null ? extrasRef.current.getBoundingClientRect().width : 0
+            // 优先保证名字：控件右侧只留 10px，且给图标 + 名字至少留 96px。
+            var reserve = Math.ceil(width) + 18
+            var rowWidth = state.row.getBoundingClientRect().width
+            var fits = width > 0 && rowWidth >= reserve + 96
+            var extras = extrasRef.current
+            if (extras !== null) extras.style.display = showSideExtras && !fits ? 'none' : ''
+            if (showSideExtras && fits) {
+              state.row.style.paddingRight = (state.basePadding + reserve) + 'px'
+            } else {
+              state.row.style.paddingRight = state.basePadding > 0 ? state.basePadding + 'px' : ''
+            }
+          }
+          apply()
+          var observer = typeof ResizeObserver === 'function' && extrasRef.current !== null ? new ResizeObserver(apply) : null
+          if (observer !== null && extrasRef.current !== null) observer.observe(extrasRef.current)
+          return function () {
+            if (observer !== null) observer.disconnect()
+            if (state.row !== null) state.row.style.paddingRight = state.basePadding > 0 ? state.basePadding + 'px' : ''
+          }
+        },
+        [showSideExtras, wide, sidebarControls, snap.queue.length, pageHidden],
       )
 
       useEffect(
@@ -222670,7 +222834,7 @@ window.__ModuleLoader__.load({
         showSideExtras
           ? h(
               'span',
-              { className: 'mp-side-extras' + (sidebarControls === 'always' ? ' is-always' : '') },
+              { ref: extrasRef, className: 'mp-side-extras' + (sidebarControls === 'always' ? ' is-always' : '') },
               waveVisible
                 ? h(
                     'span',
@@ -223113,6 +223277,7 @@ window.__ModuleLoader__.load({
           mpLineStart: typeof mpLineStart === 'function' ? mpLineStart : null,
           // 输入框歌词的词间原文回填（英文空格回归）。
           composerWordChunks: typeof composerWordChunks === 'function' ? composerWordChunks : null,
+          composerLyricAccent: typeof composerLyricAccent === 'function' ? composerLyricAccent : null,
           lyricActiveIndex: typeof lyricActiveIndex === 'function' ? lyricActiveIndex : null,
           foliaStyleLines: typeof foliaStyleLines === 'function' ? foliaStyleLines : null,
           foliaLineIndex: typeof foliaLineIndex === 'function' ? foliaLineIndex : null,

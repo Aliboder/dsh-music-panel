@@ -1015,17 +1015,24 @@ var THEME_CSS = [
   '.mp-danger-btn{color:var(--dsw-alias-state-error-primary,#e5484d)!important;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 42%,transparent)}',
   '.mp-danger-btn:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent)!important;color:var(--dsw-alias-state-error-primary,#e5484d)!important}',
   // 统一页头模板：所有页签标题同一套（左对齐、与内容同缩进、上下留统一空距）。
-  // 输入框歌词的逐词填充：未唱的词用 tertiary，唱到的词由行内样式覆盖成 business primary。
+  // 输入框歌词颜色：预设色点 + 跟随 + 自定义 + 默认。
+  '.mp-color-control{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;max-width:360px}',
+  '.mp-color-dot{width:18px;height:18px;padding:0;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;cursor:pointer}',
+  '.mp-color-dot.is-on{box-shadow:0 0 0 2px var(--dsw-alias-label-primary)}',
+  '.mp-color-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer}',
+  '.mp-color-chip.is-on{border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-label-primary)}',
+  '.mp-color-custom input{width:18px;height:18px;padding:0;border:0;background:transparent;cursor:pointer}',
+  // 输入框歌词的逐词填充：未唱的词用 tertiary，唱到的词由行内样式覆盖成 business primary / 自定义色。
   // 输入框歌词前的波形：高度由实时频谱逐帧写入（没有循环动画）。
   '.mp-composer-eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;flex:none;margin-right:1px}',
-  '.mp-composer-eq i{width:2px;height:3px;border-radius:1px;background:var(--dsw-alias-state-business-primary,#7aaaff);transition:height 70ms linear}',
+  '.mp-composer-eq i{width:2px;height:3px;border-radius:1px;background:var(--mp-composer-accent,var(--dsw-alias-state-business-primary,#7aaaff));transition:height 70ms linear}',
   // 逐词：颜色由行内渐变给出（不做 color 过渡，避免一帧闪）；放大只走 transform 过渡。
   '.mp-composer-lyric-word{display:inline-block;color:var(--dsw-alias-label-tertiary,#8a8a93);transform:scale(1);transform-origin:50% 78%;transition:transform 180ms cubic-bezier(.22,.8,.24,1)}',
   // 词与词之间的原文（空格等）：原文可能包含连续空格，按原样保留。
   '.mp-composer-lyric-glue{white-space:pre}',
   // 拉丁词预留左右 1px 呼吸空间，放大时不会与邻词贴住；CJK 字符之间不加。
   '.mp-composer-lyric-word.is-latin{margin-inline:2px}',
-  '.mp-composer-lyric-word.is-current{transform:scale(1.12);will-change:transform;text-shadow:0 0 8px color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 42%,transparent)}',
+  '.mp-composer-lyric-word.is-current{transform:scale(1.12);will-change:transform;text-shadow:0 0 8px color-mix(in srgb,var(--mp-composer-accent,var(--dsw-alias-state-business-primary,#7aaaff)) 42%,transparent)}',
   '.mpv3-page-head-main{display:flex;align-items:baseline;gap:10px;min-width:0}',
   '.mpv3-page-actions{display:flex;align-items:center;gap:8px;flex:none}',
   '.mp-prefs-wrap{position:relative}',
@@ -1345,7 +1352,7 @@ var THEME_CSS = [
   // session): without flex:none its overflow:hidden made min-height 0, so it shrank and the
   // glyphs were clipped. The decorative mask moved into the viewport only.
   '.mp-composer-lyrics{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:calc(100% - var(--dsh-composer-side-clearance,0px) - var(--dsh-composer-side-clearance,0px));max-width:var(--dsh-composer-card-max-width,100%);flex:0 0 auto;min-height:calc(24px + var(--dsh-content-font-delta,0px));margin:0 auto 6px;padding:0 2px;color:var(--dsw-alias-label-secondary,#cfd3d6);font-family:var(--dsw-font-family,inherit);font-size:calc(12px + var(--dsh-content-font-delta,0px));line-height:calc(20px + var(--dsh-content-font-delta,0px));overflow:visible;white-space:nowrap;position:relative;z-index:2}',
-  '.mp-composer-lyric-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--dsw-alias-label-tertiary,#8a8a93);opacity:.9}',
+  '.mp-composer-lyric-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--mp-composer-accent,var(--dsw-alias-label-tertiary,#8a8a93));opacity:.9}',
   '.mp-composer-lyric-icon svg{width:calc(12px + var(--dsh-content-font-delta,0px));height:calc(12px + var(--dsh-content-font-delta,0px))}',
   '.mp-composer-lyric-viewport{position:relative;display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;height:calc(22px + var(--dsh-content-font-delta,0px));padding-inline:5px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%)}',
   '.mp-composer-lyric-layer{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap}',
@@ -1367,9 +1374,9 @@ var THEME_CSS = [
   '.mp-cbtn{height:28px;min-width:28px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#a1a1aa);font-size:12px;cursor:pointer;max-width:150px;overflow:hidden}',
   '.mp-cbtn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f4f4f5)}',
   '.mp-cbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-  '.mp-side-row{position:relative}',
+  '.mp-side-row{position:relative;min-width:0}',
   '.mp-side-icon{position:static;display:grid;place-items:center;width:16px;height:16px}',
-  '.mp-side-extras{position:absolute;right:42px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
+  '.mp-side-extras{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
   '.mp-side-extras.is-always{opacity:1;pointer-events:auto}',
   '.mp-side-row:focus-within .mp-side-extras{opacity:1;pointer-events:auto}',
   '@media (hover: hover){.mp-side-row:hover .mp-side-extras{opacity:1;pointer-events:auto}}',

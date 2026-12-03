@@ -26,6 +26,46 @@ var LYRIC_GROUP_DEFS = [
 var LYRIC_FORMAT_FALLBACK = ['lrc', 'vtt', 'ttml', 'qrc', 'yrc', 'krc']
 var LYRIC_GLOBAL_OFFSET_LIMIT_MS = 2000
 
+var MP_COMPOSER_LYRIC_COLOR_PRESETS = ['#7aaaff', '#5ad1e6', '#63d58b', '#f2c94c', '#ff9f5a', '#ff7ab6', '#b48cff', '#f2f2f2']
+
+/** 输入框歌词颜色：8 个预设 + 跟随封面 + 自由取色 + 默认。 */
+function ComposerLyricColorControl(props) {
+  var value = typeof props.value === 'string' ? props.value : ''
+  var follow = value === 'follow'
+  var custom = /^#[0-9a-fA-F]{6}$/.test(value) ? value : '#7aaaff'
+  function pick(next) {
+    if (typeof props.onChange === 'function') props.onChange(next)
+  }
+  return h('div', { className: 'mp-color-control' },
+    MP_COMPOSER_LYRIC_COLOR_PRESETS.map(function (color) {
+      return h('button', {
+        key: color,
+        type: 'button',
+        title: color,
+        className: 'mp-color-dot' + (!follow && value.toLowerCase() === color ? ' is-on' : ''),
+        style: { background: color },
+        onClick: function () { pick(color) },
+      })
+    }),
+    h('button', {
+      type: 'button',
+      className: 'mp-color-chip' + (follow ? ' is-on' : ''),
+      title: t('settings.composerLyricColorFollow'),
+      onClick: function () { pick('follow') },
+    }, t('settings.composerLyricColorFollow')),
+    h('label', { className: 'mp-color-chip mp-color-custom', title: t('settings.composerLyricColorCustom') },
+      t('settings.composerLyricColorCustom'),
+      h('input', { type: 'color', value: custom, onChange: function (event) { pick(event.target.value) } }),
+    ),
+    h('button', {
+      type: 'button',
+      className: 'mp-color-chip' + (value === '' ? ' is-on' : ''),
+      onClick: function () { pick('') },
+    }, t('settings.composerLyricColorDefault')),
+  )
+}
+
+
 function clampLyricGlobalOffset(value) {
   var number = Number(value)
   if (!isFinite(number)) number = 0
@@ -1198,6 +1238,20 @@ function SettingsSheet(props) {
           value: prefs.composerTranslation !== false,
           onChange: function (value) {
             patchPrefs({ composerTranslation: value })
+          },
+        }),
+      ),
+      h(
+        SetRow,
+        {
+          key: 'composer-lyric-color',
+          label: t('settings.composerLyricColor'),
+          desc: t('settings.composerLyricColorDesc'),
+        },
+        h(ComposerLyricColorControl, {
+          value: prefs.composerLyricColor,
+          onChange: function (value) {
+            patchPrefs({ composerLyricColor: value })
           },
         }),
       ),

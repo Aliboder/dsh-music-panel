@@ -139,7 +139,7 @@ function composerLyricContent(entry, clockValue) {
   var clock = typeof clockValue === 'number' ? clockValue : null
   // 逐词精确时间：每个词按自己的 startTime/endTime 上色；正在唱的那个词内部再做一次渐变，
   // 和播放页的字词计时同源（Folia Line.words）。没有逐词数据的行退回整行文本。
-  var HIGHLIGHT = 'var(--dsw-alias-state-business-primary, #7aaaff)'
+  var HIGHLIGHT = 'var(--mp-composer-accent, var(--dsw-alias-state-business-primary, #7aaaff))'
   var DIM = 'var(--dsw-alias-label-tertiary, #8a8a93)'
   function wordStyle(word) {
     if (clock === null) return undefined
@@ -302,6 +302,49 @@ function ComposerEq(props) {
     }),
   )
 }
+var MP_COMPOSER_ACCENT_FALLBACK = '#7aaaff'
+
+/** 设置里的颜色 → CSS 颜色；'' 表示跟随主题默认。 */
+function composerLyricAccent(value, accent) {
+  var setting = typeof value === 'string' ? value : ''
+  if (/^#[0-9a-fA-F]{6}$/.test(setting)) return setting
+  if (setting !== 'follow' || accent === null || typeof accent !== 'object') return ''
+  var hue = Number(accent.h)
+  var sat = Number(accent.s)
+  var light = Number(accent.l)
+  if (!isFinite(hue) || !isFinite(sat) || !isFinite(light)) return ''
+  // 深色底上保证可读：饱和度 45–90、亮度 60–78。
+  sat = Math.max(45, Math.min(90, sat))
+  light = Math.max(60, Math.min(78, light))
+  return 'hsl(' + Math.round((hue % 360 + 360) % 360) + ' ' + Math.round(sat) + '% ' + Math.round(light) + '%)'
+}
+
+/** 跟随歌曲：取当前封面的主题色（与播放页同一个取色实现）。 */
+function useComposerLyricAccent(coverUrl, enabled) {
+  var pair = useState(null)
+  useEffect(function () {
+    if (enabled !== true || coverUrl === '' || typeof Image === 'undefined' || typeof coverAccentFromUrl !== 'function') {
+      pair[1](null)
+      return undefined
+    }
+    var cancelled = false
+    var img = new Image()
+    img.onload = function () {
+      if (cancelled) return
+      coverAccentFromUrl(coverUrl, img).then(function (accent) {
+        if (!cancelled) pair[1](accent)
+      })
+    }
+    img.onerror = function () { if (!cancelled) pair[1](null) }
+    img.src = coverUrl
+    return function () {
+      cancelled = true
+      img.onload = null
+      img.onerror = null
+    }
+  }, [coverUrl, enabled])
+  return pair[0]
+}
 function ComposerLyrics() {
   var prefs = usePrefs()
   var snap = usePlayerSnapshot()
@@ -401,6 +444,9 @@ function ComposerLyrics() {
     [lyricRulesKey],
   )
 
+  var composerCoverUrl = track !== null && typeof trackCoverSrc === 'function' ? String(trackCoverSrc(track) || '') : ''
+  var lyricCoverAccent = useComposerLyricAccent(composerCoverUrl, prefs.composerLyricColor === 'follow')
+  var lyricAccentColor = composerLyricAccent(prefs.composerLyricColor, lyricCoverAccent)
   if (prefs.composerLyrics !== true || track === null) return null
   // Same clock as the player page: the lyric record's per-song offset plus the global one,
   // and the preview clip's start (Folia adds it in the one lyric clock every surface uses).
@@ -416,7 +462,7 @@ function ComposerLyrics() {
   // 这里只把同一个时钟交给渲染层（与播放页同一套时间基准）。
   return h(
     'div',
-    { className: 'mp-composer-lyrics' },
+    { className: 'mp-composer-lyrics', style: lyricAccentColor === '' ? undefined : { '--mp-composer-accent': lyricAccentColor } },
     h('span', { className: 'mp-composer-lyric-icon' }, icon('note', 12)),
     // 正在播放时在音符与歌词之间给一条实时频谱波形（暂停时落平）。
     h(ComposerEq, { playing: snap.playing === true }),
