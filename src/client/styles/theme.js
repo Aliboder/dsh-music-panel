@@ -1003,6 +1003,8 @@ var THEME_CSS = [
   '.mp-danger-btn{color:var(--dsw-alias-state-error-primary,#e5484d)!important;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 42%,transparent)}',
   '.mp-danger-btn:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent)!important;color:var(--dsw-alias-state-error-primary,#e5484d)!important}',
   // 统一页头模板：所有页签标题同一套（左对齐、与内容同缩进、上下留统一空距）。
+  // 输入框歌词的逐词填充：未唱的词用 tertiary，唱到的词由行内样式覆盖成 business primary。
+  '.mp-composer-lyric-word{color:var(--dsw-alias-label-tertiary,#8a8a93)}',
   '.mpv3-page-head-main{display:flex;align-items:baseline;gap:10px;min-width:0}',
   '.mpv3-page-actions{display:flex;align-items:center;gap:8px;flex:none}',
   '.mp-prefs-wrap{position:relative}',

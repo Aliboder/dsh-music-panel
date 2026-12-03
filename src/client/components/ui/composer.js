@@ -19,27 +19,55 @@ function composerLyricRows(lines) {
       time: mpLineStart(line),
       text: String(line.fullText !== undefined ? line.fullText : line.text || ''),
       translation: typeof line.translation === 'string' ? line.translation : '',
+      // 逐词时间：与播放页同一份 Folia Line 的 words（text/startTime/endTime）。
+      words: (Array.isArray(line.words) ? line.words : [])
+        .filter(function (word) { return word && String(word.text || '') !== '' })
+        .map(function (word) {
+          return {
+            text: String(word.text || ''),
+            start: Number(word.startTime) || 0,
+            end: Number(word.endTime) || 0,
+          }
+        }),
     }
   })
 }
 
-function composerLyricContent(entry, fill) {
+function composerLyricContent(entry, clockValue) {
   var translation = firstComposerTranslation(entry.translation)
-  var ratio = typeof fill === 'number' ? Math.max(0, Math.min(1, fill)) : null
-  // 逐词填充：把整行按时间切成「已唱/未唱」两段，用 background-clip: text 给文字上色。
-  var mainStyle = ratio === null
-    ? undefined
-    : {
-        backgroundImage: 'linear-gradient(90deg, var(--dsw-alias-state-business-primary, #7aaaff) ' +
-          (ratio * 100).toFixed(1) + '%, var(--dsw-alias-label-tertiary, #8a8a93) ' +
-          (ratio * 100).toFixed(1) + '%)',
-        WebkitBackgroundClip: 'text',
-        backgroundClip: 'text',
-        color: 'transparent',
-        WebkitTextFillColor: 'transparent',
-      }
+  var clock = typeof clockValue === 'number' ? clockValue : null
+  // 逐词精确时间：每个词按自己的 startTime/endTime 上色；正在唱的那个词内部再做一次渐变，
+  // 和播放页的字词计时同源（Folia Line.words）。没有逐词数据的行退回整行文本。
+  function wordStyle(word) {
+    if (clock === null) return undefined
+    var start = Number(word.start) || 0
+    var end = Number(word.end) || 0
+    if (!(clock >= start)) return undefined
+    if (!(end > start) || clock >= end) return { color: 'var(--dsw-alias-state-business-primary, #7aaaff)' }
+    var ratio = Math.max(0, Math.min(1, (clock - start) / (end - start)))
+    return {
+      backgroundImage: 'linear-gradient(90deg, var(--dsw-alias-state-business-primary, #7aaaff) ' +
+        (ratio * 100).toFixed(1) + '%, var(--dsw-alias-label-tertiary, #8a8a93) ' +
+        (ratio * 100).toFixed(1) + '%)',
+      WebkitBackgroundClip: 'text',
+      backgroundClip: 'text',
+      color: 'transparent',
+      WebkitTextFillColor: 'transparent',
+    }
+  }
+  var main = clock !== null && Array.isArray(entry.words) && entry.words.length > 0
+    ? h('span', { key: 'main', className: 'mp-composer-lyric-main' },
+        entry.words.map(function (word, index) {
+          return h('span', {
+            key: 'w-' + index,
+            className: 'mp-composer-lyric-word',
+            style: wordStyle(word),
+          }, word.text)
+        }),
+      )
+    : h('span', { key: 'main', className: 'mp-composer-lyric-main' }, entry.text)
   return [
-    h('span', { key: 'main', className: 'mp-composer-lyric-main', style: mainStyle }, entry.text),
+    main,
     translation
       ? h('span', { key: 'trans', className: 'mp-composer-lyric-trans' }, translation)
       : null,
@@ -84,7 +112,7 @@ function ComposerLyricText(props) {
     h(
       'span',
       { key: 'in-' + current.key, className: 'mp-composer-lyric-layer is-entering' },
-      composerLyricContent(current, props.fill),
+      composerLyricContent(current, props.clock),
     ),
   )
 }
@@ -199,17 +227,8 @@ function ComposerLyrics() {
   )
   var index = lyricActiveIndex(lines, clockSec)
   var line = index >= 0 ? lines[index] : null
-  // 这一行唱到哪：用下一行的开始时间当结束；没有下一行时按字数估 2~8 秒，
-  // 进度只影响颜色填充，不影响歌词切换。
-  var fill = 0
-  if (line !== null) {
-    var lineStart = Number(line.time) || 0
-    var nextAt = index + 1 < lines.length ? Number(lines[index + 1].time) : 0
-    var spanSec = nextAt > lineStart
-      ? nextAt - lineStart
-      : Math.max(2, Math.min(8, String(line.text || '').length * 0.25))
-    fill = Math.max(0, Math.min(1, (clockSec - lineStart) / spanSec))
-  }
+  // 当前这一行的时钟：逐词填充由每行 words 自带的 startTime/endTime 决定，
+  // 这里只把同一个时钟交给渲染层（与播放页同一套时间基准）。
   return h(
     'div',
     { className: 'mp-composer-lyrics' },
@@ -217,7 +236,7 @@ function ComposerLyrics() {
     h(ComposerLyricText, {
       line: line,
       index: index,
-      fill: fill,
+      clock: clockSec,
       fallback: trackTitleOf(track),
       showTranslation:
         prefs.composerTranslation !== false && prefs.showTranslation === true,
