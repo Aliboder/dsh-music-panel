@@ -200,6 +200,14 @@ function P3TopBar(props) {
     submitSearch(text)
   }
 
+  function removeHistory(text) {
+    var next = (Array.isArray(prefs.searchHistory) ? prefs.searchHistory : []).filter(function (item) {
+      return item !== text
+    })
+    setPrefs({ searchHistory: next })
+    if (next.length === 0) setHistoryOpen(false)
+  }
+
   function clearHistory() {
     setPrefs({ searchHistory: [] })
     setHistoryOpen(false)
@@ -357,20 +365,37 @@ function P3TopBar(props) {
             ),
             h(
               'div',
-              { className: 'mpv3-search-history-list' },
+              { className: 'mpv3-search-history-chips' },
               history.map(function (text) {
                 return h(
-                  'button',
-                  {
-                    key: text,
-                    type: 'button',
-                    className: 'mpv3-search-history-item',
-                    title: text,
-                    onMouseDown: function (event) { event.preventDefault() },
-                    onClick: function () { pickHistory(text) },
-                  },
-                  icon('search', 13),
-                  h('span', { className: 'mpv3-search-history-text' }, text),
+                  'span',
+                  { key: text, className: 'mpv3-search-history-chip' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'mpv3-search-history-chip-text',
+                      title: text,
+                      onMouseDown: function (event) { event.preventDefault() },
+                      onClick: function () { pickHistory(text) },
+                    },
+                    text,
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'mpv3-search-history-chip-remove',
+                      title: t('p3.removeSearchHistory'),
+                      'aria-label': t('p3.removeSearchHistory'),
+                      onMouseDown: function (event) { event.preventDefault() },
+                      onClick: function (event) {
+                        event.stopPropagation()
+                        removeHistory(text)
+                      },
+                    },
+                    icon('close', 11),
+                  ),
                 )
               }),
             ),
