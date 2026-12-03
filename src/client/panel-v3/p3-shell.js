@@ -260,13 +260,15 @@ function P3TopBar(props) {
       'aria-label': t('p3.openGithub'),
     }, h('img', { src: P3_BRAND_ICON, alt: '', draggable: false })),
     h(P3UpdatePill, null),
-    p3CanGoBack() ? h('button', {
-      type: 'button',
+    // 返回用宿主的主按钮（DSH 官方 Button / primary），不用自定义样式。
+    p3CanGoBack() ? h(Button, {
+      variant: 'primary',
+      size: 'sm',
+      icon: 'back',
       className: 'mpv3-back-btn',
       title: t('page.back'),
-      'aria-label': t('page.back'),
       onClick: function () { p3GoBack() },
-    }, icon('back', 16), h('span', null, t('page.back'))) : null,
+    }, t('page.back')) : null,
     h('div', { className: 'mpv3-source-wrap' },
       h('button', {
         type: 'button',

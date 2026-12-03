@@ -998,11 +998,6 @@ var THEME_CSS = [
   // 推荐页（Folia 的推荐/电台页）：FM / 每日推荐 / 推荐歌单摆成卡片网格。
   '.mpv3-hcard-all .mpv3-card-cover{display:grid;place-items:center;color:var(--dsw-alias-label-tertiary,#8a8a93);background:transparent;border:1px dashed var(--dsw-alias-border-l2,rgba(255,255,255,.18));box-shadow:none}',
   '.mpv3-hcard-all .mpv3-card-title{color:var(--dsw-alias-label-secondary,#b4b4bb)}',
-  // 顶栏返回：去掉旁边的页面名称，把返回做成更醒目的胶囊按钮（含图标与文字）。
-  '.mpv3-topbar .mpv3-back-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.16));background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f4f4f5);font-size:13px;font-weight:600;line-height:1;cursor:pointer}',
-  '.mpv3-topbar .mpv3-back-btn:hover{background:var(--dsw-alias-bg-layer-4,rgba(255,255,255,.14));border-color:var(--dsw-alias-border-l3,rgba(255,255,255,.24))}',
-  '.mpv3-topbar .mpv3-back-btn:active{transform:translateY(1px)}',
-  '.mpv3-topbar .mpv3-back-btn svg{display:block}',
   '.mpv3-head-bar{display:flex;align-items:center;justify-content:space-between;gap:16px}',
   '.mpv3-head-bar > :first-child{flex:1;min-width:0}',
   '.mpv3-head-bar > .mpv3-more{flex:none;padding:0;justify-content:flex-end;align-items:center;gap:8px}',
