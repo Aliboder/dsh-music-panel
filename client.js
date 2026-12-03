@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "11044a95331c"
+    var CLIENT_BUILD = "3d0a468d7949"
 
     // ── src/client/app/runtime.js
     /**
@@ -212273,6 +212273,8 @@ window.__ModuleLoader__.load({
 
     function P3Row(props) {
       var track = props.track
+      // 在线歌单这类「整张集合」的页面可以把起播换成自己的取数逻辑（点哪首从哪首起，队列仍是整张）。
+      var playListNow = typeof props.playTrack === 'function' ? props.playTrack : p3PlayTrack
       var current = props.currentPath === track.path
       var selection = useStore(selectionStore)
       var selected = props.selected === true || (selection.paths || []).indexOf(track.path) >= 0
@@ -212294,7 +212296,7 @@ window.__ModuleLoader__.load({
           },
           onDoubleClick: function (event) {
             if (event.target.closest('button')) return
-            p3PlayTrack(props.list, track)
+            playListNow(props.list, track)
           },
           onContextMenu: function (event) {
             event.preventDefault()
@@ -212318,7 +212320,7 @@ window.__ModuleLoader__.load({
             onClick: function (event) {
               event.stopPropagation()
               if (current) player.toggle()
-              else p3PlayTrack(props.list, track)
+              else playListNow(props.list, track)
             },
           }, icon(current && props.playing ? 'pause' : 'play', 20)),
           selected ? h('span', { className: 'mpv3-row-check' }, icon('check', 13)) : null,
@@ -212506,6 +212508,7 @@ window.__ModuleLoader__.load({
                   selected: selectedSet[item.path] === true,
                   tabIndex: item.path === focusPath ? 0 : -1,
                   onRemove: props.onRemove,
+                  playTrack: props.playTrack,
                 }))
               }),
           footerHeight > 0
@@ -214415,7 +214418,7 @@ window.__ModuleLoader__.load({
       // Folia 的队列是「集合 + 懒加载页」；本插件播放器是固定数组，所以这里按 Folia 的页语义
       // 一次拿一大页（上游按自己的上限返回：网易云最多 1000、酷狗 100），按歌 id 去重，
       // 直到拿满歌单元数据里的总数或上游说没有了。不再依赖列表分页的 hasMore。
-      function playWholePlaylist(shuffle) {
+      function playWholePlaylist(shuffle, startTrack) {
         if (playAllBusy) return
         if (!collection || !collection.id) return
         var provider = props.route.source
@@ -214441,8 +214444,19 @@ window.__ModuleLoader__.load({
           if (songs.length === 0) songs = (props.online.playlistSongs || []).slice()
           var tracks = p3OnlineTrackList(songs)
           if (tracks.length === 0) return
-          if (shuffle) p3ShuffleAll(tracks)
-          else p3PlayAll(tracks)
+          if (shuffle) {
+            p3ShuffleAll(tracks)
+            return
+          }
+          // 从点中的那首开始；没指定就从第一首。
+          var at = 0
+          if (startTrack) {
+            var startKey = onlineSongKey(startTrack, props.route.source)
+            for (var index = 0; index < tracks.length; index += 1) {
+              if (onlineSongKey(tracks[index], props.route.source) === startKey) { at = index; break }
+            }
+          }
+          p3PlayList(tracks, at)
         }
         function pull() {
           rounds += 1
@@ -214488,6 +214502,8 @@ window.__ModuleLoader__.load({
         favoriteSet: props.favoriteSet,
         selectedSet: {},
         onRemove: canRemove ? removeTrack : undefined,
+        // 点任意一行：取整张歌单后从这首起播（和 Folia 的集合队列一致）。
+        playTrack: function (list, track) { playWholePlaylist(false, track) },
         hasMore: props.online.playlistHasMore === true,
         loadingMore: props.online.playlistLoadingMore === true,
         loadMoreError: props.online.playlistPageError || '',

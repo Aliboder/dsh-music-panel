@@ -812,6 +812,8 @@ function p3Initial(value) {
 
 function P3Row(props) {
   var track = props.track
+  // 在线歌单这类「整张集合」的页面可以把起播换成自己的取数逻辑（点哪首从哪首起，队列仍是整张）。
+  var playListNow = typeof props.playTrack === 'function' ? props.playTrack : p3PlayTrack
   var current = props.currentPath === track.path
   var selection = useStore(selectionStore)
   var selected = props.selected === true || (selection.paths || []).indexOf(track.path) >= 0
@@ -833,7 +835,7 @@ function P3Row(props) {
       },
       onDoubleClick: function (event) {
         if (event.target.closest('button')) return
-        p3PlayTrack(props.list, track)
+        playListNow(props.list, track)
       },
       onContextMenu: function (event) {
         event.preventDefault()
@@ -857,7 +859,7 @@ function P3Row(props) {
         onClick: function (event) {
           event.stopPropagation()
           if (current) player.toggle()
-          else p3PlayTrack(props.list, track)
+          else playListNow(props.list, track)
         },
       }, icon(current && props.playing ? 'pause' : 'play', 20)),
       selected ? h('span', { className: 'mpv3-row-check' }, icon('check', 13)) : null,
@@ -1045,6 +1047,7 @@ function P3List(props) {
               selected: selectedSet[item.path] === true,
               tabIndex: item.path === focusPath ? 0 : -1,
               onRemove: props.onRemove,
+              playTrack: props.playTrack,
             }))
           }),
       footerHeight > 0
