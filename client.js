@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.2"
-    var CLIENT_BUILD = "2c4261183cb1"
+    var CLIENT_BUILD = "e113ed1fa435"
 
     // ── src/client/app/runtime.js
     /**
@@ -200006,9 +200006,10 @@ window.__ModuleLoader__.load({
       // 推荐页（Folia 的推荐/电台页）：FM / 每日推荐 / 推荐歌单摆成卡片网格。
       '.mpv3-hcard-all .mpv3-card-cover{display:grid;place-items:center;color:var(--dsw-alias-label-tertiary,#8a8a93);background:transparent;border:1px dashed var(--dsw-alias-border-l2,rgba(255,255,255,.18));box-shadow:none}',
       '.mpv3-hcard-all .mpv3-card-title{color:var(--dsw-alias-label-secondary,#b4b4bb)}',
-      '.mpv3-head-bar{display:flex;align-items:center;justify-content:space-between;gap:16px}',
-      '.mpv3-head-bar > :first-child{flex:1;min-width:0}',
-      '.mpv3-head-bar > .mpv3-more{flex:none;padding:0;justify-content:flex-end;align-items:center;gap:8px}',
+      // 页头：标题与操作按钮紧挨着排（不再把按钮推到最右），两者同一行垂直居中。
+      '.mpv3-head-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}',
+      '.mpv3-head-bar > .mpv3-page-head{padding:0;min-height:0;flex:0 1 auto;min-width:0}',
+      '.mpv3-head-bar > .mpv3-more{flex:none;padding:0;margin:0;justify-content:flex-start;align-items:center;gap:8px}',
       '.mp-prefs-wrap{position:relative}',
       '.mp-prefs-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:29;width:320px;max-height:62vh;overflow:auto;padding:14px;border-radius:var(--dsw-radius-lg,14px);background:var(--dsw-alias-bg-layer-3,rgba(32,32,36,.98));border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));box-shadow:0 12px 32px rgba(0,0,0,.38)}',
       '.mp-prefs-item{margin-bottom:12px}',
