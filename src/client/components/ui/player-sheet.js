@@ -495,8 +495,8 @@ function PlayerSheetInner(props) {
   var panelWidthForLayout = viewportForWidth <= 560
     ? viewportForWidth - 32
     : viewportForWidth <= 760
-      ? Math.min(493, viewportForWidth - 220)
-      : Math.min(493, viewportForWidth - 260)
+      ? Math.min(448, viewportForWidth - 220)
+      : Math.min(448, viewportForWidth - 260)
   var panelContentWidth = Math.max(220, panelWidthForLayout - MP_PADDING * 2)
   // The panel-wide type scale: every page uses the same width-derived multiplier, not
   // only the song header. Clamped so a narrow popover does not collapse the copy.
@@ -2551,13 +2551,14 @@ function PlayerSheetInner(props) {
           ),
           prefs.playerChromeVisibilityMode === 'auto-hide'
             ? mpPanelRow(t('settings.playerChromeAutoHideSeconds'),
-                segmented(
-                  [1, 2, 3, 4, 5].map(function (seconds) {
+                h(KitSelect, {
+                  value: String(prefs.playerChromeAutoHideSeconds || 3),
+                  label: t('settings.playerChromeAutoHideSeconds'),
+                  options: [1, 2, 3, 4, 5].map(function (seconds) {
                     return { value: String(seconds), label: t('settings.playerChromeAutoHideSecondsValue', { n: String(seconds) }) }
                   }),
-                  String(prefs.playerChromeAutoHideSeconds || 3),
-                  function (value) { setPrefs({ playerChromeAutoHideSeconds: Number(value) || 3 }) },
-                ),
+                  onChange: function (value) { setPrefs({ playerChromeAutoHideSeconds: Number(value) || 3 }) },
+                }),
                 t('settings.playerChromeAutoHideSecondsDesc'),
               )
             : null,

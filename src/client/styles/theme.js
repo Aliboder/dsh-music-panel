@@ -321,7 +321,7 @@ var THEME_CSS = [
   // .mp-np is the dark fullscreen stage and sets a fixed light text colour for its own
   // layers. The console is a host-theme surface inside it; reset the inherited colour
   // here so SegmentedTabs' currentColor (and its hover fills) follow the host theme.
-  '.mp-console{color:var(--dsw-alias-label-primary);position:absolute;left:0;right:0;margin-inline:auto;width:min(493px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#232324) 95%,transparent);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent,0 30px 80px rgba(0,0,0,.55));backdrop-filter:blur(40px) saturate(1.3);overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
+  '.mp-console{color:var(--dsw-alias-label-primary);position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#232324) 95%,transparent);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent,0 30px 80px rgba(0,0,0,.55));backdrop-filter:blur(40px) saturate(1.3);overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
   '.mp-np.is-chrome-hidden .mp-console{opacity:0;transform:translateY(10px);pointer-events:none}',
   '.mp-console-panel{display:grid;grid-template-rows:0fr;min-height:0;flex:1 1 auto;overflow:hidden;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1)}',
   '.mp-console-panel-inner{display:flex;flex-direction:column;min-height:0}',
@@ -359,8 +359,8 @@ var THEME_CSS = [
   '.mp-console-panel{visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1),visibility 0s .28s}',
   '.mp-console.is-open .mp-console-panel{visibility:visible;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1)}',
   '@keyframes mp-page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}',
-  '@media (max-width:760px){.mp-console{width:min(493px,calc(100% - 220px))}}',
-  '@media (max-width:560px){.mp-console{width:min(493px,calc(100% - 32px))}}',
+  '@media (max-width:760px){.mp-console{width:min(448px,calc(100% - 220px))}}',
+  '@media (max-width:560px){.mp-console{width:min(448px,calc(100% - 32px))}}',
   '.mp-console-bar{position:relative;z-index:1;display:flex;flex:0 0 auto;flex-direction:column;width:100%;margin:0}',
   '.mp-console-bar-inner{display:flex;align-items:center;gap:14px;padding:10px 12px;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none}',
   '.mp-cap.is-embedded{position:static;left:auto;right:auto;bottom:auto;transform:none;width:calc(100% + 24px);margin:0 -12px -12px}',
