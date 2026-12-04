@@ -495,8 +495,8 @@ function PlayerSheetInner(props) {
   var panelWidthForLayout = viewportForWidth <= 560
     ? viewportForWidth - 32
     : viewportForWidth <= 760
-      ? Math.min(448, viewportForWidth - 220)
-      : Math.min(448, viewportForWidth - 260)
+      ? Math.min(493, viewportForWidth - 220)
+      : Math.min(493, viewportForWidth - 260)
   var panelContentWidth = Math.max(220, panelWidthForLayout - MP_PADDING * 2)
   // The panel-wide type scale: every page uses the same width-derived multiplier, not
   // only the song header. Clamped so a narrow popover does not collapse the copy.
@@ -830,14 +830,19 @@ function PlayerSheetInner(props) {
       setPrefs({ [key]: Object.assign({}, tuning, { render: Object.assign({}, current, patch) }) })
     }
     return mpCard('look-render', t('settings.renderQuality'), 'settings', h('div', null,
-      mpPanelRow(t('settings.renderScale'), segmented([
-        { value: 'global', label: t('settings.followGlobalShort') },
-        { value: '0.5', label: '0.5×' },
-        { value: '0.75', label: '0.75×' },
-        { value: '1', label: '1×' },
-        { value: '1.5', label: '1.5×' },
-        { value: '2', label: '2×' },
-      ], String(scale), function (value) { set({ [machi ? 'renderScale' : 'scale']: value === 'global' ? 'global' : Number(value) }) })),
+      mpPanelRow(t('settings.renderScale'), h(KitSelect, {
+        value: scale,
+        label: t('settings.renderScale'),
+        options: [
+          { value: 'global', label: t('settings.followGlobalShort') },
+          { value: '0.5', label: '0.5×' },
+          { value: '0.75', label: '0.75×' },
+          { value: '1', label: '1×' },
+          { value: '1.5', label: '1.5×' },
+          { value: '2', label: '2×' },
+        ],
+        onChange: function (value) { set({ [machi ? 'renderScale' : 'scale']: value === 'global' ? 'global' : Number(value) }) },
+      })),
       mpPanelRow(t('settings.antialiasMode'), segmented([
         { value: 'global', label: t('settings.followGlobalShort') },
         { value: 'on', label: t('settings.antialiasOn') },
