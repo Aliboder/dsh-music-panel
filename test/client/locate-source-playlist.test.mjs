@@ -26,6 +26,11 @@ test('locate prefers the source playlist and only falls back to Recent without o
   assert.match(shell, /p3SelectBrowseTab\(current\.onlineProvider \? 'recent' : 'songs'\)/, 'fallback only for tracks without a source playlist')
 })
 
+test('locate scrolls only the list viewport', () => {
+  assert.match(shell, /row\.closest\('\.mpv3-scroll'\)/, 'find the panel list scroller')
+  assert.match(shell, /scroller\.scrollTop = Math\.min\(max, Math\.max\(0, target\)\)/, 'scroll the list viewport instead of every ancestor')
+})
+
 test('locate from the full-screen player closes it before revealing the panel row', () => {
   const nowPlaying = shell.slice(shell.indexOf("h(NowPlaying"), shell.indexOf("h(OverlayRoot)"))
   assert.match(nowPlaying, /onLocate: function \(\) \{[\s\S]{0,160}setNpOpen\(false\)/, 'the player page closes first')

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.6"
-    var CLIENT_BUILD = "b4cc9daa99a9"
+    var CLIENT_BUILD = "1b022e34c84f"
 
     // ── src/client/app/runtime.js
     /**
@@ -216765,7 +216765,19 @@ window.__ModuleLoader__.load({
         if (rows[i].dataset && rows[i].dataset.path === path) { row = rows[i]; break }
       }
       if (row !== null) {
-        row.scrollIntoView({ block: 'center' })
+        // scrollIntoView also scrolls every ancestor, including the host page; that
+        // lifted the whole interface by a few pixels after locate. Scroll only the
+        // list viewport and leave the outer page untouched.
+        var scroller = typeof row.closest === 'function' ? row.closest('.mpv3-scroll') : null
+        if (scroller === null) {
+          row.scrollIntoView({ block: 'center' })
+        } else {
+          var box = scroller.getBoundingClientRect()
+          var rect = row.getBoundingClientRect()
+          var max = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
+          var target = scroller.scrollTop + (rect.top - box.top) - Math.max(0, (box.height - rect.height) / 2)
+          scroller.scrollTop = Math.min(max, Math.max(0, target))
+        }
         row.classList.add('is-located')
         window.setTimeout(function () { row.classList.remove('is-located') }, 1400)
         return
