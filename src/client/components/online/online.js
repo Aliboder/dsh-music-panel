@@ -83,6 +83,8 @@ var onlineStore = createStore({
 })
 
 var onlineSearchToken = 0
+var providersRetryTimer = null
+var providersRetryCount = 0
 var playlistLoadToken = 0
 var playlistCache = new Map()
 var playlistInflight = new Map()
@@ -893,6 +895,22 @@ async function loadProviders() {
     var body = await getJson(API + 'online/providers')
     var providers = body.providers || {}
     onlineStore.set({ providers: providers, providersPhase: 'ready' })
+    // Folia: a provider whose account is still being verified stays 'unknown'.
+    // Poll the fast status route until the background read has settled.
+    var waiting = Object.keys(providers).some(function (id) {
+      var row = providers[id]
+      return row && (row.status === 'unknown' || row.hydration === 'loading')
+    })
+    if (waiting && providersRetryCount < 6) {
+      providersRetryCount += 1
+      if (providersRetryTimer !== null) clearTimeout(providersRetryTimer)
+      providersRetryTimer = setTimeout(function () {
+        providersRetryTimer = null
+        void loadProviders()
+      }, 1500)
+    } else if (!waiting) {
+      providersRetryCount = 0
+    }
     // Folia hydrates the liked set together with the source list. Without this
     // the heart had no state to read and rendered empty even for a liked song.
     Object.keys(providers).forEach(function (provider) {

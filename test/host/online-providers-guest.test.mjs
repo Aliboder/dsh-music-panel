@@ -21,6 +21,16 @@ const summaries = {
   'legacy-kept': { loggedIn: true, nickname: '旧昵称' },
 }
 
+const accounts = {
+  'folia-live': {
+    user: { id: '7', nickname: '新昵称', avatarUrl: 'https://new/avatar' },
+    collections: [],
+    likedSongIds: [],
+    freshness: 'fresh',
+    savedAt: 1,
+  },
+}
+
 const routes = createOnlineRoutes({
   settings: { get: () => ({}), read: async () => ({ roots: [] }) },
   providerStore: {
@@ -29,7 +39,7 @@ const routes = createOnlineRoutes({
     session: async () => ({}),
     setSession: async () => {},
   },
-  accountStore: { summary: async () => ({}) },
+  accountStore: { summary: async () => accounts },
   accountReads: undefined,
   // 移植源核对账号：guest 的源里没有账号，live 的有。
   profileState: async (id) => (id === 'folia-live' ? { nickname: '新昵称', avatarUrl: 'https://new/avatar', accountId: '7' } : null),
@@ -53,16 +63,19 @@ async function providers() {
 
 const rows = await providers()
 
-// 1) 移植源自称登录、但源内没有账号 → 按匿名处理，旧昵称/头像不显示。
-assert.notEqual(rows['folia-guest'].loggedIn, true)
-assert.equal(rows['folia-guest'].status, 'anonymous')
+// 1) 有登录凭据但还没有账号快照 → 显示「正在确认」，不是未登录；
+//    旧会话里残留的昵称/头像不能当作这次已登录的资料。
+assert.equal(rows['folia-guest'].loggedIn, true)
+assert.equal(rows['folia-guest'].status, 'unknown')
+assert.equal(rows['folia-guest'].hydration, 'loading')
 assert.equal(rows['folia-guest'].nickname || '', '')
 assert.equal(rows['folia-guest'].avatarUrl || '', '')
 assert.equal(rows['folia-guest'].user, null)
 
-// 2) 移植源里真有账号 → 已登录，并用源内资料覆盖旧快照。
+// 2) 磁盘上有 kept account → 立即按已登录返回，不等待平台。
 assert.equal(rows['folia-live'].loggedIn, true)
 assert.equal(rows['folia-live'].status, 'authenticated')
+assert.equal(rows['folia-live'].hydration, 'ready')
 assert.equal(rows['folia-live'].nickname, '新昵称')
 assert.equal(rows['folia-live'].avatarUrl, 'https://new/avatar')
 

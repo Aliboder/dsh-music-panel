@@ -92,6 +92,7 @@ function P3TopBar(props) {
   var info = p3SourceInfo(source)
   var meta = p3PageMeta(route, props.library, online, prefs)
   var loggedIn = p3SourceLoggedIn(source)
+  var checking = p3SourceChecking(source)
   var avatarUrl = p3AccountPictureSrc(info.avatarUrl)
   var history = Array.isArray(prefs.searchHistory) ? prefs.searchHistory : []
   var sourceItems = p3SourceList().map(function (item) {
@@ -113,10 +114,14 @@ function P3TopBar(props) {
         { key: 'logout', label: t('p3.logout'), icon: 'logout', danger: true },
         { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
       ]
-    : [
-        { key: 'login', label: t('p3.login'), icon: 'user' },
-        { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
-      ]
+    : checking
+      ? [
+          { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
+        ]
+      : [
+          { key: 'login', label: t('p3.login'), icon: 'user' },
+          { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
+        ]
   var menuItems = source !== 'local'
     ? accountItems.concat([{ separator: true, key: 'account-sep' }], sourceItems)
     : sourceItems

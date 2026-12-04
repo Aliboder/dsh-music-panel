@@ -2007,6 +2007,7 @@ function playbackTab() {
 
     function card(provider) {
       var info = providers[provider] || {}
+      var checking = info.status === 'unknown' || info.hydration === 'loading'
       // Navidrome signs in with credentials, not a QR code, so it gets its own
       // body instead of the shared "scan to sign in" branch below.
       if (provider === 'navidrome') return navidromeCard(info, navForm, navOpen, setNavOpen)
@@ -2024,7 +2025,7 @@ function playbackTab() {
             h(
               'div',
               { className: 'mp-online-state' },
-              info.loggedIn === true ? t('online.loggedIn') : t('online.loggedOut'),
+              info.loggedIn === true ? t('online.loggedIn') : checking ? t('online.checking') : t('online.loggedOut'),
             ),
           ),
         ),
@@ -2054,19 +2055,25 @@ function playbackTab() {
                 },
               }),
             )
-          : h(
-              'div',
-              { className: 'mp-online-body is-out' },
-              h('span', { className: 'mp-online-hint-text' }, t('online.accountHint')),
-              h(Button, {
-                variant: 'primary',
-                icon: 'qr',
-                onClick: function () {
-                  pushLayer('login', { provider: provider })
-                },
-                children: t('online.login'),
-              }),
-            ),
+          : checking
+            ? h(
+                'div',
+                { className: 'mp-online-body is-out' },
+                h('span', { className: 'mp-online-hint-text' }, t('online.checkingHint')),
+              )
+            : h(
+                'div',
+                { className: 'mp-online-body is-out' },
+                h('span', { className: 'mp-online-hint-text' }, t('online.accountHint')),
+                h(Button, {
+                  variant: 'primary',
+                  icon: 'qr',
+                  onClick: function () {
+                    pushLayer('login', { provider: provider })
+                  },
+                  children: t('online.login'),
+                }),
+              ),
       )
     }
     return [

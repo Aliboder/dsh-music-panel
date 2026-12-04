@@ -2660,7 +2660,9 @@ export function createOnlineRoutes(deps) {
       if (pathname === '/online/providers' && method === 'GET') {
         // 酷狗的登录态在移植源里（桥自己加密存），过期由上游的读取判定；这里只读一次账号，
         // 让下面的头像/昵称补全有东西可用。
-        await refreshKugouAccount()
+        // Folia 的规则：先用磁盘里的账号快照回答，平台校验放到后台。
+        // 这里不能 await 网络，否则首屏会把「还不知道」显示成「未登录」。
+        void refreshKugouAccount()
         const summary = providerStore === undefined ? {} : await providerStore.summary()
         const accounts = accountStore === undefined ? {} : await accountStore.summary()
         // The registry also contains the local library (kind: 'local'). It is not an
@@ -2673,43 +2675,18 @@ export function createOnlineRoutes(deps) {
           if (!registeredIds.has(provider)) continue
           if (summary[provider] && summary[provider].loggedIn === true) {
             const account = accounts[provider]
+            // Folia: show the kept snapshot at once; fill what it has now and let the
+            // platform answer in the background. A missing name/avatar must not delay
+            // the status response or turn into a signed-out row.
             if (account?.user) {
               if (account.user.nickname) summary[provider].nickname = account.user.nickname
               if (account.user.avatarUrl) summary[provider].avatarUrl = account.user.avatarUrl
               if (account.user.id) summary[provider].accountId = account.user.id
             }
-            // Platform reads can be partial (QQ has only the session cookie, KuGou Lite's
-            // verify endpoint often returns no profile). Ask the provider for whatever the
-            // stored snapshot still misses instead of leaving the window without an avatar.
-            if (!summary[provider].avatarUrl || !summary[provider].nickname) {
-              const profile = await profileState(provider)
-              if (profile) {
-                if (profile.nickname && !summary[provider].nickname) summary[provider].nickname = profile.nickname
-                if (profile.avatarUrl && !summary[provider].avatarUrl) summary[provider].avatarUrl = profile.avatarUrl
-                if (profile.accountId && !summary[provider].accountId) summary[provider].accountId = profile.accountId
-              }
-            }
-            if (!summary[provider].avatarUrl && provider === 'kugouLite') {
-              // Both KuGou sources describe the same account; the full session can still
-              // report the avatar when the lite one answers with an empty profile.
-              const full = await profileState('kugou')
-              if (
-                full &&
-                full.avatarUrl &&
-                (full.accountId === '' ||
-                  summary[provider].accountId === '' ||
-                  full.accountId === summary[provider].accountId)
-              ) {
-                summary[provider].avatarUrl = full.avatarUrl
-                if (!summary[provider].nickname && full.nickname) summary[provider].nickname = full.nickname
-                if (!summary[provider].accountId && full.accountId) summary[provider].accountId = full.accountId
-              }
-            }
-            const vipInfo = await vipInfoState(provider)
-            summary[provider].vip = vipInfo.vip
-            summary[provider].vipExpiresAt = vipInfo.expiresAt
-            // Refresh in the background; this response carries the last snapshot.
             if (accountReads !== undefined) void accountReads.readIfStale(provider)
+            // Warm the profile/VIP caches for the next read; never wait for them here.
+            void profileState(provider)
+            void vipInfoState(provider)
           }
         }
         // Sources registered outside the legacy provider store (Bodian today) are
@@ -2723,10 +2700,8 @@ export function createOnlineRoutes(deps) {
           const account = accounts[source.id] ?? null
           const row = summary[source.id] ?? null
           const storedSignedIn = summary[source.id]?.loggedIn === true
-          // 移植源（Folia）的登录态在它自己的存储里。迁移前写进 sessions.json 的条目还在，
-          // 直接信它会把「早已失效的登录」显示成已登录；所以对移植源以它自己的账号为准。
-          const liveProfile = source.folia === true && storedSignedIn ? await profileState(source.id) : null
-          const signedIn = source.folia === true ? storedSignedIn && liveProfile !== null : storedSignedIn
+          // Folia: what was kept on disk is shown at once; the platform is asked in the
+          // background. `unknown`/`loading` means "still finding out", not "signed out".
           const storedUser =
             account?.user && (account.user.id || account.user.nickname || account.user.avatarUrl)
               ? account.user
@@ -2737,12 +2712,22 @@ export function createOnlineRoutes(deps) {
             row && (row.accountId || row.nickname || row.avatarUrl)
               ? { id: String(row.accountId || ''), nickname: row.nickname || '', avatarUrl: row.avatarUrl || '' }
               : null
+          // A Folia source's kept account lives in accounts.json; its old sessions row must
+          // not be mistaken for a kept account (that was the stale "signed in" bug).
+          const user = source.folia === true ? storedUser : (storedUser ?? rowUser)
+          // Kept account present: show authenticated immediately (freshness may be stale).
+          // Credentials present but no kept user yet: 'unknown' while the platform is asked.
+          const checking = storedSignedIn && user === null
+          const status = storedSignedIn ? (checking ? 'unknown' : 'authenticated') : 'anonymous'
+          const hydration = checking ? 'loading' : 'ready'
+          if (storedSignedIn && accountReads !== undefined) void accountReads.readIfStale(source.id)
           merged[source.id] = {
             ...(summary[source.id] ?? {}),
             // 登录态本身也以这里算出来的为准：移植源没登录时，旧快照的 loggedIn 不能让界面以为已登录；
             // 同时把旧快照里的昵称/头像/会员信息一并清掉。
-            loggedIn: signedIn,
-            ...(source.folia === true && !signedIn ? { nickname: '', avatarUrl: '', accountId: '', vip: false, vipExpiresAt: '' } : {}),
+            loggedIn: storedSignedIn,
+            ...(checking ? { nickname: '', avatarUrl: '', accountId: '', vip: false, vipExpiresAt: '' } : {}),
+            ...(source.folia === true && !storedSignedIn ? { nickname: '', avatarUrl: '', accountId: '', vip: false, vipExpiresAt: '' } : {}),
             displayName: source.displayName,
             kind: source.kind,
             capabilities: source.capabilities,
@@ -2756,17 +2741,13 @@ export function createOnlineRoutes(deps) {
               ? Boolean(summary[source.id] && summary[source.id].server)
               : true,
             requiresAccount: source.requiresAccount,
-            status: signedIn ? (account?.freshness === 'error' ? 'error' : 'authenticated') : 'anonymous',
-            user: source.folia === true
-              ? (signedIn
-                ? { id: String(liveProfile?.accountId ?? ''), nickname: liveProfile?.nickname ?? '', avatarUrl: liveProfile?.avatarUrl ?? '' }
-                : null)
-              : (storedUser ?? rowUser),
+            status: status,
+            user: storedSignedIn ? user : null,
             collections: Array.isArray(account?.collections) ? account.collections : [],
-            freshness: account?.freshness ?? 'stale',
+            freshness: checking ? 'refreshing' : (account?.freshness ?? 'stale'),
             lastUpdatedAt: Number(account?.savedAt) || 0,
             error: account?.error ?? undefined,
-            hydration: 'ready',
+            hydration: hydration,
           }
         }
         for (const [id, entry] of Object.entries(summary)) {

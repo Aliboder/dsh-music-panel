@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.5"
-    var CLIENT_BUILD = "b6d40fa8252f"
+    var CLIENT_BUILD = "239eb639cc72"
 
     // ── src/client/app/runtime.js
     /**
@@ -7341,6 +7341,8 @@ window.__ModuleLoader__.load({
         'online.loggedCount': '已登录 {n} / {total}',
         'online.groupAccounts': '平台账号',
         'online.accountHint': '登录后可播放高音质与更多曲目',
+        'online.checking': '正在确认',
+        'online.checkingHint': '正在恢复上次的登录状态，请稍候。',
         'online.loggedIn': '已登录',
         'online.platforms': '平台',
         'online.externalOnly': '该平台暂不支持在应用内登录；请使用平台自己的播放器。',
@@ -8053,6 +8055,8 @@ window.__ModuleLoader__.load({
         'online.loggedCount': '{n} of {total} signed in',
         'online.groupAccounts': 'Platform accounts',
         'online.accountHint': 'Sign in for higher quality and more tracks',
+        'online.checking': 'Checking',
+        'online.checkingHint': 'Restoring the last sign-in, please wait.',
         'online.loggedIn': 'Signed in',
         'online.platforms': 'Platforms',
         'online.externalOnly': 'This platform cannot sign in inside the app; use its own player.',
@@ -9937,6 +9941,9 @@ window.__ModuleLoader__.load({
         'p3.sourceSettings': '来源设置',
         'p3.statusLocal': '本地',
         'p3.statusLoading': '加载中',
+        'p3.statusChecking': '正在确认',
+        'p3.accountRestoring': '正在恢复账号',
+        'p3.accountRestoringHint': '正在从本机恢复上次的登录状态，请稍候。',
         'p3.statusOffline': '未登录',
         'p3.statusOnline': '已登录',
         'p3.statusUnconfigured': '未配置',
@@ -11312,6 +11319,9 @@ window.__ModuleLoader__.load({
         'p3.sourceSettings': 'Source settings',
         'p3.statusLocal': 'Local',
         'p3.statusLoading': 'Loading',
+        'p3.statusChecking': 'Checking',
+        'p3.accountRestoring': 'Restoring account',
+        'p3.accountRestoringHint': 'Restoring the last sign-in from this device, please wait.',
         'p3.statusOffline': 'Signed out',
         'p3.statusOnline': 'Signed in',
         'p3.statusUnconfigured': 'Not configured',
@@ -197117,6 +197127,8 @@ window.__ModuleLoader__.load({
     })
 
     var onlineSearchToken = 0
+    var providersRetryTimer = null
+    var providersRetryCount = 0
     var playlistLoadToken = 0
     var playlistCache = new Map()
     var playlistInflight = new Map()
@@ -197927,6 +197939,22 @@ window.__ModuleLoader__.load({
         var body = await getJson(API + 'online/providers')
         var providers = body.providers || {}
         onlineStore.set({ providers: providers, providersPhase: 'ready' })
+        // Folia: a provider whose account is still being verified stays 'unknown'.
+        // Poll the fast status route until the background read has settled.
+        var waiting = Object.keys(providers).some(function (id) {
+          var row = providers[id]
+          return row && (row.status === 'unknown' || row.hydration === 'loading')
+        })
+        if (waiting && providersRetryCount < 6) {
+          providersRetryCount += 1
+          if (providersRetryTimer !== null) clearTimeout(providersRetryTimer)
+          providersRetryTimer = setTimeout(function () {
+            providersRetryTimer = null
+            void loadProviders()
+          }, 1500)
+        } else if (!waiting) {
+          providersRetryCount = 0
+        }
         // Folia hydrates the liked set together with the source list. Without this
         // the heart had no state to read and rendered empty even for a liked song.
         Object.keys(providers).forEach(function (provider) {
@@ -208358,6 +208386,7 @@ window.__ModuleLoader__.load({
 
         function card(provider) {
           var info = providers[provider] || {}
+          var checking = info.status === 'unknown' || info.hydration === 'loading'
           // Navidrome signs in with credentials, not a QR code, so it gets its own
           // body instead of the shared "scan to sign in" branch below.
           if (provider === 'navidrome') return navidromeCard(info, navForm, navOpen, setNavOpen)
@@ -208375,7 +208404,7 @@ window.__ModuleLoader__.load({
                 h(
                   'div',
                   { className: 'mp-online-state' },
-                  info.loggedIn === true ? t('online.loggedIn') : t('online.loggedOut'),
+                  info.loggedIn === true ? t('online.loggedIn') : checking ? t('online.checking') : t('online.loggedOut'),
                 ),
               ),
             ),
@@ -208405,19 +208434,25 @@ window.__ModuleLoader__.load({
                     },
                   }),
                 )
-              : h(
-                  'div',
-                  { className: 'mp-online-body is-out' },
-                  h('span', { className: 'mp-online-hint-text' }, t('online.accountHint')),
-                  h(Button, {
-                    variant: 'primary',
-                    icon: 'qr',
-                    onClick: function () {
-                      pushLayer('login', { provider: provider })
-                    },
-                    children: t('online.login'),
-                  }),
-                ),
+              : checking
+                ? h(
+                    'div',
+                    { className: 'mp-online-body is-out' },
+                    h('span', { className: 'mp-online-hint-text' }, t('online.checkingHint')),
+                  )
+                : h(
+                    'div',
+                    { className: 'mp-online-body is-out' },
+                    h('span', { className: 'mp-online-hint-text' }, t('online.accountHint')),
+                    h(Button, {
+                      variant: 'primary',
+                      icon: 'qr',
+                      onClick: function () {
+                        pushLayer('login', { provider: provider })
+                      },
+                      children: t('online.login'),
+                    }),
+                  ),
           )
         }
         return [
@@ -211798,6 +211833,14 @@ window.__ModuleLoader__.load({
       return source === 'local' ? t('page.tabLocal') : sourceLabelOf(source)
     }
 
+    function p3SourceChecking(source) {
+      if (source === 'local') return false
+      var info = p3SourceInfo(source)
+      var phase = onlineStore.get().providersPhase || 'idle'
+      if (info === null || info.id === source && info.status === undefined) return phase !== 'ready'
+      return info.status === 'unknown' || info.hydration === 'loading'
+    }
+
     function p3SourceLoggedIn(source) {
       if (source === 'local') return true
       var info = p3SourceInfo(source)
@@ -211822,6 +211865,7 @@ window.__ModuleLoader__.load({
       if (source === 'local') return t('p3.statusLocal')
       var info = p3SourceInfo(source)
       if (info.configured === false) return t('p3.statusUnconfigured')
+      if (p3SourceChecking(source)) return t('p3.statusChecking')
       if (info.loggedIn === true) return t('p3.statusOnline')
       return t('p3.statusOffline')
     }
@@ -213749,6 +213793,13 @@ window.__ModuleLoader__.load({
 
     function p3FailureEmpty(options) {
       var source = options.source
+      if (source !== 'local' && p3SourceChecking(source)) {
+        return h(P3Empty, {
+          icon: 'user',
+          title: t('p3.accountRestoring'),
+          hint: t('p3.accountRestoringHint'),
+        })
+      }
       if (source !== 'local' && !p3SourceLoggedIn(source)) {
         return h(P3Empty, {
           icon: 'user',
@@ -213803,6 +213854,11 @@ window.__ModuleLoader__.load({
       if (source !== 'local' && items.length === 0 && props.online.playlistsPhase === 'error' && p3SourceLoggedIn(source)) {
         return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
           p3FailureEmpty({ source: source, error: props.online.error, retry: function () { void loadMyPlaylists(source) } }),
+        )
+      }
+      if (source !== 'local' && p3SourceChecking(source) && items.length === 0) {
+        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+          h(P3Skeleton, { count: 6 }),
         )
       }
       if (source !== 'local' && !p3SourceLoggedIn(source) && items.length === 0) {
@@ -215787,6 +215843,7 @@ window.__ModuleLoader__.load({
       var info = p3SourceInfo(source)
       var meta = p3PageMeta(route, props.library, online, prefs)
       var loggedIn = p3SourceLoggedIn(source)
+      var checking = p3SourceChecking(source)
       var avatarUrl = p3AccountPictureSrc(info.avatarUrl)
       var history = Array.isArray(prefs.searchHistory) ? prefs.searchHistory : []
       var sourceItems = p3SourceList().map(function (item) {
@@ -215808,10 +215865,14 @@ window.__ModuleLoader__.load({
             { key: 'logout', label: t('p3.logout'), icon: 'logout', danger: true },
             { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
           ]
-        : [
-            { key: 'login', label: t('p3.login'), icon: 'user' },
-            { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
-          ]
+        : checking
+          ? [
+              { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
+            ]
+          : [
+              { key: 'login', label: t('p3.login'), icon: 'user' },
+              { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
+            ]
       var menuItems = source !== 'local'
         ? accountItems.concat([{ separator: true, key: 'account-sep' }], sourceItems)
         : sourceItems

@@ -33,9 +33,16 @@ for (const raw of ['hint: state.error', 'hint: props.online.error', 'hint: props
   assert.equal(pages.includes(raw), false, 'raw error must go through p3FailureEmpty: ' + raw)
 }
 
-// ── Host 侧：移植源的登录态以源内账号为准 ──────────────────────────────
-assert.match(routes, /source\.folia === true && storedSignedIn \? await profileState\(source\.id\) : null/)
-assert.match(routes, /source\.folia === true \? storedSignedIn && liveProfile !== null : storedSignedIn/)
+// ── Host 侧：Folia 的 kept account + unknown/loading 语义 ──────────────
+assert.match(routes, /const checking = storedSignedIn && user === null/)
+assert.match(routes, /const status = storedSignedIn \? \(checking \? 'unknown' : 'authenticated'\) : 'anonymous'/)
+assert.match(routes, /status: status,/)
+assert.match(routes, /hydration: hydration/)
+assert.match(routes, /void refreshKugouAccount\(\)/, 'KuGou refresh must not block the status response')
+
+// ── Client 侧：正在恢复账号不等于未登录 ─────────────────────────────────
+assert.match(core, /function p3SourceChecking\(source\)/)
+assert.match(pages, /p3SourceChecking\(source\)/)
 
 // ── i18n：中英两份都要有 ───────────────────────────────────────────────
 for (const key of ['p3.loginRequired', 'p3.loginRequiredHint', 'p3.failureHint']) {

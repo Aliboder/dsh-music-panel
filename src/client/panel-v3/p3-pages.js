@@ -400,6 +400,13 @@ function p3LoginAction(source) {
 
 function p3FailureEmpty(options) {
   var source = options.source
+  if (source !== 'local' && p3SourceChecking(source)) {
+    return h(P3Empty, {
+      icon: 'user',
+      title: t('p3.accountRestoring'),
+      hint: t('p3.accountRestoringHint'),
+    })
+  }
   if (source !== 'local' && !p3SourceLoggedIn(source)) {
     return h(P3Empty, {
       icon: 'user',
@@ -454,6 +461,11 @@ function P3PlaylistsPage(props) {
   if (source !== 'local' && items.length === 0 && props.online.playlistsPhase === 'error' && p3SourceLoggedIn(source)) {
     return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
       p3FailureEmpty({ source: source, error: props.online.error, retry: function () { void loadMyPlaylists(source) } }),
+    )
+  }
+  if (source !== 'local' && p3SourceChecking(source) && items.length === 0) {
+    return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+      h(P3Skeleton, { count: 6 }),
     )
   }
   if (source !== 'local' && !p3SourceLoggedIn(source) && items.length === 0) {

@@ -74,6 +74,14 @@ function p3SourceLabel(source) {
   return source === 'local' ? t('page.tabLocal') : sourceLabelOf(source)
 }
 
+function p3SourceChecking(source) {
+  if (source === 'local') return false
+  var info = p3SourceInfo(source)
+  var phase = onlineStore.get().providersPhase || 'idle'
+  if (info === null || info.id === source && info.status === undefined) return phase !== 'ready'
+  return info.status === 'unknown' || info.hydration === 'loading'
+}
+
 function p3SourceLoggedIn(source) {
   if (source === 'local') return true
   var info = p3SourceInfo(source)
@@ -98,6 +106,7 @@ function p3SourceStatus(source) {
   if (source === 'local') return t('p3.statusLocal')
   var info = p3SourceInfo(source)
   if (info.configured === false) return t('p3.statusUnconfigured')
+  if (p3SourceChecking(source)) return t('p3.statusChecking')
   if (info.loggedIn === true) return t('p3.statusOnline')
   return t('p3.statusOffline')
 }
