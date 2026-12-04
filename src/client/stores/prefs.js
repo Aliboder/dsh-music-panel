@@ -347,8 +347,6 @@ var PREF_DEFAULTS = {
    * ask the other lyric sources for a matched word-by-word one. On by default there too.
    */
   autoUseBestLyric: true,
-  /** Every Folia lyric style's font multiplier (设置 · 歌词 · 字号, and the ≋ quick control). */
-  lyricsFontScale: 1,
   /**
    * Folia 的 `subtitleFontScale`：译文（以及样式里的下一句字幕）字号倍率，默认 1，
    * 上下限 0.85–1.4 与上游的 handleSetSubtitleFontScale / 滑杆一致。歌词字号由
@@ -555,7 +553,7 @@ function readPrefs() {
   // inputs are multipliers, so the old px-based keys have no reader. The relative
   // translation size is gone too — one text-size control, translation at Folia's 90%.
   // Drop them once instead of leaving stored values that look like they still do something.
-  var deadLyricKeys = ['lyricSize', 'lyricGap', 'lyricBlur', 'lyricAlign', 'npLayoutV2', 'lyricAutoWordSegmentation', 'translationScale']
+  var deadLyricKeys = ['lyricSize', 'lyricGap', 'lyricBlur', 'lyricAlign', 'npLayoutV2', 'lyricAutoWordSegmentation', 'translationScale', 'lyricsFontScale']
   var dropped = false
   deadLyricKeys.forEach(function (key) {
     if (Object.prototype.hasOwnProperty.call(merged, key)) {
@@ -953,8 +951,6 @@ function readPrefs() {
       antialias: antialias === 'on' || antialias === 'off' ? antialias : 'global',
     }
   })
-  var fontScale = Number(merged.lyricsFontScale)
-  if (!isFinite(fontScale) || fontScale < 0.5 || fontScale > 2) merged.lyricsFontScale = PREF_DEFAULTS.lyricsFontScale
   var subtitleFontScale = Number(merged.subtitleFontScale)
   if (!isFinite(subtitleFontScale) || subtitleFontScale < 0.85 || subtitleFontScale > 1.4) {
     merged.subtitleFontScale = PREF_DEFAULTS.subtitleFontScale

@@ -371,9 +371,7 @@ function FoliaStyleStage(props) {
     ? prefs.lyricIntensity
     : 'normal'
   var styledTheme = Object.assign({}, theme, { animationIntensity: intensity })
-  var lyricsFontScale = Number(prefs.lyricsFontScale)
-  if (!isFinite(lyricsFontScale) || lyricsFontScale <= 0) lyricsFontScale = 1
-  // Folia 的 subtitleFontScale：译文字号倍率（0.85–1.4），与歌词字号分开。
+  // Folia 的 subtitleFontScale：译文字号倍率（0.85–1.4）。主歌词字号完全由各样式自己的 tuning 决定。
   var subtitleFontScale = Number(prefs.subtitleFontScale)
   if (!isFinite(subtitleFontScale)) subtitleFontScale = 1
   subtitleFontScale = Math.min(1.4, Math.max(0.85, subtitleFontScale))
@@ -447,7 +445,6 @@ function FoliaStyleStage(props) {
     // returns the given mode as-is), so the mode itself has to carry the translation switch.
     subtitleContentMode: showTranslation ? 'translation' : 'none',
     showSubtitleTranslation: showTranslation,
-    lyricsFontScale: lyricsFontScale,
     // Folia scales translation (and the upcoming line) with this, independently of the lyric size.
     subtitleFontScale: subtitleFontScale,
     subtitleOverlayBackground: subtitleOverlayBackground,

@@ -1084,7 +1084,6 @@ function SettingsSheet(props) {
     // 莫奈 and 静止 paint their own translation row instead of Folia's shared subtitle
     // overlay, so the subtitle-background switch cannot do anything there.
     var subtitleBackgroundApplies = lyricStyleId !== 'monet' && lyricStyleId !== 'still'
-    var fontScale = Math.round((Number(prefs.lyricsFontScale) || 1) * 100)
     var localPriority = prefs.lyricLocalPriority === 'online' ? 'online' : 'local'
     var preferredSource = String(prefs.lyricPreferredSource || 'qq')
     var globalOffset = currentLyricGlobalOffset()
@@ -1239,22 +1238,7 @@ function SettingsSheet(props) {
           },
         }),
       ),
-      h(
-        SetRow,
-        { key: 'font-scale', label: t('settings.lyricFontScale'), desc: t('settings.lyricFontScaleDesc') },
-        h('input', {
-          type: 'range',
-          className: 'mp-range',
-          min: 70,
-          max: 150,
-          step: 5,
-          value: fontScale,
-          onChange: function (event) {
-            patchPrefs({ lyricsFontScale: Number(event.target.value) / 100 })
-          },
-        }),
-        h('span', { className: 'mp-set-val' }, fontScale + '%'),
-      ),
+
       h(
         SetRow,
         { key: 'composer-lyrics', label: t('settings.composerLyrics') },

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.5"
-    var CLIENT_BUILD = "8359ebde30ab"
+    var CLIENT_BUILD = "e86d3af5d1d6"
 
     // ── src/client/app/runtime.js
     /**
@@ -7308,8 +7308,6 @@ window.__ModuleLoader__.load({
         'settings.subtitleOverlayBackground': '字幕背景',
         'settings.subtitleOverlayBackgroundDesc': '为底部歌词加柔和背景。',
         'settings.subtitleOverlayBackgroundUnsupported': '莫奈样式自绘译文，不受此开关影响。',
-        'settings.lyricFontScale': '歌词字号',
-        'settings.lyricFontScaleDesc': '歌词字号倍率。',
         'page.translationScale': '翻译字体缩放',
         'settings.translationScaleDesc': '译文相对歌词字号的比例。',
         'stats.rangeWeek': '最近一周',
@@ -8022,8 +8020,6 @@ window.__ModuleLoader__.load({
         'settings.subtitleOverlayBackground': 'Subtitle background',
         'settings.subtitleOverlayBackgroundDesc': 'Soft background behind the bottom lyric.',
         'settings.subtitleOverlayBackgroundUnsupported': 'Monet draws its own translation row; the switch does nothing here.',
-        'settings.lyricFontScale': 'Lyric size',
-        'settings.lyricFontScaleDesc': 'Lyric font scale.',
         'page.translationScale': 'Translation scale',
         'settings.translationScaleDesc': 'Translation size relative to the lyric.',
         'stats.rangeWeek': 'Last week',
@@ -34659,12 +34655,10 @@ window.__ModuleLoader__.load({
         currentLineIndex = lines.length === 0 ? -1 : mapped
       }
       var seed = typeof props.seed === 'string' && props.seed !== '' ? props.seed : 'pendolo'
-      // The style host used to hardcode these, so 字号 / 翻译开关 did nothing while 时计 was the
+      // The style host used to hardcode these, so 翻译开关 did nothing while 时计 was the
       // style on screen. Read them the same way folia-styles.js does; the translation keeps its own
-      // Folia multiplier (subtitleFontScale, 0.85–1.4).
+      // Folia multiplier (subtitleFontScale, 0.85–1.4). Main lyric size is the style's own tuning.
       var prefs = props.prefs || {}
-      var lyricsFontScale = Number(prefs.lyricsFontScale)
-      if (!isFinite(lyricsFontScale) || lyricsFontScale <= 0) lyricsFontScale = 1
       var subtitleFontScale = Number(prefs.subtitleFontScale)
       if (!isFinite(subtitleFontScale)) subtitleFontScale = 1
       subtitleFontScale = Math.min(1.4, Math.max(0.85, subtitleFontScale))
@@ -34683,7 +34677,6 @@ window.__ModuleLoader__.load({
         showText: true,
         subtitleContentMode: showTranslation ? 'translation' : 'none',
         showSubtitleTranslation: showTranslation,
-        lyricsFontScale: lyricsFontScale,
         subtitleFontScale: subtitleFontScale,
         subtitleOverlayBackground: prefs.subtitleOverlayBackground !== false,
         hideTranslationSubtitle: !showTranslation,
@@ -174461,9 +174454,7 @@ window.__ModuleLoader__.load({
         ? prefs.lyricIntensity
         : 'normal'
       var styledTheme = Object.assign({}, theme, { animationIntensity: intensity })
-      var lyricsFontScale = Number(prefs.lyricsFontScale)
-      if (!isFinite(lyricsFontScale) || lyricsFontScale <= 0) lyricsFontScale = 1
-      // Folia 的 subtitleFontScale：译文字号倍率（0.85–1.4），与歌词字号分开。
+      // Folia 的 subtitleFontScale：译文字号倍率（0.85–1.4）。主歌词字号完全由各样式自己的 tuning 决定。
       var subtitleFontScale = Number(prefs.subtitleFontScale)
       if (!isFinite(subtitleFontScale)) subtitleFontScale = 1
       subtitleFontScale = Math.min(1.4, Math.max(0.85, subtitleFontScale))
@@ -174537,7 +174528,6 @@ window.__ModuleLoader__.load({
         // returns the given mode as-is), so the mode itself has to carry the translation switch.
         subtitleContentMode: showTranslation ? 'translation' : 'none',
         showSubtitleTranslation: showTranslation,
-        lyricsFontScale: lyricsFontScale,
         // Folia scales translation (and the upcoming line) with this, independently of the lyric size.
         subtitleFontScale: subtitleFontScale,
         subtitleOverlayBackground: subtitleOverlayBackground,
@@ -185531,8 +185521,6 @@ window.__ModuleLoader__.load({
        * ask the other lyric sources for a matched word-by-word one. On by default there too.
        */
       autoUseBestLyric: true,
-      /** Every Folia lyric style's font multiplier (设置 · 歌词 · 字号, and the ≋ quick control). */
-      lyricsFontScale: 1,
       /**
        * Folia 的 `subtitleFontScale`：译文（以及样式里的下一句字幕）字号倍率，默认 1，
        * 上下限 0.85–1.4 与上游的 handleSetSubtitleFontScale / 滑杆一致。歌词字号由
@@ -185739,7 +185727,7 @@ window.__ModuleLoader__.load({
       // inputs are multipliers, so the old px-based keys have no reader. The relative
       // translation size is gone too — one text-size control, translation at Folia's 90%.
       // Drop them once instead of leaving stored values that look like they still do something.
-      var deadLyricKeys = ['lyricSize', 'lyricGap', 'lyricBlur', 'lyricAlign', 'npLayoutV2', 'lyricAutoWordSegmentation', 'translationScale']
+      var deadLyricKeys = ['lyricSize', 'lyricGap', 'lyricBlur', 'lyricAlign', 'npLayoutV2', 'lyricAutoWordSegmentation', 'translationScale', 'lyricsFontScale']
       var dropped = false
       deadLyricKeys.forEach(function (key) {
         if (Object.prototype.hasOwnProperty.call(merged, key)) {
@@ -186137,8 +186125,6 @@ window.__ModuleLoader__.load({
           antialias: antialias === 'on' || antialias === 'off' ? antialias : 'global',
         }
       })
-      var fontScale = Number(merged.lyricsFontScale)
-      if (!isFinite(fontScale) || fontScale < 0.5 || fontScale > 2) merged.lyricsFontScale = PREF_DEFAULTS.lyricsFontScale
       var subtitleFontScale = Number(merged.subtitleFontScale)
       if (!isFinite(subtitleFontScale) || subtitleFontScale < 0.85 || subtitleFontScale > 1.4) {
         merged.subtitleFontScale = PREF_DEFAULTS.subtitleFontScale
@@ -204785,7 +204771,6 @@ window.__ModuleLoader__.load({
 
       function resetDefaults() {
         setPrefs({
-          lyricsFontScale: 1,
           waveEnabled: true,
           showTranslation: true,
           lyricLocalPriority: 'local',
@@ -204851,10 +204836,9 @@ window.__ModuleLoader__.load({
       }
 
       function previewCard() {
-        // The preview is a schematic of the player page: it shows the size multiplier the
-        // settings drive, not the styles' own per-line layout. Translations keep Folia's 90%.
-        var fontScale = Math.min(2, Math.max(0.5, Number(prefs.lyricsFontScale) || 1))
-        var size = 16 * fontScale
+        // The preview is a schematic of the player page: its size is fixed; each Folia style
+        // owns its real font-size tuning. Translations keep Folia's 90%.
+        var size = 16
         var activeSize = Math.max(13, Math.round(size * 1.05))
         var sideSize = Math.max(12, Math.round(size * 0.86))
         var transSize = Math.max(11, Math.round(size * 0.86 * 0.9))
@@ -204998,18 +204982,7 @@ window.__ModuleLoader__.load({
               'div',
               { className: 'mp-npe-section is-type' },
               sectionHead(t('editor.type')),
-              rangeRow(
-                t('settings.lyricFontScale'),
-                Math.round((Number(prefs.lyricsFontScale) || 1) * 100),
-                70,
-                150,
-                5,
-                '%',
-                function (value) {
-                  setPrefs({ lyricsFontScale: value / 100 })
-                },
-                t('settings.lyricFontScaleDesc'),
-              ),
+
               rangeRow(t('editor.paneGap'), Number(prefs.npPaneGap) || 60, 12, 96, 4, ' px', function (value) {
                 setPrefs({ npPaneGap: value })
               }, t('editor.paneGapHint')),
@@ -207529,7 +207502,6 @@ window.__ModuleLoader__.load({
         // 莫奈 and 静止 paint their own translation row instead of Folia's shared subtitle
         // overlay, so the subtitle-background switch cannot do anything there.
         var subtitleBackgroundApplies = lyricStyleId !== 'monet' && lyricStyleId !== 'still'
-        var fontScale = Math.round((Number(prefs.lyricsFontScale) || 1) * 100)
         var localPriority = prefs.lyricLocalPriority === 'online' ? 'online' : 'local'
         var preferredSource = String(prefs.lyricPreferredSource || 'qq')
         var globalOffset = currentLyricGlobalOffset()
@@ -207684,22 +207656,7 @@ window.__ModuleLoader__.load({
               },
             }),
           ),
-          h(
-            SetRow,
-            { key: 'font-scale', label: t('settings.lyricFontScale'), desc: t('settings.lyricFontScaleDesc') },
-            h('input', {
-              type: 'range',
-              className: 'mp-range',
-              min: 70,
-              max: 150,
-              step: 5,
-              value: fontScale,
-              onChange: function (event) {
-                patchPrefs({ lyricsFontScale: Number(event.target.value) / 100 })
-              },
-            }),
-            h('span', { className: 'mp-set-val' }, fontScale + '%'),
-          ),
+
           h(
             SetRow,
             { key: 'composer-lyrics', label: t('settings.composerLyrics') },

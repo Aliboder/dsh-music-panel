@@ -32,7 +32,6 @@ function NpEditor(props) {
 
   function resetDefaults() {
     setPrefs({
-      lyricsFontScale: 1,
       waveEnabled: true,
       showTranslation: true,
       lyricLocalPriority: 'local',
@@ -98,10 +97,9 @@ function NpEditor(props) {
   }
 
   function previewCard() {
-    // The preview is a schematic of the player page: it shows the size multiplier the
-    // settings drive, not the styles' own per-line layout. Translations keep Folia's 90%.
-    var fontScale = Math.min(2, Math.max(0.5, Number(prefs.lyricsFontScale) || 1))
-    var size = 16 * fontScale
+    // The preview is a schematic of the player page: its size is fixed; each Folia style
+    // owns its real font-size tuning. Translations keep Folia's 90%.
+    var size = 16
     var activeSize = Math.max(13, Math.round(size * 1.05))
     var sideSize = Math.max(12, Math.round(size * 0.86))
     var transSize = Math.max(11, Math.round(size * 0.86 * 0.9))
@@ -245,18 +243,7 @@ function NpEditor(props) {
           'div',
           { className: 'mp-npe-section is-type' },
           sectionHead(t('editor.type')),
-          rangeRow(
-            t('settings.lyricFontScale'),
-            Math.round((Number(prefs.lyricsFontScale) || 1) * 100),
-            70,
-            150,
-            5,
-            '%',
-            function (value) {
-              setPrefs({ lyricsFontScale: value / 100 })
-            },
-            t('settings.lyricFontScaleDesc'),
-          ),
+
           rangeRow(t('editor.paneGap'), Number(prefs.npPaneGap) || 60, 12, 96, 4, ' px', function (value) {
             setPrefs({ npPaneGap: value })
           }, t('editor.paneGapHint')),
