@@ -1602,12 +1602,8 @@ function PlayerSheetInner(props) {
   function cardQueuePane() {
     var queue = Array.isArray(snap.queue) ? snap.queue : []
     var current = Number(snap.index)
-    var currentTrack = queue[current] || null
     // The queue's own order is the play order (a shuffle rewrites the queue itself).
     var order = queue.map(function (_, index) { return index })
-    // Give the queue a stable body height. Measuring a 100%-height page makes its
-    // scrollHeight depend on the animated card body, which grows a few pixels per frame.
-    var queueHeight = Math.max(240, clampCardBodyHeight(Number.MAX_SAFE_INTEGER, viewportH, cardBottom))
     function move(index, target) {
       if (!Number.isInteger(index) || index < 0 || index >= queue.length) return
       var indices = queue.map(function (_, at) { return at })
@@ -1621,7 +1617,7 @@ function PlayerSheetInner(props) {
     }
     return h(
       'div',
-      { key: 'queue-pane', className: 'mp-queue-pane', style: { height: String(queueHeight) + 'px' } },
+      { key: 'queue-pane', className: 'mp-queue-pane' },
       h(
         'div',
         { className: 'mpv3-queue-head' },
@@ -1694,40 +1690,7 @@ function PlayerSheetInner(props) {
               )
             }),
           ),
-      h('div', { className: 'mpv3-queue-foot' },
-        h('div', { className: 'mpv3-queue-transport' },
-          h(IconButton, {
-            icon: 'prev',
-            size: 16,
-            title: t('page.prev'),
-            disabled: queue.length === 0,
-            onClick: function () { player.prev() },
-          }),
-          h(IconButton, {
-            icon: snap.playing ? 'pause' : 'play',
-            size: 16,
-            title: snap.playing ? t('page.pause') : t('page.play'),
-            className: 'mpv3-queue-play',
-            disabled: queue.length === 0,
-            onClick: function () { player.toggle() },
-          }),
-          h(IconButton, {
-            icon: 'next',
-            size: 16,
-            title: t('page.next'),
-            disabled: queue.length === 0,
-            onClick: function () { player.next() },
-          }),
-        ),
-        h(P3QueueSeek, { fallbackDuration: currentTrack && currentTrack.durationSec ? currentTrack.durationSec : 0 }),
-        h(VolumeControl, {
-          value: snap.volume,
-          muted: snap.muted,
-          showValue: true,
-          onChange: function (next) { player.setVolume(next) },
-          onMutedChange: function (next) { player.setMuted(next) },
-        }),
-      ),
+
     )
   }
   /** Folia classic's own tuning controls (settings are DSH rows; values are Folia's). */

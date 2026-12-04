@@ -921,10 +921,7 @@ var THEME_CSS = [
   '.mp-root-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',
   '.mp-set-card-body > .mp-root-row:first-child{border-top:0}',
   '.mp-sheet-cards .mp-set-card:first-child{margin-top:0}',
-  '.mp-queue-pane{display:flex;flex-direction:column;min-height:0}',
-  '.mp-queue-pane .mpv3-queue-head,.mp-queue-pane .mpv3-queue-foot{flex:none}',
-  '.mp-queue-pane .mpv3-queue-list{flex:1 1 auto;min-height:0}',
-  '.mp-queue-pane .mpv3-queue-empty{flex:1 1 auto}',
+
   '.mp-sheet-card-head{min-height:40px;padding:0 12px}',
   '.mp-sheet-card-head .mp-set-card-title{font-size:14px;line-height:20px;font-weight:650}',
   '.mp-sheet-card .mp-set-row{flex-wrap:nowrap;gap:10px 14px}',

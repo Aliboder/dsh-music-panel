@@ -41,14 +41,13 @@ test('five tabs, one subject each', () => {
 test('队列 page: Folia row, move and remove actions', () => {
   assert.match(queue, /mpv3-queue-row/, 'the queue renders the playback queue rows')
   assert.match(queue, /mpv3-queue-list/, 'the queue scrolls long lists')
-  assert.match(queue, /queueHeight/, 'the queue uses a stable measured height')
-  assert.match(queue, /height: String\(queueHeight\)/, 'the queue body height is explicit, not 100%')
   assert.match(queue, /mpv3-queue-name/, 'the queue uses the playback queue title style')
   assert.match(queue, /player\.reorderQueue/, 'move next/end uses the player order')
   assert.match(queue, /player\.removeQueueAt/, 'remove uses the player queue')
-  for (const token of ['mpv3-queue-foot', 'P3QueueSeek', 'VolumeControl', 'cyclePlayMode', 'page.locateCurrent']) {
+  for (const token of ['cyclePlayMode', 'page.locateCurrent']) {
     assert.ok(queue.includes(token), 'the queue tab carries ' + token)
   }
+  assert.doesNotMatch(queue, /mpv3-queue-foot|P3QueueSeek|VolumeControl/, 'the transport footer stays out of the queue tab')
 })
 
 test('歌词 page: source, timeline, match/file, word split and style', () => {

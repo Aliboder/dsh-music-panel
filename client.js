@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.5"
-    var CLIENT_BUILD = "d8a77a8e5302"
+    var CLIENT_BUILD = "e2ff02c63f4f"
 
     // ── src/client/app/runtime.js
     /**
@@ -200068,10 +200068,7 @@ window.__ModuleLoader__.load({
       '.mp-root-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',
       '.mp-set-card-body > .mp-root-row:first-child{border-top:0}',
       '.mp-sheet-cards .mp-set-card:first-child{margin-top:0}',
-      '.mp-queue-pane{display:flex;flex-direction:column;min-height:0}',
-      '.mp-queue-pane .mpv3-queue-head,.mp-queue-pane .mpv3-queue-foot{flex:none}',
-      '.mp-queue-pane .mpv3-queue-list{flex:1 1 auto;min-height:0}',
-      '.mp-queue-pane .mpv3-queue-empty{flex:1 1 auto}',
+
       '.mp-sheet-card-head{min-height:40px;padding:0 12px}',
       '.mp-sheet-card-head .mp-set-card-title{font-size:14px;line-height:20px;font-weight:650}',
       '.mp-sheet-card .mp-set-row{flex-wrap:nowrap;gap:10px 14px}',
@@ -218760,12 +218757,8 @@ window.__ModuleLoader__.load({
       function cardQueuePane() {
         var queue = Array.isArray(snap.queue) ? snap.queue : []
         var current = Number(snap.index)
-        var currentTrack = queue[current] || null
         // The queue's own order is the play order (a shuffle rewrites the queue itself).
         var order = queue.map(function (_, index) { return index })
-        // Give the queue a stable body height. Measuring a 100%-height page makes its
-        // scrollHeight depend on the animated card body, which grows a few pixels per frame.
-        var queueHeight = Math.max(240, clampCardBodyHeight(Number.MAX_SAFE_INTEGER, viewportH, cardBottom))
         function move(index, target) {
           if (!Number.isInteger(index) || index < 0 || index >= queue.length) return
           var indices = queue.map(function (_, at) { return at })
@@ -218779,7 +218772,7 @@ window.__ModuleLoader__.load({
         }
         return h(
           'div',
-          { key: 'queue-pane', className: 'mp-queue-pane', style: { height: String(queueHeight) + 'px' } },
+          { key: 'queue-pane', className: 'mp-queue-pane' },
           h(
             'div',
             { className: 'mpv3-queue-head' },
@@ -218852,40 +218845,7 @@ window.__ModuleLoader__.load({
                   )
                 }),
               ),
-          h('div', { className: 'mpv3-queue-foot' },
-            h('div', { className: 'mpv3-queue-transport' },
-              h(IconButton, {
-                icon: 'prev',
-                size: 16,
-                title: t('page.prev'),
-                disabled: queue.length === 0,
-                onClick: function () { player.prev() },
-              }),
-              h(IconButton, {
-                icon: snap.playing ? 'pause' : 'play',
-                size: 16,
-                title: snap.playing ? t('page.pause') : t('page.play'),
-                className: 'mpv3-queue-play',
-                disabled: queue.length === 0,
-                onClick: function () { player.toggle() },
-              }),
-              h(IconButton, {
-                icon: 'next',
-                size: 16,
-                title: t('page.next'),
-                disabled: queue.length === 0,
-                onClick: function () { player.next() },
-              }),
-            ),
-            h(P3QueueSeek, { fallbackDuration: currentTrack && currentTrack.durationSec ? currentTrack.durationSec : 0 }),
-            h(VolumeControl, {
-              value: snap.volume,
-              muted: snap.muted,
-              showValue: true,
-              onChange: function (next) { player.setVolume(next) },
-              onMutedChange: function (next) { player.setMuted(next) },
-            }),
-          ),
+
         )
       }
       /** Folia classic's own tuning controls (settings are DSH rows; values are Folia's). */
