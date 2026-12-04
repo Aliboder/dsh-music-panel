@@ -1605,6 +1605,9 @@ function PlayerSheetInner(props) {
     var currentTrack = queue[current] || null
     // The queue's own order is the play order (a shuffle rewrites the queue itself).
     var order = queue.map(function (_, index) { return index })
+    // Give the queue a stable body height. Measuring a 100%-height page makes its
+    // scrollHeight depend on the animated card body, which grows a few pixels per frame.
+    var queueHeight = Math.max(240, clampCardBodyHeight(Number.MAX_SAFE_INTEGER, viewportH, cardBottom))
     function move(index, target) {
       if (!Number.isInteger(index) || index < 0 || index >= queue.length) return
       var indices = queue.map(function (_, at) { return at })
@@ -1618,7 +1621,7 @@ function PlayerSheetInner(props) {
     }
     return h(
       'div',
-      { key: 'queue-pane', className: 'mp-queue-pane' },
+      { key: 'queue-pane', className: 'mp-queue-pane', style: { height: String(queueHeight) + 'px' } },
       h(
         'div',
         { className: 'mpv3-queue-head' },
@@ -2666,7 +2669,7 @@ function PlayerSheetInner(props) {
           id: 'mp-card-panel-' + String(index),
           role: 'tabpanel',
           'aria-labelledby': 'mp-card-tab-' + String(index),
-          className: 'mp-card-page' + (index === 2 ? ' mp-card-page-queue' : ''),
+          className: 'mp-card-page',
           style: { animation: 'mp-page-in ' + MP_DUR_MOVE + 's cubic-bezier(.22,1,.36,1) backwards' },
         },
         bodies[index],

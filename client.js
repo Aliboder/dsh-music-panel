@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.5"
-    var CLIENT_BUILD = "a09f552d07ac"
+    var CLIENT_BUILD = "d8a77a8e5302"
 
     // ── src/client/app/runtime.js
     /**
@@ -200068,11 +200068,10 @@ window.__ModuleLoader__.load({
       '.mp-root-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',
       '.mp-set-card-body > .mp-root-row:first-child{border-top:0}',
       '.mp-sheet-cards .mp-set-card:first-child{margin-top:0}',
-      '.mp-card-page-queue{height:100%;min-height:0;display:flex;flex-direction:column}',
-      '.mp-card-page-queue .mp-queue-pane{flex:1 1 auto;min-height:0;height:100%;display:flex;flex-direction:column}',
-      '.mp-card-page-queue .mpv3-queue-head,.mp-card-page-queue .mpv3-queue-foot{flex:none}',
-      '.mp-card-page-queue .mpv3-queue-list{flex:1 1 auto;min-height:0}',
-      '.mp-card-page-queue .mpv3-queue-empty{flex:1 1 auto}',
+      '.mp-queue-pane{display:flex;flex-direction:column;min-height:0}',
+      '.mp-queue-pane .mpv3-queue-head,.mp-queue-pane .mpv3-queue-foot{flex:none}',
+      '.mp-queue-pane .mpv3-queue-list{flex:1 1 auto;min-height:0}',
+      '.mp-queue-pane .mpv3-queue-empty{flex:1 1 auto}',
       '.mp-sheet-card-head{min-height:40px;padding:0 12px}',
       '.mp-sheet-card-head .mp-set-card-title{font-size:14px;line-height:20px;font-weight:650}',
       '.mp-sheet-card .mp-set-row{flex-wrap:nowrap;gap:10px 14px}',
@@ -218764,6 +218763,9 @@ window.__ModuleLoader__.load({
         var currentTrack = queue[current] || null
         // The queue's own order is the play order (a shuffle rewrites the queue itself).
         var order = queue.map(function (_, index) { return index })
+        // Give the queue a stable body height. Measuring a 100%-height page makes its
+        // scrollHeight depend on the animated card body, which grows a few pixels per frame.
+        var queueHeight = Math.max(240, clampCardBodyHeight(Number.MAX_SAFE_INTEGER, viewportH, cardBottom))
         function move(index, target) {
           if (!Number.isInteger(index) || index < 0 || index >= queue.length) return
           var indices = queue.map(function (_, at) { return at })
@@ -218777,7 +218779,7 @@ window.__ModuleLoader__.load({
         }
         return h(
           'div',
-          { key: 'queue-pane', className: 'mp-queue-pane' },
+          { key: 'queue-pane', className: 'mp-queue-pane', style: { height: String(queueHeight) + 'px' } },
           h(
             'div',
             { className: 'mpv3-queue-head' },
@@ -219825,7 +219827,7 @@ window.__ModuleLoader__.load({
               id: 'mp-card-panel-' + String(index),
               role: 'tabpanel',
               'aria-labelledby': 'mp-card-tab-' + String(index),
-              className: 'mp-card-page' + (index === 2 ? ' mp-card-page-queue' : ''),
+              className: 'mp-card-page',
               style: { animation: 'mp-page-in ' + MP_DUR_MOVE + 's cubic-bezier(.22,1,.36,1) backwards' },
             },
             bodies[index],
