@@ -53,7 +53,8 @@ test('队列 page: Folia row, move and remove actions', () => {
   }
   assert.match(sheet, /mp-card-page-queue/, 'the queue page is a flex page')
   assert.match(sheet, /mp-card-body-wrap' \+ \(index === 2 \? ' is-queue'/, 'the body switches to the queue flex layout')
-  assert.match(sheet, /function P3QueueScrollHint\(/, 'the floating pointer is a stable component')
+  assert.match(sheet, /function P3QueueScrollHint\(/, 'the pointer is a stable component')
+  assert.match(queue, /mpv3-grow[\s\S]{0,500}P3QueueScrollHint/, 'the pointer sits in the queue header')
   assert.match(sheet, /list\.scrollTo\(\{ top: Math\.max\(0, target\), behavior: 'smooth' \}\)/, 'clicking the pointer scrolls the list')
   assert.match(sheet, /direction === 'up' \? 'chevronUp' : 'chevronDown'/, 'the hint has only up/down directions')
   assert.doesNotMatch(sheet, /chevronLeft/, 'no sideways arrow state remains')

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.6"
-    var CLIENT_BUILD = "b85f56cd7774"
+    var CLIENT_BUILD = "5fbebb520181"
 
     // ── src/client/app/runtime.js
     /**
@@ -200054,6 +200054,7 @@ window.__ModuleLoader__.load({
       '.mp-root-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',
       '.mp-set-card-body > .mp-root-row:first-child{border-top:0}',
       '.mp-queue-pane{display:flex;flex-direction:column;min-height:0}',
+      '.mp-queue-scroll-slot{display:inline-block;width:24px;height:24px;flex:none}',
       '.mp-card-body-wrap.is-queue{height:auto!important;flex:1 1 auto;min-height:0}',
       '.mp-card-body-wrap.is-queue .mp-card-scroll{overflow:hidden!important}',
       '.mp-card-page-queue{height:100%;min-height:0;display:flex;flex-direction:column}',
@@ -200064,9 +200065,6 @@ window.__ModuleLoader__.load({
       '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-track{background:color-mix(in srgb,var(--dsw-alias-label-primary,#f4f4f5) 5%,transparent);border-radius:999px}',
       '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-thumb{background:var(--dsw-alias-border-l3,rgba(255,255,255,.2));border:2px solid transparent;border-radius:999px;background-clip:padding-box}',
       '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-thumb:hover{background:var(--dsw-alias-border-l2,rgba(255,255,255,.32));background-clip:padding-box}',
-      '.mp-queue-locate-hint{position:absolute;right:20px;bottom:12px;z-index:6;width:22px;height:32px;display:grid;place-items:center;padding:0;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.14));border-radius:999px;corner-shape:round;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#17171a) 82%,transparent);color:var(--dsw-alias-state-business-primary,#7aaaff);box-shadow:var(--dsw-elevation-soft,0 4px 14px rgba(0,0,0,.25));cursor:pointer;transition:background .15s ease,color .15s ease,box-shadow .15s ease}',
-      '@media (hover:hover){.mp-queue-locate-hint:hover{background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f4f4f5);box-shadow:0 6px 18px rgba(0,0,0,.32)}}',
-      '.mp-queue-locate-hint:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#4176E6));outline-offset:2px}',
       '.mp-sheet-cards .mp-set-card:first-child{margin-top:0}',
 
       '.mp-sheet-card-head{min-height:40px;padding:0 12px}',
@@ -217423,13 +217421,13 @@ window.__ModuleLoader__.load({
           if (frameRef.current !== 0) window.cancelAnimationFrame(frameRef.current)
         }
       }, [props.currentPath, props.currentIndex, props.queueLength, props.listRef])
-      if (direction === null) return null
+      if (direction === null) return h('span', { className: 'mp-queue-scroll-slot', 'aria-hidden': 'true' })
       var glyph = direction === 'up' ? 'chevronUp' : 'chevronDown'
-      return h('button', {
-        type: 'button',
-        className: 'mp-queue-locate-hint',
+      return h(IconButton, {
+        icon: glyph,
+        size: 15,
+        className: 'mp-queue-scroll-btn',
         title: t('page.locateCurrent'),
-        'aria-label': t('page.locateCurrent'),
         onClick: function (event) {
           event.stopPropagation()
           var list = props.listRef && props.listRef.current
@@ -217442,7 +217440,7 @@ window.__ModuleLoader__.load({
           if (typeof list.scrollTo === 'function') list.scrollTo({ top: Math.max(0, target), behavior: 'smooth' })
           else list.scrollTop = Math.max(0, target)
         },
-      }, icon(glyph, 14))
+      })
     }
 
     var MP_EASE_OUT = [0.22, 1, 0.36, 1]
@@ -219057,6 +219055,14 @@ window.__ModuleLoader__.load({
             h('span', null, String(queue.length) + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
             h('span', { className: 'mpv3-grow' }),
             queue.length > 0
+              ? h(P3QueueScrollHint, {
+                  listRef: queueListRef,
+                  currentPath: queue[current] && queue[current].path ? String(queue[current].path) : '',
+                  currentIndex: current,
+                  queueLength: queue.length,
+                })
+              : null,
+            queue.length > 0
               ? h(IconButton, {
                   icon: 'trash',
                   size: 15,
@@ -219125,12 +219131,6 @@ window.__ModuleLoader__.load({
                   )
                 }),
                 ),
-                h(P3QueueScrollHint, {
-                  listRef: queueListRef,
-                  currentPath: queue[current] && queue[current].path ? String(queue[current].path) : '',
-                  currentIndex: current,
-                  queueLength: queue.length,
-                }),
               ),
 
         )

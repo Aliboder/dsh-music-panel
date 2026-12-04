@@ -57,13 +57,13 @@ function P3QueueScrollHint(props) {
       if (frameRef.current !== 0) window.cancelAnimationFrame(frameRef.current)
     }
   }, [props.currentPath, props.currentIndex, props.queueLength, props.listRef])
-  if (direction === null) return null
+  if (direction === null) return h('span', { className: 'mp-queue-scroll-slot', 'aria-hidden': 'true' })
   var glyph = direction === 'up' ? 'chevronUp' : 'chevronDown'
-  return h('button', {
-    type: 'button',
-    className: 'mp-queue-locate-hint',
+  return h(IconButton, {
+    icon: glyph,
+    size: 15,
+    className: 'mp-queue-scroll-btn',
     title: t('page.locateCurrent'),
-    'aria-label': t('page.locateCurrent'),
     onClick: function (event) {
       event.stopPropagation()
       var list = props.listRef && props.listRef.current
@@ -76,7 +76,7 @@ function P3QueueScrollHint(props) {
       if (typeof list.scrollTo === 'function') list.scrollTo({ top: Math.max(0, target), behavior: 'smooth' })
       else list.scrollTop = Math.max(0, target)
     },
-  }, icon(glyph, 14))
+  })
 }
 
 var MP_EASE_OUT = [0.22, 1, 0.36, 1]
@@ -1691,6 +1691,14 @@ function PlayerSheetInner(props) {
         h('span', null, String(queue.length) + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
         h('span', { className: 'mpv3-grow' }),
         queue.length > 0
+          ? h(P3QueueScrollHint, {
+              listRef: queueListRef,
+              currentPath: queue[current] && queue[current].path ? String(queue[current].path) : '',
+              currentIndex: current,
+              queueLength: queue.length,
+            })
+          : null,
+        queue.length > 0
           ? h(IconButton, {
               icon: 'trash',
               size: 15,
@@ -1759,12 +1767,6 @@ function PlayerSheetInner(props) {
               )
             }),
             ),
-            h(P3QueueScrollHint, {
-              listRef: queueListRef,
-              currentPath: queue[current] && queue[current].path ? String(queue[current].path) : '',
-              currentIndex: current,
-              queueLength: queue.length,
-            }),
           ),
 
     )

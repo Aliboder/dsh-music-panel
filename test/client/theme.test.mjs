@@ -266,7 +266,6 @@ assert.match(theme, /\.mp-sheet-tab\.is-on\{[^']*state-business-primary/, 'the a
 assert.match(theme, /\.mp-set-card\{[^']*--dsw-radius-xl/, 'settings cards use the R20 card radius')
 assert.match(theme, /\.mp-set-card\{[^']*settings-card-stroke/, 'settings cards use the settings-card material')
 assert.match(theme, /\.mp-queue-pane \.mpv3-queue-list::-webkit-scrollbar\{width:8px/, 'the queue exposes a draggable scrollbar')
-assert.match(theme, /\.mp-queue-locate-hint\{position:absolute[^']*bottom:12px/, 'the queue pointer floats at a fixed bottom position')
 assert.match(theme, /\.mp-card-body-wrap\.is-queue\{height:auto!important/, 'the queue body flexes instead of using a fixed body height')
 assert.match(theme, /\.mp-card-page-queue\{height:100%/, 'the queue page fills the fixed body')
 
