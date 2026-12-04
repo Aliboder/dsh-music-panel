@@ -130,8 +130,10 @@ function MusicSideIcon() {
         var width = extras !== null ? extras.getBoundingClientRect().width : 0
         // 优先保证名字：控件右侧只留 10px，且给图标 + 名字至少留 96px。
         var reserve = Math.ceil(width) + 18
+        // 右侧固定按钮槽：宿主给 row 留了 38px（padding-right）。
+        var pinSlot = 38
         var rowWidth = state.row.getBoundingClientRect().width
-        var fits = width > 0 && rowWidth >= reserve + 96
+        var fits = width > 0 && rowWidth >= pinSlot + reserve + 96
         // 只在一个「已量到宽度」的前提下才隐藏；量不到（布局尚未完成/宿主换行）时先保持可见，
         // 避免一次零宽度测量把控件永久藏掉。
         if (extras !== null) extras.style.visibility = showSideExtras && width > 0 && !fits ? 'hidden' : ''

@@ -1376,7 +1376,9 @@ var THEME_CSS = [
   '.mp-cbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
   '.mp-side-row{position:relative;min-width:0}',
   '.mp-side-icon{position:static;display:grid;place-items:center;width:16px;height:16px}',
-  '.mp-side-extras{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
+  // 宿主在行尾给「固定 / 取消固定」按钮留了 38px（row padding-right），控件组也停在它左侧，
+  // 否则悬停时固定按钮会盖住音量键。
+  '.mp-side-extras{position:absolute;right:38px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
   '.mp-side-extras.is-always{opacity:1;pointer-events:auto}',
   '.mp-side-row:focus-within .mp-side-extras{opacity:1;pointer-events:auto}',
   '@media (hover: hover){.mp-side-row:hover .mp-side-extras{opacity:1;pointer-events:auto}}',

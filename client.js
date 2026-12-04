@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.5"
-    var CLIENT_BUILD = "5c711e2cdfc8"
+    var CLIENT_BUILD = "f8f2ad3f768e"
     var BOOT_STARTED_AT = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : 0
 
     // ── src/client/app/runtime.js
@@ -200488,7 +200488,9 @@ window.__ModuleLoader__.load({
       '.mp-cbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.mp-side-row{position:relative;min-width:0}',
       '.mp-side-icon{position:static;display:grid;place-items:center;width:16px;height:16px}',
-      '.mp-side-extras{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
+      // 宿主在行尾给「固定 / 取消固定」按钮留了 38px（row padding-right），控件组也停在它左侧，
+      // 否则悬停时固定按钮会盖住音量键。
+      '.mp-side-extras{position:absolute;right:38px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
       '.mp-side-extras.is-always{opacity:1;pointer-events:auto}',
       '.mp-side-row:focus-within .mp-side-extras{opacity:1;pointer-events:auto}',
       '@media (hover: hover){.mp-side-row:hover .mp-side-extras{opacity:1;pointer-events:auto}}',
@@ -222762,8 +222764,10 @@ window.__ModuleLoader__.load({
             var width = extras !== null ? extras.getBoundingClientRect().width : 0
             // 优先保证名字：控件右侧只留 10px，且给图标 + 名字至少留 96px。
             var reserve = Math.ceil(width) + 18
+            // 右侧固定按钮槽：宿主给 row 留了 38px（padding-right）。
+            var pinSlot = 38
             var rowWidth = state.row.getBoundingClientRect().width
-            var fits = width > 0 && rowWidth >= reserve + 96
+            var fits = width > 0 && rowWidth >= pinSlot + reserve + 96
             // 只在一个「已量到宽度」的前提下才隐藏；量不到（布局尚未完成/宿主换行）时先保持可见，
             // 避免一次零宽度测量把控件永久藏掉。
             if (extras !== null) extras.style.visibility = showSideExtras && width > 0 && !fits ? 'hidden' : ''
