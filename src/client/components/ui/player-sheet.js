@@ -226,7 +226,11 @@ function PlayerSheetInner(props) {
   // a server name is a hint inside its source row instead of a tab label.
   var isOnlineTrack = track !== null && Boolean(track.onlineProvider)
   var isNavidromeTrack = isOnlineTrack && track.onlineProvider === 'navidrome'
-  var TABS = ['sheet.song', 'sheet.lyrics', 'sheet.queue', 'sheet.audio', 'sheet.look']
+  // Dock order: queue first, then the song/cover page. The page index stays tied to
+  // `bodies` (0 song/cover, 1 lyrics, 2 queue, 3 audio, 4 look), so the tab order and
+  // the page number must be mapped separately.
+  var TABS = ['sheet.queue', 'sheet.song', 'sheet.lyrics', 'sheet.audio', 'sheet.look']
+  var TAB_PAGES = [2, 0, 1, 3, 4]
   var isCover = index === 0
 
   useEffect(
@@ -2650,12 +2654,13 @@ function PlayerSheetInner(props) {
     'div',
     { className: 'mp-card-tabs', style: { marginTop: String(MP_DOCK_GAP) + 'px', flex: '0 0 auto' } },
     h(KitSegmentedTabs, {
-      items: TABS.map(function (key, tabIndex) {
+      items: TABS.map(function (key, position) {
+        var page = TAB_PAGES[position]
         return {
-          value: String(tabIndex),
+          value: String(page),
           label: t(key),
-          id: 'mp-card-tab-' + String(tabIndex),
-          panelId: 'mp-card-panel-' + String(tabIndex),
+          id: 'mp-card-tab-' + String(page),
+          panelId: 'mp-card-panel-' + String(page),
         }
       }),
       value: String(index),

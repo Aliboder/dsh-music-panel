@@ -30,9 +30,10 @@ const tuning = paneSource('lyricTuningBlocks')
 test('five tabs, one subject each', () => {
   assert.match(
     sheet,
-    /var TABS = \['sheet\.song', 'sheet\.lyrics', 'sheet\.queue', 'sheet\.audio', 'sheet\.look'\]/,
-    'the dock is 歌曲 / 歌词 / 队列 / 音频 / 外观',
+    /var TABS = \['sheet\.queue', 'sheet\.song', 'sheet\.lyrics', 'sheet\.audio', 'sheet\.look'\]/,
+    'the dock is 队列 / 歌曲 / 歌词 / 音频 / 外观',
   )
+  assert.match(sheet, /var TAB_PAGES = \[2, 0, 1, 3, 4\]/, 'the tab order maps back to the page indices')
   assert.match(sheet, /var bodies = \[null, cardLyricsPane\(\), cardQueuePane\(\), cardAudioPane\(\), cardLookPane\(\)\]/, 'the pages line up with the tabs')
   assert.match(sheet, /h\(KitSegmentedTabs, \{/, 'the dock is the official SegmentedTabs')
 })
