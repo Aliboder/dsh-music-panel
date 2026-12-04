@@ -91,17 +91,7 @@ function NowPlayingCapsule(props) {
             cyclePlayMode(snap)
           },
         }),
-        h(
-          'div',
-          { className: 'mp-pb-queue-wrap mp-cap-queue' },
-          // The panel queue is the only queue surface; the owner closes this page first.
-          h(IconButton, {
-            icon: 'playlist',
-            size: 20,
-            title: t('page.queue'),
-            onClick: props.onToggleQueue,
-          }),
-        ),
+
         h(IconButton, {
           icon: 'settings',
           size: 20,
