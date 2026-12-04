@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.6"
-    var CLIENT_BUILD = "422676881967"
+    var CLIENT_BUILD = "b4cc9daa99a9"
 
     // ── src/client/app/runtime.js
     /**
@@ -216999,7 +216999,13 @@ window.__ModuleLoader__.load({
           queueOpen: npQueueOpen,
           onToggleQueue: function () { setNpQueueOpen(!npQueueOpen) },
           onToggleFavorite: function (track) { likeStateOf(track, p3FavoriteSet(library.favorites)).onLike() },
-          onLocate: function () { p3LocateCurrent(snap) },
+          // Locating from inside the full-screen player must reveal the panel first;
+          // otherwise the row scrolls behind the still-open player page.
+          onLocate: function () {
+            setNpOpen(false)
+            setNpQueueOpen(false)
+            p3LocateCurrent(snap)
+          },
         }),
         h(OverlayRoot),
         h(P3PlaylistDialogHost),
@@ -218762,8 +218768,8 @@ window.__ModuleLoader__.load({
               size: 15,
               title: t('page.locateCurrent'),
               onClick: function () {
-                p3LocateCurrent(snap)
-                if (typeof onClose === 'function') onClose()
+                // Route through the player page so it closes and the panel row is revealed.
+                if (typeof props.onAction === 'function') props.onAction('locate')
               },
             }),
           ),

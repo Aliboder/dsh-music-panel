@@ -26,6 +26,12 @@ test('locate prefers the source playlist and only falls back to Recent without o
   assert.match(shell, /p3SelectBrowseTab\(current\.onlineProvider \? 'recent' : 'songs'\)/, 'fallback only for tracks without a source playlist')
 })
 
+test('locate from the full-screen player closes it before revealing the panel row', () => {
+  const nowPlaying = shell.slice(shell.indexOf("h(NowPlaying"), shell.indexOf("h(OverlayRoot)"))
+  assert.match(nowPlaying, /onLocate: function \(\) \{[\s\S]{0,160}setNpOpen\(false\)/, 'the player page closes first')
+  assert.match(nowPlaying, /setNpQueueOpen\(false\)/, 'the floating queue closes with it')
+})
+
 test('source playlist survives queue persist/restore', () => {
   assert.match(player, /if \(track\.sourcePlaylist && typeof track\.sourcePlaylist === 'object'\) snapshot\.sourcePlaylist = track\.sourcePlaylist/)
   assert.match(player, /sourcePlaylist: entry\.sourcePlaylist/, 'online queue entries restore it')

@@ -1241,7 +1241,13 @@ function P3Shell() {
       queueOpen: npQueueOpen,
       onToggleQueue: function () { setNpQueueOpen(!npQueueOpen) },
       onToggleFavorite: function (track) { likeStateOf(track, p3FavoriteSet(library.favorites)).onLike() },
-      onLocate: function () { p3LocateCurrent(snap) },
+      // Locating from inside the full-screen player must reveal the panel first;
+      // otherwise the row scrolls behind the still-open player page.
+      onLocate: function () {
+        setNpOpen(false)
+        setNpQueueOpen(false)
+        p3LocateCurrent(snap)
+      },
     }),
     h(OverlayRoot),
     h(P3PlaylistDialogHost),

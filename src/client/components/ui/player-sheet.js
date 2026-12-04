@@ -1650,8 +1650,8 @@ function PlayerSheetInner(props) {
           size: 15,
           title: t('page.locateCurrent'),
           onClick: function () {
-            p3LocateCurrent(snap)
-            if (typeof onClose === 'function') onClose()
+            // Route through the player page so it closes and the panel row is revealed.
+            if (typeof props.onAction === 'function') props.onAction('locate')
           },
         }),
       ),

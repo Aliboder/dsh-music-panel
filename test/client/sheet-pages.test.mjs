@@ -47,6 +47,7 @@ test('队列 page: Folia row, move and remove actions', () => {
   for (const token of ['cyclePlayMode', 'page.locateCurrent']) {
     assert.ok(queue.includes(token), 'the queue tab carries ' + token)
   }
+  assert.match(queue, /props\.onAction\('locate'\)/, 'the queue tab locate closes the player page through the shell')
   assert.doesNotMatch(queue, /mpv3-queue-foot|P3QueueSeek|VolumeControl/, 'the transport footer stays out of the queue tab')
 })
 
