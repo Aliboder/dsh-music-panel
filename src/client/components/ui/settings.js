@@ -513,6 +513,11 @@ function SettingsSheet(props) {
   var setNavOpen = navOpenPair[1]
   // Lyric page: the folded format order, and the two windows its rows open (Folia's
   // global offset and the lyric filter).
+  // Collapsible blocks inside a page (style grids, long lists). Keyed by block id,
+  // so the open state survives re-renders but starts collapsed on first open.
+  var disclosurePair = useState({})
+  var disclosures = disclosurePair[0]
+  var setDisclosures = disclosurePair[1]
   var lyricFormatOpenPair = useState(false)
   var lyricFormatOpen = lyricFormatOpenPair[0]
   var setLyricFormatOpen = lyricFormatOpenPair[1]
@@ -777,6 +782,8 @@ function SettingsSheet(props) {
   function appearanceTab() {
     var styleId = typeof mpStyleIdOf === 'function' ? mpStyleIdOf(prefs.lyricStyle) : prefs.lyricStyle
     var bgId = typeof mpLookId === 'function' ? mpLookId(MP_BG_MODES, prefs.bgMode) : prefs.bgMode
+    var styleLabel = typeof mpStyleLabelOf === 'function' ? mpStyleLabelOf(prefs.lyricStyle) : ''
+    var bgLabel = typeof mpLookLabel === 'function' ? mpLookLabel(MP_BG_MODES, prefs.bgMode) : ''
     var composerRows = [
       h(
         SetRow,
@@ -794,20 +801,14 @@ function SettingsSheet(props) {
       ),
     ]
     var lookRows = [
-      h(
-        'div',
-        { key: 'lyric-style', className: 'mp-set-block' },
-        h('div', { className: 'mp-set-block-label' }, t('sheet.lyricStyle')),
+      settingsDisclosure('lyric-style', t('sheet.lyricStyle'), styleLabel,
         h(LookChoiceGrid, {
           kind: 'lyricStyle',
           value: styleId,
           onPick: function (next) { patchPrefs({ lyricStyle: next, lyricStyleChosen: true }) },
         }),
       ),
-      h(
-        'div',
-        { key: 'bg-mode', className: 'mp-set-block' },
-        h('div', { className: 'mp-set-block-label' }, t('sheet.background')),
+      settingsDisclosure('bg-mode', t('sheet.background'), bgLabel,
         h(LookChoiceGrid, {
           kind: 'bgMode',
           value: bgId,
@@ -914,9 +915,9 @@ function SettingsSheet(props) {
     ]
     return [
       settingsPageHead('v2.appearance', t('settings.appearanceMeta')),
-      settingsGroup('look', 'settings.groupPlayerLook', lookRows, t('settings.appearancePlayerHint')),
       settingsGroup('composer', 'settings.groupComposer', composerRows, t('settings.composerGroupHint')),
       settingsGroup('performance', 'settings.performance', perfRows),
+      settingsGroup('look', 'settings.groupPlayerLook', lookRows, t('settings.appearancePlayerHint')),
     ]
   }
   /** The listener order of sidecar formats, normalized against the default list. */
@@ -967,6 +968,32 @@ function SettingsSheet(props) {
       { key: 'head', className: 'mp-set-page-head' },
       h('h2', null, t(titleKey)),
       meta ? h('span', { className: 'mp-set-page-meta' }, meta) : null,
+    )
+  }
+
+  /** A compact expandable block: summary stays visible, the heavy body folds away. */
+  function settingsDisclosure(key, label, summary, content) {
+    var open = disclosures[key] === true
+    return h(
+      'div',
+      { key: 'disclosure-' + key, className: 'mp-set-disclosure' + (open ? ' is-open' : '') },
+      h(
+        'button',
+        {
+          type: 'button',
+          className: 'mp-set-disclosure-head',
+          'aria-expanded': open ? 'true' : 'false',
+          onClick: function () {
+            var next = Object.assign({}, disclosures)
+            next[key] = !open
+            setDisclosures(next)
+          },
+        },
+        h('span', { className: 'mp-set-disclosure-title' }, label),
+        summary ? h('span', { className: 'mp-set-disclosure-summary' }, summary) : null,
+        h('span', { className: 'mp-set-disclosure-chevron', 'aria-hidden': 'true' }, icon(open ? 'chevronDown' : 'chevronRight', 14)),
+      ),
+      open ? h('div', { className: 'mp-set-disclosure-body' }, content) : null,
     )
   }
 
@@ -1253,7 +1280,7 @@ function SettingsSheet(props) {
     ]
 
     return [
-      settingsPageHead('v2.lyrics'),
+      settingsPageHead('v2.lyrics', (typeof mpStyleLabelOf === 'function' ? mpStyleLabelOf(prefs.lyricStyle) : '') + ' · ' + formatLyricOffset(globalOffset)),
       lyricGroup('source', sourceRows),
       lyricGroup('timing', timingRows),
       lyricGroup('format', formatRows),
@@ -1796,7 +1823,7 @@ function playbackTab() {
     ]
 
     return [
-      settingsPageHead('v2.playback'),
+      settingsPageHead('v2.playback', prefs.hifiEnabled ? t('settings.hifiMetaOn') : t('settings.hifiMetaOff')),
       settingsGroup('transition', 'settings.groupTransition', transitionRows, t('settings.transitionNote')),
       settingsGroup('sound', 'settings.groupSound', soundRows),
       h('div', { key: 'hifi' }, h(HifiSettingsView)),
@@ -2043,12 +2070,7 @@ function playbackTab() {
       )
     }
     return [
-      h(
-        'div',
-        { key: 'head', className: 'mp-online-head' },
-        h('h2', null, t('v2.online')),
-        h('span', { className: 'mp-online-count' }, t('online.loggedCount', { n: logged, total: ids.length })),
-      ),
+      settingsPageHead('v2.online', t('online.loggedCount', { n: logged, total: ids.length })),
       h(SettingsNowPlayingCard, { key: 'now-playing' }),
       h('div', { key: 'accounts-head', className: 'mp-set-label' }, t('online.groupAccounts')),
       h('div', { key: 'grid', className: 'mp-online-grid' }, ids.map(card)),
@@ -2127,19 +2149,13 @@ function playbackTab() {
             )
           })
     return [
-      h(
-        'div',
-        { key: 'head', className: 'mp-set-page-head' },
-        h('h2', null, t('v2.library')),
-        h(
-          'span',
-          { className: 'mp-set-page-meta' },
-          t('settings.scannedTracks', { n: (library.tracks || []).length }),
-          (library.warnings || []).length > 0
+      settingsPageHead(
+        'v2.library',
+        t('settings.scannedTracks', { n: (library.tracks || []).length })
+          + ((library.warnings || []).length > 0
             ? ' · ' + t('settings.scanWarnings', { n: library.warnings.length })
-            : '',
-          library.truncated === true ? ' · ' + t('page.truncated') : '',
-        ),
+            : '')
+          + (library.truncated === true ? ' · ' + t('page.truncated') : ''),
       ),
       h(
         'section',
@@ -2787,7 +2803,7 @@ function AboutUpdateCard() {
 function aboutTab() {
     var kit = typeof hostKitState === 'function' ? hostKitState() : { state: hostUi ? 'native' : 'fallback', missing: [] }
     return [
-      settingsPageHead('v2.about'),
+      settingsPageHead('v2.about', 'v' + APP_VERSION),
       h(
         'div',
         { key: 'card', className: 'mp-about-card' },
@@ -2860,6 +2876,36 @@ function aboutTab() {
     ]
   }
 
+  function settingsNavItems() {
+    var items = []
+    SETTINGS_TABS.forEach(function (item, index) {
+      var groupLabel = index === 0
+        ? 'settings.navDisplay'
+        : index === 3
+          ? 'settings.navContent'
+          : index === 6
+            ? 'settings.navAbout'
+            : null
+      if (groupLabel !== null) {
+        items.push(h('div', { key: 'nav-group-' + String(index), className: 'mp-sheet-nav-group' }, t(groupLabel)))
+      }
+      items.push(h(
+        'button',
+        {
+          key: item.key,
+          type: 'button',
+          className: cx('mp-sheet-tab', tab === item.key && 'is-on'),
+          onClick: function () {
+            setTab(item.key)
+          },
+        },
+        icon(item.glyph, 15),
+        h('span', { className: 'mp-sheet-tab-label' }, t(item.label)),
+      ))
+    })
+    return items
+  }
+
   var body =
     tab === 'appearance'
       ? appearanceTab()
@@ -2893,21 +2939,7 @@ function aboutTab() {
               'div',
               { key: 'nav', className: 'mp-sheet-nav' },
               h('div', { className: 'mp-sheet-title' }, t('page.settings')),
-              SETTINGS_TABS.map(function (item) {
-                return h(
-                  'button',
-                  {
-                    key: item.key,
-                    type: 'button',
-                    className: cx('mp-sheet-tab', tab === item.key && 'is-on'),
-                    onClick: function () {
-                      setTab(item.key)
-                    },
-                  },
-                  icon(item.glyph, 15),
-                  h('span', { className: 'mp-sheet-tab-label' }, t(item.label)),
-                )
-              }),
+              settingsNavItems(),
             ),
             h(
               'button',

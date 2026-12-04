@@ -99,3 +99,19 @@ test('search history is covered by the music. prefs clear scope', () => {
   assert.match(prefsSource, /searchHistory: \[\]/)
   assert.match(source, /'music\.'/)
 })
+test('settings pages share page heads, grouped cards and disclosures', () => {
+  assert.match(source, /function settingsPageHead\(titleKey, meta\)/)
+  for (const key of ['v2.appearance', 'v2.lyrics', 'v2.playback', 'v2.online', 'v2.library', 'v2.dataTab', 'v2.about']) {
+    assert.match(source, new RegExp("settingsPageHead\\(\\s*'" + key.replace(/\./g, '\\.') + "'"), 'page head: ' + key)
+  }
+  assert.ok(source.includes("settingsDisclosure('lyric-style',"), 'the lyric style grid is folded')
+  assert.ok(source.includes("settingsDisclosure('bg-mode',"), 'the background grid is folded')
+  const composer = source.indexOf("settingsGroup('composer'")
+  const performance = source.indexOf("settingsGroup('performance'")
+  const look = source.indexOf("settingsGroup('look'")
+  assert.ok(composer >= 0 && composer < performance && performance < look, 'the heavy player look group comes last')
+  assert.match(source, /settingsGroup\(\s*'diagnostics'/)
+  for (const nav of ['settings.navDisplay', 'settings.navContent', 'settings.navAbout']) {
+    assert.ok(source.includes(nav), 'navigation group ' + nav)
+  }
+})
