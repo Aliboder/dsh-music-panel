@@ -1000,7 +1000,7 @@ function P3Queue(props) {
   )
 }
 
-function p3LocateRow(path, attempt) {
+function p3LocateRow(path, attempt, onDone) {
   var rows = Array.prototype.slice.call(document.querySelectorAll('.mpv3-row'))
   var row = null
   for (var i = 0; i < rows.length; i += 1) {
@@ -1022,37 +1022,64 @@ function p3LocateRow(path, attempt) {
     }
     row.classList.add('is-located')
     window.setTimeout(function () { row.classList.remove('is-located') }, 1400)
+    if (typeof onDone === 'function') onDone(true)
     return
   }
   // 在线歌单加载需要请求，等页面把行渲染出来再定位；最多等约 4 秒。
   if (attempt < 40) {
-    window.setTimeout(function () { p3LocateRow(path, attempt + 1) }, 100)
+    window.setTimeout(function () { p3LocateRow(path, attempt + 1, onDone) }, 100)
     return
   }
   showToast(t('p3.locateNotInPlaylist'))
+  if (typeof onDone === 'function') onDone(false)
+}
+
+function p3ArmLocateTimeout(token, path, timeoutMs) {
+  window.setTimeout(function () {
+    var request = p3LocateStore.get()
+    if (Number(request.token) !== Number(token) || request.path !== path) return
+    p3ClearLocate(token)
+    showToast(t('p3.locateNotInPlaylist'))
+  }, Number(timeoutMs) > 0 ? Number(timeoutMs) : 15000)
 }
 
 function p3LocateCurrent(snap) {
   var current = snap.queue[snap.index] || null
   if (!current) { showToast(t('page.noTrack')); return }
-  // 从歌单页开始播放时，歌曲带着来源歌单：定位回那张歌单，而不是最近播放。
-  var context = current.sourcePlaylist
-  if (context && typeof context === 'object' && String(context.id || '') !== '') {
+  // The queue item carries its source playlist whenever it was started or queued
+  // from a playlist. Fall back to the open playlist / local playlist membership for
+  // queue rows created before provenance was stamped.
+  var context = p3SourcePlaylistOf(current)
+  if (context !== null) {
     var provider = context.source === 'local' ? '' : String(context.provider || '')
     var targetSource = provider || 'local'
     var route = p3RouteStore.get()
     var same = route.page === 'playlist' &&
-      String(route.param || '') === String(context.param || context.id) &&
+      p3PlaylistParamMatches(route.param, context.param || context.id) &&
       String(route.source || '') === targetSource
+    var token = p3RequestLocate(current.path, context, {
+      kind: 'playlist',
+      id: String(context.id || context.param || ''),
+      source: context.source === 'local' ? 'local' : 'online',
+      provider: context.source === 'local' ? '' : String(context.provider || ''),
+    })
     if (!same) p3OpenPlaylist(context, provider)
-    p3LocateRow(current.path, 0)
+    // The destination page and its virtual list consume the request, load missing
+    // pages, scroll the target into the render window, then center and highlight it.
+    p3ArmLocateTimeout(token, current.path, 30000)
     return
   }
-  // 没有来源歌单（例如从最近播放、搜索或手动队列开始）：保留原来的回退逻辑。
+  // 没有来源歌单（例如从最近播放、搜索或手动队列开始）：回退到最近播放/歌曲页，
+  // 但仍然要求虚拟列表先把目标行滚进渲染窗口，不能在 DOM 里空等。
   var source = current.onlineProvider || 'local'
+  var token = p3RequestLocate(current.path, null, {
+    kind: 'browse',
+    source: source,
+    page: current.onlineProvider ? 'recent' : 'songs',
+  })
   if (source !== p3BrowseStore.get().source) p3SwitchSource(source)
   p3SelectBrowseTab(current.onlineProvider ? 'recent' : 'songs')
-  p3LocateRow(current.path, 0)
+  p3ArmLocateTimeout(token, current.path, 8000)
 }
 
 function P3Shell() {

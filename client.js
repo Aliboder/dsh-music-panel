@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.6"
-    var CLIENT_BUILD = "1b022e34c84f"
+    var CLIENT_BUILD = "3c63c1f04461"
 
     // ── src/client/app/runtime.js
     /**
@@ -211274,6 +211274,26 @@ window.__ModuleLoader__.load({
     /** Top-descriptor payload kept for the existing detail page components. */
     var p3Collection = createStore({ album: null, artist: null, playlist: null, artistSongs: null, daily: null })
 
+    // 定位请求：页面切换后由目标歌单页消费，负责补充分页直到当前歌曲进入列表。
+    var p3LocateStore = createStore({ token: 0, path: '', playlist: null, target: null })
+
+    function p3RequestLocate(path, playlist, target) {
+      var token = Number(p3LocateStore.get().token) || 0
+      token += 1
+      p3LocateStore.set({
+        token: token,
+        path: String(path || ''),
+        playlist: playlist || null,
+        target: target || null,
+      })
+      return token
+    }
+
+    function p3ClearLocate(token) {
+      if (Number(p3LocateStore.get().token) !== Number(token)) return
+      p3LocateStore.set({ token: Number(token), path: '', playlist: null, target: null })
+    }
+
 
     // 页面数据缓存（探索/推荐）：切到会话窗口再回来时组件会重新挂载，
     // 有缓存就直接显示上次的内容；只有用户点「刷新」才重新请求——推荐内容是随机的，
@@ -212220,6 +212240,49 @@ window.__ModuleLoader__.load({
       return p3PlaylistDescriptor({ id: id, name: name }, route.source)
     }
 
+    function p3PlaylistContextFromTrack(track) {
+      var raw = track && track.sourcePlaylist
+      if (!raw || typeof raw !== 'object') return null
+      if (raw.type && raw.type !== 'playlist') return null
+      var id = String(raw.id || raw.param || '')
+      if (id === '') return null
+      var provider = raw.source === 'online' || raw.provider || raw.onlineProvider
+        ? String(raw.provider || raw.onlineProvider || (track && track.onlineProvider) || '')
+        : ''
+      return p3PlaylistDescriptor(raw, provider)
+    }
+
+    /**
+     * Resolve the playlist a queue item came from, in order of confidence:
+     * 1. the provenance stamped on the queue item;
+     * 2. the playlist page currently open, if it contains the item;
+     * 3. a local playlist that still contains the item.
+     * Online playlists without a stamp cannot be inferred without re-querying the account.
+     */
+    function p3SourcePlaylistOf(track) {
+      if (!track || typeof track !== 'object') return null
+      var stamped = p3PlaylistContextFromTrack(track)
+      if (stamped !== null) return stamped
+      var route = p3RouteStore.get()
+      if (route && route.page === 'playlist') {
+        var active = p3ActivePlaylistContext()
+        if (active !== null) {
+          var paths = p3CurrentPaths(route, libraryStore.get(), onlineStore.get(), prefsStore.get())
+          if (paths.indexOf(track.path) >= 0) return active
+        }
+      }
+      if (!track.onlineProvider) {
+        var playlists = libraryStore.get().playlists || []
+        for (var i = 0; i < playlists.length; i += 1) {
+          var playlist = playlists[i]
+          if (playlist && Array.isArray(playlist.trackPaths) && playlist.trackPaths.indexOf(track.path) >= 0) {
+            return p3PlaylistDescriptor(playlist, '')
+          }
+        }
+      }
+      return null
+    }
+
     function p3PlayList(list, index) {
       if (!list || list.length === 0) return
       var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
@@ -212243,6 +212306,10 @@ window.__ModuleLoader__.load({
 
     function p3OpenTrackMenu(track, event, list, onRemove) {
       if (!track) return
+      // Menu actions like 下一首播放 / 加入队列 insert a single object; stamp the
+      // collection provenance here so those queue rows can locate back too.
+      var activePlaylist = p3ActivePlaylistContext()
+      if (activePlaylist !== null) track = Object.assign({}, track, { sourcePlaylist: activePlaylist })
       var paths = (list || []).map(function (item) { return item.path })
       pushLayer('menu', {
         track: track,
@@ -212340,6 +212407,13 @@ window.__ModuleLoader__.load({
       }
     }
 
+    function p3PlaylistParamMatches(param, id) {
+      var value = String(param || '')
+      var wanted = String(id || '')
+      if (wanted === '') return false
+      return value === wanted || value.slice(-(wanted.length + 1)) === ':' + wanted
+    }
+
     function p3PlaylistDescriptor(playlist, provider) {
       var item = playlist || {}
       var online = provider || item.onlineProvider || item.provider
@@ -212398,6 +212472,12 @@ window.__ModuleLoader__.load({
 
     function p3OpenPlaylist(playlist, provider) {
       if (!playlist) return
+      // An online playlist must be opened against its own provider. The route effect also
+      // syncs this, but the detail page can mount before it runs; without this a locate
+      // from another platform would fetch the wrong account's playlist.
+      if (provider && provider !== 'local' && onlineStore.get().provider !== provider) {
+        onlineStore.set({ provider: provider })
+      }
       p3PushCollection(p3PlaylistDescriptor(playlist, provider))
     }
 
@@ -212695,6 +212775,8 @@ window.__ModuleLoader__.load({
 
     function P3List(props) {
       var items = props.items || []
+      var locate = useStore(p3LocateStore)
+      var route = useStore(p3RouteStore)
       var selection = useStore(selectionStore)
       var selectedSet = useMemo(function () {
         var set = {}
@@ -212733,6 +212815,39 @@ window.__ModuleLoader__.load({
         return function () { if (observer) observer.disconnect() }
       }, [props.header, items.length])
 
+      // Virtual rows live only near the viewport. A locate request first moves the list
+      // scroll position to the target index, so the row mounts and p3LocateRow can find it.
+      useEffect(function () {
+        var path = locate.path
+        if (!path) return
+        var target = locate.target
+        if (target) {
+          if (target.kind === 'playlist') {
+            var targetSource = target.source === 'local' ? 'local' : String(target.provider || '')
+            if (route.page !== 'playlist' || String(route.source) !== targetSource) return
+            if (!p3PlaylistParamMatches(route.param, target.id)) return
+          } else if (target.kind === 'browse') {
+            if (route.page !== target.page || String(route.source) !== String(target.source)) return
+          }
+        }
+        var index = -1
+        for (var i = 0; i < items.length; i += 1) {
+          if (items[i] && items[i].path === path) { index = i; break }
+        }
+        var el = scrollRef.current
+        if (index < 0 || !el) return
+        var top = headerHeight + index * rowHeight - Math.max(0, (el.clientHeight - rowHeight) / 2)
+        var max = Math.max(0, total - el.clientHeight)
+        el.scrollTop = Math.min(max, Math.max(0, top))
+        setScrollTop(el.scrollTop)
+        // The row mounts on the next paint; p3LocateRow then centers and highlights it.
+        var timer = window.setTimeout(function () {
+          var request = p3LocateStore.get()
+          if (request.token !== locate.token || request.path !== path) return
+          p3LocateRow(path, 0, function () { p3ClearLocate(request.token) })
+        }, 0)
+        return function () { window.clearTimeout(timer) }
+      }, [locate.token, items, headerHeight, viewport, route.page, route.source, route.param])
       useEffect(function () {
         if (scrollRef.current) scrollRef.current.scrollTop = 0
         setScrollTop(0)
@@ -213648,7 +213763,16 @@ window.__ModuleLoader__.load({
       var searchPair = useState('')
       var searchQuery = searchPair[0]
       var setSearchQuery = searchPair[1]
+      var locate = useStore(p3LocateStore)
       var playlist = p3CurrentPlaylist('local')
+      // Locate must see the whole playlist, not the user's last search filter.
+      useEffect(function () {
+        var request = locate
+        if (!request || !request.target || request.target.kind !== 'playlist') return
+        if (request.target.source !== 'local' || !playlist) return
+        if (!p3PlaylistParamMatches(request.target.id, playlist.id)) return
+        if (searchQuery !== '') setSearchQuery('')
+      }, [locate.token, playlist ? playlist.id : ''])
       if (!playlist) {
         return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
           h(P3Empty, { icon: 'list', title: t('p3.playlistMissing'), actions: h(Button, { variant: 'ghost', onClick: function () { p3GoBack() } }, t('page.back')) }),
@@ -214742,6 +214866,7 @@ window.__ModuleLoader__.load({
     }
 
     function P3OnlinePlaylistPage(props) {
+      var locate = useStore(p3LocateStore)
       var playAllPair = useState(false)
       var playAllBusy = playAllPair[0]
       var setPlayAllBusy = playAllPair[1]
@@ -214782,6 +214907,56 @@ window.__ModuleLoader__.load({
         })()
         return function () { cancelled = true }
       }, [searchQuery, props.online.playlistHasMore])
+      // A queue locate request owns this page: load pages until the requested row exists,
+      // then let p3LocateRow scroll and highlight it. Without this a song beyond the first
+      // 100-row page could never be found and locate fell back to a misleading toast.
+      useEffect(function () {
+        var request = locate
+        if (!request || !request.path || !request.playlist) return undefined
+        var context = request.playlist
+        if (context.source !== 'online') return undefined
+        var provider = String(context.provider || context.onlineProvider || props.route.source || '')
+        if (provider !== String(props.route.source || '')) return undefined
+        if (!collection || String(collection.id || '') !== String(context.id || context.param || '')) return undefined
+        var cancelled = false
+        var guard = 0
+        function delay(ms) {
+          return new Promise(function (resolve) { window.setTimeout(resolve, ms) })
+        }
+        function finish() {
+          if (!cancelled) p3ClearLocate(request.token)
+        }
+        async function run() {
+          while (!cancelled && guard < 80) {
+            guard += 1
+            var state = onlineStore.get()
+            if (String(state.playlistId) !== String(collection.id) || String(state.provider) !== provider) {
+              await delay(100)
+              continue
+            }
+            if (state.playlistPhase === 'idle' || state.playlistPhase === 'loading' || state.playlistRefreshing === true || state.playlistLoadingMore === true) {
+              await delay(120)
+              continue
+            }
+            if (state.playlistPhase === 'error') break
+            var tracks = p3OnlineTrackList(state.playlistSongs || [])
+            var found = false
+            for (var i = 0; i < tracks.length; i += 1) {
+              if (tracks[i].path === request.path) { found = true; break }
+            }
+            if (found) return
+            if (state.playlistHasMore !== true) break
+            await loadMoreOnlinePlaylist()
+          }
+          if (!cancelled) {
+            showToast(t('p3.locateNotInPlaylist'))
+            finish()
+          }
+        }
+        if (searchQuery !== '') setSearchQuery('')
+        run()
+        return function () { cancelled = true }
+      }, [locate.token, props.route.source, props.route.param])
       var items = p3OnlineTrackList(props.online.playlistSongs)
       var searching = searchQuery.trim() !== ''
       var shownItems = searching ? items.filter(function (track) { return p3TrackMatches(track, searchQuery) }) : items
@@ -216758,7 +216933,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function p3LocateRow(path, attempt) {
+    function p3LocateRow(path, attempt, onDone) {
       var rows = Array.prototype.slice.call(document.querySelectorAll('.mpv3-row'))
       var row = null
       for (var i = 0; i < rows.length; i += 1) {
@@ -216780,37 +216955,64 @@ window.__ModuleLoader__.load({
         }
         row.classList.add('is-located')
         window.setTimeout(function () { row.classList.remove('is-located') }, 1400)
+        if (typeof onDone === 'function') onDone(true)
         return
       }
       // 在线歌单加载需要请求，等页面把行渲染出来再定位；最多等约 4 秒。
       if (attempt < 40) {
-        window.setTimeout(function () { p3LocateRow(path, attempt + 1) }, 100)
+        window.setTimeout(function () { p3LocateRow(path, attempt + 1, onDone) }, 100)
         return
       }
       showToast(t('p3.locateNotInPlaylist'))
+      if (typeof onDone === 'function') onDone(false)
+    }
+
+    function p3ArmLocateTimeout(token, path, timeoutMs) {
+      window.setTimeout(function () {
+        var request = p3LocateStore.get()
+        if (Number(request.token) !== Number(token) || request.path !== path) return
+        p3ClearLocate(token)
+        showToast(t('p3.locateNotInPlaylist'))
+      }, Number(timeoutMs) > 0 ? Number(timeoutMs) : 15000)
     }
 
     function p3LocateCurrent(snap) {
       var current = snap.queue[snap.index] || null
       if (!current) { showToast(t('page.noTrack')); return }
-      // 从歌单页开始播放时，歌曲带着来源歌单：定位回那张歌单，而不是最近播放。
-      var context = current.sourcePlaylist
-      if (context && typeof context === 'object' && String(context.id || '') !== '') {
+      // The queue item carries its source playlist whenever it was started or queued
+      // from a playlist. Fall back to the open playlist / local playlist membership for
+      // queue rows created before provenance was stamped.
+      var context = p3SourcePlaylistOf(current)
+      if (context !== null) {
         var provider = context.source === 'local' ? '' : String(context.provider || '')
         var targetSource = provider || 'local'
         var route = p3RouteStore.get()
         var same = route.page === 'playlist' &&
-          String(route.param || '') === String(context.param || context.id) &&
+          p3PlaylistParamMatches(route.param, context.param || context.id) &&
           String(route.source || '') === targetSource
+        var token = p3RequestLocate(current.path, context, {
+          kind: 'playlist',
+          id: String(context.id || context.param || ''),
+          source: context.source === 'local' ? 'local' : 'online',
+          provider: context.source === 'local' ? '' : String(context.provider || ''),
+        })
         if (!same) p3OpenPlaylist(context, provider)
-        p3LocateRow(current.path, 0)
+        // The destination page and its virtual list consume the request, load missing
+        // pages, scroll the target into the render window, then center and highlight it.
+        p3ArmLocateTimeout(token, current.path, 30000)
         return
       }
-      // 没有来源歌单（例如从最近播放、搜索或手动队列开始）：保留原来的回退逻辑。
+      // 没有来源歌单（例如从最近播放、搜索或手动队列开始）：回退到最近播放/歌曲页，
+      // 但仍然要求虚拟列表先把目标行滚进渲染窗口，不能在 DOM 里空等。
       var source = current.onlineProvider || 'local'
+      var token = p3RequestLocate(current.path, null, {
+        kind: 'browse',
+        source: source,
+        page: current.onlineProvider ? 'recent' : 'songs',
+      })
       if (source !== p3BrowseStore.get().source) p3SwitchSource(source)
       p3SelectBrowseTab(current.onlineProvider ? 'recent' : 'songs')
-      p3LocateRow(current.path, 0)
+      p3ArmLocateTimeout(token, current.path, 8000)
     }
 
     function P3Shell() {

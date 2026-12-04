@@ -248,7 +248,16 @@ function P3PlaylistPage(props) {
   var searchPair = useState('')
   var searchQuery = searchPair[0]
   var setSearchQuery = searchPair[1]
+  var locate = useStore(p3LocateStore)
   var playlist = p3CurrentPlaylist('local')
+  // Locate must see the whole playlist, not the user's last search filter.
+  useEffect(function () {
+    var request = locate
+    if (!request || !request.target || request.target.kind !== 'playlist') return
+    if (request.target.source !== 'local' || !playlist) return
+    if (!p3PlaylistParamMatches(request.target.id, playlist.id)) return
+    if (searchQuery !== '') setSearchQuery('')
+  }, [locate.token, playlist ? playlist.id : ''])
   if (!playlist) {
     return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
       h(P3Empty, { icon: 'list', title: t('p3.playlistMissing'), actions: h(Button, { variant: 'ghost', onClick: function () { p3GoBack() } }, t('page.back')) }),
@@ -1342,6 +1351,7 @@ function P3SubscribeButton(props) {
 }
 
 function P3OnlinePlaylistPage(props) {
+  var locate = useStore(p3LocateStore)
   var playAllPair = useState(false)
   var playAllBusy = playAllPair[0]
   var setPlayAllBusy = playAllPair[1]
@@ -1382,6 +1392,56 @@ function P3OnlinePlaylistPage(props) {
     })()
     return function () { cancelled = true }
   }, [searchQuery, props.online.playlistHasMore])
+  // A queue locate request owns this page: load pages until the requested row exists,
+  // then let p3LocateRow scroll and highlight it. Without this a song beyond the first
+  // 100-row page could never be found and locate fell back to a misleading toast.
+  useEffect(function () {
+    var request = locate
+    if (!request || !request.path || !request.playlist) return undefined
+    var context = request.playlist
+    if (context.source !== 'online') return undefined
+    var provider = String(context.provider || context.onlineProvider || props.route.source || '')
+    if (provider !== String(props.route.source || '')) return undefined
+    if (!collection || String(collection.id || '') !== String(context.id || context.param || '')) return undefined
+    var cancelled = false
+    var guard = 0
+    function delay(ms) {
+      return new Promise(function (resolve) { window.setTimeout(resolve, ms) })
+    }
+    function finish() {
+      if (!cancelled) p3ClearLocate(request.token)
+    }
+    async function run() {
+      while (!cancelled && guard < 80) {
+        guard += 1
+        var state = onlineStore.get()
+        if (String(state.playlistId) !== String(collection.id) || String(state.provider) !== provider) {
+          await delay(100)
+          continue
+        }
+        if (state.playlistPhase === 'idle' || state.playlistPhase === 'loading' || state.playlistRefreshing === true || state.playlistLoadingMore === true) {
+          await delay(120)
+          continue
+        }
+        if (state.playlistPhase === 'error') break
+        var tracks = p3OnlineTrackList(state.playlistSongs || [])
+        var found = false
+        for (var i = 0; i < tracks.length; i += 1) {
+          if (tracks[i].path === request.path) { found = true; break }
+        }
+        if (found) return
+        if (state.playlistHasMore !== true) break
+        await loadMoreOnlinePlaylist()
+      }
+      if (!cancelled) {
+        showToast(t('p3.locateNotInPlaylist'))
+        finish()
+      }
+    }
+    if (searchQuery !== '') setSearchQuery('')
+    run()
+    return function () { cancelled = true }
+  }, [locate.token, props.route.source, props.route.param])
   var items = p3OnlineTrackList(props.online.playlistSongs)
   var searching = searchQuery.trim() !== ''
   var shownItems = searching ? items.filter(function (track) { return p3TrackMatches(track, searchQuery) }) : items

@@ -40,6 +40,26 @@ var p3CollectionNavStore = createStore({
 /** Top-descriptor payload kept for the existing detail page components. */
 var p3Collection = createStore({ album: null, artist: null, playlist: null, artistSongs: null, daily: null })
 
+// 定位请求：页面切换后由目标歌单页消费，负责补充分页直到当前歌曲进入列表。
+var p3LocateStore = createStore({ token: 0, path: '', playlist: null, target: null })
+
+function p3RequestLocate(path, playlist, target) {
+  var token = Number(p3LocateStore.get().token) || 0
+  token += 1
+  p3LocateStore.set({
+    token: token,
+    path: String(path || ''),
+    playlist: playlist || null,
+    target: target || null,
+  })
+  return token
+}
+
+function p3ClearLocate(token) {
+  if (Number(p3LocateStore.get().token) !== Number(token)) return
+  p3LocateStore.set({ token: Number(token), path: '', playlist: null, target: null })
+}
+
 
 // 页面数据缓存（探索/推荐）：切到会话窗口再回来时组件会重新挂载，
 // 有缓存就直接显示上次的内容；只有用户点「刷新」才重新请求——推荐内容是随机的，

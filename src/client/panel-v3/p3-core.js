@@ -454,6 +454,49 @@ function p3ActivePlaylistContext() {
   return p3PlaylistDescriptor({ id: id, name: name }, route.source)
 }
 
+function p3PlaylistContextFromTrack(track) {
+  var raw = track && track.sourcePlaylist
+  if (!raw || typeof raw !== 'object') return null
+  if (raw.type && raw.type !== 'playlist') return null
+  var id = String(raw.id || raw.param || '')
+  if (id === '') return null
+  var provider = raw.source === 'online' || raw.provider || raw.onlineProvider
+    ? String(raw.provider || raw.onlineProvider || (track && track.onlineProvider) || '')
+    : ''
+  return p3PlaylistDescriptor(raw, provider)
+}
+
+/**
+ * Resolve the playlist a queue item came from, in order of confidence:
+ * 1. the provenance stamped on the queue item;
+ * 2. the playlist page currently open, if it contains the item;
+ * 3. a local playlist that still contains the item.
+ * Online playlists without a stamp cannot be inferred without re-querying the account.
+ */
+function p3SourcePlaylistOf(track) {
+  if (!track || typeof track !== 'object') return null
+  var stamped = p3PlaylistContextFromTrack(track)
+  if (stamped !== null) return stamped
+  var route = p3RouteStore.get()
+  if (route && route.page === 'playlist') {
+    var active = p3ActivePlaylistContext()
+    if (active !== null) {
+      var paths = p3CurrentPaths(route, libraryStore.get(), onlineStore.get(), prefsStore.get())
+      if (paths.indexOf(track.path) >= 0) return active
+    }
+  }
+  if (!track.onlineProvider) {
+    var playlists = libraryStore.get().playlists || []
+    for (var i = 0; i < playlists.length; i += 1) {
+      var playlist = playlists[i]
+      if (playlist && Array.isArray(playlist.trackPaths) && playlist.trackPaths.indexOf(track.path) >= 0) {
+        return p3PlaylistDescriptor(playlist, '')
+      }
+    }
+  }
+  return null
+}
+
 function p3PlayList(list, index) {
   if (!list || list.length === 0) return
   var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
@@ -477,6 +520,10 @@ function p3PlayTrack(list, track) {
 
 function p3OpenTrackMenu(track, event, list, onRemove) {
   if (!track) return
+  // Menu actions like 下一首播放 / 加入队列 insert a single object; stamp the
+  // collection provenance here so those queue rows can locate back too.
+  var activePlaylist = p3ActivePlaylistContext()
+  if (activePlaylist !== null) track = Object.assign({}, track, { sourcePlaylist: activePlaylist })
   var paths = (list || []).map(function (item) { return item.path })
   pushLayer('menu', {
     track: track,
@@ -574,6 +621,13 @@ function p3OnlineArtistDescriptor(provider, artist) {
   }
 }
 
+function p3PlaylistParamMatches(param, id) {
+  var value = String(param || '')
+  var wanted = String(id || '')
+  if (wanted === '') return false
+  return value === wanted || value.slice(-(wanted.length + 1)) === ':' + wanted
+}
+
 function p3PlaylistDescriptor(playlist, provider) {
   var item = playlist || {}
   var online = provider || item.onlineProvider || item.provider
@@ -632,6 +686,12 @@ function p3OpenArtist(track, name) {
 
 function p3OpenPlaylist(playlist, provider) {
   if (!playlist) return
+  // An online playlist must be opened against its own provider. The route effect also
+  // syncs this, but the detail page can mount before it runs; without this a locate
+  // from another platform would fetch the wrong account's playlist.
+  if (provider && provider !== 'local' && onlineStore.get().provider !== provider) {
+    onlineStore.set({ provider: provider })
+  }
   p3PushCollection(p3PlaylistDescriptor(playlist, provider))
 }
 
@@ -929,6 +989,8 @@ function P3Row(props) {
 
 function P3List(props) {
   var items = props.items || []
+  var locate = useStore(p3LocateStore)
+  var route = useStore(p3RouteStore)
   var selection = useStore(selectionStore)
   var selectedSet = useMemo(function () {
     var set = {}
@@ -967,6 +1029,39 @@ function P3List(props) {
     return function () { if (observer) observer.disconnect() }
   }, [props.header, items.length])
 
+  // Virtual rows live only near the viewport. A locate request first moves the list
+  // scroll position to the target index, so the row mounts and p3LocateRow can find it.
+  useEffect(function () {
+    var path = locate.path
+    if (!path) return
+    var target = locate.target
+    if (target) {
+      if (target.kind === 'playlist') {
+        var targetSource = target.source === 'local' ? 'local' : String(target.provider || '')
+        if (route.page !== 'playlist' || String(route.source) !== targetSource) return
+        if (!p3PlaylistParamMatches(route.param, target.id)) return
+      } else if (target.kind === 'browse') {
+        if (route.page !== target.page || String(route.source) !== String(target.source)) return
+      }
+    }
+    var index = -1
+    for (var i = 0; i < items.length; i += 1) {
+      if (items[i] && items[i].path === path) { index = i; break }
+    }
+    var el = scrollRef.current
+    if (index < 0 || !el) return
+    var top = headerHeight + index * rowHeight - Math.max(0, (el.clientHeight - rowHeight) / 2)
+    var max = Math.max(0, total - el.clientHeight)
+    el.scrollTop = Math.min(max, Math.max(0, top))
+    setScrollTop(el.scrollTop)
+    // The row mounts on the next paint; p3LocateRow then centers and highlights it.
+    var timer = window.setTimeout(function () {
+      var request = p3LocateStore.get()
+      if (request.token !== locate.token || request.path !== path) return
+      p3LocateRow(path, 0, function () { p3ClearLocate(request.token) })
+    }, 0)
+    return function () { window.clearTimeout(timer) }
+  }, [locate.token, items, headerHeight, viewport, route.page, route.source, route.param])
   useEffect(function () {
     if (scrollRef.current) scrollRef.current.scrollTop = 0
     setScrollTop(0)
