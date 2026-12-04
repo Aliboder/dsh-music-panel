@@ -336,7 +336,7 @@ function PlayerSheetInner(props) {
     function () {
       if (props.open !== true) return
       var el = contentRef.current
-      if (el === null) return
+      if (el === null || index === 2) return
       setBodyH(clampCardBodyHeight(el.scrollHeight, viewportH, cardBottom))
     },
     [props.open, index, viewportH, cardBottom],
@@ -367,6 +367,7 @@ function PlayerSheetInner(props) {
       var el = contentRef.current
       if (el === null || typeof ResizeObserver !== 'function') return undefined
       var observer = new ResizeObserver(function () {
+        if (index === 2) return
         setBodyH(clampCardBodyHeight(el.scrollHeight, viewportH, cardBottom))
       })
       observer.observe(el)
@@ -1666,8 +1667,7 @@ function PlayerSheetInner(props) {
   function cardQueuePane() {
     var queue = Array.isArray(snap.queue) ? snap.queue : []
     var current = Number(snap.index)
-    // Stable full-height body: the list scrolls internally instead of growing the card.
-    var queueHeight = Math.max(240, clampCardBodyHeight(Number.MAX_SAFE_INTEGER, viewportH, cardBottom))
+    // The queue page fills the card's flexible body; only the list scrolls.
     // The queue's own order is the play order (a shuffle rewrites the queue itself).
     var order = queue.map(function (_, index) { return index })
     function move(index, target) {
@@ -1683,7 +1683,7 @@ function PlayerSheetInner(props) {
     }
     return h(
       'div',
-      { key: 'queue-pane', className: 'mp-queue-pane', style: { height: String(queueHeight) + 'px' } },
+      { key: 'queue-pane', className: 'mp-queue-pane' },
       h(
         'div',
         { className: 'mpv3-queue-head' },
@@ -2666,7 +2666,7 @@ function PlayerSheetInner(props) {
   var body = h(
     'div',
     {
-      className: 'mp-card-body-wrap',
+      className: 'mp-card-body-wrap' + (index === 2 ? ' is-queue' : ''),
       style: {
         display: 'flex',
         flexDirection: 'column',
@@ -2696,7 +2696,7 @@ function PlayerSheetInner(props) {
           overflowY: 'auto',
           overflowX: 'hidden',
           overscrollBehavior: 'contain',
-          paddingTop: String(MP_BODY_UNDER) + 'px',
+          paddingTop: index === 2 ? '0' : String(MP_BODY_UNDER) + 'px',
           paddingInline: String(MP_PADDING) + 'px',
         },
       },
@@ -2708,7 +2708,7 @@ function PlayerSheetInner(props) {
           id: 'mp-card-panel-' + String(index),
           role: 'tabpanel',
           'aria-labelledby': 'mp-card-tab-' + String(index),
-          className: 'mp-card-page',
+          className: 'mp-card-page' + (index === 2 ? ' mp-card-page-queue' : ''),
           style: { animation: 'mp-page-in ' + MP_DUR_MOVE + 's cubic-bezier(.22,1,.36,1) backwards' },
         },
         bodies[index],

@@ -48,9 +48,11 @@ test('队列 page: Folia row, move and remove actions', () => {
     assert.ok(queue.includes(token), 'the queue tab carries ' + token)
   }
   assert.match(queue, /props\.onAction\('locate'\)/, 'the queue tab locate closes the player page through the shell')
-  for (const token of ['mp-queue-viewport', 'P3QueueScrollHint', "'data-current'", 'queueHeight']) {
+  for (const token of ['mp-queue-viewport', 'P3QueueScrollHint', "'data-current'"]) {
     assert.ok(queue.includes(token), 'the queue carries ' + token)
   }
+  assert.match(sheet, /mp-card-page-queue/, 'the queue page is a flex page')
+  assert.match(sheet, /mp-card-body-wrap' \+ \(index === 2 \? ' is-queue'/, 'the body switches to the queue flex layout')
   assert.match(sheet, /function P3QueueScrollHint\(/, 'the floating pointer is a stable component')
   assert.match(sheet, /list\.scrollTo\(\{ top: Math\.max\(0, target\), behavior: 'smooth' \}\)/, 'clicking the pointer scrolls the list')
   assert.match(sheet, /direction === 'up' \? 'chevronUp' : 'chevronDown'/, 'the hint has only up/down directions')

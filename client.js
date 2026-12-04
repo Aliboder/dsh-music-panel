@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.6"
-    var CLIENT_BUILD = "a8d3bbd25643"
+    var CLIENT_BUILD = "5c37650c947b"
 
     // ── src/client/app/runtime.js
     /**
@@ -200054,13 +200054,17 @@ window.__ModuleLoader__.load({
       '.mp-root-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',
       '.mp-set-card-body > .mp-root-row:first-child{border-top:0}',
       '.mp-queue-pane{display:flex;flex-direction:column;min-height:0}',
-      '.mp-queue-viewport{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;box-sizing:border-box;padding-right:8px;padding-bottom:20px}',
+      '.mp-card-body-wrap.is-queue{height:auto!important;flex:1 1 auto;min-height:0}',
+      '.mp-card-body-wrap.is-queue .mp-card-scroll{overflow:hidden!important}',
+      '.mp-card-page-queue{height:100%;min-height:0;display:flex;flex-direction:column}',
+      '.mp-card-page-queue .mp-queue-pane{flex:1 1 auto;min-height:0;height:100%}',
+      '.mp-queue-viewport{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;box-sizing:border-box;padding-right:8px}',
       '.mp-queue-pane .mpv3-queue-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 6px 12px 6px;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-border-l3,rgba(255,255,255,.2)) transparent}',
       '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar{width:8px;height:8px;display:block}',
       '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-track{background:color-mix(in srgb,var(--dsw-alias-label-primary,#f4f4f5) 5%,transparent);border-radius:999px}',
       '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-thumb{background:var(--dsw-alias-border-l3,rgba(255,255,255,.2));border:2px solid transparent;border-radius:999px;background-clip:padding-box}',
       '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-thumb:hover{background:var(--dsw-alias-border-l2,rgba(255,255,255,.32));background-clip:padding-box}',
-      '.mp-queue-locate-hint{position:absolute;right:20px;bottom:18px;z-index:6;width:22px;height:32px;display:grid;place-items:center;padding:0;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.14));border-radius:999px;corner-shape:round;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#17171a) 82%,transparent);color:var(--dsw-alias-state-business-primary,#7aaaff);box-shadow:var(--dsw-elevation-soft,0 4px 14px rgba(0,0,0,.25));cursor:pointer;transition:background .15s ease,color .15s ease,box-shadow .15s ease}',
+      '.mp-queue-locate-hint{position:absolute;right:20px;bottom:12px;z-index:6;width:22px;height:32px;display:grid;place-items:center;padding:0;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.14));border-radius:999px;corner-shape:round;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#17171a) 82%,transparent);color:var(--dsw-alias-state-business-primary,#7aaaff);box-shadow:var(--dsw-elevation-soft,0 4px 14px rgba(0,0,0,.25));cursor:pointer;transition:background .15s ease,color .15s ease,box-shadow .15s ease}',
       '@media (hover:hover){.mp-queue-locate-hint:hover{background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f4f4f5);box-shadow:0 6px 18px rgba(0,0,0,.32)}}',
       '.mp-queue-locate-hint:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#4176E6));outline-offset:2px}',
       '.mp-sheet-cards .mp-set-card:first-child{margin-top:0}',
@@ -217698,7 +217702,7 @@ window.__ModuleLoader__.load({
         function () {
           if (props.open !== true) return
           var el = contentRef.current
-          if (el === null) return
+          if (el === null || index === 2) return
           setBodyH(clampCardBodyHeight(el.scrollHeight, viewportH, cardBottom))
         },
         [props.open, index, viewportH, cardBottom],
@@ -217729,6 +217733,7 @@ window.__ModuleLoader__.load({
           var el = contentRef.current
           if (el === null || typeof ResizeObserver !== 'function') return undefined
           var observer = new ResizeObserver(function () {
+            if (index === 2) return
             setBodyH(clampCardBodyHeight(el.scrollHeight, viewportH, cardBottom))
           })
           observer.observe(el)
@@ -219028,8 +219033,7 @@ window.__ModuleLoader__.load({
       function cardQueuePane() {
         var queue = Array.isArray(snap.queue) ? snap.queue : []
         var current = Number(snap.index)
-        // Stable full-height body: the list scrolls internally instead of growing the card.
-        var queueHeight = Math.max(240, clampCardBodyHeight(Number.MAX_SAFE_INTEGER, viewportH, cardBottom))
+        // The queue page fills the card's flexible body; only the list scrolls.
         // The queue's own order is the play order (a shuffle rewrites the queue itself).
         var order = queue.map(function (_, index) { return index })
         function move(index, target) {
@@ -219045,7 +219049,7 @@ window.__ModuleLoader__.load({
         }
         return h(
           'div',
-          { key: 'queue-pane', className: 'mp-queue-pane', style: { height: String(queueHeight) + 'px' } },
+          { key: 'queue-pane', className: 'mp-queue-pane' },
           h(
             'div',
             { className: 'mpv3-queue-head' },
@@ -220028,7 +220032,7 @@ window.__ModuleLoader__.load({
       var body = h(
         'div',
         {
-          className: 'mp-card-body-wrap',
+          className: 'mp-card-body-wrap' + (index === 2 ? ' is-queue' : ''),
           style: {
             display: 'flex',
             flexDirection: 'column',
@@ -220058,7 +220062,7 @@ window.__ModuleLoader__.load({
               overflowY: 'auto',
               overflowX: 'hidden',
               overscrollBehavior: 'contain',
-              paddingTop: String(MP_BODY_UNDER) + 'px',
+              paddingTop: index === 2 ? '0' : String(MP_BODY_UNDER) + 'px',
               paddingInline: String(MP_PADDING) + 'px',
             },
           },
@@ -220070,7 +220074,7 @@ window.__ModuleLoader__.load({
               id: 'mp-card-panel-' + String(index),
               role: 'tabpanel',
               'aria-labelledby': 'mp-card-tab-' + String(index),
-              className: 'mp-card-page',
+              className: 'mp-card-page' + (index === 2 ? ' mp-card-page-queue' : ''),
               style: { animation: 'mp-page-in ' + MP_DUR_MOVE + 's cubic-bezier(.22,1,.36,1) backwards' },
             },
             bodies[index],
