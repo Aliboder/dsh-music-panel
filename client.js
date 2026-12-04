@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.6"
-    var CLIENT_BUILD = "d1bba8dc0bbf"
+    var CLIENT_BUILD = "b1b9b2eff316"
 
     // ── src/client/app/runtime.js
     /**
@@ -200054,13 +200054,13 @@ window.__ModuleLoader__.load({
       '.mp-root-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',
       '.mp-set-card-body > .mp-root-row:first-child{border-top:0}',
       '.mp-queue-pane{display:flex;flex-direction:column;min-height:0}',
-      '.mp-queue-viewport{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}',
-      '.mp-queue-pane .mpv3-queue-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 36px 12px 6px;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-border-l3,rgba(255,255,255,.2)) transparent}',
+      '.mp-queue-viewport{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding-right:8px}',
+      '.mp-queue-pane .mpv3-queue-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 6px 12px 6px;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-border-l3,rgba(255,255,255,.2)) transparent}',
       '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar{width:8px;height:8px;display:block}',
-      '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-track{background:transparent}',
+      '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-track{background:color-mix(in srgb,var(--dsw-alias-label-primary,#f4f4f5) 5%,transparent);border-radius:999px}',
       '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-thumb{background:var(--dsw-alias-border-l3,rgba(255,255,255,.2));border:2px solid transparent;border-radius:999px;background-clip:padding-box}',
       '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-thumb:hover{background:var(--dsw-alias-border-l2,rgba(255,255,255,.32));background-clip:padding-box}',
-      '.mp-queue-locate-hint{position:absolute;right:12px;z-index:6;width:22px;height:32px;display:grid;place-items:center;padding:0;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.14));border-radius:999px;corner-shape:round;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#17171a) 82%,transparent);color:var(--dsw-alias-state-business-primary,#7aaaff);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;transition:background .15s ease,color .15s ease,box-shadow .15s ease}',
+      '.mp-queue-locate-hint{position:absolute;right:20px;top:50%;transform:translateY(-50%);z-index:6;width:22px;height:32px;display:grid;place-items:center;padding:0;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.14));border-radius:999px;corner-shape:round;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#17171a) 82%,transparent);color:var(--dsw-alias-state-business-primary,#7aaaff);box-shadow:var(--dsw-elevation-soft,0 4px 14px rgba(0,0,0,.25));cursor:pointer;transition:background .15s ease,color .15s ease,box-shadow .15s ease}',
       '@media (hover:hover){.mp-queue-locate-hint:hover{background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f4f4f5);box-shadow:0 6px 18px rgba(0,0,0,.32)}}',
       '.mp-queue-locate-hint:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#4176E6));outline-offset:2px}',
       '.mp-sheet-cards .mp-set-card:first-child{margin-top:0}',
@@ -217382,24 +217382,20 @@ window.__ModuleLoader__.load({
     /** Floating rail marker: point at the playing row, click to scroll it into view. */
     function P3QueueScrollHint(props) {
       var pair = useState(null)
-      var hint = pair[0]
-      var setHint = pair[1]
+      var direction = pair[0]
+      var setDirection = pair[1]
       var frameRef = useRef(0)
       useEffect(function () {
         var list = props.listRef && props.listRef.current
         if (!list) return undefined
         function update() {
           var row = list.querySelector('.mpv3-queue-row[data-current="true"]')
-          if (row === null) { setHint(null); return }
+          if (row === null) { setDirection(null); return }
           var box = list.getBoundingClientRect()
           var rect = row.getBoundingClientRect()
           var center = rect.top - box.top + rect.height / 2
-          var direction = center < 0 ? 'up' : center > box.height ? 'down' : 'left'
-          var top = Math.max(18, Math.min(box.height - 18, center))
-          setHint(function (old) {
-            if (old !== null && old.top === top && old.direction === direction) return old
-            return { top: top, direction: direction }
-          })
+          var next = center < 0 ? 'up' : center > box.height ? 'down' : 'left'
+          setDirection(function (old) { return old === next ? old : next })
         }
         function schedule() {
           if (frameRef.current !== 0) return
@@ -217420,12 +217416,11 @@ window.__ModuleLoader__.load({
           if (frameRef.current !== 0) window.cancelAnimationFrame(frameRef.current)
         }
       }, [props.currentPath, props.currentIndex, props.queueLength, props.listRef])
-      if (hint === null) return null
-      var glyph = hint.direction === 'up' ? 'chevronUp' : hint.direction === 'down' ? 'chevronDown' : 'chevronLeft'
+      if (direction === null) return null
+      var glyph = direction === 'up' ? 'chevronUp' : direction === 'down' ? 'chevronDown' : 'chevronLeft'
       return h('button', {
         type: 'button',
         className: 'mp-queue-locate-hint',
-        style: { top: hint.top + 'px' },
         title: t('page.locateCurrent'),
         'aria-label': t('page.locateCurrent'),
         onClick: function (event) {

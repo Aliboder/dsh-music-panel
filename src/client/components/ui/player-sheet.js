@@ -20,24 +20,20 @@
 /** Floating rail marker: point at the playing row, click to scroll it into view. */
 function P3QueueScrollHint(props) {
   var pair = useState(null)
-  var hint = pair[0]
-  var setHint = pair[1]
+  var direction = pair[0]
+  var setDirection = pair[1]
   var frameRef = useRef(0)
   useEffect(function () {
     var list = props.listRef && props.listRef.current
     if (!list) return undefined
     function update() {
       var row = list.querySelector('.mpv3-queue-row[data-current="true"]')
-      if (row === null) { setHint(null); return }
+      if (row === null) { setDirection(null); return }
       var box = list.getBoundingClientRect()
       var rect = row.getBoundingClientRect()
       var center = rect.top - box.top + rect.height / 2
-      var direction = center < 0 ? 'up' : center > box.height ? 'down' : 'left'
-      var top = Math.max(18, Math.min(box.height - 18, center))
-      setHint(function (old) {
-        if (old !== null && old.top === top && old.direction === direction) return old
-        return { top: top, direction: direction }
-      })
+      var next = center < 0 ? 'up' : center > box.height ? 'down' : 'left'
+      setDirection(function (old) { return old === next ? old : next })
     }
     function schedule() {
       if (frameRef.current !== 0) return
@@ -58,12 +54,11 @@ function P3QueueScrollHint(props) {
       if (frameRef.current !== 0) window.cancelAnimationFrame(frameRef.current)
     }
   }, [props.currentPath, props.currentIndex, props.queueLength, props.listRef])
-  if (hint === null) return null
-  var glyph = hint.direction === 'up' ? 'chevronUp' : hint.direction === 'down' ? 'chevronDown' : 'chevronLeft'
+  if (direction === null) return null
+  var glyph = direction === 'up' ? 'chevronUp' : direction === 'down' ? 'chevronDown' : 'chevronLeft'
   return h('button', {
     type: 'button',
     className: 'mp-queue-locate-hint',
-    style: { top: hint.top + 'px' },
     title: t('page.locateCurrent'),
     'aria-label': t('page.locateCurrent'),
     onClick: function (event) {
