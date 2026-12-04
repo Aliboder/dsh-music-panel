@@ -989,6 +989,9 @@ var THEME_CSS = [
   '.mp-tuning-slider .mp-tuning-range-input{width:100%;min-width:0;flex:1 1 auto}',
   '.mp-tuning-range-value{flex:0 0 auto;min-width:32px;text-align:right;font-size:11px;line-height:16px;opacity:.72;font-variant-numeric:tabular-nums;pointer-events:none}',
   // 设置页分组卡片：组标题在卡外，行在卡内（歌词页与播放控制页共用）。
+  '.mp-set-block{padding:10px 0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',
+  '.mp-set-block:first-child{border-top:0}',
+  '.mp-set-block-label{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#b4b4bd);margin-bottom:6px}',
   '.mp-set-group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 4px 0}',
   '.mp-set-group:first-of-type .mp-set-group-head{padding-top:18px}',
   '.mp-set-group .mp-set-card{margin-top:8px}',

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.5"
-    var CLIENT_BUILD = "28a380d53679"
+    var CLIENT_BUILD = "fe774dc27a26"
 
     // ── src/client/app/runtime.js
     /**
@@ -7339,6 +7339,7 @@ window.__ModuleLoader__.load({
         'settings.tabOnline': '在线',
         'online.settingsHint': '登录后可播放更多曲目；音质在「播放控制」里设置。Cookie 只保存在本机。',
         'online.loggedCount': '已登录 {n} / {total}',
+        'online.groupAccounts': '平台账号',
         'online.accountHint': '登录后可播放高音质与更多曲目',
         'online.loggedIn': '已登录',
         'online.platforms': '平台',
@@ -8050,6 +8051,7 @@ window.__ModuleLoader__.load({
         'settings.tabOnline': 'Online',
         'online.settingsHint': 'Sign in for more tracks; playback quality lives under Playback control. Cookies stay on this machine.',
         'online.loggedCount': '{n} of {total} signed in',
+        'online.groupAccounts': 'Platform accounts',
         'online.accountHint': 'Sign in for higher quality and more tracks',
         'online.loggedIn': 'Signed in',
         'online.platforms': 'Platforms',
@@ -8838,6 +8840,10 @@ window.__ModuleLoader__.load({
         'settings.appearancePanel': '主面板',
         'settings.appearancePlayer': '播放页',
         'settings.appearancePlayerHint': '默认外观；播放页编辑会同步。',
+        'settings.groupComposer': '输入框',
+        'settings.groupPlayerLook': '播放页外观',
+        'settings.appearanceMeta': '界面、播放页与性能',
+        'settings.composerGroupHint': '歌词颜色与逐词显示在「歌词」页配置。',
         'settings.lyricIntensity': '歌词动态',
         'settings.optDefault': '默认',
         'settings.optSwap': '交换',
@@ -10207,6 +10213,10 @@ window.__ModuleLoader__.load({
         'settings.appearancePanel': 'Main panel',
         'settings.appearancePlayer': 'Now playing',
         'settings.appearancePlayerHint': 'Defaults; edits in the player also apply here.',
+        'settings.groupComposer': 'Composer',
+        'settings.groupPlayerLook': 'Player appearance',
+        'settings.appearanceMeta': 'Interface, player and performance',
+        'settings.composerGroupHint': 'Lyric colour and word display live on the Lyrics page.',
         'settings.lyricIntensity': 'Lyric motion',
         'settings.optDefault': 'Default',
         'settings.optSwap': 'Swap',
@@ -200050,6 +200060,9 @@ window.__ModuleLoader__.load({
       '.mp-tuning-slider .mp-tuning-range-input{width:100%;min-width:0;flex:1 1 auto}',
       '.mp-tuning-range-value{flex:0 0 auto;min-width:32px;text-align:right;font-size:11px;line-height:16px;opacity:.72;font-variant-numeric:tabular-nums;pointer-events:none}',
       // 设置页分组卡片：组标题在卡外，行在卡内（歌词页与播放控制页共用）。
+      '.mp-set-block{padding:10px 0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',
+      '.mp-set-block:first-child{border-top:0}',
+      '.mp-set-block-label{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#b4b4bd);margin-bottom:6px}',
       '.mp-set-group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 4px 0}',
       '.mp-set-group:first-of-type .mp-set-group-head{padding-top:18px}',
       '.mp-set-group .mp-set-card{margin-top:8px}',
@@ -207095,9 +207108,7 @@ window.__ModuleLoader__.load({
       function appearanceTab() {
         var styleId = typeof mpStyleIdOf === 'function' ? mpStyleIdOf(prefs.lyricStyle) : prefs.lyricStyle
         var bgId = typeof mpLookId === 'function' ? mpLookId(MP_BG_MODES, prefs.bgMode) : prefs.bgMode
-        return [
-          h('h2', { key: 'h' }, t('v2.appearance')),
-          h('div', { key: 'panel-head', className: 'mp-set-label' }, t('settings.appearancePanel')),
+        var composerRows = [
           h(
             SetRow,
             {
@@ -207112,8 +207123,70 @@ window.__ModuleLoader__.load({
               },
             }),
           ),
-
-          h('div', { key: 'perf-head', className: 'mp-set-label' }, t('settings.performance')),
+        ]
+        var lookRows = [
+          h(
+            'div',
+            { key: 'lyric-style', className: 'mp-set-block' },
+            h('div', { className: 'mp-set-block-label' }, t('sheet.lyricStyle')),
+            h(LookChoiceGrid, {
+              kind: 'lyricStyle',
+              value: styleId,
+              onPick: function (next) { patchPrefs({ lyricStyle: next, lyricStyleChosen: true }) },
+            }),
+          ),
+          h(
+            'div',
+            { key: 'bg-mode', className: 'mp-set-block' },
+            h('div', { className: 'mp-set-block-label' }, t('sheet.background')),
+            h(LookChoiceGrid, {
+              kind: 'bgMode',
+              value: bgId,
+              onPick: function (next) { patchPrefs({ bgMode: next }) },
+            }),
+          ),
+          h(
+            SetRow,
+            { key: 'lyric-intensity', label: t('settings.lyricIntensity'), desc: t('settings.lyricIntensityDesc') },
+            h(KitSelect, {
+              value: ['calm', 'normal', 'chaotic'].indexOf(prefs.lyricIntensity) >= 0 ? prefs.lyricIntensity : 'normal',
+              label: t('settings.lyricIntensity'),
+              options: [
+                { value: 'calm', label: t('settings.lyricIntensityCalm') },
+                { value: 'normal', label: t('settings.lyricIntensityNormal') },
+                { value: 'chaotic', label: t('settings.lyricIntensityChaotic') },
+              ],
+              onChange: function (value) { patchPrefs({ lyricIntensity: String(value) }) },
+            }),
+          ),
+          h(
+            SetRow,
+            { key: 'theme-source', label: t('sheet.themeSource'), desc: t('settings.themeSourceDesc') },
+            h(KitSelect, {
+              value: MP_THEME_SOURCES.indexOf(prefs.themeSource) >= 0 ? prefs.themeSource : 'default',
+              label: t('sheet.themeSource'),
+              options: [
+                { value: 'default', label: t('sheet.sourceDefault') },
+                { value: 'cover', label: t('sheet.sourceAI') },
+                { value: 'custom', label: t('sheet.sourceCustom') },
+              ],
+              onChange: function (value) { patchPrefs({ themeSource: String(value) }) },
+            }),
+          ),
+          prefs.themeSource === 'custom'
+            ? h(
+                SetRow,
+                { key: 'theme-accent', label: t('settings.themeAccent'), desc: t('settings.themeAccentDesc') },
+                h(KitInput, {
+                  value: typeof prefs.themeAccent === 'string' ? prefs.themeAccent : '',
+                  placeholder: '#f2607a',
+                  label: t('settings.themeAccent'),
+                  onChange: function (value) { patchPrefs({ themeAccent: String(value).trim() }) },
+                }),
+              )
+            : null,
+        ]
+        var perfRows = [
           h(
             SetRow,
             { key: 'visualizer-frame-rate', label: t('settings.visualizerFrameRate'), desc: t('settings.visualizerFrameRateDesc') },
@@ -207168,72 +207241,15 @@ window.__ModuleLoader__.load({
             { key: 'perf-check', label: t('settings.perfCheck'), desc: t('settings.perfCheckDesc') },
             h(Button, { variant: 'outline', size: 'sm', disabled: perfResult && perfResult.running === true, onClick: runPerfCheck }, t('settings.perfCheckRun')),
           ),
-          perfResult ? h('div', { key: 'perf-check-result', className: 'mp-set-desc' }, perfSummary(perfResult)) : null,
-          h('div', { key: 'player-head', className: 'mp-set-label' }, t('settings.appearancePlayer')),
-          h('div', { key: 'player-hint', className: 'mp-set-desc' }, t('settings.appearancePlayerHint')),
-          h(
-            'div',
-            { key: 'lyric-style', style: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '6px 0' } },
-            h('div', { className: 'mp-set-label' }, t('sheet.lyricStyle')),
-            h(LookChoiceGrid, {
-              kind: 'lyricStyle',
-              value: styleId,
-              onPick: function (next) { patchPrefs({ lyricStyle: next, lyricStyleChosen: true }) },
-            }),
-          ),
-          h(
-            'div',
-            { key: 'bg-mode', style: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '6px 0' } },
-            h('div', { className: 'mp-set-label' }, t('sheet.background')),
-            h(LookChoiceGrid, {
-              kind: 'bgMode',
-              value: bgId,
-              onPick: function (next) { patchPrefs({ bgMode: next }) },
-            }),
-          ),
-          h(
-            SetRow,
-            { key: 'lyric-intensity', label: t('settings.lyricIntensity'), desc: t('settings.lyricIntensityDesc') },
-            h(KitSelect, {
-              value: ['calm', 'normal', 'chaotic'].indexOf(prefs.lyricIntensity) >= 0 ? prefs.lyricIntensity : 'normal',
-              label: t('settings.lyricIntensity'),
-              options: [
-                { value: 'calm', label: t('settings.lyricIntensityCalm') },
-                { value: 'normal', label: t('settings.lyricIntensityNormal') },
-                { value: 'chaotic', label: t('settings.lyricIntensityChaotic') },
-              ],
-              onChange: function (value) { patchPrefs({ lyricIntensity: String(value) }) },
-            }),
-          ),
-          h(
-            SetRow,
-            { key: 'theme-source', label: t('sheet.themeSource'), desc: t('settings.themeSourceDesc') },
-            h(KitSelect, {
-              value: MP_THEME_SOURCES.indexOf(prefs.themeSource) >= 0 ? prefs.themeSource : 'default',
-              label: t('sheet.themeSource'),
-              options: [
-                { value: 'default', label: t('sheet.sourceDefault') },
-                { value: 'cover', label: t('sheet.sourceAI') },
-                { value: 'custom', label: t('sheet.sourceCustom') },
-              ],
-              onChange: function (value) { patchPrefs({ themeSource: String(value) }) },
-            }),
-          ),
-          prefs.themeSource === 'custom'
-            ? h(
-                SetRow,
-                { key: 'theme-accent', label: t('settings.themeAccent'), desc: t('settings.themeAccentDesc') },
-                h(KitInput, {
-                  value: typeof prefs.themeAccent === 'string' ? prefs.themeAccent : '',
-                  placeholder: '#f2607a',
-                  label: t('settings.themeAccent'),
-                  onChange: function (value) { patchPrefs({ themeAccent: String(value).trim() }) },
-                }),
-              )
-            : null,
+          perfResult ? h('div', { key: 'perf-check-result', className: 'mp-set-hint-line' }, perfSummary(perfResult)) : null,
+        ]
+        return [
+          settingsPageHead('v2.appearance', t('settings.appearanceMeta')),
+          settingsGroup('look', 'settings.groupPlayerLook', lookRows, t('settings.appearancePlayerHint')),
+          settingsGroup('composer', 'settings.groupComposer', composerRows, t('settings.composerGroupHint')),
+          settingsGroup('performance', 'settings.performance', perfRows),
         ]
       }
-
       /** The listener order of sidecar formats, normalized against the default list. */
       function lyricFormatOrder() {
         var order = Array.isArray(prefs.lyricFormatOrder) && prefs.lyricFormatOrder.length > 0
@@ -207272,6 +207288,16 @@ window.__ModuleLoader__.load({
               index < order.length - 1 ? mpSmallButton('\u2193', function () { move(index, 1) }) : null,
             )
           }),
+        )
+      }
+
+      /** One settings page title: a page-level heading plus an optional summary at the right. */
+      function settingsPageHead(titleKey, meta) {
+        return h(
+          'div',
+          { key: 'head', className: 'mp-set-page-head' },
+          h('h2', null, t(titleKey)),
+          meta ? h('span', { className: 'mp-set-page-meta' }, meta) : null,
         )
       }
 
@@ -207558,7 +207584,7 @@ window.__ModuleLoader__.load({
         ]
 
         return [
-          h('h2', { key: 'h' }, t('v2.lyrics')),
+          settingsPageHead('v2.lyrics'),
           lyricGroup('source', sourceRows),
           lyricGroup('timing', timingRows),
           lyricGroup('format', formatRows),
@@ -208101,7 +208127,7 @@ window.__ModuleLoader__.load({
         ]
 
         return [
-          h('h2', { key: 'h' }, t('v2.playback')),
+          settingsPageHead('v2.playback'),
           settingsGroup('transition', 'settings.groupTransition', transitionRows, t('settings.transitionNote')),
           settingsGroup('sound', 'settings.groupSound', soundRows),
           h('div', { key: 'hifi' }, h(HifiSettingsView)),
@@ -208355,6 +208381,7 @@ window.__ModuleLoader__.load({
             h('span', { className: 'mp-online-count' }, t('online.loggedCount', { n: logged, total: ids.length })),
           ),
           h(SettingsNowPlayingCard, { key: 'now-playing' }),
+          h('div', { key: 'accounts-head', className: 'mp-set-label' }, t('online.groupAccounts')),
           h('div', { key: 'grid', className: 'mp-online-grid' }, ids.map(card)),
           h(
             'div',
@@ -208835,7 +208862,7 @@ window.__ModuleLoader__.load({
         ]
 
         return [
-          h('h2', { key: 'h' }, t('v2.dataTab')),
+          settingsPageHead('v2.dataTab'),
           settingsGroup('mediaCache', 'data.groupMedia', mediaRows),
           settingsGroup(
             'cacheDetails',
@@ -209091,7 +209118,7 @@ window.__ModuleLoader__.load({
     function aboutTab() {
         var kit = typeof hostKitState === 'function' ? hostKitState() : { state: hostUi ? 'native' : 'fallback', missing: [] }
         return [
-          h('h2', { key: 'h' }, t('v2.about')),
+          settingsPageHead('v2.about'),
           h(
             'div',
             { key: 'card', className: 'mp-about-card' },
@@ -209136,26 +209163,31 @@ window.__ModuleLoader__.load({
               t('about.npm'),
             ),
           ),
-          h('div', { key: 'diag-head', className: 'mp-set-label' }, t('about.diagnostics')),
-          h(
-            SetRow,
-            { key: 'hostkit', label: t('v2.hostKit'), desc: t('v2.hostKitDesc') },
-            h(
-              KitTag,
-              { tone: kit.state === 'native' ? 'info' : kit.state === 'partial' ? 'warning' : 'neutral' },
-              kit.state === 'native'
-                ? t('v2.hostKitNative')
-                : kit.state === 'partial'
-                  ? t('v2.hostKitPartial', { n: kit.missing.length })
-                  : t('v2.hostKitFallback'),
-            ),
+          settingsGroup(
+            'diagnostics',
+            'about.diagnostics',
+            [
+              h(
+                SetRow,
+                { key: 'hostkit', label: t('v2.hostKit'), desc: t('v2.hostKitDesc') },
+                h(
+                  KitTag,
+                  { tone: kit.state === 'native' ? 'info' : kit.state === 'partial' ? 'warning' : 'neutral' },
+                  kit.state === 'native'
+                    ? t('v2.hostKitNative')
+                    : kit.state === 'partial'
+                      ? t('v2.hostKitPartial', { n: kit.missing.length })
+                      : t('v2.hostKitFallback'),
+                ),
+              ),
+              h(
+                SetRow,
+                { key: 'gallery', label: t('about.componentTest'), desc: t('about.componentTestDesc') },
+                h(Button, { icon: 'list', onClick: function () { setGalleryOpen(true) } }, t('about.componentTestOpen')),
+              ),
+            ],
+            h('p', { key: 'desc', className: 'mp-set-desc' }, t('about.description')),
           ),
-          h(
-            SetRow,
-            { key: 'gallery', label: t('about.componentTest'), desc: t('about.componentTestDesc') },
-            h(Button, { icon: 'list', onClick: function () { setGalleryOpen(true) } }, t('about.componentTestOpen')),
-          ),
-          h('p', { key: 'desc', className: 'mp-set-desc' }, t('about.description')),
         ]
       }
 

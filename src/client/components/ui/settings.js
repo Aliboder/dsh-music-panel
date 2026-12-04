@@ -777,9 +777,7 @@ function SettingsSheet(props) {
   function appearanceTab() {
     var styleId = typeof mpStyleIdOf === 'function' ? mpStyleIdOf(prefs.lyricStyle) : prefs.lyricStyle
     var bgId = typeof mpLookId === 'function' ? mpLookId(MP_BG_MODES, prefs.bgMode) : prefs.bgMode
-    return [
-      h('h2', { key: 'h' }, t('v2.appearance')),
-      h('div', { key: 'panel-head', className: 'mp-set-label' }, t('settings.appearancePanel')),
+    var composerRows = [
       h(
         SetRow,
         {
@@ -794,8 +792,70 @@ function SettingsSheet(props) {
           },
         }),
       ),
-
-      h('div', { key: 'perf-head', className: 'mp-set-label' }, t('settings.performance')),
+    ]
+    var lookRows = [
+      h(
+        'div',
+        { key: 'lyric-style', className: 'mp-set-block' },
+        h('div', { className: 'mp-set-block-label' }, t('sheet.lyricStyle')),
+        h(LookChoiceGrid, {
+          kind: 'lyricStyle',
+          value: styleId,
+          onPick: function (next) { patchPrefs({ lyricStyle: next, lyricStyleChosen: true }) },
+        }),
+      ),
+      h(
+        'div',
+        { key: 'bg-mode', className: 'mp-set-block' },
+        h('div', { className: 'mp-set-block-label' }, t('sheet.background')),
+        h(LookChoiceGrid, {
+          kind: 'bgMode',
+          value: bgId,
+          onPick: function (next) { patchPrefs({ bgMode: next }) },
+        }),
+      ),
+      h(
+        SetRow,
+        { key: 'lyric-intensity', label: t('settings.lyricIntensity'), desc: t('settings.lyricIntensityDesc') },
+        h(KitSelect, {
+          value: ['calm', 'normal', 'chaotic'].indexOf(prefs.lyricIntensity) >= 0 ? prefs.lyricIntensity : 'normal',
+          label: t('settings.lyricIntensity'),
+          options: [
+            { value: 'calm', label: t('settings.lyricIntensityCalm') },
+            { value: 'normal', label: t('settings.lyricIntensityNormal') },
+            { value: 'chaotic', label: t('settings.lyricIntensityChaotic') },
+          ],
+          onChange: function (value) { patchPrefs({ lyricIntensity: String(value) }) },
+        }),
+      ),
+      h(
+        SetRow,
+        { key: 'theme-source', label: t('sheet.themeSource'), desc: t('settings.themeSourceDesc') },
+        h(KitSelect, {
+          value: MP_THEME_SOURCES.indexOf(prefs.themeSource) >= 0 ? prefs.themeSource : 'default',
+          label: t('sheet.themeSource'),
+          options: [
+            { value: 'default', label: t('sheet.sourceDefault') },
+            { value: 'cover', label: t('sheet.sourceAI') },
+            { value: 'custom', label: t('sheet.sourceCustom') },
+          ],
+          onChange: function (value) { patchPrefs({ themeSource: String(value) }) },
+        }),
+      ),
+      prefs.themeSource === 'custom'
+        ? h(
+            SetRow,
+            { key: 'theme-accent', label: t('settings.themeAccent'), desc: t('settings.themeAccentDesc') },
+            h(KitInput, {
+              value: typeof prefs.themeAccent === 'string' ? prefs.themeAccent : '',
+              placeholder: '#f2607a',
+              label: t('settings.themeAccent'),
+              onChange: function (value) { patchPrefs({ themeAccent: String(value).trim() }) },
+            }),
+          )
+        : null,
+    ]
+    var perfRows = [
       h(
         SetRow,
         { key: 'visualizer-frame-rate', label: t('settings.visualizerFrameRate'), desc: t('settings.visualizerFrameRateDesc') },
@@ -850,72 +910,15 @@ function SettingsSheet(props) {
         { key: 'perf-check', label: t('settings.perfCheck'), desc: t('settings.perfCheckDesc') },
         h(Button, { variant: 'outline', size: 'sm', disabled: perfResult && perfResult.running === true, onClick: runPerfCheck }, t('settings.perfCheckRun')),
       ),
-      perfResult ? h('div', { key: 'perf-check-result', className: 'mp-set-desc' }, perfSummary(perfResult)) : null,
-      h('div', { key: 'player-head', className: 'mp-set-label' }, t('settings.appearancePlayer')),
-      h('div', { key: 'player-hint', className: 'mp-set-desc' }, t('settings.appearancePlayerHint')),
-      h(
-        'div',
-        { key: 'lyric-style', style: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '6px 0' } },
-        h('div', { className: 'mp-set-label' }, t('sheet.lyricStyle')),
-        h(LookChoiceGrid, {
-          kind: 'lyricStyle',
-          value: styleId,
-          onPick: function (next) { patchPrefs({ lyricStyle: next, lyricStyleChosen: true }) },
-        }),
-      ),
-      h(
-        'div',
-        { key: 'bg-mode', style: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '6px 0' } },
-        h('div', { className: 'mp-set-label' }, t('sheet.background')),
-        h(LookChoiceGrid, {
-          kind: 'bgMode',
-          value: bgId,
-          onPick: function (next) { patchPrefs({ bgMode: next }) },
-        }),
-      ),
-      h(
-        SetRow,
-        { key: 'lyric-intensity', label: t('settings.lyricIntensity'), desc: t('settings.lyricIntensityDesc') },
-        h(KitSelect, {
-          value: ['calm', 'normal', 'chaotic'].indexOf(prefs.lyricIntensity) >= 0 ? prefs.lyricIntensity : 'normal',
-          label: t('settings.lyricIntensity'),
-          options: [
-            { value: 'calm', label: t('settings.lyricIntensityCalm') },
-            { value: 'normal', label: t('settings.lyricIntensityNormal') },
-            { value: 'chaotic', label: t('settings.lyricIntensityChaotic') },
-          ],
-          onChange: function (value) { patchPrefs({ lyricIntensity: String(value) }) },
-        }),
-      ),
-      h(
-        SetRow,
-        { key: 'theme-source', label: t('sheet.themeSource'), desc: t('settings.themeSourceDesc') },
-        h(KitSelect, {
-          value: MP_THEME_SOURCES.indexOf(prefs.themeSource) >= 0 ? prefs.themeSource : 'default',
-          label: t('sheet.themeSource'),
-          options: [
-            { value: 'default', label: t('sheet.sourceDefault') },
-            { value: 'cover', label: t('sheet.sourceAI') },
-            { value: 'custom', label: t('sheet.sourceCustom') },
-          ],
-          onChange: function (value) { patchPrefs({ themeSource: String(value) }) },
-        }),
-      ),
-      prefs.themeSource === 'custom'
-        ? h(
-            SetRow,
-            { key: 'theme-accent', label: t('settings.themeAccent'), desc: t('settings.themeAccentDesc') },
-            h(KitInput, {
-              value: typeof prefs.themeAccent === 'string' ? prefs.themeAccent : '',
-              placeholder: '#f2607a',
-              label: t('settings.themeAccent'),
-              onChange: function (value) { patchPrefs({ themeAccent: String(value).trim() }) },
-            }),
-          )
-        : null,
+      perfResult ? h('div', { key: 'perf-check-result', className: 'mp-set-hint-line' }, perfSummary(perfResult)) : null,
+    ]
+    return [
+      settingsPageHead('v2.appearance', t('settings.appearanceMeta')),
+      settingsGroup('look', 'settings.groupPlayerLook', lookRows, t('settings.appearancePlayerHint')),
+      settingsGroup('composer', 'settings.groupComposer', composerRows, t('settings.composerGroupHint')),
+      settingsGroup('performance', 'settings.performance', perfRows),
     ]
   }
-
   /** The listener order of sidecar formats, normalized against the default list. */
   function lyricFormatOrder() {
     var order = Array.isArray(prefs.lyricFormatOrder) && prefs.lyricFormatOrder.length > 0
@@ -954,6 +957,16 @@ function SettingsSheet(props) {
           index < order.length - 1 ? mpSmallButton('\u2193', function () { move(index, 1) }) : null,
         )
       }),
+    )
+  }
+
+  /** One settings page title: a page-level heading plus an optional summary at the right. */
+  function settingsPageHead(titleKey, meta) {
+    return h(
+      'div',
+      { key: 'head', className: 'mp-set-page-head' },
+      h('h2', null, t(titleKey)),
+      meta ? h('span', { className: 'mp-set-page-meta' }, meta) : null,
     )
   }
 
@@ -1240,7 +1253,7 @@ function SettingsSheet(props) {
     ]
 
     return [
-      h('h2', { key: 'h' }, t('v2.lyrics')),
+      settingsPageHead('v2.lyrics'),
       lyricGroup('source', sourceRows),
       lyricGroup('timing', timingRows),
       lyricGroup('format', formatRows),
@@ -1783,7 +1796,7 @@ function playbackTab() {
     ]
 
     return [
-      h('h2', { key: 'h' }, t('v2.playback')),
+      settingsPageHead('v2.playback'),
       settingsGroup('transition', 'settings.groupTransition', transitionRows, t('settings.transitionNote')),
       settingsGroup('sound', 'settings.groupSound', soundRows),
       h('div', { key: 'hifi' }, h(HifiSettingsView)),
@@ -2037,6 +2050,7 @@ function playbackTab() {
         h('span', { className: 'mp-online-count' }, t('online.loggedCount', { n: logged, total: ids.length })),
       ),
       h(SettingsNowPlayingCard, { key: 'now-playing' }),
+      h('div', { key: 'accounts-head', className: 'mp-set-label' }, t('online.groupAccounts')),
       h('div', { key: 'grid', className: 'mp-online-grid' }, ids.map(card)),
       h(
         'div',
@@ -2517,7 +2531,7 @@ function playbackTab() {
     ]
 
     return [
-      h('h2', { key: 'h' }, t('v2.dataTab')),
+      settingsPageHead('v2.dataTab'),
       settingsGroup('mediaCache', 'data.groupMedia', mediaRows),
       settingsGroup(
         'cacheDetails',
@@ -2773,7 +2787,7 @@ function AboutUpdateCard() {
 function aboutTab() {
     var kit = typeof hostKitState === 'function' ? hostKitState() : { state: hostUi ? 'native' : 'fallback', missing: [] }
     return [
-      h('h2', { key: 'h' }, t('v2.about')),
+      settingsPageHead('v2.about'),
       h(
         'div',
         { key: 'card', className: 'mp-about-card' },
@@ -2818,26 +2832,31 @@ function aboutTab() {
           t('about.npm'),
         ),
       ),
-      h('div', { key: 'diag-head', className: 'mp-set-label' }, t('about.diagnostics')),
-      h(
-        SetRow,
-        { key: 'hostkit', label: t('v2.hostKit'), desc: t('v2.hostKitDesc') },
-        h(
-          KitTag,
-          { tone: kit.state === 'native' ? 'info' : kit.state === 'partial' ? 'warning' : 'neutral' },
-          kit.state === 'native'
-            ? t('v2.hostKitNative')
-            : kit.state === 'partial'
-              ? t('v2.hostKitPartial', { n: kit.missing.length })
-              : t('v2.hostKitFallback'),
-        ),
+      settingsGroup(
+        'diagnostics',
+        'about.diagnostics',
+        [
+          h(
+            SetRow,
+            { key: 'hostkit', label: t('v2.hostKit'), desc: t('v2.hostKitDesc') },
+            h(
+              KitTag,
+              { tone: kit.state === 'native' ? 'info' : kit.state === 'partial' ? 'warning' : 'neutral' },
+              kit.state === 'native'
+                ? t('v2.hostKitNative')
+                : kit.state === 'partial'
+                  ? t('v2.hostKitPartial', { n: kit.missing.length })
+                  : t('v2.hostKitFallback'),
+            ),
+          ),
+          h(
+            SetRow,
+            { key: 'gallery', label: t('about.componentTest'), desc: t('about.componentTestDesc') },
+            h(Button, { icon: 'list', onClick: function () { setGalleryOpen(true) } }, t('about.componentTestOpen')),
+          ),
+        ],
+        h('p', { key: 'desc', className: 'mp-set-desc' }, t('about.description')),
       ),
-      h(
-        SetRow,
-        { key: 'gallery', label: t('about.componentTest'), desc: t('about.componentTestDesc') },
-        h(Button, { icon: 'list', onClick: function () { setGalleryOpen(true) } }, t('about.componentTestOpen')),
-      ),
-      h('p', { key: 'desc', className: 'mp-set-desc' }, t('about.description')),
     ]
   }
 
