@@ -145,4 +145,18 @@ test('the song page keeps its actions and drops the settings gear', () => {
   assert.doesNotMatch(actions, /iconButton\(\s*'settings'/, 'the gear moved to the panel header')
   assert.doesNotMatch(actions, /iconButton\(\s*'home'/, 'the home button gave its place to the device button')
 })
+
+test('lyrics, audio and look pages use grouped cards', () => {
+  assert.ok(lyrics.includes("mpCard('lyrics-source'"), 'lyrics source card')
+  assert.ok(lyrics.includes("mpCard('lyrics-sync'"), 'lyrics sync card')
+  assert.ok(lyrics.includes("mpCard('lyrics-look'"), 'lyrics look card')
+  for (const key of ['audio-quality', 'audio-playback', 'audio-ui', 'audio-effects']) {
+    assert.ok(audio.includes("mpCard('" + key + "'"), key + ' card')
+  }
+  for (const key of ['look-background', 'look-theme', 'look-tuning']) {
+    assert.ok(look.includes("'" + key + "'"), key + ' card')
+  }
+  assert.ok(look.includes('collapsible: true'), 'the style tuning card starts folded')
+})
+
 console.log('sheet-pages.test.mjs ok')

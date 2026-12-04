@@ -196,6 +196,10 @@ function PlayerSheetInner(props) {
   var lookPickerPair = useState('')
   var lookPicker = lookPickerPair[0]
   var setLookPicker = lookPickerPair[1]
+  // Collapsible cards on the sheet pages (style parameters start folded).
+  var sheetFoldPair = useState({})
+  var sheetFolds = sheetFoldPair[0]
+  var setSheetFolds = sheetFoldPair[1]
 
   var machiViewScenePair = useState('auto')
   var machiViewScene = machiViewScenePair[0]
@@ -740,6 +744,47 @@ function PlayerSheetInner(props) {
     return h(Button, { variant: 'ghost', size: 'sm', onClick: onClick, title: title }, label)
   }
 
+  /** One sheet card: title row, optional action, and a body of DSH rows. */
+  function mpCard(key, title, glyph, children, options) {
+    var opts = options || {}
+    var open = opts.collapsible !== true || sheetFolds[key] === true
+    var action = opts.action || null
+    var head = opts.collapsible === true
+      ? h(
+          'div',
+          { className: 'mp-set-card-head mp-sheet-card-head' },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'mp-sheet-card-toggle',
+              'aria-expanded': open ? 'true' : 'false',
+              onClick: function () {
+                var next = Object.assign({}, sheetFolds)
+                next[key] = !open
+                setSheetFolds(next)
+              },
+            },
+            h('div', { className: 'mp-set-card-title' }, icon(glyph, 13), title),
+            opts.summary ? h('span', { className: 'mp-sheet-card-summary' }, opts.summary) : null,
+            h('span', { className: 'mp-sheet-card-chev', 'aria-hidden': 'true' }, icon(open ? 'chevronDown' : 'chevronRight', 14)),
+          ),
+          action,
+        )
+      : h(
+          'div',
+          { className: 'mp-set-card-head mp-sheet-card-head' },
+          h('div', { className: 'mp-set-card-title' }, icon(glyph, 13), title),
+          action,
+        )
+    return h(
+      'section',
+      { key: 'sheet-card-' + key, className: 'mp-set-card mp-sheet-card' },
+      head,
+      open ? h('div', { className: 'mp-set-card-body' }, children) : null,
+    )
+  }
+
   function mpSection(title, children, action) {
     return h(
       'div',
@@ -784,7 +829,7 @@ function PlayerSheetInner(props) {
       }
       setPrefs({ [key]: Object.assign({}, tuning, { render: Object.assign({}, current, patch) }) })
     }
-    return mpSection(t('settings.renderQuality'), h('div', null,
+    return mpCard('look-render', t('settings.renderQuality'), 'settings', h('div', null,
       mpPanelRow(t('settings.renderScale'), segmented([
         { value: 'global', label: t('settings.followGlobal') },
         { value: '0.5', label: '0.5×' },
@@ -852,8 +897,7 @@ function PlayerSheetInner(props) {
     }
     var orderedStyles = selected.map(function (id) { return byId[id] }).filter(Boolean)
     var restStyles = catalog.filter(function (style) { return selectedSet[style.id] !== true })
-    return mpSection(
-      t('sheet.randomStyleRange'),
+    return mpCard('look-random', t('sheet.randomStyleRange'), 'shuffle',
       h('div', { className: 'mp-random-style-pool' },
         h('p', { className: 'mp-random-style-hint' }, t('sheet.randomStyleHint')),
         h('p', { className: 'mp-random-style-total' },
@@ -902,7 +946,7 @@ function PlayerSheetInner(props) {
           )
         })),
       ),
-      h(Button, { variant: 'ghost', size: 'sm', onClick: reset }, t('sheet.randomStyleReset')),
+      { action: h(Button, { variant: 'ghost', size: 'sm', onClick: reset }, t('sheet.randomStyleReset')) },
     )
   }
 
@@ -913,9 +957,8 @@ function PlayerSheetInner(props) {
     var renderBlock = styleRenderQualityBlock()
     return h(
       'div',
-      { key: 'look-pane' },
-      mpSection(
-        t('sheet.backgroundSection'),
+      { key: 'look-pane', className: 'mp-sheet-cards' },
+      mpCard('look-background', t('sheet.backgroundSection'), 'disc',
         h(
           'div',
           null,
@@ -977,8 +1020,7 @@ function PlayerSheetInner(props) {
           ),
         ),
       ),
-      mpSection(
-        t('sheet.theme'),
+      mpCard('look-theme', t('sheet.theme'), 'disc',
         h(
           'div',
           null,
@@ -1046,10 +1088,16 @@ function PlayerSheetInner(props) {
       ),
       prefs.lyricStyle === 'random' ? randomStyleBlock() : null,
       tuningBlocks.length > 0
-        ? mpSection(
+        ? mpCard(
+            'look-tuning',
             t('sheet.lyricStyleParams'),
+            'equalizer',
             h(TuningGrid, null, tuningBlocks),
-            cardButton(t('sheet.resetStyleParams'), resetStyleParams, t('sheet.resetStyleParams')),
+            {
+              collapsible: true,
+              summary: mpStyleLabelOf(prefs.lyricStyle),
+              action: cardButton(t('sheet.resetStyleParams'), resetStyleParams, t('sheet.resetStyleParams')),
+            },
           )
         : null,
       renderBlock,
@@ -1196,18 +1244,7 @@ function PlayerSheetInner(props) {
           background: 'var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.06))',
         },
       },
-      h(
-        Button,
-        {
-          variant: 'ghost',
-          size: 'sm',
-          title: '-',
-          onClick: function () {
-            step(-250)
-          },
-        },
-        '-',
-      ),
+      h(Button, { variant: 'ghost', size: 'sm', title: '-', onClick: function () { step(-250) } }, '-'),
       h('input', {
         type: 'text',
         inputMode: 'numeric',
@@ -1217,89 +1254,40 @@ function PlayerSheetInner(props) {
           var next = Number(String(event.target.value || '').replace(/[^0-9+-]/g, ''))
           if (typeof props.onOffsetChange === 'function') props.onOffsetChange(Number.isFinite(next) ? next : 0)
         },
-        style: {
-          width: '54px',
-          minWidth: '0',
-          border: '0',
-          outline: '0',
-          background: 'transparent',
-          color: 'inherit',
-          textAlign: 'center',
-          font: 'inherit',
-          fontSize: '12px',
-          fontVariantNumeric: 'tabular-nums',
-        },
+        style: { width: '54px', minWidth: '0', border: '0', outline: '0', background: 'transparent', color: 'inherit', textAlign: 'center', font: 'inherit', fontSize: '12px', fontVariantNumeric: 'tabular-nums' },
       }),
       h('span', { className: 'mp-set-desc', style: { marginTop: 0 } }, 'ms'),
-      h(
-        Button,
-        {
-          variant: 'ghost',
-          size: 'sm',
-          title: '+',
-          onClick: function () {
-            step(250)
-          },
-        },
-        '+',
-      ),
+      h(Button, { variant: 'ghost', size: 'sm', title: '+', onClick: function () { step(250) } }, '+'),
     )
 
     return h(
       'div',
-      { key: 'lyrics-pane' },
-      mpPanelRow(
-        t('sheet.lyrics'),
-        lyricSourceControl(),
-        navidromeServer !== '' ? navidromeServer : undefined,
+      { key: 'lyrics-pane', className: 'mp-sheet-cards' },
+      mpCard('lyrics-source', t('sheet.lyricSourceSection'), 'note',
+        mpPanelRow(t('sheet.lyrics'), lyricSourceControl(), navidromeServer !== '' ? navidromeServer : undefined),
       ),
-
-      mpPanelRow(
-        t('sheet.lyricOffset'),
-        h(
-          'div',
-          { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-          offset !== 0
-            ? h(IconButton, { icon: 'refresh', size: 16, title: t('sheet.offsetReset'), onClick: reset })
-            : null,
-          offsetStepper,
-        ),
-      ),
-      h(
-        'div',
-        { style: { display: 'flex', gap: '8px', padding: '8px 0 4px' } },
-        h(
-          Button,
-          {
-            variant: 'ghost',
-            size: 'md',
-            icon: 'search',
-            onClick: function () {
+      mpCard('lyrics-sync', t('sheet.lyricSyncSection'), 'clock',
+        h('div', null,
+          mpPanelRow(t('sheet.lyricOffset'),
+            h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+              offset !== 0 ? h(IconButton, { icon: 'refresh', size: 16, title: t('sheet.offsetReset'), onClick: reset }) : null,
+              offsetStepper,
+            ),
+          ),
+          h('div', { style: { display: 'flex', gap: '8px', padding: '8px 0 4px' } },
+            h(Button, { variant: 'ghost', size: 'md', icon: 'search', onClick: function () {
               if (typeof props.onAction === 'function') props.onAction('matchOnline')
-            },
-          },
-          t('sheet.matchOnline'),
-        ),
-        h(
-          Button,
-          {
-            variant: 'ghost',
-            size: 'md',
-            icon: 'note',
-            onClick: function () {
+            } }, t('sheet.matchOnline')),
+            h(Button, { variant: 'ghost', size: 'md', icon: 'note', onClick: function () {
               if (typeof props.onOpenLyricFile === 'function') props.onOpenLyricFile()
-            },
-          },
-          t('sheet.lyricFile'),
+            } }, t('sheet.lyricFile')),
+          ),
+          lyricSegRow(),
         ),
       ),
-
-      lyricSegRow(),
-      lyricLookBlock(),
+      mpCard('lyrics-look', t('sheet.lyricLookSection'), 'note', lyricLookBlock()),
     )
   }
-
-
   /** Which preference object a style's tuning rows write (`lyricTuningBlocks` above). */
   var STYLE_TUNING_PREF = {
     classic: 'classicTuning',
@@ -2502,91 +2490,76 @@ function PlayerSheetInner(props) {
     if (preference !== litQuality) qualityHint += ' ' + t('settings.audioQualityFallback', { value: nextLabel })
     return h(
       'div',
-      { key: 'audio-pane' },
-      // Folia's account tab: one provider-filtered quality pick list; a provider that does
-      // not list a level resolves to the nearest one it does list. The preference is global;
-      // a change here only affects the next song, never the current stream.
-      mpPanelRow(
-        t('settings.onlineQuality'),
-        h(KitSelect, {
-          value: litQuality,
-          label: t('settings.onlineQuality'),
-          preferAbove: true,
-          options: qualityLevels.map(function (level) {
-            return { value: level, label: t(audioQualityLabelKey(level) || 'settings.audioQualityUnknown') }
-          }),
-          onChange: function (value) {
-            // Folia: choosing the level already lit for this provider changes nothing;
-            // it must not lower the stored preference for providers that support more.
-            if (value !== litQuality) setPrefs({ onlineQuality: normalizeAudioQuality(value) })
-          },
-        }),
-        qualityHint,
-      ),
-      mpPanelRow(
-        t('settings.audioQualityCurrent'),
-        h('span', { className: 'mp-set-val' }, currentLabel),
-        currentQuality !== '' && currentQuality !== 'local' && currentQuality !== litQuality
-          ? t('settings.onlineQuality') + '：' + nextLabel
-          : null,
-      ),
-      mpPanelRow(t('sheet.volume'), volumeBlock()),
-      // 播放模式只有一个入口：底栏那颗按钮（顺序 → 单曲 → 随机）。这里不再放第二套控件。
-      mpPanelRow(
-        t('sheet.smartFade'),
-        h(Switch, {
-          value: crossfadeFadeSeconds(prefs) > 0,
-          label: t('sheet.smartFade'),
-          onChange: function (value) {
-            setPrefs({ crossfadeEnabled: value })
-          },
-        }),
-      ),
-      gainBlock(),
-      mpPanelRow(
-        t('settings.playerChromeMode'),
-        segmented(
-          [
-            { value: 'always-visible', label: t('settings.playerChromeAlwaysVisible') },
-            { value: 'auto-hide', label: t('settings.playerChromeAutoHide') },
-          ],
-          ['always-visible', 'auto-hide'].indexOf(prefs.playerChromeVisibilityMode) >= 0
-            ? prefs.playerChromeVisibilityMode
-            : (prefs.autoHidePlayerChrome === true ? 'auto-hide' : 'always-visible'),
-          function (value) {
-            setPrefs({
-              playerChromeVisibilityMode: value,
-              autoHidePlayerChrome: value === 'auto-hide',
-              playerChromeModeChosen: true,
-            })
-          },
-        ),
-        t('settings.autoHidePlayerChromeDesc'),
-      ),
-      prefs.playerChromeVisibilityMode === 'auto-hide'
-        ? mpPanelRow(
-            t('settings.playerChromeAutoHideSeconds'),
-            segmented(
-              [1, 2, 3, 4, 5].map(function (seconds) {
-                return {
-                  value: String(seconds),
-                  label: t('settings.playerChromeAutoHideSecondsValue', { n: String(seconds) }),
-                }
+      { key: 'audio-pane', className: 'mp-sheet-cards' },
+      mpCard('audio-quality', t('sheet.audioQualitySection'), 'equalizer',
+        h('div', null,
+          mpPanelRow(t('settings.onlineQuality'),
+            h(KitSelect, {
+              value: litQuality,
+              label: t('settings.onlineQuality'),
+              preferAbove: true,
+              options: qualityLevels.map(function (level) {
+                return { value: level, label: t(audioQualityLabelKey(level) || 'settings.audioQualityUnknown') }
               }),
-              String(prefs.playerChromeAutoHideSeconds || 3),
+              onChange: function (value) {
+                if (value !== litQuality) setPrefs({ onlineQuality: normalizeAudioQuality(value) })
+              },
+            }),
+            qualityHint,
+          ),
+          mpPanelRow(t('settings.audioQualityCurrent'),
+            h('span', { className: 'mp-set-val' }, currentLabel),
+            currentQuality !== '' && currentQuality !== 'local' && currentQuality !== litQuality
+              ? t('settings.onlineQuality') + '：' + nextLabel
+              : null,
+          ),
+        ),
+      ),
+      mpCard('audio-playback', t('sheet.audioPlaybackSection'), 'volume',
+        h('div', null,
+          mpPanelRow(t('sheet.volume'), volumeBlock()),
+          mpPanelRow(t('sheet.smartFade'), h(Switch, {
+            value: crossfadeFadeSeconds(prefs) > 0,
+            label: t('sheet.smartFade'),
+            onChange: function (value) { setPrefs({ crossfadeEnabled: value }) },
+          })),
+          gainBlock(),
+        ),
+      ),
+      mpCard('audio-ui', t('sheet.audioUiSection'), 'eye',
+        h('div', null,
+          mpPanelRow(t('settings.playerChromeMode'),
+            segmented(
+              [
+                { value: 'always-visible', label: t('settings.playerChromeAlwaysVisible') },
+                { value: 'auto-hide', label: t('settings.playerChromeAutoHide') },
+              ],
+              ['always-visible', 'auto-hide'].indexOf(prefs.playerChromeVisibilityMode) >= 0
+                ? prefs.playerChromeVisibilityMode
+                : (prefs.autoHidePlayerChrome === true ? 'auto-hide' : 'always-visible'),
               function (value) {
-                setPrefs({ playerChromeAutoHideSeconds: Number(value) || 3 })
+                setPrefs({ playerChromeVisibilityMode: value, autoHidePlayerChrome: value === 'auto-hide', playerChromeModeChosen: true })
               },
             ),
-            t('settings.playerChromeAutoHideSecondsDesc'),
-          )
-        : null,
-      mpPanelRow(
-        t('sheet.effects'),
-        cardButton(t('sheet.open'), function () {
-          pushLayer('equalizer', {})
-        }),
-        t(normalizeEqPrefs(prefs).enabled ? 'eq.procOn' : 'eq.procOff'),
+            t('settings.autoHidePlayerChromeDesc'),
+          ),
+          prefs.playerChromeVisibilityMode === 'auto-hide'
+            ? mpPanelRow(t('settings.playerChromeAutoHideSeconds'),
+                segmented(
+                  [1, 2, 3, 4, 5].map(function (seconds) {
+                    return { value: String(seconds), label: t('settings.playerChromeAutoHideSecondsValue', { n: String(seconds) }) }
+                  }),
+                  String(prefs.playerChromeAutoHideSeconds || 3),
+                  function (value) { setPrefs({ playerChromeAutoHideSeconds: Number(value) || 3 }) },
+                ),
+                t('settings.playerChromeAutoHideSecondsDesc'),
+              )
+            : null,
+        ),
+      ),
+      mpCard('audio-effects', t('sheet.effects'), 'equalizer',
+        mpPanelRow(t('sheet.effects'), cardButton(t('sheet.open'), function () { pushLayer('equalizer', {}) }),
+          t(normalizeEqPrefs(prefs).enabled ? 'eq.procOn' : 'eq.procOff')),
       ),
     )
   }
