@@ -1374,14 +1374,15 @@ var THEME_CSS = [
   '.mp-cbtn{height:28px;min-width:28px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#a1a1aa);font-size:12px;cursor:pointer;max-width:150px;overflow:hidden}',
   '.mp-cbtn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f4f4f5)}',
   '.mp-cbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-  '.mp-side-row{position:relative;min-width:0}',
+  '.mp-side-row{min-width:0}',
   '.mp-side-icon{position:static;display:grid;place-items:center;width:16px;height:16px}',
-  // 宿主在行尾给「固定 / 取消固定」按钮留了 38px（row padding-right），控件组也停在它左侧，
-  // 否则悬停时固定按钮会盖住音量键。
-  '.mp-side-extras{position:absolute;right:38px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
-  '.mp-side-extras.is-always{opacity:1;pointer-events:auto}',
-  '.mp-side-row:focus-within .mp-side-extras{opacity:1;pointer-events:auto}',
-  '@media (hover: hover){.mp-side-row:hover .mp-side-extras{opacity:1;pointer-events:auto}}',
+  // 播放控件挂在宿主自己的 sidebar.panellist.trailing 槽位里：它是行内的正常 flex 子项，
+  // 和名字、固定按钮由宿主一起排版；固定按钮的 38px 槽位由宿主的 row padding 留出。
+  '.mp-side-trailing{display:inline-flex;align-items:center;gap:1px;flex:none;pointer-events:auto;transition:opacity .14s ease}',
+  '.mp-side-trailing.is-hover{opacity:0;pointer-events:none}',
+  '.mp-side-row:hover .mp-side-trailing.is-hover,.mp-side-row:focus-within .mp-side-trailing.is-hover{opacity:1;pointer-events:auto}',
+  // 宿主悬停时会淡出 trailing 给固定按钮让位；我们的控件已在固定槽左侧，保持可见。
+  '.mp-side-row [class*="panelTrailing"]{opacity:1!important;min-width:0}',
   '.mp-side-wave{display:inline-flex;align-items:flex-end;justify-content:center;gap:2px;width:42px;height:22px;margin:0 3px;flex:none;transform-origin:50% 100%;transition:opacity .3s ease,transform .3s ease}.mp-side-wave.is-fading{opacity:0;transform:scaleY(.15)}',
   '.mp-side-wave i{width:3px;min-height:4px;border-radius:2px;background:linear-gradient(180deg,#9cbcff,#4d7dff);box-shadow:0 0 5px rgba(80,130,255,.35);opacity:1;transition:height .07s linear}',
   '.mp-side-btn{width:20px;height:20px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#a1a1aa);cursor:pointer;padding:0;flex:none}',

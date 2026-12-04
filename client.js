@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.5"
-    var CLIENT_BUILD = "f8f2ad3f768e"
+    var CLIENT_BUILD = "9f25434484b4"
     var BOOT_STARTED_AT = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : 0
 
     // ── src/client/app/runtime.js
@@ -200486,14 +200486,15 @@ window.__ModuleLoader__.load({
       '.mp-cbtn{height:28px;min-width:28px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#a1a1aa);font-size:12px;cursor:pointer;max-width:150px;overflow:hidden}',
       '.mp-cbtn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f4f4f5)}',
       '.mp-cbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.mp-side-row{position:relative;min-width:0}',
+      '.mp-side-row{min-width:0}',
       '.mp-side-icon{position:static;display:grid;place-items:center;width:16px;height:16px}',
-      // 宿主在行尾给「固定 / 取消固定」按钮留了 38px（row padding-right），控件组也停在它左侧，
-      // 否则悬停时固定按钮会盖住音量键。
-      '.mp-side-extras{position:absolute;right:38px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:1px;padding:0;background:transparent;border:0;box-shadow:none;z-index:1;opacity:0;pointer-events:none;transition:opacity .14s ease}',
-      '.mp-side-extras.is-always{opacity:1;pointer-events:auto}',
-      '.mp-side-row:focus-within .mp-side-extras{opacity:1;pointer-events:auto}',
-      '@media (hover: hover){.mp-side-row:hover .mp-side-extras{opacity:1;pointer-events:auto}}',
+      // 播放控件挂在宿主自己的 sidebar.panellist.trailing 槽位里：它是行内的正常 flex 子项，
+      // 和名字、固定按钮由宿主一起排版；固定按钮的 38px 槽位由宿主的 row padding 留出。
+      '.mp-side-trailing{display:inline-flex;align-items:center;gap:1px;flex:none;pointer-events:auto;transition:opacity .14s ease}',
+      '.mp-side-trailing.is-hover{opacity:0;pointer-events:none}',
+      '.mp-side-row:hover .mp-side-trailing.is-hover,.mp-side-row:focus-within .mp-side-trailing.is-hover{opacity:1;pointer-events:auto}',
+      // 宿主悬停时会淡出 trailing 给固定按钮让位；我们的控件已在固定槽左侧，保持可见。
+      '.mp-side-row [class*="panelTrailing"]{opacity:1!important;min-width:0}',
       '.mp-side-wave{display:inline-flex;align-items:flex-end;justify-content:center;gap:2px;width:42px;height:22px;margin:0 3px;flex:none;transform-origin:50% 100%;transition:opacity .3s ease,transform .3s ease}.mp-side-wave.is-fading{opacity:0;transform:scaleY(.15)}',
       '.mp-side-wave i{width:3px;min-height:4px;border-radius:2px;background:linear-gradient(180deg,#9cbcff,#4d7dff);box-shadow:0 0 5px rgba(80,130,255,.35);opacity:1;transition:height .07s linear}',
       '.mp-side-btn{width:20px;height:20px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#a1a1aa);cursor:pointer;padding:0;flex:none}',
@@ -222639,13 +222640,37 @@ window.__ModuleLoader__.load({
     var SIDE_BANDS = [0, 2, 4, 8, 14, 24, 40, 64, 96]
 
     function MusicSideIcon() {
+      var ref = useRef(null)
+      useEffect(function () {
+        var node = ref.current
+        if (node === null) return undefined
+        var row = node.closest('button') || node.closest('[role="button"]') || node.closest('a')
+        if (row === null) return undefined
+        row.classList.add('mp-side-row')
+        row.setAttribute('data-music-panel-row', '1')
+        // 宿主重渲染会覆盖 className；这是给悬停显示和焦点样式用的钩子，丢了要补回来。
+        var observer = typeof MutationObserver === 'function'
+          ? new MutationObserver(function () {
+              if (!row.classList.contains('mp-side-row')) row.classList.add('mp-side-row')
+            })
+          : null
+        if (observer !== null) observer.observe(row, { attributes: true, attributeFilter: ['class'] })
+        return function () {
+          if (observer !== null) observer.disconnect()
+          row.classList.remove('mp-side-row')
+          row.removeAttribute('data-music-panel-row')
+        }
+      }, [])
+      return h('span', { className: 'mp-side-icon', ref: ref }, icon('note', 16))
+    }
+
+    // 播放控件放进宿主自己的 sidebar.panellist.trailing 槽位：它是行内的正常 flex 子项，
+    // 名字、固定按钮和控件由宿主一起排版，不再靠绝对定位 + 预留 padding 去猜位置。
+    function MusicSideTrailing(props) {
+      var sidebarWide = !props || props.wide !== false
       var snap = usePlayerSnapshot()
       var prefs = usePrefs()
       var pageHidden = usePageHidden()
-      var ref = useRef(null)
-      var widePair = useState(false)
-      var wide = widePair[0]
-      var setWide = widePair[1]
       var levelPair = useState([0, 0, 0, 0, 0, 0, 0, 0])
       var levels = levelPair[0]
       var setLevels = levelPair[1]
@@ -222661,142 +222686,18 @@ window.__ModuleLoader__.load({
       var volumeRectPair = useState(null)
       var volumeRect = volumeRectPair[0]
       var setVolumeRect = volumeRectPair[1]
-      // 侧栏控件组与宿主行的占位：控件是绝对定位的，必须在行里预留出它的宽度，
-      // 否则名字会画到控件下面（截图里的重叠）。
-      var extrasRef = useRef(null)
-      var rowStateRef = useRef({ row: null, basePadding: 0 })
       var sidebarControls = ['always', 'hover', 'off', 'controls', 'wave'].indexOf(prefs.sidebarControls) >= 0
         ? prefs.sidebarControls
         : 'always'
-      // 五种模式：常驻 / 悬停 / 关闭 / 仅控件 / 仅音柱。
-      // 非悬停模式即使侧栏偏窄也先渲染，由行宽守卫决定收起；悬停模式仍要求足够宽。
       var sidebarAlways = sidebarControls === 'always' || sidebarControls === 'controls' || sidebarControls === 'wave'
       var showWave = sidebarControls === 'always' || sidebarControls === 'hover' || sidebarControls === 'wave'
       var showButtons = sidebarControls === 'always' || sidebarControls === 'hover' || sidebarControls === 'controls'
-      var showSideExtras = sidebarControls !== 'off' && snap.queue.length > 0
-        && (wide || sidebarAlways)
+      var active = sidebarWide && sidebarControls !== 'off' && snap.queue.length > 0
         && (showButtons || snap.playing === true)
 
       useEffect(function () {
-        if (!showSideExtras || !showButtons) setVolumeOpen(false)
-      }, [showSideExtras, showButtons])
-
-      useEffect(
-        function () {
-          var node = ref.current
-          if (node === null) return undefined
-          // The controls are absolutely positioned so they can sit at the right
-          // edge of the host row. Some DSH sidebar rows are not positioned, which
-          // made them escape to the nearest positioned ancestor (often the whole
-          // sidebar). Mark the host row here instead of relying on its CSS.
-          var row = node.closest('button') || node.closest('[role="button"]') || node.closest('a')
-          if (row !== null) {
-            row.classList.add('mp-side-row')
-            rowStateRef.current = {
-              row: row,
-              basePadding: (function () {
-                try { return parseFloat(window.getComputedStyle(row).paddingRight) || 0 } catch (error) { return 0 }
-              })(),
-            }
-          }
-          // Composer-side controls open the panel queue by clicking this row: the host owns
-          // panel visibility, so asking its own entry is the only supported way to show it.
-          if (row !== null) row.setAttribute('data-music-panel-row', '1')
-          // Host rows are React-managed. When playback starts the host re-renders
-          // and can overwrite className, dropping our positioning hook and making
-          // the controls anchor to the sidebar instead. Put it back if that happens.
-          var rowObserver =
-            typeof MutationObserver === 'function' && row !== null
-              ? new MutationObserver(function () {
-                  if (!row.classList.contains('mp-side-row')) row.classList.add('mp-side-row')
-                })
-              : null
-          if (rowObserver !== null) {
-            rowObserver.observe(row, { attributes: true, attributeFilter: ['class'] })
-          }
-          function measure() {
-            setWide(row !== null && row.getBoundingClientRect().width >= 230)
-          }
-          measure()
-          var observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
-          if (observer !== null && row !== null) observer.observe(row)
-          window.addEventListener('resize', measure)
-          return function () {
-            window.removeEventListener('resize', measure)
-            if (observer !== null) observer.disconnect()
-            if (rowObserver !== null) rowObserver.disconnect()
-            if (row !== null) {
-              row.classList.remove('mp-side-row')
-              row.removeAttribute('data-music-panel-row')
-              row.style.paddingRight = rowStateRef.current.basePadding > 0 ? rowStateRef.current.basePadding + 'px' : ''
-              rowStateRef.current = { row: null, basePadding: 0 }
-            }
-          }
-        },
-        [],
-      )
-
-      // 控件显示时，按控件实际宽度给宿主行加右内边距：名字（及宿主自己的右图标）
-      // 在剩余空间里排布，不会再画到播放控件下面。
-      useEffect(
-        function () {
-          var node = ref.current
-          var state = rowStateRef.current
-          // 宿主重渲染可能换掉行 DOM；重新认领，否则 class / padding 都落在旧节点上。
-          if (node !== null && (state.row === null || state.row.isConnected === false)) {
-            var row = node.closest('button') || node.closest('[role="button"]') || node.closest('a')
-            if (row !== null) {
-              var basePadding = 0
-              try { basePadding = parseFloat(window.getComputedStyle(row).paddingRight) || 0 } catch (error) { basePadding = 0 }
-              row.classList.add('mp-side-row')
-              row.setAttribute('data-music-panel-row', '1')
-              state = { row: row, basePadding: basePadding }
-              rowStateRef.current = state
-            }
-          }
-          if (state.row === null) return undefined
-          function apply() {
-            var extras = extrasRef.current
-            // 不要用 display:none 隐藏：隐藏后量出来宽度是 0，下一次判定永远「放不下」，
-            // 组件就永久消失（只有先关掉再打开、重新挂载出新元素才恢复）。
-            // visibility:hidden 保留布局盒，宽度仍可测，开关都基于真实宽度。
-            if (extras !== null && extras.style.display === 'none') extras.style.display = ''
-            var width = extras !== null ? extras.getBoundingClientRect().width : 0
-            // 优先保证名字：控件右侧只留 10px，且给图标 + 名字至少留 96px。
-            var reserve = Math.ceil(width) + 18
-            // 右侧固定按钮槽：宿主给 row 留了 38px（padding-right）。
-            var pinSlot = 38
-            var rowWidth = state.row.getBoundingClientRect().width
-            var fits = width > 0 && rowWidth >= pinSlot + reserve + 96
-            // 只在一个「已量到宽度」的前提下才隐藏；量不到（布局尚未完成/宿主换行）时先保持可见，
-            // 避免一次零宽度测量把控件永久藏掉。
-            if (extras !== null) extras.style.visibility = showSideExtras && width > 0 && !fits ? 'hidden' : ''
-            if (showSideExtras && fits) {
-              state.row.style.paddingRight = (state.basePadding + reserve) + 'px'
-            } else {
-              state.row.style.paddingRight = state.basePadding > 0 ? state.basePadding + 'px' : ''
-            }
-          }
-          apply()
-          var observers = []
-          if (typeof ResizeObserver === 'function') {
-            if (extrasRef.current !== null) {
-              var extrasObserver = new ResizeObserver(apply)
-              extrasObserver.observe(extrasRef.current)
-              observers.push(extrasObserver)
-            }
-            var rowObserver = new ResizeObserver(apply)
-            rowObserver.observe(state.row)
-            observers.push(rowObserver)
-          }
-          return function () {
-            observers.forEach(function (observer) { observer.disconnect() })
-            if (extrasRef.current !== null) extrasRef.current.style.visibility = ''
-            if (state.row !== null) state.row.style.paddingRight = state.basePadding > 0 ? state.basePadding + 'px' : ''
-          }
-        },
-        [showSideExtras, wide, sidebarControls, snap.queue.length, pageHidden],
-      )
+        if (!active || !showButtons) setVolumeOpen(false)
+      }, [active, showButtons])
 
       useEffect(
         function () {
@@ -222876,79 +222777,73 @@ window.__ModuleLoader__.load({
         )
       }
 
+      if (!active) return null
       return h(
         'span',
-        { className: 'mp-side-icon', ref: ref },
-        icon('note', 16),
-        showSideExtras
+        { className: 'mp-side-trailing' + (sidebarAlways ? ' is-always' : ' is-hover') },
+        showWave && waveVisible
           ? h(
               'span',
-              { ref: extrasRef, className: 'mp-side-extras' + (sidebarAlways ? ' is-always' : '') },
-              showWave && waveVisible
-                ? h(
-                    'span',
-                    { className: cx('mp-side-wave', waveFading && 'is-fading'), 'aria-hidden': 'true' },
-                    levels.map(function (level, index) {
-                      return h('i', {
-                        key: index,
-                        style: { height: Math.round(4 + level * 18) + 'px' },
-                      })
-                    }),
-                  )
-                : null,
-              showButtons
-                ? control('prev', 'prev', t('page.prev'), function () {
-                    player.prev()
-                  })
-                : null,
-              showButtons
-                ? control(
-                    'toggle',
-                    snap.playing ? 'pause' : 'play',
-                    snap.playing ? t('page.pause') : t('page.play'),
-                    function () {
-                      player.toggle()
-                    },
-                  )
-                : null,
-              showButtons
-                ? control('next', 'next', t('page.next'), function () {
-                    player.next()
-                  })
-                : null,
-              showButtons
-                ? h(
-                    'span',
-                    {
-                      key: 'volume',
-                      className: 'mp-side-btn mp-side-vol-btn',
-                      role: 'button',
-                      tabIndex: 0,
-                      title: t('page.volume') + ' · ' + Math.round((snap.muted ? 0 : snap.volume) * 100) + '%',
-                      'aria-label': t('page.volume'),
-                      'data-volume-trigger': '1',
-                      onClick: function (event) {
-                        event.preventDefault()
-                        event.stopPropagation()
-                        var el = event.currentTarget
-                        if (el && typeof el.getBoundingClientRect === 'function') setVolumeRect(el.getBoundingClientRect())
-                        setVolumeOpen(!volumeOpen)
-                      },
-                      onKeyDown: function (event) {
-                        if (event.key !== 'Enter' && event.key !== ' ') return
-                        event.preventDefault()
-                        event.stopPropagation()
-                        var el = event.currentTarget
-                        if (el && typeof el.getBoundingClientRect === 'function') setVolumeRect(el.getBoundingClientRect())
-                        setVolumeOpen(!volumeOpen)
-                      },
-                    },
-                    icon(snap.muted || snap.volume === 0 ? 'mute' : snap.volume < 0.5 ? 'volumeLow' : 'volume', 13),
-                  )
-                : null,
+              { className: cx('mp-side-wave', waveFading && 'is-fading'), 'aria-hidden': 'true' },
+              levels.map(function (level, index) {
+                return h('i', {
+                  key: index,
+                  style: { height: Math.round(4 + level * 18) + 'px' },
+                })
+              }),
             )
           : null,
-        volumeOpen && showSideExtras && showButtons
+        showButtons
+          ? control('prev', 'prev', t('page.prev'), function () {
+              player.prev()
+            })
+          : null,
+        showButtons
+          ? control(
+              'toggle',
+              snap.playing ? 'pause' : 'play',
+              snap.playing ? t('page.pause') : t('page.play'),
+              function () {
+                player.toggle()
+              },
+            )
+          : null,
+        showButtons
+          ? control('next', 'next', t('page.next'), function () {
+              player.next()
+            })
+          : null,
+        showButtons
+          ? h(
+              'span',
+              {
+                key: 'volume',
+                className: 'mp-side-btn mp-side-vol-btn',
+                role: 'button',
+                tabIndex: 0,
+                title: t('page.volume') + ' · ' + Math.round((snap.muted ? 0 : snap.volume) * 100) + '%',
+                'aria-label': t('page.volume'),
+                'data-volume-trigger': '1',
+                onClick: function (event) {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  var el = event.currentTarget
+                  if (el && typeof el.getBoundingClientRect === 'function') setVolumeRect(el.getBoundingClientRect())
+                  setVolumeOpen(!volumeOpen)
+                },
+                onKeyDown: function (event) {
+                  if (event.key !== 'Enter' && event.key !== ' ') return
+                  event.preventDefault()
+                  event.stopPropagation()
+                  var el = event.currentTarget
+                  if (el && typeof el.getBoundingClientRect === 'function') setVolumeRect(el.getBoundingClientRect())
+                  setVolumeOpen(!volumeOpen)
+                },
+              },
+              icon(snap.muted || snap.volume === 0 ? 'mute' : snap.volume < 0.5 ? 'volumeLow' : 'volume', 13),
+            )
+          : null,
+        volumeOpen && showButtons
           ? h(VolumePopover, {
               rect: volumeRect,
               onClose: function () { setVolumeOpen(false) },
@@ -222961,8 +222856,7 @@ window.__ModuleLoader__.load({
             })
           : null,
       )
-     }
-
+    }
     function NewPlaylistDialog(props) {
       var pair = useState('')
       var name = pair[0]
@@ -223204,6 +223098,11 @@ window.__ModuleLoader__.load({
           },
         },
         MusicSideIcon,
+      )
+      mount(
+        'sidebar.panellist.trailing',
+        { name: 'sidebar.panellist.trailing', id: PANEL_ID },
+        MusicSideTrailing,
       )
       mount('main', { name: 'main', key: PANEL_ID }, function () {
         return h(MusicBoundary, null, h(P3Shell))
