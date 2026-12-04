@@ -31,8 +31,11 @@ function P3QueueScrollHint(props) {
       if (row === null) { setDirection(null); return }
       var box = list.getBoundingClientRect()
       var rect = row.getBoundingClientRect()
-      var center = rect.top - box.top + rect.height / 2
-      var next = center < 0 ? 'up' : center > box.height ? 'down' : 'left'
+      // Only up/down are meaningful: hide the hint while the row is already fully
+      // visible, otherwise point toward the side it is on.
+      var next = rect.top >= box.top && rect.bottom <= box.bottom
+        ? null
+        : rect.top < box.top ? 'up' : 'down'
       setDirection(function (old) { return old === next ? old : next })
     }
     function schedule() {
@@ -55,7 +58,7 @@ function P3QueueScrollHint(props) {
     }
   }, [props.currentPath, props.currentIndex, props.queueLength, props.listRef])
   if (direction === null) return null
-  var glyph = direction === 'up' ? 'chevronUp' : direction === 'down' ? 'chevronDown' : 'chevronLeft'
+  var glyph = direction === 'up' ? 'chevronUp' : 'chevronDown'
   return h('button', {
     type: 'button',
     className: 'mp-queue-locate-hint',

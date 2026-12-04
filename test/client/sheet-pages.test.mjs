@@ -53,6 +53,8 @@ test('队列 page: Folia row, move and remove actions', () => {
   }
   assert.match(sheet, /function P3QueueScrollHint\(/, 'the floating pointer is a stable component')
   assert.match(sheet, /list\.scrollTo\(\{ top: Math\.max\(0, target\), behavior: 'smooth' \}\)/, 'clicking the pointer scrolls the list')
+  assert.match(sheet, /direction === 'up' \? 'chevronUp' : 'chevronDown'/, 'the hint has only up/down directions')
+  assert.doesNotMatch(sheet, /chevronLeft/, 'no sideways arrow state remains')
   assert.doesNotMatch(queue, /mpv3-queue-foot|P3QueueSeek|VolumeControl/, 'the transport footer stays out of the queue tab')
 })
 
