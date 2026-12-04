@@ -1055,7 +1055,8 @@ function p3LocateCurrent(snap) {
     var targetSource = provider || 'local'
     var route = p3RouteStore.get()
     var same = route.page === 'playlist' &&
-      p3PlaylistParamMatches(route.param, context.param || context.id) &&
+      (p3PlaylistParamMatches(route.param, context.param || context.id)
+        || p3PlaylistParamMatches(context.param || context.id, route.param)) &&
       String(route.source || '') === targetSource
     var token = p3RequestLocate(current.path, context, {
       kind: 'playlist',

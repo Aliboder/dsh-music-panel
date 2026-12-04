@@ -255,7 +255,8 @@ function P3PlaylistPage(props) {
     var request = locate
     if (!request || !request.target || request.target.kind !== 'playlist') return
     if (request.target.source !== 'local' || !playlist) return
-    if (!p3PlaylistParamMatches(request.target.id, playlist.id)) return
+    if (!p3PlaylistParamMatches(request.target.id, playlist.id)
+      && !p3PlaylistParamMatches(playlist.id, request.target.id)) return
     if (searchQuery !== '') setSearchQuery('')
   }, [locate.token, playlist ? playlist.id : ''])
   if (!playlist) {
@@ -1402,7 +1403,11 @@ function P3OnlinePlaylistPage(props) {
     if (context.source !== 'online') return undefined
     var provider = String(context.provider || context.onlineProvider || props.route.source || '')
     if (provider !== String(props.route.source || '')) return undefined
-    if (!collection || String(collection.id || '') !== String(context.id || context.param || '')) return undefined
+    if (!collection) return undefined
+    var wantedPlaylist = String(context.id || context.param || '')
+    if (String(collection.id || '') !== wantedPlaylist
+      && !p3PlaylistParamMatches(collection.id, wantedPlaylist)
+      && !p3PlaylistParamMatches(wantedPlaylist, collection.id)) return undefined
     var cancelled = false
     var guard = 0
     function delay(ms) {

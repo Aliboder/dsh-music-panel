@@ -463,7 +463,7 @@ function p3PlaylistContextFromTrack(track) {
   var provider = raw.source === 'online' || raw.provider || raw.onlineProvider
     ? String(raw.provider || raw.onlineProvider || (track && track.onlineProvider) || '')
     : ''
-  return p3PlaylistDescriptor(raw, provider)
+  return p3PlaylistDescriptor(Object.assign({}, raw, { id: id }), provider)
 }
 
 /**
@@ -1039,7 +1039,7 @@ function P3List(props) {
       if (target.kind === 'playlist') {
         var targetSource = target.source === 'local' ? 'local' : String(target.provider || '')
         if (route.page !== 'playlist' || String(route.source) !== targetSource) return
-        if (!p3PlaylistParamMatches(route.param, target.id)) return
+        if (!p3PlaylistParamMatches(route.param, target.id) && !p3PlaylistParamMatches(target.id, route.param)) return
       } else if (target.kind === 'browse') {
         if (route.page !== target.page || String(route.source) !== String(target.source)) return
       }

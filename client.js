@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.6"
-    var CLIENT_BUILD = "3c63c1f04461"
+    var CLIENT_BUILD = "6612051a893b"
 
     // ── src/client/app/runtime.js
     /**
@@ -212249,7 +212249,7 @@ window.__ModuleLoader__.load({
       var provider = raw.source === 'online' || raw.provider || raw.onlineProvider
         ? String(raw.provider || raw.onlineProvider || (track && track.onlineProvider) || '')
         : ''
-      return p3PlaylistDescriptor(raw, provider)
+      return p3PlaylistDescriptor(Object.assign({}, raw, { id: id }), provider)
     }
 
     /**
@@ -212825,7 +212825,7 @@ window.__ModuleLoader__.load({
           if (target.kind === 'playlist') {
             var targetSource = target.source === 'local' ? 'local' : String(target.provider || '')
             if (route.page !== 'playlist' || String(route.source) !== targetSource) return
-            if (!p3PlaylistParamMatches(route.param, target.id)) return
+            if (!p3PlaylistParamMatches(route.param, target.id) && !p3PlaylistParamMatches(target.id, route.param)) return
           } else if (target.kind === 'browse') {
             if (route.page !== target.page || String(route.source) !== String(target.source)) return
           }
@@ -213770,7 +213770,8 @@ window.__ModuleLoader__.load({
         var request = locate
         if (!request || !request.target || request.target.kind !== 'playlist') return
         if (request.target.source !== 'local' || !playlist) return
-        if (!p3PlaylistParamMatches(request.target.id, playlist.id)) return
+        if (!p3PlaylistParamMatches(request.target.id, playlist.id)
+          && !p3PlaylistParamMatches(playlist.id, request.target.id)) return
         if (searchQuery !== '') setSearchQuery('')
       }, [locate.token, playlist ? playlist.id : ''])
       if (!playlist) {
@@ -214917,7 +214918,11 @@ window.__ModuleLoader__.load({
         if (context.source !== 'online') return undefined
         var provider = String(context.provider || context.onlineProvider || props.route.source || '')
         if (provider !== String(props.route.source || '')) return undefined
-        if (!collection || String(collection.id || '') !== String(context.id || context.param || '')) return undefined
+        if (!collection) return undefined
+        var wantedPlaylist = String(context.id || context.param || '')
+        if (String(collection.id || '') !== wantedPlaylist
+          && !p3PlaylistParamMatches(collection.id, wantedPlaylist)
+          && !p3PlaylistParamMatches(wantedPlaylist, collection.id)) return undefined
         var cancelled = false
         var guard = 0
         function delay(ms) {
@@ -216988,7 +216993,8 @@ window.__ModuleLoader__.load({
         var targetSource = provider || 'local'
         var route = p3RouteStore.get()
         var same = route.page === 'playlist' &&
-          p3PlaylistParamMatches(route.param, context.param || context.id) &&
+          (p3PlaylistParamMatches(route.param, context.param || context.id)
+            || p3PlaylistParamMatches(context.param || context.id, route.param)) &&
           String(route.source || '') === targetSource
         var token = p3RequestLocate(current.path, context, {
           kind: 'playlist',
