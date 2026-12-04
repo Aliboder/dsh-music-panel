@@ -15,6 +15,8 @@ const core = read('src/client/panel-v3/p3-core.js')
 const pages = read('src/client/panel-v3/p3-pages.js')
 const strings = read('src/client/i18n/strings.js')
 const routes = read('src/host/http/routes/online.js')
+const shell = read('src/client/panel-v3/p3-shell.js')
+const onlineSource = read('src/client/components/online/online.js')
 
 // ── 登录判定 ────────────────────────────────────────────────────────────
 const loggedIn = /function p3SourceLoggedIn\(source\) \{([\s\S]*?)\n\}/.exec(core)
@@ -43,6 +45,10 @@ assert.match(routes, /void refreshKugouAccount\(\)/, 'KuGou refresh must not blo
 // ── Client 侧：正在恢复账号不等于未登录 ─────────────────────────────────
 assert.match(core, /function p3SourceChecking\(source\)/)
 assert.match(pages, /p3SourceChecking\(source\)/)
+
+// ── 歌单首次加载：等账号恢复完，失败自动重试 ─────────────────────────────
+assert.match(shell, /info\.status === 'unknown' \|\| info\.hydration === 'loading'/)
+assert.match(onlineSource, /playlistRetryCount < 2/)
 
 // ── i18n：中英两份都要有 ───────────────────────────────────────────────
 for (const key of ['p3.loginRequired', 'p3.loginRequiredHint', 'p3.failureHint']) {

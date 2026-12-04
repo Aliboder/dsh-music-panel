@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.5"
-    var CLIENT_BUILD = "239eb639cc72"
+    var CLIENT_BUILD = "e5049d41fca9"
 
     // ── src/client/app/runtime.js
     /**
@@ -197129,6 +197129,8 @@ window.__ModuleLoader__.load({
     var onlineSearchToken = 0
     var providersRetryTimer = null
     var providersRetryCount = 0
+    var playlistRetryTimer = null
+    var playlistRetryCount = 0
     var playlistLoadToken = 0
     var playlistCache = new Map()
     var playlistInflight = new Map()
@@ -197264,6 +197266,11 @@ window.__ModuleLoader__.load({
         var body = await getJson(API + 'online/my-playlists?provider=' + encodeURIComponent(target))
         if (token !== playlistLoadToken) return
         var incoming = Array.isArray(body.playlists) ? body.playlists : []
+        playlistRetryCount = 0
+        if (playlistRetryTimer !== null) {
+          clearTimeout(playlistRetryTimer)
+          playlistRetryTimer = null
+        }
         var current = onlineStore.get()
         onlineStore.set({
           playlistsPhase: 'ready',
@@ -197294,6 +197301,17 @@ window.__ModuleLoader__.load({
             error: errorText(error),
             authExpired: isAuthError(errorText(error)) ? target : '',
           })
+          // At app start the provider's session may still be restoring when the first
+          // collection read lands. Retry twice automatically; the manual button remains.
+          var info = (onlineStore.get().providers || {})[target] || {}
+          if (info.loggedIn === true && info.status !== 'unknown' && info.hydration !== 'loading'
+            && playlistRetryTimer === null && playlistRetryCount < 2) {
+            playlistRetryCount += 1
+            playlistRetryTimer = setTimeout(function () {
+              playlistRetryTimer = null
+              if (onlineStore.get().provider === target) void loadMyPlaylists(target)
+            }, 1200 * playlistRetryCount)
+          }
         }
       }
     }
@@ -216897,9 +216915,24 @@ window.__ModuleLoader__.load({
         if (route.source !== 'local') {
           onlineStore.set({ provider: route.source })
           void loadProviders()
-          void loadMyPlaylists(route.source)
+          // Do not ask for playlists before the provider is hydrated: at app start the
+          // request used to race the session restore and leave a permanent error page.
         }
       }, [route.source])
+
+      // Folia: only read an account's collections once the account is known, and re-read
+      // when the kept account finishes hydrating. This replaces the old parallel request
+      // fired on app start.
+      useEffect(function () {
+        if (route.source === 'local') return
+        var info = p3ProviderMap()[route.source]
+        if (!info || info.loggedIn !== true) return
+        if (info.status === 'unknown' || info.hydration === 'loading') return
+        var state = onlineStore.get()
+        if (state.playlistsProvider === route.source
+          && (state.playlistsPhase === 'loading' || state.playlistsPhase === 'ready')) return
+        void loadMyPlaylists(route.source)
+      }, [online.providers, online.providersPhase, route.source])
 
       useEffect(function () {
         var providers = onlineStore.get().providers || {}

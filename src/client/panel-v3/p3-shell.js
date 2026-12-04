@@ -1146,9 +1146,24 @@ function P3Shell() {
     if (route.source !== 'local') {
       onlineStore.set({ provider: route.source })
       void loadProviders()
-      void loadMyPlaylists(route.source)
+      // Do not ask for playlists before the provider is hydrated: at app start the
+      // request used to race the session restore and leave a permanent error page.
     }
   }, [route.source])
+
+  // Folia: only read an account's collections once the account is known, and re-read
+  // when the kept account finishes hydrating. This replaces the old parallel request
+  // fired on app start.
+  useEffect(function () {
+    if (route.source === 'local') return
+    var info = p3ProviderMap()[route.source]
+    if (!info || info.loggedIn !== true) return
+    if (info.status === 'unknown' || info.hydration === 'loading') return
+    var state = onlineStore.get()
+    if (state.playlistsProvider === route.source
+      && (state.playlistsPhase === 'loading' || state.playlistsPhase === 'ready')) return
+    void loadMyPlaylists(route.source)
+  }, [online.providers, online.providersPhase, route.source])
 
   useEffect(function () {
     var providers = onlineStore.get().providers || {}

@@ -85,6 +85,8 @@ var onlineStore = createStore({
 var onlineSearchToken = 0
 var providersRetryTimer = null
 var providersRetryCount = 0
+var playlistRetryTimer = null
+var playlistRetryCount = 0
 var playlistLoadToken = 0
 var playlistCache = new Map()
 var playlistInflight = new Map()
@@ -220,6 +222,11 @@ async function loadMyPlaylists(provider) {
     var body = await getJson(API + 'online/my-playlists?provider=' + encodeURIComponent(target))
     if (token !== playlistLoadToken) return
     var incoming = Array.isArray(body.playlists) ? body.playlists : []
+    playlistRetryCount = 0
+    if (playlistRetryTimer !== null) {
+      clearTimeout(playlistRetryTimer)
+      playlistRetryTimer = null
+    }
     var current = onlineStore.get()
     onlineStore.set({
       playlistsPhase: 'ready',
@@ -250,6 +257,17 @@ async function loadMyPlaylists(provider) {
         error: errorText(error),
         authExpired: isAuthError(errorText(error)) ? target : '',
       })
+      // At app start the provider's session may still be restoring when the first
+      // collection read lands. Retry twice automatically; the manual button remains.
+      var info = (onlineStore.get().providers || {})[target] || {}
+      if (info.loggedIn === true && info.status !== 'unknown' && info.hydration !== 'loading'
+        && playlistRetryTimer === null && playlistRetryCount < 2) {
+        playlistRetryCount += 1
+        playlistRetryTimer = setTimeout(function () {
+          playlistRetryTimer = null
+          if (onlineStore.get().provider === target) void loadMyPlaylists(target)
+        }, 1200 * playlistRetryCount)
+      }
     }
   }
 }
