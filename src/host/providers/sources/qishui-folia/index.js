@@ -10,6 +10,7 @@
 import { createFoliaQishui } from '../../../vendor/qishui-folia/source.bundle.mjs'
 import { createFoliaSource } from '../folia-bridge/bridge.js'
 import { withAuthRetry } from '../folia-bridge/retry.js'
+import { fetchQishuiSeoPlayback } from './seo-playback.js'
 
 export const SOURCE_ID = 'qishui'
 
@@ -28,9 +29,33 @@ export function qishuiFolia() {
   return current
 }
 
+/**
+ * 车机播放接口现在要字节签名头；无签名时 track_entity 没有 player_info。
+ * 失败后走 H5 SEO 通道取明文地址（免费歌整曲、VIP 歌 30 秒试听）；
+ * SEO 也拿不到时把原始错误抛回去，界面保留上游的原因。
+ */
+function withSeoPlayback(definition) {
+  const capabilities = definition && definition.capabilities ? definition.capabilities : {}
+  const playback = capabilities['playback.audio@1']
+  if (playback === undefined || playback === null || typeof playback.getAudioSource !== 'function') return definition
+  const wrapped = {
+    ...playback,
+    async getAudioSource(song, quality) {
+      try {
+        return await playback.getAudioSource(song, quality)
+      } catch (error) {
+        const fallback = await fetchQishuiSeoPlayback(song && song.id !== undefined ? song.id : '', quality)
+        if (fallback !== null) return fallback
+        throw error
+      }
+    },
+  }
+  return { ...definition, capabilities: { ...capabilities, 'playback.audio@1': wrapped } }
+}
+
 export function createQishuiFoliaSource() {
   const module = qishuiFolia()
-  const definition = withAuthRetry(module.definition, {
+  const definition = withAuthRetry(withSeoPlayback(module.definition), {
     shouldRefresh: (error) => Boolean(error) && (error.code === 'auth-required' || GUARD_CODE.test(String(error.message ?? ''))),
     // 读一次账号等于让包续期（包的续期只挂在 login_status 上）。
     refresh: () => module.definition.capabilities['auth@1'].getLoginStatus(),

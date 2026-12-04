@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.5"
-    var CLIENT_BUILD = "7bb2181532aa"
+    var CLIENT_BUILD = "114d609468da"
     var BOOT_STARTED_AT = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : 0
 
     // ── src/client/app/runtime.js
@@ -24659,6 +24659,7 @@ window.__ModuleLoader__.load({
         if (track.onlineProvider === 'navidrome') return subsonicCoverUrl(track.coverArtId)
         // The Host serves the cover cached with a played-through song first; `url` is the
         // fallback while nothing is cached (Folia keys covers by song, not by URL).
+        if (typeof track.coverUrl === 'string' && /^(data|blob):/i.test(track.coverUrl)) return track.coverUrl
         if (typeof track.coverUrl === 'string' && track.coverUrl !== '') {
           return (
             API +
@@ -24717,6 +24718,8 @@ window.__ModuleLoader__.load({
       if (!result) return ''
       if (typeof result.coverArtId === 'string' && result.coverArtId !== '') return subsonicCoverUrl(result.coverArtId)
       if (typeof result.coverUrl !== 'string' || result.coverUrl === '') return ''
+      // 汽水的场景卡封面是平台生成的 data:image/svg+xml，不能再经 /online/cover 代理。
+      if (/^(data|blob):/i.test(result.coverUrl)) return result.coverUrl
       var pid = provider || result.provider || (result.sourceRef && result.sourceRef.sourceId) || ''
       return (
         API +
