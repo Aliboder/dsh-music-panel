@@ -59,9 +59,9 @@ test('the composer seat is one list button, hidden by its own switch', () => {
   const cluster = composerSource.slice(start, end)
   assert.match(cluster, /data-queue-toggle/, 'the seat opens the queue')
   assert.equal(
-    (cluster.match(/mp-cbtn/g) || []).length,
+    (cluster.match(/className: cx\('mp-cbtn'/g) || []).length,
     1,
-    'the seat renders one button: pause/resume lives in the sidebar transport, not here',
+    'the seat renders one queue button',
   )
   assert.doesNotMatch(cluster, /player\.toggle/, 'the seat carries no transport action')
   assert.match(cluster, /prefs\.composerListButton === false/, 'the switch removes the seat')

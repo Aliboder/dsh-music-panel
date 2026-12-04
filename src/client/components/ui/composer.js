@@ -545,6 +545,7 @@ function ComposerQueuePopover(props) {
 function ComposerCluster() {
   var prefs = usePrefs()
   var snap = usePlayerSnapshot()
+  var time = usePlayerTime()
   var anchorPair = useState(null)
   var anchor = anchorPair[0]
   var setAnchor = anchorPair[1]
@@ -552,6 +553,13 @@ function ComposerCluster() {
   var open = openPair[0]
   var setOpen = openPair[1]
   var track = snap.queue[snap.index] || null
+  var coverUrl = track !== null && typeof trackCoverSrc === 'function' ? String(trackCoverSrc(track) || '') : ''
+  var coverAccent = useComposerLyricAccent(coverUrl, prefs.composerLyricColor === 'follow')
+  var ringAccent = composerLyricAccent(prefs.composerLyricColor, coverAccent)
+  var ringDuration = track !== null ? effectivePlayerDuration(time.duration, track.durationSec || 0, time.preview === true) : 0
+  var ringPosition = ringDuration > 0 ? Math.max(0, Math.min(Number(time.currentTime) || 0, ringDuration)) : 0
+  var ringProgress = ringDuration > 0 ? ringPosition / ringDuration : 0
+  var ringLength = 2 * Math.PI * 9
   useEffect(function () {
     if (!open) return undefined
     function onKey(event) {
@@ -585,7 +593,25 @@ function ComposerCluster() {
         title: t('page.queue'),
         onClick: toggle,
       },
-      icon('playlist', 14),
+      h('span', {
+        className: 'mp-cbtn-glyph',
+        style: ringAccent === '' ? undefined : { '--mp-composer-accent': ringAccent },
+      },
+        h('svg', { className: 'mp-cbtn-ring', viewBox: '0 0 20 20', 'aria-hidden': 'true' },
+          h('circle', { className: 'mp-cbtn-ring-track', cx: '10', cy: '10', r: '9' }),
+          h('circle', {
+            className: 'mp-cbtn-ring-fill',
+            cx: '10',
+            cy: '10',
+            r: '9',
+            style: {
+              strokeDasharray: String(ringLength),
+              strokeDashoffset: String(ringLength * (1 - ringProgress)),
+            },
+          }),
+        ),
+        icon('playlist', 14),
+      ),
       h('span', null, trackTitleOf(track)),
     ),
     open

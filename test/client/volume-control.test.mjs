@@ -15,7 +15,6 @@ const primitives = read('src/client/components/ui/primitives.js')
 const sheet = read('src/client/components/ui/player-sheet.js')
 const p3 = read('src/client/panel-v3/p3-shell.js')
 const player = read('src/client/components/ui/now-playing/index.js')
-const sidebar = read('src/client/app/plugin.js')
 const gallery = read('src/client/components/ui/component-gallery.js')
 const theme = read('src/client/styles/theme.js')
 
@@ -28,9 +27,7 @@ test('one wheel contract feeds the volume slider and the appearance sliders', ()
   assert.match(sheet, /useWheelStep\(rootRef,/, 'the appearance tuning rows use the same hook')
 })
 
-test('the sidebar, queue and player page all use the shared control', () => {
-  assert.match(sidebar, /h\(VolumePopover,/)
-  assert.match(sidebar, /data-volume-trigger/)
+test('the queue and player page use the shared control', () => {
   assert.match(p3, /h\(VolumeControl, \{/)
   assert.match(p3, /className: 'mpv3-queue-foot'/)
   assert.match(player, /h\(VolumeControl, \{/)

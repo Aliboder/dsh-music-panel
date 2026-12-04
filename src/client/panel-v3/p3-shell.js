@@ -741,6 +741,17 @@ function P3QueueWave(props) {
   )
 }
 
+function P3QueueSeek(props) {
+  var time = usePlayerTime()
+  var duration = effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true)
+  var position = duration > 0 ? Math.max(0, Math.min(Number(time.currentTime) || 0, duration)) : 0
+  return h('div', { className: 'mpv3-queue-seek' },
+    h('span', { className: 'mpv3-queue-time' }, fmtClock(position)),
+    h(SeekBar, { fallbackDuration: props.fallbackDuration }),
+    h('span', { className: 'mpv3-queue-time' }, fmtClock(duration)),
+  )
+}
+
 function P3Queue(props) {
   var snap = usePlayerSnapshot()
   var dragFrom = useRef(null)
@@ -972,9 +983,7 @@ function P3Queue(props) {
           onClick: function () { player.next() },
         }),
       ),
-      h('div', { className: 'mpv3-queue-seek' },
-        h(SeekBar, { fallbackDuration: current && current.durationSec ? current.durationSec : 0 }),
-      ),
+      h(P3QueueSeek, { fallbackDuration: current && current.durationSec ? current.durationSec : 0 }),
       h(VolumeControl, {
         value: snap.volume,
         muted: snap.muted,
