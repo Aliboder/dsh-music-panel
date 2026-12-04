@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.5"
-    var CLIENT_BUILD = "f276b4a34ff0"
+    var CLIENT_BUILD = "f09f6bc49798"
 
     // ── src/client/app/runtime.js
     /**
@@ -9218,6 +9218,7 @@ window.__ModuleLoader__.load({
         'settings.machiSceneKowloon': '城寨酒吧',
         'settings.machiWeatherFog': '雾',
         'settings.followGlobal': '跟随全局',
+        'settings.followGlobalShort': '跟随',
         'settings.renderQuality': '渲染质量',
         'settings.renderScale': '歌词画布分辨率',
         'settings.antialiasMode': '歌词画布抗锯齿',
@@ -9350,7 +9351,7 @@ window.__ModuleLoader__.load({
         'settings.playerChromeAutoHide': '自动隐藏',
         'settings.playerChromeAutoHideSeconds': '自动隐藏等待',
         'settings.playerChromeAutoHideSecondsValue': '{n} 秒',
-        'settings.playerChromeAutoHideSecondsDesc': '自动收起前的等待时间。',
+        'settings.playerChromeAutoHideSecondsDesc': '自动收起前等待多久。',
         'settings.autoHidePlayerChrome': '自动隐藏播放控制',
         'settings.autoHidePlayerChromeDesc': '鼠标静置后自动收起播放控制。',
         'settings.queueAddBehavior': '加入队列的默认位置',
@@ -9482,6 +9483,7 @@ window.__ModuleLoader__.load({
         'sheet.lyricSourceSection': '歌词来源',
         'sheet.lyricSyncSection': '同步与工具',
         'sheet.lyricLookSection': '样式与显示',
+        'sheet.currentStyle': '当前样式',
         'sheet.audioQualitySection': '音质',
         'sheet.audioPlaybackSection': '音量与过渡',
         'sheet.audioUiSection': '播放控制显示',
@@ -10608,6 +10610,7 @@ window.__ModuleLoader__.load({
         'settings.machiSceneKowloon': 'Kowloon bar',
         'settings.machiWeatherFog': 'Fog',
         'settings.followGlobal': 'Follow global',
+        'settings.followGlobalShort': 'Global',
         'settings.renderQuality': 'Render quality',
         'settings.renderScale': 'Lyric canvas resolution',
         'settings.antialiasMode': 'Lyric canvas anti-aliasing',
@@ -10740,7 +10743,7 @@ window.__ModuleLoader__.load({
         'settings.playerChromeAutoHide': 'Auto-hide',
         'settings.playerChromeAutoHideSeconds': 'Auto-hide delay',
         'settings.playerChromeAutoHideSecondsValue': '{n}s',
-        'settings.playerChromeAutoHideSecondsDesc': 'Delay before hiding the player controls.',
+        'settings.playerChromeAutoHideSecondsDesc': 'Auto-hide delay.',
         'settings.autoHidePlayerChrome': 'Auto-hide player chrome',
         'settings.autoHidePlayerChromeDesc': 'Hide the player controls when the pointer rests.',
         'settings.queueAddBehavior': 'Default position for added songs',
@@ -10870,6 +10873,7 @@ window.__ModuleLoader__.load({
         'sheet.lyricSourceSection': 'Lyric source',
         'sheet.lyricSyncSection': 'Sync & tools',
         'sheet.lyricLookSection': 'Style & display',
+        'sheet.currentStyle': 'Current style',
         'sheet.audioQualitySection': 'Quality',
         'sheet.audioPlaybackSection': 'Volume & transition',
         'sheet.audioUiSection': 'Playback controls',
@@ -200067,15 +200071,10 @@ window.__ModuleLoader__.load({
       '.mp-sheet-card-head{min-height:38px;padding:0 12px}',
       '.mp-sheet-card-head .mp-set-card-title{font-size:13px;line-height:18px;font-weight:600}',
       '.mp-sheet-card .mp-set-row{flex-wrap:nowrap;gap:10px 14px}',
-      '.mp-sheet-card .mp-set-text{flex:1 1 auto;min-width:0}',
-      '.mp-sheet-card .mp-set-control{flex:0 1 auto;min-width:0;flex-wrap:nowrap}',
+      '.mp-sheet-card .mp-set-text{flex:1 1 0;min-width:0}',
+      '.mp-sheet-card .mp-set-control{flex:0 0 auto;min-width:0;max-width:68%;flex-wrap:nowrap}',
       '.mp-sheet-card .mp-set-control > *{min-width:0}',
-      '.mp-sheet-sub{border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.07))}',
-      '.mp-sheet-sub-head{display:flex;align-items:center;gap:8px;width:100%;padding:10px 0 6px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}',
-      '.mp-sheet-sub-head .mp-set-label{font-size:12px;line-height:18px;font-weight:600}',
-      '.mp-sheet-sub-body{padding-bottom:4px}',
       '.mp-sheet-card .mp-set-card-body > div > .mp-set-row:last-child{border-bottom:0}',
-      '.mp-sheet-sub-body > .mp-set-row:last-child{border-bottom:0}',
       '.mp-sheet-card-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}',
       '.mp-sheet-card-summary{margin-left:auto;min-width:0;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
       '.mp-sheet-card-chev{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
@@ -217940,32 +217939,6 @@ window.__ModuleLoader__.load({
         )
       }
 
-      /** A collapsible subsection inside a sheet card; open until the reader folds it. */
-      function mpSheetSubsection(key, title, summary, children) {
-        var open = sheetFolds[key] !== false
-        return h(
-          'div',
-          { className: 'mp-sheet-sub' + (open ? ' is-open' : '') },
-          h(
-            'button',
-            {
-              type: 'button',
-              className: 'mp-sheet-sub-head',
-              'aria-expanded': open ? 'true' : 'false',
-              onClick: function () {
-                var next = Object.assign({}, sheetFolds)
-                next[key] = !open
-                setSheetFolds(next)
-              },
-            },
-            h('span', { className: 'mp-set-label' }, title),
-            summary ? h('span', { className: 'mp-sheet-card-summary' }, summary) : null,
-            h('span', { className: 'mp-sheet-card-chev', 'aria-hidden': 'true' }, icon(open ? 'chevronDown' : 'chevronRight', 14)),
-          ),
-          open ? h('div', { className: 'mp-sheet-sub-body' }, children) : null,
-        )
-      }
-
       function mpSection(title, children, action) {
         return h(
           'div',
@@ -218012,7 +217985,7 @@ window.__ModuleLoader__.load({
         }
         return mpCard('look-render', t('settings.renderQuality'), 'settings', h('div', null,
           mpPanelRow(t('settings.renderScale'), segmented([
-            { value: 'global', label: t('settings.followGlobal') },
+            { value: 'global', label: t('settings.followGlobalShort') },
             { value: '0.5', label: '0.5×' },
             { value: '0.75', label: '0.75×' },
             { value: '1', label: '1×' },
@@ -218020,7 +217993,7 @@ window.__ModuleLoader__.load({
             { value: '2', label: '2×' },
           ], String(scale), function (value) { set({ [machi ? 'renderScale' : 'scale']: value === 'global' ? 'global' : Number(value) }) })),
           mpPanelRow(t('settings.antialiasMode'), segmented([
-            { value: 'global', label: t('settings.followGlobal') },
+            { value: 'global', label: t('settings.followGlobalShort') },
             { value: 'on', label: t('settings.antialiasOn') },
             { value: 'off', label: t('settings.antialiasOff') },
           ], String(antialias), function (value) { set({ antialias: value }) })),
@@ -218466,7 +218439,8 @@ window.__ModuleLoader__.load({
               lyricSegRow(),
             ),
           ),
-          mpCard('lyrics-look', t('sheet.lyricLookSection'), 'note', lyricLookBlock()),
+          mpCard('lyrics-style', t('sheet.lyricStyle'), 'note', lyricStyleBlock()),
+          mpCard('lyrics-display', t('sheet.lyricDisplay'), 'note', lyricDisplayBlock()),
         )
       }
       /** Which preference object a style's tuning rows write (`lyricTuningBlocks` above). */
@@ -218701,16 +218675,13 @@ window.__ModuleLoader__.load({
         )
       }
 
-      /** 歌词样式 + 歌词显示 — the style picker and the display controls, each named in words. */
-      function lyricLookBlock() {
-        var intensity = ['calm', 'normal', 'chaotic'].indexOf(prefs.lyricIntensity) >= 0 ? prefs.lyricIntensity : 'normal'
-        // 译文字号（Folia 的 subtitleFontScale）：歌词字号归外观页的样式参数管，这里只管译文。
-        var subtitleScale = Math.min(140, Math.max(85, Math.round((Number(prefs.subtitleFontScale) || 1) * 100)))
+      /** 歌词样式 — the current style row and its picker. */
+      function lyricStyleBlock() {
         return h(
           'div',
-          { key: 'lyric-look' },
+          { key: 'lyric-style' },
           mpNavRow(
-            t('sheet.lyricStyle'),
+            t('sheet.currentStyle'),
             mpStyleLabelOf(prefs.lyricStyle),
             'note',
             function () {
@@ -218730,49 +218701,49 @@ window.__ModuleLoader__.load({
                 }),
               )
             : null,
-          mpSheetSubsection(
-            'lyric-display',
-            t('sheet.lyricDisplay'),
-            (intensity === 'calm' ? t('settings.lyricIntensityCalm') : intensity === 'chaotic' ? t('settings.lyricIntensityChaotic') : t('settings.lyricIntensityNormal'))
-              + ' · ' + (prefs.showTranslation === true ? t('sheet.translationOn') : t('sheet.translationOff')),
-            h(
-              'div',
-              null,
-              mpPanelRow(
-                t('settings.lyricIntensity'),
-                segmented(
-                  [
-                    { value: 'calm', label: t('settings.lyricIntensityCalm') },
-                    { value: 'normal', label: t('settings.lyricIntensityNormal') },
-                    { value: 'chaotic', label: t('settings.lyricIntensityChaotic') },
-                  ],
-                  intensity,
-                  function (value) {
-                    setPrefs({ lyricIntensity: value })
-                  },
-                ),
-              ),
-              mpPanelRow(
-                t('sheet.showTranslation'),
-                h(Switch, {
-                  value: prefs.showTranslation === true,
-                  label: t('sheet.showTranslation'),
-                  onChange: function (value) {
-                    setPrefs({ showTranslation: value })
-                  },
-                }),
-              ),
-              mpPanelRow(
-                t('sheet.subtitleFontScale'),
-                mpScaleStepper(subtitleScale, 5, function (next) {
-                  setPrefs({ subtitleFontScale: Math.min(140, Math.max(85, next)) / 100 })
-                }),
-              ),
-            ),
-          ),
         )
       }
 
+      /** 歌词显示 — motion, translation and its size; its own card, not a subsection. */
+      function lyricDisplayBlock() {
+        var intensity = ['calm', 'normal', 'chaotic'].indexOf(prefs.lyricIntensity) >= 0 ? prefs.lyricIntensity : 'normal'
+        // 译文字号（Folia 的 subtitleFontScale）：歌词字号归外观页的样式参数管，这里只管译文。
+        var subtitleScale = Math.min(140, Math.max(85, Math.round((Number(prefs.subtitleFontScale) || 1) * 100)))
+        return h(
+          'div',
+          { key: 'lyric-display' },
+          mpPanelRow(
+            t('settings.lyricIntensity'),
+            segmented(
+              [
+                { value: 'calm', label: t('settings.lyricIntensityCalm') },
+                { value: 'normal', label: t('settings.lyricIntensityNormal') },
+                { value: 'chaotic', label: t('settings.lyricIntensityChaotic') },
+              ],
+              intensity,
+              function (value) {
+                setPrefs({ lyricIntensity: value })
+              },
+            ),
+          ),
+          mpPanelRow(
+            t('sheet.showTranslation'),
+            h(Switch, {
+              value: prefs.showTranslation === true,
+              label: t('sheet.showTranslation'),
+              onChange: function (value) {
+                setPrefs({ showTranslation: value })
+              },
+            }),
+          ),
+          mpPanelRow(
+            t('sheet.subtitleFontScale'),
+            mpScaleStepper(subtitleScale, 5, function (next) {
+              setPrefs({ subtitleFontScale: Math.min(140, Math.max(85, next)) / 100 })
+            }),
+          ),
+        )
+      }
       /**
        * 播放列表 — Folia's QueueTab, with the plugin's player actions and DSH rows.
        * The panel body already scrolls, so the list lets that scroll (no nested scrollbar).

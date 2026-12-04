@@ -785,32 +785,6 @@ function PlayerSheetInner(props) {
     )
   }
 
-  /** A collapsible subsection inside a sheet card; open until the reader folds it. */
-  function mpSheetSubsection(key, title, summary, children) {
-    var open = sheetFolds[key] !== false
-    return h(
-      'div',
-      { className: 'mp-sheet-sub' + (open ? ' is-open' : '') },
-      h(
-        'button',
-        {
-          type: 'button',
-          className: 'mp-sheet-sub-head',
-          'aria-expanded': open ? 'true' : 'false',
-          onClick: function () {
-            var next = Object.assign({}, sheetFolds)
-            next[key] = !open
-            setSheetFolds(next)
-          },
-        },
-        h('span', { className: 'mp-set-label' }, title),
-        summary ? h('span', { className: 'mp-sheet-card-summary' }, summary) : null,
-        h('span', { className: 'mp-sheet-card-chev', 'aria-hidden': 'true' }, icon(open ? 'chevronDown' : 'chevronRight', 14)),
-      ),
-      open ? h('div', { className: 'mp-sheet-sub-body' }, children) : null,
-    )
-  }
-
   function mpSection(title, children, action) {
     return h(
       'div',
@@ -857,7 +831,7 @@ function PlayerSheetInner(props) {
     }
     return mpCard('look-render', t('settings.renderQuality'), 'settings', h('div', null,
       mpPanelRow(t('settings.renderScale'), segmented([
-        { value: 'global', label: t('settings.followGlobal') },
+        { value: 'global', label: t('settings.followGlobalShort') },
         { value: '0.5', label: '0.5×' },
         { value: '0.75', label: '0.75×' },
         { value: '1', label: '1×' },
@@ -865,7 +839,7 @@ function PlayerSheetInner(props) {
         { value: '2', label: '2×' },
       ], String(scale), function (value) { set({ [machi ? 'renderScale' : 'scale']: value === 'global' ? 'global' : Number(value) }) })),
       mpPanelRow(t('settings.antialiasMode'), segmented([
-        { value: 'global', label: t('settings.followGlobal') },
+        { value: 'global', label: t('settings.followGlobalShort') },
         { value: 'on', label: t('settings.antialiasOn') },
         { value: 'off', label: t('settings.antialiasOff') },
       ], String(antialias), function (value) { set({ antialias: value }) })),
@@ -1311,7 +1285,8 @@ function PlayerSheetInner(props) {
           lyricSegRow(),
         ),
       ),
-      mpCard('lyrics-look', t('sheet.lyricLookSection'), 'note', lyricLookBlock()),
+      mpCard('lyrics-style', t('sheet.lyricStyle'), 'note', lyricStyleBlock()),
+      mpCard('lyrics-display', t('sheet.lyricDisplay'), 'note', lyricDisplayBlock()),
     )
   }
   /** Which preference object a style's tuning rows write (`lyricTuningBlocks` above). */
@@ -1546,16 +1521,13 @@ function PlayerSheetInner(props) {
     )
   }
 
-  /** 歌词样式 + 歌词显示 — the style picker and the display controls, each named in words. */
-  function lyricLookBlock() {
-    var intensity = ['calm', 'normal', 'chaotic'].indexOf(prefs.lyricIntensity) >= 0 ? prefs.lyricIntensity : 'normal'
-    // 译文字号（Folia 的 subtitleFontScale）：歌词字号归外观页的样式参数管，这里只管译文。
-    var subtitleScale = Math.min(140, Math.max(85, Math.round((Number(prefs.subtitleFontScale) || 1) * 100)))
+  /** 歌词样式 — the current style row and its picker. */
+  function lyricStyleBlock() {
     return h(
       'div',
-      { key: 'lyric-look' },
+      { key: 'lyric-style' },
       mpNavRow(
-        t('sheet.lyricStyle'),
+        t('sheet.currentStyle'),
         mpStyleLabelOf(prefs.lyricStyle),
         'note',
         function () {
@@ -1575,49 +1547,49 @@ function PlayerSheetInner(props) {
             }),
           )
         : null,
-      mpSheetSubsection(
-        'lyric-display',
-        t('sheet.lyricDisplay'),
-        (intensity === 'calm' ? t('settings.lyricIntensityCalm') : intensity === 'chaotic' ? t('settings.lyricIntensityChaotic') : t('settings.lyricIntensityNormal'))
-          + ' · ' + (prefs.showTranslation === true ? t('sheet.translationOn') : t('sheet.translationOff')),
-        h(
-          'div',
-          null,
-          mpPanelRow(
-            t('settings.lyricIntensity'),
-            segmented(
-              [
-                { value: 'calm', label: t('settings.lyricIntensityCalm') },
-                { value: 'normal', label: t('settings.lyricIntensityNormal') },
-                { value: 'chaotic', label: t('settings.lyricIntensityChaotic') },
-              ],
-              intensity,
-              function (value) {
-                setPrefs({ lyricIntensity: value })
-              },
-            ),
-          ),
-          mpPanelRow(
-            t('sheet.showTranslation'),
-            h(Switch, {
-              value: prefs.showTranslation === true,
-              label: t('sheet.showTranslation'),
-              onChange: function (value) {
-                setPrefs({ showTranslation: value })
-              },
-            }),
-          ),
-          mpPanelRow(
-            t('sheet.subtitleFontScale'),
-            mpScaleStepper(subtitleScale, 5, function (next) {
-              setPrefs({ subtitleFontScale: Math.min(140, Math.max(85, next)) / 100 })
-            }),
-          ),
-        ),
-      ),
     )
   }
 
+  /** 歌词显示 — motion, translation and its size; its own card, not a subsection. */
+  function lyricDisplayBlock() {
+    var intensity = ['calm', 'normal', 'chaotic'].indexOf(prefs.lyricIntensity) >= 0 ? prefs.lyricIntensity : 'normal'
+    // 译文字号（Folia 的 subtitleFontScale）：歌词字号归外观页的样式参数管，这里只管译文。
+    var subtitleScale = Math.min(140, Math.max(85, Math.round((Number(prefs.subtitleFontScale) || 1) * 100)))
+    return h(
+      'div',
+      { key: 'lyric-display' },
+      mpPanelRow(
+        t('settings.lyricIntensity'),
+        segmented(
+          [
+            { value: 'calm', label: t('settings.lyricIntensityCalm') },
+            { value: 'normal', label: t('settings.lyricIntensityNormal') },
+            { value: 'chaotic', label: t('settings.lyricIntensityChaotic') },
+          ],
+          intensity,
+          function (value) {
+            setPrefs({ lyricIntensity: value })
+          },
+        ),
+      ),
+      mpPanelRow(
+        t('sheet.showTranslation'),
+        h(Switch, {
+          value: prefs.showTranslation === true,
+          label: t('sheet.showTranslation'),
+          onChange: function (value) {
+            setPrefs({ showTranslation: value })
+          },
+        }),
+      ),
+      mpPanelRow(
+        t('sheet.subtitleFontScale'),
+        mpScaleStepper(subtitleScale, 5, function (next) {
+          setPrefs({ subtitleFontScale: Math.min(140, Math.max(85, next)) / 100 })
+        }),
+      ),
+    )
+  }
   /**
    * 播放列表 — Folia's QueueTab, with the plugin's player actions and DSH rows.
    * The panel body already scrolls, so the list lets that scroll (no nested scrollbar).

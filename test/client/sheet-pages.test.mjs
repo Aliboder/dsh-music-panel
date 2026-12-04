@@ -51,12 +51,12 @@ test('歌词 page: source, timeline, match/file, word split and style', () => {
     assert.ok(lyrics.includes("t('" + key + "')"), key + ' stays on the lyrics page')
   }
   assert.match(lyrics, /lyricSegRow\(\)/, 'the word split is on the lyrics page')
-  assert.match(lyrics, /lyricLookBlock\(\)/, 'the lyric style is on the lyrics page')
+  assert.match(lyrics, /lyricStyleBlock\(\)/, 'the lyric style is on the lyrics page')
   assert.doesNotMatch(lyrics, /sheet\.audioGain/, 'the gain control left the lyrics page')
 })
 
 test('歌词显示 has named controls, not glyph-only buttons', () => {
-  const style = paneSource('lyricLookBlock')
+  const style = paneSource('lyricDisplayBlock')
   for (const key of ['settings.lyricIntensity', 'sheet.showTranslation', 'sheet.subtitleFontScale']) {
     assert.ok(style.includes("t('" + key + "')"), key + ' is labelled in the lyric display group')
   }
@@ -149,9 +149,8 @@ test('the song page keeps its actions and drops the settings gear', () => {
 test('lyrics, audio and look pages use grouped cards', () => {
   assert.ok(lyrics.includes("mpCard('lyrics-source'"), 'lyrics source card')
   assert.ok(lyrics.includes("mpCard('lyrics-sync'"), 'lyrics sync card')
-  assert.ok(lyrics.includes("mpCard('lyrics-look'"), 'lyrics look card')
-  assert.ok(sheet.includes("mpSheetSubsection("), 'lyric display is a collapsible subsection')
-  assert.ok(sheet.includes("'lyric-display'"), 'lyric display subsection id')
+  assert.ok(lyrics.includes("mpCard('lyrics-style'"), 'lyric style is its own card')
+  assert.ok(lyrics.includes("mpCard('lyrics-display'"), 'lyric display is its own card')
   for (const key of ['audio-quality', 'audio-playback', 'audio-ui', 'audio-effects']) {
     assert.ok(audio.includes("mpCard('" + key + "'"), key + ' card')
   }
