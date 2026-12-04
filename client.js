@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.5"
-    var CLIENT_BUILD = "15e7b8846711"
+    var CLIENT_BUILD = "a09f552d07ac"
 
     // ── src/client/app/runtime.js
     /**
@@ -200068,6 +200068,11 @@ window.__ModuleLoader__.load({
       '.mp-root-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',
       '.mp-set-card-body > .mp-root-row:first-child{border-top:0}',
       '.mp-sheet-cards .mp-set-card:first-child{margin-top:0}',
+      '.mp-card-page-queue{height:100%;min-height:0;display:flex;flex-direction:column}',
+      '.mp-card-page-queue .mp-queue-pane{flex:1 1 auto;min-height:0;height:100%;display:flex;flex-direction:column}',
+      '.mp-card-page-queue .mpv3-queue-head,.mp-card-page-queue .mpv3-queue-foot{flex:none}',
+      '.mp-card-page-queue .mpv3-queue-list{flex:1 1 auto;min-height:0}',
+      '.mp-card-page-queue .mpv3-queue-empty{flex:1 1 auto}',
       '.mp-sheet-card-head{min-height:40px;padding:0 12px}',
       '.mp-sheet-card-head .mp-set-card-title{font-size:14px;line-height:20px;font-weight:650}',
       '.mp-sheet-card .mp-set-row{flex-wrap:nowrap;gap:10px 14px}',
@@ -218759,8 +218764,6 @@ window.__ModuleLoader__.load({
         var currentTrack = queue[current] || null
         // The queue's own order is the play order (a shuffle rewrites the queue itself).
         var order = queue.map(function (_, index) { return index })
-        // Leave room for the transport footer so the last row is not hidden under it.
-        var listHeight = Math.max(240, Math.min(900, (typeof window !== 'undefined' ? window.innerHeight : 900) - 360))
         function move(index, target) {
           if (!Number.isInteger(index) || index < 0 || index >= queue.length) return
           var indices = queue.map(function (_, at) { return at })
@@ -218814,10 +218817,7 @@ window.__ModuleLoader__.load({
           ),
           queue.length === 0
             ? h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty')))
-            : h('div', {
-                className: 'mpv3-queue-list',
-                style: { height: String(listHeight) + 'px', overflowY: 'auto' },
-              },
+            : h('div', { className: 'mpv3-queue-list' },
                 order.map(function (at, position) {
                   var track = queue[at]
                   if (track === null || typeof track !== 'object') return null
@@ -219825,7 +219825,7 @@ window.__ModuleLoader__.load({
               id: 'mp-card-panel-' + String(index),
               role: 'tabpanel',
               'aria-labelledby': 'mp-card-tab-' + String(index),
-              className: 'mp-card-page',
+              className: 'mp-card-page' + (index === 2 ? ' mp-card-page-queue' : ''),
               style: { animation: 'mp-page-in ' + MP_DUR_MOVE + 's cubic-bezier(.22,1,.36,1) backwards' },
             },
             bodies[index],

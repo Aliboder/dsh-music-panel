@@ -40,7 +40,8 @@ test('five tabs, one subject each', () => {
 
 test('队列 page: Folia row, move and remove actions', () => {
   assert.match(queue, /mpv3-queue-row/, 'the queue renders the playback queue rows')
-  assert.match(queue, /overflowY: 'auto'/, 'the queue scrolls long lists')
+  assert.match(queue, /mpv3-queue-list/, 'the queue scrolls long lists')
+  assert.match(sheet, /mp-card-page-queue/, 'the queue page fills the card so header/footer stay put')
   assert.match(queue, /mpv3-queue-name/, 'the queue uses the playback queue title style')
   assert.match(queue, /player\.reorderQueue/, 'move next/end uses the player order')
   assert.match(queue, /player\.removeQueueAt/, 'remove uses the player queue')

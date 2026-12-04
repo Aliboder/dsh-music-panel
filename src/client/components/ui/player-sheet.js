@@ -1605,8 +1605,6 @@ function PlayerSheetInner(props) {
     var currentTrack = queue[current] || null
     // The queue's own order is the play order (a shuffle rewrites the queue itself).
     var order = queue.map(function (_, index) { return index })
-    // Leave room for the transport footer so the last row is not hidden under it.
-    var listHeight = Math.max(240, Math.min(900, (typeof window !== 'undefined' ? window.innerHeight : 900) - 360))
     function move(index, target) {
       if (!Number.isInteger(index) || index < 0 || index >= queue.length) return
       var indices = queue.map(function (_, at) { return at })
@@ -1660,10 +1658,7 @@ function PlayerSheetInner(props) {
       ),
       queue.length === 0
         ? h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty')))
-        : h('div', {
-            className: 'mpv3-queue-list',
-            style: { height: String(listHeight) + 'px', overflowY: 'auto' },
-          },
+        : h('div', { className: 'mpv3-queue-list' },
             order.map(function (at, position) {
               var track = queue[at]
               if (track === null || typeof track !== 'object') return null
@@ -2671,7 +2666,7 @@ function PlayerSheetInner(props) {
           id: 'mp-card-panel-' + String(index),
           role: 'tabpanel',
           'aria-labelledby': 'mp-card-tab-' + String(index),
-          className: 'mp-card-page',
+          className: 'mp-card-page' + (index === 2 ? ' mp-card-page-queue' : ''),
           style: { animation: 'mp-page-in ' + MP_DUR_MOVE + 's cubic-bezier(.22,1,.36,1) backwards' },
         },
         bodies[index],
