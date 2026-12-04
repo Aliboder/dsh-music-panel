@@ -44,6 +44,9 @@ test('队列 page: Folia row, move and remove actions', () => {
   assert.match(queue, /mpv3-queue-name/, 'the queue uses the playback queue title style')
   assert.match(queue, /player\.reorderQueue/, 'move next/end uses the player order')
   assert.match(queue, /player\.removeQueueAt/, 'remove uses the player queue')
+  for (const token of ['mpv3-queue-foot', 'P3QueueSeek', 'VolumeControl', 'cyclePlayMode', 'page.locateCurrent']) {
+    assert.ok(queue.includes(token), 'the queue tab carries ' + token)
+  }
 })
 
 test('歌词 page: source, timeline, match/file, word split and style', () => {

@@ -1602,9 +1602,11 @@ function PlayerSheetInner(props) {
   function cardQueuePane() {
     var queue = Array.isArray(snap.queue) ? snap.queue : []
     var current = Number(snap.index)
+    var currentTrack = queue[current] || null
     // The queue's own order is the play order (a shuffle rewrites the queue itself).
     var order = queue.map(function (_, index) { return index })
-    var listHeight = Math.max(320, Math.min(900, (typeof window !== 'undefined' ? window.innerHeight : 900) - 300))
+    // Leave room for the transport footer so the last row is not hidden under it.
+    var listHeight = Math.max(240, Math.min(900, (typeof window !== 'undefined' ? window.innerHeight : 900) - 360))
     function move(index, target) {
       if (!Number.isInteger(index) || index < 0 || index >= queue.length) return
       var indices = queue.map(function (_, at) { return at })
@@ -1639,6 +1641,22 @@ function PlayerSheetInner(props) {
               },
             })
           : null,
+        h(IconButton, {
+          icon: playModeIcon(playModeOf(snap)),
+          size: 15,
+          active: playModeOf(snap) !== 'sequence',
+          title: t('p3.playMode') + ': ' + playModeLabel(playModeOf(snap)),
+          onClick: function () { cyclePlayMode(snap) },
+        }),
+        h(IconButton, {
+          icon: 'target',
+          size: 15,
+          title: t('page.locateCurrent'),
+          onClick: function () {
+            p3LocateCurrent(snap)
+            if (typeof onClose === 'function') onClose()
+          },
+        }),
       ),
       queue.length === 0
         ? h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty')))
@@ -1678,6 +1696,40 @@ function PlayerSheetInner(props) {
               )
             }),
           ),
+      h('div', { className: 'mpv3-queue-foot' },
+        h('div', { className: 'mpv3-queue-transport' },
+          h(IconButton, {
+            icon: 'prev',
+            size: 16,
+            title: t('page.prev'),
+            disabled: queue.length === 0,
+            onClick: function () { player.prev() },
+          }),
+          h(IconButton, {
+            icon: snap.playing ? 'pause' : 'play',
+            size: 16,
+            title: snap.playing ? t('page.pause') : t('page.play'),
+            className: 'mpv3-queue-play',
+            disabled: queue.length === 0,
+            onClick: function () { player.toggle() },
+          }),
+          h(IconButton, {
+            icon: 'next',
+            size: 16,
+            title: t('page.next'),
+            disabled: queue.length === 0,
+            onClick: function () { player.next() },
+          }),
+        ),
+        h(P3QueueSeek, { fallbackDuration: currentTrack && currentTrack.durationSec ? currentTrack.durationSec : 0 }),
+        h(VolumeControl, {
+          value: snap.volume,
+          muted: snap.muted,
+          showValue: true,
+          onChange: function (next) { player.setVolume(next) },
+          onMutedChange: function (next) { player.setMuted(next) },
+        }),
+      ),
     )
   }
   /** Folia classic's own tuning controls (settings are DSH rows; values are Folia's). */
