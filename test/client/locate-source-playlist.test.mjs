@@ -14,6 +14,7 @@ const player = readFileSync(join(ROOT, 'src/client/services/player/player.js'), 
 const nav = readFileSync(join(ROOT, 'src/client/panel-v3/p3-nav.js'), 'utf8')
 const pages = readFileSync(join(ROOT, 'src/client/panel-v3/p3-pages.js'), 'utf8')
 const online = readFileSync(join(ROOT, 'src/client/components/online/online.js'), 'utf8')
+const composer = readFileSync(join(ROOT, 'src/client/components/ui/composer.js'), 'utf8')
 
 test('playing from a playlist stamps its tracks with the source playlist', () => {
   assert.match(core, /function p3ActivePlaylistContext\(\)/, 'the active playlist page is recognized')
@@ -47,6 +48,13 @@ test('locate scrolls only the list viewport', () => {
   assert.match(core, /var locate = useStore\(p3LocateStore\)/, 'the virtual list subscribes to locate requests')
   assert.match(core, /items\[i\]\.path === path/, 'it finds the target index')
   assert.match(core, /el\.scrollTop = Math\.min\(max, Math\.max\(0, top\)\)/, 'it jumps the virtual viewport before p3LocateRow polls')
+})
+
+test('composer locate opens the plugin panel and runs the same locate', () => {
+  assert.match(shell, /function p3OpenPanel\(\)/, 'the panel has an explicit open helper')
+  assert.match(shell, /querySelector\('\.mp-side-icon'\)/, 'it clicks the real sidebar row, not only a data attribute')
+  assert.match(composer, /p3OpenPanel\(\)[\s\S]{0,120}p3LocateCurrent\(snap\)/, 'composer opens the panel before locating')
+  assert.doesNotMatch(composer, /onLocate: function \(\) \{[\s\S]{0,200}p3OpenQueue\(\)/, 'composer locate no longer just opens the queue')
 })
 
 test('locate from the full-screen player closes it before revealing the panel row', () => {

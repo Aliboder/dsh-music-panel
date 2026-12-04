@@ -15,13 +15,27 @@ function p3SetQueueOpen(open) {
   p3QueueStore.set({ open: open === true })
 }
 
+/** Bring the plugin panel up when the host has it unmounted or hidden (e.g. from chat). */
+function p3OpenPanel() {
+  if (typeof document === 'undefined') return
+  var root = document.querySelector('.mpv3-root')
+  // A mounted but hidden panel has no client rects (inactive host tab); click the
+  // sidebar row to activate it instead of assuming it is already visible.
+  if (root !== null && root.getClientRects().length > 0) return
+  var marker = document.querySelector('.mp-side-icon')
+  if (marker !== null && typeof marker.click === 'function') {
+    // The host row handles the click on an ancestor; a click on the slot bubbles there.
+    marker.click()
+    return
+  }
+  var row = document.querySelector('[data-music-panel-row]')
+  if (row !== null && typeof row.click === 'function') row.click()
+}
+
 /** Open the queue from anywhere, bringing the panel up when it is not mounted. */
 function p3OpenQueue() {
   p3SetQueueOpen(true)
-  if (typeof document === 'undefined') return
-  if (document.querySelector('.mpv3-root') !== null) return
-  var row = document.querySelector('[data-music-panel-row]')
-  if (row !== null && typeof row.click === 'function') row.click()
+  p3OpenPanel()
 }
 
 function p3AccountPictureSrc(url) {

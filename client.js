@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.6"
-    var CLIENT_BUILD = "6612051a893b"
+    var CLIENT_BUILD = "d0f283861058"
 
     // ── src/client/app/runtime.js
     /**
@@ -215953,13 +215953,27 @@ window.__ModuleLoader__.load({
       p3QueueStore.set({ open: open === true })
     }
 
+    /** Bring the plugin panel up when the host has it unmounted or hidden (e.g. from chat). */
+    function p3OpenPanel() {
+      if (typeof document === 'undefined') return
+      var root = document.querySelector('.mpv3-root')
+      // A mounted but hidden panel has no client rects (inactive host tab); click the
+      // sidebar row to activate it instead of assuming it is already visible.
+      if (root !== null && root.getClientRects().length > 0) return
+      var marker = document.querySelector('.mp-side-icon')
+      if (marker !== null && typeof marker.click === 'function') {
+        // The host row handles the click on an ancestor; a click on the slot bubbles there.
+        marker.click()
+        return
+      }
+      var row = document.querySelector('[data-music-panel-row]')
+      if (row !== null && typeof row.click === 'function') row.click()
+    }
+
     /** Open the queue from anywhere, bringing the panel up when it is not mounted. */
     function p3OpenQueue() {
       p3SetQueueOpen(true)
-      if (typeof document === 'undefined') return
-      if (document.querySelector('.mpv3-root') !== null) return
-      var row = document.querySelector('[data-music-panel-row]')
-      if (row !== null && typeof row.click === 'function') row.click()
+      p3OpenPanel()
     }
 
     function p3AccountPictureSrc(url) {
@@ -222374,9 +222388,12 @@ window.__ModuleLoader__.load({
                   setOpen(false)
                 },
                 onLocate: function () {
-                  // The one action that does move: the panel's queue, at the current track.
+                  // The one action that does move: reveal the plugin panel and locate the
+                  // current track in its source playlist. Opening the queue again would
+                  // strand the user on the chat page.
                   setOpen(false)
-                  p3OpenQueue()
+                  p3OpenPanel()
+                  p3LocateCurrent(snap)
                 },
               }),
             )

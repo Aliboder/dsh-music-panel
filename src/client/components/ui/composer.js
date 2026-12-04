@@ -625,9 +625,12 @@ function ComposerCluster() {
               setOpen(false)
             },
             onLocate: function () {
-              // The one action that does move: the panel's queue, at the current track.
+              // The one action that does move: reveal the plugin panel and locate the
+              // current track in its source playlist. Opening the queue again would
+              // strand the user on the chat page.
               setOpen(false)
-              p3OpenQueue()
+              p3OpenPanel()
+              p3LocateCurrent(snap)
             },
           }),
         )
