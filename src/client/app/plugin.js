@@ -106,16 +106,35 @@ function MusicSideIcon() {
   // 在剩余空间里排布，不会再画到播放控件下面。
   useEffect(
     function () {
+      var node = ref.current
       var state = rowStateRef.current
+      // 宿主重渲染可能换掉行 DOM；重新认领，否则 class / padding 都落在旧节点上。
+      if (node !== null && (state.row === null || state.row.isConnected === false)) {
+        var row = node.closest('button') || node.closest('[role="button"]') || node.closest('a')
+        if (row !== null) {
+          var basePadding = 0
+          try { basePadding = parseFloat(window.getComputedStyle(row).paddingRight) || 0 } catch (error) { basePadding = 0 }
+          row.classList.add('mp-side-row')
+          row.setAttribute('data-music-panel-row', '1')
+          state = { row: row, basePadding: basePadding }
+          rowStateRef.current = state
+        }
+      }
       if (state.row === null) return undefined
       function apply() {
-        var width = extrasRef.current !== null ? extrasRef.current.getBoundingClientRect().width : 0
+        var extras = extrasRef.current
+        // 不要用 display:none 隐藏：隐藏后量出来宽度是 0，下一次判定永远「放不下」，
+        // 组件就永久消失（只有先关掉再打开、重新挂载出新元素才恢复）。
+        // visibility:hidden 保留布局盒，宽度仍可测，开关都基于真实宽度。
+        if (extras !== null && extras.style.display === 'none') extras.style.display = ''
+        var width = extras !== null ? extras.getBoundingClientRect().width : 0
         // 优先保证名字：控件右侧只留 10px，且给图标 + 名字至少留 96px。
         var reserve = Math.ceil(width) + 18
         var rowWidth = state.row.getBoundingClientRect().width
         var fits = width > 0 && rowWidth >= reserve + 96
-        var extras = extrasRef.current
-        if (extras !== null) extras.style.display = showSideExtras && !fits ? 'none' : ''
+        // 只在一个「已量到宽度」的前提下才隐藏；量不到（布局尚未完成/宿主换行）时先保持可见，
+        // 避免一次零宽度测量把控件永久藏掉。
+        if (extras !== null) extras.style.visibility = showSideExtras && width > 0 && !fits ? 'hidden' : ''
         if (showSideExtras && fits) {
           state.row.style.paddingRight = (state.basePadding + reserve) + 'px'
         } else {
@@ -123,10 +142,20 @@ function MusicSideIcon() {
         }
       }
       apply()
-      var observer = typeof ResizeObserver === 'function' && extrasRef.current !== null ? new ResizeObserver(apply) : null
-      if (observer !== null && extrasRef.current !== null) observer.observe(extrasRef.current)
+      var observers = []
+      if (typeof ResizeObserver === 'function') {
+        if (extrasRef.current !== null) {
+          var extrasObserver = new ResizeObserver(apply)
+          extrasObserver.observe(extrasRef.current)
+          observers.push(extrasObserver)
+        }
+        var rowObserver = new ResizeObserver(apply)
+        rowObserver.observe(state.row)
+        observers.push(rowObserver)
+      }
       return function () {
-        if (observer !== null) observer.disconnect()
+        observers.forEach(function (observer) { observer.disconnect() })
+        if (extrasRef.current !== null) extrasRef.current.style.visibility = ''
         if (state.row !== null) state.row.style.paddingRight = state.basePadding > 0 ? state.basePadding + 'px' : ''
       }
     },
