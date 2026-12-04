@@ -74,5 +74,29 @@ assert.equal(objectState.queue[1].onlineProvider, 'kugou')
 assert.equal(objectState.queue[1].onlineId, 'abc')
 assert.equal(objectState.queue[1].qualityHint, 'VIP')
 
+// Locate provenance survives the host sanitizer and a real playback.json round trip.
+const provenance = {
+  type: 'playlist',
+  source: 'online',
+  provider: 'netease',
+  id: 'pl-42',
+  param: 'pl-42',
+  name: 'Road Trip',
+  cover: 'https://example.invalid/cover.jpg',
+  trackCount: 127,
+  isOwned: true,
+  kind: 'normal',
+}
+const storedProvenance = Object.assign({}, provenance, { onlineProvider: 'netease' })
+const stamped = sanitizePlayback({
+  queue: [{ path: 'online:netease:abc', onlineProvider: 'netease', onlineId: 'abc', sourcePlaylist: provenance }],
+  index: 0,
+})
+assert.deepEqual(stamped.queue[0].sourcePlaylist, storedProvenance, 'the host keeps the playlist descriptor')
+assert.equal(sanitizePlayback({ queue: [{ path: 'x', sourcePlaylist: { id: '' } }] }).queue[0].sourcePlaylist, undefined, 'an empty playlist id is dropped')
+await playback.write({ queue: stamped.queue, index: 0 })
+const restored = await createPlayback({ dir }).read()
+assert.deepEqual(restored.queue[0].sourcePlaylist, storedProvenance, 'provenance survives a fresh read after restart')
+
 console.log('playback.test.mjs ok')
 

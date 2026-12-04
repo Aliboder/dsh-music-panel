@@ -45,6 +45,33 @@ function numberField(value) {
   return Number.isFinite(number) ? number : 0
 }
 
+function sanitizeSourcePlaylist(value, fallbackProvider) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null
+  if (value.type && value.type !== 'playlist') return null
+  const provider = textField(value.provider || value.onlineProvider || fallbackProvider, 32)
+  const id = textField(value.id, 256) || textField(value.param, 256)
+  if (id === '') return null
+  const online = value.source === 'online' || provider !== ''
+  const playlist = {
+    type: 'playlist',
+    source: online ? 'online' : 'local',
+    id,
+    param: textField(value.param, 256) || id,
+    name: textField(value.name, 512),
+  }
+  if (online && provider !== '') {
+    playlist.provider = provider
+    playlist.onlineProvider = provider
+  }
+  const cover = textField(value.cover, 2048) || textField(value.coverUrl, 2048)
+  if (cover !== '') playlist.cover = cover
+  playlist.trackCount = Math.max(0, numberField(value.trackCount))
+  if (value.isOwned === true) playlist.isOwned = true
+  const kind = textField(value.kind, 32)
+  if (kind !== '') playlist.kind = kind
+  return playlist
+}
+
 function sanitizeQueueEntry(value) {
   // Legacy states stored only paths. New states store enough metadata to
   // rehydrate online tracks after a restart.
@@ -67,6 +94,10 @@ function sanitizeQueueEntry(value) {
     onlineId: textField(value.onlineId, 256),
     qualityHint: textField(value.qualityHint, 32),
   }
+  // Locate-in-source-playlist provenance must survive a plugin restart; the host
+  // used to drop this before writing playback.json.
+  const sourcePlaylist = sanitizeSourcePlaylist(value.sourcePlaylist, value.onlineProvider)
+  if (sourcePlaylist !== null) entry.sourcePlaylist = sourcePlaylist
   return entry
 }
 
