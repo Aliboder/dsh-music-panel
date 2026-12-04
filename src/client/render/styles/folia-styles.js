@@ -6,23 +6,17 @@
  * lines, theme, audio bands) and mounts the selected style once per song.
  */
 
-// 延迟构建：styles.bundle 约 11.9 MB（含 4.7 MB 内嵌图片），启动阶段用不到。
-// 首次真正渲染歌词样式时才构建，避免每次 DSH 启动都执行它（启动优化的关键一步）。
-var FOLIA_STYLES_CACHE = null
-var FOLIA_STYLES_LOADED = false
-function foliaStyles() {
-  if (FOLIA_STYLES_LOADED) return FOLIA_STYLES_CACHE
-  FOLIA_STYLES_LOADED = true
+var FOLIA_STYLES = (function () {
   try {
-    FOLIA_STYLES_CACHE = typeof __mpStylesBundle === 'function' ? __mpStylesBundle() : null
+    if (typeof __mpStylesBundle !== 'function') return null
+    return __mpStylesBundle()
   } catch (error) {
     if (typeof console !== 'undefined' && console.warn) {
       console.warn('[dsh-music] Folia styles unavailable:', error && error.message)
     }
-    FOLIA_STYLES_CACHE = null
+    return null
   }
-  return FOLIA_STYLES_CACHE
-}
+})()
 
 var FOLIA_STYLE_META = [
   // Same order values as each style's own entry.tsx in Folia.
@@ -46,8 +40,8 @@ var FOLIA_STYLE_META = [
 ]
 
 function foliaStyleEntry(mode) {
-  if (foliaStyles() === null) return null
-  var entries = foliaStyles().FOLIA_STYLE_ENTRIES || {}
+  if (FOLIA_STYLES === null) return null
+  var entries = FOLIA_STYLES.FOLIA_STYLE_ENTRIES || {}
   return entries[mode] || null
 }
 
@@ -61,7 +55,7 @@ function foliaStyleEntry(mode) {
 function ensureStyleLineWords(line) {
   if (line === null || line === undefined) return line
   if (Array.isArray(line.words) && line.words.length > 0) return line
-  var bundle = typeof foliaPendolo() !== 'undefined' ? foliaPendolo() : null
+  var bundle = typeof FOLIA_PENDOLO !== 'undefined' ? FOLIA_PENDOLO : null
   var start = Number(line.startTime) || 0
   var end = Number(line.endTime) || start + 4
   var words = bundle && typeof bundle.buildTimedWords === 'function'
@@ -72,9 +66,9 @@ function ensureStyleLineWords(line) {
 
 function foliaStyleLines(raw, title, artist) {
   var lines = foliaPendoloLines(raw)
-  if (foliaStyles() !== null && typeof foliaStyles().applyLyricStaffPolicy === 'function') {
+  if (FOLIA_STYLES !== null && typeof FOLIA_STYLES.applyLyricStaffPolicy === 'function') {
     try {
-      var data = foliaStyles().applyLyricStaffPolicy(
+      var data = FOLIA_STYLES.applyLyricStaffPolicy(
         { lines: lines, title: title || '', artist: artist || '' },
         { policy: 'smart' },
       )
@@ -154,7 +148,7 @@ function useFoliaCoverTheme(coverUrl, seed, accent) {
     function () {
       var cancelled = false
       var cover = typeof coverUrl === 'string' ? coverUrl : ''
-      if (cover === '' || foliaStyles() === null || typeof foliaStyles().extractColors !== 'function') {
+      if (cover === '' || FOLIA_STYLES === null || typeof FOLIA_STYLES.extractColors !== 'function') {
         setTheme(null)
         return function () {
           cancelled = true
@@ -166,11 +160,11 @@ function useFoliaCoverTheme(coverUrl, seed, accent) {
           cancelled = true
         }
       }
-      foliaStyles().extractColors(cover, 5)
+      FOLIA_STYLES.extractColors(cover, 5)
         .then(function (colors) {
           if (cancelled) return
           try {
-            var dual = foliaStyles().generateBuiltinDualTheme({
+            var dual = FOLIA_STYLES.generateBuiltinDualTheme({
               coverColors: Array.isArray(colors) ? colors : [],
               random: mpSeededRandom(seed || cover),
             })
@@ -402,22 +396,22 @@ function FoliaStyleStage(props) {
   // looks the tuning up by mode id. Build one object and feed both, so a style never silently
   // falls back to its defaults.
   var tunings = {
-    classic: foliaTuning(foliaStyles().DEFAULT_CLASSIC_TUNING, prefs.classicTuning),
-    tilt: foliaTuning(foliaStyles().DEFAULT_TILT_TUNING, prefs.tiltTuning),
-    partita: foliaTuning(foliaStyles().DEFAULT_PARTITA_TUNING, prefs.partitaTuning),
-    fume: foliaTuning(foliaStyles().DEFAULT_FUME_TUNING, prefs.fumeTuning),
-    cadenza: foliaTuning(foliaStyles().DEFAULT_CADENZA_TUNING, prefs.cadenzaTuning),
-    sonnet: foliaTuning(foliaStyles().DEFAULT_SONNET_TUNING, prefs.sonnetTuning),
-    monet: foliaTuning(foliaStyles().DEFAULT_MONET_TUNING, prefs.monetTuning),
-    machi: foliaTuning(foliaStyles().DEFAULT_MACHI_TUNING, prefs.machiTuning),
-    lumiere: foliaTuning(foliaStyles().DEFAULT_LUMIERE_TUNING, prefs.lumiereTuning),
-    diorama: foliaTuning(foliaStyles().DEFAULT_DIORAMA_TUNING, prefs.dioramaTuning),
-    nebbia: foliaTuning(foliaStyles().DEFAULT_NEBBIA_TUNING, prefs.nebbiaTuning),
-    tempera: foliaTuning(foliaStyles().DEFAULT_TEMPERA_TUNING, prefs.temperaTuning, { colorMode: prefs.temperaTuning && prefs.temperaTuning.temperaColorMode }),
-    hanabi: foliaTuning(foliaStyles().DEFAULT_HANABI_TUNING, prefs.hanabiTuning, { colorMode: prefs.hanabiTuning && prefs.hanabiTuning.hanabiColorMode }),
-    claddagh: foliaTuning(foliaStyles().DEFAULT_CLADDAGH_TUNING, prefs.claddaghTuning, { translationScale: prefs.claddaghTuning && prefs.claddaghTuning.translationFontScale }),
-    metaphor: foliaTuning(foliaStyles().DEFAULT_METAPHOR_TUNING, prefs.metaphorTuning),
-  cappella: foliaTuning(foliaStyles().DEFAULT_CAPPELLA_TUNING, prefs.cappellaTuning),
+    classic: foliaTuning(FOLIA_STYLES.DEFAULT_CLASSIC_TUNING, prefs.classicTuning),
+    tilt: foliaTuning(FOLIA_STYLES.DEFAULT_TILT_TUNING, prefs.tiltTuning),
+    partita: foliaTuning(FOLIA_STYLES.DEFAULT_PARTITA_TUNING, prefs.partitaTuning),
+    fume: foliaTuning(FOLIA_STYLES.DEFAULT_FUME_TUNING, prefs.fumeTuning),
+    cadenza: foliaTuning(FOLIA_STYLES.DEFAULT_CADENZA_TUNING, prefs.cadenzaTuning),
+    sonnet: foliaTuning(FOLIA_STYLES.DEFAULT_SONNET_TUNING, prefs.sonnetTuning),
+    monet: foliaTuning(FOLIA_STYLES.DEFAULT_MONET_TUNING, prefs.monetTuning),
+    machi: foliaTuning(FOLIA_STYLES.DEFAULT_MACHI_TUNING, prefs.machiTuning),
+    lumiere: foliaTuning(FOLIA_STYLES.DEFAULT_LUMIERE_TUNING, prefs.lumiereTuning),
+    diorama: foliaTuning(FOLIA_STYLES.DEFAULT_DIORAMA_TUNING, prefs.dioramaTuning),
+    nebbia: foliaTuning(FOLIA_STYLES.DEFAULT_NEBBIA_TUNING, prefs.nebbiaTuning),
+    tempera: foliaTuning(FOLIA_STYLES.DEFAULT_TEMPERA_TUNING, prefs.temperaTuning, { colorMode: prefs.temperaTuning && prefs.temperaTuning.temperaColorMode }),
+    hanabi: foliaTuning(FOLIA_STYLES.DEFAULT_HANABI_TUNING, prefs.hanabiTuning, { colorMode: prefs.hanabiTuning && prefs.hanabiTuning.hanabiColorMode }),
+    claddagh: foliaTuning(FOLIA_STYLES.DEFAULT_CLADDAGH_TUNING, prefs.claddaghTuning, { translationScale: prefs.claddaghTuning && prefs.claddaghTuning.translationFontScale }),
+    metaphor: foliaTuning(FOLIA_STYLES.DEFAULT_METAPHOR_TUNING, prefs.metaphorTuning),
+  cappella: foliaTuning(FOLIA_STYLES.DEFAULT_CAPPELLA_TUNING, prefs.cappellaTuning),
   }
   var shared = {
     currentTime: clock,
@@ -511,7 +505,7 @@ function foliaPlainFallback(props) {
 }
 
 function FoliaStyleHost(props) {
-  if (foliaStyles() === null || typeof useMotionValue !== 'function') {
+  if (FOLIA_STYLES === null || typeof useMotionValue !== 'function') {
     return foliaPlainFallback(props)
   }
   if (typeof React.Component === 'function') {
@@ -566,8 +560,7 @@ class FoliaStyleBoundary extends React.Component {
 }
 
 function registerFoliaStyle(meta) {
-  // 注册本身不碰 Folia 包：样式目录只是元数据，真正渲染时才通过 foliaStyleEntry 拉 bundle。
-  // （之前这里同步检查 bundle，等于每次启动都执行 11.9 MB 的 styles.bundle。）
+  if (FOLIA_STYLES === null || foliaStyleEntry(meta.id) === null) return
   mpRegisterStyle({
     id: meta.id,
     labelKey: meta.labelKey,

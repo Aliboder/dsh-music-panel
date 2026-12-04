@@ -2124,7 +2124,7 @@ function PlayerSheetInner(props) {
   }
   /** Folia pendolo tuning: geometry, camera, decor and presets. */
   function pendoloTuningBlock() {
-    var defaults = (typeof foliaStyles() !== 'undefined' && foliaStyles() && foliaStyles().DEFAULT_PENDOLO_TUNING) || {
+    var defaults = (typeof FOLIA_STYLES !== 'undefined' && FOLIA_STYLES && FOLIA_STYLES.DEFAULT_PENDOLO_TUNING) || {
       arcRadius: 0.42, arcAngleDeg: 100, wheelCenterX: 0, wheelCenterY: 0.5, tickSnappiness: 2,
       activeScale: 1.25, showGearDecor: 'subtle', showCenterGradient: true, showCoverOnWatchFace: false,
       enableLineGlow: false, mirrorLayout: false, tiltDeg: 0, tiltAxisDeg: 0, parallaxDepth: 1,

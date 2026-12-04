@@ -8,12 +8,7 @@
  * @module dsh-music-panel/meta
  */
 
-// music-metadata 只在真正读标签时加载：启动时不用它，能省 ~110ms 的模块初始化。
-let musicMetadataModule = null
-function loadMusicMetadata() {
-  if (musicMetadataModule === null) musicMetadataModule = import('music-metadata')
-  return musicMetadataModule
-}
+import { parseFile, selectCover } from 'music-metadata'
 
 /** Upper bound on cached cover blobs; a library page rarely shows more. */
 const COVER_CACHE_LIMIT = 64
@@ -50,7 +45,6 @@ export async function readTrackMeta(file) {
     hasCover: false,
   }
   try {
-    const { parseFile } = await loadMusicMetadata()
     const meta = await parseFile(file, { duration: true })
     const common = meta.common ?? {}
     const format = meta.format ?? {}
@@ -89,7 +83,6 @@ export async function readCover(file, mtime) {
 
   let picture
   try {
-    const { parseFile, selectCover } = await loadMusicMetadata()
     const meta = await parseFile(file, { duration: false })
     picture = selectCover(meta.common.picture)
   } catch {

@@ -45,7 +45,6 @@ export const inject = ['webServer']
  * @param {{ roots?: string[], depth?: number, extensions?: string[], dshHome?: string }} [rawConfig]
  */
 export function apply(ctx, rawConfig) {
-  const applyStartedAt = Date.now()
   const config = rawConfig !== null && typeof rawConfig === 'object' ? rawConfig : {}
   const settings = createSettings({ dshHome: config.dshHome, seed: config })
   // 交出去过的歌的侧车（QQ 的 songmid 等）：取流时按 id 找回，重启后仍在。
@@ -262,8 +261,4 @@ export function apply(ctx, rawConfig) {
       return () => {}
     }, 'music-online-prompt')
   }
-
-  // 启动埋点：Host apply 的墙钟耗时（快速路径不打日志，超过 500ms 才 warn）。
-  const applyMs = Date.now() - applyStartedAt
-  if (applyMs >= 500) console.warn('[music] host apply took ' + applyMs + ' ms')
 }

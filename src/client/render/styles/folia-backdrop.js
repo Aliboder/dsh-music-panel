@@ -7,41 +7,28 @@
  * mounts the renderer once, and replaces the plugin's old ambient-cover background.
  */
 
-// 延迟构建：backgrounds 包约 390 KB，启动阶段用不到。
-var FOLIA_BG_CACHE = null
-var FOLIA_BG_LOADED = false
-function foliaBackgrounds() {
-  if (FOLIA_BG_LOADED) return FOLIA_BG_CACHE
-  FOLIA_BG_LOADED = true
+var FOLIA_BG = (function () {
   try {
-    FOLIA_BG_CACHE = typeof __mpBackgroundsBundle === 'function' ? __mpBackgroundsBundle() : null
+    if (typeof __mpBackgroundsBundle !== 'function') return null
+    return __mpBackgroundsBundle()
   } catch (error) {
     if (typeof console !== 'undefined' && console.warn) {
       console.warn('[dsh-music] Folia backgrounds unavailable:', error && error.message)
     }
-    FOLIA_BG_CACHE = null
+    return null
   }
-  return FOLIA_BG_CACHE
-}
+})()
 
-var FoliaBackgroundRendererCache = null
-var FoliaBackgroundRendererResolved = false
-function foliaBackgroundRenderer() {
-  if (FoliaBackgroundRendererResolved) return FoliaBackgroundRendererCache
-  FoliaBackgroundRendererResolved = true
-  var bundle = foliaBackgrounds()
-  FoliaBackgroundRendererCache = bundle !== null && bundle.VisualizerBackgroundRenderer
-    ? (typeof React.memo === 'function' ? React.memo(bundle.VisualizerBackgroundRenderer) : bundle.VisualizerBackgroundRenderer)
-    : null
-  return FoliaBackgroundRendererCache
-}
+var FoliaBackgroundRenderer = FOLIA_BG !== null && FOLIA_BG.VisualizerBackgroundRenderer
+  ? (typeof React.memo === 'function' ? React.memo(FOLIA_BG.VisualizerBackgroundRenderer) : FOLIA_BG.VisualizerBackgroundRenderer)
+  : null
 
 /** Modes the player sheet offers; ids match Folia's registry. */
 var FOLIA_BG_NONE = 'none'
 
 function foliaBackgroundConfig(mode, url, transparent, latentDisplayMode, latentColorSource) {
-  if (foliaBackgrounds() === null) return null
-  var resolved = mode === FOLIA_BG_NONE ? foliaBackgrounds().DEFAULT_VISUALIZER_BACKGROUND_MODE : mode
+  if (FOLIA_BG === null) return null
+  var resolved = mode === FOLIA_BG_NONE ? FOLIA_BG.DEFAULT_VISUALIZER_BACKGROUND_MODE : mode
   var items = typeof url === 'string' && url.trim() !== ''
     ? [{ id: 'custom', url: url.trim(), note: '' }]
     : []
@@ -55,16 +42,16 @@ function foliaBackgroundConfig(mode, url, transparent, latentDisplayMode, latent
       disableVignette: false,
     },
     latent: {
-      tuning: Object.assign({}, foliaBackgrounds().DEFAULT_LATENT_BACKGROUND_TUNING, {
+      tuning: Object.assign({}, FOLIA_BG.DEFAULT_LATENT_BACKGROUND_TUNING, {
         displayMode: latentDisplayMode === 'dithering' || latentDisplayMode === 'mesh'
           ? latentDisplayMode
           : 'both',
         colorSource: latentColorSource === 'cover-only' ? 'cover-only' : 'cover-theme',
       }),
     },
-    monet: { tuning: foliaBackgrounds().DEFAULT_MONET_BACKGROUND_TUNING },
-    nomand: { tuning: foliaBackgrounds().DEFAULT_NOMAND_BACKGROUND_TUNING },
-    sora: { tuning: foliaBackgrounds().DEFAULT_SORA_BACKGROUND_TUNING },
+    monet: { tuning: FOLIA_BG.DEFAULT_MONET_BACKGROUND_TUNING },
+    nomand: { tuning: FOLIA_BG.DEFAULT_NOMAND_BACKGROUND_TUNING },
+    sora: { tuning: FOLIA_BG.DEFAULT_SORA_BACKGROUND_TUNING },
     url: { items: items, selectedId: items.length > 0 ? 'custom' : null },
   }
 }
@@ -135,7 +122,7 @@ function FoliaBackgroundStage(props) {
     return foliaBackgroundConfig(props.mode, props.url, props.transparent, props.latentDisplayMode, props.latentColorSource)
   }, [props.mode, props.transparent, props.url, props.latentDisplayMode, props.latentColorSource])
 
-  if (config === null || foliaBackgroundRenderer() === null) {
+  if (config === null || FoliaBackgroundRenderer === null) {
     // A solid backdrop is still better than the old ambient layer when the bundle
     // cannot load; the page keeps its own base colour underneath.
     return null
@@ -155,7 +142,7 @@ function FoliaBackgroundStage(props) {
         pointerEvents: 'none',
       },
     },
-    h(foliaBackgroundRenderer(), {
+    h(FoliaBackgroundRenderer, {
       config: config,
       theme: theme,
       isDaylight: false,
@@ -171,13 +158,13 @@ function FoliaBackgroundStage(props) {
 }
 
 function renderFoliaBackground(props) {
-  if (foliaBackgroundRenderer() === null || typeof useMotionValue !== 'function') return null
+  if (FoliaBackgroundRenderer === null || typeof useMotionValue !== 'function') return null
   return h(FoliaBackgroundStage, props)
 }
 
 /** The player page mounts this; it checks the bundle before the hook-bearing stage. */
 function FoliaBackgroundHost(props) {
-  if (foliaBackgroundRenderer() === null || typeof useMotionValue !== 'function') return null
+  if (FoliaBackgroundRenderer === null || typeof useMotionValue !== 'function') return null
   return h(FoliaBackgroundStage, props)
 }
 

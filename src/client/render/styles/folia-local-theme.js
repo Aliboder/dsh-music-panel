@@ -347,7 +347,7 @@ function mpLocalThemeDescription(mood, random) {
 
 /** Build one dark Theme from cover colours + lyric mood. Returns null without Folia's generator. */
 function mpBuildLocalTheme(input) {
-  if (typeof foliaStyles() === 'undefined' || foliaStyles() === null || typeof foliaStyles().generateBuiltinDualTheme !== 'function') {
+  if (typeof FOLIA_STYLES === 'undefined' || FOLIA_STYLES === null || typeof FOLIA_STYLES.generateBuiltinDualTheme !== 'function') {
     return null
   }
   var source = input || {}
@@ -359,7 +359,7 @@ function mpBuildLocalTheme(input) {
   var random = typeof mpSeededRandom === 'function'
     ? mpSeededRandom(String(source.key || '') + '|' + mood + '|' + String(source.variation || 0))
     : Math.random
-  var dual = foliaStyles().generateBuiltinDualTheme({
+  var dual = FOLIA_STYLES.generateBuiltinDualTheme({
     coverColors: coverColors.concat(moodColors),
     random: random,
   })
@@ -390,8 +390,8 @@ function mpGenerateLocalThemeForSong(input) {
     if (stored !== null) MP_LOCAL_THEME_SIGNATURES[key] = signature
     return stored
   }
-  if (source.cover && typeof foliaStyles() !== 'undefined' && foliaStyles() !== null && typeof foliaStyles().extractColors === 'function') {
-    return foliaStyles().extractColors(source.cover, 5).then(build, function () {
+  if (source.cover && typeof FOLIA_STYLES !== 'undefined' && FOLIA_STYLES !== null && typeof FOLIA_STYLES.extractColors === 'function') {
+    return FOLIA_STYLES.extractColors(source.cover, 5).then(build, function () {
       return build([])
     })
   }
