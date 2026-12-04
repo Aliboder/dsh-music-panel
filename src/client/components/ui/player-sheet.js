@@ -785,6 +785,32 @@ function PlayerSheetInner(props) {
     )
   }
 
+  /** A collapsible subsection inside a sheet card; open until the reader folds it. */
+  function mpSheetSubsection(key, title, summary, children) {
+    var open = sheetFolds[key] !== false
+    return h(
+      'div',
+      { className: 'mp-sheet-sub' + (open ? ' is-open' : '') },
+      h(
+        'button',
+        {
+          type: 'button',
+          className: 'mp-sheet-sub-head',
+          'aria-expanded': open ? 'true' : 'false',
+          onClick: function () {
+            var next = Object.assign({}, sheetFolds)
+            next[key] = !open
+            setSheetFolds(next)
+          },
+        },
+        h('span', { className: 'mp-set-label' }, title),
+        summary ? h('span', { className: 'mp-sheet-card-summary' }, summary) : null,
+        h('span', { className: 'mp-sheet-card-chev', 'aria-hidden': 'true' }, icon(open ? 'chevronDown' : 'chevronRight', 14)),
+      ),
+      open ? h('div', { className: 'mp-sheet-sub-body' }, children) : null,
+    )
+  }
+
   function mpSection(title, children, action) {
     return h(
       'div',
@@ -1549,8 +1575,11 @@ function PlayerSheetInner(props) {
             }),
           )
         : null,
-      mpSection(
+      mpSheetSubsection(
+        'lyric-display',
         t('sheet.lyricDisplay'),
+        (intensity === 'calm' ? t('settings.lyricIntensityCalm') : intensity === 'chaotic' ? t('settings.lyricIntensityChaotic') : t('settings.lyricIntensityNormal'))
+          + ' · ' + (prefs.showTranslation === true ? t('sheet.translationOn') : t('sheet.translationOff')),
         h(
           'div',
           null,

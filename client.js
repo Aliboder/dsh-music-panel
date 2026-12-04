@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.5"
-    var CLIENT_BUILD = "5286426531cf"
+    var CLIENT_BUILD = "f276b4a34ff0"
 
     // ── src/client/app/runtime.js
     /**
@@ -9437,6 +9437,8 @@ window.__ModuleLoader__.load({
         'sheet.loggedIn': '已登录',
         'sheet.loggedOut': '未登录',
         'sheet.showTranslation': '显示译文',
+        'sheet.translationOn': '译文开',
+        'sheet.translationOff': '译文关',
       'sheet.subtitleFontScale': '译文字号',
       'notice.onlineRefreshTitle': '在线平台已底层换新',
       'notice.onlineRefreshBody': '本次更新替换了全部在线平台的底层实现。请彻底退出并重新启动 DSH，然后重新登录各在线平台；否则可能出现播放错误。',
@@ -10825,6 +10827,8 @@ window.__ModuleLoader__.load({
         'sheet.loggedIn': 'Signed in',
         'sheet.loggedOut': 'Signed out',
         'sheet.showTranslation': 'Show translation',
+        'sheet.translationOn': 'Translation on',
+        'sheet.translationOff': 'Translation off',
       'sheet.subtitleFontScale': 'Subtitle size',
       'notice.onlineRefreshTitle': 'Online platforms rebuilt',
       'notice.onlineRefreshBody': 'This update replaced the underlying implementation of every online platform. Fully quit and restart DSH, then sign in to the platforms again; otherwise playback may fail.',
@@ -200061,6 +200065,17 @@ window.__ModuleLoader__.load({
       '.mp-set-card-body > .mp-root-row:first-child{border-top:0}',
       '.mp-sheet-cards .mp-set-card:first-child{margin-top:0}',
       '.mp-sheet-card-head{min-height:38px;padding:0 12px}',
+      '.mp-sheet-card-head .mp-set-card-title{font-size:13px;line-height:18px;font-weight:600}',
+      '.mp-sheet-card .mp-set-row{flex-wrap:nowrap;gap:10px 14px}',
+      '.mp-sheet-card .mp-set-text{flex:1 1 auto;min-width:0}',
+      '.mp-sheet-card .mp-set-control{flex:0 1 auto;min-width:0;flex-wrap:nowrap}',
+      '.mp-sheet-card .mp-set-control > *{min-width:0}',
+      '.mp-sheet-sub{border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.07))}',
+      '.mp-sheet-sub-head{display:flex;align-items:center;gap:8px;width:100%;padding:10px 0 6px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}',
+      '.mp-sheet-sub-head .mp-set-label{font-size:12px;line-height:18px;font-weight:600}',
+      '.mp-sheet-sub-body{padding-bottom:4px}',
+      '.mp-sheet-card .mp-set-card-body > div > .mp-set-row:last-child{border-bottom:0}',
+      '.mp-sheet-sub-body > .mp-set-row:last-child{border-bottom:0}',
       '.mp-sheet-card-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}',
       '.mp-sheet-card-summary{margin-left:auto;min-width:0;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
       '.mp-sheet-card-chev{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
@@ -217925,6 +217940,32 @@ window.__ModuleLoader__.load({
         )
       }
 
+      /** A collapsible subsection inside a sheet card; open until the reader folds it. */
+      function mpSheetSubsection(key, title, summary, children) {
+        var open = sheetFolds[key] !== false
+        return h(
+          'div',
+          { className: 'mp-sheet-sub' + (open ? ' is-open' : '') },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'mp-sheet-sub-head',
+              'aria-expanded': open ? 'true' : 'false',
+              onClick: function () {
+                var next = Object.assign({}, sheetFolds)
+                next[key] = !open
+                setSheetFolds(next)
+              },
+            },
+            h('span', { className: 'mp-set-label' }, title),
+            summary ? h('span', { className: 'mp-sheet-card-summary' }, summary) : null,
+            h('span', { className: 'mp-sheet-card-chev', 'aria-hidden': 'true' }, icon(open ? 'chevronDown' : 'chevronRight', 14)),
+          ),
+          open ? h('div', { className: 'mp-sheet-sub-body' }, children) : null,
+        )
+      }
+
       function mpSection(title, children, action) {
         return h(
           'div',
@@ -218689,8 +218730,11 @@ window.__ModuleLoader__.load({
                 }),
               )
             : null,
-          mpSection(
+          mpSheetSubsection(
+            'lyric-display',
             t('sheet.lyricDisplay'),
+            (intensity === 'calm' ? t('settings.lyricIntensityCalm') : intensity === 'chaotic' ? t('settings.lyricIntensityChaotic') : t('settings.lyricIntensityNormal'))
+              + ' · ' + (prefs.showTranslation === true ? t('sheet.translationOn') : t('sheet.translationOff')),
             h(
               'div',
               null,

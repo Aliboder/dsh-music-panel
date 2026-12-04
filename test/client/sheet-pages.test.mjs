@@ -150,6 +150,8 @@ test('lyrics, audio and look pages use grouped cards', () => {
   assert.ok(lyrics.includes("mpCard('lyrics-source'"), 'lyrics source card')
   assert.ok(lyrics.includes("mpCard('lyrics-sync'"), 'lyrics sync card')
   assert.ok(lyrics.includes("mpCard('lyrics-look'"), 'lyrics look card')
+  assert.ok(sheet.includes("mpSheetSubsection("), 'lyric display is a collapsible subsection')
+  assert.ok(sheet.includes("'lyric-display'"), 'lyric display subsection id')
   for (const key of ['audio-quality', 'audio-playback', 'audio-ui', 'audio-effects']) {
     assert.ok(audio.includes("mpCard('" + key + "'"), key + ' card')
   }
