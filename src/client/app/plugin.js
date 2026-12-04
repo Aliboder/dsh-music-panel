@@ -31,14 +31,21 @@ function MusicSideIcon() {
   // 否则名字会画到控件下面（截图里的重叠）。
   var extrasRef = useRef(null)
   var rowStateRef = useRef({ row: null, basePadding: 0 })
-  var sidebarControls = ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'always'
-  // 常驻显示 is explicit: it may show the controls even when the sidebar is too
-  // narrow for the hover layout. Hover keeps the width guard so it never covers text.
-  var showSideExtras = sidebarControls !== 'off' && snap.queue.length > 0 && (wide || sidebarControls === 'always')
+  var sidebarControls = ['always', 'hover', 'off', 'controls', 'wave'].indexOf(prefs.sidebarControls) >= 0
+    ? prefs.sidebarControls
+    : 'always'
+  // 五种模式：常驻 / 悬停 / 关闭 / 仅控件 / 仅音柱。
+  // 非悬停模式即使侧栏偏窄也先渲染，由行宽守卫决定收起；悬停模式仍要求足够宽。
+  var sidebarAlways = sidebarControls === 'always' || sidebarControls === 'controls' || sidebarControls === 'wave'
+  var showWave = sidebarControls === 'always' || sidebarControls === 'hover' || sidebarControls === 'wave'
+  var showButtons = sidebarControls === 'always' || sidebarControls === 'hover' || sidebarControls === 'controls'
+  var showSideExtras = sidebarControls !== 'off' && snap.queue.length > 0
+    && (wide || sidebarAlways)
+    && (showButtons || snap.playing === true)
 
   useEffect(function () {
-    if (!showSideExtras) setVolumeOpen(false)
-  }, [showSideExtras])
+    if (!showSideExtras || !showButtons) setVolumeOpen(false)
+  }, [showSideExtras, showButtons])
 
   useEffect(
     function () {
@@ -211,8 +218,8 @@ function MusicSideIcon() {
     showSideExtras
       ? h(
           'span',
-          { ref: extrasRef, className: 'mp-side-extras' + (sidebarControls === 'always' ? ' is-always' : '') },
-          waveVisible
+          { ref: extrasRef, className: 'mp-side-extras' + (sidebarAlways ? ' is-always' : '') },
+          showWave && waveVisible
             ? h(
                 'span',
                 { className: cx('mp-side-wave', waveFading && 'is-fading'), 'aria-hidden': 'true' },
@@ -224,50 +231,59 @@ function MusicSideIcon() {
                 }),
               )
             : null,
-          control('prev', 'prev', t('page.prev'), function () {
-            player.prev()
-          }),
-          control(
-            'toggle',
-            snap.playing ? 'pause' : 'play',
-            snap.playing ? t('page.pause') : t('page.play'),
-            function () {
-              player.toggle()
-            },
-          ),
-          control('next', 'next', t('page.next'), function () {
-            player.next()
-          }),
-          h(
-            'span',
-            {
-              className: 'mp-side-btn mp-side-vol-btn',
-              role: 'button',
-              tabIndex: 0,
-              title: t('page.volume') + ' · ' + Math.round((snap.muted ? 0 : snap.volume) * 100) + '%',
-              'aria-label': t('page.volume'),
-              'data-volume-trigger': '1',
-              onClick: function (event) {
-                event.preventDefault()
-                event.stopPropagation()
-                var el = event.currentTarget
-                if (el && typeof el.getBoundingClientRect === 'function') setVolumeRect(el.getBoundingClientRect())
-                setVolumeOpen(!volumeOpen)
-              },
-              onKeyDown: function (event) {
-                if (event.key !== 'Enter' && event.key !== ' ') return
-                event.preventDefault()
-                event.stopPropagation()
-                var el = event.currentTarget
-                if (el && typeof el.getBoundingClientRect === 'function') setVolumeRect(el.getBoundingClientRect())
-                setVolumeOpen(!volumeOpen)
-              },
-            },
-            icon(snap.muted || snap.volume === 0 ? 'mute' : snap.volume < 0.5 ? 'volumeLow' : 'volume', 13),
-          ),
+          showButtons
+            ? control('prev', 'prev', t('page.prev'), function () {
+                player.prev()
+              })
+            : null,
+          showButtons
+            ? control(
+                'toggle',
+                snap.playing ? 'pause' : 'play',
+                snap.playing ? t('page.pause') : t('page.play'),
+                function () {
+                  player.toggle()
+                },
+              )
+            : null,
+          showButtons
+            ? control('next', 'next', t('page.next'), function () {
+                player.next()
+              })
+            : null,
+          showButtons
+            ? h(
+                'span',
+                {
+                  key: 'volume',
+                  className: 'mp-side-btn mp-side-vol-btn',
+                  role: 'button',
+                  tabIndex: 0,
+                  title: t('page.volume') + ' · ' + Math.round((snap.muted ? 0 : snap.volume) * 100) + '%',
+                  'aria-label': t('page.volume'),
+                  'data-volume-trigger': '1',
+                  onClick: function (event) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    var el = event.currentTarget
+                    if (el && typeof el.getBoundingClientRect === 'function') setVolumeRect(el.getBoundingClientRect())
+                    setVolumeOpen(!volumeOpen)
+                  },
+                  onKeyDown: function (event) {
+                    if (event.key !== 'Enter' && event.key !== ' ') return
+                    event.preventDefault()
+                    event.stopPropagation()
+                    var el = event.currentTarget
+                    if (el && typeof el.getBoundingClientRect === 'function') setVolumeRect(el.getBoundingClientRect())
+                    setVolumeOpen(!volumeOpen)
+                  },
+                },
+                icon(snap.muted || snap.volume === 0 ? 'mute' : snap.volume < 0.5 ? 'volumeLow' : 'volume', 13),
+              )
+            : null,
         )
       : null,
-    volumeOpen && showSideExtras
+    volumeOpen && showSideExtras && showButtons
       ? h(VolumePopover, {
           rect: volumeRect,
           onClose: function () { setVolumeOpen(false) },

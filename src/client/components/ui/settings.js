@@ -803,12 +803,14 @@ function SettingsSheet(props) {
           desc: t('settings.sidebarControlsDesc'),
         },
         h(KitSelect, {
-          value: ['always', 'hover', 'off'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'always',
+          value: ['always', 'hover', 'off', 'controls', 'wave'].indexOf(prefs.sidebarControls) >= 0 ? prefs.sidebarControls : 'always',
           label: t('settings.sidebarControls'),
           options: [
             { value: 'always', label: t('settings.sidebarControlsAlways') },
             { value: 'hover', label: t('settings.sidebarControlsHover') },
             { value: 'off', label: t('settings.sidebarControlsOff') },
+            { value: 'controls', label: t('settings.sidebarControlsOnlyControls') },
+            { value: 'wave', label: t('settings.sidebarControlsOnlyWave') },
           ],
           onChange: function (value) { patchPrefs({ sidebarControls: String(value) }) },
         }),
