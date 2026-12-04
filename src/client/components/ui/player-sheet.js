@@ -17,6 +17,70 @@
  * vendor bundle fails to load and this falls back to the CSS-only card.
  */
 
+/** Floating rail marker: point at the playing row, click to scroll it into view. */
+function P3QueueScrollHint(props) {
+  var pair = useState(null)
+  var hint = pair[0]
+  var setHint = pair[1]
+  var frameRef = useRef(0)
+  useEffect(function () {
+    var list = props.listRef && props.listRef.current
+    if (!list) return undefined
+    function update() {
+      var row = list.querySelector('.mpv3-queue-row[data-current="true"]')
+      if (row === null) { setHint(null); return }
+      var box = list.getBoundingClientRect()
+      var rect = row.getBoundingClientRect()
+      var center = rect.top - box.top + rect.height / 2
+      var direction = center < 0 ? 'up' : center > box.height ? 'down' : 'left'
+      var top = Math.max(18, Math.min(box.height - 18, center))
+      setHint(function (old) {
+        if (old !== null && old.top === top && old.direction === direction) return old
+        return { top: top, direction: direction }
+      })
+    }
+    function schedule() {
+      if (frameRef.current !== 0) return
+      frameRef.current = window.requestAnimationFrame(function () {
+        frameRef.current = 0
+        update()
+      })
+    }
+    update()
+    list.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    var observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null
+    if (observer !== null) observer.observe(list)
+    return function () {
+      list.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      if (observer !== null) observer.disconnect()
+      if (frameRef.current !== 0) window.cancelAnimationFrame(frameRef.current)
+    }
+  }, [props.currentPath, props.currentIndex, props.queueLength, props.listRef])
+  if (hint === null) return null
+  var glyph = hint.direction === 'up' ? 'chevronUp' : hint.direction === 'down' ? 'chevronDown' : 'chevronLeft'
+  return h('button', {
+    type: 'button',
+    className: 'mp-queue-locate-hint',
+    style: { top: hint.top + 'px' },
+    title: t('page.locateCurrent'),
+    'aria-label': t('page.locateCurrent'),
+    onClick: function (event) {
+      event.stopPropagation()
+      var list = props.listRef && props.listRef.current
+      if (!list) return
+      var row = list.querySelector('.mpv3-queue-row[data-current="true"]')
+      if (row === null) return
+      var box = list.getBoundingClientRect()
+      var rect = row.getBoundingClientRect()
+      var target = list.scrollTop + (rect.top - box.top) - (list.clientHeight - rect.height) / 2
+      if (typeof list.scrollTo === 'function') list.scrollTo({ top: Math.max(0, target), behavior: 'smooth' })
+      else list.scrollTop = Math.max(0, target)
+    },
+  }, icon(glyph, 14))
+}
+
 var MP_EASE_OUT = [0.22, 1, 0.36, 1]
 var MP_DUR_FAST = 0.12
 var MP_DUR_MOVE = 0.22
@@ -218,6 +282,7 @@ function PlayerSheetInner(props) {
   var cardBottom = props.bar ? 32 : props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
 
   var contentRef = useRef(null)
+  var queueListRef = useRef(null)
   var underRef = useRef(null)
   // The under-cover block grows when a long title wraps to a second line; the header cannot
   // reserve a fixed height for it or the block slides up over the cover. Measure it.
@@ -1597,11 +1662,14 @@ function PlayerSheetInner(props) {
   }
   /**
    * 播放列表 — Folia's QueueTab, with the plugin's player actions and DSH rows.
-   * The panel body already scrolls, so the list lets that scroll (no nested scrollbar).
+   * The list owns its scrollbar so a long queue can be dragged; a floating hint points
+   * at the playing row and scrolls back to it.
    */
   function cardQueuePane() {
     var queue = Array.isArray(snap.queue) ? snap.queue : []
     var current = Number(snap.index)
+    // Stable full-height body: the list scrolls internally instead of growing the card.
+    var queueHeight = Math.max(240, clampCardBodyHeight(Number.MAX_SAFE_INTEGER, viewportH, cardBottom))
     // The queue's own order is the play order (a shuffle rewrites the queue itself).
     var order = queue.map(function (_, index) { return index })
     function move(index, target) {
@@ -1617,7 +1685,7 @@ function PlayerSheetInner(props) {
     }
     return h(
       'div',
-      { key: 'queue-pane', className: 'mp-queue-pane' },
+      { key: 'queue-pane', className: 'mp-queue-pane', style: { height: String(queueHeight) + 'px' } },
       h(
         'div',
         { className: 'mpv3-queue-head' },
@@ -1657,8 +1725,9 @@ function PlayerSheetInner(props) {
       ),
       queue.length === 0
         ? h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty')))
-        : h('div', { className: 'mpv3-queue-list' },
-            order.map(function (at, position) {
+        : h('div', { className: 'mp-queue-viewport' },
+            h('div', { className: 'mpv3-queue-list', ref: queueListRef },
+              order.map(function (at, position) {
               var track = queue[at]
               if (track === null || typeof track !== 'object') return null
               var active = at === current
@@ -1667,6 +1736,8 @@ function PlayerSheetInner(props) {
                 {
                   key: String(track.path || at) + ':' + String(position),
                   className: 'mpv3-queue-row' + (active ? ' is-cur' : ''),
+                  'data-current': active ? 'true' : undefined,
+                  'data-path': track.path,
                   role: 'button',
                   tabIndex: 0,
                   onClick: function () { player.select(queue, at) },
@@ -1688,6 +1759,13 @@ function PlayerSheetInner(props) {
                 h(IconButton, { icon: 'down', size: 13, title: t('p3.moveToEnd'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); move(at, queue.length - 1) } }),
                 h(IconButton, { icon: 'x', size: 13, title: t('p3.removeFromQueue'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); player.removeQueueAt(at) } }),
               )
+            }),
+            ),
+            h(P3QueueScrollHint, {
+              listRef: queueListRef,
+              currentPath: queue[current] && queue[current].path ? String(queue[current].path) : '',
+              currentIndex: current,
+              queueLength: queue.length,
             }),
           ),
 

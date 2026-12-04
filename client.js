@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.6"
-    var CLIENT_BUILD = "d0f283861058"
+    var CLIENT_BUILD = "d1bba8dc0bbf"
 
     // ── src/client/app/runtime.js
     /**
@@ -200053,6 +200053,16 @@ window.__ModuleLoader__.load({
       '.mp-set-card-body .mp-set-row:last-child{border-bottom:0}',
       '.mp-root-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08))}',
       '.mp-set-card-body > .mp-root-row:first-child{border-top:0}',
+      '.mp-queue-pane{display:flex;flex-direction:column;min-height:0}',
+      '.mp-queue-viewport{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}',
+      '.mp-queue-pane .mpv3-queue-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 36px 12px 6px;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-border-l3,rgba(255,255,255,.2)) transparent}',
+      '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar{width:8px;height:8px;display:block}',
+      '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-track{background:transparent}',
+      '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-thumb{background:var(--dsw-alias-border-l3,rgba(255,255,255,.2));border:2px solid transparent;border-radius:999px;background-clip:padding-box}',
+      '.mp-queue-pane .mpv3-queue-list::-webkit-scrollbar-thumb:hover{background:var(--dsw-alias-border-l2,rgba(255,255,255,.32));background-clip:padding-box}',
+      '.mp-queue-locate-hint{position:absolute;right:12px;z-index:6;width:22px;height:32px;display:grid;place-items:center;padding:0;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.14));border-radius:999px;corner-shape:round;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#17171a) 82%,transparent);color:var(--dsw-alias-state-business-primary,#7aaaff);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;transition:background .15s ease,color .15s ease,box-shadow .15s ease}',
+      '@media (hover:hover){.mp-queue-locate-hint:hover{background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f4f4f5);box-shadow:0 6px 18px rgba(0,0,0,.32)}}',
+      '.mp-queue-locate-hint:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#4176E6));outline-offset:2px}',
       '.mp-sheet-cards .mp-set-card:first-child{margin-top:0}',
 
       '.mp-sheet-card-head{min-height:40px;padding:0 12px}',
@@ -217369,6 +217379,70 @@ window.__ModuleLoader__.load({
      * vendor bundle fails to load and this falls back to the CSS-only card.
      */
 
+    /** Floating rail marker: point at the playing row, click to scroll it into view. */
+    function P3QueueScrollHint(props) {
+      var pair = useState(null)
+      var hint = pair[0]
+      var setHint = pair[1]
+      var frameRef = useRef(0)
+      useEffect(function () {
+        var list = props.listRef && props.listRef.current
+        if (!list) return undefined
+        function update() {
+          var row = list.querySelector('.mpv3-queue-row[data-current="true"]')
+          if (row === null) { setHint(null); return }
+          var box = list.getBoundingClientRect()
+          var rect = row.getBoundingClientRect()
+          var center = rect.top - box.top + rect.height / 2
+          var direction = center < 0 ? 'up' : center > box.height ? 'down' : 'left'
+          var top = Math.max(18, Math.min(box.height - 18, center))
+          setHint(function (old) {
+            if (old !== null && old.top === top && old.direction === direction) return old
+            return { top: top, direction: direction }
+          })
+        }
+        function schedule() {
+          if (frameRef.current !== 0) return
+          frameRef.current = window.requestAnimationFrame(function () {
+            frameRef.current = 0
+            update()
+          })
+        }
+        update()
+        list.addEventListener('scroll', schedule, { passive: true })
+        window.addEventListener('resize', schedule)
+        var observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null
+        if (observer !== null) observer.observe(list)
+        return function () {
+          list.removeEventListener('scroll', schedule)
+          window.removeEventListener('resize', schedule)
+          if (observer !== null) observer.disconnect()
+          if (frameRef.current !== 0) window.cancelAnimationFrame(frameRef.current)
+        }
+      }, [props.currentPath, props.currentIndex, props.queueLength, props.listRef])
+      if (hint === null) return null
+      var glyph = hint.direction === 'up' ? 'chevronUp' : hint.direction === 'down' ? 'chevronDown' : 'chevronLeft'
+      return h('button', {
+        type: 'button',
+        className: 'mp-queue-locate-hint',
+        style: { top: hint.top + 'px' },
+        title: t('page.locateCurrent'),
+        'aria-label': t('page.locateCurrent'),
+        onClick: function (event) {
+          event.stopPropagation()
+          var list = props.listRef && props.listRef.current
+          if (!list) return
+          var row = list.querySelector('.mpv3-queue-row[data-current="true"]')
+          if (row === null) return
+          var box = list.getBoundingClientRect()
+          var rect = row.getBoundingClientRect()
+          var target = list.scrollTop + (rect.top - box.top) - (list.clientHeight - rect.height) / 2
+          if (typeof list.scrollTo === 'function') list.scrollTo({ top: Math.max(0, target), behavior: 'smooth' })
+          else list.scrollTop = Math.max(0, target)
+        },
+      }, icon(glyph, 14))
+    }
+
     var MP_EASE_OUT = [0.22, 1, 0.36, 1]
     var MP_DUR_FAST = 0.12
     var MP_DUR_MOVE = 0.22
@@ -217570,6 +217644,7 @@ window.__ModuleLoader__.load({
       var cardBottom = props.bar ? 32 : props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
 
       var contentRef = useRef(null)
+      var queueListRef = useRef(null)
       var underRef = useRef(null)
       // The under-cover block grows when a long title wraps to a second line; the header cannot
       // reserve a fixed height for it or the block slides up over the cover. Measure it.
@@ -218949,11 +219024,14 @@ window.__ModuleLoader__.load({
       }
       /**
        * 播放列表 — Folia's QueueTab, with the plugin's player actions and DSH rows.
-       * The panel body already scrolls, so the list lets that scroll (no nested scrollbar).
+       * The list owns its scrollbar so a long queue can be dragged; a floating hint points
+       * at the playing row and scrolls back to it.
        */
       function cardQueuePane() {
         var queue = Array.isArray(snap.queue) ? snap.queue : []
         var current = Number(snap.index)
+        // Stable full-height body: the list scrolls internally instead of growing the card.
+        var queueHeight = Math.max(240, clampCardBodyHeight(Number.MAX_SAFE_INTEGER, viewportH, cardBottom))
         // The queue's own order is the play order (a shuffle rewrites the queue itself).
         var order = queue.map(function (_, index) { return index })
         function move(index, target) {
@@ -218969,7 +219047,7 @@ window.__ModuleLoader__.load({
         }
         return h(
           'div',
-          { key: 'queue-pane', className: 'mp-queue-pane' },
+          { key: 'queue-pane', className: 'mp-queue-pane', style: { height: String(queueHeight) + 'px' } },
           h(
             'div',
             { className: 'mpv3-queue-head' },
@@ -219009,8 +219087,9 @@ window.__ModuleLoader__.load({
           ),
           queue.length === 0
             ? h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty')))
-            : h('div', { className: 'mpv3-queue-list' },
-                order.map(function (at, position) {
+            : h('div', { className: 'mp-queue-viewport' },
+                h('div', { className: 'mpv3-queue-list', ref: queueListRef },
+                  order.map(function (at, position) {
                   var track = queue[at]
                   if (track === null || typeof track !== 'object') return null
                   var active = at === current
@@ -219019,6 +219098,8 @@ window.__ModuleLoader__.load({
                     {
                       key: String(track.path || at) + ':' + String(position),
                       className: 'mpv3-queue-row' + (active ? ' is-cur' : ''),
+                      'data-current': active ? 'true' : undefined,
+                      'data-path': track.path,
                       role: 'button',
                       tabIndex: 0,
                       onClick: function () { player.select(queue, at) },
@@ -219040,6 +219121,13 @@ window.__ModuleLoader__.load({
                     h(IconButton, { icon: 'down', size: 13, title: t('p3.moveToEnd'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); move(at, queue.length - 1) } }),
                     h(IconButton, { icon: 'x', size: 13, title: t('p3.removeFromQueue'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); player.removeQueueAt(at) } }),
                   )
+                }),
+                ),
+                h(P3QueueScrollHint, {
+                  listRef: queueListRef,
+                  currentPath: queue[current] && queue[current].path ? String(queue[current].path) : '',
+                  currentIndex: current,
+                  queueLength: queue.length,
                 }),
               ),
 

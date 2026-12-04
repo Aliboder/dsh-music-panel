@@ -265,6 +265,8 @@ assert.doesNotMatch(settings, /className: 'mp-kit-input'/, 'settings use KitInpu
 assert.match(theme, /\.mp-sheet-tab\.is-on\{[^']*state-business-primary/, 'the active settings tab is tinted with the business token')
 assert.match(theme, /\.mp-set-card\{[^']*--dsw-radius-xl/, 'settings cards use the R20 card radius')
 assert.match(theme, /\.mp-set-card\{[^']*settings-card-stroke/, 'settings cards use the settings-card material')
+assert.match(theme, /\.mp-queue-pane \.mpv3-queue-list::-webkit-scrollbar\{width:8px/, 'the queue exposes a draggable scrollbar')
+assert.match(theme, /\.mp-queue-locate-hint\{position:absolute/, 'the queue has a floating locate pointer')
 
 // Metadata editor: one dialog, a host-input field grid, and a settings-card
 // preview. No bespoke tag-card/border stack, no dead metadata-match CSS.

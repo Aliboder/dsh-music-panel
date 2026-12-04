@@ -48,6 +48,11 @@ test('队列 page: Folia row, move and remove actions', () => {
     assert.ok(queue.includes(token), 'the queue tab carries ' + token)
   }
   assert.match(queue, /props\.onAction\('locate'\)/, 'the queue tab locate closes the player page through the shell')
+  for (const token of ['mp-queue-viewport', 'P3QueueScrollHint', "'data-current'", 'queueHeight']) {
+    assert.ok(queue.includes(token), 'the queue carries ' + token)
+  }
+  assert.match(sheet, /function P3QueueScrollHint\(/, 'the floating pointer is a stable component')
+  assert.match(sheet, /list\.scrollTo\(\{ top: Math\.max\(0, target\), behavior: 'smooth' \}\)/, 'clicking the pointer scrolls the list')
   assert.doesNotMatch(queue, /mpv3-queue-foot|P3QueueSeek|VolumeControl/, 'the transport footer stays out of the queue tab')
 })
 
