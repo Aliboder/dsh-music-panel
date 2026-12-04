@@ -105,6 +105,8 @@ test('settings pages share page heads, grouped cards and disclosures', () => {
     assert.match(source, new RegExp("settingsPageHead\\(\\s*'" + key.replace(/\./g, '\\.') + "'"), 'page head: ' + key)
   }
   assert.ok(source.includes("settingsDisclosure('lyric-style',"), 'the lyric style grid is folded')
+  assert.match(source, /className: 'mp-settings-page'/, 'each settings tab renders in a keyed animated page')
+  assert.match(source, /inert: open \? undefined : ''/, 'folded disclosure bodies stay mounted for animation but are inert')
   assert.ok(source.includes("settingsDisclosure('bg-mode',"), 'the background grid is folded')
   const composer = source.indexOf("settingsGroup('composer'")
   const performance = source.indexOf("settingsGroup('performance'")

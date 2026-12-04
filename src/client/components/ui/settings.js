@@ -464,6 +464,13 @@ function SettingsSheet(props) {
     },
     [props.initialTab],
   )
+  // Each tab is a new page: start it at the top like a real settings surface.
+  useLayoutEffect(
+    function () {
+      if (bodyRef.current !== null) bodyRef.current.scrollTop = 0
+    },
+    [tab],
+  )
   // Component test page: a full view inside the same sheet, so it shares the sheet's
   // modal layer instead of opening a second one.
   var galleryPair = useState(false)
@@ -518,6 +525,7 @@ function SettingsSheet(props) {
   var disclosurePair = useState({})
   var disclosures = disclosurePair[0]
   var setDisclosures = disclosurePair[1]
+  var bodyRef = useRef(null)
   var lyricFormatOpenPair = useState(false)
   var lyricFormatOpen = lyricFormatOpenPair[0]
   var setLyricFormatOpen = lyricFormatOpenPair[1]
@@ -991,9 +999,17 @@ function SettingsSheet(props) {
         },
         h('span', { className: 'mp-set-disclosure-title' }, label),
         summary ? h('span', { className: 'mp-set-disclosure-summary' }, summary) : null,
-        h('span', { className: 'mp-set-disclosure-chevron', 'aria-hidden': 'true' }, icon(open ? 'chevronDown' : 'chevronRight', 14)),
+        h('span', { className: 'mp-set-disclosure-chevron', 'aria-hidden': 'true' }, icon('chevronRight', 14)),
       ),
-      open ? h('div', { className: 'mp-set-disclosure-body' }, content) : null,
+      h(
+        'div',
+        {
+          className: 'mp-set-disclosure-body',
+          'aria-hidden': open ? undefined : 'true',
+          inert: open ? undefined : '',
+        },
+        h('div', { className: 'mp-set-disclosure-inner' }, content),
+      ),
     )
   }
 
@@ -2960,7 +2976,11 @@ function aboutTab() {
               },
               icon('x', 16),
             ),
-            h('div', { key: 'body', className: 'mp-sheet-body' }, body, resetDialog()),
+            h(
+              'div',
+              { key: 'body', className: 'mp-sheet-body', ref: bodyRef },
+              h('div', { key: 'page-' + tab, className: 'mp-settings-page' }, body, resetDialog()),
+            ),
           ],
     ),
   )
