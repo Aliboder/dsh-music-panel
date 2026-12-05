@@ -40,7 +40,7 @@ test('five tabs, one subject each', () => {
 
 test('队列 page: Folia row, move and remove actions', () => {
   assert.match(queue, /mpv3-queue-row/, 'the queue renders the playback queue rows')
-  assert.match(queue, /mpv3-queue-list/, 'the queue scrolls long lists')
+  assert.match(sheet, /mpv3-queue-list/, 'the queue scrolls long lists')
   assert.match(queue, /mpv3-queue-name/, 'the queue uses the playback queue title style')
   assert.match(queue, /player\.reorderQueue/, 'move next/end uses the player order')
   assert.match(queue, /player\.removeQueueAt/, 'remove uses the player queue')
@@ -54,6 +54,9 @@ test('队列 page: Folia row, move and remove actions', () => {
   assert.match(sheet, /mp-card-page-queue/, 'the queue page is a flex page')
   assert.match(sheet, /index === 2 && props\.open === true \? \{ height: String\(cardMaxH\)/, 'the fixed queue card height applies only while the sheet is open')
   assert.match(sheet, /mp-card-body-wrap' \+ \(index === 2 \? ' is-queue'/, 'the body switches to the queue flex layout')
+  assert.match(sheet, /function P3QueueVirtualList\(/, 'the queue renders a window of rows')
+  assert.match(sheet, /var P3_QUEUE_ROW_H = 64/, 'virtual rows use the real 64px row height')
+  assert.match(sheet, /renderRow: function \(at, position\)/, 'the virtual list delegates row rendering')
   assert.match(sheet, /function P3QueueScrollHint\(/, 'the pointer is a stable component')
   assert.match(queue, /mpv3-grow[\s\S]{0,500}P3QueueScrollHint/, 'the pointer sits in the queue header')
   assert.match(sheet, /list\.scrollTo\(\{ top: Math\.max\(0, target\), behavior: 'smooth' \}\)/, 'clicking the pointer scrolls the list')

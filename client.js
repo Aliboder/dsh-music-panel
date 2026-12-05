@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "c475282b8a3d"
+    var CLIENT_BUILD = "d990eaf4c43a"
 
     // ── src/client/app/runtime.js
     /**
@@ -217391,15 +217391,20 @@ window.__ModuleLoader__.load({
         var list = props.listRef && props.listRef.current
         if (!list) return undefined
         function update() {
-          var row = list.querySelector('.mpv3-queue-row[data-current="true"]')
-          if (row === null) { setDirection(null); return }
-          var box = list.getBoundingClientRect()
-          var rect = row.getBoundingClientRect()
+          var index = Number(props.currentIndex)
+          if (!Number.isInteger(index) || index < 0 || index >= Number(props.queueLength)) {
+            setDirection(null)
+            return
+          }
+          var rowHeight = Number(props.rowHeight) || P3_QUEUE_ROW_H
+          var top = P3_QUEUE_PAD_TOP + index * rowHeight
+          var bottom = top + rowHeight
           // Only up/down are meaningful: hide the hint while the row is already fully
-          // visible, otherwise point toward the side it is on.
-          var next = rect.top >= box.top && rect.bottom <= box.bottom
+          // visible, otherwise point toward the side it is on. This is index math, not
+          // DOM lookup, because the windowed list may not have mounted that row.
+          var next = top >= list.scrollTop && bottom <= list.scrollTop + list.clientHeight
             ? null
-            : rect.top < box.top ? 'up' : 'down'
+            : top < list.scrollTop ? 'up' : 'down'
           setDirection(function (old) { return old === next ? old : next })
         }
         function schedule() {
@@ -217420,7 +217425,7 @@ window.__ModuleLoader__.load({
           if (observer !== null) observer.disconnect()
           if (frameRef.current !== 0) window.cancelAnimationFrame(frameRef.current)
         }
-      }, [props.currentPath, props.currentIndex, props.queueLength, props.listRef])
+      }, [props.currentPath, props.currentIndex, props.queueLength, props.listRef, props.rowHeight])
       if (direction === null) return h('span', { className: 'mp-queue-scroll-slot', 'aria-hidden': 'true' })
       var glyph = direction === 'up' ? 'chevronUp' : 'chevronDown'
       return h(IconButton, {
@@ -217431,16 +217436,70 @@ window.__ModuleLoader__.load({
         onClick: function (event) {
           event.stopPropagation()
           var list = props.listRef && props.listRef.current
-          if (!list) return
-          var row = list.querySelector('.mpv3-queue-row[data-current="true"]')
-          if (row === null) return
-          var box = list.getBoundingClientRect()
-          var rect = row.getBoundingClientRect()
-          var target = list.scrollTop + (rect.top - box.top) - (list.clientHeight - rect.height) / 2
+          var index = Number(props.currentIndex)
+          if (!list || !Number.isInteger(index) || index < 0) return
+          var rowHeight = Number(props.rowHeight) || P3_QUEUE_ROW_H
+          var target = P3_QUEUE_PAD_TOP + index * rowHeight - (list.clientHeight - rowHeight) / 2
           if (typeof list.scrollTo === 'function') list.scrollTo({ top: Math.max(0, target), behavior: 'smooth' })
           else list.scrollTop = Math.max(0, target)
         },
       })
+    }
+
+    var P3_QUEUE_ROW_H = 64
+    var P3_QUEUE_PAD_TOP = 6
+
+    /**
+     * Windowed queue rows. A 127-track queue used to mount 127 covers and 381 icon
+     * buttons during the tab animation; only the rows around the viewport now exist.
+     * The list keeps its own scroller and spacers preserve the full scroll height.
+     */
+    function P3QueueVirtualList(props) {
+      var listRef = props.listRef
+      var count = Math.max(0, Number(props.count) || 0)
+      var rowHeight = Number(props.rowHeight) || P3_QUEUE_ROW_H
+      var overscan = props.overscan === undefined ? 4 : props.overscan
+      var rangePair = useState({ start: 0, end: Math.min(count, 12) })
+      var range = rangePair[0]
+      var setRange = rangePair[1]
+      var frameRef = useRef(0)
+      useEffect(function () {
+        var list = listRef && listRef.current
+        if (!list) return undefined
+        function update() {
+          var height = list.clientHeight || 640
+          var first = Math.floor(Math.max(0, list.scrollTop - P3_QUEUE_PAD_TOP) / rowHeight)
+          var last = Math.ceil(Math.max(0, list.scrollTop + height - P3_QUEUE_PAD_TOP) / rowHeight)
+          var start = Math.max(0, first - overscan)
+          var end = Math.min(count, last + overscan)
+          setRange(function (old) {
+            return old.start === start && old.end === end ? old : { start: start, end: end }
+          })
+        }
+        function schedule() {
+          if (frameRef.current !== 0) return
+          frameRef.current = window.requestAnimationFrame(function () {
+            frameRef.current = 0
+            update()
+          })
+        }
+        update()
+        list.addEventListener('scroll', schedule, { passive: true })
+        var observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null
+        if (observer !== null) observer.observe(list)
+        return function () {
+          list.removeEventListener('scroll', schedule)
+          if (observer !== null) observer.disconnect()
+          if (frameRef.current !== 0) window.cancelAnimationFrame(frameRef.current)
+        }
+      }, [listRef, count, rowHeight, overscan])
+      var start = Math.max(0, Math.min(Number(range.start) || 0, count))
+      var end = Math.max(start, Math.min(Number(range.end) || 0, count))
+      var rows = []
+      if (start > 0) rows.push(h('div', { key: 'queue-top', style: { height: String(start * rowHeight) + 'px' } }))
+      for (var at = start; at < end; at += 1) rows.push(props.renderRow(at, at))
+      if (end < count) rows.push(h('div', { key: 'queue-bottom', style: { height: String((count - end) * rowHeight) + 'px' } }))
+      return h('div', { className: 'mpv3-queue-list', ref: listRef }, rows)
     }
 
     var MP_EASE_OUT = [0.22, 1, 0.36, 1]
@@ -219060,6 +219119,7 @@ window.__ModuleLoader__.load({
                   currentPath: queue[current] && queue[current].path ? String(queue[current].path) : '',
                   currentIndex: current,
                   queueLength: queue.length,
+                  rowHeight: P3_QUEUE_ROW_H,
                 })
               : null,
             queue.length > 0
@@ -219096,41 +219156,44 @@ window.__ModuleLoader__.load({
           queue.length === 0
             ? h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty')))
             : h('div', { className: 'mp-queue-viewport' },
-                h('div', { className: 'mpv3-queue-list', ref: queueListRef },
-                  order.map(function (at, position) {
-                  var track = queue[at]
-                  if (track === null || typeof track !== 'object') return null
-                  var active = at === current
-                  return h(
-                    'div',
-                    {
-                      key: String(track.path || at) + ':' + String(position),
-                      className: 'mpv3-queue-row' + (active ? ' is-cur' : ''),
-                      'data-current': active ? 'true' : undefined,
-                      'data-path': track.path,
-                      role: 'button',
-                      tabIndex: 0,
-                      onClick: function () { player.select(queue, at) },
-                      onKeyDown: function (event) {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          event.preventDefault()
-                          player.select(queue, at)
-                        }
+                h(P3QueueVirtualList, {
+                  listRef: queueListRef,
+                  count: order.length,
+                  rowHeight: P3_QUEUE_ROW_H,
+                  renderRow: function (at, position) {
+                    var track = queue[at]
+                    if (track === null || typeof track !== 'object') return null
+                    var active = at === current
+                    return h(
+                      'div',
+                      {
+                        key: String(track.path || at) + ':' + String(position),
+                        className: 'mpv3-queue-row' + (active ? ' is-cur' : ''),
+                        'data-current': active ? 'true' : undefined,
+                        'data-path': track.path,
+                        role: 'button',
+                        tabIndex: 0,
+                        onClick: function () { player.select(queue, at) },
+                        onKeyDown: function (event) {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault()
+                            player.select(queue, at)
+                          }
+                        },
                       },
-                    },
-                    h('span', { className: 'mpv3-queue-idx' }, active ? h(P3QueueWave, { playing: snap.playing }) : String(position + 1)),
-                    h('span', { className: 'mpv3-queue-cover' }, h(Cover, { src: trackCoverSrc(track), iconSize: 12 })),
-                    h('span', { className: 'mpv3-queue-main' },
-                      h('span', { className: 'mpv3-queue-name' }, trackTitleOf(track)),
-                      h('span', { className: 'mpv3-queue-artist' }, trackArtistOf(track)),
-                    ),
-                    h('span', { className: 'mpv3-queue-time' }, fmtClock(track.durationSec || 0)),
-                    h(IconButton, { icon: 'playlist', size: 13, title: t('p3.playNext'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); move(at, current + 1) } }),
-                    h(IconButton, { icon: 'down', size: 13, title: t('p3.moveToEnd'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); move(at, queue.length - 1) } }),
-                    h(IconButton, { icon: 'x', size: 13, title: t('p3.removeFromQueue'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); player.removeQueueAt(at) } }),
-                  )
+                      h('span', { className: 'mpv3-queue-idx' }, active ? h(P3QueueWave, { playing: snap.playing }) : String(position + 1)),
+                      h('span', { className: 'mpv3-queue-cover' }, h(Cover, { src: trackCoverSrc(track), iconSize: 12 })),
+                      h('span', { className: 'mpv3-queue-main' },
+                        h('span', { className: 'mpv3-queue-name' }, trackTitleOf(track)),
+                        h('span', { className: 'mpv3-queue-artist' }, trackArtistOf(track)),
+                      ),
+                      h('span', { className: 'mpv3-queue-time' }, fmtClock(track.durationSec || 0)),
+                      h(IconButton, { icon: 'playlist', size: 13, title: t('p3.playNext'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); move(at, current + 1) } }),
+                      h(IconButton, { icon: 'down', size: 13, title: t('p3.moveToEnd'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); move(at, queue.length - 1) } }),
+                      h(IconButton, { icon: 'x', size: 13, title: t('p3.removeFromQueue'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); player.removeQueueAt(at) } }),
+                    )
+                  },
                 }),
-                ),
               ),
 
         )
