@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "5fbebb520181"
+    var CLIENT_BUILD = "c475282b8a3d"
 
     // ── src/client/app/runtime.js
     /**
@@ -220125,7 +220125,9 @@ window.__ModuleLoader__.load({
                 '--mp-panel-scale': String(panelScale),
                 // The queue owns a three-region flex layout: a definite card height gives
                 // its body a real remainder to scroll, instead of relying on content height.
-                ...(index === 2 ? { height: String(cardMaxH) + 'px' } : null),
+                // Only while open: keeping this height while collapsed leaves an empty tall
+                // card (the panel rows go to 0fr, the bar remains).
+                ...(index === 2 && props.open === true ? { height: String(cardMaxH) + 'px' } : null),
                 maxHeight: 'max(240px, calc(90% - ' + String(Math.round((MP_TOP_MARGIN + cardBottom) * 0.9 * 10) / 10) + 'px))',
               },
             },

@@ -52,6 +52,7 @@ test('队列 page: Folia row, move and remove actions', () => {
     assert.ok(queue.includes(token), 'the queue carries ' + token)
   }
   assert.match(sheet, /mp-card-page-queue/, 'the queue page is a flex page')
+  assert.match(sheet, /index === 2 && props\.open === true \? \{ height: String\(cardMaxH\)/, 'the fixed queue card height applies only while the sheet is open')
   assert.match(sheet, /mp-card-body-wrap' \+ \(index === 2 \? ' is-queue'/, 'the body switches to the queue flex layout')
   assert.match(sheet, /function P3QueueScrollHint\(/, 'the pointer is a stable component')
   assert.match(queue, /mpv3-grow[\s\S]{0,500}P3QueueScrollHint/, 'the pointer sits in the queue header')
