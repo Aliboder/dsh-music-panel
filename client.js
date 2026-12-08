@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "d990eaf4c43a"
+    var CLIENT_BUILD = "50d64adcdaf0"
 
     // ── src/client/app/runtime.js
     /**
@@ -197851,15 +197851,26 @@ window.__ModuleLoader__.load({
       })
     }
 
-    async function openOnlinePlaylist(playlist, force) {
+    async function openOnlinePlaylist(playlist, force, providerOverride) {
       if (!playlist || !playlist.id) return
-      var provider = onlineStore.get().provider
+      // The page can mount before p3-shell's route effect has synced provider. Fetching
+      // with the stale default (netease) and then dropping the answer because the store
+      // now says qq left playlistPhase='loading' forever. Adopt the route's provider first.
+      var provider = String(
+        providerOverride
+        || playlist.provider
+        || playlist.onlineProvider
+        || onlineStore.get().provider
+        || '',
+      )
+      if (provider === '') return
       var key = playlistCacheKey(provider, playlist.id)
       if (force === true) playlistCache.delete(key)
       var hit = playlistCache.get(key)
       var first = playlistPageOf(hit, 0)
       var fresh = Boolean(first && Date.now() - (hit.at || 0) < PLAYLIST_CACHE_TTL)
       onlineStore.set({
+        ...(onlineStore.get().provider === provider ? {} : { provider: provider }),
         playlistId: playlist.id,
         playlistName: (first && first.name) || playlist.name || (hit && hit.name) || '',
         playlistPhase: first ? 'ready' : 'loading',
@@ -214892,8 +214903,14 @@ window.__ModuleLoader__.load({
       var store = props.online
       useEffect(function () {
         if (!collection) return
-        if (String(store.playlistId) !== String(collection.id) || store.playlistPhase === 'idle' || store.playlistPhase === 'error') void openOnlinePlaylist(collection)
-      }, [props.route.param, props.route.source])
+        var targetProvider = String(props.route.source || '')
+        var providerMismatch = targetProvider !== '' && String(store.provider) !== targetProvider
+        if (providerMismatch || String(store.playlistId) !== String(collection.id) || store.playlistPhase === 'idle' || store.playlistPhase === 'error') {
+          // Pass the route provider explicitly: this effect can run before p3-shell's
+          // provider-sync effect, and the open request must not fetch the old provider.
+          void openOnlinePlaylist(collection, false, targetProvider)
+        }
+      }, [props.route.param, props.route.source, props.online.provider, props.online.playlistId])
       var searchPair = useState('')
       var searchQuery = searchPair[0]
       var setSearchQuery = searchPair[1]
@@ -214995,7 +215012,7 @@ window.__ModuleLoader__.load({
         })
           .then(function () {
             showToast(t('p3.removedFromPlaylist'))
-            return openOnlinePlaylist(collection, true)
+            return openOnlinePlaylist(collection, true, props.route.source)
           })
           .catch(function (error) { showToast(errorText(error)) })
       }
@@ -215066,8 +215083,12 @@ window.__ModuleLoader__.load({
         pull()
       }
 
-      if (props.online.playlistPhase === 'loading') return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, h(P3Skeleton, { count: 8 })))
-      if (props.online.playlistPhase === 'error') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: props.online.error, retry: function () { void openOnlinePlaylist(collection) } }))
+      if (props.online.playlistPhase === 'loading') {
+        // Same page head as the loaded/error states: a skeleton alone looked like a
+        // broken page with no title and no way back.
+        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 8 }))
+      }
+      if (props.online.playlistPhase === 'error') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: props.online.error, retry: function () { void openOnlinePlaylist(collection, false, props.route.source) } }))
       return h(P3List, {
         items: shownItems,
         header: h('div', null,
@@ -215079,7 +215100,7 @@ window.__ModuleLoader__.load({
             actions: h('div', { className: 'mpv3-hero-actions' },
               h(Button, { variant: 'primary', icon: 'play', disabled: playAllBusy, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
               h(Button, { variant: 'ghost', icon: 'shuffle', disabled: playAllBusy, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
-              h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true) } }, t('p3.reload')),
+              h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true, props.route.source) } }, t('p3.reload')),
               collection && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
               h('div', { className: 'mpv3-hero-search' }, p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length, loading: searchLoading })),
             ),

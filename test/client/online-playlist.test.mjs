@@ -17,5 +17,8 @@ assert.match(online, /signal: controller\.signal/, 'the request carries the abor
 assert.match(online, /error\.name === 'AbortError'[\s\S]{0,120}p3\.requestTimeout/, 'an aborted page becomes a visible timeout')
 assert.match(online, /clearTimeout\(timer\)/, 'the timer is cleared when the page settles')
 // The page opener keeps its retry path: an error phase offers the button again.
-assert.match(pages, /playlistPhase === 'error'[\s\S]{0,400}openOnlinePlaylist\(collection\)/, 'a failed page can be retried')
+assert.match(pages, /playlistPhase === 'error'[\s\S]{0,400}openOnlinePlaylist\(collection, false, props\.route\.source\)/, 'a failed page can be retried with its route provider')
+assert.match(pages, /providerMismatch/, 'a stale store provider reopens the page instead of staying on skeletons')
+assert.match(online, /providerOverride/, 'the opener accepts the provider resolved by the page')
+assert.match(pages, /P3GridPage[\s\S]{0,240}P3Skeleton/, 'the loading state keeps a page header')
 console.log('online-playlist.test.mjs ok')

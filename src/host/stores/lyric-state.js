@@ -182,6 +182,10 @@ export function createLyricState({ dir }) {
         pureMusic: false,
         matched: null,
         imported: null,
+        // Fields the first write may patch must exist on the base record; patch()
+        // only merges known keys, so omitting these silently dropped lyric/autoMatched.
+        lyric: null,
+        autoMatched: null,
         updatedAt: 0,
       }
       const merged = { ...previous }

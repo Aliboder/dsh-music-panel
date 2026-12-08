@@ -37,6 +37,16 @@ assert.equal(await store.get(key), null, 'nothing is remembered before anything 
 const written = await store.patch(key, { source: 'online' })
 assert.equal(written.source, 'online')
 
+// The first write on a new record must keep fields the base record omitted.
+const lyricKey = 'online:qq:first-write'
+const firstWrite = await store.patch(lyricKey, {
+  source: 'online',
+  lyric: { v: 1, at: 123 },
+  autoMatched: { at: 123, pure: false },
+})
+assert.deepEqual(firstWrite.lyric, { v: 1, at: 123 }, 'lyric survives the first patch')
+assert.deepEqual(firstWrite.autoMatched, { at: 123, pure: false }, 'autoMatched survives the first patch')
+
 const payload = await store.writePayload(key, {
   text: '[00:01.000]hello',
   formatHint: '',

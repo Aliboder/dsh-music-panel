@@ -801,15 +801,26 @@ function prefetchOnlinePlaylist(playlist) {
   })
 }
 
-async function openOnlinePlaylist(playlist, force) {
+async function openOnlinePlaylist(playlist, force, providerOverride) {
   if (!playlist || !playlist.id) return
-  var provider = onlineStore.get().provider
+  // The page can mount before p3-shell's route effect has synced provider. Fetching
+  // with the stale default (netease) and then dropping the answer because the store
+  // now says qq left playlistPhase='loading' forever. Adopt the route's provider first.
+  var provider = String(
+    providerOverride
+    || playlist.provider
+    || playlist.onlineProvider
+    || onlineStore.get().provider
+    || '',
+  )
+  if (provider === '') return
   var key = playlistCacheKey(provider, playlist.id)
   if (force === true) playlistCache.delete(key)
   var hit = playlistCache.get(key)
   var first = playlistPageOf(hit, 0)
   var fresh = Boolean(first && Date.now() - (hit.at || 0) < PLAYLIST_CACHE_TTL)
   onlineStore.set({
+    ...(onlineStore.get().provider === provider ? {} : { provider: provider }),
     playlistId: playlist.id,
     playlistName: (first && first.name) || playlist.name || (hit && hit.name) || '',
     playlistPhase: first ? 'ready' : 'loading',

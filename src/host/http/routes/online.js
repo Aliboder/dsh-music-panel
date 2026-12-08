@@ -1131,7 +1131,10 @@ export function createOnlineRoutes(deps) {
               state: { source: 'online', matched: record.matched, pureMusic: record.pureMusic === true },
             })
           }
-          if (record !== null && record.lyric !== null && payload !== null) {
+          // Existing records written before lyric was kept can still have the payload on
+          // disk. Payload presence is the cache truth: the old record.lyric flag was
+          // dropped by the initial patch and would force a network refetch every play.
+          if (payload !== null) {
             return lyricAnswer('online', { cached: true })
           }
           const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)

@@ -9,6 +9,7 @@
  */
 import { createFoliaQq } from '../../../vendor/qq-folia/source.bundle.mjs'
 import { createFoliaSource } from '../folia-bridge/bridge.js'
+import { wrapQqLyricsDefinition } from './lyrics.js'
 
 export const SOURCE_ID = 'qq'
 
@@ -27,7 +28,7 @@ export function qqFolia() {
 export function createQqFoliaSource() {
   const module = qqFolia()
   return createFoliaSource({
-    definition: module.definition,
+    definition: wrapQqLyricsDefinition(module.definition),
     sourceId: SOURCE_ID,
     texts: module.host.texts,
     displayName: 'QQ Music',

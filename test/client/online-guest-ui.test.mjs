@@ -50,6 +50,13 @@ assert.match(pages, /p3SourceChecking\(source\)/)
 assert.match(shell, /info\.status === 'unknown' \|\| info\.hydration === 'loading'/)
 assert.match(onlineSource, /playlistRetryCount < 2/)
 
+// ── 歌单页 provider 竞态：页面 effect 早于 shell 的 provider 同步 ───────────
+assert.match(onlineSource, /providerOverride/, 'the playlist request accepts the route provider')
+assert.match(onlineSource, /onlineStore\.get\(\)\.provider === provider \? \{\} : \{ provider: provider \}/, 'opening adopts the request provider before fetching')
+assert.match(pages, /providerMismatch/, 'the page reopens when the store provider is stale')
+assert.match(pages, /props\.online\.provider/, 'the effect reruns after provider hydration')
+assert.match(pages, /P3GridPage[\s\S]{0,240}P3Skeleton/, 'the loading state keeps a page header')
+
 // ── i18n：中英两份都要有 ───────────────────────────────────────────────
 for (const key of ['p3.loginRequired', 'p3.loginRequiredHint', 'p3.failureHint']) {
   const hits = strings.split("'" + key + "'").length - 1
