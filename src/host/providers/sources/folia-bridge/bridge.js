@@ -11,6 +11,7 @@ import { capabilities as buildCapabilities } from '../../../services/core/contra
 import { MusicError } from '../../../services/core/errors.js'
 import { albumCardOf, artistCardOf, exploreItemsPageOf, explorePageOf, playlistCardOf, playlistRowOf, searchPageOf, songOf, songsOf, songsPageOf } from './dto.js'
 import { foliaError, hasMethod } from './errors.js'
+import { declaredCapabilities } from './capabilities.js'
 import { playbackSongOf } from '../song-registry.js'
 import { resolveSourceLyrics } from '../../../services/lyrics/folia-lyrics-source.js'
 
@@ -136,45 +137,8 @@ export function createFoliaSource(options) {
     return { items: out, hasMore: true, total: out.length }
   }
 
-  const declared = {
-    search: hasMethod(search, 'searchSongs'),
-    searchAlbums: hasMethod(search, 'searchAlbums'),
-    searchPlaylists: hasMethod(search, 'searchPlaylists'),
-    playback: hasMethod(playback, 'getAudioSource'),
-    lyrics: hasMethod(lyrics, 'getLyrics'),
-    userPlaylists: hasMethod(library, 'getUserPlaylists'),
-    playlistSongs: hasMethod(catalog, 'getPlaylistTracks'),
-    likes: hasMethod(library, 'getLikedSongIds'),
-    likeWrite: hasMethod(mutations, 'likeSong'),
-    playlistAdd: hasMethod(mutations, 'updatePlaylistTracks'),
-    artists: hasMethod(catalog, 'getArtistDetail') || hasMethod(catalog, 'getArtistSongs'),
-    albums: hasMethod(catalog, 'getAlbumDetail') || hasMethod(catalog, 'getAlbumTracks'),
-    qualityLevels: true,
-    vip: hasMethod(auth, 'getLoginStatus'),
-    loginQr: hasMethod(auth, 'startLogin') && hasMethod(auth, 'checkLogin'),
-    auth: hasMethod(auth, 'getLoginStatus'),
-    userLibrary: hasMethod(library, 'getUserPlaylists'),
-    recommendations: hasMethod(recommendations, 'getDailySongs') || hasMethod(recommendations, 'getPersonalFm'),
-    // 探索页：上游的 explore@1（网易云/QQ/汽水有，酷狗/波点没有）。
-    explore: hasMethod(exploreCaps, 'getFeed'),
-    wordByWordLyrics: hasMethod(lyrics, 'getLyrics'),
-    userAlbums: hasMethod(library, 'getUserAlbums'),
-    mutations: hasMethod(mutations, 'likeSong') || hasMethod(mutations, 'updatePlaylistTracks'),
-    playlistTrackMutations: hasMethod(mutations, 'updatePlaylistTracks'),
-    playlistSubscription: hasMethod(catalog, 'getSubscriptionStatus') || hasMethod(mutations, 'subscribePlaylist'),
-    userCloud: hasMethod(catalog, 'getCloudTracks'),
-    listeningRank: hasMethod(catalog, 'getListeningRankTracks'),
-    historyRecommendations: hasMethod(recommendations, 'getHistoryDates') && hasMethod(recommendations, 'getHistorySongs'),
-    // 听歌上报：只有实现了 report 的平台才声明（网易云有，酷狗/波点/汽水都没有）。
-    playbackReports: hasMethod(reports, 'report'),
-    // Folia 的 deriveFoliumSourceCapabilities 里剩下的几项：歌曲族（详情/可用性/替换/原页面）、
-    // FM 模式目录、日推风格、推荐偏好。声明与实现同源：方法在哪一项才为 true。
-    songDetail: Boolean(songsFamily),
-    personalFmModes: recommendations?.personalFmModes === true,
-    dailyStyleRecommendations: hasMethod(recommendations, 'getDailyStyleGroups'),
-    recommendationPreferences: hasMethod(recommendations, 'getRecommendationPreferences')
-      && hasMethod(recommendations, 'saveRecommendationPreferences'),
-  }
+  // 能力声明表在 folia-bridge/capabilities.js（纯函数，声明与实现同源）。
+  const declared = declaredCapabilities(caps)
 
   const source = {
     id: sourceId,
