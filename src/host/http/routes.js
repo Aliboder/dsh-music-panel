@@ -29,6 +29,7 @@ import { copyFile, mkdir, readdir, readFile, realpath, rename, rm, stat, unlink,
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SUPPORTED_EXTENSIONS, extensionOf, mimeOf } from '../stores/config.js'
+import { LYRIC_EXPORT_EXT, lyricExportName, lyricFormatOrderOf, lyricPreferredOf, lyricPriorityOf } from '../app/lyrics-view.js'
 import { fail, isLoopback, isSameOrigin, queryOf, readJson, sendJson } from './http.js'
 import { isAllowedCoverUrl } from './url-safety.js'
 import { readLyricsFor, lyricFormatHintForName } from '../services/lyrics/lyrics.js'
@@ -276,16 +277,7 @@ export function createRoutes({
       ? config.cacheDir
       : defaultCacheDir)
   const libraryRevisionOf = typeof getLibraryRevision === 'function' ? getLibraryRevision : () => 0
-  const LYRIC_EXPORT_EXT = { lrc: 'lrc', vtt: 'vtt', ttml: 'ttml', qrc: 'qrc', yrc: 'yrc', krc: 'krc' }
-  /** A lyric record key as a file name: the local song's name, or provider-id for online. */
-  function lyricExportName(key) {
-    const raw = String(key)
-    const name = raw.startsWith('online:')
-      ? raw.split(':').slice(1).join('-')
-      : basename(raw, extname(raw))
-    const safe = name.replace(/[\\/:*?"<>|]/g, '_').trim()
-    return safe === '' ? 'lyrics' : safe.slice(0, 120)
-  }
+  // 导出文件名与查询参数的解释在 app/lyrics-view.js（纯函数，可单测）。
   // The per-song lyric record (choice, matched lyric, instrumental mark). Routes stay
   // usable without one — a test or an older wiring simply never remembers anything.
   const lyricRecords = lyricState === undefined || lyricState === null
@@ -301,15 +293,7 @@ export function createRoutes({
     omni: lyricOmni ?? omni,
     providerStore,
   })
-  const lyricPriorityOf = (params) => (String(params.get('priority') || '') === 'online' ? 'online' : 'local')
-  const lyricFormatOrderOf = (params) => {
-    const raw = String(params.get('formatOrder') || '').trim()
-    return raw === '' ? undefined : raw.split(',').map((format) => format.trim()).filter(Boolean)
-  }
-  const lyricPreferredOf = (params) => {
-    const preferred = String(params.get('preferred') || '').trim()
-    return preferred === '' ? undefined : preferred
-  }
+
   /** The resolved lyric plus the flags the player's source switcher needs. */
   async function localLyricPayload(file, options = {}) {
     const priority = options.priority === 'online' ? 'online' : 'local'
