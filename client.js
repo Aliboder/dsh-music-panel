@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "ce499749f1c2"
+    var CLIENT_BUILD = "c394da6e14f1"
 
     // ── src/client/app/runtime.js
     /**
@@ -22910,7 +22910,7 @@ window.__ModuleLoader__.load({
         // src/client/services/automix/gridFromBeats.ts
         var OUTRO_WINDOW_SEC = 30;
         var MIN_BEATS = 8;
-        var modulo = (value, span) => (value % span + span) % span;
+        var modulo2 = (value, span) => (value % span + span) % span;
         var median = (values) => {
           if (!values.length) return NaN;
           const sorted = [...values].sort((a, b) => a - b);
@@ -22927,7 +22927,7 @@ window.__ModuleLoader__.load({
           const period = median(intervals(grid.beats));
           if (!Number.isFinite(period) || period <= 0) return null;
           const last = grid.beats[grid.beats.length - 1];
-          const beatOffset = modulo(last, period);
+          const beatOffset = modulo2(last, period);
           const spans = intervals(grid.downbeats).map((span) => Math.round(span / period));
           const perBar = Math.round(median(spans.filter((span) => span >= 2 && span <= 12)));
           const beatsPerBar = Number.isFinite(perBar) && perBar >= 2 ? perBar : 4;
@@ -22939,8 +22939,8 @@ window.__ModuleLoader__.load({
             bpm: 60 / period,
             outroBpm: options.partial || !Number.isFinite(outroPeriod) || outroPeriod <= 0 ? null : 60 / outroPeriod,
             beatOffset,
-            downbeatOffset: grid.downbeats.length ? modulo(grid.downbeats[grid.downbeats.length - 1], barSec) : null,
-            headDownbeatOffset: grid.downbeats.length ? modulo(grid.downbeats[0], barSec) : null,
+            downbeatOffset: grid.downbeats.length ? modulo2(grid.downbeats[grid.downbeats.length - 1], barSec) : null,
+            headDownbeatOffset: grid.downbeats.length ? modulo2(grid.downbeats[0], barSec) : null,
             beatsPerBar
           };
         };
@@ -23284,35 +23284,13 @@ window.__ModuleLoader__.load({
           return ((beatOffsetSec + winner.phase * periodSec) % barSec + barSec) % barSec;
         };
       
-        // src/client/services/automix/trackProfile.ts
-        var TRACK_PROFILE_VERSION = 10;
-        var PROFILE_SAMPLE_RATE = 22050;
-        var FFT_SIZE = 2048;
-        var HOP = 512;
-        var FLUX_CEILING_HZ = 5e3;
-        var CHROMA_MIN_HZ = 65;
-        var CHROMA_MAX_HZ = 2e3;
-        var SILENCE_BELOW_PEAK_DB = 40;
-        var EDGE_WINDOW_SEC = 10;
-        var HOT_WINDOW_SEC = 1.5;
-        var HOT_EDGE_DB = 6;
-        var VOCAL_LOW_HZ = 300;
-        var VOCAL_HIGH_HZ = 3400;
-        var VOCAL_MIN_SEC = 0.8;
+        // src/client/services/automix/profile/analysis.ts
         var VOCAL_SMOOTH_SEC = 0.5;
-        var VOCAL_RISE = 0.5;
-        var DOWNBEAT_CEILING_HZ = 150;
-        var ENDPOINT_CHROMA_SEC = 20;
-        var OUTRO_TEMPO_SEC = 30;
-        var HEAD_TEMPO_TOLERANCE = 0.1;
-        var CHROMA_MAX_FLATNESS = 0.28;
-        var modulo2 = (value, span) => (value % span + span) % span;
         var NOVELTY_BIN_SEC = 1;
         var NOVELTY_HALF_KERNEL = 4;
         var NOVELTY_MIN_KERNEL = 2;
         var NOVELTY_MIN_SEC = 2;
         var NOVELTY_SIGMAS = 1;
-        var programIsWholeTrack = (profile) => !!profile && !profile.partial && !profile.programFromHead;
         var MAJOR_PROFILE = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
         var MINOR_PROFILE = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
         var correlate = (a, b) => {
@@ -23455,6 +23433,27 @@ window.__ModuleLoader__.load({
           }
           return bottom > 0 ? top / bottom / hopSec : 0;
         };
+      
+        // src/client/services/automix/trackProfile.ts
+        var TRACK_PROFILE_VERSION = 10;
+        var PROFILE_SAMPLE_RATE = 22050;
+        var FFT_SIZE = 2048;
+        var HOP = 512;
+        var FLUX_CEILING_HZ = 5e3;
+        var CHROMA_MIN_HZ = 65;
+        var CHROMA_MAX_HZ = 2e3;
+        var SILENCE_BELOW_PEAK_DB = 40;
+        var EDGE_WINDOW_SEC = 10;
+        var HOT_WINDOW_SEC = 1.5;
+        var HOT_EDGE_DB = 6;
+        var VOCAL_LOW_HZ = 300;
+        var VOCAL_HIGH_HZ = 3400;
+        var DOWNBEAT_CEILING_HZ = 150;
+        var ENDPOINT_CHROMA_SEC = 20;
+        var OUTRO_TEMPO_SEC = 30;
+        var HEAD_TEMPO_TOLERANCE = 0.1;
+        var CHROMA_MAX_FLATNESS = 0.28;
+        var programIsWholeTrack = (profile) => !!profile && !profile.partial && !profile.programFromHead;
         var measureEdges = (levels, hopSec, frameSec = 0) => {
           if (!levels.length || !(hopSec > 0)) return null;
           let peak = SILENCE_DB;
@@ -23665,7 +23664,7 @@ window.__ModuleLoader__.load({
             lowEnvelope.slice(0, tempoFrames),
             hopSec,
             headTempo.periodSec,
-            modulo2((tempoFrames - 1 - headTempo.beatOffsetHops) * hopSec, headTempo.periodSec),
+            modulo((tempoFrames - 1 - headTempo.beatOffsetHops) * hopSec, headTempo.periodSec),
             BEATS_PER_BAR,
             chromaEnvelope.slice(0, tempoFrames)
           ) : null;
@@ -23719,13 +23718,13 @@ window.__ModuleLoader__.load({
             bpm: measured?.bpm ?? tempo?.bpm ?? null,
             outroBpm: measured ? measured.outroBpm : outroTempo?.bpm ?? null,
             beatOffset: measured?.beatOffset ?? beatOffset,
-            downbeatOffset: measured ? measured.downbeatOffset : downbeat === null ? null : modulo2(downbeat + envelopeStartSec, barSec),
+            downbeatOffset: measured ? measured.downbeatOffset : downbeat === null ? null : modulo(downbeat + envelopeStartSec, barSec),
             // Folded against the whole-track bar because that is the unit `barGrid` walks in. When the two
             // ends really do run at different tempos the fold can shift the answer by the difference between
             // the two bar lengths - a few hundredths of a second, against a walk of one or two bars.
             // ponytail: good enough at entry range; store the head period too if anything ever needs the
             // head grid further in than that.
-            headDownbeatOffset: measured ? measured.headDownbeatOffset : headDownbeat === null ? null : modulo2(headDownbeat + envelopeStartSec, barSec),
+            headDownbeatOffset: measured ? measured.headDownbeatOffset : headDownbeat === null ? null : modulo(headDownbeat + envelopeStartSec, barSec),
             beatsPerBar: measured?.beatsPerBar ?? BEATS_PER_BAR,
             key: key.key,
             major: key.major,
