@@ -53,31 +53,29 @@ function NowPlaying(props) {
   var setLyricsLoading = loadingPair[1]
   var errorPair = useState('')
   var setLyricError = errorPair[1]
-  var settingsPair = useState(false)
-  var editorPair = useState(false)
-  var editorOpen = editorPair[0]
-  var setEditorOpen = editorPair[1]
-  var fsPair = useState(false)
-  var isFullscreen = fsPair[0]
-  var setIsFullscreen = fsPair[1]
-  var settingsOpen = settingsPair[0]
-  var setSettingsOpen = settingsPair[1]
-  var settingsRef = useRef(null)
-  var settingsBtnRef = useRef(null)
+  // 弹层状态（设置/编辑/全屏/附加面板）在 now-playing/menus.js。
+
   var npRef = useRef(null)
   var coverImgRef = useRef(null)
-  var settingsPosPair = useState(null)
-  var settingsPos = settingsPosPair[0]
-  var setSettingsPos = settingsPosPair[1]
-  var extraPair = useState('')
-  var extraPanel = extraPair[0]
-  var setExtraPanel = extraPair[1]
-  var sleepCustomPair = useState('')
-  var sleepCustom = sleepCustomPair[0]
-  var setSleepCustom = sleepCustomPair[1]
-  var sleepRemaining = useCountdown(extraPanel === 'sleep' ? prefs.sleepDeadline : 0)
-  var sleepRef = useRef(null)
+
   var audioRef = useRef(null)
+  var menus = useNowPlayingMenus({ prefs: prefs, audioRef: audioRef })
+  var settingsOpen = menus.settingsOpen
+  var setSettingsOpen = menus.setSettingsOpen
+  var settingsRef = menus.settingsRef
+  var settingsBtnRef = menus.settingsBtnRef
+  var settingsPos = menus.settingsPos
+  var setSettingsPos = menus.setSettingsPos
+  var editorOpen = menus.editorOpen
+  var setEditorOpen = menus.setEditorOpen
+  var isFullscreen = menus.isFullscreen
+  var setIsFullscreen = menus.setIsFullscreen
+  var extraPanel = menus.extraPanel
+  var setExtraPanel = menus.setExtraPanel
+  var sleepCustom = menus.sleepCustom
+  var setSleepCustom = menus.setSleepCustom
+  var sleepRemaining = menus.sleepRemaining
+  var sleepRef = menus.sleepRef
   // 歌词栏宽度（拖动/键盘/收窄）在 now-playing/lyric-column.js。
   var lyricColumn = useLyricColumnWidth({ prefs: prefs, setPrefs: setPrefs })
   var lyricWidth = lyricColumn.width
@@ -218,47 +216,7 @@ function NowPlaying(props) {
   var reloadPair = useState(0)
   var lyricReload = reloadPair[0]
   var setLyricReload = reloadPair[1]
-  useEffect(
-    function () {
-      if (!settingsOpen) return undefined
-      function onDown(event) {
-        var target = event.target
-        if (settingsRef.current && settingsRef.current.contains(target)) return
-        if (settingsBtnRef.current && settingsBtnRef.current.contains(target)) return
-        setSettingsOpen(false)
-      }
-      function onKey(event) {
-        if (event.key === 'Escape') setSettingsOpen(false)
-      }
-      document.addEventListener('pointerdown', onDown, true)
-      window.addEventListener('keydown', onKey)
-      return function () {
-        document.removeEventListener('pointerdown', onDown, true)
-        window.removeEventListener('keydown', onKey)
-      }
-    },
-    [settingsOpen],
-  )
-  useEffect(
-    function () {
-      if (extraPanel === '') return undefined
-      function onDown(event) {
-        if (sleepRef.current && sleepRef.current.contains(event.target)) return
-        if (audioRef.current && audioRef.current.contains(event.target)) return
-        setExtraPanel('')
-      }
-      function onKey(event) {
-        if (event.key === 'Escape') setExtraPanel('')
-      }
-      document.addEventListener('pointerdown', onDown, true)
-      window.addEventListener('keydown', onKey)
-      return function () {
-        document.removeEventListener('pointerdown', onDown, true)
-        window.removeEventListener('keydown', onKey)
-      }
-    },
-    [extraPanel],
-  )
+
   var cover = track ? trackCoverSrc(track) : ''
   var flowAccent = useCoverAccent(cover, coverImgRef)
   // Local theme source: generate once per song, entirely on this machine. The sheet's
