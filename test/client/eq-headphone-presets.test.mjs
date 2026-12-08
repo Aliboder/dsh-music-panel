@@ -8,11 +8,12 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { themeCss } from './helpers/theme-css.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
+import { eqPanelSrc } from './helpers/ui-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (file) => readFileSync(join(root, file), 'utf8')
 const browser = read('src/client/components/ui/eq-device-browser.js')
-const panel = read('src/client/components/ui/eq-panel.js')
+const panel = eqPanelSrc()
 const window = read('src/client/components/ui/audio-equalizer.js')
 const strings = i18nText()
 const theme = themeCss()

@@ -16,9 +16,7 @@ const root = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/
 const theme = themeCss()
 const uiDir = join(root, 'src/client/components/ui')
 const uiFiles = [
-  'primitives.js',
   'component-gallery.js',
-  'eq-panel.js',
   'audio-equalizer.js',
   'now-playing/fullscreen.js',
   'now-playing/lyrics-timing.js',
@@ -31,13 +29,12 @@ const uiFiles = [
   'now-playing/capsule.js',
   'now-playing/editor.js',
   'now-playing/index.js',
-  'composer.js',
   'batch.js',
   'online-lyric.js',
   'trash.js',
 ]
 // 拆成目录的组件按目录读取，新增文件不需要再改这份清单。
-const uiDirs = ['settings', 'dialogs']
+const uiDirs = ['settings', 'dialogs', 'primitives', 'composer', 'eq']
 const p3Dir = join(root, 'src/client/panel-v3')
 const p3Css = readFileSync(join(p3Dir, 'p3-styles.js'), 'utf8')
 const p3Files = ['p3-overlay.js', 'p3-core.js', 'p3-pages.js', 'p3-dialogs.js', 'p3-shell.js', 'p3-styles.js']
@@ -129,9 +126,11 @@ assert.ok(adapter.includes("require('@deepseek-ai/dsh-client-ui-primitives')"), 
 assert.ok(adapter.includes('HOST_ICON_MAP'), 'adapter must own the host icon map')
 
 // Dialogs must go through KitModal, not raw overlay markup (only fallbacks may).
-const rawDialogs = uiFiles
-  .map((name) => [name, readFileSync(join(uiDir, name), 'utf8')])
-  .filter(([name, text]) => name !== 'primitives.js' && text.includes("className: 'mp-overlay is-on'"))
+const rawDialogs = [
+  ...uiFiles.map((name) => [name, readFileSync(join(uiDir, name), 'utf8')]),
+  ...uiDirs.flatMap((dir) => readdirSync(join(uiDir, dir)).map((name) => [dir + '/' + name, readFileSync(join(uiDir, dir, name), 'utf8')])),
+]
+  .filter(([name, text]) => !name.includes('modal') && text.includes("className: 'mp-overlay is-on'"))
   .map(([name]) => name)
 assert.deepEqual(rawDialogs, [], 'dialogs must use KitModal (raw mp-overlay found in ' + rawDialogs.join(', ') + ')')
 

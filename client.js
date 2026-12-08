@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "2c0d07ee2d43"
+    var CLIENT_BUILD = "dcff32202077"
 
     // ── src/client/app/runtime.js
     /**
@@ -37892,7 +37892,10 @@ window.__ModuleLoader__.load({
 
     var THEME_TEXT = THEME_CSS.join('')
 
-    // ── src/client/components/ui/primitives.js
+    // ── src/client/components/ui/primitives/hooks.js
+    /**
+     * 基础 hooks：播放器快照/时间、prefs 与倒计时。
+     */
     /**
      * primitives: the few shared UI atoms plus the player hooks.
      */
@@ -37943,6 +37946,10 @@ window.__ModuleLoader__.load({
       return Math.max(0, (Number(deadline) || 0) - now)
     }
 
+    // ── src/client/components/ui/primitives/slider.js
+    /**
+     * 滑杆滚轮刻度与 useWheelStep。
+     */
     /**
      * Sliders: one wheel contract for the whole plugin.
      *
@@ -38003,6 +38010,11 @@ window.__ModuleLoader__.load({
         return function () { node.removeEventListener('wheel', onWheel) }
       }, [])
     }
+
+    // ── src/client/components/ui/primitives/controls.js
+    /**
+     * 通用控件：按钮、封面、加载、空态。
+     */
     function IconButton(props) {
       var button = h(
         'button',
@@ -38119,6 +38131,10 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ── src/client/components/ui/primitives/chorus.js
+    /**
+     * 副歌起点缓存与进度。
+     */
     // 在线歌曲的高潮（chorus）起点：与 Folia 的进度条高潮标记同源（provider 的 getChorusRanges）。
     // 缓存按 provider:id，取到后通知订阅者重算位置。
     var mpChorusStartCache = {}
@@ -38172,6 +38188,11 @@ window.__ModuleLoader__.load({
       if (!isFinite(fraction) || fraction <= 0.01 || fraction >= 0.99) return null
       return fraction
     }
+
+    // ── src/client/components/ui/primitives/player-controls.js
+    /**
+     * 播放控件：SeekBar、Switch、KitPill。
+     */
     function SeekBar(props) {
       var time = usePlayerTime()
       var snap = usePlayerSnapshot()
@@ -38295,6 +38316,11 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ── src/client/components/ui/primitives/modal.js
+    /**
+     * 弹窗堆栈、KitModal 与设置行。
+     */
+
     /**
      * Dialog shell: the host Modal when available (focus trap, Escape, portal,
      * native chrome), otherwise the same overlay markup the plugin used before.
@@ -38401,6 +38427,11 @@ window.__ModuleLoader__.load({
         h('div', { className: 'mp-set-control' }, props.children),
       )
     }
+
+    // ── src/client/components/ui/primitives/fields.js
+    /**
+     * 表单控件：小按钮、分段、输入、复选。
+     */
 
     /**
      * The host-first family below: each control renders the official DSH primitive when the
@@ -38554,6 +38585,10 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ── src/client/components/ui/primitives/segmented.js
+    /**
+     * 分段页签、标签、状态点与下拉选择。
+     */
     /** Mutually exclusive segments. `options` = [{ value, label }]; `onChange(value)`. */
     var MP_SEGMENT_SEQ = 0
 
@@ -39573,7 +39608,10 @@ window.__ModuleLoader__.load({
       )
     }
 
-    // ── src/client/components/ui/eq-panel.js
+    // ── src/client/components/ui/eq/presets.js
+    /**
+     * 均衡器页签、音色预设与预设卡。
+     */
     /**
      * eq-panel: the equalizer surface inside the audio-effects popover.
      *
@@ -39621,6 +39659,28 @@ window.__ModuleLoader__.load({
     function eqFrequencyLabel(freq) {
       return freq >= 1000 ? String(freq / 1000) + 'k' : String(freq)
     }
+
+
+
+    function EqPresetTile(props) {
+      return h(
+        'button',
+        {
+          type: 'button',
+          className: cx('mp-eq-preset', props.active === true && 'is-on'),
+          onClick: props.onClick,
+          title: props.title || props.name,
+        },
+        h('span', { className: 'mp-eq-preset-name' }, props.name),
+        props.caption ? h('span', { className: 'mp-eq-preset-caption' }, props.caption) : null,
+        h(EqMiniBars, { bands: props.bands }),
+      )
+    }
+
+    // ── src/client/components/ui/eq/curves.js
+    /**
+     * 曲线、频段滑杆与效果行。
+     */
 
     /** Tiny ten-bar thumbnail of a curve, used in the preset and saved lists. */
     function EqMiniBars(props) {
@@ -39742,30 +39802,10 @@ window.__ModuleLoader__.load({
       )
     }
 
-
-    function EqPresetTile(props) {
-      return h(
-        'button',
-        {
-          type: 'button',
-          className: cx('mp-eq-preset', props.active === true && 'is-on'),
-          onClick: props.onClick,
-          title: props.title || props.name,
-        },
-        h('span', { className: 'mp-eq-preset-name' }, props.name),
-        props.caption ? h('span', { className: 'mp-eq-preset-caption' }, props.caption) : null,
-        h(EqMiniBars, { bands: props.bands }),
-      )
-    }
-
+    // ── src/client/components/ui/eq/panel.js
     /**
-     * audio-effects: one popover with two views.
-     *
-     * The volume controls and the equalizer are content of the same panel, not two
-     * popovers that swap under the button, so the panel keeps its position and
-     * chrome while the view changes.
+     * 音频效果面板与均衡器面板。
      */
-
     var AUDIO_FX_VIEWS = [
       { id: 'audio', labelKey: 'page.volume' },
       { id: 'eq', labelKey: 'eq.title' },
@@ -57428,7 +57468,10 @@ window.__ModuleLoader__.load({
       })
     }
 
-    // ── src/client/components/ui/lyric-match.js
+    // ── src/client/components/ui/dialogs/lyric-match-model.js
+    /**
+     * 歌词匹配的纯函数：标题、查询、来源与候选选择。
+     */
     /**
      * 匹配歌词 — the manual lyric-match window, laid out from Folia's
      * `LyricMatchWindow` and drawn with the plugin's DSH primitives:
@@ -57481,6 +57524,11 @@ window.__ModuleLoader__.load({
       }
       return results[0]
     }
+
+    // ── src/client/components/ui/dialogs/lyric-match.js
+    /**
+     * 歌词匹配对话框。
+     */
 
     function LyricMatchDialog(props) {
       var layer = props.layer
@@ -59120,7 +59168,10 @@ window.__ModuleLoader__.load({
       return t('sheet.lyricSegFailed')
     }
 
-    // ── src/client/components/ui/composer.js
+    // ── src/client/components/ui/composer/text.js
+    /**
+     * 输入框歌词文本：翻译、断词与分词。
+     */
     /**
      * composer seats: the inline lyric line and the single queue button next to the chat
      * input. Both are optional and disappear when nothing is playing.
@@ -59257,6 +59308,11 @@ window.__ModuleLoader__.load({
       if (tail !== '') chunks.push({ glue: tail })
       return chunks
     }
+
+    // ── src/client/components/ui/composer/lyric-text.js
+    /**
+     * 歌词内容与文本组件。
+     */
     function composerLyricContent(entry, clockValue) {
       var translation = firstComposerTranslation(entry.translation)
       var clock = typeof clockValue === 'number' ? clockValue : null
@@ -59363,6 +59419,11 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ── src/client/components/ui/composer/eq.js
+    /**
+     * 输入框频谱条与 EQ 指示。
+     */
+
     /** 频谱 → 4 个条的高度（0..1）。低频更响，做一点压缩让四条都动得起来。 */
     function composerBands(wave) {
       var count = wave ? wave.length : 0
@@ -59425,6 +59486,11 @@ window.__ModuleLoader__.load({
         }),
       )
     }
+
+    // ── src/client/components/ui/composer/accent.js
+    /**
+     * 歌词 accent 取色与 hook。
+     */
     var MP_COMPOSER_ACCENT_FALLBACK = '#7aaaff'
 
     /** 设置里的颜色 → CSS 颜色；'' 表示跟随主题默认。 */
@@ -59468,6 +59534,11 @@ window.__ModuleLoader__.load({
       }, [coverUrl, enabled])
       return pair[0]
     }
+
+    // ── src/client/components/ui/composer/lyrics.js
+    /**
+     * 输入框歌词条本体。
+     */
     function ComposerLyrics() {
       var prefs = usePrefs()
       var snap = usePlayerSnapshot()
@@ -59600,6 +59671,11 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ── src/client/components/ui/composer/queue.js
+    /**
+     * 输入框队列弹层。
+     */
+
     /**
      * Where the composer's queue pops out: above the bar, its right edge on the button's, clamped
      * into the window. Folia's rule for every queue surface — opening it must not move the page.
@@ -59659,6 +59735,11 @@ window.__ModuleLoader__.load({
         props.children,
       )
     }
+
+    // ── src/client/components/ui/composer/cluster.js
+    /**
+     * 输入框右侧按钮簇。
+     */
 
     /**
      * The composer seat is one control: the current track's queue button. It opens the queue

@@ -3,8 +3,9 @@
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { lyricMatchSrc } from './helpers/ui-src.mjs'
 
-const source = readFileSync(new URL('../../src/client/components/ui/lyric-match.js', import.meta.url), 'utf8')
+const source = lyricMatchSrc()
 
 function fakeElement() {
   return { dataset: {}, textContent: '', remove() {} }

@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { themeCss } from './helpers/theme-css.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
+import { composerSrc } from './helpers/ui-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const clientDir = join(root, 'src/client')
@@ -148,7 +149,7 @@ test('保留平台逐字歌词与全局偏移都有真实消费者', () => {
   assert.match(foliaStyles, /subtitleContentMode: showTranslation \? 'translation' : 'none'/, 'Monet hides the translation with the mode, not a flag it ignores')
   const pendolo = readFileSync(join(root, 'src/client/render/styles/folia-pendolo.js'), 'utf8')
   assert.match(pendolo, /player\.seek\(\(Number\(seconds\) \|\| 0\) - clipStartSec \+ offsetRef\.current\)/, '时计 line clicks too')
-  const composer = readFileSync(join(root, 'src/client/components/ui/composer.js'), 'utf8')
+  const composer = composerSrc()
   assert.match(composer, /lyricClock\(\s*time\.currentTime \+ composerClipStartSec,\s*lyricOffsetMs,\s*prefs\.lyricGlobalOffsetMs,?\s*\)/, 'the composer strip uses the same clip-aware clock')
   assert.match(composer, /mpPrepareLyrics\(saved\.document, trackPath, saved\.chorusRanges\)/, 'a filter change re-bakes the composer strip too')
   assert.match(composer, /lyricSourceKey/, 'a source/priority change refreshes the composer strip')

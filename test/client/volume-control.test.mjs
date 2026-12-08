@@ -8,12 +8,13 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
+import { primitivesSrc } from './helpers/ui-src.mjs'
 import { themeCss } from './helpers/theme-css.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (file) => readFileSync(join(root, file), 'utf8')
 const control = read('src/client/components/ui/volume-control.js')
-const primitives = read('src/client/components/ui/primitives.js')
+const primitives = primitivesSrc()
 const sheet = playerSheetSrc()
 const p3 = read('src/client/panel-v3/p3-shell.js')
 const player = read('src/client/components/ui/now-playing/index.js')

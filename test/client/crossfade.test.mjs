@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { settingsSrc } from './helpers/settings-src.mjs'
+import { eqPanelSrc } from './helpers/ui-src.mjs'
 
 const root = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 const source = readFileSync(join(root, 'src/client/services/player/effects/crossfade.js'), 'utf8')
@@ -166,11 +167,10 @@ const loudness = readFileSync(join(root, 'src/client/services/player/effects/lou
 assert.match(loudness, /LOUDNESS_TARGET = -14/, 'crossfade uses the same balance target as normal play')
 
 // The control sits inside the volume view of the audio-effects panel.
-const panel = readFileSync(join(root, 'src/client/components/ui/eq-panel.js'), 'utf8')
+const panel = eqPanelSrc()
 assert.match(panel, /settings\.crossfade/, 'the switch is rendered in the effects panel')
 assert.match(panel, /crossfadeEnabled/, 'it writes the same switch as settings')
 assert.doesNotMatch(panel, /id: 'transition'/, 'no separate transition view')
 assert.doesNotMatch(panel, /mp-xf-chip/, 'no duration chips: the engine decides')
 
 console.log('crossfade.test.mjs ok')
-

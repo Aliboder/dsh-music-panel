@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { onlineSrc } from './helpers/online-src.mjs'
+import { composerSrc } from './helpers/ui-src.mjs'
 
 const ROOT = join(import.meta.dirname, '..', '..')
 const core = readFileSync(join(ROOT, 'src/client/panel-v3/p3-core.js'), 'utf8')
@@ -15,7 +16,7 @@ const player = readFileSync(join(ROOT, 'src/client/services/player/player.js'), 
 const nav = readFileSync(join(ROOT, 'src/client/panel-v3/p3-nav.js'), 'utf8')
 const pages = readFileSync(join(ROOT, 'src/client/panel-v3/p3-pages.js'), 'utf8')
 const online = onlineSrc()
-const composer = readFileSync(join(ROOT, 'src/client/components/ui/composer.js'), 'utf8')
+const composer = composerSrc()
 
 test('playing from a playlist stamps its tracks with the source playlist', () => {
   assert.match(core, /function p3ActivePlaylistContext\(\)/, 'the active playlist page is recognized')
