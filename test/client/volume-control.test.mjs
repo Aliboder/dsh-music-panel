@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
+import { gallerySrc } from './helpers/ui-src.mjs'
 import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 import { primitivesSrc } from './helpers/ui-src.mjs'
@@ -19,7 +20,7 @@ const primitives = primitivesSrc()
 const sheet = playerSheetSrc()
 const p3 = p3ShellSrc()
 const player = read('src/client/components/ui/now-playing/index.js')
-const gallery = read('src/client/components/ui/component-gallery.js')
+const gallery = gallerySrc()
 const theme = themeCss()
 
 test('one wheel contract feeds the volume slider and the appearance sliders', () => {

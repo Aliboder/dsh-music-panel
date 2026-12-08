@@ -10,9 +10,10 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gallerySrc } from './helpers/ui-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const gallery = readFileSync(join(root, 'src/client/components/ui/component-gallery.js'), 'utf8')
+const gallery = gallerySrc()
 const spec = readFileSync(join(root, 'A_other/docs/主题与组件开发规范.md'), 'utf8')
 
 test('every gallery case names its adapter and carries a callable snippet', () => {

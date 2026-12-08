@@ -21,6 +21,10 @@ export function composerSrc() {
 export function eqPanelSrc() {
   return joinFiles('src/client/components/ui/eq', ['presets.js', 'curves.js', 'panel.js'])
 }
+export function gallerySrc() {
+  return joinFiles('src/client/components/ui/gallery', ['sections.js', 'case.js', 'index.js'])
+}
+
 export function lyricMatchSrc() {
   return joinFiles('src/client/components/ui/dialogs', ['lyric-match-model.js', 'lyric-match.js'])
 }

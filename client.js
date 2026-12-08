@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "a6f9d5474547"
+    var CLIENT_BUILD = "1a479bb38461"
 
     // ── src/client/app/runtime.js
     /**
@@ -39127,16 +39127,10 @@ window.__ModuleLoader__.load({
 
     P3_CSS += `.mpv3-error{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:24px;padding:16px;border:.5px solid var(--dsw-alias-state-error-primary,#f25f5c);border-radius:12px;background:var(--dsw-alias-bg-layer-1,#232324);color:var(--dsw-alias-label-primary,#f9fafb)}.mpv3-error strong{font-size:14px;line-height:22px}.mpv3-error span{font-size:12px;line-height:18px;color:var(--dsw-alias-state-error-primary,#f25f5c);word-break:break-word}`;
 
-    // ── src/client/components/ui/component-gallery.js
+    // ── src/client/components/ui/gallery/sections.js
     /**
-     * Component test page (设置 → 关于 → 测试页面).
-     *
-     * One screen with every shared control, so a change to the gap between the plugin's
-     * controls and the DSH host is visible at a glance. Each case renders the real primitive
-     * (host component when the host exposes it, otherwise its fallback), not a mock: what you
-     * see is what the rest of the plugin draws. Rules: A_other/docs/主题与组件开发规范.md.
+     * 组件测试页的分区清单。
      */
-
     var GALLERY_SECTIONS = [
       { key: 'buttons', labelKey: 'gallery.secButtons' },
       { key: 'form', labelKey: 'gallery.secForm' },
@@ -39145,6 +39139,10 @@ window.__ModuleLoader__.load({
       { key: 'states', labelKey: 'gallery.secStates' },
     ]
 
+    // ── src/client/components/ui/gallery/case.js
+    /**
+     * 单个用例：适配器名、实时控件与可复制的调用。
+     */
     /**
      * One reference case: the adapter name, the live control, and the exact call to copy.
      *
@@ -39168,6 +39166,10 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ── src/client/components/ui/gallery/index.js
+    /**
+     * 组件测试页：分区导航与全部用例。
+     */
     function ComponentGallery(props) {
       var sectionPair = useState('buttons')
       var section = sectionPair[0]

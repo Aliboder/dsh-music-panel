@@ -11,12 +11,12 @@ import { i18nText } from './helpers/i18n-dict.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
 import { dialogsSrc } from './helpers/dialogs-src.mjs'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
+import { gallerySrc } from './helpers/ui-src.mjs'
 
 const root = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 const theme = themeCss()
 const uiDir = join(root, 'src/client/components/ui')
 const uiFiles = [
-  'component-gallery.js',
   'audio-equalizer.js',
   'now-playing/fullscreen.js',
   'now-playing/lyrics-timing.js',
@@ -34,7 +34,7 @@ const uiFiles = [
   'trash.js',
 ]
 // 拆成目录的组件按目录读取，新增文件不需要再改这份清单。
-const uiDirs = ['settings', 'dialogs', 'primitives', 'composer', 'eq']
+const uiDirs = ['settings', 'dialogs', 'primitives', 'composer', 'eq', 'gallery']
 const p3Dir = join(root, 'src/client/panel-v3')
 const p3Css = readFileSync(join(p3Dir, 'p3-styles.js'), 'utf8')
 const p3Files = ['p3-overlay.js', 'p3-dialogs.js', 'p3-styles.js']
@@ -292,8 +292,8 @@ assert.doesNotMatch(theme, /\.mp-tag-section|\.mp-match{/, 'dead tag/match edito
 // The component test page ships, and every string it renders exists in both
 // dictionaries (the i18n checker only covers the Navidrome block).
 const manifest = readFileSync(join(root, 'src/client/manifest.json'), 'utf8')
-assert.ok(manifest.includes('src/client/components/ui/component-gallery.js'), 'the test page is in the client manifest')
-const gallery = readFileSync(join(uiDir, 'component-gallery.js'), 'utf8')
+assert.ok(manifest.includes('src/client/components/ui/gallery/'), 'the test page is in the client manifest')
+const gallery = gallerySrc()
 const strings = i18nText()
 const galleryKeys = [...new Set([...gallery.matchAll(/t\('((?:gallery|about)\.[A-Za-z.]*)'\)/g)].map((match) => match[1]))]
 assert.ok(galleryKeys.length > 40, 'the test page renders a broad set of keys')

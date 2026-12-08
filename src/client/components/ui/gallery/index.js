@@ -1,43 +1,6 @@
 /**
- * Component test page (设置 → 关于 → 测试页面).
- *
- * One screen with every shared control, so a change to the gap between the plugin's
- * controls and the DSH host is visible at a glance. Each case renders the real primitive
- * (host component when the host exposes it, otherwise its fallback), not a mock: what you
- * see is what the rest of the plugin draws. Rules: A_other/docs/主题与组件开发规范.md.
+ * 组件测试页：分区导航与全部用例。
  */
-
-var GALLERY_SECTIONS = [
-  { key: 'buttons', labelKey: 'gallery.secButtons' },
-  { key: 'form', labelKey: 'gallery.secForm' },
-  { key: 'navigation', labelKey: 'gallery.secNav' },
-  { key: 'overlays', labelKey: 'gallery.secOverlays' },
-  { key: 'states', labelKey: 'gallery.secStates' },
-]
-
-/**
- * One reference case: the adapter name, the live control, and the exact call to copy.
- *
- * This is the page AI (and people) should port from: `adapter` names the wrapper in
- * primitives.js, `code` is the canonical call with its real props, and the live row above
- * shows both paths — the host component when the host exposes it, the local fallback
- * otherwise (主题与组件开发规范 §3.4).
- */
-function GalleryCase(props) {
-  return h(
-    'div',
-    { className: cx('mp-gallery-case', props.wide === true && 'is-wide'), 'data-adapter': props.adapter || undefined },
-    h(
-      'div',
-      { className: 'mp-gallery-case-title' },
-      props.title,
-      props.adapter ? h('span', { className: 'mp-gallery-adapter' }, props.adapter) : null,
-    ),
-    h('div', { className: 'mp-gallery-row' }, props.children),
-    props.code ? h('pre', { className: 'mp-gallery-code' }, h('code', null, props.code)) : null,
-  )
-}
-
 function ComponentGallery(props) {
   var sectionPair = useState('buttons')
   var section = sectionPair[0]
