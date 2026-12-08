@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "085a8c3a90d5"
+    var CLIENT_BUILD = "7f27d6960e32"
 
     // ── src/client/app/runtime.js
     /**
@@ -192775,6 +192775,9 @@ window.__ModuleLoader__.load({
       var mediaArtworkTimer = 0
       var mediaArtworkController = null
       var mediaArtworkToken = 0
+      // The media element keeps the previous source's duration until the new source's
+      // loadedmetadata; do not publish a new track against that stale timeline.
+      var mediaTimelineReady = false
       var duckFactor = 1
       var duckRampSeconds = 0.3
       // The slider saves every change through savePrefs; a new engine must start from
@@ -193320,27 +193323,57 @@ window.__ModuleLoader__.load({
 
       // ── media session (system media keys, lock screen, OS media panel) ──
 
+      function mediaPositionState() {
+        var duration = Number(state.duration)
+        if (!(duration > 0) && mediaTimelineReady && audio !== null && isFinite(audio.duration) && audio.duration > 0) {
+          duration = Number(audio.duration)
+        }
+        if (!(duration > 0)) return null
+        var position = Number(state.currentTime)
+        if (!isFinite(position)) position = audio !== null && isFinite(audio.currentTime) ? audio.currentTime : 0
+        return {
+          duration: duration,
+          position: clamp(position, 0, duration),
+          playbackRate: 1,
+        }
+      }
+
       function syncMediaPosition(force) {
         if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
         var session = navigator.mediaSession
         if (typeof session.setPositionState !== 'function') return
         var now = Date.now()
         if (force !== true && now - lastPositionSync < 1000) return
+        var positionState = mediaPositionState()
+        if (positionState === null) {
+          // Do not clear the platform session between two tracks: Chromium drops the
+          // SMTC card when position state is cleared before the next metadata lands.
+          if (state.queue.length === 0) {
+            lastPositionSync = now
+            try { session.setPositionState() } catch (error) { /* best effort */ }
+          }
+          return
+        }
         lastPositionSync = now
         try {
-          var duration = Number(state.duration)
-          var position = Number(state.currentTime)
-          if (duration > 0 && isFinite(position)) {
-            session.setPositionState({
-              duration: duration,
-              position: clamp(position, 0, duration),
-              playbackRate: 1,
-            })
-          } else {
-            session.setPositionState()
-          }
+          session.setPositionState(positionState)
         } catch (error) {
           // Media Session is best effort.
+        }
+      }
+
+      /** Folia's ordering: a valid position state must exist before metadata is replaced. */
+      function publishMediaMetadata(item, artwork) {
+        var positionState = mediaPositionState()
+        if (positionState === null) return false
+        try {
+          if (typeof navigator.mediaSession.setPositionState === 'function') {
+            navigator.mediaSession.setPositionState(positionState)
+          }
+          navigator.mediaSession.metadata = mediaMetadataFor(item, artwork)
+          return true
+        } catch (error) {
+          return false
         }
       }
 
@@ -193480,7 +193513,13 @@ window.__ModuleLoader__.load({
             .then(function (art) {
               if (token !== mediaArtworkToken || mediaMetadataKey !== key) return
               rememberMediaArtwork(src, art)
-              try { navigator.mediaSession.metadata = mediaMetadataFor(item, [art]) } catch (error) { /* best effort */ }
+              try {
+                if (publishMediaMetadata(item, [art]) && typeof navigator.mediaSession.setPlaybackState === 'function') {
+                  navigator.mediaSession.setPlaybackState(state.playing ? 'playing' : 'paused')
+                }
+              } catch (error) {
+                // Media Session is best effort.
+              }
             })
             .catch(function () {
               // Leave the no-artwork metadata rather than handing SMTC a URL it cannot load.
@@ -193497,7 +193536,10 @@ window.__ModuleLoader__.load({
         var item = currentItem()
         try {
           if (item === null) {
-            if (mediaMetadataKey !== '') {
+            // A track change can briefly leave no current item while the next load is
+            // being prepared. Clearing metadata there makes Windows drop the whole SMTC
+            // card; keep the last card until there is truly no queue.
+            if (state.queue.length === 0 && mediaMetadataKey !== '') {
               mediaMetadataKey = ''
               cancelMediaArtwork()
               navigator.mediaSession.metadata = null
@@ -193505,24 +193547,25 @@ window.__ModuleLoader__.load({
           } else if (typeof MediaMetadata !== 'undefined') {
             var artworkSrc = mediaArtworkSrc(item)
             var key = [item.path, item.title, item.artist, item.album, artworkSrc].join('\u0001')
-            if (key !== mediaMetadataKey) {
-              mediaMetadataKey = key
-              cancelMediaArtwork()
-              if (artworkSrc === '') {
-                navigator.mediaSession.metadata = mediaMetadataFor(item, [])
-              } else if (mediaArtworkIsDirect(item, artworkSrc)) {
-                navigator.mediaSession.metadata = mediaMetadataFor(item, [{ src: artworkSrc, sizes: '512x512' }])
+            var artwork = []
+            var needsFetch = false
+            if (artworkSrc !== '') {
+              if (mediaArtworkIsDirect(item, artworkSrc)) {
+                artwork = [{ src: artworkSrc, sizes: '512x512' }]
               } else {
                 var cached = mediaArtworkCache.get(artworkSrc)
-                if (cached !== undefined) {
-                  navigator.mediaSession.metadata = mediaMetadataFor(item, [cached])
-                } else {
-                  // Title/artist first; the compressed data URL follows after the audio
-                  // settles. Rebuilding metadata on position ticks would make SMTC flicker.
-                  navigator.mediaSession.metadata = mediaMetadataFor(item, [])
-                  scheduleMediaArtwork(item, artworkSrc, key)
-                }
+                if (cached !== undefined) artwork = [cached]
+                else needsFetch = true
               }
+            }
+            // Publish only after the element has a usable timeline. Chromium clears the
+            // platform media session when metadata is replaced while duration is still 0
+            // (the state during a track switch), which is what removed the Windows card.
+            // The loadedmetadata/durationchange handlers call this again when it is ready.
+            if (publishMediaMetadata(item, artwork) && key !== mediaMetadataKey) {
+              mediaMetadataKey = key
+              cancelMediaArtwork()
+              if (needsFetch) scheduleMediaArtwork(item, artworkSrc, key)
             }
           }
           if (typeof navigator.mediaSession.setPlaybackState === 'function') {
@@ -193532,6 +193575,11 @@ window.__ModuleLoader__.load({
           // Media Session is best effort.
         }
         syncMediaPosition(true)
+      }
+
+      function noteMediaTimelineReady() {
+        if (audio !== null && isFinite(audio.duration) && audio.duration > 0) mediaTimelineReady = true
+        syncMediaSession()
       }
 
       function syncMediaHandlers() {
@@ -193693,6 +193741,7 @@ window.__ModuleLoader__.load({
         errorStreak = 0
         // `play` only asks the element to start; `playing` means media is actually
         // advancing. The pause icon must not appear while a seek is still buffering.
+        if (audio !== null && isFinite(audio.duration) && audio.duration > 0) mediaTimelineReady = true
         if (!state.playing) {
           patch({ playing: true })
           syncMediaSession()
@@ -194971,6 +195020,7 @@ window.__ModuleLoader__.load({
           quality: item.onlineProvider ? '' : 'local',
           qualitySource: item.onlineProvider ? 'online' : 'local',
         })
+        mediaTimelineReady = false
         emit()
         syncMediaSession()
         pendingAutoplay = autoplay === true
@@ -195640,10 +195690,15 @@ window.__ModuleLoader__.load({
           }
         }
         if (!transportIsActive(info)) return
+        var hadDuration = Number(state.duration) > 0
         state = Object.assign({}, state, {
           duration: Number(info.duration) || state.duration,
           buffered: Number(info.buffered) || 0,
         })
+        if (!hadDuration && Number(state.duration) > 0) {
+          mediaTimelineReady = true
+          syncMediaSession()
+        }
         if (onlineMse !== null && typeof onlineMse.seeking === 'function' && onlineMse.seeking()) return
         onTime({ target: audio })
         syncMediaPosition(false)
@@ -195873,6 +195928,14 @@ window.__ModuleLoader__.load({
             onEnded: transportEnded,
           })
           el.preload = 'metadata'
+          // Publish the system metadata only once the element has a timeline; a track
+          // switch starts at duration 0 and Chromium drops the platform session if
+          // metadata is replaced before this point.
+          el.addEventListener('loadedmetadata', noteMediaTimelineReady)
+          el.addEventListener('durationchange', noteMediaTimelineReady)
+          // Re-publish after the new source starts in case Chromium delivered the old
+          // source's late clear after the track switch (Folia's playing listener).
+          el.addEventListener('playing', syncMediaSession)
           el.volume = effectiveVolume()
           el.muted = state.muted
           if (audioB !== null) {

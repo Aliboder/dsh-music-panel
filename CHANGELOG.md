@@ -4,6 +4,7 @@
 
 ### 修复内容
 
+- 修复切歌时 Windows SMTC 控制栏消失：照搬 Folia 的 `publishMediaSessionTrack` 顺序，只有音频时间轴可用时先 `setPositionState` 再替换 metadata；切歌过渡不再清空当前卡片，并在 `loadedmetadata` / `durationchange` / `playing` 后重新发布，避免 Chromium 因 0 时长或旧 source 的迟到清空把系统媒体会话摘掉。
 - 修复在线歌曲在 Windows SMTC / 系统媒体弹窗不显示封面：Media Session 原来只在 `item.hasCover` 为真时提供 artwork，而在线歌曲刻意是 `hasCover:false`；现在统一走 `trackCoverSrc()`，并在起播后把代理封面抓成 blob、缩到最长边 512、转成 JPEG data URL 再交给 SMTC（Electron 44 的 SMTC 取不到代理 URL，data URL 可以），同时缓存并只在切歌时重建 metadata。
 - 修复在线歌单偶发永久停在灰色骨架：详情页的加载 effect 可能早于路由 provider 同步，用旧平台请求后又被成功/失败守卫静默丢弃；现在请求前采纳路由 provider，provider 变化会重新打开，loading 状态也保留页头。
 - 修复 QQ 在线歌词大面积缺失：QQ 解密结果带 XML `LyricContent` 外壳，之前整段交给 QRC 解析器得到 0 行；现在先剥 XML，必要时回退到同一接口的 `crypt=2&qrc=0` 明文 LRC。首次歌词记录也会保留 `lyric/autoMatched`，缓存命中不再要求旧的 `record.lyric` 标记。
