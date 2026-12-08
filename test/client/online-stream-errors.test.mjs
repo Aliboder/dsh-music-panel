@@ -67,7 +67,7 @@ const mediaKey = (i18n.match(/'page\.playbackFailedMedia':/g) ?? []).length
 assert.equal(mediaKey, 2, 'the fallback sentence exists in both locales')
 
 // The Host half: a CDN refusal is retried with a fresh address and then reported with its status.
-const route = read('src/host/http/routes/online.js')
+const route = read('src/host/http/routes/online.js') + '\n' + read('src/host/http/routes/online/stream.js')
 assert.match(route, /function retriableCdnStatus\(status\)/)
 assert.match(route, /function cdnFailureMessage\(status\)/, 'the status is turned into a sentence')
 assert.match(route, /upstreamStatus: Number\(upstream\.status\) \|\| 0/, 'the CDN status travels to the client')
