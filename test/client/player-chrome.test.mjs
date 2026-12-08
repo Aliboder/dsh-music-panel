@@ -10,7 +10,12 @@ import { themeCss } from './helpers/theme-css.mjs'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 
 const ROOT = join(import.meta.dirname, '..', '..')
-const source = readFileSync(join(ROOT, 'src/client/components/ui/now-playing/index.js'), 'utf8') + '\n' + readFileSync(join(ROOT, 'src/client/components/ui/now-playing/lyricControls.js'), 'utf8')
+// 自动隐藏在 now-playing/chrome-autohide.js（批次 5 从 index.js 提出）。
+const source = [
+  'src/client/components/ui/now-playing/index.js',
+  'src/client/components/ui/now-playing/chrome-autohide.js',
+  'src/client/components/ui/now-playing/lyricControls.js',
+].map((file) => readFileSync(join(ROOT, file), 'utf8')).join('\n')
 const sheet = playerSheetSrc()
 const theme = themeCss()
 
