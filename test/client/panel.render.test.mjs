@@ -548,7 +548,7 @@ internals.p3RouteStore.set({ source: 'local', page: 'songs', filter: null, query
 // Play the middle track. Folia's queue is the whole queue in order, the playing row marked
 // where it stands: everything already played must still be there (the list used to drop it).
 internals.player.playList(TRACKS, 1)
-const queueTree = internals.P3Queue({
+const queueTree = internals.QueuePanel({
   open: true,
   onClose: function () {},
   onLocate: function () {},

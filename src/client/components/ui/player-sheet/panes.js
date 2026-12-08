@@ -825,7 +825,7 @@ function createSheetPanes(deps) {
         h('span', null, String(queue.length) + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
         h('span', { className: 'mpv3-grow' }),
         queue.length > 0
-          ? h(P3QueueScrollHint, {
+          ? h(QueueScrollHint, {
               listRef: queueListRef,
               currentPath: queue[current] && queue[current].path ? String(queue[current].path) : '',
               currentIndex: current,
@@ -867,7 +867,7 @@ function createSheetPanes(deps) {
       queue.length === 0
         ? h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty')))
         : h('div', { className: 'mp-queue-viewport' },
-            h(P3QueueVirtualList, {
+            h(QueueVirtualList, {
               listRef: queueListRef,
               count: order.length,
               rowHeight: P3_QUEUE_ROW_H,
@@ -892,7 +892,7 @@ function createSheetPanes(deps) {
                       }
                     },
                   },
-                  h('span', { className: 'mpv3-queue-idx' }, active ? h(P3QueueWave, { playing: snap.playing }) : String(position + 1)),
+                  h('span', { className: 'mpv3-queue-idx' }, active ? h(QueueWave, { playing: snap.playing }) : String(position + 1)),
                   h('span', { className: 'mpv3-queue-cover' }, h(Cover, { src: trackCoverSrc(track), iconSize: 12 })),
                   h('span', { className: 'mpv3-queue-main' },
                     h('span', { className: 'mpv3-queue-name' }, trackTitleOf(track)),

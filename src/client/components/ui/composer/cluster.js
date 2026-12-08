@@ -83,7 +83,7 @@ function ComposerCluster() {
       ? h(
           ComposerQueuePopover,
           { rect: anchor },
-          h(P3Queue, {
+          h(QueuePanel, {
             open: true,
             style: { position: 'static', right: 'auto', bottom: 'auto', width: '100%', maxHeight: 'min(560px, 60vh)' },
             onClose: function () {

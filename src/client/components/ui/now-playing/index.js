@@ -985,7 +985,7 @@ function NowPlaying(props) {
     // One queue implementation: the panel queue, popped out beside the control that
     // opened it. Opening it must not leave the player page.
     props.queueOpen === true
-      ? h(P3Queue, {
+      ? h(QueuePanel, {
           open: true,
           floating: true,
           style: queuePopoverStyle(queueAnchor),

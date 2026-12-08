@@ -250,6 +250,7 @@
     "src/client/panel-v3/shell/queue.js",
     "src/client/panel-v3/shell/shell.js",
     "src/client/components/ui/player-shell.js",
+    "src/client/components/ui/shared/queue-panel.js",
     "src/client/components/ui/player-sheet/queue-list.js",
     "src/client/components/ui/player-sheet/tuning.js",
     "src/client/components/ui/player-sheet/layout.js",

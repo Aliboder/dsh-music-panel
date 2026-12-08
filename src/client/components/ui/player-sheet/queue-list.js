@@ -3,7 +3,7 @@
  */
 
 /** Floating rail marker: point at the playing row, click to scroll it into view. */
-function P3QueueScrollHint(props) {
+function QueueScrollHint(props) {
   var pair = useState(null)
   var direction = pair[0]
   var setDirection = pair[1]
@@ -75,7 +75,7 @@ var P3_QUEUE_PAD_TOP = 6
  * buttons during the tab animation; only the rows around the viewport now exist.
  * The list keeps its own scroller and spacers preserve the full scroll height.
  */
-function P3QueueVirtualList(props) {
+function QueueVirtualList(props) {
   var listRef = props.listRef
   var count = Math.max(0, Number(props.count) || 0)
   var rowHeight = Number(props.rowHeight) || P3_QUEUE_ROW_H
