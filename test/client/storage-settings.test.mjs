@@ -21,8 +21,12 @@ const clientDir = join(root, 'src/client')
 const settingsSource = settingsSrc()
 const prefsSource = prefsSrc()
 const routeDir = join(root, 'src/host/http/routes')
+// data 路由在批次 4 拆成 routes/data/*.js，清空映射迁到 app/data-clear.js。
+const dataDir = join(routeDir, 'data')
 const routesSource = ['src/host/http/routes.js']
   .concat(readdirSync(routeDir).filter((file) => file.endsWith('.js')).map((file) => 'src/host/http/routes/' + file))
+  .concat(readdirSync(dataDir).filter((file) => file.endsWith('.js')).map((file) => 'src/host/http/routes/data/' + file))
+  .concat(['src/host/app/data-clear.js'])
   .map((file) => readFileSync(join(root, file), 'utf8'))
   .join('\n')
 const configSource = readFileSync(join(root, 'src/host/stores/config.js'), 'utf8')
@@ -100,8 +104,8 @@ test('Host 提供缓存目录、目录监视、分类清空、歌词导出与版
     assert.ok(routesSource.includes(route), 'route ' + route + ' exists')
   }
   assert.match(routesSource, /CLEARABLE_CATEGORIES/, 'setting/account categories are excluded from single clears')
-  assert.match(routesSource, /lyrics:\s*lyricRecords/, 'clearing lyrics maps to the memoized records')
-  assert.match(routesSource, /forget\.invalidate\(\)/, 'a category clear forgets its memoized store')
+  assert.match(routesSource, /lyrics: 'lyricRecords'/, 'clearing lyrics maps to the memoized records')
+  assert.match(routesSource, /store\.invalidate\(\)/, 'a category clear forgets its memoized store')
   assert.ok(existsSync(join(root, 'src/host/services/media/watch.js')), 'the folder watcher exists')
   const watch = readFileSync(join(root, 'src/host/services/media/watch.js'), 'utf8')
   assert.match(watch, /debounceMs/, 'watcher changes are debounced')

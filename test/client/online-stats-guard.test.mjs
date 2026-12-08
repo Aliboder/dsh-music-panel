@@ -22,7 +22,7 @@ test('isLocalTrack 排除在线曲目', () => {
 test('播放统计与进度上报都先判本地曲目', () => {
   assert.match(player, /function recordStatsPlay\(item\) \{\n    if \(!isLocalTrack\(item\)\) return/)
   assert.match(player, /function flushListening\(force\) \{\n    if \(session\.preview === true\) return\n    if \(session\.path\.indexOf\('online:'\) === 0\) \{/)
-  assert.match(player, /function flushSessionPosition\(\) \{\n    if \(session\.path === '' \|\| session\.path\.indexOf\('online:'\) === 0/)
+  assert.match(player, /function flushSessionPosition\(\) \{\n    if \(deps\.sessionPath\(\) === '' \|\| deps\.sessionPath\(\)\.indexOf\('online:'\) === 0/)
 })
 
 test('三处 position 读取都只在本地曲目上发生', () => {

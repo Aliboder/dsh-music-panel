@@ -29,8 +29,9 @@ assert.match(player, /foliaTransport\.play\(foliaTransport\.getActiveDeck\(\)\)/
 assert.match(player, /foliaTransport\.pause\(foliaTransport\.getActiveDeck\(\)\)/, 'pause uses the transport')
 assert.match(player, /foliaTransport\.seek\(foliaTransport\.getActiveDeck\(\), target\)/, 'seek uses the transport')
 assert.match(player, /foliaGraph\.ensure\(\)/, 'ensureAnalyser delegates to the Folia graph')
-assert.match(player, /foliaGraph\.setVolume\(target, fade\)/, 'volume and ducking go to the Folia master gain')
-assert.match(player, /foliaGraph\.setMuted\(state\.muted, fade\)/, 'mute goes to the Folia master gain with the ducking ramp')
+// 音量落到图上的那一步在 player/engine/output.js（批次 3 拆出），图形句柄取名 graph。
+assert.match(player, /graph\.setVolume\(target, fade\)/, 'volume and ducking go to the Folia master gain')
+assert.match(player, /graph\.setMuted\(state\.muted, fade\)/, 'mute goes to the Folia master gain with the ducking ramp')
 assert.match(player, /balanceMeter\.tick\(audioContext/, 'the Folia meter receives its audio clock')
 assert.match(player, /setPositionState/, 'Media Session progress is published')
 assert.match(player, /audioSession\.type = 'playback'/, 'the audio session is playback')
