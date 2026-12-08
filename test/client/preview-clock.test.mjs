@@ -37,7 +37,7 @@ test('every lyric surface adds the clip start to its clock', () => {
   const index = read('src/client/components/ui/now-playing/index.js') + '\n' + read('src/client/components/ui/now-playing/lyricControls.js')
   assert.match(index, /var clipStartSec = \(Number\(time\.clipStartMs\) \|\| 0\) \/ 1000/)
   assert.match(index, /lyricClock\(time\.currentTime \+ clipStartSec, offsetMs, lyricGlobalOffsetMs\)/)
-  for (const file of ['src/client/render/styles/folia-stage.js', 'src/client/render/styles/folia-pendolo.js']) {
+  for (const file of ['src/client/render/folia/folia-stage.js', 'src/client/render/folia/folia-pendolo.js']) {
     const source = read(file)
     assert.match(source, /playback\.clipStartMs\) \|\| 0\) \/ 1000/, file + ' shifts the visualizer clock')
     assert.match(source, /- clipStartSec \+ offsetRef\.current/, file + ' maps a lyric seek back onto the clip')

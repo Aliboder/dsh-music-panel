@@ -198,10 +198,10 @@ assert.match(foliaBase, /\.mp-folia-visualizer/, 'the base layer is scoped to th
 assert.match(foliaBase, /box-sizing:border-box/, 'border-box sizing is restored for ported components')
 
 // The style host passes Folia's subtitle-background setting through.
-const stylesHost = readFileSync(join(ROOT, 'src/client/render/styles/folia-styles.js'), 'utf8') + '\n' + readFileSync(join(ROOT, 'src/client/render/styles/folia-stage.js'), 'utf8')
+const stylesHost = readFileSync(join(ROOT, 'src/client/render/folia/folia-styles.js'), 'utf8') + '\n' + readFileSync(join(ROOT, 'src/client/render/folia/folia-stage.js'), 'utf8')
 assert.match(stylesHost, /subtitleOverlayBackground/, 'the subtitle background setting reaches the styles')
 assert.match(stylesHost, /prefs\.subtitleOverlayBackground !== false/, 'it is on unless the listener turns it off')
-const pendoloHost = readFileSync(join(ROOT, 'src/client/render/styles/folia-pendolo.js'), 'utf8')
+const pendoloHost = readFileSync(join(ROOT, 'src/client/render/folia/folia-pendolo.js'), 'utf8')
 assert.match(pendoloHost, /subtitleOverlayBackground/, 'pendolo gets the same setting')
 
 // Folia leaves `ui.waitingForMusic` empty; the renderers must not print the raw key.
@@ -234,7 +234,7 @@ console.log('folia-styles.test.mjs ok')
 
 
 test('styles merge the full Folia tuning defaults', () => {
-  const host = readFileSync(join(ROOT, 'src/client/render/styles/folia-styles.js'), 'utf8') + '\n' + readFileSync(join(ROOT, 'src/client/render/styles/folia-stage.js'), 'utf8')
+  const host = readFileSync(join(ROOT, 'src/client/render/folia/folia-styles.js'), 'utf8') + '\n' + readFileSync(join(ROOT, 'src/client/render/folia/folia-stage.js'), 'utf8')
   assert.match(host, /function foliaTuning\(defaults, override, extra\)/)
   assert.match(host, /DEFAULT_TEMPERA_TUNING/)
   assert.match(host, /DEFAULT_NEBBIA_TUNING/)

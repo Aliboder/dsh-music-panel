@@ -11,14 +11,14 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const styles = readFileSync(join(root, 'src/client/render/styles/folia-styles.js'), 'utf8')
+const styles = readFileSync(join(root, 'src/client/render/folia/folia-styles.js'), 'utf8')
 const picker = readFileSync(join(root, 'src/client/components/ui/look-picker.js'), 'utf8')
 const thumbDir = join(root, 'src/host/assets/lyric-style-thumbs')
 
 // The picker's catalog: every real style, then the random pseudo-style that has no picture.
 // Most styles register from one list, 时计 (pendolo) from its own renderer file.
 const ids = [...styles.matchAll(/\{ id: '([a-z]+)', labelKey: 'sheet\.(?:foliaStyle|style)[A-Za-z]+'/g)].map((match) => match[1])
-const pendolo = readFileSync(join(root, 'src/client/render/styles/folia-pendolo.js'), 'utf8')
+const pendolo = readFileSync(join(root, 'src/client/render/folia/folia-pendolo.js'), 'utf8')
 for (const match of pendolo.matchAll(/mpRegisterStyle\(\{[\s\S]{0,120}?id: '([a-z]+)'/g)) ids.push(match[1])
 assert.ok(ids.length >= 16, 'the style list parses: ' + ids.length)
 
