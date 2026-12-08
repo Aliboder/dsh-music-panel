@@ -1180,24 +1180,23 @@ var mseFallbackToken = -1
         // A refused answer is the Host speaking about this request, not audio. Read what it
         // said; the catch below reports it instead of handing the answer to the media element.
         if (!response.ok) return onlineStreamFailure(response).then(function (failure) { throw failure })
-        // Chromium's audio SourceBuffer is capped around 12 MiB. A long track appended
-        // without backpressure throws QuotaExceededError after ~1 s; the media element can
-        // stream the same Host URL without that cap, so keep large files out of MSE.
-        if (mpMseStreamTooLarge(response.headers)) {
+        // 走哪条路在 engine/online-source-plan.js：太大 → 直接交给媒体元素；没有
+        // MediaSource / 拿不到字节流 / 编解码不支持 → 整块 blob；其余 → MSE。
+        var mseMime = mseMimeFor(response.headers.get('content-type'))
+        var plan = onlineSourcePlan({
+          tooLarge: mpMseStreamTooLarge(response.headers),
+          supportsMse: true,
+          hasBody: response.body !== null,
+          typeSupported: MediaSourceCtor.isTypeSupported(mseMime),
+        })
+        if (plan !== 'mse') {
           if (response.body !== null) response.body.cancel().catch(function () {})
           // A podcast is tens of megabytes: response.blob() would wait for the entire file.
-          // Let the element read the Host URL progressively instead.
-          startOnlineDirect(item, token, loudness, response.headers)
+          if (plan === 'direct') startOnlineDirect(item, token, loudness, response.headers)
+          else startOnlineBlob(item, token, loudness, response.headers)
           return null
         }
         applyPlatformGain(response.headers)
-        var mseMime = mseMimeFor(response.headers.get('content-type'))
-        if (!MediaSourceCtor.isTypeSupported(mseMime) || response.body === null) {
-          // Unsupported codec: fall back to the direct element rather than buffering the file.
-          if (response.body !== null) response.body.cancel().catch(function () {})
-          startOnlineBlob(item, token, loudness, response.headers)
-          return null
-        }
         prepareOnlineElement()
         var mediaSource = new MediaSourceCtor()
         var objectUrl = URL.createObjectURL(mediaSource)
