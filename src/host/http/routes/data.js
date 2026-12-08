@@ -8,7 +8,8 @@ import { fail, readJson, sendJson } from '../http.js'
 import { describeLocalSources, resolveLocalLyrics } from '../../services/lyrics/local-lyrics.js'
 import { readTags, writeTags } from '../../services/media/tags.js'
 import { readReplayGain } from '../../services/media/replaygain.js'
-import { clearData, clearDataCategory, inspectData, CLEARABLE_CATEGORIES } from '../../services/media/plugin-data.js'
+import { inspectData } from '../../services/media/plugin-data.js'
+import { clearAllPluginData, clearOneCategory } from '../../app/data-clear.js'
 
 function ok(res, ...args) { sendJson(res, ...args); return true }
 function err(res, ...args) { fail(res, ...args); return true }
@@ -125,23 +126,17 @@ export async function handleDataRoutes(ctx, req, res, route) {
       }
       const category = typeof body?.category === 'string' ? body.category : ''
       if (category !== '') {
-        if (!CLEARABLE_CATEGORIES.includes(category)) {
-          return err(res, 400, 'BAD_CATEGORY', '该类别不能单独清空')
-        }
         const config = await settings.read()
         try {
-          const cleared = await clearDataCategory(settings.dir, category, Array.isArray(config.roots) ? config.roots : [])
-          // Every store memoizes its file; clearing the files must also drop the memory copy,
-          // or the next write puts the whole old payload back (and a restart reads the .bak).
-          const forget = {
-            favorites: favorites,
-            playlists: playlists,
-            stats: stats,
-            playback: playback,
-            lyrics: lyricRecords,
-          }[category]
-          if (forget !== undefined && forget !== null && typeof forget.invalidate === 'function') forget.invalidate()
-          return ok(res, 200, { ok: true, ...cleared, category })
+          // 类别 → 文件与内存副本的映射在 app/data-clear.js（唯一真源）。
+          const result = await clearOneCategory({
+            dir: settings.dir,
+            roots: Array.isArray(config.roots) ? config.roots : [],
+            category,
+            stores: { favorites, playlists, stats, playback, lyricRecords, mediaCache },
+          })
+          if (!result.ok) return err(res, 400, 'BAD_CATEGORY', '该类别不能单独清空')
+          return ok(res, 200, { ok: true, ...result.cleared, category })
         } catch (error) {
           return err(res, 500, 'CLEAR_FAILED', String(error?.message ?? error))
         }
@@ -154,8 +149,11 @@ export async function handleDataRoutes(ctx, req, res, route) {
       }
       try {
         const config = await settings.read()
-        const cleared = await clearData(settings.dir, Array.isArray(config.roots) ? config.roots : [])
-        await resetData()
+        const cleared = await clearAllPluginData({
+          dir: settings.dir,
+          roots: Array.isArray(config.roots) ? config.roots : [],
+          resetData,
+        })
         return ok(res, 200, { ok: true, ...cleared })
       } catch (error) {
         return err(res, 500, 'RESET_FAILED', String(error?.message ?? error))
