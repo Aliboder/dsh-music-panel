@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "50d64adcdaf0"
+    var CLIENT_BUILD = "05ea05628718"
 
     // ── src/client/app/runtime.js
     /**
@@ -193336,6 +193336,22 @@ window.__ModuleLoader__.load({
         }
       }
 
+      function mediaArtworkSrc(item) {
+        if (item === null || typeof item !== 'object') return ''
+        // Online tracks deliberately have hasCover=false: their art is a provider URL or a
+        // self-hosted coverArtId, both resolved by trackCoverSrc(). Checking hasCover alone
+        // dropped all online artwork from Windows SMTC (the panel still showed it).
+        var src = typeof trackCoverSrc === 'function'
+          ? trackCoverSrc(item)
+          : item.hasCover === true && item.path ? coverUrl(item.path) : ''
+        if (typeof src !== 'string' || src === '') return ''
+        try {
+          return new URL(src, window.location.href).href
+        } catch (error) {
+          return src
+        }
+      }
+
       function syncMediaSession() {
         if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
         var item = currentItem()
@@ -193343,13 +193359,12 @@ window.__ModuleLoader__.load({
           if (item === null) {
             navigator.mediaSession.metadata = null
           } else if (typeof MediaMetadata !== 'undefined') {
+            var artworkSrc = mediaArtworkSrc(item)
             navigator.mediaSession.metadata = new MediaMetadata({
               title: item.title,
               artist: item.artist || '',
               album: item.album || '',
-              artwork: item.hasCover
-                ? [{ src: new URL(coverUrl(item.path), window.location.href).href, sizes: '512x512' }]
-                : [],
+              artwork: artworkSrc === '' ? [] : [{ src: artworkSrc, sizes: '512x512' }],
             })
           }
           if (typeof navigator.mediaSession.setPlaybackState === 'function') {

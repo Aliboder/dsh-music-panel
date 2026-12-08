@@ -17,6 +17,7 @@ const strings = read('src/client/i18n/strings.js')
 const routes = read('src/host/http/routes/online.js')
 const shell = read('src/client/panel-v3/p3-shell.js')
 const onlineSource = read('src/client/components/online/online.js')
+const playerSource = read('src/client/services/player/player.js')
 
 // ── 登录判定 ────────────────────────────────────────────────────────────
 const loggedIn = /function p3SourceLoggedIn\(source\) \{([\s\S]*?)\n\}/.exec(core)
@@ -56,6 +57,10 @@ assert.match(onlineSource, /onlineStore\.get\(\)\.provider === provider \? \{\} 
 assert.match(pages, /providerMismatch/, 'the page reopens when the store provider is stale')
 assert.match(pages, /props\.online\.provider/, 'the effect reruns after provider hydration')
 assert.match(pages, /P3GridPage[\s\S]{0,240}P3Skeleton/, 'the loading state keeps a page header')
+
+// ── 系统媒体面板：在线歌曲也要用同一套封面解析 ─────────────────────────
+assert.match(playerSource, /trackCoverSrc\(item\)/, 'Media Session artwork uses the online-aware cover resolver')
+assert.doesNotMatch(playerSource, /artwork: item\.hasCover/, 'online tracks must not be skipped because hasCover is false')
 
 // ── i18n：中英两份都要有 ───────────────────────────────────────────────
 for (const key of ['p3.loginRequired', 'p3.loginRequiredHint', 'p3.failureHint']) {
