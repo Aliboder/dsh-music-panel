@@ -104,14 +104,18 @@ globalThis.document = {
   removeEventListener() {},
 }
 const fetchedUrls = []
+/** 测试可以替换这几条 JSON 路由（恢复上次播放要用到 state 与 library）。 */
+const jsonRoutes = new Map()
 globalThis.fetch = async (url) => {
-  fetchedUrls.push(String(url))
+  const href = String(url)
+  fetchedUrls.push(href)
+  const key = [...jsonRoutes.keys()].find((candidate) => href.includes(candidate))
   return {
-  ok: true,
-  status: 200,
-  headers: { get: () => null },
-  blob: async () => fakeBlob,
-  json: async () => ({}),
+    ok: true,
+    status: 200,
+    headers: { get: () => null },
+    blob: async () => fakeBlob,
+    json: async () => (key === undefined ? { ok: true } : jsonRoutes.get(key)),
   }
 }
 const createdUrls = []
@@ -212,3 +216,35 @@ test('退到焦点丢失时 pause 不会抛错，且状态回到未播放', () =
 })
 
 console.log('player-sandbox.test.mjs ok')
+test('保存的队列能被恢复（save → state → restore 往返）', async () => {
+  const list = [track('one'), track('two'), track('three')]
+  player.setQueue(list)
+  player.setPlayMode('sequence')
+  // Host 的 /music/state 与 /music/library 各给一份答案；恢复只看这两条。
+  jsonRoutes.set('state', {
+    ok: true,
+    state: {
+      playMode: 'sequence',
+      queue: list.map((item) => ({ path: item.path, title: item.title, artist: item.artist, durationSec: 120 })),
+      baseQueue: list.map((item) => ({ path: item.path, title: item.title, artist: item.artist, durationSec: 120 })),
+      index: 1,
+      positionSec: 42,
+      durationSec: 120,
+      loop: 'none',
+    },
+  })
+  // 本地曲目要能在曲库里对上才恢复得了（在线曲目靠行内字段重建）。
+  jsonRoutes.set('library', {
+    ok: true,
+    tracks: list.map((item) => ({ path: item.path, title: item.title, artist: item.artist, durationSec: 120, hasCover: false })),
+  })
+  player.tryRestore()
+  await settle()
+  const state = player.getSnapshot()
+  assert.equal(state.queue.length, 3, '恢复的队列长度')
+  assert.equal(state.index, 1, '恢复到上次那一首')
+  assert.equal(state.playMode, 'sequence')
+  assert.equal(Math.round(state.currentTime), 42, '恢复到上次的位置')
+  assert.equal(state.playing, false, '恢复后默认暂停（和网易云/Spotify 一致）')
+  jsonRoutes.clear()
+})
