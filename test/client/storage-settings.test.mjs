@@ -10,6 +10,7 @@ import test from 'node:test'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { lyricsSrc } from './helpers/lyrics-src.mjs'
 import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
@@ -114,7 +115,7 @@ test('客户端清除会同时清内存，不只在下次启动生效', () => {
   assert.match(settings, /clearLyricClientCaches\(\)/, 'lyrics clear also resets the live caches')
   assert.match(settings, /clearProfileStore\(\)/, 'analysis clear resets the live store')
   assert.match(settings, /clearBalanceStore\(\)/, 'balance clear resets the live store')
-  const lyrics = readFileSync(join(root, 'src/client/services/lyrics/lyrics.js'), 'utf8')
+  const lyrics = lyricsSrc()
   assert.match(lyrics, /function clearLyricClientCaches/, 'the live lyric clear is defined')
   assert.match(lyrics, /clearLyricOffsets/, 'including the offset memory')
   const profile = readFileSync(join(root, 'src/client/services/player/effects/profile.js'), 'utf8')

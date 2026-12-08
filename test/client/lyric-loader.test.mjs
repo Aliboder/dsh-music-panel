@@ -61,7 +61,9 @@ vm.createContext(sandbox)
 
 const bundle = readFileSync(join(root, 'render', 'lyrics', 'lyrics.bundle.js'), 'utf8')
 vm.runInContext(bundle, sandbox, { filename: 'lyrics.bundle.js' })
-vm.runInContext(readFileSync(join(root, 'services', 'lyrics', 'lyrics.js'), 'utf8'), sandbox, { filename: 'lyrics.js' })
+for (const name of ['text', 'folia-bridge', 'offset', 'icu', 'segmentation', 'prepare']) {
+  vm.runInContext(readFileSync(join(root, 'services', 'lyrics', name + '.js'), 'utf8'), sandbox, { filename: name + '.js' })
+}
 vm.runInContext(readFileSync(join(root, 'services', 'lyrics', 'loader.js'), 'utf8'), sandbox, { filename: 'loader.js' })
 
 const loader = sandbox.MPLyricLoader

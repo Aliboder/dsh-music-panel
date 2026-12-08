@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "2b0c026a5655"
+    var CLIENT_BUILD = "aff57b4e4f6c"
 
     // ── src/client/app/runtime.js
     /**
@@ -6845,7 +6845,10 @@ window.__ModuleLoader__.load({
       return AUDIO_QUALITY_LABEL_KEYS[String(value || '')] || ''
     }
 
-    // ── src/client/services/lyrics/lyrics.js
+    // ── src/client/services/lyrics/text.js
+    /**
+     * 歌词文本处理：LRC 解析、翻译合并、时间格式化与翻译 LRC 生成。
+     */
     /**
      * LRC parsing, translation merge and online path helpers.
      *
@@ -6972,6 +6975,11 @@ window.__ModuleLoader__.load({
       })
       return prefix.concat(body).join('\n')
     }
+
+    // ── src/client/services/lyrics/folia-bridge.js
+    /**
+     * 歌词 → Folia Line 桥接：在线路径、逐字时间线、行转换。
+     */
 
     /** Split `online:<provider>:<id>` (null when the path is a local one). */
     function onlinePathOf(path) {
@@ -7112,6 +7120,11 @@ window.__ModuleLoader__.load({
       return isFinite(Number(line.endTime)) ? Number(line.endTime) : Number(line.end)
     }
 
+    // ── src/client/services/lyrics/offset.js
+    /**
+     * 歌词偏移与过滤规则。
+     */
+
     /**
      * Folia's per-song manual timeline offset (lyricOffsetMemory): a number remembered
      * per song, restored when that song plays again. Online tracks had no offset control
@@ -7159,6 +7172,11 @@ window.__ModuleLoader__.load({
       return rules
     }
 
+    // ── src/client/services/lyrics/icu.js
+    /**
+     * icu-folia 词典的加载与回填。
+     */
+
     /**
      * icu-folia's engines, from the Host's data (lib/assets/icu-folia, served gzipped).
      * Folia loads them as lazy Vite chunks; the plugin has one client script, so they are
@@ -7183,6 +7201,11 @@ window.__ModuleLoader__.load({
         })
       return icuFoliaPromise
     }
+
+    // ── src/client/services/lyrics/segmentation.js
+    /**
+     * 分词记录：缓存、读写与清理。
+     */
 
     // ── saved word segmentation (one record per song) ─────────────────────
     // Folia keeps this in IndexedDB behind a service; the plugin's convention is one
@@ -7264,6 +7287,11 @@ window.__ModuleLoader__.load({
         // A missing CustomEvent (old harness) keeps the cleared flag only.
       }
     }
+
+    // ── src/client/services/lyrics/prepare.js
+    /**
+     * 歌词准备流水线：副歌范围、来源标签、规则应用与最终产出。
+     */
 
     /** This song's saved segmentation record, or null when it has none (or it is malformed). */
     function readLyricSegmentation(songKey) {

@@ -12,6 +12,7 @@ import test from 'node:test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { lyricsSrc } from './helpers/lyrics-src.mjs'
 import { themeCss } from './helpers/theme-css.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
 import { composerSrc } from './helpers/ui-src.mjs'
@@ -153,7 +154,7 @@ test('保留平台逐字歌词与全局偏移都有真实消费者', () => {
   assert.match(composer, /lyricClock\(\s*time\.currentTime \+ composerClipStartSec,\s*lyricOffsetMs,\s*prefs\.lyricGlobalOffsetMs,?\s*\)/, 'the composer strip uses the same clip-aware clock')
   assert.match(composer, /mpPrepareLyrics\(saved\.document, trackPath, saved\.chorusRanges\)/, 'a filter change re-bakes the composer strip too')
   assert.match(composer, /lyricSourceKey/, 'a source/priority change refreshes the composer strip')
-  const lyrics = readFileSync(join(root, 'src/client/services/lyrics/lyrics.js'), 'utf8')
+  const lyrics = lyricsSrc()
   assert.match(lyrics, /function lyricClock\(seconds, offsetMs, globalOffsetMs\)/, 'the clock adds both offsets')
   assert.match(prefsSource, /lyricKeepProviderWordTiming: true/, 'keep-own defaults on')
   assert.match(prefsSource, /lyricGlobalOffsetMs: 0/, 'the global offset defaults to zero')
