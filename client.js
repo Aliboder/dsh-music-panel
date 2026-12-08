@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "c394da6e14f1"
+    var CLIENT_BUILD = "f6737dd4df3f"
 
     // ── src/client/app/runtime.js
     /**
@@ -22952,172 +22952,10 @@ window.__ModuleLoader__.load({
           setTimeout(resolve, 0);
         }) : Promise.resolve();
       
-        // src/client/services/automix/signalAnalysis.ts
-        var MIN_BPM = 60;
-        var MAX_BPM = 180;
-        var SILENCE_DB = -90;
-        var DOWNBEAT_WINDOW_BARS = 24;
+        // src/client/services/automix/signalAnalysis/math.ts
         var clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-        var rmsDb = (samples) => {
-          if (!samples.length) return SILENCE_DB;
-          let sum = 0;
-          for (let index = 0; index < samples.length; index += 1) {
-            sum += samples[index] * samples[index];
-          }
-          const rms = Math.sqrt(sum / samples.length);
-          return rms > 0 ? Math.max(SILENCE_DB, 20 * Math.log10(rms)) : SILENCE_DB;
-        };
-        var bitReversal = /* @__PURE__ */ new Map();
-        var bitReversalOf = (n) => {
-          let table = bitReversal.get(n);
-          if (table) return table;
-          table = new Int32Array(n);
-          for (let i = 1, j = 0; i < n; i += 1) {
-            let bit = n >> 1;
-            for (; j & bit; bit >>= 1) j ^= bit;
-            j ^= bit;
-            table[i] = j;
-          }
-          bitReversal.set(n, table);
-          return table;
-        };
-        var fft = (real, imag) => {
-          const n = real.length;
-          const reversed = bitReversalOf(n);
-          for (let i = 1; i < n; i += 1) {
-            const j = reversed[i];
-            if (i < j) {
-              let swap = real[i];
-              real[i] = real[j];
-              real[j] = swap;
-              swap = imag[i];
-              imag[i] = imag[j];
-              imag[j] = swap;
-            }
-          }
-          for (let len = 2; len <= n; len <<= 1) {
-            const angle = -2 * Math.PI / len;
-            const wReal = Math.cos(angle);
-            const wImag = Math.sin(angle);
-            for (let i = 0; i < n; i += len) {
-              let curReal = 1;
-              let curImag = 0;
-              for (let k = 0; k < len / 2; k += 1) {
-                const aReal = real[i + k];
-                const aImag = imag[i + k];
-                const bReal = real[i + k + len / 2] * curReal - imag[i + k + len / 2] * curImag;
-                const bImag = real[i + k + len / 2] * curImag + imag[i + k + len / 2] * curReal;
-                real[i + k] = aReal + bReal;
-                imag[i + k] = aImag + bImag;
-                real[i + k + len / 2] = aReal - bReal;
-                imag[i + k + len / 2] = aImag - bImag;
-                const nextReal = curReal * wReal - curImag * wImag;
-                curImag = curReal * wImag + curImag * wReal;
-                curReal = nextReal;
-              }
-            }
-          }
-        };
-        var spectralFlux = (current, previous, bins) => {
-          const limit = Math.min(bins, current.length, previous.length);
-          let flux = 0;
-          for (let index = 0; index < limit; index += 1) {
-            const now = Number.isFinite(current[index]) ? current[index] : SILENCE_DB;
-            const before = Number.isFinite(previous[index]) ? previous[index] : SILENCE_DB;
-            if (now > before) flux += now - before;
-          }
-          return flux;
-        };
-        var tempoPrior = (bpm) => Math.exp(-0.5 * (Math.log2(bpm / 120) / 0.55) ** 2);
-        var TEMPO_HARMONICS = 4;
-        var PHASE_BEATS = 96;
-        var estimateTempo = (envelope, hopSec) => {
-          if (!(hopSec > 0)) return null;
-          const count = envelope.length;
-          const minLag = Math.max(2, Math.round(60 / (MAX_BPM * hopSec)));
-          const maxLag = Math.round(60 / (MIN_BPM * hopSec));
-          if (count < maxLag * 3) return null;
-          let mean = 0;
-          for (const value of envelope) mean += value;
-          mean /= count;
-          const centred = new Float64Array(count);
-          let energy = 0;
-          for (let index = 0; index < count; index += 1) {
-            const value = Math.max(0, envelope[index] - mean);
-            centred[index] = value;
-            energy += value * value;
-          }
-          if (energy <= 0) return null;
-          const topLag = Math.min(Math.floor(count / 3), maxLag * TEMPO_HARMONICS);
-          const correlation = new Float64Array(topLag + 1);
-          for (let lag = minLag; lag <= topLag; lag += 1) {
-            let sum = 0;
-            for (let index = lag; index < count; index += 1) {
-              sum += centred[index] * centred[index - lag];
-            }
-            correlation[lag] = sum / (count - lag);
-          }
-          let bestLag = 0;
-          let bestScore = 0;
-          let scoreSum = 0;
-          let scored = 0;
-          for (let lag = minLag; lag <= maxLag; lag += 1) {
-            let sum = 0;
-            for (let harmonic = 1; harmonic <= TEMPO_HARMONICS; harmonic += 1) {
-              const at = lag * harmonic;
-              if (at > topLag) break;
-              sum += correlation[at] / harmonic;
-            }
-            const score = sum * tempoPrior(60 / (lag * hopSec));
-            scoreSum += score;
-            scored += 1;
-            if (score > bestScore) {
-              bestScore = score;
-              bestLag = lag;
-            }
-          }
-          const average = scored ? scoreSum / scored : 0;
-          if (!bestLag || bestScore <= 0 || average <= 0) return null;
-          const refinePeriod = (lag) => {
-            for (let harmonic = TEMPO_HARMONICS; harmonic >= 1; harmonic -= 1) {
-              const centre = lag * harmonic;
-              if (centre + 1 > topLag) continue;
-              let peak = centre;
-              const from = Math.max(minLag + 1, centre - harmonic);
-              const to = Math.min(topLag - 1, centre + harmonic);
-              for (let at = from; at <= to; at += 1) if (correlation[at] > correlation[peak]) peak = at;
-              if (peak <= minLag || peak >= topLag) continue;
-              const before = correlation[peak - 1];
-              const after = correlation[peak + 1];
-              const curve = before - 2 * correlation[peak] + after;
-              if (!(curve < 0)) continue;
-              const period2 = (peak + (before - after) / (2 * curve)) / harmonic;
-              if (Math.abs(period2 - lag) <= 0.5) return period2;
-            }
-            return lag;
-          };
-          const period = refinePeriod(bestLag);
-          let beatOffsetHops = 0;
-          let bestPhase = -1;
-          for (let offset = 0; offset < bestLag; offset += 1) {
-            let sum = 0;
-            for (let beat = 0; beat < PHASE_BEATS; beat += 1) {
-              const index = Math.round(count - 1 - offset - beat * period);
-              if (index < 0) break;
-              sum += centred[index];
-            }
-            if (sum > bestPhase) {
-              bestPhase = sum;
-              beatOffsetHops = offset;
-            }
-          }
-          return {
-            bpm: 60 / (period * hopSec),
-            periodSec: period * hopSec,
-            confidence: clamp((bestScore / average - 1) / 2, 0, 1),
-            beatOffsetHops
-          };
-        };
+      
+        // src/client/services/automix/signalAnalysis/gain.ts
         var TONE_EDGE_HZ = [250, 4e3];
         var TONE_MID_HZ = Math.round(Math.sqrt(TONE_EDGE_HZ[0] * TONE_EDGE_HZ[1]));
         var MAX_TILT_DB = 3;
@@ -23131,6 +22969,8 @@ window.__ModuleLoader__.load({
           };
           return [bend(1), bend(2)];
         };
+      
+        // src/client/services/automix/signalAnalysis/loudness.ts
         var LUFS_OFFSET_DB = -0.691;
         var kWeight = (samples, sampleRate) => {
           const out = new Float32Array(samples.length);
@@ -23228,6 +23068,172 @@ window.__ModuleLoader__.load({
           const audible = meanAbove(ABSOLUTE_GATE_LUFS);
           if (!(audible > 0)) return SILENCE_DB;
           return lufs(meanAbove(Math.max(ABSOLUTE_GATE_LUFS, lufs(audible) - RELATIVE_GATE_LU)));
+        };
+      
+        // src/client/services/automix/signalAnalysis.ts
+        var MIN_BPM = 60;
+        var MAX_BPM = 180;
+        var SILENCE_DB2 = -90;
+        var DOWNBEAT_WINDOW_BARS = 24;
+        var rmsDb = (samples) => {
+          if (!samples.length) return SILENCE_DB2;
+          let sum = 0;
+          for (let index = 0; index < samples.length; index += 1) {
+            sum += samples[index] * samples[index];
+          }
+          const rms = Math.sqrt(sum / samples.length);
+          return rms > 0 ? Math.max(SILENCE_DB2, 20 * Math.log10(rms)) : SILENCE_DB2;
+        };
+        var bitReversal = /* @__PURE__ */ new Map();
+        var bitReversalOf = (n) => {
+          let table = bitReversal.get(n);
+          if (table) return table;
+          table = new Int32Array(n);
+          for (let i = 1, j = 0; i < n; i += 1) {
+            let bit = n >> 1;
+            for (; j & bit; bit >>= 1) j ^= bit;
+            j ^= bit;
+            table[i] = j;
+          }
+          bitReversal.set(n, table);
+          return table;
+        };
+        var fft = (real, imag) => {
+          const n = real.length;
+          const reversed = bitReversalOf(n);
+          for (let i = 1; i < n; i += 1) {
+            const j = reversed[i];
+            if (i < j) {
+              let swap = real[i];
+              real[i] = real[j];
+              real[j] = swap;
+              swap = imag[i];
+              imag[i] = imag[j];
+              imag[j] = swap;
+            }
+          }
+          for (let len = 2; len <= n; len <<= 1) {
+            const angle = -2 * Math.PI / len;
+            const wReal = Math.cos(angle);
+            const wImag = Math.sin(angle);
+            for (let i = 0; i < n; i += len) {
+              let curReal = 1;
+              let curImag = 0;
+              for (let k = 0; k < len / 2; k += 1) {
+                const aReal = real[i + k];
+                const aImag = imag[i + k];
+                const bReal = real[i + k + len / 2] * curReal - imag[i + k + len / 2] * curImag;
+                const bImag = real[i + k + len / 2] * curImag + imag[i + k + len / 2] * curReal;
+                real[i + k] = aReal + bReal;
+                imag[i + k] = aImag + bImag;
+                real[i + k + len / 2] = aReal - bReal;
+                imag[i + k + len / 2] = aImag - bImag;
+                const nextReal = curReal * wReal - curImag * wImag;
+                curImag = curReal * wImag + curImag * wReal;
+                curReal = nextReal;
+              }
+            }
+          }
+        };
+        var spectralFlux = (current, previous, bins) => {
+          const limit = Math.min(bins, current.length, previous.length);
+          let flux = 0;
+          for (let index = 0; index < limit; index += 1) {
+            const now = Number.isFinite(current[index]) ? current[index] : SILENCE_DB2;
+            const before = Number.isFinite(previous[index]) ? previous[index] : SILENCE_DB2;
+            if (now > before) flux += now - before;
+          }
+          return flux;
+        };
+        var tempoPrior = (bpm) => Math.exp(-0.5 * (Math.log2(bpm / 120) / 0.55) ** 2);
+        var TEMPO_HARMONICS = 4;
+        var PHASE_BEATS = 96;
+        var estimateTempo = (envelope, hopSec) => {
+          if (!(hopSec > 0)) return null;
+          const count = envelope.length;
+          const minLag = Math.max(2, Math.round(60 / (MAX_BPM * hopSec)));
+          const maxLag = Math.round(60 / (MIN_BPM * hopSec));
+          if (count < maxLag * 3) return null;
+          let mean = 0;
+          for (const value of envelope) mean += value;
+          mean /= count;
+          const centred = new Float64Array(count);
+          let energy = 0;
+          for (let index = 0; index < count; index += 1) {
+            const value = Math.max(0, envelope[index] - mean);
+            centred[index] = value;
+            energy += value * value;
+          }
+          if (energy <= 0) return null;
+          const topLag = Math.min(Math.floor(count / 3), maxLag * TEMPO_HARMONICS);
+          const correlation = new Float64Array(topLag + 1);
+          for (let lag = minLag; lag <= topLag; lag += 1) {
+            let sum = 0;
+            for (let index = lag; index < count; index += 1) {
+              sum += centred[index] * centred[index - lag];
+            }
+            correlation[lag] = sum / (count - lag);
+          }
+          let bestLag = 0;
+          let bestScore = 0;
+          let scoreSum = 0;
+          let scored = 0;
+          for (let lag = minLag; lag <= maxLag; lag += 1) {
+            let sum = 0;
+            for (let harmonic = 1; harmonic <= TEMPO_HARMONICS; harmonic += 1) {
+              const at = lag * harmonic;
+              if (at > topLag) break;
+              sum += correlation[at] / harmonic;
+            }
+            const score = sum * tempoPrior(60 / (lag * hopSec));
+            scoreSum += score;
+            scored += 1;
+            if (score > bestScore) {
+              bestScore = score;
+              bestLag = lag;
+            }
+          }
+          const average = scored ? scoreSum / scored : 0;
+          if (!bestLag || bestScore <= 0 || average <= 0) return null;
+          const refinePeriod = (lag) => {
+            for (let harmonic = TEMPO_HARMONICS; harmonic >= 1; harmonic -= 1) {
+              const centre = lag * harmonic;
+              if (centre + 1 > topLag) continue;
+              let peak = centre;
+              const from = Math.max(minLag + 1, centre - harmonic);
+              const to = Math.min(topLag - 1, centre + harmonic);
+              for (let at = from; at <= to; at += 1) if (correlation[at] > correlation[peak]) peak = at;
+              if (peak <= minLag || peak >= topLag) continue;
+              const before = correlation[peak - 1];
+              const after = correlation[peak + 1];
+              const curve = before - 2 * correlation[peak] + after;
+              if (!(curve < 0)) continue;
+              const period2 = (peak + (before - after) / (2 * curve)) / harmonic;
+              if (Math.abs(period2 - lag) <= 0.5) return period2;
+            }
+            return lag;
+          };
+          const period = refinePeriod(bestLag);
+          let beatOffsetHops = 0;
+          let bestPhase = -1;
+          for (let offset = 0; offset < bestLag; offset += 1) {
+            let sum = 0;
+            for (let beat = 0; beat < PHASE_BEATS; beat += 1) {
+              const index = Math.round(count - 1 - offset - beat * period);
+              if (index < 0) break;
+              sum += centred[index];
+            }
+            if (sum > bestPhase) {
+              bestPhase = sum;
+              beatOffsetHops = offset;
+            }
+          }
+          return {
+            bpm: 60 / (period * hopSec),
+            periodSec: period * hopSec,
+            confidence: clamp((bestScore / average - 1) / 2, 0, 1),
+            beatOffsetHops
+          };
         };
         var BEATS_PER_BAR = 4;
         var votePhase = (envelope, hopSec, periodSec, beatOffsetSec, beatsPerBar) => {
@@ -23456,9 +23462,9 @@ window.__ModuleLoader__.load({
         var programIsWholeTrack = (profile) => !!profile && !profile.partial && !profile.programFromHead;
         var measureEdges = (levels, hopSec, frameSec = 0) => {
           if (!levels.length || !(hopSec > 0)) return null;
-          let peak = SILENCE_DB;
+          let peak = SILENCE_DB2;
           for (const level of levels) if (level > peak) peak = level;
-          if (peak <= SILENCE_DB) return null;
+          if (peak <= SILENCE_DB2) return null;
           const floor = peak - SILENCE_BELOW_PEAK_DB;
           const first = levels.findIndex((level) => level > floor);
           let last = -1;
@@ -23489,15 +23495,15 @@ window.__ModuleLoader__.load({
           let energy = 0;
           let counted = 0;
           for (const level of levels) {
-            if (level <= SILENCE_DB) continue;
+            if (level <= SILENCE_DB2) continue;
             energy += 10 ** (level / 10);
             counted += 1;
           }
           const integrated = (values) => {
-            if (!values.length) return SILENCE_DB;
+            if (!values.length) return SILENCE_DB2;
             let sum = 0;
             for (const value of values) sum += 10 ** (value / 10);
-            return Math.max(SILENCE_DB, 10 * Math.log10(sum / values.length) + LUFS_OFFSET_DB);
+            return Math.max(SILENCE_DB2, 10 * Math.log10(sum / values.length) + LUFS_OFFSET_DB);
           };
           return {
             leadIn: first * hopSec,
@@ -23509,7 +23515,7 @@ window.__ModuleLoader__.load({
             endsHot: mean(tail(hotFrames)) > average - HOT_EDGE_DB,
             introSlope: slopePerSec(head(edgeFrames), hopSec),
             outroSlope: slopePerSec(tail(edgeFrames), hopSec),
-            loudness: counted ? 10 * Math.log10(energy / counted) + LUFS_OFFSET_DB : SILENCE_DB,
+            loudness: counted ? 10 * Math.log10(energy / counted) + LUFS_OFFSET_DB : SILENCE_DB2,
             headDb: integrated(head(edgeFrames)),
             tailDb: integrated(tail(edgeFrames))
           };
@@ -23576,7 +23582,7 @@ window.__ModuleLoader__.load({
             for (let index = 0; index < bins; index += 1) {
               const magnitude = Math.hypot(real[index], imag[index]);
               magnitudes[index] = magnitude;
-              spectrum[index] = magnitude > 0 ? Math.max(SILENCE_DB, 20 * Math.log10(magnitude)) : SILENCE_DB;
+              spectrum[index] = magnitude > 0 ? Math.max(SILENCE_DB2, 20 * Math.log10(magnitude)) : SILENCE_DB2;
               const power = magnitude * magnitude;
               if (index < toneEdgeBins[0]) toneBin[0] += power;
               else if (index < toneEdgeBins[1]) toneBin[1] += power;
