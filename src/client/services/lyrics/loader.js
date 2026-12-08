@@ -74,32 +74,13 @@ var MPLyricLoader = (function () {
 
   async function loadOnline(track) {
     var key = keyOf(track)
-    var provider = String(track.onlineProvider || '')
-    var id = String(track.onlineId || '')
     var wanted = lyricPrefs()
-    var query =
-      API +
-      'online/lyric?provider=' +
-      encodeURIComponent(provider) +
-      '&id=' +
-      encodeURIComponent(id) +
-      '&title=' +
-      encodeURIComponent(track.title || '') +
-      '&artist=' +
-      encodeURIComponent(track.artist || '') +
-      '&album=' +
-      encodeURIComponent(track.album || '') +
-      '&duration=' +
-      encodeURIComponent(String(track.durationSec || 0)) +
-      '&preferred=' +
-      encodeURIComponent(String(wanted.lyricPreferredSource || ''))
+    var query = MPLyricUrls.onlineLyric(track, wanted)
     // The hook lines are part of the display pass (Folia marks them with the provider's
     // own ranges), so the chorus window is asked alongside the lyric.
-    var chorusPromise = getJson(API + 'online/chorus?provider=' + encodeURIComponent(provider) + '&id=' + encodeURIComponent(id)).catch(
-      function () {
-        return null
-      },
-    )
+    var chorusPromise = getJson(MPLyricUrls.onlineChorus(track)).catch(function () {
+      return null
+    })
     var body = await getJson(query)
     var chorusRanges = mpChorusRanges(await chorusPromise)
     var result = emptyResult(key)
@@ -157,28 +138,13 @@ var MPLyricLoader = (function () {
   async function loadLocal(track) {
     var key = keyOf(track)
     var wanted = lyricPrefs()
-    var priority = wanted.lyricLocalPriority === 'online' ? 'online' : 'local'
-    var formatOrder = Array.isArray(wanted.lyricFormatOrder) ? wanted.lyricFormatOrder.join(',') : ''
-    var url =
-      API +
-      'lyrics?path=' +
-      encodeURIComponent(track.path) +
-      '&priority=' +
-      encodeURIComponent(priority) +
-      '&formatOrder=' +
-      encodeURIComponent(formatOrder)
+    var url = MPLyricUrls.local(track, wanted)
     var body = await getJson(url)
     var matchedUpdated = false
     // Folia's `matchLyrics`: none of the file's own lyrics is usable (or the listener chose
     // online) — ask once, then read the resolved lyric again.
     if (body.needsAutoMatch === true) {
-      var auto = await getJson(
-        API +
-          'lyrics/auto?path=' +
-          encodeURIComponent(track.path) +
-          '&preferred=' +
-          encodeURIComponent(String(wanted.lyricPreferredSource || '')),
-      ).catch(function () {
+      var auto = await getJson(MPLyricUrls.autoMatch(track, wanted)).catch(function () {
         return null
       })
       if (auto !== null && auto.matched) {
@@ -251,27 +217,7 @@ var MPLyricLoader = (function () {
     var wanted = lyricPrefs()
     var opts = options !== null && typeof options === 'object' ? options : {}
     try {
-      var answer = await getJson(
-        API +
-          'online/best-lyric?provider=' +
-          encodeURIComponent(provider) +
-          '&id=' +
-          encodeURIComponent(String(track.onlineId || '')) +
-          '&title=' +
-          encodeURIComponent(track.title || '') +
-          '&artist=' +
-          encodeURIComponent(track.artist || '') +
-          '&album=' +
-          encodeURIComponent(track.album || '') +
-          '&duration=' +
-          encodeURIComponent(String(track.durationSec || 0)) +
-          '&preferred=' +
-          encodeURIComponent(String(wanted.lyricPreferredSource || '')) +
-          (opts.only === undefined || opts.only === '' ? '' : '&only=' + encodeURIComponent(String(opts.only))) +
-          (opts.requireWordLevel === true ? '&requireWordLevel=1' : '') +
-          // Remember the upgrade on the song record: the next play reads it from there.
-          '&persist=1',
-      )
+      var answer = await getJson(MPLyricUrls.bestLyric(track, wanted, opts))
       var match = answer && answer.match !== null && typeof answer.match === 'object' ? answer.match : null
       if (match === null) return null
       // The switch may have been turned off while the search was in flight; the answer must
