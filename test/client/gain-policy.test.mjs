@@ -4,7 +4,7 @@ import test from 'node:test'
 import { loadFragment, loadFragments } from './helpers/fragment.mjs'
 
 const policy = loadFragments([
-  'src/client/services/player/replay-gain.js',
+  'src/client/services/player/rules/replay-gain.js',
   'src/client/services/player/engine/gain-policy.js',
 ], { isFinite, encodeURIComponent }).PlayerGainPolicy
 

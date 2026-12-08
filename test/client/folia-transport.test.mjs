@@ -14,7 +14,7 @@ import vm from 'node:vm'
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..')
 const BUNDLE = join(ROOT, 'src/client/audio/engine.bundle.js')
-const TRANSPORT = join(ROOT, 'src/client/services/player/folia-transport.js')
+const TRANSPORT = join(ROOT, 'src/client/services/player/host/folia-transport.js')
 
 const sandbox = { console }
 vm.runInNewContext(readFileSync(BUNDLE, 'utf8'), sandbox, { filename: BUNDLE })

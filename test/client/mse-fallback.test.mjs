@@ -12,7 +12,7 @@ import { playerSrc } from './helpers/player-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (file) => readFileSync(join(root, file), 'utf8')
-const helpers = read('src/client/services/player/online-fallback.js')
+const helpers = read('src/client/services/player/rules/online-fallback.js')
 const player = playerSrc()
 const host = read('src/host/http/routes/online.js') + '\n' + read('src/host/http/routes/online/streaming.js')
 // api 层已按职责拆成 http / urls / online-shape 三个片段（批次 2）。

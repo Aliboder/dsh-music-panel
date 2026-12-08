@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const source = readFileSync(join(root, 'src/client/services/player/playback-neighbors.js'), 'utf8')
+const source = readFileSync(join(root, 'src/client/services/player/rules/playback-neighbors.js'), 'utf8')
 const context = vm.createContext({})
 vm.runInContext(source, context)
 const next = (length, index, loop) => vm.runInContext(`nextQueueIndex(${length}, ${index}, "${loop}")`, context)

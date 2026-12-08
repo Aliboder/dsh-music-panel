@@ -47,7 +47,10 @@ function sandboxWith(extra = {}) {
 
 function loadPlayerModule(name, extra) {
   const sandbox = sandboxWith(extra)
-  vm.runInContext(readFileSync(join(playerDir, name), 'utf8'), sandbox, { filename: name })
+  // 批次 6 分层：replay-gain 在 rules/、shuffle-round 在 engine/、sleep-timer 在 host/。
+  const SUBDIR = { 'replay-gain.js': 'rules', 'shuffle-round.js': 'engine', 'sleep-timer.js': 'host' }
+  const relative = SUBDIR[name] === undefined ? name : SUBDIR[name] + '/' + name
+  vm.runInContext(readFileSync(join(playerDir, relative), 'utf8'), sandbox, { filename: name })
   return sandbox
 }
 

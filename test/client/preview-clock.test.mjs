@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
 
 test('effectivePlayerDuration follows the clip while previewing', () => {
-  const source = read('src/client/services/player/duration.js')
+  const source = read('src/client/services/player/engine/duration.js')
   // The fragment is a plain script: evaluate it to test the real function.
   const fn = new Function(source + '; return effectivePlayerDuration')()
   assert.equal(fn(30, 299, true), 30, 'preview wins over the catalogue length')

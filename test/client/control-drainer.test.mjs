@@ -14,7 +14,7 @@ import { p3ShellSrc } from './helpers/p3-src.mjs'
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(ROOT, ...path.split('/')), 'utf8')
-const source = read('src/client/services/player/control-drainer.js')
+const source = read('src/client/services/player/engine/control-drainer.js')
 
 function makeHarness(options = {}) {
   const applied = []
@@ -156,7 +156,7 @@ assert.match(plugin, /return startControlDrainer\(\)/, 'the plugin lifecycle sta
 const shell = p3ShellSrc()
 assert.doesNotMatch(shell, /control\/pending/, 'the panel no longer polls: one consumer only')
 const manifest = read('src/client/manifest.json')
-assert.match(manifest, /"src\/client\/services\/player\/control-drainer\.js"/, 'the drainer is part of the bundle')
+assert.match(manifest, /"src\/client\/services\/player\/engine\/control-drainer\.js"/, 'the drainer is part of the bundle')
 
 // ── the applier loads what it needs with the panel closed ─────────────────
 const overlay = read('src/client/panel-v3/p3-overlay.js')
