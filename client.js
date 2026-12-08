@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "358acb9e302a"
+    var CLIENT_BUILD = "2b0c026a5655"
 
     // ── src/client/app/runtime.js
     /**
@@ -15266,6 +15266,310 @@ window.__ModuleLoader__.load({
         return startTime + duration;
       };
 
+      // src/client/utils/lyrics/parsers/lrc.ts
+      var parseLRC = (lrcString, translationString = "", options = {}, romanizationString = "") => {
+        const lines = [];
+        const rawEntries = [];
+        let rawEntriesSorted = true;
+        let lastStartTime = Number.NEGATIVE_INFINITY;
+        for (const rawLine of lrcString.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+          const entry = parseSimpleTimedTextEntry(rawLine);
+          if (!entry || entry.text.length === 0) {
+            continue;
+          }
+          if (entry.startTime < lastStartTime) {
+            rawEntriesSorted = false;
+          }
+          lastStartTime = entry.startTime;
+          rawEntries.push(entry);
+        }
+        const sortedRawEntries = sortByStartTimeIfNeeded(rawEntries, rawEntriesSorted);
+        const transEntries = parseTimedTextEntries(translationString).entries;
+        const romanizationEntries = parseTimedTextEntries(romanizationString).entries;
+        const translations = findTranslationsForSortedStartTimes(
+          sortedRawEntries.map((entry) => entry.startTime),
+          transEntries
+        );
+        const romanizations = findTranslationsForSortedStartTimes(
+          sortedRawEntries.map((entry) => entry.startTime),
+          romanizationEntries
+        );
+        for (let index = 0; index < sortedRawEntries.length; index += 1) {
+          const current = sortedRawEntries[index];
+          const next = sortedRawEntries[index + 1];
+          const translation = translations[index];
+          const endTime = estimateLrcLineEndTime(current.text, current.startTime, next?.startTime);
+          lines.push({
+            words: buildTimedWords(current.text, current.startTime, endTime),
+            startTime: current.startTime,
+            endTime,
+            fullText: current.text,
+            translation,
+            romanization: romanizations[index]
+          });
+        }
+        return { lines: finalizeParsedLyricLines(lines, options), isWordByWord: false };
+      };
+      var parseEnhancedLRC = (lrcString, translationString = "", options = {}, romanizationString = "") => {
+        const metadata = {};
+        const drafts = [];
+        const translationEntries = parseTimedTextEntries(translationString).entries;
+        const romanizationEntries = parseTimedTextEntries(romanizationString).entries;
+        const rawLines = lrcString.replace(/^\uFEFF/, "").split(/\r?\n/);
+        let isSorted = true;
+        let lastStartTime = Number.NEGATIVE_INFINITY;
+        for (const rawLine of rawLines) {
+          const line = rawLine.trim();
+          if (!line) {
+            continue;
+          }
+          if (parseMetadataLine(line, metadata)) {
+            continue;
+          }
+          const lineTagMatch = line.match(LRC_LINE_TIME_REGEX);
+          const body = lineTagMatch ? line.slice(lineTagMatch[0].length) : line;
+          const angleDraft = maybeBuildPreciseLineDraft(body, GLOBAL_ANGLE_TIME_REGEX, body.includes("<"));
+          if (angleDraft) {
+            if (angleDraft.startTime < lastStartTime) {
+              isSorted = false;
+            }
+            lastStartTime = angleDraft.startTime;
+            drafts.push(angleDraft);
+            continue;
+          }
+          const bracketDraft = maybeBuildPreciseLineDraft(line, GLOBAL_LRC_TIME_REGEX, line.indexOf("[", 1) !== -1);
+          if (bracketDraft) {
+            if (bracketDraft.startTime < lastStartTime) {
+              isSorted = false;
+            }
+            lastStartTime = bracketDraft.startTime;
+            drafts.push(bracketDraft);
+            continue;
+          }
+          const simpleEntry = parseSimpleTimedTextEntry(line);
+          if (simpleEntry) {
+            if (simpleEntry.startTime < lastStartTime) {
+              isSorted = false;
+            }
+            lastStartTime = simpleEntry.startTime;
+            drafts.push({
+              words: [],
+              startTime: simpleEntry.startTime,
+              fullText: simpleEntry.text
+            });
+          }
+        }
+        const sortedDrafts = sortByStartTimeIfNeeded(drafts, isSorted);
+        const translations = findTranslationsForSortedStartTimes(
+          sortedDrafts.map((draft) => draft.startTime),
+          translationEntries
+        );
+        const romanizations = findTranslationsForSortedStartTimes(
+          sortedDrafts.map((draft) => draft.startTime),
+          romanizationEntries
+        );
+        const lines = sortedDrafts.map((draft, index) => {
+          let lineEndTime = Math.max(draft.endTime ?? sortedDrafts[index + 1]?.startTime ?? draft.startTime + 5, draft.startTime + 1e-3);
+          const words = draft.words.length > 0 ? draft.words.map((word, wordIndex) => {
+            const nextWordStart = draft.words[wordIndex + 1]?.startTime;
+            const fallbackEnd = nextWordStart ?? lineEndTime;
+            const endTime = Math.max(word.endTime ?? fallbackEnd, word.startTime + 1e-3);
+            return {
+              text: word.text,
+              startTime: word.startTime,
+              endTime
+            };
+          }) : buildTimedWords(draft.fullText, draft.startTime, lineEndTime);
+          if (words.length > 0) {
+            lineEndTime = Math.max(lineEndTime, words[words.length - 1].endTime);
+          }
+          return {
+            words,
+            startTime: draft.startTime,
+            endTime: lineEndTime,
+            fullText: draft.fullText,
+            translation: translations[index],
+            romanization: romanizations[index]
+          };
+        });
+        return {
+          lines: finalizeParsedLyricLines(lines, options),
+          title: metadata.title,
+          artist: metadata.artist,
+          // Enhanced LRC may mix timed and plain lines; any line that carried its own word
+          // timestamps makes the file word-timed. Plain lines got evenly spread placeholder words.
+          isWordByWord: sortedDrafts.some((draft) => draft.words.length > 0)
+        };
+      };
+
+      // src/client/utils/lyrics/parsers/yrc-qrc.ts
+      var parseYRC = (yrcString, translationString = "", options = {}, romanizationString = "") => {
+        const rawLinesData = [];
+        const translationEntries = parseTimedTextEntries(translationString).entries;
+        const romanizationEntries = parseTimedTextEntries(romanizationString).entries;
+        const rawLines = yrcString.replace(/^\uFEFF/, "").split(/\r?\n/);
+        let isSorted = true;
+        let lastStartTime = Number.NEGATIVE_INFINITY;
+        for (const rawLine of rawLines) {
+          const lineMatch = rawLine.match(/^\[(\d+),(\d+)\](.*)/);
+          if (!lineMatch) {
+            continue;
+          }
+          const lineStartTimeMs = parseInt(lineMatch[1], 10);
+          const lineDurationMs = parseInt(lineMatch[2], 10);
+          const rest = lineMatch[3];
+          const lineStartTime = lineStartTimeMs / 1e3;
+          const lineEndTime = (lineStartTimeMs + lineDurationMs) / 1e3;
+          const words = [];
+          let fullText = "";
+          const wordRegex = /\((\d+),(\d+),(\d+)\)([^\(]*)/g;
+          let wordMatch;
+          while ((wordMatch = wordRegex.exec(rest)) !== null) {
+            const wordStartMs = parseInt(wordMatch[1], 10);
+            const wordDurationMs = parseInt(wordMatch[2], 10);
+            const text = wordMatch[4];
+            words.push({
+              text,
+              startTime: wordStartMs / 1e3,
+              endTime: (wordStartMs + wordDurationMs) / 1e3
+            });
+            fullText += text;
+          }
+          if (words.length > 0) {
+            if (lineStartTime < lastStartTime) {
+              isSorted = false;
+            }
+            lastStartTime = lineStartTime;
+            rawLinesData.push({
+              words,
+              startTime: lineStartTime,
+              endTime: lineEndTime,
+              fullText
+            });
+          }
+        }
+        const sortedRawLines = sortByStartTimeIfNeeded(rawLinesData, isSorted);
+        const translations = findTranslationsForSortedStartTimes(
+          sortedRawLines.map((line) => line.startTime),
+          translationEntries
+        );
+        const romanizations = findTranslationsForSortedStartTimes(
+          sortedRawLines.map((line) => line.startTime),
+          romanizationEntries
+        );
+        const lines = sortedRawLines.map((line, index) => ({
+          ...line,
+          translation: translations[index],
+          romanization: romanizations[index]
+        }));
+        return { lines: finalizeParsedLyricLines(lines, options), isWordByWord: true };
+      };
+      var parseQRC = (qrcString, translationString = "", options = {}, romanizationString = "") => {
+        const rawLinesData = [];
+        const parseQrcTrackEntries = (track) => {
+          if (!track.trim()) return [];
+          const qrcLines = parseQRC(track).lines;
+          if (qrcLines.length > 0) {
+            return qrcLines.map((line) => ({ startTime: line.startTime, text: line.fullText }));
+          }
+          return parseTimedTextEntries(track).entries;
+        };
+        const translationEntries = parseQrcTrackEntries(translationString);
+        const romanizationEntries = parseQrcTrackEntries(romanizationString);
+        const rawLines = qrcString.replace(/^\uFEFF/, "").split(/\r?\n/);
+        let isSorted = true;
+        let lastStartTime = Number.NEGATIVE_INFINITY;
+        for (const rawLine of rawLines) {
+          const lineMatch = rawLine.match(/^\[(\d+),(\d+)\](.*)/);
+          if (!lineMatch) {
+            continue;
+          }
+          const lineStartTimeMs = parseInt(lineMatch[1], 10);
+          const lineDurationMs = parseInt(lineMatch[2], 10);
+          const rest = lineMatch[3];
+          const lineStartTime = lineStartTimeMs / 1e3;
+          const lineEndTime = (lineStartTimeMs + lineDurationMs) / 1e3;
+          const words = [];
+          let fullText = "";
+          const tagRegex = /\((\d+),(\d+)(?:,\d+)?\)/g;
+          const tags = [];
+          let tagMatch;
+          while ((tagMatch = tagRegex.exec(rest)) !== null) {
+            tags.push({
+              startMs: parseInt(tagMatch[1], 10),
+              durationMs: parseInt(tagMatch[2], 10),
+              tagStart: tagMatch.index,
+              tagEnd: tagMatch.index + tagMatch[0].length
+            });
+          }
+          if (tags.length === 0) {
+            continue;
+          }
+          const textChunks = [];
+          let cursor = 0;
+          for (const tag of tags) {
+            textChunks.push(rest.slice(cursor, tag.tagStart));
+            cursor = tag.tagEnd;
+          }
+          textChunks.push(rest.slice(cursor));
+          const prefersLeadingText = textChunks[0].trim().length > 0 && textChunks[textChunks.length - 1].trim().length === 0;
+          const prefersTrailingText = textChunks[0].trim().length === 0 && textChunks[textChunks.length - 1].trim().length > 0;
+          for (let index = 0; index < tags.length; index += 1) {
+            const tag = tags[index];
+            const leadingText = textChunks[index] ?? "";
+            const trailingText = textChunks[index + 1] ?? "";
+            let text = "";
+            if (prefersLeadingText) {
+              text = leadingText;
+            } else if (prefersTrailingText) {
+              text = trailingText;
+            } else if (trailingText.trim().length > 0 && leadingText.trim().length === 0) {
+              text = trailingText;
+            } else if (leadingText.trim().length > 0 && trailingText.trim().length === 0) {
+              text = leadingText;
+            } else {
+              text = trailingText.length >= leadingText.length ? trailingText : leadingText;
+            }
+            if (!text) {
+              continue;
+            }
+            words.push({
+              text,
+              startTime: tag.startMs / 1e3,
+              endTime: (tag.startMs + tag.durationMs) / 1e3
+            });
+            fullText += text;
+          }
+          if (words.length > 0) {
+            if (lineStartTime < lastStartTime) {
+              isSorted = false;
+            }
+            lastStartTime = lineStartTime;
+            rawLinesData.push({
+              words,
+              startTime: lineStartTime,
+              endTime: lineEndTime,
+              fullText
+            });
+          }
+        }
+        const sortedRawLines = sortByStartTimeIfNeeded(rawLinesData, isSorted);
+        const translations = findTranslationsForSortedStartTimes(
+          sortedRawLines.map((line) => line.startTime),
+          translationEntries
+        );
+        const romanizations = findTranslationsForSortedStartTimes(
+          sortedRawLines.map((line) => line.startTime),
+          romanizationEntries
+        );
+        const lines = sortedRawLines.map((line, index) => ({
+          ...line,
+          translation: translations[index],
+          romanization: romanizations[index]
+        }));
+        return { lines: finalizeParsedLyricLines(lines, options), isWordByWord: true };
+      };
+
       // node_modules/.pnpm/@applemusic-like-lyrics+ttml@1.0.1/node_modules/@applemusic-like-lyrics/ttml/dist/amll-ttml.mjs
       var NS = {
         TT: "http://www.w3.org/ns/ttml",
@@ -15917,7 +16221,7 @@ window.__ModuleLoader__.load({
         }
       };
 
-      // src/client/utils/lyrics/parserCore.ts
+      // src/client/utils/lyrics/parsers/vtt-ttml.ts
       var import_xmldom = __toESM(require_lib(), 1);
 
       // src/client/utils/lyrics/ttmlConversion.ts
@@ -16104,503 +16408,7 @@ window.__ModuleLoader__.load({
         };
       };
 
-      // src/client/utils/lyrics/parserCore.ts
-      var GLOBAL_LRC_TIME_REGEX = /\[(\d{2,3}):(\d{2})[.:](\d{2,3})\]/g;
-      var GLOBAL_ANGLE_TIME_REGEX = /<(\d{2,3}):(\d{2})[.:](\d{2,3})>/g;
-      var LRC_LINE_TIME_REGEX = /^\[(\d{2,3}):(\d{2})[.:](\d{2,3})\]/;
-      var LEADING_LRC_TAGS_REGEX = /^((?:\[(?:\d{2,3}):(?:\d{2})[.:](?:\d{2,3})\])+)(.*)$/;
-      var LRC_METADATA_REGEX = /^\[(ti|ar):([^\]]*)\]$/i;
-      var AWLRC_LINE_REGEX = /^\[(\d{1,3}(?::\d{1,3}){0,2})\.(\d{1,3})\](.*)$/;
-      var AWLRC_WORD_REGEX = /<(\d+),(\d+)(?:,\d+)?>([^<]*)/g;
-      var INTERLUDE_FULL_TEXT = "......";
-      var isInterludeLine = (line) => line.fullText === INTERLUDE_FULL_TEXT;
-      var attachInterludes = (lines) => {
-        const finalLines = [];
-        const createInterlude = (start, end) => {
-          const duration = end - start;
-          const words = [];
-          const wordDuration = duration / 6;
-          for (let index = 0; index < 6; index += 1) {
-            words.push({
-              text: ".",
-              startTime: start + index * wordDuration,
-              endTime: start + (index + 1) * wordDuration
-            });
-          }
-          return {
-            startTime: start,
-            endTime: end,
-            fullText: INTERLUDE_FULL_TEXT,
-            words
-          };
-        };
-        if (lines.length > 0 && lines[0].startTime > 3) {
-          finalLines.push(createInterlude(0.5, lines[0].startTime - 0.5));
-        }
-        for (let index = 0; index < lines.length; index += 1) {
-          const current = lines[index];
-          finalLines.push(current);
-          const next = lines[index + 1];
-          if (next) {
-            const gap = next.startTime - current.endTime;
-            if (gap > 3) {
-              finalLines.push(createInterlude(current.endTime + 0.05, next.startTime - 0.05));
-            }
-          }
-        }
-        return finalLines;
-      };
-      var finalizeParsedLyricLines = (lines, options = {}) => {
-        const withOptionalInterludes = options.includeInterludes === false ? lines : attachInterludes(lines);
-        return annotateLyricLines(withOptionalInterludes);
-      };
-      var sortByStartTimeIfNeeded = (items, isSorted) => {
-        if (isSorted) {
-          return items;
-        }
-        return [...items].sort((left, right) => left.startTime - right.startTime);
-      };
-      var ALTERNATE_TRACK_MATCH_WINDOW = 1;
-      var lowerBoundByStartTime = (entries, time) => {
-        let low = 0;
-        let high = entries.length;
-        while (low < high) {
-          const middle = low + high >> 1;
-          if (entries[middle].startTime < time) {
-            low = middle + 1;
-          } else {
-            high = middle;
-          }
-        }
-        return low;
-      };
-      var findTranslationsForSortedStartTimes = (startTimes, entries) => {
-        const translations = startTimes.map(() => void 0);
-        if (startTimes.length === 0 || entries.length === 0) {
-          return translations;
-        }
-        const candidates = [];
-        startTimes.forEach((startTime, line) => {
-          for (let entry = lowerBoundByStartTime(entries, startTime - ALTERNATE_TRACK_MATCH_WINDOW); entry < entries.length && entries[entry].startTime < startTime + ALTERNATE_TRACK_MATCH_WINDOW; entry += 1) {
-            const diff = Math.abs(entries[entry].startTime - startTime);
-            if (diff < ALTERNATE_TRACK_MATCH_WINDOW) {
-              candidates.push({ line, entry, diff });
-            }
-          }
-        });
-        candidates.sort((left, right) => left.diff - right.diff || left.line - right.line || left.entry - right.entry);
-        const lineTaken = new Array(startTimes.length).fill(false);
-        const entryTaken = new Array(entries.length).fill(false);
-        for (const candidate of candidates) {
-          if (lineTaken[candidate.line] || entryTaken[candidate.entry]) continue;
-          lineTaken[candidate.line] = true;
-          entryTaken[candidate.entry] = true;
-          translations[candidate.line] = entries[candidate.entry].text;
-        }
-        return translations;
-      };
-      var parseTimestamp = (minute, second, fraction) => {
-        const min = parseInt(minute, 10);
-        const sec = parseInt(second, 10);
-        const ms = parseFloat(`0.${fraction}`);
-        return min * 60 + sec + ms;
-      };
-      var collectTimestampMarkers = (content, pattern) => {
-        const regex = new RegExp(pattern.source, "g");
-        return Array.from(content.matchAll(regex)).map((match) => {
-          const index = match.index ?? 0;
-          return {
-            time: parseTimestamp(match[1], match[2], match[3]),
-            index,
-            endIndex: index + match[0].length
-          };
-        });
-      };
-      var parseMetadataLine = (line, metadata) => {
-        const match = line.match(LRC_METADATA_REGEX);
-        if (!match) {
-          return false;
-        }
-        const key = match[1].toLowerCase();
-        const value = match[2].trim();
-        if (key === "ti" && value) {
-          metadata.title = value;
-        } else if (key === "ar" && value) {
-          metadata.artist = value;
-        }
-        return true;
-      };
-      var maybeBuildPreciseLineDraft = (content, pattern, enabled) => {
-        if (!enabled) {
-          return null;
-        }
-        const markers = collectTimestampMarkers(content, pattern);
-        return buildPreciseLineDraft(content, markers);
-      };
-      var buildPreciseLineDraft = (content, markers) => {
-        if (markers.length < 2) {
-          return null;
-        }
-        const words = [];
-        let fullText = "";
-        for (let index = 0; index < markers.length - 1; index += 1) {
-          const current = markers[index];
-          const next = markers[index + 1];
-          const segment = content.slice(current.endIndex, next.index).replace(/\r/g, "");
-          fullText += segment;
-          if (!segment.trim()) {
-            continue;
-          }
-          words.push({
-            text: segment,
-            startTime: current.time,
-            endTime: next.time
-          });
-        }
-        const trailingText = content.slice(markers[markers.length - 1].endIndex).replace(/\r/g, "");
-        fullText += trailingText;
-        if (trailingText.trim()) {
-          words.push({
-            text: trailingText,
-            startTime: markers[markers.length - 1].time
-          });
-        }
-        if (!fullText.trim()) {
-          return null;
-        }
-        return {
-          words,
-          startTime: words[0]?.startTime ?? markers[0].time,
-          endTime: words[words.length - 1]?.endTime,
-          fullText
-        };
-      };
-      var parseSimpleTimedTextEntry = (line) => {
-        const match = line.match(LEADING_LRC_TAGS_REGEX);
-        if (!match) {
-          return null;
-        }
-        const firstTag = match[1].match(LRC_LINE_TIME_REGEX);
-        if (!firstTag) {
-          return null;
-        }
-        const text = match[2].trim();
-        if (!text) {
-          return null;
-        }
-        return {
-          startTime: parseTimestamp(firstTag[1], firstTag[2], firstTag[3]),
-          text
-        };
-      };
-      var parseTimedTextEntries = (content) => {
-        const metadata = {};
-        const entries = [];
-        let isSorted = true;
-        let lastStartTime = Number.NEGATIVE_INFINITY;
-        const rawLines = content.replace(/^\uFEFF/, "").split(/\r?\n/);
-        for (const rawLine of rawLines) {
-          const line = rawLine.trim();
-          if (!line) {
-            continue;
-          }
-          if (parseMetadataLine(line, metadata)) {
-            continue;
-          }
-          const lineTagMatch = line.match(LRC_LINE_TIME_REGEX);
-          const body = lineTagMatch ? line.slice(lineTagMatch[0].length) : line;
-          const angleDraft = maybeBuildPreciseLineDraft(body, GLOBAL_ANGLE_TIME_REGEX, body.includes("<"));
-          const bracketDraft = angleDraft ? null : maybeBuildPreciseLineDraft(
-            line,
-            GLOBAL_LRC_TIME_REGEX,
-            line.indexOf("[", 1) !== -1
-          );
-          const entry = angleDraft ? {
-            startTime: angleDraft.startTime,
-            endTime: angleDraft.endTime,
-            text: angleDraft.fullText
-          } : bracketDraft ? {
-            startTime: bracketDraft.startTime,
-            endTime: bracketDraft.endTime,
-            text: bracketDraft.fullText
-          } : parseSimpleTimedTextEntry(line);
-          if (!entry || entry.text.length === 0) {
-            continue;
-          }
-          if (entry.startTime < lastStartTime) {
-            isSorted = false;
-          }
-          lastStartTime = entry.startTime;
-          entries.push(entry);
-        }
-        return {
-          entries: sortByStartTimeIfNeeded(entries, isSorted),
-          isSorted
-        };
-      };
-      var parseLRC = (lrcString, translationString = "", options = {}, romanizationString = "") => {
-        const lines = [];
-        const rawEntries = [];
-        let rawEntriesSorted = true;
-        let lastStartTime = Number.NEGATIVE_INFINITY;
-        for (const rawLine of lrcString.replace(/^\uFEFF/, "").split(/\r?\n/)) {
-          const entry = parseSimpleTimedTextEntry(rawLine);
-          if (!entry || entry.text.length === 0) {
-            continue;
-          }
-          if (entry.startTime < lastStartTime) {
-            rawEntriesSorted = false;
-          }
-          lastStartTime = entry.startTime;
-          rawEntries.push(entry);
-        }
-        const sortedRawEntries = sortByStartTimeIfNeeded(rawEntries, rawEntriesSorted);
-        const transEntries = parseTimedTextEntries(translationString).entries;
-        const romanizationEntries = parseTimedTextEntries(romanizationString).entries;
-        const translations = findTranslationsForSortedStartTimes(
-          sortedRawEntries.map((entry) => entry.startTime),
-          transEntries
-        );
-        const romanizations = findTranslationsForSortedStartTimes(
-          sortedRawEntries.map((entry) => entry.startTime),
-          romanizationEntries
-        );
-        for (let index = 0; index < sortedRawEntries.length; index += 1) {
-          const current = sortedRawEntries[index];
-          const next = sortedRawEntries[index + 1];
-          const translation = translations[index];
-          const endTime = estimateLrcLineEndTime(current.text, current.startTime, next?.startTime);
-          lines.push({
-            words: buildTimedWords(current.text, current.startTime, endTime),
-            startTime: current.startTime,
-            endTime,
-            fullText: current.text,
-            translation,
-            romanization: romanizations[index]
-          });
-        }
-        return { lines: finalizeParsedLyricLines(lines, options), isWordByWord: false };
-      };
-      var parseYRC = (yrcString, translationString = "", options = {}, romanizationString = "") => {
-        const rawLinesData = [];
-        const translationEntries = parseTimedTextEntries(translationString).entries;
-        const romanizationEntries = parseTimedTextEntries(romanizationString).entries;
-        const rawLines = yrcString.replace(/^\uFEFF/, "").split(/\r?\n/);
-        let isSorted = true;
-        let lastStartTime = Number.NEGATIVE_INFINITY;
-        for (const rawLine of rawLines) {
-          const lineMatch = rawLine.match(/^\[(\d+),(\d+)\](.*)/);
-          if (!lineMatch) {
-            continue;
-          }
-          const lineStartTimeMs = parseInt(lineMatch[1], 10);
-          const lineDurationMs = parseInt(lineMatch[2], 10);
-          const rest = lineMatch[3];
-          const lineStartTime = lineStartTimeMs / 1e3;
-          const lineEndTime = (lineStartTimeMs + lineDurationMs) / 1e3;
-          const words = [];
-          let fullText = "";
-          const wordRegex = /\((\d+),(\d+),(\d+)\)([^\(]*)/g;
-          let wordMatch;
-          while ((wordMatch = wordRegex.exec(rest)) !== null) {
-            const wordStartMs = parseInt(wordMatch[1], 10);
-            const wordDurationMs = parseInt(wordMatch[2], 10);
-            const text = wordMatch[4];
-            words.push({
-              text,
-              startTime: wordStartMs / 1e3,
-              endTime: (wordStartMs + wordDurationMs) / 1e3
-            });
-            fullText += text;
-          }
-          if (words.length > 0) {
-            if (lineStartTime < lastStartTime) {
-              isSorted = false;
-            }
-            lastStartTime = lineStartTime;
-            rawLinesData.push({
-              words,
-              startTime: lineStartTime,
-              endTime: lineEndTime,
-              fullText
-            });
-          }
-        }
-        const sortedRawLines = sortByStartTimeIfNeeded(rawLinesData, isSorted);
-        const translations = findTranslationsForSortedStartTimes(
-          sortedRawLines.map((line) => line.startTime),
-          translationEntries
-        );
-        const romanizations = findTranslationsForSortedStartTimes(
-          sortedRawLines.map((line) => line.startTime),
-          romanizationEntries
-        );
-        const lines = sortedRawLines.map((line, index) => ({
-          ...line,
-          translation: translations[index],
-          romanization: romanizations[index]
-        }));
-        return { lines: finalizeParsedLyricLines(lines, options), isWordByWord: true };
-      };
-      var parseQRC = (qrcString, translationString = "", options = {}, romanizationString = "") => {
-        const rawLinesData = [];
-        const parseQrcTrackEntries = (track) => {
-          if (!track.trim()) return [];
-          const qrcLines = parseQRC(track).lines;
-          if (qrcLines.length > 0) {
-            return qrcLines.map((line) => ({ startTime: line.startTime, text: line.fullText }));
-          }
-          return parseTimedTextEntries(track).entries;
-        };
-        const translationEntries = parseQrcTrackEntries(translationString);
-        const romanizationEntries = parseQrcTrackEntries(romanizationString);
-        const rawLines = qrcString.replace(/^\uFEFF/, "").split(/\r?\n/);
-        let isSorted = true;
-        let lastStartTime = Number.NEGATIVE_INFINITY;
-        for (const rawLine of rawLines) {
-          const lineMatch = rawLine.match(/^\[(\d+),(\d+)\](.*)/);
-          if (!lineMatch) {
-            continue;
-          }
-          const lineStartTimeMs = parseInt(lineMatch[1], 10);
-          const lineDurationMs = parseInt(lineMatch[2], 10);
-          const rest = lineMatch[3];
-          const lineStartTime = lineStartTimeMs / 1e3;
-          const lineEndTime = (lineStartTimeMs + lineDurationMs) / 1e3;
-          const words = [];
-          let fullText = "";
-          const tagRegex = /\((\d+),(\d+)(?:,\d+)?\)/g;
-          const tags = [];
-          let tagMatch;
-          while ((tagMatch = tagRegex.exec(rest)) !== null) {
-            tags.push({
-              startMs: parseInt(tagMatch[1], 10),
-              durationMs: parseInt(tagMatch[2], 10),
-              tagStart: tagMatch.index,
-              tagEnd: tagMatch.index + tagMatch[0].length
-            });
-          }
-          if (tags.length === 0) {
-            continue;
-          }
-          const textChunks = [];
-          let cursor = 0;
-          for (const tag of tags) {
-            textChunks.push(rest.slice(cursor, tag.tagStart));
-            cursor = tag.tagEnd;
-          }
-          textChunks.push(rest.slice(cursor));
-          const prefersLeadingText = textChunks[0].trim().length > 0 && textChunks[textChunks.length - 1].trim().length === 0;
-          const prefersTrailingText = textChunks[0].trim().length === 0 && textChunks[textChunks.length - 1].trim().length > 0;
-          for (let index = 0; index < tags.length; index += 1) {
-            const tag = tags[index];
-            const leadingText = textChunks[index] ?? "";
-            const trailingText = textChunks[index + 1] ?? "";
-            let text = "";
-            if (prefersLeadingText) {
-              text = leadingText;
-            } else if (prefersTrailingText) {
-              text = trailingText;
-            } else if (trailingText.trim().length > 0 && leadingText.trim().length === 0) {
-              text = trailingText;
-            } else if (leadingText.trim().length > 0 && trailingText.trim().length === 0) {
-              text = leadingText;
-            } else {
-              text = trailingText.length >= leadingText.length ? trailingText : leadingText;
-            }
-            if (!text) {
-              continue;
-            }
-            words.push({
-              text,
-              startTime: tag.startMs / 1e3,
-              endTime: (tag.startMs + tag.durationMs) / 1e3
-            });
-            fullText += text;
-          }
-          if (words.length > 0) {
-            if (lineStartTime < lastStartTime) {
-              isSorted = false;
-            }
-            lastStartTime = lineStartTime;
-            rawLinesData.push({
-              words,
-              startTime: lineStartTime,
-              endTime: lineEndTime,
-              fullText
-            });
-          }
-        }
-        const sortedRawLines = sortByStartTimeIfNeeded(rawLinesData, isSorted);
-        const translations = findTranslationsForSortedStartTimes(
-          sortedRawLines.map((line) => line.startTime),
-          translationEntries
-        );
-        const romanizations = findTranslationsForSortedStartTimes(
-          sortedRawLines.map((line) => line.startTime),
-          romanizationEntries
-        );
-        const lines = sortedRawLines.map((line, index) => ({
-          ...line,
-          translation: translations[index],
-          romanization: romanizations[index]
-        }));
-        return { lines: finalizeParsedLyricLines(lines, options), isWordByWord: true };
-      };
-      var parseVttTimestamp = (value) => {
-        const normalized = value.trim();
-        const parts = normalized.split(":");
-        let hours = 0;
-        let minutes = 0;
-        let seconds2 = 0;
-        if (parts.length === 3) {
-          hours = parseInt(parts[0], 10);
-          minutes = parseInt(parts[1], 10);
-          seconds2 = parseFloat(parts[2]);
-        } else if (parts.length === 2) {
-          minutes = parseInt(parts[0], 10);
-          seconds2 = parseFloat(parts[1]);
-        } else {
-          seconds2 = parseFloat(parts[0]);
-        }
-        return hours * 3600 + minutes * 60 + seconds2;
-      };
-      var stripVttCueText = (text) => {
-        return text.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
-      };
-      var parseVTTEntries = (vttString) => {
-        const normalized = vttString.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").trim();
-        if (!normalized) {
-          return [];
-        }
-        const blocks = normalized.split(/\n{2,}/);
-        const entries = [];
-        const timingLineRegex = /^((?:\d{2}:)?\d{2}:\d{2}\.\d{3})\s*-->\s*((?:\d{2}:)?\d{2}:\d{2}\.\d{3})(?:\s+.*)?$/;
-        for (const block of blocks) {
-          const lines = block.split("\n").map((line) => line.trim()).filter(Boolean);
-          if (lines.length === 0 || lines[0] === "WEBVTT" || lines[0].startsWith("NOTE") || lines[0] === "STYLE" || lines[0] === "REGION") {
-            continue;
-          }
-          const timingLineIndex = lines.findIndex((line) => timingLineRegex.test(line));
-          if (timingLineIndex === -1) {
-            continue;
-          }
-          const timingMatch = lines[timingLineIndex].match(timingLineRegex);
-          if (!timingMatch) {
-            continue;
-          }
-          const text = stripVttCueText(lines.slice(timingLineIndex + 1).join(" "));
-          if (!text) {
-            continue;
-          }
-          entries.push({
-            startTime: parseVttTimestamp(timingMatch[1]),
-            endTime: parseVttTimestamp(timingMatch[2]),
-            text
-          });
-        }
-        return entries.sort((left, right) => left.startTime - right.startTime);
-      };
+      // src/client/utils/lyrics/parsers/vtt-ttml.ts
       var parseVTT = (vttString, translationString = "", options = {}, romanizationString = "") => {
         const entries = parseVTTEntries(vttString);
         const translationEntries = parseVTTEntries(translationString);
@@ -16665,97 +16473,8 @@ window.__ModuleLoader__.load({
         console.log("[TTML] Adapted lyric data for visualizers:", { lineCount: adapted.lines.length });
         return adapted;
       };
-      var parseEnhancedLRC = (lrcString, translationString = "", options = {}, romanizationString = "") => {
-        const metadata = {};
-        const drafts = [];
-        const translationEntries = parseTimedTextEntries(translationString).entries;
-        const romanizationEntries = parseTimedTextEntries(romanizationString).entries;
-        const rawLines = lrcString.replace(/^\uFEFF/, "").split(/\r?\n/);
-        let isSorted = true;
-        let lastStartTime = Number.NEGATIVE_INFINITY;
-        for (const rawLine of rawLines) {
-          const line = rawLine.trim();
-          if (!line) {
-            continue;
-          }
-          if (parseMetadataLine(line, metadata)) {
-            continue;
-          }
-          const lineTagMatch = line.match(LRC_LINE_TIME_REGEX);
-          const body = lineTagMatch ? line.slice(lineTagMatch[0].length) : line;
-          const angleDraft = maybeBuildPreciseLineDraft(body, GLOBAL_ANGLE_TIME_REGEX, body.includes("<"));
-          if (angleDraft) {
-            if (angleDraft.startTime < lastStartTime) {
-              isSorted = false;
-            }
-            lastStartTime = angleDraft.startTime;
-            drafts.push(angleDraft);
-            continue;
-          }
-          const bracketDraft = maybeBuildPreciseLineDraft(line, GLOBAL_LRC_TIME_REGEX, line.indexOf("[", 1) !== -1);
-          if (bracketDraft) {
-            if (bracketDraft.startTime < lastStartTime) {
-              isSorted = false;
-            }
-            lastStartTime = bracketDraft.startTime;
-            drafts.push(bracketDraft);
-            continue;
-          }
-          const simpleEntry = parseSimpleTimedTextEntry(line);
-          if (simpleEntry) {
-            if (simpleEntry.startTime < lastStartTime) {
-              isSorted = false;
-            }
-            lastStartTime = simpleEntry.startTime;
-            drafts.push({
-              words: [],
-              startTime: simpleEntry.startTime,
-              fullText: simpleEntry.text
-            });
-          }
-        }
-        const sortedDrafts = sortByStartTimeIfNeeded(drafts, isSorted);
-        const translations = findTranslationsForSortedStartTimes(
-          sortedDrafts.map((draft) => draft.startTime),
-          translationEntries
-        );
-        const romanizations = findTranslationsForSortedStartTimes(
-          sortedDrafts.map((draft) => draft.startTime),
-          romanizationEntries
-        );
-        const lines = sortedDrafts.map((draft, index) => {
-          let lineEndTime = Math.max(draft.endTime ?? sortedDrafts[index + 1]?.startTime ?? draft.startTime + 5, draft.startTime + 1e-3);
-          const words = draft.words.length > 0 ? draft.words.map((word, wordIndex) => {
-            const nextWordStart = draft.words[wordIndex + 1]?.startTime;
-            const fallbackEnd = nextWordStart ?? lineEndTime;
-            const endTime = Math.max(word.endTime ?? fallbackEnd, word.startTime + 1e-3);
-            return {
-              text: word.text,
-              startTime: word.startTime,
-              endTime
-            };
-          }) : buildTimedWords(draft.fullText, draft.startTime, lineEndTime);
-          if (words.length > 0) {
-            lineEndTime = Math.max(lineEndTime, words[words.length - 1].endTime);
-          }
-          return {
-            words,
-            startTime: draft.startTime,
-            endTime: lineEndTime,
-            fullText: draft.fullText,
-            translation: translations[index],
-            romanization: romanizations[index]
-          };
-        });
-        return {
-          lines: finalizeParsedLyricLines(lines, options),
-          title: metadata.title,
-          artist: metadata.artist,
-          // Enhanced LRC may mix timed and plain lines; any line that carried its own word
-          // timestamps makes the file word-timed. Plain lines got evenly spread placeholder words.
-          isWordByWord: sortedDrafts.some((draft) => draft.words.length > 0)
-        };
-      };
+
+      // src/client/utils/lyrics/parsers/krc.ts
       var parseKRC = (krcString, translationString = "", options = {}, romanizationString = "") => {
         const rawLinesData = [];
         let embeddedTranslations = [];
@@ -16854,43 +16573,8 @@ window.__ModuleLoader__.load({
         });
         return { lines: finalizeParsedLyricLines(lines, options), isWordByWord: true };
       };
-      var parseAwlrcTimestamp = (fields, fraction) => {
-        const parts = fields.split(":").map((part) => parseInt(part, 10));
-        while (parts.length < 3) {
-          parts.unshift(0);
-        }
-        const [hours, minutes, seconds2] = parts;
-        return hours * 3600 + minutes * 60 + seconds2 + parseInt(fraction, 10) / 1e3;
-      };
-      var parseAwlrcAlternateTrack = (content) => {
-        const entries = [];
-        for (const rawLine of content.replace(/^﻿/, "").split(/\r?\n/)) {
-          const match = rawLine.trim().match(AWLRC_LINE_REGEX);
-          const text = match?.[3]?.trim();
-          if (!match || !text) {
-            continue;
-          }
-          entries.push({ startTime: parseAwlrcTimestamp(match[1], match[2]), text });
-        }
-        return entries;
-      };
-      var resolveAlternateTracks = (startTimes, entries) => {
-        if (entries.length === 0) {
-          return startTimes.map(() => void 0);
-        }
-        const exactByMs = /* @__PURE__ */ new Map();
-        for (const entry of entries) {
-          const key = Math.round(entry.startTime * 1e3);
-          if (!exactByMs.has(key)) {
-            exactByMs.set(key, entry.text);
-          }
-        }
-        const exact = startTimes.map((startTime) => exactByMs.get(Math.round(startTime * 1e3)));
-        if (exact.some((text) => text !== void 0)) {
-          return exact;
-        }
-        return findTranslationsForSortedStartTimes(startTimes, entries);
-      };
+
+      // src/client/utils/lyrics/parsers/awlrc.ts
       var parseAwlrc = (awlrcString, translationString = "", options = {}, romanizationString = "") => {
         const metadata = {};
         const drafts = [];
@@ -16899,7 +16583,7 @@ window.__ModuleLoader__.load({
           if (!line || parseMetadataLine(line, metadata)) {
             continue;
           }
-          const lineMatch = line.match(AWLRC_LINE_REGEX);
+          const lineMatch = line.match(AWLRC_LINE_REGEX4);
           if (!lineMatch) {
             continue;
           }
@@ -16907,9 +16591,9 @@ window.__ModuleLoader__.load({
           const words = [];
           let fullText = "";
           let cursorMs = 0;
-          AWLRC_WORD_REGEX.lastIndex = 0;
+          AWLRC_WORD_REGEX5.lastIndex = 0;
           let wordMatch;
-          while ((wordMatch = AWLRC_WORD_REGEX.exec(lineMatch[3])) !== null) {
+          while ((wordMatch = AWLRC_WORD_REGEX5.exec(lineMatch[3])) !== null) {
             const offsetMs = Math.max(parseInt(wordMatch[1], 10), cursorMs);
             const durationMs = Math.max(parseInt(wordMatch[2], 10), 1);
             words.push({
@@ -16946,6 +16630,241 @@ window.__ModuleLoader__.load({
           title: metadata.title,
           artist: metadata.artist,
           isWordByWord: true
+        };
+      };
+
+      // src/client/utils/lyrics/parserCore.ts
+      var GLOBAL_LRC_TIME_REGEX = /\[(\d{2,3}):(\d{2})[.:](\d{2,3})\]/g;
+      var GLOBAL_ANGLE_TIME_REGEX = /<(\d{2,3}):(\d{2})[.:](\d{2,3})>/g;
+      var LRC_LINE_TIME_REGEX = /^\[(\d{2,3}):(\d{2})[.:](\d{2,3})\]/;
+      var LEADING_LRC_TAGS_REGEX6 = /^((?:\[(?:\d{2,3}):(?:\d{2})[.:](?:\d{2,3})\])+)(.*)$/;
+      var LRC_METADATA_REGEX6 = /^\[(ti|ar):([^\]]*)\]$/i;
+      var AWLRC_LINE_REGEX4 = /^\[(\d{1,3}(?::\d{1,3}){0,2})\.(\d{1,3})\](.*)$/;
+      var AWLRC_WORD_REGEX5 = /<(\d+),(\d+)(?:,\d+)?>([^<]*)/g;
+      var INTERLUDE_FULL_TEXT6 = "......";
+      var isInterludeLine6 = (line) => line.fullText === INTERLUDE_FULL_TEXT6;
+      var attachInterludes6 = (lines) => {
+        const finalLines = [];
+        const createInterlude = (start, end) => {
+          const duration = end - start;
+          const words = [];
+          const wordDuration = duration / 6;
+          for (let index = 0; index < 6; index += 1) {
+            words.push({
+              text: ".",
+              startTime: start + index * wordDuration,
+              endTime: start + (index + 1) * wordDuration
+            });
+          }
+          return {
+            startTime: start,
+            endTime: end,
+            fullText: INTERLUDE_FULL_TEXT6,
+            words
+          };
+        };
+        if (lines.length > 0 && lines[0].startTime > 3) {
+          finalLines.push(createInterlude(0.5, lines[0].startTime - 0.5));
+        }
+        for (let index = 0; index < lines.length; index += 1) {
+          const current = lines[index];
+          finalLines.push(current);
+          const next = lines[index + 1];
+          if (next) {
+            const gap = next.startTime - current.endTime;
+            if (gap > 3) {
+              finalLines.push(createInterlude(current.endTime + 0.05, next.startTime - 0.05));
+            }
+          }
+        }
+        return finalLines;
+      };
+      var finalizeParsedLyricLines = (lines, options = {}) => {
+        const withOptionalInterludes = options.includeInterludes === false ? lines : attachInterludes6(lines);
+        return annotateLyricLines(withOptionalInterludes);
+      };
+      var sortByStartTimeIfNeeded = (items, isSorted) => {
+        if (isSorted) {
+          return items;
+        }
+        return [...items].sort((left, right) => left.startTime - right.startTime);
+      };
+      var ALTERNATE_TRACK_MATCH_WINDOW6 = 1;
+      var lowerBoundByStartTime6 = (entries, time) => {
+        let low = 0;
+        let high = entries.length;
+        while (low < high) {
+          const middle = low + high >> 1;
+          if (entries[middle].startTime < time) {
+            low = middle + 1;
+          } else {
+            high = middle;
+          }
+        }
+        return low;
+      };
+      var findTranslationsForSortedStartTimes = (startTimes, entries) => {
+        const translations = startTimes.map(() => void 0);
+        if (startTimes.length === 0 || entries.length === 0) {
+          return translations;
+        }
+        const candidates = [];
+        startTimes.forEach((startTime, line) => {
+          for (let entry = lowerBoundByStartTime6(entries, startTime - ALTERNATE_TRACK_MATCH_WINDOW6); entry < entries.length && entries[entry].startTime < startTime + ALTERNATE_TRACK_MATCH_WINDOW6; entry += 1) {
+            const diff = Math.abs(entries[entry].startTime - startTime);
+            if (diff < ALTERNATE_TRACK_MATCH_WINDOW6) {
+              candidates.push({ line, entry, diff });
+            }
+          }
+        });
+        candidates.sort((left, right) => left.diff - right.diff || left.line - right.line || left.entry - right.entry);
+        const lineTaken = new Array(startTimes.length).fill(false);
+        const entryTaken = new Array(entries.length).fill(false);
+        for (const candidate of candidates) {
+          if (lineTaken[candidate.line] || entryTaken[candidate.entry]) continue;
+          lineTaken[candidate.line] = true;
+          entryTaken[candidate.entry] = true;
+          translations[candidate.line] = entries[candidate.entry].text;
+        }
+        return translations;
+      };
+      var parseTimestamp6 = (minute, second, fraction) => {
+        const min = parseInt(minute, 10);
+        const sec = parseInt(second, 10);
+        const ms = parseFloat(`0.${fraction}`);
+        return min * 60 + sec + ms;
+      };
+      var collectTimestampMarkers6 = (content, pattern) => {
+        const regex = new RegExp(pattern.source, "g");
+        return Array.from(content.matchAll(regex)).map((match) => {
+          const index = match.index ?? 0;
+          return {
+            time: parseTimestamp6(match[1], match[2], match[3]),
+            index,
+            endIndex: index + match[0].length
+          };
+        });
+      };
+      var parseMetadataLine = (line, metadata) => {
+        const match = line.match(LRC_METADATA_REGEX6);
+        if (!match) {
+          return false;
+        }
+        const key = match[1].toLowerCase();
+        const value = match[2].trim();
+        if (key === "ti" && value) {
+          metadata.title = value;
+        } else if (key === "ar" && value) {
+          metadata.artist = value;
+        }
+        return true;
+      };
+      var maybeBuildPreciseLineDraft = (content, pattern, enabled) => {
+        if (!enabled) {
+          return null;
+        }
+        const markers = collectTimestampMarkers6(content, pattern);
+        return buildPreciseLineDraft6(content, markers);
+      };
+      var buildPreciseLineDraft6 = (content, markers) => {
+        if (markers.length < 2) {
+          return null;
+        }
+        const words = [];
+        let fullText = "";
+        for (let index = 0; index < markers.length - 1; index += 1) {
+          const current = markers[index];
+          const next = markers[index + 1];
+          const segment = content.slice(current.endIndex, next.index).replace(/\r/g, "");
+          fullText += segment;
+          if (!segment.trim()) {
+            continue;
+          }
+          words.push({
+            text: segment,
+            startTime: current.time,
+            endTime: next.time
+          });
+        }
+        const trailingText = content.slice(markers[markers.length - 1].endIndex).replace(/\r/g, "");
+        fullText += trailingText;
+        if (trailingText.trim()) {
+          words.push({
+            text: trailingText,
+            startTime: markers[markers.length - 1].time
+          });
+        }
+        if (!fullText.trim()) {
+          return null;
+        }
+        return {
+          words,
+          startTime: words[0]?.startTime ?? markers[0].time,
+          endTime: words[words.length - 1]?.endTime,
+          fullText
+        };
+      };
+      var parseSimpleTimedTextEntry = (line) => {
+        const match = line.match(LEADING_LRC_TAGS_REGEX6);
+        if (!match) {
+          return null;
+        }
+        const firstTag = match[1].match(LRC_LINE_TIME_REGEX);
+        if (!firstTag) {
+          return null;
+        }
+        const text = match[2].trim();
+        if (!text) {
+          return null;
+        }
+        return {
+          startTime: parseTimestamp6(firstTag[1], firstTag[2], firstTag[3]),
+          text
+        };
+      };
+      var parseTimedTextEntries = (content) => {
+        const metadata = {};
+        const entries = [];
+        let isSorted = true;
+        let lastStartTime = Number.NEGATIVE_INFINITY;
+        const rawLines = content.replace(/^\uFEFF/, "").split(/\r?\n/);
+        for (const rawLine of rawLines) {
+          const line = rawLine.trim();
+          if (!line) {
+            continue;
+          }
+          if (parseMetadataLine(line, metadata)) {
+            continue;
+          }
+          const lineTagMatch = line.match(LRC_LINE_TIME_REGEX);
+          const body = lineTagMatch ? line.slice(lineTagMatch[0].length) : line;
+          const angleDraft = maybeBuildPreciseLineDraft(body, GLOBAL_ANGLE_TIME_REGEX, body.includes("<"));
+          const bracketDraft = angleDraft ? null : maybeBuildPreciseLineDraft(
+            line,
+            GLOBAL_LRC_TIME_REGEX,
+            line.indexOf("[", 1) !== -1
+          );
+          const entry = angleDraft ? {
+            startTime: angleDraft.startTime,
+            endTime: angleDraft.endTime,
+            text: angleDraft.fullText
+          } : bracketDraft ? {
+            startTime: bracketDraft.startTime,
+            endTime: bracketDraft.endTime,
+            text: bracketDraft.fullText
+          } : parseSimpleTimedTextEntry(line);
+          if (!entry || entry.text.length === 0) {
+            continue;
+          }
+          if (entry.startTime < lastStartTime) {
+            isSorted = false;
+          }
+          lastStartTime = entry.startTime;
+          entries.push(entry);
+        }
+        return {
+          entries: sortByStartTimeIfNeeded(entries, isSorted),
+          isSorted
         };
       };
       var parseLyricsByFormat = (format, content, translation = "", options = {}, romanization = "") => {
@@ -18123,7 +18042,7 @@ window.__ModuleLoader__.load({
         output.push("[re:Folia]");
         let previousTagMs = Number.NEGATIVE_INFINITY;
         for (const line of lyrics.lines) {
-          if (isInterludeLine(line)) continue;
+          if (isInterludeLine6(line)) continue;
           const text = oneLine(line.fullText);
           if (!text) continue;
           const tagMs = Math.max(Math.floor(Math.round(Math.max(line.startTime, 0) * 1e3) / 10) * 10, previousTagMs + 10);
@@ -18326,7 +18245,7 @@ window.__ModuleLoader__.load({
         }
         return Math.min(LYRIC_STAFF_MIN_DWELL_RANGE.max, Math.max(LYRIC_STAFF_MIN_DWELL_RANGE.min, value));
       };
-      var stripInterludes = (lines) => lines.filter((line) => !isInterludeLine(line));
+      var stripInterludes = (lines) => lines.filter((line) => !isInterludeLine6(line));
       var analyze = (lyrics, options) => {
         const minDwell = clampMinDwell(options.minDwellSeconds);
         const policy = options.policy ?? DEFAULT_LYRIC_STAFF_POLICY;
@@ -18598,7 +18517,7 @@ window.__ModuleLoader__.load({
         if (compiled.length === 0) {
           return ensureLyricDataRenderHints(lyrics);
         }
-        const lines = lyrics.lines.filter((line) => !isInterludeLine(line));
+        const lines = lyrics.lines.filter((line) => !isInterludeLine6(line));
         const hits = matchLyricLines(lines, compiled);
         return {
           ...lyrics,
