@@ -70,6 +70,16 @@ function createPlayer() {
   var eqNodes = []
   /** Resolved EQ settings; persisted through prefs on every change. */
   var eq = normalizeEqPrefs(prefs)
+  // 均衡器的归一化/落盘/下发在 player/engine/eq-control.js；这里只提供七个口子。
+  var eqControl = createEqControl({
+    get: function () { return eq },
+    set: function (next) { eq = next },
+    savePrefs: savePrefs,
+    ensureAnalyser: function () { api.ensureAnalyser() },
+    applyEq: applyEq,
+    graphReady: function () { return analyser !== null },
+    canRoute: function () { return audio === null || canRouteThroughWebAudio(audio) },
+  })
   var waveData = null
   /**
    * What the chosen 音频增益 mode applied to the active deck, in dB (Folia's
@@ -666,10 +676,6 @@ var mseFallbackToken = -1
     })
   }
 
-  /** Web Audio is the whole mechanism; without it the panel must say so. */
-  function eqSupported() {
-    return typeof window !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext)
-  }
 
   function createLoudnessGate() {
     var resolveGate = null
@@ -2872,64 +2878,10 @@ var mseFallbackToken = -1
      * spot: the click that flips the switch is the user gesture Web Audio needs.
      */
     setEq: function (patch) {
-      var source = patch !== null && typeof patch === 'object' ? patch : {}
-      var bands = source.bands === undefined ? eq.bands.slice() : normalizeEqBands(source.bands)
-      var preset
-      if (source.preset === undefined) {
-        // A band edit without an explicit preset still has to name its curve.
-        preset = source.bands === undefined ? eq.preset : eqPresetForBands(bands)
-      } else if (source.preset === 'custom') {
-        preset = 'custom'
-      } else if (source.preset === 'device') {
-        preset = 'device'
-      } else if (isEqSoundPreset(source.preset)) {
-        preset = String(source.preset)
-      } else if (isEqCustomSlotId(source.preset)) {
-        preset = String(source.preset)
-      } else {
-        preset = eqPresetById(source.preset) === null ? 'flat' : String(source.preset)
-      }
-      var next = {
-        enabled: source.enabled === undefined ? eq.enabled : source.enabled === true,
-        preset: preset,
-        bands: bands,
-        effects:
-          source.effects === undefined ? normalizeEqEffects(eq.effects) : normalizeEqEffects(source.effects),
-        slots:
-          source.slots === undefined ? normalizeEqSlots(eq.slots) : normalizeEqSlots(source.slots),
-        device:
-          source.device === undefined
-            ? preset === 'device'
-              ? eq.device
-              : ''
-            : String(source.device || ''),
-      }
-      eq = next
-      savePrefs({
-        eqEnabled: next.enabled,
-        eqPreset: next.preset,
-        eqBands: next.bands,
-        eqEffects: next.effects,
-        eqSlots: next.slots,
-        // Any EQ change also re-writes the layout tag, so a library upgrade can
-        // tell which band grid the stored bands belong to.
-        eqLayout: EQ_LAYOUT,
-        eqDevice: next.device,
-      })
-      if (next.enabled && analyser === null) api.ensureAnalyser()
-      applyEq(next.enabled !== true)
+      eqControl.set(patch)
     },
     getEq: function () {
-      return {
-        enabled: eq.enabled,
-        preset: eq.preset,
-        bands: eq.bands.slice(),
-        effects: normalizeEqEffects(eq.effects),
-        slots: normalizeEqSlots(eq.slots),
-        device: eq.device,
-        /** False when the browser cannot host the graph (EQ is inert then). */
-        available: eqSupported() && (analyser !== null || audio === null || canRouteThroughWebAudio(audio)),
-      }
+      return eqControl.get()
     },
     setVolume: function (value) {
       var next = clamp(value, 0, 1)

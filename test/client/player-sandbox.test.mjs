@@ -248,3 +248,18 @@ test('保存的队列能被恢复（save → state → restore 往返）', async
   assert.equal(state.playing, false, '恢复后默认暂停（和网易云/Spotify 一致）')
   jsonRoutes.clear()
 })
+test('均衡器设置能往返：归一化 → 存盘 → 读回', () => {
+  player.setEq({ enabled: true, bands: [6, 5, 4, 3, 2, 1, 0, -1, -2, -3] })
+  const eq = player.getEq()
+  assert.equal(eq.enabled, true)
+  assert.equal(eq.bands.length, 10, '十个频段原样保留')
+  assert.equal(eq.bands[0], 6)
+  assert.equal(eq.available, false, '沙箱没有 AudioContext，所以如实报告不可用')
+  // 读回来的 band 是副本：改它不该影响引擎里的状态。
+  eq.bands[0] = 99
+  assert.equal(player.getEq().bands[0], 6)
+  // 关掉之后仍然记得曲线。
+  player.setEq({ enabled: false })
+  assert.equal(player.getEq().enabled, false)
+  assert.equal(player.getEq().bands[0], 6, '关掉均衡器不清空曲线')
+})
