@@ -76,6 +76,8 @@
     "src/client/render/styles/folia-pendolo.js",
     "src/folia-build/styles.bundle.js",
     "src/client/render/styles/folia-local-theme.js",
+    "src/client/render/styles/folia-theme.js",
+    "src/client/render/styles/folia-stage.js",
     "src/client/render/styles/folia-styles.js",
     "src/folia-build/backgrounds.bundle.js",
     "src/client/render/styles/folia-backdrop.js",

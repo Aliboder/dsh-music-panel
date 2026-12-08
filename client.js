@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "74d3c93989da"
+    var CLIENT_BUILD = "46d4fdc06a27"
 
     // ── src/client/app/runtime.js
     /**
@@ -21012,88 +21012,11 @@ window.__ModuleLoader__.load({
       mpGenerateLocalThemeForSong(input).then(finish, finish)
     }
 
-    // ── src/client/render/styles/folia-styles.js
+    // ── src/client/render/styles/folia-theme.js
     /**
-     * Folia lyric styles (batch 1: DOM / Canvas).
-     *
-     * `src/folia-build/styles.bundle.js` is compiled from Folia's own style directories;
-     * this file is the boundary: one host builds Folia's VisualizerSharedProps (clock,
-     * lines, theme, audio bands) and mounts the selected style once per song.
+     * Folia 样式的封面取色与主题缓存。
      */
 
-    // FOLIA_STYLES lives in folia-visual.js: the 11.5MB bundle now loads on demand
-    // through client.visual.js, so it is null until the first stage/backdrop mounts.
-
-    var FOLIA_STYLE_META = [
-      // Same order values as each style's own entry.tsx in Folia.
-      { id: 'sonnet', labelKey: 'sheet.foliaStyleSonnet', glyph: 'note', order: 10 },
-      { id: 'tempera', labelKey: 'sheet.foliaStyleTempera', glyph: 'note', order: 20 },
-      { id: 'lumiere', labelKey: 'sheet.foliaStyleLumiere', glyph: 'note', order: 25 },
-      { id: 'hanabi', labelKey: 'sheet.foliaStyleHanabi', glyph: 'star', order: 26 },
-      { id: 'machi', labelKey: 'sheet.foliaStyleMachi', glyph: 'disc', order: 27 },
-      { id: 'nebbia', labelKey: 'sheet.foliaStyleNebbia', glyph: 'note', order: 29 },
-      { id: 'metaphor', labelKey: 'sheet.foliaStyleMetaphor', glyph: 'disc', order: 29.5 },
-      { id: 'classic', labelKey: 'sheet.foliaStyleClassic', glyph: 'note', order: 30 },
-      { id: 'cadenza', labelKey: 'sheet.foliaStyleCadenza', glyph: 'note', order: 40 },
-      { id: 'partita', labelKey: 'sheet.foliaStylePartita', glyph: 'list', order: 50 },
-      { id: 'fume', labelKey: 'sheet.foliaStyleFume', glyph: 'note', order: 60 },
-      { id: 'tilt', labelKey: 'sheet.foliaStyleTilt', glyph: 'note', order: 70 },
-      { id: 'claddagh', labelKey: 'sheet.foliaStyleCladdagh', glyph: 'disc', order: 80 },
-      { id: 'monet', labelKey: 'sheet.foliaStyleMonet', glyph: 'disc', order: 90 },
-      { id: 'cappella', labelKey: 'ui.visualizerCappella', glyph: 'user', order: 110 },
-      { id: 'diorama', labelKey: 'sheet.foliaStyleDiorama', glyph: 'disc', order: 120 },
-      { id: 'still', labelKey: 'sheet.foliaStyleStill', glyph: 'note', order: 130 },
-    ]
-
-    function foliaStyleEntry(mode) {
-      if (FOLIA_STYLES === null) return null
-      var entries = FOLIA_STYLES.FOLIA_STYLE_ENTRIES || {}
-      return entries[mode] || null
-    }
-
-    /**
-     * Convert once, then apply Folia's leading staff-credit policy (smart): a long intro
-     * keeps the credits, a short one compacts or hides them. Without this a time-stamped
-     * "作词：…" block stays in the article and the fume camera frames that credit instead of
-     * the sung line.
-     */
-    /** Folia's parser always synthesizes words, so every style may index them; legacy/line-level lines must too. */
-    function ensureStyleLineWords(line) {
-      if (line === null || line === undefined) return line
-      if (Array.isArray(line.words) && line.words.length > 0) return line
-      var bundle = typeof FOLIA_PENDOLO !== 'undefined' ? FOLIA_PENDOLO : null
-      var start = Number(line.startTime) || 0
-      var end = Number(line.endTime) || start + 4
-      var words = bundle && typeof bundle.buildTimedWords === 'function'
-        ? bundle.buildTimedWords(String(line.fullText || ''), start, end)
-        : (String(line.fullText || '') === '' ? [] : [{ text: String(line.fullText), startTime: start, endTime: end }])
-      return words.length > 0 ? Object.assign({}, line, { words }) : line
-    }
-
-    function foliaStyleLines(raw, title, artist) {
-      var lines = foliaPendoloLines(raw)
-      if (FOLIA_STYLES !== null && typeof FOLIA_STYLES.applyLyricStaffPolicy === 'function') {
-        try {
-          var data = FOLIA_STYLES.applyLyricStaffPolicy(
-            { lines: lines, title: title || '', artist: artist || '' },
-            { policy: 'smart' },
-          )
-          if (data !== null && data !== undefined && Array.isArray(data.lines)) lines = data.lines
-        } catch (error) {}
-      }
-      // The lines are already Folia's own (or converted by foliaPendoloLines above):
-      // pass them on untouched, as Folia's app does. Only a line that crossed the
-      // legacy boundary without words gets the parser's estimated timeline here.
-      return lines
-        .filter(function (line) {
-          return line && typeof line.fullText === 'string' && line.fullText.trim() !== ''
-        })
-        .map(ensureStyleLineWords)
-    }
-
-    // Folia derives the visualizer theme from the cover palette (generateBuiltinDualTheme) and
-    // keeps it for the song. One cache is shared by every style and the backdrop, so a song
-    // extracts its cover once.
     var MP_FOLIA_THEME_CACHE = {}
 
     function mpThemeHash(text) {
@@ -21198,28 +21121,11 @@ window.__ModuleLoader__.load({
      * Folia's findLatestActiveLineIndex: the last line whose start has passed and whose
      * render window still contains `time`; gaps between lines are -1, not the previous line.
      */
-    function foliaLineIndex(lines, time) {
-      for (var index = lines.length - 1; index >= 0; index -= 1) {
-        var line = lines[index]
-        if (!line || time < line.startTime) continue
-        if (time <= ((line.renderHints && line.renderHints.renderEndTime) ?? line.endTime)) return index
-      }
-      return -1
-    }
 
-    function foliaLineForActive(lines, active) {
-      var current = Number(active)
-      if (!isFinite(current) || current < 0) return -1
-      var mapped = -1
-      for (var index = 0; index < lines.length; index += 1) {
-        if (Number(lines[index].sourceIndex) <= current) mapped = index
-      }
-      return lines.length === 0 ? -1 : mapped
-    }
-
-    function foliaTuning(defaults, override, extra) {
-      return Object.assign({}, defaults || {}, override || {}, extra || {})
-    }
+    // ── src/client/render/styles/folia-stage.js
+    /**
+     * Folia 样式的舞台组件。
+     */
 
     function FoliaStyleStage(props) {
       var snapshot = usePlayerSnapshot()
@@ -21477,6 +21383,111 @@ window.__ModuleLoader__.load({
       }
 
       return h(React.Suspense, { fallback: null }, h(React.Fragment, { key: seed }, entry.render(shared)))
+    }
+
+    // ── src/client/render/styles/folia-styles.js
+    /**
+     * Folia lyric styles (batch 1: DOM / Canvas).
+     *
+     * `src/folia-build/styles.bundle.js` is compiled from Folia's own style directories;
+     * this file is the boundary: one host builds Folia's VisualizerSharedProps (clock,
+     * lines, theme, audio bands) and mounts the selected style once per song.
+     */
+
+    // FOLIA_STYLES lives in folia-visual.js: the 11.5MB bundle now loads on demand
+    // through client.visual.js, so it is null until the first stage/backdrop mounts.
+
+    var FOLIA_STYLE_META = [
+      // Same order values as each style's own entry.tsx in Folia.
+      { id: 'sonnet', labelKey: 'sheet.foliaStyleSonnet', glyph: 'note', order: 10 },
+      { id: 'tempera', labelKey: 'sheet.foliaStyleTempera', glyph: 'note', order: 20 },
+      { id: 'lumiere', labelKey: 'sheet.foliaStyleLumiere', glyph: 'note', order: 25 },
+      { id: 'hanabi', labelKey: 'sheet.foliaStyleHanabi', glyph: 'star', order: 26 },
+      { id: 'machi', labelKey: 'sheet.foliaStyleMachi', glyph: 'disc', order: 27 },
+      { id: 'nebbia', labelKey: 'sheet.foliaStyleNebbia', glyph: 'note', order: 29 },
+      { id: 'metaphor', labelKey: 'sheet.foliaStyleMetaphor', glyph: 'disc', order: 29.5 },
+      { id: 'classic', labelKey: 'sheet.foliaStyleClassic', glyph: 'note', order: 30 },
+      { id: 'cadenza', labelKey: 'sheet.foliaStyleCadenza', glyph: 'note', order: 40 },
+      { id: 'partita', labelKey: 'sheet.foliaStylePartita', glyph: 'list', order: 50 },
+      { id: 'fume', labelKey: 'sheet.foliaStyleFume', glyph: 'note', order: 60 },
+      { id: 'tilt', labelKey: 'sheet.foliaStyleTilt', glyph: 'note', order: 70 },
+      { id: 'claddagh', labelKey: 'sheet.foliaStyleCladdagh', glyph: 'disc', order: 80 },
+      { id: 'monet', labelKey: 'sheet.foliaStyleMonet', glyph: 'disc', order: 90 },
+      { id: 'cappella', labelKey: 'ui.visualizerCappella', glyph: 'user', order: 110 },
+      { id: 'diorama', labelKey: 'sheet.foliaStyleDiorama', glyph: 'disc', order: 120 },
+      { id: 'still', labelKey: 'sheet.foliaStyleStill', glyph: 'note', order: 130 },
+    ]
+
+    function foliaStyleEntry(mode) {
+      if (FOLIA_STYLES === null) return null
+      var entries = FOLIA_STYLES.FOLIA_STYLE_ENTRIES || {}
+      return entries[mode] || null
+    }
+
+    /**
+     * Convert once, then apply Folia's leading staff-credit policy (smart): a long intro
+     * keeps the credits, a short one compacts or hides them. Without this a time-stamped
+     * "作词：…" block stays in the article and the fume camera frames that credit instead of
+     * the sung line.
+     */
+    /** Folia's parser always synthesizes words, so every style may index them; legacy/line-level lines must too. */
+    function ensureStyleLineWords(line) {
+      if (line === null || line === undefined) return line
+      if (Array.isArray(line.words) && line.words.length > 0) return line
+      var bundle = typeof FOLIA_PENDOLO !== 'undefined' ? FOLIA_PENDOLO : null
+      var start = Number(line.startTime) || 0
+      var end = Number(line.endTime) || start + 4
+      var words = bundle && typeof bundle.buildTimedWords === 'function'
+        ? bundle.buildTimedWords(String(line.fullText || ''), start, end)
+        : (String(line.fullText || '') === '' ? [] : [{ text: String(line.fullText), startTime: start, endTime: end }])
+      return words.length > 0 ? Object.assign({}, line, { words }) : line
+    }
+
+    function foliaStyleLines(raw, title, artist) {
+      var lines = foliaPendoloLines(raw)
+      if (FOLIA_STYLES !== null && typeof FOLIA_STYLES.applyLyricStaffPolicy === 'function') {
+        try {
+          var data = FOLIA_STYLES.applyLyricStaffPolicy(
+            { lines: lines, title: title || '', artist: artist || '' },
+            { policy: 'smart' },
+          )
+          if (data !== null && data !== undefined && Array.isArray(data.lines)) lines = data.lines
+        } catch (error) {}
+      }
+      // The lines are already Folia's own (or converted by foliaPendoloLines above):
+      // pass them on untouched, as Folia's app does. Only a line that crossed the
+      // legacy boundary without words gets the parser's estimated timeline here.
+      return lines
+        .filter(function (line) {
+          return line && typeof line.fullText === 'string' && line.fullText.trim() !== ''
+        })
+        .map(ensureStyleLineWords)
+    }
+
+    // Folia derives the visualizer theme from the cover palette (generateBuiltinDualTheme) and
+    // keeps it for the song. One cache is shared by every style and the backdrop, so a song
+    // extracts its cover once.
+    function foliaLineIndex(lines, time) {
+      for (var index = lines.length - 1; index >= 0; index -= 1) {
+        var line = lines[index]
+        if (!line || time < line.startTime) continue
+        if (time <= ((line.renderHints && line.renderHints.renderEndTime) ?? line.endTime)) return index
+      }
+      return -1
+    }
+
+    function foliaLineForActive(lines, active) {
+      var current = Number(active)
+      if (!isFinite(current) || current < 0) return -1
+      var mapped = -1
+      for (var index = 0; index < lines.length; index += 1) {
+        if (Number(lines[index].sourceIndex) <= current) mapped = index
+      }
+      return lines.length === 0 ? -1 : mapped
+    }
+
+    function foliaTuning(defaults, override, extra) {
+      return Object.assign({}, defaults || {}, override || {}, extra || {})
     }
 
     function foliaAbsoluteUrl(url) {
