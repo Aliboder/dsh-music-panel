@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "1a479bb38461"
+    var CLIENT_BUILD = "a98e33799f40"
 
     // ── src/client/app/runtime.js
     /**
@@ -29221,13 +29221,10 @@ window.__ModuleLoader__.load({
       return postJson(API + 'hifi/seek', { positionSec: target }).catch(function () { return null })
     }
 
-    // ── src/client/services/player/player.js
+    // ── src/client/services/player/queue.js
     /**
-     * playback engine moved verbatim from 0.11.1. It relies on the helpers in 10-base / 20-api / 30-prefs keeping their names.
-     *
-     * Extracted from client.js at the 0.11.1 baseline (3931c14).
+     * 播放队列与播放模式：洗牌、循环模式、队列查找与比较。
      */
-
     function shuffleTracks(list, currentTrack) {
       var queue = list.slice()
       for (var j = queue.length - 1; j > 0; j -= 1) {
@@ -29309,6 +29306,11 @@ window.__ModuleLoader__.load({
       return true
     }
 
+    // ── src/client/services/player/api.js
+    /**
+     * 播放器 API 契约：版本 key、必需方法/状态与热替换检查。
+     */
+
     // One engine per page. Client modules can be re-executed by HMR or by a
     // module-table rebuild; a second engine would own a second <audio> and
     // play on top of the first.
@@ -29372,6 +29374,17 @@ window.__ModuleLoader__.load({
         // No reload available: keep the old engine rather than run two.
       }
     }
+
+    // ── src/client/services/player/core.js
+    /**
+     * 播放器内核：createPlayer 的状态机、加载/播放/交叉淡入/音量/媒体会话。
+     */
+    /**
+     * playback engine moved verbatim from 0.11.1. It relies on the helpers in 10-base / 20-api / 30-prefs keeping their names.
+     *
+     * Extracted from client.js at the 0.11.1 baseline (3931c14).
+     */
+
 
     /**
      * Playback engine, one per page.

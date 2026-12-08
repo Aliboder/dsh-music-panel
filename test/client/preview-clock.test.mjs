@@ -7,6 +7,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { playerSrc } from './helpers/player-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
@@ -22,7 +23,7 @@ test('effectivePlayerDuration follows the clip while previewing', () => {
 })
 
 test('the player reads its duration and clip start from the media', () => {
-  const player = read('src/client/services/player/player.js')
+  const player = playerSrc()
   assert.match(player, /if \(session\.preview === true\) {\s*var mediaDuration = Number\(audio\.duration\)/)
   assert.match(player, /buffered\.end\(buffered\.length - 1\)/, 'MSE reports only appended data')
   assert.match(player, /session\.clipStartMs = Math\.max\(0, Number\(info\.clipStartMs\) \|\| 0\)/)

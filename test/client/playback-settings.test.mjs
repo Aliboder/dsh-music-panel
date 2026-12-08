@@ -9,6 +9,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { playerSrc } from './helpers/player-src.mjs'
 import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
 import { dialogsSrc } from './helpers/dialogs-src.mjs'
@@ -18,7 +19,7 @@ import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const settings = settingsSrc()
 const prefs = readFileSync(join(root, 'src/client/stores/prefs.js'), 'utf8')
-const player = readFileSync(join(root, 'src/client/services/player/player.js'), 'utf8')
+const player = playerSrc()
 const dialogs = dialogsSrc()
 const sheet = playerSheetSrc()
 const zh = i18nText()

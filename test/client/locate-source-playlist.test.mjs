@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
+import { playerSrc } from './helpers/player-src.mjs'
 import { p3NavSrc } from './helpers/p3-src.mjs'
 import { p3PagesSrc } from './helpers/p3-src.mjs'
 import { p3ShellSrc } from './helpers/p3-src.mjs'
@@ -16,7 +17,7 @@ import { p3CoreSrc } from './helpers/p3-src.mjs'
 const ROOT = join(import.meta.dirname, '..', '..')
 const core = p3CoreSrc()
 const shell = p3ShellSrc()
-const player = readFileSync(join(ROOT, 'src/client/services/player/player.js'), 'utf8')
+const player = playerSrc()
 const nav = p3NavSrc()
 const pages = p3PagesSrc()
 const online = onlineSrc()

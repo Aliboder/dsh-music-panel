@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { playerSrc } from './helpers/player-src.mjs'
 import { p3PagesSrc } from './helpers/p3-src.mjs'
 import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
@@ -22,7 +23,7 @@ const strings = i18nText()
 const routes = read('src/host/http/routes/online.js')
 const shell = p3ShellSrc()
 const onlineSource = onlineSrc()
-const playerSource = read('src/client/services/player/player.js')
+const playerSource = playerSrc()
 
 // ── 登录判定 ────────────────────────────────────────────────────────────
 const loggedIn = /function p3SourceLoggedIn\(source\) \{([\s\S]*?)\n\}/.exec(core)

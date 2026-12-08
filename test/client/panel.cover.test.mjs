@@ -13,6 +13,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { playerSrc } from './helpers/player-src.mjs'
 import { onlineSrc } from './helpers/online-src.mjs'
 
 const read = (path) => readFileSync(join(...path.split('/')), 'utf8')
@@ -43,7 +44,7 @@ assert.match(
 )
 
 // ── 2. the queue track keeps it through persistence and restore ───────────
-const player = read('src/client/services/player/player.js')
+const player = playerSrc()
 assert.match(
   player,
   /coverArtId: track\.coverArtId \|\| ''/,

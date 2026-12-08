@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { playerSrc } from './helpers/player-src.mjs'
 import { p3NavSrc } from './helpers/p3-src.mjs'
 import { p3PagesSrc } from './helpers/p3-src.mjs'
 import { p3ShellSrc } from './helpers/p3-src.mjs'
@@ -264,7 +265,7 @@ assert.match(p3ShellSource, /openBundle\('dsh-music-panel'\)/, 'it opens this pl
 const pluginEntrySource = readFileSync(new URL('../../src/client/app/plugin.js', import.meta.url), 'utf8')
 assert.match(pluginEntrySource, /p3ClientContext = ctx/, 'apply keeps the client context for that jump')
 assert.doesNotMatch(p3ShellSource, /shuffleQueue|playerLoopNext|setOrder/, 'no second mode control or shuffle action')
-const playerSource = readFileSync(new URL('../../src/client/services/player/player.js', import.meta.url), 'utf8')
+const playerSource = playerSrc()
 assert.match(playerSource, /var PLAY_MODES = \['sequence', 'one', 'random'\]/, 'the three playback modes')
 assert.match(playerSource, /setPlayMode: function/, 'one setter for the mode')
 assert.match(playerSource, /baseQueue/, 'the original order is kept as the restore point')

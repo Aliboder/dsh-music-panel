@@ -11,6 +11,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { playerSrc } from './helpers/player-src.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..')
@@ -35,7 +36,7 @@ assert.equal(base.isBrowserMediaFailureText(''), false)
 assert.equal(base.isBrowserMediaFailureText(undefined), false)
 
 // ── the player reads the Host's answer before deciding anything ────────────
-const player = read('src/client/services/player/player.js')
+const player = playerSrc()
 
 assert.match(player, /function onlineStreamFailure\(response\)/, 'the refusal answer is read into an error')
 assert.match(player, /body\.error\.message/, 'the Host writes the reason in error.message')

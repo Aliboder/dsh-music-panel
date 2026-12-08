@@ -8,9 +8,10 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { playerSrc } from './helpers/player-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const player = readFileSync(join(root, 'src/client/services/player/player.js'), 'utf8')
+const player = playerSrc()
 
 test('isLocalTrack 排除在线曲目', () => {
   assert.match(player, /function isLocalTrack\(item\)/)

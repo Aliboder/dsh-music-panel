@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { playerSrc } from './helpers/player-src.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
 import { eqPanelSrc } from './helpers/ui-src.mjs'
 
@@ -150,7 +151,7 @@ assert.doesNotMatch(settings, /crossfadeAlbums/, 'the album rule is not a settin
 assert.match(settings, /crossfadeEnabled/, 'the switch is its own preference, so it cannot wipe the cap')
 assert.match(settings, /CROSSFADE_MAX_SECONDS/, 'the slider still uses the cap')
 
-const player = readFileSync(join(root, 'src/client/services/player/player.js'), 'utf8')
+const player = playerSrc()
 assert.match(player, /getDeckChain\('B'\)/, 'the spare deck comes from Folia graph')
 assert.match(player, /crossfadeTo\(incomingDeck/, 'the fade is scheduled by the Folia transport')
 assert.match(player, /setActive: false/, 'the player adopts the incoming deck explicitly')

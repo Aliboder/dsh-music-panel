@@ -8,11 +8,12 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
+import { playerSrc } from './helpers/player-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (file) => readFileSync(join(root, file), 'utf8')
 const helpers = read('src/client/services/player/online-fallback.js')
-const player = read('src/client/services/player/player.js')
+const player = playerSrc()
 const host = read('src/host/http/routes/online.js')
 const api = read('src/client/services/api/api.js')
 
