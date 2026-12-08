@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "05ea05628718"
+    var CLIENT_BUILD = "085a8c3a90d5"
 
     // ── src/client/app/runtime.js
     /**
@@ -192767,6 +192767,14 @@ window.__ModuleLoader__.load({
       var errorListeners = []
       var errorStreak = 0
       var lastPositionSync = 0
+      // Media Session artwork: Windows SMTC does not reliably load the Host's proxy URL,
+      // but it accepts a data URL. Cache one compressed image per cover source, fetch it
+      // after the audio settles, and never rebuild metadata on every position tick.
+      var mediaMetadataKey = ''
+      var mediaArtworkCache = new Map()
+      var mediaArtworkTimer = 0
+      var mediaArtworkController = null
+      var mediaArtworkToken = 0
       var duckFactor = 1
       var duckRampSeconds = 0.3
       // The slider saves every change through savePrefs; a new engine must start from
@@ -193336,6 +193344,10 @@ window.__ModuleLoader__.load({
         }
       }
 
+      var MEDIA_ARTWORK_MAX = 512
+      var MEDIA_ARTWORK_DELAY_MS = 1500
+      var MEDIA_ARTWORK_CACHE_MAX = 24
+
       function mediaArtworkSrc(item) {
         if (item === null || typeof item !== 'object') return ''
         // Online tracks deliberately have hasCover=false: their art is a provider URL or a
@@ -193352,20 +193364,166 @@ window.__ModuleLoader__.load({
         }
       }
 
+      function mediaArtworkIsDirect(item, src) {
+        // Local embedded covers already work as /music/cover URLs. Provider proxies do not:
+        // SMTC's image loader fails on the long proxy URL even though it returns image bytes.
+        return /^data:/i.test(src) || (!item.onlineProvider && item.hasCover === true)
+      }
+
+      function mediaMetadataFor(item, artwork) {
+        return new MediaMetadata({
+          title: item.title,
+          artist: item.artist || '',
+          album: item.album || '',
+          artwork: artwork
+        })
+      }
+
+      function cancelMediaArtwork() {
+        mediaArtworkToken += 1
+        if (mediaArtworkTimer !== 0) {
+          window.clearTimeout(mediaArtworkTimer)
+          mediaArtworkTimer = 0
+        }
+        if (mediaArtworkController !== null) {
+          try { mediaArtworkController.abort() } catch (error) { /* already gone */ }
+          mediaArtworkController = null
+        }
+      }
+
+      function rememberMediaArtwork(src, art) {
+        mediaArtworkCache.delete(src)
+        mediaArtworkCache.set(src, art)
+        while (mediaArtworkCache.size > MEDIA_ARTWORK_CACHE_MAX) {
+          var oldest = mediaArtworkCache.keys().next().value
+          if (oldest === undefined) break
+          mediaArtworkCache.delete(oldest)
+        }
+      }
+
+      function imageFromBlob(blob) {
+        if (typeof createImageBitmap === 'function') {
+          return createImageBitmap(blob).then(function (bitmap) {
+            return {
+              source: bitmap,
+              width: bitmap.width,
+              height: bitmap.height,
+              close: function () { if (typeof bitmap.close === 'function') bitmap.close() },
+            }
+          })
+        }
+        return new Promise(function (resolve, reject) {
+          var objectUrl = URL.createObjectURL(blob)
+          var image = new Image()
+          image.onload = function () {
+            resolve({
+              source: image,
+              width: image.naturalWidth || image.width,
+              height: image.naturalHeight || image.height,
+              close: function () { URL.revokeObjectURL(objectUrl) },
+            })
+          }
+          image.onerror = function () {
+            URL.revokeObjectURL(objectUrl)
+            reject(new Error('artwork decode failed'))
+          }
+          image.src = objectUrl
+        })
+      }
+
+      async function artworkDataFromBlob(blob) {
+        var image = await imageFromBlob(blob)
+        try {
+          var width = Number(image.width) || 0
+          var height = Number(image.height) || 0
+          if (width <= 0 || height <= 0) throw new Error('empty artwork')
+          var scale = Math.min(1, MEDIA_ARTWORK_MAX / Math.max(width, height))
+          var canvasWidth = Math.max(1, Math.round(width * scale))
+          var canvasHeight = Math.max(1, Math.round(height * scale))
+          var canvas = document.createElement('canvas')
+          canvas.width = canvasWidth
+          canvas.height = canvasHeight
+          var context = canvas.getContext('2d')
+          if (context === null) throw new Error('canvas unavailable')
+          context.drawImage(image.source, 0, 0, canvasWidth, canvasHeight)
+          return {
+            src: canvas.toDataURL('image/jpeg', 0.86),
+            sizes: String(canvasWidth) + 'x' + String(canvasHeight),
+          }
+        } finally {
+          if (typeof image.close === 'function') image.close()
+        }
+      }
+
+      function scheduleMediaArtwork(item, src, key) {
+        cancelMediaArtwork()
+        var token = mediaArtworkToken
+        mediaArtworkTimer = window.setTimeout(function () {
+          mediaArtworkTimer = 0
+          if (token !== mediaArtworkToken || mediaMetadataKey !== key) return
+          var controller = typeof AbortController === 'function' ? new AbortController() : null
+          mediaArtworkController = controller
+          var timeout = window.setTimeout(function () {
+            if (controller !== null) {
+              try { controller.abort() } catch (error) { /* already gone */ }
+            }
+          }, 12000)
+          fetch(src, {
+            credentials: 'include',
+            ...(controller === null ? {} : { signal: controller.signal }),
+          })
+            .then(function (response) {
+              if (response.ok !== true) throw new Error('artwork HTTP ' + response.status)
+              return response.blob()
+            })
+            .then(artworkDataFromBlob)
+            .then(function (art) {
+              if (token !== mediaArtworkToken || mediaMetadataKey !== key) return
+              rememberMediaArtwork(src, art)
+              try { navigator.mediaSession.metadata = mediaMetadataFor(item, [art]) } catch (error) { /* best effort */ }
+            })
+            .catch(function () {
+              // Leave the no-artwork metadata rather than handing SMTC a URL it cannot load.
+            })
+            .finally(function () {
+              window.clearTimeout(timeout)
+              if (mediaArtworkController === controller) mediaArtworkController = null
+            })
+        }, MEDIA_ARTWORK_DELAY_MS)
+      }
+
       function syncMediaSession() {
         if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
         var item = currentItem()
         try {
           if (item === null) {
-            navigator.mediaSession.metadata = null
+            if (mediaMetadataKey !== '') {
+              mediaMetadataKey = ''
+              cancelMediaArtwork()
+              navigator.mediaSession.metadata = null
+            }
           } else if (typeof MediaMetadata !== 'undefined') {
             var artworkSrc = mediaArtworkSrc(item)
-            navigator.mediaSession.metadata = new MediaMetadata({
-              title: item.title,
-              artist: item.artist || '',
-              album: item.album || '',
-              artwork: artworkSrc === '' ? [] : [{ src: artworkSrc, sizes: '512x512' }],
-            })
+            var key = [item.path, item.title, item.artist, item.album, artworkSrc].join('\u0001')
+            if (key !== mediaMetadataKey) {
+              mediaMetadataKey = key
+              cancelMediaArtwork()
+              if (artworkSrc === '') {
+                navigator.mediaSession.metadata = mediaMetadataFor(item, [])
+              } else if (mediaArtworkIsDirect(item, artworkSrc)) {
+                navigator.mediaSession.metadata = mediaMetadataFor(item, [{ src: artworkSrc, sizes: '512x512' }])
+              } else {
+                var cached = mediaArtworkCache.get(artworkSrc)
+                if (cached !== undefined) {
+                  navigator.mediaSession.metadata = mediaMetadataFor(item, [cached])
+                } else {
+                  // Title/artist first; the compressed data URL follows after the audio
+                  // settles. Rebuilding metadata on position ticks would make SMTC flicker.
+                  navigator.mediaSession.metadata = mediaMetadataFor(item, [])
+                  scheduleMediaArtwork(item, artworkSrc, key)
+                }
+              }
+            }
           }
           if (typeof navigator.mediaSession.setPlaybackState === 'function') {
             navigator.mediaSession.setPlaybackState(state.playing ? 'playing' : 'paused')

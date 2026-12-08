@@ -61,6 +61,10 @@ assert.match(pages, /P3GridPage[\s\S]{0,240}P3Skeleton/, 'the loading state keep
 // ── 系统媒体面板：在线歌曲也要用同一套封面解析 ─────────────────────────
 assert.match(playerSource, /trackCoverSrc\(item\)/, 'Media Session artwork uses the online-aware cover resolver')
 assert.doesNotMatch(playerSource, /artwork: item\.hasCover/, 'online tracks must not be skipped because hasCover is false')
+assert.match(playerSource, /credentials: 'include'/, 'the artwork fetch carries same-origin credentials')
+assert.match(playerSource, /toDataURL\('image\/jpeg'/, 'SMTC receives a JPEG data URL, not the proxy URL')
+assert.match(playerSource, /MEDIA_ARTWORK_DELAY_MS = 1500/, 'artwork waits for the audio start')
+assert.match(playerSource, /mediaMetadataKey/, 'metadata is not rebuilt on every position tick')
 
 // ── i18n：中英两份都要有 ───────────────────────────────────────────────
 for (const key of ['p3.loginRequired', 'p3.loginRequiredHint', 'p3.failureHint']) {

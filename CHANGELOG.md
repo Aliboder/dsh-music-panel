@@ -4,7 +4,7 @@
 
 ### 修复内容
 
-- 修复在线歌曲在 Windows SMTC / 系统媒体弹窗不显示封面：Media Session 原来只在 `item.hasCover` 为真时提供 artwork，而在线歌曲刻意是 `hasCover:false`、封面走 `trackCoverSrc()`；现在统一走在线感知的封面解析并转成绝对 URL。
+- 修复在线歌曲在 Windows SMTC / 系统媒体弹窗不显示封面：Media Session 原来只在 `item.hasCover` 为真时提供 artwork，而在线歌曲刻意是 `hasCover:false`；现在统一走 `trackCoverSrc()`，并在起播后把代理封面抓成 blob、缩到最长边 512、转成 JPEG data URL 再交给 SMTC（Electron 44 的 SMTC 取不到代理 URL，data URL 可以），同时缓存并只在切歌时重建 metadata。
 - 修复在线歌单偶发永久停在灰色骨架：详情页的加载 effect 可能早于路由 provider 同步，用旧平台请求后又被成功/失败守卫静默丢弃；现在请求前采纳路由 provider，provider 变化会重新打开，loading 状态也保留页头。
 - 修复 QQ 在线歌词大面积缺失：QQ 解密结果带 XML `LyricContent` 外壳，之前整段交给 QRC 解析器得到 0 行；现在先剥 XML，必要时回退到同一接口的 `crypt=2&qrc=0` 明文 LRC。首次歌词记录也会保留 `lyric/autoMatched`，缓存命中不再要求旧的 `record.lyric` 标记。
 - 修复从其他页签切换到「播放列表」时的掉帧：127 首队列原来会一次性挂载全部封面、行和 381 个操作按钮，现在改为窗口化渲染，只保留视口附近的行，滚动时按需替换；定位箭头也改为按索引计算方向，不再依赖未挂载的当前行。
