@@ -1,0 +1,234 @@
+/**
+ * 设置页「媒体库」页签：音乐目录、扫描状态、缓存与重置入口。
+ *
+ * 从 settings/tabs.js 提出（批次 5）。它读写目录草稿、缓存统计与「清空数据」的
+ * 分阶段动作，并复用 cache-tab 提供的两个 localStorage 助手。
+ */
+
+/**
+ * @param {{prefs: object, patchPrefs: Function, library: object, cache: object, setCache: Function,
+ *   data: object, setData: Function, setResetStage: Function, storageTick: number, setStorageTick: Function,
+ *   rootDraft: string, setRootDraft: Function, busy: boolean, setBusy: Function,
+ *   backupDialog: object, loadConfig: Function, storageBytes: Function, clearStorageKeys: Function}} deps
+ */
+function createLibraryTab(deps) {
+  var prefs = deps.prefs
+  var patchPrefs = deps.patchPrefs
+  var library = deps.library
+  var cache = deps.cache
+  var setCache = deps.setCache
+  var data = deps.data
+  var setData = deps.setData
+  var setResetStage = deps.setResetStage
+  var storageTick = deps.storageTick
+  var setStorageTick = deps.setStorageTick
+  var rootDraft = deps.rootDraft
+  var setRootDraft = deps.setRootDraft
+  var busy = deps.busy
+  var setBusy = deps.setBusy
+  var backupDialog = deps.backupDialog
+  var loadConfig = deps.loadConfig
+  var storageBytes = deps.storageBytes
+  var clearStorageKeys = deps.clearStorageKeys
+
+  function libraryTab() {
+    var config = library.config || { roots: [], hiddenRoots: [], depth: 4 }
+    var roots = Array.isArray(config.roots) ? config.roots : []
+    var hiddenRoots = Array.isArray(config.hiddenRoots) ? config.hiddenRoots : []
+    var scanning = library.phase === 'loading'
+    function setRootVisible(root, visible) {
+      var next = hiddenRoots.slice()
+      var at = next.indexOf(root)
+      if (visible && at >= 0) next.splice(at, 1)
+      if (!visible && at < 0) next.push(root)
+      void saveConfig({ hiddenRoots: next })
+    }
+    function removeRoot(root) {
+      pushLayer('confirm', {
+        title: t('page.delete'),
+        text: t('settings.removeConfirm'),
+        onConfirm: function () {
+          var next = roots.filter(function (item) {
+            return item !== root
+          })
+          void saveConfig({ roots: next })
+        },
+      })
+    }
+    function rescan() {
+      if (scanning) return
+      void loadLibrary(true)
+      showToast(t('page.scanning'))
+    }
+    var folderRows =
+      roots.length === 0
+        ? [h('div', { key: 'empty', className: 'mp-set-empty-card' }, t('v2.noTracksHint'))]
+        : roots.map(function (root) {
+            var hidden = hiddenRoots.indexOf(root) >= 0
+            return h(
+              'div',
+              { key: root, className: cx('mp-root-row', hidden && 'is-hidden') },
+              h('span', { className: 'mp-root-icon' }, icon('folder', 16)),
+              h(
+                'div',
+                { className: 'mp-root-main' },
+                h('div', { className: 'mp-root-path', title: root }, root),
+                h('div', { className: 'mp-root-state' }, hidden ? t('v2.folderHidden') : t('v2.folderVisible')),
+              ),
+              h(
+                'div',
+                { className: 'mp-root-actions' },
+                h(Switch, {
+                  value: !hidden,
+                  label: hidden ? t('v2.folderHidden') : t('v2.folderVisible'),
+                  onChange: function (visible) {
+                    setRootVisible(root, visible)
+                  },
+                }),
+                h(IconButton, {
+                  icon: 'trash',
+                  size: 15,
+                  title: t('page.delete'),
+                  onClick: function () {
+                    removeRoot(root)
+                  },
+                }),
+              ),
+            )
+          })
+    return [
+      settingsPageHead(
+        'v2.library',
+        t('settings.scannedTracks', { n: (library.tracks || []).length })
+          + ((library.warnings || []).length > 0
+            ? ' · ' + t('settings.scanWarnings', { n: library.warnings.length })
+            : '')
+          + (library.truncated === true ? ' · ' + t('page.truncated') : ''),
+      ),
+      h(
+        'section',
+        { key: 'folders', className: 'mp-set-card' },
+        h(
+          'div',
+          { className: 'mp-set-card-head' },
+          h('div', { className: 'mp-set-card-title' }, icon('folder', 13), t('settings.foldersTitle')),
+          h(Button, {
+            variant: 'ghost',
+            icon: 'refresh',
+            disabled: scanning,
+            onClick: rescan,
+            children: scanning ? t('page.scanning') : t('page.rescan'),
+          }),
+        ),
+        h('div', { className: 'mp-set-card-body' }, folderRows),
+        h(
+          'div',
+          { className: 'mp-root-add' },
+          h(KitInput, {
+            value: rootDraft,
+            placeholder: 'D:\\Music',
+            label: t('settings.addFolder'),
+            onChange: function (value) {
+              setRootDraft(value)
+            },
+            onKeyDown: function (event) {
+              if (event.key === 'Enter') addRoot()
+            },
+          }),
+          h(
+            Button,
+            { variant: 'ghost', icon: 'folder', onClick: function () { pushLayer('folderPicker') } },
+            t('v2.folderBrowse'),
+          ),
+          h(Button, {
+            variant: 'primary',
+            icon: 'plus',
+            disabled: busy || rootDraft.trim() === '',
+            onClick: addRoot,
+            children: t('settings.addFolderAction'),
+          }),
+        ),
+      ),
+      h(
+        'section',
+        { key: 'scan', className: 'mp-set-card' },
+        h(
+          'div',
+          { className: 'mp-set-card-head' },
+          h('div', { className: 'mp-set-card-title' }, icon('settings', 13), t('settings.scanSettings')),
+        ),
+        h(
+          'div',
+          { className: 'mp-set-card-body' },
+          h(
+            SetRow,
+            { key: 'depth', label: t('settings.depth'), desc: t('settings.depthHint') },
+            h(KitSelect, {
+              value: String(config.depth === undefined ? 4 : config.depth),
+              label: t('settings.depth'),
+              options: [0, 1, 2, 3, 4, 5, 6].map(function (n) {
+                return { value: String(n), label: String(n) }
+              }),
+              onChange: function (value) {
+                void saveConfig({ depth: Number(value) })
+              },
+            }),
+          ),
+          h('div', { className: 'mp-set-hint-line' }, t('settings.formatsHint')),
+        ),
+      ),
+      h(
+        'section',
+        { key: 'trash', className: 'mp-set-card' },
+        h(
+          'div',
+          { className: 'mp-set-card-head' },
+          h('div', { className: 'mp-set-card-title' }, icon('trash', 13), t('v2.trash')),
+          h(Button, { variant: 'ghost', icon: 'trash', onClick: function () { pushLayer('trash', {}) } }, t('settings.openTrash')),
+        ),
+        h('div', { className: 'mp-set-card-body' }, h('p', { className: 'mp-set-desc' }, t('v2.trashHint'))),
+      ),
+    ]
+  }
+
+  function addRoot() {
+    var value = rootDraft.trim()
+    if (value === '' || busy) return
+    var config = library.config || { roots: [] }
+    var roots = Array.isArray(config.roots) ? config.roots.slice() : []
+    if (roots.indexOf(value) >= 0) return
+    roots.push(value)
+    setBusy(true)
+    saveConfig({ roots: roots }).then(function (ok) {
+      setBusy(false)
+      if (ok) {
+        setRootDraft('')
+        showToast(t('settings.foldersAdded', { n: roots.length }))
+      }
+    })
+  }
+
+  // 「存储与缓存」页签在 settings/cache-tab.js（327 行，设置里最大的一块）。
+  var cacheModule = createCacheTab({
+    prefs: prefs,
+    patchPrefs: patchPrefs,
+    library: library,
+    cache: cache,
+    setCache: setCache,
+    data: data,
+    setData: setData,
+    storageTick: storageTick,
+    setStorageTick: setStorageTick,
+    setResetStage: setResetStage,
+    loadConfig: deps.loadConfig,
+    busy: busy,
+    setBusy: setBusy,
+    backupDialog: backupDialog,
+  })
+  var cacheTab = cacheModule.tab
+  var storageBytes = cacheModule.storageBytes
+  var clearStorageKeys = cacheModule.clearStorageKeys
+
+
+  return { tab: libraryTab, addRoot: addRoot }
+}
