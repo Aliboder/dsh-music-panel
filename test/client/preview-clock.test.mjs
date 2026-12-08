@@ -24,10 +24,10 @@ test('effectivePlayerDuration follows the clip while previewing', () => {
 
 test('the player reads its duration and clip start from the media', () => {
   const player = playerSrc()
-  assert.match(player, /if \(session\.preview === true\) {\s*var mediaDuration = Number\(audio\.duration\)/)
+  assert.match(player, /if \((?:session\.|sessionApi\.get\(\)\.)preview === true\) {\s*var mediaDuration = Number\((?:deps\.getAudio\(\)\.)?audio\.duration\)/)
   assert.match(player, /buffered\.end\(buffered\.length - 1\)/, 'MSE reports only appended data')
-  assert.match(player, /session\.clipStartMs = Math\.max\(0, Number\(info\.clipStartMs\) \|\| 0\)/)
-  assert.match(player, /preview: session\.preview === true,\s*clipStartMs: Number\(session\.clipStartMs\) \|\| 0,/)
+  assert.match(player, /(?:session\.|sessionApi\.get\(\)\.)clipStartMs = Math\.max\(0, Number\(info\.clipStartMs\) \|\| 0\)/)
+  assert.match(player, /preview: (?:session\.|sessionApi\.get\(\)\.)preview === true,\s*clipStartMs: Number\((?:session\.|sessionApi\.get\(\)\.)clipStartMs\) \|\| 0,/)
   // A preview has its own short timeline: never resume at a whole-song position.
   assert.match(player, /function isPreviewSession\(\)/)
   assert.match(player, /if \(isPreviewSession\(\)\) {\s*pendingResumeSeconds = null/)

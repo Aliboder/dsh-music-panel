@@ -109,6 +109,7 @@
     "src/client/services/player/api.js",
     "src/client/services/player/media-session.js",
     "src/client/services/player/wakelock.js",
+    "src/client/services/player/session.js",
     "src/client/services/player/core.js",
     "src/client/services/player/control-drainer.js",
     "src/client/services/player/duration.js",
