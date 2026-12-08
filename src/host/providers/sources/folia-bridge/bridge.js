@@ -12,6 +12,8 @@ import { MusicError } from '../../../services/core/errors.js'
 import { albumCardOf, artistCardOf, exploreItemsPageOf, explorePageOf, playlistCardOf, playlistRowOf, searchPageOf, songOf, songsOf, songsPageOf } from './dto.js'
 import { foliaError, hasMethod } from './errors.js'
 import { declaredCapabilities } from './capabilities.js'
+import { applyPlaybackFamily } from './families/playback.js'
+import { applySearchFamily } from './families/search.js'
 import { PAGE_SIZE } from './state.js'
 import { createBridgeState } from './state.js'
 import { resolveSourceLyrics } from '../../../services/lyrics/folia-lyrics-source.js'
@@ -94,94 +96,7 @@ export function createFoliaSource(options) {
   }
 
   // ── 搜索与目录 ─────────────────────────────────────────────────────────
-  if (declared.search) {
-    source.search = async (query) => {
-      const text = String(query ?? '').trim()
-      if (text === '') return []
-      try {
-        const page = await search.searchSongs(text, PAGE_SIZE, 0)
-        return songsOf(page?.items, sourceId, texts)
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-    source.searchPage = async (query, ctx, page = 1) => {
-      const text = String(query ?? '').trim()
-      const pageNumber = Math.max(1, Number(page) || 1)
-      if (text === '') return { results: [], total: 0, page: pageNumber, hasMore: false }
-      try {
-        const answered = await search.searchSongs(text, PAGE_SIZE, (pageNumber - 1) * PAGE_SIZE)
-        return searchPageOf(answered, pageNumber, sourceId, texts)
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (declared.searchAlbums) {
-    source.searchAlbums = async (query, ctx, page = 1) => {
-      const pageNumber = Math.max(1, Number(page) || 1)
-      try {
-        const answered = await search.searchAlbums(String(query ?? ''), PAGE_SIZE, (pageNumber - 1) * PAGE_SIZE)
-        return { items: (answered?.items ?? []).map((item) => albumCardOf(item, sourceId, texts)), total: Number(answered?.total) || 0, page: pageNumber }
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (declared.searchPlaylists) {
-    source.searchPlaylists = async (query, ctx, page = 1) => {
-      const pageNumber = Math.max(1, Number(page) || 1)
-      try {
-        const answered = await search.searchPlaylists(String(query ?? ''), PAGE_SIZE, (pageNumber - 1) * PAGE_SIZE)
-        return { items: (answered?.items ?? []).map((item) => playlistCardOf(item, sourceId, texts)), total: Number(answered?.total) || 0, page: pageNumber }
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  source.songs = () => []
-  source.nativeSongs = () => ({ songs: [], total: 0, offset: 0 })
-  source.artists = () => []
-  source.albums = () => []
-
-  if (hasMethod(catalog, 'getArtistSongs')) {
-    source.artistSongs = async (artist, ctx = {}) => {
-      try {
-        // 歌手的全部歌曲一次读齐，按路由的页形状交出去（{songs,total,hasMore,nextOffset}）：
-        // 上游给的是 FoliumSourceSong，必须先过 DTO，否则客户端拿到的是上游字段名。
-        const answered = await allPages((limit, offset) => catalog.getArtistSongs(ctx.artistId || String(artist ?? ''), limit, offset))
-        const songs = songsOf(answered.items, sourceId, texts)
-        return {
-          songs,
-          total: Number(answered.total) || songs.length,
-          hasMore: false,
-          nextOffset: songs.length,
-        }
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(catalog, 'getArtistAlbums')) {
-    source.artistAlbums = async (id) => {
-      try {
-        const [artist, albums] = await Promise.all([
-          hasMethod(catalog, 'getArtistDetail') ? catalog.getArtistDetail(String(id)) : null,
-          allPages((limit, offset) => catalog.getArtistAlbums(String(id), limit, offset)),
-        ])
-        return {
-          artist: artist ? artistCardOf(artist, sourceId, texts) : { id: String(id), name: '', source: sourceId, type: 'artist', cover: '' },
-          albums: (albums.items ?? []).map((item) => albumCardOf(item, sourceId, texts)),
-        }
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(catalog, 'getAlbumTracks')) {
-    source.albumSongs = async (id, ctx, hint = {}) => {
-      try {
-        const album = hasMethod(catalog, 'getAlbumDetail') ? rememberCollection(await catalog.getAlbumDetail(String(id))) : null
-        const answered = await allPages((limit, offset) => catalog.getAlbumTracks(String(id), limit, offset, album ?? undefined))
-        return {
-          id: String(id),
-          name: album?.name ? texts.resolveText(album.name) : String(hint.name ?? ''),
-          cover: String(album?.coverUrl ?? ''),
-          artist: Array.isArray(album?.artists) ? album.artists.map((entry) => entry.name).join(' / ') : String(hint.artist ?? ''),
-          songs: songsOf(answered.items, sourceId, texts),
-        }
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-
+  applySearchFamily(source, { declared, search, catalog, sourceId, texts, PAGE_SIZE, allPages, rememberCollection })
   // ── 歌单与喜欢 ─────────────────────────────────────────────────────────
   if (declared.userPlaylists) {
     source.myPlaylists = async () => {
@@ -515,56 +430,7 @@ export function createFoliaSource(options) {
   }
 
   // ── 播放与歌词 ─────────────────────────────────────────────────────────
-  if (declared.playback) {
-    source.stream = async (id, ctx, quality = 'high') => {
-      try {
-        const answered = await playback.getAudioSource(fullSongOf({ id }), quality)
-        if (!answered || typeof answered.url !== 'string' || answered.url === '') {
-          return { url: '', quality: '', replayGain: null }
-        }
-        return {
-          url: answered.url,
-          quality: answered.quality ?? quality,
-          replayGain: answered.replayGain ?? null,
-          ...(answered.preview === true ? { preview: true } : {}),
-          // Folia 宿主记下试听片段在整首歌里的起点（omni.ts 的 audioSourceLevels），客户端据此
-          // 把歌词时钟加上这个偏移；音源没说就是 0。
-          ...(answered.preview === true && Number.isFinite(answered.clipStartMs) && answered.clipStartMs > 0
-            ? { clipStartMs: answered.clipStartMs }
-            : {}),
-        }
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (declared.lyrics) {
-    // 上游 lyrics@1 交回的是 { main: { format, text }, wordByWord: { format, text } }（原始文本 + 格式）。
-    // 解析走移植的 Folia 宿主步骤（mods/folium/lyricsSource.ts），这里只换成插件源对象的形状。
-    source.lyric = async (id) => {
-      try {
-        const answered = await lyrics.getLyrics(fullSongOf({ id }))
-        const resolved = await resolveSourceLyrics(answered, sourceId)
-        return {
-          lrc: resolved.lrc,
-          lines: resolved.lines,
-          wordLevel: resolved.wordLevel,
-          ...(resolved.pureMusic === true ? { pureMusic: true } : {}),
-          raw: { ...(resolved.raw || {}) },
-          translation: resolved.translation || '',
-          romaji: resolved.romaji || '',
-        }
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(lyrics, 'getChorusRanges')) {
-    source.chorus = async (id) => {
-      try { return await lyrics.getChorusRanges(String(id)) } catch { return null }
-    }
-  }
-  if (hasMethod(lyrics, 'getAlternateArtistName')) {
-    source.alternateArtistName = async (ctx, song) => {
-      try { return String((await lyrics.getAlternateArtistName(fullSongOf(song))) ?? '') } catch { return '' }
-    }
-  }
+  applyPlaybackFamily(source, { declared, playback, lyrics, sourceId, fullSongOf })
 
   // ── 登录与账号 ─────────────────────────────────────────────────────────
   if (hasMethod(auth, 'getLoginStatus')) {
