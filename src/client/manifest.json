@@ -85,6 +85,8 @@
     "src/client/render/styles/folia-backdrop.js",
     "src/client/styles/look.js",
     "src/client/stores/prefs/defaults.js",
+    "src/client/stores/prefs/migrations.js",
+    "src/client/stores/prefs/tuning-normalize.js",
     "src/client/stores/prefs/io.js",
     "src/client/stores/prefs/store.js",
     "src/client/services/automix/profile.bundle.js",

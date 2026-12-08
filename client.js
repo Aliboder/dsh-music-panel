@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "fb672fbb25e8"
+    var CLIENT_BUILD = "912fd25a42bc"
 
     // ── src/client/app/runtime.js
     /**
@@ -22322,42 +22322,17 @@ window.__ModuleLoader__.load({
       onboardingDone: true,
     }
 
-    // ── src/client/stores/prefs/io.js
+    // ── src/client/stores/prefs/migrations.js
     /**
-     * 偏好读写：localStorage 迁移、清洗、键清单与保存。
+     * 偏好的读取迁移：旧版本存下的键在新版本里怎么解释。
+     *
+     * 从 stores/prefs/io.js 拆出（批次 2）。这些分支只在旧档上生效，改版本时会一直
+     * 长，但和「读、清洗、写回」的日常路径无关，分开之后 io 只留主干。
+     *
+     * @returns {boolean} 是否发生过丢弃/改写（用作「要不要把清洗后的值写回」的依据）
      */
-
-    function readPrefs() {
-      var merged = {}
-      Object.keys(PREF_DEFAULTS).forEach(function (key) {
-        merged[key] = PREF_DEFAULTS[key]
-      })
-      var raw = null
-      try {
-        raw = window.localStorage.getItem(PREFS_KEY)
-      } catch (error) {
-        raw = null
-      }
-      // One-time migration from the 0.11 key so nobody loses their settings.
-      if (raw === null) {
-        try {
-          raw = window.localStorage.getItem(LEGACY_PREFS_KEY)
-          if (raw !== null) window.localStorage.setItem(PREFS_KEY, raw)
-        } catch (error) {
-          raw = null
-        }
-      }
-      if (raw === null) return merged
-      var parsed = null
-      try {
-        parsed = JSON.parse(raw)
-        if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return merged
-        Object.keys(parsed).forEach(function (key) {
-          if (parsed[key] !== undefined && parsed[key] !== null) merged[key] = parsed[key]
-        })
-      } catch (error) {
-        // Corrupt value: defaults stand.
-      }
+    function migratePrefs(merged, parsed) {
+      var dropped = false
       // 播放模式从旧的 loop/order 迁移（旧版没有 playMode）。随机模式后来才有的字段：
       // 旧档 order=random 视为随机，loop=one 视为单曲，其余为顺序。
       if (parsed !== null && parsed.playMode === undefined) {
@@ -22433,13 +22408,25 @@ window.__ModuleLoader__.load({
       // translation size is gone too — one text-size control, translation at Folia's 90%.
       // Drop them once instead of leaving stored values that look like they still do something.
       var deadLyricKeys = ['lyricSize', 'lyricGap', 'lyricBlur', 'lyricAlign', 'npLayoutV2', 'lyricAutoWordSegmentation', 'translationScale', 'lyricsFontScale']
-      var dropped = false
       deadLyricKeys.forEach(function (key) {
         if (Object.prototype.hasOwnProperty.call(merged, key)) {
           delete merged[key]
           dropped = true
         }
       })
+      return dropped
+    }
+
+    // ── src/client/stores/prefs/tuning-normalize.js
+    /**
+     * Folia 各歌词样式的 tuning 归一化：把存下来的值清洗回该样式的合法范围。
+     *
+     * 从 stores/prefs/io.js 拆出（批次 2）。15 组样式的范围/枚举各不相同，全部照上游
+     * resolve() 的默认值来，属于「随上游变」的数据型代码；和读写偏好不是一条演进轴。
+     *
+     * @param {Record<string, unknown>} merged 已经合并过默认值的偏好对象（原地改写）
+     */
+    function normalizeTuningPrefs(merged) {
       // Folia monet tuning: visibility, portrait and audio options.
       var monetDefaults = PREF_DEFAULTS.monetTuning
       var storedMonet = merged.monetTuning && typeof merged.monetTuning === 'object' ? merged.monetTuning : {}
@@ -22830,6 +22817,48 @@ window.__ModuleLoader__.load({
           antialias: antialias === 'on' || antialias === 'off' ? antialias : 'global',
         }
       })
+    }
+
+    // ── src/client/stores/prefs/io.js
+    /**
+     * 偏好读写：localStorage 迁移、清洗、键清单与保存。
+     */
+
+    function readPrefs() {
+      var merged = {}
+      Object.keys(PREF_DEFAULTS).forEach(function (key) {
+        merged[key] = PREF_DEFAULTS[key]
+      })
+      var raw = null
+      try {
+        raw = window.localStorage.getItem(PREFS_KEY)
+      } catch (error) {
+        raw = null
+      }
+      // One-time migration from the 0.11 key so nobody loses their settings.
+      if (raw === null) {
+        try {
+          raw = window.localStorage.getItem(LEGACY_PREFS_KEY)
+          if (raw !== null) window.localStorage.setItem(PREFS_KEY, raw)
+        } catch (error) {
+          raw = null
+        }
+      }
+      if (raw === null) return merged
+      var parsed = null
+      try {
+        parsed = JSON.parse(raw)
+        if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return merged
+        Object.keys(parsed).forEach(function (key) {
+          if (parsed[key] !== undefined && parsed[key] !== null) merged[key] = parsed[key]
+        })
+      } catch (error) {
+        // Corrupt value: defaults stand.
+      }
+      // 迁移与样式归一化各自成文件：这里只留「读 → 合并 → 清洗 → 必要时写回」。
+      var dropped = false
+      if (migratePrefs(merged, parsed)) dropped = true
+      normalizeTuningPrefs(merged)
       var subtitleFontScale = Number(merged.subtitleFontScale)
       if (!isFinite(subtitleFontScale) || subtitleFontScale < 0.85 || subtitleFontScale > 1.4) {
         merged.subtitleFontScale = PREF_DEFAULTS.subtitleFontScale
