@@ -10,6 +10,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { p3NavSrc } from './helpers/p3-src.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
 import { composerSrc } from './helpers/ui-src.mjs'
@@ -30,7 +31,7 @@ test('clear-all data flow keeps the confirm token and two-step UI', () => {
 })
 
 test('clear-all data flow covers the panel-v3 navigation key', () => {
-  const route = readFileSync(join(root, 'src/client/panel-v3/p3-nav.js'), 'utf8')
+  const route = p3NavSrc()
   assert.match(route, /music\.ui\.v4/, 'the new route key lives under the cleared music. prefix')
   assert.match(route, /music\.ui\.v3/, 'the v3 route key is still read for migration')
   assert.match(route, /music\.ui\.v2/, 'the old route key is still read for migration')

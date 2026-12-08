@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { p3NavSrc } from './helpers/p3-src.mjs'
 import { p3PagesSrc } from './helpers/p3-src.mjs'
 import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
@@ -346,7 +347,7 @@ assert.equal(nodesWithClass(fullyLoadedArtist, 'mpv3-row').length, 10, 'the hot 
 assert.match(p3Pages, /openArtistSongsList\(/, 'the full list is the artist_songs layer')
 assert.match(p3Pages, /type: 'artistSongs'/, 'the layer is a pushed collection, like Folia\'s artist_songs')
 assert.match(p3Pages, /props\.online\.artistAllHasMore === true/, 'the layer pages through P3List')
-const p3Nav = readFileSync(new URL('../../src/client/panel-v3/p3-nav.js', import.meta.url), 'utf8')
+const p3Nav = p3NavSrc()
 assert.match(p3Nav, /'artistSongs', 'daily', 'searchAlbums'\]/, 'the layer survives a restart like the other collections (daily = 每日推荐, searchAlbums = 专辑查看全部)')
 assert.match(p3Pages, /openArtistSongsLayerByArtistId/, 'a layer restored without its descriptor can still load by artist id')
 assert.doesNotMatch(p3Pages, /items\.slice\(0, 10\)/, 'the artist page no longer hard-cuts the loaded list at ten')

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "8d426fb38aa9"
+    var CLIENT_BUILD = "a6f9d5474547"
 
     // ── src/client/app/runtime.js
     /**
@@ -48460,7 +48460,10 @@ window.__ModuleLoader__.load({
       )
     }
 
-    // ── src/client/panel-v3/p3-nav.js
+    // ── src/client/panel-v3/nav/stores.js
+    /**
+     * 导航 stores：页签/搜索/集合/定位与持久化 key。
+     */
     /**
      * panel-v3 navigation: Folia-style browse / search / collection layers.
      *
@@ -48523,6 +48526,11 @@ window.__ModuleLoader__.load({
       p3LocateStore.set({ token: Number(token), path: '', playlist: null, target: null })
     }
 
+    // ── src/client/panel-v3/nav/page-cache.js
+    /**
+     * 页面数据缓存与刷新广播。
+     */
+
 
     // 页面数据缓存（探索/推荐）：切到会话窗口再回来时组件会重新挂载，
     // 有缓存就直接显示上次的内容；只有用户点「刷新」才重新请求——推荐内容是随机的，
@@ -48564,6 +48572,11 @@ window.__ModuleLoader__.load({
       p3PageCacheDelete('userAlbums', source)
       p3PageRefreshStore.set({ version: p3PageRefreshStore.get().version + 1 })
     }
+
+    // ── src/client/panel-v3/nav/route.js
+    /**
+     * 路由投影：默认页签、集合 key、路由同步。
+     */
 
     var p3RouteStore = createStore({
       source: 'local',
@@ -48635,6 +48648,11 @@ window.__ModuleLoader__.load({
       p3RouteStore.set(p3ProjectedRoute())
       p3SyncCollectionPayload()
     }
+
+    // ── src/client/panel-v3/nav/storage.js
+    /**
+     * 导航持久化：滚动位置、序列化、保存/恢复与旧版迁移。
+     */
 
     function p3NavScrollTop() {
       var el = document.querySelector('.mpv3-scroll')
@@ -48858,6 +48876,11 @@ window.__ModuleLoader__.load({
       }
       return { type: 'playlist', source: source === 'local' ? 'local' : 'online', provider: source === 'local' ? '' : source, id: param, param: param, name: '' }
     }
+
+    // ── src/client/panel-v3/nav/actions.js
+    /**
+     * 导航动作：初始化、搜索、浏览筛选与集合前进/后退。
+     */
 
     function p3InitNav() {
       var nav = p3ReadStoredNav()

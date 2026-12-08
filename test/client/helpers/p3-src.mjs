@@ -22,6 +22,10 @@ export function p3ShellSrc() {
   return joinFiles('src/client/panel-v3/shell', ['shared.js', 'top-bar.js', 'view-bar.js', 'content.js', 'player-bar.js', 'queue.js', 'shell.js'])
 }
 
+export function p3NavSrc() {
+  return joinFiles('src/client/panel-v3/nav', ['stores.js', 'page-cache.js', 'route.js', 'storage.js', 'actions.js'])
+}
+
 export function p3PagesSrc() {
   return joinFiles('src/client/panel-v3/pages', ['common.js', 'local.js', 'library.js', 'online.js', 'online-detail.js', 'search.js', 'index.js'])
 }
