@@ -238,6 +238,54 @@ function cdnFailureMessage(status) {
   return '音乐平台 CDN 返回 HTTP ' + code
 }
 
+/**
+ * 一次取流失败该说给用户听的话。
+ *
+ * 平台自己的拒流（登录态失效、只有会员能放、地区不可用）到这一层只剩上游的一句错误码原文，
+ * 例如 QQ 的 `QQMusicApi login required`：用户既看不出是哪个平台，也不知道该做什么，而客户端
+ * 会把 `error.message` 原样弹进 toast。`/online/stream-info` 已经把这些失败按 Folia 的 failure
+ * case 分好类，这条路径用同一套分类换成能照做的句子；分类不出的仍保留上游原文，免得只剩一句
+ * 「在线播放失败」把真正的原因盖掉。
+ */
+function onlineFailureMessage(caseId, error) {
+  switch (caseId) {
+    case 'sign-in-needed':
+      return '音乐平台的登录态已失效，请在 设置 → 在线 重新扫码登录'
+    case 'account-refused':
+      return '平台拒绝了这个账号的取流请求'
+    case 'subscription-required':
+      return '该曲目需要会员（VIP）'
+    case 'purchase-required':
+      return '该曲目需要购买'
+    case 'entitlement-required':
+      return '当前账号没有这首曲目的播放权限'
+    case 'preview-only':
+      return '当前账号只能试听这首曲目'
+    case 'region-restricted':
+      return '该曲目在当前地区不可播放'
+    case 'not-configured':
+      return '在线音乐平台还没有配置'
+    case 'taken-down':
+      return '该曲目已下架或不可用'
+    case 'no-audio':
+      return '平台没有返回可播放的音频'
+    case 'audio-unplayable':
+      return '该曲目的音频无法播放'
+    case 'not-public':
+      return '该曲目不可公开播放'
+    case 'retry-later':
+      return '平台暂时受限，请稍后再试'
+    case 'unreachable':
+      return '连接音乐平台失败，请检查网络后重试'
+    case 'local-service-stopped':
+      return '本地音乐服务未运行，请重启应用'
+    default: {
+      const raw = error instanceof Error ? error.message.trim() : ''
+      return raw === '' ? '在线播放失败' : raw
+    }
+  }
+}
+
 /** Client tracks carry onlineId; accept both wire shapes. */
 export function onlineSongId(song) {
   if (song === null || typeof song !== 'object') return ''
@@ -1006,12 +1054,11 @@ export function createOnlineRoutes(deps) {
             if (!res.writableEnded) res.end()
             return
           }
-          return fail(
-            res,
-            502,
-            'STREAM_FAILED',
-            error instanceof Error ? error.message : '在线播放失败',
-          )
+          // 平台自己的拒流（登录态失效、只有会员能放）走到这里时，上游只留一句错误码原文。
+          // `/online/stream-info` 已经把同一件事按 Folia 的 failure case 分好类，这条路径用
+          // 同一套分类换成可照做的句子：客户端把 `error.message` 原样弹给用户，原文等于没说清。
+          const failure = onlineFailureOf(provider, error)
+          return fail(res, 502, 'STREAM_FAILED', onlineFailureMessage(failure.case, error))
         }
       }
 
