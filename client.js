@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "edd362b11512"
+    var CLIENT_BUILD = "b6a8852dbbd6"
 
     // ── src/client/app/runtime.js
     /**
@@ -15129,7 +15129,7 @@ window.__ModuleLoader__.load({
         writeLyricOffset: () => writeLyricOffset
       });
 
-      // src/client/utils/lyrics/renderHints.ts
+      // src/client/utils/lyrics/render/renderHints.ts
       var MICRO_LINE_DURATION_THRESHOLD = 0.1;
       var SHORT_LINE_DURATION_THRESHOLD = 0.18;
       var MICRO_LINE_RENDER_FLOOR = 0.067;
@@ -15256,7 +15256,7 @@ window.__ModuleLoader__.load({
         return migrateLyricDataRenderHints(lyrics).value;
       };
 
-      // src/client/utils/lyrics/graphemeTiming.ts
+      // src/client/utils/lyrics/layout/graphemeTiming.ts
       var graphemeSegmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
       var splitLyricGraphemes = (text) => {
         if (!text) {
@@ -15268,7 +15268,7 @@ window.__ModuleLoader__.load({
         return Array.from(text);
       };
 
-      // src/client/utils/lyrics/estimatedLineTiming.ts
+      // src/client/utils/lyrics/layout/estimatedLineTiming.ts
       var buildTimedWords = (text, startTime, endTime) => {
         const duration = Math.max(endTime - startTime, 0.1);
         const rawTokens = text.split(/\s+/).filter((token) => token);
@@ -16288,7 +16288,7 @@ window.__ModuleLoader__.load({
       // src/client/utils/lyrics/parsers/vtt-ttml.ts
       var import_xmldom = __toESM(require_lib(), 1);
 
-      // src/client/utils/lyrics/ttmlConversion.ts
+      // src/client/utils/lyrics/parse/ttmlConversion.ts
       var NON_WESTERN_TEXT_REGEX = /[\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/u;
       var WESTERN_JOINABLE_TEXT_REGEX = /[\p{Script=Latin}\p{N}'’`-]/u;
       var seconds = (milliseconds) => Math.max((milliseconds ?? 0) / 1e3, 0);
@@ -16697,7 +16697,7 @@ window.__ModuleLoader__.load({
         };
       };
 
-      // src/client/utils/lyrics/parserCore.ts
+      // src/client/utils/lyrics/parse/parserCore.ts
       var GLOBAL_LRC_TIME_REGEX = /\[(\d{2,3}):(\d{2})[.:](\d{2,3})\]/g;
       var GLOBAL_ANGLE_TIME_REGEX = /<(\d{2,3}):(\d{2})[.:](\d{2,3})>/g;
       var LRC_LINE_TIME_REGEX = /^\[(\d{2,3}):(\d{2})[.:](\d{2,3})\]/;
@@ -16953,7 +16953,7 @@ window.__ModuleLoader__.load({
         }
       };
 
-      // src/client/utils/lyrics/filtering.ts
+      // src/client/utils/lyrics/render/filtering.ts
       var normalizeFilterPattern = (pattern) => pattern?.trim() || "";
       var compileLyricFilterPattern = (pattern) => {
         const normalized = normalizeFilterPattern(pattern);
@@ -17044,7 +17044,7 @@ window.__ModuleLoader__.load({
         });
       };
 
-      // src/client/utils/lyrics/formatDetection.ts
+      // src/client/utils/lyrics/parse/formatDetection.ts
       var VTT_TIMING_LINE_REGEX = /(?:^|\n)\s*(?:\d{2}:)?\d{2}:\d{2}\.\d{3}\s*-->\s*(?:\d{2}:)?\d{2}:\d{2}\.\d{3}/m;
       var ENHANCED_LRC_ANGLE_REGEX = /<\d{2}:\d{2}[.:]\d{2,3}>/;
       var ENHANCED_LRC_INLINE_BRACKET_REGEX = /(?:^|\n)\s*\[\d{2}:\d{2}[.:]\d{2,3}\][^\[\]\n]+(?:\[\d{2}:\d{2}[.:]\d{2,3}\][^\[\]\n]*)+/m;
@@ -17067,7 +17067,7 @@ window.__ModuleLoader__.load({
         return format === "ttml" ? "lrc" : format;
       }
 
-      // src/client/utils/lyrics/timelineSplitter.ts
+      // src/client/utils/lyrics/layout/timelineSplitter.ts
       var hasCjkScript = (text) => /[\u3400-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/u.test(text);
       var isRomanizationCandidate = (text) => {
         const lyricText = text.replace(/\[[^\]]*\]|<[^>]*>/gu, "");
@@ -17159,7 +17159,7 @@ window.__ModuleLoader__.load({
         }
       }
 
-      // src/client/utils/lyrics/lrcTimestamp.ts
+      // src/client/utils/lyrics/parse/lrcTimestamp.ts
       var formatLrcTimestamp = (timestampMs) => {
         const totalMs = Math.max(0, Math.floor(timestampMs));
         const minutes = Math.floor(totalMs / 6e4);
@@ -17168,7 +17168,7 @@ window.__ModuleLoader__.load({
         return `[${String(minutes).padStart(2, "0")}:${String(seconds2).padStart(2, "0")}.${String(centiseconds).padStart(2, "0")}]`;
       };
 
-      // src/client/utils/lyrics/embeddedLrcNormalization.ts
+      // src/client/utils/lyrics/parse/embeddedLrcNormalization.ts
       function isTranslationUsltTag(tag) {
         const language = tag.language?.toLowerCase();
         const descriptor = tag.descriptor?.toLowerCase() || "";
@@ -17234,7 +17234,7 @@ window.__ModuleLoader__.load({
         };
       }
 
-      // src/client/utils/lyrics/awlrcContainer.ts
+      // src/client/utils/lyrics/parse/awlrcContainer.ts
       var AWLRC_CONTAINER_REGEX = /\[awlrc:(.+)\]/;
       var CJK_SCRIPT_REGEX = /[\u3400-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/gu;
       var LATIN_LETTER_REGEX = /[A-Za-z]/g;
@@ -17313,7 +17313,7 @@ window.__ModuleLoader__.load({
         }
       };
 
-      // src/client/utils/lyrics/staffCredits.ts
+      // src/client/utils/lyrics/render/staffCredits.ts
       var STAFF_ROLE_KEYWORDS = [
         "\u4F5C\u8BCD",
         "\u4F5C\u66F2",
@@ -17527,7 +17527,7 @@ window.__ModuleLoader__.load({
         return { staffIndexes, memberIndexes, firstLyricIndex, headerLineCount, absorbedIndexes: [] };
       };
 
-      // src/client/utils/lyrics/pureMusic.ts
+      // src/client/utils/lyrics/render/pureMusic.ts
       var LRC_TAG_PATTERN = /\[[^\]]*]/g;
       var WORD_TIMING_TAG_PATTERN = /<[\d:.,\s]*>|\(\d+,\d+,\d+\)/g;
       var JSON_LINE_PATTERN = /^\s*\{.*}\s*$/;
@@ -17566,7 +17566,7 @@ window.__ModuleLoader__.load({
       };
       var isPureMusicLyricLines = (lines) => Boolean(lines?.length) && isPureMusicLyricText(lines.map((line) => line.fullText).join("\n"));
 
-      // src/client/utils/lyrics/neteaseProcessing.ts
+      // src/client/utils/lyrics/parse/neteaseProcessing.ts
       var extractNeteaseLyricPayload = (source) => {
         const mainLrc = source?.lrc?.lyric || null;
         const yrcLrc = source?.yrc?.lyric || source?.lrc?.yrc?.lyric || null;
@@ -17620,7 +17620,7 @@ window.__ModuleLoader__.load({
         }
       };
 
-      // src/client/utils/lyrics/navidromeStructuredLyrics.ts
+      // src/client/utils/lyrics/parse/navidromeStructuredLyrics.ts
       var pickMainCueLines = (lyrics) => {
         const mainAgentIds = new Set(
           lyrics.agents?.filter((agent) => agent.role === "main").map((agent) => agent.id) ?? []
@@ -17836,7 +17836,7 @@ window.__ModuleLoader__.load({
         }
       };
 
-      // src/client/utils/lyrics/wordSegmentation.ts
+      // src/client/utils/lyrics/layout/wordSegmentation.ts
       var PUNCTUATION_ONLY = /^[\s\p{P}\p{S}]+$/u;
       var isWordLikeText = (text) => !PUNCTUATION_ONLY.test(text);
       var segmentsFromBoundaries = (boundaries) => {
@@ -17880,7 +17880,7 @@ window.__ModuleLoader__.load({
         return segmentTextWords(line.fullText);
       };
 
-      // src/client/utils/lyrics/foliaLyricDocument.ts
+      // src/client/utils/lyrics/parse/foliaLyricDocument.ts
       var FOLIA_LYRIC_DOCUMENT_FORMAT = "folia-lyricdata";
       var FOLIA_LYRIC_DOCUMENT_VERSION = 1;
       var isFiniteNumber = (value) => typeof value === "number" && Number.isFinite(value);
@@ -17994,7 +17994,7 @@ window.__ModuleLoader__.load({
         }
       };
 
-      // src/client/utils/lyrics/LyricParserFactory.ts
+      // src/client/utils/lyrics/parse/LyricParserFactory.ts
       var LyricParserFactory = class {
         static async parse(source, options = {}) {
           const resolvedOptions = resolveLyricProcessingOptions(options);
@@ -18023,7 +18023,7 @@ window.__ModuleLoader__.load({
         }
       };
 
-      // src/client/utils/lyrics/enhancedLrcSerializer.ts
+      // src/client/utils/lyrics/parse/enhancedLrcSerializer.ts
       var MAX_TIMESTAMP_MS = (99 * 60 + 59) * 1e3 + 999;
       var clampTimestampMs = (seconds2) => Math.min(Math.max(Math.round(seconds2 * 1e3), 0), MAX_TIMESTAMP_MS);
       var splitTimestamp = (seconds2) => {
@@ -18124,7 +18124,7 @@ window.__ModuleLoader__.load({
     `;
       };
 
-      // src/client/utils/lyrics/staffCreditsAbsorb.ts
+      // src/client/utils/lyrics/render/staffCreditsAbsorb.ts
       var isShortLine = (line, maxDuration) => !isFillerLine(line) && line.endTime - line.startTime < maxDuration;
       var sortAscending = (values) => [...values].sort((a, b) => a - b);
       var collectShortRun = (lines, start, step, memberSet, maxDuration) => {
@@ -18177,7 +18177,7 @@ window.__ModuleLoader__.load({
         };
       };
 
-      // src/client/utils/lyrics/staffCreditsDecision.ts
+      // src/client/utils/lyrics/render/staffCreditsDecision.ts
       var TAIL_MARGIN_SECONDS = 1;
       var needsRetime = (staffLines, windowEnd, minDwell) => {
         for (let index = 0; index < staffLines.length; index += 1) {
@@ -18221,7 +18221,7 @@ window.__ModuleLoader__.load({
         return { ...base, verdict: "hide", windowSeconds };
       };
 
-      // src/client/utils/lyrics/staffCreditsRewrite.ts
+      // src/client/utils/lyrics/render/staffCreditsRewrite.ts
       var retimeSyllables = (syllables, shift) => syllables?.map((syllable) => ({
         ...syllable,
         startTime: shift(syllable.startTime),
@@ -18288,7 +18288,7 @@ window.__ModuleLoader__.load({
         return next;
       };
 
-      // src/client/utils/lyrics/staffCreditsPolicy.ts
+      // src/client/utils/lyrics/render/staffCreditsPolicy.ts
       var DEFAULT_LYRIC_STAFF_POLICY = "smart";
       var DEFAULT_LYRIC_STAFF_MIN_DWELL_SECONDS = 1.5;
       var DEFAULT_LYRIC_STAFF_ABSORB_MODE = "off";
@@ -18387,7 +18387,7 @@ window.__ModuleLoader__.load({
         return chorusLines;
       };
 
-      // src/client/utils/lyrics/chorusEffects.ts
+      // src/client/utils/lyrics/render/chorusEffects.ts
       var CHORUS_EFFECTS = ["bars", "circles", "beams"];
       var applyDetectedChorusEffects = (lyrics, mainLrc, random = Math.random) => {
         const chorusLines = detectChorusLines(mainLrc);
@@ -18530,7 +18530,7 @@ window.__ModuleLoader__.load({
         persist(map);
       };
 
-      // src/client/utils/lyrics/lyricLineRules.ts
+      // src/client/utils/lyrics/render/lyricLineRules.ts
       var LYRIC_LINE_PRESETS = [
         { id: "copyright", words: ["\u7248\u6743\u6240\u6709", "\u672A\u7ECF\u8BB8\u53EF", "\u672A\u7ECF\u6388\u6743", "\u4E0D\u5F97\u7FFB\u5531", "\u7981\u6B62\u7FFB\u5531", "\u4FB5\u6743\u5FC5\u7A76", "all rights reserved", "copyright", "\xA9", "\u2117"] },
         { id: "lyricSource", words: ["\u6B4C\u8BCD\u8D21\u732E\u8005", "\u7FFB\u8BD1\u8D21\u732E\u8005", "\u6B4C\u8BCD\u6765\u6E90", "\u6B4C\u8BCD\u6765\u81EA", "\u6B4C\u8BCD\u63D0\u4F9B", "\u6B4C\u8BCD\u5236\u4F5C", "\u6B4C\u8BCD\u6821\u5BF9", "lrc by"] }
@@ -18674,7 +18674,7 @@ window.__ModuleLoader__.load({
         return slices;
       };
 
-      // src/client/utils/lyrics/lyricSegmentationRecord.ts
+      // src/client/utils/lyrics/layout/lyricSegmentationRecord.ts
       var SEGMENTATION_DELIMITER = "/";
       var getLyricLineSegmentationKey = (line) => `${Math.round(line.startTime * 1e3)}|${line.fullText}`;
       var createLyricSegmentationRecord = (songKey, source, lines) => ({
@@ -20088,7 +20088,7 @@ window.__ModuleLoader__.load({
       })
     }
 
-    // ── src/client/render/styles/folia-audio.js
+    // ── src/client/render/folia/folia-audio.js
     /**
      * Folia's audio bands — the one write path every Folia surface reads.
      *
@@ -20226,7 +20226,7 @@ window.__ModuleLoader__.load({
       return foliaAudioBandsFromWave(wave)
     }
 
-    // ── src/client/render/styles/folia-visual.js
+    // ── src/client/render/folia/folia-visual.js
     /**
      * Folia 视觉包（styles / backgrounds / pendolo）的加载边界。
      *
@@ -20295,7 +20295,7 @@ window.__ModuleLoader__.load({
       return ready
     }
 
-    // ── src/client/render/styles/folia-pendolo.js
+    // ── src/client/render/folia/folia-pendolo.js
     /**
      * 时计（Folia 原版）— the ported Folia `pendolo` renderer.
      *
@@ -20642,7 +20642,7 @@ window.__ModuleLoader__.load({
       render: renderFoliaPendolo,
     })
 
-    // ── src/client/render/styles/folia-local-theme.js
+    // ── src/client/render/folia/folia-local-theme.js
     /**
      * 本地主题生成 — Folia AI 主题的形状，完全在本机算出来。
      *
@@ -21065,7 +21065,7 @@ window.__ModuleLoader__.load({
       mpGenerateLocalThemeForSong(input).then(finish, finish)
     }
 
-    // ── src/client/render/styles/folia-theme.js
+    // ── src/client/render/folia/folia-theme.js
     /**
      * Folia 样式的封面取色与主题缓存。
      */
@@ -21175,7 +21175,7 @@ window.__ModuleLoader__.load({
      * render window still contains `time`; gaps between lines are -1, not the previous line.
      */
 
-    // ── src/client/render/styles/folia-stage.js
+    // ── src/client/render/folia/folia-stage.js
     /**
      * Folia 样式的舞台组件。
      */
@@ -21438,7 +21438,7 @@ window.__ModuleLoader__.load({
       return h(React.Suspense, { fallback: null }, h(React.Fragment, { key: seed }, entry.render(shared)))
     }
 
-    // ── src/client/render/styles/folia-styles.js
+    // ── src/client/render/folia/folia-styles.js
     /**
      * Folia lyric styles (batch 1: DOM / Canvas).
      *
@@ -21650,7 +21650,7 @@ window.__ModuleLoader__.load({
 
     FOLIA_STYLE_META.forEach(registerFoliaStyle)
 
-    // ── src/client/render/styles/folia-backdrop.js
+    // ── src/client/render/folia/folia-backdrop.js
     /**
      * Folia shell backgrounds — the player page backdrop.
      *
@@ -27547,7 +27547,7 @@ window.__ModuleLoader__.load({
       return typeof MPAudio === 'undefined' ? null : MPAudio
     }
 
-    // ── src/client/services/player/folia-graph.js
+    // ── src/client/services/player/host/folia-graph.js
     /**
      * Folia playback graph: one AudioContext, two deck chains, one shared mix.
      *
@@ -27858,7 +27858,7 @@ window.__ModuleLoader__.load({
       return api
     }
 
-    // ── src/client/services/player/folia-transport.js
+    // ── src/client/services/player/host/folia-transport.js
     /**
      * Folia transport: media elements and play/pause/seek, without React.
      *
@@ -28220,7 +28220,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    // ── src/client/services/player/shuffle-round.js
+    // ── src/client/services/player/engine/shuffle-round.js
     /**
      * Folia's 「一轮不重复」 (shuffle in rounds), ported from
      * A_other/upstream/folia-major-main/src/components/app/playback/shuffle/shuffleRound.ts
@@ -28401,7 +28401,7 @@ window.__ModuleLoader__.load({
       return isShuffleRoundQueue(state, keys) ? state : null
     }
 
-    // ── src/client/services/player/replay-gain.js
+    // ── src/client/services/player/rules/replay-gain.js
     /**
      * Folia's ReplayGain arithmetic, ported from
      * A_other/upstream/folia-major-main/src/utils/replayGain.ts.
@@ -28450,7 +28450,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    // ── src/client/services/player/sleep-timer.js
+    // ── src/client/services/player/host/sleep-timer.js
     /**
      * Folia's sleep timer, ported from
      * A_other/upstream/folia-major-main/src/hooks/useSleepTimer.ts + useSleepTimerStore.ts.
@@ -28980,7 +28980,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    // ── src/client/services/player/playback-neighbors.js
+    // ── src/client/services/player/rules/playback-neighbors.js
     /**
      * Folia playbackNeighbors — the pure queue index rules for next/prev.
      *
@@ -29007,7 +29007,7 @@ window.__ModuleLoader__.load({
       return (currentIndex >= 0 && currentIndex < queueLength - 1) || (loopMode === 'all' && queueLength > 1)
     }
 
-    // ── src/client/services/player/hifi.js
+    // ── src/client/services/player/host/hifi.js
     /**
      * Client-side HiFi transport.
      *
@@ -29287,7 +29287,7 @@ window.__ModuleLoader__.load({
       return postJson(API + 'hifi/seek', { positionSec: target }).catch(function () { return null })
     }
 
-    // ── src/client/services/player/queue.js
+    // ── src/client/services/player/engine/queue.js
     /**
      * 播放队列与播放模式：洗牌、循环模式、队列查找与比较。
      */
@@ -29372,7 +29372,7 @@ window.__ModuleLoader__.load({
       return true
     }
 
-    // ── src/client/services/player/api.js
+    // ── src/client/services/player/engine/api.js
     /**
      * 播放器 API 契约：版本 key、必需方法/状态与热替换检查。
      */
@@ -29604,7 +29604,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    // ── src/client/services/player/media-session.js
+    // ── src/client/services/player/host/media-session.js
     /**
      * 媒体会话：Media Session / Windows SMTC 的 metadata、artwork 与位置状态。
      *
@@ -29783,7 +29783,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    // ── src/client/services/player/wakelock.js
+    // ── src/client/services/player/host/wakelock.js
     /**
      * 屏幕唤醒锁：播放时阻止休眠；浏览器只在页面可见时发放锁，可见性变化会重新申请。
      */
@@ -30351,7 +30351,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    // ── src/client/services/player/leader.js
+    // ── src/client/services/player/engine/leader.js
     /**
      * 跨窗口播放领导权：同一浏览器 profile 只让一个标签页出声。
      *
@@ -31026,12 +31026,44 @@ window.__ModuleLoader__.load({
 
     // ── src/client/services/player/core.js
     /**
-     * 播放器内核：createPlayer 的状态机、加载/播放/交叉淡入/音量/媒体会话。
-     */
-    /**
-     * playback engine moved verbatim from 0.11.1. It relies on the helpers in 10-base / 20-api / 30-prefs keeping their names.
+     * 播放器内核（createPlayer）：唯一持有播放状态的地方。
      *
-     * Extracted from client.js at the 0.11.1 baseline (3931c14).
+     * 从 client.js 的 0.11.1 基线（3931c14）原样搬来，依赖 10-base / 20-api / 30-prefs 里的
+     * 助手保持原名。文件从上到下三段：
+     *
+     *   1. 状态与元件：prefs、两个 deck（audio / audioB）、foliaGraph 与 foliaTransport、
+     *      媒体会话、队列与播放状态容器。
+     *   2. 机制：加载与回退链、在线取流（MSE / blob / direct）、交叉淡入、增益、EQ、
+     *      队列运算、播放条自动隐藏。
+     *   3. facade：函数末尾返回的 player 对象，面板与其它片段只通过它说话。
+     *
+     * 已经被抽成独立文件、这里只调用的（批次 2/3 的成果）：
+     *   engine/playback-state      播放状态容器（merge / patch）
+     *   engine/queue-ops           队列纯运算
+     *   engine/output              输出音量与 duck
+     *   engine/eq-control          均衡器支持与曲线
+     *   engine/gain-policy         增益策略（模式 → dB）
+     *   engine/gain-records        每首歌的增益记录表
+     *   engine/gain-ramp           线性增益写入（纯函数）
+     *   engine/online-failure      在线失败分类
+     *   engine/online-source-plan  取流路径选择（MSE / blob / direct）
+     *   engine/mse-format          MSE 类型串与缓冲区间判断
+     *   engine/track-blob          取字节 / 解码 / 量包络
+     *   engine/control-drainer     命令泵
+     *   engine/leader              多实例主从仲裁
+     *   host/folia-graph           音频图边界
+     *   host/folia-transport       传输层（播放/暂停/跳转）
+     *   host/media-session         系统媒体会话
+     *   host/{audio-focus,wakelock,sleep-timer,hifi}  浏览器集成
+     *   rules/{online-fallback,playback-neighbors,replay-gain}  纯规则
+     *   session/{listening-stats,persist}  听歌统计与播放位置持久化
+     *   effects/*                  均衡曲线、响度、交叉淡入策略、音量平衡
+     *
+     * 刻意留在这里的三块（理由见《代码结构整改方案（第二轮）》§5）：
+     *   - deck 事件桥与 attachAudio 的接线：19 个闭包引用，抽出去只多一层间接；
+     *   - MSE 会话：15 个闭包 + 与 core 的双向状态（session.seek / pendingAutoplay）；
+     *   - 加载生命周期：token、自动播放意图、回退链互相改写，拆开会让时序更难读。
+     *   能纯化的规则已经从这三块里挑走了（track-blob、mse-format、online-source-plan）。
      */
 
 
@@ -31627,23 +31659,10 @@ window.__ModuleLoader__.load({
         return output.gainDbToLinear(db)
       }
 
-      /** Push a linear gain into one deck's ReplayGain node (Folia's `rampGain`). */
+      /** 线性增益写入在 engine/gain-ramp.js（纯函数，时间点显式传入）。 */
       function applyTrimGain(node, linear, paused, rampSec) {
-        if (node === null || audioContext === null) return
-        try {
-          var now = audioContext.currentTime
-          var ramp = Number(rampSec)
-          if (typeof node.gain.cancelAndHoldAtTime === 'function') node.gain.cancelAndHoldAtTime(now)
-          else node.gain.cancelScheduledValues(now)
-          if (paused || !isFinite(ramp) || ramp <= 0) {
-            node.gain.setValueAtTime(linear, now)
-            return
-          }
-          node.gain.setValueAtTime(node.gain.value, now)
-          node.gain.linearRampToValueAtTime(linear, now + ramp)
-        } catch (error) {
-          node.gain.value = linear
-        }
+        if (audioContext === null) return
+        applyTrimGainAt(node, linear, paused, rampSec, audioContext.currentTime)
       }
 
       /**
@@ -32220,27 +32239,23 @@ window.__ModuleLoader__.load({
             // A refused answer is the Host speaking about this request, not audio. Read what it
             // said; the catch below reports it instead of handing the answer to the media element.
             if (!response.ok) return onlineStreamFailure(response).then(function (failure) { throw failure })
-            // Chromium's audio SourceBuffer is capped around 12 MiB. A long track appended
-            // without backpressure throws QuotaExceededError after ~1 s; the media element can
-            // stream the same Host URL without that cap, so keep large files out of MSE.
-            if (mpMseStreamTooLarge(response.headers)) {
+            // 走哪条路在 engine/online-source-plan.js：太大 → 直接交给媒体元素；没有
+            // MediaSource / 拿不到字节流 / 编解码不支持 → 整块 blob；其余 → MSE。
+            var mseMime = mseMimeFor(response.headers.get('content-type'))
+            var plan = onlineSourcePlan({
+              tooLarge: mpMseStreamTooLarge(response.headers),
+              supportsMse: true,
+              hasBody: response.body !== null,
+              typeSupported: MediaSourceCtor.isTypeSupported(mseMime),
+            })
+            if (plan !== 'mse') {
               if (response.body !== null) response.body.cancel().catch(function () {})
               // A podcast is tens of megabytes: response.blob() would wait for the entire file.
-              // Let the element read the Host URL progressively instead.
-              startOnlineDirect(item, token, loudness, response.headers)
+              if (plan === 'direct') startOnlineDirect(item, token, loudness, response.headers)
+              else startOnlineBlob(item, token, loudness, response.headers)
               return null
             }
             applyPlatformGain(response.headers)
-            var mime = String(response.headers.get('content-type') || 'audio/mpeg').split(';')[0].trim().toLowerCase()
-            var mseMime = mime === 'audio/mp4' || mime === 'audio/m4a' || mime === 'audio/x-m4a'
-              ? 'audio/mp4; codecs="mp4a.40.2"'
-              : mime
-            if (!MediaSourceCtor.isTypeSupported(mseMime) || response.body === null) {
-              // Unsupported codec: fall back to the direct element rather than buffering the file.
-              if (response.body !== null) response.body.cancel().catch(function () {})
-              startOnlineBlob(item, token, loudness, response.headers)
-              return null
-            }
             prepareOnlineElement()
             var mediaSource = new MediaSourceCtor()
             var objectUrl = URL.createObjectURL(mediaSource)
@@ -32289,11 +32304,7 @@ window.__ModuleLoader__.load({
               else startOnlineBlob(item, token, loudness, response.headers)
             }
             function covers(target) {
-              if (sourceBuffer === null || sourceBuffer.buffered.length === 0) return false
-              for (var index = 0; index < sourceBuffer.buffered.length; index += 1) {
-                if (target >= sourceBuffer.buffered.start(index) && target <= sourceBuffer.buffered.end(index)) return true
-              }
-              return false
+              return sourceBuffer === null ? false : timeRangesCover(sourceBuffer.buffered, target)
             }
             function trySeek() {
               if (pendingSeek === null || sourceBuffer === null) return
@@ -32828,53 +32839,16 @@ window.__ModuleLoader__.load({
       }
 
       /** Fetch one track the same way `load()` does, without touching the decks. */
-      function fetchTrackBlob(item, signal, onHeaders) {
-        var options = signal === undefined || signal === null ? {} : { signal: signal }
-        var report = function (response) {
-          if (typeof onHeaders === 'function' && response && response.headers) onHeaders(response.headers)
-        }
-        var resolvedOnlineUrl = onlineUrlFor(item)
-        if (resolvedOnlineUrl !== '') {
-          return fetch(resolvedOnlineUrl, options).then(function (response) {
-            report(response)
-            if (!response.ok) throw new Error('HTTP ' + response.status)
-            return response.blob()
-          })
-        }
-        return fetch(streamUrl(item.path), options).then(function (response) {
-          report(response)
-          if (response.ok) return response.blob()
-          return response
-            .json()
-            .catch(function () {
-              return null
-            })
-            .then(function (body) {
-              var reason = body && body.error && typeof body.error.message === 'string' ? body.error.message : ''
-              throw new Error(reason || 'HTTP ' + response.status)
-            })
-        })
-      }
-
-      function decodeBlob(blob) {
-        var decoder = loudnessContext()
-        if (decoder === null) return Promise.reject(new Error('no audio decoder'))
-        return blob.arrayBuffer().then(function (bytes) {
-          return decoder.decodeAudioData(bytes)
-        })
-      }
-
-      /**
-       * Decode once and return what the transition needs: the level envelope. The gain is
-       * not measured here — the song's 音频增益 mode owns it (Folia's applyReplayGain), and
-       * the incoming deck is written with the mode's decision instead.
-       */
-      function analyzeTransitionBlob(blob) {
-        return decodeBlob(blob).then(function (buffer) {
-          return { envelope: analyzeTransitionBuffer(buffer) }
-        })
-      }
-
+      // 取字节 / 解码 / 量包络在 engine/track-blob.js（批次 3）。
+      var trackBlob = createTrackBlobReader({
+        onlineUrlFor: onlineUrlFor,
+        streamUrl: streamUrl,
+        loudnessContext: loudnessContext,
+        analyzeTransitionBuffer: analyzeTransitionBuffer,
+      })
+      var fetchTrackBlob = trackBlob.fetchTrackBlob
+      var decodeBlob = trackBlob.decodeBlob
+      var analyzeTransitionBlob = trackBlob.analyzeTransitionBlob
       /** Phase one: measure both sides while there is still time to fetch B. */
       function prepareCrossfade(nextAt) {
         var item = state.queue[nextAt]
@@ -34058,7 +34032,7 @@ window.__ModuleLoader__.load({
 
     var player = createPlayer()
 
-    // ── src/client/services/player/control-drainer.js
+    // ── src/client/services/player/engine/control-drainer.js
     /**
      * control-drainer: the only consumer of the `music_control` queue.
      *
@@ -34157,7 +34131,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    // ── src/client/services/player/duration.js
+    // ── src/client/services/player/engine/duration.js
     /**
      * One duration for every seek surface.
      *
@@ -34179,7 +34153,169 @@ window.__ModuleLoader__.load({
       return Math.max(mediaKnown, trackKnown)
     }
 
-    // ── src/client/services/player/online-fallback.js
+    // ── src/client/services/player/engine/track-blob.js
+    /**
+     * 把一首歌变成可解码的音频字节：在线直链或 Host 的取流端点。
+     *
+     * 从 player/core.js 提出（批次 3）。这三步（取字节、解码、量出过渡所需的包络）原先
+     * 夹在交叉淡入的 400 行里，但它们与「双 deck 谁在响」无关，只与「字节从哪来」有关。
+     *
+     * 依赖四个口子，构造时注入一次：
+     *   onlineUrlFor(item)            在线歌曲的直链（没有就返回空串）
+     *   streamUrl(path)               Host 的取流端点
+     *   loudnessContext()             解码用的 OfflineAudioContext（可能为 null）
+     *   analyzeTransitionBuffer(buf)  包络分析
+     */
+
+    function createTrackBlobReader(deps) {
+      var onlineUrlFor = deps.onlineUrlFor
+      var streamUrl = deps.streamUrl
+      var loudnessContext = deps.loudnessContext
+      var analyzeTransitionBuffer = deps.analyzeTransitionBuffer
+
+      function fetchTrackBlob(item, signal, onHeaders) {
+        var options = signal === undefined || signal === null ? {} : { signal: signal }
+        var report = function (response) {
+          if (typeof onHeaders === 'function' && response && response.headers) onHeaders(response.headers)
+        }
+        var resolvedOnlineUrl = onlineUrlFor(item)
+        if (resolvedOnlineUrl !== '') {
+          return fetch(resolvedOnlineUrl, options).then(function (response) {
+            report(response)
+            if (!response.ok) throw new Error('HTTP ' + response.status)
+            return response.blob()
+          })
+        }
+        return fetch(streamUrl(item.path), options).then(function (response) {
+          report(response)
+          if (response.ok) return response.blob()
+          return response
+            .json()
+            .catch(function () {
+              return null
+            })
+            .then(function (body) {
+              var reason = body && body.error && typeof body.error.message === 'string' ? body.error.message : ''
+              throw new Error(reason || 'HTTP ' + response.status)
+            })
+        })
+      }
+
+      function decodeBlob(blob) {
+        var decoder = loudnessContext()
+        if (decoder === null) return Promise.reject(new Error('no audio decoder'))
+        return blob.arrayBuffer().then(function (bytes) {
+          return decoder.decodeAudioData(bytes)
+        })
+      }
+
+      /**
+       * Decode once and return what the transition needs: the level envelope. The gain is
+       * not measured here — the song's 音频增益 mode owns it (Folia's applyReplayGain), and
+       * the incoming deck is written with the mode's decision instead.
+       */
+      function analyzeTransitionBlob(blob) {
+        return decodeBlob(blob).then(function (buffer) {
+          return { envelope: analyzeTransitionBuffer(buffer) }
+        })
+      }
+
+
+      return {
+        fetchTrackBlob: fetchTrackBlob,
+        decodeBlob: decodeBlob,
+        analyzeTransitionBlob: analyzeTransitionBlob,
+      }
+    }
+
+    // ── src/client/services/player/engine/gain-ramp.js
+    /**
+     * 把线性增益写进一个 ReplayGain 节点（Folia 的 `rampGain`）。
+     *
+     * 从 player/core.js 提出（批次 3）。它只碰一个 AudioParam 和一个时间点，因此把 `now`
+     * 也作为参数——这样它是纯的，可以用假的 AudioParam 直接测那些容易写错的规则：
+     *
+     * - 优先 `cancelAndHoldAtTime`（保住当前值），旧实现没有才退回 `cancelScheduledValues`；
+     * - 暂停、无斜坡、斜坡为 0 时**直接落值**，不排斜坡；
+     * - 否则从当前值线性斜坡到目标（不是从旧的目标值）；
+     * - 任何异常都兜底成 `gain.value = linear`，绝不让一次增益写在异常里丢掉。
+     */
+    function applyTrimGainAt(node, linear, paused, rampSec, now) {
+      if (node === null || node.gain === null || node.gain === undefined) return
+      try {
+        var ramp = Number(rampSec)
+        if (typeof node.gain.cancelAndHoldAtTime === 'function') node.gain.cancelAndHoldAtTime(now)
+        else node.gain.cancelScheduledValues(now)
+        if (paused || !isFinite(ramp) || ramp <= 0) {
+          node.gain.setValueAtTime(linear, now)
+          return
+        }
+        node.gain.setValueAtTime(node.gain.value, now)
+        node.gain.linearRampToValueAtTime(linear, now + ramp)
+      } catch (error) {
+        node.gain.value = linear
+      }
+    }
+
+    // ── src/client/services/player/engine/mse-format.js
+    /**
+     * MediaSource 的两条纯规则：内容类型 → MSE 类型串，以及「这个时间点是否已在缓冲区」。
+     *
+     * 从 player/core.js 提出（批次 3）。两段原先内联在 MSE 会话的 130 行里，但都不依赖会话：
+     * 一个只看响应头，一个只看 TimeRanges。抽出来之后能直接用假对象验证。
+     */
+
+    /**
+     * Content-Type → MediaSource 的 mime 字符串。
+     *
+     * Chromium 不认裸的 audio/mp4（要带编解码串），而 m4a 的几种写法都是同一件事；
+     * 参数（`; charset=...`）要先去掉，大小写无所谓。其它类型原样交回，交给
+     * `isTypeSupported` 判定。
+     */
+    function mseMimeFor(contentType) {
+      var mime = String(contentType || 'audio/mpeg').split(';')[0].trim().toLowerCase()
+      if (mime === 'audio/mp4' || mime === 'audio/m4a' || mime === 'audio/x-m4a') return 'audio/mp4; codecs="mp4a.40.2"'
+      return mime
+    }
+
+    /**
+     * 目标时间是否落在已缓冲的某一段里（TimeRanges 的 start/end 是闭区间）。
+     * 缓冲区为空、或 ranges 不存在时返回 false——调用方据此决定「要不要等下一次 updateend」。
+     */
+    function timeRangesCover(buffered, target) {
+      if (buffered === null || buffered === undefined) return false
+      var length = Number(buffered.length) || 0
+      if (length === 0) return false
+      for (var index = 0; index < length; index += 1) {
+        if (target >= buffered.start(index) && target <= buffered.end(index)) return true
+      }
+      return false
+    }
+
+    // ── src/client/services/player/engine/online-source-plan.js
+    /**
+     * 在线歌曲走哪条取流路径。
+     *
+     * 从 player/core.js 提出（批次 3）。这个决定原先散在三个地方（提前 return 的 tooLarge、
+     * 编解码不支持、以及 MSE 失败后的回退），读代码时要拼三处才知道完整优先级。现在是一张
+     * 明确的表，也就能直接测：
+     *
+     *  - 文件太大 → direct。Chromium 的音频 SourceBuffer 上限约 12 MiB，长音频在不做背压时
+     *    约 1 秒后抛 QuotaExceededError；媒体元素能直接按 URL 渐进读，所以大文件不进 MSE。
+     *  - 环境没有 MediaSource → blob。
+     *  - 拿不到可读字节流、或编解码不支持 → blob（整块读比渐进读多等一会儿，但能播）。
+     *  - 其余 → mse。
+     */
+    function onlineSourcePlan(input) {
+      var tooLarge = input.tooLarge === true
+      if (tooLarge) return 'direct'
+      if (input.supportsMse !== true) return 'blob'
+      if (input.hasBody !== true) return 'blob'
+      if (input.typeSupported !== true) return 'blob'
+      return 'mse'
+    }
+
+    // ── src/client/services/player/rules/online-fallback.js
     /**
      * Pure decisions for an online stream that cannot stay in MediaSource.
      *
@@ -34227,7 +34363,7 @@ window.__ModuleLoader__.load({
       return { shouldResume: shouldResume, resumeAt: resumeAt }
     }
 
-    // ── src/client/services/player/audio-focus.js
+    // ── src/client/services/player/host/audio-focus.js
     /**
      * Audio focus bridge.
      *
@@ -43377,87 +43513,25 @@ window.__ModuleLoader__.load({
       }
     }
 
-    // ── src/client/components/ui/now-playing/index.js
+    // ── src/client/components/ui/now-playing/lyric-column.js
     /**
-     * The full-panel player: composition and state. Presentation lives in the sibling
-     * modules (capsule, seek bar, editor, cover accent, lyric scroll), mirroring Folia's
-     * component boundaries rather than one 3000-line file.
+     * 歌词栏宽度：拖动分隔条、键盘微调、以及按窗口实际可用宽度收窄。
+     *
+     * 从 now-playing/index.js 提出（批次 5）。这套逻辑原先夹在组件里，占用三个 useState
+     * 之上的 70 行；它只关心「一列有多宽」，与播放状态、歌词内容都不相干。
+     *
+     * 两条不变的规则原样保留：拖动时每根分隔条的手柄比例不同（布局把两列中心线的中点
+     * 钉在界面中心，所以左边界每单位位移算 1/4、右边界算 3/4）；落盘的宽度永远不超过
+     * 当前窗口能放下的宽度。
      */
 
-    function NowPlaying(props) {
-      var snap = usePlayerSnapshot()
-      var pageHiddenPair = useState(false)
-      var pageHidden = pageHiddenPair[0]
-      var setPageHidden = pageHiddenPair[1]
-      useEffect(function () {
-        function sync() {
-          setPageHidden(document.visibilityState === 'hidden')
-        }
-        sync()
-        document.addEventListener('visibilitychange', sync)
-        return function () {
-          document.removeEventListener('visibilitychange', sync)
-        }
-      }, [])
-      // The full-screen page is always mounted for its transition. Do not drive it with
-      // 4 Hz time updates while it is closed or while the window is hidden.
-      var time = usePlayerTime(props.open === true && pageHidden !== true)
-      var prefs = usePrefs()
-      var track = snap.queue[snap.index] || null
-      var trackPath = track ? track.path : ''
-      // Fade the incoming cover/title/artist only. Removing the outgoing node with
-      // a zero-length animation keeps rapid next/previous clicks responsive; the
-      // old implementation kept it on screen for the whole fade and felt blocked.
-      function incomingFade(el, action) {
-        if (action !== 'add') return new KeyframeEffect(el, [], { duration: 0 })
-        if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          return new KeyframeEffect(el, [], { duration: 0 })
-        }
-        return new KeyframeEffect(
-          el,
-          [
-            { opacity: 0.25, transform: 'scale(.985)' },
-            { opacity: 1, transform: 'scale(1)' },
-          ],
-          { duration: 170, easing: 'ease-out', fill: 'both' },
-        )
-      }
-      var coverMotion = useAutoAnimate(incomingFade)
-      var metaMotion = useAutoAnimate(incomingFade)
-      var coverMotionRef = coverMotion[0]
-      var metaMotionRef = metaMotion[0]
-      var pair = useState([])
-      var lyrics = pair[0]
-      var setLyrics = pair[1]
-      var loadingPair = useState(false)
-      var setLyricsLoading = loadingPair[1]
-      var errorPair = useState('')
-      var setLyricError = errorPair[1]
-      var settingsPair = useState(false)
-      var editorPair = useState(false)
-      var editorOpen = editorPair[0]
-      var setEditorOpen = editorPair[1]
-      var fsPair = useState(false)
-      var isFullscreen = fsPair[0]
-      var setIsFullscreen = fsPair[1]
-      var settingsOpen = settingsPair[0]
-      var setSettingsOpen = settingsPair[1]
-      var settingsRef = useRef(null)
-      var settingsBtnRef = useRef(null)
-      var npRef = useRef(null)
-      var coverImgRef = useRef(null)
-      var settingsPosPair = useState(null)
-      var settingsPos = settingsPosPair[0]
-      var setSettingsPos = settingsPosPair[1]
-      var extraPair = useState('')
-      var extraPanel = extraPair[0]
-      var setExtraPanel = extraPair[1]
-      var sleepCustomPair = useState('')
-      var sleepCustom = sleepCustomPair[0]
-      var setSleepCustom = sleepCustomPair[1]
-      var sleepRemaining = useCountdown(extraPanel === 'sleep' ? prefs.sleepDeadline : 0)
-      var sleepRef = useRef(null)
-      var audioRef = useRef(null)
+    /**
+     * @param {{prefs: object, setPrefs: (patch: object) => void}} props
+     */
+    function useLyricColumnWidth(props) {
+      var prefs = props.prefs
+      var setPrefs = props.setPrefs
+
       // Lyrics column width, dragged by the splitter on the right of the lyrics.
       var lyricWidthPair = useState(clamp(Number(prefs.npLyricWidth) || 560, 360, 900))
       var lyricWidth = lyricWidthPair[0]
@@ -43533,60 +43607,192 @@ window.__ModuleLoader__.load({
           applyLyricWidth(560, true)
         }
       }
-      // Chorus windows from the provider still feed the lyric pipeline (hook lines and
-      // their styling); there is no seek control for them.
-      var sourcePair = useState('')
-      var lyricSource = sourcePair[0]
-      var setLyricSource = sourcePair[1]
-      // Bottom sheet (cover / local / controls / queue / quality), opened from "词".
-      var sheetPair = useState(false)
-      var sheetOpen = sheetPair[0]
-      var setSheetOpen = sheetPair[1]
-      // Where the "词" control sits, so the card opens beside it (Folia anchors its panel
-      // to the round handle the same way). -1 means "use the default corner".
-      var anchorPair = useState({ right: -1, bottom: -1 })
-      var sheetAnchor = anchorPair[0]
-      var setSheetAnchor = anchorPair[1]
-      var wordBtnRef = useRef(null)
-      // Folia's player chrome auto-hides: the transport capsule and the bottom-right
-      // handle fade out after the configured idle delay and come back on the next move.
-      // Any open panel keeps them visible.
+
+      return {
+        width: lyricWidth,
+        paneGap: paneGap,
+        apply: applyLyricWidth,
+        beginResize: beginLyricResize,
+        onKey: onLyricSplitKey,
+      }
+    }
+
+    // ── src/client/components/ui/now-playing/lyric-text.js
+    /**
+     * 播放页的歌词文本规则：来源标签与导出用的 LRC。
+     *
+     * 从 now-playing/index.js 提出（批次 5）。两段都是纯推导（输入歌词/来源，输出字符串），
+     * 原先夹在组件的渲染前计算里，只能靠读源码确认格式对不对。
+     */
+
+    /** 来源 id → 界面上显示的名字。未知来源不显示标签。 */
+    function nowPlayingLyricSourceLabel(sourceId) {
+      if (sourceId === 'embedded') return t('sheet.srcEmbedded')
+      if (sourceId === 'lrc' || sourceId === 'local') return t('sheet.srcLocal')
+      if (sourceId === 'online') return t('sheet.srcOnline')
+      if (sourceId === 'imported') return t('sheet.srcImported')
+      if (sourceId === 'pure') return t('sheet.srcPureMusic')
+      return ''
+    }
+
+    /**
+     * 歌词 → 可导出的 LRC 文本。
+     *
+     * 每行前缀时间戳（[mm:ss.xx]，两位秒），译文跟在同一时间戳下另起一行——与本地文件的
+     * 双语 lrc 写法一致，重新导入时能原样读回两条。没有时间轴的行走 0 秒。
+     */
+    function nowPlayingLyricExportText(lyrics) {
+      return (Array.isArray(lyrics) ? lyrics : [])
+        .map(function (line) {
+          var total = mpLineStart(line) || 0
+          var minutes = Math.floor(total / 60)
+          var seconds = total % 60
+          var stamp =
+            '[' + (minutes < 10 ? '0' : '') + String(minutes) + ':' + (seconds < 10 ? '0' : '') + seconds.toFixed(2) + ']'
+          var text = stamp + String(line.fullText !== undefined ? line.fullText : line.text || '')
+          if (line.translation) text += '\n' + stamp + String(line.translation)
+          return text
+        })
+        .join('\n')
+    }
+
+    // ── src/client/components/ui/now-playing/menus.js
+    /**
+     * 播放页的弹层状态：设置菜单、歌词编辑、全屏、附加面板（睡眠定时等）。
+     *
+     * 从 now-playing/index.js 提出（批次 5）。这六项原先散在组件顶部，各自带 ref 与
+     * 「点外面或按 Esc 就收起」的监听；关闭规则是两段独立的 effect，与播放状态无关。
+     *
+     * 关闭逻辑原样保留两条细节：设置菜单要同时认容器与按钮（点按钮是切换，不是先关再开）；
+     * 附加面板要认容器与音频区（那里的控件打开的面板不该被自己的点击关掉）。
+     */
+
+    /**
+     * @param {{prefs: object, audioRef: object}} props audioRef 由组件持有（音频区在别处渲染）
+     */
+    function useNowPlayingMenus(props) {
+      var prefs = props.prefs
+      var audioRef = props.audioRef
+
+      var settingsPair = useState(false)
+      var settingsOpen = settingsPair[0]
+      var setSettingsOpen = settingsPair[1]
+      var settingsRef = useRef(null)
+      var settingsBtnRef = useRef(null)
+      var settingsPosPair = useState(null)
+      var settingsPos = settingsPosPair[0]
+      var setSettingsPos = settingsPosPair[1]
+
+      var editorPair = useState(false)
+      var editorOpen = editorPair[0]
+      var setEditorOpen = editorPair[1]
+
+      var fsPair = useState(false)
+      var isFullscreen = fsPair[0]
+      var setIsFullscreen = fsPair[1]
+
+      var extraPair = useState('')
+      var extraPanel = extraPair[0]
+      var setExtraPanel = extraPair[1]
+      var sleepCustomPair = useState('')
+      var sleepCustom = sleepCustomPair[0]
+      var setSleepCustom = sleepCustomPair[1]
+      var sleepRemaining = useCountdown(extraPanel === 'sleep' ? prefs.sleepDeadline : 0)
+      var sleepRef = useRef(null)
+
+      useEffect(
+        function () {
+          if (!settingsOpen) return undefined
+          function onDown(event) {
+            var target = event.target
+            if (settingsRef.current && settingsRef.current.contains(target)) return
+            if (settingsBtnRef.current && settingsBtnRef.current.contains(target)) return
+            setSettingsOpen(false)
+          }
+          function onKey(event) {
+            if (event.key === 'Escape') setSettingsOpen(false)
+          }
+          document.addEventListener('pointerdown', onDown, true)
+          window.addEventListener('keydown', onKey)
+          return function () {
+            document.removeEventListener('pointerdown', onDown, true)
+            window.removeEventListener('keydown', onKey)
+          }
+        },
+        [settingsOpen],
+      )
+
+      useEffect(
+        function () {
+          if (extraPanel === '') return undefined
+          function onDown(event) {
+            if (sleepRef.current && sleepRef.current.contains(event.target)) return
+            if (audioRef.current && audioRef.current.contains(event.target)) return
+            setExtraPanel('')
+          }
+          function onKey(event) {
+            if (event.key === 'Escape') setExtraPanel('')
+          }
+          document.addEventListener('pointerdown', onDown, true)
+          window.addEventListener('keydown', onKey)
+          return function () {
+            document.removeEventListener('pointerdown', onDown, true)
+            window.removeEventListener('keydown', onKey)
+          }
+        },
+        [extraPanel],
+      )
+
+      return {
+        settingsOpen: settingsOpen,
+        setSettingsOpen: setSettingsOpen,
+        settingsRef: settingsRef,
+        settingsBtnRef: settingsBtnRef,
+        settingsPos: settingsPos,
+        setSettingsPos: setSettingsPos,
+        editorOpen: editorOpen,
+        setEditorOpen: setEditorOpen,
+        isFullscreen: isFullscreen,
+        setIsFullscreen: setIsFullscreen,
+        extraPanel: extraPanel,
+        setExtraPanel: setExtraPanel,
+        sleepCustom: sleepCustom,
+        setSleepCustom: setSleepCustom,
+        sleepRemaining: sleepRemaining,
+        sleepRef: sleepRef,
+      }
+    }
+
+    // ── src/client/components/ui/now-playing/chrome-autohide.js
+    /**
+     * 播放条与右下角手柄的自动隐藏（Folia `src/hooks/usePlayerChromeAutoHide.ts` 的移植）。
+     *
+     * 从 now-playing/index.js 提出（批次 5）。规则来自上游，逐条照搬：
+     * - 指针在窗口内移动：立刻显示，并在静止 `playerChromeAutoHideSeconds`（1–5 秒，默认 3）
+     *   之后隐藏；mousemove 用 rAF 节流，避免每像素都 setState。
+     * - 指针离开窗口（relatedTarget 为空，或移出四边）：按同一个静止时长排隐藏。
+     * - 按下指针期间保持显示（拖动进度条时不闪），松开后重新计时。
+     * - 滚轮也当作「有动作」。
+     * - 任何打开的面板（pinned）或 always-visible 模式：一直显示，不挂监听。
+     */
+
+    /**
+     * @param {{open: boolean, prefs: object, pinned: boolean}} props
+     *   open 为 false 时不挂任何监听（播放页没打开）
+     */
+    function usePlayerChromeAutoHide(props) {
+      var prefs = props.prefs
+      var pinned = props.pinned === true
       var chromePair = useState(true)
       var chromeVisible = chromePair[0]
       var setChromeVisible = chromePair[1]
-      var chromePinned =
-        sheetOpen || editorOpen || settingsOpen || extraPanel !== '' || props.queueOpen === true
-      // The queue pops out beside whichever control opened it (capsule or secondary row):
-      // the player page stays, and the popover is the panel's queue, only anchored here.
-      var queueAnchorPair = useState(null)
-      var queueAnchor = queueAnchorPair[0]
-      var setQueueAnchor = queueAnchorPair[1]
-      function toggleQueue(event) {
-        var el = event && event.currentTarget
-        if (el && typeof el.getBoundingClientRect === 'function') setQueueAnchor(el.getBoundingClientRect())
-        if (typeof props.onToggleQueue === 'function') props.onToggleQueue()
-      }
-      function queuePopoverStyle(rect) {
-        var width = Math.min(340, (window.innerWidth || 1400) - 16)
-        var right = rect ? Math.max(8, window.innerWidth - rect.right) : 24
-        var bottom = rect ? Math.max(8, window.innerHeight - rect.top + 10) : 96
-        return {
-          left: 'auto',
-          right: right + 'px',
-          top: 'auto',
-          bottom: bottom + 'px',
-          width: width + 'px',
-          maxHeight: 'min(560px, 60vh)',
-        }
-      }
-      // Port of Folia src/hooks/usePlayerChromeAutoHide.ts: window-level mouseout/mousemove,
-      // 3 s idle after movement, 300 ms after the pointer leaves the window; any open panel pins it.
+
       useEffect(
         function () {
           if (props.open !== true) return undefined
           var chromeMode = prefs.playerChromeVisibilityMode === 'always-visible' ? 'always-visible' : 'auto-hide'
           var autoHideDelayMs = Math.min(5, Math.max(1, Math.round(Number(prefs.playerChromeAutoHideSeconds) || 3))) * 1000
-          if (chromeMode === 'always-visible' || chromePinned) {
+          if (chromeMode === 'always-visible' || pinned) {
             setChromeVisible(true)
             return undefined
           }
@@ -43658,55 +43864,279 @@ window.__ModuleLoader__.load({
             window.removeEventListener('wheel', show)
             window.removeEventListener('blur', onBlur)
           }
-        },    [props.open, chromePinned, prefs.playerChromeVisibilityMode, prefs.autoHidePlayerChrome, prefs.playerChromeAutoHideSeconds],
+        },
+        [props.open, pinned, prefs.playerChromeVisibilityMode, prefs.autoHidePlayerChrome, prefs.playerChromeAutoHideSeconds],
       )
+
+      return { visible: chromeVisible, setVisible: setChromeVisible }
+    }
+
+    // ── src/client/components/ui/now-playing/sheet.js
+    /**
+     * 播放卡（底部页签）与队列弹层的锚点状态。
+     *
+     * 从 now-playing/index.js 提出（批次 5）。三件事其实是一件事：卡片和队列都从某个控件
+     * 「旁边」打开，所以状态里存的是那个控件的矩形（right/bottom 两个坐标），不是屏幕坐标。
+     *
+     * 两条规则原样保留：
+     * - 卡片锚点为 { right: -1, bottom: -1 } 表示「用默认角落」（没有点击来源时）；
+     * - 队列弹层宽度上限 340 且至少留 8px 边距，向上展开（bottom 从控件顶边算）。
+     */
+
+    /**
+     * @param {{onToggleQueue?: () => void}} props 队列开关交给外壳（面板与聊天页共用一处状态）
+     */
+    function useNowPlayingSheet(props) {
+      // Bottom sheet (cover / local / controls / queue / quality), opened from "词".
+      var sheetPair = useState(false)
+      var sheetOpen = sheetPair[0]
+      var setSheetOpen = sheetPair[1]
+      // Where the "词" control sits, so the card opens beside it (Folia anchors its panel
+      // to the round handle the same way). -1 means "use the default corner".
+      var anchorPair = useState({ right: -1, bottom: -1 })
+      var sheetAnchor = anchorPair[0]
+      var setSheetAnchor = anchorPair[1]
+      var wordBtnRef = useRef(null)
+      // The queue pops out beside whichever control opened it (capsule or secondary row):
+      // the player page stays, and the popover is the panel's queue, only anchored here.
+      var queueAnchorPair = useState(null)
+      var queueAnchor = queueAnchorPair[0]
+      var setQueueAnchor = queueAnchorPair[1]
+      function toggleQueue(event) {
+        var el = event && event.currentTarget
+        if (el && typeof el.getBoundingClientRect === 'function') setQueueAnchor(el.getBoundingClientRect())
+        if (typeof props.onToggleQueue === 'function') props.onToggleQueue()
+      }
+      function queuePopoverStyle(rect) {
+        var width = Math.min(340, (window.innerWidth || 1400) - 16)
+        var right = rect ? Math.max(8, window.innerWidth - rect.right) : 24
+        var bottom = rect ? Math.max(8, window.innerHeight - rect.top + 10) : 96
+        return {
+          left: 'auto',
+          right: right + 'px',
+          top: 'auto',
+          bottom: bottom + 'px',
+          width: width + 'px',
+          maxHeight: 'min(560px, 60vh)',
+        }
+      }
+
+      return {
+        open: sheetOpen,
+        setOpen: setSheetOpen,
+        anchor: sheetAnchor,
+        setAnchor: setSheetAnchor,
+        wordBtnRef: wordBtnRef,
+        queueAnchor: queueAnchor,
+        toggleQueue: toggleQueue,
+        popoverStyle: queuePopoverStyle,
+      }
+    }
+
+    // ── src/client/components/ui/now-playing/lyric-sources.js
+    /**
+     * 播放页「这首歌的歌词来源有哪些」：来源清单的读取与它依赖的设置键。
+     *
+     * 从 now-playing/index.js 提出（批次 5）。这段原先是一个 effect 加一段键计算，夹在
+     * 播放状态与 ICU 装配之间；它只关心一件事：这首歌有哪些来源可用（内嵌/本地/在线/导入）。
+     *
+     * 两处细节原样保留：
+     * - 优先级键用 \u0000 拼接四项设置（优先级、首选来源、逐字保留规则、格式顺序）；
+     *   换一首歌或改任一项都要重读，否则面板会显示上一次的结论。
+     * - 在线歌曲没有本地文件：「有没有导入」由歌曲自己的记录回答，而不是文件扫描。
+     */
+
+    /**
+     * 本地歌词的择源取决于这几项设置；任一项变化都应重读当前这首歌。
+     * 用 \u0000 分隔，避免两项取值拼起来恰好一样（如 'a'+'bc' 与 'ab'+'c'）。
+     */
+    function nowPlayingLyricPriorityKey(prefs) {
+      return (prefs.lyricLocalPriority === 'online' ? 'online' : 'local')
+        + '\u0000' + String(prefs.lyricPreferredSource || '')
+        // The own-word-timing rule changes which source the upgrade asks: a change re-reads.
+        + '\u0000' + (prefs.lyricKeepProviderWordTiming !== false ? 'keep-own' : 'all-sources')
+        // A new sidecar order must re-read the current file, not wait for the next track.
+        + '\u0000' + (Array.isArray(prefs.lyricFormatOrder) ? prefs.lyricFormatOrder.join(',') : '')
+    }
+
+    /**
+     * @param {{track: object|null, trackPath: string, prefs: object, lyricReload: number}} props
+     */
+    function useNowPlayingLyricSources(props) {
+      var prefs = props.prefs
+      var lyricPriorityKey = nowPlayingLyricPriorityKey(prefs)
+      var sourceInfoPair = useState(null)
+      var sourceInfo = sourceInfoPair[0]
+      var setSourceInfo = sourceInfoPair[1]
+
+      useEffect(
+        function () {
+          setSourceInfo(null)
+          if (props.trackPath === '') return undefined
+          var cancelled = false
+          if (props.track !== null && props.track.onlineProvider) {
+            // A platform song has no file lyric: its record says "the platform's own" or
+            // "the imported one" (Folia's SourceTab for an online track).
+            getJson(
+              API +
+                'online/lyric-state?provider=' +
+                encodeURIComponent(props.track.onlineProvider) +
+                '&id=' +
+                encodeURIComponent(props.track.onlineId || ''),
+            )
+              .then(function (body) {
+                if (cancelled) return
+                setSourceInfo({
+                  embedded: false,
+                  local: false,
+                  online: true,
+                  imported: String(body.imported || '') !== '',
+                  active: body.source === 'imported' ? 'imported' : 'online',
+                  source: body.source === undefined ? null : body.source,
+                  markedPureMusic: body.pureMusic === true,
+                })
+              })
+              .catch(function () {
+                if (!cancelled) {
+                  setSourceInfo({ embedded: false, local: false, online: true, imported: false, active: 'online', source: null, markedPureMusic: false })
+                }
+              })
+            return function () {
+              cancelled = true
+            }
+          }
+          getJson(API + 'lyrics/sources?path=' + encodeURIComponent(props.trackPath) + '&priority=' + (prefs.lyricLocalPriority === 'online' ? 'online' : 'local'))
+            .then(function (body) {
+              if (!cancelled) setSourceInfo(body)
+            })
+            .catch(function () {
+              if (!cancelled) setSourceInfo(null)
+            })
+          return function () {
+            cancelled = true
+          }
+        },
+        [props.trackPath, props.lyricReload, lyricPriorityKey],
+      )
+
+      return { sourceInfo: sourceInfo, setSourceInfo: setSourceInfo, priorityKey: lyricPriorityKey }
+    }
+
+    // ── src/client/components/ui/now-playing/index.js
+    /**
+     * The full-panel player: composition and state. Presentation lives in the sibling
+     * modules (capsule, seek bar, editor, cover accent, lyric scroll), mirroring Folia's
+     * component boundaries rather than one 3000-line file.
+     */
+
+    function NowPlaying(props) {
+      var snap = usePlayerSnapshot()
+      var pageHiddenPair = useState(false)
+      var pageHidden = pageHiddenPair[0]
+      var setPageHidden = pageHiddenPair[1]
+      useEffect(function () {
+        function sync() {
+          setPageHidden(document.visibilityState === 'hidden')
+        }
+        sync()
+        document.addEventListener('visibilitychange', sync)
+        return function () {
+          document.removeEventListener('visibilitychange', sync)
+        }
+      }, [])
+      // The full-screen page is always mounted for its transition. Do not drive it with
+      // 4 Hz time updates while it is closed or while the window is hidden.
+      var time = usePlayerTime(props.open === true && pageHidden !== true)
+      var prefs = usePrefs()
+      var track = snap.queue[snap.index] || null
+      var trackPath = track ? track.path : ''
+      // Fade the incoming cover/title/artist only. Removing the outgoing node with
+      // a zero-length animation keeps rapid next/previous clicks responsive; the
+      // old implementation kept it on screen for the whole fade and felt blocked.
+      function incomingFade(el, action) {
+        if (action !== 'add') return new KeyframeEffect(el, [], { duration: 0 })
+        if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return new KeyframeEffect(el, [], { duration: 0 })
+        }
+        return new KeyframeEffect(
+          el,
+          [
+            { opacity: 0.25, transform: 'scale(.985)' },
+            { opacity: 1, transform: 'scale(1)' },
+          ],
+          { duration: 170, easing: 'ease-out', fill: 'both' },
+        )
+      }
+      var coverMotion = useAutoAnimate(incomingFade)
+      var metaMotion = useAutoAnimate(incomingFade)
+      var coverMotionRef = coverMotion[0]
+      var metaMotionRef = metaMotion[0]
+      var pair = useState([])
+      var lyrics = pair[0]
+      var setLyrics = pair[1]
+      var loadingPair = useState(false)
+      var setLyricsLoading = loadingPair[1]
+      var errorPair = useState('')
+      var setLyricError = errorPair[1]
+      // 弹层状态（设置/编辑/全屏/附加面板）在 now-playing/menus.js。
+
+      var npRef = useRef(null)
+      var coverImgRef = useRef(null)
+
+      var audioRef = useRef(null)
+      var menus = useNowPlayingMenus({ prefs: prefs, audioRef: audioRef })
+      var settingsOpen = menus.settingsOpen
+      var setSettingsOpen = menus.setSettingsOpen
+      var settingsRef = menus.settingsRef
+      var settingsBtnRef = menus.settingsBtnRef
+      var settingsPos = menus.settingsPos
+      var setSettingsPos = menus.setSettingsPos
+      var editorOpen = menus.editorOpen
+      var setEditorOpen = menus.setEditorOpen
+      var isFullscreen = menus.isFullscreen
+      var setIsFullscreen = menus.setIsFullscreen
+      var extraPanel = menus.extraPanel
+      var setExtraPanel = menus.setExtraPanel
+      var sleepCustom = menus.sleepCustom
+      var setSleepCustom = menus.setSleepCustom
+      var sleepRemaining = menus.sleepRemaining
+      var sleepRef = menus.sleepRef
+      // 歌词栏宽度（拖动/键盘/收窄）在 now-playing/lyric-column.js。
+      var lyricColumn = useLyricColumnWidth({ prefs: prefs, setPrefs: setPrefs })
+      var lyricWidth = lyricColumn.width
+      var paneGap = lyricColumn.paneGap
+      var applyLyricWidth = lyricColumn.apply
+      var beginLyricResize = lyricColumn.beginResize
+      var onLyricSplitKey = lyricColumn.onKey
+      // Chorus windows from the provider still feed the lyric pipeline (hook lines and
+      // their styling); there is no seek control for them.
+      var sourcePair = useState('')
+      var lyricSource = sourcePair[0]
+      var setLyricSource = sourcePair[1]
+      // 播放卡与队列弹层的锚点状态在 now-playing/sheet.js。
+      var sheet = useNowPlayingSheet({ onToggleQueue: props.onToggleQueue })
+      var sheetOpen = sheet.open
+      var setSheetOpen = sheet.setOpen
+      var sheetAnchor = sheet.anchor
+      var setSheetAnchor = sheet.setAnchor
+      var wordBtnRef = sheet.wordBtnRef
+      var queueAnchor = sheet.queueAnchor
+      var toggleQueue = sheet.toggleQueue
+      var queuePopoverStyle = sheet.popoverStyle
+      // 自动隐藏的播放条：任何打开的面板都会把它钉住（谁打开由组件自己判断）。
+      var chromePinned =
+        sheetOpen || editorOpen || settingsOpen || extraPanel !== '' || props.queueOpen === true
+      // 自动隐藏在 now-playing/chrome-autohide.js（Folia 同名 hook 的移植）。
+      var chrome = usePlayerChromeAutoHide({ open: props.open, prefs: prefs, pinned: chromePinned })
+      var chromeVisible = chrome.visible
+      var setChromeVisible = chrome.setVisible
       var offsetPair = useState(0)
       var offsetMs = offsetPair[0]
       var setOffsetMs = offsetPair[1]
       var reloadPair = useState(0)
       var lyricReload = reloadPair[0]
       var setLyricReload = reloadPair[1]
-      useEffect(
-        function () {
-          if (!settingsOpen) return undefined
-          function onDown(event) {
-            var target = event.target
-            if (settingsRef.current && settingsRef.current.contains(target)) return
-            if (settingsBtnRef.current && settingsBtnRef.current.contains(target)) return
-            setSettingsOpen(false)
-          }
-          function onKey(event) {
-            if (event.key === 'Escape') setSettingsOpen(false)
-          }
-          document.addEventListener('pointerdown', onDown, true)
-          window.addEventListener('keydown', onKey)
-          return function () {
-            document.removeEventListener('pointerdown', onDown, true)
-            window.removeEventListener('keydown', onKey)
-          }
-        },
-        [settingsOpen],
-      )
-      useEffect(
-        function () {
-          if (extraPanel === '') return undefined
-          function onDown(event) {
-            if (sleepRef.current && sleepRef.current.contains(event.target)) return
-            if (audioRef.current && audioRef.current.contains(event.target)) return
-            setExtraPanel('')
-          }
-          function onKey(event) {
-            if (event.key === 'Escape') setExtraPanel('')
-          }
-          document.addEventListener('pointerdown', onDown, true)
-          window.addEventListener('keydown', onKey)
-          return function () {
-            document.removeEventListener('pointerdown', onDown, true)
-            window.removeEventListener('keydown', onKey)
-          }
-        },
-        [extraPanel],
-      )
+
       var cover = track ? trackCoverSrc(track) : ''
       var flowAccent = useCoverAccent(cover, coverImgRef)
       // Local theme source: generate once per song, entirely on this machine. The sheet's
@@ -43802,97 +44232,26 @@ window.__ModuleLoader__.load({
         },
         [props.open, pageHidden],
       )
-      var sourceInfoPair = useState(null)
-      var sourceInfo = sourceInfoPair[0]
-      var setSourceInfo = sourceInfoPair[1]
+
       // The engine is the authority on what the mode applied (Folia's replayGainAppliedDb).
       var gainMode = prefs.replayGainMode === 'off' || prefs.replayGainMode === 'track' || prefs.replayGainMode === 'album' ? prefs.replayGainMode : 'auto'
 
-      // The local lyric pick depends on these settings; a change re-reads the track.
-      // Declared before the effects that use it: a `var` below them would still be undefined
-      // when their dependency arrays are built.
-      var lyricPriorityKey = (prefs.lyricLocalPriority === 'online' ? 'online' : 'local')
-        + '\u0000' + String(prefs.lyricPreferredSource || '')
-        // The own-word-timing rule changes which source the upgrade asks: a change re-reads.
-        + '\u0000' + (prefs.lyricKeepProviderWordTiming !== false ? 'keep-own' : 'all-sources')
-        // A new sidecar order must re-read the current file, not wait for the next track.
-        + '\u0000' + (Array.isArray(prefs.lyricFormatOrder) ? prefs.lyricFormatOrder.join(',') : '')
-
-      useEffect(
-        function () {
-          setSourceInfo(null)
-          if (trackPath === '') return undefined
-          var cancelled = false
-          if (track !== null && track.onlineProvider) {
-            // A platform song has no file lyric: its record says "the platform's own" or
-            // "the imported one" (Folia's SourceTab for an online track).
-            getJson(
-              API +
-                'online/lyric-state?provider=' +
-                encodeURIComponent(track.onlineProvider) +
-                '&id=' +
-                encodeURIComponent(track.onlineId || ''),
-            )
-              .then(function (body) {
-                if (cancelled) return
-                setSourceInfo({
-                  embedded: false,
-                  local: false,
-                  online: true,
-                  imported: String(body.imported || '') !== '',
-                  active: body.source === 'imported' ? 'imported' : 'online',
-                  source: body.source === undefined ? null : body.source,
-                  markedPureMusic: body.pureMusic === true,
-                })
-              })
-              .catch(function () {
-                if (!cancelled) {
-                  setSourceInfo({ embedded: false, local: false, online: true, imported: false, active: 'online', source: null, markedPureMusic: false })
-                }
-              })
-            return function () {
-              cancelled = true
-            }
-          }
-          getJson(API + 'lyrics/sources?path=' + encodeURIComponent(trackPath) + '&priority=' + (prefs.lyricLocalPriority === 'online' ? 'online' : 'local'))
-            .then(function (body) {
-              if (!cancelled) setSourceInfo(body)
-            })
-            .catch(function () {
-              if (!cancelled) setSourceInfo(null)
-            })
-          return function () {
-            cancelled = true
-          }
-        },
-        [trackPath, lyricReload, lyricPriorityKey],
-      )
+      // 来源清单与它依赖的设置键在 now-playing/lyric-sources.js。
+      var lyricSources = useNowPlayingLyricSources({
+        track: track,
+        trackPath: trackPath,
+        prefs: prefs,
+        lyricReload: lyricReload,
+      })
+      var sourceInfo = lyricSources.sourceInfo
+      var setSourceInfo = lyricSources.setSourceInfo
+      var lyricPriorityKey = lyricSources.priorityKey
 
       // 本地 tab: the timeline offset, the lyric source's name, the lyric text to export.
-      var lyricSourceLabel =
-        lyricSource === 'embedded'
-          ? t('sheet.srcEmbedded')
-          : lyricSource === 'lrc' || lyricSource === 'local'
-            ? t('sheet.srcLocal')
-            : lyricSource === 'online'
-              ? t('sheet.srcOnline')
-              : lyricSource === 'imported'
-                ? t('sheet.srcImported')
-                : lyricSource === 'pure'
-                  ? t('sheet.srcPureMusic')
-                  : ''
-      var lyricsText = lyrics
-        .map(function (line) {
-          var total = mpLineStart(line) || 0
-          var minutes = Math.floor(total / 60)
-          var seconds = total % 60
-          var stamp =
-            '[' + (minutes < 10 ? '0' : '') + String(minutes) + ':' + (seconds < 10 ? '0' : '') + seconds.toFixed(2) + ']'
-          var text = stamp + String(line.fullText !== undefined ? line.fullText : line.text || '')
-          if (line.translation) text += '\n' + stamp + String(line.translation)
-          return text
-        })
-        .join('\n')
+      // 本地 tab: the timeline offset, the lyric source's name, the lyric text to export.
+      // 两条纯规则（来源标签、导出 LRC）在 now-playing/lyric-text.js。
+      var lyricSourceLabel = nowPlayingLyricSourceLabel(lyricSource)
+      var lyricsText = nowPlayingLyricExportText(lyrics)
 
       // The parsed document the lines on screen came from, before the display-time pass:
       // a change of the listener's line rules re-runs that pass on it (Folia's setter does
@@ -44365,7 +44724,7 @@ window.__ModuleLoader__.load({
         // One queue implementation: the panel queue, popped out beside the control that
         // opened it. Opening it must not leave the player page.
         props.queueOpen === true
-          ? h(P3Queue, {
+          ? h(QueuePanel, {
               open: true,
               floating: true,
               style: queuePopoverStyle(queueAnchor),
@@ -45400,47 +45759,25 @@ window.__ModuleLoader__.load({
         ]
       }
 
-    // ── src/client/components/ui/settings/tabs.js
+    // ── src/client/components/ui/settings/appearance-tab.js
     /**
-     * 设置弹窗的页签与对话框：外观、歌词、在线、媒体库、缓存与备份。
+     * 设置页「外观」页签：主题、背景、圆角与性能检查。
      *
-     * 从 SettingsSheet 提出；prefs 与各页签状态经 deps 注入为局部别名（每次渲染重建）。
+     * 从 settings/tabs.js 提出（批次 5）。它只读界面偏好并触发一次性能自检，
+     * 与其他页签没有共享状态；settingsDisclosure 由装配层传入（歌词页签也在用）。
      */
-    function createSettingsTabs(deps) {
+
+    /**
+     * @param {{prefs: object, patchPrefs: Function, perfResult: object, perfSummary: string,
+     *   runPerfCheck: Function, settingsDisclosure: Function}} deps
+     */
+    function createAppearanceTab(deps) {
       var prefs = deps.prefs
-      var library = deps.library
-      var online = deps.online
-      var cache = deps.cache
-      var setCache = deps.setCache
-      var data = deps.data
-      var setData = deps.setData
-      var setResetStage = deps.setResetStage
-      var backupOpen = deps.backupOpen
-      var setBackupOpen = deps.setBackupOpen
-      var storageTick = deps.storageTick
-      var setStorageTick = deps.setStorageTick
-      var rootDraft = deps.rootDraft
-      var setRootDraft = deps.setRootDraft
-      var busy = deps.busy
-      var setBusy = deps.setBusy
-      var navForm = deps.navForm
-      var navOpen = deps.navOpen
-      var setNavOpen = deps.setNavOpen
-      var disclosures = deps.disclosures
-      var setDisclosures = deps.setDisclosures
-      var lyricOffsetOpen = deps.lyricOffsetOpen
-      var setLyricOffsetOpen = deps.setLyricOffsetOpen
-      var lyricOffsetDraft = deps.lyricOffsetDraft
-      var setLyricOffsetDraft = deps.setLyricOffsetDraft
-      var lyricFilterOpen = deps.lyricFilterOpen
-      var setLyricFilterOpen = deps.setLyricFilterOpen
-      var perfResult = deps.perfResult
       var patchPrefs = deps.patchPrefs
-      var lyricFilterPresets = deps.lyricFilterPresets
-      var toggleLyricFilterPreset = deps.toggleLyricFilterPreset
+      var perfResult = deps.perfResult
       var perfSummary = deps.perfSummary
       var runPerfCheck = deps.runPerfCheck
-      var backupDialog = deps.backupDialog
+      var settingsDisclosure = deps.settingsDisclosure
 
       function appearanceTab() {
         var styleId = typeof mpStyleIdOf === 'function' ? mpStyleIdOf(prefs.lyricStyle) : prefs.lyricStyle
@@ -45583,111 +45920,34 @@ window.__ModuleLoader__.load({
           settingsGroup('look', 'settings.groupPlayerLook', lookRows, t('settings.appearancePlayerHint')),
         ]
       }
-      /** The listener order of sidecar formats, normalized against the default list. */
-      function lyricFormatOrder() {
-        var order = Array.isArray(prefs.lyricFormatOrder) && prefs.lyricFormatOrder.length > 0
-          ? prefs.lyricFormatOrder.slice()
-          : LYRIC_FORMAT_FALLBACK.slice()
-        for (var index = 0; index < LYRIC_FORMAT_FALLBACK.length; index += 1) {
-          if (order.indexOf(LYRIC_FORMAT_FALLBACK[index]) < 0) order.push(LYRIC_FORMAT_FALLBACK[index])
-        }
-        return order
-      }
 
-      function lyricFormatSummary() {
-        return t('settings.lyricFormatSummary', { format: '.' + lyricFormatOrder()[0] })
-      }
+      return appearanceTab
+    }
 
-      /** The sidecar lyric formats, reorderable: the first one wins when a track has several. */
-      function lyricFormatOrderRows() {
-        var order = lyricFormatOrder()
-        function move(from, delta) {
-          var target = from + delta
-          if (from < 0 || target < 0 || from >= order.length || target >= order.length) return
-          var next = order.slice()
-          var item = next.splice(from, 1)[0]
-          next.splice(target, 0, item)
-          patchPrefs({ lyricFormatOrder: next })
-        }
-        return h(
-          'div',
-          { className: 'mp-lyric-format-list' },
-          order.map(function (format, index) {
-            return h(
-              'div',
-              { key: format, className: 'mp-lyric-format-row' },
-              h('span', { className: 'mp-lyric-format-name' }, format.toUpperCase()),
-              index > 0 ? mpSmallButton('\u2191', function () { move(index, -1) }) : null,
-              index < order.length - 1 ? mpSmallButton('\u2193', function () { move(index, 1) }) : null,
-            )
-          }),
-        )
-      }
+    // ── src/client/components/ui/settings/lyric-dialogs.js
+    /**
+     * 设置页的两个对话框与它们的状态助手：歌词全局偏移、歌词过滤。
+     *
+     * 从 settings/tabs.js 提出（批次 5）。两者都是「草稿状态 + 确认后写偏好」的模式：
+     * 打开时把当前值抄进草稿，取消则丢弃，确认才 patchPrefs。
+     */
 
-      /** One settings page title: a page-level heading plus an optional summary at the right. */
-
-      /** A compact expandable block: summary stays visible, the heavy body folds away. */
-      function settingsDisclosure(key, label, summary, content) {
-        var open = disclosures[key] === true
-        return h(
-          'div',
-          { key: 'disclosure-' + key, className: 'mp-set-disclosure' + (open ? ' is-open' : '') },
-          h(
-            'button',
-            {
-              type: 'button',
-              className: 'mp-set-disclosure-head',
-              'aria-expanded': open ? 'true' : 'false',
-              onClick: function () {
-                var next = Object.assign({}, disclosures)
-                next[key] = !open
-                setDisclosures(next)
-              },
-            },
-            h('span', { className: 'mp-set-disclosure-title' }, label),
-            summary ? h('span', { className: 'mp-set-disclosure-summary' }, summary) : null,
-            h('span', { className: 'mp-set-disclosure-chevron', 'aria-hidden': 'true' }, icon(open ? 'chevronDown' : 'chevronRight', 14)),
-          ),
-          open ? h('div', { className: 'mp-set-disclosure-body' }, content) : null,
-        )
-      }
-
-      /** One settings group: Folia's heading over one card of rows. */
-
-      /** The lyric page's groups read their label from LYRIC_GROUP_DEFS. */
-      function lyricGroup(key, rows) {
-        var def = null
-        for (var index = 0; index < LYRIC_GROUP_DEFS.length; index += 1) {
-          if (LYRIC_GROUP_DEFS[index].key === key) def = LYRIC_GROUP_DEFS[index]
-        }
-        return def === null ? null : settingsGroup('lyric-' + key, def.labelKey, rows)
-      }
-
-      /** Bytes held by these localStorage keys: browsers keep strings as UTF-16. */
-      function storageBytes(keys) {
-        var total = 0
-        if (typeof window === 'undefined' || !window.localStorage) return total
-        for (var index = 0; index < keys.length; index += 1) {
-          try {
-            var raw = window.localStorage.getItem(keys[index])
-            if (raw !== null) total += raw.length * 2
-          } catch (error) {
-            /* private mode */
-          }
-        }
-        return total
-      }
-
-      function clearStorageKeys(keys) {
-        if (typeof window === 'undefined' || !window.localStorage) return
-        for (var index = 0; index < keys.length; index += 1) {
-          try {
-            window.localStorage.removeItem(keys[index])
-          } catch (error) {
-            /* private mode */
-          }
-        }
-      }
+    /**
+     * @param {{prefs: object, patchPrefs: Function, lyricOffsetOpen: boolean, setLyricOffsetOpen: Function,
+     *   lyricOffsetDraft: number, setLyricOffsetDraft: Function, lyricFilterOpen: boolean,
+     *   setLyricFilterOpen: Function, lyricFilterPresets: object, toggleLyricFilterPreset: Function}} deps
+     */
+    function createLyricDialogs(deps) {
+      var prefs = deps.prefs
+      var patchPrefs = deps.patchPrefs
+      var lyricOffsetOpen = deps.lyricOffsetOpen
+      var setLyricOffsetOpen = deps.setLyricOffsetOpen
+      var lyricOffsetDraft = deps.lyricOffsetDraft
+      var setLyricOffsetDraft = deps.setLyricOffsetDraft
+      var lyricFilterOpen = deps.lyricFilterOpen
+      var setLyricFilterOpen = deps.setLyricFilterOpen
+      var lyricFilterPresets = deps.lyricFilterPresets
+      var toggleLyricFilterPreset = deps.toggleLyricFilterPreset
 
       function currentLyricGlobalOffset() {
         return clampLyricGlobalOffset(prefs.lyricGlobalOffsetMs)
@@ -45771,7 +46031,6 @@ window.__ModuleLoader__.load({
         )
       }
 
-      /** The lyric filter window: the two ready-made line presets plus free words. */
       function lyricFilterDialog() {
         if (!lyricFilterOpen) return null
         return h(
@@ -45832,6 +46091,33 @@ window.__ModuleLoader__.load({
           ),
         )
       }
+
+      return {
+        lyricOffsetDialog: lyricOffsetDialog,
+        lyricFilterDialog: lyricFilterDialog,
+        currentLyricGlobalOffset: currentLyricGlobalOffset,
+        formatLyricOffset: formatLyricOffset,
+        adjustLyricOffsetDraft: adjustLyricOffsetDraft,
+      }
+    }
+
+    // ── src/client/components/ui/settings/online-tab.js
+    /**
+     * 设置页「在线平台」页签：各平台登录状态、扫码入口与本地服务状态。
+     *
+     * 从 settings/tabs.js 提出（批次 5）。它自带一个头像助手（accountAvatar），
+     * 其余依赖都是「当前在线状态」与导航表单草稿。
+     */
+
+    /**
+     * @param {{online: object, busy: boolean, navForm: object, navOpen: string, setNavOpen: Function}} deps
+     */
+    function createOnlineTab(deps) {
+      var online = deps.online
+      var busy = deps.busy
+      var navForm = deps.navForm
+      var navOpen = deps.navOpen
+      var setNavOpen = deps.setNavOpen
 
       function accountAvatar(info) {
         if (info.avatarUrl) {
@@ -46091,6 +46377,44 @@ window.__ModuleLoader__.load({
         ]
       }
 
+
+      return { tab: onlineTab, accountAvatar: accountAvatar }
+    }
+
+    // ── src/client/components/ui/settings/library-tab.js
+    /**
+     * 设置页「媒体库」页签：音乐目录、扫描状态、缓存与重置入口。
+     *
+     * 从 settings/tabs.js 提出（批次 5）。它读写目录草稿、缓存统计与「清空数据」的
+     * 分阶段动作，并复用 cache-tab 提供的两个 localStorage 助手。
+     */
+
+    /**
+     * @param {{prefs: object, patchPrefs: Function, library: object, cache: object, setCache: Function,
+     *   data: object, setData: Function, setResetStage: Function, storageTick: number, setStorageTick: Function,
+     *   rootDraft: string, setRootDraft: Function, busy: boolean, setBusy: Function,
+     *   backupDialog: object, loadConfig: Function, storageBytes: Function, clearStorageKeys: Function}} deps
+     */
+    function createLibraryTab(deps) {
+      var prefs = deps.prefs
+      var patchPrefs = deps.patchPrefs
+      var library = deps.library
+      var cache = deps.cache
+      var setCache = deps.setCache
+      var data = deps.data
+      var setData = deps.setData
+      var setResetStage = deps.setResetStage
+      var storageTick = deps.storageTick
+      var setStorageTick = deps.setStorageTick
+      var rootDraft = deps.rootDraft
+      var setRootDraft = deps.setRootDraft
+      var busy = deps.busy
+      var setBusy = deps.setBusy
+      var backupDialog = deps.backupDialog
+      var loadConfig = deps.loadConfig
+      var storageBytes = deps.storageBytes
+      var clearStorageKeys = deps.clearStorageKeys
+
       function libraryTab() {
         var config = library.config || { roots: [], hiddenRoots: [], depth: 4 }
         var roots = Array.isArray(config.roots) ? config.roots : []
@@ -46266,6 +46590,88 @@ window.__ModuleLoader__.load({
             showToast(t('settings.foldersAdded', { n: roots.length }))
           }
         })
+      }
+
+      // 「存储与缓存」页签在 settings/cache-tab.js（327 行，设置里最大的一块）。
+      var cacheModule = createCacheTab({
+        prefs: prefs,
+        patchPrefs: patchPrefs,
+        library: library,
+        cache: cache,
+        setCache: setCache,
+        data: data,
+        setData: setData,
+        storageTick: storageTick,
+        setStorageTick: setStorageTick,
+        setResetStage: setResetStage,
+        loadConfig: deps.loadConfig,
+        busy: busy,
+        setBusy: setBusy,
+        backupDialog: backupDialog,
+      })
+      var cacheTab = cacheModule.tab
+      var storageBytes = cacheModule.storageBytes
+      var clearStorageKeys = cacheModule.clearStorageKeys
+
+
+      return { tab: libraryTab, addRoot: addRoot }
+    }
+
+    // ── src/client/components/ui/settings/cache-tab.js
+    /**
+     * 设置页「存储与缓存」页签。
+     *
+     * 从 settings/tabs.js 提出（批次 5）。它是设置里最大的一块（327 行）：媒体缓存、
+     * 插件数据分类、localStorage 行、缓存目录与上限，全都围绕「占了多少、怎么清」。
+     *
+     * 依赖按用途分组传入：缓存的读数与刷新函数、数据统计、目录配置，以及共用的 prefs。
+     */
+
+    /**
+     * @param {{prefs: object, patchPrefs: Function, library: object, cache: object, setCache: Function,
+     *   data: object, setData: Function, storageTick: number, setStorageTick: Function,
+     *   setResetStage: Function, loadConfig: Function}} deps
+     */
+    function createCacheTab(deps) {
+      var prefs = deps.prefs
+      var patchPrefs = deps.patchPrefs
+      var library = deps.library
+      var cache = deps.cache
+      var setCache = deps.setCache
+      var data = deps.data
+      var setData = deps.setData
+      var storageTick = deps.storageTick
+      var setStorageTick = deps.setStorageTick
+      var setResetStage = deps.setResetStage
+      var loadConfig = deps.loadConfig
+      var busy = deps.busy
+      var setBusy = deps.setBusy
+      var backupDialog = deps.backupDialog
+
+      /** localStorage 里这些键占的字节（UTF-16 每字符 2 字节）；私有模式读不到就算 0。 */
+      function storageBytes(keys) {
+        var total = 0
+        if (typeof window === 'undefined' || !window.localStorage) return total
+        for (var index = 0; index < keys.length; index += 1) {
+          try {
+            var raw = window.localStorage.getItem(keys[index])
+            if (raw !== null) total += raw.length * 2
+          } catch (error) {
+            /* private mode */
+          }
+        }
+        return total
+      }
+
+      function clearStorageKeys(keys) {
+        if (typeof window === 'undefined' || !window.localStorage) return
+        for (var index = 0; index < keys.length; index += 1) {
+          try {
+            window.localStorage.removeItem(keys[index])
+          } catch (error) {
+            /* private mode */
+          }
+        }
       }
 
       function cacheTab() {
@@ -46597,6 +47003,223 @@ window.__ModuleLoader__.load({
         ]
       }
 
+      return { tab: cacheTab, storageBytes: storageBytes, clearStorageKeys: clearStorageKeys }
+    }
+
+    // ── src/client/components/ui/settings/tabs.js
+    /**
+     * 设置弹窗的页签与对话框：外观、歌词、在线、媒体库、缓存与备份。
+     *
+     * 从 SettingsSheet 提出；prefs 与各页签状态经 deps 注入为局部别名（每次渲染重建）。
+     */
+    function createSettingsTabs(deps) {
+      var prefs = deps.prefs
+      var library = deps.library
+      var online = deps.online
+      var cache = deps.cache
+      var setCache = deps.setCache
+      var data = deps.data
+      var setData = deps.setData
+      var setResetStage = deps.setResetStage
+      var backupOpen = deps.backupOpen
+      var setBackupOpen = deps.setBackupOpen
+      var storageTick = deps.storageTick
+      var setStorageTick = deps.setStorageTick
+      var rootDraft = deps.rootDraft
+      var setRootDraft = deps.setRootDraft
+      var busy = deps.busy
+      var setBusy = deps.setBusy
+      var navForm = deps.navForm
+      var navOpen = deps.navOpen
+      var setNavOpen = deps.setNavOpen
+      var disclosures = deps.disclosures
+      var setDisclosures = deps.setDisclosures
+      var lyricOffsetOpen = deps.lyricOffsetOpen
+      var setLyricOffsetOpen = deps.setLyricOffsetOpen
+      var lyricOffsetDraft = deps.lyricOffsetDraft
+      var setLyricOffsetDraft = deps.setLyricOffsetDraft
+      var lyricFilterOpen = deps.lyricFilterOpen
+      var setLyricFilterOpen = deps.setLyricFilterOpen
+      var perfResult = deps.perfResult
+      var patchPrefs = deps.patchPrefs
+      var lyricFilterPresets = deps.lyricFilterPresets
+      var toggleLyricFilterPreset = deps.toggleLyricFilterPreset
+      var perfSummary = deps.perfSummary
+      var runPerfCheck = deps.runPerfCheck
+      var backupDialog = deps.backupDialog
+
+
+      /** The listener order of sidecar formats, normalized against the default list. */
+      function lyricFormatOrder() {
+        var order = Array.isArray(prefs.lyricFormatOrder) && prefs.lyricFormatOrder.length > 0
+          ? prefs.lyricFormatOrder.slice()
+          : LYRIC_FORMAT_FALLBACK.slice()
+        for (var index = 0; index < LYRIC_FORMAT_FALLBACK.length; index += 1) {
+          if (order.indexOf(LYRIC_FORMAT_FALLBACK[index]) < 0) order.push(LYRIC_FORMAT_FALLBACK[index])
+        }
+        return order
+      }
+
+      function lyricFormatSummary() {
+        return t('settings.lyricFormatSummary', { format: '.' + lyricFormatOrder()[0] })
+      }
+
+      /** The sidecar lyric formats, reorderable: the first one wins when a track has several. */
+      function lyricFormatOrderRows() {
+        var order = lyricFormatOrder()
+        function move(from, delta) {
+          var target = from + delta
+          if (from < 0 || target < 0 || from >= order.length || target >= order.length) return
+          var next = order.slice()
+          var item = next.splice(from, 1)[0]
+          next.splice(target, 0, item)
+          patchPrefs({ lyricFormatOrder: next })
+        }
+        return h(
+          'div',
+          { className: 'mp-lyric-format-list' },
+          order.map(function (format, index) {
+            return h(
+              'div',
+              { key: format, className: 'mp-lyric-format-row' },
+              h('span', { className: 'mp-lyric-format-name' }, format.toUpperCase()),
+              index > 0 ? mpSmallButton('\u2191', function () { move(index, -1) }) : null,
+              index < order.length - 1 ? mpSmallButton('\u2193', function () { move(index, 1) }) : null,
+            )
+          }),
+        )
+      }
+
+      /** One settings page title: a page-level heading plus an optional summary at the right. */
+
+      /** A compact expandable block: summary stays visible, the heavy body folds away. */
+      function settingsDisclosure(key, label, summary, content) {
+        var open = disclosures[key] === true
+        return h(
+          'div',
+          { key: 'disclosure-' + key, className: 'mp-set-disclosure' + (open ? ' is-open' : '') },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'mp-set-disclosure-head',
+              'aria-expanded': open ? 'true' : 'false',
+              onClick: function () {
+                var next = Object.assign({}, disclosures)
+                next[key] = !open
+                setDisclosures(next)
+              },
+            },
+            h('span', { className: 'mp-set-disclosure-title' }, label),
+            summary ? h('span', { className: 'mp-set-disclosure-summary' }, summary) : null,
+            h('span', { className: 'mp-set-disclosure-chevron', 'aria-hidden': 'true' }, icon(open ? 'chevronDown' : 'chevronRight', 14)),
+          ),
+          open ? h('div', { className: 'mp-set-disclosure-body' }, content) : null,
+        )
+      }
+
+      /** One settings group: Folia's heading over one card of rows. */
+
+      /** The lyric page's groups read their label from LYRIC_GROUP_DEFS. */
+      function lyricGroup(key, rows) {
+        var def = null
+        for (var index = 0; index < LYRIC_GROUP_DEFS.length; index += 1) {
+          if (LYRIC_GROUP_DEFS[index].key === key) def = LYRIC_GROUP_DEFS[index]
+        }
+        return def === null ? null : settingsGroup('lyric-' + key, def.labelKey, rows)
+      }
+
+      /** Bytes held by these localStorage keys: browsers keep strings as UTF-16. */
+
+
+
+
+
+
+      /** The lyric filter window: the two ready-made line presets plus free words. */
+
+
+      // 「外观」页签在 settings/appearance-tab.js。
+      var appearanceTab = createAppearanceTab({
+        prefs: prefs,
+        patchPrefs: patchPrefs,
+        perfResult: perfResult,
+        perfSummary: perfSummary,
+        runPerfCheck: runPerfCheck,
+        settingsDisclosure: settingsDisclosure,
+      })
+      // 两个歌词对话框与三个偏移助手在 settings/lyric-dialogs.js。
+      var lyricDialogs = createLyricDialogs({
+        prefs: prefs,
+        patchPrefs: patchPrefs,
+        lyricOffsetOpen: lyricOffsetOpen,
+        setLyricOffsetOpen: setLyricOffsetOpen,
+        lyricOffsetDraft: lyricOffsetDraft,
+        setLyricOffsetDraft: setLyricOffsetDraft,
+        lyricFilterOpen: lyricFilterOpen,
+        setLyricFilterOpen: setLyricFilterOpen,
+        lyricFilterPresets: lyricFilterPresets,
+        toggleLyricFilterPreset: toggleLyricFilterPreset,
+      })
+      var lyricOffsetDialog = lyricDialogs.lyricOffsetDialog
+      var lyricFilterDialog = lyricDialogs.lyricFilterDialog
+      var currentLyricGlobalOffset = lyricDialogs.currentLyricGlobalOffset
+      var formatLyricOffset = lyricDialogs.formatLyricOffset
+      var adjustLyricOffsetDraft = lyricDialogs.adjustLyricOffsetDraft
+
+      // 「在线平台」页签（含头像助手）在 settings/online-tab.js。
+      var onlineModule = createOnlineTab({
+        online: online,
+        busy: busy,
+        navForm: navForm,
+        navOpen: navOpen,
+        setNavOpen: setNavOpen,
+      })
+      var onlineTab = onlineModule.tab
+      var accountAvatar = onlineModule.accountAvatar
+      // 「媒体库」页签（含添加目录）在 settings/library-tab.js。
+      var libraryModule = createLibraryTab({
+        prefs: prefs,
+        patchPrefs: patchPrefs,
+        library: library,
+        cache: cache,
+        setCache: setCache,
+        data: data,
+        setData: setData,
+        setResetStage: setResetStage,
+        storageTick: storageTick,
+        setStorageTick: setStorageTick,
+        rootDraft: rootDraft,
+        setRootDraft: setRootDraft,
+        busy: busy,
+        setBusy: setBusy,
+        backupDialog: backupDialog,
+        loadConfig: deps.loadConfig,
+        storageBytes: storageBytes,
+        clearStorageKeys: clearStorageKeys,
+      })
+      var libraryTab = libraryModule.tab
+      var addRoot = libraryModule.addRoot
+      // 「存储与缓存」页签与两个 localStorage 助手在 settings/cache-tab.js。
+      var cacheModule = createCacheTab({
+        prefs: prefs,
+        patchPrefs: patchPrefs,
+        library: library,
+        cache: cache,
+        setCache: setCache,
+        data: data,
+        setData: setData,
+        storageTick: storageTick,
+        setStorageTick: setStorageTick,
+        setResetStage: setResetStage,
+        loadConfig: deps.loadConfig,
+        busy: busy,
+        setBusy: setBusy,
+        backupDialog: backupDialog,
+      })
+      var cacheTab = cacheModule.tab
+      var storageBytes = cacheModule.storageBytes
+      var clearStorageKeys = cacheModule.clearStorageKeys
       return {
         appearanceTab: appearanceTab,
         lyricFormatOrder: lyricFormatOrder,
@@ -50658,7 +51281,7 @@ window.__ModuleLoader__.load({
       })
     }
 
-    // ── src/client/panel-v3/model/ui-menu.js
+    // ── src/client/panel-v3/ui/menu.js
     /**
      * 面板的菜单组件。
      */
@@ -50773,7 +51396,7 @@ window.__ModuleLoader__.load({
        shared view parts
        ============================================================ */
 
-    // ── src/client/panel-v3/model/ui-list.js
+    // ── src/client/panel-v3/ui/list.js
     /**
      * 面板的行/列表/网格组件。
      */
@@ -51088,7 +51711,7 @@ window.__ModuleLoader__.load({
       }))
     }
 
-    // ── src/client/panel-v3/model/ui.js
+    // ── src/client/panel-v3/ui/primitives.js
     /**
      * 面板数据层共用的 UI 原语：菜单、页头、空态、骨架、行/列表/网格/大卡。
      */
@@ -53102,9 +53725,12 @@ window.__ModuleLoader__.load({
      * 在线页面入口：实现拆在 online-{discover,daily,cloud,lists}.js。
      */
 
-    // ── src/client/panel-v3/pages/online-detail.js
+    // ── src/client/panel-v3/pages/online-detail/playlist.js
     /**
-     * 在线详情页：歌单、专辑、歌手与歌手全部歌曲。
+     * 在线歌单详情页（Folia 的 QueueTab 之外的在线集合页）。
+     *
+     * 从 panel-v3/pages/online-detail.js 提出（批次 5）。它是详情页里最大的一块（234 行）：
+     * 播放全部、定位当前、分页加载与空态都在这里。
      */
 
     function P3OnlinePlaylistPage(props) {
@@ -53341,6 +53967,14 @@ window.__ModuleLoader__.load({
           : h(P3Empty, { icon: 'list', title: t('p3.playlistEmpty') }),
       })
     }
+
+    // ── src/client/panel-v3/pages/online-detail/album-artist.js
+    /**
+     * 在线专辑与歌手详情：专辑曲目、歌手热门与「全部歌曲」。
+     *
+     * 从 panel-v3/pages/online-detail.js 提出（批次 5）。歌手页带一个路由助手
+     * （p3ArtistSongsRouteTarget），把「全部歌曲」的入口参数翻译成路由参数。
+     */
 
     function P3OnlineAlbumPage(props) {
       var collection = p3Collection.get().album
@@ -54932,312 +55566,11 @@ window.__ModuleLoader__.load({
 
     // ── src/client/panel-v3/shell/queue.js
     /**
-     * 播放队列：波形、进度、队列弹层与定位当前播放。
+     * 定位当前播放：滚动到正在响的那一行，并在加载中的在线歌单上重试。
+     *
+     * 队列面板组件本身在 components/ui/shared/queue-panel.js（批次 5 搬出）；这里只剩
+     * 与导航/列表 DOM 相关的定位逻辑，属于面板外壳的职责。
      */
-
-    var P3_QUEUE_BANDS = [0, 3, 8, 20, 48]
-
-    /**
-     * The playing row's index turns into live bars, so the queue says which row is sounding
-     * even when the row is scrolled away from the transport. Bars fall back to a quiet static
-     * shape while paused; the animation only runs for the visible row.
-     */
-    function P3QueueWave(props) {
-      var pair = useState([0.18, 0.3, 0.22, 0.14])
-      var levels = pair[0]
-      var setLevels = pair[1]
-      useEffect(function () {
-        if (props.playing !== true) {
-          setLevels([0.18, 0.3, 0.22, 0.14])
-          return undefined
-        }
-        var frame = 0
-        var last = 0
-        function tick(now) {
-          frame = requestAnimationFrame(tick)
-          if (now - last < 70) return
-          last = now
-          var data = player.getWave()
-          if (data === null || data.length === 0) return
-          var next = []
-          for (var band = 0; band < P3_QUEUE_BANDS.length - 1; band += 1) {
-            var start = P3_QUEUE_BANDS[band]
-            var end = Math.min(P3_QUEUE_BANDS[band + 1], data.length)
-            var sum = 0
-            for (var i = start; i < end; i += 1) sum += data[i]
-            var avg = end > start ? sum / (end - start) : 0
-            next.push(0.08 + Math.pow(Math.max(0, Math.min(1, (avg - 4) / 240)), 1.3) * 0.92)
-          }
-          setLevels(next)
-        }
-        frame = requestAnimationFrame(tick)
-        return function () {
-          cancelAnimationFrame(frame)
-        }
-      }, [props.playing])
-      return h(
-        'span',
-        { className: 'mpv3-queue-wave', 'aria-hidden': 'true' },
-        levels.map(function (level, index) {
-          return h('i', { key: index, style: { height: Math.round(3 + level * 9) + 'px' } })
-        }),
-      )
-    }
-
-    function P3QueueSeek(props) {
-      var time = usePlayerTime()
-      var duration = effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true)
-      var position = duration > 0 ? Math.max(0, Math.min(Number(time.currentTime) || 0, duration)) : 0
-      return h('div', { className: 'mpv3-queue-seek' },
-        h('span', { className: 'mpv3-queue-time' }, fmtClock(position)),
-        h(SeekBar, { fallbackDuration: props.fallbackDuration }),
-        h('span', { className: 'mpv3-queue-time' }, fmtClock(duration)),
-      )
-    }
-
-    function P3Queue(props) {
-      var snap = usePlayerSnapshot()
-      var dragFrom = useRef(null)
-      var listRef = useRef(null)
-      var currentRowRef = useRef(null)
-      var clearPair = useState(false)
-      var clearArmed = clearPair[0]
-      var setClearArmed = clearPair[1]
-      var current = snap.queue[snap.index] || null
-
-      // 关闭队列时收起二次确认，下次打开从干净状态开始。
-      useEffect(function () {
-        if (!props.open) setClearArmed(false)
-      }, [props.open])
-
-      // Opening the queue brings the playing row into view (the row before it goes to the top,
-      // Folia's alignment). It runs on open only: a row the reader just clicked is already on
-      // screen, and re-positioning the list under that click made it jump.
-      useEffect(function () {
-        if (!props.open) return undefined
-        var cancelled = false
-        var attempts = 0
-        var frame = 0
-        var schedule =
-          typeof requestAnimationFrame === 'function'
-            ? function (fn) { return requestAnimationFrame(fn) }
-            : function (fn) { return setTimeout(fn, 16) }
-        var unschedule =
-          typeof cancelAnimationFrame === 'function'
-            ? function (id) { cancelAnimationFrame(id) }
-            : function (id) { clearTimeout(id) }
-        function place() {
-          if (cancelled) return
-          var list = listRef.current
-          var rowEl = currentRowRef.current
-          if (list === null || rowEl === null) return
-          // A popover stays display:none until showPopover() runs, so the first measurement can
-          // be zero-sized; try the next frames instead of scrolling to nowhere.
-          if (list.clientHeight === 0 || rowEl.getBoundingClientRect().height === 0) {
-            attempts += 1
-            if (attempts < 6) frame = schedule(place)
-            return
-          }
-          var listRect = list.getBoundingClientRect()
-          var rowRect = rowEl.getBoundingClientRect()
-          if (rowRect.top >= listRect.top && rowRect.bottom <= listRect.bottom) return
-          var offset = rowRect.top - listRect.top + list.scrollTop
-          var previous = rowEl.previousElementSibling
-          var lead = previous !== null && previous.classList && previous.classList.contains('mpv3-queue-row')
-            ? previous.getBoundingClientRect().height
-            : 0
-          list.scrollTop = Math.max(0, Math.round(offset - lead))
-        }
-        frame = schedule(place)
-        return function () {
-          cancelled = true
-          unschedule(frame)
-        }
-      }, [props.open])
-
-      useEffect(function () {
-        if (!props.open) return undefined
-        function onDown(event) {
-          var target = event.target
-          if (!target || typeof target.closest !== 'function') return
-          // Every queue control is ignored here, so clicking the same button again toggles
-          // instead of closing on pointerdown and reopening on click.
-          if (
-            target.closest('.mpv3-queue') ||
-            target.closest('.mpv3-queue-btn') ||
-            target.closest('.mp-pb-queue-wrap') ||
-            target.closest('.mp-composer-cluster')
-          ) return
-          // A confirmation/dialog opened from the queue should not dismiss it behind the dialog.
-          if (target.closest('[role="dialog"]') || target.closest('.mp-overlay')) return
-          props.onClose()
-        }
-        document.addEventListener('pointerdown', onDown, true)
-        return function () { document.removeEventListener('pointerdown', onDown, true) }
-      }, [props.open, props.onClose])
-
-      if (!props.open) return null
-
-      // Folia's queue shows the queue in its own order: a shuffled queue IS the play order.
-      var order = snap.queue.map(function (_, index) { return index })
-
-      function selectQueue(index) {
-        if (dragFrom.current !== null) return
-        player.select(snap.queue, index)
-      }
-
-      function removeAt(index) {
-        player.removeQueueAt(index)
-      }
-
-      function dropAt(position) {
-        var from = dragFrom.current
-        dragFrom.current = null
-        if (from === null || from === position) return
-        var indices = order.slice()
-        var moved = indices.splice(from, 1)[0]
-        indices.splice(position, 0, moved)
-        player.reorderQueue(indices)
-      }
-
-      function row(track, index, position, isCurrent) {
-        return h('div', {
-          key: track.path + ':' + index,
-          ref: isCurrent ? currentRowRef : undefined,
-          role: 'button',
-          tabIndex: 0,
-          draggable: true,
-          className: cx('mpv3-queue-row', isCurrent && 'is-cur'),
-          'aria-current': isCurrent ? 'true' : undefined,
-          onClick: function () { selectQueue(index) },
-          onKeyDown: function (event) {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault()
-              selectQueue(index)
-            }
-          },
-          onDragStart: function (event) {
-            dragFrom.current = position
-            if (event.dataTransfer) {
-              event.dataTransfer.effectAllowed = 'move'
-              event.dataTransfer.setData('text/plain', String(position))
-            }
-          },
-          onDragOver: function (event) {
-            if (dragFrom.current === null) return
-            event.preventDefault()
-            if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
-          },
-          onDrop: function (event) {
-            event.preventDefault()
-            dropAt(position)
-          },
-          onDragEnd: function () { dragFrom.current = null },
-        },
-          h('span', { className: 'mpv3-queue-idx' }, isCurrent ? h(P3QueueWave, { playing: snap.playing }) : String(position + 1)),
-          h('span', { className: 'mpv3-queue-cover' }, h(Cover, { src: trackCoverSrc(track), iconSize: 12 })),
-          h('span', { className: 'mpv3-queue-main' }, h('span', { className: 'mpv3-queue-name' }, trackTitleOf(track)), h('span', { className: 'mpv3-queue-artist' }, trackArtistOf(track))),
-          h('span', { className: 'mpv3-queue-time' }, fmtClock(track.durationSec || 0)),
-          h(IconButton, {
-            icon: 'x',
-            size: 13,
-            title: t('p3.removeFromQueue'),
-            className: 'mpv3-queue-remove',
-            onClick: function (event) {
-              event.stopPropagation()
-              removeAt(index)
-            },
-          }),
-        )
-      }
-
-      return h('aside', {
-        className: cx('mpv3-queue', props.floating === true && 'is-floating', props.className),
-        style: props.style,
-        role: 'dialog',
-        'aria-label': t('page.queue'),
-      },
-        h('div', { className: 'mpv3-queue-head' },
-          h('strong', null, t('page.queue')),
-          h('span', null, snap.queue.length + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
-          h('span', { className: 'mpv3-grow' }),
-          snap.queue.length > 0 ? h(IconButton, {
-            icon: 'trash',
-            size: 15,
-            className: 'mpv3-queue-clear',
-            title: t('p3.clearQueue'),
-            onClick: function () { setClearArmed(true) },
-          }) : null,
-          h(IconButton, {
-            icon: playModeIcon(playModeOf(snap)),
-            size: 15,
-            className: 'mpv3-queue-mode',
-            active: playModeOf(snap) !== 'sequence',
-            title: t('p3.playMode') + ': ' + playModeLabel(playModeOf(snap)),
-            onClick: function () { cyclePlayMode(snap) },
-          }),
-          h(IconButton, { icon: 'target', size: 15, title: t('page.locateCurrent'), onClick: function () { props.onLocate() } }),
-          h(IconButton, { icon: 'x', size: 15, title: t('page.close'), onClick: props.onClose }),
-        ),
-        clearArmed
-          ? h('div', { className: 'mpv3-queue-confirm', role: 'alertdialog', 'aria-label': t('p3.clearQueue') },
-              h('p', { className: 'mpv3-queue-confirm-text' }, t('p3.clearQueueConfirm')),
-              h('div', { className: 'mpv3-queue-confirm-actions' },
-                h(Button, { variant: 'ghost', onClick: function () { setClearArmed(false) } }, t('page.cancel')),
-                h(Button, { variant: 'primary', onClick: function () {
-                  setClearArmed(false)
-                  player.clearQueue()
-                  props.onClose()
-                } }, t('page.done')),
-              ),
-            )
-          : null,
-        h('div', { className: 'mpv3-queue-list', ref: listRef },
-          // The whole queue, in play order, the playing row marked where it stands — the list
-          // used to drop everything before the current track, so nothing already played was left.
-          order.map(function (index, position) {
-            var track = snap.queue[index]
-            if (!track) return null
-            return row(track, index, position, index === snap.index)
-          }),
-          snap.queue.length === 0 ? h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty'))) : null,
-        ),
-        h('div', { className: 'mpv3-queue-foot' },
-          h('div', { className: 'mpv3-queue-transport' },
-            h(IconButton, {
-              icon: 'prev',
-              size: 16,
-              title: t('page.prev'),
-              disabled: snap.queue.length === 0,
-              onClick: function () { player.prev() },
-            }),
-            h(IconButton, {
-              icon: snap.playing ? 'pause' : 'play',
-              size: 16,
-              title: snap.playing ? t('page.pause') : t('page.play'),
-              className: 'mpv3-queue-play',
-              onClick: function () { player.toggle() },
-            }),
-            h(IconButton, {
-              icon: 'next',
-              size: 16,
-              title: t('page.next'),
-              disabled: snap.queue.length === 0,
-              onClick: function () { player.next() },
-            }),
-          ),
-          h(P3QueueSeek, { fallbackDuration: current && current.durationSec ? current.durationSec : 0 }),
-          h(VolumeControl, {
-            value: snap.volume,
-            muted: snap.muted,
-            showValue: true,
-            onChange: function (next) { player.setVolume(next) },
-            onMutedChange: function (next) { player.setMuted(next) },
-          }),
-        ),
-      )
-    }
-
     function p3LocateRow(path, attempt, onDone) {
       var rows = Array.prototype.slice.call(document.querySelectorAll('.mpv3-row'))
       var row = null
@@ -55507,7 +55840,7 @@ window.__ModuleLoader__.load({
             !search.open && !collection.snapshot ? h(P3ViewBar, { library: library, online: online }) : null,
             h(P3Content, { library: library, online: online, prefs: prefs }),
           ),
-          h(P3Queue, { open: queueOpen, onClose: function () { setQueueOpen(false) }, onLocate: function () { p3LocateCurrent(snap); setQueueOpen(false) } }),
+          h(QueuePanel, { open: queueOpen, onClose: function () { setQueueOpen(false) }, onLocate: function () { p3LocateCurrent(snap); setQueueOpen(false) } }),
         ),
         h(P3PlayerBar, {
           favoriteSet: p3FavoriteSet(library.favorites),
@@ -55639,13 +55972,327 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ── src/client/components/ui/shared/queue-panel.js
+    /**
+     * 队列面板：播放卡、播放页、输入框旁的队列弹层都渲染同一个组件。
+     *
+     * 从 panel-v3/shell/queue.js 搬出（批次 5）。它原先住在面板外壳里，于是 components/
+     * 下的播放卡与播放页反过来依赖 panel-v3——方向倒了：外壳应该依赖组件，不是反过来。
+     * 搬完之后 P3_ 前缀也一起去掉，名字按用途叫 QueuePanel / QueueWave / QueueSeek。
+     *
+     * 拖拽重排、二次确认清空、点外部关闭、打开时把当前行滚进视野，都在这里。
+     */
+
+    var QUEUE_WAVE_BANDS = [0, 3, 8, 20, 48]
+
+    /**
+     * The playing row's index turns into live bars, so the queue says which row is sounding
+     * even when the row is scrolled away from the transport. Bars fall back to a quiet static
+     * shape while paused; the animation only runs for the visible row.
+     */
+    function QueueWave(props) {
+      var pair = useState([0.18, 0.3, 0.22, 0.14])
+      var levels = pair[0]
+      var setLevels = pair[1]
+      useEffect(function () {
+        if (props.playing !== true) {
+          setLevels([0.18, 0.3, 0.22, 0.14])
+          return undefined
+        }
+        var frame = 0
+        var last = 0
+        function tick(now) {
+          frame = requestAnimationFrame(tick)
+          if (now - last < 70) return
+          last = now
+          var data = player.getWave()
+          if (data === null || data.length === 0) return
+          var next = []
+          for (var band = 0; band < QUEUE_WAVE_BANDS.length - 1; band += 1) {
+            var start = QUEUE_WAVE_BANDS[band]
+            var end = Math.min(QUEUE_WAVE_BANDS[band + 1], data.length)
+            var sum = 0
+            for (var i = start; i < end; i += 1) sum += data[i]
+            var avg = end > start ? sum / (end - start) : 0
+            next.push(0.08 + Math.pow(Math.max(0, Math.min(1, (avg - 4) / 240)), 1.3) * 0.92)
+          }
+          setLevels(next)
+        }
+        frame = requestAnimationFrame(tick)
+        return function () {
+          cancelAnimationFrame(frame)
+        }
+      }, [props.playing])
+      return h(
+        'span',
+        { className: 'mpv3-queue-wave', 'aria-hidden': 'true' },
+        levels.map(function (level, index) {
+          return h('i', { key: index, style: { height: Math.round(3 + level * 9) + 'px' } })
+        }),
+      )
+    }
+
+    function QueueSeek(props) {
+      var time = usePlayerTime()
+      var duration = effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true)
+      var position = duration > 0 ? Math.max(0, Math.min(Number(time.currentTime) || 0, duration)) : 0
+      return h('div', { className: 'mpv3-queue-seek' },
+        h('span', { className: 'mpv3-queue-time' }, fmtClock(position)),
+        h(SeekBar, { fallbackDuration: props.fallbackDuration }),
+        h('span', { className: 'mpv3-queue-time' }, fmtClock(duration)),
+      )
+    }
+
+    function QueuePanel(props) {
+      var snap = usePlayerSnapshot()
+      var dragFrom = useRef(null)
+      var listRef = useRef(null)
+      var currentRowRef = useRef(null)
+      var clearPair = useState(false)
+      var clearArmed = clearPair[0]
+      var setClearArmed = clearPair[1]
+      var current = snap.queue[snap.index] || null
+
+      // 关闭队列时收起二次确认，下次打开从干净状态开始。
+      useEffect(function () {
+        if (!props.open) setClearArmed(false)
+      }, [props.open])
+
+      // Opening the queue brings the playing row into view (the row before it goes to the top,
+      // Folia's alignment). It runs on open only: a row the reader just clicked is already on
+      // screen, and re-positioning the list under that click made it jump.
+      useEffect(function () {
+        if (!props.open) return undefined
+        var cancelled = false
+        var attempts = 0
+        var frame = 0
+        var schedule =
+          typeof requestAnimationFrame === 'function'
+            ? function (fn) { return requestAnimationFrame(fn) }
+            : function (fn) { return setTimeout(fn, 16) }
+        var unschedule =
+          typeof cancelAnimationFrame === 'function'
+            ? function (id) { cancelAnimationFrame(id) }
+            : function (id) { clearTimeout(id) }
+        function place() {
+          if (cancelled) return
+          var list = listRef.current
+          var rowEl = currentRowRef.current
+          if (list === null || rowEl === null) return
+          // A popover stays display:none until showPopover() runs, so the first measurement can
+          // be zero-sized; try the next frames instead of scrolling to nowhere.
+          if (list.clientHeight === 0 || rowEl.getBoundingClientRect().height === 0) {
+            attempts += 1
+            if (attempts < 6) frame = schedule(place)
+            return
+          }
+          var listRect = list.getBoundingClientRect()
+          var rowRect = rowEl.getBoundingClientRect()
+          if (rowRect.top >= listRect.top && rowRect.bottom <= listRect.bottom) return
+          var offset = rowRect.top - listRect.top + list.scrollTop
+          var previous = rowEl.previousElementSibling
+          var lead = previous !== null && previous.classList && previous.classList.contains('mpv3-queue-row')
+            ? previous.getBoundingClientRect().height
+            : 0
+          list.scrollTop = Math.max(0, Math.round(offset - lead))
+        }
+        frame = schedule(place)
+        return function () {
+          cancelled = true
+          unschedule(frame)
+        }
+      }, [props.open])
+
+      useEffect(function () {
+        if (!props.open) return undefined
+        function onDown(event) {
+          var target = event.target
+          if (!target || typeof target.closest !== 'function') return
+          // Every queue control is ignored here, so clicking the same button again toggles
+          // instead of closing on pointerdown and reopening on click.
+          if (
+            target.closest('.mpv3-queue') ||
+            target.closest('.mpv3-queue-btn') ||
+            target.closest('.mp-pb-queue-wrap') ||
+            target.closest('.mp-composer-cluster')
+          ) return
+          // A confirmation/dialog opened from the queue should not dismiss it behind the dialog.
+          if (target.closest('[role="dialog"]') || target.closest('.mp-overlay')) return
+          props.onClose()
+        }
+        document.addEventListener('pointerdown', onDown, true)
+        return function () { document.removeEventListener('pointerdown', onDown, true) }
+      }, [props.open, props.onClose])
+
+      if (!props.open) return null
+
+      // Folia's queue shows the queue in its own order: a shuffled queue IS the play order.
+      var order = snap.queue.map(function (_, index) { return index })
+
+      function selectQueue(index) {
+        if (dragFrom.current !== null) return
+        player.select(snap.queue, index)
+      }
+
+      function removeAt(index) {
+        player.removeQueueAt(index)
+      }
+
+      function dropAt(position) {
+        var from = dragFrom.current
+        dragFrom.current = null
+        if (from === null || from === position) return
+        var indices = order.slice()
+        var moved = indices.splice(from, 1)[0]
+        indices.splice(position, 0, moved)
+        player.reorderQueue(indices)
+      }
+
+      function row(track, index, position, isCurrent) {
+        return h('div', {
+          key: track.path + ':' + index,
+          ref: isCurrent ? currentRowRef : undefined,
+          role: 'button',
+          tabIndex: 0,
+          draggable: true,
+          className: cx('mpv3-queue-row', isCurrent && 'is-cur'),
+          'aria-current': isCurrent ? 'true' : undefined,
+          onClick: function () { selectQueue(index) },
+          onKeyDown: function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              selectQueue(index)
+            }
+          },
+          onDragStart: function (event) {
+            dragFrom.current = position
+            if (event.dataTransfer) {
+              event.dataTransfer.effectAllowed = 'move'
+              event.dataTransfer.setData('text/plain', String(position))
+            }
+          },
+          onDragOver: function (event) {
+            if (dragFrom.current === null) return
+            event.preventDefault()
+            if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
+          },
+          onDrop: function (event) {
+            event.preventDefault()
+            dropAt(position)
+          },
+          onDragEnd: function () { dragFrom.current = null },
+        },
+          h('span', { className: 'mpv3-queue-idx' }, isCurrent ? h(QueueWave, { playing: snap.playing }) : String(position + 1)),
+          h('span', { className: 'mpv3-queue-cover' }, h(Cover, { src: trackCoverSrc(track), iconSize: 12 })),
+          h('span', { className: 'mpv3-queue-main' }, h('span', { className: 'mpv3-queue-name' }, trackTitleOf(track)), h('span', { className: 'mpv3-queue-artist' }, trackArtistOf(track))),
+          h('span', { className: 'mpv3-queue-time' }, fmtClock(track.durationSec || 0)),
+          h(IconButton, {
+            icon: 'x',
+            size: 13,
+            title: t('p3.removeFromQueue'),
+            className: 'mpv3-queue-remove',
+            onClick: function (event) {
+              event.stopPropagation()
+              removeAt(index)
+            },
+          }),
+        )
+      }
+
+      return h('aside', {
+        className: cx('mpv3-queue', props.floating === true && 'is-floating', props.className),
+        style: props.style,
+        role: 'dialog',
+        'aria-label': t('page.queue'),
+      },
+        h('div', { className: 'mpv3-queue-head' },
+          h('strong', null, t('page.queue')),
+          h('span', null, snap.queue.length + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
+          h('span', { className: 'mpv3-grow' }),
+          snap.queue.length > 0 ? h(IconButton, {
+            icon: 'trash',
+            size: 15,
+            className: 'mpv3-queue-clear',
+            title: t('p3.clearQueue'),
+            onClick: function () { setClearArmed(true) },
+          }) : null,
+          h(IconButton, {
+            icon: playModeIcon(playModeOf(snap)),
+            size: 15,
+            className: 'mpv3-queue-mode',
+            active: playModeOf(snap) !== 'sequence',
+            title: t('p3.playMode') + ': ' + playModeLabel(playModeOf(snap)),
+            onClick: function () { cyclePlayMode(snap) },
+          }),
+          h(IconButton, { icon: 'target', size: 15, title: t('page.locateCurrent'), onClick: function () { props.onLocate() } }),
+          h(IconButton, { icon: 'x', size: 15, title: t('page.close'), onClick: props.onClose }),
+        ),
+        clearArmed
+          ? h('div', { className: 'mpv3-queue-confirm', role: 'alertdialog', 'aria-label': t('p3.clearQueue') },
+              h('p', { className: 'mpv3-queue-confirm-text' }, t('p3.clearQueueConfirm')),
+              h('div', { className: 'mpv3-queue-confirm-actions' },
+                h(Button, { variant: 'ghost', onClick: function () { setClearArmed(false) } }, t('page.cancel')),
+                h(Button, { variant: 'primary', onClick: function () {
+                  setClearArmed(false)
+                  player.clearQueue()
+                  props.onClose()
+                } }, t('page.done')),
+              ),
+            )
+          : null,
+        h('div', { className: 'mpv3-queue-list', ref: listRef },
+          // The whole queue, in play order, the playing row marked where it stands — the list
+          // used to drop everything before the current track, so nothing already played was left.
+          order.map(function (index, position) {
+            var track = snap.queue[index]
+            if (!track) return null
+            return row(track, index, position, index === snap.index)
+          }),
+          snap.queue.length === 0 ? h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty'))) : null,
+        ),
+        h('div', { className: 'mpv3-queue-foot' },
+          h('div', { className: 'mpv3-queue-transport' },
+            h(IconButton, {
+              icon: 'prev',
+              size: 16,
+              title: t('page.prev'),
+              disabled: snap.queue.length === 0,
+              onClick: function () { player.prev() },
+            }),
+            h(IconButton, {
+              icon: snap.playing ? 'pause' : 'play',
+              size: 16,
+              title: snap.playing ? t('page.pause') : t('page.play'),
+              className: 'mpv3-queue-play',
+              onClick: function () { player.toggle() },
+            }),
+            h(IconButton, {
+              icon: 'next',
+              size: 16,
+              title: t('page.next'),
+              disabled: snap.queue.length === 0,
+              onClick: function () { player.next() },
+            }),
+          ),
+          h(QueueSeek, { fallbackDuration: current && current.durationSec ? current.durationSec : 0 }),
+          h(VolumeControl, {
+            value: snap.volume,
+            muted: snap.muted,
+            showValue: true,
+            onChange: function (next) { player.setVolume(next) },
+            onMutedChange: function (next) { player.setMuted(next) },
+          }),
+        ),
+      )
+    }
+
     // ── src/client/components/ui/player-sheet/queue-list.js
     /**
      * 播放队列的窗口化渲染：滚动提示、行高常量与虚拟列表。
      */
 
     /** Floating rail marker: point at the playing row, click to scroll it into view. */
-    function P3QueueScrollHint(props) {
+    function QueueScrollHint(props) {
       var pair = useState(null)
       var direction = pair[0]
       var setDirection = pair[1]
@@ -55717,7 +56364,7 @@ window.__ModuleLoader__.load({
      * buttons during the tab animation; only the rows around the viewport now exist.
      * The list keeps its own scroller and spacers preserve the full scroll height.
      */
-    function P3QueueVirtualList(props) {
+    function QueueVirtualList(props) {
       var listRef = props.listRef
       var count = Math.max(0, Number(props.count) || 0)
       var rowHeight = Number(props.rowHeight) || P3_QUEUE_ROW_H
@@ -56855,56 +57502,33 @@ window.__ModuleLoader__.load({
       return Math.max(0, Math.min(measured, room))
     }
 
-    // ── src/client/components/ui/player-sheet/panes.js
+    // ── src/client/components/ui/player-sheet/panes/look-pane.js
     /**
-     * 播放器卡片的三个页签：外观、歌词、队列，以及音频区。
+     * 播放卡「外观」页签：渲染质量、随机风格与样式参数。
      *
-     * 从 PlayerSheetInner 提出；曲目/偏好/调参控件经 deps 注入为局部别名。
+     * 从 player-sheet/panes.js 提出（批次 5）。它只读外观偏好与当前封面/标题，
+     * 不碰播放状态；样式参数由 lookPicker 的打开状态驱动。
      */
-    function createSheetPanes(deps) {
+
+    /** @param {object} deps 见下方解构 */
+    function createLookPane(deps) {
       var props = deps.props
-      var onClose = deps.onClose
       var track = deps.track
       var prefs = deps.prefs
-      var ui = deps.ui
-      var online = deps.online
       var snap = deps.snap
       var localThemeState = deps.localThemeState
-      var index = deps.index
       var lookPicker = deps.lookPicker
       var setLookPicker = deps.setLookPicker
-      var queueListRef = deps.queueListRef
-      var isOnlineTrack = deps.isOnlineTrack
-      var isNavidromeTrack = deps.isNavidromeTrack
       var cover = deps.cover
       var title = deps.title
-      var artist = deps.artist
-      var album = deps.album
       var mpNavRow = deps.mpNavRow
       var mpPanelRow = deps.mpPanelRow
       var cardButton = deps.cardButton
       var mpCard = deps.mpCard
-      var mpSection = deps.mpSection
       var STYLE_TUNING_PREF = deps.STYLE_TUNING_PREF
       var resetStyleParams = deps.resetStyleParams
       var segmented = deps.segmented
-      var mpScaleStepper = deps.mpScaleStepper
-      var classicTuningBlock = deps.classicTuningBlock
-      var tiltTuningBlock = deps.tiltTuningBlock
-      var partitaTuningBlock = deps.partitaTuningBlock
-      var fumeTuningBlock = deps.fumeTuningBlock
-      var claddaghTuningBlock = deps.claddaghTuningBlock
-      var hanabiTuningBlock = deps.hanabiTuningBlock
-      var cadenzaTuningBlock = deps.cadenzaTuningBlock
-      var sonnetTuningBlock = deps.sonnetTuningBlock
-      var monetTuningBlock = deps.monetTuningBlock
-      var machiTuningBlock = deps.machiTuningBlock
-      var lumiereTuningBlock = deps.lumiereTuningBlock
-      var pendoloTuningBlock = deps.pendoloTuningBlock
-      var dioramaTuningBlock = deps.dioramaTuningBlock
-      var temperaTuningBlock = deps.temperaTuningBlock
-      var metaphorTuningBlock = deps.metaphorTuningBlock
-      var nebbiaTuningBlock = deps.nebbiaTuningBlock
+      var lyricTuningBlocks = deps.lyricTuningBlocks
 
       function styleRenderQualityBlock() {
         var style = mpStyleIdOf(prefs.lyricStyle)
@@ -57205,11 +57829,59 @@ window.__ModuleLoader__.load({
         )
       }
 
-      /**
-       * Where the lyric comes from — Folia's source row for a local file: the file's own
-       * lyrics, the matched online lyric, and the instrumental mark. The choice is stored on
-       * the song, so the reset control appears only when this song has an explicit one.
-       */
+      return {
+        cardLookPane: cardLookPane,
+        styleRenderQualityBlock: styleRenderQualityBlock,
+        randomStyleBlock: randomStyleBlock,
+      }
+    }
+
+    // ── src/client/components/ui/player-sheet/panes/lyrics-pane.js
+    /**
+     * 播放卡「歌词」页签与它的调参块。
+     *
+     * 从 player-sheet/panes.js 提出（批次 5）。歌词页签要判断在线/Navidrome 曲目
+     * （决定能不能换源），并把 14 个样式调参块按当前样式挑一个挂上去——那些调参块
+     * 由 tuning.js 提供，这里只用不造。
+     */
+
+    /** @param {object} deps 见下方解构 */
+    function createLyricsPane(deps) {
+      var props = deps.props
+      var track = deps.track
+      var prefs = deps.prefs
+      var online = deps.online
+      var lookPicker = deps.lookPicker
+      var setLookPicker = deps.setLookPicker
+      var isOnlineTrack = deps.isOnlineTrack
+      var isNavidromeTrack = deps.isNavidromeTrack
+      var cover = deps.cover
+      var title = deps.title
+      var album = deps.album
+      var mpNavRow = deps.mpNavRow
+      var mpPanelRow = deps.mpPanelRow
+      var cardButton = deps.cardButton
+      var mpCard = deps.mpCard
+      var mpSection = deps.mpSection
+      var segmented = deps.segmented
+      var mpScaleStepper = deps.mpScaleStepper
+      var classicTuningBlock = deps.classicTuningBlock
+      var tiltTuningBlock = deps.tiltTuningBlock
+      var partitaTuningBlock = deps.partitaTuningBlock
+      var fumeTuningBlock = deps.fumeTuningBlock
+      var claddaghTuningBlock = deps.claddaghTuningBlock
+      var hanabiTuningBlock = deps.hanabiTuningBlock
+      var cadenzaTuningBlock = deps.cadenzaTuningBlock
+      var sonnetTuningBlock = deps.sonnetTuningBlock
+      var monetTuningBlock = deps.monetTuningBlock
+      var machiTuningBlock = deps.machiTuningBlock
+      var lumiereTuningBlock = deps.lumiereTuningBlock
+      var pendoloTuningBlock = deps.pendoloTuningBlock
+      var dioramaTuningBlock = deps.dioramaTuningBlock
+      var temperaTuningBlock = deps.temperaTuningBlock
+      var metaphorTuningBlock = deps.metaphorTuningBlock
+      var nebbiaTuningBlock = deps.nebbiaTuningBlock
+
       function lyricSourceControl() {
         var info = props.lyricSources || null
         var onlineLabel = track && track.onlineProvider ? sourceLabelOf(track.onlineProvider) : t('sheet.srcOnline')
@@ -57651,11 +58323,40 @@ window.__ModuleLoader__.load({
           ),
         )
       }
-      /**
-       * 播放列表 — Folia's QueueTab, with the plugin's player actions and DSH rows.
-       * The list owns its scrollbar so a long queue can be dragged; a floating hint points
-       * at the playing row and scrolls back to it.
-       */
+
+      return {
+        cardLyricsPane: cardLyricsPane,
+        lyricSourceControl: lyricSourceControl,
+        gainHint: gainHint,
+        cappellaTuningBlock: cappellaTuningBlock,
+        lyricTuningBlocks: lyricTuningBlocks,
+        gainBlock: gainBlock,
+        lyricSegRow: lyricSegRow,
+        lyricStyleBlock: lyricStyleBlock,
+        lyricDisplayBlock: lyricDisplayBlock,
+      }
+    }
+
+    // ── src/client/components/ui/player-sheet/panes/queue-pane.js
+    /**
+     * 播放卡「队列」页签：Folia 的行样式 + 虚拟列表，点行跳播、可定位当前。
+     *
+     * 从 player-sheet/panes.js 提出（批次 5）。行组件与虚拟列表来自 player-sheet/
+     * queue-list.js（QueueWave / QueueScrollHint / QueueVirtualList 三个共享原语）。
+     */
+
+    /**
+     * @param {{props: object, onClose: Function, track: object|null, snap: object,
+     *   index: number, queueListRef: object}} deps
+     */
+    function createQueuePane(deps) {
+      var props = deps.props
+      var onClose = deps.onClose
+      var track = deps.track
+      var snap = deps.snap
+      var index = deps.index
+      var queueListRef = deps.queueListRef
+
       function cardQueuePane() {
         var queue = Array.isArray(snap.queue) ? snap.queue : []
         var current = Number(snap.index)
@@ -57683,7 +58384,7 @@ window.__ModuleLoader__.load({
             h('span', null, String(queue.length) + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
             h('span', { className: 'mpv3-grow' }),
             queue.length > 0
-              ? h(P3QueueScrollHint, {
+              ? h(QueueScrollHint, {
                   listRef: queueListRef,
                   currentPath: queue[current] && queue[current].path ? String(queue[current].path) : '',
                   currentIndex: current,
@@ -57725,7 +58426,7 @@ window.__ModuleLoader__.load({
           queue.length === 0
             ? h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty')))
             : h('div', { className: 'mp-queue-viewport' },
-                h(P3QueueVirtualList, {
+                h(QueueVirtualList, {
                   listRef: queueListRef,
                   count: order.length,
                   rowHeight: P3_QUEUE_ROW_H,
@@ -57750,7 +58451,7 @@ window.__ModuleLoader__.load({
                           }
                         },
                       },
-                      h('span', { className: 'mpv3-queue-idx' }, active ? h(P3QueueWave, { playing: snap.playing }) : String(position + 1)),
+                      h('span', { className: 'mpv3-queue-idx' }, active ? h(QueueWave, { playing: snap.playing }) : String(position + 1)),
                       h('span', { className: 'mpv3-queue-cover' }, h(Cover, { src: trackCoverSrc(track), iconSize: 12 })),
                       h('span', { className: 'mpv3-queue-main' },
                         h('span', { className: 'mpv3-queue-name' }, trackTitleOf(track)),
@@ -57767,11 +58468,35 @@ window.__ModuleLoader__.load({
 
         )
       }
-      /** Folia classic's own tuning controls (settings are DSH rows; values are Folia's). */
-      /**
-       * 音量 — the card's volume row, now on the audio page. It is the keyboard path; the player
-       * page's edge rail is the fast one.
-       */
+
+      return cardQueuePane
+    }
+
+    // ── src/client/components/ui/player-sheet/panes/audio-pane.js
+    /**
+     * 播放卡「音频」页签：音质、音量与播放增益。
+     *
+     * 从 player-sheet/panes.js 提出（批次 5）。音量行与它的静音切换一起搬，
+     * 因为两者共用同一份「拖到 0 即静音」的判断。
+     */
+
+    /**
+     * @param {{track: object|null, prefs: object, ui: object, online: object, snap: object,
+     *   mpCard: Function, mpPanelRow: Function, cardButton: Function, segmented: Function,
+     *   gainBlock: Function}} deps
+     */
+    function createAudioPane(deps) {
+      var track = deps.track
+      var prefs = deps.prefs
+      var ui = deps.ui
+      var online = deps.online
+      var snap = deps.snap
+      var mpCard = deps.mpCard
+      var mpPanelRow = deps.mpPanelRow
+      var cardButton = deps.cardButton
+      var segmented = deps.segmented
+      var gainBlock = deps.gainBlock
+
       function volumeBlock() {
         var volume = Number(snap.volume)
         if (!isFinite(volume)) volume = 1
@@ -57901,6 +58626,133 @@ window.__ModuleLoader__.load({
           ),
         )
       }
+
+      return { tab: cardAudioPane, volumeBlock: volumeBlock }
+    }
+
+    // ── src/client/components/ui/player-sheet/panes.js
+    /**
+     * 播放器卡片的三个页签：外观、歌词、队列，以及音频区。
+     *
+     * 从 PlayerSheetInner 提出；曲目/偏好/调参控件经 deps 注入为局部别名。
+     */
+    function createSheetPanes(deps) {
+      var props = deps.props
+      var onClose = deps.onClose
+      var track = deps.track
+      var prefs = deps.prefs
+      var ui = deps.ui
+      var online = deps.online
+      var snap = deps.snap
+      var localThemeState = deps.localThemeState
+      var index = deps.index
+      var lookPicker = deps.lookPicker
+      var setLookPicker = deps.setLookPicker
+      var queueListRef = deps.queueListRef
+      var isOnlineTrack = deps.isOnlineTrack
+      var isNavidromeTrack = deps.isNavidromeTrack
+      var cover = deps.cover
+      var title = deps.title
+      var artist = deps.artist
+      var album = deps.album
+      var mpNavRow = deps.mpNavRow
+      var mpPanelRow = deps.mpPanelRow
+      var cardButton = deps.cardButton
+      var mpCard = deps.mpCard
+      var mpSection = deps.mpSection
+      var STYLE_TUNING_PREF = deps.STYLE_TUNING_PREF
+      var resetStyleParams = deps.resetStyleParams
+      var segmented = deps.segmented
+      var mpScaleStepper = deps.mpScaleStepper
+      var classicTuningBlock = deps.classicTuningBlock
+      var tiltTuningBlock = deps.tiltTuningBlock
+      var partitaTuningBlock = deps.partitaTuningBlock
+      var fumeTuningBlock = deps.fumeTuningBlock
+      var claddaghTuningBlock = deps.claddaghTuningBlock
+      var hanabiTuningBlock = deps.hanabiTuningBlock
+      var cadenzaTuningBlock = deps.cadenzaTuningBlock
+      var sonnetTuningBlock = deps.sonnetTuningBlock
+      var monetTuningBlock = deps.monetTuningBlock
+      var machiTuningBlock = deps.machiTuningBlock
+      var lumiereTuningBlock = deps.lumiereTuningBlock
+      var pendoloTuningBlock = deps.pendoloTuningBlock
+      var dioramaTuningBlock = deps.dioramaTuningBlock
+      var temperaTuningBlock = deps.temperaTuningBlock
+      var metaphorTuningBlock = deps.metaphorTuningBlock
+      var nebbiaTuningBlock = deps.nebbiaTuningBlock
+
+      // 「外观」页签在 player-sheet/panes/look-pane.js。
+
+      /**
+       * Where the lyric comes from — Folia's source row for a local file: the file's own
+       * lyrics, the matched online lyric, and the instrumental mark. The choice is stored on
+       * the song, so the reset control appears only when this song has an explicit one.
+       */
+      // 「歌词」页签与调参块在 player-sheet/panes/lyrics-pane.js。
+      var lyricsModule = createLyricsPane({
+        props: props, track: track, prefs: prefs, online: online,
+        lookPicker: lookPicker, setLookPicker: setLookPicker,
+        isOnlineTrack: isOnlineTrack, isNavidromeTrack: isNavidromeTrack,
+        cover: cover, title: title, album: album,
+        mpNavRow: mpNavRow, mpPanelRow: mpPanelRow, cardButton: cardButton,
+        mpCard: mpCard, mpSection: mpSection, segmented: segmented, mpScaleStepper: mpScaleStepper,
+        classicTuningBlock: classicTuningBlock, tiltTuningBlock: tiltTuningBlock,
+        partitaTuningBlock: partitaTuningBlock, fumeTuningBlock: fumeTuningBlock,
+        claddaghTuningBlock: claddaghTuningBlock, hanabiTuningBlock: hanabiTuningBlock,
+        cadenzaTuningBlock: cadenzaTuningBlock, sonnetTuningBlock: sonnetTuningBlock,
+        monetTuningBlock: monetTuningBlock, machiTuningBlock: machiTuningBlock,
+        lumiereTuningBlock: lumiereTuningBlock, pendoloTuningBlock: pendoloTuningBlock,
+        dioramaTuningBlock: dioramaTuningBlock, temperaTuningBlock: temperaTuningBlock,
+        metaphorTuningBlock: metaphorTuningBlock, nebbiaTuningBlock: nebbiaTuningBlock,
+      })
+      var cardLyricsPane = lyricsModule.cardLyricsPane
+      var lyricSourceControl = lyricsModule.lyricSourceControl
+      var gainHint = lyricsModule.gainHint
+      var cappellaTuningBlock = lyricsModule.cappellaTuningBlock
+      var lyricTuningBlocks = lyricsModule.lyricTuningBlocks
+      var gainBlock = lyricsModule.gainBlock
+      var lyricSegRow = lyricsModule.lyricSegRow
+      var lyricStyleBlock = lyricsModule.lyricStyleBlock
+      var lyricDisplayBlock = lyricsModule.lyricDisplayBlock
+      // 「外观」页签在 player-sheet/panes/look-pane.js；它的调参块取自 lyricsModule。
+      var lookModule = createLookPane({
+        props: props, track: track, prefs: prefs, snap: snap,
+        localThemeState: localThemeState, lookPicker: lookPicker, setLookPicker: setLookPicker,
+        cover: cover, title: title, mpNavRow: mpNavRow, mpPanelRow: mpPanelRow,
+        cardButton: cardButton, mpCard: mpCard, STYLE_TUNING_PREF: STYLE_TUNING_PREF,
+        resetStyleParams: resetStyleParams, segmented: segmented,
+        lyricTuningBlocks: lyricTuningBlocks,
+      })
+      var cardLookPane = lookModule.cardLookPane
+      var styleRenderQualityBlock = lookModule.styleRenderQualityBlock
+      var randomStyleBlock = lookModule.randomStyleBlock
+      /**
+       * 播放列表 — Folia's QueueTab, with the plugin's player actions and DSH rows.
+       * The list owns its scrollbar so a long queue can be dragged; a floating hint points
+       * at the playing row and scrolls back to it.
+       */
+      // 「队列」页签在 player-sheet/panes/queue-pane.js。
+      var cardQueuePane = createQueuePane({ props: props, onClose: onClose, track: track, snap: snap, index: index, queueListRef: queueListRef })
+      /** Folia classic's own tuning controls (settings are DSH rows; values are Folia's). */
+      /**
+       * 音量 — the card's volume row, now on the audio page. It is the keyboard path; the player
+       * page's edge rail is the fast one.
+       */
+      // 「音频」页签在 player-sheet/panes/audio-pane.js。
+      var audioPaneModule = createAudioPane({
+        track: track,
+        prefs: prefs,
+        ui: ui,
+        online: online,
+        snap: snap,
+        mpCard: deps.mpCard,
+        mpPanelRow: mpPanelRow,
+        cardButton: cardButton,
+        segmented: segmented,
+        gainBlock: gainBlock,
+      })
+      var cardAudioPane = audioPaneModule.tab
+      var volumeBlock = audioPaneModule.volumeBlock
 
       return {
         styleRenderQualityBlock: styleRenderQualityBlock,
@@ -61027,7 +61879,7 @@ window.__ModuleLoader__.load({
           ? h(
               ComposerQueuePopover,
               { rect: anchor },
-              h(P3Queue, {
+              h(QueuePanel, {
                 open: true,
                 style: { position: 'static', right: 'auto', bottom: 'auto', width: '100%', maxHeight: 'min(560px, 60vh)' },
                 onClose: function () {
@@ -61979,7 +62831,7 @@ window.__ModuleLoader__.load({
           p3Tabs: p3Tabs,
           p3CurrentTracks: p3CurrentTracks,
           P3PageSwitch: typeof P3PageSwitch === 'function' ? P3PageSwitch : null,
-          P3Queue: typeof P3Queue === 'function' ? P3Queue : null,
+          QueuePanel: typeof QueuePanel === 'function' ? QueuePanel : null,
           P3Row: typeof P3Row === 'function' ? P3Row : null,
           P3PlaylistDialogHost: typeof P3PlaylistDialogHost === 'function' ? P3PlaylistDialogHost : null,
           openP3Playlist: typeof openP3Playlist === 'function' ? openP3Playlist : null,
