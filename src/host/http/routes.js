@@ -30,6 +30,10 @@ import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 
 import { fileURLToPath } from 'node:url'
 import { SUPPORTED_EXTENSIONS, extensionOf, mimeOf } from '../stores/config.js'
 import { LYRIC_EXPORT_EXT, lyricExportName, lyricFormatOrderOf, lyricPreferredOf, lyricPriorityOf } from '../app/lyrics-view.js'
+import { handleAudioFocusRoutes } from './routes/audio-focus.js'
+import { handleControlRoutes } from './routes/control.js'
+import { handleEqPresetRoutes } from './routes/eq-presets.js'
+import { handleOnlineSearchRoutes } from './routes/online-search.js'
 import { fail, isLoopback, isSameOrigin, queryOf, readJson, sendJson } from './http.js'
 import { isAllowedCoverUrl } from './url-safety.js'
 import { readLyricsFor, lyricFormatHintForName } from '../services/lyrics/lyrics.js'
@@ -421,94 +425,14 @@ export function createRoutes({
       const method = (req.method ?? 'GET').toUpperCase()
       const params = queryOf(req)
 
-      // Model tools enqueue playback actions here; the open panel drains them.
-      if (pathname === '/control/pending' && method === 'GET') {
-        return sendJson(res, 200, { ok: true, actions: takeControls() })
-      }
+      // 模型工具的控制队列（面板取走后执行）。
+      if (await handleControlRoutes({ takeControls }, req, res, { pathname, method })) return
 
-      // Audio focus: Folia's Windows voice-input pause plus a ducking API other
-      // plugins use for TTS / voice previews. Both are local-origin only, like
-      // the rest of the /music surface.
-      if (pathname === '/audio-focus/status' && method === 'GET') {
-        if (audioFocus === undefined || audioFocus === null) {
-          return fail(res, 503, 'AUDIO_FOCUS_UNAVAILABLE', '音频焦点服务不可用')
-        }
-        return sendJson(res, 200, { ok: true, ...audioFocus.status() })
-      }
-      if (pathname === '/audio-focus/config' && method === 'POST') {
-        if (audioFocus === undefined || audioFocus === null) {
-          return fail(res, 503, 'AUDIO_FOCUS_UNAVAILABLE', '音频焦点服务不可用')
-        }
-        let body
-        try {
-          body = await readJson(req)
-        } catch {
-          return fail(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
-        }
-        if (body?.voiceInputPause !== undefined && typeof body.voiceInputPause !== 'boolean') {
-          return fail(res, 400, 'BAD_REQUEST', 'voiceInputPause 必须是布尔值')
-        }
-        if (body?.duckLevel !== undefined && !Number.isFinite(Number(body.duckLevel))) {
-          return fail(res, 400, 'BAD_REQUEST', 'duckLevel 必须是数字')
-        }
-        if (body?.duckFadeMs !== undefined && !Number.isFinite(Number(body.duckFadeMs))) {
-          return fail(res, 400, 'BAD_REQUEST', 'duckFadeMs 必须是数字')
-        }
-        return sendJson(res, 200, {
-          ok: true,
-          ...audioFocus.configure({
-            voiceInputPause: body?.voiceInputPause,
-            duckLevel: body?.duckLevel,
-            duckFadeMs: body?.duckFadeMs,
-          }),
-        })
-      }
-      if (pathname === '/audio-focus/duck' && method === 'POST') {
-        if (audioFocus === undefined || audioFocus === null) {
-          return fail(res, 503, 'AUDIO_FOCUS_UNAVAILABLE', '音频焦点服务不可用')
-        }
-        let body
-        try {
-          body = await readJson(req)
-        } catch {
-          return fail(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
-        }
-        const reason = String(body?.reason ?? '').trim()
-        if (reason === '') return fail(res, 400, 'BAD_REQUEST', '缺少 reason')
-        if (typeof body?.active !== 'boolean') {
-          return fail(res, 400, 'BAD_REQUEST', 'active 必须是布尔值')
-        }
-        const next = body.active
-          ? audioFocus.beginDuck({
-              reason,
-              level: body.level,
-              fadeMs: body.fadeMs,
-              ttlMs: body.ttlMs,
-            })
-          : audioFocus.endDuck(reason)
-        return sendJson(res, 200, { ok: true, ...next })
-      }
+      // 音频焦点：Windows 麦克风暂停 + 给别的插件用的 ducking。
+      if (await handleAudioFocusRoutes({ audioFocus }, req, res, { pathname, method })) return
 
-      // ── AutoEQ device presets (read-only library) ───────────────────────
-      if (pathname === '/eq/presets' && method === 'GET') {
-        try {
-          const payload = await loadEqPresets()
-          const query = (params.get('q') || '').trim()
-          const source = (params.get('source') || '').trim()
-          const limit = Number(params.get('limit')) || 40
-          const offset = Number(params.get('offset')) || 0
-          return sendJson(res, 200, {
-            ok: true,
-            total: payload.presets.length,
-            generated: payload.generated,
-            bands: payload.bands,
-            sources: payload.sources,
-            results: searchEqPresets(payload, query, { limit, source, offset }).map(eqPresetRow),
-          })
-        } catch (error) {
-          return fail(res, 500, 'EQ_DATA_MISSING', 'AutoEQ 预设数据不可用，请重新安装插件')
-        }
-      }
+      // AutoEQ 设备预设（只读库）。
+      if (await handleEqPresetRoutes({ loadEqPresets, searchEqPresets, eqPresetRow }, req, res, { pathname, method, params })) return
 
       if (await handleAssetRoutes(req, res, { pathname, method })) return
 
@@ -531,24 +455,7 @@ export function createRoutes({
 
       if (await handleDebugRoutes({ debugReports }, req, res, { pathname, method, params })) return
       if (await handleDataRoutes({ settings, resolveTrack, playlists, stats, playback, favorites, mediaCache, resetData, lyricState, cacheDirOf, LYRIC_EXPORT_EXT, lyricExportName, lyricRecords, lyricPriorityOf, lyricFormatOrderOf, trash, online, lyricMatch }, req, res, { pathname, method, params })) return
-      if (pathname === '/online-search' && method === 'POST') {
-        let body
-        try {
-          body = await readJson(req)
-        } catch {
-          return fail(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
-        }
-        try {
-          const result = await searchOnline({
-            title: typeof body?.title === 'string' ? body.title : '',
-            artist: typeof body?.artist === 'string' ? body.artist : '',
-            album: typeof body?.album === 'string' ? body.album : '',
-          })
-          return sendJson(res, 200, { ok: true, results: result.results, sources: result.sources })
-        } catch (error) {
-          return fail(res, 500, 'ONLINE_SEARCH_FAILED', String(error?.message ?? error))
-        }
-      }
+      if (await handleOnlineSearchRoutes({ searchOnline }, req, res, { pathname, method })) return
 
       if (await handlePlaylistsRoutes({ settings, resolveTrack, playlists, stats, playback, online }, req, res, { pathname, method, params })) return
 
