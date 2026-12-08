@@ -33,7 +33,9 @@ const configSource = readFileSync(join(root, 'src/host/stores/config.js'), 'utf8
 const stringsSource = i18nText()
 
 function cacheTabSource() {
-  const start = settingsSource.indexOf('function cacheTab()')
+  // 「存储与缓存」页签在批次 5 搬到 settings/cache-tab.js。
+  const cacheFile = readFileSync(join(root, 'src/client/components/ui/settings/cache-tab.js'), 'utf8')
+  const start = cacheFile.indexOf('function cacheTab()')
   const end = settingsSource.indexOf('function aboutTab(')
   assert.ok(start >= 0 && end > start, 'settings.js still has a storage tab')
   return settingsSource.slice(start, end)
