@@ -1195,15 +1195,6 @@ function createSettingsTabs(deps) {
   }
 
   return {
-    refreshOutputDevices: refreshOutputDevices,
-    clearPluginLocalStorage: clearPluginLocalStorage,
-    clearAllData: clearAllData,
-    resetDialog: resetDialog,
-    patchPrefs: patchPrefs,
-    lyricFilterPresets: lyricFilterPresets,
-    toggleLyricFilterPreset: toggleLyricFilterPreset,
-    perfSummary: perfSummary,
-    runPerfCheck: runPerfCheck,
     appearanceTab: appearanceTab,
     lyricFormatOrder: lyricFormatOrder,
     lyricFormatSummary: lyricFormatSummary,
@@ -1215,7 +1206,6 @@ function createSettingsTabs(deps) {
     currentLyricGlobalOffset: currentLyricGlobalOffset,
     formatLyricOffset: formatLyricOffset,
     adjustLyricOffsetDraft: adjustLyricOffsetDraft,
-    lyricsTab: lyricsTab,
     lyricOffsetDialog: lyricOffsetDialog,
     lyricFilterDialog: lyricFilterDialog,
     accountAvatar: accountAvatar,
@@ -1223,9 +1213,5 @@ function createSettingsTabs(deps) {
     libraryTab: libraryTab,
     addRoot: addRoot,
     cacheTab: cacheTab,
-    exportBackup: exportBackup,
-    pickBackupFile: pickBackupFile,
-    readBackupFile: readBackupFile,
-    backupDialog: backupDialog,
   }
 }

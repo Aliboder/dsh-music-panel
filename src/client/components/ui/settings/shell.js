@@ -366,15 +366,6 @@ function SettingsSheet(props) {
   }
 
   var settingsTabs = createSettingsTabs({ prefs: prefs, library: library, online: online, cache: cache, setCache: setCache, data: data, setData: setData, setResetStage: setResetStage, backupOpen: backupOpen, setBackupOpen: setBackupOpen, storageTick: storageTick, setStorageTick: setStorageTick, rootDraft: rootDraft, setRootDraft: setRootDraft, busy: busy, setBusy: setBusy, navForm: navForm, navOpen: navOpen, setNavOpen: setNavOpen, disclosures: disclosures, setDisclosures: setDisclosures, lyricOffsetOpen: lyricOffsetOpen, setLyricOffsetOpen: setLyricOffsetOpen, lyricOffsetDraft: lyricOffsetDraft, setLyricOffsetDraft: setLyricOffsetDraft, lyricFilterOpen: lyricFilterOpen, setLyricFilterOpen: setLyricFilterOpen, perfResult: perfResult, patchPrefs: patchPrefs, lyricFilterPresets: lyricFilterPresets, toggleLyricFilterPreset: toggleLyricFilterPreset, perfSummary: perfSummary, runPerfCheck: runPerfCheck, backupDialog: backupDialog })
-  var refreshOutputDevices = settingsTabs.refreshOutputDevices
-  var clearPluginLocalStorage = settingsTabs.clearPluginLocalStorage
-  var clearAllData = settingsTabs.clearAllData
-  var resetDialog = settingsTabs.resetDialog
-  var patchPrefs = settingsTabs.patchPrefs
-  var lyricFilterPresets = settingsTabs.lyricFilterPresets
-  var toggleLyricFilterPreset = settingsTabs.toggleLyricFilterPreset
-  var perfSummary = settingsTabs.perfSummary
-  var runPerfCheck = settingsTabs.runPerfCheck
   var appearanceTab = settingsTabs.appearanceTab
   var lyricFormatOrder = settingsTabs.lyricFormatOrder
   var lyricFormatSummary = settingsTabs.lyricFormatSummary
@@ -386,7 +377,6 @@ function SettingsSheet(props) {
   var currentLyricGlobalOffset = settingsTabs.currentLyricGlobalOffset
   var formatLyricOffset = settingsTabs.formatLyricOffset
   var adjustLyricOffsetDraft = settingsTabs.adjustLyricOffsetDraft
-  var lyricsTab = settingsTabs.lyricsTab
   var lyricOffsetDialog = settingsTabs.lyricOffsetDialog
   var lyricFilterDialog = settingsTabs.lyricFilterDialog
   var accountAvatar = settingsTabs.accountAvatar
@@ -394,10 +384,6 @@ function SettingsSheet(props) {
   var libraryTab = settingsTabs.libraryTab
   var addRoot = settingsTabs.addRoot
   var cacheTab = settingsTabs.cacheTab
-  var exportBackup = settingsTabs.exportBackup
-  var pickBackupFile = settingsTabs.pickBackupFile
-  var readBackupFile = settingsTabs.readBackupFile
-  var backupDialog = settingsTabs.backupDialog
 
   function lyricsTab() {
     // Folia's lyric page: 歌词来源 / 时间与过滤 / 分词 / 本地歌词文件格式优先级, plus the

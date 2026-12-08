@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "75cd55f7b839"
+    var CLIENT_BUILD = "99a3a9c739c2"
 
     // ── src/client/app/runtime.js
     /**
@@ -45962,15 +45962,6 @@ window.__ModuleLoader__.load({
       }
 
       return {
-        refreshOutputDevices: refreshOutputDevices,
-        clearPluginLocalStorage: clearPluginLocalStorage,
-        clearAllData: clearAllData,
-        resetDialog: resetDialog,
-        patchPrefs: patchPrefs,
-        lyricFilterPresets: lyricFilterPresets,
-        toggleLyricFilterPreset: toggleLyricFilterPreset,
-        perfSummary: perfSummary,
-        runPerfCheck: runPerfCheck,
         appearanceTab: appearanceTab,
         lyricFormatOrder: lyricFormatOrder,
         lyricFormatSummary: lyricFormatSummary,
@@ -45982,7 +45973,6 @@ window.__ModuleLoader__.load({
         currentLyricGlobalOffset: currentLyricGlobalOffset,
         formatLyricOffset: formatLyricOffset,
         adjustLyricOffsetDraft: adjustLyricOffsetDraft,
-        lyricsTab: lyricsTab,
         lyricOffsetDialog: lyricOffsetDialog,
         lyricFilterDialog: lyricFilterDialog,
         accountAvatar: accountAvatar,
@@ -45990,10 +45980,6 @@ window.__ModuleLoader__.load({
         libraryTab: libraryTab,
         addRoot: addRoot,
         cacheTab: cacheTab,
-        exportBackup: exportBackup,
-        pickBackupFile: pickBackupFile,
-        readBackupFile: readBackupFile,
-        backupDialog: backupDialog,
       }
     }
 
@@ -46366,15 +46352,6 @@ window.__ModuleLoader__.load({
       }
 
       var settingsTabs = createSettingsTabs({ prefs: prefs, library: library, online: online, cache: cache, setCache: setCache, data: data, setData: setData, setResetStage: setResetStage, backupOpen: backupOpen, setBackupOpen: setBackupOpen, storageTick: storageTick, setStorageTick: setStorageTick, rootDraft: rootDraft, setRootDraft: setRootDraft, busy: busy, setBusy: setBusy, navForm: navForm, navOpen: navOpen, setNavOpen: setNavOpen, disclosures: disclosures, setDisclosures: setDisclosures, lyricOffsetOpen: lyricOffsetOpen, setLyricOffsetOpen: setLyricOffsetOpen, lyricOffsetDraft: lyricOffsetDraft, setLyricOffsetDraft: setLyricOffsetDraft, lyricFilterOpen: lyricFilterOpen, setLyricFilterOpen: setLyricFilterOpen, perfResult: perfResult, patchPrefs: patchPrefs, lyricFilterPresets: lyricFilterPresets, toggleLyricFilterPreset: toggleLyricFilterPreset, perfSummary: perfSummary, runPerfCheck: runPerfCheck, backupDialog: backupDialog })
-      var refreshOutputDevices = settingsTabs.refreshOutputDevices
-      var clearPluginLocalStorage = settingsTabs.clearPluginLocalStorage
-      var clearAllData = settingsTabs.clearAllData
-      var resetDialog = settingsTabs.resetDialog
-      var patchPrefs = settingsTabs.patchPrefs
-      var lyricFilterPresets = settingsTabs.lyricFilterPresets
-      var toggleLyricFilterPreset = settingsTabs.toggleLyricFilterPreset
-      var perfSummary = settingsTabs.perfSummary
-      var runPerfCheck = settingsTabs.runPerfCheck
       var appearanceTab = settingsTabs.appearanceTab
       var lyricFormatOrder = settingsTabs.lyricFormatOrder
       var lyricFormatSummary = settingsTabs.lyricFormatSummary
@@ -46386,7 +46363,6 @@ window.__ModuleLoader__.load({
       var currentLyricGlobalOffset = settingsTabs.currentLyricGlobalOffset
       var formatLyricOffset = settingsTabs.formatLyricOffset
       var adjustLyricOffsetDraft = settingsTabs.adjustLyricOffsetDraft
-      var lyricsTab = settingsTabs.lyricsTab
       var lyricOffsetDialog = settingsTabs.lyricOffsetDialog
       var lyricFilterDialog = settingsTabs.lyricFilterDialog
       var accountAvatar = settingsTabs.accountAvatar
@@ -46394,10 +46370,6 @@ window.__ModuleLoader__.load({
       var libraryTab = settingsTabs.libraryTab
       var addRoot = settingsTabs.addRoot
       var cacheTab = settingsTabs.cacheTab
-      var exportBackup = settingsTabs.exportBackup
-      var pickBackupFile = settingsTabs.pickBackupFile
-      var readBackupFile = settingsTabs.readBackupFile
-      var backupDialog = settingsTabs.backupDialog
 
       function lyricsTab() {
         // Folia's lyric page: 歌词来源 / 时间与过滤 / 分词 / 本地歌词文件格式优先级, plus the
