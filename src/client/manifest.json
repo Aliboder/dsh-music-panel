@@ -177,6 +177,7 @@
     "src/client/components/ui/settings/lyric-controls.js",
     "src/client/components/ui/settings/playback.js",
     "src/client/components/ui/settings/about.js",
+    "src/client/components/ui/settings/tabs.js",
     "src/client/components/ui/settings/shell.js",
     "src/client/components/ui/dialogs/context-menu.js",
     "src/client/components/ui/dialogs/add-to-playlist.js",
