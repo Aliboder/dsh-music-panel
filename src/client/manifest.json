@@ -100,6 +100,7 @@
     "src/client/services/player/hifi.js",
     "src/client/services/player/queue.js",
     "src/client/services/player/api.js",
+    "src/client/services/player/media-session.js",
     "src/client/services/player/core.js",
     "src/client/services/player/control-drainer.js",
     "src/client/services/player/duration.js",

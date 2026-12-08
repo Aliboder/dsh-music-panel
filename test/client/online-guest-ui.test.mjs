@@ -71,12 +71,12 @@ assert.match(playerSource, /credentials: 'include'/, 'the artwork fetch carries 
 assert.match(playerSource, /toDataURL\('image\/jpeg'/, 'SMTC receives a JPEG data URL, not the proxy URL')
 assert.match(playerSource, /MEDIA_ARTWORK_DELAY_MS = 1500/, 'artwork waits for the audio start')
 assert.match(playerSource, /mediaMetadataKey/, 'metadata has a stable track key')
-assert.match(playerSource, /state\.queue\.length === 0 && mediaMetadataKey !== ''/, 'a transient missing item does not clear the SMTC card')
+assert.match(playerSource, /deps\.getState\(\)\.queue\.length === 0 && mediaMetadataKey !== ''/, 'a transient missing item does not clear the SMTC card')
 assert.match(playerSource, /function publishMediaMetadata[\s\S]{0,500}setPositionState\(positionState\)[\s\S]{0,300}metadata = mediaMetadataFor/, 'position state is valid before metadata is replaced')
 assert.match(playerSource, /var mediaTimelineReady = false/, 'metadata waits for a usable timeline')
-assert.match(playerSource, /addEventListener\('loadedmetadata', noteMediaTimelineReady\)/, 'loadedmetadata republishes metadata')
-assert.match(playerSource, /addEventListener\('durationchange', noteMediaTimelineReady\)/, 'durationchange republishes metadata')
-assert.match(playerSource, /addEventListener\('playing', syncMediaSession\)/, 'playing republishes after a late clear')
+assert.match(playerSource, /addEventListener\('loadedmetadata', (?:media\.)?noteMediaTimelineReady\)/, 'loadedmetadata republishes metadata')
+assert.match(playerSource, /addEventListener\('durationchange', (?:media\.)?noteMediaTimelineReady\)/, 'durationchange republishes metadata')
+assert.match(playerSource, /addEventListener\('playing', (?:media\.)?syncMediaSession\)/, 'playing republishes after a late clear')
 
 // ── i18n：中英两份都要有 ───────────────────────────────────────────────
 for (const key of ['p3.loginRequired', 'p3.loginRequiredHint', 'p3.failureHint']) {
