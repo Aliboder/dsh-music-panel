@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "36bad1af1db6"
+    var CLIENT_BUILD = "db3f66a0116a"
 
     // ── src/client/app/runtime.js
     /**
@@ -29819,23 +29819,20 @@ window.__ModuleLoader__.load({
       }
     }
 
-    // ── src/client/services/player/session.js
+    // ── src/client/services/player/session/listening-stats.js
     /**
-     * 播放会话：恢复位置、听歌统计上报、播放状态持久化。
+     * 聆听会话：起播/切歌时重置计数，按「自然推进」累计秒数，按阈值上报。
      *
-     * 从 createPlayer 内部提出；state/audio/emit/currentItem/media/load/leader 由 deps 提供。
+     * 从 player/session.js 拆出（批次 2）。这一半只关心「听了多久、该不该记一次播放」，
+     * 另一半（session/persist.js）关心「队列与位置怎么存回去」。上一轮的事故就出在
+     * 这两半被硬塞进一个闭包、又用字符串替换搬家的那一步。
+     *
+     * 计数规则跟 Last.fm / MusicBee：半首歌或四分钟，先到者算一次；
+     * 拖动进度条不会让统计虚高（只认自然推进）。
      */
-    function createPlayerSession(deps) {
-      // ── resume + listening statistics ───────────────────────────────────
-      // Counting follows the Last.fm / MusicBee rule (half the track or four
-      // minutes, whichever comes first); resume follows the NetEase / Spotify
-      // pattern (restore the queue and position, then stay paused). The clock
-      // only counts time that naturally advanced while playing, so dragging
-      // the seek bar never inflates the statistics.
+    function createListeningSession(deps) {
       var session = { path: '', seconds: 0, pending: 0, lastTime: 0, counted: false }
       var lastStateSave = 0
-      var restoreAttempted = false
-      /** Only the tab holding the player lock may produce sound / write stats. */
 
       function resetSession(item) {
         session = {
@@ -29851,6 +29848,12 @@ window.__ModuleLoader__.load({
           clipStartMs: 0,
         }
       }
+
+      /**
+       * Send the one listening report a track earned, if its platform takes them.
+       * The Host still checks the capability; this client-side check only avoids a
+       * request for local tracks and platforms without reports.
+       */
 
       /**
        * Send the one listening report a track earned, if its platform takes them.
@@ -29887,6 +29890,12 @@ window.__ModuleLoader__.load({
        * then. This says which song, at which quality, and with which stated length/cover — the
        * decision (preview / half song / limit) belongs to the Host.
        */
+
+      /**
+       * Folia caches an online song only once it was heard to its end: the Host downloads it
+       * then. This says which song, at which quality, and with which stated length/cover — the
+       * decision (preview / half song / limit) belongs to the Host.
+       */
       function reportPlayed(item) {
         if (item === null || item === undefined || item.kind === 'podcast') return
         if (!item.onlineProvider || !item.onlineId) return
@@ -29914,19 +29923,6 @@ window.__ModuleLoader__.load({
        * should start with its lyric already local. Lyrics only — the Host resolves stream URLs
        * per play, so there is nothing to prefetch for the audio element.
        */
-      function prefetchLyricsAround() {
-        if (typeof MPLyricLoader === 'undefined' || MPLyricLoader === null) return
-        if (typeof MPLyricLoader.prefetch !== 'function') return
-        if (deps.getState().index < 0 || deps.getState().queue.length === 0) return
-        var around = []
-        for (var offset = -1; offset <= 2; offset += 1) {
-          var at = deps.getState().index + offset
-          if (at < 0 || at >= deps.getState().queue.length) continue
-          var item = deps.getState().queue[at]
-          if (item && item.onlineProvider) around.push(item)
-        }
-        if (around.length > 0) MPLyricLoader.prefetch(around)
-      }
 
       /** The cached copy failed to play: the Host bypasses it until a new one is written. */
       function reportCacheDistrust(item) {
@@ -29948,6 +29944,8 @@ window.__ModuleLoader__.load({
       }
 
       /** 统计/位置接口只接受曲库目录里的本地文件；在线曲目传 online:<provider>:<id> 会被 Host 判 404。 */
+
+      /** 统计/位置接口只接受曲库目录里的本地文件；在线曲目传 online:<provider>:<id> 会被 Host 判 404。 */
       function isLocalTrack(item) {
         if (item === null || item === undefined) return false
         if (item.onlineProvider) return false
@@ -29962,6 +29960,8 @@ window.__ModuleLoader__.load({
           // Statistics never block playback.
         }
       }
+
+      /** Flush the seconds that have not been reported yet (>= 30s only). */
 
       /** Flush the seconds that have not been reported yet (>= 30s only). */
       function flushListening(force) {
@@ -29984,14 +29984,86 @@ window.__ModuleLoader__.load({
         }
       }
 
-      function flushSessionPosition() {
-        if (session.path === '' || session.path.indexOf('online:') === 0 || readPrefs().rememberPerTrack !== true) return
+      function trackListening() {
+        if (deps.getAudio() === null) return
         var item = deps.currentItem()
-        if (item === null || item.path !== session.path) return
+        if (item === null) return
+        if (session.path !== item.path) resetSession(item)
+
+        var current = deps.getAudio().currentTime
+        var expected = Number(item.durationSec) || 0
+        if (
+          session.preview !== true &&
+          item.onlineProvider &&
+          expected > 0 &&
+          isFinite(deps.getAudio().duration) &&
+          deps.getAudio().duration > 0 &&
+          deps.getAudio().duration < expected * 0.5
+        ) {
+          session.preview = true
+          showToast(t('online.previewOnly'))
+        }
+        if (deps.getState().playing && !deps.getAudio().paused) {
+          var delta = current - session.lastTime
+          // A seek produces a large or negative jump; only natural playback
+          // advances count toward listening time.
+          if (delta > 0 && delta <= 3) {
+            session.seconds += delta
+            session.pending += delta
+          }
+        }
+        session.lastTime = current
+
+        var duration = durationOf(item)
+        var threshold = playThresholdOf(duration)
+        if (!session.preview && !session.counted && duration > 30 && session.seconds >= threshold) {
+          session.counted = true
+          recordStatsPlay(item)
+        }
+
+        if (!session.preview && session.seconds >= 30 && session.pending >= 10) flushListening(false)
+
+        var now = Date.now()
+        if (now - lastStateSave >= 5000) {
+          lastStateSave = now
+          deps.savePlaybackState()
+        }
+      }
+
+      return {
+        get: function () { return session },
+        resetSession: resetSession,
+        reportProviderPlayback: reportProviderPlayback,
+        reportPlayed: reportPlayed,
+        reportCacheDistrust: reportCacheDistrust,
+        durationOf: durationOf,
+        isLocalTrack: isLocalTrack,
+        recordStatsPlay: recordStatsPlay,
+        flushListening: flushListening,
+        trackListening: trackListening,
+      }
+    }
+
+    // ── src/client/services/player/session/persist.js
+    /**
+     * 播放状态的持久化与恢复：队列快照、定时保存、启动恢复、位置回写。
+     *
+     * 从 player/session.js 拆出（批次 2）。这里所有「写 state」都经 deps.patch（合并 + 只通知
+     * 一次）；上一轮正是因为把 `state = …` 机械替换成 `deps.getState() = …` 才炸的。
+     *
+     * 本地曲目要能在库列表里对上才恢复得了；在线曲目靠行内字段重建（见 trackFromSaved）。
+     */
+    function createPlaybackPersistence(deps) {
+      var restoreAttempted = false
+
+      function flushSessionPosition() {
+        if (deps.sessionPath() === '' || deps.sessionPath().indexOf('online:') === 0 || readPrefs().rememberPerTrack !== true) return
+        var item = deps.currentItem()
+        if (item === null || item.path !== deps.sessionPath()) return
         var seconds = deps.getState().currentTime
         if (!(seconds > 0)) return
         try {
-          postJson(API + 'position', { path: session.path, seconds: seconds }).catch(function () {})
+          postJson(API + 'position', { path: deps.sessionPath(), seconds: seconds }).catch(function () {})
         } catch (error) {
           // Best effort.
         }
@@ -30055,52 +30127,6 @@ window.__ModuleLoader__.load({
           }).catch(function () {})
         } catch (error) {
           // Best effort.
-        }
-      }
-
-      function trackListening() {
-        if (deps.getAudio() === null) return
-        var item = deps.currentItem()
-        if (item === null) return
-        if (session.path !== item.path) resetSession(item)
-
-        var current = deps.getAudio().currentTime
-        var expected = Number(item.durationSec) || 0
-        if (
-          session.preview !== true &&
-          item.onlineProvider &&
-          expected > 0 &&
-          isFinite(deps.getAudio().duration) &&
-          deps.getAudio().duration > 0 &&
-          deps.getAudio().duration < expected * 0.5
-        ) {
-          session.preview = true
-          showToast(t('online.previewOnly'))
-        }
-        if (deps.getState().playing && !deps.getAudio().paused) {
-          var delta = current - session.lastTime
-          // A seek produces a large or negative jump; only natural playback
-          // advances count toward listening time.
-          if (delta > 0 && delta <= 3) {
-            session.seconds += delta
-            session.pending += delta
-          }
-        }
-        session.lastTime = current
-
-        var duration = durationOf(item)
-        var threshold = playThresholdOf(duration)
-        if (!session.preview && !session.counted && duration > 30 && session.seconds >= threshold) {
-          session.counted = true
-          recordStatsPlay(item)
-        }
-
-        if (!session.preview && session.seconds >= 30 && session.pending >= 10) flushListening(false)
-
-        var now = Date.now()
-        if (now - lastStateSave >= 5000) {
-          lastStateSave = now
-          savePlaybackState()
         }
       }
 
@@ -30181,7 +30207,7 @@ window.__ModuleLoader__.load({
           playing: false,
         })
         deps.getMedia().syncMediaSession()
-        resetSession(queue[index])
+        deps.resetSession(queue[index])
         deps.setPendingResume(saved.positionSec > 0 ? saved.positionSec : null)
         // Paused by default (NetEase/Spotify behaviour); the setting can ask
         // for playback to start right after restore.
@@ -30204,6 +30230,67 @@ window.__ModuleLoader__.load({
           })
       }
 
+      return {
+        flushSessionPosition: flushSessionPosition,
+        playbackTrackSnapshot: playbackTrackSnapshot,
+        savePlaybackState: savePlaybackState,
+        trackFromSaved: trackFromSaved,
+        restorePlayback: restorePlayback,
+        tryRestore: tryRestore,
+      }
+    }
+
+    // ── src/client/services/player/session.js
+    /**
+     * 播放会话：把「听歌统计」与「位置持久化」两半装在一起，对外保留同一张脸。
+     *
+     * 批次 2 拆成 session/listening-stats.js（计数与上报）与 session/persist.js
+     * （快照、保存、恢复），本文件只做装配：
+     *  - 两半各需要对方一次（统计每 5 秒要落状态、恢复要重置计数），用延迟绑定的空壳解开；
+     *  - 其余对外方法原样转发，core 的调用点一处都不用改。
+     */
+    function createPlayerSession(deps) {
+      var persistence = null
+      var stats = createListeningSession({
+        getState: deps.getState,
+        getAudio: deps.getAudio,
+        currentItem: deps.currentItem,
+        // persistence 在下面才建好，所以这里只包一层，调用发生时它已经存在。
+        savePlaybackState: function () {
+          if (persistence !== null) persistence.savePlaybackState()
+        },
+      })
+      persistence = createPlaybackPersistence({
+        getState: deps.getState,
+        currentItem: deps.currentItem,
+        isLeader: deps.isLeader,
+        patch: deps.patch,
+        getMedia: deps.getMedia,
+        load: deps.load,
+        setPendingResume: deps.setPendingResume,
+        resetSession: stats.resetSession,
+        sessionPath: function () { return stats.get().path },
+      })
+
+      /**
+       * Folia's light prefetch window (the next two songs and the previous one): a queue move
+       * should start with its lyric already local. Lyrics only — the Host resolves stream URLs
+       * per play, so there is nothing to prefetch for the audio element.
+       */
+      function prefetchLyricsAround() {
+        if (typeof MPLyricLoader === 'undefined' || MPLyricLoader === null) return
+        if (typeof MPLyricLoader.prefetch !== 'function') return
+        if (deps.getState().index < 0 || deps.getState().queue.length === 0) return
+        var around = []
+        for (var offset = -1; offset <= 2; offset += 1) {
+          var at = deps.getState().index + offset
+          if (at < 0 || at >= deps.getState().queue.length) continue
+          var item = deps.getState().queue[at]
+          if (item && item.onlineProvider) around.push(item)
+        }
+        if (around.length > 0) MPLyricLoader.prefetch(around)
+      }
+
       function flushOnHide() {
         flushListening(true)
         flushSessionPosition()
@@ -30211,23 +30298,23 @@ window.__ModuleLoader__.load({
       }
 
       return {
-        get: function () { return session },
-        resetSession: resetSession,
-        reportProviderPlayback: reportProviderPlayback,
-        reportPlayed: reportPlayed,
+        get: stats.get,
+        resetSession: stats.resetSession,
+        reportProviderPlayback: stats.reportProviderPlayback,
+        reportPlayed: stats.reportPlayed,
         prefetchLyricsAround: prefetchLyricsAround,
-        reportCacheDistrust: reportCacheDistrust,
-        durationOf: durationOf,
-        isLocalTrack: isLocalTrack,
-        recordStatsPlay: recordStatsPlay,
-        flushListening: flushListening,
-        flushSessionPosition: flushSessionPosition,
-        playbackTrackSnapshot: playbackTrackSnapshot,
-        savePlaybackState: savePlaybackState,
-        trackListening: trackListening,
-        trackFromSaved: trackFromSaved,
-        restorePlayback: restorePlayback,
-        tryRestore: tryRestore,
+        reportCacheDistrust: stats.reportCacheDistrust,
+        durationOf: stats.durationOf,
+        isLocalTrack: stats.isLocalTrack,
+        recordStatsPlay: stats.recordStatsPlay,
+        flushListening: stats.flushListening,
+        flushSessionPosition: persistence.flushSessionPosition,
+        playbackTrackSnapshot: persistence.playbackTrackSnapshot,
+        savePlaybackState: persistence.savePlaybackState,
+        trackListening: stats.trackListening,
+        trackFromSaved: persistence.trackFromSaved,
+        restorePlayback: persistence.restorePlayback,
+        tryRestore: persistence.tryRestore,
         flushOnHide: flushOnHide,
       }
     }

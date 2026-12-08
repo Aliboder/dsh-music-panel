@@ -120,6 +120,8 @@
     "src/client/services/player/media/artwork.js",
     "src/client/services/player/media-session.js",
     "src/client/services/player/wakelock.js",
+    "src/client/services/player/session/listening-stats.js",
+    "src/client/services/player/session/persist.js",
     "src/client/services/player/session.js",
     "src/client/services/player/leader.js",
     "src/client/services/player/engine/queue-ops.js",
