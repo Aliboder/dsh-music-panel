@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "aff57b4e4f6c"
+    var CLIENT_BUILD = "ce499749f1c2"
 
     // ── src/client/app/runtime.js
     /**
@@ -21836,7 +21836,10 @@ window.__ModuleLoader__.load({
 
     /** The scene layer: nothing, a vignette, or a film-grain wash. */
 
-    // ── src/client/stores/prefs.js
+    // ── src/client/stores/prefs/defaults.js
+    /**
+     * 偏好默认值：所有持久化键的出厂值。
+     */
     /**
      * prefs: user preferences, persisted in localStorage.
      *
@@ -22286,6 +22289,11 @@ window.__ModuleLoader__.load({
       onlinePlaylistSort: 'source',
       onboardingDone: true,
     }
+
+    // ── src/client/stores/prefs/io.js
+    /**
+     * 偏好读写：localStorage 迁移、清洗、键清单与保存。
+     */
 
     function readPrefs() {
       var merged = {}
@@ -22852,6 +22860,10 @@ window.__ModuleLoader__.load({
       return next
     }
 
+    // ── src/client/stores/prefs/store.js
+    /**
+     * 偏好 store：订阅与 setPrefs。
+     */
     var prefsStore = createStore(readPrefs())
 
     function setPrefs(patch) {

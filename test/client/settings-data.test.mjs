@@ -10,6 +10,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { prefsSrc } from './helpers/prefs-src.mjs'
 import { p3NavSrc } from './helpers/p3-src.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
@@ -17,7 +18,7 @@ import { composerSrc } from './helpers/ui-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const source = settingsSrc()
-const prefsSource = readFileSync(join(root, 'src/client/stores/prefs.js'), 'utf8')
+const prefsSource = prefsSrc()
 const composerSource = composerSrc()
 const i18nSource = i18nText()
 const profileSource = readFileSync(join(root, 'src/client/services/player/effects/profile.js'), 'utf8')

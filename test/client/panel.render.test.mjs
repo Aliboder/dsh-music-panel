@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { prefsSrc } from './helpers/prefs-src.mjs'
 import { playerSrc } from './helpers/player-src.mjs'
 import { p3NavSrc } from './helpers/p3-src.mjs'
 import { p3PagesSrc } from './helpers/p3-src.mjs'
@@ -273,7 +274,7 @@ assert.doesNotMatch(playerSource, /setOrder|shuffleQueue: function|setLoop: func
 assert.match(playerSource, /playMode: state\.playMode/, 'the saved state carries the mode')
 assert.match(playerSource, /baseQueue: baseItems/, 'the saved state carries the original order')
 assert.match(playerSource, /savedMode === 'random' \? activeQueue : baseQueue/, 'a restart keeps the random table, other modes start from the original order')
-const prefsSource = readFileSync(new URL('../../src/client/stores/prefs.js', import.meta.url), 'utf8')
+const prefsSource = prefsSrc()
 assert.match(prefsSource, /playMode: 'sequence'/, 'the mode has a stored default')
 assert.match(prefsSource, /parsed\.playMode === undefined/, 'old loop/order saves migrate to a mode')
 const sheetSource = playerSheetSrc()

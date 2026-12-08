@@ -7,6 +7,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { prefsSrc } from './helpers/prefs-src.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 
@@ -14,7 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
 
 test('prefs exposes a deep-copied factory default', () => {
-  const prefs = read('src/client/stores/prefs.js')
+  const prefs = prefsSrc()
   assert.match(prefs, /function prefDefaultOf\(key\)/)
   assert.match(prefs, /var value = PREF_DEFAULTS\[key\]/)
   assert.match(prefs, /return JSON\.parse\(JSON\.stringify\(value\)\)/, 'the default is copied, never shared')

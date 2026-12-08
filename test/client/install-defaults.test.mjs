@@ -7,9 +7,10 @@ import vm from 'node:vm'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { prefsSrc } from './helpers/prefs-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const source = readFileSync(join(root, 'src/client/stores/prefs.js'), 'utf8')
+const source = prefsSrc()
 const context = vm.createContext({
   window: { localStorage: { getItem: () => null, setItem() {} } },
   createStore: function (state) {
