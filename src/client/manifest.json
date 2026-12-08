@@ -117,6 +117,7 @@
     "src/client/services/player/hifi.js",
     "src/client/services/player/queue.js",
     "src/client/services/player/api.js",
+    "src/client/services/player/media/artwork.js",
     "src/client/services/player/media-session.js",
     "src/client/services/player/wakelock.js",
     "src/client/services/player/session.js",

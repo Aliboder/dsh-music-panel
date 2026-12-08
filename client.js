@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "338684774ec9"
+    var CLIENT_BUILD = "047150933a2b"
 
     // ── src/client/app/runtime.js
     /**
@@ -29409,82 +29409,22 @@ window.__ModuleLoader__.load({
       }
     }
 
-    // ── src/client/services/player/media-session.js
+    // ── src/client/services/player/media/artwork.js
     /**
-     * 媒体会话：Media Session / Windows SMTC 的 metadata、artwork 与位置状态。
+     * Media Session 的封面流水线：按封面源抓取、缩到 512px、按源缓存，交给卡片发布。
      *
-     * 从 createPlayer 内部提出；state/audio/currentItem/api 由 deps 提供，私有状态留在本文件。
+     * 从 player/media-session.js 拆出（批次 2）。这一半是「拿图、缩图、什么时候换图」，
+     * 另一半是「系统卡片上显示什么、媒体键怎么响应」——两者的失败模式与调试手段不同：
+     * 卡片出问题看 session 那半，图不显示看这半。
+     *
+     * @param {{currentKey: () => string, publish: (item: object, art: object) => void}} deps
+     *   currentKey：当前已发布的 metadata key（用来丢弃迟到的图）
+     *   publish：拿到图后重新发布卡片（由 media-session 负责顺序与播放状态）
      */
-
-    function createMediaSession(deps) {
-    var lastPositionSync = 0
-    var mediaMetadataKey = ''
-    var mediaArtworkCache = new Map()
-    var mediaArtworkTimer = 0
-    var mediaArtworkController = null
-    var mediaArtworkToken = 0
-    var mediaTimelineReady = false
-
-    // ── media session (system media keys, lock screen, OS media panel) ──
-
-    function mediaPositionState() {
-      var duration = Number(deps.getState().duration)
-      if (!(duration > 0) && mediaTimelineReady && deps.getAudio() !== null && isFinite(deps.getAudio().duration) && deps.getAudio().duration > 0) {
-        duration = Number(deps.getAudio().duration)
-      }
-      if (!(duration > 0)) return null
-      var position = Number(deps.getState().currentTime)
-      if (!isFinite(position)) position = deps.getAudio() !== null && isFinite(deps.getAudio().currentTime) ? deps.getAudio().currentTime : 0
-      return {
-        duration: duration,
-        position: clamp(position, 0, duration),
-        playbackRate: 1,
-      }
-    }
-
-    function syncMediaPosition(force) {
-      if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
-      var session = navigator.mediaSession
-      if (typeof session.setPositionState !== 'function') return
-      var now = Date.now()
-      if (force !== true && now - lastPositionSync < 1000) return
-      var positionState = mediaPositionState()
-      if (positionState === null) {
-        // Do not clear the platform session between two tracks: Chromium drops the
-        // SMTC card when the position state is cleared before the next metadata lands.
-        if (deps.getState().queue.length === 0) {
-          lastPositionSync = now
-          try { session.setPositionState() } catch (error) { /* best effort */ }
-        }
-        return
-      }
-      lastPositionSync = now
-      try {
-        session.setPositionState(positionState)
-      } catch (error) {
-        // Media Session is best effort.
-      }
-    }
-
-    /** Folia's ordering: a valid position state must exist before metadata is replaced. */
-    function publishMediaMetadata(item, artwork) {
-      var positionState = mediaPositionState()
-      if (positionState === null) return false
-      try {
-        if (typeof navigator.mediaSession.setPositionState === 'function') {
-          navigator.mediaSession.setPositionState(positionState)
-        }
-        navigator.mediaSession.metadata = mediaMetadataFor(item, artwork)
-        return true
-      } catch (error) {
-        return false
-      }
-    }
-
+    function createMediaArtwork(deps) {
     var MEDIA_ARTWORK_MAX = 512
     var MEDIA_ARTWORK_DELAY_MS = 1500
     var MEDIA_ARTWORK_CACHE_MAX = 24
-
     function mediaArtworkSrc(item) {
       if (item === null || typeof item !== 'object') return ''
       // Online tracks deliberately have hasCover=false: their art is a provider URL or a
@@ -29506,16 +29446,6 @@ window.__ModuleLoader__.load({
       // SMTC's image loader fails on the long proxy URL even though it returns image bytes.
       return /^data:/i.test(src) || (!item.onlineProvider && item.hasCover === true)
     }
-
-    function mediaMetadataFor(item, artwork) {
-      return new MediaMetadata({
-        title: item.title,
-        artist: item.artist || '',
-        album: item.album || '',
-        artwork: artwork
-      })
-    }
-
     function cancelMediaArtwork() {
       mediaArtworkToken += 1
       if (mediaArtworkTimer !== 0) {
@@ -29597,7 +29527,7 @@ window.__ModuleLoader__.load({
       var token = mediaArtworkToken
       mediaArtworkTimer = window.setTimeout(function () {
         mediaArtworkTimer = 0
-        if (token !== mediaArtworkToken || mediaMetadataKey !== key) return
+        if (token !== mediaArtworkToken || deps.currentKey() !== key) return
         var controller = typeof AbortController === 'function' ? new AbortController() : null
         mediaArtworkController = controller
         var timeout = window.setTimeout(function () {
@@ -29615,12 +29545,10 @@ window.__ModuleLoader__.load({
           })
           .then(artworkDataFromBlob)
           .then(function (art) {
-            if (token !== mediaArtworkToken || mediaMetadataKey !== key) return
+            if (token !== mediaArtworkToken || deps.currentKey() !== key) return
             rememberMediaArtwork(src, art)
             try {
-              if (publishMediaMetadata(item, [art]) && typeof navigator.mediaSession.setPlaybackState === 'function') {
-                navigator.mediaSession.setPlaybackState(deps.getState().playing ? 'playing' : 'paused')
-              }
+              deps.publish(item, art)
             } catch (error) {
               // Media Session is best effort.
             }
@@ -29635,6 +29563,102 @@ window.__ModuleLoader__.load({
       }, MEDIA_ARTWORK_DELAY_MS)
     }
 
+      return {
+        srcOf: mediaArtworkSrc,
+        isDirect: mediaArtworkIsDirect,
+        cancel: cancelMediaArtwork,
+        cached: function (src) { return mediaArtworkCache.get(src) },
+        schedule: scheduleMediaArtwork,
+      }
+    }
+
+    // ── src/client/services/player/media-session.js
+    /**
+     * 媒体会话：Media Session / Windows SMTC 的 metadata、artwork 与位置状态。
+     *
+     * 从 createPlayer 内部提出；state/audio/currentItem/api 由 deps 提供，私有状态留在本文件。
+     */
+
+    function createMediaSession(deps) {
+    var lastPositionSync = 0
+    var mediaMetadataKey = ''
+      // 封面流水线各自成文件；这里只提供它需要的两件事：当前 key 与「重新发布卡片」。
+      var artworkPipeline = createMediaArtwork({
+        currentKey: function () { return mediaMetadataKey },
+        publish: function (item, art) {
+          if (publishMediaMetadata(item, [art]) && typeof navigator.mediaSession.setPlaybackState === 'function') {
+            navigator.mediaSession.setPlaybackState(deps.getState().playing ? 'playing' : 'paused')
+          }
+        },
+      })
+
+    var mediaTimelineReady = false
+
+    // ── media session (system media keys, lock screen, OS media panel) ──
+
+    function mediaPositionState() {
+      var duration = Number(deps.getState().duration)
+      if (!(duration > 0) && mediaTimelineReady && deps.getAudio() !== null && isFinite(deps.getAudio().duration) && deps.getAudio().duration > 0) {
+        duration = Number(deps.getAudio().duration)
+      }
+      if (!(duration > 0)) return null
+      var position = Number(deps.getState().currentTime)
+      if (!isFinite(position)) position = deps.getAudio() !== null && isFinite(deps.getAudio().currentTime) ? deps.getAudio().currentTime : 0
+      return {
+        duration: duration,
+        position: clamp(position, 0, duration),
+        playbackRate: 1,
+      }
+    }
+
+    function syncMediaPosition(force) {
+      if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
+      var session = navigator.mediaSession
+      if (typeof session.setPositionState !== 'function') return
+      var now = Date.now()
+      if (force !== true && now - lastPositionSync < 1000) return
+      var positionState = mediaPositionState()
+      if (positionState === null) {
+        // Do not clear the platform session between two tracks: Chromium drops the
+        // SMTC card when the position state is cleared before the next metadata lands.
+        if (deps.getState().queue.length === 0) {
+          lastPositionSync = now
+          try { session.setPositionState() } catch (error) { /* best effort */ }
+        }
+        return
+      }
+      lastPositionSync = now
+      try {
+        session.setPositionState(positionState)
+      } catch (error) {
+        // Media Session is best effort.
+      }
+    }
+
+    /** Folia's ordering: a valid position state must exist before metadata is replaced. */
+    function publishMediaMetadata(item, artwork) {
+      var positionState = mediaPositionState()
+      if (positionState === null) return false
+      try {
+        if (typeof navigator.mediaSession.setPositionState === 'function') {
+          navigator.mediaSession.setPositionState(positionState)
+        }
+        navigator.mediaSession.metadata = mediaMetadataFor(item, artwork)
+        return true
+      } catch (error) {
+        return false
+      }
+    }
+
+    function mediaMetadataFor(item, artwork) {
+      return new MediaMetadata({
+        title: item.title,
+        artist: item.artist || '',
+        album: item.album || '',
+        artwork: artwork
+      })
+    }
+
     function syncMediaSession() {
       if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
       var item = deps.currentItem()
@@ -29645,19 +29669,19 @@ window.__ModuleLoader__.load({
           // card; keep the last card until there is truly no queue.
           if (deps.getState().queue.length === 0 && mediaMetadataKey !== '') {
             mediaMetadataKey = ''
-            cancelMediaArtwork()
+            artworkPipeline.cancel()
             navigator.mediaSession.metadata = null
           }
         } else if (typeof MediaMetadata !== 'undefined') {
-          var artworkSrc = mediaArtworkSrc(item)
+          var artworkSrc = artworkPipeline.srcOf(item)
           var key = [item.path, item.title, item.artist, item.album, artworkSrc].join('\u0001')
           var artwork = []
           var needsFetch = false
           if (artworkSrc !== '') {
-            if (mediaArtworkIsDirect(item, artworkSrc)) {
+            if (artworkPipeline.isDirect(item, artworkSrc)) {
               artwork = [{ src: artworkSrc, sizes: '512x512' }]
             } else {
-              var cached = mediaArtworkCache.get(artworkSrc)
+              var cached = artworkPipeline.cached(artworkSrc)
               if (cached !== undefined) artwork = [cached]
               else needsFetch = true
             }
@@ -29668,8 +29692,8 @@ window.__ModuleLoader__.load({
           // The loadedmetadata/durationchange handlers call this again when it is ready.
           if (publishMediaMetadata(item, artwork) && key !== mediaMetadataKey) {
             mediaMetadataKey = key
-            cancelMediaArtwork()
-            if (needsFetch) scheduleMediaArtwork(item, artworkSrc, key)
+            artworkPipeline.cancel()
+            if (needsFetch) artworkPipeline.schedule(item, artworkSrc, key)
           }
         }
         if (typeof navigator.mediaSession.setPlaybackState === 'function') {
