@@ -129,9 +129,6 @@ var mseFallbackToken = -1
    * when it restores a saved queue, through `setPendingResume` below.
    */
   var pendingResumeSeconds = null
-  var listeners = []
-  var timeListeners = []
-  var errorListeners = []
   var errorStreak = 0
   // Media Session artwork: Windows SMTC does not reliably load the Host's proxy URL,
   // but it accepts a data URL. Cache one compressed image per cover source, fetch it
@@ -145,7 +142,8 @@ var mseFallbackToken = -1
   var savedVolume = Number(prefs.volume)
   if (!isFinite(savedVolume)) savedVolume = 1
   var initialPlayMode = storedPlayMode(prefs)
-  var state = {
+  var playbackState = createPlaybackState({
+    initial: {
     // The order being played. In random mode this is a permutation of `baseQueue`.
     queue: [],
     /** The original order, kept as the restore point for 顺序播放. */
@@ -173,33 +171,28 @@ var mseFallbackToken = -1
     qualitySource: '',
     /** True while the queue is a podcast queue, not the listener's music queue. */
     podcastMode: false,
-  }
+    },
+  })
+  /** 读路径保持不变：state 永远指向容器里的当前对象；改写必须经 playbackState。 */
+  var state = playbackState.get()
 
   var leader = true
   var leaderTimer = null
   var tabId = 'music-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36)
   var LEADER_KEY = 'dsh-music-panel.player.leader'
   function emit() {
-    listeners.forEach(function (fn) {
-      fn()
-    })
-    timeListeners.forEach(function (fn) {
-      fn()
-    })
+    playbackState.emit()
   }
 
   function emitTime() {
-    timeListeners.forEach(function (fn) {
-      fn()
-    })
+    playbackState.emitTime()
   }
 
   var wakeLockController = createWakeLock({ getState: function () { return state } })
   function patch(next) {
-    var wasPlaying = state.playing
-    state = Object.assign({}, state, next)
-    if (state.playing !== wasPlaying) wakeLockController.syncWakeLock(state.playing === true)
-    emit()
+    var result = playbackState.patch(next)
+    state = result.state
+    if (result.playingChanged) wakeLockController.syncWakeLock(state.playing === true)
   }
 
   function currentItem() {
@@ -381,7 +374,7 @@ var mseFallbackToken = -1
     }
     if (!isActiveEvent(event)) return
     if (audio === null) return
-    state = Object.assign({}, state, { currentTime: audio.currentTime })
+    state = playbackState.merge({ currentTime: audio.currentTime })
     // Folia's stage duration is the element's own duration. A preview clip is the whole
     // file (about 30 s), so the bar and the clock must follow it rather than the catalogue
     // length; MSE reports only appended data, hence the buffered fallback.
@@ -394,7 +387,7 @@ var mseFallbackToken = -1
         }
       }
       if (isFinite(mediaDuration) && mediaDuration > 0 && Math.abs((Number(state.duration) || 0) - mediaDuration) > 0.25) {
-        state = Object.assign({}, state, { duration: mediaDuration })
+        state = playbackState.merge({ duration: mediaDuration })
       }
     }
     emitTime()
@@ -517,13 +510,7 @@ var mseFallbackToken = -1
     // "skipped to the next track" wording would be wrong there.
     if (reason === '' && failedTrack !== null && failedTrack.onlineProvider) reason = t('page.playbackFailedMedia')
     sessionApi.reportCacheDistrust(failedTrack)
-    errorListeners.forEach(function (fn) {
-      try {
-        fn({ track: failedTrack, streak: errorStreak, reason: reason || '' })
-      } catch {
-        /* a listener must never break playback */
-      }
-    })
+    playbackState.emitError({ track: failedTrack, streak: errorStreak, reason: reason || '' })
     // An online track that cannot be fetched (expired sign-in, rights restriction, provider
     // refusal) must not spin the queue: stop on it and let the toast name the reason.
     if (failedTrack !== null && failedTrack.onlineProvider) {
@@ -1287,7 +1274,7 @@ var mseFallbackToken = -1
           pendingSeek = null
           try {
             audio.currentTime = target
-            state = Object.assign({}, state, { currentTime: target })
+            state = playbackState.merge({ currentTime: target })
             emitTime()
           } catch (error) { /* waits for a later updateend */ }
           if (resumeAfterSeek) {
@@ -1598,7 +1585,7 @@ var mseFallbackToken = -1
     mseFallbackToken = -1
     prefetchedProfilePath = ''
     profileToken += 1
-    state = Object.assign({}, state, {
+    state = playbackState.merge({
       index: at,
       currentTime: 0,
       duration: 0,
@@ -1639,7 +1626,7 @@ var mseFallbackToken = -1
         audio.load()
       }
       var hifiToken = token
-      state = Object.assign({}, state, { playing: autoplay === true, duration: Number(item.durationSec) || 0 })
+      state = playbackState.merge({ playing: autoplay === true, duration: Number(item.durationSec) || 0 })
       emit()
       void mpHifiLoad(item, 0, autoplay).then(function (ok) {
         if (hifiToken !== loadToken) return
@@ -2115,7 +2102,7 @@ var mseFallbackToken = -1
     swapDecks()
     var item = state.queue[nextAt]
     var duration = prepared.duration > 0 ? prepared.duration : item.durationSec > 0 ? item.durationSec : 0
-    state = Object.assign({}, state, {
+    state = playbackState.merge({
       index: nextAt,
       currentTime: audio.currentTime || 0,
       duration: duration,
@@ -2282,7 +2269,7 @@ var mseFallbackToken = -1
     }
     if (!transportIsActive(info)) return
     var hadDuration = Number(state.duration) > 0
-    state = Object.assign({}, state, {
+    state = playbackState.merge({
       duration: Number(info.duration) || state.duration,
       buffered: Number(info.buffered) || 0,
     })
@@ -2315,7 +2302,7 @@ var mseFallbackToken = -1
   mpHifiSetHandlers({
     onState: function (snapshot) {
       if (!mpHifiActive()) return
-      state = Object.assign({}, state, {
+      state = playbackState.merge({
         currentTime: snapshot.position,
         duration: snapshot.duration > 0 ? snapshot.duration : state.duration,
         playing: snapshot.playing === true,
@@ -2330,28 +2317,13 @@ var mseFallbackToken = -1
 
   var api = {
     subscribe: function (fn) {
-      listeners.push(fn)
-      return function () {
-        listeners = listeners.filter(function (item) {
-          return item !== fn
-        })
-      }
+      return playbackState.subscribe(fn)
     },
     subscribeTime: function (fn) {
-      timeListeners.push(fn)
-      return function () {
-        timeListeners = timeListeners.filter(function (item) {
-          return item !== fn
-        })
-      }
+      return playbackState.subscribeTime(fn)
     },
     subscribeError: function (fn) {
-      errorListeners.push(fn)
-      return function () {
-        errorListeners = errorListeners.filter(function (item) {
-          return item !== fn
-        })
-      }
+      return playbackState.subscribeError(fn)
     },
     getSnapshot: function () {
       return state
@@ -2370,7 +2342,7 @@ var mseFallbackToken = -1
         return Object.assign({}, item, info)
       })
       if (!found) return
-      state = Object.assign({}, state, { queue: queue, baseQueue: baseQueue })
+      state = playbackState.merge({ queue: queue, baseQueue: baseQueue })
       emit()
     },
     getTime: function () {
@@ -2549,7 +2521,7 @@ var mseFallbackToken = -1
       if (state.index >= 0) return
       var base = list.slice()
       var queue = state.playMode === 'random' ? shuffledTable(base, null) : base.slice()
-      state = Object.assign({}, state, { baseQueue: base, queue: queue, index: -1 })
+      state = playbackState.merge({ baseQueue: base, queue: queue, index: -1 })
       emit()
     },
     playList: function (list, at) {
@@ -2558,17 +2530,17 @@ var mseFallbackToken = -1
       // the thing to restore, because the listener has chosen a new song queue.
       if (state.podcastMode === true) {
         savedPodcastPlayback = null
-        state = Object.assign({}, state, { podcastMode: false })
+        state = playbackState.merge({ podcastMode: false })
       }
       var base = list.slice()
       if (state.playMode === 'random') {
         // 随机模式里开新队列：点的那首钉在随机表第一位，其余随机。
         var table = shuffledTable(base, base[at] || null)
-        state = Object.assign({}, state, { baseQueue: base, queue: table, index: 0 })
+        state = playbackState.merge({ baseQueue: base, queue: table, index: 0 })
         load(0, true)
         return
       }
-      state = Object.assign({}, state, { baseQueue: base, queue: base.slice(), index: at })
+      state = playbackState.merge({ baseQueue: base, queue: base.slice(), index: at })
       load(at, true)
     },
     /** Play an episode list without mixing it into the listener's music queue. */
@@ -2584,7 +2556,7 @@ var mseFallbackToken = -1
         }
       }
       api.playList(list, at)
-      state = Object.assign({}, state, { podcastMode: true })
+      state = playbackState.merge({ podcastMode: true })
       emit()
     },
     /** Leave podcast playback and restore the music queue the listener had before it. */
@@ -2592,11 +2564,11 @@ var mseFallbackToken = -1
       var saved = savedPodcastPlayback
       savedPodcastPlayback = null
       if (saved === null) {
-        state = Object.assign({}, state, { podcastMode: false })
+        state = playbackState.merge({ podcastMode: false })
         emit()
         return
       }
-      state = Object.assign({}, state, { podcastMode: false, playMode: saved.playMode, loop: saved.loop })
+      state = playbackState.merge({ podcastMode: false, playMode: saved.playMode, loop: saved.loop })
       api.playList(saved.queue, Math.max(0, saved.index))
       emit()
     },
@@ -2614,7 +2586,7 @@ var mseFallbackToken = -1
       var base = state.baseQueue.slice()
       var baseAt = queueIndexOf(base, currentItem())
       base.splice(baseAt < 0 ? base.length : baseAt + 1, 0, track)
-      state = Object.assign({}, state, { queue: queue, baseQueue: base })
+      state = playbackState.merge({ queue: queue, baseQueue: base })
       emit()
       sessionApi.savePlaybackState()
     },
@@ -2625,7 +2597,7 @@ var mseFallbackToken = -1
         api.playList([track], 0)
         return
       }
-      state = Object.assign({}, state, {
+      state = playbackState.merge({
         queue: state.queue.concat([track]),
         baseQueue: state.baseQueue.concat([track]),
         index: state.index < 0 ? 0 : state.index,
@@ -2644,11 +2616,11 @@ var mseFallbackToken = -1
         var base = list.slice()
         if (state.playMode === 'random') {
           var table = shuffledTable(base, base[at] || null)
-          state = Object.assign({}, state, { baseQueue: base, queue: table, index: 0 })
+          state = playbackState.merge({ baseQueue: base, queue: table, index: 0 })
           load(0, true)
           return
         }
-        state = Object.assign({}, state, { baseQueue: base, queue: base.slice(), index: at })
+        state = playbackState.merge({ baseQueue: base, queue: base.slice(), index: at })
         load(at, true)
         return
       }
@@ -2657,7 +2629,7 @@ var mseFallbackToken = -1
     clearQueue: function () {
       if (mpHifiActive()) mpHifiStop()
       if (audio !== null) audio.pause()
-      state = Object.assign({}, state, {
+      state = playbackState.merge({
         queue: [],
         baseQueue: [],
         index: -1,
@@ -2676,7 +2648,7 @@ var mseFallbackToken = -1
       // Outside random mode the queue IS the original order; keep the restore point in sync.
       var patch = { queue: list, index: index }
       if (state.playMode !== 'random') patch.baseQueue = list.slice()
-      state = Object.assign({}, state, patch)
+      state = playbackState.merge(patch)
       emit()
       sessionApi.savePlaybackState()
     },
@@ -2691,7 +2663,7 @@ var mseFallbackToken = -1
       var current = PlayerQueueOps.indexAfterReorder(indices, state.index)
       var patch = { queue: list, index: current }
       if (state.playMode !== 'random') patch.baseQueue = list.slice()
-      state = Object.assign({}, state, patch)
+      state = playbackState.merge(patch)
       emit()
       sessionApi.savePlaybackState()
     },
@@ -2712,12 +2684,12 @@ var mseFallbackToken = -1
       if (at === state.index) {
         var nextIndex = Math.min(at, list.length - 1)
         var shouldPlay = state.playing === true
-        state = Object.assign({}, state, { queue: list, baseQueue: base })
+        state = playbackState.merge({ queue: list, baseQueue: base })
         load(nextIndex, shouldPlay)
         return
       }
       var index = at < state.index ? state.index - 1 : state.index
-      state = Object.assign({}, state, { queue: list, baseQueue: base, index: index })
+      state = playbackState.merge({ queue: list, baseQueue: base, index: index })
       emit()
       sessionApi.savePlaybackState()
     },
@@ -2805,7 +2777,7 @@ var mseFallbackToken = -1
     seek: function (seconds) {
       if (mpHifiActive()) {
         mpHifiSeek(seconds)
-        state = Object.assign({}, state, { currentTime: mpHifiPosition() })
+        state = playbackState.merge({ currentTime: mpHifiPosition() })
         emitTime()
         return
       }
@@ -2831,14 +2803,14 @@ var mseFallbackToken = -1
 
       if (onlineMse !== null) {
         onlineMse.seek(target)
-        state = Object.assign({}, state, { currentTime: target })
+        state = playbackState.merge({ currentTime: target })
         emitTime()
         return
       }
 
       if (foliaTransport !== null) {
         foliaTransport.seek(foliaTransport.getActiveDeck(), target)
-        state = Object.assign({}, state, { currentTime: target })
+        state = playbackState.merge({ currentTime: target })
         emitTime()
         return
       }
@@ -2849,7 +2821,7 @@ var mseFallbackToken = -1
         } catch (error) {
           return
         }
-        state = Object.assign({}, state, { currentTime: target })
+        state = playbackState.merge({ currentTime: target })
         emitTime()
       }
 
@@ -2961,7 +2933,7 @@ var mseFallbackToken = -1
     },
     setVolume: function (value) {
       var next = clamp(value, 0, 1)
-      state = Object.assign({}, state, { volume: next, muted: next > 0 ? state.muted : false })
+      state = playbackState.merge({ volume: next, muted: next > 0 ? state.muted : false })
       applyOutputVolume()
       // 独占模式下 Windows 混音器被绕过，软件音量关着时 mpv 固定 100：
       // 用户拖音量就自动打开软件音量，否则滑块怎么拖都不会有变化。
@@ -3010,7 +2982,7 @@ var mseFallbackToken = -1
       return next
     },
     setMuted: function (value) {
-      state = Object.assign({}, state, { muted: value })
+      state = playbackState.merge({ muted: value })
       if (gainNode !== null && foliaGraph !== null) {
         applyOutputVolume()
       } else {
@@ -3035,7 +3007,7 @@ var mseFallbackToken = -1
         var base = state.playMode === 'random' ? state.baseQueue.slice() : state.queue.slice()
         var current = currentItem()
         var table = shuffledTable(base, current)
-        state = Object.assign({}, state, {
+        state = playbackState.merge({
           baseQueue: base,
           queue: table,
           index: current === null ? state.index : queueIndexOf(table, current),
@@ -3043,9 +3015,9 @@ var mseFallbackToken = -1
           loop: LOOP_OF_MODE.random,
         })
       } else if (state.playMode === 'random') {
-        state = Object.assign({}, state, restoreBaseOrder(next))
+        state = playbackState.merge(restoreBaseOrder(next))
       } else {
-        state = Object.assign({}, state, { playMode: next, loop: LOOP_OF_MODE[next] })
+        state = playbackState.merge({ playMode: next, loop: LOOP_OF_MODE[next] })
       }
       savePrefs({ playMode: next })
       emit()
@@ -3069,7 +3041,7 @@ var mseFallbackToken = -1
         audio.removeAttribute('src')
         audio.load()
       }
-      state = Object.assign({}, state, {
+      state = playbackState.merge({
         queue: [],
         baseQueue: [],
         index: -1,
