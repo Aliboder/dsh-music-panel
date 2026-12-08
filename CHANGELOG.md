@@ -2,6 +2,10 @@
 
 ## 未发布
 
+### 修复内容
+
+- 取流失败时给用户一句能照做的话：`/online/stream` 的兜底 `catch` 之前把上游的错误码原文当提示（QQ 登录态失效时是 `QQMusicApi login required`），而客户端会把 `error.message` 原样弹进 toast。现在这条路径也用 `/online/stream-info` 那套 Folia failure case 分类，换成「音乐平台的登录态已失效，请在 设置 → 在线 重新扫码登录」这类中文句子；分类不出的失败仍保留上游原文。回归测试见 `test/host/online-stream-failure-message.test.mjs`。
+
 ## 0.50.7 — 2026-12-05
 
 ### 新特性
