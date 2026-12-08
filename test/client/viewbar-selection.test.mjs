@@ -8,10 +8,11 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { p3ShellSrc } from './helpers/p3-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
-const shell = read('src/client/panel-v3/p3-shell.js')
+const shell = p3ShellSrc()
 const css = read('src/client/panel-v3/p3-styles.js')
 
 test('a selection only counts for songs that are on the current page', () => {

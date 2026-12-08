@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 import { onlineSrc } from './helpers/online-src.mjs'
@@ -252,7 +253,7 @@ const npCapsule = readFileSync(new URL('../../src/client/components/ui/now-playi
 assert.match(npCapsule, /playModeIcon\(mode\)/, 'the play-page capsule shows the current mode icon')
 assert.match(npCapsule, /cyclePlayMode\(snap\)/, 'the play-page capsule cycles modes')
 assert.doesNotMatch(npCapsule, /playerLoopNext|cycleLoop/, 'the old loop-only control is gone')
-const p3ShellSource = readFileSync(new URL('../../src/client/panel-v3/p3-shell.js', import.meta.url), 'utf8')
+const p3ShellSource = p3ShellSrc()
 assert.match(p3ShellSource, /cyclePlayMode\(snap\)/, 'the player bar cycles modes')
 assert.match(p3ShellSource, /h\(Button, \{\s*variant: 'primary',\s*size: 'sm',\s*icon: 'user'/, 'the contact entry uses the host primary Button')
 // 角标点击优先跳到 DSH 插件面板（dsh-context 的同款做法），服务缺失时回退外链。

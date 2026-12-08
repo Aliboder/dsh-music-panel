@@ -10,6 +10,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -142,7 +143,7 @@ test('外观 page: background and theme, and nothing that makes sound', () => {
 })
 
 test('opening the queue locates the playing row without jumping under a click', () => {
-  const shell = readFileSync(join(root, 'src/client/panel-v3/p3-shell.js'), 'utf8')
+  const shell = p3ShellSrc()
   assert.match(shell, /if \(rowRect\.top >= listRect\.top && rowRect\.bottom <= listRect\.bottom\) return/, 'a row already on screen is left alone')
   assert.match(shell, /\}, \[props\.open\]\)/, 'the scroll runs when the queue opens, not on every track change')
   assert.match(shell, /schedule\(place\)/, 'a hidden popover is measured again on the next frame')

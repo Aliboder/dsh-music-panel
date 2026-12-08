@@ -7,12 +7,13 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
 const notice = read('src/client/components/ui/online-refresh-notice.js')
-const shell = read('src/client/panel-v3/p3-shell.js')
+const shell = p3ShellSrc()
 const prefs = read('src/client/stores/prefs.js')
 const strings = i18nText()
 

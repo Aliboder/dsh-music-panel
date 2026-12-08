@@ -9,6 +9,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
 import { dialogsSrc } from './helpers/dialogs-src.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
@@ -105,7 +106,7 @@ test('无法播放跳过、一轮不重复、播放时阻止休眠接到播放�
 
 test('睡眠定时、ReplayGain、在线音质由插件生命周期接管', () => {
   const plugin = readFileSync(join(root, 'src/client/app/plugin.js'), 'utf8')
-  const shell = readFileSync(join(root, 'src/client/panel-v3/p3-shell.js'), 'utf8')
+  const shell = p3ShellSrc()
   assert.match(plugin, /startSleepTimer\(\)/, 'the sleep timer starts from apply()')
   assert.doesNotMatch(shell, /window\.setTimeout\(function \(\) \{\n\s+player\.pause\(\)/, 'the panel no longer owns the countdown')
   assert.match(player, /calculateReplayGain\(/, 'the player applies Folia\'s ReplayGain arithmetic')

@@ -6,9 +6,10 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { p3ShellSrc } from './helpers/p3-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const shell = readFileSync(join(root, 'src/client/panel-v3/p3-shell.js'), 'utf8')
+const shell = p3ShellSrc()
 const brand = readFileSync(join(root, 'src/client/app/brand.js'), 'utf8')
 const manifest = readFileSync(join(root, 'src/client/manifest.json'), 'utf8')
 const styles = readFileSync(join(root, 'src/client/panel-v3/p3-styles.js'), 'utf8')
@@ -24,7 +25,7 @@ test('the top-left mark links to the repository in a new tab', () => {
 test('the mark is inlined and loads before the panel shell', () => {
   assert.match(brand, /data:image\/webp;base64,[A-Za-z0-9+/=]{1500,}/)
   const markAt = manifest.indexOf('src/client/app/brand.js')
-  const shellAt = manifest.indexOf('src/client/panel-v3/p3-shell.js')
+  const shellAt = manifest.indexOf('src/client/panel-v3/shell/top-bar.js')
   assert.ok(markAt >= 0, 'brand fragment is in the manifest')
   assert.ok(markAt < shellAt, 'brand fragment comes before the shell that uses it')
 })

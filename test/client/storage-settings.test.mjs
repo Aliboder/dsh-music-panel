@@ -10,6 +10,7 @@ import test from 'node:test'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
 
@@ -104,7 +105,7 @@ test('Host 提供缓存目录、目录监视、分类清空、歌词导出与版
   assert.match(library, /async function saveHostConfig/, 'settings that do not change the library do not trigger a rescan')
   const picker = readFileSync(join(root, 'src/client/components/ui/folder-picker.js'), 'utf8')
   assert.match(picker, /mode === 'cacheDir'/, 'the folder picker can choose the cache directory')
-  const shell = readFileSync(join(root, 'src/client/panel-v3/p3-shell.js'), 'utf8')
+  const shell = p3ShellSrc()
   assert.match(shell, /library\/revision/, 'the panel polls the watcher revision')
 })
 

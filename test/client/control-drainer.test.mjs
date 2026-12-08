@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { p3ShellSrc } from './helpers/p3-src.mjs'
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(ROOT, ...path.split('/')), 'utf8')
@@ -152,7 +153,7 @@ await (async () => {
 // ── the wiring: started by the plugin, not by the panel ───────────────────
 const plugin = read('src/client/app/plugin.js')
 assert.match(plugin, /return startControlDrainer\(\)/, 'the plugin lifecycle starts the drainer')
-const shell = read('src/client/panel-v3/p3-shell.js')
+const shell = p3ShellSrc()
 assert.doesNotMatch(shell, /control\/pending/, 'the panel no longer polls: one consumer only')
 const manifest = read('src/client/manifest.json')
 assert.match(manifest, /"src\/client\/services\/player\/control-drainer\.js"/, 'the drainer is part of the bundle')

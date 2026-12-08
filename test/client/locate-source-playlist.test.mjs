@@ -6,13 +6,14 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
+import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { onlineSrc } from './helpers/online-src.mjs'
 import { composerSrc } from './helpers/ui-src.mjs'
 import { p3CoreSrc } from './helpers/p3-src.mjs'
 
 const ROOT = join(import.meta.dirname, '..', '..')
 const core = p3CoreSrc()
-const shell = readFileSync(join(ROOT, 'src/client/panel-v3/p3-shell.js'), 'utf8')
+const shell = p3ShellSrc()
 const player = readFileSync(join(ROOT, 'src/client/services/player/player.js'), 'utf8')
 const nav = readFileSync(join(ROOT, 'src/client/panel-v3/p3-nav.js'), 'utf8')
 const pages = readFileSync(join(ROOT, 'src/client/panel-v3/p3-pages.js'), 'utf8')

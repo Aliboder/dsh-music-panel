@@ -1,0 +1,137 @@
+/**
+ * 视图栏：页签/来源切换与筛选。
+ */
+function P3ViewBar(props) {
+  var route = useStore(p3RouteStore)
+  var selection = useStore(selectionStore)
+  var prefs = usePrefs()
+  var sortRef = useRef(null)
+  var selectRef = useRef(null)
+  var [sortOpen, setSortOpen] = useState(false)
+  var [selectOpen, setSelectOpen] = useState(false)
+  var source = route.source
+  var tabs = p3Tabs(source)
+  var active = route.page
+  var tracks = p3CurrentTracks(route, props.library, props.online, prefs)
+  var selected = (selection.paths || []).map(function (path) {
+    return tracks.filter(function (track) { return track.path === path })[0]
+  }).filter(Boolean)
+  // Selection is for songs of THIS list: if none of the stored paths is on the page
+  // (a stale selection from another view), show the normal bar instead of a 0-song editor.
+  var selecting = selected.length > 0
+  var sortItems
+  if (route.source !== 'local' && route.page === 'playlists') {
+    sortItems = [
+      { key: 'source', label: t('v2.sortSource'), icon: 'list', active: prefs.onlinePlaylistSort !== 'name' && prefs.onlinePlaylistSort !== 'count' },
+      { key: 'name', label: t('v2.sortName'), icon: 'sort', active: prefs.onlinePlaylistSort === 'name' },
+      { key: 'count', label: t('v2.sortCount'), icon: 'chart', active: prefs.onlinePlaylistSort === 'count' },
+    ]
+  } else {
+    sortItems = [
+      { key: 'title', label: t('v2.sortTitle'), icon: 'list', active: prefs.sortBy === 'title' },
+      { key: 'artist', label: t('v2.sortArtist'), icon: 'user', active: prefs.sortBy === 'artist' },
+      { key: 'duration', label: t('v2.sortDuration'), icon: 'clock', active: prefs.sortBy === 'duration' },
+      { key: 'added', label: t('v2.sortAdded'), icon: 'clock', active: prefs.sortBy === 'added' },
+      { separator: true, key: 'sep' },
+      { key: 'asc', label: t('p3.asc'), icon: 'up', active: prefs.sortDir !== 'desc' },
+      { key: 'desc', label: t('p3.desc'), icon: 'down', active: prefs.sortDir === 'desc' },
+    ]
+  }
+  var selectItems = [
+    { key: 'all', label: t('v2.selAll'), icon: 'checkCircle' },
+    { key: 'none', label: t('v2.selNone'), icon: 'xCircle' },
+    { key: 'range', label: t('v2.selRange'), icon: 'target' },
+    { key: 'invert', label: t('v2.selInvert'), icon: 'refresh' },
+  ]
+
+  function pickSort(item) {
+    setSortOpen(false)
+    if (!item) return
+    if (item.key === 'asc') setPrefs({ sortDir: 'asc' })
+    else if (item.key === 'desc') setPrefs({ sortDir: 'desc' })
+    else if (item.key === 'source' || item.key === 'name' || item.key === 'count') setPrefs({ onlinePlaylistSort: item.key })
+    else setPrefs({ sortBy: item.key === 'duration' ? 'duration' : item.key })
+  }
+
+  function pickSelect(item) {
+    setSelectOpen(false)
+    if (!item) return
+    if (item.key === 'all') selectAllIn(tracks)
+    else if (item.key === 'none') setSelectionMode(false)
+    else if (item.key === 'range') beginRangePick()
+    else if (item.key === 'invert') invertSelectionIn(tracks)
+  }
+
+  function selectionAction(key) {
+    if (key === 'done') { setSelectionMode(false); return }
+    if (key === 'play') { if (selected.length > 0) p3PlayList(selected, 0); return }
+    if (key === 'like') {
+      selected.forEach(function (track) { likeStateOf(track, props.favoriteSet).onLike() })
+      return
+    }
+    if (key === 'add') {
+      if (source === 'local' && selected.length > 0) pushLayer('addTo', { paths: selected.map(function (track) { return track.path }) })
+      else showToast(t('p3.onlineWriteUnsupported'))
+      return
+    }
+    if (key === 'batch') {
+      if (source === 'local' && selected.length > 0) pushLayer('batchEdit', { paths: selected.map(function (track) { return track.path }) })
+      else showToast(t('p3.onlineWriteUnsupported'))
+      return
+    }
+    if (key === 'delete') {
+      if (source === 'local' && selected.length > 0) {
+        pushLayer('confirm', {
+          title: t('page.delete'),
+          text: t('p3.removeConfirm', { n: selected.length }),
+          onConfirm: function () { void removeTracks(selected.map(function (track) { return track.path })) },
+        })
+      }
+      return
+    }
+  }
+
+  var tabItems = tabs.map(function (tab) { return { value: tab, label: p3PageLabel(tab) } })
+  // Tabs stay on their row while songs are selected: the selection actions take the place of
+  // the usual right-hand cluster, never the whole bar (the bar used to hide the tabs).
+  var tabRow = route.page !== 'search' && tabs.length > 0
+    ? h('div', { className: 'mpv3-tabs' }, h(KitSegmentedTabs, {
+        items: tabItems,
+        value: active,
+        size: 'sm',
+        label: t('p3.sections'),
+        onChange: function (next) { p3SelectBrowseTab(next) },
+      }))
+    : null
+  if (selecting) {
+    return h('div', { className: 'mpv3-viewbar' },
+      tabRow,
+      h('div', { className: 'mpv3-grow' }),
+      h('div', { className: 'mpv3-selection-bar' },
+        h('strong', { className: 'mpv3-selection-count' }, t('p3.selectedCount', { n: selected.length })),
+        h('span', { className: 'mpv3-selection-hint' }, t('p3.selectionMultiHint')),
+        h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('play') } }, icon('play', 14), t('page.play')),
+        h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('like') } }, icon('heart', 14), t('page.favorite')),
+        h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('add') } }, icon('plus', 14), t('p3.addToPlaylist')),
+        source === 'local' ? h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('batch') } }, icon('edit', 14), t('page.batchEdit')) : null,
+        source === 'local' ? h('button', { type: 'button', className: 'mpv3-sel-btn is-danger', onClick: function () { selectionAction('delete') } }, icon('trash', 14), t('page.delete')) : null,
+        h('button', { type: 'button', className: 'mpv3-sel-btn is-primary', onClick: function () { selectionAction('done') } }, t('page.done')),
+      ),
+    )
+  }
+
+  return h('div', { className: 'mpv3-viewbar' },
+    tabRow,
+    h('div', { className: 'mpv3-grow' }),
+    tracks.length > 0 ? h(IconButton, { icon: 'play', size: 16, title: t('page.playAll'), onClick: function () { p3PlayAll(tracks) } }) : null,
+    h('div', { className: 'mpv3-menu-anchor', ref: sortRef },
+      h(IconButton, { icon: 'sort', size: 16, title: t('page.sort'), onClick: function () { setSortOpen(!sortOpen) } }),
+      h(P3Menu, { open: sortOpen, anchor: sortRef.current, items: sortItems, align: 'right', onSelect: pickSort, onClose: function () { setSortOpen(false) } }),
+    ),
+    tracks.length > 0 ? h('div', { className: 'mpv3-menu-anchor', ref: selectRef },
+      h(IconButton, { icon: 'checkCircle', size: 16, title: t('page.select'), onClick: function () { setSelectOpen(!selectOpen) } }),
+      h(P3Menu, { open: selectOpen, anchor: selectRef.current, items: selectItems, align: 'right', onSelect: pickSelect, onClose: function () { setSelectOpen(false) } }),
+    ) : null,
+    route.source === 'local' && route.page === 'playlists' ? h(IconButton, { icon: 'plus', size: 16, title: t('v2.newPlaylist'), onClick: function () { openP3Playlist('create') } }) : null,
+  )
+}

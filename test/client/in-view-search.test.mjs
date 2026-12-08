@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { p3ShellSrc } from './helpers/p3-src.mjs'
 
 const root = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 const source = readFileSync(join(root, 'src/client/components/library/filter.js'), 'utf8')
@@ -52,7 +53,7 @@ assert.deepEqual(filter.filterTracksByQuery(null, 'x'), [])
 
 // Wiring: typing enters the search page; the search page consumes the shared
 // filter for local tracks and the online search endpoint.
-const shell = readFileSync(join(root, 'src/client/panel-v3/p3-shell.js'), 'utf8')
+const shell = p3ShellSrc()
 assert.match(shell, /p3SetSearchQuery/, 'typing enters the search page')
 assert.match(shell, /p3-search/, 'the top bar owns the search field')
 

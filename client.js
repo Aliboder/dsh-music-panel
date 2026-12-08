@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "3a0d68366e05"
+    var CLIENT_BUILD = "a002cfce9cde"
 
     // ── src/client/app/runtime.js
     /**
@@ -53202,7 +53202,10 @@ window.__ModuleLoader__.load({
       )
     }
 
-    // ── src/client/panel-v3/p3-shell.js
+    // ── src/client/panel-v3/shell/shared.js
+    /**
+     * 面板外壳的共享状态与动作：队列开关 store、插件页上下文、打开面板/队列。
+     */
     /**
      * panel-v3 shell: top bar, view bar, content, player bar, queue and runtime.
      */
@@ -53271,6 +53274,10 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // ── src/client/panel-v3/shell/top-bar.js
+    /**
+     * 顶栏：更新胶囊、标题、搜索与账号入口。
+     */
     /** 新版本角标：Host 确认有更新时出现；点击优先打开插件面板，打不开再回到 release 页。 */
     function P3UpdatePill() {
       var update = useStore(updateStore)
@@ -53631,6 +53638,10 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ── src/client/panel-v3/shell/view-bar.js
+    /**
+     * 视图栏：页签/来源切换与筛选。
+     */
     function P3ViewBar(props) {
       var route = useStore(p3RouteStore)
       var selection = useStore(selectionStore)
@@ -53766,6 +53777,11 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ── src/client/panel-v3/shell/content.js
+    /**
+     * 内容区：按页签渲染当前页面。
+     */
+
     function P3Content(props) {
       var route = useStore(p3RouteStore)
       var collection = useStore(p3CollectionNavStore)
@@ -53827,6 +53843,10 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ── src/client/panel-v3/shell/player-bar.js
+    /**
+     * 底部播放条与睡眠定时胶囊。
+     */
     function P3SleepChip(props) {
       var remaining = useCountdown(props.deadline)
       if (remaining <= 0) return null
@@ -53915,6 +53935,11 @@ window.__ModuleLoader__.load({
         ),
       )
     }
+
+    // ── src/client/panel-v3/shell/queue.js
+    /**
+     * 播放队列：波形、进度、队列弹层与定位当前播放。
+     */
 
     var P3_QUEUE_BANDS = [0, 3, 8, 20, 48]
 
@@ -54302,6 +54327,10 @@ window.__ModuleLoader__.load({
       p3ArmLocateTimeout(token, current.path, 8000)
     }
 
+    // ── src/client/panel-v3/shell/shell.js
+    /**
+     * 面板外壳：组合顶栏、视图栏、内容区、播放条与队列。
+     */
     function P3Shell() {
       var route = useStore(p3RouteStore)
       var browse = useStore(p3BrowseStore)
