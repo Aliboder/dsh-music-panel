@@ -1081,65 +1081,18 @@ var mseFallbackToken = -1
       })
   }
 
-  /**
-   * A cached copy is already on the Host's disk: play it as a Blob so native seek works
-   * (the proxy HTTP stream is the one Electron refuses to seek, issue #82/#110). Only a
-   * miss uses MSE's streaming start.
-   */
-  // Folia's failure cases (services/onlineMusic/failure/onlineFailureCase.ts)：stops 是停在失败上，
-  // unplayable 是「无法播放时自动跳过」打开时也跳过的那几种。Host 的 /online/stream-info 已经分好类，
-  // 这里只按情况决定提示与停/跳。
-  var ONLINE_FAILURE_RULES = {
-    unreachable: { stops: false, retry: true },
-    'local-service-stopped': { stops: false, retry: true },
-    'retry-later': { stops: false, retry: false },
-    'sign-in-needed': { stops: true, retry: false },
-    'account-refused': { stops: true, retry: false },
-    'subscription-required': { stops: true, retry: false, unplayable: true },
-    'purchase-required': { stops: true, retry: false, unplayable: true },
-    'entitlement-required': { stops: true, retry: false, unplayable: true },
-    'preview-only': { stops: true, retry: false, unplayable: true },
-    'region-restricted': { stops: true, retry: false, unplayable: true },
-    'not-configured': { stops: true, retry: false },
-    'taken-down': { stops: false, retry: false },
-    'no-audio': { stops: false, retry: false },
-    'audio-unplayable': { stops: false, retry: false },
-    'not-public': { stops: false, retry: false },
-    refused: { stops: false, retry: true },
-    unknown: { stops: false, retry: true },
-  }
-
-  var ONLINE_FAILURE_TEXT = {
-    'sign-in-needed': 'online.failSignIn',
-    'account-refused': 'online.failAccountRefused',
-    'subscription-required': 'online.failSubscription',
-    'purchase-required': 'online.failPurchase',
-    'entitlement-required': 'online.failEntitlement',
-    'preview-only': 'online.previewOnly',
-    'region-restricted': 'online.failRegion',
-    'not-configured': 'online.failNotConfigured',
-    'taken-down': 'online.failTakenDown',
-    'no-audio': 'online.failNoAudio',
-    'audio-unplayable': 'online.failAudioUnplayable',
-    refused: 'online.failRefused',
-    unreachable: 'online.failUnreachable',
-    'retry-later': 'online.failRetryLater',
-    'local-service-stopped': 'online.failServiceStopped',
-    unknown: 'online.failUnknown',
-  }
-
+  // 失败分类与「停 / 跳 / 重试」规则在 player/engine/online-failure.js（PlayerOnlineFailure）。
+  // 这里只负责执行：翻译文案、累加错误连击、决定跳下一首还是停住。
   function onlineFailureText(caseId) {
-    var key = ONLINE_FAILURE_TEXT[caseId] || ONLINE_FAILURE_TEXT.unknown
-    return t(key)
+    return t(PlayerOnlineFailure.keyOf(caseId))
   }
 
   /** Folia's stop/skip decision for one classified failure. */
   function onlineFailureSkipOrStop(caseId) {
-    var rule = ONLINE_FAILURE_RULES[caseId] || ONLINE_FAILURE_RULES.unknown
     var autoSkip = readPrefs().autoSkipUnplayable === true
-    var stops = rule.stops === true && !(autoSkip && rule.unplayable === true)
+    var decision = PlayerOnlineFailure.decide(caseId, { autoSkip: autoSkip })
     errorStreak += 1
-    if (!stops && state.queue.length > 1 && errorStreak <= 3) {
+    if (!decision.shouldStop && state.queue.length > 1 && errorStreak <= 3) {
       var next = nextQueueIndex(state.queue.length, state.index, state.loop)
       if (next >= 0) {
         load(next, true)
