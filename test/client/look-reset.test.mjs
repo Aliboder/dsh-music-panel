@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { i18nText } from './helpers/i18n-dict.mjs'
+import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
@@ -20,7 +21,7 @@ test('prefs exposes a deep-copied factory default', () => {
 })
 
 test('every lyric style has a tuning preference to reset', () => {
-  const sheet = read('src/client/components/ui/player-sheet.js')
+  const sheet = playerSheetSrc()
   const block = sheet.slice(sheet.indexOf('var STYLE_TUNING_PREF = {'), sheet.indexOf('/** 样式参数的重置'))
   for (const style of [
     'classic', 'tilt', 'partita', 'fume', 'claddagh', 'hanabi', 'cadenza', 'sonnet',
@@ -35,7 +36,7 @@ test('every lyric style has a tuning preference to reset', () => {
 })
 
 test('the section header carries the reset button', () => {
-  const sheet = read('src/client/components/ui/player-sheet.js')
+  const sheet = playerSheetSrc()
   assert.match(sheet, /function mpSection\(title, children, action\)/)
   assert.match(sheet, /action === undefined \|\| action === null \? null : action/)
   assert.match(sheet, /t\('sheet\.resetStyleParams'\), resetStyleParams/, 'the look tab renders it')

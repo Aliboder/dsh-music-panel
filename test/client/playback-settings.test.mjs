@@ -12,13 +12,14 @@ import { fileURLToPath } from 'node:url'
 import { i18nText } from './helpers/i18n-dict.mjs'
 import { dialogsSrc } from './helpers/dialogs-src.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
+import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const settings = settingsSrc()
 const prefs = readFileSync(join(root, 'src/client/stores/prefs.js'), 'utf8')
 const player = readFileSync(join(root, 'src/client/services/player/player.js'), 'utf8')
 const dialogs = dialogsSrc()
-const sheet = readFileSync(join(root, 'src/client/components/ui/player-sheet.js'), 'utf8')
+const sheet = playerSheetSrc()
 const zh = i18nText()
 const page = i18nText()
 

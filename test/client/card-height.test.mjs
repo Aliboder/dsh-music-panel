@@ -6,9 +6,10 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const sheet = readFileSync(join(root, 'src/client/components/ui/player-sheet.js'), 'utf8')
+const sheet = playerSheetSrc()
 
 test('the body is clamped with the real viewport and bottom anchor', () => {
   assert.match(sheet, /function clampCardBodyHeight\(measured, viewport, bottom, topClearance\)/)

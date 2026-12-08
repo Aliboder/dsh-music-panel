@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "979f04ef315a"
+    var CLIENT_BUILD = "052d08ba28f2"
 
     // ── src/client/app/runtime.js
     /**
@@ -54511,24 +54511,9 @@ window.__ModuleLoader__.load({
       )
     }
 
-    // ── src/client/components/ui/player-sheet.js
+    // ── src/client/components/ui/player-sheet/queue-list.js
     /**
-     * Floating player card — the layout of Folia's `panelTab/shell` with its motion.
-     *
-     * Motion is now driven by the same library Folia uses (framer-motion, bundled into
-     * `src/vendor/framer.bundle.js`), so the dynamics match rather than approximate:
-     *
-     *   surface   motion.div, initial { opacity:0, scale:.92 } → { 1, 1 } over .3s
-     *             `ease: [0.22, 1, 0.36, 1]` (KIT_EASE.out), exit over .22s, inside
-     *             AnimatePresence (kitTransition('unfold' | 'move'))
-     *   tab mark  motion.span with the same `layoutId` inside whichever tab is open:
-     *             framer animates position AND width as one shared element (.22s)
-     *   tab body  keyed page remounts with `.st-page-in` (opacity 0 + translateY 6px,
-     *             .22s out) — Folia's kit.css
-     *   surface h body = 12 + 1px hairline + 8 + measured content, animated .3s out
-     *
-     * When the host's React cannot host framer (a thin runtime, the test harness) the
-     * vendor bundle fails to load and this falls back to the CSS-only card.
+     * 播放队列的窗口化渲染：滚动提示、行高常量与虚拟列表。
      */
 
     /** Floating rail marker: point at the playing row, click to scroll it into view. */
@@ -54652,35 +54637,15 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'mpv3-queue-list', ref: listRef }, rows)
     }
 
+    // ── src/client/components/ui/player-sheet/tuning.js
+    /**
+     * 歌词样式的调参控件：标签、滑杆与网格。
+     */
+
     var MP_EASE_OUT = [0.22, 1, 0.36, 1]
     var MP_DUR_FAST = 0.12
     var MP_DUR_MOVE = 0.22
     var MP_DUR_UNFOLD = 0.3
-
-    var MP_PADDING = 12
-    var MP_DOCK_HEIGHT = 34
-    var MP_DOCK_GAP = 12
-    var MP_BODY_GAP = 12
-    var MP_BODY_LINE = 1
-    var MP_BODY_UNDER = 8
-    var MP_FOLDED = 48
-    var MP_COVER_GAP = 14
-    var MP_MIN_COVER = 96
-    // Room at the top of the window the card must leave free: the player page's fullscreen
-    // button (`.mp-np-fs`: top 22px + 36px tall) plus a 12px gap. Without it the card's top
-    // edge reaches the button and covers it (the card is bottom-anchored at the FAB offset).
-    var MP_TOP_MARGIN = 70
-    var MP_BOTTOM_GAP = 24
-    // The card is bottom-anchored at the real anchor offset, so its body room is
-    // viewport - top margin - bottom offset - card chrome. Using the fixed bottom gap here
-    // ignored that offset and let the dock slide under the clipped edge.
-    function clampCardBodyHeight(measured, viewport, bottom, topClearance) {
-      var height = viewport > 0 ? viewport : (typeof window === 'undefined' ? 800 : window.innerHeight || 800)
-      var gap = bottom >= 0 ? bottom : MP_BOTTOM_GAP
-      var top = Number(topClearance) >= 0 && Number(topClearance) > 0 ? Number(topClearance) : MP_TOP_MARGIN
-      var room = height - top - gap - MP_PADDING * 2 - MP_FOLDED - MP_DOCK_HEIGHT - MP_DOCK_GAP - MP_BODY_GAP - MP_BODY_LINE - MP_BODY_UNDER
-      return Math.max(0, Math.min(measured, room))
-    }
 
     /** Tuning labels: never truncate silently; scroll the text back and forth only when it cannot fit. */
     function TuningLabel(props) {
@@ -54782,6 +54747,56 @@ window.__ModuleLoader__.load({
     function TuningGrid(props) {
       return h('div', { className: 'mp-tuning-grid' }, props.children)
     }
+
+    // ── src/client/components/ui/player-sheet/layout.js
+    /**
+     * 播放器卡片的尺寸常量与高度计算。
+     */
+
+    var MP_PADDING = 12
+    var MP_DOCK_HEIGHT = 34
+    var MP_DOCK_GAP = 12
+    var MP_BODY_GAP = 12
+    var MP_BODY_LINE = 1
+    var MP_BODY_UNDER = 8
+    var MP_FOLDED = 48
+    var MP_COVER_GAP = 14
+    var MP_MIN_COVER = 96
+    // Room at the top of the window the card must leave free: the player page's fullscreen
+    // button (`.mp-np-fs`: top 22px + 36px tall) plus a 12px gap. Without it the card's top
+    // edge reaches the button and covers it (the card is bottom-anchored at the FAB offset).
+    var MP_TOP_MARGIN = 70
+    var MP_BOTTOM_GAP = 24
+    // The card is bottom-anchored at the real anchor offset, so its body room is
+    // viewport - top margin - bottom offset - card chrome. Using the fixed bottom gap here
+    // ignored that offset and let the dock slide under the clipped edge.
+    function clampCardBodyHeight(measured, viewport, bottom, topClearance) {
+      var height = viewport > 0 ? viewport : (typeof window === 'undefined' ? 800 : window.innerHeight || 800)
+      var gap = bottom >= 0 ? bottom : MP_BOTTOM_GAP
+      var top = Number(topClearance) >= 0 && Number(topClearance) > 0 ? Number(topClearance) : MP_TOP_MARGIN
+      var room = height - top - gap - MP_PADDING * 2 - MP_FOLDED - MP_DOCK_HEIGHT - MP_DOCK_GAP - MP_BODY_GAP - MP_BODY_LINE - MP_BODY_UNDER
+      return Math.max(0, Math.min(measured, room))
+    }
+
+    // ── src/client/components/ui/player-sheet/index.js
+    /**
+     * Floating player card — the layout of Folia's `panelTab/shell` with its motion.
+     *
+     * Motion is now driven by the same library Folia uses (framer-motion, bundled into
+     * `src/vendor/framer.bundle.js`), so the dynamics match rather than approximate:
+     *
+     *   surface   motion.div, initial { opacity:0, scale:.92 } → { 1, 1 } over .3s
+     *             `ease: [0.22, 1, 0.36, 1]` (KIT_EASE.out), exit over .22s, inside
+     *             AnimatePresence (kitTransition('unfold' | 'move'))
+     *   tab mark  motion.span with the same `layoutId` inside whichever tab is open:
+     *             framer animates position AND width as one shared element (.22s)
+     *   tab body  keyed page remounts with `.st-page-in` (opacity 0 + translateY 6px,
+     *             .22s out) — Folia's kit.css
+     *   surface h body = 12 + 1px hairline + 8 + measured content, animated .3s out
+     *
+     * When the host's React cannot host framer (a thin runtime, the test harness) the
+     * vendor bundle fails to load and this falls back to the CSS-only card.
+     */
 
     function PlayerSheet(props) {
       // Integrated mode owns the bottom bar and the panel in one persistent surface; it must

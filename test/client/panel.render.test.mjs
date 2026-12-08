@@ -9,6 +9,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { settingsSrc } from './helpers/settings-src.mjs'
+import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 
 const registrations = []
 const components = new Map()
@@ -269,7 +270,7 @@ assert.match(playerSource, /savedMode === 'random' \? activeQueue : baseQueue/, 
 const prefsSource = readFileSync(new URL('../../src/client/stores/prefs.js', import.meta.url), 'utf8')
 assert.match(prefsSource, /playMode: 'sequence'/, 'the mode has a stored default')
 assert.match(prefsSource, /parsed\.playMode === undefined/, 'old loop/order saves migrate to a mode')
-const sheetSource = readFileSync(new URL('../../src/client/components/ui/player-sheet.js', import.meta.url), 'utf8')
+const sheetSource = playerSheetSrc()
 assert.doesNotMatch(sheetSource, /player\.setLoop/, 'the audio sheet has no second mode control')
 
 for (const page of ['favorites', 'playlists', 'stats', 'albums', 'artists', 'folders']) {
