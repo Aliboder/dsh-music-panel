@@ -13,6 +13,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 // 批次 5 从 panes.js 拆出的两个页签。
 const ORDER = [
   'queue-list.js', 'tuning.js', 'layout.js',
+  'panes/look-pane.js', 'panes/lyrics-pane.js',
   'panes/queue-pane.js', 'panes/audio-pane.js',
   'panes.js', 'index.js',
 ]
