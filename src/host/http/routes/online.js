@@ -23,7 +23,9 @@ import * as ND from '../../providers/navidrome.js'
 import { createFoliaLoginBridge } from '../../providers/login/folia-session.js'
 import { createSourceAuthPort } from '../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../services/core/login-failure.js'
-import { kugouServiceStatus, refreshKugouAccount, restartKugouService } from '../../providers/sources/kugou-folia/status.js'
+import { refreshKugouAccount } from '../../providers/sources/kugou-folia/status.js'
+import { createServiceStatus } from './online/service-status.js'
+import { createReportGate } from './online/report-gate.js'
 import { createAmllClient } from '../../services/lyrics/amll.js'
 import { pickBestLyricCandidate } from '../../services/lyrics/lyrics-match.js'
 import { classifyOnlineFailure } from '../../services/playback/online-failure.js'
@@ -198,57 +200,14 @@ export function createOnlineRoutes(deps) {
     return true
   }
 
-  /** Addressable online sources come from the registry, never a literal list. */
-  function isOnlineSource(id) {
-    return omni.summaries().some((source) => source.id === id && source.kind === 'online')
-  }
+  // 注册表查询（谁是在线源 / 谁支持扫码）与后端状态在 online/service-status.js。
+  const serviceStatus = createServiceStatus({ omni })
+  const { isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService } = serviceStatus
 
-  /** QR sign-in is a capability of the source, not a platform name. */
-  function supportsQrLogin(id) {
-    const source = omni.summaries().find((entry) => entry.id === id)
-    return source !== undefined && source.capabilities !== undefined && source.capabilities.loginQr === true
-  }
-
-  /**
-   * State of the platform backend behind a source.
-   *
-   * Every ported source runs inside the Host process (KuGou's bundle directly, NetEase's
-   * worker started when its main entry loads, QQ's embedded server started on the first
-   * `status` ask), so there is no separate service to probe or restart: the answer is the
-   * KuGou one, "always running". A platform that is not registered has no backend at all.
-   */
-  async function localServiceStatus(provider) {
-    if (provider === 'kugou' || provider === 'kugouLite') {
-      const status = await kugouServiceStatus(provider)
-      return {
-        available: true,
-        failed: status.running !== true && status.error !== null,
-        error: status.error ?? null,
-        restarting: false,
-      }
-    }
-    if (!isOnlineSource(provider)) return { available: false, failed: false, error: null, restarting: false }
-    return { available: true, failed: false, error: null, restarting: false }
-  }
-
-  async function restartLocalService(provider) {
-    if (provider === 'kugou' || provider === 'kugouLite') return await restartKugouService(provider)
-    // In-process sources have nothing to restart: answer the same status.
-    return await localServiceStatus(provider)
-  }
-
-  // Playback reports write to a real account; the gate below refuses bursts no
-  // listener could produce, whatever the client believed about its session.
-  const recentReports = []
-  function allowPlaybackReport() {
-    const now = Date.now()
-    while (recentReports.length > 0 && now - recentReports[0] >= 60 * 60 * 1000) recentReports.shift()
-    if (recentReports.length >= 60) return false
-    const last = recentReports[recentReports.length - 1]
-    if (last !== undefined && now - last < 5000) return false
-    recentReports.push(now)
-    return true
-  }
+  // 播放上报的限流闸在 online/report-gate.js（两道：每小时 60 次、两次至少 5 秒）。
+  const reportGate = createReportGate()
+  const recentReports = reportGate.stamps
+  const allowPlaybackReport = reportGate.allow
 
   // QR sign-in goes through the shared state machine; persistence still writes the
   // legacy provider store, so the rest of the plugin keeps reading one source.
