@@ -2,6 +2,10 @@
 
 ## 未发布
 
+### 重构
+
+- 按《代码结构拆分方案》拆分自有源码：`player.js`、`settings.js`、`player-sheet.js`、`routes.js`、`routes/online.js`、`p3-core/shell/pages`、`now-playing`、`parserCore`、`prefs`、`trackProfile`、`signalAnalysis`、Navidrome provider、媒体缓存、酷狗读取层等大文件按职责拆到子目录，原文件只保留装配与 re-export；客户端片段同步登记 `manifest.json`。行为不变，`npm test` 136/136、`npm run check` 12/12 全绿。有意保持单文件的强内聚模块（`createPlayer` 内核、`folia-bridge` 工厂、vendored AutoAnimate、GPU 运行时、`SentenceLayout`）已在方案第 10 节记录理由。
+
 ### 修复内容
 
 - 修复启用插件后 DSH 渲染进程 OOM 崩溃（issue #39）：`client.js` 原来 17.9MB，每次启动都要解析并执行其中 12.6MB 的 Folia 视觉包，而用户往往从不打开歌词舞台。现在按 DSH 原生的包内 chunk 机制把 styles / backgrounds / pendolo 移到 `client.visual.js`，入口降到 3.3MB，视觉包在第一次渲染歌词舞台或背景时才加载；同时去掉入口里不可达的 three/pixi vendor bundle 与启动预取 `immediately`。
@@ -558,3 +562,4 @@
 https://github.com/Aliboder/dsh-music-panel/releases
 
 > 本文件只保留最近 10 个版本；完整历史可用 `git log -- CHANGELOG.md` 查看。
+
