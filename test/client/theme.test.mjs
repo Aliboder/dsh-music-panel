@@ -4,10 +4,12 @@
  */
 
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { themeCss } from './helpers/theme-css.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
+import { settingsSrc } from './helpers/settings-src.mjs'
+import { dialogsSrc } from './helpers/dialogs-src.mjs'
 
 const root = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 const theme = themeCss()
@@ -28,19 +30,20 @@ const uiFiles = [
   'now-playing/capsule.js',
   'now-playing/editor.js',
   'now-playing/index.js',
-  'settings.js',
-  'dialogs.js',
   'composer.js',
   'batch.js',
   'online-lyric.js',
   'trash.js',
 ]
+// 拆成目录的组件按目录读取，新增文件不需要再改这份清单。
+const uiDirs = ['settings', 'dialogs']
 const p3Dir = join(root, 'src/client/panel-v3')
 const p3Css = readFileSync(join(p3Dir, 'p3-styles.js'), 'utf8')
 const p3Files = ['p3-overlay.js', 'p3-core.js', 'p3-pages.js', 'p3-dialogs.js', 'p3-shell.js', 'p3-styles.js']
 const all = [
   theme,
   ...uiFiles.map((name) => readFileSync(join(uiDir, name), 'utf8')),
+  ...uiDirs.flatMap((dir) => readdirSync(join(uiDir, dir)).map((name) => readFileSync(join(uiDir, dir, name), 'utf8'))),
   ...p3Files.map((name) => readFileSync(join(p3Dir, name), 'utf8')),
 ]
 const joined = all.join('\n')
@@ -261,7 +264,7 @@ assert.match(theme, /\.mp-set-row\{[^']*border-bottom:\.5px solid/, 'settings ro
 
 // The settings page speaks the same primitive set as the gallery: dropdowns are the
 // Menu-based KitSelect, text fields are KitInput, and the rail/cards follow the geometry.
-const settings = readFileSync(join(uiDir, 'settings.js'), 'utf8')
+const settings = settingsSrc()
 assert.doesNotMatch(settings, /h\('select'/, 'settings use KitSelect instead of a native select')
 assert.doesNotMatch(settings, /className: 'mp-kit-input'/, 'settings use KitInput instead of a raw input')
 assert.match(theme, /\.mp-sheet-tab\.is-on\{[^']*state-business-primary/, 'the active settings tab is tinted with the business token')
@@ -273,7 +276,7 @@ assert.match(theme, /\.mp-card-page-queue\{height:100%/, 'the queue page fills t
 
 // Metadata editor: one dialog, a host-input field grid, and a settings-card
 // preview. No bespoke tag-card/border stack, no dead metadata-match CSS.
-const tagDialog = readFileSync(join(uiDir, 'dialogs.js'), 'utf8')
+const tagDialog = dialogsSrc()
 assert.match(tagDialog, /h\(KitInput, \{/, 'metadata fields use the host-first KitInput')
 assert.match(tagDialog, /className: 'mp-meta-modal'/, 'metadata editor uses the wider dialog canvas')
 assert.doesNotMatch(tagDialog, /mp-tag-section|mp-tag-grid|mp-tag-aside/, 'old bespoke tag editor markup is gone')
@@ -306,4 +309,3 @@ assert.match(theme, /\.mp-lym-result\{[^']*border:\.5px solid/, 'match results u
 assert.match(theme, /@media \(max-width:860px\)\{[^']*\.mp-lym-body\{flex-direction:column/, 'match window folds on narrow screens')
 
 console.log('theme.test.mjs ok')
-

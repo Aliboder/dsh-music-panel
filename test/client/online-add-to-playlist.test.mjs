@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { themeCss } from './helpers/theme-css.mjs'
+import { dialogsSrc } from './helpers/dialogs-src.mjs'
 
 const read = (path) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
 
@@ -79,7 +80,7 @@ assert.match(onlineDialog, /onlineAddPlaylists\(body\.playlists\)/, 'the dialog 
 
 // The list scrolls on its own in both pickers, with a bounded height (Folia's picker
 // keeps its rows in a scrolling list so a long account list is reachable).
-const localDialog = read('src/client/components/ui/dialogs.js')
+const localDialog = dialogsSrc()
 assert.match(localDialog, /className: 'mp-pick-list'/, 'the local picker scrolls its playlist list')
 assert.match(onlineDialog, /mp-set-card-body mp-pick-list/, 'the online picker scrolls its playlist list')
 const theme = themeCss()

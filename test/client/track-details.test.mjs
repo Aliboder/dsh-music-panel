@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { themeCss } from './helpers/theme-css.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
+import { dialogsSrc } from './helpers/dialogs-src.mjs'
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(ROOT, ...path.split('/')), 'utf8')
@@ -20,7 +21,7 @@ const manifest = read('src/client/manifest.json')
 assert.match(manifest, /"src\/client\/components\/ui\/details\.js"/, 'the fragment is part of the client bundle')
 
 // ── the menu item ─────────────────────────────────────────────────────────
-const dialogs = read('src/client/components/ui/dialogs.js')
+const dialogs = dialogsSrc()
 assert.match(dialogs, /key: 'details'/, 'a single track menu offers 详细信息')
 assert.match(dialogs, /icon: 'info'/, 'the item uses the info icon')
 assert.match(dialogs, /label: t\('page\.details'\)/, 'the label is the shared 详细信息 key')

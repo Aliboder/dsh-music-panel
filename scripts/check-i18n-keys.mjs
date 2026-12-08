@@ -30,7 +30,9 @@ for (const key of keys) {
 }
 
 // Also confirm the keys the component actually calls are all defined.
-const ui = readFileSync('src/client/components/ui/settings.js', 'utf8') + readFileSync('src/client/components/online/online.js', 'utf8')
+const settingsDir = 'src/client/components/ui/settings'
+const settingsSource = readdirSync(settingsDir).map((name) => readFileSync(join(settingsDir, name), 'utf8')).join('\n')
+const ui = settingsSource + readFileSync('src/client/components/online/online.js', 'utf8')
 const used = [...new Set([...ui.matchAll(/t\('(online\.navidrome[A-Za-z]*)'/g)].map((m) => m[1]))]
 console.log('\nkeys used by code:')
 for (const key of used) {
@@ -41,4 +43,3 @@ for (const key of used) {
 
 console.log(bad === 0 ? '\nall good' : `\n${bad} problem(s)`)
 process.exit(bad === 0 ? 0 : 1)
-

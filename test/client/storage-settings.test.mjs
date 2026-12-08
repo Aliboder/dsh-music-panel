@@ -11,10 +11,11 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { i18nText } from './helpers/i18n-dict.mjs'
+import { settingsSrc } from './helpers/settings-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const clientDir = join(root, 'src/client')
-const settingsSource = readFileSync(join(root, 'src/client/components/ui/settings.js'), 'utf8')
+const settingsSource = settingsSrc()
 const prefsSource = readFileSync(join(root, 'src/client/stores/prefs.js'), 'utf8')
 const routesSource = readFileSync(join(root, 'src/host/http/routes.js'), 'utf8')
 const configSource = readFileSync(join(root, 'src/host/stores/config.js'), 'utf8')
@@ -22,7 +23,7 @@ const stringsSource = i18nText()
 
 function cacheTabSource() {
   const start = settingsSource.indexOf('function cacheTab()')
-  const end = settingsSource.indexOf('function aboutTab()')
+  const end = settingsSource.indexOf('function aboutTab(')
   assert.ok(start >= 0 && end > start, 'settings.js still has a storage tab')
   return settingsSource.slice(start, end)
 }
@@ -75,7 +76,7 @@ test('存储页的每个偏好键都有设置页之外的读取方', () => {
   assert.ok(used.includes('onlineCacheEnabled'), 'the cache switch is read by the player')
   assert.ok(used.includes('onlineCacheLimitGb'), 'the cache limit is read by the cache writer')
   const others = clientFiles(clientDir)
-    .filter((path) => path !== join(clientDir, 'components/ui/settings.js'))
+    .filter((path) => !path.startsWith(join(clientDir, 'components/ui/settings')))
     .map((path) => readFileSync(path, 'utf8'))
     .join('\n')
   for (const key of used) {

@@ -10,21 +10,22 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { i18nText } from './helpers/i18n-dict.mjs'
+import { dialogsSrc } from './helpers/dialogs-src.mjs'
+import { settingsSrc } from './helpers/settings-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const settings = readFileSync(join(root, 'src/client/components/ui/settings.js'), 'utf8')
+const settings = settingsSrc()
 const prefs = readFileSync(join(root, 'src/client/stores/prefs.js'), 'utf8')
 const player = readFileSync(join(root, 'src/client/services/player/player.js'), 'utf8')
-const dialogs = readFileSync(join(root, 'src/client/components/ui/dialogs.js'), 'utf8')
+const dialogs = dialogsSrc()
 const sheet = readFileSync(join(root, 'src/client/components/ui/player-sheet.js'), 'utf8')
 const zh = i18nText()
 const page = i18nText()
 
 function playbackTabSource() {
-  const start = settings.indexOf('function playbackTab()')
-  const end = settings.indexOf('function accountAvatar(info)')
-  assert.ok(start >= 0 && end > start, 'settings.js still has a playback tab')
-  return settings.slice(start, end)
+  const start = settings.indexOf('function playbackTab(')
+  assert.ok(start >= 0, 'settings/playback.js still has the playback tab')
+  return settings.slice(start)
 }
 
 test('播放控制页按 Folia 分组，插件项收进「插件」组', () => {

@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { settingsSrc } from './helpers/settings-src.mjs'
 
 const registrations = []
 const components = new Map()
@@ -788,7 +789,7 @@ internals.overlayStore.set({ layers: [] })
 
 // 设置 → 关于：版本行、手动检查、自动检查与间隔都接到 Host config。
 {
-  const settingsSource = readFileSync(new URL('../../src/client/components/ui/settings.js', import.meta.url), 'utf8')
+const settingsSource = settingsSrc()
   assert.match(settingsSource, /function AboutUpdateCard\(\)/, 'the About page has its own update card')
   assert.match(settingsSource, /'update\.current'/, 'the About card shows the current version')
   assert.match(settingsSource, /'update\.latest'/, 'the About card shows the latest version')

@@ -10,10 +10,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { settingsSrc } from './helpers/settings-src.mjs'
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..')
 const player = readFileSync(join(ROOT, 'src/client/services/player/player.js'), 'utf8')
-const settings = readFileSync(join(ROOT, 'src/client/components/ui/settings.js'), 'utf8')
+const settings = settingsSrc()
 
 assert.match(player, /foliaGraph = createFoliaGraph\(\)/, 'attachAudio creates the Folia graph')
 assert.match(player, /foliaGraph\.attach\(el\)/, 'attachAudio hands the element to the graph')

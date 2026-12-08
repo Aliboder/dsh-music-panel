@@ -14,6 +14,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { settingsSrc } from './helpers/settings-src.mjs'
 
 const HOOKS = [
   'useState',
@@ -26,8 +27,8 @@ const HOOKS = [
   'useContext',
 ]
 
-const SETTINGS = join('src', 'client', 'components', 'ui', 'settings.js')
-const source = readFileSync(SETTINGS, 'utf8')
+const SETTINGS = 'src/client/components/ui/settings'
+const source = settingsSrc()
 const lines = source.split('\n')
 
 /** Return the body of `function <name>(` up to the next function at the same indent. */
@@ -130,6 +131,5 @@ console.log('  ok  no hooks inside tab render helpers')
 console.log('  ok  no hooks inside .map() callbacks')
 console.log('  ok  useNavidromeForm() is called once, on SettingsSheet')
 console.log('\npanel.hooks.test.mjs ok')
-
 
 

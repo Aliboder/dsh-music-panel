@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { createLoginStore, SESSION_VERSION } from '../../src/host/providers/login/store.js'
 import { createFoliaLoginBridge } from '../../src/host/providers/login/folia-session.js'
 import { createFoliaSource } from '../../src/host/providers/sources/folia-bridge/bridge.js'
+import { dialogsSrc } from '../client/helpers/dialogs-src.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -145,7 +146,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 {
   const manifest = readFileSync(join(ROOT, 'src/client/manifest.json'), 'utf8')
-  const dialogs = readFileSync(join(ROOT, 'src/client/components/ui/dialogs.js'), 'utf8')
+  const dialogs = dialogsSrc()
   assert.match(manifest, /provider-logos\.js/, 'provider icons are loaded before the login dialog')
   assert.match(dialogs, /mp-login-pro/, 'LoginDialog uses the redesigned two-pane login window')
   assert.match(dialogs, /providerLogo\(id, 30\)/, 'the platform list uses real provider icons')

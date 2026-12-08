@@ -11,9 +11,10 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { i18nText } from './helpers/i18n-dict.mjs'
+import { settingsSrc } from './helpers/settings-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const source = readFileSync(join(root, 'src/client/components/ui/settings.js'), 'utf8')
+const source = settingsSrc()
 const prefsSource = readFileSync(join(root, 'src/client/stores/prefs.js'), 'utf8')
 const composerSource = readFileSync(join(root, 'src/client/components/ui/composer.js'), 'utf8')
 const i18nSource = i18nText()

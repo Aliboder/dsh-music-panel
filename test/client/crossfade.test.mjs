@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { settingsSrc } from './helpers/settings-src.mjs'
 
 const root = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 const source = readFileSync(join(root, 'src/client/services/player/effects/crossfade.js'), 'utf8')
@@ -141,7 +142,7 @@ for (let index = 0; index <= 32; index += 1) {
 }
 
 // Wiring: the switch drives the pref, the player owns the two decks.
-const settings = readFileSync(join(root, 'src/client/components/ui/settings.js'), 'utf8')
+const settings = settingsSrc()
 assert.match(settings, /crossfadeSeconds/, 'the settings sheet writes the preference')
 assert.doesNotMatch(settings, /crossfadeOff/, 'there is no duration dropdown to translate any more')
 assert.doesNotMatch(settings, /crossfadeAlbums/, 'the album rule is not a setting')
@@ -172,5 +173,4 @@ assert.doesNotMatch(panel, /id: 'transition'/, 'no separate transition view')
 assert.doesNotMatch(panel, /mp-xf-chip/, 'no duration chips: the engine decides')
 
 console.log('crossfade.test.mjs ok')
-
 

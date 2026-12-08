@@ -4,6 +4,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { settingsSrc } from './helpers/settings-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
@@ -41,7 +42,7 @@ test('lyric canvases read the shared quality prefs', () => {
 })
 
 test('the performance settings expose all three Folia controls', () => {
-  const settings = read('src/client/components/ui/settings.js')
+const settings = settingsSrc()
   assert.match(settings, /settings\.visualizerFrameRate/)
   assert.match(settings, /settings\.lyricRenderScale/)
   assert.match(settings, /settings\.lyricAntialias/)

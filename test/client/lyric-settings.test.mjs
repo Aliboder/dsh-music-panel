@@ -13,10 +13,11 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { themeCss } from './helpers/theme-css.mjs'
+import { settingsSrc } from './helpers/settings-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const clientDir = join(root, 'src/client')
-const settingsSource = readFileSync(join(root, 'src/client/components/ui/settings.js'), 'utf8')
+const settingsSource = settingsSrc()
 const prefsSource = readFileSync(join(root, 'src/client/stores/prefs.js'), 'utf8')
 
 /** Every .js under src/client, so a consumer anywhere in the client counts. */
@@ -33,7 +34,7 @@ function clientFiles(dir) {
 /** The lyrics tab's source, from its header to the next tab. */
 function lyricsTabSource() {
   const start = settingsSource.indexOf('function lyricsTab()')
-  const end = settingsSource.indexOf('function playbackTab()')
+  const end = settingsSource.indexOf('function playbackTab(')
   assert.ok(start >= 0 && end > start, 'settings.js still has a lyrics tab')
   return settingsSource.slice(start, end)
 }
@@ -58,7 +59,7 @@ test('歌词页的每个偏好键在设置页之外都有读取方', () => {
   const used = [...new Set([...tab.matchAll(/prefs\.([A-Za-z0-9_]+)/g)].map((m) => m[1]))]
   assert.ok(used.length >= 8, 'the lyrics tab reads a realistic set of preferences')
   const others = clientFiles(clientDir)
-    .filter((path) => path !== join(clientDir, 'components/ui/settings.js'))
+    .filter((path) => !path.startsWith(join(clientDir, 'components/ui/settings')))
     .map((path) => readFileSync(path, 'utf8'))
     .join('\n')
   for (const key of used) {
