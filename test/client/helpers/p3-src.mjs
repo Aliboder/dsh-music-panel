@@ -30,5 +30,8 @@ export function p3NavSrc() {
 }
 
 export function p3PagesSrc() {
-  return joinFiles('src/client/panel-v3/pages', ['common.js', 'local.js', 'library.js', 'online-discover.js', 'online-daily.js', 'online-cloud.js', 'online-lists.js', 'online.js', 'online-detail.js', 'search.js', 'index.js'])
+  // online-detail 在批次 5 拆到 pages/online-detail/ 两个文件。
+  const detail = joinFiles('src/client/panel-v3/pages/online-detail', ['playlist.js', 'album-artist.js'])
+  const pages = joinFiles('src/client/panel-v3/pages', ['common.js', 'local.js', 'library.js', 'online-discover.js', 'online-daily.js', 'online-cloud.js', 'online-lists.js', 'online.js', 'search.js', 'index.js'])
+  return pages + '\n' + detail
 }

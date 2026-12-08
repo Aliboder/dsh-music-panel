@@ -4,7 +4,7 @@
  */
 
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { themeCss } from './helpers/theme-css.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
@@ -45,7 +45,10 @@ const all = [
   ...p3Files.map((name) => readFileSync(join(p3Dir, name), 'utf8')),
   ...readdirSync(join(p3Dir, 'model')).map((name) => readFileSync(join(p3Dir, 'model', name), 'utf8')),
   ...readdirSync(join(p3Dir, 'shell')).map((name) => readFileSync(join(p3Dir, 'shell', name), 'utf8')),
-  ...readdirSync(join(p3Dir, 'pages')).map((name) => readFileSync(join(p3Dir, 'pages', name), 'utf8')),
+  // pages 下已出现子目录（online-detail/），只读文件本身，避免 EISDIR。
+  ...readdirSync(join(p3Dir, 'pages'))
+    .filter((name) => statSync(join(p3Dir, 'pages', name)).isFile())
+    .map((name) => readFileSync(join(p3Dir, 'pages', name), 'utf8')),
 ]
 const joined = all.join('\n')
 
