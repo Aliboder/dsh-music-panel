@@ -263,3 +263,14 @@ test('均衡器设置能往返：归一化 → 存盘 → 读回', () => {
   assert.equal(player.getEq().enabled, false)
   assert.equal(player.getEq().bands[0], 6, '关掉均衡器不清空曲线')
 })
+test('放完一首会自动进入下一首（deck 的 ended 事件）', async () => {
+  const list = [track('e1'), track('e2'), track('e3')]
+  player.setQueue(list)
+  player.playList(list, 0)
+  await settle()
+  const audio = player.getActiveAudio()
+  assert.ok(audio, 'a deck must be attached')
+  audio.dispatch('ended')
+  await settle(20)
+  assert.equal(player.getSnapshot().index, 1, 'ended 之后前进一首')
+})
