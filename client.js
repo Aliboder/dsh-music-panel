@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "912fd25a42bc"
+    var CLIENT_BUILD = "338684774ec9"
 
     // ── src/client/app/runtime.js
     /**
@@ -23982,20 +23982,14 @@ window.__ModuleLoader__.load({
       return typeof MPProfile === 'undefined' ? null : MPProfile
     }
 
-    // ── src/client/services/player/effects/loudness.js
+    // ── src/client/services/player/effects/loudness/cache.js
     /**
-     * Self-contained EBU R128 integrated-loudness analysis.
+     * 响度测量缓存：按「曲目 + 体积」落在 localStorage，1200 条上限。
      *
-     * The browser's own decoder + OfflineAudioContext provide the K-weighting
-     * filters, so no ffmpeg or npm runtime is required. Results are cached by
-     * track path + file size and applied through the player's GainNode.
+     * 从 effects/loudness.js 拆出（批次 2）：这里只关心命中与淘汰，不关心怎么测。
      */
-
     var LOUDNESS_CACHE_KEY = 'music.loudness.v1'
-    var LOUDNESS_TARGET = -14
-    var loudnessDecoder = null
     var loudnessCache = readLoudnessCache()
-
     function readLoudnessCache() {
       try {
         var raw = window.localStorage.getItem(LOUDNESS_CACHE_KEY)
@@ -24049,116 +24043,14 @@ window.__ModuleLoader__.load({
       writeLoudnessCache(loudnessCache)
     }
 
-    function loudnessContext() {
-      if (loudnessDecoder !== null) return loudnessDecoder
-      // Folia decodes at 22.05 kHz so the file measurement and the live meter use
-      // the same analysis band. decodeAudioData resamples into this context.
-      var Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext
-      try {
-        if (Offline) loudnessDecoder = new Offline(2, 1, 22050)
-        else loudnessDecoder = new (window.AudioContext || window.webkitAudioContext)()
-      } catch (error) {
-        loudnessDecoder = null
-      }
-      return loudnessDecoder
-    }
-
-    var profileAnalysisCache = null
-
-    function profileAnalysisApi() {
-      if (profileAnalysisCache !== null) return profileAnalysisCache
-      if (typeof __mpProfileBundle !== 'function') return null
-      try {
-        profileAnalysisCache = __mpProfileBundle()
-        return profileAnalysisCache
-      } catch (error) {
-        return null
-      }
-    }
-
-    var profileWorker = null
-    var profileWorkerId = 0
-    var profileWorkerPending = {}
-
-    function profileWorkerFor() {
-      if (profileWorker !== null) return profileWorker
-      if (typeof Worker !== 'function' || typeof Blob !== 'function' || typeof URL === 'undefined') return null
-      if (typeof __mpProfileBundle !== 'function') return null
-      try {
-        var source = __mpProfileBundle.toString()
-        var code = source + '\nvar __api = __mpProfileBundle(); self.onmessage = function (event) {'
-          + ' var data = event.data; Promise.resolve(__api.analyseTrack(data.mono, data.sampleRate, { partial: data.partial, side: data.side }))'
-          + ' .then(function (profile) { self.postMessage({ id: data.id, profile: profile }); })'
-          + ' .catch(function (error) { self.postMessage({ id: data.id, error: String(error && error.message ? error.message : error) }); }); };'
-        var url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))
-        var worker = new Worker(url)
-        URL.revokeObjectURL(url)
-        worker.onmessage = function (event) {
-          var pending = profileWorkerPending[event.data.id]
-          if (!pending) return
-          delete profileWorkerPending[event.data.id]
-          if (event.data.error) pending.reject(new Error(event.data.error))
-          else pending.resolve(event.data.profile)
-        }
-        worker.onerror = function (event) {
-          Object.keys(profileWorkerPending).forEach(function (id) {
-            var pending = profileWorkerPending[id]
-            delete profileWorkerPending[id]
-            pending.reject(new Error(event.message || 'profile worker failed'))
-          })
-          try { worker.terminate() } catch (error) {}
-          profileWorker = null
-        }
-        profileWorker = worker
-        return worker
-      } catch (error) {
-        profileWorker = null
-        return null
-      }
-    }
-
-    function fullProfileInWorker(mono, side, sampleRate, partial) {
-      var worker = profileWorkerFor()
-      if (worker === null) return null
-      var id = (profileWorkerId += 1)
-      return new Promise(function (resolve, reject) {
-        profileWorkerPending[id] = { resolve: resolve, reject: reject }
-        try {
-          var transfer = [mono.buffer]
-          if (side !== null) transfer.push(side.buffer)
-          worker.postMessage({ id: id, mono: mono, side: side, sampleRate: sampleRate, partial: partial }, transfer)
-        } catch (error) {
-          delete profileWorkerPending[id]
-          reject(error)
-        }
-      })
-    }
-
-    /** Folia's full track profile, from the same decoded buffer the loudness uses. */
-    function fullProfileOfBuffer(buffer, partial) {
-      var api = profileAnalysisApi()
-      if (!api || typeof api.analyseTrack !== 'function') return Promise.resolve(null)
-      var left = buffer.getChannelData(0)
-      var mid = new Float32Array(buffer.length)
-      var side = buffer.numberOfChannels > 1 ? new Float32Array(buffer.length) : null
-      var right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : null
-      for (var index = 0; index < buffer.length; index += 1) {
-        var l = left[index]
-        var r = right === null ? l : right[index]
-        mid[index] = (l + r) / 2
-        if (side !== null) side[index] = (l - r) / 2
-      }
-      var options = { partial: partial === true, side: side }
-      var workerSide = side === null ? null : side.slice()
-      var workerCall = fullProfileInWorker(mid.slice(), workerSide, buffer.sampleRate, partial === true)
-      if (workerCall !== null) {
-        return workerCall.catch(function () {
-          return api.analyseTrack(mid, buffer.sampleRate, options)
-        })
-      }
-      return api.analyseTrack(mid, buffer.sampleRate, options)
-    }
-
+    // ── src/client/services/player/effects/loudness/math.js
+    /**
+     * 响度与峰值的数学：EBU R128 / ITU-R BS.1770-4 的门限积分，纯函数。
+     *
+     * 从 effects/loudness.js 拆出（批次 2）。这几个函数只吃 AudioBuffer 形状的对象，
+     * 没有副作用，因此可以直接单测（test/client/loudness-math.test.mjs）。
+     */
+    var LOUDNESS_TARGET = -14
     /** Folia's K-weighting + gated loudness, on a decoded buffer. */
     function lufsWithFoliaMath(buffer) {
       var api = typeof balanceAudioApi === 'function' ? balanceAudioApi() : null
@@ -24308,6 +24200,130 @@ window.__ModuleLoader__.load({
         }
       }
       return peak
+    }
+
+    // ── src/client/services/player/effects/loudness/profile-worker.js
+    /**
+     * 画像分析 worker 的生命周期：懒建、代际 id、在飞请求表、超时与降级。
+     *
+     * 从 effects/loudness.js 拆出（批次 2）：这是「怎么把分析放到别的线程」的部分，
+     * 和响度算术分开演进——worker 在哪跑属于宿主能力，算术属于领域。
+     */
+    var profileAnalysisCache = null
+
+    function profileAnalysisApi() {
+      if (profileAnalysisCache !== null) return profileAnalysisCache
+      if (typeof __mpProfileBundle !== 'function') return null
+      try {
+        profileAnalysisCache = __mpProfileBundle()
+        return profileAnalysisCache
+      } catch (error) {
+        return null
+      }
+    }
+
+    var profileWorker = null
+    var profileWorkerId = 0
+    var profileWorkerPending = {}
+
+    function profileWorkerFor() {
+      if (profileWorker !== null) return profileWorker
+      if (typeof Worker !== 'function' || typeof Blob !== 'function' || typeof URL === 'undefined') return null
+      if (typeof __mpProfileBundle !== 'function') return null
+      try {
+        var source = __mpProfileBundle.toString()
+        var code = source + '\nvar __api = __mpProfileBundle(); self.onmessage = function (event) {'
+          + ' var data = event.data; Promise.resolve(__api.analyseTrack(data.mono, data.sampleRate, { partial: data.partial, side: data.side }))'
+          + ' .then(function (profile) { self.postMessage({ id: data.id, profile: profile }); })'
+          + ' .catch(function (error) { self.postMessage({ id: data.id, error: String(error && error.message ? error.message : error) }); }); };'
+        var url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))
+        var worker = new Worker(url)
+        URL.revokeObjectURL(url)
+        worker.onmessage = function (event) {
+          var pending = profileWorkerPending[event.data.id]
+          if (!pending) return
+          delete profileWorkerPending[event.data.id]
+          if (event.data.error) pending.reject(new Error(event.data.error))
+          else pending.resolve(event.data.profile)
+        }
+        worker.onerror = function (event) {
+          Object.keys(profileWorkerPending).forEach(function (id) {
+            var pending = profileWorkerPending[id]
+            delete profileWorkerPending[id]
+            pending.reject(new Error(event.message || 'profile worker failed'))
+          })
+          try { worker.terminate() } catch (error) {}
+          profileWorker = null
+        }
+        profileWorker = worker
+        return worker
+      } catch (error) {
+        profileWorker = null
+        return null
+      }
+    }
+
+    function fullProfileInWorker(mono, side, sampleRate, partial) {
+      var worker = profileWorkerFor()
+      if (worker === null) return null
+      var id = (profileWorkerId += 1)
+      return new Promise(function (resolve, reject) {
+        profileWorkerPending[id] = { resolve: resolve, reject: reject }
+        try {
+          var transfer = [mono.buffer]
+          if (side !== null) transfer.push(side.buffer)
+          worker.postMessage({ id: id, mono: mono, side: side, sampleRate: sampleRate, partial: partial }, transfer)
+        } catch (error) {
+          delete profileWorkerPending[id]
+          reject(error)
+        }
+      })
+    }
+
+    /** Folia's full track profile, from the same decoded buffer the loudness uses. */
+    function fullProfileOfBuffer(buffer, partial) {
+      var api = profileAnalysisApi()
+      if (!api || typeof api.analyseTrack !== 'function') return Promise.resolve(null)
+      var left = buffer.getChannelData(0)
+      var mid = new Float32Array(buffer.length)
+      var side = buffer.numberOfChannels > 1 ? new Float32Array(buffer.length) : null
+      var right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : null
+      for (var index = 0; index < buffer.length; index += 1) {
+        var l = left[index]
+        var r = right === null ? l : right[index]
+        mid[index] = (l + r) / 2
+        if (side !== null) side[index] = (l - r) / 2
+      }
+      var options = { partial: partial === true, side: side }
+      var workerSide = side === null ? null : side.slice()
+      var workerCall = fullProfileInWorker(mid.slice(), workerSide, buffer.sampleRate, partial === true)
+      if (workerCall !== null) {
+        return workerCall.catch(function () {
+          return api.analyseTrack(mid, buffer.sampleRate, options)
+        })
+      }
+      return api.analyseTrack(mid, buffer.sampleRate, options)
+    }
+
+    // ── src/client/services/player/effects/loudness/analyze.js
+    /**
+     * 响度分析的编排：解码 blob → 做算术 → 落缓存；库服务器只拿到前缀时走 partial。
+     *
+     * 从 effects/loudness.js 拆出（批次 2）。缓存、算术、worker 各自成文件，这里只串流程。
+     */
+    var loudnessDecoder = null
+    function loudnessContext() {
+      if (loudnessDecoder !== null) return loudnessDecoder
+      // Folia decodes at 22.05 kHz so the file measurement and the live meter use
+      // the same analysis band. decodeAudioData resamples into this context.
+      var Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext
+      try {
+        if (Offline) loudnessDecoder = new Offline(2, 1, 22050)
+        else loudnessDecoder = new (window.AudioContext || window.webkitAudioContext)()
+      } catch (error) {
+        loudnessDecoder = null
+      }
+      return loudnessDecoder
     }
 
     function analyzeLoudnessBlob(item, blob, isCurrent, onMeasured) {
