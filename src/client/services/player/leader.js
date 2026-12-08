@@ -27,9 +27,10 @@ function createLeaderElection(deps) {
       if (lease !== null && lease.id !== tabId && now - Number(lease.at || 0) < 7000) {
         if (leader) {
           leader = false
+          var audio = deps.getAudio()
           if (audio !== null) audio.pause()
-          if (state.playing) patch({ playing: false })
-          emit()
+          if (deps.getState().playing) deps.patch({ playing: false })
+          deps.emit()
         }
         return false
       }

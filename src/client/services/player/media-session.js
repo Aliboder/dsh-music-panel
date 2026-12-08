@@ -39,7 +39,7 @@ function syncMediaPosition(force) {
   var positionState = mediaPositionState()
   if (positionState === null) {
     // Do not clear the platform session between two tracks: Chromium drops the
-    // SMTC card when position deps.getState() is cleared before the next metadata lands.
+    // SMTC card when the position state is cleared before the next metadata lands.
     if (deps.getState().queue.length === 0) {
       lastPositionSync = now
       try { session.setPositionState() } catch (error) { /* best effort */ }
@@ -54,7 +54,7 @@ function syncMediaPosition(force) {
   }
 }
 
-/** Folia's ordering: a valid position deps.getState() must exist before metadata is replaced. */
+/** Folia's ordering: a valid position state must exist before metadata is replaced. */
 function publishMediaMetadata(item, artwork) {
   var positionState = mediaPositionState()
   if (positionState === null) return false

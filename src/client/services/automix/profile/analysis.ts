@@ -6,7 +6,8 @@
 
 const VOCAL_SMOOTH_SEC = 0.5;
 
-const modulo = (value: number, span: number) => ((value % span) + span) % span;
+/** Positive modulo: wraps a beat offset into [0, span). */
+export const modulo = (value: number, span: number) => ((value % span) + span) % span;
 
 /** Feature rate for the structural analysis. Sections are tens of seconds; frames are wasted here. */
 export const NOVELTY_BIN_SEC = 1;

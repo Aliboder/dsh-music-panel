@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "cdce90c62524"
+    var CLIENT_BUILD = "56ae6affbcbf"
 
     // ── src/client/app/runtime.js
     /**
@@ -22921,7 +22921,7 @@ window.__ModuleLoader__.load({
         // src/client/services/automix/gridFromBeats.ts
         var OUTRO_WINDOW_SEC = 30;
         var MIN_BEATS = 8;
-        var modulo2 = (value, span) => (value % span + span) % span;
+        var modulo = (value, span) => (value % span + span) % span;
         var median = (values) => {
           if (!values.length) return NaN;
           const sorted = [...values].sort((a, b) => a - b);
@@ -22938,7 +22938,7 @@ window.__ModuleLoader__.load({
           const period = median(intervals(grid.beats));
           if (!Number.isFinite(period) || period <= 0) return null;
           const last = grid.beats[grid.beats.length - 1];
-          const beatOffset = modulo2(last, period);
+          const beatOffset = modulo(last, period);
           const spans = intervals(grid.downbeats).map((span) => Math.round(span / period));
           const perBar = Math.round(median(spans.filter((span) => span >= 2 && span <= 12)));
           const beatsPerBar = Number.isFinite(perBar) && perBar >= 2 ? perBar : 4;
@@ -22950,8 +22950,8 @@ window.__ModuleLoader__.load({
             bpm: 60 / period,
             outroBpm: options.partial || !Number.isFinite(outroPeriod) || outroPeriod <= 0 ? null : 60 / outroPeriod,
             beatOffset,
-            downbeatOffset: grid.downbeats.length ? modulo2(grid.downbeats[grid.downbeats.length - 1], barSec) : null,
-            headDownbeatOffset: grid.downbeats.length ? modulo2(grid.downbeats[0], barSec) : null,
+            downbeatOffset: grid.downbeats.length ? modulo(grid.downbeats[grid.downbeats.length - 1], barSec) : null,
+            headDownbeatOffset: grid.downbeats.length ? modulo(grid.downbeats[0], barSec) : null,
             beatsPerBar
           };
         };
@@ -23303,6 +23303,7 @@ window.__ModuleLoader__.load({
       
         // src/client/services/automix/profile/analysis.ts
         var VOCAL_SMOOTH_SEC = 0.5;
+        var modulo2 = (value, span) => (value % span + span) % span;
         var NOVELTY_BIN_SEC = 1;
         var NOVELTY_HALF_KERNEL = 4;
         var NOVELTY_MIN_KERNEL = 2;
@@ -23681,7 +23682,7 @@ window.__ModuleLoader__.load({
             lowEnvelope.slice(0, tempoFrames),
             hopSec,
             headTempo.periodSec,
-            modulo((tempoFrames - 1 - headTempo.beatOffsetHops) * hopSec, headTempo.periodSec),
+            modulo2((tempoFrames - 1 - headTempo.beatOffsetHops) * hopSec, headTempo.periodSec),
             BEATS_PER_BAR,
             chromaEnvelope.slice(0, tempoFrames)
           ) : null;
@@ -23735,13 +23736,13 @@ window.__ModuleLoader__.load({
             bpm: measured?.bpm ?? tempo?.bpm ?? null,
             outroBpm: measured ? measured.outroBpm : outroTempo?.bpm ?? null,
             beatOffset: measured?.beatOffset ?? beatOffset,
-            downbeatOffset: measured ? measured.downbeatOffset : downbeat === null ? null : modulo(downbeat + envelopeStartSec, barSec),
+            downbeatOffset: measured ? measured.downbeatOffset : downbeat === null ? null : modulo2(downbeat + envelopeStartSec, barSec),
             // Folded against the whole-track bar because that is the unit `barGrid` walks in. When the two
             // ends really do run at different tempos the fold can shift the answer by the difference between
             // the two bar lengths - a few hundredths of a second, against a walk of one or two bars.
             // ponytail: good enough at entry range; store the head period too if anything ever needs the
             // head grid further in than that.
-            headDownbeatOffset: measured ? measured.headDownbeatOffset : headDownbeat === null ? null : modulo(headDownbeat + envelopeStartSec, barSec),
+            headDownbeatOffset: measured ? measured.headDownbeatOffset : headDownbeat === null ? null : modulo2(headDownbeat + envelopeStartSec, barSec),
             beatsPerBar: measured?.beatsPerBar ?? BEATS_PER_BAR,
             key: key.key,
             major: key.major,
@@ -29384,7 +29385,7 @@ window.__ModuleLoader__.load({
       var positionState = mediaPositionState()
       if (positionState === null) {
         // Do not clear the platform session between two tracks: Chromium drops the
-        // SMTC card when position deps.getState() is cleared before the next metadata lands.
+        // SMTC card when the position state is cleared before the next metadata lands.
         if (deps.getState().queue.length === 0) {
           lastPositionSync = now
           try { session.setPositionState() } catch (error) { /* best effort */ }
@@ -29399,7 +29400,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    /** Folia's ordering: a valid position deps.getState() must exist before metadata is replaced. */
+    /** Folia's ordering: a valid position state must exist before metadata is replaced. */
     function publishMediaMetadata(item, artwork) {
       var positionState = mediaPositionState()
       if (positionState === null) return false
@@ -29744,7 +29745,6 @@ window.__ModuleLoader__.load({
       var session = { path: '', seconds: 0, pending: 0, lastTime: 0, counted: false }
       var lastStateSave = 0
       var restoreAttempted = false
-      var pendingResumeSeconds = null
       /** Only the tab holding the player lock may produce sound / write stats. */
 
       function resetSession(item) {
@@ -29822,7 +29822,7 @@ window.__ModuleLoader__.load({
       /**
        * Folia's light prefetch window (the next two songs and the previous one): a queue move
        * should start with its lyric already local. Lyrics only — the Host resolves stream URLs
-       * per play, so there is nothing to prefetch for the deps.getAudio().
+       * per play, so there is nothing to prefetch for the audio element.
        */
       function prefetchLyricsAround() {
         if (typeof MPLyricLoader === 'undefined' || MPLyricLoader === null) return
@@ -29839,7 +29839,8 @@ window.__ModuleLoader__.load({
       }
 
       /** The cached copy failed to play: the Host bypasses it until a new one is written. */
-      function reportCacheDistrust(item) {    if (item === null || item === undefined) return
+      function reportCacheDistrust(item) {
+        if (item === null || item === undefined) return
         if (!item.onlineProvider || !item.onlineId) return
         try {
           postJson(API + 'online/cache/distrust', {
@@ -29953,7 +29954,7 @@ window.__ModuleLoader__.load({
           baseItems = baseItems.slice(baseStart, baseStart + 500)
         }
         try {
-          postJson(API + 'deps.getState()', {
+          postJson(API + 'state', {
             playMode: deps.getState().playMode,
             queue: queueItems,
             baseQueue: baseItems.length > 0 ? baseItems : queueItems,
@@ -30077,7 +30078,9 @@ window.__ModuleLoader__.load({
             break
           }
         }
-        deps.getState() = Object.assign({}, deps.getState(), {
+        // `patch` merges and notifies once; the old inline assignment stopped being valid
+        // when the closure moved out of `createPlayer` (it must not write the state object).
+        deps.patch({
           queue: queue,
           baseQueue: baseQueue,
           index: index,
@@ -30087,10 +30090,9 @@ window.__ModuleLoader__.load({
           duration: saved.durationSec > 0 ? saved.durationSec : 0,
           playing: false,
         })
-        deps.emit()
         deps.getMedia().syncMediaSession()
         resetSession(queue[index])
-        pendingResumeSeconds = saved.positionSec > 0 ? saved.positionSec : null
+        deps.setPendingResume(saved.positionSec > 0 ? saved.positionSec : null)
         // Paused by default (NetEase/Spotify behaviour); the setting can ask
         // for playback to start right after restore.
         deps.load(index, readPrefs().autoResume === true)
@@ -30101,9 +30103,9 @@ window.__ModuleLoader__.load({
         if (restoreAttempted) return
         restoreAttempted = true
         if (readPrefs().resumeOnStart !== true) return
-        Promise.all([getJson(API + 'deps.getState()'), getJson(API + 'library')])
+        Promise.all([getJson(API + 'state'), getJson(API + 'library')])
           .then(function (results) {
-            var saved = results[0] !== null && results[0].deps.getState() !== undefined ? results[0].deps.getState() : null
+            var saved = results[0] !== null && results[0].state !== undefined ? results[0].state : null
             var tracks = results[1] !== null && Array.isArray(results[1].tracks) ? results[1].tracks : []
             restorePlayback(saved, tracks)
           })
@@ -30170,9 +30172,10 @@ window.__ModuleLoader__.load({
           if (lease !== null && lease.id !== tabId && now - Number(lease.at || 0) < 7000) {
             if (leader) {
               leader = false
+              var audio = deps.getAudio()
               if (audio !== null) audio.pause()
-              if (state.playing) patch({ playing: false })
-              emit()
+              if (deps.getState().playing) deps.patch({ playing: false })
+              deps.emit()
             }
             return false
           }
@@ -30357,6 +30360,12 @@ window.__ModuleLoader__.load({
       /** Bumped per load so a stale download cannot overwrite a newer track. */
       var loadToken = 0
       var pendingAutoplay = false
+      /**
+       * Where the next load should resume, in seconds. Owned by the engine (not by the
+       * session module) because every loader path reads it; the session module sets it
+       * when it restores a saved queue, through `setPendingResume` below.
+       */
+      var pendingResumeSeconds = null
       var listeners = []
       var timeListeners = []
       var errorListeners = []
@@ -30453,10 +30462,12 @@ window.__ModuleLoader__.load({
       var sessionApi = createPlayerSession({
         getState: function () { return state },
         getAudio: function () { return audio },
+        patch: patch,
         emit: emit,
         currentItem: currentItem,
         getMedia: function () { return media },
         load: load,
+        setPendingResume: function (value) { pendingResumeSeconds = value },
         isLeader: function () { return leaderElection.isLeader() },
       })
 

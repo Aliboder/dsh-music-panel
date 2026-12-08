@@ -13,7 +13,6 @@ function createPlayerSession(deps) {
   var session = { path: '', seconds: 0, pending: 0, lastTime: 0, counted: false }
   var lastStateSave = 0
   var restoreAttempted = false
-  var pendingResumeSeconds = null
   /** Only the tab holding the player lock may produce sound / write stats. */
 
   function resetSession(item) {
@@ -91,7 +90,7 @@ function createPlayerSession(deps) {
   /**
    * Folia's light prefetch window (the next two songs and the previous one): a queue move
    * should start with its lyric already local. Lyrics only — the Host resolves stream URLs
-   * per play, so there is nothing to prefetch for the deps.getAudio().
+   * per play, so there is nothing to prefetch for the audio element.
    */
   function prefetchLyricsAround() {
     if (typeof MPLyricLoader === 'undefined' || MPLyricLoader === null) return
@@ -108,7 +107,8 @@ function createPlayerSession(deps) {
   }
 
   /** The cached copy failed to play: the Host bypasses it until a new one is written. */
-  function reportCacheDistrust(item) {    if (item === null || item === undefined) return
+  function reportCacheDistrust(item) {
+    if (item === null || item === undefined) return
     if (!item.onlineProvider || !item.onlineId) return
     try {
       postJson(API + 'online/cache/distrust', {
@@ -222,7 +222,7 @@ function createPlayerSession(deps) {
       baseItems = baseItems.slice(baseStart, baseStart + 500)
     }
     try {
-      postJson(API + 'deps.getState()', {
+      postJson(API + 'state', {
         playMode: deps.getState().playMode,
         queue: queueItems,
         baseQueue: baseItems.length > 0 ? baseItems : queueItems,
@@ -346,7 +346,9 @@ function createPlayerSession(deps) {
         break
       }
     }
-    deps.getState() = Object.assign({}, deps.getState(), {
+    // `patch` merges and notifies once; the old inline assignment stopped being valid
+    // when the closure moved out of `createPlayer` (it must not write the state object).
+    deps.patch({
       queue: queue,
       baseQueue: baseQueue,
       index: index,
@@ -356,10 +358,9 @@ function createPlayerSession(deps) {
       duration: saved.durationSec > 0 ? saved.durationSec : 0,
       playing: false,
     })
-    deps.emit()
     deps.getMedia().syncMediaSession()
     resetSession(queue[index])
-    pendingResumeSeconds = saved.positionSec > 0 ? saved.positionSec : null
+    deps.setPendingResume(saved.positionSec > 0 ? saved.positionSec : null)
     // Paused by default (NetEase/Spotify behaviour); the setting can ask
     // for playback to start right after restore.
     deps.load(index, readPrefs().autoResume === true)
@@ -370,9 +371,9 @@ function createPlayerSession(deps) {
     if (restoreAttempted) return
     restoreAttempted = true
     if (readPrefs().resumeOnStart !== true) return
-    Promise.all([getJson(API + 'deps.getState()'), getJson(API + 'library')])
+    Promise.all([getJson(API + 'state'), getJson(API + 'library')])
       .then(function (results) {
-        var saved = results[0] !== null && results[0].deps.getState() !== undefined ? results[0].deps.getState() : null
+        var saved = results[0] !== null && results[0].state !== undefined ? results[0].state : null
         var tracks = results[1] !== null && Array.isArray(results[1].tracks) ? results[1].tracks : []
         restorePlayback(saved, tracks)
       })

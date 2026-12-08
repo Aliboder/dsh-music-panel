@@ -14,6 +14,7 @@ import {
     TONE_EDGE_HZ,
 } from './signalAnalysis';
 import { keyFromChroma, findBoundaries, firstSustained, slopePerSec, NOVELTY_BIN_SEC } from './profile/analysis';
+import { modulo } from './profile/analysis';
 import type { KeyEstimate } from './profile/analysis';
 
 // src/services/automix/trackProfile.ts

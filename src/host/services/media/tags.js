@@ -16,6 +16,7 @@ import { copyFile, rename, unlink } from 'node:fs/promises'
 import { extname } from 'node:path'
 import NodeID3 from 'node-id3'
 import { readFlacTags, writeFlacTags } from 'flac-tagger'
+import { assertPublicHttpUrl } from '../../http/url-safety.js'
 
 /** Editable fields, in UI order. */
 export const TAG_FIELDS = [

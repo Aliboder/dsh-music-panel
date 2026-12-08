@@ -37,7 +37,7 @@ function __mpProfileBundle() {
     // src/client/services/automix/gridFromBeats.ts
     var OUTRO_WINDOW_SEC = 30;
     var MIN_BEATS = 8;
-    var modulo2 = (value, span) => (value % span + span) % span;
+    var modulo = (value, span) => (value % span + span) % span;
     var median = (values) => {
       if (!values.length) return NaN;
       const sorted = [...values].sort((a, b) => a - b);
@@ -54,7 +54,7 @@ function __mpProfileBundle() {
       const period = median(intervals(grid.beats));
       if (!Number.isFinite(period) || period <= 0) return null;
       const last = grid.beats[grid.beats.length - 1];
-      const beatOffset = modulo2(last, period);
+      const beatOffset = modulo(last, period);
       const spans = intervals(grid.downbeats).map((span) => Math.round(span / period));
       const perBar = Math.round(median(spans.filter((span) => span >= 2 && span <= 12)));
       const beatsPerBar = Number.isFinite(perBar) && perBar >= 2 ? perBar : 4;
@@ -66,8 +66,8 @@ function __mpProfileBundle() {
         bpm: 60 / period,
         outroBpm: options.partial || !Number.isFinite(outroPeriod) || outroPeriod <= 0 ? null : 60 / outroPeriod,
         beatOffset,
-        downbeatOffset: grid.downbeats.length ? modulo2(grid.downbeats[grid.downbeats.length - 1], barSec) : null,
-        headDownbeatOffset: grid.downbeats.length ? modulo2(grid.downbeats[0], barSec) : null,
+        downbeatOffset: grid.downbeats.length ? modulo(grid.downbeats[grid.downbeats.length - 1], barSec) : null,
+        headDownbeatOffset: grid.downbeats.length ? modulo(grid.downbeats[0], barSec) : null,
         beatsPerBar
       };
     };
@@ -419,6 +419,7 @@ function __mpProfileBundle() {
   
     // src/client/services/automix/profile/analysis.ts
     var VOCAL_SMOOTH_SEC = 0.5;
+    var modulo2 = (value, span) => (value % span + span) % span;
     var NOVELTY_BIN_SEC = 1;
     var NOVELTY_HALF_KERNEL = 4;
     var NOVELTY_MIN_KERNEL = 2;
@@ -797,7 +798,7 @@ function __mpProfileBundle() {
         lowEnvelope.slice(0, tempoFrames),
         hopSec,
         headTempo.periodSec,
-        modulo((tempoFrames - 1 - headTempo.beatOffsetHops) * hopSec, headTempo.periodSec),
+        modulo2((tempoFrames - 1 - headTempo.beatOffsetHops) * hopSec, headTempo.periodSec),
         BEATS_PER_BAR,
         chromaEnvelope.slice(0, tempoFrames)
       ) : null;
@@ -851,13 +852,13 @@ function __mpProfileBundle() {
         bpm: measured?.bpm ?? tempo?.bpm ?? null,
         outroBpm: measured ? measured.outroBpm : outroTempo?.bpm ?? null,
         beatOffset: measured?.beatOffset ?? beatOffset,
-        downbeatOffset: measured ? measured.downbeatOffset : downbeat === null ? null : modulo(downbeat + envelopeStartSec, barSec),
+        downbeatOffset: measured ? measured.downbeatOffset : downbeat === null ? null : modulo2(downbeat + envelopeStartSec, barSec),
         // Folded against the whole-track bar because that is the unit `barGrid` walks in. When the two
         // ends really do run at different tempos the fold can shift the answer by the difference between
         // the two bar lengths - a few hundredths of a second, against a walk of one or two bars.
         // ponytail: good enough at entry range; store the head period too if anything ever needs the
         // head grid further in than that.
-        headDownbeatOffset: measured ? measured.headDownbeatOffset : headDownbeat === null ? null : modulo(headDownbeat + envelopeStartSec, barSec),
+        headDownbeatOffset: measured ? measured.headDownbeatOffset : headDownbeat === null ? null : modulo2(headDownbeat + envelopeStartSec, barSec),
         beatsPerBar: measured?.beatsPerBar ?? BEATS_PER_BAR,
         key: key.key,
         major: key.major,

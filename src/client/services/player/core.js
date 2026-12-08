@@ -115,6 +115,12 @@ var mseFallbackToken = -1
   /** Bumped per load so a stale download cannot overwrite a newer track. */
   var loadToken = 0
   var pendingAutoplay = false
+  /**
+   * Where the next load should resume, in seconds. Owned by the engine (not by the
+   * session module) because every loader path reads it; the session module sets it
+   * when it restores a saved queue, through `setPendingResume` below.
+   */
+  var pendingResumeSeconds = null
   var listeners = []
   var timeListeners = []
   var errorListeners = []
@@ -211,10 +217,12 @@ var mseFallbackToken = -1
   var sessionApi = createPlayerSession({
     getState: function () { return state },
     getAudio: function () { return audio },
+    patch: patch,
     emit: emit,
     currentItem: currentItem,
     getMedia: function () { return media },
     load: load,
+    setPendingResume: function (value) { pendingResumeSeconds = value },
     isLeader: function () { return leaderElection.isLeader() },
   })
 
@@ -3197,4 +3205,3 @@ var mseFallbackToken = -1
 }
 
 var player = createPlayer()
-
