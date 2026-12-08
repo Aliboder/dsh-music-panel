@@ -16,7 +16,7 @@ import { copyFile, rename, unlink } from 'node:fs/promises'
 import { extname } from 'node:path'
 import NodeID3 from 'node-id3'
 import { readFlacTags, writeFlacTags } from 'flac-tagger'
-import { assertPublicHttpUrl } from '../../http/url-safety.js'
+import { downloadCover } from './cover-fetch.js'
 
 /** Editable fields, in UI order. */
 export const TAG_FIELDS = [
@@ -54,55 +54,6 @@ export const VORBIS_KEYS = {
 export const MAX_FIELD_LENGTH = 20_000
 /** Lyrics get their own (larger) cap. */
 export const MAX_LYRICS_LENGTH = 500_000
-/** Largest cover image accepted from the network. */
-const MAX_COVER_BYTES = 8 * 1024 * 1024
-const COVER_TIMEOUT_MS = 10_000
-
-function invalidCover(message) {
-  return Object.assign(new Error(message), { code: 'INVALID_COVER' })
-}
-
-function isPrivateHost(hostname) {
-  const host = hostname.toLowerCase()
-  if (host === 'localhost' || host === '::1' || host.endsWith('.local')) return true
-  if (/^127\./.test(host)) return true
-  if (/^10\./.test(host)) return true
-  if (/^192\.168\./.test(host)) return true
-  if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return true
-  return false
-}
-
-async function downloadCover(url) {
-  let parsed
-  try {
-    parsed = new URL(String(url))
-  } catch {
-    throw invalidCover('封面地址不合法')
-  }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw invalidCover('封面地址必须是 http/https')
-  }
-  await assertPublicHttpUrl(parsed)
-  if (isPrivateHost(parsed.hostname)) throw invalidCover('不允许内网封面地址')
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), COVER_TIMEOUT_MS)
-  try {
-    const res = await fetch(parsed, {
-      signal: controller.signal,
-      redirect: 'follow',
-      headers: { 'User-Agent': 'dsh-music-panel/0.3.23' },
-    })
-    if (!res.ok) throw new Error(`封面下载失败：HTTP ${res.status}`)
-    const type = String(res.headers.get('content-type') || '')
-    if (!type.startsWith('image/')) throw new Error('封面不是图片')
-    const buffer = Buffer.from(await res.arrayBuffer())
-    if (buffer.length === 0) throw new Error('封面为空')
-    if (buffer.length > MAX_COVER_BYTES) throw new Error('封面超过 8MB')
-    return { buffer, mime: type.split(';')[0].trim() }
-  } finally {
-    clearTimeout(timer)
-  }
-}
 
 /**
  * @param {string} file
