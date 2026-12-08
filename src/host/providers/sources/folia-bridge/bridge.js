@@ -12,7 +12,11 @@ import { MusicError } from '../../../services/core/errors.js'
 import { albumCardOf, artistCardOf, exploreItemsPageOf, explorePageOf, playlistCardOf, playlistRowOf, searchPageOf, songOf, songsOf, songsPageOf } from './dto.js'
 import { foliaError, hasMethod } from './errors.js'
 import { declaredCapabilities } from './capabilities.js'
+import { applyAuthFamily } from './families/auth.js'
+import { applyDiscoveryFamily } from './families/discovery.js'
+import { applyLibraryFamily } from './families/library.js'
 import { applyPlaybackFamily } from './families/playback.js'
+import { applySongsFamily } from './families/songs.js'
 import { applySearchFamily } from './families/search.js'
 import { PAGE_SIZE } from './state.js'
 import { createBridgeState } from './state.js'
@@ -97,425 +101,36 @@ export function createFoliaSource(options) {
 
   // ── 搜索与目录 ─────────────────────────────────────────────────────────
   applySearchFamily(source, { declared, search, catalog, sourceId, texts, PAGE_SIZE, allPages, rememberCollection })
+  // 各能力族共用的一包东西：能力对象、桥状态、共用件。族文件按需解构，不传整个闭包。
+  const familyCtx = {
+    declared,
+    state,
+    sourceId,
+    texts,
+    PAGE_SIZE,
+    allPages,
+    rememberCollection,
+    collectionOf,
+    foliaSongOf,
+    fullSongOf,
+    rememberAccount,
+    canAddToPlaylist,
+    families: { search, songs: songsFamily, playback, lyrics, auth, library, catalog, recommendations, explore: exploreCaps, mutations, reports },
+  }
+
   // ── 歌单与喜欢 ─────────────────────────────────────────────────────────
-  if (declared.userPlaylists) {
-    source.myPlaylists = async () => {
-      try {
-        const answered = await allPages((limit, offset) => library.getUserPlaylists(state.getAccountId() || undefined, limit, offset))
-        for (const item of answered.items) rememberCollection(item)
-        return answered.items.map((item) => playlistRowOf(item, sourceId, texts, canAddToPlaylist))
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(library, 'getUserAlbums')) {
-    source.myAlbums = async (ctx, page = {}) => {
-      const limit = Math.max(1, Number(page.limit) || 50)
-      const offset = Math.max(0, Number(page.offset) || 0)
-      try {
-        const answered = await library.getUserAlbums(state.getAccountId() || undefined, limit, offset)
-        const items = Array.isArray(answered?.items) ? answered.items : []
-        return {
-          items: items.map((item) => albumCardOf(item, sourceId, texts)),
-          total: Number(answered?.total) || offset + items.length,
-          hasMore: answered?.hasMore === true,
-          nextOffset: Number(answered?.nextOffset) || offset + items.length,
-        }
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (declared.playlistSongs) {
-    source.playlistSongsPage = async (id, ctx, page = {}) => {
-      const limit = Number(page.limit) || PAGE_SIZE
-      const offset = Number(page.offset) || 0
-      const collection = collectionOf(id)
-      try {
-        let detail = collection
-        if (hasMethod(catalog, 'getPlaylistDetail') && (collection.name === '' || collection.trackCount === undefined)) {
-          detail = rememberCollection(await catalog.getPlaylistDetail(String(id), collection)) ?? collection
-        }
-        const answered = await catalog.getPlaylistTracks(String(id), limit, offset, detail)
-        const pageOfSongs = songsPageOf(answered, offset, sourceId, texts)
-        return {
-          name: detail?.name ? texts.resolveText(detail.name) : '',
-          cover: String(detail?.coverUrl ?? ''),
-          trackCount: Number(detail?.trackCount) || pageOfSongs.total,
-          songs: pageOfSongs.songs,
-          hasMore: pageOfSongs.hasMore,
-          nextOffset: pageOfSongs.nextOffset,
-        }
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-    source.playlistSongs = async (id, ctx) => {
-      const first = await source.playlistSongsPage(id, ctx, { limit: PAGE_SIZE, offset: 0 })
-      return { name: first.name, cover: first.cover, trackCount: first.trackCount, songs: first.songs }
-    }
-  }
-  if (declared.likes) {
-    source.likedIds = async () => {
-      try {
-        const answered = await library.getLikedSongIds(state.getAccountId() || undefined)
-        const ids = Array.isArray(answered) ? answered : (Array.isArray(answered?.ids) ? answered.ids : [])
-        return ids.map((id) => 'online:' + sourceId + ':' + String(id))
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-    source.liked = async (id) => {
-      const ids = await source.likedIds()
-      return ids.includes('online:' + sourceId + ':' + String(id))
-    }
-  }
-  if (declared.likeWrite) {
-    source.setLiked = async (song, on) => {
-      try {
-        await mutations.likeSong(fullSongOf(song), on === true)
-        return true
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (declared.playlistAdd) {
-    source.addToPlaylist = async (song, playlistId) => {
-      try {
-        await mutations.updatePlaylistTracks('add', collectionOf(playlistId), [fullSongOf(song)])
-        return true
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(mutations, 'createPlaylist')) {
-    source.createPlaylist = async (ctx, name) => {
-      try {
-        const made = await mutations.createPlaylist(String(name ?? ''))
-        return made ? playlistCardOf(made, sourceId, texts) : null
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (declared.playlistTrackMutations) {
-    source.removeFromPlaylist = async (song, playlistId) => {
-      try {
-        await mutations.updatePlaylistTracks('del', collectionOf(playlistId), [fullSongOf(song)])
-        return true
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(catalog, 'getSubscriptionStatus')) {
-    source.subscriptionStatus = async (type, id) => {
-      try { return (await catalog.getSubscriptionStatus(type, String(id), collectionOf(id))) === true } catch { return false }
-    }
-  }
-  if (hasMethod(mutations, 'subscribePlaylist') || hasMethod(mutations, 'subscribeAlbum')) {
-    source.subscribeCollection = async (type, id, subscribed) => {
-      try {
-        if (type === 'album' && hasMethod(mutations, 'subscribeAlbum')) {
-          await mutations.subscribeAlbum(String(id), subscribed === true)
-        } else if (hasMethod(mutations, 'subscribePlaylist')) {
-          await mutations.subscribePlaylist(collectionOf(id), subscribed === true)
-        } else {
-          unavailable(sourceId, '订阅')
-        }
-        return true
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
+  applyLibraryFamily(source, familyCtx)
 
   // ── 歌曲族（Folia songs@1）：详情 / 可用性 / 替换 / 原页面 / 曲库引用 ──────
-  if (hasMethod(songsFamily, 'getSong')) {
-    source.songDetail = async (ctx, id) => {
-      try {
-        const answered = await songsFamily.getSong(String(id ?? ''))
-        return answered ? songOf(answered, sourceId, texts) : null
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(songsFamily, 'getAvailability')) {
-    // Folia 的 getAvailability 是同步的（画行时问）；这里原样保持同步。
-    source.songAvailability = (ctx, song) => {
-      try { return songsFamily.getAvailability(fullSongOf(song)) ?? null } catch { return null }
-    }
-  }
-  if (hasMethod(songsFamily, 'getReplacement')) {
-    source.songReplacement = async (ctx, song) => {
-      try {
-        const answered = await songsFamily.getReplacement(fullSongOf(song))
-        if (!answered || !answered.song) return null
-        return { song: songOf(answered.song, sourceId, texts), label: textOfValue(texts, answered.label) }
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(songsFamily, 'getPageUrl')) {
-    source.songPageUrl = (ctx, song) => {
-      try { return String(songsFamily.getPageUrl(fullSongOf(song)) ?? '') } catch { return '' }
-    }
-  }
-  if (hasMethod(catalog, 'resolveSongCatalogRefs')) {
-    source.songCatalogRefs = async (ctx, song) => {
-      try {
-        return songOf(await catalog.resolveSongCatalogRefs(fullSongOf(song)), sourceId, texts)
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
+  applySongsFamily(source, familyCtx)
 
-  // ── 推荐 / 云盘 / 排行 ─────────────────────────────────────────────────
-  if (hasMethod(recommendations, 'getDailySongs')) {
-    source.dailySongs = async () => {
-      try { return songsOf(await recommendations.getDailySongs(), sourceId, texts) } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(recommendations, 'getRecommendedCollections')) {
-    source.recommendedCollections = async (ctx, limit = 30) => {
-      try {
-        const list = await recommendations.getRecommendedCollections(limit)
-        for (const item of list ?? []) rememberCollection(item)
-        return (list ?? []).map((item) => playlistCardOf(item, sourceId, texts))
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(recommendations, 'getPersonalFm')) {
-    // 上游的电台卡（QQ 猜你喜欢）带 station；直接把 launch 原样交给 getPersonalFm，
-    // 不带参数时仍是各平台自己的默认私人 FM。
-    source.personalFm = async (ctx, launch = {}) => {
-      try { return songsOf(await recommendations.getPersonalFm(launch ?? {}), sourceId, texts) } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (declared.historyRecommendations) {
-    source.historyDates = async () => {
-      try {
-        const dates = await recommendations.getHistoryDates()
-        return (Array.isArray(dates) ? dates : []).map((date) => String(date ?? '').trim()).filter(Boolean)
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-    source.historySongs = async (ctx, date) => {
-      const wanted = String(date ?? '').trim()
-      if (wanted === '') return []
-      try {
-        const answered = await recommendations.getHistorySongs(wanted)
-        return songsOf(answered?.items ?? answered, sourceId, texts)
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-
-  if (hasMethod(recommendations, 'getPersonalFmCatalog')) {
-    source.fmCatalog = async (ctx, station = '') => {
-      try {
-        const raw = await recommendations.getPersonalFmCatalog(station === '' ? undefined : String(station))
-        return fmCatalogOf(raw, texts)
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(recommendations, 'getHistoryEntries')) {
-    source.historyEntries = async () => {
-      try {
-        const entries = await recommendations.getHistoryEntries()
-        return (Array.isArray(entries) ? entries : []).map((entry) => ({
-          id: String(entry?.id ?? ''),
-          label: textOfValue(texts, entry?.label),
-        }))
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(recommendations, 'dislikeSong')) {
-    source.dislikeSong = async (ctx, song) => {
-      try { return await recommendations.dislikeSong(fullSongOf(song)) } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(recommendations, 'getDailyStyleGroups')) {
-    source.dailyStyleGroups = async (ctx) => {
-      try {
-        const groups = await recommendations.getDailyStyleGroups()
-        return (Array.isArray(groups) ? groups : []).map((group) => ({
-          id: String(group?.id ?? ''),
-          name: textOfValue(texts, group?.name ?? group?.label),
-          tags: (Array.isArray(group?.tags) ? group.tags : []).map((tag) => ({
-            id: String(tag?.id ?? ''),
-            name: textOfValue(texts, tag?.name),
-          })),
-        }))
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(recommendations, 'getDailyStyleSongs')) {
-    source.dailyStyleSongs = async (ctx) => {
-      try {
-        const answered = await recommendations.getDailyStyleSongs()
-        return {
-          songs: songsOf(answered?.songs, sourceId, texts),
-          selection: answered?.selection && typeof answered.selection === 'object' ? answered.selection : null,
-        }
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(recommendations, 'setDailyStyle')) {
-    source.setDailyStyle = async (ctx, selection) => {
-      try {
-        await recommendations.setDailyStyle(selection ?? {})
-        return true
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(recommendations, 'getRecommendationPreferences')) {
-    source.recommendationPreferences = async (ctx, entry) => {
-      try { return await recommendations.getRecommendationPreferences(entry) } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(recommendations, 'saveRecommendationPreferences')) {
-    source.saveRecommendationPreferences = async (ctx, entry, preferences) => {
-      // Folia 的 provider 只把「改动项」交给音源（QQ 的 saveQqRecommendationPreferences(changes)），
-      // entry 只是宿主的入口标记，不进请求。
-      try { return await recommendations.saveRecommendationPreferences(preferences) } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-
-  // ── 探索页（Folia 的 explore@1：按游标分栏读，游标由上游自己的读取状态解释） ──
-  if (declared.explore) {
-    source.exploreFeed = async (ctx, cursor = '', listened = []) => {
-      try {
-        const page = await exploreCaps.getFeed(
-          typeof cursor === 'string' && cursor !== '' ? cursor : undefined,
-          Array.isArray(listened) ? listened : [],
-        )
-        return explorePageOf(page, sourceId, texts)
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (declared.explore && hasMethod(exploreCaps, 'getSectionItems')) {
-    source.exploreSectionItems = async (ctx, cursor = '') => {
-      try {
-        return exploreItemsPageOf(await exploreCaps.getSectionItems(String(cursor ?? '')), sourceId, texts)
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (declared.userCloud) {
-    source.cloudSongs = async (ctx, page = 1) => {
-      const pageNumber = Math.max(1, Number(page) || 1)
-      try {
-        const answered = await catalog.getCloudTracks(PAGE_SIZE, (pageNumber - 1) * PAGE_SIZE)
-        return songsOf(answered?.items, sourceId, texts).map((song) => ({ ...song, variant: 'cloud' }))
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(library, 'getCloudCollection')) {
-    source.cloudCollection = async () => {
-      try {
-        const answered = await library.getCloudCollection()
-        return answered ? playlistCardOf(answered, sourceId, texts) : null
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (hasMethod(library, 'getListeningRankCollections')) {
-    source.listeningRankCollections = async () => {
-      try {
-        return (await library.getListeningRankCollections() ?? []).map((item) => playlistCardOf(item, sourceId, texts))
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-  if (declared.listeningRank) {
-    source.listeningRank = async (range) => {
-      try {
-        const answered = await catalog.getListeningRankTracks(range === 'week' ? 'week' : 'all', 500, 0)
-        return songsOf(answered?.items, sourceId, texts).map((song) => ({
-          ...song,
-          listenCount: Number(song.popularity) || 0,
-        }))
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-
-  if (declared.playbackReports) {
-    // 上游的 reports@1：canReport 先判「这首歌值不值得报」（云盘、非数字 id 不报），report 真正上报。
-    source.reportPlayback = async (song, report) => {
-      const target = fullSongOf(song)
-      try {
-        if (hasMethod(reports, 'canReport') && reports.canReport(target) !== true) return false
-        await reports.report(target, report)
-        return true
-      } catch (error) { throw foliaError(error, sourceId) }
-    }
-  }
-
+  // ── 推荐 / 云盘 / 排行 / 探索页 ──────────────────────────────────────
+  applyDiscoveryFamily(source, familyCtx)
   // ── 播放与歌词 ─────────────────────────────────────────────────────────
   applyPlaybackFamily(source, { declared, playback, lyrics, sourceId, fullSongOf })
 
   // ── 登录与账号 ─────────────────────────────────────────────────────────
-  if (hasMethod(auth, 'getLoginStatus')) {
-    source.profile = async () => {
-      try {
-        const user = rememberAccount(await auth.getLoginStatus())
-        if (!user) return null
-        return {
-          nickname: String(user.nickname ?? ''),
-          avatarUrl: String(user.avatarUrl ?? ''),
-          accountId: String(user.id ?? ''),
-          vipType: Number(user.vipType) || 0,
-        }
-      } catch (error) {
-        const translated = foliaError(error, sourceId)
-        if (translated.code === 'auth-required') return null
-        throw translated
-      }
-    }
-    source.vip = async () => {
-      const profile = await source.profile()
-      return profile === null ? null : Number(profile.vipType) > 0
-    }
-    source.vipInfo = async () => {
-      const profile = await source.profile()
-      return { vip: profile !== null && Number(profile.vipType) > 0, expiresAt: 0 }
-    }
-  }
-  if (declared.loginQr) {
-      const statusOfState = { expired: 'expired', waiting: 'waiting', scanned: 'scanned', confirmed: 'success', error: 'failed' }
-      source.loginStart = async (_ctx, methodId) => {
-        try {
-          // Folia 的登录窗启动前先 resolveLoginMethods：QQ 桌面后端据此发现 `qqmusic`
-          // 通道并收起 QQ/微信选择器；不调用它，declaredChannels 永远是 null，会落回 qq。
-          if (typeof auth.resolveLoginMethods === 'function') {
-            try { await auth.resolveLoginMethods() } catch { /* 探测失败就沿用硬编码默认通道 */ }
-          }
-          const key = await auth.startLogin(methodId)
-          const image = await auth.createQr(key)
-          const value = String(image ?? '')
-          // Folia 的 provider 自己声明二维码寿命（QQ 175s、波点/汽水 300s）；
-          // 没声明就只认平台返回的过期状态。
-          const ttlMs = typeof auth.getLoginTtlMs === 'function' ? Number(auth.getLoginTtlMs()) : 0
-          return {
-            key: String(key ?? ''),
-            imageDataUrl: value.startsWith('data:') || value === '' ? value : (/^https?:/i.test(value) ? '' : 'data:image/png;base64,' + value),
-            url: /^https?:/i.test(value) ? value : '',
-            expiresAt: Number.isFinite(ttlMs) && ttlMs > 0 ? Date.now() + ttlMs : 0,
-          }
-        } catch (error) { throw foliaError(error, sourceId) }
-      }
-      source.cancelLogin = async (key) => {
-        if (typeof auth.cancelLogin !== 'function') return false
-        try {
-          await auth.cancelLogin(String(key))
-          return true
-        } catch (error) { throw foliaError(error, sourceId) }
-      }
-      source.loginStatus = async (key) => {
-        try {
-          const answered = await auth.checkLogin(String(key))
-          const state = String(answered?.state ?? 'error')
-          const status = statusOfState[state] ?? 'failed'
-          if (status !== 'success') {
-            return { status, message: String(answered?.message ?? ''), ...(answered?.failure ? { case: String(answered.failure) } : {}) }
-          }
-          const user = typeof source.profile === 'function' ? await source.profile() : null
-          return {
-            status: 'success',
-            message: '',
-            userid: user?.accountId ?? '',
-            nickname: user?.nickname ?? '',
-            avatarUrl: user?.avatarUrl ?? '',
-            vipType: user?.vipType ?? 0,
-            platform: sourceId,
-          }
-        } catch (error) { throw foliaError(error, sourceId) }
-      }
-    }
-  if (hasMethod(auth, 'logout')) {
-      source.logout = async () => {
-        try { await auth.logout(); state.forgetAccount(); return true } catch (error) { throw foliaError(error, sourceId) }
-      }
-    }
-    source.forgetTokens = () => true
+  applyAuthFamily(source, familyCtx)
 
   // 平台自己的失败说法（Folia 音源定义的 describeFailure）：宿主据此分情况提示。
   if (typeof definition.describeFailure === 'function') {
