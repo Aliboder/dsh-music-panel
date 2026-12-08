@@ -33,7 +33,7 @@ function ok(res, ...args) { sendJson(res, ...args); return true }
 function err(res, ...args) { fail(res, ...args); return true }
 
 export async function handleStreamingRoutes(ctx, req, res, route) {
-  const { getHandle, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamUrlCache, STREAM_URL_TTL_MS, streamUrlKey, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches } = ctx
+  const { getHandle, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamCache, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches } = ctx
   const { url, pathname, method, params } = route
     if (pathname === '/online/stream' && (method === 'GET' || method === 'HEAD')) {
       const provider = (params.get('provider') || '').trim()
@@ -66,13 +66,8 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         // Provider lookups occasionally fail on a transient network hiccup:
         // retry once before surfacing the error.
         let stream = null
-        const resolvedKey = streamUrlKey(provider, id, quality)
-        if (!legacyStreamRequest) {
-          const cachedStream = streamUrlCache.get(resolvedKey)
-          if (cachedStream !== undefined && Date.now() - cachedStream.at < STREAM_URL_TTL_MS && cachedStream.stream.url !== '') {
-            stream = cachedStream.stream
-          }
-        }
+        // CDN 地址缓存：过期与空地址的判断都在 streamCache 里。
+        if (!legacyStreamRequest) stream = streamCache.get(provider, id, quality)
         if (stream === null) {
           if (legacyStreamRequest) {
             stream = await resolveLegacyStream(provider, id)
@@ -88,7 +83,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
             }
           }
           if (stream !== null && stream.url !== '') {
-            streamUrlCache.set(resolvedKey, { stream, at: Date.now() })
+            streamCache.remember(provider, id, quality, stream)
           }
         }
         if (stream === null) stream = { url: '' }
@@ -147,7 +142,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
   return true
         }
         if (!upstream.ok) {
-          streamUrlCache.delete(resolvedKey)
+          streamCache.drop(provider, id, quality)
           // KuGou's current /song/url can hand back an old CDN object for a
           // still-existing hash. Folia resolves that case through its legacy
           // mobile play-info endpoint; do the same before degrading quality.

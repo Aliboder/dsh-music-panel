@@ -25,6 +25,7 @@ import { createSourceAuthPort } from '../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../services/core/login-failure.js'
 import { refreshKugouAccount } from '../../providers/sources/kugou-folia/status.js'
 import { createServiceStatus } from './online/service-status.js'
+import { createStreamUrlCache } from './online/stream-cache.js'
 import { createReportGate } from './online/report-gate.js'
 import { createAmllClient } from '../../services/lyrics/amll.js'
 import { pickBestLyricCandidate } from '../../services/lyrics/lyrics-match.js'
@@ -93,17 +94,8 @@ export function createOnlineRoutes(deps) {
         refererFor: onlineReferer,
       })
 
-  /**
-   * One resolved CDN URL per song/quality for a few minutes. A media element asks
-   * for a new byte range on every seek; re-resolving the provider each time makes
-   * the resource look different to Chromium (and can return a fresh URL that does
-   * not honour Range). Folia's element talks to one stable CDN URL.
-   */
-  const streamUrlCache = new Map()
-  const STREAM_URL_TTL_MS = 4 * 60 * 1000
-  function streamUrlKey(provider, id, quality) {
-    return provider + ':' + id + ':' + quality
-  }
+  // CDN 地址缓存（几分钟、按歌按音质）：读写与过期判断都在 online/stream-cache.js。
+  const streamCache = createStreamUrlCache()
 
   /**
    * 一次取流失败按 Folia 的 failure case 分类：先问音源自己的 describeFailure（平台状态码的意思只有它知道），
@@ -130,13 +122,10 @@ export function createOnlineRoutes(deps) {
   async function resolveStreamInfo(provider, id, quality) {
     const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
     const session = providerStore === undefined ? {} : await providerStore.session(provider)
-    const key = streamUrlKey(provider, id, quality)
-    const cached = streamUrlCache.get(key)
-    if (cached !== undefined && Date.now() - cached.at < STREAM_URL_TTL_MS && cached.stream.url !== '') {
-      return cached.stream
-    }
+    const cached = streamCache.get(provider, id, quality)
+    if (cached !== null) return cached
     const stream = await omni.stream(provider, id, { cookie, session }, quality)
-    if (stream !== null && stream.url !== '') streamUrlCache.set(key, { stream, at: Date.now() })
+    streamCache.remember(provider, id, quality, stream)
     return stream
   }
 
@@ -367,7 +356,7 @@ export function createOnlineRoutes(deps) {
     }
   }
 
-  const onlineCtx = { getHandle: function () { return handle }, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamUrlCache, STREAM_URL_TTL_MS, streamUrlKey, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches }
+  const onlineCtx = { getHandle: function () { return handle }, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamCache, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches }
 
   const handle = async function handle(req, res, ctx) {
     const { url, pathname, method, params } = ctx
