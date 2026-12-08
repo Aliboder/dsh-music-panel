@@ -265,6 +265,8 @@
     "src/client/components/ui/player-sheet/queue-list.js",
     "src/client/components/ui/player-sheet/tuning.js",
     "src/client/components/ui/player-sheet/layout.js",
+    "src/client/components/ui/player-sheet/panes/queue-pane.js",
+    "src/client/components/ui/player-sheet/panes/audio-pane.js",
     "src/client/components/ui/player-sheet/panes.js",
     "src/client/components/ui/player-sheet/index.js",
     "src/client/components/ui/dialogs/lyric-match-model.js",

@@ -798,251 +798,28 @@ function createSheetPanes(deps) {
    * The list owns its scrollbar so a long queue can be dragged; a floating hint points
    * at the playing row and scrolls back to it.
    */
-  function cardQueuePane() {
-    var queue = Array.isArray(snap.queue) ? snap.queue : []
-    var current = Number(snap.index)
-    // The queue page fills the card's flexible body; only the list scrolls.
-    // The queue's own order is the play order (a shuffle rewrites the queue itself).
-    var order = queue.map(function (_, index) { return index })
-    function move(index, target) {
-      if (!Number.isInteger(index) || index < 0 || index >= queue.length) return
-      var indices = queue.map(function (_, at) { return at })
-      var from = indices.indexOf(index)
-      if (from < 0) return
-      var to = Math.max(0, Math.min(indices.length - 1, target))
-      if (to === from) return
-      var moved = indices.splice(from, 1)[0]
-      indices.splice(to, 0, moved)
-      player.reorderQueue(indices)
-    }
-    return h(
-      'div',
-      { key: 'queue-pane', className: 'mp-queue-pane' },
-      h(
-        'div',
-        { className: 'mpv3-queue-head' },
-        h('strong', null, t('page.queue')),
-        h('span', null, String(queue.length) + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
-        h('span', { className: 'mpv3-grow' }),
-        queue.length > 0
-          ? h(QueueScrollHint, {
-              listRef: queueListRef,
-              currentPath: queue[current] && queue[current].path ? String(queue[current].path) : '',
-              currentIndex: current,
-              queueLength: queue.length,
-              rowHeight: P3_QUEUE_ROW_H,
-            })
-          : null,
-        queue.length > 0
-          ? h(IconButton, {
-              icon: 'trash',
-              size: 15,
-              title: t('p3.clearQueue'),
-              onClick: function () {
-                pushLayer('confirm', {
-                  title: t('p3.clearQueue'),
-                  text: t('p3.clearQueueConfirm'),
-                  onConfirm: function () { player.clearQueue(); onClose() },
-                })
-              },
-            })
-          : null,
-        h(IconButton, {
-          icon: playModeIcon(playModeOf(snap)),
-          size: 15,
-          active: playModeOf(snap) !== 'sequence',
-          title: t('p3.playMode') + ': ' + playModeLabel(playModeOf(snap)),
-          onClick: function () { cyclePlayMode(snap) },
-        }),
-        h(IconButton, {
-          icon: 'target',
-          size: 15,
-          title: t('page.locateCurrent'),
-          onClick: function () {
-            // Route through the player page so it closes and the panel row is revealed.
-            if (typeof props.onAction === 'function') props.onAction('locate')
-          },
-        }),
-      ),
-      queue.length === 0
-        ? h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty')))
-        : h('div', { className: 'mp-queue-viewport' },
-            h(QueueVirtualList, {
-              listRef: queueListRef,
-              count: order.length,
-              rowHeight: P3_QUEUE_ROW_H,
-              renderRow: function (at, position) {
-                var track = queue[at]
-                if (track === null || typeof track !== 'object') return null
-                var active = at === current
-                return h(
-                  'div',
-                  {
-                    key: String(track.path || at) + ':' + String(position),
-                    className: 'mpv3-queue-row' + (active ? ' is-cur' : ''),
-                    'data-current': active ? 'true' : undefined,
-                    'data-path': track.path,
-                    role: 'button',
-                    tabIndex: 0,
-                    onClick: function () { player.select(queue, at) },
-                    onKeyDown: function (event) {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault()
-                        player.select(queue, at)
-                      }
-                    },
-                  },
-                  h('span', { className: 'mpv3-queue-idx' }, active ? h(QueueWave, { playing: snap.playing }) : String(position + 1)),
-                  h('span', { className: 'mpv3-queue-cover' }, h(Cover, { src: trackCoverSrc(track), iconSize: 12 })),
-                  h('span', { className: 'mpv3-queue-main' },
-                    h('span', { className: 'mpv3-queue-name' }, trackTitleOf(track)),
-                    h('span', { className: 'mpv3-queue-artist' }, trackArtistOf(track)),
-                  ),
-                  h('span', { className: 'mpv3-queue-time' }, fmtClock(track.durationSec || 0)),
-                  h(IconButton, { icon: 'playlist', size: 13, title: t('p3.playNext'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); move(at, current + 1) } }),
-                  h(IconButton, { icon: 'down', size: 13, title: t('p3.moveToEnd'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); move(at, queue.length - 1) } }),
-                  h(IconButton, { icon: 'x', size: 13, title: t('p3.removeFromQueue'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); player.removeQueueAt(at) } }),
-                )
-              },
-            }),
-          ),
-
-    )
-  }
+  // 「队列」页签在 player-sheet/panes/queue-pane.js。
+  var cardQueuePane = createQueuePane({ props: props, onClose: onClose, track: track, snap: snap, index: index, queueListRef: queueListRef })
   /** Folia classic's own tuning controls (settings are DSH rows; values are Folia's). */
   /**
    * 音量 — the card's volume row, now on the audio page. It is the keyboard path; the player
    * page's edge rail is the fast one.
    */
-  function volumeBlock() {
-    var volume = Number(snap.volume)
-    if (!isFinite(volume)) volume = 1
-    var muted = snap.muted === true
-    var heard = muted ? 0 : volume
-    return h(
-      'div',
-      { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-      h(IconButton, {
-        icon: muted || heard === 0 ? 'mute' : heard < 0.5 ? 'volumeLow' : 'volume',
-        size: 16,
-        title: muted ? t('sheet.unmute') : t('sheet.mute'),
-        onClick: function () {
-          player.setMuted(!muted)
-        },
-      }),
-      h('input', {
-        type: 'range',
-        className: 'mp-range',
-        min: '0',
-        max: '1',
-        step: '0.01',
-        value: String(heard),
-        'aria-label': t('sheet.volume'),
-        onChange: function (event) {
-          player.setVolume(Number(event.target.value))
-        },
-        style: { width: '96px', minWidth: '0' },
-      }),
-      h('span', { className: 'mp-set-val', style: { width: '36px' } }, String(Math.round(heard * 100)) + '%'),
-    )
-  }
-
-  // 音频 tab — quality, volume, how playback flows, the loudness fix and the effects window.
-  function cardAudioPane() {
-    var providerId = track && track.onlineProvider
-      ? String(track.onlineProvider)
-      : online && online.provider
-        ? String(online.provider)
-        : ''
-    var providers = online && online.providers ? online.providers : {}
-    var qualityLevels = audioQualityLevelsOf(providers, providerId)
-    var preference = normalizeAudioQuality(prefs.onlineQuality)
-    var litQuality = resolveAudioQuality(providers, providerId, preference)
-    var currentQuality = snap && typeof snap.quality === 'string' ? snap.quality : ''
-    var currentLabel = currentQuality === 'local'
-      ? t('settings.audioQualityLocal')
-      : currentQuality
-        ? t(audioQualityLabelKey(currentQuality) || 'settings.audioQualityUnknown')
-        : t('settings.audioQualityUnknown')
-    var nextLabel = t(audioQualityLabelKey(litQuality) || 'settings.audioQualityUnknown')
-    var qualityHint = t('settings.audioQualityNextHint')
-    if (preference !== litQuality) qualityHint += ' ' + t('settings.audioQualityFallback', { value: nextLabel })
-    return h(
-      'div',
-      { key: 'audio-pane', className: 'mp-sheet-cards' },
-      mpCard('audio-quality', t('sheet.audioQualitySection'), 'equalizer',
-        h('div', null,
-          mpPanelRow(t('settings.onlineQuality'),
-            h(KitSelect, {
-              value: litQuality,
-              label: t('settings.onlineQuality'),
-              preferAbove: true,
-              options: qualityLevels.map(function (level) {
-                return { value: level, label: t(audioQualityLabelKey(level) || 'settings.audioQualityUnknown') }
-              }),
-              onChange: function (value) {
-                if (value !== litQuality) setPrefs({ onlineQuality: normalizeAudioQuality(value) })
-              },
-            }),
-            qualityHint,
-          ),
-          mpPanelRow(t('settings.audioQualityCurrent'),
-            h('span', { className: 'mp-set-val' }, currentLabel),
-            currentQuality !== '' && currentQuality !== 'local' && currentQuality !== litQuality
-              ? t('settings.onlineQuality') + '：' + nextLabel
-              : null,
-          ),
-        ),
-      ),
-      mpCard('audio-playback', t('sheet.audioPlaybackSection'), 'volume',
-        h('div', null,
-          mpPanelRow(t('sheet.volume'), volumeBlock()),
-          mpPanelRow(t('sheet.smartFade'), h(Switch, {
-            value: crossfadeFadeSeconds(prefs) > 0,
-            label: t('sheet.smartFade'),
-            onChange: function (value) { setPrefs({ crossfadeEnabled: value }) },
-          })),
-          gainBlock(),
-        ),
-      ),
-      mpCard('audio-ui', t('sheet.audioUiSection'), 'eye',
-        h('div', null,
-          mpPanelRow(t('settings.playerChromeMode'),
-            segmented(
-              [
-                { value: 'always-visible', label: t('settings.playerChromeAlwaysVisible') },
-                { value: 'auto-hide', label: t('settings.playerChromeAutoHide') },
-              ],
-              ['always-visible', 'auto-hide'].indexOf(prefs.playerChromeVisibilityMode) >= 0
-                ? prefs.playerChromeVisibilityMode
-                : (prefs.autoHidePlayerChrome === true ? 'auto-hide' : 'always-visible'),
-              function (value) {
-                setPrefs({ playerChromeVisibilityMode: value, autoHidePlayerChrome: value === 'auto-hide', playerChromeModeChosen: true })
-              },
-            ),
-            t('settings.autoHidePlayerChromeDesc'),
-          ),
-          prefs.playerChromeVisibilityMode === 'auto-hide'
-            ? mpPanelRow(t('settings.playerChromeAutoHideSeconds'),
-                h(KitSelect, {
-                  value: String(prefs.playerChromeAutoHideSeconds || 3),
-                  label: t('settings.playerChromeAutoHideSeconds'),
-                  options: [1, 2, 3, 4, 5].map(function (seconds) {
-                    return { value: String(seconds), label: t('settings.playerChromeAutoHideSecondsValue', { n: String(seconds) }) }
-                  }),
-                  onChange: function (value) { setPrefs({ playerChromeAutoHideSeconds: Number(value) || 3 }) },
-                }),
-                t('settings.playerChromeAutoHideSecondsDesc'),
-              )
-            : null,
-        ),
-      ),
-      mpCard('audio-effects', t('sheet.effects'), 'equalizer',
-        mpPanelRow(t('sheet.effects'), cardButton(t('sheet.open'), function () { pushLayer('equalizer', {}) }),
-          t(normalizeEqPrefs(prefs).enabled ? 'eq.procOn' : 'eq.procOff')),
-      ),
-    )
-  }
+  // 「音频」页签在 player-sheet/panes/audio-pane.js。
+  var audioPaneModule = createAudioPane({
+    track: track,
+    prefs: prefs,
+    ui: ui,
+    online: online,
+    snap: snap,
+    mpCard: deps.mpCard,
+    mpPanelRow: mpPanelRow,
+    cardButton: cardButton,
+    segmented: segmented,
+    gainBlock: gainBlock,
+  })
+  var cardAudioPane = audioPaneModule.tab
+  var volumeBlock = audioPaneModule.volumeBlock
 
   return {
     styleRenderQualityBlock: styleRenderQualityBlock,
