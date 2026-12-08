@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "eafc287aecc9"
+    var CLIENT_BUILD = "fb672fbb25e8"
 
     // ── src/client/app/runtime.js
     /**
@@ -19145,15 +19145,107 @@ window.__ModuleLoader__.load({
       ],
     }
 
-    // ── src/client/services/api/api.js
+    // ── src/client/services/api/http.js
     /**
-     * api: every call into the Host half lives here.
+     * 与 Host 通信的 HTTP 原语：URL 前缀、GET / POST / PATCH 的 JSON 信封。
      *
-     * The playback engine expects `API`, `getJson`, `postJson`, `streamUrl` and
-     * `coverUrl` under these exact names.
+     * 从 services/api/api.js 拆出（批次 2）。这一层几乎不随业务变化，而 URL 构造与
+     * 在线行形状会随平台变，所以三者分开演进。播放引擎按名字要 `API` / `getJson` /
+     * `postJson`，名字保持不变（片段共享一个作用域，调用方无需改动）。
      */
 
     var API = 'music/'
+
+    /**
+     * GET one Host route.
+     *
+     * `options.signal` lets a caller that no longer needs the answer cancel the request
+     * (the search behind a lyric upgrade can walk four sources). The Host finishes the
+     * request it already started; this only stops the browser waiting for it.
+     */
+    async function getJson(url, options) {
+      var signal = options && options.signal ? options.signal : undefined
+      var response = await fetch(url, {
+        credentials: 'same-origin',
+        headers: { accept: 'application/json' },
+        ...(signal === undefined ? {} : { signal: signal }),
+      })
+      var body = null
+      try {
+        body = await response.json()
+      } catch (error) {
+        body = null
+      }
+      if (!response.ok || body === null || body.ok !== true) {
+        var message =
+          body !== null && body.error && body.error.message ? body.error.message : 'HTTP ' + response.status
+        throw new Error(message)
+      }
+      return body
+    }
+
+    function postJson(url, payload) {
+      return fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify(payload === undefined ? {} : payload),
+      }).then(function (response) {
+        return response
+          .json()
+          .catch(function () {
+            return null
+          })
+          .then(function (body) {
+            if (!response.ok || body === null || body.ok !== true) {
+              var error = new Error(
+                body !== null && body.error && body.error.message
+                  ? body.error.message
+                  : 'HTTP ' + response.status,
+              )
+              error.body = body
+              throw error
+            }
+            return body
+          })
+      })
+    }
+
+    /** PATCH / DELETE with the same envelope as postJson. */
+    function sendJson(method, url, payload) {
+      return fetch(url, {
+        method: method,
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: payload === undefined ? undefined : JSON.stringify(payload),
+      }).then(function (response) {
+        return response
+          .json()
+          .catch(function () {
+            return null
+          })
+          .then(function (body) {
+            if (!response.ok || body === null || body.ok !== true) {
+              var error = new Error(
+                body !== null && body.error && body.error.message
+                  ? body.error.message
+                  : 'HTTP ' + response.status,
+              )
+              error.body = body
+              throw error
+            }
+            return body
+          })
+      })
+    }
+
+    // ── src/client/services/api/urls.js
+    /**
+     * Host 路由的 URL 构造：本地取流/封面、在线取流与流信息、Subsonic 封面、HiFi 运维。
+     *
+     * 从 services/api/api.js 拆出（批次 2）。这里只拼字符串、发请求，不做形状映射；
+     * 平台字段怎么变都不该改到这个文件。
+     */
 
     function streamUrl(path) {
       return API + 'stream?path=' + encodeURIComponent(path)
@@ -19241,88 +19333,13 @@ window.__ModuleLoader__.load({
       return getJson(API + 'hifi/devices')
     }
 
+    // ── src/client/services/api/online-shape.js
     /**
-     * GET one Host route.
+     * 在线行的形状映射：Host / 平台的原始行 ↔ 队列里的 track，以及封面地址解析。
      *
-     * `options.signal` lets a caller that no longer needs the answer cancel the request
-     * (the search behind a lyric upgrade can walk four sources). The Host finishes the
-     * request it already started; this only stops the browser waiting for it.
+     * 从 services/api/api.js 拆出（批次 2）。这里是随平台字段变动最频繁的一层：
+     * 加一个字段、换一个 provider 别名，都只该改这个文件。
      */
-    async function getJson(url, options) {
-      var signal = options && options.signal ? options.signal : undefined
-      var response = await fetch(url, {
-        credentials: 'same-origin',
-        headers: { accept: 'application/json' },
-        ...(signal === undefined ? {} : { signal: signal }),
-      })
-      var body = null
-      try {
-        body = await response.json()
-      } catch (error) {
-        body = null
-      }
-      if (!response.ok || body === null || body.ok !== true) {
-        var message =
-          body !== null && body.error && body.error.message ? body.error.message : 'HTTP ' + response.status
-        throw new Error(message)
-      }
-      return body
-    }
-
-    function postJson(url, payload) {
-      return fetch(url, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify(payload === undefined ? {} : payload),
-      }).then(function (response) {
-        return response
-          .json()
-          .catch(function () {
-            return null
-          })
-          .then(function (body) {
-            if (!response.ok || body === null || body.ok !== true) {
-              var error = new Error(
-                body !== null && body.error && body.error.message
-                  ? body.error.message
-                  : 'HTTP ' + response.status,
-              )
-              error.body = body
-              throw error
-            }
-            return body
-          })
-      })
-    }
-
-    /** PATCH / DELETE with the same envelope as postJson. */
-    function sendJson(method, url, payload) {
-      return fetch(url, {
-        method: method,
-        credentials: 'same-origin',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: payload === undefined ? undefined : JSON.stringify(payload),
-      }).then(function (response) {
-        return response
-          .json()
-          .catch(function () {
-            return null
-          })
-          .then(function (body) {
-            if (!response.ok || body === null || body.ok !== true) {
-              var error = new Error(
-                body !== null && body.error && body.error.message
-                  ? body.error.message
-                  : 'HTTP ' + response.status,
-              )
-              error.body = body
-              throw error
-            }
-            return body
-          })
-      })
-    }
 
     /** Cover URL for a library or online track ('' when it has no art). */
     function trackCoverSrc(track) {
@@ -30246,6 +30263,71 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // ── src/client/services/player/engine/queue-ops.js
+    /**
+     * 队列的纯运算：移动、重排，以及这两件事对「当前播放位置」的影响。
+     *
+     * 从 core.js 提出。索引算术是队列里最容易写错、又最难在 UI 里复现的一块，
+     * 所以单独成模块并配单测（test/client/queue-ops.test.mjs）。
+     *
+     * 约定：所有函数都是纯的，输入非法返回 null，由调用方决定怎么收场。
+     */
+    var PlayerQueueOps = (function () {
+      /**
+       * 把 from 处的元素挪到 to；索引不合法或原地不动时返回 null。
+       * @returns {Array|null} 新数组（原数组不动）
+       */
+      function move(list, from, to) {
+        var length = list.length
+        if (!Number.isInteger(from) || !Number.isInteger(to)) return null
+        if (from < 0 || from >= length || to < 0 || to >= length || from === to) return null
+        var next = list.slice()
+        var moved = next.splice(from, 1)[0]
+        next.splice(to, 0, moved)
+        return next
+      }
+
+      /**
+       * move 之后「当前播放位置」落在哪。
+       *
+       * 注意顺序：先处理被拖走导致的前移，再判断目标是否在它之前——和 core
+       * 原来的内联写法逐字等价，改顺序就会错一位。
+       */
+      function indexAfterMove(index, from, to) {
+        if (from === index) return to
+        var next = index
+        if (from < next) next -= 1
+        if (to <= next) next += 1
+        return next
+      }
+
+      /**
+       * 按拖拽后的视觉顺序重排：indices 是新顺序里每个位置的原始下标。
+       * 长度不符、不是整数、越界或重复即返回 null。
+       */
+      function reorder(list, indices) {
+        var length = list.length
+        if (!Array.isArray(indices) || indices.length !== length) return null
+        var seen = {}
+        for (var at = 0; at < length; at += 1) {
+          var from = indices[at]
+          if (!Number.isInteger(from) || from < 0 || from >= length || seen[from] === true) return null
+          seen[from] = true
+        }
+        return indices.map(function (from) {
+          return list[from]
+        })
+      }
+
+      /** reorder 之后当前播放位置的新下标；找不到（或本来就没有当前项）返回 -1。 */
+      function indexAfterReorder(indices, index) {
+        if (!Array.isArray(indices) || index < 0) return -1
+        return indices.indexOf(index)
+      }
+
+      return { move: move, reorder: reorder, indexAfterMove: indexAfterMove, indexAfterReorder: indexAfterReorder }
+    })()
+
     // ── src/client/services/player/engine/online-failure.js
     /**
      * 在线播放失败策略（纯表 + 纯决策）。
@@ -33021,18 +33103,10 @@ window.__ModuleLoader__.load({
           sessionApi.savePlaybackState()
         },
         moveQueue: function (from, to) {
-          var length = state.queue.length
-          if (from < 0 || from >= length || to < 0 || to >= length || from === to) return
-          var list = state.queue.slice()
-          var moved = list.splice(from, 1)[0]
-          list.splice(to, 0, moved)
-          var index = state.index
-          if (from === index) {
-            index = to
-          } else {
-            if (from < index) index -= 1
-            if (to <= index) index += 1
-          }
+          // 列表与位置的算术都在 player/engine/queue-ops.js，这里只落状态。
+          var list = PlayerQueueOps.move(state.queue, from, to)
+          if (list === null) return
+          var index = PlayerQueueOps.indexAfterMove(state.index, from, to)
           // Outside random mode the queue IS the original order; keep the restore point in sync.
           var patch = { queue: list, index: index }
           if (state.playMode !== 'random') patch.baseQueue = list.slice()
@@ -33046,18 +33120,9 @@ window.__ModuleLoader__.load({
          * In random mode this edits the random table only; the original order stays put.
          */
         reorderQueue: function (indices) {
-          var length = state.queue.length
-          if (!Array.isArray(indices) || indices.length !== length) return
-          var seen = {}
-          for (var i = 0; i < length; i += 1) {
-            var at = indices[i]
-            if (!Number.isInteger(at) || at < 0 || at >= length || seen[at] === true) return
-            seen[at] = true
-          }
-          var list = indices.map(function (at) {
-            return state.queue[at]
-          })
-          var current = state.index >= 0 ? indices.indexOf(state.index) : -1
+          var list = PlayerQueueOps.reorder(state.queue, indices)
+          if (list === null) return
+          var current = PlayerQueueOps.indexAfterReorder(indices, state.index)
           var patch = { queue: list, index: current }
           if (state.playMode !== 'random') patch.baseQueue = list.slice()
           state = Object.assign({}, state, patch)

@@ -19,7 +19,10 @@ import { onlineSrc } from './helpers/online-src.mjs'
 const read = (path) => readFileSync(join(...path.split('/')), 'utf8')
 
 // ── 1. the API layer resolves navidrome artwork by id, not by URL ─────────
-const api = read('src/client/services/api/api.js')
+// 形状映射在 online-shape.js（批次 2 从 api.js 拆出），另两片是 HTTP 与 URL。
+const api = ['http.js', 'urls.js', 'online-shape.js']
+  .map((name) => read('src/client/services/api/' + name))
+  .join('\n')
 assert.match(
   api,
   /onlineProvider === 'navidrome'\) return subsonicCoverUrl\(track\.coverArtId\)/,

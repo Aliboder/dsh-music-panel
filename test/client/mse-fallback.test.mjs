@@ -15,7 +15,10 @@ const read = (file) => readFileSync(join(root, file), 'utf8')
 const helpers = read('src/client/services/player/online-fallback.js')
 const player = playerSrc()
 const host = read('src/host/http/routes/online.js') + '\n' + read('src/host/http/routes/online/streaming.js')
-const api = read('src/client/services/api/api.js')
+// api 层已按职责拆成 http / urls / online-shape 三个片段（批次 2）。
+const api = ['http.js', 'urls.js', 'online-shape.js']
+  .map((name) => read('src/client/services/api/' + name))
+  .join('\n')
 
 function headersOf(values) {
   return { get: (key) => (values[key] === undefined ? null : String(values[key])) }

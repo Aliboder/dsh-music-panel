@@ -2689,18 +2689,10 @@ var mseFallbackToken = -1
       sessionApi.savePlaybackState()
     },
     moveQueue: function (from, to) {
-      var length = state.queue.length
-      if (from < 0 || from >= length || to < 0 || to >= length || from === to) return
-      var list = state.queue.slice()
-      var moved = list.splice(from, 1)[0]
-      list.splice(to, 0, moved)
-      var index = state.index
-      if (from === index) {
-        index = to
-      } else {
-        if (from < index) index -= 1
-        if (to <= index) index += 1
-      }
+      // 列表与位置的算术都在 player/engine/queue-ops.js，这里只落状态。
+      var list = PlayerQueueOps.move(state.queue, from, to)
+      if (list === null) return
+      var index = PlayerQueueOps.indexAfterMove(state.index, from, to)
       // Outside random mode the queue IS the original order; keep the restore point in sync.
       var patch = { queue: list, index: index }
       if (state.playMode !== 'random') patch.baseQueue = list.slice()
@@ -2714,18 +2706,9 @@ var mseFallbackToken = -1
      * In random mode this edits the random table only; the original order stays put.
      */
     reorderQueue: function (indices) {
-      var length = state.queue.length
-      if (!Array.isArray(indices) || indices.length !== length) return
-      var seen = {}
-      for (var i = 0; i < length; i += 1) {
-        var at = indices[i]
-        if (!Number.isInteger(at) || at < 0 || at >= length || seen[at] === true) return
-        seen[at] = true
-      }
-      var list = indices.map(function (at) {
-        return state.queue[at]
-      })
-      var current = state.index >= 0 ? indices.indexOf(state.index) : -1
+      var list = PlayerQueueOps.reorder(state.queue, indices)
+      if (list === null) return
+      var current = PlayerQueueOps.indexAfterReorder(indices, state.index)
       var patch = { queue: list, index: current }
       if (state.playMode !== 'random') patch.baseQueue = list.slice()
       state = Object.assign({}, state, patch)
