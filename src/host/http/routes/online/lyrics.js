@@ -18,6 +18,7 @@ import { createAmllClient } from '../../../services/lyrics/amll.js'
 import { pickBestLyricCandidate } from '../../../services/lyrics/lyrics-match.js'
 import { classifyOnlineFailure } from '../../../services/playback/online-failure.js'
 import { buildLyricSourceOrder, isLyricSource } from '../../../services/lyrics/lyrics-sources.js'
+import { resolveOnlineLyric } from '../../../app/online-lyric-resolver.js'
 import { recommendPodcasts, searchPodcasts, channelPrograms, podcastProgram } from '../../../services/online/netease-podcasts.js'
 import {
   buildLyricSearchQuery,
@@ -76,116 +77,11 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
         // Folia's `resolveOnlineLyrics`: the song's own record wins over anything the
         // platform would answer now — an imported lyric, a matched override, an
         // "instrumental" verdict, then the platform lyric cached by the last play.
-        const lyricKey = onlineLyricKey(provider, id)
-        const record = await lyricRecords.get(lyricKey)
-        let payload = record === null ? null : await lyricRecords.readPayload(lyricKey)
-        // A record written before the payload kept word timing can carry matched.wordLevel
-        // but only line text. Re-read that same source once, the way Folia repairs an
-        // override that has lost its word timeline, instead of degrading to estimated words.
-        if (record !== null
-          && record.matched !== null
-          && record.matched.wordLevel === true
-          && payload !== null
-          && !payloadHasWords(payload)
-          && String(record.matched.id ?? '') !== '') {
-          try {
-            const restored = await fetchLyricSource(record.matched.source, String(record.matched.id))
-            if (restored !== null
-              && Array.isArray(restored.lines)
-              && restored.lines.some((line) => Array.isArray(line.words) && line.words.length > 0)) {
-              await lyricRecords.writePayload(lyricKey, {
-                text: restored.lrc || payload.text,
-                formatHint: restored.raw?.formatHint || '',
-                translation: restored.translation || '',
-                romaji: restored.romaji || '',
-                lines: restored.lines,
-                wordLevel: true,
-                raw: restored.raw ?? null,
-              })
-              payload = await lyricRecords.readPayload(lyricKey)
-            }
-          } catch {
-            // The current payload is still a usable line-level fallback.
-          }
-        }
-        function lyricAnswer(source, extra) {
-          return ok(res, 200, Object.assign({
-            ok: true,
-            lrc: payload === null ? '' : payload.text,
-            translation: payload === null ? '' : payload.translation || '',
-            romaji: payload === null ? '' : payload.romaji || '',
-            lines: payload === null ? null : payload.lines ?? null,
-            wordLevel: payload === null ? false : payload.wordLevel === true,
-            raw: payload === null ? null : payload.raw ?? null,
-            source,
-          }, extra))
-        }
-        if (record !== null && record.pureMusic === true) {
-          return ok(res, 200, {
-            ok: true,
-            lrc: '',
-            translation: '',
-            romaji: '',
-            lines: null,
-            wordLevel: false,
-            raw: null,
-            source: 'online',
-            pureMusic: true,
-            override: true,
-          })
-        }
-        if (record !== null && record.source === 'imported' && payload !== null) {
-          return lyricAnswer('imported', {
-            // An imported file is parsed from the synthesized local document.
-            raw: payload.raw ?? {
-              type: 'local',
-              lrcContent: payload.text,
-              formatHint: payload.formatHint || '',
-            },
-            state: { source: record.source, importedName: record.imported?.name ?? '' },
-          })
-        }
-        if (record !== null && record.matched !== null && payload !== null) {
-          return lyricAnswer(record.matched.source, {
-            override: true,
-            state: { source: 'online', matched: record.matched, pureMusic: record.pureMusic === true },
-          })
-        }
-        // Existing records written before lyric was kept can still have the payload on
-        // disk. Payload presence is the cache truth: the old record.lyric flag was
-        // dropped by the initial patch and would force a network refetch every play.
-        if (payload !== null) {
-          return lyricAnswer('online', { cached: true })
-        }
-        const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
-        // Same trap as search: Navidrome keeps its server + token in the
-        // session, so the lyric lookup needs it or it resolves nowhere.
-        const session = providerStore === undefined ? {} : await providerStore.session(provider)
-        const lyric = await omni.lyric(provider, id, { cookie, session })
-        // Cache the platform lyric with the song record (Folia's `lyric_<key>`). The
-        // optional cross-source upgrade is a separate request, after this is on screen.
-        if (lyric.lrc !== '') {
-          await lyricRecords.writePayload(lyricKey, {
-            text: lyric.lrc,
-            formatHint: lyric.formatHint || '',
-            translation: lyric.translation || '',
-            romaji: lyric.romaji || '',
-            lines: lyric.lines ?? null,
-            wordLevel: lyric.wordLevel === true,
-            raw: lyric.raw ?? null,
-          })
-          await lyricRecords.patch(lyricKey, { source: 'online', lyric: { v: 1, at: Date.now() } })
-        }
-        return ok(res, 200, {
-          ok: true,
-          lrc: lyric.lrc,
-          translation: lyric.translation,
-          romaji: lyric.romaji || '',
-          lines: lyric.lines ?? null,
-          wordLevel: lyric.wordLevel === true,
-          raw: lyric.raw ?? null,
-          source: provider,
-        })
+        // 解析顺序（记录 > 导入 > 匹配 > 缓存 > 平台）在 app/online-lyric-resolver.js。
+        return ok(res, 200, await resolveOnlineLyric(
+          { lyricRecords, providerStore, omni, fetchLyricSource, payloadHasWords, onlineLyricKey },
+          { provider, id },
+        ))
       } catch (error) {
         return err(
           res,
