@@ -88,45 +88,19 @@ function NowPlaying(props) {
   var sourcePair = useState('')
   var lyricSource = sourcePair[0]
   var setLyricSource = sourcePair[1]
-  // Bottom sheet (cover / local / controls / queue / quality), opened from "词".
-  var sheetPair = useState(false)
-  var sheetOpen = sheetPair[0]
-  var setSheetOpen = sheetPair[1]
-  // Where the "词" control sits, so the card opens beside it (Folia anchors its panel
-  // to the round handle the same way). -1 means "use the default corner".
-  var anchorPair = useState({ right: -1, bottom: -1 })
-  var sheetAnchor = anchorPair[0]
-  var setSheetAnchor = anchorPair[1]
-  var wordBtnRef = useRef(null)
-  // Folia's player chrome auto-hides: the transport capsule and the bottom-right
-  // handle fade out after the configured idle delay and come back on the next move.
-  // Any open panel keeps them visible.
-  // chromeVisible / setChromeVisible 由下方 usePlayerChromeAutoHide 提供。
+  // 播放卡与队列弹层的锚点状态在 now-playing/sheet.js。
+  var sheet = useNowPlayingSheet({ onToggleQueue: props.onToggleQueue })
+  var sheetOpen = sheet.open
+  var setSheetOpen = sheet.setOpen
+  var sheetAnchor = sheet.anchor
+  var setSheetAnchor = sheet.setAnchor
+  var wordBtnRef = sheet.wordBtnRef
+  var queueAnchor = sheet.queueAnchor
+  var toggleQueue = sheet.toggleQueue
+  var queuePopoverStyle = sheet.popoverStyle
+  // 自动隐藏的播放条：任何打开的面板都会把它钉住（谁打开由组件自己判断）。
   var chromePinned =
     sheetOpen || editorOpen || settingsOpen || extraPanel !== '' || props.queueOpen === true
-  // The queue pops out beside whichever control opened it (capsule or secondary row):
-  // the player page stays, and the popover is the panel's queue, only anchored here.
-  var queueAnchorPair = useState(null)
-  var queueAnchor = queueAnchorPair[0]
-  var setQueueAnchor = queueAnchorPair[1]
-  function toggleQueue(event) {
-    var el = event && event.currentTarget
-    if (el && typeof el.getBoundingClientRect === 'function') setQueueAnchor(el.getBoundingClientRect())
-    if (typeof props.onToggleQueue === 'function') props.onToggleQueue()
-  }
-  function queuePopoverStyle(rect) {
-    var width = Math.min(340, (window.innerWidth || 1400) - 16)
-    var right = rect ? Math.max(8, window.innerWidth - rect.right) : 24
-    var bottom = rect ? Math.max(8, window.innerHeight - rect.top + 10) : 96
-    return {
-      left: 'auto',
-      right: right + 'px',
-      top: 'auto',
-      bottom: bottom + 'px',
-      width: width + 'px',
-      maxHeight: 'min(560px, 60vh)',
-    }
-  }
   // 自动隐藏在 now-playing/chrome-autohide.js（Folia 同名 hook 的移植）。
   var chrome = usePlayerChromeAutoHide({ open: props.open, prefs: prefs, pinned: chromePinned })
   var chromeVisible = chrome.visible
