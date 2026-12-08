@@ -39,147 +39,7 @@ function createSettingsTabs(deps) {
   var runPerfCheck = deps.runPerfCheck
   var backupDialog = deps.backupDialog
 
-  function appearanceTab() {
-    var styleId = typeof mpStyleIdOf === 'function' ? mpStyleIdOf(prefs.lyricStyle) : prefs.lyricStyle
-    var bgId = typeof mpLookId === 'function' ? mpLookId(MP_BG_MODES, prefs.bgMode) : prefs.bgMode
-    var styleLabel = typeof mpStyleLabelOf === 'function' ? mpStyleLabelOf(prefs.lyricStyle) : ''
-    var bgLabel = typeof mpLookLabel === 'function' ? mpLookLabel(MP_BG_MODES, prefs.bgMode) : ''
-    var composerRows = [
-      h(
-        SetRow,
-        {
-          key: 'composer-list-button',
-          label: t('settings.composerListButton'),
-          desc: t('settings.composerListButtonDesc'),
-        },
-        h(Switch, {
-          value: prefs.composerListButton !== false,
-          onChange: function (value) {
-            patchPrefs({ composerListButton: value })
-          },
-        }),
-      ),
-    ]
-    var lookRows = [
-      settingsDisclosure('lyric-style', t('sheet.lyricStyle'), styleLabel,
-        h(LookChoiceGrid, {
-          kind: 'lyricStyle',
-          value: styleId,
-          onPick: function (next) { patchPrefs({ lyricStyle: next, lyricStyleChosen: true }) },
-        }),
-      ),
-      settingsDisclosure('bg-mode', t('sheet.background'), bgLabel,
-        h(LookChoiceGrid, {
-          kind: 'bgMode',
-          value: bgId,
-          onPick: function (next) { patchPrefs({ bgMode: next }) },
-        }),
-      ),
-      h(
-        SetRow,
-        { key: 'lyric-intensity', label: t('settings.lyricIntensity'), desc: t('settings.lyricIntensityDesc') },
-        h(KitSelect, {
-          value: ['calm', 'normal', 'chaotic'].indexOf(prefs.lyricIntensity) >= 0 ? prefs.lyricIntensity : 'normal',
-          label: t('settings.lyricIntensity'),
-          options: [
-            { value: 'calm', label: t('settings.lyricIntensityCalm') },
-            { value: 'normal', label: t('settings.lyricIntensityNormal') },
-            { value: 'chaotic', label: t('settings.lyricIntensityChaotic') },
-          ],
-          onChange: function (value) { patchPrefs({ lyricIntensity: String(value) }) },
-        }),
-      ),
-      h(
-        SetRow,
-        { key: 'theme-source', label: t('sheet.themeSource'), desc: t('settings.themeSourceDesc') },
-        h(KitSelect, {
-          value: MP_THEME_SOURCES.indexOf(prefs.themeSource) >= 0 ? prefs.themeSource : 'default',
-          label: t('sheet.themeSource'),
-          options: [
-            { value: 'default', label: t('sheet.sourceDefault') },
-            { value: 'cover', label: t('sheet.sourceAI') },
-            { value: 'custom', label: t('sheet.sourceCustom') },
-          ],
-          onChange: function (value) { patchPrefs({ themeSource: String(value) }) },
-        }),
-      ),
-      prefs.themeSource === 'custom'
-        ? h(
-            SetRow,
-            { key: 'theme-accent', label: t('settings.themeAccent'), desc: t('settings.themeAccentDesc') },
-            h(KitInput, {
-              value: typeof prefs.themeAccent === 'string' ? prefs.themeAccent : '',
-              placeholder: '#f2607a',
-              label: t('settings.themeAccent'),
-              onChange: function (value) { patchPrefs({ themeAccent: String(value).trim() }) },
-            }),
-          )
-        : null,
-    ]
-    var perfRows = [
-      h(
-        SetRow,
-        { key: 'visualizer-frame-rate', label: t('settings.visualizerFrameRate'), desc: t('settings.visualizerFrameRateDesc') },
-        h(KitSelect, {
-          value: String(prefs.visualizerFrameRate || 'off'),
-          label: t('settings.visualizerFrameRate'),
-          options: [
-            { value: 'off', label: t('settings.frameRateOff') },
-            { value: '60', label: '60 fps' },
-            { value: '90', label: '90 fps' },
-            { value: '120', label: '120 fps' },
-          ],
-          onChange: function (value) {
-            var next = value === 'off' ? 'off' : Number(value)
-            patchPrefs({ visualizerFrameRate: next })
-            mpSetGlobalFrameRate(next)
-          },
-        }),
-      ),
-      h(
-        SetRow,
-        { key: 'lyric-render-scale', label: t('settings.lyricRenderScale'), desc: t('settings.lyricRenderScaleDesc') },
-        h(KitSelect, {
-          value: String(mpNormalizeLyricRenderScale(prefs.lyricRenderScale)),
-          label: t('settings.lyricRenderScale'),
-          options: [
-            { value: '0.5', label: '0.5×' },
-            { value: '0.75', label: '0.75×' },
-            { value: '1', label: '1×' },
-            { value: '1.5', label: '1.5×' },
-            { value: '2', label: '2×' },
-          ],
-          onChange: function (value) { patchPrefs({ lyricRenderScale: Number(value) }) },
-        }),
-      ),
-      h(
-        SetRow,
-        { key: 'lyric-antialias', label: t('settings.lyricAntialias'), desc: t('settings.lyricAntialiasDesc') },
-        h(KitSelect, {
-          value: mpNormalizeLyricAntialias(prefs.lyricAntialias),
-          label: t('settings.lyricAntialias'),
-          options: [
-            { value: 'auto', label: t('settings.antialiasAuto') },
-            { value: 'on', label: t('settings.antialiasOn') },
-            { value: 'off', label: t('settings.antialiasOff') },
-          ],
-          onChange: function (value) { patchPrefs({ lyricAntialias: String(value) }) },
-        }),
-      ),
-      h(
-        SetRow,
-        { key: 'perf-check', label: t('settings.perfCheck'), desc: t('settings.perfCheckDesc') },
-        h(Button, { variant: 'outline', size: 'sm', disabled: perfResult && perfResult.running === true, onClick: runPerfCheck }, t('settings.perfCheckRun')),
-      ),
-      perfResult ? h('div', { key: 'perf-check-result', className: 'mp-set-hint-line' }, perfSummary(perfResult)) : null,
-    ]
-    return [
-      settingsPageHead('v2.appearance', t('settings.appearanceMeta')),
-      settingsGroup('composer', 'settings.groupComposer', composerRows, t('settings.composerGroupHint')),
-      settingsGroup('performance', 'settings.performance', perfRows),
-      settingsGroup('look', 'settings.groupPlayerLook', lookRows, t('settings.appearancePlayerHint')),
-    ]
-  }
+
   /** The listener order of sidecar formats, normalized against the default list. */
   function lyricFormatOrder() {
     var order = Array.isArray(prefs.lyricFormatOrder) && prefs.lyricFormatOrder.length > 0
@@ -263,149 +123,40 @@ function createSettingsTabs(deps) {
   /** Bytes held by these localStorage keys: browsers keep strings as UTF-16. */
 
 
-  function currentLyricGlobalOffset() {
-    return clampLyricGlobalOffset(prefs.lyricGlobalOffsetMs)
-  }
 
-  function formatLyricOffset(value) {
-    var number = clampLyricGlobalOffset(value)
-    return (number > 0 ? '+' : '') + number + ' ms'
-  }
 
-  function adjustLyricOffsetDraft(delta) {
-    setLyricOffsetDraft(clampLyricGlobalOffset(lyricOffsetDraft + delta))
-  }
 
-  function lyricOffsetDialog() {
-    if (!lyricOffsetOpen) return null
-    var applied = currentLyricGlobalOffset()
-    var draft = clampLyricGlobalOffset(lyricOffsetDraft)
-    return h(
-      KitModal,
-      {
-        key: 'lyric-offset',
-        title: t('settings.lyricOffsetTitle'),
-        small: true,
-        onClose: function () {
-          setLyricOffsetOpen(false)
-        },
-        footer: [
-          h(Button, {
-            key: 'cancel',
-            variant: 'ghost',
-            onClick: function () {
-              setLyricOffsetOpen(false)
-            },
-          }, t('page.cancel')),
-          h(Button, {
-            key: 'apply',
-            variant: 'primary',
-            disabled: draft === applied,
-            onClick: function () {
-              patchPrefs({ lyricGlobalOffsetMs: draft })
-              setLyricOffsetOpen(false)
-            },
-          }, t('settings.lyricOffsetApply')),
-        ],
-      },
-      h(
-        'div',
-        { className: 'mp-kit-body' },
-        h('p', { className: 'mp-set-desc' }, t('settings.lyricOffsetSubtitle')),
-        h('div', { className: 'mp-lyric-offset-value' }, formatLyricOffset(draft)),
-        h('p', { className: 'mp-set-desc mp-lyric-offset-hint' }, t(
-          draft === 0
-            ? 'settings.lyricOffsetNeutral'
-            : draft > 0
-              ? 'settings.lyricOffsetLater'
-              : 'settings.lyricOffsetEarlier',
-        )),
-        h(
-          'div',
-          { className: 'mp-lyric-offset-actions' },
-          [-50, -10, 10, 50].map(function (step) {
-            return h(Button, {
-              key: 'step-' + String(step),
-              variant: 'ghost',
-              onClick: function () {
-                adjustLyricOffsetDraft(step)
-              },
-            }, (step > 0 ? '+' : '') + String(step))
-          }),
-          h(Button, {
-            key: 'reset',
-            variant: 'ghost',
-            disabled: draft === 0,
-            onClick: function () {
-              setLyricOffsetDraft(0)
-            },
-          }, t('settings.lyricOffsetReset')),
-        ),
-      ),
-    )
-  }
 
   /** The lyric filter window: the two ready-made line presets plus free words. */
-  function lyricFilterDialog() {
-    if (!lyricFilterOpen) return null
-    return h(
-      KitModal,
-      {
-        key: 'lyric-filter',
-        title: t('settings.lyricFilter'),
-        small: true,
-        onClose: function () {
-          setLyricFilterOpen(false)
-        },
-        footer: [
-          h(Button, {
-            key: 'done',
-            variant: 'primary',
-            onClick: function () {
-              setLyricFilterOpen(false)
-            },
-          }, t('page.done')),
-        ],
-      },
-      h(
-        'div',
-        { className: 'mp-kit-body' },
-        h('p', { className: 'mp-set-desc' }, t('settings.lyricFilterDialogHint')),
-        h(
-          SetRow,
-          { key: 'filter-copyright', label: t('settings.lyricFilterCopyright'), desc: t('settings.lyricFilterCopyrightDesc') },
-          h(Switch, {
-            value: lyricFilterPresets().indexOf('copyright') >= 0,
-            onChange: function (value) {
-              toggleLyricFilterPreset('copyright', value)
-            },
-          }),
-        ),
-        h(
-          SetRow,
-          { key: 'filter-source', label: t('settings.lyricFilterSource') },
-          h(Switch, {
-            value: lyricFilterPresets().indexOf('lyricSource') >= 0,
-            onChange: function (value) {
-              toggleLyricFilterPreset('lyricSource', value)
-            },
-          }),
-        ),
-        h(
-          SetRow,
-          { key: 'filter-words', label: t('settings.lyricFilterWords'), desc: t('settings.lyricFilterWordsDesc') },
-          h(KitInput, {
-            value: String(prefs.lyricFilterWords || ''),
-            placeholder: t('settings.lyricFilterWordsPlaceholder'),
-            label: t('settings.lyricFilterWords'),
-            onChange: function (value) {
-              patchPrefs({ lyricFilterWords: value })
-            },
-          }),
-        ),
-      ),
-    )
-  }
+
+
+  // 「外观」页签在 settings/appearance-tab.js。
+  var appearanceTab = createAppearanceTab({
+    prefs: prefs,
+    patchPrefs: patchPrefs,
+    perfResult: perfResult,
+    perfSummary: perfSummary,
+    runPerfCheck: runPerfCheck,
+    settingsDisclosure: settingsDisclosure,
+  })
+  // 两个歌词对话框与三个偏移助手在 settings/lyric-dialogs.js。
+  var lyricDialogs = createLyricDialogs({
+    prefs: prefs,
+    patchPrefs: patchPrefs,
+    lyricOffsetOpen: lyricOffsetOpen,
+    setLyricOffsetOpen: setLyricOffsetOpen,
+    lyricOffsetDraft: lyricOffsetDraft,
+    setLyricOffsetDraft: setLyricOffsetDraft,
+    lyricFilterOpen: lyricFilterOpen,
+    setLyricFilterOpen: setLyricFilterOpen,
+    lyricFilterPresets: lyricFilterPresets,
+    toggleLyricFilterPreset: toggleLyricFilterPreset,
+  })
+  var lyricOffsetDialog = lyricDialogs.lyricOffsetDialog
+  var lyricFilterDialog = lyricDialogs.lyricFilterDialog
+  var currentLyricGlobalOffset = lyricDialogs.currentLyricGlobalOffset
+  var formatLyricOffset = lyricDialogs.formatLyricOffset
+  var adjustLyricOffsetDraft = lyricDialogs.adjustLyricOffsetDraft
 
   // 「在线平台」页签（含头像助手）在 settings/online-tab.js。
   var onlineModule = createOnlineTab({

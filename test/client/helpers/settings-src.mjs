@@ -13,6 +13,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 // 批次 5 从 tabs.js 拆出的四个页签：在线平台、媒体库、存储与缓存（三个独立文件）。
 const ORDER = [
   'lyric-controls.js', 'parts.js', 'hifi.js',
+  'appearance-tab.js', 'lyric-dialogs.js',
   'online-tab.js', 'library-tab.js', 'cache-tab.js',
   'tabs.js', 'shell.js', 'playback.js', 'about.js',
 ]

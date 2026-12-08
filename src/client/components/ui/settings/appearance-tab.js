@@ -1,0 +1,163 @@
+/**
+ * 设置页「外观」页签：主题、背景、圆角与性能检查。
+ *
+ * 从 settings/tabs.js 提出（批次 5）。它只读界面偏好并触发一次性能自检，
+ * 与其他页签没有共享状态；settingsDisclosure 由装配层传入（歌词页签也在用）。
+ */
+
+/**
+ * @param {{prefs: object, patchPrefs: Function, perfResult: object, perfSummary: string,
+ *   runPerfCheck: Function, settingsDisclosure: Function}} deps
+ */
+function createAppearanceTab(deps) {
+  var prefs = deps.prefs
+  var patchPrefs = deps.patchPrefs
+  var perfResult = deps.perfResult
+  var perfSummary = deps.perfSummary
+  var runPerfCheck = deps.runPerfCheck
+  var settingsDisclosure = deps.settingsDisclosure
+
+  function appearanceTab() {
+    var styleId = typeof mpStyleIdOf === 'function' ? mpStyleIdOf(prefs.lyricStyle) : prefs.lyricStyle
+    var bgId = typeof mpLookId === 'function' ? mpLookId(MP_BG_MODES, prefs.bgMode) : prefs.bgMode
+    var styleLabel = typeof mpStyleLabelOf === 'function' ? mpStyleLabelOf(prefs.lyricStyle) : ''
+    var bgLabel = typeof mpLookLabel === 'function' ? mpLookLabel(MP_BG_MODES, prefs.bgMode) : ''
+    var composerRows = [
+      h(
+        SetRow,
+        {
+          key: 'composer-list-button',
+          label: t('settings.composerListButton'),
+          desc: t('settings.composerListButtonDesc'),
+        },
+        h(Switch, {
+          value: prefs.composerListButton !== false,
+          onChange: function (value) {
+            patchPrefs({ composerListButton: value })
+          },
+        }),
+      ),
+    ]
+    var lookRows = [
+      settingsDisclosure('lyric-style', t('sheet.lyricStyle'), styleLabel,
+        h(LookChoiceGrid, {
+          kind: 'lyricStyle',
+          value: styleId,
+          onPick: function (next) { patchPrefs({ lyricStyle: next, lyricStyleChosen: true }) },
+        }),
+      ),
+      settingsDisclosure('bg-mode', t('sheet.background'), bgLabel,
+        h(LookChoiceGrid, {
+          kind: 'bgMode',
+          value: bgId,
+          onPick: function (next) { patchPrefs({ bgMode: next }) },
+        }),
+      ),
+      h(
+        SetRow,
+        { key: 'lyric-intensity', label: t('settings.lyricIntensity'), desc: t('settings.lyricIntensityDesc') },
+        h(KitSelect, {
+          value: ['calm', 'normal', 'chaotic'].indexOf(prefs.lyricIntensity) >= 0 ? prefs.lyricIntensity : 'normal',
+          label: t('settings.lyricIntensity'),
+          options: [
+            { value: 'calm', label: t('settings.lyricIntensityCalm') },
+            { value: 'normal', label: t('settings.lyricIntensityNormal') },
+            { value: 'chaotic', label: t('settings.lyricIntensityChaotic') },
+          ],
+          onChange: function (value) { patchPrefs({ lyricIntensity: String(value) }) },
+        }),
+      ),
+      h(
+        SetRow,
+        { key: 'theme-source', label: t('sheet.themeSource'), desc: t('settings.themeSourceDesc') },
+        h(KitSelect, {
+          value: MP_THEME_SOURCES.indexOf(prefs.themeSource) >= 0 ? prefs.themeSource : 'default',
+          label: t('sheet.themeSource'),
+          options: [
+            { value: 'default', label: t('sheet.sourceDefault') },
+            { value: 'cover', label: t('sheet.sourceAI') },
+            { value: 'custom', label: t('sheet.sourceCustom') },
+          ],
+          onChange: function (value) { patchPrefs({ themeSource: String(value) }) },
+        }),
+      ),
+      prefs.themeSource === 'custom'
+        ? h(
+            SetRow,
+            { key: 'theme-accent', label: t('settings.themeAccent'), desc: t('settings.themeAccentDesc') },
+            h(KitInput, {
+              value: typeof prefs.themeAccent === 'string' ? prefs.themeAccent : '',
+              placeholder: '#f2607a',
+              label: t('settings.themeAccent'),
+              onChange: function (value) { patchPrefs({ themeAccent: String(value).trim() }) },
+            }),
+          )
+        : null,
+    ]
+    var perfRows = [
+      h(
+        SetRow,
+        { key: 'visualizer-frame-rate', label: t('settings.visualizerFrameRate'), desc: t('settings.visualizerFrameRateDesc') },
+        h(KitSelect, {
+          value: String(prefs.visualizerFrameRate || 'off'),
+          label: t('settings.visualizerFrameRate'),
+          options: [
+            { value: 'off', label: t('settings.frameRateOff') },
+            { value: '60', label: '60 fps' },
+            { value: '90', label: '90 fps' },
+            { value: '120', label: '120 fps' },
+          ],
+          onChange: function (value) {
+            var next = value === 'off' ? 'off' : Number(value)
+            patchPrefs({ visualizerFrameRate: next })
+            mpSetGlobalFrameRate(next)
+          },
+        }),
+      ),
+      h(
+        SetRow,
+        { key: 'lyric-render-scale', label: t('settings.lyricRenderScale'), desc: t('settings.lyricRenderScaleDesc') },
+        h(KitSelect, {
+          value: String(mpNormalizeLyricRenderScale(prefs.lyricRenderScale)),
+          label: t('settings.lyricRenderScale'),
+          options: [
+            { value: '0.5', label: '0.5×' },
+            { value: '0.75', label: '0.75×' },
+            { value: '1', label: '1×' },
+            { value: '1.5', label: '1.5×' },
+            { value: '2', label: '2×' },
+          ],
+          onChange: function (value) { patchPrefs({ lyricRenderScale: Number(value) }) },
+        }),
+      ),
+      h(
+        SetRow,
+        { key: 'lyric-antialias', label: t('settings.lyricAntialias'), desc: t('settings.lyricAntialiasDesc') },
+        h(KitSelect, {
+          value: mpNormalizeLyricAntialias(prefs.lyricAntialias),
+          label: t('settings.lyricAntialias'),
+          options: [
+            { value: 'auto', label: t('settings.antialiasAuto') },
+            { value: 'on', label: t('settings.antialiasOn') },
+            { value: 'off', label: t('settings.antialiasOff') },
+          ],
+          onChange: function (value) { patchPrefs({ lyricAntialias: String(value) }) },
+        }),
+      ),
+      h(
+        SetRow,
+        { key: 'perf-check', label: t('settings.perfCheck'), desc: t('settings.perfCheckDesc') },
+        h(Button, { variant: 'outline', size: 'sm', disabled: perfResult && perfResult.running === true, onClick: runPerfCheck }, t('settings.perfCheckRun')),
+      ),
+      perfResult ? h('div', { key: 'perf-check-result', className: 'mp-set-hint-line' }, perfSummary(perfResult)) : null,
+    ]
+    return [
+      settingsPageHead('v2.appearance', t('settings.appearanceMeta')),
+      settingsGroup('composer', 'settings.groupComposer', composerRows, t('settings.composerGroupHint')),
+      settingsGroup('performance', 'settings.performance', perfRows),
+      settingsGroup('look', 'settings.groupPlayerLook', lookRows, t('settings.appearancePlayerHint')),
+    ]
+  }
+
+  return appearanceTab
+}

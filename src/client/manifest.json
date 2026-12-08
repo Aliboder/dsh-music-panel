@@ -207,6 +207,8 @@
     "src/client/components/ui/settings/lyric-controls.js",
     "src/client/components/ui/settings/playback.js",
     "src/client/components/ui/settings/about.js",
+    "src/client/components/ui/settings/appearance-tab.js",
+    "src/client/components/ui/settings/lyric-dialogs.js",
     "src/client/components/ui/settings/online-tab.js",
     "src/client/components/ui/settings/library-tab.js",
     "src/client/components/ui/settings/cache-tab.js",
