@@ -1,0 +1,214 @@
+/**
+ * 播放器可执行沙箱：把 client.js 装进最小浏览器桩，真实调用播放器公开 API。
+ *
+ * 为什么需要它：现有播放器用例把片段源码当**字符串**做正则断言，从不执行逻辑。
+ * 于是「pendingResumeSeconds 留在别的闭包」这类只在运行到某一行才炸的错误，
+ * 测试全绿也发现不了（见《代码结构整改方案（第二轮）》批次 0）。
+ *
+ * 这里跑的是真代码：factory → createPlayer() → setQueue / playList / load，
+ * 断言状态推进、音频元素拿到 src、且没有 error 事件冒出来。
+ */
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+// ── 最小浏览器桩 ────────────────────────────────────────────────────────
+const audioElements = []
+class FakeAudio {
+  constructor() {
+    this.src = ''
+    this.currentSrc = ''
+    this.paused = true
+    this.currentTime = 0
+    this.duration = 120
+    this.volume = 1
+    this.muted = false
+    this.preload = ''
+    this.crossOrigin = null
+    this.error = null
+    this.listeners = Object.create(null)
+    // 引擎会把 deck 当成普通元素用（属性、样式、挂载），桩要一并给足。
+    this.dataset = {}
+    this.style = {}
+    this.attributes = Object.create(null)
+    this.children = []
+    audioElements.push(this)
+  }
+  addEventListener(type, fn) {
+    ;(this.listeners[type] || (this.listeners[type] = [])).push(fn)
+  }
+  removeEventListener(type, fn) {
+    const list = this.listeners[type] || []
+    const at = list.indexOf(fn)
+    if (at >= 0) list.splice(at, 1)
+  }
+  play() { this.paused = false; return Promise.resolve() }
+  pause() { this.paused = true }
+  load() {}
+  setAttribute(name, value) { this.attributes[name] = String(value) }
+  getAttribute(name) { return this.attributes[name] === undefined ? null : this.attributes[name] }
+  removeAttribute(name) { delete this.attributes[name] }
+  appendChild(child) { this.children.push(child); return child }
+  removeChild(child) { this.children = this.children.filter((item) => item !== child); return child }
+  remove() {}
+  setPointerCapture() {}
+  releasePointerCapture() {}
+  getBoundingClientRect() { return { left: 0, top: 0, width: 320, height: 48 } }
+  /** Fire one of the media events the engine subscribes to. */
+  dispatch(type) {
+    for (const fn of this.listeners[type] || []) fn({ type, target: this })
+  }
+}
+
+const fakeBlob = {
+  size: 4096,
+  type: 'audio/mpeg',
+  arrayBuffer: async () => new ArrayBuffer(64),
+}
+
+globalThis.Audio = FakeAudio
+globalThis.window = {
+  __ModuleLoader__: {
+    load(definition) {
+      globalThis.__dshMusicDef = definition
+    },
+  },
+  localStorage: {
+    store: new Map(),
+    getItem(key) { return this.store.has(key) ? this.store.get(key) : null },
+    setItem(key, value) { this.store.set(key, String(value)) },
+    removeItem(key) { this.store.delete(key) },
+  },
+  addEventListener() {},
+  removeEventListener() {},
+  dispatchEvent() {},
+  setTimeout: (fn, ms) => setTimeout(fn, 0),
+  clearTimeout: (id) => clearTimeout(id),
+  setInterval: () => 0,
+  clearInterval: () => {},
+  requestAnimationFrame: () => 0,
+  cancelAnimationFrame: () => {},
+  matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+  devicePixelRatio: 1,
+}
+globalThis.document = {
+  head: { appendChild() {} },
+  body: { appendChild() {}, removeChild() {} },
+  createElement(tag) {
+    // 引擎自己会造第二个 deck（audio），它同样要被事件桩覆盖。
+    if (String(tag).toLowerCase() === 'audio') return new FakeAudio()
+    return { dataset: {}, style: {}, textContent: '', remove() {}, setAttribute() {}, appendChild() {} }
+  },
+  documentElement: { getAttribute: () => 'zh-CN', setAttribute() {} },
+  visibilityState: 'visible',
+  addEventListener() {},
+  removeEventListener() {},
+}
+const fetchedUrls = []
+globalThis.fetch = async (url) => {
+  fetchedUrls.push(String(url))
+  return {
+  ok: true,
+  status: 200,
+  headers: { get: () => null },
+  blob: async () => fakeBlob,
+  json: async () => ({}),
+  }
+}
+const createdUrls = []
+globalThis.URL.createObjectURL = (value) => {
+  const url = 'blob:sandbox-' + createdUrls.length
+  createdUrls.push(url)
+  return url
+}
+globalThis.URL.revokeObjectURL = () => {}
+
+const React = {
+  createElement: (type, props, ...children) => ({ type, props, children }),
+  useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],
+  useEffect() {},
+  useRef: (initial) => ({ current: initial }),
+  useMemo: (factory) => factory(),
+  useCallback: (factory) => factory,
+  Component: class Component {
+    constructor(props) { this.props = props; this.state = {} }
+    setState() {}
+  },
+}
+
+await import('../../client.js')
+
+const definition = globalThis.__dshMusicDef
+assert.ok(definition, 'client.js must register through window.__ModuleLoader__')
+const plugin = definition.factory(() => React)
+const player = plugin.__internals && plugin.__internals.player
+assert.ok(player, 'the engine must be reachable for tests via __internals.player')
+
+const settle = async (rounds = 12) => {
+  for (let at = 0; at < rounds; at += 1) await new Promise((resolve) => setImmediate(resolve))
+}
+
+const track = (name) => ({
+  path: '/music/' + name + '.mp3',
+  title: name,
+  artist: '沙箱',
+  album: 'sandbox',
+  durationSec: 120,
+})
+
+test('引擎构造出来的状态是完整的', () => {
+  const state = player.getSnapshot()
+  assert.deepEqual(state.queue, [])
+  assert.equal(state.index, -1)
+  assert.equal(state.playing, false)
+  assert.ok(state.volume > 0 && state.volume <= 1, 'volume starts inside [0,1]')
+  assert.equal(typeof state.playMode, 'string')
+})
+
+test('setQueue 同时维护播放顺序与原始顺序', () => {
+  const list = [track('a'), track('b'), track('c')]
+  player.setQueue(list)
+  const state = player.getSnapshot()
+  assert.equal(state.queue.length, 3)
+  assert.equal(state.baseQueue.length, 3)
+  assert.equal(state.queue[0].title, 'a')
+})
+
+test('随机模式把当前歌钉在第一位，切回顺序播放能还原', () => {
+  player.setQueue([track('a'), track('b'), track('c'), track('d')])
+  player.setPlayMode('random')
+  const shuffled = player.getSnapshot()
+  assert.equal(shuffled.playMode, 'random')
+  assert.equal(shuffled.queue.length, 4)
+  assert.deepEqual(
+    shuffled.queue.map((item) => item.title).sort(),
+    ['a', 'b', 'c', 'd'],
+    'random mode must keep the same set of tracks',
+  )
+  player.setPlayMode('sequence')
+  assert.deepEqual(player.getSnapshot().queue.map((item) => item.title), ['a', 'b', 'c', 'd'])
+})
+
+test('本地曲目能走完一次真实装载（这是上一轮回归会炸的地方）', async () => {
+  const errors = []
+  const off = player.subscribeError((message) => errors.push(String(message || '')))
+  // 真正的界面会先把音频元素交给引擎（attachAudio），装载才有落点。
+  const element = new FakeAudio()
+  player.attachAudio(element)
+  player.setQueue([track('first'), track('second')])
+  player.playList([track('first'), track('second')], 0)
+  await settle()
+  off()
+  assert.deepEqual(errors, [], '装载本地曲目不应产生任何 error 事件')
+  assert.equal(player.getSnapshot().index, 0, 'the first track becomes current')
+  assert.ok(player.getActiveAudio(), 'an audio element must be attached by now')
+  // 装载真的走到了「向 Host 要字节」这一步——上一轮的自由变量就炸在这之后的那段链上。
+  const asked = fetchedUrls.some((url) => url.includes('stream?path=') && url.includes('first.mp3'))
+  assert.ok(asked, 'load must ask the Host for the track: ' + JSON.stringify(fetchedUrls))
+})
+
+test('退到焦点丢失时 pause 不会抛错，且状态回到未播放', () => {
+  player.pause()
+  assert.equal(player.getSnapshot().playing, false)
+})
+
+console.log('player-sandbox.test.mjs ok')
