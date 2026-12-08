@@ -135,6 +135,7 @@
     "src/client/services/player/core.js",
     "src/client/services/player/engine/control-drainer.js",
     "src/client/services/player/engine/duration.js",
+    "src/client/services/player/engine/track-blob.js",
     "src/client/services/player/rules/online-fallback.js",
     "src/client/services/player/host/audio-focus.js",
     "src/client/components/library/library.js",

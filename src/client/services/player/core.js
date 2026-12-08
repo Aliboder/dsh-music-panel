@@ -1801,53 +1801,16 @@ var mseFallbackToken = -1
   }
 
   /** Fetch one track the same way `load()` does, without touching the decks. */
-  function fetchTrackBlob(item, signal, onHeaders) {
-    var options = signal === undefined || signal === null ? {} : { signal: signal }
-    var report = function (response) {
-      if (typeof onHeaders === 'function' && response && response.headers) onHeaders(response.headers)
-    }
-    var resolvedOnlineUrl = onlineUrlFor(item)
-    if (resolvedOnlineUrl !== '') {
-      return fetch(resolvedOnlineUrl, options).then(function (response) {
-        report(response)
-        if (!response.ok) throw new Error('HTTP ' + response.status)
-        return response.blob()
-      })
-    }
-    return fetch(streamUrl(item.path), options).then(function (response) {
-      report(response)
-      if (response.ok) return response.blob()
-      return response
-        .json()
-        .catch(function () {
-          return null
-        })
-        .then(function (body) {
-          var reason = body && body.error && typeof body.error.message === 'string' ? body.error.message : ''
-          throw new Error(reason || 'HTTP ' + response.status)
-        })
-    })
-  }
-
-  function decodeBlob(blob) {
-    var decoder = loudnessContext()
-    if (decoder === null) return Promise.reject(new Error('no audio decoder'))
-    return blob.arrayBuffer().then(function (bytes) {
-      return decoder.decodeAudioData(bytes)
-    })
-  }
-
-  /**
-   * Decode once and return what the transition needs: the level envelope. The gain is
-   * not measured here — the song's 音频增益 mode owns it (Folia's applyReplayGain), and
-   * the incoming deck is written with the mode's decision instead.
-   */
-  function analyzeTransitionBlob(blob) {
-    return decodeBlob(blob).then(function (buffer) {
-      return { envelope: analyzeTransitionBuffer(buffer) }
-    })
-  }
-
+  // 取字节 / 解码 / 量包络在 engine/track-blob.js（批次 3）。
+  var trackBlob = createTrackBlobReader({
+    onlineUrlFor: onlineUrlFor,
+    streamUrl: streamUrl,
+    loudnessContext: loudnessContext,
+    analyzeTransitionBuffer: analyzeTransitionBuffer,
+  })
+  var fetchTrackBlob = trackBlob.fetchTrackBlob
+  var decodeBlob = trackBlob.decodeBlob
+  var analyzeTransitionBlob = trackBlob.analyzeTransitionBlob
   /** Phase one: measure both sides while there is still time to fetch B. */
   function prepareCrossfade(nextAt) {
     var item = state.queue[nextAt]
