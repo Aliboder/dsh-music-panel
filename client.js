@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "062260de9c0f"
+    var CLIENT_BUILD = "787c75ca0a45"
 
     // ── src/client/app/runtime.js
     /**
@@ -51788,9 +51788,9 @@ window.__ModuleLoader__.load({
       })
     }
 
-    // ── src/client/panel-v3/pages/online.js
+    // ── src/client/panel-v3/pages/online-discover.js
     /**
-     * 在线首页与集合页：发现、每日推荐、云盘、在线歌曲/专辑/歌手与订阅按钮。
+     * 在线发现页与电台卡片。
      */
 
     var P3_ONLINE_SONG_PAGE = 100
@@ -52053,6 +52053,12 @@ window.__ModuleLoader__.load({
     }
 
     /** 每日推荐页：卡片里点开，歌曲列表来自打开时带过来的那份 FM/日推数据。 */
+
+    // ── src/client/panel-v3/pages/online-daily.js
+    /**
+     * 每日推荐页。
+     */
+
     function P3DailyPage(props) {
       var source = props.route.source
       var caps = p3SourceCaps(source)
@@ -52168,6 +52174,11 @@ window.__ModuleLoader__.load({
       })
     }
 
+    // ── src/client/panel-v3/pages/online-cloud.js
+    /**
+     * 云盘页。
+     */
+
     function P3CloudPage(props) {
       var source = props.route.source
       var [state, setState] = useState({ phase: 'loading', items: [], page: 1, loadingMore: false, error: '' })
@@ -52232,6 +52243,11 @@ window.__ModuleLoader__.load({
         resetKey: 'online-cloud:' + source + ':' + reload,
       })
     }
+
+    // ── src/client/panel-v3/pages/online-lists.js
+    /**
+     * 在线歌曲/专辑/歌手列表与订阅按钮。
+     */
 
     function P3OnlineSongsPage(props) {
       var [state, setState] = useState({ phase: 'loading', items: [], total: 0, loadingMore: false, error: '' })
@@ -52390,6 +52406,11 @@ window.__ModuleLoader__.load({
       return h(Button, { variant: 'ghost', icon: 'star', disabled: busy, onClick: toggle },
         subscribed ? t('p3.subscribed') : t('p3.subscribe'))
     }
+
+    // ── src/client/panel-v3/pages/online.js
+    /**
+     * 在线页面入口：实现拆在 online-{discover,daily,cloud,lists}.js。
+     */
 
     // ── src/client/panel-v3/pages/online-detail.js
     /**
