@@ -114,7 +114,7 @@ node scripts/build-client.mjs
 node scripts/build-client.mjs --check
 ```
 
-Host 在 index.js + src/host/**；客户端由 src/client/** 分片构建成单文件 client.js；folia/src/** 是 Folia 上游源码镜像，src/folia-adapters/** 是插件适配，src/folia-build/** 是构建入口与 bundle。
+Host 在 index.js + src/host/**；客户端由 src/client/** 分片构建成入口 `client.js` 与按需 chunk `client.<name>.js`（视觉包不进入口）；folia/src/** 是 Folia 上游源码镜像，src/folia-adapters/** 是插件适配，src/folia-build/** 是构建入口与 bundle。
 
 更多： [主题与组件规范](A_other/docs/主题与组件开发规范.md) · [Folia 移植规范](A_other/docs/上游移植规范.md) · [移植差距清单](A_other/docs/上游移植差距清单.md) · [移植完成情况](A_other/docs/上游移植完成情况.md) · [踩坑记录](A_other/docs/踩坑记录.md) · [发布流程](A_other/docs/发布手册.md)
 

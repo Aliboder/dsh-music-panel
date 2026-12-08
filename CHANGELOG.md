@@ -4,6 +4,7 @@
 
 ### 修复内容
 
+- 修复启用插件后 DSH 渲染进程 OOM 崩溃（issue #39）：`client.js` 原来 17.9MB，每次启动都要解析并执行其中 12.6MB 的 Folia 视觉包，而用户往往从不打开歌词舞台。现在按 DSH 原生的包内 chunk 机制把 styles / backgrounds / pendolo 移到 `client.visual.js`，入口降到 3.3MB，视觉包在第一次渲染歌词舞台或背景时才加载；同时去掉入口里不可达的 three/pixi vendor bundle 与启动预取 `immediately`。
 - 修复切歌时 Windows SMTC 控制栏消失：照搬 Folia 的 `publishMediaSessionTrack` 顺序，只有音频时间轴可用时先 `setPositionState` 再替换 metadata；切歌过渡不再清空当前卡片，并在 `loadedmetadata` / `durationchange` / `playing` 后重新发布，避免 Chromium 因 0 时长或旧 source 的迟到清空把系统媒体会话摘掉。
 - 修复在线歌曲在 Windows SMTC / 系统媒体弹窗不显示封面：Media Session 原来只在 `item.hasCover` 为真时提供 artwork，而在线歌曲刻意是 `hasCover:false`；现在统一走 `trackCoverSrc()`，并在起播后把代理封面抓成 blob、缩到最长边 512、转成 JPEG data URL 再交给 SMTC（Electron 44 的 SMTC 取不到代理 URL，data URL 可以），同时缓存并只在切歌时重建 metadata。
 - 修复在线歌单偶发永久停在灰色骨架：详情页的加载 effect 可能早于路由 provider 同步，用旧平台请求后又被成功/失败守卫静默丢弃；现在请求前采纳路由 provider，provider 变化会重新打开，loading 状态也保留页头。

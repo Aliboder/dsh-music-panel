@@ -32,8 +32,8 @@
 ```bash
 npm test                                  # 全量 Node 测试
 npm run check                             # 语法 + i18n key + client 同步 + 各 bundle 是否最新
-node scripts/build-client.mjs             # 改 src/client/** 后重建 client.js
-node scripts/build-client.mjs --check     # 只检查 client.js 是否最新
+node scripts/build-client.mjs             # 改 src/client/** 后重建 client.js 与按需 chunk
+node scripts/build-client.mjs --check     # 只检查 client.js / client.*.js 是否最新
 node scripts/check-folia-mirror.mjs        # 校验 folia/ 镜像：路径 1:1、内容逐字节（适配清单除外）
 node scripts/check-folia-mirror.mjs --list-missing   # 另列出还没镜像的上游文件
 node scripts/check-folia-mirror.mjs --update         # 把有意的适配登记/更新进 mirror.manifest.json
@@ -61,7 +61,8 @@ node scripts/build-vendor-pixi.mjs        # 仅升级 pixi 时
 ```text
 index.js                     Host 入口：Cordis 插件（name="music"），只做装配与接线
 cordis.patch.yml             DSH bundle patch：注册 music 服务与默认 config
-client.js                    Client 构建产物（src/client + folia/ 片段拼接而成）
+client.js                    Client 入口产物（src/client 片段拼接，启动执行）
+client.<name>.js             按需 chunk（src/client/chunks.json；DSH require.async 加载）
 src/host/                    Host：Node 侧，随包发布（见 package.json files）
   http/                      /music/* 路由（routes/、routes.js）+ URL 安全检查
   providers/                 在线源适配：sources（注册表 + 网易云/QQ/酷狗/波点/汽水/本地）、login、vendor
@@ -72,6 +73,7 @@ src/host/                    Host：Node 侧，随包发布（见 package.json f
   stores/                    持久化：settings / stats / favorites / playlists / accounts / media-cache
   assets/                    icu-folia 词典、歌词样式缩略图
 src/client/                  Client：浏览器侧片段，按 manifest.json 顺序拼成 client.js
+  chunks.json                哪些片段移到 client.<name>.js（视觉包不进启动路径）
   app/                       插件注册（plugin.js）、宿主 UI 挂载（host-ui.js）、runtime
   panel-v3/                  面板外壳：p3-shell / p3-nav / p3-pages / p3-dialogs / p3-overlay
   components/                library / online / ui / common / visualizer
@@ -102,7 +104,7 @@ A_other/                     非插件资料：design / docs / releases / shared
 
 - **Host**：承担重活与全部外部访问——扫库与标签、歌词抓取与匹配、在线源与登录、媒体缓存写入、`/music/*` HTTP。浏览器侧不直连外部平台，凭据和缓存都落在 Host 的数据目录。
 - **Client**：只消费 Host 的 HTTP 接口，负责面板、播放器、队列与歌词舞台；片段顺序由 `src/client/manifest.json` 定死。
-- **构建产物**（都提交进仓，改源码后由对应脚本重建）：`client.js`、`src/client/audio/engine.bundle.js`、`src/client/render/lyrics/lyrics.bundle.js`、`src/client/services/automix/profile.bundle.js`、`src/folia-build/*.bundle.js`、`src/client/vendor/*.bundle.js`、`src/host/vendor/kugou-folia/source.bundle.mjs`（`node scripts/build-kugou-folia.mjs`）、`src/host/vendor/{bodian,qishui,qq,netease}-folia/source.bundle.mjs` 与 `src/host/vendor/lyrics-folia/match.bundle.mjs`（`node scripts/build-folia-source.mjs <平台|lyrics>`，`--check` 已并入 `npm run check`）。
+- **构建产物**（都提交进仓，改源码后由对应脚本重建）：`client.js`、`client.<name>.js`（`src/client/chunks.json`，`scripts/build-client.mjs` 一起生成）、`src/client/audio/engine.bundle.js`、`src/client/render/lyrics/lyrics.bundle.js`、`src/client/services/automix/profile.bundle.js`、`src/folia-build/*.bundle.js`、`src/client/vendor/*.bundle.js`、`src/host/vendor/kugou-folia/source.bundle.mjs`（`node scripts/build-kugou-folia.mjs`）、`src/host/vendor/{bodian,qishui,qq,netease}-folia/source.bundle.mjs` 与 `src/host/vendor/lyrics-folia/match.bundle.mjs`（`node scripts/build-folia-source.mjs <平台|lyrics>`，`--check` 已并入 `npm run check`）。
 
 > 构建产物、播放/Folia、歌词、安装与数据相关的具体陷阱，全部记在
 > [踩坑记录](A_other/docs/踩坑记录.md)；改这些区域前先查对应条目，不要在这里重复维护。
@@ -115,6 +117,7 @@ A_other/                     非插件资料：design / docs / releases / shared
 - [踩坑记录](A_other/docs/踩坑记录.md)
 - [在线平台对齐清单](A_other/docs/在线平台对齐清单.md)
 - [Folia 移植规范](A_other/docs/Folia移植规范.md)（镜像目录、适配层、校验、移植流程）
+- [客户端分包方案](A_other/docs/客户端分包方案.md)（启动预算、chunk 契约、懒加载边界）
 - [目录结构图](A_other/docs/目录结构图.html)
 - [发布流程](A_other/docs/发布手册.md)
 - [CHANGELOG](CHANGELOG.md)
