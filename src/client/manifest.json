@@ -123,6 +123,8 @@
     "src/client/services/player/session.js",
     "src/client/services/player/leader.js",
     "src/client/services/player/engine/queue-ops.js",
+    "src/client/services/player/engine/gain-policy.js",
+    "src/client/services/player/engine/gain-records.js",
     "src/client/services/player/engine/online-failure.js",
     "src/client/services/player/core.js",
     "src/client/services/player/control-drainer.js",

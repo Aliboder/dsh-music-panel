@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "047150933a2b"
+    var CLIENT_BUILD = "36bad1af1db6"
 
     // ── src/client/app/runtime.js
     /**
@@ -30397,6 +30397,129 @@ window.__ModuleLoader__.load({
       return { move: move, reorder: reorder, indexAfterMove: indexAfterMove, indexAfterReorder: indexAfterReorder }
     })()
 
+    // ── src/client/services/player/engine/gain-policy.js
+    /**
+     * ReplayGain 的纯策略：模式归一化、来源分类、Host 端点、把响应读成四个数字。
+     *
+     * 从 player/core.js 提出（批次 2）。这些判断只依赖入参，不碰播放状态，
+     * 因此可以单测；真正「写 deck 增益」的部分仍留在 core 的闭包里。
+     */
+    var PlayerGainPolicy = (function () {
+      var MODES = ['auto', 'off', 'track', 'album']
+
+      /** 未知值一律当 auto（Folia 的默认）。 */
+      function normalizeMode(mode) {
+        return mode === 'off' || mode === 'track' || mode === 'album' ? mode : 'auto'
+      }
+
+      /**
+       * Folia's getPlaybackSourceRef kinds: a local file, a library server, or a streaming platform.
+       * 来源分类决定增益从哪读（本地标签 / OpenSubsonic / 平台自报）。
+       */
+      function sourceKind(item) {
+        if (item === null || item === undefined) return 'local'
+        var provider = String(item.onlineProvider || '')
+        if (provider === '') return 'local'
+        return provider === 'navidrome' ? 'navidrome' : 'online'
+      }
+
+      /**
+       * The Host route that holds this song's figures; null when the item cannot have any.
+       *
+       * 在线曲目走平台缓存（Host 把播放地址里的增益记在缓存旁）；本地曲目读标签。
+       */
+      function endpointOf(item, apiPrefix) {
+        if (item === null || item === undefined) return null
+        if (typeof item.onlineProvider === 'string' && item.onlineProvider !== '') {
+          if (typeof item.onlineId !== 'string' || item.onlineId === '') return null
+          return apiPrefix + 'online/replaygain?provider=' + encodeURIComponent(item.onlineProvider)
+            + '&id=' + encodeURIComponent(item.onlineId)
+        }
+        if (typeof item.path !== 'string' || item.path === '') return null
+        return apiPrefix + 'replaygain?path=' + encodeURIComponent(item.path)
+      }
+
+      /** Read the Host's answer into the four figures, dropping anything unusable. */
+      function infoOf(body) {
+        var info = {}
+        if (!body || typeof body !== 'object') return null
+        if (typeof body.trackGain === 'number' && isFinite(body.trackGain)) info.trackGain = body.trackGain
+        if (typeof body.trackPeak === 'number' && isFinite(body.trackPeak)) info.trackPeak = body.trackPeak
+        if (typeof body.albumGain === 'number' && isFinite(body.albumGain)) info.albumGain = body.albumGain
+        if (typeof body.albumPeak === 'number' && isFinite(body.albumPeak)) info.albumPeak = body.albumPeak
+        return Object.keys(info).length > 0 ? info : null
+      }
+
+      /** 一条记录是否够算出增益（至少要有单曲或专辑增益之一）。 */
+      function hasFigures(info) {
+        return info !== null
+          && info !== undefined
+          && (typeof info.trackGain === 'number' || typeof info.albumGain === 'number')
+      }
+
+      /** 单曲 / 专辑模式下的实际增益；没有数据就是 0（不做任何补偿）。 */
+      function dbFor(info, mode) {
+        if (!hasFigures(info)) return 0
+        return calculateReplayGain(info, mode).effectiveGainDb
+      }
+
+      return {
+        MODES: MODES,
+        normalizeMode: normalizeMode,
+        sourceKind: sourceKind,
+        endpointOf: endpointOf,
+        infoOf: infoOf,
+        hasFigures: hasFigures,
+        dbFor: dbFor,
+      }
+    })()
+
+    // ── src/client/services/player/engine/gain-records.js
+    /**
+     * 每首歌的 ReplayGain 记录：按 path 存、有上限、后到的数据只补不覆盖。
+     *
+     * 从 player/core.js 提出（批次 2）。原来的 `gainRecords` 是个裸对象，读写散在
+     * 三个函数里；集中成一个 store 之后，「补字段不覆盖已知值」和「淘汰最老的」
+     * 这两条规则只有一处实现。
+     *
+     * @param {{limit: number, onChange?: (path: string, record: object) => void}} options
+     */
+    function createGainRecords(options) {
+      var limit = Number(options && options.limit) > 0 ? Number(options.limit) : 200
+      var onChange = options && typeof options.onChange === 'function' ? options.onChange : null
+      var records = {}
+
+      function get(item) {
+        if (item === null || item === undefined || typeof item.path !== 'string' || item.path === '') return null
+        var record = records[item.path]
+        return record === undefined ? null : record
+      }
+
+      /**
+       * Keep a song's figures where Folia keeps them — on the song. A source that states only some
+       * fields adds those; nothing ever overwrites a known figure with "no figure".
+       *
+       * @returns {object|null} 合并后的记录（没有可用的增益时为 null）
+       */
+      function remember(item, info) {
+        if (item === null || item === undefined || typeof item.path !== 'string' || item.path === '') return null
+        if (!info || typeof info !== 'object') return null
+        var next = Object.assign({}, records[item.path] || {}, info)
+        if (typeof next.trackGain !== 'number' && typeof next.albumGain !== 'number') return null
+        records[item.path] = next
+        var keys = Object.keys(records)
+        if (keys.length > limit) delete records[keys[0]]
+        if (onChange !== null) onChange(item.path, next)
+        return next
+      }
+
+      function clear() {
+        records = {}
+      }
+
+      return { get: get, remember: remember, clear: clear }
+    }
+
     // ── src/client/services/player/engine/online-failure.js
     /**
      * 在线播放失败策略（纯表 + 纯决策）。
@@ -30567,8 +30690,16 @@ window.__ModuleLoader__.load({
        * platform's own gain (from the stream's headers) all land here, and the panel, the tag
        * modes and the balance read the one record.
        */
-      var gainRecords = {}
+      // 记录本身在 player/engine/gain-records.js：「补字段不覆盖已知值」与「超限淘汰」只在那里实现。
       var GAIN_RECORD_LIMIT = 200
+      var gainRecords = createGainRecords({
+        limit: GAIN_RECORD_LIMIT,
+        // The panel reads the current song's record, so a late figure can show without a re-apply.
+        onChange: function (path, record) {
+          var item = currentItem()
+          if (item !== null && item.path === path) patch({ gainTags: record })
+        },
+      })
       var replayGainToken = 0
       /** The mode the engine last applied, to notice a change from any UI (Folia's store select). */
       var gainModeSeen = ''
@@ -31891,7 +32022,7 @@ window.__ModuleLoader__.load({
       }
 
       function normalizeGainMode(mode) {
-        return mode === 'off' || mode === 'track' || mode === 'album' ? mode : 'auto'
+        return PlayerGainPolicy.normalizeMode(mode)
       }
 
       function replayGainModeOf() {
@@ -31912,17 +32043,10 @@ window.__ModuleLoader__.load({
       }
 
       function replayGainEndpoint(item) {
-        if (item === null || item === undefined) return null
-        if (typeof item.onlineProvider === 'string' && item.onlineProvider !== '') {
-          // Folia reads Navidrome's gain from OpenSubsonic; a streaming platform's own gain is
-          // what its play URL stated, which the Host keeps with the cached audio — the live copy
-          // arrives with the stream's headers and wins over this answer.
-          if (typeof item.onlineId !== 'string' || item.onlineId === '') return null
-          return API + 'online/replaygain?provider=' + encodeURIComponent(item.onlineProvider)
-            + '&id=' + encodeURIComponent(item.onlineId)
-        }
-        if (typeof item.path !== 'string' || item.path === '') return null
-        return API + 'replaygain?path=' + encodeURIComponent(item.path)
+        // Folia reads Navidrome's gain from OpenSubsonic; a streaming platform's own gain is
+        // what its play URL stated, which the Host keeps with the cached audio — the live copy
+        // arrives with the stream's headers and wins over this answer.
+        return PlayerGainPolicy.endpointOf(item, API)
       }
 
       function balancing() {
@@ -31931,17 +32055,12 @@ window.__ModuleLoader__.load({
 
       /** Folia's getPlaybackSourceRef kinds: a local file, a library server, or a streaming platform. */
       function playbackSourceKind(item) {
-        if (item === null || item === undefined) return 'local'
-        var provider = String(item.onlineProvider || '')
-        if (provider === '') return 'local'
-        return provider === 'navidrome' ? 'navidrome' : 'online'
+        return PlayerGainPolicy.sourceKind(item)
       }
 
       /** The song's own figures, from wherever they were learned (tag, library server, platform). */
       function gainRecordFor(item) {
-        if (item === null || item === undefined || typeof item.path !== 'string' || item.path === '') return null
-        var record = gainRecords[item.path]
-        return record === undefined ? null : record
+        return gainRecords.get(item)
       }
 
       /**
@@ -31949,26 +32068,13 @@ window.__ModuleLoader__.load({
        * fields adds those; nothing ever overwrites a known figure with "no figure".
        */
       function rememberGainRecord(item, info) {
-        if (item === null || item === undefined || typeof item.path !== 'string' || item.path === '') return
-        if (!info || typeof info !== 'object') return
-        var next = Object.assign({}, gainRecords[item.path] || {}, info)
-        if (typeof next.trackGain !== 'number' && typeof next.albumGain !== 'number') return
-        gainRecords[item.path] = next
-        var keys = Object.keys(gainRecords)
-        if (keys.length > GAIN_RECORD_LIMIT) delete gainRecords[keys[0]]
-        // The panel reads the current song's record, so a late figure can show without a re-apply.
-        if (currentItem() !== null && currentItem().path === item.path) patch({ gainTags: next })
+        // 面板同步由 store 的 onChange 负责（见文件头的 gainRecords 构造）。
+        gainRecords.remember(item, info)
       }
 
       /** Read the Host's ReplayGain answer into the four figures, dropping anything unusable. */
       function replayGainInfoOf(body) {
-        var info = {}
-        if (!body || typeof body !== 'object') return null
-        if (typeof body.trackGain === 'number' && isFinite(body.trackGain)) info.trackGain = body.trackGain
-        if (typeof body.trackPeak === 'number' && isFinite(body.trackPeak)) info.trackPeak = body.trackPeak
-        if (typeof body.albumGain === 'number' && isFinite(body.albumGain)) info.albumGain = body.albumGain
-        if (typeof body.albumPeak === 'number' && isFinite(body.albumPeak)) info.albumPeak = body.albumPeak
-        return Object.keys(info).length > 0 ? info : null
+        return PlayerGainPolicy.infoOf(body)
       }
 
       /**
@@ -31992,10 +32098,9 @@ window.__ModuleLoader__.load({
           return
         }
         var info = gainRecordFor(currentItem())
-        var available = info !== null && (typeof info.trackGain === 'number' || typeof info.albumGain === 'number')
+        var available = PlayerGainPolicy.hasFigures(info)
         appliedGainAvailable = available
-        var calculation = calculateReplayGain(info, mode)
-        writeDeckGain(available ? calculation.effectiveGainDb : 0, ramp)
+        writeDeckGain(PlayerGainPolicy.dbFor(info, mode), ramp)
       }
 
       /**
@@ -32036,11 +32141,9 @@ window.__ModuleLoader__.load({
         if (mode === 'off') return { db: 0, available: false }
         var info = gainRecordFor(item)
         if (mode !== 'auto') {
-          var available = info !== null
-            && (typeof info.trackGain === 'number' || typeof info.albumGain === 'number')
           return {
-            db: available ? calculateReplayGain(info, mode).effectiveGainDb : 0,
-            available: available,
+            db: PlayerGainPolicy.dbFor(info, mode),
+            available: PlayerGainPolicy.hasFigures(info),
           }
         }
         var choice = chooseBalance(balanceInputs(item, { live: null }))

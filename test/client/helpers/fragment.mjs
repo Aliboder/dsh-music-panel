@@ -13,8 +13,14 @@ import { fileURLToPath } from 'node:url'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 
 export function loadFragment(relative, extras = {}) {
-  const source = readFileSync(join(ROOT, relative), 'utf8')
+  return loadFragments([relative], extras)
+}
+
+/** 同一上下文里按顺序跑多个片段（片段之间靠共享作用域互相引用）。 */
+export function loadFragments(relatives, extras = {}) {
   const context = vm.createContext({ ...extras })
-  vm.runInContext(source, context, { filename: relative })
+  for (const relative of relatives) {
+    vm.runInContext(readFileSync(join(ROOT, relative), 'utf8'), context, { filename: relative })
+  }
   return context
 }
