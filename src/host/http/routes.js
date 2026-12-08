@@ -52,6 +52,7 @@ import { createMpvInstallHelp } from '../services/hifi/install-help.js'
 import { handleAssetRoutes } from './routes/assets.js'
 import { handleHifiRoutes } from './routes/hifi.js'
 import { handleConfigRoutes } from './routes/config.js'
+import { handleMediaRoutes } from './routes/media.js'
 
 export { onlineSongId }
 
@@ -535,31 +536,7 @@ export function createRoutes({
 
       if (await handleConfigRoutes({ settings, updateChecker, cacheDirOf, defaultCacheDir, mediaCache, watcher, validateRoots }, req, res, { pathname, method, params })) return
 
-      if (pathname === '/library' && (method === 'GET' || method === 'HEAD')) {
-        const config = await settings.read()
-        const result = await library.scan({ refresh: params.get('refresh') === '1' })
-        return sendJson(res, 200, { ok: true, config, ...result })
-      }
-
-      // A cheap number the panel polls while 自动扫描已导入文件夹 is on; a change means the
-      // watcher finished a rescan and the client should re-read the library.
-      if (pathname === '/library/revision' && method === 'GET') {
-        return sendJson(res, 200, { ok: true, revision: Number(libraryRevisionOf()) || 0 })
-      }
-
-      if (pathname === '/stream' && (method === 'GET' || method === 'HEAD')) {
-        const config = await settings.read()
-        const file = await resolveTrack(params.get('path'), config.roots)
-        if (file === null) return fail(res, 404, 'NOT_FOUND', '文件不在已配置的音乐目录内')
-        return await sendStream(req, res, file)
-      }
-
-      if (pathname === '/cover' && method === 'GET') {
-        const config = await settings.read()
-        const file = await resolveTrack(params.get('path'), config.roots)
-        if (file === null) return fail(res, 404, 'NOT_FOUND', '文件不在已配置的音乐目录内')
-        return await sendCover(res, file)
-      }
+      if (await handleMediaRoutes({ settings, library, libraryRevisionOf, resolveTrack, sendStream, sendCover }, req, res, { pathname, method, params })) return
 
       // Online lyric lookup (NetEase), then save the chosen LRC next to the track.
       if (pathname === '/lyrics/search' && method === 'GET') {

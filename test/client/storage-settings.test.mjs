@@ -20,7 +20,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const clientDir = join(root, 'src/client')
 const settingsSource = settingsSrc()
 const prefsSource = prefsSrc()
-const routesSource = readFileSync(join(root, 'src/host/http/routes.js'), 'utf8')
+const routesSource = [
+  'src/host/http/routes.js',
+  'src/host/http/routes/assets.js',
+  'src/host/http/routes/config.js',
+  'src/host/http/routes/hifi.js',
+  'src/host/http/routes/media.js',
+].map((file) => readFileSync(join(root, file), 'utf8')).join('\n')
 const configSource = readFileSync(join(root, 'src/host/stores/config.js'), 'utf8')
 const stringsSource = i18nText()
 
