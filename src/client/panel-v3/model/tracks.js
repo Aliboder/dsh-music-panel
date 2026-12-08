@@ -1,0 +1,242 @@
+/**
+ * 面板数据层的曲目投影：本地分组/专辑/歌手/文件夹统计、在线历史与当前列表。
+ */
+
+/* ============================================================
+   data
+   ============================================================ */
+
+function groupTracks(list, keyOf) {
+  var map = {}
+  var order = []
+  ;(list || []).forEach(function (track) {
+    var key = keyOf(track)
+    if (!map[key]) {
+      map[key] = { key: key, tracks: [] }
+      order.push(key)
+    }
+    map[key].tracks.push(track)
+  })
+  return order.map(function (key) { return map[key] })
+}
+
+function p3FavoriteSet(favorites) {
+  var set = {}
+  ;(favorites || []).forEach(function (path) { set[path] = true })
+  return set
+}
+
+function p3LocalTracks(library) {
+  return (library && library.tracks) || []
+}
+
+var p3LocalCache = { albums: null, artists: null, folders: null, songs: null }
+
+function p3SortLocal(list, prefs) {
+  return sortTracks(list, prefs.sortBy || 'title', prefs.sortDir === 'desc' ? 'desc' : 'asc')
+}
+
+function p3LocalAlbumKey(track) {
+  return (track.artist || t('page.unknownArtist')) + '|' + (track.album || t('page.unknownAlbum'))
+}
+
+function p3LocalAlbums(library, prefs, query) {
+  var cacheKey = String(query || '') + '|' + String(prefs.sortBy || '') + '|' + String(prefs.sortDir || '')
+  var cached = p3LocalCache.albums
+  if (cached && cached.tracks === (library && library.tracks) && cached.key === cacheKey) return cached.value
+  var tracks = filterTracks(p3LocalTracks(library), query || '')
+  var groups = groupTracks(tracks, p3LocalAlbumKey)
+  var albums = groups.map(function (group) {
+    var first = group.tracks[0] || {}
+    var cover = null
+    for (var i = 0; i < group.tracks.length; i += 1) {
+      if (group.tracks[i].hasCover === true) { cover = group.tracks[i]; break }
+    }
+    return {
+      key: group.key,
+      name: first.album || t('page.unknownAlbum'),
+      artist: first.artist || t('page.unknownArtist'),
+      year: first.year || 0,
+      coverTrack: cover,
+      tracks: group.tracks,
+    }
+  })
+  albums.sort(function (a, b) {
+    var key = prefs.sortBy === 'artist' ? 'artist' : 'name'
+    return String(a[key] || '').localeCompare(String(b[key] || ''), 'zh') * (prefs.sortDir === 'desc' ? -1 : 1)
+  })
+  p3LocalCache.albums = { tracks: library && library.tracks, key: cacheKey, value: albums }
+  return albums
+}
+
+function p3LocalArtists(library, prefs, query) {
+  var cacheKey = String(query || '') + '|' + String(prefs.sortBy || '') + '|' + String(prefs.sortDir || '')
+  var cached = p3LocalCache.artists
+  if (cached && cached.tracks === (library && library.tracks) && cached.key === cacheKey) return cached.value
+  var tracks = filterTracks(p3LocalTracks(library), query || '')
+  var groups = groupTracks(tracks, function (track) {
+    var names = trackArtistNames(track)
+    return names.length > 0 ? names[0] : t('page.unknownArtist')
+  })
+  var artists = groups.map(function (group) {
+    var albumKeys = {}
+    group.tracks.forEach(function (track) { albumKeys[p3LocalAlbumKey(track)] = true })
+    var cover = null
+    for (var i = 0; i < group.tracks.length; i += 1) {
+      if (group.tracks[i].hasCover === true) { cover = group.tracks[i]; break }
+    }
+    return {
+      name: group.key,
+      coverTrack: cover,
+      tracks: group.tracks,
+      albumCount: Object.keys(albumKeys).length,
+    }
+  })
+  artists.sort(function (a, b) {
+    if (prefs.sortBy === 'count') return (a.tracks.length - b.tracks.length) * (prefs.sortDir === 'desc' ? -1 : 1)
+    return String(a.name).localeCompare(String(b.name), 'zh') * (prefs.sortDir === 'desc' ? -1 : 1)
+  })
+  p3LocalCache.artists = { tracks: library && library.tracks, key: cacheKey, value: artists }
+  return artists
+}
+
+function p3LocalFolders(library) {
+  var cached = p3LocalCache.folders
+  if (cached && cached.tracks === (library && library.tracks)) return cached.value
+  var groups = groupTracks(p3LocalTracks(library), function (track) { return trackDirOf(track) })
+  var value = groups.map(function (group) {
+    return { path: group.key, name: folderNameOf(group.key), tracks: group.tracks }
+  }).sort(function (a, b) { return a.path.localeCompare(b.path, 'zh') })
+  p3LocalCache.folders = { tracks: library && library.tracks, value: value }
+  return value
+}
+
+function p3LocalStats(library) {
+  var stats = (library && library.stats) || {}
+  var entries = Object.keys(stats).map(function (path) {
+    var track = trackByPath(path)
+    var entry = stats[path] || {}
+    return {
+      path: path,
+      track: track,
+      seconds: Number(entry.seconds) || 0,
+      plays: Number(entry.plays) || 0,
+      lastPlayedAt: Number(entry.lastPlayedAt) || 0,
+    }
+  }).filter(function (entry) { return entry.track !== null })
+  entries.sort(function (a, b) { return b.seconds - a.seconds })
+  return entries
+}
+
+function p3PlaylistTracks(id) {
+  var playlist = playlistById(id)
+  return playlist ? playlistTracks(playlist) : []
+}
+
+function p3OnlineCover(item, source, kind) {
+  if (!item) return ''
+  return onlineCoverSrc({
+    coverUrl: item.coverUrl || item.cover || '',
+    id: item.id || item.albumId || item.artistId || '',
+    coverArtId: item.coverArtId || '',
+  }, source, kind)
+}
+
+function p3OnlineTrackList(raw) {
+  return (raw || []).map(onlineTrackOf).filter(function (track) { return track !== null })
+}
+
+function p3OnlineHistory(source) {
+  var list = onlineHistoryOfProvider(source)
+  return p3OnlineTrackList(list)
+}
+
+function p3OnlineAlbumsFromStore() {
+  return onlineStore.get().albumSongs || []
+}
+
+function p3OnlinePlaylistSongs() {
+  return onlineStore.get().playlistSongs || []
+}
+
+function p3OnlineArtistSongs() {
+  return onlineStore.get().artistSongs || []
+}
+
+function p3OnlineSearchResults() {
+  return p3OnlineTrackList(onlineStore.get().results || [])
+}
+
+function p3LocalTracksFor(route, library, prefs) {
+  var page = route.page
+  var cacheKey = [
+    page,
+    route.param || '',
+    route.query || '',
+    route.filter && route.filter.kind ? route.filter.kind : '',
+    route.filter && route.filter.value ? route.filter.value : '',
+    prefs.sortBy || '',
+    prefs.sortDir || '',
+  ].join('|')
+  var cached = p3LocalCache.songs
+  if (
+    cached &&
+    cached.tracks === (library && library.tracks) &&
+    cached.favorites === (library && library.favorites) &&
+    cached.playlists === (library && library.playlists) &&
+    cached.key === cacheKey
+  ) {
+    return cached.value
+  }
+  var value
+  if (page === 'songs') {
+    var songs = filterTracks(p3LocalTracks(library), route.query || '')
+    if (route.filter && route.filter.kind === 'folder') {
+      songs = songs.filter(function (track) { return trackDirOf(track) === route.filter.value })
+    }
+    value = p3SortLocal(songs, prefs)
+  } else if (page === 'favorites') {
+    var favorites = p3FavoriteSet(library.favorites)
+    value = p3SortLocal(p3LocalTracks(library).filter(function (track) { return favorites[track.path] === true }), prefs)
+  } else if (page === 'playlist') {
+    value = p3PlaylistTracks(route.param)
+  } else if (page === 'album') {
+    var album = p3LocalAlbums(library, prefs).filter(function (item) { return item.key === route.param })[0]
+    value = album ? p3SortLocal(album.tracks, prefs) : []
+  } else if (page === 'artist') {
+    var artist = p3LocalArtists(library, prefs).filter(function (item) { return item.name === route.param })[0]
+    value = artist ? p3SortLocal(artist.tracks, prefs) : []
+  } else if (page === 'search') {
+    value = p3SortLocal(filterTracks(p3LocalTracks(library), route.query || ''), prefs)
+  } else {
+    value = []
+  }
+  p3LocalCache.songs = {
+    tracks: library && library.tracks,
+    favorites: library && library.favorites,
+    playlists: library && library.playlists,
+    key: cacheKey,
+    value: value,
+  }
+  return value
+}
+
+function p3CurrentTracks(state, library, online, prefs) {
+  var route = state || p3RouteStore.get()
+  var page = route.page
+  var source = route.source
+  if (source === 'local') return p3LocalTracksFor(route, library, prefs)
+  if (page === 'recent') return p3OnlineHistory(source)
+  if (page === 'songs') return p3OnlineTrackList(online.songs || [])
+  if (page === 'playlist') return p3OnlineTrackList(p3OnlinePlaylistSongs())
+  if (page === 'album') return p3OnlineTrackList(p3OnlineAlbumsFromStore())
+  if (page === 'artist') return p3OnlineTrackList(p3OnlineArtistSongs())
+  if (page === 'artistSongs') return p3OnlineTrackList(online.artistAllSongs || [])
+  if (page === 'search') return p3OnlineSearchResults()
+  return []
+}
+
+function p3CurrentPaths(state, library, online, prefs) {
+  var list = p3CurrentTracks(state, library, online, prefs)
+  return list.map(function (track) { return track.path })
+}

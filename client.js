@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "dcff32202077"
+    var CLIENT_BUILD = "3a0d68366e05"
 
     // ── src/client/app/runtime.js
     /**
@@ -49012,7 +49012,10 @@ window.__ModuleLoader__.load({
 
     p3InitNav()
 
-    // ── src/client/panel-v3/p3-core.js
+    // ── src/client/panel-v3/model/sources.js
+    /**
+     * 面板数据层的源与页签：provider 能力、登录状态、页签与页面标题。
+     */
     /**
      * panel-v3 core: route store, runtime sources, data helpers and shared view parts.
      */
@@ -49201,6 +49204,11 @@ window.__ModuleLoader__.load({
       if (page === 'recent' || page === 'discover' || page === 'explore' || page === 'daily' || page === 'cloud' || page === 'userAlbums' || page === 'podcasts') return t('v2.sectionOnline')
       return t('v2.sectionLibrary')
     }
+
+    // ── src/client/panel-v3/model/tracks.js
+    /**
+     * 面板数据层的曲目投影：本地分组/专辑/歌手/文件夹统计、在线历史与当前列表。
+     */
 
     /* ============================================================
        data
@@ -49441,6 +49449,11 @@ window.__ModuleLoader__.load({
       return list.map(function (track) { return track.path })
     }
 
+    // ── src/client/panel-v3/model/descriptors.js
+    /**
+     * 面板数据层的歌单上下文与专辑/歌手/歌单描述符。
+     */
+
     /* ============================================================
        selection / playback / menus
        ============================================================ */
@@ -49510,49 +49523,6 @@ window.__ModuleLoader__.load({
         }
       }
       return null
-    }
-
-    function p3PlayList(list, index) {
-      if (!list || list.length === 0) return
-      var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
-      // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
-      // 队列/播放状态会原样保存这个字段，重启后也能定位。
-      var context = p3ActivePlaylistContext()
-      var queue = context === null
-        ? list
-        : list.map(function (item) {
-            return item && typeof item === 'object' ? Object.assign({}, item, { sourcePlaylist: context }) : item
-          })
-      player.playList(queue, at)
-      if (queue[at] && queue[at].onlineProvider) rememberOnline(queue[at])
-    }
-
-    function p3PlayTrack(list, track) {
-      var index = -1
-      ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
-      p3PlayList(list || [track], index < 0 ? 0 : index)
-    }
-
-    function p3OpenTrackMenu(track, event, list, onRemove) {
-      if (!track) return
-      // Menu actions like 下一首播放 / 加入队列 insert a single object; stamp the
-      // collection provenance here so those queue rows can locate back too.
-      var activePlaylist = p3ActivePlaylistContext()
-      if (activePlaylist !== null) track = Object.assign({}, track, { sourcePlaylist: activePlaylist })
-      var paths = (list || []).map(function (item) { return item.path })
-      pushLayer('menu', {
-        track: track,
-        x: event ? event.clientX : 20,
-        y: event ? event.clientY : 20,
-        visiblePaths: paths,
-        ...(typeof onRemove === 'function'
-          ? { onRemove: function () { onRemove(track) } }
-          : {}),
-        playSelected: function () {
-          var selected = (list || []).filter(function (item) { return selectedPathSet()[item.path] === true })
-          if (selected.length > 0) p3PlayList(selected, 0)
-        },
-      })
     }
 
     function p3LocalAlbumDescriptor(album) {
@@ -49709,6 +49679,59 @@ window.__ModuleLoader__.load({
       }
       p3PushCollection(p3PlaylistDescriptor(playlist, provider))
     }
+
+    // ── src/client/panel-v3/model/play-actions.js
+    /**
+     * 面板数据层的播放动作：播放全部、播放单曲、右键菜单入口。
+     */
+
+    function p3PlayList(list, index) {
+      if (!list || list.length === 0) return
+      var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
+      // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
+      // 队列/播放状态会原样保存这个字段，重启后也能定位。
+      var context = p3ActivePlaylistContext()
+      var queue = context === null
+        ? list
+        : list.map(function (item) {
+            return item && typeof item === 'object' ? Object.assign({}, item, { sourcePlaylist: context }) : item
+          })
+      player.playList(queue, at)
+      if (queue[at] && queue[at].onlineProvider) rememberOnline(queue[at])
+    }
+
+    function p3PlayTrack(list, track) {
+      var index = -1
+      ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
+      p3PlayList(list || [track], index < 0 ? 0 : index)
+    }
+
+    function p3OpenTrackMenu(track, event, list, onRemove) {
+      if (!track) return
+      // Menu actions like 下一首播放 / 加入队列 insert a single object; stamp the
+      // collection provenance here so those queue rows can locate back too.
+      var activePlaylist = p3ActivePlaylistContext()
+      if (activePlaylist !== null) track = Object.assign({}, track, { sourcePlaylist: activePlaylist })
+      var paths = (list || []).map(function (item) { return item.path })
+      pushLayer('menu', {
+        track: track,
+        x: event ? event.clientX : 20,
+        y: event ? event.clientY : 20,
+        visiblePaths: paths,
+        ...(typeof onRemove === 'function'
+          ? { onRemove: function () { onRemove(track) } }
+          : {}),
+        playSelected: function () {
+          var selected = (list || []).filter(function (item) { return selectedPathSet()[item.path] === true })
+          if (selected.length > 0) p3PlayList(selected, 0)
+        },
+      })
+    }
+
+    // ── src/client/panel-v3/model/ui.js
+    /**
+     * 面板数据层共用的 UI 原语：菜单、页头、空态、骨架、行/列表/网格/大卡。
+     */
 
     /* ============================================================
        menus
@@ -50217,6 +50240,11 @@ window.__ModuleLoader__.load({
         ),
       )
     }
+
+    // ── src/client/panel-v3/model/index.js
+    /**
+     * 面板数据层入口：按职责拆在 panel-v3/model/*.js。
+     */
 
     // ── src/client/panel-v3/p3-podcasts.js
     /**

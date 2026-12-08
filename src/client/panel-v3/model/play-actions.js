@@ -1,0 +1,46 @@
+/**
+ * 面板数据层的播放动作：播放全部、播放单曲、右键菜单入口。
+ */
+
+function p3PlayList(list, index) {
+  if (!list || list.length === 0) return
+  var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
+  // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
+  // 队列/播放状态会原样保存这个字段，重启后也能定位。
+  var context = p3ActivePlaylistContext()
+  var queue = context === null
+    ? list
+    : list.map(function (item) {
+        return item && typeof item === 'object' ? Object.assign({}, item, { sourcePlaylist: context }) : item
+      })
+  player.playList(queue, at)
+  if (queue[at] && queue[at].onlineProvider) rememberOnline(queue[at])
+}
+
+function p3PlayTrack(list, track) {
+  var index = -1
+  ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
+  p3PlayList(list || [track], index < 0 ? 0 : index)
+}
+
+function p3OpenTrackMenu(track, event, list, onRemove) {
+  if (!track) return
+  // Menu actions like 下一首播放 / 加入队列 insert a single object; stamp the
+  // collection provenance here so those queue rows can locate back too.
+  var activePlaylist = p3ActivePlaylistContext()
+  if (activePlaylist !== null) track = Object.assign({}, track, { sourcePlaylist: activePlaylist })
+  var paths = (list || []).map(function (item) { return item.path })
+  pushLayer('menu', {
+    track: track,
+    x: event ? event.clientX : 20,
+    y: event ? event.clientY : 20,
+    visiblePaths: paths,
+    ...(typeof onRemove === 'function'
+      ? { onRemove: function () { onRemove(track) } }
+      : {}),
+    playSelected: function () {
+      var selected = (list || []).filter(function (item) { return selectedPathSet()[item.path] === true })
+      if (selected.length > 0) p3PlayList(selected, 0)
+    },
+  })
+}

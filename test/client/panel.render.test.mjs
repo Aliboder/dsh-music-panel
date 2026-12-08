@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs'
 import { settingsSrc } from './helpers/settings-src.mjs'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 import { onlineSrc } from './helpers/online-src.mjs'
+import { p3CoreSrc } from './helpers/p3-src.mjs'
 
 const registrations = []
 const components = new Map()
@@ -718,7 +719,7 @@ internals.p3SelectBrowseTab('songs')
 
 // Recent rows expose the existing history removal through the context menu.
 const pagesSource = readFileSync(new URL('../../src/client/panel-v3/p3-pages.js', import.meta.url), 'utf8')
-const coreSource = readFileSync(new URL('../../src/client/panel-v3/p3-core.js', import.meta.url), 'utf8')
+const coreSource = p3CoreSrc()
 const stylesSource = readFileSync(new URL('../../src/client/panel-v3/p3-styles.js', import.meta.url), 'utf8')
 assert.match(pagesSource, /onRemove: removeRecent/, 'recent page passes its remove handler to P3List')
 assert.match(pagesSource, /removeHistory\(\{ provider: track\.onlineProvider, id: track\.onlineId \}\)/, 'recent remove uses the shared history store')
