@@ -12,11 +12,9 @@ import { MusicError } from '../../../services/core/errors.js'
 import { albumCardOf, artistCardOf, exploreItemsPageOf, explorePageOf, playlistCardOf, playlistRowOf, searchPageOf, songOf, songsOf, songsPageOf } from './dto.js'
 import { foliaError, hasMethod } from './errors.js'
 import { declaredCapabilities } from './capabilities.js'
-import { playbackSongOf } from '../song-registry.js'
+import { PAGE_SIZE } from './state.js'
+import { createBridgeState } from './state.js'
 import { resolveSourceLyrics } from '../../../services/lyrics/folia-lyrics-source.js'
-
-const PAGE_SIZE = 100
-const MAX_PAGES = 200
 
 const unavailable = (sourceId, what) => {
   throw new MusicError('这个音源不支持 ' + what, { code: 'unavailable', sourceId })
@@ -74,68 +72,9 @@ export function createFoliaSource(options) {
     ? mutations.canAddToPlaylist.bind(mutations)
     : null
 
-  // 集合的完整对象（上游有些方法要它带着 data 侧车），读到就记下来。
-  const collections = new Map()
-  const rememberCollection = (collection) => {
-    if (collection && typeof collection === 'object' && collection.id !== undefined) {
-      collections.set(String(collection.id), collection)
-    }
-    return collection
-  }
-  const collectionOf = (id) => collections.get(String(id)) ?? { id: String(id), type: 'playlist', name: '', data: {} }
-
-  // 只有拿到过歌对象时才有 data 侧车（取流要它）；没有就按 id 造一个最小的。
-  const foliaSongOf = (song) => {
-    const item = song && typeof song === 'object' ? song : { id: String(song ?? '') }
-    return {
-      id: String(item.id ?? item.publicId ?? ''),
-      title: String(item.title ?? ''),
-      artists: [],
-      durationMs: Number(item.durationMs) || (Number(item.durationSec) || 0) * 1000,
-      ...(item.coverUrl ? { coverUrl: String(item.coverUrl) } : {}),
-      ...(item.variant ? { variant: String(item.variant) } : {}),
-      ...(item.lyricIds && typeof item.lyricIds === 'object' ? { lyricIds: item.lyricIds } : {}),
-      data: item.data && typeof item.data === 'object' ? item.data : {},
-    }
-  }
-
-  // 取流 / 歌词 / 写歌单要整首歌的侧车（QQ 的 songmid、波点的 freeSign、酷狗的 variant），
-  // 而 HTTP 路由只带得动 id：按 id 找回宿主见过的侧车，找不到就维持最小形状（上游自己会拒绝）。
-  const fullSongOf = (song) => {
-    const base = foliaSongOf(song)
-    if (base.id === '') return base
-    const known = playbackSongOf(sourceId, base.id)
-    if (known === null) return base
-    const hasData = base.data !== null && typeof base.data === 'object' && Object.keys(base.data).length > 0
-    return {
-      ...base,
-      ...(known.variant ? { variant: known.variant } : {}),
-      ...(known.lyricIds ? { lyricIds: base.lyricIds ?? known.lyricIds } : {}),
-      data: hasData ? base.data : (known.data ?? {}),
-    }
-  }
-
-  // 账号 id：登录/读账号后记住，避免每次请求都问一次。
-  let accountId = ''
-  const rememberAccount = (user) => {
-    if (user && user.id !== undefined) accountId = String(user.id)
-    return user
-  }
-
-  async function allPages(read, key = 'items') {
-    const out = []
-    let offset = 0
-    for (let page = 0; page < MAX_PAGES; page += 1) {
-      const answered = await read(PAGE_SIZE, offset)
-      const items = Array.isArray(answered?.[key]) ? answered[key] : []
-      out.push(...items)
-      if (answered?.hasMore !== true) return { items: out, hasMore: false, total: Number(answered?.total) || out.length }
-      const next = Number(answered?.nextOffset)
-      offset = Number.isFinite(next) && next > offset ? next : offset + items.length
-      if (items.length === 0) return { items: out, hasMore: false, total: Number(answered?.total) || out.length }
-    }
-    return { items: out, hasMore: true, total: out.length }
-  }
+  // 集合 / 账号 / 侧车 / 翻页兜底在 folia-bridge/state.js。
+  const state = createBridgeState({ sourceId })
+  const { rememberCollection, collectionOf, foliaSongOf, fullSongOf, rememberAccount, allPages } = state
 
   // 能力声明表在 folia-bridge/capabilities.js（纯函数，声明与实现同源）。
   const declared = declaredCapabilities(caps)
@@ -247,7 +186,7 @@ export function createFoliaSource(options) {
   if (declared.userPlaylists) {
     source.myPlaylists = async () => {
       try {
-        const answered = await allPages((limit, offset) => library.getUserPlaylists(accountId || undefined, limit, offset))
+        const answered = await allPages((limit, offset) => library.getUserPlaylists(state.getAccountId() || undefined, limit, offset))
         for (const item of answered.items) rememberCollection(item)
         return answered.items.map((item) => playlistRowOf(item, sourceId, texts, canAddToPlaylist))
       } catch (error) { throw foliaError(error, sourceId) }
@@ -258,7 +197,7 @@ export function createFoliaSource(options) {
       const limit = Math.max(1, Number(page.limit) || 50)
       const offset = Math.max(0, Number(page.offset) || 0)
       try {
-        const answered = await library.getUserAlbums(accountId || undefined, limit, offset)
+        const answered = await library.getUserAlbums(state.getAccountId() || undefined, limit, offset)
         const items = Array.isArray(answered?.items) ? answered.items : []
         return {
           items: items.map((item) => albumCardOf(item, sourceId, texts)),
@@ -299,7 +238,7 @@ export function createFoliaSource(options) {
   if (declared.likes) {
     source.likedIds = async () => {
       try {
-        const answered = await library.getLikedSongIds(accountId || undefined)
+        const answered = await library.getLikedSongIds(state.getAccountId() || undefined)
         const ids = Array.isArray(answered) ? answered : (Array.isArray(answered?.ids) ? answered.ids : [])
         return ids.map((id) => 'online:' + sourceId + ':' + String(id))
       } catch (error) { throw foliaError(error, sourceId) }
@@ -707,7 +646,7 @@ export function createFoliaSource(options) {
     }
   if (hasMethod(auth, 'logout')) {
       source.logout = async () => {
-        try { await auth.logout(); accountId = ''; return true } catch (error) { throw foliaError(error, sourceId) }
+        try { await auth.logout(); state.forgetAccount(); return true } catch (error) { throw foliaError(error, sourceId) }
       }
     }
     source.forgetTokens = () => true
@@ -722,4 +661,4 @@ export function createFoliaSource(options) {
   return source
 }
 
-export { PAGE_SIZE }
+export { PAGE_SIZE } from './state.js'
