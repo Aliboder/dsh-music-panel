@@ -4,6 +4,7 @@
  * 从 routes/online.js 提出（批次 4）。这些判断被 8 个在线子路由共用，原先写在 hub 的闭包
  * 里、再经一个 40 键的 ctx 递下去；现在收成一个工厂，只依赖注册表（omni）与酷狗状态。
  */
+import { isKugou } from '../../../providers/ids.js'
 import { kugouServiceStatus, restartKugouService } from '../../../providers/sources/kugou-folia/status.js'
 
 /**
@@ -29,7 +30,7 @@ export function createServiceStatus(deps) {
    * 「一直在跑」。没注册的平台则根本没有后端。
    */
   async function localServiceStatus(provider) {
-    if (provider === 'kugou' || provider === 'kugouLite') {
+    if (isKugou(provider)) {
       const status = await kugouServiceStatus(provider)
       return {
         available: true,
@@ -43,7 +44,7 @@ export function createServiceStatus(deps) {
   }
 
   async function restartLocalService(provider) {
-    if (provider === 'kugou' || provider === 'kugouLite') return await restartKugouService(provider)
+    if (isKugou(provider)) return await restartKugouService(provider)
     // 进程内音源没有可重启的东西：原样回答同一份状态。
     return await localServiceStatus(provider)
   }

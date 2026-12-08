@@ -1,6 +1,7 @@
 /**
  * 分页歌单、红心、收藏、订阅、VIP 与账号资料。
  */
+import { isKugou } from '../ids.js'
 import * as ND from '../navidrome.js'
 import { kugouFacade } from '../sources/kugou-folia/dispatch.js'
 import { navidromeConfig, shape } from './helpers.js'
@@ -27,7 +28,7 @@ function shapePlaylistSongs(provider, rows) {
  * legacy full read.
  */
 export async function playlistSongsPage(provider, id, cookie = '', session = {}, page = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('playlistSongsPage', arguments)
+  if (isKugou(provider)) return kugouFacade('playlistSongsPage', arguments)
   const { limit, offset } = pageBounds(page)
   if (provider === 'navidrome') {
     const result = await ND.playlistSongsPage(navidromeConfig(session), id, limit, offset)
@@ -59,7 +60,7 @@ export async function playlistSongsPage(provider, id, cookie = '', session = {},
 // =====================================================================
 
 export async function onlineLiked(provider, id, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('onlineLiked', arguments)
+  if (isKugou(provider)) return kugouFacade('onlineLiked', arguments)
   const target = String(id || '')
   if (target === '') return false
   if (provider === 'navidrome') {
@@ -72,7 +73,7 @@ export async function onlineLiked(provider, id, cookie = '', session = {}) {
 }
 
 export async function setOnlineLiked(provider, song, on, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('setOnlineLiked', arguments)
+  if (isKugou(provider)) return kugouFacade('setOnlineLiked', arguments)
   const id = String((song && song.id) || '')
   if (id === '') throw new Error('缺少歌曲 id')
   if (provider === 'navidrome') return ND.setStarred(navidromeConfig(session), id, on === true)
@@ -80,7 +81,7 @@ export async function setOnlineLiked(provider, song, on, cookie = '', session = 
 }
 
 export async function addOnlineSongToPlaylist(provider, song, playlistId, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('addOnlineSongToPlaylist', arguments)
+  if (isKugou(provider)) return kugouFacade('addOnlineSongToPlaylist', arguments)
   const id = String((song && song.id) || '')
   if (id === '') throw new Error('缺少歌曲 id')
   if (provider === 'navidrome') return ND.addSongToPlaylist(navidromeConfig(session), playlistId, id)
@@ -89,7 +90,7 @@ export async function addOnlineSongToPlaylist(provider, song, playlistId, cookie
 
 /** All liked track keys for one provider, shaped like client track.path. */
 export async function onlineLikedIds(provider, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('onlineLikedIds', arguments)
+  if (isKugou(provider)) return kugouFacade('onlineLikedIds', arguments)
   // Navidrome has no "liked" playlist: favorites are the starred set itself.
   if (provider === 'navidrome') {
     const starred = await ND.starredIds(navidromeConfig(session))
@@ -107,30 +108,30 @@ export async function onlineLikedIds(provider, cookie = '', session = {}) {
  * @returns {Promise<object[]>}
  */
 export async function listeningRank(provider, range, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('listeningRank', arguments)
+  if (isKugou(provider)) return kugouFacade('listeningRank', arguments)
   throw new Error('该平台没有听歌排行')
 }
 
 /** Remove one song from an owned playlist; each platform has its own write route. */
 export async function removeOnlineSongFromPlaylist(provider, song, playlistId, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('removeOnlineSongFromPlaylist', arguments)
+  if (isKugou(provider)) return kugouFacade('removeOnlineSongFromPlaylist', arguments)
   throw new Error('该平台不支持从歌单移除歌曲')
 }
 
 /** Folia's collection subscription status (KuGou through this facade). */
 export async function subscriptionStatus(provider, type, id, cookie = '') {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('subscriptionStatus', arguments)
+  if (isKugou(provider)) return kugouFacade('subscriptionStatus', arguments)
   return false
 }
 
 /** Subscribe/unsubscribe an album or playlist. */
 export async function subscribeCollection(provider, type, id, subscribed, cookie = '') {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('subscribeCollection', arguments)
+  if (isKugou(provider)) return kugouFacade('subscribeCollection', arguments)
   throw new Error('该平台不支持订阅')
 }
 
 export async function providerVip(provider, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('providerVip', arguments)
+  if (isKugou(provider)) return kugouFacade('providerVip', arguments)
   if (provider === 'navidrome') {
     // A self-hosted library has no paid tier: everything the account can see
     // is playable, so there is nothing to gate.
@@ -141,19 +142,19 @@ export async function providerVip(provider, cookie = '', session = {}) {
 
 /** VIP flag plus the best available expiry string ('' when the platform does not expose it). */
 export async function providerVipInfo(provider, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('providerVipInfo', arguments)
+  if (isKugou(provider)) return kugouFacade('providerVipInfo', arguments)
   return { vip: false, expiresAt: '' }
 }
 
 /** Public account profile for settings (nickname + avatar URL; never cookies). */
 /** 平台自己的失败说法（只对移植源有意义；其它平台没有这条规则时回 null）。 */
 export function providerDescribeFailure(provider, operation, error) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('describeFailure', [operation, error])
+  if (isKugou(provider)) return kugouFacade('describeFailure', [operation, error])
   return null
 }
 
 export async function providerProfile(provider, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('providerProfile', arguments)
+  if (isKugou(provider)) return kugouFacade('providerProfile', arguments)
   if (provider === 'navidrome') {
     const cfg = navidromeConfig(session)
     return cfg.username === '' ? null : { nickname: cfg.username, avatarUrl: '' }

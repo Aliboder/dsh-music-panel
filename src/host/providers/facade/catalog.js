@@ -1,12 +1,13 @@
 /**
  * 在线目录查询：搜索、发现、歌手/专辑/歌单与详情。
  */
+import { isKugou } from '../ids.js'
 import * as ND from '../navidrome.js'
 import { kugouFacade } from '../sources/kugou-folia/dispatch.js'
 import { navidromeConfig, shape } from './helpers.js'
 
 export async function search(provider, query, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('search', arguments)
+  if (isKugou(provider)) return kugouFacade('search', arguments)
   const text = String(query ?? '').trim()
   if (text === '') return []
   if (provider === 'navidrome') return await ND.search(navidromeConfig(session), text)
@@ -18,7 +19,7 @@ export async function search(provider, query, cookie = '', session = {}) {
  * ask for, so the UI must not offer one. KuGou pages through its source.
  */
 export async function searchPage(provider, query, cookie = '', session = {}, page = 1) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('searchPage', arguments)
+  if (isKugou(provider)) return kugouFacade('searchPage', arguments)
   const target = Math.max(1, Number(page) || 1)
   if (provider === 'navidrome') {
     const results = await search(provider, query, cookie, session)
@@ -29,37 +30,37 @@ export async function searchPage(provider, query, cookie = '', session = {}, pag
 
 /** Daily recommendations (KuGou only; Navidrome has no recommendation endpoint). */
 export async function dailySongs(provider, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('dailySongs', arguments)
+  if (isKugou(provider)) return kugouFacade('dailySongs', arguments)
   throw new Error('该平台没有每日推荐')
 }
 
 /** Recommended collections (KuGou only). */
 export async function recommendedCollections(provider, cookie = '', session = {}, limit = 30) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('recommendedCollections', arguments)
+  if (isKugou(provider)) return kugouFacade('recommendedCollections', arguments)
   throw new Error('该平台没有推荐歌单')
 }
 
 /** Personal FM (KuGou only). */
 export async function personalFm(provider, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('personalFm', arguments)
+  if (isKugou(provider)) return kugouFacade('personalFm', arguments)
   throw new Error('该平台没有私人 FM')
 }
 
 /** Cloud-drive tracks (KuGou only). */
 export async function cloudSongs(provider, cookie = '', session = {}, page = 1) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('cloudSongs', arguments)
+  if (isKugou(provider)) return kugouFacade('cloudSongs', arguments)
   throw new Error('该平台没有云盘')
 }
 
 /** Daily-history dates (KuGou only). */
 export async function historyDates(provider, cookie = '') {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('historyDates', arguments)
+  if (isKugou(provider)) return kugouFacade('historyDates', arguments)
   throw new Error('该平台没有日推历史')
 }
 
 /** Daily-history songs for one date (KuGou only). */
 export async function historySongs(provider, cookie = '', date = '') {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('historySongs', arguments)
+  if (isKugou(provider)) return kugouFacade('historySongs', arguments)
   throw new Error('该平台没有日推历史')
 }
 
@@ -68,7 +69,7 @@ export async function historySongs(provider, cookie = '', date = '') {
  * uses Subsonic search3; KuGou answers through its ported source.
  */
 export async function searchAlbums(provider, query, cookie = '', session = {}, page = 1) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('searchAlbums', arguments)
+  if (isKugou(provider)) return kugouFacade('searchAlbums', arguments)
   const text = String(query ?? '').trim()
   const target = Math.max(1, Number(page) || 1)
   if (text === '') return { items: [], total: 0, page: target }
@@ -88,7 +89,7 @@ export async function searchAlbums(provider, query, cookie = '', session = {}, p
 
 /** Playlist search (KuGou only; Navidrome has no public playlist search). */
 export async function searchPlaylists(provider, query, cookie = '', session = {}, page = 1) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('searchPlaylists', arguments)
+  if (isKugou(provider)) return kugouFacade('searchPlaylists', arguments)
   throw new Error('该平台没有歌单搜索')
 }
 
@@ -125,7 +126,7 @@ function artistPageOfSlice(songs, offset, limit) {
  * @returns {Promise<{ songs: object[], total: number, hasMore: boolean, nextOffset: number }>}
  */
 export async function artistSongs(provider, artist, cookie = '', session = {}, artistId = '', page = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('artistSongs', arguments)
+  if (isKugou(provider)) return kugouFacade('artistSongs', arguments)
   const name = String(artist ?? '').trim()
   const offset = Math.max(0, Number(page.offset) || 0)
   if (name === '') return { songs: [], total: 0, hasMore: false, nextOffset: 0 }
@@ -141,7 +142,7 @@ export async function artistSongs(provider, artist, cookie = '', session = {}, a
  * "unknown album" case, so it resolves directly and returns the same shape.
  */
 export async function albumSongs(provider, id, cookie = '', session = {}, hint = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('albumSongs', arguments)
+  if (isKugou(provider)) return kugouFacade('albumSongs', arguments)
   if (provider === 'navidrome') {
     const result = await ND.albumSongs(navidromeConfig(session), id)
     return {
@@ -165,7 +166,7 @@ export async function albumSongs(provider, id, cookie = '', session = {}, hint =
  * KuGou delegation still answers from a raw row.
  */
 export function requiresVip(provider, id) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('requiresVip', arguments)
+  if (isKugou(provider)) return kugouFacade('requiresVip', arguments)
   return null
 }
 
@@ -198,7 +199,7 @@ export function alternateArtistName(provider, id) {
  * @returns {Promise<{ url: string, quality: string }>}
  */
 export async function resolveStream(provider, id, cookie = '', session = {}, quality = 'high') {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('resolveStream', arguments)
+  if (isKugou(provider)) return kugouFacade('resolveStream', arguments)
   if (provider === 'navidrome') return ND.resolveStream(navidromeConfig(session), id, quality)
   throw new Error('未知平台：' + provider)
 }
@@ -209,7 +210,7 @@ export async function resolveStream(provider, id, cookie = '', session = {}, qua
  * every other platform has no such fallback and answers null.
  */
 export async function resolveLegacyStream(provider, id) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('resolveLegacyStream', arguments)
+  if (isKugou(provider)) return kugouFacade('resolveLegacyStream', arguments)
   return null
 }
 
@@ -223,7 +224,7 @@ export function createKugouDevice() {
  * @param {'kugou'|'kugouLite'|'navidrome'} provider
  */
 export async function loginStart(provider, session = {}, mode = 'qq') {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('loginStart', arguments)
+  if (isKugou(provider)) return kugouFacade('loginStart', arguments)
   if (provider === 'navidrome') {
     // Navidrome has no QR flow: the user enters a server URL and credentials,
     // which the host stores via POST /online/navidrome/login.
@@ -234,7 +235,7 @@ export async function loginStart(provider, session = {}, mode = 'qq') {
 
 /** Poll one QR login. On success the caller persists the answer. */
 export async function loginStatus(provider, key, mode = 'qq') {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('loginStatus', arguments)
+  if (isKugou(provider)) return kugouFacade('loginStatus', arguments)
   if (provider === 'navidrome') {
     throw new Error('Navidrome 不支持扫码登录，请填写服务器地址与账号')
   }
@@ -246,7 +247,7 @@ export async function loginStatus(provider, key, mode = 'qq') {
  * endpoint is not an error: the client simply has no hook to offer.
  */
 export async function chorus(provider, id, cookie = '') {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('chorus', arguments)
+  if (isKugou(provider)) return kugouFacade('chorus', arguments)
   return null
 }
 
@@ -258,7 +259,7 @@ export async function chorus(provider, id, cookie = '') {
  * @returns {Promise<{ lrc: string, translation: string }>}
  */
 export async function lyric(provider, id, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('lyric', arguments)
+  if (isKugou(provider)) return kugouFacade('lyric', arguments)
   try {
     if (provider === 'navidrome') {
       return await ND.lyric(navidromeConfig(session), id)
@@ -278,7 +279,7 @@ export async function lyric(provider, id, cookie = '', session = {}) {
  * @returns {Promise<object[]>}
  */
 export async function songs(provider, cookie = '', session = {}, size = 200) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('songs', arguments)
+  if (isKugou(provider)) return kugouFacade('songs', arguments)
   if (provider === 'navidrome') return await ND.songs(navidromeConfig(session), size)
   return []
 }
@@ -290,7 +291,7 @@ export async function songs(provider, cookie = '', session = {}, size = 200) {
  * check `session.nativeSongs` first. Returns { songs, total, offset }.
  */
 export async function nativeSongs(provider, session = {}, options = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('nativeSongs', arguments)
+  if (isKugou(provider)) return kugouFacade('nativeSongs', arguments)
   if (provider !== 'navidrome') return { songs: [], total: 0, offset: 0 }
   return await ND.nativeSongs(navidromeConfig(session), options)
 }
@@ -302,27 +303,27 @@ export async function nativeSongs(provider, session = {}, options = {}) {
  * their cookie is cleared.
  */
 export function forgetProviderTokens(provider) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('forgetProviderTokens', arguments)
+  if (isKugou(provider)) return kugouFacade('forgetProviderTokens', arguments)
   if (provider === 'navidrome') ND.forgetAllNativeTokens()
 }
 
 /** Every artist. Navidrome only; other providers answer with []. */
 export async function artists(provider, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('artists', arguments)
+  if (isKugou(provider)) return kugouFacade('artists', arguments)
   if (provider === 'navidrome') return ND.artists(navidromeConfig(session))
   return []
 }
 
 /** Albums by name. Navidrome only; other providers answer with []. */
 export async function albums(provider, cookie = '', session = {}, size = 200) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('albums', arguments)
+  if (isKugou(provider)) return kugouFacade('albums', arguments)
   if (provider === 'navidrome') return ND.albums(navidromeConfig(session), size)
   return []
 }
 
 /** One artist's albums, for expanding an artist card. Navidrome only here. */
 export async function artistAlbums(provider, id, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('artistAlbums', arguments)
+  if (isKugou(provider)) return kugouFacade('artistAlbums', arguments)
   if (provider === 'navidrome') {
     return ND.artistAlbums(navidromeConfig(session), id)
   }
@@ -353,7 +354,7 @@ function shapePlaylist(item) {
  * @returns {Promise<{ provider: string, id: string, name: string, cover: string, trackCount: number, creator: string, kind: string, isDefault: boolean }[]>}
  */
 export async function myPlaylists(provider, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('myPlaylists', arguments)
+  if (isKugou(provider)) return kugouFacade('myPlaylists', arguments)
   if (provider === 'navidrome') {
     return (await ND.myPlaylists(navidromeConfig(session))).map(shapePlaylist)
   }
@@ -365,13 +366,13 @@ export async function myPlaylists(provider, cookie = '', session = {}) {
  * @returns {Promise<{ items: object[], total: number, hasMore: boolean, nextOffset: number }>}
  */
 export async function myAlbums(provider, cookie = '', session = {}, page = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('myAlbums', arguments)
+  if (isKugou(provider)) return kugouFacade('myAlbums', arguments)
   throw new Error('未知平台：' + provider)
 }
 
 /** One song's details (Folia songs@1.getSong). */
 export async function songDetail(provider, id, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('songDetail', arguments)
+  if (isKugou(provider)) return kugouFacade('songDetail', arguments)
   throw new Error('未知平台：' + provider)
 }
 
@@ -380,7 +381,7 @@ export async function songDetail(provider, id, cookie = '', session = {}) {
  * @returns {Promise<{ name: string, cover: string, trackCount: number, songs: object[] }>}
  */
 export async function playlistSongs(provider, id, cookie = '', session = {}) {
-  if (provider === 'kugou' || provider === 'kugouLite') return kugouFacade('playlistSongs', arguments)
+  if (isKugou(provider)) return kugouFacade('playlistSongs', arguments)
   if (provider === 'navidrome') {
     const songs = await ND.playlistSongs(navidromeConfig(session), id)
     return { name: '', cover: '', trackCount: songs.length, songs }

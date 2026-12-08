@@ -4,6 +4,7 @@
 import { createReadStream } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { fail, readJson, sendJson } from '../../http.js'
+import { isKugou } from '../../../providers/ids.js'
 import { isAllowedCoverUrl } from '../../url-safety.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
 import { createCacheWriter } from '../../../services/media/cache-writer.js'
@@ -146,7 +147,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // KuGou's current /song/url can hand back an old CDN object for a
           // still-existing hash. Folia resolves that case through its legacy
           // mobile play-info endpoint; do the same before degrading quality.
-          if ((provider === 'kugou' || provider === 'kugouLite') && upstream.status === 404 && !legacyStreamRequest) {
+          if ((isKugou(provider)) && upstream.status === 404 && !legacyStreamRequest) {
             let legacy = null
             try {
               legacy = await resolveLegacyStream(provider, id)
@@ -167,7 +168,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // Folia falls back down the quality ladder before giving up. A CDN
           // 404 for a resolved level means that level is unavailable to this
           // account, not that the song is unplayable: retry one level lower.
-          if ((provider === 'kugou' || provider === 'kugouLite') && upstream.status === 404) {
+          if ((isKugou(provider)) && upstream.status === 404) {
             const lower = nextLowerOnlineQuality(quality)
             if (lower !== null) {
               if (upstream.body !== null) await upstream.body.cancel().catch(() => {})
@@ -185,7 +186,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // while the same file is served fine by another node). Asking the platform again
           // mints a fresh signature, so retry once at the same quality (a new node), then once
           // a level lower (Folia's ladder), and only then report.
-          const kugouAlreadyDegraded = (provider === 'kugou' || provider === 'kugouLite') && upstream.status === 404
+          const kugouAlreadyDegraded = (isKugou(provider)) && upstream.status === 404
           const refreshed = Math.max(0, Number(params.get('refresh')) || 0)
           // A media element asks for a new byte range on every seek. Each answer must be
           // bytes of the SAME file; lowering the quality mid-resource would mix two
