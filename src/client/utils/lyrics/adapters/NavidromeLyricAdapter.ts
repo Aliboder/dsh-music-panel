@@ -1,15 +1,15 @@
 import { LyricData } from '../../../../shared/types';
-import { LyricAdapter } from '../LyricAdapter';
+import { LyricAdapter } from '../parse/LyricAdapter';
 import { LyricProcessingOptions, RawNavidromeLyric } from '../types';
 import { parseLyricsAsync } from '../workerClient';
-import { detectTimedLyricFormat } from '../formatDetection';
-import { normalizeEmbeddedLrcText, normalizeEmbeddedStructuredLyrics } from '../embeddedLrcNormalization';
+import { detectTimedLyricFormat } from '../parse/formatDetection';
+import { normalizeEmbeddedLrcText, normalizeEmbeddedStructuredLyrics } from '../parse/embeddedLrcNormalization';
 import {
     isNavidromeStructuredLyricCollection,
     parseNavidromeStructuredLyrics,
     parseNavidromeStructuredLyricsCollection,
     selectPreferredNavidromeStructuredLyric,
-} from '../navidromeStructuredLyrics';
+} from '../parse/navidromeStructuredLyrics';
 
 // Navidrome v0.63+ exposes precise word timing through OpenSubsonic songLyrics v2 cue lines.
 export class NavidromeLyricAdapter implements LyricAdapter<RawNavidromeLyric> {

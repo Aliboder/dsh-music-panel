@@ -1,5 +1,5 @@
 import { LocalSong, LyricData } from '../../../shared/types';
-import { migrateLyricDataRenderHints, type MigrationResult } from './renderHints';
+import { migrateLyricDataRenderHints, type MigrationResult } from './render/renderHints';
 
 export interface MatchedLyricsCarrier {
     matchedLyrics?: LyricData;

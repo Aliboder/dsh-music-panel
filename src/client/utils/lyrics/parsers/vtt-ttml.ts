@@ -2,14 +2,14 @@
  * VTT 与 TTML 解析。
  */
 import { LyricData, Line, Word } from '../../../../shared/types';
-import type { TimedLyricFormat } from '../formatDetection';
-import { annotateLyricLines } from '../renderHints';
-import { buildTimedWords, estimateLrcLineEndTime } from '../estimatedLineTiming';
+import type { TimedLyricFormat } from '../parse/formatDetection';
+import { annotateLyricLines } from '../render/renderHints';
+import { buildTimedWords, estimateLrcLineEndTime } from '../layout/estimatedLineTiming';
 import type { LyricProcessingOptions } from '../types';
 import { TTMLParser } from '@applemusic-like-lyrics/ttml';
 import { DOMParser } from '@xmldom/xmldom';
-import { buildLyricDataFromTTMLResult } from '../ttmlConversion';
-import { LyricParseFormat, TimedTextEntry, DraftWord, DraftLine, TimestampMarker, LrcMetadata, ParsedTimedEntriesResult, GLOBAL_LRC_TIME_REGEX, GLOBAL_ANGLE_TIME_REGEX, LRC_LINE_TIME_REGEX, LEADING_LRC_TAGS_REGEX, LRC_METADATA_REGEX, AWLRC_LINE_REGEX, AWLRC_WORD_REGEX, INTERLUDE_FULL_TEXT, isInterludeLine, attachInterludes, finalizeParsedLyricLines, sortByStartTimeIfNeeded, ALTERNATE_TRACK_MATCH_WINDOW, lowerBoundByStartTime, findTranslationsForSortedStartTimes, parseTimestamp, collectTimestampMarkers, parseMetadataLine, maybeBuildPreciseLineDraft, buildPreciseLineDraft, parseSimpleTimedTextEntry, parseTimedTextEntries } from '../parserCore'
+import { buildLyricDataFromTTMLResult } from '../parse/ttmlConversion';
+import { LyricParseFormat, TimedTextEntry, DraftWord, DraftLine, TimestampMarker, LrcMetadata, ParsedTimedEntriesResult, GLOBAL_LRC_TIME_REGEX, GLOBAL_ANGLE_TIME_REGEX, LRC_LINE_TIME_REGEX, LEADING_LRC_TAGS_REGEX, LRC_METADATA_REGEX, AWLRC_LINE_REGEX, AWLRC_WORD_REGEX, INTERLUDE_FULL_TEXT, isInterludeLine, attachInterludes, finalizeParsedLyricLines, sortByStartTimeIfNeeded, ALTERNATE_TRACK_MATCH_WINDOW, lowerBoundByStartTime, findTranslationsForSortedStartTimes, parseTimestamp, collectTimestampMarkers, parseMetadataLine, maybeBuildPreciseLineDraft, buildPreciseLineDraft, parseSimpleTimedTextEntry, parseTimedTextEntries } from '../parse/parserCore'
 
 export const parseVTT = (
     vttString: string,

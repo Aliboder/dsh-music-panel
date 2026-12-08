@@ -1,5 +1,5 @@
 import type { AmllDbPlatform, LyricData, SongResult } from '../../../../shared/types';
-import { parseLyricsByFormat } from '../parserCore';
+import { parseLyricsByFormat } from '../parse/parserCore';
 import {
     buildAmllApiLyricsUrl,
     buildAmllApiSearchUrl,

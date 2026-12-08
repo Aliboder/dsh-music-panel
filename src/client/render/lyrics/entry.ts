@@ -7,19 +7,19 @@
  * `lyrics.bundle.js` and the client calls `MPFoliaLyrics.parse` instead of rolling its
  * own LRC parser.
  */
-import { LyricParserFactory } from '../../utils/lyrics/LyricParserFactory';
+import { LyricParserFactory } from '../../utils/lyrics/parse/LyricParserFactory';
 import type { RawLyricSource } from '../../utils/lyrics/types';
 
-export { LyricParserFactory } from '../../utils/lyrics/LyricParserFactory';
-export { detectNonTtmlTimedLyricFormat } from '../../utils/lyrics/formatDetection';
-export { serializeEnhancedLrc } from '../../utils/lyrics/enhancedLrcSerializer';
-export { ensureLyricDataRenderHints } from '../../utils/lyrics/renderHints';
-export { resolveLyricProcessingOptions } from '../../utils/lyrics/filtering';
-export { applyLyricStaffPolicy } from '../../utils/lyrics/staffCreditsPolicy';
-export { applyChorusRangesByTime, applyDetectedChorusEffects } from '../../utils/lyrics/chorusEffects';
-export { isPureMusicLyricLines, isPureMusicLyricText } from '../../utils/lyrics/pureMusic';
+export { LyricParserFactory } from '../../utils/lyrics/parse/LyricParserFactory';
+export { detectNonTtmlTimedLyricFormat } from '../../utils/lyrics/parse/formatDetection';
+export { serializeEnhancedLrc } from '../../utils/lyrics/parse/enhancedLrcSerializer';
+export { ensureLyricDataRenderHints } from '../../utils/lyrics/render/renderHints';
+export { resolveLyricProcessingOptions } from '../../utils/lyrics/render/filtering';
+export { applyLyricStaffPolicy } from '../../utils/lyrics/render/staffCreditsPolicy';
+export { applyChorusRangesByTime, applyDetectedChorusEffects } from '../../utils/lyrics/render/chorusEffects';
+export { isPureMusicLyricLines, isPureMusicLyricText } from '../../utils/lyrics/render/pureMusic';
 export { clearLyricOffsets, readLyricOffset, writeLyricOffset } from '../../utils/lyrics/lyricOffsetMemory';
-export { applyLyricLineRules, compileLyricLineRules, LYRIC_LINE_PRESETS } from '../../utils/lyrics/lyricLineRules';
+export { applyLyricLineRules, compileLyricLineRules, LYRIC_LINE_PRESETS } from '../../utils/lyrics/render/lyricLineRules';
 export {
   SEGMENTATION_DELIMITER,
   applyLyricWordSegmentation,
@@ -31,11 +31,11 @@ export {
   isLyricSegmentationRecord,
   parseSegmentationImport,
   SegmentationImportError,
-} from '../../utils/lyrics/lyricSegmentationRecord';
-import { applyLyricLineRules, compileLyricLineRules } from '../../utils/lyrics/lyricLineRules';
-import { applyLyricStaffPolicy } from '../../utils/lyrics/staffCreditsPolicy';
-import { applyChorusRangesByTime, applyDetectedChorusEffects } from '../../utils/lyrics/chorusEffects';
-import type { ChorusRange } from '../../utils/lyrics/chorusEffects';
+} from '../../utils/lyrics/layout/lyricSegmentationRecord';
+import { applyLyricLineRules, compileLyricLineRules } from '../../utils/lyrics/render/lyricLineRules';
+import { applyLyricStaffPolicy } from '../../utils/lyrics/render/staffCreditsPolicy';
+import { applyChorusRangesByTime, applyDetectedChorusEffects } from '../../utils/lyrics/render/chorusEffects';
+import type { ChorusRange } from '../../utils/lyrics/render/chorusEffects';
 import type { LyricData } from '../../../shared/types';
 
 /**

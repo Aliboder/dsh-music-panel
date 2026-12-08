@@ -1,6 +1,6 @@
 import { LyricData } from '../../../../shared/types';
-import { LyricAdapter } from '../LyricAdapter';
-import { processNeteaseLyrics } from '../neteaseProcessing';
+import { LyricAdapter } from '../parse/LyricAdapter';
+import { processNeteaseLyrics } from '../parse/neteaseProcessing';
 import { LyricProcessingOptions, RawNeteaseLyric } from '../types';
 
 export class NeteaseLyricAdapter implements LyricAdapter<RawNeteaseLyric> {

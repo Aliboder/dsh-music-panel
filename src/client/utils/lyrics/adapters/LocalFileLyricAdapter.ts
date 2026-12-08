@@ -1,11 +1,11 @@
 import { LyricData } from '../../../../shared/types';
-import { LyricAdapter } from '../LyricAdapter';
+import { LyricAdapter } from '../parse/LyricAdapter';
 import { LyricProcessingOptions, RawLocalFileLyric } from '../types';
 import { parseLyricsAsync } from '../workerClient';
-import { splitCombinedTimeline } from '../timelineSplitter';
-import { detectTimedLyricFormat } from '../formatDetection';
-import { extractAwlrcContainer } from '../awlrcContainer';
-import { parseFoliaLyricDocument } from '../foliaLyricDocument';
+import { splitCombinedTimeline } from '../layout/timelineSplitter';
+import { detectTimedLyricFormat } from '../parse/formatDetection';
+import { extractAwlrcContainer } from '../parse/awlrcContainer';
+import { parseFoliaLyricDocument } from '../parse/foliaLyricDocument';
 
 export class LocalFileLyricAdapter implements LyricAdapter<RawLocalFileLyric> {
     async parse(source: RawLocalFileLyric, options: LyricProcessingOptions = {}): Promise<LyricData | null> {

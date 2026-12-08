@@ -7,7 +7,7 @@
  * Folia's document sizes here are tens of KB; the Worker is an optimisation, not a
  * contract.
  */
-import { parseLyricsByFormat, type LyricParseFormat } from '../../utils/lyrics/parserCore';
+import { parseLyricsByFormat, type LyricParseFormat } from '../../utils/lyrics/parse/parserCore';
 import type { LyricData } from '../../../shared/types';
 import type { LyricProcessingOptions } from '../../utils/lyrics/types';
 

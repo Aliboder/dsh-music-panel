@@ -7186,7 +7186,7 @@ var MPFoliaLyrics = (() => {
     writeLyricOffset: () => writeLyricOffset
   });
 
-  // src/client/utils/lyrics/renderHints.ts
+  // src/client/utils/lyrics/render/renderHints.ts
   var MICRO_LINE_DURATION_THRESHOLD = 0.1;
   var SHORT_LINE_DURATION_THRESHOLD = 0.18;
   var MICRO_LINE_RENDER_FLOOR = 0.067;
@@ -7313,7 +7313,7 @@ var MPFoliaLyrics = (() => {
     return migrateLyricDataRenderHints(lyrics).value;
   };
 
-  // src/client/utils/lyrics/graphemeTiming.ts
+  // src/client/utils/lyrics/layout/graphemeTiming.ts
   var graphemeSegmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
   var splitLyricGraphemes = (text) => {
     if (!text) {
@@ -7325,7 +7325,7 @@ var MPFoliaLyrics = (() => {
     return Array.from(text);
   };
 
-  // src/client/utils/lyrics/estimatedLineTiming.ts
+  // src/client/utils/lyrics/layout/estimatedLineTiming.ts
   var buildTimedWords = (text, startTime, endTime) => {
     const duration = Math.max(endTime - startTime, 0.1);
     const rawTokens = text.split(/\s+/).filter((token) => token);
@@ -8345,7 +8345,7 @@ var MPFoliaLyrics = (() => {
   // src/client/utils/lyrics/parsers/vtt-ttml.ts
   var import_xmldom = __toESM(require_lib(), 1);
 
-  // src/client/utils/lyrics/ttmlConversion.ts
+  // src/client/utils/lyrics/parse/ttmlConversion.ts
   var NON_WESTERN_TEXT_REGEX = /[\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/u;
   var WESTERN_JOINABLE_TEXT_REGEX = /[\p{Script=Latin}\p{N}'’`-]/u;
   var seconds = (milliseconds) => Math.max((milliseconds ?? 0) / 1e3, 0);
@@ -8754,7 +8754,7 @@ var MPFoliaLyrics = (() => {
     };
   };
 
-  // src/client/utils/lyrics/parserCore.ts
+  // src/client/utils/lyrics/parse/parserCore.ts
   var GLOBAL_LRC_TIME_REGEX = /\[(\d{2,3}):(\d{2})[.:](\d{2,3})\]/g;
   var GLOBAL_ANGLE_TIME_REGEX = /<(\d{2,3}):(\d{2})[.:](\d{2,3})>/g;
   var LRC_LINE_TIME_REGEX = /^\[(\d{2,3}):(\d{2})[.:](\d{2,3})\]/;
@@ -9010,7 +9010,7 @@ var MPFoliaLyrics = (() => {
     }
   };
 
-  // src/client/utils/lyrics/filtering.ts
+  // src/client/utils/lyrics/render/filtering.ts
   var normalizeFilterPattern = (pattern) => pattern?.trim() || "";
   var compileLyricFilterPattern = (pattern) => {
     const normalized = normalizeFilterPattern(pattern);
@@ -9101,7 +9101,7 @@ var MPFoliaLyrics = (() => {
     });
   };
 
-  // src/client/utils/lyrics/formatDetection.ts
+  // src/client/utils/lyrics/parse/formatDetection.ts
   var VTT_TIMING_LINE_REGEX = /(?:^|\n)\s*(?:\d{2}:)?\d{2}:\d{2}\.\d{3}\s*-->\s*(?:\d{2}:)?\d{2}:\d{2}\.\d{3}/m;
   var ENHANCED_LRC_ANGLE_REGEX = /<\d{2}:\d{2}[.:]\d{2,3}>/;
   var ENHANCED_LRC_INLINE_BRACKET_REGEX = /(?:^|\n)\s*\[\d{2}:\d{2}[.:]\d{2,3}\][^\[\]\n]+(?:\[\d{2}:\d{2}[.:]\d{2,3}\][^\[\]\n]*)+/m;
@@ -9124,7 +9124,7 @@ var MPFoliaLyrics = (() => {
     return format === "ttml" ? "lrc" : format;
   }
 
-  // src/client/utils/lyrics/timelineSplitter.ts
+  // src/client/utils/lyrics/layout/timelineSplitter.ts
   var hasCjkScript = (text) => /[\u3400-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/u.test(text);
   var isRomanizationCandidate = (text) => {
     const lyricText = text.replace(/\[[^\]]*\]|<[^>]*>/gu, "");
@@ -9216,7 +9216,7 @@ var MPFoliaLyrics = (() => {
     }
   }
 
-  // src/client/utils/lyrics/lrcTimestamp.ts
+  // src/client/utils/lyrics/parse/lrcTimestamp.ts
   var formatLrcTimestamp = (timestampMs) => {
     const totalMs = Math.max(0, Math.floor(timestampMs));
     const minutes = Math.floor(totalMs / 6e4);
@@ -9225,7 +9225,7 @@ var MPFoliaLyrics = (() => {
     return `[${String(minutes).padStart(2, "0")}:${String(seconds2).padStart(2, "0")}.${String(centiseconds).padStart(2, "0")}]`;
   };
 
-  // src/client/utils/lyrics/embeddedLrcNormalization.ts
+  // src/client/utils/lyrics/parse/embeddedLrcNormalization.ts
   function isTranslationUsltTag(tag) {
     const language = tag.language?.toLowerCase();
     const descriptor = tag.descriptor?.toLowerCase() || "";
@@ -9291,7 +9291,7 @@ var MPFoliaLyrics = (() => {
     };
   }
 
-  // src/client/utils/lyrics/awlrcContainer.ts
+  // src/client/utils/lyrics/parse/awlrcContainer.ts
   var AWLRC_CONTAINER_REGEX = /\[awlrc:(.+)\]/;
   var CJK_SCRIPT_REGEX = /[\u3400-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/gu;
   var LATIN_LETTER_REGEX = /[A-Za-z]/g;
@@ -9370,7 +9370,7 @@ var MPFoliaLyrics = (() => {
     }
   };
 
-  // src/client/utils/lyrics/staffCredits.ts
+  // src/client/utils/lyrics/render/staffCredits.ts
   var STAFF_ROLE_KEYWORDS = [
     "\u4F5C\u8BCD",
     "\u4F5C\u66F2",
@@ -9584,7 +9584,7 @@ var MPFoliaLyrics = (() => {
     return { staffIndexes, memberIndexes, firstLyricIndex, headerLineCount, absorbedIndexes: [] };
   };
 
-  // src/client/utils/lyrics/pureMusic.ts
+  // src/client/utils/lyrics/render/pureMusic.ts
   var LRC_TAG_PATTERN = /\[[^\]]*]/g;
   var WORD_TIMING_TAG_PATTERN = /<[\d:.,\s]*>|\(\d+,\d+,\d+\)/g;
   var JSON_LINE_PATTERN = /^\s*\{.*}\s*$/;
@@ -9623,7 +9623,7 @@ var MPFoliaLyrics = (() => {
   };
   var isPureMusicLyricLines = (lines) => Boolean(lines?.length) && isPureMusicLyricText(lines.map((line) => line.fullText).join("\n"));
 
-  // src/client/utils/lyrics/neteaseProcessing.ts
+  // src/client/utils/lyrics/parse/neteaseProcessing.ts
   var extractNeteaseLyricPayload = (source) => {
     const mainLrc = source?.lrc?.lyric || null;
     const yrcLrc = source?.yrc?.lyric || source?.lrc?.yrc?.lyric || null;
@@ -9677,7 +9677,7 @@ var MPFoliaLyrics = (() => {
     }
   };
 
-  // src/client/utils/lyrics/navidromeStructuredLyrics.ts
+  // src/client/utils/lyrics/parse/navidromeStructuredLyrics.ts
   var pickMainCueLines = (lyrics) => {
     const mainAgentIds = new Set(
       lyrics.agents?.filter((agent) => agent.role === "main").map((agent) => agent.id) ?? []
@@ -9893,7 +9893,7 @@ var MPFoliaLyrics = (() => {
     }
   };
 
-  // src/client/utils/lyrics/wordSegmentation.ts
+  // src/client/utils/lyrics/layout/wordSegmentation.ts
   var PUNCTUATION_ONLY = /^[\s\p{P}\p{S}]+$/u;
   var isWordLikeText = (text) => !PUNCTUATION_ONLY.test(text);
   var segmentsFromBoundaries = (boundaries) => {
@@ -9937,7 +9937,7 @@ var MPFoliaLyrics = (() => {
     return segmentTextWords(line.fullText);
   };
 
-  // src/client/utils/lyrics/foliaLyricDocument.ts
+  // src/client/utils/lyrics/parse/foliaLyricDocument.ts
   var FOLIA_LYRIC_DOCUMENT_FORMAT = "folia-lyricdata";
   var FOLIA_LYRIC_DOCUMENT_VERSION = 1;
   var isFiniteNumber = (value) => typeof value === "number" && Number.isFinite(value);
@@ -10051,7 +10051,7 @@ var MPFoliaLyrics = (() => {
     }
   };
 
-  // src/client/utils/lyrics/LyricParserFactory.ts
+  // src/client/utils/lyrics/parse/LyricParserFactory.ts
   var LyricParserFactory = class {
     static async parse(source, options = {}) {
       const resolvedOptions = resolveLyricProcessingOptions(options);
@@ -10080,7 +10080,7 @@ var MPFoliaLyrics = (() => {
     }
   };
 
-  // src/client/utils/lyrics/enhancedLrcSerializer.ts
+  // src/client/utils/lyrics/parse/enhancedLrcSerializer.ts
   var MAX_TIMESTAMP_MS = (99 * 60 + 59) * 1e3 + 999;
   var clampTimestampMs = (seconds2) => Math.min(Math.max(Math.round(seconds2 * 1e3), 0), MAX_TIMESTAMP_MS);
   var splitTimestamp = (seconds2) => {
@@ -10181,7 +10181,7 @@ var MPFoliaLyrics = (() => {
 `;
   };
 
-  // src/client/utils/lyrics/staffCreditsAbsorb.ts
+  // src/client/utils/lyrics/render/staffCreditsAbsorb.ts
   var isShortLine = (line, maxDuration) => !isFillerLine(line) && line.endTime - line.startTime < maxDuration;
   var sortAscending = (values) => [...values].sort((a, b) => a - b);
   var collectShortRun = (lines, start, step, memberSet, maxDuration) => {
@@ -10234,7 +10234,7 @@ var MPFoliaLyrics = (() => {
     };
   };
 
-  // src/client/utils/lyrics/staffCreditsDecision.ts
+  // src/client/utils/lyrics/render/staffCreditsDecision.ts
   var TAIL_MARGIN_SECONDS = 1;
   var needsRetime = (staffLines, windowEnd, minDwell) => {
     for (let index = 0; index < staffLines.length; index += 1) {
@@ -10278,7 +10278,7 @@ var MPFoliaLyrics = (() => {
     return { ...base, verdict: "hide", windowSeconds };
   };
 
-  // src/client/utils/lyrics/staffCreditsRewrite.ts
+  // src/client/utils/lyrics/render/staffCreditsRewrite.ts
   var retimeSyllables = (syllables, shift) => syllables?.map((syllable) => ({
     ...syllable,
     startTime: shift(syllable.startTime),
@@ -10345,7 +10345,7 @@ var MPFoliaLyrics = (() => {
     return next;
   };
 
-  // src/client/utils/lyrics/staffCreditsPolicy.ts
+  // src/client/utils/lyrics/render/staffCreditsPolicy.ts
   var DEFAULT_LYRIC_STAFF_POLICY = "smart";
   var DEFAULT_LYRIC_STAFF_MIN_DWELL_SECONDS = 1.5;
   var DEFAULT_LYRIC_STAFF_ABSORB_MODE = "off";
@@ -10444,7 +10444,7 @@ var MPFoliaLyrics = (() => {
     return chorusLines;
   };
 
-  // src/client/utils/lyrics/chorusEffects.ts
+  // src/client/utils/lyrics/render/chorusEffects.ts
   var CHORUS_EFFECTS = ["bars", "circles", "beams"];
   var applyDetectedChorusEffects = (lyrics, mainLrc, random = Math.random) => {
     const chorusLines = detectChorusLines(mainLrc);
@@ -10587,7 +10587,7 @@ var MPFoliaLyrics = (() => {
     persist(map);
   };
 
-  // src/client/utils/lyrics/lyricLineRules.ts
+  // src/client/utils/lyrics/render/lyricLineRules.ts
   var LYRIC_LINE_PRESETS = [
     { id: "copyright", words: ["\u7248\u6743\u6240\u6709", "\u672A\u7ECF\u8BB8\u53EF", "\u672A\u7ECF\u6388\u6743", "\u4E0D\u5F97\u7FFB\u5531", "\u7981\u6B62\u7FFB\u5531", "\u4FB5\u6743\u5FC5\u7A76", "all rights reserved", "copyright", "\xA9", "\u2117"] },
     { id: "lyricSource", words: ["\u6B4C\u8BCD\u8D21\u732E\u8005", "\u7FFB\u8BD1\u8D21\u732E\u8005", "\u6B4C\u8BCD\u6765\u6E90", "\u6B4C\u8BCD\u6765\u81EA", "\u6B4C\u8BCD\u63D0\u4F9B", "\u6B4C\u8BCD\u5236\u4F5C", "\u6B4C\u8BCD\u6821\u5BF9", "lrc by"] }
@@ -10731,7 +10731,7 @@ var MPFoliaLyrics = (() => {
     return slices;
   };
 
-  // src/client/utils/lyrics/lyricSegmentationRecord.ts
+  // src/client/utils/lyrics/layout/lyricSegmentationRecord.ts
   var SEGMENTATION_DELIMITER = "/";
   var getLyricLineSegmentationKey = (line) => `${Math.round(line.startTime * 1e3)}|${line.fullText}`;
   var createLyricSegmentationRecord = (songKey, source, lines) => ({

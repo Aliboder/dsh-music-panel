@@ -1,10 +1,10 @@
 import { LyricData } from '../../../../shared/types';
-import { LyricAdapter } from '../LyricAdapter';
+import { LyricAdapter } from '../parse/LyricAdapter';
 import { LyricProcessingOptions, RawEmbeddedLyric } from '../types';
 import { parseLyricsAsync } from '../workerClient';
-import { detectTimedLyricFormat } from '../formatDetection';
-import { normalizeEmbeddedLrcText, normalizeEmbeddedUsltTags } from '../embeddedLrcNormalization';
-import { extractAwlrcContainer } from '../awlrcContainer';
+import { detectTimedLyricFormat } from '../parse/formatDetection';
+import { normalizeEmbeddedLrcText, normalizeEmbeddedUsltTags } from '../parse/embeddedLrcNormalization';
+import { extractAwlrcContainer } from '../parse/awlrcContainer';
 
 export class EmbeddedLyricAdapter implements LyricAdapter<RawEmbeddedLyric> {
     async parse(source: RawEmbeddedLyric, options: LyricProcessingOptions = {}): Promise<LyricData | null> {

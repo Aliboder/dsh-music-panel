@@ -1,5 +1,5 @@
 import { LyricData } from '../../../../shared/types';
-import { LyricAdapter } from '../LyricAdapter';
+import { LyricAdapter } from '../parse/LyricAdapter';
 import { LyricProcessingOptions, RawQrcLyric } from '../types';
 import { parseLyricsAsync } from '../workerClient';
 

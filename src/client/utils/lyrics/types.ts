@@ -1,5 +1,5 @@
 import { LyricData } from '../../../shared/types';
-import type { LyricParseFormat } from './parserCore';
+import type { LyricParseFormat } from './parse/parserCore';
 import type { StructuredLyric, StructuredLyricLine } from '../../types/navidrome';
 
 export type UnifiedLyric = LyricData;
