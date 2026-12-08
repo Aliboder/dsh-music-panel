@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { chunkRequire } from './helpers/chunk-require.mjs'
 
 global.window = {
   __ModuleLoader__: {
@@ -70,10 +71,10 @@ const React = {
 await import('../../client.js')
 
 const definition = globalThis.__dshMusicDef
-const api = definition.factory((name) => {
+const api = definition.factory(chunkRequire((name) => {
   assert.equal(name, 'react')
   return React
-})
+}))
 
 api.apply({
   effect(factory) {
@@ -92,6 +93,7 @@ api.apply({
 
 const internals = api.__internals
 assert.ok(internals, 'client exposes its internals to tests')
+await internals.loadFoliaVisual()
 
 const bg = internals.FOLIA_BG
 assert.ok(bg, 'the compiled Folia backgrounds bundle must load')
@@ -158,4 +160,3 @@ assert.match(
 )
 
 console.log('folia-backgrounds.test.mjs ok')
-

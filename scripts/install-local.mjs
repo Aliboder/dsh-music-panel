@@ -19,14 +19,22 @@
 
 import { spawnSync } from 'node:child_process'
 import { cp, mkdir, readFile, realpath, rm, stat } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+// Package-root client chunks (src/client/chunks.json) ship beside client.js and are
+// served by DSH under /plugins/<id>/client.<name>.js; a copy that misses one breaks
+// the lyrics stage at runtime, not at build time.
+const CHUNK_FILES = Object.keys(
+  JSON.parse(readFileSync(join(ROOT, 'src/client/chunks.json'), 'utf8')).chunks,
+).map((name) => `client.${name}.js`)
 const ENTRY_FILES = [
   'index.js',
   'client.js',
+  ...CHUNK_FILES,
   'cordis.patch.yml',
   'icon.svg',
   'README.md',
@@ -36,7 +44,8 @@ const ENTRY_FILES = [
   'package.json',
 ]
 // `src/` ships only the Host half (`src/host/**`); the client and the Folia styles are
-// already bundled into `client.js`, and `locale/` is a directory of its own.
+// already bundled into `client.js` / `client.<name>.js`, and `locale/` is a directory
+// of its own.
 const HOST_SOURCE = join(ROOT, 'src', 'host')
 const LOCALE_SOURCE = join(ROOT, 'locale')
 // The plugin-details page reads meta.detail from locale and the document/image it names.

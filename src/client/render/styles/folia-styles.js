@@ -6,17 +6,8 @@
  * lines, theme, audio bands) and mounts the selected style once per song.
  */
 
-var FOLIA_STYLES = (function () {
-  try {
-    if (typeof __mpStylesBundle !== 'function') return null
-    return __mpStylesBundle()
-  } catch (error) {
-    if (typeof console !== 'undefined' && console.warn) {
-      console.warn('[dsh-music] Folia styles unavailable:', error && error.message)
-    }
-    return null
-  }
-})()
+// FOLIA_STYLES lives in folia-visual.js: the 11.5MB bundle now loads on demand
+// through client.visual.js, so it is null until the first stage/backdrop mounts.
 
 var FOLIA_STYLE_META = [
   // Same order values as each style's own entry.tsx in Folia.
@@ -557,21 +548,28 @@ class FoliaStyleBoundary extends React.Component {
 }
 
 function registerFoliaStyle(meta) {
-  if (FOLIA_STYLES === null || foliaStyleEntry(meta.id) === null) return
   mpRegisterStyle({
     id: meta.id,
     labelKey: meta.labelKey,
     glyph: meta.glyph,
     order: meta.order,
     render: function (props) {
-      return h(FoliaStyleHost, Object.assign({}, props, { mode: meta.id }))
+      return h(FoliaLazyStyle, Object.assign({}, props, { mode: meta.id }))
     },
   })
 }
 
+/**
+ * 启动时只登记元数据（目录、随机池、设置项因此都是完整的）；真正需要绘制时才
+ * 拉 client.visual.js，到达前渲染纯文本歌词，到达后自动重渲染。
+ */
+function FoliaLazyStyle(props) {
+  var ready = useFoliaStylesReady()
+  if (!ready) return foliaPlainFallback(props)
+  return h(FoliaStyleHost, props)
+}
+
 FOLIA_STYLE_META.forEach(registerFoliaStyle)
-
-
 
 
 

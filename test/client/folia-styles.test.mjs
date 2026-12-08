@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { chunkRequire } from './helpers/chunk-require.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -76,10 +77,10 @@ const React = {
 await import('../../client.js')
 
 const definition = globalThis.__dshMusicDef
-const api = definition.factory((name) => {
+const api = definition.factory(chunkRequire((name) => {
   assert.equal(name, 'react')
   return React
-})
+}))
 
 api.apply({
   effect(factory) {
@@ -97,6 +98,7 @@ api.apply({
 })
 
 const internals = api.__internals
+await internals.loadFoliaVisual()
 const styles = internals.FOLIA_STYLES
 assert.ok(styles, 'the compiled Folia styles bundle must load')
 // The host merges each style's prefs over the bundle's exported defaults; metaphor

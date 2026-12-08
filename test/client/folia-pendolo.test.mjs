@@ -9,6 +9,7 @@
  */
 
 import assert from 'node:assert/strict'
+import { chunkRequire } from './helpers/chunk-require.mjs'
 
 global.window = {
   __ModuleLoader__: {
@@ -68,10 +69,10 @@ const React = {
 await import('../../client.js')
 
 const definition = globalThis.__dshMusicDef
-const api = definition.factory((name) => {
+const api = definition.factory(chunkRequire((name) => {
   assert.equal(name, 'react')
   return React
-})
+}))
 
 api.apply({
   effect(factory) {
@@ -90,6 +91,8 @@ api.apply({
 
 const internals = api.__internals
 assert.ok(internals, 'client exposes its internals to tests')
+// 视觉包现在是按需 chunk：先加载再读 FOLIA_PENDOLO。
+await internals.loadFoliaVisual()
 
 const bundle = internals.FOLIA_PENDOLO
 assert.ok(bundle, 'the compiled Folia Pendolo bundle must load')
@@ -136,4 +139,3 @@ assert.ok(Array.isArray(theme.fontFamilyStack) && theme.fontFamilyStack.length >
 assert.ok(Array.isArray(theme.wordColors))
 
 console.log('folia-pendolo.test.mjs ok')
-

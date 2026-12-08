@@ -1,19 +1,25 @@
 #!/usr/bin/env node
 /**
- * Build client.js from src/ fragments.
+ * Build client.js (entry) and the on-demand chunks from src/ fragments.
  *
  * The shipped artifact stays a single zero-build script for the host; this
  * script only concatenates the sources in an explicit order and fails on
  * duplicate top-level declarations (the 0.11.1 client had two).
  *
- *   node scripts/build-client.mjs            # write client.js
- *   node scripts/build-client.mjs --check    # fail if client.js is stale
+ * Fragments listed in src/client/chunks.json are removed from client.js and
+ * emitted as `client.<name>.js` beside it, loaded by DSH's
+ * `require.async('./client.<name>.js')` on first use. Chunk bodies are
+ * minified; the entry stays readable. Rules: A_other/docs/客户端分包方案.md.
+ *
+ *   node scripts/build-client.mjs            # write client.js + chunks
+ *   node scripts/build-client.mjs --check    # fail if any artifact is stale
  */
 
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { transform } from 'esbuild'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PKG = JSON.parse(readFileSync(join(HERE, '..', 'package.json'), 'utf8'))
@@ -41,9 +47,40 @@ function readManifest() {
 }
 const FILES = readManifest()
 
-function readFragments() {
+/**
+ * Chunked fragments: `chunks.json` moves them out of the entry into
+ * `client.<name>.js`. Each chunked path must still appear in the manifest, so
+ * moving one between entry and chunk is always an explicit edit of both.
+ */
+const CHUNKS = join(ROOT, 'src/client/chunks.json')
+const CHUNK_FILE = /^client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js$/
+function readChunks() {
+  const raw = JSON.parse(readFileSync(CHUNKS, 'utf8'))
+  if (raw === null || raw.version !== 1 || typeof raw.chunks !== 'object' || raw.chunks === null) {
+    throw new Error('src/client/chunks.json must be { version: 1, chunks: { name: [fragment] } }')
+  }
+  const chunks = new Map()
+  const claimed = new Set()
+  for (const [name, files] of Object.entries(raw.chunks)) {
+    if (!/^[a-z][a-z0-9-]*$/.test(name)) throw new Error(`invalid chunk name: ${name}`)
+    if (!CHUNK_FILE.test(`client.${name}.js`)) throw new Error(`chunk file name rejected by DSH: client.${name}.js`)
+    if (!Array.isArray(files) || files.length === 0) throw new Error(`chunk ${name} has no fragments`)
+    for (const relative of files) {
+      if (typeof relative !== 'string' || relative === '' || relative.includes('..')) {
+        throw new Error(`invalid chunk fragment path: ${relative}`)
+      }
+      if (claimed.has(relative)) throw new Error(`fragment in two chunks: ${relative}`)
+      if (!FILES.includes(relative)) throw new Error(`chunk fragment is not in the manifest: ${relative}`)
+      claimed.add(relative)
+    }
+    chunks.set(name, files)
+  }
+  return { chunks, claimed }
+}
+
+function readFragments(files) {
   const out = []
-  for (const relative of FILES) {
+  for (const relative of files) {
     const absolute = join(ROOT, relative)
     if (!existsSync(absolute)) {
       throw new Error(`missing fragment: ${relative}`)
@@ -88,8 +125,78 @@ function assertNoDuplicates(fragments) {
   return seen.size
 }
 
-function build() {
-  const fragments = readFragments()
+/** `styles.bundle.js` → `{ key: 'styles', factory: '__mpStylesBundle' }`. */
+function chunkKeyOf(relative) {
+  const base = relative.split('/').pop().replace(/\.bundle\.js$/, '')
+  return { key: base, factory: `__mp${base[0].toUpperCase()}${base.slice(1)}Bundle` }
+}
+
+/**
+ * One `client.<name>.js`: wrap the untouched bundle functions in a lazy-CJS
+ * registration and initialize them on materialization. A bundle that throws
+ * becomes null, exactly like the entry's old top-level try/catch did.
+ */
+async function buildChunk(name, files) {
+  const fragments = readFragments(files)
+  const indent = (text) => text.replace(/^(?=.)/gm, '    ')
+  const exportsList = fragments.map((fragment) => {
+    const { key, factory } = chunkKeyOf(fragment.file)
+    if (!fragment.text.includes(`function ${factory}(`)) {
+      throw new Error(`chunk ${name}: ${fragment.file} does not define ${factory}`)
+    }
+    return { key, factory }
+  })
+  const body = fragments
+    .map((fragment) => `    // ── ${fragment.file}\n${indent(fragment.text)}`)
+    .join('\n\n')
+  const returned = exportsList
+    .map((entry) => `      ${entry.key}: __mpChunkInit(${JSON.stringify(entry.key)}, ${entry.factory}),`)
+    .join('\n')
+  const source = `/**
+ * dsh-music-panel — client chunk: ${name}.
+ *
+ * GENERATED FILE. Edit src/** instead, then run: node scripts/build-client.mjs
+ * Loaded by client.js through require.async('./client.${name}.js').
+ */
+
+window.__ModuleLoader__.load({
+  id: '${MODULE_ID}',
+  chunk: 'client.${name}.js',
+  deps: [],
+  factory: function (require) {
+    'use strict'
+
+${body}
+
+    function __mpChunkInit(label, build) {
+      try {
+        return build()
+      } catch (error) {
+        if (typeof console !== 'undefined' && console.warn) {
+          console.warn('[dsh-music] ' + label + ' bundle unavailable:', error && error.message)
+        }
+        return null
+      }
+    }
+
+    return {
+${returned}
+    }
+  },
+})
+`
+  const minified = await transform(source, {
+    minify: true,
+    target: 'chrome120',
+    loader: 'js',
+    legalComments: 'inline',
+  })
+  return { file: join(ROOT, `client.${name}.js`), label: `client.${name}.js`, text: `${minified.code.trimEnd()}\n` }
+}
+
+async function build() {
+  const { chunks, claimed } = readChunks()
+  const fragments = readFragments(FILES.filter((relative) => !claimed.has(relative)))
   const declared = assertNoDuplicates(fragments)
   // Indent only lines that have content: `^` also matches blank lines, which
   // turned every separator into four trailing spaces and made the generated
@@ -222,8 +329,17 @@ ${body}
           foliaPendoloLines: typeof foliaPendoloLines === 'function' ? foliaPendoloLines : null,
           foliaPendoloTheme: typeof foliaPendoloTheme === 'function' ? foliaPendoloTheme : null,
           // 延迟构建的 Folia 包：这里只挂 getter，测试读取时才真正构建（见下方 defineProperty）。
-          FOLIA_PENDOLO: typeof FOLIA_PENDOLO !== 'undefined' ? FOLIA_PENDOLO : null,
-          FOLIA_BG: typeof FOLIA_BG !== 'undefined' ? FOLIA_BG : null,
+          // 视觉包按需加载：getter 每次读当前值，测试先 await loadFoliaVisual()。
+          get FOLIA_PENDOLO() {
+            return typeof FOLIA_PENDOLO !== 'undefined' ? FOLIA_PENDOLO : null
+          },
+          get FOLIA_BG() {
+            return typeof FOLIA_BG !== 'undefined' ? FOLIA_BG : null
+          },
+          // 视觉包按需加载：测试先 await loadFoliaVisual()，再读 FOLIA_* 或走渲染。
+          loadFoliaVisual: typeof loadFoliaVisual === 'function' ? loadFoliaVisual : null,
+          foliaVisualLoaded: typeof foliaVisualLoaded === 'function' ? foliaVisualLoaded : null,
+          mpLoadChunk: typeof mpLoadChunk === 'function' ? mpLoadChunk : null,
           foliaBackgroundConfig: typeof foliaBackgroundConfig === 'function' ? foliaBackgroundConfig : null,
           // Folia's band maths (folia-audio.js): pure, so a test can feed it a wave.
           foliaAudioBandsFromWave: typeof foliaAudioBandsFromWave === 'function' ? foliaAudioBandsFromWave : null,
@@ -249,7 +365,9 @@ ${body}
           mpLocalWords: typeof mpLocalWords === 'function' ? mpLocalWords : null,
           mpGenerateLocalThemeForSong: typeof mpGenerateLocalThemeForSong === 'function' ? mpGenerateLocalThemeForSong : null,
           mpGetLocalTheme: typeof mpGetLocalTheme === 'function' ? mpGetLocalTheme : null,
-          FOLIA_STYLES: typeof FOLIA_STYLES !== 'undefined' ? FOLIA_STYLES : null,
+          get FOLIA_STYLES() {
+            return typeof FOLIA_STYLES !== 'undefined' ? FOLIA_STYLES : null
+          },
           FOLIA_STYLE_META: typeof FOLIA_STYLE_META !== 'undefined' ? FOLIA_STYLE_META : null,
           // Saved word segmentation (Folia's lyricSegmentationRecord): the dialog test drives
           // the exchange end to end, and the display pass must bake what it saved.
@@ -279,31 +397,32 @@ ${body}
   },
 })
 `
-  return { output, declared, fragments: fragments.length }
+  const outputs = [{ file: OUT, label: 'client.js', text: output }]
+  for (const [name, files] of chunks) outputs.push(await buildChunk(name, files))
+  return { outputs, declared, fragments: fragments.length }
 }
 
-const result = build()
+const result = await build()
 const check = process.argv.includes('--check')
 
 if (check) {
-  const current = existsSync(OUT) ? readFileSync(OUT, 'utf8') : ''
-  if (current !== result.output) {
-    console.error('client.js is stale. Run: node scripts/build-client.mjs')
+  const stale = result.outputs.filter((output) => {
+    const current = existsSync(output.file) ? readFileSync(output.file, 'utf8') : ''
+    return current !== output.text
+  })
+  if (stale.length > 0) {
+    console.error(`${stale.map((output) => output.label).join(', ')} stale. Run: node scripts/build-client.mjs`)
     process.exit(1)
   }
-  console.log(`client.js up to date (${result.fragments} fragments, ${result.declared} top-level names)`)
+  const sizes = result.outputs.map((output) => `${output.label} ${output.text.length}`).join(', ')
+  console.log(`client artifacts up to date (${result.fragments} fragments, ${result.declared} top-level names; ${sizes})`)
 } else {
-  writeFileSync(OUT, result.output, 'utf8')
-  console.log(
-    `client.js written: ${result.fragments} fragments, ${result.declared} top-level names, ${result.output.length} bytes`,
-  )
+  for (const output of result.outputs) {
+    writeFileSync(output.file, output.text, 'utf8')
+    console.log(`${output.label} written: ${output.text.length} bytes`)
+  }
+  console.log(`entry: ${result.fragments} fragments, ${result.declared} top-level names`)
 }
-
-
-
-
-
-
 
 
 

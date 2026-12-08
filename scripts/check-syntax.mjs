@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 /** Syntax-check the shipped Host/Client source tree without keeping a path list. */
 import { execFileSync } from 'node:child_process'
-import { readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const ROOTS = ['index.js', 'client.js', 'src/host', 'src/client']
+// Chunk 产物在包根，名字由 src/client/chunks.json 决定；新增 chunk 自动纳入语法检查。
+const CHUNKS = JSON.parse(readFileSync(join(ROOT, 'src/client/chunks.json'), 'utf8'))
+const CHUNK_FILES = Object.keys(CHUNKS.chunks ?? {}).map((name) => `client.${name}.js`)
+const ROOTS = ['index.js', 'client.js', ...CHUNK_FILES, 'src/host', 'src/client']
 const SKIP = /(?:\.bundle\.js|node_modules|\/vendor\/)/
 
 function walk(target, out = []) {
@@ -47,4 +50,3 @@ if (failures.length > 0) {
 } else {
   console.log(`[syntax] ok: ${checked} files`)
 }
-

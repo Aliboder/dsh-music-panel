@@ -9,17 +9,8 @@
  * renderer itself.
  */
 
-var FOLIA_PENDOLO = (function () {
-  try {
-    if (typeof __mpPendoloBundle !== 'function') return null
-    return __mpPendoloBundle()
-  } catch (error) {
-    if (typeof console !== 'undefined' && console.warn) {
-      console.warn('[dsh-music] Folia pendolo unavailable:', error && error.message)
-    }
-    return null
-  }
-})()
+// FOLIA_PENDOLO lives in folia-visual.js: the bundle ships inside client.visual.js
+// and loads on demand, so the renderer and its defaults are resolved lazily.
 
 /** Folia's default sans stack; the theme builder resolves it for the renderer. */
 var FOLIA_PENDOLO_FONT_STACK = [
@@ -189,9 +180,15 @@ function foliaPendoloLines(lines) {
 // The band maths lives in folia-audio.js (Folia's own write path); this stage only
 // pushes a frame of it into its MotionValues.
 
-var FoliaPendoloRenderer = FOLIA_PENDOLO !== null && FOLIA_PENDOLO.VisualizerPendolo
-  ? (typeof React.memo === 'function' ? React.memo(FOLIA_PENDOLO.VisualizerPendolo) : FOLIA_PENDOLO.VisualizerPendolo)
-  : null
+var FoliaPendoloRendererCache = null
+
+function foliaPendoloRenderer() {
+  if (FoliaPendoloRendererCache !== null) return FoliaPendoloRendererCache
+  if (FOLIA_PENDOLO === null || typeof FOLIA_PENDOLO.VisualizerPendolo !== 'function') return null
+  var renderer = FOLIA_PENDOLO.VisualizerPendolo
+  FoliaPendoloRendererCache = typeof React.memo === 'function' ? React.memo(renderer) : renderer
+  return FoliaPendoloRendererCache
+}
 
 function FoliaPendoloStage(props) {
   var snapshot = usePlayerSnapshot()
@@ -319,14 +316,20 @@ function FoliaPendoloStage(props) {
     staticMode: false,
     seed: seed,
     coverUrl: '',
-    pendoloTuning: Object.assign({}, FOLIA_PENDOLO.DEFAULT_PENDOLO_TUNING, prefs.pendoloTuning || {}),
+    pendoloTuning: Object.assign({}, (FOLIA_PENDOLO && FOLIA_PENDOLO.DEFAULT_PENDOLO_TUNING) || {}, prefs.pendoloTuning || {}),
     onLyricLineSeek: seek,
   }
-  return h(FoliaPendoloRenderer, foliaProps)
+  return h(foliaPendoloRenderer(), foliaProps)
 }
 
 function renderFoliaPendolo(props) {
-  if (FoliaPendoloRenderer === null || typeof useMotionValue !== 'function') {
+  return h(FoliaPendoloLazy, props)
+}
+
+/** 首次绘制时拉视觉包；到达前用经典的纯文本样式占位。 */
+function FoliaPendoloLazy(props) {
+  var ready = useFoliaPendoloReady()
+  if (!ready || foliaPendoloRenderer() === null || typeof useMotionValue !== 'function') {
     var classic = mpStyleOf('monet')
     return classic === null ? null : classic.render(Object.assign({}, props, { variant: 'standard' }))
   }
@@ -340,8 +343,6 @@ mpRegisterStyle({
   glyph: 'clock',
   render: renderFoliaPendolo,
 })
-
-
 
 
 

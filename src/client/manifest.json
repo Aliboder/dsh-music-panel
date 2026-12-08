@@ -3,9 +3,8 @@
   "fragments": [
     "src/client/app/runtime.js",
     "src/client/vendor/react-global.js",
+    "src/client/app/client-chunks.js",
     "src/client/vendor/framer.bundle.js",
-    "src/client/vendor/pixi.bundle.js",
-    "src/client/vendor/three.bundle.js",
     "src/client/vendor/framer-aliases.js",
     "src/client/vendor/pixi-global.js",
     "src/client/vendor/three-global.js",
@@ -41,6 +40,7 @@
     "src/client/render/three-stage.js",
     "src/folia-build/pendolo.bundle.js",
     "src/client/render/styles/folia-audio.js",
+    "src/client/render/styles/folia-visual.js",
     "src/client/render/styles/folia-pendolo.js",
     "src/folia-build/styles.bundle.js",
     "src/client/render/styles/folia-local-theme.js",

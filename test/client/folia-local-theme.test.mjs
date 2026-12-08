@@ -7,6 +7,7 @@
  */
 
 import assert from 'node:assert/strict'
+import { chunkRequire } from './helpers/chunk-require.mjs'
 
 global.window = {
   __ModuleLoader__: { load(definition) { globalThis.__dshMusicDef = definition } },
@@ -62,7 +63,7 @@ const React = {
 await import('../../client.js')
 
 const definition = globalThis.__dshMusicDef
-const api = definition.factory(() => React)
+const api = definition.factory(chunkRequire(() => React))
 api.apply({
   effect(factory) {
     return factory()
@@ -79,6 +80,7 @@ api.apply({
 })
 
 const internals = api.__internals
+await internals.loadFoliaVisual()
 const moodOf = internals.mpLocalMoodOf
 const wordsOf = internals.mpLocalWords
 const buildTheme = internals.mpBuildLocalTheme
@@ -135,4 +137,3 @@ assert.equal(getLocalTheme('/music/b.flac'), generated)
 assert.equal(getLocalTheme('/music/does-not-exist.flac'), null)
 
 console.log('folia-local-theme.test.mjs ok')
-
