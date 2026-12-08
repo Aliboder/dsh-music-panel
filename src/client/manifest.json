@@ -196,6 +196,7 @@
     "src/client/components/ui/now-playing/lyricControls.js",
     "src/client/components/ui/now-playing/icu.js",
     "src/client/components/ui/now-playing/lyric-column.js",
+    "src/client/components/ui/now-playing/lyric-text.js",
     "src/client/components/ui/now-playing/index.js",
     "src/client/components/ui/settings/parts.js",
     "src/client/components/ui/settings/hifi.js",

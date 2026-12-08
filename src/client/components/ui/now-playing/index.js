@@ -421,30 +421,10 @@ function NowPlaying(props) {
   )
 
   // 本地 tab: the timeline offset, the lyric source's name, the lyric text to export.
-  var lyricSourceLabel =
-    lyricSource === 'embedded'
-      ? t('sheet.srcEmbedded')
-      : lyricSource === 'lrc' || lyricSource === 'local'
-        ? t('sheet.srcLocal')
-        : lyricSource === 'online'
-          ? t('sheet.srcOnline')
-          : lyricSource === 'imported'
-            ? t('sheet.srcImported')
-            : lyricSource === 'pure'
-              ? t('sheet.srcPureMusic')
-              : ''
-  var lyricsText = lyrics
-    .map(function (line) {
-      var total = mpLineStart(line) || 0
-      var minutes = Math.floor(total / 60)
-      var seconds = total % 60
-      var stamp =
-        '[' + (minutes < 10 ? '0' : '') + String(minutes) + ':' + (seconds < 10 ? '0' : '') + seconds.toFixed(2) + ']'
-      var text = stamp + String(line.fullText !== undefined ? line.fullText : line.text || '')
-      if (line.translation) text += '\n' + stamp + String(line.translation)
-      return text
-    })
-    .join('\n')
+  // 本地 tab: the timeline offset, the lyric source's name, the lyric text to export.
+  // 两条纯规则（来源标签、导出 LRC）在 now-playing/lyric-text.js。
+  var lyricSourceLabel = nowPlayingLyricSourceLabel(lyricSource)
+  var lyricsText = nowPlayingLyricExportText(lyrics)
 
   // The parsed document the lines on screen came from, before the display-time pass:
   // a change of the listener's line rules re-runs that pass on it (Folia's setter does
