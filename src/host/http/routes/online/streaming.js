@@ -33,7 +33,7 @@ function ok(res, ...args) { sendJson(res, ...args); return true }
 function err(res, ...args) { fail(res, ...args); return true }
 
 export async function handleStreamingRoutes(ctx, req, res, route) {
-  const { REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamUrlCache, STREAM_URL_TTL_MS, streamUrlKey, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches } = ctx
+  const { getHandle, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamUrlCache, STREAM_URL_TTL_MS, streamUrlKey, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches } = ctx
   const { url, pathname, method, params } = route
     if (pathname === '/online/stream' && (method === 'GET' || method === 'HEAD')) {
       const provider = (params.get('provider') || '').trim()
@@ -162,10 +162,10 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
               if (upstream.body !== null) await upstream.body.cancel().catch(() => {})
               const retryUrl = new URL(req.url ?? '/', 'http://localhost')
               retryUrl.searchParams.set('legacy', '1')
-              return handle(
+              return getHandle()(
                 Object.assign(Object.create(req), { url: retryUrl.pathname + retryUrl.search }),
                 res,
-                { ...ctx, url: retryUrl, params: retryUrl.searchParams },
+                { ...ctx, url: retryUrl, pathname, method, params: retryUrl.searchParams },
               )
             }
           }
@@ -178,10 +178,10 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
               if (upstream.body !== null) await upstream.body.cancel().catch(() => {})
               const retryUrl = new URL(req.url ?? '/', 'http://localhost')
               retryUrl.searchParams.set('quality', lower)
-              return handle(
+              return getHandle()(
                 Object.assign(Object.create(req), { url: retryUrl.pathname + retryUrl.search }),
                 res,
-                { ...ctx, url: retryUrl, params: retryUrl.searchParams },
+                { ...ctx, url: retryUrl, pathname, method, params: retryUrl.searchParams },
               )
             }
           }
@@ -203,10 +203,10 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
             const retryUrl = new URL(req.url ?? '/', 'http://localhost')
             retryUrl.searchParams.set('refresh', String(refreshed + 1))
             if (nextQuality !== quality) retryUrl.searchParams.set('quality', nextQuality)
-            return handle(
+            return getHandle()(
               Object.assign(Object.create(req), { url: retryUrl.pathname + retryUrl.search }),
               res,
-              { ...ctx, url: retryUrl, params: retryUrl.searchParams },
+              { ...ctx, url: retryUrl, pathname, method, params: retryUrl.searchParams },
             )
           }
           return err(res, 502, 'UPSTREAM_FAILED', cdnFailureMessage(upstream.status), {

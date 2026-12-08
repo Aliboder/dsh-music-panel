@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
-const source = readFileSync(join(root, 'src/client/services/player/effects/eq.js'), 'utf8')
+const source = ['src/client/services/player/effects/eq/presets.js', 'src/client/services/player/effects/eq/curves.js'].map((f) => readFileSync(join(root, f), 'utf8')).join('\n')
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value))

@@ -408,9 +408,9 @@ export function createOnlineRoutes(deps) {
     }
   }
 
-  const onlineCtx = { REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamUrlCache, STREAM_URL_TTL_MS, streamUrlKey, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches }
+  const onlineCtx = { getHandle: function () { return handle }, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamUrlCache, STREAM_URL_TTL_MS, streamUrlKey, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches }
 
-  return async function handle(req, res, ctx) {
+  const handle = async function handle(req, res, ctx) {
     const { url, pathname, method, params } = ctx
 
       if (await handleSearchRoutes(onlineCtx, req, res, { url, pathname, method, params })) return
@@ -426,6 +426,7 @@ export function createOnlineRoutes(deps) {
     // Nothing matched: answer here instead of letting the caller write twice.
     fail(res, 404, 'NOT_FOUND', '接口不存在')
   }
+  return handle
 }
 
 export { onlineSongId, onlineLyricKey, nextLowerOnlineQuality } from './online/stream.js';

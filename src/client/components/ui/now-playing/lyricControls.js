@@ -4,6 +4,7 @@
  * 从 NowPlaying 提出；歌词/浮层/弹窗状态经 deps 注入。
  */
 function createNowPlayingLyricControls(deps) {
+  var props = deps.props
   var track = deps.track
   var trackPath = deps.trackPath
   var lyrics = deps.lyrics
@@ -240,6 +241,7 @@ function createNowPlayingLyricControls(deps) {
   // for tracks that do not expose a platform id.
 
   return {
+    lyricSegCount: lyricSegCount,
     setLyricOffset: setLyricOffset,
     applyOffset: applyOffset,
     setSleep: setSleep,

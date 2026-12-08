@@ -4,6 +4,7 @@
  * 从 PlayerSheetInner 提出；曲目/偏好/调参控件经 deps 注入为局部别名。
  */
 function createSheetPanes(deps) {
+  var props = deps.props
   var onClose = deps.onClose
   var track = deps.track
   var prefs = deps.prefs

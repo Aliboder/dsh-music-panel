@@ -175,7 +175,6 @@
     "src/client/components/ui/now-playing/secondary-actions.js",
     "src/client/components/ui/now-playing/capsule.js",
     "src/client/components/ui/now-playing/editor.js",
-    "src/client/components/ui/now-playing/queue.js",
     "src/client/components/ui/now-playing/lyricControls.js",
     "src/client/components/ui/now-playing/icu.js",
     "src/client/components/ui/now-playing/index.js",

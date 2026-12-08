@@ -4,6 +4,7 @@
  * 从 NowPlaying 提出；歌词状态与 ref 经 deps 注入为局部别名。
  */
 function createNowPlayingIcu(deps) {
+  var props = deps.props
   var snap = deps.snap
   var time = deps.time
   var prefs = deps.prefs

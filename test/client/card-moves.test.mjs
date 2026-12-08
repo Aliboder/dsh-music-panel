@@ -13,7 +13,7 @@ import { i18nText } from './helpers/i18n-dict.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const page = readFileSync(join(root, 'src/client/components/ui/now-playing/index.js'), 'utf8')
+const page = readFileSync(join(root, 'src/client/components/ui/now-playing/index.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/client/components/ui/now-playing/lyricControls.js'), 'utf8')
 const settings = settingsSrc()
 const icons = readFileSync(join(root, 'src/client/components/common/icons.js'), 'utf8')
 const zh = i18nText()

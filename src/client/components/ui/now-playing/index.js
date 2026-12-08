@@ -181,9 +181,105 @@ function NowPlaying(props) {
   var queueAnchorPair = useState(null)
   var queueAnchor = queueAnchorPair[0]
   var setQueueAnchor = queueAnchorPair[1]
-  var npQueue = createNowPlayingQueue({ prefs: prefs, setChromeVisible: setChromeVisible, chromePinned: chromePinned, setQueueAnchor: setQueueAnchor })
-  var toggleQueue = npQueue.toggleQueue
-  var queuePopoverStyle = npQueue.queuePopoverStyle
+  function toggleQueue(event) {
+    var el = event && event.currentTarget
+    if (el && typeof el.getBoundingClientRect === 'function') setQueueAnchor(el.getBoundingClientRect())
+    if (typeof props.onToggleQueue === 'function') props.onToggleQueue()
+  }
+  function queuePopoverStyle(rect) {
+    var width = Math.min(340, (window.innerWidth || 1400) - 16)
+    var right = rect ? Math.max(8, window.innerWidth - rect.right) : 24
+    var bottom = rect ? Math.max(8, window.innerHeight - rect.top + 10) : 96
+    return {
+      left: 'auto',
+      right: right + 'px',
+      top: 'auto',
+      bottom: bottom + 'px',
+      width: width + 'px',
+      maxHeight: 'min(560px, 60vh)',
+    }
+  }
+  // Port of Folia src/hooks/usePlayerChromeAutoHide.ts: window-level mouseout/mousemove,
+  // 3 s idle after movement, 300 ms after the pointer leaves the window; any open panel pins it.
+  useEffect(
+    function () {
+      if (props.open !== true) return undefined
+      var chromeMode = prefs.playerChromeVisibilityMode === 'always-visible' ? 'always-visible' : 'auto-hide'
+      var autoHideDelayMs = Math.min(5, Math.max(1, Math.round(Number(prefs.playerChromeAutoHideSeconds) || 3))) * 1000
+      if (chromeMode === 'always-visible' || chromePinned) {
+        setChromeVisible(true)
+        return undefined
+      }
+      var timer = null
+      var raf = null
+      var throttled = false
+      var held = false
+      function clear() {
+        if (timer !== null) {
+          clearTimeout(timer)
+          timer = null
+        }
+      }
+      function schedule(delay) {
+        clear()
+        if (held) return
+        timer = setTimeout(function () {
+          timer = null
+          setChromeVisible(false)
+        }, delay)
+      }
+      function show() {
+        setChromeVisible(true)
+        schedule(autoHideDelayMs)
+      }
+      function onOut(event) {
+        var left = !event.relatedTarget || event.clientY <= 0 || event.clientX <= 0 ||
+          event.clientX >= window.innerWidth || event.clientY >= window.innerHeight
+        if (left) schedule(autoHideDelayMs)
+      }
+      function onMove(event) {
+        if (held && event.buttons === 0) held = false
+        if (throttled) return
+        throttled = true
+        raf = requestAnimationFrame(function () {
+          show()
+          throttled = false
+        })
+      }
+      function onDown() {
+        held = true
+        clear()
+        setChromeVisible(true)
+      }
+      function onUp() {
+        held = false
+        show()
+      }
+      function onBlur() {
+        held = false
+        schedule(autoHideDelayMs)
+      }
+      show()
+      window.addEventListener('mouseout', onOut)
+      window.addEventListener('mousemove', onMove)
+      window.addEventListener('pointerdown', onDown)
+      window.addEventListener('pointerup', onUp)
+      window.addEventListener('pointercancel', onUp)
+      window.addEventListener('wheel', show, { passive: true })
+      window.addEventListener('blur', onBlur)
+      return function () {
+        clear()
+        if (raf !== null) cancelAnimationFrame(raf)
+        window.removeEventListener('mouseout', onOut)
+        window.removeEventListener('mousemove', onMove)
+        window.removeEventListener('pointerdown', onDown)
+        window.removeEventListener('pointerup', onUp)
+        window.removeEventListener('pointercancel', onUp)
+        window.removeEventListener('wheel', show)
+        window.removeEventListener('blur', onBlur)
+      }
+    },    [props.open, chromePinned, prefs.playerChromeVisibilityMode, prefs.autoHidePlayerChrome, prefs.playerChromeAutoHideSeconds],
+  )
   var offsetPair = useState(0)
   var offsetMs = offsetPair[0]
   var setOffsetMs = offsetPair[1]
@@ -429,7 +525,7 @@ function NowPlaying(props) {
   // Folia loads icu-folia's engines lazily and re-bakes the shown lyrics when they land.
   // Armed with the first document that can carry a split; the reload is a module-level
   // one-shot (a per-run flag would re-arm every pass and loop: see the note in CHANGELOG).
-  var npIcu = createNowPlayingIcu({ snap: snap, time: time, prefs: prefs, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricsLoading: setLyricsLoading, setLyricError: setLyricError, setLyricSource: setLyricSource, setChromeVisible: setChromeVisible, chromePinned: chromePinned, offsetMs: offsetMs, setOffsetMs: setOffsetMs, lyricReload: lyricReload, setLyricReload: setLyricReload, setSourceInfo: setSourceInfo, lyricPriorityKey: lyricPriorityKey, lyricDocRef: lyricDocRef, lyricPrefsKeyRef: lyricPrefsKeyRef, lyricRulesKey: lyricRulesKey })
+  var npIcu = createNowPlayingIcu({ props: props, snap: snap, time: time, prefs: prefs, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricsLoading: setLyricsLoading, setLyricError: setLyricError, setLyricSource: setLyricSource, setChromeVisible: setChromeVisible, chromePinned: chromePinned, offsetMs: offsetMs, setOffsetMs: setOffsetMs, lyricReload: lyricReload, setLyricReload: setLyricReload, setSourceInfo: setSourceInfo, lyricPriorityKey: lyricPriorityKey, lyricDocRef: lyricDocRef, lyricPrefsKeyRef: lyricPrefsKeyRef, lyricRulesKey: lyricRulesKey })
   var armIcuFolia = npIcu.armIcuFolia
   var lyricGlobalOffsetMs = Math.max(-2000, Math.min(2000, Number(prefs.lyricGlobalOffsetMs) || 0))
   // Folia adds the preview clip's start to the element clock (usePlaybackVisualizerBridge),
@@ -443,7 +539,7 @@ function NowPlaying(props) {
   // Every offset edit goes through here: state + Folia's per-song memory. The card used to
   // receive the raw setter, so its changes never reached the memory and the next load reset
   // them to the stored value (usually 0).
-  var npLyric = createNowPlayingLyricControls({ track: track, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricError: setLyricError, setEditorOpen: setEditorOpen, setIsFullscreen: setIsFullscreen, settingsOpen: settingsOpen, setSettingsOpen: setSettingsOpen, settingsBtnRef: settingsBtnRef, npRef: npRef, setSettingsPos: setSettingsPos, setExtraPanel: setExtraPanel, sleepCustom: sleepCustom, sheetOpen: sheetOpen, setSheetOpen: setSheetOpen, setSheetAnchor: setSheetAnchor, wordBtnRef: wordBtnRef, offsetMs: offsetMs, setOffsetMs: setOffsetMs, setLyricReload: setLyricReload, cover: cover, sourceInfo: sourceInfo, lyricDocRef: lyricDocRef })
+  var npLyric = createNowPlayingLyricControls({ props: props, track: track, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricError: setLyricError, setEditorOpen: setEditorOpen, setIsFullscreen: setIsFullscreen, settingsOpen: settingsOpen, setSettingsOpen: setSettingsOpen, settingsBtnRef: settingsBtnRef, npRef: npRef, setSettingsPos: setSettingsPos, setExtraPanel: setExtraPanel, sleepCustom: sleepCustom, sheetOpen: sheetOpen, setSheetOpen: setSheetOpen, setSheetAnchor: setSheetAnchor, wordBtnRef: wordBtnRef, offsetMs: offsetMs, setOffsetMs: setOffsetMs, setLyricReload: setLyricReload, cover: cover, sourceInfo: sourceInfo, lyricDocRef: lyricDocRef })
   var setLyricOffset = npLyric.setLyricOffset
   var applyOffset = npLyric.applyOffset
   var setSleep = npLyric.setSleep
@@ -455,6 +551,7 @@ function NowPlaying(props) {
   var openOnlineLyric = npLyric.openOnlineLyric
   var toggleLyricSettings = npLyric.toggleLyricSettings
   var togglePlayerSheet = npLyric.togglePlayerSheet
+  var lyricSegCount = npLyric.lyricSegCount
   var visualizerSeed = track === null
     ? ''
     : track.onlineProvider

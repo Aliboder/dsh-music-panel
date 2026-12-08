@@ -15,7 +15,7 @@ function joinFiles(dir, names) {
 }
 
 export function p3CoreSrc() {
-  return joinFiles('src/client/panel-v3/model', ['sources.js', 'tracks.js', 'descriptors.js', 'play-actions.js', 'ui.js', 'index.js'])
+  return joinFiles('src/client/panel-v3/model', ['sources.js', 'tracks.js', 'descriptors.js', 'play-actions.js', 'ui-menu.js', 'ui-list.js', 'ui.js', 'index.js'])
 }
 
 export function p3ShellSrc() {
@@ -27,5 +27,5 @@ export function p3NavSrc() {
 }
 
 export function p3PagesSrc() {
-  return joinFiles('src/client/panel-v3/pages', ['common.js', 'local.js', 'library.js', 'online.js', 'online-detail.js', 'search.js', 'index.js'])
+  return joinFiles('src/client/panel-v3/pages', ['common.js', 'local.js', 'library.js', 'online-discover.js', 'online-daily.js', 'online-cloud.js', 'online-lists.js', 'online.js', 'online-detail.js', 'search.js', 'index.js'])
 }

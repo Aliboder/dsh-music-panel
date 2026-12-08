@@ -10,7 +10,7 @@ import { themeCss } from './helpers/theme-css.mjs'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 
 const ROOT = join(import.meta.dirname, '..', '..')
-const source = readFileSync(join(ROOT, 'src/client/components/ui/now-playing/index.js'), 'utf8')
+const source = readFileSync(join(ROOT, 'src/client/components/ui/now-playing/index.js'), 'utf8') + '\n' + readFileSync(join(ROOT, 'src/client/components/ui/now-playing/lyricControls.js'), 'utf8')
 const sheet = playerSheetSrc()
 const theme = themeCss()
 

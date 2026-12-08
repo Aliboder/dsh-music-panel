@@ -14,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (file) => readFileSync(join(root, file), 'utf8')
 const helpers = read('src/client/services/player/online-fallback.js')
 const player = playerSrc()
-const host = read('src/host/http/routes/online.js')
+const host = read('src/host/http/routes/online.js') + '\n' + read('src/host/http/routes/online/streaming.js')
 const api = read('src/client/services/api/api.js')
 
 function headersOf(values) {

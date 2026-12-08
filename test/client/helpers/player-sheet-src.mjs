@@ -10,7 +10,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
-const ORDER = ['queue-list.js', 'tuning.js', 'layout.js', 'index.js']
+const ORDER = ['queue-list.js', 'tuning.js', 'layout.js', 'panes.js', 'index.js']
 
 export function playerSheetSrc() {
   return ORDER.map((name) => readFileSync(join(ROOT, 'src/client/components/ui/player-sheet', name), 'utf8')).join('\n')

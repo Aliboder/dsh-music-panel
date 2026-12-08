@@ -39,8 +39,8 @@ function functionBody(name) {
   const body = []
   for (let i = startLine + 1; i < lines.length; i++) {
     const line = lines[i]
-    // A sibling `function` at the same indent closes this one.
-    if (new RegExp(`^\\s{${indent}}function\\s`).test(line)) break
+    // A `function` at the same or shallower indent closes this one.
+    if (/^\s*function\s/.test(line) && line.match(/^\s*/)[0].length <= indent) break
     body.push(line)
   }
   return body.join('\n')

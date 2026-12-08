@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const index = readFileSync(join(root, 'src/client/components/ui/now-playing/index.js'), 'utf8')
+const index = readFileSync(join(root, 'src/client/components/ui/now-playing/index.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/client/components/ui/now-playing/lyricControls.js'), 'utf8')
 const loader = readFileSync(join(root, 'src/client/services/lyrics/loader.js'), 'utf8')
 
 test('every offset edit persists to the per-song memory', () => {
