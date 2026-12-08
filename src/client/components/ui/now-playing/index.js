@@ -207,71 +207,20 @@ function NowPlaying(props) {
     },
     [props.open, pageHidden],
   )
-  var sourceInfoPair = useState(null)
-  var sourceInfo = sourceInfoPair[0]
-  var setSourceInfo = sourceInfoPair[1]
+
   // The engine is the authority on what the mode applied (Folia's replayGainAppliedDb).
   var gainMode = prefs.replayGainMode === 'off' || prefs.replayGainMode === 'track' || prefs.replayGainMode === 'album' ? prefs.replayGainMode : 'auto'
 
-  // The local lyric pick depends on these settings; a change re-reads the track.
-  // Declared before the effects that use it: a `var` below them would still be undefined
-  // when their dependency arrays are built.
-  var lyricPriorityKey = (prefs.lyricLocalPriority === 'online' ? 'online' : 'local')
-    + '\u0000' + String(prefs.lyricPreferredSource || '')
-    // The own-word-timing rule changes which source the upgrade asks: a change re-reads.
-    + '\u0000' + (prefs.lyricKeepProviderWordTiming !== false ? 'keep-own' : 'all-sources')
-    // A new sidecar order must re-read the current file, not wait for the next track.
-    + '\u0000' + (Array.isArray(prefs.lyricFormatOrder) ? prefs.lyricFormatOrder.join(',') : '')
-
-  useEffect(
-    function () {
-      setSourceInfo(null)
-      if (trackPath === '') return undefined
-      var cancelled = false
-      if (track !== null && track.onlineProvider) {
-        // A platform song has no file lyric: its record says "the platform's own" or
-        // "the imported one" (Folia's SourceTab for an online track).
-        getJson(
-          API +
-            'online/lyric-state?provider=' +
-            encodeURIComponent(track.onlineProvider) +
-            '&id=' +
-            encodeURIComponent(track.onlineId || ''),
-        )
-          .then(function (body) {
-            if (cancelled) return
-            setSourceInfo({
-              embedded: false,
-              local: false,
-              online: true,
-              imported: String(body.imported || '') !== '',
-              active: body.source === 'imported' ? 'imported' : 'online',
-              source: body.source === undefined ? null : body.source,
-              markedPureMusic: body.pureMusic === true,
-            })
-          })
-          .catch(function () {
-            if (!cancelled) {
-              setSourceInfo({ embedded: false, local: false, online: true, imported: false, active: 'online', source: null, markedPureMusic: false })
-            }
-          })
-        return function () {
-          cancelled = true
-        }
-      }
-      getJson(API + 'lyrics/sources?path=' + encodeURIComponent(trackPath) + '&priority=' + (prefs.lyricLocalPriority === 'online' ? 'online' : 'local'))
-        .then(function (body) {
-          if (!cancelled) setSourceInfo(body)
-        })
-        .catch(function () {
-          if (!cancelled) setSourceInfo(null)
-        })
-      return function () {
-        cancelled = true
-      }
-    },
-    [trackPath, lyricReload, lyricPriorityKey],
-  )
+  // 来源清单与它依赖的设置键在 now-playing/lyric-sources.js。
+  var lyricSources = useNowPlayingLyricSources({
+    track: track,
+    trackPath: trackPath,
+    prefs: prefs,
+    lyricReload: lyricReload,
+  })
+  var sourceInfo = lyricSources.sourceInfo
+  var setSourceInfo = lyricSources.setSourceInfo
+  var lyricPriorityKey = lyricSources.priorityKey
 
   // 本地 tab: the timeline offset, the lyric source's name, the lyric text to export.
   // 本地 tab: the timeline offset, the lyric source's name, the lyric text to export.

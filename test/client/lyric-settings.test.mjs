@@ -94,7 +94,12 @@ test('经典歌词列表的残留不再被打包', () => {
   const manifest = readFileSync(join(root, 'src/client/manifest.json'), 'utf8')
   assert.doesNotMatch(manifest, /lyrics-scroll\.js/, 'the inert auto-scroll hook is not a fragment')
   assert.doesNotMatch(manifest, /text-styles\.js/, 'the classic text renderer is not a fragment')
-  const indexSource = readFileSync(join(root, 'src/client/components/ui/now-playing/index.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/client/components/ui/now-playing/lyricControls.js'), 'utf8')
+  // 优先级键（含 lyricFormatOrder）在批次 5 搬进 now-playing/lyric-sources.js。
+  const indexSource = [
+    'src/client/components/ui/now-playing/index.js',
+    'src/client/components/ui/now-playing/lyric-sources.js',
+    'src/client/components/ui/now-playing/lyricControls.js',
+  ].map((file) => readFileSync(join(root, file), 'utf8')).join('\n')
   assert.doesNotMatch(indexSource, /useLyricAutoScroll/, 'the player does not wire a hook whose refs never connect')
   assert.doesNotMatch(indexSource, /--mp-lyric-size|--mp-line-gap|--mp-lyric-trans/, 'no dead CSS custom properties')
   const theme = themeCss()
@@ -142,7 +147,12 @@ test('保留平台逐字歌词与全局偏移都有真实消费者', () => {
   assert.match(loader, /lyricKeepProviderWordTiming/, 'the keep-own switch is read by the loader')
   assert.match(loader, /only: preferred/, 'and narrows the upgrade to the preferred source')
   assert.match(loader, /requireWordLevel: true/, 'and refuses line-level answers')
-  const indexSource = readFileSync(join(root, 'src/client/components/ui/now-playing/index.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/client/components/ui/now-playing/lyricControls.js'), 'utf8')
+  // 优先级键（含 lyricFormatOrder）在批次 5 搬进 now-playing/lyric-sources.js。
+  const indexSource = [
+    'src/client/components/ui/now-playing/index.js',
+    'src/client/components/ui/now-playing/lyric-sources.js',
+    'src/client/components/ui/now-playing/lyricControls.js',
+  ].map((file) => readFileSync(join(root, file), 'utf8')).join('\n')
   assert.match(indexSource, /lyricClock\(time\.currentTime \+ clipStartSec, offsetMs, lyricGlobalOffsetMs\)/, 'the stage clock adds the preview clip start and the global offset')
   assert.match(indexSource, /offsetMs: offsetMs \+ lyricGlobalOffsetMs/, 'the style host clock gets the combined offset')
   assert.match(indexSource, /lyricFormatOrder\.join\(','\)/, 'a new sidecar order re-reads the current track')

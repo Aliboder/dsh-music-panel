@@ -200,6 +200,7 @@
     "src/client/components/ui/now-playing/menus.js",
     "src/client/components/ui/now-playing/chrome-autohide.js",
     "src/client/components/ui/now-playing/sheet.js",
+    "src/client/components/ui/now-playing/lyric-sources.js",
     "src/client/components/ui/now-playing/index.js",
     "src/client/components/ui/settings/parts.js",
     "src/client/components/ui/settings/hifi.js",
