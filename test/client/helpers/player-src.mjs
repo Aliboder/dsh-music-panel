@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 
 export function playerSrc() {
-  return ['queue.js', 'api.js', 'media-session.js', 'core.js']
+  return ['queue.js', 'api.js', 'media-session.js', 'wakelock.js', 'core.js']
     .map((name) => readFileSync(join(ROOT, 'src/client/services/player', name), 'utf8'))
     .join('\n')
 }

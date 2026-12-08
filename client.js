@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "5586216af17e"
+    var CLIENT_BUILD = "358acb9e302a"
 
     // ── src/client/app/runtime.js
     /**
@@ -29693,6 +29693,74 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // ── src/client/services/player/wakelock.js
+    /**
+     * 屏幕唤醒锁：播放时阻止休眠；浏览器只在页面可见时发放锁，可见性变化会重新申请。
+     */
+    function createWakeLock(deps) {
+    // ── screen wake lock (Folia's 播放时阻止休眠) ─────────────────────────
+    // The browser hands out a screen lock only while a page is visible; the sentinel is
+    // released by the browser on hide, so a visibility change re-asks for it.
+    var wakeLock = null
+    var wakeLockWanted = false
+    function wakeLockSupported() {
+      return typeof navigator !== 'undefined'
+        && navigator.wakeLock !== null
+        && typeof navigator.wakeLock === 'object'
+        && typeof navigator.wakeLock.request === 'function'
+    }
+    function releaseWakeLock() {
+      wakeLockWanted = false
+      if (wakeLock === null) return
+      var sentinel = wakeLock
+      wakeLock = null
+      try {
+        Promise.resolve(sentinel.release()).catch(function () {})
+      } catch (error) {
+        // Already released.
+      }
+    }
+    function syncWakeLock(playing) {
+      var wanted = readPrefs().preventSleepDuringPlayback === true && playing === true
+      if (wanted === wakeLockWanted) return
+      wakeLockWanted = wanted
+      if (!wanted) {
+        releaseWakeLock()
+        return
+      }
+      if (!wakeLockSupported()) return
+      try {
+        navigator.wakeLock.request('screen').then(function (sentinel) {
+          if (!wakeLockWanted) {
+            Promise.resolve(sentinel.release()).catch(function () {})
+            return
+          }
+          wakeLock = sentinel
+          if (sentinel && typeof sentinel.addEventListener === 'function') {
+            sentinel.addEventListener('release', function () {
+              if (wakeLock === sentinel) wakeLock = null
+            })
+          }
+        }).catch(function () {})
+      } catch (error) {
+        // A denied lock never blocks playback.
+      }
+    }
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible') return
+        if (!wakeLockWanted || wakeLock !== null) return
+        wakeLockWanted = false
+        syncWakeLock(deps.getState().playing === true)
+      })
+    }
+
+      return {
+        syncWakeLock: syncWakeLock,
+        releaseWakeLock: releaseWakeLock,
+      }
+    }
+
     // ── src/client/services/player/core.js
     /**
      * 播放器内核：createPlayer 的状态机、加载/播放/交叉淡入/音量/媒体会话。
@@ -30259,67 +30327,11 @@ window.__ModuleLoader__.load({
         })
       }
 
-      // ── screen wake lock (Folia's 播放时阻止休眠) ─────────────────────────
-      // The browser hands out a screen lock only while a page is visible; the sentinel is
-      // released by the browser on hide, so a visibility change re-asks for it.
-      var wakeLock = null
-      var wakeLockWanted = false
-      function wakeLockSupported() {
-        return typeof navigator !== 'undefined'
-          && navigator.wakeLock !== null
-          && typeof navigator.wakeLock === 'object'
-          && typeof navigator.wakeLock.request === 'function'
-      }
-      function releaseWakeLock() {
-        wakeLockWanted = false
-        if (wakeLock === null) return
-        var sentinel = wakeLock
-        wakeLock = null
-        try {
-          Promise.resolve(sentinel.release()).catch(function () {})
-        } catch (error) {
-          // Already released.
-        }
-      }
-      function syncWakeLock(playing) {
-        var wanted = readPrefs().preventSleepDuringPlayback === true && playing === true
-        if (wanted === wakeLockWanted) return
-        wakeLockWanted = wanted
-        if (!wanted) {
-          releaseWakeLock()
-          return
-        }
-        if (!wakeLockSupported()) return
-        try {
-          navigator.wakeLock.request('screen').then(function (sentinel) {
-            if (!wakeLockWanted) {
-              Promise.resolve(sentinel.release()).catch(function () {})
-              return
-            }
-            wakeLock = sentinel
-            if (sentinel && typeof sentinel.addEventListener === 'function') {
-              sentinel.addEventListener('release', function () {
-                if (wakeLock === sentinel) wakeLock = null
-              })
-            }
-          }).catch(function () {})
-        } catch (error) {
-          // A denied lock never blocks playback.
-        }
-      }
-      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-        document.addEventListener('visibilitychange', function () {
-          if (document.visibilityState !== 'visible') return
-          if (!wakeLockWanted || wakeLock !== null) return
-          wakeLockWanted = false
-          syncWakeLock(state.playing === true)
-        })
-      }
-
+      var wakeLockController = createWakeLock({ getState: function () { return state } })
       function patch(next) {
         var wasPlaying = state.playing
         state = Object.assign({}, state, next)
-        if (state.playing !== wasPlaying) syncWakeLock(state.playing === true)
+        if (state.playing !== wasPlaying) wakeLockController.syncWakeLock(state.playing === true)
         emit()
       }
 
@@ -32985,7 +32997,7 @@ window.__ModuleLoader__.load({
         },
         /** Re-read the wake-lock preference after the settings switch changed. */
         refreshWakeLock: function () {
-          syncWakeLock(state.playing === true)
+          wakeLockController.syncWakeLock(state.playing === true)
         },
         toggle: function () {
           if (state.playing) api.pause()
