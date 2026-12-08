@@ -1191,10 +1191,7 @@ var mseFallbackToken = -1
           return null
         }
         applyPlatformGain(response.headers)
-        var mime = String(response.headers.get('content-type') || 'audio/mpeg').split(';')[0].trim().toLowerCase()
-        var mseMime = mime === 'audio/mp4' || mime === 'audio/m4a' || mime === 'audio/x-m4a'
-          ? 'audio/mp4; codecs="mp4a.40.2"'
-          : mime
+        var mseMime = mseMimeFor(response.headers.get('content-type'))
         if (!MediaSourceCtor.isTypeSupported(mseMime) || response.body === null) {
           // Unsupported codec: fall back to the direct element rather than buffering the file.
           if (response.body !== null) response.body.cancel().catch(function () {})
@@ -1249,11 +1246,7 @@ var mseFallbackToken = -1
           else startOnlineBlob(item, token, loudness, response.headers)
         }
         function covers(target) {
-          if (sourceBuffer === null || sourceBuffer.buffered.length === 0) return false
-          for (var index = 0; index < sourceBuffer.buffered.length; index += 1) {
-            if (target >= sourceBuffer.buffered.start(index) && target <= sourceBuffer.buffered.end(index)) return true
-          }
-          return false
+          return sourceBuffer === null ? false : timeRangesCover(sourceBuffer.buffered, target)
         }
         function trySeek() {
           if (pendingSeek === null || sourceBuffer === null) return
