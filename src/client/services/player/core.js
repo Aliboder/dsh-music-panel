@@ -191,6 +191,16 @@ var mseFallbackToken = -1
   function currentItem() {
     return state.index >= 0 && state.queue[state.index] ? state.queue[state.index] : null
   }
+  var leaderElection = createLeaderElection({
+    getAudio: function () { return audio },
+    getAudioB: function () { return audioB },
+    getState: function () { return state },
+    patch: patch,
+    emit: emit,
+    abortCrossfade: abortCrossfade,
+    clearPendingAutoplay: function () { pendingAutoplay = false },
+  })
+
   var media = createMediaSession({
     getState: function () { return state },
     getAudio: function () { return audio },
@@ -205,7 +215,7 @@ var mseFallbackToken = -1
     currentItem: currentItem,
     getMedia: function () { return media },
     load: load,
-    isLeader: function () { return leader },
+    isLeader: function () { return leaderElection.isLeader() },
   })
 
   /**
@@ -2796,7 +2806,7 @@ var mseFallbackToken = -1
       api.moveQueue(at, target)
     },
     play: function () {
-      if (!leader) return
+      if (!leaderElection.isLeader()) return
       if (mpHifiActive()) {
         pendingAutoplay = true
         mpHifiPlay()
@@ -2821,20 +2831,10 @@ var mseFallbackToken = -1
     },
     /** Called by the cross-tab coordinator; never plays in a follower tab. */
     setLeader: function (value) {
-      var next = value === true
-      if (leader === next) return
-      leader = next
-      if (!leader) {
-        pendingAutoplay = false
-        abortCrossfade()
-        if (audio !== null) audio.pause()
-        if (audioB !== null) audioB.pause()
-        if (state.playing) patch({ playing: false })
-      }
-      emit()
+      leaderElection.setLeader(value)
     },
     isLeader: function () {
-      return leader
+      return leaderElection.isLeader()
     },
     /** Test/diagnostic view of the two-deck hand-over (no controls). */
     getCrossfadeState: function () {
@@ -3162,7 +3162,7 @@ var mseFallbackToken = -1
       else if (audio) audio.pause()
     },
     destroy: function () {
-      stopLeaderElection()
+      leaderElection.stopLeaderElection()
       loadToken += 1
       cancelPendingFetch()
       releaseObjectUrl()
@@ -3182,72 +3182,9 @@ var mseFallbackToken = -1
     },
   }
 
-  // ── cross-window leader (one audible player per browser profile) ─────
-  function readLease() {
-    try {
-      var raw = window.localStorage.getItem(LEADER_KEY)
-      var value = raw === null ? null : JSON.parse(raw)
-      return value !== null && typeof value === 'object' ? value : null
-    } catch {
-      return null
-    }
-  }
-
-  function claimLeader() {
-    if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') return true
-    try {
-      var now = Date.now()
-      var lease = readLease()
-      if (lease !== null && lease.id !== tabId && now - Number(lease.at || 0) < 7000) {
-        if (leader) {
-          leader = false
-          if (audio !== null) audio.pause()
-          if (state.playing) patch({ playing: false })
-          emit()
-        }
-        return false
-      }
-      window.localStorage.setItem(LEADER_KEY, JSON.stringify({ id: tabId, at: now }))
-      if (!leader) {
-        leader = true
-        emit()
-      }
-      return true
-    } catch {
-      return true
-    }
-  }
-
-  function releaseLeader() {
-    try {
-      var lease = readLease()
-      if (lease !== null && lease.id === tabId) window.localStorage.removeItem(LEADER_KEY)
-    } catch {
-      // Best effort.
-    }
-  }
-
-  function startLeaderElection() {
-    if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') return
-    claimLeader()
-    leaderTimer = setInterval(claimLeader, 2000)
-    if (leaderTimer && typeof leaderTimer.unref === 'function') leaderTimer.unref()
-    window.addEventListener('beforeunload', releaseLeader)
-    window.addEventListener('pagehide', releaseLeader)
-  }
-
-  function stopLeaderElection() {
-    if (leaderTimer !== null) clearInterval(leaderTimer)
-    leaderTimer = null
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('beforeunload', releaseLeader)
-      window.removeEventListener('pagehide', releaseLeader)
-    }
-    releaseLeader()
-  }
 
   try {
-    startLeaderElection()
+    leaderElection.startLeaderElection()
   } catch {
     // localStorage can be unavailable in private/browser test modes.
   }
