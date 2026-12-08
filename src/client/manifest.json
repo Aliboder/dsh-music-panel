@@ -128,6 +128,7 @@
     "src/client/services/player/engine/queue-ops.js",
     "src/client/services/player/engine/playback-state.js",
     "src/client/services/player/engine/eq-control.js",
+    "src/client/services/player/engine/output.js",
     "src/client/services/player/engine/gain-policy.js",
     "src/client/services/player/engine/gain-records.js",
     "src/client/services/player/engine/online-failure.js",

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "3b981906322d"
+    var CLIENT_BUILD = "edd362b11512"
 
     // ── src/client/app/runtime.js
     /**
@@ -30725,6 +30725,99 @@ window.__ModuleLoader__.load({
       return { nextOf: nextOf, set: set, get: get }
     }
 
+    // ── src/client/services/player/engine/output.js
+    /**
+     * 输出音量与 duck：决定「实际出声多大」，并把结果写到宿主 gain 图或媒体元素上。
+     *
+     * 从 player/core.js 提出（批次 3）。core 里它原来散在 30 行里、并和增益/均衡混在
+     * 一起；现在 duck 的两个量（系数、斜坡）只属于这里，外边只能经 setDuck 改。
+     *
+     * @param {{
+     *   getState: () => object,
+     *   getAudio: () => HTMLAudioElement|null,
+     *   getAudioB: () => HTMLAudioElement|null,
+     *   getGraph: () => object|null,
+     *   getMasterGain: () => AudioNode|null,
+     *   getAppliedGainDb: () => number,
+     *   emit: () => void,
+     * }} deps
+     */
+    function createOutput(deps) {
+      var duckFactor = 1
+      var duckRampSeconds = 0.3
+
+      function gainDbToLinear(db) {
+        var value = Number(db)
+        return Number.isFinite(value) ? Math.pow(10, value / 20) : 1
+      }
+
+      /** Element volume when no Web Audio graph exists to hold the deck's own gain. */
+      function effectiveVolume() {
+        if (deps.getMasterGain() !== null) return 1
+        var state = deps.getState()
+        var trim = Math.min(1, gainDbToLinear(deps.getAppliedGainDb()))
+        return Math.min(1, Math.max(0, state.volume * trim * duckFactor))
+      }
+
+      /** 把当前的音量/静音/duck 落到图上（有图）或媒体元素上（没图）。 */
+      function apply(fadeSeconds) {
+        var fade = fadeSeconds === undefined ? 0.015 : Math.max(0, Number(fadeSeconds) || 0)
+        var state = deps.getState()
+        var graph = deps.getGraph()
+        var target = Math.min(1, Math.max(0, state.volume * duckFactor))
+        if (deps.getMasterGain() !== null && graph !== null) {
+          graph.setVolume(target, fade)
+          graph.setMuted(state.muted, fade)
+          var deckA = deps.getAudio()
+          var deckB = deps.getAudioB()
+          if (deckA) deckA.volume = 1
+          if (deckB) deckB.volume = 1
+          return
+        }
+        var linear = effectiveVolume()
+        var audio = deps.getAudio()
+        var audioB = deps.getAudioB()
+        if (audio) audio.volume = linear
+        if (audioB) audioB.volume = linear
+      }
+
+      /**
+       * 压低实际音量而不改保存的音量（宿主音频焦点 / TTS 用）。
+       *
+       * @param {number} level 剩余音量
+       * @param {number} fadeMs 斜坡毫秒
+       * @returns {number} 生效后的系数
+       */
+      function setDuck(level, fadeMs) {
+        var next = Number(level)
+        if (!Number.isFinite(next)) return duckFactor
+        next = Math.min(1, Math.max(0, next))
+        var fade = Number(fadeMs)
+        if (!Number.isFinite(fade) || fade < 0) fade = 300
+        fade = Math.min(5000, Math.max(0, Math.round(fade))) / 1000
+        if (next === duckFactor && fade === duckRampSeconds) return duckFactor
+        duckFactor = next
+        duckRampSeconds = fade
+        apply(fade)
+        deps.emit()
+        return duckFactor
+      }
+
+      function getDuck() {
+        return duckFactor
+      }
+
+      return {
+        apply: apply,
+        effectiveVolume: effectiveVolume,
+        gainDbToLinear: gainDbToLinear,
+        setDuck: setDuck,
+        getDuck: getDuck,
+        /** 当前 duck 系数（内部与其他模块读）。 */
+        duck: function () { return duckFactor },
+      }
+    }
+
     // ── src/client/services/player/engine/gain-policy.js
     /**
      * ReplayGain 的纯策略：模式归一化、来源分类、Host 端点、把响应读成四个数字。
@@ -31079,8 +31172,6 @@ window.__ModuleLoader__.load({
       // after the audio settles, and never rebuild metadata on every position tick.
       // The media element keeps the previous source's duration until the new source's
       // loadedmetadata; do not publish a new track against that stale timeline.
-      var duckFactor = 1
-      var duckRampSeconds = 0.3
       // The slider saves every change through savePrefs; a new engine must start from
       // that value, or a restart resets the visible and audible level to 1.
       var savedVolume = Number(prefs.volume)
@@ -31513,30 +31604,27 @@ window.__ModuleLoader__.load({
        * the track. A Blob is local media and seeks reliably. The download is a
        * loopback request, so it costs one disk read, not a network hop.
        */
-      /** Element volume when no Web Audio graph exists to hold the deck's own gain. */
+      // 音量与 duck 在 player/engine/output.js；这里只把七个读口子交给它。
+      var output = createOutput({
+        getState: function () { return state },
+        getAudio: function () { return audio },
+        getAudioB: function () { return audioB },
+        getGraph: function () { return foliaGraph },
+        getMasterGain: function () { return gainNode },
+        getAppliedGainDb: function () { return appliedGainDb },
+        emit: emit,
+      })
+
       function effectiveVolume() {
-        if (gainNode !== null) return 1
-        var trim = Math.min(1, gainDbToLinear(appliedGainDb))
-        return clamp(state.volume * trim * duckFactor, 0, 1)
+        return output.effectiveVolume()
       }
 
       function applyOutputVolume(fadeSeconds) {
-        var fade = fadeSeconds === undefined ? 0.015 : Math.max(0, Number(fadeSeconds) || 0)
-        var target = clamp(state.volume * duckFactor, 0, 1)
-        if (gainNode !== null && foliaGraph !== null) {
-          foliaGraph.setVolume(target, fade)
-          foliaGraph.setMuted(state.muted, fade)
-          if (audio) audio.volume = 1
-          if (audioB) audioB.volume = 1
-          return
-        }
-        if (audio) audio.volume = effectiveVolume()
-        if (audioB) audioB.volume = effectiveVolume()
+        output.apply(fadeSeconds)
       }
 
       function gainDbToLinear(db) {
-        var value = Number(db)
-        return Number.isFinite(value) ? Math.pow(10, value / 20) : 1
+        return output.gainDbToLinear(db)
       }
 
       /** Push a linear gain into one deck's ReplayGain node (Folia's `rampGain`). */
@@ -33839,20 +33927,10 @@ window.__ModuleLoader__.load({
          * host audio focus (TTS ducking); level is the remaining volume and fadeMs the ramp.
          */
         setDuck: function (level, fadeMs) {
-          var next = clamp(Number(level), 0, 1)
-          if (!isFinite(next)) return duckFactor
-          var fade = Number(fadeMs)
-          if (!isFinite(fade) || fade < 0) fade = 300
-          fade = Math.min(5000, Math.max(0, Math.round(fade))) / 1000
-          if (next === duckFactor && fade === duckRampSeconds) return duckFactor
-          duckFactor = next
-          duckRampSeconds = fade
-          applyOutputVolume(fade)
-          emit()
-          return duckFactor
+          return output.setDuck(level, fadeMs)
         },
         getDuck: function () {
-          return duckFactor
+          return output.getDuck()
         },
         /** Select the AudioContext sink; harmless when the engine has no setSinkId. */
         setOutputDevice: function (deviceId) {

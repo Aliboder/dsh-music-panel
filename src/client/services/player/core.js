@@ -145,8 +145,6 @@ var mseFallbackToken = -1
   // after the audio settles, and never rebuild metadata on every position tick.
   // The media element keeps the previous source's duration until the new source's
   // loadedmetadata; do not publish a new track against that stale timeline.
-  var duckFactor = 1
-  var duckRampSeconds = 0.3
   // The slider saves every change through savePrefs; a new engine must start from
   // that value, or a restart resets the visible and audible level to 1.
   var savedVolume = Number(prefs.volume)
@@ -579,30 +577,27 @@ var mseFallbackToken = -1
    * the track. A Blob is local media and seeks reliably. The download is a
    * loopback request, so it costs one disk read, not a network hop.
    */
-  /** Element volume when no Web Audio graph exists to hold the deck's own gain. */
+  // 音量与 duck 在 player/engine/output.js；这里只把七个读口子交给它。
+  var output = createOutput({
+    getState: function () { return state },
+    getAudio: function () { return audio },
+    getAudioB: function () { return audioB },
+    getGraph: function () { return foliaGraph },
+    getMasterGain: function () { return gainNode },
+    getAppliedGainDb: function () { return appliedGainDb },
+    emit: emit,
+  })
+
   function effectiveVolume() {
-    if (gainNode !== null) return 1
-    var trim = Math.min(1, gainDbToLinear(appliedGainDb))
-    return clamp(state.volume * trim * duckFactor, 0, 1)
+    return output.effectiveVolume()
   }
 
   function applyOutputVolume(fadeSeconds) {
-    var fade = fadeSeconds === undefined ? 0.015 : Math.max(0, Number(fadeSeconds) || 0)
-    var target = clamp(state.volume * duckFactor, 0, 1)
-    if (gainNode !== null && foliaGraph !== null) {
-      foliaGraph.setVolume(target, fade)
-      foliaGraph.setMuted(state.muted, fade)
-      if (audio) audio.volume = 1
-      if (audioB) audioB.volume = 1
-      return
-    }
-    if (audio) audio.volume = effectiveVolume()
-    if (audioB) audioB.volume = effectiveVolume()
+    output.apply(fadeSeconds)
   }
 
   function gainDbToLinear(db) {
-    var value = Number(db)
-    return Number.isFinite(value) ? Math.pow(10, value / 20) : 1
+    return output.gainDbToLinear(db)
   }
 
   /** Push a linear gain into one deck's ReplayGain node (Folia's `rampGain`). */
@@ -2905,20 +2900,10 @@ var mseFallbackToken = -1
      * host audio focus (TTS ducking); level is the remaining volume and fadeMs the ramp.
      */
     setDuck: function (level, fadeMs) {
-      var next = clamp(Number(level), 0, 1)
-      if (!isFinite(next)) return duckFactor
-      var fade = Number(fadeMs)
-      if (!isFinite(fade) || fade < 0) fade = 300
-      fade = Math.min(5000, Math.max(0, Math.round(fade))) / 1000
-      if (next === duckFactor && fade === duckRampSeconds) return duckFactor
-      duckFactor = next
-      duckRampSeconds = fade
-      applyOutputVolume(fade)
-      emit()
-      return duckFactor
+      return output.setDuck(level, fadeMs)
     },
     getDuck: function () {
-      return duckFactor
+      return output.getDuck()
     },
     /** Select the AudioContext sink; harmless when the engine has no setSinkId. */
     setOutputDevice: function (deviceId) {
