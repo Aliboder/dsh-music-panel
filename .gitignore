@@ -14,3 +14,7 @@ folia-major-main/
 A_other/upstream/
 # 本地临时比对文件
 .tmp-compare/
+
+# 重构期一次性脚本与运行器
+A_other/tmp/
+A_other/tmp-*.mjs
