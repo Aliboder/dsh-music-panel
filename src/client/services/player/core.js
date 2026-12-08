@@ -1,10 +1,42 @@
 /**
- * 播放器内核：createPlayer 的状态机、加载/播放/交叉淡入/音量/媒体会话。
- */
-/**
- * playback engine moved verbatim from 0.11.1. It relies on the helpers in 10-base / 20-api / 30-prefs keeping their names.
+ * 播放器内核（createPlayer）：唯一持有播放状态的地方。
  *
- * Extracted from client.js at the 0.11.1 baseline (3931c14).
+ * 从 client.js 的 0.11.1 基线（3931c14）原样搬来，依赖 10-base / 20-api / 30-prefs 里的
+ * 助手保持原名。文件从上到下三段：
+ *
+ *   1. 状态与元件：prefs、两个 deck（audio / audioB）、foliaGraph 与 foliaTransport、
+ *      媒体会话、队列与播放状态容器。
+ *   2. 机制：加载与回退链、在线取流（MSE / blob / direct）、交叉淡入、增益、EQ、
+ *      队列运算、播放条自动隐藏。
+ *   3. facade：函数末尾返回的 player 对象，面板与其它片段只通过它说话。
+ *
+ * 已经被抽成独立文件、这里只调用的（批次 2/3 的成果）：
+ *   engine/playback-state      播放状态容器（merge / patch）
+ *   engine/queue-ops           队列纯运算
+ *   engine/output              输出音量与 duck
+ *   engine/eq-control          均衡器支持与曲线
+ *   engine/gain-policy         增益策略（模式 → dB）
+ *   engine/gain-records        每首歌的增益记录表
+ *   engine/gain-ramp           线性增益写入（纯函数）
+ *   engine/online-failure      在线失败分类
+ *   engine/online-source-plan  取流路径选择（MSE / blob / direct）
+ *   engine/mse-format          MSE 类型串与缓冲区间判断
+ *   engine/track-blob          取字节 / 解码 / 量包络
+ *   engine/control-drainer     命令泵
+ *   engine/leader              多实例主从仲裁
+ *   host/folia-graph           音频图边界
+ *   host/folia-transport       传输层（播放/暂停/跳转）
+ *   host/media-session         系统媒体会话
+ *   host/{audio-focus,wakelock,sleep-timer,hifi}  浏览器集成
+ *   rules/{online-fallback,playback-neighbors,replay-gain}  纯规则
+ *   session/{listening-stats,persist}  听歌统计与播放位置持久化
+ *   effects/*                  均衡曲线、响度、交叉淡入策略、音量平衡
+ *
+ * 刻意留在这里的三块（理由见《代码结构整改方案（第二轮）》§5）：
+ *   - deck 事件桥与 attachAudio 的接线：19 个闭包引用，抽出去只多一层间接；
+ *   - MSE 会话：15 个闭包 + 与 core 的双向状态（session.seek / pendingAutoplay）；
+ *   - 加载生命周期：token、自动播放意图、回退链互相改写，拆开会让时序更难读。
+ *   能纯化的规则已经从这三块里挑走了（track-blob、mse-format、online-source-plan）。
  */
 
 
