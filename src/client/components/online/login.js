@@ -1,0 +1,75 @@
+/**
+ * 在线账号：provider 列表刷新、扫码登录/轮询/登出。
+ */
+async function loadProviders() {
+  onlineStore.set({ providersPhase: 'loading' })
+  try {
+    var body = await getJson(API + 'online/providers')
+    var providers = body.providers || {}
+    onlineStore.set({ providers: providers, providersPhase: 'ready' })
+    // Folia: a provider whose account is still being verified stays 'unknown'.
+    // Poll the fast status route until the background read has settled.
+    var waiting = Object.keys(providers).some(function (id) {
+      var row = providers[id]
+      return row && (row.status === 'unknown' || row.hydration === 'loading')
+    })
+    if (waiting && providersRetryCount < 6) {
+      providersRetryCount += 1
+      if (providersRetryTimer !== null) clearTimeout(providersRetryTimer)
+      providersRetryTimer = setTimeout(function () {
+        providersRetryTimer = null
+        void loadProviders()
+      }, 1500)
+    } else if (!waiting) {
+      providersRetryCount = 0
+    }
+    // Folia hydrates the liked set together with the source list. Without this
+    // the heart had no state to read and rendered empty even for a liked song.
+    Object.keys(providers).forEach(function (provider) {
+      if (providers[provider] && providers[provider].loggedIn === true && typeof loadLikedIds === 'function') {
+        void loadLikedIds(provider).catch(function () {
+          // A provider can expose likes without a readable liked list; the
+          // context menu still asks for the single-song state on demand.
+        })
+      }
+    })
+  } catch (error) {
+    // Provider status only drives labels. Mark ready so the source menu never
+    // waits forever for a failed background request.
+    onlineStore.set({ providersPhase: 'ready' })
+  }
+}
+
+async function startProviderLogin(provider, mode) {
+  var body = await postJson(API + 'online/login/start', { provider: provider, mode: mode })
+  return body
+}
+
+async function checkProviderLogin(provider, key, mode) {
+  var body = await getJson(
+    API +
+      'online/login/status?provider=' +
+      encodeURIComponent(provider) +
+      '&key=' +
+      encodeURIComponent(key) +
+      '&mode=' +
+      encodeURIComponent(mode || 'qq'),
+  )
+  return body.status
+}
+
+
+async function getLoginSession(provider) {
+  return getJson(API + 'online/login/session?provider=' + encodeURIComponent(provider))
+}
+
+async function logoutProvider(provider) {
+  try {
+    await postJson(API + 'online/logout', { provider: provider })
+    resetOnlineAccountData()
+    await loadProviders()
+    showToast(t('online.logoutDone'))
+  } catch (error) {
+    showToast(errorText(error))
+  }
+}

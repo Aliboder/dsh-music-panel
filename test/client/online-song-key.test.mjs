@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { onlineSrc } from './helpers/online-src.mjs'
 
 function fakeElement() {
   return { dataset: {}, textContent: '', remove() {} }
@@ -61,7 +62,7 @@ assert.deepEqual(listed.map((row) => row.id || row.path), ['a', 'b', 'online:qq:
 
 // The playlist merge keys on that identity instead of the (missing) path, and stops when
 // the Host cursor refuses to advance.
-const source = readFileSync(new URL('../../src/client/components/online/online.js', import.meta.url), 'utf8')
+const source = onlineSrc()
 assert.match(source, /seen\[onlineSongKey\(song, provider\)\]/, 'the merge keys on provider song id')
 assert.match(source, /onlineSongsUnique\(Array\.isArray\(body\.songs\)/, 'every page is deduped as it arrives')
 assert.match(source, /nextOffset <= offset/, 'a cursor that cannot advance ends the list')

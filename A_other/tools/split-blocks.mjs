@@ -16,7 +16,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 
 function classify(line) {
-  const match = /^(function|var|const|let|class)\s+([A-Za-z_$][\w$]*)/.exec(line)
+  const match = /^(async\s+function|function|var|const|let|class)\s+([A-Za-z_$][\w$]*)/.exec(line)
   return match ? { keyword: match[1], name: match[2] } : null
 }
 

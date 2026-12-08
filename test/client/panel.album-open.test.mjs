@@ -18,11 +18,12 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { onlineSrc } from './helpers/online-src.mjs'
 
 const read = (path) => readFileSync(join(...path.split('/')), 'utf8')
 
 // ── 1. the entry point ends the search it was launched from ──────────────
-const online = read('src/client/components/online/online.js')
+const online = onlineSrc()
 const openAlbum = online.slice(
   online.indexOf('async function openOnlineAlbum'),
   online.indexOf('function closeOnlineAlbum'),
@@ -146,5 +147,4 @@ assert.equal(internals.onlineStore.get().albumPhase, 'ready', 'the album request
 console.log('  ok  opening an album ends the search it came from')
 console.log('  ok  the album view is the one that renders afterwards')
 console.log('\npanel.album-open.test.mjs ok')
-
 

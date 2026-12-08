@@ -13,6 +13,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { onlineSrc } from './helpers/online-src.mjs'
 
 const read = (path) => readFileSync(join(...path.split('/')), 'utf8')
 
@@ -55,7 +56,7 @@ assert.match(
 )
 
 // ── 3. recent history keeps it across a reload ───────────────────────────
-const online = read('src/client/components/online/online.js')
+const online = onlineSrc()
 assert.match(
   online,
   /coverArtId: track\.coverArtId \|\| ''/,
@@ -74,5 +75,4 @@ console.log('  ok  trackCoverSrc resolves navidrome artwork by id')
 console.log('  ok  coverArtId survives the API result, queue snapshot and restore')
 console.log('  ok  recent history and the host queue sanitiser keep coverArtId')
 console.log('\npanel.cover.test.mjs ok')
-
 

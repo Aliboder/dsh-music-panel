@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { settingsSrc } from './helpers/settings-src.mjs'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
+import { onlineSrc } from './helpers/online-src.mjs'
 
 const registrations = []
 const components = new Map()
@@ -380,7 +381,7 @@ assert.ok(textOf(artistLayer).includes('全部歌曲 · Udit Narayan'), 'the lay
 assert.ok(textOf(artistLayer).includes('3196'), 'the layer carries the platform total')
 assert.ok(nodesWithClass(artistLayer, 'mpv3-row').length > 10, 'the layer lists the paged songs')
 internals.p3GoBack()
-const onlineSource = readFileSync(new URL('../../src/client/components/online/online.js', import.meta.url), 'utf8')
+const onlineSource = onlineSrc()
 assert.match(onlineSource, /searchHasMore: body\.hasMore === true/, 'the search page learns whether a next page exists')
 assert.match(onlineSource, /artistsDetail: Array\.isArray\(track\.artistsDetail\)/, 'recent history keeps the artist ids a song carries')
 assert.match(onlineSource, /albumDetail: track\.albumDetail/, 'recent history keeps the album refs a song carries')

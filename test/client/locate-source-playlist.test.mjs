@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
+import { onlineSrc } from './helpers/online-src.mjs'
 
 const ROOT = join(import.meta.dirname, '..', '..')
 const core = readFileSync(join(ROOT, 'src/client/panel-v3/p3-core.js'), 'utf8')
@@ -13,7 +14,7 @@ const shell = readFileSync(join(ROOT, 'src/client/panel-v3/p3-shell.js'), 'utf8'
 const player = readFileSync(join(ROOT, 'src/client/services/player/player.js'), 'utf8')
 const nav = readFileSync(join(ROOT, 'src/client/panel-v3/p3-nav.js'), 'utf8')
 const pages = readFileSync(join(ROOT, 'src/client/panel-v3/p3-pages.js'), 'utf8')
-const online = readFileSync(join(ROOT, 'src/client/components/online/online.js'), 'utf8')
+const online = onlineSrc()
 const composer = readFileSync(join(ROOT, 'src/client/components/ui/composer.js'), 'utf8')
 
 test('playing from a playlist stamps its tracks with the source playlist', () => {

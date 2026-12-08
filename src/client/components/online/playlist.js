@@ -1,0 +1,319 @@
+/**
+ * 在线歌单：分页缓存、预取、打开/关闭与滚动加载。
+ */
+
+async function loadMyPlaylists(provider) {
+  var target = provider || onlineStore.get().provider
+  var token = (playlistLoadToken += 1)
+  var snapshot = onlineStore.get()
+  var keep = snapshot.playlistsProvider === target && (snapshot.playlists || []).length > 0
+  onlineStore.set(
+    keep
+      ? { playlistsPhase: 'ready', playlistsRefreshing: true, playlistsProvider: target, error: '' }
+      : { playlistsPhase: 'loading', playlistsRefreshing: false, playlistsProvider: target, playlists: [] },
+  )
+  try {
+    var body = await getJson(API + 'online/my-playlists?provider=' + encodeURIComponent(target))
+    if (token !== playlistLoadToken) return
+    var incoming = Array.isArray(body.playlists) ? body.playlists : []
+    playlistRetryCount = 0
+    if (playlistRetryTimer !== null) {
+      clearTimeout(playlistRetryTimer)
+      playlistRetryTimer = null
+    }
+    var current = onlineStore.get()
+    onlineStore.set({
+      playlistsPhase: 'ready',
+      playlistsRefreshing: false,
+      playlistsProvider: target,
+      playlists: keep ? mergePlaylists(current.playlists, incoming) : incoming,
+      error: '',
+      authExpired: '',
+    })
+  } catch (error) {
+    if (token !== playlistLoadToken) return
+    var state = onlineStore.get()
+    if (state.playlistsProvider === target && (state.playlists || []).length > 0) {
+      // Stale-while-revalidate: keep the last good list visible.
+      var message = errorText(error)
+      onlineStore.set({
+        playlistsPhase: 'ready',
+        playlistsRefreshing: false,
+        error: message,
+        authExpired: isAuthError(message) ? target : '',
+      })
+    } else {
+      onlineStore.set({
+        playlistsPhase: 'error',
+        playlistsRefreshing: false,
+        playlistsProvider: target,
+        playlists: [],
+        error: errorText(error),
+        authExpired: isAuthError(errorText(error)) ? target : '',
+      })
+      // At app start the provider's session may still be restoring when the first
+      // collection read lands. Retry twice automatically; the manual button remains.
+      var info = (onlineStore.get().providers || {})[target] || {}
+      if (info.loggedIn === true && info.status !== 'unknown' && info.hydration !== 'loading'
+        && playlistRetryTimer === null && playlistRetryCount < 2) {
+        playlistRetryCount += 1
+        playlistRetryTimer = setTimeout(function () {
+          playlistRetryTimer = null
+          if (onlineStore.get().provider === target) void loadMyPlaylists(target)
+        }, 1200 * playlistRetryCount)
+      }
+    }
+  }
+}
+
+function playlistCacheKey(provider, id) {
+  return String(provider || '') + ':' + String(id || '')
+}
+
+function trimPlaylistCache() {
+  if (playlistCache.size <= 24) return
+  var old = []
+  playlistCache.forEach(function (value, key) {
+    old.push({ key: key, at: value.at || 0 })
+  })
+  old
+    .sort(function (left, right) {
+      return left.at - right.at
+    })
+    .slice(0, playlistCache.size - 24)
+    .forEach(function (row) {
+      playlistCache.delete(row.key)
+    })
+}
+
+var PLAYLIST_PAGE_SIZE = 100
+/** A page that never lands must not leave the page on skeletons for good (Host is bounded too). */
+var PLAYLIST_REQUEST_TIMEOUT_MS = 20000
+
+function playlistPageOf(hit, offset) {
+  if (!hit || !hit.pages) return null
+  return hit.pages[String(offset)] || null
+}
+
+/**
+ * One song's identity inside a Host playlist answer.
+ *
+ * The Host answers shaped rows (`provider` + `id`); a client track carries `path`. The
+ * per-page dedupe and the page merge must key on the same thing — the merge used to read
+ * `path` off rows that never had one, so a repeated page was appended as if it were new
+ * (the duplicated KuGou playlist). React also keys rows by this, so equal keys are a
+ * rendering bug on their own.
+ */
+function onlineSongKey(song, provider) {
+  if (!song || typeof song !== 'object') return ''
+  if (typeof song.path === 'string' && song.path !== '') return song.path
+  var id = String(song.id || song.onlineId || '')
+  if (id === '') return ''
+  var owner = String(song.provider || provider || '')
+  return 'online:' + owner + ':' + id
+}
+
+/** One row per song, in upstream order: a playlist row repeated in the answer is one entry. */
+function onlineSongsUnique(list, provider) {
+  var seen = {}
+  var out = []
+  ;(list || []).forEach(function (song) {
+    var key = onlineSongKey(song, provider)
+    if (key !== '') {
+      if (seen[key] === true) return
+      seen[key] = true
+    }
+    out.push(song)
+  })
+  return out
+}
+
+/**
+ * One page from the Host. The cache stores pages, never a synthetic full list;
+ * a playlist of 10k tracks must not allocate 10k rows to paint the first screen.
+ */
+function fetchPlaylistPage(provider, id, offset, force) {
+  var key = playlistCacheKey(provider, id)
+  var inflightKey = key + '|' + String(offset)
+  if (!force && playlistInflight.has(inflightKey)) return playlistInflight.get(inflightKey)
+  var controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+  var timer =
+    controller === null
+      ? null
+      : setTimeout(function () {
+          controller.abort()
+        }, PLAYLIST_REQUEST_TIMEOUT_MS)
+  var request = getJson(
+    API +
+      'online/playlist-songs?provider=' +
+      encodeURIComponent(provider) +
+      '&id=' +
+      encodeURIComponent(id) +
+      '&limit=' +
+      String(PLAYLIST_PAGE_SIZE) +
+      '&offset=' +
+      String(offset),
+    controller === null ? undefined : { signal: controller.signal },
+  )
+    .catch(function (error) {
+      // An aborted page becomes a visible error with its retry, not an endless skeleton.
+      if (error && error.name === 'AbortError') throw new Error(t('p3.requestTimeout'))
+      throw error
+    })
+    .then(function (body) {
+      var songs = onlineSongsUnique(Array.isArray(body.songs) ? body.songs : [], provider)
+      var page = {
+        songs: songs,
+        name: body.name || '',
+        cover: body.cover || '',
+        trackCount: Number(body.trackCount) || 0,
+        hasMore: body.hasMore === true,
+        nextOffset: Number(body.nextOffset) || offset + songs.length,
+      }
+      var hit = playlistCache.get(key) || { pages: {}, at: 0 }
+      hit.pages = hit.pages || {}
+      hit.pages[String(offset)] = page
+      hit.name = page.name || hit.name || ''
+      hit.cover = page.cover || hit.cover || ''
+      hit.trackCount = page.trackCount || hit.trackCount || 0
+      hit.at = Date.now()
+      playlistCache.set(key, hit)
+      trimPlaylistCache()
+      return page
+    })
+    .finally(function () {
+      if (timer !== null) clearTimeout(timer)
+      if (playlistInflight.get(inflightKey) === request) playlistInflight.delete(inflightKey)
+    })
+  playlistInflight.set(inflightKey, request)
+  return request
+}
+
+/** Warm the first page when the pointer/focus reaches a playlist nav item. */
+function prefetchOnlinePlaylist(playlist) {
+  if (!playlist || !playlist.id) return
+  var provider = onlineStore.get().provider
+  var key = playlistCacheKey(provider, playlist.id)
+  var hit = playlistCache.get(key)
+  if (hit && playlistPageOf(hit, 0) && Date.now() - (hit.at || 0) < PLAYLIST_CACHE_TTL) return
+  void fetchPlaylistPage(provider, playlist.id, 0, false).catch(function () {
+    // Prefetch is best effort.
+  })
+}
+
+async function openOnlinePlaylist(playlist, force, providerOverride) {
+  if (!playlist || !playlist.id) return
+  // The page can mount before p3-shell's route effect has synced provider. Fetching
+  // with the stale default (netease) and then dropping the answer because the store
+  // now says qq left playlistPhase='loading' forever. Adopt the route's provider first.
+  var provider = String(
+    providerOverride
+    || playlist.provider
+    || playlist.onlineProvider
+    || onlineStore.get().provider
+    || '',
+  )
+  if (provider === '') return
+  var key = playlistCacheKey(provider, playlist.id)
+  if (force === true) playlistCache.delete(key)
+  var hit = playlistCache.get(key)
+  var first = playlistPageOf(hit, 0)
+  var fresh = Boolean(first && Date.now() - (hit.at || 0) < PLAYLIST_CACHE_TTL)
+  onlineStore.set({
+    ...(onlineStore.get().provider === provider ? {} : { provider: provider }),
+    playlistId: playlist.id,
+    playlistName: (first && first.name) || playlist.name || (hit && hit.name) || '',
+    playlistPhase: first ? 'ready' : 'loading',
+    playlistSongs: first ? first.songs : (hit && Array.isArray(hit.songs) ? hit.songs : []),
+    playlistTrackCount: (hit && hit.trackCount) || (playlist && playlist.trackCount) || 0,
+    playlistHasMore: first ? first.hasMore === true : false,
+    playlistNextOffset: first ? first.nextOffset : 0,
+    playlistLoadingMore: false,
+    playlistPageError: '',
+    playlistRefreshing: false,
+  })
+  if (fresh && force !== true) return
+  if (hit) onlineStore.set({ playlistRefreshing: true })
+  try {
+    var page = await fetchPlaylistPage(provider, playlist.id, 0, force === true)
+    var state = onlineStore.get()
+    if (String(state.playlistId) !== String(playlist.id) || state.provider !== provider) return
+    onlineStore.set({
+      playlistPhase: 'ready',
+      playlistRefreshing: false,
+      playlistName: page.name || playlist.name || '',
+      playlistSongs: page.songs,
+      playlistTrackCount: page.trackCount || (playlist && playlist.trackCount) || 0,
+      playlistHasMore: page.hasMore === true,
+      playlistNextOffset: page.nextOffset,
+      playlistLoadingMore: false,
+      playlistPageError: '',
+      error: '',
+    })
+  } catch (error) {
+    var current = onlineStore.get()
+    if (String(current.playlistId) !== String(playlist.id) || current.provider !== provider) return
+    if (first) {
+      onlineStore.set({ playlistPhase: 'ready', playlistRefreshing: false, error: errorText(error) })
+    } else {
+      onlineStore.set({ playlistPhase: 'error', playlistRefreshing: false, playlistSongs: [], error: errorText(error) })
+    }
+  }
+}
+
+async function loadMoreOnlinePlaylist() {
+  var state = onlineStore.get()
+  if (!state.playlistId || state.playlistPhase !== 'ready' || state.playlistHasMore !== true || state.playlistLoadingMore === true) return
+  var provider = state.provider
+  var id = state.playlistId
+  var offset = Number(state.playlistNextOffset) || 0
+  onlineStore.set({ playlistLoadingMore: true, playlistPageError: '' })
+  try {
+    var page = await fetchPlaylistPage(provider, id, offset, false)
+    var current = onlineStore.get()
+    if (String(current.playlistId) !== String(id) || current.provider !== provider) return
+    // Key on the provider song id (see onlineSongKey): Host rows carry no path, so the old
+    // key never matched and a repeated page was appended a second time.
+    var seen = {}
+    var merged = (current.playlistSongs || []).slice()
+    merged.forEach(function (song) { seen[onlineSongKey(song, provider)] = true })
+    ;(page.songs || []).forEach(function (song) {
+      var key = onlineSongKey(song, provider)
+      if (key !== '') {
+        if (seen[key] === true) return
+        seen[key] = true
+      }
+      merged.push(song)
+    })
+    // A cursor that does not move forward can only repeat the same page: stop instead of
+    // letting the list grow identical rows forever.
+    var nextOffset = Number(page.nextOffset) || offset + page.songs.length
+    if (nextOffset <= offset) nextOffset = offset + page.songs.length
+    onlineStore.set({
+      playlistSongs: merged,
+      playlistTrackCount: page.trackCount || current.playlistTrackCount || merged.length,
+      playlistHasMore: page.hasMore === true && nextOffset > offset,
+      playlistNextOffset: nextOffset,
+      playlistLoadingMore: false,
+      playlistPageError: '',
+    })
+  } catch (error) {
+    var latest = onlineStore.get()
+    if (String(latest.playlistId) !== String(id) || latest.provider !== provider) return
+    onlineStore.set({ playlistLoadingMore: false, playlistPageError: errorText(error) })
+  }
+}
+
+function closeOnlinePlaylist() {
+  onlineStore.set({
+    playlistId: '',
+    playlistName: '',
+    playlistSongs: [],
+    playlistTrackCount: 0,
+    playlistHasMore: false,
+    playlistNextOffset: 0,
+    playlistLoadingMore: false,
+    playlistPageError: '',
+    playlistPhase: 'idle',
+  })
+}

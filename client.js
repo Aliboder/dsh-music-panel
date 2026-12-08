@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "052d08ba28f2"
+    var CLIENT_BUILD = "2c0d07ee2d43"
 
     // ── src/client/app/runtime.js
     /**
@@ -34001,7 +34001,10 @@ window.__ModuleLoader__.load({
       return null
     }
 
-    // ── src/client/components/online/online.js
+    // ── src/client/components/online/store.js
+    /**
+     * 在线源状态仓库：provider/账号/搜索/歌单/歌手/专辑的共享 store 与缓存、错误分类、账号数据重置。
+     */
     /**
      * online: NetEase / QQ / KuGou state.
      *
@@ -34099,6 +34102,182 @@ window.__ModuleLoader__.load({
     var SEARCH_CACHE_TTL = 5 * 60 * 1000
     var SEARCH_CACHE_LIMIT = 40
 
+    function isAuthError(message) {
+      return /20017|登录态|重新扫码|未登录|登录.*(失效|过期)|session|cookie|token|鉴权|401|403/i.test(
+        String(message || ''),
+      )
+    }
+
+    function mergePlaylists(previous, incoming) {
+      var next = new Map()
+      ;(incoming || []).forEach(function (item) {
+        if (item && item.id !== undefined) next.set(String(item.id), item)
+      })
+      var merged = []
+      ;(previous || []).forEach(function (item) {
+        var fresh = next.get(String(item.id))
+        if (fresh) {
+          merged.push(Object.assign({}, item, fresh))
+          next.delete(String(item.id))
+        }
+      })
+      next.forEach(function (item) {
+        merged.push(item)
+      })
+      return merged
+    }
+
+    /** Re-read the likes playlist after a cloud like/unlike from any surface. */
+    function refreshLikedPlaylist(delta) {
+      var state = onlineStore.get()
+      var liked = (state.playlists || []).find(function (item) {
+        return item.isLike === true
+      }) || (state.playlists || []).find(function (item) {
+        return item.kind === 'default' || item.isDefault === true
+      })
+      if (liked) {
+        var count = Math.max(0, (Number(liked.trackCount) || 0) + (Number(delta) || 0))
+        var playlists = (state.playlists || []).map(function (item) {
+          return String(item.id) === String(liked.id) ? Object.assign({}, item, { trackCount: count }) : item
+        })
+        onlineStore.set({ playlists: playlists, playlistsRefreshing: true })
+        if (String(state.playlistId) === String(liked.id)) void openOnlinePlaylist(Object.assign({}, liked, { trackCount: count }), true)
+      }
+      void loadMyPlaylists(state.provider)
+    }
+
+    function resetOnlineAccountData() {
+      playlistLoadToken += 1
+      onlineSearchToken += 1
+      artistLoadToken += 1
+      playlistCache.clear()
+      playlistInflight.clear()
+      onlineStore.set({
+        playlistsPhase: 'idle',
+        playlistsRefreshing: false,
+        playlistsProvider: '',
+        playlists: [],
+        playlistId: '',
+        playlistName: '',
+        playlistSongs: [],
+        playlistTrackCount: 0,
+        playlistHasMore: false,
+        playlistNextOffset: 0,
+        playlistLoadingMore: false,
+        playlistPageError: '',
+        playlistPhase: 'idle',
+        playlistRefreshing: false,
+        albumId: '',
+        albumName: '',
+        albumArtist: '',
+        albumCover: '',
+        albumProvider: '',
+        albumSongs: [],
+        albumPhase: 'idle',
+        albumError: '',
+        artistName: '',
+        artistProvider: '',
+        artistFrom: '',
+        artistId: '',
+        artistSongs: [],
+        artistTotal: 0,
+        artistHasMore: false,
+        artistAllProvider: '',
+        artistAllArtist: '',
+        artistAllArtistId: '',
+        artistAllSongs: [],
+        artistAllOffset: 0,
+        artistAllTotal: 0,
+        artistAllHasMore: false,
+        artistAllPhase: 'idle',
+        artistAllLoading: false,
+        artistAllError: '',
+        artistPhase: 'idle',
+        artistError: '',
+        liked: {},
+        error: '',
+        authExpired: '',
+      })
+    }
+
+    // ── src/client/components/online/history.js
+    /**
+     * 在线播放历史：记录、删除、来源标签与历史条目起播。
+     */
+    function rememberOnline(track) {
+      var entry = {
+        provider: track.onlineProvider,
+        id: track.onlineId || '',
+        title: track.title || '',
+        artist: track.artist || '',
+        album: track.album || '',
+        albumId: track.albumId || '',
+        durationSec: track.durationSec || 0,
+        coverUrl: track.coverUrl || '',
+        // Without this the recent list loses artwork for self-hosted tracks once
+        // the entry round-trips through storage.
+        coverArtId: track.coverArtId || '',
+        qualityHint: track.qualityHint || '',
+        // The song carries its own catalog refs (Folia's catalogRef). Dropping them here made
+        // every artist page opened from 最近播放 lose the artist id and fall back to a name
+        // search — the "417 songs but only one page" report started on that path.
+        artistsDetail: Array.isArray(track.artistsDetail) ? track.artistsDetail : [],
+        albumDetail: track.albumDetail && typeof track.albumDetail === 'object' ? track.albumDetail : null,
+        playedAt: Date.now(),
+      }
+      if (!entry.provider || entry.id === '') return
+      var state = onlineStore.get()
+      var next = [entry].concat(
+        state.history.filter(function (item) {
+          return !(item.provider === entry.provider && item.id === entry.id)
+        }),
+      )
+      onlineStore.set({ history: next })
+      writeOnlineHistory(next)
+    }
+
+    function removeHistory(entry) {
+      var state = onlineStore.get()
+      var next = state.history.filter(function (item) {
+        return !(item.provider === entry.provider && item.id === entry.id)
+      })
+      onlineStore.set({ history: next })
+      writeOnlineHistory(next)
+    }
+
+    function playOnlineResults(results, index) {
+      var list = Array.isArray(results) ? results : []
+      var wanted = list[index]
+      // Do not pre-block VIP-labelled rows: the platform decides whether this
+      // account gets a full stream, a preview clip, or no stream at all.
+      var playable = list.filter(function (item) {
+        return item && item.id
+      })
+      if (playable.length === 0) return
+      var at = 0
+      if (wanted) {
+        for (var i = 0; i < playable.length; i += 1) {
+          if (playable[i].provider === wanted.provider && playable[i].id === wanted.id) {
+            at = i
+            break
+          }
+        }
+      }
+      var tracks = playable.map(onlineTrackOf)
+      player.playList(tracks, at)
+      rememberOnline(tracks[at])
+    }
+
+    function playHistoryEntry(entry) {
+      var track = onlineTrackOf(entry)
+      player.playList([track], 0)
+      rememberOnline(track)
+    }
+
+    // ── src/client/components/online/search.js
+    /**
+     * 在线搜索：分页合并、结果缓存与 loading/error 状态。
+     */
     async function searchOnline(text, page, append) {
       var query = String(text || '').trim()
       if (query === '') return
@@ -34187,30 +34366,10 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function isAuthError(message) {
-      return /20017|登录态|重新扫码|未登录|登录.*(失效|过期)|session|cookie|token|鉴权|401|403/i.test(
-        String(message || ''),
-      )
-    }
-
-    function mergePlaylists(previous, incoming) {
-      var next = new Map()
-      ;(incoming || []).forEach(function (item) {
-        if (item && item.id !== undefined) next.set(String(item.id), item)
-      })
-      var merged = []
-      ;(previous || []).forEach(function (item) {
-        var fresh = next.get(String(item.id))
-        if (fresh) {
-          merged.push(Object.assign({}, item, fresh))
-          next.delete(String(item.id))
-        }
-      })
-      next.forEach(function (item) {
-        merged.push(item)
-      })
-      return merged
-    }
+    // ── src/client/components/online/playlist.js
+    /**
+     * 在线歌单：分页缓存、预取、打开/关闭与滚动加载。
+     */
 
     async function loadMyPlaylists(provider) {
       var target = provider || onlineStore.get().provider
@@ -34276,402 +34435,8 @@ window.__ModuleLoader__.load({
       }
     }
 
-    /** Re-read the likes playlist after a cloud like/unlike from any surface. */
-    function refreshLikedPlaylist(delta) {
-      var state = onlineStore.get()
-      var liked = (state.playlists || []).find(function (item) {
-        return item.isLike === true
-      }) || (state.playlists || []).find(function (item) {
-        return item.kind === 'default' || item.isDefault === true
-      })
-      if (liked) {
-        var count = Math.max(0, (Number(liked.trackCount) || 0) + (Number(delta) || 0))
-        var playlists = (state.playlists || []).map(function (item) {
-          return String(item.id) === String(liked.id) ? Object.assign({}, item, { trackCount: count }) : item
-        })
-        onlineStore.set({ playlists: playlists, playlistsRefreshing: true })
-        if (String(state.playlistId) === String(liked.id)) void openOnlinePlaylist(Object.assign({}, liked, { trackCount: count }), true)
-      }
-      void loadMyPlaylists(state.provider)
-    }
-
-    function resetOnlineAccountData() {
-      playlistLoadToken += 1
-      onlineSearchToken += 1
-      artistLoadToken += 1
-      playlistCache.clear()
-      playlistInflight.clear()
-      onlineStore.set({
-        playlistsPhase: 'idle',
-        playlistsRefreshing: false,
-        playlistsProvider: '',
-        playlists: [],
-        playlistId: '',
-        playlistName: '',
-        playlistSongs: [],
-        playlistTrackCount: 0,
-        playlistHasMore: false,
-        playlistNextOffset: 0,
-        playlistLoadingMore: false,
-        playlistPageError: '',
-        playlistPhase: 'idle',
-        playlistRefreshing: false,
-        albumId: '',
-        albumName: '',
-        albumArtist: '',
-        albumCover: '',
-        albumProvider: '',
-        albumSongs: [],
-        albumPhase: 'idle',
-        albumError: '',
-        artistName: '',
-        artistProvider: '',
-        artistFrom: '',
-        artistId: '',
-        artistSongs: [],
-        artistTotal: 0,
-        artistHasMore: false,
-        artistAllProvider: '',
-        artistAllArtist: '',
-        artistAllArtistId: '',
-        artistAllSongs: [],
-        artistAllOffset: 0,
-        artistAllTotal: 0,
-        artistAllHasMore: false,
-        artistAllPhase: 'idle',
-        artistAllLoading: false,
-        artistAllError: '',
-        artistPhase: 'idle',
-        artistError: '',
-        liked: {},
-        error: '',
-        authExpired: '',
-      })
-    }
-
     function playlistCacheKey(provider, id) {
       return String(provider || '') + ':' + String(id || '')
-    }
-
-    var albumLoadToken = 0
-    var artistLoadToken = 0
-
-    async function openOnlineAlbum(track) {
-      if (!track || !track.album) return
-      var provider = track.onlineProvider || onlineStore.get().provider
-      // Providers without the albums capability have no album endpoint (Qishui's car API has
-      // none); say so instead of opening a page that can only fail. Unknown capabilities
-      // (providers not loaded yet, tests) do not block: the request decides then.
-      var knownProvider = (onlineStore.get().providers || {})[provider]
-      var caps = knownProvider && knownProvider.capabilities
-      if (caps && caps.albums !== true) {
-        showToast(t('online.albumUnsupported'))
-        return
-      }
-      var token = (albumLoadToken += 1)
-      onlineStore.set({
-        albumId: String(track.albumId || ''),
-        albumName: String(track.album || ''),
-        albumArtist: String(track.artist || ''),
-        albumCover: String(track.coverUrl || ''),
-        albumProvider: provider,
-        albumSongs: [],
-        albumPhase: 'loading',
-        albumError: '',
-        // A search is sticky: the online views render the result list while a
-        // query is active, and that check runs before every section branch. So a
-        // row clicked under a search result would leave the panel on the search
-        // list — the album view never gets a chance to render. Ending the search
-        // here is what makes the click land, and it matches what opening an artist
-        // already does.
-        query: '',
-        phase: 'idle',
-        error: '',
-      })
-      setNav('album')
-      try {
-        var body = await getJson(
-          API +
-            'online/album?provider=' +
-            encodeURIComponent(provider) +
-            '&id=' +
-            encodeURIComponent(track.albumId || '') +
-            '&album=' +
-            encodeURIComponent(track.album || '') +
-            '&artist=' +
-            encodeURIComponent(track.artist || ''),
-        )
-        if (token !== albumLoadToken) return
-        onlineStore.set({
-          albumName: body.name || track.album || '',
-          albumArtist: body.artist || track.artist || '',
-          albumCover: body.cover || track.coverUrl || '',
-          albumSongs: Array.isArray(body.songs) ? body.songs : [],
-          albumPhase: 'ready',
-        })
-      } catch (error) {
-        if (token !== albumLoadToken) return
-        onlineStore.set({
-          albumSongs: [],
-          albumPhase: 'error',
-          albumError: errorText(error),
-        })
-      }
-    }
-
-    function closeOnlineAlbum() {
-      albumLoadToken += 1
-      onlineStore.set({
-        albumId: '',
-        albumName: '',
-        albumArtist: '',
-        albumCover: '',
-        albumProvider: '',
-        albumSongs: [],
-        albumPhase: 'idle',
-        albumError: '',
-      })
-    }
-
-    /**
-     * The artist a track points at: the id already carried by the row when there is
-     * one, so the page can open on the provider's own artist endpoint.
-     */
-    function onlineArtistTarget(track, artistOverride) {
-      var names = trackArtistNames(track)
-      var artist = String(artistOverride || (names.length > 0 ? names[0] : (track && track.artist)) || '').trim()
-      if (artist === '') return null
-      var provider = (track && track.onlineProvider) || onlineStore.get().provider
-      var artistId = ''
-      var detail = Array.isArray(track && track.artistsDetail) ? track.artistsDetail : []
-      for (var detailIndex = 0; detailIndex < detail.length; detailIndex += 1) {
-        var entry = detail[detailIndex] || {}
-        if (String(entry.name || '').trim() === artist && entry.id) {
-          artistId = String(entry.id)
-          break
-        }
-      }
-      if (artistId === '' && detail.length === 1 && detail[0] && detail[0].id) artistId = String(detail[0].id)
-      return { artist: artist, provider: provider, artistId: artistId }
-    }
-
-    async function openOnlineArtist(track, artistOverride) {
-      var names = trackArtistNames(track)
-      var artist = String(artistOverride || (names.length > 0 ? names[0] : (track && track.artist)) || '').trim()
-      if (artist === '') return
-      var provider = (track && track.onlineProvider) || onlineStore.get().provider
-      // Folia opens the artist page with the id the song already carries; a name-only
-      // visit falls back to the Host resolving one.
-      var artistId = ''
-      var detail = Array.isArray(track && track.artistsDetail) ? track.artistsDetail : []
-      for (var detailIndex = 0; detailIndex < detail.length; detailIndex += 1) {
-        var entry = detail[detailIndex] || {}
-        if (String(entry.name || '').trim() === artist && entry.id) {
-          artistId = String(entry.id)
-          break
-        }
-      }
-      if (artistId === '' && detail.length === 1 && detail[0] && detail[0].id) artistId = String(detail[0].id)
-      var state = onlineStore.get()
-      // Folia keeps the artist resource in memory per key: going back to the same artist
-      // in one session shows the list instead of fetching it again.
-      if (
-        String(state.artistProvider || '') === provider &&
-        String(state.artistName || '') === artist &&
-        Array.isArray(state.artistSongs) &&
-        state.artistSongs.length > 0
-      ) {
-        setNav('artistSongs')
-        return
-      }
-      var from = uiStore.get().nav
-      var token = (artistLoadToken += 1)
-      onlineStore.set({
-        artistName: artist,
-        artistProvider: provider,
-        artistFrom: from,
-        artistId: artistId,
-        artistSongs: [],
-        artistTotal: 0,
-        artistHasMore: false,
-        artistAllSongs: [],
-        artistAllOffset: 0,
-        artistAllHasMore: false,
-        artistAllPhase: 'idle',
-        artistAllLoading: false,
-        artistAllError: '',
-        artistPhase: 'loading',
-        artistError: '',
-        query: '',
-        phase: 'idle',
-        error: '',
-      })
-      setNav('artistSongs')
-      try {
-        // Folia's artist page opens with ARTIST_TOP_SONG_LIMIT (10) songs: one small request,
-        // first paint at once. The full list is the artist_songs layer (`openArtistSongsList`).
-        var head = await getJson(artistSongsUrl(provider, artist, artistId) + '&limit=' + ARTIST_TOP_SONG_SIZE + '&offset=0')
-        if (token !== artistLoadToken) return
-        var songs = Array.isArray(head.songs) ? head.songs : []
-        var total = Number(head.total) || songs.length
-        onlineStore.set({
-          artistSongs: songs,
-          artistTotal: total,
-          // A platform that answers one bounded list reports hasMore=false itself; the
-          // total is the fallback for providers that omit the flag.
-          artistHasMore: head.hasMore === true || total > songs.length,
-          artistPhase: 'ready',
-        })
-      } catch (error) {
-        if (token !== artistLoadToken) return
-        onlineStore.set({ artistSongs: [], artistPhase: 'error', artistError: errorText(error) })
-      }
-    }
-
-    // Folia's ARTIST_TOP_SONG_LIMIT, and the page size its artist_songs layer reads.
-    var ARTIST_TOP_SONG_SIZE = 10
-    var ARTIST_ALL_PAGE_SIZE = 100
-    var artistAllLoadToken = 0
-
-    /** The artist songs endpoint for one artist (the page or the layer), without paging. */
-    function artistSongsUrl(provider, artistName, artistId) {
-      return (
-        API +
-        'online/artist-songs?provider=' +
-        encodeURIComponent(String(provider || '')) +
-        '&artist=' +
-        encodeURIComponent(String(artistName || '')) +
-        (artistId ? '&artistId=' + encodeURIComponent(String(artistId)) : '')
-      )
-    }
-
-    /**
-     * The layer opened without its descriptor (a page restored by a build that did not know
-     * this collection type): the route only carries provider + artist id. Ask the Host for the
-     * artist name, then load the same layer — the id alone is enough for the paged endpoint.
-     */
-    async function openArtistSongsLayerByArtistId(provider, artistId) {
-      var state = onlineStore.get()
-      if (state.artistAllPhase === 'loading') return
-      if (String(state.artistAllArtistId) === String(artistId) && state.artistAllPhase === 'ready') return
-      var name = ''
-      try {
-        var detail = await getJson(
-          API + 'online/artist?provider=' + encodeURIComponent(provider) + '&id=' + encodeURIComponent(artistId),
-        )
-        name = String((detail && detail.artist && detail.artist.name) || (detail && detail.name) || '')
-      } catch {
-        name = ''
-      }
-      await openArtistSongsList(provider, artistId, name || artistId)
-    }
-
-    /**
-     * Folia's artist_songs collection layer (#918): the first page of the artist's full song
-     * list. The artist page itself only ever loads the top ten; this layer is a separate
-     * navigation level, so the page is gone and the list keeps its own cursor.
-     */
-    async function openArtistSongsList(provider, artistId, artistName) {
-      var name = String(artistName || '').trim()
-      if (name === '') return
-      var token = (artistAllLoadToken += 1)
-      onlineStore.set({
-        artistAllProvider: String(provider || ''),
-        artistAllArtist: name,
-        artistAllArtistId: String(artistId || ''),
-        artistAllSongs: [],
-        artistAllOffset: 0,
-        artistAllTotal: 0,
-        artistAllHasMore: false,
-        artistAllPhase: 'loading',
-        artistAllLoading: true,
-        artistAllError: '',
-      })
-      try {
-        var body = await getJson(
-          artistSongsUrl(provider, name, artistId) + '&limit=' + ARTIST_ALL_PAGE_SIZE + '&offset=0',
-        )
-        if (token !== artistAllLoadToken) return
-        var songs = Array.isArray(body.songs) ? body.songs : []
-        onlineStore.set({
-          artistAllSongs: songs,
-          artistAllOffset: Number(body.nextOffset) || songs.length,
-          artistAllTotal: Number(body.total) || songs.length,
-          artistAllHasMore: body.hasMore === true,
-          artistAllPhase: 'ready',
-          artistAllLoading: false,
-        })
-      } catch (error) {
-        if (token !== artistAllLoadToken) return
-        onlineStore.set({ artistAllPhase: 'error', artistAllLoading: false, artistAllError: errorText(error) })
-      }
-    }
-
-    /** One more page of the artist_songs layer, advancing by the Host's offset cursor. */
-    async function loadMoreArtistSongs() {
-      var state = onlineStore.get()
-      if (state.artistAllPhase !== 'ready' || state.artistAllHasMore !== true || state.artistAllLoading === true) return
-      var token = artistAllLoadToken
-      var offset = Number(state.artistAllOffset) || 0
-      var provider = state.artistAllProvider
-      onlineStore.set({ artistAllLoading: true, artistAllError: '' })
-      try {
-        var body = await getJson(
-          artistSongsUrl(provider, state.artistAllArtist, state.artistAllArtistId) +
-            '&limit=' + ARTIST_ALL_PAGE_SIZE + '&offset=' + String(offset),
-        )
-        if (token !== artistAllLoadToken) return
-        var current = onlineStore.get()
-        var seen = {}
-        var merged = (current.artistAllSongs || []).slice()
-        merged.forEach(function (song) { seen[onlineSongKey(song, provider)] = true })
-        var incoming = Array.isArray(body.songs) ? body.songs : []
-        incoming.forEach(function (song) {
-          var key = onlineSongKey(song, provider)
-          if (key !== '') {
-            if (seen[key] === true) return
-            seen[key] = true
-          }
-          merged.push(song)
-        })
-        // A cursor that cannot advance only repeats the page: end the list instead.
-        var next = Number(body.nextOffset) || offset + incoming.length
-        onlineStore.set({
-          artistAllSongs: merged,
-          artistAllOffset: next,
-          artistAllHasMore: body.hasMore === true && next > offset,
-          artistAllLoading: false,
-        })
-      } catch (error) {
-        if (token !== artistAllLoadToken) return
-        onlineStore.set({ artistAllLoading: false, artistAllError: errorText(error) })
-      }
-    }
-
-    function closeOnlineArtist() {
-      artistLoadToken += 1
-      artistAllLoadToken += 1
-      onlineStore.set({
-        artistName: '',
-        artistProvider: '',
-        artistFrom: '',
-        artistId: '',
-        artistSongs: [],
-        artistTotal: 0,
-        artistHasMore: false,
-        artistAllProvider: '',
-        artistAllArtist: '',
-        artistAllArtistId: '',
-        artistAllSongs: [],
-        artistAllOffset: 0,
-        artistAllTotal: 0,
-        artistAllHasMore: false,
-        artistAllPhase: 'idle',
-        artistAllLoading: false,
-        artistAllError: '',
-        artistPhase: 'idle',
-        artistError: '',
-      })
     }
 
     function trimPlaylistCache() {
@@ -34922,6 +34687,339 @@ window.__ModuleLoader__.load({
       })
     }
 
+    // ── src/client/components/online/album.js
+    /**
+     * 在线专辑：加载、缓存与关闭。
+     */
+    var albumLoadToken = 0
+    var artistLoadToken = 0
+
+    async function openOnlineAlbum(track) {
+      if (!track || !track.album) return
+      var provider = track.onlineProvider || onlineStore.get().provider
+      // Providers without the albums capability have no album endpoint (Qishui's car API has
+      // none); say so instead of opening a page that can only fail. Unknown capabilities
+      // (providers not loaded yet, tests) do not block: the request decides then.
+      var knownProvider = (onlineStore.get().providers || {})[provider]
+      var caps = knownProvider && knownProvider.capabilities
+      if (caps && caps.albums !== true) {
+        showToast(t('online.albumUnsupported'))
+        return
+      }
+      var token = (albumLoadToken += 1)
+      onlineStore.set({
+        albumId: String(track.albumId || ''),
+        albumName: String(track.album || ''),
+        albumArtist: String(track.artist || ''),
+        albumCover: String(track.coverUrl || ''),
+        albumProvider: provider,
+        albumSongs: [],
+        albumPhase: 'loading',
+        albumError: '',
+        // A search is sticky: the online views render the result list while a
+        // query is active, and that check runs before every section branch. So a
+        // row clicked under a search result would leave the panel on the search
+        // list — the album view never gets a chance to render. Ending the search
+        // here is what makes the click land, and it matches what opening an artist
+        // already does.
+        query: '',
+        phase: 'idle',
+        error: '',
+      })
+      setNav('album')
+      try {
+        var body = await getJson(
+          API +
+            'online/album?provider=' +
+            encodeURIComponent(provider) +
+            '&id=' +
+            encodeURIComponent(track.albumId || '') +
+            '&album=' +
+            encodeURIComponent(track.album || '') +
+            '&artist=' +
+            encodeURIComponent(track.artist || ''),
+        )
+        if (token !== albumLoadToken) return
+        onlineStore.set({
+          albumName: body.name || track.album || '',
+          albumArtist: body.artist || track.artist || '',
+          albumCover: body.cover || track.coverUrl || '',
+          albumSongs: Array.isArray(body.songs) ? body.songs : [],
+          albumPhase: 'ready',
+        })
+      } catch (error) {
+        if (token !== albumLoadToken) return
+        onlineStore.set({
+          albumSongs: [],
+          albumPhase: 'error',
+          albumError: errorText(error),
+        })
+      }
+    }
+
+    function closeOnlineAlbum() {
+      albumLoadToken += 1
+      onlineStore.set({
+        albumId: '',
+        albumName: '',
+        albumArtist: '',
+        albumCover: '',
+        albumProvider: '',
+        albumSongs: [],
+        albumPhase: 'idle',
+        albumError: '',
+      })
+    }
+
+    // ── src/client/components/online/artist.js
+    /**
+     * 在线歌手：详情、全部歌曲分页与关闭。
+     */
+    /**
+     * The artist a track points at: the id already carried by the row when there is
+     * one, so the page can open on the provider's own artist endpoint.
+     */
+    function onlineArtistTarget(track, artistOverride) {
+      var names = trackArtistNames(track)
+      var artist = String(artistOverride || (names.length > 0 ? names[0] : (track && track.artist)) || '').trim()
+      if (artist === '') return null
+      var provider = (track && track.onlineProvider) || onlineStore.get().provider
+      var artistId = ''
+      var detail = Array.isArray(track && track.artistsDetail) ? track.artistsDetail : []
+      for (var detailIndex = 0; detailIndex < detail.length; detailIndex += 1) {
+        var entry = detail[detailIndex] || {}
+        if (String(entry.name || '').trim() === artist && entry.id) {
+          artistId = String(entry.id)
+          break
+        }
+      }
+      if (artistId === '' && detail.length === 1 && detail[0] && detail[0].id) artistId = String(detail[0].id)
+      return { artist: artist, provider: provider, artistId: artistId }
+    }
+
+    async function openOnlineArtist(track, artistOverride) {
+      var names = trackArtistNames(track)
+      var artist = String(artistOverride || (names.length > 0 ? names[0] : (track && track.artist)) || '').trim()
+      if (artist === '') return
+      var provider = (track && track.onlineProvider) || onlineStore.get().provider
+      // Folia opens the artist page with the id the song already carries; a name-only
+      // visit falls back to the Host resolving one.
+      var artistId = ''
+      var detail = Array.isArray(track && track.artistsDetail) ? track.artistsDetail : []
+      for (var detailIndex = 0; detailIndex < detail.length; detailIndex += 1) {
+        var entry = detail[detailIndex] || {}
+        if (String(entry.name || '').trim() === artist && entry.id) {
+          artistId = String(entry.id)
+          break
+        }
+      }
+      if (artistId === '' && detail.length === 1 && detail[0] && detail[0].id) artistId = String(detail[0].id)
+      var state = onlineStore.get()
+      // Folia keeps the artist resource in memory per key: going back to the same artist
+      // in one session shows the list instead of fetching it again.
+      if (
+        String(state.artistProvider || '') === provider &&
+        String(state.artistName || '') === artist &&
+        Array.isArray(state.artistSongs) &&
+        state.artistSongs.length > 0
+      ) {
+        setNav('artistSongs')
+        return
+      }
+      var from = uiStore.get().nav
+      var token = (artistLoadToken += 1)
+      onlineStore.set({
+        artistName: artist,
+        artistProvider: provider,
+        artistFrom: from,
+        artistId: artistId,
+        artistSongs: [],
+        artistTotal: 0,
+        artistHasMore: false,
+        artistAllSongs: [],
+        artistAllOffset: 0,
+        artistAllHasMore: false,
+        artistAllPhase: 'idle',
+        artistAllLoading: false,
+        artistAllError: '',
+        artistPhase: 'loading',
+        artistError: '',
+        query: '',
+        phase: 'idle',
+        error: '',
+      })
+      setNav('artistSongs')
+      try {
+        // Folia's artist page opens with ARTIST_TOP_SONG_LIMIT (10) songs: one small request,
+        // first paint at once. The full list is the artist_songs layer (`openArtistSongsList`).
+        var head = await getJson(artistSongsUrl(provider, artist, artistId) + '&limit=' + ARTIST_TOP_SONG_SIZE + '&offset=0')
+        if (token !== artistLoadToken) return
+        var songs = Array.isArray(head.songs) ? head.songs : []
+        var total = Number(head.total) || songs.length
+        onlineStore.set({
+          artistSongs: songs,
+          artistTotal: total,
+          // A platform that answers one bounded list reports hasMore=false itself; the
+          // total is the fallback for providers that omit the flag.
+          artistHasMore: head.hasMore === true || total > songs.length,
+          artistPhase: 'ready',
+        })
+      } catch (error) {
+        if (token !== artistLoadToken) return
+        onlineStore.set({ artistSongs: [], artistPhase: 'error', artistError: errorText(error) })
+      }
+    }
+
+    // Folia's ARTIST_TOP_SONG_LIMIT, and the page size its artist_songs layer reads.
+    var ARTIST_TOP_SONG_SIZE = 10
+    var ARTIST_ALL_PAGE_SIZE = 100
+    var artistAllLoadToken = 0
+
+    /** The artist songs endpoint for one artist (the page or the layer), without paging. */
+    function artistSongsUrl(provider, artistName, artistId) {
+      return (
+        API +
+        'online/artist-songs?provider=' +
+        encodeURIComponent(String(provider || '')) +
+        '&artist=' +
+        encodeURIComponent(String(artistName || '')) +
+        (artistId ? '&artistId=' + encodeURIComponent(String(artistId)) : '')
+      )
+    }
+
+    /**
+     * The layer opened without its descriptor (a page restored by a build that did not know
+     * this collection type): the route only carries provider + artist id. Ask the Host for the
+     * artist name, then load the same layer — the id alone is enough for the paged endpoint.
+     */
+    async function openArtistSongsLayerByArtistId(provider, artistId) {
+      var state = onlineStore.get()
+      if (state.artistAllPhase === 'loading') return
+      if (String(state.artistAllArtistId) === String(artistId) && state.artistAllPhase === 'ready') return
+      var name = ''
+      try {
+        var detail = await getJson(
+          API + 'online/artist?provider=' + encodeURIComponent(provider) + '&id=' + encodeURIComponent(artistId),
+        )
+        name = String((detail && detail.artist && detail.artist.name) || (detail && detail.name) || '')
+      } catch {
+        name = ''
+      }
+      await openArtistSongsList(provider, artistId, name || artistId)
+    }
+
+    /**
+     * Folia's artist_songs collection layer (#918): the first page of the artist's full song
+     * list. The artist page itself only ever loads the top ten; this layer is a separate
+     * navigation level, so the page is gone and the list keeps its own cursor.
+     */
+    async function openArtistSongsList(provider, artistId, artistName) {
+      var name = String(artistName || '').trim()
+      if (name === '') return
+      var token = (artistAllLoadToken += 1)
+      onlineStore.set({
+        artistAllProvider: String(provider || ''),
+        artistAllArtist: name,
+        artistAllArtistId: String(artistId || ''),
+        artistAllSongs: [],
+        artistAllOffset: 0,
+        artistAllTotal: 0,
+        artistAllHasMore: false,
+        artistAllPhase: 'loading',
+        artistAllLoading: true,
+        artistAllError: '',
+      })
+      try {
+        var body = await getJson(
+          artistSongsUrl(provider, name, artistId) + '&limit=' + ARTIST_ALL_PAGE_SIZE + '&offset=0',
+        )
+        if (token !== artistAllLoadToken) return
+        var songs = Array.isArray(body.songs) ? body.songs : []
+        onlineStore.set({
+          artistAllSongs: songs,
+          artistAllOffset: Number(body.nextOffset) || songs.length,
+          artistAllTotal: Number(body.total) || songs.length,
+          artistAllHasMore: body.hasMore === true,
+          artistAllPhase: 'ready',
+          artistAllLoading: false,
+        })
+      } catch (error) {
+        if (token !== artistAllLoadToken) return
+        onlineStore.set({ artistAllPhase: 'error', artistAllLoading: false, artistAllError: errorText(error) })
+      }
+    }
+
+    /** One more page of the artist_songs layer, advancing by the Host's offset cursor. */
+    async function loadMoreArtistSongs() {
+      var state = onlineStore.get()
+      if (state.artistAllPhase !== 'ready' || state.artistAllHasMore !== true || state.artistAllLoading === true) return
+      var token = artistAllLoadToken
+      var offset = Number(state.artistAllOffset) || 0
+      var provider = state.artistAllProvider
+      onlineStore.set({ artistAllLoading: true, artistAllError: '' })
+      try {
+        var body = await getJson(
+          artistSongsUrl(provider, state.artistAllArtist, state.artistAllArtistId) +
+            '&limit=' + ARTIST_ALL_PAGE_SIZE + '&offset=' + String(offset),
+        )
+        if (token !== artistAllLoadToken) return
+        var current = onlineStore.get()
+        var seen = {}
+        var merged = (current.artistAllSongs || []).slice()
+        merged.forEach(function (song) { seen[onlineSongKey(song, provider)] = true })
+        var incoming = Array.isArray(body.songs) ? body.songs : []
+        incoming.forEach(function (song) {
+          var key = onlineSongKey(song, provider)
+          if (key !== '') {
+            if (seen[key] === true) return
+            seen[key] = true
+          }
+          merged.push(song)
+        })
+        // A cursor that cannot advance only repeats the page: end the list instead.
+        var next = Number(body.nextOffset) || offset + incoming.length
+        onlineStore.set({
+          artistAllSongs: merged,
+          artistAllOffset: next,
+          artistAllHasMore: body.hasMore === true && next > offset,
+          artistAllLoading: false,
+        })
+      } catch (error) {
+        if (token !== artistAllLoadToken) return
+        onlineStore.set({ artistAllLoading: false, artistAllError: errorText(error) })
+      }
+    }
+
+    function closeOnlineArtist() {
+      artistLoadToken += 1
+      artistAllLoadToken += 1
+      onlineStore.set({
+        artistName: '',
+        artistProvider: '',
+        artistFrom: '',
+        artistId: '',
+        artistSongs: [],
+        artistTotal: 0,
+        artistHasMore: false,
+        artistAllProvider: '',
+        artistAllArtist: '',
+        artistAllArtistId: '',
+        artistAllSongs: [],
+        artistAllOffset: 0,
+        artistAllTotal: 0,
+        artistAllHasMore: false,
+        artistAllPhase: 'idle',
+        artistAllLoading: false,
+        artistAllError: '',
+        artistPhase: 'idle',
+        artistError: '',
+      })
+    }
+
+    // ── src/client/components/online/login.js
+    /**
+     * 在线账号：provider 列表刷新、扫码登录/轮询/登出。
+     */
     async function loadProviders() {
       onlineStore.set({ providersPhase: 'loading' })
       try {
@@ -34961,76 +35059,6 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function rememberOnline(track) {
-      var entry = {
-        provider: track.onlineProvider,
-        id: track.onlineId || '',
-        title: track.title || '',
-        artist: track.artist || '',
-        album: track.album || '',
-        albumId: track.albumId || '',
-        durationSec: track.durationSec || 0,
-        coverUrl: track.coverUrl || '',
-        // Without this the recent list loses artwork for self-hosted tracks once
-        // the entry round-trips through storage.
-        coverArtId: track.coverArtId || '',
-        qualityHint: track.qualityHint || '',
-        // The song carries its own catalog refs (Folia's catalogRef). Dropping them here made
-        // every artist page opened from 最近播放 lose the artist id and fall back to a name
-        // search — the "417 songs but only one page" report started on that path.
-        artistsDetail: Array.isArray(track.artistsDetail) ? track.artistsDetail : [],
-        albumDetail: track.albumDetail && typeof track.albumDetail === 'object' ? track.albumDetail : null,
-        playedAt: Date.now(),
-      }
-      if (!entry.provider || entry.id === '') return
-      var state = onlineStore.get()
-      var next = [entry].concat(
-        state.history.filter(function (item) {
-          return !(item.provider === entry.provider && item.id === entry.id)
-        }),
-      )
-      onlineStore.set({ history: next })
-      writeOnlineHistory(next)
-    }
-
-    function removeHistory(entry) {
-      var state = onlineStore.get()
-      var next = state.history.filter(function (item) {
-        return !(item.provider === entry.provider && item.id === entry.id)
-      })
-      onlineStore.set({ history: next })
-      writeOnlineHistory(next)
-    }
-
-    function playOnlineResults(results, index) {
-      var list = Array.isArray(results) ? results : []
-      var wanted = list[index]
-      // Do not pre-block VIP-labelled rows: the platform decides whether this
-      // account gets a full stream, a preview clip, or no stream at all.
-      var playable = list.filter(function (item) {
-        return item && item.id
-      })
-      if (playable.length === 0) return
-      var at = 0
-      if (wanted) {
-        for (var i = 0; i < playable.length; i += 1) {
-          if (playable[i].provider === wanted.provider && playable[i].id === wanted.id) {
-            at = i
-            break
-          }
-        }
-      }
-      var tracks = playable.map(onlineTrackOf)
-      player.playList(tracks, at)
-      rememberOnline(tracks[at])
-    }
-
-    function playHistoryEntry(entry) {
-      var track = onlineTrackOf(entry)
-      player.playList([track], 0)
-      rememberOnline(track)
-    }
-
     async function startProviderLogin(provider, mode) {
       var body = await postJson(API + 'online/login/start', { provider: provider, mode: mode })
       return body
@@ -35065,6 +35093,10 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // ── src/client/components/online/navidrome-form.js
+    /**
+     * Navidrome 登录表单的本地状态与提交。
+     */
     /**
      * Navidrome credentials form state.
      *
@@ -35165,6 +35197,11 @@ window.__ModuleLoader__.load({
         reset: reset,
       }
     }
+
+    // ── src/client/components/online/index.js
+    /**
+     * 在线组件入口：按职责拆在 online/*.js，这里保留模块说明。
+     */
 
     // ── src/client/services/player/effects/likes.js
     /**
