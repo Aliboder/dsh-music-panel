@@ -15,7 +15,10 @@ function joinFiles(dir, names) {
 }
 
 export function p3CoreSrc() {
-  return joinFiles('src/client/panel-v3/model', ['sources.js', 'tracks.js', 'descriptors.js', 'play-actions.js', 'ui-menu.js', 'ui-list.js', 'ui.js', 'index.js'])
+  // 批次 6 把视图组件从 model 搬到 panel-v3/ui/（model 不该有 React）。
+  const model = joinFiles('src/client/panel-v3/model', ['sources.js', 'tracks.js', 'descriptors.js', 'play-actions.js', 'index.js'])
+  const ui = joinFiles('src/client/panel-v3/ui', ['menu.js', 'list.js', 'primitives.js'])
+  return model + '\n' + ui
 }
 
 export function p3ShellSrc() {
