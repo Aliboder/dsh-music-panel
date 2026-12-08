@@ -6,7 +6,7 @@
 
 var MP_I18N_ZH_LIBRARY = {
     'page.title': '歌曲',
-    'page.refresh': '重新扫描',
+    'page.rescan': '重新扫描',
     'page.scanning': '扫描中…',
     'page.loadFailed': '加载失败',
     'page.retry': '重试',

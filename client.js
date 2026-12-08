@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "56ae6affbcbf"
+    var CLIENT_BUILD = "b3c883543add"
 
     // ── src/client/app/runtime.js
     /**
@@ -1871,7 +1871,7 @@ window.__ModuleLoader__.load({
 
     var MP_I18N_ZH_LIBRARY = {
         'page.title': '歌曲',
-        'page.refresh': '重新扫描',
+        'page.rescan': '重新扫描',
         'page.scanning': '扫描中…',
         'page.loadFailed': '加载失败',
         'page.retry': '重试',
@@ -3339,8 +3339,6 @@ window.__ModuleLoader__.load({
         'sheet.qLossless': '无损',
         'sheet.qHires': 'Hi-Res',
         'sheet.loopOff': '不循环',
-        'sheet.loopActionOff': '关闭循环',
-        'sheet.loopActionOn': '开启循环',
         'sheet.loopAll': '列表循环',
         'sheet.loopOne': '单曲循环',
         'sheet.smartFade': '智能过渡',
@@ -3583,7 +3581,6 @@ window.__ModuleLoader__.load({
         'editor.sampleNext': '让那指针慢慢走',
         'editor.sampleTranslation': 'Light flows through the night',
         'editor.paneGapHint': '封面栏与歌词栏之间的距离',
-        'editor.flowHint': '封面模糊图为底，缓慢漂浮与呼吸；关闭后完全静止',
 
         'editor.reset': '恢复默认',
         'editor.resetConfirm': '恢复默认设置？',
@@ -4082,7 +4079,7 @@ window.__ModuleLoader__.load({
 
     var MP_I18N_EN_LIBRARY = {
         'page.title': 'Songs',
-        'page.refresh': 'Rescan',
+        'page.rescan': 'Rescan',
         'page.scanning': 'Scanning…',
         'page.loadFailed': 'Failed to load',
         'page.retry': 'Retry',
@@ -5783,6 +5780,13 @@ window.__ModuleLoader__.load({
         'editor.brightness': 'Brightness',
         'editor.contrast': 'Contrast',
         'editor.hue': 'Hue shift',
+        'editor.preview': 'Live preview',
+        'editor.sampleTitle': 'Sample track',
+        'editor.samplePrev': 'Till the autumn leaves turn red',
+        'editor.sampleLyric': 'Light flows through the night',
+        'editor.sampleNext': 'Let the hands move slow',
+        'editor.sampleTranslation': '流光穿过夜色',
+        'editor.paneGapHint': 'Distance between the cover column and the lyric column',
 
         'editor.reset': 'Restore defaults',
         'editor.resetConfirm': 'Restore default settings?',
@@ -45570,7 +45574,7 @@ window.__ModuleLoader__.load({
                 icon: 'refresh',
                 disabled: scanning,
                 onClick: rescan,
-                children: scanning ? t('page.scanning') : t('page.refresh'),
+                children: scanning ? t('page.scanning') : t('page.rescan'),
               }),
             ),
             h('div', { className: 'mp-set-card-body' }, folderRows),

@@ -11,6 +11,7 @@ import { i18nText } from './helpers/i18n-dict.mjs'
 
 const ROOT = join(import.meta.dirname, '..', '..')
 const shell = p3ShellSrc()
+const queueSrc = readFileSync(join(ROOT, 'src/client/panel-v3/shell/queue.js'), 'utf8')
 const styles = readFileSync(join(ROOT, 'src/client/panel-v3/p3-styles.js'), 'utf8')
 const strings = i18nText()
 
@@ -18,7 +19,8 @@ test('clear queue confirms inside the queue panel', () => {
   assert.match(shell, /className: 'mpv3-queue-clear'/)
   assert.match(shell, /className: 'mpv3-queue-confirm'/, 'the confirm block renders inside the queue')
   assert.match(shell, /role: 'alertdialog'/, 'the inline confirm is announced')
-  assert.doesNotMatch(shell, /pushLayer\('confirm'/, 'clearing no longer opens the global dialog')
+  // 只看队列文件：view-bar 的多选删除确实用全局确认框，那是另一条路径。
+  assert.doesNotMatch(queueSrc, /pushLayer\('confirm'/, 'clearing no longer opens the global dialog')
   assert.match(styles, /\.mpv3-queue-confirm \{/, 'the inline confirm has layout styles')
 })
 

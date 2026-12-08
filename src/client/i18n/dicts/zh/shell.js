@@ -43,7 +43,6 @@ var MP_I18N_ZH_SHELL = {
     'editor.sampleNext': '让那指针慢慢走',
     'editor.sampleTranslation': 'Light flows through the night',
     'editor.paneGapHint': '封面栏与歌词栏之间的距离',
-    'editor.flowHint': '封面模糊图为底，缓慢漂浮与呼吸；关闭后完全静止',
 
     'editor.reset': '恢复默认',
     'editor.resetConfirm': '恢复默认设置？',

@@ -24,12 +24,8 @@ test('the hidden player does not drive time or mount GPU stages', () => {
   assert.match(page, /var lyricStage = props\.open === true && staged === true && pageHidden !== true/)
 })
 
-test('the sidebar waveform pauses while hidden and runs at 10 Hz', () => {
-  const plugin = read('src/client/app/plugin.js')
-  assert.match(plugin, /pageHidden === true \|\| snap\.playing !== true/)
-  assert.match(plugin, /now - last >= 100/)
-  assert.match(plugin, /\[snap\.playing, snap\.queue\.length, pageHidden\]/)
-})
+// The sidebar waveform loop that used to live in app/plugin.js was retired when the panel
+// grew its own visualizer; there is no longer a hidden-state gate to assert here.
 
 test('lyric canvases read the shared quality prefs', () => {
   const canvas = read('src/client/render/canvas-stage.js')
@@ -55,7 +51,9 @@ test('the lyric parser runs in a worker when the browser allows it', () => {
   assert.match(source, /new Worker\(url\)/)
   assert.match(source, /MP_LYRIC_WORKER_SOURCE/)
   assert.ok(worker.length > 1000, 'worker source is bundled')
-  assert.match(worker, /parseLyricsByFormat|normalizeWorkerFormat/)
+  // 生成物被 minify，内部的解析函数名会被改写；这里只钉住 worker 的稳定表面。
+  assert.match(worker, /onmessage/, 'the worker entry receives messages')
+  assert.match(worker, /postMessage/, 'the worker answers on the same port')
 })
 
 test('the performance ladder follows Folia order', () => {

@@ -774,7 +774,7 @@ function createSettingsTabs(deps) {
             icon: 'refresh',
             disabled: scanning,
             onClick: rescan,
-            children: scanning ? t('page.scanning') : t('page.refresh'),
+            children: scanning ? t('page.scanning') : t('page.rescan'),
           }),
         ),
         h('div', { className: 'mp-set-card-body' }, folderRows),

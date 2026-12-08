@@ -49,8 +49,6 @@ var MP_I18N_ZH_SHEET = {
     'sheet.qLossless': '无损',
     'sheet.qHires': 'Hi-Res',
     'sheet.loopOff': '不循环',
-    'sheet.loopActionOff': '关闭循环',
-    'sheet.loopActionOn': '开启循环',
     'sheet.loopAll': '列表循环',
     'sheet.loopOne': '单曲循环',
     'sheet.smartFade': '智能过渡',

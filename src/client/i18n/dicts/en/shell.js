@@ -36,6 +36,13 @@ var MP_I18N_EN_SHELL = {
     'editor.brightness': 'Brightness',
     'editor.contrast': 'Contrast',
     'editor.hue': 'Hue shift',
+    'editor.preview': 'Live preview',
+    'editor.sampleTitle': 'Sample track',
+    'editor.samplePrev': 'Till the autumn leaves turn red',
+    'editor.sampleLyric': 'Light flows through the night',
+    'editor.sampleNext': 'Let the hands move slow',
+    'editor.sampleTranslation': '流光穿过夜色',
+    'editor.paneGapHint': 'Distance between the cover column and the lyric column',
 
     'editor.reset': 'Restore defaults',
     'editor.resetConfirm': 'Restore default settings?',

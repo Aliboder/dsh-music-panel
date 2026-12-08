@@ -6,7 +6,7 @@
 
 var MP_I18N_EN_LIBRARY = {
     'page.title': 'Songs',
-    'page.refresh': 'Rescan',
+    'page.rescan': 'Rescan',
     'page.scanning': 'Scanning…',
     'page.loadFailed': 'Failed to load',
     'page.retry': 'Retry',
