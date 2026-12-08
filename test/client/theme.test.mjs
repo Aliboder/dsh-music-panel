@@ -6,9 +6,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { themeCss } from './helpers/theme-css.mjs'
+import { i18nText } from './helpers/i18n-dict.mjs'
 
 const root = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
-const theme = readFileSync(join(root, 'src/client/styles/theme.js'), 'utf8')
+const theme = themeCss()
 const uiDir = join(root, 'src/client/components/ui')
 const uiFiles = [
   'primitives.js',
@@ -286,7 +288,7 @@ assert.doesNotMatch(theme, /\.mp-tag-section|\.mp-match{/, 'dead tag/match edito
 const manifest = readFileSync(join(root, 'src/client/manifest.json'), 'utf8')
 assert.ok(manifest.includes('src/client/components/ui/component-gallery.js'), 'the test page is in the client manifest')
 const gallery = readFileSync(join(uiDir, 'component-gallery.js'), 'utf8')
-const strings = readFileSync(join(root, 'src/client/i18n/strings.js'), 'utf8')
+const strings = i18nText()
 const galleryKeys = [...new Set([...gallery.matchAll(/t\('((?:gallery|about)\.[A-Za-z.]*)'\)/g)].map((match) => match[1]))]
 assert.ok(galleryKeys.length > 40, 'the test page renders a broad set of keys')
 for (const key of galleryKeys) {
@@ -304,7 +306,4 @@ assert.match(theme, /\.mp-lym-result\{[^']*border:\.5px solid/, 'match results u
 assert.match(theme, /@media \(max-width:860px\)\{[^']*\.mp-lym-body\{flex-direction:column/, 'match window folds on narrow screens')
 
 console.log('theme.test.mjs ok')
-
-
-
 

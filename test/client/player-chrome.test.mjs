@@ -6,11 +6,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
+import { themeCss } from './helpers/theme-css.mjs'
 
 const ROOT = join(import.meta.dirname, '..', '..')
 const source = readFileSync(join(ROOT, 'src/client/components/ui/now-playing/index.js'), 'utf8')
 const sheet = readFileSync(join(ROOT, 'src/client/components/ui/player-sheet.js'), 'utf8')
-const theme = readFileSync(join(ROOT, 'src/client/styles/theme.js'), 'utf8')
+const theme = themeCss()
 
 test('player chrome follows Folia auto-hide timing', () => {
   assert.match(source, /window\.addEventListener\('mouseout'/, 'leaving the window is observed')

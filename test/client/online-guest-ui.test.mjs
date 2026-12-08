@@ -7,13 +7,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { i18nText } from './helpers/i18n-dict.mjs'
 
 const root = process.cwd()
 const read = (p) => readFileSync(join(root, p), 'utf8')
 
 const core = read('src/client/panel-v3/p3-core.js')
 const pages = read('src/client/panel-v3/p3-pages.js')
-const strings = read('src/client/i18n/strings.js')
+const strings = i18nText()
 const routes = read('src/host/http/routes/online.js')
 const shell = read('src/client/panel-v3/p3-shell.js')
 const onlineSource = read('src/client/components/online/online.js')

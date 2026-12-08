@@ -9,12 +9,13 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { i18nText } from './helpers/i18n-dict.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const page = readFileSync(join(root, 'src/client/components/ui/now-playing/index.js'), 'utf8')
 const settings = readFileSync(join(root, 'src/client/components/ui/settings.js'), 'utf8')
 const icons = readFileSync(join(root, 'src/client/components/common/icons.js'), 'utf8')
-const zh = readFileSync(join(root, 'src/client/i18n/strings.js'), 'utf8')
+const zh = i18nText()
 
 test('the device button opens 设置 · 播放控制', () => {
   assert.match(page, /key === 'outputDevice'[\s\S]{0,200}pushLayer\('settings', \{ tab: 'playback' \}\)/, 'the card sends the reader to the sound row')

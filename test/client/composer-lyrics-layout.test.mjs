@@ -6,9 +6,10 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { themeCss } from './helpers/theme-css.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const theme = readFileSync(join(root, 'src/client/styles/theme.js'), 'utf8')
+const theme = themeCss()
 const rule = theme.slice(theme.indexOf('.mp-composer-lyrics{'), theme.indexOf('.mp-composer-lyric-icon{'))
 
 test('the strip keeps its own height in a tight composer stack', () => {

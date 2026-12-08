@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { themeCss } from './helpers/theme-css.mjs'
 
 const read = (path) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
 
@@ -81,7 +82,7 @@ assert.match(onlineDialog, /onlineAddPlaylists\(body\.playlists\)/, 'the dialog 
 const localDialog = read('src/client/components/ui/dialogs.js')
 assert.match(localDialog, /className: 'mp-pick-list'/, 'the local picker scrolls its playlist list')
 assert.match(onlineDialog, /mp-set-card-body mp-pick-list/, 'the online picker scrolls its playlist list')
-const theme = read('src/client/styles/theme.js')
+const theme = themeCss()
 const rule = /\.mp-pick-list\{([^}]*)\}/.exec(theme)
 assert.ok(rule !== null, 'the scroll container has a rule')
 assert.match(rule[1], /overflow-y:auto/, 'the container scrolls vertically')

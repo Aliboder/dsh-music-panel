@@ -7,13 +7,14 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { i18nText } from './helpers/i18n-dict.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
 const notice = read('src/client/components/ui/online-refresh-notice.js')
 const shell = read('src/client/panel-v3/p3-shell.js')
 const prefs = read('src/client/stores/prefs.js')
-const strings = read('src/client/i18n/strings.js')
+const strings = i18nText()
 
 test('the notice has a versioned acknowledgement and a session guard', () => {
   assert.match(notice, /ONLINE_RELAUNCH_NOTICE_ID = '2026-11-online-platforms'/)

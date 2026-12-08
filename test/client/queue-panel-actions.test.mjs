@@ -6,11 +6,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
+import { i18nText } from './helpers/i18n-dict.mjs'
 
 const ROOT = join(import.meta.dirname, '..', '..')
 const shell = readFileSync(join(ROOT, 'src/client/panel-v3/p3-shell.js'), 'utf8')
 const styles = readFileSync(join(ROOT, 'src/client/panel-v3/p3-styles.js'), 'utf8')
-const strings = readFileSync(join(ROOT, 'src/client/i18n/strings.js'), 'utf8')
+const strings = i18nText()
 
 test('clear queue confirms inside the queue panel', () => {
   assert.match(shell, /className: 'mpv3-queue-clear'/)

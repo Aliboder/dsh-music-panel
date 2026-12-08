@@ -9,6 +9,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { i18nText } from './helpers/i18n-dict.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const settings = readFileSync(join(root, 'src/client/components/ui/settings.js'), 'utf8')
@@ -16,8 +17,8 @@ const prefs = readFileSync(join(root, 'src/client/stores/prefs.js'), 'utf8')
 const player = readFileSync(join(root, 'src/client/services/player/player.js'), 'utf8')
 const dialogs = readFileSync(join(root, 'src/client/components/ui/dialogs.js'), 'utf8')
 const sheet = readFileSync(join(root, 'src/client/components/ui/player-sheet.js'), 'utf8')
-const zh = readFileSync(join(root, 'src/client/i18n/strings.js'), 'utf8')
-const page = readFileSync(join(root, 'src/client/i18n/i18n.js'), 'utf8')
+const zh = i18nText()
+const page = i18nText()
 
 function playbackTabSource() {
   const start = settings.indexOf('function playbackTab()')

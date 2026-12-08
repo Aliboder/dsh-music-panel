@@ -1,0 +1,47 @@
+/**
+ * i18n dict (zh): 关于与更新。
+ *
+ * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+ */
+
+var MP_I18N_ZH_ABOUT = {
+    'about.tagline': '本地与在线音乐，一个面板。',
+    'about.version': '版本',
+    'about.project': '项目',
+    'about.license': '许可证',
+    'about.author': '作者',
+    'about.feedback': '问题反馈',
+    'about.description': '多目录曲库、在线播放、歌词翻译、标签封面、缓存、统计与回收站。',
+    'about.source': 'GitHub 源码',
+    'about.npm': 'npm 包',
+    'about.componentTest': "组件测试页",
+    'about.componentTestDesc': "并排查看所有共用控件的实际外观，用来对照 DSH 官方界面。",
+    'about.componentTestOpen': "测试页面",
+    'about.diagnostics': '诊断',
+    'update.label': '新版本',
+    'update.pillTip': '新版本 {version} 已发布，点击前往插件页更新',
+    'update.current': '当前版本',
+    'update.latest': '最新版本',
+    'update.checkedAt': '上次检查',
+    'update.rowLabel': '检查更新',
+    'update.rowDesc': '最多每 {hours} 小时检查一次。',
+    'update.check': '检查更新',
+    'update.checking': '检查中…',
+    'update.upToDate': '已是最新版本',
+    'update.available': '有新版本可用：{version}',
+    'update.failed': '检查失败，稍后重试',
+    'update.offline': '当前离线，联网后自动检查',
+    'update.disabled': '自动检查已关闭',
+    'update.auto': '自动检查新版本',
+    'update.autoDesc': '后台检查更新，不打断播放。',
+    'update.interval': '检查间隔',
+    'update.intervalDesc': '后台检查版本的最短间隔。',
+    'update.interval1': '1 小时',
+    'update.interval6': '6 小时',
+    'update.interval24': '24 小时',
+    'update.justNow': '刚刚',
+    'update.minutesAgo': '{n} 分钟前',
+    'update.hoursAgo': '{n} 小时前',
+    'update.daysAgo': '{n} 天前',
+    'update.never': '尚未检查',
+}

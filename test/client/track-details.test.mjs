@@ -10,6 +10,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { themeCss } from './helpers/theme-css.mjs'
+import { i18nText } from './helpers/i18n-dict.mjs'
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(ROOT, ...path.split('/')), 'utf8')
@@ -72,14 +74,14 @@ assert.equal(f.detailDateText(0, true), '')
 assert.match(f.detailDateText(Date.UTC(2026, 0, 2, 3, 4, 5), true), /2026/, 'a known stamp renders as a date')
 
 // ── styles and strings ────────────────────────────────────────────────────
-const theme = read('src/client/styles/theme.js')
+const theme = themeCss()
 assert.match(theme, /\.mp-detail-row\{[^']*border-bottom:\.5px solid var\(--dsw-alias-border-l1/, 'rows are split by a 0.5px token hairline')
 assert.match(theme, /\.mp-detail-value\.is-mono\{/, 'paths and ids render monospace')
 assert.match(theme, /\.mp-detail-link\{[^']*color:var\(--dsw-alias-link/, 'the path link uses the link token')
 assert.match(theme, /\.mp-detail-link:focus-visible\{[^']*outline:var\(--dsw-focus-ring-width/, 'the link keeps a keyboard focus ring')
 assert.doesNotMatch(theme, /\.mp-detail-row\{[^']*border-radius:(?:6|7|9|10|11|14|18)px/, 'no off-spec radius')
 
-const i18n = read('src/client/i18n/i18n.js')
+const i18n = i18nText()
 const keys = ['page.details', 'page.infoSong', 'page.infoDuration', 'page.infoFormat', 'page.infoSize', 'page.infoBitrate', 'page.infoSampleRate', 'page.infoPath', 'page.infoModified', 'page.infoAdded', 'page.infoPlays', 'page.infoSource', 'page.infoSongId', 'page.infoCache', 'page.infoNotCached', 'page.infoUnavailable']
 for (const key of keys) {
   const count = (i18n.match(new RegExp("'" + key.replace(/\./g, '\\.') + "':", 'g')) ?? []).length

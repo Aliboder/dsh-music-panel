@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
+import { themeCss } from './helpers/theme-css.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (file) => readFileSync(join(root, file), 'utf8')
@@ -16,7 +17,7 @@ const sheet = read('src/client/components/ui/player-sheet.js')
 const p3 = read('src/client/panel-v3/p3-shell.js')
 const player = read('src/client/components/ui/now-playing/index.js')
 const gallery = read('src/client/components/ui/component-gallery.js')
-const theme = read('src/client/styles/theme.js')
+const theme = themeCss()
 
 test('one wheel contract feeds the volume slider and the appearance sliders', () => {
   assert.match(primitives, /MP_SLIDER_WHEEL_RATIO = 0\.05/)

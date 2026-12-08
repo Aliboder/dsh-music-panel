@@ -14,6 +14,7 @@ import { join } from 'node:path'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chunkRequire } from './helpers/chunk-require.mjs'
+import { i18nText } from './helpers/i18n-dict.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -207,7 +208,7 @@ assert.match(pendoloHost, /subtitleOverlayBackground/, 'pendolo gets the same se
 const i18nShim = readFileSync(join(ROOT, 'src/folia-adapters/shims/i18n.ts'), 'utf8')
 assert.match(i18nShim, /MP_FOLIA_T/, 'the ported styles translate through the plugin dictionary')
 assert.doesNotMatch(i18nShim, /t: \(key: string\) => key/, 'the identity translation is gone')
-const i18nSource = readFileSync(join(ROOT, 'src/client/i18n/i18n.js'), 'utf8')
+  const i18nSource = i18nText()
 assert.equal(
   (i18nSource.match(/'ui\.waitingForMusic': ''/g) || []).length,
   2,

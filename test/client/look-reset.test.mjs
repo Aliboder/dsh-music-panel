@@ -7,6 +7,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { i18nText } from './helpers/i18n-dict.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
@@ -39,7 +40,7 @@ test('the section header carries the reset button', () => {
   assert.match(sheet, /action === undefined \|\| action === null \? null : action/)
   assert.match(sheet, /t\('sheet\.resetStyleParams'\), resetStyleParams/, 'the look tab renders it')
   assert.match(sheet, /cardButton\(t\('sheet\.resetStyleParams'\)/, 'it is the shared button, not a new control')
-  const strings = read('src/client/i18n/strings.js')
+  const strings = i18nText()
   for (const key of ['sheet.resetStyleParams', 'sheet.styleParamsReset']) {
     assert.equal(strings.split("'" + key + "':").length, 3, key + ' has a zh and an en string')
   }

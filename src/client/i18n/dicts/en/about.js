@@ -1,0 +1,47 @@
+/**
+ * i18n dict (en): 关于与更新。
+ *
+ * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+ */
+
+var MP_I18N_EN_ABOUT = {
+    'about.tagline': 'Local and online music, one panel.',
+    'about.version': 'Version',
+    'about.project': 'Project',
+    'about.license': 'License',
+    'about.author': 'Author',
+    'about.feedback': 'Issues',
+    'about.description': 'Multi-folder library, online playback, lyric translation, tags, covers, cache, stats and trash.',
+    'about.source': 'GitHub source',
+    'about.npm': 'npm package',
+    'about.componentTest': "Component test page",
+    'about.componentTestDesc': "Every shared control side by side, to compare against the DSH host UI.",
+    'about.componentTestOpen': "Test page",
+    'about.diagnostics': 'Diagnostics',
+    'update.label': 'New version',
+    'update.pillTip': 'Version {version} is available — click to open the plugin page',
+    'update.current': 'Current version',
+    'update.latest': 'Latest version',
+    'update.checkedAt': 'Last checked',
+    'update.rowLabel': 'Check for updates',
+    'update.rowDesc': 'Check at most every {hours} hour(s).',
+    'update.check': 'Check now',
+    'update.checking': 'Checking…',
+    'update.upToDate': 'Up to date',
+    'update.available': 'New version available: {version}',
+    'update.failed': 'Check failed, try again later',
+    'update.offline': 'Offline — will check again once connected',
+    'update.disabled': 'Automatic checks are off',
+    'update.auto': 'Check for new versions',
+    'update.autoDesc': 'Checks for updates in the background without interrupting playback.',
+    'update.interval': 'Check interval',
+    'update.intervalDesc': 'Minimum interval for background version checks.',
+    'update.interval1': '1 hour',
+    'update.interval6': '6 hours',
+    'update.interval24': '24 hours',
+    'update.justNow': 'just now',
+    'update.minutesAgo': '{n} min ago',
+    'update.hoursAgo': '{n} h ago',
+    'update.daysAgo': '{n} d ago',
+    'update.never': 'Not checked yet',
+}

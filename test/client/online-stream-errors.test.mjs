@@ -11,6 +11,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { i18nText } from './helpers/i18n-dict.mjs'
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(ROOT, ...path.split('/')), 'utf8')
@@ -60,7 +61,7 @@ assert.match(player, /if \(isBrowserMediaFailureText\(reason\)\)/, 'onError filt
 assert.match(player, /console\.warn\('\[Player\] Media pipeline failure:', reason\)/, 'the kernel text still reaches the log')
 assert.match(player, /page\.playbackFailedMedia/, 'an online track with no reason says it could not decode')
 
-const i18n = read('src/client/i18n/i18n.js')
+const i18n = i18nText()
 const mediaKey = (i18n.match(/'page\.playbackFailedMedia':/g) ?? []).length
 assert.equal(mediaKey, 2, 'the fallback sentence exists in both locales')
 

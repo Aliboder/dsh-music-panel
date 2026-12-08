@@ -10,6 +10,7 @@ import test from 'node:test'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { i18nText } from './helpers/i18n-dict.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const clientDir = join(root, 'src/client')
@@ -17,7 +18,7 @@ const settingsSource = readFileSync(join(root, 'src/client/components/ui/setting
 const prefsSource = readFileSync(join(root, 'src/client/stores/prefs.js'), 'utf8')
 const routesSource = readFileSync(join(root, 'src/host/http/routes.js'), 'utf8')
 const configSource = readFileSync(join(root, 'src/host/stores/config.js'), 'utf8')
-const stringsSource = readFileSync(join(root, 'src/client/i18n/strings.js'), 'utf8')
+const stringsSource = i18nText()
 
 function cacheTabSource() {
   const start = settingsSource.indexOf('function cacheTab()')

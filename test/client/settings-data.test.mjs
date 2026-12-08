@@ -10,12 +10,13 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { i18nText } from './helpers/i18n-dict.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const source = readFileSync(join(root, 'src/client/components/ui/settings.js'), 'utf8')
 const prefsSource = readFileSync(join(root, 'src/client/stores/prefs.js'), 'utf8')
 const composerSource = readFileSync(join(root, 'src/client/components/ui/composer.js'), 'utf8')
-const i18nSource = readFileSync(join(root, 'src/client/i18n/i18n.js'), 'utf8')
+const i18nSource = i18nText()
 const profileSource = readFileSync(join(root, 'src/client/services/player/effects/profile.js'), 'utf8')
 
 test('clear-all data flow keeps the confirm token and two-step UI', () => {

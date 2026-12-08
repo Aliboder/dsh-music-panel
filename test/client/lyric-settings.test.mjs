@@ -12,6 +12,7 @@ import test from 'node:test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { themeCss } from './helpers/theme-css.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const clientDir = join(root, 'src/client')
@@ -92,7 +93,7 @@ test('经典歌词列表的残留不再被打包', () => {
   const indexSource = readFileSync(join(root, 'src/client/components/ui/now-playing/index.js'), 'utf8')
   assert.doesNotMatch(indexSource, /useLyricAutoScroll/, 'the player does not wire a hook whose refs never connect')
   assert.doesNotMatch(indexSource, /--mp-lyric-size|--mp-line-gap|--mp-lyric-trans/, 'no dead CSS custom properties')
-  const theme = readFileSync(join(root, 'src/client/styles/theme.js'), 'utf8')
+  const theme = themeCss()
   assert.doesNotMatch(theme, /mp-align-|mp-np\.is-blur|mp-np-line-trans/, 'the classic list CSS hooks are gone')
 })
 

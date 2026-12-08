@@ -1,7 +1,17 @@
 // Verify every online.navidrome* key exists in both the zh and en dictionaries.
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 
-const src = readFileSync('src/client/i18n/i18n.js', 'utf8')
+// 词典按职责拆在 dicts/{zh,en}/*.js，i18n.js 只负责组装；两份字典都要读。
+const dictFiles = []
+for (const lang of readdirSync('src/client/i18n/dicts')) {
+  for (const name of readdirSync(join('src/client/i18n/dicts', lang))) {
+    if (name.endsWith('.js')) dictFiles.push(join('src/client/i18n/dicts', lang, name))
+  }
+}
+const src = [readFileSync('src/client/i18n/i18n.js', 'utf8')]
+  .concat(dictFiles.map((file) => readFileSync(file, 'utf8')))
+  .join('\n')
 const keys = [...new Set([...src.matchAll(/'(online\.navidrome[A-Za-z]*)'/g)].map((m) => m[1]))]
 
 console.log(`navidrome keys: ${keys.length}\n`)
@@ -31,5 +41,4 @@ for (const key of used) {
 
 console.log(bad === 0 ? '\nall good' : `\n${bad} problem(s)`)
 process.exit(bad === 0 ? 0 : 1)
-
 
