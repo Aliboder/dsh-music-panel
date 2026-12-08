@@ -600,23 +600,10 @@ var mseFallbackToken = -1
     return output.gainDbToLinear(db)
   }
 
-  /** Push a linear gain into one deck's ReplayGain node (Folia's `rampGain`). */
+  /** 线性增益写入在 engine/gain-ramp.js（纯函数，时间点显式传入）。 */
   function applyTrimGain(node, linear, paused, rampSec) {
-    if (node === null || audioContext === null) return
-    try {
-      var now = audioContext.currentTime
-      var ramp = Number(rampSec)
-      if (typeof node.gain.cancelAndHoldAtTime === 'function') node.gain.cancelAndHoldAtTime(now)
-      else node.gain.cancelScheduledValues(now)
-      if (paused || !isFinite(ramp) || ramp <= 0) {
-        node.gain.setValueAtTime(linear, now)
-        return
-      }
-      node.gain.setValueAtTime(node.gain.value, now)
-      node.gain.linearRampToValueAtTime(linear, now + ramp)
-    } catch (error) {
-      node.gain.value = linear
-    }
+    if (audioContext === null) return
+    applyTrimGainAt(node, linear, paused, rampSec, audioContext.currentTime)
   }
 
   /**
