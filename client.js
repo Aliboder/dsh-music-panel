@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "a002cfce9cde"
+    var CLIENT_BUILD = "8d426fb38aa9"
 
     // ── src/client/app/runtime.js
     /**
@@ -50769,7 +50769,10 @@ window.__ModuleLoader__.load({
       ))
     }
 
-    // ── src/client/panel-v3/p3-pages.js
+    // ── src/client/panel-v3/pages/common.js
+    /**
+     * 页面公共层：播放全部/随机、页面元信息、当前集合、失败空态与登录动作。
+     */
     /**
      * panel-v3 pages: local library, online browse/detail, search and statistics.
      */
@@ -50916,6 +50919,49 @@ window.__ModuleLoader__.load({
       var meta = p3PageMeta(props.route, props.library, props.online, props.prefs)
       return h(P3PageHead, { title: meta.title, count: meta.count, actions: props.actions })
     }
+
+    // 页面加载失败的统一呈现：
+    //   未登录 → 说明「需要登录」并给出登录按钮（不把平台的原始报错当正文，用户会以为是坏了）；
+    //   已登录 → 友好提示 + 重试，平台原文只放进 title 属性，需要排查时悬停仍能看到。
+    function p3LoginAction(source) {
+      return function () {
+        if (source === 'navidrome') pushLayer('settings', { tab: 'online' })
+        else pushLayer('login', { provider: source })
+      }
+    }
+
+    function p3FailureEmpty(options) {
+      var source = options.source
+      if (source !== 'local' && p3SourceChecking(source)) {
+        return h(P3Empty, {
+          icon: 'user',
+          title: t('p3.accountRestoring'),
+          hint: t('p3.accountRestoringHint'),
+        })
+      }
+      if (source !== 'local' && !p3SourceLoggedIn(source)) {
+        return h(P3Empty, {
+          icon: 'user',
+          title: t('p3.loginRequired'),
+          hint: t('p3.loginRequiredHint'),
+          actions: h(Button, { variant: 'primary', onClick: p3LoginAction(source) }, t('p3.login')),
+        })
+      }
+      return h(P3Empty, {
+        icon: options.icon || 'warning',
+        title: t('p3.loadFailed'),
+        hint: t('p3.failureHint'),
+        hintTitle: String(options.error || ''),
+        actions: typeof options.retry === 'function'
+          ? h(Button, { variant: 'ghost', onClick: options.retry }, t('p3.retry'))
+          : null,
+      })
+    }
+
+    // ── src/client/panel-v3/pages/local.js
+    /**
+     * 本地集合页：列表/网格基座、歌单/专辑/歌手详情。
+     */
 
     function P3LocalList(props) {
       var selection = useStore(selectionStore)
@@ -51170,43 +51216,10 @@ window.__ModuleLoader__.load({
       )
     }
 
-    // 页面加载失败的统一呈现：
-    //   未登录 → 说明「需要登录」并给出登录按钮（不把平台的原始报错当正文，用户会以为是坏了）；
-    //   已登录 → 友好提示 + 重试，平台原文只放进 title 属性，需要排查时悬停仍能看到。
-    function p3LoginAction(source) {
-      return function () {
-        if (source === 'navidrome') pushLayer('settings', { tab: 'online' })
-        else pushLayer('login', { provider: source })
-      }
-    }
-
-    function p3FailureEmpty(options) {
-      var source = options.source
-      if (source !== 'local' && p3SourceChecking(source)) {
-        return h(P3Empty, {
-          icon: 'user',
-          title: t('p3.accountRestoring'),
-          hint: t('p3.accountRestoringHint'),
-        })
-      }
-      if (source !== 'local' && !p3SourceLoggedIn(source)) {
-        return h(P3Empty, {
-          icon: 'user',
-          title: t('p3.loginRequired'),
-          hint: t('p3.loginRequiredHint'),
-          actions: h(Button, { variant: 'primary', onClick: p3LoginAction(source) }, t('p3.login')),
-        })
-      }
-      return h(P3Empty, {
-        icon: options.icon || 'warning',
-        title: t('p3.loadFailed'),
-        hint: t('p3.failureHint'),
-        hintTitle: String(options.error || ''),
-        actions: typeof options.retry === 'function'
-          ? h(Button, { variant: 'ghost', onClick: options.retry }, t('p3.retry'))
-          : null,
-      })
-    }
+    // ── src/client/panel-v3/pages/library.js
+    /**
+     * 本地曲库页：歌单、用户专辑、专辑、歌手、文件夹、统计与最近播放。
+     */
     function P3PlaylistsPage(props) {
       var source = props.route.source
       function playlistGlyph(playlist) {
@@ -51524,6 +51537,11 @@ window.__ModuleLoader__.load({
         empty: h(P3Empty, { icon: 'clock', title: t('p3.noRecent'), hint: t('p3.noRecentHint') }),
       })
     }
+
+    // ── src/client/panel-v3/pages/online.js
+    /**
+     * 在线首页与集合页：发现、每日推荐、云盘、在线歌曲/专辑/歌手与订阅按钮。
+     */
 
     var P3_ONLINE_SONG_PAGE = 100
 
@@ -52123,6 +52141,11 @@ window.__ModuleLoader__.load({
         subscribed ? t('p3.subscribed') : t('p3.subscribe'))
     }
 
+    // ── src/client/panel-v3/pages/online-detail.js
+    /**
+     * 在线详情页：歌单、专辑、歌手与歌手全部歌曲。
+     */
+
     function P3OnlinePlaylistPage(props) {
       var locate = useStore(p3LocateStore)
       var playAllPair = useState(false)
@@ -52602,6 +52625,11 @@ window.__ModuleLoader__.load({
       })
     }
 
+    // ── src/client/panel-v3/pages/search.js
+    /**
+     * 在线搜索页：分组、名称评分、最佳歌手与搜索专辑页。
+     */
+
     function p3OnlineSearchGroups(tracks, source) {
       var albumMap = {}
       var albumOrder = []
@@ -53000,6 +53028,11 @@ window.__ModuleLoader__.load({
         ) : null,
       ))
     }
+
+    // ── src/client/panel-v3/pages/index.js
+    /**
+     * 页面分发：按路由渲染对应页面。
+     */
     function P3PageSwitch(props) {
       var route = props.route
       if (route.page === 'songs') {

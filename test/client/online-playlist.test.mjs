@@ -6,11 +6,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { p3PagesSrc } from './helpers/p3-src.mjs'
 import { onlineSrc } from './helpers/online-src.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const online = onlineSrc()
-const pages = readFileSync(join(root, 'src/client/panel-v3/p3-pages.js'), 'utf8')
+const pages = p3PagesSrc()
 
 assert.match(online, /var PLAYLIST_REQUEST_TIMEOUT_MS = \d+/, 'a playlist page has a bounded wait')
 assert.match(online, /new AbortController\(\)[\s\S]{0,400}controller\.abort\(\)/, 'the wait aborts the request')

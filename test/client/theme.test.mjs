@@ -37,7 +37,7 @@ const uiFiles = [
 const uiDirs = ['settings', 'dialogs', 'primitives', 'composer', 'eq']
 const p3Dir = join(root, 'src/client/panel-v3')
 const p3Css = readFileSync(join(p3Dir, 'p3-styles.js'), 'utf8')
-const p3Files = ['p3-overlay.js', 'p3-pages.js', 'p3-dialogs.js', 'p3-styles.js']
+const p3Files = ['p3-overlay.js', 'p3-dialogs.js', 'p3-styles.js']
 const all = [
   theme,
   ...uiFiles.map((name) => readFileSync(join(uiDir, name), 'utf8')),
@@ -45,6 +45,7 @@ const all = [
   ...p3Files.map((name) => readFileSync(join(p3Dir, name), 'utf8')),
   ...readdirSync(join(p3Dir, 'model')).map((name) => readFileSync(join(p3Dir, 'model', name), 'utf8')),
   ...readdirSync(join(p3Dir, 'shell')).map((name) => readFileSync(join(p3Dir, 'shell', name), 'utf8')),
+  ...readdirSync(join(p3Dir, 'pages')).map((name) => readFileSync(join(p3Dir, 'pages', name), 'utf8')),
 ]
 const joined = all.join('\n')
 

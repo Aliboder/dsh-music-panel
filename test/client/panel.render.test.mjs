@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { p3PagesSrc } from './helpers/p3-src.mjs'
 import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
@@ -321,7 +322,7 @@ const moreRows = nodesWithClass(onlineArtist, 'mpv3-more')
 assert.equal(moreRows.length, 1, 'the hot list ends with one 全部歌曲 entry')
 assert.ok(textOf(moreRows[0]).includes('全部歌曲'), 'the bottom entry names the full list')
 assert.ok(textOf(moreRows[0]).includes('417'), 'the bottom entry carries the total')
-const p3Pages = readFileSync(new URL('../../src/client/panel-v3/p3-pages.js', import.meta.url), 'utf8')
+const p3Pages = p3PagesSrc()
 // 页面「随机播放」现在切到随机模式，再按随机表开播。
 assert.doesNotMatch(p3Pages, /player\.setOrder/, 'no legacy order setter')
 assert.match(p3Pages, /player\.setPlayMode\('random'\)/, 'page shuffle switches to the random mode')
@@ -719,7 +720,7 @@ window.localStorage.removeItem('music.ui.v3')
 internals.p3SelectBrowseTab('songs')
 
 // Recent rows expose the existing history removal through the context menu.
-const pagesSource = readFileSync(new URL('../../src/client/panel-v3/p3-pages.js', import.meta.url), 'utf8')
+const pagesSource = p3PagesSrc()
 const coreSource = p3CoreSrc()
 const stylesSource = readFileSync(new URL('../../src/client/panel-v3/p3-styles.js', import.meta.url), 'utf8')
 assert.match(pagesSource, /onRemove: removeRecent/, 'recent page passes its remove handler to P3List')

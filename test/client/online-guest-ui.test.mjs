@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { p3PagesSrc } from './helpers/p3-src.mjs'
 import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
 import { onlineSrc } from './helpers/online-src.mjs'
@@ -16,7 +17,7 @@ const root = process.cwd()
 const read = (p) => readFileSync(join(root, p), 'utf8')
 
 const core = p3CoreSrc()
-const pages = read('src/client/panel-v3/p3-pages.js')
+const pages = p3PagesSrc()
 const strings = i18nText()
 const routes = read('src/host/http/routes/online.js')
 const shell = p3ShellSrc()

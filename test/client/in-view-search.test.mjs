@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { p3PagesSrc } from './helpers/p3-src.mjs'
 import { p3ShellSrc } from './helpers/p3-src.mjs'
 
 const root = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
@@ -57,14 +58,14 @@ const shell = p3ShellSrc()
 assert.match(shell, /p3SetSearchQuery/, 'typing enters the search page')
 assert.match(shell, /p3-search/, 'the top bar owns the search field')
 
-const pages = readFileSync(join(root, 'src/client/panel-v3/p3-pages.js'), 'utf8')
+const pages = p3PagesSrc()
 assert.match(pages, /function P3SearchPage/, 'the search page exists')
 assert.match(pages, /filterTracks\(p3LocalTracks/, 'local search uses the shared filter')
 assert.match(pages, /searchOnline\(query\)/, 'online search uses the provider endpoint')
 
 const build = readFileSync(join(root, 'src/client/manifest.json'), 'utf8')
 assert.match(build, /src\/client\/components\/library\/filter\.js/, 'the filter fragment is part of the bundle')
-assert.match(build, /src\/client\/panel-v3\/p3-pages\.js/, 'the v3 pages fragment is part of the bundle')
+assert.match(build, /src\/client\/panel-v3\/pages\//, 'the v3 pages fragments are part of the bundle')
 
 console.log('in-view-search.test.mjs ok')
 

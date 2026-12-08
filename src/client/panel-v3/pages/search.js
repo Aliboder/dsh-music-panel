@@ -1,0 +1,402 @@
+/**
+ * 在线搜索页：分组、名称评分、最佳歌手与搜索专辑页。
+ */
+
+function p3OnlineSearchGroups(tracks, source) {
+  var albumMap = {}
+  var albumOrder = []
+  var artistMap = {}
+  var artistOrder = []
+  ;(tracks || []).forEach(function (track) {
+    var albumKey = track.albumId ? 'id:' + track.albumId : 'name:' + (track.album || '')
+    if (track.album && !albumMap[albumKey]) {
+      albumMap[albumKey] = {
+        key: albumKey,
+        name: track.album,
+        artist: track.artist || '',
+        albumId: track.albumId || '',
+        coverUrl: track.coverUrl || '',
+        coverArtId: track.coverArtId || '',
+      }
+      albumOrder.push(albumKey)
+    }
+    var names = trackArtistNames(track)
+    var artistName = names.length > 0 ? names[0] : (track.artist || '')
+    var artistKey = artistName
+    if (artistName !== '' && !artistMap[artistKey]) {
+      var detail = Array.isArray(track.artistsDetail) ? track.artistsDetail : []
+      var artistId = ''
+      detail.forEach(function (item) { if (item && item.name === artistName && item.id) artistId = String(item.id) })
+      artistMap[artistKey] = {
+        name: artistName,
+        artistId: artistId,
+        coverUrl: track.coverUrl || '',
+        coverArtId: track.coverArtId || '',
+        tracks: [],
+      }
+      artistOrder.push(artistKey)
+    }
+    if (artistName !== '' && artistMap[artistName]) artistMap[artistName].tracks.push(track)
+  })
+  return {
+    albums: albumOrder.map(function (key) { return albumMap[key] }),
+    artists: artistOrder.map(function (key) { return artistMap[key] }),
+  }
+}
+
+function p3SearchNameScore(name, query) {
+  var q = String(query || '').trim().toLowerCase()
+  var n = String(name || '').trim().toLowerCase()
+  if (q === '' || n === '') return 0
+  if (n === q) return 1000
+  if (n.indexOf(q) === 0) return 800
+  if (n.indexOf(q) >= 0) return 600
+  return 0
+}
+
+/** The one artist that best matches the query: exact, prefix, substring, then track count. */
+function p3BestSearchArtist(artists, query) {
+  var best = null
+  var bestScore = -1
+  var bestCount = -1
+  ;(artists || []).forEach(function (artist) {
+    var score = p3SearchNameScore(artist && artist.name, query)
+    var count = artist && Array.isArray(artist.tracks) ? artist.tracks.length : 0
+    if (score > bestScore || (score === bestScore && count > bestCount)) {
+      best = artist
+      bestScore = score
+      bestCount = count
+    }
+  })
+  return bestScore > 0 ? best : null
+}
+
+function P3SearchPage(props) {
+  var route = props.route
+  var query = String(route.query || '').trim()
+  var source = route.source
+  var local = source === 'local'
+  var canAlbums = local || p3SearchKinds(source).indexOf('album') >= 0
+  var [albumState, setAlbumState] = useState({ phase: canAlbums ? 'idle' : 'disabled', items: [], total: 0, page: 1 })
+
+  useEffect(function () {
+    if (local) return undefined
+    if (query === '') {
+      onlineStore.set({ phase: 'idle', results: [], searchTotal: 0 })
+      return undefined
+    }
+    var timer = setTimeout(function () { void searchOnline(query) }, 250)
+    return function () { clearTimeout(timer) }
+  }, [query, source, local])
+
+  useEffect(function () {
+    if (!canAlbums) {
+      setAlbumState({ phase: 'disabled', items: [], total: 0 })
+      return undefined
+    }
+    if (local) {
+      setAlbumState({ phase: 'ready', items: [], total: 0 })
+      return undefined
+    }
+    if (query === '') {
+      setAlbumState({ phase: 'idle', items: [], total: 0 })
+      return undefined
+    }
+    var cancelled = false
+    setAlbumState({ phase: 'loading', items: [], total: 0 })
+    var timer = setTimeout(function () {
+      getJson(API + 'online/search?provider=' + encodeURIComponent(source) + '&kind=album&q=' + encodeURIComponent(query) + '&page=1')
+        .then(function (body) {
+          if (cancelled) return
+          var items = Array.isArray(body.collections) ? body.collections : []
+          setAlbumState({ phase: 'ready', items: items, total: Number(body.total) || items.length, page: 1 })
+        })
+        .catch(function () {
+          if (cancelled) return
+          // A failed album strip must not hide the song results; the section disappears.
+          setAlbumState({ phase: 'error', items: [], total: 0 })
+        })
+    }, 250)
+    return function () {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [canAlbums, local, query, source])
+
+  var tracks = local
+    ? p3SortLocal(filterTracks(p3LocalTracks(props.library), query), props.prefs)
+    : p3OnlineSearchResults()
+  var onlineGroups = local ? null : p3OnlineSearchGroups(tracks, source)
+  var artistList = local ? p3LocalArtists(props.library, props.prefs, query) : (onlineGroups ? onlineGroups.artists : [])
+  var bestArtist = p3BestSearchArtist(artistList, query)
+  var albums = local ? p3LocalAlbums(props.library, props.prefs, query) : albumState.items
+  var songTotal = local ? tracks.length : (props.online.searchTotal || tracks.length)
+  var resultCount = songTotal + albums.length + (bestArtist ? 1 : 0)
+  var artistCover = bestArtist
+    ? (local ? (bestArtist.coverTrack ? trackCoverSrc(bestArtist.coverTrack) : '') : p3OnlineCover(bestArtist, source, 'artist'))
+    : ''
+  var artistCount = bestArtist && Array.isArray(bestArtist.tracks) ? bestArtist.tracks.length : 0
+
+  var pageHead = h(P3PageHead, {
+    title: query ? t('p3.searchTitle', { q: query }) : t('page.search'),
+    count: query ? resultCount + ' ' + t('p3.unitResult') : '',
+  })
+
+  function goBackFromSearch() {
+    if (p3CanGoBack()) {
+      p3GoBack()
+      return
+    }
+    p3SelectBrowseTab(p3DefaultPage(source))
+  }
+
+  var backAction = h(Button, { variant: 'primary', icon: 'back', onClick: goBackFromSearch }, t('page.back'))
+
+  if (query === '') {
+    return h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs },
+      h(P3Empty, { icon: 'search', title: t('p3.searchEmpty'), hint: t('p3.searchEmptyHint'), actions: backAction }))
+  }
+
+  if (!local && (props.online.phase === 'searching' || props.online.phase === 'idle')) {
+    return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
+      pageHead,
+      h(P3Skeleton, { count: 8 }),
+    ))
+  }
+  if (!local && props.online.phase === 'error') {
+    return h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs },
+      p3FailureEmpty({ source: source, error: props.online.error, retry: function () { void searchOnline(query) } }))
+  }
+  if (resultCount === 0) {
+    return h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs },
+      h(P3Empty, { icon: 'search', title: t('p3.searchNoResult'), hint: t('p3.searchNoResultHint'), actions: backAction }))
+  }
+
+  var artistRow = bestArtist ? h('div', { className: 'mpv3-search-artist' },
+    h('button', {
+      type: 'button',
+      className: 'mpv3-search-artist-main',
+      onClick: function () {
+        if (local) p3PushCollection(p3LocalArtistDescriptor(bestArtist))
+        else p3PushCollection(p3OnlineArtistDescriptor(source, bestArtist))
+      },
+    },
+      h('span', { className: 'mpv3-search-artist-cover' },
+        artistCover
+          ? h('img', { src: artistCover, alt: '' })
+          : h('span', null, p3Initial(bestArtist.name)),
+      ),
+      h('span', { className: 'mpv3-search-artist-meta' },
+        h('span', { className: 'mpv3-search-artist-name' }, bestArtist.name),
+        h('span', { className: 'mpv3-search-artist-sub' }, t('v2.artist') + ' · ' + artistCount + ' ' + t('p3.unitSong')),
+      ),
+      icon('right', 16),
+    ),
+  ) : null
+
+  function albumFace(album) {
+    return {
+      key: local ? String(album.key || '') : String(album.id || album.name || ''),
+      name: String(album.name || ''),
+      subtitle: String(local ? album.artist : (album.artist || album.creator || '')),
+      coverSrc: local ? (album.coverTrack ? trackCoverSrc(album.coverTrack) : '') : p3OnlineCover(album, source, 'album'),
+      album: album,
+    }
+  }
+
+  function openAlbum(album) {
+    if (local) p3PushCollection(p3LocalAlbumDescriptor(album))
+    else p3PushCollection(p3OnlineAlbumDescriptor(source, album))
+  }
+
+  // 「查看全部」：作为导航栈的一层推进去（和专辑/歌手页同一套返回逻辑）。
+  function openAllAlbums() {
+    if (!canAlbums || local) return
+    p3PushCollection({
+      type: 'searchAlbums',
+      source: 'online',
+      provider: source,
+      id: 'searchAlbums:' + query,
+      param: 'searchAlbums:' + query,
+      query: query,
+      name: query,
+    })
+  }
+
+
+  var albumRow = canAlbums && albums.length > 0 ? h('div', { className: 'mpv3-hrow' },
+    albums.map(function (album) {
+      var face = albumFace(album)
+      return h('button', {
+        key: face.key,
+        type: 'button',
+        className: 'mpv3-card mpv3-hcard',
+        onClick: function () { openAlbum(album) },
+      },
+        h('span', { className: 'mpv3-card-cover' },
+          face.coverSrc ? h('img', { src: face.coverSrc, alt: '' }) : h('span', { className: 'mpv3-hcard-fallback' }, icon('disc', 22)),
+        ),
+        h('span', { className: 'mpv3-card-title' }, face.name),
+        h('span', { className: 'mpv3-card-sub' }, face.subtitle),
+      )
+    }),
+    canAlbums && !local ? h('button', {
+      key: 'view-all-albums',
+      type: 'button',
+      className: 'mpv3-card mpv3-hcard mpv3-hcard-all',
+      onClick: function () { openAllAlbums() },
+    },
+      h('span', { className: 'mpv3-card-cover mpv3-cover-all' }, icon('right', 22)),
+      h('span', { className: 'mpv3-card-title' }, t('p3.viewAllAlbums')),
+      h('span', { className: 'mpv3-card-sub' }, (Number(albumState.total) || albums.length) + ' ' + t('p3.unitAlbum')),
+    ) : null,
+  ) : null
+
+  var songRows = tracks.map(function (track, index) {
+    return h(P3Row, { key: track.path, track: track, index: index, list: tracks, currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selected: false, tabIndex: -1 })
+  })
+
+
+  return h('div', { className: 'mpv3-scroll' },
+    h('div', { className: 'mpv3-scroll-inner is-static' },
+      pageHead,
+      bestArtist ? h('div', { className: 'mpv3-section' },
+        h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.artist')), h('span', null, '1')),
+        artistRow,
+      ) : null,
+      albumRow ? h('div', { className: 'mpv3-section' },
+        h('div', { className: 'mpv3-section-head' },
+          h('strong', null, t('v2.albums')),
+          h('span', null, String(Number(albumState.total) || albums.length)),
+          canAlbums && !local ? h('span', { style: { marginLeft: 'auto' } },
+            h(Button, { variant: 'ghost', size: 'sm', onClick: function () { openAllAlbums() } }, t('p3.viewAllAlbums')),
+          ) : null,
+        ),
+        albumRow,
+      ) : null,
+      tracks.length > 0 ? h('div', { className: 'mpv3-section' },
+        h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.songs')), h('span', null, tracks.length)),
+        h('div', { className: 'mpv3-plain-list' }, songRows),
+      ) : null,
+      !local && props.online.searchHasMore === true ? h('div', { className: 'mpv3-more' },
+        h(Button, {
+          variant: 'ghost',
+          disabled: props.online.searchLoadingMore === true,
+          onClick: function () { void searchOnline(query, (props.online.searchPage || 1) + 1, true) },
+        }, props.online.searchLoadingMore === true ? t('p3.loadingMore') : t('p3.loadMore')),
+      ) : null,
+    ),
+  )
+}
+
+/**
+ * 搜索专辑网格：导航栈里的一层（从搜索结果「查看全部」推进来）。
+ * 返回只走统一的一套（外壳左上角 → p3GoBack），不再有页内第二套返回按钮。
+ */
+function P3SearchAlbumsPage(props) {
+  var provider = props.route.source
+  var query = String(props.route.query || '').trim()
+  var statePair = useState({ phase: 'loading', items: [], total: 0, page: 1, error: '', loadingMore: false })
+  var state = statePair[0]
+  var setState = statePair[1]
+  var reloadPair = useState(0)
+  var reload = reloadPair[0]
+  var setReload = reloadPair[1]
+
+  useEffect(function () {
+    if (query === '') {
+      setState({ phase: 'ready', items: [], total: 0, page: 1, error: '', loadingMore: false })
+      return undefined
+    }
+    var cancelled = false
+    setState({ phase: 'loading', items: [], total: 0, page: 1, error: '', loadingMore: false })
+    getJson(API + 'online/search?provider=' + encodeURIComponent(provider) + '&kind=album&q=' + encodeURIComponent(query) + '&page=1')
+      .then(function (body) {
+        if (cancelled) return
+        var items = Array.isArray(body.collections) ? body.collections : []
+        setState({ phase: 'ready', items: items, total: Number(body.total) || items.length, page: 1, error: '', loadingMore: false })
+      })
+      .catch(function (error) {
+        if (cancelled) return
+        setState({ phase: 'error', items: [], total: 0, page: 1, error: errorText(error), loadingMore: false })
+      })
+    return function () { cancelled = true }
+  }, [provider, query, reload])
+
+  function loadMore() {
+    if (state.loadingMore || state.phase !== 'ready') return
+    if (state.items.length >= state.total) return
+    var nextPage = (Number(state.page) || 1) + 1
+    setState(function (current) { return Object.assign({}, current, { loadingMore: true }) })
+    getJson(API + 'online/search?provider=' + encodeURIComponent(provider) + '&kind=album&q=' + encodeURIComponent(query) + '&page=' + nextPage)
+      .then(function (body) {
+        var incoming = Array.isArray(body.collections) ? body.collections : []
+        setState(function (current) {
+          var seen = {}
+          var merged = current.items.slice()
+          merged.forEach(function (item) { var key = String(item.id || ''); if (key !== '') seen[key] = true })
+          incoming.forEach(function (item) {
+            var key = String(item.id || '')
+            if (key !== '' && seen[key] === true) return
+            if (key !== '') seen[key] = true
+            merged.push(item)
+          })
+          return {
+            phase: 'ready',
+            items: merged,
+            total: Math.max(Number(body.total) || current.total, merged.length),
+            page: nextPage,
+            error: '',
+            loadingMore: false,
+          }
+        })
+      })
+      .catch(function (error) {
+        setState(function (current) { return Object.assign({}, current, { loadingMore: false }) })
+        showToast(errorText(error))
+      })
+  }
+
+  var head = h(P3PageHead, {
+    title: t('p3.searchAlbumsTitle', { q: query }),
+    count: (Number(state.total) || state.items.length) + ' ' + t('p3.unitAlbum'),
+  })
+
+  if (state.phase === 'loading') {
+    return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
+      head,
+      h(P3Skeleton, { count: 10 }),
+    ))
+  }
+  if (state.phase === 'error') {
+    return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
+      head,
+      p3FailureEmpty({ source: provider, error: state.error, retry: function () { setReload(function (value) { return value + 1 }) } }),
+    ))
+  }
+  if (state.items.length === 0) {
+    return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
+      head,
+      h(P3Empty, { icon: 'disc', title: t('p3.searchNoResult'), hint: t('p3.searchNoResultHint') }),
+    ))
+  }
+  return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
+    head,
+    h(P3Grid, {
+      items: state.items.map(function (album) {
+        return {
+          key: String(album.id || album.name || ''),
+          name: String(album.name || ''),
+          subtitle: String(album.artist || album.creator || ''),
+          coverSrc: p3OnlineCover(album, provider, 'album'),
+          album: album,
+        }
+      }),
+      onOpen: function (item) { p3PushCollection(p3OnlineAlbumDescriptor(provider, item.album)) },
+    }),
+    state.items.length < state.total ? h('div', { className: 'mpv3-more' },
+      h(Button, { variant: 'ghost', disabled: state.loadingMore === true, onClick: loadMore },
+        state.loadingMore === true ? t('p3.loadingMore') : t('p3.loadMore')),
+    ) : null,
+  ))
+}
