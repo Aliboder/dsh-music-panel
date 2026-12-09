@@ -62,4 +62,15 @@ assert.ok(pkg.files.includes(chunkFile), `${chunkFile} must ship in package.json
 assert.equal(pkg.dsh.client.immediately, undefined, 'no stage-one prefetch: the bundle no longer needs it')
 assert.equal(pkg.dsh.client.platform, 'web')
 
+// 6) chunk 是独立模块工厂：它读的启动期单例必须由入口发布到 globalThis。
+// 0.50.8 丢了 framer-motion 实例，所有依赖 motion 的样式静默退化成静态 DOM。
+const framerAliases = readFileSync(join(ROOT, 'src/client/vendor/framer-aliases.js'), 'utf8')
+assert.ok(
+  framerAliases.includes('globalThis.MPFramer = MPFramer'),
+  'framer-aliases.js must publish MPFramer on globalThis for the chunk factory',
+)
+assert.ok(entry.includes('globalThis.MPFramer'), 'client.js must carry the global publication')
+assert.ok(chunk.includes('MPFramer'), 'the visual chunk must bind to the shared framer')
+assert.ok(!/var\s+MPFramer\s*=/.test(chunk), 'the visual chunk must not declare its own MPFramer')
+
 console.log('client-chunks.test.mjs ok')

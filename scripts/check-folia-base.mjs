@@ -91,6 +91,31 @@ if (!GENERATED.includes('.mp-np, .mp-folia-visualizer {')) {
   problems.push('folia-tailwind.js 未按 .mp-np, .mp-folia-visualizer 作用域生成')
 }
 
+// The visual bundles load from `client.visual.js`, a separate module factory: any bare
+// identifier they read has to be published on globalThis. framer-motion is shared this
+// way; losing it silently swaps every style's `motion` for plain DOM elements (no
+// transforms / opacity / filter / word timing), which is how 流光、云阶、时计、莫奈
+// rendered without their motion after the chunk split.
+const framerAliases = read('src/client/vendor/framer-aliases.js')
+const framerShim = read('src/folia-adapters/shims/framer-motion.js')
+if (!framerAliases.includes('globalThis.MPFramer = MPFramer')) {
+  problems.push('framer-aliases.js 没有把 MPFramer 发布到 globalThis：client.visual.js 读不到')
+}
+if (!framerShim.includes('globalThis.MPFramer')) {
+  problems.push('framer-motion shim 没有从 globalThis 取 MPFramer：分包后样式会静默降级为无动画')
+}
+if (!existsSync(join(ROOT, 'client.visual.js'))) {
+  problems.push('client.visual.js 不存在：视觉包没有打进 chunk')
+} else {
+  const visualChunk = read('client.visual.js')
+  if (!visualChunk.includes('MPFramer')) {
+    problems.push('client.visual.js 里没有 MPFramer：视觉包的 framer 绑定丢了')
+  }
+  if (/var\s+MPFramer\s*=/.test(visualChunk)) {
+    problems.push('client.visual.js 自己声明了 MPFramer：chunk 只应读全局，由 client.js 发布')
+  }
+}
+
 const VISUALS = join(ROOT, 'folia/src/components/visualizer')
 const styles = readdirSync(VISUALS, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
