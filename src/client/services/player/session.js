@@ -52,8 +52,10 @@ function createPlayerSession(deps) {
     // 之前这里写的是裸 flushListening：它在 listening-stats 的工厂里，本作用域没有，
     // 每次切走标签页都抛 ReferenceError（诊断日志里抓到的）。
     stats.flushListening(true)
-    flushSessionPosition()
-    savePlaybackState()
+    // 同一类错误：这两个也在 persistence 工厂里，裸调用同样只会抛 ReferenceError，
+    // 而它被 try 吞掉，表现成「切走标签页时进度和状态没保存」。
+    persistence.flushSessionPosition()
+    persistence.savePlaybackState()
   }
 
   return {

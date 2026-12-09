@@ -18,6 +18,12 @@ var mediaMetadataKey = ''
   })
 
 var mediaTimelineReady = false
+// 装载时就报一句：这条日志是「模块活着没」的唯一证据（0.50.8 实测里一行都看不到，
+// 才知道不能只依赖调用点打日志）。
+mediaLog('info', '媒体会话模块已装载', {
+  hasMediaSession: typeof navigator !== 'undefined' && 'mediaSession' in navigator,
+  hasMediaMetadata: typeof MediaMetadata !== 'undefined',
+})
 // 一发布失败就记下 key，等时间轴可用时补发；同时保证同一首歌只写一行日志。
 var pendingPublishKey = ''
 var reportedKey = ''
@@ -27,8 +33,20 @@ var reportedKey = ''
  * 只靠用户截图分不出来，所以把每次发布的结果记进插件日志（同一首歌只记一次）。
  */
 function mediaLog(level, message, data) {
-  if (typeof window === 'undefined' || typeof window.__mpMusicLog !== 'function') return
-  try { window.__mpMusicLog(level, 'MediaSession', message, data) } catch (error) { /* 日志失败不影响播放 */ }
+  // 两条通道都走：__mpMusicLog 进插件日志文件，console 走客户端捕获（已证实可达）。
+  // 只留一条通道会在「一方没接线」时让问题彻底失声——本次就是没看到任何 MediaSession 行。
+  try {
+    if (typeof window !== 'undefined' && typeof window.__mpMusicLog === 'function') {
+      window.__mpMusicLog(level, 'MediaSession', message, data)
+    }
+    var text = '[Music:MediaSession] ' + message
+    if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+      if (data === undefined) console.warn(text)
+      else console.warn(text, data)
+    }
+  } catch (error) {
+    /* 日志失败不影响播放 */
+  }
 }
 
 // ── media session (system media keys, lock screen, OS media panel) ──
@@ -125,6 +143,15 @@ function syncMediaSession() {
   var item = deps.currentItem()
   try {
     if (item === null) {
+      // 没有当前曲目时系统卡片会退回显示网页标题（实测看到的就是对话标题）。
+      // 只在第一次记一句，免得切歌时刷屏。
+      if (reportedKey !== 'no-item') {
+        reportedKey = 'no-item'
+        mediaLog('warn', '系统卡片没有曲目可写（会退回显示网页标题）', {
+          queueLength: deps.getState().queue.length,
+          index: Number(deps.getState().index),
+        })
+      }
       // A track change can briefly leave no current item while the next load is
       // being prepared. Clearing metadata there makes Windows drop the whole SMTC
       // card; keep the last card until there is truly no queue.
