@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.8"
-    var CLIENT_BUILD = "30024fd3c83f"
+    var CLIENT_BUILD = "fd6a37f9c296"
 
     // ── src/client/app/runtime.js
     /**
@@ -29784,6 +29784,13 @@ window.__ModuleLoader__.load({
     var MEDIA_ARTWORK_MAX = 512
     var MEDIA_ARTWORK_DELAY_MS = 1500
     var MEDIA_ARTWORK_CACHE_MAX = 24
+    // 这四个是流水线的状态量。从 core 里抽成单独文件时漏了声明：任何一条带封面的在线歌
+    // 走到 artworkPipeline.cached()/cancel() 都会抛 ReferenceError，被上层的 try 吞掉，
+    // 表现就是「系统卡片只剩网页标题」——本地内嵌封面走 isDirect 分支，所以只有在线歌中招。
+    var mediaArtworkToken = 0
+    var mediaArtworkTimer = 0
+    var mediaArtworkController = null
+    var mediaArtworkCache = new Map()
     function mediaArtworkSrc(item) {
       if (item === null || typeof item !== 'object') return ''
       // Online tracks deliberately have hasCover=false: their art is a provider URL or a
@@ -29987,7 +29994,9 @@ window.__ModuleLoader__.load({
 
     function mediaPositionState() {
       var duration = Number(deps.getState().duration)
-      if (!(duration > 0) && mediaTimelineReady && deps.getAudio() !== null && isFinite(deps.getAudio().duration) && deps.getAudio().duration > 0) {
+      // 上游直接拿元素的时长；我们的 state.duration 是曲目表里的时长，MSE 期间可能一直是 0。
+      // 两个都取，别因为媒体时间轴「还没标记就绪」就把整张卡片卡住。
+      if (!(duration > 0) && deps.getAudio() !== null && isFinite(deps.getAudio().duration) && deps.getAudio().duration > 0) {
         duration = Number(deps.getAudio().duration)
       }
       if (!(duration > 0)) return null
@@ -30004,8 +30013,11 @@ window.__ModuleLoader__.load({
       if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
       var session = navigator.mediaSession
       if (typeof session.setPositionState !== 'function') return
-      // 上次因为「时间轴还没准备好」没发布成：现在条件可能已经满足，补一次。
-      if (pendingPublishKey !== '' && deps.currentItem() !== null && mediaPositionState() !== null) {
+      // 自愈：只要还没成功发布过（或上次失败），就在时间同步这条高频路径上补一次。
+      // 不能只依赖元素事件——实测里元素在播、时间在走，却一次 syncMediaSession 都没被调到。
+      // 只在「自然的时间同步」里自愈（force=false）；syncMediaSession 自己的收尾调用是
+      // force=true，不能再回到这里，否则一失败就互相递归。
+      if (force !== true && deps.currentItem() !== null && (pendingPublishKey !== '' || mediaMetadataKey === '') && mediaPositionState() !== null) {
         pendingPublishKey = ''
         syncMediaSession()
         return
@@ -30149,7 +30161,12 @@ window.__ModuleLoader__.load({
           navigator.mediaSession.setPlaybackState(deps.getState().playing ? 'playing' : 'paused')
         }
       } catch (error) {
-        // Media Session is best effort.
+        // 这里以前是静默的：同步过程中抛错就什么都没有，卡片停在网页标题上。
+        var detail = error instanceof Error ? error.message : String(error)
+        if (reportedKey !== 'throw:' + detail) {
+          reportedKey = 'throw:' + detail
+          mediaLog('warn', '媒体会话同步抛错', { error: detail })
+        }
       }
       syncMediaPosition(true)
     }

@@ -53,7 +53,9 @@ function mediaLog(level, message, data) {
 
 function mediaPositionState() {
   var duration = Number(deps.getState().duration)
-  if (!(duration > 0) && mediaTimelineReady && deps.getAudio() !== null && isFinite(deps.getAudio().duration) && deps.getAudio().duration > 0) {
+  // 上游直接拿元素的时长；我们的 state.duration 是曲目表里的时长，MSE 期间可能一直是 0。
+  // 两个都取，别因为媒体时间轴「还没标记就绪」就把整张卡片卡住。
+  if (!(duration > 0) && deps.getAudio() !== null && isFinite(deps.getAudio().duration) && deps.getAudio().duration > 0) {
     duration = Number(deps.getAudio().duration)
   }
   if (!(duration > 0)) return null
@@ -70,8 +72,11 @@ function syncMediaPosition(force) {
   if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
   var session = navigator.mediaSession
   if (typeof session.setPositionState !== 'function') return
-  // 上次因为「时间轴还没准备好」没发布成：现在条件可能已经满足，补一次。
-  if (pendingPublishKey !== '' && deps.currentItem() !== null && mediaPositionState() !== null) {
+  // 自愈：只要还没成功发布过（或上次失败），就在时间同步这条高频路径上补一次。
+  // 不能只依赖元素事件——实测里元素在播、时间在走，却一次 syncMediaSession 都没被调到。
+  // 只在「自然的时间同步」里自愈（force=false）；syncMediaSession 自己的收尾调用是
+  // force=true，不能再回到这里，否则一失败就互相递归。
+  if (force !== true && deps.currentItem() !== null && (pendingPublishKey !== '' || mediaMetadataKey === '') && mediaPositionState() !== null) {
     pendingPublishKey = ''
     syncMediaSession()
     return
@@ -215,7 +220,12 @@ function syncMediaSession() {
       navigator.mediaSession.setPlaybackState(deps.getState().playing ? 'playing' : 'paused')
     }
   } catch (error) {
-    // Media Session is best effort.
+    // 这里以前是静默的：同步过程中抛错就什么都没有，卡片停在网页标题上。
+    var detail = error instanceof Error ? error.message : String(error)
+    if (reportedKey !== 'throw:' + detail) {
+      reportedKey = 'throw:' + detail
+      mediaLog('warn', '媒体会话同步抛错', { error: detail })
+    }
   }
   syncMediaPosition(true)
 }

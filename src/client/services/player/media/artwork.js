@@ -13,6 +13,13 @@ function createMediaArtwork(deps) {
 var MEDIA_ARTWORK_MAX = 512
 var MEDIA_ARTWORK_DELAY_MS = 1500
 var MEDIA_ARTWORK_CACHE_MAX = 24
+// 这四个是流水线的状态量。从 core 里抽成单独文件时漏了声明：任何一条带封面的在线歌
+// 走到 artworkPipeline.cached()/cancel() 都会抛 ReferenceError，被上层的 try 吞掉，
+// 表现就是「系统卡片只剩网页标题」——本地内嵌封面走 isDirect 分支，所以只有在线歌中招。
+var mediaArtworkToken = 0
+var mediaArtworkTimer = 0
+var mediaArtworkController = null
+var mediaArtworkCache = new Map()
 function mediaArtworkSrc(item) {
   if (item === null || typeof item !== 'object') return ''
   // Online tracks deliberately have hasCover=false: their art is a provider URL or a

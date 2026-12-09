@@ -111,9 +111,12 @@ assert.ok(mediaSession.positions.length > 0, '发布 metadata 前必须先给位
 // 在线曲目：MSE 类路径里时间轴先是 0，durationchange 之后才可用。
 audio.duration = 0
 audio.currentSrc = ''
+// 带封面 URL 是关键：这条路径会走 artworkPipeline.cached()/cancel()，
+// 曾经因为那几个状态变量没声明而抛 ReferenceError，卡片就停在网页标题上。
 player.playList([{
   path: 'online:netease:42', title: '在线歌', artist: '在线歌手', album: '在线专辑',
   durationSec: 0, onlineProvider: 'netease', onlineId: '42',
+  coverUrl: 'https://p1.music.126.net/cover.jpg',
 }], 0)
 audio.fire('loadedmetadata')
 assert.equal(mediaSession.metadata.title, '本地歌', '时间轴无效时不要用空信息覆盖卡片')
@@ -123,5 +126,6 @@ audio.currentSrc = 'http://localhost/music/online/stream?provider=netease&id=42'
 audio.fire('durationchange')
 assert.equal(mediaSession.metadata.title, '在线歌', '时间轴就绪后必须补发 metadata')
 assert.equal(mediaSession.metadata.artist, '在线歌手')
+assert.ok(Array.isArray(mediaSession.metadata.artwork), '在线歌的 artwork 字段必须存在（先空，抓到图后补）')
 
 console.log('media-session.test ok')
