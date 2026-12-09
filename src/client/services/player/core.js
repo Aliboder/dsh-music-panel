@@ -414,6 +414,24 @@ var mseFallbackToken = -1
     }
     if (!isActiveEvent(event)) return
     if (audio === null) return
+    // 每 ~250ms 拿元素的实际状态校一次：图标、封面跳动条、系统媒体会话都只认
+    // state.playing，它一旦被某个漏改的分支写歪，这里把它拉回来并留一行证据。
+    var actualPlaying = typeof playingOfElement === 'function' ? playingOfElement(audio) : null
+    if (typeof playingNeedsResync === 'function' && playingNeedsResync(state.playing, actualPlaying)) {
+      var wasPlaying = state.playing === true
+      patch({ playing: actualPlaying })
+      media.syncMediaSession()
+      if (typeof window !== 'undefined' && typeof window.__mpMusicLog === 'function') {
+        window.__mpMusicLog('warn', 'Playback', '播放状态自愈：' + playingResyncNote(actualPlaying), {
+          was: wasPlaying,
+          actual: actualPlaying,
+          deck: audio === audioB ? 'B' : 'A',
+          paused: audio.paused,
+          ended: audio.ended,
+          title: currentItem() === null ? '' : String(currentItem().title || ''),
+        })
+      }
+    }
     state = playbackState.merge({ currentTime: audio.currentTime })
     // Folia's stage duration is the element's own duration. A preview clip is the whole
     // file (about 30 s), so the bar and the clock must follow it rather than the catalogue
