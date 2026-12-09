@@ -21,6 +21,12 @@ function numberOf(value, fallback) {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
 }
 
+/** 行首 `[模块名]` 就是 scope（上游约定），客户端没给 scope 时从文本里读。 */
+function scopeOf(text) {
+  const match = /^\[([^\]\s]{1,40})\]/.exec(String(text ?? ''))
+  return match === null ? 'Music:Client' : match[1]
+}
+
 function textOf(value, fallback = '') {
   const raw = Array.isArray(value) ? value[0] : value
   return typeof raw === 'string' && raw !== '' ? raw : fallback
@@ -46,6 +52,27 @@ export async function handleDebugRoutes(ctx, req, res, route) {
 
   if (pathname === '/debug/report' && method === 'GET') {
     return ok(res, 200, { ok: true, reports: debugReports })
+  }
+
+  if (pathname === '/debug/logs' && method === 'POST') {
+    let body
+    try {
+      body = await readJson(req)
+    } catch {
+      return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
+    }
+    const lines = Array.isArray(body?.lines) ? body.lines.slice(0, 500) : []
+    let written = 0
+    for (const line of lines) {
+      if (line === null || typeof line !== 'object') continue
+      const msg = String(line.msg ?? '')
+      if (msg === '') continue
+      const at = Date.parse(String(line.t ?? ''))
+      const scope = typeof line.scope === 'string' && line.scope !== '' ? line.scope : scopeOf(msg)
+      const okWrite = diag?.record?.(String(line.level ?? 'info'), scope, msg, line.data, Number.isNaN(at) ? undefined : at)
+      if (okWrite === true) written += 1
+    }
+    return ok(res, 200, { ok: true, written })
   }
 
   if (pathname === '/debug/logs' && method === 'GET') {

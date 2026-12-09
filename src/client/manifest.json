@@ -67,6 +67,8 @@
     "src/client/services/api/http.js",
     "src/client/services/api/urls.js",
     "src/client/services/api/online-shape.js",
+    "src/folia-build/console-log.bundle.js",
+    "src/client/services/diagnostics/console-capture.js",
     "src/client/render/registry.js",
     "src/client/render/shell.js",
     "src/client/render/stage.js",

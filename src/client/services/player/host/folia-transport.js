@@ -84,10 +84,24 @@ function createFoliaTransport(options) {
       onEnded({ deck: deck, active: deck === activeDeck })
     })
     listen(element, 'error', function () {
+      var mediaError = element.error
+      var message = mediaError && mediaError.message ? mediaError.message : ''
+      // 元素级失败是「点了没反应」最常见的样子：code 说明是解码、网络还是源不受支持。
+      if (typeof window.__mpMusicLog === 'function') {
+        window.__mpMusicLog('error', 'Player', 'audio element error', {
+          deck: deck,
+          active: deck === activeDeck,
+          message: message,
+          code: mediaError && typeof mediaError.code === 'number' ? mediaError.code : 0,
+          src: typeof element.currentSrc === 'string' ? element.currentSrc : '',
+          networkState: element.networkState,
+          readyState: element.readyState,
+        })
+      }
       onError({
         deck: deck,
         active: deck === activeDeck,
-        message: element.error && element.error.message ? element.error.message : '',
+        message: message,
       })
     })
   }

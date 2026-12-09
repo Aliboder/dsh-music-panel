@@ -66,12 +66,13 @@ export function createDiagnosticsLog({
   }
 
   /** 记一行；返回是否真的记下了（关掉开关或写盘失败都是 false）。 */
-  function record(level, scope, message, data) {
+  function record(level, scope, message, data, at) {
     if (!isEnabled) return false
     let entry
     try {
+      // `at` 是 client 侧发生的时间：跨进程看同一个问题时按真实先后排序，不是按谁先送到 Host。
       entry = {
-        t: new Date(now()).toISOString(),
+        t: new Date(Number.isFinite(at) ? at : now()).toISOString(),
         level: LEVELS.has(level) ? level : 'info',
         scope: typeof scope === 'string' && scope !== '' ? scope : 'Music',
         msg: redactCredentials(String(message ?? '')),

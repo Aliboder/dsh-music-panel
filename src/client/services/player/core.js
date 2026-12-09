@@ -539,7 +539,7 @@ var mseFallbackToken = -1
     ) {
       mseFallbackToken = loadToken
       var fallbackPlaying = captureMseFallbackIntent()
-      console.warn('[Player] MSE could not decode the stream; playing it directly like Folia')
+      console.warn('[Music:Player] MSE could not decode the stream; playing it directly like Folia')
       stopOnlineMse()
       pendingAutoplay = fallbackPlaying
       startOnlineBlob(failedTrack, loadToken, { promise: Promise.resolve(), resolve: function () {} }, null)
@@ -1369,6 +1369,9 @@ var mseFallbackToken = -1
           // SourceBuffer can report a quota/decoder failure asynchronously; without this
           // listener the session would stall and never reach fallbackToDirect().
           sourceBuffer.addEventListener('error', function () {
+            if (typeof window.__mpMusicLog === 'function') {
+              window.__mpMusicLog('warn', 'Player', 'SourceBuffer error; falling back to direct playback')
+            }
             fallbackToDirect('SourceBuffer error')
           })
           session.reader = response.body.getReader()
