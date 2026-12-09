@@ -22,11 +22,17 @@ function isAuthRequired(error) {
   return error !== null && typeof error === 'object' && error.code === 'auth-required'
 }
 
-/** 等一个 Promise，超过上限就按「没回答」处理。定时器 unref：不该为此拖住宿主退出。 */
+/**
+ * 等一个 Promise，超过上限就按「没回答」处理。
+ *
+ * 定时器**不能 unref**：在 node:test 这类「事件循环闲着就结束」的环境里，
+ * unref 的超时永远等不到，测试会以 "Promise resolution is still pending but the
+ * event loop has already resolved" 失败（Linux CI 上复现过，Windows 没暴露）。
+ * 上限只有 8 秒，且 promise 一落定就 clearTimeout，不会拖住宿主。
+ */
 function answeredWithin(promise, ms) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('timeout')), ms)
-    if (typeof timer.unref === 'function') timer.unref()
     promise.then(
       (value) => { clearTimeout(timer); resolve(value) },
       (error) => { clearTimeout(timer); reject(error) },
