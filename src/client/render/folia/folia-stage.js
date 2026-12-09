@@ -143,6 +143,72 @@ function FoliaStyleStage(props) {
   probeRef.current.lines = lines
   probeRef.current.mode = String(props.mode || '')
   var theme = useFoliaCoverTheme(props.coverUrl, props.seed, props.accent)
+  // 诊断：样式看起来不对时，一次量出它依赖的运行环境——主题是不是封面来的、封面能不能加载、
+  // Tailwind 工具类在这个子树里是否真的生效、字体是否就绪、舞台尺寸。每首歌每个样式记一行。
+  var envProbeRef = useRef('')
+  useEffect(function () {
+    var key = String(props.mode || '') + '|' + String(props.seed || '')
+    if (envProbeRef.current === key) return undefined
+    envProbeRef.current = key
+    var postEnv = function (payload) {
+      if (typeof postJson !== 'function' || typeof API !== 'string') return
+      void postJson(API + 'debug/report', payload).catch(function () {})
+    }
+    var timer = setTimeout(function () {
+      try {
+        var stageBox = document.querySelector('.mp-folia-visualizer')
+        var rect = stageBox === null ? null : stageBox.getBoundingClientRect()
+        var cover = foliaAbsoluteUrl(String(props.coverUrl || ''))
+        var env = {
+          kind: 'stage-env',
+          mode: String(props.mode || ''),
+          chunkReady: FOLIA_STYLES !== null,
+          themeSource: cover !== '' && MP_FOLIA_THEME_CACHE[cover] ? 'cover' : 'fallback',
+          primaryColor: String((theme && theme.primaryColor) || ''),
+          accentColor: String((theme && theme.accentColor) || ''),
+          cover: cover.slice(0, 160),
+          stage: rect === null ? null : {
+            w: Math.round(rect.width),
+            h: Math.round(rect.height),
+            dpr: Math.round((window.devicePixelRatio || 1) * 100) / 100,
+          },
+          fonts: typeof document.fonts !== 'undefined' && typeof document.fonts.check === 'function'
+            ? { serif: document.fonts.check('16px "Folia Noto Serif SC"') }
+            : null,
+          utility: null,
+          coverLoad: null,
+        }
+        // Tailwind 工具类在这个子树里生效吗：插一个 p-4 的探针，读真实 padding。
+        if (stageBox !== null) {
+          var probe = document.createElement('div')
+          probe.className = 'p-4'
+          probe.style.position = 'absolute'
+          probe.style.visibility = 'hidden'
+          probe.style.pointerEvents = 'none'
+          stageBox.appendChild(probe)
+          env.utility = Math.round(Number(String(getComputedStyle(probe).paddingTop).replace('px', '')) || 0)
+          probe.remove()
+        }
+        if (cover === '') {
+          postEnv(env)
+          return
+        }
+        var image = new Image()
+        image.onload = function () {
+          env.coverLoad = { ok: true, w: image.naturalWidth, h: image.naturalHeight }
+          postEnv(env)
+        }
+        image.onerror = function () {
+          env.coverLoad = { ok: false }
+          postEnv(env)
+        }
+        image.src = cover
+      } catch (error) {
+        /* 诊断失败不影响渲染 */
+      }
+    }, 700)
+    return function () { clearTimeout(timer) }
+  }, [props.mode, props.seed])
   var prefs = props.prefs || {}
   // Folia styles read the render override through their own settings hook. The plugin's
   // stage is the one place that knows the selected style, so expose its override there.
