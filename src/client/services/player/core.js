@@ -189,7 +189,6 @@ var mseFallbackToken = -1
     /** The original order, kept as the restore point for 顺序播放. */
     baseQueue: [],
     index: -1,
-    playing: false,
     playMode: initialPlayMode,
     // Neighbour rules still speak loop modes: sequence stops, random wraps, one repeats.
     loop: LOOP_OF_MODE[initialPlayMode],
@@ -224,15 +223,55 @@ var mseFallbackToken = -1
     playbackState.emit()
   }
 
+  /**
+   * 播放状态的唯一真相：元素本身（HiFi 模式下是 HiFi 自己的状态）。
+   * `state` 里不再存 playing——存了就会和元素脱节：资源换源时元素已经 paused、
+   * 事件却不一定来，图标就一直停在「正在播」。
+   */
+  var hifiPlaying = false
+  var playingEmitted = null
+  function actualPlaying() {
+    // HiFi 的真相在外部播放器（mpv）手里，读它自己的状态，别再用一份镜像变量。
+    if (mpHifiActive()) return typeof mpHifiPlayingNow === 'function' ? mpHifiPlayingNow() : hifiPlaying === true
+    return playingOfElement(audio) === true
+  }
+
+  /** 给渲染的只读快照：playing 现算，其余字段原样。 */
+  function snapshot() {
+    return Object.assign({}, state, { playing: actualPlaying() })
+  }
+
+  /**
+   * 事实变了才通知。元素自己的事件（play / playing / pause / ended / emptied / loadstart）
+   * 与 HiFi 状态变化都走这里；UI 每次渲染读 snapshot()，所以缓存不可能再失真。
+   */
+  function syncPlaying() {
+    var now = actualPlaying()
+    if (now === playingEmitted) return
+    playingEmitted = now
+    wakeLockController.syncWakeLock(now)
+    media.syncMediaSession()
+    emit()
+  }
+
+  /** 让声音真的停下（不是只把状态改掉）。 */
+  function stopElement() {
+    pendingAutoplay = false
+    if (mpHifiActive()) {
+      mpHifiPause()
+      return
+    }
+    if (audio !== null && typeof audio.pause === 'function') audio.pause()
+  }
+
   function emitTime() {
     playbackState.emitTime()
   }
 
-  var wakeLockController = createWakeLock({ getState: function () { return state } })
+  var wakeLockController = createWakeLock({ getState: function () { return snapshot() } })
   function patch(next) {
-    var result = playbackState.patch(next)
-    state = result.state
-    if (result.playingChanged) wakeLockController.syncWakeLock(state.playing === true)
+    // playing 不在这里写：它由 snapshot() 现算，写进来只会制造第二份真相。
+    state = playbackState.patch(next).state
   }
 
   function currentItem() {
@@ -241,7 +280,7 @@ var mseFallbackToken = -1
   var leaderElection = createLeaderElection({
     getAudio: function () { return audio },
     getAudioB: function () { return audioB },
-    getState: function () { return state },
+    getState: function () { return snapshot() },
     patch: patch,
     emit: emit,
     abortCrossfade: abortCrossfade,
@@ -249,14 +288,14 @@ var mseFallbackToken = -1
   })
 
   var media = createMediaSession({
-    getState: function () { return state },
+    getState: function () { return snapshot() },
     getAudio: function () { return audio },
     currentItem: currentItem,
     getApi: function () { return api },
   })
 
   var sessionApi = createPlayerSession({
-    getState: function () { return state },
+    getState: function () { return snapshot() },
     getAudio: function () { return audio },
     patch: patch,
     emit: emit,
@@ -414,24 +453,8 @@ var mseFallbackToken = -1
     }
     if (!isActiveEvent(event)) return
     if (audio === null) return
-    // 每 ~250ms 拿元素的实际状态校一次：图标、封面跳动条、系统媒体会话都只认
-    // state.playing，它一旦被某个漏改的分支写歪，这里把它拉回来并留一行证据。
-    var actualPlaying = typeof playingOfElement === 'function' ? playingOfElement(audio) : null
-    if (typeof playingNeedsResync === 'function' && playingNeedsResync(state.playing, actualPlaying)) {
-      var wasPlaying = state.playing === true
-      patch({ playing: actualPlaying })
-      media.syncMediaSession()
-      if (typeof window !== 'undefined' && typeof window.__mpMusicLog === 'function') {
-        window.__mpMusicLog('warn', 'Playback', '播放状态自愈：' + playingResyncNote(actualPlaying), {
-          was: wasPlaying,
-          actual: actualPlaying,
-          deck: audio === audioB ? 'B' : 'A',
-          paused: audio.paused,
-          ended: audio.ended,
-          title: currentItem() === null ? '' : String(currentItem().title || ''),
-        })
-      }
-    }
+    // 时间在走就说明元素在播：顺手把派生状态对齐一次（正常路径上一条事件已经做过）。
+    syncPlaying()
     state = playbackState.merge({ currentTime: audio.currentTime })
     // Folia's stage duration is the element's own duration. A preview clip is the whole
     // file (about 30 s), so the bar and the clock must follow it rather than the catalogue
@@ -459,10 +482,7 @@ var mseFallbackToken = -1
     // `play` only asks the element to start; `playing` means media is actually
     // advancing. The pause icon must not appear while a seek is still buffering.
     media.markTimelineReady()
-    if (!state.playing) {
-      patch({ playing: true })
-      media.syncMediaSession()
-    }
+    syncPlaying()
   }
 
   function onPlay(event) {
@@ -477,10 +497,8 @@ var mseFallbackToken = -1
     sessionApi.flushListening(true)
     sessionApi.flushSessionPosition()
     sessionApi.savePlaybackState()
-    if (state.playing) {
-      patch({ playing: false })
-      media.syncMediaSession()
-    }
+    // 状态是派生的：元素已经 paused，通知一次让 UI 重新取快照即可。
+    syncPlaying()
   }
 
   function onEnded(event) {
@@ -506,11 +524,11 @@ var mseFallbackToken = -1
       return
     }
     if (state.loop === 'none' && state.index >= state.queue.length - 1) {
-      patch({ playing: false })
+      stopElement()
       return
     }
     var nextAtEnd = nextQueueIndex(state.queue.length, state.index, state.loop)
-    if (nextAtEnd < 0) { patch({ playing: false }); return }
+    if (nextAtEnd < 0) { stopElement(); return }
     load(nextAtEnd, true)
   }
 
@@ -518,7 +536,7 @@ var mseFallbackToken = -1
   function captureMseFallbackIntent() {
     var intent = mpFallbackPlaybackState({
       pendingAutoplay: pendingAutoplay,
-      playing: state.playing === true,
+      playing: actualPlaying(),
       paused: audio === null ? true : audio.paused,
       ended: audio === null ? true : audio.ended,
       currentTime: audio === null ? 0 : audio.currentTime,
@@ -576,23 +594,23 @@ var mseFallbackToken = -1
       // taken-down one instead of parking the queue on it. A run of failures stops.
       if (readPrefs().autoSkipUnplayable === true && state.queue.length > 1 && errorStreak <= 3) {
         var skipTo = nextQueueIndex(state.queue.length, state.index, state.loop)
-        if (skipTo < 0) { errorStreak = 0; patch({ playing: false }); return }
+        if (skipTo < 0) { errorStreak = 0; stopElement(); return }
         load(skipTo, true)
         return
       }
       errorStreak = 0
-      patch({ playing: false })
+      stopElement()
       return
     }
     if (errorStreak > 3 || state.queue.length <= 1) {
       errorStreak = 0
-      patch({ playing: false })
+      stopElement()
       return
     }
     var nextAfterError = nextQueueIndex(state.queue.length, state.index, state.loop)
     if (nextAfterError < 0) {
       errorStreak = 0
-      patch({ playing: false })
+      stopElement()
       return
     }
     load(nextAfterError, true)
@@ -629,7 +647,7 @@ var mseFallbackToken = -1
    */
   // 音量与 duck 在 player/engine/output.js；这里只把七个读口子交给它。
   var output = createOutput({
-    getState: function () { return state },
+    getState: function () { return snapshot() },
     getAudio: function () { return audio },
     getAudioB: function () { return audioB },
     getGraph: function () { return foliaGraph },
@@ -1133,7 +1151,7 @@ var mseFallbackToken = -1
       }
     }
     errorStreak = 0
-    patch({ playing: false })
+    stopElement()
   }
 
   function playOnlineEntry(item, token, loudness) {
@@ -1265,10 +1283,6 @@ var mseFallbackToken = -1
             if (audio !== null && !audio.paused) {
               resumeAfterSeek = true
               audio.pause()
-            }
-            if (state.playing) {
-              patch({ playing: false })
-              media.syncMediaSession()
             }
           },
           seeking: function () { return pendingSeek !== null },
@@ -1669,7 +1683,7 @@ var mseFallbackToken = -1
         audio.load()
       }
       var hifiToken = token
-      state = playbackState.merge({ playing: autoplay === true, duration: Number(item.durationSec) || 0 })
+      state = playbackState.merge({ duration: Number(item.durationSec) || 0 })
       emit()
       void mpHifiLoad(item, 0, autoplay).then(function (ok) {
         if (hifiToken !== loadToken) return
@@ -2015,7 +2029,7 @@ var mseFallbackToken = -1
     if (!crossfadeNextAllowed(settings, currentItem(), state.queue[next])) return
     var should = crossfadeShouldStart({
       prefs: settings,
-      playing: state.playing,
+      playing: actualPlaying(),
       hasGraph: true,
       loop: state.loop,
       index: state.index,
@@ -2113,7 +2127,6 @@ var mseFallbackToken = -1
       currentTime: audio.currentTime || 0,
       duration: duration,
       buffered: 0,
-      playing: true,
     })
     currentBlob = prepared.blob
     currentLoudnessBlob = prepared.blob
@@ -2254,14 +2267,24 @@ var mseFallbackToken = -1
     return foliaTransport !== null && info !== null && info.deck === foliaTransport.getActiveDeck()
   }
 
+  /**
+   * 元素状态事件的唯一入口（play / playing / pause / ended / emptied / loadstart）。
+   * 只有「真的从停到播 / 从播到停」才触发副作用；其余情况只同步派生状态，
+   * 所以换源、seek、跨淡交接时不会再误判成一次暂停。
+   */
+  var lastKnownPlaying = false
   function transportStateChanged(info) {
     if (!transportIsActive(info)) return
-    if (info.playing === true) {
+    var now = playingOfElement(audio) === true
+    if (now && !lastKnownPlaying) {
+      lastKnownPlaying = true
       onPlaying({ target: audio })
       onPlay({ target: audio })
-      return
+    } else if (!now && lastKnownPlaying) {
+      lastKnownPlaying = false
+      onPause({ target: audio })
     }
-    onPause({ target: audio })
+    syncPlaying()
   }
 
   function transportTimeChanged(info) {
@@ -2308,11 +2331,12 @@ var mseFallbackToken = -1
   mpHifiSetHandlers({
     onState: function (snapshot) {
       if (!mpHifiActive()) return
+      hifiPlaying = snapshot.playing === true
       state = playbackState.merge({
         currentTime: snapshot.position,
         duration: snapshot.duration > 0 ? snapshot.duration : state.duration,
-        playing: snapshot.playing === true,
       })
+      syncPlaying()
       emit()
       emitTime()
     },
@@ -2332,7 +2356,8 @@ var mseFallbackToken = -1
       return playbackState.subscribeError(fn)
     },
     getSnapshot: function () {
-      return state
+      // 渲染读到的 playing 是现算的：元素停了就一定是 false。
+      return snapshot()
     },
     /** Merge probed audio facts (codec/sampleRate/bitrate) into a queued track. */
     updateTrack: function (path, info) {
@@ -2517,7 +2542,7 @@ var mseFallbackToken = -1
           loadActiveSource(objectUrl)
           if (pendingAutoplay) playAfterLoudness(loadToken)
         } else {
-          load(state.index, pendingAutoplay || state.playing)
+          load(state.index, pendingAutoplay || actualPlaying())
         }
       }
       media.syncMediaSession()
@@ -2614,7 +2639,7 @@ var mseFallbackToken = -1
     select: function (list, at) {
       if (!list || list.length === 0 || at < 0) return
       if (at === state.index && sameQueue(list, state.queue)) {
-        if (state.playing) api.pause()
+        if (actualPlaying()) api.pause()
         else api.play()
         return
       }
@@ -2639,7 +2664,6 @@ var mseFallbackToken = -1
         queue: [],
         baseQueue: [],
         index: -1,
-        playing: false,
         currentTime: 0,
         duration: 0,
       })
@@ -2689,7 +2713,7 @@ var mseFallbackToken = -1
       })
       if (at === state.index) {
         var nextIndex = Math.min(at, list.length - 1)
-        var shouldPlay = state.playing === true
+        var shouldPlay = actualPlaying()
         state = playbackState.merge({ queue: list, baseQueue: base })
         load(nextIndex, shouldPlay)
         return
@@ -2713,7 +2737,7 @@ var mseFallbackToken = -1
       if (mpHifiActive()) {
         pendingAutoplay = true
         mpHifiPlay()
-        patch({ playing: true })
+        syncPlaying()
         return
       }
       if (state.index < 0) {
@@ -2755,7 +2779,7 @@ var mseFallbackToken = -1
       pendingAutoplay = false
       if (mpHifiActive()) {
         mpHifiPause()
-        patch({ playing: false })
+        syncPlaying()
         return
       }
       abortCrossfade()
@@ -2764,10 +2788,11 @@ var mseFallbackToken = -1
     },
     /** Re-read the wake-lock preference after the settings switch changed. */
     refreshWakeLock: function () {
-      wakeLockController.syncWakeLock(state.playing === true)
+      wakeLockController.syncWakeLock(actualPlaying())
     },
     toggle: function () {
-      if (state.playing) api.pause()
+      // 判据与图标同源：元素实际在放就暂停，否则开始。
+      if (actualPlaying()) api.pause()
       else api.play()
     },
     next: function () {
@@ -2992,7 +3017,6 @@ var mseFallbackToken = -1
         queue: [],
         baseQueue: [],
         index: -1,
-        playing: false,
         currentTime: 0,
         duration: 0,
         buffered: 0,

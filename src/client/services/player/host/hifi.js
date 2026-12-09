@@ -53,6 +53,11 @@ function mpHifiDuration() {
   return mpHifi.duration
 }
 
+/** 外部播放器是否真的在放（不看 UI 状态）：playing 的判据从这里来。 */
+function mpHifiPlayingNow() {
+  return mpHifi.active === true && mpHifi.playing === true
+}
+
 function mpHifiSetHandlers(handlers) {
   mpHifi.handlers = handlers
 }
@@ -240,6 +245,8 @@ function mpHifiLoad(item, startSec, autoplay) {
       mpHifi.status = autoplay === true ? 'playing' : 'paused'
       mpHifi.playing = autoplay === true
       mpHifi.sampledAt = Date.now()
+      // 状态一变就通知：UI 的播放键读的是派生值，漏这一次通知就会停在旧图标上。
+      mpHifiNotifyState()
       if (autoplay === true) return postJson(API + 'hifi/play', {})
       return null
     })
@@ -256,6 +263,7 @@ function mpHifiPlay() {
   mpHifi.playing = true
   mpHifi.status = 'playing'
   mpHifi.sampledAt = Date.now()
+  mpHifiNotifyState()
   return postJson(API + 'hifi/play', {}).catch(function () { return null })
 }
 
@@ -265,6 +273,7 @@ function mpHifiPause() {
   mpHifi.playing = false
   mpHifi.status = 'paused'
   mpHifi.sampledAt = Date.now()
+  mpHifiNotifyState()
   return postJson(API + 'hifi/pause', {}).catch(function () { return null })
 }
 

@@ -30,7 +30,7 @@ function createPlaybackState(options) {
 
   /** 合并 + 通知一次（含时间订阅者）。返回新的 state，便于调用方更新本地别名。 */
   function patch(next) {
-    var wasPlaying = state.playing
+    // playing 不在这里：容器只存事实与意图，是否在播由元素现算（见 core 的 snapshot）。
     state = Object.assign({}, state, next)
     listeners.forEach(function (fn) {
       fn()
@@ -38,7 +38,7 @@ function createPlaybackState(options) {
     timeListeners.forEach(function (fn) {
       fn()
     })
-    return { state: state, playingChanged: state.playing !== wasPlaying }
+    return { state: state }
   }
 
   function emit() {

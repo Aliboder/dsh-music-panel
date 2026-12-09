@@ -20,19 +20,19 @@ test('merge 换新对象但不通知（内部改写不该触发渲染）', () =>
   assert.equal(store.get().playing, false, 'merge keeps the other fields')
 })
 
-test('patch 合并并通知一次，同时报告 playing 是否变化', () => {
+test('patch 合并并通知一次（playing 不再由容器记录，由元素现算）', () => {
   const store = make()
   let notified = 0
   let timeNotified = 0
   store.subscribe(() => { notified += 1 })
   store.subscribeTime(() => { timeNotified += 1 })
-  const quiet = store.patch({ index: 1 })
-  assert.equal(quiet.playingChanged, false)
+  const result = store.patch({ index: 1 })
+  // 重做后容器只存事实与意图：是否在播由 core 的 snapshot() 从元素现算，
+  // 所以这里不该再冒出第二份「playing 变了没」的判定。
+  assert.equal(result.playingChanged, undefined)
+  assert.equal(store.get().index, 1)
   assert.equal(notified, 1)
   assert.equal(timeNotified, 1, '整体订阅与时间订阅都在 patch 里收到一次')
-  const loud = store.patch({ playing: true })
-  assert.equal(loud.playingChanged, true)
-  assert.equal(store.get().playing, true)
 })
 
 test('订阅可以退订，且互不干扰', () => {

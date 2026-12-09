@@ -29,7 +29,6 @@ function createLeaderElection(deps) {
           leader = false
           var audio = deps.getAudio()
           if (audio !== null) audio.pause()
-          if (deps.getState().playing) deps.patch({ playing: false })
           deps.emit()
         }
         return false
@@ -84,7 +83,6 @@ function createLeaderElection(deps) {
       var audioB = deps.getAudioB()
       if (audio !== null) audio.pause()
       if (audioB !== null) audioB.pause()
-      if (deps.getState().playing) deps.patch({ playing: false })
     }
     deps.emit()
   }

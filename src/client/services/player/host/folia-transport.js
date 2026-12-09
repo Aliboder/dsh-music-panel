@@ -73,7 +73,18 @@ function createFoliaTransport(options) {
     listen(element, 'loadedmetadata', function () {
       emitTime(deck)
     })
+    // 可能改变「在播/已停」这条事实的事件全收：换源（emptied/loadstart）时元素会
+    // 静默变成 paused，不收听这两个，UI 的播放键就会一直停在「暂停」上。
     listen(element, 'play', function () {
+      emitState(deck)
+    })
+    listen(element, 'playing', function () {
+      emitState(deck)
+    })
+    listen(element, 'emptied', function () {
+      emitState(deck)
+    })
+    listen(element, 'loadstart', function () {
       emitState(deck)
     })
     listen(element, 'pause', function () {

@@ -1,8 +1,8 @@
 /**
- * 播放按钮的判据：元素的实际状态说了算。
+ * 播放状态判据：只认元素本身。
  *
- * 起因：界面出现过「元素在放、按钮却是播放图标」。图标/跳动条/系统媒体会话都只认
- * state.playing，所以这里钉住「从元素读出真实状态」和「什么时候需要纠正」两张表。
+ * 背景：`playing` 曾经是事件推断出来的缓存，换源/跳曲后会与元素脱节，图标就停在
+ * 「正在播」。重做后 state 不存它，渲染时现算——所以这里只钉住这一个纯函数。
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -11,22 +11,18 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..')
 const source = readFileSync(join(ROOT, 'src/client/services/player/rules/playing.js'), 'utf8')
-const factory = new Function(source + '; return { playingOfElement, playingNeedsResync, playingResyncNote }')
-const { playingOfElement, playingNeedsResync, playingResyncNote } = factory()
+const factory = new Function(source + '; return { playingOfElement }')
+const { playingOfElement } = factory()
 
 assert.equal(playingOfElement(null), null, '没有元素：判断不了')
+assert.equal(playingOfElement(undefined), null)
 assert.equal(playingOfElement({}), null, '不是媒体元素：判断不了')
 assert.equal(playingOfElement({ paused: false, ended: false }), true, 'paused=false 就是在放')
 assert.equal(playingOfElement({ paused: true, ended: false }), false)
-assert.equal(playingOfElement({ paused: false, ended: true }), false, '结束也算停（ended 优先）')
+assert.equal(playingOfElement({ paused: false, ended: true }), false, 'ended 优先于 paused')
 
-assert.equal(playingNeedsResync(true, true), false, '一致就不动')
-assert.equal(playingNeedsResync(false, false), false)
-assert.equal(playingNeedsResync(false, true), true, '元素在放而状态是暂停：要纠正')
-assert.equal(playingNeedsResync(true, false), true, '元素停了而状态是在播：也要纠正')
-assert.equal(playingNeedsResync(true, null), false, '判断不了就别乱动')
-
-assert.match(playingResyncNote(true), /元素在播/)
-assert.match(playingResyncNote(false), /元素已停/)
+// 换源时元素被静默置成 paused（没有 pause 事件）：判据必须返回 false，
+// 这正是旧实现里图标停在「暂停键」的那一幕。
+assert.equal(playingOfElement({ paused: true, ended: false, src: '' }), false, '换源后不算在播')
 
 console.log('playing-sync.test ok')
