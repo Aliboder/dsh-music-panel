@@ -63,7 +63,7 @@ var MP_I18N_ZH_PANEL = {
     'p3.podcastPlayFailed': '这个节目没有可播放的音频。',
     'p3.podcastPaid': '付费',
     'p3.podcastFree': '免费',
-    'p3.podcastPaidHint': '付费节目，能否完整播放取决于当前账号权限。',
+    'p3.podcastPaidHint': '该节目为付费内容，需先在网易云音乐购买才能播放。',
     'p3.podcastLoadWaitHint': '该播客需完全加载完成后才会开始播放，预计耗时约 10 秒',
     'p3.podcastExit': '返回音乐',
     'p3.personalFm': '私人 FM',

@@ -63,7 +63,7 @@ var MP_I18N_EN_PANEL = {
     'p3.podcastPlayFailed': 'This programme has no playable audio.',
     'p3.podcastPaid': 'Paid',
     'p3.podcastFree': 'Free',
-    'p3.podcastPaidHint': 'Paid programme; full playback depends on the account permissions.',
+    'p3.podcastPaidHint': 'Paid programme — buy it in NetEase Cloud Music before playing.',
     'p3.podcastLoadWaitHint': 'This podcast must load completely before playback; this usually takes about 10 seconds.',
     'p3.podcastExit': 'Back to music',
     'p3.personalFm': 'Personal FM',

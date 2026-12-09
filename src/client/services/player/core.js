@@ -1201,6 +1201,14 @@ var mseFallbackToken = -1
       // not begin on a partially downloaded blob. The UI tells the listener this takes a
       // short while; after the blob exists, playback starts in one step.
       if (item.kind === 'podcast') {
+        // 队列里排到付费单集时上游同样没有完整音频（只剩几秒试听或干脆没有地址），
+        // 当取流失败会触发自动跳曲、一路刷到停住；这里直接说清原因并停在原地。
+        if (item.podcastPaid === true) {
+          loudness.resolve()
+          stopElement()
+          showToast(t('p3.podcastPaidHint'), PlayerOnlineFailure.SKIP_DELAY_MS)
+          return
+        }
         startOnlineBlob(item, token, loudness)
         return
       }

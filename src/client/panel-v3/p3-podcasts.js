@@ -123,8 +123,13 @@ function P3PodcastPage(props) {
       if (typeof showToast === 'function') showToast(t('p3.podcastPlayFailed'))
       return
     }
+    // 付费单集没买过时，网易云只给几秒试听或干脆不给地址：先说明原因，别让用户等完
+    // 「加载约 10 秒」再收到一句看不懂的取流失败。
+    if (program.paid === true) {
+      if (typeof showToast === 'function') showToast(t('p3.podcastPaidHint'))
+      return
+    }
     if (typeof showToast === 'function') showToast(t('p3.podcastLoadWaitHint'))
-    if (program.paid === true && typeof showToast === 'function') showToast(t('p3.podcastPaidHint'))
     var tracks = programState.items.map(podcastTrackOf).filter(function (item) { return item.onlineId !== '' })
     var at = 0
     for (var index = 0; index < programState.items.length; index += 1) {
@@ -216,7 +221,7 @@ function P3PodcastPage(props) {
       ? h(P3Empty, { icon: 'disc', title: t('p3.podcastEmpty'), hint: t('p3.podcastEmptyHint') })
       : h(P3Grid, {
           items: channels.map(function (item) {
-            return { key: item.id, name: item.name, subtitle: [item.host, item.category].filter(Boolean).join(' · '), coverSrc: item.cover, channel: item }
+            return { key: item.id, name: item.name, subtitle: [item.host, item.category, item.paid === true ? t('p3.podcastPaid') : ''].filter(Boolean).join(' · '), coverSrc: item.cover, channel: item }
           }),
           onOpen: function (item) { openChannel(item.channel) },
         }),

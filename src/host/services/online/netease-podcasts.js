@@ -39,6 +39,7 @@ function https(url) {
 
 function channelOf(raw) {
   const channel = raw && typeof raw === 'object' ? raw : {}
+  const feeType = Number(channel.radioFeeType) || 0
   return {
     id: String(channel.id || ''),
     name: String(channel.name || ''),
@@ -48,14 +49,37 @@ function channelOf(raw) {
     category: String(channel.category || ''),
     programCount: Number(channel.programCount) || 0,
     subscriberCount: Number(channel.subCount) || 0,
-    feeType: Number(channel.radioFeeType) || 0,
+    feeType,
+    paid: feeType > 0,
   }
+}
+
+const PAID_ICON = 'FEE'
+
+/**
+ * 一个节目要不要先买。
+ *
+ * 网易云的「付费」有三种写法：整个电台付费（radio.radioFeeType）、单集付费
+ * （programFeeType）、节目详情里的 FEE 角标（icon.type）。节目列表项的 icon 常是
+ * null，所以列表里以费类型为准；买过的单集（buyed）不能再算门槛，否则已购节目会被
+ * 界面拦住。
+ */
+function paymentOf(raw) {
+  const program = raw && typeof raw === 'object' ? raw : {}
+  const radio = program.radio && typeof program.radio === 'object' ? program.radio : {}
+  const icon = program.icon && typeof program.icon === 'object' ? program.icon : {}
+  // 单集购买与整台购买是两套标记，任一为真都算已购。
+  const bought = program.buyed === true || program.buyedNew === true || radio.buyed === true
+  const feeScoped = Number(radio.radioFeeType) > 0
+    || Number(program.programFeeType) > 0
+    || icon.type === PAID_ICON
+  return { bought, paid: bought !== true && feeScoped }
 }
 
 function programOf(raw, channel) {
   const program = raw && typeof raw === 'object' ? raw : {}
   const song = program.mainSong && typeof program.mainSong === 'object' ? program.mainSong : {}
-  const fee = Number(song.fee) || 0
+  const { bought, paid } = paymentOf(program)
   const durationMs = Number(program.duration) || Number(song.duration) || 0
   const radio = program.radio && typeof program.radio === 'object' ? program.radio : {}
   return {
@@ -73,8 +97,9 @@ function programOf(raw, channel) {
     publishedAt: Number(program.publishTime || program.createTime) || 0,
     serialNum: Number(program.serialNum) || 0,
     playCount: Number(program.playCount) || 0,
-    fee,
-    paid: fee > 0,
+    paid,
+    bought,
+    price: Number(radio.price) || 0,
   }
 }
 
@@ -190,3 +215,6 @@ export async function podcastProgram(cookie, programId) {
   const program = body.program && typeof body.program === 'object' ? body.program : null
   return program ? programOf(program) : null
 }
+
+// 纯映射，导出给单元测试：付费判定是这个页签最容易再次写错的一条规则。
+export { channelOf, programOf }

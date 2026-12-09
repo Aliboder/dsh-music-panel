@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.9"
-    var CLIENT_BUILD = "c3bc07fc907f"
+    var CLIENT_BUILD = "f9e3c0e6b680"
 
     // ── src/client/app/runtime.js
     /**
@@ -2462,7 +2462,7 @@ window.__ModuleLoader__.load({
         'p3.podcastPlayFailed': '这个节目没有可播放的音频。',
         'p3.podcastPaid': '付费',
         'p3.podcastFree': '免费',
-        'p3.podcastPaidHint': '付费节目，能否完整播放取决于当前账号权限。',
+        'p3.podcastPaidHint': '该节目为付费内容，需先在网易云音乐购买才能播放。',
         'p3.podcastLoadWaitHint': '该播客需完全加载完成后才会开始播放，预计耗时约 10 秒',
         'p3.podcastExit': '返回音乐',
         'p3.personalFm': '私人 FM',
@@ -4668,7 +4668,7 @@ window.__ModuleLoader__.load({
         'p3.podcastPlayFailed': 'This programme has no playable audio.',
         'p3.podcastPaid': 'Paid',
         'p3.podcastFree': 'Free',
-        'p3.podcastPaidHint': 'Paid programme; full playback depends on the account permissions.',
+        'p3.podcastPaidHint': 'Paid programme — buy it in NetEase Cloud Music before playing.',
         'p3.podcastLoadWaitHint': 'This podcast must load completely before playback; this usually takes about 10 seconds.',
         'p3.podcastExit': 'Back to music',
         'p3.personalFm': 'Personal FM',
@@ -32739,6 +32739,14 @@ window.__ModuleLoader__.load({
           // not begin on a partially downloaded blob. The UI tells the listener this takes a
           // short while; after the blob exists, playback starts in one step.
           if (item.kind === 'podcast') {
+            // 队列里排到付费单集时上游同样没有完整音频（只剩几秒试听或干脆没有地址），
+            // 当取流失败会触发自动跳曲、一路刷到停住；这里直接说清原因并停在原地。
+            if (item.podcastPaid === true) {
+              loudness.resolve()
+              stopElement()
+              showToast(t('p3.podcastPaidHint'), PlayerOnlineFailure.SKIP_DELAY_MS)
+              return
+            }
             startOnlineBlob(item, token, loudness)
             return
           }
@@ -52553,8 +52561,13 @@ window.__ModuleLoader__.load({
           if (typeof showToast === 'function') showToast(t('p3.podcastPlayFailed'))
           return
         }
+        // 付费单集没买过时，网易云只给几秒试听或干脆不给地址：先说明原因，别让用户等完
+        // 「加载约 10 秒」再收到一句看不懂的取流失败。
+        if (program.paid === true) {
+          if (typeof showToast === 'function') showToast(t('p3.podcastPaidHint'))
+          return
+        }
         if (typeof showToast === 'function') showToast(t('p3.podcastLoadWaitHint'))
-        if (program.paid === true && typeof showToast === 'function') showToast(t('p3.podcastPaidHint'))
         var tracks = programState.items.map(podcastTrackOf).filter(function (item) { return item.onlineId !== '' })
         var at = 0
         for (var index = 0; index < programState.items.length; index += 1) {
@@ -52646,7 +52659,7 @@ window.__ModuleLoader__.load({
           ? h(P3Empty, { icon: 'disc', title: t('p3.podcastEmpty'), hint: t('p3.podcastEmptyHint') })
           : h(P3Grid, {
               items: channels.map(function (item) {
-                return { key: item.id, name: item.name, subtitle: [item.host, item.category].filter(Boolean).join(' · '), coverSrc: item.cover, channel: item }
+                return { key: item.id, name: item.name, subtitle: [item.host, item.category, item.paid === true ? t('p3.podcastPaid') : ''].filter(Boolean).join(' · '), coverSrc: item.cover, channel: item }
               }),
               onOpen: function (item) { openChannel(item.channel) },
             }),
