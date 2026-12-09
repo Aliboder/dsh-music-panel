@@ -8,7 +8,7 @@ window.__ModuleLoader__.load({
   id: 'dsh-music-panel',
   factory: function (require) {
     'use strict'
-    var APP_VERSION = "0.50.8"
+    var APP_VERSION = "0.50.9"
     var CLIENT_BUILD = "c3bc07fc907f"
 
     // ── src/client/app/runtime.js

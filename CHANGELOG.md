@@ -2,6 +2,8 @@
 
 ## 未发布
 
+## 0.50.9 — 2026-12-09
+
 ### 修复内容
 
 - 修复 0.50.8 分包后 Folia 歌词样式集体「无声降级」：视觉包在独立 chunk 里读不到启动工厂的 framer-motion 实例，`motion` 退化成普通 DOM，词的位移/旋转/颜色/辉光、行的 y/缩放/模糊、进出场动画全部丢失（流光、云阶、莫奈最明显，莫奈的歌词行会叠成一条灰影并闪烁）。现在实例发布到 `globalThis.MPFramer`，chunk 与入口共用同一个 framer，并补了产物级检查钉住这个契约。
@@ -586,4 +588,3 @@
 https://github.com/Aliboder/dsh-music-panel/releases
 
 > 本文件只保留最近 10 个版本；完整历史可用 `git log -- CHANGELOG.md` 查看。
-
