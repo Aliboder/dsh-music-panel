@@ -15,6 +15,10 @@ import { errorFields } from './error-text.js'
 
 /** 内存里留最近这么多条，供 tail 与「刚发生的事」即时查看（文件还没落盘也能读）。 */
 export const RECENT_LIMIT = 200
+/** 内存里留最近这么多条用户动作（不落盘，只跟着失败行走）。 */
+export const ACTION_LIMIT = 50
+/** 一条失败行里带几条动作：事故前最后几步。 */
+export const ACTION_TRAIL = 5
 const LEVELS = new Set(['debug', 'info', 'warn', 'error'])
 
 function redactDeep(value, depth = 0, seen = new WeakSet()) {
@@ -59,10 +63,26 @@ export function createDiagnosticsLog({
   let isEnabled = enabled !== false
   let writerImpl = writer
   const recent = []
+  // 用户动作只留在内存：记操作流水会让文件变大，而排查要的是「出事前那几步」。
+  const actions = []
 
   const ensureWriter = () => {
     if (writerImpl === null) writerImpl = createLogWriter({ root: dir, folder, extension: '.jsonl', mode: 'append', now })
     return writerImpl
+  }
+
+  /**
+   * 失败行附上最近几条用户动作：没有它，「点了没反应」只剩一个错，
+   * 有了它才知道出事前用户点了播放、切了歌、拖了进度中的哪一下。info 行不附，免得文件变大。
+   */
+  function withRecentActions(level, data) {
+    if (actions.length === 0) return data
+    if (level !== 'error' && level !== 'warn') return data
+    const trail = actions.slice(-ACTION_TRAIL)
+    if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+      return data === undefined ? { recentActions: trail } : { detail: data, recentActions: trail }
+    }
+    return { ...data, recentActions: trail }
   }
 
   /** 记一行；返回是否真的记下了（关掉开关或写盘失败都是 false）。 */
@@ -77,7 +97,8 @@ export function createDiagnosticsLog({
         scope: typeof scope === 'string' && scope !== '' ? scope : 'Music',
         msg: redactCredentials(String(message ?? '')),
       }
-      if (data !== undefined) entry.data = redactDeep(data)
+      const payload = withRecentActions(entry.level, data)
+      if (payload !== undefined) entry.data = redactDeep(payload)
     } catch {
       return false
     }
@@ -112,12 +133,30 @@ export function createDiagnosticsLog({
       if (!value) {
         // 关掉之后不该还留着刚说不要的那些行。
         recent.length = 0
+        actions.length = 0
         try { writerImpl?.flush() } catch { /* 已经是关掉的状态 */ }
       } else {
         try { ensureWriter() } catch { /* 下次写的时候再试 */ }
       }
     },
     record,
+    /** 收下客户端推来的用户动作（只留最近 ACTION_LIMIT 条，不落盘）。 */
+    recordActions(list) {
+      if (!Array.isArray(list)) return actions.length
+      for (const item of list) {
+        if (item === null || typeof item !== 'object') continue
+        const name = typeof item.name === 'string' ? item.name.slice(0, 60) : ''
+        if (name === '') continue
+        const at = Number(item.at ?? item.t)
+        actions.push({
+          ...(Number.isFinite(at) ? { t: new Date(at).toISOString() } : {}),
+          name,
+          ...(item.detail !== undefined ? { detail: item.detail } : {}),
+        })
+      }
+      if (actions.length > ACTION_LIMIT) actions.splice(0, actions.length - ACTION_LIMIT)
+      return actions.length
+    },
     child,
     /** 内存里最近的行，最新的在后面。 */
     recent(count = recentLimit) {
@@ -125,7 +164,7 @@ export function createDiagnosticsLog({
       return recent.slice(Math.max(0, recent.length - size))
     },
     flush() { try { writerImpl?.flush() } catch { /* 无盘可写 */ } },
-    close() { try { writerImpl?.close() } catch { /* 已经关了 */ } recent.length = 0 },
+    close() { try { writerImpl?.close() } catch { /* 已经关了 */ } recent.length = 0; actions.length = 0 },
     currentFile() { try { return ensureWriter().currentFile() } catch { return null } },
     files() { try { return ensureWriter().list() } catch { return [] } },
   }

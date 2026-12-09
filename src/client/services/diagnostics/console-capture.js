@@ -1,12 +1,60 @@
 /**
- * 客户端诊断出口：把本插件自己的 console 行与播放/解码失败批量送到 Host 的诊断日志。
+ * 客户端诊断出口：把本插件自己的 console 行与播放/解码失败批量送到 Host 的诊断日志，
+ * 并留一份「用户刚才点了什么」的小环形缓冲。
  *
  * 上游 Folia 接管整个渲染进程的 console（`src/utils/consoleLogBuffer.ts`，这里 1:1 镜像）。
  * 本插件是 DSH 的客人：接管后拿到的是宿主和其它插件的日志，所以只有 `[Music…]` 前缀的行、
  * 以及未捕获的异常会离开浏览器。缓冲照旧全收（内存 1000 行、不落盘），过滤发生在送往 Host 的那一刻。
  *
  * 约定：想进诊断日志的行，行首写 `[Music:<模块>]`；别的旧前缀只留在内存缓冲里。
+ *
+ * 用户动作不做独立流水：最近 50 条只留在内存，Host 把它们附在**失败行**里（事故前 5 步），
+ * 所以日志文件不会因为记操作而变大。
  */
+
+/** 最近这么多条用户动作留在内存里。 */
+var MP_ACTION_LIMIT = 50
+/** 失败行里带几条：事故前最后 5 步。 */
+var MP_ACTION_TRAIL = 5
+var mpActionRing = []
+var mpActionTimer = null
+
+/**
+ * 记一条用户动作：点了播放、切了歌、拖了进度……由播放器在意图发生的地方调用。
+ * 永远不抛：诊断不能反过来弄坏播放。
+ */
+function mpAction(name, detail) {
+  try {
+    var entry = { t: Date.now(), name: String(name === undefined ? '' : name) }
+    if (detail !== undefined && detail !== null) entry.detail = detail
+    mpActionRing.push(entry)
+    while (mpActionRing.length > MP_ACTION_LIMIT) mpActionRing.shift()
+    pushActions()
+  } catch (error) {
+    /* 忽略：记录动作失败不影响播放 */
+  }
+}
+
+/** 最近的若干条动作（Host 侧失败行要用它）。 */
+function mpActionsSnapshot(count) {
+  var size = Number(count) > 0 ? Math.trunc(Number(count)) : MP_ACTION_TRAIL
+  return mpActionRing.slice(Math.max(0, mpActionRing.length - size))
+}
+
+// 一次切歌会连着来好几条动作，250ms 合并成一次上报。
+function pushActions() {
+  if (mpActionTimer !== null) return
+  if (typeof postJson !== 'function' || typeof API !== 'string') return
+  mpActionTimer = setTimeout(function () {
+    mpActionTimer = null
+    try {
+      postJson(API + 'debug/actions', { actions: mpActionRing.slice() }).catch(function () {})
+    } catch (error) {
+      /* Host 不在也不影响播放 */
+    }
+  }, 250)
+}
+
 (function () {
   var api = typeof __mpConsoleLogBundle === 'function' ? __mpConsoleLogBundle() : null
   if (api === null || api === undefined) return
@@ -62,6 +110,9 @@
       data: data,
     })
   }
+
+  /** 播放器用的动作出口（与 `__mpMusicLog` 分开：动作不是日志）。 */
+  window.__mpAction = mpAction
 
   api.setConsoleLogSink(function (entry) {
     if (entry === null || entry === undefined || typeof entry.text !== 'string') return

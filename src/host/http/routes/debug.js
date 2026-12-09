@@ -64,6 +64,19 @@ export async function handleDebugRoutes(ctx, req, res, route) {
     return ok(res, 200, { ok: true, reports: debugReports })
   }
 
+  // 用户动作只留在 Host 内存里，失败行要用时才随行带出去。
+  if (pathname === '/debug/actions' && method === 'POST') {
+    let body
+    try {
+      body = await readJson(req)
+    } catch {
+      return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
+    }
+    const actions = Array.isArray(body?.actions) ? body.actions.slice(0, 200) : []
+    const kept = diag?.recordActions?.(actions) ?? 0
+    return ok(res, 200, { ok: true, kept })
+  }
+
   if (pathname === '/debug/logs' && method === 'POST') {
     let body
     try {

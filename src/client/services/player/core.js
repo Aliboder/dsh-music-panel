@@ -1587,6 +1587,16 @@ var mseFallbackToken = -1
   function load(at, autoplay) {
     var item = state.queue[at]
     if (!item) return
+    // 用户「点了这首歌」：出事时这一条比任何堆栈都先说明问题在哪儿。
+    if (typeof mpAction === 'function') {
+      mpAction('load', {
+        title: String(item.title || ''),
+        artist: String(item.artist || ''),
+        provider: String(item.onlineProvider || ''),
+        id: String(item.onlineId || ''),
+        autoplay: autoplay === true,
+      })
+    }
     if (mpHifiActive() && !mpHifiEligible(item)) mpHifiStop()
     abortCrossfade()
     stopOnlineMse()
@@ -2680,6 +2690,7 @@ var mseFallbackToken = -1
       api.moveQueue(at, target)
     },
     play: function () {
+      if (typeof mpAction === 'function') mpAction('play')
       if (!leaderElection.isLeader()) return
       if (mpHifiActive()) {
         pendingAutoplay = true
@@ -2722,6 +2733,7 @@ var mseFallbackToken = -1
       }
     },
     pause: function () {
+      if (typeof mpAction === 'function') mpAction('pause')
       pendingAutoplay = false
       if (mpHifiActive()) {
         mpHifiPause()
@@ -2741,18 +2753,21 @@ var mseFallbackToken = -1
       else api.play()
     },
     next: function () {
+      if (typeof mpAction === 'function') mpAction('next')
       if (state.queue.length === 0) return
       var next = nextQueueIndex(state.queue.length, state.index, state.loop)
       if (next < 0) return
       load(next, true)
     },
     prev: function () {
+      if (typeof mpAction === 'function') mpAction('prev')
       if (state.queue.length === 0) return
       var previous = prevQueueIndex(state.queue.length, state.index, state.loop)
       if (previous < 0) return
       load(previous, true)
     },
     seek: function (seconds) {
+      if (typeof mpAction === 'function') mpAction('seek', { seconds: Math.round(Number(seconds) || 0) })
       if (mpHifiActive()) {
         mpHifiSeek(seconds)
         state = playbackState.merge({ currentTime: mpHifiPosition() })

@@ -357,3 +357,59 @@ test('客户端上报：心跳不进文件，真正的现场才进', async () =>
   diag.close()
   await rm(root, { recursive: true, force: true })
 })
+
+test('失败行带上最近几步用户动作，info 行不带', async () => {
+  const root = await workspace()
+  const at = Date.parse('2026-09-01T00:00:00.000Z')
+  const diag = createDiagnosticsLog({ dir: root, folder: 'logs', now: () => at })
+  for (let index = 0; index < 8; index += 1) {
+    diag.recordActions([{ t: at - (8 - index) * 1000, name: 'load', detail: { title: '歌' + index } }])
+  }
+  const log = diag.child('Music:Player')
+  log.info('普通一行')
+  log.error('出事了', new Error('boom'), { code: 3 })
+  diag.flush()
+
+  const entries = readEntries({ root, folder: 'logs', sinceMs: at - 1000, untilMs: at + 1000 })
+  const info = entries.find((entry) => entry.level === 'info')
+  assert.equal(info.data, undefined, 'info 行不该变大')
+  const failure = entries.find((entry) => entry.level === 'error')
+  // 只带最后 5 步，按发生顺序；动作本身仍留在 data 里给 agent 读。
+  assert.equal(failure.data.recentActions.length, 5)
+  assert.equal(failure.data.recentActions[0].detail.title, '歌3')
+  assert.equal(failure.data.recentActions[4].detail.title, '歌7')
+  assert.equal(failure.data.error.message, 'boom')
+  assert.equal(failure.data.code, 3)
+  diag.close()
+  await rm(root, { recursive: true, force: true })
+})
+
+test('动作上报：Host 收下动作，环形缓冲只留最近 50 条', async () => {
+  const root = await workspace()
+  const at = Date.parse('2026-09-02T00:00:00.000Z')
+  const diag = createDiagnosticsLog({ dir: root, folder: 'logs', now: () => at })
+  const ctx = { debugReports: [], diag, diagnostics: null }
+  const actions = Array.from({ length: 60 }, (_value, index) => ({ t: at + index, name: 'seek', detail: { seconds: index } }))
+  const res = fakeRes()
+  const handled = await handleDebugRoutes(ctx, Readable.from([Buffer.from(JSON.stringify({ actions }))]), res, {
+    pathname: '/debug/actions',
+    method: 'POST',
+    params: new URLSearchParams(),
+  })
+  assert.equal(handled, true)
+  assert.deepEqual(res.json(), { ok: true, kept: 50 })
+
+  const failureRes = fakeRes()
+  await handleDebugRoutes(ctx, Readable.from([Buffer.from(JSON.stringify({ lines: [{ level: 'error', scope: 'Music:Online', msg: '在线请求失败', data: { provider: 'qq' } }] }))]), failureRes, {
+    pathname: '/debug/logs',
+    method: 'POST',
+    params: new URLSearchParams(),
+  })
+  diag.flush()
+  const entries = readEntries({ root, folder: 'logs', sinceMs: at - 1000, untilMs: at + 1000 })
+  assert.equal(entries.length, 1)
+  assert.equal(entries[0].data.recentActions.length, 5)
+  assert.equal(entries[0].data.recentActions[4].detail.seconds, 59)
+  diag.close()
+  await rm(root, { recursive: true, force: true })
+})
