@@ -343,6 +343,8 @@ export function apply(ctx, rawConfig) {
               return { text: rows.map((entry) => JSON.stringify(entry)).join('\n') }
             }
 
+            // 先把本进程攒着的行刷出去：agent 是「刚出事就来查」的。
+            diag.flush()
             const report = diagnostics.report({
               sinceMinutes: input.sinceMinutes,
               level: input.level,

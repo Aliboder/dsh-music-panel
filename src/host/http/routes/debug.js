@@ -15,6 +15,13 @@ function err(res, ...args) { fail(res, ...args); return true }
 /** 内存里留这么多条上报。 */
 const REPORT_LIMIT = 40
 
+/** `params` 是 URLSearchParams（真实路由）或者普通对象（测试）：两种都读得到。 */
+function paramOf(params, name) {
+  if (params === null || params === undefined) return undefined
+  if (typeof params.get === 'function') return params.get(name) ?? undefined
+  return params[name]
+}
+
 function numberOf(value, fallback) {
   const raw = Array.isArray(value) ? value[0] : value
   const parsed = Number(raw)
@@ -77,13 +84,15 @@ export async function handleDebugRoutes(ctx, req, res, route) {
 
   if (pathname === '/debug/logs' && method === 'GET') {
     if (diagnostics === undefined || diagnostics === null) return err(res, 503, 'NO_DIAGNOSTICS', '诊断日志没有接线')
+    // 先把本进程攒着的行刷出去：刚发生的问题不该等下一秒才读得到。
+    diag?.flush?.()
     const report = diagnostics.report({
-      sinceMinutes: numberOf(params?.sinceMinutes ?? params?.since, 60),
-      level: textOf(params?.level, 'all'),
-      scope: textOf(params?.scope, ''),
-      query: textOf(params?.q, ''),
-      limit: numberOf(params?.limit, 30),
-      lines: textOf(params?.lines, '1') !== '0',
+      sinceMinutes: numberOf(paramOf(params, 'sinceMinutes') ?? paramOf(params, 'since'), 60),
+      level: textOf(paramOf(params, 'level'), 'all'),
+      scope: textOf(paramOf(params, 'scope'), ''),
+      query: textOf(paramOf(params, 'q'), ''),
+      limit: numberOf(paramOf(params, 'limit'), 30),
+      lines: textOf(paramOf(params, 'lines'), '1') !== '0',
     })
     return ok(res, 200, { ok: true, text: report.text, meta: report.meta })
   }

@@ -16,6 +16,24 @@ import { errorFields, errorMessage } from '../../src/host/services/diagnostics/e
 import { createDiagnosticsLog } from '../../src/host/services/diagnostics/logger.js'
 import { readEntries, selectEntries, summarize } from '../../src/host/services/diagnostics/query.js'
 import { createDiagnosticsReader } from '../../src/host/services/diagnostics/report.js'
+import { handleDebugRoutes } from '../../src/host/http/routes/debug.js'
+import { Readable } from 'node:stream'
+
+/** 够用的假响应：writeHead 记状态，end 收 body。 */
+function fakeRes() {
+  const chunks = []
+  return {
+    writableEnded: false,
+    destroyed: false,
+    status: 0,
+    writeHead(status) { this.status = status },
+    end(chunk) {
+      if (chunk !== undefined && chunk !== null) chunks.push(Buffer.from(chunk))
+      this.writableEnded = true
+    },
+    json() { return JSON.parse(Buffer.concat(chunks).toString('utf8')) },
+  }
+}
 
 const DAY = 86_400_000
 
@@ -206,4 +224,60 @@ test('读口：窗口外与坏行都不会让读取失败', async () => {
   const { meta } = reader.report({ sinceMinutes: 60 })
   assert.equal(meta.lines, 1)
   await rm(root, { recursive: true, force: true })
+})
+
+test('HTTP 读口：客户端上报的行写进日志，GET 把筛选结果读回来', async () => {
+  const root = await workspace()
+  const at = Date.parse('2026-06-01T00:00:00.000Z')
+  const diag = createDiagnosticsLog({ dir: root, folder: 'logs', now: () => at })
+  const diagnostics = createDiagnosticsReader({ root, folder: 'logs', now: () => at })
+  const ctx = { debugReports: [], diag, diagnostics }
+
+  const postBody = JSON.stringify({
+    lines: [
+      { t: new Date(at).toISOString(), level: 'error', scope: 'Music:Player', msg: '[Music:Player] audio element error', data: { code: 4, deck: 'A' } },
+      { t: new Date(at).toISOString(), level: 'info', scope: 'Music:Online', msg: '[Music:Online] 取流成功', data: { provider: 'netease' } },
+    ],
+  })
+  const postRes = fakeRes()
+  const posted = await handleDebugRoutes(ctx, Readable.from([Buffer.from(postBody)]), postRes, {
+    pathname: '/debug/logs',
+    method: 'POST',
+    params: new URLSearchParams(),
+  })
+  assert.equal(posted, true)
+  assert.deepEqual(postRes.json(), { ok: true, written: 2 })
+
+  const getRes = fakeRes()
+  const handled = await handleDebugRoutes(ctx, {}, getRes, {
+    pathname: '/debug/logs',
+    method: 'GET',
+    params: new URLSearchParams('sinceMinutes=30&level=error&scope=Player'),
+  })
+  assert.equal(handled, true)
+  const body = getRes.json()
+  assert.equal(body.ok, true)
+  // meta.lines 是整个窗口的行数，样本按筛选条件给（这里只要 error / Player 那一行）。
+  assert.equal(body.meta.lines, 2)
+  assert.equal(body.meta.errors, 1)
+  assert.match(body.text, /audio element error/)
+  assert.equal(body.text.includes('取流成功'), false)
+
+  diag.close()
+  await rm(root, { recursive: true, force: true })
+})
+
+test('HTTP 读口：坏 JSON 与未接线的诊断都不至于把请求打死', async () => {
+  const badJson = fakeRes()
+  const handled = await handleDebugRoutes({ debugReports: [], diag: null, diagnostics: null }, Readable.from([Buffer.from('{oops')]), badJson, {
+    pathname: '/debug/logs',
+    method: 'POST',
+    params: new URLSearchParams(),
+  })
+  assert.equal(handled, true)
+  assert.equal(badJson.status, 400)
+
+  const notWired = fakeRes()
+  await handleDebugRoutes({ debugReports: [] }, {}, notWired, { pathname: '/debug/logs', method: 'GET', params: new URLSearchParams() })
+  assert.equal(notWired.status, 503)
 })
