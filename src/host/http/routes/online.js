@@ -72,6 +72,9 @@ export function createOnlineRoutes(deps) {
 
   const { settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches } =
     deps
+  // 诊断日志（可选）：失败分类是「为什么这首放不了」的结论，落一行在这里最省事。
+  const diag = deps.diag ?? null
+  const onlineLog = diag !== null && typeof diag.child === 'function' ? diag.child('Music:Online') : null
   // The per-song lyric record shared with local files. Optional so a test can drive the
   // routes without one; nothing is remembered then.
   const lyricRecords = deps.lyricState ?? {
@@ -110,12 +113,20 @@ export function createOnlineRoutes(deps) {
     } catch {
       detail = null
     }
-    return classifyOnlineFailure({
+    const failure = classifyOnlineFailure({
       detail,
       errorCode: typeof error?.code === 'string' ? error.code : '',
       status: Number(error?.status) || 0,
       retryAfterMs: Number(error?.retryAfterMs) || 0,
     })
+    // case 是界面标题与「停 / 跳过」的依据，也是 agent 定位的入口：一次失败一行，别只回给前端。
+    onlineLog?.error('在线请求失败', error, {
+      provider,
+      case: failure.case,
+      code: typeof error?.code === 'string' ? error.code : '',
+      status: Number(error?.status) || 0,
+    })
+    return failure
   }
 
   /** 解决一次取流（不转发字节），供「播放前问一次」的 /online/stream-info 使用。 */

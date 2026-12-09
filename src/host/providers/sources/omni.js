@@ -13,6 +13,35 @@ import { allowedBy } from '../../services/core/contract.js'
 import { MusicError, toMusicError } from '../../services/core/errors.js'
 
 /**
+ * 诊断日志接线。埋点放在 `dispatch` 上，因为它是所有音源调用的唯一咽喉：
+ * 加一个音源方法不需要再去别处补日志，失败也不会在某个分支里悄悄消失。
+ * 没接线时全部是空操作（单测与旧装配不受影响）。
+ */
+let diagnostics = null
+
+/** @param {{ info: Function, warn: Function, error: Function } | null} log */
+export function setOmniDiagnostics(log) {
+  diagnostics = log !== null && typeof log === 'object' ? log : null
+}
+
+/**
+ * 成功也要记，但只记值得查的那几种：一次成功的搜索页没人会回头看，
+ * 一次成功的取流是「这首歌到底有没有拿到地址」的直接证据。
+ */
+const LOGGED_SUCCESS = new Set(['stream'])
+
+/** 调用参数里能安全留下的一点点上下文（歌 id、音质），别把整个 session 写进日志。 */
+function argsSummary(args) {
+  const out = {}
+  args.slice(0, 3).forEach((value, index) => {
+    if (typeof value === 'string') out['arg' + index] = value.slice(0, 120)
+    else if (typeof value === 'number') out['arg' + index] = value
+    else if (value !== null && typeof value === 'object' && typeof value.quality === 'string') out.quality = value.quality
+  })
+  return out
+}
+
+/**
  * @param {ReturnType<import('./registry.js').createRegistry>} registry
  */
 export function createOmni(registry) {
@@ -34,10 +63,24 @@ export function createOmni(registry) {
         sourceId,
       })
     }
+    const context = argsSummary(args)
     try {
-      return await fn.apply(source, args)
+      const result = await fn.apply(source, args)
+      if (diagnostics !== null && LOGGED_SUCCESS.has(method)) {
+        diagnostics.info('音源取流成功', {
+          source: sourceId,
+          method,
+          ...context,
+          quality: result !== null && typeof result === 'object' ? result.quality : undefined,
+          preview: result !== null && typeof result === 'object' && result.preview === true,
+          hasUrl: result !== null && typeof result === 'object' && typeof result.url === 'string' && result.url !== '',
+        })
+      }
+      return result
     } catch (error) {
-      throw toMusicError(error, sourceId)
+      const failure = toMusicError(error, sourceId)
+      if (diagnostics !== null) diagnostics.error('音源调用失败：' + method, failure, { source: sourceId, method, ...context })
+      throw failure
     }
   }
 

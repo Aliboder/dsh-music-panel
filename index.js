@@ -27,6 +27,7 @@ import { enqueueControl } from './src/host/services/playback/control.js'
 import { disposeNeteaseFolia } from './src/host/providers/sources/netease-folia/index.js'
 import { disposeQqFolia } from './src/host/providers/sources/qq-folia/index.js'
 import { initSongRegistry, clearSongRegistry } from './src/host/providers/sources/song-registry.js'
+import { setOmniDiagnostics } from './src/host/providers/sources/omni.js'
 import { omni, registerBodianFoliaSource, registerKugouSource, registerLocalSource, registerNeteaseFoliaSource, registerOnlineSources, registerQqFoliaSource, registerQishuiFoliaSource, resetSources } from './src/host/providers/sources/index.js'
 import { createAudioFocusService } from './src/host/services/audio-focus.js'
 import { createUpdateChecker } from './src/host/services/update/checker.js'
@@ -55,6 +56,8 @@ export function apply(ctx, rawConfig) {
   const diagnostics = createDiagnosticsReader({ root: settings.dir })
   // 交出去过的歌的侧车（QQ 的 songmid 等）：取流时按 id 找回，重启后仍在。
   initSongRegistry(settings.dir)
+  // 所有音源调用都经由 omni.dispatch：埋点放那儿，一个方法都不用单独补日志。
+  setOmniDiagnostics(diag.child('Music:Source'))
   const stats = createStats({ dir: settings.dir })
   const lyricState = createLyricState({ dir: settings.dir })
   const playback = createPlayback({ dir: settings.dir })

@@ -404,6 +404,7 @@ export function createRoutes({
   }
   const online = createOnlineRoutes({
     settings,
+    diag,
     providerStore,
     accountStore,
     accountReads,
