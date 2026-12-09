@@ -85,6 +85,7 @@ function __mpBackgroundsBundle() {
     var Component = React.Component;
     var Fragment = React.Fragment;
     var StrictMode = React.StrictMode;
+    var Activity = React.Activity;
     var useState = React.useState;
     var useReducer = React.useReducer;
     var useEffect = React.useEffect;
@@ -166,6 +167,11 @@ function __mpBackgroundsBundle() {
     var X = makeIcon("M6 6l12 12M18 6L6 18");
     var Contrast = makeIcon("M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 2v20a10 10 0 0 0 0-20z");
     var Scissors = makeIcon("M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4L8.5 15.5M20 20L8.5 8.5");
+    var ChevronRight = makeIcon(starPath);
+    var ChevronDown = makeIcon(starPath);
+    var Replace = makeIcon(starPath);
+    var Download = makeIcon(starPath);
+    var Loader2 = makeIcon(starPath);
   
     // folia/src/components/visualizer/backgrounds/definition.ts
     var defineVisualizerBackground = (entry) => entry;
@@ -178,22 +184,38 @@ function __mpBackgroundsBundle() {
       return values[(index + 1) % values.length] ?? values[0];
     };
   
+    // src/client/vendor/jsx-runtime-shim.js
+    var React2 = globalThis.__MP_REACT__ || {};
+    var createElement2 = React2.createElement;
+    var Fragment2 = React2.Fragment;
+    function build(type, props, key) {
+      const attributes = {};
+      let children;
+      for (const name of Object.keys(props || {})) {
+        if (name === "children") children = props[name];
+        else if (name === "key") continue;
+        else attributes[name] = props[name];
+      }
+      if (key !== void 0) attributes.key = key;
+      if (Array.isArray(children)) {
+        return createElement2.apply(null, [type, attributes].concat(children));
+      }
+      return children === void 0 ? createElement2(type, attributes) : createElement2(type, attributes, children);
+    }
+    function jsx(type, props, key) {
+      return build(type, props, key);
+    }
+    var jsxs = jsx;
+  
     // src/folia-adapters/shims/settings-card.tsx
+    var SettingsKitThemeContext = react_shim_default.createContext(null);
     var Stub = () => null;
     var MonetBackgroundSettingsCard = Stub;
     var UrlBackgroundSettingsCard = Stub;
-    var SettingsKitThemeContext = react_shim_default.createContext(null);
     var settings_card_default = Stub;
-    var passthrough = (name) => {
-      const Component2 = (props) => react_shim_default.createElement(name, props, props && props.children);
-      return Component2;
-    };
-    var Button = passthrough("button");
-    var Segmented = passthrough("div");
-    var Tabs = passthrough("div");
   
     // src/folia-adapters/shims/framer-motion.js
-    var framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : {};
+    var framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : typeof globalThis !== "undefined" && globalThis.MPFramer || {};
     var motionFallback = new Proxy({}, {
       get: (_target, tag) => function MotionFallback(props) {
         return react_shim_default.createElement(tag, props);
@@ -393,29 +415,6 @@ function __mpBackgroundsBundle() {
       }, [target, durationMs, progress]);
       return durationMs <= 0 ? target : drawn;
     };
-  
-    // src/client/vendor/jsx-runtime-shim.js
-    var React2 = globalThis.__MP_REACT__ || {};
-    var createElement2 = React2.createElement;
-    var Fragment2 = React2.Fragment;
-    function build(type, props, key) {
-      const attributes = {};
-      let children;
-      for (const name of Object.keys(props || {})) {
-        if (name === "children") children = props[name];
-        else if (name === "key") continue;
-        else attributes[name] = props[name];
-      }
-      if (key !== void 0) attributes.key = key;
-      if (Array.isArray(children)) {
-        return createElement2.apply(null, [type, attributes].concat(children));
-      }
-      return children === void 0 ? createElement2(type, attributes) : createElement2(type, attributes, children);
-    }
-    function jsx(type, props, key) {
-      return build(type, props, key);
-    }
-    var jsxs = jsx;
   
     // folia/src/components/visualizer/backgrounds/common/FluidBackground.tsx
     var IOS_SOFT_FOCUS_SAMPLE_SIZE = 24;

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.8"
-    var CLIENT_BUILD = "bd6e6022f922"
+    var CLIENT_BUILD = "c3bc07fc907f"
 
     // ── src/client/app/runtime.js
     /**
@@ -166,6 +166,11 @@ window.__ModuleLoader__.load({
      * layout effects), and a host or a test harness that provides a thinner surface
      * would throw during evaluation. When that happens `motion` stays null and the
      * player card falls back to its CSS layout instead of breaking the plugin.
+     *
+     * The ported Folia visual bundles no longer live in this factory: they load from
+     * `client.visual.js`, a separate module scope. The framer instance is therefore
+     * published on globalThis (like React via `__MP_REACT__`), because a chunk reading
+     * this factory's locals silently gets the shim's no-animation fallback.
      */
 
     var MPFramer = {}
@@ -183,6 +188,11 @@ window.__ModuleLoader__.load({
       // the card is running its CSS fallback.
       console.warn('[dsh-music] framer-motion unavailable, using the CSS card:', error && error.message)
     }
+
+    // Chunk bundles (@see src/client/chunks.json) have their own factory scope and cannot
+    // see the locals above. Publish the same instance the Folia shim reads so the visual
+    // bundles bind to the real framer instead of its no-animation stand-in.
+    globalThis.MPFramer = MPFramer
 
     var motion = MPFramer.motion || null
     var AnimatePresence = MPFramer.AnimatePresence || null
@@ -20758,9 +20768,13 @@ window.__ModuleLoader__.load({
 
     function foliaPendoloRenderer() {
       if (FoliaPendoloRendererCache !== null) return FoliaPendoloRendererCache
-      if (FOLIA_PENDOLO === null || typeof FOLIA_PENDOLO.VisualizerPendolo !== 'function') return null
-      var renderer = FOLIA_PENDOLO.VisualizerPendolo
-      FoliaPendoloRendererCache = typeof React.memo === 'function' ? React.memo(renderer) : renderer
+      // The pendolo bundle exports `React.memo(VisualizerPendolo)`: a memo component is an
+      // object (typeof 'object'), not a function. Testing it with typeof sent 时计 to the
+      // Monet fallback forever. Only a missing export means "the chunk is not usable".
+      if (FOLIA_PENDOLO === null || !FOLIA_PENDOLO.VisualizerPendolo) return null
+      // Already memoized by the bundle (src/folia-build/pendolo-entry.tsx); wrapping it again
+      // would only hide that contract.
+      FoliaPendoloRendererCache = FOLIA_PENDOLO.VisualizerPendolo
       return FoliaPendoloRendererCache
     }
 

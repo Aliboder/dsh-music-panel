@@ -1,8 +1,8 @@
 /**
  * `framer-motion` for the ported Folia subtree.
  *
- * The plugin already bundles framer-motion once (`MPFramer`, see
- * src/vendor/10-framer-aliases.js) for the player card. A second copy would mean a
+ * The plugin already bundles framer-motion once (`globalThis.MPFramer`, published by
+ * src/client/vendor/framer-aliases.js) for the player card. A second copy would mean a
  * second React binding and its own motion context, so the ported components use the
  * instance that is already running in the client factory.
  *
@@ -12,7 +12,11 @@
 
 import React from 'react'
 
-const framer = typeof MPFramer !== 'undefined' && MPFramer !== null ? MPFramer : {}
+// The chunk bundle is its own module scope, so the instance is published on globalThis
+// by src/client/vendor/framer-aliases.js (the bare name only exists inside client.js).
+const framer = typeof MPFramer !== 'undefined' && MPFramer !== null
+  ? MPFramer
+  : (typeof globalThis !== 'undefined' && globalThis.MPFramer) || {}
 
 // A host without the bundled framer (or a thin test React) must still be able to render
 // the tree: plain DOM elements ignore the motion-only style keys, so the picture is

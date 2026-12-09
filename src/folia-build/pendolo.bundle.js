@@ -49,6 +49,7 @@ function __mpPendoloBundle() {
     var Component = React.Component;
     var Fragment = React.Fragment;
     var StrictMode = React.StrictMode;
+    var Activity = React.Activity;
     var useState = React.useState;
     var useReducer = React.useReducer;
     var useEffect = React.useEffect;
@@ -74,7 +75,7 @@ function __mpPendoloBundle() {
     var version = React.version;
   
     // src/folia-adapters/shims/framer-motion.js
-    var framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : {};
+    var framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : typeof globalThis !== "undefined" && globalThis.MPFramer || {};
     var motionFallback = new Proxy({}, {
       get: (_target, tag) => function MotionFallback(props) {
         return react_shim_default.createElement(tag, props);
@@ -198,6 +199,11 @@ function __mpPendoloBundle() {
     var X = makeIcon("M6 6l12 12M18 6L6 18");
     var Contrast = makeIcon("M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 2v20a10 10 0 0 0 0-20z");
     var Scissors = makeIcon("M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4L8.5 15.5M20 20L8.5 8.5");
+    var ChevronRight = makeIcon(starPath);
+    var ChevronDown = makeIcon(starPath);
+    var Replace = makeIcon(starPath);
+    var Download = makeIcon(starPath);
+    var Loader2 = makeIcon(starPath);
   
     // folia/src/types.ts
     var DEFAULT_PENDOLO_TUNING = {
@@ -442,6 +448,7 @@ function __mpPendoloBundle() {
       "div",
       {
         ref,
+        className: "mp-folia-visualizer",
         style: {
           position: "absolute",
           inset: 0,
@@ -8082,11 +8089,14 @@ function __mpPendoloBundle() {
     // folia/src/stores/useVisualizerSettingsStore.ts
     var STATE = {
       smartBeat: { mode: "off", effects: {} },
-      visualizerFrameRate: 60
+      visualizerFrameRate: 60,
+      lyricRenderQuality: { scale: 1, antialias: "auto" }
     };
     var useVisualizerSettingsStore = (selector) => {
-      if (typeof selector === "function") return selector(STATE);
-      return STATE;
+      const quality = typeof window !== "undefined" && typeof window.__mpGlobalLyricRenderQuality === "function" ? window.__mpGlobalLyricRenderQuality() : STATE.lyricRenderQuality;
+      const state = { ...STATE, lyricRenderQuality: quality };
+      if (typeof selector === "function") return selector(state);
+      return state;
     };
     useVisualizerSettingsStore.getState = () => STATE;
   

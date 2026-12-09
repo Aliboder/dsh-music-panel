@@ -184,9 +184,13 @@ var FoliaPendoloRendererCache = null
 
 function foliaPendoloRenderer() {
   if (FoliaPendoloRendererCache !== null) return FoliaPendoloRendererCache
-  if (FOLIA_PENDOLO === null || typeof FOLIA_PENDOLO.VisualizerPendolo !== 'function') return null
-  var renderer = FOLIA_PENDOLO.VisualizerPendolo
-  FoliaPendoloRendererCache = typeof React.memo === 'function' ? React.memo(renderer) : renderer
+  // The pendolo bundle exports `React.memo(VisualizerPendolo)`: a memo component is an
+  // object (typeof 'object'), not a function. Testing it with typeof sent 时计 to the
+  // Monet fallback forever. Only a missing export means "the chunk is not usable".
+  if (FOLIA_PENDOLO === null || !FOLIA_PENDOLO.VisualizerPendolo) return null
+  // Already memoized by the bundle (src/folia-build/pendolo-entry.tsx); wrapping it again
+  // would only hide that contract.
+  FoliaPendoloRendererCache = FOLIA_PENDOLO.VisualizerPendolo
   return FoliaPendoloRendererCache
 }
 

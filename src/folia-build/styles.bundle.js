@@ -246,7 +246,7 @@ function __mpStylesBundle() {
     var init_framer_motion = __esm({
       "src/folia-adapters/shims/framer-motion.js"() {
         init_react_shim();
-        framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : {};
+        framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : typeof globalThis !== "undefined" && globalThis.MPFramer || {};
         motionFallback = new Proxy({}, {
           get: (_target, tag) => function MotionFallback(props) {
             return react_shim_default.createElement(tag, props);
