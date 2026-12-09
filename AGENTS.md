@@ -35,6 +35,8 @@ npm test                                  # 全量 Node 测试
 npm run check                             # 语法 + i18n key + client 同步 + 各 bundle 是否最新
 node scripts/build-client.mjs             # 改 src/client/** 后重建 client.js 与按需 chunk
 node scripts/build-client.mjs --check     # 只检查 client.js / client.*.js 是否最新
+node scripts/build-console-log.mjs        # 改 folia/src/utils/consoleLogBuffer.ts 或客户端诊断片段后重建
+node scripts/build-console-log.mjs --check # 只检查 console-log.bundle.js 是否最新
 node scripts/check-folia-mirror.mjs        # 校验 folia/ 镜像：路径 1:1、内容逐字节（适配清单除外）
 node scripts/check-folia-mirror.mjs --list-missing   # 另列出还没镜像的上游文件
 node scripts/check-folia-mirror.mjs --update         # 把有意的适配登记/更新进 mirror.manifest.json
@@ -72,6 +74,7 @@ src/host/                    Host：Node 侧，随包发布（见 package.json f
     sources/<平台>-folia/     移植源注册：kugou（委派表）、netease / qq / bodian / qishui（源对象）
     vendor/<平台>-folia/      各平台 bundle（含网易云工作线程用的 .cjs）
   services/                  core（契约/端口/错误）、media（扫描/标签/缓存/回收站）、lyrics、playback
+                             diagnostics/ 诊断日志：写盘/打码/聚合/读口，移植自 Folia electron/debug
   stores/                    持久化：settings / stats / favorites / playlists / accounts / media-cache
   assets/                    icu-folia 词典、歌词样式缩略图
 src/client/                  Client：浏览器侧片段，按 manifest.json 顺序拼成 client.js
@@ -80,6 +83,7 @@ src/client/                  Client：浏览器侧片段，按 manifest.json 顺
   panel-v3/                  面板外壳：p3-shell / p3-nav / p3-pages / p3-dialogs / p3-overlay
   components/                library / online / ui / common / visualizer
   services/                  player（engine 纯机制 / host 浏览器集成 / rules 纯规则 / effects）、lyrics、api、automix、beatFx、analysis
+                             diagnostics/ 客户端诊断出口：只把 [Music…] 前缀与未捕获异常送往 Host
   render/                    Folia 舞台：registry + stage，canvas / pixi / three 三档渲染
   audio/ styles/ stores/     音频引擎 bundle、主题与配色、状态
   i18n/ types/ utils/ vendor/
@@ -117,6 +121,7 @@ A_other/                     非插件资料：design / docs / releases / shared
 - [DSH 官方界面 skill（GitHub）](https://github.com/Aliboder/dsh-component-development)
 - [主题与组件开发规范](A_other/docs/主题与组件开发规范.md)
 - [踩坑记录](A_other/docs/踩坑记录.md)
+- [诊断日志](A_other/docs/诊断日志.md)（日志在哪、怎么读、怎么写一行、打码与清理）
 - [在线平台对齐清单](A_other/docs/在线平台对齐清单.md)
 - [Folia 移植规范](A_other/docs/Folia移植规范.md)（镜像目录、适配层、校验、移植流程）
 - [客户端分包方案](A_other/docs/客户端分包方案.md)（启动预算、chunk 契约、懒加载边界）
