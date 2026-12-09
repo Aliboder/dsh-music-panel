@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.8"
-    var CLIENT_BUILD = "9418e6dec096"
+    var CLIENT_BUILD = "7aa82848de38"
 
     // ── src/client/app/runtime.js
     /**
@@ -29952,6 +29952,18 @@ window.__ModuleLoader__.load({
       })
 
     var mediaTimelineReady = false
+    // 一发布失败就记下 key，等时间轴可用时补发；同时保证同一首歌只写一行日志。
+    var pendingPublishKey = ''
+    var reportedKey = ''
+
+    /**
+     * 诊断：媒体卡片是「系统看不到」和「我们没写进去」两种完全不同的故障，
+     * 只靠用户截图分不出来，所以把每次发布的结果记进插件日志（同一首歌只记一次）。
+     */
+    function mediaLog(level, message, data) {
+      if (typeof window === 'undefined' || typeof window.__mpMusicLog !== 'function') return
+      try { window.__mpMusicLog(level, 'MediaSession', message, data) } catch (error) { /* 日志失败不影响播放 */ }
+    }
 
     // ── media session (system media keys, lock screen, OS media panel) ──
 
@@ -29974,6 +29986,12 @@ window.__ModuleLoader__.load({
       if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
       var session = navigator.mediaSession
       if (typeof session.setPositionState !== 'function') return
+      // 上次因为「时间轴还没准备好」没发布成：现在条件可能已经满足，补一次。
+      if (pendingPublishKey !== '' && deps.currentItem() !== null && mediaPositionState() !== null) {
+        pendingPublishKey = ''
+        syncMediaSession()
+        return
+      }
       var now = Date.now()
       if (force !== true && now - lastPositionSync < 1000) return
       var positionState = mediaPositionState()
@@ -30005,6 +30023,14 @@ window.__ModuleLoader__.load({
         navigator.mediaSession.metadata = mediaMetadataFor(item, artwork)
         return true
       } catch (error) {
+        // 这里抛错就是「卡片一直只有应用名」的另一种原因：记下来，别只在控制台里消失。
+        if (reportedKey !== 'error:' + item.path) {
+          reportedKey = 'error:' + item.path
+          mediaLog('warn', '卡片元数据写入失败', {
+            title: String(item.title || ''),
+            error: error instanceof Error ? error.message : String(error),
+          })
+        }
         return false
       }
     }
@@ -30019,7 +30045,17 @@ window.__ModuleLoader__.load({
     }
 
     function syncMediaSession() {
-      if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
+      if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) {
+        if (reportedKey !== 'no-session') {
+          reportedKey = 'no-session'
+          mediaLog('warn', '这个渲染进程没有 Media Session，系统卡片不可能出现', {})
+        }
+        return
+      }
+      if (typeof MediaMetadata === 'undefined' && reportedKey !== 'no-metadata') {
+        reportedKey = 'no-metadata'
+        mediaLog('warn', '这个渲染进程没有 MediaMetadata 构造器', {})
+      }
       var item = deps.currentItem()
       try {
         if (item === null) {
@@ -30049,10 +30085,37 @@ window.__ModuleLoader__.load({
           // platform media session when metadata is replaced while duration is still 0
           // (the state during a track switch), which is what removed the Windows card.
           // The loadedmetadata/durationchange handlers call this again when it is ready.
-          if (publishMediaMetadata(item, artwork) && key !== mediaMetadataKey) {
-            mediaMetadataKey = key
-            artworkPipeline.cancel()
-            if (needsFetch) artworkPipeline.schedule(item, artworkSrc, key)
+          if (publishMediaMetadata(item, artwork)) {
+            pendingPublishKey = ''
+            if (key !== mediaMetadataKey) {
+              mediaMetadataKey = key
+              artworkPipeline.cancel()
+              if (needsFetch) artworkPipeline.schedule(item, artworkSrc, key)
+            }
+            if (reportedKey !== key) {
+              reportedKey = key
+              mediaLog('info', '系统卡片已发布', {
+                title: String(item.title || ''),
+                artist: String(item.artist || ''),
+                hasArtwork: artwork.length > 0,
+                artworkPending: needsFetch,
+                positionOk: mediaPositionState() !== null,
+              })
+            }
+          } else {
+            pendingPublishKey = key
+            if (reportedKey !== 'pending:' + key) {
+              reportedKey = 'pending:' + key
+              var audio = deps.getAudio()
+              mediaLog('warn', '系统卡片未发布：还没有可用的播放位置', {
+                title: String(item.title || ''),
+                stateDuration: Number(deps.getState().duration) || 0,
+                audioDuration: audio !== null && isFinite(audio.duration) ? Number(audio.duration) : -1,
+                timelineReady: mediaTimelineReady === true,
+                readyState: audio !== null ? Number(audio.readyState) : -1,
+                hasCurrentSrc: audio !== null && String(audio.currentSrc || '') !== '',
+              })
+            }
           }
         }
         if (typeof navigator.mediaSession.setPlaybackState === 'function') {
