@@ -28,6 +28,7 @@ import { disposeNeteaseFolia } from './src/host/providers/sources/netease-folia/
 import { disposeQqFolia } from './src/host/providers/sources/qq-folia/index.js'
 import { initSongRegistry, clearSongRegistry } from './src/host/providers/sources/song-registry.js'
 import { setOmniDiagnostics } from './src/host/providers/sources/omni.js'
+import { setLyricsDiagnostics } from './src/host/services/lyrics/lyrics-folia.js'
 import { omni, registerBodianFoliaSource, registerKugouSource, registerLocalSource, registerNeteaseFoliaSource, registerOnlineSources, registerQqFoliaSource, registerQishuiFoliaSource, resetSources } from './src/host/providers/sources/index.js'
 import { createAudioFocusService } from './src/host/services/audio-focus.js'
 import { createUpdateChecker } from './src/host/services/update/checker.js'
@@ -58,6 +59,8 @@ export function apply(ctx, rawConfig) {
   initSongRegistry(settings.dir)
   // 所有音源调用都经由 omni.dispatch：埋点放那儿，一个方法都不用单独补日志。
   setOmniDiagnostics(diag.child('Music:Source'))
+  // 歌词匹配是「为什么没歌词」的唯一结论点，成败各记一行。
+  setLyricsDiagnostics(diag.child('Music:Lyrics'))
   const stats = createStats({ dir: settings.dir })
   const lyricState = createLyricState({ dir: settings.dir })
   const playback = createPlayback({ dir: settings.dir })

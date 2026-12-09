@@ -17,6 +17,7 @@ import { createDiagnosticsLog } from '../../src/host/services/diagnostics/logger
 import { readEntries, selectEntries, summarize } from '../../src/host/services/diagnostics/query.js'
 import { createDiagnosticsReader } from '../../src/host/services/diagnostics/report.js'
 import { handleDebugRoutes } from '../../src/host/http/routes/debug.js'
+import { createOmni, setOmniDiagnostics } from '../../src/host/providers/sources/omni.js'
 import { Readable } from 'node:stream'
 
 /** 够用的假响应：writeHead 记状态，end 收 body。 */
@@ -280,4 +281,48 @@ test('HTTP 读口：坏 JSON 与未接线的诊断都不至于把请求打死', 
   const notWired = fakeRes()
   await handleDebugRoutes({ debugReports: [] }, {}, notWired, { pathname: '/debug/logs', method: 'GET', params: new URLSearchParams() })
   assert.equal(notWired.status, 503)
+})
+
+test('音源咽喉：失败写 Music:Source，取流成功也记一行', async () => {
+  const root = await workspace()
+  const at = Date.parse('2026-07-01T00:00:00.000Z')
+  const diag = createDiagnosticsLog({ dir: root, folder: 'logs', now: () => at })
+  setOmniDiagnostics(diag.child('Music:Source'))
+  const source = {
+    displayName: 'Boom',
+    capabilities: { search: true, stream: true },
+    async search() { throw Object.assign(new Error('nope'), { code: 'refused', status: 403 }) },
+    async stream() { return { url: '', quality: 'standard', preview: true } },
+  }
+  const registry = {
+    get(id) { return id === 'boom' ? source : null },
+    require(id) { return id === 'boom' ? source : null },
+    summaries() { return [] },
+  }
+  const omni = createOmni(registry)
+  try {
+    await assert.rejects(() => omni.search('boom', '晴天'), /nope/)
+    const stream = await omni.stream('boom', 'id-9', {}, 'standard')
+    assert.equal(stream.preview, true)
+  } finally {
+    setOmniDiagnostics(null)
+    diag.flush()
+  }
+
+  const entries = readEntries({ root, folder: 'logs', sinceMs: at - 1000, untilMs: at + 1000 })
+  const failure = entries.find((entry) => entry.level === 'error')
+  assert.ok(failure, '失败要有一行')
+  assert.equal(failure.scope, 'Music:Source')
+  assert.match(failure.msg, /search/)
+  assert.equal(failure.data.source, 'boom')
+  assert.equal(failure.data.error.message, 'nope')
+  assert.equal(failure.data.arg0, '晴天')
+
+  const success = entries.find((entry) => entry.level === 'info')
+  assert.ok(success, '取流成功也要有一行')
+  assert.match(success.msg, /取流成功/)
+  assert.equal(success.data.preview, true)
+  assert.equal(success.data.hasUrl, false)
+  diag.close()
+  await rm(root, { recursive: true, force: true })
 })

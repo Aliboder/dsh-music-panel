@@ -141,10 +141,24 @@ function configureFromIo(io) {
   return { candidates, fetched }
 }
 
+/**
+ * 诊断日志接线（可选）。歌词匹配是「这首歌为什么没有歌词」的唯一结论点：
+ * 匹配到哪个源、是不是纯音乐、有没有词级，都在这里定下去，成败各记一行。
+ */
+let diagnostics = null
+
+/** @param {{ warn: Function, event: Function } | null} log */
+export function setLyricsDiagnostics(log) {
+  diagnostics = log !== null && typeof log === 'object' ? log : null
+}
+
 /** 自动匹配：上游的 autoMatchBestLyric，结果换回路由/记录用的形状。 */
 export async function findBestLyricsViaFolia(track, io) {
   const title = String(track?.title ?? '').trim()
-  if (title === '') return null
+  if (title === '') {
+    diagnostics?.warn('歌词匹配跳过：没有歌名', { file: typeof track?.file === 'string' ? track.file : '' })
+    return null
+  }
   const { candidates, fetched } = configureFromIo(io)
   const preferred = Array.isArray(io.order) && io.order.length > 0 ? io.order[0] : undefined
   const result = await autoMatchBestLyric(title, String(track?.artist ?? ''), Number(track?.durationMs) || 0, {
@@ -166,8 +180,17 @@ export async function findBestLyricsViaFolia(track, io) {
       : {}),
     ...(typeof io.alternateArtist === 'function' ? { alternateArtist: io.alternateArtist } : {}),
   })
-  if (result === null) return null
+  if (result === null) {
+    // 「没有歌词」和「歌词错了」是两件事：这一行说明是前者，并留下当时按什么顺序问的源。
+    diagnostics?.warn('歌词匹配没有结果', {
+      title,
+      artist: String(track?.artist ?? ''),
+      order: Array.isArray(io?.order) ? io.order.slice(0, 6) : [],
+    })
+    return null
+  }
   if (result.isPureMusic === true) {
+    diagnostics?.event('歌词匹配到纯音乐', { title, source: String(result.source ?? '') })
     return { source: result.source ?? '', id: String(result.id ?? ''), isPureMusic: true, wordLevel: false, score: 0, lyrics: [] }
   }
   const converted = linesOf(result.lyrics)
@@ -179,6 +202,14 @@ export async function findBestLyricsViaFolia(track, io) {
     album: String(track?.album ?? ''),
     durationMs: Number(track?.durationMs) || 0,
   }, result.song)
+  diagnostics?.event('歌词匹配完成', {
+    title,
+    source: String(result.source ?? ''),
+    id: key,
+    wordLevel: converted.wordLevel === true,
+    score: Number(details.score) || 0,
+    lines: converted.lyrics.length,
+  })
   return {
     source: String(result.source ?? ''),
     id: String(result.id ?? result.song?.id ?? ''),
