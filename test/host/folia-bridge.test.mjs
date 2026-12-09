@@ -62,6 +62,12 @@ const definition = {
         }
       },
     },
+    // 桥只在问过登录态之后才知道「自己」是谁；上游按 selfParam 自动填，这里给替身一个账号。
+    'auth@1': {
+      async getLoginStatus() {
+        return { id: 'self-123', nickname: 'Me', avatarUrl: 'https://a/me' }
+      },
+    },
     'reports@1': {
       canReport: () => canReport,
       async report(target, report) { reported = { target, report } },
@@ -92,7 +98,9 @@ const definition = {
         const items = Array.from({ length: Math.min(limit, 30 - offset) }, (_, index) => song('p' + (offset + index)))
         return { items, total: 30, hasMore: offset + items.length < 30, nextOffset: offset + items.length }
       },
-      async getListeningRankTracks(range, limit, offset) {
+      async getListeningRankTracks(range, limit, offset, collection) {
+        // 上游按 collection.creator.id 认「这是谁的排行」。
+        calls.push(['getListeningRankTracks', range, collection?.creator?.id])
         return {
           items: [song('r1', { row: { listenCount: 42 }, coverUrl: 'https://cover/rank' })],
           hasMore: false,
@@ -113,7 +121,10 @@ const source = createFoliaSource({ definition, sourceId: 'netease', texts, quali
 
 // ── 排行：row.listenCount 带出来，行可进队列 ───────────────────────────────
 {
+  calls.length = 0
   const [row] = await source.listeningRank('week')
+  // 冷启动时桥里还没有账号 id：先问登录态，再带着 creator.id 去读排行。
+  assert.deepEqual(calls[0], ['getListeningRankTracks', 'week', 'self-123'])
   assert.equal(row.provider, 'netease')
   assert.equal(row.id, 'r1')
   assert.equal(row.durationSec, 200)
@@ -188,3 +199,37 @@ const source = createFoliaSource({ definition, sourceId: 'netease', texts, quali
 }
 
 console.log('folia-bridge.test ok')
+
+// ── 没登录时读个人数据：报 auth-required，不是「Invalid id: undefined」 ──────────
+{
+  const anonymous = createFoliaSource({
+    definition: {
+      capabilities: {
+        // 有登录能力、但读登录态说没人登录：这才该抛 auth-required。
+        'auth@1': { async getLoginStatus() { return null } },
+        'catalog@1': {
+          async getListeningRankTracks() {
+            throw new Error('上游不该被调用：没有账号 id 之前就该拦住')
+          },
+        },
+        'library@1': {
+          async getLikedSongIds() {
+            throw new Error('上游不该被调用：没有账号 id 之前就该拦住')
+          },
+        },
+      },
+    },
+    sourceId: 'netease',
+    texts,
+    qualityLevels: ['standard'],
+  })
+  for (const [what, run] of [
+    ['likedIds', () => anonymous.likedIds()],
+    ['listeningRank', () => anonymous.listeningRank('all')],
+  ]) {
+    let caught = null
+    try { await run() } catch (error) { caught = error }
+    assert.ok(caught !== null, what + ' 应该抛错')
+    assert.equal(caught.code, 'auth-required', what + ' 的 code 是 auth-required')
+  }
+}

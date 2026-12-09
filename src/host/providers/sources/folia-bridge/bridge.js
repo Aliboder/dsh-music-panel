@@ -99,6 +99,29 @@ export function createFoliaSource(options) {
     requiresVip: () => null,
   }
 
+  /**
+   * 当前登录账号的 id。桥只在「本进程问过一次登录态」之后才知道它：冷启动后第一次点
+   * 「我的歌单 / 我喜欢的音乐」拿到的是空串，直接按 undefined 交给上游，得到的是
+   * `Invalid NetEase id: undefined` 这种看不懂的协议错。
+   *
+   * 上游的 route 层会替调用方把「自己」填进 selfParam；这里补上同一步：问一次登录态，
+   * 顺手把 id 记进桥状态。
+   *
+   * 三种结果：知道 id 就给；这个源有登录概念但当前没人登录 → 抛 auth-required（界面该走
+   * 「请重新登录」，不是一个协议错误）；这个源根本没有登录能力 → 回空串，交给上游自己处理，
+   * 不替它决定。
+   */
+  async function currentAccountId() {
+    const known = state.getAccountId()
+    if (typeof known === 'string' && known !== '') return known
+    if (typeof source.profile !== 'function') return ''
+    let profile = null
+    try { profile = await source.profile() } catch { profile = null }
+    const id = profile !== null && profile !== undefined ? String(profile.accountId ?? '') : ''
+    if (id !== '') return id
+    throw new MusicError('需要先登录 ' + sourceId + ' 账号', { code: 'auth-required', sourceId })
+  }
+
   // ── 搜索与目录 ─────────────────────────────────────────────────────────
   applySearchFamily(source, { declared, search, catalog, sourceId, texts, PAGE_SIZE, allPages, rememberCollection })
   // 各能力族共用的一包东西：能力对象、桥状态、共用件。族文件按需解构，不传整个闭包。
@@ -114,6 +137,7 @@ export function createFoliaSource(options) {
     foliaSongOf,
     fullSongOf,
     rememberAccount,
+    currentAccountId,
     canAddToPlaylist,
     families: { search, songs: songsFamily, playback, lyrics, auth, library, catalog, recommendations, explore: exploreCaps, mutations, reports },
   }

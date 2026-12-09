@@ -8,7 +8,7 @@ import { hasMethod, foliaError } from '../errors.js'
 import { exploreItemsPageOf, explorePageOf, playlistCardOf, songsOf } from '../dto.js'
 
 export function applyDiscoveryFamily(source, ctx) {
-  const { declared, sourceId, texts, PAGE_SIZE, allPages, rememberCollection, fullSongOf, families } = ctx
+  const { declared, sourceId, texts, PAGE_SIZE, allPages, rememberCollection, fullSongOf, currentAccountId, families } = ctx
   const { recommendations, explore: exploreCaps, catalog, library, mutations, reports } = families
 
   // Folia 的 getPersonalFmCatalog → 面板认的 FM 目录（模式 / 场景 / 分类）。
@@ -198,7 +198,14 @@ export function applyDiscoveryFamily(source, ctx) {
   if (declared.listeningRank) {
     source.listeningRank = async (range) => {
       try {
-        const answered = await catalog.getListeningRankTracks(range === 'week' ? 'week' : 'all', 500, 0)
+        // 上游按 collection.creator.id 认「这是谁的排行」；不传就抛「这条排行没点名用户」。
+        const userId = await currentAccountId()
+        const answered = await catalog.getListeningRankTracks(
+          range === 'week' ? 'week' : 'all',
+          500,
+          0,
+          { id: 'listeningRank', type: 'playlist', name: '', data: {}, ...(userId === '' ? {} : { creator: { id: userId } }) },
+        )
         return songsOf(answered?.items, sourceId, texts).map((song) => ({
           ...song,
           listenCount: Number(song.popularity) || 0,

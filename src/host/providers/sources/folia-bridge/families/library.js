@@ -9,7 +9,7 @@ import { hasMethod, foliaError } from '../errors.js'
 import { albumCardOf, playlistCardOf, playlistRowOf, songsPageOf } from '../dto.js'
 
 export function applyLibraryFamily(source, ctx) {
-  const { declared, state, sourceId, texts, PAGE_SIZE, allPages, rememberCollection, collectionOf, fullSongOf, canAddToPlaylist, families } = ctx
+  const { declared, state, sourceId, texts, PAGE_SIZE, allPages, rememberCollection, collectionOf, fullSongOf, canAddToPlaylist, currentAccountId, families } = ctx
   const { library, catalog, mutations } = families
   // 与 bridge.js 里的同名工具一致：缺能力时抛带 code 的 MusicError，路由据此回 400。
   const unavailable = (id, what) => {
@@ -19,7 +19,9 @@ export function applyLibraryFamily(source, ctx) {
   if (declared.userPlaylists) {
     source.myPlaylists = async () => {
       try {
-        const answered = await allPages((limit, offset) => library.getUserPlaylists(state.getAccountId() || undefined, limit, offset))
+        // 账号 id 先解析好再进 allPages：回调不是 async，翻页时不该每页都问一次登录态。
+        const userId = await currentAccountId()
+        const answered = await allPages((limit, offset) => library.getUserPlaylists(userId || undefined, limit, offset))
         for (const item of answered.items) rememberCollection(item)
         return answered.items.map((item) => playlistRowOf(item, sourceId, texts, canAddToPlaylist))
       } catch (error) { throw foliaError(error, sourceId) }
@@ -30,7 +32,7 @@ export function applyLibraryFamily(source, ctx) {
       const limit = Math.max(1, Number(page.limit) || 50)
       const offset = Math.max(0, Number(page.offset) || 0)
       try {
-        const answered = await library.getUserAlbums(state.getAccountId() || undefined, limit, offset)
+        const answered = await library.getUserAlbums((await currentAccountId()) || undefined, limit, offset)
         const items = Array.isArray(answered?.items) ? answered.items : []
         return {
           items: items.map((item) => albumCardOf(item, sourceId, texts)),
@@ -71,7 +73,7 @@ export function applyLibraryFamily(source, ctx) {
   if (declared.likes) {
     source.likedIds = async () => {
       try {
-        const answered = await library.getLikedSongIds(state.getAccountId() || undefined)
+        const answered = await library.getLikedSongIds((await currentAccountId()) || undefined)
         const ids = Array.isArray(answered) ? answered : (Array.isArray(answered?.ids) ? answered.ids : [])
         return ids.map((id) => 'online:' + sourceId + ':' + String(id))
       } catch (error) { throw foliaError(error, sourceId) }
