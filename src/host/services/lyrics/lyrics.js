@@ -215,10 +215,11 @@ export function parseLyricsText(text, source) {
 export async function readEmbeddedLyrics(audioFile) {
   try {
     const meta = await parseFile(audioFile, { duration: false })
-    const common = Array.isArray(meta.common.lyrics) ? meta.common.lyrics : []
-    // `common.lyrics` is the normalised view; a file whose tag layout the parser only
-    // exposes natively (some ID3 USLT/SYLT and FLAC SYNCEDLYRICS files) still has lyrics.
-    const tags = common.length > 0 ? common : nativeLyricTags(meta)
+    // The tags as stored come first: `common.lyrics` is the parsed view, in which an LRC
+    // text is split into lines and loses its stamps, and with them the word timing of
+    // enhanced LRC. It still covers the tag layouts which are not recognised natively.
+    const stored = nativeLyricTags(meta)
+    const tags = stored.length > 0 ? stored : Array.isArray(meta.common.lyrics) ? meta.common.lyrics : []
     if (tags.length === 0) return null
 
     // 1. Synced frames: exact timeline.
@@ -246,31 +247,36 @@ export async function readEmbeddedLyrics(audioFile) {
 
 /**
  * Lyric tags from `meta.native`, in the shape `common.lyrics` would have given.
+ * A file may carry several tag types (ID3v2 next to APEv2): the first one which
+ * holds lyrics is used, so the same text is not returned twice.
  *
  * @param {{ native?: Record<string, unknown> }} meta
  */
 function nativeLyricTags(meta) {
-  const out = []
   const native = meta.native !== null && typeof meta.native === 'object' ? meta.native : {}
   for (const list of Object.values(native)) {
     if (!Array.isArray(list)) continue
+    const out = []
     for (const tag of list) {
       const id = String(tag?.id ?? '').toLowerCase()
+      if (id.includes('lyricist')) continue
       if (!(id.includes('lyric') || id.includes('uslt') || id.includes('sylt'))) continue
       const value = tag.value
       if (value === null || value === undefined) continue
       if (typeof value === 'string') {
-        out.push({ text: value })
+        if (value.trim() !== '') out.push({ text: value })
       } else if (typeof value === 'object') {
         if (Array.isArray(value.syncText)) {
-          out.push({ syncText: value.syncText, timeStampFormat: value.timeStampFormat })
-        } else if (typeof value.text === 'string') {
+          if (value.syncText.length > 0) out.push({ syncText: value.syncText, timeStampFormat: value.timeStampFormat })
+        } else if (typeof value.text === 'string' && value.text.trim() !== '') {
           out.push({ text: value.text })
         }
       }
     }
+    // A tag type which holds only empty lyric tags does not hide the lyrics of the next one.
+    if (out.length > 0) return out
   }
-  return out
+  return []
 }
 
 /**

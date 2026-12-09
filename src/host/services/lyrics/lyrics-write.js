@@ -1,21 +1,19 @@
 /**
  * Write calibrated lyrics back into the audio file.
  *
- * Only formats with a reliable pure-JavaScript writer are supported:
- *   - MP3  → ID3v2 USLT via `node-id3`
- *   - FLAC → Vorbis comment `LYRICS` via `flac-tagger`
+ * Written with `music-metadata`, for the formats the tag editor handles:
+ *   - MP3  → ID3v2.4 USLT
+ *   - FLAC → Vorbis comment `LYRICS`
  *
- * M4A/Ogg/WAV are intentionally refused: silently rewriting their containers
- * is how players corrupt files. The caller can still keep the offset in
+ * Other formats are refused. The caller can still keep the offset in
  * `stats.json` and apply it at playback time.
  *
  * @module dsh-music-panel/lyrics-write
  */
 
 import { writeFile } from 'node:fs/promises'
-import { extname } from 'node:path'
-import NodeID3 from 'node-id3'
-import { readFlacTags, writeFlacTags } from 'flac-tagger'
+import { parseFile } from 'music-metadata'
+import { applyPatch, formatOf, lyricsPatch } from '../media/tags.js'
 
 const TIME_TAG = /\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g
 
@@ -94,19 +92,14 @@ export async function backupLyrics(file, text) {
  * @returns {Promise<'id3' | 'flac'>}
  */
 export async function writeEmbeddedLyrics(file, lrcText) {
-  const ext = extname(file).toLowerCase()
-
-  if (ext === '.mp3') {
-    const result = NodeID3.update({ unsynchronisedLyrics: { language: 'chi', text: lrcText } }, file)
-    if (result !== true) throw new Error(`ID3 写入失败：${result instanceof Error ? result.message : String(result)}`)
-    return 'id3'
-  }
-
-  if (ext === '.flac') {
-    const tags = await readFlacTags(file)
-    const tagMap = { ...tags.tagMap, LYRICS: lrcText }
-    await writeFlacTags({ tagMap, picture: tags.picture }, file)
-    return 'flac'
+  const format = formatOf(file)
+  if (format !== null) {
+    // The text replaces every lyrics entry of the file, a synchronized one included,
+    // so the calibrated lyrics are the ones a player reads. The file is replaced
+    // atomically: a failed write leaves the original as it was.
+    const meta = await parseFile(file, { duration: false })
+    await applyPatch(file, format, meta, lyricsPatch(meta, lrcText))
+    return format
   }
 
   throw Object.assign(new Error('当前格式不支持写回内嵌歌词（仅支持 MP3 / FLAC）'), { code: 'UNSUPPORTED_FORMAT' })

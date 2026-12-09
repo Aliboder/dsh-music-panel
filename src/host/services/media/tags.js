@@ -1,9 +1,10 @@
 /**
  * Read and rewrite the editable tag set of one audio file.
  *
- * Supported writers (pure JavaScript, no external binaries):
- *   - FLAC → Vorbis comments via `flac-tagger`
- *   - MP3  → ID3v2 via `node-id3`
+ * Reading and writing both go through `music-metadata` (pure JavaScript, no
+ * external binaries), using its format independent common tags:
+ *   - FLAC → Vorbis comments
+ *   - MP3  → ID3v2.4
  *
  * The rewrite always targets a sibling temp file and only replaces the
  * original after a read-back check, so a failed write cannot truncate or
@@ -14,8 +15,7 @@
 
 import { copyFile, rename, unlink } from 'node:fs/promises'
 import { extname } from 'node:path'
-import NodeID3 from 'node-id3'
-import { readFlacTags, writeFlacTags } from 'flac-tagger'
+import { parseFile, selectCover, updateFile } from 'music-metadata'
 import { downloadCover } from './cover-fetch.js'
 
 /** Editable fields, in UI order. */
@@ -33,22 +33,6 @@ export const TAG_FIELDS = [
   'comment',
   'lyrics',
 ]
-
-/** FLAC Vorbis comment key for each editable field. */
-export const VORBIS_KEYS = {
-  title: 'TITLE',
-  artist: 'ARTIST',
-  album: 'ALBUM',
-  year: 'DATE',
-  track: 'TRACKNUMBER',
-  disc: 'DISCNUMBER',
-  genre: 'GENRE',
-  albumArtist: 'ALBUMARTIST',
-  composer: 'COMPOSER',
-  lyricist: 'LYRICIST',
-  comment: 'COMMENT',
-  lyrics: 'LYRICS',
-}
 
 /** Longest single-value field accepted by the writer. */
 export const MAX_FIELD_LENGTH = 20_000
@@ -72,29 +56,217 @@ function unsupportedError(file) {
   })
 }
 
-function textOf(value) {
+function joined(value) {
   if (typeof value === 'string') return value
-  if (Array.isArray(value)) {
-    return value
-      .filter((item) => typeof item === 'string')
-      .join(' / ')
-  }
+  if (Array.isArray(value)) return value.filter((item) => typeof item === 'string').join(' / ')
   return ''
 }
 
-function pick(tagMap, key) {
-  const lower = key.toLowerCase()
-  for (const name of Object.keys(tagMap)) {
-    if (name.toLowerCase() === lower) return tagMap[name]
-  }
-  return undefined
+/** `3` or `3/12`, the way a track or disc number is shown and typed. */
+function formatNumberPair(no, of) {
+  const first = Number.isInteger(no) && no > 0 ? String(no) : ''
+  return Number.isInteger(of) && of > 0 ? `${first}/${of}` : first
 }
 
-function drop(tagMap, key) {
-  const lower = key.toLowerCase()
-  for (const name of Object.keys(tagMap)) {
-    if (name.toLowerCase() === lower) delete tagMap[name]
+/**
+ * @param {string} text
+ * @returns {{ no: number | null, of: number | null } | null | undefined} `null` for an empty value, `undefined` when it is not a number
+ */
+function parseNumberPair(text) {
+  const value = text.trim()
+  if (value === '') return null
+  const match = /^(\d{1,9})?(?:\s*\/\s*(\d{1,9}))?$/.exec(value)
+  if (match === null) return undefined
+  return {
+    no: match[1] === undefined ? null : Number(match[1]),
+    of: match[2] === undefined ? null : Number(match[2]),
   }
+}
+
+/**
+ * The ID3 comment shown in the editor: the one without a descriptor. The others
+ * belong to applications (`iTunNORM`, `iTunSMPB`, …) and are left alone.
+ */
+function mainComment(comments) {
+  const list = Array.isArray(comments) ? comments : []
+  return list.find((comment) => !comment?.descriptor)
+}
+
+/**
+ * The Vorbis `COMMENT` field. `common.comments` also holds `DESCRIPTION`, which
+ * is not the comment a listener edits: NetEase keeps its `163 key` there.
+ */
+function vorbisComment(meta) {
+  const tag = (meta.native?.vorbis ?? []).find((entry) => String(entry?.id).toUpperCase() === 'COMMENT')
+  return typeof tag?.value === 'string' ? tag.value : ''
+}
+
+function isVorbis(meta) {
+  return Array.isArray(meta.native?.vorbis)
+}
+
+/**
+ * The lyrics text exactly as stored. `common.lyrics` holds the parsed view, in
+ * which the LRC line stamps are taken out of the text; the editor and the lyric
+ * calibration need the original.
+ */
+function rawLyrics(meta) {
+  for (const list of Object.values(meta.native ?? {})) {
+    for (const tag of list) {
+      const id = String(tag?.id ?? '').toUpperCase()
+      if (id !== 'USLT' && id !== 'ULT' && id !== 'LYRICS' && id !== 'UNSYNCEDLYRICS') continue
+      const text = typeof tag.value === 'string' ? tag.value : tag.value?.text
+      if (typeof text === 'string' && text !== '') return text
+    }
+  }
+  const first = (meta.common.lyrics ?? []).find((entry) => typeof entry?.text === 'string' && entry.text !== '')
+  return first === undefined ? '' : first.text
+}
+
+function tagsOf(meta) {
+  const common = meta.common
+  return {
+    title: joined(common.title),
+    artist: joined(common.artist),
+    album: joined(common.album),
+    year: joined(common.date) || (Number.isInteger(common.year) ? String(common.year) : ''),
+    track: formatNumberPair(common.trackNumber, common.trackTotal),
+    disc: formatNumberPair(common.discNumber, common.discTotal),
+    genre: joined(common.genres),
+    albumArtist: joined(common.albumArtist),
+    composer: joined(common.composers),
+    lyricist: joined(common.lyricists),
+    comment: isVorbis(meta) ? vorbisComment(meta) : joined(mainComment(common.comments)?.text),
+    lyrics: rawLyrics(meta),
+  }
+}
+
+/**
+ * The `music-metadata` patch for the fields which differ from the file. Fields
+ * left alone are not written, so their multiple values stay as they are.
+ */
+function patchOf(meta, current, next) {
+  const patch = {}
+  const changed = (field) => next[field] !== current[field]
+  const text = (value) => (value === '' ? null : value)
+  if (changed('title')) patch.title = text(next.title)
+  if (changed('artist')) {
+    patch.artist = text(next.artist)
+    // A cleared artist would read back from the list of individual artists.
+    if (next.artist === '') patch.artists = null
+  }
+  if (changed('album')) patch.album = text(next.album)
+  if (changed('year')) {
+    patch.date = text(next.year)
+    if (next.year === '') patch.year = null
+  }
+  if (changed('track')) {
+    const pair = parseNumberPair(next.track)
+    patch.trackNumber = pair?.no ?? null
+    patch.trackTotal = pair?.of ?? null
+  }
+  if (changed('disc')) {
+    const pair = parseNumberPair(next.disc)
+    patch.discNumber = pair?.no ?? null
+    patch.discTotal = pair?.of ?? null
+  }
+  if (changed('genre')) patch.genres = text(next.genre)
+  if (changed('albumArtist')) {
+    patch.albumArtist = text(next.albumArtist)
+    if (next.albumArtist === '') patch.albumArtists = null
+  }
+  if (changed('composer')) patch.composers = text(next.composer)
+  if (changed('lyricist')) patch.lyricists = text(next.lyricist)
+  if (changed('comment') && isVorbis(meta)) {
+    patch.native = { COMMENT: text(next.comment) }
+  } else if (changed('comment')) {
+    const comments = Array.isArray(meta.common.comments) ? meta.common.comments : []
+    const main = mainComment(comments)
+    const others = comments.filter((comment) => comment !== main)
+    const edited = next.comment === '' ? [] : [{ language: 'chi', ...main, text: next.comment }]
+    patch.comments = edited.length + others.length === 0 ? null : [...edited, ...others]
+  }
+  if (changed('lyrics')) Object.assign(patch, lyricsPatch(meta, next.lyrics, patch.native))
+  return patch
+}
+
+/**
+ * The patch which makes `text` the lyrics of the file, replacing every lyrics
+ * entry it holds. In Vorbis comments the text goes to `LYRICS`; the alias
+ * `UNSYNCEDLYRICS` is removed, as the old text would otherwise stay next to it.
+ *
+ * @param {import('music-metadata').IAudioMetadata} meta
+ * @param {string} text
+ * @param {Record<string, string | null>} [native] native fields already in the patch
+ */
+export function lyricsPatch(meta, text, native = {}) {
+  const lyrics = text === '' ? null : { language: 'chi', text }
+  return isVorbis(meta) ? { lyrics, native: { ...native, UNSYNCEDLYRICS: null } } : { lyrics }
+}
+
+/**
+ * The lyrics frames of an ID3v2 tag as stored. `common.lyrics` cannot be written
+ * back as it is: its text is the parsed view, without the LRC line stamps.
+ */
+function storedId3Lyrics(meta) {
+  const entries = []
+  for (const [type, list] of Object.entries(meta.native ?? {})) {
+    if (!type.startsWith('ID3v2')) continue
+    for (const tag of list) {
+      const value = tag?.value
+      if (value === null || typeof value !== 'object') continue
+      if (tag.id === 'USLT' || tag.id === 'ULT') {
+        entries.push({ language: value.language, descriptor: value.descriptor, text: value.text })
+      } else if (tag.id === 'SYLT' || tag.id === 'SLT') {
+        entries.push(value)
+      }
+    }
+  }
+  return entries
+}
+
+/** The pictures of the file with the front cover replaced; other pictures are kept. */
+function withCover(pictures, cover) {
+  const list = Array.isArray(pictures) ? pictures : []
+  // Without a front cover, the picture shown as the cover is replaced only when it
+  // has no other role: a lone back cover stays.
+  const shown = selectCover(list)
+  const replaced = (picture) =>
+    picture.type === 'Cover (front)' ||
+    (picture === shown && (picture.type === undefined || picture.type === 'Other'))
+  return [
+    { format: cover.mime, type: 'Cover (front)', description: '', data: cover.buffer },
+    ...list.filter((picture) => !replaced(picture)),
+  ]
+}
+
+/**
+ * Apply a `music-metadata` patch to one file.
+ *
+ * MP3 is written as ID3v2.4. An ID3v2.2/2.3 tag cannot be updated in place: it
+ * is replaced by a new tag holding the common tags of the file plus the patch.
+ * The same goes for a file with a trailing ID3v1 tag, which is removed, as a
+ * cleared field would otherwise read back from it.
+ *
+ * @param {string} file
+ * @param {'flac' | 'id3'} format
+ * @param {import('music-metadata').IAudioMetadata} meta the parsed file
+ * @param {import('music-metadata').TagPatch} patch
+ */
+export async function applyPatch(file, format, meta, patch) {
+  if (Object.keys(patch).length === 0) return
+  if (format === 'flac') {
+    await updateFile(file, patch)
+    return
+  }
+  const tagTypes = meta.format.tagTypes ?? []
+  if (tagTypes.some((type) => type === 'ID3v2.2' || type === 'ID3v2.3' || type === 'ID3v1')) {
+    const stored = storedId3Lyrics(meta)
+    const kept = { ...meta.common, lyrics: stored.length === 0 ? null : stored }
+    await updateFile(file, { ...kept, ...patch }, { replaceId3: true })
+    return
+  }
+  await updateFile(file, patch)
 }
 
 /**
@@ -133,40 +305,8 @@ export function validateTags(tags) {
 export async function readTags(file) {
   const format = formatOf(file)
   if (format === null) throw unsupportedError(file)
-
-  if (format === 'flac') {
-    const { tagMap } = await readFlacTags(file)
-    const tags = {}
-    for (const field of TAG_FIELDS) tags[field] = textOf(pick(tagMap, VORBIS_KEYS[field]))
-    return { format, tags }
-  }
-
-  const id3 = NodeID3.read(file, { exclude: ['APIC'] })
-  if (id3 === null || id3 === undefined || typeof id3 !== 'object') {
-    throw new Error('读取 ID3 标签失败')
-  }
-  const comment = id3.comment && typeof id3.comment === 'object' ? id3.comment.text : id3.comment
-  const lyrics =
-    id3.unsynchronisedLyrics && typeof id3.unsynchronisedLyrics === 'object'
-      ? id3.unsynchronisedLyrics.text
-      : ''
-  return {
-    format,
-    tags: {
-      title: textOf(id3.title),
-      artist: textOf(id3.artist),
-      album: textOf(id3.album),
-      year: textOf(id3.year),
-      track: textOf(id3.trackNumber),
-      disc: textOf(id3.partOfSet),
-      genre: textOf(id3.genre),
-      albumArtist: textOf(id3.performerInfo),
-      composer: textOf(id3.composer),
-      lyricist: textOf(id3.textWriter),
-      comment: textOf(comment),
-      lyrics: textOf(lyrics),
-    },
-  }
+  const meta = await parseFile(file, { duration: false, skipCovers: true })
+  return { format, tags: tagsOf(meta) }
 }
 
 /**
@@ -186,66 +326,36 @@ export async function writeTags(file, input, coverUrl) {
   let cover = null
   if (typeof coverUrl === 'string' && coverUrl.trim() !== '') cover = await downloadCover(coverUrl.trim())
 
+  for (const field of ['track', 'disc']) {
+    if (parseNumberPair(next[field]) === undefined) {
+      throw Object.assign(new Error(`字段 ${field} 必须是数字（如 3 或 3/12）`), { code: 'INVALID_TAGS' })
+    }
+  }
+
   const temp = `${file}.mu-tags.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp${extname(file)}`
   await copyFile(file, temp)
   try {
-    if (format === 'flac') {
-      const existing = await readFlacTags(temp)
-      const tagMap = { ...existing.tagMap }
-      for (const field of TAG_FIELDS) {
-        const key = VORBIS_KEYS[field]
-        if (next[field] === '') drop(tagMap, key)
-        else tagMap[key] = next[field]
-      }
-      const picture = cover !== null ? { buffer: cover.buffer, mime: cover.mime } : existing.picture
-      await writeFlacTags({ tagMap, picture }, temp)
-    } else {
-      const patch = {
-        title: next.title,
-        artist: next.artist,
-        album: next.album,
-        year: next.year,
-        trackNumber: next.track,
-        partOfSet: next.disc,
-        genre: next.genre,
-        performerInfo: next.albumArtist,
-        composer: next.composer,
-        textWriter: next.lyricist,
-        comment: { language: 'chi', text: next.comment },
-        unsynchronisedLyrics: { language: 'chi', text: next.lyrics },
-      }
-      if (cover !== null) {
-        patch.image = {
-          mime: cover.mime,
-          type: { id: 3, name: 'front cover' },
-          description: '',
-          imageBuffer: cover.buffer,
-        }
-      }
-      const result = NodeID3.update(patch, temp)
-      if (result !== true) {
-        throw new Error(`ID3 写入失败：${result instanceof Error ? result.message : String(result)}`)
-      }
-    }
+    const meta = await parseFile(temp, { duration: false })
+    const patch = patchOf(meta, tagsOf(meta), next)
+    if (cover !== null) patch.picture = withCover(meta.common.picture, cover)
+    await applyPatch(temp, format, meta, patch)
 
     // Read back the temp file before touching the original. This catches a
     // writer that silently dropped a field or mangled the codec.
-    const check = await readTags(temp)
+    const check = await parseFile(temp, { duration: false })
+    const written = tagsOf(check)
     for (const field of TAG_FIELDS) {
-      if (check.tags[field] !== next[field]) {
+      const expected =
+        field === 'track' || field === 'disc'
+          ? formatNumberPair(parseNumberPair(next[field])?.no, parseNumberPair(next[field])?.of)
+          : next[field]
+      if (written[field] !== expected) {
         throw new Error(`标签写入校验失败（${field}）`)
       }
     }
     if (cover !== null) {
-      if (format === 'flac') {
-        const coverCheck = await readFlacTags(temp)
-        if (!coverCheck.picture || coverCheck.picture.buffer.length === 0) {
-          throw new Error('封面写入校验失败')
-        }
-      } else {
-        const id3Check = NodeID3.read(temp, { include: ['APIC'] })
-        if (!id3Check || !id3Check.image) throw new Error('封面写入校验失败')
-      }
+      const front = (check.common.picture ?? []).find((picture) => picture.type === 'Cover (front)')
+      if (!front || front.data.length !== cover.buffer.length) throw new Error('封面写入校验失败')
     }
 
     await rename(temp, file)

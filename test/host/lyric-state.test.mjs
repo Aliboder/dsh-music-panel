@@ -20,7 +20,7 @@ import {
   payloadFromMatch,
   resolveLocalMatchTarget,
 } from '../../src/host/services/lyrics/local-match.js'
-import { fakeReq, fakeRes, tempWav } from '../helpers.mjs'
+import { fakeReq, fakeRes, mp3Buffer, tempWav } from '../helpers.mjs'
 import { readTags } from '../../src/host/services/media/tags.js'
 
 // ── the record store ───────────────────────────────────────────────────────
@@ -355,7 +355,7 @@ assert.equal(answer.body.matched.title, 'Picked')
 // A word-level pick can be embedded into an MP3 USLT tag; the tag keeps the
 // enhanced-LRC text verbatim so the local parser can rebuild word timing.
 const embedFile = join(matchDir, 'Word.mp3')
-await writeFile(embedFile, Buffer.alloc(0))
+await writeFile(embedFile, mp3Buffer())
 const enhanced = '[00:01.00]<00:01.000>晴<00:01.500>天<00:02.000>'
 answer = await call('POST', '/music/lyrics/match-apply', {
   path: embedFile,
