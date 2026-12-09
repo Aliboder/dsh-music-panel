@@ -73,6 +73,8 @@ export function apply(ctx, rawConfig) {
     accountStore,
     providerStore,
     omni,
+    // 登录过期（账号离开）这一层的结论也进诊断日志：用户报「账号明明还在」时能查到。
+    log: diag.child('Music:Account'),
   })
   // Folia's media cache: written after a full play, with its own layout and one-time migration.
   const mediaCache = createMediaCache({ dir: join(settings.dir, 'cache') })

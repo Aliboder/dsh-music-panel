@@ -153,6 +153,15 @@ export function providerDescribeFailure(provider, operation, error) {
   return null
 }
 
+/**
+ * 平台说「没人登录」之后清掉它自己那份凭据（Folia 的 auth@1.signInRanOut）。
+ * 只有移植源有这一步；其余老适配器什么都不做，返回 false 让调用方知道没这一步。
+ */
+export async function signInRanOut(provider) {
+  if (isKugou(provider)) return kugouFacade('signInRanOut', arguments)
+  return false
+}
+
 export async function providerProfile(provider, cookie = '', session = {}) {
   if (isKugou(provider)) return kugouFacade('providerProfile', arguments)
   if (provider === 'navidrome') {

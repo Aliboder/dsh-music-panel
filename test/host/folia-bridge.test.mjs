@@ -233,3 +233,32 @@ console.log('folia-bridge.test ok')
     assert.equal(caught.code, 'auth-required', what + ' 的 code 是 auth-required')
   }
 }
+
+// ── 登录失效：auth@1 声明了 signInRanOut 才挂，没有就不挂（波点） ──────────────
+{
+  let called = 0
+  const owned = createFoliaSource({
+    definition: {
+      capabilities: {
+        'auth@1': {
+          async getLoginStatus() { return null },
+          async signInRanOut() { called += 1 },
+        },
+      },
+    },
+    sourceId: 'netease',
+    texts,
+    qualityLevels: ['standard'],
+  })
+  assert.equal(typeof owned.signInRanOut, 'function')
+  await owned.signInRanOut()
+  assert.equal(called, 1, '交给上游自己那份清理')
+
+  const plain = createFoliaSource({
+    definition: { capabilities: { 'auth@1': { async getLoginStatus() { return null } } } },
+    sourceId: 'bodian',
+    texts,
+    qualityLevels: ['standard'],
+  })
+  assert.equal(plain.signInRanOut, undefined, '没有这一步的平台就不挂')
+}

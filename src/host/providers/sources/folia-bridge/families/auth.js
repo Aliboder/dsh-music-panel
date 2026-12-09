@@ -92,5 +92,17 @@ export function applyAuthFamily(source, ctx) {
         try { await auth.logout(); state.forgetAccount(); return true } catch (error) { throw foliaError(error, sourceId) }
       }
     }
+    // 上游 auth@1.signInRanOut：平台说「没人登录」之后，把它那一次问过的那份凭据清掉
+    // （网易云只在 cookie 没被换过时才删，避免误删扫码刚写下的新值）。
+    // 不是每个平台都有——波点就没有；没有就不挂，调用方按可选处理，这一步不算失败。
+    if (hasMethod(auth, 'signInRanOut')) {
+      source.signInRanOut = async () => {
+        try {
+          await auth.signInRanOut()
+          state.forgetAccount()
+          return true
+        } catch (error) { throw foliaError(error, sourceId) }
+      }
+    }
     source.forgetTokens = () => true
 }

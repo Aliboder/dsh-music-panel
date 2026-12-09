@@ -146,6 +146,20 @@ export async function logout() {
   }
 }
 
+/**
+ * 登录失效：上游把 signInRanOut 定义成一次登出（清掉它自己存的会话与账号缓存）。
+ * 与用户主动登出的区别只在于没有「用户点了」这一层：只做凭据清理。
+ */
+export async function signInRanOut() {
+  try {
+    const fn = auth().signInRanOut
+    if (typeof fn === 'function') await fn()
+    return true
+  } catch (error) {
+    throw kugouError(error)
+  }
+}
+
 /** 忘记 token：上游的会话就是凭据，等同一次登出。 */
 export function forgetProviderTokens() {
   return true

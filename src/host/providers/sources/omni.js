@@ -283,6 +283,21 @@ export function createOmni(registry) {
     profile: route('profile'),
     loginStart: route('loginStart'),
     loginStatus: route('loginStatus'),
+
+    /**
+     * 平台说「没人登录」之后清掉它自己那份凭据（Folia 的 auth@1.signInRanOut）。
+     * 不是每个源都有：没有就安静地什么都不做，不走 dispatch（那不是一次失败调用）。
+     */
+    async signInRanOut(sourceId) {
+      const source = registry.get(sourceId)
+      if (source === null || typeof source.signInRanOut !== 'function') return false
+      try {
+        await source.signInRanOut()
+        return true
+      } catch {
+        return false
+      }
+    },
     cancelLogin: route('cancelLogin'),
     logout: route('logout'),
     forgetTokens: route('forgetTokens'),

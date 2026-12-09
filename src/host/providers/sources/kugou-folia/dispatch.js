@@ -64,6 +64,7 @@ const ROUTES = {
   createKugouDevice: [account, 'createKugouDevice'],
   forgetProviderTokens: [account, 'forgetProviderTokens'],
   logout: [account, 'logout'],
+  signInRanOut: [account, 'signInRanOut'],
 }
 
 /** 门面那一行调的东西：方法名 + 原样的 arguments。 */

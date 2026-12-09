@@ -242,6 +242,10 @@ export function createOnlineAdapter(spec) {
     async logout() {
       return true
     },
+    /** 平台说「没人登录」之后清掉它自己那份凭据（酷狗走门面；其余没有这一步）。 */
+    async signInRanOut() {
+      return providers.signInRanOut(providerKey)
+    },
     forgetTokens() {
       return providers.forgetProviderTokens(providerKey)
     },
