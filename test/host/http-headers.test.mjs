@@ -48,3 +48,14 @@ test('fail：不会在已发送的响应上抛 ERR_HTTP_HEADERS_SENT', () => {
   assert.doesNotThrow(() => fail(sent, 502, 'STREAM_FAILED', '上游失败'))
   assert.deepEqual(sent.calls, [])
 })
+
+test('流式路由：缓存命中必须回 true，否则会落到 404 兜底再写一次响应', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const file = new URL('../../src/host/http/routes/online/streaming.js', import.meta.url)
+  const lines = (await readFile(file, 'utf8')).split('\n').filter((line) => line.includes('if (await serveCachedAudio('))
+  assert.ok(lines.length >= 3, '应有三处缓存命中分支')
+  for (const line of lines) {
+    // 回 undefined 就是「没处理」：上层会继续走到 404，把已发出去的响应再写一次。
+    assert.match(line.trim(), /^if \(await serveCachedAudio\(.*\) return true$/)
+  }
+})

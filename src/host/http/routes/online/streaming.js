@@ -56,7 +56,9 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
       try {
         // 1) A copy written after a full play (Folia's rule) plays before the platform is
         // asked, as long as it was fetched at the quality the option now asks for.
-        if (await serveCachedAudio(req, res, provider, id, { quality })) return
+        // 命中缓存就已经答过这个请求：必须回 true（回 undefined 等于「没处理」，
+        // 上层会继续匹配到 404 兜底，再写一次响应）。
+        if (await serveCachedAudio(req, res, provider, id, { quality })) return true
 
         // 2) Miss: resolve the CDN URL and stream it through. Nothing is written here: a
         // song is cached only after /online/played says it was heard to its end.
@@ -91,7 +93,8 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         if (stream.url === '') {
           // No address: a copy of another quality is better than no song (Folia's
           // `playCopyOfAnyLevel`). Only then is the failure reported.
-          if (await serveCachedAudio(req, res, provider, id, { anyQuality: true })) return
+          // 命中缓存就已经答过这个请求：必须回 true，回 undefined 等于「没处理」。
+          if (await serveCachedAudio(req, res, provider, id, { anyQuality: true })) return true
           // NetEase answers 404 for region-locked / delisted tracks. Keep the
           // real reason visible instead of blaming the user's login state.
           const message =
@@ -132,7 +135,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         } catch (error) {
           // The platform gave an address but the request failed; a copy of another level
           // still beats silence, as in Folia's `loadOnlineSongAudioSource`.
-          if (await serveCachedAudio(req, res, provider, id, { anyQuality: true })) return
+          if (await serveCachedAudio(req, res, provider, id, { anyQuality: true })) return true
           throw error
         } finally {
           clearTimeout(timer)
