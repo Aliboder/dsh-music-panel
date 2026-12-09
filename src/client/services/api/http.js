@@ -1,7 +1,7 @@
 /**
  * 与 Host 通信的 HTTP 原语：URL 前缀、GET / POST / PATCH 的 JSON 信封。
  *
- * 从 services/api/api.js 拆出（批次 2）。这一层几乎不随业务变化，而 URL 构造与
+ * 这一层几乎不随业务变化，而 URL 构造与
  * 在线行形状会随平台变，所以三者分开演进。播放引擎按名字要 `API` / `getJson` /
  * `postJson`，名字保持不变（片段共享一个作用域，调用方无需改动）。
  */

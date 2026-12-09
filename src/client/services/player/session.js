@@ -1,7 +1,7 @@
 /**
  * 播放会话：把「听歌统计」与「位置持久化」两半装在一起，对外保留同一张脸。
  *
- * 批次 2 拆成 session/listening-stats.js（计数与上报）与 session/persist.js
+ * 会话层分两半：session/listening-stats.js（计数与上报）与 session/persist.js
  * （快照、保存、恢复），本文件只做装配：
  *  - 两半各需要对方一次（统计每 5 秒要落状态、恢复要重置计数），用延迟绑定的空壳解开；
  *  - 其余对外方法原样转发，core 的调用点一处都不用改。

@@ -64,7 +64,8 @@ cordis.patch.yml             DSH bundle patch：注册 music 服务与默认 con
 client.js                    Client 入口产物（src/client 片段拼接，启动执行）
 client.<name>.js             按需 chunk（src/client/chunks.json；DSH require.async 加载）
 src/host/                    Host：Node 侧，随包发布（见 package.json files）
-  http/                      /music/* 路由（routes/、routes.js）+ URL 安全检查
+  app/                       领域规则与视图（不依赖 http/）：歌词视图、在线歌词解析、按类别清空的数据地图
+  http/                      /music/* 路由（routes.js + routes/ 按域成叶）+ URL 安全检查
   providers/                 在线源适配：sources（注册表 + 网易云/QQ/酷狗/波点/汽水/本地）、login、vendor
     sources/folia-bridge/     四个平台共用的「Folia 定义 → 本插件源对象」映射
     sources/<平台>-folia/     移植源注册：kugou（委派表）、netease / qq / bodian / qishui（源对象）
@@ -77,7 +78,7 @@ src/client/                  Client：浏览器侧片段，按 manifest.json 顺
   app/                       插件注册（plugin.js）、宿主 UI 挂载（host-ui.js）、runtime
   panel-v3/                  面板外壳：p3-shell / p3-nav / p3-pages / p3-dialogs / p3-overlay
   components/                library / online / ui / common / visualizer
-  services/                  player（含 effects/）、lyrics、api、automix、beatFx、analysis
+  services/                  player（engine 纯机制 / host 浏览器集成 / rules 纯规则 / effects）、lyrics、api、automix、beatFx、analysis
   render/                    Folia 舞台：registry + stage，canvas / pixi / three 三档渲染
   audio/ styles/ stores/     音频引擎 bundle、主题与配色、状态
   i18n/ types/ utils/ vendor/

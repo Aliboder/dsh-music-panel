@@ -1,7 +1,7 @@
 /**
  * 歌曲族（Folia songs@1）：详情、可用性、替换、原页面、曲库引用。
  *
- * 从 folia-bridge/bridge.js 拆出（批次 4）。可用性判断保持同步（上游画行时就会问），
+ * 可用性判断保持同步（上游画行时就会问），
  * 其余按需异步；一条方法都没有时整族不会往 source 上挂任何东西。
  */
 import { hasMethod, foliaError } from '../errors.js'

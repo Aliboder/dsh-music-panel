@@ -1,7 +1,7 @@
 /**
  * i18n dict (en): 曲库页面。
  *
- * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+ * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
  */
 
 var MP_I18N_EN_LIBRARY = {

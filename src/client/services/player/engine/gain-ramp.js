@@ -1,7 +1,7 @@
 /**
  * 把线性增益写进一个 ReplayGain 节点（Folia 的 `rampGain`）。
  *
- * 从 player/core.js 提出（批次 3）。它只碰一个 AudioParam 和一个时间点，因此把 `now`
+ * 它只碰一个 AudioParam 和一个时间点，因此把 `now`
  * 也作为参数——这样它是纯的，可以用假的 AudioParam 直接测那些容易写错的规则：
  *
  * - 优先 `cancelAndHoldAtTime`（保住当前值），旧实现没有才退回 `cancelScheduledValues`；

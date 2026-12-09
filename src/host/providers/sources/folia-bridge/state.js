@@ -1,8 +1,8 @@
 /**
  * 桥的运行时状态：集合对象、账号 id、侧车回查与翻页兜底。
  *
- * 从 folia-bridge/bridge.js 提出（批次 4）。这三份可变状态原先和 400 行能力方法共享
- * 同一个闭包，谁都能顺手改；现在收进一个工厂，`accountId` 只能经 get/forget 读写。
+ * 这三份可变状态收在一个工厂里：`accountId` 只能经 get/forget 读写，
+ * 能力族拿到的是显式接口而不是共享闭包。
  *
  * 侧车回查（fullSongOf）依赖宿主侧的 song-registry：HTTP 路由只带得动 id，而取流/歌词/
  * 写歌单要整首歌的 data（QQ 的 songmid、波点的 freeSign、酷狗的 variant）。

@@ -48,7 +48,7 @@ test('the host hands out the clip start with the preview flag', () => {
   const online = read('src/host/http/routes/online.js') + '\n' + read('src/host/http/routes/online/search.js') + '\n' + read('src/host/http/routes/online/streaming.js')
   assert.match(online, /clipStartMs: stream !== null && Number\(stream\.clipStartMs\) > 0 \? Math\.round\(stream\.clipStartMs\) : 0/)
   assert.match(online, /x-music-preview-start-ms/)
-  // 取流的预览片段处理在 folia-bridge/families/playback.js（批次 4 从 bridge.js 拆出）。
+  // 取流的预览片段处理在 folia-bridge/families/playback.js。
 const bridge = read('src/host/providers/sources/folia-bridge/families/playback.js')
   assert.match(bridge, /answered\.clipStartMs > 0/)
   const kugou = read('src/host/providers/sources/kugou-folia/playback.js')

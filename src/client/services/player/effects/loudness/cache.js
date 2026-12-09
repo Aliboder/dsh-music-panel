@@ -1,7 +1,7 @@
 /**
  * 响度测量缓存：按「曲目 + 体积」落在 localStorage，1200 条上限。
  *
- * 从 effects/loudness.js 拆出（批次 2）：这里只关心命中与淘汰，不关心怎么测。
+ * 这里只关心命中与淘汰，不关心怎么测。
  */
 var LOUDNESS_CACHE_KEY = 'music.loudness.v1'
 var loudnessCache = readLoudnessCache()

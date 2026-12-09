@@ -1,7 +1,7 @@
 /**
  * 响度与峰值的数学：EBU R128 / ITU-R BS.1770-4 的门限积分，纯函数。
  *
- * 从 effects/loudness.js 拆出（批次 2）。这几个函数只吃 AudioBuffer 形状的对象，
+ * 这几个函数只吃 AudioBuffer 形状的对象，
  * 没有副作用，因此可以直接单测（test/client/loudness-math.test.mjs）。
  */
 var LOUDNESS_TARGET = -14

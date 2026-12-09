@@ -1,7 +1,7 @@
 /**
  * 登录与账号：profile / vip / vipInfo、扫码登录状态机、退出与忘记凭据。
  *
- * 从 folia-bridge/bridge.js 拆出（批次 4）。登录判据全在 auth@1 上；插件侧只提供
+ * 登录判据全在 auth@1 上；插件侧只提供
  * 状态机（start/check/cancel）与把自己记住的账号 id 清掉。
  */
 import { hasMethod, foliaError } from '../errors.js'

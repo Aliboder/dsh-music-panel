@@ -1,5 +1,5 @@
 /**
- * 汇总被拆分目录下的源码，供按源码断言的老测试使用。
+ * 汇总某个目录下的源码，供按源码断言的测试使用。
  */
 
 import { readFileSync, readdirSync } from 'node:fs'

@@ -1,7 +1,7 @@
 /**
  * 播放条与右下角手柄的自动隐藏（Folia `src/hooks/usePlayerChromeAutoHide.ts` 的移植）。
  *
- * 从 now-playing/index.js 提出（批次 5）。规则来自上游，逐条照搬：
+ * 规则来自上游，逐条照搬：
  * - 指针在窗口内移动：立刻显示，并在静止 `playerChromeAutoHideSeconds`（1–5 秒，默认 3）
  *   之后隐藏；mousemove 用 rAF 节流，避免每像素都 setState。
  * - 指针离开窗口（relatedTarget 为空，或移出四边）：按同一个静止时长排隐藏。

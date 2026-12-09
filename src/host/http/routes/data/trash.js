@@ -1,7 +1,7 @@
 /**
  * 回收站：移入、列表、恢复（文件进插件自己的 trash 目录，不直接删）。
  *
- * 从 routes/data.js 拆出（批次 4）：一个域一个叶，沿用既有约定——
+ * 一个域一个叶，沿用既有约定——
  * handleXxxRoutes(ctx, req, res, route)，命中返回 true，用 ok/err 包装响应。
  */
 import { stat } from 'node:fs/promises'

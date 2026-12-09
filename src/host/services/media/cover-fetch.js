@@ -1,9 +1,8 @@
 /**
  * 封面抓取：把远端图片下载成写标签要的 { buffer, mime }。
  *
- * 从 tags.js 提出：写标签与网络抓取是两件事——前者是纯文件操作、后者要
- * 做 SSRF 判断与超时控制。分开之后 tags.js 不再 import http 层，批次日把
- * url-safety 上移成共享模块时也只需改这里一处。
+ * 写标签与网络抓取是两件事：前者是纯文件操作，后者要做 SSRF 判断与超时控制。
+ * tags.js 因此不 import http 层，封面的地址检查只在这里发生。
  */
 import { assertPublicHttpUrl } from '../../http/url-safety.js'
 
@@ -17,7 +16,7 @@ export function invalidCover(message) {
 
 /**
  * 字面上的内网地址。真正的 SSRF 判断在 assertPublicHttpUrl（会查解析结果），
- * 这里只是给「localhost / 私有网段」一个立刻可读的错误文案；两处将在批次 4 合并。
+ * 这里只是给「localhost / 私有网段」一个立刻可读的错误文案。
  */
 function isPrivateHost(hostname) {
   const host = hostname.toLowerCase()

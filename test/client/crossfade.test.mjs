@@ -164,7 +164,7 @@ assert.match(player, /analyzeTransitionBuffer/, 'the engine measures the envelop
 assert.match(player, /crossfadePlan\(/, 'the overlap comes from the measurement, not a fixed number')
 assert.match(player, /planBlendShape\(/, 'the crossover comes from Folia signal analysis')
 assert.match(player, /crossover: prepared\.crossover/, 'the planned crossover reaches the transport')
-// 响度模块在批次 2 拆成 cache / math / profile-worker / analyze，常数在 math.js。
+// 响度模块分为 cache / math / profile-worker / analyze，常数在 math.js。
 const loudness = readFileSync(join(root, 'src/client/services/player/effects/loudness/math.js'), 'utf8')
 assert.match(loudness, /LOUDNESS_TARGET = -14/, 'crossfade uses the same balance target as normal play')
 

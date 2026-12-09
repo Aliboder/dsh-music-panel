@@ -1,9 +1,8 @@
 /**
  * 队列面板：播放卡、播放页、输入框旁的队列弹层都渲染同一个组件。
  *
- * 从 panel-v3/shell/queue.js 搬出（批次 5）。它原先住在面板外壳里，于是 components/
- * 下的播放卡与播放页反过来依赖 panel-v3——方向倒了：外壳应该依赖组件，不是反过来。
- * 搬完之后 P3_ 前缀也一起去掉，名字按用途叫 QueuePanel / QueueWave / QueueSeek。
+ * 它住在 components 侧而不是面板外壳：外壳与页签都依赖它，方向是外壳 → 组件。
+ * 名字按用途叫 QueuePanel / QueueWave / QueueSeek。
  *
  * 拖拽重排、二次确认清空、点外部关闭、打开时把当前行滚进视野，都在这里。
  */

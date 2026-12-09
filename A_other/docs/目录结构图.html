@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>dsh-music-panel · 目录结构方案</title>
+<title>dsh-music-panel · 目录结构</title>
 <style>
   :root {
     --bg: #0d1117;
@@ -145,18 +145,17 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow"><span class="dot"></span> dsh-music-panel · architecture refactor</div>
-    <h1>只搬代码，<span>不改功能和界面</span></h1>
+    <div class="eyebrow"><span class="dot"></span> dsh-music-panel · architecture</div>
+    <h1>目录结构<span>Host / Client / 共享类型 / Folia 镜像</span></h1>
     <p class="lede">
-      目标不是重写插件，而是把现有 Host / Client / 共享代码按职责搬进更清晰的目录。
-      对用户完全无感，收益是分类清晰、边界明确、以后开发维护更容易。
+      Host 承担重活与全部外部访问，Client 只消费 /music/* 接口；共享类型在 src/shared，
+      Folia 镜像与上游 1:1。分层按职责而不是按技术，边界由依赖方向定义。
     </p>
     <div class="badges">
-      <span class="badge">基线 <b>pre-arch-rewrite-20261116</b></span>
-      <span class="badge">Host <b>70 files</b></span>
-      <span class="badge">Client <b>35 fragments</b></span>
-      <span class="badge">Tests <b>108</b></span>
-      <span class="badge">行为 <b>零改动</b></span>
+      <span class="badge">Host <b>388 files</b></span>
+      <span class="badge">Client <b>295 fragments</b></span>
+      <span class="badge">Tests <b>159 steps</b></span>
+      <span class="badge">Checks <b>15 steps</b></span>
     </div>
   </header>
 
@@ -165,28 +164,35 @@
     <section class="card host">
       <div class="card__head">
         <div class="card__title"><span class="swatch"></span>src/host</div>
-        <div class="card__note">Node · 从 lib/** 搬入</div>
+        <div class="card__note">Node · 随插件发布</div>
       </div>
       <div class="card__body">
         <ul class="tree">
           <li>
             <div class="row"><span class="name dir">host/</span><span class="tag">Host</span></div>
             <ul>
-              <li><div class="row"><span class="name dir">app/</span><span class="desc">入口 / 装配</span></div>
+              <li><div class="row"><span class="name dir">app/</span><span class="desc">领域规则与视图（不依赖 http/）</span></div>
                 <ul>
-                  <li><div class="row"><span class="name file">index.js</span><span class="desc">根 index.js 薄转发</span></div></li>
+                  <li><div class="row"><span class="name file">lyrics-view.js</span><span class="desc">歌词视图规则（导出名 / 参数解析）</span></div></li>
+<li><div class="row"><span class="name file">online-lyric-resolver.js</span><span class="desc">在线歌词的解析顺序</span></div></li>
+<li><div class="row"><span class="name file">data-clear.js</span><span class="desc">按类别清空的数据地图</span></div></li>
                 </ul>
               </li>
               <li><div class="row"><span class="name dir">http/</span><span class="desc">路由 / 静态资源</span></div>
                 <ul>
-                  <li><div class="row"><span class="name file">routes.js</span><span class="desc">原 lib/routes.js</span></div></li>
-                  <li><div class="row"><span class="name dir">routes/</span><span class="desc">原 lib/routes/**</span></div></li>
+                  <li><div class="row"><span class="name file">routes.js</span><span class="desc">路由表与守卫</span></div></li>
+                  <li><div class="row"><span class="name dir">routes/</span><span class="desc">按域成叶</span></div>
+<ul>
+<li><div class="row"><span class="name dir">data/</span><span class="desc">收藏 · 回收站 · 插件数据 · 文件与标签 · 歌词</span></div></li>
+<li><div class="row"><span class="name dir">online/</span><span class="desc">搜索 · 取流 · 歌词 · 登录 · 服务状态 · 上报闸 · 地址缓存</span></div></li>
+</ul></li>
                 </ul>
               </li>
               <li><div class="row"><span class="name dir">providers/</span><span class="desc">在线平台 / 登录 / sources</span></div>
                 <ul>
                   <li><div class="row"><span class="name file">netease · qq · kugou · navidrome</span></div></li>
                   <li><div class="row"><span class="name file">login/ · sources/ · provider-store</span></div></li>
+<li><div class="row"><span class="name file">sources/folia-bridge/</span><span class="desc">能力表 · 桥状态 · 六个能力族</span></div></li>
                 </ul>
               </li>
               <li><div class="row"><span class="name dir">services/</span><span class="desc">扫描 / 标签 / 歌词 / 播放 / 统计</span></div>
@@ -199,7 +205,7 @@
                   <li><div class="row"><span class="name file">settings · favorites · playlists · json-store</span></div></li>
                 </ul>
               </li>
-              <li><div class="row"><span class="name dir">assets/</span><span class="desc">原 lib/assets/**</span></div></li>
+              <li><div class="row"><span class="name dir">assets/</span><span class="desc">词典与歌词样式缩略图</span></div></li>
             </ul>
           </li>
         </ul>
@@ -217,7 +223,7 @@
           <ul class="tree">
             <li><div class="row"><span class="name dir">shared/</span></div>
               <ul>
-                <li><div class="row"><span class="name file">types.ts</span><span class="desc">原 src/types.ts</span></div></li>
+                <li><div class="row"><span class="name file">types.ts</span><span class="desc">Host / Client 共享类型</span></div></li>
                 <li><div class="row"><span class="name file">contracts/</span><span class="desc">真正跨端的类型，先只搬不改</span></div></li>
               </ul>
             </li>
@@ -229,14 +235,14 @@
         <div class="card__head"><div class="card__title"><span class="swatch" style="background:var(--build)"></span>构建入口</div><div class="card__note">入口保持不变</div></div>
         <div class="card__body flow">
           <div class="flow__label">DSH package entry</div>
-          <div class="flow__item"><b>index.js</b><small>根入口保留，内部 import src/host/app</small></div>
+          <div class="flow__item"><b>index.js</b><small>Host 入口：Cordis 插件装配与接线</small></div>
           <div class="arrow">↓</div>
-          <div class="flow__item"><b>src/client/manifest.json</b><small>片段顺序的唯一事实源；替代 00- / 20- / 50- 前缀排序</small></div>
+          <div class="flow__item"><b>src/client/manifest.json</b><small>片段顺序的唯一事实源，构建脚本按此拼接</small></div>
           <div class="arrow">↓</div>
-          <div class="flow__item"><b>client.js</b><small>拼接产物；内容与行为不变</small></div>
+          <div class="flow__item"><b>client.js</b><small>拼接产物，提交进仓（不手改）</small></div>
           <div class="pill-row">
             <span class="pill">build-client --check</span>
-            <span class="pill">SHA-256 基线</span>
+            <span class="pill">freevars 检查</span>
             <span class="pill">不手改产物</span>
           </div>
         </div>
@@ -258,7 +264,7 @@
     <section class="card client">
       <div class="card__head">
         <div class="card__title"><span class="swatch"></span>src/client</div>
-        <div class="card__note">Browser · 由 src/** 片段搬入</div>
+        <div class="card__note">Browser · 按 manifest 拼成 client.js</div>
       </div>
       <div class="card__body">
         <ul class="tree">
@@ -272,12 +278,15 @@
                   <li><div class="row"><span class="name file">common/ · library/ · online/ · ui/</span></div></li>
                 </ul>
               </li>
-              <li><div class="row"><span class="name dir">services/</span><span class="desc">api / player / effects / lyrics</span></div></li>
+              <li><div class="row"><span class="name dir">services/</span><span class="desc">api / player（engine · host · rules）· lyrics</span></div></li>
               <li><div class="row"><span class="name dir">stores/</span><span class="desc">全局状态片段</span></div></li>
               <li><div class="row"><span class="name dir">utils/ · types/</span></div></li>
               <li><div class="row"><span class="name dir">i18n/</span><span class="desc">i18n · strings</span></div></li>
               <li><div class="row"><span class="name dir">styles/</span><span class="desc">base / theme / look / wave-color</span></div></li>
-              <li><div class="row"><span class="name dir">render/</span><span class="desc">原 src/render/**（不含 Folia；Folia 已迁至 src/folia）</span></div></li>
+              <li><div class="row"><span class="name dir">render/</span><span class="desc">舞台注册与三档渲染</span></div>
+<ul>
+<li><div class="row"><span class="name dir">folia/</span><span class="desc">Folia 舞台的样式与几何</span></div></li>
+</ul></li>
               <li><div class="row"><span class="name dir">vendor/</span><span class="desc">React 18 shims / framer / three / pixi</span></div></li>
             </ul>
           </li>
@@ -288,56 +297,56 @@
 
   <div class="bottom">
     <section class="card mini">
-      <h3>关键搬家映射</h3>
+      <h3>各层职责</h3>
       <table class="mapping">
-        <tr><td>lib/routes.js</td><td class="arrow-cell">→</td><td>src/host/http/routes.js</td></tr>
-        <tr><td>lib/providers/** · lib/sources/**</td><td class="arrow-cell">→</td><td>src/host/providers/**</td></tr>
-        <tr><td>lib/services/** · lib/core/**</td><td class="arrow-cell">→</td><td>src/host/services/**</td></tr>
-        <tr><td>src/50-player.js + effects</td><td class="arrow-cell">→</td><td>src/client/services/player/**</td></tr>
-        <tr><td>src/60-library.js + list/filter</td><td class="arrow-cell">→</td><td>src/client/components/library/**</td></tr>
-        <tr><td>src/70-online.js + logos</td><td class="arrow-cell">→</td><td>src/client/components/online/**</td></tr>
-        <tr><td>src/ui/**</td><td class="arrow-cell">→</td><td>src/client/components/**</td></tr>
-        <tr><td>src/types.ts</td><td class="arrow-cell">→</td><td>src/shared/types.ts</td></tr>
+        <tr><td>src/host/http</td><td class="arrow-cell">·</td><td>HTTP 表面：路由表、按域的路由叶、URL 安全检查</td></tr>
+        <tr><td>src/host/app</td><td class="arrow-cell">·</td><td>领域规则：歌词视图、在线歌词解析顺序、按类别清空的数据地图</td></tr>
+        <tr><td>src/host/providers</td><td class="arrow-cell">·</td><td>在线源与登录：注册表、Folia 桥（能力表 / 状态 / 六个能力族）、平台移植</td></tr>
+        <tr><td>src/host/services</td><td class="arrow-cell">·</td><td>扫描、标签、缓存、回收站、歌词、播放统计</td></tr>
+        <tr><td>src/client/services/player</td><td class="arrow-cell">·</td><td>播放内核：engine（纯机制）/ host（浏览器集成）/ rules（纯规则）/ effects</td></tr>
+        <tr><td>src/client/components</td><td class="arrow-cell">·</td><td>界面组件：播放页、播放卡、设置页、在线库、视觉器</td></tr>
+        <tr><td>src/client/panel-v3</td><td class="arrow-cell">·</td><td>面板外壳：model（数据与动作）/ ui（视图原语）/ pages / shell</td></tr>
+        <tr><td>src/shared/types.ts</td><td class="arrow-cell">·</td><td>Host / Client 共享类型</td></tr>
       </table>
     </section>
 
     <section class="card mini">
-      <h3>验收标准</h3>
-      <p>每一步只允许路径/import/manifest 变化，逻辑零改动。</p>
+      <h3>依赖方向</h3>
+      <p>越往下越不知道上层；反向依赖一律不允许。</p>
       <ul class="tree" style="margin-top:8px">
-        <li><div class="row"><span class="ok">✓</span><span class="name">108 tests 全绿</span></div></li>
-        <li><div class="row"><span class="ok">✓</span><span class="name">client.js 归一化 SHA-256 不变</span></div></li>
-        <li><div class="row"><span class="ok">✓</span><span class="name">Folia bundle 哈希不变</span></div></li>
-        <li><div class="row"><span class="ok">✓</span><span class="name">浅 / 深色截图一致</span></div></li>
-        <li><div class="row"><span class="ok">✓</span><span class="name">pack / 安装冒烟通过</span></div></li>
+        <li><div class="row"><span class="ok">✓</span><span class="name">host/app 只依赖 services/ 与 stores/，不 import http/</span></div></li>
+        <li><div class="row"><span class="ok">✓</span><span class="name">路由叶只做参数校验与响应，规则在 app/</span></div></li>
+        <li><div class="row"><span class="ok">✓</span><span class="name">components 不依赖 panel-v3；外壳依赖组件</span></div></li>
+        <li><div class="row"><span class="ok">✓</span><span class="name">player/engine 与 rules 不碰 DOM；集成在 host/</span></div></li>
+        <li><div class="row"><span class="ok">✓</span><span class="name">client 不直连外部平台，凭据与缓存在 Host</span></div></li>
       </ul>
     </section>
   </div>
 
   <div class="rule">
     <div>
-      <h3>不做的事</h3>
+      <h3>边界</h3>
       <ul>
-        <li>不重写 Client / Host，不新增/删除功能</li>
-        <li>不换 UI、交互、样式、文案</li>
-        <li>不把 JS 重写成 TS</li>
-        <li>不做数据迁移/兼容</li>
+        <li>folia/ 镜像与上游 1:1；行为差异放 src/folia-adapters/</li>
+        <li>client 不直连外部平台；凭据、缓存落在 Host 数据目录</li>
+        <li>Host / Client 共享的类型只在 src/shared/types.ts</li>
+        <li>构建产物（client.js 与各 bundle）跟源码一起提交</li>
       </ul>
     </div>
     <div>
-      <h3>搬迁原则</h3>
+      <h3>改动约定</h3>
       <ul>
-        <li>一次只搬一个领域组，一个 commit</li>
-        <li>只改路径 / import / manifest / 测试引用</li>
-        <li>遇到循环依赖先记录，不在搬家 commit 里重构</li>
-        <li>每步可单独回退</li>
+        <li>新片段必须登记 manifest；顺序即加载顺序</li>
+        <li>搬文件只改路径 / import / manifest / 测试引用</li>
+        <li>测试助手里的文件名清单要同步</li>
+        <li>先跑 npm test + npm run check，再装机验证</li>
       </ul>
     </div>
   </div>
 
   <footer>
-    <span>dsh-music-panel · 目录结构优化方案</span>
-    <span>目录结构重构 · 对用户完全无感</span>
+    <span>dsh-music-panel · 目录结构</span>
+    <span>Host / Client / 共享类型 / Folia 镜像 四块</span>
   </footer>
 </div>
 </body>

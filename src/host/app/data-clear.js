@@ -2,9 +2,9 @@
  * 「清空插件数据」的唯一真源：类别 → 要清的文件（services/media/plugin-data）与要失效的
  * 内存 store。
  *
- * 为什么要有这一层：AGENTS.md 要求「新增任何持久化时同步扩充清空范围」，但这条约束原先
- * 落在三处互不引用地方——plugin-data 的类别表、routes/data.js 的失效映射、index.js 的全量
- * 重置。加一个 store 时漏改哪一处都不会报错。
+ * 为什么要有这一层：AGENTS.md 要求「新增任何持久化时同步扩充清空范围」。这条约束一旦
+ * 分散在三处互不引用的地方（plugin-data 的类别表、路由的失效映射、index.js 的全量重置），
+ * 加一个 store 时漏改哪一处都不会报错。
  *
  * 这里把「哪个类别对应哪个 store」显式列全（没有 store 的写 null），COVERAGE 常量与测试
  * 一起盯着：plugin-data 新增了类别而这里没登记，测试就会红。

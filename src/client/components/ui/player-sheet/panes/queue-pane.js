@@ -1,7 +1,7 @@
 /**
  * 播放卡「队列」页签：Folia 的行样式 + 虚拟列表，点行跳播、可定位当前。
  *
- * 从 player-sheet/panes.js 提出（批次 5）。行组件与虚拟列表来自 player-sheet/
+ * 行组件与虚拟列表来自 player-sheet/
  * queue-list.js（QueueWave / QueueScrollHint / QueueVirtualList 三个共享原语）。
  */
 

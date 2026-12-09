@@ -1,7 +1,7 @@
 /**
  * 画像分析 worker 的生命周期：懒建、代际 id、在飞请求表、超时与降级。
  *
- * 从 effects/loudness.js 拆出（批次 2）：这是「怎么把分析放到别的线程」的部分，
+ * 这是「怎么把分析放到别的线程」的部分，
  * 和响度算术分开演进——worker 在哪跑属于宿主能力，算术属于领域。
  */
 var profileAnalysisCache = null

@@ -1,7 +1,7 @@
 /**
  * 歌词来源与多源匹配窗口（候选、检索、预览）。
  *
- * 从 routes/data.js 拆出（批次 4）：一个域一个叶，沿用既有约定——
+ * 一个域一个叶，沿用既有约定——
  * handleXxxRoutes(ctx, req, res, route)，命中返回 true，用 ok/err 包装响应。
  */
 import { fail, sendJson } from '../../http.js'

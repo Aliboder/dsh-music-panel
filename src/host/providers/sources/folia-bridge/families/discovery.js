@@ -1,7 +1,7 @@
 /**
  * 推荐 / 云盘 / 排行与探索页（Folia 的 recommendations@1、catalog@1、explore@1）。
  *
- * 从 folia-bridge/bridge.js 拆出（批次 4）。两块都属「发现」：一个按平台的推荐位取，
+ * 两块都属「发现」：一个按平台的推荐位取，
  * 一个按上游游标分栏读；游标语义由上游自己的读取状态解释，这里只转发。
  */
 import { hasMethod, foliaError } from '../errors.js'

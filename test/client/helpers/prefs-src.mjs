@@ -2,7 +2,7 @@
  * 测试读取偏好源码。
  *
  * stores/prefs.js 已拆为 prefs/{defaults,migrations,tuning-normalize,io,store}.js；
- * 迁移与样式归一化在批次 2 又各自独立成文件，拼接顺序要跟 manifest 一致。
+ * 迁移与样式归一化各自成文件，拼接顺序要跟 manifest 一致。
  */
 
 import { readFileSync } from 'node:fs'

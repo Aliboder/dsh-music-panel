@@ -1,7 +1,7 @@
 /**
  * theme: 曲库工作区：列表、行、网格与统计。
  *
- * 从 theme.js 拆出；顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
+ * 主题分片：顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
  */
 
 var MP_THEME_CSS_LIBRARY = [

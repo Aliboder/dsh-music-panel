@@ -1,8 +1,7 @@
 /**
  * 播放器内核（createPlayer）：唯一持有播放状态的地方。
  *
- * 从 client.js 的 0.11.1 基线（3931c14）原样搬来，依赖 10-base / 20-api / 30-prefs 里的
- * 助手保持原名。文件从上到下三段：
+ * 依赖 10-base / 20-api / 30-prefs 里的助手（保持原名）。文件从上到下三段：
  *
  *   1. 状态与元件：prefs、两个 deck（audio / audioB）、foliaGraph 与 foliaTransport、
  *      媒体会话、队列与播放状态容器。
@@ -10,7 +9,7 @@
  *      队列运算、播放条自动隐藏。
  *   3. facade：函数末尾返回的 player 对象，面板与其它片段只通过它说话。
  *
- * 已经被抽成独立文件、这里只调用的（批次 2/3 的成果）：
+ * 独立成文件、这里只调用的：
  *   engine/playback-state      播放状态容器（merge / patch）
  *   engine/queue-ops           队列纯运算
  *   engine/output              输出音量与 duck
@@ -32,11 +31,12 @@
  *   session/{listening-stats,persist}  听歌统计与播放位置持久化
  *   effects/*                  均衡曲线、响度、交叉淡入策略、音量平衡
  *
- * 刻意留在这里的三块（理由见《代码结构整改方案（第二轮）》§5）：
+ * 留在这个闭包里的三块，以及为什么：
  *   - deck 事件桥与 attachAudio 的接线：19 个闭包引用，抽出去只多一层间接；
  *   - MSE 会话：15 个闭包 + 与 core 的双向状态（session.seek / pendingAutoplay）；
  *   - 加载生命周期：token、自动播放意图、回退链互相改写，拆开会让时序更难读。
- *   能纯化的规则已经从这三块里挑走了（track-blob、mse-format、online-source-plan）。
+ *   这三块里能独立成纯函数的规则都已经在 engine/ 下（track-blob、mse-format、
+ *   online-source-plan），闭包里只留对时序的编排。
  */
 
 
@@ -1812,7 +1812,7 @@ var mseFallbackToken = -1
   }
 
   /** Fetch one track the same way `load()` does, without touching the decks. */
-  // 取字节 / 解码 / 量包络在 engine/track-blob.js（批次 3）。
+  // 取字节 / 解码 / 量包络在 engine/track-blob.js。
   var trackBlob = createTrackBlobReader({
     onlineUrlFor: onlineUrlFor,
     streamUrl: streamUrl,

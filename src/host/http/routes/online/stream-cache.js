@@ -5,8 +5,7 @@
  * 「换了地址的资源」，可能就不认 Range 了。Folia 的元素始终对着同一个稳定 CDN 地址，
  * 这里也是同样的做法。
  *
- * 从 routes/online.js 提出（批次 4）：原先是一个裸 Map + 常量 + 键函数，散在 hub 与
- * streaming 两处共用；现在读写都走方法，过期判断只有一处。
+ * 读写走方法而不是裸 Map：过期与「空地址不缓存」的判断只有一处。
  */
 
 /** @param {{ttlMs?: number, now?: () => number}} [options] */

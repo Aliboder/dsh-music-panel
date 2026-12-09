@@ -1,7 +1,7 @@
 /**
  * Ducking 注册表：别的插件经 /music/audio-focus/duck 让播放器自动压低音量。
  *
- * 从 services/audio-focus.js 拆出（批次 2）。这不是 Folia 的功能，是本插件为了
+ * 这不是 Folia 的功能，是本插件为了
  * 让 TTS / 语音插件在不拥有播放器的情况下也能降音量而加的。每个 reason 带 TTL，
  * 调用方崩了也不会把播放器永久压住。
  */

@@ -21,7 +21,7 @@ const clientDir = join(root, 'src/client')
 const settingsSource = settingsSrc()
 const prefsSource = prefsSrc()
 const routeDir = join(root, 'src/host/http/routes')
-// data 路由在批次 4 拆成 routes/data/*.js，清空映射迁到 app/data-clear.js。
+// data 路由在 routes/data/*.js，清空映射在 app/data-clear.js。
 const dataDir = join(routeDir, 'data')
 const routesSource = ['src/host/http/routes.js']
   .concat(readdirSync(routeDir).filter((file) => file.endsWith('.js')).map((file) => 'src/host/http/routes/' + file))
@@ -33,7 +33,7 @@ const configSource = readFileSync(join(root, 'src/host/stores/config.js'), 'utf8
 const stringsSource = i18nText()
 
 function cacheTabSource() {
-  // 「存储与缓存」页签在批次 5 搬到 settings/cache-tab.js。
+  // 「存储与缓存」页签在 settings/cache-tab.js。
   const cacheFile = readFileSync(join(root, 'src/client/components/ui/settings/cache-tab.js'), 'utf8')
   const start = cacheFile.indexOf('function cacheTab()')
   const end = settingsSource.indexOf('function aboutTab(')

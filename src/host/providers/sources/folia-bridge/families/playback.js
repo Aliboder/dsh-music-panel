@@ -1,7 +1,7 @@
 /**
  * 播放与歌词：取流、歌词、副歌区间、歌手别名。
  *
- * 从 folia-bridge/bridge.js 拆出（批次 4）。取流要整首歌的侧车（fullSongOf 按 id 找回），
+ * 取流要整首歌的侧车（fullSongOf 按 id 找回），
  * 歌词交回的是上游原始文本 + 格式，解析走移植的 Folia 宿主步骤。
  */
 import { hasMethod, foliaError } from '../errors.js'

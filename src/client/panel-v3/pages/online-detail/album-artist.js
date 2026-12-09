@@ -1,7 +1,7 @@
 /**
  * 在线专辑与歌手详情：专辑曲目、歌手热门与「全部歌曲」。
  *
- * 从 panel-v3/pages/online-detail.js 提出（批次 5）。歌手页带一个路由助手
+ * 歌手页带一个路由助手
  * （p3ArtistSongsRouteTarget），把「全部歌曲」的入口参数翻译成路由参数。
  */
 

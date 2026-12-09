@@ -1,7 +1,7 @@
 /**
  * 搜索与目录：搜索（单页/分页）、歌手、专辑。
  *
- * 从 folia-bridge/bridge.js 拆出（批次 4）。每族一个 apply(source, ctx)：只有声明过的
+ * 每族一个 apply(source, ctx)：只有声明过的
  * 能力才会往 source 上挂方法，没声明的入口根本不出现——这条约定和原实现完全一致。
  */
 import { hasMethod, foliaError } from '../errors.js'

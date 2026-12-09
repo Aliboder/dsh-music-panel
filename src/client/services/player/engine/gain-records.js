@@ -1,9 +1,8 @@
 /**
  * 每首歌的 ReplayGain 记录：按 path 存、有上限、后到的数据只补不覆盖。
  *
- * 从 player/core.js 提出（批次 2）。原来的 `gainRecords` 是个裸对象，读写散在
- * 三个函数里；集中成一个 store 之后，「补字段不覆盖已知值」和「淘汰最老的」
- * 这两条规则只有一处实现。
+ * 它是一个 store 而不是裸对象：「补字段不覆盖已知值」与「淘汰最老的」两条规则
+ * 只有一处实现。
  *
  * @param {{limit: number, onChange?: (path: string, record: object) => void}} options
  */

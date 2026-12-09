@@ -10,7 +10,7 @@ import { themeCss } from './helpers/theme-css.mjs'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
 
 const ROOT = join(import.meta.dirname, '..', '..')
-// 自动隐藏在 now-playing/chrome-autohide.js（批次 5 从 index.js 提出）。
+// 自动隐藏在 now-playing/chrome-autohide.js。
 const source = [
   'src/client/components/ui/now-playing/index.js',
   'src/client/components/ui/now-playing/chrome-autohide.js',

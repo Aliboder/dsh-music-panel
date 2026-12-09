@@ -1,7 +1,7 @@
 /**
  * 音频焦点：Folia 的 Windows 麦克风暂停 + 给 TTS/语音插件用的 ducking 接口。
  *
- * 从 routes.js 的内联路由拆出（批次 4）。三条路由的校验与错误码保持原样。
+ * 三条路由的校验与错误码相互独立；麦克风暂停与 ducking 是同一件事的两面。
  */
 import { fail, readJson, sendJson } from '../http.js'
 

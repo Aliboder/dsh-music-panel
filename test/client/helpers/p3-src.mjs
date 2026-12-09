@@ -15,14 +15,14 @@ function joinFiles(dir, names) {
 }
 
 export function p3CoreSrc() {
-  // 批次 6 把视图组件从 model 搬到 panel-v3/ui/（model 不该有 React）。
+  // model 层不含 React：视图原语在 panel-v3/ui/。
   const model = joinFiles('src/client/panel-v3/model', ['sources.js', 'tracks.js', 'descriptors.js', 'play-actions.js', 'index.js'])
   const ui = joinFiles('src/client/panel-v3/ui', ['menu.js', 'list.js', 'primitives.js'])
   return model + '\n' + ui
 }
 
 export function p3ShellSrc() {
-  // 队列面板组件在批次 5 搬到 components/ui/shared/queue-panel.js（曾经住在这里）。
+  // 队列面板组件在 components/ui/shared/queue-panel.js。
   const shell = joinFiles('src/client/panel-v3/shell', ['shared.js', 'top-bar.js', 'view-bar.js', 'content.js', 'player-bar.js', 'queue.js', 'shell.js'])
   const panel = readFileSync(join(ROOT, 'src/client/components/ui/shared/queue-panel.js'), 'utf8')
   return shell + '\n' + panel
@@ -33,7 +33,7 @@ export function p3NavSrc() {
 }
 
 export function p3PagesSrc() {
-  // online-detail 在批次 5 拆到 pages/online-detail/ 两个文件。
+  // online-detail 由 pages/online-detail/ 下的两个文件组成。
   const detail = joinFiles('src/client/panel-v3/pages/online-detail', ['playlist.js', 'album-artist.js'])
   const pages = joinFiles('src/client/panel-v3/pages', ['common.js', 'local.js', 'library.js', 'online-discover.js', 'online-daily.js', 'online-cloud.js', 'online-lists.js', 'online.js', 'search.js', 'index.js'])
   return pages + '\n' + detail

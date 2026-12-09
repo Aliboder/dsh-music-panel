@@ -1,7 +1,7 @@
 /**
  * Windows 麦克风占用监视（Folia voiceInputPause.cjs 的移植）。
  *
- * 从 services/audio-focus.js 拆出（批次 2）：这一半是与上游对齐的移植代码，
+ * 这一半是与上游对齐的移植代码，
  * 另一半 ducking 是本插件自有逻辑。分开放，改 ducking 时不会碰到移植面，
  * 将来与上游比对也只 diff 这一个文件。
  *

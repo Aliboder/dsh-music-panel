@@ -1,7 +1,7 @@
 /**
  * 歌单与喜欢：我的歌单/专辑、歌单曲目分页、红心读写、歌单增删、订阅。
  *
- * 从 folia-bridge/bridge.js 拆出（批次 4）。这一族读多写多，两件事混在一起正说明
+ * 这一族读多写多，两件事混在一起正说明
  * 它属于同一个能力域：每项仍由 declared 决定挂不挂，缺方法就不出现。
  */
 import { MusicError } from '../../../../services/core/errors.js'

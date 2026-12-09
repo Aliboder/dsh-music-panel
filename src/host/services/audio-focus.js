@@ -1,7 +1,7 @@
 /**
  * Audio focus for the music panel.
  *
- * 两半各自成文件（批次 2 拆开）：
+ * 两半各自成文件：
  *  - audio-focus/voice-input-monitor.js：Folia voiceInputPause.cjs 的移植——轮询
  *    Windows 麦克风 ConsentStore，别的进程在录时暂停播放；
  *  - audio-focus/ducking.js：本插件自有的 ducking 注册表，TTS/语音插件经 HTTP

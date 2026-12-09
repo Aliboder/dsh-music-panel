@@ -1,7 +1,7 @@
 /**
  * ReplayGain 的纯策略：模式归一化、来源分类、Host 端点、把响应读成四个数字。
  *
- * 从 player/core.js 提出（批次 2）。这些判断只依赖入参，不碰播放状态，
+ * 这些判断只依赖入参，不碰播放状态，
  * 因此可以单测；真正「写 deck 增益」的部分仍留在 core 的闭包里。
  */
 var PlayerGainPolicy = (function () {

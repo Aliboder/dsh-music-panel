@@ -2,8 +2,8 @@
  * 测试读取播放器内核源码。
  *
  * 按 manifest 顺序拼接 `src/client/services/player/**` 下的全部片段——而不是手写一份
- * 文件名清单。批次 2/3 把播放器拆进 session/、media/、engine/ 之后，手写清单就漏了
- * 文件，一串「源码里有这句话」的断言随之误报。
+ * 文件名清单：手写的清单会漏掉 session/、media/、engine/ 下的文件，一串「源码里有
+ * 这句话」的断言随之误报。
  */
 
 import { readFileSync } from 'node:fs'

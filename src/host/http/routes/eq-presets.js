@@ -1,7 +1,7 @@
 /**
  * AutoEQ 设备预设（只读库）：搜索 + 来源过滤 + 分页。
  *
- * 从 routes.js 的内联路由拆出（批次 4）。数据与打分在 services 侧，这里只做参数与响应。
+ * 数据与打分在 services 侧，这里只做参数与响应。
  */
 import { fail, sendJson } from '../http.js'
 

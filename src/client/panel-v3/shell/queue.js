@@ -1,7 +1,7 @@
 /**
  * 定位当前播放：滚动到正在响的那一行，并在加载中的在线歌单上重试。
  *
- * 队列面板组件本身在 components/ui/shared/queue-panel.js（批次 5 搬出）；这里只剩
+ * 队列面板组件本身在 components/ui/shared/queue-panel.js；这里只剩
  * 与导航/列表 DOM 相关的定位逻辑，属于面板外壳的职责。
  */
 function p3LocateRow(path, attempt, onDone) {

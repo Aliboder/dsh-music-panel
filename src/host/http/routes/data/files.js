@@ -1,7 +1,7 @@
 /**
  * 文件与标签：在系统文件管理器里定位、读标签、读 ReplayGain、写标签。
  *
- * 从 routes/data.js 拆出（批次 4）：一个域一个叶，沿用既有约定——
+ * 一个域一个叶，沿用既有约定——
  * handleXxxRoutes(ctx, req, res, route)，命中返回 true，用 ok/err 包装响应。
  */
 import { spawn } from 'node:child_process'

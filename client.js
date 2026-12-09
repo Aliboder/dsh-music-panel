@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.7"
-    var CLIENT_BUILD = "b6a8852dbbd6"
+    var CLIENT_BUILD = "23570fada789"
 
     // ── src/client/app/runtime.js
     /**
@@ -1556,7 +1556,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 关于与更新。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_ABOUT = {
@@ -1605,7 +1605,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 设置页数据与存储。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_DATA = {
@@ -1703,7 +1703,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 音频效果器。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_EQ = {
@@ -1773,7 +1773,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 组件测试页。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_GALLERY = {
@@ -1866,7 +1866,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 曲库页面。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_LIBRARY = {
@@ -2089,7 +2089,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 引导页、登录与账号。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_ONBOARDING = {
@@ -2205,7 +2205,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 在线音乐。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_ONLINE = {
@@ -2388,7 +2388,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 面板页面与歌词来源。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_PANEL = {
@@ -2584,7 +2584,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 设置页外观、主题与性能。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_SETTINGS_APPEARANCE = {
@@ -2669,7 +2669,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 设置页通用项。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_SETTINGS_GENERAL = {
@@ -3083,7 +3083,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 设置页歌词与翻译。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_SETTINGS_LYRIC = {
@@ -3176,7 +3176,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 设置页播放、音质与设备。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_SETTINGS_PLAYBACK = {
@@ -3291,7 +3291,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 播放器卡片。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_SHEET = {
@@ -3539,7 +3539,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (zh): 面板外壳与通用 UI。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_ZH_SHELL = {
@@ -3765,7 +3765,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 关于与更新。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_ABOUT = {
@@ -3814,7 +3814,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 设置页数据与存储。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_DATA = {
@@ -3912,7 +3912,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 音频效果器。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_EQ = {
@@ -3981,7 +3981,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 组件测试页。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_GALLERY = {
@@ -4074,7 +4074,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 曲库页面。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_LIBRARY = {
@@ -4297,7 +4297,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 引导页、登录与账号。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_ONBOARDING = {
@@ -4413,7 +4413,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 在线音乐。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_ONLINE = {
@@ -4594,7 +4594,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 面板页面与歌词来源。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_PANEL = {
@@ -4790,7 +4790,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 设置页外观、主题与性能。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_SETTINGS_APPEARANCE = {
@@ -4875,7 +4875,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 设置页通用项。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_SETTINGS_GENERAL = {
@@ -5289,7 +5289,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 设置页歌词与翻译。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_SETTINGS_LYRIC = {
@@ -5382,7 +5382,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 设置页播放、音质与设备。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_SETTINGS_PLAYBACK = {
@@ -5497,7 +5497,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 播放器卡片。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_SHEET = {
@@ -5745,7 +5745,7 @@ window.__ModuleLoader__.load({
     /**
      * i18n dict (en): 面板外壳与通用 UI。
      *
-     * 从 i18n.js / strings.js 拆出；key 顺序保持原文件顺序，重复 key 以字符串表（strings.js）为准。
+     * 词典分片：key 顺序与 strings.js 一致；重复 key 以字符串表（strings.js）为准。
      */
 
     var MP_I18N_EN_SHELL = {
@@ -7484,7 +7484,7 @@ window.__ModuleLoader__.load({
     /**
      * 歌词加载用到的 Host 端点：纯字符串构造，不碰缓存、不碰状态。
      *
-     * 从 lyrics/loader.js 提出（批次 2）。加载器本身是「缓存 + 并发去重 + 订阅 + 起播门」
+     * 加载器本身是「缓存 + 并发去重 + 订阅 + 起播门」
      * 一体的服务，硬拆会把三张共享表穿到四个工厂里；但 URL 构造是纯的、且是唯一容易
      * 拼错（少 & 、顺序错、忘记 encode）的部分，所以单独成模块并配单测。
      */
@@ -19181,7 +19181,7 @@ window.__ModuleLoader__.load({
     /**
      * 与 Host 通信的 HTTP 原语：URL 前缀、GET / POST / PATCH 的 JSON 信封。
      *
-     * 从 services/api/api.js 拆出（批次 2）。这一层几乎不随业务变化，而 URL 构造与
+     * 这一层几乎不随业务变化，而 URL 构造与
      * 在线行形状会随平台变，所以三者分开演进。播放引擎按名字要 `API` / `getJson` /
      * `postJson`，名字保持不变（片段共享一个作用域，调用方无需改动）。
      */
@@ -19275,7 +19275,7 @@ window.__ModuleLoader__.load({
     /**
      * Host 路由的 URL 构造：本地取流/封面、在线取流与流信息、Subsonic 封面、HiFi 运维。
      *
-     * 从 services/api/api.js 拆出（批次 2）。这里只拼字符串、发请求，不做形状映射；
+     * 这里只拼字符串、发请求，不做形状映射；
      * 平台字段怎么变都不该改到这个文件。
      */
 
@@ -19369,7 +19369,7 @@ window.__ModuleLoader__.load({
     /**
      * 在线行的形状映射：Host / 平台的原始行 ↔ 队列里的 track，以及封面地址解析。
      *
-     * 从 services/api/api.js 拆出（批次 2）。这里是随平台字段变动最频繁的一层：
+     * 这里是随平台字段变动最频繁的一层：
      * 加一个字段、换一个 provider 别名，都只该改这个文件。
      */
 
@@ -22358,7 +22358,7 @@ window.__ModuleLoader__.load({
     /**
      * 偏好的读取迁移：旧版本存下的键在新版本里怎么解释。
      *
-     * 从 stores/prefs/io.js 拆出（批次 2）。这些分支只在旧档上生效，改版本时会一直
+     * 这些分支只在旧档上生效，改版本时会一直
      * 长，但和「读、清洗、写回」的日常路径无关，分开之后 io 只留主干。
      *
      * @returns {boolean} 是否发生过丢弃/改写（用作「要不要把清洗后的值写回」的依据）
@@ -22453,7 +22453,7 @@ window.__ModuleLoader__.load({
     /**
      * Folia 各歌词样式的 tuning 归一化：把存下来的值清洗回该样式的合法范围。
      *
-     * 从 stores/prefs/io.js 拆出（批次 2）。15 组样式的范围/枚举各不相同，全部照上游
+     * 15 组样式的范围/枚举各不相同，全部照上游
      * resolve() 的默认值来，属于「随上游变」的数据型代码；和读写偏好不是一条演进轴。
      *
      * @param {Record<string, unknown>} merged 已经合并过默认值的偏好对象（原地改写）
@@ -24018,7 +24018,7 @@ window.__ModuleLoader__.load({
     /**
      * 响度测量缓存：按「曲目 + 体积」落在 localStorage，1200 条上限。
      *
-     * 从 effects/loudness.js 拆出（批次 2）：这里只关心命中与淘汰，不关心怎么测。
+     * 这里只关心命中与淘汰，不关心怎么测。
      */
     var LOUDNESS_CACHE_KEY = 'music.loudness.v1'
     var loudnessCache = readLoudnessCache()
@@ -24079,7 +24079,7 @@ window.__ModuleLoader__.load({
     /**
      * 响度与峰值的数学：EBU R128 / ITU-R BS.1770-4 的门限积分，纯函数。
      *
-     * 从 effects/loudness.js 拆出（批次 2）。这几个函数只吃 AudioBuffer 形状的对象，
+     * 这几个函数只吃 AudioBuffer 形状的对象，
      * 没有副作用，因此可以直接单测（test/client/loudness-math.test.mjs）。
      */
     var LOUDNESS_TARGET = -14
@@ -24238,7 +24238,7 @@ window.__ModuleLoader__.load({
     /**
      * 画像分析 worker 的生命周期：懒建、代际 id、在飞请求表、超时与降级。
      *
-     * 从 effects/loudness.js 拆出（批次 2）：这是「怎么把分析放到别的线程」的部分，
+     * 这是「怎么把分析放到别的线程」的部分，
      * 和响度算术分开演进——worker 在哪跑属于宿主能力，算术属于领域。
      */
     var profileAnalysisCache = null
@@ -24341,7 +24341,7 @@ window.__ModuleLoader__.load({
     /**
      * 响度分析的编排：解码 blob → 做算术 → 落缓存；库服务器只拿到前缀时走 partial。
      *
-     * 从 effects/loudness.js 拆出（批次 2）。缓存、算术、worker 各自成文件，这里只串流程。
+     * 缓存、算术、worker 各自成文件，这里只串流程。
      */
     var loudnessDecoder = null
     function loudnessContext() {
@@ -29445,7 +29445,7 @@ window.__ModuleLoader__.load({
     /**
      * Media Session 的封面流水线：按封面源抓取、缩到 512px、按源缓存，交给卡片发布。
      *
-     * 从 player/media-session.js 拆出（批次 2）。这一半是「拿图、缩图、什么时候换图」，
+     * 这一半是「拿图、缩图、什么时候换图」，
      * 另一半是「系统卡片上显示什么、媒体键怎么响应」——两者的失败模式与调试手段不同：
      * 卡片出问题看 session 那半，图不显示看这半。
      *
@@ -29855,7 +29855,7 @@ window.__ModuleLoader__.load({
     /**
      * 聆听会话：起播/切歌时重置计数，按「自然推进」累计秒数，按阈值上报。
      *
-     * 从 player/session.js 拆出（批次 2）。这一半只关心「听了多久、该不该记一次播放」，
+     * 这一半只关心「听了多久、该不该记一次播放」，
      * 另一半（session/persist.js）关心「队列与位置怎么存回去」。上一轮的事故就出在
      * 这两半被硬塞进一个闭包、又用字符串替换搬家的那一步。
      *
@@ -30080,7 +30080,7 @@ window.__ModuleLoader__.load({
     /**
      * 播放状态的持久化与恢复：队列快照、定时保存、启动恢复、位置回写。
      *
-     * 从 player/session.js 拆出（批次 2）。这里所有「写 state」都经 deps.patch（合并 + 只通知
+     * 这里所有「写 state」都经 deps.patch（合并 + 只通知
      * 一次）；上一轮正是因为把 `state = …` 机械替换成 `deps.getState() = …` 才炸的。
      *
      * 本地曲目要能在库列表里对上才恢复得了；在线曲目靠行内字段重建（见 trackFromSaved）。
@@ -30276,7 +30276,7 @@ window.__ModuleLoader__.load({
     /**
      * 播放会话：把「听歌统计」与「位置持久化」两半装在一起，对外保留同一张脸。
      *
-     * 批次 2 拆成 session/listening-stats.js（计数与上报）与 session/persist.js
+     * 会话层分两半：session/listening-stats.js（计数与上报）与 session/persist.js
      * （快照、保存、恢复），本文件只做装配：
      *  - 两半各需要对方一次（统计每 5 秒要落状态、恢复要重置计数），用延迟绑定的空壳解开；
      *  - 其余对外方法原样转发，core 的调用点一处都不用改。
@@ -30455,8 +30455,8 @@ window.__ModuleLoader__.load({
     /**
      * 队列的纯运算：移动、重排，以及这两件事对「当前播放位置」的影响。
      *
-     * 从 core.js 提出。索引算术是队列里最容易写错、又最难在 UI 里复现的一块，
-     * 所以单独成模块并配单测（test/client/queue-ops.test.mjs）。
+     * 索引算术是队列里最容易写错、又最难在 UI 里复现的一块，所以单独成模块并配单测
+     * （test/client/queue-ops.test.mjs）。
      *
      * 约定：所有函数都是纯的，输入非法返回 null，由调用方决定怎么收场。
      */
@@ -30520,8 +30520,7 @@ window.__ModuleLoader__.load({
     /**
      * 播放状态容器：唯一可写的 state，加上三组订阅（整体 / 时间 / 错误）。
      *
-     * 从 player/core.js 提出（批次 3）。之前 36 处 `state = Object.assign({}, state, …)` 与
-     * 三张监听表散在 3000 行的闭包里，谁都可能绕过通知直接换对象。收到这里之后：
+     * 改写状态与三张监听表都收在这里，避免谁绕过通知直接换对象：
      *  - 改写只有两条路：merge（不通知，内部状态）与 patch（合并 + 通知一次）；
      *  - 订阅者只能拿到快照，拿不到可写的对象；
      *  - 8 个令牌仍留在 core（它们保护的是加载/淡入的时序，不是状态值本身）。
@@ -30626,7 +30625,7 @@ window.__ModuleLoader__.load({
     /**
      * 均衡器控制：把一次 setEq 的入参归一化成「该存的那份」，再落盘、下发图、必要时建图。
      *
-     * 从 player/core.js 提出（批次 3）。归一化规则很多（频段裁剪、预设解析、效果链、
+     * 归一化规则很多（频段裁剪、预设解析、效果链、
      * 自定义槽位、设备预设），以前和播放状态机挤在一个闭包里，改一条规则要在 3000 行
      * 里找；现在它是一个独立的工厂，deps 只有七个口子。
      *
@@ -30729,8 +30728,8 @@ window.__ModuleLoader__.load({
     /**
      * 输出音量与 duck：决定「实际出声多大」，并把结果写到宿主 gain 图或媒体元素上。
      *
-     * 从 player/core.js 提出（批次 3）。core 里它原来散在 30 行里、并和增益/均衡混在
-     * 一起；现在 duck 的两个量（系数、斜坡）只属于这里，外边只能经 setDuck 改。
+     * duck 的两个量（系数、斜坡）只属于这里，外边只能经 setDuck 改；音量与增益、
+     * 均衡分开算。
      *
      * @param {{
      *   getState: () => object,
@@ -30822,7 +30821,7 @@ window.__ModuleLoader__.load({
     /**
      * ReplayGain 的纯策略：模式归一化、来源分类、Host 端点、把响应读成四个数字。
      *
-     * 从 player/core.js 提出（批次 2）。这些判断只依赖入参，不碰播放状态，
+     * 这些判断只依赖入参，不碰播放状态，
      * 因此可以单测；真正「写 deck 增益」的部分仍留在 core 的闭包里。
      */
     var PlayerGainPolicy = (function () {
@@ -30899,9 +30898,8 @@ window.__ModuleLoader__.load({
     /**
      * 每首歌的 ReplayGain 记录：按 path 存、有上限、后到的数据只补不覆盖。
      *
-     * 从 player/core.js 提出（批次 2）。原来的 `gainRecords` 是个裸对象，读写散在
-     * 三个函数里；集中成一个 store 之后，「补字段不覆盖已知值」和「淘汰最老的」
-     * 这两条规则只有一处实现。
+     * 它是一个 store 而不是裸对象：「补字段不覆盖已知值」与「淘汰最老的」两条规则
+     * 只有一处实现。
      *
      * @param {{limit: number, onChange?: (path: string, record: object) => void}} options
      */
@@ -31028,8 +31026,7 @@ window.__ModuleLoader__.load({
     /**
      * 播放器内核（createPlayer）：唯一持有播放状态的地方。
      *
-     * 从 client.js 的 0.11.1 基线（3931c14）原样搬来，依赖 10-base / 20-api / 30-prefs 里的
-     * 助手保持原名。文件从上到下三段：
+     * 依赖 10-base / 20-api / 30-prefs 里的助手（保持原名）。文件从上到下三段：
      *
      *   1. 状态与元件：prefs、两个 deck（audio / audioB）、foliaGraph 与 foliaTransport、
      *      媒体会话、队列与播放状态容器。
@@ -31037,7 +31034,7 @@ window.__ModuleLoader__.load({
      *      队列运算、播放条自动隐藏。
      *   3. facade：函数末尾返回的 player 对象，面板与其它片段只通过它说话。
      *
-     * 已经被抽成独立文件、这里只调用的（批次 2/3 的成果）：
+     * 独立成文件、这里只调用的：
      *   engine/playback-state      播放状态容器（merge / patch）
      *   engine/queue-ops           队列纯运算
      *   engine/output              输出音量与 duck
@@ -31059,11 +31056,12 @@ window.__ModuleLoader__.load({
      *   session/{listening-stats,persist}  听歌统计与播放位置持久化
      *   effects/*                  均衡曲线、响度、交叉淡入策略、音量平衡
      *
-     * 刻意留在这里的三块（理由见《代码结构整改方案（第二轮）》§5）：
+     * 留在这个闭包里的三块，以及为什么：
      *   - deck 事件桥与 attachAudio 的接线：19 个闭包引用，抽出去只多一层间接；
      *   - MSE 会话：15 个闭包 + 与 core 的双向状态（session.seek / pendingAutoplay）；
      *   - 加载生命周期：token、自动播放意图、回退链互相改写，拆开会让时序更难读。
-     *   能纯化的规则已经从这三块里挑走了（track-blob、mse-format、online-source-plan）。
+     *   这三块里能独立成纯函数的规则都已经在 engine/ 下（track-blob、mse-format、
+     *   online-source-plan），闭包里只留对时序的编排。
      */
 
 
@@ -32839,7 +32837,7 @@ window.__ModuleLoader__.load({
       }
 
       /** Fetch one track the same way `load()` does, without touching the decks. */
-      // 取字节 / 解码 / 量包络在 engine/track-blob.js（批次 3）。
+      // 取字节 / 解码 / 量包络在 engine/track-blob.js。
       var trackBlob = createTrackBlobReader({
         onlineUrlFor: onlineUrlFor,
         streamUrl: streamUrl,
@@ -34157,8 +34155,8 @@ window.__ModuleLoader__.load({
     /**
      * 把一首歌变成可解码的音频字节：在线直链或 Host 的取流端点。
      *
-     * 从 player/core.js 提出（批次 3）。这三步（取字节、解码、量出过渡所需的包络）原先
-     * 夹在交叉淡入的 400 行里，但它们与「双 deck 谁在响」无关，只与「字节从哪来」有关。
+     * 这三步（取字节、解码、量出过渡所需的包络）与「双 deck 谁在响」无关，
+     * 只与「字节从哪来」有关，因此不放在交叉淡入里。
      *
      * 依赖四个口子，构造时注入一次：
      *   onlineUrlFor(item)            在线歌曲的直链（没有就返回空串）
@@ -34232,7 +34230,7 @@ window.__ModuleLoader__.load({
     /**
      * 把线性增益写进一个 ReplayGain 节点（Folia 的 `rampGain`）。
      *
-     * 从 player/core.js 提出（批次 3）。它只碰一个 AudioParam 和一个时间点，因此把 `now`
+     * 它只碰一个 AudioParam 和一个时间点，因此把 `now`
      * 也作为参数——这样它是纯的，可以用假的 AudioParam 直接测那些容易写错的规则：
      *
      * - 优先 `cancelAndHoldAtTime`（保住当前值），旧实现没有才退回 `cancelScheduledValues`；
@@ -34261,8 +34259,8 @@ window.__ModuleLoader__.load({
     /**
      * MediaSource 的两条纯规则：内容类型 → MSE 类型串，以及「这个时间点是否已在缓冲区」。
      *
-     * 从 player/core.js 提出（批次 3）。两段原先内联在 MSE 会话的 130 行里，但都不依赖会话：
-     * 一个只看响应头，一个只看 TimeRanges。抽出来之后能直接用假对象验证。
+     * 两条规则都不依赖 MSE 会话：一个只看响应头，一个只看 TimeRanges，
+     * 因此可以用假对象直接验证。
      */
 
     /**
@@ -34296,9 +34294,8 @@ window.__ModuleLoader__.load({
     /**
      * 在线歌曲走哪条取流路径。
      *
-     * 从 player/core.js 提出（批次 3）。这个决定原先散在三个地方（提前 return 的 tooLarge、
-     * 编解码不支持、以及 MSE 失败后的回退），读代码时要拼三处才知道完整优先级。现在是一张
-     * 明确的表，也就能直接测：
+     * 一处判断决定三件事之一（提前 return 的 tooLarge、编解码不支持、以及 MSE 失败后的
+     * 回退都读这张表）。优先级写成表，也就能直接测：
      *
      *  - 文件太大 → direct。Chromium 的音频 SourceBuffer 上限约 12 MiB，长音频在不做背压时
      *    约 1 秒后抛 QuotaExceededError；媒体元素能直接按 URL 渐进读，所以大文件不进 MSE。
@@ -36991,7 +36988,7 @@ window.__ModuleLoader__.load({
     /**
      * theme: 面板外壳、引导页与基础容器。
      *
-     * 从 theme.js 拆出；顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
+     * 主题分片：顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
      */
 
     var MP_THEME_CSS_SHELL = [
@@ -37091,7 +37088,7 @@ window.__ModuleLoader__.load({
     /**
      * theme: 曲库工作区：列表、行、网格与统计。
      *
-     * 从 theme.js 拆出；顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
+     * 主题分片：顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
      */
 
     var MP_THEME_CSS_LIBRARY = [
@@ -37208,7 +37205,7 @@ window.__ModuleLoader__.load({
     /**
      * theme: 播放条与播放页（参考布局）。
      *
-     * 从 theme.js 拆出；顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
+     * 主题分片：顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
      */
 
     var MP_THEME_CSS_PLAYER = [
@@ -37493,7 +37490,7 @@ window.__ModuleLoader__.load({
     /**
      * theme: 音频效果面板（音量 / 均衡器）。
      *
-     * 从 theme.js 拆出；顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
+     * 主题分片：顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
      */
 
     var MP_THEME_CSS_AUDIO_EFFECTS = [
@@ -37806,7 +37803,7 @@ window.__ModuleLoader__.load({
     /**
      * theme: 浮层、播放器卡片、对话框、菜单与 Toast。
      *
-     * 从 theme.js 拆出；顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
+     * 主题分片：顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
      */
 
     var MP_THEME_CSS_OVERLAYS = [
@@ -38221,7 +38218,7 @@ window.__ModuleLoader__.load({
     /**
      * theme: 登录对话框、选择 / 批量 / 匹配 / 歌词搜索。
      *
-     * 从 theme.js 拆出；顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
+     * 主题分片：顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
      */
 
     var MP_THEME_CSS_DIALOGS = [
@@ -38423,7 +38420,7 @@ window.__ModuleLoader__.load({
     /**
      * theme: 输入框歌词与侧栏。
      *
-     * 从 theme.js 拆出；顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
+     * 主题分片：顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
      */
 
     var MP_THEME_CSS_COMPOSER = [
@@ -38468,7 +38465,7 @@ window.__ModuleLoader__.load({
     /**
      * theme: 响应式断点。
      *
-     * 从 theme.js 拆出；顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
+     * 主题分片：顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
      */
 
     var MP_THEME_CSS_RESPONSIVE = [
@@ -38629,7 +38626,7 @@ window.__ModuleLoader__.load({
     /**
      * theme: 宿主原语降级样式。
      *
-     * 从 theme.js 拆出；顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
+     * 主题分片：顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
      */
 
     var MP_THEME_CSS_PRIMITIVES = [
@@ -38693,7 +38690,7 @@ window.__ModuleLoader__.load({
     /**
      * theme: 组件测试页（设置 → 关于 → 测试页面）。
      *
-     * 从 theme.js 拆出；顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
+     * 主题分片：顺序影响 CSS 层叠，manifest 里必须排在 theme.js 之前。
      */
 
     var MP_THEME_CSS_GALLERY = [
@@ -43517,8 +43514,7 @@ window.__ModuleLoader__.load({
     /**
      * 歌词栏宽度：拖动分隔条、键盘微调、以及按窗口实际可用宽度收窄。
      *
-     * 从 now-playing/index.js 提出（批次 5）。这套逻辑原先夹在组件里，占用三个 useState
-     * 之上的 70 行；它只关心「一列有多宽」，与播放状态、歌词内容都不相干。
+     * 它只关心「一列有多宽」，与播放状态、歌词内容都不相干，因此是一个独立 hook。
      *
      * 两条不变的规则原样保留：拖动时每根分隔条的手柄比例不同（布局把两列中心线的中点
      * 钉在界面中心，所以左边界每单位位移算 1/4、右边界算 3/4）；落盘的宽度永远不超过
@@ -43621,8 +43617,7 @@ window.__ModuleLoader__.load({
     /**
      * 播放页的歌词文本规则：来源标签与导出用的 LRC。
      *
-     * 从 now-playing/index.js 提出（批次 5）。两段都是纯推导（输入歌词/来源，输出字符串），
-     * 原先夹在组件的渲染前计算里，只能靠读源码确认格式对不对。
+     * 两段都是纯推导（输入歌词/来源，输出字符串），不碰组件状态，因此可以直接单测。
      */
 
     /** 来源 id → 界面上显示的名字。未知来源不显示标签。 */
@@ -43660,8 +43655,8 @@ window.__ModuleLoader__.load({
     /**
      * 播放页的弹层状态：设置菜单、歌词编辑、全屏、附加面板（睡眠定时等）。
      *
-     * 从 now-playing/index.js 提出（批次 5）。这六项原先散在组件顶部，各自带 ref 与
-     * 「点外面或按 Esc 就收起」的监听；关闭规则是两段独立的 effect，与播放状态无关。
+     * 六项状态各自带 ref 与「点外面或按 Esc 就收起」的监听；关闭规则是两段独立的
+     * effect，与播放状态无关。
      *
      * 关闭逻辑原样保留两条细节：设置菜单要同时认容器与按钮（点按钮是切换，不是先关再开）；
      * 附加面板要认容器与音频区（那里的控件打开的面板不该被自己的点击关掉）。
@@ -43767,7 +43762,7 @@ window.__ModuleLoader__.load({
     /**
      * 播放条与右下角手柄的自动隐藏（Folia `src/hooks/usePlayerChromeAutoHide.ts` 的移植）。
      *
-     * 从 now-playing/index.js 提出（批次 5）。规则来自上游，逐条照搬：
+     * 规则来自上游，逐条照搬：
      * - 指针在窗口内移动：立刻显示，并在静止 `playerChromeAutoHideSeconds`（1–5 秒，默认 3）
      *   之后隐藏；mousemove 用 rAF 节流，避免每像素都 setState。
      * - 指针离开窗口（relatedTarget 为空，或移出四边）：按同一个静止时长排隐藏。
@@ -43875,7 +43870,7 @@ window.__ModuleLoader__.load({
     /**
      * 播放卡（底部页签）与队列弹层的锚点状态。
      *
-     * 从 now-playing/index.js 提出（批次 5）。三件事其实是一件事：卡片和队列都从某个控件
+     * 三件事其实是一件事：卡片和队列都从某个控件
      * 「旁边」打开，所以状态里存的是那个控件的矩形（right/bottom 两个坐标），不是屏幕坐标。
      *
      * 两条规则原样保留：
@@ -43937,8 +43932,8 @@ window.__ModuleLoader__.load({
     /**
      * 播放页「这首歌的歌词来源有哪些」：来源清单的读取与它依赖的设置键。
      *
-     * 从 now-playing/index.js 提出（批次 5）。这段原先是一个 effect 加一段键计算，夹在
-     * 播放状态与 ICU 装配之间；它只关心一件事：这首歌有哪些来源可用（内嵌/本地/在线/导入）。
+     * 它只关心一件事：这首歌有哪些来源可用（内嵌/本地/在线/导入），
+     * 以及哪几项设置会改变这个答案。
      *
      * 两处细节原样保留：
      * - 优先级键用 \u0000 拼接四项设置（优先级、首选来源、逐字保留规则、格式顺序）；
@@ -45763,7 +45758,7 @@ window.__ModuleLoader__.load({
     /**
      * 设置页「外观」页签：主题、背景、圆角与性能检查。
      *
-     * 从 settings/tabs.js 提出（批次 5）。它只读界面偏好并触发一次性能自检，
+     * 它只读界面偏好并触发一次性能自检，
      * 与其他页签没有共享状态；settingsDisclosure 由装配层传入（歌词页签也在用）。
      */
 
@@ -45928,7 +45923,7 @@ window.__ModuleLoader__.load({
     /**
      * 设置页的两个对话框与它们的状态助手：歌词全局偏移、歌词过滤。
      *
-     * 从 settings/tabs.js 提出（批次 5）。两者都是「草稿状态 + 确认后写偏好」的模式：
+     * 两者都是「草稿状态 + 确认后写偏好」的模式：
      * 打开时把当前值抄进草稿，取消则丢弃，确认才 patchPrefs。
      */
 
@@ -46105,7 +46100,7 @@ window.__ModuleLoader__.load({
     /**
      * 设置页「在线平台」页签：各平台登录状态、扫码入口与本地服务状态。
      *
-     * 从 settings/tabs.js 提出（批次 5）。它自带一个头像助手（accountAvatar），
+     * 它自带一个头像助手（accountAvatar），
      * 其余依赖都是「当前在线状态」与导航表单草稿。
      */
 
@@ -46385,7 +46380,7 @@ window.__ModuleLoader__.load({
     /**
      * 设置页「媒体库」页签：音乐目录、扫描状态、缓存与重置入口。
      *
-     * 从 settings/tabs.js 提出（批次 5）。它读写目录草稿、缓存统计与「清空数据」的
+     * 它读写目录草稿、缓存统计与「清空数据」的
      * 分阶段动作，并复用 cache-tab 提供的两个 localStorage 助手。
      */
 
@@ -46621,7 +46616,7 @@ window.__ModuleLoader__.load({
     /**
      * 设置页「存储与缓存」页签。
      *
-     * 从 settings/tabs.js 提出（批次 5）。它是设置里最大的一块（327 行）：媒体缓存、
+     * 它是设置里最大的一块（327 行）：媒体缓存、
      * 插件数据分类、localStorage 行、缓存目录与上限，全都围绕「占了多少、怎么清」。
      *
      * 依赖按用途分组传入：缓存的读数与刷新函数、数据统计、目录配置，以及共用的 prefs。
@@ -53729,7 +53724,7 @@ window.__ModuleLoader__.load({
     /**
      * 在线歌单详情页（Folia 的 QueueTab 之外的在线集合页）。
      *
-     * 从 panel-v3/pages/online-detail.js 提出（批次 5）。它是详情页里最大的一块（234 行）：
+     * 它是详情页里最大的一块（234 行）：
      * 播放全部、定位当前、分页加载与空态都在这里。
      */
 
@@ -53972,7 +53967,7 @@ window.__ModuleLoader__.load({
     /**
      * 在线专辑与歌手详情：专辑曲目、歌手热门与「全部歌曲」。
      *
-     * 从 panel-v3/pages/online-detail.js 提出（批次 5）。歌手页带一个路由助手
+     * 歌手页带一个路由助手
      * （p3ArtistSongsRouteTarget），把「全部歌曲」的入口参数翻译成路由参数。
      */
 
@@ -55568,7 +55563,7 @@ window.__ModuleLoader__.load({
     /**
      * 定位当前播放：滚动到正在响的那一行，并在加载中的在线歌单上重试。
      *
-     * 队列面板组件本身在 components/ui/shared/queue-panel.js（批次 5 搬出）；这里只剩
+     * 队列面板组件本身在 components/ui/shared/queue-panel.js；这里只剩
      * 与导航/列表 DOM 相关的定位逻辑，属于面板外壳的职责。
      */
     function p3LocateRow(path, attempt, onDone) {
@@ -55976,9 +55971,8 @@ window.__ModuleLoader__.load({
     /**
      * 队列面板：播放卡、播放页、输入框旁的队列弹层都渲染同一个组件。
      *
-     * 从 panel-v3/shell/queue.js 搬出（批次 5）。它原先住在面板外壳里，于是 components/
-     * 下的播放卡与播放页反过来依赖 panel-v3——方向倒了：外壳应该依赖组件，不是反过来。
-     * 搬完之后 P3_ 前缀也一起去掉，名字按用途叫 QueuePanel / QueueWave / QueueSeek。
+     * 它住在 components 侧而不是面板外壳：外壳与页签都依赖它，方向是外壳 → 组件。
+     * 名字按用途叫 QueuePanel / QueueWave / QueueSeek。
      *
      * 拖拽重排、二次确认清空、点外部关闭、打开时把当前行滚进视野，都在这里。
      */
@@ -57506,7 +57500,7 @@ window.__ModuleLoader__.load({
     /**
      * 播放卡「外观」页签：渲染质量、随机风格与样式参数。
      *
-     * 从 player-sheet/panes.js 提出（批次 5）。它只读外观偏好与当前封面/标题，
+     * 它只读外观偏好与当前封面/标题，
      * 不碰播放状态；样式参数由 lookPicker 的打开状态驱动。
      */
 
@@ -57840,7 +57834,7 @@ window.__ModuleLoader__.load({
     /**
      * 播放卡「歌词」页签与它的调参块。
      *
-     * 从 player-sheet/panes.js 提出（批次 5）。歌词页签要判断在线/Navidrome 曲目
+     * 歌词页签要判断在线/Navidrome 曲目
      * （决定能不能换源），并把 14 个样式调参块按当前样式挑一个挂上去——那些调参块
      * 由 tuning.js 提供，这里只用不造。
      */
@@ -58341,7 +58335,7 @@ window.__ModuleLoader__.load({
     /**
      * 播放卡「队列」页签：Folia 的行样式 + 虚拟列表，点行跳播、可定位当前。
      *
-     * 从 player-sheet/panes.js 提出（批次 5）。行组件与虚拟列表来自 player-sheet/
+     * 行组件与虚拟列表来自 player-sheet/
      * queue-list.js（QueueWave / QueueScrollHint / QueueVirtualList 三个共享原语）。
      */
 
@@ -58476,7 +58470,7 @@ window.__ModuleLoader__.load({
     /**
      * 播放卡「音频」页签：音质、音量与播放增益。
      *
-     * 从 player-sheet/panes.js 提出（批次 5）。音量行与它的静音切换一起搬，
+     * 音量行与它的静音切换一起搬，
      * 因为两者共用同一份「拖到 0 即静音」的判断。
      */
 

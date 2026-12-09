@@ -94,7 +94,7 @@ test('经典歌词列表的残留不再被打包', () => {
   const manifest = readFileSync(join(root, 'src/client/manifest.json'), 'utf8')
   assert.doesNotMatch(manifest, /lyrics-scroll\.js/, 'the inert auto-scroll hook is not a fragment')
   assert.doesNotMatch(manifest, /text-styles\.js/, 'the classic text renderer is not a fragment')
-  // 优先级键（含 lyricFormatOrder）在批次 5 搬进 now-playing/lyric-sources.js。
+  // 优先级键（含 lyricFormatOrder）在 now-playing/lyric-sources.js。
   const indexSource = [
     'src/client/components/ui/now-playing/index.js',
     'src/client/components/ui/now-playing/lyric-sources.js',
@@ -147,7 +147,7 @@ test('保留平台逐字歌词与全局偏移都有真实消费者', () => {
   assert.match(loader, /lyricKeepProviderWordTiming/, 'the keep-own switch is read by the loader')
   assert.match(loader, /only: preferred/, 'and narrows the upgrade to the preferred source')
   assert.match(loader, /requireWordLevel: true/, 'and refuses line-level answers')
-  // 优先级键（含 lyricFormatOrder）在批次 5 搬进 now-playing/lyric-sources.js。
+  // 优先级键（含 lyricFormatOrder）在 now-playing/lyric-sources.js。
   const indexSource = [
     'src/client/components/ui/now-playing/index.js',
     'src/client/components/ui/now-playing/lyric-sources.js',

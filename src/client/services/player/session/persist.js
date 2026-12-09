@@ -1,7 +1,7 @@
 /**
  * 播放状态的持久化与恢复：队列快照、定时保存、启动恢复、位置回写。
  *
- * 从 player/session.js 拆出（批次 2）。这里所有「写 state」都经 deps.patch（合并 + 只通知
+ * 这里所有「写 state」都经 deps.patch（合并 + 只通知
  * 一次）；上一轮正是因为把 `state = …` 机械替换成 `deps.getState() = …` 才炸的。
  *
  * 本地曲目要能在库列表里对上才恢复得了；在线曲目靠行内字段重建（见 trackFromSaved）。

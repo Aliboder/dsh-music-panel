@@ -1,8 +1,7 @@
 /**
  * 音源的注册表查询与「后端在不在」：谁是在线源、谁支持扫码登录、要不要重启本地服务。
  *
- * 从 routes/online.js 提出（批次 4）。这些判断被 8 个在线子路由共用，原先写在 hub 的闭包
- * 里、再经一个 40 键的 ctx 递下去；现在收成一个工厂，只依赖注册表（omni）与酷狗状态。
+ * 这些判断被 8 个在线子路由共用，收成一个工厂，只依赖注册表（omni）与酷狗状态。
  */
 import { isKugou } from '../../../providers/ids.js'
 import { kugouServiceStatus, restartKugouService } from '../../../providers/sources/kugou-folia/status.js'

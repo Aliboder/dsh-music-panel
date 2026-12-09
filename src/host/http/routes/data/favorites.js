@@ -1,7 +1,7 @@
 /**
  * 收藏：列表与切换。
  *
- * 从 routes/data.js 拆出（批次 4）：一个域一个叶，沿用既有约定——
+ * 一个域一个叶，沿用既有约定——
  * handleXxxRoutes(ctx, req, res, route)，命中返回 true，用 ok/err 包装响应。
  */
 import { fail, readJson, sendJson } from '../../http.js'

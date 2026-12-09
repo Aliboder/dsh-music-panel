@@ -1,7 +1,7 @@
 /**
  * 响度分析的编排：解码 blob → 做算术 → 落缓存；库服务器只拿到前缀时走 partial。
  *
- * 从 effects/loudness.js 拆出（批次 2）。缓存、算术、worker 各自成文件，这里只串流程。
+ * 缓存、算术、worker 各自成文件，这里只串流程。
  */
 var loudnessDecoder = null
 function loudnessContext() {

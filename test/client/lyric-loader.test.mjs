@@ -64,7 +64,7 @@ vm.runInContext(bundle, sandbox, { filename: 'lyrics.bundle.js' })
 for (const name of ['text', 'folia-bridge', 'offset', 'icu', 'segmentation', 'prepare']) {
   vm.runInContext(readFileSync(join(root, 'services', 'lyrics', name + '.js'), 'utf8'), sandbox, { filename: name + '.js' })
 }
-// 端点构造在 loader/urls.js（批次 2 拆出），loader 调用它拼 URL。
+// 端点构造在 loader/urls.js，loader 调用它拼 URL。
 vm.runInContext(readFileSync(join(root, 'services', 'lyrics', 'loader', 'urls.js'), 'utf8'), sandbox, { filename: 'loader-urls.js' })
 vm.runInContext(readFileSync(join(root, 'services', 'lyrics', 'loader.js'), 'utf8'), sandbox, { filename: 'loader.js' })
 

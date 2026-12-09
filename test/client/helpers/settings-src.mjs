@@ -10,7 +10,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
-// 批次 5 从 tabs.js 拆出的四个页签：在线平台、媒体库、存储与缓存（三个独立文件）。
+// 设置页按页签成文件：在线平台、媒体库、存储与缓存、外观、歌词对话框。
 const ORDER = [
   'lyric-controls.js', 'parts.js', 'hifi.js',
   'appearance-tab.js', 'lyric-dialogs.js',
