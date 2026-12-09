@@ -481,7 +481,6 @@ var mseFallbackToken = -1
     errorStreak = 0
     // `play` only asks the element to start; `playing` means media is actually
     // advancing. The pause icon must not appear while a seek is still buffering.
-    media.markTimelineReady()
     syncPlaying()
   }
 
@@ -1655,7 +1654,6 @@ var mseFallbackToken = -1
       quality: item.onlineProvider ? '' : 'local',
       qualitySource: item.onlineProvider ? 'online' : 'local',
     })
-    media.resetTimeline()
     emit()
     media.syncMediaSession()
     pendingAutoplay = autoplay === true
@@ -2302,10 +2300,7 @@ var mseFallbackToken = -1
       duration: Number(info.duration) || state.duration,
       buffered: Number(info.buffered) || 0,
     })
-    if (!hadDuration && Number(state.duration) > 0) {
-      media.markTimelineReady()
-      media.syncMediaSession()
-    }
+    if (!hadDuration && Number(state.duration) > 0) media.syncMediaSession()
     if (onlineMse !== null && typeof onlineMse.seeking === 'function' && onlineMse.seeking()) return
     onTime({ target: audio })
     media.syncMediaPosition(false)

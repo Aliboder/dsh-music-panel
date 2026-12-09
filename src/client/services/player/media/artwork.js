@@ -1,168 +1,167 @@
 /**
- * Media Session 的封面流水线：按封面源抓取、缩到 512px、按源缓存，交给卡片发布。
+ * 系统卡片的封面流水线：把一首歌变成系统能加载的 artwork 条目。
  *
- * 这一半是「拿图、缩图、什么时候换图」，
- * 另一半是「系统卡片上显示什么、媒体键怎么响应」——两者的失败模式与调试手段不同：
- * 卡片出问题看 session 那半，图不显示看这半。
+ * 三条规则（前两条是踩过的坑）：
+ *  - `data:` 与本地内嵌封面可以原样交给系统；
+ *  - 在线代理 URL 不行：系统图片加载器取不到代理地址（实测即使返回 200 image/jpg 也不显示），
+ *    必须先 fetch 成 blob、缩到最长边 512、转 JPEG data URL 再交出去；
+ *  - 抓图延迟 1.5 秒开始，避免和起播抢带宽；换歌取消上一次；按源缓存最多 24 张。
  *
- * @param {{currentKey: () => string, publish: (item: object, art: object) => void}} deps
- *   currentKey：当前已发布的 metadata key（用来丢弃迟到的图）
- *   publish：拿到图后重新发布卡片（由 media-session 负责顺序与播放状态）
+ * 对外只有三件事：`read`（现在能交什么）、`schedule`（需要抓图时安排）、`cancel`。
+ * 调用方（media-session）不需要知道缓存、去重、取消这些细节。
  */
 function createMediaArtwork(deps) {
-var MEDIA_ARTWORK_MAX = 512
-var MEDIA_ARTWORK_DELAY_MS = 1500
-var MEDIA_ARTWORK_CACHE_MAX = 24
-// 这四个是流水线的状态量。从 core 里抽成单独文件时漏了声明：任何一条带封面的在线歌
-// 走到 artworkPipeline.cached()/cancel() 都会抛 ReferenceError，被上层的 try 吞掉，
-// 表现就是「系统卡片只剩网页标题」——本地内嵌封面走 isDirect 分支，所以只有在线歌中招。
-var mediaArtworkToken = 0
-var mediaArtworkTimer = 0
-var mediaArtworkController = null
-var mediaArtworkCache = new Map()
-function mediaArtworkSrc(item) {
-  if (item === null || typeof item !== 'object') return ''
-  // Online tracks deliberately have hasCover=false: their art is a provider URL or a
-  // self-hosted coverArtId, both resolved by trackCoverSrc(). Checking hasCover alone
-  // dropped all online artwork from Windows SMTC (the panel still showed it).
-  var src = typeof trackCoverSrc === 'function'
-    ? trackCoverSrc(item)
-    : item.hasCover === true && item.path ? coverUrl(item.path) : ''
-  if (typeof src !== 'string' || src === '') return ''
-  try {
-    return new URL(src, window.location.href).href
-  } catch (error) {
-    return src
-  }
-}
+  var MAX_EDGE = 512
+  var DELAY_MS = 1500
+  var CACHE_MAX = 24
 
-function mediaArtworkIsDirect(item, src) {
-  // Local embedded covers already work as /music/cover URLs. Provider proxies do not:
-  // SMTC's image loader fails on the long proxy URL even though it returns image bytes.
-  return /^data:/i.test(src) || (!item.onlineProvider && item.hasCover === true)
-}
-function cancelMediaArtwork() {
-  mediaArtworkToken += 1
-  if (mediaArtworkTimer !== 0) {
-    window.clearTimeout(mediaArtworkTimer)
-    mediaArtworkTimer = 0
-  }
-  if (mediaArtworkController !== null) {
-    try { mediaArtworkController.abort() } catch (error) { /* already gone */ }
-    mediaArtworkController = null
-  }
-}
+  /** 每次 cancel/schedule 递增：回调据此丢弃「已经换歌了」的迟到结果。 */
+  var token = 0
+  var timer = 0
+  var controller = null
+  var cache = new Map()
 
-function rememberMediaArtwork(src, art) {
-  mediaArtworkCache.delete(src)
-  mediaArtworkCache.set(src, art)
-  while (mediaArtworkCache.size > MEDIA_ARTWORK_CACHE_MAX) {
-    var oldest = mediaArtworkCache.keys().next().value
-    if (oldest === undefined) break
-    mediaArtworkCache.delete(oldest)
+  /** 一首歌的封面源（绝对 URL），没有图时返回 ''。 */
+  function srcOf(item) {
+    if (item === null || typeof item !== 'object') return ''
+    var src = typeof trackCoverSrc === 'function'
+      ? trackCoverSrc(item)
+      : item.hasCover === true && item.path ? coverUrl(item.path) : ''
+    if (typeof src !== 'string' || src === '') return ''
+    try { return new URL(src, window.location.href).href } catch (error) { return src }
   }
-}
 
-function imageFromBlob(blob) {
-  if (typeof createImageBitmap === 'function') {
-    return createImageBitmap(blob).then(function (bitmap) {
-      return {
-        source: bitmap,
-        width: bitmap.width,
-        height: bitmap.height,
-        close: function () { if (typeof bitmap.close === 'function') bitmap.close() },
-      }
-    })
+  /** 系统能自己加载的封面：data URL，或本地内嵌封面（走 /music/cover 路由）。 */
+  function directOf(item, src) {
+    return /^data:/i.test(src) || (!item.onlineProvider && item.hasCover === true)
   }
-  return new Promise(function (resolve, reject) {
-    var objectUrl = URL.createObjectURL(blob)
-    var image = new Image()
-    image.onload = function () {
-      resolve({
-        source: image,
-        width: image.naturalWidth || image.width,
-        height: image.naturalHeight || image.height,
-        close: function () { URL.revokeObjectURL(objectUrl) },
-      })
+
+  /** 现在能交给系统什么：已缓存 / 可直接用 → 给条目；否则 pending，等 schedule 抓完回调。 */
+  function read(item) {
+    var src = srcOf(item)
+    if (src === '') return { list: [], pending: false }
+    if (directOf(item, src)) return { list: [{ src: src, sizes: '512x512' }], pending: false }
+    var cached = cache.get(src)
+    if (cached !== undefined) return { list: [cached], pending: false }
+    return { list: [], pending: true }
+  }
+
+  function cancel() {
+    token += 1
+    if (timer !== 0) {
+      window.clearTimeout(timer)
+      timer = 0
     }
-    image.onerror = function () {
-      URL.revokeObjectURL(objectUrl)
-      reject(new Error('artwork decode failed'))
+    if (controller !== null) {
+      try { controller.abort() } catch (error) { /* 已经结束 */ }
+      controller = null
     }
-    image.src = objectUrl
-  })
-}
-
-async function artworkDataFromBlob(blob) {
-  var image = await imageFromBlob(blob)
-  try {
-    var width = Number(image.width) || 0
-    var height = Number(image.height) || 0
-    if (width <= 0 || height <= 0) throw new Error('empty artwork')
-    var scale = Math.min(1, MEDIA_ARTWORK_MAX / Math.max(width, height))
-    var canvasWidth = Math.max(1, Math.round(width * scale))
-    var canvasHeight = Math.max(1, Math.round(height * scale))
-    var canvas = document.createElement('canvas')
-    canvas.width = canvasWidth
-    canvas.height = canvasHeight
-    var context = canvas.getContext('2d')
-    if (context === null) throw new Error('canvas unavailable')
-    context.drawImage(image.source, 0, 0, canvasWidth, canvasHeight)
-    return {
-      src: canvas.toDataURL('image/jpeg', 0.86),
-      sizes: String(canvasWidth) + 'x' + String(canvasHeight),
-    }
-  } finally {
-    if (typeof image.close === 'function') image.close()
   }
-}
 
-function scheduleMediaArtwork(item, src, key) {
-  cancelMediaArtwork()
-  var token = mediaArtworkToken
-  mediaArtworkTimer = window.setTimeout(function () {
-    mediaArtworkTimer = 0
-    if (token !== mediaArtworkToken || deps.currentKey() !== key) return
-    var controller = typeof AbortController === 'function' ? new AbortController() : null
-    mediaArtworkController = controller
-    var timeout = window.setTimeout(function () {
-      if (controller !== null) {
-        try { controller.abort() } catch (error) { /* already gone */ }
-      }
-    }, 12000)
-    fetch(src, {
-      credentials: 'include',
-      ...(controller === null ? {} : { signal: controller.signal }),
-    })
-      .then(function (response) {
-        if (response.ok !== true) throw new Error('artwork HTTP ' + response.status)
-        return response.blob()
-      })
-      .then(artworkDataFromBlob)
-      .then(function (art) {
-        if (token !== mediaArtworkToken || deps.currentKey() !== key) return
-        rememberMediaArtwork(src, art)
-        try {
-          deps.publish(item, art)
-        } catch (error) {
-          // Media Session is best effort.
+  function remember(src, entry) {
+    cache.delete(src)
+    cache.set(src, entry)
+    while (cache.size > CACHE_MAX) {
+      var oldest = cache.keys().next().value
+      if (oldest === undefined) break
+      cache.delete(oldest)
+    }
+  }
+
+  function imageFromBlob(blob) {
+    if (typeof createImageBitmap === 'function') {
+      return createImageBitmap(blob).then(function (bitmap) {
+        return {
+          source: bitmap,
+          width: bitmap.width,
+          height: bitmap.height,
+          close: function () { if (typeof bitmap.close === 'function') bitmap.close() },
         }
       })
-      .catch(function () {
-        // Leave the no-artwork metadata rather than handing SMTC a URL it cannot load.
-      })
-      .finally(function () {
-        window.clearTimeout(timeout)
-        if (mediaArtworkController === controller) mediaArtworkController = null
-      })
-  }, MEDIA_ARTWORK_DELAY_MS)
-}
-
-  return {
-    srcOf: mediaArtworkSrc,
-    isDirect: mediaArtworkIsDirect,
-    cancel: cancelMediaArtwork,
-    cached: function (src) { return mediaArtworkCache.get(src) },
-    schedule: scheduleMediaArtwork,
+    }
+    return new Promise(function (resolve, reject) {
+      var objectUrl = URL.createObjectURL(blob)
+      var image = new Image()
+      image.onload = function () {
+        resolve({
+          source: image,
+          width: image.naturalWidth || image.width,
+          height: image.naturalHeight || image.height,
+          close: function () { URL.revokeObjectURL(objectUrl) },
+        })
+      }
+      image.onerror = function () {
+        URL.revokeObjectURL(objectUrl)
+        reject(new Error('封面解码失败'))
+      }
+      image.src = objectUrl
+    })
   }
+
+  /** blob → 最长边 512 的 JPEG data URL（系统图片加载器只可靠支持这个）。 */
+  async function entryFromBlob(blob) {
+    var image = await imageFromBlob(blob)
+    try {
+      var width = Number(image.width) || 0
+      var height = Number(image.height) || 0
+      if (width <= 0 || height <= 0) throw new Error('空封面')
+      var scale = Math.min(1, MAX_EDGE / Math.max(width, height))
+      var canvasWidth = Math.max(1, Math.round(width * scale))
+      var canvasHeight = Math.max(1, Math.round(height * scale))
+      var canvas = document.createElement('canvas')
+      canvas.width = canvasWidth
+      canvas.height = canvasHeight
+      var context = canvas.getContext('2d')
+      if (context === null) throw new Error('没有 canvas')
+      context.drawImage(image.source, 0, 0, canvasWidth, canvasHeight)
+      return {
+        src: canvas.toDataURL('image/jpeg', 0.86),
+        sizes: String(canvasWidth) + 'x' + String(canvasHeight),
+      }
+    } finally {
+      if (typeof image.close === 'function') image.close()
+    }
+  }
+
+  /** 安排一次抓图；成功且仍是同一首歌时，把图交给调用方重新发布卡片。 */
+  function schedule(item, key) {
+    cancel()
+    var mine = token
+    var src = srcOf(item)
+    if (src === '') return
+    timer = window.setTimeout(function () {
+      timer = 0
+      if (mine !== token || deps.currentKey() !== key) return
+      var abort = typeof AbortController === 'function' ? new AbortController() : null
+      controller = abort
+      var timeout = window.setTimeout(function () {
+        if (abort !== null) {
+          try { abort.abort() } catch (error) { /* 已经结束 */ }
+        }
+      }, 12000)
+      fetch(src, {
+        credentials: 'include',
+        ...(abort === null ? {} : { signal: abort.signal }),
+      })
+        .then(function (response) {
+          if (response.ok !== true) throw new Error('封面 HTTP ' + response.status)
+          return response.blob()
+        })
+        .then(entryFromBlob)
+        .then(function (entry) {
+          if (mine !== token || deps.currentKey() !== key) return
+          remember(src, entry)
+          try { deps.publish(item, entry) } catch (error) { /* 卡片写入失败不影响播放 */ }
+        })
+        .catch(function () {
+          // 抓不到就保留「没有封面」的卡片：把系统加载不了的 URL 交出去只会更糟。
+        })
+        .finally(function () {
+          window.clearTimeout(timeout)
+          if (controller === abort) controller = null
+        })
+    }, DELAY_MS)
+  }
+
+  return { read: read, schedule: schedule, cancel: cancel, srcOf: srcOf }
 }
