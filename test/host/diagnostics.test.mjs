@@ -326,3 +326,34 @@ test('音源咽喉：失败写 Music:Source，取流成功也记一行', async (
   diag.close()
   await rm(root, { recursive: true, force: true })
 })
+
+test('客户端上报：心跳不进文件，真正的现场才进', async () => {
+  const root = await workspace()
+  const at = Date.parse('2026-08-01T00:00:00.000Z')
+  const diag = createDiagnosticsLog({ dir: root, folder: 'logs', now: () => at })
+  const ctx = { debugReports: [], diag, diagnostics: null }
+  const send = async (body) => {
+    const res = fakeRes()
+    await handleDebugRoutes(ctx, Readable.from([Buffer.from(JSON.stringify(body))]), res, {
+      pathname: '/debug/report',
+      method: 'POST',
+      params: new URLSearchParams(),
+    })
+    return res
+  }
+  // 歌词舞台的心跳：约 2 秒一次，只该留在内存缓冲里。
+  await send({ kind: 'tick', mode: 'classic', now: 12.5, active: 3 })
+  // 换歌时的真正现场：歌词有没有加载出来。
+  await send({ kind: 'lyric', provider: 'netease', id: '12345', lines: 42, wordLevel: 42 })
+  diag.flush()
+
+  const entries = readEntries({ root, folder: 'logs', sinceMs: at - 1000, untilMs: at + 1000 })
+  assert.equal(entries.length, 1)
+  assert.equal(entries[0].scope, 'Music:Client')
+  assert.equal(entries[0].data.kind, 'lyric')
+  assert.equal(entries[0].data.lines, 42)
+  // 心跳仍然留在内存里，面板要看的还是它。
+  assert.equal(ctx.debugReports.length, 2)
+  diag.close()
+  await rm(root, { recursive: true, force: true })
+})

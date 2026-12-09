@@ -53,7 +53,10 @@ export async function handleDebugRoutes(ctx, req, res, route) {
     debugReports.push({ at: Date.now(), report: body })
     while (debugReports.length > REPORT_LIMIT) debugReports.shift()
     // 客户端报上来的现场进同一份日志：agent 不用分两个地方查。
-    diag?.child?.('Music:Client')?.event('report', body !== null && typeof body === 'object' ? body : { value: body })
+    // 例外是 `tick`——歌词舞台每约 2 秒一次的心跳。它在内存里留 40 条给面板看就够了，
+    // 写进文件是一天几万行，正是上游提醒过的那种「日志把要查的东西埋掉」。
+    const kind = body !== null && typeof body === 'object' ? String(body.kind ?? '') : ''
+    if (kind !== 'tick') diag?.child?.('Music:Client')?.event('report', body !== null && typeof body === 'object' ? body : { value: body })
     return ok(res, 200, { ok: true })
   }
 
