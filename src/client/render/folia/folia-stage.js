@@ -142,8 +142,7 @@ function FoliaStyleStage(props) {
   }, [props.mode, lines])
   probeRef.current.lines = lines
   probeRef.current.mode = String(props.mode || '')
-  var themeState = useFoliaCoverThemeState(props.coverUrl, props.seed, props.accent)
-  var theme = themeState.theme
+  var theme = useFoliaCoverTheme(props.coverUrl, props.seed, props.accent)
   var prefs = props.prefs || {}
   // Folia styles read the render override through their own settings hook. The plugin's
   // stage is the one place that knows the selected style, so expose its override there.
@@ -158,11 +157,7 @@ function FoliaStyleStage(props) {
   var intensity = prefs.lyricIntensity === 'calm' || prefs.lyricIntensity === 'chaotic'
     ? prefs.lyricIntensity
     : 'normal'
-  // 稳定的主题引用：样式里以 theme 为依赖的材质/纹理不该每帧重建。
-  var styledTheme = React.useMemo(
-    function () { return Object.assign({}, theme, { animationIntensity: intensity }) },
-    [theme, intensity],
-  )
+  var styledTheme = Object.assign({}, theme, { animationIntensity: intensity })
   // Folia 的 subtitleFontScale：译文字号倍率（0.85–1.4）。主歌词字号完全由各样式自己的 tuning 决定。
   var subtitleFontScale = Number(prefs.subtitleFontScale)
   if (!isFinite(subtitleFontScale)) subtitleFontScale = 1
@@ -262,10 +257,6 @@ function FoliaStyleStage(props) {
     },
   }
 
-  // 取色还没回来：这一帧先不挂真实样式。否则会先按 Folia 的保底主题（近白）画一遍、
-  // 取到颜色再换一次——莫奈的立绘框发白、行间遮罩错位、切歌整块重绘都是这一次切换。
-  // 取色失败时 pending 会转 false，退回保底主题照常渲染。
-  if (themeState.pending === true) return foliaPlainFallback(props)
   return h(React.Suspense, { fallback: null }, h(React.Fragment, { key: seed }, entry.render(shared)))
 }
 

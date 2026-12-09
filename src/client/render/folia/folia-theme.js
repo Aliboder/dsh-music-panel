@@ -44,40 +44,19 @@ function mpMergeFoliaTheme(base, coverTheme) {
   })
 }
 
-/**
- * 封面主题 + 就绪状态。
- *
- * 打包成按需 chunk 之后，`FOLIA_STYLES` 与封面取色都不再是启动时就绪的：首帧到这里时
- * 主题还是 null。旧实现直接返回 Folia 的保底主题（primaryColor #f4f4f5，近白），于是
- * 舞台先按近白画一版、取色落地后再换——莫奈的立绘框发白、行间阴影/遮罩颜色错乱、
- * 切歌时整块重绘，都是这一层来的。pending=true 时调用方应等一帧，而不是拿保底色去画。
- */
-function useFoliaCoverThemeState(coverUrl, seed, accent) {
-  // 同一个 accent 只有一份保底主题：否则每次渲染都是新对象，样式里以主题为依赖的
-  // 材质/纹理会被反复重建。
-  var fallback = React.useMemo(function () { return foliaPendoloTheme(accent) }, [accent])
+function useFoliaCoverTheme(coverUrl, seed, accent) {
+  var fallback = foliaPendoloTheme(accent)
   var prefs = usePrefs()
   // A locally generated theme (see folia-local-theme.js) wins while the source is the
   // local one; the cover-derived theme below stays as its fallback until it lands.
   var localState = useMpLocalTheme(seed)
-  var localSource = prefs.themeSource === 'cover' && localState.theme ? localState.theme : null
-  var localTheme = React.useMemo(
-    function () { return localSource === null ? null : mpMergeFoliaTheme(fallback, localSource) },
-    [fallback, localSource],
-  )
+  var localTheme = prefs.themeSource === 'cover' && localState.theme
+    ? mpMergeFoliaTheme(fallback, localState.theme)
+    : null
   var pair = React.useState(null)
   var theme = pair[0]
   var setTheme = pair[1]
-  // 取色按封面缓存。`settledCover` 记录这张封面已经问过（成功或失败），
-  // 用来把「还在取色」与「取不到色」分开——后者要落到保底主题，不能一直等。
-  var settledPair = React.useState('')
-  var settledCover = settledPair[0]
-  var setSettledCover = settledPair[1]
-  var cover = typeof coverUrl === 'string' ? coverUrl : ''
-  var currentTheme = React.useMemo(
-    function () { return theme === null ? fallback : theme },
-    [theme, fallback],
-  )
+  var currentTheme = theme === null ? fallback : theme
 
   React.useEffect(
     function () {
@@ -85,14 +64,12 @@ function useFoliaCoverThemeState(coverUrl, seed, accent) {
       var cover = typeof coverUrl === 'string' ? coverUrl : ''
       if (cover === '' || FOLIA_STYLES === null || typeof FOLIA_STYLES.extractColors !== 'function') {
         setTheme(null)
-        setSettledCover('')
         return function () {
           cancelled = true
         }
       }
       if (MP_FOLIA_THEME_CACHE[cover]) {
         setTheme(MP_FOLIA_THEME_CACHE[cover])
-        setSettledCover(cover)
         return function () {
           cancelled = true
         }
@@ -111,12 +88,9 @@ function useFoliaCoverThemeState(coverUrl, seed, accent) {
           } catch (error) {
             setTheme(null)
           }
-          setSettledCover(cover)
         })
         .catch(function () {
-          if (cancelled) return
-          setTheme(null)
-          setSettledCover(cover)
+          if (!cancelled) setTheme(null)
         })
       return function () {
         cancelled = true
@@ -125,13 +99,7 @@ function useFoliaCoverThemeState(coverUrl, seed, accent) {
     [coverUrl, seed, accent],
   )
 
-  var pending = localTheme === null && cover !== '' && FOLIA_STYLES !== null && settledCover !== cover
-  return { theme: localTheme !== null ? localTheme : currentTheme, pending: pending === true }
-}
-
-/** 只要主题本身的调用方（背景、pendolo）：与上面同一个实现，不关心就绪状态。 */
-function useFoliaCoverTheme(coverUrl, seed, accent) {
-  return useFoliaCoverThemeState(coverUrl, seed, accent).theme
+  return localTheme !== null ? localTheme : currentTheme
 }
 
 /**
