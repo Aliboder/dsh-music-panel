@@ -64,6 +64,8 @@ function pushActions() {
   var BATCH_MAX = 200
   // 未捕获异常最多送这么多条：够定位一次崩溃，不至于把别的插件的报错全搬进日志。
   var WINDOW_ERROR_MAX = 20
+  // 宿主渲染层的报错标记：它们与播放无关，却会因为「未捕获」而挤满我们的日志。
+  var HOST_NOISE = /client-ui-react|React error #|May cause an infinite loop|session-controller|Maximum update depth/i
   var windowErrors = 0
   var queue = []
   var timer = null
@@ -123,6 +125,9 @@ function pushActions() {
       return
     }
     // 没有前缀的异常（window.onerror / unhandledrejection）同样没人看得到，留前几条给崩溃现场。
+    // 但宿主自己的渲染报错不该进我们的日志：DSH 的 React 树出错时一次能刷十几条，
+    // 把真正属于播放的崩溃埋掉。这些标记来自实测的那次日志，认不出的一律照留。
+    if (HOST_NOISE.test(String(entry.text)) ) return
     if (entry.level === 'error' && windowErrors < WINDOW_ERROR_MAX) {
       windowErrors += 1
       enqueue({ t: new Date(entry.at || Date.now()).toISOString(), level: 'error', scope: 'Music:Window', msg: entry.text })

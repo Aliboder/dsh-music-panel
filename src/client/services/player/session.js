@@ -49,7 +49,9 @@ function createPlayerSession(deps) {
   }
 
   function flushOnHide() {
-    flushListening(true)
+    // 之前这里写的是裸 flushListening：它在 listening-stats 的工厂里，本作用域没有，
+    // 每次切走标签页都抛 ReferenceError（诊断日志里抓到的）。
+    stats.flushListening(true)
     flushSessionPosition()
     savePlaybackState()
   }

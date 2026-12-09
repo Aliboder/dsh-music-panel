@@ -30,7 +30,9 @@ export function isSameOrigin(req) {
 }
 
 export function sendJson(res, status, payload) {
-  if (res.writableEnded || res.destroyed) return
+  // 流式接口（/online/stream）已经写出头之后就不能再写一次 JSON：那会抛
+  // ERR_HTTP_HEADERS_SENT，而调用方以为自己在报告错误。头已发出就当答过了。
+  if (res.writableEnded || res.destroyed || res.headersSent) return
   const body = JSON.stringify(payload)
   res.writeHead(status, {
     'content-type': 'application/json; charset=utf-8',

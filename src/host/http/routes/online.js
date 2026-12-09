@@ -383,6 +383,12 @@ export function createOnlineRoutes(deps) {
 
 
     // Nothing matched: answer here instead of letting the caller write twice.
+    // 前提是真的还没答过：某个子路由写完响应却返回 false 时，这里再写一次就是
+    // ERR_HTTP_HEADERS_SENT（曾经一条连接刷几百行）。留一行 warn 好找出那个子路由。
+    if (res.headersSent === true || res.writableEnded === true) {
+      diag?.child?.('Music:Http')?.warn?.('子路由已写响应却没有声明处理', { url: String(req.url ?? ''), pathname })
+      return
+    }
     fail(res, 404, 'NOT_FOUND', '接口不存在')
   }
   return handle
