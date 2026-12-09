@@ -136,7 +136,7 @@ var MP_I18N_EN_LIBRARY = {
     'page.back': 'Back',
     'page.playAll': 'Play all',
     'page.playbackFailed': 'Cannot play: {reason}',
-    'page.playbackFailedNoReason': 'Cannot play; skipped to the next track',
+    'page.playbackFailedNoReason': "Cannot play this song — the details are in the log",
     'page.playbackFailedMedia': 'The audio could not be decoded — the stream address may have expired',
     'page.addTo': 'Add to playlist',
     'page.addToPlaylist': 'Add to play queue',

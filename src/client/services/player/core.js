@@ -588,6 +588,12 @@ var mseFallbackToken = -1
       console.warn('[Player] Media pipeline failure:', reason)
       reason = ''
     }
+    // 给用户看的只能是通俗句子：上游原文（英文错误码、平台包名、HTTP 文本）进日志就够。
+    // 本插件自己的文案都是中文，所以「没有汉字」就是「技术信息」。
+    if (reason !== '' && !/[\u4e00-\u9fff]/.test(reason)) {
+      console.warn('[Music:Player] playback failure:', reason)
+      reason = ''
+    }
     var failedTrack = state.queue[state.index] || null
     // Folia never decodes an online song through MediaSource: it hands the address to the
     // media element, which sniffs the container itself. Keep that as the safety net when an

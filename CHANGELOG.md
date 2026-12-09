@@ -4,6 +4,7 @@
 
 ### 修复内容
 
+- 播放失败的提示只说人话：上游原文（如 `Qishui did not return the track`）、英文错误码与平台包名不再进 toast，统一换成「汽水未返回音频」「无法播放这首歌，具体原因已记录在日志里」这类句子；原文仍然写进诊断日志。
 - 不可播放的歌不再瞬间连续跳曲：失败后先停在原地，提示保留 3 秒再换下一首；连续失败超过 2 首就停住（照搬 Folia 的倒计时跳曲与 `MAX_UNAVAILABLE_AUTO_SKIP_COUNT`）。期间用户手动播放、暂停或选歌会取消排队的跳转。
 - 修复系统媒体卡片（Windows SMTC）不显示歌名/歌手/封面：封面流水线从 core 抽出时漏了四个状态变量声明，在线歌只要有封面 URL 就会抛 `ReferenceError` 并被同步层的 catch 吞掉，metadata 从未写入——Windows 退回显示网页标题。顺带把媒体会话与封面流水线按职责重写（发布状态从五个变量收成一个 `publishedKey`），同步过程的异常不再静默。
 - 修复切走标签页时播放进度与播放状态没有保存：`flushOnHide` 里 `flushSessionPosition` / `savePlaybackState` 是裸调用（与原 `flushListening` 同类），每次都抛 ReferenceError 被吞。

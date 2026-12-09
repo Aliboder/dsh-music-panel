@@ -37,6 +37,14 @@ assert.match(shellSrc, /PlayerOnlineFailure\.SKIP_DELAY_MS/, 'the element-error 
 const overlay = read('src/client/components/common/overlay.js')
 assert.match(overlay, /function showToast\(text, durationMs\)/, 'toasts can outlive the default 1.8s')
 
+
+// 上游原文（英文错误码、平台包名）不进界面：没有汉字的一律当作技术信息，
+// 写进控制台（会进诊断日志），提示只说通俗的一句话。
+assert.match(player, /!\/\[\\u4e00-\\u9fff\]\/\.test\(reason\)/, 'technical text never reaches the toast')
+assert.match(player, /console\.warn\('\[Music:Player\] playback failure:', reason\)/, 'the raw reason goes to the log instead')
+const libraryZh = read('src/client/i18n/dicts/zh/library.js')
+assert.match(libraryZh, /'page\.playbackFailedNoReason': '无法播放这首歌，具体原因已记录在日志里'/, 'the generic toast is plain Chinese, not an error code')
+
 // 文案照搬 Folia（failure.noAudio）；占位符按本仓库 i18n 约定写成 {source}。
 const zh = read('src/client/i18n/dicts/zh/online.js')
 const en = read('src/client/i18n/dicts/en/online.js')

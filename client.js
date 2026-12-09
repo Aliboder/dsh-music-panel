@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.8"
-    var CLIENT_BUILD = "6c81825ca2a1"
+    var CLIENT_BUILD = "8c085998b5f8"
 
     // ── src/client/app/runtime.js
     /**
@@ -1998,7 +1998,7 @@ window.__ModuleLoader__.load({
         'page.back': '返回',
         'page.playAll': '播放全部',
         'page.playbackFailed': '无法播放：{reason}',
-        'page.playbackFailedNoReason': '无法播放，已跳到下一首',
+        'page.playbackFailedNoReason': '无法播放这首歌，具体原因已记录在日志里',
         'page.playbackFailedMedia': '音频无法解码，取流地址可能已失效',
         'page.addTo': '添加到歌单',
         'page.addToPlaylist': '添加到播放列表',
@@ -4211,7 +4211,7 @@ window.__ModuleLoader__.load({
         'page.back': 'Back',
         'page.playAll': 'Play all',
         'page.playbackFailed': 'Cannot play: {reason}',
-        'page.playbackFailedNoReason': 'Cannot play; skipped to the next track',
+        'page.playbackFailedNoReason': "Cannot play this song — the details are in the log",
         'page.playbackFailedMedia': 'The audio could not be decoded — the stream address may have expired',
         'page.addTo': 'Add to playlist',
         'page.addToPlaylist': 'Add to play queue',
@@ -32044,6 +32044,12 @@ window.__ModuleLoader__.load({
         // Chromium's pipeline text is a kernel detail: keep it in the log and say the rest in words.
         if (isBrowserMediaFailureText(reason)) {
           console.warn('[Player] Media pipeline failure:', reason)
+          reason = ''
+        }
+        // 给用户看的只能是通俗句子：上游原文（英文错误码、平台包名、HTTP 文本）进日志就够。
+        // 本插件自己的文案都是中文，所以「没有汉字」就是「技术信息」。
+        if (reason !== '' && !/[\u4e00-\u9fff]/.test(reason)) {
+          console.warn('[Music:Player] playback failure:', reason)
           reason = ''
         }
         var failedTrack = state.queue[state.index] || null
