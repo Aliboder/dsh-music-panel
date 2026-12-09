@@ -96,7 +96,11 @@ function P3Shell() {
   useEffect(function () {
     return player.subscribeError(function (info) {
       var reason = info && typeof info.reason === 'string' ? info.reason.trim() : ''
-      showToast(reason ? t('page.playbackFailed', { reason: reason }) : t('page.playbackFailedNoReason'))
+      // 失败提示要停到跳下一首之前：停留时长与「失败后延迟跳曲」用同一个常量。
+      showToast(
+        reason ? t('page.playbackFailed', { reason: reason }) : t('page.playbackFailedNoReason'),
+        PlayerOnlineFailure.SKIP_DELAY_MS,
+      )
     })
   }, [])
 

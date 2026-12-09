@@ -24,6 +24,19 @@ assert.match(player, /body\.error\.case/, 'the client reads the failure case fro
 assert.match(player, /onlineFailureText\(caseId, \{ source: sourceLabelOf\(/, 'the case becomes a localized sentence')
 assert.match(player, /function onlineFailureText\(caseId, params\)[\s\S]{0,80}t\(PlayerOnlineFailure\.keyOf\(caseId\), params\)/, 'the text helper forwards interpolation variables')
 
+
+// 失败后不立刻跳：先停住提示，到点再由 scheduleFailureSkip 换歌；用户动手或换歌会作废。
+assert.match(player, /function scheduleFailureSkip\(next\)/, 'the skip is scheduled, not immediate')
+assert.match(player, /}, PlayerOnlineFailure\.SKIP_DELAY_MS\)/, 'the delay comes from the failure policy')
+assert.match(player, /function cancelFailureSkip\(\)/, 'a pending skip can be cancelled')
+assert.match(player, /cancelFailureSkip\(\)\n\s+if \(typeof mpAction === 'function'\) mpAction\('pause'\)/, 'pausing cancels the pending skip')
+assert.match(player, /showToast\(\n\s+onlineFailureText\(info\.case, \{ source: sourceLabelOf\(item\.onlineProvider\) \}\),\n\s+PlayerOnlineFailure\.SKIP_DELAY_MS,/, 'the failure toast stays for the same 3s')
+
+const shellSrc = read('src/client/panel-v3/shell/shell.js')
+assert.match(shellSrc, /PlayerOnlineFailure\.SKIP_DELAY_MS/, 'the element-error toast stays for the skip delay too')
+const overlay = read('src/client/components/common/overlay.js')
+assert.match(overlay, /function showToast\(text, durationMs\)/, 'toasts can outlive the default 1.8s')
+
 // 文案照搬 Folia（failure.noAudio）；占位符按本仓库 i18n 约定写成 {source}。
 const zh = read('src/client/i18n/dicts/zh/online.js')
 const en = read('src/client/i18n/dicts/en/online.js')

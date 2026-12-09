@@ -43,14 +43,16 @@ function hasLayer(kind) {
   })
 }
 
-function showToast(text) {
+function showToast(text, durationMs) {
   var message = String(text || '')
   if (message === '') return
   var seq = toastStore.get().seq + 1
   toastStore.set({ text: message, seq: seq })
   if (toastTimer !== null) clearTimeout(toastTimer)
+  // 默认 1.8 秒；失败提示要留到跳曲之前（见 online-failure 的 SKIP_DELAY_MS）。
+  var hold = Number(durationMs) > 0 ? Number(durationMs) : 1800
   toastTimer = setTimeout(function () {
     toastTimer = null
     if (toastStore.get().seq === seq) toastStore.set({ text: '', seq: seq })
-  }, 1800)
+  }, hold)
 }

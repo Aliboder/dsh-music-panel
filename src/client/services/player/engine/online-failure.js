@@ -49,6 +49,17 @@ var PlayerOnlineFailure = (function () {
     unknown: 'online.failUnknown',
   }
 
+  /**
+   * 失败提示停留多久再跳下一首（毫秒）。
+   *
+   * Folia 的做法：不可播放的歌不立刻跳，先把提示留在屏幕上（上游默认 5 秒），
+   * 否则一串不可播放的歌会把列表一路刷下去。这里按本插件的交互节奏取 3 秒。
+   */
+  var SKIP_DELAY_MS = 3000
+
+  /** 连续自动跳过超过这个数就停住（Folia 的 MAX_UNAVAILABLE_AUTO_SKIP_COUNT）。 */
+  var MAX_CONSECUTIVE_SKIPS = 2
+
   /** 没见过的分类一律按 unknown 处理，永远有兜底。 */
   function ruleOf(caseId) {
     return RULES[caseId] || RULES.unknown
@@ -77,5 +88,28 @@ var PlayerOnlineFailure = (function () {
     }
   }
 
-  return { RULES: RULES, keyOf: keyOf, decide: decide }
+  /**
+   * 一次失败之后是停住还是排队跳下一首。判断集中在表里，调用方只执行。
+   *
+   * @param {string} caseId
+   * @param {{autoSkip?: boolean, streak?: number, queueLength?: number}} [options]
+   *   streak 是这次失败之后的连续失败数，queueLength 是队列长度
+   * @returns {{action: 'stop' | 'skip'}}
+   */
+  function afterFailure(caseId, options) {
+    var opt = options !== null && options !== undefined ? options : {}
+    if (decide(caseId, { autoSkip: opt.autoSkip === true }).shouldStop) return { action: 'stop' }
+    if ((Number(opt.queueLength) || 0) <= 1) return { action: 'stop' }
+    if ((Number(opt.streak) || 0) > MAX_CONSECUTIVE_SKIPS) return { action: 'stop' }
+    return { action: 'skip' }
+  }
+
+  return {
+    RULES: RULES,
+    keyOf: keyOf,
+    decide: decide,
+    afterFailure: afterFailure,
+    SKIP_DELAY_MS: SKIP_DELAY_MS,
+    MAX_CONSECUTIVE_SKIPS: MAX_CONSECUTIVE_SKIPS,
+  }
 })()

@@ -46,3 +46,21 @@ test('不停住的分类永远给出跳曲，且未知分类可重试', () => {
   assert.equal(PlayerOnlineFailure.decide('unreachable').retry, true)
   assert.equal(PlayerOnlineFailure.decide('retry-later').retry, false)
 })
+test('失败之后先给提示留时间再跳，连续失败到上限就停住', () => {
+  // 停留 3 秒：提示读完再换歌，列表不会一路滚下去。
+  assert.equal(PlayerOnlineFailure.SKIP_DELAY_MS, 3000)
+  assert.equal(PlayerOnlineFailure.MAX_CONSECUTIVE_SKIPS, 2)
+
+  // 需要登录的一类：即使开了自动跳过也停住，不排队跳曲。
+  assert.equal(PlayerOnlineFailure.afterFailure('sign-in-needed', { autoSkip: true, streak: 1, queueLength: 9 }).action, 'stop')
+
+  // 队列里只剩一首：没得跳。
+  assert.equal(PlayerOnlineFailure.afterFailure('taken-down', { streak: 1, queueLength: 1 }).action, 'stop')
+
+  // 连续失败超过上限：停住，让用户看见问题，而不是继续刷列表。
+  assert.equal(PlayerOnlineFailure.afterFailure('taken-down', { streak: 3, queueLength: 9 }).action, 'stop')
+
+  // 正常情况：排队跳下一首。
+  assert.equal(PlayerOnlineFailure.afterFailure('taken-down', { streak: 1, queueLength: 9 }).action, 'skip')
+  assert.equal(PlayerOnlineFailure.afterFailure('subscription-required', { autoSkip: true, streak: 2, queueLength: 9 }).action, 'skip')
+})

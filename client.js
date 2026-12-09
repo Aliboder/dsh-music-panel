@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.8"
-    var CLIENT_BUILD = "14b643abc6a0"
+    var CLIENT_BUILD = "6c81825ca2a1"
 
     // ── src/client/app/runtime.js
     /**
@@ -31390,6 +31390,17 @@ window.__ModuleLoader__.load({
         unknown: 'online.failUnknown',
       }
 
+      /**
+       * 失败提示停留多久再跳下一首（毫秒）。
+       *
+       * Folia 的做法：不可播放的歌不立刻跳，先把提示留在屏幕上（上游默认 5 秒），
+       * 否则一串不可播放的歌会把列表一路刷下去。这里按本插件的交互节奏取 3 秒。
+       */
+      var SKIP_DELAY_MS = 3000
+
+      /** 连续自动跳过超过这个数就停住（Folia 的 MAX_UNAVAILABLE_AUTO_SKIP_COUNT）。 */
+      var MAX_CONSECUTIVE_SKIPS = 2
+
       /** 没见过的分类一律按 unknown 处理，永远有兜底。 */
       function ruleOf(caseId) {
         return RULES[caseId] || RULES.unknown
@@ -31418,7 +31429,30 @@ window.__ModuleLoader__.load({
         }
       }
 
-      return { RULES: RULES, keyOf: keyOf, decide: decide }
+      /**
+       * 一次失败之后是停住还是排队跳下一首。判断集中在表里，调用方只执行。
+       *
+       * @param {string} caseId
+       * @param {{autoSkip?: boolean, streak?: number, queueLength?: number}} [options]
+       *   streak 是这次失败之后的连续失败数，queueLength 是队列长度
+       * @returns {{action: 'stop' | 'skip'}}
+       */
+      function afterFailure(caseId, options) {
+        var opt = options !== null && options !== undefined ? options : {}
+        if (decide(caseId, { autoSkip: opt.autoSkip === true }).shouldStop) return { action: 'stop' }
+        if ((Number(opt.queueLength) || 0) <= 1) return { action: 'stop' }
+        if ((Number(opt.streak) || 0) > MAX_CONSECUTIVE_SKIPS) return { action: 'stop' }
+        return { action: 'skip' }
+      }
+
+      return {
+        RULES: RULES,
+        keyOf: keyOf,
+        decide: decide,
+        afterFailure: afterFailure,
+        SKIP_DELAY_MS: SKIP_DELAY_MS,
+        MAX_CONSECUTIVE_SKIPS: MAX_CONSECUTIVE_SKIPS,
+      }
     })()
 
     // ── src/client/services/player/core.js
@@ -31596,6 +31630,31 @@ window.__ModuleLoader__.load({
        */
       var pendingResumeSeconds = null
       var errorStreak = 0
+      // 失败后不立刻跳：先把提示留在屏幕上，到点再换下一首（Folia 的做法）。
+      // 连续失败过多由 PlayerOnlineFailure.MAX_CONSECUTIVE_SKIPS 兜住。
+      var failureSkipTimer = 0
+      var failureSkipToken = 0
+
+      /** 取消排队中的「失败后跳下一首」。任何手动操作与新的一次加载都会调它。 */
+      function cancelFailureSkip() {
+        failureSkipToken += 1
+        if (failureSkipTimer !== 0) {
+          window.clearTimeout(failureSkipTimer)
+          failureSkipTimer = 0
+        }
+      }
+
+      /** 排队跳下一首：提示停留 SKIP_DELAY_MS 后执行，期间换了歌或用户动手就作废。 */
+      function scheduleFailureSkip(next) {
+        cancelFailureSkip()
+        var mine = failureSkipToken
+        var forLoad = loadToken
+        failureSkipTimer = window.setTimeout(function () {
+          failureSkipTimer = 0
+          if (mine !== failureSkipToken || forLoad !== loadToken) return
+          load(next, true)
+        }, PlayerOnlineFailure.SKIP_DELAY_MS)
+      }
       // Media Session artwork: Windows SMTC does not reliably load the Host's proxy URL,
       // but it accepts a data URL. Cache one compressed image per cover source, fetch it
       // after the audio settles, and never rebuild metadata on every position tick.
@@ -32005,6 +32064,7 @@ window.__ModuleLoader__.load({
           return
         }
         errorStreak += 1
+        // 失败先停在原地：提示要留给人看清，跳曲由 scheduleFailureSkip 延后执行。
         // An online track that could not be played says so: the queue stops on it, so the
         // "skipped to the next track" wording would be wrong there.
         if (reason === '' && failedTrack !== null && failedTrack.onlineProvider) reason = t('page.playbackFailedMedia')
@@ -32015,17 +32075,23 @@ window.__ModuleLoader__.load({
         if (failedTrack !== null && failedTrack.onlineProvider) {
           // Folia's autoSkipUnplayable: a track the account cannot play is skipped like a
           // taken-down one instead of parking the queue on it. A run of failures stops.
-          if (readPrefs().autoSkipUnplayable === true && state.queue.length > 1 && errorStreak <= 3) {
-            var skipTo = nextQueueIndex(state.queue.length, state.index, state.loop)
-            if (skipTo < 0) { errorStreak = 0; stopElement(); return }
-            load(skipTo, true)
+          var onlineDecision = PlayerOnlineFailure.afterFailure('audio-unplayable', {
+            autoSkip: readPrefs().autoSkipUnplayable === true,
+            streak: errorStreak,
+            queueLength: state.queue.length,
+          })
+          var skipTo = onlineDecision.action === 'skip' ? nextQueueIndex(state.queue.length, state.index, state.loop) : -1
+          if (skipTo < 0) {
+            errorStreak = 0
+            stopElement()
             return
           }
-          errorStreak = 0
           stopElement()
+          scheduleFailureSkip(skipTo)
           return
         }
-        if (errorStreak > 3 || state.queue.length <= 1) {
+        // 本地曲目解码失败：同样先停一下再跳，连续失败到上限就停住。
+        if (errorStreak > PlayerOnlineFailure.MAX_CONSECUTIVE_SKIPS || state.queue.length <= 1) {
           errorStreak = 0
           stopElement()
           return
@@ -32036,7 +32102,8 @@ window.__ModuleLoader__.load({
           stopElement()
           return
         }
-        load(nextAfterError, true)
+        stopElement()
+        scheduleFailureSkip(nextAfterError)
       }
 
       function releaseObjectUrl() {
@@ -32564,17 +32631,20 @@ window.__ModuleLoader__.load({
       /** Folia's stop/skip decision for one classified failure. */
       function onlineFailureSkipOrStop(caseId) {
         var autoSkip = readPrefs().autoSkipUnplayable === true
-        var decision = PlayerOnlineFailure.decide(caseId, { autoSkip: autoSkip })
         errorStreak += 1
-        if (!decision.shouldStop && state.queue.length > 1 && errorStreak <= 3) {
-          var next = nextQueueIndex(state.queue.length, state.index, state.loop)
-          if (next >= 0) {
-            load(next, true)
-            return
-          }
+        var next = PlayerOnlineFailure.afterFailure(caseId, {
+          autoSkip: autoSkip,
+          streak: errorStreak,
+          queueLength: state.queue.length,
+        }).action === 'skip' ? nextQueueIndex(state.queue.length, state.index, state.loop) : -1
+        if (next < 0) {
+          errorStreak = 0
+          stopElement()
+          return
         }
-        errorStreak = 0
+        // 先把声音真的停下，再排队跳：提示停留期间列表不能继续滚动。
         stopElement()
+        scheduleFailureSkip(next)
       }
 
       function playOnlineEntry(item, token, loudness) {
@@ -32599,7 +32669,10 @@ window.__ModuleLoader__.load({
                 return
               }
               if (info && info.ok === false) {
-                showToast(onlineFailureText(info.case, { source: sourceLabelOf(item.onlineProvider) }))
+                showToast(
+                  onlineFailureText(info.case, { source: sourceLabelOf(item.onlineProvider) }),
+                  PlayerOnlineFailure.SKIP_DELAY_MS,
+                )
                 loudness.resolve()
                 onlineFailureSkipOrStop(info.case)
                 return
@@ -33042,6 +33115,8 @@ window.__ModuleLoader__.load({
       function load(at, autoplay) {
         var item = state.queue[at]
         if (!item) return
+        // 新的加载（无论手动还是失败后排队的那次）让旧的「失败后跳曲」作废。
+        cancelFailureSkip()
         // 用户「点了这首歌」：出事时这一条比任何堆栈都先说明问题在哪儿。
         if (typeof mpAction === 'function') {
           mpAction('load', {
@@ -34155,6 +34230,7 @@ window.__ModuleLoader__.load({
           api.moveQueue(at, target)
         },
         play: function () {
+          cancelFailureSkip()
           if (typeof mpAction === 'function') mpAction('play')
           if (!leaderElection.isLeader()) return
           if (mpHifiActive()) {
@@ -34198,6 +34274,7 @@ window.__ModuleLoader__.load({
           }
         },
         pause: function () {
+          cancelFailureSkip()
           if (typeof mpAction === 'function') mpAction('pause')
           pendingAutoplay = false
           if (mpHifiActive()) {
@@ -37254,16 +37331,18 @@ window.__ModuleLoader__.load({
       })
     }
 
-    function showToast(text) {
+    function showToast(text, durationMs) {
       var message = String(text || '')
       if (message === '') return
       var seq = toastStore.get().seq + 1
       toastStore.set({ text: message, seq: seq })
       if (toastTimer !== null) clearTimeout(toastTimer)
+      // 默认 1.8 秒；失败提示要留到跳曲之前（见 online-failure 的 SKIP_DELAY_MS）。
+      var hold = Number(durationMs) > 0 ? Number(durationMs) : 1800
       toastTimer = setTimeout(function () {
         toastTimer = null
         if (toastStore.get().seq === seq) toastStore.set({ text: '', seq: seq })
-      }, 1800)
+      }, hold)
     }
 
     // ── src/client/components/common/select.js
@@ -56206,7 +56285,11 @@ window.__ModuleLoader__.load({
       useEffect(function () {
         return player.subscribeError(function (info) {
           var reason = info && typeof info.reason === 'string' ? info.reason.trim() : ''
-          showToast(reason ? t('page.playbackFailed', { reason: reason }) : t('page.playbackFailedNoReason'))
+          // 失败提示要停到跳下一首之前：停留时长与「失败后延迟跳曲」用同一个常量。
+          showToast(
+            reason ? t('page.playbackFailed', { reason: reason }) : t('page.playbackFailedNoReason'),
+            PlayerOnlineFailure.SKIP_DELAY_MS,
+          )
         })
       }, [])
 
