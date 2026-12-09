@@ -21,6 +21,11 @@ export const DEFAULTS = Object.freeze({
   /** New-version check: on by default, at most once per `updateCheckIntervalHours`. */
   updateCheck: true,
   updateCheckIntervalHours: 1,
+  /**
+   * 诊断日志：写 `<数据目录>/logs/music/<日期>.jsonl`，7 天自动清理。
+   * 默认开——要查的问题发生在用户手上时，日志必须已经在那里了，不能要求人先复现再开。
+   */
+  diagnostics: true,
 })
 
 /** Extensions the scanner may emit; anything else is ignored on disk. */
@@ -64,7 +69,7 @@ function clampInt(value, fallback, min, max) {
  * extension list means "everything supported".
  *
  * @param {unknown} raw
- * @returns {{ roots: string[], hiddenRoots: string[], depth: number, extensions: string[], onlineQuality: string, cacheDir: string, watchFolders: boolean, updateCheck: boolean, updateCheckIntervalHours: number }}
+ * @returns {{ roots: string[], hiddenRoots: string[], depth: number, extensions: string[], onlineQuality: string, cacheDir: string, watchFolders: boolean, updateCheck: boolean, updateCheckIntervalHours: number, diagnostics: boolean }}
  */
 export function normalizeConfig(raw) {
   const input = raw !== null && typeof raw === 'object' ? raw : {}
@@ -107,7 +112,9 @@ export function normalizeConfig(raw) {
     ? Math.min(168, Math.max(1, Math.round(rawInterval)))
     : DEFAULTS.updateCheckIntervalHours
 
-  return { roots, hiddenRoots, depth, extensions, onlineQuality, cacheDir, watchFolders, updateCheck, updateCheckIntervalHours }
+  const diagnostics = input.diagnostics !== false
+
+  return { roots, hiddenRoots, depth, extensions, onlineQuality, cacheDir, watchFolders, updateCheck, updateCheckIntervalHours, diagnostics }
 }
 
 /**

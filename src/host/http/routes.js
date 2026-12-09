@@ -271,6 +271,8 @@ export function createRoutes({
   hifi,
   hifiInstaller,
   hifiSession,
+  diag,
+  diagnostics,
 }) {
   /** '' in settings means the plugin's own data directory. */
   const settingsDir = typeof settings.dir === 'string' && settings.dir !== '' ? settings.dir : ''
@@ -453,7 +455,7 @@ export function createRoutes({
       // Online lyric lookup (NetEase), then save the chosen LRC next to the track.
       if (await handleLyricsRoutes({ settings, resolveTrack, stats, lyricRecords, localLyricMatcher, lyricPriorityOf, lyricFormatOrderOf, lyricPreferredOf, localLyricPayload, online }, req, res, { pathname, method, params })) return
 
-      if (await handleDebugRoutes({ debugReports }, req, res, { pathname, method, params })) return
+      if (await handleDebugRoutes({ debugReports, diag, diagnostics }, req, res, { pathname, method, params })) return
       if (await handleDataRoutes({ settings, resolveTrack, playlists, stats, playback, favorites, mediaCache, resetData, lyricState, cacheDirOf, LYRIC_EXPORT_EXT, lyricExportName, lyricRecords, lyricPriorityOf, lyricFormatOrderOf, trash, online, lyricMatch }, req, res, { pathname, method, params })) return
       if (await handleOnlineSearchRoutes({ searchOnline }, req, res, { pathname, method })) return
 
@@ -461,6 +463,8 @@ export function createRoutes({
 
       return fail(res, 404, 'NO_ROUTE', `未知接口：${method} ${pathname}`)
     } catch (error) {
+      // 被静默吞掉的 500 正是「点了没反应」的来源：失败现场在这里落一行，别只回给前端。
+      diag?.child?.('Music:Http')?.error('unhandled', error, { method: req.method ?? '', url: String(req.url ?? '') })
       // A request that raced the app quitting may already have a destroyed socket; a
       // failed 500 write must not turn into an unhandled rejection that stops the Host.
       try {

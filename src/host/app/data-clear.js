@@ -24,6 +24,8 @@ export const STORE_OF_CATEGORY = Object.freeze({
   lyrics: 'lyricRecords',
   playback: 'playback',
   cache: 'mediaCache',
+  // 诊断日志没有内存副本：写盘器每次写都是追加，删干净文件就够。
+  logs: null,
   trash: null,
   other: null,
 })

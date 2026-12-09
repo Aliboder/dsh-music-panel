@@ -1,29 +1,65 @@
 /**
- * 客户端歌词管线的诊断报告（内存里保留最近 40 条）。
+ * 客户端诊断上报，以及诊断日志的读口。
+ *
+ * 上报仍然在内存里留最近 40 条（老的通道，面板和测试用它），同时把每一条写进诊断日志：
+ * 客户端自己才知道的现场（歌词升级、解码失败、audio 报错）Host 记不到。
+ *
+ * `/debug/logs` 与 agent 工具 `music_diagnostics` 是同一个读口（services/diagnostics/report.js），
+ * 面板将来要显示日志时直接走这里，不必再实现一套。
  */
 import { fail, readJson, sendJson } from '../http.js'
 
 function ok(res, ...args) { sendJson(res, ...args); return true }
 function err(res, ...args) { fail(res, ...args); return true }
 
-export async function handleDebugRoutes(ctx, req, res, route) {
-  const { debugReports } = ctx
-  const { pathname, method } = route
-    if (pathname === '/debug/report' && method === 'POST') {
-      let body
-      try {
-        body = await readJson(req)
-      } catch {
-        return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
-      }
-      debugReports.push({ at: Date.now(), report: body })
-      while (debugReports.length > 40) debugReports.shift()
-      return ok(res, 200, { ok: true })
-    }
+/** 内存里留这么多条上报。 */
+const REPORT_LIMIT = 40
 
-    if (pathname === '/debug/report' && method === 'GET') {
-      return ok(res, 200, { ok: true, reports: debugReports })
+function numberOf(value, fallback) {
+  const raw = Array.isArray(value) ? value[0] : value
+  const parsed = Number(raw)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
+}
+
+function textOf(value, fallback = '') {
+  const raw = Array.isArray(value) ? value[0] : value
+  return typeof raw === 'string' && raw !== '' ? raw : fallback
+}
+
+export async function handleDebugRoutes(ctx, req, res, route) {
+  const { debugReports, diag, diagnostics } = ctx
+  const { pathname, method, params } = route
+
+  if (pathname === '/debug/report' && method === 'POST') {
+    let body
+    try {
+      body = await readJson(req)
+    } catch {
+      return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
     }
+    debugReports.push({ at: Date.now(), report: body })
+    while (debugReports.length > REPORT_LIMIT) debugReports.shift()
+    // 客户端报上来的现场进同一份日志：agent 不用分两个地方查。
+    diag?.child?.('Music:Client')?.event('report', body !== null && typeof body === 'object' ? body : { value: body })
+    return ok(res, 200, { ok: true })
+  }
+
+  if (pathname === '/debug/report' && method === 'GET') {
+    return ok(res, 200, { ok: true, reports: debugReports })
+  }
+
+  if (pathname === '/debug/logs' && method === 'GET') {
+    if (diagnostics === undefined || diagnostics === null) return err(res, 503, 'NO_DIAGNOSTICS', '诊断日志没有接线')
+    const report = diagnostics.report({
+      sinceMinutes: numberOf(params?.sinceMinutes ?? params?.since, 60),
+      level: textOf(params?.level, 'all'),
+      scope: textOf(params?.scope, ''),
+      query: textOf(params?.q, ''),
+      limit: numberOf(params?.limit, 30),
+      lines: textOf(params?.lines, '1') !== '0',
+    })
+    return ok(res, 200, { ok: true, text: report.text, meta: report.meta })
+  }
 
   return false
 }

@@ -36,6 +36,8 @@ const CATEGORIES = [
   // The new-version check cache is regenerable state: clearing the cache clears it too.
   { id: 'cache', label: 'cache', names: ['cache', 'update-check.json', 'update-check.json.bak', 'online-songs.json'] },
   { id: 'trash', label: 'trash', names: ['trash'] },
+  // 诊断日志（`logs/music/<日期>.jsonl`，写盘器自己清 7 天）：可以单独清，也随「清空全部」一起走。
+  { id: 'logs', label: 'logs', names: ['logs'] },
 ]
 
 function categoryOf(name) {
@@ -102,7 +104,7 @@ export async function inspectData(dir) {
 }
 
 /** Categories a single row may clear; settings and accounts are only cleared wholesale. */
-export const CLEARABLE_CATEGORIES = ['favorites', 'playlists', 'stats', 'lyrics', 'playback', 'cache', 'trash', 'other']
+export const CLEARABLE_CATEGORIES = ['favorites', 'playlists', 'stats', 'lyrics', 'playback', 'cache', 'trash', 'logs', 'other']
 
 /**
  * Remove one category's entries from the plugin data directory. Settings and sign-ins are

@@ -33,6 +33,8 @@ import { createUpdateChecker } from './src/host/services/update/checker.js'
 import { createHifiRuntime } from './src/host/services/hifi/runtime.js'
 import { createHifiInstaller } from './src/host/services/hifi/installer.js'
 import { createHifiSession } from './src/host/services/hifi/session.js'
+import { createDiagnosticsLog } from './src/host/services/diagnostics/logger.js'
+import { createDiagnosticsReader } from './src/host/services/diagnostics/report.js'
 
 /** Cordis plugin name. */
 export const name = 'music'
@@ -47,6 +49,10 @@ export const inject = ['webServer']
 export function apply(ctx, rawConfig) {
   const config = rawConfig !== null && typeof rawConfig === 'object' ? rawConfig : {}
   const settings = createSettings({ dshHome: config.dshHome, seed: config })
+  // 诊断日志：`<数据目录>/logs/music/<日期>.jsonl`，7 天自动清。先按「开」建起来，
+  // 读到设置里的开关再决定要不要接着写——启动期那几行往往就是问题本身。
+  const diag = createDiagnosticsLog({ dir: settings.dir })
+  const diagnostics = createDiagnosticsReader({ root: settings.dir })
   // 交出去过的歌的侧车（QQ 的 songmid 等）：取流时按 id 找回，重启后仍在。
   initSongRegistry(settings.dir)
   const stats = createStats({ dir: settings.dir })
@@ -82,6 +88,7 @@ export function apply(ctx, rawConfig) {
   // The cache directory lives in settings.json; read it once at startup, then switch.
   void settings.read().then((config) => {
     mediaCache.setDir(cacheDirFor(config))
+    diag.setEnabled(config.diagnostics !== false)
     return watcher.sync()
   }).catch(() => {})
   /**
@@ -124,6 +131,8 @@ export function apply(ctx, rawConfig) {
     void hifiSession.dispose().catch(() => {})
   }, 'music: hifi session')
   ctx.effect(() => () => watcher.stop(), 'music: folder watcher')
+  // 退出前把攒着的行冲出去：这正是这份日志存在的理由。
+  ctx.effect(() => () => diag.close(), 'music: diagnostics log')
 
   // Register every source while apply() is still running. The HTTP route must not
   // become observable with an empty registry: the client asks for account status
@@ -170,7 +179,10 @@ export function apply(ctx, rawConfig) {
     hifi,
     hifiInstaller,
     hifiSession,
+    diag,
+    diagnostics,
   })
+  diag.child('Music:Host').event('start', { dir: settings.dir })
 
 
   // Sources stay registered for the plugin lifetime; only the cleanup is deferred.
@@ -249,6 +261,102 @@ export function apply(ctx, rawConfig) {
     }, 'music-control-tool')
   }
 
+  // 让 agent 自己读诊断日志：播放失败时不必再靠用户描述现象。
+  // 同一个 tools.register 口子（music_control 就在这里注册）。
+  if (tools !== undefined && tools !== null && typeof tools.register === 'function') {
+    ctx.effect(() => {
+      const dispose = tools.register(
+        {
+          name: 'music_diagnostics',
+          description:
+            'Read this music plugin\'s diagnostic log to find out why a song failed to play, lyrics did not load, or a provider errored. Start with action="summary" over the last hour, then narrow with "query". The log is JSONL at <data dir>/logs/music/<date>.jsonl and can also be read or grepped directly.',
+          parameters: {
+            type: 'object',
+            properties: {
+              action: {
+                type: 'string',
+                enum: ['summary', 'query', 'tail', 'file'],
+                description:
+                  'summary: aggregates (levels, failure cases, providers, top errors) plus a few sample lines. query: filtered lines only. tail: the last lines this Host process wrote, even before they are flushed to disk. file: where the log lives and which files exist, for reading or grepping directly.',
+              },
+              sinceMinutes: {
+                type: 'number',
+                description: 'How far back to look, in minutes. Default 60, at most 10080 (the log keeps 7 days).',
+              },
+              level: {
+                type: 'string',
+                enum: ['all', 'debug', 'info', 'warn', 'error'],
+                description: 'Only lines at this level. Default all.',
+              },
+              scope: {
+                type: 'string',
+                description: 'Only lines from a module, e.g. Music:Online, Music:Playback, Music:Lyrics, Music:Http, Music:Client.',
+              },
+              query: {
+                type: 'string',
+                description: 'Case-insensitive substring match over the message and its data (a song title, a provider id, a failure case).',
+              },
+              limit: {
+                type: 'number',
+                description: 'How many sample lines to return. Default 30, at most 200.',
+              },
+            },
+            required: ['action'],
+            additionalProperties: false,
+          },
+          output: {
+            schema: {
+              type: 'object',
+              properties: { text: { type: 'string' } },
+              additionalProperties: true,
+            },
+            render: (args) => [{ type: 'text', text: String(args?.text ?? '') }],
+          },
+          async execute(args) {
+            const input = args !== null && typeof args === 'object' ? args : {}
+            const action = String(input.action ?? 'summary')
+            const limit = Number.isFinite(Number(input.limit)) ? Math.min(200, Math.max(1, Math.trunc(Number(input.limit)))) : 30
+
+            if (action === 'file') {
+              const files = diag.files()
+              const rows = files.length === 0
+                ? ['（还没有文件，日志可能刚开启或还没写出去）']
+                : files.map((name) => `  ${name}`)
+              return {
+                text: [
+                  `诊断日志目录：${join(settings.dir, 'logs', 'music')}`,
+                  `当前进程正在写：${diag.currentFile() ?? '（未打开）'}`,
+                  `开关：${diag.enabled ? '开' : '关（设置里关掉后不会再写）'}`,
+                  '已有文件：',
+                  ...rows,
+                  '格式：JSONL，一行一条 {t,level,scope,msg,data}；可以直接 read/grep 这些文件。',
+                ].join('\n'),
+              }
+            }
+
+            if (action === 'tail') {
+              const rows = diag.recent(limit)
+              if (rows.length === 0) return { text: '这个进程还没写过日志（或日志开关是关的）。' }
+              return { text: rows.map((entry) => JSON.stringify(entry)).join('\n') }
+            }
+
+            const report = diagnostics.report({
+              sinceMinutes: input.sinceMinutes,
+              level: input.level,
+              scope: input.scope,
+              query: input.query,
+              limit,
+              lines: true,
+            })
+            return { text: report.text }
+          },
+        },
+        {},
+      )
+      return typeof dispose === 'function' ? dispose : () => {}
+    }, 'music-diagnostics-tool')
+  }
+
   // Let the model know about online playback sources.
   const systemPrompt = typeof ctx.get === 'function' ? ctx.get('systemPrompt') : undefined
   if (systemPrompt !== undefined && systemPrompt !== null && typeof systemPrompt.section === 'function') {
@@ -256,7 +364,7 @@ export function apply(ctx, rawConfig) {
       systemPrompt.section({
         name: 'tool:music-online',
         order: 117,
-        text: '在线音乐：music_control 的 source 可设为 netease / qq / kugouLite（酷狗，概念版客户端）/ bodian（波点）/ qishui（汽水）/ navidrome（自建 Navidrome 或 Subsonic 服务器），按歌名或歌手在线搜索并播放（未登录只播免费曲；用户可在「设置 → 在线」扫码登录以提升音质，Navidrome 则在此填写服务器地址与账号）。',
+        text: '在线音乐：music_control 的 source 可设为 netease / qq / kugouLite（酷狗，概念版客户端）/ bodian（波点）/ qishui（汽水）/ navidrome（自建 Navidrome 或 Subsonic 服务器），按歌名或歌手在线搜索并播放（未登录只播免费曲；用户可在「设置 → 在线」扫码登录以提升音质，Navidrome 则在此填写服务器地址与账号）。播放失败、歌词没出来或在线源报错时，先用 music_diagnostics（action="summary" 再 "query"）读插件自己的诊断日志定位，不要只凭现象猜测。',
       })
       return () => {}
     }, 'music-online-prompt')
