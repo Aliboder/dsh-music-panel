@@ -45,7 +45,7 @@ var MP_I18N_EN_ONLINE = {
   'online.failRegion': 'This song is not available in this region',
   'online.failNotConfigured': 'This platform is not configured yet',
   'online.failTakenDown': 'This song is taken down or unavailable',
-  'online.failNoAudio': 'The platform returned no playable audio',
+  'online.failNoAudio': '{source} returned no audio',
   'online.failAudioUnplayable': 'The audio cannot be played',
   'online.failRefused': 'The platform refused the playback request',
   'online.failUnreachable': 'Cannot reach the platform; check the network',

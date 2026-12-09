@@ -301,6 +301,29 @@ try {
     globalThis.fetch = oldFetch
   }
 }
+
+// 平台自己的拒流（没有这首歌、登录态失效）到这一层只剩上游原文。分类必须跟着响应回去，
+// 客户端才能按 case 显示本地化句子（Folia 的 failure.noAudio：{provider}未返回音频）；
+// message 保持上游原文，日志和排查要的是原因。
+{
+  const oldStream = omni.stream
+  omni.stream = async () => {
+    const error = new Error('Qishui did not return the track')
+    error.code = 'not-playable'
+    throw error
+  }
+  try {
+    const res = fakeRes()
+    await handler(fakeReq('/music/online/stream?provider=qishui&id=7280411092651919423&quality=standard'), res)
+    assert.equal(res.status, 502, 'a refusal still ends as a failed stream, never as silence')
+    const body = res.json()
+    assert.equal(body.error.code, 'STREAM_FAILED')
+    assert.equal(body.error.case, 'no-audio', 'the failure case travels so the client can localize it')
+    assert.match(body.error.message, /did not return the track/, 'the raw upstream reason stays for logs')
+  } finally {
+    omni.stream = oldStream
+  }
+}
 } finally {
   omni.stream = originalStream
   globalThis.fetch = originalFetch

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.8"
-    var CLIENT_BUILD = "739b83ca0029"
+    var CLIENT_BUILD = "14b643abc6a0"
 
     // ── src/client/app/runtime.js
     /**
@@ -2251,7 +2251,9 @@ window.__ModuleLoader__.load({
       'online.failRegion': '这首歌在当前地区不可用',
       'online.failNotConfigured': '该平台尚未配置',
       'online.failTakenDown': '这首歌已下架或不可用',
-      'online.failNoAudio': '平台没有返回可播放的音频',
+      // 照搬 Folia 的 failure.noAudio（"{{provider}}未返回音频"，占位符按本表约定写成 {source}），
+      // 同一句话也覆盖 QQ 的「没给播放链接」。
+      'online.failNoAudio': '{source}未返回音频',
       'online.failAudioUnplayable': '音频无法播放',
       'online.failRefused': '平台拒绝了播放请求',
       'online.failUnreachable': '连接平台失败，请检查网络',
@@ -4457,7 +4459,7 @@ window.__ModuleLoader__.load({
       'online.failRegion': 'This song is not available in this region',
       'online.failNotConfigured': 'This platform is not configured yet',
       'online.failTakenDown': 'This song is taken down or unavailable',
-      'online.failNoAudio': 'The platform returned no playable audio',
+      'online.failNoAudio': '{source} returned no audio',
       'online.failAudioUnplayable': 'The audio cannot be played',
       'online.failRefused': 'The platform refused the playback request',
       'online.failUnreachable': 'Cannot reach the platform; check the network',
@@ -32555,8 +32557,8 @@ window.__ModuleLoader__.load({
 
       // 失败分类与「停 / 跳 / 重试」规则在 player/engine/online-failure.js（PlayerOnlineFailure）。
       // 这里只负责执行：翻译文案、累加错误连击、决定跳下一首还是停住。
-      function onlineFailureText(caseId) {
-        return t(PlayerOnlineFailure.keyOf(caseId))
+      function onlineFailureText(caseId, params) {
+        return t(PlayerOnlineFailure.keyOf(caseId), params)
       }
 
       /** Folia's stop/skip decision for one classified failure. */
@@ -32597,7 +32599,7 @@ window.__ModuleLoader__.load({
                 return
               }
               if (info && info.ok === false) {
-                showToast(onlineFailureText(info.case))
+                showToast(onlineFailureText(info.case, { source: sourceLabelOf(item.onlineProvider) }))
                 loudness.resolve()
                 onlineFailureSkipOrStop(info.case)
                 return
@@ -33157,8 +33159,12 @@ window.__ModuleLoader__.load({
                 return null
               })
               .then(function (body) {
-                var reason =
-                  body && body.error && typeof body.error.message === 'string' ? body.error.message : ''
+                // 取流失败也带分类：按 case 取本地化文案（Folia 的 noAudio 是「{{provider}}未返回音频」），
+                // 分类不出来才退回上游原文——英文错误码不该直接进 toast。
+                var caseId = body && body.error && typeof body.error.case === 'string' ? body.error.case : ''
+                var reason = caseId !== ''
+                  ? onlineFailureText(caseId, { source: sourceLabelOf(item.onlineProvider) })
+                  : body && body.error && typeof body.error.message === 'string' ? body.error.message : ''
                 throw new Error(reason || 'HTTP ' + response.status)
               })
           })

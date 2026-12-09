@@ -47,7 +47,9 @@ var MP_I18N_ZH_ONLINE = {
   'online.failRegion': '这首歌在当前地区不可用',
   'online.failNotConfigured': '该平台尚未配置',
   'online.failTakenDown': '这首歌已下架或不可用',
-  'online.failNoAudio': '平台没有返回可播放的音频',
+  // 照搬 Folia 的 failure.noAudio（"{{provider}}未返回音频"，占位符按本表约定写成 {source}），
+  // 同一句话也覆盖 QQ 的「没给播放链接」。
+  'online.failNoAudio': '{source}未返回音频',
   'online.failAudioUnplayable': '音频无法播放',
   'online.failRefused': '平台拒绝了播放请求',
   'online.failUnreachable': '连接平台失败，请检查网络',

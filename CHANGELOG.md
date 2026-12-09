@@ -2,6 +2,12 @@
 
 ## 未发布
 
+### 修复内容
+
+- 修复系统媒体卡片（Windows SMTC）不显示歌名/歌手/封面：封面流水线从 core 抽出时漏了四个状态变量声明，在线歌只要有封面 URL 就会抛 `ReferenceError` 并被同步层的 catch 吞掉，metadata 从未写入——Windows 退回显示网页标题。顺带把媒体会话与封面流水线按职责重写（发布状态从五个变量收成一个 `publishedKey`），同步过程的异常不再静默。
+- 修复切走标签页时播放进度与播放状态没有保存：`flushOnHide` 里 `flushSessionPosition` / `savePlaybackState` 是裸调用（与原 `flushListening` 同类），每次都抛 ReferenceError 被吞。
+- 取流失败不再把上游英文错误码直接弹给用户：`/online/stream` 的兜底 catch 现在按 Folia 的 failure case 分类并把 `case` 一起返回，客户端用本地化文案（照搬 Folia `failure.noAudio` 的「{平台}未返回音频」）；分类不出的失败仍保留上游原文。
+
 ## 0.50.8 — 2026-12-09
 
 ### 新特性

@@ -307,11 +307,16 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           if (!res.writableEnded) res.end()
   return true
         }
+        // 平台自己的拒流（登录态失效、平台没这首歌）到这里只剩一句上游原文；分类交给界面层，
+        // 客户端按 case 取本地化文案（Folia 的 noAudio 是「{{provider}}未返回音频」）。
+        // message 保持上游原文：日志与排查要的是原因，不是给人看的句子。
+        const failure = onlineFailureOf(provider, error)
         return err(
           res,
           502,
           'STREAM_FAILED',
           error instanceof Error ? error.message : '在线播放失败',
+          { case: failure.case },
         )
       }
     }

@@ -1133,8 +1133,8 @@ var mseFallbackToken = -1
 
   // 失败分类与「停 / 跳 / 重试」规则在 player/engine/online-failure.js（PlayerOnlineFailure）。
   // 这里只负责执行：翻译文案、累加错误连击、决定跳下一首还是停住。
-  function onlineFailureText(caseId) {
-    return t(PlayerOnlineFailure.keyOf(caseId))
+  function onlineFailureText(caseId, params) {
+    return t(PlayerOnlineFailure.keyOf(caseId), params)
   }
 
   /** Folia's stop/skip decision for one classified failure. */
@@ -1175,7 +1175,7 @@ var mseFallbackToken = -1
             return
           }
           if (info && info.ok === false) {
-            showToast(onlineFailureText(info.case))
+            showToast(onlineFailureText(info.case, { source: sourceLabelOf(item.onlineProvider) }))
             loudness.resolve()
             onlineFailureSkipOrStop(info.case)
             return
@@ -1735,8 +1735,12 @@ var mseFallbackToken = -1
             return null
           })
           .then(function (body) {
-            var reason =
-              body && body.error && typeof body.error.message === 'string' ? body.error.message : ''
+            // 取流失败也带分类：按 case 取本地化文案（Folia 的 noAudio 是「{{provider}}未返回音频」），
+            // 分类不出来才退回上游原文——英文错误码不该直接进 toast。
+            var caseId = body && body.error && typeof body.error.case === 'string' ? body.error.case : ''
+            var reason = caseId !== ''
+              ? onlineFailureText(caseId, { source: sourceLabelOf(item.onlineProvider) })
+              : body && body.error && typeof body.error.message === 'string' ? body.error.message : ''
             throw new Error(reason || 'HTTP ' + response.status)
           })
       })
