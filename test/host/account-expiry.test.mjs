@@ -142,3 +142,36 @@ test('omni.signInRanOut：有就调，没有就安静返回 false', async () => 
   assert.equal(await omni.signInRanOut('plain'), false, '没有这一步不是错误')
   assert.equal(await omni.signInRanOut('missing'), false)
 })
+
+test('过期之后：状态页不会再显示这个账号（真实 store）', async () => {
+  const { mkdtemp, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { createProviderStore } = await import('../../src/host/providers/provider-store.js')
+  const { createAccountStore } = await import('../../src/host/stores/accounts.js')
+
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-music-expiry-'))
+  const providerStore = createProviderStore({ dir })
+  const accountStore = createAccountStore({ dir })
+  // 造一个「已登录 + 有账号快照」的现场：这正是界面显示账号的依据。
+  await providerStore.setLogin('netease', { cookie: 'MUSIC_U=abc' }, { nickname: '我', avatarUrl: '' })
+  await accountStore.save('netease', {
+    user: { id: 'u1', nickname: '我', avatarUrl: '' },
+    collections: [],
+    likedSongIds: [],
+    freshness: 'fresh',
+    error: null,
+    savedAt: Date.now(),
+  })
+  assert.equal((await providerStore.summary()).netease.loggedIn, true)
+  assert.ok((await accountStore.get('netease')) !== null)
+
+  const omni = fakeOmni([authRequired(), null])
+  const reads = createAccountReads({ accountStore, providerStore, omni, whoWaitMs: 50 })
+  assert.equal(await reads.read('netease'), null)
+
+  assert.equal((await providerStore.summary()).netease.loggedIn, false, '状态页不再显示已登录')
+  assert.equal(await accountStore.get('netease'), null, '账号快照被清掉')
+  assert.equal(omni.state.signInRanOut, 1)
+  await rm(dir, { recursive: true, force: true })
+})
