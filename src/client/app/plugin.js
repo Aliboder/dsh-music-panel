@@ -218,7 +218,7 @@ function apply(ctx) {
     // Folia's motion tree expects a MotionConfig provider (framer 13). The host mounts
     // each slot as its own root, so wrap every slot entry; without it useMotionValue
     // destructures a null context and the whole stage errors.
-    if (typeof MotionConfig === 'function') {
+    if (name !== 'conversation.hero.frame' && typeof MotionConfig === 'function') {
       var Inner = component
       component = function MotionConfigRoot(props) {
         return h(MotionConfig, null, h(Inner, props))
@@ -235,6 +235,10 @@ function apply(ctx) {
   }
 
   mount('shell.overlay', { name: 'shell.overlay', id: 'music-player', order: 15 }, AudioHost)
+  mount('shell.overlay', { name: 'shell.overlay', id: 'music-ambient-lyrics', order: 16 }, function () {
+    return h(SilentBoundary, null, h(AmbientLyricsHost))
+  })
+  mount('conversation.hero.frame', { name: 'conversation.hero.frame', id: 'music-chat-lyrics', order: 100 }, AmbientLyricsChatFrame)
   mount(
     'sidebar.panellist',
     {

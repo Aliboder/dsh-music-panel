@@ -99,6 +99,7 @@ assert.deepEqual(api.inject, ['slots', 'locale'])
 assert.equal(typeof api.apply, 'function')
 
 const mounts = []
+const seats = []
 
 const ctx = {
   effect(factory) {
@@ -114,6 +115,7 @@ const ctx = {
     },
     register(registration) {
       assert.ok(registration.name, 'a registration needs a seat name')
+      seats.push(registration)
       return () => {}
     },
   },
@@ -123,6 +125,8 @@ api.apply(ctx)
 
 assert.deepEqual(mounts, [
   'shell.overlay',
+  'shell.overlay',
+  'conversation.hero.frame',
   'sidebar.panellist',
   'main',
   'conversation.input.dock',
@@ -131,7 +135,9 @@ assert.deepEqual(mounts, [
 assert.equal(texts.length, 1, 'exactly one style element is injected')
 assert.ok(String(texts[0].textContent).includes('.mp-root'), 'the player styles are in place')
 assert.ok(String(texts[0].textContent).includes('.mp-audio-host'), 'the resident audio host style is in place')
-assert.equal(registrations.length, 13, 'style + engine + audio focus + sleep timer + flush/leader listeners + control drainer + recent plays recorder + five seats are effects')
+assert.ok(seats.some((seat) => seat.name === 'shell.overlay' && seat.id === 'music-ambient-lyrics'))
+assert.ok(seats.some((seat) => seat.name === 'conversation.hero.frame' && seat.id === 'music-chat-lyrics'))
+assert.equal(registrations.length, 8 + seats.length, 'the engine lifecycle and each seat have their own effect')
 assert.equal(typeof window.__dshMusicAudioFocus?.begin, 'function', 'the TTS/audio-focus window API is installed')
 assert.equal(typeof window.__dshMusicAudioFocus?.end, 'function', 'the TTS/audio-focus release API is installed')
 window.__dshMusicAudioFocus.begin('tts', { level: 0.2, fadeMs: 0 })

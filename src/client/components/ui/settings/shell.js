@@ -237,6 +237,7 @@ function SettingsSheet(props) {
     postJson(API + 'data/clear', { confirm: 'clear-all' })
       .then(function () {
         clearPluginLocalStorage()
+        prefsStore.set(function () { return readPrefs() })
         setResetBusy(false)
         setResetStage(0)
         showToast(t('data.resetDone'))

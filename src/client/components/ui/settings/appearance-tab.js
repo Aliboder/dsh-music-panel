@@ -46,6 +46,7 @@ function createAppearanceTab(deps) {
           onPick: function (next) { patchPrefs({ lyricStyle: next, lyricStyleChosen: true }) },
         }),
       ),
+      h(AmbientLyricsSettings, { key: 'ambient-lyrics', prefs: prefs, patchPrefs: patchPrefs }),
       settingsDisclosure('bg-mode', t('sheet.background'), bgLabel,
         h(LookChoiceGrid, {
           kind: 'bgMode',

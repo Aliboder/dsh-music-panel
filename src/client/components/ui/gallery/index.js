@@ -20,6 +20,9 @@ function ComponentGallery(props) {
   var switchPair = useState(true)
   var switchOn = switchPair[0]
   var setSwitchOn = switchPair[1]
+  var [ambientLyricsPrefs, setAmbientLyricsPrefs] = useState({
+    idleLyricsEnabled: false, idleLyricsDelaySec: 15, chatLyricsBackgroundEnabled: false,
+  })
 
   var checkPair = useState(true)
   var checked = checkPair[0]
@@ -115,6 +118,17 @@ function ComponentGallery(props) {
 
   function formSection() {
     return [
+      h(GalleryCase, {
+        key: 'ambient-lyrics',
+        title: t('settings.groupPlayerLook'),
+        adapter: 'Switch / Input',
+        code: "h(AmbientLyricsSettings, { prefs, patchPrefs })",
+      }, h(AmbientLyricsSettings, {
+        prefs: ambientLyricsPrefs,
+        patchPrefs: function (patch) {
+          setAmbientLyricsPrefs(function (previous) { return Object.assign({}, previous, patch) })
+        },
+      })),
       h(
         'div',
         { key: 'grid', className: 'mp-gallery-grid' },
