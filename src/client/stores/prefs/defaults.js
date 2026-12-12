@@ -73,6 +73,9 @@ var PREF_DEFAULTS = {
   /** 外观: lyric style, Folia shell background and where the accent comes from (28-look.js). */
   lyricStyle: 'classic',
   lyricStyleChosen: false,
+  idleLyricsEnabled: false,
+  idleLyricsDelaySec: 15,
+  chatLyricsBackgroundEnabled: false,
   /** Style ids in the random lyric pool; null means every real style (including 静止). */
   lyricStyleRandomPool: null,
   /** Folia classic's own tuning; defaults are the upstream DEFAULT_CLASSIC_TUNING. */

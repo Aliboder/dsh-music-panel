@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.9"
-    var CLIENT_BUILD = "c3bc07fc907f"
+    var CLIENT_BUILD = "e00cea25b86a"
 
     // ── src/client/app/runtime.js
     /**
@@ -2621,6 +2621,12 @@ window.__ModuleLoader__.load({
         'settings.appearancePlayer': '播放页',
         'settings.appearancePlayerHint': '默认外观；播放页编辑会同步。',
         'settings.groupPlayerLook': '播放页外观',
+        'settings.idleLyrics': '待机时全屏显示歌词',
+        'settings.idleLyricsDesc': '播放音乐时，长时间未操作便在 DSH 全屏显示所选歌词样式。移动鼠标或按键即可退出。',
+        'settings.idleLyricsDelay': '待机触发延时',
+        'settings.idleLyricsDelayDesc': '1–600 秒，默认 15 秒。',
+        'settings.chatLyricsBackground': '在聊天背景显示歌词',
+        'settings.chatLyricsBackgroundDesc': '播放音乐时，在聊天正文后方显示所选歌词样式。',
         'settings.appearanceMeta': '界面、播放页与性能',
         'settings.optDefault': '默认',
         'settings.optSwap': '交换',
@@ -4827,6 +4833,12 @@ window.__ModuleLoader__.load({
         'settings.appearancePlayer': 'Now playing',
         'settings.appearancePlayerHint': 'Defaults; edits in the player also apply here.',
         'settings.groupPlayerLook': 'Player appearance',
+        'settings.idleLyrics': 'Show full-screen lyrics when idle',
+        'settings.idleLyricsDesc': 'Show the selected lyrics style across DSH when music is playing and DSH is idle. Move the pointer or press a key to exit.',
+        'settings.idleLyricsDelay': 'Idle delay',
+        'settings.idleLyricsDelayDesc': '1–600 seconds. Default is 15 seconds.',
+        'settings.chatLyricsBackground': 'Show lyrics behind the chat',
+        'settings.chatLyricsBackgroundDesc': 'Show the selected lyrics style behind the chat while music is playing.',
         'settings.appearanceMeta': 'Interface, player and performance',
         'settings.optDefault': 'Default',
         'settings.optSwap': 'Swap',
@@ -22332,6 +22344,9 @@ window.__ModuleLoader__.load({
       /** 外观: lyric style, Folia shell background and where the accent comes from (28-look.js). */
       lyricStyle: 'classic',
       lyricStyleChosen: false,
+      idleLyricsEnabled: false,
+      idleLyricsDelaySec: 15,
+      chatLyricsBackgroundEnabled: false,
       /** Style ids in the random lyric pool; null means every real style (including 静止). */
       lyricStyleRandomPool: null,
       /** Folia classic's own tuning; defaults are the upstream DEFAULT_CLASSIC_TUNING. */
@@ -23212,6 +23227,17 @@ window.__ModuleLoader__.load({
      * 偏好读写：localStorage 迁移、清洗、键清单与保存。
      */
 
+    function normalizeIdleLyricsDelay(value) {
+      var seconds = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '') ? Number(value) : NaN
+      return Number.isFinite(seconds) ? Math.min(600, Math.max(1, Math.round(seconds))) : PREF_DEFAULTS.idleLyricsDelaySec
+    }
+
+    function normalizeAmbientLyricsPrefs(prefs) {
+      prefs.idleLyricsEnabled = prefs.idleLyricsEnabled === true
+      prefs.idleLyricsDelaySec = normalizeIdleLyricsDelay(prefs.idleLyricsDelaySec)
+      prefs.chatLyricsBackgroundEnabled = prefs.chatLyricsBackgroundEnabled === true
+    }
+
     function readPrefs() {
       var merged = {}
       Object.keys(PREF_DEFAULTS).forEach(function (key) {
@@ -23263,6 +23289,7 @@ window.__ModuleLoader__.load({
       var crossfadeSeconds = Number(merged.crossfadeSeconds)
       if (!isFinite(crossfadeSeconds) || crossfadeSeconds < 1) crossfadeSeconds = PREF_DEFAULTS.crossfadeSeconds
       merged.crossfadeSeconds = Math.min(25, Math.max(1, Math.round(crossfadeSeconds)))
+      normalizeAmbientLyricsPrefs(merged)
       if (dropped) {
         try {
           window.localStorage.setItem(PREFS_KEY, JSON.stringify(merged))
@@ -23300,6 +23327,7 @@ window.__ModuleLoader__.load({
           next[key] = patch[key]
         })
       }
+      normalizeAmbientLyricsPrefs(next)
       try {
         window.localStorage.setItem(PREFS_KEY, JSON.stringify(next))
       } catch (error) {
@@ -38109,6 +38137,21 @@ window.__ModuleLoader__.load({
       '.mp-np-extra-hint{margin-top:10px;font-size:11px;color:rgba(255,255,255,.55)}',
     ]
 
+    // ── src/client/styles/theme/ambient-lyrics.js
+    var THEME_AMBIENT_LYRICS = [
+      '.mp-ambient-lyrics-delay{width:6em}',
+      '.mp-ambient-fullscreen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;box-sizing:border-box;overflow:hidden;pointer-events:none;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base)}',
+      '.mp-ambient-fullscreen:popover-open{animation:mp-ambient-lyrics-enter .36s ease-out}',
+      '.mp-ambient-fullscreen::backdrop{pointer-events:none;background:transparent}',
+      '@keyframes mp-ambient-lyrics-enter{from{opacity:0}to{opacity:1}}',
+      '.mp-ambient-chat{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.18}',
+      // The scrollport paints after the background. Keep z-index auto so chat menus can
+      // still rise over shell chrome, as they do without the plugin.
+      '[data-conversation-content]:has(.mp-ambient-chat:not(:empty)) [data-conversation-scroll]{position:relative}',
+      '.mp-ambient-stage,.mp-ambient-lyric-picture{position:absolute;inset:0;overflow:hidden;pointer-events:none}',
+      '.mp-ambient-stage{contain:layout paint}',
+    ].join('\n')
+
     // ── src/client/styles/theme/audio-effects.js
     /**
      * theme: 音频效果面板（音量 / 均衡器）。
@@ -39356,6 +39399,7 @@ window.__ModuleLoader__.load({
       MP_THEME_CSS_SHELL,
       MP_THEME_CSS_LIBRARY,
       MP_THEME_CSS_PLAYER,
+      THEME_AMBIENT_LYRICS,
       MP_THEME_CSS_AUDIO_EFFECTS,
       MP_THEME_CSS_OVERLAYS,
       MP_THEME_CSS_DIALOGS,
@@ -40664,6 +40708,9 @@ window.__ModuleLoader__.load({
       var switchPair = useState(true)
       var switchOn = switchPair[0]
       var setSwitchOn = switchPair[1]
+      var [ambientLyricsPrefs, setAmbientLyricsPrefs] = useState({
+        idleLyricsEnabled: false, idleLyricsDelaySec: 15, chatLyricsBackgroundEnabled: false,
+      })
 
       var checkPair = useState(true)
       var checked = checkPair[0]
@@ -40759,6 +40806,17 @@ window.__ModuleLoader__.load({
 
       function formSection() {
         return [
+          h(GalleryCase, {
+            key: 'ambient-lyrics',
+            title: t('settings.groupPlayerLook'),
+            adapter: 'Switch / Input',
+            code: "h(AmbientLyricsSettings, { prefs, patchPrefs })",
+          }, h(AmbientLyricsSettings, {
+            prefs: ambientLyricsPrefs,
+            patchPrefs: function (patch) {
+              setAmbientLyricsPrefs(function (previous) { return Object.assign({}, previous, patch) })
+            },
+          })),
           h(
             'div',
             { key: 'grid', className: 'mp-gallery-grid' },
@@ -44640,6 +44698,68 @@ window.__ModuleLoader__.load({
       return { sourceInfo: sourceInfo, setSourceInfo: setSourceInfo, priorityKey: lyricPriorityKey }
     }
 
+    // ── src/client/components/ui/now-playing/visuals.js
+    /** The manual page and DSH surfaces feed the same Folia renderers. */
+    function nowPlayingVisuals(snap, time, prefs, lyrics, offsetMs, cover, accent, duration) {
+      var track = snap.queue[snap.index] || null
+      var seed = track === null ? '' : String((track.onlineProvider ? track.onlineId : track.id) || track.path || '')
+      var styleId = mpResolveLyricStyle(prefs.lyricStyle, {
+        seed: seed,
+        time: Number(time.currentTime) || 0,
+        duration: duration,
+        pool: mpStyleRandomPool(prefs.lyricStyleRandomPool),
+      })
+      var lyricGlobalOffsetMs = Math.max(-2000, Math.min(2000, Number(prefs.lyricGlobalOffsetMs) || 0))
+      // Lyric timestamps use song time. A preview starts partway through that timeline.
+      var clipStartSec = (Number(time.clipStartMs) || 0) / 1000
+      var now = lyricClock(time.currentTime + clipStartSec, offsetMs, lyricGlobalOffsetMs)
+      return {
+        styleId: styleId,
+        backdrop: {
+          mode: mpLookId(MP_BG_MODES, prefs.bgMode),
+          cover: cover,
+          accent: accent,
+          seed: seed,
+          url: typeof prefs.bgUrl === 'string' ? prefs.bgUrl : '',
+          latentDisplayMode: prefs.latentDisplayMode,
+          latentColorSource: prefs.latentColorSource,
+        },
+        stage: {
+          lines: lyrics,
+          offsetMs: offsetMs + lyricGlobalOffsetMs,
+          active: lyricActiveIndex(lyrics, now),
+          now: now,
+          prefs: prefs,
+          stylePref: styleId,
+          seed: seed,
+          accent: mpAccentCss(accent),
+          coverUrl: cover,
+          title: track ? trackTitleOf(track) : '',
+          artist: track ? trackArtistOf(track) : '',
+          album: track && track.album ? track.album : '',
+          duration: Number(snap.duration) || (track && Number(track.durationSec)) || 0,
+        },
+      }
+    }
+
+    function useNowPlayingLocalTheme(open, themeSource, track, cover, lyrics) {
+      var trackPath = track ? track.path : ''
+      useEffect(function () {
+        if (open !== true || themeSource !== 'cover' || trackPath === '' || typeof mpEnsureLocalTheme !== 'function') return
+        var text = lyrics.map(function (line) {
+          if (!line) return ''
+          return typeof line.fullText === 'string' ? line.fullText : typeof line.text === 'string' ? line.text : ''
+        }).join('\n')
+        mpEnsureLocalTheme({
+          key: trackPath,
+          cover: cover,
+          lyricsText: text,
+          songTitle: trackTitleOf(track),
+          variation: 0,
+        })
+      }, [open, themeSource, trackPath, cover, lyrics])
+    }
+
     // ── src/client/components/ui/now-playing/index.js
     /**
      * The full-panel player: composition and state. Presentation lives in the sibling
@@ -44759,22 +44879,7 @@ window.__ModuleLoader__.load({
       var flowAccent = useCoverAccent(cover, coverImgRef)
       // Local theme source: generate once per song, entirely on this machine. The sheet's
       // "generate" button forces a fresh variation; this effect only fills the cache.
-      useEffect(function () {
-        if (props.open !== true || prefs.themeSource !== 'cover') return undefined
-        if (trackPath === '' || typeof mpEnsureLocalTheme !== 'function') return undefined
-        var text = lyrics.map(function (line) {
-          if (!line) return ''
-          return typeof line.fullText === 'string' ? line.fullText : typeof line.text === 'string' ? line.text : ''
-        }).join('\n')
-        mpEnsureLocalTheme({
-          key: trackPath,
-          cover: cover,
-          lyricsText: text,
-          songTitle: track ? trackTitleOf(track) : '',
-          variation: 0,
-        })
-        return undefined
-      }, [props.open, prefs.themeSource, trackPath, cover, lyrics])
+      useNowPlayingLocalTheme(props.open, prefs.themeSource, track, cover, lyrics)
       // The player page's backdrop is Folia's shell background (src/render/styles/folia-backdrop.js);
       // the old blurred-cover/ambient layer is gone from the page.
       // Cached online streams carry real codec/sample-rate/bitrate facts; probe the
@@ -44884,12 +44989,6 @@ window.__ModuleLoader__.load({
       // one-shot (a per-run flag would re-arm every pass and loop: see the note in CHANGELOG).
       var npIcu = createNowPlayingIcu({ props: props, snap: snap, time: time, prefs: prefs, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricsLoading: setLyricsLoading, setLyricError: setLyricError, setLyricSource: setLyricSource, setChromeVisible: setChromeVisible, chromePinned: chromePinned, offsetMs: offsetMs, setOffsetMs: setOffsetMs, lyricReload: lyricReload, setLyricReload: setLyricReload, setSourceInfo: setSourceInfo, lyricPriorityKey: lyricPriorityKey, lyricDocRef: lyricDocRef, lyricPrefsKeyRef: lyricPrefsKeyRef, lyricRulesKey: lyricRulesKey })
       var armIcuFolia = npIcu.armIcuFolia
-      var lyricGlobalOffsetMs = Math.max(-2000, Math.min(2000, Number(prefs.lyricGlobalOffsetMs) || 0))
-      // Folia adds the preview clip's start to the element clock (usePlaybackVisualizerBridge),
-      // so a clip cut from the middle of a song still highlights the right line.
-      var clipStartSec = (Number(time.clipStartMs) || 0) / 1000
-      var lyricNow = lyricClock(time.currentTime + clipStartSec, offsetMs, lyricGlobalOffsetMs)
-      var active = lyricActiveIndex(lyrics, lyricNow)
       var duration = effectivePlayerDuration(time.duration, track ? track.durationSec : 0, time.preview === true)
       var favorite = track !== null && props.favoriteSet[track.path] === true
 
@@ -44909,56 +45008,23 @@ window.__ModuleLoader__.load({
       var toggleLyricSettings = npLyric.toggleLyricSettings
       var togglePlayerSheet = npLyric.togglePlayerSheet
       var lyricSegCount = npLyric.lyricSegCount
-      var visualizerSeed = track === null
-        ? ''
-        : track.onlineProvider
-          ? String(track.onlineId || track.path || '')
-          : String(track.id || track.path || '')
+      var visuals = nowPlayingVisuals(snap, time, prefs, lyrics, offsetMs, cover, flowAccent, duration)
       // The player page stays mounted while closed for its slide transition. Do not
       // mount the WebGL/canvas backdrop until the page is actually open: its rAF and
       // shader work otherwise keep running behind the panel and cause frame drops.
       var foliaBackdrop = props.open === true && pageHidden !== true
-        ? h(FoliaBackgroundHost, {
-            mode: mpLookId(MP_BG_MODES, prefs.bgMode),
-            cover: cover,
-            accent: flowAccent,
-            seed: visualizerSeed,
-            url: typeof prefs.bgUrl === 'string' ? prefs.bgUrl : '',
-            latentDisplayMode: prefs.latentDisplayMode,
-            latentColorSource: prefs.latentColorSource,
-          })
+        ? h(FoliaBackgroundHost, visuals.backdrop)
         : null
       // 外观 · 随机: the page paints one concrete style per slice of the song. The same
       // resolved id drives both the stage and the `mp-style-*` class, so CSS variants and
       // the renderer never disagree. The clock is the raw playback position, not the
       // lyric offset, so a lyric nudge does not move the style boundaries.
-      var lyricStyleId = mpResolveLyricStyle(prefs.lyricStyle, {
-        seed: visualizerSeed,
-        time: Number(time.currentTime) || 0,
-        duration: duration,
-        pool: mpStyleRandomPool(prefs.lyricStyleRandomPool),
-      })
+      var lyricStyleId = visuals.styleId
       // Same for the lyric stage: canvas/three/pixi visualizers are expensive and
       // must not render while the fullscreen player is hidden. Wait for the 360ms
       // entrance before starting the stage (staged is set by the effect above).
       var lyricStage = props.open === true && staged === true && pageHidden !== true
-        ? h(LyricStage, {
-        lines: lyrics,
-        // The stage builds its own clock from the player's position; hand it the combined
-        // correction so the word sweep and the active line both honour the global offset.
-        offsetMs: offsetMs + lyricGlobalOffsetMs,
-        active: active,
-        now: lyricNow,
-        prefs: prefs,
-        stylePref: lyricStyleId,
-        seed: visualizerSeed,
-        accent: mpAccentCss(flowAccent),
-        coverUrl: cover,
-        title: track ? trackTitleOf(track) : '',
-        artist: track ? trackArtistOf(track) : '',
-        album: track && track.album ? track.album : '',
-        duration: Number(snap.duration) || (track && Number(track.durationSec)) || 0,
-      })
+        ? h(LyricStage, visuals.stage)
         : null
       // A broken visualizer must only lose its own stage, not blank the player page.
       var safeBackdrop = foliaBackdrop === null ? null : h(SilentBoundary, null, foliaBackdrop)
@@ -44977,7 +45043,7 @@ window.__ModuleLoader__.load({
             // column steps aside and the lyrics take the whole page.
             'is-visualizer',
             chromeVisible !== true && 'is-chrome-hidden',
-            'mp-bgmode-' + mpLookId(MP_BG_MODES, prefs.bgMode),
+            'mp-bgmode-' + visuals.backdrop.mode,
           ),
           ref: npRef,
           role: 'dialog',
@@ -45354,6 +45420,239 @@ window.__ModuleLoader__.load({
             })
           : null,
       )
+    }
+
+    // ── src/client/app/ambient-lyrics-runtime.js
+    /** DSH's idle and visibility rules follow dsh-audio-reactive's immersion runtime. */
+    function startAmbientLyrics(win, doc, playback, preferences, publish) {
+      var events = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll']
+      var motion = win.matchMedia('(prefers-reduced-motion: reduce)')
+      var canOpen = typeof win.HTMLElement?.prototype.showPopover === 'function'
+      var armedAt = null
+      var timer = null
+      var previousDelay = null
+      var mode = ''
+      var target = null
+
+      function show(nextMode, nextTarget) {
+        if (mode === nextMode && target === nextTarget) return
+        mode = nextMode
+        target = nextTarget
+        publish({ mode: mode, target: target })
+      }
+
+      function update() {
+        var prefs = preferences.get()
+        var snap = playback.getSnapshot()
+        var track = snap.queue[snap.index]
+        var playingMusic = snap.playing === true && track && track.kind !== 'podcast' && !track.podcastProgramId
+        var active = (prefs.idleLyricsEnabled === true || prefs.chatLyricsBackgroundEnabled === true)
+          && playingMusic && !doc.hidden && !motion.matches
+        // Check host-owned surfaces only while playback can display a stage.
+        if (active && timer === null) timer = win.setInterval(update, 100)
+        if (!active) {
+          if (timer !== null) win.clearInterval(timer)
+          timer = null
+          armedAt = null
+          show('', null)
+          return
+        }
+
+        var manual = doc.fullscreenElement || doc.querySelector('.mp-np.is-open')
+        var busy = doc.querySelector(
+          '[role="dialog"][aria-modal="true"], dialog[open], [data-menu-popup], .mp-overlay.is-on .mp-dialog,'
+          + ' [data-voice-activity="requesting"], [data-voice-activity="recording"], [data-voice-activity="transcribing"]',
+        ) || (canOpen && doc.querySelector(':popover-open:not([data-mp-ambient-fullscreen])'))
+        var delay = prefs.idleLyricsDelaySec
+        if (delay !== previousDelay) armedAt = null
+        previousDelay = delay
+        if (!canOpen || prefs.idleLyricsEnabled !== true || manual || busy) {
+          armedAt = null
+        } else {
+          var now = win.performance.now()
+          if (armedAt === null) armedAt = now
+          if (now - armedAt >= delay * 1000) {
+            show('fullscreen', null)
+            return
+          }
+        }
+
+        var chat = !manual && prefs.chatLyricsBackgroundEnabled === true
+          ? Array.from(doc.querySelectorAll('[data-conversation-region="chat"]:not([data-conversation-variant="embedded"]) [data-mp-ambient-chat]'))
+            .find(function (node) {
+              return !node.parentElement.closest('[hidden], [inert]') && node.getClientRects().length > 0
+                && win.getComputedStyle(node).visibility === 'visible'
+            })
+          : null
+        show(chat ? 'chat' : '', chat || null)
+      }
+
+      function reset() {
+        armedAt = null
+        update()
+      }
+      function onActivity() {
+        armedAt = null
+        if (mode === 'fullscreen') update()
+      }
+
+      events.forEach(function (event) {
+        win.addEventListener(event, onActivity, { capture: true, passive: true })
+      })
+      doc.addEventListener('visibilitychange', reset)
+      doc.addEventListener('fullscreenchange', reset)
+      motion.addEventListener('change', reset)
+      var stopPlaying = playback.subscribe(update)
+      var stopPrefs = preferences.subscribe(update)
+      update()
+
+      return {
+        disableFullscreen: function () { canOpen = false; reset() },
+        stop: function () {
+          stopPlaying()
+          stopPrefs()
+          if (timer !== null) win.clearInterval(timer)
+          events.forEach(function (event) { win.removeEventListener(event, onActivity, true) })
+          doc.removeEventListener('visibilitychange', reset)
+          doc.removeEventListener('fullscreenchange', reset)
+          motion.removeEventListener('change', reset)
+          show('', null)
+        },
+      }
+    }
+
+    // ── src/client/components/ui/now-playing/ambient-lyrics.js
+    /** One stage belongs to the shell and can be portalled into a visible chat. */
+    var MP_AMBIENT_NO_LYRICS = []
+
+    function AmbientLyricsChatFrame(props) {
+      var prefs = usePrefs()
+      return h(React.Fragment, null,
+        prefs.chatLyricsBackgroundEnabled === true
+          ? h('div', { className: 'mp-ambient-chat', 'data-mp-ambient-chat': '', 'aria-hidden': 'true', inert: true })
+          : null,
+        props.children,
+      )
+    }
+
+    function useAmbientTrackLyrics(track, prefs) {
+      var key = MPLyricLoader.keyOf(track)
+      var priority = nowPlayingLyricPriorityKey(prefs)
+      var rules = mpLyricRulesKey()
+      var priorityRef = useRef(priority)
+      var [loaded, setLoaded] = useState(null)
+      var [reload, setReload] = useState(0)
+      var [icuReady, setIcuReady] = useState(false)
+      useEffect(function () {
+        function refresh() { setReload(function (value) { return value + 1 }) }
+        window.addEventListener('dsh-music:lyrics-cleared', refresh)
+        return function () { window.removeEventListener('dsh-music:lyrics-cleared', refresh) }
+      }, [])
+      useEffect(function () {
+        if (key === '') return undefined
+        var live = true
+        var upgraded = false
+        if (priorityRef.current !== priority) {
+          priorityRef.current = priority
+          MPLyricLoader.invalidate(key)
+        }
+        function accept(result) {
+          if (!live) return
+          setLoaded({ key: key, priority: priority, reload: reload, result: result })
+          if (result.document && !result.pureMusic) {
+            ensureIcuFoliaData().then(function (ready) { if (live && ready) setIcuReady(true) })
+          }
+        }
+        var unsubscribe = MPLyricLoader.subscribe(key, function (result) {
+          upgraded = true
+          accept(result)
+        })
+        MPLyricLoader.load(track).then(function (result) { if (!upgraded) accept(result) })
+        return function () { live = false; unsubscribe() }
+      }, [key, priority, reload])
+
+      var result = loaded && loaded.key === key && loaded.priority === priority && loaded.reload === reload ? loaded.result : null
+      var lines = useMemo(function () {
+        if (result === null || result.pureMusic) return MP_AMBIENT_NO_LYRICS
+        if (result.document) return mpPrepareLyrics(result.document, track.path, result.chorusRanges).lyrics
+        return legacyLinesToFolia(result.lyrics)
+      }, [result, rules, icuReady, key])
+      return { lines: lines, offsetMs: result ? Number(result.offsetMs) || 0 : 0 }
+    }
+
+    function AmbientLyricsStage(props) {
+      var prefs = usePrefs()
+      var snap = usePlayerSnapshot()
+      var time = usePlayerTime()
+      var track = snap.queue[snap.index] || null
+      var lyric = useAmbientTrackLyrics(track, prefs)
+      var cover = track === null ? '' : trackCoverSrc(track)
+      var [accent, setAccent] = useState(fallbackCoverAccent)
+      useEffect(function () {
+        var cancelled = false
+        coverAccentFromUrl(cover).then(function (next) { if (!cancelled) setAccent(next) })
+        return function () { cancelled = true }
+      }, [cover])
+      useNowPlayingLocalTheme(true, prefs.themeSource, track, cover, lyric.lines)
+      if (track === null) return null
+      var duration = effectivePlayerDuration(time.duration, track.durationSec, time.preview === true)
+      var visuals = nowPlayingVisuals(snap, time, prefs, lyric.lines, lyric.offsetMs, cover, accent, duration)
+      return h('div', {
+        className: 'mp-ambient-stage mp-style-' + visuals.styleId + ' mp-bgmode-' + visuals.backdrop.mode,
+        style: { '--mp-look-accent': mpLookAccent(prefs, accent) },
+      },
+        h(SilentBoundary, null, h(FoliaBackgroundHost, visuals.backdrop)),
+        h('div', { className: 'mp-ambient-lyric-picture' },
+          h(SilentBoundary, null, h(LyricStage, visuals.stage)),
+        ),
+      )
+    }
+
+    function AmbientLyricsFullscreen(props) {
+      var ref = useRef(null)
+      useLayoutEffect(function () {
+        var node = ref.current
+        try {
+          node.showPopover()
+        } catch (error) {
+          props.onUnavailable()
+          return undefined
+        }
+        return function () {
+          if (node.matches(':popover-open')) node.hidePopover()
+        }
+      }, [props.onUnavailable])
+      return h('div', {
+        ref: ref,
+        className: 'mp-ambient-fullscreen',
+        'data-mp-ambient-fullscreen': '',
+        popover: 'manual',
+        'aria-hidden': 'true',
+        inert: true,
+      }, h(AmbientLyricsStage))
+    }
+
+    function AmbientLyricsHost() {
+      var prefs = usePrefs()
+      var enabled = prefs.idleLyricsEnabled === true || prefs.chatLyricsBackgroundEnabled === true
+      var [view, setView] = useState({ mode: '', target: null })
+      var runtime = useRef(null)
+      var onUnavailable = useCallback(function () { runtime.current?.disableFullscreen() }, [])
+      useEffect(function () {
+        if (!enabled) return undefined
+        var current = startAmbientLyrics(window, document, player, prefsStore, setView)
+        runtime.current = current
+        return function () { runtime.current = null; current.stop() }
+      }, [enabled])
+
+      if (!enabled) return null
+      if (view.mode === 'fullscreen' && prefs.idleLyricsEnabled === true) {
+        return h(AmbientLyricsFullscreen, { onUnavailable: onUnavailable })
+      }
+      if (view.mode === 'chat' && prefs.chatLyricsBackgroundEnabled === true) {
+        return require('react-dom').createPortal(h(AmbientLyricsStage), view.target)
+      }
+      return null
     }
 
     // ── src/client/components/ui/settings/parts.js
@@ -46377,6 +46676,55 @@ window.__ModuleLoader__.load({
         ]
       }
 
+    // ── src/client/components/ui/settings/ambient-lyrics.js
+    /** Player appearance uses the same immediate preferences as the rows around it. */
+    function AmbientLyricsSettings(props) {
+      var SwitchControl = hostComponent('Switch')
+      var InputControl = hostComponent('Input')
+      if (SwitchControl === null || InputControl === null) return null
+
+      var prefs = props.prefs
+      var patch = props.patchPrefs
+      return h(React.Fragment, null,
+        h(SetRow, { label: t('settings.idleLyrics'), desc: t('settings.idleLyricsDesc') },
+          h(SwitchControl, {
+            checked: prefs.idleLyricsEnabled === true,
+            label: t('settings.idleLyrics'),
+            onChange: function (checked) { patch({ idleLyricsEnabled: checked }) },
+          }),
+        ),
+        h(SetRow, { label: t('settings.idleLyricsDelay'), desc: t('settings.idleLyricsDelayDesc') },
+          h(InputControl, {
+            key: prefs.idleLyricsDelaySec,
+            className: 'mp-ambient-lyrics-delay',
+            'aria-label': t('settings.idleLyricsDelay'),
+            type: 'number',
+            min: 1,
+            max: 600,
+            step: 1,
+            defaultValue: prefs.idleLyricsDelaySec,
+            disabled: prefs.idleLyricsEnabled !== true,
+            onBlur: function (event) {
+              var field = event.currentTarget
+              var seconds = field.value === '' ? prefs.idleLyricsDelaySec : normalizeIdleLyricsDelay(field.value)
+              field.value = String(seconds)
+              if (seconds !== prefs.idleLyricsDelaySec) patch({ idleLyricsDelaySec: seconds })
+            },
+            onKeyDown: function (event) {
+              if (event.key === 'Enter') event.currentTarget.blur()
+            },
+          }),
+        ),
+        h(SetRow, { label: t('settings.chatLyricsBackground'), desc: t('settings.chatLyricsBackgroundDesc') },
+          h(SwitchControl, {
+            checked: prefs.chatLyricsBackgroundEnabled === true,
+            label: t('settings.chatLyricsBackground'),
+            onChange: function (checked) { patch({ chatLyricsBackgroundEnabled: checked }) },
+          }),
+        ),
+      )
+    }
+
     // ── src/client/components/ui/settings/appearance-tab.js
     /**
      * 设置页「外观」页签：主题、背景、圆角与性能检查。
@@ -46426,6 +46774,7 @@ window.__ModuleLoader__.load({
               onPick: function (next) { patchPrefs({ lyricStyle: next, lyricStyleChosen: true }) },
             }),
           ),
+          h(AmbientLyricsSettings, { key: 'ambient-lyrics', prefs: prefs, patchPrefs: patchPrefs }),
           settingsDisclosure('bg-mode', t('sheet.background'), bgLabel,
             h(LookChoiceGrid, {
               kind: 'bgMode',
@@ -48100,6 +48449,7 @@ window.__ModuleLoader__.load({
         postJson(API + 'data/clear', { confirm: 'clear-all' })
           .then(function () {
             clearPluginLocalStorage()
+            prefsStore.set(function () { return readPrefs() })
             setResetBusy(false)
             setResetStage(0)
             showToast(t('data.resetDone'))
@@ -63351,7 +63701,7 @@ window.__ModuleLoader__.load({
         // Folia's motion tree expects a MotionConfig provider (framer 13). The host mounts
         // each slot as its own root, so wrap every slot entry; without it useMotionValue
         // destructures a null context and the whole stage errors.
-        if (typeof MotionConfig === 'function') {
+        if (name !== 'conversation.hero.frame' && typeof MotionConfig === 'function') {
           var Inner = component
           component = function MotionConfigRoot(props) {
             return h(MotionConfig, null, h(Inner, props))
@@ -63368,6 +63718,10 @@ window.__ModuleLoader__.load({
       }
 
       mount('shell.overlay', { name: 'shell.overlay', id: 'music-player', order: 15 }, AudioHost)
+      mount('shell.overlay', { name: 'shell.overlay', id: 'music-ambient-lyrics', order: 16 }, function () {
+        return h(SilentBoundary, null, h(AmbientLyricsHost))
+      })
+      mount('conversation.hero.frame', { name: 'conversation.hero.frame', id: 'music-chat-lyrics', order: 100 }, AmbientLyricsChatFrame)
       mount(
         'sidebar.panellist',
         {

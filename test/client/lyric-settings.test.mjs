@@ -149,7 +149,7 @@ test('保留平台逐字歌词与全局偏移都有真实消费者', () => {
   assert.match(loader, /requireWordLevel: true/, 'and refuses line-level answers')
   // 优先级键（含 lyricFormatOrder）在 now-playing/lyric-sources.js。
   const indexSource = [
-    'src/client/components/ui/now-playing/index.js',
+    'src/client/components/ui/now-playing/visuals.js',
     'src/client/components/ui/now-playing/lyric-sources.js',
     'src/client/components/ui/now-playing/lyricControls.js',
   ].map((file) => readFileSync(join(root, file), 'utf8')).join('\n')

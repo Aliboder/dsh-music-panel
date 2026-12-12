@@ -2,6 +2,17 @@
  * 偏好读写：localStorage 迁移、清洗、键清单与保存。
  */
 
+function normalizeIdleLyricsDelay(value) {
+  var seconds = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '') ? Number(value) : NaN
+  return Number.isFinite(seconds) ? Math.min(600, Math.max(1, Math.round(seconds))) : PREF_DEFAULTS.idleLyricsDelaySec
+}
+
+function normalizeAmbientLyricsPrefs(prefs) {
+  prefs.idleLyricsEnabled = prefs.idleLyricsEnabled === true
+  prefs.idleLyricsDelaySec = normalizeIdleLyricsDelay(prefs.idleLyricsDelaySec)
+  prefs.chatLyricsBackgroundEnabled = prefs.chatLyricsBackgroundEnabled === true
+}
+
 function readPrefs() {
   var merged = {}
   Object.keys(PREF_DEFAULTS).forEach(function (key) {
@@ -53,6 +64,7 @@ function readPrefs() {
   var crossfadeSeconds = Number(merged.crossfadeSeconds)
   if (!isFinite(crossfadeSeconds) || crossfadeSeconds < 1) crossfadeSeconds = PREF_DEFAULTS.crossfadeSeconds
   merged.crossfadeSeconds = Math.min(25, Math.max(1, Math.round(crossfadeSeconds)))
+  normalizeAmbientLyricsPrefs(merged)
   if (dropped) {
     try {
       window.localStorage.setItem(PREFS_KEY, JSON.stringify(merged))
@@ -90,6 +102,7 @@ function savePrefs(patch) {
       next[key] = patch[key]
     })
   }
+  normalizeAmbientLyricsPrefs(next)
   try {
     window.localStorage.setItem(PREFS_KEY, JSON.stringify(next))
   } catch (error) {
