@@ -34,7 +34,11 @@ test('the player reads its duration and clip start from the media', () => {
 })
 
 test('every lyric surface adds the clip start to its clock', () => {
-  const index = read('src/client/components/ui/now-playing/index.js') + '\n' + read('src/client/components/ui/now-playing/lyricControls.js')
+  // The page and the DSH shells share now-playing/visuals.js: the clock lives there now.
+  const index =
+    read('src/client/components/ui/now-playing/index.js')
+    + '\n' + read('src/client/components/ui/now-playing/lyricControls.js')
+    + '\n' + read('src/client/components/ui/now-playing/visuals.js')
   assert.match(index, /var clipStartSec = \(Number\(time\.clipStartMs\) \|\| 0\) \/ 1000/)
   assert.match(index, /lyricClock\(time\.currentTime \+ clipStartSec, offsetMs, lyricGlobalOffsetMs\)/)
   for (const file of ['src/client/render/folia/folia-stage.js', 'src/client/render/folia/folia-pendolo.js']) {

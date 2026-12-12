@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.9"
-    var CLIENT_BUILD = "84a4f1806fa5"
+    var CLIENT_BUILD = "a0226488a25c"
 
     // ── src/client/app/runtime.js
     /**
@@ -2624,6 +2624,14 @@ window.__ModuleLoader__.load({
         'settings.appearancePlayer': '播放页',
         'settings.appearancePlayerHint': '默认外观；播放页编辑会同步。',
         'settings.groupPlayerLook': '播放页外观',
+        'settings.groupAmbient': '聊天与待机',
+        'settings.groupAmbientHint': '舞台沿用「外观」里选的歌词样式与背景，渲染质量与帧率沿用「性能」里的设置；聊天背景停在正文后面，不挡阅读。',
+        'settings.idleLyrics': '待机时全屏显示歌词',
+        'settings.idleLyricsDesc': '播放音乐时，长时间没有操作就用全屏显示歌词舞台；按任意键或点一下退出，第一次输入不会传给它下面的界面。',
+        'settings.idleLyricsDelay': '待机触发延时',
+        'settings.idleLyricsDelayDesc': '1–600 秒，默认 30 秒。',
+        'settings.chatLyricsBackground': '在聊天背景显示歌词',
+        'settings.chatLyricsBackgroundDesc': '播放音乐时，在聊天正文后方实时显示歌词与动态背景；聊天照常阅读和输入。',
         'settings.appearanceMeta': '界面、播放页与性能',
         'settings.optDefault': '默认',
         'settings.optSwap': '交换',
@@ -4833,6 +4841,14 @@ window.__ModuleLoader__.load({
         'settings.appearancePlayer': 'Now playing',
         'settings.appearancePlayerHint': 'Defaults; edits in the player also apply here.',
         'settings.groupPlayerLook': 'Player appearance',
+        'settings.groupAmbient': 'Chat and idle',
+        'settings.groupAmbientHint': 'The stage follows the lyric style and background picked in Appearance, and the render quality and frame cap from Performance; the chat layer stays behind the text and never blocks reading.',
+        'settings.idleLyrics': 'Full-screen lyrics when idle',
+        'settings.idleLyricsDesc': 'After a while without input, the lyric stage covers DSH. Any key or click exits; that first input is consumed and never reaches the UI behind it.',
+        'settings.idleLyricsDelay': 'Idle delay',
+        'settings.idleLyricsDelayDesc': '1–600 seconds; 30 by default.',
+        'settings.chatLyricsBackground': 'Show lyrics behind the chat',
+        'settings.chatLyricsBackgroundDesc': 'Draws the lyric stage behind the conversation while music plays; the chat stays readable and editable.',
         'settings.appearanceMeta': 'Interface, player and performance',
         'settings.optDefault': 'Default',
         'settings.optSwap': 'Swap',
@@ -22647,6 +22663,12 @@ window.__ModuleLoader__.load({
        * Off removes the seat, not just its content; the lyric strip keeps `composerLyrics`.
        */
       composerListButton: true,
+      /** 待机全屏：长时间没有操作时，用当前歌词样式盖住 DSH（第一次输入只用来退出）。 */
+      idleLyricsEnabled: false,
+      /** 待机触发延时（秒）：1–600，默认 30。 */
+      idleLyricsDelaySec: 30,
+      /** 聊天背景：播放时在会话正文后方画同一个歌词舞台。 */
+      chatLyricsBackgroundEnabled: false,
       volume: 1,
       audioOutputDeviceId: '',
       playbackFade: false,
@@ -23218,6 +23240,20 @@ window.__ModuleLoader__.load({
      * 偏好读写：localStorage 迁移、清洗、键清单与保存。
      */
 
+    /** 待机延时：1–600 秒的整数；坏值回到默认，而不是留在 localStorage 里。 */
+    function normalizeIdleLyricsDelay(value) {
+      var seconds = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '') ? Number(value) : NaN
+      if (!isFinite(seconds)) return PREF_DEFAULTS.idleLyricsDelaySec
+      return Math.min(600, Math.max(1, Math.round(seconds)))
+    }
+
+    /** 两个开关只认 true；延时始终夹在 1–600。读与写都走这里，备份导入也不会越界。 */
+    function normalizeAmbientLyricsPrefs(prefs) {
+      prefs.idleLyricsEnabled = prefs.idleLyricsEnabled === true
+      prefs.idleLyricsDelaySec = normalizeIdleLyricsDelay(prefs.idleLyricsDelaySec)
+      prefs.chatLyricsBackgroundEnabled = prefs.chatLyricsBackgroundEnabled === true
+    }
+
     function readPrefs() {
       var merged = {}
       Object.keys(PREF_DEFAULTS).forEach(function (key) {
@@ -23261,6 +23297,7 @@ window.__ModuleLoader__.load({
       if (!isFinite(globalOffset)) globalOffset = PREF_DEFAULTS.lyricGlobalOffsetMs
       merged.lyricGlobalOffsetMs = Math.max(-2000, Math.min(2000, Math.round(globalOffset)))
       if (merged.queueAddBehavior !== 'next') merged.queueAddBehavior = 'append'
+      normalizeAmbientLyricsPrefs(merged)
       // Before the switch existed, a positive seconds value was the switch itself. Fresh installs
       // (defaults above) stay off; old users keep exactly the state they had.
       var storedHadCrossfadeSwitch = parsed !== null && Object.prototype.hasOwnProperty.call(parsed, 'crossfadeEnabled')
@@ -23306,6 +23343,7 @@ window.__ModuleLoader__.load({
           next[key] = patch[key]
         })
       }
+      normalizeAmbientLyricsPrefs(next)
       try {
         window.localStorage.setItem(PREFS_KEY, JSON.stringify(next))
       } catch (error) {
@@ -38123,6 +38161,29 @@ window.__ModuleLoader__.load({
       '.mp-np-extra-hint{margin-top:10px;font-size:11px;color:rgba(255,255,255,.55)}',
     ]
 
+    // ── src/client/styles/theme/ambient-lyrics.js
+    /**
+     * theme: 聊天背景与待机全屏的歌词舞台。
+     *
+     * 主题分片：聊天层是 `position:absolute` 的空锚点（不占布局），靠宿主 `[data-conversation-content]`
+     * 的 `position:relative` 铺满会话列；正文在它之后绘制，所以可读性由层序保证，不靠遮挡。
+     */
+
+    var MP_THEME_CSS_AMBIENT_LYRICS = [
+      '.mp-ambient-delay{width:6em}',
+      // 待机全屏：顶层 popover 盖满窗口；输入由运行时在窗口捕获阶段吞掉，这里只负责画。
+      '.mp-ambient-fullscreen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;box-sizing:border-box;overflow:hidden;pointer-events:none;color:var(--dsw-alias-label-primary,#f4f4f5);background:var(--dsw-alias-bg-base,#151517)}',
+      '.mp-ambient-fullscreen:popover-open{animation:mp-ambient-enter .36s ease-out}',
+      '.mp-ambient-fullscreen::backdrop{pointer-events:none;background:transparent}',
+      '@keyframes mp-ambient-enter{from{opacity:0}to{opacity:1}}',
+      '@media (prefers-reduced-motion:reduce){.mp-ambient-fullscreen:popover-open{animation:none}}',
+      // 聊天背景：锚点铺满会话列，0.18 的透明度让正文仍然清晰；层级由文件头的宿主契约决定。
+      '.mp-ambient-chat{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.18}',
+      '[data-conversation-content]:has(.mp-ambient-chat:not(:empty)) [data-conversation-scroll]{position:relative}',
+      '.mp-ambient-stage,.mp-ambient-lyric-picture{position:absolute;inset:0;overflow:hidden;pointer-events:none}',
+      '.mp-ambient-stage{contain:layout paint}',
+    ].join('\n')
+
     // ── src/client/styles/theme/audio-effects.js
     /**
      * theme: 音频效果面板（音量 / 均衡器）。
@@ -39377,6 +39438,7 @@ window.__ModuleLoader__.load({
       MP_THEME_CSS_SHELL,
       MP_THEME_CSS_LIBRARY,
       MP_THEME_CSS_PLAYER,
+      MP_THEME_CSS_AMBIENT_LYRICS,
       MP_THEME_CSS_AUDIO_EFFECTS,
       MP_THEME_CSS_OVERLAYS,
       MP_THEME_CSS_DIALOGS,
@@ -44776,6 +44838,83 @@ window.__ModuleLoader__.load({
       return { sourceInfo: sourceInfo, setSourceInfo: setSourceInfo, priorityKey: lyricPriorityKey }
     }
 
+    // ── src/client/components/ui/now-playing/visuals.js
+    /**
+     * 播放页与 DSH 外层（聊天背景、待机全屏）共用的舞台输入。
+     *
+     * 样式、背景、时钟与舞台参数只在这里算一次：两处画的是同一份歌词、同一个主题、
+     * 同一条播放时钟，任何一处改动都不会让两边不一致。
+     */
+    function nowPlayingVisuals(snap, time, prefs, lyrics, offsetMs, cover, accent, duration) {
+      var track = snap.queue[snap.index] || null
+      var seed = track === null ? '' : String((track.onlineProvider ? track.onlineId : track.id) || track.path || '')
+      var styleId = mpResolveLyricStyle(prefs.lyricStyle, {
+        seed: seed,
+        time: Number(time.currentTime) || 0,
+        duration: duration,
+        pool: mpStyleRandomPool(prefs.lyricStyleRandomPool),
+      })
+      var lyricGlobalOffsetMs = Math.max(-2000, Math.min(2000, Number(prefs.lyricGlobalOffsetMs) || 0))
+      // Folia adds the preview clip's start to the element clock, so a clip cut from the middle
+      // of a song still highlights the right line.
+      var clipStartSec = (Number(time.clipStartMs) || 0) / 1000
+      var now = lyricClock(time.currentTime + clipStartSec, offsetMs, lyricGlobalOffsetMs)
+      return {
+        styleId: styleId,
+        backdrop: {
+          mode: mpLookId(MP_BG_MODES, prefs.bgMode),
+          cover: cover,
+          accent: accent,
+          seed: seed,
+          url: typeof prefs.bgUrl === 'string' ? prefs.bgUrl : '',
+          latentDisplayMode: prefs.latentDisplayMode,
+          latentColorSource: prefs.latentColorSource,
+        },
+        stage: {
+          lines: lyrics,
+          // The stage builds its own clock from the player's position; hand it the combined
+          // correction so the word sweep and the active line both honour the global offset.
+          offsetMs: offsetMs + lyricGlobalOffsetMs,
+          active: lyricActiveIndex(lyrics, now),
+          now: now,
+          prefs: prefs,
+          stylePref: styleId,
+          seed: seed,
+          accent: mpAccentCss(accent),
+          coverUrl: cover,
+          title: track ? trackTitleOf(track) : '',
+          artist: track ? trackArtistOf(track) : '',
+          album: track && track.album ? track.album : '',
+          duration: Number(snap.duration) || (track && Number(track.durationSec)) || 0,
+        },
+      }
+    }
+
+
+
+    /**
+     * 本地主题（封面取色 + 歌词情绪）只生成一次：播放页的「生成」按钮会强制换一次，
+     * 这里只是把缓存填上，DSH 外层因此不需要再懂主题生成。
+     */
+    function useNowPlayingLocalTheme(open, themeSource, track, cover, lyrics) {
+      var trackPath = track ? track.path : ''
+      useEffect(function () {
+        if (open !== true || themeSource !== 'cover' || trackPath === '' || typeof mpEnsureLocalTheme !== 'function') return undefined
+        var text = lyrics.map(function (line) {
+          if (!line) return ''
+          return typeof line.fullText === 'string' ? line.fullText : typeof line.text === 'string' ? line.text : ''
+        }).join('\n')
+        mpEnsureLocalTheme({
+          key: trackPath,
+          cover: cover,
+          lyricsText: text,
+          songTitle: trackTitleOf(track),
+          variation: 0,
+        })
+        return undefined
+      }, [open, themeSource, trackPath, cover, lyrics])
+    }
+
     // ── src/client/components/ui/now-playing/index.js
     /**
      * The full-panel player: composition and state. Presentation lives in the sibling
@@ -44895,22 +45034,9 @@ window.__ModuleLoader__.load({
       var flowAccent = useCoverAccent(cover, coverImgRef)
       // Local theme source: generate once per song, entirely on this machine. The sheet's
       // "generate" button forces a fresh variation; this effect only fills the cache.
-      useEffect(function () {
-        if (props.open !== true || prefs.themeSource !== 'cover') return undefined
-        if (trackPath === '' || typeof mpEnsureLocalTheme !== 'function') return undefined
-        var text = lyrics.map(function (line) {
-          if (!line) return ''
-          return typeof line.fullText === 'string' ? line.fullText : typeof line.text === 'string' ? line.text : ''
-        }).join('\n')
-        mpEnsureLocalTheme({
-          key: trackPath,
-          cover: cover,
-          lyricsText: text,
-          songTitle: track ? trackTitleOf(track) : '',
-          variation: 0,
-        })
-        return undefined
-      }, [props.open, prefs.themeSource, trackPath, cover, lyrics])
+      // Local theme generation lives in now-playing/visuals.js: the DSH shells (chat
+      // background, idle fullscreen) generate the same theme from the same inputs.
+      useNowPlayingLocalTheme(props.open, prefs.themeSource, track, cover, lyrics)
       // The player page's backdrop is Folia's shell background (src/render/styles/folia-backdrop.js);
       // the old blurred-cover/ambient layer is gone from the page.
       // Cached online streams carry real codec/sample-rate/bitrate facts; probe the
@@ -45020,12 +45146,6 @@ window.__ModuleLoader__.load({
       // one-shot (a per-run flag would re-arm every pass and loop: see the note in CHANGELOG).
       var npIcu = createNowPlayingIcu({ props: props, snap: snap, time: time, prefs: prefs, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricsLoading: setLyricsLoading, setLyricError: setLyricError, setLyricSource: setLyricSource, setChromeVisible: setChromeVisible, chromePinned: chromePinned, offsetMs: offsetMs, setOffsetMs: setOffsetMs, lyricReload: lyricReload, setLyricReload: setLyricReload, setSourceInfo: setSourceInfo, lyricPriorityKey: lyricPriorityKey, lyricDocRef: lyricDocRef, lyricPrefsKeyRef: lyricPrefsKeyRef, lyricRulesKey: lyricRulesKey })
       var armIcuFolia = npIcu.armIcuFolia
-      var lyricGlobalOffsetMs = Math.max(-2000, Math.min(2000, Number(prefs.lyricGlobalOffsetMs) || 0))
-      // Folia adds the preview clip's start to the element clock (usePlaybackVisualizerBridge),
-      // so a clip cut from the middle of a song still highlights the right line.
-      var clipStartSec = (Number(time.clipStartMs) || 0) / 1000
-      var lyricNow = lyricClock(time.currentTime + clipStartSec, offsetMs, lyricGlobalOffsetMs)
-      var active = lyricActiveIndex(lyrics, lyricNow)
       var duration = effectivePlayerDuration(time.duration, track ? track.durationSec : 0, time.preview === true)
       var favorite = track !== null && props.favoriteSet[track.path] === true
 
@@ -45045,56 +45165,21 @@ window.__ModuleLoader__.load({
       var toggleLyricSettings = npLyric.toggleLyricSettings
       var togglePlayerSheet = npLyric.togglePlayerSheet
       var lyricSegCount = npLyric.lyricSegCount
-      var visualizerSeed = track === null
-        ? ''
-        : track.onlineProvider
-          ? String(track.onlineId || track.path || '')
-          : String(track.id || track.path || '')
+      // 外观 · 随机 / 背景 / 歌舞台：输入只在 visuals.js 算一次，DSH 外层（聊天背景与待机
+      // 全屏）复用同一份，播放页不再自己拼这些参数。
+      var visuals = nowPlayingVisuals(snap, time, prefs, lyrics, offsetMs, cover, flowAccent, duration)
       // The player page stays mounted while closed for its slide transition. Do not
       // mount the WebGL/canvas backdrop until the page is actually open: its rAF and
       // shader work otherwise keep running behind the panel and cause frame drops.
       var foliaBackdrop = props.open === true && pageHidden !== true
-        ? h(FoliaBackgroundHost, {
-            mode: mpLookId(MP_BG_MODES, prefs.bgMode),
-            cover: cover,
-            accent: flowAccent,
-            seed: visualizerSeed,
-            url: typeof prefs.bgUrl === 'string' ? prefs.bgUrl : '',
-            latentDisplayMode: prefs.latentDisplayMode,
-            latentColorSource: prefs.latentColorSource,
-          })
+        ? h(FoliaBackgroundHost, visuals.backdrop)
         : null
-      // 外观 · 随机: the page paints one concrete style per slice of the song. The same
-      // resolved id drives both the stage and the `mp-style-*` class, so CSS variants and
-      // the renderer never disagree. The clock is the raw playback position, not the
-      // lyric offset, so a lyric nudge does not move the style boundaries.
-      var lyricStyleId = mpResolveLyricStyle(prefs.lyricStyle, {
-        seed: visualizerSeed,
-        time: Number(time.currentTime) || 0,
-        duration: duration,
-        pool: mpStyleRandomPool(prefs.lyricStyleRandomPool),
-      })
+      var lyricStyleId = visuals.styleId
       // Same for the lyric stage: canvas/three/pixi visualizers are expensive and
       // must not render while the fullscreen player is hidden. Wait for the 360ms
       // entrance before starting the stage (staged is set by the effect above).
       var lyricStage = props.open === true && staged === true && pageHidden !== true
-        ? h(LyricStage, {
-        lines: lyrics,
-        // The stage builds its own clock from the player's position; hand it the combined
-        // correction so the word sweep and the active line both honour the global offset.
-        offsetMs: offsetMs + lyricGlobalOffsetMs,
-        active: active,
-        now: lyricNow,
-        prefs: prefs,
-        stylePref: lyricStyleId,
-        seed: visualizerSeed,
-        accent: mpAccentCss(flowAccent),
-        coverUrl: cover,
-        title: track ? trackTitleOf(track) : '',
-        artist: track ? trackArtistOf(track) : '',
-        album: track && track.album ? track.album : '',
-        duration: Number(snap.duration) || (track && Number(track.durationSec)) || 0,
-      })
+        ? h(LyricStage, visuals.stage)
         : null
       // A broken visualizer must only lose its own stage, not blank the player page.
       var safeBackdrop = foliaBackdrop === null ? null : h(SilentBoundary, null, foliaBackdrop)
@@ -45490,6 +45575,429 @@ window.__ModuleLoader__.load({
             })
           : null,
       )
+    }
+
+    // ── src/client/app/ambient-lyrics-runtime.js
+    /**
+     * 待机舞台运行时：什么时候该出现、什么时候让位。
+     *
+     * 判定只依赖三件事实：正在播音乐、DSH 页面可见、用户没有在操作。
+     * 参考 dsh-audio-reactive 的 immersion runtime，本项目的三处改动：
+     *
+     * 1. **全屏第一次输入必须被吞掉**：浮层盖住了下面整个界面，如果输入穿透，
+     *    「点一下退出」会同时点到看不见的按钮，「按一个键退出」会把字符打进输入框。
+     * 2. **计时用时间戳 + 300ms 的轻量检查**：忙碌面（宿主弹窗、语音活动、别的 popover）
+     *    只在到点时查一次，不在每一拍都查 DOM。
+     * 3. **聊天锚点带缓存**：只在缓存失效或超过 1s 时重新查找。
+     */
+
+    var MP_AMBIENT_ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll']
+    var MP_AMBIENT_SWALLOW_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart']
+    var MP_AMBIENT_TICK_MS = 300
+    var MP_AMBIENT_CHAT_CACHE_MS = 1000
+
+    function mpAmbientBusySelector(canOpen) {
+      var selector = '[role="dialog"][aria-modal="true"], dialog[open], [data-menu-popup],'
+        + ' .mp-overlay.is-on .mp-dialog, [data-voice-activity="requesting"],'
+        + ' [data-voice-activity="recording"], [data-voice-activity="transcribing"]'
+      // 只认「别的」popover：待机全屏自己就是 popover，不能算忙。
+      if (canOpen) selector += ', :popover-open:not([data-mp-ambient-fullscreen])'
+      return selector
+    }
+
+    function startAmbientLyrics(win, doc, playback, preferences, publish) {
+      var motion = win.matchMedia('(prefers-reduced-motion: reduce)')
+      var canOpen = typeof win.HTMLElement?.prototype.showPopover === 'function'
+      var busySelector = mpAmbientBusySelector(canOpen)
+      var now = function () { return win.performance.now() }
+      var lastActivityAt = now()
+      var mode = ''
+      var target = null
+      var chatNode = null
+      var chatCheckedAt = -Infinity
+      var swallowing = false
+      var stopped = false
+      var tickTimer = null
+
+      function show(nextMode, nextTarget) {
+        if (mode === nextMode && target === nextTarget) return
+        mode = nextMode
+        target = nextTarget
+        publish({ mode: mode, target: target })
+      }
+
+      function playingMusic(snap) {
+        var track = snap.queue[snap.index]
+        return snap.playing === true && Boolean(track) && track.kind !== 'podcast' && !track.podcastProgramId
+      }
+
+      function active() {
+        var prefs = preferences.get()
+        return (prefs.idleLyricsEnabled === true || prefs.chatLyricsBackgroundEnabled === true)
+          && playingMusic(playback.getSnapshot())
+          && !doc.hidden
+          && !motion.matches
+      }
+
+      function manualSurface() {
+        return Boolean(doc.fullscreenElement || doc.querySelector('.mp-np.is-open'))
+      }
+
+      function busySurface() {
+        try {
+          return Boolean(doc.querySelector(busySelector))
+        } catch (error) {
+          return false
+        }
+      }
+
+      /** 聊天正文后的锚点：可见、没被隐藏、且在常规（非 embedded）会话里。 */
+      function visibleChat(node) {
+        if (!node || node.isConnected === false) return false
+        if (node.parentElement && node.parentElement.closest('[hidden], [inert]')) return false
+        if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) return false
+        return win.getComputedStyle(node).visibility === 'visible'
+      }
+
+      function findChat() {
+        var nodes = doc.querySelectorAll(
+          '[data-conversation-region="chat"]:not([data-conversation-variant="embedded"]) [data-mp-ambient-chat]',
+        )
+        for (var index = 0; index < nodes.length; index += 1) {
+          if (visibleChat(nodes[index])) return nodes[index]
+        }
+        return null
+      }
+
+      function chatAnchor() {
+        var stamp = now()
+        if (visibleChat(chatNode) && stamp - chatCheckedAt < MP_AMBIENT_CHAT_CACHE_MS) return chatNode
+        chatNode = findChat()
+        chatCheckedAt = stamp
+        return chatNode
+      }
+
+      function addSwallow() {
+        if (swallowing) return
+        swallowing = true
+        MP_AMBIENT_SWALLOW_EVENTS.forEach(function (type) {
+          win.addEventListener(type, swallow, { capture: true, passive: false })
+        })
+      }
+
+      function removeSwallow() {
+        if (!swallowing) return
+        swallowing = false
+        MP_AMBIENT_SWALLOW_EVENTS.forEach(function (type) {
+          win.removeEventListener(type, swallow, true)
+        })
+      }
+
+      /** 全屏里的第一下输入：拦在窗口捕获阶段，下面的界面收不到，也就不可能误触。 */
+      function swallow(event) {
+        if (mode !== 'fullscreen') return
+        event.preventDefault()
+        event.stopPropagation()
+        exitFullscreen()
+      }
+
+      function enterFullscreen() {
+        lastActivityAt = now()
+        show('fullscreen', null)
+        addSwallow()
+      }
+
+      function exitFullscreen() {
+        lastActivityAt = now()
+        removeSwallow()
+        show('', null)
+      }
+
+      function onActivity(event) {
+        lastActivityAt = now()
+        if (mode !== 'fullscreen') return
+        // 可吞的事件交给 swallow（它要 preventDefault，必须是非 passive 的监听）。
+        if (event && MP_AMBIENT_SWALLOW_EVENTS.indexOf(event.type) >= 0) return
+        exitFullscreen()
+      }
+
+      function reset() {
+        lastActivityAt = now()
+      }
+
+      function delayMs() {
+        var seconds = Number(preferences.get().idleLyricsDelaySec)
+        if (!isFinite(seconds)) seconds = 30
+        return Math.min(600, Math.max(1, Math.round(seconds))) * 1000
+      }
+
+      function tick() {
+        if (stopped) return
+        if (!active()) {
+          if (mode !== '') show('', null)
+          return
+        }
+        // 全屏由输入退出，这里不做任何事，避免每拍都查 DOM。
+        if (mode === 'fullscreen') return
+        var prefs = preferences.get()
+        var manual = manualSurface()
+        if (manual) {
+          if (mode !== '') show('', null)
+          return
+        }
+        var chat = prefs.chatLyricsBackgroundEnabled === true ? chatAnchor() : null
+        show(chat ? 'chat' : '', chat || null)
+        if (prefs.idleLyricsEnabled !== true || !canOpen) return
+        if (now() - lastActivityAt < delayMs()) return
+        if (busySurface()) {
+          // 有东西挡着：等它关掉，下一次检查再试。
+          lastActivityAt = now()
+          return
+        }
+        enterFullscreen()
+      }
+
+      MP_AMBIENT_ACTIVITY_EVENTS.forEach(function (type) {
+        win.addEventListener(type, onActivity, { capture: true, passive: true })
+      })
+      doc.addEventListener('visibilitychange', reset)
+      doc.addEventListener('fullscreenchange', reset)
+      motion.addEventListener('change', reset)
+      var stopPlaying = playback.subscribe(reset)
+      var stopPrefs = preferences.subscribe(reset)
+      tickTimer = win.setInterval(tick, MP_AMBIENT_TICK_MS)
+      tick()
+
+      return {
+        /** showPopover 不可用（旧宿主）时退成「只保留聊天背景」。 */
+        disableFullscreen: function () {
+          canOpen = false
+          if (mode === 'fullscreen') exitFullscreen()
+        },
+        stop: function () {
+          stopped = true
+          stopPlaying()
+          stopPrefs()
+          if (tickTimer !== null) win.clearInterval(tickTimer)
+          tickTimer = null
+          removeSwallow()
+          MP_AMBIENT_ACTIVITY_EVENTS.forEach(function (type) {
+            win.removeEventListener(type, onActivity, true)
+          })
+          doc.removeEventListener('visibilitychange', reset)
+          doc.removeEventListener('fullscreenchange', reset)
+          motion.removeEventListener('change', reset)
+          show('', null)
+        },
+      }
+    }
+
+    // ── src/client/components/ui/now-playing/ambient-lyrics.js
+    /**
+     * DSH 外层的歌词舞台：聊天背景与待机全屏。
+     *
+     * 一个舞台组件，两个出口：全屏用顶层 popover（盖住窗口），聊天背景用 portal 挂进
+     * `conversation.hero.frame` 槽给出的空锚点。两者都复用播放页的舞台输入（visuals.js），
+     * 所以换样式、换背景、调时钟只改一处。
+     */
+
+    var MP_AMBIENT_NO_LYRICS = []
+
+    /**
+     * 聊天帧：往会话正文里放一个 inert 的空锚点（`position:absolute`，不占布局），
+     * 其余原样透传。它只在开关打开时才画锚点，关掉时对宿主零影响。
+     */
+    function AmbientLyricsChatFrame(props) {
+      var prefs = usePrefs()
+      return h(
+        React.Fragment,
+        null,
+        prefs.chatLyricsBackgroundEnabled === true
+          ? h('div', {
+              className: 'mp-ambient-chat',
+              'data-mp-ambient-chat': '',
+              'aria-hidden': 'true',
+              inert: '',
+            })
+          : null,
+        props.children,
+      )
+    }
+
+    /**
+     * 外层的一份歌词：走和播放页同一个 loader（本地/匹配/导入都算），
+     * 升级（更好的词轴）到了就换一份，没有歌词时返回空表，舞台自己会退回标题。
+     */
+    function useAmbientTrackLyrics(track, prefs) {
+      var key = MPLyricLoader.keyOf(track)
+      var priority = nowPlayingLyricPriorityKey(prefs)
+      var rules = mpLyricRulesKey()
+      var priorityRef = useRef(priority)
+      var loadedPair = useState(null)
+      var loaded = loadedPair[0]
+      var setLoaded = loadedPair[1]
+      var reloadPair = useState(0)
+      var reload = reloadPair[0]
+      var setReload = reloadPair[1]
+      var icuPair = useState(false)
+      var icuReady = icuPair[0]
+      var setIcuReady = icuPair[1]
+      useEffect(function () {
+        function refresh() {
+          setReload(function (value) { return value + 1 })
+        }
+        window.addEventListener('dsh-music:lyrics-cleared', refresh)
+        return function () {
+          window.removeEventListener('dsh-music:lyrics-cleared', refresh)
+        }
+      }, [])
+      useEffect(function () {
+        if (key === '') return undefined
+        var live = true
+        var upgraded = false
+        if (priorityRef.current !== priority) {
+          priorityRef.current = priority
+          MPLyricLoader.invalidate(key)
+        }
+        function accept(result) {
+          if (!live) return
+          setLoaded({ key: key, priority: priority, reload: reload, result: result })
+          if (result.document && !result.pureMusic) {
+            ensureIcuFoliaData().then(function (ready) {
+              if (live && ready) setIcuReady(true)
+            })
+          }
+        }
+        var unsubscribe = MPLyricLoader.subscribe(key, function (result) {
+          upgraded = true
+          accept(result)
+        })
+        MPLyricLoader.load(track).then(function (result) {
+          if (!upgraded) accept(result)
+        })
+        return function () {
+          live = false
+          if (typeof unsubscribe === 'function') unsubscribe()
+        }
+      }, [key, priority, reload])
+      var result = loaded !== null && loaded.key === key && loaded.priority === priority && loaded.reload === reload
+        ? loaded.result
+        : null
+      var lines = useMemo(function () {
+        if (result === null || result.pureMusic) return MP_AMBIENT_NO_LYRICS
+        if (result.document) return mpPrepareLyrics(result.document, track ? track.path : '', result.chorusRanges).lyrics
+        return legacyLinesToFolia(result.lyrics)
+      }, [result, rules, icuReady, key])
+      return { lines: lines, offsetMs: result ? Number(result.offsetMs) || 0 : 0 }
+    }
+
+    /** 舞台本体：背景 + 歌词，输入与播放页完全相同。 */
+    function AmbientLyricsStage() {
+      var prefs = usePrefs()
+      var snap = usePlayerSnapshot()
+      var time = usePlayerTime()
+      var track = snap.queue[snap.index] || null
+      var lyric = useAmbientTrackLyrics(track, prefs)
+      var cover = track === null ? '' : String(trackCoverSrc(track) || '')
+      var accentPair = useState(fallbackCoverAccent)
+      var accent = accentPair[0]
+      var setAccent = accentPair[1]
+      useEffect(function () {
+        var cancelled = false
+        coverAccentFromUrl(cover).then(function (next) {
+          if (!cancelled && next) setAccent(next)
+        })
+        return function () {
+          cancelled = true
+        }
+      }, [cover])
+      useNowPlayingLocalTheme(true, prefs.themeSource, track, cover, lyric.lines)
+      if (track === null) return null
+      var duration = effectivePlayerDuration(time.duration, track.durationSec, time.preview === true)
+      var visuals = nowPlayingVisuals(snap, time, prefs, lyric.lines, lyric.offsetMs, cover, accent, duration)
+      return h(
+        'div',
+        {
+          className: 'mp-ambient-stage mp-style-' + visuals.styleId + ' mp-bgmode-' + visuals.backdrop.mode,
+          style: { '--mp-look-accent': mpLookAccent(prefs, accent) },
+        },
+        h(SilentBoundary, null, h(FoliaBackgroundHost, visuals.backdrop)),
+        h(
+          'div',
+          { className: 'mp-ambient-lyric-picture' },
+          h(SilentBoundary, null, h(LyricStage, visuals.stage)),
+        ),
+      )
+    }
+
+    /**
+     * 待机全屏：顶层 popover 盖住窗口。输入由运行时在窗口捕获阶段吞掉（见运行时的说明），
+     * 这个浮层自己保持 inert，不抢焦点、不参与 tab 顺序。
+     */
+    function AmbientLyricsFullscreen(props) {
+      var ref = useRef(null)
+      useLayoutEffect(function () {
+        var node = ref.current
+        if (node === null || typeof node.showPopover !== 'function') {
+          props.onUnavailable()
+          return undefined
+        }
+        try {
+          node.showPopover()
+        } catch (error) {
+          props.onUnavailable()
+          return undefined
+        }
+        return function () {
+          try {
+            if (node.matches(':popover-open')) node.hidePopover()
+          } catch (error) {
+            // Already closed.
+          }
+        }
+      }, [props.onUnavailable])
+      return h(
+        'div',
+        {
+          ref: ref,
+          className: 'mp-ambient-fullscreen',
+          'data-mp-ambient-fullscreen': '',
+          popover: 'manual',
+          'aria-hidden': 'true',
+          inert: '',
+        },
+        h(AmbientLyricsStage),
+      )
+    }
+
+    /** 两个开关都关掉时这里什么都不做，宿主槽位保持原样。 */
+    function AmbientLyricsHost() {
+      var prefs = usePrefs()
+      var enabled = prefs.idleLyricsEnabled === true || prefs.chatLyricsBackgroundEnabled === true
+      var viewPair = useState({ mode: '', target: null })
+      var view = viewPair[0]
+      var setView = viewPair[1]
+      var runtimeRef = useRef(null)
+      var onUnavailable = useCallback(function () {
+        if (runtimeRef.current !== null) runtimeRef.current.disableFullscreen()
+      }, [])
+      useEffect(function () {
+        if (!enabled) return undefined
+        var runtime = startAmbientLyrics(window, document, player, prefsStore, setView)
+        runtimeRef.current = runtime
+        return function () {
+          runtimeRef.current = null
+          runtime.stop()
+        }
+      }, [enabled])
+      if (!enabled) return null
+      if (view.mode === 'fullscreen' && prefs.idleLyricsEnabled === true) {
+        return h(AmbientLyricsFullscreen, { onUnavailable: onUnavailable })
+      }
+      if (view.mode === 'chat' && prefs.chatLyricsBackgroundEnabled === true && view.target !== null) {
+        return require('react-dom').createPortal(h(AmbientLyricsStage), view.target)
+      }
+      return null
     }
 
     // ── src/client/components/ui/settings/parts.js
@@ -46513,6 +47021,76 @@ window.__ModuleLoader__.load({
         ]
       }
 
+    // ── src/client/components/ui/settings/ambient-lyrics.js
+    /**
+     * 设置页「聊天与待机」：待机全屏、待机延时、聊天背景。
+     *
+     * 延时输入用草稿：允许暂时的空值或越界值，失焦/回车才归一化写回偏好；
+     * 这样删光重输时不会每敲一个数字就被夹到边界。
+     */
+    function AmbientLyricsSettings(props) {
+      var prefs = props.prefs
+      var patchPrefs = props.patchPrefs
+      var draftPair = useState(String(prefs.idleLyricsDelaySec))
+      var draft = draftPair[0]
+      var setDraft = draftPair[1]
+      useEffect(function () {
+        setDraft(String(prefs.idleLyricsDelaySec))
+      }, [prefs.idleLyricsDelaySec])
+      function commit() {
+        var seconds = Number(draft)
+        if (!isFinite(seconds)) seconds = prefs.idleLyricsDelaySec
+        seconds = Math.min(600, Math.max(1, Math.round(seconds)))
+        setDraft(String(seconds))
+        if (seconds !== prefs.idleLyricsDelaySec) patchPrefs({ idleLyricsDelaySec: seconds })
+      }
+      return h(
+        React.Fragment,
+        null,
+        h(
+          SetRow,
+          { key: 'idle-lyrics', label: t('settings.idleLyrics'), desc: t('settings.idleLyricsDesc') },
+          h(Switch, {
+            value: prefs.idleLyricsEnabled === true,
+            label: t('settings.idleLyrics'),
+            onChange: function (value) {
+              patchPrefs({ idleLyricsEnabled: value })
+            },
+          }),
+        ),
+        h(
+          SetRow,
+          { key: 'idle-lyrics-delay', label: t('settings.idleLyricsDelay'), desc: t('settings.idleLyricsDelayDesc') },
+          h(KitInput, {
+            type: 'number',
+            className: 'mp-ambient-delay',
+            value: draft,
+            label: t('settings.idleLyricsDelay'),
+            onChange: function (value) {
+              setDraft(value)
+            },
+            onBlur: commit,
+            onKeyDown: function (event) {
+              if (event.key !== 'Enter') return
+              event.preventDefault()
+              if (event.target && typeof event.target.blur === 'function') event.target.blur()
+            },
+          }),
+        ),
+        h(
+          SetRow,
+          { key: 'chat-lyrics', label: t('settings.chatLyricsBackground'), desc: t('settings.chatLyricsBackgroundDesc') },
+          h(Switch, {
+            value: prefs.chatLyricsBackgroundEnabled === true,
+            label: t('settings.chatLyricsBackground'),
+            onChange: function (value) {
+              patchPrefs({ chatLyricsBackgroundEnabled: value })
+            },
+          }),
+        ),
+      )
+    }
+
     // ── src/client/components/ui/settings/appearance-tab.js
     /**
      * 设置页「外观」页签：主题、背景、圆角与性能检查。
@@ -46672,6 +47250,13 @@ window.__ModuleLoader__.load({
           settingsGroup('composer', 'settings.groupComposer', composerRows, t('settings.composerGroupHint')),
           settingsGroup('performance', 'settings.performance', perfRows),
           settingsGroup('look', 'settings.groupPlayerLook', lookRows, t('settings.appearancePlayerHint')),
+          // 聊天背景与待机全屏：舞台本体在 now-playing/ambient-lyrics.js，这里只放开关。
+          settingsGroup(
+            'ambient',
+            'settings.groupAmbient',
+            [h(AmbientLyricsSettings, { key: 'ambient-lyrics', prefs: prefs, patchPrefs: patchPrefs })],
+            t('settings.groupAmbientHint'),
+          ),
         ]
       }
 
@@ -63521,7 +64106,9 @@ window.__ModuleLoader__.load({
         // Folia's motion tree expects a MotionConfig provider (framer 13). The host mounts
         // each slot as its own root, so wrap every slot entry; without it useMotionValue
         // destructures a null context and the whole stage errors.
-        if (typeof MotionConfig === 'function') {
+        // 例外：conversation.hero.frame 是 HOC 槽，帧里只有一个 inert 空锚点（没有 framer
+        // 组件），这一层包装对它没有意义，还会让宿主树多一层组件。
+        if (name !== 'conversation.hero.frame' && typeof MotionConfig === 'function') {
           var Inner = component
           component = function MotionConfigRoot(props) {
             return h(MotionConfig, null, h(Inner, props))
@@ -63538,6 +64125,13 @@ window.__ModuleLoader__.load({
       }
 
       mount('shell.overlay', { name: 'shell.overlay', id: 'music-player', order: 15 }, AudioHost)
+      // 聊天背景与待机全屏：两个开关都关掉时什么都不渲染。
+      mount('shell.overlay', { name: 'shell.overlay', id: 'music-ambient-lyrics', order: 16 }, function () {
+        return h(SilentBoundary, null, h(AmbientLyricsHost))
+      })
+      // 官方 HOC 槽 `conversation.hero.frame`：只在会话正文前放一个 inert 的空锚点，
+      // 其余 children 原样透传；它不改变宿主的布局与交互。
+      mount('conversation.hero.frame', { name: 'conversation.hero.frame', id: 'music-chat-lyrics', order: 100 }, AmbientLyricsChatFrame)
       mount(
         'sidebar.panellist',
         {

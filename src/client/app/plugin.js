@@ -218,7 +218,9 @@ function apply(ctx) {
     // Folia's motion tree expects a MotionConfig provider (framer 13). The host mounts
     // each slot as its own root, so wrap every slot entry; without it useMotionValue
     // destructures a null context and the whole stage errors.
-    if (typeof MotionConfig === 'function') {
+    // 例外：conversation.hero.frame 是 HOC 槽，帧里只有一个 inert 空锚点（没有 framer
+    // 组件），这一层包装对它没有意义，还会让宿主树多一层组件。
+    if (name !== 'conversation.hero.frame' && typeof MotionConfig === 'function') {
       var Inner = component
       component = function MotionConfigRoot(props) {
         return h(MotionConfig, null, h(Inner, props))
@@ -235,6 +237,13 @@ function apply(ctx) {
   }
 
   mount('shell.overlay', { name: 'shell.overlay', id: 'music-player', order: 15 }, AudioHost)
+  // 聊天背景与待机全屏：两个开关都关掉时什么都不渲染。
+  mount('shell.overlay', { name: 'shell.overlay', id: 'music-ambient-lyrics', order: 16 }, function () {
+    return h(SilentBoundary, null, h(AmbientLyricsHost))
+  })
+  // 官方 HOC 槽 `conversation.hero.frame`：只在会话正文前放一个 inert 的空锚点，
+  // 其余 children 原样透传；它不改变宿主的布局与交互。
+  mount('conversation.hero.frame', { name: 'conversation.hero.frame', id: 'music-chat-lyrics', order: 100 }, AmbientLyricsChatFrame)
   mount(
     'sidebar.panellist',
     {

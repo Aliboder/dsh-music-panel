@@ -156,6 +156,13 @@ function createAppearanceTab(deps) {
       settingsGroup('composer', 'settings.groupComposer', composerRows, t('settings.composerGroupHint')),
       settingsGroup('performance', 'settings.performance', perfRows),
       settingsGroup('look', 'settings.groupPlayerLook', lookRows, t('settings.appearancePlayerHint')),
+      // 聊天背景与待机全屏：舞台本体在 now-playing/ambient-lyrics.js，这里只放开关。
+      settingsGroup(
+        'ambient',
+        'settings.groupAmbient',
+        [h(AmbientLyricsSettings, { key: 'ambient-lyrics', prefs: prefs, patchPrefs: patchPrefs })],
+        t('settings.groupAmbientHint'),
+      ),
     ]
   }
 

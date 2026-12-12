@@ -43,6 +43,12 @@ test('lyric defaults', () => {
   assert.equal(defaults.composerTranslation, true)
 })
 
+test('ambient lyrics defaults', () => {
+  assert.equal(defaults.idleLyricsEnabled, false, 'idle fullscreen is opt-in')
+  assert.equal(defaults.idleLyricsDelaySec, 30, 'idle waits 30 s by default')
+  assert.equal(defaults.chatLyricsBackgroundEnabled, false, 'chat background is opt-in')
+})
+
 test('playback defaults', () => {
   assert.equal(defaults.crossfadeEnabled, false, 'page/track transition off')
   assert.equal(defaults.replayGainMode, 'off', 'loudness balance off')

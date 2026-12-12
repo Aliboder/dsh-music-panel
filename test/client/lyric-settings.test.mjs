@@ -152,6 +152,8 @@ test('保留平台逐字歌词与全局偏移都有真实消费者', () => {
     'src/client/components/ui/now-playing/index.js',
     'src/client/components/ui/now-playing/lyric-sources.js',
     'src/client/components/ui/now-playing/lyricControls.js',
+    // 舞台输入（时钟、偏移、背景）在 visuals.js：播放页与 DSH 外层共用。
+    'src/client/components/ui/now-playing/visuals.js',
   ].map((file) => readFileSync(join(root, file), 'utf8')).join('\n')
   assert.match(indexSource, /lyricClock\(time\.currentTime \+ clipStartSec, offsetMs, lyricGlobalOffsetMs\)/, 'the stage clock adds the preview clip start and the global offset')
   assert.match(indexSource, /offsetMs: offsetMs \+ lyricGlobalOffsetMs/, 'the style host clock gets the combined offset')

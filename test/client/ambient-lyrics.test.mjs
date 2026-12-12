@@ -1,0 +1,189 @@
+/**
+ * 待机舞台运行时：计时、让位，以及「全屏的第一下输入被吞掉」。
+ *
+ * 运行时只依赖 window/document/播放快照/偏好四样东西，所以这里用假的 DOM 与假时钟
+ * 直接驱动它：不需要浏览器，也能把「什么时候出现、什么时候不该出现」钉住。
+ */
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { createContext, runInContext } from 'node:vm'
+import { prefsSrc } from './helpers/prefs-src.mjs'
+
+const readClient = (path) => readFileSync(new URL('../../src/client/' + path, import.meta.url), 'utf8')
+const runtimeSource = readClient('app/ambient-lyrics-runtime.js')
+const { startAmbientLyrics } = runInContext(runtimeSource + '\n;({ startAmbientLyrics })', createContext({}))
+
+function source(state) {
+  const listeners = new Set()
+  return {
+    get: () => state,
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    patch(patch) {
+      state = { ...state, ...patch }
+      listeners.forEach((listener) => listener())
+    },
+  }
+}
+
+function fixture(settings = {}, options = {}) {
+  const win = new EventTarget()
+  const doc = new EventTarget()
+  const motion = Object.assign(new EventTarget(), { matches: false })
+  const intervals = new Map()
+  const chat = { isConnected: true, parentElement: { closest: () => null }, getClientRects: () => [{}] }
+  let nextId = 0
+  let now = 0
+  let view = { mode: '', target: null }
+  Object.assign(win, {
+    HTMLElement: options.canOpen === false ? class {} : class { showPopover() {} },
+    matchMedia: () => motion,
+    performance: { now: () => now },
+    getComputedStyle: () => ({ visibility: 'visible' }),
+    setInterval(handler) {
+      const id = ++nextId
+      intervals.set(id, handler)
+      return id
+    },
+    clearInterval(id) {
+      intervals.delete(id)
+    },
+  })
+  Object.assign(doc, {
+    hidden: false,
+    fullscreenElement: null,
+    hasChat: true,
+    manual: false,
+    busy: false,
+    querySelector(selector) {
+      if (selector === '.mp-np.is-open') return this.manual ? {} : null
+      if (selector.indexOf('[role="dialog"]') >= 0) return this.busy ? {} : null
+      return null
+    },
+    querySelectorAll() {
+      return this.hasChat ? [chat] : []
+    },
+  })
+  const preferences = source({ idleLyricsEnabled: true, idleLyricsDelaySec: 2, chatLyricsBackgroundEnabled: false, ...settings })
+  const playback = source({ playing: false, queue: [{ path: 'song.flac' }], index: 0 })
+  const runtime = startAmbientLyrics(
+    win,
+    doc,
+    { ...playback, getSnapshot: playback.get },
+    preferences,
+    (next) => {
+      view = { mode: next.mode, target: next.target }
+    },
+  )
+  function step(ms) {
+    const end = now + ms
+    while (now < end) {
+      now = Math.min(end, now + 100)
+      Array.from(intervals.values()).forEach((handler) => handler())
+    }
+  }
+  return { win, doc, motion, intervals, chat, preferences, playback, runtime, step, view: () => view }
+}
+
+test('待机：活动重置计时，到点才全屏，第一次输入被吞掉', () => {
+  const f = fixture({ idleLyricsDelaySec: 2 })
+  f.playback.patch({ playing: true })
+  f.step(1000)
+  assert.equal(f.view().mode, '', '还没有到延时')
+  const move = new Event('pointermove', { cancelable: true })
+  f.win.dispatchEvent(move)
+  assert.equal(move.defaultPrevented, false, '不在全屏时，活动不会被拦')
+  f.step(1500)
+  assert.equal(f.view().mode, '', '活动把计时推后了')
+  f.step(1000)
+  assert.equal(f.view().mode, 'fullscreen')
+  const click = new Event('pointerdown', { cancelable: true })
+  f.win.dispatchEvent(click)
+  assert.equal(click.defaultPrevented, true, '全屏的第一下点击被吞掉，不会传到下面的界面')
+  assert.equal(f.view().mode, '')
+  const again = new Event('pointerdown', { cancelable: true })
+  f.win.dispatchEvent(again)
+  assert.equal(again.defaultPrevented, false, '退出之后输入恢复')
+  f.runtime.stop()
+})
+
+test('弹窗、播放页与隐藏的页面都不让待机出现', () => {
+  const f = fixture()
+  f.playback.patch({ playing: true })
+  f.doc.busy = true
+  f.step(5000)
+  assert.equal(f.view().mode, '', '宿主弹窗挡着时不进待机')
+  f.doc.busy = false
+  f.step(2100)
+  assert.equal(f.view().mode, 'fullscreen')
+  f.win.dispatchEvent(new Event('keydown', { cancelable: true }))
+  assert.equal(f.view().mode, '')
+  f.doc.manual = true
+  f.step(3000)
+  assert.equal(f.view().mode, '', '播放页开着时不进待机')
+  f.doc.manual = false
+  f.doc.hidden = true
+  f.doc.dispatchEvent(new Event('visibilitychange'))
+  f.step(3000)
+  assert.equal(f.view().mode, '', '页面隐藏后不再出现')
+  f.runtime.stop()
+})
+
+test('聊天背景独立工作：锚点没了就撤，开关关掉立刻撤', () => {
+  const f = fixture({ idleLyricsEnabled: false, chatLyricsBackgroundEnabled: true })
+  f.playback.patch({ playing: true })
+  f.step(100)
+  assert.equal(f.view().mode, 'chat')
+  assert.equal(f.view().target, f.chat)
+  f.chat.isConnected = false
+  f.step(400)
+  assert.equal(f.view().mode, '', '锚点断开后撤掉舞台')
+  f.chat.isConnected = true
+  f.step(400)
+  assert.equal(f.view().mode, 'chat')
+  f.preferences.patch({ chatLyricsBackgroundEnabled: false })
+  f.step(400)
+  assert.equal(f.view().mode, '')
+  f.runtime.stop()
+  assert.equal(f.intervals.size, 0, '停止后不留计时器')
+})
+
+test('旧宿主没有 showPopover 时只保留聊天背景', () => {
+  const f = fixture({ chatLyricsBackgroundEnabled: true }, { canOpen: false })
+  f.playback.patch({ playing: true })
+  f.step(5000)
+  assert.equal(f.view().mode, 'chat', '没有 showPopover 就只走聊天背景')
+  f.runtime.stop()
+})
+
+test('偏好：默认关闭、延时夹在 1–600、旧数据保持关闭', () => {
+  let raw = JSON.stringify({ lyricStyle: 'monet', lyricStyleChosen: true })
+  const context = createContext({
+    window: {
+      localStorage: {
+        getItem: (key) => (key === 'music.prefs.v2' ? raw : null),
+        setItem: (_, next) => {
+          raw = next
+        },
+      },
+    },
+    createStore: () => ({ set() {} }),
+  })
+  const prefs = runInContext(prefsSrc() + '\n;({ readPrefs, savePrefs, prefKeys })', context)
+  const legacy = prefs.readPrefs()
+  assert.equal(legacy.idleLyricsEnabled, false)
+  assert.equal(legacy.chatLyricsBackgroundEnabled, false)
+  assert.equal(legacy.idleLyricsDelaySec, 30)
+  const saved = prefs.savePrefs({ idleLyricsEnabled: true, idleLyricsDelaySec: 800, chatLyricsBackgroundEnabled: true })
+  assert.equal(saved.idleLyricsDelaySec, 600, '上限 600')
+  assert.equal(prefs.readPrefs().chatLyricsBackgroundEnabled, true)
+  assert.ok(prefs.prefKeys().includes('idleLyricsDelaySec'))
+  raw = JSON.stringify({ idleLyricsEnabled: 'false', idleLyricsDelaySec: 'broken' })
+  assert.equal(prefs.readPrefs().idleLyricsEnabled, false)
+  assert.equal(prefs.readPrefs().idleLyricsDelaySec, 30)
+})
+
+console.log('ambient-lyrics.test.mjs ok')

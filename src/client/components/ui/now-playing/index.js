@@ -116,22 +116,9 @@ function NowPlaying(props) {
   var flowAccent = useCoverAccent(cover, coverImgRef)
   // Local theme source: generate once per song, entirely on this machine. The sheet's
   // "generate" button forces a fresh variation; this effect only fills the cache.
-  useEffect(function () {
-    if (props.open !== true || prefs.themeSource !== 'cover') return undefined
-    if (trackPath === '' || typeof mpEnsureLocalTheme !== 'function') return undefined
-    var text = lyrics.map(function (line) {
-      if (!line) return ''
-      return typeof line.fullText === 'string' ? line.fullText : typeof line.text === 'string' ? line.text : ''
-    }).join('\n')
-    mpEnsureLocalTheme({
-      key: trackPath,
-      cover: cover,
-      lyricsText: text,
-      songTitle: track ? trackTitleOf(track) : '',
-      variation: 0,
-    })
-    return undefined
-  }, [props.open, prefs.themeSource, trackPath, cover, lyrics])
+  // Local theme generation lives in now-playing/visuals.js: the DSH shells (chat
+  // background, idle fullscreen) generate the same theme from the same inputs.
+  useNowPlayingLocalTheme(props.open, prefs.themeSource, track, cover, lyrics)
   // The player page's backdrop is Folia's shell background (src/render/styles/folia-backdrop.js);
   // the old blurred-cover/ambient layer is gone from the page.
   // Cached online streams carry real codec/sample-rate/bitrate facts; probe the
@@ -241,12 +228,6 @@ function NowPlaying(props) {
   // one-shot (a per-run flag would re-arm every pass and loop: see the note in CHANGELOG).
   var npIcu = createNowPlayingIcu({ props: props, snap: snap, time: time, prefs: prefs, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricsLoading: setLyricsLoading, setLyricError: setLyricError, setLyricSource: setLyricSource, setChromeVisible: setChromeVisible, chromePinned: chromePinned, offsetMs: offsetMs, setOffsetMs: setOffsetMs, lyricReload: lyricReload, setLyricReload: setLyricReload, setSourceInfo: setSourceInfo, lyricPriorityKey: lyricPriorityKey, lyricDocRef: lyricDocRef, lyricPrefsKeyRef: lyricPrefsKeyRef, lyricRulesKey: lyricRulesKey })
   var armIcuFolia = npIcu.armIcuFolia
-  var lyricGlobalOffsetMs = Math.max(-2000, Math.min(2000, Number(prefs.lyricGlobalOffsetMs) || 0))
-  // Folia adds the preview clip's start to the element clock (usePlaybackVisualizerBridge),
-  // so a clip cut from the middle of a song still highlights the right line.
-  var clipStartSec = (Number(time.clipStartMs) || 0) / 1000
-  var lyricNow = lyricClock(time.currentTime + clipStartSec, offsetMs, lyricGlobalOffsetMs)
-  var active = lyricActiveIndex(lyrics, lyricNow)
   var duration = effectivePlayerDuration(time.duration, track ? track.durationSec : 0, time.preview === true)
   var favorite = track !== null && props.favoriteSet[track.path] === true
 
@@ -266,56 +247,21 @@ function NowPlaying(props) {
   var toggleLyricSettings = npLyric.toggleLyricSettings
   var togglePlayerSheet = npLyric.togglePlayerSheet
   var lyricSegCount = npLyric.lyricSegCount
-  var visualizerSeed = track === null
-    ? ''
-    : track.onlineProvider
-      ? String(track.onlineId || track.path || '')
-      : String(track.id || track.path || '')
+  // 外观 · 随机 / 背景 / 歌舞台：输入只在 visuals.js 算一次，DSH 外层（聊天背景与待机
+  // 全屏）复用同一份，播放页不再自己拼这些参数。
+  var visuals = nowPlayingVisuals(snap, time, prefs, lyrics, offsetMs, cover, flowAccent, duration)
   // The player page stays mounted while closed for its slide transition. Do not
   // mount the WebGL/canvas backdrop until the page is actually open: its rAF and
   // shader work otherwise keep running behind the panel and cause frame drops.
   var foliaBackdrop = props.open === true && pageHidden !== true
-    ? h(FoliaBackgroundHost, {
-        mode: mpLookId(MP_BG_MODES, prefs.bgMode),
-        cover: cover,
-        accent: flowAccent,
-        seed: visualizerSeed,
-        url: typeof prefs.bgUrl === 'string' ? prefs.bgUrl : '',
-        latentDisplayMode: prefs.latentDisplayMode,
-        latentColorSource: prefs.latentColorSource,
-      })
+    ? h(FoliaBackgroundHost, visuals.backdrop)
     : null
-  // 外观 · 随机: the page paints one concrete style per slice of the song. The same
-  // resolved id drives both the stage and the `mp-style-*` class, so CSS variants and
-  // the renderer never disagree. The clock is the raw playback position, not the
-  // lyric offset, so a lyric nudge does not move the style boundaries.
-  var lyricStyleId = mpResolveLyricStyle(prefs.lyricStyle, {
-    seed: visualizerSeed,
-    time: Number(time.currentTime) || 0,
-    duration: duration,
-    pool: mpStyleRandomPool(prefs.lyricStyleRandomPool),
-  })
+  var lyricStyleId = visuals.styleId
   // Same for the lyric stage: canvas/three/pixi visualizers are expensive and
   // must not render while the fullscreen player is hidden. Wait for the 360ms
   // entrance before starting the stage (staged is set by the effect above).
   var lyricStage = props.open === true && staged === true && pageHidden !== true
-    ? h(LyricStage, {
-    lines: lyrics,
-    // The stage builds its own clock from the player's position; hand it the combined
-    // correction so the word sweep and the active line both honour the global offset.
-    offsetMs: offsetMs + lyricGlobalOffsetMs,
-    active: active,
-    now: lyricNow,
-    prefs: prefs,
-    stylePref: lyricStyleId,
-    seed: visualizerSeed,
-    accent: mpAccentCss(flowAccent),
-    coverUrl: cover,
-    title: track ? trackTitleOf(track) : '',
-    artist: track ? trackArtistOf(track) : '',
-    album: track && track.album ? track.album : '',
-    duration: Number(snap.duration) || (track && Number(track.durationSec)) || 0,
-  })
+    ? h(LyricStage, visuals.stage)
     : null
   // A broken visualizer must only lose its own stage, not blank the player page.
   var safeBackdrop = foliaBackdrop === null ? null : h(SilentBoundary, null, foliaBackdrop)
@@ -712,6 +658,5 @@ function NowPlaying(props) {
       : null,
   )
 }
-
 
 

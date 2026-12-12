@@ -382,6 +382,12 @@ var PREF_DEFAULTS = {
    * Off removes the seat, not just its content; the lyric strip keeps `composerLyrics`.
    */
   composerListButton: true,
+  /** 待机全屏：长时间没有操作时，用当前歌词样式盖住 DSH（第一次输入只用来退出）。 */
+  idleLyricsEnabled: false,
+  /** 待机触发延时（秒）：1–600，默认 30。 */
+  idleLyricsDelaySec: 30,
+  /** 聊天背景：播放时在会话正文后方画同一个歌词舞台。 */
+  chatLyricsBackgroundEnabled: false,
   volume: 1,
   audioOutputDeviceId: '',
   playbackFade: false,

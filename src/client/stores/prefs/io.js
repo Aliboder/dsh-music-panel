@@ -2,6 +2,20 @@
  * 偏好读写：localStorage 迁移、清洗、键清单与保存。
  */
 
+/** 待机延时：1–600 秒的整数；坏值回到默认，而不是留在 localStorage 里。 */
+function normalizeIdleLyricsDelay(value) {
+  var seconds = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '') ? Number(value) : NaN
+  if (!isFinite(seconds)) return PREF_DEFAULTS.idleLyricsDelaySec
+  return Math.min(600, Math.max(1, Math.round(seconds)))
+}
+
+/** 两个开关只认 true；延时始终夹在 1–600。读与写都走这里，备份导入也不会越界。 */
+function normalizeAmbientLyricsPrefs(prefs) {
+  prefs.idleLyricsEnabled = prefs.idleLyricsEnabled === true
+  prefs.idleLyricsDelaySec = normalizeIdleLyricsDelay(prefs.idleLyricsDelaySec)
+  prefs.chatLyricsBackgroundEnabled = prefs.chatLyricsBackgroundEnabled === true
+}
+
 function readPrefs() {
   var merged = {}
   Object.keys(PREF_DEFAULTS).forEach(function (key) {
@@ -45,6 +59,7 @@ function readPrefs() {
   if (!isFinite(globalOffset)) globalOffset = PREF_DEFAULTS.lyricGlobalOffsetMs
   merged.lyricGlobalOffsetMs = Math.max(-2000, Math.min(2000, Math.round(globalOffset)))
   if (merged.queueAddBehavior !== 'next') merged.queueAddBehavior = 'append'
+  normalizeAmbientLyricsPrefs(merged)
   // Before the switch existed, a positive seconds value was the switch itself. Fresh installs
   // (defaults above) stay off; old users keep exactly the state they had.
   var storedHadCrossfadeSwitch = parsed !== null && Object.prototype.hasOwnProperty.call(parsed, 'crossfadeEnabled')
@@ -90,6 +105,7 @@ function savePrefs(patch) {
       next[key] = patch[key]
     })
   }
+  normalizeAmbientLyricsPrefs(next)
   try {
     window.localStorage.setItem(PREFS_KEY, JSON.stringify(next))
   } catch (error) {
