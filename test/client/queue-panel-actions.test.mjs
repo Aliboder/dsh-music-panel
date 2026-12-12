@@ -35,7 +35,7 @@ test('play order cycles between clear and locate', () => {
   assert.match(strings, /'p3\.playMode': 'Play order'/)
 })
 
-test('the 「词」 toggle lives in the composer queue header and writes the composer pref', () => {
+test('the 「词」 toggle sits left of the volume in the composer queue footer and writes the pref', () => {
   const start = shell.indexOf('function QueueLyricToggle')
   const end = shell.indexOf('function QueuePanel')
   assert.ok(start >= 0 && end > start, 'QueueLyricToggle is declared before QueuePanel')
@@ -43,8 +43,16 @@ test('the 「词」 toggle lives in the composer queue header and writes the com
   assert.match(toggle, /setPrefs\(\{ composerLyrics: !on \}\)/, 'it writes the same pref as the settings row')
   assert.match(toggle, /t\('page\.composerLyricsToggle'\)/, 'the button shows the 词 glyph from i18n')
   assert.match(toggle, /'aria-pressed'/, 'the toggle reports its state')
-  assert.match(shell, /props\.lyricToggle === true \? h\(QueueLyricToggle, null\)/, 'only a queue that opts in renders it')
-  assert.match(styles, /\.mpv3-queue-lyric\{/, 'the text button has header-icon geometry')
+  const footStart = shell.indexOf("className: 'mpv3-queue-foot'")
+  const foot = shell.slice(footStart)
+  assert.match(foot, /props\.lyricToggle === true \? h\(QueueLyricToggle, null\)/, 'the toggle lives in the footer')
+  const toggleAt = foot.indexOf('h(QueueLyricToggle, null)')
+  const volumeAt = foot.indexOf('h(VolumeControl, {')
+  assert.ok(toggleAt >= 0 && volumeAt > toggleAt, 'the toggle sits left of the volume button')
+  assert.doesNotMatch(foot, /showValue: true/, 'no percentage beside the volume in the footer')
+  const head = shell.slice(shell.indexOf("className: 'mpv3-queue-head'"), footStart)
+  assert.doesNotMatch(head, /QueueLyricToggle/, 'the header no longer carries it')
+  assert.match(styles, /\.mpv3-queue-lyric\{/, 'the text button has footer-icon geometry')
   assert.match(strings, /'page\.composerLyricsToggle': '词'/, 'zh and en both carry the glyph')
   const composer = readFileSync(join(ROOT, 'src/client/components/ui/composer/cluster.js'), 'utf8')
   assert.match(composer, /lyricToggle: true/, 'the composer queue opts in')

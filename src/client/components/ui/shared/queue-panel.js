@@ -256,8 +256,6 @@ function QueuePanel(props) {
       h('strong', null, t('page.queue')),
       h('span', null, snap.queue.length + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
       h('span', { className: 'mpv3-grow' }),
-      // 歌词开关只在输入框旁的那个队列里出现：它管的是输入框上方的歌词条。
-      props.lyricToggle === true ? h(QueueLyricToggle, null) : null,
       snap.queue.length > 0 ? h(IconButton, {
         icon: 'trash',
         size: 15,
@@ -324,14 +322,14 @@ function QueuePanel(props) {
         }),
       ),
       h(QueueSeek, { fallbackDuration: current && current.durationSec ? current.durationSec : 0 }),
+      // 「词」紧贴音量按钮左侧；只有输入框旁的那个队列带它。
+      props.lyricToggle === true ? h(QueueLyricToggle, null) : null,
       h(VolumeControl, {
         value: snap.volume,
         muted: snap.muted,
-        showValue: true,
         onChange: function (next) { player.setVolume(next) },
         onMutedChange: function (next) { player.setMuted(next) },
       }),
     ),
   )
 }
-

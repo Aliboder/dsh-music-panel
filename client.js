@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.9"
-    var CLIENT_BUILD = "6310c1456d8b"
+    var CLIENT_BUILD = "e09a0337ce3b"
 
     // ── src/client/app/runtime.js
     /**
@@ -40722,11 +40722,8 @@ window.__ModuleLoader__.load({
     /* 音量控件只剩触发按钮：播放条不再预留滑杆的宽度，队列脚部的音量也不再撑满剩余宽度。 */
     P3_CSS += `.mpv3-player-vol{width:auto}.mpv3-queue-foot .mp-volume{flex:none}`;
 
-    /* 多出一颗「词」后标题会被挤到换行：标题不参与收缩，让计数去省略。 */
-    P3_CSS += `.mpv3-queue-head strong{flex:none;white-space:nowrap}`;
-
-    /* 队列头部的「词」开关：文字按钮，盒子与同一行的图标按钮一致（28 / R8）。 */
-    P3_CSS += `.mpv3-queue-lyric{width:28px;height:28px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#cfd3d6);font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1;cursor:pointer}.mpv3-queue-lyric:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f9fafb)}.mpv3-queue-lyric.is-on{color:var(--dsw-alias-state-business-primary,#7aaaff);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 14%,transparent)}.mpv3-queue-lyric:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#7aaaff));outline-offset:2px}`;
+    /* 队列脚部的「词」开关：与同一行的喇叭同盒（24 / R8），文字居中。 */
+    P3_CSS += `.mpv3-queue-lyric{width:24px;height:24px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#cfd3d6);font-family:var(--dsw-font-family,inherit);font-size:12px;line-height:1;cursor:pointer}.mpv3-queue-lyric:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f9fafb)}.mpv3-queue-lyric.is-on{color:var(--dsw-alias-state-business-primary,#7aaaff);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 14%,transparent)}.mpv3-queue-lyric:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#7aaaff));outline-offset:2px}`;
 
     // ── src/client/components/ui/gallery/sections.js
     /**
@@ -56984,8 +56981,6 @@ window.__ModuleLoader__.load({
           h('strong', null, t('page.queue')),
           h('span', null, snap.queue.length + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
           h('span', { className: 'mpv3-grow' }),
-          // 歌词开关只在输入框旁的那个队列里出现：它管的是输入框上方的歌词条。
-          props.lyricToggle === true ? h(QueueLyricToggle, null) : null,
           snap.queue.length > 0 ? h(IconButton, {
             icon: 'trash',
             size: 15,
@@ -57052,10 +57047,11 @@ window.__ModuleLoader__.load({
             }),
           ),
           h(QueueSeek, { fallbackDuration: current && current.durationSec ? current.durationSec : 0 }),
+          // 「词」紧贴音量按钮左侧；只有输入框旁的那个队列带它。
+          props.lyricToggle === true ? h(QueueLyricToggle, null) : null,
           h(VolumeControl, {
             value: snap.volume,
             muted: snap.muted,
-            showValue: true,
             onChange: function (next) { player.setVolume(next) },
             onMutedChange: function (next) { player.setMuted(next) },
           }),
