@@ -57,7 +57,7 @@ test('settings page reflects current features and no dead preferences', () => {
   assert.match(prefsSource, /audioFocusDuckLevel/, 'ducking level has a persisted default')
 })
 
-test('the composer seat is the queue button plus the lyric toggle, each with its own switch', () => {
+test('the composer seat is one list button, hidden by its own switch', () => {
   const start = composerSource.indexOf('function ComposerCluster')
   const end = composerSource.length
   assert.ok(start >= 0 && end > start, 'ComposerCluster still exists')
@@ -69,12 +69,7 @@ test('the composer seat is the queue button plus the lyric toggle, each with its
     'the seat renders one queue button',
   )
   assert.doesNotMatch(cluster, /player\.toggle/, 'the seat carries no transport action')
-  // 0.51: the seat is two controls. The list switch hides the queue pill only; the lyric
-  // toggle next to it stays, otherwise turning the strip off left no way to turn it back on.
-  assert.match(cluster, /var showListButton = prefs\.composerListButton !== false/, 'the switch hides the list button')
-  assert.match(cluster, /var lyricsOn = prefs\.composerLyrics === true/, 'the toggle reads the lyric switch')
-  assert.match(cluster, /setPrefs\(\{ composerLyrics: !lyricsOn \}\)/, 'the toggle writes the same pref as the settings row')
-  assert.match(cluster, /pressed: lyricsOn/, 'the toggle exposes its state to assistive tech')
+  assert.match(cluster, /prefs\.composerListButton === false/, 'the switch removes the seat')
   // The button pops the queue out beside itself: leaving the chat to the panel was the bug.
   assert.match(cluster, /onClick: toggle/, 'the seat toggles a popover instead of leaving the page')
   assert.match(cluster, /function toggle\(event\)[\s\S]{0,260}setOpen\(\!open\)/, 'the toggle flips a local popover')

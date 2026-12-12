@@ -35,4 +35,20 @@ test('play order cycles between clear and locate', () => {
   assert.match(strings, /'p3\.playMode': 'Play order'/)
 })
 
+test('the 「词」 toggle lives in the composer queue header and writes the composer pref', () => {
+  const start = shell.indexOf('function QueueLyricToggle')
+  const end = shell.indexOf('function QueuePanel')
+  assert.ok(start >= 0 && end > start, 'QueueLyricToggle is declared before QueuePanel')
+  const toggle = shell.slice(start, end)
+  assert.match(toggle, /setPrefs\(\{ composerLyrics: !on \}\)/, 'it writes the same pref as the settings row')
+  assert.match(toggle, /t\('page\.composerLyricsToggle'\)/, 'the button shows the 词 glyph from i18n')
+  assert.match(toggle, /'aria-pressed'/, 'the toggle reports its state')
+  assert.match(shell, /props\.lyricToggle === true \? h\(QueueLyricToggle, null\)/, 'only a queue that opts in renders it')
+  assert.match(styles, /\.mpv3-queue-lyric\{/, 'the text button has header-icon geometry')
+  assert.match(strings, /'page\.composerLyricsToggle': '词'/, 'zh and en both carry the glyph')
+  const composer = readFileSync(join(ROOT, 'src/client/components/ui/composer/cluster.js'), 'utf8')
+  assert.match(composer, /lyricToggle: true/, 'the composer queue opts in')
+  assert.doesNotMatch(composer, /page\.composerLyricsHide/, 'the toggle is not in the composer row any more')
+})
+
 console.log('queue-panel-actions.test.mjs ok')

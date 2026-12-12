@@ -67,6 +67,29 @@ function QueueSeek(props) {
   )
 }
 
+/**
+ * 「词」开关：输入框上方歌词条的显隐，写的是设置里那一个 prefs 键。
+ * 只有从输入框弹出来的队列带它——开关就在歌词条旁边，才有上下文。
+ */
+function QueueLyricToggle() {
+  var prefs = usePrefs()
+  var on = prefs.composerLyrics === true
+  var label = on ? t('page.composerLyricsHide') : t('page.composerLyricsShow')
+  var button = h('button', {
+    type: 'button',
+    className: cx('mpv3-queue-lyric', on && 'is-on'),
+    title: label,
+    'aria-label': label,
+    'aria-pressed': on ? 'true' : 'false',
+    onClick: function () {
+      setPrefs({ composerLyrics: !on })
+    },
+  }, t('page.composerLyricsToggle'))
+  var HostTooltip = hostComponent('Tooltip')
+  if (HostTooltip !== null) return h(HostTooltip, { label: label, side: 'bottom', delayMs: 400 }, button)
+  return button
+}
+
 function QueuePanel(props) {
   var snap = usePlayerSnapshot()
   var dragFrom = useRef(null)
@@ -233,6 +256,8 @@ function QueuePanel(props) {
       h('strong', null, t('page.queue')),
       h('span', null, snap.queue.length + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
       h('span', { className: 'mpv3-grow' }),
+      // 歌词开关只在输入框旁的那个队列里出现：它管的是输入框上方的歌词条。
+      props.lyricToggle === true ? h(QueueLyricToggle, null) : null,
       snap.queue.length > 0 ? h(IconButton, {
         icon: 'trash',
         size: 15,

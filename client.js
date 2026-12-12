@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.9"
-    var CLIENT_BUILD = "1a8488c173fa"
+    var CLIENT_BUILD = "6310c1456d8b"
 
     // ── src/client/app/runtime.js
     /**
@@ -1916,6 +1916,7 @@ window.__ModuleLoader__.load({
         'page.queue': '播放队列',
         'page.composerLyricsShow': '显示输入框歌词',
         'page.composerLyricsHide': '隐藏输入框歌词',
+        'page.composerLyricsToggle': '词',
         'page.locateCurrent': '定位到当前播放',
         'page.clearQueue': '清空队列',
         'page.moveUp': '上移',
@@ -4131,6 +4132,7 @@ window.__ModuleLoader__.load({
         'page.queue': 'Queue',
         'page.composerLyricsShow': 'Show composer lyrics',
         'page.composerLyricsHide': 'Hide composer lyrics',
+        'page.composerLyricsToggle': '词',
         'page.locateCurrent': 'Locate current track',
         'page.clearQueue': 'Clear queue',
         'page.moveUp': 'Move up',
@@ -22642,8 +22644,7 @@ window.__ModuleLoader__.load({
       composerLyricColor: '',
       /**
        * The composer seat: one list button beside the chat input that opens the queue.
-       * Off hides that button only: the lyric toggle beside it stays, because the strip
-       * keeps `composerLyrics`.
+       * Off removes the seat, not just its content; the lyric strip keeps `composerLyrics`.
        */
       composerListButton: true,
       volume: 1,
@@ -40721,6 +40722,12 @@ window.__ModuleLoader__.load({
     /* 音量控件只剩触发按钮：播放条不再预留滑杆的宽度，队列脚部的音量也不再撑满剩余宽度。 */
     P3_CSS += `.mpv3-player-vol{width:auto}.mpv3-queue-foot .mp-volume{flex:none}`;
 
+    /* 多出一颗「词」后标题会被挤到换行：标题不参与收缩，让计数去省略。 */
+    P3_CSS += `.mpv3-queue-head strong{flex:none;white-space:nowrap}`;
+
+    /* 队列头部的「词」开关：文字按钮，盒子与同一行的图标按钮一致（28 / R8）。 */
+    P3_CSS += `.mpv3-queue-lyric{width:28px;height:28px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#cfd3d6);font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1;cursor:pointer}.mpv3-queue-lyric:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f9fafb)}.mpv3-queue-lyric.is-on{color:var(--dsw-alias-state-business-primary,#7aaaff);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 14%,transparent)}.mpv3-queue-lyric:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#7aaaff));outline-offset:2px}`;
+
     // ── src/client/components/ui/gallery/sections.js
     /**
      * 组件测试页的分区清单。
@@ -56788,6 +56795,29 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /**
+     * 「词」开关：输入框上方歌词条的显隐，写的是设置里那一个 prefs 键。
+     * 只有从输入框弹出来的队列带它——开关就在歌词条旁边，才有上下文。
+     */
+    function QueueLyricToggle() {
+      var prefs = usePrefs()
+      var on = prefs.composerLyrics === true
+      var label = on ? t('page.composerLyricsHide') : t('page.composerLyricsShow')
+      var button = h('button', {
+        type: 'button',
+        className: cx('mpv3-queue-lyric', on && 'is-on'),
+        title: label,
+        'aria-label': label,
+        'aria-pressed': on ? 'true' : 'false',
+        onClick: function () {
+          setPrefs({ composerLyrics: !on })
+        },
+      }, t('page.composerLyricsToggle'))
+      var HostTooltip = hostComponent('Tooltip')
+      if (HostTooltip !== null) return h(HostTooltip, { label: label, side: 'bottom', delayMs: 400 }, button)
+      return button
+    }
+
     function QueuePanel(props) {
       var snap = usePlayerSnapshot()
       var dragFrom = useRef(null)
@@ -56954,6 +56984,8 @@ window.__ModuleLoader__.load({
           h('strong', null, t('page.queue')),
           h('span', null, snap.queue.length + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
           h('span', { className: 'mpv3-grow' }),
+          // 歌词开关只在输入框旁的那个队列里出现：它管的是输入框上方的歌词条。
+          props.lyricToggle === true ? h(QueueLyricToggle, null) : null,
           snap.queue.length > 0 ? h(IconButton, {
             icon: 'trash',
             size: 15,
@@ -62544,10 +62576,9 @@ window.__ModuleLoader__.load({
      */
 
     /**
-     * The composer seat is two controls on one row: the lyric toggle (the strip above the
-     * input) and the current track's queue button. The queue opens beside itself — the page
-     * does not move (Folia's rule for every queue surface). Pause and resume live one row
-     * above in the sidebar transport, which is always visible.
+     * The composer seat is one control: the current track's queue button. It opens the queue
+     * beside itself — the page does not move (Folia's rule for every queue surface). Pause and
+     * resume live one row above in the sidebar transport, which is always visible.
      */
     function ComposerCluster() {
       var prefs = usePrefs()
@@ -62579,9 +62610,7 @@ window.__ModuleLoader__.load({
           document.removeEventListener('keydown', onKey, true)
         }
       }, [open])
-      if (track === null) return null
-      var lyricsOn = prefs.composerLyrics === true
-      var showListButton = prefs.composerListButton !== false
+      if (prefs.composerListButton === false || track === null) return null
 
       function toggle(event) {
         var el = event && event.currentTarget
@@ -62592,58 +62621,45 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { className: 'mp-composer-cluster' },
-        // 输入框歌词开关：写的是设置 → 歌词 → 「输入框歌词」那一个 prefs 键，两处永远同态；
-        // 歌词条关掉后这颗按钮仍在，才能一键再开。
-        h(IconButton, {
-          icon: 'note',
-          size: 14,
-          className: 'mp-cbtn-lyrics',
-          active: lyricsOn,
-          pressed: lyricsOn,
-          title: lyricsOn ? t('page.composerLyricsHide') : t('page.composerLyricsShow'),
-          onClick: function () {
-            setPrefs({ composerLyrics: !lyricsOn })
+        h(
+          'button',
+          {
+            type: 'button',
+            className: cx('mp-cbtn', open && 'is-on'),
+            'data-queue-toggle': 'true',
+            'aria-expanded': open ? 'true' : 'false',
+            title: t('page.queue'),
+            onClick: toggle,
           },
-        }),
-        showListButton
-          ? h(
-              'button',
-              {
-                type: 'button',
-                className: cx('mp-cbtn', open && 'is-on'),
-                'data-queue-toggle': 'true',
-                'aria-expanded': open ? 'true' : 'false',
-                title: t('page.queue'),
-                onClick: toggle,
-              },
-              h('span', {
-                className: 'mp-cbtn-glyph',
-                style: ringAccent === '' ? undefined : { '--mp-composer-accent': ringAccent },
-              },
-                h('svg', { className: 'mp-cbtn-ring', viewBox: '0 0 20 20', 'aria-hidden': 'true' },
-                  h('circle', { className: 'mp-cbtn-ring-track', cx: '10', cy: '10', r: '9' }),
-                  h('circle', {
-                    className: 'mp-cbtn-ring-fill',
-                    cx: '10',
-                    cy: '10',
-                    r: '9',
-                    style: {
-                      strokeDasharray: String(ringLength),
-                      strokeDashoffset: String(ringLength * (1 - ringProgress)),
-                    },
-                  }),
-                ),
-                icon('playlist', 14),
-              ),
-              h('span', null, trackTitleOf(track)),
-            )
-          : null,
-        open && showListButton
+          h('span', {
+            className: 'mp-cbtn-glyph',
+            style: ringAccent === '' ? undefined : { '--mp-composer-accent': ringAccent },
+          },
+            h('svg', { className: 'mp-cbtn-ring', viewBox: '0 0 20 20', 'aria-hidden': 'true' },
+              h('circle', { className: 'mp-cbtn-ring-track', cx: '10', cy: '10', r: '9' }),
+              h('circle', {
+                className: 'mp-cbtn-ring-fill',
+                cx: '10',
+                cy: '10',
+                r: '9',
+                style: {
+                  strokeDasharray: String(ringLength),
+                  strokeDashoffset: String(ringLength * (1 - ringProgress)),
+                },
+              }),
+            ),
+            icon('playlist', 14),
+          ),
+          h('span', null, trackTitleOf(track)),
+        ),
+        open
           ? h(
               ComposerQueuePopover,
               { rect: anchor },
               h(QueuePanel, {
                 open: true,
+                // 这个队列是从输入框弹出来的：头部的「词」开关管输入框上方的歌词条。
+                lyricToggle: true,
                 style: { position: 'static', right: 'auto', bottom: 'auto', width: '100%', maxHeight: 'min(560px, 60vh)' },
                 onClose: function () {
                   setOpen(false)

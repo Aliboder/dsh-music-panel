@@ -41,6 +41,7 @@ var MP_I18N_ZH_LIBRARY = {
     'page.queue': '播放队列',
     'page.composerLyricsShow': '显示输入框歌词',
     'page.composerLyricsHide': '隐藏输入框歌词',
+    'page.composerLyricsToggle': '词',
     'page.locateCurrent': '定位到当前播放',
     'page.clearQueue': '清空队列',
     'page.moveUp': '上移',
