@@ -107,6 +107,15 @@ test('待机：活动重置计时，到点才全屏，第一次输入被吞掉',
   const again = new Event('pointerdown', { cancelable: true })
   f.win.dispatchEvent(again)
   assert.equal(again.defaultPrevented, false, '退出之后输入恢复')
+  // 暂停/隐藏等原因离开全屏时，吞输入的监听也必须撤掉。
+  f.playback.patch({ playing: true })
+  f.step(2100)
+  assert.equal(f.view().mode, 'fullscreen')
+  f.playback.patch({ playing: false })
+  f.step(400)
+  const paused = new Event('pointerdown', { cancelable: true })
+  f.win.dispatchEvent(paused)
+  assert.equal(paused.defaultPrevented, false, '离开全屏后不再吞输入')
   f.runtime.stop()
 })
 

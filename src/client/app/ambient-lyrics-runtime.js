@@ -43,6 +43,8 @@ function startAmbientLyrics(win, doc, playback, preferences, publish) {
     if (mode === nextMode && target === nextTarget) return
     mode = nextMode
     target = nextTarget
+    // 任何原因离开全屏（暂停、页面隐藏、减少动画、手动关闭）都要把吞输入的监听撤掉。
+    if (mode !== 'fullscreen') removeSwallow()
     publish({ mode: mode, target: target })
   }
 
@@ -129,7 +131,6 @@ function startAmbientLyrics(win, doc, playback, preferences, publish) {
 
   function exitFullscreen() {
     lastActivityAt = now()
-    removeSwallow()
     show('', null)
   }
 

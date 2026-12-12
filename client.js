@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.9"
-    var CLIENT_BUILD = "a0226488a25c"
+    var CLIENT_BUILD = "1f4ee3ae2fb8"
 
     // ── src/client/app/runtime.js
     /**
@@ -45623,6 +45623,8 @@ window.__ModuleLoader__.load({
         if (mode === nextMode && target === nextTarget) return
         mode = nextMode
         target = nextTarget
+        // 任何原因离开全屏（暂停、页面隐藏、减少动画、手动关闭）都要把吞输入的监听撤掉。
+        if (mode !== 'fullscreen') removeSwallow()
         publish({ mode: mode, target: target })
       }
 
@@ -45709,7 +45711,6 @@ window.__ModuleLoader__.load({
 
       function exitFullscreen() {
         lastActivityAt = now()
-        removeSwallow()
         show('', null)
       }
 
