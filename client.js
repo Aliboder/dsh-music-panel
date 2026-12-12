@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.9"
-    var CLIENT_BUILD = "ec26fe01eac3"
+    var CLIENT_BUILD = "84a4f1806fa5"
 
     // ── src/client/app/runtime.js
     /**
@@ -38654,7 +38654,7 @@ window.__ModuleLoader__.load({
       '.mp-tuning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:0;align-items:start;grid-auto-rows:min-content}',
       '.mp-tuning-grid>div,.mp-tuning-grid>div>div:not(.mp-set-label){display:contents}',
       '.mp-tuning-grid .mp-set-row{grid-column:1/-1;order:2;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,44%);align-items:center;gap:10px;min-height:36px;padding:4px 0}',
-      '.mp-tuning-grid .mp-set-row.mp-tuning-range{grid-column:span 1;order:1}',
+      '.mp-tuning-grid .mp-set-row.mp-tuning-range{grid-column:span 1;order:1;display:flex;flex-direction:column;align-items:stretch;gap:2px}',
       '.mp-tuning-grid .mp-set-row.mp-tuning-toggle{grid-column:span 1;order:3}',
       '.mp-tuning-grid .mp-set-row.mp-tuning-segmented{grid-column:1/-1;order:2}',
       '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}',
@@ -38663,6 +38663,10 @@ window.__ModuleLoader__.load({
       '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-control > *{width:100%;min-width:0;max-width:100%}',
       '.mp-tuning-grid .mp-set-row.mp-tuning-range .mp-set-control{width:100%;min-width:0}',
       '.mp-tuning-grid .mp-set-row.mp-tuning-range .mp-set-control{width:100%;min-width:0;flex-wrap:nowrap}',
+      // 滑杆要有能拖的长度：两列网格里控制列最小 96px，再被卡片级的 max-width:68% 一压，
+      // 扣掉数值的 32px 后轨道只剩 ~50px（比 16px 的手柄长不了多少）。网格自己决定宽度。
+      '.mp-tuning-grid .mp-set-row .mp-set-control{max-width:none}',
+      '.mp-tuning-grid .mp-set-row.mp-tuning-range .mp-set-text{flex:0 0 auto;min-width:0}',
       '.mp-tuning-grid .mp-set-label{grid-column:1/-1;order:0;padding:8px 0 0 !important;white-space:nowrap;overflow:visible}',
       '.mp-tuning-grid .mp-set-text{min-width:0;overflow:visible}',
       '.mp-tuning-grid .mp-set-row .mp-set-label{font-size:13px;white-space:nowrap;overflow:visible;text-overflow:clip}',

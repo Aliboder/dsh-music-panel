@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { p3ShellSrc } from './helpers/p3-src.mjs'
 import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
+import { themeCss } from './helpers/theme-css.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const sheet = playerSheetSrc()
@@ -105,6 +106,20 @@ test('style tuning sliders are one stable component on the shared wheel contract
 test('style option labels are translated', () => {
   assert.doesNotMatch(sheet, /label: '[A-Za-z]/, 'no hardcoded English option labels')
   assert.doesNotMatch(sheet, /text: '[A-Za-z]/, 'no hardcoded English option text')
+})
+
+test('a tuning range row gives its track the whole column', () => {
+  const theme = themeCss()
+  const at = theme.indexOf('.mp-tuning-grid .mp-set-row.mp-tuning-range{')
+  assert.ok(at >= 0, 'the range row rule exists')
+  const rule = theme.slice(at, theme.indexOf('}', at) + 1)
+  assert.match(rule, /flex-direction:column/, 'the label sits above the slider; the track then owns the column width')
+  assert.match(
+    theme,
+    /\.mp-tuning-grid \.mp-set-row \.mp-set-control\{max-width:none\}/,
+    'the sheet card 68% cap must not squeeze the grid controls',
+  )
+  assert.match(theme, /\.mp-tuning-slider \.mp-tuning-range-input\{width:100%/, 'the track fills the control')
 })
 
 test('外观 page exposes the selected style tuning', () => {
