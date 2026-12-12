@@ -10,6 +10,10 @@ function IconButton(props) {
       title: props.title,
       'aria-label': props.title || props.label || '',
       disabled: props.disabled === true,
+      // Optional ARIA state for toggles and popover triggers; other call sites stay unchanged.
+      'aria-pressed': typeof props.pressed === 'boolean' ? (props.pressed ? 'true' : 'false') : undefined,
+      'aria-expanded': typeof props.expanded === 'boolean' ? (props.expanded ? 'true' : 'false') : undefined,
+      'aria-haspopup': props.haspopup === 'dialog' || props.haspopup === 'menu' ? props.haspopup : undefined,
       ref: props.buttonRef,
       onClick: props.onClick,
       onContextMenu: props.onContextMenu,
@@ -116,4 +120,3 @@ function Empty(props) {
     props.hint ? h('span', null, props.hint) : null,
   )
 }
-

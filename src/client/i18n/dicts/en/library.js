@@ -42,6 +42,8 @@ var MP_I18N_EN_LIBRARY = {
     'page.addToQueue': 'Add to queue',
     'page.addedToQueue': 'Added to queue',
     'page.queue': 'Queue',
+    'page.composerLyricsShow': 'Show composer lyrics',
+    'page.composerLyricsHide': 'Hide composer lyrics',
     'page.locateCurrent': 'Locate current track',
     'page.clearQueue': 'Clear queue',
     'page.moveUp': 'Move up',

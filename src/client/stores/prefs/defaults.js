@@ -379,7 +379,8 @@ var PREF_DEFAULTS = {
   composerLyricColor: '',
   /**
    * The composer seat: one list button beside the chat input that opens the queue.
-   * Off removes the seat, not just its content; the lyric strip keeps `composerLyrics`.
+   * Off hides that button only: the lyric toggle beside it stays, because the strip
+   * keeps `composerLyrics`.
    */
   composerListButton: true,
   volume: 1,

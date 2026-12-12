@@ -185,7 +185,7 @@ function ComponentGallery(props) {
         h(GalleryCase, {
             title: t('gallery.caseVolume'),
             adapter: 'VolumeControl',
-            code: "h(VolumeControl, { value, muted, onChange, onMutedChange, showValue: true })",
+            code: "h(VolumeControl, { value, muted, onChange, onMutedChange, showValue: true })\n// 点击图标弹出竖向音量条；静音在面板内",
           },
           h(VolumeControl, {
             value: volumeValue,

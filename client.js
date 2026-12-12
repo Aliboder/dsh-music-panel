@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.9"
-    var CLIENT_BUILD = "f9e3c0e6b680"
+    var CLIENT_BUILD = "1a8488c173fa"
 
     // ── src/client/app/runtime.js
     /**
@@ -1914,6 +1914,8 @@ window.__ModuleLoader__.load({
         'page.prev': '上一首',
         'page.next': '下一首',
         'page.queue': '播放队列',
+        'page.composerLyricsShow': '显示输入框歌词',
+        'page.composerLyricsHide': '隐藏输入框歌词',
         'page.locateCurrent': '定位到当前播放',
         'page.clearQueue': '清空队列',
         'page.moveUp': '上移',
@@ -4127,6 +4129,8 @@ window.__ModuleLoader__.load({
         'page.addToQueue': 'Add to queue',
         'page.addedToQueue': 'Added to queue',
         'page.queue': 'Queue',
+        'page.composerLyricsShow': 'Show composer lyrics',
+        'page.composerLyricsHide': 'Hide composer lyrics',
         'page.locateCurrent': 'Locate current track',
         'page.clearQueue': 'Clear queue',
         'page.moveUp': 'Move up',
@@ -22638,7 +22642,8 @@ window.__ModuleLoader__.load({
       composerLyricColor: '',
       /**
        * The composer seat: one list button beside the chat input that opens the queue.
-       * Off removes the seat, not just its content; the lyric strip keeps `composerLyrics`.
+       * Off hides that button only: the lyric toggle beside it stays, because the strip
+       * keeps `composerLyrics`.
        */
       composerListButton: true,
       volume: 1,
@@ -38802,17 +38807,17 @@ window.__ModuleLoader__.load({
       '.mp-range:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:3px}',
       '.mp-range:disabled{cursor:not-allowed;opacity:.45}',
       '.mp-volume{display:inline-flex;align-items:center;gap:6px;min-width:0;font-family:var(--dsw-font-family,inherit)}',
-      '.mp-volume-range{width:84px;min-width:0;flex:none}',
-      '.mp-volume-value{min-width:34px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-      '.mp-volume-pop{inset:auto;margin:0;padding:8px 10px;border:0;border-radius:12px;background:var(--dsw-specific-menu,var(--dsw-alias-bg-layer-1,#232324));color:var(--dsw-alias-label-primary,#f4f4f5);box-shadow:var(--dsw-elevation-panel,0 18px 48px rgba(0,0,0,.5));z-index:80}',
+      '.mp-volume-value{min-width:30px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
+      // 音量浮层：触发按钮上方的一张竖向小卡。竖排只旋转原生 range——轨道与滑块的伪元素
+      // 在竖排 writing-mode 下不共享几何，rotate 后渐变自然变成从下往上。
+      '.mp-volume-pop{inset:auto;margin:0;padding:10px 8px 8px;border:0;border-radius:12px;background:var(--dsw-specific-menu,var(--dsw-alias-bg-layer-1,#232324));color:var(--dsw-alias-label-primary,#f4f4f5);box-shadow:var(--dsw-elevation-panel,0 18px 48px rgba(0,0,0,.5));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto;z-index:80}',
       '.mp-volume-pop::backdrop{background:transparent}',
-      '.mp-volume-pop-head{margin-bottom:6px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-      '.mp-volume-pop .mp-volume{width:100%;box-sizing:border-box}',
-      '.mp-volume-pop .mp-volume-range{flex:1 1 auto;width:auto}',
+      '.mp-volume-pop-value{font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary,#c8c9cc)}',
+      '.mp-volume-pop-track{display:flex;align-items:center;justify-content:center;width:24px;height:108px;flex:none}',
+      '.mp-volume-pop .mp-range.mp-volume-slider{width:108px;height:20px;flex:none;transform:rotate(-90deg)}',
+      '.mp-volume-pop .mp-iconbtn.mp-volume-pop-mute{width:28px;height:28px;border-radius:8px}',
       '.mp-side-vol-btn{color:var(--dsw-alias-label-secondary,#a1a1aa)}',
-      '.mp-np-meta-volume{flex:none;width:124px}',
-      '.mp-np-meta-volume .mp-volume-range{width:82px}',
-      '.mp-np-meta-volume .mp-volume-value{color:rgba(255,255,255,.62)}',
+      '.mp-np-meta-volume{flex:none}',
       '.mp-set-val{font-size:12px;color:var(--dsw-alias-label-tertiary,#8a8a93);width:44px;text-align:right;font-variant-numeric:tabular-nums}',
       '.mp-switch{box-sizing:border-box;position:relative;width:36px;height:20px;padding:2px;border-radius:999px;corner-shape:round;border:0;background:var(--dsw-alias-border-l2,rgba(255,255,255,.18));cursor:pointer;transition:background .12s;flex:none}',
       '.mp-switch i{display:block;width:16px;height:16px;border-radius:50%;corner-shape:round;background:var(--dsw-alias-switch-thumb,#fff);transition:transform .12s}',
@@ -39507,6 +39512,10 @@ window.__ModuleLoader__.load({
           title: props.title,
           'aria-label': props.title || props.label || '',
           disabled: props.disabled === true,
+          // Optional ARIA state for toggles and popover triggers; other call sites stay unchanged.
+          'aria-pressed': typeof props.pressed === 'boolean' ? (props.pressed ? 'true' : 'false') : undefined,
+          'aria-expanded': typeof props.expanded === 'boolean' ? (props.expanded ? 'true' : 'false') : undefined,
+          'aria-haspopup': props.haspopup === 'dialog' || props.haspopup === 'menu' ? props.haspopup : undefined,
           ref: props.buttonRef,
           onClick: props.onClick,
           onContextMenu: props.onContextMenu,
@@ -40349,6 +40358,11 @@ window.__ModuleLoader__.load({
     /**
      * VolumeControl: the one volume row used by the sidebar, the queue and the player page.
      *
+     * The row holds the trigger only: clicking it opens the vertical slider above itself, so
+     * the bars keep no resident horizontal track (Folia's rule — a control opens its own
+     * surface). The mute switch lives inside that panel, which keeps the one click that used
+     * to mute; the icon still shows the level, and the panel is the keyboard path.
+     *
      * It is controlled (value / muted / onChange / onMutedChange) so the gallery can use it
      * without touching the player. The wheel is the shared slider contract (useWheelStep in
      * primitives.js): a native non-passive listener, because React's onWheel is passive and
@@ -40364,14 +40378,46 @@ window.__ModuleLoader__.load({
       var heard = muted === true ? 0 : clamp(Number(value) || 0, 0, 1)
       return Math.round(heard * 100)
     }
+    function mpVolumeIconName(percent, muted) {
+      return muted === true || percent === 0 ? 'mute' : percent < 50 ? 'volumeLow' : 'volume'
+    }
+
+    /** The panel's measured box, used to place it and to decide whether it fits above. */
+    var MP_VOLUME_POP_WIDTH = 64
+    var MP_VOLUME_POP_HEIGHT = 186
+    var MP_VOLUME_POP_GAP = 10
+
+    /** Above the trigger and centred on it, clamped into the window; below when above is tight. */
+    function mpVolumePopoverStyle(rect) {
+      if (!rect) return { position: 'fixed', left: '8px', top: '8px', width: MP_VOLUME_POP_WIDTH + 'px' }
+      var width = MP_VOLUME_POP_WIDTH
+      var gap = MP_VOLUME_POP_GAP
+      var viewportWidth = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1280
+      var center = rect.left + rect.width / 2
+      var left = Math.max(8, Math.min(center - width / 2, viewportWidth - width - 8))
+      var up = rect.top > MP_VOLUME_POP_HEIGHT + gap + 8
+      return {
+        position: 'fixed',
+        left: Math.round(left) + 'px',
+        top: (up ? rect.top - gap : rect.bottom + gap) + 'px',
+        width: width + 'px',
+        transform: up ? 'translateY(-100%)' : 'none',
+      }
+    }
 
     function VolumeControl(props) {
       var rawValue = Number(props.value)
       var value = clamp(isFinite(rawValue) ? rawValue : 1, 0, 1)
       var muted = props.muted === true
-      var heard = muted ? 0 : value
       var disabled = props.disabled === true
       var rootRef = useRef(null)
+      var triggerRef = useRef(null)
+      var openPair = useState(false)
+      var open = openPair[0]
+      var setOpen = openPair[1]
+      var rectPair = useState(null)
+      var rect = rectPair[0]
+      var setRect = rectPair[1]
       var live = useRef({ value: value, muted: muted, disabled: disabled, onChange: props.onChange, onMutedChange: props.onMutedChange })
       live.current = {
         value: value,
@@ -40387,17 +40433,32 @@ window.__ModuleLoader__.load({
         if (rounded > 0 && current.muted && typeof current.onMutedChange === 'function') current.onMutedChange(false)
         if (typeof current.onChange === 'function') current.onChange(rounded)
       }
+      function toggleMuted() {
+        var current = live.current
+        if (current.disabled) return
+        if (typeof current.onMutedChange === 'function') current.onMutedChange(!current.muted)
+      }
 
       useWheelStep(rootRef, function (direction) {
         var current = live.current
         if (current.disabled) return false
-        // The slider owns the wheel while the pointer is over it; never scroll the page.
+        // The trigger owns the wheel while the pointer is over it; never scroll the page.
         commit(mpVolumeWheelNext(current.value, current.muted, direction))
         return true
       })
 
+      function togglePanel() {
+        if (disabled) return
+        if (open) {
+          setOpen(false)
+          return
+        }
+        var node = triggerRef.current
+        if (node && typeof node.getBoundingClientRect === 'function') setRect(node.getBoundingClientRect())
+        setOpen(true)
+      }
+
       var percent = mpVolumePercent(value, muted)
-      var iconName = muted || percent === 0 ? 'mute' : percent < 50 ? 'volumeLow' : 'volume'
       return h(
         'span',
         {
@@ -40411,54 +40472,43 @@ window.__ModuleLoader__.load({
           onPointerDown: function (event) { event.stopPropagation() },
         },
         h(IconButton, {
-          icon: iconName,
+          icon: mpVolumeIconName(percent, muted),
           size: props.iconSize || 16,
           active: muted,
           disabled: disabled,
-          title: muted ? t('sheet.unmute') : t('sheet.mute'),
-          'aria-label': muted ? t('sheet.unmute') : t('sheet.mute'),
-          onClick: function () {
-            if (typeof props.onMutedChange === 'function') props.onMutedChange(!muted)
-          },
-        }),
-        h('input', {
-          type: 'range',
-          className: cx('mp-range', 'mp-volume-range'),
-          // 左实右空：Chromium 的 range 轨道没有原生 progress 层，用变量把已填充比例交给 CSS 渐变。
-          style: { '--mp-fill': percent + '%' },
-          min: '0',
-          max: '1',
-          step: '0.01',
-          value: String(heard),
-          disabled: disabled,
+          buttonRef: triggerRef,
+          className: 'mp-volume-trigger',
+          expanded: open,
+          haspopup: 'dialog',
           title: t('page.volume') + ' · ' + percent + '%',
-          'aria-label': t('page.volume'),
-          'aria-valuetext': percent + '%',
-          onChange: function (event) { commit(Number(event.target.value)) },
+          onClick: togglePanel,
         }),
         props.showValue === true ? h('span', { className: 'mp-volume-value' }, percent + '%') : null,
+        open
+          ? h(VolumePopover, {
+              rect: rect,
+              triggerRef: triggerRef,
+              value: value,
+              muted: muted,
+              disabled: disabled,
+              onChange: commit,
+              onMutedChange: toggleMuted,
+              onClose: function () { setOpen(false) },
+            })
+          : null,
       )
     }
 
-    function mpVolumePopoverStyle(rect) {
-      if (!rect) return { position: 'fixed', left: '8px', top: '8px' }
-      var width = 196
-      var gap = 8
-      var viewport = typeof window !== 'undefined' ? window.innerWidth : 1280
-      var left = Math.max(8, Math.min(rect.left, viewport - width - 8))
-      var up = rect.top > 96
-      return {
-        position: 'fixed',
-        left: left + 'px',
-        top: (up ? rect.top - gap : rect.bottom + gap) + 'px',
-        width: width + 'px',
-        transform: up ? 'translateY(-100%)' : 'none',
-      }
-    }
-
-    /** The sidebar's compact trigger opens this popover; the queue/player use VolumeControl inline. */
+    /**
+     * The vertical slider above the trigger, in the top layer: the panel it is opened from
+     * clips its overflow, and a queued popover may itself be a popover (composer queue).
+     */
     function VolumePopover(props) {
       var ref = useRef(null)
+      var sliderRef = useRef(null)
+      var live = useRef(null)
+      live.current = props
+
       useEffect(function () {
         var node = ref.current
         if (node === null || typeof node.showPopover !== 'function') return
@@ -40466,14 +40516,26 @@ window.__ModuleLoader__.load({
         try { node.showPopover() } catch (error) {}
       }, [])
       useEffect(function () {
+        // The click opened the panel to be adjusted: keyboard lands on the slider, exactly
+        // where the arrows and Home/End are heard.
+        var node = sliderRef.current
+        if (node === null || typeof node.focus !== 'function') return
+        try { node.focus({ preventScroll: true }) } catch (error) { node.focus() }
+      }, [])
+      useEffect(function () {
         function onDown(event) {
           var target = event.target
-          if (target && typeof target.closest === 'function' && target.closest('[data-volume-trigger]')) return
           if (ref.current !== null && target && ref.current.contains(target)) return
-          props.onClose()
+          live.current.onClose()
         }
         function onKey(event) {
-          if (event.key === 'Escape') props.onClose()
+          if (event.key !== 'Escape') return
+          event.stopPropagation()
+          live.current.onClose()
+          var trigger = live.current.triggerRef && live.current.triggerRef.current
+          if (trigger && typeof trigger.focus === 'function') {
+            try { trigger.focus({ preventScroll: true }) } catch (error) { trigger.focus() }
+          }
         }
         document.addEventListener('pointerdown', onDown, true)
         document.addEventListener('keydown', onKey, true)
@@ -40481,12 +40543,58 @@ window.__ModuleLoader__.load({
           document.removeEventListener('pointerdown', onDown, true)
           document.removeEventListener('keydown', onKey, true)
         }
-      }, [props.onClose])
+      }, [])
+      useWheelStep(ref, function (direction) {
+        var current = live.current
+        if (current.disabled === true) return false
+        current.onChange(mpVolumeWheelNext(current.value, current.muted === true, direction))
+        return true
+      })
+
+      var muted = props.muted === true
+      var percent = mpVolumePercent(props.value, muted)
+      var heard = muted ? 0 : props.value
       return h(
         'div',
-        { ref: ref, popover: 'manual', className: 'mp-volume-pop', style: mpVolumePopoverStyle(props.rect), role: 'dialog', 'aria-label': t('page.volume'), onClick: function (event) { event.stopPropagation(); event.preventDefault() }, onPointerDown: function (event) { event.stopPropagation() } },
-        h('div', { className: 'mp-volume-pop-head' }, t('page.volume')),
-        h(VolumeControl, Object.assign({ nested: true }, props.control, { showValue: true })),
+        {
+          ref: ref,
+          popover: 'manual',
+          className: 'mp-volume-pop',
+          style: mpVolumePopoverStyle(props.rect),
+          role: 'dialog',
+          'aria-label': t('page.volume'),
+          onClick: function (event) { event.stopPropagation(); event.preventDefault() },
+          onPointerDown: function (event) { event.stopPropagation() },
+        },
+        h('span', { className: 'mp-volume-pop-value' }, percent + '%'),
+        h('div', { className: 'mp-volume-pop-track' },
+          h('input', {
+            ref: sliderRef,
+            type: 'range',
+            className: 'mp-range mp-volume-slider',
+            // 左实右空：原生 range 轨道没有 progress 层，用变量把已填充比例交给 CSS 渐变；
+            // 竖排只旋转这个输入框，渐变因此自然变成从下往上。
+            style: { '--mp-fill': percent + '%' },
+            min: '0',
+            max: '1',
+            step: '0.01',
+            value: String(heard),
+            disabled: props.disabled === true,
+            title: t('page.volume') + ' · ' + percent + '%',
+            'aria-label': t('page.volume'),
+            'aria-valuetext': percent + '%',
+            onChange: function (event) { props.onChange(Number(event.target.value)) },
+            onPointerDown: function (event) { event.stopPropagation() },
+          }),
+        ),
+        h(IconButton, {
+          icon: muted ? 'mute' : 'volume',
+          size: 15,
+          active: muted,
+          className: 'mp-volume-pop-mute',
+          title: muted ? t('sheet.unmute') : t('sheet.mute'),
+          onClick: function () { props.onMutedChange() },
+        }),
       )
     }
 
@@ -40609,6 +40717,9 @@ window.__ModuleLoader__.load({
     P3_CSS += "/* New-version pill beside the plugin mark; hidden while there is no update. */\n.mpv3-update-pill{flex:none;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;text-decoration:none;background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 16%,transparent);color:var(--dsw-alias-state-business-primary,#7aaaff);font-size:12px;line-height:18px;white-space:nowrap;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 38%,transparent)}\n.mpv3-update-pill:hover{background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 24%,transparent)}\n.mpv3-update-pill:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#7aaaff));outline-offset:2px}\n.mpv3-update-pill strong{font-weight:650}\n@media (max-width:759px){.mpv3-update-pill span{display:none}}";
 
     P3_CSS += `.mpv3-error{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:24px;padding:16px;border:.5px solid var(--dsw-alias-state-error-primary,#f25f5c);border-radius:12px;background:var(--dsw-alias-bg-layer-1,#232324);color:var(--dsw-alias-label-primary,#f9fafb)}.mpv3-error strong{font-size:14px;line-height:22px}.mpv3-error span{font-size:12px;line-height:18px;color:var(--dsw-alias-state-error-primary,#f25f5c);word-break:break-word}`;
+
+    /* 音量控件只剩触发按钮：播放条不再预留滑杆的宽度，队列脚部的音量也不再撑满剩余宽度。 */
+    P3_CSS += `.mpv3-player-vol{width:auto}.mpv3-queue-foot .mp-volume{flex:none}`;
 
     // ── src/client/components/ui/gallery/sections.js
     /**
@@ -40837,7 +40948,7 @@ window.__ModuleLoader__.load({
             h(GalleryCase, {
                 title: t('gallery.caseVolume'),
                 adapter: 'VolumeControl',
-                code: "h(VolumeControl, { value, muted, onChange, onMutedChange, showValue: true })",
+                code: "h(VolumeControl, { value, muted, onChange, onMutedChange, showValue: true })\n// 点击图标弹出竖向音量条；静音在面板内",
               },
               h(VolumeControl, {
                 value: volumeValue,
@@ -62433,9 +62544,10 @@ window.__ModuleLoader__.load({
      */
 
     /**
-     * The composer seat is one control: the current track's queue button. It opens the queue
-     * beside itself — the page does not move (Folia's rule for every queue surface). Pause and
-     * resume live one row above in the sidebar transport, which is always visible.
+     * The composer seat is two controls on one row: the lyric toggle (the strip above the
+     * input) and the current track's queue button. The queue opens beside itself — the page
+     * does not move (Folia's rule for every queue surface). Pause and resume live one row
+     * above in the sidebar transport, which is always visible.
      */
     function ComposerCluster() {
       var prefs = usePrefs()
@@ -62467,7 +62579,9 @@ window.__ModuleLoader__.load({
           document.removeEventListener('keydown', onKey, true)
         }
       }, [open])
-      if (prefs.composerListButton === false || track === null) return null
+      if (track === null) return null
+      var lyricsOn = prefs.composerLyrics === true
+      var showListButton = prefs.composerListButton !== false
 
       function toggle(event) {
         var el = event && event.currentTarget
@@ -62478,38 +62592,53 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { className: 'mp-composer-cluster' },
-        h(
-          'button',
-          {
-            type: 'button',
-            className: cx('mp-cbtn', open && 'is-on'),
-            'data-queue-toggle': 'true',
-            'aria-expanded': open ? 'true' : 'false',
-            title: t('page.queue'),
-            onClick: toggle,
+        // 输入框歌词开关：写的是设置 → 歌词 → 「输入框歌词」那一个 prefs 键，两处永远同态；
+        // 歌词条关掉后这颗按钮仍在，才能一键再开。
+        h(IconButton, {
+          icon: 'note',
+          size: 14,
+          className: 'mp-cbtn-lyrics',
+          active: lyricsOn,
+          pressed: lyricsOn,
+          title: lyricsOn ? t('page.composerLyricsHide') : t('page.composerLyricsShow'),
+          onClick: function () {
+            setPrefs({ composerLyrics: !lyricsOn })
           },
-          h('span', {
-            className: 'mp-cbtn-glyph',
-            style: ringAccent === '' ? undefined : { '--mp-composer-accent': ringAccent },
-          },
-            h('svg', { className: 'mp-cbtn-ring', viewBox: '0 0 20 20', 'aria-hidden': 'true' },
-              h('circle', { className: 'mp-cbtn-ring-track', cx: '10', cy: '10', r: '9' }),
-              h('circle', {
-                className: 'mp-cbtn-ring-fill',
-                cx: '10',
-                cy: '10',
-                r: '9',
-                style: {
-                  strokeDasharray: String(ringLength),
-                  strokeDashoffset: String(ringLength * (1 - ringProgress)),
-                },
-              }),
-            ),
-            icon('playlist', 14),
-          ),
-          h('span', null, trackTitleOf(track)),
-        ),
-        open
+        }),
+        showListButton
+          ? h(
+              'button',
+              {
+                type: 'button',
+                className: cx('mp-cbtn', open && 'is-on'),
+                'data-queue-toggle': 'true',
+                'aria-expanded': open ? 'true' : 'false',
+                title: t('page.queue'),
+                onClick: toggle,
+              },
+              h('span', {
+                className: 'mp-cbtn-glyph',
+                style: ringAccent === '' ? undefined : { '--mp-composer-accent': ringAccent },
+              },
+                h('svg', { className: 'mp-cbtn-ring', viewBox: '0 0 20 20', 'aria-hidden': 'true' },
+                  h('circle', { className: 'mp-cbtn-ring-track', cx: '10', cy: '10', r: '9' }),
+                  h('circle', {
+                    className: 'mp-cbtn-ring-fill',
+                    cx: '10',
+                    cy: '10',
+                    r: '9',
+                    style: {
+                      strokeDasharray: String(ringLength),
+                      strokeDashoffset: String(ringLength * (1 - ringProgress)),
+                    },
+                  }),
+                ),
+                icon('playlist', 14),
+              ),
+              h('span', null, trackTitleOf(track)),
+            )
+          : null,
+        open && showListButton
           ? h(
               ComposerQueuePopover,
               { rect: anchor },

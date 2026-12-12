@@ -44,6 +44,18 @@ test('the gallery case and layout hooks exist', () => {
   assert.match(theme, /'\.mp-np-meta-volume\{/)
   assert.match(theme, /'\.mp-volume-pop\{/)
 })
+
+test('the button opens a vertical slider; the bars keep no resident track', () => {
+  assert.doesNotMatch(control, /className: cx\('mp-range', 'mp-volume-range'\)/, 'no inline horizontal range in the row')
+  assert.match(control, /onClick: togglePanel/, 'the trigger opens the panel')
+  assert.match(control, /haspopup: 'dialog'/, 'the trigger says it opens a dialog')
+  assert.match(control, /expanded: open/, 'the trigger reports its expanded state')
+  assert.match(control, /className: 'mp-range mp-volume-slider'/, 'the panel owns the one slider')
+  assert.match(control, /className: 'mp-volume-pop-mute'/, 'mute moved into the panel')
+  assert.match(control, /role: 'dialog'/, 'the panel is a dialog for the outside-click guards')
+  assert.match(theme, /'\.mp-volume-pop \.mp-range\.mp-volume-slider\{[^']*rotate\(-90deg\)/, 'the vertical axis is the rotated range')
+  assert.match(theme, /pointer-events:auto/, 'the top-layer card stays clickable inside a pointer-events:none overlay')
+})
 test('one wheel notch is exactly 5% at the edges and from muted', () => {
   const sandbox = { clamp: (v, low, high) => Math.min(high, Math.max(low, v)) }
   vm.createContext(sandbox)

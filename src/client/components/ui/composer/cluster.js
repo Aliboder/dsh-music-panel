@@ -3,9 +3,10 @@
  */
 
 /**
- * The composer seat is one control: the current track's queue button. It opens the queue
- * beside itself — the page does not move (Folia's rule for every queue surface). Pause and
- * resume live one row above in the sidebar transport, which is always visible.
+ * The composer seat is two controls on one row: the lyric toggle (the strip above the
+ * input) and the current track's queue button. The queue opens beside itself — the page
+ * does not move (Folia's rule for every queue surface). Pause and resume live one row
+ * above in the sidebar transport, which is always visible.
  */
 function ComposerCluster() {
   var prefs = usePrefs()
@@ -37,7 +38,9 @@ function ComposerCluster() {
       document.removeEventListener('keydown', onKey, true)
     }
   }, [open])
-  if (prefs.composerListButton === false || track === null) return null
+  if (track === null) return null
+  var lyricsOn = prefs.composerLyrics === true
+  var showListButton = prefs.composerListButton !== false
 
   function toggle(event) {
     var el = event && event.currentTarget
@@ -48,38 +51,53 @@ function ComposerCluster() {
   return h(
     'div',
     { className: 'mp-composer-cluster' },
-    h(
-      'button',
-      {
-        type: 'button',
-        className: cx('mp-cbtn', open && 'is-on'),
-        'data-queue-toggle': 'true',
-        'aria-expanded': open ? 'true' : 'false',
-        title: t('page.queue'),
-        onClick: toggle,
+    // 输入框歌词开关：写的是设置 → 歌词 → 「输入框歌词」那一个 prefs 键，两处永远同态；
+    // 歌词条关掉后这颗按钮仍在，才能一键再开。
+    h(IconButton, {
+      icon: 'note',
+      size: 14,
+      className: 'mp-cbtn-lyrics',
+      active: lyricsOn,
+      pressed: lyricsOn,
+      title: lyricsOn ? t('page.composerLyricsHide') : t('page.composerLyricsShow'),
+      onClick: function () {
+        setPrefs({ composerLyrics: !lyricsOn })
       },
-      h('span', {
-        className: 'mp-cbtn-glyph',
-        style: ringAccent === '' ? undefined : { '--mp-composer-accent': ringAccent },
-      },
-        h('svg', { className: 'mp-cbtn-ring', viewBox: '0 0 20 20', 'aria-hidden': 'true' },
-          h('circle', { className: 'mp-cbtn-ring-track', cx: '10', cy: '10', r: '9' }),
-          h('circle', {
-            className: 'mp-cbtn-ring-fill',
-            cx: '10',
-            cy: '10',
-            r: '9',
-            style: {
-              strokeDasharray: String(ringLength),
-              strokeDashoffset: String(ringLength * (1 - ringProgress)),
-            },
-          }),
-        ),
-        icon('playlist', 14),
-      ),
-      h('span', null, trackTitleOf(track)),
-    ),
-    open
+    }),
+    showListButton
+      ? h(
+          'button',
+          {
+            type: 'button',
+            className: cx('mp-cbtn', open && 'is-on'),
+            'data-queue-toggle': 'true',
+            'aria-expanded': open ? 'true' : 'false',
+            title: t('page.queue'),
+            onClick: toggle,
+          },
+          h('span', {
+            className: 'mp-cbtn-glyph',
+            style: ringAccent === '' ? undefined : { '--mp-composer-accent': ringAccent },
+          },
+            h('svg', { className: 'mp-cbtn-ring', viewBox: '0 0 20 20', 'aria-hidden': 'true' },
+              h('circle', { className: 'mp-cbtn-ring-track', cx: '10', cy: '10', r: '9' }),
+              h('circle', {
+                className: 'mp-cbtn-ring-fill',
+                cx: '10',
+                cy: '10',
+                r: '9',
+                style: {
+                  strokeDasharray: String(ringLength),
+                  strokeDashoffset: String(ringLength * (1 - ringProgress)),
+                },
+              }),
+            ),
+            icon('playlist', 14),
+          ),
+          h('span', null, trackTitleOf(track)),
+        )
+      : null,
+    open && showListButton
       ? h(
           ComposerQueuePopover,
           { rect: anchor },
@@ -102,5 +120,4 @@ function ComposerCluster() {
       : null,
   )
 }
-
 
