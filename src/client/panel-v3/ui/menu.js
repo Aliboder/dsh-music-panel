@@ -28,6 +28,9 @@ function P3Menu(props) {
     if (!open) return undefined
     function close(event) {
       if (ref.current && event.target && ref.current.contains(event.target)) return
+      // 触发按钮本身也算自己人：再点它是关菜单，不是「点外面」再被 click 打开。
+      var anchor = props.anchor
+      if (anchor && typeof anchor.contains === 'function' && event.target && anchor.contains(event.target)) return
       if (typeof props.onClose === 'function') props.onClose()
     }
     function key(event) {
@@ -111,4 +114,3 @@ function P3Menu(props) {
 /* ============================================================
    shared view parts
    ============================================================ */
-

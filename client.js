@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.50.9"
-    var CLIENT_BUILD = "e09a0337ce3b"
+    var CLIENT_BUILD = "e5ac7e3cc959"
 
     // ── src/client/app/runtime.js
     /**
@@ -40527,10 +40527,16 @@ window.__ModuleLoader__.load({
         function onDown(event) {
           var target = event.target
           if (ref.current !== null && target && ref.current.contains(target)) return
+          // 触发按钮自己也是开关：pointerdown 不算「点外面」，交给随后的 click 切换。
+          // 不排除它的话，pointerdown 先把面板关掉、click 又按新状态打开，表现成「关不掉」。
+          var triggerNode = live.current.triggerRef ? live.current.triggerRef.current : null
+          if (triggerNode && target && triggerNode.contains(target)) return
           live.current.onClose()
         }
         function onKey(event) {
           if (event.key !== 'Escape') return
+          // 窗口捕获比 document 捕获更早：内层先关，输入框队列弹层不会被一起带走。
+          event.preventDefault()
           event.stopPropagation()
           live.current.onClose()
           var trigger = live.current.triggerRef && live.current.triggerRef.current
@@ -40539,10 +40545,10 @@ window.__ModuleLoader__.load({
           }
         }
         document.addEventListener('pointerdown', onDown, true)
-        document.addEventListener('keydown', onKey, true)
+        window.addEventListener('keydown', onKey, true)
         return function () {
           document.removeEventListener('pointerdown', onDown, true)
-          document.removeEventListener('keydown', onKey, true)
+          window.removeEventListener('keydown', onKey, true)
         }
       }, [])
       useWheelStep(ref, function (direction) {
@@ -40564,7 +40570,7 @@ window.__ModuleLoader__.load({
           style: mpVolumePopoverStyle(props.rect),
           role: 'dialog',
           'aria-label': t('page.volume'),
-          onClick: function (event) { event.stopPropagation(); event.preventDefault() },
+          onClick: function (event) { event.stopPropagation() },
           onPointerDown: function (event) { event.stopPropagation() },
         },
         h('span', { className: 'mp-volume-pop-value' }, percent + '%'),
@@ -52053,6 +52059,9 @@ window.__ModuleLoader__.load({
         if (!open) return undefined
         function close(event) {
           if (ref.current && event.target && ref.current.contains(event.target)) return
+          // 触发按钮本身也算自己人：再点它是关菜单，不是「点外面」再被 click 打开。
+          var anchor = props.anchor
+          if (anchor && typeof anchor.contains === 'function' && event.target && anchor.contains(event.target)) return
           if (typeof props.onClose === 'function') props.onClose()
         }
         function key(event) {

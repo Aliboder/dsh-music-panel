@@ -82,4 +82,17 @@ test('the tuning rows take 5% of their own range per notch, snapped to step', ()
   assert.equal(sandbox.mpSliderWheelValue(0.8, 0.5, 4, 0.1, 1), 1, '0.2-ish of a 0.5..4 range snaps to 0.1 steps')
 })
 
+test('the trigger toggles the panel and Escape closes only the innermost one', () => {
+  assert.match(control, /triggerNode\.contains\(target\)/, 'a pointerdown on the trigger is not an outside click')
+  assert.match(control, /window\.addEventListener\('keydown', onKey, true\)/, 'Escape listens on window capture')
+  assert.doesNotMatch(control, /document\.addEventListener\('keydown'/, 'the document-capture listener is gone')
+  assert.match(
+    control,
+    /onClick: function \(event\) \{ event\.stopPropagation\(\) \},/,
+    'the card still keeps clicks inside, without cancelling them',
+  )
+  const menu = read('src/client/panel-v3/ui/menu.js')
+  assert.match(menu, /anchor\.contains\(event\.target\)/, 'the panel menus keep the trigger as part of themselves')
+})
+
 console.log('volume-control.test.mjs ok')
