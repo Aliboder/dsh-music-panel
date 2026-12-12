@@ -28,4 +28,15 @@ test('the viewport still owns the horizontal clip', () => {
   assert.doesNotMatch(mainRule, /overflow:hidden/, 'the content box must not clip a scaled word')
   assert.match(viewport, /overflow:hidden/)
 })
+
+test('a narrow strip lets the translation yield instead of overlapping the original', () => {
+  const mainAt = theme.indexOf('.mp-composer-lyric-main{')
+  const mainRule = theme.slice(mainAt, theme.indexOf('}', mainAt) + 1)
+  assert.match(mainRule, /flex:0 0 auto/, 'the original keeps its own box: a shrunk nowrap box paints over its neighbour')
+  const transAt = theme.indexOf('.mp-composer-lyric-trans{')
+  const transRule = theme.slice(transAt, theme.indexOf('}', transAt) + 1)
+  assert.match(transRule, /flex:0 1 auto/, 'the translation is the one that shrinks')
+  assert.match(transRule, /overflow:hidden/)
+  assert.match(transRule, /text-overflow:ellipsis/)
+})
 console.log('composer-lyrics-layout.test.mjs ok')

@@ -18,8 +18,11 @@ var MP_THEME_CSS_COMPOSER = [
   '.mp-composer-lyric-layer.is-leaving{position:absolute;left:0;top:0;animation:mp-composer-lyric-leave .32s cubic-bezier(.22,.8,.24,1) both;pointer-events:none;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
   // 不要在这里 overflow:hidden：放大后的词会超出内容盒，由视口的左右内边距负责留白，
   // 否则行尾最后一个词的右侧会被裁掉一小截（用户截图里的问题）。
-  '.mp-composer-lyric-main{min-width:0}',
-  '.mp-composer-lyric-trans{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(11px + var(--dsh-content-font-delta-secondary,0px));color:var(--dsw-alias-label-tertiary,#8a8a93)}',
+  // 原文不参与收缩：被压窄的盒子留着 nowrap 的文字，文字会画到译文身上（重叠）。
+  // overflow 仍然不开（放大后的词要能溢出内容盒）；原文自己超长时由视口 overflow:hidden
+  // 兜底，和没有译文时是同一种表现。译文先让位：放不下就省略，挤没了就整段不显示。
+  '.mp-composer-lyric-main{flex:0 0 auto;min-width:0}',
+  '.mp-composer-lyric-trans{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(11px + var(--dsh-content-font-delta-secondary,0px));color:var(--dsw-alias-label-tertiary,#8a8a93)}',
   '.mp-composer-lyric-trans::before{content:"·";margin-right:5px;opacity:.6}',
   '@keyframes mp-composer-lyric-enter{from{opacity:.25;transform:translate3d(0,100%,0)}to{opacity:1;transform:translate3d(0,0,0)}}',
   '@keyframes mp-composer-lyric-leave{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:.18;transform:translate3d(0,-100%,0)}}',
