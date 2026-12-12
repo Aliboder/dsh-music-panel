@@ -12,6 +12,7 @@
 
 - **分析、修复问题一律采用第一性原理的思想**，第一性原理是：把问题拆到最小、可验证的事实，从这些事实推导原因，而不是从惯例、符号或猜测出发。
 - **第一性原理分析完之后，先问上游 Folia 有没有同样的问题、它是怎么解决的**：上游已经解决过的，优先**照搬它的成熟代码**（镜像与适配规则见 [Folia 移植规范](A_other/docs/Folia移植规范.md)，源码在 `A_other/upstream/folia-major-main`），不要另发明一套；只有确认上游没有对应实现、或它的做法在这里不适用（理由写进提交信息）时，才自己设计。
+- **定位、理解代码优先用 codegraph（本仓库根有 `.codegraph/` 索引，只在本机、不入库）**：「某功能怎么走 / 某个符号在哪 / 改它牵动谁 / 该跑哪些测试」这类问题，先用 `codegraph_explore`（MCP，必须传 `projectPath`=仓库绝对路径）或 `codegraph explore "<问题>"`（CLI，仓库根直接可用），拿符号原文、调用链与影响面再动手，不要一上来 grep 或整文件通读。已经确知文件与行号的单行改动不必绕这一圈；索引里查不到的（构建产物、`A_other/upstream/` 这类不入库目录、第三方依赖）再退回 grep/Read。不要手动跑 `codegraph index`——写锁在 MCP 服务进程手里，它会随文件变化自动增量同步；只有换机器或索引丢失时才 `codegraph init . -y --local-only`（收录范围由仓库根 `codegraph.json` 的 `exclude` 决定，细节见 [踩坑记录 §167](A_other/docs/踩坑记录.md)）。
 - **动在线平台的歌单/推荐/写入（addToPlaylist、playlistSongs、recommendedCollections、myPlaylists）前，先看 [在线平台对齐清单](A_other/docs/在线平台对齐清单.md)**：id 归属、读写同一客户端、能力声明与实现同一次提交。
 - **新增或修改任何界面组件前，先加载并使用 skill `dsh-official-ui`**（从 GitHub 安装于 `.dsh/skills/dsh-official-ui/`，来源 <https://github.com/Aliboder/dsh-component-development>；下次模型步骤自动发现，无需重启）。
 - **新增任何持久化/存储时**，同步扩充“清空插件所有数据”的范围、分类与测试：Host 文件/目录、localStorage、IndexedDB、CacheStorage、内存缓存、远端 session 都算；只加存储不更新清理视为未完成。
