@@ -1,0 +1,10 @@
+{
+  "exclude": [
+    "client.js",
+    "client.*.js",
+    "**/*.bundle.js",
+    "**/*.bundle.mjs",
+    "**/*.bundle.cjs",
+    "src/folia-build/folia-tailwind.js"
+  ]
+}
