@@ -49,9 +49,14 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
       // without the parameter keep using the host's saved value.
       const config = await settings.read()
       const requestedQuality = (params.get('quality') || '').trim()
-      const quality = ['standard', 'high', 'lossless', 'hires'].includes(requestedQuality)
+      const preferred = ['standard', 'high', 'lossless', 'hires'].includes(requestedQuality)
         ? requestedQuality
         : config.onlineQuality || 'standard'
+      // Folia's omni resolves the stored preference against the levels the source tells apart
+      // before it asks the provider (omni.ts audioQualityFor) — and before a cached copy is
+      // matched by level. The cache lookup, the URL cache, the provider call and the quality
+      // ladder below all speak that one level.
+      const quality = omni.qualityFor(provider, preferred)
       const legacyStreamRequest = params.get('legacy') === '1'
       try {
         // 1) A copy written after a full play (Folia's rule) plays before the platform is
@@ -236,6 +241,11 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         if (stream.preview === true && Number(stream.clipStartMs) > 0) {
           headers['x-music-preview-start-ms'] = String(Math.round(stream.clipStartMs))
         }
+        // What this answer actually is: the quality really served (a lowered tier the provider
+        // reported, not the one requested), so the player can trust the answer itself —
+        // Folia learns the same from the URL it was handed. Custom headers are relayed by the shell.
+        const servedQuality = typeof stream.quality === 'string' && stream.quality !== '' ? stream.quality : quality
+        headers['x-music-quality'] = servedQuality
         Object.assign(headers, replayGainHeaders(stream.replayGain))
         // The desktop shell hands our responses to the renderer without the connection-level
         // headers (its app.asar lib/main.js WITHHELD_RESPONSE_HEADERS drops content-length,

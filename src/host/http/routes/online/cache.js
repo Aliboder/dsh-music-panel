@@ -49,9 +49,12 @@ export async function handleCacheRoutes(ctx, req, res, route) {
       }
       if (cacheWriter === null) return ok(res, 200, { ok: true, stored: false, reason: 'unavailable' })
       const requestedQuality = String(body?.quality || '')
-      const quality = ['standard', 'high', 'lossless', 'hires'].includes(requestedQuality)
+      const preferred = ['standard', 'high', 'lossless', 'hires'].includes(requestedQuality)
         ? requestedQuality
         : (await settings.read()).onlineQuality || 'standard'
+      // Record a copy at the level the stream route would ask at (preference clamped to the levels
+      // the source lists — quality.js); serveCachedAudio matches copies against that same level.
+      const quality = omni.qualityFor(provider, preferred)
       const result = await cacheWriter.storePlayed({
         provider,
         id,

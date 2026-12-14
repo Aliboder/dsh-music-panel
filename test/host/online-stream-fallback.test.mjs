@@ -385,6 +385,32 @@ try {
     omni.stream = oldStream
   }
 }
+// Folia's omni resolves the preferred level against the levels a source tells apart before it
+// asks the provider (omni.ts audioQualityFor). Qishui lists up to lossless, so a hires preference
+// is asked at lossless — and the answer says which level it really served.
+{
+  const oldStream = omni.stream
+  const oldFetch = globalThis.fetch
+  let asked = ''
+  omni.stream = async (_provider, _id, _ctx, quality) => {
+    asked = String(quality)
+    return { url: 'https://cdn.test/clamped.flac', quality, preview: false }
+  }
+  globalThis.fetch = async () => new Response(Buffer.from('fLaC'), {
+    status: 200,
+    headers: { 'content-type': 'audio/flac', 'content-length': '4' },
+  })
+  try {
+    const res = fakeRes()
+    await handler(fakeReq('/music/online/stream?provider=qishui&id=clamp-me&quality=hires'), res)
+    assert.equal(asked, 'lossless', 'a level the source does not list is asked at the nearest one it does')
+    assert.equal(res.status, 200)
+    assert.equal(res.headers['x-music-quality'], 'lossless', 'the answer says which level it served')
+  } finally {
+    omni.stream = oldStream
+    globalThis.fetch = oldFetch
+  }
+}
 } finally {
   omni.stream = originalStream
   globalThis.fetch = originalFetch

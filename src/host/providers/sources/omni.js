@@ -11,6 +11,7 @@
 
 import { allowedBy } from '../../services/core/contract.js'
 import { MusicError, toMusicError } from '../../services/core/errors.js'
+import { resolveAudioQuality } from './quality.js'
 
 /**
  * 诊断日志接线。埋点放在 `dispatch` 上，因为它是所有音源调用的唯一咽喉：
@@ -45,6 +46,16 @@ function argsSummary(args) {
  * @param {ReturnType<import('./registry.js').createRegistry>} registry
  */
 export function createOmni(registry) {
+  /**
+   * Folia 的 omni 在问音源之前先把偏好夹到音源声明的档位（omni.ts audioQualityFor）。
+   * 宿主所有取流入口都过这一处，于是偏好、缓存档位、失败提示说的是同一档。
+   */
+  function qualityFor(sourceId, preference) {
+    const source = registry.get(sourceId)
+    if (source === null) return preference
+    return resolveAudioQuality(preference, source.qualityLevels)
+  }
+
   async function dispatch(sourceId, method, args) {
     const source = registry.get(sourceId)
     if (source === null) {
@@ -236,7 +247,12 @@ export function createOmni(registry) {
   alternateArtistName: route('alternateArtistName'),
 
     // ── playback / lyrics ─────────────────────────────────────────────────
-    stream: route('stream'),
+    /** The level a preference means to this source (Folia's omni.resolveAudioQuality). */
+    qualityFor,
+    stream(sourceId, id, ctx, quality) {
+      // An omitted quality keeps the provider's own default.
+      return dispatch(sourceId, 'stream', [id, ctx, quality === undefined ? undefined : qualityFor(sourceId, quality)])
+    },
     lyric: route('lyric'),
     listeningRank: route('listeningRank'),
     reportPlayback: route('reportPlayback'),

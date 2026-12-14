@@ -133,10 +133,13 @@ export function createOnlineRoutes(deps) {
   async function resolveStreamInfo(provider, id, quality) {
     const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
     const session = providerStore === undefined ? {} : await providerStore.session(provider)
-    const cached = streamCache.get(provider, id, quality)
+    // The same level the stream route asks at: the preferred one, clamped to the levels the
+    // source lists (Folia's omni.resolveAudioQuality).
+    const level = omni.qualityFor(provider, quality)
+    const cached = streamCache.get(provider, id, level)
     if (cached !== null) return cached
-    const stream = await omni.stream(provider, id, { cookie, session }, quality)
-    streamCache.remember(provider, id, quality, stream)
+    const stream = await omni.stream(provider, id, { cookie, session }, level)
+    streamCache.remember(provider, id, level, stream)
     return stream
   }
 
@@ -166,6 +169,8 @@ export function createOnlineRoutes(deps) {
       // one a player can still size a file by (see streaming.js for the same reason).
       'x-music-total-bytes': String(cached.size),
     }
+    // The level the copy really is, so the player shows what plays rather than what was asked.
+    if (typeof cached.quality === 'string' && cached.quality !== '') baseHeaders['x-music-quality'] = cached.quality
     if (options.anyQuality === true) baseHeaders['x-music-cache-fallback'] = '1'
     Object.assign(baseHeaders, replayGainHeaders(cached.replayGain))
     if (typeof rangeHeader === 'string' && rangeHeader !== '') {

@@ -59,4 +59,18 @@ const bridge = read('src/host/providers/sources/folia-bridge/families/playback.j
   assert.match(kugou, /source\.clipStartMs > 0/)
 })
 
+test('the client reads preview and quality from the stream answer as well', () => {
+  const player = playerSrc()
+  assert.match(player, /function syncOnlineStreamInfo\(headers\)/)
+  assert.match(player, /headers\.get\('x-music-quality'\)/)
+  assert.match(player, /headers\.get\('x-music-preview'\) === '1'/)
+  assert.match(player, /headers\.get\('x-music-preview-start-ms'\)/)
+  const calls = player.match(/syncOnlineStreamInfo\(response\.headers\)/g) || []
+  assert.ok(calls.length >= 2, 'MSE and blob answers are synced')
+  assert.match(player, /function startOnlineDirect\(item, token, loudness, headers\) \{\s*if \(token !== loadToken\) return\s*syncOnlineStreamInfo\(headers\)/)
+  const host = read('src/host/http/routes/online/streaming.js') + '\n' + read('src/host/http/routes/online.js')
+  assert.match(host, /headers\['x-music-quality'\] = servedQuality/)
+  assert.match(host, /baseHeaders\['x-music-quality'\] = cached\.quality/)
+})
+
 console.log('preview-clock.test.mjs ok')

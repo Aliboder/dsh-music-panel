@@ -17,6 +17,8 @@ export function applyPlaybackFamily(source, ctx) {
         if (!answered || typeof answered.url !== 'string' || answered.url === '') {
           return { url: '', quality: '', replayGain: null }
         }
+        // 实际拿到的档位由音源回报（QQ / 酷狗报降档后的 resolvedQuality，网易云回显请求档）；
+        // 界面照它显示「当前音质」。宿主 omni 已经把请求档位夹到了平台声明的档位（quality.js）。
         return {
           url: answered.url,
           quality: answered.quality ?? quality,

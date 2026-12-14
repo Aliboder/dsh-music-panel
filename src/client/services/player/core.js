@@ -1000,6 +1000,25 @@ var mseFallbackToken = -1
     return true
   }
 
+  /**
+   * What the Host's answer itself says about this stream: the quality really served, and whether
+   * it is a preview clip. The pre-check before playback normally says this too, but it can fail
+   * or be overtaken by a preference change; Folia learns the same from the URL it was handed
+   * (omni.ts isPreviewAudioSource / previewClipStartMsOf), so the answer's own headers decide here.
+   */
+  function syncOnlineStreamInfo(headers) {
+    if (!headers || typeof headers.get !== 'function') return
+    var level = headers.get('x-music-quality')
+    if (typeof level === 'string' && level !== '' && state.quality !== level) {
+      patch({ quality: level, qualitySource: 'online' })
+    }
+    if (headers.get('x-music-preview') === '1' && sessionApi.get().preview !== true) {
+      sessionApi.get().preview = true
+      sessionApi.get().clipStartMs = Math.max(0, Number(headers.get('x-music-preview-start-ms')) || 0)
+      showToast(t('online.previewOnly'))
+    }
+  }
+
   /** Gain is metadata: HEAD only when the stream response did not carry it. */
   function loadOnlineHeadGain(item, token) {
     fetch(onlineUrlFor(item), { method: 'HEAD' })
@@ -1098,6 +1117,7 @@ var mseFallbackToken = -1
    */
   function startOnlineDirect(item, token, loudness, headers) {
     if (token !== loadToken) return
+    syncOnlineStreamInfo(headers)
     stopOnlineMse()
     prepareOnlineElement()
     var resolved = onlineUrlFor(item)
@@ -1134,6 +1154,7 @@ var mseFallbackToken = -1
           return null
         }
         if (!response.ok) return onlineStreamFailure(response).then(function (failure) { throw failure })
+        syncOnlineStreamInfo(response.headers)
         // The desktop shell strips content-length from every answer, so the Host repeats the
         // real length as `x-music-total-bytes`. A file past the source-buffer cap must never be
         // collected into a Blob: behind the shell's protocol a Blob that big fails outright
@@ -1311,6 +1332,7 @@ var mseFallbackToken = -1
         // A refused answer is the Host speaking about this request, not audio. Read what it
         // said; the catch below reports it instead of handing the answer to the media element.
         if (!response.ok) return onlineStreamFailure(response).then(function (failure) { throw failure })
+        syncOnlineStreamInfo(response.headers)
         // 走哪条路在 engine/online-source-plan.js：太大 → 直接交给媒体元素；MSE 接不住
         // 但有字节流 → 也交给媒体元素（Folia 的路线）；只有已知很小或没有字节流才整块 blob。
         var mseMime = mseMimeFor(response.headers.get('content-type'))
