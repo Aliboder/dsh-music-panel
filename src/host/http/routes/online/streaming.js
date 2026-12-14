@@ -27,7 +27,7 @@ import {
   lrcTime,
 } from '../../../services/lyrics/lyrics-match-runner.js'
 import {
-  ONLINE_QUALITY_LADDER, ONLINE_REFERERS, ONLINE_UA, cdnFailureMessage, nextLowerOnlineQuality, onlineAudioMime, onlineLyricKey, onlineReferer, onlineSongId, peekFirstChunk, rangeStartOf, replayGainHeaders, retriableCdnStatus, sniffAudioMime, sniffFileAudioMime, writeUpstreamBody,
+  ONLINE_QUALITY_LADDER, ONLINE_REFERERS, ONLINE_UA, cdnFailureMessage, nextLowerOnlineQuality, onlineAudioMime, onlineLyricKey, onlineReferer, onlineSongId, onlineTotalBytes, peekFirstChunk, rangeStartOf, replayGainHeaders, retriableCdnStatus, sniffAudioMime, sniffFileAudioMime, writeUpstreamBody,
 } from './stream.js'
 
 function ok(res, ...args) { sendJson(res, ...args); return true }
@@ -237,6 +237,13 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           headers['x-music-preview-start-ms'] = String(Math.round(stream.clipStartMs))
         }
         Object.assign(headers, replayGainHeaders(stream.replayGain))
+        // The desktop shell hands our responses to the renderer without the connection-level
+        // headers (its app.asar lib/main.js WITHHELD_RESPONSE_HEADERS drops content-length,
+        // content-encoding and transfer-encoding). The player sizes a stream from that length
+        // to decide whether a big file may be buffered at all, so publish the real total under
+        // a custom name, which is relayed intact.
+        const totalBytes = onlineTotalBytes(upstream.headers)
+        if (totalBytes !== null) headers['x-music-total-bytes'] = String(totalBytes)
         const totalHeader = upstream.headers.get('content-length')
         if (hasRange && seekStart === 0 && upstream.status === 200 && /^bytes=0-$/.test(String(rangeHeader || '').trim()) && totalHeader !== null) {
           // A media element's first Range probe is normally `bytes=0-`. If the

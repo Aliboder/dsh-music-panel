@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.0"
-    var CLIENT_BUILD = "1f4ee3ae2fb8"
+    var CLIENT_BUILD = "defb9aa20b2b"
 
     // ── src/client/app/runtime.js
     /**
@@ -32716,6 +32716,17 @@ window.__ModuleLoader__.load({
               return null
             }
             if (!response.ok) return onlineStreamFailure(response).then(function (failure) { throw failure })
+            // The desktop shell strips content-length from every answer, so the Host repeats the
+            // real length as `x-music-total-bytes`. A file past the source-buffer cap must never be
+            // collected into a Blob: behind the shell's protocol a Blob that big fails outright
+            // (issue: a 23.9 MB lossless track). Hand the URL to the media element instead — the
+            // route Folia takes for every stream.
+            if (mpMseStreamTooLarge(response.headers)) {
+              if (response.body !== null) response.body.cancel().catch(function () {})
+              if (fetchAbort === controller) fetchAbort = null
+              startOnlineDirect(item, token, loudness, response.headers)
+              return null
+            }
             var gainHeaders = headers === undefined || headers === null ? response.headers : headers
             if (!applyPlatformGain(gainHeaders)) loadOnlineHeadGain(item, token)
             return response.blob()
@@ -32882,11 +32893,13 @@ window.__ModuleLoader__.load({
             // A refused answer is the Host speaking about this request, not audio. Read what it
             // said; the catch below reports it instead of handing the answer to the media element.
             if (!response.ok) return onlineStreamFailure(response).then(function (failure) { throw failure })
-            // 走哪条路在 engine/online-source-plan.js：太大 → 直接交给媒体元素；没有
-            // MediaSource / 拿不到字节流 / 编解码不支持 → 整块 blob；其余 → MSE。
+            // 走哪条路在 engine/online-source-plan.js：太大 → 直接交给媒体元素；MSE 接不住
+            // 但有字节流 → 也交给媒体元素（Folia 的路线）；只有已知很小或没有字节流才整块 blob。
             var mseMime = mseMimeFor(response.headers.get('content-type'))
             var plan = onlineSourcePlan({
               tooLarge: mpMseStreamTooLarge(response.headers),
+              totalBytes: mpStreamTotalBytes(response.headers),
+              limit: MP_MSE_MAX_STREAM_BYTES,
               supportsMse: true,
               hasBody: response.body !== null,
               typeSupported: MediaSourceCtor.isTypeSupported(mseMime),
@@ -32939,7 +32952,9 @@ window.__ModuleLoader__.load({
               // ends up paused at 0:00 with no error and no ended event.
               if (captureMseFallbackIntent()) pendingAutoplay = true
               if (reason !== undefined && reason !== null) console.warn('[Player] MSE fell back to direct playback:', reason)
-              if (mpMseStreamTooLarge(response.headers)) startOnlineDirect(item, token, loudness, response.headers)
+              // An unreadable size after a failed MSE session is still a file too big for the
+              // SourceBuffer: it goes direct, never into a Blob (rules/online-fallback.js).
+              if (mpMseFallbackRoute(response.headers) === 'direct') startOnlineDirect(item, token, loudness, response.headers)
               else startOnlineBlob(item, token, loudness, response.headers)
             }
             function covers(target) {
@@ -34967,22 +34982,42 @@ window.__ModuleLoader__.load({
     /**
      * 在线歌曲走哪条取流路径。
      *
-     * 一处判断决定三件事之一（提前 return 的 tooLarge、编解码不支持、以及 MSE 失败后的
-     * 回退都读这张表）。优先级写成表，也就能直接测：
+     * 一处判断决定三件事之一（MSE 失败后的回退读同一套体积判据）。优先级写成表，也就能直接测：
      *
      *  - 文件太大 → direct。Chromium 的音频 SourceBuffer 上限约 12 MiB，长音频在不做背压时
      *    约 1 秒后抛 QuotaExceededError；媒体元素能直接按 URL 渐进读，所以大文件不进 MSE。
-     *  - 环境没有 MediaSource → blob。
-     *  - 拿不到可读字节流、或编解码不支持 → blob（整块读比渐进读多等一会儿，但能播）。
-     *  - 其余 → mse。
+     *  - 有字节流、MSE 接得住这个编解码 → mse（代理流上拖动最稳）。
+     *  - 有字节流、MSE 接不住（没有 MediaSource / 编解码不支持）→ direct：媒体元素自己读，
+     *    正是 Folia 对在线歌曲的做法。
+     *  - 拿不到可读字节流 → blob（字节总得先攒齐才会出声）。
+     *
+     * blob 只在「体积已知且不超过上限」时才值得：桌面壳转给渲染进程的响应没有
+     * content-length（见 x-music-total-bytes 的由来），未知体积可能是几十 MB，
+     * 而大 Blob 在壳的协议下会直接 Failed to fetch。
      */
     function onlineSourcePlan(input) {
       var tooLarge = input.tooLarge === true
       if (tooLarge) return 'direct'
-      if (input.supportsMse !== true) return 'blob'
-      if (input.hasBody !== true) return 'blob'
-      if (input.typeSupported !== true) return 'blob'
-      return 'mse'
+      var streamable = input.hasBody === true
+      // MSE keeps seeking on the proxied stream steady, and it needs a body plus a codec it can
+      // append. Everything else hands the address to the media element, which is exactly what
+      // Folia does with a fresh online song.
+      if (streamable && input.supportsMse === true && input.typeSupported === true) return 'mse'
+      // No body at all: the bytes must be collected somewhere before anything can sound.
+      if (!streamable) return 'blob'
+      // A whole-file buffer is only worth it for a file known to be small. An unreadable size may
+      // be tens of megabytes, and a big Blob never finishes behind the desktop shell's protocol.
+      return mpOnlinePlanSmallKnown(input) ? 'blob' : 'direct'
+    }
+
+    /** Known and within the buffer cap: only that file is worth collecting before it sounds. */
+    function mpOnlinePlanSmallKnown(input) {
+      var total = Number(input.totalBytes)
+      if (!isFinite(total) || total <= 0) return false
+      // Mirrors MP_MSE_MAX_STREAM_BYTES in rules/online-fallback.js; the player passes that limit.
+      var cap = Number(input.limit)
+      if (!isFinite(cap) || cap <= 0) cap = 10 * 1024 * 1024
+      return total <= cap
     }
 
     // ── src/client/services/player/rules/online-fallback.js
@@ -34997,9 +35032,15 @@ window.__ModuleLoader__.load({
 
     var MP_MSE_MAX_STREAM_BYTES = 10 * 1024 * 1024
 
-    /** Total bytes of the resource; Content-Range's total wins over a partial length. */
+    /**
+     * Total bytes of the resource. The Host's own `x-music-total-bytes` wins: the desktop shell
+     * relays our responses without connection-level headers (it strips `content-length`), so a
+     * stream's declared length only reaches the page under the custom name.
+     */
     function mpStreamTotalBytes(headers) {
       if (!headers || typeof headers.get !== 'function') return null
+      var declared = Number(headers.get('x-music-total-bytes'))
+      if (isFinite(declared) && declared > 0) return declared
       var range = headers.get('content-range')
       if (typeof range === 'string' && range !== '') {
         var slash = range.lastIndexOf('/')
@@ -35016,6 +35057,18 @@ window.__ModuleLoader__.load({
       var cap = typeof limit === 'number' && isFinite(limit) && limit > 0 ? limit : MP_MSE_MAX_STREAM_BYTES
       var total = mpStreamTotalBytes(headers)
       return total !== null && total > cap
+    }
+
+    /**
+     * Where an MSE session that cannot continue goes. Direct is the element's own route — Folia
+     * hands the media element a URL and lets it read as it goes. Buffering into a Blob only pays
+     * off for a file known to be small: an unreadable size may be tens of megabytes, and those
+     * never finish as a Blob behind the desktop shell (issue: lossless track > 20 MB).
+     */
+    function mpMseFallbackRoute(headers, limit) {
+      var total = mpStreamTotalBytes(headers)
+      if (total === null) return 'direct'
+      return mpMseStreamTooLarge(headers, limit) ? 'direct' : 'blob'
     }
 
     /**

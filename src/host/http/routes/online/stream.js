@@ -145,6 +145,22 @@ export async function writeUpstreamBody(res, upstream, firstChunk, reader, onSto
   }
 }
 
+/**
+ * The whole resource's length as the CDN declared it: Content-Range's total wins over a
+ * partial Content-Length. Used for the `x-music-total-bytes` answer header below.
+ */
+export function onlineTotalBytes(headers) {
+  if (headers === null || headers === undefined || typeof headers.get !== 'function') return null
+  const range = headers.get('content-range')
+  if (typeof range === 'string' && range !== '') {
+    const slash = range.lastIndexOf('/')
+    const total = Number(range.slice(slash + 1))
+    if (Number.isFinite(total) && total > 0) return total
+  }
+  const length = Number(headers.get('content-length'))
+  return Number.isFinite(length) && length > 0 ? length : null
+}
+
 export function replayGainHeaders(gain) {
   const headers = {}
   if (gain === null || typeof gain !== 'object') return headers

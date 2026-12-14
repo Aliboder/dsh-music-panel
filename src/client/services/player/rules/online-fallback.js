@@ -9,9 +9,15 @@
 
 var MP_MSE_MAX_STREAM_BYTES = 10 * 1024 * 1024
 
-/** Total bytes of the resource; Content-Range's total wins over a partial length. */
+/**
+ * Total bytes of the resource. The Host's own `x-music-total-bytes` wins: the desktop shell
+ * relays our responses without connection-level headers (it strips `content-length`), so a
+ * stream's declared length only reaches the page under the custom name.
+ */
 function mpStreamTotalBytes(headers) {
   if (!headers || typeof headers.get !== 'function') return null
+  var declared = Number(headers.get('x-music-total-bytes'))
+  if (isFinite(declared) && declared > 0) return declared
   var range = headers.get('content-range')
   if (typeof range === 'string' && range !== '') {
     var slash = range.lastIndexOf('/')
@@ -28,6 +34,18 @@ function mpMseStreamTooLarge(headers, limit) {
   var cap = typeof limit === 'number' && isFinite(limit) && limit > 0 ? limit : MP_MSE_MAX_STREAM_BYTES
   var total = mpStreamTotalBytes(headers)
   return total !== null && total > cap
+}
+
+/**
+ * Where an MSE session that cannot continue goes. Direct is the element's own route — Folia
+ * hands the media element a URL and lets it read as it goes. Buffering into a Blob only pays
+ * off for a file known to be small: an unreadable size may be tens of megabytes, and those
+ * never finish as a Blob behind the desktop shell (issue: lossless track > 20 MB).
+ */
+function mpMseFallbackRoute(headers, limit) {
+  var total = mpStreamTotalBytes(headers)
+  if (total === null) return 'direct'
+  return mpMseStreamTooLarge(headers, limit) ? 'direct' : 'blob'
 }
 
 /**

@@ -1134,6 +1134,17 @@ var mseFallbackToken = -1
           return null
         }
         if (!response.ok) return onlineStreamFailure(response).then(function (failure) { throw failure })
+        // The desktop shell strips content-length from every answer, so the Host repeats the
+        // real length as `x-music-total-bytes`. A file past the source-buffer cap must never be
+        // collected into a Blob: behind the shell's protocol a Blob that big fails outright
+        // (issue: a 23.9 MB lossless track). Hand the URL to the media element instead — the
+        // route Folia takes for every stream.
+        if (mpMseStreamTooLarge(response.headers)) {
+          if (response.body !== null) response.body.cancel().catch(function () {})
+          if (fetchAbort === controller) fetchAbort = null
+          startOnlineDirect(item, token, loudness, response.headers)
+          return null
+        }
         var gainHeaders = headers === undefined || headers === null ? response.headers : headers
         if (!applyPlatformGain(gainHeaders)) loadOnlineHeadGain(item, token)
         return response.blob()
@@ -1300,11 +1311,13 @@ var mseFallbackToken = -1
         // A refused answer is the Host speaking about this request, not audio. Read what it
         // said; the catch below reports it instead of handing the answer to the media element.
         if (!response.ok) return onlineStreamFailure(response).then(function (failure) { throw failure })
-        // 走哪条路在 engine/online-source-plan.js：太大 → 直接交给媒体元素；没有
-        // MediaSource / 拿不到字节流 / 编解码不支持 → 整块 blob；其余 → MSE。
+        // 走哪条路在 engine/online-source-plan.js：太大 → 直接交给媒体元素；MSE 接不住
+        // 但有字节流 → 也交给媒体元素（Folia 的路线）；只有已知很小或没有字节流才整块 blob。
         var mseMime = mseMimeFor(response.headers.get('content-type'))
         var plan = onlineSourcePlan({
           tooLarge: mpMseStreamTooLarge(response.headers),
+          totalBytes: mpStreamTotalBytes(response.headers),
+          limit: MP_MSE_MAX_STREAM_BYTES,
           supportsMse: true,
           hasBody: response.body !== null,
           typeSupported: MediaSourceCtor.isTypeSupported(mseMime),
@@ -1357,7 +1370,9 @@ var mseFallbackToken = -1
           // ends up paused at 0:00 with no error and no ended event.
           if (captureMseFallbackIntent()) pendingAutoplay = true
           if (reason !== undefined && reason !== null) console.warn('[Player] MSE fell back to direct playback:', reason)
-          if (mpMseStreamTooLarge(response.headers)) startOnlineDirect(item, token, loudness, response.headers)
+          // An unreadable size after a failed MSE session is still a file too big for the
+          // SourceBuffer: it goes direct, never into a Blob (rules/online-fallback.js).
+          if (mpMseFallbackRoute(response.headers) === 'direct') startOnlineDirect(item, token, loudness, response.headers)
           else startOnlineBlob(item, token, loudness, response.headers)
         }
         function covers(target) {

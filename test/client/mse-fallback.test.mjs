@@ -24,9 +24,18 @@ function headersOf(values) {
   return { get: (key) => (values[key] === undefined ? null : String(values[key])) }
 }
 
-test('the MSE size guard uses Content-Range total before partial length', () => {
+test('the MSE size guard reads the Host size header before the connection-level ones', () => {
   const sandbox = { isFinite }
   vm.runInNewContext(helpers, sandbox)
+  // The desktop shell strips content-length from every answer it relays; the Host repeats the
+  // real total as x-music-total-bytes, and that is what the player must size a file by.
+  assert.equal(sandbox.mpStreamTotalBytes(headersOf({ 'x-music-total-bytes': '23922235' })), 23922235)
+  assert.equal(
+    sandbox.mpStreamTotalBytes(headersOf({ 'x-music-total-bytes': '23922235', 'content-range': 'bytes 0-4095/4096' })),
+    23922235,
+    'the Host header is the declared whole-resource size',
+  )
+  assert.equal(sandbox.mpStreamTotalBytes(headersOf({ 'x-music-total-bytes': '0' })), null, 'a zero is not a size')
   assert.equal(sandbox.mpStreamTotalBytes(headersOf({ 'content-length': '15409154' })), 15409154)
   assert.equal(
     sandbox.mpStreamTotalBytes(headersOf({ 'content-length': '4096', 'content-range': 'bytes 0-4095/15409154' })),
@@ -36,6 +45,18 @@ test('the MSE size guard uses Content-Range total before partial length', () => 
   assert.equal(sandbox.mpStreamTotalBytes(headersOf({ 'content-range': 'bytes 0-99/*' })), null)
   assert.equal(sandbox.mpMseStreamTooLarge(headersOf({ 'content-length': '15409154' })), true)
   assert.equal(sandbox.mpMseStreamTooLarge(headersOf({ 'content-length': String(9 * 1024 * 1024) })), false)
+})
+
+test('an MSE fallback never buffers a big or unknown-size stream into a Blob', () => {
+  const sandbox = { isFinite }
+  vm.runInNewContext(helpers, sandbox)
+  // The Host header arrives on every proxied answer, so a lossless file falls back to direct.
+  assert.equal(sandbox.mpMseFallbackRoute(headersOf({ 'x-music-total-bytes': '23922235' })), 'direct')
+  // Unknown size: the session already had to drop what it appended, so the file is big.
+  // A Blob that big never finishes behind the desktop shell (23.9 MB lossless track).
+  assert.equal(sandbox.mpMseFallbackRoute(headersOf({})), 'direct')
+  // A known small file keeps the historical Blob route: local media seeks reliably.
+  assert.equal(sandbox.mpMseFallbackRoute(headersOf({ 'x-music-total-bytes': String(3 * 1024 * 1024) })), 'blob')
 })
 
 test('a fallback keeps play intent and the position where MSE stopped', () => {
@@ -55,6 +76,9 @@ test('the player uses the guard and preserves state on every MSE fallback', () =
   assert.match(player, /loadActiveSource\(objectUrl\)/)
   assert.match(api, /direct === true \? '&direct=1'/)
   assert.match(player, /if \(captureMseFallbackIntent\(\)\) pendingAutoplay = true/)
+  assert.match(player, /mpMseFallbackRoute\(response\.headers\) === 'direct'/, 'the fallback asks the route rule')
+  assert.match(player, /totalBytes: mpStreamTotalBytes\(response\.headers\)/, 'the plan is told the real size')
+  assert.match(player, /mpMseStreamTooLarge\(response\.headers\)\)[\s\S]{0,200}?startOnlineDirect\(item, token, loudness, response\.headers\)/, 'startOnlineBlob upgrades a big file to direct')
   assert.match(player, /sourceBuffer\.addEventListener\('error'/)
   assert.match(player, /fallbackToDirect\(error\)/)
   assert.match(player, /var fallbackPlaying = captureMseFallbackIntent\(/)

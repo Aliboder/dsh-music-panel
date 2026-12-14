@@ -5,6 +5,7 @@
  */
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -111,6 +112,66 @@ try {
     omni.stream = oldStream
     globalThis.fetch = oldFetch
   }
+}
+
+// The desktop shell relays our answers without connection-level headers (its app.asar
+// lib/main.js WITHHELD_RESPONSE_HEADERS drops content-length). A player that sizes a stream
+// to decide "may this be buffered at all" therefore needs the length under a name that is
+// relayed: x-music-total-bytes. Regression: a 23.9 MB lossless track failed as a Blob.
+{
+  const oldStream = omni.stream
+  const oldFetch = globalThis.fetch
+  const losslessBytes = 23922235
+  omni.stream = async (_provider, _id, _ctx, quality) => ({
+    url: 'https://cdn.test/lossless-huge.flac',
+    quality,
+    preview: false,
+  })
+  globalThis.fetch = async () => new Response(Buffer.from('fLaC'), {
+    status: 200,
+    headers: { 'content-type': 'audio/flac', 'content-length': String(losslessBytes) },
+  })
+  try {
+    const res = fakeRes()
+    await handler(fakeReq('/music/online/stream?provider=qq&id=huge-lossless&quality=lossless'), res)
+    assert.equal(res.status, 200)
+    assert.equal(res.headers['x-music-total-bytes'], String(losslessBytes), 'the renderer gets the real size')
+  } finally {
+    omni.stream = oldStream
+    globalThis.fetch = oldFetch
+  }
+}
+
+// A CDN answering a Range with a partial body declares the whole size in Content-Range only.
+{
+  const oldStream = omni.stream
+  const oldFetch = globalThis.fetch
+  omni.stream = async (_provider, _id, _ctx, quality) => ({
+    url: 'https://cdn.test/partial.flac',
+    quality,
+    preview: false,
+  })
+  globalThis.fetch = async () => new Response(Buffer.from('0123456789'), {
+    status: 206,
+    headers: { 'content-type': 'audio/flac', 'content-length': '10', 'content-range': 'bytes 100-109/500' },
+  })
+  try {
+    const res = fakeRes()
+    await handler(fakeReq('/music/online/stream?provider=qq&id=partial&quality=lossless', 'GET', { range: 'bytes=100-' }), res)
+    assert.equal(res.status, 206)
+    assert.equal(res.headers['content-range'], 'bytes 100-109/500')
+    assert.equal(res.headers['x-music-total-bytes'], '500', 'Content-Range declares the whole file, not the slice')
+  } finally {
+    omni.stream = oldStream
+    globalThis.fetch = oldFetch
+  }
+}
+
+// A cached copy is served from disk, so it never passes the proxy branch above and needs the
+// same header of its own.
+{
+  const cached = readFileSync(new URL('../../src/host/http/routes/online.js', import.meta.url), 'utf8')
+  assert.match(cached, /'x-music-total-bytes': String\(cached\.size\)/, 'a cached copy is sized too')
 }
 
 // The first media Range probe is normally bytes=0-. If the CDN answers 200,
