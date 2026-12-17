@@ -1,5 +1,5 @@
 /**
- * Test helpers: a real WAV file music-metadata can parse, without fixtures.
+ * Test helpers: real WAV, MP3 and FLAC files music-metadata can parse, without fixtures.
  */
 
 import { mkdtemp, writeFile } from 'node:fs/promises'
@@ -27,6 +27,25 @@ export function wavBuffer(seconds = 1, sampleRate = 44100) {
   buffer.write('data', 36, 'latin1')
   buffer.writeUInt32LE(dataSize, 40)
   return buffer
+}
+
+/**
+ * A real MP3 without tags: silent MPEG-1 Layer III frames (128 kbit/s, 44.1 kHz),
+ * about 26 ms each. The tag writer refuses a file which holds no audio.
+ */
+export function mp3Buffer(frames = 10) {
+  const frame = Buffer.alloc(417)
+  frame.set([0xff, 0xfb, 0x90, 0x00])
+  return Buffer.concat(Array.from({ length: frames }, () => frame))
+}
+
+/** A real FLAC without tags or audio frames: the stream marker and a STREAMINFO block (44.1 kHz, mono, 16 bit). */
+export function flacBuffer() {
+  const streamInfo = Buffer.alloc(34)
+  streamInfo.writeUInt16BE(4096, 0)
+  streamInfo.writeUInt16BE(4096, 2)
+  streamInfo.writeBigUInt64BE((44100n << 44n) | (15n << 36n), 10)
+  return Buffer.concat([Buffer.from('fLaC'), Buffer.from([0x80, 0, 0, 34]), streamInfo])
 }
 
 /** Write one WAV into a fresh temp directory and return its path. */

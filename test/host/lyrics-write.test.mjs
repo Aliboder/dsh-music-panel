@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { serializeLrc, shiftLrc, writeEmbeddedLyrics } from '../../src/host/services/lyrics/lyrics-write.js'
 import { readTags } from '../../src/host/services/media/tags.js'
+import { mp3Buffer } from '../helpers.mjs'
 
 // Timestamps move by the requested offset.
 assert.equal(shiftLrc('[00:01.00]a', 500), '[00:01.50]a')
@@ -29,7 +30,7 @@ await assert.rejects(writeEmbeddedLyrics('D:/x.m4a', '[00:00.00]a'), /不支持/
 // needs the angle-bracket word stamps to rebuild word timing.
 const dir = await mkdtemp(join(tmpdir(), 'dsh-lyrics-write-'))
 const mp3 = join(dir, 'word.mp3')
-await writeFile(mp3, Buffer.alloc(0))
+await writeFile(mp3, mp3Buffer())
 const enhanced = '[00:01.00]<00:01.00>晴<00:01.50>天<00:02.00>'
 await writeEmbeddedLyrics(mp3, enhanced)
 const written = await readTags(mp3)
