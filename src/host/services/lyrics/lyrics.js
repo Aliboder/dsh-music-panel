@@ -15,7 +15,11 @@
 
 import { readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
-import { parseFile } from 'music-metadata'
+let musicMetadataModule
+function loadMusicMetadata() {
+  if (musicMetadataModule === undefined) musicMetadataModule = import('music-metadata')
+  return musicMetadataModule
+}
 
 const TIME_TAG = /\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g
 const META_TAG = /^\[(ar|al|ti|by|offset|re|ve|length)\s*:[^\]]*\]$/i
@@ -214,6 +218,7 @@ export function parseLyricsText(text, source) {
  */
 export async function readEmbeddedLyrics(audioFile) {
   try {
+    const { parseFile } = await loadMusicMetadata()
     const meta = await parseFile(audioFile, { duration: false })
     const common = Array.isArray(meta.common.lyrics) ? meta.common.lyrics : []
     // `common.lyrics` is the normalised view; a file whose tag layout the parser only
