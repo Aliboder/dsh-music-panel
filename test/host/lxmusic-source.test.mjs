@@ -115,6 +115,7 @@ try {
       assert.equal(param.page_num, 2)
       assert.equal(param.num_per_page, 20)
       return Response.json({ code: 0, request: { code: 0, data: { body: { item_song: [{
+        album: { name: 'Test Album', mid: '000MkMni19ClKG' },
         id: 77, mid: '0039MnYb0qxYhV', title: 'Test', singer: [{ name: 'LX' }], file: { media_mid: 'media-id' },
       }] } } } })
     }
@@ -123,6 +124,7 @@ try {
     assert.equal(item?.id, 'tx:0039MnYb0qxYhV', JSON.stringify(fallback))
     assert.equal(item.data.songId, '77')
     assert.equal(item.data.mediaMid, 'media-id')
+    assert.match(item.coverUrl, /000MkMni19ClKG/)
   } finally { globalThis.fetch = originalFetch }
   assert.equal((await request(endpoint, { action: 'enable', enabled: false })).enabled, false)
   assert.equal((await ticket.open(ticket.url)).status, 410)

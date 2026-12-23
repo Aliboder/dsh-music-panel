@@ -69,7 +69,7 @@ export function createLxRuntime({ storage, fetchCatalog = fetch, windows = creat
       if (closed || state.activeId !== active || state.platform !== platform) throw error
       const converted = await songs.getCounterparts(rows.map(row => ({
         sourceId: 'qq', id: row.id, publicId: row.publicId, title: row.title, durationMs: row.durationMs,
-        artists: row.artists.map(artist => artist.name), album: row.album?.name, coverUrl: row.coverUrl,
+        artists: row.artists.map(artist => artist.name), album: row.album?.name, coverUrl: row.coverUrl || row.album?.coverUrl,
       })))
       const items = converted.flatMap((song, index) => {
         if (!song) return []
