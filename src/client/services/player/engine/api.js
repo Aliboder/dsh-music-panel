@@ -22,6 +22,8 @@ var PLAYER_REQUIRED_API = [
   'ensureAnalyser',
   'setGainMode',
   'getGainState',
+  'startRadio',
+  'appendTracks',
 ]
 /** The snapshot fields this bundle reads; an older engine's state has no such keys. */
 var PLAYER_REQUIRED_STATE = ['gainAppliedDb', 'gainEstimated', 'gainAvailable', 'gainTags', 'quality', 'qualityRequested', 'qualitySource', 'podcastMode']

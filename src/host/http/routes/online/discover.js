@@ -74,11 +74,14 @@ export async function handleDiscoverRoutes(ctx, req, res, route) {
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         // 电台卡（QQ 猜你喜欢）要带自己的 station/mode/scene；普通私人 FM 不带，仍是上游默认。
+        // 上游 Folia 的电台请求把场景放在 submode（QqFmRequest / NeteasePersonalFmOptions），
+        // 面板的目录与调用方习惯叫 scene：直接传 submode 保持兼容，scene 映射过去。
         const launch = {}
-        for (const key of ['station', 'mode', 'scene']) {
+        for (const key of ['station', 'mode', 'scene', 'submode']) {
           const value = (params.get(key) || '').trim().slice(0, 64)
           if (value !== '') launch[key] = value
         }
+        if (launch.scene !== undefined && launch.submode === undefined) launch.submode = launch.scene
         const songs = await omni.personalFm(provider, { cookie, session }, launch)
         return ok(res, 200, { ok: true, provider, songs })
       } catch (error) {

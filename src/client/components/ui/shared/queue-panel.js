@@ -92,6 +92,7 @@ function QueueLyricToggle() {
 
 function QueuePanel(props) {
   var snap = usePlayerSnapshot()
+  var radioState = useStore(p3RadioStore)
   var dragFrom = useRef(null)
   var listRef = useRef(null)
   var currentRowRef = useRef(null)
@@ -274,6 +275,23 @@ function QueuePanel(props) {
       h(IconButton, { icon: 'target', size: 15, title: t('page.locateCurrent'), onClick: function () { props.onLocate() } }),
       h(IconButton, { icon: 'x', size: 15, title: t('page.close'), onClick: props.onClose }),
     ),
+    radioState.active === true
+      ? h('div', { className: 'mpv3-queue-radio' },
+          h('span', { className: 'mpv3-queue-radio-dot', 'aria-hidden': 'true' }),
+          h('span', { className: 'mpv3-queue-radio-name' }, t('p3.radioTitle', { name: radioState.name || t('p3.personalFm') })),
+          h('span', { className: 'mpv3-queue-radio-count' }, t('p3.radioQueued', { n: radioState.queued })),
+          radioState.exhausted === true
+            ? h('span', { className: 'mpv3-queue-radio-end' }, t('p3.radioNoMore'))
+            : null,
+          h('span', { className: 'mpv3-grow' }),
+          h(Button, {
+            variant: 'ghost',
+            className: 'mpv3-queue-radio-more',
+            disabled: radioState.loading === true,
+            onClick: function () { void p3RadioMore() },
+          }, radioState.loading === true ? t('p3.radioLoading') : t('p3.radioMore')),
+        )
+      : null,
     clearArmed
       ? h('div', { className: 'mpv3-queue-confirm', role: 'alertdialog', 'aria-label': t('p3.clearQueue') },
           h('p', { className: 'mpv3-queue-confirm-text' }, t('p3.clearQueueConfirm')),

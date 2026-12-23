@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.1"
-    var CLIENT_BUILD = "906f34204bc8"
+    var CLIENT_BUILD = "90cbacfbb301"
 
     // ── src/client/app/runtime.js
     /**
@@ -2470,6 +2470,12 @@ window.__ModuleLoader__.load({
         'p3.podcastExit': '返回音乐',
         'p3.personalFm': '私人 FM',
       'p3.radio': '电台',
+        'p3.radioTitle': '电台：{name}',
+        'p3.radioQueued': '已备 {n} 首',
+        'p3.radioMore': '推荐更多歌曲',
+        'p3.radioLoading': '正在推荐…',
+        'p3.radioNoMore': '暂时没有更多新歌了',
+        'p3.radioNowPlaying': '正在播放',
         'p3.fmEmpty': '私人 FM 暂时没有歌曲',
         'p3.discoverEmpty': '暂无推荐',
         'p3.discoverEmptyHint': '当前平台没有可展示的每日推荐或推荐歌单。',
@@ -4687,6 +4693,12 @@ window.__ModuleLoader__.load({
         'p3.podcastExit': 'Back to music',
         'p3.personalFm': 'Personal FM',
       'p3.radio': 'Radio',
+        'p3.radioTitle': 'Radio: {name}',
+        'p3.radioQueued': '{n} queued',
+        'p3.radioMore': 'Recommend more',
+        'p3.radioLoading': 'Recommending…',
+        'p3.radioNoMore': 'No new songs right now',
+        'p3.radioNowPlaying': 'Playing',
         'p3.fmEmpty': 'Personal FM has no tracks right now',
         'p3.discoverEmpty': 'Nothing to discover yet',
         'p3.discoverEmptyHint': 'This platform has no daily picks or recommended playlists to show.',
@@ -29850,6 +29862,8 @@ window.__ModuleLoader__.load({
       'ensureAnalyser',
       'setGainMode',
       'getGainState',
+      'startRadio',
+      'appendTracks',
     ]
     /** The snapshot fields this bundle reads; an older engine's state has no such keys. */
     var PLAYER_REQUIRED_STATE = ['gainAppliedDb', 'gainEstimated', 'gainAvailable', 'gainTags', 'quality', 'qualityRequested', 'qualitySource', 'podcastMode']
@@ -31768,6 +31782,86 @@ window.__ModuleLoader__.load({
         }
       }
 
+      /**
+       * 电台会话（在线 FM / 猜你喜欢）：上游一批一批给歌，播到队尾要再取下一批。
+       * 会话期间临时按顺序播，不写 prefs；退出（换普通歌单、清空队列、主动切模式）时还原进入前的模式。
+       */
+      var radioSession = null
+      var radioPending = false
+      var radioWaitToken = 0
+      var radioStarting = false
+
+      /** 让排队中的电台续批作废（用户已经切歌/切队列时）。 */
+      function cancelRadioWait() {
+        radioPending = false
+        radioWaitToken += 1
+      }
+
+      /** 退出电台会话并还原用户原先的播放模式；返回是否真的退出了。 */
+      function leaveRadio(reason) {
+        if (radioSession === null) return false
+        var session = radioSession
+        radioSession = null
+        radioPending = false
+        radioWaitToken += 1
+        var current = currentItem()
+        if (session.playMode === 'random') {
+          var base = state.queue.slice()
+          var table = shuffledTable(base, current)
+          state = playbackState.merge({
+            playMode: 'random',
+            loop: LOOP_OF_MODE.random,
+            baseQueue: base,
+            queue: table,
+            index: current === null ? state.index : queueIndexOf(table, current),
+          })
+        } else {
+          state = playbackState.merge({ playMode: session.playMode, loop: LOOP_OF_MODE[session.playMode] || session.loop })
+        }
+        if (!radioStarting) emit()
+        if (typeof session.onExit === 'function') {
+          try { session.onExit(reason || 'exit') } catch (error) {
+            // 会话清理失败不能影响播放器本身的退出流程。
+          }
+        }
+        return true
+      }
+
+      /**
+       * 到队尾时向电台会话要下一批：onContinue 同步返回 true 或 Promise<boolean>。
+       * 有结果时自动加载新追加的那首；没有电台会话时返回 false，让调用方按原逻辑停下。
+       */
+      function radioTryContinue() {
+        if (radioSession === null || typeof radioSession.onContinue !== 'function') return false
+        if (radioPending) return true
+        if (state.index < state.queue.length - 1) return false
+        radioPending = true
+        var token = radioWaitToken
+        var result
+        try {
+          result = radioSession.onContinue()
+        } catch (error) {
+          result = false
+        }
+        if (result !== null && typeof result === 'object' && typeof result.then === 'function') {
+          result.then(function (appended) {
+            if (token !== radioWaitToken || radioSession === null) return
+            radioPending = false
+            if (appended === true && state.index < state.queue.length - 1) load(state.index + 1, true)
+          }, function () {
+            if (token !== radioWaitToken || radioSession === null) return
+            radioPending = false
+          })
+          return true
+        }
+        radioPending = false
+        if (result === true && state.index < state.queue.length - 1) {
+          load(state.index + 1, true)
+          return true
+        }
+        return false
+      }
+
       /** 排队跳下一首：提示停留 SKIP_DELAY_MS 后执行，期间换了歌或用户动手就作废。 */
       function scheduleFailureSkip(next) {
         cancelFailureSkip()
@@ -32130,6 +32224,7 @@ window.__ModuleLoader__.load({
           return
         }
         if (state.loop === 'none' && state.index >= state.queue.length - 1) {
+          if (radioTryContinue()) return
           stopElement()
           return
         }
@@ -32213,6 +32308,7 @@ window.__ModuleLoader__.load({
           var skipTo = onlineDecision.action === 'skip' ? nextQueueIndex(state.queue.length, state.index, state.loop) : -1
           if (skipTo < 0) {
             errorStreak = 0
+            if (onlineDecision.action === 'skip' && radioTryContinue()) return
             stopElement()
             return
           }
@@ -33290,8 +33386,9 @@ window.__ModuleLoader__.load({
       function load(at, autoplay) {
         var item = state.queue[at]
         if (!item) return
-        // 新的加载（无论手动还是失败后排队的那次）让旧的「失败后跳曲」作废。
+        // 新的加载（无论手动还是失败后排队的那次）让旧的「失败后跳曲」与排队中的电台续批作废。
         cancelFailureSkip()
+        cancelRadioWait()
         // 用户「点了这首歌」：出事时这一条比任何堆栈都先说明问题在哪儿。
         if (typeof mpAction === 'function') {
           mpAction('load', {
@@ -34228,8 +34325,48 @@ window.__ModuleLoader__.load({
           state = playbackState.merge({ baseQueue: base, queue: queue, index: -1 })
           emit()
         },
+        /**
+         * 进入电台会话：先存下用户原先的播放模式（不写 prefs），会话期间临时顺序播，
+         * 到队尾由 onContinue 续下一批；退出时 onExit 通知上层清掉电台状态。
+         */
+        startRadio: function (list, at, onContinue, onExit) {
+          if (!Array.isArray(list) || list.length === 0) return false
+          radioStarting = true
+          if (radioSession !== null) leaveRadio('replaced')
+          radioSession = {
+            playMode: state.playMode,
+            loop: state.loop,
+            onContinue: typeof onContinue === 'function' ? onContinue : null,
+            onExit: typeof onExit === 'function' ? onExit : null,
+          }
+          radioPending = false
+          radioWaitToken += 1
+          state = playbackState.merge({ playMode: 'sequence', loop: 'none' })
+          try {
+            api.playList(list, at)
+          } finally {
+            radioStarting = false
+          }
+          return true
+        },
+        /** 电台续到的一批直接接在队尾（不打断正在播的这首）。 */
+        appendTracks: function (list) {
+          if (!Array.isArray(list) || list.length === 0) return 0
+          state = playbackState.merge({
+            queue: state.queue.concat(list),
+            baseQueue: state.baseQueue.concat(list),
+          })
+          emit()
+          sessionApi.savePlaybackState()
+          return list.length
+        },
+        /** 主动退出电台会话（外部没有别的出口时用；内部换队列/切模式也会自动退出）。 */
+        exitRadio: function () {
+          return leaveRadio('api')
+        },
         playList: function (list, at) {
           if (!list || list.length === 0) return
+          if (!radioStarting && radioSession !== null) leaveRadio('replaced')
           // A normal song selection ends podcast mode; the saved music queue is no longer
           // the thing to restore, because the listener has chosen a new song queue.
           if (state.podcastMode === true) {
@@ -34317,6 +34454,7 @@ window.__ModuleLoader__.load({
             return
           }
           if (!sameQueue(list, state.queue)) {
+            if (radioSession !== null) leaveRadio('replaced')
             var base = list.slice()
             if (state.playMode === 'random') {
               var table = shuffledTable(base, base[at] || null)
@@ -34331,6 +34469,7 @@ window.__ModuleLoader__.load({
           load(at, true)
         },
         clearQueue: function () {
+          if (radioSession !== null) leaveRadio('cleared')
           if (mpHifiActive()) mpHifiStop()
           if (audio !== null) audio.pause()
           state = playbackState.merge({
@@ -34474,7 +34613,10 @@ window.__ModuleLoader__.load({
           if (typeof mpAction === 'function') mpAction('next')
           if (state.queue.length === 0) return
           var next = nextQueueIndex(state.queue.length, state.index, state.loop)
-          if (next < 0) return
+          if (next < 0) {
+            if (radioTryContinue()) return
+            return
+          }
           load(next, true)
         },
         prev: function () {
@@ -34648,6 +34790,8 @@ window.__ModuleLoader__.load({
          */
         setPlayMode: function (value) {
           var next = value === 'one' ? 'one' : value === 'random' ? 'random' : 'sequence'
+          // 用户主动切模式即退出电台会话（会先还原进入前的模式，再按新值切）。
+          if (radioSession !== null) leaveRadio('mode')
           if (next === state.playMode) return state.playMode
           if (next === 'one') abortCrossfade()
           if (next === 'random') {
@@ -34675,6 +34819,7 @@ window.__ModuleLoader__.load({
           return next
         },
         clear: function () {
+          if (radioSession !== null) leaveRadio('cleared')
           loadToken += 1
           cancelPendingFetch()
           abortCrossfade()
@@ -40874,6 +41019,9 @@ window.__ModuleLoader__.load({
 
     /* 队列脚部的「词」开关：与同一行的喇叭同盒（24 / R8），文字居中。 */
     P3_CSS += `.mpv3-queue-lyric{width:24px;height:24px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#cfd3d6);font-family:var(--dsw-font-family,inherit);font-size:12px;line-height:1;cursor:pointer}.mpv3-queue-lyric:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f9fafb)}.mpv3-queue-lyric.is-on{color:var(--dsw-alias-state-business-primary,#7aaaff);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 14%,transparent)}.mpv3-queue-lyric:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#7aaaff));outline-offset:2px}`;
+
+    /* 电台：推荐页卡片的「正在播放」徽标、顶部电台条与队列面板电台条。 */
+    P3_CSS += `.mp-radio-badge.is-playing{left:auto;right:8px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 82%,#000)}.mp-radio-now{display:flex;align-items:center;gap:12px;min-width:0;margin:0 0 14px;padding:8px 10px 8px 12px;border:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:12px;background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04))}.mp-radio-now-main{display:flex;flex:1;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.mp-radio-now-dot,.mpv3-queue-radio-dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--dsw-alias-state-business-primary,#7aaaff);box-shadow:0 0 0 3px color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 22%,transparent)}.mp-radio-now-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;color:var(--dsw-alias-label-primary,#f4f4f5)}.mp-radio-now-count,.mp-radio-now-end{flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary,#adb2b8)}.mp-radio-now-end{color:var(--dsw-alias-label-secondary,#c8c9cc)}.mp-radio-now-more{flex:none}.mpv3-queue-radio{display:flex;align-items:center;gap:6px;min-width:0;flex:none;padding:7px 10px 7px 12px;border-bottom:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.06));background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 8%,transparent);font-size:11px}.mpv3-queue-radio-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600;color:var(--dsw-alias-label-primary,#f4f4f5)}.mpv3-queue-radio-count,.mpv3-queue-radio-end{flex:none;color:var(--dsw-alias-label-tertiary,#adb2b8)}.mpv3-queue-radio-more{flex:none}`;
 
     // ── src/client/components/ui/gallery/sections.js
     /**
@@ -52313,9 +52461,11 @@ window.__ModuleLoader__.load({
       if (!item) return ''
       return onlineCoverSrc({
         coverUrl: item.coverUrl || item.cover || '',
-        id: item.id || item.albumId || item.artistId || '',
+        // coverId/coverKind：封面实际属于哪个资源。推荐页的 FM、每日推荐卡片 id 固定，内容却会变，
+        // 得由调用方给出真实资源身份，否则 Host 按固定 id 落盘后永远返回第一张图。
+        id: item.coverId || item.id || item.albumId || item.artistId || '',
         coverArtId: item.coverArtId || '',
-      }, source, kind)
+      }, source, item.coverKind || kind)
     }
 
     function p3OnlineTrackList(raw) {
@@ -52694,6 +52844,200 @@ window.__ModuleLoader__.load({
           if (selected.length > 0) p3PlayList(selected, 0)
         },
       })
+    }
+
+    // ── src/client/panel-v3/model/radio-session.js
+    /**
+     * 在线电台会话（私人 FM / 猜你喜欢）：跨批续歌与界面状态。
+     *
+     * 上游的电台一次只给一批（约 5 首），播到队尾要再向宿主取下一批。
+     * 这里记下会话、已见过的歌曲 id 与已备歌曲数，并挂到播放器的电台钩子上：
+     * 到队尾续一批按歌曲 id 去重后接到队列后面；连续两批没有新歌或请求失败就判定耗尽。
+     * 会话只是内存态：切去播普通歌单、清空队列、主动切播放模式时由播放器退出并还原模式。
+     */
+
+    var P3_RADIO_EMPTY_LIMIT = 2
+
+    var p3RadioStore = createStore({
+      active: false,
+      key: '',
+      source: '',
+      name: '',
+      queued: 0,
+      loading: false,
+      exhausted: false,
+    })
+
+    /** 当前电台会话（同一时间只有一个）；null 表示没有在播电台。 */
+    var p3RadioSession = null
+
+    function p3RadioTrackKey(track) {
+      if (!track) return ''
+      if (typeof track.path === 'string' && track.path !== '') return track.path
+      if (track.onlineId === undefined || track.onlineId === null || track.onlineId === '') return ''
+      return 'online:' + String(track.onlineProvider || '') + ':' + String(track.onlineId)
+    }
+
+    function p3RadioPublish() {
+      var session = p3RadioSession
+      if (session === null) {
+        p3RadioStore.set({ active: false, key: '', source: '', name: '', queued: 0, loading: false, exhausted: false })
+        return
+      }
+      p3RadioStore.set({
+        active: true,
+        key: session.key,
+        source: session.source,
+        name: session.name,
+        queued: session.queued,
+        loading: session.request !== null,
+        exhausted: session.exhausted === true,
+      })
+    }
+
+    function p3RadioSessionQuery(session) {
+      var launch = session.launch && typeof session.launch === 'object' ? session.launch : {}
+      var query = ''
+      if (launch.mode) query += '&mode=' + encodeURIComponent(String(launch.mode))
+      if (launch.scene) query += '&scene=' + encodeURIComponent(String(launch.scene))
+      if (launch.submode) query += '&submode=' + encodeURIComponent(String(launch.submode))
+      if (launch.station) query += '&station=' + encodeURIComponent(String(launch.station))
+      return query
+    }
+
+    function p3RadioFetchBatch(session) {
+      return getJson(API + 'online/personal-fm?provider=' + encodeURIComponent(session.source) + p3RadioSessionQuery(session))
+        .then(function (body) {
+          return p3OnlineTrackList(Array.isArray(body && body.songs) ? body.songs : [])
+        })
+    }
+
+    /** 会话退出时（播放器内部换队列/清空/切模式/换电台）清掉本层的会话与界面状态。 */
+    function p3RadioHandleExit(session, reason) {
+      if (session === null || p3RadioSession !== session) return
+      p3RadioSession = null
+      p3RadioPublish()
+    }
+
+    /**
+     * 取一批（必要时连续取，直到有过新歌或连续 P3_RADIO_EMPTY_LIMIT 批全听过）。
+     * 手动入口会先把 exhausted 归零再试；自动续播（manual=false）在耗尽后直接返回 false。
+     */
+    function p3RadioRequestMore(session, manual) {
+      if (session === null || p3RadioSession !== session) return Promise.resolve(false)
+      if (session.request !== null) return session.request
+      if (session.exhausted === true && manual !== true) return Promise.resolve(false)
+      if (manual === true) {
+        session.exhausted = false
+        session.emptyStreak = 0
+      }
+
+      function pullOnce() {
+        return p3RadioFetchBatch(session).then(function (tracks) {
+          if (session !== p3RadioSession) return false
+          var fresh = []
+          tracks.forEach(function (track) {
+            var key = p3RadioTrackKey(track)
+            if (key === '' || session.seen[key] === true) return
+            session.seen[key] = true
+            fresh.push(track)
+          })
+          if (fresh.length > 0) {
+            session.emptyStreak = 0
+            session.queued += fresh.length
+            if (typeof player.appendTracks === 'function') player.appendTracks(fresh)
+            return true
+          }
+          session.emptyStreak += 1
+          if (session.emptyStreak < P3_RADIO_EMPTY_LIMIT) return null
+          session.exhausted = true
+          return false
+        })
+      }
+      function attempt() {
+        return pullOnce().then(function (result) {
+          return result === null ? attempt() : result
+        })
+      }
+
+      var request = attempt().then(
+        function (appended) { return { appended: appended === true } },
+        function (error) { return { appended: false, error: error } },
+      ).then(function (outcome) {
+        if (outcome.appended !== true) session.exhausted = true
+        if (session.request === request) {
+          session.request = null
+          if (session === p3RadioSession) p3RadioPublish()
+        }
+        if (session !== p3RadioSession) return false
+        if (outcome.appended !== true) {
+          if (manual === true) {
+            if (outcome.error !== undefined) showToast(errorText(outcome.error))
+            else showToast(t('p3.radioNoMore'))
+          } else if (outcome.error !== undefined) {
+            showToast(errorText(outcome.error))
+          }
+        }
+        return outcome.appended === true
+      })
+      session.request = request
+      p3RadioPublish()
+      return request
+    }
+
+    /** 播放器到队尾/点了下一首时调用；返回 Promise<boolean>：是否已追加新歌。 */
+    function p3RadioContinue(session) {
+      if (session === null || p3RadioSession !== session) return Promise.resolve(false)
+      return p3RadioRequestMore(session, false)
+    }
+
+    /** 界面「推荐更多歌曲」：手动再要一批（已耗尽时允许重试）。 */
+    function p3RadioMore() {
+      var session = p3RadioSession
+      if (session === null) return Promise.resolve(false)
+      return p3RadioRequestMore(session, true)
+    }
+
+    /**
+     * 用首批歌曲开始一个电台会话（私人 FM / 猜你喜欢卡）。会把首批替换进播放队列并立即开播。
+     * options: { key, source, name, launch, tracks }
+     */
+    function p3RadioStartSession(options) {
+      var opts = options && typeof options === 'object' ? options : {}
+      var tracks = Array.isArray(opts.tracks) ? opts.tracks : []
+      if (tracks.length === 0) return false
+      var context = typeof p3ActivePlaylistContext === 'function' ? p3ActivePlaylistContext() : null
+      var queue = context === null
+        ? tracks
+        : tracks.map(function (item) {
+            return item && typeof item === 'object' ? Object.assign({}, item, { sourcePlaylist: context }) : item
+          })
+      var seen = {}
+      queue.forEach(function (track) {
+        var key = p3RadioTrackKey(track)
+        if (key !== '') seen[key] = true
+      })
+      var session = {
+        key: String(opts.key || ''),
+        source: String(opts.source || ''),
+        name: String(opts.name || ''),
+        launch: opts.launch && typeof opts.launch === 'object' ? Object.assign({}, opts.launch) : {},
+        seen: seen,
+        queued: queue.length,
+        emptyStreak: 0,
+        exhausted: false,
+        request: null,
+      }
+      p3RadioSession = session
+      p3RadioPublish()
+      player.startRadio(
+        queue,
+        0,
+        function () { return p3RadioContinue(session) },
+        function (reason) { p3RadioHandleExit(session, reason) },
+      )
+      if (queue[0] && queue[0].onlineProvider && typeof rememberOnline === 'function') rememberOnline(queue[0])
+      return true
     }
 
     // ── src/client/panel-v3/ui/menu.js
@@ -54532,23 +54876,58 @@ window.__ModuleLoader__.load({
     var P3_ONLINE_SONG_PAGE = 100
 
     /**
+     * 动态卡片封面按「远端地址内容」生成的稳定键：同一张远端图复用同一份缓存，
+     * 平台换了推荐图 → 地址变 → 键变 → 不会命中上一张旧图。
+     */
+    function p3CoverUrlContentId(url) {
+      var text = String(url || '')
+      if (text === '') return ''
+      var hash = 2166136261
+      for (var i = 0; i < text.length; i += 1) {
+        hash ^= text.charCodeAt(i)
+        hash = Math.imul(hash, 16777619)
+      }
+      return 'u' + (hash >>> 0).toString(36)
+    }
+
+    /**
+     * 推荐页动态卡片的封面身份：优先专辑（和专辑页共用缓存），其次歌曲本身，都没有才退回卡片键。
+     */
+    function p3DiscoverCardCover(track, fallbackId) {
+      var albumId = String((track && track.albumDetail && track.albumDetail.id) || (track && track.albumId) || '')
+      if (albumId !== '') return { id: albumId, kind: 'album' }
+      var songId = String((track && (track.onlineId || track.id)) || '')
+      if (songId !== '') return { id: songId, kind: 'song' }
+      return { id: String(fallbackId || ''), kind: 'playlist' }
+    }
+
+    /**
      * 推荐页（在线音源的「推荐」）：对齐 Folia 的推荐（电台）页——
      * 私人 FM、每日推荐、推荐歌单/猜你喜欢都摆成卡片，点卡进各自的页或直接起播。
      */
     function p3RadioCardOfCollection(collection, source) {
       var type = collection && collection.type === 'album' ? 'album' : collection && collection.type === 'radio' ? 'radio' : 'playlist'
+      var key = 'collection:' + String((collection && collection.source) || source) + ':' + String((collection && collection.id) || '')
+      var cover = String((collection && collection.cover) || '')
+      // 电台卡（猜你喜欢）的封面是动态推荐的首图：按 URL 内容身份缓存，换推荐即换图；
+      // 普通歌单/专辑卡按自身资源键缓存，维持与原先一致的键。
+      var radio = Boolean(collection && collection.personalFm)
       return {
-        key: 'collection:' + String((collection && collection.source) || source) + ':' + String((collection && collection.id) || ''),
-        kind: collection && collection.personalFm ? 'radio' : type,
+        key: key,
+        kind: radio ? 'radio' : type,
         name: String((collection && collection.name) || ''),
         sub: String((collection && (collection.description || collection.creator)) || (Number(collection && collection.trackCount) > 0 ? collection.trackCount + ' ' + t('p3.unitSong') : '')),
-        cover: String((collection && collection.cover) || ''),
+        cover: cover,
+        coverId: radio ? p3CoverUrlContentId(cover) : key,
+        coverKind: radio ? 'radio' : 'playlist',
         collection: collection,
       }
     }
 
     function P3DiscoverPage(props) {
       var source = props.route.source
+      var radioState = useStore(p3RadioStore)
+      var playerSnap = usePlayerSnapshot()
       // 上次抓到的推荐 feed：切窗口回来重新挂载时直接显示，不再自动重拉（刷新由用户点）。
       var cachedFeed = p3PageCacheGet('discover', source)
       var statePair = useState(cachedFeed
@@ -54614,13 +54993,14 @@ window.__ModuleLoader__.load({
         return function () { cancelled = true }
       }, [source, reload, refreshVersion])
 
-      function startFm(launch) {
+      function startFm(launch, meta) {
         if (fmBusy) return
         setFmBusy(true)
         var query = ''
         if (launch && typeof launch === 'object') {
           if (launch.mode) query += '&mode=' + encodeURIComponent(String(launch.mode))
           if (launch.scene) query += '&scene=' + encodeURIComponent(String(launch.scene))
+          if (launch.submode) query += '&submode=' + encodeURIComponent(String(launch.submode))
           if (launch.station) query += '&station=' + encodeURIComponent(String(launch.station))
         }
         getJson(API + 'online/personal-fm?provider=' + encodeURIComponent(source) + query)
@@ -54630,7 +55010,14 @@ window.__ModuleLoader__.load({
               showToast(t('p3.fmEmpty'))
               return
             }
-            p3PlayAll(tracks)
+            var info = meta && typeof meta === 'object' ? meta : {}
+            p3RadioStartSession({
+              key: String(info.key || 'fm'),
+              name: String(info.name || t('p3.personalFm')),
+              source: source,
+              launch: launch && typeof launch === 'object' ? launch : {},
+              tracks: tracks,
+            })
           })
           .catch(function (error) { showToast(errorText(error)) })
           .finally(function () { setFmBusy(false) })
@@ -54704,7 +55091,8 @@ window.__ModuleLoader__.load({
       function openCollection(collection) {
         if (!collection) return
         if (collection.personalFm) {
-          startFm(collection.personalFm)
+          var radioCard = p3RadioCardOfCollection(collection, source)
+          startFm(collection.personalFm, { key: radioCard.key, name: radioCard.name })
           return
         }
         if (collection.type === 'album') {
@@ -54723,41 +55111,56 @@ window.__ModuleLoader__.load({
       if (state.phase === 'ready') {
         // 私人 FM 卡：Folia 的 radio feed 里 FM 只取封面；没有 FM 歌时也保留入口（点开才知道空）。
         if (p3SourceCaps(source).recommendations === true) {
+          var fmCover = p3DiscoverCardCover(state.personalFm[0], 'fm')
           cards.push({
             key: 'fm',
             kind: 'fm',
             name: t('p3.personalFm'),
             sub: t('p3.fmCardHint'),
             cover: String((state.personalFm[0] && state.personalFm[0].coverUrl) || ''),
+            coverId: fmCover.id,
+            coverKind: fmCover.kind,
           })
         }
         if (state.songs.length > 0) {
+          var dailyCover = p3DiscoverCardCover(state.songs[0], 'daily')
           cards.push({
             key: 'daily',
             kind: 'daily',
             name: t('p3.dailyRecommendations'),
             sub: state.songs.length + ' ' + t('p3.unitSong'),
             cover: String((state.songs[0] && state.songs[0].coverUrl) || ''),
+            coverId: dailyCover.id,
+            coverKind: dailyCover.kind,
           })
         }
         state.playlists.forEach(function (collection) { cards.push(p3RadioCardOfCollection(collection, source)) })
       }
+      var currentTrack = playerSnap.queue && playerSnap.index >= 0 ? playerSnap.queue[playerSnap.index] || null : null
       var grid = h('div', { className: 'mp-radio-grid' }, cards.map(function (card) {
+        var radioPlaying = radioState.active === true && radioState.source === source && radioState.key === card.key
+        var coverItem = { coverUrl: card.cover, coverId: card.coverId, coverKind: card.coverKind }
+        // 电台正在播时卡片封面直接跟当前播放曲目走（可能是后续批次里的歌）。
+        if (radioPlaying && currentTrack !== null && String(currentTrack.coverUrl || '') !== '') {
+          var liveCover = p3DiscoverCardCover(currentTrack, card.key)
+          coverItem = { coverUrl: String(currentTrack.coverUrl || ''), coverId: liveCover.id, coverKind: liveCover.kind }
+        }
         return h('button', {
           key: card.key,
           type: 'button',
           className: 'mp-radio-card',
           onClick: function () {
-            if (card.kind === 'fm') { startFm(); return }
+            if (card.kind === 'fm') { startFm(null, { key: card.key, name: card.name }); return }
             if (card.kind === 'daily') { openDaily(); return }
             openCollection(card.collection)
           },
           title: card.name,
         },
           h('div', { className: 'mp-radio-cover' },
-            card.cover ? h('img', { src: p3OnlineCover({ coverUrl: card.cover, id: card.key }, source, 'playlist'), alt: '', loading: 'lazy', decoding: 'async' }) : null,
+            coverItem.coverUrl ? h('img', { src: p3OnlineCover(coverItem, source, 'playlist'), alt: '', loading: 'lazy', decoding: 'async' }) : null,
             card.kind === 'fm' ? h('span', { className: 'mp-radio-badge' }, 'FM') : null,
             card.kind === 'daily' ? h('span', { className: 'mp-radio-badge' }, t('p3.dailyBadge')) : null,
+            radioPlaying ? h('span', { className: 'mp-radio-badge is-playing' }, t('p3.radioNowPlaying')) : null,
           ),
           h('div', { className: 'mp-radio-title' }, card.name),
           card.sub ? h('div', { className: 'mp-radio-sub' }, card.sub) : null,
@@ -54781,9 +55184,26 @@ window.__ModuleLoader__.load({
           h(P3Empty, { icon: 'music', title: t('p3.discoverEmpty'), hint: t('p3.discoverEmptyHint') }),
         )
       }
+      var radioStrip = radioState.active === true && radioState.source === source
+        ? h('div', { className: 'mp-radio-now' },
+            h('div', { className: 'mp-radio-now-main' },
+              h('span', { className: 'mp-radio-now-dot', 'aria-hidden': 'true' }),
+              h('span', { className: 'mp-radio-now-title' }, t('p3.radioTitle', { name: radioState.name || t('p3.personalFm') })),
+              h('span', { className: 'mp-radio-now-count' }, t('p3.radioQueued', { n: radioState.queued })),
+              radioState.exhausted === true ? h('span', { className: 'mp-radio-now-end' }, t('p3.radioNoMore')) : null,
+            ),
+            h(Button, {
+              variant: 'ghost',
+              className: 'mp-radio-now-more',
+              disabled: radioState.loading === true,
+              onClick: function () { void p3RadioMore() },
+            }, radioState.loading === true ? t('p3.radioLoading') : t('p3.radioMore')),
+          )
+        : null
       return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner' },
         head,
         state.partial ? h('div', { className: 'mp-set-desc' }, t('p3.partialHint')) : null,
+        radioStrip,
         grid,
       ))
     }
@@ -57494,6 +57914,7 @@ window.__ModuleLoader__.load({
 
     function QueuePanel(props) {
       var snap = usePlayerSnapshot()
+      var radioState = useStore(p3RadioStore)
       var dragFrom = useRef(null)
       var listRef = useRef(null)
       var currentRowRef = useRef(null)
@@ -57676,6 +58097,23 @@ window.__ModuleLoader__.load({
           h(IconButton, { icon: 'target', size: 15, title: t('page.locateCurrent'), onClick: function () { props.onLocate() } }),
           h(IconButton, { icon: 'x', size: 15, title: t('page.close'), onClick: props.onClose }),
         ),
+        radioState.active === true
+          ? h('div', { className: 'mpv3-queue-radio' },
+              h('span', { className: 'mpv3-queue-radio-dot', 'aria-hidden': 'true' }),
+              h('span', { className: 'mpv3-queue-radio-name' }, t('p3.radioTitle', { name: radioState.name || t('p3.personalFm') })),
+              h('span', { className: 'mpv3-queue-radio-count' }, t('p3.radioQueued', { n: radioState.queued })),
+              radioState.exhausted === true
+                ? h('span', { className: 'mpv3-queue-radio-end' }, t('p3.radioNoMore'))
+                : null,
+              h('span', { className: 'mpv3-grow' }),
+              h(Button, {
+                variant: 'ghost',
+                className: 'mpv3-queue-radio-more',
+                disabled: radioState.loading === true,
+                onClick: function () { void p3RadioMore() },
+              }, radioState.loading === true ? t('p3.radioLoading') : t('p3.radioMore')),
+            )
+          : null,
         clearArmed
           ? h('div', { className: 'mpv3-queue-confirm', role: 'alertdialog', 'aria-label': t('p3.clearQueue') },
               h('p', { className: 'mpv3-queue-confirm-text' }, t('p3.clearQueueConfirm')),
