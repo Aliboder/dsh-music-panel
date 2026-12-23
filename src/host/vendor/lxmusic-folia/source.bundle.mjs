@@ -1998,6 +1998,74 @@ var createLxSource = (env) => {
   };
 };
 
+// folia/sources/lxmusic/mod.json
+var mod_default = {
+  folium: 2,
+  id: "lxmusic",
+  name: "\u6D1B\u96EA\u97F3\u6E90",
+  version: "1.0.0",
+  author: "Folia",
+  description: "\u8FD0\u884C\u7528\u6237\u81EA\u5DF1\u5BFC\u5165\u7684\u6D1B\u96EA\uFF08LX Music\uFF09\u300C\u81EA\u5B9A\u4E49\u6E90\u300D\u811A\u672C\u7684\u97F3\u6E90\uFF08\u4EC5\u684C\u9762\u7AEF\uFF09\uFF1A\u641C\u7D22\u3001\u6B4C\u5355\u3001\u4E13\u8F91\u3001\u699C\u5355\u6765\u81EA\u9177\u6211\u3001\u9177\u72D7\u3001QQ \u97F3\u4E50\u3001\u7F51\u6613\u4E91\u7684\u516C\u5F00\u63A5\u53E3\uFF0C\u64AD\u653E\u5730\u5740\u7531\u5BFC\u5165\u7684\u811A\u672C\u7ED9\u51FA\u3002\u4E0D\u5E26\u4EFB\u4F55\u811A\u672C\uFF1B\u811A\u672C\u8DD1\u5728\u6CA1\u6709 Node\u3001\u8FDE\u4E0D\u4E0A\u672C\u673A\u4E0E\u5185\u7F51\u7684\u6C99\u7BB1\u7A97\u53E3\u91CC\u3002",
+  client: "client.mjs",
+  main: "index.cjs",
+  locales: "locales",
+  sources: [
+    {
+      id: "lxmusic",
+      name: {
+        "zh-CN": "\u6D1B\u96EA\u97F3\u6E90",
+        en: "LX Music Source",
+        in: "LX Music Source",
+        vi: "LX Music Source"
+      },
+      requires: ["search@1", "songs@1", "playback.audio@1", "lyrics@1", "catalog@1", "explore@1"],
+      offByDefault: true,
+      enableNotice: {
+        "zh-CN": "\u8981\u81EA\u5DF1\u5BFC\u5165\u6D1B\u96EA\u300C\u81EA\u5B9A\u4E49\u6E90\u300D\u811A\u672C\u624D\u80FD\u7528\u3002\u811A\u672C\u662F\u7B2C\u4E09\u65B9\u4EE3\u7801\uFF0CFolia \u4E0D\u63D0\u4F9B\u4E5F\u4E0D\u5BA1\u6838\uFF0C\u6765\u6E90\u7531\u4F60\u81EA\u5DF1\u8D1F\u8D23\u3002",
+        en: "Needs an LX Music \u201Ccustom source\u201D script that you import yourself. The script is third-party code that Folia neither provides nor reviews; where it comes from is your responsibility.",
+        in: "Memerlukan skrip \u201Csumber kustom\u201D LX Music yang Anda impor sendiri. Skrip adalah kode pihak ketiga yang tidak disediakan maupun ditinjau oleh Folia; asal-usulnya menjadi tanggung jawab Anda.",
+        vi: "C\u1EA7n m\u1ED9t t\u1EADp l\u1EC7nh \u201Cngu\u1ED3n t\xF9y ch\u1EC9nh\u201D c\u1EE7a LX Music do b\u1EA1n t\u1EF1 nh\u1EADp. T\u1EADp l\u1EC7nh l\xE0 m\xE3 c\u1EE7a b\xEAn th\u1EE9 ba, Folia kh\xF4ng cung c\u1EA5p c\u0169ng kh\xF4ng ki\u1EC3m duy\u1EC7t; b\u1EA1n t\u1EF1 ch\u1ECBu tr\xE1ch nhi\u1EC7m v\u1EC1 ngu\u1ED3n g\u1ED1c c\u1EE7a n\xF3."
+      }
+    }
+  ]
+};
+
+// src/folia-adapters/mods/folium/registries/sourceText.ts
+var isTextKey = (value) => typeof value === "object" && value !== null && typeof value.i18nKey === "string";
+var isLabel = (value) => typeof value === "object" && value !== null && !Array.isArray(value) && !isTextKey(value) && Object.values(value).some((entry) => typeof entry === "string");
+var isFoliumText = (value) => typeof value === "string" || isTextKey(value) || isLabel(value);
+
+// src/folia-adapters/mods/folium/registries/sources.ts
+var checkDefinition = (value) => {
+  if (typeof value !== "object" || value === null) throw new TypeError("sources.register requires a source definition");
+  const def = value;
+  if (typeof def.id !== "string" || !def.id) throw new TypeError("sources.register: id must be the id of a source in mod.json");
+  if (!isFoliumText(def.displayName)) throw new TypeError("sources.register: displayName must be a FoliumText");
+  if (def.shortName !== void 0 && !isFoliumText(def.shortName)) throw new TypeError("sources.register: shortName must be a FoliumText");
+  if (typeof def.capabilities !== "object" || def.capabilities === null) throw new TypeError("sources.register: capabilities must be an object");
+  return value;
+};
+function createSourceRegistration(manifest) {
+  if (manifest.folium !== 2 || manifest.sources.length !== 1 || !manifest.sources[0].id) {
+    throw new Error("Expected one Folium 2 source in " + manifest.id + "/mod.json");
+  }
+  const id = manifest.sources[0].id;
+  let definition;
+  return {
+    register(definitions) {
+      if (definition || definitions.length !== 1) throw new Error("Expected exactly one registration for " + id);
+      const def = checkDefinition(definitions[0]);
+      if (def.id !== id) throw new Error("Source id does not match " + manifest.id + "/mod.json");
+      if (!Object.keys(def.capabilities).length) throw new Error("No capabilities registered for " + id);
+      definition = def;
+    },
+    registered() {
+      if (!definition) throw new Error("No source registered for " + id);
+      return definition;
+    }
+  };
+}
+
 // folia/sources/lxmusic/client/lxTransport.ts
 var LxImportFailed = class extends Error {
   reason;
@@ -2387,13 +2455,22 @@ function createLxWindows() {
     }
   };
 }
+
+// src/folia-build/lxmusic-host-entry.ts
+function createLxSource2(env) {
+  const registration = createSourceRegistration(mod_default);
+  const definition = createLxSource(env);
+  registration.register([definition]);
+  return definition;
+}
 export {
   MAX_SCRIPT_BYTES,
   activate,
-  createLxSource,
+  createLxSource2 as createLxSource,
   createLxTransport,
   createLxWindows,
   createSourceError,
+  mod_default as manifest,
   searchQQSongs,
   withUpload
 };

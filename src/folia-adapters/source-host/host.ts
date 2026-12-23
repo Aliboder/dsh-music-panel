@@ -33,6 +33,7 @@ export interface SourceHostOptions {
 
 export interface SourceHost {
   modId: string
+  dispose(): Promise<void>
   api: Record<string, unknown>
   rpc: RpcRegistry
   seal: Seal

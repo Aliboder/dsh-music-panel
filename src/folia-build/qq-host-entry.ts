@@ -15,51 +15,11 @@ import zhCN from '../../folia/sources/qq/locales/zh-CN.json'
 import en from '../../folia/sources/qq/locales/en.json'
 import inLocale from '../../folia/sources/qq/locales/in.json'
 import vi from '../../folia/sources/qq/locales/vi.json'
-import { createSourceHost } from '../folia-adapters/source-host/host'
-import { isPureMusicLyricText } from '../../folia/src/utils/lyrics/pureMusic'
+import manifest from '../../folia/sources/qq/mod.json'
+import { defineSourceModule } from '../folia-adapters/source-host/module'
 
-export interface FoliaQqOptions {
-  dir: string
-  language?: string
-  fetchImpl?: typeof fetch
-}
-
-export interface FoliaSourceModule {
-  definition: Record<string, unknown> & { id: string, capabilities: Record<string, unknown> }
-  call<T>(name: string, ...args: unknown[]): Promise<T>
-  host: ReturnType<typeof createSourceHost>
-  dispose(): Promise<void>
-}
-
-export const createFoliaQq = (options: FoliaQqOptions): FoliaSourceModule => {
-  const host = createSourceHost({
-    modId: 'qq',
-    dir: options.dir,
-    language: options.language,
-    fetchImpl: options.fetchImpl,
-    locales: { 'zh-CN': zhCN, en, id: inLocale, in: inLocale, vi },
-  })
-  activateMain(host.api as never)
-  let definition: FoliaSourceModule['definition'] | null = null
-  const facade = host.clientFacade({
-    isPureMusicText: (text) => isPureMusicLyricText(text ?? null),
-    onRegister: (definitions) => {
-      const first = definitions[0] as FoliaSourceModule['definition'] | undefined
-      if (first) definition = first
-    },
-  })
-  const disposeClient = activateClient(facade as never)
-  if (!definition) throw new Error('the QQ source registered no definition')
-  return {
-    definition,
-    call: (name, ...args) => host.rpc.call(name, ...args),
-    host,
-    async dispose() {
-      try {
-        if (typeof disposeClient === 'function') disposeClient()
-      } finally {
-        await host.dispose()
-      }
-    },
-  }
-}
+export { manifest }
+export const createFoliaQq = defineSourceModule({
+  manifest, activateMain, activateClient,
+  locales: { 'zh-CN': zhCN, en, id: inLocale, in: inLocale, vi },
+})

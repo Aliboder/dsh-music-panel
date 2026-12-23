@@ -15,7 +15,10 @@ import { KUGOU_OPERATIONS } from '../../folia/sources/kugou/core/index'
 import { createClientFacade, createFoliaKugouHost, type FoliaKugouHost, type FoliaKugouHostOptions } from '../folia-adapters/kugou/host'
 import { isPureMusicLyricText } from '../../folia/src/utils/lyrics/pureMusic'
 
-export { KUGOU_OPERATIONS }
+import manifest from '../../folia/sources/kugou/mod.json'
+import { createSourceRegistration } from '../folia-adapters/mods/folium/registries/sources'
+
+export { KUGOU_OPERATIONS, manifest }
 export type { FoliaKugouHost, FoliaKugouHostOptions }
 
 /** 上游音源定义里本插件会用到的形状（其余成员按需读，不在这里穷举）。 */
@@ -40,17 +43,14 @@ export interface FoliaKugou {
 export const createFoliaKugou = (options: FoliaKugouHostOptions): FoliaKugou => {
   const host = createFoliaKugouHost(options)
   activateMain(host.api as never)
-  let definition: KugouSourceDefinition | null = null
+  const registration = createSourceRegistration(manifest)
   const facade = createClientFacade({
-    modId: 'kugou',
+    modId: manifest.id,
     host,
     isPureMusicText: text => isPureMusicLyricText(text ?? null),
-    onRegister: definitions => {
-      const first = definitions[0] as KugouSourceDefinition | undefined
-      if (first) definition = first
-    },
+    onRegister: registration.register,
   })
   activateClient(facade as never)
-  if (!definition) throw new Error('the KuGou source registered no definition')
+  const definition = registration.registered() as KugouSourceDefinition
   return { definition, call: (name, ...args) => host.rpc.call(name, ...args), host }
 }

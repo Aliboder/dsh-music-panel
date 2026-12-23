@@ -3418,25 +3418,96 @@ var isPureMusicLyricText = (text) => {
   return hasNotice;
 };
 
+// folia/sources/kugou/mod.json
+var mod_default = {
+  folium: 2,
+  id: "kugou",
+  name: "\u9177\u72D7\u97F3\u4E50",
+  version: "1.0.0",
+  author: "Folia",
+  description: "Folia \u5185\u7F6E\u7684\u9177\u72D7\u97F3\u4E50\u97F3\u6E90\uFF1A\u626B\u7801\u767B\u5F55\u3001\u641C\u7D22\u3001\u64AD\u653E\u3001\u9010\u5B57\u6B4C\u8BCD\u3001\u66F2\u5E93\u3001\u4E91\u76D8\u3001\u542C\u6B4C\u6392\u884C\u3001\u63A8\u8350\u4E0E\u5386\u53F2\u65E5\u63A8\u3001\u6B4C\u5355\u6539\u52A8\u3002\u684C\u9762\u7AEF\u7ECF KuGouMusicApi \u5728\u4E3B\u8FDB\u7A0B\u91CC\u8BF7\u6C42\uFF0C\u7F51\u9875\u7248\u53D1\u5230\u914D\u7F6E\u7684 KuGouMusicApi \u670D\u52A1\u3002",
+  client: "client.mjs",
+  main: "index.cjs",
+  locales: "locales",
+  sources: [
+    {
+      id: "kugou",
+      name: {
+        "zh-CN": "\u9177\u72D7\u97F3\u4E50",
+        en: "KuGou Music",
+        in: "KuGou Music",
+        vi: "KuGou Music"
+      },
+      requires: [
+        "search@1",
+        "songs@1",
+        "playback.audio@1",
+        "lyrics@1",
+        "auth@1",
+        "library@1",
+        "catalog@1",
+        "recommendations@1",
+        "mutations@1",
+        "covers@1"
+      ],
+      certificateExceptions: ["fs.youthandroid2.kugou.com"]
+    }
+  ]
+};
+
+// src/folia-adapters/mods/folium/registries/sourceText.ts
+var isTextKey2 = (value) => typeof value === "object" && value !== null && typeof value.i18nKey === "string";
+var isLabel = (value) => typeof value === "object" && value !== null && !Array.isArray(value) && !isTextKey2(value) && Object.values(value).some((entry) => typeof entry === "string");
+var isFoliumText = (value) => typeof value === "string" || isTextKey2(value) || isLabel(value);
+
+// src/folia-adapters/mods/folium/registries/sources.ts
+var checkDefinition = (value) => {
+  if (typeof value !== "object" || value === null) throw new TypeError("sources.register requires a source definition");
+  const def = value;
+  if (typeof def.id !== "string" || !def.id) throw new TypeError("sources.register: id must be the id of a source in mod.json");
+  if (!isFoliumText(def.displayName)) throw new TypeError("sources.register: displayName must be a FoliumText");
+  if (def.shortName !== void 0 && !isFoliumText(def.shortName)) throw new TypeError("sources.register: shortName must be a FoliumText");
+  if (typeof def.capabilities !== "object" || def.capabilities === null) throw new TypeError("sources.register: capabilities must be an object");
+  return value;
+};
+function createSourceRegistration(manifest) {
+  if (manifest.folium !== 2 || manifest.sources.length !== 1 || !manifest.sources[0].id) {
+    throw new Error("Expected one Folium 2 source in " + manifest.id + "/mod.json");
+  }
+  const id = manifest.sources[0].id;
+  let definition;
+  return {
+    register(definitions) {
+      if (definition || definitions.length !== 1) throw new Error("Expected exactly one registration for " + id);
+      const def = checkDefinition(definitions[0]);
+      if (def.id !== id) throw new Error("Source id does not match " + manifest.id + "/mod.json");
+      if (!Object.keys(def.capabilities).length) throw new Error("No capabilities registered for " + id);
+      definition = def;
+    },
+    registered() {
+      if (!definition) throw new Error("No source registered for " + id);
+      return definition;
+    }
+  };
+}
+
 // src/folia-build/kugou-host-entry.ts
 var createFoliaKugou = (options) => {
   const host = createFoliaKugouHost(options);
   activate(host.api);
-  let definition = null;
+  const registration = createSourceRegistration(mod_default);
   const facade = createClientFacade({
-    modId: "kugou",
+    modId: mod_default.id,
     host,
     isPureMusicText: (text) => isPureMusicLyricText(text ?? null),
-    onRegister: (definitions) => {
-      const first = definitions[0];
-      if (first) definition = first;
-    }
+    onRegister: registration.register
   });
   activate2(facade);
-  if (!definition) throw new Error("the KuGou source registered no definition");
+  const definition = registration.registered();
   return { definition, call: (name, ...args) => host.rpc.call(name, ...args), host };
 };
 export {
   KUGOU_OPERATIONS,
-  createFoliaKugou
+  createFoliaKugou,
+  mod_default as manifest
 };

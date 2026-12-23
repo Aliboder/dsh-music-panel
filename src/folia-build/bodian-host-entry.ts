@@ -14,39 +14,11 @@ import zhCN from '../../folia/sources/bodian/locales/zh-CN.json'
 import en from '../../folia/sources/bodian/locales/en.json'
 import inLocale from '../../folia/sources/bodian/locales/in.json'
 import vi from '../../folia/sources/bodian/locales/vi.json'
-import { createSourceHost } from '../folia-adapters/source-host/host'
-import { isPureMusicLyricText } from '../../folia/src/utils/lyrics/pureMusic'
+import manifest from '../../folia/sources/bodian/mod.json'
+import { defineSourceModule } from '../folia-adapters/source-host/module'
 
-export interface FoliaBodianOptions {
-  dir: string
-  language?: string
-  fetchImpl?: typeof fetch
-}
-
-export interface FoliaSourceModule {
-  definition: Record<string, unknown> & { id: string, capabilities: Record<string, unknown> }
-  call<T>(name: string, ...args: unknown[]): Promise<T>
-  host: ReturnType<typeof createSourceHost>
-}
-
-export const createFoliaBodian = (options: FoliaBodianOptions): FoliaSourceModule => {
-  const host = createSourceHost({
-    modId: 'bodian',
-    dir: options.dir,
-    language: options.language,
-    fetchImpl: options.fetchImpl,
-    locales: { 'zh-CN': zhCN, en, id: inLocale, in: inLocale, vi },
-  })
-  activateMain(host.api as never)
-  let definition: FoliaSourceModule['definition'] | null = null
-  const facade = host.clientFacade({
-    isPureMusicText: (text) => isPureMusicLyricText(text ?? null),
-    onRegister: (definitions) => {
-      const first = definitions[0] as FoliaSourceModule['definition'] | undefined
-      if (first) definition = first
-    },
-  })
-  activateClient(facade as never)
-  if (!definition) throw new Error('the Bodian source registered no definition')
-  return { definition, call: (name, ...args) => host.rpc.call(name, ...args), host }
-}
+export { manifest }
+export const createFoliaBodian = defineSourceModule({
+  manifest, activateMain, activateClient,
+  locales: { 'zh-CN': zhCN, en, id: inLocale, in: inLocale, vi },
+})

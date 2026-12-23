@@ -750,6 +750,227 @@ var vi_default = {
   }
 };
 
+// folia/sources/bodian/mod.json
+var mod_default = {
+  folium: 2,
+  id: "bodian",
+  name: "\u6CE2\u70B9\u97F3\u4E50",
+  version: "1.0.0",
+  author: "Folia",
+  description: "Folia \u5185\u7F6E\u7684\u6CE2\u70B9\u97F3\u4E50\u97F3\u6E90\uFF08\u4EC5\u684C\u9762\u7AEF\uFF09\uFF1A\u626B\u7801\u767B\u5F55\u3001\u641C\u7D22\u3001\u64AD\u653E\u3001\u6B4C\u8BCD\u3001\u66F2\u5E93\u3001\u6B4C\u5355\u6539\u52A8\u4E0E\u63A8\u8350\uFF0C\u7ECF bodian-music-api \u5728\u4E3B\u8FDB\u7A0B\u91CC\u8BF7\u6C42\u3002",
+  client: "client.mjs",
+  main: "index.cjs",
+  locales: "locales",
+  sources: [
+    {
+      id: "bodian",
+      name: { "zh-CN": "\u6CE2\u70B9\u97F3\u4E50", en: "Bodian Music", in: "Bodian Music", vi: "Bodian Music" },
+      requires: ["search@1", "songs@1", "playback.audio@1", "lyrics@1", "auth@1", "library@1", "catalog@1", "mutations@1", "recommendations@1", "covers@1"]
+    }
+  ]
+};
+
+// folia/src/utils/lyrics/staffCredits.ts
+var STAFF_ROLE_KEYWORDS = [
+  "\u4F5C\u8BCD",
+  "\u4F5C\u66F2",
+  "\u8BCD",
+  "\u66F2",
+  "\u7F16\u66F2",
+  "\u5236\u4F5C\u4EBA",
+  "\u6F14\u5531",
+  "\u5409\u4ED6",
+  "\u8D1D\u65AF",
+  "\u6DF7\u97F3",
+  "\u6BCD\u5E26",
+  "\u5F55\u97F3",
+  "\u76D1\u5236",
+  "\u51FA\u54C1",
+  "\u7B56\u5212",
+  "\u7EDF\u7B79",
+  "\u8BBE\u8BA1",
+  "\u5BA3\u4F20",
+  "\u8FD0\u8425",
+  "\u603B\u76D1",
+  "\u9E23\u8C22",
+  "\u5DE5\u4F5C\u5BA4",
+  "\u7248\u6743",
+  "\u53D1\u884C",
+  "\u827A\u4EBA\u7EDF\u7B79",
+  "\u5236\u4F5C\u603B\u76D1",
+  "\u603B\u987E\u95EE",
+  "\u51FA\u54C1\u4EBA",
+  "\u603B\u76D1\u5236",
+  "\u6218\u7565",
+  "\u89C6\u89C9",
+  "\u8D44\u4EA7\u7BA1\u7406",
+  "\u603B\u7B56\u5212",
+  "\u97F3\u4E50\u603B\u76D1",
+  "\u5236\u4F5C\u7EDF\u7B79",
+  "\u97F3\u4E50\u7248\u6743",
+  "\u521B\u610F\u987E\u95EE",
+  "\u5E73\u9762\u8BBE\u8BA1",
+  "\u5BA3\u4F20\u7269\u6599",
+  "\u9ED1\u80F6\u8BBE\u8BA1",
+  "\u9879\u76EE\u603B\u7EDF\u7B79",
+  "\u827A\u4EBA\u534F\u529B",
+  "\u9879\u76EE\u534F\u529B",
+  "\u7B56\u7565\u884C\u9500",
+  "\u89C6\u89C9\u7EDF\u7B79",
+  "\u5A92\u4ECB",
+  "\u5BA3\u4F20\u8425\u9500",
+  "\u8054\u5408\u51FA\u54C1",
+  "\u534F\u529E\u5355\u4F4D",
+  "\u5BA3\u53D1\u5408\u4F5C\u4F19\u4F34",
+  "\u72EC\u5BB6\u77ED\u89C6\u9891\u5E73\u53F0",
+  "\u4E3B\u9898\u6B4C\u97F3\u4E50\u4E13\u8F91\u5DE5\u4F5C\u56E2\u961F",
+  "\u5DE5\u4F5C\u5BA4\u8D1F\u8D23\u4EBA",
+  "\u534F\u4F5C",
+  "\u5E73\u9762\u6444\u5F71\u5E08",
+  "\u6D77\u62A5\u8BBE\u8BA1\u56E2\u961F",
+  "\u4F01\u5212",
+  "\u548C\u58F0\u7F16\u5199",
+  "\u753B\u5E08",
+  "\u573A\u666F\u753B\u5E08",
+  "PV\u5E95\u56FE",
+  "\u7F8E\u5DE5",
+  "\u9898\u5B57",
+  "\u89C6\u9891",
+  "\u4EBA\u58F0\u540E\u671F",
+  "PV",
+  "\u5C01\u9762",
+  "\u5355\u66F2\u5C01\u9762",
+  "\u5355\u66F2\u5C01\u9762\u53CA\u6807\u51C6\u5B57\u8BBE\u8BA1",
+  "\u5355\u66F2\u5C01\u9762\u6444\u5F71",
+  "\u6B4C\u8BCD\u5B57\u5E55",
+  "\u6B4C\u624B",
+  "\u539F\u5531",
+  // 常见补充：和声 / 弦乐 / 键盘 / 鼓 与常见版权缩写
+  "\u548C\u58F0",
+  "\u5F26\u4E50",
+  "\u952E\u76D8",
+  "\u9F13",
+  "\u5236\u4F5C",
+  // 英文字段
+  "Producer",
+  "Composer",
+  "Lyricist",
+  "Arranger",
+  "Vocal",
+  "Guitar",
+  "Bass",
+  "Mixing",
+  "Mastering",
+  "Recording",
+  "Arrangement",
+  "Lyrics",
+  "Music"
+];
+var STAFF_BY_PREFIX = /^\s*(?:produced|written|composed|arranged|mixed|mastered|recorded|performed)\s+by\s+\S/i;
+var escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var KEYWORD_GROUP = `(?:${STAFF_ROLE_KEYWORDS.map(escapeRegExp).join("|")})`;
+var LATIN_ALIAS = `(?:\\s*[A-Za-z][A-Za-z0-9 .&'/-]*)?`;
+var BUILT_IN_STAFF_PATTERN = `^\\s*[\\[\uFF08(\u3010]?\\s*${KEYWORD_GROUP}(?:\\s*[/\u3001&+,\uFF0C\xB7\u30FB\u548C]?\\s*${KEYWORD_GROUP})*${LATIN_ALIAS}\\s*[\\]\uFF09)\u3011]?\\s*[:\uFF1A]\\s*\\S`;
+var builtInStaffRegex = new RegExp(BUILT_IN_STAFF_PATTERN, "i");
+var SPACED_STAFF_REGEX = new RegExp(`^\\s*${KEYWORD_GROUP}(?:\\s*[/\u3001&+,\uFF0C\xB7\u30FB\u548C]\\s*${KEYWORD_GROUP})*\\s+\\S`, "i");
+var isSpacedStaffLine = (line) => SPACED_STAFF_REGEX.test(line.fullText?.trim() || "");
+var createStaffCreditMatcher = (pattern) => {
+  const normalized = pattern?.trim() || "";
+  let custom = null;
+  if (normalized) {
+    try {
+      custom = new RegExp(normalized, "i");
+    } catch {
+      custom = null;
+    }
+  }
+  return (line) => {
+    const text2 = line.fullText?.trim() || "";
+    if (!text2) {
+      return false;
+    }
+    if (custom) {
+      return custom.test(text2);
+    }
+    return builtInStaffRegex.test(text2) || STAFF_BY_PREFIX.test(text2);
+  };
+};
+var FILLER_REGEX = /^[^\p{L}\p{N}]+$/u;
+var isFillerLine = (line) => {
+  const text2 = line.fullText?.trim() || "";
+  return !text2 || text2.length <= 8 && FILLER_REGEX.test(text2);
+};
+var COLON_SHAPED_REGEX = /^[^:：，。！？；…!?]{1,60}[:：]\s*\S/;
+var isColonShaped = (line) => COLON_SHAPED_REGEX.test(line.fullText?.trim() || "");
+
+// folia/src/utils/lyrics/pureMusic.ts
+var LRC_TAG_PATTERN = /\[[^\]]*]/g;
+var WORD_TIMING_TAG_PATTERN = /<[\d:.,\s]*>|\(\d+,\d+,\d+\)/g;
+var JSON_LINE_PATTERN = /^\s*\{.*}\s*$/;
+var NOTICE_IGNORED_CHARS_PATTERN = /[\s\p{P}\p{S}]+/gu;
+var NOTICE_PREFIX = "(?:[\u6B64\u672C](?:\u9996)?(?:\u6B4C\u66F2|\u66F2\u76EE|\u4F5C\u54C1|\u4E50\u66F2|\u66F2)?[\u4E3A\u662F]?)?(?:(?:\u6CA1\u6709|\u65E0)(?:\u586B\u8BCD|\u6B4C\u8BCD)\u7684)?";
+var PURE_MUSIC_NOTICE_LINE = new RegExp(`^${NOTICE_PREFIX}[\u7EAF\u7D14]\u97F3[\u4E50\u6A02]\u656C?[\u8BF7\u8ACB][\u60A8\u4F60]?\u6B23[\u8D4F\u8CDE]$`);
+var HEADER_LINE_PATTERN = /\s[-–—]\s/;
+var isStaffCreditLine = createStaffCreditMatcher();
+var splitCleanLyricLines = (text2) => {
+  if (!text2) return [];
+  return text2.replace(/\uFEFF/g, "").split(/\r?\n/).map((line) => line.replace(LRC_TAG_PATTERN, "").replace(WORD_TIMING_TAG_PATTERN, "").trim()).filter((line) => line && !JSON_LINE_PATTERN.test(line));
+};
+var isPureMusicNoticeLine = (line) => PURE_MUSIC_NOTICE_LINE.test(line.replace(NOTICE_IGNORED_CHARS_PATTERN, ""));
+var isNoticeCompanionLine = (line) => {
+  const asLine = { fullText: line };
+  return isStaffCreditLine(asLine) || isColonShaped(asLine) || isSpacedStaffLine(asLine) || isFillerLine(asLine) || HEADER_LINE_PATTERN.test(line);
+};
+var isPureMusicLyricText = (text2) => {
+  let hasNotice = false;
+  for (const line of splitCleanLyricLines(text2)) {
+    if (isPureMusicNoticeLine(line)) {
+      hasNotice = true;
+      continue;
+    }
+    if (!isNoticeCompanionLine(line)) {
+      return false;
+    }
+  }
+  return hasNotice;
+};
+
+// src/folia-adapters/mods/folium/registries/sourceText.ts
+var isTextKey = (value) => typeof value === "object" && value !== null && typeof value.i18nKey === "string";
+var isLabel = (value) => typeof value === "object" && value !== null && !Array.isArray(value) && !isTextKey(value) && Object.values(value).some((entry) => typeof entry === "string");
+var isFoliumText = (value) => typeof value === "string" || isTextKey(value) || isLabel(value);
+
+// src/folia-adapters/mods/folium/registries/sources.ts
+var checkDefinition = (value) => {
+  if (typeof value !== "object" || value === null) throw new TypeError("sources.register requires a source definition");
+  const def = value;
+  if (typeof def.id !== "string" || !def.id) throw new TypeError("sources.register: id must be the id of a source in mod.json");
+  if (!isFoliumText(def.displayName)) throw new TypeError("sources.register: displayName must be a FoliumText");
+  if (def.shortName !== void 0 && !isFoliumText(def.shortName)) throw new TypeError("sources.register: shortName must be a FoliumText");
+  if (typeof def.capabilities !== "object" || def.capabilities === null) throw new TypeError("sources.register: capabilities must be an object");
+  return value;
+};
+function createSourceRegistration(manifest) {
+  if (manifest.folium !== 2 || manifest.sources.length !== 1 || !manifest.sources[0].id) {
+    throw new Error("Expected one Folium 2 source in " + manifest.id + "/mod.json");
+  }
+  const id = manifest.sources[0].id;
+  let definition;
+  return {
+    register(definitions) {
+      if (definition || definitions.length !== 1) throw new Error("Expected exactly one registration for " + id);
+      const def = checkDefinition(definitions[0]);
+      if (def.id !== id) throw new Error("Source id does not match " + manifest.id + "/mod.json");
+      if (!Object.keys(def.capabilities).length) throw new Error("No capabilities registered for " + id);
+      definition = def;
+    },
+    registered() {
+      if (!definition) throw new Error("No source registered for " + id);
+      return definition;
+    }
+  };
+}
+
 // src/folia-adapters/source-host/host.ts
 import { mkdirSync as mkdirSync3 } from "node:fs";
 import { join as join3 } from "node:path";
@@ -1103,7 +1324,7 @@ var lookup = (table, key) => {
   return typeof node === "string" ? node : null;
 };
 var substitute = (text2, params) => params ? text2.replace(/\{\{(\w+)\}\}/g, (whole, name) => Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : whole) : text2;
-var isTextKey = (value) => Boolean(value) && typeof value === "object" && typeof value.i18nKey === "string";
+var isTextKey2 = (value) => Boolean(value) && typeof value === "object" && typeof value.i18nKey === "string";
 var createSourceTexts = (locales, language = DEFAULT_LANGUAGE) => {
   const preferred = locales[language] ?? locales[DEFAULT_LANGUAGE];
   const fallback = locales.en;
@@ -1114,7 +1335,7 @@ var createSourceTexts = (locales, language = DEFAULT_LANGUAGE) => {
   const resolveText = (value) => {
     if (typeof value === "string") return value;
     if (value === null || value === void 0) return "";
-    if (isTextKey(value)) return text2(value.i18nKey, value.params);
+    if (isTextKey2(value)) return text2(value.i18nKey, value.params);
     const label = value;
     return label[language] ?? label[DEFAULT_LANGUAGE] ?? label.en ?? Object.values(label)[0] ?? "";
   };
@@ -1249,193 +1470,46 @@ var createSourceHost = (options) => {
   };
 };
 
-// folia/src/utils/lyrics/staffCredits.ts
-var STAFF_ROLE_KEYWORDS = [
-  "\u4F5C\u8BCD",
-  "\u4F5C\u66F2",
-  "\u8BCD",
-  "\u66F2",
-  "\u7F16\u66F2",
-  "\u5236\u4F5C\u4EBA",
-  "\u6F14\u5531",
-  "\u5409\u4ED6",
-  "\u8D1D\u65AF",
-  "\u6DF7\u97F3",
-  "\u6BCD\u5E26",
-  "\u5F55\u97F3",
-  "\u76D1\u5236",
-  "\u51FA\u54C1",
-  "\u7B56\u5212",
-  "\u7EDF\u7B79",
-  "\u8BBE\u8BA1",
-  "\u5BA3\u4F20",
-  "\u8FD0\u8425",
-  "\u603B\u76D1",
-  "\u9E23\u8C22",
-  "\u5DE5\u4F5C\u5BA4",
-  "\u7248\u6743",
-  "\u53D1\u884C",
-  "\u827A\u4EBA\u7EDF\u7B79",
-  "\u5236\u4F5C\u603B\u76D1",
-  "\u603B\u987E\u95EE",
-  "\u51FA\u54C1\u4EBA",
-  "\u603B\u76D1\u5236",
-  "\u6218\u7565",
-  "\u89C6\u89C9",
-  "\u8D44\u4EA7\u7BA1\u7406",
-  "\u603B\u7B56\u5212",
-  "\u97F3\u4E50\u603B\u76D1",
-  "\u5236\u4F5C\u7EDF\u7B79",
-  "\u97F3\u4E50\u7248\u6743",
-  "\u521B\u610F\u987E\u95EE",
-  "\u5E73\u9762\u8BBE\u8BA1",
-  "\u5BA3\u4F20\u7269\u6599",
-  "\u9ED1\u80F6\u8BBE\u8BA1",
-  "\u9879\u76EE\u603B\u7EDF\u7B79",
-  "\u827A\u4EBA\u534F\u529B",
-  "\u9879\u76EE\u534F\u529B",
-  "\u7B56\u7565\u884C\u9500",
-  "\u89C6\u89C9\u7EDF\u7B79",
-  "\u5A92\u4ECB",
-  "\u5BA3\u4F20\u8425\u9500",
-  "\u8054\u5408\u51FA\u54C1",
-  "\u534F\u529E\u5355\u4F4D",
-  "\u5BA3\u53D1\u5408\u4F5C\u4F19\u4F34",
-  "\u72EC\u5BB6\u77ED\u89C6\u9891\u5E73\u53F0",
-  "\u4E3B\u9898\u6B4C\u97F3\u4E50\u4E13\u8F91\u5DE5\u4F5C\u56E2\u961F",
-  "\u5DE5\u4F5C\u5BA4\u8D1F\u8D23\u4EBA",
-  "\u534F\u4F5C",
-  "\u5E73\u9762\u6444\u5F71\u5E08",
-  "\u6D77\u62A5\u8BBE\u8BA1\u56E2\u961F",
-  "\u4F01\u5212",
-  "\u548C\u58F0\u7F16\u5199",
-  "\u753B\u5E08",
-  "\u573A\u666F\u753B\u5E08",
-  "PV\u5E95\u56FE",
-  "\u7F8E\u5DE5",
-  "\u9898\u5B57",
-  "\u89C6\u9891",
-  "\u4EBA\u58F0\u540E\u671F",
-  "PV",
-  "\u5C01\u9762",
-  "\u5355\u66F2\u5C01\u9762",
-  "\u5355\u66F2\u5C01\u9762\u53CA\u6807\u51C6\u5B57\u8BBE\u8BA1",
-  "\u5355\u66F2\u5C01\u9762\u6444\u5F71",
-  "\u6B4C\u8BCD\u5B57\u5E55",
-  "\u6B4C\u624B",
-  "\u539F\u5531",
-  // 常见补充：和声 / 弦乐 / 键盘 / 鼓 与常见版权缩写
-  "\u548C\u58F0",
-  "\u5F26\u4E50",
-  "\u952E\u76D8",
-  "\u9F13",
-  "\u5236\u4F5C",
-  // 英文字段
-  "Producer",
-  "Composer",
-  "Lyricist",
-  "Arranger",
-  "Vocal",
-  "Guitar",
-  "Bass",
-  "Mixing",
-  "Mastering",
-  "Recording",
-  "Arrangement",
-  "Lyrics",
-  "Music"
-];
-var STAFF_BY_PREFIX = /^\s*(?:produced|written|composed|arranged|mixed|mastered|recorded|performed)\s+by\s+\S/i;
-var escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-var KEYWORD_GROUP = `(?:${STAFF_ROLE_KEYWORDS.map(escapeRegExp).join("|")})`;
-var LATIN_ALIAS = `(?:\\s*[A-Za-z][A-Za-z0-9 .&'/-]*)?`;
-var BUILT_IN_STAFF_PATTERN = `^\\s*[\\[\uFF08(\u3010]?\\s*${KEYWORD_GROUP}(?:\\s*[/\u3001&+,\uFF0C\xB7\u30FB\u548C]?\\s*${KEYWORD_GROUP})*${LATIN_ALIAS}\\s*[\\]\uFF09)\u3011]?\\s*[:\uFF1A]\\s*\\S`;
-var builtInStaffRegex = new RegExp(BUILT_IN_STAFF_PATTERN, "i");
-var SPACED_STAFF_REGEX = new RegExp(`^\\s*${KEYWORD_GROUP}(?:\\s*[/\u3001&+,\uFF0C\xB7\u30FB\u548C]\\s*${KEYWORD_GROUP})*\\s+\\S`, "i");
-var isSpacedStaffLine = (line) => SPACED_STAFF_REGEX.test(line.fullText?.trim() || "");
-var createStaffCreditMatcher = (pattern) => {
-  const normalized = pattern?.trim() || "";
-  let custom = null;
-  if (normalized) {
+// src/folia-adapters/source-host/module.ts
+function defineSourceModule({ manifest, locales, activateMain, activateClient }) {
+  return (options) => {
+    const registration = createSourceRegistration(manifest);
+    const host2 = createSourceHost({ ...options, modId: manifest.id, locales });
+    let disposeClient;
+    let disposed = false;
+    async function dispose() {
+      if (disposed) return;
+      disposed = true;
+      try {
+        if (typeof disposeClient === "function") disposeClient();
+      } finally {
+        await host2.dispose();
+      }
+    }
     try {
-      custom = new RegExp(normalized, "i");
-    } catch {
-      custom = null;
+      activateMain(host2.api);
+      const facade = host2.clientFacade({
+        isPureMusicText: (text2) => isPureMusicLyricText(text2 ?? null),
+        onRegister: registration.register
+      });
+      disposeClient = activateClient(facade);
+      return { definition: registration.registered(), call: host2.rpc.call, host: host2, dispose };
+    } catch (error) {
+      void dispose().catch(() => {
+      });
+      throw error;
     }
-  }
-  return (line) => {
-    const text2 = line.fullText?.trim() || "";
-    if (!text2) {
-      return false;
-    }
-    if (custom) {
-      return custom.test(text2);
-    }
-    return builtInStaffRegex.test(text2) || STAFF_BY_PREFIX.test(text2);
   };
-};
-var FILLER_REGEX = /^[^\p{L}\p{N}]+$/u;
-var isFillerLine = (line) => {
-  const text2 = line.fullText?.trim() || "";
-  return !text2 || text2.length <= 8 && FILLER_REGEX.test(text2);
-};
-var COLON_SHAPED_REGEX = /^[^:：，。！？；…!?]{1,60}[:：]\s*\S/;
-var isColonShaped = (line) => COLON_SHAPED_REGEX.test(line.fullText?.trim() || "");
-
-// folia/src/utils/lyrics/pureMusic.ts
-var LRC_TAG_PATTERN = /\[[^\]]*]/g;
-var WORD_TIMING_TAG_PATTERN = /<[\d:.,\s]*>|\(\d+,\d+,\d+\)/g;
-var JSON_LINE_PATTERN = /^\s*\{.*}\s*$/;
-var NOTICE_IGNORED_CHARS_PATTERN = /[\s\p{P}\p{S}]+/gu;
-var NOTICE_PREFIX = "(?:[\u6B64\u672C](?:\u9996)?(?:\u6B4C\u66F2|\u66F2\u76EE|\u4F5C\u54C1|\u4E50\u66F2|\u66F2)?[\u4E3A\u662F]?)?(?:(?:\u6CA1\u6709|\u65E0)(?:\u586B\u8BCD|\u6B4C\u8BCD)\u7684)?";
-var PURE_MUSIC_NOTICE_LINE = new RegExp(`^${NOTICE_PREFIX}[\u7EAF\u7D14]\u97F3[\u4E50\u6A02]\u656C?[\u8BF7\u8ACB][\u60A8\u4F60]?\u6B23[\u8D4F\u8CDE]$`);
-var HEADER_LINE_PATTERN = /\s[-–—]\s/;
-var isStaffCreditLine = createStaffCreditMatcher();
-var splitCleanLyricLines = (text2) => {
-  if (!text2) return [];
-  return text2.replace(/\uFEFF/g, "").split(/\r?\n/).map((line) => line.replace(LRC_TAG_PATTERN, "").replace(WORD_TIMING_TAG_PATTERN, "").trim()).filter((line) => line && !JSON_LINE_PATTERN.test(line));
-};
-var isPureMusicNoticeLine = (line) => PURE_MUSIC_NOTICE_LINE.test(line.replace(NOTICE_IGNORED_CHARS_PATTERN, ""));
-var isNoticeCompanionLine = (line) => {
-  const asLine = { fullText: line };
-  return isStaffCreditLine(asLine) || isColonShaped(asLine) || isSpacedStaffLine(asLine) || isFillerLine(asLine) || HEADER_LINE_PATTERN.test(line);
-};
-var isPureMusicLyricText = (text2) => {
-  let hasNotice = false;
-  for (const line of splitCleanLyricLines(text2)) {
-    if (isPureMusicNoticeLine(line)) {
-      hasNotice = true;
-      continue;
-    }
-    if (!isNoticeCompanionLine(line)) {
-      return false;
-    }
-  }
-  return hasNotice;
-};
+}
 
 // src/folia-build/bodian-host-entry.ts
-var createFoliaBodian = (options) => {
-  const host2 = createSourceHost({
-    modId: "bodian",
-    dir: options.dir,
-    language: options.language,
-    fetchImpl: options.fetchImpl,
-    locales: { "zh-CN": zh_CN_default, en: en_default, id: in_default, in: in_default, vi: vi_default }
-  });
-  activate(host2.api);
-  let definition = null;
-  const facade = host2.clientFacade({
-    isPureMusicText: (text2) => isPureMusicLyricText(text2 ?? null),
-    onRegister: (definitions) => {
-      const first = definitions[0];
-      if (first) definition = first;
-    }
-  });
-  activate2(facade);
-  if (!definition) throw new Error("the Bodian source registered no definition");
-  return { definition, call: (name, ...args) => host2.rpc.call(name, ...args), host: host2 };
-};
+var createFoliaBodian = defineSourceModule({
+  manifest: mod_default,
+  activateMain: activate,
+  activateClient: activate2,
+  locales: { "zh-CN": zh_CN_default, en: en_default, id: in_default, in: in_default, vi: vi_default }
+});
 export {
-  createFoliaBodian
+  createFoliaBodian,
+  mod_default as manifest
 };

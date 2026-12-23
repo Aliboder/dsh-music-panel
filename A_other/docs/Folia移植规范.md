@@ -38,6 +38,8 @@
 ### 1.3 构建入口与产物
 
 - 入口：`src/folia-build/<名字>-host-entry.ts`（只做接线与再导出，不写业务逻辑）。
+- 音源入口从镜像导入本家的 `mod.json`，随 bundle 导出 `manifest`，发布包运行时不读工程目录。每份内置模组只认领一个清单中的源 id。`src/folia-adapters/mods/folium/registries/` 保留上游文本和定义校验，拒绝漏注册、重复注册、id 不符和空能力。
+- 网易云、QQ、波点、汽水使用 `source-host/module.ts` 的 `defineSourceModule` 运行 main/client，client 同步注册，失败和卸载都释放资源。酷狗和洛雪保留各自宿主面，共用同一个注册校验。回归见 `test/host/folia-source-module.test.mjs`。
 - 来源模组 bundle：`src/host/vendor/<id>-folia/source.bundle.mjs`；其它算法 bundle：`src/host/vendor/<名字>-folia/*.bundle.mjs`。
 - bundle 生成脚本：
 
