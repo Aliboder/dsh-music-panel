@@ -26,9 +26,16 @@ export function createLxMusic({ dir, registry, fetchCatalog, windows }) {
     if (source && registry.get(ID) === source) registry.unregister(ID)
     source = null
     if (disposed || !state.enabled || !state.activeId) return
-    const definition = runtime.definition
+    // 按正在搜索的平台声明能力。酷我没有歌单搜索；QQ 的匿名歌单接口
+    // client_search_cp 返回 500，Folia QQ 的另一路需要账号后端，不能借用。
+    const capabilities = runtime.definition.capabilities
+    const search = { ...capabilities['search@1'] }
+    if (!['kg', 'wy'].includes(state.platform)) delete search.searchPlaylists
+    if (state.platform !== 'wy') delete search.searchAlbums
+    const definition = { ...runtime.definition, capabilities: { ...capabilities, 'search@1': search } }
     source = createFoliaSource({
       definition, sourceId: ID, displayName: '洛雪音源',
+      texts: { resolveText: value => typeof value === 'string' ? value : '' },
       // QQ 的匿名搜歌用 Folia 默认的每页 20 首，传 100 会得到空页。
       searchPageSize: 20,
       qualityLevels: definition.capabilities['playback.audio@1'].audioQualityLevels,

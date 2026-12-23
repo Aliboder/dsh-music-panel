@@ -160,6 +160,10 @@ export function applyDiscoveryFamily(source, ctx) {
           typeof cursor === 'string' && cursor !== '' ? cursor : undefined,
           Array.isArray(listened) ? listened : [],
         )
+        // 洛雪等音源只在榜单列表里提供名称和封面，详情页会直接复用这个集合。
+        for (const section of page?.sections ?? []) {
+          for (const item of section?.items ?? []) if (item?.collection) rememberCollection(item.collection)
+        }
         return explorePageOf(page, sourceId, texts)
       } catch (error) { throw foliaError(error, sourceId) }
     }

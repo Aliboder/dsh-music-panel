@@ -25,7 +25,7 @@ const windows = {
       async executeJavaScript(code) {
         if (code.startsWith('globalThis.__lxHost.load(')) {
           return { sources: { kw: { actions: ['musicUrl', 'lyric'], qualitys: ['128k', '320k', 'flac'] },
-            tx: { actions: ['musicUrl'], qualitys: ['320k'] } } }
+            tx: { actions: ['musicUrl'], qualitys: ['320k'] }, wy: { actions: ['musicUrl'], qualitys: ['128k'] } } }
         }
         if (code.startsWith('globalThis.__lxHost.call(')) {
           calls.push(code)
@@ -40,6 +40,12 @@ const fetchCatalog = async (url, opts) => {
   requests.push(url)
   assert.equal(opts.credentials, 'omit')
   if (url.startsWith('https://c.y.qq.com/')) return new Response('', { status: 500 })
+  if (url.startsWith('https://kbangserver.kuwo.cn/')) {
+    return Response.json({ num: 1, musiclist: [{ MUSICRID: 'MUSIC_42', SONGNAME: 'Test Song', ARTIST: 'LX' }] })
+  }
+  if (url.includes('type=1000')) {
+    return Response.json({ result: { playlists: Array.from({ length: 20 }, (_, i) => ({ id: i + 42, name: 'List ' + i })) } })
+  }
   return Response.json({ TOTAL: '1', abslist: [{ MUSICRID: 'MUSIC_42', SONGNAME: 'Test Song', ARTIST: 'LX', ALBUM: 'DSH' }] })
 }
 function start() {
@@ -64,11 +70,12 @@ try {
   assert.equal((await request(endpoint, { ...upload, fileName: 'test.exe' })).ok, false)
   assert.equal((await request(endpoint, { action: 'audio' })).ok, false)
   const state = await request(endpoint, upload)
-  assert.deepEqual(state.platforms, ['kw', 'tx'])
+  assert.deepEqual(state.platforms, ['kw', 'tx', 'wy'])
   assert.ok(!JSON.stringify(state).includes('private raw text'))
   assert.equal(requests.length, 0)
   const row = (await request('/online/providers')).providers.lxmusic
   assert.equal(row.platform, 'kw')
+  assert.deepEqual(row.searchKinds, ['song'])
   assert.ok(row.capabilities.playback && row.capabilities.search && row.capabilities.playlistSongs && row.capabilities.explore)
   assert.ok(!row.capabilities.auth && !row.capabilities.playlistAdd)
   assert.deepEqual(row.qualityLevels, ['standard', 'high', 'lossless', 'hires'])
@@ -82,9 +89,22 @@ try {
   assert.match(calls[0], /"singer":"LX"/)
   const lyric = await request('/online/lyric?provider=lxmusic&id=kw%3A42')
   assert.match(JSON.stringify(lyric), /Hello/)
+  const feed = await request('/online/explore?provider=lxmusic')
+  const chart = feed.sections?.[0].items[0].collection
+  assert.match(chart?.id ?? '', /^kw:c:/, JSON.stringify(feed).slice(0, 350))
+  const list = await request('/online/playlist-songs?provider=lxmusic&id=' + encodeURIComponent(chart.id))
+  assert.equal(list.songs?.[0]?.id, 'kw:42', JSON.stringify(list))
+  assert.equal(list.name, chart.name)
+  assert.equal((await request(endpoint, { action: 'setPlatform', value: 'wy' })).platform, 'wy')
+  assert.deepEqual((await request('/online/providers')).providers.lxmusic.searchKinds, ['song', 'album', 'playlist'])
+  const playlists = await request('/online/search?provider=lxmusic&kind=playlist&q=Test&page=2')
+  assert.equal(playlists.collections?.[0]?.id, 'wy:p:42', JSON.stringify(playlists).slice(0, 350))
+  assert.ok(playlists.hasMore)
+  assert.match(requests.at(-1), /limit=20&offset=20/)
   const ticket = await omni.stream('lxmusic', 'kw:42', {}, 'high')
   assert.equal(typeof ticket.open, 'function')
   assert.equal((await request(endpoint, { action: 'setPlatform', value: 'tx' })).platform, 'tx')
+  assert.deepEqual((await request('/online/providers')).providers.lxmusic.searchKinds, ['song'])
   const originalFetch = globalThis.fetch
   try {
     globalThis.fetch = async (url, init) => {

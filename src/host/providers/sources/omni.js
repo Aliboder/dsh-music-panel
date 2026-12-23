@@ -170,7 +170,7 @@ export function createOmni(registry) {
       const items = Array.isArray(result?.items) ? result.items : []
       const total = Number(result?.total) || items.length
       const pageNumber = Number(result?.page) || target
-      return { items, total, page: pageNumber, hasMore: pageNumber * 30 < total }
+      return { items, total, page: pageNumber, hasMore: typeof result?.hasMore === 'boolean' ? result.hasMore : pageNumber * 30 < total }
     },
 
     artistSongs: route('artistSongs'),

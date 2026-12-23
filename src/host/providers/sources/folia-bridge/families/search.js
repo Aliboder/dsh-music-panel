@@ -34,7 +34,11 @@ export function applySearchFamily(source, ctx) {
       const pageNumber = Math.max(1, Number(page) || 1)
       try {
         const answered = await search.searchAlbums(String(query ?? ''), PAGE_SIZE, (pageNumber - 1) * PAGE_SIZE)
-        return { items: (answered?.items ?? []).map((item) => albumCardOf(item, sourceId, texts)), total: Number(answered?.total) || 0, page: pageNumber }
+        return {
+          items: (answered?.items ?? []).map((item) => albumCardOf(item, sourceId, texts)),
+          total: Number(answered?.total) || 0, page: pageNumber,
+          ...(typeof answered?.hasMore === 'boolean' ? { hasMore: answered.hasMore } : {}),
+        }
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }
@@ -43,7 +47,11 @@ export function applySearchFamily(source, ctx) {
       const pageNumber = Math.max(1, Number(page) || 1)
       try {
         const answered = await search.searchPlaylists(String(query ?? ''), PAGE_SIZE, (pageNumber - 1) * PAGE_SIZE)
-        return { items: (answered?.items ?? []).map((item) => playlistCardOf(item, sourceId, texts)), total: Number(answered?.total) || 0, page: pageNumber }
+        return {
+          items: (answered?.items ?? []).map((item) => playlistCardOf(rememberCollection(item), sourceId, texts)),
+          total: Number(answered?.total) || 0, page: pageNumber,
+          ...(typeof answered?.hasMore === 'boolean' ? { hasMore: answered.hasMore } : {}),
+        }
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }
