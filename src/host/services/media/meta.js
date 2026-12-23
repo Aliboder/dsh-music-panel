@@ -8,7 +8,19 @@
  * @module dsh-music-panel/meta
  */
 
-import { parseFile, selectCover } from 'music-metadata'
+// DSH 0.3.0-rc.2 can fail to initialize debug while activating the plugin
+// (#45). Share one on-demand import across scans, covers and embedded lyrics.
+let musicMetadataModule
+export function loadMusicMetadata() {
+  if (musicMetadataModule === undefined) {
+    musicMetadataModule = import('music-metadata').catch((error) => {
+      // A temporary resolution failure must not pin a rejected promise.
+      musicMetadataModule = undefined
+      throw error
+    })
+  }
+  return musicMetadataModule
+}
 
 /** Upper bound on cached cover blobs; a library page rarely shows more. */
 const COVER_CACHE_LIMIT = 64
@@ -45,6 +57,7 @@ export async function readTrackMeta(file) {
     hasCover: false,
   }
   try {
+    const { parseFile } = await loadMusicMetadata()
     const meta = await parseFile(file, { duration: true })
     const common = meta.common ?? {}
     const format = meta.format ?? {}
@@ -83,6 +96,7 @@ export async function readCover(file, mtime) {
 
   let picture
   try {
+    const { parseFile, selectCover } = await loadMusicMetadata()
     const meta = await parseFile(file, { duration: false })
     picture = selectCover(meta.common.picture)
   } catch {
