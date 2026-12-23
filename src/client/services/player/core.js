@@ -186,6 +186,74 @@ var mseFallbackToken = -1
     }
   }
 
+  /**
+   * 电台会话（在线 FM / 猜你喜欢）：上游一批一批给歌，播到队尾要再取下一批。
+   * 会话期间临时按顺序播，不写 prefs；退出（换普通歌单、清空队列、主动切模式）时还原进入前的模式。
+   */
+  var radioSession = null
+  var radioPending = false
+  var radioWaitToken = 0
+  var radioStarting = false
+
+  /** 让排队中的电台续批作废（用户已经切歌/切队列时）。 */
+  function cancelRadioWait() {
+    radioPending = false
+    radioWaitToken += 1
+  }
+
+  /** 退出电台会话并还原用户原先的播放模式；返回是否真的退出了。 */
+  function leaveRadio(reason) {
+    if (radioSession === null) return false
+    var session = radioSession
+    radioSession = null
+    cancelRadioWait()
+    var current = currentItem()
+    if (session.playMode === 'random') {
+      var base = state.queue.slice()
+      var table = shuffledTable(base, current)
+      state = playbackState.merge({
+        playMode: 'random',
+        loop: LOOP_OF_MODE.random,
+        baseQueue: base,
+        queue: table,
+        index: current === null ? state.index : queueIndexOf(table, current),
+      })
+    } else {
+      state = playbackState.merge({ playMode: session.playMode, loop: LOOP_OF_MODE[session.playMode] || session.loop })
+    }
+    if (!radioStarting) emit()
+    if (typeof session.onExit === 'function') {
+      try { session.onExit(reason || 'exit') } catch (error) {
+        // 会话清理失败不能影响播放器本身的退出流程。
+      }
+    }
+    return true
+  }
+
+  /**
+   * 到队尾时向电台会话要下一批：onContinue 同步返回 true 或 Promise<boolean>。
+   * 有结果时自动加载新追加的那首；没有电台会话时返回 false，让调用方按原逻辑停下。
+   */
+  function radioTryContinue() {
+    if (radioSession === null || typeof radioSession.onContinue !== 'function') return false
+    if (radioPending) return true
+    if (state.index < state.queue.length - 1) return false
+    radioPending = true
+    var token = radioWaitToken
+    var result
+    try {
+      result = radioSession.onContinue()
+    } catch (error) {
+      result = false
+    }
+    Promise.resolve(result).catch(function () { return false }).then(function (appended) {
+      if (token !== radioWaitToken || radioSession === null) return
+      radioPending = false
+      if (appended === true && state.index < state.queue.length - 1) load(state.index + 1, true)
+    })
+    return true
+  }
+
   /** 排队跳下一首：提示停留 SKIP_DELAY_MS 后执行，期间换了歌或用户动手就作废。 */
   function scheduleFailureSkip(next) {
     cancelFailureSkip()
@@ -320,7 +388,16 @@ var mseFallbackToken = -1
   })
 
   var sessionApi = createPlayerSession({
-    getState: function () { return snapshot() },
+    getState: function () {
+      // The radio session ends on reload. Persist the listener's mode, not
+      // the temporary sequential order used to reach the end of each batch.
+      var saved = snapshot()
+      if (radioSession !== null) {
+        saved.playMode = radioSession.playMode
+        saved.loop = radioSession.loop
+      }
+      return saved
+    },
     getAudio: function () { return audio },
     patch: patch,
     emit: emit,
@@ -549,6 +626,7 @@ var mseFallbackToken = -1
     }
     if (state.loop === 'none' && state.index >= state.queue.length - 1) {
       stopElement()
+      radioTryContinue()
       return
     }
     var nextAtEnd = nextQueueIndex(state.queue.length, state.index, state.loop)
@@ -630,8 +708,9 @@ var mseFallbackToken = -1
       })
       var skipTo = onlineDecision.action === 'skip' ? nextQueueIndex(state.queue.length, state.index, state.loop) : -1
       if (skipTo < 0) {
-        errorStreak = 0
         stopElement()
+        if (onlineDecision.action === 'skip' && radioTryContinue()) return
+        errorStreak = 0
         return
       }
       stopElement()
@@ -1708,8 +1787,9 @@ var mseFallbackToken = -1
   function load(at, autoplay) {
     var item = state.queue[at]
     if (!item) return
-    // 新的加载（无论手动还是失败后排队的那次）让旧的「失败后跳曲」作废。
+    // 新的加载（无论手动还是失败后排队的那次）让旧的「失败后跳曲」与排队中的电台续批作废。
     cancelFailureSkip()
+    cancelRadioWait()
     // 用户「点了这首歌」：出事时这一条比任何堆栈都先说明问题在哪儿。
     if (typeof mpAction === 'function') {
       mpAction('load', {
@@ -2646,8 +2726,48 @@ var mseFallbackToken = -1
       state = playbackState.merge({ baseQueue: base, queue: queue, index: -1 })
       emit()
     },
+    /**
+     * 进入电台会话：先存下用户原先的播放模式（不写 prefs），会话期间临时顺序播，
+     * 到队尾由 onContinue 续下一批；退出时 onExit 通知上层清掉电台状态。
+     */
+    startRadio: function (list, at, onContinue, onExit) {
+      if (!Array.isArray(list) || list.length === 0) return false
+      radioStarting = true
+      if (radioSession !== null) leaveRadio('replaced')
+      radioSession = {
+        playMode: state.playMode,
+        loop: state.loop,
+        onContinue: typeof onContinue === 'function' ? onContinue : null,
+        onExit: typeof onExit === 'function' ? onExit : null,
+      }
+      radioPending = false
+      radioWaitToken += 1
+      state = playbackState.merge({ playMode: 'sequence', loop: 'none' })
+      try {
+        api.playList(list, at)
+      } finally {
+        radioStarting = false
+      }
+      return true
+    },
+    /** 电台续到的一批直接接在队尾（不打断正在播的这首）。 */
+    appendTracks: function (list) {
+      if (!Array.isArray(list) || list.length === 0) return 0
+      state = playbackState.merge({
+        queue: state.queue.concat(list),
+        baseQueue: state.baseQueue.concat(list),
+      })
+      emit()
+      sessionApi.savePlaybackState()
+      return list.length
+    },
+    /** 主动退出电台会话（外部没有别的出口时用；内部换队列/切模式也会自动退出）。 */
+    exitRadio: function () {
+      return leaveRadio('api')
+    },
     playList: function (list, at) {
       if (!list || list.length === 0) return
+      if (!radioStarting && radioSession !== null) leaveRadio('replaced')
       // A normal song selection ends podcast mode; the saved music queue is no longer
       // the thing to restore, because the listener has chosen a new song queue.
       if (state.podcastMode === true) {
@@ -2668,6 +2788,7 @@ var mseFallbackToken = -1
     /** Play an episode list without mixing it into the listener's music queue. */
     playPodcastList: function (list, at) {
       if (!Array.isArray(list) || list.length === 0) return
+      if (radioSession !== null) leaveRadio('podcast')
       if (savedPodcastPlayback === null) {
         savedPodcastPlayback = {
           baseQueue: state.baseQueue.slice(),
@@ -2735,6 +2856,7 @@ var mseFallbackToken = -1
         return
       }
       if (!sameQueue(list, state.queue)) {
+        if (radioSession !== null) leaveRadio('replaced')
         var base = list.slice()
         if (state.playMode === 'random') {
           var table = shuffledTable(base, base[at] || null)
@@ -2749,6 +2871,7 @@ var mseFallbackToken = -1
       load(at, true)
     },
     clearQueue: function () {
+      if (radioSession !== null) leaveRadio('cleared')
       if (mpHifiActive()) mpHifiStop()
       if (audio !== null) audio.pause()
       state = playbackState.merge({
@@ -2823,6 +2946,7 @@ var mseFallbackToken = -1
       api.moveQueue(at, target)
     },
     play: function () {
+      cancelRadioWait()
       cancelFailureSkip()
       if (typeof mpAction === 'function') mpAction('play')
       if (!leaderElection.isLeader()) return
@@ -2867,6 +2991,7 @@ var mseFallbackToken = -1
       }
     },
     pause: function () {
+      cancelRadioWait()
       cancelFailureSkip()
       if (typeof mpAction === 'function') mpAction('pause')
       pendingAutoplay = false
@@ -2892,7 +3017,10 @@ var mseFallbackToken = -1
       if (typeof mpAction === 'function') mpAction('next')
       if (state.queue.length === 0) return
       var next = nextQueueIndex(state.queue.length, state.index, state.loop)
-      if (next < 0) return
+      if (next < 0) {
+        radioTryContinue()
+        return
+      }
       load(next, true)
     },
     prev: function () {
@@ -3066,6 +3194,8 @@ var mseFallbackToken = -1
      */
     setPlayMode: function (value) {
       var next = value === 'one' ? 'one' : value === 'random' ? 'random' : 'sequence'
+      // 用户主动切模式即退出电台会话（会先还原进入前的模式，再按新值切）。
+      if (radioSession !== null) leaveRadio('mode')
       if (next === state.playMode) return state.playMode
       if (next === 'one') abortCrossfade()
       if (next === 'random') {
@@ -3093,6 +3223,7 @@ var mseFallbackToken = -1
       return next
     },
     clear: function () {
+      if (radioSession !== null) leaveRadio('cleared')
       loadToken += 1
       cancelPendingFetch()
       abortCrossfade()
@@ -3118,10 +3249,12 @@ var mseFallbackToken = -1
       media.syncMediaSession()
     },
     suspend: function () {
+      cancelRadioWait()
       if (foliaTransport !== null) foliaTransport.pause(foliaTransport.getActiveDeck())
       else if (audio) audio.pause()
     },
     destroy: function () {
+      if (radioSession !== null) leaveRadio('destroyed')
       leaderElection.stopLeaderElection()
       loadToken += 1
       cancelPendingFetch()

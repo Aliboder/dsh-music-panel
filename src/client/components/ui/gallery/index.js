@@ -69,6 +69,14 @@ function ComponentGallery(props) {
             h(Button, { variant: 'toolbar' }, t('gallery.toolbar')),
           ),
           h(GalleryCase, {
+            title: t('p3.radioMore'),
+            adapter: 'Button',
+            code: "h(Button, { variant: 'outline' }, t('p3.radioMore'))\nh(Button, { variant: 'outline', disabled: true }, t('p3.radioLoading'))",
+          },
+            h(Button, { variant: 'outline' }, t('p3.radioMore')),
+            h(Button, { variant: 'outline', disabled: true }, t('p3.radioLoading')),
+          ),
+          h(GalleryCase, {
             title: t('p3.removeOptions'),
             adapter: 'Button',
             code: "h(Button, { variant: 'outline' }, t('p3.deleteDisk'))\nh(Button, { variant: 'primary' }, t('p3.removeLibrary'))",

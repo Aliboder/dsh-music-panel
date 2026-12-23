@@ -9,3 +9,13 @@ P3_CSS += `.mpv3-player-vol{width:auto}.mpv3-queue-foot .mp-volume{flex:none}`;
 
 /* 队列脚部的「词」开关：与同一行的喇叭同盒（24 / R8），文字居中。 */
 P3_CSS += `.mpv3-queue-lyric{width:24px;height:24px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#cfd3d6);font-family:var(--dsw-font-family,inherit);font-size:12px;line-height:1;cursor:pointer}.mpv3-queue-lyric:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.08));color:var(--dsw-alias-label-primary,#f9fafb)}.mpv3-queue-lyric.is-on{color:var(--dsw-alias-state-business-primary,#7aaaff);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 14%,transparent)}.mpv3-queue-lyric:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#7aaaff));outline-offset:2px}`;
+
+/* 电台：推荐页卡片的「正在播放」徽标、顶部电台条与队列面板电台条。 */
+P3_CSS += `
+.mp-radio-badge.is-playing{left:auto;right:8px;background:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-label-on-color)}
+.mp-radio-now,.mpv3-queue-radio{display:flex;align-items:center;gap:8px;min-width:0;flex:none;padding:8px 12px;background:var(--dsw-alias-bg-layer-2)}
+.mp-radio-now{margin-bottom:14px;border-radius:var(--dsw-radius-md)}
+.mpv3-queue-radio{border-bottom:.5px solid var(--dsw-alias-border-l1)}
+.mp-radio-now-main{display:flex;flex:1;min-width:0;align-items:baseline;gap:2px 8px;flex-wrap:wrap;font-size:12px;line-height:16px;color:var(--dsw-alias-label-secondary)}
+.mp-radio-now-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--dsw-alias-label-primary)}
+`

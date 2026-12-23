@@ -2,7 +2,7 @@
  * Folia playbackNeighbors — the pure queue index rules for next/prev.
  *
  * Ported from Folia: src/utils/playbackNeighbors.ts
- * The plugin has no FM/stage mode yet, so the index helpers are kept verbatim.
+ * The player handles FM continuation when these helpers return no next track.
  */
 
 /** Next queue index; -1 at the end unless list loop wraps. */

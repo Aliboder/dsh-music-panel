@@ -92,6 +92,7 @@ function QueueLyricToggle() {
 
 function QueuePanel(props) {
   var snap = usePlayerSnapshot()
+  var radioState = useStore(p3RadioStore)
   var dragFrom = useRef(null)
   var listRef = useRef(null)
   var currentRowRef = useRef(null)
@@ -274,6 +275,7 @@ function QueuePanel(props) {
       h(IconButton, { icon: 'target', size: 15, title: t('page.locateCurrent'), onClick: function () { props.onLocate() } }),
       h(IconButton, { icon: 'x', size: 15, title: t('page.close'), onClick: props.onClose }),
     ),
+    radioState.active ? h(P3RadioStrip, { radioState: radioState, compact: true }) : null,
     clearArmed
       ? h('div', { className: 'mpv3-queue-confirm', role: 'alertdialog', 'aria-label': t('p3.clearQueue') },
           h('p', { className: 'mpv3-queue-confirm-text' }, t('p3.clearQueueConfirm')),

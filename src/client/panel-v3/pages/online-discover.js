@@ -5,23 +5,76 @@
 var P3_ONLINE_SONG_PAGE = 100
 
 /**
+ * 动态卡片封面按「远端地址内容」生成的稳定键：同一张远端图复用同一份缓存，
+ * 平台换了推荐图 → 地址变 → 键变 → 不会命中上一张旧图。
+ */
+function p3CoverUrlContentId(url) {
+  var text = String(url || '')
+  if (text === '') return ''
+  var hash = 2166136261
+  for (var i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  return 'u' + (hash >>> 0).toString(36)
+}
+
+/**
+ * 推荐页动态封面优先使用专辑和歌曲 ID，缺少 ID 时按地址区分。
+ */
+function p3DiscoverCardCover(track, fallbackId) {
+  var albumId = String((track && track.albumDetail && track.albumDetail.id) || (track && track.albumId) || '')
+  if (albumId !== '') return { id: albumId, kind: 'album' }
+  var songId = String((track && (track.onlineId || track.id)) || '')
+  if (songId !== '') return { id: songId, kind: 'song' }
+  if (track && track.coverUrl) return { id: p3CoverUrlContentId(track.coverUrl), kind: 'radio' }
+  return { id: String(fallbackId || ''), kind: 'playlist' }
+}
+
+/**
  * 推荐页（在线音源的「推荐」）：对齐 Folia 的推荐（电台）页——
  * 私人 FM、每日推荐、推荐歌单/猜你喜欢都摆成卡片，点卡进各自的页或直接起播。
  */
 function p3RadioCardOfCollection(collection, source) {
   var type = collection && collection.type === 'album' ? 'album' : collection && collection.type === 'radio' ? 'radio' : 'playlist'
+  var key = 'collection:' + String((collection && collection.source) || source) + ':' + String((collection && collection.id) || '')
+  var cover = String((collection && collection.cover) || '')
+  // 电台卡（猜你喜欢）的封面是动态推荐的首图：按 URL 内容身份缓存，换推荐即换图；
+  // 普通歌单/专辑卡按自身资源键缓存，维持与原先一致的键。
+  var radio = Boolean(collection && collection.personalFm)
   return {
-    key: 'collection:' + String((collection && collection.source) || source) + ':' + String((collection && collection.id) || ''),
-    kind: collection && collection.personalFm ? 'radio' : type,
+    key: key,
+    kind: radio ? 'radio' : type,
     name: String((collection && collection.name) || ''),
     sub: String((collection && (collection.description || collection.creator)) || (Number(collection && collection.trackCount) > 0 ? collection.trackCount + ' ' + t('p3.unitSong') : '')),
-    cover: String((collection && collection.cover) || ''),
+    cover: cover,
+    coverId: radio ? p3CoverUrlContentId(cover) : key,
+    coverKind: radio ? 'radio' : 'playlist',
     collection: collection,
   }
 }
 
+/** The recommendation page and queue share the same in-flight request. */
+function P3RadioStrip(props) {
+  var radioState = props.radioState
+  return h('div', { className: props.compact ? 'mpv3-queue-radio' : 'mp-radio-now' },
+    h(KitStateDot, { state: radioState.loading ? 'ongoing' : radioState.exhausted ? 'idle' : 'done' }),
+    h('div', { className: 'mp-radio-now-main' },
+      h('span', { className: 'mp-radio-now-title' }, t('p3.radioTitle', { name: radioState.name || t('p3.personalFm') })),
+      h('span', { role: 'status' }, radioState.exhausted ? t('p3.radioNoMore') : t('p3.radioQueued', { n: radioState.queued })),
+    ),
+    h(Button, {
+      variant: 'outline',
+      disabled: radioState.loading,
+      onClick: function () { void p3RadioMore() },
+    }, radioState.loading ? t('p3.radioLoading') : t('p3.radioMore')),
+  )
+}
+
 function P3DiscoverPage(props) {
   var source = props.route.source
+  var radioState = useStore(p3RadioStore)
+  var playerSnap = usePlayerSnapshot()
   // 上次抓到的推荐 feed：切窗口回来重新挂载时直接显示，不再自动重拉（刷新由用户点）。
   var cachedFeed = p3PageCacheGet('discover', source)
   var statePair = useState(cachedFeed
@@ -42,6 +95,11 @@ function P3DiscoverPage(props) {
   var fmPair = useState(false)
   var fmBusy = fmPair[0]
   var setFmBusy = fmPair[1]
+  var fmRequest = useRef(null)
+  useEffect(function () {
+    setFmBusy(false)
+    return function () { fmRequest.current = null }
+  }, [source])
   // Folia 的 FM 模式目录（getPersonalFmCatalog）：有这一族的平台才显示模式菜单。
   var fmModesPair = useState([])
   var fmModes = fmModesPair[0]
@@ -87,26 +145,36 @@ function P3DiscoverPage(props) {
     return function () { cancelled = true }
   }, [source, reload, refreshVersion])
 
-  function startFm(launch) {
-    if (fmBusy) return
+  function startFm(launch, meta) {
+    if (fmRequest.current) return
+    var before = player.getSnapshot()
+    var request = { source: source, launch: launch }
+    fmRequest.current = request
     setFmBusy(true)
-    var query = ''
-    if (launch && typeof launch === 'object') {
-      if (launch.mode) query += '&mode=' + encodeURIComponent(String(launch.mode))
-      if (launch.scene) query += '&scene=' + encodeURIComponent(String(launch.scene))
-      if (launch.station) query += '&station=' + encodeURIComponent(String(launch.station))
-    }
-    getJson(API + 'online/personal-fm?provider=' + encodeURIComponent(source) + query)
-      .then(function (body) {
-        var tracks = p3OnlineTrackList(Array.isArray(body && body.songs) ? body.songs : [])
+    p3RadioFetchBatch(request)
+      .then(function (tracks) {
+        // Do not take playback back from a later user selection.
+        var now = player.getSnapshot()
+        if (fmRequest.current !== request || now.index !== before.index || !sameQueue(now.queue, before.queue)) return
         if (tracks.length === 0) {
           showToast(t('p3.fmEmpty'))
           return
         }
-        p3PlayAll(tracks)
+        var info = meta && typeof meta === 'object' ? meta : {}
+        p3RadioStartSession({
+          key: String(info.key || 'fm'),
+          name: String(info.name || t('p3.personalFm')),
+          source: source,
+          launch: launch && typeof launch === 'object' ? launch : {},
+          tracks: tracks,
+        })
       })
-      .catch(function (error) { showToast(errorText(error)) })
-      .finally(function () { setFmBusy(false) })
+      .catch(function (error) { if (fmRequest.current === request) showToast(errorText(error)) })
+      .finally(function () {
+        if (fmRequest.current !== request) return
+        fmRequest.current = null
+        setFmBusy(false)
+      })
   }
 
   function toggleFmMenu() {
@@ -177,7 +245,8 @@ function P3DiscoverPage(props) {
   function openCollection(collection) {
     if (!collection) return
     if (collection.personalFm) {
-      startFm(collection.personalFm)
+      var radioCard = p3RadioCardOfCollection(collection, source)
+      startFm(collection.personalFm, { key: radioCard.key, name: radioCard.name })
       return
     }
     if (collection.type === 'album') {
@@ -196,41 +265,57 @@ function P3DiscoverPage(props) {
   if (state.phase === 'ready') {
     // 私人 FM 卡：Folia 的 radio feed 里 FM 只取封面；没有 FM 歌时也保留入口（点开才知道空）。
     if (p3SourceCaps(source).recommendations === true) {
+      var fmCover = p3DiscoverCardCover(state.personalFm[0], 'fm')
       cards.push({
         key: 'fm',
         kind: 'fm',
         name: t('p3.personalFm'),
         sub: t('p3.fmCardHint'),
         cover: String((state.personalFm[0] && state.personalFm[0].coverUrl) || ''),
+        coverId: fmCover.id,
+        coverKind: fmCover.kind,
       })
     }
     if (state.songs.length > 0) {
+      var dailyCover = p3DiscoverCardCover(state.songs[0], 'daily')
       cards.push({
         key: 'daily',
         kind: 'daily',
         name: t('p3.dailyRecommendations'),
         sub: state.songs.length + ' ' + t('p3.unitSong'),
         cover: String((state.songs[0] && state.songs[0].coverUrl) || ''),
+        coverId: dailyCover.id,
+        coverKind: dailyCover.kind,
       })
     }
     state.playlists.forEach(function (collection) { cards.push(p3RadioCardOfCollection(collection, source)) })
   }
+  var currentTrack = playerSnap.queue && playerSnap.index >= 0 ? playerSnap.queue[playerSnap.index] || null : null
   var grid = h('div', { className: 'mp-radio-grid' }, cards.map(function (card) {
+    var radioPlaying = radioState.active === true && radioState.source === source && radioState.key === card.key
+    var coverItem = { coverUrl: card.cover, coverId: card.coverId, coverKind: card.coverKind }
+    // 电台正在播时卡片封面直接跟当前播放曲目走（可能是后续批次里的歌）。
+    if (radioPlaying && currentTrack !== null && String(currentTrack.coverUrl || '') !== '') {
+      var liveCover = p3DiscoverCardCover(currentTrack, card.key)
+      coverItem = { coverUrl: String(currentTrack.coverUrl || ''), coverId: liveCover.id, coverKind: liveCover.kind }
+    }
     return h('button', {
       key: card.key,
       type: 'button',
       className: 'mp-radio-card',
+      disabled: fmBusy && (card.kind === 'fm' || Boolean(card.collection && card.collection.personalFm)),
       onClick: function () {
-        if (card.kind === 'fm') { startFm(); return }
+        if (card.kind === 'fm') { startFm(null, { key: card.key, name: card.name }); return }
         if (card.kind === 'daily') { openDaily(); return }
         openCollection(card.collection)
       },
       title: card.name,
     },
       h('div', { className: 'mp-radio-cover' },
-        card.cover ? h('img', { src: p3OnlineCover({ coverUrl: card.cover, id: card.key }, source, 'playlist'), alt: '', loading: 'lazy', decoding: 'async' }) : null,
+        coverItem.coverUrl ? h('img', { src: p3OnlineCover(coverItem, source, 'playlist'), alt: '', loading: 'lazy', decoding: 'async' }) : null,
         card.kind === 'fm' ? h('span', { className: 'mp-radio-badge' }, 'FM') : null,
         card.kind === 'daily' ? h('span', { className: 'mp-radio-badge' }, t('p3.dailyBadge')) : null,
+        radioPlaying ? h('span', { className: 'mp-radio-badge is-playing' }, playerSnap.playing ? t('p3.radioNowPlaying') : t('v2.paused')) : null,
       ),
       h('div', { className: 'mp-radio-title' }, card.name),
       card.sub ? h('div', { className: 'mp-radio-sub' }, card.sub) : null,
@@ -254,9 +339,13 @@ function P3DiscoverPage(props) {
       h(P3Empty, { icon: 'music', title: t('p3.discoverEmpty'), hint: t('p3.discoverEmptyHint') }),
     )
   }
+  var radioStrip = radioState.active && radioState.source === source
+    ? h(P3RadioStrip, { radioState: radioState })
+    : null
   return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner' },
     head,
     state.partial ? h('div', { className: 'mp-set-desc' }, t('p3.partialHint')) : null,
+    radioStrip,
     grid,
   ))
 }

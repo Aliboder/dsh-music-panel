@@ -137,9 +137,11 @@ function p3OnlineCover(item, source, kind) {
   if (!item) return ''
   return onlineCoverSrc({
     coverUrl: item.coverUrl || item.cover || '',
-    id: item.id || item.albumId || item.artistId || '',
+    // coverId/coverKind：封面实际属于哪个资源。推荐页的 FM、每日推荐卡片 id 固定，内容却会变，
+    // 得由调用方给出真实资源身份，否则 Host 按固定 id 落盘后永远返回第一张图。
+    id: item.coverId || item.id || item.albumId || item.artistId || '',
     coverArtId: item.coverArtId || '',
-  }, source, kind)
+  }, source, item.coverKind || kind)
 }
 
 function p3OnlineTrackList(raw) {

@@ -257,6 +257,9 @@ function SettingsSheet(props) {
       confirmTrash: deleteOriginals ? resetTrash.revision : undefined,
     })
       .then(function () {
+        // Discard the session's seen ids and any in-flight continuation
+        // before the short delay leading up to the window reload.
+        player.exitRadio()
         clearPluginLocalStorage()
         setResetBusy(false)
         setResetStage(0)

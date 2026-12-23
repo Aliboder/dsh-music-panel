@@ -16,7 +16,7 @@ function joinFiles(dir, names) {
 
 export function p3CoreSrc() {
   // model 层不含 React：视图原语在 panel-v3/ui/。
-  const model = joinFiles('src/client/panel-v3/model', ['sources.js', 'tracks.js', 'descriptors.js', 'play-actions.js', 'index.js'])
+  const model = joinFiles('src/client/panel-v3/model', ['sources.js', 'tracks.js', 'descriptors.js', 'play-actions.js', 'radio-session.js', 'index.js'])
   const ui = joinFiles('src/client/panel-v3/ui', ['menu.js', 'list.js', 'primitives.js'])
   return model + '\n' + ui
 }

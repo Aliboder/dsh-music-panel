@@ -106,8 +106,10 @@ globalThis.document = {
 const fetchedUrls = []
 /** 测试可以替换这几条 JSON 路由（恢复上次播放要用到 state 与 library）。 */
 const jsonRoutes = new Map()
-globalThis.fetch = async (url) => {
+const savedStates = []
+globalThis.fetch = async (url, options) => {
   const href = String(url)
+  if (href.endsWith('/state') && options?.method === 'POST') savedStates.push(JSON.parse(options.body))
   fetchedUrls.push(href)
   const key = [...jsonRoutes.keys()].find((candidate) => href.includes(candidate))
   return {
@@ -273,4 +275,48 @@ test('放完一首会自动进入下一首（deck 的 ended 事件）', async ()
   audio.dispatch('ended')
   await settle(20)
   assert.equal(player.getSnapshot().index, 1, 'ended 之后前进一首')
+})
+
+test('电台只在播放期间使用顺序模式，连续续批不覆盖用户的单曲循环存档', async () => {
+  player.setPlayMode('one')
+  let batch = 0
+  const before = savedStates.length
+  player.startRadio([track('fm0')], 0, async () => {
+    player.appendTracks([track('fm' + (++batch))])
+    return true
+  })
+  await settle()
+  player.getActiveAudio().dispatch('ended')
+  await settle()
+  player.next()
+  await settle()
+  assert.equal(player.getSnapshot().index, 2)
+  assert.equal(player.getSnapshot().playMode, 'sequence')
+  player.playList([track('ordinary')], 0)
+  assert.equal(player.getSnapshot().playMode, 'one')
+  const writes = savedStates.slice(before).filter(s => s.queue[0]?.title === 'fm0')
+  assert.ok(writes.length)
+  assert.ok(writes.every(s => s.playMode === 'one' && s.loop === 'one'))
+})
+
+test('队尾续歌时连点下一首只取一批，暂停后到达的歌曲不抢播', async () => {
+  player.setPlayMode('random')
+  let finish
+  let calls = 0
+  player.startRadio([track('waiting')], 0, () => new Promise(resolve => {
+    calls++
+    finish = () => { player.appendTracks([track('late')]); resolve(true) }
+  }))
+  await settle()
+  player.next()
+  player.next()
+  assert.equal(calls, 1)
+  player.pause()
+  finish()
+  await settle()
+  const state = player.getSnapshot()
+  player.clearQueue()
+  assert.equal(player.getSnapshot().playMode, 'random')
+  assert.equal(state.index, 0)
+  assert.equal(state.playing, false)
 })
