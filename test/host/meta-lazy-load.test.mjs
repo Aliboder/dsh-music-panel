@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { rmSync } from 'node:fs'
+import { mkdtemp, writeFile } from 'node:fs/promises'
 import { registerHooks } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,6 +20,9 @@ const hooks = registerHooks({
 })
 
 const home = await mkdtemp(join(tmpdir(), 'dsh-music-activation-'))
+// apply() starts cache initialization without returning its promise. Let Node
+// drain the pending writes before deleting this test process's temporary home.
+process.once('exit', () => rmSync(home, { recursive: true, force: true }))
 const disposers = []
 try {
   const { apply } = await import('../../index.js')
@@ -60,6 +64,5 @@ try {
 } finally {
   hooks.deregister()
   for (const dispose of disposers.reverse()) await dispose()
-  await rm(home, { recursive: true, force: true })
 }
 console.log('meta-lazy-load.test.mjs ok')
