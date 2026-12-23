@@ -75,6 +75,7 @@ var PREF_DEFAULTS = {
   lyricStyleChosen: false,
   /** Style ids in the random lyric pool; null means every real style (including 静止). */
   lyricStyleRandomPool: null,
+  tuneTuning: { character: 'original', scene: 'auto', keywordColors: true },
   /** Folia classic's own tuning; defaults are the upstream DEFAULT_CLASSIC_TUNING. */
   nebbiaTuning: {
     appear: ['write', 'fade'],

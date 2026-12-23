@@ -20,6 +20,10 @@
   [`mirror.manifest.json`](mirror.manifest.json)：每条记录登记时的上游 SHA256。上游一变，校验脚本就报错，逼人复核适配是否仍需要。
 - 构建入口与 bundle 在 `src/folia-build/` 与 `src/host/vendor/`，不在这里。
 
+## 补充镜像
+
+旧版参考目录尚无「调谐」。`src/components/visualizer/tune/` 的文件原样来自 [Folia 20381e2a](https://github.com/chthollyphile/folia-major/tree/20381e2ad5faa65f5effd6419c918ab10c8d1761/src/components/visualizer/tune)，由 `mirror.manifest.json` 中的 `supplement` 固定提交号与每个文件的 SHA256。检出 `A_other/upstream/folia-current` 时，校验脚本还会逐一核对其中的同路径原件。
+
 ## 命令
 
 洛雪音源的镜像来自 [Folia 20381e2a](https://github.com/chthollyphile/folia-major/tree/20381e2ad5faa65f5effd6419c918ab10c8d1761/sources/lxmusic)。

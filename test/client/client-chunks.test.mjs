@@ -23,6 +23,7 @@ const chunks = JSON.parse(readFileSync(join(ROOT, 'src/client/chunks.json'), 'ut
 // Chunk 是压缩产物，用各 bundle 的导出名做标记（属性名不会被压缩）。
 const bundleMarkers = [
   ['styles', 'DEFAULT_METAPHOR_TUNING'],
+  ['styles', 'DEFAULT_TUNE_TUNING'],
   ['backgrounds', 'VISUALIZER_BACKGROUND_REGISTRY'],
   ['pendolo', 'VisualizerPendolo'],
 ]

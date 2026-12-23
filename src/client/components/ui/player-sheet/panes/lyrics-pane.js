@@ -40,6 +40,7 @@ function createLyricsPane(deps) {
   var pendoloTuningBlock = deps.pendoloTuningBlock
   var dioramaTuningBlock = deps.dioramaTuningBlock
   var temperaTuningBlock = deps.temperaTuningBlock
+  var tuneTuningBlock = deps.tuneTuningBlock
   var metaphorTuningBlock = deps.metaphorTuningBlock
   var nebbiaTuningBlock = deps.nebbiaTuningBlock
 
@@ -356,6 +357,7 @@ function createLyricsPane(deps) {
     if (style === 'diorama') blocks.push(dioramaTuningBlock())
     if (style === 'tempera') blocks.push(temperaTuningBlock())
     if (style === 'nebbia') blocks.push(nebbiaTuningBlock())
+    if (style === 'tune') blocks.push(tuneTuningBlock())
     if (style === 'metaphor') blocks.push(metaphorTuningBlock())
     if (style === 'cadenza') blocks.push(cadenzaTuningBlock())
     if (style === 'cappella') blocks.push(cappellaTuningBlock())

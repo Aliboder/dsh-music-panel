@@ -1,12 +1,24 @@
+// 与 Folia tune/tuning.ts 一致。启动时归一化偏好无需加载视觉包。
+var MP_TUNE_CHARACTERS = ['original', 'chatgpt', 'claude', 'deepseek', 'gemini', 'folia', 'kimi', 'glm']
+var MP_TUNE_SCENES = ['auto', 'flight', 'hills', 'room', 'snow']
+
 /**
  * Folia 各歌词样式的 tuning 归一化：把存下来的值清洗回该样式的合法范围。
  *
- * 15 组样式的范围/枚举各不相同，全部照上游
+ * 各组样式的范围/枚举各不相同，全部照上游
  * resolve() 的默认值来，属于「随上游变」的数据型代码；和读写偏好不是一条演进轴。
  *
  * @param {Record<string, unknown>} merged 已经合并过默认值的偏好对象（原地改写）
  */
 function normalizeTuningPrefs(merged) {
+  var tune = merged.tuneTuning || {}
+  var tuneDefaults = PREF_DEFAULTS.tuneTuning
+  merged.tuneTuning = {
+    character: MP_TUNE_CHARACTERS.includes(tune.character) ? tune.character : tuneDefaults.character,
+    scene: MP_TUNE_SCENES.includes(tune.scene) ? tune.scene : tuneDefaults.scene,
+    keywordColors: typeof tune.keywordColors === 'boolean' ? tune.keywordColors : tuneDefaults.keywordColors,
+  }
+
   // Folia monet tuning: visibility, portrait and audio options.
   var monetDefaults = PREF_DEFAULTS.monetTuning
   var storedMonet = merged.monetTuning && typeof merged.monetTuning === 'object' ? merged.monetTuning : {}

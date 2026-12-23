@@ -222,6 +222,11 @@ var MP_THEME_CSS_OVERLAYS = [
   '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-text{flex:0 0 auto;min-width:0}',
   '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-control{width:100%;min-width:0;margin-left:0;justify-content:flex-start;flex-wrap:nowrap}',
   '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-control > *{width:100%;min-width:0;max-width:100%}',
+  '.mp-tune-characters{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(76px,22%)),1fr));gap:6px}',
+  '.mp-tune-characters>button{height:auto;min-width:0;padding:6px 2px}',
+  '.mp-tune-character{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}',
+  '.mp-tune-character canvas{width:64px;height:40px;image-rendering:pixelated}',
+  '.mp-tuning-grid .mp-set-row.mp-tune-keywords{grid-template-columns:minmax(0,1fr) auto}',
   '.mp-tuning-grid .mp-set-row.mp-tuning-range .mp-set-control{width:100%;min-width:0}',
   '.mp-tuning-grid .mp-set-row.mp-tuning-range .mp-set-control{width:100%;min-width:0;flex-wrap:nowrap}',
   // 滑杆要有能拖的长度：两列网格里控制列最小 96px，再被卡片级的 max-width:68% 一压，

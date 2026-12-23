@@ -24,6 +24,27 @@ const composerSource = composerSrc()
 const i18nSource = i18nText()
 const profileSource = readFileSync(join(root, 'src/client/services/player/effects/profile.js'), 'utf8')
 
+test('调谐与其他外观偏好共用现有存储，清空插件数据后恢复默认值', () => {
+  const data = new Map([['other.prefs', 'keep']])
+  const localStorage = {
+    get length() { return data.size },
+    key: index => [...data.keys()][index],
+    getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+    removeItem: key => data.delete(key),
+  }
+  const sandbox = { window: { localStorage }, createStore: () => ({ set() {} }) }
+  const clear = source.match(/function clearPluginLocalStorage\(\) \{[\s\S]*?\n  \}/)[0]
+  runInNewContext(prefsSource + '\n' + clear, sandbox)
+  const tuneTuning = { character: 'deepseek', scene: 'snow', keywordColors: false }
+  sandbox.savePrefs({ lyricStyle: 'tune', tuneTuning })
+  assert.deepEqual([...data.keys()], ['other.prefs', 'music.prefs.v2'])
+  assert.deepEqual({ ...sandbox.readPrefs().tuneTuning }, tuneTuning)
+  sandbox.clearPluginLocalStorage()
+  assert.deepEqual([...data.keys()], ['other.prefs'])
+  assert.deepEqual({ ...sandbox.readPrefs().tuneTuning }, { character: 'original', scene: 'auto', keywordColors: true })
+})
+
 test('local removal defaults to hiding, moving files requires a second explicit choice', async () => {
   const calls = []
   const layers = []

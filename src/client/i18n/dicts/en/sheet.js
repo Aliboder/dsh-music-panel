@@ -216,6 +216,7 @@ var MP_I18N_EN_SHEET = {
     'sheet.foliaStyleCladdagh': 'Claddagh',
     'sheet.foliaStyleCadenza': 'Cadenza',
     'sheet.foliaStyleLumiere': 'Lumiere',
+    'sheet.foliaStyleTune': 'Tune',
     'sheet.foliaStyleSonnet': 'Sonnet',
     'sheet.foliaStyleTempera': 'Tempera',
     'sheet.foliaStyleHanabi': 'Hanabi',

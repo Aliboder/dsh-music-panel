@@ -154,10 +154,35 @@
     {
       "path": "src/utils/coverUrl.ts",
       "upstreamSha256": "d7be8884e6366d0ef428cdaf4a2f30c07a74b6f06f9a8e9246459605e0d65ac8"
-    },
-    {
-      "path": "src/utils/themeColorMath.ts",
-      "upstreamSha256": "68cfecb260bfcea91e1fea0e48a4b099838fe35a9509fe8747bb84a88ddc0f8a"
     }
-  ]
+  ],
+  "supplement": {
+    "revision": "20381e2ad5faa65f5effd6419c918ab10c8d1761",
+    "files": {
+      "src/components/visualizer/tune/TuneSettingsPanel.tsx": "4fc46fab9abb5ff5550e391fb5a9d97b802d043d607d974d91c4fff1b500af6f",
+      "src/components/visualizer/tune/VisualizerTune.tsx": "6bd44d2e79fdb42e4c3b2e7adf8412a8c92f2619732fcf91efffca638e0544ae",
+      "src/components/visualizer/tune/actor.ts": "8be11225840fbb6997bf5c778646e32c7373e6689cddb2140c77a1dd3d201fa6",
+      "src/components/visualizer/tune/decorations.ts": "40a07af4ddf787f1227716f5dec8a9e0ad123228db8ba601fb22591a48837445",
+      "src/components/visualizer/tune/display.ts": "6bc0a32ae83a8e0ef59015290fc712d4e28149ec777b63ffbad41c3e80263dfa",
+      "src/components/visualizer/tune/effects.ts": "995b45fc74cc8b2f9be22ea5be7fc30220c33e8cec02d11bb2b390a9140b4930",
+      "src/components/visualizer/tune/entry.tsx": "b8b9b894bc0a462285830c0bd284bbcc5a80b9911ea61e81bd58bde9c569dcca",
+      "src/components/visualizer/tune/fonts/README.md": "35813d01f7fdddd71783dcfaa330343bb766d1b206df5ad8606a0c57a12a4e2c",
+      "src/components/visualizer/tune/fonts/fusion-pixel-10px.fpx": "6ae882570f8063a9eca8ec00c52c23bed1a75637c064fb5e6c4c938267d97b0a",
+      "src/components/visualizer/tune/grid.ts": "eab809a9ec2e486570e6786437acbaaf457563725ed312c490ed3caa10ebb938",
+      "src/components/visualizer/tune/keywords.ts": "dd61aefd31d31dd7d403721e9c02c6a798cb11dea1f5c2f4e10789d1b2478ae5",
+      "src/components/visualizer/tune/landscape.ts": "cb2bd1768e7184e14a01fe6ca828518bf177c5a501a0ed558a3bfb4d9e9a774a",
+      "src/components/visualizer/tune/lyricLayer.ts": "53407e451a8098d0a9c13369cdae4d1fbee7b45af06ba979e3e27ac0a9cdc435",
+      "src/components/visualizer/tune/lyrics.ts": "5d425b6460e289d2bc56ceebd2c9f741b6f5b140dc6e0ce4d3c470d631c7de91",
+      "src/components/visualizer/tune/mood.ts": "f18532879ac3a3e9de16025e271112d0dd04657a21d529f3ae94507b17120c54",
+      "src/components/visualizer/tune/pet.ts": "b371945f06b49056fb7a2e53c78b274a617f27941852d05b15891bbd13a5a8ca",
+      "src/components/visualizer/tune/portraits.ts": "d07b019edb1cb7513713081e035dbce5f7a9f092199d057efbbc9e9fb1e284d7",
+      "src/components/visualizer/tune/props.ts": "51813b676cc26d515cdad8e4bea879ce9f6a1851877621de91e886af83e9f82d",
+      "src/components/visualizer/tune/runtime.ts": "167cbf9c663fb3cf2c75999d30a055ab4720bd485011d37bc5773aa1e59d3649",
+      "src/components/visualizer/tune/scenes.ts": "d685b124bb5d61c09bfceb51462c3960350ca310bfa5b548b37e5c6a0638d675",
+      "src/components/visualizer/tune/shownScene.ts": "45620602ae8ecdbcb82a4162e495683aa4a47fe9a5e800a0a1a35d4eb8db1e05",
+      "src/components/visualizer/tune/stage.ts": "ea852acb2265acf3e59e1db1373dd6ee996192d4107295e353fe6191f79a0096",
+      "src/components/visualizer/tune/tricks.ts": "3ffcc58a336a8cc0ea400521934920c1afcbc6653c0ca2773853ddf7b4974a92",
+      "src/components/visualizer/tune/tuning.ts": "c16cec64d1c65d23bd1302f30074f812705e8b9d63d9bd0e09ecb49b405dc0dd"
+    }
+  }
 }

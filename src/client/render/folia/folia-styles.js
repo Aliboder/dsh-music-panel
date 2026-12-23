@@ -11,6 +11,7 @@
 
 var FOLIA_STYLE_META = [
   // Same order values as each style's own entry.tsx in Folia.
+  { id: 'tune', labelKey: 'sheet.foliaStyleTune', glyph: 'note', order: 5 },
   { id: 'sonnet', labelKey: 'sheet.foliaStyleSonnet', glyph: 'note', order: 10 },
   { id: 'tempera', labelKey: 'sheet.foliaStyleTempera', glyph: 'note', order: 20 },
   { id: 'lumiere', labelKey: 'sheet.foliaStyleLumiere', glyph: 'note', order: 25 },
@@ -143,7 +144,7 @@ function FoliaStyleHost(props) {
     }
     return h(
       FoliaStyleBoundary,
-      { key: String(props.mode) + '|' + String(props.seed || ''), styleProps: props },
+      { key: props.mode === 'tune' ? 'tune' : String(props.mode) + '|' + String(props.seed || ''), styleProps: props },
       content,
     )
   }
@@ -162,6 +163,13 @@ class FoliaStyleBoundary extends React.Component {
 
   static getDerivedStateFromError(error) {
     return { failed: true, error: error }
+  }
+
+  componentDidUpdate(previous) {
+    // 调谐换歌时保留 Pixi 舞台，失败后仍允许下一首重试。
+    if (this.state.failed && previous.styleProps.seed !== this.props.styleProps.seed) {
+      this.setState({ failed: false, error: null })
+    }
   }
 
   componentDidCatch(error) {

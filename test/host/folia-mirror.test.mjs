@@ -7,9 +7,13 @@
  */
 
 import assert from 'node:assert/strict'
-import { checkFoliaMirror } from '../../scripts/check-folia-mirror.mjs'
+import { checkFoliaMirror, readManifest } from '../../scripts/check-folia-mirror.mjs'
 
 const result = checkFoliaMirror()
+const { supplement } = readManifest()
+assert.match(supplement.files['src/components/visualizer/tune/entry.tsx'], /^[a-f0-9]{64}$/)
+assert.match(supplement.files['src/components/visualizer/tune/fonts/fusion-pixel-10px.fpx'], /^[a-f0-9]{64}$/)
+assert.ok(result.checked >= Object.keys(supplement.files).length, '补充镜像在无上游检出的环境中也应校验')
 
 if (result.skipped === true) {
   console.log('folia-mirror.test skipped: ' + result.reason)

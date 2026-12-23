@@ -127,6 +127,7 @@ const expected = [
   'nebbia',
   'diorama',
   'metaphor',
+  'tune',
 ]
 assert.deepEqual(Object.keys(entries).sort(), [...expected].sort())
 for (const mode of expected) {
@@ -164,7 +165,7 @@ for (const mode of expected) {
 assert.ok(Array.isArray(internals.FOLIA_STYLE_META))
 assert.deepEqual(
   internals.FOLIA_STYLE_META.map((item) => item.id),
-  ['sonnet', 'tempera', 'lumiere', 'hanabi', 'machi', 'nebbia', 'metaphor', 'classic', 'cadenza', 'partita', 'fume', 'tilt', 'claddagh', 'monet', 'cappella', 'diorama', 'still'],
+  ['tune', 'sonnet', 'tempera', 'lumiere', 'hanabi', 'machi', 'nebbia', 'metaphor', 'classic', 'cadenza', 'partita', 'fume', 'tilt', 'claddagh', 'monet', 'cappella', 'diorama', 'still'],
   'style order follows the upstream entry order values',
 )
 assert.deepEqual(
@@ -174,6 +175,15 @@ assert.deepEqual(
 
 // Folia's classic, monet and the machi engine all register through the same catalog.
 const catalog = internals.mpStyleCatalog()
+assert.equal(catalog[0].id, 'tune')
+assert.equal(catalog[0].order, entries.tune.order)
+assert.deepEqual(styles.DEFAULT_TUNE_TUNING, { character: 'original', scene: 'auto', keywordColors: true })
+assert.equal(entries.tune.background, false)
+assert.equal(entries.tune.beatEffects[0].id, 'tune.actorBeat')
+assert.equal(typeof styles.TunePortrait, 'function')
+const selected = { character: 'deepseek', scene: 'snow', keywordColors: false }
+const view = entries.tune.render({ visualizerTunings: { tune: selected } })
+for (const [key, value] of Object.entries(selected)) assert.equal(view.props[key], value, 'forward tune option ' + key)
 for (const id of ['classic', 'monet', 'pendolo', ...expected]) {
   assert.ok(
     catalog.some((style) => style.id === id),

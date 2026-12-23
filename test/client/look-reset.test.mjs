@@ -26,7 +26,7 @@ test('every lyric style has a tuning preference to reset', () => {
   const block = sheet.slice(sheet.indexOf('var STYLE_TUNING_PREF = {'), sheet.indexOf('/** 样式参数的重置'))
   for (const style of [
     'classic', 'tilt', 'partita', 'fume', 'claddagh', 'hanabi', 'cadenza', 'sonnet',
-    'monet', 'machi', 'lumiere', 'pendolo', 'diorama', 'tempera', 'nebbia', 'metaphor',
+    'monet', 'machi', 'lumiere', 'pendolo', 'diorama', 'tempera', 'nebbia', 'metaphor', 'tune',
   ]) {
     assert.ok(block.includes(style + ':'), style + ' has a tuning key')
   }

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { dirname } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { createRoutes, onlineSongId, parseRange, resolveTrack } from '../../src/host/http/routes.js'
 import { fakeReq, fakeRes, tempWav } from '../helpers.mjs'
 
@@ -147,6 +149,26 @@ assert.ok(eqBody.results.length > 0 && eqBody.results.length <= 5, 'the limit is
 assert.equal(eqBody.results[0].bands.length, 10, 'each result carries ten bands')
 assert.ok(eqBody.results.every((row) => /airpods/i.test(row.name)), 'results match the query')
 assert.ok(Array.isArray(eqBody.sources) && eqBody.sources.length > 3, 'sources are listed')
+
+// The lazy font URL resolves to the exact upstream FPX1 glyphs, with no arbitrary asset reads.
+res = fakeRes()
+res.end = function (bytes) { this.body = bytes; this.writableEnded = true }
+await handle(fakeReq('/music/assets/tune/fusion-pixel-10px.fpx'), res)
+assert.equal(res.status, 200)
+assert.equal(res.headers['content-type'], 'application/octet-stream')
+assert.equal(res.headers['content-encoding'], 'gzip')
+const font = gunzipSync(res.body)
+assert.equal(font.toString('ascii', 0, 4), 'FPX1')
+assert.deepEqual(font, readFileSync(new URL('../../folia/src/components/visualizer/tune/fonts/fusion-pixel-10px.fpx', import.meta.url)))
+res = fakeRes()
+await handle(fakeReq('/music/assets/tune/nope.fpx'), res)
+assert.equal(res.status, 404)
+
+res = fakeRes()
+await handle(fakeReq('/music/assets/lyric-style-thumbs/tune.webp'), res)
+assert.equal(res.status, 200)
+assert.equal(res.headers['content-type'], 'image/webp')
+assert.ok(res.body.startsWith('RIFF'))
 
 // icu-folia data: gzipped assets shipped with the plugin, served with Content-Encoding.
 res = fakeRes()

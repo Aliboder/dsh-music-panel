@@ -5416,7 +5416,8 @@ function __mpBackgroundsBundle() {
       machiScreenFlash: "machi.screenFlash",
       nebbiaDrizzleRide: "nebbia.drizzleRide",
       nebbiaAquaBeat: "nebbia.aquaBeat",
-      metaphorAnnihilation: "metaphor.annihilation"
+      metaphorAnnihilation: "metaphor.annihilation",
+      tuneActorBeat: "tune.actorBeat"
     };
   
     // folia/src/components/visualizer/backgrounds/latent/LatentBackground.tsx

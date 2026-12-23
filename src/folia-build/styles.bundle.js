@@ -1054,24 +1054,24 @@ function __mpStylesBundle() {
         mix = (from, to3, amount) => from + (to3 - from) * amount;
         FALLBACK_RGB = { r: 255, g: 255, b: 255 };
         isFiniteChannel = (value) => Number.isFinite(value);
-        formatRgba = (channels, alpha) => `rgba(${Math.round(clamp2(channels.r, 0, 255))}, ${Math.round(clamp2(channels.g, 0, 255))}, ${Math.round(clamp2(channels.b, 0, 255))}, ${alpha})`;
+        formatRgba = (channels2, alpha) => `rgba(${Math.round(clamp2(channels2.r, 0, 255))}, ${Math.round(clamp2(channels2.g, 0, 255))}, ${Math.round(clamp2(channels2.b, 0, 255))}, ${alpha})`;
         readColor = (normalizedColor) => {
           if (!normalizedColor) return "fallback";
           if (normalizedColor.startsWith("#")) {
-            const hex = normalizedColor.slice(1);
+            const hex2 = normalizedColor.slice(1);
             const parse = (value) => Number.parseInt(value, 16);
-            if (/^[0-9a-fA-F]{3}$/.test(hex)) {
+            if (/^[0-9a-fA-F]{3}$/.test(hex2)) {
               return {
-                r: parse(hex[0] + hex[0]),
-                g: parse(hex[1] + hex[1]),
-                b: parse(hex[2] + hex[2])
+                r: parse(hex2[0] + hex2[0]),
+                g: parse(hex2[1] + hex2[1]),
+                b: parse(hex2[2] + hex2[2])
               };
             }
-            if (/^[0-9a-fA-F]{6}$/.test(hex)) {
+            if (/^[0-9a-fA-F]{6}$/.test(hex2)) {
               return {
-                r: parse(hex.slice(0, 2)),
-                g: parse(hex.slice(2, 4)),
-                b: parse(hex.slice(4, 6))
+                r: parse(hex2.slice(0, 2)),
+                g: parse(hex2.slice(2, 4)),
+                b: parse(hex2.slice(4, 6))
               };
             }
             return "fallback";
@@ -2504,23 +2504,23 @@ function __mpStylesBundle() {
             let rowReachTop = 0;
             let rowReachBottom = 0;
             const placementOf = (i) => {
-              const random = (offset) => {
+              const random2 = (offset) => {
                 const x = Math.sin(seed + i + offset) * 1e4;
                 return x - Math.floor(x);
               };
               return {
                 width: wordWidths[i] ?? 0,
                 pose: {
-                  scale: isChaotic ? 0.8 + random(4) * 0.6 : 1.1 + random(4) * 0.2,
-                  rotate: resolvedClassicTuning.enableWordRotation ? (random(3) - 0.5) * baseRotate * 2 : 0,
-                  passedRotate: resolvedClassicTuning.enableWordRotation ? (random(8) - 0.5) * 45 : 0
+                  scale: isChaotic ? 0.8 + random2(4) * 0.6 : 1.1 + random2(4) * 0.2,
+                  rotate: resolvedClassicTuning.enableWordRotation ? (random2(3) - 0.5) * baseRotate * 2 : 0,
+                  passedRotate: resolvedClassicTuning.enableWordRotation ? (random2(8) - 0.5) * 45 : 0
                 },
-                offset: { x: (random(1) - 0.5) * baseSpread * 2, y: (random(2) - 0.5) * baseSpread * 2 }
+                offset: { x: (random2(1) - 0.5) * baseSpread * 2, y: (random2(2) - 0.5) * baseSpread * 2 }
               };
             };
             const wordConfigs2 = displayWords.map((w, i) => {
               const wordSeed = seed + i;
-              const random = (offset) => {
+              const random2 = (offset) => {
                 const x = Math.sin(wordSeed + offset) * 1e4;
                 return x - Math.floor(x);
               };
@@ -2528,7 +2528,7 @@ function __mpStylesBundle() {
                 return {
                   id: `${w.text}-${i}-${seed}`,
                   x: 0,
-                  y: (random(2) - 0.5) * 15,
+                  y: (random2(2) - 0.5) * 15,
                   // Slight vertical randomness
                   rotate: 0,
                   scale: 1.5,
@@ -2541,7 +2541,7 @@ function __mpStylesBundle() {
               const wordConfigScale = placement.pose.scale;
               const xVal = placement.offset.x;
               const yVal = placement.offset.y;
-              let marginRight = isChaotic ? `${random(5) * 1.5}rem` : "0.8rem";
+              let marginRight = isChaotic ? `${random2(5) * 1.5}rem` : "0.8rem";
               if (!resolvedClassicTuning.useLegacyLayout) {
                 const w_i = wordWidths[i] ?? 0;
                 const s_i = wordConfigScale * 1.4;
@@ -2580,7 +2580,7 @@ function __mpStylesBundle() {
                 rotate: placement.pose.rotate,
                 scale: wordConfigScale,
                 marginRight,
-                alignSelf: isChaotic && random(6) > 0.7 ? random(7) > 0.5 ? "flex-start" : "flex-end" : "auto",
+                alignSelf: isChaotic && random2(6) > 0.7 ? random2(7) > 0.5 ? "flex-start" : "flex-end" : "auto",
                 passedRotate: placement.pose.passedRotate
               };
             });
@@ -4651,12 +4651,12 @@ function __mpStylesBundle() {
     function joinTextParts(parts) {
       return parts.length === 1 ? parts[0] : parts.join("");
     }
-    function joinReversedPrefixParts(prefixParts, tail) {
+    function joinReversedPrefixParts(prefixParts, tail2) {
       const parts = [];
       for (let i = prefixParts.length - 1; i >= 0; i--) {
         parts.push(prefixParts[i]);
       }
-      parts.push(tail);
+      parts.push(tail2);
       return joinTextParts(parts);
     }
     function splitSegmentByBreakKind(segment2, isWordLike, start, whiteSpace) {
@@ -5851,9 +5851,9 @@ function __mpStylesBundle() {
           if (previousGrapheme === null) {
             advances2.push(currentWidth);
           } else {
-            const pair = previousGrapheme + grapheme;
-            const pairMetrics = getSegmentMetrics(pair, cache2);
-            advances2.push(getCorrectedSegmentWidth(pair, pairMetrics, emojiCorrection) - previousWidth);
+            const pair2 = previousGrapheme + grapheme;
+            const pairMetrics = getSegmentMetrics(pair2, cache2);
+            advances2.push(getCorrectedSegmentWidth(pair2, pairMetrics, emojiCorrection) - previousWidth);
           }
           previousGrapheme = grapheme;
           previousWidth = currentWidth;
@@ -6860,10 +6860,10 @@ function __mpStylesBundle() {
           });
           return ranges;
         };
-        buildCharacterRevealTimes = (line2, characters) => {
-          const revealTimes = characters.map(() => Number.POSITIVE_INFINITY);
+        buildCharacterRevealTimes = (line2, characters2) => {
+          const revealTimes = characters2.map(() => Number.POSITIVE_INFINITY);
           const lineTimeline = buildLineGraphemeTimeline(line2);
-          if (lineTimeline.length === characters.length) {
+          if (lineTimeline.length === characters2.length) {
             lineTimeline.forEach((timing, index) => {
               revealTimes[index] = timing.startTime;
             });
@@ -6916,10 +6916,10 @@ function __mpStylesBundle() {
         };
         getBubbleTargetCharacterCount = (metrics, currentTime) => getCharacterCountAtTime(metrics.bubbleTargetTimes, currentTime);
         getTimestampReadyTime = (metrics, line2) => metrics?.timestampReadyTime ?? line2.endTime;
-        buildCharacterFadeDurationsMs = (line2, characters) => {
-          const fadeDurationsMs = characters.map(() => DEFAULT_CHAR_FADE_MS);
+        buildCharacterFadeDurationsMs = (line2, characters2) => {
+          const fadeDurationsMs = characters2.map(() => DEFAULT_CHAR_FADE_MS);
           const lineTimeline = buildLineGraphemeTimeline(line2);
-          if (lineTimeline.length === characters.length) {
+          if (lineTimeline.length === characters2.length) {
             lineTimeline.forEach((timing, index) => {
               fadeDurationsMs[index] = Math.max((timing.endTime - timing.startTime) * 1e3, MIN_CHAR_FADE_MS);
             });
@@ -6956,9 +6956,9 @@ function __mpStylesBundle() {
           }, line2.startTime);
         };
         getCharacterRevealPlan = (line2) => {
-          const characters = Array.from(line2.fullText);
-          const fadeDurationsMs = buildCharacterFadeDurationsMs(line2, characters);
-          return { characters, fadeDurationsMs };
+          const characters2 = Array.from(line2.fullText);
+          const fadeDurationsMs = buildCharacterFadeDurationsMs(line2, characters2);
+          return { characters: characters2, fadeDurationsMs };
         };
       }
     });
@@ -7043,14 +7043,14 @@ function __mpStylesBundle() {
             cache2.set(cacheKey, cached);
             return cached;
           }
-          const characters = getLineCharacters(line2);
-          const revealTimes = buildCharacterRevealTimes(line2, characters);
-          const fadeDurationsMs = buildCharacterFadeDurationsMs(line2, characters);
+          const characters2 = getLineCharacters(line2);
+          const revealTimes = buildCharacterRevealTimes(line2, characters2);
+          const fadeDurationsMs = buildCharacterFadeDurationsMs(line2, characters2);
           const timestampReadyTime = getTimestampReadyTimeFromMetrics(line2, revealTimes, fadeDurationsMs);
           const bubbleTargetTimes = revealTimes.map((time) => time - CAPPELLA_WIDTH_LOOKAHEAD_SECONDS);
           const sizes = [];
-          for (let visibleCount = 0; visibleCount <= characters.length; visibleCount += 1) {
-            const measuredText = characters.slice(0, visibleCount).join("");
+          for (let visibleCount = 0; visibleCount <= characters2.length; visibleCount += 1) {
+            const measuredText = characters2.slice(0, visibleCount).join("");
             sizes.push(measureBubbleText({
               text: measuredText,
               theme,
@@ -7061,7 +7061,7 @@ function __mpStylesBundle() {
               paddingY
             }));
           }
-          const prepared = { characters, sizes, revealTimes, bubbleTargetTimes, timestampReadyTime };
+          const prepared = { characters: characters2, sizes, revealTimes, bubbleTargetTimes, timestampReadyTime };
           return rememberBounded(cache2, cacheKey, prepared, CAPPELLA_LAYOUT_CACHE_LIMIT);
         };
       }
@@ -8476,11 +8476,11 @@ function __mpStylesBundle() {
               }
             }
             if (lastIndex < text.length) {
-              const tail = text.slice(lastIndex);
-              if (tail && result.length > 0) {
-                result[result.length - 1] += tail;
-              } else if (tail) {
-                result.push(tail);
+              const tail2 = text.slice(lastIndex);
+              if (tail2 && result.length > 0) {
+                result[result.length - 1] += tail2;
+              } else if (tail2) {
+                result.push(tail2);
               }
             }
             return result.filter((r) => r.length > 0);
@@ -9234,19 +9234,19 @@ function __mpStylesBundle() {
           const baseRotate = isChaotic ? 8 : isCalm ? 0 : 3;
           return displayWords.map((_, idx) => {
             const wordSeed = displayWords[0].startTime + idx * 7.13;
-            const random = (offset) => {
+            const random2 = (offset) => {
               const x = Math.sin(wordSeed + offset) * 1e4;
               return x - Math.floor(x);
             };
             return {
               id: `${rowConfig.id}-w${idx}`,
-              x: (random(1) - 0.5) * baseSpread * 2,
-              y: (random(2) - 0.5) * baseSpread * 2,
-              rotate: (random(3) - 0.5) * baseRotate * 2,
+              x: (random2(1) - 0.5) * baseSpread * 2,
+              y: (random2(2) - 0.5) * baseSpread * 2,
+              rotate: (random2(3) - 0.5) * baseRotate * 2,
               scale: rowConfig.scale,
               marginBottom: "0",
               alignSelf: "auto",
-              passedRotate: (random(8) - 0.5) * 20
+              passedRotate: (random2(8) - 0.5) * 20
             };
           });
         };
@@ -9269,7 +9269,7 @@ function __mpStylesBundle() {
           const targetRowCount = Math.max(1, Math.floor(availableHeight / baseRowHeight));
           const actualRowCount = Math.min(layoutUnits.length, targetRowCount);
           let seed = line2.startTime;
-          const random = () => {
+          const random2 = () => {
             const x = Math.sin(seed++) * 1e4;
             return x - Math.floor(x);
           };
@@ -9286,7 +9286,7 @@ function __mpStylesBundle() {
             } else {
               const max = Math.ceil(avg * 1.5);
               const min = 1;
-              const randVal = random();
+              const randVal = random2();
               chunkLength = Math.max(min, Math.min(max, Math.round(avg + (randVal - 0.5) * avg)));
             }
             chunkLength = Math.max(1, Math.min(chunkLength, remainingUnits - (remainingChunks - 1)));
@@ -9303,9 +9303,9 @@ function __mpStylesBundle() {
             const graphemeCount = splitGraphemes(mergedTextForConfig.replace(/\s+/g, "")).length;
             const rowBias = rowIndex - (actualRowCount - 1) / 2;
             const isStaggeredLeft = rowIndex % 2 === 0;
-            const staggerMagnitude = tuning.staggerMin + random() * Math.max(tuning.staggerMax - tuning.staggerMin, 0);
+            const staggerMagnitude = tuning.staggerMin + random2() * Math.max(tuning.staggerMax - tuning.staggerMin, 0);
             const staggerX = isStaggeredLeft ? -staggerMagnitude : staggerMagnitude;
-            const staggerScale = isCalm ? 1 : 0.8 + random() * 0.9;
+            const staggerScale = isCalm ? 1 : 0.8 + random2() * 0.9;
             currentWords.push({
               chunkUnits,
               chunkWords,
@@ -9891,7 +9891,8 @@ function __mpStylesBundle() {
           machiScreenFlash: "machi.screenFlash",
           nebbiaDrizzleRide: "nebbia.drizzleRide",
           nebbiaAquaBeat: "nebbia.aquaBeat",
-          metaphorAnnihilation: "metaphor.annihilation"
+          metaphorAnnihilation: "metaphor.annihilation",
+          tuneActorBeat: "tune.actorBeat"
         };
         smartBeatActive = (settings) => settings !== null && settings !== void 0 && settings.mode !== "off";
         beatEffectPartId = (id4, part) => `${id4}:${part}`;
@@ -10209,9 +10210,9 @@ function __mpStylesBundle() {
             ctx2.restore();
           }
           if (showGearDecor === "none") return;
-          const palette = buildPendoloClockworkPalette(primaryTextColor, accentTextColor, showGearDecor);
-          const m = palette.decorOpacityMultiplier;
-          ctx2.strokeStyle = palette.primaryAlpha15;
+          const palette2 = buildPendoloClockworkPalette(primaryTextColor, accentTextColor, showGearDecor);
+          const m = palette2.decorOpacityMultiplier;
+          ctx2.strokeStyle = palette2.primaryAlpha15;
           ctx2.lineWidth = 1;
           const ringRadii = [
             baseRadius * 0.3,
@@ -10231,7 +10232,7 @@ function __mpStylesBundle() {
             const angle = i * Math.PI * 2 / tickCount + escapementAngle * 0.2;
             const isMajor = i % 5 === 0;
             const tickLen = isMajor ? 12 : 6;
-            ctx2.strokeStyle = isMajor ? palette.accentAlpha35 : palette.primaryAlpha15;
+            ctx2.strokeStyle = isMajor ? palette2.accentAlpha35 : palette2.primaryAlpha15;
             ctx2.lineWidth = isMajor ? 1.5 : 1;
             ctx2.beginPath();
             ctx2.moveTo(centerX + outerTickR * Math.cos(angle), centerY + outerTickR * Math.sin(angle));
@@ -10249,9 +10250,9 @@ function __mpStylesBundle() {
             36,
             10,
             escapementAngle,
-            palette.gearAccentAlpha,
+            palette2.gearAccentAlpha,
             2.2,
-            palette.mainGearFill
+            palette2.mainGearFill
           );
           drawSpokedWheel(
             ctx2,
@@ -10261,10 +10262,10 @@ function __mpStylesBundle() {
             baseRadius * 0.85,
             6,
             escapementAngle,
-            palette.gearPrimaryAlpha,
+            palette2.gearPrimaryAlpha,
             1.8
           );
-          ctx2.strokeStyle = palette.bevelRing;
+          ctx2.strokeStyle = palette2.bevelRing;
           ctx2.lineWidth = 0.8;
           ctx2.beginPath();
           ctx2.arc(centerX, centerY, baseRadius * 0.88, 0, Math.PI * 2);
@@ -10280,7 +10281,7 @@ function __mpStylesBundle() {
           for (let i = 0; i < 48; i++) {
             const a = i * Math.PI * 2 / 48;
             const innerOffset = i % 2 === 0 ? guillocheInnerR : guillocheInnerR + (guillocheOuterR - guillocheInnerR) * 0.3;
-            ctx2.strokeStyle = i % 2 === 0 ? palette.primaryAlpha10 : palette.guillocheAlt;
+            ctx2.strokeStyle = i % 2 === 0 ? palette2.primaryAlpha10 : palette2.guillocheAlt;
             ctx2.lineWidth = 0.7;
             ctx2.beginPath();
             ctx2.moveTo(innerOffset * Math.cos(a), innerOffset * Math.sin(a));
@@ -10291,7 +10292,7 @@ function __mpStylesBundle() {
           const rivetR = baseRadius * 0.96;
           for (let i = 0; i < 12; i++) {
             const a = i * Math.PI * 2 / 12 + escapementAngle;
-            ctx2.strokeStyle = palette.rivetStroke;
+            ctx2.strokeStyle = palette2.rivetStroke;
             ctx2.lineWidth = 0.8;
             ctx2.beginPath();
             ctx2.arc(centerX + rivetR * Math.cos(a), centerY + rivetR * Math.sin(a), 2.2, 0, Math.PI * 2);
@@ -10305,10 +10306,10 @@ function __mpStylesBundle() {
             12,
             6,
             -escapementAngle * 2.5,
-            palette.gearAccentStrongAlpha,
+            palette2.gearAccentStrongAlpha,
             2.1
           );
-          drawJewel(ctx2, centerX, centerY, 4.5, 2.5, palette.jewelStrokeColor, palette.jewelFillColor, 1.2, 0.8);
+          drawJewel(ctx2, centerX, centerY, 4.5, 2.5, palette2.jewelStrokeColor, palette2.jewelFillColor, 1.2, 0.8);
           const orbitAngleBase = escapementAngle * 0.4;
           for (let planetIdx = 0; planetIdx < 3; planetIdx++) {
             const planetAngle = orbitAngleBase + planetIdx * Math.PI * 2 / 3;
@@ -10322,10 +10323,10 @@ function __mpStylesBundle() {
               14,
               5,
               -escapementAngle * 3 + planetIdx * 0.5,
-              palette.planetGearAlpha,
+              palette2.planetGearAlpha,
               1.7
             );
-            drawJewel(ctx2, px3, py3, 3.5, 1.8, palette.jewelStrokeColor, palette.jewelFillColor, 1, 0.7);
+            drawJewel(ctx2, px3, py3, 3.5, 1.8, palette2.jewelStrokeColor, palette2.jewelFillColor, 1, 0.7);
           }
           const balanceGearAngle = phase * 0.1;
           drawGearTeeth(
@@ -10336,11 +10337,11 @@ function __mpStylesBundle() {
             20,
             7,
             balanceGearAngle,
-            palette.gearAccentStrongAlpha,
+            palette2.gearAccentStrongAlpha,
             2.1,
-            palette.balanceGearFill
+            palette2.balanceGearFill
           );
-          ctx2.strokeStyle = palette.gearPrimarySubtleAlpha;
+          ctx2.strokeStyle = palette2.gearPrimarySubtleAlpha;
           ctx2.lineWidth = 1.8;
           ctx2.beginPath();
           ctx2.arc(anchors.balanceCx, anchors.balanceCy, anchors.balanceR * 0.52, 0, Math.PI * 2);
@@ -10362,8 +10363,8 @@ function __mpStylesBundle() {
             anchors.balanceCy,
             3.5,
             1.8,
-            palette.jewelStrokeColor,
-            palette.jewelFillColor,
+            palette2.jewelStrokeColor,
+            palette2.jewelFillColor,
             1,
             0.7
           );
@@ -10376,7 +10377,7 @@ function __mpStylesBundle() {
             24,
             7,
             transAngle,
-            palette.gearPrimaryAlpha,
+            palette2.gearPrimaryAlpha,
             1.8
           );
           drawSpokedWheel(
@@ -10387,7 +10388,7 @@ function __mpStylesBundle() {
             anchors.transR * 0.85,
             5,
             transAngle,
-            palette.gearPrimarySubtleAlpha,
+            palette2.gearPrimarySubtleAlpha,
             1.5
           );
           ctx2.save();
@@ -10400,7 +10401,7 @@ function __mpStylesBundle() {
           const genevaStep = genevaSpan / 10;
           for (let i = 1; i <= 9; i++) {
             const yOff = -genevaSpan * 0.5 + i * genevaStep;
-            ctx2.strokeStyle = i % 2 === 0 ? palette.primaryAlpha10 : palette.genevaAlt;
+            ctx2.strokeStyle = i % 2 === 0 ? palette2.primaryAlpha10 : palette2.genevaAlt;
             ctx2.lineWidth = 0.7;
             ctx2.beginPath();
             ctx2.moveTo(-anchors.transR, yOff);
@@ -10414,8 +10415,8 @@ function __mpStylesBundle() {
             anchors.transCy,
             3.5,
             1.8,
-            palette.jewelStrokeColor,
-            palette.jewelFillColor,
+            palette2.jewelStrokeColor,
+            palette2.jewelFillColor,
             1,
             0.7
           );
@@ -10427,9 +10428,9 @@ function __mpStylesBundle() {
             15,
             5,
             secondGearAngle,
-            palette.gearAccentAlpha,
+            palette2.gearAccentAlpha,
             1.8,
-            palette.secondGearFill
+            palette2.secondGearFill
           );
           drawSpokedWheel(
             ctx2,
@@ -10439,7 +10440,7 @@ function __mpStylesBundle() {
             anchors.secondGearR * 0.76,
             4,
             -secondGearAngle,
-            palette.gearPrimarySubtleAlpha,
+            palette2.gearPrimarySubtleAlpha,
             1.3
           );
           drawJewel(
@@ -10448,8 +10449,8 @@ function __mpStylesBundle() {
             anchors.secondGearCy,
             2.8,
             1.5,
-            palette.jewelStrokeColor,
-            palette.jewelFillColor,
+            palette2.jewelStrokeColor,
+            palette2.jewelFillColor,
             0.8,
             0.6
           );
@@ -10461,10 +10462,10 @@ function __mpStylesBundle() {
             10,
             3.5,
             escapementAngle * 2.2,
-            palette.idlerStroke,
+            palette2.idlerStroke,
             1.3
           );
-          ctx2.strokeStyle = palette.idlerInner;
+          ctx2.strokeStyle = palette2.idlerInner;
           ctx2.lineWidth = 0.8;
           ctx2.beginPath();
           ctx2.arc(anchors.idlerCx, anchors.idlerCy, anchors.idlerR * 0.45, 0, Math.PI * 2);
@@ -10475,19 +10476,19 @@ function __mpStylesBundle() {
             anchors.idlerCy,
             2.2,
             1.2,
-            palette.jewelStrokeColor,
-            palette.jewelFillColor,
+            palette2.jewelStrokeColor,
+            palette2.jewelFillColor,
             0.7,
             0.5
           );
-          ctx2.strokeStyle = palette.gearAccentStrongAlpha;
+          ctx2.strokeStyle = palette2.gearAccentStrongAlpha;
           ctx2.lineWidth = 2;
           ctx2.beginPath();
           ctx2.moveTo(centerX + baseRadius * 0.8, centerY);
           ctx2.lineTo(centerX + anchors.focalAxisEndRadius, centerY);
           ctx2.stroke();
           const arrowX = centerX + anchors.focalAxisEndRadius;
-          ctx2.fillStyle = palette.gearAccentStrongAlpha;
+          ctx2.fillStyle = palette2.gearAccentStrongAlpha;
           ctx2.beginPath();
           ctx2.moveTo(arrowX, centerY - 4);
           ctx2.lineTo(arrowX + 8, centerY);
@@ -10605,17 +10606,17 @@ function __mpStylesBundle() {
           outerDialLight: 0,
           shake: 0
         });
-        spawnSparks = (state, points, gain, random) => {
+        spawnSparks = (state, points, gain, random2) => {
           const perPoint = Math.round(10 + 10 * Math.min(1.5, gain));
           for (const point of points) {
             const length = Math.hypot(point.tx, point.ty) || 1;
             const tx3 = point.tx / length;
             const ty3 = point.ty / length;
             for (let index = 0; index < perPoint; index += 1) {
-              const direction = random() < 0.5 ? 1 : -1;
-              const speed = 180 + random() * 320;
-              const spread = (random() - 0.5) * 0.9;
-              const life = 0.18 + random() * 0.22;
+              const direction = random2() < 0.5 ? 1 : -1;
+              const speed = 180 + random2() * 320;
+              const spread = (random2() - 0.5) * 0.9;
+              const life = 0.18 + random2() * 0.22;
               const at3 = state.sparkCursor * PENDOLO_SPARK_STRIDE;
               state.sparks[at3] = point.x;
               state.sparks[at3 + 1] = point.y;
@@ -10741,10 +10742,10 @@ function __mpStylesBundle() {
           };
         };
         resolvePendoloLitOpacity = (opacity, light) => light > 0 ? opacity + (1 - opacity) * light * Math.min(1, opacity * 4) : opacity;
-        resolvePendoloShake = (state, random) => {
+        resolvePendoloShake = (state, random2) => {
           if (state.shake < 0.01) return { x: 0, y: 0 };
           const amount = SHAKE_PX * state.shake;
-          return { x: (random() - 0.5) * 2 * amount, y: (random() - 0.5) * 2 * amount };
+          return { x: (random2() - 0.5) * 2 * amount, y: (random2() - 0.5) * 2 * amount };
         };
         isPendoloBeatFxIdle = (state, now) => {
           if (state.jewelFlare > 0.01 || state.smallJewelFlare > 0.01 || state.shake > 0.01) return false;
@@ -10781,9 +10782,9 @@ function __mpStylesBundle() {
           return [channel2(h + 1 / 3), channel2(h), channel2(h - 1 / 3)].map((v4) => Math.round(v4 * 255));
         };
         resolvePendoloBeatFxColor = (accent) => {
-          const channels = parseColorChannels(accent);
-          if (!channels) return GOLD;
-          const [h, s40, l] = toHsl(channels.r, channels.g, channels.b);
+          const channels2 = parseColorChannels(accent);
+          if (!channels2) return GOLD;
+          const [h, s40, l] = toHsl(channels2.r, channels2.g, channels2.b);
           if (s40 < 0.12) return GOLD;
           return fromHsl(h, Math.max(s40, 0.6), Math.max(l, 0.7));
         };
@@ -10996,8 +10997,8 @@ function __mpStylesBundle() {
               at3 = pushQuad(out, at3, [jewel.x - r, jewel.y - r, jewel.x + r, jewel.y - r, jewel.x - r, jewel.y + r, jewel.x + r, jewel.y + r], hot, Math.min(1, flare), true, jewel.height);
             }
           }
-          const tail = fx3.color;
-          const head = heatPendoloBeatFxColor(fx3.color, 0.8);
+          const tail2 = fx3.color;
+          const head2 = heatPendoloBeatFxColor(fx3.color, 0.8);
           for (let p = 0; p < fx3.sparks.length; p += PENDOLO_SPARK_STRIDE) {
             const life = fx3.sparks[p + 4];
             if (life <= 0) continue;
@@ -11006,8 +11007,8 @@ function __mpStylesBundle() {
             const vx3 = fx3.sparks[p + 2];
             const vy3 = fx3.sparks[p + 3];
             const alpha = sparkAlpha(life);
-            at3 = pushSegment(out, at3, x, y, x - vx3 * SPARK_TRAIL, y - vy3 * SPARK_TRAIL, SPARK_WIDTH, tail, alpha);
-            at3 = pushSegment(out, at3, x, y, x - vx3 * SPARK_HEAD, y - vy3 * SPARK_HEAD, SPARK_HEAD_WIDTH, head, alpha);
+            at3 = pushSegment(out, at3, x, y, x - vx3 * SPARK_TRAIL, y - vy3 * SPARK_TRAIL, SPARK_WIDTH, tail2, alpha);
+            at3 = pushSegment(out, at3, x, y, x - vx3 * SPARK_HEAD, y - vy3 * SPARK_HEAD, SPARK_HEAD_WIDTH, head2, alpha);
           }
           return at3;
         };
@@ -11105,7 +11106,7 @@ function __mpStylesBundle() {
               ctx2.fill();
             }
           }
-          const head = heatPendoloBeatFxColor(fx3.color, 0.8);
+          const head2 = heatPendoloBeatFxColor(fx3.color, 0.8);
           for (let p = 0; p < fx3.sparks.length; p += PENDOLO_SPARK_STRIDE) {
             const life = fx3.sparks[p + 4];
             if (life <= 0) continue;
@@ -11120,7 +11121,7 @@ function __mpStylesBundle() {
             ctx2.moveTo(x, y);
             ctx2.lineTo(x - vx3 * SPARK_TRAIL, y - vy3 * SPARK_TRAIL);
             ctx2.stroke();
-            ctx2.strokeStyle = rgba(head, alpha);
+            ctx2.strokeStyle = rgba(head2, alpha);
             ctx2.lineWidth = SPARK_HEAD_WIDTH;
             ctx2.beginPath();
             ctx2.moveTo(x, y);
@@ -11313,7 +11314,7 @@ function __mpStylesBundle() {
             for (let j = 0; j < joinCount; j++) {
               const incoming = closed ? (j + segmentCount - 1) % segmentCount : j;
               const outgoing = closed ? j : j + 1;
-              const vertex3 = pts[closed ? j : j + 1];
+              const vertex4 = pts[closed ? j : j + 1];
               const n12 = normals[incoming];
               const n22 = normals[outgoing];
               const mx3 = n12.x + n22.x;
@@ -11329,7 +11330,7 @@ function __mpStylesBundle() {
                 const turn2 = n12.x * n22.y - n12.y * n22.x;
                 const side = turn2 > 0 ? -1 : 1;
                 bevels.push({
-                  point: vertex3,
+                  point: vertex4,
                   from: { x: n12.x * hw2 * side, y: n12.y * hw2 * side },
                   to: { x: n22.x * hw2 * side, y: n22.y * hw2 * side }
                 });
@@ -11538,8 +11539,8 @@ function __mpStylesBundle() {
           }
           const { centerX, centerY, baseRadius, primaryTextColor, accentTextColor, showGearDecor } = input;
           const anchors = resolvePendoloClockworkAnchors(input);
-          const palette = buildPendoloClockworkPalette(primaryTextColor, accentTextColor, showGearDecor);
-          const m = palette.decorOpacityMultiplier;
+          const palette2 = buildPendoloClockworkPalette(primaryTextColor, accentTextColor, showGearDecor);
+          const m = palette2.decorOpacityMultiplier;
           const mainOrigin = fixedOrigin(centerX, centerY);
           const pushPart = (transformKey, build2, getOrigin, getRotation) => {
             let partId = partKeys.get(transformKey);
@@ -11563,16 +11564,16 @@ function __mpStylesBundle() {
             mesh2.faceHoles = [];
           }
           pushPart("main-static", () => {
-            const ringRgba = parseRgba(palette.primaryAlpha15);
+            const ringRgba = parseRgba(palette2.primaryAlpha15);
             for (const r of [0.3, 0.6, 0.85, 1.15, 1.4].map((f) => baseRadius * f)) {
               mesh2.appendCircleStroke(0, 0, r, 1, ringRgba);
             }
-            const bevel = parseRgba(palette.bevelRing);
+            const bevel = parseRgba(palette2.bevelRing);
             mesh2.appendCircleStroke(0, 0, baseRadius * 0.88, 0.8, bevel);
             mesh2.appendCircleStroke(0, 0, baseRadius * 0.92, 0.8, bevel);
           }, mainOrigin, fixedRotation(0));
           pushPart("main-jewel", () => {
-            appendJewelLocal(mesh2, 4.5, 2.5, palette.jewelStrokeColor, palette.jewelFillColor, 1.2, 0.8);
+            appendJewelLocal(mesh2, 4.5, 2.5, palette2.jewelStrokeColor, palette2.jewelFillColor, 1.2, 0.8);
           }, mainOrigin, fixedRotation(0));
           pushPart("main-ticks", () => {
             const outerTickR = baseRadius * 1.15;
@@ -11586,13 +11587,13 @@ function __mpStylesBundle() {
                 (outerTickR + tickLen) * Math.cos(angle),
                 (outerTickR + tickLen) * Math.sin(angle),
                 isMajor ? 1.5 : 1,
-                parseRgba(isMajor ? palette.accentAlpha35 : palette.primaryAlpha15)
+                parseRgba(isMajor ? palette2.accentAlpha35 : palette2.primaryAlpha15)
               );
             }
           }, mainOrigin, (motion2) => motion2.escapementAngle * 0.2);
           pushPart("main-esc", () => {
-            appendGearLocal(mesh2, baseRadius + 8, 36, 10, palette.gearAccentAlpha, 2.2, palette.mainGearFill);
-            appendSpokedWheelLocal(mesh2, baseRadius * 0.2, baseRadius * 0.85, 6, palette.gearPrimaryAlpha, 1.8);
+            appendGearLocal(mesh2, baseRadius + 8, 36, 10, palette2.gearAccentAlpha, 2.2, palette2.mainGearFill);
+            appendSpokedWheelLocal(mesh2, baseRadius * 0.2, baseRadius * 0.85, 6, palette2.gearPrimaryAlpha, 1.8);
             const guillocheInnerR = baseRadius * 0.62;
             const guillocheOuterR = baseRadius * 0.83;
             for (let i = 0; i < 48; i++) {
@@ -11604,11 +11605,11 @@ function __mpStylesBundle() {
                 guillocheOuterR * Math.cos(a),
                 guillocheOuterR * Math.sin(a),
                 0.7,
-                parseRgba(i % 2 === 0 ? palette.primaryAlpha10 : palette.guillocheAlt)
+                parseRgba(i % 2 === 0 ? palette2.primaryAlpha10 : palette2.guillocheAlt)
               );
             }
             const rivetR = baseRadius * 0.96;
-            const rivet = parseRgba(palette.rivetStroke);
+            const rivet = parseRgba(palette2.rivetStroke);
             for (let i = 0; i < 12; i++) {
               const a = i * Math.PI * 2 / 12;
               mesh2.appendCircleStroke(rivetR * Math.cos(a), rivetR * Math.sin(a), 2.2, 0.8, rivet, 16);
@@ -11616,7 +11617,7 @@ function __mpStylesBundle() {
           }, mainOrigin, (motion2) => motion2.escapementAngle);
           pushPart(
             "main-sun",
-            () => appendGearLocal(mesh2, baseRadius * 0.22, 12, 6, palette.gearAccentStrongAlpha, 2.1),
+            () => appendGearLocal(mesh2, baseRadius * 0.22, 12, 6, palette2.gearAccentStrongAlpha, 2.1),
             mainOrigin,
             (motion2) => -motion2.escapementAngle * 2.5
           );
@@ -11631,13 +11632,13 @@ function __mpStylesBundle() {
             };
             pushPart(
               `planet-${idx}-gear`,
-              () => appendGearLocal(mesh2, anchors.planetR, 14, 5, palette.planetGearAlpha, 1.7),
+              () => appendGearLocal(mesh2, anchors.planetR, 14, 5, palette2.planetGearAlpha, 1.7),
               planetOrigin,
               (motion2) => -motion2.escapementAngle * 3 + idx * 0.5
             );
             pushPart(
               `planet-${idx}-jewel`,
-              () => appendJewelLocal(mesh2, 3.5, 1.8, palette.jewelStrokeColor, palette.jewelFillColor, 1, 0.7),
+              () => appendJewelLocal(mesh2, 3.5, 1.8, palette2.jewelStrokeColor, palette2.jewelFillColor, 1, 0.7),
               planetOrigin,
               fixedRotation(0)
             );
@@ -11650,16 +11651,16 @@ function __mpStylesBundle() {
               anchors.balanceR,
               20,
               7,
-              palette.gearAccentStrongAlpha,
+              palette2.gearAccentStrongAlpha,
               2.1,
-              palette.balanceGearFill
+              palette2.balanceGearFill
             ),
             balanceOrigin,
             (motion2) => motion2.phase * 0.1
           );
           pushPart("balance-static", () => {
-            mesh2.appendCircleStroke(0, 0, anchors.balanceR * 0.52, 1.8, parseRgba(palette.gearPrimarySubtleAlpha));
-            appendJewelLocal(mesh2, 3.5, 1.8, palette.jewelStrokeColor, palette.jewelFillColor, 1, 0.7);
+            mesh2.appendCircleStroke(0, 0, anchors.balanceR * 0.52, 1.8, parseRgba(palette2.gearPrimarySubtleAlpha));
+            appendJewelLocal(mesh2, 3.5, 1.8, palette2.jewelStrokeColor, palette2.jewelFillColor, 1, 0.7);
           }, balanceOrigin, fixedRotation(0));
           pushPart(
             "hairspring",
@@ -11676,13 +11677,13 @@ function __mpStylesBundle() {
           );
           const transOrigin = fixedOrigin(anchors.transCx, anchors.transCy);
           pushPart("trans-spin", () => {
-            appendGearLocal(mesh2, anchors.transR, 24, 7, palette.gearPrimaryAlpha, 1.8);
+            appendGearLocal(mesh2, anchors.transR, 24, 7, palette2.gearPrimaryAlpha, 1.8);
             appendSpokedWheelLocal(
               mesh2,
               anchors.transR * 0.25,
               anchors.transR * 0.85,
               5,
-              palette.gearPrimarySubtleAlpha,
+              palette2.gearPrimarySubtleAlpha,
               1.5
             );
             const genevaSpan = anchors.transR * 1.6;
@@ -11698,13 +11699,13 @@ function __mpStylesBundle() {
                 halfChord,
                 yOff,
                 0.7,
-                parseRgba(i % 2 === 0 ? palette.primaryAlpha10 : palette.genevaAlt)
+                parseRgba(i % 2 === 0 ? palette2.primaryAlpha10 : palette2.genevaAlt)
               );
             }
           }, transOrigin, (motion2) => -motion2.escapementAngle * 1.4 + (motion2.transBeatAngle ?? 0));
           pushPart(
             "trans-jewel",
-            () => appendJewelLocal(mesh2, 3.5, 1.8, palette.jewelStrokeColor, palette.jewelFillColor, 1, 0.7),
+            () => appendJewelLocal(mesh2, 3.5, 1.8, palette2.jewelStrokeColor, palette2.jewelFillColor, 1, 0.7),
             transOrigin,
             fixedRotation(0)
           );
@@ -11716,9 +11717,9 @@ function __mpStylesBundle() {
               anchors.secondGearR,
               15,
               5,
-              palette.gearAccentAlpha,
+              palette2.gearAccentAlpha,
               1.8,
-              palette.secondGearFill
+              palette2.secondGearFill
             ),
             secondOrigin,
             (motion2) => motion2.secondGearAngle
@@ -11730,7 +11731,7 @@ function __mpStylesBundle() {
               anchors.secondGearR * 0.28,
               anchors.secondGearR * 0.76,
               4,
-              palette.gearPrimarySubtleAlpha,
+              palette2.gearPrimarySubtleAlpha,
               1.3
             ),
             secondOrigin,
@@ -11738,23 +11739,23 @@ function __mpStylesBundle() {
           );
           pushPart(
             "second-jewel",
-            () => appendJewelLocal(mesh2, 2.8, 1.5, palette.jewelStrokeColor, palette.jewelFillColor, 0.8, 0.6),
+            () => appendJewelLocal(mesh2, 2.8, 1.5, palette2.jewelStrokeColor, palette2.jewelFillColor, 0.8, 0.6),
             secondOrigin,
             fixedRotation(0)
           );
           const idlerOrigin = fixedOrigin(anchors.idlerCx, anchors.idlerCy);
           pushPart(
             "idler-spin",
-            () => appendGearLocal(mesh2, anchors.idlerR, 10, 3.5, palette.idlerStroke, 1.3),
+            () => appendGearLocal(mesh2, anchors.idlerR, 10, 3.5, palette2.idlerStroke, 1.3),
             idlerOrigin,
             (motion2) => motion2.escapementAngle * 2.2
           );
           pushPart("idler-static", () => {
-            mesh2.appendCircleStroke(0, 0, anchors.idlerR * 0.45, 0.8, parseRgba(palette.idlerInner));
-            appendJewelLocal(mesh2, 2.2, 1.2, palette.jewelStrokeColor, palette.jewelFillColor, 0.7, 0.5);
+            mesh2.appendCircleStroke(0, 0, anchors.idlerR * 0.45, 0.8, parseRgba(palette2.idlerInner));
+            appendJewelLocal(mesh2, 2.2, 1.2, palette2.jewelStrokeColor, palette2.jewelFillColor, 0.7, 0.5);
           }, idlerOrigin, fixedRotation(0));
           pushPart("axis", () => {
-            const axis = parseRgba(palette.gearAccentStrongAlpha);
+            const axis = parseRgba(palette2.gearAccentStrongAlpha);
             mesh2.appendLine(
               centerX + baseRadius * 0.8,
               centerY,
@@ -11808,7 +11809,7 @@ function __mpStylesBundle() {
           const data = new Float32Array(front.length + back.length);
           data.set(front, 0);
           data.set(back, front.length);
-          const occluders = buildOccluderFaces(mesh2, partKeys, parseRgba(palette.secondGearFill));
+          const occluders = buildOccluderFaces(mesh2, partKeys, parseRgba(palette2.secondGearFill));
           return {
             key,
             data,
@@ -16940,22 +16941,22 @@ function __mpStylesBundle() {
           });
           const fragmentCountByWord = /* @__PURE__ */ new Map();
           lineViews.forEach((lineView) => {
-            lineView.fragments.forEach((fragment5) => {
+            lineView.fragments.forEach((fragment6) => {
               fragmentCountByWord.set(
-                fragment5.wordIndex,
-                (fragmentCountByWord.get(fragment5.wordIndex) ?? 0) + 1
+                fragment6.wordIndex,
+                (fragmentCountByWord.get(fragment6.wordIndex) ?? 0) + 1
               );
             });
           });
           const seenFragmentsByWord = /* @__PURE__ */ new Map();
           return lineViews.map((lineView, lineIndex) => ({
             ...lineView,
-            fragments: lineView.fragments.map((fragment5) => {
-              const fragmentCountInWord = fragmentCountByWord.get(fragment5.wordIndex) ?? 1;
-              const fragmentIndexInWord = seenFragmentsByWord.get(fragment5.wordIndex) ?? 0;
-              seenFragmentsByWord.set(fragment5.wordIndex, fragmentIndexInWord + 1);
+            fragments: lineView.fragments.map((fragment6) => {
+              const fragmentCountInWord = fragmentCountByWord.get(fragment6.wordIndex) ?? 1;
+              const fragmentIndexInWord = seenFragmentsByWord.get(fragment6.wordIndex) ?? 0;
+              seenFragmentsByWord.set(fragment6.wordIndex, fragmentIndexInWord + 1);
               return {
-                ...fragment5,
+                ...fragment6,
                 lineIndex,
                 fragmentIndexInWord,
                 fragmentCountInWord,
@@ -16978,13 +16979,13 @@ function __mpStylesBundle() {
           if (isInterlude) {
             return emphasisMap;
           }
-          const primaryFragments = lineData.flatMap((lineView) => lineView.fragments).filter((fragment5) => fragment5.isPrimaryFragment);
-          const candidates = primaryFragments.filter((fragment5) => !fragment5.isSplitAcrossLines && fragment5.text.trim().length > 0).map((fragment5) => {
-            const graphemeCount = Math.max(fragment5.wordGraphemeCount, splitGraphemes2(fragment5.word.text).length, 1);
-            const semanticWeight = isCJK3(fragment5.word.text) ? 0.18 : Math.min(graphemeCount * 0.08, 0.36);
-            const centerBias = 1 - Math.abs(fragment5.wordIndex - (primaryFragments.length - 1) / 2) / Math.max(primaryFragments.length, 1);
+          const primaryFragments = lineData.flatMap((lineView) => lineView.fragments).filter((fragment6) => fragment6.isPrimaryFragment);
+          const candidates = primaryFragments.filter((fragment6) => !fragment6.isSplitAcrossLines && fragment6.text.trim().length > 0).map((fragment6) => {
+            const graphemeCount = Math.max(fragment6.wordGraphemeCount, splitGraphemes2(fragment6.word.text).length, 1);
+            const semanticWeight = isCJK3(fragment6.word.text) ? 0.18 : Math.min(graphemeCount * 0.08, 0.36);
+            const centerBias = 1 - Math.abs(fragment6.wordIndex - (primaryFragments.length - 1) / 2) / Math.max(primaryFragments.length, 1);
             return {
-              fragment: fragment5,
+              fragment: fragment6,
               score: semanticWeight + centerBias * 0.18
             };
           }).sort((a, b) => b.score - a.score);
@@ -17030,7 +17031,7 @@ function __mpStylesBundle() {
               };
             }
             occupiedQueryStamp += 1;
-            const stamp = occupiedQueryStamp;
+            const stamp3 = occupiedQueryStamp;
             const startBand = getBandIndex(top);
             const endBand = getBandIndex(bottom);
             let intersects = false;
@@ -17040,10 +17041,10 @@ function __mpStylesBundle() {
               if (!bucket) continue;
               for (let bucketIndex = 0; bucketIndex < bucket.length; bucketIndex++) {
                 const rectIndex = bucket[bucketIndex];
-                if (occupiedMarks[rectIndex] === stamp) {
+                if (occupiedMarks[rectIndex] === stamp3) {
                   continue;
                 }
-                occupiedMarks[rectIndex] = stamp;
+                occupiedMarks[rectIndex] = stamp3;
                 const rect = occupiedRects[rectIndex];
                 const overlapWidth = Math.max(0, Math.min(right, rect.right) - Math.max(left, rect.left));
                 const overlapHeight = Math.max(0, Math.min(bottom, rect.bottom) - Math.max(top, rect.top));
@@ -17070,16 +17071,16 @@ function __mpStylesBundle() {
           const placementPlans = lineData.flatMap((lineView, lineIndex) => {
             const lineLeft = -lineView.line.width / 2;
             const baselineY = -totalHeight / 2 + fontPx + lineIndex * lineHeight;
-            return lineView.fragments.map((fragment5, fragmentIndex) => {
-              const emphasis = emphasisMap.get(fragment5.wordIndex) ?? 1;
-              const width = Math.max(fragment5.endX - fragment5.startX, fontPx * 0.18);
+            return lineView.fragments.map((fragment6, fragmentIndex) => {
+              const emphasis = emphasisMap.get(fragment6.wordIndex) ?? 1;
+              const width = Math.max(fragment6.endX - fragment6.startX, fontPx * 0.18);
               const scale = emphasis > 1 ? baseScale * emphasis : baseScale;
               const height = fontPx * scale * 0.95;
               return {
-                fragment: fragment5,
+                fragment: fragment6,
                 lineIndex,
                 fragmentIndex,
-                baseX: lineLeft + fragment5.startX,
+                baseX: lineLeft + fragment6.startX,
                 baseY: baselineY,
                 emphasis,
                 width,
@@ -17113,14 +17114,14 @@ function __mpStylesBundle() {
             width: heroPlan.width * heroPlan.scale
           } : null;
           placementPlans.forEach((plan) => {
-            const { fragment: fragment5, lineIndex, fragmentIndex, emphasis, width, height, scale, collisionWidth, collisionHeight, padding } = plan;
-            const wordSeed = seed + fragment5.wordIndex * 17 + lineIndex * 31 + fragmentIndex * 13;
-            const random = (offset) => {
+            const { fragment: fragment6, lineIndex, fragmentIndex, emphasis, width, height, scale, collisionWidth, collisionHeight, padding } = plan;
+            const wordSeed = seed + fragment6.wordIndex * 17 + lineIndex * 31 + fragmentIndex * 13;
+            const random2 = (offset) => {
               const x = Math.sin(wordSeed + offset) * 1e4;
               return x - Math.floor(x);
             };
             const rotate2 = 0;
-            const passedRotate = (random(3) - 0.5) * (animationIntensity === "chaotic" ? 20 : 12);
+            const passedRotate = (random2(3) - 0.5) * (animationIntensity === "chaotic" ? 20 : 12);
             const entryOffsetX = 0;
             const entryOffsetY = 0;
             const step = Math.max(10, Math.round(fontPx * 0.14));
@@ -17208,15 +17209,15 @@ function __mpStylesBundle() {
             const outwardLength = Math.max(Math.hypot(outwardX, outwardY), 1);
             const outwardUnitX = outwardX / outwardLength;
             const outwardUnitY = outwardY / outwardLength;
-            const driftAmount = isInterlude ? 3 + random(6) * 3 : emphasis > 1 ? 4 + random(6) * 4 : animationIntensity === "chaotic" ? 8 + random(6) * 9 : 5 + random(6) * 6;
-            const passedDriftX = outwardUnitX * driftAmount + (random(7) - 0.5) * 2.4;
-            const passedDriftY = outwardUnitY * driftAmount * 0.72 + (random(8) - 0.5) * 2;
+            const driftAmount = isInterlude ? 3 + random2(6) * 3 : emphasis > 1 ? 4 + random2(6) * 4 : animationIntensity === "chaotic" ? 8 + random2(6) * 9 : 5 + random2(6) * 6;
+            const passedDriftX = outwardUnitX * driftAmount + (random2(7) - 0.5) * 2.4;
+            const passedDriftY = outwardUnitY * driftAmount * 0.72 + (random2(8) - 0.5) * 2;
             placements.push({
-              id: `${fragment5.word.text}-${fragment5.wordIndex}-${lineIndex}-${fragmentIndex}-${fragment5.fragmentIndexInWord}`,
-              wordIndex: fragment5.wordIndex,
-              word: fragment5.word,
-              text: fragment5.text,
-              color: fragment5.color,
+              id: `${fragment6.word.text}-${fragment6.wordIndex}-${lineIndex}-${fragmentIndex}-${fragment6.fragmentIndexInWord}`,
+              wordIndex: fragment6.wordIndex,
+              word: fragment6.word,
+              text: fragment6.text,
+              color: fragment6.color,
               x: chosenX,
               y: chosenY,
               width,
@@ -17228,10 +17229,10 @@ function __mpStylesBundle() {
               passedDriftY,
               entryOffsetX,
               entryOffsetY,
-              fragmentStartInWord: fragment5.fragmentStartInWord,
-              fragmentEndInWord: fragment5.fragmentEndInWord,
-              wordGraphemeCount: fragment5.wordGraphemeCount,
-              wordGraphemeTimings: fragment5.wordGraphemeTimings,
+              fragmentStartInWord: fragment6.fragmentStartInWord,
+              fragmentEndInWord: fragment6.fragmentEndInWord,
+              wordGraphemeCount: fragment6.wordGraphemeCount,
+              wordGraphemeTimings: fragment6.wordGraphemeTimings,
               emphasis,
               isInterlude
             });
@@ -19666,8 +19667,8 @@ function __mpStylesBundle() {
           }
           const shortEnough = graphemeCount >= 4 && graphemeCount <= 28;
           const centered = Math.abs(index - total / 2) / Math.max(total, 1);
-          const random = seeded2(`${line2.fullText}:${index}`);
-          return shortEnough && centered < 0.72 && ((index + 1) % 6 === 0 || random > 0.965) ? "hero" : "body";
+          const random2 = seeded2(`${line2.fullText}:${index}`);
+          return shortEnough && centered < 0.72 && ((index + 1) % 6 === 0 || random2 > 0.965) ? "hero" : "body";
         };
         chooseFallbackHeroBlockIndex = (entries) => {
           if (entries.length === 0) {
@@ -46362,19 +46363,19 @@ function __mpStylesBundle() {
         init_three_esm();
         init_sheen();
         init_snow();
-        flattenMachiPalette = (palette) => {
+        flattenMachiPalette = (palette2) => {
           const flat = {};
-          Object.keys(palette).forEach((key) => {
-            const value = palette[key];
+          Object.keys(palette2).forEach((key) => {
+            const value = palette2[key];
             if (typeof value === "string") flat[key] = value;
           });
-          palette.brand.forEach((color, index) => {
+          palette2.brand.forEach((color, index) => {
             flat[`brand${index}`] = color;
           });
-          palette.products.forEach((color, index) => {
+          palette2.products.forEach((color, index) => {
             flat[`product${index}`] = color;
           });
-          Object.entries(palette.art).forEach(([key, color]) => {
+          Object.entries(palette2.art).forEach(([key, color]) => {
             flat[key] = color;
           });
           return flat;
@@ -46383,15 +46384,15 @@ function __mpStylesBundle() {
           current = /* @__PURE__ */ new Map();
           target = /* @__PURE__ */ new Map();
           settled = true;
-          constructor(palette) {
-            Object.entries(flattenMachiPalette(palette)).forEach(([key, value]) => {
+          constructor(palette2) {
+            Object.entries(flattenMachiPalette(palette2)).forEach(([key, value]) => {
               this.current.set(key, new St(value));
               this.target.set(key, new St(value));
             });
           }
           /** 新目标（换主题、换歌、换场景）。新出现的键（换了场景）直接取目标色，不从别处插值过来。 */
-          setTarget(palette, immediate = false) {
-            Object.entries(flattenMachiPalette(palette)).forEach(([key, value]) => {
+          setTarget(palette2, immediate = false) {
+            Object.entries(flattenMachiPalette(palette2)).forEach(([key, value]) => {
               const target = this.target.get(key) ?? new St();
               target.set(value);
               this.target.set(key, target);
@@ -46416,8 +46417,8 @@ function __mpStylesBundle() {
           /** 由环境推出来的颜色（天空、天光随时间与天气变）盖在调色板的同名键上；raw 读调色板本身的值。 */
           derived = /* @__PURE__ */ new Map();
           setDerived(key, color) {
-            const held = this.derived.get(key);
-            if (held) held.copy(color);
+            const held2 = this.derived.get(key);
+            if (held2) held2.copy(color);
             else this.derived.set(key, color.clone());
           }
           raw(key) {
@@ -46540,24 +46541,91 @@ function __mpStylesBundle() {
       }
     });
   
+    // folia/src/utils/oklab.ts
+    var GAMUT_EPSILON, toLinear, fromLinear, linearFromOklab, srgbToOklab, oklabToSrgb, oklabToOklch, oklchToOklab, srgbToOklch, isInGamut, fitOklchToSrgb;
+    var init_oklab = __esm({
+      "folia/src/utils/oklab.ts"() {
+        GAMUT_EPSILON = 1e-4;
+        toLinear = (channel2) => {
+          const value = channel2 / 255;
+          return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+        };
+        fromLinear = (value) => 255 * (value <= 31308e-7 ? value * 12.92 : 1.055 * Math.pow(value, 1 / 2.4) - 0.055);
+        linearFromOklab = ({ L: L4, a, b }) => {
+          const l = Math.pow(L4 + 0.3963377774 * a + 0.2158037573 * b, 3);
+          const m = Math.pow(L4 - 0.1055613458 * a - 0.0638541728 * b, 3);
+          const s40 = Math.pow(L4 - 0.0894841775 * a - 1.291485548 * b, 3);
+          return [
+            4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s40,
+            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s40,
+            -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s40
+          ];
+        };
+        srgbToOklab = ({ r, g, b }) => {
+          const red = toLinear(r);
+          const green = toLinear(g);
+          const blue = toLinear(b);
+          const l = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
+          const m = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
+          const s40 = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
+          return {
+            L: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s40,
+            a: 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s40,
+            b: 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s40
+          };
+        };
+        oklabToSrgb = (lab) => {
+          const [red, green, blue] = linearFromOklab(lab).map((value) => fromLinear(Math.max(0, Math.min(1, value))));
+          return { r: red, g: green, b: blue };
+        };
+        oklabToOklch = ({ L: L4, a, b }) => {
+          const hue = Math.atan2(b, a) * 180 / Math.PI;
+          return { L: L4, C: Math.hypot(a, b), h: hue < 0 ? hue + 360 : hue };
+        };
+        oklchToOklab = ({ L: L4, C: C4, h }) => {
+          const radians = h * Math.PI / 180;
+          return { L: L4, a: C4 * Math.cos(radians), b: C4 * Math.sin(radians) };
+        };
+        srgbToOklch = (channels2) => oklabToOklch(srgbToOklab(channels2));
+        isInGamut = (lab) => linearFromOklab(lab).every((value) => value >= -GAMUT_EPSILON && value <= 1 + GAMUT_EPSILON);
+        fitOklchToSrgb = (color) => {
+          const L4 = Math.max(0, Math.min(1, color.L));
+          const target = { L: L4, C: Math.max(0, color.C), h: color.h };
+          if (isInGamut(oklchToOklab(target))) return target;
+          let low = 0;
+          let high = target.C;
+          for (let step = 0; step < 16; step += 1) {
+            const middle = (low + high) / 2;
+            if (isInGamut(oklchToOklab({ L: L4, C: middle, h: color.h }))) {
+              low = middle;
+            } else {
+              high = middle;
+            }
+          }
+          return { L: L4, C: low, h: color.h };
+        };
+      }
+    });
+  
     // folia/src/utils/themeColorMath.ts
-    var FALLBACK_THEME_COLOR, clamp01, clampChannel, normalizeHue, parseThemeColor, rgbToHex, rgbToHsl, hslToRgb, hexToHsl, hslToHex, mixHexColors, getRelativeLuminance, getContrastRatio, getHueDistance, adjustLightnessForContrast;
+    var FALLBACK_THEME_COLOR, clamp01, clampChannel, normalizeHue, parseThemeColor, rgbToHex, rgbToHsl, hslToRgb, hexToHsl, hslToHex, mixHexColors, getRelativeLuminance, getContrastRatio, getHueDistance, adjustLightnessForContrast, hexToOklch, oklchToHex, adjustOklchLightnessForContrast;
     var init_themeColorMath = __esm({
       "folia/src/utils/themeColorMath.ts"() {
         init_colorMix();
+        init_oklab();
         FALLBACK_THEME_COLOR = "#4f7cff";
         clamp01 = (value) => Math.max(0, Math.min(1, value));
         clampChannel = (value) => Math.max(0, Math.min(255, Math.round(value)));
         normalizeHue = (hue) => (hue % 360 + 360) % 360;
         parseThemeColor = (value) => {
-          const channels = typeof value === "string" ? parseColorChannels(value) : null;
-          if (!channels) {
+          const channels2 = typeof value === "string" ? parseColorChannels(value) : null;
+          if (!channels2) {
             return null;
           }
           return {
-            r: clampChannel(channels.r),
-            g: clampChannel(channels.g),
-            b: clampChannel(channels.b)
+            r: clampChannel(channels2.r),
+            g: clampChannel(channels2.g),
+            b: clampChannel(channels2.b)
           };
         };
         rgbToHex = ({ r, g, b }) => `#${[r, g, b].map((channel2) => clampChannel(channel2).toString(16).padStart(2, "0")).join("")}`;
@@ -46647,6 +46715,32 @@ function __mpStylesBundle() {
           for (let index = 0; index <= maxSteps; index += 1) {
             const lightness = clamp01(hsl.l + direction * step * index);
             const candidate = hslToHex({ ...hsl, l: lightness });
+            const ratio = getContrastRatio(candidate, background);
+            if (ratio > bestRatio) {
+              bestRatio = ratio;
+              bestColor = candidate;
+            }
+            if (ratio >= minRatio) {
+              return candidate;
+            }
+            if (index > 0 && (lightness === 0 || lightness === 1)) {
+              break;
+            }
+          }
+          return bestColor;
+        };
+        hexToOklch = (color) => {
+          const parsed = parseThemeColor(color);
+          return parsed ? srgbToOklch(parsed) : null;
+        };
+        oklchToHex = (color) => rgbToHex(oklabToSrgb(oklchToOklab(fitOklchToSrgb(color))));
+        adjustOklchLightnessForContrast = (color, background, minRatio, step = 0.01, maxSteps = 100) => {
+          const direction = getRelativeLuminance(background) > 0.35 ? -1 : 1;
+          let bestColor = oklchToHex(color);
+          let bestRatio = getContrastRatio(bestColor, background);
+          for (let index = 0; index <= maxSteps; index += 1) {
+            const lightness = clamp01(color.L + direction * step * index);
+            const candidate = oklchToHex({ ...color, L: lightness });
             const ratio = getContrastRatio(candidate, background);
             if (ratio > bestRatio) {
               bestRatio = ratio;
@@ -47832,10 +47926,10 @@ function __mpStylesBundle() {
             part(roundedBox(1.78, 0.08, 1.36, 0.04), this.body, -0.22, 1.3, 0, "Roof");
             this.taxiLamp = part(roundedBox(0.36, 0.14, 0.2, 0.03), lampMaterial, -0.2, 1.41, 0, "TaxiLamp");
             [-1, 1].forEach((side) => {
-              const head = part(roundedBox(0.06, 0.13, 0.32, 0.02), this.headlight, 1.64, 0.6, side * 0.48, "Headlight");
-              const tail = part(roundedBox(0.06, 0.12, 0.26, 0.02), this.taillight, -1.64, 0.64, side * 0.52, "Taillight");
-              head.layers.enable(MACHI_REFLECT_LAYER);
-              tail.layers.enable(MACHI_REFLECT_LAYER);
+              const head2 = part(roundedBox(0.06, 0.13, 0.32, 0.02), this.headlight, 1.64, 0.6, side * 0.48, "Headlight");
+              const tail2 = part(roundedBox(0.06, 0.12, 0.26, 0.02), this.taillight, -1.64, 0.64, side * 0.52, "Taillight");
+              head2.layers.enable(MACHI_REFLECT_LAYER);
+              tail2.layers.enable(MACHI_REFLECT_LAYER);
             });
             const wheelGeometry = new wr(WHEEL_RADIUS, WHEEL_RADIUS, 0.2, 14);
             wheelGeometry.rotateX(Math.PI / 2);
@@ -48373,12 +48467,12 @@ function __mpStylesBundle() {
         FRIDGE = { x0: -4.92, x1: -1.32, z0: -5.2, z1: -4.58, height: 2.05, doors: 5 };
         buildGondola = (materials, z, index) => {
           const shelf = materials.toon("shelf");
-          const dark = materials.toon("darkMetal");
+          const dark2 = materials.toon("darkMetal");
           const [xa3, xb2] = SHELF_X;
           const y = LEVEL.floor;
           const half = SHELF_DEPTH / 2;
           const parts = [
-            boxSpan(dark, xa3, xb2, y, y + 0.1, z - half, z + half, { radius: 0.015, name: "Kick" }),
+            boxSpan(dark2, xa3, xb2, y, y + 0.1, z - half, z + half, { radius: 0.015, name: "Kick" }),
             boxSpan(shelf, xa3, xb2, y + 0.1, y + SHELF_HEIGHT, z - 0.03, z + 0.03, { radius: 0.01, name: "Spine" }),
             boxSpan(shelf, xa3 - 0.04, xa3, y, y + SHELF_HEIGHT + 0.05, z - half, z + half, { radius: 0.015, name: "End" }),
             boxSpan(shelf, xb2, xb2 + 0.04, y, y + SHELF_HEIGHT + 0.05, z - half, z + half, { radius: 0.015, name: "End" }),
@@ -48389,16 +48483,16 @@ function __mpStylesBundle() {
           });
           return group(`Shelf${index}`, ...parts);
         };
-        fillGondola = (z, random, into) => {
+        fillGondola = (z, random2, into) => {
           const [xa3, xb2] = SHELF_X;
           [-1, 1].forEach((side) => {
             SHELF_LEVELS.forEach((level) => {
               let x = xa3 + 0.06;
               while (x < xb2 - 0.12) {
-                const w = 0.1 + random() * 0.14;
-                const h = 0.12 + random() * 0.16;
-                const d = 0.18 + random() * 0.14;
-                if (random() > 0.08) {
+                const w = 0.1 + random2() * 0.14;
+                const h = 0.12 + random2() * 0.16;
+                const d = 0.18 + random2() * 0.14;
+                if (random2() > 0.08) {
                   into.push({
                     x: x + w / 2,
                     y: LEVEL.floor + level,
@@ -48406,11 +48500,11 @@ function __mpStylesBundle() {
                     w,
                     h,
                     d,
-                    color: Math.floor(random() * 8),
-                    shade: 0.82 + random() * 0.3
+                    color: Math.floor(random2() * 8),
+                    shade: 0.82 + random2() * 0.3
                   });
                 }
-                x += w + 0.015 + random() * 0.03;
+                x += w + 0.015 + random2() * 0.03;
               }
             });
           });
@@ -48448,21 +48542,21 @@ function __mpStylesBundle() {
           parts.push(pane);
           return group("Fridge", ...parts);
         };
-        fillFridge = (random, into) => {
+        fillFridge = (random2, into) => {
           const { x0: x04, x1: x13, z0: z04 } = FRIDGE;
           for (let level = 0; level < 5; level += 1) {
             const ly3 = LEVEL.floor + 0.16 + level * 0.33;
             let x = x04 + 0.1;
             while (x < x13 - 0.14) {
-              const tall = 0.18 + random() * 0.07;
-              into.push({ x: x + 0.04, y: ly3, z: z04 + 0.32, w: 0.075, h: tall, d: 0.075, color: Math.floor(random() * 8), shade: 0.85 + random() * 0.3 });
-              x += 0.11 + random() * 0.02;
+              const tall = 0.18 + random2() * 0.07;
+              into.push({ x: x + 0.04, y: ly3, z: z04 + 0.32, w: 0.075, h: tall, d: 0.075, color: Math.floor(random2() * 8), shade: 0.85 + random2() * 0.3 });
+              x += 0.11 + random2() * 0.02;
             }
           }
         };
         buildCounter = (materials) => {
           const counter = materials.toon("counter");
-          const dark = materials.toon("darkMetal");
+          const dark2 = materials.toon("darkMetal");
           const xa3 = -0.38;
           const xb2 = 0.18;
           const za3 = -2.55;
@@ -48472,34 +48566,34 @@ function __mpStylesBundle() {
             boxSpan(counter, xa3, xb2, y, y + 0.95, za3, zb2, { radius: 0.03, name: "Body" }),
             boxSpan(materials.toon("brand2"), xa3 - 0.01, xa3 + 0.01, y + 0.62, y + 0.72, za3 + 0.05, zb2 - 0.05, { radius: 4e-3, name: "Stripe" }),
             boxSpan(materials.toon("trim"), xa3 - 0.04, xb2 + 0.02, y + 0.95, y + 0.99, za3 - 0.02, zb2 + 0.02, { radius: 0.015, name: "Top" }),
-            boxSpan(dark, xa3 + 0.12, xa3 + 0.42, y + 0.99, y + 1.13, zb2 - 0.42, zb2 - 0.12, { radius: 0.02, name: "Register" }),
-            boxSpan(dark, xa3 + 0.4, xa3 + 0.43, y + 1.1, y + 1.34, zb2 - 0.38, zb2 - 0.16, { radius: 0.01, name: "Display" }),
-            boxSpan(dark, xa3 + 0.08, xa3 + 0.38, y + 0.99, y + 1.36, za3 + 0.12, za3 + 0.42, { radius: 0.02, name: "CoffeeMachine" })
+            boxSpan(dark2, xa3 + 0.12, xa3 + 0.42, y + 0.99, y + 1.13, zb2 - 0.42, zb2 - 0.12, { radius: 0.02, name: "Register" }),
+            boxSpan(dark2, xa3 + 0.4, xa3 + 0.43, y + 1.1, y + 1.34, zb2 - 0.38, zb2 - 0.16, { radius: 0.01, name: "Display" }),
+            boxSpan(dark2, xa3 + 0.08, xa3 + 0.38, y + 0.99, y + 1.36, za3 + 0.12, za3 + 0.42, { radius: 0.02, name: "CoffeeMachine" })
           ];
           const screen2 = mesh(new Os(0.2, 0.14), materials.glow("screen"), { name: "Screen", castShadow: false, receiveShadow: false });
           screen2.position.set(xa3 + 0.395, y + 1.22, zb2 - 0.27);
           screen2.rotation.y = -Math.PI / 2;
           parts.push(screen2);
           parts.push(boxSpan(materials.glow("snackCase"), xa3 + 0.06, xa3 + 0.5, y + 0.99, y + 1.3, za3 + 0.58, za3 + 1.02, { radius: 0.03, name: "SnackCase", castShadow: false }));
-          parts.push(boxSpan(dark, xa3 + 0.04, xa3 + 0.52, y + 1.3, y + 1.34, za3 + 0.56, za3 + 1.04, { radius: 0.012, name: "SnackLid" }));
+          parts.push(boxSpan(dark2, xa3 + 0.04, xa3 + 0.52, y + 1.3, y + 1.34, za3 + 0.56, za3 + 1.04, { radius: 0.012, name: "SnackLid" }));
           return group("Counter", ...parts);
         };
-        buildFixtures = (materials, slots, random) => {
+        buildFixtures = (materials, slots, random2) => {
           const shelf = materials.toon("shelf");
-          const dark = materials.toon("darkMetal");
+          const dark2 = materials.toon("darkMetal");
           const y = LEVEL.floor;
           const parts = [
             boxSpan(shelf, -4.45, -1.65, y, y + 0.9, 0.02, 0.28, { radius: 0.02, name: "MagazineRack" }),
             boxSpan(materials.toon("acUnit"), -5.18, -4.62, y, y + 1.12, -0.72, -0.08, { radius: 0.04, name: "Copier" }),
-            boxSpan(dark, -5.2, -4.72, y, y + 1.5, -1.72, -1.02, { radius: 0.04, name: "Atm" }),
+            boxSpan(dark2, -5.2, -4.72, y, y + 1.5, -1.72, -1.02, { radius: 0.04, name: "Atm" }),
             boxSpan(materials.toon("frame"), -0.92, -0.08, y, y + 2.05, STORE.z0 + STORE.wall, STORE.z0 + STORE.wall + 0.04, { radius: 0.01, name: "StaffDoor" })
           ];
           const atmScreen = mesh(new Os(0.3, 0.22), materials.glow("screen"), { name: "AtmScreen", castShadow: false, receiveShadow: false });
           atmScreen.position.set(-4.715, y + 1.12, -1.37);
           atmScreen.rotation.y = Math.PI / 2;
           parts.push(atmScreen);
-          for (let x = -4.38; x < -1.75; x += 0.2 + random() * 0.04) {
-            slots.push({ x, y: y + 0.9, z: 0.15, w: 0.17, h: 0.24, d: 0.02, color: Math.floor(random() * 8), shade: 0.9 + random() * 0.2 });
+          for (let x = -4.38; x < -1.75; x += 0.2 + random2() * 0.04) {
+            slots.push({ x, y: y + 0.9, z: 0.15, w: 0.17, h: 0.24, d: 0.02, color: Math.floor(random2() * 8), shade: 0.9 + random2() * 0.2 });
           }
           return group("Fixtures", ...parts);
         };
@@ -48524,7 +48618,7 @@ function __mpStylesBundle() {
           batch.castShadow = false;
           batch.receiveShadow = true;
           const colorIndex = new Uint8Array(slots.length);
-          const shade = new Float32Array(slots.length);
+          const shade2 = new Float32Array(slots.length);
           const matrix = new Ht();
           const rotation = new Ht().makeRotationX(tilt);
           slots.forEach((slot, index) => {
@@ -48532,22 +48626,22 @@ function __mpStylesBundle() {
             matrix.setPosition(slot.x, slot.y + slot.h / 2, slot.z);
             batch.setMatrixAt(index, matrix);
             colorIndex[index] = slot.color;
-            shade[index] = slot.shade;
+            shade2[index] = slot.shade;
             batch.setColorAt(index, new St(1, 1, 1));
           });
-          return { mesh: batch, colorIndex, shade };
+          return { mesh: batch, colorIndex, shade: shade2 };
         };
         buildKonbiniInterior = (materials, shelfSeed) => {
-          const random = createVisualizerRng(shelfSeed);
+          const random2 = createVisualizerRng(shelfSeed);
           const shelfSlots = [];
           const bottleSlots = [];
           const magazineSlots = [];
           const gondolas = SHELF_ROWS.map((z, index) => {
-            fillGondola(z, random, shelfSlots);
+            fillGondola(z, random2, shelfSlots);
             return buildGondola(materials, z, index);
           });
-          fillFridge(random, bottleSlots);
-          const fixtures = buildFixtures(materials, magazineSlots, random);
+          fillFridge(random2, bottleSlots);
+          const fixtures = buildFixtures(materials, magazineSlots, random2);
           const boxes = productBatch(materials, shelfSlots, roundedBox(1, 1, 1, 0), "Products");
           const bottles = productBatch(materials, bottleSlots, new wr(0.5, 0.5, 1, 8), "Bottles");
           const magazines = productBatch(materials, magazineSlots, roundedBox(1, 1, 1, 0), "Magazines", -0.25);
@@ -48615,8 +48709,8 @@ function __mpStylesBundle() {
             const validCandidates = candidates.filter((candidate) => !Number.isNaN(candidate.gap));
             const rawSplitIndex = validCandidates.sort((a, b) => b.gap - a.gap)[0]?.splitIndex ?? Math.min(4, remaining.length - 1);
             const splitIndex = Math.max(1, rawSplitIndex);
-            const head = { lines: remaining.slice(0, splitIndex), boundary };
-            output.push(...params.recursiveSplit ? splitOversizedDraft(head, params) : [head]);
+            const head2 = { lines: remaining.slice(0, splitIndex), boundary };
+            output.push(...params.recursiveSplit ? splitOversizedDraft(head2, params) : [head2]);
             remaining = remaining.slice(splitIndex);
             boundary = output.at(-1).lines.length >= params.maxLines ? "line-cap" : "duration-cap";
           }
@@ -48845,15 +48939,15 @@ function __mpStylesBundle() {
       "folia/src/components/visualizer/machi/scenes/konbini/konbiniSeed.ts"() {
         init_visualizerSeedHash();
         resolveKonbiniVariation = (seed) => {
-          const random = createVisualizerRng(`machi:${seed}`);
-          const pick3 = (min, max) => min + (max - min) * random();
+          const random2 = createVisualizerRng(`machi:${seed}`);
+          const pick3 = (min, max) => min + (max - min) * random2();
           return {
-            bikeSlot: random() < 0.5 ? 0 : 1,
-            secondBike: random() < 0.45,
+            bikeSlot: random2() < 0.5 ? 0 : 1,
+            secondBike: random2() < 0.45,
             bikeYaw: pick3(-0.12, 0.12),
-            umbrellaInStand: random() < 0.75,
-            openUmbrella: random() < 0.35,
-            posterLayout: Math.floor(random() * 3),
+            umbrellaInStand: random2() < 0.75,
+            openUmbrella: random2() < 0.35,
+            posterLayout: Math.floor(random2() * 3),
             windYaw: pick3(-0.6, 0.6),
             windSlant: pick3(0.06, 0.2),
             puddleOffset: [pick3(-40, 40), pick3(-40, 40)],
@@ -48861,7 +48955,7 @@ function __mpStylesBundle() {
             doorPhase: pick3(0, 1),
             doorInterval: pick3(22, 40),
             fanSpeed: pick3(1.6, 3.2),
-            shelfSeed: Math.floor(random() * 4294967295)
+            shelfSeed: Math.floor(random2() * 4294967295)
           };
         };
       }
@@ -49376,7 +49470,7 @@ function __mpStylesBundle() {
           update(frame3) {
             const content = this.content;
             if (!content) return;
-            const palette = content.palette;
+            const palette2 = content.palette;
             let glitch = 0;
             if (this.switchElapsed < SWITCH_SECONDS) {
               this.switchElapsed += frame3.staticMode ? SWITCH_SECONDS : Math.max(frame3.delta, 1 / 120);
@@ -49396,11 +49490,11 @@ function __mpStylesBundle() {
               (reveal[2] ?? 0) / this.box.width
             );
             const uniforms = this.material.uniforms;
-            uniforms.uBase.value.copy(this.blend.get("boardBase")).multiplyScalar(palette.boardIsLight ? 0.98 : 1);
-            uniforms.uLitGain.value = palette.boardIsLight ? 1 : 1.25 + 0.2 * this.chorusGlow;
-            uniforms.uUnlitGain.value = palette.boardIsLight ? 1 : 0.9;
+            uniforms.uBase.value.copy(this.blend.get("boardBase")).multiplyScalar(palette2.boardIsLight ? 0.98 : 1);
+            uniforms.uLitGain.value = palette2.boardIsLight ? 1 : 1.25 + 0.2 * this.chorusGlow;
+            uniforms.uUnlitGain.value = palette2.boardIsLight ? 1 : 0.9;
             uniforms.uBright.value = 1 + 0.05 * frame3.audio + 0.06 * this.chorusGlow;
-            uniforms.uPeak.value = palette.boardIsLight ? PEAK.light : PEAK.dark;
+            uniforms.uPeak.value = palette2.boardIsLight ? PEAK.light : PEAK.dark;
             uniforms.uGlitch.value = glitch;
             uniforms.uTime.value = frame3.ambientTime;
             uniforms.uSheen.value.copy(this.blend.get("moon")).multiplyScalar(0.35);
@@ -49693,20 +49787,20 @@ function __mpStylesBundle() {
           /** 换歌 / 换主题：重画所有静态招牌，牌面按新颜色重画。 */
           setContent(content) {
             this.content = content;
-            const { palette, font, song, fallbacks } = content;
+            const { palette: palette2, font, song, fallbacks } = content;
             const icon = (index) => content.icons.length ? content.icons[index % content.icons.length] : fallbacks[index % fallbacks.length];
             const title = song.title || song.album || "KONBINI";
-            paintKonbiniFascia(this.fascia.canvas, { font, title, icon: icon(0), fallbacks, base: palette.signBase, text: palette.signText, brand: palette.brand });
-            paintKonbiniPylon(this.pylon.canvas, { font, icon: icon(0), fallbacks, base: palette.signBase, brand: palette.brand });
+            paintKonbiniFascia(this.fascia.canvas, { font, title, icon: icon(0), fallbacks, base: palette2.signBase, text: palette2.signText, brand: palette2.brand });
+            paintKonbiniPylon(this.pylon.canvas, { font, icon: icon(0), fallbacks, base: palette2.signBase, brand: palette2.brand });
             paintKonbiniPoster(this.posters[0].canvas, {
               font,
               heading: song.artist || title,
               body: song.album || "NOW ON SALE",
               icon: icon(1),
               fallbacks,
-              background: palette.brand[1],
-              ink: palette.brand[0],
-              accent: palette.brand[2],
+              background: palette2.brand[1],
+              ink: palette2.brand[0],
+              accent: palette2.brand[2],
               tag: "NEW"
             });
             paintKonbiniPoster(this.posters[1].canvas, {
@@ -49715,13 +49809,13 @@ function __mpStylesBundle() {
               body: "LIMITED",
               icon: icon(2),
               fallbacks,
-              background: palette.brand[2],
+              background: palette2.brand[2],
               ink: "#ffffff",
-              accent: palette.brand[0],
+              accent: palette2.brand[0],
               tag: "\u9650\u5B9A"
             });
-            paintKonbiniNeon(this.neon.canvas, icon(0), fallbacks, palette.neon);
-            paintKonbiniRoofLogo(this.roofLogo.canvas, { corners: this.roofCorners, icon: icon(0), fallbacks, brand: palette.brand, rotation: -Math.PI / 4 });
+            paintKonbiniNeon(this.neon.canvas, icon(0), fallbacks, palette2.neon);
+            paintKonbiniRoofLogo(this.roofLogo.canvas, { corners: this.roofCorners, icon: icon(0), fallbacks, brand: palette2.brand, rotation: -Math.PI / 4 });
             const hasThemeName = !!content.theme.name && content.theme.provider === "AI";
             paintKonbiniAFrame(this.aFrame.canvas, {
               font,
@@ -49731,13 +49825,13 @@ function __mpStylesBundle() {
               icon: icon(1),
               fallbacks,
               chalk: "#eef1ea",
-              accent: palette.brand[0]
+              accent: palette2.brand[0]
             });
             this.statics.forEach((sign2) => {
               sign2.texture.needsUpdate = true;
             });
             this.screen.setContent({
-              palette,
+              palette: palette2,
               font,
               measure: createMachiMeasure(font),
               matchers: prepareWordColorMatchers(content.theme.wordColors),
@@ -49888,12 +49982,12 @@ function __mpStylesBundle() {
         };
         buildAcUnit = (materials, name, fans) => {
           const body = materials.toon("acUnit");
-          const dark = materials.toon("darkMetal");
+          const dark2 = materials.toon("darkMetal");
           const parts = [
             boxAt(body, [0.82, 0.62, 0.3], [0, 0.04, 0], { radius: 0.04, name: "Body" }),
-            boxAt(dark, [0.86, 0.04, 0.34], [0, 0, 0], { radius: 0.01, name: "Feet" })
+            boxAt(dark2, [0.86, 0.04, 0.34], [0, 0, 0], { radius: 0.01, name: "Feet" })
           ];
-          const grille = mesh(new wr(0.22, 0.22, 0.02, 20), dark, { name: "Grille" });
+          const grille = mesh(new wr(0.22, 0.22, 0.02, 20), dark2, { name: "Grille" });
           grille.rotation.x = Math.PI / 2;
           grille.position.set(-0.12, 0.36, 0.15);
           parts.push(grille);
@@ -49909,7 +50003,7 @@ function __mpStylesBundle() {
           fan2.userData.dynamic = true;
           fans.push(fan2);
           parts.push(fan2);
-          parts.push(boxAt(dark, [0.04, 0.3, 0.04], [0.32, 0.1, -0.14], { radius: 0.01, name: "Pipe" }));
+          parts.push(boxAt(dark2, [0.04, 0.3, 0.04], [0.32, 0.1, -0.14], { radius: 0.01, name: "Pipe" }));
           return group(name, ...parts);
         };
         buildStreetLamp = (materials) => {
@@ -50138,7 +50232,7 @@ function __mpStylesBundle() {
           canBatch.name = "SampleCans";
           canBatch.castShadow = false;
           const colorIndex = new Uint8Array(cans.length);
-          const shade = new Float32Array(cans.length);
+          const shade2 = new Float32Array(cans.length);
           const matrix = new Ht();
           cans.forEach((can, index) => {
             matrix.makeScale(0.07, 0.14, 0.07);
@@ -50146,7 +50240,7 @@ function __mpStylesBundle() {
             canBatch.setMatrixAt(index, matrix);
             canBatch.setColorAt(index, new St(1, 1, 1));
             colorIndex[index] = can.color;
-            shade[index] = 1.1;
+            shade2[index] = 1.1;
           });
           const acUnits = [
             ...PROPS.roofAc.map((at3, index) => {
@@ -50181,7 +50275,7 @@ function __mpStylesBundle() {
           return {
             group: props,
             fans,
-            productBatches: [{ mesh: canBatch, colorIndex, shade }],
+            productBatches: [{ mesh: canBatch, colorIndex, shade: shade2 }],
             pylonFaces: pylon.faces,
             aFrameFaces: aFrame.faces,
             vendingPanels,
@@ -50403,8 +50497,8 @@ function __mpStylesBundle() {
             parts.push(rim);
           }
           const lidShape = new Ki();
-          vertices.forEach((vertex3, index) => {
-            const local = vertex3.clone().sub(center).multiplyScalar(1.01);
+          vertices.forEach((vertex4, index) => {
+            const local = vertex4.clone().sub(center).multiplyScalar(1.01);
             if (index === 0) lidShape.moveTo(local.x, -local.z);
             else lidShape.lineTo(local.x, -local.z);
           });
@@ -50414,17 +50508,17 @@ function __mpStylesBundle() {
           const lid = mesh(lidGeometry, materials.toon("metal"), { name: "Lid" });
           lid.position.set(center.x, BOARD.y0 + H4 + 0.08, center.z);
           parts.push(lid);
-          vertices.forEach((vertex3, index) => {
-            const inward = center.clone().sub(vertex3).setY(0).normalize();
-            const foot = vertex3.clone().addScaledVector(inward, 0.18);
+          vertices.forEach((vertex4, index) => {
+            const inward = center.clone().sub(vertex4).setY(0).normalize();
+            const foot = vertex4.clone().addScaledVector(inward, 0.18);
             parts.push(cylinderAt(steel, 0.06, BOARD.y0 + H4 + 0.1 - STORE.roofTop, [foot.x, STORE.roofTop, foot.z], { segments: 8, name: `Post${index}` }));
             const brace = foot.clone().addScaledVector(inward, 0.9);
             parts.push(tubeBetween(steel, new C(brace.x, STORE.roofTop, brace.z), new C(foot.x, BOARD.y0 - 0.1, foot.z), 0.03, { name: "Brace" }));
             parts.push(boxSpan(trim, brace.x - 0.14, brace.x + 0.14, STORE.roofTop, STORE.roofTop + 0.06, brace.z - 0.14, brace.z + 0.14, { radius: 0.01, name: "BracePad" }));
           });
           const lidTop = BOARD.y0 + H4 + 0.08 + 0.06 + 0.015;
-          const lidShapePoints = vertices.map((vertex3) => {
-            const local = vertex3.clone().sub(center).multiplyScalar(1.01);
+          const lidShapePoints = vertices.map((vertex4) => {
+            const local = vertex4.clone().sub(center).multiplyScalar(1.01);
             return new Q(local.x, -local.z);
           });
           return { group: group("Store/BoardTower", ...parts), faces, lid: { center, shape: lidShapePoints, topY: lidTop } };
@@ -50671,14 +50765,14 @@ function __mpStylesBundle() {
           setContent(content) {
             this.signs.setContent(content);
             const icons = content.icons;
-            const { palette } = content;
+            const { palette: palette2 } = content;
             this.nobori.paint({
               font: content.font,
               fallbacks: content.fallbacks,
               faces: [
-                { background: palette.brand[0], ink: "#ffffff", text: content.song.title || content.song.album || "\u753A\u666F" },
-                { background: palette.brand[2], ink: "#ffffff", text: (content.theme.provider === "AI" ? content.theme.name : "") || "\u65B0\u767A\u58F2", icon: icons[0] },
-                { background: palette.brand[1], ink: palette.signText, text: "\u304A\u3067\u3093" }
+                { background: palette2.brand[0], ink: "#ffffff", text: content.song.title || content.song.album || "\u753A\u666F" },
+                { background: palette2.brand[2], ink: "#ffffff", text: (content.theme.provider === "AI" ? content.theme.name : "") || "\u65B0\u767A\u58F2", icon: icons[0] },
+                { background: palette2.brand[1], ink: palette2.signText, text: "\u304A\u3067\u3093" }
               ]
             });
           }
@@ -50881,7 +50975,7 @@ function __mpStylesBundle() {
         init_layout3();
         BOTTLE_COLORS = ["#c98a3a", "#2f6b45", "#d9e4e8", "#3d6fb6", "#a8323a", "#e0b84f", "#7a4a2a"];
         buildKowloonBar = (materials, seed) => {
-          const random = createVisualizerRng(`kowloon:bar:${seed}`);
+          const random2 = createVisualizerRng(`kowloon:bar:${seed}`);
           const { x0: x04, x1: x13, glass: glassZ, back, ceiling } = BAR;
           const frame3 = materials.toon("barFrame");
           const parts = [
@@ -50931,8 +51025,8 @@ function __mpStylesBundle() {
           shelfLevels.forEach((level) => {
             let x = shelfX0 + 0.08;
             while (x < shelfX1 - 0.08) {
-              if (random() > 0.12) bottles.push({ x, y: level, z: back + 0.17 + (random() - 0.5) * 0.06, h: 0.2 + random() * 0.14, color: BOTTLE_COLORS[Math.floor(random() * BOTTLE_COLORS.length)] });
-              x += 0.1 + random() * 0.05;
+              if (random2() > 0.12) bottles.push({ x, y: level, z: back + 0.17 + (random2() - 0.5) * 0.06, h: 0.2 + random2() * 0.14, color: BOTTLE_COLORS[Math.floor(random2() * BOTTLE_COLORS.length)] });
+              x += 0.1 + random2() * 0.05;
             }
           });
           const bottleGeometry = new wr(0.032, 0.04, 1, 8).translate(0, 0.5, 0);
@@ -50967,9 +51061,9 @@ function __mpStylesBundle() {
             const x = counter.x0 + (counter.x1 - counter.x0) * t;
             const z = (counter.z0 + counter.z1) / 2 + 0.25;
             parts.push(cylinderAt(materials.toon("wire"), 8e-3, ceiling - 2.25, [x, 2.25, z], { name: "Pendant", segments: 4 }));
-            const shade = mesh(new Br(0.09, 12, 8), materials.glow("pendant"), { name: "Pendant", castShadow: false });
-            shade.position.set(x, 2.2, z);
-            parts.push(shade);
+            const shade2 = mesh(new Br(0.09, 12, 8), materials.glow("pendant"), { name: "Pendant", castShadow: false });
+            shade2.position.set(x, 2.2, z);
+            parts.push(shade2);
           });
           const jx3 = (counter.x1 + x13) / 2 + 0.15;
           const jz = back + 0.32;
@@ -51024,8 +51118,8 @@ function __mpStylesBundle() {
           result.rotation.y = face.rotationY;
           return result;
         };
-        pickWeighted = (random, weights) => {
-          let roll = random() * weights.reduce((sum, weight) => sum + weight, 0);
+        pickWeighted = (random2, weights) => {
+          let roll = random2() * weights.reduce((sum, weight) => sum + weight, 0);
           for (let index = 0; index < weights.length; index += 1) {
             roll -= weights[index];
             if (roll <= 0) return index;
@@ -51052,7 +51146,7 @@ function __mpStylesBundle() {
           return result;
         };
         buildKowloonBlocks = (materials, seed, avoid, signs, footing = []) => {
-          const random = createVisualizerRng(`kowloon:blocks:${seed}`);
+          const random2 = createVisualizerRng(`kowloon:blocks:${seed}`);
           const frame3 = materials.toon("windowFrame");
           const slab = materials.toon("slab");
           const cageMaterials = [materials.toon("cage"), materials.toon("rust")];
@@ -51063,13 +51157,13 @@ function __mpStylesBundle() {
           const stain = materials.toon("stain");
           const blocks = [];
           const lit = [];
-          const dark = [];
+          const dark2 = [];
           const clothes = [];
           const drips = [];
-          const outward = [];
+          const outward2 = [];
           const claim = (box) => {
-            if (hitsAny(box, outward)) return false;
-            outward.push(box);
+            if (hitsAny(box, outward2)) return false;
+            outward2.push(box);
             return true;
           };
           const overhead = [...signs, ...avoid];
@@ -51079,8 +51173,8 @@ function __mpStylesBundle() {
           )] : [])];
           const glass = (face, s40, y, w, h, out) => {
             const slot = { position: facePoint(face, s40, y, out), rotationY: face.rotationY, scale: new C(w, h, 1) };
-            if (random() < 0.46) lit.push({ ...slot, color: WINDOW_LIGHTS[pickWeighted(random, WINDOW_WEIGHTS)] });
-            else dark.push(slot);
+            if (random2() < 0.46) lit.push({ ...slot, color: WINDOW_LIGHTS[pickWeighted(random2, WINDOW_WEIGHTS)] });
+            else dark2.push(slot);
           };
           BLOCKS.forEach((block) => {
             const parts = [];
@@ -51101,19 +51195,19 @@ function __mpStylesBundle() {
               const outer = Math.abs(probe.x) > 6 || Math.abs(probe.z) > 6;
               for (let y = FLOORS.ground; y < block.height - 0.3; y += FLOORS.height) {
                 parts.push(faceBox(slab, face, face.width / 2, y - 0.03, [face.width, 0.06, 0.1], 0, "Slab"));
-                if (!outer && random() < 0.14) {
-                  const length = Math.min(face.width - 0.2, 0.9 + random() * 1.6);
-                  const s40 = 0.1 + length / 2 + random() * (face.width - 0.2 - length);
+                if (!outer && random2() < 0.14) {
+                  const length = Math.min(face.width - 0.2, 0.9 + random2() * 1.6);
+                  const s40 = 0.1 + length / 2 + random2() * (face.width - 0.2 - length);
                   if (!insideAnyBlock(facePoint(face, s40, y + 0.1, 0.15)) && !insideAny(facePoint(face, s40, y, 0.1), avoid)) {
-                    parts.push(faceBox(materials.glow(random() < 0.55 ? "stripPink" : "stripCyan"), face, s40, y + 0.03, [length, 0.035, 0.03], 0.06, "Strip"));
+                    parts.push(faceBox(materials.glow(random2() < 0.55 ? "stripPink" : "stripCyan"), face, s40, y + 0.03, [length, 0.035, 0.03], 0.06, "Strip"));
                   }
                 }
               }
               const columns = Math.max(1, Math.floor((face.width - 0.2) / 0.64));
               const spacing = face.width / columns;
-              const pipes = 1 + Math.floor(random() * 2);
+              const pipes = 1 + Math.floor(random2() * 2);
               for (let index = 0; index < pipes; index += 1) {
-                const pick3 = random();
+                const pick3 = random2();
                 const s40 = columns > 1 ? (1 + Math.floor(pick3 * (columns - 1))) * spacing : pick3 < 0.5 ? 0.12 : face.width - 0.12;
                 if (insideAnyBlock(facePoint(face, s40, block.height - 0.4, 0.12))) continue;
                 const top2 = block.height - 0.1;
@@ -51125,16 +51219,16 @@ function __mpStylesBundle() {
               }
               for (let y = FLOORS.ground; y + 0.85 <= block.height - 0.15; y += FLOORS.height) {
                 for (let column = 0; column < columns; column += 1) {
-                  const s40 = (column + 0.5) * spacing + (random() - 0.5) * 0.08;
+                  const s40 = (column + 0.5) * spacing + (random2() - 0.5) * 0.08;
                   const center = y + 0.55;
                   const probes = [-0.27, 0, 0.27].map((ds3) => facePoint(face, s40 + ds3, center, 0.12));
                   if (probes.some((point) => insideAnyBlock(point))) continue;
                   if (probes.some((point) => insideAny(point, avoid))) continue;
                   const blocked = [...signs, ...avoid];
                   const nearSign = (out, dy3 = 0) => [-0.26, 0, 0.26].some((ds3) => insideAny(facePoint(face, s40 + ds3, center + dy3, out), blocked));
-                  const roll = random();
+                  const roll = random2();
                   if (!outer && roll < 0.08 && !nearSign(0.3) && claim(faceBounds(face, s40 - 0.3, s40 + 0.3, y + 0.06, y + 0.92, 0, 0.4))) {
-                    const color = random() < 0.5 ? "wallD" : "wallB";
+                    const color = random2() < 0.5 ? "wallD" : "wallB";
                     parts.push(faceBox(materials.toon(color), face, s40, y + 0.06, [0.6, 0.86, 0.4], 0.2, "Addition"));
                     parts.push(faceBox(frame3, face, s40, y + 0.3, [0.42, 0.44, 0.04], 0.41, "Frame"));
                     glass(face, s40, center + 0.02, 0.32, 0.34, 0.435);
@@ -51145,7 +51239,7 @@ function __mpStylesBundle() {
                   glass(face, s40, center, 0.36, 0.48, 0.035);
                   if (outer) continue;
                   if (roll < 0.36 && !nearSign(0.15) && claim(faceBounds(face, s40 - 0.27, s40 + 0.27, center - 0.37, center + 0.37, 0, 0.25))) {
-                    const material = cageMaterials[random() < 0.35 ? 1 : 0];
+                    const material = cageMaterials[random2() < 0.35 ? 1 : 0];
                     const depth = 0.24;
                     const bottom = center - 0.34;
                     const top2 = center + 0.34;
@@ -51154,18 +51248,18 @@ function __mpStylesBundle() {
                     [-0.25, -0.125, 0, 0.125, 0.25].forEach((ds3) => parts.push(faceBox(material, face, s40 + ds3, bottom, [0.02, top2 - bottom, 0.02], depth, "Cage")));
                     parts.push(faceBox(material, face, s40, center, [0.54, 0.02, 0.02], depth, "Cage"));
                     [-0.25, 0.25].forEach((ds3) => parts.push(faceBox(material, face, s40 + ds3, center, [0.02, 0.02, depth], depth / 2, "Cage")));
-                    if (random() < 0.4) parts.push(faceBox(materials.toon("plant"), face, s40 + (random() - 0.5) * 0.24, bottom, [0.14, 0.14, 0.14], 0.14, "Plant"));
+                    if (random2() < 0.4) parts.push(faceBox(materials.toon("plant"), face, s40 + (random2() - 0.5) * 0.24, bottom, [0.14, 0.14, 0.14], 0.14, "Plant"));
                   } else if (roll < 0.7 && !nearSign(0.2, -0.4) && claim(faceBounds(face, s40 - 0.21, s40 + 0.21, center - 0.72, center - 0.42, 0, 0.33))) {
                     const acY = center - 0.72;
                     parts.push(faceBox(ac3, face, s40, acY, [0.42, 0.3, 0.32], 0.16, "AC"));
                     parts.push(faceBox(acGrille, face, s40 - 0.04, acY + 0.05, [0.28, 0.2, 0.02], 0.325, "AC"));
-                    if (random() < 0.45) {
-                      const length = 0.45 + random() * 0.7;
-                      parts.push(faceBox(stain, face, s40 + (random() - 0.5) * 0.2, acY - length, [0.08 + random() * 0.08, length, 0.012], 6e-3, "Stain"));
+                    if (random2() < 0.45) {
+                      const length = 0.45 + random2() * 0.7;
+                      parts.push(faceBox(stain, face, s40 + (random2() - 0.5) * 0.2, acY - length, [0.08 + random2() * 0.08, length, 0.012], 6e-3, "Stain"));
                     }
-                    if (drips.length < 28 && random() < 0.6) {
+                    if (drips.length < 28 && random2() < 0.6) {
                       const at3 = facePoint(face, s40 + 0.12, acY, 0.3);
-                      drips.push({ x: at3.x, z: at3.z, from: acY, to: LEVEL2.ground, period: 1.4 + random() * 2.2, phase: random() });
+                      drips.push({ x: at3.x, z: at3.z, from: acY, to: LEVEL2.ground, period: 1.4 + random2() * 2.2, phase: random2() });
                     }
                   } else if (roll < 0.82 && !nearSign(0.6, 0.35) && claim(faceBounds(face, s40 - 0.03, s40 + 0.03, center - 0.08, center + 0.4, 0, 0.96))) {
                     const poleY = center + 0.38;
@@ -51175,18 +51269,18 @@ function __mpStylesBundle() {
                     result.position.copy(from).add(to3).multiplyScalar(0.5);
                     result.quaternion.setFromUnitVectors(UP, face.normal);
                     parts.push(result);
-                    const count = 2 + Math.floor(random() * 2);
+                    const count = 2 + Math.floor(random2() * 2);
                     const pieces = Array.from({ length: count }, () => ({
-                      w: 0.16 + random() * 0.12,
-                      h: 0.26 + random() * 0.18,
-                      shift: random(),
-                      color: CLOTHES[Math.floor(random() * CLOTHES.length)]
+                      w: 0.16 + random2() * 0.12,
+                      h: 0.26 + random2() * 0.18,
+                      shift: random2(),
+                      color: CLOTHES[Math.floor(random2() * CLOTHES.length)]
                     }));
                     const [near, far, gap] = [0.12, 0.92, 0.03];
-                    const room = far - near - gap * (count - 1);
+                    const room2 = far - near - gap * (count - 1);
                     const total = pieces.reduce((sum, piece) => sum + piece.w, 0);
-                    const narrow = Math.min(1, room / total);
-                    const slack = (room - total * narrow) / count;
+                    const narrow = Math.min(1, room2 / total);
+                    const slack = (room2 - total * narrow) / count;
                     let out = near;
                     pieces.forEach((piece) => {
                       const w = piece.w * narrow;
@@ -51210,14 +51304,14 @@ function __mpStylesBundle() {
             parts.push(boxSpan(parapet, block.x0, block.x1, top, top + 0.26, block.z0, block.z0 + 0.08, { radius: 0.01, name: "Parapet" }));
             parts.push(boxSpan(parapet, block.x0, block.x0 + 0.08, top, top + 0.26, block.z0, block.z1, { radius: 0.01, name: "Parapet" }));
             parts.push(boxSpan(parapet, block.x1 - 0.08, block.x1, top, top + 0.26, block.z0, block.z1, { radius: 0.01, name: "Parapet" }));
-            parts.push(...buildRoofClutter(materials, block, random, avoid));
+            parts.push(...buildRoofClutter(materials, block, random2, avoid));
             blocks.push(group(`Block/${block.name}`, ...parts));
           });
           const glassGeometry = new Os(1, 1);
           const litMaterial = materials.track(new Ln({ color: 16777215 }));
           litMaterial.name = "machi:glow:windows";
           const litWindows = instanced(glassGeometry, litMaterial, lit, "Windows/lit");
-          const darkWindows = instanced(glassGeometry, materials.toon("windowDark"), dark, "Windows/dark");
+          const darkWindows = instanced(glassGeometry, materials.toon("windowDark"), dark2, "Windows/dark");
           const clothesMesh = instanced(new Ji(1, 1, 1), materials.product, clothes, "Laundry", true);
           return {
             group: group("Blocks", ...blocks, litWindows, darkWindows, clothesMesh),
@@ -51227,7 +51321,7 @@ function __mpStylesBundle() {
             drips
           };
         };
-        buildRoofClutter = (materials, block, random, avoid) => {
+        buildRoofClutter = (materials, block, random2, avoid) => {
           const parts = [];
           const top = block.height + 0.03;
           const tank = materials.toon("tank");
@@ -51243,23 +51337,23 @@ function __mpStylesBundle() {
           const step = 0.95;
           for (let x = block.x0 + 0.6; x < block.x1 - 0.4; x += step) {
             for (let z = block.z0 + 0.6; z < block.z1 - 0.4; z += step) {
-              const px3 = x + (random() - 0.5) * 0.4;
-              const pz = z + (random() - 0.5) * 0.4;
-              const roll = random();
+              const px3 = x + (random2() - 0.5) * 0.4;
+              const pz = z + (random2() - 0.5) * 0.4;
+              const roll = random2();
               if (roll < 0.22 && fits(px3, pz, 0.4, 1)) {
                 [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]].forEach(([dx3, dz]) => {
                   parts.push(boxAt(metal, [0.05, 0.36, 0.05], [px3 + dx3, top, pz + dz], { radius: 0, name: "TankLeg" }));
                 });
                 parts.push(cylinderAt(tank, 0.33, 0.6, [px3, top + 0.36, pz], { name: "Tank", segments: 14 }));
               } else if (roll < 0.36 && fits(px3, pz, 0.55, 1)) {
-                const color = random() < 0.5 ? "wallD" : "shutter";
+                const color = random2() < 0.5 ? "wallD" : "shutter";
                 parts.push(boxAt(materials.toon(color), [1, 0.85, 0.85], [px3, top, pz], { radius: 0.02, name: "Shack" }));
                 parts.push(boxAt(materials.toon("roofTar"), [1.12, 0.05, 0.98], [px3, top + 0.85, pz], { radius: 0.01, name: "Shack" }));
                 parts.push(boxAt(materials.toon("windowDark"), [0.32, 0.62, 0.04], [px3 + 0.2, top, pz + 0.43], { radius: 0, name: "Shack" }));
               } else if (roll < 0.68 && fits(px3, pz, 0.32, 1.4)) {
-                const height = 0.9 + random() * 0.6;
+                const height = 0.9 + random2() * 0.6;
                 parts.push(cylinderAt(metal, 0.018, height, [px3, top, pz], { name: "Antenna", segments: 5 }));
-                const yaw = random() * Math.PI;
+                const yaw = random2() * Math.PI;
                 [0.55, 0.75, 0.92].forEach((t, index) => {
                   const bar = boxAt(metal, [0.62 - index * 0.12, 0.016, 0.016], [px3, top + height * t, pz], { radius: 0, name: "Antenna" });
                   bar.rotation.y = yaw;
@@ -51269,7 +51363,7 @@ function __mpStylesBundle() {
                 parts.push(cylinderAt(metal, 0.025, 0.35, [px3, top, pz], { name: "Dish", segments: 5 }));
                 const dish = mesh(new Br(0.26, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.32), materials.toon("ac"), { name: "Dish" });
                 dish.position.set(px3, top + 0.42, pz);
-                dish.rotation.set(-0.9 - random() * 0.4, random() * Math.PI * 2, 0, "YXZ");
+                dish.rotation.set(-0.9 - random2() * 0.4, random2() * Math.PI * 2, 0, "YXZ");
                 parts.push(dish);
               } else if (roll < 0.86 && fits(px3, pz, 0.36, 0.6)) {
                 parts.push(boxAt(materials.toon("ac"), [0.62, 0.48, 0.48], [px3, top, pz], { radius: 0.02, name: "RoofAC" }));
@@ -51850,17 +51944,17 @@ function __mpStylesBundle() {
             this.group.add(this.ticker.createFace(ticker.position, ticker.rotationY, "Bar/ticker"));
             this.hologram = new KowloonHologram(materials, hologram.base, hologram.panel);
             this.group.add(this.hologram.group);
-            const random = createVisualizerRng(`kowloon:signs:${seed}`);
+            const random2 = createVisualizerRng(`kowloon:signs:${seed}`);
             const verticalPool = [...VERTICAL_SHOPS];
             const horizontalPool = [...HORIZONTAL_SHOPS];
-            const take = (pool) => pool.splice(Math.floor(random() * pool.length), 1)[0];
+            const take = (pool) => pool.splice(Math.floor(random2() * pool.length), 1)[0];
             const neon = () => {
-              const color = NEON_COLORS[Math.floor(random() * NEON_COLORS.length)];
-              return { kind: "neon", color, border: random() < 0.5 ? color : NEON_COLORS[Math.floor(random() * NEON_COLORS.length)] };
+              const color = NEON_COLORS[Math.floor(random2() * NEON_COLORS.length)];
+              return { kind: "neon", color, border: random2() < 0.5 ? color : NEON_COLORS[Math.floor(random2() * NEON_COLORS.length)] };
             };
             const box = () => {
-              const [background, ink] = BOX_STYLES[Math.floor(random() * BOX_STYLES.length)];
-              return { kind: "box", background, ink };
+              const [background, ink2] = BOX_STYLES[Math.floor(random2() * BOX_STYLES.length)];
+              return { kind: "box", background, ink: ink2 };
             };
             const entries = [];
             entries.push({
@@ -51884,12 +51978,12 @@ function __mpStylesBundle() {
                   fine: true,
                   paint: (context, content) => {
                     const background = "#f4efe2";
-                    const ink = adjustLightnessForContrast(vivid(content.palette.brand[0], 0.62, 0.3, 0.46), background, 4.5);
+                    const ink2 = adjustLightnessForContrast(vivid(content.palette.brand[0], 0.62, 0.3, 0.46), background, 4.5);
                     paintKowloonSign(context, this.rectOf(index), {
                       font: content.font,
                       text: content.song.artist || content.song.album || content.song.title || "\u6B4C\u624B",
                       vertical: true,
-                      style: { kind: "box", background, ink }
+                      style: { kind: "box", background, ink: ink2 }
                     });
                   }
                 });
@@ -51906,12 +52000,12 @@ function __mpStylesBundle() {
                 style = { kind: "box", background: "#f3ead6", ink: "#c6282c" };
               } else if (board.vertical) {
                 [text, caption] = take(verticalPool);
-                style = random() < 0.55 ? neon() : box();
+                style = random2() < 0.55 ? neon() : box();
               } else {
                 text = take(horizontalPool);
-                style = random() < 0.6 ? neon() : box();
+                style = random2() < 0.6 ? neon() : box();
               }
-              const group2 = board.role === "shop" && style.kind === "neon" && random() < 0.45 ? 1 + Math.floor(random() * 2) : 0;
+              const group2 = board.role === "shop" && style.kind === "neon" && random2() < 0.45 ? 1 + Math.floor(random2() * 2) : 0;
               entries.push({
                 placement: board,
                 group: group2,
@@ -51976,9 +52070,9 @@ function __mpStylesBundle() {
             context.clearRect(0, 0, this.canvas.width, this.canvas.height);
             this.entries.forEach((entry) => entry.paint(context, content));
             this.texture.needsUpdate = true;
-            const { palette, song, font } = content;
+            const { palette: palette2, song, font } = content;
             this.screen.setContent({
-              palette,
+              palette: palette2,
               font,
               measure: createMachiMeasure(font),
               matchers: prepareWordColorMatchers(content.theme.wordColors),
@@ -52093,7 +52187,7 @@ function __mpStylesBundle() {
           const shutter = materials.toon("shutter");
           const shutterDark = materials.toon("shutterDark");
           const frame3 = materials.toon("windowFrame");
-          const dark = materials.toon("windowDark");
+          const dark2 = materials.toon("windowDark");
           const parts = [];
           const face = (name) => {
             const block = BLOCKS.find((candidate) => candidate.name === name);
@@ -52112,7 +52206,7 @@ function __mpStylesBundle() {
             }
           };
           const doorZ = (z04, z13, x, top = 2.3) => {
-            parts.push(boxSpan(dark, x, x + 0.03, 0, top, z04, z13, { radius: 0, name: "Door" }));
+            parts.push(boxSpan(dark2, x, x + 0.03, 0, top, z04, z13, { radius: 0, name: "Door" }));
             parts.push(boxSpan(frame3, x, x + 0.08, 0, top + 0.1, z04 - 0.07, z04, { radius: 0.01, name: "Jamb" }));
             parts.push(boxSpan(frame3, x, x + 0.08, 0, top + 0.1, z13, z13 + 0.07, { radius: 0.01, name: "Jamb" }));
             parts.push(boxSpan(frame3, x, x + 0.08, top, top + 0.12, z04 - 0.07, z13 + 0.07, { radius: 0.01, name: "Jamb" }));
@@ -52133,8 +52227,8 @@ function __mpStylesBundle() {
           parts.push(boxSpan(frame3, -1.56, -0.36, 0, 0.4, cafe, cafe + 0.08, { radius: 0.01, name: "Kick" }));
           parts.push(boxSpan(frame3, -1.56, -0.36, 2.4, 2.55, cafe, cafe + 0.08, { radius: 0.01, name: "Head" }));
           [-1.53, -0.96, -0.39].forEach((x) => parts.push(boxSpan(frame3, x - 0.03, x + 0.03, 0.4, 2.4, cafe, cafe + 0.07, { radius: 0.01, name: "Mullion" })));
-          parts.push(boxSpan(dark, -1.42, -1.04, 0.4, 0.95, cafe + 0.02, cafe + 0.035, { radius: 0, name: "Booth" }));
-          parts.push(boxSpan(dark, -0.88, -0.5, 0.4, 0.95, cafe + 0.02, cafe + 0.035, { radius: 0, name: "Booth" }));
+          parts.push(boxSpan(dark2, -1.42, -1.04, 0.4, 0.95, cafe + 0.02, cafe + 0.035, { radius: 0, name: "Booth" }));
+          parts.push(boxSpan(dark2, -0.88, -0.5, 0.4, 0.95, cafe + 0.02, cafe + 0.035, { radius: 0, name: "Booth" }));
           const l12 = face("L1");
           doorZ(-1.55, -0.85, l12);
           parts.push(boxSpan(materials.toon("rust"), l12, l12 + 0.1, 1.1, 1.6, -0.65, -0.32, { radius: 0.01, name: "Mailbox" }));
@@ -52147,7 +52241,7 @@ function __mpStylesBundle() {
           windowZ(3.9, 4.4, l4, "shopGlow");
           doorZ(4.8, 5.5, face("L5"), 2.2);
           const b22 = face("B2");
-          parts.push(boxSpan(dark, 5.3, 5.95, 0, 2.4, b22, b22 + 0.03, { radius: 0, name: "Passage" }));
+          parts.push(boxSpan(dark2, 5.3, 5.95, 0, 2.4, b22, b22 + 0.03, { radius: 0, name: "Passage" }));
           parts.push(boxSpan(frame3, 5.22, 5.3, 0, 2.5, b22, b22 + 0.08, { radius: 0.01, name: "Jamb" }));
           parts.push(boxSpan(materials.glow("tube"), 5.35, 5.9, 2.55, 2.59, b22, b22 + 0.06, { radius: 0.01, name: "Tube" }));
           const wire = materials.toon("wire");
@@ -52271,13 +52365,13 @@ function __mpStylesBundle() {
           });
           parts.push(cylinderAt(materials.toon("tank"), 0.24, 0.62, [x + 0.3, height - 2.2, z], { name: "Transformer", segments: 12 }));
           parts.push(boxSpan(steel, x + 0.05, x + 0.1, height - 2, height - 1.9, z - 0.04, z + 0.04, { radius: 0, name: "Bracket" }));
-          const head = v2(x - 0.05, lampY + 0.12, z + lampArm);
-          parts.push(tubeBetween(steel, v2(x, lampY - 0.15, z + 0.1), v2(head.x, head.y + 0.08, head.z - 0.2), 0.03, { name: "LampArm" }));
-          parts.push(boxSpan(materials.toon("darkMetal"), head.x - 0.13, head.x + 0.13, head.y, head.y + 0.1, head.z - 0.26, head.z + 0.26, { radius: 0.03, name: "LampHead" }));
-          parts.push(boxSpan(materials.glow("lampHead"), head.x - 0.09, head.x + 0.09, head.y - 0.02, head.y, head.z - 0.2, head.z + 0.2, { radius: 0, name: "LampLens" }));
-          return { group: group("Pole", ...parts), lampHead: head.clone().setY(head.y - 0.04), anchors };
+          const head2 = v2(x - 0.05, lampY + 0.12, z + lampArm);
+          parts.push(tubeBetween(steel, v2(x, lampY - 0.15, z + 0.1), v2(head2.x, head2.y + 0.08, head2.z - 0.2), 0.03, { name: "LampArm" }));
+          parts.push(boxSpan(materials.toon("darkMetal"), head2.x - 0.13, head2.x + 0.13, head2.y, head2.y + 0.1, head2.z - 0.26, head2.z + 0.26, { radius: 0.03, name: "LampHead" }));
+          parts.push(boxSpan(materials.glow("lampHead"), head2.x - 0.09, head2.x + 0.09, head2.y - 0.02, head2.y, head2.z - 0.2, head2.z + 0.2, { radius: 0, name: "LampLens" }));
+          return { group: group("Pole", ...parts), lampHead: head2.clone().setY(head2.y - 0.04), anchors };
         };
-        buildCables = (materials, anchors, random) => {
+        buildCables = (materials, anchors, random2) => {
           const wire = materials.toon("wire");
           const parts = [];
           const b12 = BLOCKS.find((block) => block.name === "B1");
@@ -52285,22 +52379,22 @@ function __mpStylesBundle() {
           const l12 = BLOCKS.find((block) => block.name === "L1");
           anchors.slice(0, 4).forEach((anchor, index) => {
             const to3 = index < 2 ? v2(3.4 + index * 0.5, b12.height + 0.2, b12.z1 - 0.3 - index * 0.4) : v2(b22.x0 + 0.4 + index * 0.2, b22.height + 0.15, b22.z1 - 0.2);
-            parts.push(sagWire(wire, anchor, to3, 0.15 + random() * 0.15, 0.013));
+            parts.push(sagWire(wire, anchor, to3, 0.15 + random2() * 0.15, 0.013));
           });
           anchors.slice(4).forEach((anchor, index) => {
             const to3 = v2(l12.x1, l12.height - 0.25 - index * 0.12, l12.z0 + 0.4 + index * 0.25);
-            parts.push(sagWire(wire, anchor, to3, 0.3 + random() * 0.2, 0.013));
+            parts.push(sagWire(wire, anchor, to3, 0.3 + random2() * 0.2, 0.013));
           });
           for (let index = 0; index < 11; index += 1) {
-            const z = -1.6 + random() * 4.4;
-            const from = v2(leftFaceAt(z), 3.3 + random() * 2.8, z);
-            const toX = -2.9 + random() * 2.5;
-            const to3 = v2(toX, 3.3 + random() * 2.7, toX < -1.6 ? -1.8 : -2.05);
-            parts.push(sagWire(wire, from, to3, 0.12 + random() * 0.35, 0.011));
+            const z = -1.6 + random2() * 4.4;
+            const from = v2(leftFaceAt(z), 3.3 + random2() * 2.8, z);
+            const toX = -2.9 + random2() * 2.5;
+            const to3 = v2(toX, 3.3 + random2() * 2.7, toX < -1.6 ? -1.8 : -2.05);
+            parts.push(sagWire(wire, from, to3, 0.12 + random2() * 0.35, 0.011));
           }
           return group("Cables", ...parts);
         };
-        buildProps = (materials, random) => {
+        buildProps = (materials, random2) => {
           const parts = [];
           const { x, z } = VENDING;
           parts.push(boxSpan(materials.toon("vendingBody"), x - 0.34, x + 0.34, 0, 1.8, z - 0.32, z + 0.28, { radius: 0.03, name: "Vending" }));
@@ -52312,8 +52406,8 @@ function __mpStylesBundle() {
           });
           for (let index = 0; index < 4; index += 1) {
             const bag = mesh(new Br(0.22, 10, 8), materials.toon("bag"), { name: "Bag" });
-            bag.scale.set(1, 0.75 + random() * 0.2, 0.9);
-            bag.position.set(-3.05 + random() * 0.25, 0.16, -0.75 + index * 0.24 + random() * 0.1);
+            bag.scale.set(1, 0.75 + random2() * 0.2, 0.9);
+            bag.position.set(-3.05 + random2() * 0.25, 0.16, -0.75 + index * 0.24 + random2() * 0.1);
             parts.push(bag);
           }
           [[-3.1, 4.25], [-3.1, 3.95]].forEach(([cx3, cz]) => {
@@ -52322,7 +52416,7 @@ function __mpStylesBundle() {
           parts.push(boxAt(materials.toon("holoBase"), [0.46, 0.24, 0.46], [HOLOGRAM.x, 0, HOLOGRAM.z], { radius: 0.04, name: "Projector" }));
           parts.push(cylinderAt(materials.glow("holoLens"), 0.13, 0.03, [HOLOGRAM.x, 0.24, HOLOGRAM.z], { name: "Projector/lens", segments: 14 }));
           [[-2.75, 4.75, "scooterA"], [-2.75, 5.35, "scooterB"]].forEach(([sx3, sz, color]) => {
-            parts.push(buildScooter(materials, color, v2(sx3, LEVEL2.ground, sz), Math.PI / 2 + (random() - 0.5) * 0.3));
+            parts.push(buildScooter(materials, color, v2(sx3, LEVEL2.ground, sz), Math.PI / 2 + (random2() - 0.5) * 0.3));
           });
           const cart = materials.toon("crate");
           parts.push(boxAt(cart, [1, 0.06, 0.6], [3.25, 0.55, 3.55], { radius: 0.01, name: "Cart" }));
@@ -52344,16 +52438,16 @@ function __mpStylesBundle() {
         };
         buildScooter = (materials, color, at3, rotationY) => {
           const body = materials.toon(color);
-          const dark = materials.toon("rubber");
+          const dark2 = materials.toon("rubber");
           const parts = [
             boxSpan(body, -0.42, 0.05, 0.22, 0.55, -0.16, 0.16, { radius: 0.05, name: "Body" }),
             boxSpan(body, 0.05, 0.42, 0.18, 0.26, -0.13, 0.13, { radius: 0.02, name: "Floor" }),
             boxSpan(body, 0.38, 0.48, 0.2, 0.85, -0.17, 0.17, { radius: 0.04, name: "Shield" }),
-            boxSpan(dark, -0.4, 0.02, 0.55, 0.64, -0.13, 0.13, { radius: 0.04, name: "Seat" }),
+            boxSpan(dark2, -0.4, 0.02, 0.55, 0.64, -0.13, 0.13, { radius: 0.04, name: "Seat" }),
             boxSpan(materials.toon("chrome"), 0.45, 0.5, 0.85, 0.9, -0.24, 0.24, { radius: 0.01, name: "Bar" })
           ];
           [-0.38, 0.5].forEach((x) => {
-            const wheel2 = mesh(new wr(0.16, 0.16, 0.08, 14), dark, { name: "Wheel" });
+            const wheel2 = mesh(new wr(0.16, 0.16, 0.08, 14), dark2, { name: "Wheel" });
             wheel2.rotation.x = Math.PI / 2;
             wheel2.position.set(x, 0.16, 0);
             parts.push(wheel2);
@@ -52364,15 +52458,15 @@ function __mpStylesBundle() {
           return scooter;
         };
         buildKowloonStreet = (materials, seed) => {
-          const random = createVisualizerRng(`kowloon:street:${seed}`);
+          const random2 = createVisualizerRng(`kowloon:street:${seed}`);
           const ground = buildGround(materials);
           const hanging = buildHangingSigns(materials);
           const billboard = buildRoofBillboard(materials);
           const stall = buildStall(materials);
           const pole = buildPole(materials);
-          const cables = buildCables(materials, pole.anchors, random);
+          const cables = buildCables(materials, pole.anchors, random2);
           const shopfronts = buildShopfronts(materials);
-          const props = buildProps(materials, random);
+          const props = buildProps(materials, random2);
           const footing = [...shopfronts.children, ...props.children].filter((part) => !(part instanceof Se && part.geometry instanceof $o)).map((part) => new Ue().setFromObject(part));
           return {
             group: group("Street", ground.base, shopfronts, hanging.group, billboard.group, stall.group, pole.group, cables, props),
@@ -52533,7 +52627,7 @@ function __mpStylesBundle() {
             this.context = context;
             const { materials, blend, geometryCache } = context;
             const seed = context.song.seed;
-            const random = createVisualizerRng(`kowloon:${seed}`);
+            const random2 = createVisualizerRng(`kowloon:${seed}`);
             materials.defineGlows(KOWLOON_GLOWS);
             this.root.name = "Kowloon";
             const built = withGeometryCache(geometryCache, () => {
@@ -52555,7 +52649,7 @@ function __mpStylesBundle() {
               if (isGlow || isOccluder) object.layers.enable(MACHI_REFLECT_LAYER);
             });
             this.surfaces = { road: [], lot: [street.surface] };
-            this.puddles = { offset: [random() * 80 - 40, random() * 80 - 40], amount: 0.5 + random() * 0.25 };
+            this.puddles = { offset: [random2() * 80 - 40, random2() * 80 - 40], amount: 0.5 + random2() * 0.25 };
             bakeStatic(this.world);
             this.signs = new KowloonSigns(materials, blend, {
               screen: { position: new C(SCREEN.x, SCREEN.y, SCREEN.z), rotationY: 0, width: SCREEN.width, height: SCREEN.height },
@@ -52581,10 +52675,10 @@ function __mpStylesBundle() {
             this.root.add(this.world, this.signs.group, this.lights.group, this.steam.mesh, this.lightCones.mesh);
             const drips = [...blocks.drips];
             for (let x = STALL.x0; x <= STALL.x1 + 0.1; x += 0.45) {
-              drips.push({ x: x + (random() - 0.5) * 0.1, z: STALL.z1 + 0.62, from: 1.95, to: LEVEL2.ground, period: 1 + random() * 1.4, phase: random() });
+              drips.push({ x: x + (random2() - 0.5) * 0.1, z: STALL.z1 + 0.62, from: 1.95, to: LEVEL2.ground, period: 1 + random2() * 1.4, phase: random2() });
             }
             for (let x = BAR_SIGN.x - BAR_SIGN.width / 2; x < BAR_SIGN.x + BAR_SIGN.width / 2; x += 0.6) {
-              drips.push({ x: x + random() * 0.2, z: BAR.front + 0.12, from: BAR_SIGN.y - BAR_SIGN.height / 2 - 0.08, to: LEVEL2.ground, period: 1.3 + random() * 1.8, phase: random() });
+              drips.push({ x: x + random2() * 0.2, z: BAR.front + 0.12, from: BAR_SIGN.y - BAR_SIGN.height / 2 - 0.08, to: LEVEL2.ground, period: 1.3 + random2() * 1.8, phase: random2() });
             }
             this.weather = {
               half: MACHI_BASE.half,
@@ -52597,8 +52691,8 @@ function __mpStylesBundle() {
                 { position: new C(SCREEN.x, 1.9, BAR.front + 1), radius: 2 },
                 { position: new C(street.lampHead.x - 0.25, 2.6, street.lampHead.z + 0.1), radius: 1.6 }
               ],
-              windYaw: (random() - 0.5) * 1.2,
-              windSlant: 0.06 + random() * 0.12
+              windYaw: (random2() - 0.5) * 1.2,
+              windSlant: 0.06 + random2() * 0.12
             };
             this.framing = { points: kowloonFramingPoints(), view: { ...KOWLOON_VIEW } };
             this.glowA = new ce(-2, 0, 1, 3.4);
@@ -52910,19 +53004,19 @@ function __mpStylesBundle() {
           ["empty", "taxi", "sedan"]
         ];
         resolveStationVariation = (seed, colorCount, liveryCount) => {
-          const random = createVisualizerRng(`station:${seed}`);
-          const pick3 = (min, max) => min + (max - min) * random();
-          const stalls = STALL_PATTERNS[Math.floor(random() * STALL_PATTERNS.length)];
+          const random2 = createVisualizerRng(`station:${seed}`);
+          const pick3 = (min, max) => min + (max - min) * random2();
+          const stalls = STALL_PATTERNS[Math.floor(random2() * STALL_PATTERNS.length)];
           const occupied = stalls.map((kind, index) => kind === "sedan" ? index : -1).filter((index) => index >= 0);
           return {
             stalls,
-            carColors: stalls.map(() => Math.floor(random() * colorCount)),
-            pumpColor: Math.floor(random() * colorCount),
-            keiColor: Math.floor(random() * colorCount),
-            taxiLivery: Math.floor(random() * liveryCount),
-            pumpCar: random() < 0.7,
-            keiTruck: random() < 0.6,
-            hazardStall: occupied.length && random() < 0.75 ? occupied[Math.floor(random() * occupied.length)] : -1,
+            carColors: stalls.map(() => Math.floor(random2() * colorCount)),
+            pumpColor: Math.floor(random2() * colorCount),
+            keiColor: Math.floor(random2() * colorCount),
+            taxiLivery: Math.floor(random2() * liveryCount),
+            pumpCar: random2() < 0.7,
+            keiTruck: random2() < 0.6,
+            hazardStall: occupied.length && random2() < 0.75 ? occupied[Math.floor(random2() * occupied.length)] : -1,
             windYaw: pick3(-0.6, 0.6),
             windSlant: pick3(0.06, 0.2),
             puddleOffset: [pick3(-40, 40), pick3(-40, 40)],
@@ -53019,19 +53113,19 @@ function __mpStylesBundle() {
           const { width, height } = canvas3;
           context.fillStyle = "#f4f2ec";
           context.fillRect(0, 0, width, height);
-          const head = height * 0.34;
+          const head2 = height * 0.34;
           context.fillStyle = paint.brand[0];
-          context.fillRect(0, 0, width, head);
+          context.fillRect(0, 0, width, head2);
           context.fillStyle = paint.brand[2];
-          context.fillRect(0, head - height * 0.025, width, height * 0.025);
-          const icon = head * 0.62;
-          drawIcon(context, paint.icon, paint.fallbacks, (width - icon) / 2, head * 0.08, icon, "#ffffff", 2.3);
+          context.fillRect(0, head2 - height * 0.025, width, height * 0.025);
+          const icon = head2 * 0.62;
+          drawIcon(context, paint.icon, paint.fallbacks, (width - icon) / 2, head2 * 0.08, icon, "#ffffff", 2.3);
           context.fillStyle = "#ffffff";
           context.textAlign = "center";
           context.textBaseline = "middle";
-          fitFont(context, { ...paint.font, weight: 800 }, "SELF", width * 0.8, head * 0.2);
-          context.fillText("SELF", width / 2, head * 0.84);
-          const rowTop = head + height * 0.03;
+          fitFont(context, { ...paint.font, weight: 800 }, "SELF", width * 0.8, head2 * 0.2);
+          context.fillText("SELF", width / 2, head2 * 0.84);
+          const rowTop = head2 + height * 0.03;
           const rowHeight = (height - rowTop - height * 0.03) / paint.rows.length;
           const span3 = (value) => value.split("").reduce((sum, char, index) => sum + (char === ":" ? 0.26 : 0.52) + (index > 0 && char !== ":" && value[index - 1] !== ":" ? 0.1664 : 0), 0);
           const widest = Math.max(...paint.rows.map((row) => span3(row.value)), 1);
@@ -53244,7 +53338,7 @@ function __mpStylesBundle() {
           /** 换歌 / 换主题：重画所有招牌。 */
           setContent(content) {
             this.content = content;
-            const { palette, font, song, fallbacks } = content;
+            const { palette: palette2, font, song, fallbacks } = content;
             const icon = (index) => content.icons.length ? content.icons[index % content.icons.length] : fallbacks[index % fallbacks.length];
             const title = song.title || song.album || "MACHI";
             paintStationCanopy(this.canopy.canvas, {
@@ -53252,12 +53346,12 @@ function __mpStylesBundle() {
               name: (song.artist || song.album || title).toUpperCase(),
               icon: icon(0),
               fallbacks,
-              base: palette.signBase,
-              text: palette.signText,
-              brand: palette.brand
+              base: palette2.signBase,
+              text: palette2.signText,
+              brand: palette2.brand
             });
-            paintMotelTall(this.motelTall.canvas, font, palette.neon);
-            paintMotelName(this.motelName.canvas, font, title, palette.brand[2]);
+            paintMotelTall(this.motelTall.canvas, font, palette2.neon);
+            paintMotelName(this.motelName.canvas, font, title, palette2.brand[2]);
             paintMotelVacancy(this.vacancy.canvas, font, false);
             paintMotelVacancy(this.vacancyFull.canvas, font, true);
             this.vacancyFull.texture.needsUpdate = true;
@@ -53266,7 +53360,7 @@ function __mpStylesBundle() {
             });
             this.pylonKey = "";
             this.screen.setContent({
-              palette,
+              palette: palette2,
               font,
               measure: createMachiMeasure(font),
               matchers: prepareWordColorMatchers(content.theme.wordColors),
@@ -53458,7 +53552,7 @@ function __mpStylesBundle() {
         buildIslands = (materials) => {
           const I = ISLANDS;
           const parts = [];
-          const dark = materials.toon("darkMetal");
+          const dark2 = materials.toon("darkMetal");
           I.z.forEach((z, islandIndex) => {
             parts.push(boxSpan(materials.toon("concrete"), I.x0, I.x1, LEVEL3.apron, LEVEL3.apron + I.height, z - I.width / 2, z + I.width / 2, { radius: 0.05, name: "Island" }));
             [I.x0 + 0.12, I.x1 - 0.12].forEach((x) => {
@@ -53474,11 +53568,11 @@ function __mpStylesBundle() {
                 if (side < 0) screen2.rotation.y = Math.PI;
                 parts.push(screen2);
                 const holster = v3(x + side * 0.3, y03 + 0.8, z);
-                parts.push(boxAt(dark, [0.08, 0.2, 0.12], [holster.x, holster.y - 0.1, holster.z], { radius: 0.02, name: "Pump/nozzle" }));
+                parts.push(boxAt(dark2, [0.08, 0.2, 0.12], [holster.x, holster.y - 0.1, holster.z], { radius: 0.02, name: "Pump/nozzle" }));
                 const hoseTop = v3(x + side * 0.2, y03 + 1.3, z);
                 const hoseLow = v3(x + side * 0.42, y03 + 0.35, z + 0.05);
-                parts.push(tubeBetween(dark, hoseTop, hoseLow, 0.025, { name: "Pump/hose", castShadow: false }));
-                parts.push(tubeBetween(dark, hoseLow, holster, 0.025, { name: "Pump/hose", castShadow: false }));
+                parts.push(tubeBetween(dark2, hoseTop, hoseLow, 0.025, { name: "Pump/hose", castShadow: false }));
+                parts.push(tubeBetween(dark2, hoseLow, holster, 0.025, { name: "Pump/hose", castShadow: false }));
               });
             });
           });
@@ -53592,10 +53686,10 @@ function __mpStylesBundle() {
         };
         buildStationProps = (materials) => {
           const parts = [];
-          const dark = materials.toon("darkMetal");
+          const dark2 = materials.toon("darkMetal");
           const { airPump, bins, tires } = APRON_PROPS;
           parts.push(boxAt(materials.toon("brand2"), [airPump.width, 1.1, airPump.depth], [airPump.x, LEVEL3.apron, airPump.z], { radius: 0.04, name: "AirPump" }));
-          parts.push(tubeBetween(dark, v3(airPump.x + 0.1, LEVEL3.apron + 0.95, airPump.z + 0.15), v3(airPump.x + 0.3, LEVEL3.apron + 0.1, airPump.z + 0.3), 0.02, { name: "AirPump/hose", castShadow: false }));
+          parts.push(tubeBetween(dark2, v3(airPump.x + 0.1, LEVEL3.apron + 0.95, airPump.z + 0.15), v3(airPump.x + 0.3, LEVEL3.apron + 0.1, airPump.z + 0.3), 0.02, { name: "AirPump/hose", castShadow: false }));
           const tire = new Zo(0.26, 0.11, 8, 18).rotateX(Math.PI / 2);
           for (let index = 0; index < 4; index += 1) {
             const ring = mesh(tire, materials.toon("rubber"), { name: "Tire" });
@@ -53648,7 +53742,7 @@ function __mpStylesBundle() {
           const half = length / 2;
           const body = materials.toon(bodyKey);
           const glass = materials.toon("carGlass");
-          const dark = materials.toon("darkMetal");
+          const dark2 = materials.toon("darkMetal");
           const parts = [];
           let andon;
           if (kind === "kei") {
@@ -53662,15 +53756,15 @@ function __mpStylesBundle() {
               parts.push(boxSpan(body, side * width / 2 - 0.03, side * width / 2 + 0.03, 0.72, 1, bedBack, bedFront, { radius: 0.01, name: "Kei/sideGate" }));
             });
             parts.push(boxSpan(body, -width / 2, width / 2, 0.72, 1, bedBack - 0.03, bedBack + 0.03, { radius: 0.01, name: "Kei/tailGate" }));
-            parts.push(boxSpan(dark, -width / 2 + 0.06, width / 2 - 0.06, 1.42, 1.48, bedFront - 0.02, bedFront + 0.04, { radius: 0.01, name: "Kei/guard" }));
+            parts.push(boxSpan(dark2, -width / 2 + 0.06, width / 2 - 0.06, 1.42, 1.48, bedFront - 0.02, bedFront + 0.04, { radius: 0.01, name: "Kei/guard" }));
           } else {
             parts.push(boxSpan(body, -width / 2, width / 2, 0.25, 0.8, -half, half, { radius: 0.14, name: "Car/body" }));
             parts.push(boxSpan(glass, -width / 2 + 0.07, width / 2 - 0.07, 0.78, 1.3, -half * 0.62, half * 0.42, { radius: 0.12, name: "Car/cabin" }));
             parts.push(boxSpan(body, -width / 2 + 0.08, width / 2 - 0.08, 1.27, 1.35, -half * 0.55, half * 0.32, { radius: 0.04, name: "Car/roof" }));
-            parts.push(boxSpan(dark, -width / 2 - 4e-3, width / 2 + 4e-3, 0.52, 0.54, -half + 0.3, half - 0.3, { radius: 5e-3, name: "Car/beltline" }));
+            parts.push(boxSpan(dark2, -width / 2 - 4e-3, width / 2 + 4e-3, 0.52, 0.54, -half + 0.3, half - 0.3, { radius: 5e-3, name: "Car/beltline" }));
             if (kind === "taxi") {
               const andonY = 1.35;
-              parts.push(boxSpan(dark, -0.5, 0.5, andonY, andonY + 0.05, -0.2, 0.12, { radius: 0.01, name: "Taxi/andonBase" }));
+              parts.push(boxSpan(dark2, -0.5, 0.5, andonY, andonY + 0.05, -0.2, 0.12, { radius: 0.01, name: "Taxi/andonBase" }));
               parts.push(boxSpan(materials.toon("taxiTrim"), -0.6, 0.6, andonY + 0.05, andonY + 0.43, -0.18, 0.1, { radius: 0.04, name: "Taxi/andon" }));
               andon = { position: new C(0, andonY + 0.24, 0.106), width: 1.08, height: 0.32 };
               const vacant = mesh(new Os(0.34, 0.11), materials.glow("vacant"), { name: "Taxi/vacant", castShadow: false, receiveShadow: false });
@@ -53681,14 +53775,14 @@ function __mpStylesBundle() {
               });
             }
           }
-          parts.push(boxSpan(dark, -width / 2 + 0.04, width / 2 - 0.04, 0.22, 0.38, half - 0.04, half + 0.04, { radius: 0.03, name: "Bumper/front" }));
-          parts.push(boxSpan(dark, -width / 2 + 0.04, width / 2 - 0.04, 0.22, 0.38, -half - 0.04, -half + 0.04, { radius: 0.03, name: "Bumper/rear" }));
+          parts.push(boxSpan(dark2, -width / 2 + 0.04, width / 2 - 0.04, 0.22, 0.38, half - 0.04, half + 0.04, { radius: 0.03, name: "Bumper/front" }));
+          parts.push(boxSpan(dark2, -width / 2 + 0.04, width / 2 - 0.04, 0.22, 0.38, -half - 0.04, -half + 0.04, { radius: 0.03, name: "Bumper/rear" }));
           [-1, 1].forEach((side) => {
-            const head = boxAt(materials.glow("carHead"), [0.3, 0.1, 0.04], [side * (width / 2 - 0.26), 0.58, half + 5e-3], { radius: 0.02, name: "Headlight", castShadow: false });
-            const tail = boxAt(materials.glow("carTail"), [0.26, 0.1, 0.04], [side * (width / 2 - 0.22), 0.62, -half - 5e-3], { radius: 0.02, name: "Taillight", castShadow: false });
+            const head2 = boxAt(materials.glow("carHead"), [0.3, 0.1, 0.04], [side * (width / 2 - 0.26), 0.58, half + 5e-3], { radius: 0.02, name: "Headlight", castShadow: false });
+            const tail2 = boxAt(materials.glow("carTail"), [0.26, 0.1, 0.04], [side * (width / 2 - 0.22), 0.62, -half - 5e-3], { radius: 0.02, name: "Taillight", castShadow: false });
             const blinkFront = boxAt(materials.glow(hazardRole), [0.1, 0.06, 0.03], [side * (width / 2 - 0.06), 0.5, half + 0.012], { radius: 0.01, name: "Hazard", castShadow: false });
             const blinkRear = boxAt(materials.glow(hazardRole), [0.1, 0.06, 0.03], [side * (width / 2 - 0.06), 0.5, -half - 0.012], { radius: 0.01, name: "Hazard", castShadow: false });
-            parts.push(head, tail, blinkFront, blinkRear);
+            parts.push(head2, tail2, blinkFront, blinkRear);
             if (kind !== "kei") parts.push(boxAt(body, [0.14, 0.08, 0.06], [side * (width / 2 + 0.05), 0.92, half * 0.36], { radius: 0.02, name: "Mirror" }));
           });
           const axle = half - (kind === "kei" ? 0.5 : 0.62);
@@ -53702,14 +53796,14 @@ function __mpStylesBundle() {
           const T4 = TRUCK;
           const zc3 = (T4.z0 + T4.z1) / 2;
           const width = T4.z1 - T4.z0;
-          const dark = materials.toon("darkMetal");
+          const dark2 = materials.toon("darkMetal");
           const box = materials.toon("truckBox");
           const cab = materials.toon("truckCab");
           const glass = materials.toon("carGlass");
           const parts = [];
-          parts.push(boxSpan(dark, T4.rear + 0.1, T4.front - 0.2, 0.55, T4.deck, zc3 - 0.7, zc3 + 0.7, { radius: 0.04, name: "Truck/frame" }));
+          parts.push(boxSpan(dark2, T4.rear + 0.1, T4.front - 0.2, 0.55, T4.deck, zc3 - 0.7, zc3 + 0.7, { radius: 0.04, name: "Truck/frame" }));
           parts.push(boxSpan(box, T4.rear, T4.boxFront, T4.deck, T4.boxTop, T4.z0, T4.z1, { radius: 0.07, name: "Truck/box" }));
-          parts.push(boxSpan(dark, T4.rear + 0.12, T4.boxFront - 0.12, T4.deck + 0.14, T4.boxTop - 0.08, T4.z1 - 0.02, T4.z1 + 0.02, { radius: 0.02, name: "Truck/bezel" }));
+          parts.push(boxSpan(dark2, T4.rear + 0.12, T4.boxFront - 0.12, T4.deck + 0.14, T4.boxTop - 0.08, T4.z1 - 0.02, T4.z1 + 0.02, { radius: 0.02, name: "Truck/bezel" }));
           const markerSpacing = (T4.boxFront - T4.rear - 0.4) / 7;
           for (let index = 0; index <= 7; index += 1) {
             const x = T4.rear + 0.2 + index * markerSpacing;
@@ -53721,15 +53815,15 @@ function __mpStylesBundle() {
           [T4.z0 + 0.045, T4.z1 - 0.045].forEach((z) => {
             parts.push(boxSpan(glass, T4.front - 0.75, T4.front - 0.12, 1.6, T4.cabTop - 0.3, z - 0.01, z + 0.01, { radius: 0.02, name: "Truck/sideWindow" }));
           });
-          parts.push(boxSpan(dark, T4.front - 0.05, T4.front + 0.06, T4.cabTop - 0.2, T4.cabTop - 0.12, T4.z0 + 0.1, T4.z1 - 0.1, { radius: 0.02, name: "Truck/visor" }));
-          parts.push(boxSpan(dark, T4.front - 0.1, T4.front + 0.08, 0.45, 0.85, T4.z0 + 0.04, T4.z1 - 0.04, { radius: 0.04, name: "Truck/bumper" }));
+          parts.push(boxSpan(dark2, T4.front - 0.05, T4.front + 0.06, T4.cabTop - 0.2, T4.cabTop - 0.12, T4.z0 + 0.1, T4.z1 - 0.1, { radius: 0.02, name: "Truck/visor" }));
+          parts.push(boxSpan(dark2, T4.front - 0.1, T4.front + 0.08, 0.45, 0.85, T4.z0 + 0.04, T4.z1 - 0.04, { radius: 0.04, name: "Truck/bumper" }));
           [T4.z0 + 0.32, T4.z1 - 0.32].forEach((z) => {
             parts.push(boxAt(materials.glow("carHead"), [0.04, 0.14, 0.3], [T4.front + 0.085, 0.86, z], { radius: 0.02, name: "Truck/headlight", castShadow: false }));
           });
-          parts.push(boxSpan(dark, T4.front - 0.03, T4.front + 0.01, 0.95, 1.45, (T4.z0 + T4.z1) / 2 - 0.45, (T4.z0 + T4.z1) / 2 + 0.45, { radius: 0.02, name: "Truck/grille" }));
+          parts.push(boxSpan(dark2, T4.front - 0.03, T4.front + 0.01, 0.95, 1.45, (T4.z0 + T4.z1) / 2 - 0.45, (T4.z0 + T4.z1) / 2 + 0.45, { radius: 0.02, name: "Truck/grille" }));
           [T4.z0 - 0.08, T4.z1 + 0.08].forEach((z) => {
-            parts.push(tubeBetween(dark, new C(T4.front - 0.2, 2.05, z > zc3 ? T4.z1 - 0.05 : T4.z0 + 0.05), new C(T4.front - 0.05, 2.05, z), 0.02, { name: "Truck/mirrorArm" }));
-            parts.push(boxAt(dark, [0.06, 0.38, 0.14], [T4.front - 0.03, 1.86, z], { radius: 0.02, name: "Truck/mirror" }));
+            parts.push(tubeBetween(dark2, new C(T4.front - 0.2, 2.05, z > zc3 ? T4.z1 - 0.05 : T4.z0 + 0.05), new C(T4.front - 0.05, 2.05, z), 0.02, { name: "Truck/mirrorArm" }));
+            parts.push(boxAt(dark2, [0.06, 0.38, 0.14], [T4.front - 0.03, 1.86, z], { radius: 0.02, name: "Truck/mirror" }));
           });
           const stack = new C(T4.cabBack - 0.1, T4.cabTop + 0.35, T4.z1 - 0.18);
           parts.push(cylinderAt(materials.toon("metal"), 0.07, stack.y - 1, [stack.x, 1, stack.z], { segments: 10, name: "Truck/stack" }));
@@ -53982,14 +54076,14 @@ function __mpStylesBundle() {
           variation;
           setContent(content) {
             this.signs.setContent(content);
-            const { palette } = content;
+            const { palette: palette2 } = content;
             this.nobori.paint({
               font: content.font,
               fallbacks: content.fallbacks,
               faces: [
-                { background: palette.brand[0], ink: "#ffffff", text: "\u30BB\u30EB\u30D5" },
-                { background: palette.brand[2], ink: "#ffffff", text: "\u6D17\u8ECA", icon: content.icons[0] },
-                { background: palette.brand[1], ink: palette.signText, text: "\u706F\u6CB9" }
+                { background: palette2.brand[0], ink: "#ffffff", text: "\u30BB\u30EB\u30D5" },
+                { background: palette2.brand[2], ink: "#ffffff", text: "\u6D17\u8ECA", icon: content.icons[0] },
+                { background: palette2.brand[1], ink: palette2.signText, text: "\u706F\u6CB9" }
               ]
             });
           }
@@ -54246,8 +54340,8 @@ function __mpStylesBundle() {
             canvas3.style.visibility = "hidden";
             canvas3.addEventListener("webglcontextlost", this.onContextLost);
             options.host.appendChild(canvas3);
-            const sceneId = resolveMachiSceneId(options.tuning, options.song.seed);
-            this.blend = new MachiColorBlend(resolveMachiPalette(options.theme, options.song.seed, MACHI_SCENES[sceneId].resolveArt));
+            const sceneId2 = resolveMachiSceneId(options.tuning, options.song.seed);
+            this.blend = new MachiColorBlend(resolveMachiPalette(options.theme, options.song.seed, MACHI_SCENES[sceneId2].resolveArt));
             this.materials = new MachiMaterials(this.blend, this.snow);
             this.lightningTimes = buildMachiLightningTimes(options.song.lines);
             this.environmentTarget = this.resolveEnvironmentTarget();
@@ -54394,11 +54488,11 @@ function __mpStylesBundle() {
             if (false) this.installDebugHook();
           }
           /** 招牌要的东西：歌、主题、调色板、字体、图标。 */
-          sceneContent(palette = resolveMachiPalette(this.theme, this.song.seed, MACHI_SCENES[this.stageId].resolveArt)) {
+          sceneContent(palette2 = resolveMachiPalette(this.theme, this.song.seed, MACHI_SCENES[this.stageId].resolveArt)) {
             return {
               song: this.song,
               theme: this.theme,
-              palette,
+              palette: palette2,
               font: { stack: resolveThemeFontStack(this.theme), weight: resolveThemeFontWeight(this.theme, 700) },
               icons: resolveLucideIconNames(this.theme.lyricsIcons),
               fallbacks: this.options.fallbackIcons
@@ -54446,8 +54540,8 @@ function __mpStylesBundle() {
               this.weather.dispose();
             }
             const definition = MACHI_SCENES[id4];
-            const palette = resolveMachiPalette(this.theme, this.song.seed, definition.resolveArt);
-            this.blend.setTarget(palette, !this.stage || this.staticMode);
+            const palette2 = resolveMachiPalette(this.theme, this.song.seed, definition.resolveArt);
+            this.blend.setTarget(palette2, !this.stage || this.staticMode);
             this.stageId = id4;
             this.songChangedWhileBuilding = false;
             this.stageContext = {
@@ -54458,28 +54552,28 @@ function __mpStylesBundle() {
               previewMode: this.options.previewMode,
               invalidateShadows: () => this.skyLights.invalidateShadows()
             };
-            const stage2 = definition.create(this.stageContext);
-            this.stage = stage2;
-            stage2.surfaces.road.forEach((surface) => {
+            const stage3 = definition.create(this.stageContext);
+            this.stage = stage3;
+            stage3.surfaces.road.forEach((surface) => {
               surface.material = this.ground.asphalt;
             });
-            stage2.surfaces.lot.forEach((surface) => {
+            stage3.surfaces.lot.forEach((surface) => {
               surface.material = this.ground.concrete;
             });
-            this.ground.uniforms.uPuddleOffset.value.set(stage2.puddles.offset[0], stage2.puddles.offset[1]);
-            this.ground.uniforms.uPuddleAmount.value = stage2.puddles.amount;
-            this.scene.add(stage2.root);
+            this.ground.uniforms.uPuddleOffset.value.set(stage3.puddles.offset[0], stage3.puddles.offset[1]);
+            this.ground.uniforms.uPuddleAmount.value = stage3.puddles.amount;
+            this.scene.add(stage3.root);
             this.weather = new MachiWeather(
               this.stageContext.materials,
               this.blend,
-              stage2.weather,
+              stage3.weather,
               this.options.previewMode ? { rain: 800, splash: 160, snow: 500 } : { rain: 2e3, splash: 560, snow: 1400 }
             );
             this.scene.add(this.weather.group);
-            setMachiSnowRoofs(this.snow, stage2.weather.roofs);
-            this.atmosphere.wind.set(Math.sin(stage2.weather.windYaw), Math.cos(stage2.weather.windYaw)).multiplyScalar(0.06);
-            this.reflection.planeY = stage2.reflectionPlaneY;
-            this.camera.setFraming(stage2.framing, this.customView(id4));
+            setMachiSnowRoofs(this.snow, stage3.weather.roofs);
+            this.atmosphere.wind.set(Math.sin(stage3.weather.windYaw), Math.cos(stage3.weather.windYaw)).multiplyScalar(0.06);
+            this.reflection.planeY = stage3.reflectionPlaneY;
+            this.camera.setFraming(stage3.framing, this.customView(id4));
           }
           /** 新场景画上招牌（歌、主题、调色板、字体、图标），颜色同步一次，报出换上了哪个场景。 */
           fillStage() {
@@ -54529,9 +54623,9 @@ function __mpStylesBundle() {
             if (this.disposed) return;
             if (this.songChangedWhileBuilding) {
               this.songChangedWhileBuilding = false;
-              const palette = resolveMachiPalette(this.theme, this.song.seed, MACHI_SCENES[this.stageId].resolveArt);
-              this.blend.setTarget(palette, this.staticMode);
-              this.stage.swapSong(this.song, this.sceneContent(palette));
+              const palette2 = resolveMachiPalette(this.theme, this.song.seed, MACHI_SCENES[this.stageId].resolveArt);
+              this.blend.setTarget(palette2, this.staticMode);
+              this.stage.swapSong(this.song, this.sceneContent(palette2));
               this.boardTarget = null;
             }
             this.fadePhase = "in";
@@ -54658,8 +54752,8 @@ function __mpStylesBundle() {
             ["skyTop", "skyBottom", "hemiSky", "hemiGround", "moon"].forEach((key) => {
               if (daylight <= dusk) lerpColor(color, this.blend.raw(key), this.blend.raw(`${key}Dusk`), daylight / dusk);
               else lerpColor(color, this.blend.raw(`${key}Dusk`), this.blend.raw(`${key}Day`), (daylight - dusk) / (1 - dusk));
-              const luminance2 = color.r * 0.2126 + color.g * 0.7152 + color.b * 0.0722;
-              other.setRGB(luminance2, luminance2, luminance2).multiplyScalar(key === "moon" ? 1 : 0.9 + 0.35 * daylight);
+              const luminance3 = color.r * 0.2126 + color.g * 0.7152 + color.b * 0.0722;
+              other.setRGB(luminance3, luminance3, luminance3).multiplyScalar(key === "moon" ? 1 : 0.9 + 0.35 * daylight);
               color.lerp(other, overcast * (key === "moon" ? 0.45 : 0.7));
               if (key === "hemiGround") color.lerp(other.setRGB(0.55, 0.6, 0.7).multiplyScalar(0.35 + 0.65 * daylight), snowCover * 0.5);
               this.blend.setDerived(key, color);
@@ -54908,15 +55002,15 @@ function __mpStylesBundle() {
             this.song = song;
             this.lightningTimes = buildMachiLightningTimes(song.lines);
             this.refreshEnvironmentTarget();
-            const sceneId = resolveMachiSceneId(this.tuning, song.seed);
-            if (sceneId !== this.targetSceneId || seedChanged && this.stage.rebuildsForSeed) {
-              this.requestScene(sceneId);
+            const sceneId2 = resolveMachiSceneId(this.tuning, song.seed);
+            if (sceneId2 !== this.targetSceneId || seedChanged && this.stage.rebuildsForSeed) {
+              this.requestScene(sceneId2);
             } else if (this.fadePhase === "building") {
               this.songChangedWhileBuilding = true;
             } else if (!this.pendingScene) {
-              const palette = resolveMachiPalette(this.theme, song.seed, MACHI_SCENES[sceneId].resolveArt);
-              this.blend.setTarget(palette, this.staticMode);
-              this.stage.swapSong(song, this.sceneContent(palette));
+              const palette2 = resolveMachiPalette(this.theme, song.seed, MACHI_SCENES[sceneId2].resolveArt);
+              this.blend.setTarget(palette2, this.staticMode);
+              this.stage.swapSong(song, this.sceneContent(palette2));
               this.boardTarget = null;
             }
             this.wantsFrame = true;
@@ -54950,8 +55044,8 @@ function __mpStylesBundle() {
             if (previous === tuning) return;
             this.tuning = tuning;
             if (previous.scene !== tuning.scene) {
-              const sceneId = resolveMachiSceneId(tuning, this.song.seed);
-              if (sceneId !== this.targetSceneId) this.requestScene(sceneId);
+              const sceneId2 = resolveMachiSceneId(tuning, this.song.seed);
+              if (sceneId2 !== this.targetSceneId) this.requestScene(sceneId2);
             }
             if (previous.timeOfDay !== tuning.timeOfDay || previous.weather !== tuning.weather) this.refreshEnvironmentTarget();
             this.camera.setCustom(this.customView(this.stageId));
@@ -55021,8 +55115,8 @@ function __mpStylesBundle() {
               },
               nextCar: (from) => this.stage.nextCar?.(from, this.song.seed, TRAFFIC_CHANCE[this.theme.animationIntensity] ?? 0.6) ?? null,
               setTuning: (patch, transition = false) => {
-                const sceneId = resolveMachiSceneId({ ...this.tuning, ...patch }, this.song.seed);
-                if (!transition && sceneId !== this.targetSceneId) this.requestScene(sceneId, true);
+                const sceneId2 = resolveMachiSceneId({ ...this.tuning, ...patch }, this.song.seed);
+                if (!transition && sceneId2 !== this.targetSceneId) this.requestScene(sceneId2, true);
                 this.setTuning({ ...this.tuning, ...patch });
                 if (!transition) this.refreshEnvironmentTarget(true);
                 this.renderFrame(performance.now());
@@ -55391,7 +55485,7 @@ function __mpStylesBundle() {
         init_monetPortraitImage();
         init_useStatusMessageStore();
         init_useVisualizerAssetStore();
-        monetPortraitActions = ({ held, hold }) => ({
+        monetPortraitActions = ({ held: held2, hold }) => ({
           handleUploadMonetPortraitImage: async (files) => {
             const file = files[0];
             if (!file) {
@@ -55408,7 +55502,7 @@ function __mpStylesBundle() {
           },
           handleClearMonetPortraitImage: async () => {
             await clearMonetPortraitImage();
-            const prev = held();
+            const prev = held2();
             if (prev.portraitSource === "custom") {
               hold({ ...prev, portraitSource: "cover" });
             }
@@ -55438,10 +55532,10 @@ function __mpStylesBundle() {
         };
         portraitSource = (value) => value === "custom" || value === "none" ? value : DEFAULT_MONET_TUNING.portraitSource;
         isChromeVisibility = (value) => MONET_CHROME_VISIBILITIES.includes(value);
-        resolveMonetChromeVisibility = (visibility, shown2, fallback = "auto") => {
-          if (shown2 === false) return "hidden";
+        resolveMonetChromeVisibility = (visibility, shown3, fallback = "auto") => {
+          if (shown3 === false) return "hidden";
           if (isChromeVisibility(visibility)) return visibility;
-          if (shown2 === true && fallback === "hidden") return "auto";
+          if (shown3 === true && fallback === "hidden") return "auto";
           return fallback;
         };
         MONET_CUSTOM_DESCRIPTION_MAX_LENGTH = 120;
@@ -55494,11 +55588,11 @@ function __mpStylesBundle() {
             read: resolveStoredMonetTuning,
             // A patch that sets only an on/off switch moves its three-way visibility with it (resolveMonetChromeVisibility).
             // The switch is set from the result, so the held one cannot override a visibility the patch chose.
-            merge: (held, patch) => {
-              const descriptionVisibility = resolveMonetChromeVisibility(patch.descriptionVisibility, patch.showDescription, held.descriptionVisibility);
-              const portraitHangerVisibility = resolveMonetChromeVisibility(patch.portraitHangerVisibility, patch.showPortraitDragHanger, held.portraitHangerVisibility);
+            merge: (held2, patch) => {
+              const descriptionVisibility = resolveMonetChromeVisibility(patch.descriptionVisibility, patch.showDescription, held2.descriptionVisibility);
+              const portraitHangerVisibility = resolveMonetChromeVisibility(patch.portraitHangerVisibility, patch.showPortraitDragHanger, held2.portraitHangerVisibility);
               return resolveStoredMonetTuning({
-                ...held,
+                ...held2,
                 ...patch,
                 descriptionVisibility,
                 showDescription: descriptionVisibility !== "hidden",
@@ -55949,12 +56043,12 @@ function __mpStylesBundle() {
       if (time <= start) return 0;
       const rise = Math.max(1e-3, end - start) * 1.18;
       const peak = start + rise;
-      const tail = Math.max(lineEnd, end + 1.05);
+      const tail2 = Math.max(lineEnd, end + 1.05);
       if (time <= peak) {
         const progress = clampMonetProgress((time - start) / rise);
         return progress * progress * (3 - 2 * progress);
       }
-      const remaining = 1 - clampMonetProgress((time - peak) / Math.max(0.18, tail - peak));
+      const remaining = 1 - clampMonetProgress((time - peak) / Math.max(0.18, tail2 - peak));
       return remaining * remaining * (3 - 2 * remaining);
     }
     function resolveMonetFillWidth(time, start, end, offsets, timings) {
@@ -57005,7 +57099,7 @@ function __mpStylesBundle() {
       "folia/src/components/visualizer/monet/monetSongHandoff.ts"() {
         MONET_HANDOFF_TEXT_SWITCH = 0.5;
         monetTextShowsIncoming = (progress) => progress >= MONET_HANDOFF_TEXT_SWITCH;
-        resolveMonetSongText = (shown2, handoff, crossed) => handoff && crossed ? {
+        resolveMonetSongText = (shown3, handoff, crossed) => handoff && crossed ? {
           seed: handoff.seed,
           songTitle: handoff.songTitle,
           songArtist: handoff.songArtist,
@@ -57015,7 +57109,7 @@ function __mpStylesBundle() {
           currentLineIndex: handoff.currentLineIndex,
           theme: handoff.theme,
           subtitleTheme: handoff.subtitleTheme
-        } : shown2;
+        } : shown3;
       }
     });
   
@@ -57937,24 +58031,24 @@ function __mpStylesBundle() {
             return archWindow(x, y, w, h, { alpha: 0.45, ...style, delay: (style.delay ?? 0) + i * 0.07 });
           })
         );
-        shards = (aspect, random, count, style = {}) => ({
+        shards = (aspect, random2, count, style = {}) => ({
           paths: Array.from({ length: count }, (_, i) => {
-            const cx3 = (0.1 + random() * 0.8) * aspect;
-            const cy3 = 0.12 + random() * 0.76;
-            const r = 0.025 + random() * 0.05;
-            const a = random() * TAU2;
-            const points = [0, 1, 2, 0].map((k) => [cx3 + Math.cos(a + k * TAU2 / 3) * r, cy3 + Math.sin(a + k * TAU2 / 3) * r * (0.7 + random() * 0.6)]);
+            const cx3 = (0.1 + random2() * 0.8) * aspect;
+            const cy3 = 0.12 + random2() * 0.76;
+            const r = 0.025 + random2() * 0.05;
+            const a = random2() * TAU2;
+            const points = [0, 1, 2, 0].map((k) => [cx3 + Math.cos(a + k * TAU2 / 3) * r, cy3 + Math.sin(a + k * TAU2 / 3) * r * (0.7 + random2() * 0.6)]);
             return path(points, { width: 14e-4, alpha: 0.5, ...style, delay: (style.delay ?? 0) + i * 0.04, span: 0.25 });
           }),
           nodes: []
         });
-        spectrumLines = (x04, x13, y, h, random, count, style = {}) => ({
+        spectrumLines = (x04, x13, y, h, random2, count, style = {}) => ({
           paths: [
             segment([x04, y + h / 2], [x13, y + h / 2], { width: 1e-3, alpha: 0.35, ...style }),
             ...Array.from({ length: count }, (_, i) => {
-              const x = x04 + (x13 - x04) * (0.05 + 0.9 * random());
-              const k = 0.3 + random() * 0.7;
-              return segment([x, y + h / 2], [x, y + h / 2 - h * k], { width: 12e-4 + random() * 12e-4, alpha: 0.4 + k * 0.3, delay: (style.delay ?? 0) + 0.1 + i * 0.03, span: 0.2 });
+              const x = x04 + (x13 - x04) * (0.05 + 0.9 * random2());
+              const k = 0.3 + random2() * 0.7;
+              return segment([x, y + h / 2], [x, y + h / 2 - h * k], { width: 12e-4 + random2() * 12e-4, alpha: 0.4 + k * 0.3, delay: (style.delay ?? 0) + 0.1 + i * 0.03, span: 0.2 });
             })
           ],
           nodes: []
@@ -58193,17 +58287,17 @@ function __mpStylesBundle() {
           }
           return { paths, nodes: [node(at3(1, 0), 0.026, (style.delay ?? 0) + 0.6)] };
         };
-        canopy = (aspect, random, style = {}) => {
+        canopy = (aspect, random2, style = {}) => {
           const paths = [];
           const grow = (x, y, angle, length, depth, delay) => {
             const x13 = x + Math.cos(angle) * length;
             const y12 = y + Math.sin(angle) * length;
             paths.push(segment([x, y], [x13, y12], { width: 8e-4 + depth * 5e-4, alpha: 0.3 + depth * 0.08, delay, span: 0.2 }));
             if (depth <= 0) return;
-            grow(x13, y12, angle - 0.35 - random() * 0.3, length * 0.72, depth - 1, delay + 0.08);
-            grow(x13, y12, angle + 0.35 + random() * 0.3, length * 0.72, depth - 1, delay + 0.08);
+            grow(x13, y12, angle - 0.35 - random2() * 0.3, length * 0.72, depth - 1, delay + 0.08);
+            grow(x13, y12, angle + 0.35 + random2() * 0.3, length * 0.72, depth - 1, delay + 0.08);
           };
-          [0.08, 0.35, 0.65, 0.92].forEach((fx3, i) => grow(fx3 * aspect, -0.02, Math.PI / 2 + (random() - 0.5) * 0.6, 0.14, 4, (style.delay ?? 0) + i * 0.05));
+          [0.08, 0.35, 0.65, 0.92].forEach((fx3, i) => grow(fx3 * aspect, -0.02, Math.PI / 2 + (random2() - 0.5) * 0.6, 0.14, 4, (style.delay ?? 0) + i * 0.05));
           return { paths, nodes: [] };
         };
         fernCurl = (cx3, cy3, r, style = {}) => {
@@ -58220,12 +58314,12 @@ function __mpStylesBundle() {
           });
           return { paths: [path(stem, { width: 16e-4, alpha: 0.5, ...style }), path(spiral2, { width: 16e-4, alpha: 0.55, ...style, delay: (style.delay ?? 0) + 0.1, span: 0.5 }), ...leaflets], nodes: [] };
         };
-        seedRoots = (cx3, cy3, random, style = {}) => ({
+        seedRoots = (cx3, cy3, random2, style = {}) => ({
           paths: [
             path(ellipsePath(cx3, cy3, 0.025, 0.035, 0.3), { width: 2e-3, alpha: 0.6, ...style }),
             ...Array.from({ length: 6 }, (_, i) => {
               const spread = (i - 2.5) * 0.05;
-              return path(cubicPoints([cx3, cy3 + 0.03], [cx3 + spread * 0.4, cy3 + 0.08], [cx3 + spread, cy3 + 0.12], [cx3 + spread * 1.4 + (random() - 0.5) * 0.04, cy3 + 0.2 + random() * 0.06], 24), {
+              return path(cubicPoints([cx3, cy3 + 0.03], [cx3 + spread * 0.4, cy3 + 0.08], [cx3 + spread, cy3 + 0.12], [cx3 + spread * 1.4 + (random2() - 0.5) * 0.04, cy3 + 0.2 + random2() * 0.06], 24), {
                 width: 9e-4,
                 alpha: 0.4,
                 delay: (style.delay ?? 0) + 0.2 + i * 0.05,
@@ -58262,13 +58356,13 @@ function __mpStylesBundle() {
           ],
           nodes: [node([x, top], 0.024, (style.delay ?? 0) + 0.7)]
         });
-        cells = (cx3, cy3, r, random, count, style = {}) => ({
+        cells = (cx3, cy3, r, random2, count, style = {}) => ({
           paths: [
             circle(cx3, cy3, r, { width: 22e-4, alpha: 0.5, ...style }),
             ...Array.from({ length: count }, (_, i) => {
-              const a = random() * TAU2;
-              const d = Math.sqrt(random()) * r * 0.8;
-              return path(ellipsePath(cx3 + Math.cos(a) * d, cy3 + Math.sin(a) * d, 0.012 + random() * 0.012, 8e-3 + random() * 8e-3, random() * Math.PI), {
+              const a = random2() * TAU2;
+              const d = Math.sqrt(random2()) * r * 0.8;
+              return path(ellipsePath(cx3 + Math.cos(a) * d, cy3 + Math.sin(a) * d, 0.012 + random2() * 0.012, 8e-3 + random2() * 8e-3, random2() * Math.PI), {
                 width: 9e-4,
                 alpha: 0.4,
                 delay: (style.delay ?? 0) + 0.15 + i * 0.02,
@@ -58279,39 +58373,39 @@ function __mpStylesBundle() {
           nodes: []
         });
         molecule = (cx3, cy3, r, style = {}) => {
-          const hex = Array.from({ length: 7 }, (_, i) => [cx3 + Math.cos(i * TAU2 / 6 + Math.PI / 6) * r, cy3 + Math.sin(i * TAU2 / 6 + Math.PI / 6) * r]);
+          const hex2 = Array.from({ length: 7 }, (_, i) => [cx3 + Math.cos(i * TAU2 / 6 + Math.PI / 6) * r, cy3 + Math.sin(i * TAU2 / 6 + Math.PI / 6) * r]);
           return {
             paths: [
-              path(hex, { width: 18e-4, alpha: 0.55, ...style }),
+              path(hex2, { width: 18e-4, alpha: 0.55, ...style }),
               circle(cx3, cy3, r * 0.55, { width: 1e-3, alpha: 0.35, delay: (style.delay ?? 0) + 0.2 }),
               ...[0, 2, 4].map((k, i) => {
-                const [x, y] = hex[k];
+                const [x, y] = hex2[k];
                 return segment([x, y], [x + (x - cx3) * 0.8, y + (y - cy3) * 0.8], { width: 12e-4, alpha: 0.45, delay: (style.delay ?? 0) + 0.3 + i * 0.05 });
               })
             ],
             nodes: [0, 2, 4].map((k, i) => {
-              const [x, y] = hex[k];
+              const [x, y] = hex2[k];
               return node([x + (x - cx3) * 0.8, y + (y - cy3) * 0.8], 0.02, (style.delay ?? 0) + 0.45, i);
             })
           };
         };
-        orbits = (cx3, cy3, radii, tilt, flatten, random, style = {}) => ({
+        orbits = (cx3, cy3, radii, tilt, flatten, random2, style = {}) => ({
           paths: radii.map((r, i) => path(ellipsePath(cx3, cy3, r, r * flatten, tilt), { width: 12e-4, alpha: 0.45, ...style, delay: (style.delay ?? 0) + i * 0.07, span: 0.5 })),
           nodes: [
             node([cx3, cy3], 0.04, (style.delay ?? 0) + 0.2),
             ...radii.map((r, i) => {
-              const a = random() * TAU2;
+              const a = random2() * TAU2;
               const [x, y] = ellipsePath(cx3, cy3, r, r * flatten, tilt, a, a, 1)[0];
-              return node([x, y], 0.018 + random() * 0.012, (style.delay ?? 0) + 0.5 + i * 0.05, i);
+              return node([x, y], 0.018 + random2() * 0.012, (style.delay ?? 0) + 0.5 + i * 0.05, i);
             })
           ]
         });
-        starTrails = (cx3, cy3, random, count, maxR, style = {}) => ({
+        starTrails = (cx3, cy3, random2, count, maxR, style = {}) => ({
           paths: Array.from({ length: count }, (_, i) => {
-            const r = maxR * (0.1 + random() * 0.9);
-            const a = random() * TAU2;
-            const span3 = 0.4 + random() * 0.8;
-            return path(arcPoints(cx3, cy3, r, a, a + span3, 24), { width: 8e-4 + random() * 8e-4, alpha: 0.25 + random() * 0.3, ...style, delay: (style.delay ?? 0) + i / count * 0.4, span: 0.3 });
+            const r = maxR * (0.1 + random2() * 0.9);
+            const a = random2() * TAU2;
+            const span3 = 0.4 + random2() * 0.8;
+            return path(arcPoints(cx3, cy3, r, a, a + span3, 24), { width: 8e-4 + random2() * 8e-4, alpha: 0.25 + random2() * 0.3, ...style, delay: (style.delay ?? 0) + i / count * 0.4, span: 0.3 });
           }),
           nodes: [node([cx3, cy3], 0.03, (style.delay ?? 0) + 0.1)]
         });
@@ -58328,24 +58422,24 @@ function __mpStylesBundle() {
           },
           rays(cx3, cy3, r * 0.94, r, 30, Math.PI * 0.33, Math.PI * 0.67, { delay: (style.delay ?? 0) + 0.2, alpha: 0.4 })
         );
-        constellation = (aspect, random, count, region2, style = {}) => {
+        constellation = (aspect, random2, count, region2, style = {}) => {
           const [x04, y03, x13, y12] = region2;
-          const stars = Array.from({ length: count }, () => [(x04 + random() * (x13 - x04)) * aspect, y03 + random() * (y12 - y03)]);
+          const stars = Array.from({ length: count }, () => [(x04 + random2() * (x13 - x04)) * aspect, y03 + random2() * (y12 - y03)]);
           stars.sort((a, b) => a[0] - b[0]);
           return {
-            paths: stars.slice(1).map((star, i) => segment(stars[i], star, { width: 1e-3, alpha: 0.4, ...style, delay: (style.delay ?? 0) + 0.2 + i * 0.06, span: 0.2 })),
-            nodes: stars.map((at3, i) => node(at3, 0.018 + random() * 0.016, (style.delay ?? 0) + i * 0.05, i))
+            paths: stars.slice(1).map((star2, i) => segment(stars[i], star2, { width: 1e-3, alpha: 0.4, ...style, delay: (style.delay ?? 0) + 0.2 + i * 0.06, span: 0.2 })),
+            nodes: stars.map((at3, i) => node(at3, 0.018 + random2() * 0.016, (style.delay ?? 0) + i * 0.05, i))
           };
         };
-        corona = (cx3, cy3, r, random, style = {}) => ({
+        corona = (cx3, cy3, r, random2, style = {}) => ({
           paths: [
             circle(cx3, cy3, r, { width: 24e-4, alpha: 0.65, ...style }),
             ...Array.from({ length: 40 }, (_, i) => {
-              const a = i / 40 * TAU2 + random() * 0.05;
-              const len2 = r * (0.25 + random() * 0.9);
+              const a = i / 40 * TAU2 + random2() * 0.05;
+              const len2 = r * (0.25 + random2() * 0.9);
               return segment([cx3 + Math.cos(a) * r * 1.05, cy3 + Math.sin(a) * r * 1.05], [cx3 + Math.cos(a) * (r + len2), cy3 + Math.sin(a) * (r + len2)], {
                 width: 8e-4,
-                alpha: 0.25 + random() * 0.3,
+                alpha: 0.25 + random2() * 0.3,
                 delay: (style.delay ?? 0) + 0.2 + i / 40 * 0.3,
                 span: 0.15
               });
@@ -58370,16 +58464,16 @@ function __mpStylesBundle() {
           ],
           nodes: [node([cx3, cy3], 0.03, (style.delay ?? 0) + 0.3)]
         });
-        meteors = (aspect, random, count, style = {}) => {
+        meteors = (aspect, random2, count, style = {}) => {
           const paths = [];
           const nodes = [];
           for (let i = 0; i < count; i += 1) {
-            const x = (0.2 + random() * 0.8) * aspect;
-            const y = random() * 0.5;
-            const len2 = 0.12 + random() * 0.25;
-            const head = [x - len2 * 0.8, y + len2 * 0.6];
-            paths.push(segment([x, y], head, { width: 12e-4 + random() * 1e-3, alpha: 0.45, ...style, delay: (style.delay ?? 0) + i * 0.08, span: 0.2 }));
-            nodes.push(node(head, 0.02, (style.delay ?? 0) + i * 0.08 + 0.2, i));
+            const x = (0.2 + random2() * 0.8) * aspect;
+            const y = random2() * 0.5;
+            const len2 = 0.12 + random2() * 0.25;
+            const head2 = [x - len2 * 0.8, y + len2 * 0.6];
+            paths.push(segment([x, y], head2, { width: 12e-4 + random2() * 1e-3, alpha: 0.45, ...style, delay: (style.delay ?? 0) + i * 0.08, span: 0.2 }));
+            nodes.push(node(head2, 0.02, (style.delay ?? 0) + i * 0.08 + 0.2, i));
           }
           return { paths, nodes };
         };
@@ -58487,10 +58581,10 @@ function __mpStylesBundle() {
           gain: 0.3
         };
         STARFALL = { stars: 420, opening: 3.2, rain: 70, rainSpeed: 0.22, rainSpread: 0.35, brightness: 1 };
-        standardArt = ({ aspect, random }, haloRadius = 0.3) => mergeSpecs(
+        standardArt = ({ aspect, random: random2 }, haloRadius = 0.3) => mergeSpecs(
           protractorHalo({ cx: aspect * 0.5, cy: 0.03, radius: haloRadius, alpha: 0.55 }),
           viewfinderFrame({ aspect, left: 0.07, top: 0.21, right: 0.93, bottom: 0.8, delay: 0.1, alpha: 0.32 }),
-          scatteredSparks({ aspect, count: 16, random, delay: 0.3 })
+          scatteredSparks({ aspect, count: 16, random: random2, delay: 0.3 })
         );
         ellipse = (cx3, cy3, rx3, ry3, steps = 96) => arcPoints(0, 0, 1, 0, Math.PI * 2, steps).map(([x, y]) => [cx3 + x * rx3, cy3 + y * ry3]);
         rig = (beams, fog = {}, glare = GLARE, modules = {}) => () => ({
@@ -58499,7 +58593,7 @@ function __mpStylesBundle() {
           glare,
           ...modules
         });
-        familyOf = (family2, defaults = {}) => (profile) => ({
+        familyOf = (family2, defaults2 = {}) => (profile) => ({
           family: family2,
           motes: MOTES,
           front: FRONT,
@@ -58507,7 +58601,7 @@ function __mpStylesBundle() {
           region: { cx: 0.5, cy: 0.54, w: 0.72, h: 0.5 },
           heroSize: 0.085,
           camera: { push: 0.035, driftX: 0, driftY: -6e-3 },
-          ...defaults,
+          ...defaults2,
           ...profile
         });
       }
@@ -58526,7 +58620,7 @@ function __mpStylesBundle() {
           // 轨道、星轨、星座、浑天仪的线稿是这一族的主角。
           artGain: 2
         });
-        sparks = ({ aspect, random }) => scatteredSparks({ aspect, count: 20, random, delay: 0.3 });
+        sparks = ({ aspect, random: random2 }) => scatteredSparks({ aspect, count: 20, random: random2, delay: 0.3 });
         radial = (cx3, cy3, r, aspect, count, overrides = {}) => Array.from({ length: count }, (_, k) => {
           const angle = k / count * Math.PI * 2 + 0.3;
           return shaft({
@@ -58554,7 +58648,7 @@ function __mpStylesBundle() {
             fog: { density: 0.8, tyndallBase: 0.2, scale: 2.4, driftX: 4e-3, driftY: -0.01, warp: 0.9, ambient: 0.02 },
             glare: { x: 0.5 + 0.13 * Math.cos(-0.8) / aspect, y: 0.34 + 0.13 * Math.sin(-0.8), radius: 0.05, intensity: 1.3, streak: 0.9 }
           }),
-          lineArt: ({ aspect, random }) => merge(corona(aspect * 0.5, 0.34, 0.13, random), sparks({ aspect, random })),
+          lineArt: ({ aspect, random: random2 }) => merge(corona(aspect * 0.5, 0.34, 0.13, random2), sparks({ aspect, random: random2 })),
           region: { cx: 0.5, cy: 0.7, w: 0.72, h: 0.4 },
           typography: "crossed",
           burst: { mode: "sung", density: 0.35, every: 1, offset: 0, size: 3.6, tint: [1, 0.6, 0.45] },
@@ -58565,7 +58659,7 @@ function __mpStylesBundle() {
           label: "\u8F68\u9053",
           mood: "quiet",
           light: rig([shaft({ spread: 0.05, intensity: 0.45, reach: 0.4 })], { density: 0.6, ambient: 0.015 }, { x: 0.5, y: 0.42, radius: 0.05, intensity: 1, streak: 0.5 }),
-          lineArt: ({ aspect, random }) => merge(orbits(aspect * 0.5, 0.42, [0.12, 0.2, 0.3, 0.42], -0.18, 0.34, random), sparks({ aspect, random })),
+          lineArt: ({ aspect, random: random2 }) => merge(orbits(aspect * 0.5, 0.42, [0.12, 0.2, 0.3, 0.42], -0.18, 0.34, random2), sparks({ aspect, random: random2 })),
           region: { cx: 0.5, cy: 0.74, w: 0.72, h: 0.32 },
           typography: "horizontal",
           decay: { strength: 0.6, delay: 1.6 }
@@ -58575,7 +58669,7 @@ function __mpStylesBundle() {
           label: "\u661F\u8F68",
           mood: "quiet",
           light: rig([shaft({ x: 0.72, spread: 0.04, intensity: 0.35 })], { density: 0.5, ambient: 0.01 }, null),
-          lineArt: ({ aspect, random }) => merge(starTrails(aspect * 0.72, 0.12, random, 60, 0.9)),
+          lineArt: ({ aspect, random: random2 }) => merge(starTrails(aspect * 0.72, 0.12, random2, 60, 0.9)),
           region: { cx: 0.36, cy: 0.54, w: 0.44, h: 0.6 },
           typography: "vertical",
           decay: { strength: 0.5, delay: 1.8 }
@@ -58585,7 +58679,7 @@ function __mpStylesBundle() {
           label: "\u516D\u5206\u4EEA",
           mood: "neutral",
           light: rig([shaft({ x: 0.85, y: -0.05, angle: 2.2, spread: 0.05, width: 0.03, length: 1.4, intensity: 0.9 })], { density: 0.8 }, { ...GLARE, x: 0.85, y: -0.02 }),
-          lineArt: ({ aspect, random }) => merge(sextant(aspect * 0.4, 0.14, 0.32), sparks({ aspect, random })),
+          lineArt: ({ aspect, random: random2 }) => merge(sextant(aspect * 0.4, 0.14, 0.32), sparks({ aspect, random: random2 })),
           region: { cx: 0.52, cy: 0.66, w: 0.72, h: 0.4 },
           typography: "horizontal",
           decay: { strength: 1, delay: 1 }
@@ -58595,9 +58689,9 @@ function __mpStylesBundle() {
           label: "\u661F\u5EA7",
           mood: "neutral",
           light: rig([shaft({ spread: 0.06, intensity: 0.4 })], { density: 0.6, ambient: 0.015 }, { ...GLARE, intensity: 0.4 }),
-          lineArt: ({ aspect, random }) => merge(
-            constellation(aspect, random, 8, [0.1, 0.1, 0.9, 0.42]),
-            constellation(aspect, random, 5, [0.6, 0.62, 0.95, 0.9], { delay: 0.3 })
+          lineArt: ({ aspect, random: random2 }) => merge(
+            constellation(aspect, random2, 8, [0.1, 0.1, 0.9, 0.42]),
+            constellation(aspect, random2, 5, [0.6, 0.62, 0.95, 0.9], { delay: 0.3 })
           ),
           region: { cx: 0.42, cy: 0.66, w: 0.6, h: 0.4 },
           typography: "horizontal",
@@ -58612,7 +58706,7 @@ function __mpStylesBundle() {
             fog: { density: 1, tyndallBase: 0.15, scale: 2.4, driftX: 4e-3, driftY: -0.02, warp: 0.9, ambient: 0.03 },
             glare: { x: 0.5, y: 0.12, radius: 0.16, intensity: 1.3, streak: 0.7 }
           }),
-          lineArt: ({ aspect, random }) => merge(corona(aspect * 0.5, 0.12, 0.1, random), sparks({ aspect, random })),
+          lineArt: ({ aspect, random: random2 }) => merge(corona(aspect * 0.5, 0.12, 0.1, random2), sparks({ aspect, random: random2 })),
           region: { cx: 0.5, cy: 0.62, w: 0.72, h: 0.46 },
           typography: "crossed",
           burst: { mode: "sung", density: 0.3, every: 2, offset: 0, size: 3.4, tint: [1, 0.65, 0.4] },
@@ -58627,7 +58721,7 @@ function __mpStylesBundle() {
             { density: 1.2, driftX: -0.01, driftY: 0, ambient: 0.035, warp: 1.3 },
             { x: 0.82, y: 0.12, radius: 0.1, intensity: 0.8, streak: 0.2 }
           ),
-          lineArt: ({ aspect, random }) => merge(crescent(aspect * 0.82, 0.12, 0.07), sparks({ aspect, random })),
+          lineArt: ({ aspect, random: random2 }) => merge(crescent(aspect * 0.82, 0.12, 0.07), sparks({ aspect, random: random2 })),
           region: { cx: 0.38, cy: 0.54, w: 0.5, h: 0.62 },
           typography: "vertical",
           decay: { strength: 0.6, delay: 1.6 }
@@ -58649,7 +58743,7 @@ function __mpStylesBundle() {
           label: "\u6D51\u5929",
           mood: "neutral",
           light: rig([shaft(), fan({ intensity: 0.2 })]),
-          lineArt: ({ aspect, random }) => merge(armillary(aspect * 0.5, 0.42, 0.26), sparks({ aspect, random })),
+          lineArt: ({ aspect, random: random2 }) => merge(armillary(aspect * 0.5, 0.42, 0.26), sparks({ aspect, random: random2 })),
           region: { cx: 0.5, cy: 0.5, w: 0.5, h: 0.62 },
           typography: "vertical",
           decay: { strength: 1, delay: 1 }
@@ -58672,7 +58766,7 @@ function __mpStylesBundle() {
             pulse: { amplitude: 0.7, period: 2.2 + i * 0.7, phase: i * 0.3 },
             sway: void 0
           })), { density: 0.7, ambient: 0.015 }, null),
-          lineArt: ({ aspect, random }) => merge(meteors(aspect, random, 6), sparks({ aspect, random })),
+          lineArt: ({ aspect, random: random2 }) => merge(meteors(aspect, random2, 6), sparks({ aspect, random: random2 })),
           typography: "crossed",
           decay: { strength: 1.3, delay: 0.7 },
           starfall: { ...STARFALL, stars: 620, rain: 60, rainSpeed: 0.6, rainSpread: 1.8, brightness: 1.2 }
@@ -58770,11 +58864,11 @@ function __mpStylesBundle() {
             ambient: 0.015,
             gain: 0.25
           },
-          lineArt: ({ aspect, random }) => mergeSpecs(
+          lineArt: ({ aspect, random: random2 }) => mergeSpecs(
             sprout({ cx: aspect * 0.5, baseY: 0.78, size: 0.22, alpha: 1 }),
             protractorHalo({ cx: aspect * 0.5, cy: 0.02, radius: 0.22, alpha: 0.35, delay: 0.2 }),
             viewfinderFrame({ aspect, left: 0.07, top: 0.22, right: 0.93, bottom: 0.8, delay: 0.25, alpha: 0.22 }),
-            scatteredSparks({ aspect, count: 12, random, delay: 0.35, region: [0.2, 0.3, 0.8, 0.9] })
+            scatteredSparks({ aspect, count: 12, random: random2, delay: 0.35, region: [0.2, 0.3, 0.8, 0.9] })
           ),
           // 竖排为主：当前行竖在光柱里，像茎一样从叶上长出来。
           region: { cx: 0.5, cy: 0.44, w: 0.72, h: 0.6 },
@@ -58792,7 +58886,7 @@ function __mpStylesBundle() {
           artGain: 1.7,
           starfall: { ...STARFALL, rain: 40 }
         });
-        sparks2 = ({ aspect, random }) => scatteredSparks({ aspect, count: 12, random, delay: 0.3 });
+        sparks2 = ({ aspect, random: random2 }) => scatteredSparks({ aspect, count: 12, random: random2, delay: 0.3 });
         botanyVeins = botany({
           kind: "botany-veins",
           label: "\u53F6\u8109",
@@ -58825,7 +58919,7 @@ function __mpStylesBundle() {
             gobo: { pattern: "leaves", frequency: 9, duty: 0.5, drift: 0.14 },
             sway: { amplitude: 0.03, period: 6 + i, phase: i * 0.3 }
           })), { density: 1.1, driftX: 8e-3 }, null),
-          lineArt: ({ aspect, random }) => merge(canopy(aspect, random), scatteredSparks({ aspect, count: 16, random, delay: 0.3 })),
+          lineArt: ({ aspect, random: random2 }) => merge(canopy(aspect, random2), scatteredSparks({ aspect, count: 16, random: random2, delay: 0.3 })),
           motes: { ...MOTES, count: 300, driftX: 8e-3, driftY: 6e-3, swirl: 0.03 },
           typography: "crossed",
           decay: { strength: 1.2, delay: 0.8 },
@@ -58846,7 +58940,7 @@ function __mpStylesBundle() {
           label: "\u79CD\u5B50",
           mood: "quiet",
           light: rig([shaft({ spread: 0.04, width: 0.02, length: 1.2, intensity: 0.8, core: 0.9 })], { density: 0.7, ambient: 0.02 }, { ...GLARE, intensity: 0.6 }),
-          lineArt: ({ aspect, random }) => merge(seedRoots(aspect * 0.5, 0.7, random), scatteredSparks({ aspect, count: 10, random, delay: 0.3 })),
+          lineArt: ({ aspect, random: random2 }) => merge(seedRoots(aspect * 0.5, 0.7, random2), scatteredSparks({ aspect, count: 10, random: random2, delay: 0.3 })),
           region: { cx: 0.5, cy: 0.38, w: 0.72, h: 0.4 },
           typography: "horizontal",
           decay: { strength: 0.6, delay: 1.6 }
@@ -58895,7 +58989,7 @@ function __mpStylesBundle() {
             null,
             { caustic: { scale: 6, speed: 0.12, inBeam: 0.3, floor: { cx: 0.5, cy: 0.45, rx: 0.2, ry: 0.36, strength: 0.35 } } }
           ),
-          lineArt: ({ aspect, random }) => merge(cells(aspect * 0.5, 0.45, 0.36, random, 22), scatteredSparks({ aspect, count: 8, random, delay: 0.3 })),
+          lineArt: ({ aspect, random: random2 }) => merge(cells(aspect * 0.5, 0.45, 0.36, random2, 22), scatteredSparks({ aspect, count: 8, random: random2, delay: 0.3 })),
           region: { cx: 0.5, cy: 0.5, w: 0.5, h: 0.5 },
           typography: "crossed",
           decay: { strength: 0.6, delay: 1.6 }
@@ -58954,7 +59048,7 @@ function __mpStylesBundle() {
           motes: { ...MOTES, driftY: -4e-3, swirl: 0.03, swirlPeriod: 12 },
           region: { cx: 0.5, cy: 0.46, w: 0.72, h: 0.46 }
         });
-        sparks3 = (count = 10) => ({ aspect, random }) => scatteredSparks({ aspect, count, random, delay: 0.3 });
+        sparks3 = (count = 10) => ({ aspect, random: random2 }) => scatteredSparks({ aspect, count, random: random2, delay: 0.3 });
         softTop = (overrides = {}) => shaft({
           spread: 0.22,
           width: 0.2,
@@ -58976,9 +59070,9 @@ function __mpStylesBundle() {
             { ...GLARE, intensity: 0.6 },
             water({ floor: { cx: 0.5, cy: 0.82, rx: 0.42, ry: 0.14, strength: 0.7 } })
           ),
-          lineArt: ({ aspect, random }) => ({
+          lineArt: ({ aspect, random: random2 }) => ({
             paths: [{ points: ellipse(aspect * 0.5, 0.82, aspect * 0.42, 0.14), width: 14e-4, alpha: 0.4, delay: 0.1, span: 0.6 }],
-            nodes: sparks3()({ aspect, random }).nodes
+            nodes: sparks3()({ aspect, random: random2 }).nodes
           }),
           typography: "horizontal",
           decay: { strength: 0.7, delay: 1.4 }
@@ -59199,7 +59293,7 @@ function __mpStylesBundle() {
           sway: { amplitude: 0.01, period: 17, phase: 0 },
           ...overrides
         });
-        sparks4 = (region2) => ({ aspect, random }) => scatteredSparks({ aspect, count: 14, random, delay: 0.3, region: region2 ?? [0.3, 0.3, 0.95, 0.9] });
+        sparks4 = (region2) => ({ aspect, random: random2 }) => scatteredSparks({ aspect, count: 14, random: random2, delay: 0.3, region: region2 ?? [0.3, 0.3, 0.95, 0.9] });
         latticeBlinds = lattice({
           kind: "lattice-blinds",
           label: "\u767E\u53F6",
@@ -59264,9 +59358,9 @@ function __mpStylesBundle() {
             streakFreq: 5,
             sway: { amplitude: 0.015, period: 13, phase: k * 0.1 }
           })), {}, { ...GLARE, y: 0.08, radius: 0.16, intensity: 1.1, streak: 0.5 }),
-          lineArt: ({ aspect, random }) => mergeSpecs(
+          lineArt: ({ aspect, random: random2 }) => mergeSpecs(
             roseWindow(aspect * 0.5, 0.08, 0.12),
-            scatteredSparks({ aspect, count: 16, random, delay: 0.3 })
+            scatteredSparks({ aspect, count: 16, random: random2, delay: 0.3 })
           ),
           region: { cx: 0.5, cy: 0.6, w: 0.72, h: 0.46 },
           typography: "horizontal",
@@ -59282,9 +59376,9 @@ function __mpStylesBundle() {
             { density: 0.8, ambient: 0.015 },
             { ...GLARE, x: 0.1, y: 0.42, radius: 0.08, intensity: 0.8, streak: 0.9 }
           ),
-          lineArt: ({ aspect, random }) => mergeSpecs(
+          lineArt: ({ aspect, random: random2 }) => mergeSpecs(
             doorSlit(aspect * 0.1, 0.08, 0.86, 0.012),
-            scatteredSparks({ aspect, count: 10, random, delay: 0.3, region: [0.2, 0.2, 0.95, 0.9] })
+            scatteredSparks({ aspect, count: 10, random: random2, delay: 0.3, region: [0.2, 0.2, 0.95, 0.9] })
           ),
           region: { cx: 0.55, cy: 0.5, w: 0.6, h: 0.64 },
           typography: "vertical",
@@ -59306,9 +59400,9 @@ function __mpStylesBundle() {
             core: 0.2,
             gobo: { pattern: "blinds", frequency: 10, duty: 0.86, drift: 0 }
           })], { density: 0.7, tyndallBase: 0.25 }, null),
-          lineArt: ({ aspect, random }) => mergeSpecs(
+          lineArt: ({ aspect, random: random2 }) => mergeSpecs(
             gridPanel(aspect * 0.02, 0.06, aspect * 0.18, 0.4, 3, 5),
-            scatteredSparks({ aspect, count: 10, random, delay: 0.3 })
+            scatteredSparks({ aspect, count: 10, random: random2, delay: 0.3 })
           ),
           typography: "horizontal",
           decay: { strength: 0.6, delay: 1.6 }
@@ -59380,7 +59474,7 @@ function __mpStylesBundle() {
               sway: { amplitude: 0.03, period: 8, phase: 0.4 }
             })
           ], { density: 0.9, driftX: 0.01 }, null),
-          lineArt: ({ aspect, random }) => merge(canopy(aspect, random), scatteredSparks({ aspect, count: 12, random, delay: 0.3 })),
+          lineArt: ({ aspect, random: random2 }) => merge(canopy(aspect, random2), scatteredSparks({ aspect, count: 12, random: random2, delay: 0.3 })),
           motes: { ...MOTES, count: 220, driftX: 0.01, driftY: 4e-3, swirl: 0.03 },
           region: { cx: 0.5, cy: 0.54, w: 0.72, h: 0.6 },
           typography: "vertical",
@@ -59404,9 +59498,9 @@ function __mpStylesBundle() {
             core: 0.5,
             sway: { amplitude: 8e-3, period: 19, phase: i * 0.2 }
           })), { density: 1.2, driftX: 6e-3, driftY: -0.03 }, { ...GLARE, x: 0.45, y: 0, radius: 0.25, intensity: 0.6, streak: 0.3 }),
-          lineArt: ({ aspect, random }) => mergeSpecs(
+          lineArt: ({ aspect, random: random2 }) => mergeSpecs(
             tallWindows(aspect * 0.05, aspect * 0.95, -0.08, 0.26, 4),
-            scatteredSparks({ aspect, count: 18, random, delay: 0.3 })
+            scatteredSparks({ aspect, count: 18, random: random2, delay: 0.3 })
           ),
           typography: "crossed",
           decay: { strength: 1.2, delay: 0.8 },
@@ -59436,7 +59530,7 @@ function __mpStylesBundle() {
         init_base2();
         motesFamily = familyOf("motes", {
           starfall: { ...STARFALL, rain: 30 },
-          lineArt: ({ aspect, random }) => scatteredSparks({ aspect, count: 10, random, delay: 0.3 })
+          lineArt: ({ aspect, random: random2 }) => scatteredSparks({ aspect, count: 10, random: random2, delay: 0.3 })
         });
         particles = (overrides) => ({ ...MOTES, ...overrides });
         motesDust = motesFamily({
@@ -59528,7 +59622,7 @@ function __mpStylesBundle() {
             { density: 1.5, tyndallBase: 0.1, scale: 1.2, warp: 0.6, driftX: 0.02, driftY: 0, ambient: 0.05 },
             { x: 0.7, y: 0.62, radius: 0.16, intensity: 0.5, streak: 0.08 }
           ),
-          lineArt: ({ aspect, random }) => merge(horizon(aspect, 0.64), scatteredSparks({ aspect, count: 8, random, delay: 0.3, region: [0.05, 0.05, 0.95, 0.55] })),
+          lineArt: ({ aspect, random: random2 }) => merge(horizon(aspect, 0.64), scatteredSparks({ aspect, count: 8, random: random2, delay: 0.3, region: [0.05, 0.05, 0.95, 0.55] })),
           motes: particles({ count: 120, driftX: 0.01 }),
           region: { cx: 0.36, cy: 0.42, w: 0.44, h: 0.5 },
           typography: "vertical",
@@ -59631,7 +59725,7 @@ function __mpStylesBundle() {
           fog: { ...FOG, density: 0.9, tyndallBase: 0.2, ambient: 0.02 },
           glare
         });
-        sparks5 = ({ aspect, random }) => scatteredSparks({ aspect, count: 10, random, delay: 0.3, region: [0.05, 0.05, 0.95, 0.6] });
+        sparks5 = ({ aspect, random: random2 }) => scatteredSparks({ aspect, count: 10, random: random2, delay: 0.3, region: [0.05, 0.05, 0.95, 0.6] });
         AXIS = 0.4;
         opticsConvex = optics({
           kind: "optics-convex",
@@ -59818,20 +59912,20 @@ function __mpStylesBundle() {
           kind: "optics-raytrace",
           label: "\u8FFD\u8FF9",
           mood: "loud",
-          light: ({ aspect, random }) => {
-            const points = Array.from({ length: 7 }, (_, i) => [0.05 + i / 6 * 0.9, 0.1 + random() * 0.55]);
+          light: ({ aspect, random: random2 }) => {
+            const points = Array.from({ length: 7 }, (_, i) => [0.05 + i / 6 * 0.9, 0.1 + random2() * 0.55]);
             return opticsRig(
               points.slice(0, 6).map((point, i) => ray(aspect, point, points[i + 1], { intensity: 0.8, width: 0.012 })),
               { x: points[0][0], y: points[0][1], radius: 0.05, intensity: 0.9, streak: 0.6 }
             );
           },
-          lineArt: ({ aspect, random }) => {
+          lineArt: ({ aspect, random: random2 }) => {
             const art = [];
             for (let k = 0; k < 4; k += 1) {
-              const points = Array.from({ length: 6 }, (_, i) => [0.05 + i / 5 * 0.9, 0.08 + random() * 0.6]);
+              const points = Array.from({ length: 6 }, (_, i) => [0.05 + i / 5 * 0.9, 0.08 + random2() * 0.6]);
               art.push(rayArt(aspect, points, 0.1 + k * 0.1));
             }
-            return merge(...art, scatteredSparks({ aspect, count: 16, random, delay: 0.3 }));
+            return merge(...art, scatteredSparks({ aspect, count: 16, random: random2, delay: 0.3 }));
           },
           typography: "crossed",
           decay: { strength: 1.3, delay: 0.7 }
@@ -59859,7 +59953,7 @@ function __mpStylesBundle() {
         init_recipes();
         init_base2();
         prism = familyOf("prism", { starfall: { ...STARFALL, rain: 50 } });
-        sparks6 = ({ aspect, random }) => scatteredSparks({ aspect, count: 16, random, delay: 0.3 });
+        sparks6 = ({ aspect, random: random2 }) => scatteredSparks({ aspect, count: 16, random: random2, delay: 0.3 });
         tinted = (tint, overrides) => shaft({
           spread: 0.012,
           width: 0.012,
@@ -59940,11 +60034,11 @@ function __mpStylesBundle() {
           kind: "prism-shard",
           label: "\u788E\u6676",
           mood: "loud",
-          light: ({ random }) => ({
+          light: ({ random: random2 }) => ({
             beams: Array.from({ length: 5 }, (_, i) => shaft({
-              x: 0.15 + random() * 0.7,
-              y: 0.15 + random() * 0.5,
-              angle: random() * Math.PI * 2,
+              x: 0.15 + random2() * 0.7,
+              y: 0.15 + random2() * 0.5,
+              angle: random2() * Math.PI * 2,
               spread: 0.12,
               width: 0.01,
               length: 0.5,
@@ -59954,13 +60048,13 @@ function __mpStylesBundle() {
               streakFreq: 6,
               core: 0.3,
               spectrum: 1,
-              reach: 0.5 + random() * 0.3,
-              sway: { amplitude: 0.1, period: 9 + i, phase: random() }
+              reach: 0.5 + random2() * 0.3,
+              sway: { amplitude: 0.1, period: 9 + i, phase: random2() }
             })),
             fog: { density: 0.9, tyndallBase: 0.12, scale: 2.4, driftX: 8e-3, driftY: -0.03, warp: 0.9, ambient: 0.03 },
             glare: null
           }),
-          lineArt: ({ aspect, random }) => merge(shards(aspect, random, 8), scatteredSparks({ aspect, count: 18, random, delay: 0.3 })),
+          lineArt: ({ aspect, random: random2 }) => merge(shards(aspect, random2, 8), scatteredSparks({ aspect, count: 18, random: random2, delay: 0.3 })),
           typography: "crossed",
           burst: { mode: "sweep", density: 0.4, every: 3, offset: 0, size: 3, tint: [0.85, 0.9, 1] },
           decay: { strength: 1.3, delay: 0.7 }
@@ -59976,7 +60070,7 @@ function __mpStylesBundle() {
             tinted([0.4, 0.8, 1], { x: 0.61, y: -0.05, angle: Math.PI / 2, intensity: 0.6 }),
             tinted([0.6, 0.45, 1], { x: 0.78, y: -0.05, angle: Math.PI / 2, intensity: 0.45 })
           ], { density: 0.7, ambient: 0.015 }, null),
-          lineArt: ({ aspect, random }) => merge(spectrumLines(aspect * 0.12, aspect * 0.88, 0.84, 0.16, random, 18), scatteredSparks({ aspect, count: 10, random, delay: 0.3 })),
+          lineArt: ({ aspect, random: random2 }) => merge(spectrumLines(aspect * 0.12, aspect * 0.88, 0.84, 0.16, random2, 18), scatteredSparks({ aspect, count: 10, random: random2, delay: 0.3 })),
           region: { cx: 0.5, cy: 0.48, w: 0.72, h: 0.6 },
           typography: "vertical",
           decay: { strength: 0.6, delay: 1.6 }
@@ -60042,7 +60136,7 @@ function __mpStylesBundle() {
             { density: 0.7, driftY: 0.02 },
             null
           ),
-          lineArt: ({ aspect, random }) => merge(rainbowArcs(aspect * 0.5, 1.02, 0.62), scatteredSparks({ aspect, count: 12, random, delay: 0.3 })),
+          lineArt: ({ aspect, random: random2 }) => merge(rainbowArcs(aspect * 0.5, 1.02, 0.62), scatteredSparks({ aspect, count: 12, random: random2, delay: 0.3 })),
           starfall: { ...STARFALL, rain: 160, rainSpeed: 0.5, rainSpread: 1.6, brightness: 0.8 },
           region: { cx: 0.5, cy: 0.46, w: 0.72, h: 0.6 },
           typography: "vertical",
@@ -60203,7 +60297,7 @@ function __mpStylesBundle() {
             core: 0.4,
             sway: { amplitude: 0.05, period: 11, phase: k / 6 }
           })), { x: 0.5, y: 0.5, radius: 0.22, intensity: 1.2, streak: 0.8 }),
-          lineArt: ({ aspect, random }) => scatteredSparks({ aspect, count: 18, random, delay: 0.3 }),
+          lineArt: ({ aspect, random: random2 }) => scatteredSparks({ aspect, count: 18, random: random2, delay: 0.3 }),
           region: { cx: 0.5, cy: 0.5, w: 0.72, h: 0.5 },
           typography: "crossed",
           decay: { strength: 1, delay: 1 }
@@ -60238,7 +60332,7 @@ function __mpStylesBundle() {
             { x: 0.5, y: -0.02, radius: 0.08, intensity: 0.8, streak: 0.5 },
             { ambient: 0.02 }
           ),
-          lineArt: ({ aspect, random }) => merge(curtains(aspect, 0.06), scatteredSparks({ aspect, count: 8, random, delay: 0.3, region: [0.3, 0.2, 0.7, 0.9] })),
+          lineArt: ({ aspect, random: random2 }) => merge(curtains(aspect, 0.06), scatteredSparks({ aspect, count: 8, random: random2, delay: 0.3, region: [0.3, 0.2, 0.7, 0.9] })),
           region: { cx: 0.5, cy: 0.5, w: 0.3, h: 0.66 },
           typography: "vertical",
           decay: { strength: 0.6, delay: 1.6 }
@@ -60283,7 +60377,7 @@ function __mpStylesBundle() {
             sway: void 0,
             pulse: { amplitude: 0.05, period: 0.12, phase: 0 }
           })], { x: 0.12, y: 0.4, radius: 0.05, intensity: 1, streak: 0.4 }),
-          lineArt: ({ aspect, random }) => merge(projector(aspect * 0.12, 0.4, 0.1), scatteredSparks({ aspect, count: 10, random, delay: 0.3 })),
+          lineArt: ({ aspect, random: random2 }) => merge(projector(aspect * 0.12, 0.4, 0.1), scatteredSparks({ aspect, count: 10, random: random2, delay: 0.3 })),
           motes: { ...MOTES, count: 380, driftX: 4e-3, swirl: 0.03, gain: 1.8 },
           region: { cx: 0.62, cy: 0.5, w: 0.44, h: 0.58 },
           typography: "vertical",
@@ -60312,7 +60406,7 @@ function __mpStylesBundle() {
         init_recipes();
         init_base2();
         wave = familyOf("wave", { starfall: { ...STARFALL, rain: 40 } });
-        sparks7 = ({ aspect, random }) => scatteredSparks({ aspect, count: 12, random, delay: 0.3 });
+        sparks7 = ({ aspect, random: random2 }) => scatteredSparks({ aspect, count: 12, random: random2, delay: 0.3 });
         fringes = (spec) => ({ wave: spec });
         waveSlits = wave({
           kind: "wave-slits",
@@ -60790,8 +60884,8 @@ function __mpStylesBundle() {
           if (moods) narrow((kind) => moods.includes(profileOf(kind).mood));
           narrow((kind) => !chain.recent.includes(kind));
           if (chain.family) narrow((kind) => profileOf(kind).family !== chain.family, 3);
-          const random = createRng(`${options.seed}:${options.paragraphIndex}:${options.shotIndex}:cast`);
-          return candidates[Math.floor(random() * candidates.length)];
+          const random2 = createRng(`${options.seed}:${options.paragraphIndex}:${options.shotIndex}:cast`);
+          return candidates[Math.floor(random2() * candidates.length)];
         };
         advanceChain = (chain, kind) => {
           chain.recent = [...chain.recent, kind].slice(-RECENT);
@@ -60937,7 +61031,7 @@ function __mpStylesBundle() {
               };
             }
             const previous = plans[index - 1];
-            const opening = !previous || plan.startTime - previous.lyricEndTime >= REOPEN_GAP;
+            const opening2 = !previous || plan.startTime - previous.lyricEndTime >= REOPEN_GAP;
             const lineIndices = plan.lines.map((line2) => line2.sourceIndex);
             return {
               id: `lumiere-p${index}`,
@@ -60951,7 +61045,7 @@ function __mpStylesBundle() {
               lines: lineIndices.map((lineIndex) => lines[lineIndex]),
               shots,
               transitionOut,
-              opening
+              opening: opening2
             };
           });
           return {
@@ -83588,7 +83682,7 @@ function __mpStylesBundle() {
         LOOK_EVERY_MS = 10;
         HAND_OVER_MS = 4;
         DECLARED_ATTRIBUTE = /^[ \t]*(?:attribute|in)[ \t]+(?:(?:lowp|mediump|highp)[ \t]+)?\w+[ \t]+(\w+)[ \t]*;/gm;
-        programsOf2 = (pixi, renderer, stage2) => {
+        programsOf2 = (pixi, renderer, stage3) => {
           const found = /* @__PURE__ */ new Map();
           const add = (shader) => {
             const program = shader?.glProgram;
@@ -83611,7 +83705,7 @@ function __mpStylesBundle() {
             }
             node2.children.forEach(walk);
           };
-          walk(stage2);
+          walk(stage3);
           add(new pixi.DefaultBatcher({ maxTextures: renderer.limits.maxBatchableTextures }).shader);
           if (drawsGraphics) add(renderer.renderPipes.graphics._adaptor.shader);
           if (renderer.backBuffer.useBackBuffer) add(renderer.backBuffer._bigTriangleShader);
@@ -83632,15 +83726,15 @@ function __mpStylesBundle() {
           gl3.linkProgram(webGLProgram);
           return false;
         };
-        handOver = (pixi, gl3, { program, webGLProgram, vertex: vertex3, fragment: fragment5 }) => {
+        handOver = (pixi, gl3, { program, webGLProgram, vertex: vertex4, fragment: fragment6 }) => {
           if (!gl3.getProgramParameter(webGLProgram, gl3.LINK_STATUS)) {
-            pixi.logProgramError(gl3, webGLProgram, vertex3, fragment5);
+            pixi.logProgramError(gl3, webGLProgram, vertex4, fragment6);
           }
           program._attributeData = pixi.extractAttributesFromGlProgram(webGLProgram, gl3, false);
           program._uniformData = pixi.getUniformData(webGLProgram, gl3);
           program._uniformBlockData = pixi.getUboData(webGLProgram, gl3);
-          gl3.deleteShader(vertex3);
-          gl3.deleteShader(fragment5);
+          gl3.deleteShader(vertex4);
+          gl3.deleteShader(fragment6);
           const uniformData = {};
           for (const name in program._uniformData) {
             const data = program._uniformData[name];
@@ -83651,7 +83745,7 @@ function __mpStylesBundle() {
           }
           return new pixi.GlProgramData(webGLProgram, uniformData);
         };
-        linkPixiPrograms = async (pixi, renderer, stage2, label, signal) => {
+        linkPixiPrograms = async (pixi, renderer, stage3, label, signal) => {
           if (pixi.VERSION !== "8.21.0" || renderer.type !== pixi.RendererType.WEBGL) return;
           const webgl = renderer;
           const gl3 = webgl.gl;
@@ -83661,18 +83755,18 @@ function __mpStylesBundle() {
           }
           const linked = webgl.shader._programDataHash;
           const started2 = performance.now();
-          const pending = programsOf2(pixi, webgl, stage2).filter((program) => !linked[program._key] && !program.transformFeedbackVaryings).map((program) => {
-            const vertex3 = pixi.compileShader(gl3, gl3.VERTEX_SHADER, program.vertex ?? "");
-            const fragment5 = pixi.compileShader(gl3, gl3.FRAGMENT_SHADER, program.fragment ?? "");
+          const pending = programsOf2(pixi, webgl, stage3).filter((program) => !linked[program._key] && !program.transformFeedbackVaryings).map((program) => {
+            const vertex4 = pixi.compileShader(gl3, gl3.VERTEX_SHADER, program.vertex ?? "");
+            const fragment6 = pixi.compileShader(gl3, gl3.FRAGMENT_SHADER, program.fragment ?? "");
             const webGLProgram = gl3.createProgram();
-            gl3.attachShader(webGLProgram, vertex3);
-            gl3.attachShader(webGLProgram, fragment5);
+            gl3.attachShader(webGLProgram, vertex4);
+            gl3.attachShader(webGLProgram, fragment6);
             if (bindsAttributesInNameOrder(program)) {
               const declared = [...(program.vertex ?? "").matchAll(DECLARED_ATTRIBUTE)].map((match) => match[1]).sort(byName);
               declared.forEach((name, location) => gl3.bindAttribLocation(webGLProgram, location, name));
             }
             gl3.linkProgram(webGLProgram);
-            return { program, webGLProgram, vertex: vertex3, fragment: fragment5, rebound: false };
+            return { program, webGLProgram, vertex: vertex4, fragment: fragment6, rebound: false };
           });
           const count = pending.length;
           while (pending.length > 0) {
@@ -84040,7 +84134,7 @@ function __mpStylesBundle() {
   `;
         createBloomFilter = (pixi, initial) => {
           const { Filter, GlProgram, TexturePool, UniformGroup } = pixi;
-          const program = (fragment5, name) => GlProgram.from({ vertex: PIXI_FILTER_VERTEX, fragment: fragment5, name });
+          const program = (fragment6, name) => GlProgram.from({ vertex: PIXI_FILTER_VERTEX, fragment: fragment6, name });
           const downUniforms = new UniformGroup({ uParams: { value: new Float32Array(4), type: "vec4<f32>" } });
           const down = new Filter({ glProgram: program(downFragment, "lumiere-bloom-down"), resources: { bloomDown: downUniforms } });
           const upUniforms = new UniformGroup({
@@ -84160,8 +84254,8 @@ function __mpStylesBundle() {
         lumiereScaleMask6 = globalThis.devicePixelRatio | 0;
         LUMIERE_NEUTRAL_OFFSET6 = (3137093123 ^ lumiereScaleMask6) + Math.imul(998123833 ^ lumiereScaleMask6, 2021278663 ^ lumiereScaleMask6) - ((3137093123 ^ lumiereScaleMask6) + Math.imul(998123833 ^ lumiereScaleMask6, 2021278663 ^ lumiereScaleMask6));
         rgbOf = (color, fallback = [1, 1, 1]) => {
-          const channels = parseColorChannels(color);
-          return channels ? [channels.r / 255, channels.g / 255, channels.b / 255] : fallback;
+          const channels2 = parseColorChannels(color);
+          return channels2 ? [channels2.r / 255, channels2.g / 255, channels2.b / 255] : fallback;
         };
         mixRgb = (a, b, amount) => [
           a[0] + (b[0] - a[0]) * amount,
@@ -84994,31 +85088,31 @@ function __mpStylesBundle() {
             }
           };
           const update = (local, time, beams, color, fade) => {
-            for (const star of stars) {
-              const progress = (local - star.delay) / star.fall;
+            for (const star2 of stars) {
+              const progress = (local - star2.delay) / star2.fall;
               if (progress <= 0) {
-                star.sprite.visible = false;
-                star.trail.visible = false;
+                star2.sprite.visible = false;
+                star2.trail.visible = false;
                 continue;
               }
               const eased = easeOutCubic5(progress);
-              const y = star.fromY + (star.y - star.fromY) * eased;
-              const speed = progress < 1 ? (star.y - star.fromY) * 3 * (1 - progress) ** 2 / star.fall : 0;
-              const landedAt = star.delay + star.fall;
+              const y = star2.fromY + (star2.y - star2.fromY) * eased;
+              const speed = progress < 1 ? (star2.y - star2.fromY) * 3 * (1 - progress) ** 2 / star2.fall : 0;
+              const landedAt = star2.delay + star2.fall;
               const flash = local >= landedAt ? Math.exp(-(local - landedAt) / 0.25) : 0;
-              const twinkle = 0.55 + 0.45 * Math.sin(time * star.twinkleFreq * Math.PI * 2 + star.twinklePhase);
-              const lit = compressLight(lightAt(beams, star.x, y));
-              const base = progress < 1 ? 0.9 : (star.bright ? 0.7 : 0.45) * twinkle;
+              const twinkle = 0.55 + 0.45 * Math.sin(time * star2.twinkleFreq * Math.PI * 2 + star2.twinklePhase);
+              const lit = compressLight(lightAt(beams, star2.x, y));
+              const base = progress < 1 ? 0.9 : (star2.bright ? 0.7 : 0.45) * twinkle;
               const alpha = clamp014((base + lit * 0.8 + flash) * spec.brightness * fade);
-              place(star.sprite, star.trail, star.x, y, star.size * (1 + flash * 1.5), alpha, speed, color);
+              place(star2.sprite, star2.trail, star2.x, y, star2.size * (1 + flash * 1.5), alpha, speed, color);
             }
             const rainIn = clamp014((local - spec.opening * 0.6) / 1.5);
             for (const drop of drops) {
-              const cycle = (time / drop.period + drop.phase) % 1;
-              const y = -0.1 + cycle * 1.25;
+              const cycle2 = (time / drop.period + drop.phase) % 1;
+              const y = -0.1 + cycle2 * 1.25;
               const x = drop.x + Math.sin(time * 0.7 + drop.phase * 6) * drop.sway;
               const lit = compressLight(lightAt(beams, x, y));
-              const edge = clamp014(cycle / 0.08) * clamp014((1 - cycle) / 0.15);
+              const edge = clamp014(cycle2 / 0.08) * clamp014((1 - cycle2) / 0.15);
               const alpha = clamp014((0.18 + lit * 1.1) * edge * rainIn * fade * spec.brightness);
               place(drop.sprite, drop.trail, x, y, drop.size, alpha, 1.25 / drop.period, color);
             }
@@ -85160,10 +85254,10 @@ function __mpStylesBundle() {
             destroy: () => view.destroy({ children: true, context: true })
           };
         };
-        showLineArtLayer = (holder, layers, index, shown2) => {
+        showLineArtLayer = (holder, layers, index, shown3) => {
           const view = layers[index].view;
-          if (shown2 === (view.parent === holder)) return;
-          if (!shown2) {
+          if (shown3 === (view.parent === holder)) return;
+          if (!shown3) {
             holder.removeChild(view);
             return;
           }
@@ -85480,18 +85574,18 @@ function __mpStylesBundle() {
         placeThemeIcons = (options) => {
           const names = options.names.filter((name) => lucideIconPolylines(name) !== null);
           if (names.length === 0) return [];
-          const { aspect, avoid, random } = options;
-          const count = options.count ?? 2 + (random() < 0.5 ? 1 : 0);
+          const { aspect, avoid, random: random2 } = options;
+          const count = options.count ?? 2 + (random2() < 0.5 ? 1 : 0);
           const offset = options.offset ?? 0;
           const placed = [];
           for (let i = 0; i < count; i += 1) {
             const name = names[(offset + i) % names.length];
-            const size = ICON_SIZE[0] + random() * (ICON_SIZE[1] - ICON_SIZE[0]);
-            const rotation = (random() - 0.5) * 0.3;
+            const size = ICON_SIZE[0] + random2() * (ICON_SIZE[1] - ICON_SIZE[0]);
+            const rotation = (random2() - 0.5) * 0.3;
             const half = size * 0.72;
             for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
-              const cx3 = EDGE + half + random() * Math.max(0, aspect - 2 * (EDGE + half));
-              const cy3 = EDGE + half + random() * Math.max(0, 1 - 2 * (EDGE + half));
+              const cx3 = EDGE + half + random2() * Math.max(0, aspect - 2 * (EDGE + half));
+              const cy3 = EDGE + half + random2() * Math.max(0, 1 - 2 * (EDGE + half));
               if (overlapsRegion(cx3, cy3, half, avoid, TEXT_PAD)) continue;
               if (placed.some((other) => Math.hypot(other.cx - cx3, other.cy - cy3) < (other.size + size) * 0.9)) continue;
               placed.push({ name, cx: cx3, cy: cy3, size, rotation });
@@ -85516,7 +85610,7 @@ function __mpStylesBundle() {
           for (let i = 1; i < points.length; i += 1) length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
           return length;
         };
-        themeIconsArt = (icons, random, delay = 0.18, alpha = 0.5) => {
+        themeIconsArt = (icons, random2, delay = 0.18, alpha = 0.5) => {
           const paths = [];
           const nodes = [];
           icons.forEach((icon, iconIndex) => {
@@ -85534,10 +85628,10 @@ function __mpStylesBundle() {
               });
             });
             const longest = strokes.reduce((best, points, index) => polylineLength(points) > polylineLength(strokes[best]) ? index : best, 0);
-            nodes.push({ at: strokes[longest][0], size: 0.02, delay: start + 0.08, twinklePhase: random() * Math.PI * 2 });
-            const other = strokes[Math.floor(random() * strokes.length)];
+            nodes.push({ at: strokes[longest][0], size: 0.02, delay: start + 0.08, twinklePhase: random2() * Math.PI * 2 });
+            const other = strokes[Math.floor(random2() * strokes.length)];
             if (strokes.length > 1) {
-              nodes.push({ at: other[other.length - 1], size: 0.015, delay: start + 0.3, twinklePhase: random() * Math.PI * 2 });
+              nodes.push({ at: other[other.length - 1], size: 0.015, delay: start + 0.3, twinklePhase: random2() * Math.PI * 2 });
             }
           });
           return { paths, nodes };
@@ -85580,8 +85674,8 @@ function __mpStylesBundle() {
         KEYWORD_HALO_GAIN = 1.25;
         prepareLumiereKeywords = (wordColors, enabled) => prepareWordColorMatchers(wordColors, enabled);
         parseRgb = (color) => {
-          const channels = parseColorChannels(color);
-          return channels ? [channels.r / 255, channels.g / 255, channels.b / 255] : null;
+          const channels2 = parseColorChannels(color);
+          return channels2 ? [channels2.r / 255, channels2.g / 255, channels2.b / 255] : null;
         };
         resolveGlyphKeywordColors = (text, matchers) => {
           const graphemes2 = splitLyricGraphemes(text);
@@ -85596,9 +85690,9 @@ function __mpStylesBundle() {
             return token;
           });
           const parsed = /* @__PURE__ */ new Map();
-          resolveTokenColorMap(tokens, ranges).forEach((hex, key) => {
-            if (!parsed.has(hex)) parsed.set(hex, parseRgb(hex));
-            colors[Number(key)] = parsed.get(hex) ?? null;
+          resolveTokenColorMap(tokens, ranges).forEach((hex2, key) => {
+            if (!parsed.has(hex2)) parsed.set(hex2, parseRgb(hex2));
+            colors[Number(key)] = parsed.get(hex2) ?? null;
           });
           return colors;
         };
@@ -85851,7 +85945,7 @@ function __mpStylesBundle() {
                 })
               });
             });
-            const births = fragments.slice(first).map((fragment5) => fragment5.birth);
+            const births = fragments.slice(first).map((fragment6) => fragment6.birth);
             if (births.length === 0) return;
             echoLines.push({
               text: line2.fullText,
@@ -85875,12 +85969,12 @@ function __mpStylesBundle() {
             });
             echoLine.layout = layout;
             for (let index = echoLine.first; index < echoLine.last; index += 1) {
-              const fragment5 = fragments[index];
-              const slices = layout.glyphs.slice(fragment5.start, fragment5.end);
+              const fragment6 = fragments[index];
+              const slices = layout.glyphs.slice(fragment6.start, fragment6.end);
               const left = slices[0].charX;
               const right = slices[slices.length - 1].charX + slices[slices.length - 1].charWidth;
               const middle = (left + right) / 2;
-              fragment5.glyphs.forEach((glyph, offsetInWord) => {
+              fragment6.glyphs.forEach((glyph, offsetInWord) => {
                 const slice = slices[offsetInWord];
                 const sprite = new pixi.Sprite(slice.texture);
                 sprite.anchor.set(slice.anchorX, slice.anchorY);
@@ -85911,7 +86005,7 @@ function __mpStylesBundle() {
               }
             }
           };
-          const hasKeywords = fragments.some((fragment5) => fragment5.glyphs.some((glyph) => glyph.keyword));
+          const hasKeywords = fragments.some((fragment6) => fragment6.glyphs.some((glyph) => glyph.keyword));
           const keywordHex = /* @__PURE__ */ new Map();
           let keywordFor = -1;
           const keywordTint = (color, keyword) => {
@@ -85919,13 +86013,13 @@ function __mpStylesBundle() {
               keywordHex.clear();
               keywordFor = color;
             }
-            let hex = keywordHex.get(keyword);
-            if (hex === void 0) {
+            let hex2 = keywordHex.get(keyword);
+            if (hex2 === void 0) {
               const light = [(color >> 16 & 255) / 255, (color >> 8 & 255) / 255, (color & 255) / 255];
-              hex = hexOf(keywordEchoColor(light, keyword));
-              keywordHex.set(keyword, hex);
+              hex2 = hexOf(keywordEchoColor(light, keyword));
+              keywordHex.set(keyword, hex2);
             }
-            return hex;
+            return hex2;
           };
           const update = ({ time, beams, color, intensity }) => {
             prepare(time);
@@ -85935,25 +86029,25 @@ function __mpStylesBundle() {
             const bx3 = beam?.dx ?? 0;
             const by3 = beam?.dy ?? 1;
             const halfAt = (distance2) => (beam ? beam.halfWidth + distance2 * beam.tanSpread : 0.08) + 0.04;
-            fragments.forEach((fragment5, index) => {
+            fragments.forEach((fragment6, index) => {
               const holder = holders[index];
-              const age = time - fragment5.birth;
+              const age = time - fragment6.birth;
               const presence = smooth3(age / 0.9) * (1 - smooth3((age - (LIFE - 2.5)) / 2.5));
               const alpha = presence * intensity * options.opacity;
               holder.visible = age >= 0 && age <= LIFE && alpha > 3e-3;
               if (!holder.visible) return;
-              const distance2 = BIRTH_DISTANCE + SPEED * fragment5.speed * age;
-              const across = fragment5.across * halfAt(distance2);
+              const distance2 = BIRTH_DISTANCE + SPEED * fragment6.speed * age;
+              const across = fragment6.across * halfAt(distance2);
               const x = (ox3 + bx3 * distance2 - by3 * across) * height;
               const y = (oy3 + by3 * distance2 + bx3 * across) * height;
               holder.position.set(x, y);
-              holder.rotation = fragment5.rotation + fragment5.spin * age;
-              holder.scale.set(fragment5.scale * fragment5.stretch, fragment5.scale);
-              holder.skew.set(fragment5.shear * age, 0);
+              holder.rotation = fragment6.rotation + fragment6.spin * age;
+              holder.scale.set(fragment6.scale * fragment6.stretch, fragment6.scale);
+              holder.skew.set(fragment6.shear * age, 0);
               const split = 0.05 * age ** 1.3;
               const lit = compressLight(lightAt(beams, x / height, y / height));
               const glyphAlpha = alpha * (0.05 + 0.4 * lit);
-              for (const glyph of fragment5.glyphs) {
+              for (const glyph of fragment6.glyphs) {
                 if (!glyph.sprite) continue;
                 glyph.sprite.position.set(
                   glyph.offset + glyph.dx * fontPx * split * glyph.speed,
@@ -86041,12 +86135,12 @@ function __mpStylesBundle() {
           for (const range of ranges) {
             let { start, end } = range;
             const lead = [];
-            const tail = [];
+            const tail2 = [];
             while (start < end && isSpace(start)) lead.push({ start, end: ++start, kind: "space" });
-            while (end > start && isSpace(end - 1)) tail.unshift({ start: end - 1, end: end--, kind: "space" });
+            while (end > start && isSpace(end - 1)) tail2.unshift({ start: end - 1, end: end--, kind: "space" });
             spans.push(...lead);
             if (end > start) spans.push({ start, end, kind: range.word ? "word" : "punct" });
-            spans.push(...tail);
+            spans.push(...tail2);
           }
           return spans;
         };
@@ -86126,7 +86220,7 @@ function __mpStylesBundle() {
             if (rows.length > lines) {
               const kept = rows.slice(0, lines - 1);
               const rest = rows.slice(lines - 1);
-              const fragments = rest.flatMap((row2, index) => row2.fragments.map((fragment5, k) => index > 0 && k === 0 ? { ...fragment5, gapBefore: widestGap } : fragment5));
+              const fragments = rest.flatMap((row2, index) => row2.fragments.map((fragment6, k) => index > 0 && k === 0 ? { ...fragment6, gapBefore: widestGap } : fragment6));
               rows = [...kept, { fragments, width: fragments.reduce((sum, f) => sum + f.gapBefore + f.occupiedWidth, 0), end: rest[rest.length - 1].end }];
             }
           }
@@ -86135,17 +86229,17 @@ function __mpStylesBundle() {
           const lengths = rows.map((line2) => line2.width);
           rows.forEach((line2, r) => {
             let cursor = 0;
-            for (const fragment5 of line2.fragments) {
-              const unit2 = unitOfItem[fragment5.itemIndex];
+            for (const fragment6 of line2.fragments) {
+              const unit2 = unitOfItem[fragment6.itemIndex];
               const gapStart = cursor;
-              cursor += fragment5.gapBefore;
+              cursor += fragment6.gapBefore;
               if (!unit2) continue;
               for (let index = unit2.start - 1; index >= 0 && row[index] === -1 && glyphs[index].char.trim().length === 0; index -= 1) {
                 row[index] = r;
-                offset[index] = gapStart + fragment5.gapBefore / 2;
+                offset[index] = gapStart + fragment6.gapBefore / 2;
               }
               const extent = extentOf(unit2);
-              const ratio = extent > 0 ? fragment5.occupiedWidth / extent : 0;
+              const ratio = extent > 0 ? fragment6.occupiedWidth / extent : 0;
               let inner = cursor;
               for (let index = unit2.start; index < unit2.end; index += 1) {
                 const advance2 = advances[index] * ratio;
@@ -86153,7 +86247,7 @@ function __mpStylesBundle() {
                 offset[index] = inner + advance2 / 2;
                 inner += advance2;
               }
-              cursor += fragment5.occupiedWidth;
+              cursor += fragment6.occupiedWidth;
             }
           });
           for (let index = 0; index < glyphs.length; index += 1) {
@@ -86348,24 +86442,24 @@ function __mpStylesBundle() {
               spin: (rng() - 0.5) * 2.4,
               wobble: rng() * Math.PI * 2
             };
-            const halo = new pixi.Sprite(sprites.dot);
-            halo.anchor.set(0.5);
-            haloLayer.addChild(halo);
-            const star = new pixi.Sprite(sprites.star);
-            star.anchor.set(0.5);
-            starLayer.addChild(star);
+            const halo2 = new pixi.Sprite(sprites.dot);
+            halo2.anchor.set(0.5);
+            haloLayer.addChild(halo2);
+            const star2 = new pixi.Sprite(sprites.star);
+            star2.anchor.set(0.5);
+            starLayer.addChild(star2);
             if (slice.blank) {
               glyph.visible = false;
-              halo.visible = false;
-              star.visible = false;
+              halo2.visible = false;
+              star2.visible = false;
             }
             const angle = -Math.PI / 2 + (rng() - 0.5) * 2.2;
             const scatterAngle = rng() * Math.PI * 2;
             const scatterDistance = 0.6 + rng() * 1.4;
             return {
               glyph,
-              halo,
-              star,
+              halo: halo2,
+              star: star2,
               timing: timings[index] ?? { start: line2.startTime, end: line2.endTime },
               blank: slice.blank,
               index,
@@ -86508,19 +86602,19 @@ function __mpStylesBundle() {
     var freePlacements, STACK_GAP, fixedSlot, CROSSED_CLEARANCE, stackX, awayOf, sameSlot;
     var init_windowSlots = __esm({
       "folia/src/components/visualizer/lumiere/text/windowSlots.ts"() {
-        freePlacements = (random, region2, nextAlpha) => {
+        freePlacements = (random2, region2, nextAlpha) => {
           const placement = (upper, alpha) => {
-            const angle = upper ? Math.PI * (1.12 + random() * 0.76) : Math.PI * (0.12 + random() * 0.76);
-            const rx3 = region2.w * (0.24 + random() * 0.22);
-            const ry3 = region2.h * (0.3 + random() * 0.18);
-            const vertical = random() < 0.5;
+            const angle = upper ? Math.PI * (1.12 + random2() * 0.76) : Math.PI * (0.12 + random2() * 0.76);
+            const rx3 = region2.w * (0.24 + random2() * 0.22);
+            const ry3 = region2.h * (0.3 + random2() * 0.18);
+            const vertical = random2() < 0.5;
             return {
               dx: Math.cos(angle) * rx3,
               dy: Math.sin(angle) * ry3,
-              scale: 0.5 + random() * 0.2,
+              scale: 0.5 + random2() * 0.2,
               alpha,
               orient: vertical ? 1 : 0,
-              rotation: (random() - 0.5) * (vertical ? 0.3 : 0.7),
+              rotation: (random2() - 0.5) * (vertical ? 0.3 : 0.7),
               wrap: 0
             };
           };
@@ -86577,7 +86671,7 @@ function __mpStylesBundle() {
           lineCount,
           measurer,
           limits,
-          keywords: KEYWORDS,
+          keywords: KEYWORDS2,
           nextAlpha,
           glyphLayer,
           halos,
@@ -86600,7 +86694,7 @@ function __mpStylesBundle() {
             sprites,
             measurer,
             limits,
-            keywords: KEYWORDS,
+            keywords: KEYWORDS2,
             driftSpeed: DRIFT_SPEED,
             placementsOf: (lineIndex) => freePlacements(createRng(`${options.seed}:placements:${lineIndex}`), region2, nextAlpha)
           };
@@ -86807,17 +86901,17 @@ function __mpStylesBundle() {
               })() : fontH / 2;
               const gap = fontH * CROSSED_CLEARANCE;
               const centerY = region2.cy + shift.y;
-              const room = sign2 < 0 ? centerY - currentHalf - gap - band2.top : band2.bottom - (centerY + currentHalf + gap);
+              const room2 = sign2 < 0 ? centerY - currentHalf - gap - band2.top : band2.bottom - (centerY + currentHalf + gap);
               const flow = view.flow[baseOrient];
               const budget = baseOrient === 1 ? columnCap : maxWidthOf(kind);
               const tilt = Math.abs(base.rotation) + 0.03;
               const heightOf = (w4, s40) => (flow[w4].inkHeight * Math.cos(tilt) + flow[w4].inkWidth * Math.sin(tilt)) / height * s40 * fitScale(flow[w4].along, budget, s40);
               let scale = base.scale;
               let w = settle2(index, kind, baseOrient, scale).wrap ? 1 : 0;
-              if (baseOrient === 1 && room > 0) {
-                if (w === 0 && flow[1].lines > 1 && heightOf(0, scale) > room) w = 1;
+              if (baseOrient === 1 && room2 > 0) {
+                if (w === 0 && flow[1].lines > 1 && heightOf(0, scale) > room2) w = 1;
                 const tall = heightOf(w, scale);
-                if (tall > room) scale = Math.max(base.scale * 0.5, scale * (room / tall));
+                if (tall > room2) scale = Math.max(base.scale * 0.5, scale * (room2 / tall));
               }
               wrap3 = w;
               const clearance = currentHalf + gap + heightOf(w, scale) / 2;
@@ -86920,9 +87014,9 @@ function __mpStylesBundle() {
             const { x: vx3, y: vy3 } = view.velocity;
             const orbitX = Math.sin(time * 0.52 + m) * ORBIT;
             const orbitY = Math.cos(time * 0.41 + m * 1.3) * ORBIT * 0.7;
-            const held = clamp018(hero);
-            const driftX = lerp(awayDrift((vx3 * age + orbitX) * driftScale, awayX), (heldDrift(vx3, vy3, age, 0) + orbitX) * driftScale, held);
-            const driftY = lerp(awayDrift((vy3 * age + orbitY) * driftScale, awayY), (heldDrift(vx3, vy3, age, 1) + orbitY) * driftScale, held);
+            const held2 = clamp018(hero);
+            const driftX = lerp(awayDrift((vx3 * age + orbitX) * driftScale, awayX), (heldDrift(vx3, vy3, age, 0) + orbitX) * driftScale, held2);
+            const driftY = lerp(awayDrift((vy3 * age + orbitY) * driftScale, awayY), (heldDrift(vx3, vy3, age, 1) + orbitY) * driftScale, held2);
             const settledOrient = latest ? latest.after.orient : initial.orient;
             const settledWrap = latest ? latest.after.wrap : initial.wrap;
             return {
@@ -87078,14 +87172,14 @@ function __mpStylesBundle() {
           const columnCap = (band2.bottom - band2.top) * height;
           const maxWidthOf = (kind) => (band2.right - band2.left) * height * (kind === "crossed" ? 0.9 : 1);
           const measurer = createTextMeasurer(options.font, options.weight, options.letterSpacing ?? 0);
-          const KEYWORDS = options.keywords && options.keywords.length > 0 ? options.keywords : void 0;
+          const KEYWORDS2 = options.keywords && options.keywords.length > 0 ? options.keywords : void 0;
           const lines = createWindowLineStore({
             pixi,
             options,
             lineCount,
             measurer,
             limits: { horizontal: maxWidthOf("horizontal"), vertical: columnCap },
-            keywords: KEYWORDS,
+            keywords: KEYWORDS2,
             nextAlpha,
             glyphLayer,
             halos,
@@ -87131,8 +87225,8 @@ function __mpStylesBundle() {
                 previous = { x, y };
               });
               const strength = Math.min(1, length / (heroPx * 3));
-              const head = previous;
-              const shield = head ? protection.shield(index, head.x, head.y, fontPx / 2, flying) : 1;
+              const head2 = previous;
+              const shield = head2 ? protection.shield(index, head2.x, head2.y, fontPx / 2, flying) : 1;
               if (strength > 0.05) trackLayer.stroke({ width, color, alpha: alpha * 0.55 * strength * shield, cap: "round", join: "round" });
               else trackLayer.beginPath();
             });
@@ -87144,7 +87238,7 @@ function __mpStylesBundle() {
               trackLayer.clear();
               tracksDrawn = false;
             }
-            if (KEYWORDS) lines.refreshKeywordTints(litColor);
+            if (KEYWORDS2) lines.refreshKeywordTints(litColor);
             const litHex = hexOf(litColor);
             const starHex = hexOf(mixRgb(litColor, WHITE2, 0.5));
             const { low, high, current: cursor } = activeRange(time);
@@ -87211,10 +87305,10 @@ function __mpStylesBundle() {
                 const starAlpha = lineAlpha * flash * 0.55 * shield;
                 glyph.star.visible = true;
                 if (starAlpha > 3e-3) {
-                  const star = glyph.starShape;
-                  glyph.star.position.set(gx3 + fontPx * star.dx, gy3 + fontPx * star.dy);
-                  glyph.star.rotation = star.rotation * (1 + (1 - flash) * 0.6);
-                  const size = fontPx * star.size * (0.8 + 0.5 * flash);
+                  const star2 = glyph.starShape;
+                  glyph.star.position.set(gx3 + fontPx * star2.dx, gy3 + fontPx * star2.dy);
+                  glyph.star.rotation = star2.rotation * (1 + (1 - flash) * 0.6);
+                  const size = fontPx * star2.size * (0.8 + 0.5 * flash);
                   glyph.star.width = size;
                   glyph.star.height = size;
                   glyph.star.alpha = starAlpha;
@@ -87269,7 +87363,7 @@ function __mpStylesBundle() {
             glyphKeyword: (lineIndex, glyphIndex) => {
               const meta = metas[lineIndex];
               if (!meta || (meta.graphemes[glyphIndex] ?? "").trim().length === 0) return null;
-              return keywordColorsOf(meta, KEYWORDS)?.[glyphIndex] ?? null;
+              return keywordColorsOf(meta, KEYWORDS2)?.[glyphIndex] ?? null;
             },
             destroy: () => {
               lines.releaseAll();
@@ -87295,8 +87389,8 @@ function __mpStylesBundle() {
         };
         resolveLumiereCameraProgress = (time, span3, sections) => {
           const eased = (start, end) => {
-            const linear2 = Math.min(1, Math.max(0, (time - start) / Math.max(end - start, 1e-3)));
-            return (1 - Math.cos(linear2 * Math.PI)) / 2;
+            const linear3 = Math.min(1, Math.max(0, (time - start) / Math.max(end - start, 1e-3)));
+            return (1 - Math.cos(linear3 * Math.PI)) / 2;
           };
           if (!sections || sections.length === 0) return eased(span3.startTime, span3.endTime);
           let index = 0;
@@ -87424,13 +87518,13 @@ function __mpStylesBundle() {
         createLumiereScene = (pixi, options) => {
           const { width, height, tuning, sprites } = options;
           const aspect = width / height;
-          const palette = resolveLumierePalette(options.theme, tuning.themeColorMix);
+          const palette2 = resolveLumierePalette(options.theme, tuning.themeColorMix);
           const shots = options.shots.length > 0 ? options.shots : [];
           const lead = resolveLumiereLeadShot(shots).profile;
           const rigs = shots.map((shot, index) => shot.profile.light({ aspect, random: createRng(`${options.seed}:${index}:${shot.profile.kind}:light`) }));
           const view = new pixi.Container();
-          const stage2 = new pixi.Container();
-          view.addChild(stage2);
+          const stage3 = new pixi.Container();
+          view.addChild(stage3);
           const graphics = new pixi.Container();
           const overscan = Math.ceil(Math.max(width, height) * 0.02);
           const field = createLightField(pixi, width, height, overscan);
@@ -87473,9 +87567,9 @@ function __mpStylesBundle() {
             star: sprites.star,
             streak: sprites.streak
           }) : null;
-          const opening = canOpen && starfallSpec !== null;
-          const ignition = opening ? starfallIgnition(starfallSpec) : 0;
-          const starOffset = starfallSpec && !opening ? starfallSpec.opening + 20 : 0;
+          const opening2 = canOpen && starfallSpec !== null;
+          const ignition = opening2 ? starfallIgnition(starfallSpec) : 0;
+          const starOffset = starfallSpec && !opening2 ? starfallSpec.opening + 20 : 0;
           const echoSpec = lead.echo ?? { size: 0.34 };
           const keywords = prepareLumiereKeywords(options.theme.wordColors, tuning.keywordColors);
           const echo = tuning.echo > 0 && !tuning.textOnly ? createLyricEcho(pixi, {
@@ -87529,14 +87623,14 @@ function __mpStylesBundle() {
             const spec = shot.profile.burst ?? null;
             if (!spec) return [];
             const covered = new Set(shot.lines);
-            const color = mixRgb(palette.light, spec.tint, 0.85);
+            const color = mixRgb(palette2.light, spec.tint, 0.85);
             return planBursts(
               spec,
               options.lines.map((_, lineIndex) => ({ glyphs: covered.has(lineIndex) ? window2.glyphTimes(lineIndex) : [] })),
               `${options.seed}:${shotIndex}`
             ).map((trigger) => {
               const keyword = window2.glyphKeyword(trigger.lineIndex, trigger.glyphIndex);
-              return { ...trigger, size: trigger.size * spec.size, color: keyword ? keywordBurstColor(color, palette.light, keyword) : color };
+              return { ...trigger, size: trigger.size * spec.size, color: keyword ? keywordBurstColor(color, palette2.light, keyword) : color };
             });
           }).sort((a, b) => a.time - b.time);
           const burst2 = burstTriggers.length > 0 ? createCrossBurst(pixi, { sprites }) : null;
@@ -87555,7 +87649,7 @@ function __mpStylesBundle() {
             });
             front.addChild(frontMotes.view);
           }
-          stage2.addChild(graphics, mid, text, front);
+          stage3.addChild(graphics, mid, text, front);
           graphics.renderable = !tuning.textOnly;
           const bloomOf2 = (preset, multiplier, padding) => createBloomFilter(pixi, {
             ...preset,
@@ -87570,7 +87664,7 @@ function __mpStylesBundle() {
           text.filterArea = new pixi.Rectangle(-width, -height, width * 3, height * 3);
           graphics.filters = tuning.bloom > 0 ? [graphicsBloom] : [];
           text.filters = tuning.textBloom > 0 ? [textBloom] : [];
-          const lightHex = hexOf(palette.light);
+          const lightHex = hexOf(palette2.light);
           const rest = { x: width / 2, y: height / 2, pivotX: width / 2, pivotY: height / 2, scale: 1, rotation: 0 };
           const camera = createLumiereCamera({
             width,
@@ -87588,16 +87682,16 @@ function __mpStylesBundle() {
           };
           const update = (time) => {
             const local = time - options.startTime;
-            const enter = opening ? smooth6((local - ignition + 0.4) / 1.6) : 1;
-            const ignite = opening && local >= ignition ? 1.8 * Math.exp(-(local - ignition) / 0.35) : 0;
+            const enter = opening2 ? smooth6((local - ignition + 0.4) / 1.6) : 1;
+            const ignite = opening2 && local >= ignition ? 1.8 * Math.exp(-(local - ignition) / 0.35) : 0;
             const fadeOut = options.fadeOut;
             const exit = fadeOut ? 1 - smooth6((time - fadeOut.start) / Math.max(fadeOut.end - fadeOut.start, 0.05)) : 1;
             const intensity = enter * exit;
             const transform = camera(time);
-            stage2.pivot.set(transform.pivotX, transform.pivotY);
-            stage2.position.set(transform.x, transform.y);
-            stage2.scale.set(transform.scale);
-            stage2.rotation = transform.rotation;
+            stage3.pivot.set(transform.pivotX, transform.pivotY);
+            stage3.position.set(transform.x, transform.y);
+            stage3.scale.set(transform.scale);
+            stage3.rotation = transform.rotation;
             const events = [];
             let boost = 0;
             for (const trigger of burstTriggers) {
@@ -87626,7 +87720,7 @@ function __mpStylesBundle() {
             const drive = (shotIndex, weight) => ({
               intensity: intensity * tuning.lightIntensity * (1 + boost) * weight,
               bass: Math.min(1, audio.bass) * response,
-              color: palette.light,
+              color: palette2.light,
               local: time - shots[shotIndex].startTime
             });
             let beams = resolveBeams(rigs[index], time, aspect, drive(index, handoff));
@@ -87643,7 +87737,7 @@ function __mpStylesBundle() {
                 time,
                 // 整体响度让烟雾浓一点（最多 +20%）。
                 fogScale: tuning.fogDensity * (1 + boost * 0.5) * (1 + 0.2 * Math.min(1, audio.power) * response),
-                color: palette.light,
+                color: palette2.light,
                 glareScale: intensity * tuning.lightIntensity * (1 + boost * 1.5 + ignite),
                 dark: LUMIERE_SHADER_NO_DARK,
                 octaves: tuning.fogOctaves,
@@ -87678,8 +87772,8 @@ function __mpStylesBundle() {
             window2.update({
               time,
               beams,
-              litColor: palette.lit,
-              unlitColor: palette.unlit,
+              litColor: palette2.lit,
+              unlitColor: palette2.unlit,
               unlitAlpha: tuning.unlitOpacity,
               intensity: smooth6(local / 0.6) * exit,
               hideTrails: tuning.hideTrails
@@ -87902,12 +87996,12 @@ function __mpStylesBundle() {
         createLumiereCredits = (pixi, options) => {
           const { width, height, tuning, sprites, theme } = options;
           const aspect = width / height;
-          const palette = resolveLumierePalette(theme, tuning.themeColorMix);
-          const lightHex = hexOf(palette.light);
+          const palette2 = resolveLumierePalette(theme, tuning.themeColorMix);
+          const lightHex = hexOf(palette2.light);
           const title = clean(options.metadata.title);
           const artist = clean(options.metadata.artist);
           const album = clean(options.metadata.album);
-          const random = createRng("lumiere:credits");
+          const random2 = createRng("lumiere:credits");
           const rig2 = {
             beams: [
               shaft({ spread: 0.1, width: 0.06, length: 0.9, intensity: 0.85 }),
@@ -87924,7 +88018,7 @@ function __mpStylesBundle() {
             spec: mergeSpecs(
               protractorHalo({ cx: aspect * 0.5, cy: 0.03, radius: 0.3, alpha: 0.55 }),
               viewfinderFrame({ aspect, left: 0.16, top: 0.27, right: 0.84, bottom: 0.7, delay: 0.1, alpha: 0.32 }),
-              scatteredSparks({ aspect, count: 14, random, delay: 0.3 })
+              scatteredSparks({ aspect, count: 14, random: random2, delay: 0.3 })
             ),
             starTexture: sprites.star
           });
@@ -87970,8 +88064,8 @@ function __mpStylesBundle() {
           });
           const detailSize = Math.max(13, height * 0.028);
           const details = [
-            artist ? { text: artist.toLocaleUpperCase(), y: 0.35, size: detailSize, spacing: 0.32, color: palette.lit, delay: 0.9 } : null,
-            album ? { text: album, y: 0.65, size: detailSize * 0.85, spacing: 0.16, color: palette.unlit, delay: 1.2 } : null
+            artist ? { text: artist.toLocaleUpperCase(), y: 0.35, size: detailSize, spacing: 0.32, color: palette2.lit, delay: 0.9 } : null,
+            album ? { text: album, y: 0.65, size: detailSize * 0.85, spacing: 0.16, color: palette2.unlit, delay: 1.2 } : null
           ].filter((item) => item !== null).map((item) => {
             const label = new pixi.Text({ text: item.text, style: detailStyle(item.size, item.color, item.spacing), resolution: options.resolution });
             label.anchor.set(0.5);
@@ -87993,14 +88087,14 @@ function __mpStylesBundle() {
             const time = Math.max(0, elapsed);
             const rise = smooth7((time - 0.6) / 1.6);
             const ignite = time >= 0.9 ? 1.2 * Math.exp(-(time - 0.9) / 0.4) : 0;
-            const beams = resolveBeams(rig2, time, aspect, { intensity: rise * tuning.lightIntensity, bass: 0, color: palette.light, local: time });
+            const beams = resolveBeams(rig2, time, aspect, { intensity: rise * tuning.lightIntensity, bass: 0, color: palette2.light, local: time });
             if (!tuning.textOnly) {
               field.update({
                 beams,
                 rig: rig2,
                 time,
                 fogScale: tuning.fogDensity,
-                color: palette.light,
+                color: palette2.light,
                 glareScale: rise * tuning.lightIntensity * (1 + ignite),
                 dark: LUMIERE_SHADER_NO_DARK,
                 octaves: tuning.fogOctaves
@@ -88013,8 +88107,8 @@ function __mpStylesBundle() {
             window2?.update({
               time,
               beams,
-              litColor: palette.lit,
-              unlitColor: palette.unlit,
+              litColor: palette2.lit,
+              unlitColor: palette2.unlit,
               unlitAlpha: tuning.unlitOpacity,
               hideTrails: tuning.hideTrails,
               intensity: smooth7((time - 0.4) / 0.8)
@@ -88328,12 +88422,12 @@ function __mpStylesBundle() {
         drawStar = (size) => {
           const { canvas: canvas3, context } = canvasOf(size, size);
           const r = size / 2;
-          const halo = context.createRadialGradient(r, r, 0, r, r, r * 0.5);
-          halo.addColorStop(0, "rgba(255,255,255,1)");
-          halo.addColorStop(0.12, "rgba(255,255,255,0.8)");
-          halo.addColorStop(0.4, "rgba(255,255,255,0.14)");
-          halo.addColorStop(1, "rgba(255,255,255,0)");
-          context.fillStyle = halo;
+          const halo2 = context.createRadialGradient(r, r, 0, r, r, r * 0.5);
+          halo2.addColorStop(0, "rgba(255,255,255,1)");
+          halo2.addColorStop(0.12, "rgba(255,255,255,0.8)");
+          halo2.addColorStop(0.4, "rgba(255,255,255,0.14)");
+          halo2.addColorStop(1, "rgba(255,255,255,0)");
+          context.fillStyle = halo2;
           context.fillRect(0, 0, size, size);
           context.globalCompositeOperation = "lighter";
           const ray2 = (angle, length, thickness, alpha) => {
@@ -89239,8 +89333,8 @@ function __mpStylesBundle() {
               if (kind === "chorus" && shotKind === "quiet-tableau") shotKind = "type-impact";
             }
             lastKind = shotKind;
-            const random = hashVisualizerSeed(`${seed}:${paragraphIndex}:${shotIndex}:camera`);
-            const zoomRandom = (random >>> 16 & 255) / 255;
+            const random2 = hashVisualizerSeed(`${seed}:${paragraphIndex}:${shotIndex}:camera`);
+            const zoomRandom = (random2 >>> 16 & 255) / 255;
             const zoomBase = shotKind === "poster-blocks" ? 1.02 : shotKind === "quiet-tableau" ? 1.12 : 1.22;
             const zoomSpan = shotKind === "poster-blocks" ? 0.16 : shotKind === "quiet-tableau" ? 0.2 : 0.26;
             return {
@@ -89251,10 +89345,10 @@ function __mpStylesBundle() {
               lineIndices: group2.map((item) => item.sourceIndex),
               cues: buildCues(group2),
               camera: {
-                x: ((random & 255) / 255 - 0.5) * 0.18,
-                y: ((random >>> 8 & 255) / 255 - 0.5) * 0.14,
+                x: ((random2 & 255) / 255 - 0.5) * 0.18,
+                y: ((random2 >>> 8 & 255) / 255 - 0.5) * 0.14,
                 zoom: zoomBase + zoomRandom * zoomSpan,
-                rotation: ((random >>> 24 & 255) / 255 - 0.5) * 0.08
+                rotation: ((random2 >>> 24 & 255) / 255 - 0.5) * 0.08
               }
             };
           });
@@ -89335,8 +89429,8 @@ function __mpStylesBundle() {
           Math.trunc(seed) / SONNET_GEO_VARIANT_COUNT
         );
         resolveSonnetGeoSubVariant = (seed, count) => {
-          const cycle = resolveSonnetGeoCycle(seed);
-          return (cycle % count + count) % count;
+          const cycle2 = resolveSonnetGeoCycle(seed);
+          return (cycle2 % count + count) % count;
         };
         resolveSonnetMoleculeVariant = (seed) => resolveSonnetGeoSubVariant(seed, 3);
         resolveSonnetHudRotationQuarterTurns = (seed) => resolveSonnetGeoSubVariant(seed, 4);
@@ -89909,15 +90003,15 @@ function __mpStylesBundle() {
           target.rect(width * 0.36, -height * 0.28 - 3, width * 0.04, 6).fill({ color: secondary, alpha: 0.5 });
         };
         drawSemiWreath = ({ target, radius, seed, primary, secondary }) => {
-          const opening = seed % 4 * (Math.PI / 2) + Math.PI / 8;
+          const opening2 = seed % 4 * (Math.PI / 2) + Math.PI / 8;
           const span3 = TAU3 * 0.75;
           const outer = radius * 0.58;
           const inner = radius * 0.5;
-          target.arc(0, 0, outer, opening, opening + span3).stroke({ color: primary, width: 2.5, alpha: 0.55 });
-          target.arc(0, 0, inner, opening, opening + span3).stroke({ color: secondary, width: 1, alpha: 0.3 });
+          target.arc(0, 0, outer, opening2, opening2 + span3).stroke({ color: primary, width: 2.5, alpha: 0.55 });
+          target.arc(0, 0, inner, opening2, opening2 + span3).stroke({ color: secondary, width: 1, alpha: 0.3 });
           const ticks = 18;
           for (let index = 0; index < ticks; index += 1) {
-            const angle = opening + index / ticks * span3;
+            const angle = opening2 + index / ticks * span3;
             target.moveTo(Math.cos(angle) * outer, Math.sin(angle) * outer).lineTo(Math.cos(angle) * (outer + radius * 0.05), Math.sin(angle) * (outer + radius * 0.05)).stroke({ color: primary, width: 1, alpha: 0.4 });
             if (index % 6 === 0) {
               target.circle(Math.cos(angle) * inner, Math.sin(angle) * inner, radius * 0.016).fill({ color: secondary, alpha: 0.6 });
@@ -90138,16 +90232,16 @@ function __mpStylesBundle() {
           const direction = seed % 2 === 0 ? 1 : -1;
           const hx3 = radius * 0.34 * direction;
           const hy3 = -radius * 0.18;
-          for (let tail = 0; tail < 3; tail += 1) {
-            const spread = (tail - 1) * radius * 0.12;
+          for (let tail2 = 0; tail2 < 3; tail2 += 1) {
+            const spread = (tail2 - 1) * radius * 0.12;
             target.moveTo(hx3 - direction * radius * 0.04, hy3 + spread * 0.3).bezierCurveTo(
               hx3 - direction * radius * 0.35,
               hy3 + spread,
               hx3 - direction * radius * 0.6,
               hy3 + radius * 0.16 + spread,
-              hx3 - direction * radius * (0.85 + tail * 0.06),
+              hx3 - direction * radius * (0.85 + tail2 * 0.06),
               hy3 + radius * 0.3 + spread * 1.2
-            ).stroke({ color: tail === 1 ? secondary : primary, width: 3 - tail, alpha: 0.55 - tail * 0.12 });
+            ).stroke({ color: tail2 === 1 ? secondary : primary, width: 3 - tail2, alpha: 0.55 - tail2 * 0.12 });
           }
           target.circle(hx3, hy3, radius * 0.09).fill({ color: primary, alpha: 0.75 });
           target.circle(hx3, hy3, radius * 0.14).stroke({ color: primary, width: 1, alpha: 0.35 });
@@ -92026,7 +92120,7 @@ function __mpStylesBundle() {
           const { Container, Graphics, Sprite } = pixi;
           const layer = new Container();
           const variant = resolveSonnetBackgroundDecorVariant(seed);
-          const palette = SHAPE_PALETTES[variant];
+          const palette2 = SHAPE_PALETTES[variant];
           const particleCount = kind === "type-impact" ? 24 : 12;
           const iconParticleIndices = buildSonnetIconParticleIndices(
             iconTextures.length,
@@ -92064,7 +92158,7 @@ function __mpStylesBundle() {
               }
             } else {
               const g = new Graphics();
-              const shape2 = palette[(seed + i) % palette.length];
+              const shape2 = palette2[(seed + i) % palette2.length];
               const color = i % 2 === 0 ? primary : secondary;
               drawShape(g, shape2, pSize, color, 0.55 + hash01(seed, i, 59) * 0.3);
               node2 = g;
@@ -92932,9 +93026,9 @@ function __mpStylesBundle() {
           // 使用更高张力的 ExpoOut 产生“打击感”的单字入场
           easeSonnetExpoOut(clamp019((time - startTime) / Math.max(endTime - startTime, 0.08)))
         );
-        resolveSonnetSegmentDepth = (role, random = Math.random) => {
+        resolveSonnetSegmentDepth = (role, random2 = Math.random) => {
           if (role !== "decoration") return 0;
-          return random() > 0.5 ? 0.5 + random() * 0.8 : -0.5 - random() * 0.8;
+          return random2() > 0.5 ? 0.5 + random2() * 0.8 : -0.5 - random2() * 0.8;
         };
         resolveSonnetSegmentNormalOffset = (role, layoutDirection, rotation, fontSize, randomValue) => {
           if (role !== "support") return { x: 0, y: 0 };
@@ -92992,18 +93086,18 @@ function __mpStylesBundle() {
           return weights.map((weight) => weight / totalWeight);
         };
         resolveShotPathProgress = (kind, progress) => {
-          const linear2 = clamp019(progress);
+          const linear3 = clamp019(progress);
           if (kind === "tracking-ribbon" || kind === "fragment-collage" || kind === "quiet-tableau" || kind === "poster-blocks") {
-            return linear2 * 0.55 + easeSonnetInOut(linear2) * 0.45;
+            return linear3 * 0.55 + easeSonnetInOut(linear3) * 0.45;
           }
-          if (linear2 < 0.18) return easeSonnetExpoOut(linear2 / 0.18) * 0.22;
-          if (linear2 < 0.78) return 0.22 + (linear2 - 0.18) / 0.6 * 0.56;
-          const settle2 = (linear2 - 0.78) / 0.22;
+          if (linear3 < 0.18) return easeSonnetExpoOut(linear3 / 0.18) * 0.22;
+          if (linear3 < 0.78) return 0.22 + (linear3 - 0.18) / 0.6 * 0.56;
+          const settle2 = (linear3 - 0.78) / 0.22;
           return 0.78 + (1 - (1 - settle2) * (1 - settle2)) * 0.22;
         };
         resolveShotMotionFrame = (kind, progress) => {
-          const linear2 = clamp019(progress);
-          const eased = resolveShotPathProgress(kind, linear2);
+          const linear3 = clamp019(progress);
+          const eased = resolveShotPathProgress(kind, linear3);
           const frames = {
             "editorial-column": {
               x: -0.055 + eased * 0.095,
@@ -93014,7 +93108,7 @@ function __mpStylesBundle() {
             "type-impact": {
               x: -0.035 + eased * 0.07,
               y: 0.018 - eased * 0.028,
-              scale: 1 + (1 - easeSonnetExpoOut(Math.min(linear2 / 0.18, 1))) * 0.22 + eased * 0.08,
+              scale: 1 + (1 - easeSonnetExpoOut(Math.min(linear3 / 0.18, 1))) * 0.22 + eased * 0.08,
               rotation: -0.01 + eased * 0.016
             },
             "fragment-collage": {
@@ -93260,8 +93354,8 @@ function __mpStylesBundle() {
       finalColor = mix(color, vec4(0.0, 0.0, 0.0, 1.0), vignette);
   }
   `;
-        createPass = (pixi, name, fragment5, amount) => new pixi.Filter({
-          glProgram: pixi.GlProgram.from({ vertex: PIXI_FILTER_VERTEX, fragment: fragment5, name }),
+        createPass = (pixi, name, fragment6, amount) => new pixi.Filter({
+          glProgram: pixi.GlProgram.from({ vertex: PIXI_FILTER_VERTEX, fragment: fragment6, name }),
           resources: {
             printUniforms: new pixi.UniformGroup({
               uAmount: { value: amount, type: "f32" }
@@ -93354,13 +93448,13 @@ function __mpStylesBundle() {
             }));
           }
           if (amounts.noise > 0) {
-            const noise = new pixi.NoiseFilter({
+            const noise2 = new pixi.NoiseFilter({
               noise: amounts.noise,
               seed: seed % 1e4 / 1e4,
               antialias: "on"
               // Filter textures skip the canvas MSAA; thin strokes need it back
             });
-            filters.push(noise);
+            filters.push(noise2);
           }
           if (amounts.contrast > 0) {
             const colorMatrix = new pixi.ColorMatrixFilter();
@@ -93467,8 +93561,8 @@ function __mpStylesBundle() {
           if (group2.length > 0) items.push({ kind: "group", group: group2 });
           return items;
         };
-        flowToScreen = (space, rect, canvas3) => {
-          if (space.orientation === "horizontal") {
+        flowToScreen = (space2, rect, canvas3) => {
+          if (space2.orientation === "horizontal") {
             return {
               x: canvas3.x + rect.u,
               y: canvas3.y + rect.v,
@@ -93483,20 +93577,20 @@ function __mpStylesBundle() {
             height: rect.uSize
           };
         };
-        attemptFlowLayout = (boxes, space, globalScale, chipGap, lineGap, seed) => {
+        attemptFlowLayout = (boxes, space2, globalScale, chipGap, lineGap, seed) => {
           const items = partitionFlowItems(boxes);
           const placements = [];
           const floats = [];
           let vCursor = 0;
           let ownBandOnEndSide = (seed >> 1 & 1) === 1;
           const measure = (box) => {
-            const useVertical = space.orientation === "vertical" && typeof box.verticalMeasuredWidth === "number" && typeof box.verticalMeasuredHeight === "number" && typeof box.verticalFontScale === "number";
+            const useVertical = space2.orientation === "vertical" && typeof box.verticalMeasuredWidth === "number" && typeof box.verticalMeasuredHeight === "number" && typeof box.verticalFontScale === "number";
             const baseScale = useVertical ? box.verticalFontScale : box.fontScale;
             const width = (useVertical ? box.verticalMeasuredWidth : box.measuredWidth) * globalScale;
             const height = (useVertical ? box.verticalMeasuredHeight : box.measuredHeight) * globalScale;
             return { useVertical, baseScale, width, height };
           };
-          const toFlowSize = (width, height) => space.orientation === "horizontal" ? { uSize: width, vSize: height } : { uSize: height, vSize: width };
+          const toFlowSize = (width, height) => space2.orientation === "horizontal" ? { uSize: width, vSize: height } : { uSize: height, vSize: width };
           const pruneFloats = () => {
             for (let index = floats.length - 1; index >= 0; index--) {
               if (floats[index].vBottom <= vCursor) floats.splice(index, 1);
@@ -93506,7 +93600,7 @@ function __mpStylesBundle() {
             pruneFloats();
             if (item.kind === "group") {
               const reservedU = floats.reduce((sum, entry) => sum + entry.extent, 0);
-              const capacity = Math.max(chipGap * 2, space.u - reservedU);
+              const capacity = Math.max(chipGap * 2, space2.u - reservedU);
               const uStart = reservedU;
               const chips = item.group.map((box) => {
                 const dims2 = measure(box);
@@ -93565,13 +93659,13 @@ function __mpStylesBundle() {
             const followedByGroup = items[itemIndex + 1]?.kind === "group";
             const zoneShrink = Math.min(
               1,
-              space.u * (followedByGroup ? 0.62 : 0.9) / flow.uSize,
-              space.v * 0.66 / flow.vSize
+              space2.u * (followedByGroup ? 0.62 : 0.9) / flow.uSize,
+              space2.v * 0.66 / flow.vSize
             );
             const uSize = flow.uSize * zoneShrink;
             const vSize = flow.vSize * zoneShrink;
             const onlyZone = items.length === 1;
-            const u = onlyZone ? (space.u - uSize) / 2 : followedByGroup ? 0 : ownBandOnEndSide ? space.u - uSize : 0;
+            const u = onlyZone ? (space2.u - uSize) / 2 : followedByGroup ? 0 : ownBandOnEndSide ? space2.u - uSize : 0;
             placements.push({
               box: zone,
               rect: { u, v: vCursor, uSize, vSize },
@@ -93600,14 +93694,14 @@ function __mpStylesBundle() {
             height: height * 0.8
           };
           const orientation = seed % 2 === 0 ? "horizontal" : "vertical";
-          const space = orientation === "horizontal" ? { orientation, u: canvas3.width, v: canvas3.height } : { orientation, u: canvas3.height, v: canvas3.width };
-          let attempt = attemptFlowLayout(boxes, space, 1, chipGap, lineGap, seed);
+          const space2 = orientation === "horizontal" ? { orientation, u: canvas3.width, v: canvas3.height } : { orientation, u: canvas3.height, v: canvas3.width };
+          let attempt = attemptFlowLayout(boxes, space2, 1, chipGap, lineGap, seed);
           for (const globalScale of [0.92, 0.84, 0.76, 0.68, 0.6, 0.52]) {
-            if (attempt.vTotal <= space.v + 0.5) break;
-            attempt = attemptFlowLayout(boxes, space, globalScale, chipGap, lineGap, seed);
+            if (attempt.vTotal <= space2.v + 0.5) break;
+            attempt = attemptFlowLayout(boxes, space2, globalScale, chipGap, lineGap, seed);
           }
-          if (attempt.vTotal > space.v) {
-            const fitScale2 = space.v / attempt.vTotal;
+          if (attempt.vTotal > space2.v) {
+            const fitScale2 = space2.v / attempt.vTotal;
             attempt.placements.forEach((placement) => {
               placement.rect.u *= fitScale2;
               placement.rect.v *= fitScale2;
@@ -93615,13 +93709,13 @@ function __mpStylesBundle() {
               placement.rect.vSize *= fitScale2;
               placement.scale *= fitScale2;
             });
-            attempt.vTotal = space.v;
+            attempt.vTotal = space2.v;
           }
-          const vShift = Math.max(0, (space.v - attempt.vTotal) / 2);
+          const vShift = Math.max(0, (space2.v - attempt.vTotal) / 2);
           attempt.placements.forEach((placement) => {
             const { box } = placement;
             const rect = { ...placement.rect, v: placement.rect.v + vShift };
-            const screen2 = flowToScreen(space, rect, canvas3);
+            const screen2 = flowToScreen(space2, rect, canvas3);
             box.fontScale = placement.scale;
             box.measuredWidth = screen2.width;
             box.measuredHeight = screen2.height;
@@ -93856,9 +93950,9 @@ function __mpStylesBundle() {
               const leftAnchor = heroBox.x - heroBox.measuredWidth * 0.25 - flowGap;
               const rightAnchor = heroBox.x + heroBox.measuredWidth * 0.25 + flowGap;
               let currentY = heroBox.y + heroBox.measuredHeight / 2 + stackGap;
-              for (let pair = 0; pair < after.length; pair += 2) {
-                const left = after[pair];
-                const right = after[pair + 1];
+              for (let pair2 = 0; pair2 < after.length; pair2 += 2) {
+                const left = after[pair2];
+                const right = after[pair2 + 1];
                 const rowHeight = Math.max(left.measuredHeight, right?.measuredHeight ?? 0);
                 left.x = leftAnchor - left.measuredWidth / 2;
                 left.y = currentY + left.measuredHeight / 2;
@@ -94463,7 +94557,7 @@ function __mpStylesBundle() {
           { pitch: "D5", staffStep: 6, beats: 3 }
         ];
         LA_FOLIA_TOTAL_BEATS = LA_FOLIA_STAFF_NOTES.reduce(
-          (total, note) => total + note.beats,
+          (total, note2) => total + note2.beats,
           0
         );
         LA_FOLIA_CYCLE_SECONDS = 8;
@@ -94490,9 +94584,9 @@ function __mpStylesBundle() {
           const beatWidth = playableWidth / LA_FOLIA_TOTAL_BEATS;
           const timedNotes = [];
           let beatCursor = 0;
-          for (const note of LA_FOLIA_STAFF_NOTES) {
-            timedNotes.push({ ...note, startBeat: beatCursor });
-            beatCursor += note.beats;
+          for (const note2 of LA_FOLIA_STAFF_NOTES) {
+            timedNotes.push({ ...note2, startBeat: beatCursor });
+            beatCursor += note2.beats;
           }
           const primaryColor = pixi.Color.shared.setValue(theme.primaryColor).toNumber();
           const accentColor = pixi.Color.shared.setValue(theme.accentColor).toNumber();
@@ -94529,23 +94623,23 @@ function __mpStylesBundle() {
             noteGraphics.moveTo(cursorX, -halfHeight - lineSpacing * 0.8);
             noteGraphics.lineTo(cursorX, halfHeight + lineSpacing * 0.8);
             noteGraphics.stroke({ color: accentColor, width: 1.5, alpha: 0.34 });
-            timedNotes.forEach((note, index) => {
-              const isActive = beatPosition >= note.startBeat && beatPosition < note.startBeat + note.beats;
+            timedNotes.forEach((note2, index) => {
+              const isActive = beatPosition >= note2.startBeat && beatPosition < note2.startBeat + note2.beats;
               const pulse = isActive ? (Math.sin(cycleElapsed * Math.PI * 5 + index * 0.4) + 1) * 0.5 : 0;
               const noteScale = isActive ? 1 + pulse * 0.12 : 1;
               const noteRadiusX = lineSpacing * 0.42 * noteScale;
               const noteRadiusY = lineSpacing * 0.29 * noteScale;
-              const x = -playableWidth / 2 + beatWidth * (note.startBeat + note.beats * 0.5);
-              const y = halfHeight - note.staffStep * lineSpacing * 0.5;
+              const x = -playableWidth / 2 + beatWidth * (note2.startBeat + note2.beats * 0.5);
+              const y = halfHeight - note2.staffStep * lineSpacing * 0.5;
               const alpha = isActive ? 0.78 + pulse * 0.16 : 0.28 + index % 3 * 0.03;
-              const stemDown = note.staffStep >= 6;
+              const stemDown = note2.staffStep >= 6;
               const stemX = x + (stemDown ? -noteRadiusX : noteRadiusX);
               const stemEndY = y + (stemDown ? lineSpacing * 3.1 : -lineSpacing * 3.1);
               noteGraphics.ellipse(x, y, noteRadiusX, noteRadiusY).fill({ color: accentColor, alpha });
               noteGraphics.moveTo(stemX, y);
               noteGraphics.lineTo(stemX, stemEndY);
               noteGraphics.stroke({ color: primaryColor, width: 1.6, alpha: Math.min(0.9, alpha + 0.08) });
-              if (note.beats <= 0.5) {
+              if (note2.beats <= 0.5) {
                 const flagY = stemEndY;
                 const flagDirection = stemDown ? -1 : 1;
                 noteGraphics.moveTo(stemX, flagY).quadraticCurveTo(
@@ -94555,7 +94649,7 @@ function __mpStylesBundle() {
                   flagY + lineSpacing * flagDirection
                 ).stroke({ color: primaryColor, width: 1.6, alpha: Math.min(0.9, alpha + 0.08) });
               }
-              if (note.accidental === "sharp") {
+              if (note2.accidental === "sharp") {
                 const sharpX = x - noteRadiusX * 2.3;
                 const sharpHeight = lineSpacing * 1.15;
                 noteGraphics.moveTo(sharpX - lineSpacing * 0.16, y - sharpHeight * 0.5).lineTo(sharpX - lineSpacing * 0.16, y + sharpHeight * 0.5).moveTo(sharpX + lineSpacing * 0.16, y - sharpHeight * 0.5).lineTo(sharpX + lineSpacing * 0.16, y + sharpHeight * 0.5).moveTo(sharpX - lineSpacing * 0.34, y - lineSpacing * 0.12).lineTo(sharpX + lineSpacing * 0.34, y - lineSpacing * 0.28).moveTo(sharpX - lineSpacing * 0.34, y + lineSpacing * 0.28).lineTo(sharpX + lineSpacing * 0.34, y + lineSpacing * 0.12).stroke({ color: primaryColor, width: 1.2, alpha: Math.min(0.86, alpha + 0.08) });
@@ -94856,9 +94950,9 @@ function __mpStylesBundle() {
                 graphics.stroke({ color, width: segmentWidth, alpha: segmentAlpha });
                 prevP = p;
               }
-              const head = getBezier(p03, p12, p22, p32, drawProgress);
-              graphics.circle(head.x, head.y, isHero ? 14 : 9).fill({ color, alpha: 0.5 * fadeOut });
-              graphics.circle(head.x, head.y, isHero ? 4.5 : 3).fill({ color: 16777215, alpha: 1 * fadeOut });
+              const head2 = getBezier(p03, p12, p22, p32, drawProgress);
+              graphics.circle(head2.x, head2.y, isHero ? 14 : 9).fill({ color, alpha: 0.5 * fadeOut });
+              graphics.circle(head2.x, head2.y, isHero ? 4.5 : 3).fill({ color: 16777215, alpha: 1 * fadeOut });
             }
             trackingTrails.forEach((trail) => {
               const localProg = (progress - trail.delay) / 0.55;
@@ -94911,9 +95005,9 @@ function __mpStylesBundle() {
             }
             const burstProgress = Math.min(1, Math.max(0, (progress - 0.3) / 0.7));
             shapeData.forEach((s40) => {
-              const ease2 = 1 - Math.pow(1 - burstProgress, 3);
-              s40.obj.x = p32.x + Math.cos(s40.angle) * s40.speed * ease2;
-              s40.obj.y = p32.y + Math.sin(s40.angle) * s40.speed * ease2;
+              const ease3 = 1 - Math.pow(1 - burstProgress, 3);
+              s40.obj.x = p32.x + Math.cos(s40.angle) * s40.speed * ease3;
+              s40.obj.y = p32.y + Math.sin(s40.angle) * s40.speed * ease3;
               s40.obj.rotation = s40.rotSpeed * burstProgress;
               s40.obj.alpha = (1 - burstProgress) * (isHero ? 1 : 0.8);
               s40.obj.scale.set(1 - burstProgress * 0.4);
@@ -95285,9 +95379,9 @@ function __mpStylesBundle() {
               endTime: options.shotEndTime
             }
           ).map((glyph) => {
-            const display = new Text({ text: glyph.char, style });
-            display.anchor.set(0.5);
-            if (isDecoration) display.alpha = 0.2;
+            const display2 = new Text({ text: glyph.char, style });
+            display2.anchor.set(0.5);
+            if (isDecoration) display2.alpha = 0.2;
             const wrapper = new pixi.Container();
             wrapper.rotation = placement.rotation;
             wrapper.position.set(glyph.baseX, glyph.baseY);
@@ -95320,7 +95414,7 @@ function __mpStylesBundle() {
               caCyanNode = caCyan;
               caRedNode = caRed;
             }
-            wrapper.addChild(display);
+            wrapper.addChild(display2);
             let ghosts;
             if (ghostStyle) {
               ghosts = [];
@@ -96292,8 +96386,8 @@ function __mpStylesBundle() {
           return SONNET_TRANSITION_KINDS[mixed % SONNET_TRANSITION_KINDS.length];
         };
         resolveSonnetTransitionEffectFrame = (kind, phase, progress, seed) => {
-          const linear2 = clamp019(progress);
-          const eased = easeSonnetInOut(linear2);
+          const linear3 = clamp019(progress);
+          const eased = easeSonnetInOut(linear3);
           const amount = phase === "exit" ? eased : 1 - eased;
           if (kind === "fast-blur") {
             return {
@@ -96308,13 +96402,13 @@ function __mpStylesBundle() {
             };
           }
           if (kind === "mono-glitch") {
-            const step = Math.floor(linear2 * 14);
+            const step = Math.floor(linear3 * 14);
             return {
               x: 0,
               y: 0,
               scale: 1,
               rotation: 0,
-              alpha: phase === "exit" && linear2 > 0.86 ? 1 - (linear2 - 0.86) / 0.14 : 1,
+              alpha: phase === "exit" && linear3 > 0.86 ? 1 - (linear3 - 0.86) / 0.14 : 1,
               blur: 0,
               glitch: amount,
               glitchSeed: seed * 1e-4 + step * 0.173
@@ -98686,8 +98780,8 @@ function __mpStylesBundle() {
             if (previous && !segment2.isWordLike && !/^\s+$/u.test(segment2.text)) {
               previous.text += segment2.text;
               previous.endOffset = segment2.endOffset;
-              const tail = previous.endTime;
-              const merged = segment2.graphemes.map((grapheme) => grapheme.endTime > grapheme.startTime ? grapheme : { ...grapheme, startTime: tail, endTime: tail });
+              const tail2 = previous.endTime;
+              const merged = segment2.graphemes.map((grapheme) => grapheme.endTime > grapheme.startTime ? grapheme : { ...grapheme, startTime: tail2, endTime: tail2 });
               previous.graphemes.push(...merged);
               previous.endTime = Math.max(previous.endTime, ...merged.map((grapheme) => grapheme.endTime));
             } else {
@@ -99123,8 +99217,8 @@ function __mpStylesBundle() {
             echo: travel
           };
         };
-        resolveTemperaEnterFrame = (style, input, travel, linear2) => {
-          const settle2 = easeTemperaSoftBack(linear2);
+        resolveTemperaEnterFrame = (style, input, travel, linear3) => {
+          const settle2 = easeTemperaSoftBack(linear3);
           const uniform = input.enterScale + (1 - input.enterScale) * settle2;
           switch (style) {
             case "from-left":
@@ -99181,9 +99275,9 @@ function __mpStylesBundle() {
         RELEASE_TRACKING = 0.055;
         resolveTemperaGlyphMotion = (glyph, time, motion2) => {
           const window2 = Math.max(glyph.settleTime - glyph.startTime, 0.08);
-          const linear2 = clamp0110((time - glyph.startTime) / window2);
-          const travel = 1 - easeTemperaEnter(linear2);
-          const entrance = resolveTemperaEnterFrame(glyph.enterStyle, glyph, travel, linear2);
+          const linear3 = clamp0110((time - glyph.startTime) / window2);
+          const travel = 1 - easeTemperaEnter(linear3);
+          const entrance = resolveTemperaEnterFrame(glyph.enterStyle, glyph, travel, linear3);
           const reveal = clamp0110((time - glyph.startTime) / Math.min(window2, MAX_REVEAL_WINDOW));
           const alpha = easeTemperaInOut(clamp0110(reveal * 2.4));
           const sungWindow = glyph.endTime - glyph.startTime;
@@ -99222,42 +99316,42 @@ function __mpStylesBundle() {
         init_colorMix();
         TEMPERA_TONE_STOPS = [0.12, 0.3, 0.52, 0.72];
         luminanceOf = (color) => {
-          const channels = parseColorChannels(color);
-          if (!channels) return 128;
-          return channels.r * 0.2126 + channels.g * 0.7152 + channels.b * 0.0722;
+          const channels2 = parseColorChannels(color);
+          if (!channels2) return 128;
+          return channels2.r * 0.2126 + channels2.g * 0.7152 + channels2.b * 0.0722;
         };
         toGray = (color, fallback) => {
-          const channels = parseColorChannels(color);
-          if (!channels) return fallback;
-          const luminance2 = Math.round(channels.r * 0.2126 + channels.g * 0.7152 + channels.b * 0.0722);
-          return `rgb(${luminance2}, ${luminance2}, ${luminance2})`;
+          const channels2 = parseColorChannels(color);
+          if (!channels2) return fallback;
+          const luminance3 = Math.round(channels2.r * 0.2126 + channels2.g * 0.7152 + channels2.b * 0.0722);
+          return `rgb(${luminance3}, ${luminance3}, ${luminance3})`;
         };
         grayLevel = (color) => parseColorChannels(color)?.r ?? 128;
         MIN_INK_CONTRAST = 96;
-        ensureInkContrast = (paper, ink) => {
-          if (Math.abs(luminanceOf(ink) - luminanceOf(paper)) >= MIN_INK_CONTRAST) return ink;
+        ensureInkContrast = (paper, ink2) => {
+          if (Math.abs(luminanceOf(ink2) - luminanceOf(paper)) >= MIN_INK_CONTRAST) return ink2;
           const target = luminanceOf(paper) < 128 ? "#f4f4f2" : "#141414";
-          const tinted2 = mixColors(target, ink, 0.14);
+          const tinted2 = mixColors(target, ink2, 0.14);
           return Math.abs(luminanceOf(tinted2) - luminanceOf(paper)) >= MIN_INK_CONTRAST ? tinted2 : target;
         };
         matchLuminance = (color, target) => {
-          const channels = parseColorChannels(color);
-          if (!channels) return target;
+          const channels2 = parseColorChannels(color);
+          if (!channels2) return target;
           const current = luminanceOf(color);
           const wanted = luminanceOf(target);
           if (current <= 0.5) return target;
           const gain = wanted / current;
           const scaled2 = {
-            r: Math.round(Math.min(255, channels.r * gain)),
-            g: Math.round(Math.min(255, channels.g * gain)),
-            b: Math.round(Math.min(255, channels.b * gain))
+            r: Math.round(Math.min(255, channels2.r * gain)),
+            g: Math.round(Math.min(255, channels2.g * gain)),
+            b: Math.round(Math.min(255, channels2.b * gain))
           };
           if (Math.abs(luminanceOf(`rgb(${scaled2.r}, ${scaled2.g}, ${scaled2.b})`) - wanted) > 1.5) return target;
           return `rgb(${scaled2.r}, ${scaled2.g}, ${scaled2.b})`;
         };
-        buildToneLadder = (paper, ink, tintA, tintB) => {
+        buildToneLadder = (paper, ink2, tintA, tintB) => {
           const step = (index, tint) => {
-            const base = mixColors(paper, ink, TEMPERA_TONE_STOPS[index]);
+            const base = mixColors(paper, ink2, TEMPERA_TONE_STOPS[index]);
             return tint ? matchLuminance(mixColors(base, tint, 0.3), base) : base;
           };
           return {
@@ -99267,13 +99361,13 @@ function __mpStylesBundle() {
             tone4: step(3)
           };
         };
-        buildGradientRamp = (paper, ink, sources) => {
+        buildGradientRamp = (paper, ink2, sources) => {
           const usable = sources.map((color) => color.trim()).filter(Boolean);
           const ranked = [...usable].sort((a, b) => luminanceOf(a) - luminanceOf(b));
-          const towardInk = luminanceOf(ink) < luminanceOf(paper);
+          const towardInk = luminanceOf(ink2) < luminanceOf(paper);
           const ordered = towardInk ? ranked.reverse() : ranked;
           return TEMPERA_TONE_STOPS.map((stop, index) => {
-            const rung = mixColors(paper, ink, stop);
+            const rung = mixColors(paper, ink2, stop);
             const hue = ordered[index % Math.max(ordered.length, 1)];
             return hue ? matchLuminance(mixColors(rung, hue, 0.78), rung) : rung;
           });
@@ -99298,39 +99392,39 @@ function __mpStylesBundle() {
         resolveTemperaPalette = (theme, tuning, coverColors = []) => {
           if (tuning.colorMode === "mono") {
             const paper2 = toGray(theme.backgroundColor, "#111111");
-            let ink2 = toGray(theme.primaryColor, "#f5f5f5");
-            if (Math.abs(grayLevel(ink2) - grayLevel(paper2)) < 96) {
-              ink2 = grayLevel(paper2) < 128 ? "#f2f2f2" : "#141414";
+            let ink3 = toGray(theme.primaryColor, "#f5f5f5");
+            if (Math.abs(grayLevel(ink3) - grayLevel(paper2)) < 96) {
+              ink3 = grayLevel(paper2) < 128 ? "#f2f2f2" : "#141414";
             }
             return {
               paper: paper2,
-              ink: ink2,
-              blockA: mixColors(paper2, ink2, 0.08),
-              blockB: mixColors(paper2, ink2, 0.18),
-              blockC: mixColors(paper2, ink2, 0.34),
-              accent: mixColors(paper2, ink2, 0.85),
-              line: colorWithAlpha(mixColors(paper2, ink2, 0.55), 0.55),
-              shadow: colorWithAlpha(mixColors(paper2, ink2, 0.75), 0.35),
-              ...buildToneLadder(paper2, ink2),
+              ink: ink3,
+              blockA: mixColors(paper2, ink3, 0.08),
+              blockB: mixColors(paper2, ink3, 0.18),
+              blockC: mixColors(paper2, ink3, 0.34),
+              accent: mixColors(paper2, ink3, 0.85),
+              line: colorWithAlpha(mixColors(paper2, ink3, 0.55), 0.55),
+              shadow: colorWithAlpha(mixColors(paper2, ink3, 0.75), 0.35),
+              ...buildToneLadder(paper2, ink3),
               gradient: null,
               textGradient: null
             };
           }
           const paper = theme.backgroundColor;
-          const ink = ensureInkContrast(paper, theme.primaryColor);
+          const ink2 = ensureInkContrast(paper, theme.primaryColor);
           if (tuning.colorMode === "gradient") {
-            const themeHues = [theme.accentColor, theme.secondaryColor, theme.primaryColor, ink];
+            const themeHues = [theme.accentColor, theme.secondaryColor, theme.primaryColor, ink2];
             const hues = coverColors.length >= 2 ? blendCoverWithTheme(coverColors, themeHues) : themeHues;
-            const ramp = buildGradientRamp(paper, ink, hues);
+            const ramp = buildGradientRamp(paper, ink2, hues);
             return {
               paper,
-              ink,
+              ink: ink2,
               blockA: ramp[0],
               blockB: ramp[1],
               blockC: ramp[2],
               accent: theme.accentColor,
-              line: colorWithAlpha(mixColors(paper, ink, 0.6), 0.5),
-              shadow: colorWithAlpha(mixColors(paper, ink, 0.8), 0.32),
+              line: colorWithAlpha(mixColors(paper, ink2, 0.6), 0.5),
+              shadow: colorWithAlpha(mixColors(paper, ink2, 0.8), 0.32),
               tone1: ramp[0],
               tone2: ramp[1],
               tone3: ramp[2],
@@ -99341,16 +99435,16 @@ function __mpStylesBundle() {
           }
           return {
             paper,
-            ink,
+            ink: ink2,
             blockA: mixColors(paper, theme.accentColor, 0.55),
             blockB: mixColors(paper, theme.secondaryColor, 0.6),
-            blockC: mixColors(paper, ink, 0.78),
+            blockC: mixColors(paper, ink2, 0.78),
             accent: theme.accentColor,
-            line: colorWithAlpha(mixColors(paper, ink, 0.6), 0.5),
-            shadow: colorWithAlpha(mixColors(paper, ink, 0.8), 0.32),
+            line: colorWithAlpha(mixColors(paper, ink2, 0.6), 0.5),
+            shadow: colorWithAlpha(mixColors(paper, ink2, 0.8), 0.32),
             // duo keeps the same brightness ladder but tints the mid steps with the theme hues,
             // so a screentone composition reads identically in both color modes.
-            ...buildToneLadder(paper, ink, theme.accentColor, theme.secondaryColor),
+            ...buildToneLadder(paper, ink2, theme.accentColor, theme.secondaryColor),
             gradient: null,
             textGradient: null
           };
@@ -99797,110 +99891,110 @@ function __mpStylesBundle() {
           ctx2.add(drawPolygonFill(ctx2.pixi, polygon, ctx2.palette.ink, 0.85, ctx2.gradient), { delay, span: 0.5 });
         };
         duoSplit = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const horizontal = visualizerHash01(ctx2.seed, 1, 3) > 0.5;
           addPanels(ctx2, horizontal ? [
-            { polygon: rectPolygon(-bleed, -bleed, width + bleed * 2, height * 0.52 + bleed), tone: palette.tone1, enterDX: 0, enterDY: -height * 0.55 },
-            { polygon: rectPolygon(-bleed, height * 0.52, width + bleed * 2, height * 0.48 + bleed), tone: palette.tone3, enterDX: 0, enterDY: height * 0.55 }
+            { polygon: rectPolygon(-bleed, -bleed, width + bleed * 2, height * 0.52 + bleed), tone: palette2.tone1, enterDX: 0, enterDY: -height * 0.55 },
+            { polygon: rectPolygon(-bleed, height * 0.52, width + bleed * 2, height * 0.48 + bleed), tone: palette2.tone3, enterDX: 0, enterDY: height * 0.55 }
           ] : [
-            { polygon: rectPolygon(-bleed, -bleed, width * 0.5 + bleed, height + bleed * 2), tone: palette.tone1, enterDX: -width * 0.5, enterDY: 0 },
-            { polygon: rectPolygon(width * 0.5, -bleed, width * 0.5 + bleed, height + bleed * 2), tone: palette.tone3, enterDX: width * 0.5, enterDY: 0 }
+            { polygon: rectPolygon(-bleed, -bleed, width * 0.5 + bleed, height + bleed * 2), tone: palette2.tone1, enterDX: -width * 0.5, enterDY: 0 },
+            { polygon: rectPolygon(width * 0.5, -bleed, width * 0.5 + bleed, height + bleed * 2), tone: palette2.tone3, enterDX: width * 0.5, enterDY: 0 }
           ], 0);
           addSeam(ctx2, horizontal ? rectPolygon(-bleed, height * 0.52 - 1.5, width + bleed * 2, 3) : rectPolygon(width * 0.5 - 1.5, -bleed, 3, height + bleed * 2), 0.16);
         };
         quadSplit = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const splitX = width * (0.42 + visualizerHash01(ctx2.seed, 2, 7) * 0.16);
           const splitY = height * (0.42 + visualizerHash01(ctx2.seed, 3, 11) * 0.16);
           addPanels(ctx2, [
-            { polygon: rectPolygon(-bleed, -bleed, splitX + bleed, splitY + bleed), tone: palette.tone1, enterDX: -width * 0.3, enterDY: -height * 0.3 },
-            { polygon: rectPolygon(splitX, -bleed, width - splitX + bleed, splitY + bleed), tone: palette.tone4, enterDX: width * 0.3, enterDY: -height * 0.3 },
-            { polygon: rectPolygon(-bleed, splitY, splitX + bleed, height - splitY + bleed), tone: palette.tone3, enterDX: -width * 0.3, enterDY: height * 0.3 },
-            { polygon: rectPolygon(splitX, splitY, width - splitX + bleed, height - splitY + bleed), tone: palette.tone2, enterDX: width * 0.3, enterDY: height * 0.3 }
+            { polygon: rectPolygon(-bleed, -bleed, splitX + bleed, splitY + bleed), tone: palette2.tone1, enterDX: -width * 0.3, enterDY: -height * 0.3 },
+            { polygon: rectPolygon(splitX, -bleed, width - splitX + bleed, splitY + bleed), tone: palette2.tone4, enterDX: width * 0.3, enterDY: -height * 0.3 },
+            { polygon: rectPolygon(-bleed, splitY, splitX + bleed, height - splitY + bleed), tone: palette2.tone3, enterDX: -width * 0.3, enterDY: height * 0.3 },
+            { polygon: rectPolygon(splitX, splitY, width - splitX + bleed, height - splitY + bleed), tone: palette2.tone2, enterDX: width * 0.3, enterDY: height * 0.3 }
           ], 3);
           addSeam(ctx2, rectPolygon(splitX - 1.5, -bleed, 3, height + bleed * 2), 0.2);
           addSeam(ctx2, rectPolygon(-bleed, splitY - 1.5, width + bleed * 2, 3), 0.24);
         };
         triColumn = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const edge = width * (0.26 + visualizerHash01(ctx2.seed, 4, 13) * 0.06);
           addPanels(ctx2, [
-            { polygon: rectPolygon(-bleed, -bleed, edge + bleed, height + bleed * 2), tone: palette.tone1, enterDX: -width * 0.25, enterDY: 0 },
-            { polygon: rectPolygon(edge, -bleed, width - edge * 2, height + bleed * 2), tone: palette.tone4, enterDX: 0, enterDY: -height * 0.3 },
-            { polygon: rectPolygon(width - edge, -bleed, edge + bleed, height + bleed * 2), tone: palette.tone1, enterDX: width * 0.25, enterDY: 0 }
+            { polygon: rectPolygon(-bleed, -bleed, edge + bleed, height + bleed * 2), tone: palette2.tone1, enterDX: -width * 0.25, enterDY: 0 },
+            { polygon: rectPolygon(edge, -bleed, width - edge * 2, height + bleed * 2), tone: palette2.tone4, enterDX: 0, enterDY: -height * 0.3 },
+            { polygon: rectPolygon(width - edge, -bleed, edge + bleed, height + bleed * 2), tone: palette2.tone1, enterDX: width * 0.25, enterDY: 0 }
           ], 0);
         };
         thirdsStack = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const band2 = height * 0.34;
           addPanels(ctx2, [
-            { polygon: rectPolygon(-bleed, -bleed, width + bleed * 2, band2 + bleed), tone: palette.tone2, enterDX: -width * 0.2, enterDY: 0 },
-            { polygon: rectPolygon(-bleed, band2, width + bleed * 2, band2), tone: palette.tone4, enterDX: width * 0.2, enterDY: 0 },
-            { polygon: rectPolygon(-bleed, band2 * 2, width + bleed * 2, height - band2 * 2 + bleed), tone: palette.tone1, enterDX: -width * 0.2, enterDY: 0 }
+            { polygon: rectPolygon(-bleed, -bleed, width + bleed * 2, band2 + bleed), tone: palette2.tone2, enterDX: -width * 0.2, enterDY: 0 },
+            { polygon: rectPolygon(-bleed, band2, width + bleed * 2, band2), tone: palette2.tone4, enterDX: width * 0.2, enterDY: 0 },
+            { polygon: rectPolygon(-bleed, band2 * 2, width + bleed * 2, height - band2 * 2 + bleed), tone: palette2.tone1, enterDX: -width * 0.2, enterDY: 0 }
           ], 0);
         };
         checkerQuad = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const splitX = width * 0.5;
           const splitY = height * 0.5;
           addPanels(ctx2, [
-            { polygon: rectPolygon(-bleed, -bleed, splitX + bleed, splitY + bleed), tone: palette.tone4, enterDX: 0, enterDY: -height * 0.35 },
-            { polygon: rectPolygon(splitX, -bleed, width - splitX + bleed, splitY + bleed), tone: palette.tone1, enterDX: 0, enterDY: -height * 0.35 },
-            { polygon: rectPolygon(-bleed, splitY, splitX + bleed, height - splitY + bleed), tone: palette.tone1, enterDX: 0, enterDY: height * 0.35 },
-            { polygon: rectPolygon(splitX, splitY, width - splitX + bleed, height - splitY + bleed), tone: palette.tone4, enterDX: 0, enterDY: height * 0.35 }
+            { polygon: rectPolygon(-bleed, -bleed, splitX + bleed, splitY + bleed), tone: palette2.tone4, enterDX: 0, enterDY: -height * 0.35 },
+            { polygon: rectPolygon(splitX, -bleed, width - splitX + bleed, splitY + bleed), tone: palette2.tone1, enterDX: 0, enterDY: -height * 0.35 },
+            { polygon: rectPolygon(-bleed, splitY, splitX + bleed, height - splitY + bleed), tone: palette2.tone1, enterDX: 0, enterDY: height * 0.35 },
+            { polygon: rectPolygon(splitX, splitY, width - splitX + bleed, height - splitY + bleed), tone: palette2.tone4, enterDX: 0, enterDY: height * 0.35 }
           ], 1);
         };
         cornerWedge = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const fromLeft = visualizerHash01(ctx2.seed, 5, 17) > 0.5;
           const apexX = fromLeft ? width * 0.78 : width * 0.22;
           addPanels(ctx2, [
-            { polygon: rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), tone: palette.tone1, enterDX: 0, enterDY: 0 },
+            { polygon: rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), tone: palette2.tone1, enterDX: 0, enterDY: 0 },
             {
               polygon: fromLeft ? [-bleed, -bleed, apexX, -bleed, -bleed, height + bleed] : [width + bleed, -bleed, apexX, -bleed, width + bleed, height + bleed],
-              tone: palette.tone4,
+              tone: palette2.tone4,
               enterDX: fromLeft ? -width * 0.4 : width * 0.4,
               enterDY: 0
             }
           ], 1);
         };
         diagonalHalves = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const lean = height * (0.2 + visualizerHash01(ctx2.seed, 6, 19) * 0.3);
           addPanels(ctx2, [
-            { polygon: [-bleed, -bleed, width + bleed, -bleed, width + bleed, lean, -bleed, height - lean], tone: palette.tone2, enterDX: 0, enterDY: -height * 0.4 },
-            { polygon: [-bleed, height - lean, width + bleed, lean, width + bleed, height + bleed, -bleed, height + bleed], tone: palette.tone4, enterDX: 0, enterDY: height * 0.4 }
+            { polygon: [-bleed, -bleed, width + bleed, -bleed, width + bleed, lean, -bleed, height - lean], tone: palette2.tone2, enterDX: 0, enterDY: -height * 0.4 },
+            { polygon: [-bleed, height - lean, width + bleed, lean, width + bleed, height + bleed, -bleed, height + bleed], tone: palette2.tone4, enterDX: 0, enterDY: height * 0.4 }
           ], 1);
         };
         crossAxis = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const barX = width * 0.11;
           const barY = height * 0.13;
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon((width - barX) / 2, -bleed, barX, height + bleed * 2), palette.tone4, 0.95),
+            drawPolygonFill(ctx2.pixi, rectPolygon((width - barX) / 2, -bleed, barX, height + bleed * 2), palette2.tone4, 0.95),
             { delay: 0.06, span: 0.5, enterDY: -height * 0.5 }
           );
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, (height - barY) / 2, width + bleed * 2, barY), palette.tone3, 0.95),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, (height - barY) / 2, width + bleed * 2, barY), palette2.tone3, 0.95),
             { delay: 0.12, span: 0.5, enterDX: width * 0.5 }
           );
         };
         offsetHalves = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const step = height * (0.06 + visualizerHash01(ctx2.seed, 7, 23) * 0.06);
           const seam = width * 0.48;
           addPanels(ctx2, [
-            { polygon: rectPolygon(-bleed, -bleed, seam + bleed, height * 0.5 + step + bleed), tone: palette.tone1, enterDX: -width * 0.3, enterDY: 0 },
-            { polygon: rectPolygon(seam, -bleed, width - seam + bleed, height * 0.5 - step + bleed), tone: palette.tone3, enterDX: width * 0.3, enterDY: 0 },
-            { polygon: rectPolygon(-bleed, height * 0.5 + step, seam + bleed, height * 0.5 - step + bleed), tone: palette.tone4, enterDX: -width * 0.2, enterDY: 0 },
-            { polygon: rectPolygon(seam, height * 0.5 - step, width - seam + bleed, height * 0.5 + step + bleed), tone: palette.tone2, enterDX: width * 0.2, enterDY: 0 }
+            { polygon: rectPolygon(-bleed, -bleed, seam + bleed, height * 0.5 + step + bleed), tone: palette2.tone1, enterDX: -width * 0.3, enterDY: 0 },
+            { polygon: rectPolygon(seam, -bleed, width - seam + bleed, height * 0.5 - step + bleed), tone: palette2.tone3, enterDX: width * 0.3, enterDY: 0 },
+            { polygon: rectPolygon(-bleed, height * 0.5 + step, seam + bleed, height * 0.5 - step + bleed), tone: palette2.tone4, enterDX: -width * 0.2, enterDY: 0 },
+            { polygon: rectPolygon(seam, height * 0.5 - step, width - seam + bleed, height * 0.5 + step + bleed), tone: palette2.tone2, enterDX: width * 0.2, enterDY: 0 }
           ], 2);
         };
         stairBlocks = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          const tones = [palette.tone1, palette.tone2, palette.tone3, palette.tone4];
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          const { width, height, palette: palette2, bleed } = ctx2;
+          const tones = [palette2.tone1, palette2.tone2, palette2.tone3, palette2.tone4];
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
           tones.forEach((tone, index) => {
             const left = width * (0.06 + index * 0.2);
             const top = height * (0.1 + index * 0.16);
@@ -99911,31 +100005,31 @@ function __mpStylesBundle() {
           });
         };
         pillarGap = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const gap = width * (0.26 + visualizerHash01(ctx2.seed, 8, 29) * 0.08);
           const side = (width - gap) / 2;
           addPanels(ctx2, [
-            { polygon: rectPolygon(-bleed, -bleed, side + bleed, height + bleed * 2), tone: palette.tone4, enterDX: -width * 0.3, enterDY: 0 },
-            { polygon: rectPolygon(width - side, -bleed, side + bleed, height + bleed * 2), tone: palette.tone4, enterDX: width * 0.3, enterDY: 0 }
+            { polygon: rectPolygon(-bleed, -bleed, side + bleed, height + bleed * 2), tone: palette2.tone4, enterDX: -width * 0.3, enterDY: 0 },
+            { polygon: rectPolygon(width - side, -bleed, side + bleed, height + bleed * 2), tone: palette2.tone4, enterDX: width * 0.3, enterDY: 0 }
           ], 1);
         };
         cornerQuad = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const splitX = width * (0.6 + visualizerHash01(ctx2.seed, 9, 31) * 0.12);
           const splitY = height * (0.62 + visualizerHash01(ctx2.seed, 10, 37) * 0.1);
           addPanels(ctx2, [
-            { polygon: rectPolygon(-bleed, -bleed, splitX + bleed, splitY + bleed), tone: palette.tone2, enterDX: 0, enterDY: -height * 0.25 },
-            { polygon: rectPolygon(splitX, -bleed, width - splitX + bleed, splitY + bleed), tone: palette.tone4, enterDX: width * 0.25, enterDY: 0 },
-            { polygon: rectPolygon(-bleed, splitY, splitX + bleed, height - splitY + bleed), tone: palette.tone1, enterDX: -width * 0.25, enterDY: 0 },
-            { polygon: rectPolygon(splitX, splitY, width - splitX + bleed, height - splitY + bleed), tone: palette.tone3, enterDX: 0, enterDY: height * 0.25 }
+            { polygon: rectPolygon(-bleed, -bleed, splitX + bleed, splitY + bleed), tone: palette2.tone2, enterDX: 0, enterDY: -height * 0.25 },
+            { polygon: rectPolygon(splitX, -bleed, width - splitX + bleed, splitY + bleed), tone: palette2.tone4, enterDX: width * 0.25, enterDY: 0 },
+            { polygon: rectPolygon(-bleed, splitY, splitX + bleed, height - splitY + bleed), tone: palette2.tone1, enterDX: -width * 0.25, enterDY: 0 },
+            { polygon: rectPolygon(splitX, splitY, width - splitX + bleed, height - splitY + bleed), tone: palette2.tone3, enterDX: 0, enterDY: height * 0.25 }
           ], 0);
         };
         sliverStack = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const fromLeft = visualizerHash01(ctx2.seed, 11, 41) > 0.5;
           const slabWidth = width * 0.46;
           const left = fromLeft ? -bleed : width - slabWidth;
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
           const count = 9;
           const sliver = (height + bleed * 2) / count;
           for (let index = 0; index < count; index += 1) {
@@ -99943,7 +100037,7 @@ function __mpStylesBundle() {
             ctx2.add(drawPolygonFill(
               ctx2.pixi,
               rectPolygon(left, -bleed + sliver * index, slabWidth + bleed, sliver),
-              palette.tone4,
+              palette2.tone4,
               0.92,
               ctx2.gradient
             ), { delay: index * 0.02, span: 0.5, enterDX: (fromLeft ? -1 : 1) * width * 0.2 });
@@ -99975,48 +100069,48 @@ function __mpStylesBundle() {
         init_temperaHatch();
         init_temperaShapes();
         bandStrip = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const bandY = height * 0.37;
           const bandHeight = height * 0.3;
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, bandY, width + bleed * 2, bandHeight), palette.tone3, 0.96, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, bandY, width + bleed * 2, bandHeight), palette2.tone3, 0.96, ctx2.gradient),
             { span: 0.55, enterDX: -width * 0.5 }
           );
           ctx2.add(drawLines(ctx2.pixi, [
             { x1: -bleed, y1: bandY - 10, x2: width + bleed, y2: bandY - 22 },
             { x1: -bleed, y1: bandY + bandHeight + 22, x2: width + bleed, y2: bandY + bandHeight + 10 }
-          ], palette.tone4, 1.4, 0.75), { delay: 0.12, enterDX: width * 0.25 });
+          ], palette2.tone4, 1.4, 0.75), { delay: 0.12, enterDX: width * 0.25 });
           if (!ctx2.showDecor) return;
           ctx2.add(
-            drawCrossMarks(ctx2.pixi, buildCrossRow(ctx2.seed, 17, width * 0.06, bandY - height * 0.16, 4, width * 0.055, 9), palette.ink, 2, 0.8),
+            drawCrossMarks(ctx2.pixi, buildCrossRow(ctx2.seed, 17, width * 0.06, bandY - height * 0.16, 4, width * 0.055, 9), palette2.ink, 2, 0.8),
             { delay: 0.2, span: 0.5 }
           );
           ctx2.add(
-            drawSquareMarks(ctx2.pixi, buildDotRow(ctx2.seed, 19, width * 0.94, bandY + bandHeight + height * 0.06, 3, height * 0.05, 6), palette.ink, 0.75),
+            drawSquareMarks(ctx2.pixi, buildDotRow(ctx2.seed, 19, width * 0.94, bandY + bandHeight + height * 0.06, 3, height * 0.05, 6), palette2.ink, 0.75),
             { delay: 0.26, drift: true }
           );
         };
         horizonBand = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const waterline2 = height * (0.5 + visualizerHash01(ctx2.seed, 1, 23) * 0.12);
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, waterline2 + bleed), palette.tone1, 0.94, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, waterline2 + bleed), palette2.tone1, 0.94, ctx2.gradient),
             { span: 0.55, enterDY: -height * 0.3 }
           );
           const water2 = rectPolygon(-bleed, waterline2, width + bleed * 2, height - waterline2 + bleed);
-          ctx2.add(drawPolygonFill(ctx2.pixi, water2, palette.tone3, 0.95, ctx2.gradient), { delay: 0.05, span: 0.55, enterDY: height * 0.3 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, water2, palette2.tone3, 0.95, ctx2.gradient), { delay: 0.05, span: 0.55, enterDY: height * 0.3 });
           ctx2.add(
-            drawHatchFill(ctx2.pixi, water2, { ...buildHatchSpec(ctx2.seed, 29), angle: 0 }, palette.tone4, 0.55),
+            drawHatchFill(ctx2.pixi, water2, { ...buildHatchSpec(ctx2.seed, 29), angle: 0 }, palette2.tone4, 0.55),
             { delay: 0.1, span: 0.55, grow: true }
           );
           ctx2.add(
-            drawPolyline(ctx2.pixi, buildWavyPath(ctx2.seed, 31, -bleed, width + bleed, waterline2, height * 0.012, 30), palette.ink, 2.2, 0.85),
+            drawPolyline(ctx2.pixi, buildWavyPath(ctx2.seed, 31, -bleed, width + bleed, waterline2, height * 0.012, 30), palette2.ink, 2.2, 0.85),
             { delay: 0.16, span: 0.5 }
           );
         };
         deepDive = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          const tones = [palette.tone1, palette.tone2, palette.tone3, palette.tone4];
+          const { width, height, palette: palette2, bleed } = ctx2;
+          const tones = [palette2.tone1, palette2.tone2, palette2.tone3, palette2.tone4];
           const bandHeight = (height + bleed * 2) / tones.length;
           tones.forEach((tone, index) => {
             const top = -bleed + bandHeight * index;
@@ -100026,41 +100120,41 @@ function __mpStylesBundle() {
             );
             if (index === 0) return;
             ctx2.add(
-              drawPolyline(ctx2.pixi, buildWavyPath(ctx2.seed, 37 + index, -bleed, width + bleed, top, height * 8e-3, 24), palette.paper, 1.6, 0.5),
+              drawPolyline(ctx2.pixi, buildWavyPath(ctx2.seed, 37 + index, -bleed, width + bleed, top, height * 8e-3, 24), palette2.paper, 1.6, 0.5),
               { delay: index * 0.06 + 0.05, span: 0.5 }
             );
           });
         };
         toneRamp = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const spec = buildHatchSpec(ctx2.seed, 41);
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.92, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.92, ctx2.gradient), { span: 0.5 });
           const steps = 4;
           for (let index = 0; index < steps; index += 1) {
             const columnWidth = (width + bleed * 2) / steps;
             const column = rectPolygon(-bleed + columnWidth * index, -bleed, columnWidth, height + bleed * 2);
             ctx2.add(
-              drawHatchFill(ctx2.pixi, column, { ...spec, spacing: spec.spacing * (1.6 - index * 0.32) }, palette.tone4, 0.6),
+              drawHatchFill(ctx2.pixi, column, { ...spec, spacing: spec.spacing * (1.6 - index * 0.32) }, palette2.tone4, 0.6),
               { delay: index * 0.06, span: 0.55, grow: true }
             );
           }
         };
         doubleBand = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const slot = height * (0.2 + visualizerHash01(ctx2.seed, 51, 43) * 0.08);
           const rail = height * 0.3;
           const top = (height - slot) / 2 - rail;
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, top, width + bleed * 2, rail), palette.tone3, 0.95, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, top, width + bleed * 2, rail), palette2.tone3, 0.95, ctx2.gradient),
             { span: 0.55, enterDX: -width * 0.4 }
           );
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, top + rail + slot, width + bleed * 2, rail), palette.tone4, 0.95, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, top + rail + slot, width + bleed * 2, rail), palette2.tone4, 0.95, ctx2.gradient),
             { delay: 0.07, span: 0.55, enterDX: width * 0.4 }
           );
         };
         tiltBand = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const lean = height * (0.14 + visualizerHash01(ctx2.seed, 53, 47) * 0.14);
           const half = height * 0.17;
           const band2 = [
@@ -100073,55 +100167,55 @@ function __mpStylesBundle() {
             -bleed,
             height / 2 + lean + half
           ];
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, band2, palette.tone4, 0.95, ctx2.gradient), { delay: 0.06, span: 0.55, enterDX: -width * 0.35 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, band2, palette2.tone4, 0.95, ctx2.gradient), { delay: 0.06, span: 0.55, enterDX: -width * 0.35 });
           ctx2.add(
-            drawHatchFill(ctx2.pixi, band2, { ...buildHatchSpec(ctx2.seed, 59), angle: Math.PI / 2 }, palette.paper, 0.3),
+            drawHatchFill(ctx2.pixi, band2, { ...buildHatchSpec(ctx2.seed, 59), angle: Math.PI / 2 }, palette2.paper, 0.3),
             { delay: 0.12, span: 0.55, grow: true }
           );
         };
         edgeRails = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const rail = height * (0.16 + visualizerHash01(ctx2.seed, 61, 53) * 0.06);
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, rail + bleed), palette.tone3, 0.94, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, rail + bleed), palette2.tone3, 0.94, ctx2.gradient),
             { span: 0.55, enterDY: -height * 0.2 }
           );
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, height - rail, width + bleed * 2, rail + bleed), palette.tone3, 0.94, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, height - rail, width + bleed * 2, rail + bleed), palette2.tone3, 0.94, ctx2.gradient),
             { delay: 0.06, span: 0.55, enterDY: height * 0.2 }
           );
           if (!ctx2.showDecor) return;
           ctx2.add(drawLines(ctx2.pixi, [
             { x1: -bleed, y1: rail + 8, x2: width + bleed, y2: rail + 8 },
             { x1: -bleed, y1: height - rail - 8, x2: width + bleed, y2: height - rail - 8 }
-          ], palette.tone4, 1.2, 0.6), { delay: 0.16, span: 0.5, enterDX: width * 0.2 });
+          ], palette2.tone4, 1.2, 0.6), { delay: 0.16, span: 0.5, enterDX: width * 0.2 });
         };
         gradientWall = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const spec = buildHatchSpec(ctx2.seed, 67);
-          const downward = visualizerHash01(ctx2.seed, 71, 59) > 0.5;
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone2, 0.94, ctx2.gradient), { span: 0.5 });
+          const downward2 = visualizerHash01(ctx2.seed, 71, 59) > 0.5;
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone2, 0.94, ctx2.gradient), { span: 0.5 });
           const steps = 5;
           const bandHeight = height / steps;
           for (let index = 0; index < steps; index += 1) {
-            const rank = downward ? index : steps - 1 - index;
+            const rank = downward2 ? index : steps - 1 - index;
             const top = bandHeight * index - (index === 0 ? bleed : 0);
             const bottom = bandHeight * (index + 1) + (index === steps - 1 ? bleed : 0);
             ctx2.add(drawHatchFill(
               ctx2.pixi,
               rectPolygon(-bleed, top, width + bleed * 2, bottom - top),
               { ...spec, spacing: spec.spacing * (1.9 - rank * 0.34) },
-              palette.tone4,
+              palette2.tone4,
               0.55
             ), { delay: index * 0.05, span: 0.55, grow: true });
           }
         };
         terrace = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          const tones = [palette.tone1, palette.tone2, palette.tone3, palette.tone4];
+          const { width, height, palette: palette2, bleed } = ctx2;
+          const tones = [palette2.tone1, palette2.tone2, palette2.tone3, palette2.tone4];
           const bandHeight = height / tones.length;
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
           tones.forEach((tone, index) => {
             const left = width * index * 0.14 - bleed;
             const top = bandHeight * index - (index === 0 ? bleed : 0);
@@ -100154,51 +100248,51 @@ function __mpStylesBundle() {
         init_temperaHatch();
         init_temperaShapes();
         frameWindow = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const cx3 = width / 2;
           const cy3 = height / 2;
           const rx3 = width * 0.42;
           const ry3 = height * 0.44;
           ctx2.add(
-            drawHatchFill(ctx2.pixi, diamondPolygon(cx3, cy3, rx3 * 0.78, ry3 * 0.78), buildHatchSpec(ctx2.seed, 23, 1.4), palette.tone2, 0.45),
+            drawHatchFill(ctx2.pixi, diamondPolygon(cx3, cy3, rx3 * 0.78, ry3 * 0.78), buildHatchSpec(ctx2.seed, 23, 1.4), palette2.tone2, 0.45),
             { grow: true, span: 0.6 }
           );
           ctx2.add(
-            drawConcentricDiamonds(ctx2.pixi, cx3, cy3, rx3, ry3, 3, palette.ink, 0.9),
+            drawConcentricDiamonds(ctx2.pixi, cx3, cy3, rx3, ry3, 3, palette2.ink, 0.9),
             { delay: 0.08, enterDY: height * 0.06, span: 0.55 }
           );
           if (!ctx2.showDecor) return;
-          ctx2.add(drawCrossMarks(ctx2.pixi, buildCrossRow(ctx2.seed, 29, width * 0.08, height * 0.14, 3, width * 0.045, 8), palette.tone4, 1.8, 0.85), { delay: 0.22 });
-          ctx2.add(drawSquareMarks(ctx2.pixi, buildDotRow(ctx2.seed, 37, width * 0.92, height * 0.62, 4, height * 0.06, 7), palette.tone4, 0.8), { delay: 0.28 });
+          ctx2.add(drawCrossMarks(ctx2.pixi, buildCrossRow(ctx2.seed, 29, width * 0.08, height * 0.14, 3, width * 0.045, 8), palette2.tone4, 1.8, 0.85), { delay: 0.22 });
+          ctx2.add(drawSquareMarks(ctx2.pixi, buildDotRow(ctx2.seed, 37, width * 0.92, height * 0.62, 4, height * 0.06, 7), palette2.tone4, 0.8), { delay: 0.28 });
         };
         doubleFrame = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const offset = width * 0.05;
           const box = rectPolygon(width * 0.16, height * 0.2, width * 0.68, height * 0.6);
           const shifted = rectPolygon(width * 0.16 + offset, height * 0.2 + offset * 0.6, width * 0.68, height * 0.6);
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, shifted, palette.tone3, 0.8, ctx2.gradient), { delay: 0.06, span: 0.55, enterDX: offset * 3 });
-          ctx2.add(drawHatchFill(ctx2.pixi, shifted, buildHatchSpec(ctx2.seed, 43), palette.tone4, 0.4), { delay: 0.1, span: 0.55, grow: true });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, box, palette.ink, 3.5, 0.9), { delay: 0.14, span: 0.5, enterDY: -height * 0.08 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, shifted, palette2.tone3, 0.8, ctx2.gradient), { delay: 0.06, span: 0.55, enterDX: offset * 3 });
+          ctx2.add(drawHatchFill(ctx2.pixi, shifted, buildHatchSpec(ctx2.seed, 43), palette2.tone4, 0.4), { delay: 0.1, span: 0.55, grow: true });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, box, palette2.ink, 3.5, 0.9), { delay: 0.14, span: 0.5, enterDY: -height * 0.08 });
         };
         circleWindow = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const radius = Math.min(width, height) * 0.34;
           const circle2 = circlePolygon(width / 2, height / 2, radius);
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone3, 0.92, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone3, 0.92, ctx2.gradient), { span: 0.5 });
           ctx2.add(
-            drawHatchFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), buildHatchSpec(ctx2.seed, 47), palette.tone4, 0.4),
+            drawHatchFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), buildHatchSpec(ctx2.seed, 47), palette2.tone4, 0.4),
             { delay: 0.04, span: 0.6, grow: true }
           );
-          ctx2.add(drawPolygonFill(ctx2.pixi, circle2, palette.paper, 0.95, ctx2.gradient), { delay: 0.08, span: 0.55 });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, circle2, palette.ink, 3, 0.9), { delay: 0.14, span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, circle2, palette2.paper, 0.95, ctx2.gradient), { delay: 0.08, span: 0.55 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, circle2, palette2.ink, 3, 0.9), { delay: 0.14, span: 0.5 });
           if (!ctx2.showDecor) return;
-          ctx2.add(drawPolygonOutline(ctx2.pixi, circlePolygon(width / 2, height / 2, radius * 1.12), palette.ink, 1.2, 0.55), { delay: 0.2, drift: true });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, circlePolygon(width / 2, height / 2, radius * 1.12), palette2.ink, 1.2, 0.55), { delay: 0.2, drift: true });
         };
         ladderFrame = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const left = width * 0.14;
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
           const steps = 5;
           for (let index = 0; index < steps; index += 1) {
             const y = height * (0.18 + index * 0.14);
@@ -100206,18 +100300,18 @@ function __mpStylesBundle() {
             ctx2.add(drawLines(ctx2.pixi, [
               { x1: left, y1: y, x2: left + run, y2: y },
               { x1: left, y1: y, x2: left, y2: y + height * 0.14 }
-            ], palette.tone4, index % 2 === 0 ? 3 : 1.4, 0.85), { delay: index * 0.05, span: 0.5, enterDX: -width * 0.1 });
+            ], palette2.tone4, index % 2 === 0 ? 3 : 1.4, 0.85), { delay: index * 0.05, span: 0.5, enterDX: -width * 0.1 });
           }
           ctx2.add(
-            drawLines(ctx2.pixi, [{ x1: width * 0.9, y1: -bleed, x2: width * 0.9, y2: height + bleed }], palette.tone4, 1.4, 0.6),
+            drawLines(ctx2.pixi, [{ x1: width * 0.9, y1: -bleed, x2: width * 0.9, y2: height + bleed }], palette2.tone4, 1.4, 0.6),
             { delay: 0.28, span: 0.5, enterDY: height * 0.2 }
           );
         };
         cornerBrackets = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const inset = Math.min(width, height) * 0.12;
           const arm = Math.min(width, height) * 0.16;
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone2, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone2, 0.9, ctx2.gradient), { span: 0.5 });
           const corners = [
             [inset, inset, 1, 1],
             [width - inset, inset, -1, 1],
@@ -100228,54 +100322,54 @@ function __mpStylesBundle() {
             ctx2.add(drawLines(ctx2.pixi, [
               { x1: x, y1: y, x2: x + sx3 * arm, y2: y },
               { x1: x, y1: y, x2: x, y2: y + sy3 * arm }
-            ], palette.ink, 3.5, 0.9), { delay: index * 0.05, span: 0.5, enterDX: sx3 * width * 0.06, enterDY: sy3 * height * 0.06 });
+            ], palette2.ink, 3.5, 0.9), { delay: index * 0.05, span: 0.5, enterDX: sx3 * width * 0.06, enterDY: sy3 * height * 0.06 });
           });
           if (!ctx2.showDecor) return;
           const dotted = visualizerHash01(ctx2.seed, 2, 53) > 0.5;
           ctx2.add(
-            dotted ? drawSquareMarks(ctx2.pixi, buildDotRow(ctx2.seed, 59, width * 0.5, height * 0.16, 3, width * 0.03, 6, 0), palette.tone4, 0.8) : drawCrossMarks(ctx2.pixi, buildCrossRow(ctx2.seed, 61, width * 0.44, height * 0.84, 3, width * 0.04, 7), palette.tone4, 1.8, 0.8),
+            dotted ? drawSquareMarks(ctx2.pixi, buildDotRow(ctx2.seed, 59, width * 0.5, height * 0.16, 3, width * 0.03, 6, 0), palette2.tone4, 0.8) : drawCrossMarks(ctx2.pixi, buildCrossRow(ctx2.seed, 61, width * 0.44, height * 0.84, 3, width * 0.04, 7), palette2.tone4, 1.8, 0.8),
             { delay: 0.24, drift: true }
           );
         };
         insetBox = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const box = rectPolygon(width * 0.14, height * 0.2, width * 0.72, height * 0.6);
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, box, palette.tone3, 0.55, ctx2.gradient), { delay: 0.05, span: 0.55, enterDY: height * 0.06 });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, box, palette.ink, 2.4, 0.85), { delay: 0.1, span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, box, palette2.tone3, 0.55, ctx2.gradient), { delay: 0.05, span: 0.55, enterDY: height * 0.06 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, box, palette2.ink, 2.4, 0.85), { delay: 0.1, span: 0.5 });
         };
         bracketPair = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const inset = width * 0.16;
           const arm = width * 0.09;
           const top = height * 0.26;
           const bottom = height * 0.74;
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone2, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone2, 0.9, ctx2.gradient), { span: 0.5 });
           [1, -1].forEach((side, index) => {
             const x = side === 1 ? inset : width - inset;
             ctx2.add(drawLines(ctx2.pixi, [
               { x1: x, y1: top, x2: x + side * arm, y2: top },
               { x1: x, y1: top, x2: x, y2: bottom },
               { x1: x, y1: bottom, x2: x + side * arm, y2: bottom }
-            ], palette.ink, 4, 0.9), { delay: index * 0.07, span: 0.5, enterDX: side * width * 0.08 });
+            ], palette2.ink, 4, 0.9), { delay: index * 0.07, span: 0.5, enterDX: side * width * 0.08 });
           });
         };
         archWindow2 = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const radius = width * 0.24;
           const cx3 = width / 2;
           const shoulder = height * 0.42;
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone3, 0.92, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone3, 0.92, ctx2.gradient), { span: 0.5 });
           const arch = circlePolygon(cx3, shoulder, radius, 48);
           const body = rectPolygon(cx3 - radius, shoulder, radius * 2, height * 0.4);
-          ctx2.add(drawPolygonFill(ctx2.pixi, arch, palette.paper, 0.95, ctx2.gradient), { delay: 0.05, span: 0.55, enterDY: -height * 0.08 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, body, palette.paper, 0.95, ctx2.gradient), { delay: 0.05, span: 0.55, enterDY: height * 0.08 });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, arch, palette.ink, 2.4, 0.8), { delay: 0.12, span: 0.5 });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, body, palette.ink, 2.4, 0.8), { delay: 0.12, span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, arch, palette2.paper, 0.95, ctx2.gradient), { delay: 0.05, span: 0.55, enterDY: -height * 0.08 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, body, palette2.paper, 0.95, ctx2.gradient), { delay: 0.05, span: 0.55, enterDY: height * 0.08 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, arch, palette2.ink, 2.4, 0.8), { delay: 0.12, span: 0.5 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, body, palette2.ink, 2.4, 0.8), { delay: 0.12, span: 0.5 });
         };
         gridCells = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          const { width, height, palette: palette2, bleed } = ctx2;
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
           const left = width * 0.12;
           const top = height * 0.18;
           const cellWidth = width * 0.76 / 3;
@@ -100285,23 +100379,23 @@ function __mpStylesBundle() {
               const cell = rectPolygon(left + cellWidth * column, top + cellHeight * row, cellWidth, cellHeight);
               const index = row * 3 + column;
               if (row === 1 && column === 1) {
-                ctx2.add(drawPolygonFill(ctx2.pixi, cell, palette.tone4, 0.75, ctx2.gradient), { delay: index * 0.03, span: 0.5 });
+                ctx2.add(drawPolygonFill(ctx2.pixi, cell, palette2.tone4, 0.75, ctx2.gradient), { delay: index * 0.03, span: 0.5 });
               }
-              ctx2.add(drawPolygonOutline(ctx2.pixi, cell, palette.tone4, 1.2, 0.6), { delay: index * 0.03, span: 0.5 });
+              ctx2.add(drawPolygonOutline(ctx2.pixi, cell, palette2.tone4, 1.2, 0.6), { delay: index * 0.03, span: 0.5 });
             }
           }
         };
         keyhole = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const radius = Math.min(width, height) * 0.19;
           const cx3 = width / 2;
           const cy3 = height * 0.36;
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone4, 0.94, ctx2.gradient), { span: 0.5 });
-          const head = circlePolygon(cx3, cy3, radius, 48);
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone4, 0.94, ctx2.gradient), { span: 0.5 });
+          const head2 = circlePolygon(cx3, cy3, radius, 48);
           const shaft2 = rectPolygon(cx3 - radius * 0.55, cy3, radius * 1.1, height * 0.46);
-          ctx2.add(drawPolygonFill(ctx2.pixi, head, palette.paper, 0.96, ctx2.gradient), { delay: 0.05, span: 0.55 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, shaft2, palette.paper, 0.96, ctx2.gradient), { delay: 0.08, span: 0.55, enterDY: height * 0.1 });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, head, palette.ink, 2, 0.7), { delay: 0.14, span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, head2, palette2.paper, 0.96, ctx2.gradient), { delay: 0.05, span: 0.55 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, shaft2, palette2.paper, 0.96, ctx2.gradient), { delay: 0.08, span: 0.55, enterDY: height * 0.1 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, head2, palette2.ink, 2, 0.7), { delay: 0.14, span: 0.5 });
         };
         TEMPERA_FRAME_COMPOSITIONS = {
           "frame-window": frameWindow,
@@ -100326,25 +100420,25 @@ function __mpStylesBundle() {
         init_temperaHatch();
         init_temperaShapes();
         posterPanel = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const poster = ctx2.createGroup(-0.06, width / 2, height / 2);
           const solid = diamondPolygon(-width * 0.12, 0, width * 0.42, height * 0.66);
           const hatched = diamondPolygon(width * 0.2, -height * 0.06, width * 0.3, height * 0.48);
-          ctx2.add(drawPolygonFill(ctx2.pixi, solid, palette.ink, 0.92, ctx2.gradient), { enterDX: -width * 0.6, span: 0.55 }, poster);
-          ctx2.add(drawHatchFill(ctx2.pixi, hatched, buildHatchSpec(ctx2.seed, 41), palette.tone4, 0.7), { delay: 0.08, grow: true, span: 0.55 }, poster);
-          ctx2.add(drawPolygonOutline(ctx2.pixi, hatched, palette.ink, 2, 0.8), { delay: 0.12, span: 0.55 }, poster);
+          ctx2.add(drawPolygonFill(ctx2.pixi, solid, palette2.ink, 0.92, ctx2.gradient), { enterDX: -width * 0.6, span: 0.55 }, poster);
+          ctx2.add(drawHatchFill(ctx2.pixi, hatched, buildHatchSpec(ctx2.seed, 41), palette2.tone4, 0.7), { delay: 0.08, grow: true, span: 0.55 }, poster);
+          ctx2.add(drawPolygonOutline(ctx2.pixi, hatched, palette2.ink, 2, 0.8), { delay: 0.12, span: 0.55 }, poster);
           ctx2.add(drawPolyline(
             ctx2.pixi,
             buildWavyPath(ctx2.seed, 43, -width * 0.6, width * 0.6, height * 0.42, height * 0.02),
-            palette.tone4,
+            palette2.tone4,
             2,
             0.7
           ), { delay: 0.2, enterDY: height * 0.1 }, poster);
         };
         diamondStack = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
-          const tones = [palette.ink, palette.tone4, palette.tone3];
+          const { width, height, palette: palette2, bleed } = ctx2;
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          const tones = [palette2.ink, palette2.tone4, palette2.tone3];
           tones.forEach((tone, index) => {
             const scale = 1 - index * 0.28;
             const cx3 = width * (0.34 + index * 0.24);
@@ -100356,7 +100450,7 @@ function __mpStylesBundle() {
           });
         };
         slashPoster = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const lean = height * 0.34;
           const band2 = [
             -bleed,
@@ -100368,16 +100462,16 @@ function __mpStylesBundle() {
             -bleed,
             height * 0.72 + lean
           ];
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, band2, palette.tone4, 0.94, ctx2.gradient), { delay: 0.05, span: 0.55, enterDX: -width * 0.4 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, band2, palette2.tone4, 0.94, ctx2.gradient), { delay: 0.05, span: 0.55, enterDX: -width * 0.4 });
           ctx2.add(
-            drawHatchFill(ctx2.pixi, band2, { ...buildHatchSpec(ctx2.seed, 67), angle: Math.PI / 3 }, palette.paper, 0.3),
+            drawHatchFill(ctx2.pixi, band2, { ...buildHatchSpec(ctx2.seed, 67), angle: Math.PI / 3 }, palette2.paper, 0.3),
             { delay: 0.1, span: 0.55, grow: true }
           );
-          ctx2.add(drawPolygonOutline(ctx2.pixi, band2, palette.ink, 2.2, 0.8), { delay: 0.14, span: 0.5 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, band2, palette2.ink, 2.2, 0.8), { delay: 0.14, span: 0.5 });
         };
         arrowWedge = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const apex = height * (0.24 + visualizerHash01(ctx2.seed, 3, 71) * 0.14);
           const thickness = height * 0.2;
           const chevron = [
@@ -100394,31 +100488,31 @@ function __mpStylesBundle() {
             -bleed,
             height + bleed
           ];
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, [-bleed, height + bleed, width * 0.5, apex, width + bleed, height + bleed], palette.tone4, 0.94, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, [-bleed, height + bleed, width * 0.5, apex, width + bleed, height + bleed], palette2.tone4, 0.94, ctx2.gradient),
             { delay: 0.05, span: 0.55, enterDY: height * 0.3 }
           );
           ctx2.add(
-            drawHatchFill(ctx2.pixi, chevron, { ...buildHatchSpec(ctx2.seed, 73), angle: -Math.PI / 4 }, palette.paper, 0.35),
+            drawHatchFill(ctx2.pixi, chevron, { ...buildHatchSpec(ctx2.seed, 73), angle: -Math.PI / 4 }, palette2.paper, 0.35),
             { delay: 0.1, span: 0.55, grow: true }
           );
           ctx2.add(
-            drawPolyline(ctx2.pixi, [-bleed, height * 0.9, width * 0.5, apex - thickness * 0.4, width + bleed, height * 0.9], palette.ink, 2, 0.7),
+            drawPolyline(ctx2.pixi, [-bleed, height * 0.9, width * 0.5, apex - thickness * 0.4, width + bleed, height * 0.9], palette2.ink, 2, 0.7),
             { delay: 0.16, span: 0.5, enterDY: -height * 0.1 }
           );
         };
         edgeBleed = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const fromLeft = visualizerHash01(ctx2.seed, 4, 79) > 0.5;
           const cover = width * 0.42;
           const mass = fromLeft ? rectPolygon(-bleed, -bleed, cover + bleed, height + bleed * 2) : rectPolygon(width - cover, -bleed, cover + bleed, height + bleed * 2);
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, mass, palette.ink, 0.93, ctx2.gradient), { delay: 0.05, span: 0.55, enterDX: (fromLeft ? -1 : 1) * width * 0.4 });
-          ctx2.add(drawHatchFill(ctx2.pixi, mass, buildHatchSpec(ctx2.seed, 83), palette.paper, 0.22), { delay: 0.12, span: 0.55, grow: true });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, mass, palette2.ink, 0.93, ctx2.gradient), { delay: 0.05, span: 0.55, enterDX: (fromLeft ? -1 : 1) * width * 0.4 });
+          ctx2.add(drawHatchFill(ctx2.pixi, mass, buildHatchSpec(ctx2.seed, 83), palette2.paper, 0.22), { delay: 0.12, span: 0.55, grow: true });
         };
         triangleMass = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const fromLeft = visualizerHash01(ctx2.seed, 91, 89) > 0.5;
           const apexX = fromLeft ? width * 1.02 : -width * 0.02;
           const triangle = [
@@ -100429,18 +100523,18 @@ function __mpStylesBundle() {
             apexX,
             height * (0.3 + visualizerHash01(ctx2.seed, 93, 97) * 0.3)
           ];
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, triangle, palette.tone4, 0.94, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, triangle, palette2.tone4, 0.94, ctx2.gradient),
             { delay: 0.05, span: 0.55, enterDX: (fromLeft ? -1 : 1) * width * 0.35 }
           );
           ctx2.add(
-            drawHatchFill(ctx2.pixi, triangle, buildHatchSpec(ctx2.seed, 101), palette.paper, 0.24),
+            drawHatchFill(ctx2.pixi, triangle, buildHatchSpec(ctx2.seed, 101), palette2.paper, 0.24),
             { delay: 0.12, span: 0.55, grow: true }
           );
         };
         ribbonCross = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const half = height * 0.14;
           const lean = height * 0.3;
           const ribbon = (sign2) => [
@@ -100453,26 +100547,26 @@ function __mpStylesBundle() {
             -bleed,
             height / 2 + sign2 * lean + half
           ];
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, ribbon(1), palette.tone3, 0.8, ctx2.gradient), { delay: 0.05, span: 0.55, enterDX: -width * 0.3 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, ribbon(-1), palette.tone4, 0.8, ctx2.gradient), { delay: 0.11, span: 0.55, enterDX: width * 0.3 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, ribbon(1), palette2.tone3, 0.8, ctx2.gradient), { delay: 0.05, span: 0.55, enterDX: -width * 0.3 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, ribbon(-1), palette2.tone4, 0.8, ctx2.gradient), { delay: 0.11, span: 0.55, enterDX: width * 0.3 });
         };
         halfDisc = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const fromRight = visualizerHash01(ctx2.seed, 103, 107) > 0.5;
           const radius = Math.hypot(width, height) * 0.62;
           const disc = circlePolygon(fromRight ? width + radius * 0.55 : -radius * 0.55, height * 0.5, radius, 64);
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, disc, palette.tone4, 0.94, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, disc, palette2.tone4, 0.94, ctx2.gradient),
             { delay: 0.05, span: 0.55, enterDX: (fromRight ? 1 : -1) * width * 0.3 }
           );
-          ctx2.add(drawPolygonOutline(ctx2.pixi, disc, palette.ink, 2, 0.6), { delay: 0.12, span: 0.5 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, disc, palette2.ink, 2, 0.6), { delay: 0.12, span: 0.5 });
         };
         stackedSlabs = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
-          const tones = [palette.tone2, palette.tone3, palette.tone4];
+          const { width, height, palette: palette2, bleed } = ctx2;
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          const tones = [palette2.tone2, palette2.tone3, palette2.tone4];
           tones.forEach((tone, index) => {
             const group2 = ctx2.createGroup(-0.09 + index * 0.08, width / 2, height / 2);
             const slab = rectPolygon(-width * (0.42 - index * 0.05), -height * (0.3 - index * 0.03), width * (0.84 - index * 0.1), height * (0.6 - index * 0.06));
@@ -100484,9 +100578,9 @@ function __mpStylesBundle() {
           });
         };
         wedgePair = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const waist = width * (0.2 + visualizerHash01(ctx2.seed, 109, 113) * 0.1);
-          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone1, 0.9, ctx2.gradient), { span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone1, 0.9, ctx2.gradient), { span: 0.5 });
           ctx2.add(drawPolygonFill(ctx2.pixi, [
             -bleed,
             -bleed,
@@ -100494,7 +100588,7 @@ function __mpStylesBundle() {
             height / 2,
             -bleed,
             height + bleed
-          ], palette.tone4, 0.94, ctx2.gradient), { delay: 0.05, span: 0.55, enterDX: -width * 0.25 });
+          ], palette2.tone4, 0.94, ctx2.gradient), { delay: 0.05, span: 0.55, enterDX: -width * 0.25 });
           ctx2.add(drawPolygonFill(ctx2.pixi, [
             width + bleed,
             -bleed,
@@ -100502,7 +100596,7 @@ function __mpStylesBundle() {
             height / 2,
             width + bleed,
             height + bleed
-          ], palette.tone4, 0.94, ctx2.gradient), { delay: 0.11, span: 0.55, enterDX: width * 0.25 });
+          ], palette2.tone4, 0.94, ctx2.gradient), { delay: 0.11, span: 0.55, enterDX: width * 0.25 });
         };
         TEMPERA_POSTER_COMPOSITIONS = {
           "poster-panel": posterPanel,
@@ -100527,12 +100621,12 @@ function __mpStylesBundle() {
         init_temperaHatch();
         init_temperaShapes();
         quietLine = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const gridWidth = width * 0.7;
           const gridX = (width - gridWidth) / 2;
           [0.38, 0.5, 0.62].forEach((ratio, index) => {
             ctx2.add(
-              drawPolygonFill(ctx2.pixi, rectPolygon(gridX, height * ratio, gridWidth, 1), palette.line, 1, ctx2.gradient),
+              drawPolygonFill(ctx2.pixi, rectPolygon(gridX, height * ratio, gridWidth, 1), palette2.line, 1, ctx2.gradient),
               { delay: index * 0.08, span: 0.6, enterDX: (index % 2 === 0 ? -1 : 1) * width * 0.2 }
             );
           });
@@ -100540,7 +100634,7 @@ function __mpStylesBundle() {
           ctx2.add(drawPolyline(
             ctx2.pixi,
             buildScribblePath(ctx2.decor.scribbleSeed, 47, width * 0.2, height * 0.26, Math.min(width, height) * 0.09, 2),
-            palette.tone4,
+            palette2.tone4,
             1.6,
             0.7
           ), { delay: 0.24, span: 0.6 });
@@ -100549,24 +100643,24 @@ function __mpStylesBundle() {
           ctx2.add(drawLines(ctx2.pixi, Array.from({ length: 6 }, (_, index) => {
             const lean = (visualizerHash01(ctx2.decor.scribbleSeed, index, 59) - 0.5) * 34;
             return { x1: tuftX + index * 7, y1: tuftY, x2: tuftX + index * 7 + lean, y2: tuftY - 24 - index * 3 };
-          }), palette.tone4, 1.4, 0.7), { delay: 0.3, span: 0.55 });
+          }), palette2.tone4, 1.4, 0.7), { delay: 0.3, span: 0.55 });
         };
         starfieldDots = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const spacing = Math.max(24, Math.sqrt(width * height / 900));
           const marks = buildDotGrid(width + bleed, height + bleed, spacing, 2.6);
           const dense = marks.filter((mark) => mark.y > height * 0.45);
           const sparse = marks.filter((mark) => mark.y <= height * 0.45 && (mark.x + mark.y) % 3 < 1);
-          ctx2.add(drawSquareMarks(ctx2.pixi, dense, palette.tone4, 0.45), { span: 0.6, enterDY: height * 0.2 });
-          ctx2.add(drawSquareMarks(ctx2.pixi, sparse, palette.tone4, 0.25), { delay: 0.08, span: 0.6, enterDY: -height * 0.15 });
+          ctx2.add(drawSquareMarks(ctx2.pixi, dense, palette2.tone4, 0.45), { span: 0.6, enterDY: height * 0.2 });
+          ctx2.add(drawSquareMarks(ctx2.pixi, sparse, palette2.tone4, 0.25), { delay: 0.08, span: 0.6, enterDY: -height * 0.15 });
           if (!ctx2.showDecor) return;
           ctx2.add(
-            drawLines(ctx2.pixi, [{ x1: -bleed, y1: height * 0.45, x2: width + bleed, y2: height * 0.45 }], palette.tone4, 1.2, 0.5),
+            drawLines(ctx2.pixi, [{ x1: -bleed, y1: height * 0.45, x2: width + bleed, y2: height * 0.45 }], palette2.tone4, 1.2, 0.5),
             { delay: 0.2, span: 0.5, enterDX: width * 0.2 }
           );
         };
         rippleLines = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const count = 7;
           for (let index = 0; index < count; index += 1) {
             const y = height * (0.16 + index * 0.11);
@@ -100574,14 +100668,14 @@ function __mpStylesBundle() {
             ctx2.add(drawPolyline(
               ctx2.pixi,
               buildWavyPath(ctx2.seed, 89 + index, -bleed, width + bleed, y, amplitude, 26),
-              palette.tone4,
+              palette2.tone4,
               index % 3 === 0 ? 2 : 1.1,
               0.55
             ), { delay: index * 0.045, span: 0.6, enterDX: (index % 2 === 0 ? -1 : 1) * width * 0.15 });
           }
         };
         hairGrid = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const columns = 6;
           const rows = 4;
           const vertical = Array.from({ length: columns + 1 }, (_, index) => ({
@@ -100596,37 +100690,37 @@ function __mpStylesBundle() {
             x2: width + bleed,
             y2: height / rows * index
           }));
-          ctx2.add(drawLines(ctx2.pixi, vertical, palette.line, 1, 0.8), { span: 0.6, enterDY: -height * 0.1 });
-          ctx2.add(drawLines(ctx2.pixi, horizontal, palette.line, 1, 0.8), { delay: 0.08, span: 0.6, enterDX: width * 0.1 });
+          ctx2.add(drawLines(ctx2.pixi, vertical, palette2.line, 1, 0.8), { span: 0.6, enterDY: -height * 0.1 });
+          ctx2.add(drawLines(ctx2.pixi, horizontal, palette2.line, 1, 0.8), { delay: 0.08, span: 0.6, enterDX: width * 0.1 });
         };
         marginRule = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const fromLeft = visualizerHash01(ctx2.seed, 121, 127) > 0.5;
           const x = fromLeft ? width * 0.12 : width * 0.88;
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(x - 3, -bleed, 6, height + bleed * 2), palette.tone4, 0.9, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(x - 3, -bleed, 6, height + bleed * 2), palette2.tone4, 0.9, ctx2.gradient),
             { span: 0.6, enterDY: height * 0.15 }
           );
           if (!ctx2.showDecor) return;
           ctx2.add(drawSquareMarks(
             ctx2.pixi,
             [0, 1, 2].map((index) => ({ x: x + (fromLeft ? 22 : -22), y: height * (0.32 + index * 0.18), size: 7, rotation: 0 })),
-            palette.tone4,
+            palette2.tone4,
             0.8
           ), { delay: 0.22, drift: true });
         };
         dotDrift = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const spacing = Math.max(22, Math.sqrt(width * height / 1200));
           const marks = buildDotGrid(width + bleed, height + bleed, spacing, 2.4);
           const span3 = width + height;
           const near = marks.filter((mark) => mark.x + mark.y > span3 * 0.5);
           const far = marks.filter((mark) => mark.x + mark.y <= span3 * 0.5 && (mark.x + mark.y) % 2 < 1);
-          ctx2.add(drawSquareMarks(ctx2.pixi, near, palette.tone4, 0.5), { span: 0.6, enterDX: width * 0.12 });
-          ctx2.add(drawSquareMarks(ctx2.pixi, far, palette.tone4, 0.24), { delay: 0.08, span: 0.6, enterDX: -width * 0.12 });
+          ctx2.add(drawSquareMarks(ctx2.pixi, near, palette2.tone4, 0.5), { span: 0.6, enterDX: width * 0.12 });
+          ctx2.add(drawSquareMarks(ctx2.pixi, far, palette2.tone4, 0.24), { delay: 0.08, span: 0.6, enterDX: -width * 0.12 });
         };
         arcSweep = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const cx3 = width * (visualizerHash01(ctx2.seed, 131, 137) > 0.5 ? 1.15 : -0.15);
           const cy3 = height * 1.05;
           const base = Math.hypot(width, height) * 0.42;
@@ -100634,22 +100728,22 @@ function __mpStylesBundle() {
             ctx2.add(drawPolygonOutline(
               ctx2.pixi,
               circlePolygon(cx3, cy3, base + index * base * 0.22, 72),
-              palette.tone4,
+              palette2.tone4,
               index % 2 === 0 ? 1.8 : 1,
               0.55
             ), { delay: index * 0.05, span: 0.6, enterDY: height * 0.08 });
           }
         };
         blankPage = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           ctx2.add(drawLines(ctx2.pixi, [
             { x1: width * 0.18, y1: height * 0.7, x2: width * 0.36, y2: height * 0.7 }
-          ], palette.line, 1.4, 0.8), { span: 0.6, enterDX: -width * 0.12 });
+          ], palette2.line, 1.4, 0.8), { span: 0.6, enterDX: -width * 0.12 });
           if (!ctx2.showDecor) return;
           ctx2.add(drawPolyline(
             ctx2.pixi,
             buildScribblePath(ctx2.decor.scribbleSeed, 139, width * 0.82, height * 0.26, Math.min(width, height) * 0.06, 2),
-            palette.tone4,
+            palette2.tone4,
             1.4,
             0.6
           ), { delay: 0.28, span: 0.6 });
@@ -100729,7 +100823,7 @@ function __mpStylesBundle() {
           ], ctx2.palette.paper, 2, 0.6), { delay: 0.26, span: 0.5 });
         };
         cinemaTwin = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const inset = height * 0.16;
           const gutter = width * 0.04;
           const left = { x: width * 0.08, y: inset, width: width * 0.5, height: height - inset * 2 };
@@ -100740,20 +100834,20 @@ function __mpStylesBundle() {
             height: height - inset * 2 - height * 0.2
           };
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette.tone4, 0.96, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, -bleed, width + bleed * 2, height + bleed * 2), palette2.tone4, 0.96, ctx2.gradient),
             { span: 0.5 }
           );
           [left, right].forEach((hole, index) => {
             const polygon = rectPolygon(hole.x, hole.y, hole.width, hole.height);
             ctx2.add(
-              drawPolygonFill(ctx2.pixi, polygon, palette.tone1, index === 0 ? 0.4 : 0.85, ctx2.gradient),
+              drawPolygonFill(ctx2.pixi, polygon, palette2.tone1, index === 0 ? 0.4 : 0.85, ctx2.gradient),
               { delay: index * 0.08, span: 0.55, enterDX: (index === 0 ? -1 : 1) * width * 0.14 }
             );
-            ctx2.add(drawPolygonOutline(ctx2.pixi, polygon, palette.ink, 1.6, 0.5), { delay: 0.16 + index * 0.05, span: 0.5 });
+            ctx2.add(drawPolygonOutline(ctx2.pixi, polygon, palette2.ink, 1.6, 0.5), { delay: 0.16 + index * 0.05, span: 0.5 });
           });
           if (!ctx2.showDecor) return;
           ctx2.add(
-            drawHatchFill(ctx2.pixi, rectPolygon(right.x, right.y, right.width, right.height), buildHatchSpec(ctx2.seed, 151), palette.tone4, 0.35),
+            drawHatchFill(ctx2.pixi, rectPolygon(right.x, right.y, right.width, right.height), buildHatchSpec(ctx2.seed, 151), palette2.tone4, 0.35),
             { delay: 0.24, span: 0.6, grow: true }
           );
         };
@@ -100951,56 +101045,56 @@ function __mpStylesBundle() {
           );
         };
         bubbleDrift = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
-          addField(ctx2, palette.tone1);
+          addField(ctx2, palette2.tone1);
           const big = buildDiscField(ctx2.seed, 11, width, height, 8, unit2 * 0.115);
           const small2 = buildDiscField(ctx2.seed, 17, width, height, 13, unit2 * 0.042);
-          ctx2.add(drawDiscs(ctx2.pixi, big, palette.tone3, 0.88, ctx2.gradient), { delay: 0.05, span: 0.6, enterDY: height * 0.16, drift: true });
-          ctx2.add(drawRings(ctx2.pixi, big, palette.ink, 2, 0.55), { delay: 0.12, span: 0.55, enterDY: height * 0.12 });
-          ctx2.add(drawDiscs(ctx2.pixi, small2, palette.tone4, 0.7), { delay: 0.18, span: 0.6, enterDY: height * 0.22, drift: true });
+          ctx2.add(drawDiscs(ctx2.pixi, big, palette2.tone3, 0.88, ctx2.gradient), { delay: 0.05, span: 0.6, enterDY: height * 0.16, drift: true });
+          ctx2.add(drawRings(ctx2.pixi, big, palette2.ink, 2, 0.55), { delay: 0.12, span: 0.55, enterDY: height * 0.12 });
+          ctx2.add(drawDiscs(ctx2.pixi, small2, palette2.tone4, 0.7), { delay: 0.18, span: 0.6, enterDY: height * 0.22, drift: true });
           if (!ctx2.showDecor) return;
           ctx2.add(drawDiscs(ctx2.pixi, big.slice(0, 2).map((disc) => ({
             x: disc.x - disc.radius * 0.36,
             y: disc.y - disc.radius * 0.36,
             radius: disc.radius * 0.16
-          })), palette.paper, 0.85), { delay: 0.28, drift: true });
+          })), palette2.paper, 0.85), { delay: 0.28, drift: true });
         };
         cloudWindow = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const cx3 = width / 2;
           const cy3 = height * 0.52;
           const rx3 = width * 0.3;
           const ry3 = height * 0.3;
-          addField(ctx2, palette.tone3);
+          addField(ctx2, palette2.tone3);
           const cloud = lobedPolygon(cx3, cy3, rx3, ry3, 9, 0.1);
-          ctx2.add(drawPolygonFill(ctx2.pixi, lobedPolygon(cx3, cy3 + height * 0.025, rx3 * 1.05, ry3 * 1.05, 9, 0.1), palette.tone4, 0.5), { delay: 0.04, span: 0.6 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, cloud, palette.paper, 0.96, ctx2.gradient), { delay: 0.08, span: 0.55 });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, cloud, palette.ink, 2.4, 0.85), { delay: 0.12, span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, lobedPolygon(cx3, cy3 + height * 0.025, rx3 * 1.05, ry3 * 1.05, 9, 0.1), palette2.tone4, 0.5), { delay: 0.04, span: 0.6 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, cloud, palette2.paper, 0.96, ctx2.gradient), { delay: 0.08, span: 0.55 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, cloud, palette2.ink, 2.4, 0.85), { delay: 0.12, span: 0.5 });
           if (!ctx2.showDecor) return;
           ctx2.add(drawDiscs(ctx2.pixi, [
             { x: cx3 - rx3 * 1.16, y: cy3 + ry3 * 0.66, radius: unit2 * 0.035 },
             { x: cx3 - rx3 * 1.32, y: cy3 + ry3 * 0.9, radius: unit2 * 0.02 }
-          ], palette.paper, 0.92, ctx2.gradient), { delay: 0.22, drift: true });
+          ], palette2.paper, 0.92, ctx2.gradient), { delay: 0.22, drift: true });
         };
         heartBurst = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const lean = visualizerHash01(ctx2.seed, 3, 83) > 0.5 ? 1 : -1;
           const cx3 = width * 0.5;
           const cy3 = height * 0.52;
           const rx3 = width * 0.32;
           const ry3 = height * 0.4;
-          addField(ctx2, palette.tone4, 0.94);
+          addField(ctx2, palette2.tone4, 0.94);
           const main = rotatePolygon(heartPolygon(cx3, cy3, rx3, ry3), cx3, cy3, lean * 0.06);
           ctx2.add(drawPolygonFill(
             ctx2.pixi,
             rotatePolygon(heartPolygon(cx3 + lean * width * 0.022, cy3 + height * 0.025, rx3, ry3), cx3, cy3, lean * 0.06),
-            palette.tone2,
+            palette2.tone2,
             0.6
           ), { delay: 0.04, span: 0.6 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, main, palette.paper, 0.95, ctx2.gradient), { delay: 0.08, span: 0.55, enterDY: height * 0.1 });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, main, palette.ink, 3, 0.9), { delay: 0.14, span: 0.5, enterDY: height * 0.08 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, main, palette2.paper, 0.95, ctx2.gradient), { delay: 0.08, span: 0.55, enterDY: height * 0.1 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, main, palette2.ink, 3, 0.9), { delay: 0.14, span: 0.5, enterDY: height * 0.08 });
           [0.4, 0.24].forEach((scale, index) => {
             const x = lean > 0 ? width * (0.88 + index * 0.08) : width * (0.12 - index * 0.08);
             const y = height * (0.24 + index * 0.42);
@@ -101008,53 +101102,53 @@ function __mpStylesBundle() {
             ctx2.add(drawPolygonFill(
               ctx2.pixi,
               rotatePolygon(heartPolygon(0, 0, rx3 * scale, ry3 * scale), 0, 0, -lean * 0.22),
-              palette.tone2,
+              palette2.tone2,
               0.9,
               ctx2.gradient
             ), { delay: 0.2 + index * 0.06, span: 0.5, enterDX: lean * width * 0.12, drift: true }, group2);
           });
         };
         sparkleField = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
-          addField(ctx2, palette.tone1, 0.88);
+          addField(ctx2, palette2.tone1, 0.88);
           const seeds = buildDiscField(ctx2.seed, 23, width, height, 9, unit2 * 0.07);
           seeds.slice(0, 5).forEach((disc, index) => {
-            const star = starPolygon(0, 0, disc.radius, disc.radius * 0.16, 4, visualizerHash01(ctx2.seed, index, 29) * 0.9);
+            const star2 = starPolygon(0, 0, disc.radius, disc.radius * 0.16, 4, visualizerHash01(ctx2.seed, index, 29) * 0.9);
             const group2 = ctx2.createGroup(0, disc.x, disc.y);
-            ctx2.add(drawPolygonFill(ctx2.pixi, star, palette.tone4, 0.9, ctx2.gradient), { delay: 0.06 + index * 0.05, span: 0.5, drift: true }, group2);
+            ctx2.add(drawPolygonFill(ctx2.pixi, star2, palette2.tone4, 0.9, ctx2.gradient), { delay: 0.06 + index * 0.05, span: 0.5, drift: true }, group2);
           });
           ctx2.add(drawDiscs(
             ctx2.pixi,
             seeds.slice(5).map((disc) => ({ ...disc, radius: disc.radius * 0.22 })),
-            palette.tone4,
+            palette2.tone4,
             0.7
           ), { delay: 0.24, span: 0.55, drift: true });
           ctx2.add(
-            drawLines(ctx2.pixi, [{ x1: width * 0.08, y1: height * 0.74, x2: width * 0.92, y2: height * 0.72 }], palette.tone4, 1.2, 0.5),
+            drawLines(ctx2.pixi, [{ x1: width * 0.08, y1: height * 0.74, x2: width * 0.92, y2: height * 0.72 }], palette2.tone4, 1.2, 0.5),
             { delay: 0.3, span: 0.5, enterDX: -width * 0.12 }
           );
         };
         petalArc = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const fromLeft = visualizerHash01(ctx2.seed, 5, 89) > 0.5;
           const hubX = fromLeft ? -width * 0.1 : width * 1.1;
           const hubY = height * 0.12;
           const rx3 = width * 0.26;
           const ry3 = height * 0.085;
-          addField(ctx2, palette.tone2);
+          addField(ctx2, palette2.tone2);
           for (let index = 0; index < 5; index += 1) {
             const base = ellipsePolygon(hubX + (fromLeft ? rx3 : -rx3), hubY, rx3, ry3, 28);
             const petal = rotatePolygon(base, hubX, hubY, (fromLeft ? 1 : -1) * (0.18 + index * 0.3));
             ctx2.add(
-              drawPolygonFill(ctx2.pixi, petal, index % 2 === 0 ? palette.tone3 : palette.tone1, 0.9, ctx2.gradient),
+              drawPolygonFill(ctx2.pixi, petal, index % 2 === 0 ? palette2.tone3 : palette2.tone1, 0.9, ctx2.gradient),
               { delay: index * 0.05, span: 0.55, enterDY: -height * 0.1 }
             );
-            ctx2.add(drawPolygonOutline(ctx2.pixi, petal, palette.ink, 1.6, 0.5), { delay: 0.06 + index * 0.05, span: 0.5 });
+            ctx2.add(drawPolygonOutline(ctx2.pixi, petal, palette2.ink, 1.6, 0.5), { delay: 0.06 + index * 0.05, span: 0.5 });
           }
           const hub = ctx2.createGroup(0, hubX, hubY);
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, lobedPolygon(0, 0, width * 0.11, width * 0.11, 6, 0.34), palette.tone4, 0.9, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, lobedPolygon(0, 0, width * 0.11, width * 0.11, 6, 0.34), palette2.tone4, 0.9, ctx2.gradient),
             { delay: 0.28, span: 0.5, drift: true },
             hub
           );
@@ -101063,17 +101157,17 @@ function __mpStylesBundle() {
             x: fromLeft ? width * (0.78 + index * 0.07) : width * (0.22 - index * 0.07),
             y: height * (0.7 + index * 0.1),
             radius: height * (0.03 - index * 6e-3)
-          })), palette.tone4, 0.75, ctx2.gradient), { delay: 0.32, span: 0.5, drift: true });
+          })), palette2.tone4, 0.75, ctx2.gradient), { delay: 0.32, span: 0.5, drift: true });
         };
         scallopBand = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          addField(ctx2, palette.tone1, 0.9);
+          const { width, height, palette: palette2, bleed } = ctx2;
+          addField(ctx2, palette2.tone1, 0.9);
           const top = scallopBandPolygon(-bleed, width + bleed, -bleed, height * 0.28, 9);
           const bottom = scallopBandPolygon(-bleed, width + bleed, height + bleed, height * 0.72, 9);
-          ctx2.add(drawPolygonFill(ctx2.pixi, top, palette.tone3, 0.92, ctx2.gradient), { delay: 0.04, span: 0.55, enterDY: -height * 0.18 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, bottom, palette.tone4, 0.92, ctx2.gradient), { delay: 0.1, span: 0.55, enterDY: height * 0.18 });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, top, palette.ink, 2, 0.75), { delay: 0.14, span: 0.5, enterDY: -height * 0.12 });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, bottom, palette.ink, 2, 0.75), { delay: 0.18, span: 0.5, enterDY: height * 0.12 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, top, palette2.tone3, 0.92, ctx2.gradient), { delay: 0.04, span: 0.55, enterDY: -height * 0.18 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, bottom, palette2.tone4, 0.92, ctx2.gradient), { delay: 0.1, span: 0.55, enterDY: height * 0.18 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, top, palette2.ink, 2, 0.75), { delay: 0.14, span: 0.5, enterDY: -height * 0.12 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, bottom, palette2.ink, 2, 0.75), { delay: 0.18, span: 0.5, enterDY: height * 0.12 });
           if (!ctx2.showDecor) return;
           const pitch = (width + bleed * 2) / 9;
           const beads = Array.from({ length: 5 }, (_, index) => ({
@@ -101081,17 +101175,17 @@ function __mpStylesBundle() {
             y: height * 0.28,
             radius: Math.min(width, height) * 0.018
           }));
-          ctx2.add(drawDiscs(ctx2.pixi, beads, palette.ink, 0.7), { delay: 0.26, drift: true });
+          ctx2.add(drawDiscs(ctx2.pixi, beads, palette2.ink, 0.7), { delay: 0.26, drift: true });
         };
         ribbonLoop = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const sag = height * (0.06 + visualizerHash01(ctx2.seed, 7, 97) * 0.05) * (visualizerHash01(ctx2.seed, 9, 97) > 0.5 ? 1 : -1);
-          addField(ctx2, palette.tone2);
+          addField(ctx2, palette2.tone2);
           const band2 = arcRibbonPolygon(-bleed, width + bleed, height * 0.5, height * 0.3, sag);
           const echo = arcRibbonPolygon(-bleed, width + bleed, height * 0.68, height * 0.06, -sag);
-          ctx2.add(drawPolygonFill(ctx2.pixi, echo, palette.tone4, 0.7, ctx2.gradient), { delay: 0.04, span: 0.6, enterDX: -width * 0.16 });
-          ctx2.add(drawPolygonFill(ctx2.pixi, band2, palette.paper, 0.95, ctx2.gradient), { delay: 0.08, span: 0.55, enterDX: width * 0.18 });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, band2, palette.ink, 2.6, 0.85), { delay: 0.14, span: 0.5, enterDX: width * 0.14 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, echo, palette2.tone4, 0.7, ctx2.gradient), { delay: 0.04, span: 0.6, enterDX: -width * 0.16 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, band2, palette2.paper, 0.95, ctx2.gradient), { delay: 0.08, span: 0.55, enterDX: width * 0.18 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, band2, palette2.ink, 2.6, 0.85), { delay: 0.14, span: 0.5, enterDX: width * 0.14 });
           const knotX = width * (visualizerHash01(ctx2.seed, 11, 97) > 0.5 ? 0.24 : 0.76);
           const knotY = height * 0.5 + Math.sin((knotX + bleed) / (width + bleed * 2) * Math.PI) * sag;
           const bow = ctx2.createGroup(0, knotX, knotY);
@@ -101102,39 +101196,39 @@ function __mpStylesBundle() {
               0,
               side * 0.3
             );
-            ctx2.add(drawPolygonFill(ctx2.pixi, loop, palette.tone4, 0.92, ctx2.gradient), { delay: 0.2 + index * 0.04, span: 0.5, enterDX: side * width * 0.06 }, bow);
-            ctx2.add(drawPolygonOutline(ctx2.pixi, loop, palette.ink, 2, 0.8), { delay: 0.24 + index * 0.04, span: 0.5 }, bow);
+            ctx2.add(drawPolygonFill(ctx2.pixi, loop, palette2.tone4, 0.92, ctx2.gradient), { delay: 0.2 + index * 0.04, span: 0.5, enterDX: side * width * 0.06 }, bow);
+            ctx2.add(drawPolygonOutline(ctx2.pixi, loop, palette2.ink, 2, 0.8), { delay: 0.24 + index * 0.04, span: 0.5 }, bow);
           });
-          const knot = roundedRectPolygon(-width * 0.018, -height * 0.035, width * 0.036, height * 0.07, height * 0.02);
-          ctx2.add(drawPolygonFill(ctx2.pixi, knot, palette.tone4, 0.95, ctx2.gradient), { delay: 0.28, span: 0.5 }, bow);
-          ctx2.add(drawPolygonOutline(ctx2.pixi, knot, palette.ink, 2, 0.85), { delay: 0.3, span: 0.5 }, bow);
+          const knot2 = roundedRectPolygon(-width * 0.018, -height * 0.035, width * 0.036, height * 0.07, height * 0.02);
+          ctx2.add(drawPolygonFill(ctx2.pixi, knot2, palette2.tone4, 0.95, ctx2.gradient), { delay: 0.28, span: 0.5 }, bow);
+          ctx2.add(drawPolygonOutline(ctx2.pixi, knot2, palette2.ink, 2, 0.85), { delay: 0.3, span: 0.5 }, bow);
         };
         roundPlate = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
-          addField(ctx2, palette.tone3);
+          addField(ctx2, palette2.tone3);
           const plate = roundedRectPolygon(width * 0.16, height * 0.24, width * 0.68, height * 0.52, unit2 * 0.11);
           const inner = roundedRectPolygon(width * 0.19, height * 0.29, width * 0.62, height * 0.42, unit2 * 0.08);
-          ctx2.add(drawPolygonFill(ctx2.pixi, plate, palette.paper, 0.95, ctx2.gradient), { delay: 0.05, span: 0.55, enterDY: height * 0.06 });
-          ctx2.add(drawHatchFill(ctx2.pixi, inner, buildHatchSpec(ctx2.seed, 101, 1.3), palette.tone2, 0.35), { delay: 0.1, span: 0.6, grow: true });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, plate, palette.ink, 3, 0.9), { delay: 0.12, span: 0.5 });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, inner, palette.tone4, 1.2, 0.55), { delay: 0.16, span: 0.5 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, plate, palette2.paper, 0.95, ctx2.gradient), { delay: 0.05, span: 0.55, enterDY: height * 0.06 });
+          ctx2.add(drawHatchFill(ctx2.pixi, inner, buildHatchSpec(ctx2.seed, 101, 1.3), palette2.tone2, 0.35), { delay: 0.1, span: 0.6, grow: true });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, plate, palette2.ink, 3, 0.9), { delay: 0.12, span: 0.5 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, inner, palette2.tone4, 1.2, 0.55), { delay: 0.16, span: 0.5 });
           if (!ctx2.showDecor) return;
           ctx2.add(drawDiscs(ctx2.pixi, [
             { x: width * 0.22, y: height * 0.3, radius: unit2 * 0.016 },
             { x: width * 0.78, y: height * 0.3, radius: unit2 * 0.016 },
             { x: width * 0.22, y: height * 0.7, radius: unit2 * 0.016 },
             { x: width * 0.78, y: height * 0.7, radius: unit2 * 0.016 }
-          ], palette.ink, 0.75), { delay: 0.22, span: 0.5 });
+          ], palette2.ink, 0.75), { delay: 0.22, span: 0.5 });
         };
         haloBurst = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const cx3 = width * (0.44 + visualizerHash01(ctx2.seed, 13, 103) * 0.12);
           const cy3 = height * 0.5;
           const reach = Math.hypot(width, height) * 0.7;
           const wedges = 14;
-          addField(ctx2, palette.tone1);
+          addField(ctx2, palette2.tone1);
           for (let index = 0; index < wedges; index += 2) {
             const angle = index / wedges * Math.PI * 2 + visualizerHash01(ctx2.seed, index, 107) * 0.09;
             const spread = 0.11;
@@ -101145,15 +101239,15 @@ function __mpStylesBundle() {
               cy3 + Math.sin(angle - spread) * reach,
               cx3 + Math.cos(angle + spread) * reach,
               cy3 + Math.sin(angle + spread) * reach
-            ], palette.tone3, 0.55, ctx2.gradient), { delay: 0.04 + index * 0.012, span: 0.6 });
+            ], palette2.tone3, 0.55, ctx2.gradient), { delay: 0.04 + index * 0.012, span: 0.6 });
           }
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, ellipsePolygon(cx3, cy3, unit2 * 0.34, unit2 * 0.34, 48), palette.paper, 0.94, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, ellipsePolygon(cx3, cy3, unit2 * 0.34, unit2 * 0.34, 48), palette2.paper, 0.94, ctx2.gradient),
             { delay: 0.14, span: 0.55 }
           );
           [[0.34, 3], [0.44, 1.4]].forEach(([scale, stroke], index) => {
             ctx2.add(
-              drawRings(ctx2.pixi, [{ x: cx3, y: cy3, radius: unit2 * scale }], palette.ink, stroke, 0.75),
+              drawRings(ctx2.pixi, [{ x: cx3, y: cy3, radius: unit2 * scale }], palette2.ink, stroke, 0.75),
               { delay: 0.2 + index * 0.06, span: 0.5, drift: true }
             );
           });
@@ -101235,38 +101329,38 @@ function __mpStylesBundle() {
         init_temperaCurves();
         init_temperaCutout();
         irisHole = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const cx3 = width * 0.68;
           const cy3 = height * 0.42;
           const radius = unit2 * 0.3;
           const hole = circlePolygon(cx3, cy3, radius, 56);
-          addCutField(ctx2, palette.tone3, [hole]);
+          addCutField(ctx2, palette2.tone3, [hole]);
           addHoleLip(ctx2, hole, 3, 0.9, 0.08);
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-ctx2.bleed, cy3 - unit2 * 0.035, cx3 - radius * 0.7 + ctx2.bleed, unit2 * 0.07), palette.tone4, 0.9, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-ctx2.bleed, cy3 - unit2 * 0.035, cx3 - radius * 0.7 + ctx2.bleed, unit2 * 0.07), palette2.tone4, 0.9, ctx2.gradient),
             { delay: 0.14, span: 0.55, enterDX: -width * 0.12 }
           );
           if (!ctx2.showDecor) return;
-          ctx2.add(drawRings(ctx2.pixi, [{ x: cx3, y: cy3, radius: radius * 1.14 }], palette.tone4, 1.4, 0.6), { delay: 0.2, span: 0.5, drift: true });
+          ctx2.add(drawRings(ctx2.pixi, [{ x: cx3, y: cy3, radius: radius * 1.14 }], palette2.tone4, 1.4, 0.6), { delay: 0.2, span: 0.5, drift: true });
         };
         slotRail = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const top = height * 0.22;
           const slot = rectPolygon(-bleed, top, width + bleed * 2, height * 0.16);
-          addCutField(ctx2, palette.tone4, [slot]);
+          addCutField(ctx2, palette2.tone4, [slot]);
           addHoleLip(ctx2, slot, 2.4, 0.8, 0.1);
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(width * 0.66, top - height * 0.06, width * 0.12, height * 0.28), palette.tone2, 0.95, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(width * 0.66, top - height * 0.06, width * 0.12, height * 0.28), palette2.tone2, 0.95, ctx2.gradient),
             { delay: 0.16, span: 0.55, enterDY: -height * 0.1 }
           );
           ctx2.add(
-            drawLines(ctx2.pixi, [{ x1: -bleed, y1: top + height * 0.22, x2: width + bleed, y2: top + height * 0.22 }], palette.tone2, 1.4, 0.55),
+            drawLines(ctx2.pixi, [{ x1: -bleed, y1: top + height * 0.22, x2: width + bleed, y2: top + height * 0.22 }], palette2.tone2, 1.4, 0.55),
             { delay: 0.22, span: 0.5, enterDX: width * 0.14 }
           );
         };
         punchRow = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const radius = unit2 * 0.028;
           const holes = [];
@@ -101275,16 +101369,16 @@ function __mpStylesBundle() {
             holes.push(circlePolygon(x, height * 0.14, radius, 20));
             holes.push(circlePolygon(x, height * 0.86, radius, 20));
           }
-          addCutField(ctx2, palette.tone3, holes);
+          addCutField(ctx2, palette2.tone3, holes);
           [0.22, 0.78].forEach((y, index) => {
             ctx2.add(
-              drawLines(ctx2.pixi, [{ x1: 0, y1: height * y, x2: width, y2: height * y }], palette.tone4, 1.6, 0.6),
+              drawLines(ctx2.pixi, [{ x1: 0, y1: height * y, x2: width, y2: height * y }], palette2.tone4, 1.6, 0.6),
               { delay: 0.12 + index * 0.04, span: 0.5, enterDX: (index === 0 ? 1 : -1) * width * 0.12 }
             );
           });
         };
         filmGate = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const gate = rectPolygon(width * 0.2, height * 0.1, width * 0.6, height * 0.52);
           const holes = [gate];
@@ -101293,15 +101387,15 @@ function __mpStylesBundle() {
             holes.push(rectPolygon(width * 0.08, y, width * 0.05, height * 0.06));
             holes.push(rectPolygon(width * 0.87, y, width * 0.05, height * 0.06));
           }
-          addCutField(ctx2, palette.tone4, holes);
+          addCutField(ctx2, palette2.tone4, holes);
           addHoleLip(ctx2, gate, 3, 0.9, 0.08);
           ctx2.add(
-            drawHatchFill(ctx2.pixi, rectPolygon(width * 0.2, height * 0.68, width * 0.6, height * 0.1), buildHatchSpec(ctx2.seed, 131, 1.2), palette.tone2, 0.5),
+            drawHatchFill(ctx2.pixi, rectPolygon(width * 0.2, height * 0.68, width * 0.6, height * 0.1), buildHatchSpec(ctx2.seed, 131, 1.2), palette2.tone2, 0.5),
             { delay: 0.18, span: 0.6, grow: true }
           );
         };
         crossVent = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const cx3 = width * 0.5;
           const cy3 = height * 0.38;
           const arm = Math.min(width, height) * 0.3;
@@ -101332,13 +101426,13 @@ function __mpStylesBundle() {
             cx3 - bar,
             cy3 - bar
           ];
-          addCutField(ctx2, palette.tone3, [cross]);
+          addCutField(ctx2, palette2.tone3, [cross]);
           addHoleLip(ctx2, cross, 2.6, 0.85, 0.1);
           if (!ctx2.showDecor) return;
-          ctx2.add(drawRings(ctx2.pixi, [{ x: cx3, y: cy3, radius: arm * 1.24 }], palette.tone4, 1.2, 0.5), { delay: 0.2, span: 0.5 });
+          ctx2.add(drawRings(ctx2.pixi, [{ x: cx3, y: cy3, radius: arm * 1.24 }], palette2.tone4, 1.2, 0.5), { delay: 0.2, span: 0.5 });
         };
         louvre = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const holes = [];
           for (let index = 0; index < 6; index += 1) {
             const y = height * (0.08 + index * 0.1);
@@ -101355,14 +101449,14 @@ function __mpStylesBundle() {
               y + thickness
             ]);
           }
-          addCutField(ctx2, palette.tone4, holes);
+          addCutField(ctx2, palette2.tone4, holes);
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(width * 0.1, height * 0.72, width * 0.08, height * 0.2), palette.tone2, 0.9, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(width * 0.1, height * 0.72, width * 0.08, height * 0.2), palette2.tone2, 0.9, ctx2.gradient),
             { delay: 0.2, span: 0.55, enterDY: height * 0.1 }
           );
         };
         ringEye = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const cx3 = width * 0.5;
           const cy3 = height * 0.5;
@@ -101375,36 +101469,36 @@ function __mpStylesBundle() {
             const end = (index + 1) / segments * Math.PI * 2 - gap;
             return annularSectorPolygon(cx3, cy3, inner, outer, start, end, 8);
           });
-          addCutField(ctx2, palette.tone3, holes);
+          addCutField(ctx2, palette2.tone3, holes);
           ctx2.add(drawRings(ctx2.pixi, [
             { x: cx3, y: cy3, radius: inner },
             { x: cx3, y: cy3, radius: outer }
-          ], palette.ink, 2.4, 0.85), { delay: 0.12, span: 0.5 });
+          ], palette2.ink, 2.4, 0.85), { delay: 0.12, span: 0.5 });
         };
         notchStack = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const holes = [];
           for (let index = 0; index < 4; index += 1) {
             const size = unit2 * (0.26 - index * 0.05);
             holes.push(rectPolygon(width * (0.6 + index * 0.06), height * (0.1 + index * 0.19), size, size));
           }
-          addCutField(ctx2, palette.tone4, holes);
+          addCutField(ctx2, palette2.tone4, holes);
           holes.forEach((hole, index) => addHoleLip(ctx2, hole, 2, 0.75, 0.1 + index * 0.04));
         };
         wedgeGap = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const apexX = width * (0.4 + visualizerHash01(ctx2.seed, 3, 137) * 0.2);
           const wedge = [width * 0.1, -bleed, width * 0.92, -bleed, apexX, height * 0.56];
-          addCutField(ctx2, palette.tone3, [wedge]);
+          addCutField(ctx2, palette2.tone3, [wedge]);
           addHoleLip(ctx2, wedge, 3, 0.9, 0.08);
           ctx2.add(
-            drawLines(ctx2.pixi, [{ x1: apexX, y1: height * 0.58, x2: apexX, y2: height + bleed }], palette.tone4, 1.6, 0.6),
+            drawLines(ctx2.pixi, [{ x1: apexX, y1: height * 0.58, x2: apexX, y2: height + bleed }], palette2.tone4, 1.6, 0.6),
             { delay: 0.18, span: 0.5, enterDY: height * 0.12 }
           );
         };
         dotSieve = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const holes = [];
           for (let row = 0; row < 6; row += 1) {
@@ -101415,7 +101509,7 @@ function __mpStylesBundle() {
               holes.push(circlePolygon(x, height * (0.1 + row * 0.16), unit2 * 0.045 * density2 + unit2 * 0.012, 18));
             }
           }
-          addCutField(ctx2, palette.tone2, holes, { alpha: 0.92 });
+          addCutField(ctx2, palette2.tone2, holes, { alpha: 0.92 });
         };
         TEMPERA_APERTURE_COMPOSITIONS = {
           "iris-hole": irisHole,
@@ -101449,20 +101543,20 @@ function __mpStylesBundle() {
           );
         };
         sightMark = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const cx3 = width * 0.5;
           const cy3 = height * 0.5;
-          addField2(ctx2, palette.tone1);
+          addField2(ctx2, palette2.tone1);
           ctx2.add(drawLines(ctx2.pixi, [
             { x1: -bleed, y1: cy3, x2: width + bleed, y2: cy3 },
             { x1: cx3, y1: -bleed, x2: cx3, y2: height + bleed }
-          ], palette.tone4, 1.4, 0.6), { delay: 0.04, span: 0.55, enterDX: width * 0.1 });
+          ], palette2.tone4, 1.4, 0.6), { delay: 0.04, span: 0.55, enterDX: width * 0.1 });
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(width * 0.24, height * 0.36, width * 0.52, height * 0.28), palette.tone3, 0.94, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(width * 0.24, height * 0.36, width * 0.52, height * 0.28), palette2.tone3, 0.94, ctx2.gradient),
             { delay: 0.1, span: 0.55, enterDY: height * 0.06 }
           );
           ctx2.add(
-            drawPolygonOutline(ctx2.pixi, rectPolygon(width * 0.2, height * 0.32, width * 0.6, height * 0.36), palette.ink, 2.4, 0.85),
+            drawPolygonOutline(ctx2.pixi, rectPolygon(width * 0.2, height * 0.32, width * 0.6, height * 0.36), palette2.ink, 2.4, 0.85),
             { delay: 0.16, span: 0.5 }
           );
           if (!ctx2.showDecor) return;
@@ -101472,19 +101566,19 @@ function __mpStylesBundle() {
             ctx2.add(drawLines(ctx2.pixi, [
               { x1: x, y1: y, x2: x + sx3 * width * 0.04, y2: y },
               { x1: x, y1: y, x2: x, y2: y + sy3 * height * 0.05 }
-            ], palette.ink, 3, 0.8), { delay: 0.2 + index * 0.03, span: 0.5 });
+            ], palette2.ink, 3, 0.8), { delay: 0.2 + index * 0.03, span: 0.5 });
           });
         };
         dialScale = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const cx3 = width * 0.5;
           const cy3 = height * 0.5;
-          addField2(ctx2, palette.tone2);
+          addField2(ctx2, palette2.tone2);
           ctx2.add(drawPolygonFill(
             ctx2.pixi,
             annularSectorPolygon(cx3, cy3, unit2 * 0.34, unit2 * 0.44, 0, Math.PI * 2 - 6e-3, 60),
-            palette.tone4,
+            palette2.tone4,
             0.92,
             ctx2.gradient
           ), { delay: 0.05, span: 0.6 });
@@ -101498,7 +101592,7 @@ function __mpStylesBundle() {
               y2: cy3 + Math.sin(angle) * unit2 * 0.5
             };
           });
-          ctx2.add(drawLines(ctx2.pixi, ticks, palette.ink, 1.6, 0.7), { delay: 0.14, span: 0.55 });
+          ctx2.add(drawLines(ctx2.pixi, ticks, palette2.ink, 1.6, 0.7), { delay: 0.14, span: 0.55 });
           const pointer = 0.4 + visualizerHash01(ctx2.seed, 5, 149) * 0.5;
           ctx2.add(drawPolygonFill(ctx2.pixi, axisRect(
             cx3 + Math.cos(pointer * Math.PI * 2) * unit2 * 0.2,
@@ -101506,12 +101600,12 @@ function __mpStylesBundle() {
             unit2 * 0.4,
             unit2 * 0.035,
             pointer * Math.PI * 2
-          ), palette.ink, 0.9), { delay: 0.2, span: 0.5 });
+          ), palette2.ink, 0.9), { delay: 0.2, span: 0.5 });
         };
         chevronRun = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const focus = 2;
-          addField2(ctx2, palette.tone1);
+          addField2(ctx2, palette2.tone1);
           for (let index = 0; index < 5; index += 1) {
             const y = height * (0.02 + index * 0.24);
             const rise = height * 0.12;
@@ -101531,15 +101625,15 @@ function __mpStylesBundle() {
               y + thickness
             ];
             ctx2.add(
-              drawPolygonFill(ctx2.pixi, chevron, index === focus ? palette.tone4 : palette.tone3, index === focus ? 0.95 : 0.7, ctx2.gradient),
+              drawPolygonFill(ctx2.pixi, chevron, index === focus ? palette2.tone4 : palette2.tone3, index === focus ? 0.95 : 0.7, ctx2.gradient),
               { delay: index * 0.04, span: 0.55, enterDY: -height * 0.12 }
             );
           }
         };
         tallyColumn = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const x = width * 0.82;
-          addField2(ctx2, palette.tone1);
+          addField2(ctx2, palette2.tone1);
           const marks = Array.from({ length: 11 }, (_, index) => {
             const long = index % 4 === 0;
             return {
@@ -101549,24 +101643,24 @@ function __mpStylesBundle() {
               y2: height * (0.1 + index * 0.075)
             };
           });
-          ctx2.add(drawLines(ctx2.pixi, marks, palette.tone4, 2.4, 0.75), { delay: 0.06, span: 0.6, enterDX: width * 0.1 });
+          ctx2.add(drawLines(ctx2.pixi, marks, palette2.tone4, 2.4, 0.75), { delay: 0.06, span: 0.6, enterDX: width * 0.1 });
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(x - width * 0.02, height * 0.4, width * 0.16, height * 0.12), palette.tone4, 0.95, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(x - width * 0.02, height * 0.4, width * 0.16, height * 0.12), palette2.tone4, 0.95, ctx2.gradient),
             { delay: 0.16, span: 0.55, enterDX: width * 0.14 }
           );
-          ctx2.add(drawLines(ctx2.pixi, [{ x1: x, y1: height * 0.06, x2: x, y2: height * 0.92 }], palette.ink, 1.6, 0.6), { delay: 0.2, span: 0.5 });
+          ctx2.add(drawLines(ctx2.pixi, [{ x1: x, y1: height * 0.06, x2: x, y2: height * 0.92 }], palette2.ink, 1.6, 0.6), { delay: 0.2, span: 0.5 });
         };
         gridFocus = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const left = width * 0.08;
           const top = height * 0.12;
           const cellWidth = width * 0.84 / 4;
           const cellHeight = height * 0.76 / 3;
           const cell = (column, row) => rectPolygon(left + cellWidth * column, top + cellHeight * row, cellWidth, cellHeight);
-          addCutField(ctx2, palette.tone2, [cell(0, 0), cell(3, 2)]);
+          addCutField(ctx2, palette2.tone2, [cell(0, 0), cell(3, 2)]);
           addHoleLip(ctx2, cell(0, 0), 2, 0.7, 0.1);
           addHoleLip(ctx2, cell(3, 2), 2, 0.7, 0.14);
-          ctx2.add(drawPolygonFill(ctx2.pixi, cell(3, 0), palette.tone4, 0.95, ctx2.gradient), { delay: 0.08, span: 0.55, enterDX: width * 0.08 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, cell(3, 0), palette2.tone4, 0.95, ctx2.gradient), { delay: 0.08, span: 0.55, enterDX: width * 0.08 });
           const lines = [];
           for (let column = 0; column <= 4; column += 1) {
             lines.push({ x1: left + cellWidth * column, y1: top, x2: left + cellWidth * column, y2: top + cellHeight * 3 });
@@ -101574,69 +101668,69 @@ function __mpStylesBundle() {
           for (let row = 0; row <= 3; row += 1) {
             lines.push({ x1: left, y1: top + cellHeight * row, x2: left + cellWidth * 4, y2: top + cellHeight * row });
           }
-          ctx2.add(drawLines(ctx2.pixi, lines, palette.tone4, 1.2, 0.6), { delay: 0.16, span: 0.55 });
+          ctx2.add(drawLines(ctx2.pixi, lines, palette2.tone4, 1.2, 0.6), { delay: 0.16, span: 0.55 });
         };
         axisCaps = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const cx3 = width * 0.5;
           const cy3 = height * 0.42;
           const bar = axisRect(cx3, cy3, flowSpan(ctx2), unit2 * 0.22, ctx2.flowAngle);
           const port = circlePolygon(cx3, cy3, unit2 * 0.08, 32);
-          addCutField(ctx2, palette.tone1, [port], { alpha: 0.92 });
+          addCutField(ctx2, palette2.tone1, [port], { alpha: 0.92 });
           ctx2.add(
-            drawPolygonFillWithHoles(ctx2.pixi, bar, [port], palette.tone4, 0.94, ctx2.gradient),
+            drawPolygonFillWithHoles(ctx2.pixi, bar, [port], palette2.tone4, 0.94, ctx2.gradient),
             { delay: 0.05, span: 0.6 }
           );
-          ctx2.add(drawRings(ctx2.pixi, [{ x: cx3, y: cy3, radius: unit2 * 0.08 }], palette.ink, 2.4, 0.85), { delay: 0.12, span: 0.5 });
+          ctx2.add(drawRings(ctx2.pixi, [{ x: cx3, y: cy3, radius: unit2 * 0.08 }], palette2.ink, 2.4, 0.85), { delay: 0.12, span: 0.5 });
           [1, -1].forEach((side, index) => {
             const distance2 = unit2 * 0.46;
             const capX = cx3 + Math.cos(ctx2.flowAngle) * distance2 * side;
             const capY = cy3 + Math.sin(ctx2.flowAngle) * distance2 * side;
             ctx2.add(
-              drawPolygonFill(ctx2.pixi, axisRect(capX, capY, unit2 * 0.1, unit2 * 0.34, ctx2.flowAngle), palette.ink, 0.85),
+              drawPolygonFill(ctx2.pixi, axisRect(capX, capY, unit2 * 0.1, unit2 * 0.34, ctx2.flowAngle), palette2.ink, 0.85),
               { delay: 0.16 + index * 0.04, span: 0.5 }
             );
           });
         };
         strobeSlats = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          addField2(ctx2, palette.tone1);
+          const { width, height, palette: palette2, bleed } = ctx2;
+          addField2(ctx2, palette2.tone1);
           const widths = [0.06, 0.03, 0.09, 0.04, 0.34, 0.04, 0.08, 0.03, 0.06];
           let cursor = width * 0.03;
           widths.forEach((fraction, index) => {
             const slat = rectPolygon(cursor, -bleed, width * fraction, height + bleed * 2);
-            const wide = fraction > 0.2;
+            const wide2 = fraction > 0.2;
             ctx2.add(
-              drawPolygonFill(ctx2.pixi, slat, wide ? palette.tone2 : palette.tone4, wide ? 0.9 : 0.85, ctx2.gradient),
+              drawPolygonFill(ctx2.pixi, slat, wide2 ? palette2.tone2 : palette2.tone4, wide2 ? 0.9 : 0.85, ctx2.gradient),
               { delay: index * 0.03, span: 0.55, enterDY: (index % 2 === 0 ? 1 : -1) * height * 0.14 }
             );
             cursor += width * (fraction + 0.02);
           });
         };
         offsetPlate = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const step = unit2 * 0.06;
           const holeX = width * 0.72;
           const holeY = height * 0.36;
           const hole = circlePolygon(holeX, holeY, unit2 * 0.05, 28);
-          addCutField(ctx2, palette.tone1, [hole], { alpha: 0.9 });
-          [palette.tone2, palette.tone3, palette.tone4].forEach((tone, index) => {
+          addCutField(ctx2, palette2.tone1, [hole], { alpha: 0.9 });
+          [palette2.tone2, palette2.tone3, palette2.tone4].forEach((tone, index) => {
             const plate = rectPolygon(width * 0.2 + step * index, height * 0.2 + step * index, width * 0.5, height * 0.5);
             ctx2.add(
               drawPolygonFillWithHoles(ctx2.pixi, plate, [hole], tone, index === 2 ? 0.95 : 0.8, ctx2.gradient),
               { delay: index * 0.06, span: 0.55, enterDX: -step * 2, enterDY: -step }
             );
           });
-          ctx2.add(drawRings(ctx2.pixi, [{ x: holeX, y: holeY, radius: unit2 * 0.05 }], palette.ink, 2, 0.8), { delay: 0.22, span: 0.5 });
+          ctx2.add(drawRings(ctx2.pixi, [{ x: holeX, y: holeY, radius: unit2 * 0.05 }], palette2.ink, 2, 0.8), { delay: 0.22, span: 0.5 });
         };
         radialComb = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const hubX = width * 1.06;
           const hubY = height * 1.1;
           const reach = Math.hypot(width, height) * 1.3;
-          addField2(ctx2, palette.tone2);
+          addField2(ctx2, palette2.tone2);
           const rays2 = Array.from({ length: 11 }, (_, index) => {
             const angle = Math.PI + 0.16 + index * 0.062;
             return {
@@ -101646,7 +101740,7 @@ function __mpStylesBundle() {
               y2: hubY + Math.sin(angle) * reach
             };
           });
-          ctx2.add(drawLines(ctx2.pixi, rays2, palette.tone4, 2.6, 0.8), { delay: 0.06, span: 0.6 });
+          ctx2.add(drawLines(ctx2.pixi, rays2, palette2.tone4, 2.6, 0.8), { delay: 0.06, span: 0.6 });
           const start = Math.PI + 0.44;
           const end = Math.PI + 0.56;
           ctx2.add(drawPolygonFill(ctx2.pixi, [
@@ -101656,17 +101750,17 @@ function __mpStylesBundle() {
             hubY + Math.sin(start) * reach,
             hubX + Math.cos(end) * reach,
             hubY + Math.sin(end) * reach
-          ], palette.tone4, 0.95, ctx2.gradient), { delay: 0.14, span: 0.6 });
+          ], palette2.tone4, 0.95, ctx2.gradient), { delay: 0.14, span: 0.6 });
           if (!ctx2.showDecor) return;
           ctx2.add(
-            drawHatchFill(ctx2.pixi, rectPolygon(width * 0.06, height * 0.08, width * 0.2, height * 0.14), buildHatchSpec(ctx2.seed, 151), palette.tone4, 0.4),
+            drawHatchFill(ctx2.pixi, rectPolygon(width * 0.06, height * 0.08, width * 0.2, height * 0.14), buildHatchSpec(ctx2.seed, 151), palette2.tone4, 0.4),
             { delay: 0.24, span: 0.6, grow: true }
           );
         };
         bracketTarget = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const box = rectPolygon(width * 0.28, height * 0.54, width * 0.44, height * 0.34);
-          addCutField(ctx2, palette.tone3, [box]);
+          addCutField(ctx2, palette2.tone3, [box]);
           addHoleLip(ctx2, box, 2.4, 0.85, 0.08);
           const arm = Math.min(width, height) * 0.08;
           [[0.28, 0.54, 1, 1], [0.72, 0.54, -1, 1], [0.28, 0.88, 1, -1], [0.72, 0.88, -1, -1]].forEach(([fx3, fy3, sx3, sy3], index) => {
@@ -101675,10 +101769,10 @@ function __mpStylesBundle() {
             ctx2.add(drawLines(ctx2.pixi, [
               { x1: x, y1: y, x2: x + sx3 * arm, y2: y },
               { x1: x, y1: y, x2: x, y2: y + sy3 * arm }
-            ], palette.ink, 3.5, 0.9), { delay: 0.12 + index * 0.04, span: 0.5, enterDX: sx3 * width * 0.05 });
+            ], palette2.ink, 3.5, 0.9), { delay: 0.12 + index * 0.04, span: 0.5, enterDX: sx3 * width * 0.05 });
           });
           ctx2.add(
-            drawLines(ctx2.pixi, [{ x1: width * 0.1, y1: height * 0.44, x2: width * 0.9, y2: height * 0.44 }], palette.tone4, 1.6, 0.6),
+            drawLines(ctx2.pixi, [{ x1: width * 0.1, y1: height * 0.44, x2: width * 0.9, y2: height * 0.44 }], palette2.tone4, 1.6, 0.6),
             { delay: 0.24, span: 0.5, enterDX: -width * 0.1 }
           );
         };
@@ -101724,22 +101818,22 @@ function __mpStylesBundle() {
           });
         };
         flowChannel = (ctx2) => {
-          const { width, palette } = ctx2;
+          const { width, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, ctx2.height);
           const slot = channel(ctx2, width * 0.26, unit2 * 0.3);
-          addCutField(ctx2, palette.tone3, [slot]);
+          addCutField(ctx2, palette2.tone3, [slot]);
           addHoleLip(ctx2, slot, 2.6, 0.85, 0.08);
           addRails(ctx2, width * 0.26, unit2 * 0.19);
         };
         twinChannel = (ctx2) => {
-          const { width, palette } = ctx2;
+          const { width, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, ctx2.height);
           const slots = [channel(ctx2, -width * 0.34, unit2 * 0.16), channel(ctx2, width * 0.34, unit2 * 0.16)];
-          addCutField(ctx2, palette.tone4, slots);
+          addCutField(ctx2, palette2.tone4, slots);
           slots.forEach((slot, index) => addHoleLip(ctx2, slot, 2.4, 0.8, 0.1 + index * 0.04));
         };
         reedRun = (ctx2) => {
-          const { width, palette } = ctx2;
+          const { width, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, ctx2.height);
           const slots = [];
           [-1, 1].forEach((side) => {
@@ -101747,43 +101841,43 @@ function __mpStylesBundle() {
               slots.push(channel(ctx2, side * width * (0.22 + index * 0.08), unit2 * 0.035));
             }
           });
-          addCutField(ctx2, palette.tone2, slots, { alpha: 0.9 });
+          addCutField(ctx2, palette2.tone2, slots, { alpha: 0.9 });
           addRails(ctx2, 0, width * 0.17, 0.4);
         };
         taperChannel = (ctx2) => {
-          const { width, palette } = ctx2;
+          const { width, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, ctx2.height);
           const half = flowSpan(ctx2) / 2;
-          const wide = unit2 * 0.24;
+          const wide2 = unit2 * 0.24;
           const narrow = unit2 * 0.06;
           const offset = width * 0.24;
           const corners = [
-            flowPoint(ctx2, -half, offset - wide),
-            flowPoint(ctx2, -half, offset + wide),
+            flowPoint(ctx2, -half, offset - wide2),
+            flowPoint(ctx2, -half, offset + wide2),
             flowPoint(ctx2, half, offset + narrow),
             flowPoint(ctx2, half, offset - narrow)
           ];
           const slot = corners.flatMap((point) => [point.x, point.y]);
-          addCutField(ctx2, palette.tone3, [slot]);
+          addCutField(ctx2, palette2.tone3, [slot]);
           addHoleLip(ctx2, slot, 2.6, 0.85, 0.08);
         };
         chainPorts = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const offset = width * 0.28;
           const spacing = height * 0.26;
           const ports = [-1.5, -0.5, 0.5, 1.5].map((step) => flowPoint(ctx2, step * spacing, offset));
-          addCutField(ctx2, palette.tone4, ports.map((port) => circlePolygon(port.x, port.y, unit2 * 0.11, 40)));
+          addCutField(ctx2, palette2.tone4, ports.map((port) => circlePolygon(port.x, port.y, unit2 * 0.11, 40)));
           ctx2.add(
-            drawRings(ctx2.pixi, ports.map((port) => ({ x: port.x, y: port.y, radius: unit2 * 0.11 })), palette.ink, 2.4, 0.85),
+            drawRings(ctx2.pixi, ports.map((port) => ({ x: port.x, y: port.y, radius: unit2 * 0.11 })), palette2.ink, 2.4, 0.85),
             { delay: 0.1, span: 0.55 }
           );
-          const head = flowPoint(ctx2, -spacing * 2.4, offset);
-          const tail = flowPoint(ctx2, spacing * 2.4, offset);
-          ctx2.add(drawLines(ctx2.pixi, [{ x1: head.x, y1: head.y, x2: tail.x, y2: tail.y }], palette.tone2, 1.6, 0.6), { delay: 0.18, span: 0.5 });
+          const head2 = flowPoint(ctx2, -spacing * 2.4, offset);
+          const tail2 = flowPoint(ctx2, spacing * 2.4, offset);
+          ctx2.add(drawLines(ctx2.pixi, [{ x1: head2.x, y1: head2.y, x2: tail2.x, y2: tail2.y }], palette2.tone2, 1.6, 0.6), { delay: 0.18, span: 0.5 });
         };
         dashChannel = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const offset = width * 0.24;
           const step = height * 0.32;
@@ -101792,11 +101886,11 @@ function __mpStylesBundle() {
             const centre = flowPoint(ctx2, index * step, offset);
             return axisRect(centre.x, centre.y, step * 0.72, unit2 * 0.22, angle);
           });
-          addCutField(ctx2, palette.tone3, slots);
+          addCutField(ctx2, palette2.tone3, slots);
           slots.forEach((slot, index) => addHoleLip(ctx2, slot, 2.2, 0.8, 0.08 + index * 0.03));
         };
         windowRun = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const offset = width * 0.27;
           const step = height * 0.36;
@@ -101811,21 +101905,21 @@ function __mpStylesBundle() {
               angle + Math.PI / 2
             );
           });
-          addCutField(ctx2, palette.tone4, slots);
+          addCutField(ctx2, palette2.tone4, slots);
           slots.forEach((slot, index) => addHoleLip(ctx2, slot, 2.4, 0.85, 0.08 + index * 0.03));
         };
         bridgeSpan = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const slot = channel(ctx2, 0, unit2 * 0.62);
-          addCutField(ctx2, palette.tone4, [slot]);
+          addCutField(ctx2, palette2.tone4, [slot]);
           addHoleLip(ctx2, slot, 2.6, 0.8, 0.08);
           const band2 = axisRect(width / 2, height / 2, flowSpan(ctx2), height * 0.46, channelAxis(ctx2) + Math.PI / 2);
-          ctx2.add(drawPolygonFill(ctx2.pixi, band2, palette.tone3, 0.95, ctx2.gradient), { delay: 0.12, span: 0.6, enterDX: -width * 0.16 });
-          ctx2.add(drawPolygonOutline(ctx2.pixi, band2, palette.ink, 2, 0.7), { delay: 0.2, span: 0.5, enterDX: width * 0.1 });
+          ctx2.add(drawPolygonFill(ctx2.pixi, band2, palette2.tone3, 0.95, ctx2.gradient), { delay: 0.12, span: 0.6, enterDX: -width * 0.16 });
+          ctx2.add(drawPolygonOutline(ctx2.pixi, band2, palette2.ink, 2, 0.7), { delay: 0.2, span: 0.5, enterDX: width * 0.1 });
         };
         braidChannel = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const angle = channelAxis(ctx2);
           const pitch = height * 0.42;
@@ -101836,15 +101930,15 @@ function __mpStylesBundle() {
               slots.push(axisRect(centre.x, centre.y, pitch * 0.78, unit2 * 0.16, angle));
             }
           });
-          addCutField(ctx2, palette.tone3, slots);
+          addCutField(ctx2, palette2.tone3, slots);
           slots.forEach((slot, index) => addHoleLip(ctx2, slot, 2.2, 0.8, 0.08 + index * 0.025));
         };
         portLadder = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const unit2 = Math.min(width, height);
           const offset = width * 0.3;
           const slot = channel(ctx2, offset, unit2 * 0.14);
-          addCutField(ctx2, palette.tone2, [slot]);
+          addCutField(ctx2, palette2.tone2, [slot]);
           addHoleLip(ctx2, slot, 2.2, 0.8, 0.08);
           const rungs = Array.from({ length: 9 }, (_, index) => {
             const distance2 = (index - 4) * height * 0.13;
@@ -101853,7 +101947,7 @@ function __mpStylesBundle() {
             const outer = flowPoint(ctx2, distance2, offset - unit2 * (long ? 0.22 : 0.15));
             return { x1: inner.x, y1: inner.y, x2: outer.x, y2: outer.y };
           });
-          ctx2.add(drawLines(ctx2.pixi, rungs, palette.tone4, 2, 0.7), { delay: 0.14, span: 0.6 });
+          ctx2.add(drawLines(ctx2.pixi, rungs, palette2.tone4, 2, 0.7), { delay: 0.14, span: 0.6 });
         };
         TEMPERA_CORRIDOR_COMPOSITIONS = {
           "flow-channel": flowChannel,
@@ -101923,7 +102017,7 @@ function __mpStylesBundle() {
           });
         };
         addCornerTicks = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const inset = Math.min(width, height) * 0.06;
           const arm = Math.min(width, height) * 0.05;
           [[1, 1], [-1, -1]].forEach(([sx3, sy3], index) => {
@@ -101932,7 +102026,7 @@ function __mpStylesBundle() {
             ctx2.add(drawLines(ctx2.pixi, [
               { x1: x, y1: y, x2: x + sx3 * arm, y2: y },
               { x1: x, y1: y, x2: x, y2: y + sy3 * arm }
-            ], palette.paper, 1.6, 0.6), { delay: 0.26 + index * 0.04, span: 0.5 });
+            ], palette2.paper, 1.6, 0.6), { delay: 0.26 + index * 0.04, span: 0.5 });
           });
         };
         addWireTrace = (ctx2, cx3, cy3, radius) => {
@@ -101956,12 +102050,12 @@ function __mpStylesBundle() {
         init_temperaCutout();
         init_temperaMonolithKit();
         apexMass = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const apexX = width * (0.46 + visualizerHash01(ctx2.seed, 3, 227) * 0.12);
           const apexY = height * 0.38;
-          addGround(ctx2, palette.tone1);
+          addGround(ctx2, palette2.tone1);
           const mass = [-bleed, height + bleed, apexX, apexY, width + bleed, height + bleed];
-          addMass(ctx2, mass, palette.tone3, { enterDY: height * 0.1 });
+          addMass(ctx2, mass, palette2.tone3, { enterDY: height * 0.1 });
           addFaceRuling(ctx2, [apexX, apexY, width + bleed, height + bleed, apexX + width * 0.24, height + bleed], 229);
           addSurveyLines(ctx2, 3);
           if (!ctx2.showDecor) return;
@@ -101969,9 +102063,9 @@ function __mpStylesBundle() {
           addWireTrace(ctx2, width * 0.12, height * 0.84, Math.min(width, height) * 0.09);
         };
         ziggurat = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          addGround(ctx2, palette.tone1);
-          const tones = [palette.tone4, palette.tone3, palette.tone3, palette.tone2];
+          const { width, height, palette: palette2, bleed } = ctx2;
+          addGround(ctx2, palette2.tone1);
+          const tones = [palette2.tone4, palette2.tone3, palette2.tone3, palette2.tone2];
           for (let course = 0; course < 4; course += 1) {
             const half = width * (0.44 - course * 0.09);
             const top = height * (0.9 - course * 0.13) - height * 0.13;
@@ -101986,12 +102080,12 @@ function __mpStylesBundle() {
           addCornerTicks(ctx2);
         };
         slabWall = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const edge = width * 0.36;
-          addGround(ctx2, palette.tone1);
-          addMass(ctx2, rectPolygon(edge, -bleed, width - edge + bleed, height + bleed * 2), palette.tone3, { edge: false });
+          addGround(ctx2, palette2.tone1);
+          addMass(ctx2, rectPolygon(edge, -bleed, width - edge + bleed, height + bleed * 2), palette2.tone3, { edge: false });
           ctx2.add(
-            drawLines(ctx2.pixi, [{ x1: edge, y1: -bleed, x2: edge, y2: height + bleed }], palette.ink, 3.5, 0.9),
+            drawLines(ctx2.pixi, [{ x1: edge, y1: -bleed, x2: edge, y2: height + bleed }], palette2.ink, 3.5, 0.9),
             { delay: 0.1, span: 0.55, enterDX: width * 0.06 }
           );
           addFaceRuling(ctx2, rectPolygon(width * 0.62, height * 0.1, width * 0.3, height * 0.8), 233);
@@ -102000,73 +102094,73 @@ function __mpStylesBundle() {
           addWireTrace(ctx2, width * 0.16, height * 0.24, Math.min(width, height) * 0.08);
         };
         cantilever = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          addGround(ctx2, palette.tone1);
-          addMass(ctx2, rectPolygon(0.16 * width, height * 0.5, width * 0.1, height * 0.5 + bleed), palette.tone4, {
+          const { width, height, palette: palette2, bleed } = ctx2;
+          addGround(ctx2, palette2.tone1);
+          addMass(ctx2, rectPolygon(0.16 * width, height * 0.5, width * 0.1, height * 0.5 + bleed), palette2.tone4, {
             delay: 0.02,
             enterDY: height * 0.1,
             edge: false
           });
-          addMass(ctx2, rectPolygon(-bleed, height * 0.34, width * 0.78 + bleed, height * 0.16), palette.tone3, {
+          addMass(ctx2, rectPolygon(-bleed, height * 0.34, width * 0.78 + bleed, height * 0.16), palette2.tone3, {
             delay: 0.08,
             enterDX: -width * 0.14
           });
-          addFaceRuling(ctx2, rectPolygon(width * 0.3, height * 0.36, width * 0.44, height * 0.12), 239, palette.paper, 0.35);
+          addFaceRuling(ctx2, rectPolygon(width * 0.3, height * 0.36, width * 0.44, height * 0.12), 239, palette2.paper, 0.35);
           addSurveyLines(ctx2, 2);
           if (!ctx2.showDecor) return;
           addCornerTicks(ctx2);
         };
         pylonPair = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const bay = rectPolygon(width * 0.26, height * 0.3, width * 0.48, height * 0.7 + bleed);
-          addCutField(ctx2, palette.tone1, [bay], { alpha: 0.94 });
+          addCutField(ctx2, palette2.tone1, [bay], { alpha: 0.94 });
           addHoleLip(ctx2, bay, 2, 0.6, 0.12);
           [0.1, 0.74].forEach((x, index) => {
-            addMass(ctx2, rectPolygon(width * x, height * 0.28, width * 0.16, height * 0.72 + bleed), palette.tone4, {
+            addMass(ctx2, rectPolygon(width * x, height * 0.28, width * 0.16, height * 0.72 + bleed), palette2.tone4, {
               delay: 0.04 + index * 0.05,
               enterDY: height * 0.08,
               edgeWidth: 2
             });
           });
-          addMass(ctx2, rectPolygon(width * 0.04, height * 0.14, width * 0.92, height * 0.16), palette.tone3, {
+          addMass(ctx2, rectPolygon(width * 0.04, height * 0.14, width * 0.92, height * 0.16), palette2.tone3, {
             delay: 0.14,
             enterDY: -height * 0.1
           });
           addSurveyLines(ctx2, 2);
         };
         bunkerSlit = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const slit = rectPolygon(-bleed, height * 0.62, width + bleed * 2, height * 0.06);
-          addCutField(ctx2, palette.tone1, [slit], { alpha: 0.94 });
+          addCutField(ctx2, palette2.tone1, [slit], { alpha: 0.94 });
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, height * 0.34, width + bleed * 2, height * 0.28), palette.tone4, 0.95, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, height * 0.34, width + bleed * 2, height * 0.28), palette2.tone4, 0.95, ctx2.gradient),
             { delay: 0.05, span: 0.6, enterDY: -height * 0.08 }
           );
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, height * 0.68, width + bleed * 2, height * 0.32 + bleed), palette.tone4, 0.95, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, height * 0.68, width + bleed * 2, height * 0.32 + bleed), palette2.tone4, 0.95, ctx2.gradient),
             { delay: 0.08, span: 0.6, enterDY: height * 0.1 }
           );
           ctx2.add(drawLines(ctx2.pixi, [
             { x1: -bleed, y1: height * 0.34, x2: width + bleed, y2: height * 0.34 }
-          ], palette.ink, 3, 0.85), { delay: 0.14, span: 0.5 });
-          addFaceRuling(ctx2, rectPolygon(width * 0.08, height * 0.72, width * 0.36, height * 0.2), 241, palette.paper, 0.3);
+          ], palette2.ink, 3, 0.85), { delay: 0.14, span: 0.5 });
+          addFaceRuling(ctx2, rectPolygon(width * 0.08, height * 0.72, width * 0.36, height * 0.2), 241, palette2.paper, 0.3);
           addSurveyLines(ctx2, 2);
         };
         plinthStack = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          addGround(ctx2, palette.tone1);
-          addMass(ctx2, rectPolygon(width * 0.06, height * 0.72, width * 0.88, height * 0.28 + bleed), palette.tone4, { edgeWidth: 2 });
-          addMass(ctx2, rectPolygon(width * 0.16, height * 0.52, width * 0.68, height * 0.2), palette.tone3, { delay: 0.08, edgeWidth: 2 });
-          addMass(ctx2, rectPolygon(width * 0.28, height * 0.34, width * 0.44, height * 0.18), palette.tone2, { delay: 0.14, enterDY: height * 0.06 });
+          const { width, height, palette: palette2, bleed } = ctx2;
+          addGround(ctx2, palette2.tone1);
+          addMass(ctx2, rectPolygon(width * 0.06, height * 0.72, width * 0.88, height * 0.28 + bleed), palette2.tone4, { edgeWidth: 2 });
+          addMass(ctx2, rectPolygon(width * 0.16, height * 0.52, width * 0.68, height * 0.2), palette2.tone3, { delay: 0.08, edgeWidth: 2 });
+          addMass(ctx2, rectPolygon(width * 0.28, height * 0.34, width * 0.44, height * 0.18), palette2.tone2, { delay: 0.14, enterDY: height * 0.06 });
           addFaceRuling(ctx2, rectPolygon(width * 0.2, height * 0.76, width * 0.6, height * 0.16), 243);
           addSurveyLines(ctx2, 3);
           if (!ctx2.showDecor) return;
           addCornerTicks(ctx2);
         };
         buttressRun = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const band2 = rectPolygon(-bleed, height * 0.42, width + bleed * 2, height * 0.58 + bleed);
-          addCutField(ctx2, palette.tone1, [band2], { alpha: 0.94 });
+          addCutField(ctx2, palette2.tone1, [band2], { alpha: 0.94 });
           for (let index = 0; index < 5; index += 1) {
             const left = width * (index * 0.2 + 0.01);
             addMass(ctx2, [
@@ -102076,44 +102170,44 @@ function __mpStylesBundle() {
               height * 0.42,
               left + width * 0.17,
               height + bleed
-            ], index % 2 === 0 ? palette.tone4 : palette.tone3, {
+            ], index % 2 === 0 ? palette2.tone4 : palette2.tone3, {
               delay: 0.04 + index * 0.04,
               enterDY: height * 0.12,
               edgeWidth: 2
             });
           }
           ctx2.add(
-            drawLines(ctx2.pixi, [{ x1: -bleed, y1: height * 0.42, x2: width + bleed, y2: height * 0.42 }], palette.ink, 2.4, 0.8),
+            drawLines(ctx2.pixi, [{ x1: -bleed, y1: height * 0.42, x2: width + bleed, y2: height * 0.42 }], palette2.ink, 2.4, 0.8),
             { delay: 0.2, span: 0.5, enterDX: -width * 0.1 }
           );
           addSurveyLines(ctx2, 2);
         };
         voidCore = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const core = rectPolygon(width * 0.22, height * 0.34, width * 0.56, height * 0.46);
-          addCutField(ctx2, palette.tone3, [core], { alpha: 0.95 });
+          addCutField(ctx2, palette2.tone3, [core], { alpha: 0.95 });
           addHoleLip(ctx2, core, 3.5, 0.9, 0.08);
-          addFaceRuling(ctx2, rectPolygon(width * 0.04, height * 0.36, width * 0.14, height * 0.42), 247, palette.tone4, 0.45);
+          addFaceRuling(ctx2, rectPolygon(width * 0.04, height * 0.36, width * 0.14, height * 0.42), 247, palette2.tone4, 0.45);
           addSurveyLines(ctx2, 3);
           if (!ctx2.showDecor) return;
           addCornerTicks(ctx2);
           addWireTrace(ctx2, width * 0.86, height * 0.86, Math.min(width, height) * 0.08);
         };
         shearBlock = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const left = width * 0.14;
           const right = width * 0.86;
           const top = height * 0.2;
           const bottom = height * 0.8;
           const cutTop = width * 0.56;
           const cutBottom = width * 0.44;
-          addGround(ctx2, palette.tone1);
-          addMass(ctx2, [left, top, cutTop, top, cutBottom, bottom, left, bottom], palette.tone3, {
+          addGround(ctx2, palette2.tone1);
+          addMass(ctx2, [left, top, cutTop, top, cutBottom, bottom, left, bottom], palette2.tone3, {
             enterDX: -width * 0.08,
             enterDY: -height * 0.03,
             edgeWidth: 2
           });
-          addMass(ctx2, [cutTop + width * 0.03, top + height * 0.04, right, top + height * 0.04, right, bottom + height * 0.04, cutBottom + width * 0.03, bottom + height * 0.04], palette.tone4, {
+          addMass(ctx2, [cutTop + width * 0.03, top + height * 0.04, right, top + height * 0.04, right, bottom + height * 0.04, cutBottom + width * 0.03, bottom + height * 0.04], palette2.tone4, {
             delay: 0.1,
             enterDX: width * 0.08,
             enterDY: height * 0.03,
@@ -102122,7 +102216,7 @@ function __mpStylesBundle() {
           addSurveyLines(ctx2, 2);
           if (!ctx2.showDecor) return;
           ctx2.add(
-            drawPolygonOutline(ctx2.pixi, rectPolygon(width * 0.1, height * 0.16, width * 0.8, height * 0.68), palette.paper, 1.2, 0.35),
+            drawPolygonOutline(ctx2.pixi, rectPolygon(width * 0.1, height * 0.16, width * 0.8, height * 0.68), palette2.paper, 1.2, 0.35),
             { delay: 0.28, span: 0.55 }
           );
         };
@@ -102152,9 +102246,9 @@ function __mpStylesBundle() {
         init_temperaCutout();
         init_temperaMonolithKit();
         ridgeLine = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const lift = visualizerHash01(ctx2.seed, 5, 251) * 0.06;
-          addGround(ctx2, palette.tone1);
+          addGround(ctx2, palette2.tone1);
           addMass(ctx2, [
             -bleed,
             height * (0.68 + lift),
@@ -102168,7 +102262,7 @@ function __mpStylesBundle() {
             height + bleed,
             -bleed,
             height + bleed
-          ], palette.tone3, { enterDY: height * 0.08 });
+          ], palette2.tone3, { enterDY: height * 0.08 });
           addFaceRuling(ctx2, [
             width * 0.34,
             height * (0.42 + lift),
@@ -102178,21 +102272,21 @@ function __mpStylesBundle() {
             height + bleed,
             width * 0.34,
             height + bleed
-          ], 253, palette.tone4, 0.45);
+          ], 253, palette2.tone4, 0.45);
           addSurveyLines(ctx2, 3);
           if (!ctx2.showDecor) return;
           addCornerTicks(ctx2);
           addWireTrace(ctx2, width * 0.1, height * 0.86, Math.min(width, height) * 0.08);
         };
         chasm = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const gap = rectPolygon(width * 0.46, -bleed, width * 0.1, height + bleed * 2);
-          addCutField(ctx2, palette.tone1, [gap], { alpha: 0.94 });
-          addMass(ctx2, rectPolygon(-bleed, height * 0.3, width * 0.46 + bleed, height * 0.7 + bleed), palette.tone3, {
+          addCutField(ctx2, palette2.tone1, [gap], { alpha: 0.94 });
+          addMass(ctx2, rectPolygon(-bleed, height * 0.3, width * 0.46 + bleed, height * 0.7 + bleed), palette2.tone3, {
             enterDX: -width * 0.1,
             edgeWidth: 2
           });
-          addMass(ctx2, rectPolygon(width * 0.56, height * 0.2, width * 0.44 + bleed, height * 0.8 + bleed), palette.tone4, {
+          addMass(ctx2, rectPolygon(width * 0.56, height * 0.2, width * 0.44 + bleed, height * 0.8 + bleed), palette2.tone4, {
             delay: 0.08,
             enterDX: width * 0.1,
             edgeWidth: 2
@@ -102200,19 +102294,19 @@ function __mpStylesBundle() {
           addSurveyLines(ctx2, 2);
         };
         overhang = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          addGround(ctx2, palette.tone1);
-          addMass(ctx2, rectPolygon(-bleed, -bleed, width + bleed * 2, height * 0.34 + bleed), palette.tone4, {
+          const { width, height, palette: palette2, bleed } = ctx2;
+          addGround(ctx2, palette2.tone1);
+          addMass(ctx2, rectPolygon(-bleed, -bleed, width + bleed * 2, height * 0.34 + bleed), palette2.tone4, {
             enterDY: -height * 0.1,
             edgeWidth: 3
           });
-          addMass(ctx2, rectPolygon(width * 0.72, height * 0.34, width * 0.28 + bleed, height * 0.66 + bleed), palette.tone3, {
+          addMass(ctx2, rectPolygon(width * 0.72, height * 0.34, width * 0.28 + bleed, height * 0.66 + bleed), palette2.tone3, {
             delay: 0.08,
             enterDX: width * 0.1,
             edge: false
           });
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, height * 0.34, width + bleed * 2, height * 0.14), palette.tone2, 0.5, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, height * 0.34, width + bleed * 2, height * 0.14), palette2.tone2, 0.5, ctx2.gradient),
             { delay: 0.16, span: 0.6 }
           );
           addSurveyLines(ctx2, 3);
@@ -102220,10 +102314,10 @@ function __mpStylesBundle() {
           addCornerTicks(ctx2);
         };
         stepWell = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const shaft2 = rectPolygon(width * 0.36, height * 0.6, width * 0.28, height * 0.4 + bleed);
-          addCutField(ctx2, palette.tone2, [shaft2], { alpha: 0.94 });
-          [[0.14, 0.3, 0.72, palette.tone3], [0.24, 0.44, 0.52, palette.tone4]].forEach(([x, y, w, tone], index) => {
+          addCutField(ctx2, palette2.tone2, [shaft2], { alpha: 0.94 });
+          [[0.14, 0.3, 0.72, palette2.tone3], [0.24, 0.44, 0.52, palette2.tone4]].forEach(([x, y, w, tone], index) => {
             ctx2.add(drawPolygonFillWithHoles(
               ctx2.pixi,
               rectPolygon(width * x, height * y, width * w, height * (1 - y) + bleed),
@@ -102237,17 +102331,17 @@ function __mpStylesBundle() {
           addSurveyLines(ctx2, 2);
         };
         pierRow = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const water2 = rectPolygon(-bleed, height * 0.46, width + bleed * 2, height * 0.54 + bleed);
-          addCutField(ctx2, palette.tone1, [water2], { alpha: 0.94 });
+          addCutField(ctx2, palette2.tone1, [water2], { alpha: 0.94 });
           [0.04, 0.28, 0.52, 0.76].forEach((x, index) => {
-            addMass(ctx2, rectPolygon(width * x, height * 0.46, width * 0.14, height * 0.54 + bleed), palette.tone4, {
+            addMass(ctx2, rectPolygon(width * x, height * 0.46, width * 0.14, height * 0.54 + bleed), palette2.tone4, {
               delay: 0.06 + index * 0.04,
               enterDY: height * 0.1,
               edge: false
             });
           });
-          addMass(ctx2, rectPolygon(-bleed, height * 0.32, width + bleed * 2, height * 0.16), palette.tone3, {
+          addMass(ctx2, rectPolygon(-bleed, height * 0.32, width + bleed * 2, height * 0.16), palette2.tone3, {
             delay: 0.02,
             enterDX: -width * 0.12,
             edgeWidth: 2
@@ -102255,8 +102349,8 @@ function __mpStylesBundle() {
           addSurveyLines(ctx2, 2);
         };
         revetment = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          addGround(ctx2, palette.tone1);
+          const { width, height, palette: palette2, bleed } = ctx2;
+          addGround(ctx2, palette2.tone1);
           const slope = [
             -bleed,
             height * 0.72,
@@ -102269,40 +102363,40 @@ function __mpStylesBundle() {
             -bleed,
             height + bleed
           ];
-          addMass(ctx2, slope, palette.tone3, { enterDY: height * 0.1 });
+          addMass(ctx2, slope, palette2.tone3, { enterDY: height * 0.1 });
           const ribs = Array.from({ length: 9 }, (_, index) => {
             const x = width * (0.04 + index * 0.11);
             const top = height * (0.72 - x / (width * 0.62) * 0.42);
             return { x1: x, y1: Math.max(top, height * 0.3) + height * 0.03, x2: x - width * 0.03, y2: height + bleed };
           });
-          ctx2.add(drawLines(ctx2.pixi, ribs, palette.tone4, 2.4, 0.5), { delay: 0.16, span: 0.65 });
+          ctx2.add(drawLines(ctx2.pixi, ribs, palette2.tone4, 2.4, 0.5), { delay: 0.16, span: 0.65 });
           addSurveyLines(ctx2, 3);
           if (!ctx2.showDecor) return;
           addCornerTicks(ctx2);
         };
         towerCrop = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          addGround(ctx2, palette.tone1);
-          addMass(ctx2, rectPolygon(width * 0.58, height * 0.18, width * 0.42 + bleed, height * 0.82 + bleed), palette.tone4, {
+          const { width, height, palette: palette2, bleed } = ctx2;
+          addGround(ctx2, palette2.tone1);
+          addMass(ctx2, rectPolygon(width * 0.58, height * 0.18, width * 0.42 + bleed, height * 0.82 + bleed), palette2.tone4, {
             enterDX: width * 0.08,
             enterDY: height * 0.06,
             edgeWidth: 3
           });
-          addFaceRuling(ctx2, rectPolygon(width * 0.62, height * 0.26, width * 0.12, height * 0.6), 257, palette.paper, 0.3);
+          addFaceRuling(ctx2, rectPolygon(width * 0.62, height * 0.26, width * 0.12, height * 0.6), 257, palette2.paper, 0.3);
           addSurveyLines(ctx2, 2);
           if (!ctx2.showDecor) return;
           addWireTrace(ctx2, width * 0.2, height * 0.7, Math.min(width, height) * 0.1);
           addCornerTicks(ctx2);
         };
         lintel = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          addGround(ctx2, palette.tone1);
-          addMass(ctx2, rectPolygon(-bleed, height * 0.4, width + bleed * 2, height * 0.2), palette.tone3, {
+          const { width, height, palette: palette2, bleed } = ctx2;
+          addGround(ctx2, palette2.tone1);
+          addMass(ctx2, rectPolygon(-bleed, height * 0.4, width + bleed * 2, height * 0.2), palette2.tone3, {
             enterDX: -width * 0.16,
             edgeWidth: 3
           });
           [0.18, 0.66].forEach((x, index) => {
-            addMass(ctx2, rectPolygon(width * x, height * 0.6, width * 0.16, height * 0.12), palette.tone4, {
+            addMass(ctx2, rectPolygon(width * x, height * 0.6, width * 0.16, height * 0.12), palette2.tone4, {
               delay: 0.12 + index * 0.04,
               enterDY: height * 0.06,
               edge: false
@@ -102313,15 +102407,15 @@ function __mpStylesBundle() {
           addCornerTicks(ctx2);
         };
         rubbleFan = (ctx2) => {
-          const { width, height, palette } = ctx2;
+          const { width, height, palette: palette2 } = ctx2;
           const hubX = -width * 0.12;
           const hubY = height * 1.12;
-          addGround(ctx2, palette.tone1);
+          addGround(ctx2, palette2.tone1);
           for (let index = 0; index < 5; index += 1) {
             const angle = -1.24 + index * 0.19 + visualizerHash01(ctx2.seed, index, 259) * 0.05;
             const reach = Math.hypot(width, height) * (0.5 + index * 0.09);
             const slab = rectPolygon(hubX + reach * 0.34, hubY - height * 0.06, reach * 0.5, height * 0.12 + index * 8);
-            addMass(ctx2, rotatePolygon(slab, hubX, hubY, angle), index % 2 === 0 ? palette.tone3 : palette.tone4, {
+            addMass(ctx2, rotatePolygon(slab, hubX, hubY, angle), index % 2 === 0 ? palette2.tone3 : palette2.tone4, {
               delay: 0.04 + index * 0.05,
               enterDX: -width * 0.06,
               enterDY: height * 0.06,
@@ -102331,8 +102425,8 @@ function __mpStylesBundle() {
           addSurveyLines(ctx2, 2);
         };
         gnomon = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
-          addGround(ctx2, palette.tone1);
+          const { width, height, palette: palette2, bleed } = ctx2;
+          addGround(ctx2, palette2.tone1);
           ctx2.add(drawPolygonFill(ctx2.pixi, [
             width * 0.42,
             height * 0.86,
@@ -102342,7 +102436,7 @@ function __mpStylesBundle() {
             height * 0.78,
             width * 0.46,
             height * 0.94
-          ], palette.tone2, 0.6, ctx2.gradient), { delay: 0.1, span: 0.65, enterDX: width * 0.1 });
+          ], palette2.tone2, 0.6, ctx2.gradient), { delay: 0.1, span: 0.65, enterDX: width * 0.1 });
           addMass(ctx2, [
             width * 0.3,
             height + bleed,
@@ -102352,7 +102446,7 @@ function __mpStylesBundle() {
             height * 0.16,
             width * 0.46,
             height + bleed
-          ], palette.tone4, { delay: 0.04, enterDY: height * 0.08, edgeWidth: 2 });
+          ], palette2.tone4, { delay: 0.04, enterDY: height * 0.08, edgeWidth: 2 });
           addSurveyLines(ctx2, 3);
           if (!ctx2.showDecor) return;
           addCornerTicks(ctx2);
@@ -102396,52 +102490,52 @@ function __mpStylesBundle() {
           ], ctx2.palette.paper, 1.2, 0.45), { delay: 0.22, span: 0.6, enterDX: ctx2.width * 0.15 });
         };
         monogatariRule = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           addField3(ctx2, pickField(ctx2));
           const y = height * (0.62 + visualizerHash01(ctx2.seed, 179, 181) * 0.08);
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, y, width + bleed * 2, height * 0.012), palette.paper, 0.85, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, rectPolygon(-bleed, y, width + bleed * 2, height * 0.012), palette2.paper, 0.85, ctx2.gradient),
             { delay: 0.12, span: 0.55, enterDX: -width * 0.3 }
           );
           if (!ctx2.showDecor) return;
           ctx2.add(drawLines(ctx2.pixi, [
             { x1: -bleed, y1: y + height * 0.05, x2: width + bleed, y2: y + height * 0.05 }
-          ], palette.paper, 1, 0.35), { delay: 0.2, span: 0.6, enterDX: width * 0.2 });
+          ], palette2.paper, 1, 0.35), { delay: 0.2, span: 0.6, enterDX: width * 0.2 });
         };
         monogatariEdge = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           const field = pickField(ctx2);
           addField3(ctx2, field);
           const band2 = width * (0.1 + visualizerHash01(ctx2.seed, 191, 193) * 0.05);
           const fromLeft = visualizerHash01(ctx2.seed, 197, 199) > 0.5;
           const spine = rectPolygon(fromLeft ? -bleed : width - band2, -bleed, band2 + bleed, height + bleed * 2);
           ctx2.add(
-            drawPolygonFill(ctx2.pixi, spine, field === palette.tone4 ? palette.tone1 : palette.tone4, 0.95, ctx2.gradient),
+            drawPolygonFill(ctx2.pixi, spine, field === palette2.tone4 ? palette2.tone1 : palette2.tone4, 0.95, ctx2.gradient),
             { delay: 0.1, span: 0.55, enterDX: (fromLeft ? -1 : 1) * width * 0.2 }
           );
           if (!ctx2.showDecor) return;
           ctx2.add(
-            drawHatchFill(ctx2.pixi, spine, buildHatchSpec(ctx2.seed, 211), palette.paper, 0.2),
+            drawHatchFill(ctx2.pixi, spine, buildHatchSpec(ctx2.seed, 211), palette2.paper, 0.2),
             { delay: 0.18, span: 0.6, grow: true }
           );
         };
         monogatariStack = (ctx2) => {
-          const { width, height, palette, bleed } = ctx2;
+          const { width, height, palette: palette2, bleed } = ctx2;
           addField3(ctx2, pickField(ctx2));
           const column = width * 0.5;
           ctx2.add(drawLines(ctx2.pixi, [
             { x1: (width - column) / 2, y1: -bleed, x2: (width - column) / 2, y2: height + bleed },
             { x1: (width + column) / 2, y1: -bleed, x2: (width + column) / 2, y2: height + bleed }
-          ], palette.paper, 1.1, 0.4), { delay: 0.14, span: 0.6, enterDY: height * 0.12 });
+          ], palette2.paper, 1.1, 0.4), { delay: 0.14, span: 0.6, enterDY: height * 0.12 });
         };
         monogatariFlash = (ctx2) => {
-          const { width, height, palette } = ctx2;
-          addField3(ctx2, palette.tone4);
+          const { width, height, palette: palette2 } = ctx2;
+          addField3(ctx2, palette2.tone4);
           if (!ctx2.showDecor) return;
           ctx2.add(drawCrossMarks(
             ctx2.pixi,
             buildCrossRow(ctx2.seed, 223, width * 0.1, height * 0.18, 4, width * 0.05, 10),
-            palette.paper,
+            palette2.paper,
             2.4,
             0.6
           ), { delay: 0.2, span: 0.5, enterDX: -width * 0.1 });
@@ -102503,13 +102597,13 @@ function __mpStylesBundle() {
           });
         };
         addMotif = (ctx2) => {
-          const { width, height, palette, decor } = ctx2;
+          const { width, height, palette: palette2, decor } = ctx2;
           const cornerX = visualizerHash01(ctx2.seed, 61, 7) > 0.5 ? width * 0.14 : width * 0.86;
           const cornerY = visualizerHash01(ctx2.seed, 63, 7) > 0.5 ? height * 0.18 : height * 0.82;
           switch (decor.motif) {
             case "diamonds":
               ctx2.add(
-                drawConcentricDiamonds(ctx2.pixi, cornerX, cornerY, 34, 34, 3, palette.tone4, 0.8),
+                drawConcentricDiamonds(ctx2.pixi, cornerX, cornerY, 34, 34, 3, palette2.tone4, 0.8),
                 { delay: 0.34, drift: true }
               );
               return;
@@ -102518,10 +102612,10 @@ function __mpStylesBundle() {
               [0, 1].forEach((index) => {
                 const box = rectPolygon(cornerX - 34 + index * 46, cornerY - 26, 38, 38);
                 ctx2.add(
-                  drawHatchFill(ctx2.pixi, box, index === 0 ? spec : { ...spec, spacing: spec.spacing * 0.55 }, palette.tone4, 0.75),
+                  drawHatchFill(ctx2.pixi, box, index === 0 ? spec : { ...spec, spacing: spec.spacing * 0.55 }, palette2.tone4, 0.75),
                   { delay: 0.34 + index * 0.05, grow: true }
                 );
-                ctx2.add(drawPolygonOutline(ctx2.pixi, box, palette.tone4, 1.2, 0.6), { delay: 0.38 + index * 0.05 });
+                ctx2.add(drawPolygonOutline(ctx2.pixi, box, palette2.tone4, 1.2, 0.6), { delay: 0.38 + index * 0.05 });
               });
               return;
             }
@@ -102529,7 +102623,7 @@ function __mpStylesBundle() {
               ctx2.add(drawCrossMarks(
                 ctx2.pixi,
                 buildCrossRow(ctx2.seed, 71, cornerX - width * 0.1, cornerY, 5, width * 0.05, 8, decor.hatchAngle * 0.4),
-                palette.tone4,
+                palette2.tone4,
                 2,
                 0.8
               ), { delay: 0.34, span: 0.5 });
@@ -102538,7 +102632,7 @@ function __mpStylesBundle() {
               ctx2.add(drawPolygonFill(
                 ctx2.pixi,
                 diamondPolygon(cornerX < width / 2 ? -width * 0.04 : width * 1.04, cornerY, width * 0.14, height * 0.2),
-                palette.tone3,
+                palette2.tone3,
                 0.85
               ), { delay: 0.32, span: 0.55, enterDX: (cornerX < width / 2 ? -1 : 1) * width * 0.1 });
               return;
@@ -102547,7 +102641,7 @@ function __mpStylesBundle() {
               ctx2.add(drawPolyline(
                 ctx2.pixi,
                 buildScribblePath(decor.scribbleSeed, 73, cornerX, cornerY, Math.min(width, height) * 0.08, 3),
-                palette.tone4,
+                palette2.tone4,
                 1.5,
                 0.72
               ), { delay: 0.34, span: 0.6 });
@@ -102947,7 +103041,7 @@ function __mpStylesBundle() {
         DEPTH_FAR_SIZE = 0.4;
         buildTemperaTextViews = (pixi, options) => {
           const { Text, TextStyle } = pixi;
-          const { palette, fontFamily, fontWeight } = options;
+          const { palette: palette2, fontFamily, fontWeight } = options;
           const views = [];
           const weightToken = String(fontWeight);
           options.placements.forEach((placement) => {
@@ -102957,18 +103051,18 @@ function __mpStylesBundle() {
               fontWeight: weightToken,
               fontSize: placement.fontSize
             };
-            const display = new Text({
+            const display2 = new Text({
               text: placement.char,
-              style: new TextStyle({ ...baseStyle, fill: placement.color ?? palette.ink })
+              style: new TextStyle({ ...baseStyle, fill: placement.color ?? palette2.ink })
             });
-            display.anchor.set(0.5);
-            display.position.set(placement.x, placement.y);
-            display.rotation = placement.rotation;
+            display2.anchor.set(0.5);
+            display2.position.set(placement.x, placement.y);
+            display2.rotation = placement.rotation;
             let shadow = null;
             if (options.shadowEnabled) {
               shadow = new Text({
                 text: placement.char,
-                style: new TextStyle({ ...baseStyle, fill: palette.ink })
+                style: new TextStyle({ ...baseStyle, fill: palette2.ink })
               });
               shadow.anchor.set(0.5);
               shadow.rotation = placement.rotation;
@@ -102978,7 +103072,7 @@ function __mpStylesBundle() {
             for (let index = 0; index < options.echoCount; index += 1) {
               const echo = new Text({
                 text: placement.char,
-                style: new TextStyle({ ...baseStyle, fill: placement.color ?? palette.tone4 })
+                style: new TextStyle({ ...baseStyle, fill: placement.color ?? palette2.tone4 })
               });
               echo.anchor.set(0.5);
               echo.rotation = placement.rotation;
@@ -102986,9 +103080,9 @@ function __mpStylesBundle() {
               options.echoLayer.addChild(echo);
               echoes.push(echo);
             }
-            (placement.color ? options.keywordLayer : options.textLayer).addChild(display);
+            (placement.color ? options.keywordLayer : options.textLayer).addChild(display2);
             views.push({
-              display,
+              display: display2,
               shadow,
               echoes,
               motion: {
@@ -103020,19 +103114,19 @@ function __mpStylesBundle() {
         };
         buildTemperaFragmentViews = (pixi, options) => {
           const { Text, TextStyle } = pixi;
-          options.fragments.forEach((fragment5) => {
+          options.fragments.forEach((fragment6) => {
             const node2 = new Text({
-              text: fragment5.char,
+              text: fragment6.char,
               style: new TextStyle({
                 fontFamily: options.fontFamily,
                 fontWeight: String(options.fontWeight),
-                fontSize: Math.max(12, options.baseFontSize * fragment5.scale),
+                fontSize: Math.max(12, options.baseFontSize * fragment6.scale),
                 fill: options.palette.ink
               })
             });
             node2.anchor.set(0.5);
-            node2.position.set(fragment5.x * options.width, fragment5.y * options.height);
-            node2.rotation = fragment5.rotation;
+            node2.position.set(fragment6.x * options.width, fragment6.y * options.height);
+            node2.rotation = fragment6.rotation;
             node2.alpha = 0.42;
             options.layer.addChild(node2);
           });
@@ -103145,25 +103239,25 @@ function __mpStylesBundle() {
   `;
         REC709 = { r: 0.2126, g: 0.7152, b: 0.0722 };
         toNormalizedRgb = (color, fallback) => {
-          const channels = parseColorChannels(color);
-          if (!channels) return fallback;
-          return [channels.r / 255, channels.g / 255, channels.b / 255];
+          const channels2 = parseColorChannels(color);
+          if (!channels2) return fallback;
+          return [channels2.r / 255, channels2.g / 255, channels2.b / 255];
         };
         luminanceOf2 = (rgb) => rgb[0] * REC709.r + rgb[1] * REC709.g + rgb[2] * REC709.b;
         createTemperaDifferenceFilter = (pixi, options) => {
-          const ink = toNormalizedRgb(options.ink, [1, 1, 1]);
+          const ink2 = toNormalizedRgb(options.ink, [1, 1, 1]);
           const paper = toNormalizedRgb(options.paper, [0, 0, 0]);
           const tint = options.tint && options.tint.length >= 2 ? options.tint : null;
-          const stops = Array.from({ length: 4 }, (_, index) => tint ? toNormalizedRgb(tint[Math.min(index, tint.length - 1)], ink) : ink);
+          const stops = Array.from({ length: 4 }, (_, index) => tint ? toNormalizedRgb(tint[Math.min(index, tint.length - 1)], ink2) : ink2);
           const uniforms = new pixi.UniformGroup({
-            uInkColor: { value: new Float32Array(ink), type: "vec3<f32>" },
+            uInkColor: { value: new Float32Array(ink2), type: "vec3<f32>" },
             uTintA: { value: new Float32Array(stops[0]), type: "vec3<f32>" },
             uTintB: { value: new Float32Array(stops[1]), type: "vec3<f32>" },
             uTintC: { value: new Float32Array(stops[2]), type: "vec3<f32>" },
             uTintD: { value: new Float32Array(stops[3]), type: "vec3<f32>" },
             uTintAmount: { value: tint ? 1 : 0, type: "f32" },
             uPaperColor: { value: new Float32Array(paper), type: "vec3<f32>" },
-            uInkLuminance: { value: luminanceOf2(ink), type: "f32" },
+            uInkLuminance: { value: luminanceOf2(ink2), type: "f32" },
             uPaperLuminance: { value: luminanceOf2(paper), type: "f32" },
             uBias: { value: (options.threshold ?? 0.5) - 0.5, type: "f32" }
           });
@@ -103432,12 +103526,12 @@ function __mpStylesBundle() {
         init_temperaHatch();
         init_temperaShapes();
         init_sonnetPostProcess();
-        createTemperaTextFilter = (pixi, palette, inversion) => {
-          if (!inversion && !palette.textGradient) return null;
+        createTemperaTextFilter = (pixi, palette2, inversion) => {
+          if (!inversion && !palette2.textGradient) return null;
           return createTemperaDifferenceFilter(pixi, {
-            ink: palette.ink,
-            paper: palette.paper,
-            tint: palette.textGradient,
+            ink: palette2.ink,
+            paper: palette2.paper,
+            tint: palette2.textGradient,
             inversion
           });
         };
@@ -103447,7 +103541,7 @@ function __mpStylesBundle() {
         creditsCreep = (elapsed) => 1 - Math.exp(-Math.max(0, elapsed) / 7);
         CREDITS_DISC_COUNT = 3;
         buildTemperaCreditsPoster = (pixi, options) => {
-          const { palette, metadata, width, height } = options;
+          const { palette: palette2, metadata, width, height } = options;
           const { Container, Text, TextStyle } = pixi;
           const container = new Container();
           const filters = [];
@@ -103458,7 +103552,7 @@ function __mpStylesBundle() {
           const halfWidth = width / 2;
           const halfHeight = height / 2;
           const flip = visualizerHash01(seed, 1, 229) > 0.5 ? 1 : -1;
-          const gradient = palette.gradient ? { colors: palette.gradient, angle: visualizerHash01(seed, 3, 197) * Math.PI * 2 } : null;
+          const gradient = palette2.gradient ? { colors: palette2.gradient, angle: visualizerHash01(seed, 3, 197) * Math.PI * 2 } : null;
           const add = (node2, item = {}) => {
             items.push({
               node: node2,
@@ -103477,11 +103571,11 @@ function __mpStylesBundle() {
           container.addChild(drawPolygonFill(
             pixi,
             rectPolygon(-halfWidth - bleed, -halfHeight - bleed, width + bleed * 2, height + bleed * 2),
-            palette.tone1,
+            palette2.tone1,
             1,
             gradient
           ));
-          const tones = [palette.tone2, palette.tone3, palette.tone4];
+          const tones = [palette2.tone2, palette2.tone3, palette2.tone4];
           const baseAngle = visualizerHash01(seed, 4, 241) * Math.PI * 2;
           const hatchIndex = Math.floor(visualizerHash01(seed, 5, 251) * CREDITS_DISC_COUNT) % CREDITS_DISC_COUNT;
           for (let index = 0; index < CREDITS_DISC_COUNT; index += 1) {
@@ -103504,9 +103598,9 @@ function __mpStylesBundle() {
             };
             place(drawPolygonFill(pixi, polygon, tones[index], 1, gradient), delay);
             if (index === hatchIndex) {
-              place(drawHatchFill(pixi, polygon, buildHatchSpec(seed, 271), palette.paper, 0.28), delay + 0.06);
+              place(drawHatchFill(pixi, polygon, buildHatchSpec(seed, 271), palette2.paper, 0.28), delay + 0.06);
             }
-            place(drawPolygonOutline(pixi, polygon, palette.ink, 2.4, 0.8), delay + 0.04);
+            place(drawPolygonOutline(pixi, polygon, palette2.ink, 2.4, 0.8), delay + 0.04);
           }
           const lines = buildCrossingLines(seed, 31, width, height, 2).map((line2) => ({
             x1: line2.x1 - halfWidth,
@@ -103514,20 +103608,20 @@ function __mpStylesBundle() {
             x2: line2.x2 - halfWidth,
             y2: line2.y2 - halfHeight
           }));
-          add(drawLines(pixi, lines, palette.tone4, 1.3, 0.6), { delay: 0.5, enterDX: width * 0.2 });
+          add(drawLines(pixi, lines, palette2.tone4, 1.3, 0.6), { delay: 0.5, enterDX: width * 0.2 });
           if (options.tuning.showDecor) {
             const cornerX = halfWidth * 0.66 * flip;
             const cornerY = halfHeight * 0.62;
             add(drawCrossMarks(
               pixi,
               buildCrossRow(seed, 71, cornerX - width * 0.1, cornerY, 5, width * 0.05, 8),
-              palette.tone4,
+              palette2.tone4,
               2,
               0.8
             ), { delay: 0.62, enterDX: -width * 0.06 });
             const box = rectPolygon(-cornerX - 19, -cornerY - 19, 38, 38);
-            add(drawHatchFill(pixi, box, buildHatchSpec(seed, 67), palette.tone4, 0.7), { delay: 0.68, grow: 0.06 });
-            add(drawPolygonOutline(pixi, box, palette.tone4, 1.2, 0.6), { delay: 0.72 });
+            add(drawHatchFill(pixi, box, buildHatchSpec(seed, 67), palette2.tone4, 0.7), { delay: 0.68, grow: 0.06 });
+            add(drawPolygonOutline(pixi, box, palette2.tone4, 1.2, 0.6), { delay: 0.72 });
           }
           const fontFamily = resolveThemeFontStack(options.theme);
           const fontWeight = String(resolveThemeFontWeight(options.theme, 600));
@@ -103542,7 +103636,7 @@ function __mpStylesBundle() {
                 fontFamily,
                 fontWeight,
                 fontSize: size,
-                fill: palette.ink,
+                fill: palette2.ink,
                 align: "center",
                 wordWrap: true,
                 wordWrapWidth: wrapWidth
@@ -103556,7 +103650,7 @@ function __mpStylesBundle() {
           };
           const title = buildLine(metadata.title?.trim() || "\u266A", titleSize, subtitle ? -titleSize * 0.35 : 0, 1);
           if (subtitle) buildLine(subtitle, Math.max(14, titleSize * 0.34), title.height / 2 + titleSize * 0.22, 0.75);
-          const titleFilter = createTemperaTextFilter(pixi, palette, options.tuning.textInversion);
+          const titleFilter = createTemperaTextFilter(pixi, palette2, options.tuning.textInversion);
           if (titleFilter) {
             titleLayer.filters = [titleFilter];
             filters.push(titleFilter);
@@ -103603,16 +103697,16 @@ function __mpStylesBundle() {
           const height = Math.max(options.host.clientHeight, 240);
           const container = new Container();
           const { tuning } = options;
-          const palette = resolveTemperaPalette(options.theme, tuning, options.coverColors);
+          const palette2 = resolveTemperaPalette(options.theme, tuning, options.coverColors);
           const sceneSeed = hashVisualizerSeed(`${options.programSeed}:${paragraph.id}`);
           const fontFamily = resolveThemeFontStack(options.theme);
           const fontWeight = resolveThemeFontWeight(options.theme, 600);
-          const paperWash = new Graphics().rect(0, 0, width, height).fill({ color: pixi.Color.shared.setValue(palette.paper).toNumber(), alpha: 0.35 });
+          const paperWash = new Graphics().rect(0, 0, width, height).fill({ color: pixi.Color.shared.setValue(palette2.paper).toNumber(), alpha: 0.35 });
           paperWash.visible = tuning.showBlocks;
           container.addChild(paperWash);
           if (tuning.showBlocks) {
             const toneSpacing = Math.max(26, Math.sqrt(width * height / 6e3));
-            const screentone = drawSquareMarks(pixi, buildDotGrid(width, height, toneSpacing, 1.6), palette.tone4, 0.05);
+            const screentone = drawSquareMarks(pixi, buildDotGrid(width, height, toneSpacing, 1.6), palette2.tone4, 0.05);
             container.addChild(screentone);
           }
           const postProcessFilters = [];
@@ -103649,7 +103743,7 @@ function __mpStylesBundle() {
             const blocks = buildTemperaBlocks(pixi, {
               kind: shot.kind,
               decor: shot.decor,
-              palette,
+              palette: palette2,
               width,
               height,
               seed: shotSeed,
@@ -103697,7 +103791,7 @@ function __mpStylesBundle() {
             });
             const glyphs = buildTemperaTextViews(pixi, {
               placements,
-              palette,
+              palette: palette2,
               fontFamily,
               fontWeight,
               shadowEnabled: tuning.showDecor,
@@ -103709,7 +103803,7 @@ function __mpStylesBundle() {
             if (shot.decor.watermark && tuning.showDecor) {
               buildTemperaWatermark(pixi, {
                 watermark: shot.decor.watermark,
-                palette,
+                palette: palette2,
                 fontFamily,
                 fontWeight,
                 baseFontSize,
@@ -103722,7 +103816,7 @@ function __mpStylesBundle() {
             if (shot.decor.fragments.length > 0 && tuning.showDecor) {
               buildTemperaFragmentViews(pixi, {
                 fragments: shot.decor.fragments,
-                palette,
+                palette: palette2,
                 fontFamily,
                 fontWeight,
                 baseFontSize,
@@ -103731,7 +103825,7 @@ function __mpStylesBundle() {
                 layer: textLayer
               });
             }
-            const textFilter = createTemperaTextFilter(pixi, palette, tuning.textInversion);
+            const textFilter = createTemperaTextFilter(pixi, palette2, tuning.textInversion);
             if (textFilter) {
               textLayer.filters = [textFilter];
               postProcessFilters.push(textFilter);
@@ -103783,7 +103877,7 @@ function __mpStylesBundle() {
             paragraph,
             container,
             shots,
-            palette,
+            palette: palette2,
             postProcessFilters,
             bakedTextures,
             baseFilters,
@@ -103977,9 +104071,9 @@ function __mpStylesBundle() {
           };
         };
         tileableNoise = (seed) => {
-          const random = seededRandom2(seed);
+          const random2 = seededRandom2(seed);
           const table = new Float32Array(256 * 256);
-          for (let i = 0; i < table.length; i += 1) table[i] = random();
+          for (let i = 0; i < table.length; i += 1) table[i] = random2();
           const wrap3 = (value, period) => (value % period + period) % period;
           return (x, y, periodX, periodY) => {
             const xi3 = Math.floor(x);
@@ -103992,12 +104086,12 @@ function __mpStylesBundle() {
             return mix5(mix5(at3(xi3, yi3), at3(xi3 + 1, yi3), u), mix5(at3(xi3, yi3 + 1), at3(xi3 + 1, yi3 + 1), u), v4);
           };
         };
-        tileableFbm = (noise, u, v4, cellsX, cellsY, octaves) => {
+        tileableFbm = (noise2, u, v4, cellsX, cellsY, octaves) => {
           let sum = 0;
           let amplitude = 0.5;
           let norm = 0;
           for (let octave = 0, scale = 1; octave < octaves; octave += 1, scale *= 2) {
-            sum += amplitude * noise(u * cellsX * scale, v4 * cellsY * scale, cellsX * scale, cellsY * scale);
+            sum += amplitude * noise2(u * cellsX * scale, v4 * cellsY * scale, cellsX * scale, cellsY * scale);
             norm += amplitude;
             amplitude *= 0.5;
           }
@@ -104012,7 +104106,7 @@ function __mpStylesBundle() {
           row: 0
         });
         fillInkRows = (job, hasTime) => {
-          const { cloud, warp, shade, field, mottle } = job;
+          const { cloud, warp, shade: shade2, field, mottle } = job;
           const minimum = Math.min(TEX_H, job.row + INK_ROWS_PER_SLOT);
           while (job.row < TEX_H && (job.row < minimum || hasTime())) {
             const y = job.row;
@@ -104022,7 +104116,7 @@ function __mpStylesBundle() {
               const wx3 = tileableFbm(warp, u, v4, CELLS_X2, CELLS_Y, 2) - 0.5;
               const wy3 = tileableFbm(warp, u + 0.37, v4 + 0.61, CELLS_X2, CELLS_Y, 2) - 0.5;
               field[y * TEX_W + x] = tileableFbm(cloud, u + wx3 * 0.04, v4 + wy3 * 0.06, CELLS_X2, CELLS_Y, 5);
-              mottle[y * TEX_W + x] = tileableFbm(shade, u + 0.5, v4 + 0.5, CELLS_X2 * 3, CELLS_Y * 3, 3);
+              mottle[y * TEX_W + x] = tileableFbm(shade2, u + 0.5, v4 + 0.5, CELLS_X2 * 3, CELLS_Y * 3, 3);
             }
             job.row += 1;
           }
@@ -104273,12 +104367,12 @@ function __mpStylesBundle() {
                 continue;
               }
               lift = Math.max(lift, envelope);
-              const random = seededRandom2(Math.round(hitTime * 100));
-              const texture = this.textures[Math.floor(random() * this.textures.length)];
-              const rotation = (random() - 0.5) * 0.7;
-              const scale = cover * (1 + random() * 0.15);
-              const mirror2 = random() < 0.5 ? -1 : 1;
-              this.placeLayer(layer, layer === 2 ? "uFlashTextureB" : "uFlashTextureA", texture, rotation, scale * mirror2, scale, random() * TEX_W * scale, random() * TEX_H * scale);
+              const random2 = seededRandom2(Math.round(hitTime * 100));
+              const texture = this.textures[Math.floor(random2() * this.textures.length)];
+              const rotation = (random2() - 0.5) * 0.7;
+              const scale = cover * (1 + random2() * 0.15);
+              const mirror2 = random2() < 0.5 ? -1 : 1;
+              this.placeLayer(layer, layer === 2 ? "uFlashTextureB" : "uFlashTextureA", texture, rotation, scale * mirror2, scale, random2() * TEX_W * scale, random2() * TEX_H * scale);
               this.alphas[layer] = clamp0111(envelope * FLASH_ALPHA * strength);
             }
             const stainRandom = seededRandom2(Math.max(0, frame3.paragraphIndex) * 7 + 3);
@@ -104339,11 +104433,11 @@ function __mpStylesBundle() {
            */
           build(input, scenePalette, width, height) {
             if (!hasTemperaCreditsMetadata(input.metadata)) return null;
-            const palette = scenePalette ?? resolveTemperaPalette(input.theme, input.tuning, input.coverColors);
+            const palette2 = scenePalette ?? resolveTemperaPalette(input.theme, input.tuning, input.coverColors);
             return buildTemperaCreditsPoster(this.pixi, {
               theme: input.theme,
               tuning: input.tuning,
-              palette,
+              palette: palette2,
               metadata: input.metadata,
               width,
               height,
@@ -104495,16 +104589,16 @@ function __mpStylesBundle() {
             const lead = (glyph.depth * (GLYPH_LEAD_NEAR + GLYPH_LAG_FAR) - GLYPH_LAG_FAR) * glyphDepth;
             const depthX = Math.max(-glyphParallaxCap, Math.min(glyphParallaxCap, cameraX * lead));
             const depthY = Math.max(-glyphParallaxCap, Math.min(glyphParallaxCap, cameraY * lead));
-            const shade = Math.max(MIN_GLYPH_SHADE, 1 - (1 - FAR_GLYPH_ALPHA) * (1 - glyph.depth) * glyphDepth);
+            const shade2 = Math.max(MIN_GLYPH_SHADE, 1 - (1 - FAR_GLYPH_ALPHA) * (1 - glyph.depth) * glyphDepth);
             const x = glyph.baseX + frame4.x + depthX;
             const y = glyph.baseY + frame4.y + depthY;
-            glyph.display.alpha = frame4.alpha * shade;
+            glyph.display.alpha = frame4.alpha * shade2;
             glyph.display.visible = frame4.visible;
             glyph.display.position.set(x, y);
             glyph.display.scale.set(frame4.scaleX, frame4.scaleY);
             glyph.display.rotation = frame4.rotation;
             if (glyph.shadow) {
-              glyph.shadow.alpha = frame4.alpha * shade * 0.34;
+              glyph.shadow.alpha = frame4.alpha * shade2 * 0.34;
               glyph.shadow.visible = frame4.visible;
               glyph.shadow.position.set(x + glyph.shadowDX, y + glyph.shadowDY);
               glyph.shadow.scale.set(frame4.scaleX, frame4.scaleY);
@@ -104515,7 +104609,7 @@ function __mpStylesBundle() {
               echo.visible = echoVisible;
               if (!echoVisible) return;
               const depth = 1 + index * 0.85;
-              echo.alpha = frame4.echoAlpha * shade / (index + 1.4);
+              echo.alpha = frame4.echoAlpha * shade2 / (index + 1.4);
               echo.position.set(
                 glyph.baseX + depthX + frame4.echoX * depth,
                 glyph.baseY + depthY + frame4.echoY * depth
@@ -104544,8 +104638,8 @@ function __mpStylesBundle() {
           wipeAngle: 0
         };
         resolveTemperaTransitionEffectFrame = (kind, phase, progress, flowAngle) => {
-          const linear2 = clamp0110(progress);
-          const eased = easeTemperaInOut(linear2);
+          const linear3 = clamp0110(progress);
+          const eased = easeTemperaInOut(linear3);
           const flowX = Math.cos(flowAngle);
           const flowY = Math.sin(flowAngle);
           if (kind === "block-wipe") {
@@ -104558,7 +104652,7 @@ function __mpStylesBundle() {
           if (kind === "camera-pan") {
             const travel = 0.5;
             const offset = phase === "exit" ? eased * travel : -(1 - eased) * travel;
-            const alpha = phase === "exit" ? 1 - clamp0110((linear2 - 0.72) / 0.28) : clamp0110(linear2 / 0.3);
+            const alpha = phase === "exit" ? 1 - clamp0110((linear3 - 0.72) / 0.28) : clamp0110(linear3 / 0.3);
             return {
               ...IDLE_TEMPERA_TRANSITION_FRAME,
               x: flowX * offset,
@@ -104575,7 +104669,7 @@ function __mpStylesBundle() {
             x: flowX * drift,
             y: flowY * drift,
             scale: 1 + away * 0.07,
-            alpha: phase === "exit" ? 1 - clamp0110((linear2 - 0.55) / 0.45) : clamp0110(linear2 / 0.45),
+            alpha: phase === "exit" ? 1 - clamp0110((linear3 - 0.55) / 0.45) : clamp0110(linear3 / 0.45),
             blur: away * 6,
             wipeAngle: flowAngle
           };
@@ -107197,8 +107291,8 @@ function __mpStylesBundle() {
           if (moods) narrow((kind) => moods.includes(profileOf2(kind).mood));
           narrow((kind) => !chain.recent.includes(kind));
           if (chain.family) narrow((kind) => profileOf2(kind).family !== chain.family);
-          const random = createRng2(`${options.seed}:${options.paragraphIndex}:${options.shotIndex}:hanabi-cast`);
-          return candidates[Math.floor(random() * candidates.length)];
+          const random2 = createRng2(`${options.seed}:${options.paragraphIndex}:${options.shotIndex}:hanabi-cast`);
+          return candidates[Math.floor(random2() * candidates.length)];
         };
         advanceChain2 = (chain, kind) => {
           chain.recent = [...chain.recent, kind].slice(-RECENT2);
@@ -107445,7 +107539,7 @@ function __mpStylesBundle() {
         SHAPES = ["heart", "star", "sparkle", "flower", "cloud", "ribbon", "cat"];
         STRIP_STYLES = ["film", "cut", "lace"];
         STRIP_THICKNESS = { film: 0.075, cut: 0.045, lace: 0.06 };
-        pick = (list, random) => list[Math.floor(random() * list.length) % list.length];
+        pick = (list, random2) => list[Math.floor(random2() * list.length) % list.length];
         pastel = (color, amount = 0.45) => mixColor(color, 16777215, amount);
         LATIN = /^[\p{Script=Latin}\p{N}'’\- ]+$/u;
         pickCollageKeyword = (line2) => {
@@ -107467,13 +107561,13 @@ function __mpStylesBundle() {
           });
           return best ? shout(best) : null;
         };
-        chooseCollageRecipe = (family2, isBridge, previous, random) => {
+        chooseCollageRecipe = (family2, isBridge, previous, random2) => {
           if (isBridge) return "bridge";
           const preferred = FAMILY_RECIPES[family2] ?? ["scrapbook", "strips", "stickerbomb"];
           const choices = preferred.filter((recipe) => recipe !== previous);
           const list = choices.length > 0 ? choices : preferred;
           const total = list.length * (list.length + 1) / 2;
-          let roll = random() * total;
+          let roll = random2() * total;
           for (let index = 0; index < list.length; index += 1) {
             roll -= list.length - index;
             if (roll < 0) return list[index];
@@ -107483,29 +107577,29 @@ function __mpStylesBundle() {
         countOf = (base, amount, min = 1) => amount <= 0 ? 0 : Math.max(min, Math.round(base * amount));
         planShotCollage = (input) => {
           if (input.amount <= 0) return { recipe: null, items: [] };
-          const random = createRng2(`${input.seed}:collage`);
-          const recipe = input.isBridge && input.opening ? "opening" : chooseCollageRecipe(input.family, input.isBridge, input.previous, random);
+          const random2 = createRng2(`${input.seed}:collage`);
+          const recipe = input.isBridge && input.opening ? "opening" : chooseCollageRecipe(input.family, input.isBridge, input.previous, random2);
           const { bounds, screen: screen2, unit: unit2, amount } = input;
           const items = [];
           const exit = { exitAt: input.exitAt, exitDuration: input.exitDuration };
           const candy = [...CANDY, pastel(input.palette.accent), pastel(input.palette.sparks[1] ?? input.palette.accent)];
-          const candyColor = () => pick(candy, random);
+          const candyColor = () => pick(candy, random2);
           const railGap = unit2 * 0.14;
           const cx3 = bounds.x + bounds.width / 2;
           const cy3 = bounds.y + bounds.height / 2;
           const sx3 = screen2.x + screen2.width / 2;
           const clampX = (x, pad) => clamp17(x, screen2.x + railGap * 0.5 + pad, screen2.x + screen2.width - pad);
           const clampY = (y, pad) => clamp17(y, screen2.y + pad, screen2.y + screen2.height - pad);
-          const signed = () => random() < 0.5 ? -1 : 1;
-          const motifs = input.motifs.length > 0 ? input.motifs : ["HANABI", "\u82B1\u706B"];
-          const motif = () => pick(motifs, random);
+          const signed = () => random2() < 0.5 ? -1 : 1;
+          const motifs2 = input.motifs.length > 0 ? input.motifs : ["HANABI", "\u82B1\u706B"];
+          const motif = () => pick(motifs2, random2);
           const sticker = (shape2, x, y, size, delay, layer = "front", label2 = null) => ({
             kind: "sticker",
             shape: shape2,
             x: clampX(x, size * 0.6),
             y: clampY(y, size * 0.6),
             size,
-            rotation: (random() - 0.5) * 0.7,
+            rotation: (random2() - 0.5) * 0.7,
             color: candyColor(),
             label: label2,
             layer,
@@ -107532,9 +107626,9 @@ function __mpStylesBundle() {
               y,
               length: Math.hypot(screen2.width, screen2.height) * 1.25,
               thickness,
-              rotation: side * (0.06 + random() * 0.1),
+              rotation: side * (0.06 + random2() * 0.1),
               color: candyColor(),
-              speed: signed() * unit2 * (style === "film" ? 0.12 : 0.05) * (0.8 + random() * 0.4),
+              speed: signed() * unit2 * (style === "film" ? 0.12 : 0.05) * (0.8 + random2() * 0.4),
               from: signed(),
               at: input.enterAt + delay,
               ...exit
@@ -107556,8 +107650,8 @@ function __mpStylesBundle() {
                 y: clampY(y, size * 0.5),
                 width: screen2.width * 1.3,
                 height: size * 1.25,
-                rotation: (random() - 0.5) * 0.08,
-                color: random() < 0.5 ? input.palette.paper : candyColor(),
+                rotation: (random2() - 0.5) * 0.08,
+                color: random2() < 0.5 ? input.palette.paper : candyColor(),
                 speed: side * unit2 * 0.07,
                 at: input.enterAt - 0.15,
                 ...exit
@@ -107578,30 +107672,30 @@ function __mpStylesBundle() {
               width,
               height: screen2.height * 1.3,
               rotation: 0,
-              color: random() < 0.5 ? input.palette.paper : candyColor(),
+              color: random2() < 0.5 ? input.palette.paper : candyColor(),
               speed: side * unit2 * 0.06,
               at: input.enterAt - 0.15,
               ...exit
             };
           };
           const patch = (pad, offset, pattern, delay) => {
-            const dark = input.block === "none" || input.block === "outline" || input.block === "marker";
+            const dark2 = input.block === "none" || input.block === "outline" || input.block === "marker";
             return {
               kind: "patch",
               x: cx3 + offset * signed(),
               y: cy3 + offset * signed() * 0.6,
               width: bounds.width + pad * 2,
               height: bounds.height + pad * 2,
-              rotation: (random() - 0.5) * 0.09,
-              color: dark ? DEEP_CARD : candyColor(),
+              rotation: (random2() - 0.5) * 0.09,
+              color: dark2 ? DEEP_CARD : candyColor(),
               pattern,
-              dark,
+              dark: dark2,
               at: input.enterAt + delay,
               ...exit
             };
           };
           const tape = (index, delay, around) => {
-            const length = unit2 * (0.12 + random() * 0.04);
+            const length = unit2 * (0.12 + random2() * 0.04);
             const x = index === 0 || index === 3 ? around.x : around.x + around.width;
             const y = index < 2 ? around.y : around.y + around.height;
             const diagonal = index === 0 || index === 2 ? -1 : 1;
@@ -107611,16 +107705,16 @@ function __mpStylesBundle() {
               y,
               length,
               width: length * 0.3,
-              rotation: diagonal * (0.62 + random() * 0.2),
+              rotation: diagonal * (0.62 + random2() * 0.2),
               color: candyColor(),
-              pattern: pick(["stripe", "dot", "check"], random),
+              pattern: pick(["stripe", "dot", "check"], random2),
               at: input.enterAt + delay,
               ...exit
             };
           };
           const label = (delay) => {
             const size = Math.max(12, unit2 * 0.026);
-            const text = random() < 0.5 ? `No.${String(input.shotNumber + 1).padStart(2, "0")}` : `#${String(input.shotNumber + 1).padStart(2, "0")} ${pick(["\u266A", "\u2661", "\u2726"], random)}`;
+            const text = random2() < 0.5 ? `No.${String(input.shotNumber + 1).padStart(2, "0")}` : `#${String(input.shotNumber + 1).padStart(2, "0")} ${pick(["\u266A", "\u2661", "\u2726"], random2)}`;
             const at3 = corner(3, size * 0.4);
             return {
               kind: "label",
@@ -107629,32 +107723,32 @@ function __mpStylesBundle() {
               text,
               color: candyColor(),
               size,
-              rotation: (random() - 0.5) * 0.2,
+              rotation: (random2() - 0.5) * 0.2,
               at: input.enterAt + delay,
               ...exit
             };
           };
-          const stickerSize = () => unit2 * (0.065 + random() * 0.04);
+          const stickerSize = () => unit2 * (0.065 + random2() * 0.04);
           switch (recipe) {
             case "scrapbook": {
               const pad = unit2 * 0.045;
-              const card = patch(pad, unit2 * 0.012, pick(["grid", "dots", "gingham"], random), -0.12);
+              const card = patch(pad, unit2 * 0.012, pick(["grid", "dots", "gingham"], random2), -0.12);
               items.push(patch(pad * 0.6, unit2 * 0.04, "plain", -0.2), card);
               const around = { x: card.x - card.width / 2, y: card.y - card.height / 2, width: card.width, height: card.height };
-              const first = Math.floor(random() * 2);
+              const first = Math.floor(random2() * 2);
               items.push(tape(first, 0.05, around), tape(first + 2, 0.12, around));
               for (let k = 0; k < countOf(1.5, amount); k += 1) {
                 const at3 = corner((first + 1 + k * 2) % 4, unit2 * 0.03);
-                items.push(sticker(pick(SHAPES, random), at3.x, at3.y, stickerSize(), 0.25 + k * 0.1));
+                items.push(sticker(pick(SHAPES, random2), at3.x, at3.y, stickerSize(), 0.25 + k * 0.1));
               }
               items.push(label(0.3));
               break;
             }
             case "strips": {
-              const side = random() < 0.5 ? -1 : 1;
-              const first = pick(STRIP_STYLES, random);
+              const side = random2() < 0.5 ? -1 : 1;
+              const first = pick(STRIP_STYLES, random2);
               items.push(strip(first, side, -0.1));
-              if (amount >= 0.75) items.push(strip(pick(STRIP_STYLES.filter((style) => style !== first), random), side === -1 ? 1 : -1, 0.05));
+              if (amount >= 0.75) items.push(strip(pick(STRIP_STYLES.filter((style) => style !== first), random2), side === -1 ? 1 : -1, 0.05));
               for (let k = 0; k < countOf(2, amount); k += 1) {
                 const at3 = corner((k * 2 + (side < 0 ? 1 : 0)) % 4, unit2 * 0.04);
                 items.push(sticker(k % 2 === 0 ? "sparkle" : "star", at3.x, at3.y, stickerSize() * 0.85, 0.2 + k * 0.12));
@@ -107668,7 +107762,7 @@ function __mpStylesBundle() {
               if (first) items.push(first);
               if (second && amount >= 0.75) items.push(second);
               const at3 = corner(1, unit2 * 0.04);
-              items.push(sticker("bubble", at3.x, at3.y, stickerSize() * 1.6, 0.3, "front", pick(BUBBLE_LABELS, random)));
+              items.push(sticker("bubble", at3.x, at3.y, stickerSize() * 1.6, 0.3, "front", pick(BUBBLE_LABELS, random2)));
               break;
             }
             case "window": {
@@ -107682,16 +107776,16 @@ function __mpStylesBundle() {
                 y: cy3 - bar / 2,
                 width,
                 height,
-                rotation: (random() - 0.5) * 0.05,
+                rotation: (random2() - 0.5) * 0.05,
                 bar,
-                title: pick(WINDOW_TITLES, random),
+                title: pick(WINDOW_TITLES, random2),
                 at: input.enterAt - 0.18,
                 ...exit
               };
               items.push(win);
               for (let k = 0; k < countOf(2, amount); k += 1) {
                 const at3 = corner(k === 0 ? 0 : 2, unit2 * 0.035);
-                items.push(sticker(pick(SHAPES, random), at3.x, at3.y, stickerSize(), 0.25 + k * 0.12));
+                items.push(sticker(pick(SHAPES, random2), at3.x, at3.y, stickerSize(), 0.25 + k * 0.12));
               }
               break;
             }
@@ -107700,26 +107794,26 @@ function __mpStylesBundle() {
               for (let k = 0; k < count; k += 1) {
                 const at4 = corner(k % 4, unit2 * (0.03 + 0.03 * Math.floor(k / 4)));
                 const jitter = unit2 * 0.03;
-                items.push(sticker(pick(SHAPES, random), at4.x + (random() - 0.5) * jitter, at4.y + (random() - 0.5) * jitter, stickerSize(), 0.15 + k * 0.08));
+                items.push(sticker(pick(SHAPES, random2), at4.x + (random2() - 0.5) * jitter, at4.y + (random2() - 0.5) * jitter, stickerSize(), 0.15 + k * 0.08));
               }
-              const at3 = corner(Math.floor(random() * 4), unit2 * 0.09);
-              items.push(sticker("bubble", at3.x, at3.y, stickerSize() * 1.5, 0.4, "front", pick(BUBBLE_LABELS, random)));
+              const at3 = corner(Math.floor(random2() * 4), unit2 * 0.09);
+              items.push(sticker("bubble", at3.x, at3.y, stickerSize() * 1.5, 0.4, "front", pick(BUBBLE_LABELS, random2)));
               break;
             }
             case "quiet": {
-              const row = echo("x", random() < 0.5 ? -1 : 1, 0.16);
+              const row = echo("x", random2() < 0.5 ? -1 : 1, 0.16);
               if (row) items.push(row);
-              const at3 = corner(Math.floor(random() * 4), unit2 * 0.03);
+              const at3 = corner(Math.floor(random2() * 4), unit2 * 0.03);
               items.push(sticker("sparkle", at3.x, at3.y, stickerSize() * 0.7, 0.35));
               break;
             }
             case "opening": {
-              const opening = input.opening;
+              const opening2 = input.opening;
               const leave2 = { exitAt: Math.max(input.start + 1.2, input.end - 0.7), exitDuration: 0.5 };
-              const titleSize = Math.min(unit2 * 0.11, screen2.width * 0.5 / Math.max(4, Array.from(opening.title).length * 0.62));
-              const width = Math.min(screen2.width * 0.72, Math.max(unit2 * 0.6, titleSize * Array.from(opening.title).length * 0.7 + unit2 * 0.2));
+              const titleSize = Math.min(unit2 * 0.11, screen2.width * 0.5 / Math.max(4, Array.from(opening2.title).length * 0.62));
+              const width = Math.min(screen2.width * 0.72, Math.max(unit2 * 0.6, titleSize * Array.from(opening2.title).length * 0.7 + unit2 * 0.2));
               const bar = Math.max(16, unit2 * 0.045);
-              const height = titleSize * 1.9 + bar + (opening.artist ? unit2 * 0.06 : 0);
+              const height = titleSize * 1.9 + bar + (opening2.artist ? unit2 * 0.06 : 0);
               const y = screen2.y + screen2.height * 0.42;
               const at3 = input.start + 0.25;
               items.push({
@@ -107736,20 +107830,20 @@ function __mpStylesBundle() {
               }, {
                 kind: "headline",
                 x: sx3,
-                y: y + bar / 2 - (opening.artist ? unit2 * 0.02 : 0),
-                text: opening.title,
+                y: y + bar / 2 - (opening2.artist ? unit2 * 0.02 : 0),
+                text: opening2.title,
                 color: candyColor(),
                 size: titleSize,
                 rotation: -0.03,
                 at: at3 + 0.18,
                 ...leave2
               });
-              if (opening.artist) {
+              if (opening2.artist) {
                 items.push({
                   kind: "label",
                   x: sx3,
                   y: y + height / 2 - unit2 * 0.045,
-                  text: opening.artist,
+                  text: opening2.artist,
                   color: candyColor(),
                   size: Math.max(12, unit2 * 0.028),
                   rotation: 0.02,
@@ -107761,58 +107855,58 @@ function __mpStylesBundle() {
               [0, 1, 2, 3].forEach((k) => {
                 const x = k === 0 || k === 3 ? card.x : card.x + card.width;
                 const cornerY = k < 2 ? card.y : card.y + card.height;
-                items.push({ ...sticker(pick(["heart", "star", "ribbon", "sparkle"], random), x, cornerY, unit2 * 0.075, 0), at: at3 + 0.3 + k * 0.08, ...leave2 });
+                items.push({ ...sticker(pick(["heart", "star", "ribbon", "sparkle"], random2), x, cornerY, unit2 * 0.075, 0), at: at3 + 0.3 + k * 0.08, ...leave2 });
               });
               const floaters = countOf(5, amount, 2);
               for (let k = 0; k < floaters; k += 1) {
                 items.push({
                   kind: "floater",
-                  shape: pick(["heart", "star", "sparkle"], random),
-                  x: screen2.x + screen2.width * (0.1 + random() * 0.8),
+                  shape: pick(["heart", "star", "sparkle"], random2),
+                  x: screen2.x + screen2.width * (0.1 + random2() * 0.8),
                   y: screen2.y + screen2.height * 1.08,
-                  rise: screen2.height * (1.25 + random() * 0.3),
-                  size: unit2 * (0.045 + random() * 0.04),
+                  rise: screen2.height * (1.25 + random2() * 0.3),
+                  size: unit2 * (0.045 + random2() * 0.04),
                   color: candyColor(),
                   at: input.start + 0.6 + k / floaters * Math.max(0.5, input.end - input.start - 1.5),
-                  duration: 3.4 + random() * 1.4,
-                  sway: unit2 * (0.02 + random() * 0.03)
+                  duration: 3.4 + random2() * 1.4,
+                  sway: unit2 * (0.02 + random2() * 0.03)
                 });
               }
               break;
             }
             case "bridge": {
               const film = strip("film", 1, 0);
-              film.y = screen2.y + screen2.height * (0.62 + random() * 0.12);
+              film.y = screen2.y + screen2.height * (0.62 + random2() * 0.12);
               film.at = input.start + 0.1;
               items.push(film);
               const floaters = countOf(7, amount, 3);
               const span3 = Math.max(0.5, input.end - input.start);
               for (let k = 0; k < floaters; k += 1) {
-                const at3 = input.start + k / floaters * span3 * 0.8 + random() * 0.3;
+                const at3 = input.start + k / floaters * span3 * 0.8 + random2() * 0.3;
                 items.push({
                   kind: "floater",
-                  shape: pick(["heart", "star", "sparkle", "flower"], random),
-                  x: screen2.x + screen2.width * (0.08 + random() * 0.84),
+                  shape: pick(["heart", "star", "sparkle", "flower"], random2),
+                  x: screen2.x + screen2.width * (0.08 + random2() * 0.84),
                   y: screen2.y + screen2.height * 1.08,
-                  rise: screen2.height * (1.25 + random() * 0.3),
-                  size: unit2 * (0.05 + random() * 0.05),
+                  rise: screen2.height * (1.25 + random2() * 0.3),
+                  size: unit2 * (0.05 + random2() * 0.05),
                   color: candyColor(),
                   at: at3,
-                  duration: 3.2 + random() * 1.6,
-                  sway: unit2 * (0.02 + random() * 0.03)
+                  duration: 3.2 + random2() * 1.6,
+                  sway: unit2 * (0.02 + random2() * 0.03)
                 });
               }
               break;
             }
           }
           const icons = input.icons && input.icons.length > 0 ? input.icons : [HANABI_FALLBACK_ICON];
-          let iconTurn = Math.floor(random() * icons.length);
+          let iconTurn = Math.floor(random2() * icons.length);
           const nextIcon = () => icons[iconTurn++ % icons.length];
           const mains = input.bursts.filter((burst2) => burst2.main);
           const popped = recipe === "opening" ? [] : input.isBridge ? mains.filter((_, index) => index % 2 === 0).slice(0, 5) : mains.slice(0, 1);
           popped.forEach((burst2) => {
-            if (random() > Math.min(1, 0.55 + 0.35 * amount)) return;
-            const size = unit2 * (input.isBridge ? 0.1 : 0.115) * (0.9 + random() * 0.25);
+            if (random2() > Math.min(1, 0.55 + 0.35 * amount)) return;
+            const size = unit2 * (input.isBridge ? 0.1 : 0.115) * (0.9 + random2() * 0.25);
             const view = input.screenAt?.(burst2.at + 0.35) ?? screen2;
             const halfWidth = size * 0.6;
             const left = view.x + railGap * 0.5 + halfWidth;
@@ -107821,7 +107915,7 @@ function __mpStylesBundle() {
             const bottom = view.y + view.height * 0.8;
             const preferRight = input.isBridge ? burst2.x > sx3 : burst2.x >= cx3;
             const beside = (dir) => ({ x: dir > 0 ? bounds.x + bounds.width + halfWidth + size * 0.3 : bounds.x - halfWidth - size * 0.3, y: bounds.y + size * 0.2 });
-            const candidates = input.isBridge ? [{ x: burst2.x + (preferRight ? 1 : -1) * burst2.radius * 0.45, y: burst2.y - burst2.radius * 0.35 }] : [beside(preferRight ? 1 : -1), beside(preferRight ? -1 : 1), { x: cx3 + (random() - 0.5) * bounds.width * 0.3, y: bounds.y - size * 0.75 }];
+            const candidates = input.isBridge ? [{ x: burst2.x + (preferRight ? 1 : -1) * burst2.radius * 0.45, y: burst2.y - burst2.radius * 0.35 }] : [beside(preferRight ? 1 : -1), beside(preferRight ? -1 : 1), { x: cx3 + (random2() - 0.5) * bounds.width * 0.3, y: bounds.y - size * 0.75 }];
             const fits = (p) => p.x >= left && p.x <= right && p.y >= top && p.y <= bottom;
             const spot = candidates.find(fits) ?? candidates[0];
             items.push({
@@ -107829,15 +107923,15 @@ function __mpStylesBundle() {
               icon: nextIcon(),
               x: clamp17(spot.x, left, Math.max(left, right)),
               y: clamp17(spot.y, top, Math.max(top, bottom)),
-              color: pick(ICON_INKS, random),
+              color: pick(ICON_INKS, random2),
               size,
-              rotation: (preferRight ? 1 : -1) * (0.08 + random() * 0.18),
+              rotation: (preferRight ? 1 : -1) * (0.08 + random2() * 0.18),
               at: burst2.at + 0.04,
               duration: 1.3
             });
           });
           input.launches.slice(0, 2).forEach((launch2) => {
-            if (random() > 0.45 + 0.25 * amount) return;
+            if (random2() > 0.45 + 0.25 * amount) return;
             items.push({
               kind: "whoosh",
               icon: nextIcon(),
@@ -107847,7 +107941,7 @@ function __mpStylesBundle() {
               toY: launch2.toY,
               at: launch2.at,
               duration: launch2.duration,
-              color: pick(ICON_INKS, random),
+              color: pick(ICON_INKS, random2),
               size: Math.max(18, unit2 * 0.055)
             });
           });
@@ -108533,12 +108627,12 @@ function __mpStylesBundle() {
                 const titleColor = CANDY[Math.abs(Math.round(item.x + item.y)) % CANDY.length];
                 setRect(rect(holder, titleColor), -hw2, -hh3, item.width, item.bar);
                 [16748469, 16769658, 9433288].forEach((color, k) => {
-                  const dot = new pixi.Sprite(textures.dot);
-                  dot.anchor.set(0.5);
-                  dot.tint = color;
-                  dot.width = dot.height = item.bar * 0.42;
-                  dot.position.set(hw2 - item.bar * (0.55 + k * 0.6), -hh3 + item.bar / 2);
-                  holder.addChild(dot);
+                  const dot2 = new pixi.Sprite(textures.dot);
+                  dot2.anchor.set(0.5);
+                  dot2.tint = color;
+                  dot2.width = dot2.height = item.bar * 0.42;
+                  dot2.position.set(hw2 - item.bar * (0.55 + k * 0.6), -hh3 + item.bar / 2);
+                  holder.addChild(dot2);
                 });
                 const title = new pixi.Sprite(cache2.label(item.title, titleColor, item.bar * 0.48));
                 title.anchor.set(0, 0.5);
@@ -108718,14 +108812,14 @@ function __mpStylesBundle() {
     var init_color2 = __esm({
       "folia/src/components/visualizer/hanabi/color.ts"() {
         init_colorMix();
-        rgbOfHex = (hex) => [(hex >> 16 & 255) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255];
+        rgbOfHex = (hex2) => [(hex2 >> 16 & 255) / 255, (hex2 >> 8 & 255) / 255, (hex2 & 255) / 255];
         hexOfRgb = (rgb) => {
           const c = (v4) => Math.round(Math.min(1, Math.max(0, v4)) * 255);
           return c(rgb[0]) << 16 | c(rgb[1]) << 8 | c(rgb[2]);
         };
         rgbOfCss = (color) => {
-          const channels = color ? parseColorChannels(color) : null;
-          return channels ? [channels.r / 255, channels.g / 255, channels.b / 255] : null;
+          const channels2 = color ? parseColorChannels(color) : null;
+          return channels2 ? [channels2.r / 255, channels2.g / 255, channels2.b / 255] : null;
         };
         hexOfCss = (color, fallback) => {
           const rgb = rgbOfCss(color);
@@ -108761,14 +108855,14 @@ function __mpStylesBundle() {
           if (delta < -0.5) delta += 1;
           return (from + delta * amount + 1) % 1;
         };
-        vivid2 = (hex, sat, minL, maxL) => {
-          const [h, s40, l] = toHsl2(rgbOfHex(hex));
+        vivid2 = (hex2, sat, minL, maxL) => {
+          const [h, s40, l] = toHsl2(rgbOfHex(hex2));
           const saturation = s40 < 0.05 ? s40 : Math.max(s40, sat);
           return hexOfRgb(toRgb([h, saturation, Math.min(maxL, Math.max(minL, l))]));
         };
         linear = (v4) => v4 <= 0.03928 ? v4 / 12.92 : ((v4 + 0.055) / 1.055) ** 2.4;
-        relativeLuminance = (hex) => {
-          const [r, g, b] = rgbOfHex(hex);
+        relativeLuminance = (hex2) => {
+          const [r, g, b] = rgbOfHex(hex2);
           return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
         };
         contrastRatio = (a, b) => {
@@ -108779,13 +108873,13 @@ function __mpStylesBundle() {
         DARK_INK = 2826045;
         LIGHT_INK = 16777215;
         MIN_BLOCK_CONTRAST = 3.2;
-        separate = (block, ink) => {
-          if (contrastRatio(block, ink) >= MIN_BLOCK_CONTRAST) return block;
+        separate = (block, ink2) => {
+          if (contrastRatio(block, ink2) >= MIN_BLOCK_CONTRAST) return block;
           const [h, s40, l] = toHsl2(rgbOfHex(block));
-          const darker = relativeLuminance(ink) > 0.5;
+          const darker = relativeLuminance(ink2) > 0.5;
           for (let step = 1; step <= 20; step += 1) {
             const next = hexOfRgb(toRgb([h, s40, clamp0114(darker ? l - step * 0.04 : l + step * 0.04)]));
-            if (contrastRatio(next, ink) >= MIN_BLOCK_CONTRAST) return next;
+            if (contrastRatio(next, ink2) >= MIN_BLOCK_CONTRAST) return next;
           }
           return darker ? 0 : 16777215;
         };
@@ -108803,16 +108897,16 @@ function __mpStylesBundle() {
         };
         MIN_SUNG_CONTRAST = 3;
         MIN_FLASH_CONTRAST = 2;
-        hanabiBackdropOf = (palette) => relativeLuminance(palette.paper) > 0.5 ? 724260 : 15986665;
-        resolveHanabiGlyphColors = (palette, base, under) => {
-          const ink = ensureContrast(base, under, MIN_SUNG_CONTRAST);
-          const candidates = [palette.accent, ...palette.sparks, palette.glow];
-          const sung = candidates.find((color) => contrastRatio(color, under) >= MIN_SUNG_CONTRAST && contrastRatio(color, ink) >= 1.3) ?? ensureContrast(palette.accent, under, MIN_SUNG_CONTRAST);
+        hanabiBackdropOf = (palette2) => relativeLuminance(palette2.paper) > 0.5 ? 724260 : 15986665;
+        resolveHanabiGlyphColors = (palette2, base, under) => {
+          const ink2 = ensureContrast(base, under, MIN_SUNG_CONTRAST);
+          const candidates = [palette2.accent, ...palette2.sparks, palette2.glow];
+          const sung = candidates.find((color) => contrastRatio(color, under) >= MIN_SUNG_CONTRAST && contrastRatio(color, ink2) >= 1.3) ?? ensureContrast(palette2.accent, under, MIN_SUNG_CONTRAST);
           return {
-            ink,
+            ink: ink2,
             sung,
-            flash: ensureContrast(palette.glow, under, MIN_FLASH_CONTRAST),
-            back: ensureContrast(palette.sparks[0] ?? palette.accent, under, MIN_FLASH_CONTRAST)
+            flash: ensureContrast(palette2.glow, under, MIN_FLASH_CONTRAST),
+            back: ensureContrast(palette2.sparks[0] ?? palette2.accent, under, MIN_FLASH_CONTRAST)
           };
         };
         ROLES = {
@@ -108840,7 +108934,7 @@ function __mpStylesBundle() {
           const primary = hexOfCss(theme.primaryColor, 16777215);
           const accent = hexOfCss(theme.accentColor, 16765286);
           const secondary = hexOfCss(theme.secondaryColor, accent);
-          const spark = (hex) => vivid2(hex, 0.6, 0.58, 0.8);
+          const spark = (hex2) => vivid2(hex2, 0.6, 0.58, 0.8);
           return {
             blocks: [vivid2(accent, 0.55, 0.3, 0.7), vivid2(primary, 0.45, 0.25, 0.75), vivid2(secondary, 0.5, 0.3, 0.7)],
             sparks: [spark(accent), spark(primary), spark(secondary), 16777215],
@@ -108853,9 +108947,9 @@ function __mpStylesBundle() {
           const target = toHsl2(rgbOfHex(hexOfCss(theme.accentColor, role.accent)));
           if (target[1] < MIX_MIN_SATURATION) return role;
           const themed = themeColors(theme);
-          const lean = (hex) => {
-            const [h, s40, l] = toHsl2(rgbOfHex(hex));
-            if (s40 < 0.05) return hex;
+          const lean = (hex2) => {
+            const [h, s40, l] = toHsl2(rgbOfHex(hex2));
+            if (s40 < 0.05) return hex2;
             return hexOfRgb(toRgb([mixHue(h, target[0], 0.4), s40, l]));
           };
           return {
@@ -108880,12 +108974,12 @@ function __mpStylesBundle() {
           const colors = colorMode === "theme" ? themeColors(theme) : colorMode === "mixed" ? mixColors2(base, theme) : base;
           const background = hexOfCss(theme.backgroundColor, 0);
           const paper = relativeLuminance(background) > 0.4 ? DARK_INK : LIGHT_INK;
-          const worst = (ink2) => Math.min(...colors.blocks.map((block) => contrastRatio(block, ink2)));
-          const ink = worst(DARK_INK) >= worst(LIGHT_INK) ? DARK_INK : LIGHT_INK;
+          const worst = (ink3) => Math.min(...colors.blocks.map((block) => contrastRatio(block, ink3)));
+          const ink2 = worst(DARK_INK) >= worst(LIGHT_INK) ? DARK_INK : LIGHT_INK;
           return {
-            ink,
+            ink: ink2,
             paper,
-            blocks: colors.blocks.map((block) => separate(block, ink)),
+            blocks: colors.blocks.map((block) => separate(block, ink2)),
             sparks: colors.sparks,
             accent: colors.accent,
             glow: colors.glow
@@ -108902,13 +108996,13 @@ function __mpStylesBundle() {
         init_mgMath();
         GOLDEN = 0.6180339887498949;
         GOLDEN_ANGLE = 2.399963229728653;
-        sparkColor = (palette, colors, i) => {
-          const sparks8 = palette.sparks.length > 0 ? palette.sparks : [WHITE3];
+        sparkColor = (palette2, colors, i) => {
+          const sparks8 = palette2.sparks.length > 0 ? palette2.sparks : [WHITE3];
           const n = sparks8.length;
           const index = colors.length > 0 ? colors[(i % colors.length + colors.length) % colors.length] : i;
           return sparks8[(Math.round(index) % n + n) % n];
         };
-        planBurst = (event, palette, env) => {
+        planBurst = (event, palette2, env) => {
           const { spec } = event;
           const kind = spec.kind;
           const rng = createRng2(`${event.seed}:${kind}`);
@@ -108922,7 +109016,7 @@ function __mpStylesBundle() {
           const rotation = event.rotation ?? 0;
           const cosR = Math.cos(rotation);
           const sinR = Math.sin(rotation);
-          const c = (i) => sparkColor(palette, spec.colors, i);
+          const c = (i) => sparkColor(palette2, spec.colors, i);
           const stars = [];
           const flashes = [];
           const minSize = Math.max(1.4, env.unit * 22e-4);
@@ -109214,13 +109308,13 @@ function __mpStylesBundle() {
                   const edge = u * 10;
                   const e = Math.floor(edge);
                   const f = edge - e;
-                  const vertex3 = (index) => {
+                  const vertex4 = (index) => {
                     const radius = index % 2 === 0 ? 1 : 0.4;
                     const a = -Math.PI / 2 + index * Math.PI / 5;
                     return [Math.cos(a) * radius, Math.sin(a) * radius];
                   };
-                  const [ax3, ay3] = vertex3(e);
-                  const [bx3, by3] = vertex3(e + 1);
+                  const [ax3, ay3] = vertex4(e);
+                  const [bx3, by3] = vertex4(e + 1);
                   x = lerp4(ax3, bx3, f);
                   y = lerp4(ay3, by3, f);
                 }
@@ -109357,7 +109451,7 @@ function __mpStylesBundle() {
             }
             case "strobe": {
               const k = 4;
-              const white = mixColor(c03, WHITE3, 0.55);
+              const white2 = mixColor(c03, WHITE3, 0.55);
               for (let i = 0; i < n; i += 1) {
                 const [dx3, dy3, dz] = sphere(i, n, 0.6);
                 const speed = R * k * 0.88 * (0.8 + rng() * 0.3);
@@ -109368,7 +109462,7 @@ function __mpStylesBundle() {
                   fall: R * 0.12,
                   life: life(0.85, 0.99),
                   size: R * 0.028,
-                  color: white,
+                  color: white2,
                   endColor: c(i),
                   shift: 0.25,
                   strobe: 7 + rng() * 7,
@@ -109378,7 +109472,7 @@ function __mpStylesBundle() {
                   tex: rng() < 0.3 ? 1 : 0
                 });
               }
-              flash(0, 0, 0, R * 0.9, white, 0.3);
+              flash(0, 0, 0, R * 0.9, white2, 0.3);
               break;
             }
             case "hachi": {
@@ -109493,19 +109587,19 @@ function __mpStylesBundle() {
           }
           for (let i = 0; i < stars.length; i += 1) stars[i].rank = (i + 1) * GOLDEN % 1;
           let end = at3;
-          for (const star of stars) end = Math.max(end, star.start + star.life);
+          for (const star2 of stars) end = Math.max(end, star2.start + star2.life);
           for (const item of flashes) end = Math.max(end, item.at + item.life);
           return { at: at3, end, stars, flashes };
         };
-        starPosition = (star, tau, out) => {
+        starPosition = (star2, tau, out) => {
           const t = tau < 0 ? 0 : tau;
-          const e = Math.exp(-star.drag * t);
-          const f = (1 - e) / star.drag;
-          let x = star.x0 + star.vx * f;
-          let y = star.y0 + star.vy * f + star.fall * (t - f);
-          if (star.spiral > 0) {
-            const r = star.spiral * (1 - Math.exp(-3 * t));
-            const a = star.phase + star.spin * t;
+          const e = Math.exp(-star2.drag * t);
+          const f = (1 - e) / star2.drag;
+          let x = star2.x0 + star2.vx * f;
+          let y = star2.y0 + star2.vy * f + star2.fall * (t - f);
+          if (star2.spiral > 0) {
+            const r = star2.spiral * (1 - Math.exp(-3 * t));
+            const a = star2.phase + star2.spin * t;
             x += r * Math.cos(a);
             y += r * Math.sin(a);
           }
@@ -109513,40 +109607,40 @@ function __mpStylesBundle() {
           out.y = y;
           return out;
         };
-        starBase = (star, tau) => {
-          if (tau < 0 || tau > star.life) return 0;
-          const u = tau / star.life;
-          let b = star.depth * clamp0113(tau / 0.035);
-          if (u > 1 - star.fadeTail) {
-            const k = (1 - u) / star.fadeTail;
+        starBase = (star2, tau) => {
+          if (tau < 0 || tau > star2.life) return 0;
+          const u = tau / star2.life;
+          let b = star2.depth * clamp0113(tau / 0.035);
+          if (u > 1 - star2.fadeTail) {
+            const k = (1 - u) / star2.fadeTail;
             b *= k * k * (3 - 2 * k);
           }
           return b;
         };
-        starBrightness = (star, tau) => {
-          let b = starBase(star, tau);
+        starBrightness = (star2, tau) => {
+          let b = starBase(star2, tau);
           if (b <= 0) return 0;
-          if (star.strobe > 0 && tau > star.strobeFrom) {
-            const on3 = (tau * star.strobe + star.phase) % 1 < 0.42;
+          if (star2.strobe > 0 && tau > star2.strobeFrom) {
+            const on3 = (tau * star2.strobe + star2.phase) % 1 < 0.42;
             b *= on3 ? 1 : 0.05;
           }
-          const u = tau / star.life;
-          if (star.twinkle > 0 && u > 0.5) {
-            const n = hash012(Math.floor(tau * 24), star.phase * 97);
-            b *= 1 - star.twinkle * clamp0113((u - 0.5) / 0.2) * (n < 0.45 ? 0.85 : 0);
+          const u = tau / star2.life;
+          if (star2.twinkle > 0 && u > 0.5) {
+            const n = hash012(Math.floor(tau * 24), star2.phase * 97);
+            b *= 1 - star2.twinkle * clamp0113((u - 0.5) / 0.2) * (n < 0.45 ? 0.85 : 0);
           }
           return b;
         };
-        starColor = (star, tau) => {
-          const u = tau / star.life;
-          let color = star.shift < 1 ? mixColor(star.color, star.endColor, (u - star.shift) / 0.1) : star.color;
-          if (star.glitter > 0 && hash012(Math.floor(tau * 30), star.phase * 53) < star.glitter * 0.35) color = mixColor(color, WHITE3, 0.75);
+        starColor = (star2, tau) => {
+          const u = tau / star2.life;
+          let color = star2.shift < 1 ? mixColor(star2.color, star2.endColor, (u - star2.shift) / 0.1) : star2.color;
+          if (star2.glitter > 0 && hash012(Math.floor(tau * 30), star2.phase * 53) < star2.glitter * 0.35) color = mixColor(color, WHITE3, 0.75);
           return color;
         };
-        starSize = (star, tau) => {
-          const u = clamp0113(tau / star.life);
-          let size = star.size * (1 - 0.45 * u);
-          if (star.glitter > 0 && hash012(Math.floor(tau * 30), star.phase * 53) < star.glitter * 0.35) size *= 1.6;
+        starSize = (star2, tau) => {
+          const u = clamp0113(tau / star2.life);
+          let size = star2.size * (1 - 0.45 * u);
+          if (star2.glitter > 0 && hash012(Math.floor(tau * 30), star2.phase * 53) < star2.glitter * 0.35) size *= 1.6;
           return size;
         };
         burstActive = (plan, time) => time >= plan.at && time <= plan.end;
@@ -109566,9 +109660,9 @@ function __mpStylesBundle() {
           for (const plan of plans) {
             if (!burstActive(plan, time)) continue;
             for (const item of plan.flashes) if (time >= item.at && time < item.at + item.life) flashes += 2;
-            for (const star of plan.stars) {
-              const tau = time - star.start;
-              if (tau >= 0 && tau <= star.life) stars += 1 + star.segments;
+            for (const star2 of plan.stars) {
+              const tau = time - star2.start;
+              if (tau >= 0 && tau <= star2.life) stars += 1 + star2.segments;
             }
           }
           return { stars, flashes };
@@ -109591,45 +109685,45 @@ function __mpStylesBundle() {
               if (age < 0 || age >= item.life) continue;
               const k = age / item.life;
               const alpha = clamp0113(age / 0.02) * (1 - k) ** 2;
-              const halo = item.size * (0.55 + 0.6 * Math.sqrt(k));
-              if (!put("flash", item.x, item.y, halo, halo, 0, alpha * 0.55, item.color)) return used;
+              const halo2 = item.size * (0.55 + 0.6 * Math.sqrt(k));
+              if (!put("flash", item.x, item.y, halo2, halo2, 0, alpha * 0.55, item.color)) return used;
               const core = item.size * 0.35 * (1 - k * 0.6);
               if (!put("flash", item.x, item.y, core, core, 0, alpha, WHITE3)) return used;
             }
           }
           for (const plan of plans) {
             if (!burstActive(plan, time)) continue;
-            for (const star of plan.stars) {
-              const tau = time - star.start;
-              if (tau < 0 || tau > star.life || star.rank >= keep) continue;
-              const base = starBase(star, tau);
+            for (const star2 of plan.stars) {
+              const tau = time - star2.start;
+              if (tau < 0 || tau > star2.life || star2.rank >= keep) continue;
+              const base = starBase(star2, tau);
               if (base <= 0) continue;
-              const head = starPosition(star, tau, scratchA);
-              const hx3 = head.x;
-              const hy3 = head.y;
-              const size = starSize(star, tau);
-              if (star.segments > 0) {
-                const step = star.trail / star.segments;
+              const head2 = starPosition(star2, tau, scratchA);
+              const hx3 = head2.x;
+              const hy3 = head2.y;
+              const size = starSize(star2, tau);
+              if (star2.segments > 0) {
+                const step = star2.trail / star2.segments;
                 let prevX = hx3;
                 let prevY = hy3;
-                for (let j = 1; j <= star.segments; j += 1) {
+                for (let j = 1; j <= star2.segments; j += 1) {
                   const back = Math.max(0, tau - step * j);
-                  const old = starPosition(star, back, scratchB);
-                  const fade = (1 - (j - 1) / star.segments) ** 1.3;
-                  const thickness = Math.max(1.2, size * 0.75 * (1 - 0.45 * (j / star.segments)));
+                  const old = starPosition(star2, back, scratchB);
+                  const fade = (1 - (j - 1) / star2.segments) ** 1.3;
+                  const thickness = Math.max(1.2, size * 0.75 * (1 - 0.45 * (j / star2.segments)));
                   scratchA.x = prevX;
                   scratchA.y = prevY;
-                  if (!emitSegment(put, scratchA, old, thickness, base * fade * 0.95, star.trailColor)) return used;
+                  if (!emitSegment(put, scratchA, old, thickness, base * fade * 0.95, star2.trailColor)) return used;
                   prevX = old.x;
                   prevY = old.y;
                   if (back <= 0) break;
                 }
               }
-              const alpha = starBrightness(star, tau);
+              const alpha = starBrightness(star2, tau);
               if (alpha < 0.01) continue;
-              const tint = starColor(star, tau);
-              const drawn = star.tex === 1 ? size * 3.4 : size * 3.4;
-              if (!put(star.tex === 1 ? "star4" : "glow", hx3, hy3, drawn, drawn, star.phase, alpha, tint)) return used;
+              const tint = starColor(star2, tau);
+              const drawn = star2.tex === 1 ? size * 3.4 : size * 3.4;
+              if (!put(star2.tex === 1 ? "star4" : "glow", hx3, hy3, drawn, drawn, star2.phase, alpha, tint)) return used;
             }
           }
           return used;
@@ -109680,9 +109774,9 @@ function __mpStylesBundle() {
           }
           if (age > duration) return true;
           const p = age / duration;
-          const head = launchHead(launch2, p, salt, scratchA);
-          const hx3 = head.x;
-          const hy3 = head.y;
+          const head2 = launchHead(launch2, p, salt, scratchA);
+          const hx3 = head2.x;
+          const hy3 = head2.y;
           let prevX = hx3;
           let prevY = hy3;
           for (let j = 1; j <= LAUNCH_TRAIL_SEGMENTS; j += 1) {
@@ -110451,13 +110545,13 @@ function __mpStylesBundle() {
         easeOutExpo4 = (t) => t >= 1 ? 1 : 1 - 2 ** (-10 * t);
         easeOutBack3 = (t, s40 = 1.70158) => 1 + (s40 + 1) * (t - 1) ** 3 + s40 * (t - 1) ** 2;
         createBlocks = (options) => {
-          const { pixi, style, placement, palette } = options;
+          const { pixi, style, placement, palette: palette2 } = options;
           const view = new pixi.Container();
           view.label = "hanabi-blocks";
           const back = new pixi.Container();
           const front = new pixi.Container();
           view.addChild(back, front);
-          const colors = palette.blocks.length > 0 ? palette.blocks : [palette.accent];
+          const colors = palette2.blocks.length > 0 ? palette2.blocks : [palette2.accent];
           const colorAt = (index) => colors[(index % colors.length + colors.length) % colors.length];
           const second = (index) => colors.length > 1 ? colorAt(index + 1) : darken(colorAt(index), 0.35);
           const glyphColor = /* @__PURE__ */ new Map();
@@ -111070,11 +111164,11 @@ function __mpStylesBundle() {
         };
         SCRAMBLE_KANA = Array.from("\u30A2\u30A4\u30A6\u30A8\u30AA\u30AB\u30AD\u30AF\u30B1\u30B3\u30B5\u30B7\u30B9\u30BB\u30BD\u30BF\u30C1\u30C4\u30C6\u30C8\u30CA\u30CB\u30CC\u30CD\u30CF\u30D2\u30D5\u30D8\u30DB\u30DE\u30DF\u30E0\u30E1\u30E2\u30E4\u30E6\u30E8\u30E9\u30EA\u30EB\u30EC\u30ED\u30EF\u30F2\u30F3\uFF03\uFF05\uFF06\uFF0A\uFF1F\uFF01\u25C6\u203B");
         SCRAMBLE_LATIN = Array.from("ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*?!<>/+=");
-        pickScrambleChars = (text, count, random) => {
+        pickScrambleChars = (text, count, random2) => {
           const pool = [...hasCjk(text) ? SCRAMBLE_KANA : SCRAMBLE_LATIN];
           const picked = [];
           while (picked.length < count && pool.length > 0) {
-            picked.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
+            picked.push(pool.splice(Math.floor(random2() * pool.length), 1)[0]);
           }
           return picked;
         };
@@ -111330,9 +111424,9 @@ function __mpStylesBundle() {
                 if (layout === "left") x04 = 0;
                 else if (layout === "right") x04 = -L4;
                 else if (layout === "stagger") {
-                  const room = Math.max(0, (longest - L4) / 2);
+                  const room2 = Math.max(0, (longest - L4) / 2);
                   const side = rowIndex % 2 === 0 ? -1 : 1;
-                  x04 = -L4 / 2 + side * Math.max(staggerAmp, room * 0.9) * (runs.length === 1 ? 0 : 1);
+                  x04 = -L4 / 2 + side * Math.max(staggerAmp, room2 * 0.9) * (runs.length === 1 ? 0 : 1);
                 } else x04 = -L4 / 2;
                 const rowY = cursorY;
                 flow(run, rowIndex, (glyph, s40, n) => {
@@ -111616,14 +111710,14 @@ function __mpStylesBundle() {
           segmentLyricWords(line2).forEach((segment2) => {
             const length = splitLyricGraphemes(segment2.segment).length;
             if (length === 0) return;
-            const space = segment2.segment.trim().length === 0;
-            words.push({ text: segment2.segment, start: cursor, end: cursor + length, blank: space || !segment2.isWordLike, space, scale: 1 });
+            const space2 = segment2.segment.trim().length === 0;
+            words.push({ text: segment2.segment, start: cursor, end: cursor + length, blank: space2 || !segment2.isWordLike, space: space2, scale: 1 });
             cursor += length;
           });
           if (cursor === count) return words;
           return splitLyricGraphemes(line2.fullText).map((char, index) => {
-            const space = char.trim().length === 0;
-            return { text: char, start: index, end: index + 1, blank: space || !/[\p{L}\p{N}]/u.test(char), space, scale: 1 };
+            const space2 = char.trim().length === 0;
+            return { text: char, start: index, end: index + 1, blank: space2 || !/[\p{L}\p{N}]/u.test(char), space: space2, scale: 1 };
           });
         };
         mixColor2 = (a, b, t) => {
@@ -111641,7 +111735,7 @@ function __mpStylesBundle() {
         REST_POSE = restPose();
         REST_SING = restSing();
         buildHanabiText = (options, deps = {}) => {
-          const { pixi, spec, palette, line: line2 } = options;
+          const { pixi, spec, palette: palette2, line: line2 } = options;
           const motion2 = Math.max(0, options.motion);
           const font = resolveThemeFontStack(options.theme);
           const weight = resolveThemeFontWeight(options.theme, 800);
@@ -111719,7 +111813,7 @@ function __mpStylesBundle() {
             style: spec.block,
             placement,
             words,
-            palette,
+            palette: palette2,
             opacity: clamp0115(options.blockOpacity),
             motion: motion2,
             exit: spec.exit,
@@ -111754,9 +111848,9 @@ function __mpStylesBundle() {
             halves: halvesKind
           });
           const role = blockTextRole(spec.block);
-          const baseInk = role === "ink" ? palette.ink : palette.paper;
-          const firstBlock = palette.blocks[0] ?? palette.accent;
-          const backdrop = hanabiBackdropOf(palette);
+          const baseInk = role === "ink" ? palette2.ink : palette2.paper;
+          const firstBlock = palette2.blocks[0] ?? palette2.accent;
+          const backdrop = hanabiBackdropOf(palette2);
           const makeSprite = (layer, texture) => {
             const sprite = new pixi.Sprite(texture);
             sprite.anchor.set(0.5);
@@ -111771,10 +111865,10 @@ function __mpStylesBundle() {
             const word = words[glyph.word];
             const keyword = options.keywordColor?.(word?.text ?? glyph.char) ?? options.keywordColor?.(glyph.char) ?? null;
             const under = blocks.colorOf(index);
-            const colors = resolveHanabiGlyphColors(palette, keyword ?? baseInk, under ?? backdrop);
+            const colors = resolveHanabiGlyphColors(palette2, keyword ?? baseInk, under ?? backdrop);
             const tint = colors.ink;
-            const outlineTint = tint === palette.paper || under === palette.paper ? firstBlock : palette.paper;
-            const shadowTint = under !== null ? darken(under, 0.42) : spec.outline && outlineTint === firstBlock ? palette.blocks[1] ?? darken(firstBlock, 0.45) : firstBlock;
+            const outlineTint = tint === palette2.paper || under === palette2.paper ? firstBlock : palette2.paper;
+            const shadowTint = under !== null ? darken(under, 0.42) : spec.outline && outlineTint === firstBlock ? palette2.blocks[1] ?? darken(firstBlock, 0.45) : firstBlock;
             const rig2 = {
               index,
               char: glyph.char,
@@ -111823,7 +111917,7 @@ function __mpStylesBundle() {
             if (rig2.shadow) rig2.shadow.tint = shadowTint;
             if (rig2.outline) rig2.outline.tint = outlineTint;
             if (rig2.halo) {
-              rig2.halo.tint = palette.glow;
+              rig2.halo.tint = palette2.glow;
               rig2.halo.blendMode = "add";
             }
             rig2.main.tint = tint;
@@ -111845,7 +111939,7 @@ function __mpStylesBundle() {
           const cursor = spec.enter === "type" ? new pixi.Graphics() : null;
           if (cursor) {
             cursor.rect(-0.5, -0.5, 1, 1).fill({ color: 16777215 });
-            cursor.tint = palette.accent;
+            cursor.tint = palette2.accent;
             cursor.visible = false;
             overlayLayer.addChild(cursor);
           }
@@ -111870,7 +111964,7 @@ function __mpStylesBundle() {
               const offset = frame3.thickness / 2 + thick * 0.4;
               const g = new pixi.Graphics();
               g.rect(0, -0.5, 1, 1).fill({ color: 16777215 });
-              g.tint = members[0]?.sungTint ?? palette.accent;
+              g.tint = members[0]?.sungTint ?? palette2.accent;
               g.visible = false;
               overlayLayer.addChild(g);
               underlines.push({
@@ -112125,18 +112219,18 @@ function __mpStylesBundle() {
               const landed = line3.members.every((rig2) => time >= rig2.landed);
               const grow = clamp0115((time - line3.from) / Math.max(0.12, line3.to - line3.from));
               const retract = clamp0115((time - line3.to - 0.12) / 0.28);
-              const head = 1 - (1 - grow) ** 3;
-              const tail = retract ** 3;
+              const head2 = 1 - (1 - grow) ** 3;
+              const tail2 = retract ** 3;
               const alpha = line3.members.reduce((min, rig2) => Math.min(min, rig2.visible ? rig2.pose.alpha : 0), 1);
-              if (!landed || time < line3.from || head <= tail || alpha <= 2e-3) {
+              if (!landed || time < line3.from || head2 <= tail2 || alpha <= 2e-3) {
                 line3.g.visible = false;
                 return;
               }
               const tx3 = Math.cos(line3.angle), ty3 = Math.sin(line3.angle);
               line3.g.visible = true;
-              line3.g.position.set(line3.x + tx3 * line3.length * tail, line3.y + ty3 * line3.length * tail);
+              line3.g.position.set(line3.x + tx3 * line3.length * tail2, line3.y + ty3 * line3.length * tail2);
               line3.g.rotation = line3.angle;
-              line3.g.scale.set(line3.length * (head - tail), line3.thick * (1 + 0.5 * (1 - clamp0115((time - line3.from) / 0.12))));
+              line3.g.scale.set(line3.length * (head2 - tail2), line3.thick * (1 + 0.5 * (1 - clamp0115((time - line3.from) / 0.12))));
               line3.g.alpha = alpha;
             });
           };
@@ -112266,7 +112360,7 @@ function __mpStylesBundle() {
         };
         createHanabiCredits = (pixi, options) => {
           const { width, height, theme, tuning } = options;
-          const palette = resolveHanabiPalette("kawaii", theme, tuning.colorMode);
+          const palette2 = resolveHanabiPalette("kawaii", theme, tuning.colorMode);
           const title = clean2(options.metadata.title);
           const artist = clean2(options.metadata.artist);
           const album = clean2(options.metadata.album);
@@ -112276,7 +112370,7 @@ function __mpStylesBundle() {
           const fireworks = createFireworks(pixi, options.textures, {
             width,
             height,
-            palette,
+            palette: palette2,
             amount: Math.max(0, tuning.sparkAmount),
             maxParticles: 1400
           });
@@ -112296,7 +112390,7 @@ function __mpStylesBundle() {
             toY: burst2.y,
             at: burst2.at - 0.45,
             duration: 0.45,
-            color: palette.glow,
+            color: palette2.glow,
             seed: `hanabi:credits:launch${k}`
           }));
           const text = title ? createHanabiText({
@@ -112309,7 +112403,7 @@ function __mpStylesBundle() {
             regionWidth: width * 0.72,
             regionHeight: height * 0.26,
             spec: { ...TITLE_SPEC, heroSize: TITLE_SPEC.heroSize * (options.fontScale ?? 1) },
-            palette,
+            palette: palette2,
             seed: "hanabi:credits:title",
             enterAt: BLOOM_AT - 0.1,
             // 片尾卡一直停在最后一帧，字不退场。
@@ -112328,7 +112422,7 @@ function __mpStylesBundle() {
             fontFamily: font,
             fontWeight: String(resolveThemeFontWeight(theme, 600)),
             fontSize: size,
-            fill: palette.paper,
+            fill: palette2.paper,
             letterSpacing: size * spacing,
             align: "center",
             wordWrap: true,
@@ -112536,19 +112630,19 @@ function __mpStylesBundle() {
           const gain = resolveBeatFxAccentGain(event, trackScale);
           if (gain <= 0 || strength <= 0) return null;
           const key = `${seed}:beat:${Math.round(event.t * 1e3)}`;
-          const random = createRng2(key);
+          const random2 = createRng2(key);
           const downbeat = event.kind === "downbeat";
           const kinds = downbeat ? DOWNBEAT_KINDS : BEAT_KINDS;
-          const kind = kinds[Math.floor(random() * kinds.length)];
-          const colors = [0, 1, 2].map((k) => (k + Math.floor(random() * 5)) % 5);
+          const kind = kinds[Math.floor(random2() * kinds.length)];
+          const colors = [0, 1, 2].map((k) => (k + Math.floor(random2() * 5)) % 5);
           const size = (0.55 + 0.45 * gain) * (0.7 + 0.3 * strength);
           const spec = downbeat ? { ...burstPreset(kind, colors), count: Math.round(80 * (0.5 + 0.5 * strength)), radius: 0.2 * size, duration: 1.7 } : { ...burstPreset(kind, colors), count: Math.round(28 * (0.5 + 0.5 * strength)), radius: 0.09 * size, duration: 1.1, trail: 0.25 };
           return {
             t: event.t,
             downbeat,
             // 小烟花散在夜空上半部与两侧，大的开在上方中间一带；都在字底色块后面。
-            sx: downbeat ? 0.2 + random() * 0.6 : 0.06 + random() * 0.88,
-            sy: downbeat ? 0.12 + random() * 0.2 : 0.07 + random() * 0.36,
+            sx: downbeat ? 0.2 + random2() * 0.6 : 0.06 + random2() * 0.88,
+            sy: downbeat ? 0.12 + random2() * 0.2 : 0.07 + random2() * 0.36,
             spec,
             launch: downbeat,
             seed: key
@@ -112602,7 +112696,7 @@ function __mpStylesBundle() {
         createUnitCollage = (pixi, options) => {
           const { width, height, amount } = options;
           const unit2 = Math.min(width, height);
-          const random = createRng2(`${options.seed}:unit-collage`);
+          const random2 = createRng2(`${options.seed}:unit-collage`);
           const back = new pixi.Container();
           const front = new pixi.Container();
           const scale = Math.max(1, Math.min(2, options.resolution || 1));
@@ -112614,7 +112708,7 @@ function __mpStylesBundle() {
           back.addChild(dots);
           const thickness = Math.max(20, unit2 * 0.055);
           const rail = new pixi.TilingSprite({
-            texture: options.cache.strip("film", CANDY[Math.floor(random() * CANDY.length)], thickness),
+            texture: options.cache.strip("film", CANDY[Math.floor(random2() * CANDY.length)], thickness),
             width: height * 1.3,
             height: thickness
           });
@@ -112698,10 +112792,10 @@ function __mpStylesBundle() {
           const last = Math.min(count - 1, Math.floor((time - startTime) * rate));
           return [first, last];
         };
-        tintedSpark = (palette, i) => palette.sparks[i % Math.max(1, palette.sparks.length)] ?? WHITE3;
+        tintedSpark = (palette2, i) => palette2.sparks[i % Math.max(1, palette2.sparks.length)] ?? WHITE3;
         SMOKE_CROP = 0.8;
         createAmbient = (options) => {
-          const { pixi, textures, width, height, palette } = options;
+          const { pixi, textures, width, height, palette: palette2 } = options;
           const unit2 = Math.min(width, height);
           const density2 = Math.max(0, Math.min(2, options.density));
           const rng = createRng2(`${options.seed}:ambient`);
@@ -112730,13 +112824,13 @@ function __mpStylesBundle() {
             s40.tint = spec.tint;
             return { ...spec, sprite: s40 };
           });
-          const starTint = mixColor(WHITE3, palette.glow, 0.25);
+          const starTint = mixColor(WHITE3, palette2.glow, 0.25);
           const stars = dots(Math.round(110 * density2), starLayer, () => {
             const bright = rng() < 0.08;
             const depth = rng();
             return {
               texture: bright ? textures.star4 : textures.dot,
-              tint: bright ? mixColor(WHITE3, palette.glow, 0.4) : starTint,
+              tint: bright ? mixColor(WHITE3, palette2.glow, 0.4) : starTint,
               x: rng() * width,
               y0: rng() * span3,
               size: unit2 * (bright ? 0.012 + rng() * 0.01 : 2e-3 + rng() * 4e-3),
@@ -112760,7 +112854,7 @@ function __mpStylesBundle() {
           });
           const smoke = dots(Math.round(5 * Math.min(1.5, density2)), smokeLayer, (i) => ({
             texture: smokeTexture,
-            tint: mixColor(tintedSpark(palette, i), 10133684, 0.6),
+            tint: mixColor(tintedSpark(palette2, i), 10133684, 0.6),
             x: width * (0.1 + rng() * 0.8),
             y0: rng() * span3,
             size: unit2 * (0.6 + rng() * 0.5) * SMOKE_CROP,
@@ -112773,7 +112867,7 @@ function __mpStylesBundle() {
           }));
           const embers = dots(Math.round(40 * density2), emberLayer, (i) => ({
             texture: textures.glow,
-            tint: mixColor(GOLD2, tintedSpark(palette, i), 0.3),
+            tint: mixColor(GOLD2, tintedSpark(palette2, i), 0.3),
             x: rng() * width,
             y0: rng() * span3,
             // glow 纹理的亮芯只占三成：画面上约 3–7 px 的火星。
@@ -112787,7 +112881,7 @@ function __mpStylesBundle() {
           }));
           const bokeh = dots(Math.round(6 * density2), bokehLayer, (i) => ({
             texture: textures.glow,
-            tint: tintedSpark(palette, i + 2),
+            tint: tintedSpark(palette2, i + 2),
             x: rng() * width,
             y0: rng() * span3,
             size: unit2 * (0.08 + rng() * 0.1),
@@ -112831,37 +112925,37 @@ function __mpStylesBundle() {
             return true;
           };
           const activeDistant = [];
-          const place = (dot, x, y, size, alpha) => {
+          const place = (dot2, x, y, size, alpha) => {
             const visible = alpha > 4e-3 && y > -size && y < height + size;
-            dot.sprite.visible = visible;
+            dot2.sprite.visible = visible;
             if (!visible) return;
-            dot.sprite.position.set(x, y);
-            dot.sprite.width = size;
-            dot.sprite.height = size;
-            dot.sprite.alpha = alpha;
+            dot2.sprite.position.set(x, y);
+            dot2.sprite.width = size;
+            dot2.sprite.height = size;
+            dot2.sprite.alpha = alpha;
           };
           const update = (time, rise) => {
-            for (const dot of stars) {
-              const y = parallaxY(dot.y0, rise, dot.parallax, 0, height, margin);
-              const twinkle = 0.55 + 0.45 * Math.sin(time * dot.freq * TAU12 + dot.phase);
-              place(dot, dot.x, y, dot.size * (0.85 + 0.3 * twinkle), dot.alpha * twinkle);
+            for (const dot2 of stars) {
+              const y = parallaxY(dot2.y0, rise, dot2.parallax, 0, height, margin);
+              const twinkle = 0.55 + 0.45 * Math.sin(time * dot2.freq * TAU12 + dot2.phase);
+              place(dot2, dot2.x, y, dot2.size * (0.85 + 0.3 * twinkle), dot2.alpha * twinkle);
             }
-            for (const dot of smoke) {
-              const y = parallaxY(dot.y0, rise, dot.parallax, -time * unit2 * 0.01, height, margin);
-              const x = dot.x + Math.sin(time * dot.freq * TAU12 + dot.phase) * dot.sway;
-              place(dot, x, y, dot.size * (1 + 0.1 * Math.sin(time * 0.2 + dot.phase)), dot.alpha);
+            for (const dot2 of smoke) {
+              const y = parallaxY(dot2.y0, rise, dot2.parallax, -time * unit2 * 0.01, height, margin);
+              const x = dot2.x + Math.sin(time * dot2.freq * TAU12 + dot2.phase) * dot2.sway;
+              place(dot2, x, y, dot2.size * (1 + 0.1 * Math.sin(time * 0.2 + dot2.phase)), dot2.alpha);
             }
-            for (const dot of embers) {
-              const y = parallaxY(dot.y0, rise, dot.parallax, -time * dot.speed, height, margin);
-              const x = dot.x + Math.sin(time * dot.freq * TAU12 + dot.phase) * dot.sway;
-              const flicker = hash012(Math.floor(time * 14 + dot.phase * 10), dot.phase) < 0.25 ? 0.35 : 1;
+            for (const dot2 of embers) {
+              const y = parallaxY(dot2.y0, rise, dot2.parallax, -time * dot2.speed, height, margin);
+              const x = dot2.x + Math.sin(time * dot2.freq * TAU12 + dot2.phase) * dot2.sway;
+              const flicker = hash012(Math.floor(time * 14 + dot2.phase * 10), dot2.phase) < 0.25 ? 0.35 : 1;
               const fade = 0.35 + 0.65 * clamp0113(y / height);
-              place(dot, x, y, dot.size * (0.8 + 0.4 * flicker), dot.alpha * flicker * fade);
+              place(dot2, x, y, dot2.size * (0.8 + 0.4 * flicker), dot2.alpha * flicker * fade);
             }
-            for (const dot of bokeh) {
-              const y = parallaxY(dot.y0, rise, dot.parallax, -time * dot.speed, height, margin);
-              const x = dot.x + Math.sin(time * dot.freq * TAU12 + dot.phase) * dot.sway;
-              place(dot, x, y, dot.size, dot.alpha * (0.8 + 0.2 * Math.sin(time * 0.5 + dot.phase)));
+            for (const dot2 of bokeh) {
+              const y = parallaxY(dot2.y0, rise, dot2.parallax, -time * dot2.speed, height, margin);
+              const x = dot2.x + Math.sin(time * dot2.freq * TAU12 + dot2.phase) * dot2.sway;
+              place(dot2, x, y, dot2.size, dot2.alpha * (0.8 + 0.2 * Math.sin(time * 0.5 + dot2.phase)));
             }
             distantUsed = 0;
             if (options.distantBursts > 0 && distantMax > 0) {
@@ -112871,7 +112965,7 @@ function __mpStylesBundle() {
                 let entry = distantPlans.get(k);
                 if (!entry) {
                   const burst2 = distantBurstAt(options.seed, k, options.distantBursts, options.startTime, width, span3);
-                  entry = { burst: burst2, plan: planBurst(burst2.event, palette, { unit: unit2, amount: Math.min(1.5, density2) }) };
+                  entry = { burst: burst2, plan: planBurst(burst2.event, palette2, { unit: unit2, amount: Math.min(1.5, density2) }) };
                   distantPlans.set(k, entry);
                 }
                 if (time < entry.plan.at || time > entry.plan.end) continue;
@@ -113634,10 +113728,10 @@ function __mpStylesBundle() {
                 oy3 = it3.vy * f + fall * (local - f);
                 alpha = 1 - clamp0113((local - burstLife + 0.4) / 0.4);
               } else {
-                const cycle = fract2((local - burstLife) / it3.period + it3.offset);
+                const cycle2 = fract2((local - burstLife) / it3.period + it3.offset);
                 ox3 = it3.x0 + Math.sin(local * it3.swayFreq * TAU12) * it3.sway;
-                oy3 = lerp4(top, bottom, cycle);
-                alpha = clamp0113(cycle / 0.1) * clamp0113((1 - cycle) / 0.15);
+                oy3 = lerp4(top, bottom, cycle2);
+                alpha = clamp0113(cycle2 / 0.1) * clamp0113((1 - cycle2) / 0.15);
               }
               oy3 += kit.size * 3 * x * x;
               const flip = Math.cos(local * it3.flip);
@@ -113686,13 +113780,13 @@ function __mpStylesBundle() {
               }
               kit.pos(it3.site, anchors, p);
               const { top, bottom } = fallerLayout(kit, it3.site);
-              const cycle = fract2(local / it3.period + it3.offset);
+              const cycle2 = fract2(local / it3.period + it3.offset);
               const span3 = it3.site.w + kit.size * 2;
-              const drift = wrap2(it3.x0 + span3 + cycle * kit.size * 2.5 + span3, span3 * 2) - span3;
+              const drift = wrap2(it3.x0 + span3 + cycle2 * kit.size * 2.5 + span3, span3 * 2) - span3;
               const ox3 = drift + Math.sin(local * it3.swayFreq * TAU12) * it3.sway + kit.size * 6 * x * x;
-              const oy3 = lerp4(top, bottom, cycle);
+              const oy3 = lerp4(top, bottom, cycle2);
               const flip = Math.cos(local * it3.flip);
-              const alpha = clamp0113(cycle / 0.1) * clamp0113((1 - cycle) / 0.15) * clamp0113(local / 0.3);
+              const alpha = clamp0113(cycle2 / 0.1) * clamp0113((1 - cycle2) / 0.15) * clamp0113(local / 0.3);
               const pop = easeOutBack(local / 0.35, 2);
               it3.sprite.visible = alpha > 0.01;
               it3.sprite.position.set(p.x + ox3, p.y + oy3);
@@ -113793,8 +113887,8 @@ function __mpStylesBundle() {
               const span3 = l.site.h * 2 + kit.size * 4 + l.length * 2;
               const travel = l.speed * (local + 2 * x * x);
               const y = top + wrap2(l.y0 * span3 + travel, span3);
-              const cycle = (y - top) / span3;
-              const window2 = clamp0113(cycle / 0.15) * clamp0113((1 - cycle) / 0.15);
+              const cycle2 = (y - top) / span3;
+              const window2 = clamp0113(cycle2 / 0.15) * clamp0113((1 - cycle2) / 0.15);
               const flicker = hash012(Math.floor(time * 15), l.salt) < 0.2 ? 0.3 : 1;
               l.sprite.visible = window2 > 0.01;
               l.sprite.position.set(p.x + l.ox, p.y + y);
@@ -113874,13 +113968,13 @@ function __mpStylesBundle() {
           const run = 0.55;
           if (onGlyph) {
             const items = triggers(kit, kit.count(16, 4)).map((trigger, i) => {
-              const head = kit.sprite("glow");
-              const tail = kit.sprite("dot");
+              const head2 = kit.sprite("glow");
+              const tail2 = kit.sprite("dot");
               const spark = kit.sprite("star4");
-              [head, tail, spark].forEach((s40) => {
+              [head2, tail2, spark].forEach((s40) => {
                 s40.tint = kit.color(i);
               });
-              return { head, tail, spark, trigger, corner: Math.floor(kit.rng() * 4) / 4 };
+              return { head: head2, tail: tail2, spark, trigger, corner: Math.floor(kit.rng() * 4) / 4 };
             });
             const site = kit.sites("single", 1)[0];
             const p4 = newPos2();
@@ -113943,12 +114037,12 @@ function __mpStylesBundle() {
           }
           const sites = kit.sites("single", 1);
           const runners = sites.flatMap((site, si2) => [0, 0.5].map((phase, r) => {
-            const head = kit.sprite("glow");
+            const head2 = kit.sprite("glow");
             const tails = [kit.sprite("dot"), kit.sprite("dot"), kit.sprite("dot")];
-            [head, ...tails].forEach((s40) => {
+            [head2, ...tails].forEach((s40) => {
               s40.tint = kit.color(si2 + r);
             });
-            return { site, phase, head, tails };
+            return { site, phase, head: head2, tails };
           }));
           const p = newPos2();
           return (time) => {
@@ -114679,12 +114773,12 @@ function __mpStylesBundle() {
           const keywordColor = keywordColorOf(theme);
           const paletteCache = /* @__PURE__ */ new Map();
           const paletteOf = (profile) => {
-            let palette = paletteCache.get(profile.palette);
-            if (!palette) {
-              palette = resolveHanabiPalette(profile.palette, theme, tuning.colorMode);
-              paletteCache.set(profile.palette, palette);
+            let palette2 = paletteCache.get(profile.palette);
+            if (!palette2) {
+              palette2 = resolveHanabiPalette(profile.palette, theme, tuning.colorMode);
+              paletteCache.set(profile.palette, palette2);
             }
-            return palette;
+            return palette2;
           };
           const timelineShots = options.shots.map((shot) => {
             const sung = sungRange(shot.line);
@@ -114714,13 +114808,13 @@ function __mpStylesBundle() {
             spinDrift
           });
           const view = new pixi.Container();
-          const stage2 = new pixi.Container();
+          const stage3 = new pixi.Container();
           const world = new pixi.Container();
           const spin = new pixi.Container();
           spin.pivot.set(width / 2, height / 2);
           spin.position.set(width / 2, height / 2);
           spin.addChild(world);
-          view.addChild(stage2);
+          view.addChild(stage3);
           const lead = options.shots[0];
           const distantRate = options.shots.reduce((sum, shot) => sum + { quiet: 0.08, neutral: 0.2, loud: 0.35 }[shot.profile.mood], 0) / Math.max(options.shots.length, 1);
           const ambient = graphicsOn && tuning.ambient > 0 && lead ? createAmbient({
@@ -114736,7 +114830,7 @@ function __mpStylesBundle() {
             distantBursts: distantRate
           }) : null;
           const collageOn = graphicsOn && tuning.collage > 0;
-          const motifs = options.motifs && options.motifs.length > 0 ? options.motifs : ["HANABI", "\u82B1\u706B"];
+          const motifs2 = options.motifs && options.motifs.length > 0 ? options.motifs : ["HANABI", "\u82B1\u706B"];
           const collageCache = collageOn ? createCollageTextureCache(pixi, options.resolution, resolveThemeFontStack(theme)) : null;
           const unitCollage = collageCache && lead ? createUnitCollage(pixi, {
             width,
@@ -114748,11 +114842,11 @@ function __mpStylesBundle() {
             amount: Math.min(2, tuning.collage),
             startTime: options.startTime
           }) : null;
-          if (ambient) stage2.addChild(ambient.back);
-          if (unitCollage) stage2.addChild(unitCollage.back);
-          stage2.addChild(spin);
-          if (ambient) stage2.addChild(ambient.front);
-          if (unitCollage) stage2.addChild(unitCollage.front);
+          if (ambient) stage3.addChild(ambient.back);
+          if (unitCollage) stage3.addChild(unitCollage.back);
+          stage3.addChild(spin);
+          if (ambient) stage3.addChild(ambient.front);
+          if (unitCollage) stage3.addChild(unitCollage.front);
           const glow = graphicsOn && tuning.glow > 0 ? createHanabiGlow(pixi, Math.min(2, tuning.glow), resolveHanabiGlowQuality(width, height, options.resolution, tuning.renderQuality)) : null;
           const screenToShot = (built2, sx3, sy3, time) => ({
             x: sx3 - built2.region.cx * width,
@@ -114762,7 +114856,7 @@ function __mpStylesBundle() {
           const built = options.shots.map((shot, index) => {
             const { profile } = shot;
             const timing = timeline.shots[index];
-            const palette = paletteOf(profile);
+            const palette2 = paletteOf(profile);
             const region2 = profile.region;
             const container = new pixi.Container();
             container.position.set(region2.cx * width, region2.cy * height + timing.worldY);
@@ -114783,7 +114877,7 @@ function __mpStylesBundle() {
               regionWidth: region2.w * width,
               regionHeight: region2.h * height,
               spec: { ...profile.text, heroSize: profile.text.heroSize * fontScale2 },
-              palette,
+              palette: palette2,
               seed: `${options.seed}:${shot.id}:text`,
               enterAt: timing.enterAt,
               exitAt: timing.exitAt,
@@ -114807,7 +114901,7 @@ function __mpStylesBundle() {
             holder.rotation = -timing.spin;
             holder.addChild(container);
             world.addChild(holder);
-            const { bursts, launches, mains } = graphicsOn ? planShotEvents({ shot, index, timing, palette, text, region: region2, seed: options.seed, screenToShot, width, height, unit: unit2, tuning }) : { bursts: [], launches: [], mains: [] };
+            const { bursts, launches, mains } = graphicsOn ? planShotEvents({ shot, index, timing, palette: palette2, text, region: region2, seed: options.seed, screenToShot, width, height, unit: unit2, tuning }) : { bursts: [], launches: [], mains: [] };
             const burstEnd = Math.max(...bursts.map((event) => event.at + event.spec.duration), -Infinity);
             const launchEnd2 = Math.max(...launches.map((event) => event.at + event.duration + 0.7), -Infinity);
             const regionBounds = { x: -region2.w * width / 2, y: -region2.h * height / 2, width: region2.w * width, height: region2.h * height };
@@ -114822,14 +114916,14 @@ function __mpStylesBundle() {
               screen: { x: -region2.cx * width, y: -region2.cy * height, width, height },
               screenAt: (time) => ({ ...screenToShot({ region: region2, timing }, 0, 0, time), width, height }),
               unit: unit2,
-              palette,
+              palette: palette2,
               enterAt: timing.enterAt,
               exitAt: timing.exitAt,
               exitDuration: timing.exitDuration,
               start: timing.start,
               end: timing.end,
               keyword: pickCollageKeyword(shot.line),
-              motifs,
+              motifs: motifs2,
               bursts: mains.map((event) => ({
                 x: event.x,
                 y: event.y,
@@ -114849,7 +114943,7 @@ function __mpStylesBundle() {
             return {
               shot,
               timing,
-              palette,
+              palette: palette2,
               container,
               fireworksHolder,
               ornBack,
@@ -114933,9 +115027,9 @@ function __mpStylesBundle() {
               item.collageFront.renderable = layers.graphics;
               item.mid.renderable = layers.mid;
               if (item.text) {
-                const shown2 = layers.text && !item.shot.textHidden;
-                item.text.blocks.renderable = shown2;
-                item.text.glyphs.renderable = shown2;
+                const shown3 = layers.text && !item.shot.textHidden;
+                item.text.blocks.renderable = shown3;
+                item.text.glyphs.renderable = shown3;
               }
             }
           };
@@ -115001,10 +115095,10 @@ function __mpStylesBundle() {
           };
           const update = (time, beats) => {
             const transform = camera(time);
-            stage2.pivot.set(transform.pivotX, transform.pivotY);
-            stage2.position.set(transform.x, transform.y);
-            stage2.scale.set(transform.scale);
-            stage2.rotation = transform.rotation;
+            stage3.pivot.set(transform.pivotX, transform.pivotY);
+            stage3.position.set(transform.x, transform.y);
+            stage3.scale.set(transform.scale);
+            stage3.rotation = transform.rotation;
             const rise = timeline.rise(time);
             world.y = rise;
             spin.rotation = timeline.spin(time);
@@ -115079,19 +115173,19 @@ function __mpStylesBundle() {
           };
         };
         planShotEvents = (input) => {
-          const { shot, index, timing, palette, text, region: region2, width, height, unit: unit2, tuning } = input;
+          const { shot, index, timing, palette: palette2, text, region: region2, width, height, unit: unit2, tuning } = input;
           const { profile } = shot;
-          const random = createRng2(`${input.seed}:${shot.id}:${index}:events`);
+          const random2 = createRng2(`${input.seed}:${shot.id}:${index}:events`);
           const bursts = [];
           const launches = [];
           const locate2 = (sx3, sy3, time) => input.screenToShot({ region: region2, timing }, sx3, sy3, time);
-          const launchColor = palette.glow;
+          const launchColor = palette2.glow;
           const withLaunch = profile.launch && tuning.launches;
           const launchTo = (x, y, arrive, key) => {
             const at3 = arrive - LAUNCH_DURATION;
             const bottom = locate2(0, height * 1.03, at3).y;
             launches.push({
-              fromX: x + (random() - 0.5) * width * 0.08,
+              fromX: x + (random2() - 0.5) * width * 0.08,
               fromY: Math.max(bottom, y + height * 0.2),
               toX: x,
               toY: y,
@@ -115101,7 +115195,7 @@ function __mpStylesBundle() {
               seed: `${input.seed}:${shot.id}:${key}:launch`
             });
           };
-          const shape2 = (spec) => spec.kind === "ring" || spec.kind === "willow-ring" || spec.kind === "heart" || spec.kind === "star" ? { squash: spec.kind === "ring" ? 0.4 + random() * 0.5 : 1, rotation: (random() - 0.5) * 0.6 } : {};
+          const shape2 = (spec) => spec.kind === "ring" || spec.kind === "willow-ring" || spec.kind === "heart" || spec.kind === "star" ? { squash: spec.kind === "ring" ? 0.4 + random2() * 0.5 : 1, rotation: (random2() - 0.5) * 0.6 } : {};
           if (shot.isBridge) {
             const from = timing.start + 0.15;
             const to3 = timing.end - 0.3;
@@ -115109,16 +115203,16 @@ function __mpStylesBundle() {
             const count = Math.max(1, Math.min(10, Math.round(duration / 0.75)));
             const kinds = profile.burst ? [profile.burst.kind, ...BRIDGE_KINDS] : BRIDGE_KINDS;
             for (let k = 0; k < count; k += 1) {
-              const at3 = from + (count === 1 ? 0 : k / (count - 1) * duration * 0.85) + random() * 0.12;
-              const kind = kinds[Math.floor(random() * kinds.length)];
+              const at3 = from + (count === 1 ? 0 : k / (count - 1) * duration * 0.85) + random2() * 0.12;
+              const kind = kinds[Math.floor(random2() * kinds.length)];
               const spec = burstPreset(kind, [k % 5, (k + 1) % 5, (k + 2) % 5]);
               if (kind === "mine") {
-                const p4 = locate2(width * (0.2 + random() * 0.6), height * 0.94, at3);
-                bursts.push({ x: p4.x, y: p4.y, at: at3, spec, seed: `${input.seed}:${shot.id}:b${k}`, scale: 0.8 + random() * 0.3 });
+                const p4 = locate2(width * (0.2 + random2() * 0.6), height * 0.94, at3);
+                bursts.push({ x: p4.x, y: p4.y, at: at3, spec, seed: `${input.seed}:${shot.id}:b${k}`, scale: 0.8 + random2() * 0.3 });
                 continue;
               }
-              const p = locate2(width * (0.15 + random() * 0.7), height * (0.14 + random() * 0.34), at3);
-              bursts.push({ x: p.x, y: p.y, at: at3, spec, seed: `${input.seed}:${shot.id}:b${k}`, scale: 0.55 + random() * 0.4, ...shape2(spec) });
+              const p = locate2(width * (0.15 + random2() * 0.7), height * (0.14 + random2() * 0.34), at3);
+              bursts.push({ x: p.x, y: p.y, at: at3, spec, seed: `${input.seed}:${shot.id}:b${k}`, scale: 0.55 + random2() * 0.4, ...shape2(spec) });
               if (tuning.launches) launchTo(p.x, p.y, at3, `b${k}`);
             }
             bursts.sort((a, b) => a.at - b.at);
@@ -115137,19 +115231,19 @@ function __mpStylesBundle() {
             const maxX = width * 0.42;
             const points = [];
             if (main.kind === "mine") {
-              const sx3 = profile.burstAt === "sides" ? [0.25, 0.75] : [0.3 + random() * 0.4];
+              const sx3 = profile.burstAt === "sides" ? [0.25, 0.75] : [0.3 + random2() * 0.4];
               sx3.forEach((x, k) => points.push({ x: x * width - region2.cx * width, y: height * 0.94 - region2.cy * height, at: at3 + k * 0.15 }));
             } else if (profile.burstAt === "behind") {
-              points.push({ x: centerX + (random() - 0.5) * bounds.width * 0.15, y: centerY - radius * 0.15, at: at3 });
+              points.push({ x: centerX + (random2() - 0.5) * bounds.width * 0.15, y: centerY - radius * 0.15, at: at3 });
             } else if (profile.burstAt === "above") {
-              points.push({ x: centerX + (random() - 0.5) * bounds.width * 0.3, y: Math.max(minY, bounds.y - radius * 0.45), at: at3 });
+              points.push({ x: centerX + (random2() - 0.5) * bounds.width * 0.3, y: Math.max(minY, bounds.y - radius * 0.45), at: at3 });
             } else if (profile.burstAt === "sides") {
               const dx3 = Math.min(maxX, bounds.width / 2 + radius * 0.35);
               points.push({ x: centerX - dx3, y: Math.max(minY, centerY - radius * 0.3), at: at3 });
               points.push({ x: centerX + dx3, y: Math.max(minY, centerY - radius * 0.3), at: at3 + 0.15 });
             } else {
               const settled = timing.enterAt + 0.6;
-              const p = locate2(width * (0.2 + random() * 0.6), height * (0.12 + random() * 0.22), settled);
+              const p = locate2(width * (0.2 + random2() * 0.6), height * (0.12 + random2() * 0.22), settled);
               points.push({ x: p.x, y: p.y, at: at3 });
             }
             points.forEach((point, k) => {
@@ -115341,10 +115435,10 @@ function __mpStylesBundle() {
     var init_hanabiSky = __esm({
       "folia/src/components/visualizer/hanabi/hanabiSky.ts"() {
         init_color2();
-        hslOfHex = (hex) => {
-          const r = (hex >> 16 & 255) / 255;
-          const g = (hex >> 8 & 255) / 255;
-          const b = (hex & 255) / 255;
+        hslOfHex = (hex2) => {
+          const r = (hex2 >> 16 & 255) / 255;
+          const g = (hex2 >> 8 & 255) / 255;
+          const b = (hex2 & 255) / 255;
           const max = Math.max(r, g, b);
           const min = Math.min(r, g, b);
           const l = (max + min) / 2;
@@ -115458,10 +115552,10 @@ function __mpStylesBundle() {
           const { canvas: canvas3, context } = canvasOf2(size, size);
           const c = size / 2;
           const r = size * 0.48;
-          const halo = context.createRadialGradient(c, c, 0, c, c, r * 0.5);
-          halo.addColorStop(0, WHITE4(0.9));
-          halo.addColorStop(1, WHITE4(0));
-          context.fillStyle = halo;
+          const halo2 = context.createRadialGradient(c, c, 0, c, c, r * 0.5);
+          halo2.addColorStop(0, WHITE4(0.9));
+          halo2.addColorStop(1, WHITE4(0));
+          context.fillStyle = halo2;
           context.fillRect(0, 0, size, size);
           const pinch = r * 0.1;
           context.fillStyle = WHITE4(1);
@@ -115575,7 +115669,7 @@ function __mpStylesBundle() {
         init_color2();
         buildHanabiOverlay = (pixi, width, height, theme, colorMode, resolution = 1) => {
           const container = new pixi.Container();
-          const palette = resolveHanabiPalette("kawaii", theme, colorMode);
+          const palette2 = resolveHanabiPalette("kawaii", theme, colorMode);
           const unit2 = Math.min(width, height);
           const padX = Math.max(width * 0.07, unit2 * 0.06);
           const padY = Math.max(height * 0.08, unit2 * 0.06);
@@ -115586,11 +115680,11 @@ function __mpStylesBundle() {
           const seal = unit2 * 0.024;
           const sealX = padX + seal;
           const sealY = padY + seal;
-          g.circle(sealX, sealY, seal).fill({ color: palette.blocks[0], alpha: 0.85 });
-          g.circle(sealX, sealY, seal * 1.28).stroke({ color: palette.blocks[0], width: line2, alpha: 0.5 });
+          g.circle(sealX, sealY, seal).fill({ color: palette2.blocks[0], alpha: 0.85 });
+          g.circle(sealX, sealY, seal * 1.28).stroke({ color: palette2.blocks[0], width: line2, alpha: 0.5 });
           const sealText = new pixi.Text({
             text: "\u82B1\u706B",
-            style: new pixi.TextStyle({ fontFamily: font, fontWeight: weight, fontSize: seal * 0.66, fill: palette.ink, letterSpacing: -seal * 0.04 }),
+            style: new pixi.TextStyle({ fontFamily: font, fontWeight: weight, fontSize: seal * 0.66, fill: palette2.ink, letterSpacing: -seal * 0.04 }),
             resolution
           });
           sealText.anchor.set(0.5);
@@ -115599,7 +115693,7 @@ function __mpStylesBundle() {
           const letters = Array.from("HANABI").map((char, i) => {
             const label = new pixi.Text({
               text: char,
-              style: new pixi.TextStyle({ fontFamily: font, fontWeight: weight, fontSize: letterSize, fill: palette.paper }),
+              style: new pixi.TextStyle({ fontFamily: font, fontWeight: weight, fontSize: letterSize, fill: palette2.paper }),
               resolution
             });
             label.anchor.set(0.5);
@@ -115608,14 +115702,14 @@ function __mpStylesBundle() {
             return label;
           });
           const stemTop = padY + letterSize * (0.6 + 6 * 1.5);
-          g.moveTo(width - padX, stemTop).lineTo(width - padX, stemTop + unit2 * 0.08).stroke({ color: palette.paper, width: line2, alpha: 0.35 });
+          g.moveTo(width - padX, stemTop).lineTo(width - padX, stemTop + unit2 * 0.08).stroke({ color: palette2.paper, width: line2, alpha: 0.35 });
           const dotY = height - padY;
-          palette.sparks.slice(0, 3).forEach((color, i) => {
+          palette2.sparks.slice(0, 3).forEach((color, i) => {
             g.circle(padX + i * unit2 * 0.018, dotY, unit2 * 55e-4).fill({ color, alpha: 0.85 });
           });
-          g.moveTo(padX + unit2 * 0.05, dotY).lineTo(padX + unit2 * 0.16, dotY).stroke({ color: palette.paper, width: line2, alpha: 0.35 });
+          g.moveTo(padX + unit2 * 0.05, dotY).lineTo(padX + unit2 * 0.16, dotY).stroke({ color: palette2.paper, width: line2, alpha: 0.35 });
           const arm = unit2 * 0.035;
-          g.moveTo(width - padX - arm, height - padY).lineTo(width - padX, height - padY).lineTo(width - padX, height - padY - arm).stroke({ color: palette.accent, width: line2 * 1.4, alpha: 0.6 });
+          g.moveTo(width - padX - arm, height - padY).lineTo(width - padX, height - padY).lineTo(width - padX, height - padY - arm).stroke({ color: palette2.accent, width: line2 * 1.4, alpha: 0.6 });
           container.addChild(g, sealText, ...letters);
           return container;
         };
@@ -115804,9 +115898,9 @@ function __mpStylesBundle() {
             }, REBUILD_DEBOUNCE_MS2);
           }
           themeFor(theme) {
-            const dark = !this.options.tuning.textOnly && this.options.tuning.sky >= DARK_SKY;
-            if (this.sceneTheme?.source !== theme || this.sceneTheme.dark !== dark) {
-              this.sceneTheme = { source: theme, dark, theme: dark ? { ...theme, backgroundColor: NIGHT_BACKGROUND } : theme };
+            const dark2 = !this.options.tuning.textOnly && this.options.tuning.sky >= DARK_SKY;
+            if (this.sceneTheme?.source !== theme || this.sceneTheme.dark !== dark2) {
+              this.sceneTheme = { source: theme, dark: dark2, theme: dark2 ? { ...theme, backgroundColor: NIGHT_BACKGROUND } : theme };
             }
             return this.sceneTheme.theme;
           }
@@ -116479,10 +116573,10 @@ function __mpStylesBundle() {
             read: normalizeNebbiaTuning,
             // 先合并再归一化：设置面板、导入、同步走同一套校验。
             // 导入或同步来的旧配置只有 resolution、没有 render：先迁成 render，不然 held 里已有的 render 会把它盖掉。
-            merge: (held, patch) => {
+            merge: (held2, patch) => {
               const legacyResolution = patch.resolution;
               const migrated = patch.render === void 0 && legacyResolution !== void 0 ? { ...patch, render: readRender(void 0, legacyResolution) } : patch;
-              return normalizeNebbiaTuning({ ...held, ...migrated });
+              return normalizeNebbiaTuning({ ...held2, ...migrated });
             },
             resetNotice: "notifications.nebbiaReset"
           }
@@ -118339,7 +118433,7 @@ function __mpStylesBundle() {
         buildFlakeKind = (type, row) => {
           const sh3 = shape(type);
           const D4 = density(sh3, 0.35), S = density(sh3, 2);
-          const snow = [228, 236, 250], wetCol = [196, 212, 236], dark = [16, 20, 30];
+          const snow = [228, 236, 250], wetCol = [196, 212, 236], dark2 = [16, 20, 30];
           const stages = [];
           for (let s40 = 0; s40 < FLAKE_STAGES; s40 += 1) {
             const m = s40 / (FLAKE_STAGES - 1), t = m * 0.85;
@@ -118348,14 +118442,14 @@ function __mpStylesBundle() {
               const d = D4[i] / 255, ds3 = S[i] / 255;
               const keep = smooth13(t, t + 0.3, d), ice = keep * (0.88 - 0.45 * m);
               const wet = m > 0 ? smooth13(t - 0.2, t, d) * smooth13(0.04, 0.12, d) * (1 - keep) * 0.32 * Math.min(1, m * 2) : 0;
-              const halo = Math.min(1, ds3 * 2) * (1 - keep) * 0.2 * (1 - m);
+              const halo2 = Math.min(1, ds3 * 2) * (1 - keep) * 0.2 * (1 - m);
               const a22 = ice + wet;
-              if (a22 + halo < 4e-3) continue;
-              const spec = smooth13(0.8, 1, d) * (1 - m), a = a22 + halo * (1 - a22);
+              if (a22 + halo2 < 4e-3) continue;
+              const spec = smooth13(0.8, 1, d) * (1 - m), a = a22 + halo2 * (1 - a22);
               for (let ch3 = 0; ch3 < 3; ch3 += 1) {
                 const sc3 = snow[ch3] + (255 - snow[ch3]) * spec;
                 const c22 = a22 > 0 ? (sc3 * ice + wetCol[ch3] * wet) / a22 : 0;
-                o[i * 4 + ch3] = (c22 * a22 + dark[ch3] * halo * (1 - a22)) / a;
+                o[i * 4 + ch3] = (c22 * a22 + dark2[ch3] * halo2 * (1 - a22)) / a;
               }
               o[i * 4 + 3] = a * 255;
             }
@@ -119201,7 +119295,7 @@ function __mpStylesBundle() {
            */
           render(mask, breath, drops, field, u, fieldChanged = true) {
             const { gl: gl3, U } = this;
-            const { main, fog, bldFill, noise } = this.build.programs;
+            const { main, fog, bldFill, noise: noise2 } = this.build.programs;
             this.mask.draw(mask);
             if (breath && breath.version !== this.breathVersion) {
               const { canvas: c } = breath;
@@ -119220,7 +119314,7 @@ function __mpStylesBundle() {
             }
             gl3.bindVertexArray(this.quadVao);
             const buildings = u.scenery & SCN_BUILDINGS && !this.seeThrough && bldFill && this.bld ? this.bld.update(u.time * u.bus, bldFill, this.B) : NO_BUILDINGS;
-            const noiseOn = this.noise.update(noise);
+            const noiseOn = this.noise.update(noise2);
             if (fog && !this.seeThrough) {
               gl3.useProgram(fog);
               this.setScene(this.F, u);
@@ -120147,8 +120241,8 @@ function __mpStylesBundle() {
             appearBreathAt: Infinity,
             appearBreathUntil: Infinity,
             chars: line2.chars.map((c, i) => {
-              const p = pos[li3][i], wide = isWideChar(c.ch) || isIconChar(c.ch);
-              const out = { ...c, x: p.x, y: p.y, s: p.s * (wide ? 1 : 1.15), rot: p.rot, glyph: null, beads: [], drips: [], ends: [], appearDur: 0, wt: c.t, wd: 0 };
+              const p = pos[li3][i], wide2 = isWideChar(c.ch) || isIconChar(c.ch);
+              const out = { ...c, x: p.x, y: p.y, s: p.s * (wide2 ? 1 : 1.15), rot: p.rot, glyph: null, beads: [], drips: [], ends: [], appearDur: 0, wt: c.t, wd: 0 };
               const base = glyphs.get(c.ch);
               if (base) decorate(out, base, createVisualizerRng(li3 * 131 + i * 17 + 5 >>> 0), tuning.warp);
               return out;
@@ -120964,23 +121058,23 @@ function __mpStylesBundle() {
         pushCore = (out, x, y, r, ice, rot, alpha) => {
           out.push(x, y + r * 0.42, r * 1.05, ice, rot, alpha);
         };
-        putInkBead = (ink, x, y, r, alpha, age, seed, sx3 = 1, sy3 = 1) => {
-          const ice = ink.ice, p = iceParams;
+        putInkBead = (ink2, x, y, r, alpha, age, seed, sx3 = 1, sy3 = 1) => {
+          const ice = ink2.ice, p = iceParams;
           if (!ice || p.off || age < 0 || r < p.minR * ice.k) {
-            ink.motion.put(x, y, r, alpha, sx3, sy3);
+            ink2.motion.put(x, y, r, alpha, sx3, sy3);
             return;
           }
           const h = hash(seed), k = ice.k;
           const scale = iceSizeScale(r, k);
           const t = age - p.freezeAfter * scale * (0.7 + 0.6 * h);
           if (t <= 0) {
-            ink.motion.put(x, y, r, alpha, sx3, sy3);
+            ink2.motion.put(x, y, r, alpha, sx3, sy3);
             return;
           }
           const dur = Math.max(1, p.freezeDur * scale), frozen = Math.min(1, t / dur);
           const R = r * Math.max(0.25, p.grow) ** frozen;
           const sag = Math.min(2 * k, 0.5 * k * Math.max(0, R / (p.minR * k) - 1)) * frozen * frozen * (3 - 2 * frozen);
-          ink.motion.put(x, y + sag, R, alpha, sx3, sy3);
+          ink2.motion.put(x, y + sag, R, alpha, sx3, sy3);
           pushCore(ice.out, x, y + sag, R, frozen, h * Math.PI * 2, alpha);
         };
       }
@@ -121038,7 +121132,7 @@ function __mpStylesBundle() {
             y03 = y12;
           }
         };
-        drawDrip = (ink, c, st2, d, age, width, clarity, beadV, alive) => {
+        drawDrip = (ink2, c, st2, d, age, width, clarity, beadV, alive) => {
           let bx3 = 0, by3 = -1e9;
           for (const q of st2.pts) {
             const [x, y] = toScreen(c, q[0], q[1]);
@@ -121050,26 +121144,26 @@ function __mpStylesBundle() {
           by3 += width * c.s * 0.35;
           const u = clamp18(age / d.dur), f = u - Math.sin(u * 6 * Math.PI) / (6 * Math.PI);
           const dist = d.len * f, r = d.r * (1 - 0.35 * u);
-          const wob = (y) => Math.sin(y * 0.07 + d.seed) * 1.6 + Math.sin(y * 0.023 + d.seed * 2) * 2.5 + windDrift(y, ink.busSpeed);
-          if (dist > 1 && clarity > 2e-3) strokeTrail(ink.ctx, bx3, by3, by3 + dist, r * 1.5, clarity * 0.95, d.seed, (y) => wob(y - by3));
+          const wob = (y) => Math.sin(y * 0.07 + d.seed) * 1.6 + Math.sin(y * 0.023 + d.seed * 2) * 2.5 + windDrift(y, ink2.busSpeed);
+          if (dist > 1 && clarity > 2e-3) strokeTrail(ink2.ctx, bx3, by3, by3 + dist, r * 1.5, clarity * 0.95, d.seed, (y) => wob(y - by3));
           if (beadV <= 2e-3) return;
           const speed = 1 - Math.cos(u * 6 * Math.PI);
           for (let y = 14 + d.seed % 7 * 2; y < dist - r * 2; y += 18 + (y * 7 + d.seed * 13) % 11) {
             const x = bx3 + wob(y), v4 = alive ? beadV * alive(x, by3 + y) : beadV;
-            if (v4 > 2e-3) ink.motion.put(x, by3 + y, r * (0.3 + 0.2 * ((y + d.seed) * 0.37 % 1)), v4);
+            if (v4 > 2e-3) ink2.motion.put(x, by3 + y, r * (0.3 + 0.2 * ((y + d.seed) * 0.37 % 1)), v4);
           }
           const ex3 = bx3 + wob(dist), ey3 = by3 + dist + r * 0.3, ev3 = alive ? beadV * alive(ex3, ey3) : beadV;
-          if (ev3 > 2e-3) putInkBead(ink, ex3, ey3, r, ev3, u < 1 ? -1 : age - d.dur, d.seed + 0.5, 1, 1 + 0.35 * speed * (u < 1 ? 1 : 0));
-          if (ink.sweeps && u < 1 && dist > 1 && beadV > 0.3) {
+          if (ev3 > 2e-3) putInkBead(ink2, ex3, ey3, r, ev3, u < 1 ? -1 : age - d.dur, d.seed + 0.5, 1, 1 + 0.35 * speed * (u < 1 ? 1 : 0));
+          if (ink2.sweeps && u < 1 && dist > 1 && beadV > 0.3) {
             const ya3 = Math.max(0, dist - r * 3);
-            ink.sweeps.push(bx3 + wob(ya3), by3 + ya3, bx3 + wob(dist), by3 + dist + r * 0.3, r * 2.4);
+            ink2.sweeps.push(bx3 + wob(ya3), by3 + ya3, bx3 + wob(dist), by3 + dist + r * 0.3, r * 2.4);
           }
         };
-        drawChar = (ink, c, T4, clarityIn, beadIn = clarityIn, alive = null) => {
+        drawChar = (ink2, c, T4, clarityIn, beadIn = clarityIn, alive = null) => {
           const g = c.glyph;
           const fadeIn = c.appearDur > 0;
           if (!g || T4 < (fadeIn ? c.t : c.wt)) return;
-          const { ctx: ctx2, motion: motion2 } = ink;
+          const { ctx: ctx2, motion: motion2 } = ink2;
           let clarity = clarityIn, beadV = beadIn;
           if (fadeIn) {
             const a = smooth12(clamp18((T4 - c.t) / c.appearDur));
@@ -121077,13 +121171,13 @@ function __mpStylesBundle() {
             beadV *= a;
           }
           const wd3 = c.wd;
-          const gap = Math.min(0.06 / ink.writeSpeed, wd3 * 0.08);
+          const gap = Math.min(0.06 / ink2.writeSpeed, wd3 * 0.08);
           const inkTime = wd3 - gap * (g.strokes.length - 1);
           let local = T4 - (fadeIn ? c.t : c.wt);
           const k = MASK_SCALE, cs2 = Math.cos(c.rot), sn3 = Math.sin(c.rot);
           ctx2.setTransform(cs2 * c.s * k, sn3 * c.s * k, -sn3 * c.s * k, cs2 * c.s * k, (c.x - c.s / 2 * (cs2 - sn3)) * k, (c.y - c.s / 2 * (sn3 + cs2)) * k);
           const thin3 = clamp18(Math.sqrt(9 / g.strokes.length), 0.55, 1);
-          const width = Math.max(ink.strokeWidth * thin3, 0.6 / (MASK_SCALE * c.s));
+          const width = Math.max(ink2.strokeWidth * thin3, 0.6 / (MASK_SCALE * c.s));
           const drips = [];
           g.strokes.forEach((st2, si2) => {
             const dur = fadeIn ? 0 : inkTime * st2.len / g.total;
@@ -121094,8 +121188,8 @@ function __mpStylesBundle() {
               partialPath(ctx2, st2, drawn);
               ctx2.stroke(width, clarity);
             }
-            if (ink.sweeps && !fadeIn && p > 0 && p < 1) pushPen(ink.sweeps, c, st2, drawn, width);
-            if (ink.wet && !fadeIn && drawn > 0 && beadV > 0.3) pushWet(ink.wet, c, st2, drawn, width);
+            if (ink2.sweeps && !fadeIn && p > 0 && p < 1) pushPen(ink2.sweeps, c, st2, drawn, width);
+            if (ink2.wet && !fadeIn && drawn > 0 && beadV > 0.3) pushWet(ink2.wet, c, st2, drawn, width);
             if (!fadeIn) {
               for (const b of c.beads[si2]) {
                 if (b.s > drawn) break;
@@ -121103,7 +121197,7 @@ function __mpStylesBundle() {
                 const [x, y] = toScreen(c, b.x + b.nx * off, b.y + b.ny * off);
                 const bv3 = alive && beadV > 2e-3 ? beadV * alive(x, y) : beadV;
                 if (bv3 <= 2e-3) continue;
-                putInkBead(ink, x, y, b.r * (0.55 + 0.45 * bv3), bv3, p >= 1 ? local - dur : -1, b.x * 131.7 + b.y * 71.3 + si2, 1 + b.j * 0.25, 1 + (1 - b.j) * 0.3);
+                putInkBead(ink2, x, y, b.r * (0.55 + 0.45 * bv3), bv3, p >= 1 ? local - dur : -1, b.x * 131.7 + b.y * 71.3 + si2, 1 + b.j * 0.25, 1 + (1 - b.j) * 0.3);
               }
               if (NEBBIA_FIXED.endBead > 0 && drawn > 0 && c.s >= NEBBIA_FIXED.endBeadMin) {
                 const e = c.ends[si2];
@@ -121115,7 +121209,7 @@ function __mpStylesBundle() {
                 const r = c.s * (0.031 + 0.018 * e.h) * NEBBIA_FIXED.endBead * (0.5 + 0.5 * smooth12(p));
                 const [x, y] = toScreen(c, ux3 + dx3 * r * 0.35 / c.s, uy3 + (dy3 * r * 0.35 + r * 0.15) / c.s);
                 const ev3 = alive && beadV > 2e-3 ? beadV * alive(x, y) : beadV;
-                if (ev3 > 2e-3) putInkBead(ink, x, y, r * (0.6 + 0.4 * ev3), ev3, p >= 1 ? local - dur : -1, c.x * 3.1 + c.y * 5.7 + si2 * 11, 1, 1.12 + e.j * 0.12);
+                if (ev3 > 2e-3) putInkBead(ink2, x, y, r * (0.6 + 0.4 * ev3), ev3, p >= 1 ? local - dur : -1, c.x * 3.1 + c.y * 5.7 + si2 * 11, 1, 1.12 + e.j * 0.12);
               }
               const d = c.drips[si2];
               if (d && p >= 1 && local - dur > d.delay) drips.push([st2, d, local - dur - d.delay]);
@@ -121123,7 +121217,7 @@ function __mpStylesBundle() {
             local -= dur + (fadeIn ? 0 : gap);
           });
           ctx2.setTransform(MASK_SCALE, 0, 0, MASK_SCALE, 0, 0);
-          for (const [st2, d, age] of drips) drawDrip(ink, c, st2, d, age, width, clarity, beadV, alive);
+          for (const [st2, d, age] of drips) drawDrip(ink2, c, st2, d, age, width, clarity, beadV, alive);
           ctx2.setTransform(1, 0, 0, 1, 0, 0);
         };
       }
@@ -121148,8 +121242,8 @@ function __mpStylesBundle() {
           const rubs = Math.max(6, Math.ceil((xe3 - xs3) / (handW * 0.5)));
           const streaks = [];
           for (let k = 0; k < rubs; k += 1) {
-            const hx3 = xs3 + (xe3 - xs3) * (k + 0.5) / rubs, down = k % 2 === 0 ? 1 : -1, pair = Math.floor(k / 2);
-            const ang = swing * Math.sin(phase + pair * 0.5) + (rnd() - 0.5) * 0.06, ca3 = Math.cos(ang), sa3 = Math.sin(ang);
+            const hx3 = xs3 + (xe3 - xs3) * (k + 0.5) / rubs, down = k % 2 === 0 ? 1 : -1, pair2 = Math.floor(k / 2);
+            const ang = swing * Math.sin(phase + pair2 * 0.5) + (rnd() - 0.5) * 0.06, ca3 = Math.cos(ang), sa3 = Math.sin(ang);
             const L4 = len2 * (0.95 + rnd() * 0.1), bow = bowDir * S * (0.08 + rnd() * 0.03);
             const a = k / rubs * 0.96, b = Math.min(1, (k + 1) / rubs * 0.96 + 0.04);
             for (let f = 0; f < n; f += 1) {
@@ -121233,7 +121327,7 @@ function __mpStylesBundle() {
               this.wet.length = 0;
               this.wetAt = now;
             }
-            const ink = {
+            const ink2 = {
               ctx: ctx2,
               motion: motion2,
               strokeWidth: tuning.strokeWidth,
@@ -121246,21 +121340,21 @@ function __mpStylesBundle() {
             laid.forEach((line2, i) => {
               if (line2.breathAt < Infinity) this.breath.drawLine(line2, i, T4, line2.breathAt, line2.breathUntil, line2.breathDur, true);
               if (line2.appearBreathAt < Infinity) this.breath.drawLine(line2, i, T4, line2.appearBreathAt, line2.appearBreathUntil, NEBBIA_FIXED.breathSpread, false);
-              if (T4 >= line2.t - 0.5) this.drawLine(ink, line2, i, T4, tuning);
+              if (T4 >= line2.t - 0.5) this.drawLine(ink2, line2, i, T4, tuning);
             });
             this.breath.end();
             hits.draw(ctx2, motion2, T4, tuning.refog, NEBBIA_FIXED.beadHold, rainSize);
             this.drawTrails(motion2, now, tuning);
           }
           // 一句：慢慢起雾，或手指抹除（另画拖痕，拖过的地方字边水珠被带走）
-          drawLine(ink, line2, idx, T4, tuning) {
+          drawLine(ink2, line2, idx, T4, tuning) {
             const { refog } = tuning, beadHold = NEBBIA_FIXED.beadHold;
             const { fogAt } = line2;
             const yf3 = yieldFactor(line2, T4), ym3 = yieldMask(line2, T4);
             if (line2.mode === "fog" || line2.breathAt < Infinity) {
               const v4 = (1 - smooth12(clamp18((T4 - fogAt) / refog))) * ym3;
               const vb3 = (1 - smooth12(clamp18((T4 - fogAt - beadHold) / (refog * 3)))) * yf3;
-              if (vb3 > 2e-3 || v4 > 2e-3) for (const c of line2.chars) drawChar(ink, c, T4, v4, vb3);
+              if (vb3 > 2e-3 || v4 > 2e-3) for (const c of line2.chars) drawChar(ink2, c, T4, v4, vb3);
               return;
             }
             if (line2.wipe === void 0) line2.wipe = buildWipe(line2, idx);
@@ -121274,9 +121368,9 @@ function __mpStylesBundle() {
             const vbw = (1 - smooth12(clamp18((T4 - t03 - w.dur - 0.5 - beadHold) / (refog * 3)))) * yf3;
             if (vbw <= 2e-3 && vw2 <= 2e-3) return;
             const alive = ue2 <= 0 ? null : (x, y) => isSwept(w, ue2, x, y) ? 0 : 1;
-            for (const c of line2.chars) drawChar(ink, c, T4, ue2 <= 0 ? ym3 : vw2, ue2 <= 0 ? yf3 : vbw, alive);
+            for (const c of line2.chars) drawChar(ink2, c, T4, ue2 <= 0 ? ym3 : vw2, ue2 <= 0 ? yf3 : vbw, alive);
             if (ue2 <= 0) return;
-            const { ctx: ctx2 } = ink;
+            const { ctx: ctx2 } = ink2;
             ctx2.setTransform(MASK_SCALE, 0, 0, MASK_SCALE, 0, 0);
             if (vs3 > 2e-3) for (const st2 of w.streaks) {
               const lp4 = streakProgress(st2, ue2);
@@ -121289,13 +121383,13 @@ function __mpStylesBundle() {
                 ctx2.lineTo(a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r);
               }
               ctx2.stroke(st2.w, vs3);
-              if (ink.sweeps && lp4 < 1) {
+              if (ink2.sweeps && lp4 < 1) {
                 const [ax3, ay3] = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)];
-                ink.sweeps.push(ax3, ay3, b[0], b[1], st2.w);
+                ink2.sweeps.push(ax3, ay3, b[0], b[1], st2.w);
               }
             }
             ctx2.setTransform(1, 0, 0, 1, 0, 0);
-            if (ue2 >= 1 && vbw > 2e-3) for (const b of w.beads) ink.motion.put(b.x, b.y, b.r * (0.55 + 0.45 * vbw), vbw);
+            if (ue2 >= 1 && vbw > 2e-3) for (const b of w.beads) ink2.motion.put(b.x, b.y, b.r * (0.55 + 0.45 * vbw), vbw);
           }
           // 被震落的水珠留下的水痕、颠簸时水珠甩过的印子，和手指擦痕一样过一会儿重新起雾；完全回雾的丢掉
           drawTrails(motion2, now, tuning) {
@@ -122279,8 +122373,8 @@ function __mpStylesBundle() {
               jelly[o + 2] = (0.03 + 0.055 * j.depth) * tuning.jellySize;
               jelly[o + 3] = Math.min(1.3, Math.max(swim ** 3 * own, kick));
               const vivid3 = VIVID[Math.floor(j.hue * 4) % 4], theme = this.palette[Math.floor(j.hue * 3.7 % 1 * 3)];
-              const shade = 0.45 + 0.55 * j.depth;
-              for (let c = 0; c < 3; c += 1) jellyColor[o + c] = (vivid3[c] * 0.65 + theme[c] * 0.35) * shade;
+              const shade2 = 0.45 + 0.55 * j.depth;
+              for (let c = 0; c < 3; c += 1) jellyColor[o + c] = (vivid3[c] * 0.65 + theme[c] * 0.35) * shade2;
               jellyColor[o + 3] = j.phase;
             }
             out.count = count;
@@ -122379,7 +122473,7 @@ function __mpStylesBundle() {
             out.bubbles = tuning.bubbles;
             const { sway, bursts } = out;
             for (const hit of hits) {
-              const weed = beats?.weed ?? 0, bubble = beats?.bubble ?? 0;
+              const weed = beats?.weed ?? 0, bubble2 = beats?.bubble ?? 0;
               if (weed > 0) this.weed.kick(hit.gain * weed * (hit.down ? 1 : 0.7));
               const spot = beats?.spot ?? 0;
               if (spot > 0) {
@@ -122387,11 +122481,11 @@ function __mpStylesBundle() {
                 this.spotKick = Math.max(this.spotFrom, Math.min(1.5, hit.gain * spot * (hit.down ? 1 : 0.7)));
                 this.spotAge = 0;
               }
-              if (bubble > 0) {
+              if (bubble2 > 0) {
                 const o = this.nextBurst * 4;
                 bursts[o] = 0.17 + rand7(hit.index) * Math.max(0, aspect - 0.34);
                 bursts[o + 1] = time;
-                bursts[o + 2] = Math.min(1, hit.gain * bubble * (hit.down ? 1 : 0.75));
+                bursts[o + 2] = Math.min(1, hit.gain * bubble2 * (hit.down ? 1 : 0.75));
                 bursts[o + 3] = rand7(hit.index * 3.3 + 1) * 100;
                 this.nextBurst = (this.nextBurst + 1) % NEBBIA_MAX_BURSTS;
               }
@@ -122984,8 +123078,8 @@ function __mpStylesBundle() {
             return;
           }
           const startedAt = performance.now();
-          const { defaults, storage } = tuning_default4;
-          const saved = storage ? readStoredTuning({ defaults, storage }) : defaults;
+          const { defaults: defaults2, storage } = tuning_default4;
+          const saved = storage ? readStoredTuning({ defaults: defaults2, storage }) : defaults2;
           const scene = saved.behind === "aquarium" ? "aquarium" : "night";
           const build2 = new NebbiaProgramBuild(gl3, canRenderFogToFloat(gl3), scene, saved.glass);
           const finish = (outcome, error) => {
@@ -131539,11 +131633,11 @@ function __mpStylesBundle() {
             ranges
           );
           const adapted = /* @__PURE__ */ new Map();
-          colorByKey.forEach((hex, key) => {
-            let color = adapted.get(hex);
+          colorByKey.forEach((hex2, key) => {
+            let color = adapted.get(hex2);
             if (!color) {
-              color = resolveDioramaKeywordColor(new St(hex), primary, accent, background);
-              adapted.set(hex, color);
+              color = resolveDioramaKeywordColor(new St(hex2), primary, accent, background);
+              adapted.set(hex2, color);
             }
             resolved.set(Number(key), color);
           });
@@ -133439,18 +133533,18 @@ function __mpStylesBundle() {
           const halfH = (bounds.y1 - bounds.y0) / 2;
           return { halfW, halfH, reach: Math.max(halfW, halfH, 2) };
         };
-        outsidePoint = (stage2, rng, pad, far) => {
+        outsidePoint = (stage3, rng, pad, far) => {
           const angle = rng() * TAU16;
           const cos = Math.cos(angle);
           const sin = Math.sin(angle);
-          const edge = Math.min((stage2.halfW + pad) / Math.max(1e-3, Math.abs(cos)), (stage2.halfH + pad) / Math.max(1e-3, Math.abs(sin)));
+          const edge = Math.min((stage3.halfW + pad) / Math.max(1e-3, Math.abs(cos)), (stage3.halfH + pad) / Math.max(1e-3, Math.abs(sin)));
           const radius = edge + rng() * far;
           return { x: cos * radius, y: sin * radius };
         };
         planMetaphorShapes = (bounds, rng, amount, interlude) => {
           const shapes = [];
-          const stage2 = stageOf(bounds);
-          const { halfW, halfH, reach } = stage2;
+          const stage3 = stageOf(bounds);
+          const { halfW, halfH, reach } = stage3;
           const scale = amount * (interlude ? 1.5 : 1);
           const count = (base) => Math.round(base * scale + rng() * 0.6 * Math.min(1, scale));
           const span3 = (min, max) => min + rng() * (max - min);
@@ -133475,7 +133569,7 @@ function __mpStylesBundle() {
             const radius = (interlude ? span3(0.1, 0.24) : span3(0.25, 0.7)) * reach;
             const ampX = span3(0.2, 0.9);
             const ampY = span3(0.2, 0.8);
-            const place = interlude ? around(reach * 0.2, reach * 1.6) : outsidePoint(stage2, rng, radius * 1.4 + 0.2 + Math.max(ampX, ampY) * MAX_FLOW, reach);
+            const place = interlude ? around(reach * 0.2, reach * 1.6) : outsidePoint(stage3, rng, radius * 1.4 + 0.2 + Math.max(ampX, ampY) * MAX_FLOW, reach);
             const parent = shapes.length;
             shapes.push(make(rng, METAPHOR_SHAPE_BLOB, { ...place, sx: radius, sy: radius, ink: 1, tone: 0.6, ampX, ampY, pulse: 1 }));
             for (let drop = 2 + Math.floor(rng() * 2); drop > 0; drop -= 1) {
@@ -133546,7 +133640,7 @@ function __mpStylesBundle() {
           }
           return joined;
         };
-        putMetaphorShape = (out, count, shape2, x, y, sx3, sy3, rot, ink, tone, accent, param = 0) => {
+        putMetaphorShape = (out, count, shape2, x, y, sx3, sy3, rot, ink2, tone, accent, param = 0) => {
           if (count >= METAPHOR_SHAPE_CAPACITY) return count;
           const at3 = count * METAPHOR_SHAPE_STRIDE;
           out[at3] = x;
@@ -133554,7 +133648,7 @@ function __mpStylesBundle() {
           out[at3 + 2] = sx3;
           out[at3 + 3] = sy3;
           out[at3 + 4] = rot;
-          out[at3 + 5] = ink;
+          out[at3 + 5] = ink2;
           out[at3 + 6] = tone;
           out[at3 + 7] = accent;
           out[at3 + 8] = shape2;
@@ -133589,11 +133683,11 @@ function __mpStylesBundle() {
         TRAIL_GAP = 0.3;
         planMetaphorCollisions = (bounds, rng, times2, amount, interlude) => {
           if (amount <= 0) return [];
-          const stage2 = stageOf(bounds);
+          const stage3 = stageOf(bounds);
           const span3 = (min, max) => min + rng() * (max - min);
           return times2.map((time) => {
-            const unit2 = Math.max(1, stage2.reach * 0.32) * span3(0.8, 1.2);
-            const place = interlude ? { x: span3(-0.5, 0.5) * stage2.halfW, y: span3(-0.5, 0.5) * stage2.halfH } : outsidePoint(stage2, rng, unit2 * 0.9, stage2.reach * 0.5);
+            const unit2 = Math.max(1, stage3.reach * 0.32) * span3(0.8, 1.2);
+            const place = interlude ? { x: span3(-0.5, 0.5) * stage3.halfW, y: span3(-0.5, 0.5) * stage3.halfH } : outsidePoint(stage3, rng, unit2 * 0.9, stage3.reach * 0.5);
             const total = Math.max(3, Math.round(span3(5, 9) * Math.min(1.5, amount)));
             const fragments = [];
             for (let index = 0; index < total; index += 1) {
@@ -133617,11 +133711,11 @@ function __mpStylesBundle() {
             const cos = Math.cos(hit.angle);
             const sin = Math.sin(hit.angle);
             if (since < 0) {
-              for (let dot = 0; dot <= 3; dot += 1) {
-                const u = 1 + since / METAPHOR_COLLISION_APPROACH - dot * 0.035;
+              for (let dot2 = 0; dot2 <= 3; dot2 += 1) {
+                const u = 1 + since / METAPHOR_COLLISION_APPROACH - dot2 * 0.035;
                 if (u < 0) continue;
                 const left = hit.unit * 5 * (1 - u * u * u);
-                const radius = hit.unit * (dot === 0 ? 0.22 : 0.13 - dot * 0.025);
+                const radius = hit.unit * (dot2 === 0 ? 0.22 : 0.13 - dot2 * 0.025);
                 count = putMetaphorShape(out, count, METAPHOR_SHAPE_BLOB, hit.x + cos * left, hit.y + sin * left, radius, radius, 0, 1, 0.3, 0);
                 count = putMetaphorShape(out, count, METAPHOR_SHAPE_BLOB, hit.x - cos * left, hit.y - sin * left, radius, radius, 0, 1, 0.3, 0);
               }
@@ -133633,14 +133727,14 @@ function __mpStylesBundle() {
               const ring = hit.unit * (0.35 + 2.6 * (1 - Math.exp(-since * 0.55)));
               count = putMetaphorShape(out, count, METAPHOR_SHAPE_RING, hit.x, hit.y, ring, ring, 0, since < 2.2 ? 1 : 0, 1, 0);
             }
-            for (const fragment5 of hit.fragments) {
-              for (let dot = 0; dot <= TRAIL_DOTS; dot += 1) {
-                const age = since - dot * TRAIL_GAP;
-                if (age < 0 || age >= fragment5.life) continue;
-                const travelled = fragment5.range * (1 - Math.exp(-age * 0.6));
-                const angle = fragment5.dir + fragment5.curl * travelled / hit.unit;
-                const fade = 1 - age / fragment5.life;
-                const radius = fragment5.size * fade * (dot === 0 ? 1 : 0.6 - dot * 0.07);
+            for (const fragment6 of hit.fragments) {
+              for (let dot2 = 0; dot2 <= TRAIL_DOTS; dot2 += 1) {
+                const age = since - dot2 * TRAIL_GAP;
+                if (age < 0 || age >= fragment6.life) continue;
+                const travelled = fragment6.range * (1 - Math.exp(-age * 0.6));
+                const angle = fragment6.dir + fragment6.curl * travelled / hit.unit;
+                const fade = 1 - age / fragment6.life;
+                const radius = fragment6.size * fade * (dot2 === 0 ? 1 : 0.6 - dot2 * 0.07);
                 count = putMetaphorShape(out, count, METAPHOR_SHAPE_BLOB, hit.x + Math.cos(angle) * travelled, hit.y + Math.sin(angle) * travelled, radius, radius, 0, 1, 0.25, 0);
               }
             }
@@ -133657,11 +133751,11 @@ function __mpStylesBundle() {
             const travelled = glyph.size * (0.4 + 1.5 * (1 - Math.exp(-age * 0.7)));
             const radius = glyph.size * (0.07 + glyph.seed * 0.05) * (1 - life * life);
             const curl = 0.9 + glyph.seed * 1.4;
-            const ink = glyph.accent ? 0 : 1;
+            const ink2 = glyph.accent ? 0 : 1;
             const accent = glyph.accent ? 1 : 0;
             for (const side of [1, -1]) {
               const angle = glyph.seed * TAU16 + (side > 0 ? 0 : Math.PI) + side * curl * travelled / glyph.size;
-              count = putMetaphorShape(out, count, METAPHOR_SHAPE_BLOB, glyph.x + Math.cos(angle) * travelled, glyph.y + Math.sin(angle) * travelled, radius, radius, 0, ink, 0.3, accent);
+              count = putMetaphorShape(out, count, METAPHOR_SHAPE_BLOB, glyph.x + Math.cos(angle) * travelled, glyph.y + Math.sin(angle) * travelled, radius, radius, 0, ink2, 0.3, accent);
             }
           }
           return count;
@@ -134171,9 +134265,9 @@ function __mpStylesBundle() {
             const size = high[axis] - low[axis];
             const full = half[axis] / inner;
             if (size > 2 * full) {
-              const room = half[axis] * 0.5;
+              const room2 = half[axis] * 0.5;
               const center = (low[axis] + high[axis]) / 2;
-              shift[axis] = center > room ? center - room : center < -room ? center + room : 0;
+              shift[axis] = center > room2 ? center - room2 : center < -room2 ? center + room2 : 0;
             } else {
               const limit = Math.max(half[axis], size / 2);
               shift[axis] = high[axis] > limit ? high[axis] - limit : low[axis] < -limit ? low[axis] + limit : 0;
@@ -134529,21 +134623,21 @@ function __mpStylesBundle() {
         };
         drawMolecule = (pen, rng) => {
           if (rng() < 0.55) {
-            const vertex3 = (index, radius) => [Math.cos(Math.PI / 6 + index * Math.PI / 3) * radius, Math.sin(Math.PI / 6 + index * Math.PI / 3) * radius];
+            const vertex4 = (index, radius) => [Math.cos(Math.PI / 6 + index * Math.PI / 3) * radius, Math.sin(Math.PI / 6 + index * Math.PI / 3) * radius];
             for (let index = 0; index < 6; index += 1) {
-              pen.line(...vertex3(index, 0.5), ...vertex3(index + 1, 0.5));
+              pen.line(...vertex4(index, 0.5), ...vertex4(index + 1, 0.5));
               if (index % 2 === 0) {
-                const [ax3, ay3] = vertex3(index, 0.39);
-                const [bx3, by3] = vertex3(index + 1, 0.39);
+                const [ax3, ay3] = vertex4(index, 0.39);
+                const [bx3, by3] = vertex4(index + 1, 0.39);
                 pen.line(ax3 + (bx3 - ax3) * 0.12, ay3 + (by3 - ay3) * 0.12, bx3 + (ax3 - bx3) * 0.12, by3 + (ay3 - by3) * 0.12);
               }
             }
             const groups = shuffle(rng, ["OH", "NH\u2082", "CH\u2083", "Cl", "COOH"]);
             shuffle(rng, [0, 1, 2, 3, 4, 5]).slice(0, 1 + Math.floor(rng() * 2)).forEach((index, order) => {
-              const [x, y] = vertex3(index, 0.5);
-              const [ex3, ey3] = vertex3(index, 0.86);
+              const [x, y] = vertex4(index, 0.5);
+              const [ex3, ey3] = vertex4(index, 0.86);
               pen.line(x, y, ex3, ey3);
-              pen.note(groups[order], ...vertex3(index, 1.02), 0.16, 0.5);
+              pen.note(groups[order], ...vertex4(index, 1.02), 0.16, 0.5);
             });
             pen.note(choose(rng, ["C\u2086H\u2086", "sp\xB2", "\u03C0", "1.39 \xC5"]), 0, -1.05, 0.15, 0.5);
             return;
@@ -134711,7 +134805,7 @@ function __mpStylesBundle() {
           pen.note(choose(rng, ["N \u2248 2\u207F", "E/2\u207F < Ec", "tmax \u221D ln E"]), 0.2, 1.1, 0.14);
         };
         drawDecay = (pen, rng) => {
-          const [parent, boson, a, b, c, d, tail] = choose(rng, [
+          const [parent, boson, a, b, c, d, tail2] = choose(rng, [
             ["H", "Z", "\u03BC\u207A", "\u03BC\u207B", "e\u207A", "e\u207B", "m = 125 GeV"],
             ["H", "W", "\u2113", "\u03BD", "q", "q", "BR \u2248 21%"],
             ["t t", "W", "b", "\u2113\u03BD", "b", "jj", "m = 173 GeV"]
@@ -134732,7 +134826,7 @@ function __mpStylesBundle() {
               pen.note(leaves[branch][leaf], 1.04, end, 0.16, 0.5);
             });
           });
-          pen.note(tail, -1, -1, 0.14);
+          pen.note(tail2, -1, -1, 0.14);
         };
         spiral = (pen, x, y, radius, shrink, direction, flip) => {
           for (let turn2 = 0; turn2 < 5 && radius - turn2 * shrink > 0.03; turn2 += 1) {
@@ -134750,7 +134844,7 @@ function __mpStylesBundle() {
             const angle = span2(rng, -0.5, 0.5);
             pen.line(vx3, vy3, vx3 + Math.cos(angle) * 1.1, vy3 + Math.sin(angle) * 1.1);
           }
-          for (let bubble = 0; bubble < 7; bubble += 1) pen.dot(-0.95 + bubble * (0.2 - bubble * 0.012), 0.75 + bubble * 0.03, 0.02);
+          for (let bubble2 = 0; bubble2 < 7; bubble2 += 1) pen.dot(-0.95 + bubble2 * (0.2 - bubble2 * 0.012), 0.75 + bubble2 * 0.03, 0.02);
           for (const [cx3, cy3] of [[-0.85, -0.85], [0.85, 0.8]]) {
             pen.line(cx3 - 0.1, cy3, cx3 + 0.1, cy3);
             pen.line(cx3, cy3 - 0.1, cx3, cy3 + 0.1);
@@ -135096,18 +135190,18 @@ function __mpStylesBundle() {
         };
         layoutMetaphorNotes = (notes, measure) => {
           const glyphs = [];
-          for (const note of notes) {
-            const chars = Array.from(note.text);
-            const advances = chars.map((char) => measure(char) * note.size);
+          for (const note2 of notes) {
+            const chars = Array.from(note2.text);
+            const advances = chars.map((char) => measure(char) * note2.size);
             const total = advances.reduce((sum, advance2) => sum + advance2, 0);
-            const cos = Math.cos(note.rot);
-            const sin = Math.sin(note.rot);
-            let pen = -total * note.align;
+            const cos = Math.cos(note2.rot);
+            const sin = Math.sin(note2.rot);
+            let pen = -total * note2.align;
             chars.forEach((char, index) => {
               const along = pen + advances[index] / 2;
               pen += advances[index];
               if (char.trim() === "") return;
-              glyphs.push({ char, x: note.x + along * cos, y: note.y + along * sin, size: note.size, rot: note.rot, born: note.born });
+              glyphs.push({ char, x: note2.x + along * cos, y: note2.y + along * sin, size: note2.size, rot: note2.rot, born: note2.born });
             });
           }
           return glyphs;
@@ -135213,13 +135307,13 @@ function __mpStylesBundle() {
           cell(key) {
             const cached = this.cells.get(key);
             if (cached) return cached;
-            const { context, work, wide, scratch } = this;
-            const note = key.startsWith(METAPHOR_NOTE_PREFIX);
-            const char = note ? key.slice(METAPHOR_NOTE_PREFIX.length) : key;
-            const dense = !note && DENSE_CHAR.test(char);
+            const { context, work, wide: wide2, scratch } = this;
+            const note2 = key.startsWith(METAPHOR_NOTE_PREFIX);
+            const char = note2 ? key.slice(METAPHOR_NOTE_PREFIX.length) : key;
+            const dense = !note2 && DENSE_CHAR.test(char);
             const wideGain = dense ? WIDE_GAIN * DENSE_WIDE : WIDE_GAIN;
             context.clearRect(0, 0, CELL2, CELL2);
-            context.font = note ? NOTE_FONT : dense ? this.denseFont : this.font;
+            context.font = note2 ? NOTE_FONT : dense ? this.denseFont : this.font;
             context.textAlign = "center";
             context.textBaseline = "alphabetic";
             context.fillStyle = "#fff";
@@ -135227,14 +135321,14 @@ function __mpStylesBundle() {
             const pixels = context.getImageData(0, 0, CELL2, CELL2).data;
             for (let index = 0; index < work.length; index += 1) {
               work[index] = pixels[index * 4 + 3] / 255;
-              wide[index] = work[index];
+              wide2[index] = work[index];
             }
             blur(work, scratch, TIGHT_RADIUS);
-            blur(wide, scratch, WIDE_RADIUS);
+            blur(wide2, scratch, WIDE_RADIUS);
             const cell = new Uint8Array(CELL2 * CELL2 * 2);
             for (let index = 0; index < work.length; index += 1) {
               cell[index * 2] = Math.round(Math.min(1, work[index]) * 255);
-              cell[index * 2 + 1] = Math.round(Math.min(1, wide[index] * wideGain) * 255);
+              cell[index * 2 + 1] = Math.round(Math.min(1, wide2[index] * wideGain) * 255);
             }
             if (this.cells.size >= CACHE_LIMIT) this.cells.clear();
             this.cells.set(key, cell);
@@ -135402,7 +135496,7 @@ function __mpStylesBundle() {
           const glyphs = [];
           const words = [];
           const tints = tokens.map((token, index) => token.space ? null : input.tints?.[index] ?? null);
-          const accents = tokens.map((token, index) => !token.space && (tints[index] !== null || Boolean(input.isAccent?.(token.text.trim()))));
+          const accents2 = tokens.map((token, index) => !token.space && (tints[index] !== null || Boolean(input.isAccent?.(token.text.trim()))));
           const pushWord = (slots, accent, tint = null) => {
             if (slots.length === 0) return;
             const word = words.length;
@@ -135430,7 +135524,7 @@ function __mpStylesBundle() {
               if (list) list.push(slot);
               else byToken.set(index, [slot]);
             });
-            byToken.forEach((slots, index) => pushWord(slots, accents[index], tints[index]));
+            byToken.forEach((slots, index) => pushWord(slots, accents2[index], tints[index]));
           } else {
             const place = { block: placeBlock, stair: placeStair, hero: placeHero, scatter: placeScatter, justify: placeJustify }[input.composition];
             for (const placed of place(input, widths, total)) {
@@ -135445,7 +135539,7 @@ function __mpStylesBundle() {
                 pen += advance2;
                 return { ...item, x: centerX + dx3 * cos, y: placed.y + dx3 * sin, size: placed.size, rot: placed.rot, half: advance2 / 2 };
               });
-              pushWord(slots, accents[placed.index], tints[placed.index]);
+              pushWord(slots, accents2[placed.index], tints[placed.index]);
             }
           }
           if (words.length === 0) {
@@ -135481,8 +135575,8 @@ function __mpStylesBundle() {
         init_colorMix();
         FALLBACK2 = { paper: [0.06, 0.06, 0.07], ink: [0.95, 0.94, 0.9], accent: [0.9, 0.3, 0.2], tone: [0.5, 0.5, 0.52] };
         read = (color, fallback) => {
-          const channels = parseColorChannels(color);
-          return channels ? [channels.r / 255, channels.g / 255, channels.b / 255] : fallback;
+          const channels2 = parseColorChannels(color);
+          return channels2 ? [channels2.r / 255, channels2.g / 255, channels2.b / 255] : fallback;
         };
         luma = (color) => 0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2];
         mix6 = (from, to3, amount) => [
@@ -135491,25 +135585,25 @@ function __mpStylesBundle() {
           from[2] + (to3[2] - from[2]) * amount
         ];
         distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-        awayFromPaper = (color, paper, ink, min) => {
+        awayFromPaper = (color, paper, ink2, min) => {
           let out = color;
-          for (let amount = 0.2; distance(out, paper) < min && amount <= 0.7; amount += 0.1) out = mix6(color, ink, amount);
+          for (let amount = 0.2; distance(out, paper) < min && amount <= 0.7; amount += 0.1) out = mix6(color, ink2, amount);
           return out;
         };
-        resolveMetaphorKeywordColor = (color, palette) => {
-          const channels = parseColorChannels(color);
-          if (!channels) return palette.accent;
-          return awayFromPaper([channels.r / 255, channels.g / 255, channels.b / 255], palette.paper, palette.ink, 0.25);
+        resolveMetaphorKeywordColor = (color, palette2) => {
+          const channels2 = parseColorChannels(color);
+          if (!channels2) return palette2.accent;
+          return awayFromPaper([channels2.r / 255, channels2.g / 255, channels2.b / 255], palette2.paper, palette2.ink, 0.25);
         };
         resolveMetaphorPalette = (theme, flip = false) => {
           let paper = read(theme.backgroundColor, FALLBACK2.paper);
-          let ink = read(theme.primaryColor, FALLBACK2.ink);
-          if (Math.abs(luma(ink) - luma(paper)) < 0.18) ink = luma(paper) > 0.5 ? [0.08, 0.08, 0.09] : [0.95, 0.94, 0.9];
-          if (flip) [paper, ink] = [ink, paper];
-          const tone = awayFromPaper(read(theme.secondaryColor, FALLBACK2.tone), paper, ink, 0.22);
-          let accent = awayFromPaper(read(theme.accentColor, FALLBACK2.accent), paper, ink, 0.25);
-          if (distance(accent, ink) < 0.25) accent = mix6(paper, ink, 0.42);
-          return { paper, ink, accent, tone };
+          let ink2 = read(theme.primaryColor, FALLBACK2.ink);
+          if (Math.abs(luma(ink2) - luma(paper)) < 0.18) ink2 = luma(paper) > 0.5 ? [0.08, 0.08, 0.09] : [0.95, 0.94, 0.9];
+          if (flip) [paper, ink2] = [ink2, paper];
+          const tone = awayFromPaper(read(theme.secondaryColor, FALLBACK2.tone), paper, ink2, 0.22);
+          let accent = awayFromPaper(read(theme.accentColor, FALLBACK2.accent), paper, ink2, 0.25);
+          if (distance(accent, ink2) < 0.25) accent = mix6(paper, ink2, 0.42);
+          return { paper, ink: ink2, accent, tone };
         };
       }
     });
@@ -136183,17 +136277,17 @@ function __mpStylesBundle() {
             this.requestFrame();
           }
           applyPalette() {
-            const palette = resolveMetaphorPalette(this.theme, this.tuning.flip);
+            const palette2 = resolveMetaphorPalette(this.theme, this.tuning.flip);
             const { uniforms } = this.developMaterial;
-            uniforms.uPaper.value.fromArray(palette.paper);
-            uniforms.uInk.value.fromArray(palette.ink);
-            uniforms.uAccent.value.fromArray(palette.accent);
-            this.shapeMaterial.uniforms.uAccent.value.fromArray(palette.accent);
-            const key = [...palette.paper, ...palette.ink, ...palette.accent].join(",");
+            uniforms.uPaper.value.fromArray(palette2.paper);
+            uniforms.uInk.value.fromArray(palette2.ink);
+            uniforms.uAccent.value.fromArray(palette2.accent);
+            this.shapeMaterial.uniforms.uAccent.value.fromArray(palette2.accent);
+            const key = [...palette2.paper, ...palette2.ink, ...palette2.accent].join(",");
             if (this.palette && key !== this.paletteKey) this.dropSets((set) => set.tinted);
             this.paletteKey = key;
-            this.palette = palette;
-            uniforms.uTone.value.fromArray(palette.tone);
+            this.palette = palette2;
+            uniforms.uTone.value.fromArray(palette2.tone);
           }
           resize() {
             const { clientWidth: width, clientHeight: height } = this.options.host;
@@ -136278,13 +136372,13 @@ function __mpStylesBundle() {
             const notes = layoutMetaphorNotes([...backdrop.notes, ...figures.notes], this.glyphs.measureNote);
             const entries = [
               ...layout.glyphs.map((glyph) => ({ ...glyph, key: glyph.char })),
-              ...notes.map((note) => ({
-                key: METAPHOR_NOTE_PREFIX + note.char,
-                x: note.x,
-                y: note.y,
-                size: note.size,
-                rot: note.rot,
-                t0: cue.start + note.born,
+              ...notes.map((note2) => ({
+                key: METAPHOR_NOTE_PREFIX + note2.char,
+                x: note2.x,
+                y: note2.y,
+                size: note2.size,
+                rot: note2.rot,
+                t0: cue.start + note2.born,
                 t1: NOTE_END,
                 accent: false,
                 tint: null,
@@ -136305,12 +136399,12 @@ function __mpStylesBundle() {
             const times2 = new Float32Array(count * 8);
             const metas = new Float32Array(count * 12);
             const tints = new Float32Array(count * 12);
-            const palette = this.palette ?? resolveMetaphorPalette(this.theme, this.tuning.flip);
+            const palette2 = this.palette ?? resolveMetaphorPalette(this.theme, this.tuning.flip);
             const tintCache = /* @__PURE__ */ new Map();
             const tintOf = (color) => {
-              if (!color) return palette.accent;
+              if (!color) return palette2.accent;
               let rgb = tintCache.get(color);
-              if (!rgb) tintCache.set(color, rgb = resolveMetaphorKeywordColor(color, palette));
+              if (!rgb) tintCache.set(color, rgb = resolveMetaphorKeywordColor(color, palette2));
               return rgb;
             };
             const indices = [];
@@ -136322,13 +136416,13 @@ function __mpStylesBundle() {
               const [u03, v03, u12, v12] = atlas.rects.get(glyph.key) ?? [0, 0, 0, 0];
               const tint = tintOf(glyph.tint);
               CORNERS.forEach(([cx3, cy3], corner) => {
-                const vertex3 = index * 4 + corner;
-                positions.set([glyph.x, glyph.y, 0], vertex3 * 3);
-                offsets.set([(cx3 * cos - cy3 * sin) * half, (cx3 * sin + cy3 * cos) * half], vertex3 * 2);
-                uvs.set([cx3 < 0 ? u03 : u12, cy3 > 0 ? v03 : v12], vertex3 * 2);
-                times2.set([glyph.t0, glyph.t1], vertex3 * 2);
-                metas.set([glyph.seed, glyph.accent ? 1 : 0, glyph.size], vertex3 * 3);
-                tints.set(tint, vertex3 * 3);
+                const vertex4 = index * 4 + corner;
+                positions.set([glyph.x, glyph.y, 0], vertex4 * 3);
+                offsets.set([(cx3 * cos - cy3 * sin) * half, (cx3 * sin + cy3 * cos) * half], vertex4 * 2);
+                uvs.set([cx3 < 0 ? u03 : u12, cy3 > 0 ? v03 : v12], vertex4 * 2);
+                times2.set([glyph.t0, glyph.t1], vertex4 * 2);
+                metas.set([glyph.seed, glyph.accent ? 1 : 0, glyph.size], vertex4 * 3);
+                tints.set(tint, vertex4 * 3);
               });
               indices.push(index * 4, index * 4 + 1, index * 4 + 2, index * 4, index * 4 + 2, index * 4 + 3);
             });
@@ -136667,6 +136761,2863 @@ function __mpStylesBundle() {
       }
     });
   
+    // folia/src/components/visualizer/tune/shownScene.ts
+    function reportShownScene(owner, scene, preview) {
+      shown2.delete(owner);
+      shown2.set(owner, { scene, preview });
+    }
+    function withdrawShownScene(owner) {
+      shown2.delete(owner);
+    }
+    function getShownScene() {
+      let latest = null;
+      let latestPreview = null;
+      for (const { scene, preview } of shown2.values()) {
+        if (preview) latestPreview = scene;
+        else latest = scene;
+      }
+      return latest ?? latestPreview;
+    }
+    var shown2;
+    var init_shownScene2 = __esm({
+      "folia/src/components/visualizer/tune/shownScene.ts"() {
+        shown2 = /* @__PURE__ */ new Map();
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/tuning.ts
+    function normalizeCharacter(value) {
+      return characters.find((id4) => id4 === value) ?? defaults.character;
+    }
+    function normalizeScene(value) {
+      return sceneChoices.find((id4) => id4 === value) ?? defaults.scene;
+    }
+    function nextScene(current, shown3) {
+      if (current === "auto") return scenes[((shown3 ?? -1) + 1) % scenes.length];
+      const at3 = scenes.indexOf(current);
+      return at3 === scenes.length - 1 ? "auto" : scenes[at3 + 1];
+    }
+    var characters, scenes, sceneChoices, defaults, normalize, tuning_default6;
+    var init_tuning3 = __esm({
+      "folia/src/components/visualizer/tune/tuning.ts"() {
+        init_tuningDefinition();
+        characters = ["original", "chatgpt", "claude", "deepseek", "gemini", "folia", "kimi", "glm"];
+        scenes = ["flight", "hills", "room", "snow"];
+        sceneChoices = ["auto", ...scenes];
+        defaults = { character: "original", scene: "auto", keywordColors: true };
+        normalize = (value) => ({
+          character: normalizeCharacter(value?.character),
+          scene: normalizeScene(value?.scene),
+          keywordColors: typeof value?.keywordColors === "boolean" ? value.keywordColors : defaults.keywordColors
+        });
+        tuning_default6 = defineVisualizerTuning({
+          mode: "tune",
+          defaults,
+          modKeys: { character: modChoice(characters), scene: modChoice(sceneChoices), keywordColors: MOD_SWITCH },
+          settingsKey: "tuneTuning",
+          settingsSetterKey: "handleSetTuneTuning",
+          settingsResetterKey: "handleResetTuneTuning",
+          storage: {
+            key: "tune_tuning",
+            read: (value) => normalize(value),
+            merge: (held2, patch) => normalize({ ...held2, ...patch }),
+            resetNotice: "notifications.tuneReset"
+          }
+        });
+      }
+    });
+  
+    // src/folia-adapters/stores/useVideoLayerSettingsStore.ts
+    var video, useVideoLayerSettingsStore;
+    var init_useVideoLayerSettingsStore = __esm({
+      "src/folia-adapters/stores/useVideoLayerSettingsStore.ts"() {
+        video = { videoLayerEnabled: false, videoLayerOpacity: 0, localFileUrl: null, videoLayerUrl: null };
+        useVideoLayerSettingsStore = (select) => select(video);
+      }
+    });
+  
+    // src/folia-adapters/utils/appSurface.ts
+    var isMainAppSurface;
+    var init_appSurface = __esm({
+      "src/folia-adapters/utils/appSurface.ts"() {
+        isMainAppSurface = false;
+      }
+    });
+  
+    // src/folia-adapters/components/app/playback/surface/surfaceShowing.ts
+    var useSurfaceShowing;
+    var init_surfaceShowing = __esm({
+      "src/folia-adapters/components/app/playback/surface/surfaceShowing.ts"() {
+        useSurfaceShowing = () => false;
+      }
+    });
+  
+    // folia/src/components/visualizer/harmonyRuntime.ts
+    var getLineBackgroundVocals, getLyricsBackgroundVocals;
+    var init_harmonyRuntime = __esm({
+      "folia/src/components/visualizer/harmonyRuntime.ts"() {
+        init_alternateText();
+        getLineBackgroundVocals = (line2) => {
+          if (!line2) {
+            return [];
+          }
+          if (line2.backgroundVocals?.length) {
+            return line2.backgroundVocals;
+          }
+          return line2.backgroundVocal ? [line2.backgroundVocal] : [];
+        };
+        getLyricsBackgroundVocals = (lines) => lines.flatMap((line2) => getLineBackgroundVocals(line2)).sort((left, right) => left.startTime - right.startTime || left.endTime - right.endTime);
+      }
+    });
+  
+    // folia/src/components/visualizer/VisualizerHarmonyOverlay.tsx
+    var HARMONY_TOP_PX, HarmonyTopContext;
+    var init_VisualizerHarmonyOverlay = __esm({
+      "folia/src/components/visualizer/VisualizerHarmonyOverlay.tsx"() {
+        init_react_shim();
+        init_framer_motion();
+        init_fontStacks();
+        init_graphemeTiming();
+        init_monetLyricsModel();
+        init_colorMix();
+        init_wordColoring();
+        init_harmonyRuntime();
+        init_jsx_runtime_shim();
+        HARMONY_TOP_PX = 76;
+        HarmonyTopContext = createContext(HARMONY_TOP_PX);
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/grid.ts
+    function noise(x, y) {
+      let n = Math.imul(x, 374761393) + Math.imul(y, 668265263);
+      n = Math.imul(n ^ n >>> 13, 1274126177);
+      return ((n ^ n >>> 16) >>> 0) / 4294967296;
+    }
+    function terrain(x, seed) {
+      const i = Math.floor(x);
+      const f = x - i;
+      const a = noise(i, seed);
+      return a + (noise(i + 1, seed) - a) * f * f * (3 - 2 * f);
+    }
+    var Grid;
+    var init_grid = __esm({
+      "folia/src/components/visualizer/tune/grid.ts"() {
+        Grid = class {
+          constructor(cols, rows) {
+            this.cols = cols;
+            this.rows = rows;
+            this.data = new Uint8Array(cols * rows * 4);
+            this.floor = Math.floor(rows * 0.74);
+            this.horizon = Math.floor(rows * 0.56);
+          }
+          cols;
+          rows;
+          data;
+          floor;
+          horizon;
+          put(x, y, char, light, accent = 0) {
+            if (x < 0 || x >= this.cols || y < 0 || y >= this.rows) return;
+            const i = (y * this.cols + x) * 4;
+            this.data[i] = char.charCodeAt(0);
+            this.data[i + 1] = Math.min(255, Math.max(0, light * 255));
+            this.data[i + 2] = accent * 255;
+            this.data[i + 3] = 255;
+          }
+          art(x, bottom, lines, light = 0.65) {
+            lines.forEach((line2, row) => {
+              for (let i = 0; i < line2.length; i++) this.put(x + i, bottom + row + 1 - lines.length, line2[i], light);
+            });
+          }
+          wipe(previous, progress) {
+            for (let y = 0; y < this.rows; y++) {
+              for (let x = 0; x < this.cols; x++) {
+                if (noise(Math.floor(x / 3), y) * 0.35 + y / this.rows * 0.65 < progress) continue;
+                const i = (y * this.cols + x) * 4;
+                this.data[i] = previous.data[i];
+                this.data[i + 1] = previous.data[i + 1];
+                this.data[i + 2] = previous.data[i + 2];
+                this.data[i + 3] = previous.data[i + 3];
+              }
+            }
+          }
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/decorations.ts
+    function stamp(g, x, y, art, light) {
+      for (let row = 0; row < art.length; row += 2) {
+        for (let col = 0; col < art[row].length; col++) {
+          const block = Number(art[row][col] === "#") + 2 * Number(art[row + 1]?.[col] === "#");
+          if (block) g.put(x + col, y + row / 2, String.fromCharCode(252 + block), light, 1 - row / art.length * 0.5);
+        }
+      }
+    }
+    function decorate2(g, s40, character) {
+      if (character === "original") return;
+      const [large, small2] = motifs[character];
+      const { t, cam } = s40;
+      const drift = s40.scene === 0 ? t * 1.7 : cam * 0.15;
+      const high = Math.ceil(g.rows * 0.37);
+      for (let i = 0; i < 2; i++) {
+        const x = Math.round(g.cols * (i ? 0.85 : 0.15) - large[0].length / 2);
+        const y = high + Math.round(1 + Math.sin(t * 0.85 + i * 3));
+        if (s40.scene === 2) {
+          for (let row = high; row < y + 3; row++) g.put(x + 4, row, "|", 0.58, 1);
+        }
+        stamp(g, x, y + (s40.scene === 2 ? 3 : 0), i ? small2 : large, 0.76);
+      }
+      const count = Math.ceil(g.cols / 26);
+      for (let i = 0; i < count; i++) {
+        const x = Math.floor(((i + 0.5) / count * g.cols - drift % g.cols + g.cols) % g.cols);
+        const rise = (noise(i, 45) + t * 0.06) % 1;
+        const y = Math.floor(g.rows * (0.79 - 0.26 * rise));
+        if (Math.abs(x - s40.x) < g.cols * 0.12 + 6) continue;
+        const pulse = 0.5 + 0.16 * Math.sin(t * 2 + i);
+        if (character === "claude" && s40.scene !== 0) {
+          const bottom = g.floor + 1;
+          for (let j = 0; j < 3; j++) g.put(x + 4, bottom - j, "|", 0.45, 1);
+          stamp(g, x, bottom - 7, flower, pulse);
+        } else if (character === "folia") {
+          const bounce = Math.round(2 * Math.sin(t * 3 + i));
+          stamp(g, x, Math.floor(g.rows * (0.56 + noise(i, 2) * 0.1)) + bounce, i % 3 ? note : music, pulse);
+        } else if (character === "glm") {
+          stamp(g, x, y, sleep, Math.sin(rise * Math.PI) * 0.65);
+        } else if (character === "deepseek") {
+          stamp(g, x, y, bubble, Math.sin(rise * Math.PI) * 0.65);
+        } else {
+          stamp(g, x, Math.round(g.rows * (0.55 + noise(i, 2) * 0.11) + Math.sin(t + i)), small2, pulse);
+        }
+      }
+    }
+    var music, note, crescent2, prism2, bell, sleep, crystal2, knot, flower, book, whale, bubble, star, pair, accents, motifs;
+    var init_decorations = __esm({
+      "folia/src/components/visualizer/tune/decorations.ts"() {
+        init_grid();
+        music = ["..#######", "..#######", "..#.....#", "..#.....#", "..#.....#", "..#...###", "###...###", "###......"];
+        note = ["..##.", "..#.#", "..#..", "..#..", "###..", "###.."];
+        crescent2 = ["...####..", "..###....", ".###.....", "###......", "###......", "###.....#", ".###...##", "..######.", "...####.."];
+        prism2 = ["...#...", "..#.#..", ".#...#.", "#######"];
+        bell = ["....#....", "...###...", "..#...#..", ".#.....#.", ".#.....#.", ".#.....#.", "#.......#", "#########", "...###..."];
+        sleep = ["#####", "...#.", "..#..", ".#...", "#####"];
+        crystal2 = ["..#..", ".#.#.", "#...#", "#.#.#", ".#.#.", "..#.."];
+        knot = [
+          "....###....",
+          "...#...#...",
+          "..####..##.",
+          ".#....##..#",
+          "#..##..#..#",
+          "#.#..#..##.",
+          ".##..#..#.#",
+          "#..#..##..#",
+          "#..##....#.",
+          ".##..####..",
+          "...#...#...",
+          "....###...."
+        ];
+        flower = ["....#....", ".#..#..#.", "..#...#..", "....#....", "##.###.##", "....#....", "..#...#..", ".#..#..#.", "....#...."];
+        book = [".###...###.", "#...#.#...#", "#....#....#", "#.##.#.##.#", "#....#....#", "#.##.#.##.#", "#....#....#", ".####.####.", ".....#....."];
+        whale = ["...#.#........", "..#.#.#.......", "....#.........", "...#####...#.#", ".########..###", "###.######..#.", "###########.#.", ".##.....####..", "..#####......."];
+        bubble = [".##.", "#..#", "#..#", ".##."];
+        star = ["....#....", "....#....", "...###...", "..#####..", "#########", "..#####..", "...###...", "....#....", "....#...."];
+        pair = ["..#......", ".###.....", "#####....", ".###..#..", "..#..###.", "......#.."];
+        accents = {
+          original: [1, 1, 1],
+          kimi: [0.77, 0.76, 1],
+          glm: [0.57, 0.75, 0.94],
+          folia: [0.44, 0.7, 1],
+          chatgpt: [0.82, 0.74, 1],
+          claude: [1, 0.59, 0.29],
+          deepseek: [0.36, 0.79, 1],
+          gemini: [0.94, 0.53, 1]
+        };
+        motifs = {
+          folia: [music, note],
+          chatgpt: [knot, crystal2],
+          claude: [book, flower],
+          deepseek: [whale, bubble],
+          gemini: [star, pair],
+          kimi: [crescent2, prism2],
+          glm: [bell, sleep]
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/portraits.ts
+    function armsFor(arms, side, chin, top) {
+      const one = (x, y, art, hand) => ({ list: [{ x, y, art }], left: true, right: false, hand });
+      switch (arms) {
+        case "wave":
+          return one(30, chin - 8, side ? raised.wave1 : raised.wave0, [33 + side * 2, chin - 8]);
+        case "point":
+          return one(30, chin - 8, raised.point, [37, chin - 8]);
+        case "up":
+          return { list: [{ x: 30, y: chin - 8, art: raised.wave0 }, { x: 13, y: chin - 8, art: raised.wave0, mirror: true }], left: false, right: false, hand: [33, chin - 8] };
+        case "mouth":
+          return one(25, chin - 2, toMouth, [25, chin - 2]);
+        case "eyes":
+          return { list: [{ x: 26, y: chin - 5 + side, art: toEye }, { x: 18, y: chin - 4 - side, art: toEye, mirror: true }], left: false, right: false, hand: [26, chin - 5] };
+        case "head":
+          return one(29 + side, top - 1, toHead, [29 + side, top - 1]);
+        case "hold":
+          return { list: [{ x: 20, y: chin + 2, art: held }], left: false, right: false, hand: [26, chin + 2] };
+        case "chest":
+          return { list: [{ x: 21, y: chin + 1, art: together }], left: false, right: false, hand: [24, chin + 1] };
+        case "out":
+          return one(28, chin + 1, outward, [31, chin + 1]);
+        case "low":
+          return one(28, chin + 1, downward, [30, chin + 3]);
+        default:
+          return { list: [], left: true, right: true, hand: [28, chin + 1] };
+      }
+    }
+    function paintPersona(ctx2, id4, s40, y, closed, gait) {
+      const sitting = s40.pose.low === 2 && (s40.act === "listen" || s40.act === "look");
+      if (!sitting) return paintFigure(ctx2, id4, s40, y, closed, gait, false);
+      ctx2.save();
+      ctx2.beginPath();
+      ctx2.rect(0, -64, 48, 64 + 22);
+      ctx2.clip();
+      try {
+        return paintFigure(ctx2, id4, s40, y + 1, closed, gait, true);
+      } finally {
+        ctx2.restore();
+      }
+    }
+    function paintFigure(ctx2, id4, s40, y, closed, gait, sitting) {
+      const palette2 = palettes[id4];
+      const stamp3 = (x, top2, rows, mirror2 = false) => {
+        for (let i = 0; i < rows.length; i++) {
+          const row = rows[i];
+          for (let j = 0; j < row.length; j++) {
+            const color = palette2[row[j]];
+            if (!color) continue;
+            ctx2.fillStyle = color;
+            ctx2.fillRect(x + (mirror2 ? row.length - j - 1 : j), top2 + i, 1, 1);
+          }
+        }
+      };
+      const { act: act2, t, time, pose } = s40;
+      const fly = act2 === "fly";
+      const listening = id4 === "folia" && (fly || act2 === "listen" || act2 === "look") && pose.arms === "down" && !s40.trick;
+      const chin = y + (fly ? 5 : 3);
+      const top = chin - head.length;
+      const sway = Math.round(Math.sin(t * 2));
+      const sleeve = id4 === "deepseek" || id4 === "gemini" ? "kk" : "ww";
+      const arms = armsFor(fly ? "down" : pose.arms, pose.side, chin, top);
+      const body = () => ({ top, eyes: top + 7, mouth: top + 10, ground: 22, hand: arms.hand, held: [24, chin + 2] });
+      if (!fly) {
+        for (const right2 of [false, true]) {
+          if (id4 === "kimi") {
+            stamp3((right2 ? 29 : 14) + sway, chin - 2, silverLocks, right2);
+          } else if (id4 === "glm") {
+            stamp3(right2 ? 29 : 15, chin - 2, darkLocks, right2);
+          } else if (id4 === "folia") {
+            stamp3(right2 ? 28 : 15, chin - 2, foliaLocks, right2);
+          } else {
+            stamp3((right2 ? 29 : 14) + sway, chin - 2, locks, right2);
+          }
+          if (id4 === "chatgpt") stamp3(right2 ? 28 : 13, chin + 1, wings, right2);
+          if (sitting) {
+            ctx2.fillStyle = white;
+            if (pose.kick === (right2 ? 1 : -1)) ctx2.fillRect(right2 ? 29 : 16, 20, 3, 1);
+            else ctx2.fillRect(right2 ? 28 : 17, 21, 3, 1);
+          } else if (act2 !== "type" && act2 !== "warm") {
+            const lift = Number(gait === (right2 ? 3 : 1));
+            const spread = gait % 2 === 0 && act2 === "walk" ? right2 ? 1 : -1 : 0;
+            ctx2.fillStyle = white;
+            ctx2.fillRect((right2 ? 25 : 21) + spread, chin + 5, 2, 22 - chin - 5 - lift);
+          }
+        }
+        if (id4 === "glm") stamp3(29, chin - 1 + sway, tail);
+        if (id4 === "deepseek") stamp3(28, chin + 1 + sway, ["..hh..hh", "...hhhh.", "....hh..", "...hh...", "hhhh...."]);
+        if (id4 === "gemini") stamp3(28, chin + 2 + sway, ["......h", ".....hh", "h..hhhh", "hhhhhh.", ".hhhh.."]);
+        stamp3(19, chin, outfits[id4]);
+        const typing = Math.floor(t * 9) % 2;
+        const left = act2 === "type" ? typing : Number(gait === 3);
+        const right = act2 === "type" ? 1 - typing : Number(gait === 1);
+        if (!listening) {
+          if (arms.left) stamp3(19, chin + 1 - left, [sleeve, "ss"]);
+          if (arms.right) stamp3(28, chin + 1 - right, [sleeve, "ss"]);
+        }
+      }
+      stamp3(16, top, head);
+      if (id4 === "chatgpt") {
+        for (const right of [false, true]) {
+          stamp3(right ? 27 : 17, top - 3, [".hh.", "hh..", "hh..", "hhh.", ".hhh"], right);
+          stamp3(right ? 30 : 14, top + 7, ["sss", ".ss"], right);
+        }
+        stamp3(22, top - 2, [".hh", "hh."]);
+        stamp3(27, top + 2, [".aaa.", "aawwa", "awawa", "awwaa", ".aaa.", "..a..", "..a.."]);
+      } else if (id4 === "claude") {
+        stamp3(29, top + 3, ["kkk.", "kkk.", "kkww", ".k.w", "...w"]);
+        stamp3(27, top, ["a.a.a", ".aaa.", "aahaa", ".aaa.", "a.a.a"]);
+      } else if (id4 === "deepseek") {
+        stamp3(18, top - 3, ["..hhh.", ".h...h", ".h....", "..h..."]);
+        stamp3(17, top - 1, ["....ww.ww.....", "..wwwwwwwwww..", ".wwwhhhhhhhww.", "wwhhhhhhhhhhww", "whhhhhhhhhhhhw"]);
+        stamp3(29, top + 2, ["a..a", "aaaa", "a..a"]);
+        for (const right of [false, true]) stamp3(right ? 31 : 13, top + 7, ["..h", ".hh", "www"], right);
+      } else if (id4 === "kimi") {
+        stamp3(17, top - 2, ["....ww.ww.....", "..wwwwwwwww...", ".wwaaaaaaaaww.", "wwahhhhhhhhaww", "wahhhhhhhhhhha"]);
+        stamp3(28, top + 3, ["kk..kk", "kkwwkk", ".kkkk.", ".k..k.", "k...kk"]);
+        stamp3(26, top - 1, ["...w......", "..wkw..rrr", ".wkkkw.yyy", "wkkkkkwbbb", "wwwwwww..."]);
+        stamp3(31, top + 5, ["a", "a", "a", "ww", "ww"]);
+      } else if (id4 === "glm") {
+        for (const right of [false, true]) {
+          stamp3(right ? 29 : 12, top, ["....hhh", "..hhhhh", "hhhhhhh", ".hwwwhh", "...wwhh"], right);
+        }
+        stamp3(18, top - 2, ["...ww..ww...", ".wwwwwwwwww.", "wwkkkkkkkkww", "wkkkkkkkkkkw", "wkbkkbbkkbkw", ".kkbbkkbbkk.", "..www..www.."]);
+        stamp3(30, top + 3, ["aw.", "a.w", "a..", "a..", "bb.", "bw.", "b.."]);
+      } else if (id4 === "folia") {
+        stamp3(23, top - 3, ["hh.", ".hh", ".h."]);
+        for (const right of [false, true]) {
+          stamp3(right ? 27 : 17, top - 2, ["w...", "www.", "wwww", ".www"], right);
+          stamp3(right ? 29 : 14, top + 4, ["..hkh", ".hhkh", ".hkhh", ".hkkk", "hhkkk", "hhkkk", ".hkkh", ".hhhh"], right);
+          if (listening) stamp3(right ? 27 : 16, top + 9, [".s...", ".ss..", "..ss.", "...sw", "...ww"], right);
+        }
+        stamp3(17, top, ["....hhhhhh....", "..kkkkkkkkkk..", ".kkhhhhhhhhkk.", "kkhhhhhhhhhhkk", "khhhhhhhhhhhhk"]);
+        stamp3(28, top + 3, ["aaa", "a..", "aaa", "a..", "a.."]);
+        if (listening) {
+          stamp3(20, top + 8, ["kkk..kkk"]);
+          return body();
+        }
+      } else {
+        for (const right of [false, true]) stamp3(right ? 27 : 17, top - 2, ["ph..", "pph.", "ppph", "pphh", "phhh"], right);
+        stamp3(22, top - 3, [".hhh", "hh..", "h..."]);
+        stamp3(27, top + 2, ["..a..", "..a..", "aaaaa", "..a..", "..a.."]);
+        for (const right of [false, true]) stamp3(right ? 30 : 15, top + 5, [".hh", "hhh", "hhh", ".hh"], right);
+      }
+      for (const arm of arms.list) stamp3(arm.x, arm.y, arm.art.map((row) => row.replaceAll("c", sleeve[0])), arm.mirror);
+      const glance = pose.gaze ?? (act2 === "look" && !pose.up ? [0, -1, 0, 1][Math.floor(time / 1.2) % 4] : s40.dir);
+      const up4 = pose.up ? 1 : pose.eyes === "down" ? -1 : 0;
+      for (const right of [false, true]) {
+        ctx2.fillStyle = id4 === "gemini" ? right ? "#f6bb10" : "#ca3889" : ink;
+        ctx2.fillRect((right ? 26 : 21) + glance, top + (closed ? 9 : 7) - up4, closed ? 2 : 1, closed ? 1 : 3);
+      }
+      if (pose.mouth) {
+        ctx2.fillStyle = ink;
+        ctx2.fillRect(23, top + 10, 2, 2);
+      }
+      return body();
+    }
+    var skin, ink, white, palettes, head, outfits, wings, foliaLocks, silverLocks, darkLocks, tail, locks, raised, toMouth, toEye, toHead, held, together, outward, downward;
+    var init_portraits = __esm({
+      "folia/src/components/visualizer/tune/portraits.ts"() {
+        skin = "#ffe3d3";
+        ink = "#27232b";
+        white = "#fff9f5";
+        palettes = {
+          chatgpt: { h: white, a: "#c8a8e6", w: white, s: skin, k: ink },
+          claude: { h: "#f58440", a: "#ffda66", w: "#fff0d7", s: skin, k: ink },
+          deepseek: { h: "#5076bd", a: "#65c5ef", w: white, s: skin, k: "#384d84" },
+          folia: { h: "#d1dcf6", a: "#659fff", w: white, s: skin, k: "#383342" },
+          kimi: { h: "#d9d3f7", a: "#a0baf3", w: white, s: skin, k: "#292954", r: "#ff7064", y: "#ffe267", b: "#44dfbf" },
+          glm: { h: "#49455b", a: "#577ec5", w: white, s: skin, k: "#242331", b: "#aabbdb" },
+          gemini: { h: "#8980de", a: "#73e2f3", w: white, s: skin, k: "#47317a", p: "#ef9ad5" }
+        };
+        head = [
+          ".....hhhhhh.....",
+          "...hhhhhhhhhh...",
+          "..hhhhhhhhhhhh..",
+          ".hhhhhhhhhhhhhh.",
+          ".hhhhhhhhhhhhhh.",
+          ".hhhhshhhhshhhh.",
+          ".hhhssshhssshhh.",
+          ".hhsssssssssshh.",
+          ".hhsssssssssshh.",
+          ".hhsssssssssshh.",
+          ".hhhsssssssshhh.",
+          ".hhhhsssssshhhh."
+        ];
+        outfits = {
+          chatgpt: [".aaawwwaaa.", ".aawwwwwaa.", "...awwwa...", "..wwawaww..", "..wwwwwww..", ".wwwwwwwww."],
+          claude: [".wwkkkkkww.", ".wwwkkkwww.", "..wkkwkkw..", "..kkwhwkk..", ".kkwwwwwkk.", ".kwwwwwwwk."],
+          deepseek: [".kkwwkwwkk.", ".kkwkkkwkk.", "..kkwwwkk..", "..kwwwwwk..", ".kwwwwwwwk.", ".kkkkkkkkk."],
+          folia: [".wwaawaaww.", ".wwaaaaaww.", "...wawaw...", "..waawaaw..", "..wwwwwww..", ".wwwwwwwww."],
+          kimi: [".wwkkwkkww.", ".wwwkkkwww.", "...kwawk...", "..kkkwkkk..", ".kkkwwwkkk.", "kkkwwwwwkkk"],
+          glm: [".wwkkwkkww.", ".wwwkkkwww.", "..kkkakkk..", "..kkkwkkk..", ".kkkwwwkkk.", ".kkwwwwwkk."],
+          gemini: [".kkkwswkkk.", ".kkkwwwkkk.", "..kkkakkk..", "..kkahakk..", ".kkhhahhkk.", ".kwwwwwwwk."]
+        };
+        wings = [".....aa", "...aaaa", ".aaaaaa", "aaaaaa.", "aa..a..", "a......"];
+        foliaLocks = ["hhhhh", "hhhhh", "hhhhh", "hhhhh", ".hhhh", ".hhhh", "..hh."];
+        silverLocks = ["..hhh", ".hhhh", ".hahh", "hhahh", "haah.", ".aa..", "..a.."];
+        darkLocks = ["hhhh", "hhhk", "hhhk", "hahk", "hahk", "ahh.", ".h.."];
+        tail = [".....hh..", "...hhhhh.", "..hhhhhhh", "hhhhhhhww", ".hhhhwww.", "....www..", "....w...."];
+        locks = ["..hhh", ".hhhh", "hhhhh", "hhhhh", "h.hh.", "..h.."];
+        raised = {
+          wave0: ["...ss.", "...ss.", "...ss.", "..cc..", "..cc..", ".cc...", "cc....", "c....."],
+          wave1: [".....ss", ".....ss", "....ss.", "...cc..", "..cc...", ".cc....", "cc.....", "c......"],
+          point: [".......ss", "......ss.", ".....ss..", "....cc...", "...cc....", "..cc.....", ".cc......", "cc......."]
+        };
+        toMouth = ["ss..", "ss..", ".cc.", "..cc"];
+        toEye = ["ss..", "ss..", ".c..", ".cc.", "..c.", "..cc", "...c"];
+        toHead = ["ss.", "ss.", ...Array(11).fill(".c."), "cc."];
+        held = ["ss....ss", "ss....ss"];
+        together = [".ssss.", "ssssss"];
+        outward = ["cccss", "...ss"];
+        downward = ["cc...", ".cc..", "..ss.", "..ss."];
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/pet.ts
+    function keywordsIn(text) {
+      const normalized = text.normalize("NFC");
+      const found = /* @__PURE__ */ new Map();
+      for (const matcher of MATCHERS) {
+        const at3 = matcher.test(normalized);
+        const had = found.get(matcher.trick);
+        if (at3 >= 0 && (!had || at3 < had.at)) found.set(matcher.trick, { trick: matcher.trick, word: matcher.word, at: at3 });
+      }
+      return [...found.values()].sort((a, b) => a.at - b.at).map(({ trick, word }) => ({ trick, word }));
+    }
+    function weightOf(id4, character) {
+      const prefer = PREFERENCES[character]?.[id4];
+      const weight = TRICKS[id4].weight > 0 ? TRICKS[id4].weight : prefer ? 0.5 : 0;
+      return weight * (prefer ?? 1);
+    }
+    function allows(need2, input) {
+      if (input.act === "walk") return false;
+      if (need2 === "head") return true;
+      if (!FREE_ACTS.has(input.act)) return false;
+      return need2 === "free" || input.standing;
+    }
+    function random(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a = a + 1831565813 >>> 0;
+        let t = a;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    function createPet(seed = 1) {
+      let rand8 = random(seed);
+      let clock = 0;
+      let doing = null;
+      let wait = FIRST_GAP;
+      const endedAt = /* @__PURE__ */ new Map();
+      const keywordAt = /* @__PURE__ */ new Map();
+      let lastKeyword = -Infinity;
+      let recent = [];
+      let lineSeen = -1;
+      let pending = null;
+      let forced = null;
+      function reset(nextSeed = seed) {
+        rand8 = random(nextSeed);
+        clock = 0;
+        doing = null;
+        wait = FIRST_GAP;
+        endedAt.clear();
+        keywordAt.clear();
+        lastKeyword = -Infinity;
+        recent = [];
+        lineSeen = -1;
+        pending = null;
+        forced = null;
+      }
+      const between2 = ([low, high], calm) => (low + (high - low) * rand8()) * (calm ? 1.5 : 1);
+      function fits(id4, input, keyword) {
+        const def = TRICKS[id4];
+        if (input.calm && !def.calm) return false;
+        if (!allows(def.need, input)) return false;
+        if (!keyword && clock - (endedAt.get(id4) ?? -Infinity) < cooldownOf(id4, input.character)) return false;
+        return input.left > def.seconds[0] * (input.calm ? 1.5 : 1) + EDGE2;
+      }
+      function start(id4, input, keyword) {
+        const length = Math.min(between2(TRICKS[id4].seconds, input.calm), input.left - EDGE2);
+        recent = [...recent.filter((other) => other !== id4), id4].slice(-RECENT3);
+        return { id: id4, age: 0, clock: 0, length, keyword, variant: rand8() };
+      }
+      function finish(calm) {
+        if (!doing) return;
+        endedAt.set(doing.id, clock);
+        doing = null;
+        wait = between2(calm ? CALM_GAP : GAP, false);
+      }
+      function pickIdle(input) {
+        const usable = TRICK_IDS.filter((id4) => fits(id4, input, false) && weightOf(id4, input.character) > 0);
+        const fresh = usable.filter((id4) => !recent.includes(id4));
+        const candidates = (fresh.length > 0 ? fresh : usable.filter((id4) => id4 !== recent[recent.length - 1])).map((id4) => [id4, weightOf(id4, input.character)]);
+        const total = candidates.reduce((sum, [, weight]) => sum + weight, 0);
+        if (total <= 0) return null;
+        let roll = rand8() * total;
+        for (const [id4, weight] of candidates) {
+          roll -= weight;
+          if (roll <= 0) return id4;
+        }
+        return candidates[candidates.length - 1][0];
+      }
+      function step(input) {
+        if (input.still) {
+          if (doing) endedAt.set(doing.id, clock);
+          doing = null;
+          return null;
+        }
+        const dt2 = Math.max(0, Math.min(0.25, input.dt));
+        clock += dt2;
+        if (input.line && input.line.index !== lineSeen) {
+          lineSeen = input.line.index;
+          const tricks = clock - lastKeyword < KEYWORD_GAP ? [] : keywordsIn(input.line.text).map((hit) => hit.trick).filter((trick) => clock - (keywordAt.get(trick) ?? -Infinity) >= KEYWORD_AGAIN);
+          pending = tricks.length > 0 ? { tricks, line: input.line.index } : null;
+        }
+        if (pending && input.line?.index !== pending.line) pending = null;
+        if (doing) {
+          doing.age += dt2;
+          doing.clock += dt2 * (input.calm ? 0.5 : 1);
+          const ending = input.busy || !allows(TRICKS[doing.id].need, input) || input.calm && !TRICKS[doing.id].calm;
+          if (ending) putAway();
+          if (doing.age >= doing.length) finish(input.calm);
+        }
+        if (input.busy) return doing && { ...doing };
+        if (forced && !doing && allows(TRICKS[forced].need, input)) {
+          doing = start(forced, { ...input, left: Math.max(input.left, 10) }, false);
+          forced = null;
+        }
+        const ready = pending && (!doing || !doing.keyword) ? pending.tricks.find((trick) => fits(trick, input, true)) : void 0;
+        if (ready) {
+          putAway();
+          if (!doing) {
+            doing = start(ready, input, true);
+            keywordAt.set(ready, clock);
+            lastKeyword = clock;
+            pending = null;
+          }
+        }
+        if (!doing) {
+          wait -= dt2;
+          if (wait <= 0) {
+            const id4 = pickIdle(input);
+            if (id4) doing = start(id4, input, false);
+            else wait = 1;
+          }
+        }
+        return doing && { ...doing };
+      }
+      function putAway() {
+        if (doing && doing.length - doing.age > EDGE2) doing.length = doing.age + EDGE2;
+      }
+      function seek() {
+        putAway();
+        lineSeen = -1;
+        pending = null;
+      }
+      function force(id4) {
+        if (!(id4 in TRICKS)) return;
+        putAway();
+        forced = id4;
+      }
+      return { step, reset, seek, force };
+    }
+    var TRICKS, TRICK_IDS, PREFERENCES, KEYWORDS, CJK4, escape, MATCHERS, cooldownOf, EDGE2, FIRST_GAP, GAP, CALM_GAP, KEYWORD_GAP, KEYWORD_AGAIN, RECENT3, FREE_ACTS;
+    var init_pet = __esm({
+      "folia/src/components/visualizer/tune/pet.ts"() {
+        TRICKS = {
+          stretch: { need: "feet", seconds: [2.4, 3.4], cooldown: 40, weight: 1, calm: true },
+          yawn: { need: "head", seconds: [2, 2.8], cooldown: 45, weight: 1, calm: true },
+          swingLegs: { need: "free", seconds: [5, 8], cooldown: 50, weight: 1, calm: true },
+          lookAround: { need: "head", seconds: [3, 5], cooldown: 25, weight: 1.2, calm: true },
+          scratch: { need: "free", seconds: [2, 3], cooldown: 30, weight: 1 },
+          rubEyes: { need: "free", seconds: [1.8, 2.6], cooldown: 40, weight: 0.8 },
+          doze: { need: "head", seconds: [5, 8], cooldown: 60, weight: 0.8, calm: true },
+          read: { need: "free", seconds: [6, 9], cooldown: 50, weight: 1, calm: true },
+          drink: { need: "free", seconds: [4, 6], cooldown: 40, weight: 1, calm: true },
+          hum: { need: "head", seconds: [4, 6], cooldown: 30, weight: 1 },
+          bubbles: { need: "head", seconds: [4, 6], cooldown: 35, weight: 0.8 },
+          yoyo: { need: "feet", seconds: [4, 6], cooldown: 40, weight: 0.8 },
+          juggle: { need: "feet", seconds: [4, 6], cooldown: 40, weight: 0.8 },
+          paperPlane: { need: "feet", seconds: [4.5, 5.2], cooldown: 50, weight: 0.8 },
+          butterfly: { need: "feet", seconds: [5, 7], cooldown: 50, weight: 0.8 },
+          kickStone: { need: "feet", seconds: [3, 3.6], cooldown: 35, weight: 0.8 },
+          tinker: { need: "feet", seconds: [3, 4.5], cooldown: 40, weight: 0.9 },
+          spin: { need: "feet", seconds: [1.6, 2.4], cooldown: 30, weight: 0.7 },
+          umbrella: { need: "free", seconds: [5, 7], cooldown: 60, weight: 0, calm: true },
+          stargaze: { need: "head", seconds: [4, 6], cooldown: 60, weight: 0, calm: true },
+          smellFlower: { need: "free", seconds: [3, 4], cooldown: 60, weight: 0, calm: true },
+          petCat: { need: "free", seconds: [5, 7], cooldown: 60, weight: 0 },
+          catchSnow: { need: "free", seconds: [4, 6], cooldown: 60, weight: 0 },
+          moonGaze: { need: "head", seconds: [4, 6], cooldown: 60, weight: 0, calm: true },
+          kite: { need: "feet", seconds: [6, 8], cooldown: 60, weight: 0 },
+          heartHands: { need: "free", seconds: [2.5, 3.5], cooldown: 60, weight: 0 },
+          sunglasses: { need: "head", seconds: [4, 6], cooldown: 60, weight: 0, calm: true },
+          birdOnHead: { need: "head", seconds: [5, 7], cooldown: 60, weight: 0 },
+          fireflies: { need: "head", seconds: [5, 7], cooldown: 60, weight: 0 },
+          fish: { need: "free", seconds: [3.5, 4.5], cooldown: 60, weight: 0 },
+          waveBye: { need: "free", seconds: [2.5, 3.5], cooldown: 60, weight: 0 }
+        };
+        TRICK_IDS = Object.keys(TRICKS);
+        PREFERENCES = {
+          claude: { read: 3, scratch: 3 },
+          chatgpt: { paperPlane: 3 },
+          deepseek: { bubbles: 3 },
+          gemini: { spin: 3, stargaze: 2 },
+          folia: { hum: 3 },
+          original: { kickStone: 3, yoyo: 3 }
+        };
+        KEYWORDS = [
+          { trick: "umbrella", words: ["\u96E8", "rain", "raining", "rainy", "m\u01B0a", "hujan"] },
+          {
+            trick: "stargaze",
+            words: ["\u661F", "star", "stars", "starry", "ng\xF4i sao", "nh\u1EEFng v\xEC sao", "b\u1EA7u tr\u1EDDi sao", "bintang"],
+            except: ["\u661F\u671F", "\u660E\u661F", "\u6B4C\u661F", "\u7403\u661F", "\u5F71\u661F", "\u706B\u661F\u6587"]
+          },
+          {
+            trick: "smellFlower",
+            words: ["\u82B1", "flower", "flowers", "blossom", "hoa", "bunga"],
+            except: ["\u82B1\u4E86", "\u82B1\u94B1", "\u82B1\u9322", "\u82B1\u8D39", "\u82B1\u8CBB", "\u82B1\u65F6\u95F4", "\u82B1\u6642\u9593", "\u82B1\u5FC3", "\u82B1\u6837", "\u82B1\u6A23", "\u5929\u82B1\u677F", "\u82B1\u706B", "\u70DF\u82B1", "\u7159\u82B1", "\u706B\u82B1", "\u82B1\u5149"]
+          },
+          { trick: "petCat", words: ["\u732B", "\u8C93", "cat", "cats", "kitty", "m\xE8o", "kucing"] },
+          { trick: "catchSnow", words: ["\u96EA", "snow", "snowflake", "tuy\u1EBFt", "salju"] },
+          {
+            trick: "moonGaze",
+            words: ["\u6708", "moon", "moonlight", "tr\u0103ng", "rembulan", "sinar bulan", "cahaya bulan", "terang bulan", "bulan purnama"],
+            except: [
+              "\u5C81\u6708",
+              "\u6B72\u6708",
+              "\u6708\u66DC",
+              "\u4E2A\u6708",
+              "\u500B\u6708",
+              "\u6708\u4EFD",
+              "\u6BCF\u6708",
+              "\u6BCE\u6708",
+              "\u4ECA\u6708",
+              "\u5148\u6708",
+              "\u6765\u6708",
+              "\u5E74\u6708",
+              "\u6B63\u6708",
+              "\u30F6\u6708",
+              "\u304B\u6708",
+              "\u6708\u65E5",
+              "\u4E00\u6708",
+              "\u4E8C\u6708",
+              "\u4E09\u6708",
+              "\u56DB\u6708",
+              "\u4E94\u6708",
+              "\u516D\u6708",
+              "\u4E03\u6708",
+              "\u516B\u6708",
+              "\u4E5D\u6708",
+              "\u5341\u6708",
+              "\u5341\u4E00\u6708",
+              "\u5341\u4E8C\u6708",
+              "0\u6708",
+              "1\u6708",
+              "2\u6708",
+              "3\u6708",
+              "4\u6708",
+              "5\u6708",
+              "6\u6708",
+              "7\u6708",
+              "8\u6708",
+              "9\u6708"
+            ]
+          },
+          {
+            trick: "kite",
+            words: ["\u98CE", "\u98A8", "wind", "gi\xF3", "angin"],
+            except: ["\u98CE\u683C", "\u98A8\u683C", "\u4F5C\u98CE", "\u4F5C\u98A8", "\u98CE\u9669", "\u98A8\u96AA", "\u98CE\u5149", "\u98A8\u5149", "\u98CE\u666F", "\u98A8\u666F", "\u98CE\u5EA6", "\u98A8\u5EA6", "\u98CE\u4FD7", "\u98A8\u4FD7", "\u98A8\u5442", "\u98A8\u90AA", "\u98CE\u90AA"]
+          },
+          {
+            trick: "heartHands",
+            words: ["\u7231", "\u611B", "\u5FC3", "\u597D\u304D", "love", "heart", "y\xEAu", "cinta"],
+            except: ["\u5C0F\u5FC3", "\u4E2D\u5FC3", "\u70B9\u5FC3", "\u9EDE\u5FC3", "\u5FC3\u7406", "\u6838\u5FC3", "\u91CD\u5FC3", "\u4F24\u5FC3", "\u50B7\u5FC3", "\u62C5\u5FC3", "\u64D4\u5FC3", "\u5FC3\u788E", "\u6B7B\u5FC3", "\u5173\u5FC3", "\u95DC\u5FC3", "\u5FC3\u75DB", "\u7070\u5FC3"]
+          },
+          { trick: "sunglasses", words: ["\u592A\u9633", "\u592A\u967D", "\u9633\u5149", "\u967D\u5149", "sun", "sunshine", "m\u1EB7t tr\u1EDDi", "matahari"] },
+          { trick: "birdOnHead", words: ["\u9E1F", "\u9CE5", "bird", "birds", "chim", "burung"] },
+          { trick: "doze", words: ["\u68A6", "\u5922", "\u3086\u3081", "dream", "dreams", "dreaming", "m\u01A1", "mimpi"] },
+          { trick: "yawn", words: ["\u591C", "night", "midnight", "\u0111\xEAm", "malam"] },
+          { trick: "drink", words: ["\u8336", "\u5496\u5561", "\u30B3\u30FC\u30D2\u30FC", "coffee", "tea", "tr\xE0", "c\xE0 ph\xEA", "kopi", "teh"] },
+          {
+            trick: "read",
+            words: ["\u4E66", "\u66F8", "book", "books", "s\xE1ch", "buku"],
+            except: ["\u66F8\u304F", "\u66F8\u3044", "\u66F8\u304B", "\u66F8\u304D", "\u66F8\u3051", "\u66F8\u3053", "\u79D8\u4E66", "\u79D8\u66F8", "\u4E66\u8BB0", "\u66F8\u8A18", "\u4E66\u6CD5", "\u66F8\u6CD5"]
+          },
+          { trick: "spin", words: ["\u8DF3\u821E", "\u821E", "\u8E0A", "dance", "dancing", "nh\u1EA3y m\xFAa", "khi\xEAu v\u0169", "menari", "dansa"], except: ["\u821E\u53F0", "\u9F13\u821E"] },
+          { trick: "waveBye", words: ["\u518D\u89C1", "\u518D\u898B", "\u3055\u3088\u306A\u3089", "\u3055\u3088\u3046\u306A\u3089", "goodbye", "bye", "farewell", "t\u1EA1m bi\u1EC7t", "selamat tinggal"] },
+          {
+            trick: "fireflies",
+            words: ["\u5149", "\u3072\u304B\u308A", "light", "glow", "\xE1nh s\xE1ng", "cahaya"],
+            except: ["\u65F6\u5149", "\u6642\u5149", "\u76EE\u5149", "\u5149\u662F", "\u5149\u9634", "\u5149\u9670", "\u98CE\u5149", "\u98A8\u5149", "\u5149\u4E34", "\u5149\u81E8", "\u5149\u5934", "\u5149\u982D", "\u66DD\u5149", "\u773C\u5149", "\u5149\u68CD", "\u89C2\u5149", "\u89C0\u5149", "\u5149\u8363", "\u5149\u69AE"]
+          },
+          { trick: "fish", words: ["\u6D77", "sea", "ocean", "bi\u1EC3n", "laut"], except: ["\u8111\u6D77", "\u8166\u6D77", "\u4EBA\u6D77", "\u4E0A\u6D77", "\u6D77\u62A5", "\u6D77\u5831", "\u6D77\u8A93\u5C71\u76DF"] }
+        ];
+        CJK4 = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+        escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        MATCHERS = KEYWORDS.flatMap(({ trick, words, except = [] }) => words.map((word) => {
+          if (CJK4.test(word)) {
+            const blanks = except.filter((common) => common.includes(word));
+            return { trick, word, test: (text) => blanks.reduce((left, common) => left.replaceAll(common, "\0".repeat(common.length)), text).indexOf(word) };
+          }
+          const pattern = new RegExp(`(?<![\\p{Script=Latin}\\p{N}\\p{M}])${escape(word)}(?![\\p{Script=Latin}\\p{N}\\p{M}])`, "iu");
+          return { trick, word, test: (text) => text.search(pattern) };
+        }));
+        cooldownOf = (id4, character) => TRICKS[id4].cooldown / Math.max(1, PREFERENCES[character]?.[id4] ?? 1);
+        EDGE2 = 0.3;
+        FIRST_GAP = 3;
+        GAP = [4, 10];
+        CALM_GAP = [8, 16];
+        KEYWORD_GAP = 25;
+        KEYWORD_AGAIN = 90;
+        RECENT3 = 3;
+        FREE_ACTS = /* @__PURE__ */ new Set(["listen", "look"]);
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/props.ts
+    function stamp2(ctx2, x, y, rows) {
+      for (let i = 0; i < rows.length; i++) {
+        for (let j = 0; j < rows[i].length; j++) {
+          const color = COLORS[rows[i][j]];
+          if (!color) continue;
+          ctx2.fillStyle = color;
+          ctx2.fillRect(x + j, y + i, 1, 1);
+        }
+      }
+    }
+    function tinkerTarget(s40) {
+      const near = (spot) => Math.abs(s40.spot - spot) < 0.01;
+      if (s40.scene === 2 && near(0.53)) return "deck";
+      if (s40.scene === 1 && near(0.52)) return "lamp";
+      if (s40.scene === 3 && near(0.7)) return "cabin";
+      return "sprout";
+    }
+    function paintProps(ctx2, s40, body) {
+      const d = s40.trick;
+      if (!d) return;
+      const on3 = d.age >= EDGE2 && d.length - d.age >= EDGE2;
+      const c = d.clock;
+      const [hx3, hy3] = body.hand;
+      const [mx3, my3] = body.held;
+      switch (d.id) {
+        case "read":
+        case "doze":
+          if (!on3 || s40.pose.arms !== "hold") return;
+          stamp2(ctx2, mx3 - 5, Math.min(my3 - 1, body.ground - BOOK.length - 1), BOOK);
+          if (d.id === "read" && c % 3 > 2.6) stamp2(ctx2, mx3 - 4, my3 - 4, PAGE);
+          return;
+        case "drink":
+          if (!on3 || s40.pose.arms === "down") return;
+          stamp2(ctx2, s40.pose.arms === "mouth" ? hx3 - 1 : mx3 - 2, s40.pose.arms === "mouth" ? hy3 - 1 : my3 - 1, CUP);
+          return;
+        case "yoyo": {
+          if (!on3) return;
+          const length = Math.min(3 + Math.round(6 * Math.abs(Math.sin(c * 3))), Math.max(2, body.ground - 3 - hy3));
+          for (let i = 1; i < length; i++) dot(ctx2, hx3 + 1, hy3 + 1 + i, COLORS.c);
+          dot(ctx2, hx3, hy3 + length, COLORS.r, 3, 2);
+          return;
+        }
+        case "juggle": {
+          if (!on3) return;
+          for (const offset of [0, 0.5]) {
+            const u = (c * 0.9 + offset) % 1;
+            const x = Math.round(mx3 - 5 + 10 * (u < 0.5 ? u * 2 : 2 - u * 2));
+            const y = Math.round(my3 - 2 - (my3 - body.top + 5) * Math.sin(u * Math.PI));
+            dot(ctx2, x, y, offset ? COLORS.y : COLORS.r, 2, 2);
+          }
+          return;
+        }
+        case "paperPlane":
+          if (on3 && c < 0.9) stamp2(ctx2, mx3 - 2, my3 - 2, PLANE);
+          return;
+        case "kickStone": {
+          if (c < 1) {
+            stamp2(ctx2, 33, body.ground - 2, STONE);
+            return;
+          }
+          const x = Math.round(33 + (c - 1) * 22);
+          const hop = Math.round(3 * Math.max(0, Math.sin((c - 1) * 6)) * Math.exp(-(c - 1)));
+          if (x < 47) stamp2(ctx2, x, body.ground - 2 - hop, STONE);
+          return;
+        }
+        case "tinker":
+          if (tinkerTarget(s40) === "sprout" && d.age > 0.1) {
+            const poked = s40.pose.arms === "out" ? 1 : 0;
+            stamp2(ctx2, 34 + poked, body.ground - 4, SPROUT[poked && Math.floor(c * 8) % 2 ? 1 : 0]);
+          }
+          return;
+        case "umbrella":
+          if (!on3) return;
+          stamp2(ctx2, 14, body.top - 8, UMBRELLA);
+          for (let y = body.top - 4; y < hy3; y++) dot(ctx2, hx3 + 1, y, COLORS.k);
+          return;
+        case "smellFlower":
+          if (on3) stamp2(ctx2, hx3 - 2, hy3 - 4, FLOWER);
+          return;
+        case "petCat": {
+          const purr = Math.floor(c * 3) % 2;
+          const enter = Math.min(1, d.age / 0.6);
+          const leave2 = Math.min(1, (d.length - d.age) / 0.6);
+          const x = Math.round(33 + (1 - Math.min(enter, leave2)) * 14);
+          if (x < 46) stamp2(ctx2, x, body.ground - 6, CAT[purr]);
+          return;
+        }
+        case "catchSnow":
+          if (on3 && c % 2 > 1.2) dot(ctx2, hx3 + 1, hy3 - 1, COLORS.l);
+          return;
+        case "kite":
+          if (!on3) return;
+          for (let i = 1; i < 12; i += 2) dot(ctx2, hx3 + 1 + i, hy3 - Math.round(i * 0.9), COLORS.c);
+          return;
+        case "sunglasses":
+          if (!on3) return;
+          stamp2(ctx2, 19, body.eyes, SHADES);
+          if (c % 2.5 < 0.25) dot(ctx2, 21, body.eyes, COLORS.w);
+          return;
+        case "birdOnHead": {
+          const arrive = Math.min(1, d.age / 0.5);
+          const leave2 = Math.min(1, (d.length - d.age) / 0.5);
+          const away = Math.round((1 - Math.min(arrive, leave2)) * 14);
+          const hop = Math.floor(c * 2.5) % 3 === 0 ? 1 : 0;
+          stamp2(ctx2, 22 + away, body.top - 4 - hop - away, BIRD[Math.floor(c * 5) % 2 && away ? 1 : 0]);
+          return;
+        }
+        case "fish":
+          if (on3) stamp2(ctx2, mx3 - 4, my3 - 2, FISH[Math.floor(c * 6) % 2]);
+          return;
+        // Only the pose (tricks.ts) or the grid (effects.ts): nothing held.
+        case "bubbles":
+        case "butterfly":
+        case "fireflies":
+        case "heartHands":
+        case "hum":
+        case "lookAround":
+        case "moonGaze":
+        case "rubEyes":
+        case "scratch":
+        case "spin":
+        case "stargaze":
+        case "stretch":
+        case "swingLegs":
+        case "waveBye":
+        case "yawn":
+          return;
+      }
+    }
+    var COLORS, BOOK, PAGE, CUP, PLANE, STONE, SPROUT, UMBRELLA, FLOWER, CAT, SHADES, BIRD, FISH, dot;
+    var init_props2 = __esm({
+      "folia/src/components/visualizer/tune/props.ts"() {
+        init_pet();
+        COLORS = {
+          k: "#2b2b33",
+          w: "#fff9f5",
+          b: "#8a5a3a",
+          c: "#f2ebe0",
+          r: "#e0605a",
+          y: "#f6c945",
+          g: "#5fae5a",
+          p: "#f29bc0",
+          u: "#5b8fd6",
+          o: "#e8964a",
+          s: "#9a9a9a",
+          l: "#d8ecff"
+        };
+        BOOK = ["bbbbb.bbbbb", "bcccckccccb", "bckkcbckkcb", "bcccckccccb", "bbbbbbbbbbb"];
+        PAGE = ["....c", "...cc", "..ccc"];
+        CUP = ["ccc.", "cccc", "ccc."];
+        PLANE = ["w....", "www..", "wwwww"];
+        STONE = ["ss", "ss"];
+        SPROUT = [["g...g", ".g.g.", "..g..", "..g.."], [".g..g", "..gg.", "..g..", "..g.."]];
+        UMBRELLA = [".......rrrrrrr.......", "....rrrrrrrrrrrrr....", ".rrrrrrrrrrrrrrrrrrr.", "rrrrrrrrrrrrrrrrrrrrr", "k....k....k....k....k"];
+        FLOWER = [".p.", "pyp", ".p.", ".g.", ".g."];
+        CAT = [
+          [".o...o....", ".ooooo...o", ".okook..o.", ".ooooooo..", "..oooooo..", "..o.o.o.o."],
+          [".o...o....", ".ooooo....", ".okook...o", ".oooooooo.", "..oooooo..", "..o.o.o.o."]
+        ];
+        SHADES = ["kkkkkkkkkkk", ".kkk...kkk."];
+        BIRD = [["..uu..", ".uuku.", "uuuuuy", "..y.y."], ["......", "..uu..", ".uukuy", "uuuuu."]];
+        FISH = [["..u....u", ".uuuu.uu", "ukuuuuu.", ".uuuu.uu"], ["..u.....", ".uuuu..u", "ukuuuuuu", ".uuuu..u"]];
+        dot = (ctx2, x, y, color, w = 1, h = 1) => {
+          ctx2.fillStyle = color;
+          ctx2.fillRect(x, y, w, h);
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/actor.ts
+    function figureY(s40, beat = 0) {
+      const { act: act2, t, pose } = s40;
+      const gait = act2 === "walk" ? s40.gait : pose.step;
+      const rise = gait % 2;
+      const bob = Number(beat % 1 < 0.3);
+      const free = act2 === "listen" || act2 === "look";
+      return act2 === "fly" ? 9 + Math.round(Math.sin(t * 1.7) * 1.4) + pose.dip : act2 === "type" ? 5 + bob : act2 === "warm" ? 14 + bob : 12 - rise - (act2 === "guitar" ? bob : 0) + (free || act2 === "tea" ? pose.dip : 0) + (free ? pose.low : 0);
+    }
+    function headOnSheet(s40, character, beat) {
+      const y = figureY(s40, beat);
+      const lift = 16 - s40.pose.air;
+      if (character === "original") return { top: lift + y - (s40.scene === 3 ? 6 : 0), mouth: lift + y + 5 };
+      const sits = s40.pose.low === 2 && (s40.act === "listen" || s40.act === "look") ? 1 : 0;
+      const chin = y + sits + (s40.act === "fly" ? 5 : 3);
+      return { top: lift + chin - 12, mouth: lift + chin - 2 };
+    }
+    function paintActor(ctx2, s40, beat, character, outline) {
+      ctx2.clearRect(0, 0, 48, 48);
+      ctx2.save();
+      ctx2.translate(0, 16 - s40.pose.air);
+      if (s40.pose.flip) {
+        ctx2.translate(48, 0);
+        ctx2.scale(-1, 1);
+      }
+      const { anchor, body } = paintPose(ctx2, s40, beat, character);
+      if (body && s40.trick) paintProps(ctx2, s40, body);
+      ctx2.restore();
+      if (outline) paintOutline(ctx2, outline);
+      return 16 + anchor;
+    }
+    function paintOutline(ctx2, color) {
+      const { data } = ctx2.getImageData(0, 0, 48, 48);
+      const solid = (x, y) => x >= 0 && y >= 0 && x < 48 && y < 48 && data[(y * 48 + x) * 4 + 3] > 0;
+      ctx2.fillStyle = color;
+      for (let y = 0; y < 48; y++) {
+        for (let x = 0; x < 48; x++) {
+          if (!solid(x, y) && (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1))) ctx2.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+    function originalHands(y, arms, side, raised2, gait, typing) {
+      const left = [16, y + 4 - Number(gait === 3) - typing];
+      switch (arms) {
+        case "wave":
+          return { right: [30 + side, y - 2], left, links: [[30, y]] };
+        case "point":
+          return { right: [31, y - 2], left, links: [[30, y]] };
+        case "up":
+          return { right: [31, y - 2], left: [15, y - 2], links: [[30, y], [17, y]] };
+        // In front of the body, by the mouth (row y + 5, x 23–24): a cup or a flower held there reads as drunk or smelt.
+        case "mouth":
+          return { right: [26, y + 4], left, front: true };
+        case "eyes":
+          return { right: [30, y + 1 - side], left: [16, y + side] };
+        case "head":
+          return { right: [29 + side, y - 2], left, links: [[29 + side, y]] };
+        case "hold":
+          return { right: [27, y + 5], left: [19, y + 5], front: true };
+        case "chest":
+          return { right: [25, y + 4], left: [21, y + 4], front: true };
+        case "out":
+          return { right: [32, y + 3], left, links: [[30, y + 4], [31, y + 4]] };
+        case "low":
+          return { right: [31, y + 7], left, links: [[30, y + 6]] };
+        default:
+          return { right: [30, y + 4 - raised2], left };
+      }
+    }
+    function paintPose(ctx2, s40, beat, character) {
+      const rect = (x, y4, w, h, color = orange) => {
+        ctx2.fillStyle = color;
+        ctx2.fillRect(x, y4, w, h);
+      };
+      const { act: act2, time, t, pose } = s40;
+      const gait = act2 === "walk" ? s40.gait : pose.step;
+      const bob = Number(beat % 1 < 0.3);
+      const fly = act2 === "fly";
+      const typing = act2 === "type";
+      const warm = act2 === "warm";
+      const sip = act2 === "tea" && time % 3 > 2;
+      const y = figureY(s40, beat);
+      const glance = pose.gaze ?? (act2 === "look" && !pose.up ? [0, -1, 0, 1][Math.floor(time / 1.2) % 4] : s40.dir);
+      const lookUp = pose.up ? 1 : pose.eyes === "down" ? -1 : 0;
+      const shut = t % 4.3 > 4.15 || sip || pose.eyes === "closed";
+      const eyes = shut ? 1 : 2;
+      const key = Math.floor(t * 9) % 3;
+      const raised2 = sip ? 3 : warm ? 2 : Number(typing && key === 1) || Number(gait === 1);
+      let body;
+      if (character === "original") {
+        rect(18, y, 12, 8);
+        const hands = originalHands(y, pose.arms, pose.side, raised2, gait, Number(typing && key === 0));
+        for (const [x, row] of hands.links ?? []) rect(x, row, 1, 1);
+        rect(hands.left[0], hands.left[1], 2, 2, hands.front ? shade : orange);
+        rect(hands.right[0], hands.right[1], 2, 2, hands.front ? shade : orange);
+        for (const x of [20, 27]) rect(x + glance, y + 4 - eyes - lookUp, 1, eyes, "#1c1c1c");
+        if (pose.mouth) rect(23, y + 5, 2, 2, "#1c1c1c");
+        body = { top: y, eyes: y + 2, mouth: y + 5, ground: 22, hand: hands.right, held: [24, y + 5] };
+      } else {
+        body = paintPersona(ctx2, character, s40, y, shut, gait);
+      }
+      if (fly && character === "original") {
+        rect(18, y, 12, 1, dark);
+        for (const x of [19, 26]) {
+          rect(x, y - 2, 3, 2, gray);
+          rect(x, y - 2, 1, 1, cream);
+        }
+      }
+      if (fly) {
+        for (let i = 0; i < 6; i++) rect(4, y - 1 + i, 2 + Math.floor(i / 2), 1, cream);
+        rect(4, y, 1, 5);
+        rect(6, y + 5, 36, 6, cream);
+        rect(8, y + 8, 32, 1);
+        rect(42, y + 6, 2, 4, brown);
+        rect(16, y + 11, 18, 2, "#cbc1b2");
+        rect(16, y + 12, 18, 1, dark);
+        const spin = Math.floor(t * 12) % 2;
+        rect(44, y + 2 + spin * 4, 1, 12 - spin * 8, gray);
+        return { anchor: 16, body };
+      }
+      if (character === "original" && s40.scene === 2) {
+        rect(17, y - 1, 14, 1, dark);
+        for (const x of [16, 30]) rect(x, y + 1, 2, 3, gray);
+      } else if (character === "original" && s40.scene === 3) {
+        rect(19, y - 3, 10, 2, cream);
+        rect(20, y - 4, 8, 1, cream);
+        rect(18, y - 1, 12, 1, gray);
+        rect(23, y - 6, 2, 2, cream);
+        body = { ...body, top: y - 6 };
+      }
+      if (typing) {
+        rect(18, 13, 12, 5, gray);
+        rect(18, 13, 12, 1, cream);
+        rect(23, 15, 3, 1);
+        rect(24, 14, 1, 3);
+        return { anchor: 18, body };
+      }
+      if (character === "original") {
+        [19, 21, 26, 28].forEach((x, i) => {
+          const lift = Number(gait === 1 + 2 * (i % 2));
+          const length = (warm ? 24 : 22) - y - 8 - lift;
+          if (length > 0) rect(x, y + 8, 1, length);
+        });
+        if (pose.kick && pose.low === 2) rect(pose.kick < 0 ? 16 : 30, 21, 2, 1);
+      }
+      if (act2 === "tea" || warm) {
+        const mug = (sip ? 29 : 32) - (character === "original" ? 0 : 3);
+        const top = y + (character === "original" ? 2 - Number(sip) : sip ? -1 : 4);
+        rect(mug, top, 2, 3, cream);
+        rect(mug + 2, top + 1, 1, 1, cream);
+      }
+      if (warm) {
+        rect(9, 24, 30, 2, brown);
+        rect(9, 24, 30, 1, cream);
+        return { anchor: 26, body };
+      }
+      if (act2 === "guitar") {
+        const shift = character === "original" ? 0 : -2;
+        guitar.forEach((line2, i) => {
+          for (let j = 0; j < line2.length; j++) {
+            const c = line2[j];
+            if (c !== ".") rect(16 + j + shift, y + 4 + i + shift, 1, 1, c === "b" ? cream : c === "n" ? brown : c === "p" ? orange : dark);
+          }
+        });
+        rect(18 + shift, y + 7 + bob + shift, 2, 1, character === "original" ? orange : "#ffe3d3");
+      }
+      return { anchor: 22, body };
+    }
+    var orange, shade, dark, cream, gray, brown, guitar, sheetBase;
+    var init_actor = __esm({
+      "folia/src/components/visualizer/tune/actor.ts"() {
+        init_portraits();
+        init_props2();
+        orange = "#d77757";
+        shade = "#b25d40";
+        dark = "#383838";
+        cream = "#f2ebe0";
+        gray = "#999999";
+        brown = "#8a5a3a";
+        guitar = [
+          "..................hh",
+          "...............nnnh.",
+          "..bbb.......nnn.....",
+          ".bbbbbb..nnn........",
+          "bbpkpbbnn...........",
+          "bbbppbbb............",
+          ".bbbbbb............."
+        ];
+        sheetBase = (act2) => 16 + (act2 === "fly" ? 16 : act2 === "type" ? 18 : act2 === "warm" ? 26 : 22);
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/mood.ts
+    function lyricCues(lines) {
+      const key = (line2) => line2.fullText.toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "");
+      const counts = /* @__PURE__ */ new Map();
+      for (const line2 of lines) {
+        const k = key(line2);
+        if (k.length >= 2) counts.set(k, (counts.get(k) ?? 0) + 1);
+      }
+      return lines.filter((line2) => key(line2).length > 0 && line2.endTime > line2.startTime).map((line2) => ({ start: line2.startTime, end: line2.endTime, hook: (counts.get(key(line2)) ?? 0) >= 2 })).sort((a, b) => a.start - b.start);
+    }
+    function lastAtOrBefore2(list, time) {
+      let lo3 = 0;
+      let hi3 = list.length;
+      while (lo3 < hi3) {
+        const mid = lo3 + hi3 >>> 1;
+        const item = list[mid];
+        if (("t" in item ? item.t : item.start) <= time) lo3 = mid + 1;
+        else hi3 = mid;
+      }
+      return lo3 - 1;
+    }
+    function createMood() {
+      let fast = 0;
+      let mean = 0;
+      let heardFor = 0;
+      let bassLast = 0;
+      let bassRise = 0;
+      let bassSlow = 0;
+      let quietFor = 0;
+      let quiet = false;
+      let loudFor = 0;
+      let softFor = 0;
+      let hype = false;
+      let beatIndex = -1;
+      let beatAt = -Infinity;
+      let period = 0.5;
+      let down = false;
+      let onsets = [];
+      let lastNow = -Infinity;
+      let mood = "idle";
+      let since = 0;
+      let low = 0;
+      let lowSince = 0;
+      let jumpAt = -Infinity;
+      let jumpFor = 0.4;
+      let holdFor = 0;
+      function restart() {
+        down = false;
+        beatIndex = -1;
+        beatAt = -Infinity;
+        period = 0.5;
+        onsets = [];
+        mood = "idle";
+        since = holdFor = 0;
+        jumpAt = -Infinity;
+      }
+      function reset() {
+        low = lowSince = 0;
+        fast = mean = heardFor = bassLast = bassRise = bassSlow = quietFor = loudFor = softFor = 0;
+        quiet = hype = false;
+        restart();
+        lastNow = -Infinity;
+      }
+      function hearBeat(h) {
+        if (h.beats && h.beats.length > 1) {
+          const i = lastAtOrBefore2(h.beats, h.heard);
+          if (i < 0) return false;
+          const next = h.beats[Math.min(i + 1, h.beats.length - 1)];
+          period = Math.min(1.2, Math.max(0.25, next.t > h.beats[i].t ? next.t - h.beats[i].t : period));
+          const fresh = i !== beatIndex;
+          beatIndex = i;
+          beatAt = h.beats[i].t;
+          down = h.beats[i].kind === "downbeat";
+          return fresh;
+        }
+        if (bassRise > Math.max(24, bassSlow * 0.25) && h.now - beatAt > 0.28 && h.power > 8) {
+          if (beatAt > -Infinity && h.now - beatAt < 1.5) onsets = [...onsets.slice(-7), h.now - beatAt];
+          const sorted = [...onsets].sort((a, b) => a - b);
+          if (sorted.length >= 3) period = Math.min(1.2, Math.max(0.3, sorted[sorted.length >> 1]));
+          beatIndex += 1;
+          beatAt = h.now;
+          down = beatIndex % 2 === 0;
+          return true;
+        }
+        return false;
+      }
+      function choose2(h, cues, line2) {
+        const before = lastAtOrBefore2(cues, h.now);
+        const next = before + 1 < cues.length ? cues[before + 1] : null;
+        const at3 = line2 ? before - 1 : before;
+        const previous = at3 >= 0 ? cues[at3] : null;
+        const gap = cues.length > 0 && !line2 && (!next || next.start - h.now > BREAK) && (!previous || h.now - previous.end > 1);
+        if (quiet || gap && !hype) return "sit";
+        if (hype) return h.calm || h.lift <= 0 ? "step" : "jump";
+        if (line2?.hook) return h.calm ? "nod" : "wave";
+        if (fast > 20) return fast > mean * 0.9 ? "step" : "nod";
+        return "idle";
+      }
+      function step(h, cues, act2) {
+        const dt2 = Math.max(0, Math.min(0.25, h.dt));
+        if (h.now < lastNow - 0.5 || h.now > lastNow + 3) restart();
+        lastNow = h.now;
+        const power = h.signal ? h.power : 0;
+        const bass = h.signal ? h.bass : 0;
+        fast = ease2(fast, power, dt2, 0.3);
+        if (h.signal) heardFor += dt2;
+        mean = h.signal ? ease2(mean, power, dt2, Math.min(20, Math.max(0.5, heardFor))) : mean;
+        bassSlow = ease2(bassSlow, bass, dt2, 0.45);
+        bassRise = dt2 > 0 ? bass - bassLast : 0;
+        bassLast = bass;
+        quietFor = h.signal && fast < Math.max(6, mean * 0.3) ? quietFor + dt2 : 0;
+        if (quietFor > 1.2) quiet = true;
+        else if (!h.signal || fast > Math.max(10, mean * 0.45)) quiet = false;
+        loudFor = fast > Math.max(60, mean * 1.18) ? loudFor + dt2 : 0;
+        softFor = fast < mean * 1.02 ? softFor + dt2 : 0;
+        if (loudFor > 1) hype = true;
+        else if (softFor > 1.5) hype = false;
+        const fresh = hearBeat(h);
+        const clock = h.beats && h.beats.length > 1 ? h.heard : h.now;
+        const phase = beatAt > -Infinity ? Math.min(1, Math.max(0, clock - beatAt) / period) : 0;
+        const beat = Math.max(0, beatIndex) + phase;
+        const i = lastAtOrBefore2(cues, h.now);
+        const line2 = i >= 0 && h.now < cues[i].end ? cues[i] : null;
+        const age = line2 ? h.now - line2.start : Infinity;
+        const up4 = age < LOOK_UP;
+        since += dt2;
+        const want = choose2(h, cues, line2);
+        const onBeat = fresh || beatAt === -Infinity || clock - beatAt > 1.2;
+        const airborne = clock - jumpAt >= 0 && clock - jumpAt < jumpFor;
+        if (want !== mood && since >= MIN_HOLD && onBeat && !airborne) {
+          mood = want;
+          since = 0;
+        }
+        const target = mood === "sit" ? 2 : 0;
+        lowSince += dt2;
+        if (low !== target && lowSince >= CROUCH) {
+          low += Math.sign(target - low);
+          lowSince = 0;
+        }
+        if (mood === "jump" && fresh && (down || h.beats === null) && low === 0) {
+          jumpAt = clock;
+          jumpFor = Math.min(0.45, period * 0.85);
+        }
+        const flight = (clock - jumpAt) / jumpFor;
+        const height = Math.max(1, Math.min(5, Math.round(3 * h.lift)));
+        const air = flight >= 0 && flight < 1 ? Math.round(height * 4 * flight * (1 - flight)) : 0;
+        const nextDown = h.beats && mood === "jump" && phase > 0.8;
+        const landing = flight >= 1 && flight < 1 + CROUCH / jumpFor;
+        const music2 = fast > 20 && !quiet;
+        const dip = music2 && mood !== "sit" && low === 0 && phase < 0.3 ? 1 : 0;
+        if (act2 !== "walk" || !quiet) holdFor = 0;
+        if (!FREE.has(act2)) {
+          const jumping = act2 === "guitar" && mood === "jump";
+          const hold = act2 === "walk" && quiet && (holdFor += dt2) < MAX_HOLD;
+          return {
+            pose: { ...REST, up: up4, dip: act2 === "walk" || act2 === "type" ? 0 : dip, air: jumping ? air : 0, halt: hold },
+            beat,
+            hold,
+            kind: mood
+          };
+        }
+        const pointing = line2 !== null && age < POINT && (i === 0 || cues[i - 1].end < line2.start - 3 || line2.hook && !cues[i - 1].hook);
+        const pose = {
+          air: mood === "jump" ? air : 0,
+          dip: mood === "nod" || mood === "wave" ? dip : 0,
+          low: low > 0 ? low : mood === "jump" && (nextDown || landing) ? 1 : 0,
+          step: mood === "step" && low === 0 && phase < 0.5 ? Math.floor(beat) % 2 ? 1 : 3 : 0,
+          arms: low === 2 ? "down" : pointing && mood !== "jump" ? "point" : mood === "wave" ? "wave" : "down",
+          side: Math.floor(beat) % 2,
+          up: up4 || pointing,
+          halt: false,
+          eyes: "auto",
+          gaze: null,
+          mouth: false,
+          kick: 0,
+          flip: false
+        };
+        return { pose, beat, hold: false, kind: mood };
+      }
+      return { step, reset };
+    }
+    var REST, FREE, MIN_HOLD, CROUCH, LOOK_UP, POINT, BREAK, MAX_HOLD, ease2;
+    var init_mood = __esm({
+      "folia/src/components/visualizer/tune/mood.ts"() {
+        REST = { air: 0, dip: 0, low: 0, step: 0, arms: "down", side: 0, up: false, halt: false, eyes: "auto", gaze: null, mouth: false, kick: 0, flip: false };
+        FREE = /* @__PURE__ */ new Set(["listen", "look"]);
+        MIN_HOLD = 1.5;
+        CROUCH = 0.16;
+        LOOK_UP = 1.2;
+        POINT = 1.6;
+        BREAK = 4.5;
+        MAX_HOLD = 12;
+        ease2 = (value, target, dt2, tau) => value + (target - value) * (1 - Math.exp(-dt2 / tau));
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/stage.ts
+    function actorAt(stops, world, t) {
+      const walk = (i) => (stops[(i + 1) % stops.length][0] - stops[i][0]) * world / WALK_SPEED;
+      const duration = stops.reduce((sum, s40, i) => sum + s40[2] + Math.abs(walk(i)), 0);
+      let time = (t % duration + duration) % duration;
+      for (let i = 0; i < stops.length; i++) {
+        const [x, act2, stay] = stops[i];
+        if (time < stay) return { x: x * world, act: act2, dir: 0, time, left: stay - time };
+        time -= stay;
+        const dir = Math.sign(walk(i));
+        if (time < Math.abs(walk(i))) return { x: x * world + dir * WALK_SPEED * time, act: "walk", dir, time, left: Math.abs(walk(i)) - time };
+        time -= Math.abs(walk(i));
+      }
+      return { x: stops[0][0] * world, act: stops[0][1], dir: 0, time: 0, left: stops[0][2] };
+    }
+    function stage2(g, scene, t, walk = t, pose = REST, trick = null) {
+      const stops = scripts[scene];
+      if (!stops.length) {
+        return {
+          scene,
+          t,
+          gait: 0,
+          world: g.cols,
+          cam: 0,
+          x: g.cols * (0.5 + Math.sin(t * 0.21) * 0.12),
+          y: g.horizon + Math.sin(t * 0.33) * g.rows * 0.018,
+          act: "fly",
+          dir: 0,
+          time: t,
+          left: Infinity,
+          spot: 0,
+          pose,
+          trick
+        };
+      }
+      const world = scene === 3 ? 2.6 : 3;
+      const actor = actorAt(stops, world, walk);
+      let avg = 0;
+      for (let i = 0; i < 8; i++) avg += actorAt(stops, world, walk - 0.2 * i).x / 8;
+      const view = Math.max(0, Math.min(world - 1, avg - 0.5)) * g.cols;
+      const cam = Math.floor(view);
+      const x = Math.round(actor.x * g.cols - view) + cam;
+      const walked = actor.time * WALK_SPEED * g.cols * 115 / Math.min(g.cols, 2 * g.rows);
+      const stride = Math.floor(walked / GAIT_STRIDE) % 4;
+      const gait = actor.act === "walk" ? pose.halt ? stride & ~1 : stride : 0;
+      let y = scene === 1 ? hillGround(g, x) : g.floor;
+      if (actor.act === "type") y -= 4;
+      if (scene === 2 && actor.act === "guitar") y -= 3;
+      return { ...actor, gait, t, scene, world: g.cols * world, cam, x: x - cam, y: y + 0.85, spot: actor.x / world, pose, trick };
+    }
+    function actAt(scene, walk) {
+      if (!scripts[scene].length) return { act: "fly", left: Infinity };
+      const { act: act2, left } = actorAt(scripts[scene], scene === 3 ? 2.6 : 3, walk);
+      return { act: act2, left };
+    }
+    var WALK_SPEED, GAIT_STRIDE, scripts, hillGround;
+    var init_stage2 = __esm({
+      "folia/src/components/visualizer/tune/stage.ts"() {
+        init_grid();
+        init_mood();
+        WALK_SPEED = 0.09;
+        GAIT_STRIDE = 3;
+        scripts = [
+          [],
+          [[0.2, "guitar", 14], [0.52, "look", 9], [0.68, "listen", 10], [0.84, "guitar", 12]],
+          [[0.3, "type", 12], [0.53, "listen", 11], [0.75, "tea", 7], [0.91, "guitar", 12], [0.13, "look", 9]],
+          [[0.32, "warm", 14], [0.5, "listen", 9], [0.7, "look", 9], [0.12, "look", 8]]
+        ];
+        hillGround = (g, x) => Math.floor(g.floor + g.rows * (0.04 - 0.1 * terrain(x / (g.cols * 0.45) + 0.3, 5)));
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/effects.ts
+    function drawEffects(g, s40, character, beat) {
+      const d = s40.trick;
+      if (!d) return;
+      const ux3 = Math.min(g.cols, 2 * g.rows) / 115;
+      const uy3 = ux3 / 2;
+      const base = sheetBase(s40.act);
+      const at3 = (ax3, ay3) => [s40.x + (ax3 - 24) * ux3, s40.y - (base - ay3) * uy3];
+      const put = (x, y, char, light) => {
+        if (light >= FAINT) g.put(Math.round(x), Math.round(y), char, light, 1);
+      };
+      const art = (x, y, rows, light) => {
+        if (light >= FAINT) stamp(g, Math.round(x), Math.round(y), rows, light);
+      };
+      const head2 = headOnSheet(s40, character, beat);
+      const persona = character !== "original";
+      const [, top] = at3(24, head2.top);
+      const edge = persona ? 37 : 31;
+      const [right] = at3(edge, head2.top);
+      const [outX, outY] = at3(33, head2.top + (persona ? 13 : 3));
+      const [upX, upY] = at3(34, head2.top + (persona ? 4 : -2));
+      const c = d.clock;
+      const fade = Math.min(1, d.age / EDGE2, (d.length - d.age) / EDGE2);
+      switch (d.id) {
+        case "doze":
+          for (let k = 0; k < 3; k++) {
+            const ph3 = (c * 0.45 + k / 3) % 1;
+            put(right + ph3 * 5, top - 1 - ph3 * 4, ph3 < 0.4 ? "z" : "Z", 0.85 * Math.sin(ph3 * Math.PI) * fade);
+          }
+          return;
+        case "hum":
+          for (let k = 0; k < 2; k++) {
+            const ph3 = (c * 0.5 + k / 2) % 1;
+            art(right + 1 + ph3 * 6 + k * 3, top - 3 - ph3 * 4, note, 0.8 * Math.sin(ph3 * Math.PI) * fade);
+          }
+          return;
+        case "bubbles":
+          for (let k = 0; k < 4; k++) {
+            const ph3 = (c * 0.6 + k / 4) % 1;
+            const char = ph3 < 0.3 ? "o" : ph3 < 0.88 ? "O" : "*";
+            const [x, y] = at3(edge + ph3 * 12 + Math.sin(ph3 * 6 + k), head2.mouth - ph3 * 16);
+            put(x, y, char, 0.75 * fade);
+          }
+          return;
+        case "scratch":
+        case "lookAround":
+          if (d.id === "scratch" || c > 1.2 && c < 2.8) put(right + 1, top - 2, "?", (Math.floor(c * 3) % 3 ? 0.9 : 0.6) * fade);
+          return;
+        case "paperPlane": {
+          if (c < 1.1) return;
+          const u = Math.min(1, (c - 1.1) / Math.max(0.5, d.length - 1.1));
+          const x = outX + u * g.cols * 0.3;
+          const y = outY - 6 * Math.sin(u * Math.PI) + u * 3;
+          const light = 0.9 * Math.min(1, (1 - u) * 4);
+          art(x - 2, y - 1, PLANE2, light);
+          return;
+        }
+        case "butterfly": {
+          const angle = c * 1.6 + d.variant * 6;
+          const [x, y] = at3(24 + Math.cos(angle) * 15, head2.top - 3 + Math.sin(angle * 1.3) * 4);
+          const open2 = Math.floor(c * 8) % 2;
+          put(x, y, open2 ? "}" : ")", 0.9 * fade);
+          put(x + 1, y, open2 ? "{" : "(", 0.9 * fade);
+          return;
+        }
+        case "tinker":
+          tinker(g, s40, c, s40.pose.arms === "out", fade);
+          return;
+        case "umbrella": {
+          const [left, rim] = at3(13, head2.top - 4);
+          const [edgeRight] = at3(35, head2.top - 4);
+          const [, ground] = at3(24, base);
+          for (let k = 0; k < 4; k++) {
+            const ph3 = (c * 1.5 + k / 4) % 1;
+            put(k % 2 ? edgeRight : left, rim + ph3 * (ground - rim), ph3 < 0.5 ? "'" : ",", 0.85 * fade);
+          }
+          for (let k = 0; k < 8; k++) put(s40.x + (k - 3.5) * 4, rim - 7 + (c * 8 + k * 1.7) % 6, "/", 0.6 * fade);
+          return;
+        }
+        case "stargaze":
+          for (let k = 0; k < STARS.length; k += 2) {
+            const [x, y] = at3(24 + STARS[k], head2.top + STARS[k + 1]);
+            art(x - 1, y, Math.floor(c * 2 + k) % 3 ? TWINKLE : DOT, (0.65 + 0.3 * Math.sin(c * 4 + k)) * fade);
+          }
+          return;
+        case "moonGaze":
+          art(s40.x + 4, top - 9, crescent2, 0.85 * fade);
+          return;
+        case "catchSnow":
+          for (let k = 0; k < 5; k++) {
+            const ph3 = (c * 0.5 + k * 0.37) % 1;
+            art(outX + (k - 2) * 2 + Math.sin(c + k), outY - 8 + ph3 * 8, k % 2 ? FLAKE : SPECK, 0.9 * Math.sin(ph3 * Math.PI) * fade);
+          }
+          return;
+        case "kite": {
+          const kx3 = upX + 12 + Math.sin(c * 1.2) * 2;
+          const ky3 = upY - 8 + Math.sin(c * 1.7);
+          const light = 0.9 * fade;
+          art(kx3 - 1, ky3 - 1, KITE, light);
+          for (let i = 0; i < 3; i++) put(kx3 - 2 - i, ky3 + 2 + i * 0.6, (Math.floor(c * 4) + i) % 2 ? "~" : "-", light * 0.8);
+          const steps = Math.max(2, Math.round(Math.hypot(kx3 - upX, ky3 - upY) / 2));
+          for (let i = 1; i < steps; i++) put(upX + (kx3 - upX) * i / steps, upY + (ky3 + 1 - upY) * i / steps, ".", 0.5 * fade);
+          return;
+        }
+        case "heartHands": {
+          const ph3 = Math.min(1, Math.max(0, (c - 0.3) / 2));
+          art(s40.x - 2, top - 2 - ph3 * 5, HEART, 0.9 * (1 - ph3 * 0.5) * fade);
+          return;
+        }
+        case "fireflies":
+          for (let k = 0; k < 6; k++) {
+            const angle = c * (0.8 + k * 0.15) + k;
+            const pulse = Math.max(0, Math.sin(c * 4 + k * 1.3));
+            const [x, y] = at3(24 + Math.cos(angle) * 19, head2.top + 10 + Math.sin(angle) * 8);
+            put(x, y, pulse > 0.6 ? "*" : ".", (0.35 + 0.6 * pulse) * fade);
+          }
+          return;
+        // Only the pose (tricks.ts) or the props on the sheet (props.ts): nothing in the grid.
+        case "birdOnHead":
+        case "drink":
+        case "fish":
+        case "juggle":
+        case "kickStone":
+        case "petCat":
+        case "read":
+        case "rubEyes":
+        case "smellFlower":
+        case "spin":
+        case "stretch":
+        case "sunglasses":
+        case "swingLegs":
+        case "waveBye":
+        case "yawn":
+        case "yoyo":
+      }
+    }
+    function tinker(g, s40, age, poking, fade) {
+      const target = tinkerTarget(s40);
+      const put = (x, y, char, light) => {
+        if (light >= FAINT) g.put(x, y, char, light, 1);
+      };
+      if (target === "lamp") {
+        const x = Math.floor(s40.world * 0.52) + 9;
+        put(x - s40.cam + 1, hillGround(g, x) - 6, poking && Math.floor(age * 8) % 2 ? "O" : "*", 0.7 + 0.3 * fade);
+      } else if (target === "cabin") {
+        const cabin = Math.floor(s40.world * 0.7) - s40.cam + 6;
+        const light = poking ? 1 : 0.7;
+        for (const x of [cabin + 5, cabin + 9]) {
+          put(x, g.floor - 2, "#", light * fade);
+          put(x + 1, g.floor - 2, "#", light * fade);
+        }
+        for (let k = 0; k < 3; k++) {
+          const ph3 = (age * 0.7 + k / 3) % 1;
+          put(cabin + 6 + Math.round(ph3 * 3), g.floor - 9 - Math.round(ph3 * 6), "O", 0.6 * Math.sin(ph3 * Math.PI) * fade);
+        }
+      } else if (target === "deck") {
+        const deck = Math.floor(s40.world * 0.53) - s40.cam + 8;
+        for (let k = 0; k < 2; k++) {
+          const ph3 = (age * 0.6 + k / 2) % 1;
+          const light = 0.8 * Math.sin(ph3 * Math.PI) * fade;
+          if (light >= FAINT) stamp(g, deck + 8 + k * 4, Math.round(g.floor - 6 - ph3 * 5), note, light);
+        }
+      }
+    }
+    var HEART, PLANE2, KITE, TWINKLE, DOT, FLAKE, SPECK, STARS, FAINT;
+    var init_effects = __esm({
+      "folia/src/components/visualizer/tune/effects.ts"() {
+        init_actor();
+        init_decorations();
+        init_pet();
+        init_props2();
+        init_stage2();
+        HEART = [".#.#.", "#####", "#####", ".###.", "..#.."];
+        PLANE2 = ["##...", ".####", "##...", "....."];
+        KITE = [".#.", "###", "###", ".#."];
+        TWINKLE = [".#.", "###", ".#.", "..."];
+        DOT = ["...", ".#."];
+        FLAKE = ["#", "#"];
+        SPECK = ["#", "."];
+        STARS = [-12, -10, 10, -14, 2, -20];
+        FAINT = 0.05;
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/display.ts
+    function sheet(width, height, willReadFrequently = false) {
+      const canvas3 = document.createElement("canvas");
+      canvas3.width = width;
+      canvas3.height = height;
+      const ctx2 = canvas3.getContext("2d", { willReadFrequently });
+      if (!ctx2) throw new Error("Canvas 2D unavailable");
+      return ctx2;
+    }
+    function display(pixi, app, grid, weight) {
+      const atlas = sheet(128 * 12, 24);
+      atlas.font = String(weight) + " 20px Consolas, monospace";
+      atlas.textBaseline = "middle";
+      atlas.textAlign = "center";
+      for (let c = 33; c < 127; c++) atlas.fillText(String.fromCharCode(c), c * 12 + 6, 12, 12);
+      const glyphs = new pixi.CanvasSource({ resource: atlas.canvas });
+      const cells2 = new pixi.BufferImageSource({
+        resource: grid.data,
+        width: grid.cols,
+        height: grid.rows,
+        format: "rgba8unorm",
+        scaleMode: "nearest"
+      });
+      const style = new Float32Array([grid.cols, grid.rows, 0, 0]);
+      const paper = new Float32Array(3);
+      const ink2 = new Float32Array(3);
+      const accent = new Float32Array(3);
+      const uniforms = new pixi.UniformGroup({
+        uPrism: { value: 0, type: "f32" },
+        uPaper: { value: paper, type: "vec3<f32>" },
+        uInk: { value: ink2, type: "vec3<f32>" },
+        uAccent: { value: accent, type: "vec3<f32>" },
+        uStyle: { value: style, type: "vec4<f32>" },
+        uWeight: { value: (weight - 500) / 1e3, type: "f32" }
+      });
+      const geometry = new pixi.Geometry({
+        attributes: { aPosition: [0, 0, 1, 0, 1, 1, 0, 1] },
+        indexBuffer: [0, 1, 2, 0, 2, 3]
+      });
+      const shader = new pixi.Shader({
+        glProgram: pixi.GlProgram.from({ vertex: vertex3, fragment: fragment5, name: "tune" }),
+        resources: { uCells: cells2, uAtlas: glyphs, uniforms }
+      });
+      const mesh2 = new pixi.Mesh({ geometry, shader });
+      const ctx2 = sheet(48, 48, true);
+      const texture = new pixi.Texture({ source: new pixi.CanvasSource({ resource: ctx2.canvas, scaleMode: "nearest" }) });
+      const sprite = new pixi.Sprite(texture);
+      const front = new pixi.Container();
+      app.stage.addChild(mesh2, sprite, front);
+      return {
+        /** Lyric sprites go here, above the scenery and the actor. */
+        front,
+        /** Uploads the grid and repaints the actor: once per scene frame. */
+        draw(s40, beat, colors, transparent, character) {
+          style[2] = Number(colors.light);
+          style[3] = Number(transparent);
+          paper.set(colors.paper);
+          ink2.set(colors.ink);
+          uniforms.uniforms.uPrism = Number(character === "gemini");
+          accent.set(accents[character]);
+          uniforms.update();
+          cells2.update();
+          const rim = colors.light ? `rgb(${colors.ink.map((c) => Math.round(c * 255)).join(" ")} / 0.4)` : void 0;
+          const anchor = paintActor(ctx2, s40, beat, character, rim);
+          texture.source.update();
+          const { width, height } = app.screen;
+          sprite.scale.set(Math.min(width, height) / 115);
+          sprite.anchor.set(0.5, anchor / 48);
+          sprite.position.set(Math.round(s40.x * width / grid.cols), Math.round(s40.y * height / grid.rows));
+        },
+        destroy() {
+          if (mesh2.destroyed) return;
+          front.destroy({ children: true });
+          sprite.destroy();
+          texture.destroy(true);
+          mesh2.destroy();
+          geometry.destroy(true);
+          shader.destroy();
+          cells2.destroy();
+          glyphs.destroy();
+        }
+      };
+    }
+    var vertex3, fragment5;
+    var init_display = __esm({
+      "folia/src/components/visualizer/tune/display.ts"() {
+        init_decorations();
+        init_actor();
+        vertex3 = `
+  in vec2 aPosition;
+  out vec2 vUV;
+  void main() {
+      vUV = aPosition;
+      gl_Position = vec4(aPosition * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
+  }`;
+        fragment5 = `
+  in vec2 vUV;
+  out vec4 finalColor;
+  uniform sampler2D uCells;
+  uniform sampler2D uAtlas;
+  uniform vec4 uStyle;
+  uniform vec3 uPaper;
+  uniform vec3 uInk;
+  uniform vec3 uAccent;
+  uniform float uPrism;
+  uniform float uWeight;
+  
+  float block(float code, float y) {
+      if (code < 253.) return 0.;
+      return code > 254. ? 1. : (code > 253. ? step(0.5, y) : 1. - step(0.5, y));
+  }
+  void main() {
+      vec2 p = vUV * uStyle.xy;
+      vec2 local = fract(p);
+      vec3 cell = texture(uCells, (floor(p) + 0.5) / uStyle.xy).rgb;
+      float code = floor(cell.r * 255. + 0.5);
+      float a = cell.g * (code > 252. ? block(code, local.y)
+          : texture(uAtlas, vec2((code + local.x) / 128., local.y)).a);
+      // Extend or trim just the right edge of each continuous bitmap stroke.
+      if (cell.b == 0. && uWeight > 0. && local.x < uWeight && p.x >= 1.) {
+          vec3 prev = texture(uCells, (floor(p) + vec2(-0.5, 0.5)) / uStyle.xy).rgb;
+          if (prev.b == 0.) a = max(a, prev.g * block(floor(prev.r * 255. + 0.5), local.y));
+      } else if (cell.b == 0. && code > 252. && uWeight < 0. && local.x > 1. + uWeight) {
+          vec3 next = texture(uCells, (floor(p) + vec2(1.5, 0.5)) / uStyle.xy).rgb;
+          a *= next.b == 0. ? block(floor(next.r * 255. + 0.5), local.y) : 0.;
+      }
+      // Paper and ink are the theme's background and primary colours; accents darken on light paper.
+      vec3 accent = mix(uAccent, uAccent * 0.55, uStyle.z);
+      if (uPrism > 0.5 && cell.b > 0.) {
+          accent = mix(vec3(0.35, 0.88, 1.), vec3(1., 0.53, 0.93), smoothstep(0.56, 1., cell.b));
+          accent *= 1. - uStyle.z * 0.45;
+      }
+      vec3 ink = mix(uInk, accent, min(1., cell.b * 1.2));
+      finalColor = mix(vec4(uPaper, 1.) * (1. - uStyle.w), vec4(ink, 1.), a);
+  }`;
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/fonts/fusion-pixel-10px.fpx?url
+    var fusion_pixel_10px_default;
+    var init_fusion_pixel_10px = __esm({
+      "folia/src/components/visualizer/tune/fonts/fusion-pixel-10px.fpx?url"() {
+        fusion_pixel_10px_default = "music/assets/tune/fusion-pixel-10px.fpx";
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/keywords.ts
+    function readable(color, paper) {
+      if (contrast(color, paper) >= MIN_CONTRAST) return color;
+      const oklch = hexToOklch(css2(color));
+      const adjusted = oklch ? parseColorChannels(adjustOklchLightnessForContrast(oklch, css2(paper), MIN_CONTRAST)) : null;
+      return adjusted ? [adjusted.r / 255, adjusted.g / 255, adjusted.b / 255] : color;
+    }
+    function keywordTones(theme, lines, paper, ink2, enabled = true) {
+      const matchers = enabled ? prepareWordColorMatchers(theme.wordColors) : [];
+      const inkHex = hex(ink2);
+      const key = [inkHex, hex(paper), ...matchers.map((m) => `${m.color}:${m.cjkPhrases.join("/")}${m.englishWords.join("/")}`)].join("|");
+      if (!matchers.length) return { key, ink: inkHex, of: () => null };
+      const ranges = /* @__PURE__ */ new Map();
+      const colors = /* @__PURE__ */ new Map();
+      const colorOf = (css4) => {
+        let value = colors.get(css4);
+        if (value === void 0) {
+          const parsed = parseColorChannels(css4);
+          value = parsed ? hex(readable([parsed.r / 255, parsed.g / 255, parsed.b / 255], paper)) : inkHex;
+          colors.set(css4, value);
+        }
+        return value;
+      };
+      return {
+        key,
+        ink: inkHex,
+        of(item) {
+          let found = ranges.get(item.index);
+          if (!found) {
+            found = buildWordColorRangesFromMatchers(lines[item.index]?.fullText ?? "", matchers);
+            ranges.set(item.index, found);
+          }
+          if (!found.length) return null;
+          const list = found;
+          return item.letters.map(({ at: at3 }) => {
+            const range = at3 < 0 ? void 0 : list.find((r) => at3 >= r.startOffset && at3 < r.endOffset);
+            return range ? colorOf(range.color) : inkHex;
+          });
+        }
+      };
+    }
+    var MIN_CONTRAST, hex, linear2, luminance2, contrast, css2;
+    var init_keywords = __esm({
+      "folia/src/components/visualizer/tune/keywords.ts"() {
+        init_colorMix();
+        init_themeColorMath();
+        init_wordColoring();
+        MIN_CONTRAST = 3;
+        hex = (rgb) => Math.round(rgb[0] * 255) << 16 | Math.round(rgb[1] * 255) << 8 | Math.round(rgb[2] * 255);
+        linear2 = (c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        luminance2 = (rgb) => 0.2126 * linear2(rgb[0]) + 0.7152 * linear2(rgb[1]) + 0.0722 * linear2(rgb[2]);
+        contrast = (a, b) => {
+          const [hi3, lo3] = [luminance2(a), luminance2(b)].sort((x, y) => y - x);
+          return (hi3 + 0.05) / (lo3 + 0.05);
+        };
+        css2 = (rgb) => `#${hex(rgb).toString(16).padStart(6, "0")}`;
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/lyricLayer.ts
+    function paintBanner(item, height, weight, tones) {
+      const rows = 2 * height;
+      const canvas3 = document.createElement("canvas");
+      canvas3.width = Math.max(1, item.width * SCALE + SCALE);
+      canvas3.height = Math.max(1, rows * SCALE);
+      const ctx2 = canvas3.getContext("2d");
+      if (!ctx2) return canvas3;
+      const colors = tones.of(item);
+      ctx2.fillStyle = css3(tones.ink);
+      const extend = Math.round(weight * SCALE);
+      item.letters.forEach((letter, i) => {
+        if (colors) ctx2.fillStyle = css3(colors[i]);
+        const on3 = /* @__PURE__ */ new Set();
+        const bits = [];
+        for (const [x, row, block] of letter.glyph.pixels) {
+          const code = block.charCodeAt(0);
+          if (code !== 254) bits.push([x, row * 2]);
+          if (code !== 253) bits.push([x, row * 2 + 1]);
+        }
+        for (const [x, y] of bits) on3.add(`${x},${y}`);
+        for (const [x, y] of bits) {
+          const end = !on3.has(`${x + 1},${y}`);
+          const width = end ? Math.max(1, SCALE + extend) : SCALE;
+          ctx2.fillRect((letter.offset + x) * SCALE, y * SCALE, width, SCALE);
+        }
+      });
+      return canvas3;
+    }
+    function lyricLayer(pixi, parent) {
+      const layer = new pixi.Container();
+      parent.addChild(layer);
+      let slots = /* @__PURE__ */ new Map();
+      let weight = 0;
+      let tones = { key: "", ink: 16777215, of: () => null };
+      function release(slot) {
+        const pieces = [slot.sung.texture, slot.rest.texture];
+        slot.sung.destroy();
+        slot.rest.destroy();
+        for (const piece of pieces) piece.destroy(false);
+        slot.base.destroy(true);
+      }
+      function slotFor(item, height) {
+        let slot = slots.get(item);
+        if (slot) return slot;
+        const source = new pixi.CanvasSource({ resource: paintBanner(item, height, weight, tones), scaleMode: "nearest" });
+        const base = new pixi.Texture({ source });
+        const piece = () => new pixi.Texture({ source, frame: new pixi.Rectangle(0, 0, source.width, source.height), dynamic: true });
+        slot = { item, sung: new pixi.Sprite(piece()), rest: new pixi.Sprite(piece()), base, used: false };
+        layer.addChild(slot.sung, slot.rest);
+        slots.set(item, slot);
+        return slot;
+      }
+      function crop(sprite, from, to3) {
+        const texture = sprite.texture;
+        const width = Math.max(0, to3 - from) * SCALE;
+        sprite.visible = width > 0;
+        if (!sprite.visible) return;
+        if (texture.frame.x !== from * SCALE || texture.frame.width !== width) {
+          texture.frame.x = from * SCALE;
+          texture.frame.width = width;
+          texture.update();
+        }
+      }
+      return {
+        /** Font weight as the grid shader's stroke adjustment; a change repaints every banner. */
+        setWeight(next) {
+          if (next === weight) return;
+          weight = next;
+          this.clear();
+        },
+        draw(layout, height, cellWidth, cellHeight, colors) {
+          if (colors.key !== tones.key) this.clear();
+          tones = colors;
+          for (const slot of slots.values()) slot.used = false;
+          for (const { item, left, lit, light } of layout) {
+            const slot = slotFor(item, height);
+            slot.used = true;
+            const split = lit < 0 ? 0 : lit >= item.letters.length ? item.width + 1 : item.letters[lit].offset;
+            const x = left * cellWidth;
+            const scaleX = cellWidth / SCALE;
+            const scaleY = cellHeight / 2 / SCALE;
+            for (const [sprite, from, to3, alpha] of [
+              [slot.sung, 0, split, 1],
+              [slot.rest, split, item.width + 1, light]
+            ]) {
+              crop(sprite, from, to3);
+              sprite.scale.set(scaleX, scaleY);
+              sprite.position.set(x + from * cellWidth, item.y * cellHeight);
+              sprite.alpha = alpha;
+            }
+          }
+          for (const [item, slot] of slots) {
+            if (slot.used) continue;
+            release(slot);
+            slots.delete(item);
+          }
+        },
+        clear() {
+          for (const slot of slots.values()) release(slot);
+          slots = /* @__PURE__ */ new Map();
+        },
+        destroy() {
+          this.clear();
+          layer.destroy();
+        }
+      };
+    }
+    var SCALE, css3;
+    var init_lyricLayer = __esm({
+      "folia/src/components/visualizer/tune/lyricLayer.ts"() {
+        SCALE = 4;
+        css3 = (color) => `#${color.toString(16).padStart(6, "0")}`;
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/lyrics.ts
+    function pixelFont(bytes, fallback) {
+      const view = new DataView(bytes);
+      const magic = bytes.byteLength >= 12 ? String.fromCharCode(...new Uint8Array(bytes, 0, 4)) : "";
+      const rows = magic ? view.getUint8(4) : 0;
+      const baseline = magic ? view.getUint8(5) : 0;
+      const count = magic ? view.getUint32(8, true) : 0;
+      if (magic !== "FPX1" || bytes.byteLength < 12 + count * (5 + rows * 2)) throw new Error("Tune: not a pixel font");
+      const cache2 = /* @__PURE__ */ new Map();
+      return {
+        height: Math.ceil(rows / 2),
+        glyph(char) {
+          const code = char.codePointAt(0) ?? 0;
+          const cached = cache2.get(code);
+          if (cached) return cached;
+          let lo3 = 0;
+          let hi3 = count;
+          while (lo3 < hi3) {
+            const mid = lo3 + hi3 >>> 1;
+            if (view.getUint32(12 + mid * 4, true) < code) lo3 = mid + 1;
+            else hi3 = mid;
+          }
+          const found = lo3 < count && view.getUint32(12 + lo3 * 4, true) === code;
+          const blank = !found && /[\p{M}\p{Cf}\s]/u.test(char);
+          const drawn = found || blank ? null : fallback?.(char, rows, baseline) ?? null;
+          const width = found ? view.getUint8(12 + count * 4 + lo3) : blank ? /\s/u.test(char) ? 4 : 0 : drawn ? drawn.width : 10;
+          const pixels = [];
+          const bits = (y) => {
+            if (y >= rows) return 0;
+            if (found) return view.getUint16(12 + count * 5 + (lo3 * rows + y) * 2, true);
+            if (drawn) return drawn.rows[y] ?? 0;
+            if (blank || y < 3 || y > rows - 3) return 0;
+            return y === 3 || y === rows - 3 ? 65280 : 33024;
+          };
+          for (let y = 0; y < rows; y += 2) {
+            const top = bits(y);
+            const bottom = bits(y + 1);
+            for (let x = 0; x < width; x++) {
+              const mask = 32768 >>> x;
+              const block = (top & mask ? 1 : 0) + (bottom & mask ? 2 : 0);
+              if (block) pixels.push([x, y / 2, String.fromCharCode(252 + block)]);
+            }
+          }
+          const glyph = { width, pixels };
+          cache2.set(code, glyph);
+          return glyph;
+        }
+      };
+    }
+    function prepareLyrics(lines, font) {
+      return lines.flatMap((line2, index) => {
+        if (/^[.…。\s]*$/u.test(line2.fullText)) return [];
+        let width = 0;
+        let cursor = 0;
+        const letters = buildLineGraphemeTimeline(line2).flatMap(({ char, startTime }) => {
+          const found = line2.fullText.indexOf(char, cursor);
+          if (found >= 0) cursor = found + char.length;
+          return Array.from(char.normalize("NFC"), (c) => {
+            const glyph = font.glyph(c);
+            const offset = width;
+            width += glyph.width;
+            return { char: c, offset, glyph, startTime, at: found };
+          });
+        });
+        return [{ index, start: line2.startTime, end: line2.endTime, width, letters }];
+      });
+    }
+    function breakable(letters, i) {
+      const before = letters[i - 1].char;
+      const after = letters[i].char;
+      if (space.test(after) || closing.test(after) || opening.test(before)) return false;
+      return space.test(before) || wide(before) || wide(after);
+    }
+    function wrapLine(line2, max) {
+      if (line2.width <= max || line2.letters.length < 2 || max < 1) return [line2];
+      const cuts = [];
+      let from = 0;
+      while (from < line2.letters.length - 1 && line2.width - line2.letters[from].offset > max) {
+        const rest = line2.width - line2.letters[from].offset;
+        const ideal = line2.letters[from].offset + rest / Math.ceil(rest / max);
+        let best = -1;
+        for (let i = from + 1; i < line2.letters.length; i++) {
+          const offset = line2.letters[i].offset;
+          if (offset - line2.letters[from].offset > max) break;
+          if (breakable(line2.letters, i) && (best < 0 || Math.abs(offset - ideal) < Math.abs(line2.letters[best].offset - ideal))) best = i;
+        }
+        if (best < 0) {
+          best = from + 1;
+          while (best + 1 < line2.letters.length && line2.letters[best + 1].offset - line2.letters[from].offset <= max) best++;
+        }
+        cuts.push(best);
+        from = best;
+      }
+      const bounds = [0, ...cuts, line2.letters.length];
+      return bounds.slice(1).flatMap((end, k) => {
+        let start = bounds[k];
+        while (start < end && space.test(line2.letters[start].char)) start++;
+        let stop = end;
+        while (stop > start && space.test(line2.letters[stop - 1].char)) stop--;
+        if (start === stop) return [];
+        const left = line2.letters[start].offset;
+        const letters = line2.letters.slice(start, stop).map((letter) => ({ ...letter, offset: letter.offset - left }));
+        const last = letters[letters.length - 1];
+        return [{
+          index: line2.index,
+          start: k ? letters[0].startTime : line2.start,
+          end: end < line2.letters.length ? line2.letters[end].startTime : line2.end,
+          width: last.offset + last.glyph.width,
+          letters
+        }];
+      });
+    }
+    function planLyrics(song, grid, height, top = 0) {
+      const { cols, rows } = grid;
+      const margin = marginOf(cols);
+      const first = Math.max(Math.ceil(rows * 0.06), top);
+      const band2 = Math.max(0, Math.floor(rows * 0.35) - first);
+      const lanes = Math.max(1, Math.min(3, Math.floor((band2 + 2) / (height + 2))));
+      const pitch = Math.max(height + 1, Math.floor(band2 / lanes));
+      const available = Array(lanes).fill(-Infinity);
+      const banners = song.flatMap((line2) => wrapLine(line2, cols - 2 * margin));
+      const total = banners.reduce((sum, line2) => sum + line2.width + 8, 0);
+      const span3 = banners.length ? banners[banners.length - 1].start - banners[0].start + 8 : 8;
+      const speed = Math.min(cols * 3 / 13, Math.max(cols / 13, total * 1.15 / span3 / lanes));
+      const items = banners.map((line2) => {
+        const lead = Math.max(0.3 * cols, Math.min(line2.width + margin, cols));
+        const desired = line2.start - lead / speed;
+        const lane = available.indexOf(Math.min(...available));
+        const spawn2 = Math.max(desired, available[lane]);
+        const y = first + lane * pitch + Math.max(0, Math.floor((pitch - height) / 2));
+        const item = { ...line2, spawn: spawn2, y, lane, exit: 0 };
+        const after = spawn2 + (line2.width + 8) / speed;
+        available[lane] = Math.min(after, Math.max(after - lateOf(item, cols, speed) / speed, item.start));
+        item.exit = sungLeft(item, item.end, cols, speed);
+        return item;
+      });
+      const byIndex = /* @__PURE__ */ new Map();
+      for (const item of items) byIndex.set(item.index, [...byIndex.get(item.index) ?? [], item]);
+      return { items, byIndex, speed, height, lanes };
+    }
+    function lateOf(item, cols, speed) {
+      const margin = marginOf(cols);
+      return Math.max(0, cols - (item.start - item.spawn) * speed - Math.max(margin, cols - item.width - margin));
+    }
+    function caughtUp(item, now, cols, speed) {
+      const late = lateOf(item, cols, speed);
+      const glide = Math.max(CATCH_UP, late / cols * GLIDE);
+      return late * smooth15(Math.min(1, Math.max(0, (now - item.start + glide) / glide)));
+    }
+    function leftOf(item, now, cols, speed) {
+      if (now < item.start) return cols - (now - item.spawn) * speed - caughtUp(item, now, cols, speed);
+      if (now < item.end) return sungLeft(item, now, cols, speed);
+      return item.exit - (now - item.end) * speed;
+    }
+    function sungLeft(item, now, cols, speed) {
+      const drift = cols - (now - item.spawn) * speed - caughtUp(item, now, cols, speed);
+      const duration = Math.max(1e-3, item.end - item.start);
+      const progress = Math.min(1, Math.max(0, (now - item.start) / (duration * 0.9)));
+      const target = item.width > cols * 0.3 ? cols * 0.7 - (item.width - cols * 0.3) * progress : Infinity;
+      const letter = item.letters[sungCount(item, now) - 1] ?? item.letters[0];
+      const right = cols - letter.offset - letter.glyph.width;
+      return Math.max(-letter.offset, Math.min(drift, target, right));
+    }
+    function sungCount(item, now) {
+      let count = 0;
+      while (count < item.letters.length && item.letters[count].startTime <= now) count++;
+      return count;
+    }
+    function layoutLyrics(plan, cols, now, active) {
+      const parts = plan.byIndex.get(active) ?? [];
+      let current;
+      for (const part of parts) if (!current || part.start <= now) current = part;
+      const lanes = Array.from({ length: plan.lanes }, () => []);
+      for (const item of plan.items) {
+        const left = leftOf(item, now, cols, plan.speed);
+        if (left > 2 * cols || left + item.width < -cols) continue;
+        lanes[item.lane].push({ item, left });
+      }
+      const layout = [];
+      for (const lane of lanes) {
+        for (let i = lane.length - 2; i >= 0; i--) {
+          if (lane[i + 1].left < cols) lane[i].left = Math.min(lane[i].left, lane[i + 1].left - lane[i].item.width - GAP2);
+        }
+        for (const { item, left } of lane) {
+          if (left >= cols || left + item.width < 0) continue;
+          const sung = item.index === active;
+          const entry = { item, left, lit: sung && item.start <= now ? sungCount(item, now) : -1, light: sung ? 0.5 : 0.3 };
+          if (item === current) layout.unshift(entry);
+          else layout.push(entry);
+        }
+      }
+      return layout;
+    }
+    function clearLyrics(grid, layout, height, pad) {
+      for (const { item, left } of layout) {
+        for (let row = item.y - 1; row < item.y + height + 1; row++) {
+          if (row < 0 || row >= grid.rows) continue;
+          const start = row * grid.cols + Math.max(0, Math.floor(left) - pad);
+          const end = row * grid.cols + Math.min(grid.cols, Math.ceil(left + item.width) + pad);
+          if (end > start) grid.data.fill(0, start * 4, end * 4);
+        }
+      }
+    }
+    var space, closing, opening, wide, CATCH_UP, GLIDE, GAP2, marginOf, smooth15;
+    var init_lyrics = __esm({
+      "folia/src/components/visualizer/tune/lyrics.ts"() {
+        init_graphemeTiming();
+        space = /\s/u;
+        closing = /[，。、！？：；,.!?:;)\]}）】」』》〉…~〜ーっッ]/u;
+        opening = /[([{（【「『《〈]/u;
+        wide = (char) => (char.codePointAt(0) ?? 0) >= 11904;
+        CATCH_UP = 0.6;
+        GLIDE = 0.75;
+        GAP2 = 4;
+        marginOf = (cols) => Math.max(2, Math.round(cols * 0.04));
+        smooth15 = (k) => k * k * (3 - 2 * k);
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/landscape.ts
+    function halo(g, t) {
+      const r = Math.min(g.cols * 0.21, g.rows * 0.174);
+      for (let y = Math.floor(g.horizon - 1.2 * r); y < g.horizon + r; y++) {
+        for (let x = 0; x < g.cols; x++) {
+          const dx3 = (x - g.cols / 2) / (2 * r);
+          const d = Math.hypot(dx3, (y - g.horizon) / r);
+          const k = dx3 < 0 ? x + y : x - y;
+          if (d < 0.58) g.put(x, y, noise(x + Math.floor(t * 2), y) > 0.93 ? "~" : " ", 0.24);
+          else if (d < 1 && Math.abs(dx3) < 0.8) g.put(x, y, noise(x, y) > 0.97 ? "^" : "V", 0.85 - 0.4 * d);
+          else if (d < 1.16 && k % (d < 1 ? 3 : 4) === 0) g.put(x, y, dx3 < 0 ? "/" : "\\", 0.44);
+        }
+      }
+      for (let i = 0; i < 6; i++) {
+        const x = Math.floor((noise(i, 22) * g.cols + t * (1.5 + i * 0.6)) % (g.cols + 18));
+        g.art(x - 18, Math.floor(g.horizon - r * (0.62 + i * 0.06)), ["-".repeat(5 + Math.floor(noise(i, 21) * 13))], 0.84);
+      }
+    }
+    function tree(g, x, base, size, pine) {
+      if (x < -size || x > g.cols + size) return;
+      for (let i = 0; i < size; i++) {
+        const w = Math.floor(pine ? i * 0.66 - i % 3 * 0.4 : size * 0.65 * Math.sin(Math.PI * i / size));
+        for (let dx3 = -w; dx3 <= w; dx3++) {
+          const n = noise(dx3, i);
+          if (n > 0.1) g.put(x + dx3, base - size + i - 2, pine ? "/\\A^"[Math.floor(n * 4)] : "%@#x"[Math.floor(n * 4)], 0.65 - i / size * 0.43);
+        }
+        if (i < size / 2) g.put(x, base - i, "|", 0.43);
+      }
+    }
+    function camp(g, s40) {
+      const cabin = Math.floor(s40.world * 0.7) - s40.cam + 6;
+      g.art(cabin - 9, g.floor, [
+        "        /\\____||___",
+        "       /%%\\%%%%%%%%\\",
+        "      /%%%%\\%%%%%%%%\\",
+        "     /______\\________\\",
+        "     | .--. | []  [] |",
+        "     | | o| |        |",
+        "_____|_|__|_|________|"
+      ]);
+      for (let i = 0; i < 7; i++) g.put(cabin + 5 + Math.round(Math.sin(s40.t + i)), g.floor - 7 - i, "~", 0.6 - i / 14);
+      const fire = Math.floor(s40.world * 0.32) - s40.cam + 18;
+      g.art(fire - 4, g.floor, ["  ( ( )", " ( ^ ) )", "  )(( (", "==XXXXX=="], 0.92);
+      for (let k = 0; k < 17; k++) {
+        const h = (s40.t * 4 + noise(k, 1) * 10) % 10;
+        g.put(fire + Math.round(Math.sin(h + k) * 2), g.floor - 1 - Math.floor(h), h > 4 ? "*" : "^", 1 - h / 10);
+      }
+      for (let i = 0; i < g.cols; i++) {
+        const y = Math.floor((noise(i, 21) * g.rows + s40.t * (2 + i % 4)) % g.rows);
+        if (y > g.rows * 0.36) g.put(Math.floor((i + 4 * Math.sin(i + s40.t)) % g.cols), y, i % 4 ? "." : "*", 0.83);
+      }
+    }
+    function landscape(g, s40) {
+      const { scene, t, cam, world } = s40;
+      const flight = scene === 0;
+      const snow = scene === 3;
+      const scroll = flight ? t * g.cols * 0.04 : cam;
+      if (flight) halo(g, t);
+      else g.art(Math.floor(g.cols * 0.79 - cam * 0.08), Math.floor(g.rows * 0.44), [" ,--.", "/@@( ", "|@@( ", " \\@@) ", "  -- "], 0.92);
+      for (let x = 0; x < g.cols; x++) {
+        const wx3 = x + Math.floor(scroll);
+        const far = x + Math.floor(scroll * 0.35);
+        const ground = scene === 1 ? hillGround(g, wx3) : g.floor;
+        const ridge = Math.floor(g.horizon + g.rows * (flight ? 0.07 : 0.02) - g.rows * ((snow ? 0.16 : 0.08) * terrain(far / 26, 1) + 0.035 * terrain(far / 7, 2)));
+        const near = Math.floor(g.horizon + g.rows * (0.13 - terrain((x + scroll * 0.65) / 18, 3) * 0.06));
+        for (let y = ridge; y < g.rows; y++) {
+          const n = noise(y >= near ? wx3 : far, y);
+          if (y < near) {
+            g.put(x, y, y === ridge ? "^" : "xXo=#%/\\|"[Math.floor(n * 9)], (snow && y - ridge < 3 ? 0.78 : 0.46) - (y - ridge) * 0.017);
+          } else if (y < ground || flight) {
+            g.put(x, y, y === near ? "A" : " /\\|,  #"[Math.floor(n * 7)], 0.27 + n * 0.22);
+          } else {
+            const glow = snow ? 0.5 * Math.exp(-Math.hypot(wx3 - world * 0.32 - 18, 2 * (y - ground)) / 16) : 0;
+            g.put(x, y, y === ground ? "_" : "  .,:~"[Math.floor(n * 6)], 0.22 + glow + n * 0.25);
+          }
+        }
+        if (scene === 1 && wx3 % 7 === 0) g.art(x, ground, ["|------", "|      "], 0.55);
+      }
+      if (flight) return;
+      for (const p of [0.04, 0.09, 0.23, 0.44, 0.61, 0.79, 0.95]) {
+        const x = Math.floor(p * world);
+        tree(g, x - cam, snow ? g.floor : hillGround(g, x), Math.floor(g.rows * (0.15 + noise(x, 4) * 0.11)), snow);
+      }
+      if (snow) camp(g, s40);
+      else {
+        const x = Math.floor(world * 0.52) + 9;
+        g.art(x - cam, hillGround(g, x), [" _ ", "(o)", " | ", " | ", " | ", " | ", " | ", "_|_"], 0.94);
+      }
+    }
+    var init_landscape = __esm({
+      "folia/src/components/visualizer/tune/landscape.ts"() {
+        init_grid();
+        init_stage2();
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/scenes.ts
+    function room(g, s40) {
+      const { cam, world, t } = s40;
+      const at3 = (p) => Math.floor(world * p) - cam;
+      const f = g.floor;
+      for (let x = 0; x < g.cols; x++) {
+        const wx3 = x + cam;
+        for (let y = 0; y < g.rows; y++) {
+          const beam = Math.abs(wx3 - world * 0.3 + 12);
+          const light = 0.17 + 0.47 * Math.exp(-Math.hypot(beam, (y - f + 6) * 2) / 16);
+          if (y > f) {
+            const seam = Math.floor((x - g.cols / 2) / (1 + (y - f) / 12) + cam) % 11 === 0;
+            g.put(x, y, seam ? x > g.cols / 2 ? "\\" : "/" : y % 4 === 0 ? "_" : ".", light);
+          } else {
+            const wall2 = y > f - 5 ? "|   " : ["|   .   ", "|  .:.  ", "|   .   ", "|       "][y % 4];
+            g.put(x, y, y === f || y === f - 5 ? "=" : wall2[wx3 % wall2.length], light);
+          }
+        }
+        const wire = Math.floor(g.rows * 0.38 + 1.6 * Math.sin(wx3 / 9));
+        g.put(x, wire, "-", 0.38);
+        if (wx3 % 5 === 0) g.put(x, wire + 1, "*", 0.8 + 0.2 * Math.sin(wx3 + t));
+      }
+      for (let dx3 = -14; dx3 <= 14; dx3++) {
+        for (let dy3 = 0; dy3 < 12; dy3++) {
+          const rain = noise(dx3, dy3 - Math.floor(t * 11));
+          const pane = dx3 % 14 === 0 ? "|" : dy3 % 11 === 0 ? "=" : rain > 0.86 ? "/" : " ";
+          g.put(at3(0.13) + dx3, f - 15 + dy3, pane, 0.55);
+        }
+      }
+      g.art(at3(0.13) - 9, f - 11, [" .-. ", "(   )", " '-' "], 0.95);
+      g.art(at3(0.13) - 9, f - 1, [".----------------.", "||||||||||||||||||", "'----------------'"]);
+      const desk = at3(0.3);
+      g.art(desk - 16, f, ["________________________________", "|                   |__________|", "|                   |    o     |", "|                   |__________|", "|                              |"]);
+      g.art(desk - 15, f - 5, ["  /__\\ ", "   :\\  ", "  .:.\\ ", " .::./ ", "...:|..", "  _|_  "], 0.9);
+      g.art(desk + 10, f - 5, ["\\|/", "vYv", "\\_/"]);
+      g.art(desk - 7, f - 12, ["+-------------+", "| [] ~~  *  []|", "|  ~~~  []  ~ |", "+-------------+"]);
+      const deck = at3(0.53) + 8;
+      const spin = s40.trick?.id === "tinker" && Math.abs(s40.spot - 0.53) < 0.01 ? 24 : 6;
+      g.art(deck, f, ["  ___________  ", " |  ( " + "|/-\\"[Math.floor(t * spin) % 4] + " )  o | ", " |===========| ", " |  [_] [_]  | ", " |___________| "]);
+      for (const x of [deck - 5, deck + 16]) g.art(x, f, [".--.", "|()|", "|  |", "|()|", "'--'"]);
+      g.art(deck + 2, f - 9, ["+---------+", '|  .-"-.  |', "| ( (@) ) |", "|  '-.-'  |", "+---------+"]);
+      const k = at3(0.75);
+      g.art(k - 22, f, [" ______ ", "|      |", "|    ==|", "|______|", "|      |", "|    ==|", "|      |", "|      |", "|______|"]);
+      g.art(k - 12, f, ["=========================", "|     |     |     |     |", "|   o |  o  |  o  | o   |", "|_____|_____|_____|_____|"]);
+      g.art(k + 6, f - 4, ["  _  ", " (_)_", "|___|D"]);
+      g.art(k - 13, f - 10, [" ________________________ ", "|     |     |     |     |", "|   o |  o  |  o  | o   |", "|_____|_____|_____|_____|"]);
+      g.art(at3(0.91) - 12, f, [" ______________________ ", "/|  .--.        .--.  |\\", "||__'--'________'--'__||", "|/%%%%%%%%%%%%%%%%%%%%\\|", " ||                  || "]);
+      g.art(at3(0.91) + 14, f, [" ___ ", "/___\\", "  |  ", "  |  ", "  |  ", "  |  ", "  |  ", " _|_ "]);
+    }
+    function drawScene(g, scene, t, walk = t, pose, trick = null) {
+      const s40 = stage2(g, scene, t, walk, pose, trick);
+      g.data.fill(0);
+      if (scene === 2) room(g, s40);
+      else {
+        for (let x = 0; x < g.cols; x++) {
+          const wx3 = x + Math.floor(s40.cam * 0.12);
+          const cloud = terrain((wx3 + t * 2) / 13, 9);
+          for (let y = 0; y < g.horizon + 6; y++) {
+            const n = noise(wx3, y);
+            const v4 = y / g.rows;
+            if (n > 0.984) g.put(x, y, n > 0.997 ? "*" : ".", 0.63 + 0.26 * Math.sin(t * 2 + wx3));
+            else if (scene === 3 && v4 > 0.32 && v4 < 0.41 + cloud * 0.09) g.put(x, y, "|:."[Math.floor(n * 3)], cloud * 0.53);
+            else if (v4 > 0.4 && Math.abs(v4 - 0.49 + cloud * 0.06) < 0.023 && n < cloud) g.put(x, y, "~-="[Math.floor(n * 3)], 0.41);
+            else if (n < v4 * 0.72) g.put(x, y, n < 0.1 ? "." : ":", v4 * 0.6);
+          }
+        }
+        landscape(g, s40);
+      }
+      for (let y = 0; y < g.rows; y++) {
+        const fade = y < g.rows * 0.36 ? 0.28 : Math.max(0.25, 1 - Math.max(0, y / g.rows - 0.8) * 5);
+        if (fade === 1) continue;
+        for (let x = 0; x < g.cols; x++) g.data[(y * g.cols + x) * 4 + 1] *= fade;
+      }
+      return s40;
+    }
+    var init_scenes2 = __esm({
+      "folia/src/components/visualizer/tune/scenes.ts"() {
+        init_grid();
+        init_landscape();
+        init_stage2();
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/tricks.ts
+    function edgeOf(d) {
+      return d.age < EDGE2 || d.length - d.age < EDGE2;
+    }
+    function perform(pose, d, hands) {
+      if (!d) return pose;
+      const base = { ...pose, dip: 0, step: 0 };
+      if (edgeOf(d)) {
+        const low = SITS.has(d.id) && pose.low < 2 ? 1 : pose.low;
+        return { ...base, low, air: low > 0 ? 0 : pose.air };
+      }
+      const c = d.clock;
+      const patch = ON[d.id]({ c, d, hands });
+      const merged = { ...base, ...patch, air: Math.max(pose.air, patch.air ?? 0) };
+      if (!hands) merged.arms = pose.arms;
+      if (!SITS.has(d.id)) merged.low = pose.low;
+      if (merged.low > 0) {
+        merged.air = 0;
+        merged.dip = 0;
+      }
+      return merged;
+    }
+    var cycle, ON, SITS;
+    var init_tricks = __esm({
+      "folia/src/components/visualizer/tune/tricks.ts"() {
+        init_pet();
+        cycle = (c, per, count) => Math.floor(c / per) % count;
+        ON = {
+          // The middle third of it (by its real length, so a calm theme stretches as long), mouth open; no hop.
+          stretch: ({ d }) => ({ arms: "up", eyes: "closed", mouth: d.age > d.length * 0.35 && d.age < d.length * 0.7 }),
+          yawn: ({ c, hands }) => ({ arms: hands ? "mouth" : "down", eyes: "closed", mouth: c % 2.2 < 1.6 }),
+          swingLegs: ({ c }) => ({ low: 2, kick: cycle(c, 0.4, 2) ? 1 : -1, gaze: [0, 1, 0, -1][cycle(c, 1.6, 4)] }),
+          lookAround: ({ c }) => ({ gaze: [-1, -1, 0, 1, 1, 0][cycle(c, 0.6, 6)], up: cycle(c, 1.8, 3) === 2 }),
+          scratch: ({ c }) => ({ arms: "head", side: cycle(c, 0.15, 2), eyes: cycle(c, 1, 3) === 1 ? "closed" : "auto" }),
+          rubEyes: ({ c }) => ({ arms: "eyes", side: cycle(c, 0.2, 2), eyes: "closed" }),
+          doze: ({ c, hands }) => ({ eyes: "closed", dip: Math.sin(c * 1.4) > 0.2 ? 1 : 0, arms: hands ? "hold" : "down" }),
+          read: ({ hands }) => ({ arms: hands ? "hold" : "down", eyes: "down" }),
+          drink: ({ c, hands }) => {
+            const sip = hands && c % 2.6 > 1.5;
+            return { arms: hands ? sip ? "mouth" : "hold" : "down", eyes: sip ? "closed" : "auto" };
+          },
+          hum: ({ c }) => ({ eyes: cycle(c, 1.2, 3) ? "closed" : "auto", mouth: cycle(c, 0.5, 2) === 1, gaze: cycle(c, 0.8, 2) ? 1 : -1 }),
+          bubbles: ({ c }) => ({ mouth: c % 1.4 < 0.4, up: true }),
+          yoyo: ({ c }) => ({ arms: "out", eyes: "down", side: cycle(c, 0.45, 2) }),
+          juggle: () => ({ arms: "hold", up: true }),
+          paperPlane: ({ c }) => c < 0.9 ? { arms: "hold", eyes: "down" } : c < 1.4 ? { arms: "out", gaze: 1 } : { gaze: 1, up: true },
+          butterfly: ({ c, d }) => {
+            const hop = c % 1.8 > 1.3;
+            return { gaze: Math.sin(c * 2 + d.variant * 6) > 0 ? 1 : -1, up: true, air: hop ? 1 : 0, arms: hop ? "up" : "down" };
+          },
+          kickStone: ({ c }) => c > 0.8 && c < 1.15 ? { kick: 1, step: 3, gaze: 1 } : { eyes: c < 0.8 ? "down" : "auto", gaze: 1 },
+          tinker: ({ c }) => ({ arms: c % 1.2 < 0.7 ? "out" : "down", gaze: 1 }),
+          spin: ({ c }) => ({ flip: cycle(c, 0.2, 2) === 1, air: cycle(c, 0.4, 2) }),
+          umbrella: ({ hands }) => ({ arms: hands ? "head" : "down", side: 0, up: true }),
+          stargaze: () => ({ up: true }),
+          smellFlower: ({ c }) => ({ arms: "mouth", eyes: c > 0.6 ? "closed" : "auto" }),
+          petCat: ({ c }) => ({ arms: c % 1 < 0.6 ? "low" : "out", eyes: "down", gaze: 1 }),
+          catchSnow: ({ c }) => ({ arms: "out", up: c % 2 < 1.2, eyes: c % 2 < 1.2 ? "auto" : "down" }),
+          moonGaze: () => ({ up: true }),
+          kite: ({ c }) => ({ arms: "up", up: true, gaze: 1, side: cycle(c, 0.7, 2) }),
+          heartHands: () => ({ arms: "chest", eyes: "closed" }),
+          // Eyes level: looking up would show a row of them over the glasses.
+          sunglasses: () => ({ gaze: 0, up: false }),
+          birdOnHead: ({ c }) => ({ up: true, gaze: cycle(c, 1.5, 2) ? 1 : 0 }),
+          fireflies: ({ c, d }) => ({ gaze: Math.round(Math.sin(c * 1.3 + d.variant * 6)), up: Math.cos(c * 1.3) > 0 }),
+          fish: ({ c }) => ({ arms: "hold", eyes: c % 1.6 < 0.8 ? "down" : "auto" }),
+          waveBye: ({ c }) => ({ arms: "wave", side: cycle(c, 0.3, 2) })
+        };
+        SITS = /* @__PURE__ */ new Set(["swingLegs"]);
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/runtime.ts
+    function palette(theme) {
+      const paper = channels(theme.backgroundColor, [0.11, 0.11, 0.11]);
+      const ink2 = channels(theme.primaryColor, [0.87, 0.87, 0.87]);
+      const luma2 = 0.2126 * paper[0] + 0.7152 * paper[1] + 0.0722 * paper[2];
+      return { paper, ink: ink2, light: luma2 > 0.5 };
+    }
+    function canvasGlyphs() {
+      const canvas3 = document.createElement("canvas");
+      canvas3.width = 32;
+      canvas3.height = 32;
+      const ctx2 = canvas3.getContext("2d", { willReadFrequently: true });
+      return (char, rows, baseline) => {
+        if (!ctx2 || rows > 32) return null;
+        ctx2.clearRect(0, 0, 32, 32);
+        ctx2.font = `${baseline}px sans-serif`;
+        ctx2.textBaseline = "alphabetic";
+        ctx2.fillStyle = "#fff";
+        ctx2.fillText(char, 0, baseline);
+        const width = Math.min(16, Math.max(1, Math.round(ctx2.measureText(char).width)));
+        const { data } = ctx2.getImageData(0, 0, 16, rows);
+        const masks = Array.from({ length: rows }, (_, y) => {
+          let mask = 0;
+          for (let x = 0; x < width; x++) if (data[(y * 16 + x) * 4 + 3] > 110) mask |= 32768 >>> x;
+          return mask;
+        });
+        return masks.some(Boolean) ? { width: width + 1, rows: masks } : null;
+      };
+    }
+    async function createRuntime(host, song, signal, read2) {
+      const [pixi, bytes] = await Promise.all([loadPixi(), fetch(fusion_pixel_10px_default, { signal }).then((response) => {
+        if (!response.ok) throw new Error(`Tune: font ${response.status}`);
+        return response.arrayBuffer();
+      })]);
+      const font = pixelFont(bytes, canvasGlyphs());
+      const resolution = Math.min(2, window.devicePixelRatio || 1);
+      const options = { backgroundAlpha: 0, antialias: false, useBackBuffer: false, powerPreference: "high-performance", resolution, autoDensity: false };
+      const context = await makePixiContext(pixi, options, signal);
+      const app = new pixi.Application();
+      await app.init({ ...context, ...options, preference: "webgl", autoStart: false, sharedTicker: false });
+      if (app.renderer.name !== "webgl") {
+        app.destroy({ removeView: true });
+        throw new Error("Tune requires WebGL");
+      }
+      const canvas3 = app.canvas;
+      canvas3.style.cssText = "width:100%;height:100%;display:block";
+      let elapsed = 0;
+      let walk = 0;
+      let holding = false;
+      const mood = createMood();
+      let cues = lyricCues(song.lines);
+      const pet = createPet(hashVisualizerSeed(`${song.seed}:pet`));
+      let doingNow = null;
+      let petNow = 0;
+      const debug = { trick: (id4) => pet.force(id4), doing: () => doingNow };
+      if (false) window.__tuneDebug = debug;
+      let since = Infinity;
+      let seed = song.seed;
+      let current = song;
+      let scene = sceneId(song, read2().scene);
+      let previous = scene;
+      let changed = -Infinity;
+      const owner = {};
+      reportShownScene(owner, scene, read2().isPreviewMode === true);
+      function pick3(next) {
+        if (next === scene) return;
+        previous = scene;
+        scene = next;
+        changed = performance.now();
+        reportShownScene(owner, scene, read2().isPreviewMode === true);
+      }
+      let prepared = prepareLyrics(song.lines, font);
+      let grid;
+      let back;
+      let view;
+      let lyrics;
+      let plan;
+      let key = "";
+      let theme;
+      let colors;
+      let tones;
+      let keyed = true;
+      function feel(props, now, dt2) {
+        const calm = props.theme.animationIntensity === "calm";
+        const { act: act2, left } = actAt(scene, walk);
+        const moved = pace(props, now, dt2, act2);
+        if (now < petNow - 0.5 || now > petNow + 3) pet.seek();
+        petNow = now;
+        const hands = act2 === "listen" || act2 === "look";
+        const index = props.currentLineIndex;
+        const sung = index >= 0 && index < current.lines.length ? current.lines[index] : null;
+        const trick = pet.step({
+          dt: props.paused ? 0 : dt2,
+          act: act2,
+          left,
+          standing: moved.kind !== "sit",
+          // The music's own move, where it is drawn: jumping where the figure hops (the free stops, the guitar),
+          // waving and pointing where the hands are free.
+          busy: moved.pose.air > 0 || (hands || act2 === "guitar") && moved.kind === "jump" || hands && (moved.kind === "wave" || moved.pose.arms === "point"),
+          calm,
+          still: Boolean(props.staticMode),
+          character: props.character,
+          line: sung && now >= sung.startTime && now < sung.endTime ? { index, text: sung.fullText } : null
+        });
+        doingNow = trick;
+        return { ...moved, pose: perform(moved.pose, trick, hands), trick };
+      }
+      function pace(props, now, dt2, act2) {
+        if (props.staticMode) return { pose: REST, beat: 0, hold: false, kind: "idle" };
+        const playing = isBeatFxReady() && isBeatEffectPlaying(BEAT_EFFECT_IDS.tuneActorBeat);
+        const events = playing ? getBeatFxEvents() : null;
+        const spectrum = props.audioBands.spectrum?.get();
+        return mood.step({
+          now,
+          dt: props.paused ? 0 : dt2,
+          power: props.audioPower.get(),
+          bass: props.audioBands.bass.get(),
+          signal: !spectrum || spectrum.length > 0,
+          beats: events && events.length > 1 ? events : null,
+          heard: playing ? getBeatFxHeard().time ?? now : now,
+          lift: playing ? getBeatEffectStrength(BEAT_EFFECT_IDS.tuneActorBeat) : 1,
+          calm: props.theme.animationIntensity === "calm"
+        }, cues, act2);
+      }
+      function frame3(sceneToo, dt2 = 0) {
+        const props = read2();
+        const now = Math.max(0, props.currentTime.get());
+        if (props.theme !== theme || props.keywordColors !== keyed) {
+          theme = props.theme;
+          keyed = props.keywordColors;
+          colors = palette(theme);
+          tones = keywordTones(theme, current.lines, colors.paper, colors.ink, keyed);
+        }
+        const showing = props.showText !== false && (props.seed ?? "tune") === seed;
+        const layout = showing ? layoutLyrics(plan, grid.cols, now, props.currentLineIndex) : [];
+        if (sceneToo) {
+          if (props.paused || props.staticMode) changed = -Infinity;
+          const progress = (performance.now() - changed) / 800;
+          const felt = feel(props, now, dt2);
+          holding = felt.hold;
+          let actor = drawScene(grid, scene, elapsed, walk, felt.pose, felt.trick);
+          decorate2(grid, actor, props.character);
+          drawEffects(grid, actor, props.character, felt.beat);
+          if (progress < 1) {
+            const old = drawScene(back, previous, elapsed, walk, REST);
+            decorate2(back, old, props.character);
+            grid.wipe(back, progress);
+            if (progress < 0.5) actor = old;
+          }
+          clearLyrics(grid, layout, plan.height, 1 + Math.ceil(plan.speed / SCENE_FPS));
+          view?.draw(actor, felt.beat, colors, props.transparent, props.character);
+        }
+        const { width, height } = app.screen;
+        lyrics?.draw(layout, plan.height, width / grid.cols, height / grid.rows, tones);
+      }
+      function tick() {
+        const delta = app.ticker.deltaMS / 1e3;
+        since += delta;
+        const due = since >= 1 / SCENE_FPS - 4e-3;
+        let dt2 = 0;
+        if (due) {
+          dt2 = since === Infinity ? 0 : since;
+          if (!read2().staticMode) {
+            elapsed += dt2;
+            if (!holding) walk += dt2;
+          }
+          since = 0;
+        }
+        frame3(due, dt2);
+      }
+      function refresh() {
+        const props = read2();
+        pick3(sceneId(current, props.scene));
+        const w = Math.max(1, host.clientWidth);
+        const h = Math.max(1, host.clientHeight);
+        const weight = resolveThemeFontWeight(props.theme, 500);
+        const scale = Math.min(1.35, Math.max(0.65, props.lyricsFontScale ?? 1));
+        const cell = Math.max(w / 380, h / 360, Math.min(w, h) * scale / 120);
+        const cols = Math.max(1, Math.round(w / cell));
+        const rows = Math.max(1, Math.round(h / (2 * cell)));
+        const top = Math.ceil(props.reserveTop / (h / rows));
+        const next = [cols, rows, weight, top].join("/");
+        const density2 = Math.min(2, window.devicePixelRatio || 1);
+        if (w !== app.screen.width || h !== app.screen.height || density2 !== app.renderer.resolution) {
+          app.renderer.resize(w, h, density2);
+        }
+        if (key !== next) {
+          const nextGrid = new Grid(cols, rows);
+          const nextPlan = planLyrics(prepared, nextGrid, font.height, top);
+          const nextView = display(pixi, app, nextGrid, weight);
+          let nextLyrics;
+          try {
+            nextLyrics = lyricLayer(pixi, nextView.front);
+            nextLyrics.setWeight((weight - 500) / 1e3);
+          } catch (error) {
+            nextView.destroy();
+            throw error;
+          }
+          lyrics?.destroy();
+          view?.destroy();
+          grid = nextGrid;
+          back = new Grid(cols, rows);
+          plan = nextPlan;
+          view = nextView;
+          lyrics = nextLyrics;
+          key = next;
+        }
+        frame3(true);
+        app.render();
+        if (props.paused) app.stop();
+        else app.start();
+      }
+      const observer = new ResizeObserver(refresh);
+      let destroyed = false;
+      const destroy = () => {
+        if (destroyed) return;
+        destroyed = true;
+        withdrawShownScene(owner);
+        const hook = window;
+        if (hook.__tuneDebug === debug) delete hook.__tuneDebug;
+        observer.disconnect();
+        app.stop();
+        app.ticker.remove(tick);
+        try {
+          lyrics?.destroy();
+          view?.destroy();
+        } finally {
+          app.destroy({ removeView: true }, { children: true });
+        }
+      };
+      try {
+        signal.throwIfAborted();
+        app.ticker.add(tick);
+        host.appendChild(canvas3);
+        observer.observe(host);
+        refresh();
+      } catch (error) {
+        destroy();
+        throw error;
+      }
+      return {
+        refresh,
+        swap(next) {
+          seed = next.seed;
+          current = next;
+          pick3(sceneId(next, read2().scene));
+          prepared = prepareLyrics(next.lines, font);
+          cues = lyricCues(next.lines);
+          if (theme) tones = keywordTones(theme, next.lines, colors.paper, colors.ink, keyed);
+          mood.reset();
+          pet.reset(hashVisualizerSeed(`${next.seed}:pet`));
+          plan = planLyrics(prepared, grid, font.height, Math.ceil(read2().reserveTop / (app.screen.height / grid.rows)));
+          refresh();
+        },
+        destroy
+      };
+    }
+    var SCENE_FPS, sceneId, channels;
+    var init_runtime2 = __esm({
+      "folia/src/components/visualizer/tune/runtime.ts"() {
+        init_beatEffects();
+        init_beatFxLive();
+        init_colorMix();
+        init_fontStacks();
+        init_loadPixi();
+        init_pixiWebGLContext();
+        init_visualizerSeedHash();
+        init_tuning3();
+        init_decorations();
+        init_effects();
+        init_display();
+        init_fusion_pixel_10px();
+        init_grid();
+        init_keywords();
+        init_lyricLayer();
+        init_lyrics();
+        init_mood();
+        init_pet();
+        init_scenes2();
+        init_stage2();
+        init_shownScene2();
+        init_tricks();
+        SCENE_FPS = 30;
+        sceneId = (song, choice) => choice === "auto" ? hashVisualizerSeed(String(song.seed)) % scenes.length : scenes.indexOf(choice);
+        channels = (color, fallback) => {
+          const parsed = parseColorChannels(color);
+          return parsed ? [parsed.r / 255, parsed.g / 255, parsed.b / 255] : fallback;
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/VisualizerTune.tsx
+    var VisualizerTune_exports = {};
+    __export(VisualizerTune_exports, {
+      default: () => VisualizerTune_default
+    });
+    var EMPTY_LINES4, VisualizerTune, VisualizerTune_default;
+    var init_VisualizerTune = __esm({
+      "folia/src/components/visualizer/tune/VisualizerTune.tsx"() {
+        init_react_shim();
+        init_i18n();
+        init_useVideoLayerSettingsStore();
+        init_appSurface();
+        init_surfaceShowing();
+        init_fontStacks();
+        init_renderHints();
+        init_harmonyRuntime();
+        init_pixiRuntimeHost();
+        init_runtime();
+        init_songHandover();
+        init_subtitleFontSizes();
+        init_VisualizerShell();
+        init_VisualizerHarmonyOverlay();
+        init_VisualizerSubtitleOverlay();
+        init_runtime2();
+        init_jsx_runtime_shim();
+        EMPTY_LINES4 = [];
+        VisualizerTune = (props) => {
+          const {
+            currentTime,
+            currentLineIndex,
+            lines,
+            theme,
+            audioPower,
+            audioBands,
+            showText = true,
+            lyricsFontScale = 1,
+            staticMode = false,
+            paused = false,
+            seed = "tune",
+            isPlayerChromeHidden = false,
+            hideTranslationSubtitle = false,
+            subtitleOverlayLayout,
+            subtitleTheme,
+            subtitleFontScale,
+            subtitleOverlayOpacity,
+            subtitleOverlayBackground,
+            subtitleUpcomingLyricsBlur
+          } = props;
+          const { t } = useTranslation();
+          const hostRef = useRef(null);
+          const [runtimeFailed, setRuntimeFailed] = useState(false);
+          const surface = useSurfaceShowing();
+          const video2 = useVideoLayerSettingsStore((state) => state.videoLayerEnabled && state.videoLayerOpacity > 0 && Boolean(state.localFileUrl ?? state.videoLayerUrl));
+          const transparent = !props.isPreviewMode && (!!props.background?.transparent || !staticMode && (surface || isMainAppSurface && video2));
+          const harmonyTop = useContext(HarmonyTopContext);
+          const hasHarmony = useMemo(() => getLyricsBackgroundVocals(lines).length > 0, [lines]);
+          const reserveTop = showText && props.showHarmonySubtitle !== false && hasHarmony ? harmonyTop + 64 * (subtitleFontScale ?? 1) : 0;
+          const latest = useRef({ ...props, transparent, reserveTop });
+          latest.current = { ...props, transparent, reserveTop };
+          const committedSong = useVisualizerSongCommit({ seed, lines, currentTime, readyGraceMs: 3e3 });
+          const waiting = committedSong.seed !== seed;
+          const committedLines = waiting || committedSong.isInstrumental || !lines.length ? EMPTY_LINES4 : lines;
+          const { activeLine: activeLine2, recentCompletedLine, nextLines } = useVisualizerRuntime({
+            currentTime,
+            currentLineIndex,
+            lines,
+            getLineEndTime: getLineRenderEndTime
+          });
+          const song = useMemo(() => ({
+            seed,
+            lines: committedLines
+          }), [committedLines, seed]);
+          const runtimeRef = useVisualizerPixiHost({
+            hostRef,
+            label: "Tune",
+            rebuildKey: [],
+            song,
+            create: (host, initial, signal) => createRuntime(host, initial, signal, () => latest.current),
+            swap: (runtime, next) => runtime.swap(next),
+            destroy: (runtime) => runtime.destroy(),
+            onFailedChange: setRuntimeFailed
+          });
+          useEffect(() => {
+            runtimeRef.current?.refresh();
+          }, [
+            runtimeRef,
+            paused,
+            staticMode,
+            theme,
+            showText,
+            lyricsFontScale,
+            currentLineIndex,
+            props.character,
+            props.scene,
+            props.keywordColors,
+            props.isDaylight,
+            transparent,
+            currentTime,
+            reserveTop
+          ]);
+          useEffect(() => currentTime.on("change", () => {
+            if (paused) runtimeRef.current?.refresh();
+          }), [currentTime, paused, runtimeRef]);
+          const subtitleFontSizes = resolveSubtitleFontSizes(lyricsFontScale);
+          const fallbackText = currentLineIndex >= 0 && currentLineIndex < lines.length ? lines[currentLineIndex].fullText : "";
+          return /* @__PURE__ */ jsxs(
+            VisualizerShell_default,
+            {
+              theme,
+              audioPower,
+              audioBands,
+              sharedProps: props,
+              renderBackground: false,
+              children: [
+                /* @__PURE__ */ jsxs("div", { className: "pointer-events-none absolute inset-0 z-10 overflow-hidden", children: [
+                  /* @__PURE__ */ jsx("div", { ref: hostRef, className: "absolute inset-0", "aria-hidden": "true" }),
+                  runtimeFailed && /* @__PURE__ */ jsx(
+                    "div",
+                    {
+                      className: "absolute inset-0 flex items-center justify-center px-10 text-center",
+                      style: {
+                        color: theme.primaryColor,
+                        fontFamily: resolveThemeFontStack(theme),
+                        fontWeight: resolveThemeFontWeight(theme, 800),
+                        fontSize: `clamp(2rem, ${5.4 * lyricsFontScale}vw, 5.6rem)`
+                      },
+                      children: showText && !waiting && !committedSong.isInstrumental ? fallbackText || t("ui.waitingForMusic") : null
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsx(
+                  VisualizerSubtitleOverlay_default,
+                  {
+                    showText,
+                    activeLine: activeLine2,
+                    recentCompletedLine,
+                    nextLines,
+                    theme,
+                    subtitleTheme,
+                    translationFontSize: subtitleFontSizes.translationFontSize,
+                    upcomingFontSize: subtitleFontSizes.upcomingFontSize,
+                    subtitleFontScale,
+                    subtitleOverlayOpacity,
+                    subtitleOverlayBackground,
+                    subtitleUpcomingLyricsBlur,
+                    isPlayerChromeHidden,
+                    hideTranslationSubtitle,
+                    subtitleOverlayLayout
+                  }
+                )
+              ]
+            }
+          );
+        };
+        VisualizerTune_default = VisualizerTune;
+      }
+    });
+  
     // src/folia-build/styles-entry.tsx
     var styles_entry_exports = {};
     __export(styles_entry_exports, {
@@ -136687,8 +139638,10 @@ function __mpStylesBundle() {
       DEFAULT_TEMPERA_TUNING: () => DEFAULT_TEMPERA_TUNING,
       DEFAULT_THEME: () => DEFAULT_THEME,
       DEFAULT_TILT_TUNING: () => DEFAULT_TILT_TUNING,
+      DEFAULT_TUNE_TUNING: () => defaults,
       FOLIA_STYLE_ENTRIES: () => FOLIA_STYLE_ENTRIES,
       FOLIA_TUNING_DEFAULTS: () => FOLIA_TUNING_DEFAULTS,
+      TunePortrait: () => TunePortrait,
       applyLyricStaffPolicy: () => applyLyricStaffPolicy,
       extractColors: () => extractColors,
       generateBuiltinDualTheme: () => generateBuiltinDualTheme,
@@ -137171,7 +140124,7 @@ function __mpStylesBundle() {
         key: "machi_tuning",
         read: normalizeMachiTuning,
         // 先合并再归一化：设置面板、导入、同步、Folium 走同一套校验。
-        merge: (held, patch) => normalizeMachiTuning({ ...held, ...patch }),
+        merge: (held2, patch) => normalizeMachiTuning({ ...held2, ...patch }),
         resetNotice: "notifications.machiReset"
       }
     });
@@ -137631,7 +140584,7 @@ function __mpStylesBundle() {
         key: "hanabi_tuning",
         read: normalizeHanabiTuning,
         // Merge then normalize: the same clamp runs for slider drags, imports, sync and Folium.
-        merge: (held, patch) => normalizeHanabiTuning({ ...held, ...patch }),
+        merge: (held2, patch) => normalizeHanabiTuning({ ...held2, ...patch }),
         resetNotice: "notifications.hanabiReset"
       }
     });
@@ -137936,7 +140889,7 @@ function __mpStylesBundle() {
         key: "metaphor_tuning",
         read: normalizeMetaphorTuning,
         // 先合并再归一化：设置面板、导入、同步、Folium 走同一套校验。
-        merge: (held, patch) => normalizeMetaphorTuning({ ...held, ...patch }),
+        merge: (held2, patch) => normalizeMetaphorTuning({ ...held2, ...patch }),
         resetNotice: "notifications.metaphorReset"
       }
     });
@@ -138000,6 +140953,95 @@ function __mpStylesBundle() {
       ownFontSizeNoticeKey: "options.metaphorFontSizeAutoNotice"
     });
   
+    // folia/src/components/visualizer/tune/entry.tsx
+    init_react_shim();
+    init_beatEffects();
+    init_shownScene2();
+    init_tuning3();
+    init_jsx_runtime_shim();
+    var Tune = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerTune(), VisualizerTune_exports)));
+    var SettingsPanel = react_shim_default.lazy(() => Promise.resolve().then(() => (init_settings_panel_stub(), settings_panel_stub_exports)));
+    var entry_default19 = defineVisualizer({
+      mode: "tune",
+      // 排在所有样式最前面（商籁是 10）；只是展示顺序，默认样式仍是 DEFAULT_VISUALIZER_MODE（classic）
+      order: 5,
+      labelKey: "ui.visualizerTune",
+      labelFallback: "Tune",
+      previewSeed: "tune",
+      previewStartOffset: 0,
+      background: false,
+      // 调谐：上面一行飘过的歌词，下面一个小角色站在地平线上
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+        /* @__PURE__ */ jsx("path", { d: "M4 6h9" }),
+        /* @__PURE__ */ jsx("path", { d: "M15.5 6h4.5", opacity: "0.5" }),
+        /* @__PURE__ */ jsx("path", { d: "M9.5 11.5h5v4h-5z" }),
+        /* @__PURE__ */ jsx("path", { d: "M10.5 15.5v3M13.5 15.5v3" }),
+        /* @__PURE__ */ jsx("path", { d: "M3 18.5h4M17 18.5h4", opacity: "0.5" })
+      ] }),
+      command: {
+        title: "Visualizer: Tune",
+        description: "Switch to Tune: pixel lyrics drifting over ASCII scenes, with a little character listening along",
+        keywords: ["tune", "\u8C03\u8C10", "ascii", "pixel", "lofi", "\u50CF\u7D20", "\u5B57\u7B26\u753B"]
+      },
+      // 角色随拍：点头、踏步、跳都踩在 beat_this 的拍点上；没有节拍表时按低音起音估拍子（mood.ts）
+      beatEffects: [
+        {
+          id: BEAT_EFFECT_IDS.tuneActorBeat,
+          nameKey: "options.beatEffect_tuneActorBeat",
+          descKey: "options.beatEffect_tuneActorBeatDesc",
+          source: "beats"
+        }
+      ],
+      render: (props) => /* @__PURE__ */ jsx(Tune, { ...props, ...tuning_default6.read(props.visualizerTunings) }),
+      renderSettingsPanel: (props) => /* @__PURE__ */ jsx(react_shim_default.Suspense, { fallback: null, children: /* @__PURE__ */ jsx(SettingsPanel, { ...props }) }),
+      renderQuickControls: ({ tuning: current, t, onTuningChange }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
+        /* @__PURE__ */ jsx(
+          QuickControlChip,
+          {
+            title: t("options.tuneCharacter"),
+            label: t(`options.tuneName_${current.character}`),
+            onClick: () => onTuningChange({ character: cycleValue(characters, current.character) })
+          }
+        ),
+        /* @__PURE__ */ jsx(
+          QuickControlChip,
+          {
+            title: `${t("options.tuneSceneNext")}: ${t(`options.tuneScene_${current.scene}`)}`,
+            label: t(`options.tuneScene_${current.scene}`),
+            onClick: () => onTuningChange({ scene: nextScene(current.scene, getShownScene()) })
+          }
+        )
+      ] })
+    });
+  
+    // src/folia-build/styles-entry.tsx
+    init_tuning3();
+  
+    // src/folia-adapters/components/visualizer/tune/TuneSettingsPanel.tsx
+    init_react_shim();
+    init_actor();
+    init_mood();
+    init_jsx_runtime_shim();
+    var CROPS = { original: [12, 24, 24, 15], persona: [4, 14, 40, 25] };
+    function TunePortrait({ character }) {
+      const canvas3 = useRef(null);
+      const [x, y, w, h] = CROPS[character === "original" ? "original" : "persona"];
+      useLayoutEffect(() => {
+        const ctx2 = canvas3.current?.getContext("2d");
+        if (!ctx2) return;
+        const sheet2 = document.createElement("canvas");
+        sheet2.width = 48;
+        sheet2.height = 48;
+        const art = sheet2.getContext("2d");
+        if (!art) return;
+        paintActor(art, { act: "look", t: 1, time: 0, dir: 0, gait: 0, scene: 1, world: 0, x: 0, y: 0, cam: 0, left: 0, spot: 0, pose: REST, trick: null }, 0.5, character);
+        ctx2.imageSmoothingEnabled = false;
+        ctx2.clearRect(0, 0, ctx2.canvas.width, ctx2.canvas.height);
+        ctx2.drawImage(sheet2, x, y, w, h, 0, 0, ctx2.canvas.width, ctx2.canvas.height);
+      }, [character, x, y, w, h]);
+      return /* @__PURE__ */ jsx("canvas", { ref: canvas3, width: 160, height: 100, "aria-hidden": "true" });
+    }
+  
     // src/folia-build/styles-entry.tsx
     init_types();
     init_types6();
@@ -138016,9 +141058,9 @@ function __mpStylesBundle() {
     var MAX_SUPPORT_HUE_DISTANCE = 160;
     var MONOCHROME_SATURATION_CEILING = 0.18;
     var getCoverColorScore = ({ s: s40, l }) => s40 * Math.max(0, 1 - Math.abs(l - 0.5) * 1.2);
-    var pickWeighted2 = (random, entries) => {
+    var pickWeighted2 = (random2, entries) => {
       const total = entries.reduce((sum, entry) => sum + entry.weight, 0);
-      let cursor = random() * total;
+      let cursor = random2() * total;
       for (const entry of entries) {
         cursor -= entry.weight;
         if (cursor <= 0) {
@@ -138027,9 +141069,9 @@ function __mpStylesBundle() {
       }
       return entries[entries.length - 1].value;
     };
-    var pickBaseColor = (parsedColors2, random) => {
+    var pickBaseColor = (parsedColors2, random2) => {
       if (parsedColors2.length === 0) {
-        return { h: random() * 360, s: 0.35 + random() * 0.3, l: 0.5 };
+        return { h: random2() * 360, s: 0.35 + random2() * 0.3, l: 0.5 };
       }
       const scored = parsedColors2.reduce((best, candidate) => getCoverColorScore(candidate) > getCoverColorScore(best) ? candidate : best, parsedColors2[0]);
       return getCoverColorScore(scored) > 0.02 ? scored : parsedColors2[0];
@@ -138042,11 +141084,11 @@ function __mpStylesBundle() {
       });
       return support ? support.h : null;
     };
-    var pickScheme = (baseSaturation, supportHue, random) => {
-      if (supportHue !== null && random() < 0.65) {
+    var pickScheme = (baseSaturation, supportHue, random2) => {
+      if (supportHue !== null && random2() < 0.65) {
         return "duotone";
       }
-      return pickWeighted2(random, [
+      return pickWeighted2(random2, [
         { value: "analogous", weight: 3 },
         { value: "complementary", weight: 2 },
         { value: "split", weight: 2 },
@@ -138054,15 +141096,15 @@ function __mpStylesBundle() {
         { value: "monochrome", weight: baseSaturation < MONOCHROME_SATURATION_CEILING ? 2.5 : 0 }
       ]);
     };
-    var resolveAccentHue = (scheme, baseHue, supportHue, random) => {
-      const sign2 = random() < 0.5 ? -1 : 1;
+    var resolveAccentHue = (scheme, baseHue, supportHue, random2) => {
+      const sign2 = random2() < 0.5 ? -1 : 1;
       switch (scheme) {
         case "duotone":
           return supportHue ?? baseHue;
         case "analogous":
-          return baseHue + sign2 * (20 + random() * 15);
+          return baseHue + sign2 * (20 + random2() * 15);
         case "complementary":
-          return baseHue + 150 + random() * 30;
+          return baseHue + 150 + random2() * 30;
         case "split":
           return baseHue + (sign2 < 0 ? 150 : 210);
         case "triadic":
@@ -138072,19 +141114,19 @@ function __mpStylesBundle() {
           return baseHue;
       }
     };
-    var analyzeCoverPalette = (coverColors, random) => {
+    var analyzeCoverPalette = (coverColors, random2) => {
       const parsedColors2 = coverColors.map((color) => hexToHsl(color)).filter((color) => color !== null);
-      const base = pickBaseColor(parsedColors2, random);
+      const base = pickBaseColor(parsedColors2, random2);
       const supportHue = pickSupportHue(parsedColors2, base);
-      const scheme = pickScheme(base.s, supportHue, random);
-      const accentJitter = scheme === "monochrome" ? 0 : (random() - 0.5) * 16;
+      const scheme = pickScheme(base.s, supportHue, random2);
+      const accentJitter = scheme === "monochrome" ? 0 : (random2() - 0.5) * 16;
       return {
         baseHue: normalizeHue(base.h),
         baseSaturation: base.s,
         baseLightness: base.l,
-        accentHue: normalizeHue(resolveAccentHue(scheme, base.h, supportHue, random) + accentJitter),
+        accentHue: normalizeHue(resolveAccentHue(scheme, base.h, supportHue, random2) + accentJitter),
         scheme,
-        tone: pickWeighted2(random, [
+        tone: pickWeighted2(random2, [
           { value: "ink", weight: 3 },
           { value: "tinted", weight: 4 },
           { value: "rich", weight: 2.5 }
@@ -138190,12 +141232,12 @@ function __mpStylesBundle() {
       if (baseHue < 255) return "blue";
       return "purple";
     };
-    var pickFrom = (items, random) => items[Math.min(items.length - 1, Math.floor(random() * items.length))];
-    var pickBuiltinThemeDescriptions = (palette, random) => {
-      const family2 = resolveDescriptionFamily(palette);
+    var pickFrom = (items, random2) => items[Math.min(items.length - 1, Math.floor(random2() * items.length))];
+    var pickBuiltinThemeDescriptions = (palette2, random2) => {
+      const family2 = resolveDescriptionFamily(palette2);
       return {
-        light: pickFrom(LIGHT_DESCRIPTIONS[family2], random),
-        dark: pickFrom(DARK_DESCRIPTIONS[family2], random)
+        light: pickFrom(LIGHT_DESCRIPTIONS[family2], random2),
+        dark: pickFrom(DARK_DESCRIPTIONS[family2], random2)
       };
     };
   
@@ -138216,14 +141258,14 @@ function __mpStylesBundle() {
     ];
     var LIGHT_SUFFIXES = ["\u7834\u6653", "\u6668\u5149", "\u5FAE\u5149", "\u521D\u96EA", "\u767D\u663C", "\u6D6E\u4E91", "\u65E5\u7802"];
     var DARK_SUFFIXES = ["\u5B50\u591C", "\u591C\u8272", "\u6DF1\u6F6D", "\u6697\u6D8C", "\u6C89\u591C", "\u591C\u822A", "\u661F\u5C51"];
-    var pickFrom2 = (items, random) => items[Math.min(items.length - 1, Math.floor(random() * items.length))];
+    var pickFrom2 = (items, random2) => items[Math.min(items.length - 1, Math.floor(random2() * items.length))];
     var resolveHuePrefixes = (hue) => HUE_PREFIX_BUCKETS.find((bucket) => hue < bucket.maxHue)?.prefixes ?? HUE_PREFIX_BUCKETS[HUE_PREFIX_BUCKETS.length - 1].prefixes;
-    var pickBuiltinThemeNames = (palette, random) => {
-      const prefixes = palette.baseSaturation < NEUTRAL_SATURATION_CEILING2 ? NEUTRAL_PREFIXES : resolveHuePrefixes(palette.baseHue);
-      const prefix = pickFrom2(prefixes, random);
+    var pickBuiltinThemeNames = (palette2, random2) => {
+      const prefixes = palette2.baseSaturation < NEUTRAL_SATURATION_CEILING2 ? NEUTRAL_PREFIXES : resolveHuePrefixes(palette2.baseHue);
+      const prefix = pickFrom2(prefixes, random2);
       return {
-        light: `${prefix}${pickFrom2(LIGHT_SUFFIXES, random)}${BUILTIN_NAME_SUFFIX}`,
-        dark: `${prefix}${pickFrom2(DARK_SUFFIXES, random)}${BUILTIN_NAME_SUFFIX}`
+        light: `${prefix}${pickFrom2(LIGHT_SUFFIXES, random2)}${BUILTIN_NAME_SUFFIX}`,
+        dark: `${prefix}${pickFrom2(DARK_SUFFIXES, random2)}${BUILTIN_NAME_SUFFIX}`
       };
     };
   
@@ -138266,60 +141308,60 @@ function __mpStylesBundle() {
     };
   
     // folia/src/utils/builtinTheme/generateBuiltinDualTheme.ts
-    var between = (random, [min, max]) => min + random() * (max - min);
+    var between = (random2, [min, max]) => min + random2() * (max - min);
     var lerpHue = (from, to3, amount) => {
       const delta = (to3 - from + 540) % 360 - 180;
       return normalizeHue(from + delta * amount);
     };
-    var buildBackgroundColor = (mode, palette, random) => {
-      const tone = BACKGROUND_TONES[palette.tone];
+    var buildBackgroundColor = (mode, palette2, random2) => {
+      const tone = BACKGROUND_TONES[palette2.tone];
       const lightnessRange = mode === "dark" ? tone.darkLightness : tone.lightLightness;
       const saturationRange = mode === "dark" ? tone.darkSaturation : tone.lightSaturation;
-      const coverWeight = 0.55 + 0.45 * clamp01(palette.baseSaturation / 0.7);
+      const coverWeight = 0.55 + 0.45 * clamp01(palette2.baseSaturation / 0.7);
       return hslToHex({
-        h: palette.baseHue,
-        s: Math.max(MIN_BACKGROUND_SATURATION, between(random, saturationRange) * coverWeight),
-        l: between(random, lightnessRange)
+        h: palette2.baseHue,
+        s: Math.max(MIN_BACKGROUND_SATURATION, between(random2, saturationRange) * coverWeight),
+        l: between(random2, lightnessRange)
       });
     };
-    var buildAccentColor = (mode, palette, backgroundColor, primaryColor, random) => {
+    var buildAccentColor = (mode, palette2, backgroundColor, primaryColor, random2) => {
       const ranges = ACCENT_RANGES[mode];
-      const saturation = between(random, ranges.saturation);
-      const lightness = between(random, ranges.lightness);
+      const saturation = between(random2, ranges.saturation);
+      const lightness = between(random2, ranges.lightness);
       const accent = adjustLightnessForContrast(
-        hslToHex({ h: palette.accentHue, s: saturation, l: lightness }),
+        hslToHex({ h: palette2.accentHue, s: saturation, l: lightness }),
         backgroundColor,
         ACCENT_MIN_CONTRAST
       );
-      const collidesWithPrimary = getHueDistance(palette.accentHue, palette.baseHue) < 15 && getContrastRatio(accent, primaryColor) < 1.3;
+      const collidesWithPrimary = getHueDistance(palette2.accentHue, palette2.baseHue) < 15 && getContrastRatio(accent, primaryColor) < 1.3;
       if (!collidesWithPrimary) {
         return accent;
       }
       return adjustLightnessForContrast(
-        hslToHex({ h: normalizeHue(palette.accentHue + 40), s: saturation, l: lightness }),
+        hslToHex({ h: normalizeHue(palette2.accentHue + 40), s: saturation, l: lightness }),
         backgroundColor,
         ACCENT_MIN_CONTRAST
       );
     };
-    var buildModeTheme = (mode, palette, random, name, description) => {
-      const backgroundColor = buildBackgroundColor(mode, palette, random);
+    var buildModeTheme = (mode, palette2, random2, name, description) => {
+      const backgroundColor = buildBackgroundColor(mode, palette2, random2);
       const primaryRanges = PRIMARY_RANGES[mode];
       const primaryColor = adjustLightnessForContrast(
         hslToHex({
-          h: palette.baseHue,
-          s: between(random, primaryRanges.saturation),
-          l: between(random, primaryRanges.lightness)
+          h: palette2.baseHue,
+          s: between(random2, primaryRanges.saturation),
+          l: between(random2, primaryRanges.lightness)
         }),
         backgroundColor,
         PRIMARY_MIN_CONTRAST
       );
-      const accentColor = buildAccentColor(mode, palette, backgroundColor, primaryColor, random);
+      const accentColor = buildAccentColor(mode, palette2, backgroundColor, primaryColor, random2);
       const secondaryRanges = SECONDARY_RANGES[mode];
       const secondaryColor = adjustLightnessForContrast(
         hslToHex({
-          h: lerpHue(palette.baseHue, palette.accentHue, 0.2 + random() * 0.4),
-          s: between(random, secondaryRanges.saturation),
-          l: between(random, secondaryRanges.lightness)
+          h: lerpHue(palette2.baseHue, palette2.accentHue, 0.2 + random2() * 0.4),
+          s: between(random2, secondaryRanges.saturation),
+          l: between(random2, secondaryRanges.lightness)
         }),
         backgroundColor,
         SECONDARY_MIN_CONTRAST
@@ -138340,14 +141382,14 @@ function __mpStylesBundle() {
     };
     var generateBuiltinDualTheme = ({
       coverColors = [],
-      random = Math.random
+      random: random2 = Math.random
     } = {}) => {
-      const palette = analyzeCoverPalette(coverColors, random);
-      const names = pickBuiltinThemeNames(palette, random);
-      const descriptions = pickBuiltinThemeDescriptions(palette, random);
+      const palette2 = analyzeCoverPalette(coverColors, random2);
+      const names = pickBuiltinThemeNames(palette2, random2);
+      const descriptions = pickBuiltinThemeDescriptions(palette2, random2);
       return {
-        light: buildModeTheme("light", palette, random, names.light, descriptions.light),
-        dark: buildModeTheme("dark", palette, random, names.dark, descriptions.dark)
+        light: buildModeTheme("light", palette2, random2, names.light, descriptions.light),
+        dark: buildModeTheme("dark", palette2, random2, names.dark, descriptions.dark)
       };
     };
   
@@ -138858,7 +141900,8 @@ function __mpStylesBundle() {
       hanabi: entry_default15,
       nebbia: entry_default16,
       diorama: entry_default17,
-      metaphor: entry_default18
+      metaphor: entry_default18,
+      tune: entry_default19
     };
     var FOLIA_TUNING_DEFAULTS = {
       classic: DEFAULT_CLASSIC_TUNING,
@@ -138875,6 +141918,7 @@ function __mpStylesBundle() {
       diorama: DEFAULT_DIORAMA_TUNING,
       tempera: DEFAULT_TEMPERA_TUNING,
       metaphor: DEFAULT_METAPHOR_TUNING,
+      tune: defaults,
       nebbia: DEFAULT_NEBBIA_TUNING,
       pendolo: DEFAULT_PENDOLO_TUNING,
       cappella: DEFAULT_CAPPELLA_TUNING

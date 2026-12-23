@@ -18,6 +18,7 @@ function ComponentGallery(props) {
   var setSelectValue = selectPair[1]
 
   var [lxPlatform, setLxPlatform] = useState('wy')
+  var [tuneCharacter, setTuneCharacter] = useState('original')
   var switchPair = useState(true)
   var switchOn = switchPair[0]
   var setSwitchOn = switchPair[1]
@@ -69,6 +70,12 @@ function ComponentGallery(props) {
             h(Button, { variant: 'ghost' }, t('gallery.ghost')),
             h(Button, { variant: 'toolbar' }, t('gallery.toolbar')),
           ),
+          h(GalleryCase, {
+            title: t('settings.tuneCharacter'),
+            adapter: 'TuneCharacterPicker',
+            code: "h(TuneCharacterPicker, { value: tuneCharacter, onChange: setTuneCharacter })",
+            wide: true,
+          }, h(TuneCharacterPicker, { value: tuneCharacter, onChange: setTuneCharacter })),
           h(GalleryCase, {
             title: t('p3.radioMore'),
             adapter: 'Button',

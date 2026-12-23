@@ -1,5 +1,5 @@
 /**
- * 插件静态资源：歌词样式缩略图与 icu-folia 词典（gzip）。
+ * 插件静态资源：歌词样式缩略图、调谐像素字库与 icu-folia 词典。
  *
  * 命中时返回 true，未命中返回 false，交给后续路由。
  */
@@ -33,17 +33,18 @@ export async function handleAssetRoutes(req, res, route) {
       }
     }
 
-    // icu-folia data (Folia's jieba/HMM tables), gzipped and shipped with the plugin.
+    // Tune's pixel font and icu-folia's jieba/HMM tables are shipped gzipped.
     // Served with Content-Encoding so the browser decodes it transparently.
-    if (pathname.startsWith('/assets/icu-folia/') && method === 'GET') {
-      const name = pathname.slice('/assets/icu-folia/'.length)
-      if (name !== 'dict.json.gz' && name !== 'hmm.json.gz') {
+    const tuneFont = pathname === '/assets/tune/fusion-pixel-10px.fpx'
+    if ((tuneFont || pathname.startsWith('/assets/icu-folia/')) && method === 'GET') {
+      const name = pathname.slice('/assets/'.length)
+      if (!tuneFont && name !== 'icu-folia/dict.json.gz' && name !== 'icu-folia/hmm.json.gz') {
         return failAndReport(res, 404, 'NOT_FOUND', '资源不存在')
       }
       try {
-        const file = await readFile(fileURLToPath(new URL('../../assets/icu-folia/' + name, import.meta.url)))
+        const file = await readFile(fileURLToPath(new URL('../../assets/' + name + (tuneFont ? '.gz' : ''), import.meta.url)))
         res.writeHead(200, {
-          'content-type': 'application/json; charset=utf-8',
+          'content-type': tuneFont ? 'application/octet-stream' : 'application/json; charset=utf-8',
           'content-encoding': 'gzip',
           'content-length': file.length,
           'cache-control': 'public, max-age=31536000, immutable',
@@ -51,7 +52,7 @@ export async function handleAssetRoutes(req, res, route) {
         res.end(file)
           return true
       } catch {
-        return failAndReport(res, 404, 'ASSET_MISSING', 'icu-folia 数据缺失，请重新安装插件')
+        return failAndReport(res, 404, 'ASSET_MISSING', (tuneFont ? '调谐字库' : 'icu-folia 数据') + '缺失，请重新安装插件')
       }
     }
   return false

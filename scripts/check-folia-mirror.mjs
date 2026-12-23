@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const UPSTREAM = join(ROOT, 'A_other', 'upstream', 'folia-major-main')
+const SUPPLEMENT = join(ROOT, 'A_other', 'upstream', 'folia-current')
 export const MIRROR = join(ROOT, 'folia')
 export const MANIFEST = join(MIRROR, 'mirror.manifest.json')
 export const TREES = ['src', 'sources', 'packages']
@@ -64,18 +65,30 @@ function upstreamSha(rel) {
 export function checkFoliaMirror(options = {}) {
   const errors = []
   if (!existsSync(MIRROR)) return { ok: false, errors: ['folia/ 不存在'], checked: 0 }
-  if (!existsSync(UPSTREAM)) {
-    return { ok: true, skipped: true, errors: [], checked: 0, upstreamFiles: 0, missing: [], reason: '上游检出不存在，跳过镜像校验' }
-  }
+  const hasBaseline = existsSync(UPSTREAM)
+  const hasSupplement = existsSync(SUPPLEMENT)
   for (const entry of readdirSync(MIRROR)) {
     if (!ALLOWED_ROOT_ENTRIES.has(entry)) errors.push('folia/' + entry + '：镜像根只允许 README.md / mirror.manifest.json / ' + TREES.join('/') + '/')
   }
   const manifest = readManifest()
+  // 新版独有的文件固定到上游提交。即使本地没有检出，仍逐文件核对原始字节。
+  const pinned = new Map(Object.entries(manifest.supplement?.files ?? {}))
+  if (pinned.size && !/^[0-9a-f]{40}$/.test(manifest.supplement.revision)) errors.push('补充镜像缺少上游提交号')
   const adapted = new Map((Array.isArray(manifest.adapted) ? manifest.adapted : []).map((entry) => [entry.path, entry]))
   const files = listMirrorFiles()
   const usedAdapted = new Set()
   let checked = 0
   for (const file of files) {
+    if (pinned.has(file.rel)) {
+      const expected = pinned.get(file.rel)
+      if (sha(file.abs) !== expected) errors.push('补充镜像内容不同 ' + file.rel)
+      const source = join(SUPPLEMENT, file.rel)
+      if (hasSupplement && (!existsSync(source) || sha(source) !== expected)) errors.push('补充上游已变化 ' + file.rel + '：复核提交和哈希')
+      pinned.delete(file.rel)
+      checked += 1
+      continue
+    }
+    if (!hasBaseline) continue
     const upSha = upstreamSha(file.rel)
     checked += 1
     if (upSha === null) { errors.push('镜像多出 ' + file.rel + '：上游没有这个文件'); continue }
@@ -90,6 +103,10 @@ export function checkFoliaMirror(options = {}) {
     if (entry.upstreamSha256 !== upSha) {
       errors.push('上游已变化 ' + file.rel + '：核对适配是否仍适用，再跑 --update 更新记录')
     }
+  }
+  for (const path of pinned.keys()) errors.push('补充镜像文件缺失 ' + path)
+  if (!hasBaseline) {
+    return { ok: errors.length === 0, skipped: errors.length === 0, errors, checked, reason: '基准检出不存在，已校验 ' + checked + ' 个补充镜像文件' }
   }
   for (const [path] of adapted) {
     if (!usedAdapted.has(path)) errors.push('清单多余 ' + path + '：该文件已与上游相同或不在镜像里，--update 可清理')
@@ -114,8 +131,10 @@ export function checkFoliaMirror(options = {}) {
 
 /** 把当前「同路径但内容不同」的文件登记为适配（有意行为才用）。 */
 export function updateManifest() {
+  const { supplement } = readManifest()
   const adapted = []
   for (const file of listMirrorFiles()) {
+    if (Object.hasOwn(supplement?.files ?? {}, file.rel)) continue
     const upSha = upstreamSha(file.rel)
     if (upSha === null) continue
     if (sha(file.abs) === upSha) continue
@@ -127,6 +146,7 @@ export function updateManifest() {
     baseline: new Date().toISOString().slice(0, 10),
     note: '与上游同相对路径、但内容经过插件适配的文件。新增差异必须先登记（--update 仅用于有意的适配）；其余文件必须与上游逐字节相同。',
     adapted,
+    supplement,
   }
   writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + '\n')
   return adapted.length

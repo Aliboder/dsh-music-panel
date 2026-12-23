@@ -55,6 +55,7 @@ function Button(props) {
         disabled: props.disabled === true,
         onClick: props.onClick,
         title: props.title,
+        'aria-pressed': props['aria-pressed'],
       },
       props.children,
     )
@@ -72,6 +73,7 @@ function Button(props) {
       disabled: props.disabled === true,
       onClick: props.onClick,
       title: props.title,
+      'aria-pressed': props['aria-pressed'],
     },
     props.icon ? icon(props.icon, 14) : null,
     props.children,

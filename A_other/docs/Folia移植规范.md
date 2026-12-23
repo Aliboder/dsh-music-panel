@@ -103,6 +103,10 @@
 
 ## 5. 校验与命令
 
+当只读基准目录尚无某个新功能时，先对照对应的 Folia 提交。以「调谐」为例，`folia/mirror.manifest.json` 的 `supplement.revision` 固定提交号，`supplement.files` 按上游相对路径登记原文件的 SHA256。校验始终核对镜像字节和缺失项，另有 `A_other/upstream/folia-current` 检出时也核对原件。`--update` 保留这些记录。基准目录追上该提交后，先确认同路径同内容，再移除对应记录，让它们回到常规校验。
+
+运行 `node scripts/build-styles.mjs` 会将「调谐」的 FPX1 字库压缩到 `src/host/assets/tune/`。字库由 Host 静态资源路由按需提供。换字库时同步核对该目录的 `licenses/` 和 `THIRD_PARTY_NOTICES.md`。
+
 ```bash
 node scripts/check-folia-mirror.mjs                 # 路径 1:1 + 内容逐字节（适配清单除外）+ 不许多文件
 node scripts/check-folia-mirror.mjs --list-missing  # 列出还没镜像的上游文件（决定下一步搬什么）

@@ -102,6 +102,8 @@ Folia 的在线层架构。
 
 ## Folia
 
+- 歌词样式「调谐」来自 [Folia Tune 20381e2a](https://github.com/chthollyphile/folia-major/tree/20381e2ad5faa65f5effd6419c918ab10c8d1761/src/components/visualizer/tune)，镜像位于 `folia/src/components/visualizer/tune/`。角色预览沿用上游设置面板的像素画。
+
 - 洛雪音源的脚本管理、沙箱运行环境、网络出口、曲库、歌词和播放转发来自 [Folia sources/lxmusic](https://github.com/chthollyphile/folia-major/tree/20381e2ad5faa65f5effd6419c918ab10c8d1761/sources/lxmusic)。原始接入贡献者为 baixiao0919。插件不提供自定义源脚本。
 
 - Project: https://github.com/chthollyphile/folia-major
@@ -117,6 +119,10 @@ Folia 的在线层架构。
   上游原样。
 - 上游版本：`folia-major-main` 0.7.28。
 - 随本项目以 AGPL-3.0-only 分发；完整对应源码即本仓库的上述目录。
+
+## Fusion Pixel Font
+
+「调谐」的像素字库基于 [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) 10px proportional zh_Hans（2026.11.10），含 Ark Pixel、Galmuri 和 BoutiqueBitmap9x9。Folia 将 BDF 字体转为 FPX1 子集，保留原字形位图。该修改版字库按 SIL Open Font License 1.1 分发。随包附带的版权声明和许可全文见 [Fusion Pixel](src/host/assets/tune/licenses/fusion-pixel-OFL.txt)、[Ark Pixel](src/host/assets/tune/licenses/ark-pixel-OFL.txt)、[Galmuri](src/host/assets/tune/licenses/galmuri-OFL.txt) 和 [BoutiqueBitmap9x9](src/host/assets/tune/licenses/boutique-bitmap-9x9-OFL.txt)。
 
 ## @paper-design/shaders / @paper-design/shaders-react
 

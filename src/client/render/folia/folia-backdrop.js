@@ -162,7 +162,7 @@ function renderFoliaBackground(props) {
 /** The player page mounts this; it checks the bundle before the hook-bearing stage. */
 function FoliaBackgroundHost(props) {
   var ready = useFoliaBackgroundReady()
-  if (!ready || foliaBackgroundRenderer() === null || typeof useMotionValue !== 'function') return null
+  if (props.hidden || !ready || foliaBackgroundRenderer() === null || typeof useMotionValue !== 'function') return null
   return h(FoliaBackgroundStage, props)
 }
 

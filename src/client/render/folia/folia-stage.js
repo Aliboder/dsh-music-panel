@@ -247,6 +247,7 @@ function FoliaStyleStage(props) {
   // looks the tuning up by mode id. Build one object and feed both, so a style never silently
   // falls back to its defaults.
   var tunings = {
+    tune: foliaTuning(FOLIA_STYLES.DEFAULT_TUNE_TUNING, prefs.tuneTuning),
     classic: foliaTuning(FOLIA_STYLES.DEFAULT_CLASSIC_TUNING, prefs.classicTuning),
     tilt: foliaTuning(FOLIA_STYLES.DEFAULT_TILT_TUNING, prefs.tiltTuning),
     partita: foliaTuning(FOLIA_STYLES.DEFAULT_PARTITA_TUNING, prefs.partitaTuning),
@@ -302,7 +303,9 @@ function FoliaStyleStage(props) {
     subtitleFontScale: subtitleFontScale,
     subtitleOverlayBackground: subtitleOverlayBackground,
     hideTranslationSubtitle: !showTranslation,
-    isPlayerChromeHidden: false,
+    // 调谐的横幅已有下一句。底部只放译文，避免在小窗口重复预告并遮住角色。
+    subtitleOverlayLayout: props.mode === 'tune' ? 'translation|only' : undefined,
+    isPlayerChromeHidden: props.mode === 'tune' && props.chromeVisible !== true,
     isPreviewMode: false,
     paused: snapshot.playing !== true,
     staticMode: false,
@@ -323,6 +326,7 @@ function FoliaStyleStage(props) {
     },
   }
 
-  return h(React.Suspense, { fallback: null }, h(React.Fragment, { key: seed }, entry.render(shared)))
+  // Tune 自己处理换歌和场景渐变，换 seed 时不能卸载画布。
+  return h(React.Suspense, { fallback: null }, h(React.Fragment, { key: props.mode === 'tune' ? 'tune' : seed }, entry.render(shared)))
 }
 

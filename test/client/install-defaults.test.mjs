@@ -21,6 +21,20 @@ const context = vm.createContext({
 vm.runInContext(source, context)
 const defaults = vm.runInContext('PREF_DEFAULTS', context)
 
+test('调谐保留有效选择，异常偏好恢复为 Folia 默认值', () => {
+  const normalize = (tuneTuning) => {
+    const prefs = { tuneTuning }
+    context.normalizeTuningPrefs(prefs)
+    return { ...prefs.tuneTuning }
+  }
+  const initial = { character: 'original', scene: 'auto', keywordColors: true }
+  assert.deepEqual({ ...defaults.tuneTuning }, initial)
+  assert.deepEqual(normalize(null), initial)
+  assert.deepEqual(normalize({ character: 'other', scene: 'fake', keywordColors: 0 }), initial)
+  const selected = { character: 'kimi', scene: 'room', keywordColors: false }
+  assert.deepEqual(normalize(selected), selected)
+})
+
 test('look defaults', () => {
   assert.equal('layout' in defaults, false, 'the left-rail layout preference is gone')
   assert.equal(defaults.composerListButton, true, 'composer list button')

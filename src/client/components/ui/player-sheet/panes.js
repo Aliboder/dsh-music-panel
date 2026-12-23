@@ -45,6 +45,7 @@ function createSheetPanes(deps) {
   var pendoloTuningBlock = deps.pendoloTuningBlock
   var dioramaTuningBlock = deps.dioramaTuningBlock
   var temperaTuningBlock = deps.temperaTuningBlock
+  var tuneTuningBlock = deps.tuneTuningBlock
   var metaphorTuningBlock = deps.metaphorTuningBlock
   var nebbiaTuningBlock = deps.nebbiaTuningBlock
 
@@ -70,7 +71,7 @@ function createSheetPanes(deps) {
     monetTuningBlock: monetTuningBlock, machiTuningBlock: machiTuningBlock,
     lumiereTuningBlock: lumiereTuningBlock, pendoloTuningBlock: pendoloTuningBlock,
     dioramaTuningBlock: dioramaTuningBlock, temperaTuningBlock: temperaTuningBlock,
-    metaphorTuningBlock: metaphorTuningBlock, nebbiaTuningBlock: nebbiaTuningBlock,
+    tuneTuningBlock: tuneTuningBlock, metaphorTuningBlock: metaphorTuningBlock, nebbiaTuningBlock: nebbiaTuningBlock,
   })
   var cardLyricsPane = lyricsModule.cardLyricsPane
   var lyricSourceControl = lyricsModule.lyricSourceControl

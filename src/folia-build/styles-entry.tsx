@@ -16,6 +16,10 @@ import hanabi from '../../folia/src/components/visualizer/hanabi/entry';
 import nebbia from '../../folia/src/components/visualizer/nebbia/entry';
 import diorama from '../../folia/src/components/visualizer/diorama/entry';
 import metaphor from '../../folia/src/components/visualizer/metaphor/entry';
+import tune from '../../folia/src/components/visualizer/tune/entry';
+import { defaults as DEFAULT_TUNE_TUNING } from '../../folia/src/components/visualizer/tune/tuning';
+export { DEFAULT_TUNE_TUNING };
+export { TunePortrait } from '../folia-adapters/components/visualizer/tune/TuneSettingsPanel.tsx';
 
 // src/render/folia/styles-entry.tsx
 // Explicit style registry (Vite's import.meta.glob is replaced). Entries are Folia's;
@@ -40,6 +44,7 @@ export const FOLIA_STYLE_ENTRIES = {
     nebbia,
     diorama,
     metaphor,
+    tune,
 };
 
 import { DEFAULT_CLASSIC_TUNING, DEFAULT_TILT_TUNING, DEFAULT_PARTITA_TUNING, DEFAULT_FUME_TUNING, DEFAULT_CLADDAGH_TUNING, DEFAULT_CADENZA_TUNING, DEFAULT_SONNET_TUNING, DEFAULT_MONET_TUNING, DEFAULT_CAPPELLA_TUNING, DEFAULT_LUMIERE_TUNING, DEFAULT_DIORAMA_TUNING, DEFAULT_TEMPERA_TUNING, DEFAULT_PENDOLO_TUNING } from '../../folia/src/types';
@@ -77,6 +82,7 @@ export const FOLIA_TUNING_DEFAULTS: Record<string, unknown> = {
   diorama: DEFAULT_DIORAMA_TUNING,
   tempera: DEFAULT_TEMPERA_TUNING,
   metaphor: DEFAULT_METAPHOR_TUNING,
+  tune: DEFAULT_TUNE_TUNING,
   nebbia: DEFAULT_NEBBIA_TUNING,
   pendolo: DEFAULT_PENDOLO_TUNING,
   cappella: DEFAULT_CAPPELLA_TUNING,

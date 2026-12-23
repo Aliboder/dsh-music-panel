@@ -108,6 +108,23 @@ function TuningGrid(props) {
   return h('div', { className: 'mp-tuning-grid' }, props.children)
 }
 
+function TuneCharacterPicker(props) {
+  var ready = useFoliaStylesReady()
+  return h('div', { className: 'mp-tune-characters', role: 'group', 'aria-label': t('settings.tuneCharacter') },
+    MP_TUNE_CHARACTERS.map(function (character) {
+      var label = t('settings.tuneName_' + character)
+      var selected = props.value === character
+      return h(Button, {
+        key: character, title: label, variant: selected ? 'primary' : 'outline', 'aria-pressed': selected,
+        onClick: function () { props.onChange(character) },
+      }, h('span', { className: 'mp-tune-character' },
+        ready && FOLIA_STYLES.TunePortrait ? h(FOLIA_STYLES.TunePortrait, { character: character }) : null,
+        h('span', null, label),
+      ))
+    }),
+  )
+}
+
 /**
  * 播放器卡片的调参面板：卡片/分区/行封装与每种歌词样式的调参控件。
  *
@@ -228,6 +245,7 @@ function createSheetTuning(deps) {
   }
 
   var STYLE_TUNING_PREF = {
+    tune: 'tuneTuning',
     classic: 'classicTuning',
     tilt: 'tiltTuning',
     partita: 'partitaTuning',
@@ -269,6 +287,26 @@ function createSheetTuning(deps) {
       h('span', { className: 'mp-set-val', style: { minWidth: '42px', textAlign: 'center' } }, value + '%'),
       h(Button, { variant: 'ghost', size: 'sm', title: '+', onClick: function () { onChange(value + step) } }, '+'),
     )
+  }
+
+  function tuneTuningBlock() {
+    var tuning = deps.prefs.tuneTuning || PREF_DEFAULTS.tuneTuning
+    function update(patch) {
+      setPrefs({ tuneTuning: Object.assign({}, tuning, patch) })
+    }
+    return mpSection(t('settings.tuneTuning'), h('div', null,
+      mpPanelRow(t('settings.tuneScene'), h(KitSegmented, {
+        label: t('settings.tuneScene'), value: tuning.scene,
+        options: MP_TUNE_SCENES.map(function (value) { return { value: value, label: t('settings.tuneScene_' + value) } }),
+        onChange: function (scene) { update({ scene: scene }) },
+      }), t('settings.tuneSceneHint')),
+      h(SetRow, { label: t('settings.tuneCharacter'), className: 'mp-tuning-segmented-wide' },
+        h(TuneCharacterPicker, { value: tuning.character, onChange: function (character) { update({ character: character }) } }),
+      ),
+      h(SetRow, { label: t('settings.tuneKeywordColors'), desc: t('settings.tuneKeywordColorsHint'), className: 'mp-tune-keywords' },
+        h(Switch, { value: tuning.keywordColors, label: t('settings.tuneKeywordColors'), onChange: function (keywordColors) { update({ keywordColors: keywordColors }) } }),
+      ),
+    ))
   }
 
   function classicTuningBlock() {
@@ -1052,6 +1090,7 @@ function createSheetTuning(deps) {
     pendoloTuningBlock: pendoloTuningBlock,
     dioramaTuningBlock: dioramaTuningBlock,
     temperaTuningBlock: temperaTuningBlock,
+    tuneTuningBlock: tuneTuningBlock,
     metaphorTuningBlock: metaphorTuningBlock,
     nebbiaTuningBlock: nebbiaTuningBlock,
   }

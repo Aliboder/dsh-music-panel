@@ -216,6 +216,7 @@ var MP_I18N_ZH_SHEET = {
     'sheet.foliaStyleCladdagh': '回环',
     'sheet.foliaStyleCadenza': '心象',
     'sheet.foliaStyleLumiere': '绘光',
+    'sheet.foliaStyleTune': '调谐',
     'sheet.foliaStyleSonnet': '商籁',
     'sheet.foliaStyleTempera': '凝彩',
     'sheet.foliaStyleHanabi': '花火',

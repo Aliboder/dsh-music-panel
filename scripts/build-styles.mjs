@@ -4,7 +4,8 @@
  * Mirrors scripts/build-pendolo.mjs; settings/preview UI resolves to boundary stubs.
  */
 import { build } from 'esbuild'
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -48,6 +49,9 @@ const aliases = [
   [/^@\/mods\//, `${FOLIA_ADAPTERS}/shims/mods.ts`],
   [/^zustand\/react\/shallow$/, `${FOLIA_ADAPTERS}/shims/zustand-shallow.ts`],
   [/usePlayerChromeSettingsStore$/, `${FOLIA_ADAPTERS}/shims/player-chrome-settings.ts`],
+  [/useVideoLayerSettingsStore$/, `${FOLIA_ADAPTERS}/stores/useVideoLayerSettingsStore.ts`],
+  [/utils\/appSurface$/, `${FOLIA_ADAPTERS}/utils/appSurface.ts`],
+  [/playback\/surface\/surfaceShowing$/, `${FOLIA_ADAPTERS}/components/app/playback/surface/surfaceShowing.ts`],
   [/services\/temperaImageArchive$/, `${FOLIA_ADAPTERS}/shims/tempera-images.ts`],
   [/utils\/blobGuards$/, `${FOLIA_ADAPTERS}/shims/download-files.ts`],
   [/utils\/downloadFileName$/, `${FOLIA_ADAPTERS}/shims/download-files.ts`],
@@ -83,6 +87,13 @@ try {
       {
         name: 'folia-aliases',
         setup(context) {
+          // Vite 的 ?url 由插件静态资源路由接管，字库不进客户端脚本。
+          context.onLoad({ filter: /fusion-pixel-10px\.fpx$/ }, ({ path }) => {
+            const dir = join(ROOT, 'src/host/assets/tune')
+            mkdirSync(dir, { recursive: true })
+            writeFileSync(join(dir, 'fusion-pixel-10px.fpx.gz'), gzipSync(readFileSync(path), { level: 9 }))
+            return { loader: 'text', contents: 'music/assets/tune/fusion-pixel-10px.fpx' }
+          })
           for (const [filter, target] of aliases) {
             context.onResolve({ filter }, () => ({ path: join(ROOT, target) }))
           }

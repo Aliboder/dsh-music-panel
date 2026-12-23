@@ -1290,7 +1290,8 @@ function __mpPendoloBundle() {
       machiScreenFlash: "machi.screenFlash",
       nebbiaDrizzleRide: "nebbia.drizzleRide",
       nebbiaAquaBeat: "nebbia.aquaBeat",
-      metaphorAnnihilation: "metaphor.annihilation"
+      metaphorAnnihilation: "metaphor.annihilation",
+      tuneActorBeat: "tune.actorBeat"
     };
     var smartBeatActive = (settings) => settings !== null && settings !== void 0 && settings.mode !== "off";
   

@@ -261,7 +261,7 @@ function NowPlaying(props) {
   // must not render while the fullscreen player is hidden. Wait for the 360ms
   // entrance before starting the stage (staged is set by the effect above).
   var lyricStage = props.open === true && staged === true && pageHidden !== true
-    ? h(LyricStage, visuals.stage)
+    ? h(LyricStage, Object.assign({}, visuals.stage, { chromeVisible: chromeVisible }))
     : null
   // A broken visualizer must only lose its own stage, not blank the player page.
   var safeBackdrop = foliaBackdrop === null ? null : h(SilentBoundary, null, foliaBackdrop)
