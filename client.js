@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.1"
-    var CLIENT_BUILD = "62da66cf0188"
+    var CLIENT_BUILD = "419b4f34fc6f"
 
     // ── src/client/app/runtime.js
     /**
@@ -2317,7 +2317,8 @@ window.__ModuleLoader__.load({
         'lx.notice': '仅导入你信任的洛雪自定义源脚本。脚本来自第三方，可在隔离环境中请求公网。插件不提供脚本，运行需要本机安装 Edge、Chrome 或 Chromium。',
         'lx.script': '当前脚本',
         'lx.platform': '搜索平台',
-        'lx.use': '在顶部音源菜单选择「洛雪音源」即可搜索、查看榜单或切换平台。',
+        'lx.searchOn': '在{platform}搜索',
+        'lx.use': '在顶部音源菜单选择「洛雪音源」，点顶栏的平台名称即可切换搜索和榜单。',
         'lx.files': '支持 .js、.json 和 .txt 文件，每个脚本最多 2 MB，可保存 16 个。',
         'lx.retained': '已停用，保留了 {n} 个脚本。',
         'lx.trust': '导入后会立即运行「{file}」并设为当前脚本。请确认你信任该文件的来源。',
@@ -4578,7 +4579,8 @@ window.__ModuleLoader__.load({
         'lx.notice': 'Only import LX Music scripts you trust. Third-party scripts can access the public internet from an isolated session. No scripts are bundled. Edge, Chrome or Chromium is required.',
         'lx.script': 'Active script',
         'lx.platform': 'Search platform',
-        'lx.use': 'Select LX Music in the source menu to search, browse charts or switch platforms.',
+        'lx.searchOn': 'Search {platform}',
+        'lx.use': 'Select LX Music in the source menu. Choose a platform in the top bar to switch search results and charts.',
         'lx.files': 'Choose a .js, .json or .txt file. Up to 16 scripts, 2 MB each.',
         'lx.retained': 'Disabled. {n} scripts saved.',
         'lx.trust': 'Importing “{file}” runs it immediately and sets it as the active script. Make sure you trust its source.',
@@ -41151,6 +41153,33 @@ window.__ModuleLoader__.load({
     .mp-radio-now-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--dsw-alias-label-primary)}
     `
 
+    /* 按音乐面板的实际宽度排版。DSH 侧栏展开时，面板可能比窗口窄得多。 */
+    P3_CSS += `
+    .mpv3-topbar.has-lx-platforms{container:lxbar / inline-size;flex-wrap:wrap;height:auto;min-height:56px;padding-block:10px;box-sizing:border-box}
+    .mpv3-lx-platforms{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;flex:none;white-space:nowrap}
+    .mpv3-lx-platforms [role=status]{display:flex;align-items:center}
+    .mpv3-topbar.has-lx-platforms .mpv3-search{flex:10 1 148px;min-width:0;max-width:300px}
+    @container lxbar (max-width:1150px){
+      .mpv3-update-pill span{display:none}
+    }
+    @container lxbar (max-width:1010px){
+      .mpv3-lx-platforms{order:1;flex-basis:100%}
+    }
+    @container lxbar (max-width:720px){
+      .mpv3-source-name{display:none}
+    }
+    @container lxbar (max-width:595px){
+      .mpv3-topbar.has-lx-platforms .mpv3-search{order:1;flex-basis:calc(100% - 60px);max-width:none}
+      .mpv3-topbar > .mp-iconbtn{order:1}
+      .mpv3-lx-platforms{order:2}
+      .mpv3-lx-platforms [role=tablist]{flex:1;min-width:0}
+    }
+    @container lxbar (max-width:410px){
+      .mpv3-update-pill{order:1}
+      .mpv3-topbar.has-lx-platforms .mpv3-search{flex-basis:calc(100% - 150px)}
+    }
+    `
+
     // ── src/client/components/ui/gallery/sections.js
     /**
      * 组件测试页的分区清单。
@@ -41210,6 +41239,7 @@ window.__ModuleLoader__.load({
       var selectValue = selectPair[0]
       var setSelectValue = selectPair[1]
 
+      var [lxPlatform, setLxPlatform] = useState('wy')
       var switchPair = useState(true)
       var switchOn = switchPair[0]
       var setSwitchOn = switchPair[1]
@@ -41594,6 +41624,15 @@ window.__ModuleLoader__.load({
                 adapter: 'Spinner',
                 code: "h(Spinner)",
             }, h(Spinner), h('span', { className: 'mp-gallery-note' }, t('gallery.loading'))),
+            h(GalleryCase, {
+                title: t('lx.platform'),
+                adapter: 'LxPlatformTabs',
+                code: "h(LxPlatformTabs, { platforms, platform, pending, onChange })",
+                wide: true,
+            },
+            h(LxPlatformTabs, { platforms: ['kw', 'kg', 'tx', 'wy'], platform: lxPlatform, onChange: setLxPlatform }),
+            h(LxPlatformTabs, { platforms: ['kg', 'wy'], platform: 'wy', pending: 'kg' }),
+            ),
             h(GalleryCase, {
                 title: t('lx.name'),
                 adapter: 'LxMusicCard',
@@ -57183,6 +57222,20 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // Folia 的 search-platform 命令按当前脚本列出曲库。DSH 把同一组选项直接放到搜索框旁。
+    function LxPlatformTabs(props) {
+      if (!props.platforms || props.platforms.length < 2) return null
+      return h('div', { className: 'mpv3-lx-platforms', 'aria-busy': Boolean(props.pending) },
+        h(KitSegmentedTabs, {
+          label: t('lx.platform'), size: 'sm',
+          items: props.platforms.map(function (id) { return { value: id, label: lxPlatformName(id) } }),
+          value: props.platform,
+          onChange: props.onChange,
+        }),
+        props.pending ? h('span', { role: 'status', 'aria-label': t('lx.working') }, h(Spinner)) : null,
+      )
+    }
+
     function P3TopBar(props) {
       var route = useStore(p3RouteStore)
       var search = useStore(p3SearchStore)
@@ -57192,11 +57245,15 @@ window.__ModuleLoader__.load({
       var sourceRef = useRef(null)
       var searchRef = useRef(null)
       var [sourceOpen, setSourceOpen] = useState(false)
+      var [lxPending, setLxPending] = useState('')
       var [draft, setDraft] = useState('')
       var [historyOpen, setHistoryOpen] = useState(false)
       var [contactOpen, setContactOpen] = useState(false)
       var source = route.source
       var info = p3SourceInfo(source)
+      var lx = source === 'lxmusic'
+      var lxPlatforms = lx && Array.isArray(info.platforms) ? info.platforms : []
+      var lxSearch = lx && info.platform ? t('lx.searchOn', { platform: lxPlatformName(info.platform) }) : ''
       var meta = p3PageMeta(route, props.library, online, prefs)
       var loggedIn = p3SourceLoggedIn(source)
       var checking = p3SourceChecking(source)
@@ -57230,8 +57287,8 @@ window.__ModuleLoader__.load({
               { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
             ]
       // 洛雪无需账号，菜单里直接切换当前脚本支持的搜索平台。
-      if (source === 'lxmusic') {
-        accountItems = (info.platforms || []).map(function (id) {
+      if (lx) {
+        accountItems = lxPlatforms.map(function (id) {
           return { key: 'lx-' + id, label: lxPlatformName(id), status: t('lx.platform'), active: id === info.platform }
         })
       }
@@ -57337,16 +57394,24 @@ window.__ModuleLoader__.load({
         if (search.open) p3CloseSearch()
       }
 
+      // 菜单和快捷页签共用一次切换，不改变当前搜索词、导航栈或播放队列。
+      async function switchLxPlatform(platform) {
+        if (lxPending || platform === info.platform || lxPlatforms.indexOf(platform) < 0) return
+        setLxPending(platform)
+        try {
+          await lxMusicChange({ action: 'setPlatform', value: platform })
+        } catch (error) {
+          showToast(lxMusicError(error))
+        } finally {
+          setLxPending('')
+        }
+      }
+
       function pickMenuItem(item) {
         setSourceOpen(false)
         if (!item) return
-        if (source === 'lxmusic' && item.key.indexOf('lx-') === 0) {
-          var platform = item.key.slice(3)
-          if (platform !== info.platform) {
-            void lxMusicChange({ action: 'setPlatform', value: platform }).catch(function (error) {
-              showToast(lxMusicError(error))
-            })
-          }
+        if (lx && item.key.indexOf('lx-') === 0) {
+          void switchLxPlatform(item.key.slice(3))
           return
         }
         if (item.key === 'manage') {
@@ -57387,7 +57452,7 @@ window.__ModuleLoader__.load({
 
       return h(
         'header',
-        { className: 'mpv3-topbar' },
+        { className: cx('mpv3-topbar', lxPlatforms.length > 1 && 'has-lx-platforms') },
         h('a', {
           className: 'mpv3-brand',
           href: 'https://github.com/Aliboder/dsh-music-panel',
@@ -57413,7 +57478,7 @@ window.__ModuleLoader__.load({
             className: 'mpv3-source-btn',
             'aria-haspopup': 'menu',
             'aria-expanded': sourceOpen ? 'true' : 'false',
-            'aria-label': t('p3.switchSource') + ' · ' + t('p3.account'),
+            'aria-label': t('p3.switchSource') + ' · ' + (lx ? t('lx.name') : t('p3.account')),
             onClick: function () { setSourceOpen(!sourceOpen) },
             title: t('p3.switchSource'),
           },
@@ -57436,6 +57501,9 @@ window.__ModuleLoader__.load({
           ),
           h(P3Menu, { open: sourceOpen, anchor: sourceRef.current, items: menuItems, align: 'left', onSelect: pickMenuItem, onClose: function () { setSourceOpen(false) } }),
         ),
+        lxPlatforms.length > 1 ? h(LxPlatformTabs, {
+          platforms: lxPlatforms, platform: info.platform, pending: lxPending, onChange: switchLxPlatform,
+        }) : null,
         h('div', { className: 'mpv3-grow' }),
         // 交流群入口放在顶栏右侧：用宿主 Button 的主按钮样式，比之前的纯文字按钮显眼。
         h(Button, {
@@ -57459,12 +57527,12 @@ window.__ModuleLoader__.load({
             id: 'p3-search',
             type: 'search',
             value: searchValue(),
-            placeholder: t('p3.searchPlaceholder'),
+            placeholder: lxSearch || t('p3.searchPlaceholder'),
             autoComplete: 'off',
             onFocus: onFocusSearch,
             onChange: onChangeSearch,
             onKeyDown: onSearchKey,
-            'aria-label': t('page.search'),
+            'aria-label': lxSearch || t('page.search'),
           }),
           !collection.snapshot && searchValue() !== ''
             ? h('button', { type: 'button', className: 'mpv3-search-clear', title: t('p3.clearSearch'), onClick: clearSearch }, icon('close', 13))

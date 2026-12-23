@@ -17,6 +17,7 @@ function ComponentGallery(props) {
   var selectValue = selectPair[0]
   var setSelectValue = selectPair[1]
 
+  var [lxPlatform, setLxPlatform] = useState('wy')
   var switchPair = useState(true)
   var switchOn = switchPair[0]
   var setSwitchOn = switchPair[1]
@@ -401,6 +402,15 @@ function ComponentGallery(props) {
             adapter: 'Spinner',
             code: "h(Spinner)",
         }, h(Spinner), h('span', { className: 'mp-gallery-note' }, t('gallery.loading'))),
+        h(GalleryCase, {
+            title: t('lx.platform'),
+            adapter: 'LxPlatformTabs',
+            code: "h(LxPlatformTabs, { platforms, platform, pending, onChange })",
+            wide: true,
+        },
+        h(LxPlatformTabs, { platforms: ['kw', 'kg', 'tx', 'wy'], platform: lxPlatform, onChange: setLxPlatform }),
+        h(LxPlatformTabs, { platforms: ['kg', 'wy'], platform: 'wy', pending: 'kg' }),
+        ),
         h(GalleryCase, {
             title: t('lx.name'),
             adapter: 'LxMusicCard',

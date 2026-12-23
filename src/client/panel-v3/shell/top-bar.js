@@ -25,6 +25,20 @@ function P3UpdatePill() {
   )
 }
 
+// Folia 的 search-platform 命令按当前脚本列出曲库。DSH 把同一组选项直接放到搜索框旁。
+function LxPlatformTabs(props) {
+  if (!props.platforms || props.platforms.length < 2) return null
+  return h('div', { className: 'mpv3-lx-platforms', 'aria-busy': Boolean(props.pending) },
+    h(KitSegmentedTabs, {
+      label: t('lx.platform'), size: 'sm',
+      items: props.platforms.map(function (id) { return { value: id, label: lxPlatformName(id) } }),
+      value: props.platform,
+      onChange: props.onChange,
+    }),
+    props.pending ? h('span', { role: 'status', 'aria-label': t('lx.working') }, h(Spinner)) : null,
+  )
+}
+
 function P3TopBar(props) {
   var route = useStore(p3RouteStore)
   var search = useStore(p3SearchStore)
@@ -34,11 +48,15 @@ function P3TopBar(props) {
   var sourceRef = useRef(null)
   var searchRef = useRef(null)
   var [sourceOpen, setSourceOpen] = useState(false)
+  var [lxPending, setLxPending] = useState('')
   var [draft, setDraft] = useState('')
   var [historyOpen, setHistoryOpen] = useState(false)
   var [contactOpen, setContactOpen] = useState(false)
   var source = route.source
   var info = p3SourceInfo(source)
+  var lx = source === 'lxmusic'
+  var lxPlatforms = lx && Array.isArray(info.platforms) ? info.platforms : []
+  var lxSearch = lx && info.platform ? t('lx.searchOn', { platform: lxPlatformName(info.platform) }) : ''
   var meta = p3PageMeta(route, props.library, online, prefs)
   var loggedIn = p3SourceLoggedIn(source)
   var checking = p3SourceChecking(source)
@@ -72,8 +90,8 @@ function P3TopBar(props) {
           { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
         ]
   // 洛雪无需账号，菜单里直接切换当前脚本支持的搜索平台。
-  if (source === 'lxmusic') {
-    accountItems = (info.platforms || []).map(function (id) {
+  if (lx) {
+    accountItems = lxPlatforms.map(function (id) {
       return { key: 'lx-' + id, label: lxPlatformName(id), status: t('lx.platform'), active: id === info.platform }
     })
   }
@@ -179,16 +197,24 @@ function P3TopBar(props) {
     if (search.open) p3CloseSearch()
   }
 
+  // 菜单和快捷页签共用一次切换，不改变当前搜索词、导航栈或播放队列。
+  async function switchLxPlatform(platform) {
+    if (lxPending || platform === info.platform || lxPlatforms.indexOf(platform) < 0) return
+    setLxPending(platform)
+    try {
+      await lxMusicChange({ action: 'setPlatform', value: platform })
+    } catch (error) {
+      showToast(lxMusicError(error))
+    } finally {
+      setLxPending('')
+    }
+  }
+
   function pickMenuItem(item) {
     setSourceOpen(false)
     if (!item) return
-    if (source === 'lxmusic' && item.key.indexOf('lx-') === 0) {
-      var platform = item.key.slice(3)
-      if (platform !== info.platform) {
-        void lxMusicChange({ action: 'setPlatform', value: platform }).catch(function (error) {
-          showToast(lxMusicError(error))
-        })
-      }
+    if (lx && item.key.indexOf('lx-') === 0) {
+      void switchLxPlatform(item.key.slice(3))
       return
     }
     if (item.key === 'manage') {
@@ -229,7 +255,7 @@ function P3TopBar(props) {
 
   return h(
     'header',
-    { className: 'mpv3-topbar' },
+    { className: cx('mpv3-topbar', lxPlatforms.length > 1 && 'has-lx-platforms') },
     h('a', {
       className: 'mpv3-brand',
       href: 'https://github.com/Aliboder/dsh-music-panel',
@@ -255,7 +281,7 @@ function P3TopBar(props) {
         className: 'mpv3-source-btn',
         'aria-haspopup': 'menu',
         'aria-expanded': sourceOpen ? 'true' : 'false',
-        'aria-label': t('p3.switchSource') + ' · ' + t('p3.account'),
+        'aria-label': t('p3.switchSource') + ' · ' + (lx ? t('lx.name') : t('p3.account')),
         onClick: function () { setSourceOpen(!sourceOpen) },
         title: t('p3.switchSource'),
       },
@@ -278,6 +304,9 @@ function P3TopBar(props) {
       ),
       h(P3Menu, { open: sourceOpen, anchor: sourceRef.current, items: menuItems, align: 'left', onSelect: pickMenuItem, onClose: function () { setSourceOpen(false) } }),
     ),
+    lxPlatforms.length > 1 ? h(LxPlatformTabs, {
+      platforms: lxPlatforms, platform: info.platform, pending: lxPending, onChange: switchLxPlatform,
+    }) : null,
     h('div', { className: 'mpv3-grow' }),
     // 交流群入口放在顶栏右侧：用宿主 Button 的主按钮样式，比之前的纯文字按钮显眼。
     h(Button, {
@@ -301,12 +330,12 @@ function P3TopBar(props) {
         id: 'p3-search',
         type: 'search',
         value: searchValue(),
-        placeholder: t('p3.searchPlaceholder'),
+        placeholder: lxSearch || t('p3.searchPlaceholder'),
         autoComplete: 'off',
         onFocus: onFocusSearch,
         onChange: onChangeSearch,
         onKeyDown: onSearchKey,
-        'aria-label': t('page.search'),
+        'aria-label': lxSearch || t('page.search'),
       }),
       !collection.snapshot && searchValue() !== ''
         ? h('button', { type: 'button', className: 'mpv3-search-clear', title: t('p3.clearSearch'), onClick: clearSearch }, icon('close', 13))

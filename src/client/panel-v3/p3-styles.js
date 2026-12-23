@@ -19,3 +19,30 @@ P3_CSS += `
 .mp-radio-now-main{display:flex;flex:1;min-width:0;align-items:baseline;gap:2px 8px;flex-wrap:wrap;font-size:12px;line-height:16px;color:var(--dsw-alias-label-secondary)}
 .mp-radio-now-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--dsw-alias-label-primary)}
 `
+
+/* 按音乐面板的实际宽度排版。DSH 侧栏展开时，面板可能比窗口窄得多。 */
+P3_CSS += `
+.mpv3-topbar.has-lx-platforms{container:lxbar / inline-size;flex-wrap:wrap;height:auto;min-height:56px;padding-block:10px;box-sizing:border-box}
+.mpv3-lx-platforms{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;flex:none;white-space:nowrap}
+.mpv3-lx-platforms [role=status]{display:flex;align-items:center}
+.mpv3-topbar.has-lx-platforms .mpv3-search{flex:10 1 148px;min-width:0;max-width:300px}
+@container lxbar (max-width:1150px){
+  .mpv3-update-pill span{display:none}
+}
+@container lxbar (max-width:1010px){
+  .mpv3-lx-platforms{order:1;flex-basis:100%}
+}
+@container lxbar (max-width:720px){
+  .mpv3-source-name{display:none}
+}
+@container lxbar (max-width:595px){
+  .mpv3-topbar.has-lx-platforms .mpv3-search{order:1;flex-basis:calc(100% - 60px);max-width:none}
+  .mpv3-topbar > .mp-iconbtn{order:1}
+  .mpv3-lx-platforms{order:2}
+  .mpv3-lx-platforms [role=tablist]{flex:1;min-width:0}
+}
+@container lxbar (max-width:410px){
+  .mpv3-update-pill{order:1}
+  .mpv3-topbar.has-lx-platforms .mpv3-search{flex-basis:calc(100% - 150px)}
+}
+`

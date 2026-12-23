@@ -509,12 +509,48 @@ assert.ok(internals.p3Tabs('navidrome').indexOf('artists') >= 0, 'Navidrome expo
   assert.deepEqual(readySources.map((item) => item.id), ['local', 'netease', 'qq', 'kugouLite', 'navidrome', 'bodian', 'qishui'])
 }
 
+// 洛雪的搜索平台是当前脚本的子选项。切换时留在洛雪，沿用搜索词。
+{
+  const platformInfo = { platform: 'kg', platforms: ['kg', 'wy'], searchKinds: ['song'], capabilities: { explore: true } }
+  const bar = () => nodesWithClass(panel(), 'mpv3-topbar')[0]
+  const platformTabs = () => nodesWithClass(nodesWithClass(bar(), 'mpv3-lx-platforms')[0], 'mp-segment-tab')
+  internals.p3RouteStore.set({ source: 'lxmusic', page: 'explore', param: null, filter: null, query: '' })
+  internals.onlineStore.set({ provider: 'lxmusic', providers: { lxmusic: platformInfo }, phase: 'ready' })
+  assert.deepEqual(platformTabs().map(textOf), ['酷狗', '网易云'])
+  assert.equal(platformTabs()[0].props['aria-selected'], 'true')
+  internals.p3RouteStore.set({ page: 'search', query: '晴天' })
+  const sent = []
+  const original = globalThis.fetch
+  try {
+    globalThis.fetch = async (url, options) => {
+      if (url === 'music/online/lxmusic') {
+        sent.push(JSON.parse(options.body))
+        return Response.json({ ok: true, enabled: true, activeId: 'sample', platform: 'wy' })
+      }
+      assert.equal(url, 'music/online/providers')
+      return Response.json({ ok: true, providers: { lxmusic: { ...platformInfo, platform: 'wy' } } })
+    }
+    const buttons = platformTabs()
+    buttons[0].props.onClick()
+    buttons[1].props.onClick()
+    await new Promise(resolve => setImmediate(resolve))
+    assert.deepEqual(sent, [{ action: 'setPlatform', value: 'wy' }])
+    assert.equal(internals.p3RouteStore.get().query, '晴天')
+    assert.equal(internals.onlineStore.get().provider, 'lxmusic')
+    assert.equal(platformTabs()[1].props['aria-selected'], 'true')
+    assert.equal(nodesWithClass(bar(), 'mpv3-search')[0].children.find(child => child?.type === 'input').props.placeholder, '在网易云搜索')
+  } finally { globalThis.fetch = original }
+  internals.onlineStore.set({ providers: { lxmusic: { ...platformInfo, platforms: ['kg'] } } })
+  assert.equal(nodesWithClass(bar(), 'mpv3-lx-platforms').length, 0)
+}
+
 internals.p3RouteStore.set({ source: 'netease', page: 'recent', param: null, filter: null, query: '', history: [], scroll: {} })
 internals.onlineStore.set({
   provider: 'netease', phase: 'ready', providers: { netease: { loggedIn: true, nickname: 'Tester', vip: true, vipExpiresAt: '2027-01-01', capabilities: { recent: true, userPlaylists: true, searchAlbums: true, search: true, recommendations: true, userCloud: true, listeningRank: true } } },
   history: [{ provider: 'netease', id: '42', title: 'Online Song', artist: 'Online Artist', album: 'Online Album', durationSec: 210, coverUrl: '', qualityHint: '', playedAt: Date.now() }],
 })
 const onlineTree = panel()
+assert.equal(nodesWithClass(onlineTree, 'mpv3-lx-platforms').length, 0)
 const onlineText = textOf(onlineTree)
 assert.ok(onlineText.includes('Online Song'), 'online history rows render')
 assert.ok(classesOf(onlineTree).has('mpv3-source-avatar'), 'platform and account share one avatar control')
