@@ -10,7 +10,7 @@
 歌词 · Folia 歌词舞台 · 在线歌单 · 播放统计 · 音量均衡 · 均衡器
 
 [![npm](https://img.shields.io/npm/v/dsh-music-panel.svg?color=%235686fe)](https://www.npmjs.com/package/dsh-music-panel)
-[![release](https://img.shields.io/badge/release-0.51.1-5686fe)](https://github.com/Aliboder/dsh-music-panel/releases)
+[![release](https://img.shields.io/badge/release-0.51.2-5686fe)](https://github.com/Aliboder/dsh-music-panel/releases)
 [![CI](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/dsh-music-panel.svg)](LICENSE)
 
@@ -32,7 +32,7 @@
 
 - **一个队列，所有来源**：硬盘、网易云、QQ、酷狗、波点、汽水、Navidrome 的歌可以排在一起，切来源不会清空正在播放的队列。
 - **像播放器，不像文件列表**：专辑网格、可拖拽队列、断点续播、播放统计、深浅色宿主主题、键盘快捷键。
-- **歌词不只是滚动**：16 种可选的 Folia 歌词舞台，逐字时间线、翻译 / 罗马音、封面取色主题和动态背景；默认「流光」。
+- **歌词舞台** 支持 19 种样式，默认「流光」，可切换到像素歌词「调谐」。支持逐字时间线、翻译、罗马音、封面取色和动态背景。
 - **在线歌单像本地一样顺**：扫码登录后浏览云端歌单、喜欢、最近播放、推荐和云盘；歌单缓存、预取、后台刷新都在。
 - **曲库能自己维护**：在线匹配标签和封面、校准歌词、检测重复。选中本地歌曲后点「移除…」，「从曲库移除」保留磁盘原件，「删除磁盘文件」需再次确认才会将原件移到插件回收站。
 - **数据留在本机**：Cookie、缓存和播放记录由 Host 保存在本地，浏览器端不直连外部域名。
@@ -148,7 +148,7 @@ Host 在 index.js + src/host/**；客户端由 src/client/** 分片构建成入�
 
 - Local library, NetEase, NetEase podcasts, QQ Music, KuGou, Bodian, Qishui, Navidrome / Subsonic.
 - [LX Music](./docs/使用详情-英文.md) is opt-in. Import a trusted custom source script in Settings → Online & accounts. Requires a local installation of Edge, Chrome or Chromium.
-- 14 Folia lyric stages, word-level timing, translations, cover-derived themes, and dynamic backgrounds.
+- 19 Folia lyric stages including Tune pixel lyrics, word-level timing, translations, cover-derived themes, and dynamic backgrounds.
 - Cloud playlists, recommendations, cloud drive, cache, EQ, ReplayGain-style leveling, and smart transitions.
 - Private by design: cookies, cache, and history stay on your machine.
 
