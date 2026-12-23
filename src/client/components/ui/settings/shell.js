@@ -663,6 +663,7 @@ function SettingsSheet(props) {
         var patch = {}
         if (Array.isArray(host.roots)) patch.roots = host.roots
         if (Array.isArray(host.hiddenRoots)) patch.hiddenRoots = host.hiddenRoots
+        if (Array.isArray(host.hiddenTracks)) patch.hiddenTracks = host.hiddenTracks
         if (host.depth !== undefined) patch.depth = host.depth
         if (Array.isArray(host.extensions)) patch.extensions = host.extensions
         if (typeof host.cacheDir === 'string') patch.cacheDir = host.cacheDir

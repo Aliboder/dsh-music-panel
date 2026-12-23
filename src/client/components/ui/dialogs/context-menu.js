@@ -172,25 +172,14 @@ function ContextMenu(props) {
     })
     items.push({ key: 'sep-multi', separator: true })
     items.push({
-      key: 'delete',
-      icon: 'trash',
-      label: t('page.delete'),
-      danger: true,
+      key: 'remove-options',
+      icon: 'xCircle',
+      label: t('p3.removeOptions'),
       run: function () {
-        var paths = selectedPaths.slice()
-        pushLayer('confirm', {
-          title: t('page.delete'),
-          text: t('v2.removeSelectedConfirm', { n: paths.length }),
-          onConfirm: function () {
-            removeTracks(paths)
-              .then(function (body) {
-                showToast(t('v2.removed', { n: (body.moved || []).length }))
-              })
-              .catch(function (error) {
-                showToast(errorText(error))
-              })
-          },
-        })
+        var visible = layer.props.visiblePaths
+        openTrackRemoval(selectedTracks.map(function (item) { return item.path }).filter(function (path) {
+          return !Array.isArray(visible) || visible.includes(path)
+        }))
       },
     })
     }
@@ -295,6 +284,12 @@ function ContextMenu(props) {
   }
   items.push({ key: 'sep1', separator: true })
   if (!online) {
+    items.push({
+      key: 'remove-library',
+      icon: 'xCircle',
+      label: t('p3.removeLibrary'),
+      run: function () { openTrackRemoval([track.path]) },
+    })
     items.push({
       key: 'tags',
       icon: 'edit',

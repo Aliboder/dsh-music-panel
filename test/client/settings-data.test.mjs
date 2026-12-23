@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { runInNewContext } from 'node:vm'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -22,6 +23,32 @@ const prefsSource = prefsSrc()
 const composerSource = composerSrc()
 const i18nSource = i18nText()
 const profileSource = readFileSync(join(root, 'src/client/services/player/effects/profile.js'), 'utf8')
+
+test('local removal defaults to hiding, moving files requires a second explicit choice', async () => {
+  const calls = []
+  const layers = []
+  const sandbox = {
+    API: 'music/', t: key => key, createStore: () => ({ set() {} }),
+    pushLayer: (_, props) => layers.push(props),
+    showToast() {}, loadLibrary() {},
+    saveConfig: async patch => { calls.push(['config', patch]); return true },
+    postJson: async (url, body) => { calls.push([url, body]); return { moved: body.paths, failed: [] } },
+  }
+  runInNewContext(readFileSync(join(root, 'src/client/components/common/select.js'), 'utf8'), sandbox)
+  sandbox.openTrackRemoval(['a', 'a', 'b'])
+  assert.equal(calls.length, 0)
+  const choice = layers.pop()
+  assert.equal(choice.confirmLabel, 'p3.removeLibrary')
+  await choice.onConfirm()
+  assert.deepEqual(structuredClone(calls), [['config', { hideTracks: ['a', 'b'] }]])
+  choice.alternative.run()
+  assert.equal(calls.length, 1)
+  const warning = layers.pop()
+  assert.equal(warning.warning, true)
+  assert.equal(warning.confirmLabel, 'p3.moveToTrash')
+  await warning.onConfirm()
+  assert.deepEqual(structuredClone(calls[1]), ['music/remove', { paths: ['a', 'b'], confirm: 'move-to-trash' }])
+})
 
 test('clear-all data flow keeps the confirm token and two-step UI', () => {
   assert.match(source, /data\/clear/)

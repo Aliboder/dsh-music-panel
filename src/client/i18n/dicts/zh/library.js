@@ -156,8 +156,8 @@ var MP_I18N_ZH_LIBRARY = {
     'page.duplicatesTitle': '重复歌曲',
     'page.duplicatesHint': '标题、艺术家与时长相同，可能是重复文件',
     'page.deleteDuplicates': '删除重复（保留音质最好的）',
-    'page.deleteDuplicatesConfirm': '按码率 → 采样率 → 文件大小保留最好的一首，把其余 {n} 个移到插件回收站（可恢复），继续？',
-    'page.duplicatesRemoved': '已移除 {n} 个文件',
+    'page.deleteDuplicatesConfirm': '每组按码率、采样率和大小保留音质最好的一首，其余 {n} 个磁盘原文件将移出原目录。可在「设置 → 音乐库 → 回收站」恢复。',
+
     'page.onlineLyrics': '在线歌词',
     'page.onlineLyricsAction': '搜索',
     'page.lyricsSearch': '搜索',

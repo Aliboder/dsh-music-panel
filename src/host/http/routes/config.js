@@ -82,7 +82,8 @@ export async function handleConfigRoutes(ctx, req, res, route) {
     if (pathname === '/config' && method === 'POST') {
       let body
       try {
-        body = await readJson(req)
+        // A selection of several thousand local paths can exceed 64 KiB.
+        body = await readJson(req, 8 * 1024 * 1024)
       } catch {
         return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
       }
@@ -115,6 +116,9 @@ export async function handleConfigRoutes(ctx, req, res, route) {
       // The folder row's visible/hidden switch lives here (normalizeConfig checks it is a
       // subset of roots); it used to be read by the scanner but never written by the route.
       if (Array.isArray(body?.hiddenRoots)) patch.hiddenRoots = body.hiddenRoots
+      if (Array.isArray(body?.hideTracks)) patch.hideTracks = body.hideTracks
+      if (Array.isArray(body?.hiddenTracks)) patch.hiddenTracks = body.hiddenTracks
+      if (body?.restoreHiddenTracks === true) patch.hiddenTracks = []
       if (body?.depth !== undefined) patch.depth = body.depth
       if (Array.isArray(body?.extensions)) patch.extensions = body.extensions
       if (typeof body?.onlineQuality === 'string') patch.onlineQuality = body.onlineQuality

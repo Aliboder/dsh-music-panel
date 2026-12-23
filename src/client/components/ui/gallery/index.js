@@ -69,6 +69,15 @@ function ComponentGallery(props) {
             h(Button, { variant: 'toolbar' }, t('gallery.toolbar')),
           ),
           h(GalleryCase, {
+            title: t('p3.removeOptions'),
+            adapter: 'Button',
+            code: "h(Button, { variant: 'outline' }, t('p3.deleteDisk'))\nh(Button, { variant: 'primary' }, t('p3.removeLibrary'))",
+          },
+            h(Button, { variant: 'outline' }, t('p3.deleteDisk')),
+            h(Button, { variant: 'primary' }, t('p3.removeLibrary')),
+            h(Button, { disabled: true }, t('p3.restoreLibrary')),
+          ),
+          h(GalleryCase, {
             title: t('gallery.caseButtonSizes'),
             adapter: 'Button',
             code: "h(Button, { size: 'md' }, label)\nh(Button, { size: 'sm' }, label)",

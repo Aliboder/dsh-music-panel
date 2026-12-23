@@ -13,7 +13,7 @@ import { readdir, rm, stat } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
 
 const CATEGORIES = [
-  { id: 'settings', label: 'settings', names: ['settings.json'] },
+  { id: 'settings', label: 'settings', names: ['settings.json', 'settings.json.bak'] },
   // Every store writes a `.bak` copy next to the live file (json-store.js); clearing the
   // category has to remove it too or the next read resurrects the data (readJsonWithBackup).
   { id: 'favorites', label: 'favorites', names: ['favorites.json', 'favorites.json.bak'] },

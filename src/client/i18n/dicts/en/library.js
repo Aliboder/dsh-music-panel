@@ -156,8 +156,8 @@ var MP_I18N_EN_LIBRARY = {
     'page.duplicatesTitle': 'Duplicate songs',
     'page.duplicatesHint': 'Same title, artist and duration — possibly the same file twice',
     'page.deleteDuplicates': 'Delete duplicates (keep best quality)',
-    'page.deleteDuplicatesConfirm': 'Keep the best of each group by bitrate → sample rate → file size, and move the other {n} files to the plugin trash (recoverable)?',
-    'page.duplicatesRemoved': 'Moved {n} files',
+    'page.deleteDuplicatesConfirm': 'Keep the best file per group by bitrate, sample rate and size. Move the other {n} files out of their folders. Restore in Settings → Library → Trash.',
+
     'page.onlineLyrics': 'Online lyrics',
     'page.onlineLyricsAction': 'Search',
     'page.lyricsSearch': 'Search',

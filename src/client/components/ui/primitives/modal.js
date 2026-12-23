@@ -54,6 +54,7 @@ function KitModal(props) {
         open: true,
         onClose: props.onClose,
         title: props.title || '',
+        tone: props.warning ? 'warning' : undefined,
         closeLabel: t('v2.close'),
         children: h('div', { className: 'mp-kit-body' }, props.children),
         footer: props.footer,

@@ -22,11 +22,19 @@ function post(url, body) {
   return fakeReq(url, 'POST', { 'content-type': 'application/json' }, JSON.stringify(body))
 }
 
-// Remove moves into the trash and records the original path.
+// A stale client must never move files after the old vague confirmation.
 let res = fakeRes()
 await handle(post('/music/remove', { paths: [file] }), res)
+assert.equal(res.status, 400)
+assert.equal(res.json().error.code, 'CONFIRM_REQUIRED')
+assert.ok((await stat(file)).isFile())
+
+// Explicitly moving to trash records the original path.
+res = fakeRes()
+await handle(post('/music/remove', { paths: [file, file], confirm: 'move-to-trash' }), res)
 assert.equal(res.status, 200)
 assert.equal(res.json().moved.length, 1)
+assert.deepEqual(res.json().failed, [])
 await assert.rejects(stat(file))
 
 res = fakeRes()

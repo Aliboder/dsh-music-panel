@@ -175,6 +175,15 @@ function createLibraryTab(deps) {
             }),
           ),
           h('div', { className: 'mp-set-hint-line' }, t('settings.formatsHint')),
+          config.hiddenTracks && config.hiddenTracks.length ? h(SetRow, {
+            key: 'hiddenTracks',
+            label: t('p3.removedLibrary', { n: config.hiddenTracks.length }),
+            desc: t('p3.restoreLibraryHint'),
+          }, h(Button, {
+            variant: 'outline',
+            disabled: scanning,
+            onClick: function () { void saveConfig({ restoreHiddenTracks: true }) },
+          }, t('p3.restoreLibrary'))) : null,
         ),
       ),
       h(

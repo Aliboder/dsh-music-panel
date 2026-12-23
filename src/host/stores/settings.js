@@ -9,9 +9,9 @@
  * @module dsh-music-panel/settings
  */
 
-import { readJsonWithBackup, writeJsonAtomic } from './json-store.js'
+import { readJsonWithBackup, withJsonLock, writeJsonAtomic } from './json-store.js'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { normalizeConfig } from './config.js'
 
 /** Expand a leading `~`/`~/` against the OS home; anything else passes through. */
@@ -44,7 +44,13 @@ export function createSettings({ dshHome, seed } = {}) {
   /** The cache directory is a path: expand a leading ~ once, at the store boundary. */
   function resolved(config) {
     const cacheDir = config.cacheDir === '' ? '' : resolve(expandHome(config.cacheDir))
-    return { ...config, cacheDir }
+    // Removing the last covering root also forgets its exclusions. Re-adding
+    // a folder is therefore a fresh import, including previously hidden files.
+    const hiddenTracks = config.hiddenTracks.filter((path) => isAbsolute(path) && config.roots.some((root) => {
+      const rel = relative(root, path)
+      return rel !== '' && rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel)
+    }))
+    return { ...config, cacheDir, hiddenTracks }
   }
 
   async function read() {
@@ -57,10 +63,16 @@ export function createSettings({ dshHome, seed } = {}) {
   }
 
   async function write(patch) {
-    const next = resolved(normalizeConfig({ ...base, ...(await read()), ...(patch ?? {}) }))
-    await writeJsonAtomic(file, next)
-    cached = next
-    return next
+    // Serialize the entire read/modify/write, including concurrent selections.
+    return withJsonLock(file + ':update', async () => {
+      const current = await read()
+      const update = { ...current, ...patch }
+      if (Array.isArray(patch?.hideTracks)) update.hiddenTracks = current.hiddenTracks.concat(patch.hideTracks)
+      const next = resolved(normalizeConfig(update))
+      await writeJsonAtomic(file, next)
+      cached = next
+      return next
+    })
   }
 
   /**
@@ -69,7 +81,7 @@ export function createSettings({ dshHome, seed } = {}) {
    * back after "clear all data" (the user explicitly chose an empty library).
    */
   async function reset() {
-    const next = resolved(normalizeConfig({ ...base, roots: [], hiddenRoots: [], cacheDir: '', watchFolders: false }))
+    const next = resolved(normalizeConfig({ ...base, roots: [], hiddenRoots: [], hiddenTracks: [], cacheDir: '', watchFolders: false }))
     await writeJsonAtomic(file, next)
     cached = next
     return next

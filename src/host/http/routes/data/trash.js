@@ -14,20 +14,18 @@ export async function handleDataTrashRoutes(ctx, req, res, route) {
   const { settings, resolveTrack, trash } = ctx
   const { pathname, method } = route
 
-  // Reveal a track in the OS file manager. Only files already inside the
-  // configured roots reach this point; args are passed to spawn without a
-  // shell, so the path cannot inject commands.
   // Move files into the plugin trash instead of deleting them, so duplicate
   // cleanup stays recoverable.
   if (pathname === '/remove' && method === 'POST') {
     let body
     try {
-      body = await readJson(req)
+      body = await readJson(req, 8 * 1024 * 1024)
     } catch {
       return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
     }
+    if (body?.confirm !== 'move-to-trash') return err(res, 400, 'CONFIRM_REQUIRED', '请明确确认将磁盘文件移到插件回收站')
     const config = await settings.read()
-    const list = Array.isArray(body?.paths) ? body.paths : []
+    const list = Array.isArray(body.paths) ? [...new Set(body.paths)] : []
     if (list.length === 0) return err(res, 400, 'NO_PATHS', '没有要删除的文件')
     const moved = []
     const failed = []

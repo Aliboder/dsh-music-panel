@@ -46,7 +46,7 @@ async function mapLimit(items, limit, fn) {
   return out
 }
 
-async function walk(dir, depth, extensions, out, warnings) {
+async function walk(dir, depth, extensions, out, warnings, ignored) {
   let entries
   try {
     entries = await readdir(dir, { withFileTypes: true })
@@ -61,10 +61,10 @@ async function walk(dir, depth, extensions, out, warnings) {
     const full = join(dir, name)
     if (entry.isDirectory()) {
       if (SKIP_DIRS.has(name)) continue
-      if (depth > 0) await walk(full, depth - 1, extensions, out, warnings)
+      if (depth > 0) await walk(full, depth - 1, extensions, out, warnings, ignored)
       continue
     }
-    if (!entry.isFile()) continue
+    if (!entry.isFile() || ignored.has(full)) continue
     if (!isAllowedName(name, extensions)) continue
     out.push(full)
   }
@@ -172,14 +172,14 @@ export function createLibrary({ getSettings, stats }) {
     }
   }
 
-  async function scanRoot(root, depth, extensions) {
+  async function scanRoot(root, depth, extensions, hiddenTracks) {
     const key = cacheKey(root, depth, extensions)
     const hit = dirCache.get(key)
-    if (hit !== undefined) return hit
+    if (hit !== undefined && hit.hiddenTracks === hiddenTracks) return hit
 
     const files = []
     const warnings = []
-    await walk(root, depth, extensions, files, warnings)
+    await walk(root, depth, extensions, files, warnings, new Set(hiddenTracks))
 
     // Register first-seen tracks once per scan so "added" has a stable value.
     const statsMap = stats !== undefined ? await stats.ensure(files) : undefined
@@ -189,7 +189,7 @@ export function createLibrary({ getSettings, stats }) {
     for (const track of settled) if (track !== null) tracks.push(track)
     tracks.sort((a, b) => a.path.localeCompare(b.path, 'zh'))
 
-    const result = { at: Date.now(), tracks, warnings, truncated: files.length >= MAX_TRACKS }
+    const result = { at: Date.now(), tracks, warnings, hiddenTracks, truncated: files.length >= MAX_TRACKS }
     dirCache.set(key, result)
     return result
   }
@@ -224,7 +224,7 @@ export function createLibrary({ getSettings, stats }) {
       // Reuse the whole answer when every root cache is still warm.
       const warm = activeRoots.map((root) => {
         const hit = dirCache.get(cacheKey(resolve(root), settings.depth, settings.extensions))
-        return hit !== undefined && Date.now() - hit.at < CACHE_TTL_MS ? hit : undefined
+        return hit !== undefined && hit.hiddenTracks === settings.hiddenTracks && Date.now() - hit.at < CACHE_TTL_MS ? hit : undefined
       })
       if (activeRoots.length > 0 && warm.every((entry) => entry !== undefined)) {
         const tracks = await withStats(uniqueTracks(warm.flatMap((entry) => entry.tracks)))
@@ -258,7 +258,7 @@ export function createLibrary({ getSettings, stats }) {
       if (refresh) {
         dirCache.delete(cacheKey(abs, settings.depth, settings.extensions))
       }
-      const result = await scanRoot(abs, settings.depth, settings.extensions)
+      const result = await scanRoot(abs, settings.depth, settings.extensions, settings.hiddenTracks)
       perRoot.push(result)
       warnings.push(...result.warnings)
     }

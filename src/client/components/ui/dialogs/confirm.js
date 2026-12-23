@@ -7,22 +7,32 @@ function ConfirmDialog(props) {
     KitModal,
     {
       title: layer.props.title || '',
-      small: true,
+      warning: layer.props.warning,
+      small: !layer.props.alternative,
       onClose: popLayer,
       footer: [
         h(Button, { key: 'cancel', variant: 'ghost', onClick: function () { popLayer() } }, t('page.cancel')),
+        layer.props.alternative ? h(Button, {
+          key: 'alternative',
+          variant: 'outline',
+          onClick: function () {
+            popLayer()
+            layer.props.alternative.run()
+          },
+        }, layer.props.alternative.label) : null,
         h(
           Button,
           {
-            key: 'ok',
+            key: layer.props.warning ? 'warning' : 'ok',
             variant: 'primary',
+            className: layer.props.warning ? 'mp-data-danger-btn' : undefined,
             onClick: function () {
               var action = layer.props.onConfirm
               popLayer()
               if (typeof action === 'function') action()
             },
           },
-          t('page.done'),
+          layer.props.confirmLabel || t('page.done'),
         ),
       ],
     },

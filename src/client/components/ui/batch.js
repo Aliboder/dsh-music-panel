@@ -100,21 +100,7 @@ function DuplicatesDialog(props) {
   })
 
   function clean() {
-    if (removals.length === 0) return
-    pushLayer('confirm', {
-      title: t('page.duplicatesTitle'),
-      text: t('page.deleteDuplicatesConfirm', { n: removals.length }),
-      onConfirm: function () {
-        removeTracks(removals)
-          .then(function (body) {
-            showToast(t('page.duplicatesRemoved', { n: (body.moved || []).length }))
-            removeLayer('duplicates')
-          })
-          .catch(function (error) {
-            showToast(errorText(error))
-          })
-      },
-    })
+    confirmTrashFiles(removals, true)
   }
 
   return h(

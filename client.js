@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.1"
-    var CLIENT_BUILD = "906f34204bc8"
+    var CLIENT_BUILD = "c49e01a7213c"
 
     // ── src/client/app/runtime.js
     /**
@@ -2031,8 +2031,8 @@ window.__ModuleLoader__.load({
         'page.duplicatesTitle': '重复歌曲',
         'page.duplicatesHint': '标题、艺术家与时长相同，可能是重复文件',
         'page.deleteDuplicates': '删除重复（保留音质最好的）',
-        'page.deleteDuplicatesConfirm': '按码率 → 采样率 → 文件大小保留最好的一首，把其余 {n} 个移到插件回收站（可恢复），继续？',
-        'page.duplicatesRemoved': '已移除 {n} 个文件',
+        'page.deleteDuplicatesConfirm': '每组按码率、采样率和大小保留音质最好的一首，其余 {n} 个磁盘原文件将移出原目录。可在「设置 → 音乐库 → 回收站」恢复。',
+
         'page.onlineLyrics': '在线歌词',
         'page.onlineLyricsAction': '搜索',
         'page.lyricsSearch': '搜索',
@@ -2543,7 +2543,15 @@ window.__ModuleLoader__.load({
         'p3.refreshLocal': '正在刷新曲库',
         'p3.refreshOnline': '正在刷新在线来源',
         'p3.relogin': '重新登录',
-        'p3.removeConfirm': '移除选中的 {n} 首歌？',
+        'p3.removeOptions': '移除…',
+        'p3.removeLibrary': '从曲库移除',
+        'p3.removeConfirm': '从曲库隐藏选中的 {n} 首歌，磁盘文件保留在原处。可在「设置 → 音乐库」恢复显示。',
+        'p3.removedLibrary': '已从曲库移除 {n} 首歌',
+        'p3.restoreLibrary': '全部恢复显示',
+        'p3.restoreLibraryHint': '重新扫描并显示原目录中仍存在的歌曲。',
+        'p3.deleteDisk': '删除磁盘文件',
+        'p3.moveToTrash': '移到插件回收站',
+        'p3.trashPartial': '已移动 {n} 个文件到插件回收站，{failed} 个失败。',
         'p3.playNext': '下一首播放',
         'p3.moveToEnd': '移到末尾',
         'p3.removeFromQueue': '从队列移除',
@@ -3742,8 +3750,8 @@ window.__ModuleLoader__.load({
         'v2.rangeMonth': '最近一月',
         'v2.playing': '正在播放',
         'v2.lyricSettings': '歌词设置',
-        'v2.removeSelectedConfirm': '把选中的 {n} 首移到回收站（可恢复）？',
-        'v2.removed': '已移除 {n} 首',
+        'v2.removeSelectedConfirm': '将从原文件夹移走选中的 {n} 个音乐原文件，其他播放器也将无法在原路径找到它们。可在「设置 → 音乐库 → 回收站」恢复。',
+        'v2.removed': '已移动 {n} 个文件，可在「设置 → 音乐库 → 回收站」恢复',
         'v2.match': '在线匹配',
         'v2.minutes': '{n} 分钟',
         'v2.pickTrack': '从列表里选一首歌开始播放',
@@ -4252,8 +4260,8 @@ window.__ModuleLoader__.load({
         'page.duplicatesTitle': 'Duplicate songs',
         'page.duplicatesHint': 'Same title, artist and duration — possibly the same file twice',
         'page.deleteDuplicates': 'Delete duplicates (keep best quality)',
-        'page.deleteDuplicatesConfirm': 'Keep the best of each group by bitrate → sample rate → file size, and move the other {n} files to the plugin trash (recoverable)?',
-        'page.duplicatesRemoved': 'Moved {n} files',
+        'page.deleteDuplicatesConfirm': 'Keep the best file per group by bitrate, sample rate and size. Move the other {n} files out of their folders. Restore in Settings → Library → Trash.',
+
         'page.onlineLyrics': 'Online lyrics',
         'page.onlineLyricsAction': 'Search',
         'page.lyricsSearch': 'Search',
@@ -4760,7 +4768,15 @@ window.__ModuleLoader__.load({
         'p3.refreshLocal': 'Refreshing library',
         'p3.refreshOnline': 'Refreshing online source',
         'p3.relogin': 'Sign in again',
-        'p3.removeConfirm': 'Remove the selected {n} songs?',
+        'p3.removeOptions': 'Remove…',
+        'p3.removeLibrary': 'Remove from library',
+        'p3.removeConfirm': 'Hide {n} tracks in the library. Files stay in place. Show them again in Settings → Library.',
+        'p3.removedLibrary': '{n} tracks hidden from the library',
+        'p3.restoreLibrary': 'Show all',
+        'p3.restoreLibraryHint': 'Rescan and show tracks still in their original folders.',
+        'p3.deleteDisk': 'Delete files from disk',
+        'p3.moveToTrash': 'Move to plugin trash',
+        'p3.trashPartial': 'Moved {n} files to plugin trash. {failed} failed.',
         'p3.playNext': 'Play next',
         'p3.moveToEnd': 'Move to end',
         'p3.removeFromQueue': 'Remove from queue',
@@ -5960,8 +5976,8 @@ window.__ModuleLoader__.load({
         'v2.rangeMonth': 'Last month',
         'v2.playing': 'Playing',
         'v2.lyricSettings': 'Lyric settings',
-        'v2.removeSelectedConfirm': 'Move {n} selected tracks to the trash (recoverable)?',
-        'v2.removed': 'Removed {n} tracks',
+        'v2.removeSelectedConfirm': 'This moves {n} audio files out of their original folders. Other players will lose access at those paths. Restore files in Settings → Library → Trash.',
+        'v2.removed': 'Moved {n} files. Restore in Settings → Library → Trash.',
         'v2.match': 'Online match',
         'v2.minutes': '{n} min',
         'v2.pickTrack': 'Pick a track from the list to start',
@@ -37695,11 +37711,46 @@ window.__ModuleLoader__.load({
       return { done: done, failed: failed }
     }
 
-    async function removeTracks(paths) {
-      var body = await postJson(API + 'remove', { paths: paths })
-      await loadLibrary(true)
-      clearSelection()
-      return body
+    function openTrackRemoval(paths) {
+      var files = Array.from(new Set(paths))
+      if (!files.length) return
+      pushLayer('confirm', {
+        title: t('p3.removeLibrary'),
+        text: t('p3.removeConfirm', { n: files.length }),
+        confirmLabel: t('p3.removeLibrary'),
+        onConfirm: async function () {
+          if (await saveConfig({ hideTracks: files })) {
+            clearSelection()
+            showToast(t('p3.removedLibrary', { n: files.length }))
+          }
+        },
+        alternative: {
+          label: t('p3.deleteDisk'),
+          run: function () { confirmTrashFiles(files) },
+        },
+      })
+    }
+
+    function confirmTrashFiles(paths, duplicates) {
+      var files = Array.from(new Set(paths))
+      if (!files.length) return
+      pushLayer('confirm', {
+        title: t('p3.deleteDisk'),
+        text: t(duplicates ? 'page.deleteDuplicatesConfirm' : 'v2.removeSelectedConfirm', { n: files.length }),
+        confirmLabel: t('p3.moveToTrash'),
+        warning: true,
+        onConfirm: async function () {
+          try {
+            var result = await postJson(API + 'remove', { paths: files, confirm: 'move-to-trash' })
+            if (duplicates) removeLayer('duplicates')
+            clearSelection()
+            showToast(t(result.failed.length ? 'p3.trashPartial' : 'v2.removed', { n: result.moved.length, failed: result.failed.length }))
+            await loadLibrary(true)
+          } catch (error) {
+            showToast(errorText(error))
+          }
+        },
+      })
     }
 
     /** Higher bitrate, then higher sample rate, then larger file wins. */
@@ -40010,6 +40061,7 @@ window.__ModuleLoader__.load({
             open: true,
             onClose: props.onClose,
             title: props.title || '',
+            tone: props.warning ? 'warning' : undefined,
             closeLabel: t('v2.close'),
             children: h('div', { className: 'mp-kit-body' }, props.children),
             footer: props.footer,
@@ -40984,6 +41036,15 @@ window.__ModuleLoader__.load({
                 h(Button, { variant: 'outline' }, t('gallery.outline')),
                 h(Button, { variant: 'ghost' }, t('gallery.ghost')),
                 h(Button, { variant: 'toolbar' }, t('gallery.toolbar')),
+              ),
+              h(GalleryCase, {
+                title: t('p3.removeOptions'),
+                adapter: 'Button',
+                code: "h(Button, { variant: 'outline' }, t('p3.deleteDisk'))\nh(Button, { variant: 'primary' }, t('p3.removeLibrary'))",
+              },
+                h(Button, { variant: 'outline' }, t('p3.deleteDisk')),
+                h(Button, { variant: 'primary' }, t('p3.removeLibrary')),
+                h(Button, { disabled: true }, t('p3.restoreLibrary')),
               ),
               h(GalleryCase, {
                 title: t('gallery.caseButtonSizes'),
@@ -47974,6 +48035,15 @@ window.__ModuleLoader__.load({
                 }),
               ),
               h('div', { className: 'mp-set-hint-line' }, t('settings.formatsHint')),
+              config.hiddenTracks && config.hiddenTracks.length ? h(SetRow, {
+                key: 'hiddenTracks',
+                label: t('p3.removedLibrary', { n: config.hiddenTracks.length }),
+                desc: t('p3.restoreLibraryHint'),
+              }, h(Button, {
+                variant: 'outline',
+                disabled: scanning,
+                onClick: function () { void saveConfig({ restoreHiddenTracks: true }) },
+              }, t('p3.restoreLibrary'))) : null,
             ),
           ),
           h(
@@ -49323,6 +49393,7 @@ window.__ModuleLoader__.load({
             var patch = {}
             if (Array.isArray(host.roots)) patch.roots = host.roots
             if (Array.isArray(host.hiddenRoots)) patch.hiddenRoots = host.hiddenRoots
+            if (Array.isArray(host.hiddenTracks)) patch.hiddenTracks = host.hiddenTracks
             if (host.depth !== undefined) patch.depth = host.depth
             if (Array.isArray(host.extensions)) patch.extensions = host.extensions
             if (typeof host.cacheDir === 'string') patch.cacheDir = host.cacheDir
@@ -49675,25 +49746,14 @@ window.__ModuleLoader__.load({
         })
         items.push({ key: 'sep-multi', separator: true })
         items.push({
-          key: 'delete',
-          icon: 'trash',
-          label: t('page.delete'),
-          danger: true,
+          key: 'remove-options',
+          icon: 'xCircle',
+          label: t('p3.removeOptions'),
           run: function () {
-            var paths = selectedPaths.slice()
-            pushLayer('confirm', {
-              title: t('page.delete'),
-              text: t('v2.removeSelectedConfirm', { n: paths.length }),
-              onConfirm: function () {
-                removeTracks(paths)
-                  .then(function (body) {
-                    showToast(t('v2.removed', { n: (body.moved || []).length }))
-                  })
-                  .catch(function (error) {
-                    showToast(errorText(error))
-                  })
-              },
-            })
+            var visible = layer.props.visiblePaths
+            openTrackRemoval(selectedTracks.map(function (item) { return item.path }).filter(function (path) {
+              return !Array.isArray(visible) || visible.includes(path)
+            }))
           },
         })
         }
@@ -49798,6 +49858,12 @@ window.__ModuleLoader__.load({
       }
       items.push({ key: 'sep1', separator: true })
       if (!online) {
+        items.push({
+          key: 'remove-library',
+          icon: 'xCircle',
+          label: t('p3.removeLibrary'),
+          run: function () { openTrackRemoval([track.path]) },
+        })
         items.push({
           key: 'tags',
           icon: 'edit',
@@ -50695,22 +50761,32 @@ window.__ModuleLoader__.load({
         KitModal,
         {
           title: layer.props.title || '',
-          small: true,
+          warning: layer.props.warning,
+          small: !layer.props.alternative,
           onClose: popLayer,
           footer: [
             h(Button, { key: 'cancel', variant: 'ghost', onClick: function () { popLayer() } }, t('page.cancel')),
+            layer.props.alternative ? h(Button, {
+              key: 'alternative',
+              variant: 'outline',
+              onClick: function () {
+                popLayer()
+                layer.props.alternative.run()
+              },
+            }, layer.props.alternative.label) : null,
             h(
               Button,
               {
-                key: 'ok',
+                key: layer.props.warning ? 'warning' : 'ok',
                 variant: 'primary',
+                className: layer.props.warning ? 'mp-data-danger-btn' : undefined,
                 onClick: function () {
                   var action = layer.props.onConfirm
                   popLayer()
                   if (typeof action === 'function') action()
                 },
               },
-              t('page.done'),
+              layer.props.confirmLabel || t('page.done'),
             ),
           ],
         },
@@ -56771,15 +56847,8 @@ window.__ModuleLoader__.load({
           else showToast(t('p3.onlineWriteUnsupported'))
           return
         }
-        if (key === 'delete') {
-          if (source === 'local' && selected.length > 0) {
-            pushLayer('confirm', {
-              title: t('page.delete'),
-              text: t('p3.removeConfirm', { n: selected.length }),
-              onConfirm: function () { void removeTracks(selected.map(function (track) { return track.path })) },
-            })
-          }
-          return
+        if (key === 'remove' && source === 'local') {
+          openTrackRemoval(selected.map(function (track) { return track.path }))
         }
       }
 
@@ -56806,7 +56875,7 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('like') } }, icon('heart', 14), t('page.favorite')),
             h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('add') } }, icon('plus', 14), t('p3.addToPlaylist')),
             source === 'local' ? h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('batch') } }, icon('edit', 14), t('page.batchEdit')) : null,
-            source === 'local' ? h('button', { type: 'button', className: 'mpv3-sel-btn is-danger', onClick: function () { selectionAction('delete') } }, icon('trash', 14), t('page.delete')) : null,
+            source === 'local' ? h(Button, { variant: 'ghost', onClick: function () { selectionAction('remove') } }, t('p3.removeOptions')) : null,
             h('button', { type: 'button', className: 'mpv3-sel-btn is-primary', onClick: function () { selectionAction('done') } }, t('page.done')),
           ),
         )
@@ -63454,21 +63523,7 @@ window.__ModuleLoader__.load({
       })
 
       function clean() {
-        if (removals.length === 0) return
-        pushLayer('confirm', {
-          title: t('page.duplicatesTitle'),
-          text: t('page.deleteDuplicatesConfirm', { n: removals.length }),
-          onConfirm: function () {
-            removeTracks(removals)
-              .then(function (body) {
-                showToast(t('page.duplicatesRemoved', { n: (body.moved || []).length }))
-                removeLayer('duplicates')
-              })
-              .catch(function (error) {
-                showToast(errorText(error))
-              })
-          },
-        })
+        confirmTrashFiles(removals, true)
       }
 
       return h(

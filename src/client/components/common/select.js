@@ -134,11 +134,46 @@ async function batchEditTags(paths, patch) {
   return { done: done, failed: failed }
 }
 
-async function removeTracks(paths) {
-  var body = await postJson(API + 'remove', { paths: paths })
-  await loadLibrary(true)
-  clearSelection()
-  return body
+function openTrackRemoval(paths) {
+  var files = Array.from(new Set(paths))
+  if (!files.length) return
+  pushLayer('confirm', {
+    title: t('p3.removeLibrary'),
+    text: t('p3.removeConfirm', { n: files.length }),
+    confirmLabel: t('p3.removeLibrary'),
+    onConfirm: async function () {
+      if (await saveConfig({ hideTracks: files })) {
+        clearSelection()
+        showToast(t('p3.removedLibrary', { n: files.length }))
+      }
+    },
+    alternative: {
+      label: t('p3.deleteDisk'),
+      run: function () { confirmTrashFiles(files) },
+    },
+  })
+}
+
+function confirmTrashFiles(paths, duplicates) {
+  var files = Array.from(new Set(paths))
+  if (!files.length) return
+  pushLayer('confirm', {
+    title: t('p3.deleteDisk'),
+    text: t(duplicates ? 'page.deleteDuplicatesConfirm' : 'v2.removeSelectedConfirm', { n: files.length }),
+    confirmLabel: t('p3.moveToTrash'),
+    warning: true,
+    onConfirm: async function () {
+      try {
+        var result = await postJson(API + 'remove', { paths: files, confirm: 'move-to-trash' })
+        if (duplicates) removeLayer('duplicates')
+        clearSelection()
+        showToast(t(result.failed.length ? 'p3.trashPartial' : 'v2.removed', { n: result.moved.length, failed: result.failed.length }))
+        await loadLibrary(true)
+      } catch (error) {
+        showToast(errorText(error))
+      }
+    },
+  })
 }
 
 /** Higher bitrate, then higher sample rate, then larger file wins. */

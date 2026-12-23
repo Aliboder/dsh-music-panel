@@ -11,6 +11,7 @@
 export const DEFAULTS = Object.freeze({
   roots: [],
   hiddenRoots: [],
+  hiddenTracks: [],
   depth: 4,
   extensions: ['mp3', 'flac', 'm4a', 'wav', 'ogg', 'oga', 'opus', 'aac', 'mp4'],
   onlineQuality: 'standard',
@@ -69,7 +70,7 @@ function clampInt(value, fallback, min, max) {
  * extension list means "everything supported".
  *
  * @param {unknown} raw
- * @returns {{ roots: string[], hiddenRoots: string[], depth: number, extensions: string[], onlineQuality: string, cacheDir: string, watchFolders: boolean, updateCheck: boolean, updateCheckIntervalHours: number, diagnostics: boolean }}
+ * @returns {{ roots: string[], hiddenRoots: string[], hiddenTracks: string[], depth: number, extensions: string[], onlineQuality: string, cacheDir: string, watchFolders: boolean, updateCheck: boolean, updateCheckIntervalHours: number, diagnostics: boolean }}
  */
 export function normalizeConfig(raw) {
   const input = raw !== null && typeof raw === 'object' ? raw : {}
@@ -87,6 +88,9 @@ export function normalizeConfig(raw) {
         .slice(0, MAX_ROOTS)
     : []
 
+  const hiddenTracks = Array.isArray(input.hiddenTracks)
+    ? [...new Set(input.hiddenTracks.filter((path) => typeof path === 'string' && path !== '' && path.length <= MAX_ROOT_LENGTH))]
+    : []
   const depth = clampInt(input.depth, DEFAULTS.depth, 0, MAX_DEPTH)
 
   const listed = Array.isArray(input.extensions)
@@ -114,7 +118,7 @@ export function normalizeConfig(raw) {
 
   const diagnostics = input.diagnostics !== false
 
-  return { roots, hiddenRoots, depth, extensions, onlineQuality, cacheDir, watchFolders, updateCheck, updateCheckIntervalHours, diagnostics }
+  return { roots, hiddenRoots, hiddenTracks, depth, extensions, onlineQuality, cacheDir, watchFolders, updateCheck, updateCheckIntervalHours, diagnostics }
 }
 
 /**

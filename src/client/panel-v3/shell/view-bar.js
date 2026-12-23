@@ -79,15 +79,8 @@ function P3ViewBar(props) {
       else showToast(t('p3.onlineWriteUnsupported'))
       return
     }
-    if (key === 'delete') {
-      if (source === 'local' && selected.length > 0) {
-        pushLayer('confirm', {
-          title: t('page.delete'),
-          text: t('p3.removeConfirm', { n: selected.length }),
-          onConfirm: function () { void removeTracks(selected.map(function (track) { return track.path })) },
-        })
-      }
-      return
+    if (key === 'remove' && source === 'local') {
+      openTrackRemoval(selected.map(function (track) { return track.path }))
     }
   }
 
@@ -114,7 +107,7 @@ function P3ViewBar(props) {
         h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('like') } }, icon('heart', 14), t('page.favorite')),
         h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('add') } }, icon('plus', 14), t('p3.addToPlaylist')),
         source === 'local' ? h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('batch') } }, icon('edit', 14), t('page.batchEdit')) : null,
-        source === 'local' ? h('button', { type: 'button', className: 'mpv3-sel-btn is-danger', onClick: function () { selectionAction('delete') } }, icon('trash', 14), t('page.delete')) : null,
+        source === 'local' ? h(Button, { variant: 'ghost', onClick: function () { selectionAction('remove') } }, t('p3.removeOptions')) : null,
         h('button', { type: 'button', className: 'mpv3-sel-btn is-primary', onClick: function () { selectionAction('done') } }, t('page.done')),
       ),
     )
