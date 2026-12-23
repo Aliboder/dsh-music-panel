@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
 import { clearData, inspectData } from '../../src/host/services/media/plugin-data.js'
+import { trashSummary } from '../../src/host/services/media/trash.js'
 import { createRoutes } from '../../src/host/http/routes.js'
 import { fakeReq, fakeRes } from '../helpers.mjs'
 
@@ -53,7 +54,8 @@ test('clearData removes data but protects a configured music root', async () => 
   const dir = await fixture()
   try {
     const protectedRoot = join(dir, 'cache')
-    const result = await clearData(dir, [protectedRoot])
+    await assert.rejects(clearData(dir, [protectedRoot]), { code: 'TRASH_CONFIRM_REQUIRED' })
+    const result = await clearData(dir, [protectedRoot], (await trashSummary(join(dir, 'trash'))).revision)
     assert.ok(result.removed.includes('settings.json'))
     assert.ok(result.removed.includes('trash'))
     assert.ok(result.protected.includes('cache'))
@@ -91,15 +93,40 @@ test('data routes inspect and require the explicit clear token', async () => {
     assert.equal(res.json().error.code, 'CONFIRM_REQUIRED')
     assert.equal(reset, 0)
 
-    res = fakeRes()
-    await handle(
-      fakeReq('/music/data/clear', 'POST', { 'content-type': 'application/json' }, '{"confirm":"clear-all"}'),
-      res,
-    )
+    async function clear(body) {
+      const response = fakeRes()
+      await handle(fakeReq('/music/data/clear', 'POST', { 'content-type': 'application/json' }, JSON.stringify(body)), response)
+      return response
+    }
+    async function snapshot() {
+      const response = fakeRes()
+      await handle(fakeReq('/music/trash?summary=1'), response)
+      assert.equal(response.status, 200)
+      return response.json()
+    }
+    const before = await snapshot()
+    assert.equal(before.count, 1)
+    // A different file with the same total count invalidates the previous approval.
+    await rename(join(dir, 'trash', 'b.mp3'), join(dir, 'trash', 'c.mp3'))
+    for (const scope of [{ confirm: 'clear-all' }, { category: 'trash' }]) {
+      for (const confirmTrash of [undefined, true, before.revision]) {
+        res = await clear({ ...scope, confirmTrash })
+        assert.equal(res.status, 409)
+        assert.equal(res.json().error.code, 'TRASH_CONFIRM_REQUIRED')
+        assert.equal(reset, 0)
+        assert.equal(await readFile(join(dir, 'settings.json'), 'utf8'), settingsJson)
+        assert.deepEqual(await readFile(join(dir, 'trash', 'c.mp3')), Buffer.alloc(5))
+        assert.equal((await inspectData(dir)).files, 7)
+      }
+    }
+    res = await clear({ confirm: 'clear-all', confirmTrash: (await snapshot()).revision })
     assert.equal(res.status, 200)
     assert.equal(res.json().ok, true)
     assert.equal(reset, 1)
     assert.equal(await inspectData(dir).then((data) => data.files), 0)
+    assert.equal((await snapshot()).count, 0)
+    assert.equal((await clear({ confirm: 'clear-all' })).status, 200)
+    assert.equal(reset, 2)
   } finally {
     await rm(dir, { recursive: true, force: true })
   }

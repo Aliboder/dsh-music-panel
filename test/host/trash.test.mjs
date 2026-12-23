@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, stat } from 'node:fs/promises'
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { createRoutes } from '../../src/host/http/routes.js'
 import { fakeReq, fakeRes, tempWav } from '../helpers.mjs'
@@ -73,5 +73,34 @@ res = fakeRes()
 await handle(post('/music/trash/restore', {}), res)
 assert.equal(res.status, 400)
 
+// Bulk restore uses the displayed ids, preserves collisions and leaves
+// unresolvable legacy entries in the bin for manual recovery.
+const second = join(root, 'song..live.wav')
+const original = await readFile(file)
+await writeFile(second, 'second')
+res = fakeRes()
+await handle(post('/music/remove', { paths: [file, second], confirm: 'move-to-trash' }), res)
+assert.deepEqual(res.json().moved, [file, second])
+await writeFile(file, 'new content')
+await writeFile(join(home, 'trash', 'legacy.wav'), 'unknown path')
+res = fakeRes()
+await handle(fakeReq('/music/trash'), res)
+const ids = res.json().entries.map(item => item.id)
+assert.equal(ids.length, 3)
+res = fakeRes()
+await handle(fakeReq('/music/trash?summary=1'), res)
+assert.equal(res.json().count, 3, 'sidecars do not count as music')
+await writeFile(join(home, 'trash', 'late.wav'), 'new arrival')
+res = fakeRes()
+await handle(post('/music/trash/restore', { ids: [...ids, ...ids] }), res)
+assert.equal(res.status, 200)
+assert.equal(res.json().restored.length, 2)
+assert.deepEqual(res.json().failed.map(item => item.id), ['legacy.wav'])
+assert.equal(await readFile(file, 'utf8'), 'new content')
+assert.deepEqual(await readFile(join(root, 'song (restored).wav')), original)
+assert.equal(await readFile(second, 'utf8'), 'second')
+res = fakeRes()
+await handle(fakeReq('/music/trash'), res)
+assert.deepEqual(res.json().entries.map(item => item.id).sort(), ['late.wav', 'legacy.wav'])
 console.log('trash.test.mjs ok')
 

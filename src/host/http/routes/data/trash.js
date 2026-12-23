@@ -6,6 +6,7 @@
  */
 import { stat } from 'node:fs/promises'
 import { fail, readJson, sendJson } from '../../http.js'
+import { trashSummary } from '../../../services/media/trash.js'
 
 function ok(res, ...args) { sendJson(res, ...args); return true }
 function err(res, ...args) { fail(res, ...args); return true }
@@ -62,6 +63,10 @@ export async function handleDataTrashRoutes(ctx, req, res, route) {
 
   if (pathname === '/trash' && method === 'GET') {
     try {
+      if (route.params.get('summary') === '1') {
+        const { count, revision } = await trashSummary(trash.dir)
+        return ok(res, 200, { ok: true, count, revision })
+      }
       return ok(res, 200, { ok: true, entries: await trash.list() })
     } catch (error) {
       return err(res, 500, 'TRASH_FAILED', String(error?.message ?? error))
@@ -71,9 +76,22 @@ export async function handleDataTrashRoutes(ctx, req, res, route) {
   if (pathname === '/trash/restore' && method === 'POST') {
     let body
     try {
-      body = await readJson(req)
+      body = await readJson(req, 8 * 1024 * 1024)
     } catch {
       return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
+    }
+    if (Array.isArray(body?.ids)) {
+      const restored = []
+      const failed = []
+      for (const id of new Set(body.ids)) {
+        try {
+          const { path } = await trash.restore(id)
+          restored.push({ id, path })
+        } catch (error) {
+          failed.push({ id, error: String(error?.message ?? error) })
+        }
+      }
+      return ok(res, 200, { ok: true, restored, failed })
     }
     try {
       const result = await trash.restore(typeof body?.id === 'string' ? body.id : '')

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.1"
-    var CLIENT_BUILD = "c49e01a7213c"
+    var CLIENT_BUILD = "376a6fc77d10"
 
     // ── src/client/app/runtime.js
     /**
@@ -1633,7 +1633,7 @@ window.__ModuleLoader__.load({
         'data.cacheLyrics': '歌词缓存',
         'data.cacheClear': '清空',
         'data.cacheHint': '音频与封面在整首播完后写入；歌词在解析后写入。清空音频会连同这些歌的封面一起删除。',
-        'data.hint': '包括设置、收藏、歌单、统计、歌词选择与匹配、播放状态、登录凭证、缓存和回收站。音乐文件本身不在其中。',
+        'data.hint': '包括设置、收藏、歌单、统计、歌词选择与匹配、播放状态、登录凭证、缓存和回收站中的音乐原文件。',
         'data.category.settings': '设置',
         'data.category.favorites': '收藏',
         'data.category.playlists': '歌单',
@@ -1699,7 +1699,11 @@ window.__ModuleLoader__.load({
         'data.backupUnavailable': '当前环境不支持下载',
         'data.category.other': '其他',
         'data.resetTitle': '清空插件所有数据',
-        'data.resetHint': '删除设置、收藏、歌单、统计、登录、缓存与回收站；不删音乐。',
+        'data.resetHint': '清空设置、收藏、歌单、统计、登录和缓存。音乐目录里的文件保留。回收站中的原文件需另行确认才会永久删除。',
+        'data.checkingTrash': '正在检查回收站…',
+        'data.trashCheckFailed': '无法检查回收站，已停止清空。请重启 DSH 后重试。',
+        'data.reviewTrash': '查看回收站并恢复文件',
+        'data.deleteOriginals': '我确认永久删除回收站内的 {n} 个音乐原文件，删除后无法恢复。',
         'data.resetAction': '清空插件所有数据',
         'data.resetContinue': '继续',
         'data.resetTitleFinal': '再次确认',
@@ -3771,7 +3775,12 @@ window.__ModuleLoader__.load({
         'v2.cover': '封面',
         'v2.matchHint': '点整行应用全部；点字段只应用该字段',
         'v2.trash': '回收站',
-        'v2.trashHint': '删除的曲目会移到这里，可随时恢复',
+        'v2.trashHint': '这里存放从磁盘原目录移走的音乐文件。恢复时会保留同名文件；原目录已移除时，请先重新添加。',
+        'v2.restoreAll': '全部恢复',
+        'v2.restoring': '正在恢复…',
+        'v2.restoreConfirm': '将回收站中的 {n} 个文件放回各自的原目录。遇到同名文件时，会给恢复的文件改名，保留两份。',
+        'v2.restoredCount': '已恢复 {n} 个文件',
+        'v2.restorePartial': '已恢复 {n} 个文件，{failed} 个仍在回收站，请查看原因。',
         'v2.trashEmpty': '回收站是空的',
         'v2.restore': '恢复',
         'v2.restored': '已恢复：{name}',
@@ -3863,7 +3872,7 @@ window.__ModuleLoader__.load({
         'data.cacheLyrics': 'Lyric cache',
         'data.cacheClear': 'Clear',
         'data.cacheHint': 'Audio and covers are written after a full play; lyrics when they are resolved. Clearing audio also removes those songs\' covers.',
-        'data.hint': 'Includes settings, favorites, playlists, stats, lyric choices & matches, playback state, sign-ins, cache and recycle bin. Your music files are not included.',
+        'data.hint': 'Includes settings, favorites, playlists, stats, lyric matches, playback state, sign-ins, cache and original music files in the trash.',
         'data.category.settings': 'Settings',
         'data.category.favorites': 'Favorites',
         'data.category.playlists': 'Playlists',
@@ -3929,7 +3938,11 @@ window.__ModuleLoader__.load({
         'data.backupUnavailable': 'Downloading is not available here',
         'data.category.other': 'Other',
         'data.resetTitle': 'Clear all plugin data',
-        'data.resetHint': 'Deletes settings, favorites, playlists, stats, sign-ins, cache and trash; music files stay.',
+        'data.resetHint': 'Clears settings, favorites, playlists, stats, sign-ins and cache. Files in music folders stay in place. Permanently deleting originals in the trash requires separate confirmation.',
+        'data.checkingTrash': 'Checking trash…',
+        'data.trashCheckFailed': 'Could not check the trash. Reset stopped. Restart DSH and try again.',
+        'data.reviewTrash': 'Review trash and restore files',
+        'data.deleteOriginals': 'Permanently delete all {n} original files in the trash. This cannot be undone.',
         'data.resetAction': 'Clear all plugin data',
         'data.resetContinue': 'Continue',
         'data.resetTitleFinal': 'Confirm again',
@@ -5997,7 +6010,12 @@ window.__ModuleLoader__.load({
         'v2.cover': 'Cover',
         'v2.matchHint': 'Click a row to apply everything, or a field chip for just that field',
         'v2.trash': 'Trash',
-        'v2.trashHint': 'Removed tracks land here and can be restored',
+        'v2.trashHint': 'These are the original files. Restore keeps existing files with the same name. Re-add missing library folders before restoring.',
+        'v2.restoreAll': 'Restore all',
+        'v2.restoring': 'Restoring…',
+        'v2.restoreConfirm': 'Return {n} files to their original folders? Restored files get a new name if needed to keep both copies.',
+        'v2.restoredCount': 'Restored {n} files',
+        'v2.restorePartial': 'Restored {n} files. {failed} remain in the trash. Check the errors below.',
         'v2.trashEmpty': 'The trash is empty',
         'v2.restore': 'Restore',
         'v2.restored': 'Restored: {name}',
@@ -41045,6 +41063,9 @@ window.__ModuleLoader__.load({
                 h(Button, { variant: 'outline' }, t('p3.deleteDisk')),
                 h(Button, { variant: 'primary' }, t('p3.removeLibrary')),
                 h(Button, { disabled: true }, t('p3.restoreLibrary')),
+                h(Button, { variant: 'primary' }, t('v2.restoreAll')),
+                h(Button, { variant: 'primary', disabled: true }, t('v2.restoring')),
+                h(KitCheckbox, { checked: false, label: t('data.deleteOriginals', { n: 3 }), disabled: true }),
               ),
               h(GalleryCase, {
                 title: t('gallery.caseButtonSizes'),
@@ -48801,6 +48822,8 @@ window.__ModuleLoader__.load({
       var resetBusyPair = useState(false)
       var resetBusy = resetBusyPair[0]
       var setResetBusy = resetBusyPair[1]
+      var [resetTrash, setResetTrash] = useState(null)
+      var [deleteOriginals, setDeleteOriginals] = useState(false)
       // 存储与备份: the backup window, and a counter that re-renders after localStorage rows
       // are cleared (their sizes are read from storage during render).
       var backupOpenPair = useState(false)
@@ -48961,10 +48984,29 @@ window.__ModuleLoader__.load({
         }
       }
 
+      async function checkResetTrash() {
+        setResetBusy(true)
+        setDeleteOriginals(false)
+        try {
+          var snapshot = await getJson(API + 'trash?summary=1')
+          if (!Number.isInteger(snapshot.count) || !snapshot.revision) throw new Error(t('data.trashCheckFailed'))
+          setResetTrash(snapshot)
+          setResetStage(2)
+        } catch (error) {
+          showToast(errorText(error))
+        } finally {
+          setResetBusy(false)
+        }
+      }
+
       function clearAllData() {
         if (resetBusy) return
+        if (!resetTrash || (resetTrash.count > 0 && !deleteOriginals)) return
         setResetBusy(true)
-        postJson(API + 'data/clear', { confirm: 'clear-all' })
+        postJson(API + 'data/clear', {
+          confirm: 'clear-all',
+          confirmTrash: deleteOriginals ? resetTrash.revision : undefined,
+        })
           .then(function () {
             clearPluginLocalStorage()
             setResetBusy(false)
@@ -48986,12 +49028,14 @@ window.__ModuleLoader__.load({
       function resetDialog() {
         if (resetStage === 0) return null
         var final = resetStage === 2
+        var hasOriginals = final && resetTrash && resetTrash.count > 0
         return h(
           KitModal,
           {
             key: 'data-reset',
             title: final ? t('data.resetTitleFinal') : t('data.resetTitle'),
             small: true,
+            warning: final,
             onClose: function () {
               if (!resetBusy) setResetStage(0)
             },
@@ -49014,18 +49058,32 @@ window.__ModuleLoader__.load({
                   key: final ? 'confirm' : 'continue',
                   variant: 'primary',
                   className: final ? 'mp-data-danger-btn' : undefined,
-                  disabled: resetBusy,
+                  disabled: resetBusy || (hasOriginals && !deleteOriginals),
                   onClick: function () {
                     if (resetBusy) return
                     if (final) clearAllData()
-                    else setResetStage(2)
+                    else void checkResetTrash()
                   },
                 },
-                resetBusy ? t('data.resetting') : final ? t('data.resetConfirm') : t('data.resetContinue'),
+                resetBusy ? t(final ? 'data.resetting' : 'data.checkingTrash') : final ? t('data.resetConfirm') : t('data.resetContinue'),
               ),
             ],
           },
           h('p', { className: 'mp-kit-text' }, final ? t('data.resetHintFinal') : t('data.resetHint')),
+          hasOriginals ? h(Button, {
+            variant: 'outline',
+            disabled: resetBusy,
+            onClick: function () {
+              setResetStage(0)
+              pushLayer('trash', {})
+            },
+          }, t('data.reviewTrash')) : null,
+          hasOriginals ? h(KitCheckbox, {
+            checked: deleteOriginals,
+            disabled: resetBusy,
+            onChange: setDeleteOriginals,
+            label: t('data.deleteOriginals', { n: resetTrash.count }),
+          }) : null,
         )
       }
 
@@ -50757,6 +50815,31 @@ window.__ModuleLoader__.load({
      */
     function ConfirmDialog(props) {
       var layer = props.layer
+      var buttons = [
+        h(Button, { key: 'cancel', variant: 'ghost', onClick: function () { popLayer() } }, t('page.cancel')),
+        layer.props.alternative ? h(Button, {
+          key: 'alternative',
+          variant: 'outline',
+          onClick: function () {
+            popLayer()
+            layer.props.alternative.run()
+          },
+        }, layer.props.alternative.label) : null,
+        h(
+          Button,
+          {
+            key: layer.props.warning ? 'warning' : 'ok',
+            variant: 'primary',
+            className: layer.props.warning ? 'mp-data-danger-btn' : undefined,
+            onClick: function () {
+              var action = layer.props.onConfirm
+              popLayer()
+              if (typeof action === 'function') action()
+            },
+          },
+          layer.props.confirmLabel || t('page.done'),
+        ),
+      ]
       return h(
         KitModal,
         {
@@ -50764,31 +50847,9 @@ window.__ModuleLoader__.load({
           warning: layer.props.warning,
           small: !layer.props.alternative,
           onClose: popLayer,
-          footer: [
-            h(Button, { key: 'cancel', variant: 'ghost', onClick: function () { popLayer() } }, t('page.cancel')),
-            layer.props.alternative ? h(Button, {
-              key: 'alternative',
-              variant: 'outline',
-              onClick: function () {
-                popLayer()
-                layer.props.alternative.run()
-              },
-            }, layer.props.alternative.label) : null,
-            h(
-              Button,
-              {
-                key: layer.props.warning ? 'warning' : 'ok',
-                variant: 'primary',
-                className: layer.props.warning ? 'mp-data-danger-btn' : undefined,
-                onClick: function () {
-                  var action = layer.props.onConfirm
-                  popLayer()
-                  if (typeof action === 'function') action()
-                },
-              },
-              layer.props.confirmLabel || t('page.done'),
-            ),
-          ],
+          footer: layer.props.alternative
+            ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end' } }, buttons)
+            : buttons,
         },
         h('p', { className: 'mp-kit-text' }, layer.props.text || ''),
       )
@@ -56884,6 +56945,10 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'mpv3-viewbar' },
         tabRow,
         h('div', { className: 'mpv3-grow' }),
+        source === 'local' && route.page === 'songs' ? h(Button, {
+          variant: 'toolbar', icon: 'trash', title: t('v2.trash'),
+          onClick: function () { pushLayer('trash', {}) },
+        }, t('v2.trash')) : null,
         tracks.length > 0 ? h(IconButton, { icon: 'play', size: 16, title: t('page.playAll'), onClick: function () { p3PlayAll(tracks) } }) : null,
         h('div', { className: 'mpv3-menu-anchor', ref: sortRef },
           h(IconButton, { icon: 'sort', size: 16, title: t('page.sort'), onClick: function () { setSortOpen(!sortOpen) } }),
@@ -63805,27 +63870,36 @@ window.__ModuleLoader__.load({
         }
       }, [])
 
-      function restore(entry) {
+      async function restore(entry) {
         if (busy !== '') return
-        setBusy(entry.id)
-        postJson(API + 'trash/restore', { id: entry.id })
-          .then(function () {
-            setBusy('')
-            setState(function (previous) {
-              return {
-                phase: previous.phase,
-                entries: previous.entries.filter(function (item) {
-                  return item.id !== entry.id
-                }),
-              }
-            })
-            showToast(t('v2.restored', { name: entry.name }))
-            void loadLibrary(true)
+        setBusy(entry ? entry.id : 'all')
+        try {
+          var ids = entry ? [entry.id] : state.entries.map(function (item) { return item.id })
+          var result = await postJson(API + 'trash/restore', { ids: ids })
+          var done = new Set(result.restored.map(function (item) { return item.id }))
+          var errors = new Map(result.failed.map(function (item) { return [item.id, item.error] }))
+          setState({
+            phase: 'ready',
+            entries: state.entries.filter(function (item) { return !done.has(item.id) })
+              .map(function (item) { return Object.assign({}, item, { error: errors.get(item.id) || item.error }) }),
           })
-          .catch(function (error) {
-            setBusy('')
-            showToast(errorText(error))
-          })
+          if (errors.size) showToast(t('v2.restorePartial', { n: done.size, failed: errors.size }))
+          else showToast(entry ? t('v2.restored', { name: entry.name }) : t('v2.restoredCount', { n: done.size }))
+          if (done.size) await loadLibrary(true)
+        } catch (error) {
+          showToast(errorText(error))
+        } finally {
+          setBusy('')
+        }
+      }
+
+      function restoreAll() {
+        pushLayer('confirm', {
+          title: t('v2.restoreAll'),
+          text: t('v2.restoreConfirm', { n: state.entries.length }),
+          confirmLabel: t('v2.restoreAll'),
+          onConfirm: function () { void restore(null) },
+        })
       }
 
       var count = state.phase === 'ready' ? state.entries.length : 0
@@ -63849,6 +63923,7 @@ window.__ModuleLoader__.load({
                 'div',
                 { className: 'mp-trash-main' },
                 h('div', { className: 'mp-ellipsis' }, entry.name),
+                entry.error ? h('div', { role: 'alert', className: 'mp-set-desc' }, entry.error) : null,
                 h(
                   'div',
                   { className: 'mp-trash-path' },
@@ -63868,7 +63943,7 @@ window.__ModuleLoader__.load({
                     restore(entry)
                   },
                 },
-                busy === entry.id ? t('page.saving') : t('v2.restore'),
+                busy === entry.id ? t('v2.restoring') : t('v2.restore'),
               ),
             )
           }),
@@ -63879,8 +63954,12 @@ window.__ModuleLoader__.load({
         KitModal,
         {
           title: t('v2.trash') + (state.phase === 'ready' ? ' · ' + count : ''),
-          onClose: popLayer,
-          footer: h(Button, { variant: 'ghost', onClick: function () { popLayer() } }, t('v2.close')),
+          onClose: function () { if (!busy) popLayer() },
+          footer: [
+            h(Button, { key: 'close', variant: 'ghost', disabled: !!busy, onClick: function () { popLayer() } }, t('v2.close')),
+            count > 1 ? h(Button, { key: 'all', variant: 'primary', disabled: !!busy, onClick: restoreAll },
+              busy === 'all' ? t('v2.restoring') : t('v2.restoreAll')) : null,
+          ],
         },
         h('div', { className: 'mp-set-desc' }, t('v2.trashHint')),
         body,

@@ -116,6 +116,10 @@ function P3ViewBar(props) {
   return h('div', { className: 'mpv3-viewbar' },
     tabRow,
     h('div', { className: 'mpv3-grow' }),
+    source === 'local' && route.page === 'songs' ? h(Button, {
+      variant: 'toolbar', icon: 'trash', title: t('v2.trash'),
+      onClick: function () { pushLayer('trash', {}) },
+    }, t('v2.trash')) : null,
     tracks.length > 0 ? h(IconButton, { icon: 'play', size: 16, title: t('page.playAll'), onClick: function () { p3PlayAll(tracks) } }) : null,
     h('div', { className: 'mpv3-menu-anchor', ref: sortRef },
       h(IconButton, { icon: 'sort', size: 16, title: t('page.sort'), onClick: function () { setSortOpen(!sortOpen) } }),

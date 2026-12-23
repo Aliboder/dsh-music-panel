@@ -12,8 +12,18 @@ import { handleDataFilesRoutes } from './data/files.js'
 import { handleDataLyricsRoutes } from './data/lyrics.js'
 import { handleDataPluginRoutes } from './data/plugin.js'
 import { handleDataTrashRoutes } from './data/trash.js'
+import { withJsonLock } from '../../stores/json-store.js'
 
 export async function handleDataRoutes(ctx, req, res, route) {
+  // Keep trash moves, restores and reset approvals in the same order, even
+  // when the user has more than one panel open.
+  if (route.method === 'POST' && ['/remove', '/trash/restore', '/data/clear'].includes(route.pathname)) {
+    return withJsonLock(ctx.trash.dir, () => dispatchDataRoutes(ctx, req, res, route))
+  }
+  return dispatchDataRoutes(ctx, req, res, route)
+}
+
+async function dispatchDataRoutes(ctx, req, res, route) {
   if (await handleDataFavoritesRoutes(ctx, req, res, route)) return true
   if (await handleDataTrashRoutes(ctx, req, res, route)) return true
   if (await handleDataPluginRoutes(ctx, req, res, route)) return true

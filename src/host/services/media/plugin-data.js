@@ -1,16 +1,15 @@
 /**
  * Inspect and clear the plugin's own data directory (`<DSH_HOME>/music`).
  *
- * This module only touches the plugin data root. It never removes a configured
- * music root, and it never touches the user's music files unless the user has
- * explicitly added the data directory itself as a music root (in which case that
- * entry is skipped and reported as protected).
+ * Entries overlapping configured music roots are protected. The plugin trash
+ * holds originals, so even a full reset requires separate approval for those.
  *
  * @module dsh-music-panel/plugin-data
  */
 
+import { emptyTrash } from './trash.js'
 import { readdir, rm, stat } from 'node:fs/promises'
-import { join, relative, sep } from 'node:path'
+import { isAbsolute, join, relative, sep } from 'node:path'
 
 const CATEGORIES = [
   { id: 'settings', label: 'settings', names: ['settings.json', 'settings.json.bak'] },
@@ -41,6 +40,7 @@ const CATEGORIES = [
 ]
 
 function categoryOf(name) {
+  if (process.platform === 'win32' && name.toLowerCase() === 'trash') return 'trash'
   for (const category of CATEGORIES) {
     if (category.names.includes(name)) return category.id
   }
@@ -113,10 +113,14 @@ export const CLEARABLE_CATEGORIES = ['favorites', 'playlists', 'stats', 'lyrics'
  * @param {string} dir
  * @param {string} category
  * @param {string[]} [roots]
+ * @param {string} [confirmTrash] Revision of the trash contents approved for deletion.
  */
-export async function clearDataCategory(dir, category, roots = []) {
+export async function clearDataCategory(dir, category, roots = [], confirmTrash) {
   if (!CLEARABLE_CATEGORIES.includes(category)) return { removed: [], bytes: 0, protected: [] }
-  const known = CATEGORIES.find((entry) => entry.id === category)
+  return clearEntries(dir, roots, category, confirmTrash)
+}
+
+async function clearEntries(dir, roots, category, confirmTrash) {
   let entries
   try {
     entries = await readdir(dir, { withFileTypes: true })
@@ -126,11 +130,10 @@ export async function clearDataCategory(dir, category, roots = []) {
   const removed = []
   const protectedEntries = []
   let bytes = 0
+  // Resolve any missing trash approval before a single setting is deleted.
+  entries.sort((a, b) => Number(categoryOf(b.name) === 'trash') - Number(categoryOf(a.name) === 'trash'))
   for (const entry of entries) {
-    const matches = category === 'other'
-      ? categoryOf(entry.name) === 'other'
-      : known.names.includes(entry.name)
-    if (!matches) continue
+    if (category && categoryOf(entry.name) !== category) continue
     const full = join(dir, entry.name)
     if (isProtected(full, roots)) {
       protectedEntries.push(entry.name)
@@ -143,6 +146,12 @@ export async function clearDataCategory(dir, category, roots = []) {
       size = rows.reduce((total, row) => total + row.size, 0)
     } else if (entry.isFile()) {
       size = await fileSize(full)
+    }
+    if (categoryOf(entry.name) === 'trash') {
+      await emptyTrash(full, confirmTrash)
+      removed.push(entry.name)
+      bytes += size
+      continue
     }
     try {
       await rm(full, { recursive: true, force: true })
@@ -156,9 +165,13 @@ export async function clearDataCategory(dir, category, roots = []) {
 }
 
 function isProtected(entry, roots) {
+  function contains(parent, child) {
+    const path = relative(parent, child)
+    return path !== '..' && !path.startsWith('..' + sep) && !isAbsolute(path)
+  }
   return roots.some((root) => {
     if (typeof root !== 'string' || root === '') return false
-    return entry === root || entry.startsWith(root + sep) || root.startsWith(entry + sep)
+    return contains(entry, root) || contains(root, entry)
   })
 }
 
@@ -168,38 +181,8 @@ function isProtected(entry, roots) {
  *
  * @param {string} dir
  * @param {string[]} roots
+ * @param {string} [confirmTrash] Revision of the trash contents approved for deletion.
  */
-export async function clearData(dir, roots = []) {
-  let entries
-  try {
-    entries = await readdir(dir, { withFileTypes: true })
-  } catch {
-    return { removed: [], bytes: 0, protected: [] }
-  }
-  const removed = []
-  const protectedEntries = []
-  let bytes = 0
-  for (const entry of entries) {
-    const full = join(dir, entry.name)
-    if (isProtected(full, roots)) {
-      protectedEntries.push(entry.name)
-      continue
-    }
-    let size = 0
-    if (entry.isDirectory()) {
-      const rows = []
-      await walk(full, dir, rows)
-      size = rows.reduce((total, row) => total + row.size, 0)
-    } else if (entry.isFile()) {
-      size = await fileSize(full)
-    }
-    try {
-      await rm(full, { recursive: true, force: true })
-      removed.push(entry.name)
-      bytes += size
-    } catch {
-      /* A locked cache file must not stop the rest of the reset. */
-    }
-  }
-  return { removed, bytes, protected: protectedEntries }
+export async function clearData(dir, roots = [], confirmTrash) {
+  return clearEntries(dir, roots, null, confirmTrash)
 }

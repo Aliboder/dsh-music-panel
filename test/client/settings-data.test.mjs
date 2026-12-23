@@ -55,6 +55,10 @@ test('clear-all data flow keeps the confirm token and two-step UI', () => {
   assert.match(source, /confirm:\s*'clear-all'/)
   assert.match(source, /setResetStage\(2\)/)
   assert.match(source, /data\.resetTitleFinal/)
+  assert.match(source, /trash\?summary=1/)
+  assert.match(source, /setDeleteOriginals\(false\)/)
+  assert.match(source, /hasOriginals && !deleteOriginals/)
+  assert.match(source, /confirmTrash: deleteOriginals \? resetTrash\.revision : undefined/)
   assert.match(source, /location\.reload/)
 })
 

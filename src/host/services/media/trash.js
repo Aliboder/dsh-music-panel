@@ -7,9 +7,9 @@
  * @module dsh-music-panel/trash
  */
 
-import { copyFile, mkdir, readdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
-import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
-import { randomBytes } from 'node:crypto'
+import { constants, copyFile, link, lstat, mkdir, readdir, readFile, rename, rmdir, stat, unlink, writeFile } from 'node:fs/promises'
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { createHash, randomBytes } from 'node:crypto'
 
 const SIDECAR = '.info.json'
 
@@ -21,6 +21,36 @@ function entryError(message, code) {
 
 function stripPrefix(name) {
   return name.replace(/^[0-9a-z]+-[0-9a-z]{1,8}-/, '')
+}
+
+// An approval applies only to the original files listed at confirmation time.
+// Include legacy files with missing sidecars. A read failure is not an empty bin.
+export async function trashSummary(dir) {
+  let entries
+  try {
+    if (!(await lstat(dir)).isDirectory()) throw entryError('回收站目录异常', 'BAD_TRASH')
+    entries = await readdir(dir, { withFileTypes: true })
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    entries = []
+  }
+  if (entries.some(entry => !entry.isFile())) throw entryError('回收站含异常条目，请先检查文件', 'BAD_TRASH')
+  const names = entries.map(entry => entry.name).sort()
+  const count = names.filter(name => !name.endsWith(SIDECAR)).length
+  const revision = createHash('sha256').update(JSON.stringify(names)).digest('hex')
+  return { count, revision, names }
+}
+
+export async function emptyTrash(dir, confirmTrash) {
+  const { count, revision, names } = await trashSummary(dir)
+  if (count && revision !== confirmTrash) {
+    throw entryError('回收站有未确认删除的音乐原文件，请先恢复或重新确认', 'TRASH_CONFIRM_REQUIRED')
+  }
+  // Never recursively remove files arriving after the check. Keep metadata
+  // until the corresponding audio was successfully removed.
+  for (const name of names) if (!name.endsWith(SIDECAR)) await unlink(join(dir, name))
+  for (const name of names) if (name.endsWith(SIDECAR)) await unlink(join(dir, name))
+  await rmdir(dir)
 }
 
 async function exists(path) {
@@ -46,33 +76,31 @@ async function freeTarget(path) {
 }
 
 /**
- * @param {{ dir: string }} options
+ * @param {{ dir: string, getRoots?: () => Promise<string[]> }} options
  */
 export function createTrash({ dir, getRoots }) {
   async function moveIn(file, originalPath) {
+    if (!isAbsolute(originalPath)) throw entryError('缺少原文件路径', 'NO_PATH')
     await mkdir(dir, { recursive: true })
     const target = join(
       dir,
       `${Date.now().toString(36)}-${randomBytes(3).toString('hex')}-${basename(file)}`,
     )
+    // If the recovery record cannot be saved, leave the original untouched.
+    await writeFile(target + SIDECAR, JSON.stringify({
+      path: originalPath, name: basename(file), at: Date.now(),
+    }), { flag: 'wx' })
     try {
-      await rename(file, target)
-    } catch {
-      await copyFile(file, target)
-      await unlink(file)
-    }
-    try {
-      await writeFile(
-        `${target}${SIDECAR}`,
-        JSON.stringify({
-          path: typeof originalPath === 'string' ? originalPath : '',
-          name: basename(file),
-          at: Date.now(),
-        }),
-        'utf8',
-      )
-    } catch {
-      // A sidecar is best-effort; the file itself already moved safely.
+      try {
+        await rename(file, target)
+      } catch (error) {
+        if (error.code !== 'EXDEV') throw error
+        await copyFile(file, target, constants.COPYFILE_EXCL)
+        await unlink(file)
+      }
+    } catch (error) {
+      if (!(await exists(target))) await unlink(target + SIDECAR).catch(() => {})
+      throw error
     }
     return target
   }
@@ -81,7 +109,8 @@ export function createTrash({ dir, getRoots }) {
     let names
     try {
       names = await readdir(dir)
-    } catch {
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
       return []
     }
     const entries = []
@@ -103,10 +132,10 @@ export function createTrash({ dir, getRoots }) {
       }
       entries.push({
         id: name,
-        name: typeof meta.name === 'string' && meta.name !== '' ? meta.name : stripPrefix(name),
+        name: typeof meta?.name === 'string' && meta.name !== '' ? meta.name : stripPrefix(name),
         size: info.size,
-        mtime: info.mtimeMs,
-        originalPath: typeof meta.path === 'string' ? meta.path : '',
+        mtime: Number.isFinite(meta?.at) ? meta.at : info.mtimeMs,
+        originalPath: typeof meta?.path === 'string' ? meta.path : '',
       })
     }
     entries.sort((left, right) => right.mtime - left.mtime)
@@ -114,13 +143,13 @@ export function createTrash({ dir, getRoots }) {
   }
 
   async function restore(id) {
-    if (typeof id !== 'string' || id === '' || id.includes('..') || /[\\/]/.test(id) || id.endsWith(SIDECAR)) {
+    if (typeof id !== 'string' || id === '' || id === '.' || id === '..' || /[\\/]/.test(id) || id.endsWith(SIDECAR)) {
       throw entryError('非法的回收站条目', 'BAD_ID')
     }
     const file = join(dir, id)
     let info
     try {
-      info = await stat(file)
+      info = await lstat(file)
     } catch {
       throw entryError('回收站里没有这个文件', 'NOT_FOUND')
     }
@@ -132,7 +161,7 @@ export function createTrash({ dir, getRoots }) {
     } catch {
       meta = {}
     }
-    const original = typeof meta.path === 'string' ? meta.path : ''
+    const original = typeof meta?.path === 'string' ? meta.path : ''
     if (original === '' || !isAbsolute(original)) {
       throw entryError('这个条目的原路径未知，无法还原', 'NO_PATH')
     }
@@ -142,18 +171,21 @@ export function createTrash({ dir, getRoots }) {
       const absolute = resolve(original)
       const inside = (Array.isArray(roots) ? roots : []).some((root) => {
         const rel = relative(resolve(root), absolute)
-        return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
+        return rel !== '' && rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel)
       })
-      if (!inside) throw entryError('原路径不在当前音乐目录内，无法还原', 'OUTSIDE_ROOT')
+      if (!inside) throw entryError('请先在音乐库设置中重新添加原目录', 'OUTSIDE_ROOT')
     }
     const target = await freeTarget(original)
     await mkdir(dirname(target), { recursive: true })
+    // rename() can overwrite a file created between freeTarget and the
+    // operation. Both link and exclusive copy refuse an occupied target.
     try {
-      await rename(file, target)
-    } catch {
-      await copyFile(file, target)
-      await unlink(file)
+      await link(file, target)
+    } catch (error) {
+      if (error.code === 'EEXIST') throw error
+      await copyFile(file, target, constants.COPYFILE_EXCL)
     }
+    await unlink(file)
     await unlink(`${file}${SIDECAR}`).catch(() => {})
     return { path: target }
   }

@@ -26,27 +26,36 @@ function TrashDialog(props) {
     }
   }, [])
 
-  function restore(entry) {
+  async function restore(entry) {
     if (busy !== '') return
-    setBusy(entry.id)
-    postJson(API + 'trash/restore', { id: entry.id })
-      .then(function () {
-        setBusy('')
-        setState(function (previous) {
-          return {
-            phase: previous.phase,
-            entries: previous.entries.filter(function (item) {
-              return item.id !== entry.id
-            }),
-          }
-        })
-        showToast(t('v2.restored', { name: entry.name }))
-        void loadLibrary(true)
+    setBusy(entry ? entry.id : 'all')
+    try {
+      var ids = entry ? [entry.id] : state.entries.map(function (item) { return item.id })
+      var result = await postJson(API + 'trash/restore', { ids: ids })
+      var done = new Set(result.restored.map(function (item) { return item.id }))
+      var errors = new Map(result.failed.map(function (item) { return [item.id, item.error] }))
+      setState({
+        phase: 'ready',
+        entries: state.entries.filter(function (item) { return !done.has(item.id) })
+          .map(function (item) { return Object.assign({}, item, { error: errors.get(item.id) || item.error }) }),
       })
-      .catch(function (error) {
-        setBusy('')
-        showToast(errorText(error))
-      })
+      if (errors.size) showToast(t('v2.restorePartial', { n: done.size, failed: errors.size }))
+      else showToast(entry ? t('v2.restored', { name: entry.name }) : t('v2.restoredCount', { n: done.size }))
+      if (done.size) await loadLibrary(true)
+    } catch (error) {
+      showToast(errorText(error))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  function restoreAll() {
+    pushLayer('confirm', {
+      title: t('v2.restoreAll'),
+      text: t('v2.restoreConfirm', { n: state.entries.length }),
+      confirmLabel: t('v2.restoreAll'),
+      onConfirm: function () { void restore(null) },
+    })
   }
 
   var count = state.phase === 'ready' ? state.entries.length : 0
@@ -70,6 +79,7 @@ function TrashDialog(props) {
             'div',
             { className: 'mp-trash-main' },
             h('div', { className: 'mp-ellipsis' }, entry.name),
+            entry.error ? h('div', { role: 'alert', className: 'mp-set-desc' }, entry.error) : null,
             h(
               'div',
               { className: 'mp-trash-path' },
@@ -89,7 +99,7 @@ function TrashDialog(props) {
                 restore(entry)
               },
             },
-            busy === entry.id ? t('page.saving') : t('v2.restore'),
+            busy === entry.id ? t('v2.restoring') : t('v2.restore'),
           ),
         )
       }),
@@ -100,8 +110,12 @@ function TrashDialog(props) {
     KitModal,
     {
       title: t('v2.trash') + (state.phase === 'ready' ? ' · ' + count : ''),
-      onClose: popLayer,
-      footer: h(Button, { variant: 'ghost', onClick: function () { popLayer() } }, t('v2.close')),
+      onClose: function () { if (!busy) popLayer() },
+      footer: [
+        h(Button, { key: 'close', variant: 'ghost', disabled: !!busy, onClick: function () { popLayer() } }, t('v2.close')),
+        count > 1 ? h(Button, { key: 'all', variant: 'primary', disabled: !!busy, onClick: restoreAll },
+          busy === 'all' ? t('v2.restoring') : t('v2.restoreAll')) : null,
+      ],
     },
     h('div', { className: 'mp-set-desc' }, t('v2.trashHint')),
     body,

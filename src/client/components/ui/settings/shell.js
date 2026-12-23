@@ -71,6 +71,8 @@ function SettingsSheet(props) {
   var resetBusyPair = useState(false)
   var resetBusy = resetBusyPair[0]
   var setResetBusy = resetBusyPair[1]
+  var [resetTrash, setResetTrash] = useState(null)
+  var [deleteOriginals, setDeleteOriginals] = useState(false)
   // 存储与备份: the backup window, and a counter that re-renders after localStorage rows
   // are cleared (their sizes are read from storage during render).
   var backupOpenPair = useState(false)
@@ -231,10 +233,29 @@ function SettingsSheet(props) {
     }
   }
 
+  async function checkResetTrash() {
+    setResetBusy(true)
+    setDeleteOriginals(false)
+    try {
+      var snapshot = await getJson(API + 'trash?summary=1')
+      if (!Number.isInteger(snapshot.count) || !snapshot.revision) throw new Error(t('data.trashCheckFailed'))
+      setResetTrash(snapshot)
+      setResetStage(2)
+    } catch (error) {
+      showToast(errorText(error))
+    } finally {
+      setResetBusy(false)
+    }
+  }
+
   function clearAllData() {
     if (resetBusy) return
+    if (!resetTrash || (resetTrash.count > 0 && !deleteOriginals)) return
     setResetBusy(true)
-    postJson(API + 'data/clear', { confirm: 'clear-all' })
+    postJson(API + 'data/clear', {
+      confirm: 'clear-all',
+      confirmTrash: deleteOriginals ? resetTrash.revision : undefined,
+    })
       .then(function () {
         clearPluginLocalStorage()
         setResetBusy(false)
@@ -256,12 +277,14 @@ function SettingsSheet(props) {
   function resetDialog() {
     if (resetStage === 0) return null
     var final = resetStage === 2
+    var hasOriginals = final && resetTrash && resetTrash.count > 0
     return h(
       KitModal,
       {
         key: 'data-reset',
         title: final ? t('data.resetTitleFinal') : t('data.resetTitle'),
         small: true,
+        warning: final,
         onClose: function () {
           if (!resetBusy) setResetStage(0)
         },
@@ -284,18 +307,32 @@ function SettingsSheet(props) {
               key: final ? 'confirm' : 'continue',
               variant: 'primary',
               className: final ? 'mp-data-danger-btn' : undefined,
-              disabled: resetBusy,
+              disabled: resetBusy || (hasOriginals && !deleteOriginals),
               onClick: function () {
                 if (resetBusy) return
                 if (final) clearAllData()
-                else setResetStage(2)
+                else void checkResetTrash()
               },
             },
-            resetBusy ? t('data.resetting') : final ? t('data.resetConfirm') : t('data.resetContinue'),
+            resetBusy ? t(final ? 'data.resetting' : 'data.checkingTrash') : final ? t('data.resetConfirm') : t('data.resetContinue'),
           ),
         ],
       },
       h('p', { className: 'mp-kit-text' }, final ? t('data.resetHintFinal') : t('data.resetHint')),
+      hasOriginals ? h(Button, {
+        variant: 'outline',
+        disabled: resetBusy,
+        onClick: function () {
+          setResetStage(0)
+          pushLayer('trash', {})
+        },
+      }, t('data.reviewTrash')) : null,
+      hasOriginals ? h(KitCheckbox, {
+        checked: deleteOriginals,
+        disabled: resetBusy,
+        onChange: setDeleteOriginals,
+        label: t('data.deleteOriginals', { n: resetTrash.count }),
+      }) : null,
     )
   }
 

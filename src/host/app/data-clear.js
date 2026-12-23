@@ -40,13 +40,13 @@ export function categoriesCovered() {
  *
  * 顺序不能反：store 多半是「读时缓存、写时回写」，先失效再删文件，下一次写会把旧数据写回来。
  *
- * @param {{dir: string, roots: string[], category: string, stores: Record<string, any>}} options
+ * @param {{dir: string, roots: string[], category: string, stores: Record<string, any>, confirmTrash?: string}} options
  * @returns {Promise<{ok: boolean, reason?: string, cleared?: object, category?: string}>}
  */
 export async function clearOneCategory(options) {
   const { dir, roots, category, stores } = options
   if (!CLEARABLE_CATEGORIES.includes(category)) return { ok: false, reason: 'BAD_CATEGORY' }
-  const cleared = await clearDataCategory(dir, category, Array.isArray(roots) ? roots : [])
+  const cleared = await clearDataCategory(dir, category, Array.isArray(roots) ? roots : [], options.confirmTrash)
   // Every store memoizes its file; clearing the files must also drop the memory copy,
   // or the next write puts the whole old payload back (and a restart reads the .bak).
   const key = STORE_OF_CATEGORY[category]
@@ -58,11 +58,11 @@ export async function clearOneCategory(options) {
 /**
  * 清空全部插件数据：文件全删，再让宿主把所有 store 重置（含内存与设置种子）。
  *
- * @param {{dir: string, roots: string[], resetData: () => Promise<void>}} options
+ * @param {{dir: string, roots: string[], resetData: () => Promise<void>, confirmTrash?: string}} options
  */
 export async function clearAllPluginData(options) {
   const { dir, roots, resetData } = options
-  const cleared = await clearData(dir, Array.isArray(roots) ? roots : [])
+  const cleared = await clearData(dir, Array.isArray(roots) ? roots : [], options.confirmTrash)
   if (typeof resetData === 'function') await resetData()
   return cleared
 }

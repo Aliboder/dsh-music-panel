@@ -76,6 +76,9 @@ function ComponentGallery(props) {
             h(Button, { variant: 'outline' }, t('p3.deleteDisk')),
             h(Button, { variant: 'primary' }, t('p3.removeLibrary')),
             h(Button, { disabled: true }, t('p3.restoreLibrary')),
+            h(Button, { variant: 'primary' }, t('v2.restoreAll')),
+            h(Button, { variant: 'primary', disabled: true }, t('v2.restoring')),
+            h(KitCheckbox, { checked: false, label: t('data.deleteOriginals', { n: 3 }), disabled: true }),
           ),
           h(GalleryCase, {
             title: t('gallery.caseButtonSizes'),
