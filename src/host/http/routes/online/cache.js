@@ -8,12 +8,9 @@ import { isAllowedCoverUrl } from '../../url-safety.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
 import { createCacheWriter } from '../../../services/media/cache-writer.js'
 import { omni } from '../../../providers/sources/index.js'
-import { resolveLegacyStream } from '../../../providers/index.js'
-import * as ND from '../../../providers/navidrome.js'
 import { createFoliaLoginBridge } from '../../../providers/login/folia-session.js'
 import { createSourceAuthPort } from '../../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../../services/core/login-failure.js'
-import { kugouServiceStatus, refreshKugouAccount, restartKugouService } from '../../../providers/sources/kugou-folia/status.js'
 import { createAmllClient } from '../../../services/lyrics/amll.js'
 import { pickBestLyricCandidate } from '../../../services/lyrics/lyrics-match.js'
 import { classifyOnlineFailure } from '../../../services/playback/online-failure.js'
@@ -128,11 +125,9 @@ export async function handleCacheRoutes(ctx, req, res, route) {
     }
 
     if (pathname === '/online/providers' && method === 'GET') {
-      // 酷狗的登录态在移植源里（桥自己加密存），过期由上游的读取判定；这里只读一次账号，
-      // 让下面的头像/昵称补全有东西可用。
       // Folia 的规则：先用磁盘里的账号快照回答，平台校验放到后台。
       // 这里不能 await 网络，否则首屏会把「还不知道」显示成「未登录」。
-      void refreshKugouAccount()
+      void omni.refreshAccounts()
       const summary = providerStore === undefined ? {} : await providerStore.summary()
       const accounts = accountStore === undefined ? {} : await accountStore.summary()
       // The registry also contains the local library (kind: 'local'). It is not an
@@ -206,11 +201,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
           qualityLevels: source.qualityLevels,
           loginMethods: source.loginMethods,
           availability: source.availability,
-          // Navidrome is "configured" once a server is stored; the other platforms need
-          // no configuration beyond signing in.
-          configured: source.id === 'navidrome'
-            ? Boolean(summary[source.id] && summary[source.id].server)
-            : true,
+          configured: omni.configured(source.id, summary[source.id]),
           requiresAccount: source.requiresAccount,
           status: status,
           user: storedSignedIn ? user : null,

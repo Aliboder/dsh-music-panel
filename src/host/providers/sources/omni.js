@@ -100,6 +100,21 @@ export function createOmni(registry) {
   return {
     /** Capability + identity list for the settings page. */
     summaries: () => registry.summaries(),
+    // 模组的可选能力只在 Host 调用，浏览器拿到的是摘要和对应路由的数据。
+    configured: (id, row) => registry.get(id)?.configured?.(row) ?? true,
+    usesStoredSession: id => registry.get(id)?.usesStoredSession === true,
+    requiresAlbumId: id => registry.get(id)?.requiresAlbumId === true,
+    useNativeSongs: (id, session) => registry.get(id)?.useNativeSongs?.(session) === true,
+    supportsLegacyStream: id => typeof registry.get(id)?.legacyStream === 'function',
+    supportsReplayGain: id => typeof registry.get(id)?.replayGain === 'function',
+    supportsCoverArt: id => typeof registry.get(id)?.coverArtUrl === 'function',
+    legacyStream: route('legacyStream'),
+    replayGain: route('replayGain'),
+    coverArtUrl: route('coverArtUrl'),
+    loginPassword: route('loginPassword'),
+    refreshAccounts: () => Promise.allSettled(registry.list()
+      .filter(source => typeof source.refreshAccount === 'function')
+      .map(async source => source.refreshAccount())),
     capabilities: (sourceId) => registry.require(sourceId).capabilities ?? {},
     qualityLevels: (sourceId) => {
       const levels = registry.require(sourceId).qualityLevels

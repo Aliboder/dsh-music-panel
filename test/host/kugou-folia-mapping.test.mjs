@@ -1,5 +1,5 @@
 /**
- * 酷狗移植源的接线契约：门面 → dispatch → 移植源适配层。
+ * 酷狗移植源的接线契约：模块 → dispatch → 移植源适配层。
  *
  * 上游 provider 的逻辑由它自己的测试与上游 repo 保证，这里只守本插件写的那一层：
  * DTO 映射（id 形式、data 侧车、时长）、分页游标透传、音质档翻译、歌词行单位、
@@ -8,11 +8,11 @@
 
 import assert from 'node:assert/strict'
 import { MusicError } from '../../src/host/services/core/errors.js'
-import { kugouFacadeHas, KUGOU_FACADE_METHODS } from '../../src/host/providers/sources/kugou-folia/dispatch.js'
 import { songOf, playlistRowOf, searchPageOf } from '../../src/host/providers/sources/kugou-folia/dto.js'
 import { qualityOf, facadeQualityOf } from '../../src/host/providers/sources/kugou-folia/playback.js'
 import { kugouServiceStatus } from '../../src/host/providers/sources/kugou-folia/status.js'
-import { resolveStream, lyric } from '../../src/host/providers/index.js'
+import { protocol, kugouFacadeHas, KUGOU_FACADE_METHODS } from '../../src/host/providers/sources/kugou-folia/dispatch.js'
+const { resolveStream, lyric } = protocol
 import { installKugouFoliaStub, resetKugouFolia } from './helpers/kugou-folia-stub.mjs'
 
 // ── 派工表覆盖门面所有酷狗方法 ───────────────────────────────────────────────

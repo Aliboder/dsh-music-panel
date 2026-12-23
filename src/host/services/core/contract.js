@@ -154,6 +154,7 @@ export const METHOD_CAPABILITY = {
   profile: null,
   forgetTokens: null,
   requiresVip: null,
+  loginPassword: 'loginPassword',
   loginStart: ['loginQr', 'loginPassword'],
   loginStatus: ['loginQr', 'loginPassword'],
 }

@@ -70,7 +70,7 @@ client.<name>.js             按需 chunk（src/client/chunks.json；DSH require
 src/host/                    Host：Node 侧，随包发布（见 package.json files）
   app/                       领域规则与视图（不依赖 http/）：歌词视图、在线歌词解析、按类别清空的数据地图
   http/                      /music/* 路由（routes.js + routes/ 按域成叶）+ URL 安全检查
-  providers/                 在线源适配：sources（注册表 + 网易云/QQ/酷狗/波点/汽水/本地）、login、vendor
+  providers/                 在线源适配：sources（注册表 + 七个在线音源和本地曲库）、login、vendor
     sources/index.js          随包内置音源目录，modules.js 统一激活、按实例注销和回收
     sources/folia-bridge/     Folia 定义映射，module.js 供网易云、QQ、波点、汽水共用
     sources/<平台>-folia/     各自导出 sourceModule，酷狗保留 kugouLite，洛雪按脚本动态注册

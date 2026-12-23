@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp } from 'node:fs/promises'
+import { rmSync } from 'node:fs'
+import { registerHooks } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -7,7 +9,6 @@ import { activateSourceModules } from '../../src/host/providers/sources/modules.
 import { createRegistry } from '../../src/host/providers/sources/registry.js'
 import { createOmni } from '../../src/host/providers/sources/omni.js'
 import { builtinSources, registry as hostRegistry } from '../../src/host/providers/sources/index.js'
-import { apply } from '../../index.js'
 import { fakeReq, fakeRes } from '../helpers.mjs'
 
 test('加载、注册、异步恢复、清理的失败只影响本模组', async () => {
@@ -90,52 +91,66 @@ test('清理只作用于本次激活持有的源，卸载后晚到的注册无�
   assert.equal(registry.get('demo'), second)
 })
 
+test('加载宿主和 HTTP 路由时不提前导入任何音源实现', async () => {
+  const imported = []
+  const hook = registerHooks({
+    resolve(specifier, context, resolve) {
+      const result = resolve(specifier, context)
+      if (/\/providers\/(?:navidrome[./]|sources\/(?:[a-z]+-folia\/|navidrome\/|local\.js))/.test(result.url)) {
+        imported.push(result.url)
+      }
+      return result
+    },
+  })
+  try {
+    await import('../../index.js')
+    assert.deepEqual(imported, [])
+  } finally {
+    hook.deregister()
+  }
+})
+
 test('真实宿主在 HTTP 开放前完成注册，卸载后可从空表再启动', async () => {
+  const { apply } = await import('../../index.js')
   const home = await mkdtemp(join(tmpdir(), 'dsh-modules-'))
   const expected = ['kugouLite', 'navidrome', 'netease', 'bodian', 'qishui', 'qq']
   const ids = () => hostRegistry.list().map(source => source.id)
   assert.deepEqual(ids(), [], 'importing source modules must have no registration side effects')
-  try {
-    for (let pass = 0; pass < 2; pass++) {
-      const cleanup = []
-      const tools = new Map()
-      let handler
-      let atRegister
-      try {
-        apply({
-          effect(fn) { cleanup.push(fn()) },
-          webServer: {
-            register(route) {
-              atRegister = ids()
-              handler = route.handler
-            },
+  // apply() 的默认缓存目录在后台初始化。等所有后台写入退出后再清理。
+  process.once('exit', () => rmSync(home, { recursive: true, force: true }))
+  for (let pass = 0; pass < 2; pass++) {
+    const cleanup = []
+    const tools = new Map()
+    let handler
+    let atRegister
+    try {
+      apply({
+        effect(fn) { cleanup.push(fn()) },
+        webServer: {
+          register(route) {
+            atRegister = ids()
+            handler = route.handler
           },
-          get(key) {
-            if (key === 'tools') return { register(tool) { tools.set(tool.name, tool) } }
-          },
-        }, { dshHome: home })
-        // 等待 Host 在后台创建的缓存目录就绪，避免清除临时目录时仍有写入。
-        const cache = fakeRes()
-        await handler(fakeReq('/music/online/cache'), cache)
-        assert.equal(cache.json().ok, true)
-        assert.deepEqual(atRegister, [...expected, 'local'])
-        const control = tools.get('music_control')
-        assert.deepEqual(control.parameters.properties.source.enum, Object.keys(builtinSources))
-        assert.equal((await control.execute({ action: 'play', source: 'lxmusic' })).queued, false)
-        const response = fakeRes()
-        await handler(fakeReq('/music/online/providers'), response)
-        const { providers } = response.json()
-        assert.deepEqual(Object.keys(providers), expected)
-        assert.deepEqual(providers.kugouLite.qualityLevels, ['standard', 'high', 'lossless'])
-        assert.equal(providers.navidrome.configured, false)
-        assert.equal(providers.qq.capabilities.search, true)
-        assert.equal(hostRegistry.get('local').kind, 'local')
-      } finally {
-        await Promise.all(cleanup.reverse().map(dispose => dispose?.()))
-      }
-      assert.deepEqual(ids(), [])
+        },
+        get(key) {
+          if (key === 'tools') return { register(tool) { tools.set(tool.name, tool) } }
+        },
+      }, { dshHome: home })
+      assert.deepEqual(atRegister, [...expected, 'local'])
+      const control = tools.get('music_control')
+      assert.deepEqual(control.parameters.properties.source.enum, Object.keys(builtinSources))
+      assert.equal((await control.execute({ action: 'play', source: 'lxmusic' })).queued, false)
+      const response = fakeRes()
+      await handler(fakeReq('/music/online/providers'), response)
+      const { providers } = response.json()
+      assert.deepEqual(Object.keys(providers), expected)
+      assert.deepEqual(providers.kugouLite.qualityLevels, ['standard', 'high', 'lossless'])
+      assert.equal(providers.navidrome.configured, false)
+      assert.equal(providers.qq.capabilities.search, true)
+      assert.equal(hostRegistry.get('local').kind, 'local')
+    } finally {
+      await Promise.all(cleanup.reverse().map(dispose => dispose?.()))
     }
-  } finally {
-    await rm(home, { recursive: true, force: true })
+    assert.deepEqual(ids(), [])
   }
 })

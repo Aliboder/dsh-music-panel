@@ -3,7 +3,8 @@
  * Folia 在音源边界归一化排行行；这里守住同一条契约（酷狗走门面 → 移植源）。
  */
 import assert from 'node:assert/strict'
-import { listeningRank } from '../../src/host/providers/index.js'
+import { protocol } from '../../src/host/providers/sources/kugou-folia/dispatch.js'
+const { listeningRank } = protocol
 import { installKugouFoliaStub, resetKugouFolia } from './helpers/kugou-folia-stub.mjs'
 
 // 酷狗现在是 Folia 移植源：排行行来自上游 catalog@1.getListeningRankTracks，

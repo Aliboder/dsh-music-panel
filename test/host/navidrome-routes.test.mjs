@@ -52,7 +52,7 @@ function makeStore() {
     async summary() {
       return {}
     },
-    async setLogin() {},
+    async setLogin(provider, session) { this.saved = { provider, session } },
     async clear(provider) {
       this.cleared.push(provider)
     },
@@ -85,6 +85,37 @@ async function get(url) {
 
 const tests = []
 const test = (name, fn) => tests.push({ name, fn })
+
+test('密码登录只向宿主交付凭据，未勾选保留时不落明文', async () => {
+  await withFetch(async url => {
+    assert.match(String(url), /ping\.view/)
+    assert.ok(!String(url).includes('fake-secret'))
+    return Response.json(subsonic({ type: 'navidrome', serverVersion: '1' }))
+  }, async () => {
+    const res = fakeRes()
+    await handle(fakeReq('/music/online/navidrome/login', 'POST', { 'content-type': 'application/json' },
+      JSON.stringify({ server: 'https://nd.example.com', username: 'alice', password: 'fake-secret' })), res)
+    assert.equal(res.status, 200)
+    assert.deepEqual(res.json(), { ok: true, serverVersion: '1', type: 'navidrome', nativeSongs: false })
+    assert.equal(store.saved.provider, 'navidrome')
+    assert.equal(store.saved.session.username, 'alice')
+    assert.equal(store.saved.session.password, '')
+    assert.ok(store.saved.session.token && store.saved.session.salt)
+  })
+})
+
+test('音源的 ReplayGain 使用已登录服务器和曲目 id', async () => {
+  await withFetch(async url => {
+    assert.match(String(url), /nd\.example\.com\/rest\/getSong\.view/)
+    assert.equal(new URL(url).searchParams.get('id'), 's1')
+    return Response.json(subsonic({ song: { replayGain: { trackGain: -3, albumGain: -5 } } }))
+  }, async () => {
+    const { status, body } = await get('/music/online/replaygain?provider=navidrome&id=s1')
+    assert.equal(status, 200)
+    assert.equal(body.trackGain, -3)
+    assert.equal(body.albumGain, -5)
+  })
+})
 
 // ── /online/album: the id guard must apply to navidrome only ─────────────
 

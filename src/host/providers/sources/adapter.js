@@ -1,11 +1,5 @@
 /**
- * Adapter factory: one uniform surface over the per-platform protocol modules.
- *
- * The protocol modules in `lib/providers/` already handle every platform behind a
- * `(provider, …)` first argument. This factory turns that into an object per
- * source, so callers stop passing provider strings around. The protocol layer is
- * deliberately untouched in P1: swapping it for upstream packages is P2, and the
- * adapter surface is what shields the routes from that change.
+ * 由音源模组注入自己的协议实现。适配器只做能力检查与参数转换。
  *
  * Context shape: `{ cookie, session }`. Adapters never read the session store
  * themselves — the caller decides where credentials come from.
@@ -15,7 +9,6 @@
 
 import { allowedBy, capabilities as buildCapabilities, loginMethodsOf, providerApi } from '../../services/core/contract.js'
 import { MusicError } from '../../services/core/errors.js'
-import * as providers from '../index.js'
 
 /** @param {{ cookie?: string, session?: object }} [ctx] */
 function parts(ctx) {
@@ -30,20 +23,22 @@ function parts(ctx) {
  *   displayName: string,
  *   capabilities: Record<string, boolean>,
  *   providerKey?: string,
+ *   protocol?: Record<string, Function>,
  * }} spec
  */
 export function createOnlineAdapter(spec) {
+  const protocol = spec.protocol ?? {}
   const providerKey = spec.providerKey ?? spec.id
   const caps = buildCapabilities(spec.capabilities)
 
   const call = (method, ...args) => {
-    if (!allowedBy(caps, method)) {
+    if (!allowedBy(caps, method) || typeof protocol[method] !== 'function') {
       throw new MusicError(`${spec.displayName} does not support ${method}`, {
         code: 'unavailable',
         sourceId: spec.id,
       })
     }
-    return providers[method](providerKey, ...args)
+    return protocol[method](providerKey, ...args)
   }
 
   const source = {
@@ -54,6 +49,15 @@ export function createOnlineAdapter(spec) {
     qualityLevels: Array.isArray(spec.qualityLevels) ? spec.qualityLevels.slice() : undefined,
     loginMethods: loginMethodsOf(caps),
     loginTexts: spec.loginTexts ?? null,
+    usesStoredSession: true,
+    configured: spec.configured,
+    refreshAccount: spec.refreshAccount,
+    requiresAlbumId: spec.requiresAlbumId === true,
+    useNativeSongs: spec.useNativeSongs,
+    legacyStream: protocol.resolveLegacyStream && (id => protocol.resolveLegacyStream(providerKey, id)),
+    loginPassword: protocol.loginPassword,
+    coverArtUrl: protocol.coverArtUrl,
+    replayGain: protocol.replayGain,
 
     // ── search / catalogue ────────────────────────────────────────────────
     search(query, ctx) {
@@ -104,32 +108,32 @@ export function createOnlineAdapter(spec) {
     },
 
     // ── recommendations / discovery ───────────────────────────────────────
-  dailySongs(ctx) {
-    const { cookie, session } = parts(ctx)
-    return call('dailySongs', cookie, session)
-  },
-  recommendedCollections(ctx, limit) {
-    const { cookie, session } = parts(ctx)
-    return call('recommendedCollections', cookie, session, limit)
-  },
-  personalFm(ctx) {
-    const { cookie, session } = parts(ctx)
-    return call('personalFm', cookie, session)
-  },
-  cloudSongs(ctx, page) {
-    const { cookie, session } = parts(ctx)
-    return call('cloudSongs', cookie, session, page)
-  },
-  historyDates(ctx) {
-    const { cookie } = parts(ctx)
-    return call('historyDates', cookie)
-  },
-  historySongs(ctx, date) {
-    const { cookie } = parts(ctx)
-    return call('historySongs', cookie, date)
-  },
+    dailySongs(ctx) {
+      const { cookie, session } = parts(ctx)
+      return call('dailySongs', cookie, session)
+    },
+    recommendedCollections(ctx, limit) {
+      const { cookie, session } = parts(ctx)
+      return call('recommendedCollections', cookie, session, limit)
+    },
+    personalFm(ctx) {
+      const { cookie, session } = parts(ctx)
+      return call('personalFm', cookie, session)
+    },
+    cloudSongs(ctx, page) {
+      const { cookie, session } = parts(ctx)
+      return call('cloudSongs', cookie, session, page)
+    },
+    historyDates(ctx) {
+      const { cookie } = parts(ctx)
+      return call('historyDates', cookie)
+    },
+    historySongs(ctx, date) {
+      const { cookie } = parts(ctx)
+      return call('historySongs', cookie, date)
+    },
 
-  // ── playlists / likes ─────────────────────────────────────────────────
+    // ── playlists / likes ─────────────────────────────────────────────────
     myPlaylists(ctx) {
       const { cookie, session } = parts(ctx)
       return call('myPlaylists', cookie, session)
@@ -187,7 +191,7 @@ export function createOnlineAdapter(spec) {
     // Optional: platforms without a hook answer null (Folia calls /song/chorus).
     chorus(id, ctx) {
       const { cookie, session } = parts(ctx)
-      return call('chorus', id, cookie, session)
+      return protocol.chorus ? call('chorus', id, cookie, session) : null
     },
 
     lyric(id, ctx) {
@@ -197,13 +201,13 @@ export function createOnlineAdapter(spec) {
     // Optional: another name / artist spelling this platform knows, used only when a lyric
     // search found nothing (Folia's `getSearchAlias` / `getAlternateArtistName`).
     lyricSearchAlias(id) {
-      return providers.lyricSearchAlias(providerKey, id)
+      return protocol.lyricSearchAlias?.(providerKey, id) ?? null
     },
     alternateArtistName(id) {
-      return providers.alternateArtistName(providerKey, id)
+      return protocol.alternateArtistName?.(providerKey, id) ?? null
     },
     requiresVip(id) {
-      return providers.requiresVip(providerKey, id)
+      return protocol.requiresVip?.(providerKey, id) ?? null
     },
     listeningRank(range, ctx) {
       const { cookie, session } = parts(ctx)
@@ -232,7 +236,7 @@ export function createOnlineAdapter(spec) {
       return call('loginStart', session, mode)
     },
     loginStatus(key, mode) {
-      return providers.loginStatus(providerKey, key, mode)
+      return call('loginStatus', key, mode)
     },
     // Platforms whose upstream has no keyed cancel are no-ops: releasing an
     // unknown/expired key is success, and the key expires on its own.
@@ -242,18 +246,15 @@ export function createOnlineAdapter(spec) {
     async logout() {
       return true
     },
-    /** 平台说「没人登录」之后清掉它自己那份凭据（酷狗走门面；其余没有这一步）。 */
+    /** 平台说「没人登录」之后清掉它自己那份凭据（酷狗走上游；其余没有这一步）。 */
     async signInRanOut() {
-      return providers.signInRanOut(providerKey)
+      return protocol.signInRanOut?.(providerKey) ?? false
     },
     forgetTokens() {
-      return providers.forgetProviderTokens(providerKey)
+      return protocol.forgetProviderTokens?.(providerKey)
     },
 
-    /** Platform utility: build a fresh device identity (KuGou family). */
-    createDevice() {
-      return providers.createKugouDevice()
-    },
+    createDevice: protocol.createDevice,
 
     availability() {
       return { configured: true }
@@ -261,7 +262,7 @@ export function createOnlineAdapter(spec) {
 
     /** 平台自己的失败说法（宿主按 Folia 的 failure case 分情况提示）。 */
     describeFailure(operation, error) {
-      return providers.providerDescribeFailure(providerKey, operation, error)
+      return protocol.describeFailure?.(operation, error) ?? null
     },
   }
   source.api = providerApi(source)

@@ -1,8 +1,4 @@
-/**
- * providers facade 的共享 DTO 映射。
- */
-import * as ND from '../navidrome.js'
-
+/** Navidrome / OpenSubsonic 适配。会话由宿主按请求传入。 */
 export function navidromeConfig(session) {
   const s = session !== null && typeof session === 'object' ? session : {}
   return {
@@ -16,11 +12,6 @@ export function navidromeConfig(session) {
   }
 }
 
-/**
- * A queue row with the full entity surface the client reads. Navidrome songs
- * already carry these fields; the row is rebuilt so the shape does not depend on
- * which platform produced it.
- */
 export function shape(provider, song) {
   const durationSec = Number(song.durationSec) || Number(song.interval) || 0
   return {

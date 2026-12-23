@@ -8,12 +8,9 @@ import { isAllowedCoverUrl } from '../../url-safety.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
 import { createCacheWriter } from '../../../services/media/cache-writer.js'
 import { omni } from '../../../providers/sources/index.js'
-import { resolveLegacyStream } from '../../../providers/index.js'
-import * as ND from '../../../providers/navidrome.js'
 import { createFoliaLoginBridge } from '../../../providers/login/folia-session.js'
 import { createSourceAuthPort } from '../../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../../services/core/login-failure.js'
-import { kugouServiceStatus, refreshKugouAccount, restartKugouService } from '../../../providers/sources/kugou-folia/status.js'
 import { createAmllClient } from '../../../services/lyrics/amll.js'
 import { pickBestLyricCandidate } from '../../../services/lyrics/lyrics-match.js'
 import { classifyOnlineFailure } from '../../../services/playback/online-failure.js'
@@ -60,7 +57,7 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
         const size = Number(params.get('size')) || 200
         const offset = Math.max(Number(params.get('offset')) || 0, 0)
-        if (provider === 'navidrome' && session.nativeSongs === true && session.password) {
+        if (omni.useNativeSongs(provider, session)) {
           const page = await omni.nativeSongs(provider, { session }, {
             offset,
             limit: size,
@@ -190,7 +187,7 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
       // The Chinese platforms may send only a name and let albumSongs fall
       // back to an album-name search, so an empty id stays valid for them.
       // Navidrome addresses albums purely by id and has no such fallback.
-      if (provider === 'navidrome' && id === '') {
+      if (omni.requiresAlbumId(provider) && id === '') {
         return err(res, 400, 'BAD_REQUEST', '缺少专辑 id')
       }
       try {

@@ -9,12 +9,9 @@ import { handleLoginRoutes } from './login.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
 import { createCacheWriter } from '../../../services/media/cache-writer.js'
 import { omni } from '../../../providers/sources/index.js'
-import { resolveLegacyStream } from '../../../providers/index.js'
-import * as ND from '../../../providers/navidrome.js'
 import { createFoliaLoginBridge } from '../../../providers/login/folia-session.js'
 import { createSourceAuthPort } from '../../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../../services/core/login-failure.js'
-import { kugouServiceStatus, refreshKugouAccount, restartKugouService } from '../../../providers/sources/kugou-folia/status.js'
 import { createAmllClient } from '../../../services/lyrics/amll.js'
 import { pickBestLyricCandidate } from '../../../services/lyrics/lyrics-match.js'
 import { classifyOnlineFailure } from '../../../services/playback/online-failure.js'
@@ -39,7 +36,7 @@ export async function handleMediaRoutes(ctx, req, res, route) {
     if (pathname === '/online/replaygain' && method === 'GET') {
       const provider = (params.get('provider') || '').trim()
       const id = (params.get('id') || '').trim()
-      if (provider !== 'navidrome') {
+      if (!omni.supportsReplayGain(provider)) {
         // A cached copy keeps the provider's gain; a miss has no platform data.
         const cached = mediaCache === undefined ? null : await mediaCache.lookup(provider, id)
         const cachedGain = cached && cached.replayGain ? cached.replayGain : null
@@ -53,15 +50,8 @@ export async function handleMediaRoutes(ctx, req, res, route) {
       }
       if (id === '') return err(res, 400, 'BAD_REQUEST', '缺少 id')
       try {
-        const session = providerStore === undefined ? {} : await providerStore.session('navidrome')
-        // The session keeps the token + salt made at login (see /online/navidrome/login).
-        const config = {
-          server: session.server,
-          username: session.username,
-          token: session.token,
-          salt: session.salt,
-        }
-        const gain = await ND.songGain(config, id)
+        const session = providerStore === undefined ? {} : await providerStore.session(provider)
+        const gain = await omni.replayGain(provider, session, id)
         return ok(res, 200, {
           ok: true,
           trackGain: gain.trackGain,

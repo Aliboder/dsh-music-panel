@@ -3,7 +3,6 @@
  */
 import { fail, readJson, sendJson } from '../../http.js'
 import { omni } from '../../../providers/sources/index.js'
-import * as ND from '../../../providers/navidrome.js'
 import { loginFailureOf } from '../../../services/core/login-failure.js'
 
 function ok(res, ...args) { sendJson(res, ...args); return true }
@@ -220,45 +219,13 @@ export async function handleLoginRoutes(ctx, req, res, route) {
       } catch {
         return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
       }
-      const server = ND.normalizeServer(body?.server)
-      const username = String(body?.username || '').trim()
-      const password = String(body?.password || '')
-      if (server === '') return err(res, 400, 'BAD_SERVER', '服务器地址无效')
-      if (username === '') return err(res, 400, 'BAD_USER', '请填写用户名')
-      if (password === '') return err(res, 400, 'BAD_PASSWORD', '请填写密码')
-
-      const { salt, token } = ND.makeToken(password)
-      // Opt-in: keeping the password lets the host mint a native JWT, which is
-      // the only way to page through the whole library. Without it we store
-      // just the salted token and fall back to Subsonic's random sample.
-      const storePassword = body?.storePassword === true
+      const provider = 'navidrome'
+      if (!isOnlineSource(provider)) return err(res, 503, 'BAD_PROVIDER', '音源未加载')
       try {
-        const info = await ND.ping({ server, username, salt, token })
-        if (storePassword) {
-          // Prove the password really works before writing it to disk.
-          try {
-            await ND.nativeSongs({ server, username, password }, { limit: 1 })
-          } catch {
-            return err(res, 400, 'NATIVE_LOGIN_FAILED', '原生接口登录失败，请检查密码')
-          }
-        }
-        if (providerStore !== undefined) {
-          await providerStore.setLogin('navidrome', {
-            server,
-            username,
-            salt,
-            token,
-            password: storePassword ? password : '',
-            nativeSongs: storePassword,
-            nickname: username,
-          })
-        }
-        return ok(res, 200, {
-          ok: true,
-          serverVersion: info.serverVersion,
-          type: info.type,
-          nativeSongs: storePassword,
-        })
+        const result = await omni.loginPassword(provider, body)
+        if (result.error) return err(res, 400, result.error, result.message)
+        await providerStore?.setLogin(provider, result.session)
+        return ok(res, 200, { ok: true, ...result.info })
       } catch (error) {
         return err(
           res,

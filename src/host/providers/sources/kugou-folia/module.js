@@ -1,4 +1,7 @@
 /** 沿用 kugouLite 的账号、队列和歌单 id；委派表与上游模组使用 kugou。 */
+import { manifest } from '../../../vendor/kugou-folia/source.bundle.mjs'
+import { protocol } from './dispatch.js'
+import { refreshKugouAccount } from './status.js'
 import { createOnlineAdapter } from '../adapter.js'
 import { configureKugouFolia, resetKugouFolia, SOURCE_ID } from './instance.js'
 
@@ -35,7 +38,9 @@ const KUGOU_CAPABILITIES = {
 
 export const spec = {
   id: SOURCE_ID,
-  providerKey: 'kugou',
+  providerKey: manifest.sources[0].id,
+  protocol: { ...protocol, createDevice: protocol.createKugouDevice },
+  refreshAccount: refreshKugouAccount,
   displayName: 'KuGou Music',
   capabilities: KUGOU_CAPABILITIES,
   qualityLevels: ['standard', 'high', 'lossless'],

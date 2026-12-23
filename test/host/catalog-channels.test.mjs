@@ -1,13 +1,14 @@
 /**
  * 歌手页 / 专辑页 / 搜索分页的契约，现在只剩移植源一条路：
- * 门面（providers/index.js）的酷狗委派 → sources/kugou-folia → 上游 catalog@1 / search@1。
+ * 酷狗模组的协议表 → sources/kugou-folia → 上游 catalog@1 / search@1。
  *
  * 网易云与 QQ 由各自的 Folia 源对象直连 bridge，分页与形状契约在
  * test/host/folia-bridge.test.mjs 里验证。
  */
 
 import assert from 'node:assert/strict'
-import { albumSongs, artistAlbums, artistSongs, searchPage } from '../../src/host/providers/index.js'
+import { protocol } from '../../src/host/providers/sources/kugou-folia/dispatch.js'
+const { albumSongs, artistAlbums, artistSongs, searchPage } = protocol
 import { installKugouFoliaStub, resetKugouFolia } from './helpers/kugou-folia-stub.mjs'
 
 // ── KuGou（Folia 移植源）：catalog@1 的歌手歌曲 / 专辑详情+曲目 / 歌手详情+专辑 ──

@@ -22,8 +22,9 @@ continue loading. The registry contains only available sources.
   The local module in `sources/local.js` receives the scanner and lyrics reader from DSH.
 
 `sources/modules.js` limits each module to its own ID and releases only the instance
-it registered. `sources/omni.js` routes calls to registered sources. The protocol
-facade in this directory serves KuGou and Navidrome.
+it registered. `sources/omni.js` routes calls to registered sources. KuGou and Navidrome each inject their own
+protocol into `sources/adapter.js`. The HTTP layer obtains account state, playback
+fallbacks, cover art and ReplayGain through the registry.
 
 These endpoints are unofficial and can change or rate-limit at any time.
 Failures must stay inside the online view and never affect the local library.

@@ -4,17 +4,13 @@
 import { createReadStream } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { fail, readJson, sendJson } from '../../http.js'
-import { isKugou } from '../../../providers/ids.js'
 import { isAllowedCoverUrl } from '../../url-safety.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
 import { createCacheWriter } from '../../../services/media/cache-writer.js'
 import { omni } from '../../../providers/sources/index.js'
-import { resolveLegacyStream } from '../../../providers/index.js'
-import * as ND from '../../../providers/navidrome.js'
 import { createFoliaLoginBridge } from '../../../providers/login/folia-session.js'
 import { createSourceAuthPort } from '../../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../../services/core/login-failure.js'
-import { kugouServiceStatus, refreshKugouAccount, restartKugouService } from '../../../providers/sources/kugou-folia/status.js'
 import { createAmllClient } from '../../../services/lyrics/amll.js'
 import { pickBestLyricCandidate } from '../../../services/lyrics/lyrics-match.js'
 import { classifyOnlineFailure } from '../../../services/playback/online-failure.js'
@@ -57,7 +53,8 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
       // matched by level. The cache lookup, the URL cache, the provider call and the quality
       // ladder below all speak that one level.
       const quality = omni.qualityFor(provider, preferred)
-      const legacyStreamRequest = params.get('legacy') === '1'
+      const supportsLegacyStream = omni.supportsLegacyStream(provider)
+      const legacyStreamRequest = supportsLegacyStream && params.get('legacy') === '1'
       try {
         // 1) A copy written after a full play (Folia's rule) plays before the platform is
         // asked, as long as it was fetched at the quality the option now asks for.
@@ -78,7 +75,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         if (!legacyStreamRequest) stream = streamCache.get(provider, id, quality)
         if (stream === null) {
           if (legacyStreamRequest) {
-            stream = await resolveLegacyStream(provider, id)
+            stream = await omni.legacyStream(provider, id)
           } else {
             for (let attempt = 0; attempt < 2; attempt += 1) {
               try {
@@ -155,10 +152,10 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // KuGou's current /song/url can hand back an old CDN object for a
           // still-existing hash. Folia resolves that case through its legacy
           // mobile play-info endpoint; do the same before degrading quality.
-          if ((isKugou(provider)) && upstream.status === 404 && !legacyStreamRequest) {
+          if (supportsLegacyStream && upstream.status === 404 && !legacyStreamRequest) {
             let legacy = null
             try {
-              legacy = await resolveLegacyStream(provider, id)
+              legacy = await omni.legacyStream(provider, id)
             } catch {
               // Fall through to the quality ladder.
             }
@@ -176,7 +173,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // Folia falls back down the quality ladder before giving up. A CDN
           // 404 for a resolved level means that level is unavailable to this
           // account, not that the song is unplayable: retry one level lower.
-          if ((isKugou(provider)) && upstream.status === 404) {
+          if (supportsLegacyStream && upstream.status === 404) {
             const lower = nextLowerOnlineQuality(quality)
             if (lower !== null) {
               if (upstream.body !== null) await upstream.body.cancel().catch(() => {})
@@ -194,7 +191,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // while the same file is served fine by another node). Asking the platform again
           // mints a fresh signature, so retry once at the same quality (a new node), then once
           // a level lower (Folia's ladder), and only then report.
-          const kugouAlreadyDegraded = (isKugou(provider)) && upstream.status === 404
+          const alreadyDegraded = supportsLegacyStream && upstream.status === 404
           const refreshed = Math.max(0, Number(params.get('refresh')) || 0)
           // A media element asks for a new byte range on every seek. Each answer must be
           // bytes of the SAME file; lowering the quality mid-resource would mix two
@@ -202,7 +199,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // the quality ladder, but a Range request may only re-sign the same quality.
           const directStream = params.get('direct') === '1'
           const nextQuality = refreshed === 0 || hasRange || directStream ? quality : nextLowerOnlineQuality(quality)
-          if (!kugouAlreadyDegraded && retriableCdnStatus(upstream.status) && refreshed < 2 && nextQuality !== null) {
+          if (!alreadyDegraded && retriableCdnStatus(upstream.status) && refreshed < 2 && nextQuality !== null) {
             if (upstream.body !== null) await upstream.body.cancel().catch(() => {})
             const retryUrl = new URL(req.url ?? '/', 'http://localhost')
             retryUrl.searchParams.set('refresh', String(refreshed + 1))

@@ -18,7 +18,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { MIN_CACHEABLE_AUDIO_BYTES } from '../../stores/media-cache.js'
 import { readTrackMeta } from './meta.js'
-import { isKugou } from '../../providers/ids.js'
 
 /** Below half the stated length a file is a preview clip, not the song. */
 const NOT_THE_SONG_SHARE = 0.5
@@ -91,12 +90,9 @@ export function createCacheWriter(deps) {
   }
 
   async function resolveStream(provider, id, quality) {
-    let cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
-    let session = providerStore === undefined ? {} : await providerStore.session(provider)
-    if ((isKugou(provider)) && (session.mid === undefined || session.mid === '')) {
-      session = omni.createDevice(provider)
-      if (providerStore !== undefined) await providerStore.setSession(provider, session)
-    }
+    // 设备标识和续期由各模组负责。缓存回填和正常播放使用同一份会话。
+    const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+    const session = providerStore === undefined ? {} : await providerStore.session(provider)
     let stream = null
     for (let attempt = 0; attempt < 2; attempt += 1) {
       try {

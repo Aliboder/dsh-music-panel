@@ -3,25 +3,22 @@
  *
  * bundle（src/host/vendor/kugou-folia/source.bundle.mjs）导出 createFoliaKugou：上游的 main 入口与 client
  * 入口原样跑一遍，交回音源定义与那条 rpc。这个文件只负责生命周期与错误翻译：
- *   - 插件启动时 酷狗模组调 configureKugouFolia({ dir })，dir 是插件数据目录；
- *   - 门面（providers/index.js）的酷狗分支经 kugouDefinition() 取能力，经 kugouCall() 走 rpc；
+ *   - 插件启动时酷狗模组调 configureKugouFolia({ dir })，dir 是插件数据目录；
+ *   - 本模组的协议表经 kugouDefinition() 取能力，经 kugouCall() 走 rpc；
  *   - 上游的 SourceError 带 code/httpStatus/retryAfterMs，这里翻成本插件的 MusicError，路由照旧读 code。
  *
  * @module dsh-music-panel/sources/kugou-folia/instance
  */
-import { createRequire } from 'node:module'
+import { createFoliaKugou } from '../../../vendor/kugou-folia/source.bundle.mjs'
 import { MusicError, toMusicError } from '../../../services/core/errors.js'
 
 /** 客户端与路由看到的源 id：沿用插件里的 kugouLite，存下来的歌、歌单、历史都认它。 */
 export const SOURCE_ID = 'kugouLite'
 
-const require = createRequire(import.meta.url)
 let current = null
 
 /** 插件启动时调一次；dir 是插件数据目录（会话、页面存储、密钥都落在这里）。 */
 export function configureKugouFolia(options = {}) {
-  // 门面也供其他平台使用。只在激活酷狗时加载它的 bundle，单个包损坏不影响宿主启动。
-  const { createFoliaKugou } = require('../../../vendor/kugou-folia/source.bundle.mjs')
   current = createFoliaKugou({ dir: options.dir, language: options.language || 'zh-CN' })
   return current
 }

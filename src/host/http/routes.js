@@ -49,7 +49,6 @@ import { takeControls } from '../services/playback/control.js'
 import { createTrash } from '../services/media/trash.js'
 import { clearData, clearDataCategory, inspectData, CLEARABLE_CATEGORIES } from '../services/media/plugin-data.js'
 import { eqPresetRow, loadEqPresets, searchEqPresets } from '../stores/eq-presets.js'
-import * as providers from '../providers/index.js'
 import { createOnlineRoutes, onlineSongId } from './routes/online.js'
 import { omni } from '../providers/sources/index.js'
 import { createLyricMatchService } from '../services/lyrics/lyrics-match-service.js'
@@ -349,28 +348,11 @@ export function createRoutes({
     profileCache.delete(provider)
     vipCache.delete(provider)
   }
-  /**
-   * The account ids the ported sources do not carry: KuGou still answers through its
-   * facade delegation (its session lives in the ported source's own store) and Navidrome
-   * is a credentials row rather than a Folia source.
-   *
-   * NetEase / QQ / Bodian / Qishui read their own account through the registry, which is
-   * the same path every other online call takes.
-   */
-  const FACADE_ACCOUNT_IDS = new Set(['kugou', 'kugouLite', 'navidrome'])
 
-  async function accountProfile(provider) {
-    if (!FACADE_ACCOUNT_IDS.has(provider)) return await omni.profile(provider)
-    const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
-    const session = providerStore === undefined ? {} : await providerStore.session(provider)
-    return await providers.providerProfile(provider, cookie, session)
-  }
-
-  async function accountVipInfo(provider) {
-    if (!FACADE_ACCOUNT_IDS.has(provider)) return await omni.vipInfo(provider)
-    const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
-    const session = providerStore === undefined ? {} : await providerStore.session(provider)
-    return await providers.providerVipInfo(provider, cookie, session)
+  // 仅由适配器管理的会话从 providerStore 读取，其他模组自行维护凭据。
+  async function accountContext(provider) {
+    if (!omni.usesStoredSession(provider) || !providerStore) return undefined
+    return { cookie: await providerStore.cookie(provider), session: await providerStore.session(provider) }
   }
 
   async function profileState(provider) {
@@ -378,7 +360,7 @@ export function createRoutes({
     if (cached && Date.now() - cached.at < 5 * 60 * 1000) return cached.profile
     let profile = null
     try {
-      profile = await accountProfile(provider)
+      profile = await omni.profile(provider, await accountContext(provider))
     } catch (error) {
       if (kugouSessions !== undefined) await kugouSessions.markExpiredFromError(provider, error)
       profile = null
@@ -391,7 +373,9 @@ export function createRoutes({
     if (cached && Date.now() - cached.at < 5 * 60 * 1000) return cached
     let info = { vip: null, expiresAt: '' }
     try {
-      info = await accountVipInfo(provider)
+      info = omni.capabilities(provider).vip === false
+        ? { vip: false, expiresAt: '' }
+        : await omni.vipInfo(provider, await accountContext(provider))
     } catch (error) {
       if (kugouSessions !== undefined) await kugouSessions.markExpiredFromError(provider, error)
       info = { vip: null, expiresAt: '' }

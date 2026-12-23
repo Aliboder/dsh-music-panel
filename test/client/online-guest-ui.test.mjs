@@ -47,7 +47,7 @@ assert.match(routes, /const checking = storedSignedIn && user === null/)
 assert.match(routes, /const status = storedSignedIn \? \(checking \? 'unknown' : 'authenticated'\) : 'anonymous'/)
 assert.match(routes, /status: status,/)
 assert.match(routes, /hydration: hydration/)
-assert.match(routes, /void refreshKugouAccount\(\)/, 'KuGou refresh must not block the status response')
+assert.match(routes, /void omni\.refreshAccounts\(\)/, 'KuGou refresh must not block the status response')
 
 // ── Client 侧：正在恢复账号不等于未登录 ─────────────────────────────────
 assert.match(core, /function p3SourceChecking\(source\)/)

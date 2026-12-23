@@ -8,12 +8,9 @@ import { isAllowedCoverUrl } from '../../url-safety.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
 import { createCacheWriter } from '../../../services/media/cache-writer.js'
 import { omni } from '../../../providers/sources/index.js'
-import { resolveLegacyStream } from '../../../providers/index.js'
-import * as ND from '../../../providers/navidrome.js'
 import { createFoliaLoginBridge } from '../../../providers/login/folia-session.js'
 import { createSourceAuthPort } from '../../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../../services/core/login-failure.js'
-import { kugouServiceStatus, refreshKugouAccount, restartKugouService } from '../../../providers/sources/kugou-folia/status.js'
 import { createAmllClient } from '../../../services/lyrics/amll.js'
 import { pickBestLyricCandidate } from '../../../services/lyrics/lyrics-match.js'
 import { classifyOnlineFailure } from '../../../services/playback/online-failure.js'
@@ -38,21 +35,13 @@ export async function handleCoversRoutes(ctx, req, res, route) {
     if (pathname === '/online/subsonic-cover' && method === 'GET') {
       const provider = (params.get('provider') || 'navidrome').trim()
       const id = (params.get('id') || '').trim()
-      if (provider !== 'navidrome' || id === '') {
+      if (!omni.supportsCoverArt(provider) || id === '') {
         return err(res, 400, 'BAD_REQUEST', '缺少封面 id')
       }
-      const session = providerStore === undefined ? {} : await providerStore.session('navidrome')
+      const session = providerStore === undefined ? {} : await providerStore.session(provider)
       let target = ''
       try {
-        target = ND.coverArtUrl(
-          {
-            server: String(session.server || ''),
-            username: String(session.username || ''),
-            salt: String(session.salt || ''),
-            token: String(session.token || ''),
-          },
-          id,
-        )
+        target = await omni.coverArtUrl(provider, session, id)
       } catch {
         return err(res, 400, 'BAD_SERVER', '服务器地址无效')
       }
