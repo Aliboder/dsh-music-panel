@@ -150,6 +150,11 @@ var MP_THEME_CSS_RESPONSIVE = [
 
   '@media (max-width:900px){.mp-sheet{width:calc(100vw - 24px);height:min(560px,calc(100dvh - 24px));grid-template-columns:152px minmax(0,1fr)}.mp-sheet-nav{padding:12px 8px}.mp-sheet-body{padding:14px 44px 20px 16px}}',
   '@media (max-width:720px){.mp-sheet-nav{padding-right:48px}.mp-sheet-close{top:8px;right:8px}.mp-sheet{width:calc(100vw - 16px);height:calc(100dvh - 16px);grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.mp-sheet-nav{flex-direction:row;align-items:center;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.07));padding:8px}.mp-sheet-title{display:none}.mp-sheet-tab{flex:none;white-space:nowrap;height:30px}.mp-sheet-nav>div:last-child{margin-top:0!important;margin-left:auto}.mp-sheet-body{padding:12px 14px 18px}}',
+  // 设定弹窗在窄屏仍要容纳在宿主 Modal 的可用区域内，避免右侧的开关被裁切。
+  '.mp-kit-sheet .mp-sheet{max-width:100%;max-height:100%;color:var(--dsw-alias-label-primary)}',
+  '@media (max-width:720px){.mp-sheet-nav-group{display:none}}',
+  '.mp-lx-card{margin-bottom:16px;overflow-wrap:anywhere}.mp-lx-card .mp-set-card-body{padding-bottom:10px}',
+  '.mp-lx-card .mp-set-control,.mp-lx-card .mp-select{max-width:100%;min-width:0;box-sizing:border-box}',
   '@media (max-width:620px){.mp-online-grid{grid-template-columns:1fr}.mp-online-name{font-size:13px}}',
   '@media (max-width:620px){.mp-set-row{flex-direction:column;align-items:stretch;gap:6px}.mp-set-text{flex:0 0 auto}.mp-set-control{justify-content:flex-start;margin-left:0}.mp-set-control select,.mp-range{max-width:100%}}',
   '@media (max-width:900px){.mp-meta-modal{width:calc(100vw - 24px)}}',

@@ -42,7 +42,7 @@
 - bundle 生成脚本：
 
   ```bash
-  node scripts/build-folia-source.mjs <bodian|qishui|qq|netease|lyrics>
+  node scripts/build-folia-source.mjs <bodian|qishui|qq|netease|lxmusic|lyrics>
   node scripts/build-folia-source.mjs --check      # 已并入 npm run check
   node scripts/build-kugou-folia.mjs [--check]      # 酷狗走的旧入口，行为一致
   ```

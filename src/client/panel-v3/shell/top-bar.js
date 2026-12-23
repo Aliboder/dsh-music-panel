@@ -71,6 +71,12 @@ function P3TopBar(props) {
           { key: 'login', label: t('p3.login'), icon: 'user' },
           { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
         ]
+  // 洛雪无需账号，菜单里直接切换当前脚本支持的搜索平台。
+  if (source === 'lxmusic') {
+    accountItems = (info.platforms || []).map(function (id) {
+      return { key: 'lx-' + id, label: lxPlatformName(id), status: t('lx.platform'), active: id === info.platform }
+    })
+  }
   var menuItems = source !== 'local'
     ? accountItems.concat([{ separator: true, key: 'account-sep' }], sourceItems)
     : sourceItems
@@ -176,6 +182,15 @@ function P3TopBar(props) {
   function pickMenuItem(item) {
     setSourceOpen(false)
     if (!item) return
+    if (source === 'lxmusic' && item.key.indexOf('lx-') === 0) {
+      var platform = item.key.slice(3)
+      if (platform !== info.platform) {
+        void lxMusicChange({ action: 'setPlatform', value: platform }).catch(function (error) {
+          showToast(lxMusicError(error))
+        })
+      }
+      return
+    }
     if (item.key === 'manage') {
       pushLayer('settings', { tab: 'online' })
       return
@@ -205,7 +220,7 @@ function P3TopBar(props) {
       showToast(t('p3.refreshLocal'))
     } else {
       void loadProviders()
-      void loadMyPlaylists(source)
+      if (p3SourceCaps(source).userPlaylists) void loadMyPlaylists(source)
       // 手动刷新才清缓存并让推荐/探索/收藏专辑重读；页签切换与窗口切换都不再自动刷新。
       p3PageRefreshAll(source)
       showToast(t('p3.refreshOnline'))
@@ -258,7 +273,7 @@ function P3TopBar(props) {
         ),
         h('span', { className: 'mpv3-source-name' }, p3SourceLabel(source)),
         loggedIn && info.vip === true ? h('span', { className: 'mpv3-source-vip', title: info.vipExpiresAt ? t('p3.vipUntil', { date: info.vipExpiresAt }) : t('p3.vip') }, 'VIP') : null,
-        !loggedIn ? h('i', { className: 'mpv3-source-dot' }) : null,
+        !loggedIn && source !== 'lxmusic' ? h('i', { className: 'mpv3-source-dot' }) : null,
         icon('chevronDown', 12),
       ),
       h(P3Menu, { open: sourceOpen, anchor: sourceRef.current, items: menuItems, align: 'left', onSelect: pickMenuItem, onClose: function () { setSourceOpen(false) } }),

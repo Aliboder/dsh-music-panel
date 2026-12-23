@@ -71,11 +71,28 @@ function p3BestSearchArtist(artists, query) {
   return bestScore > 0 ? best : null
 }
 
+function P3LxSearchPage(props) {
+  var kind = useStore(p3SearchKindStore)
+  var platform = p3SourceInfo('lxmusic').platform
+  if (!props.route.query || p3SearchKinds('lxmusic').indexOf('playlist') < 0) return h(P3SearchPage, props)
+  var playlists = kind === 'playlist'
+  return h(React.Fragment, null,
+    h('div', { className: 'mpv3-viewbar' }, h(KitSegmentedTabs, {
+      items: [{ value: 'song', label: t('v2.songs') }, { value: 'playlist', label: t('v2.playlists') }],
+      label: t('p3.searchKinds'), size: 'sm', value: playlists ? 'playlist' : 'song', onChange: p3SetSearchKind,
+    })),
+    playlists ? h(P3SearchAlbumsPage, Object.assign({}, props, {
+      playlists: true, key: platform + '|' + props.route.query,
+    })) : h(P3SearchPage, props),
+  )
+}
+
 function P3SearchPage(props) {
   var route = props.route
   var query = String(route.query || '').trim()
   var source = route.source
   var local = source === 'local'
+  var lxPlatform = source === 'lxmusic' ? p3SourceInfo(source).platform : ''
   var canAlbums = local || p3SearchKinds(source).indexOf('album') >= 0
   var [albumState, setAlbumState] = useState({ phase: canAlbums ? 'idle' : 'disabled', items: [], total: 0, page: 1 })
 
@@ -87,7 +104,7 @@ function P3SearchPage(props) {
     }
     var timer = setTimeout(function () { void searchOnline(query) }, 250)
     return function () { clearTimeout(timer) }
-  }, [query, source, local])
+  }, [query, source, local, lxPlatform])
 
   useEffect(function () {
     if (!canAlbums) {
@@ -121,14 +138,14 @@ function P3SearchPage(props) {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [canAlbums, local, query, source])
+  }, [canAlbums, local, query, source, lxPlatform])
 
   var tracks = local
     ? p3SortLocal(filterTracks(p3LocalTracks(props.library), query), props.prefs)
     : p3OnlineSearchResults()
   var onlineGroups = local ? null : p3OnlineSearchGroups(tracks, source)
   var artistList = local ? p3LocalArtists(props.library, props.prefs, query) : (onlineGroups ? onlineGroups.artists : [])
-  var bestArtist = p3BestSearchArtist(artistList, query)
+  var bestArtist = source === 'lxmusic' ? null : p3BestSearchArtist(artistList, query)
   var albums = local ? p3LocalAlbums(props.library, props.prefs, query) : albumState.items
   var songTotal = local ? tracks.length : (props.online.searchTotal || tracks.length)
   var resultCount = songTotal + albums.length + (bestArtist ? 1 : 0)
@@ -290,11 +307,13 @@ function P3SearchPage(props) {
 }
 
 /**
- * 搜索专辑网格：导航栈里的一层（从搜索结果「查看全部」推进来）。
+ * 专辑搜索的「查看全部」和洛雪歌单搜索共用分页网格。
  * 返回只走统一的一套（外壳左上角 → p3GoBack），不再有页内第二套返回按钮。
  */
 function P3SearchAlbumsPage(props) {
   var provider = props.route.source
+  var playlists = props.playlists === true
+  var kind = playlists ? 'playlist' : 'album'
   var query = String(props.route.query || '').trim()
   var statePair = useState({ phase: 'loading', items: [], total: 0, page: 1, error: '', loadingMore: false })
   var state = statePair[0]
@@ -310,25 +329,26 @@ function P3SearchAlbumsPage(props) {
     }
     var cancelled = false
     setState({ phase: 'loading', items: [], total: 0, page: 1, error: '', loadingMore: false })
-    getJson(API + 'online/search?provider=' + encodeURIComponent(provider) + '&kind=album&q=' + encodeURIComponent(query) + '&page=1')
+    getJson(API + 'online/search?provider=' + encodeURIComponent(provider) + '&kind=' + kind + '&q=' + encodeURIComponent(query) + '&page=1')
       .then(function (body) {
         if (cancelled) return
         var items = Array.isArray(body.collections) ? body.collections : []
-        setState({ phase: 'ready', items: items, total: Number(body.total) || items.length, page: 1, error: '', loadingMore: false })
+        setState({ phase: 'ready', items: items, total: Number(body.total) || items.length, hasMore: body.hasMore, page: 1, error: '', loadingMore: false })
       })
       .catch(function (error) {
         if (cancelled) return
         setState({ phase: 'error', items: [], total: 0, page: 1, error: errorText(error), loadingMore: false })
       })
     return function () { cancelled = true }
-  }, [provider, query, reload])
+  }, [provider, query, kind, reload])
 
+  // 洛雪只有 hasMore，没有全量条数。不能用当前页的条数判断是否还可翻页。
+  var hasMore = provider === 'lxmusic' ? state.hasMore === true : state.items.length < state.total
   function loadMore() {
-    if (state.loadingMore || state.phase !== 'ready') return
-    if (state.items.length >= state.total) return
+    if (state.loadingMore || state.phase !== 'ready' || !hasMore) return
     var nextPage = (Number(state.page) || 1) + 1
     setState(function (current) { return Object.assign({}, current, { loadingMore: true }) })
-    getJson(API + 'online/search?provider=' + encodeURIComponent(provider) + '&kind=album&q=' + encodeURIComponent(query) + '&page=' + nextPage)
+    getJson(API + 'online/search?provider=' + encodeURIComponent(provider) + '&kind=' + kind + '&q=' + encodeURIComponent(query) + '&page=' + nextPage)
       .then(function (body) {
         var incoming = Array.isArray(body.collections) ? body.collections : []
         setState(function (current) {
@@ -344,6 +364,7 @@ function P3SearchAlbumsPage(props) {
           return {
             phase: 'ready',
             items: merged,
+            hasMore: body.hasMore === true && merged.length > current.items.length,
             total: Math.max(Number(body.total) || current.total, merged.length),
             page: nextPage,
             error: '',
@@ -358,8 +379,8 @@ function P3SearchAlbumsPage(props) {
   }
 
   var head = h(P3PageHead, {
-    title: t('p3.searchAlbumsTitle', { q: query }),
-    count: (Number(state.total) || state.items.length) + ' ' + t('p3.unitAlbum'),
+    title: playlists ? t('p3.searchTitle', { q: query }) : t('p3.searchAlbumsTitle', { q: query }),
+    count: (Number(state.total) || state.items.length) + ' ' + (playlists ? t('p3.unitPlaylist') : t('p3.unitAlbum')),
   })
 
   if (state.phase === 'loading') {
@@ -388,13 +409,16 @@ function P3SearchAlbumsPage(props) {
           key: String(album.id || album.name || ''),
           name: String(album.name || ''),
           subtitle: String(album.artist || album.creator || ''),
-          coverSrc: p3OnlineCover(album, provider, 'album'),
+          coverSrc: p3OnlineCover(album, provider, kind),
           album: album,
         }
       }),
-      onOpen: function (item) { p3PushCollection(p3OnlineAlbumDescriptor(provider, item.album)) },
+      onOpen: function (item) {
+        if (playlists) p3OpenPlaylist(item.album, provider)
+        else p3PushCollection(p3OnlineAlbumDescriptor(provider, item.album))
+      },
     }),
-    state.items.length < state.total ? h('div', { className: 'mpv3-more' },
+    hasMore ? h('div', { className: 'mpv3-more' },
       h(Button, { variant: 'ghost', disabled: state.loadingMore === true, onClick: loadMore },
         state.loadingMore === true ? t('p3.loadingMore') : t('p3.loadMore')),
     ) : null,

@@ -402,6 +402,18 @@ function ComponentGallery(props) {
             code: "h(Spinner)",
         }, h(Spinner), h('span', { className: 'mp-gallery-note' }, t('gallery.loading'))),
         h(GalleryCase, {
+            title: t('lx.name'),
+            adapter: 'LxMusicCard',
+            code: "h(LxMusicCard, { state, busy, onChange, onPending, choose, confirm, retry })",
+            wide: true,
+          },
+          h(LxMusicCard, { state: { enabled: false, scripts: [], platforms: [] }, onChange: function () {} }),
+          h(LxMusicCard, { busy: true, state: {
+            enabled: true, scripts: [{ id: 'demo', name: 'Demo', fileName: 'demo.js', version: '1.0' }],
+            activeId: 'demo', platform: 'kw', platforms: ['kw', 'kg', 'tx', 'wy'],
+          } }),
+        ),
+        h(GalleryCase, {
             title: t('gallery.caseSetRow'),
             adapter: 'SetRow',
             code: "h(SetRow, { label, desc }, control)",

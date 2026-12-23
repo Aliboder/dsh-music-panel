@@ -7,7 +7,7 @@ function p3InitNav() {
   if (nav.search.open && String(nav.search.query || '').trim() === '') nav.search.open = false
   p3BrowseStore.set(nav.browse)
   p3SearchStore.set(nav.search)
-  p3SearchKindStore.set(nav.kind)
+  p3SearchKindStore.set(function () { return nav.kind })
   p3CollectionNavStore.set({ snapshot: nav.collection, scroll: {} })
   p3SyncRoute()
 }
@@ -63,7 +63,7 @@ function p3SetSearchQuery(value) {
 }
 
 function p3SetSearchKind(kind) {
-  p3SearchKindStore.set(kind)
+  p3SearchKindStore.set(function () { return kind })
   p3SaveNav()
 }
 

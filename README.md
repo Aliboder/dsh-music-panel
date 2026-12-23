@@ -6,7 +6,7 @@
 
 **在 DeepSeek Harness 里，把本地曲库、在线音乐和自建服务器装进一台播放器。**
 
-本地音乐 · 网易云 · QQ 音乐 · 酷狗 · 波点 · 汽水 · Navidrome / Subsonic · 网易云播客  
+本地音乐 · 网易云 · QQ 音乐 · 酷狗 · 波点 · 汽水 · 洛雪音源 · Navidrome / Subsonic · 网易云播客<br>
 歌词 · Folia 歌词舞台 · 在线歌单 · 播放统计 · 音量均衡 · 均衡器
 
 [![npm](https://img.shields.io/npm/v/dsh-music-panel.svg?color=%235686fe)](https://www.npmjs.com/package/dsh-music-panel)
@@ -45,6 +45,7 @@
 | :--- | :--- |
 | **本地音乐** | 多目录扫描、歌曲 / 专辑 / 歌手 / 文件夹 / 喜欢 / 统计、续播、回收站、右键查看详细信息。 |
 | **在线音乐** | 网易云、QQ、酷狗、波点、汽水；扫码登录、云端歌单、推荐页（电台卡片）与探索页（平台推荐流）、云盘、VIP 识别。 |
+| **洛雪音源** | 按 Folia 的方式导入自备的洛雪自定义源脚本。可在脚本支持的酷我、酷狗、QQ 音乐、网易云之间切换，搜歌、看榜单和播放。 |
 | **Navidrome** | 连接自建 Navidrome / Subsonic，搜索、播放、歌词、封面、收藏与歌单。 |
 | **原生 HiFi** | Windows / macOS 可选 mpv 输出：本地曲库与 Navidrome 支持 WASAPI / Core Audio 独占、设备选择、DSD 转 PCM / DoP 与软件音量；在线仍走 Web Audio。 |
 | **歌词** | LRC / KRC / QRC / YRC / TTML / VTT、逐字高亮、翻译、罗马音、偏移与字号。 |
@@ -83,6 +84,8 @@ pnpm add dsh-music-panel
 
 **在线音乐**：顶栏切到网易云 / QQ / 酷狗 / 波点 / 汽水 → 设置 → 在线 → 扫码登录。未登录也可以播放平台免费曲目。
 
+**洛雪音源** 默认关闭。在「设置 → 在线与账号 → 洛雪音源」中启用，选择可信的本地脚本，确认「导入并运行」。在顶部音源菜单选择「洛雪音源」即可使用。需要本机有 Edge、Chrome 或 Chromium。详见[使用详情](./docs/使用详情.md)。
+
 **Navidrome**：设置 → 在线 → Navidrome → 填写服务器地址与账号 → 连接。
 
 **原生 HiFi（可选）**：设置 → 播放控制 → 原生 HiFi（mpv）→ 启用并确认 mpv 运行时可用；选择真实声卡 / USB DAC 后播放本地或 Navidrome 歌曲。独占模式会绕过系统混音器，期间其他程序可能没有声音；DSD 保持「DSD 转 PCM」最稳，DAC 支持时再试 DoP。  
@@ -103,6 +106,7 @@ pnpm add dsh-music-panel
 - Cookie、token、缓存和播放记录保存在 ~/.dsh/music/；在线请求由 Host 代理。
 - 原生 HiFi 的 mpv 运行时下载到 ~/.dsh/music/hifi-runtime/，播放时由 Host 启动独立的 mpv 进程；在线音频仍由 Host / Web Audio 处理。
 - Navidrome 默认只保存盐化 token；勾选「保存密码，启用完整曲库」会把密码额外写入本机，请只在可信设备上使用。
+- 洛雪脚本可通过受控接口访问公网。只导入你信任的文件。脚本原文保存在本机音乐数据目录的 `lxmusic/` 下，停用会保留脚本，移除脚本或清空插件所有数据会删除对应副本。
 - 在线平台使用非官方接口，可能失效、限流或改版；失败会在界面提示，不影响本地播放。
 - Folia 的 Automix（节拍 / 分轨）引擎尚未移植，目前只有 crossfade 模式。
 - 平台图标仅用于平台识别，商标归各平台所有。
@@ -143,6 +147,7 @@ Host 在 index.js + src/host/**；客户端由 src/client/** 分片构建成入�
 **A real music player for DeepSeek Harness — local files, online providers, and your own Navidrome / Subsonic server in one queue.**
 
 - Local library, NetEase, NetEase podcasts, QQ Music, KuGou, Bodian, Qishui, Navidrome / Subsonic.
+- [LX Music](./docs/使用详情-英文.md) is opt-in. Import a trusted custom source script in Settings → Online & accounts. Requires a local installation of Edge, Chrome or Chromium.
 - 14 Folia lyric stages, word-level timing, translations, cover-derived themes, and dynamic backgrounds.
 - Cloud playlists, recommendations, cloud drive, cache, EQ, ReplayGain-style leveling, and smart transitions.
 - Private by design: cookies, cache, and history stay on your machine.

@@ -109,6 +109,7 @@ function p3SourceStatus(source) {
   if (source === 'local') return t('p3.statusLocal')
   var info = p3SourceInfo(source)
   if (info.configured === false) return t('p3.statusUnconfigured')
+  if (source === 'lxmusic') return lxPlatformName(info.platform)
   if (p3SourceChecking(source)) return t('p3.statusChecking')
   if (info.loggedIn === true) return t('p3.statusOnline')
   return t('p3.statusOffline')
@@ -150,6 +151,7 @@ function p3SearchKinds(source) {
 
 function p3DefaultPage(source) {
   if (source === 'local') return 'songs'
+  if (source === 'lxmusic') return 'explore'
   if (p3SourceCaps(source).userPlaylists === true) return 'playlists'
   return 'recent'
 }

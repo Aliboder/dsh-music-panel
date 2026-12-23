@@ -167,7 +167,7 @@ function p3FailureEmpty(options) {
       hint: t('p3.accountRestoringHint'),
     })
   }
-  if (source !== 'local' && !p3SourceLoggedIn(source)) {
+  if (source !== 'local' && source !== 'lxmusic' && !p3SourceLoggedIn(source)) {
     return h(P3Empty, {
       icon: 'user',
       title: t('p3.loginRequired'),

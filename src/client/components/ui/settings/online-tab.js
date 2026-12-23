@@ -262,6 +262,7 @@ function createOnlineTab(deps) {
     return [
       settingsPageHead('v2.online', t('online.loggedCount', { n: logged, total: ids.length })),
       h(SettingsNowPlayingCard, { key: 'now-playing' }),
+      h(LxMusicSettings, { key: 'lxmusic' }),
       h('div', { key: 'accounts-head', className: 'mp-set-label' }, t('online.groupAccounts')),
       h('div', { key: 'grid', className: 'mp-online-grid' }, ids.map(card)),
       h(
