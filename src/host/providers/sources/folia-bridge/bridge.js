@@ -123,7 +123,7 @@ export function createFoliaSource(options) {
   }
 
   // ── 搜索与目录 ─────────────────────────────────────────────────────────
-  applySearchFamily(source, { declared, search, catalog, sourceId, texts, PAGE_SIZE, allPages, rememberCollection })
+  applySearchFamily(source, { declared, search, catalog, sourceId, texts, PAGE_SIZE: options.searchPageSize ?? PAGE_SIZE, allPages, rememberCollection })
   // 各能力族共用的一包东西：能力对象、桥状态、共用件。族文件按需解构，不传整个闭包。
   const familyCtx = {
     declared,

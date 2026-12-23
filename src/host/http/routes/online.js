@@ -40,6 +40,7 @@ import {
 } from '../../services/lyrics/lyrics-match-runner.js'
 import { handleSearchRoutes } from './online/search.js'
 import { handleStreamingRoutes } from './online/streaming.js'
+import { handleLxMusic } from './online/lxmusic.js'
 import { handleLyricsRoutes } from './online/lyrics.js'
 import { handleMediaRoutes } from './online/media.js'
 import { handleDiscoverRoutes } from './online/discover.js'
@@ -99,6 +100,7 @@ export function createOnlineRoutes(deps) {
 
   // CDN 地址缓存（几分钟、按歌按音质）：读写与过期判断都在 online/stream-cache.js。
   const streamCache = createStreamUrlCache()
+  deps.lxmusic?.onChange(() => streamCache.dropProvider('lxmusic'))
 
   /**
    * 一次取流失败按 Folia 的 failure case 分类：先问音源自己的 describeFailure（平台状态码的意思只有它知道），
@@ -376,10 +378,12 @@ export function createOnlineRoutes(deps) {
     }
   }
 
-  const onlineCtx = { getHandle: function () { return handle }, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamCache, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches }
+  const onlineCtx = { lxmusic: deps.lxmusic, getHandle: function () { return handle }, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamCache, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches }
 
   const handle = async function handle(req, res, ctx) {
     const { url, pathname, method, params } = ctx
+    if (deps.lxmusic) await deps.lxmusic.ready
+    if (pathname === '/online/lxmusic') return handleLxMusic(deps.lxmusic, req, res, method)
 
       if (await handleSearchRoutes(onlineCtx, req, res, { url, pathname, method, params })) return
       if (await handleStreamingRoutes(onlineCtx, req, res, { url, pathname, method, params })) return

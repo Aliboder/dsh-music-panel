@@ -25,7 +25,10 @@ const PLATFORMS = {
     entry: 'src/folia-build/lxmusic-host-entry.ts',
     out: 'src/host/vendor/lxmusic-folia/source.bundle.mjs',
     external: ['playwright-core'],
-    alias: { 'node:fs': 'src/folia-adapters/source-host/lx-upload.ts' },
+    alias: {
+      'node:fs': 'src/folia-adapters/source-host/lx-upload.ts',
+      './qqTransport': 'src/folia-adapters/sources/qq/core/qqTransport.ts',
+    },
     sandbox: 'folia/sources/lxmusic/main/sandbox/entry.ts',
   },
   bodian: {

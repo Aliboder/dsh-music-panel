@@ -20,9 +20,9 @@ async function withUpload(name, content, run) {
   }
 }
 function read(file) {
-  const text = uploads.get(file);
-  if (text === void 0) throw new Error("No selected file");
-  return text;
+  const text2 = uploads.get(file);
+  if (text2 === void 0) throw new Error("No selected file");
+  return text2;
 }
 var promises = {
   async stat(file) {
@@ -68,10 +68,10 @@ var parseLxHeader = (code, fallbackName) => {
   return info;
 };
 var normalizeLxScript = (raw) => {
-  const text = raw.replace(/^\uFEFF/, "").trim();
-  if (text.startsWith("{") && text.endsWith("}")) {
+  const text2 = raw.replace(/^\uFEFF/, "").trim();
+  if (text2.startsWith("{") && text2.endsWith("}")) {
     try {
-      const wrapped = JSON.parse(text);
+      const wrapped = JSON.parse(text2);
       for (const key of ["script", "source", "code", "js", "rawScript"]) {
         const value = wrapped[key];
         if (typeof value === "string" && value.length > 0) return value.trim();
@@ -79,7 +79,7 @@ var normalizeLxScript = (raw) => {
     } catch {
     }
   }
-  return text;
+  return text2;
 };
 var validateLxScript = (code) => {
   if (Buffer.byteLength(code, "utf8") > MAX_SCRIPT_BYTES) throw new LxImportError("too-large");
@@ -116,10 +116,10 @@ var createScriptLibrary = (storage) => {
   const read2 = async () => {
     if (cache) return cache;
     const [index, activeId, platform] = await Promise.all([storage.get(INDEX_KEY), storage.get(ACTIVE_KEY), storage.get(PLATFORM_KEY)]);
-    const records = (Array.isArray(index) ? index.filter(isRecord) : []).map((record) => ({ ...record, sources: sanitizeStoredSources(record.sources) }));
+    const records = (Array.isArray(index) ? index.filter(isRecord) : []).map((record2) => ({ ...record2, sources: sanitizeStoredSources(record2.sources) }));
     cache = {
       records,
-      activeId: records.some((record) => record.id === activeId) ? activeId : records[0]?.id ?? null,
+      activeId: records.some((record2) => record2.id === activeId) ? activeId : records[0]?.id ?? null,
       platform: isLxPlatform(platform) ? platform : null
     };
     return cache;
@@ -128,7 +128,7 @@ var createScriptLibrary = (storage) => {
     /** 清单、当前的脚本和当前的搜索平台（脚本不支持存着的那家时落到它支持的第一家）。 */
     async state() {
       const { records, activeId, platform } = await read2();
-      const active = records.find((record) => record.id === activeId) ?? null;
+      const active = records.find((record2) => record2.id === activeId) ?? null;
       const supported = active ? LX_PLATFORMS.filter((key) => active.sources[key]) : [];
       return {
         scripts: records,
@@ -142,26 +142,26 @@ var createScriptLibrary = (storage) => {
       return typeof code === "string" ? code : null;
     },
     /** 存一个脚本并设为当前的。 */
-    async add(record, code) {
+    async add(record2, code) {
       const state = await read2();
       if (state.records.length >= MAX_SCRIPTS) throw new LxImportError("too-many");
-      await storage.set(codeKey(record.id), code);
-      state.records = [...state.records, record];
-      state.activeId = record.id;
+      await storage.set(codeKey(record2.id), code);
+      state.records = [...state.records, record2];
+      state.activeId = record2.id;
       await storage.set(INDEX_KEY, state.records);
-      await storage.set(ACTIVE_KEY, record.id);
+      await storage.set(ACTIVE_KEY, record2.id);
     },
     async select(id) {
       const state = await read2();
-      if (!state.records.some((record) => record.id === id)) return false;
+      if (!state.records.some((record2) => record2.id === id)) return false;
       state.activeId = id;
       await storage.set(ACTIVE_KEY, id);
       return true;
     },
     async remove(id) {
       const state = await read2();
-      if (!state.records.some((record) => record.id === id)) return false;
-      state.records = state.records.filter((record) => record.id !== id);
+      if (!state.records.some((record2) => record2.id === id)) return false;
+      state.records = state.records.filter((record2) => record2.id !== id);
       if (state.activeId === id) state.activeId = state.records[0]?.id ?? null;
       await storage.set(INDEX_KEY, state.records);
       if (state.activeId) await storage.set(ACTIVE_KEY, state.activeId);
@@ -188,9 +188,9 @@ var CatalogError = class extends Error {
 };
 var asRecord = (value) => value && typeof value === "object" ? value : null;
 var asArray = (value) => Array.isArray(value) ? value.filter((item) => Boolean(asRecord(item))) : [];
-var pick = (record, ...keys) => {
+var pick = (record2, ...keys) => {
   for (const key of keys) {
-    const value = record?.[key];
+    const value = record2?.[key];
     if (value !== void 0 && value !== null && value !== "") return value;
   }
   return void 0;
@@ -219,8 +219,8 @@ var normalizeKuwoCover = (value) => {
   if (KUWO_COVER_SHORT_PATH.test(path2)) return `https://img1.kuwo.cn/star/albumcover/${path2}`;
   return normalizeCover(raw);
 };
-var parseLooseJson = (text) => {
-  const trimmed = text.trim().replace(/^\uFEFF/, "");
+var parseLooseJson = (text2) => {
+  const trimmed = text2.trim().replace(/^\uFEFF/, "");
   if (!trimmed) return null;
   try {
     return JSON.parse(trimmed);
@@ -410,8 +410,8 @@ var lrcTime = (seconds) => {
 };
 var createCatalog = (fetchText) => {
   const fetchJson = async (url, options) => {
-    const text = await fetchText(url, options);
-    const parsed = asRecord(parseLooseJson(text));
+    const text2 = await fetchText(url, options);
+    const parsed = asRecord(parseLooseJson(text2));
     if (!parsed) throw new CatalogError("invalid-response", "the platform answered something that is not JSON");
     return parsed;
   };
@@ -708,22 +708,22 @@ import * as zlib from "node:zlib";
 
 // folia/sources/lxmusic/main/egressGuard.ts
 var IPV4_PART = /^(?:0|[1-9]\d{0,2})$/;
-var parseIpv4 = (text) => {
-  const parts = text.split(".");
+var parseIpv4 = (text2) => {
+  const parts = text2.split(".");
   if (parts.length !== 4) return null;
   const bytes = parts.map((part) => IPV4_PART.test(part) ? Number(part) : NaN);
   return bytes.every((byte) => byte >= 0 && byte <= 255) ? bytes : null;
 };
-var parseIpv6 = (text) => {
-  if (!/^[0-9a-fA-F:.]+$/.test(text) || !text.includes(":")) return null;
-  let groups = text;
+var parseIpv6 = (text2) => {
+  if (!/^[0-9a-fA-F:.]+$/.test(text2) || !text2.includes(":")) return null;
+  let groups = text2;
   let tail = [];
-  const lastColon = text.lastIndexOf(":");
-  if (text.includes(".")) {
-    const v4 = parseIpv4(text.slice(lastColon + 1));
+  const lastColon = text2.lastIndexOf(":");
+  if (text2.includes(".")) {
+    const v4 = parseIpv4(text2.slice(lastColon + 1));
     if (!v4) return null;
     tail = v4;
-    groups = text.slice(0, lastColon + 1);
+    groups = text2.slice(0, lastColon + 1);
     if (!groups.endsWith("::")) groups = groups.slice(0, -1);
   }
   const halves = groups.split("::");
@@ -787,16 +787,16 @@ var ipv6Reason = (bytes) => {
   return null;
 };
 var addressBlockReason = (address) => {
-  const text = address.trim().replace(/^\[|\]$/g, "");
-  const v4 = parseIpv4(text);
+  const text2 = address.trim().replace(/^\[|\]$/g, "");
+  const v4 = parseIpv4(text2);
   if (v4) return ipv4Reason(v4);
-  const v6 = parseIpv6(text);
+  const v6 = parseIpv6(text2);
   if (v6) return ipv6Reason(v6);
   return "invalid-address";
 };
 var isIpLiteral = (hostname) => {
-  const text = hostname.replace(/^\[|\]$/g, "");
-  return parseIpv4(text) !== null || parseIpv6(text) !== null || text.includes("%");
+  const text2 = hostname.replace(/^\[|\]$/g, "");
+  return parseIpv4(text2) !== null || parseIpv6(text2) !== null || text2.includes("%");
 };
 var LOCAL_SUFFIXES = [".localhost", ".local", ".localdomain", ".internal", ".intranet", ".lan", ".home", ".corp", ".home.arpa"];
 var hostnameBlockReason = (hostname) => {
@@ -1350,20 +1350,20 @@ var interval = (durationMs) => {
   return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 };
 var buildMusicInfo = (platform, nativeId, song) => {
-  const text = (value) => typeof value === "string" ? value.slice(0, 512) : "";
-  const singer = (Array.isArray(song.artists) ? song.artists : []).map((artist) => text(artist?.name)).filter(Boolean).join("\u3001");
+  const text2 = (value) => typeof value === "string" ? value.slice(0, 512) : "";
+  const singer = (Array.isArray(song.artists) ? song.artists : []).map((artist) => text2(artist?.name)).filter(Boolean).join("\u3001");
   const durationMs = Number.isFinite(song.durationMs) ? Number(song.durationMs) : 0;
   const data = song.data && typeof song.data === "object" ? song.data : {};
-  const albumName = text(song.album?.name);
+  const albumName = text2(song.album?.name);
   return {
-    name: text(song.title),
-    title: text(song.title),
+    name: text2(song.title),
+    title: text2(song.title),
     singer,
     artist: singer,
     source: platform,
     platform,
     songmid: nativeId,
-    songId: platform === "tx" && text(data.songId) ? text(data.songId) : nativeId,
+    songId: platform === "tx" && text2(data.songId) ? text2(data.songId) : nativeId,
     songid: nativeId,
     musicId: nativeId,
     musicid: nativeId,
@@ -1375,10 +1375,10 @@ var buildMusicInfo = (platform, nativeId, song) => {
     duration: Math.round(durationMs / 1e3),
     albumName,
     album: albumName,
-    albumId: text(data.albumId),
-    img: text(song.coverUrl ?? song.album?.coverUrl),
-    ...platform === "kg" ? { hash: nativeId, ...text(data.audioId) ? { audioId: text(data.audioId) } : {} } : {},
-    ...platform === "tx" ? { strMediaMid: text(data.mediaMid), albumMid: text(data.albumMid) } : {}
+    albumId: text2(data.albumId),
+    img: text2(song.coverUrl ?? song.album?.coverUrl),
+    ...platform === "kg" ? { hash: nativeId, ...text2(data.audioId) ? { audioId: text2(data.audioId) } : {} } : {},
+    ...platform === "tx" ? { strMediaMid: text2(data.mediaMid), albumMid: text2(data.albumMid) } : {}
   };
 };
 
@@ -1472,9 +1472,9 @@ var createLxSandbox = ({ session, hidden, egress, concurrency, runtimeCode, isAl
       if (inFlight >= MAX_PENDING_REQUESTS) return json(429, { ok: false, error: "too many requests at once" });
       inFlight += 1;
       try {
-        const text = await readBounded(request, MAX_ENVELOPE_BYTES);
-        if (text === null) return json(413, { ok: false, error: "request too large" });
-        return await answerLxRequest(egress, JSON.parse(text), concurrency, lifetime.signal);
+        const text2 = await readBounded(request, MAX_ENVELOPE_BYTES);
+        if (text2 === null) return json(413, { ok: false, error: "request too large" });
+        return await answerLxRequest(egress, JSON.parse(text2), concurrency, lifetime.signal);
       } catch {
         return json(400, { ok: false, error: "bad request" });
       } finally {
@@ -1636,9 +1636,9 @@ function activate(api) {
       if (!response.ok) throw new CatalogError("unavailable", `the platform answered HTTP ${response.status}`);
       const length = Number(response.headers.get("content-length"));
       if (length > MAX_CATALOG_BYTES) throw new CatalogError("invalid-response", "the answer is too large");
-      const text = await response.text();
-      if (text.length > MAX_CATALOG_BYTES) throw new CatalogError("invalid-response", "the answer is too large");
-      return text;
+      const text2 = await response.text();
+      if (text2.length > MAX_CATALOG_BYTES) throw new CatalogError("invalid-response", "the answer is too large");
+      return text2;
     } catch (error) {
       if (error instanceof CatalogError) throw error;
       throw new CatalogError("network", error instanceof Error ? error.message : String(error));
@@ -1650,13 +1650,13 @@ function activate(api) {
   const publicState = async () => {
     const state = await library.state();
     return {
-      scripts: state.scripts.map((record) => ({
-        id: record.id,
-        name: record.info.name,
-        version: record.info.version ?? "",
-        author: record.info.author ?? "",
-        fileName: record.fileName,
-        platforms: Object.keys(record.sources)
+      scripts: state.scripts.map((record2) => ({
+        id: record2.id,
+        name: record2.info.name,
+        version: record2.info.version ?? "",
+        author: record2.info.author ?? "",
+        fileName: record2.fileName,
+        platforms: Object.keys(record2.sources)
       })),
       activeId: state.active?.id ?? null,
       platform: state.platform,
@@ -1701,7 +1701,7 @@ function activate(api) {
       const code = normalizeLxScript(raw);
       validateLxScript(code);
       const fileName = path.basename(file).slice(0, 120);
-      const record = {
+      const record2 = {
         id: crypto.randomUUID(),
         info: parseLxHeader(code, fileName.replace(/\.[^.]+$/, "")),
         sources: {},
@@ -1710,18 +1710,18 @@ function activate(api) {
       };
       let declared;
       try {
-        declared = await sandbox.load({ id: record.id, code, info: record.info });
+        declared = await sandbox.load({ id: record2.id, code, info: record2.info });
       } catch (error) {
         sandbox.destroy();
         throw new LxImportError("load-failed", error instanceof Error ? error.message : String(error));
       }
-      record.sources = sanitizeDeclaredSources(declared);
-      if (Object.keys(record.sources).length === 0) {
+      record2.sources = sanitizeDeclaredSources(declared);
+      if (Object.keys(record2.sources).length === 0) {
         sandbox.destroy();
         throw new LxImportError("no-platform");
       }
       try {
-        await library.add(record, code);
+        await library.add(record2, code);
       } catch (error) {
         sandbox.destroy();
         throw error;
@@ -1760,8 +1760,8 @@ function activate(api) {
     async audio(song, quality) {
       const parsed = parseSongId(idOf(song));
       if (!parsed) throw new CatalogError("unsupported", "not a song of this source");
-      const { script, record } = await activeScript();
-      const support = record.sources[parsed.platform];
+      const { script, record: record2 } = await activeScript();
+      const support = record2.sources[parsed.platform];
       if (!support) throw new CatalogError("unsupported", `the script does not serve ${parsed.platform}`);
       const lxQuality = pickLxQuality(QUALITY_TO_LX[quality] ?? "320k", support.qualities);
       if (!lxQuality) throw new CatalogError("unsupported", "the script names no quality");
@@ -1798,12 +1798,12 @@ function activate(api) {
             action: "lyric",
             info: { type: null, musicInfo: buildMusicInfo(parsed.platform, parsed.nativeId, song) }
           });
-          const text = (value) => typeof value === "string" && value.trim() ? value.slice(0, 1e6) : "";
-          if (answer && text(answer.lyric)) {
+          const text2 = (value) => typeof value === "string" && value.trim() ? value.slice(0, 1e6) : "";
+          if (answer && text2(answer.lyric)) {
             return {
-              lyric: text(answer.lyric),
-              ...text(answer.tlyric) ? { translation: text(answer.tlyric) } : {},
-              ...text(answer.rlyric) ? { romanization: text(answer.rlyric) } : {}
+              lyric: text2(answer.lyric),
+              ...text2(answer.tlyric) ? { translation: text2(answer.tlyric) } : {},
+              ...text2(answer.rlyric) ? { romanization: text2(answer.rlyric) } : {}
             };
           }
         } catch (error) {
@@ -2029,6 +2029,196 @@ var createLxTransport = (env) => ({
   }
 });
 
+// folia/sources/qq/core/qqCovers.ts
+var QQ_COVER_HOSTNAMES = /* @__PURE__ */ new Set(["y.gtimg.cn", "y.qq.com"]);
+var QQ_COVER_PATH_PATTERN = /(T00[12])(?:R(\d+)x\d+)?(M000)/;
+var isQqCoverUrl = (url) => QQ_COVER_HOSTNAMES.has(url.hostname) && QQ_COVER_PATH_PATTERN.test(url.pathname);
+var withQqCoverSize = (url, size) => {
+  url.pathname = url.pathname.replace(
+    QQ_COVER_PATH_PATTERN,
+    size ? `$1R${size}x${size}$3` : "$1$3"
+  );
+  return url.toString();
+};
+var originalQqCover = (value) => {
+  const text2 = value.trim();
+  if (!text2) return "";
+  try {
+    const url = new URL(text2);
+    return isQqCoverUrl(url) ? withQqCoverSize(url, null) : text2;
+  } catch {
+    return text2;
+  }
+};
+
+// folia/sources/qq/core/qqNormalize.ts
+var ALBUM_COVER_BASE = "https://y.gtimg.cn/music/photo_new/T002R300x300M000";
+var pick2 = (raw, ...keys) => {
+  for (const key of keys) {
+    const value = raw?.[key];
+    if (value !== void 0 && value !== null && value !== "") return value;
+  }
+  return void 0;
+};
+var text = (value) => value === void 0 || value === null ? "" : String(value).trim();
+var record = (value) => value && typeof value === "object" && !Array.isArray(value) ? value : {};
+var jsonData = (entries) => Object.fromEntries(
+  entries.filter((entry) => entry[1] === null || ["string", "number", "boolean"].includes(typeof entry[1]))
+);
+var getQqAlbumCoverUrl = (albumMid) => albumMid ? originalQqCover(`${ALBUM_COVER_BASE}${albumMid}.jpg?max_age=2592000`) : void 0;
+var normalizeQqCoverUrl = (coverUrl) => originalQqCover(text(coverUrl));
+var refMid = (raw) => {
+  const ref = raw;
+  return ref && ref.ref !== false && typeof ref.id === "string" ? text(ref.id) : "";
+};
+var normalizeArtists = (raw) => {
+  const singers = pick2(raw, "singer", "singers", "artists");
+  if (!Array.isArray(singers)) return [];
+  return singers.map((singer) => {
+    const singerMid = text(pick2(singer, "mid", "singermid", "singerMID", "singerMid")) || refMid(singer);
+    return {
+      id: singerMid,
+      name: text(pick2(singer, "name", "title", "singername")),
+      ...singerMid ? {} : { ref: false }
+    };
+  }).filter((artist) => artist.name);
+};
+var isMadeSong = (item) => typeof item.title === "string" && Array.isArray(item.artists) && typeof item.id === "string" && item.data !== null && typeof item.data === "object";
+var QQ_TAKEN_DOWN_SWITCH_BIT = 134217728;
+var fieldOf = (value, key) => value !== null && typeof value === "object" && !Array.isArray(value) ? value[key] : void 0;
+var hasQqTakenDownBit = (action) => {
+  const value = Number(fieldOf(action, "switch"));
+  return Number.isSafeInteger(value) && value >= 0 && Math.floor(value / QQ_TAKEN_DOWN_SWITCH_BIT) % 2 === 1;
+};
+var normalizeQqSong = (raw) => {
+  const item = record(raw);
+  const made = isMadeSong(item);
+  const data = made ? record(item.data) : {};
+  const pay = record(item.pay);
+  const payplay = Number(pick2(pay, "pay_play", "payplay") ?? pick2(item, "payplay"));
+  const vip = made ? data.vip === true : payplay === 1;
+  const album = record(item.album);
+  const file = record(item.file);
+  const songMid = made ? text(pick2(data, "songMid") ?? pick2(record(item.lyricIds), "qq") ?? pick2(item, "id")) : text(pick2(item, "mid", "songmid", "qqMid"));
+  const rawSongId = made ? pick2(data, "songId") : pick2(item, "songid", "songId", "id");
+  const numericSongId = Number(rawSongId);
+  const songId = Number.isFinite(numericSongId) && numericSongId > 0 ? numericSongId : songMid;
+  const albumMid = text(
+    pick2(album, "mid", "albummid", "albumMid", "albumMID") ?? pick2(item, "albummid", "albumMid") ?? pick2(data, "albumMid")
+  ) || (made ? refMid(album) : "");
+  const mediaMid = text(
+    pick2(file, "media_mid", "mediaMid") ?? pick2(item, "mediaMid") ?? pick2(data, "mediaMid")
+  );
+  const durationMs = Number(item.durationMs);
+  const intervalSeconds = Number(pick2(item, "interval", "duration"));
+  const coverUrl = normalizeQqCoverUrl(pick2(album, "coverUrl", "picUrl")) || getQqAlbumCoverUrl(albumMid);
+  const name = text(pick2(item, "title", "name", "songname")) || "Unknown Song";
+  const upstreamName = !made && pick2(item, "title") !== void 0 ? text(pick2(item, "name")) : "";
+  const originalName = upstreamName && upstreamName !== name ? upstreamName : text(pick2(data, "originalName"));
+  const duration = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : Number.isFinite(intervalSeconds) ? intervalSeconds * 1e3 : 0;
+  const albumId = albumMid || text(pick2(album, "id", "albumid"));
+  const albumName = text(pick2(album, "name", "title", "albumname"));
+  const takenDown = made ? fieldOf(fieldOf(raw, "data"), "takenDown") === true : hasQqTakenDownBit(fieldOf(raw, "action"));
+  const albumRef = {
+    id: albumId,
+    name: albumName,
+    ...coverUrl ? { coverUrl } : {},
+    ...albumMid ? {} : { ref: false }
+  };
+  return {
+    id: songMid || String(songId),
+    // The id mods have always known a QQ song by (folium.omni's FoliumSong.id, since Folium 1.7): the numeric songid.
+    ...songMid && typeof songId === "number" ? { publicId: String(songId) } : {},
+    title: name,
+    artists: normalizeArtists(item),
+    album: albumRef,
+    ...duration > 0 ? { durationMs: duration } : {},
+    ...songMid ? { lyricIds: { qq: songMid } } : {},
+    data: jsonData([
+      ["songId", songId],
+      ["songMid", songMid],
+      ["albumMid", albumMid],
+      ["mediaMid", mediaMid],
+      ["originalName", originalName && originalName !== name ? originalName : void 0],
+      ["takenDown", takenDown ? true : void 0],
+      ["vip", vip ? true : void 0]
+    ])
+  };
+};
+
+// src/folia-adapters/sources/qq/core/qqTransport.ts
+async function sendQqMusicuPayload(payload, limitMs) {
+  const response = await fetch("https://u.y.qq.com/cgi-bin/musicu.fcg", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    credentials: "omit",
+    signal: AbortSignal.timeout(limitMs)
+  });
+  return { status: response.status, text: response.ok ? await response.text() : "" };
+}
+
+// folia/sources/qq/core/qqLyricProvider.ts
+var QQ_LYRIC_REQUEST_LIMIT_MS = 3e4;
+var fieldsOf = (value) => value && typeof value === "object" && !Array.isArray(value) ? value : void 0;
+async function requestQQ(method, module, param) {
+  const payload = {
+    comm: {
+      ct: 11,
+      cv: "1003006",
+      v: "1003006",
+      os_ver: "15",
+      phonetype: "24122RKC7C",
+      rom: "Redmi/miro/miro:15/AE3A.240806.005/OS2.0.102.0.VOMCNXM:user/release-keys",
+      tmeAppID: "qqmusiclight",
+      nettype: "NETWORK_WIFI",
+      udid: "0",
+      uid: "0"
+    },
+    request: {
+      method,
+      module,
+      param
+    }
+  };
+  const response = await sendQqMusicuPayload(payload, QQ_LYRIC_REQUEST_LIMIT_MS);
+  if (response.status < 200 || response.status > 299) {
+    throw new Error(`QQ Music API request failed: ${response.status}`);
+  }
+  const data = fieldsOf(JSON.parse(response.text));
+  const request = fieldsOf(data?.request);
+  if (data?.code !== 0 || request?.code !== 0) {
+    throw new Error(`QQ Music API error: code ${String(data?.code || request?.code)}`);
+  }
+  return fieldsOf(request.data);
+}
+async function searchQQSongs(keyword, page = 1, pageSize = 20) {
+  const safeKeyword = keyword.trim();
+  if (!safeKeyword) return [];
+  const param = {
+    search_id: String(
+      Math.floor(
+        Math.random() * 1e14 + Date.now() % 864e5
+      )
+    ),
+    remoteplace: "search.android.keyboard",
+    query: safeKeyword.length > 60 ? safeKeyword.slice(0, 60) : safeKeyword,
+    // 7 = songs. 0 used to mean songs too, but QQ now answers 2001 with no items to every 0 search
+    // while the same request with 7 is answered (checked 2026-10-17, #695): do not change it back.
+    search_type: 7,
+    num_per_page: pageSize,
+    page_num: page,
+    highlight: 0,
+    nqc_flag: 0,
+    page_id: 1,
+    grp: 1
+  };
+  const data = await requestQQ("DoSearchForQQMusicLite", "music.search.SearchCgiService", param);
+  const body = fieldsOf(data?.body);
+  const songs = Array.isArray(body?.item_song) ? body.item_song : [];
+  return songs.map(normalizeQqSong);
+}
+
 // src/folia-adapters/source-host/errors.ts
 var createSourceError = (code, message, details = {}) => {
   const error = new Error(message);
@@ -2204,5 +2394,6 @@ export {
   createLxTransport,
   createLxWindows,
   createSourceError,
+  searchQQSongs,
   withUpload
 };

@@ -132,7 +132,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         if (hasRange) upstreamHeaders.Range = rangeHeader
         let upstream
         try {
-          upstream = await fetch(stream.url, {
+          upstream = await (stream.open ?? fetch)(stream.url, {
             redirect: 'follow',
             signal: controller.signal,
             headers: upstreamHeaders,
@@ -232,6 +232,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // as audio/mpeg at lossless/hires), because the media element trusts the label.
           'content-type': sniffedMime || onlineAudioMime(upstream.headers.get('content-type'), stream.url, quality),
           'cache-control': 'no-store',
+          'x-content-type-options': 'nosniff',
           // We always proxy Range (cache hit serves it locally, a miss is
           // forwarded upstream), so advertise it even when the CDN omits the
           // header. Without this the browser refuses to seek and restarts.
@@ -274,7 +275,8 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
   return true
           }
         }
-        if (hasRange && seekStart !== null && seekStart > 0 && upstream.status === 200) {
+        // 受控转发器的响应不能按不受信任的长度整首读入内存。
+        if (!stream.open && hasRange && seekStart !== null && seekStart > 0 && upstream.status === 200) {
           // Some CDNs answer a Range request with 200. Passing that through makes
           // Chromium restart from zero; slice it into a real 206 instead. The
           // resolved URL is cached, so repeated seeks reuse the same object.

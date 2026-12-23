@@ -4,7 +4,7 @@
  */
 import { Readable } from 'node:stream'
 import {
-  activate, createLxSource, createLxTransport, createLxWindows, createSourceError, withUpload,
+  activate, createLxSource, createLxTransport, createLxWindows, createSourceError, searchQQSongs, withUpload,
 } from '../../../vendor/lxmusic-folia/source.bundle.mjs'
 
 const MEDIA = 'folia-mod://lxmusic/_media/stream/'
@@ -51,6 +51,34 @@ export function createLxRuntime({ storage, fetchCatalog = fetch, windows = creat
     platform: () => state?.platform,
     platforms: () => state?.platforms ?? [],
   })
+
+  // 旧的 client_search_cp 已实测返回 HTTP 500。沿用 Folia QQ 的匿名搜歌，
+  // 再经洛雪 songs@1 按 songmid 严格映射；绝不借用 QQ 音源的登录态。
+  const search = definition.capabilities['search@1']
+  const songs = definition.capabilities['songs@1']
+  const primary = search.searchSongs
+  search.searchSongs = async (query, limit, offset) => {
+    const active = state?.activeId
+    const platform = state?.platform
+    try {
+      return await primary(query, limit, offset)
+    } catch (error) {
+      if (closed || !active || platform !== 'tx' || state.activeId !== active || state.platform !== platform ||
+          !['network', 'unavailable', 'invalid-response'].includes(error.code)) throw error
+      const rows = await searchQQSongs(query, Math.floor(offset / limit) + 1, limit)
+      if (closed || state.activeId !== active || state.platform !== platform) throw error
+      const converted = await songs.getCounterparts(rows.map(row => ({
+        sourceId: 'qq', id: row.id, publicId: row.publicId, title: row.title, durationMs: row.durationMs,
+        artists: row.artists.map(artist => artist.name), album: row.album?.name, coverUrl: row.coverUrl,
+      })))
+      const items = converted.flatMap((song, index) => {
+        if (!song) return []
+        const { albumMid, mediaMid } = rows[index].data ?? {}
+        return [{ ...song, data: { ...song.data, albumMid, mediaMid } }]
+      })
+      return { items, hasMore: rows.length === limit }
+    }
+  }
 
   return {
     definition,

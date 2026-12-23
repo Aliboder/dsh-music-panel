@@ -1,0 +1,134 @@
+/**
+ * 洛雪是一家独立的、用户显式启用的在线音源。脚本自报的平台只决定曲库和可取流的歌曲，
+ * 与内置的 QQ / 网易云 / 酷狗登录、凭据、队列没有关系。
+ */
+import { join } from 'node:path'
+import { rm } from 'node:fs/promises'
+import { readJsonWithBackup, writeJsonAtomic, withJsonLock } from '../../../stores/json-store.js'
+import { createFoliaSource } from '../folia-bridge/bridge.js'
+import { createLxRuntime } from './runtime.js'
+
+const ID = 'lxmusic'
+const empty = () => ({ enabled: false, scripts: [], activeId: null, platform: null, platforms: [] })
+
+export function createLxMusic({ dir, registry, fetchCatalog, windows }) {
+  const folder = join(dir, ID)
+  const file = join(folder, 'state.json')
+  let runtime
+  let storage
+  let state = empty()
+  let source
+  let disposed = false
+  let invalidate = () => {}
+
+  function publish() {
+    invalidate()
+    if (source && registry.get(ID) === source) registry.unregister(ID)
+    source = null
+    if (disposed || !state.enabled || !state.activeId) return
+    const definition = runtime.definition
+    source = createFoliaSource({
+      definition, sourceId: ID, displayName: '洛雪音源',
+      // QQ 的匿名搜歌用 Folia 默认的每页 20 首，传 100 会得到空页。
+      searchPageSize: 20,
+      qualityLevels: definition.capabilities['playback.audio@1'].audioQualityLevels,
+    })
+    // 取流结果只在 Host 内部传递。播放和完整播放后的缓存写入都通过 Folia 的令牌读口。
+    const resolve = source.stream
+    const owner = source
+    const open = (url, options) => source === owner ? runtime.open(url, options) : Promise.resolve(new Response(null, { status: 410 }))
+    source.stream = async (...args) => {
+      const stream = await resolve(...args)
+      if (source !== owner) throw new Error('LX source changed')
+      return { ...stream, open }
+    }
+    registry.register(source)
+  }
+
+  async function stop() {
+    const previous = runtime
+    runtime = null
+    storage = null
+    state = empty()
+    publish()
+    await previous?.dispose()
+  }
+
+  // 一次修改可能涉及脚本原文、清单、当前选择三个键。只在命令完成后原子提交整组键。
+  async function load() {
+    const saved = await readJsonWithBackup(file)
+    if (!saved || disposed) return
+    storage = new Map(Object.entries(saved.values ?? {}))
+    runtime = createLxRuntime({ storage, fetchCatalog, windows })
+    state = { enabled: saved.enabled === true, ...await runtime.read() }
+    publish()
+  }
+
+  const ready = withJsonLock(folder, load).catch(() => stop())
+  function invalid(reason) {
+    throw Object.assign(new Error('Invalid LX setting'), { reason })
+  }
+
+  async function command(action, body) {
+    if (disposed) invalid('disabled')
+    if (action === 'enable') {
+      if (typeof body.enabled !== 'boolean') invalid('invalid')
+      if (state.enabled === body.enabled) return state
+    } else {
+      if (!state.enabled || !runtime) invalid('disabled')
+      if (action === 'importScript') {
+        if (typeof body.fileName !== 'string' || !/\.(js|json|txt)$/i.test(body.fileName) || typeof body.content !== 'string') invalid('not-a-script')
+      } else if (action === 'setPlatform') {
+        if (!state.platforms.includes(body.value)) invalid('invalid')
+      } else if (!['selectScript', 'removeScript'].includes(action) || !state.scripts.some(row => row.id === body.value)) {
+        invalid('invalid')
+      }
+    }
+
+    try {
+      if (!runtime) {
+        storage = new Map()
+        runtime = createLxRuntime({ storage, fetchCatalog, windows })
+      }
+      const next = action === 'enable' ? await runtime.read()
+        : action === 'importScript' ? await runtime.importScript(body.fileName, body.content)
+          : await runtime.command(action, body.value)
+      const enabled = action === 'enable' ? body.enabled : state.enabled
+      await writeJsonAtomic(file, { enabled, values: Object.fromEntries(storage) })
+      // 删除脚本时也移除旧备份，避免原文残留或在主文件损坏后重新出现。
+      if (!enabled || action === 'removeScript') await rm(file + '.bak', { force: true })
+      state = { enabled, ...next }
+      // 换源后废弃旧会话、签发的所有流地址以及客户端复用的 URL 缓存。
+      if (!enabled || action === 'selectScript' || action === 'removeScript') {
+        await stop()
+        await load()
+      } else {
+        publish()
+      }
+      return state
+    } catch (error) {
+      await stop()
+      await load()
+      throw error
+    }
+  }
+
+  return {
+    ready,
+    state: () => state,
+    command: (action, body) => withJsonLock(folder, () => command(action, body)),
+    onChange(fn) { invalidate = fn },
+    // 与导入/切换串行，防止清空期间迟到的导入把原文写回磁盘。
+    resetWith(clear) {
+      return withJsonLock(folder, async () => {
+        const result = await clear()
+        await stop()
+        return result
+      })
+    },
+    dispose() {
+      disposed = true
+      return withJsonLock(folder, stop)
+    },
+  }
+}

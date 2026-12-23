@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict'
+import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createRoutes } from '../../src/host/http/routes.js'
+import { registry, omni } from '../../src/host/providers/sources/index.js'
+import { createLxMusic } from '../../src/host/providers/sources/lxmusic-folia/index.js'
+import { inspectData } from '../../src/host/services/media/plugin-data.js'
+import { fakeReq, fakeRes } from '../helpers.mjs'
+
+const dir = await mkdtemp(join(tmpdir(), 'dsh-lxmusic-'))
+const settings = { dir, read: async () => ({ roots: [] }) }
+const options = { settings, resetData: async () => {} }
+const original = registry.get('qq')
+const requests = []
+const calls = []
+let closed = 0
+// Deterministic stand-in for the window surface. The separate --browser test runs the real script.
+const windows = {
+  session: () => ({ intercept() {}, refusePermissions() {}, setProxy() {} }),
+  hidden: () => ({
+    isDestroyed: () => false, destroy() {}, loadURL() {},
+    webContents: {
+      setWindowOpenHandler() {}, setWebRTCIPHandlingPolicy() {}, setAudioMuted() {}, on() {}, session: { on() {} },
+      async executeJavaScript(code) {
+        if (code.startsWith('globalThis.__lxHost.load(')) {
+          return { sources: { kw: { actions: ['musicUrl', 'lyric'], qualitys: ['128k', '320k', 'flac'] },
+            tx: { actions: ['musicUrl'], qualitys: ['320k'] } } }
+        }
+        if (code.startsWith('globalThis.__lxHost.call(')) {
+          calls.push(code)
+          return code.includes('"action":"lyric"') ? { lyric: '[00:01.00]Hello' } : 'https://media.example/audio'
+        }
+      },
+    },
+  }),
+  mainWindowPresent: () => true, onMainWindowChanged() {}, async dispose() { closed++ },
+}
+const fetchCatalog = async (url, opts) => {
+  requests.push(url)
+  assert.equal(opts.credentials, 'omit')
+  if (url.startsWith('https://c.y.qq.com/')) return new Response('', { status: 500 })
+  return Response.json({ TOTAL: '1', abslist: [{ MUSICRID: 'MUSIC_42', SONGNAME: 'Test Song', ARTIST: 'LX', ALBUM: 'DSH' }] })
+}
+function start() {
+  return createLxMusic({ dir, registry, windows, fetchCatalog })
+}
+let lxmusic = start()
+let handle = createRoutes({ ...options, lxmusic })
+const endpoint = '/online/lxmusic'
+async function request(path, body, headers = {}) {
+  const res = fakeRes()
+  await handle(fakeReq('/music' + path, body ? 'POST' : 'GET', { 'content-type': 'application/json', ...headers }, body ? JSON.stringify(body) : ''), res)
+  return res.json()
+}
+const upload = { action: 'importScript', fileName: 'test.js', content: '/** @name Test */\nlx.send("inited", {sources: {}}); // private raw text' }
+try {
+  assert.equal((await request(endpoint)).enabled, false)
+  assert.equal((await request(endpoint, upload)).ok, false)
+  assert.equal((await request(endpoint, { action: 'enable', enabled: true }, { origin: 'https://example.org', host: 'localhost' })).ok, false)
+  assert.deepEqual(await readdir(dir), [])
+  assert.equal((await request(endpoint, { action: 'enable', enabled: true })).enabled, true)
+  assert.equal(registry.get('lxmusic'), null)
+  assert.equal((await request(endpoint, { ...upload, fileName: 'test.exe' })).ok, false)
+  assert.equal((await request(endpoint, { action: 'audio' })).ok, false)
+  const state = await request(endpoint, upload)
+  assert.deepEqual(state.platforms, ['kw', 'tx'])
+  assert.ok(!JSON.stringify(state).includes('private raw text'))
+  assert.equal(requests.length, 0)
+  const row = (await request('/online/providers')).providers.lxmusic
+  assert.equal(row.platform, 'kw')
+  assert.ok(row.capabilities.playback && row.capabilities.search && row.capabilities.playlistSongs && row.capabilities.explore)
+  assert.ok(!row.capabilities.auth && !row.capabilities.playlistAdd)
+  assert.deepEqual(row.qualityLevels, ['standard', 'high', 'lossless', 'hires'])
+  const search = await request('/online/search?provider=lxmusic&q=test')
+  assert.equal(search.results?.[0].id, 'kw:42', JSON.stringify(search))
+  const info = '/online/stream-info?provider=lxmusic&id=kw%3A42&quality=hires'
+  const playback = await request(info)
+  assert.equal(playback.quality, 'lossless', JSON.stringify(playback))
+  assert.equal(playback.url, undefined)
+  assert.match(calls[0], /Test Song/)
+  assert.match(calls[0], /"singer":"LX"/)
+  const lyric = await request('/online/lyric?provider=lxmusic&id=kw%3A42')
+  assert.match(JSON.stringify(lyric), /Hello/)
+  const ticket = await omni.stream('lxmusic', 'kw:42', {}, 'high')
+  assert.equal(typeof ticket.open, 'function')
+  assert.equal((await request(endpoint, { action: 'setPlatform', value: 'tx' })).platform, 'tx')
+  const originalFetch = globalThis.fetch
+  try {
+    globalThis.fetch = async (url, init) => {
+      assert.equal(url, 'https://u.y.qq.com/cgi-bin/musicu.fcg')
+      assert.equal(init.credentials, 'omit')
+      assert.equal(init.headers.cookie, undefined)
+      const { param } = JSON.parse(init.body).request
+      assert.equal(param.page_num, 2)
+      assert.equal(param.num_per_page, 20)
+      return Response.json({ code: 0, request: { code: 0, data: { body: { item_song: [{
+        id: 77, mid: '0039MnYb0qxYhV', title: 'Test', singer: [{ name: 'LX' }], file: { media_mid: 'media-id' },
+      }] } } } })
+    }
+    const fallback = await request('/online/search?provider=lxmusic&q=test&page=2')
+    const item = fallback.results?.[0]
+    assert.equal(item?.id, 'tx:0039MnYb0qxYhV', JSON.stringify(fallback))
+    assert.equal(item.data.songId, '77')
+    assert.equal(item.data.mediaMid, 'media-id')
+  } finally { globalThis.fetch = originalFetch }
+  assert.equal((await request(endpoint, { action: 'enable', enabled: false })).enabled, false)
+  assert.equal((await ticket.open(ticket.url)).status, 410)
+  assert.equal(registry.get('lxmusic'), null)
+  await lxmusic.dispose()
+  lxmusic = start()
+  handle = createRoutes({ ...options, lxmusic })
+  assert.equal((await request(endpoint)).enabled, false)
+  assert.equal((await request(endpoint, { action: 'enable', enabled: true })).platform, 'tx')
+  assert.equal((await request(info)).quality, 'lossless')
+  const second = await request(endpoint, upload)
+  assert.equal((await request(endpoint, { action: 'removeScript', value: second.activeId })).activeId, state.activeId)
+  assert.deepEqual(await readdir(join(dir, 'lxmusic')), ['state.json'])
+  assert.equal((await inspectData(dir)).categories[0].id, 'settings')
+  const before = closed
+  assert.equal((await request('/data/clear', { confirm: 'clear-all' })).ok, true)
+  assert.ok(closed > before)
+  assert.equal(registry.get('lxmusic'), null)
+  assert.deepEqual((await request(endpoint)).scripts, [])
+  assert.deepEqual(await readdir(dir), [])
+  assert.equal(registry.get('qq'), original)
+} finally {
+  await lxmusic.dispose()
+  await rm(dir, { recursive: true, force: true })
+}
+console.log('lxmusic-source.test.mjs ok')

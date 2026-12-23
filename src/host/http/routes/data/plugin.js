@@ -59,12 +59,13 @@ export async function handleDataPluginRoutes(ctx, req, res, route) {
     }
     try {
       const config = await settings.read()
-      const cleared = await clearAllPluginData({
+      const clear = () => clearAllPluginData({
         dir: settings.dir,
         roots: Array.isArray(config.roots) ? config.roots : [],
         resetData,
         confirmTrash: body.confirmTrash,
       })
+      const cleared = ctx.lxmusic ? await ctx.lxmusic.resetWith(clear) : await clear()
       return ok(res, 200, { ok: true, ...cleared })
     } catch (error) {
       if (error.code === 'TRASH_CONFIRM_REQUIRED') return err(res, 409, error.code, error.message)

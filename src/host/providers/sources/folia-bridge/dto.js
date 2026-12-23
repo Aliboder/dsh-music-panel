@@ -71,7 +71,15 @@ export function songOf(song, sourceId, texts) {
     pureMusic: item.pureMusic === true,
   }
   // 取流/歌词/写歌单要的侧车（QQ 的 songmid、波点的 freeSign、酷狗的 variant…）跟着歌走。
-  rememberSong(sourceId, track)
+  // Folia buildMusicInfo 在给洛雪脚本调 musicUrl / lyric 时也需要曲名、艺人和专辑。
+  // HTTP 取流只有平台 + id，把曲库公开字段和原有的媒体 id 一起留在侧车中。
+  if (sourceId === 'lxmusic') {
+    const lx = { title: track.title, artists: track.artistsDetail.map(({ name }) => ({ name })),
+      album: { name: track.album }, durationMs, coverUrl }
+    rememberSong(sourceId, { ...track, data: { ...data, lx } })
+  } else {
+    rememberSong(sourceId, track)
+  }
   return track
 }
 

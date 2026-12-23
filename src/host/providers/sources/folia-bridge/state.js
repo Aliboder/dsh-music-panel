@@ -55,6 +55,7 @@ export function createBridgeState(options) {
     const hasData = base.data !== null && typeof base.data === 'object' && Object.keys(base.data).length > 0
     return {
       ...base,
+      ...(sourceId === 'lxmusic' ? known.data?.lx : {}),
       ...(known.variant ? { variant: known.variant } : {}),
       ...(known.lyricIds ? { lyricIds: base.lyricIds ?? known.lyricIds } : {}),
       data: hasData ? base.data : (known.data ?? {}),

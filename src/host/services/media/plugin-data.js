@@ -12,7 +12,8 @@ import { readdir, rm, stat } from 'node:fs/promises'
 import { isAbsolute, join, relative, sep } from 'node:path'
 
 const CATEGORIES = [
-  { id: 'settings', label: 'settings', names: ['settings.json', 'settings.json.bak'] },
+  // 洛雪脚本、脚本清单及选择只随全部数据清空，不能作为普通缓存误删。
+  { id: 'settings', label: 'settings', names: ['settings.json', 'settings.json.bak', 'lxmusic'] },
   // Every store writes a `.bak` copy next to the live file (json-store.js); clearing the
   // category has to remove it too or the next read resurrects the data (readJsonWithBackup).
   { id: 'favorites', label: 'favorites', names: ['favorites.json', 'favorites.json.bak'] },

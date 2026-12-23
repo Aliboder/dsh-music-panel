@@ -29,7 +29,8 @@ import { disposeQqFolia } from './src/host/providers/sources/qq-folia/index.js'
 import { initSongRegistry, clearSongRegistry } from './src/host/providers/sources/song-registry.js'
 import { setOmniDiagnostics } from './src/host/providers/sources/omni.js'
 import { setLyricsDiagnostics } from './src/host/services/lyrics/lyrics-folia.js'
-import { omni, registerBodianFoliaSource, registerKugouSource, registerLocalSource, registerNeteaseFoliaSource, registerOnlineSources, registerQqFoliaSource, registerQishuiFoliaSource, resetSources } from './src/host/providers/sources/index.js'
+import { omni, registry, registerBodianFoliaSource, registerKugouSource, registerLocalSource, registerNeteaseFoliaSource, registerOnlineSources, registerQqFoliaSource, registerQishuiFoliaSource, resetSources } from './src/host/providers/sources/index.js'
+import { createLxMusic } from './src/host/providers/sources/lxmusic-folia/index.js'
 import { createAudioFocusService } from './src/host/services/audio-focus.js'
 import { createUpdateChecker } from './src/host/services/update/checker.js'
 import { createHifiRuntime } from './src/host/services/hifi/runtime.js'
@@ -151,6 +152,7 @@ export function apply(ctx, rawConfig) {
   registerBodianFoliaSource({ dir: settings.dir })
   registerQishuiFoliaSource({ dir: settings.dir })
   registerQqFoliaSource({ dir: settings.dir })
+  const lxmusic = createLxMusic({ dir: settings.dir, registry })
   if (library !== null && typeof library.scan === 'function') {
     registerLocalSource({
       scan: (options) => library.scan(options),
@@ -168,6 +170,7 @@ export function apply(ctx, rawConfig) {
   })
   const handle = createRoutes({
     settings,
+    lxmusic,
     library,
     playlists,
     stats,
@@ -198,6 +201,7 @@ export function apply(ctx, rawConfig) {
     // 移植源的后端（网易云工作线程、QQ 内嵌服务）不能活过插件。
     void disposeNeteaseFolia().catch(() => {})
     void disposeQqFolia().catch(() => {})
+    void lxmusic.dispose().catch(() => {})
     resetSources()
   }, 'music: sources')
 

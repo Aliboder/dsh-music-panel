@@ -168,12 +168,19 @@ export function createCacheWriter(deps) {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), DOWNLOAD_TIMEOUT_MS)
     try {
-      const response = await fetch(stream.url, {
+      const response = await (stream.open ?? fetch)(stream.url, {
         redirect: 'follow',
         signal: controller.signal,
         headers: { 'User-Agent': userAgent, Referer: refererFor(provider) },
       })
       if (!response.ok) return { stored: false, reason: 'http-' + response.status }
+      if (stream.open) {
+        const bytes = Number(response.headers.get('content-length'))
+        if (!Number.isSafeInteger(bytes) || bytes <= 0 || bytes > 128 * 1024 * 1024) {
+          await response.body?.cancel()
+          return { stored: false, reason: 'size' }
+        }
+      }
       const mime = String(response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
       if (NON_AUDIO_CONTENT_TYPE.test(mime)) return { stored: false, reason: 'not-audio' }
       const buffer = Buffer.from(await response.arrayBuffer())

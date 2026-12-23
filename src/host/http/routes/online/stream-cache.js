@@ -44,5 +44,11 @@ export function createStreamUrlCache(options = {}) {
     return entries.size
   }
 
-  return { key, get, remember, drop, size }
+  function dropProvider(provider) {
+    for (const stamp of entries.keys()) {
+      if (stamp.startsWith(provider + ':')) entries.delete(stamp)
+    }
+  }
+
+  return { key, get, remember, drop, dropProvider, size }
 }
