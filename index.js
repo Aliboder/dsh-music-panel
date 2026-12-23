@@ -24,13 +24,10 @@ import { createStats } from './src/host/stores/stats.js'
 import { createLyricState } from './src/host/stores/lyric-state.js'
 import { readLyricsFor } from './src/host/services/lyrics/lyrics.js'
 import { enqueueControl } from './src/host/services/playback/control.js'
-import { disposeNeteaseFolia } from './src/host/providers/sources/netease-folia/index.js'
-import { disposeQqFolia } from './src/host/providers/sources/qq-folia/index.js'
 import { initSongRegistry, clearSongRegistry } from './src/host/providers/sources/song-registry.js'
 import { setOmniDiagnostics } from './src/host/providers/sources/omni.js'
 import { setLyricsDiagnostics } from './src/host/services/lyrics/lyrics-folia.js'
-import { omni, registry, registerBodianFoliaSource, registerKugouSource, registerLocalSource, registerNeteaseFoliaSource, registerOnlineSources, registerQqFoliaSource, registerQishuiFoliaSource, resetSources } from './src/host/providers/sources/index.js'
-import { createLxMusic } from './src/host/providers/sources/lxmusic-folia/index.js'
+import { activateSources, omni, registry } from './src/host/providers/sources/index.js'
 import { createAudioFocusService } from './src/host/services/audio-focus.js'
 import { createUpdateChecker } from './src/host/services/update/checker.js'
 import { createHifiRuntime } from './src/host/services/hifi/runtime.js'
@@ -143,22 +140,17 @@ export function apply(ctx, rawConfig) {
   // 退出前把攒着的行冲出去：这正是这份日志存在的理由。
   ctx.effect(() => () => diag.close(), 'music: diagnostics log')
 
-  // Register every source while apply() is still running. The HTTP route must not
-  // become observable with an empty registry: the client asks for account status
-  // immediately on boot, and a delayed effect used to lose that race.
-  registerOnlineSources()
-  registerNeteaseFoliaSource({ dir: settings.dir })
-  registerKugouSource({ dir: settings.dir })
-  registerBodianFoliaSource({ dir: settings.dir })
-  registerQishuiFoliaSource({ dir: settings.dir })
-  registerQqFoliaSource({ dir: settings.dir })
-  const lxmusic = createLxMusic({ dir: settings.dir, registry })
-  if (library !== null && typeof library.scan === 'function') {
-    registerLocalSource({
-      scan: (options) => library.scan(options),
-      readLyrics: (file) => readLyricsFor(file),
-    })
-  }
+  // 先同步激活内置模组再暴露路由，避免首屏账号读取抢在注册之前。
+  const sourceModules = activateSources({
+    dir: settings.dir,
+    local: {
+      scan: options => library.scan(options),
+      readLyrics: readLyricsFor,
+    },
+    log: diag.child('Music:Source'),
+  })
+  ctx.effect(() => () => sourceModules.dispose(), 'music: sources')
+
   // New-version check: lazy (the client asks when the panel/About opens), cached on disk,
   // and disabled entirely by the settings switch.
   const hifiInstaller = createHifiInstaller({ dataDir: settings.dir })
@@ -170,7 +162,7 @@ export function apply(ctx, rawConfig) {
   })
   const handle = createRoutes({
     settings,
-    lxmusic,
+    sourceModules,
     library,
     playlists,
     stats,
@@ -194,16 +186,6 @@ export function apply(ctx, rawConfig) {
     diagnostics,
   })
   diag.child('Music:Host').event('start', { dir: settings.dir })
-
-
-  // Sources stay registered for the plugin lifetime; only the cleanup is deferred.
-  ctx.effect(() => () => {
-    // 移植源的后端（网易云工作线程、QQ 内嵌服务）不能活过插件。
-    void disposeNeteaseFolia().catch(() => {})
-    void disposeQqFolia().catch(() => {})
-    void lxmusic.dispose().catch(() => {})
-    resetSources()
-  }, 'music: sources')
 
   ctx.effect(() => {
     const dispose = ctx.webServer.register({
@@ -241,9 +223,9 @@ export function apply(ctx, rawConfig) {
               },
               source: {
                 type: 'string',
-                enum: ['local', 'netease', 'qq', 'kugouLite', 'bodian', 'qishui', 'navidrome'],
+                enum: sourceModules.ids(),
                 description:
-                  'Where to play from: local library (default), the online providers NetEase / QQ Music / KuGou / Bodian / Qishui (free tracks work without signing in), or navidrome for a self-hosted Navidrome/Subsonic library (configure it in Settings → Online first).',
+                  'Use local for the local library (default). Online sources must be enabled and configured in the music panel.',
               },
             },
             required: ['action'],
@@ -263,6 +245,10 @@ export function apply(ctx, rawConfig) {
             const action = args !== null && typeof args === 'object' ? args.action : ''
             const query = args !== null && typeof args === 'object' ? args.query : ''
             const source = args !== null && typeof args === 'object' ? args.source : ''
+            if (action === 'play' && source) {
+              await sourceModules.ready
+              if (!registry.get(source)) return { queued: false, source }
+            }
             const queued = enqueueControl({ action, query, source })
             return { queued, source: source || 'local' }
           },
@@ -378,7 +364,7 @@ export function apply(ctx, rawConfig) {
       systemPrompt.section({
         name: 'tool:music-online',
         order: 117,
-        text: '在线音乐：music_control 的 source 可设为 netease / qq / kugouLite（酷狗，概念版客户端）/ bodian（波点）/ qishui（汽水）/ navidrome（自建 Navidrome 或 Subsonic 服务器），按歌名或歌手在线搜索并播放（未登录只播免费曲；用户可在「设置 → 在线」扫码登录以提升音质，Navidrome 则在此填写服务器地址与账号）。播放失败、歌词没出来或在线源报错时，先用 music_diagnostics（action="summary" 再 "query"）读插件自己的诊断日志定位，不要只凭现象猜测。',
+        text: '在线音乐可用 music_control 按歌名或歌手搜索播放。source 可选 ' + sourceModules.ids().filter(id => id !== 'local').join(' / ') + '，需先在音乐面板中启用并按需配置或登录。播放失败、歌词没出来或在线源报错时，先用 music_diagnostics（action="summary" 再 "query"）读插件自己的诊断日志定位，不要只凭现象猜测。',
       })
       return () => {}
     }, 'music-online-prompt')

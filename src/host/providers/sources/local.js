@@ -143,3 +143,10 @@ export function createLocalSource(deps) {
   source.api = providerApi(source)
   return source
 }
+
+export const sourceModule = {
+  id: SOURCE_ID,
+  activate({ local, sources }) {
+    sources.register(createLocalSource(local))
+  },
+}

@@ -199,7 +199,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
           ...(checking ? { nickname: '', avatarUrl: '', accountId: '', vip: false, vipExpiresAt: '' } : {}),
           ...(source.folia === true && !storedSignedIn ? { nickname: '', avatarUrl: '', accountId: '', vip: false, vipExpiresAt: '' } : {}),
           displayName: source.displayName,
-          ...(source.id === 'lxmusic' && ctx.lxmusic ? { platform: ctx.lxmusic.state().platform, platforms: ctx.lxmusic.state().platforms } : {}),
+          ...(source.platforms ? { platform: source.platform, platforms: source.platforms } : {}),
           kind: source.kind,
           capabilities: source.capabilities,
           searchKinds: omni.searchKinds(source.id),

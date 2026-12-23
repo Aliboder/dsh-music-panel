@@ -12,6 +12,9 @@
 import assert from 'node:assert/strict'
 import { createRoutes } from '../../src/host/http/routes.js'
 import { registry } from '../../src/host/providers/sources/index.js'
+import { registerAdapters } from './adapter-sources.mjs'
+
+registerAdapters()
 
 // 网易云现在由移植源在插件启动时登记；这条路由用例只验「空 id + 专辑名」不被拒，登记一个最小源即可。
 registry.register({

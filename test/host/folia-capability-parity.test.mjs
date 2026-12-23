@@ -115,8 +115,7 @@ for (const [id, load, factory] of PLATFORMS) {
 }
 // 酷狗：能力表是委派适配层自己维护的（不是通用桥接），单独比一次。
 {
-  const { ONLINE_SPECS } = await import('../../src/host/providers/sources/index.js')
-  const spec = ONLINE_SPECS.find((entry) => entry.id === 'kugouLite')
+  const { spec } = await import('../../src/host/providers/sources/kugou-folia/module.js')
   assert.ok(spec, 'kugouLite spec is registered')
   const module = await import('../../src/host/vendor/kugou-folia/source.bundle.mjs')
   const instance = module.createFoliaKugou({ dir, language: 'zh-CN' })

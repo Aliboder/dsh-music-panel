@@ -78,6 +78,7 @@ export function createRegistry() {
         qualityLevels: Array.isArray(source.qualityLevels) ? source.qualityLevels.slice() : [],
         loginMethods: Array.isArray(source.loginMethods) ? source.loginMethods.slice() : [],
         loginTexts: source.loginTexts ?? null,
+        ...(Array.isArray(source.platforms) ? { platform: source.platform, platforms: source.platforms.slice() } : {}),
         availability: typeof source.availability === 'function'
           ? source.availability()
           : { configured: true },

@@ -7,11 +7,12 @@
  *
  * @module dsh-music-panel/sources/qq-folia
  */
-import { createFoliaQq } from '../../../vendor/qq-folia/source.bundle.mjs'
+import { createFoliaQq, manifest } from '../../../vendor/qq-folia/source.bundle.mjs'
+import { foliaSourceModule } from '../folia-bridge/module.js'
 import { createFoliaSource } from '../folia-bridge/bridge.js'
 import { wrapQqLyricsDefinition } from './lyrics.js'
 
-export const SOURCE_ID = 'qq'
+export const SOURCE_ID = manifest.sources[0].id
 
 let current = null
 
@@ -43,6 +44,13 @@ export async function disposeQqFolia() {
   if (module) await module.dispose()
 }
 
-export function resetQqFolia() {
-  current = null
+export function resetQqFolia(instance = current) {
+  if (current === instance) current = null
 }
+
+export const sourceModule = foliaSourceModule({
+  id: SOURCE_ID,
+  configure: configureQqFolia,
+  createSource: createQqFoliaSource,
+  reset: resetQqFolia,
+})

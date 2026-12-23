@@ -6,10 +6,11 @@
  *
  * @module dsh-music-panel/sources/netease-folia
  */
-import { createFoliaNetease } from '../../../vendor/netease-folia/source.bundle.mjs'
+import { createFoliaNetease, manifest } from '../../../vendor/netease-folia/source.bundle.mjs'
+import { foliaSourceModule } from '../folia-bridge/module.js'
 import { createFoliaSource } from '../folia-bridge/bridge.js'
 
-export const SOURCE_ID = 'netease'
+export const SOURCE_ID = manifest.sources[0].id
 
 let current = null
 
@@ -40,6 +41,13 @@ export async function disposeNeteaseFolia() {
   if (module) await module.dispose()
 }
 
-export function resetNeteaseFolia() {
-  current = null
+export function resetNeteaseFolia(instance = current) {
+  if (current === instance) current = null
 }
+
+export const sourceModule = foliaSourceModule({
+  id: SOURCE_ID,
+  configure: configureNeteaseFolia,
+  createSource: createNeteaseFoliaSource,
+  reset: resetNeteaseFolia,
+})

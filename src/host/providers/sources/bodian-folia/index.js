@@ -7,10 +7,11 @@
  *
  * @module dsh-music-panel/sources/bodian-folia
  */
-import { createFoliaBodian } from '../../../vendor/bodian-folia/source.bundle.mjs'
+import { createFoliaBodian, manifest } from '../../../vendor/bodian-folia/source.bundle.mjs'
+import { foliaSourceModule } from '../folia-bridge/module.js'
 import { createFoliaSource } from '../folia-bridge/bridge.js'
 
-export const SOURCE_ID = 'bodian'
+export const SOURCE_ID = manifest.sources[0].id
 
 let current = null
 
@@ -37,7 +38,13 @@ export function createBodianFoliaSource() {
   })
 }
 
-/** 测试用。 */
-export function resetBodianFolia() {
-  current = null
+export function resetBodianFolia(instance = current) {
+  if (current === instance) current = null
 }
+
+export const sourceModule = foliaSourceModule({
+  id: SOURCE_ID,
+  configure: configureBodianFolia,
+  createSource: createBodianFoliaSource,
+  reset: resetBodianFolia,
+})

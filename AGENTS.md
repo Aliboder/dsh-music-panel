@@ -71,8 +71,10 @@ src/host/                    Host：Node 侧，随包发布（见 package.json f
   app/                       领域规则与视图（不依赖 http/）：歌词视图、在线歌词解析、按类别清空的数据地图
   http/                      /music/* 路由（routes.js + routes/ 按域成叶）+ URL 安全检查
   providers/                 在线源适配：sources（注册表 + 网易云/QQ/酷狗/波点/汽水/本地）、login、vendor
-    sources/folia-bridge/     四个平台共用的「Folia 定义 → 本插件源对象」映射
-    sources/<平台>-folia/     移植源注册：kugou（委派表）、netease / qq / bodian / qishui（源对象）
+    sources/index.js          随包内置音源目录，modules.js 统一激活、按实例注销和回收
+    sources/folia-bridge/     Folia 定义映射，module.js 供网易云、QQ、波点、汽水共用
+    sources/<平台>-folia/     各自导出 sourceModule，酷狗保留 kugouLite，洛雪按脚本动态注册
+    sources/navidrome/        OpenSubsonic 适配与能力表，本地曲库由同级 local.js 提供
     vendor/<平台>-folia/      各平台 bundle（含网易云工作线程用的 .cjs）
   services/                  core（契约/端口/错误）、media（扫描/标签/缓存/回收站）、lyrics、playback
                              diagnostics/ 诊断日志：写盘/打码/聚合/读口，移植自 Folia electron/debug

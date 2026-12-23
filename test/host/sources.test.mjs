@@ -9,7 +9,8 @@ import { createRegistry } from '../../src/host/providers/sources/registry.js'
 import { createOmni } from '../../src/host/providers/sources/omni.js'
 import { createLocalSource, toTrack } from '../../src/host/providers/sources/local.js'
 import { createOnlineAdapter } from '../../src/host/providers/sources/adapter.js'
-import { ONLINE_SPECS, omni as builtinOmni, registry as builtinRegistry, registerOnlineSources, resetSources } from '../../src/host/providers/sources/index.js'
+import { adapterSpecs, registerAdapters } from './adapter-sources.mjs'
+import { omni as builtinOmni, registry as builtinRegistry } from '../../src/host/providers/sources/index.js'
 
 // ── registry ────────────────────────────────────────────────────────────────
 
@@ -191,11 +192,8 @@ import { ONLINE_SPECS, omni as builtinOmni, registry as builtinRegistry, registe
 // ── builtin registration ────────────────────────────────────────────────────
 
 {
-  resetSources()
-  const registered = registerOnlineSources()
-  // 酷狗与 QQ 由各自的 Folia 移植源注册（registerKugouSource / registerQqFoliaSource），不在 ONLINE_SPECS 里。
-  // 网易云、QQ、酷狗都由各自的 Folia 移植源注册（registerNeteaseFoliaSource / registerQqFoliaSource /
-  // registerKugouSource），ONLINE_SPECS 里只剩还走门面工厂的两个。
+  builtinRegistry.clear()
+  const registered = registerAdapters()
   assert.deepEqual(registered.map((source) => source.id), ['kugouLite', 'navidrome'])
   // 网易云的登记在它自己的测试里（netease-folia-source.test.mjs）。
   assert.equal(builtinRegistry.get('netease'), null)
@@ -217,8 +215,8 @@ import { ONLINE_SPECS, omni as builtinOmni, registry as builtinRegistry, registe
   assert.deepEqual(builtinRegistry.get('kugouLite').qualityLevels, ['standard', 'high', 'lossless'])
   assert.deepEqual(builtinRegistry.get('navidrome').qualityLevels, ['original'])
   assert.deepEqual(builtinOmni.loginMethods('navidrome'), ['password'])
-  assert.deepEqual(builtinOmni.summaries().map((s) => s.id), ONLINE_SPECS.map((s) => s.id))
-  resetSources()
+  assert.deepEqual(builtinOmni.summaries().map((s) => s.id), adapterSpecs.map((s) => s.id))
+  builtinRegistry.clear()
   assert.deepEqual(builtinRegistry.summaries(), [])
 }
 
@@ -226,7 +224,7 @@ import { ONLINE_SPECS, omni as builtinOmni, registry as builtinRegistry, registe
 
 {
   const { apply } = await import('../../index.js')
-  resetSources()
+  builtinRegistry.clear()
 
   const disposers = []
   const ctx = {
@@ -279,7 +277,7 @@ import { ONLINE_SPECS, omni as builtinOmni, registry as builtinRegistry, registe
 }
 
 {
-  const specs = Object.fromEntries(ONLINE_SPECS.map((spec) => [spec.id, spec]))
+  const specs = Object.fromEntries(adapterSpecs.map((spec) => [spec.id, spec]))
   // 网易云与 QQ 不再走门面工厂：它们的能力表在各自移植源的测试里验。
   assert.equal(specs.navidrome.capabilities.searchAlbums, true)
   assert.ok(!specs.navidrome.capabilities.searchPlaylists)

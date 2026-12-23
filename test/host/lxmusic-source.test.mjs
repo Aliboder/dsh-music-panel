@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRoutes } from '../../src/host/http/routes.js'
 import { registry, omni } from '../../src/host/providers/sources/index.js'
-import { createLxMusic } from '../../src/host/providers/sources/lxmusic-folia/index.js'
+import { activateSourceModules } from '../../src/host/providers/sources/modules.js'
+import { sourceModule } from '../../src/host/providers/sources/lxmusic-folia/index.js'
 import { inspectData } from '../../src/host/services/media/plugin-data.js'
 import { fakeReq, fakeRes } from '../helpers.mjs'
 
@@ -49,10 +50,18 @@ const fetchCatalog = async (url, opts) => {
   return Response.json({ TOTAL: '1', abslist: [{ MUSICRID: 'MUSIC_42', SONGNAME: 'Test Song', ARTIST: 'LX', ALBUM: 'DSH' }] })
 }
 function start() {
-  return createLxMusic({ dir, registry, windows, fetchCatalog })
+  return activateSourceModules({
+    dir, registry,
+    modules: {
+      lxmusic: () => ({
+        ...sourceModule,
+        activate: ctx => sourceModule.activate({ ...ctx, windows, fetchCatalog }),
+      }),
+    },
+  })
 }
-let lxmusic = start()
-let handle = createRoutes({ ...options, lxmusic })
+let sourceModules = start()
+let handle = createRoutes({ ...options, sourceModules })
 const endpoint = '/online/lxmusic'
 async function request(path, body, headers = {}) {
   const res = fakeRes()
@@ -129,9 +138,9 @@ try {
   assert.equal((await request(endpoint, { action: 'enable', enabled: false })).enabled, false)
   assert.equal((await ticket.open(ticket.url)).status, 410)
   assert.equal(registry.get('lxmusic'), null)
-  await lxmusic.dispose()
-  lxmusic = start()
-  handle = createRoutes({ ...options, lxmusic })
+  await sourceModules.dispose()
+  sourceModules = start()
+  handle = createRoutes({ ...options, sourceModules })
   assert.equal((await request(endpoint)).enabled, false)
   assert.equal((await request(endpoint, { action: 'enable', enabled: true })).platform, 'tx')
   assert.equal((await request(info)).quality, 'lossless')
@@ -147,7 +156,7 @@ try {
   assert.deepEqual(await readdir(dir), [])
   assert.equal(registry.get('qq'), original)
 } finally {
-  await lxmusic.dispose()
+  await sourceModules.dispose()
   await rm(dir, { recursive: true, force: true })
 }
 console.log('lxmusic-source.test.mjs ok')

@@ -11,6 +11,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply } from '../../index.js'
 import { omni } from '../../src/host/providers/sources/index.js'
+import { registerAdapters } from './adapter-sources.mjs'
+
+registerAdapters()
 import { fakeReq, fakeRes } from '../helpers.mjs'
 
 const home = await mkdtemp(join(tmpdir(), 'dsh-music-stream-'))

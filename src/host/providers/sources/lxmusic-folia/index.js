@@ -7,11 +7,12 @@ import { rm } from 'node:fs/promises'
 import { readJsonWithBackup, writeJsonAtomic, withJsonLock } from '../../../stores/json-store.js'
 import { createFoliaSource } from '../folia-bridge/bridge.js'
 import { createLxRuntime } from './runtime.js'
+import { manifest } from '../../../vendor/lxmusic-folia/source.bundle.mjs'
 
-const ID = 'lxmusic'
+const ID = manifest.sources[0].id
 const empty = () => ({ enabled: false, scripts: [], activeId: null, platform: null, platforms: [] })
 
-export function createLxMusic({ dir, registry, fetchCatalog, windows }) {
+function createLxMusic({ dir, sources, fetchCatalog, windows }) {
   const folder = join(dir, ID)
   const file = join(folder, 'state.json')
   let runtime
@@ -19,11 +20,9 @@ export function createLxMusic({ dir, registry, fetchCatalog, windows }) {
   let state = empty()
   let source
   let disposed = false
-  let invalidate = () => {}
 
   function publish() {
-    invalidate()
-    if (source && registry.get(ID) === source) registry.unregister(ID)
+    if (source) sources.unregister()
     source = null
     if (disposed || !state.enabled || !state.activeId) return
     // 按正在搜索的平台声明能力。酷我没有歌单搜索；QQ 的匿名歌单接口
@@ -49,7 +48,9 @@ export function createLxMusic({ dir, registry, fetchCatalog, windows }) {
       if (source !== owner) throw new Error('LX source changed')
       return { ...stream, open }
     }
-    registry.register(source)
+    source.platform = state.platform
+    source.platforms = state.platforms
+    sources.register(source)
   }
 
   async function stop() {
@@ -124,7 +125,6 @@ export function createLxMusic({ dir, registry, fetchCatalog, windows }) {
     ready,
     state: () => state,
     command: (action, body) => withJsonLock(folder, () => command(action, body)),
-    onChange(fn) { invalidate = fn },
     // 与导入/切换串行，防止清空期间迟到的导入把原文写回磁盘。
     resetWith(clear) {
       return withJsonLock(folder, async () => {
@@ -138,4 +138,10 @@ export function createLxMusic({ dir, registry, fetchCatalog, windows }) {
       return withJsonLock(folder, stop)
     },
   }
+}
+
+export const sourceModule = {
+  id: ID,
+  offByDefault: manifest.sources[0].offByDefault,
+  activate: createLxMusic,
 }

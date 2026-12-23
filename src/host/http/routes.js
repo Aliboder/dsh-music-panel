@@ -250,7 +250,7 @@ const debugReports = []
 
 export function createRoutes({
   settings,
-  lxmusic,
+  sourceModules,
   library,
   playlists,
   stats,
@@ -405,7 +405,7 @@ export function createRoutes({
   }
   const online = createOnlineRoutes({
     settings,
-    lxmusic,
+    sourceModules,
     diag,
     providerStore,
     accountStore,
@@ -459,7 +459,7 @@ export function createRoutes({
       if (await handleLyricsRoutes({ settings, resolveTrack, stats, lyricRecords, localLyricMatcher, lyricPriorityOf, lyricFormatOrderOf, lyricPreferredOf, localLyricPayload, online }, req, res, { pathname, method, params })) return
 
       if (await handleDebugRoutes({ debugReports, diag, diagnostics }, req, res, { pathname, method, params })) return
-      if (await handleDataRoutes({ settings, resolveTrack, playlists, stats, playback, favorites, mediaCache, resetData, lxmusic, lyricState, cacheDirOf, LYRIC_EXPORT_EXT, lyricExportName, lyricRecords, lyricPriorityOf, lyricFormatOrderOf, trash, online, lyricMatch }, req, res, { pathname, method, params })) return
+      if (await handleDataRoutes({ settings, resolveTrack, playlists, stats, playback, favorites, mediaCache, resetData, sourceModules, lyricState, cacheDirOf, LYRIC_EXPORT_EXT, lyricExportName, lyricRecords, lyricPriorityOf, lyricFormatOrderOf, trash, online, lyricMatch }, req, res, { pathname, method, params })) return
       if (await handleOnlineSearchRoutes({ searchOnline }, req, res, { pathname, method })) return
 
       if (await handlePlaylistsRoutes({ settings, resolveTrack, playlists, stats, playback, online }, req, res, { pathname, method, params })) return

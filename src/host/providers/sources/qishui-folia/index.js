@@ -7,12 +7,13 @@
  *
  * @module dsh-music-panel/sources/qishui-folia
  */
-import { createFoliaQishui } from '../../../vendor/qishui-folia/source.bundle.mjs'
+import { createFoliaQishui, manifest } from '../../../vendor/qishui-folia/source.bundle.mjs'
+import { foliaSourceModule } from '../folia-bridge/module.js'
 import { createFoliaSource } from '../folia-bridge/bridge.js'
 import { withAuthRetry } from '../folia-bridge/retry.js'
 import { fetchQishuiSeoPlayback } from './seo-playback.js'
 
-export const SOURCE_ID = 'qishui'
+export const SOURCE_ID = manifest.sources[0].id
 
 // The ticket guard of the car-machine client lapses about every six hours.
 const GUARD_CODE = /28001008/
@@ -69,6 +70,13 @@ export function createQishuiFoliaSource() {
   })
 }
 
-export function resetQishuiFolia() {
-  current = null
+export function resetQishuiFolia(instance = current) {
+  if (current === instance) current = null
 }
+
+export const sourceModule = foliaSourceModule({
+  id: SOURCE_ID,
+  configure: configureQishuiFolia,
+  createSource: createQishuiFoliaSource,
+  reset: resetQishuiFolia,
+})

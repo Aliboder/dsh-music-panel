@@ -4,19 +4,26 @@
 [kendu76/dsh-music-player](https://github.com/kendu76/dsh-music-player)
 (see `LICENSE` in this directory for the original license text).
 
-`navidrome.js` speaks OpenSubsonic (search3 / album / playlist / starred / lyrics) and is
-the only platform module left in this directory.
+## Built-in source modules
 
-NetEase Cloud Music, QQ Music, KuGou, Bodian and Qishui are **not** here any more: each is
-the ported Folia source module (`folia/sources/<platform>/`, mirrored verbatim),
-driven in the Host through `src/host/providers/sources/<platform>-folia/`. The old
-self-written NetEase/QQ protocol modules (request signing, QR login, stream and lyric
-lookup) and the old Bodian/Qishui adapters were retired with their tests once the ported
-sources answered every call.
+`sources/index.js` lists the trusted module entry points shipped with the plugin.
+The Host activates them synchronously before exposing HTTP. Each module owns its
+registration and cleanup. A failed activation is logged and the remaining modules
+continue loading. The registry contains only available sources.
 
-`index.js` in this directory is our own adapter. It hands Navidrome to the routes and
-delegates every `kugou` / `kugouLite` call to the ported KuGou source
-(`sources/kugou-folia/`) one line at a time; NetEase and QQ never reach it.
+- NetEase Cloud Music, QQ Music, Bodian and Qishui use `sources/folia-bridge/module.js`.
+  Their Folia manifests, main and client entries are compiled into separate bundles.
+- KuGou maps the upstream `kugou` ID to the existing `kugouLite` ID in
+  `sources/kugou-folia/module.js`. Its capability table lives with the module.
+- LX Music loads its saved configuration asynchronously. The management endpoint
+  remains available while disabled. Only an enabled source with an active script
+  appears in the registry. Imported scripts run in the LX sandbox.
+- `sources/navidrome/module.js` adapts the OpenSubsonic client in `navidrome.js`.
+  The local module in `sources/local.js` receives the scanner and lyrics reader from DSH.
+
+`sources/modules.js` limits each module to its own ID and releases only the instance
+it registered. `sources/omni.js` routes calls to registered sources. The protocol
+facade in this directory serves KuGou and Navidrome.
 
 These endpoints are unofficial and can change or rate-limit at any time.
 Failures must stay inside the online view and never affect the local library.

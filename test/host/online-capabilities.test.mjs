@@ -10,14 +10,17 @@
  * playlistTrackMutations 就是这样：实现存在，入口与路由永远被挡住）。
  */
 import assert from 'node:assert/strict'
-import { ONLINE_SPECS, registry } from '../../src/host/providers/sources/index.js'
+import { registry } from '../../src/host/providers/sources/index.js'
+import { adapterSpecs, registerAdapters } from './adapter-sources.mjs'
+
+registerAdapters()
 
 const reached = (what) => {
   const error = new Error('reached upstream: ' + what)
   error.reached = true
   throw error
 }
-// 这张表只走 ONLINE_SPECS（酷狗概念版 / Navidrome）：网易云与 QQ 是各自注册的
+// 这张表只走 adapterSpecs（酷狗概念版 / Navidrome）：网易云与 QQ 是各自注册的
 // Folia 源对象，不经过改编器，能力一致性由它们自己的源测试守住。
 const realFetch = globalThis.fetch
 globalThis.fetch = async (url) => reached('fetch ' + String(url))
@@ -81,7 +84,7 @@ const failures = []
 const perProvider = new Map()
 let checked = 0
 try {
-  for (const spec of ONLINE_SPECS) {
+  for (const spec of adapterSpecs) {
     const source = registry.require(spec.id)
     const caps = source.capabilities || {}
     for (const [method, gate] of Object.entries(GATE)) {
@@ -108,7 +111,7 @@ try {
 
 assert.deepEqual(failures, [], 'every declared capability reaches its implementation')
 assert.ok(checked > 40, 'the check really walked the surface (' + checked + ' calls)')
-for (const spec of ONLINE_SPECS) {
+for (const spec of adapterSpecs) {
   assert.ok((perProvider.get(spec.id) || 0) >= 10, spec.id + ' exercises a real share of its declared surface')
 }
 console.log('online-capabilities.test.mjs ok (' + checked + ' capability calls)')
