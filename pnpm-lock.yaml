@@ -59,6 +59,9 @@ importers:
       pinyin-pro:
         specifier: ^3.29.5
         version: 3.29.5
+      playwright-core:
+        specifier: 1.66.1
+        version: 1.66.1
       qishui-music-api:
         specifier: 0.2.2
         version: 0.2.2
@@ -1564,6 +1567,11 @@ packages:
 
   pinyin-pro@3.29.5:
     resolution: {integrity: sha512-Fk5YoRmtdHqJWqAuzYVG/NzvzeCbaG+ZEwbY6Nbps3QAIrvQQEtcm49frcyCM8i2b5najnzPDtYqrHRYTTiuwQ==}
+
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   pngjs@5.0.0:
     resolution: {integrity: sha512-40QW5YalBNfQo5yRYmiw7Yz6TKKVr3h6970B2YE+3fQpsWcrbj1PzJgxeJ19DRQjhMbKPIuMY8rFaXc8moolVw==}
@@ -3497,6 +3505,8 @@ snapshots:
       sonic-boom: 1.4.1
 
   pinyin-pro@3.29.5: {}
+
+  playwright-core@1.66.1: {}
 
   pngjs@5.0.0: {}
 

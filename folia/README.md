@@ -22,6 +22,9 @@
 
 ## 命令
 
+洛雪音源的镜像来自 [Folia 20381e2a](https://github.com/chthollyphile/folia-major/tree/20381e2ad5faa65f5effd6419c918ab10c8d1761/sources/lxmusic)。
+其中 `main/scripts.ts` 比旧参考目录多了上游读取已保存音质的修复，已按旧参考的摘要登记。更新参考目录到该提交后可用 `--update` 移除这一条。
+
 ```bash
 node scripts/check-folia-mirror.mjs                # 路径 1:1 + 内容逐字节（适配清单除外）
 node scripts/check-folia-mirror.mjs --list-missing # 另列出还没镜像的上游文件

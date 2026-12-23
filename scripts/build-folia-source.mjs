@@ -21,6 +21,13 @@ const KIT_INDEX = join(ROOT, 'folia/packages/folium-source-kit/src/index.ts')
 
 /** 每个平台：入口、产物、要在运行时从 node_modules 解析的包（打进 bundle 之外）。 */
 const PLATFORMS = {
+  lxmusic: {
+    entry: 'src/folia-build/lxmusic-host-entry.ts',
+    out: 'src/host/vendor/lxmusic-folia/source.bundle.mjs',
+    external: ['playwright-core'],
+    alias: { 'node:fs': 'src/folia-adapters/source-host/lx-upload.ts' },
+    sandbox: 'folia/sources/lxmusic/main/sandbox/entry.ts',
+  },
   bodian: {
     entry: 'src/folia-build/bodian-host-entry.ts',
     out: 'src/host/vendor/bodian-folia/source.bundle.mjs',
@@ -156,6 +163,14 @@ try {
     const text = await bundleOf(id)
     // 与 bundle 一起服务的文件（网易云的工作线程是磁盘文件）逐字节复制过去。
     const extraFiles = (platform.files ?? []).map(([from, to]) => ({ to: join(ROOT, to), text: readFileSync(join(ROOT, from)) }))
+    if (platform.sandbox) {
+      // 沙箱运行环境只能使用浏览器 API，别把 Node 宿主的依赖打进去。
+      const runtime = await build({
+        entryPoints: [join(ROOT, platform.sandbox)], bundle: true, write: false,
+        platform: 'browser', format: 'cjs', target: 'es2022', legalComments: 'none',
+      })
+      extraFiles.push({ to: join(dirname(out), 'sandbox.cjs'), text: Buffer.from(runtime.outputFiles[0].text.replace(/\r\n/g, '\n')) })
+    }
     if (check) {
       let current = ''
       try { current = readFileSync(out, 'utf8') } catch { current = '' }

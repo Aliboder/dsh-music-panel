@@ -96,7 +96,13 @@ Folia 的在线层架构。
 | `qishui-music-api` | 0.2.2 | MIT | 汽水音乐：Host 侧已注册为在线平台，提供扫码登录、搜索、播放地址、歌词、歌单与喜欢 |
 | `kugoumusicapi` | 1.6.0（vendored in `src/host/vendor/kugoumusicapi/`） | MIT，全文见该目录 `LICENSE` | 酷狗：Host 侧的全部平台请求（扫码登录、搜索、取链、歌词、歌单、云盘、排行、写入），由移植的 Folia 音源模块调用；版本与上游 `sources/kugou/package.json` 一致 |
 
+## Playwright
+
+- [playwright-core](https://github.com/microsoft/playwright) 1.66.1（Apache-2.0）。洛雪音源通过它驱动本机浏览器的独立沙箱，不随插件分发浏览器。
+
 ## Folia
+
+- 洛雪音源的脚本管理、沙箱运行环境、网络出口、曲库、歌词和播放转发来自 [Folia sources/lxmusic](https://github.com/chthollyphile/folia-major/tree/20381e2ad5faa65f5effd6419c918ab10c8d1761/sources/lxmusic)。原始接入贡献者为 baixiao0919。插件不提供自定义源脚本。
 
 - Project: https://github.com/chthollyphile/folia-major
 - License: AGPL-3.0-only
