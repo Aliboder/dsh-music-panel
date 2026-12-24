@@ -40,6 +40,12 @@ globalThis.fetch = async (url, options) => {
   const path = String(url).replace(/^https?:\/\/localhost\//, '')
   const body = options && typeof options.body === 'string' ? JSON.parse(options.body) : null
   calls.push({ path, body })
+  if (path === 'music/state' && !body) return response({ ok: true, state: {
+    queue: ['D:/music/resume.flac'], index: 0, positionSec: 36.4, durationSec: 125,
+  } })
+  if (path === 'music/library') return response({ ok: true, tracks: [
+    { path: 'D:/music/resume.flac', durationSec: 125, title: 'Resume' },
+  ] })
   if (path === 'music/hifi/config') return response({ ok: true, config: body })
   if (path === 'music/hifi/load') { lastLoad = body; return response({ ok: true, result: { ok: true } }) }
   if (path === 'music/hifi/play' || path === 'music/hifi/pause' || path === 'music/hifi/seek' || path === 'music/hifi/stop') {
@@ -68,7 +74,7 @@ const window = {
   AudioContext: function () { return { state: 'running', currentTime: 0, createGain: () => ({ gain: { value: 1, setValueAtTime() {}, setTargetAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {}, cancelAndHoldAtTime() {} }, connect() {}, disconnect() {} }), destination: {}, resume() { return Promise.resolve() }, close() {} } },
   webkitAudioContext: function () { return this.AudioContext() },
   localStorage: {
-    getItem: (key) => (key === 'music.prefs.v2' ? JSON.stringify({ hifiEnabled: true, hifiExclusive: true, volume: 0.8 }) : null),
+    getItem: (key) => (key === 'music.prefs.v2' ? JSON.stringify({ hifiEnabled: true, hifiExclusive: true, volume: 0.8, resumeOnStart: true }) : null),
     setItem: (key, value) => { window.localStorage.__saved = { key, value } },
   },
   addEventListener() {},
@@ -143,10 +149,10 @@ assert.ok(navLoad, 'Navidrome playback calls the Host mpv load endpoint')
 assert.ok(String(navLoad.body.url).includes('/music/online/stream'), 'Navidrome goes through the local stream proxy')
 assert.ok(String(navLoad.body.url).includes('provider=navidrome'))
 assert.equal(navLoad.body.path, undefined)
-player.playMoment({ path: 'D:/music/bookmark.flac', durationSec: 125, title: 'Book' }, 36.4)
+player.tryRestore()
 await new Promise(resolve => setTimeout(resolve, 30))
-const mark = calls.filter(call => call.path === 'music/hifi/load').at(-1)
-assert.equal(mark.body.startSec, 36.4)
-assert.equal(player.getSnapshot().queue.length, 2, 'jumping to a bookmark preserves the previous queue')
+const restored = calls.filter(call => call.path === 'music/hifi/load').at(-1)
+assert.equal(restored.body.path, 'D:/music/resume.flac')
+assert.equal(restored.body.startSec, 36.4, 'HiFi restores the saved playback position')
 player.attachAudio(null)
 console.log('hifi-routing.test.mjs ok')

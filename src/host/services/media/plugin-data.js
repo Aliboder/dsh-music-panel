@@ -17,7 +17,6 @@ const CATEGORIES = [
   // Every store writes a `.bak` copy next to the live file (json-store.js); clearing the
   // category has to remove it too or the next read resurrects the data (readJsonWithBackup).
   { id: 'favorites', label: 'favorites', names: ['favorites.json', 'favorites.json.bak'] },
-  { id: 'notes', label: 'notes', names: ['song-notes.json', 'song-notes.json.bak'] },
   { id: 'playlists', label: 'playlists', names: ['playlists.json', 'playlists.json.bak'] },
   // 可重建索引包括 SQLite 的事务文件和异常恢复时隔离的损坏库。
   { id: 'library', label: 'library', names: ['library.db', 'library.db-wal', 'library.db-shm', 'library.db-journal', 'library.db.invalid'] },
@@ -110,7 +109,7 @@ export async function inspectData(dir) {
 }
 
 /** Categories a single row may clear; settings and accounts are only cleared wholesale. */
-export const CLEARABLE_CATEGORIES = ['favorites', 'playlists', 'notes', 'stats', 'library', 'lyrics', 'playback', 'cache', 'trash', 'logs', 'other']
+export const CLEARABLE_CATEGORIES = ['favorites', 'playlists', 'stats', 'library', 'lyrics', 'playback', 'cache', 'trash', 'logs', 'other']
 
 /**
  * Remove one category's entries from the plugin data directory. Settings and sign-ins are

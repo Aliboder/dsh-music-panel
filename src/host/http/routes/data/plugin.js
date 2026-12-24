@@ -7,7 +7,6 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fail, readJson, sendJson } from '../../http.js'
-import { readNotes, changeNotes } from '../../../stores/song-notes.js'
 import { inspectData } from '../../../services/media/plugin-data.js'
 import { clearAllPluginData, clearOneCategory } from '../../../app/data-clear.js'
 
@@ -17,15 +16,6 @@ function err(res, ...args) { fail(res, ...args); return true }
 export async function handleDataPluginRoutes(ctx, req, res, route) {
   const { settings, lyricRecords, LYRIC_EXPORT_EXT, lyricExportName, resetData, favorites, playlists, stats, playback, mediaCache } = ctx
   const { pathname, method } = route
-
-  if (pathname === '/notes' && method === 'GET') return ok(res, 200, await readNotes(settings.dir))
-  if (pathname === '/notes' && method === 'POST') {
-    try {
-      const updated = await changeNotes(settings.dir, await readJson(req, 32 * 1024 * 1024))
-      if (!updated) return err(res, 409, 'CONFLICT', '笔记已更新，请重新打开')
-      return ok(res, 200, updated)
-    } catch (error) { return err(res, 400, 'NOTES_WRITE', error.message) }
-  }
 
   if (pathname === '/data' && method === 'GET') {
     try {

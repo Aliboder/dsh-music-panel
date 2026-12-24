@@ -66,7 +66,7 @@ var MP_I18N_EN_DATA = {
     'data.clearBalanceTitle': 'Clear smart balance data',
     'data.clearBalanceText': 'Deletes the loudness-balance history.',
     'data.clearAllTitle': 'Clear cache details',
-    'data.clearAllText': 'Clears playlist data, song notes, lyrics, covers, media files, analysis and smart balance data; settings, sign-ins and music files stay.',
+    'data.clearAllText': 'Clears playlist data, lyrics, covers, media files, analysis and smart balance data; settings, sign-ins and music files stay.',
     'data.exportDone': 'Exported {n} lyrics',
     'data.exportEmpty': 'No lyrics to export',
     'data.watchEnable': 'Automatically rescan imported folders',

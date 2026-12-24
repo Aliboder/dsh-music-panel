@@ -8,5 +8,3 @@ export { NavidromeScrobbleSessionTracker } from '../../folia/src/utils/navidrome
 export { applyQueueBatchOperation } from '../../folia/src/utils/queueBatchOperations'
 export { buildQueueSearchIndex, evaluateQueueSearch } from '../../folia/src/components/command-palette/queueSearch'
 export { serializeFoliaPlaylistFile, parseFoliaPlaylistFile, buildFoliaLocalMatchIndex, matchFoliaLocalSong } from '../../folia/src/services/foliaPlaylist/foliaPlaylistFile'
-export { normalizeTagName, tagKeyOf, formatNoteAt, normalizeCommentAt, timelineMarks, sortComments } from '../../folia/src/components/song-notes/songNotesModel'
-export { serializeSongNotesFile, readSongNotesFileText } from '../../folia/src/components/song-notes/songNotesFile'

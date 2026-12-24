@@ -322,31 +322,23 @@ test('队尾续歌时连点下一首只取一批，暂停后到达的歌曲不�
   assert.equal(state.playing, false)
 })
 
-test('时间书签保留原队列，快速切换不会把时间点带到下一首', async () => {
+test('等待元数据时切换歌曲，旧音轨的延迟跳转不影响新歌', async () => {
   player.setPlayMode('sequence')
-  const list = [track('memo-a'), track('memo-b')]
+  const list = [track('first-seek'), track('second-seek')]
   player.playList(list, 0)
   await settle()
-  player.playMoment(track('memo-c'), 37)
-  await settle()
+  player.seek(37)
   player.getActiveAudio().dispatch('loadedmetadata')
   await settle()
-  assert.equal(player.getTime().currentTime, 37)
   assert.equal(player.getActiveAudio().currentTime, 37)
-  assert.deepEqual(player.getSnapshot().queue.map(x => x.title), ['memo-a', 'memo-c', 'memo-b'])
-  player.getActiveAudio().currentTime = 0
-  player.playMoment(list[0], 79)
   player.playList(list, 1)
   await settle()
-  player.getActiveAudio().dispatch('loadedmetadata')
+  player.seek(93)
+  player.playList(list, 0)
   await settle()
-  assert.equal(player.getActiveAudio().currentTime, 0)
-  // The old file arrived but its metadata did not. Reusing the deck must cancel the seek.
-  player.playMoment(list[0], 93)
-  await settle()
-  player.playList(list, 1)
-  await settle()
-  player.getActiveAudio().dispatch('loadedmetadata')
-  assert.equal(player.getActiveAudio().currentTime, 0)
+  const audio = player.getActiveAudio()
+  audio.currentTime = 0
+  audio.dispatch('loadedmetadata')
+  assert.equal(audio.currentTime, 0)
   player.clearQueue()
 })

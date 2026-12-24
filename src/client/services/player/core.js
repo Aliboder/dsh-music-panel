@@ -1794,7 +1794,7 @@ var mseFallbackToken = -1
   function load(at, autoplay) {
     var item = state.queue[at]
     if (!item) return
-    // A bookmark can outlive a cancelled load. Never seek the next song to that bookmark.
+    // A cancelled resume must not seek a different song to the previous position.
     if (pendingResumePath !== null && pendingResumePath !== item.path) pendingResumeSeconds = null
     pendingResumePath = pendingResumeSeconds === null ? null : item.path
     // 新的加载（无论手动还是失败后排队的那次）让旧的「失败后跳曲」与排队中的电台续批作废。
@@ -2787,17 +2787,6 @@ var mseFallbackToken = -1
     /** 主动退出电台会话（外部没有别的出口时用；内部换队列/切模式也会自动退出）。 */
     exitRadio: function () {
       return leaveRadio('api')
-    },
-    playMoment: function (item, seconds) {
-      pendingResumeSeconds = Math.max(0, Number(seconds) || 0)
-      pendingResumePath = item.path
-      if (state.podcastMode || radioSession !== null || !state.queue.length || state.index < 0) return api.playList([item], 0)
-      var index = state.queue.findIndex(function (entry) { return entry.path === item.path })
-      if (index < 0) {
-        api.enqueueNext(item)
-        index = state.index + 1
-      }
-      load(index, true)
     },
     playList: function (list, at) {
       if (!list || list.length === 0) return

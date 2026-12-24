@@ -340,7 +340,6 @@ function NowPlaying(props) {
             'div',
             { key: 'artist:' + trackPath, className: 'mp-np-artist-row' },
             h('div', { className: 'mp-np-artist' }, track ? trackArtistOf(track) : ''),
-            h(SongNotesButton),
             h(VolumeControl, {
               className: 'mp-np-meta-volume',
               value: snap.volume,

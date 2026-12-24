@@ -1,4 +1,4 @@
-// Shared Folia playlist and note representation. Only relative path hints travel.
+// Folia playlists carry only relative path hints for local tracks.
 function mpLocalMatchHint(track) {
   var parts = String(track.path).replace(/\\/g, '/').split('/')
   var name = parts[parts.length - 1]

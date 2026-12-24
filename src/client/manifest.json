@@ -148,7 +148,6 @@
     "src/client/components/library/tools.bundle.js",
     "src/client/components/library/portable.js",
     "src/client/components/library/m3u.js",
-    "src/client/components/library/song-notes.js",
     "src/client/components/library/organizer-model.js",
     "src/client/components/library/organizer.js",
     "src/client/components/online/store.js",
