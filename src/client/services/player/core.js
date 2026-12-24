@@ -2783,6 +2783,12 @@ var mseFallbackToken = -1
     exitRadio: function () {
       return leaveRadio('api')
     },
+    playMoment: function (item, seconds) {
+      var index = state.queue.findIndex(function (entry) { return entry.path === item.path })
+      pendingResumeSeconds = Math.max(0, Number(seconds) || 0)
+      if (index >= 0) load(index, true)
+      else api.playList([item], 0)
+    },
     playList: function (list, at) {
       if (!list || list.length === 0) return
       if (!radioStarting && radioSession !== null) leaveRadio('replaced')

@@ -178,6 +178,7 @@ function createCacheTab(deps) {
         return Promise.all([
           clearHostCategory('favorites'),
           clearHostCategory('playlists'),
+          clearHostCategory('notes'),
           clearHostCategory('lyrics'),
           clearCacheCategory('cover'),
           clearCacheCategory('audio'),
@@ -289,6 +290,11 @@ function createCacheTab(deps) {
     var detailRows = [
       detailRow('playlists', t('data.rowPlaylists'), playlistsBytes, clearButton(function () {
         confirmClear('data.clearPlaylistsTitle', 'data.clearPlaylistsText', clearPlaylistsData)
+      })),
+      detailRow('notes', t('notes.title'), categoryBytes('notes'), clearButton(function () {
+        confirmClear('notes.clear', 'notes.clearText', function () {
+          runClear(function () { return clearHostCategory('notes') })
+        })
       })),
       detailRow('lyrics', t('data.rowLyrics'), lyricsBytes, [
         h(Button, { key: 'export', variant: 'ghost', icon: 'download', disabled: busy, onClick: exportLyrics }, t('data.rowLyricsExport')),

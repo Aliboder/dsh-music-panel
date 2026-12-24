@@ -447,6 +447,10 @@ function ComponentGallery(props) {
             code: "h(Spinner)",
         }, h(Spinner), h('span', { className: 'mp-gallery-note' }, t('gallery.loading'))),
         h(GalleryCase, {
+            title: t('notes.title'), adapter: 'SongNotesButton',
+            code: "h(SongNotesButton, { all: true })",
+        }, h(SongNotesButton, { all: true })),
+        h(GalleryCase, {
             title: t('batch.open'), adapter: 'QueueManagerButton',
             code: "h(QueueManagerButton, { snap })",
         }, h(QueueManagerButton, { snap: { index: -1, queue: [] } })),

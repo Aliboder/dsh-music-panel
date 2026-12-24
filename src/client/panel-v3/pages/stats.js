@@ -248,7 +248,7 @@ function P3StatsPage(props) {
   }
   return h(P3GridPage, {
     route: props.route, library: library, online: props.online, prefs: props.prefs,
-    actions: ranges, className: 'mpv3-listening',
+    actions: h(React.Fragment, null, h(SongNotesButton, { all: true }), ranges), className: 'mpv3-listening',
   }, h('div', {
     role: 'tabpanel', id: 'mp-stats-range-' + range + '-panel',
     'aria-labelledby': 'mp-stats-range-' + range, 'aria-busy': busy,

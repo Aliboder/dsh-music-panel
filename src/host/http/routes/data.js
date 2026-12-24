@@ -17,7 +17,7 @@ import { withJsonLock } from '../../stores/json-store.js'
 export async function handleDataRoutes(ctx, req, res, route) {
   // Keep trash moves, restores and reset approvals in the same order, even
   // when the user has more than one panel open.
-  if (route.method === 'POST' && ['/remove', '/trash/restore', '/data/clear'].includes(route.pathname)) {
+  if (route.method === 'POST' && ['/remove', '/trash/restore', '/data/clear', '/notes'].includes(route.pathname)) {
     return withJsonLock(ctx.trash.dir, () => dispatchDataRoutes(ctx, req, res, route))
   }
   return dispatchDataRoutes(ctx, req, res, route)

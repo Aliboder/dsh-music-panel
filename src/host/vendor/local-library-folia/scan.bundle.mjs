@@ -721,6 +721,22 @@ var getNavidromeScrobbleThresholdSeconds = (durationMs) => {
   return Math.min(FALLBACK_SCROBBLE_THRESHOLD_SECONDS, durationMs / 1e3 * 0.5);
 };
 
+// folia/src/components/song-notes/songNotesModel.ts
+var SONG_NOTE_MAX_TEXT = 1e4;
+var SONG_NOTE_MAX_TAG_LENGTH = 64;
+var normalizeTagName = (raw) => {
+  const name = raw.replace(/^[#＃\s]+/u, "").replace(/\s+/gu, " ").trim();
+  if (!name) return null;
+  return Array.from(name).slice(0, SONG_NOTE_MAX_TAG_LENGTH).join("");
+};
+var tagKeyOf = (name) => name.toLocaleLowerCase();
+var normalizeCommentText = (raw) => Array.from(raw.trim()).slice(0, SONG_NOTE_MAX_TEXT).join("");
+var normalizeCommentAt = (at) => {
+  if (typeof at !== "number" || !Number.isFinite(at) || at < 0) return void 0;
+  return Math.round(at * 10) / 10;
+};
+var isKeepableComment = (text, at) => text.length > 0 || at !== void 0;
+
 // src/folia-build/local-library.ts
 async function planImport(handle, songs, previous) {
   try {
@@ -739,8 +755,13 @@ export {
   getNavidromeScrobbleThresholdSeconds,
   hasLegacyId3Tags,
   isIgnoredByFoliaMatchers,
+  isKeepableComment,
   isRelevantLocalLibraryChange,
   mapWithConcurrency,
+  normalizeCommentAt,
+  normalizeCommentText,
+  normalizeTagName,
   planImport,
-  repairLatin1DecodedGbkText
+  repairLatin1DecodedGbkText,
+  tagKeyOf
 };

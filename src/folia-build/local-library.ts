@@ -23,3 +23,4 @@ export async function planImport(handle, songs, previous) {
 }
 
 export { getNavidromeScrobbleThresholdSeconds } from '../../folia/src/utils/navidromeScrobble'
+export { normalizeCommentText, normalizeTagName, normalizeCommentAt, tagKeyOf, isKeepableComment } from '../../folia/src/components/song-notes/songNotesModel'

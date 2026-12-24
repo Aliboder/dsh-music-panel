@@ -81,6 +81,7 @@ function NowPlayingCapsule(props) {
       h(
         'div',
         { className: 'mp-cap-actions' },
+        h(SongNotesButton, { size: 19 }),
         h(IconButton, {
           icon: playModeIcon(mode),
           size: 20,

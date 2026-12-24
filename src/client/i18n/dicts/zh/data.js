@@ -66,7 +66,7 @@ var MP_I18N_ZH_DATA = {
     'data.clearBalanceTitle': '清空智能平衡数据',
     'data.clearBalanceText': '会删除响度均衡的历史记录。',
     'data.clearAllTitle': '清空缓存详情',
-    'data.clearAllText': '会清空歌单数据、歌词、封面、媒体文件、分析数据与智能平衡数据；设置、登录与音乐文件保留。',
+    'data.clearAllText': '会清空歌单数据、歌曲笔记、歌词、封面、媒体文件、分析数据与智能平衡数据；设置、登录与音乐文件保留。',
     'data.exportDone': '已导出 {n} 首歌词',
     'data.exportEmpty': '没有可导出的歌词',
     'data.watchEnable': '自动扫描已导入文件夹',

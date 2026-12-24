@@ -78,3 +78,37 @@ test('全量清空后调用 resetData', async () => {
     await rm(dir, { recursive: true, force: true })
   }
 })
+import { changeNotes, readNotes } from '../../src/host/stores/song-notes.js'
+import { readFile } from 'node:fs/promises'
+test('歌曲笔记按版本保存、本地迁移、导入去重，清空主文件与备份并拦截旧窗口', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-notes-'))
+  try {
+    const track = {path: 'C:/Music/sample.flac', title: 'Demo', artist:'A', durationSec:180, size:148}
+    const online = {path:'online:navidrome:42',onlineProvider:'navidrome', onlineId:'42',title:'Demo',cookie:'secret'}
+    const rows = [track,online].map(track => ({track,tags:['#FOCUS','focus'],comments:[{text:'标记',at:92.234},{text:'',at:0}]}))
+    const added = await changeNotes(dir,{op:'import',revision:'',rows})
+    assert.equal(added.rows.length,2)
+    assert.deepEqual(added.rows[0].tags,['FOCUS'])
+    assert.equal(added.rows[0].comments[0].at,92.2)
+    assert.equal(await changeNotes(dir,{op:'import',revision:'',rows}),null)
+    const src = async f => readFile('src/client/components/library/'+f+'.js','utf8')
+    const api = Function((await src('tools.bundle')) + (await src('portable')) + (await src('song-notes')) +
+      ';function mpLibraryTools(){return createLibraryTools()} return {mpReadNotes,mpWriteNotes}')()
+    const output = api.mpWriteNotes(added.rows)
+    assert.doesNotMatch(output.content,/secret|C:\//)
+    const moved = api.mpReadNotes(output.content, [{ ...track, path: 'E:/new/sample.flac' }])
+    assert.equal(moved.skip,0)
+    assert.equal(moved.rows[0].track.path, 'E:/new/sample.flac')
+    const merged = await changeNotes(dir,{op:'import',revision:added.revision, rows:api.mpReadNotes(output.content,[track]).rows})
+    assert.equal(merged.rows[0].comments.length,2)
+    const deleted = await changeNotes(dir,{op:'delete',revision:merged.revision,rows:[{track,tags:['FOCUS'],id:merged.rows[0].comments[0].id}]})
+    assert.equal(deleted.rows[0].comments.length,1)
+    assert.ok((await readFile(join(dir,'song-notes.json.bak'))).length)
+    await clearOneCategory({dir,roots:[],category:'notes',stores:{}})
+    assert.equal((await readNotes(dir)).rows.length,0)
+    assert.equal(await changeNotes(dir,{op:'import',revision:deleted.revision,rows}),null)
+    await changeNotes(dir,{op:'import',revision:'',rows})
+    await clearAllPluginData({dir,roots:[],resetData:async()=>{}})
+    assert.equal((await readNotes(dir)).rows.length,0)
+  } finally { await rm(dir,{recursive:true,force:true}) }
+})

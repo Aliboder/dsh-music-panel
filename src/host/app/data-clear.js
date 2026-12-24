@@ -21,6 +21,7 @@ import { CLEARABLE_CATEGORIES, clearData, clearDataCategory } from '../services/
 export const STORE_OF_CATEGORY = Object.freeze({
   favorites: 'favorites',
   playlists: 'playlists',
+  notes: null,
   stats: 'stats',
   library: 'library',
   lyrics: 'lyricRecords',
