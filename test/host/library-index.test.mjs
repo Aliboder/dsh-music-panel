@@ -189,3 +189,18 @@ test('目录监听复用 Folia 过滤与合并，只刷新变化的根目录', a
   watcher.stop()
   assert.equal(events.size, 0)
 })
+
+test('标签读取暂时失败时保留上次标题，重启后只重试失败项', async t => {
+  const { create, readMeta, file, parsed } = await setup(t)
+  await create().scan()
+  await writeFile(file, 'after update')
+  const failed = create({ readMeta: async (_, retry) => { retry(); return {} } })
+  const result = await failed.scan({ refresh: true })
+  assert.equal(result.tracks.find(row => row.path === file).title, 'first')
+  parsed.length = 0
+  const restart = create({ readMeta })
+  await restart.scan()
+  const final = await idle(restart)
+  assert.equal(final.tracks.find(row => row.path === file).title, 'after update')
+  assert.deepEqual(parsed, [file])
+})

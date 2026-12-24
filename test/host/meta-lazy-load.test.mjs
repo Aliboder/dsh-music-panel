@@ -52,13 +52,17 @@ try {
     unsynchronisedLyrics: { language: 'eng', text: '[00:01.00]First line' },
   })
   await writeFile(file, tags)
-  assert.equal((await readTrackMeta(file)).title, '', 'a loader error uses the normal empty fallback')
+  let retries = 0
+  const fallback = await readTrackMeta(file, () => { retries++ })
+  assert.equal(fallback.title, '', 'a loader error uses the normal empty fallback')
+  assert.equal(retries, 1, 'a loader error must mark the index entry for retry')
   assert.equal(resolutions, 1)
   const [meta, cover, lyrics] = await Promise.all([
-    readTrackMeta(file), readCover(file, 1), readEmbeddedLyrics(file),
+    readTrackMeta(file, () => { retries++ }), readCover(file, 1), readEmbeddedLyrics(file),
   ])
   assert.equal(resolutions, 2, 'all three readers share the retry')
   assert.equal(meta.title, 'Sample')
+  assert.equal(retries, 1, 'successful reads can be cached')
   assert.deepEqual(cover?.data, picture)
   assert.equal(lyrics?.lines[0].text, 'First line')
 } finally {

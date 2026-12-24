@@ -93,7 +93,8 @@ export function apply(ctx, rawConfig) {
   void settings.read().then((config) => {
     mediaCache.setDir(cacheDirFor(config))
     diag.setEnabled(config.diagnostics !== false)
-    return Promise.all([watcher.sync(), library.scan({ background: true })])
+    // 首次打开曲库时再启动后台校验，避免在宿主激活期间加载标签解析器（#45）。
+    return watcher.sync()
   }).catch(() => {})
   /**
    * Reset in-memory stores after the data directory has been cleared. The route

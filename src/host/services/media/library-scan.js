@@ -78,10 +78,14 @@ export async function scanLibraryRoot({ root, settings, previous, rebuild, signa
   progress.total += plan.changedEntries.length
   progress.reused += reused.length
   progress.removed += removed.length
+  const previousRows = new Map(songs.map(song => [song.id, song.row]))
   const changed = await mapWithConcurrency(plan.changedEntries, IMPORT_CONCURRENCY, async ({ file }) => {
     signal.throwIfAborted()
-    const track = await readTrack(root, file)
+    let retry = false
+    const track = await readTrack(root, file, () => { retry = true })
     progress.processed++
+    // 解析器初始化失败或下载器尚未释放文件，下轮即使属性未变也重新读。
+    if (retry) return { track: previousRows.get(file.path)?.track || track, version: -1 }
     return { track, version: EMBEDDED_METADATA_VERSION }
   })
   signal.throwIfAborted()

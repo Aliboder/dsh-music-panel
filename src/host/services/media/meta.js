@@ -43,8 +43,9 @@ function finite(value) {
  * unfamiliar file yields zeros, and the caller falls back to the file name.
  *
  * @param {string} file
+ * @param {() => void} [retry] 标记临时故障，避免索引永久缓存空标签。
  */
-export async function readTrackMeta(file) {
+export async function readTrackMeta(file, retry) {
   const empty = {
     title: '',
     artist: '',
@@ -56,8 +57,10 @@ export async function readTrackMeta(file) {
     codec: '',
     hasCover: false,
   }
+  let loaded = false
   try {
     const { parseFile } = await loadMusicMetadata()
+    loaded = true
     const meta = await parseFile(file, { duration: true })
     const common = meta.common ?? {}
     const format = meta.format ?? {}
@@ -72,7 +75,8 @@ export async function readTrackMeta(file) {
       codec: textOf(format.codec),
       hasCover: Array.isArray(common.picture) && common.picture.length > 0,
     }
-  } catch {
+  } catch (error) {
+    if (!loaded || ['EBUSY', 'EACCES', 'EPERM', 'EIO', 'ENOENT'].includes(error?.code)) retry?.()
     return empty
   }
 }

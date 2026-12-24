@@ -18,7 +18,7 @@ function uniqueTracks(tracks) {
   const seen = new Set()
   const out = []
   for (const track of tracks) {
-    const key = String(track.path).toLowerCase()
+    const key = process.platform === 'win32' ? track.path.toLowerCase() : track.path
     if (seen.has(key)) continue
     seen.add(key)
     out.push(track)
@@ -67,8 +67,8 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
   let closed = false
   const statsWrites = new Set()
 
-  async function readTrack(root, file) {
-    const meta = await readMeta(file.path)
+  async function readTrack(root, file, retry) {
+    const meta = await readMeta(file.path, retry)
     const title = meta.title || fallbackTitle(file.path)
     const keys = searchKeysOf([title, meta.artist, meta.album].filter(Boolean).join(' '))
     return {
@@ -91,7 +91,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       task = null
       lastCheck = 0
       const missing = active.filter(root => !catalog.has(root))
-      if (index && missing.length) {
+      if (index && missing.length > 0) {
         for (const [root, state] of index.load(missing)) catalog.set(root, state)
       }
       for (const root of catalog.keys()) if (!roots.includes(root)) catalog.delete(root)
