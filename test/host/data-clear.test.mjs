@@ -1,6 +1,8 @@
 /** 「清空插件数据」唯一真源（host/app/data-clear.js）的单测。 */
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { fakeReq, fakeRes } from '../helpers.mjs'
+import { handleDataRoutes } from '../../src/host/http/routes/data.js'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -110,5 +112,27 @@ test('歌曲笔记按版本保存、本地迁移、导入去重，清空主文�
     await changeNotes(dir,{op:'import',revision:'',rows})
     await clearAllPluginData({dir,roots:[],resetData:async()=>{}})
     assert.equal((await readNotes(dir)).rows.length,0)
+  } finally { await rm(dir,{recursive:true,force:true}) }
+})
+
+test('两个窗口同时保存时刻时只接受一份，另一个收到版本冲突提示', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-notes-api-'))
+  try {
+    const ctx = { settings: {dir}, trash: {dir:join(dir, 'trash')} }
+    async function call(body) {
+      const res = fakeRes()
+      const method = body ? 'POST' : 'GET'
+      const req = fakeReq('/music/notes',method,{},body ? JSON.stringify(body) : '')
+      assert.equal(await handleDataRoutes(ctx,req,res,{method,pathname:'/notes'}),true)
+      return res
+    }
+    const empty = (await call()).json()
+    const save = text => call({ op: 'save', revision: empty.revision,
+      rows:[{ track:{ path:'C:/demo.flac' }, comments:[{ text, at:12.3 }] }] })
+    const results = await Promise.all([save('A'),save('B')])
+    assert.deepEqual(results.map(res => res.status).sort(), [200,409])
+    const notes = (await call()).json()
+    assert.equal(notes.rows[0].comments.length,1)
+    assert.equal(notes.revision,results.find(res => res.status === 200).json().revision)
   } finally { await rm(dir,{recursive:true,force:true}) }
 })

@@ -19,7 +19,7 @@ function p3MatchM3u(text, tracks, signal, portable) {
       signal.addEventListener('abort', abort, { once: true })
       worker.onmessage = function (event) { stop(); resolve(event.data) }
       worker.onerror = abort
-      worker.postMessage({ text: text, songs: portable ? tracks.map(mpLocalHint) : tracks.map(function (item) { return { id: item.path, filePath: item.path } }) })
+      worker.postMessage({ text: text, songs: portable ? tracks.map(mpLocalMatchHint) : tracks.map(function (item) { return { id: item.path, filePath: item.path } }) })
     } catch (error) { stop(); reject(error) }
   })
 }

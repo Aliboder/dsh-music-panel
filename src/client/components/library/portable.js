@@ -1,10 +1,17 @@
 // Shared Folia playlist and note representation. Only relative path hints travel.
-function mpLocalHint(track) {
+function mpLocalMatchHint(track) {
   var parts = String(track.path).replace(/\\/g, '/').split('/')
   var name = parts[parts.length - 1]
   return { id: track.path, fileName: name, filePath: parts.slice(-2).join('/'),
-    title: track.title || name, fileSize: Number(track.size) || 0, duration: Math.round((track.durationSec || 0) * 1000),
-    importedMetadata: { albumName: track.album || '', artistNames: mpLibraryTools().splitLocalLibraryArtistNames(track.artist || '') } }
+    fileSize: Number(track.size) || 0, duration: Math.round((track.durationSec || 0) * 1000) }
+}
+
+// Only exported rows need artist parsing. An import can index the entire library.
+function mpLocalHint(track) {
+  var hint = mpLocalMatchHint(track)
+  hint.title = track.title || hint.fileName
+  hint.importedMetadata = { albumName: track.album || '', artistNames: mpLibraryTools().splitLocalLibraryArtistNames(track.artist || '') }
+  return hint
 }
 
 function mpPortableEntry(track) {
@@ -29,7 +36,7 @@ function mpReadPortable(entry, index, tools) {
   var nas = entry.source === 'navidrome'
   var provider = nas ? 'navidrome' : song.sourceRef.providerId
   var id = nas ? entry.navidrome.id : song.sourceRef.mediaId
-  if (!id || /[\x00-\x1f]|:\/\/|[?#]/.test(id) || provider === 'local') return null
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(provider || '') || !id || id.length > 512 || /[\x00-\x1f]|:\/\/|[?#]/.test(id) || provider === 'local') return null
   return { path: 'online:' + provider + ':' + id, online: { provider: provider, id: id,
     title: song.name, artist: (song.artists || []).map(function (a) { return a.name }).join(' / '),
     album: song.album?.name || '', durationSec: (song.durationMs || 0) / 1000 } }

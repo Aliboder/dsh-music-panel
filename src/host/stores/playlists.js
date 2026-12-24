@@ -19,9 +19,9 @@ const DEFAULT_NAME = '新建播放列表'
 
 // A portable reference has no session, stream URL, artwork URL or provider payload.
 export function playlistReferences(entries, paths) {
-  const allowed = new Set(paths)
   const result = {}
-  if (!Array.isArray(entries)) return result
+  if (!Array.isArray(entries) || !entries.length) return result
+  const allowed = new Set(paths)
   const text = value => typeof value === 'string' ? value.slice(0, 500) : ''
   for (const row of entries.slice(0, MAX_TRACKS)) {
     const provider = text(row?.provider)
@@ -35,9 +35,11 @@ export function playlistReferences(entries, paths) {
   return result
 }
 
-function portable(entries, paths) {
-  const refs = Object.values(playlistReferences(entries, paths))
-  return refs.length ? { onlineEntries: refs } : {}
+function playlistTracks(paths, entries) {
+  const trackPaths = normalizeTrackPaths(paths)
+  if (!Array.isArray(entries) || !entries.length) return { trackPaths }
+  const onlineEntries = Object.values(playlistReferences(entries, trackPaths))
+  return onlineEntries.length ? { trackPaths, onlineEntries } : { trackPaths }
 }
 
 function cleanName(value) {
@@ -74,8 +76,7 @@ export function createPlaylists({ dir }) {
       .map((row) => ({
         id: typeof row.id === 'string' && row.id !== '' ? row.id : randomUUID(),
         name: cleanName(row.name) || DEFAULT_NAME,
-        trackPaths: normalizeTrackPaths(row.trackPaths),
-        ...portable(row.onlineEntries, normalizeTrackPaths(row.trackPaths)),
+        ...playlistTracks(row.trackPaths, row.onlineEntries),
         createdAt: Number.isFinite(row.createdAt) ? row.createdAt : Date.now(),
         updatedAt: Number.isFinite(row.updatedAt) ? row.updatedAt : Date.now(),
       }))
@@ -100,8 +101,7 @@ export function createPlaylists({ dir }) {
       const playlist = {
         id: randomUUID(),
         name: cleanName(name) || DEFAULT_NAME,
-        trackPaths: normalizeTrackPaths(initialPaths),
-        ...portable(onlineEntries, normalizeTrackPaths(initialPaths)),
+        ...playlistTracks(initialPaths, onlineEntries),
         createdAt: now,
         updatedAt: now,
       }

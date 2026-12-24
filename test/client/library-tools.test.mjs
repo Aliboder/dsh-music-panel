@@ -102,14 +102,18 @@ test('取消查询中断等待中的请求并忽略迟到结果', async () => {
 
 test('Folia 歌单跨设备恢复本地和两个在线源，跳过重复、歧义和非法 id，不带凭据', async () => {
   const code = await readFile('src/client/components/library/portable.js', 'utf8')
-  const api = Function('mpLibraryTools', code + ';return {mpWritePlaylist,mpPortablePlaylist,mpLocalHint}')(() => tools)
+  const api = Function('mpLibraryTools', code + ';return {mpWritePlaylist,mpPortablePlaylist,mpLocalHint,mpLocalMatchHint,mpReadPortable}')(() => tools)
   const song = { title: 'Title', artist: 'Artist', album: 'Album', durationSec: 182, size: 800, path: 'C:/Users/A/Music/song.flac' }
   const qq = { ...song, onlineProvider: 'qq', onlineId: '42', cookie: 'secret', onlineUrl: 'https://example.invalid/?auth=secret' }
   const nas = { ...qq, onlineProvider: 'navidrome', onlineId: 's1', server: 'secret' }
   const output = api.mpWritePlaylist('Trip', [song, qq, nas, qq])
   assert.doesNotMatch(output.content, /secret|Users|auth=/)
   const next = { ...song, path: 'E:/new/song.flac' }
-  const view = api.mpPortablePlaylist(output.content, [next].map(api.mpLocalHint), tools)
+  const hint = api.mpLocalMatchHint({ ...next, get artist() { throw Error('unnecessary metadata access') } })
+  assert.equal(hint.fileSize, 800)
+  assert.equal(hint.importedMetadata, undefined)
+  assert.equal(api.mpReadPortable({source:'online',song:{sourceRef:{providerId:'qq',mediaId:'a'.repeat(513)}}},null,tools), null)
+  const view = api.mpPortablePlaylist(output.content, [hint], tools)
   assert.deepEqual(view.trackPaths,[next.path, 'online:qq:42','online:navidrome:s1'])
   assert.equal(view.skipped, 1)
   assert.equal(api.mpPortablePlaylist(output.content, [next,{...next,path:'D:/new/song.flac'}].map(api.mpLocalHint),tools).skipped, 2)

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "15328a5d4862"
+    var CLIENT_BUILD = "3b5ae489e559"
 
     // ── src/client/app/runtime.js
     /**
@@ -36449,12 +36449,19 @@ window.__ModuleLoader__.load({
 
     // ── src/client/components/library/portable.js
     // Shared Folia playlist and note representation. Only relative path hints travel.
-    function mpLocalHint(track) {
+    function mpLocalMatchHint(track) {
       var parts = String(track.path).replace(/\\/g, '/').split('/')
       var name = parts[parts.length - 1]
       return { id: track.path, fileName: name, filePath: parts.slice(-2).join('/'),
-        title: track.title || name, fileSize: Number(track.size) || 0, duration: Math.round((track.durationSec || 0) * 1000),
-        importedMetadata: { albumName: track.album || '', artistNames: mpLibraryTools().splitLocalLibraryArtistNames(track.artist || '') } }
+        fileSize: Number(track.size) || 0, duration: Math.round((track.durationSec || 0) * 1000) }
+    }
+
+    // Only exported rows need artist parsing. An import can index the entire library.
+    function mpLocalHint(track) {
+      var hint = mpLocalMatchHint(track)
+      hint.title = track.title || hint.fileName
+      hint.importedMetadata = { albumName: track.album || '', artistNames: mpLibraryTools().splitLocalLibraryArtistNames(track.artist || '') }
+      return hint
     }
 
     function mpPortableEntry(track) {
@@ -36479,7 +36486,7 @@ window.__ModuleLoader__.load({
       var nas = entry.source === 'navidrome'
       var provider = nas ? 'navidrome' : song.sourceRef.providerId
       var id = nas ? entry.navidrome.id : song.sourceRef.mediaId
-      if (!id || /[\x00-\x1f]|:\/\/|[?#]/.test(id) || provider === 'local') return null
+      if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(provider || '') || !id || id.length > 512 || /[\x00-\x1f]|:\/\/|[?#]/.test(id) || provider === 'local') return null
       return { path: 'online:' + provider + ':' + id, online: { provider: provider, id: id,
         title: song.name, artist: (song.artists || []).map(function (a) { return a.name }).join(' / '),
         album: song.album?.name || '', durationSec: (song.durationMs || 0) / 1000 } }
@@ -36546,7 +36553,7 @@ window.__ModuleLoader__.load({
           signal.addEventListener('abort', abort, { once: true })
           worker.onmessage = function (event) { stop(); resolve(event.data) }
           worker.onerror = abort
-          worker.postMessage({ text: text, songs: portable ? tracks.map(mpLocalHint) : tracks.map(function (item) { return { id: item.path, filePath: item.path } }) })
+          worker.postMessage({ text: text, songs: portable ? tracks.map(mpLocalMatchHint) : tracks.map(function (item) { return { id: item.path, filePath: item.path } }) })
         } catch (error) { stop(); reject(error) }
       })
     }
@@ -36659,7 +36666,7 @@ window.__ModuleLoader__.load({
       var result = tools.readSongNotesFileText(text)
       if (result.kind !== 'folia') return null
       var byPath = new Map(tracks.map(function (track) { return [track.path, track] }))
-      var index = tools.buildFoliaLocalMatchIndex(tracks.map(mpLocalHint))
+      var index = tools.buildFoliaLocalMatchIndex(tracks.map(mpLocalMatchHint))
       var rows = []
       var skip = result.data.invalidCount + result.data.mismatchedIdCount
       for (var entry of result.data.songs) {

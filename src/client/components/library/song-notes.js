@@ -25,7 +25,7 @@ function mpReadNotes(text, tracks) {
   var result = tools.readSongNotesFileText(text)
   if (result.kind !== 'folia') return null
   var byPath = new Map(tracks.map(function (track) { return [track.path, track] }))
-  var index = tools.buildFoliaLocalMatchIndex(tracks.map(mpLocalHint))
+  var index = tools.buildFoliaLocalMatchIndex(tracks.map(mpLocalMatchHint))
   var rows = []
   var skip = result.data.invalidCount + result.data.mismatchedIdCount
   for (var entry of result.data.songs) {
