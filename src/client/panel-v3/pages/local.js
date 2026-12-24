@@ -130,7 +130,7 @@ function P3PlaylistPage(props) {
       h(P3Hero, {
         eyebrow: t('v2.playlist'),
         title: playlist.name,
-        coverSrc: cover ? trackCoverSrc(cover) : '',
+        coverSrc: cover ? trackCoverSrc(cover, 320) : '',
         meta: h('span', null, items.length + ' ' + t('p3.unitSong')),
         actions: h('div', { className: 'mpv3-hero-actions' },
           h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
@@ -166,7 +166,7 @@ function P3AlbumPage(props) {
     header: h(P3Hero, {
       eyebrow: t('v2.album'),
       title: album.name,
-      coverSrc: album.coverTrack ? trackCoverSrc(album.coverTrack) : '',
+      coverSrc: album.coverTrack ? trackCoverSrc(album.coverTrack, 320) : '',
       meta: h('div', { className: 'mpv3-hero-meta-line' },
         h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () {
           var names = items[0] ? trackArtistNames(items[0]) : []
@@ -210,7 +210,7 @@ function P3ArtistPage(props) {
       h(P3Hero, {
         eyebrow: t('v2.artist'),
         title: artist.name,
-        coverSrc: artist.coverTrack ? trackCoverSrc(artist.coverTrack) : '',
+        coverSrc: artist.coverTrack ? trackCoverSrc(artist.coverTrack, 320) : '',
         round: true,
         meta: h('span', null, albums.length + ' ' + t('p3.unitAlbum') + ' · ' + items.length + ' ' + t('p3.unitSong')),
         actions: h('div', { className: 'mpv3-hero-actions' },
@@ -245,7 +245,7 @@ function P3ArtistPage(props) {
               key: item.key,
               name: item.name,
               subtitle: item.artist + (item.year ? ' · ' + item.year : ''),
-              coverSrc: item.coverTrack ? trackCoverSrc(item.coverTrack) : '',
+              coverSrc: item.coverTrack ? trackCoverSrc(item.coverTrack, 320) : '',
             }
           }),
           onOpen: function (item) { p3PushCollection(p3LocalAlbumDescriptor(item)) },

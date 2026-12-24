@@ -44,7 +44,7 @@ function P3PlayerBar(props) {
     h('div', { className: 'mpv3-player-seek' }, h(SeekBar, { fallbackDuration: current.durationSec || 0, onPreview: setPreview })),
     h('div', { className: 'mpv3-player-track' },
       h('button', { type: 'button', className: 'mpv3-player-cover', onClick: props.onOpenPlayer, title: t('page.openPlayer') },
-        h(Cover, { src: trackCoverSrc(current), iconSize: 16 }),
+        h(Cover, { src: trackCoverSrc(current, 128), iconSize: 16 }),
         snap.playing ? h('span', { className: 'mpv3-player-eq' }, h('i'), h('i'), h('i')) : null,
       ),
       h('div', { className: 'mpv3-player-meta' },

@@ -43,7 +43,7 @@ export async function handleMediaRoutes(ctx, req, res, route) {
       const config = await settings.read()
       const file = await resolveTrack(params.get('path'), config.roots)
       if (file === null) return err(res, 404, 'NOT_FOUND', '文件不在已配置的音乐目录内')
-      return await sendCover(res, file)
+      return await sendCover(res, file, params)
     }
   return false
 }

@@ -155,7 +155,7 @@ function P3SearchPage(props) {
   var songTotal = local ? tracks.length : (props.online.searchTotal || tracks.length)
   var resultCount = songTotal + albums.length + (bestArtist ? 1 : 0)
   var artistCover = bestArtist
-    ? (local ? (bestArtist.coverTrack ? trackCoverSrc(bestArtist.coverTrack) : '') : p3OnlineCover(bestArtist, source, 'artist'))
+    ? (local ? (bestArtist.coverTrack ? trackCoverSrc(bestArtist.coverTrack, 320) : '') : p3OnlineCover(bestArtist, source, 'artist'))
     : ''
   var artistCount = bestArtist && Array.isArray(bestArtist.tracks) ? bestArtist.tracks.length : 0
 
@@ -221,7 +221,7 @@ function P3SearchPage(props) {
       key: local ? String(album.key || '') : String(album.id || album.name || ''),
       name: String(album.name || ''),
       subtitle: String(local ? album.artist : (album.artist || album.creator || '')),
-      coverSrc: local ? (album.coverTrack ? trackCoverSrc(album.coverTrack) : '') : p3OnlineCover(album, source, 'album'),
+      coverSrc: local ? (album.coverTrack ? trackCoverSrc(album.coverTrack, 320) : '') : p3OnlineCover(album, source, 'album'),
       album: album,
     }
   }

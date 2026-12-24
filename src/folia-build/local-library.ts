@@ -5,6 +5,7 @@ import {
 import { normalizeLocalLyricFormatOrder } from '../../folia/src/utils/lyrics/localLyricFormatOrder'
 
 export { createFoliaIgnoreMatcher, isIgnoredByFoliaMatchers } from '../../folia/src/utils/foliaIgnore'
+export { getFolderCoverPriority } from '../../folia/src/services/localMusicService'
 export { createWatchTimers } from '../../folia/src/services/localMusicService'
 export { isRelevantLocalLibraryChange } from '../../folia/src/utils/localLibraryWatchRecords'
 export { EMBEDDED_METADATA_VERSION, IMPORT_CONCURRENCY, mapWithConcurrency }

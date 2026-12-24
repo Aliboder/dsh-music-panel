@@ -190,9 +190,9 @@ async function sendStream(req, res, file) {
   pipeFile(createReadStream(file, { start: range.start, end: range.end }), req, res)
 }
 
-async function sendCover(res, file) {
+async function sendCover(res, file, params) {
   const info = await stat(file)
-  const cover = await readCover(file, info.mtimeMs)
+  const cover = await readCover(file, info.mtimeMs, params.get('art') || '', [128, 320].includes(Number(params.get('size'))) ? Number(params.get('size')) : 0)
   if (cover === null) {
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' })
     res.end('no cover')
@@ -202,7 +202,8 @@ async function sendCover(res, file) {
     'content-type': cover.mime,
     'content-length': cover.data.length,
     'cache-control': 'private, max-age=86400, immutable',
-    etag: `"${info.size.toString(16)}-${Math.round(info.mtimeMs).toString(16)}"`,
+    etag: JSON.stringify(cover.id),
+    'x-content-type-options': 'nosniff',
   })
   res.end(cover.data)
 }

@@ -6,7 +6,7 @@
  */
 
 /** Cover URL for a library or online track ('' when it has no art). */
-function trackCoverSrc(track) {
+function trackCoverSrc(track, size) {
   if (!track || track.unavailable) return ''
   if (track.onlineProvider) {
     // A self-hosted server's artwork needs its stored token, so it is proxied
@@ -29,7 +29,12 @@ function trackCoverSrc(track) {
     }
     return ''
   }
-  if (track.hasCover === true && track.path) return coverUrl(track.path)
+  if (track.hasCover === true && track.path) {
+    var version = track.coverVersion || track.mtime
+    return coverUrl(track.path) + (version ? '&v=' + encodeURIComponent(version) : '') +
+      (track.folderCover ? '&art=' + encodeURIComponent(track.folderCover) : '') +
+      (size === 128 || size === 320 ? '&size=' + size : '')
+  }
   return ''
 }
 

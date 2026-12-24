@@ -601,6 +601,7 @@ export {
   IMPORT_CONCURRENCY,
   createFoliaIgnoreMatcher,
   createWatchTimers,
+  getFolderCoverPriority,
   isIgnoredByFoliaMatchers,
   isRelevantLocalLibraryChange,
   mapWithConcurrency,

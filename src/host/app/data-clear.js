@@ -9,6 +9,7 @@
  * 这里把「哪个类别对应哪个 store」显式列全（没有 store 的写 null），COVERAGE 常量与测试
  * 一起盯着：plugin-data 新增了类别而这里没登记，测试就会红。
  */
+import { clearCoverCache } from '../services/media/meta.js'
 import { CLEARABLE_CATEGORIES, clearData, clearDataCategory } from '../services/media/plugin-data.js'
 
 /**
@@ -52,6 +53,7 @@ export async function clearOneCategory(options) {
     ? await stores.library.whileClearing(remove) : await remove()
   // Every store memoizes its file; clearing the files must also drop the memory copy,
   // or the next write puts the whole old payload back (and a restart reads the .bak).
+  if (category === 'cache' || category === 'library') clearCoverCache()
   const key = STORE_OF_CATEGORY[category]
   const store = key === null || key === undefined ? null : stores?.[key]
   if (store !== null && store !== undefined && typeof store.invalidate === 'function') store.invalidate()
@@ -67,6 +69,7 @@ export async function clearAllPluginData(options) {
   const { dir, roots, resetData } = options
   async function remove() {
     const cleared = await clearData(dir, Array.isArray(roots) ? roots : [], options.confirmTrash)
+    clearCoverCache()
     if (typeof resetData === 'function') await resetData()
     return cleared
   }

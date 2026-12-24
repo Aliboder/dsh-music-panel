@@ -335,3 +335,7 @@ SOFTWARE.
 
 
 
+
+## sharp
+
+Local artwork thumbnails use [sharp](https://github.com/lovell/sharp) 0.34.5 (Apache-2.0). The package provides its own platform-specific dependencies and license notices.

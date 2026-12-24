@@ -15,7 +15,7 @@ function P3PlaylistsPage(props) {
       id: playlist.id,
       name: playlist.name,
       subtitle: tracks.length + ' ' + t('p3.unitSong'),
-      coverSrc: tracks[0] ? trackCoverSrc(tracks[0]) : '',
+      coverSrc: tracks[0] ? trackCoverSrc(tracks[0], 320) : '',
       glyph: playlistGlyph(playlist),
       playlist: playlist,
     }
@@ -197,7 +197,7 @@ function P3AlbumsPage(props) {
               key: album.key,
               name: album.name,
               subtitle: album.artist + (album.year ? ' · ' + album.year : ''),
-              coverSrc: album.coverTrack ? trackCoverSrc(album.coverTrack) : '',
+              coverSrc: album.coverTrack ? trackCoverSrc(album.coverTrack, 320) : '',
             }
           }),
           onOpen: function (item) { p3PushCollection(p3LocalAlbumDescriptor(item)) },
@@ -219,7 +219,7 @@ function P3ArtistsPage(props) {
             onClick: function () { p3PushCollection(p3LocalArtistDescriptor(artist)) },
           },
             h('span', { className: 'mpv3-entity-cover', style: artist.coverTrack ? undefined : { background: p3Gradient(artist.name) } },
-              artist.coverTrack ? h(Cover, { src: trackCoverSrc(artist.coverTrack), iconSize: 14 }) : h('span', null, p3Initial(artist.name)),
+              artist.coverTrack ? h(Cover, { src: trackCoverSrc(artist.coverTrack, 320), iconSize: 14 }) : h('span', null, p3Initial(artist.name)),
             ),
             h('span', { className: 'mpv3-entity-main' },
               h('span', { className: 'mpv3-entity-title' }, artist.name),

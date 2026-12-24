@@ -22,11 +22,16 @@ export function loadMusicMetadata() {
   return musicMetadataModule
 }
 
-/** Upper bound on cached cover blobs; a library page rarely shows more. */
-const COVER_CACHE_LIMIT = 64
+import { createHash } from 'node:crypto'
+import { lstat, readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 
-/** path -> { mtime, mime, data } */
-const covers = new Map()
+const art = new Map()
+const keys = new Map()
+const pending = new Map()
+const maxBytes = 32 * 1024 * 1024
+let bytes = 0
+let epoch = 0
 
 function textOf(value) {
   if (typeof value === 'string') return value.trim()
@@ -89,41 +94,91 @@ export async function readTrackMeta(file, retry) {
  * @param {number} mtime
  * @returns {Promise<{ mime: string, data: Buffer } | null>}
  */
-export async function readCover(file, mtime) {
-  const hit = covers.get(file)
-  if (hit !== undefined && hit.mtime === mtime) {
-    // Refresh recency so a pinned "now playing" cover survives eviction.
-    covers.delete(file)
-    covers.set(file, hit)
-    return { mime: hit.mime, data: hit.data }
+export async function readCover(file, mtime, folderCover = '', size = 0) {
+  const generation = epoch
+  if (/^cover\.(?:jpe?g|png)$/i.test(folderCover)) {
+    const path = join(dirname(file), folderCover)
+    const info = await lstat(path).catch(() => null)
+    if (info?.isFile() && info.size > 0 && info.size <= 24 * 1024 * 1024) {
+      const image = await loadCover(path + ':' + info.mtimeMs + ':' + info.size, size, generation, async () => {
+        const data = await readFile(path)
+        if (data[0] === 255 && data[1] === 216) return { data, mime: 'image/jpeg' }
+        if (data.readUInt32BE(0) === 0x89504e47) return { data, mime: 'image/png' }
+        return null
+      })
+      if (image) return image
+    }
   }
-
-  let picture
-  try {
+  return loadCover(file + ':' + mtime, size, generation, async () => {
     const { parseFile, selectCover } = await loadMusicMetadata()
     const meta = await parseFile(file, { duration: false })
-    picture = selectCover(meta.common.picture)
-  } catch {
-    return null
-  }
-  if (picture === undefined || picture === null || !(picture.data instanceof Uint8Array)) return null
-  if (picture.data.length === 0) return null
-
-  const entry = {
-    mtime,
-    mime: typeof picture.format === 'string' && picture.format !== '' ? picture.format : 'image/jpeg',
-    data: Buffer.from(picture.data),
-  }
-  covers.set(file, entry)
-  while (covers.size > COVER_CACHE_LIMIT) {
-    const oldest = covers.keys().next().value
-    if (oldest === undefined) break
-    covers.delete(oldest)
-  }
-  return { mime: entry.mime, data: entry.data }
+    const picture = selectCover(meta.common.picture)
+    if (!picture?.data?.length) return null
+    return { mime: picture.format || 'image/jpeg', data: Buffer.from(picture.data) }
+  })
 }
 
-/** Drop every cached cover; used by tests and by a settings reset. */
+function remember(id, value, generation) {
+  if (!value || generation !== epoch || value.data.length > maxBytes) return value
+  if (art.has(id)) return art.get(id)
+  art.set(id, value)
+  bytes += value.data.length
+  while (bytes > maxBytes || art.size > 512) {
+    const oldest = art.keys().next().value
+    bytes -= art.get(oldest).data.length
+    art.delete(oldest)
+  }
+  return value
+}
+
+function cached(id) {
+  const value = art.get(id)
+  if (value) {
+    art.delete(id)
+    art.set(id, value)
+  }
+  return value
+}
+
+function share(key, action) {
+  if (pending.has(key)) return pending.get(key)
+  const run = action().catch(() => null).finally(() => {
+    if (pending.get(key) === run) pending.delete(key)
+  })
+  pending.set(key, run)
+  return run
+}
+
+async function loadCover(key, size, generation, load) {
+  const known = keys.get(key)
+  const suffix = size ? ':' + size : ''
+  const hit = known && cached(known + suffix)
+  if (hit) return hit
+  const source = (known && cached(known)) || await share('src:' + key, async () => {
+    const original = await load()
+    if (!original) return null
+    const id = createHash('sha256').update(original.data).digest('hex')
+    if (generation === epoch) {
+      if (keys.size >= 4096) keys.delete(keys.keys().next().value)
+      keys.set(key, id)
+    }
+    return remember(id, { ...original, id }, generation)
+  })
+  if (!source || !size) return source
+  const id = source.id + suffix
+  const thumb = cached(id) || await share(id, async () => {
+    const { default: sharp } = await import('sharp')
+    const data = await sharp(source.data, { limitInputPixels: 40_000_000 })
+      .rotate().resize(size, size, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer()
+    return remember(id, { data, mime: 'image/webp', id }, generation)
+  })
+  return thumb || source
+}
+
 export function clearCoverCache() {
-  covers.clear()
+  epoch++
+  art.clear()
+  keys.clear()
+  pending.clear()
+  bytes = 0
 }

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "a67177b98bd4"
+    var CLIENT_BUILD = "4a7e6508aa81"
 
     // ── src/client/app/runtime.js
     /**
@@ -19622,7 +19622,7 @@ window.__ModuleLoader__.load({
      */
 
     /** Cover URL for a library or online track ('' when it has no art). */
-    function trackCoverSrc(track) {
+    function trackCoverSrc(track, size) {
       if (!track || track.unavailable) return ''
       if (track.onlineProvider) {
         // A self-hosted server's artwork needs its stored token, so it is proxied
@@ -19645,7 +19645,12 @@ window.__ModuleLoader__.load({
         }
         return ''
       }
-      if (track.hasCover === true && track.path) return coverUrl(track.path)
+      if (track.hasCover === true && track.path) {
+        var version = track.coverVersion || track.mtime
+        return coverUrl(track.path) + (version ? '&v=' + encodeURIComponent(version) : '') +
+          (track.folderCover ? '&art=' + encodeURIComponent(track.folderCover) : '') +
+          (size === 128 || size === 320 ? '&size=' + size : '')
+      }
       return ''
     }
 
@@ -54142,7 +54147,7 @@ window.__ModuleLoader__.load({
         },
         h('div', { className: 'mpv3-row-cover-wrap' },
           h('div', { className: 'mpv3-row-cover', style: track.hasCover === true || track.onlineProvider ? undefined : { background: p3Gradient(track.title) } },
-            h(Cover, { src: trackCoverSrc(track), iconSize: 21 }),
+            h(Cover, { src: trackCoverSrc(track, 128), iconSize: 21 }),
           ),
           h('button', {
             type: 'button',
@@ -55376,7 +55381,7 @@ window.__ModuleLoader__.load({
           h(P3Hero, {
             eyebrow: t('v2.playlist'),
             title: playlist.name,
-            coverSrc: cover ? trackCoverSrc(cover) : '',
+            coverSrc: cover ? trackCoverSrc(cover, 320) : '',
             meta: h('span', null, items.length + ' ' + t('p3.unitSong')),
             actions: h('div', { className: 'mpv3-hero-actions' },
               h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
@@ -55412,7 +55417,7 @@ window.__ModuleLoader__.load({
         header: h(P3Hero, {
           eyebrow: t('v2.album'),
           title: album.name,
-          coverSrc: album.coverTrack ? trackCoverSrc(album.coverTrack) : '',
+          coverSrc: album.coverTrack ? trackCoverSrc(album.coverTrack, 320) : '',
           meta: h('div', { className: 'mpv3-hero-meta-line' },
             h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () {
               var names = items[0] ? trackArtistNames(items[0]) : []
@@ -55456,7 +55461,7 @@ window.__ModuleLoader__.load({
           h(P3Hero, {
             eyebrow: t('v2.artist'),
             title: artist.name,
-            coverSrc: artist.coverTrack ? trackCoverSrc(artist.coverTrack) : '',
+            coverSrc: artist.coverTrack ? trackCoverSrc(artist.coverTrack, 320) : '',
             round: true,
             meta: h('span', null, albums.length + ' ' + t('p3.unitAlbum') + ' · ' + items.length + ' ' + t('p3.unitSong')),
             actions: h('div', { className: 'mpv3-hero-actions' },
@@ -55491,7 +55496,7 @@ window.__ModuleLoader__.load({
                   key: item.key,
                   name: item.name,
                   subtitle: item.artist + (item.year ? ' · ' + item.year : ''),
-                  coverSrc: item.coverTrack ? trackCoverSrc(item.coverTrack) : '',
+                  coverSrc: item.coverTrack ? trackCoverSrc(item.coverTrack, 320) : '',
                 }
               }),
               onOpen: function (item) { p3PushCollection(p3LocalAlbumDescriptor(item)) },
@@ -55519,7 +55524,7 @@ window.__ModuleLoader__.load({
           id: playlist.id,
           name: playlist.name,
           subtitle: tracks.length + ' ' + t('p3.unitSong'),
-          coverSrc: tracks[0] ? trackCoverSrc(tracks[0]) : '',
+          coverSrc: tracks[0] ? trackCoverSrc(tracks[0], 320) : '',
           glyph: playlistGlyph(playlist),
           playlist: playlist,
         }
@@ -55701,7 +55706,7 @@ window.__ModuleLoader__.load({
                   key: album.key,
                   name: album.name,
                   subtitle: album.artist + (album.year ? ' · ' + album.year : ''),
-                  coverSrc: album.coverTrack ? trackCoverSrc(album.coverTrack) : '',
+                  coverSrc: album.coverTrack ? trackCoverSrc(album.coverTrack, 320) : '',
                 }
               }),
               onOpen: function (item) { p3PushCollection(p3LocalAlbumDescriptor(item)) },
@@ -55723,7 +55728,7 @@ window.__ModuleLoader__.load({
                 onClick: function () { p3PushCollection(p3LocalArtistDescriptor(artist)) },
               },
                 h('span', { className: 'mpv3-entity-cover', style: artist.coverTrack ? undefined : { background: p3Gradient(artist.name) } },
-                  artist.coverTrack ? h(Cover, { src: trackCoverSrc(artist.coverTrack), iconSize: 14 }) : h('span', null, p3Initial(artist.name)),
+                  artist.coverTrack ? h(Cover, { src: trackCoverSrc(artist.coverTrack, 320), iconSize: 14 }) : h('span', null, p3Initial(artist.name)),
                 ),
                 h('span', { className: 'mpv3-entity-main' },
                   h('span', { className: 'mpv3-entity-title' }, artist.name),
@@ -55883,7 +55888,7 @@ window.__ModuleLoader__.load({
           : h('span', { className: 'mpv3-stats-place' }, String(props.rank).padStart(2, '0')),
         h(Cover, {
           className: cx('mpv3-stats-cover', !track && 'is-artist'), icon: track ? 'note' : 'user', iconSize: 18,
-          src: row.available && !track.onlineProvider ? trackCoverSrc(track) : '',
+          src: row.available && !track.onlineProvider ? trackCoverSrc(track, 128) : '',
         }),
         h('div', { className: 'mpv3-stats-name' },
           h('strong', { title: title }, title),
@@ -57406,7 +57411,7 @@ window.__ModuleLoader__.load({
       var songTotal = local ? tracks.length : (props.online.searchTotal || tracks.length)
       var resultCount = songTotal + albums.length + (bestArtist ? 1 : 0)
       var artistCover = bestArtist
-        ? (local ? (bestArtist.coverTrack ? trackCoverSrc(bestArtist.coverTrack) : '') : p3OnlineCover(bestArtist, source, 'artist'))
+        ? (local ? (bestArtist.coverTrack ? trackCoverSrc(bestArtist.coverTrack, 320) : '') : p3OnlineCover(bestArtist, source, 'artist'))
         : ''
       var artistCount = bestArtist && Array.isArray(bestArtist.tracks) ? bestArtist.tracks.length : 0
 
@@ -57472,7 +57477,7 @@ window.__ModuleLoader__.load({
           key: local ? String(album.key || '') : String(album.id || album.name || ''),
           name: String(album.name || ''),
           subtitle: String(local ? album.artist : (album.artist || album.creator || '')),
-          coverSrc: local ? (album.coverTrack ? trackCoverSrc(album.coverTrack) : '') : p3OnlineCover(album, source, 'album'),
+          coverSrc: local ? (album.coverTrack ? trackCoverSrc(album.coverTrack, 320) : '') : p3OnlineCover(album, source, 'album'),
           album: album,
         }
       }
@@ -58629,7 +58634,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'mpv3-player-seek' }, h(SeekBar, { fallbackDuration: current.durationSec || 0, onPreview: setPreview })),
         h('div', { className: 'mpv3-player-track' },
           h('button', { type: 'button', className: 'mpv3-player-cover', onClick: props.onOpenPlayer, title: t('page.openPlayer') },
-            h(Cover, { src: trackCoverSrc(current), iconSize: 16 }),
+            h(Cover, { src: trackCoverSrc(current, 128), iconSize: 16 }),
             snap.playing ? h('span', { className: 'mpv3-player-eq' }, h('i'), h('i'), h('i')) : null,
           ),
           h('div', { className: 'mpv3-player-meta' },

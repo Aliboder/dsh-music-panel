@@ -37,7 +37,7 @@ const service = [
   declarations('const clearWatchTimers =', 'const flushWatch =', autoScan),
   declarations('const scheduleWatchFlush =', 'const detachWatch =', autoScan),
   'return { clearWatchTimers, scheduleWatchFlush } }',
-  'export { collectImportDiffPlan, mapWithConcurrency, IMPORT_CONCURRENCY, fileHandleMap }',
+  'export { collectImportDiffPlan, mapWithConcurrency, IMPORT_CONCURRENCY, fileHandleMap, getFolderCoverPriority }',
 ].join('\n')
 const result = await build({
   absWorkingDir: root, entryPoints: ['src/folia-build/local-library.ts'],

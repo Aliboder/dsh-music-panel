@@ -42,7 +42,7 @@ function P3Row(props) {
     },
     h('div', { className: 'mpv3-row-cover-wrap' },
       h('div', { className: 'mpv3-row-cover', style: track.hasCover === true || track.onlineProvider ? undefined : { background: p3Gradient(track.title) } },
-        h(Cover, { src: trackCoverSrc(track), iconSize: 21 }),
+        h(Cover, { src: trackCoverSrc(track, 128), iconSize: 21 }),
       ),
       h('button', {
         type: 'button',

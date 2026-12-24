@@ -3,10 +3,10 @@
  * Folia 用 / 分隔树内路径，DSH 的播放器、收藏与历史仍用完整的本地路径。
  */
 import { readFile, readdir, stat } from 'node:fs/promises'
-import { basename, join, relative, sep } from 'node:path'
+import { basename, dirname, join, relative, sep } from 'node:path'
 import { isAllowedName } from '../../stores/config.js'
 import {
-  createFoliaIgnoreMatcher, isIgnoredByFoliaMatchers,
+  createFoliaIgnoreMatcher, isIgnoredByFoliaMatchers, getFolderCoverPriority,
   EMBEDDED_METADATA_VERSION, IMPORT_CONCURRENCY, mapWithConcurrency, planImport,
 } from '../../vendor/local-library-folia/scan.bundle.mjs'
 
@@ -31,6 +31,7 @@ function directory(path, depth, context, matchers = [], prefix = '') {
       }
       const children = []
       const files = []
+      const covers = []
       for (const entry of entries) {
         if (entry.name.startsWith('.')) continue
         const full = join(path, entry.name)
@@ -39,11 +40,18 @@ function directory(path, depth, context, matchers = [], prefix = '') {
           context.excluded.add(full)
           continue
         }
+        if (entry.isFile() && getFolderCoverPriority(entry.name) >= 0) covers.push(entry.name)
         if (entry.isDirectory() && depth > 0 && !SKIP_DIRS.has(entry.name)) {
           children.push(directory(full, depth - 1, context, matchers, local))
         }
         if (!entry.isFile() || context.hidden.has(full) || !isAllowedName(entry.name, context.extensions)) continue
         files.push({ name: entry.name, path: full })
+      }
+      for (const name of covers.sort((a, b) => getFolderCoverPriority(a) - getFolderCoverPriority(b))) {
+        const info = await stat(join(path, name)).catch(() => null)
+        if (!info?.size || info.size > 24 * 1024 * 1024) continue
+        context.art.set(path, { name, version: info.size + '-' + info.mtimeMs })
+        break
       }
       // 预取属性，避免在 Folia 的逐项 getFile 循环中串行等待慢速磁盘。
       const handles = await mapWithConcurrency(files, IMPORT_CONCURRENCY, async file => {
@@ -74,8 +82,9 @@ function directory(path, depth, context, matchers = [], prefix = '') {
 export async function scanLibraryRoot({ root, settings, previous, rebuild, signal, readTrack, progress }) {
   const unreadable = new Set()
   const excluded = new Set()
+  const art = new Map()
   const handle = directory(root, settings.depth, {
-    excluded,
+    excluded, art,
     signal, unreadable, extensions: settings.extensions, hidden: new Set(settings.hiddenTracks),
   })
   const songs = (previous?.tracks || []).map(row => ({
@@ -102,6 +111,33 @@ export async function scanLibraryRoot({ root, settings, previous, rebuild, signa
     return { track, version: EMBEDDED_METADATA_VERSION }
   })
   signal.throwIfAborted()
-  const tracks = reused.concat(changed).sort((a, b) => a.track.path.localeCompare(b.track.path, 'zh'))
-  return { snapshot: plan.snapshot, tracks, removed, changed, unreadable, excluded }
+  // 只改变封面的目录也要更新索引，但无需重读音频标签。
+  const artworkChanges = []
+  const skipped = [...unreadable]
+  const tracks = reused.concat(changed).map(row => {
+    const current = row.track
+    const folder = dirname(current.path)
+    if (unreadable.has(current.path) || skipped.some(p => folder === p || folder.startsWith(p + sep))) return row
+    const next = art.get(folder)
+    if (current.folderCover === next?.name && current.coverVersion === next?.version) return row
+    const embedded = current.embeddedCover ?? current.hasCover
+    const track = { ...current, hasCover: !!next || embedded }
+    if (next) {
+      track.folderCover = next.name
+      track.coverVersion = next.version
+      track.embeddedCover = embedded
+    } else {
+      delete track.folderCover
+      delete track.coverVersion
+      delete track.embeddedCover
+    }
+    if (previousRows.get(current.path) === row) {
+      const updated = { ...row, track }
+      artworkChanges.push(updated)
+      return updated
+    }
+    row.track = track
+    return row
+  }).sort((a, b) => a.track.path.localeCompare(b.track.path, 'zh'))
+  return { snapshot: plan.snapshot, tracks, removed, changed: changed.concat(artworkChanges), unreadable, excluded }
 }
