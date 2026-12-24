@@ -139,6 +139,7 @@ function P3PlaylistPage(props) {
         actions: h('div', { className: 'mpv3-hero-actions' },
           h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
           h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+          h(Button, { variant: 'ghost', onClick: function () { mpExportPortable(playlist.name, items, playlist.trackPaths.length) } }, t('transfer.export')),
           h(Button, { variant: 'ghost', onClick: function () { p3ExportPlaylist(playlist, items) } }, t('library.export')),
           h(IconButton, { icon: 'more', title: t('page.more'), onClick: function () { openP3Playlist('manage', playlist) } }),
           h('div', { className: 'mpv3-hero-search' }, p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length })),

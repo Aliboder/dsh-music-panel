@@ -1,7 +1,9 @@
 /** 在独立线程执行 Folia 的路径匹配，歌单内容只作为数据投递。 */
-function p3MatchM3u(text, tracks, signal) {
+function p3MatchM3u(text, tracks, signal, portable) {
   var code = '(' + createLibraryTools.toString() + ')()'
   var source = 'var tools=' + code + ';onmessage=function(e){var p=tools.parseM3uPlaylist(e.data.text);postMessage({name:p.name,...tools.matchM3uPathsToLocalSongs(p.paths,e.data.songs)})}'
+  if (portable) source = 'var tools=' + code + ';var mpReadPortable=' + mpReadPortable.toString() +
+    ';onmessage=function(e){postMessage((' + mpPortablePlaylist.toString() + ')(e.data.text,e.data.songs,tools))}'
   return new Promise(function (resolve, reject) {
     var url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }))
     var worker
@@ -17,7 +19,7 @@ function p3MatchM3u(text, tracks, signal) {
       signal.addEventListener('abort', abort, { once: true })
       worker.onmessage = function (event) { stop(); resolve(event.data) }
       worker.onerror = abort
-      worker.postMessage({ text: text, songs: tracks.map(function (item) { return { id: item.path, filePath: item.path } }) })
+      worker.postMessage({ text: text, songs: portable ? tracks.map(mpLocalHint) : tracks.map(function (item) { return { id: item.path, filePath: item.path } }) })
     } catch (error) { stop(); reject(error) }
   })
 }
@@ -25,6 +27,7 @@ function p3MatchM3u(text, tracks, signal) {
 function P3ImportPlaylist(props) {
   var file = useRef(null)
   var task = useRef(null)
+  var [preview, setPreview] = useState(null)
   var [busy, setBusy] = useState(false)
   useEffect(function () {
     return function () { if (task.current) task.current.abort() }
@@ -33,13 +36,19 @@ function P3ImportPlaylist(props) {
     var chosen = event.target.files[0]
     event.target.value = ''
     if (!chosen || busy) return
-    if (chosen.size > 4194304 || !/\.m3u8?$/i.test(chosen.name)) return showToast(t('library.importLimit'))
+    var portable = /\.json$/i.test(chosen.name)
+    if (chosen.size > (portable ? 33554432 : 4194304) || (!portable && !/\.m3u8?$/i.test(chosen.name))) return showToast(t('transfer.limit'))
     var controller = new AbortController()
     task.current = controller
     setBusy(true)
     try {
-      var result = await p3MatchM3u(await chosen.text(), props.tracks, controller.signal)
+      var result = await p3MatchM3u(await chosen.text(), props.tracks, controller.signal, portable)
       if (controller.signal.aborted) return
+      if (portable) {
+        if (!result) return showToast(t('transfer.bad'))
+        if (result.trackPaths.length > 5000) return showToast(t('transfer.limit'))
+        return setPreview(result)
+      }
       var count = result.matchedSongIds.length
       if (count > 5000) return showToast(t('library.importLimit'))
       if (count) {
@@ -55,11 +64,23 @@ function P3ImportPlaylist(props) {
     }
   }
   return h('div', null,
-    h('input', { ref: file, type: 'file', accept: '.m3u,.m3u8', hidden: true, onChange: importFile }),
+    preview ? h(KitModal, { title: preview.name || t('transfer.import'), onClose: function () { if (!busy) setPreview(null) },
+      footer: h(Button, { variant: 'primary', disabled: !preview.trackPaths.length || busy, onClick: async function () {
+        setBusy(true)
+        try {
+          await postJson(API + 'playlists', preview)
+          setPreview(null)
+          await loadPlaylists()
+        } catch (e) { showToast(errorText(e)) } finally { setBusy(false) }
+      } }, t('transfer.import')) },
+      h('strong', null, t('transfer.summary', { local: preview.trackPaths.length - preview.onlineEntries.length,
+        online: preview.onlineEntries.length, skip: preview.skipped })),
+      h('p', null, t('transfer.hint'))) : null,
+    h('input', { ref: file, type: 'file', accept: '.m3u,.m3u8,.json', hidden: true, onChange: importFile }),
     h(Button, { variant: 'ghost', onClick: function () {
-      if (busy) { task.current.abort(); setBusy(false) }
+      if (busy && task.current) { task.current.abort(); setBusy(false) }
       else file.current.click()
-    } }, busy ? t('library.importing') + ' ' + t('page.cancel') : t('library.import')),
+    } }, busy ? t('library.importing') + ' ' + t('page.cancel') : t('transfer.import')),
   )
 }
 

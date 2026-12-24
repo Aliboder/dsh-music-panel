@@ -1,6 +1,7 @@
 /**
  * 播放状态路由：歌单、播放状态、进度、统计与单曲播放记录。
  */
+import { playlistReferences } from '../../stores/playlists.js'
 import { validListeningSample } from '../../stores/stats.js'
 import { fail, readJson, sendJson } from '../http.js'
 
@@ -24,11 +25,14 @@ export async function handlePlaylistsRoutes(ctx, req, res, route) {
       if (body?.trackPaths !== undefined) {
         paths = body.trackPaths
         if (!Array.isArray(paths) || !paths.length || paths.length > 5000) return err(res, 400, 'LIMIT', '歌单需有 1 至 5000 首歌曲')
-        const current = await ctx.library.scan({ current: true })
-        const known = new Set(current.tracks.map(track => track.path))
+        const known = new Set(Object.keys(playlistReferences(body.onlineEntries, paths)))
+        if (paths.some(path => !known.has(path))) {
+          const current = await ctx.library.scan({ current: true })
+          for (const track of current.tracks) known.add(track.path)
+        }
         if (paths.some(path => !known.has(path))) return err(res, 409, 'CHANGED', '曲库发生变化，请重新导入')
       }
-      const created = await playlists.create(body?.name, paths)
+      const created = await playlists.create(body?.name, paths, body?.onlineEntries)
       if (created === null) return err(res, 400, 'LIMIT', '播放列表数量已达上限')
       return ok(res, 200, { ok: true, playlist: created })
     }

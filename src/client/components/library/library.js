@@ -337,8 +337,11 @@ async function saveConfig(patch) {
 function playlistTracks(playlist) {
   if (!playlist || !Array.isArray(playlist.trackPaths)) return []
   var out = []
+  var online = new Map()
+  ;(playlist.onlineEntries || []).forEach(function (row) { online.set('online:' + row.provider + ':' + row.id, row) })
   for (var i = 0; i < playlist.trackPaths.length; i += 1) {
-    var track = trackByPath(playlist.trackPaths[i])
+    var path = playlist.trackPaths[i]
+    var track = online.has(path) ? onlineTrackOf(online.get(path)) : trackByPath(path)
     if (track !== null) out.push(track)
   }
   return out

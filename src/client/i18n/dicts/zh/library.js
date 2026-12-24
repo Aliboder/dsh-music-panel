@@ -5,6 +5,13 @@
  */
 
 var MP_I18N_ZH_LIBRARY = {
+    'transfer.export': "导出 Folia",
+    'transfer.queue': "导出队列",
+    'transfer.import': "导入歌单",
+    'transfer.limit': "M3U 最大 4 MiB，Folia JSON 最大 32 MiB，每张歌单最多 5,000 首。",
+    'transfer.bad': "无法识别歌单或文件版本，请选择 Folia 歌单。",
+    'transfer.summary': "本地 {local} 首，在线及 NAS {online} 首，跳过 {skip} 首。",
+    'transfer.hint': "将新建歌单。无法唯一匹配的本地文件和重复项会跳过。在线曲目需在这台设备配置相应音源。",
     'batch.open': "搜索与整理队列",
     'batch.find': "搜索歌曲、歌手、专辑或序号",
     'batch.next': "接下来播放",

@@ -17,6 +17,29 @@ const MAX_TRACKS = 5000
 const MAX_NAME = 80
 const DEFAULT_NAME = '新建播放列表'
 
+// A portable reference has no session, stream URL, artwork URL or provider payload.
+export function playlistReferences(entries, paths) {
+  const allowed = new Set(paths)
+  const result = {}
+  if (!Array.isArray(entries)) return result
+  const text = value => typeof value === 'string' ? value.slice(0, 500) : ''
+  for (const row of entries.slice(0, MAX_TRACKS)) {
+    const provider = text(row?.provider)
+    const id = typeof row?.id === 'string' ? row.id : ''
+    const key = 'online:' + provider + ':' + id
+    if (!allowed.has(key) || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(provider) ||
+        provider === 'local' || !id || id.length > 512 || /[\x00-\x1f]|:\/\/|[?#]/.test(id)) continue
+    result[key] = { provider, id, title: text(row.title), artist: text(row.artist), album: text(row.album),
+      durationSec: Number.isFinite(row.durationSec) ? Math.max(0, row.durationSec) : 0 }
+  }
+  return result
+}
+
+function portable(entries, paths) {
+  const refs = Object.values(playlistReferences(entries, paths))
+  return refs.length ? { onlineEntries: refs } : {}
+}
+
 function cleanName(value) {
   const name = typeof value === 'string' ? value.trim() : ''
   return name.slice(0, MAX_NAME)
@@ -52,6 +75,7 @@ export function createPlaylists({ dir }) {
         id: typeof row.id === 'string' && row.id !== '' ? row.id : randomUUID(),
         name: cleanName(row.name) || DEFAULT_NAME,
         trackPaths: normalizeTrackPaths(row.trackPaths),
+        ...portable(row.onlineEntries, normalizeTrackPaths(row.trackPaths)),
         createdAt: Number.isFinite(row.createdAt) ? row.createdAt : Date.now(),
         updatedAt: Number.isFinite(row.updatedAt) ? row.updatedAt : Date.now(),
       }))
@@ -69,7 +93,7 @@ export function createPlaylists({ dir }) {
       return rows.map((row) => ({ ...row, trackPaths: row.trackPaths.slice() }))
     },
 
-    async create(name, initialPaths = []) {
+    async create(name, initialPaths = [], onlineEntries = []) {
       const rows = await load()
       if (rows.length >= MAX_PLAYLISTS) return null
       const now = Date.now()
@@ -77,6 +101,7 @@ export function createPlaylists({ dir }) {
         id: randomUUID(),
         name: cleanName(name) || DEFAULT_NAME,
         trackPaths: normalizeTrackPaths(initialPaths),
+        ...portable(onlineEntries, normalizeTrackPaths(initialPaths)),
         createdAt: now,
         updatedAt: now,
       }
@@ -110,6 +135,7 @@ export function createPlaylists({ dir }) {
         const drop = new Set(patch.remove.filter((item) => typeof item === 'string'))
         playlist.trackPaths = playlist.trackPaths.filter((path) => !drop.has(path))
       }
+      if (playlist.onlineEntries) playlist.onlineEntries = Object.values(playlistReferences(playlist.onlineEntries, playlist.trackPaths))
       playlist.updatedAt = Date.now()
       await save()
       return { ...playlist, trackPaths: playlist.trackPaths.slice() }

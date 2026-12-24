@@ -55,6 +55,9 @@ function QueueManager(props) {
         h(KitCheckbox, { checked: all, disabled: !eligible.length, label: t('batch.all') + ' (' + eligible.length + ')',
           onChange: function (value) { change(eligible, value) } }),
         h('span', { style: { color: 'var(--dsw-alias-label-secondary)' } }, t('batch.protect'))),
+      h(Button, { variant: 'ghost', disabled: !queue.length, onClick: function () {
+        mpExportPortable(t('page.queue'), ids.length ? queue.filter(function (_, i) { return selected.has(i) && i !== current }) : queue)
+      } }, (ids.length ? t('transfer.export') : t('transfer.queue'))),
       !rows.length ? h('span', { role: 'status' }, t('batch.empty')) : null,
       h('div', { style: { maxHeight: '43vh', overflow: 'auto', display: 'grid', gap: '6px' }, key: query + '/' + at },
         rows.slice(at * 24, at * 24 + 24).map(function (i) {

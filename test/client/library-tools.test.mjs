@@ -99,3 +99,37 @@ test('取消查询中断等待中的请求并忽略迟到结果', async () => {
   assert.equal(state.suggestions.size, 0)
   job.dispose()
 })
+
+test('Folia 歌单跨设备恢复本地和两个在线源，跳过重复、歧义和非法 id，不带凭据', async () => {
+  const code = await readFile('src/client/components/library/portable.js', 'utf8')
+  const api = Function('mpLibraryTools', code + ';return {mpWritePlaylist,mpPortablePlaylist,mpLocalHint}')(() => tools)
+  const song = { title: 'Title', artist: 'Artist', album: 'Album', durationSec: 182, size: 800, path: 'C:/Users/A/Music/song.flac' }
+  const qq = { ...song, onlineProvider: 'qq', onlineId: '42', cookie: 'secret', onlineUrl: 'https://example.invalid/?auth=secret' }
+  const nas = { ...qq, onlineProvider: 'navidrome', onlineId: 's1', server: 'secret' }
+  const output = api.mpWritePlaylist('Trip', [song, qq, nas, qq])
+  assert.doesNotMatch(output.content, /secret|Users|auth=/)
+  const next = { ...song, path: 'E:/new/song.flac' }
+  const view = api.mpPortablePlaylist(output.content, [next].map(api.mpLocalHint), tools)
+  assert.deepEqual(view.trackPaths,[next.path, 'online:qq:42','online:navidrome:s1'])
+  assert.equal(view.skipped, 1)
+  assert.equal(api.mpPortablePlaylist(output.content, [next,{...next,path:'D:/new/song.flac'}].map(api.mpLocalHint),tools).skipped, 2)
+  assert.equal(api.mpPortablePlaylist('bad', [], tools), null)
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-playlist-test-'))
+  try {
+    const ctx = { playlists: createPlaylists({ dir }), library: { scan: async () => ({ tracks: [next] }) } }
+    view.onlineEntries[0].session = 'secret'
+    const save = async body => {
+      const res = fakeRes()
+      await handlePlaylistsRoutes(ctx, fakeReq('/music/playlists','POST',{},JSON.stringify(body)),res,{method:'POST',pathname:'/playlists'})
+      return res.status
+    }
+    assert.equal(await save(view),200)
+    const [saved] = await createPlaylists({dir}).list()
+    assert.deepEqual(saved.trackPaths,view.trackPaths)
+    assert.equal(saved.onlineEntries.length,2)
+    assert.doesNotMatch(JSON.stringify(saved), /secret/)
+    assert.equal(await save({...view,trackPaths:['online:qq:555']}),409)
+    await ctx.playlists.update(saved.id, {remove:['online:qq:42']})
+    assert.equal((await ctx.playlists.list())[0].onlineEntries.length,1)
+  } finally { await rm(dir, {recursive:true,force:true}) }
+})

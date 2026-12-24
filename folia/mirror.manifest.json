@@ -213,7 +213,8 @@
       "src/services/localMetadataFillQueue.ts": "dc5bec32e1de92499cb5fd924d39cf84fc1b484e8cc1df7461fd1fb0059dac34",
       "src/services/localMetadataFillRate.ts": "d1a059ee478d93a3d84c1fb75dbe145158d1ecae8eeaef85513c4206e8a37502",
       "src/utils/localLibraryNames.ts": "bfe4e31ce9f33edc6e332dd1d14cc77c92932a9044866776534d52aba39a0971",
-      "src/services/lyricPrematch.ts": "e27499f8846f709cfe6324212fb3fc801a82b4572793a0c6bb13785bb9f696d4"
+      "src/services/lyricPrematch.ts": "e27499f8846f709cfe6324212fb3fc801a82b4572793a0c6bb13785bb9f696d4",
+      "src/services/foliaPlaylist/foliaPlaylistRows.ts": "91d71f17fe6f57ca1e9eedba51cff74ddd0edf7973c67080aa142e6d910ed428"
     }
   }
 }

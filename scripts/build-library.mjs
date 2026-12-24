@@ -15,7 +15,7 @@ const result = await build({
         path: resolve(fileURLToPath(new URL('../src/folia-adapters/services/onlineMusic/songMetadata.ts', import.meta.url))),
       }))
       // Folia 桌面端入库和下载函数会被摇掉，不需要引入应用数据库或整个播放器。
-      build.onResolve({ filter: /\/(blobGuards|foliaPlaylistService|playbackSongMeta|songSnapshot)$/ },
+      build.onResolve({ filter: /\/(blobGuards|foliaPlaylistService|playbackSongMeta)$/ },
         ({ path }) => ({ path, external: true, sideEffects: false }))
     },
   }],

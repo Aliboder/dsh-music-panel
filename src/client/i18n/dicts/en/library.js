@@ -5,6 +5,13 @@
  */
 
 var MP_I18N_EN_LIBRARY = {
+    'transfer.export': "Export Folia",
+    'transfer.queue': "Export queue",
+    'transfer.import': "Import playlist",
+    'transfer.limit': "M3U up to 4 MiB or Folia JSON up to 32 MiB. Up to 5,000 tracks.",
+    'transfer.bad': "Unrecognized file or version. Choose a Folia playlist.",
+    'transfer.summary': "{local} local, {online} online or NAS, {skip} skipped.",
+    'transfer.hint': "Creates a playlist. Ambiguous local matches and duplicates are skipped. Online tracks need the corresponding source on this device.",
     'batch.open': "Search and edit queue",
     'batch.find': "Search title, artist, album or number",
     'batch.next': "Play next",
