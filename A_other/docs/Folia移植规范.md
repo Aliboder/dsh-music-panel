@@ -47,7 +47,10 @@
   node scripts/build-folia-source.mjs <bodian|qishui|qq|netease|lxmusic|lyrics>
   node scripts/build-folia-source.mjs --check      # 已并入 npm run check
   node scripts/build-kugou-folia.mjs [--check]      # 酷狗走的旧入口，行为一致
+  node scripts/build-local-library.mjs [--check]    # 本地曲库扫描和监听，已并入 npm run check
   ```
+
+本地曲库入口为 `src/folia-build/local-library.ts`。上游的目录快照、增量比对和监听定时器是浏览器服务的私有函数。构建脚本从原样镜像的 `localMusicService.ts` 和 `localLibraryAutoScan.ts` 选取完整声明，保留原函数体，避免在 Node Host 中启动浏览器服务。上游变更后需复核取段边界，重建并运行 `test/host/folia-library.test.mjs` 和 `test/host/library-index.test.mjs`。DSH 的目录句柄适配在 `src/host/services/media/library-scan.js`，SQLite 读写在 `src/host/stores/library-index.js`。
 
 ## 2. 内容规则（镜像 vs 适配）
 
