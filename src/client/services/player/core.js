@@ -172,6 +172,7 @@ var mseFallbackToken = -1
    * when it restores a saved queue, through `setPendingResume` below.
    */
   var pendingResumeSeconds = null
+  var pendingResumePath = null
   var errorStreak = 0
   // 失败后不立刻跳：先把提示留在屏幕上，到点再换下一首（Folia 的做法）。
   // 连续失败过多由 PlayerOnlineFailure.MAX_CONSECUTIVE_SKIPS 兜住。
@@ -405,7 +406,7 @@ var mseFallbackToken = -1
     currentItem: currentItem,
     getMedia: function () { return media },
     load: load,
-    setPendingResume: function (value) { pendingResumeSeconds = value },
+    setPendingResume: function (value) { pendingResumeSeconds = value; pendingResumePath = null },
     isLeader: function () { return leaderElection.isLeader() },
   })
 
@@ -1793,6 +1794,9 @@ var mseFallbackToken = -1
   function load(at, autoplay) {
     var item = state.queue[at]
     if (!item) return
+    // A bookmark can outlive a cancelled load. Never seek the next song to that bookmark.
+    if (pendingResumePath !== null && pendingResumePath !== item.path) pendingResumeSeconds = null
+    pendingResumePath = pendingResumeSeconds === null ? null : item.path
     // 新的加载（无论手动还是失败后排队的那次）让旧的「失败后跳曲」与排队中的电台续批作废。
     cancelFailureSkip()
     cancelRadioWait()
@@ -1863,13 +1867,14 @@ var mseFallbackToken = -1
       var hifiToken = token
       state = playbackState.merge({ duration: Number(item.durationSec) || 0 })
       emit()
-      void mpHifiLoad(item, 0, autoplay).then(function (ok) {
+      void mpHifiLoad(item, pendingResumeSeconds || 0, autoplay).then(function (ok) {
         if (hifiToken !== loadToken) return
         if (ok === false) {
           // No mpv/runtime: fall back to the normal Web Audio path for the rest of this sessionApi.get().
           load(at, autoplay)
           return
         }
+        pendingResumeSeconds = null
         media.syncMediaSession()
       })
       return
@@ -2784,10 +2789,15 @@ var mseFallbackToken = -1
       return leaveRadio('api')
     },
     playMoment: function (item, seconds) {
-      var index = state.queue.findIndex(function (entry) { return entry.path === item.path })
       pendingResumeSeconds = Math.max(0, Number(seconds) || 0)
-      if (index >= 0) load(index, true)
-      else api.playList([item], 0)
+      pendingResumePath = item.path
+      if (state.podcastMode || radioSession !== null || !state.queue.length || state.index < 0) return api.playList([item], 0)
+      var index = state.queue.findIndex(function (entry) { return entry.path === item.path })
+      if (index < 0) {
+        api.enqueueNext(item)
+        index = state.index + 1
+      }
+      load(index, true)
     },
     playList: function (list, at) {
       if (!list || list.length === 0) return
@@ -3121,9 +3131,10 @@ var mseFallbackToken = -1
         apply()
         return
       }
+      var seekToken = loadToken
       var once = function () {
         el.removeEventListener('loadedmetadata', once)
-        apply()
+        if (seekToken === loadToken && el === audio) apply()
       }
       el.addEventListener('loadedmetadata', once)
       try {

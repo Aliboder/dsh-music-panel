@@ -59,7 +59,6 @@ function SongNotesButton(props) {
 }
 
 function SongNotesDialog(props) {
-  var tools = mpLibraryTools()
   var [data, setData] = useState(null)
   var [error, setError] = useState('')
   var [busy, setBusy] = useState(false)
@@ -154,7 +153,7 @@ function SongNoteEditor(props) {
   var [timed, setTimed] = useState(at !== undefined)
   var [armed, setArmed] = useState('')
   var snap = usePlayerSnapshot()
-  var here = snap.queue[snap.index]?.path === track.path && !snap.preview
+  var here = snap.queue[snap.index]?.path === track.path && !player.getTime().preview
   var sorted = useMemo(function () { return tools.sortComments(row.comments, 'timeline') }, [row.comments])
   var duration = Number(track.durationSec) || (here ? Number(player.getTime().duration) : 0)
   var marks = tools.timelineMarks(sorted, duration)
@@ -192,7 +191,7 @@ function SongNoteEditor(props) {
       } }, t('notes.time')),
       h(Button, { variant: 'primary', disabled: props.busy || (!text.trim() && !timed && tags === row.tags.join(', ')), onClick: save }, t('notes.save'))),
     marks.length ? h('div', { 'aria-hidden': true, style: { position: 'relative', margin: '5px 4px',
-      height: '2px', background: 'var(--dsw-alias-border-main)' } }, marks.map(function (mark) {
+      height: '2px', background: 'var(--dsw-alias-border-l2)' } }, marks.map(function (mark) {
       return h('span', { key: mark.id, style: { position: 'absolute', top: '-3px', height: '8px', width: '2px',
         background: 'var(--dsw-alias-label-primary)', left: mark.ratio * 100 + '%' } })
     })) : null,

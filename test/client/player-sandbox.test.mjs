@@ -33,8 +33,9 @@ class FakeAudio {
     this.children = []
     audioElements.push(this)
   }
-  addEventListener(type, fn) {
-    ;(this.listeners[type] || (this.listeners[type] = [])).push(fn)
+  addEventListener(type, fn, options) {
+    const once = event => { this.removeEventListener(type, once); fn(event) }
+    ;(this.listeners[type] || (this.listeners[type] = [])).push(options?.once ? once : fn)
   }
   removeEventListener(type, fn) {
     const list = this.listeners[type] || []
@@ -55,7 +56,7 @@ class FakeAudio {
   getBoundingClientRect() { return { left: 0, top: 0, width: 320, height: 48 } }
   /** Fire one of the media events the engine subscribes to. */
   dispatch(type) {
-    for (const fn of this.listeners[type] || []) fn({ type, target: this })
+    for (const fn of [...(this.listeners[type] || [])]) fn({ type, target: this })
   }
 }
 
@@ -319,4 +320,33 @@ test('队尾续歌时连点下一首只取一批，暂停后到达的歌曲不�
   assert.equal(player.getSnapshot().playMode, 'random')
   assert.equal(state.index, 0)
   assert.equal(state.playing, false)
+})
+
+test('时间书签保留原队列，快速切换不会把时间点带到下一首', async () => {
+  player.setPlayMode('sequence')
+  const list = [track('memo-a'), track('memo-b')]
+  player.playList(list, 0)
+  await settle()
+  player.playMoment(track('memo-c'), 37)
+  await settle()
+  player.getActiveAudio().dispatch('loadedmetadata')
+  await settle()
+  assert.equal(player.getTime().currentTime, 37)
+  assert.equal(player.getActiveAudio().currentTime, 37)
+  assert.deepEqual(player.getSnapshot().queue.map(x => x.title), ['memo-a', 'memo-c', 'memo-b'])
+  player.getActiveAudio().currentTime = 0
+  player.playMoment(list[0], 79)
+  player.playList(list, 1)
+  await settle()
+  player.getActiveAudio().dispatch('loadedmetadata')
+  await settle()
+  assert.equal(player.getActiveAudio().currentTime, 0)
+  // The old file arrived but its metadata did not. Reusing the deck must cancel the seek.
+  player.playMoment(list[0], 93)
+  await settle()
+  player.playList(list, 1)
+  await settle()
+  player.getActiveAudio().dispatch('loadedmetadata')
+  assert.equal(player.getActiveAudio().currentTime, 0)
+  player.clearQueue()
 })

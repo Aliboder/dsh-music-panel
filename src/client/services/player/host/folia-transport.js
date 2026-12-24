@@ -18,6 +18,8 @@ function createFoliaTransport(options) {
   var onEnded = typeof config.onEnded === 'function' ? config.onEnded : function () {}
 
   var elements = { A: null, B: null }
+  // A deck can be reused before the previous song ever reports its metadata.
+  var seekRevision = { A: 0, B: 0 }
   var listeners = []
   var activeDeck = 'A'
   var fadeEnabled = config.playbackFade !== false
@@ -230,6 +232,7 @@ function createFoliaTransport(options) {
     if (!element) return Promise.resolve(false)
     var settings = loadOptions !== null && typeof loadOptions === 'object' ? loadOptions : {}
     if (typeof source !== 'string' || source === '') return Promise.resolve(false)
+    var revision = ++seekRevision[deck]
     if (graph.ensure() === null) return Promise.resolve(false)
     element.pause()
     element.src = source
@@ -242,6 +245,7 @@ function createFoliaTransport(options) {
     var startAt = Number(settings.startAt)
     if (isFinite(startAt) && startAt > 0) {
       var applyStart = function () {
+        if (disposed || revision !== seekRevision[deck] || elements[deck] !== element) return
         try {
           element.currentTime = startAt
         } catch (error) {
@@ -263,7 +267,10 @@ function createFoliaTransport(options) {
     if (!isFinite(target)) return false
     if (isFinite(duration) && duration > 0) target = Math.min(duration, Math.max(0, target))
     else target = Math.max(0, target)
+    var revision = ++seekRevision[deck]
+    var source = element.src
     var apply = function () {
+      if (disposed || revision !== seekRevision[deck] || elements[deck] !== element || element.src !== source) return
       try {
         element.currentTime = target
         emitTime(deck)
@@ -277,6 +284,7 @@ function createFoliaTransport(options) {
   }
 
   function stop(deck) {
+    seekRevision[deck]++
     var element = elements[deck]
     if (!element) return
     try {

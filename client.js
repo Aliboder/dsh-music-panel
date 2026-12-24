@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "1bdcac597558"
+    var CLIENT_BUILD = "15328a5d4862"
 
     // ── src/client/app/runtime.js
     /**
@@ -28779,6 +28779,8 @@ window.__ModuleLoader__.load({
       var onEnded = typeof config.onEnded === 'function' ? config.onEnded : function () {}
 
       var elements = { A: null, B: null }
+      // A deck can be reused before the previous song ever reports its metadata.
+      var seekRevision = { A: 0, B: 0 }
       var listeners = []
       var activeDeck = 'A'
       var fadeEnabled = config.playbackFade !== false
@@ -28991,6 +28993,7 @@ window.__ModuleLoader__.load({
         if (!element) return Promise.resolve(false)
         var settings = loadOptions !== null && typeof loadOptions === 'object' ? loadOptions : {}
         if (typeof source !== 'string' || source === '') return Promise.resolve(false)
+        var revision = ++seekRevision[deck]
         if (graph.ensure() === null) return Promise.resolve(false)
         element.pause()
         element.src = source
@@ -29003,6 +29006,7 @@ window.__ModuleLoader__.load({
         var startAt = Number(settings.startAt)
         if (isFinite(startAt) && startAt > 0) {
           var applyStart = function () {
+            if (disposed || revision !== seekRevision[deck] || elements[deck] !== element) return
             try {
               element.currentTime = startAt
             } catch (error) {
@@ -29024,7 +29028,10 @@ window.__ModuleLoader__.load({
         if (!isFinite(target)) return false
         if (isFinite(duration) && duration > 0) target = Math.min(duration, Math.max(0, target))
         else target = Math.max(0, target)
+        var revision = ++seekRevision[deck]
+        var source = element.src
         var apply = function () {
+          if (disposed || revision !== seekRevision[deck] || elements[deck] !== element || element.src !== source) return
           try {
             element.currentTime = target
             emitTime(deck)
@@ -29038,6 +29045,7 @@ window.__ModuleLoader__.load({
       }
 
       function stop(deck) {
+        seekRevision[deck]++
         var element = elements[deck]
         if (!element) return
         try {
@@ -32298,6 +32306,7 @@ window.__ModuleLoader__.load({
        * when it restores a saved queue, through `setPendingResume` below.
        */
       var pendingResumeSeconds = null
+      var pendingResumePath = null
       var errorStreak = 0
       // 失败后不立刻跳：先把提示留在屏幕上，到点再换下一首（Folia 的做法）。
       // 连续失败过多由 PlayerOnlineFailure.MAX_CONSECUTIVE_SKIPS 兜住。
@@ -32531,7 +32540,7 @@ window.__ModuleLoader__.load({
         currentItem: currentItem,
         getMedia: function () { return media },
         load: load,
-        setPendingResume: function (value) { pendingResumeSeconds = value },
+        setPendingResume: function (value) { pendingResumeSeconds = value; pendingResumePath = null },
         isLeader: function () { return leaderElection.isLeader() },
       })
 
@@ -33919,6 +33928,9 @@ window.__ModuleLoader__.load({
       function load(at, autoplay) {
         var item = state.queue[at]
         if (!item) return
+        // A bookmark can outlive a cancelled load. Never seek the next song to that bookmark.
+        if (pendingResumePath !== null && pendingResumePath !== item.path) pendingResumeSeconds = null
+        pendingResumePath = pendingResumeSeconds === null ? null : item.path
         // 新的加载（无论手动还是失败后排队的那次）让旧的「失败后跳曲」与排队中的电台续批作废。
         cancelFailureSkip()
         cancelRadioWait()
@@ -33989,13 +34001,14 @@ window.__ModuleLoader__.load({
           var hifiToken = token
           state = playbackState.merge({ duration: Number(item.durationSec) || 0 })
           emit()
-          void mpHifiLoad(item, 0, autoplay).then(function (ok) {
+          void mpHifiLoad(item, pendingResumeSeconds || 0, autoplay).then(function (ok) {
             if (hifiToken !== loadToken) return
             if (ok === false) {
               // No mpv/runtime: fall back to the normal Web Audio path for the rest of this sessionApi.get().
               load(at, autoplay)
               return
             }
+            pendingResumeSeconds = null
             media.syncMediaSession()
           })
           return
@@ -34910,10 +34923,15 @@ window.__ModuleLoader__.load({
           return leaveRadio('api')
         },
         playMoment: function (item, seconds) {
-          var index = state.queue.findIndex(function (entry) { return entry.path === item.path })
           pendingResumeSeconds = Math.max(0, Number(seconds) || 0)
-          if (index >= 0) load(index, true)
-          else api.playList([item], 0)
+          pendingResumePath = item.path
+          if (state.podcastMode || radioSession !== null || !state.queue.length || state.index < 0) return api.playList([item], 0)
+          var index = state.queue.findIndex(function (entry) { return entry.path === item.path })
+          if (index < 0) {
+            api.enqueueNext(item)
+            index = state.index + 1
+          }
+          load(index, true)
         },
         playList: function (list, at) {
           if (!list || list.length === 0) return
@@ -35247,9 +35265,10 @@ window.__ModuleLoader__.load({
             apply()
             return
           }
+          var seekToken = loadToken
           var once = function () {
             el.removeEventListener('loadedmetadata', once)
-            apply()
+            if (seekToken === loadToken && el === audio) apply()
           }
           el.addEventListener('loadedmetadata', once)
           try {
@@ -36674,7 +36693,6 @@ window.__ModuleLoader__.load({
     }
 
     function SongNotesDialog(props) {
-      var tools = mpLibraryTools()
       var [data, setData] = useState(null)
       var [error, setError] = useState('')
       var [busy, setBusy] = useState(false)
@@ -36769,7 +36787,7 @@ window.__ModuleLoader__.load({
       var [timed, setTimed] = useState(at !== undefined)
       var [armed, setArmed] = useState('')
       var snap = usePlayerSnapshot()
-      var here = snap.queue[snap.index]?.path === track.path && !snap.preview
+      var here = snap.queue[snap.index]?.path === track.path && !player.getTime().preview
       var sorted = useMemo(function () { return tools.sortComments(row.comments, 'timeline') }, [row.comments])
       var duration = Number(track.durationSec) || (here ? Number(player.getTime().duration) : 0)
       var marks = tools.timelineMarks(sorted, duration)
@@ -36807,7 +36825,7 @@ window.__ModuleLoader__.load({
           } }, t('notes.time')),
           h(Button, { variant: 'primary', disabled: props.busy || (!text.trim() && !timed && tags === row.tags.join(', ')), onClick: save }, t('notes.save'))),
         marks.length ? h('div', { 'aria-hidden': true, style: { position: 'relative', margin: '5px 4px',
-          height: '2px', background: 'var(--dsw-alias-border-main)' } }, marks.map(function (mark) {
+          height: '2px', background: 'var(--dsw-alias-border-l2)' } }, marks.map(function (mark) {
           return h('span', { key: mark.id, style: { position: 'absolute', top: '-3px', height: '8px', width: '2px',
             background: 'var(--dsw-alias-label-primary)', left: mark.ratio * 100 + '%' } })
         })) : null,
