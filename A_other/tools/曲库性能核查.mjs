@@ -33,7 +33,7 @@ async function auditStats(dir) {
   }
   const before = await inspect(stats)
   assert.equal(before.lastSeconds, 150)
-  const bytes = (await stat(join(dir, 'stats.json'))).size
+  const bytes = (await stat(join(dir, 'stats.db')).catch(() => stat(join(dir, 'stats.json')))).size
   const fresh = createStats({ dir })
   const reloaded = await inspect(fresh)
   await fresh.setPosition(paths[0], 12)

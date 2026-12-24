@@ -8,12 +8,14 @@
  * its duration or 4 minutes (whichever comes first). The caller decides when
  * that threshold is reached; this module only records.
  *
- * Stored next to the settings in `<DSH_HOME>/music/stats.json`. Pure Node.
+ * Stored next to the settings in `<DSH_HOME>/music/stats.db`. Legacy JSON remains intact.
  *
  * @module dsh-music-panel/stats
  */
 
 import { readJsonWithBackup, writeJsonAtomic } from './json-store.js'
+import { statsDatabase } from './stats-db.js'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** Daily buckets older than this many days are dropped. */
@@ -147,11 +149,13 @@ export function playThreshold(durationSec) {
  */
 export function createStats({ dir }) {
   const file = join(dir, 'stats.json')
+  const database = statsDatabase(dir, KEEP_SESSIONS, dayKey)
   let cache = null
   let loading = null
 
   async function readStats() {
-    const parsed = await readJsonWithBackup(file)
+    const parsed = database?.read() ?? await readJsonWithBackup(file)
+    if (!parsed && (existsSync(file) || existsSync(file + '.bak'))) throw new Error('无法读取旧收听记录，已停止迁移')
     const tracks = Object.create(null)
     const cutoff = rangeStart('year', Date.now())
     // 入库时所有歌曲都占一条。截断会让下一次保存永久丢弃后面的歌曲与会话。
@@ -187,8 +191,14 @@ export function createStats({ dir }) {
     return cache.tracks
   }
 
-  async function save() {
-    await writeJsonAtomic(file, cache, { compact: true })
+  async function save(paths, session, days) {
+    try {
+      if (database) database.write(cache, paths, session, days, rangeStart('year', Date.now()))
+      else await writeJsonAtomic(file, cache, { compact: true })
+    } catch (error) {
+      cache = loading = null
+      throw error
+    }
   }
 
   function bucketOf(entry, now) {
@@ -198,7 +208,7 @@ export function createStats({ dir }) {
   }
 
   // 将本次新增的实际收听秒数按整点切开，避免把跨午夜的进度全算给第二天。
-  function addInterval(entry, end, seconds) {
+  function addInterval(entry, end, seconds, days) {
     end = Math.round(end / 100) * 100
     let cursor = end - Math.round(seconds * 1000)
     while (cursor < end) {
@@ -209,6 +219,7 @@ export function createStats({ dir }) {
       const bucket = bucketOf(entry, cursor)
       bucket.seconds = rounded(bucket.seconds + delta)
       bucket.lastAt = next - 1
+      days.add(dayKey(cursor))
       const hours = cache.hourly[dayKey(cursor)] ??= hoursOf()
       hours[hour] = rounded(hours[hour] + delta)
       cache.hourTotals[hour] = rounded(cache.hourTotals[hour] + delta)
@@ -221,14 +232,14 @@ export function createStats({ dir }) {
     async ensure(paths) {
       const tracks = await load()
       const now = Date.now()
-      let dirty = false
+      const dirty = []
       for (const path of paths) {
         if (tracks[path] === undefined) {
           tracks[path] = emptyEntry(now)
-          dirty = true
+          dirty.push(path)
         }
       }
-      if (dirty) await save()
+      if (dirty.length) await save(dirty)
       return tracks
     },
 
@@ -249,7 +260,7 @@ export function createStats({ dir }) {
       bucket.lastAt = now
       pruneDays(entry, now)
       tracks[path] = entry
-      await save()
+      await save([path])
       return { ...entry }
     },
 
@@ -267,7 +278,7 @@ export function createStats({ dir }) {
       bucket.lastAt = now
       pruneDays(entry, now)
       tracks[path] = entry
-      await save()
+      await save([path])
       return { ...entry }
     },
 
@@ -287,7 +298,8 @@ export function createStats({ dir }) {
       Object.assign(entry, labels(sample))
       entry.playSeconds = rounded(entry.playSeconds + delta)
       entry.lastPlayedAt = now
-      addInterval(entry, now, delta)
+      const days = new Set()
+      addInterval(entry, now, delta, days)
       if (count) {
         entry.plays++
         const bucket = bucketOf(entry, now)
@@ -307,7 +319,7 @@ export function createStats({ dir }) {
         history.push({ id: sample.id, path, startedAt: now - seconds * 1000, endedAt: now, seconds, counted: count })
         cache.history = history.filter(row => dayKey(row.endedAt) >= cutoff).slice(-KEEP_SESSIONS)
       }
-      await save()
+      await save([path], previous || history.at(-1), days)
       return true
     },
 
@@ -343,7 +355,7 @@ export function createStats({ dir }) {
       const entry = tracks[path] ?? emptyEntry()
       entry.lastPositionSec = Math.round(value * 10) / 10
       tracks[path] = entry
-      await save()
+      await save([path])
       return { ...entry }
     },
 
@@ -355,7 +367,7 @@ export function createStats({ dir }) {
       const entry = tracks[path] ?? emptyEntry()
       entry.lyricOffsetMs = clamped
       tracks[path] = entry
-      await save()
+      await save([path])
       return { ...entry }
     },
 

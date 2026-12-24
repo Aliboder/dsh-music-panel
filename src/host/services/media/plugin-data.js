@@ -20,8 +20,8 @@ const CATEGORIES = [
   { id: 'playlists', label: 'playlists', names: ['playlists.json', 'playlists.json.bak'] },
   // 可重建索引包括 SQLite 的事务文件和异常恢复时隔离的损坏库。
   { id: 'library', label: 'library', names: ['library.db', 'library.db-wal', 'library.db-shm', 'library.db-journal', 'library.db.invalid'] },
-  // stats.json 同时包含排行、逐次播放日志和分时收听时长，清空时一并移除备份。
-  { id: 'stats', label: 'stats', names: ['stats.json', 'stats.json.bak'] },
+  // 统计数据库、SQLite 附属文件及迁移前的 JSON 备份一起管理。
+  { id: 'stats', label: 'stats', names: ['stats.db', 'stats.db-journal', 'stats.db-wal', 'stats.db-shm', 'stats.json', 'stats.json.bak'] },
   { id: 'lyrics', label: 'lyrics', names: ['lyric-states.json', 'lyric-states.json.bak', 'lyrics'] },
   { id: 'playback', label: 'playback', names: ['playback.json', 'playback.json.bak'] },
   // Sign-ins. Besides the flat `sessions.json` (Navidrome and, before the Folia ports,

@@ -7,7 +7,7 @@
  *
  * M4A/Ogg/WAV are intentionally refused: silently rewriting their containers
  * is how players corrupt files. The caller can still keep the offset in
- * `stats.json` and apply it at playback time.
+ * the stats store and apply it at playback time.
  *
  * @module dsh-music-panel/lyrics-write
  */

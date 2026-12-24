@@ -93,6 +93,13 @@ assert.equal((await oldStats.summarize('all')).z.playSeconds, 300)
 assert.equal((await oldStats.summarize('year')).z.playSeconds, 300)
 assert.equal((await oldStats.activity('year')).historyTotal, 0, 'old summaries do not fabricate logs')
 
+const legacy = await readFile(join(oldDir, 'stats.json'), 'utf8')
+await oldStats.setPosition('z', 18)
+const migrated = await createStats({ dir: oldDir }).get('z')
+assert.equal(migrated.plays, 5)
+assert.equal(migrated.lastPositionSec, 18)
+assert.equal(await readFile(join(oldDir, 'stats.json'), 'utf8'), legacy)
+
 const journalDir = await mkdtemp(join(tmpdir(), 'dsh-music-stats-log-'))
 const journal = createStats({ dir: journalDir })
 const song = 'online:lxmusic:wy-123'
@@ -114,7 +121,7 @@ try {
   assert.equal(await journal.listen('another', sample), false)
   assert.equal(await journal.listen(song, { ...sample, seconds: 0 }), false)
   assert.equal((await journal.get(song)).plays, 1, 'count a threshold once')
-  const file = await readFile(join(journalDir, 'stats.json'), 'utf8')
+  const file = await readFile(join(journalDir, 'stats.db'), 'utf8')
   assert.ok(!file.includes('secret'))
   const fresh = createStats({ dir: journalDir })
   const activity = await fresh.activity('week')
@@ -141,6 +148,9 @@ try {
 for (const scope of ['stats', 'all']) {
   await journal.listen(song, { ...sample, id: 'clear-' + scope })
   await journal.listen(song, { ...sample, id: 'clear-' + scope, seconds: 20 })
+  for (const name of ['stats.db-shm', 'stats.db-wal', 'stats.db-journal', 'stats.json', 'stats.json.bak']) {
+    await writeFile(join(journalDir, name), '{}')
+  }
   if (scope === 'stats') {
     await clearOneCategory({ dir: journalDir, roots: [], category: 'stats', stores: { stats: journal } })
   } else {
@@ -151,7 +161,9 @@ for (const scope of ['stats', 'all']) {
     assert.equal((await store.activity()).historyTotal, 0)
     assert.equal((await store.activity()).hours.some(Boolean), false)
   }
-  await assert.rejects(readFile(join(journalDir, 'stats.json.bak')), { code: 'ENOENT' })
+  for (const name of ['stats.db', 'stats.db-shm', 'stats.db-wal', 'stats.db-journal', 'stats.json', 'stats.json.bak']) {
+    await assert.rejects(readFile(join(journalDir, name)), { code: 'ENOENT' })
+  }
 }
 
 // 只有末尾一首播放过。重载和无关进度写入都不得吞掉超出旧上限的记录。
