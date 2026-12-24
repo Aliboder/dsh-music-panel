@@ -1,3 +1,4 @@
+import { createLyricPrematchStore } from '../../vendor/local-library-folia/scan.bundle.mjs'
 /**
  * The automatic lyric pick for a local file.
  *
@@ -95,6 +96,15 @@ export function payloadFromMatch(result) {
  * }} deps
  */
 export function createLocalLyricMatcher(deps) {
+  const prematches = createLyricPrematchStore({ now: Date.now })
+  let generation = 0
+  let request = 0
+  function clear() { generation++; request++; prematches.clear() }
+  function retain(next, current) {
+    const ticket = ++request
+    prematches.retain([next, current].filter(Boolean))
+    return () => ticket === request
+  }
   const lyricState = deps.lyricState
   const omni = deps.omni
   const providerStore = deps.providerStore
@@ -120,8 +130,25 @@ export function createLocalLyricMatcher(deps) {
       return { matched: null, pureMusic: Boolean(state?.pureMusic), skipped: true }
     }
 
+    const epoch = generation
     const meta = await readTrackMeta(file)
     const target = resolveLocalMatchTarget(file, meta)
+    const fingerprint = JSON.stringify([target, options.preferred, options.priority, options.formatOrder])
+    const run = () => searchTarget(target, options)
+    if (options.warm) {
+      if (options.warm() && epoch === generation) prematches.start(file, fingerprint, run, hit => Boolean(hit?.payload))
+      return { skipped: true }
+    }
+    const answer = options.force ? await run() : await prematches.take(file, fingerprint, run)
+    if (!answer?.payload || epoch !== generation) return { matched: null, pureMusic: false }
+    const latest = await lyricState.get(file)
+    if (epoch !== generation || latest?.noAutoMatch || latest?.markedPureMusic ||
+        (!options.force && latest?.source !== state?.source)) return { matched: null, skipped: true }
+    const { result, payload } = answer
+    return apply(file, target, result, payload)
+  }
+
+  async function searchTarget(target, options) {
     const query = buildLyricSearchQuery(target)
     if (query === '') return { matched: null, pureMusic: false }
     const order = buildLyricSourceOrder(options.preferred).map((source) => source.id)
@@ -197,6 +224,10 @@ export function createLocalLyricMatcher(deps) {
     const payload = payloadFromMatch(result)
     if (payload === null) return { matched: null, pureMusic: false }
 
+    return { result, payload }
+  }
+
+  async function apply(file, target, result, payload) {
     const candidate = result.candidate !== null && typeof result.candidate === 'object' ? result.candidate : null
     await lyricState.writePayload(file, payload)
     const matched = await lyricState.patch(file, {
@@ -221,5 +252,5 @@ export function createLocalLyricMatcher(deps) {
     return { matched: applied, pureMusic: false, payload }
   }
 
-  return { match }
+  return { match, clear, retain, prematches, get generation() { return generation } }
 }

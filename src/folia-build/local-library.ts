@@ -4,6 +4,7 @@ import {
 } from '../../folia/src/services/localMusicService'
 import { normalizeLocalLyricFormatOrder } from '../../folia/src/utils/lyrics/localLyricFormatOrder'
 
+export { createLyricPrematchStore } from '../../folia/src/services/lyricPrematch'
 export { repairLatin1DecodedGbkText, hasLegacyId3Tags } from '../../folia/src/utils/legacyTagTextRepair'
 export { createFoliaIgnoreMatcher, isIgnoredByFoliaMatchers } from '../../folia/src/utils/foliaIgnore'
 export { getFolderCoverPriority } from '../../folia/src/services/localMusicService'

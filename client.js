@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "3eb86ded78aa"
+    var CLIENT_BUILD = "c7b58b1aae5f"
 
     // ── src/client/app/runtime.js
     /**
@@ -7848,11 +7848,14 @@ window.__ModuleLoader__.load({
       }
 
       /** 自动匹配（Folia 的 matchLyrics）：文件里的词都不可用时问一次。 */
-      function autoMatch(track, wanted) {
+      function autoMatch(track, wanted, mode) {
+        var priority = wanted && wanted.lyricLocalPriority === 'online' ? 'online' : 'local'
+        var order = wanted && Array.isArray(wanted.lyricFormatOrder) ? wanted.lyricFormatOrder.join(',') : ''
         return (
           API +
-          'lyrics/auto?path=' + enc(track.path) +
-          '&preferred=' + enc((wanted && wanted.lyricPreferredSource) || '')
+          (mode === 'warm' ? 'lyrics/prematch?path=' : 'lyrics/auto?path=') + enc(track.path) +
+          '&preferred=' + enc((wanted && wanted.lyricPreferredSource) || '') +
+          (mode ? '&priority=' + priority + '&formatOrder=' + enc(order) : '')
         )
       }
 
@@ -8036,7 +8039,7 @@ window.__ModuleLoader__.load({
         // Folia's `matchLyrics`: none of the file's own lyrics is usable (or the listener chose
         // online) — ask once, then read the resolved lyric again.
         if (body.needsAutoMatch === true) {
-          var auto = await getJson(MPLyricUrls.autoMatch(track, wanted)).catch(function () {
+          var auto = await getJson(MPLyricUrls.autoMatch(track, wanted, 'play')).catch(function () {
             return null
           })
           if (auto !== null && auto.matched) {
@@ -8087,7 +8090,27 @@ window.__ModuleLoader__.load({
        * Folia's light prefetch window: warm the lyric cache for neighbouring tracks so a queue
        * move starts with its lyric already local. Best effort, deduped like a normal load.
        */
-      function prefetch(tracks) {
+      var nextMatchTimer = null
+      var nextMatchKey = ''
+      function prematch(next, current) {
+        if (nextMatchTimer !== null) clearTimeout(nextMatchTimer)
+        var wanted = lyricPrefs()
+        var nav = next && next.onlineProvider === 'navidrome' && wanted.autoUseBestLyric !== false
+        var local = next && !next.onlineProvider && next.path && !isPodcastTrack(next)
+        if (!nav && !local && !nextMatchKey) return
+        nextMatchKey = nav || local ? keyOf(next) : ''
+        // Skip transient selections while the user is paging through the queue.
+        nextMatchTimer = setTimeout(function () {
+          nextMatchTimer = null
+          var url = nav ? MPLyricUrls.bestLyric(next, wanted) + '&warm=1'
+            : local ? MPLyricUrls.autoMatch(next, wanted, 'warm')
+            : API + 'lyrics/prematch?path='
+          getJson(url + '&current=' + encodeURIComponent(keyOf(current))).catch(function () {})
+        }, 400)
+      }
+
+      function prefetch(tracks, next, current) {
+        prematch(next, current)
         if (!Array.isArray(tracks)) return
         for (var index = 0; index < tracks.length; index += 1) {
           var track = tracks[index]
@@ -8251,6 +8274,9 @@ window.__ModuleLoader__.load({
       /** Forget one song's resolved lyric (after the listener changes its source), or all. */
       function invalidate(key) {
         if (key === undefined) {
+          if (nextMatchTimer !== null) clearTimeout(nextMatchTimer)
+          nextMatchTimer = null
+          nextMatchKey = ''
           cache.clear()
           return
         }
@@ -31167,9 +31193,10 @@ window.__ModuleLoader__.load({
           var at = deps.getState().index + offset
           if (at < 0 || at >= deps.getState().queue.length) continue
           var item = deps.getState().queue[at]
-          if (item && item.onlineProvider) around.push(item)
+          if (item && item.onlineProvider && item.onlineProvider !== 'navidrome') around.push(item)
         }
-        if (around.length > 0) MPLyricLoader.prefetch(around)
+        var state = deps.getState()
+        MPLyricLoader.prefetch(around, state.queue[state.index + 1], state.queue[state.index])
       }
 
       function flushOnHide() {

@@ -542,6 +542,88 @@ function createWatchTimers(flushWatch) {
   return { clearWatchTimers, scheduleWatchFlush };
 }
 
+// folia/src/services/lyricPrematch.ts
+var LYRIC_PREMATCH_TTL_MS = 30 * 6e4;
+var anything = () => true;
+var createLyricPrematchStore = (deps) => {
+  const ttlMs = deps.ttlMs ?? LYRIC_PREMATCH_TTL_MS;
+  const entries = /* @__PURE__ */ new Map();
+  const isStale = (entry) => entry.state === "fulfilled" && deps.now() - entry.startedAt >= ttlMs;
+  const usable = (entry, fingerprint) => entry !== void 0 && entry.fingerprint === fingerprint && entry.state !== "rejected" && !isStale(entry);
+  const begin = (songKey, fingerprint, run, byPlay, isHit = anything) => {
+    let promise;
+    try {
+      promise = run();
+    } catch (error) {
+      promise = Promise.reject(error instanceof Error ? error : new Error(String(error)));
+    }
+    const entry = { fingerprint, startedAt: deps.now(), promise, state: "pending", taken: byPlay, byPlay, isHit };
+    entries.set(songKey, entry);
+    promise.then(
+      (found) => {
+        if (!entry.isHit(found)) {
+          entry.state = "rejected";
+          if (entries.get(songKey) === entry) entries.delete(songKey);
+          return;
+        }
+        entry.state = "fulfilled";
+        if (entry.taken && entries.get(songKey) === entry) entries.delete(songKey);
+      },
+      () => {
+        entry.state = "rejected";
+        if (entries.get(songKey) === entry) entries.delete(songKey);
+      }
+    );
+    return entry;
+  };
+  return {
+    start: (songKey, fingerprint, run, isHit) => {
+      const existing = entries.get(songKey);
+      if (existing?.taken) return;
+      if (usable(existing, fingerprint)) return;
+      begin(songKey, fingerprint, run, false, isHit);
+    },
+    take: async (songKey, fingerprint, run) => {
+      const join = (entry) => {
+        entry.taken = true;
+        if (entry.state === "fulfilled" && entries.get(songKey) === entry) entries.delete(songKey);
+        return entry.promise;
+      };
+      const existing = entries.get(songKey);
+      if (usable(existing, fingerprint)) {
+        try {
+          const found = await join(existing);
+          if (existing.isHit(found)) return found;
+        } catch {
+        }
+        const again = entries.get(songKey);
+        if (usable(again, fingerprint) && again.byPlay) return await join(again);
+      }
+      return await begin(songKey, fingerprint, run, true).promise;
+    },
+    retain: (songKeys) => {
+      const kept = new Set(songKeys);
+      entries.forEach((entry, songKey) => {
+        if (!entry.taken && !kept.has(songKey)) entries.delete(songKey);
+      });
+    },
+    clear: () => entries.clear(),
+    view: () => [...entries].map(([songKey, entry]) => ({
+      songKey,
+      fingerprint: entry.fingerprint,
+      state: entry.state,
+      taken: entry.taken,
+      stale: isStale(entry)
+    }))
+  };
+};
+var store = createLyricPrematchStore({ now: () => Date.now() });
+var startLyricPrematch = store.start;
+var takeLyricMatch = store.take;
+var retainLyricPrematches = store.retain;
+var clearLyricPrematches = store.clear;
+var lyricPrematchView = store.view;
+
 // folia/src/utils/legacyTagTextRepair.ts
 var GB2312_BYTE_MIN = 161;
 var GB2312_BYTE_MAX = 254;
@@ -642,6 +724,7 @@ export {
   EMBEDDED_METADATA_VERSION,
   IMPORT_CONCURRENCY,
   createFoliaIgnoreMatcher,
+  createLyricPrematchStore,
   createWatchTimers,
   getFolderCoverPriority,
   hasLegacyId3Tags,

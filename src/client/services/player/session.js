@@ -43,9 +43,10 @@ function createPlayerSession(deps) {
       var at = deps.getState().index + offset
       if (at < 0 || at >= deps.getState().queue.length) continue
       var item = deps.getState().queue[at]
-      if (item && item.onlineProvider) around.push(item)
+      if (item && item.onlineProvider && item.onlineProvider !== 'navidrome') around.push(item)
     }
-    if (around.length > 0) MPLyricLoader.prefetch(around)
+    var state = deps.getState()
+    MPLyricLoader.prefetch(around, state.queue[state.index + 1], state.queue[state.index])
   }
 
   function flushOnHide() {

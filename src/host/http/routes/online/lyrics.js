@@ -102,7 +102,23 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       // for a day once the client had the metadata).
       const matchable = (params.get('title') || '').trim() !== ''
       try {
-        const matched = await findMatchedLyric(provider, id, params)
+        const library = provider === 'navidrome' && ctx.localLyricMatcher
+        const generation = library?.generation
+        const key = 'online:' + provider + ':' + id
+        const fingerprint = JSON.stringify(['title','artist','album','duration','preferred','only','requireWordLevel'].map(k => params.get(k)))
+        const run = () => findMatchedLyric(provider, id, params)
+        if (params.get('warm') === '1') {
+          if (library && matchable) {
+            const active = library.retain(key, params.get('current'))
+            const record = await lyricRecords.get(onlineLyricKey(provider, id))
+            if (active() && !record?.markedPureMusic && !record?.noAutoMatch && !record?.matched && record?.source !== 'imported') {
+              library.prematches.start(key, fingerprint, run, Boolean)
+            }
+          }
+          return ok(res, 200, { ok: true })
+        }
+        const matched = library ? await library.prematches.take(key, fingerprint, run) : await run()
+        if (library && generation !== library.generation) return ok(res, 200, { ok: true, match: null })
         const match =
           matched === null
             ? null

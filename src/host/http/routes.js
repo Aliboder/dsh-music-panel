@@ -398,6 +398,7 @@ export function createRoutes({
     mediaCache,
     kugouSessions,
     lyricState: lyricRecords,
+    localLyricMatcher,
     profileState,
     vipInfoState,
     vipState,
@@ -444,7 +445,7 @@ export function createRoutes({
       if (await handleLyricsRoutes({ settings, resolveTrack, stats, lyricRecords, localLyricMatcher, lyricPriorityOf, lyricFormatOrderOf, lyricPreferredOf, localLyricPayload, online }, req, res, { pathname, method, params })) return
 
       if (await handleDebugRoutes({ debugReports, diag, diagnostics }, req, res, { pathname, method, params })) return
-      if (await handleDataRoutes({ settings, library, resolveTrack, playlists, stats, playback, favorites, mediaCache, resetData, sourceModules, lyricState, cacheDirOf, LYRIC_EXPORT_EXT, lyricExportName, lyricRecords, lyricPriorityOf, lyricFormatOrderOf, trash, online, lyricMatch }, req, res, { pathname, method, params })) return
+      if (await handleDataRoutes({ localLyricMatcher, settings, library, resolveTrack, playlists, stats, playback, favorites, mediaCache, resetData, sourceModules, lyricState, cacheDirOf, LYRIC_EXPORT_EXT, lyricExportName, lyricRecords, lyricPriorityOf, lyricFormatOrderOf, trash, online, lyricMatch }, req, res, { pathname, method, params })) return
       if (await handleOnlineSearchRoutes({ searchOnline }, req, res, { pathname, method })) return
 
       if (await handlePlaylistsRoutes({ settings, resolveTrack, playlists, stats, playback, online }, req, res, { pathname, method, params })) return

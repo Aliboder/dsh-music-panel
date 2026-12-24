@@ -90,6 +90,21 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
 
     // Folia's `matchLyrics` for one local file: ask the lyric sources, keep the record.
     // The player calls this when the resolved lyric says `needsAutoMatch`.
+    if (pathname === '/lyrics/prematch' && method === 'GET') {
+      const path = params.get('path')
+      const warm = localLyricMatcher.retain(path, params.get('current'))
+      if (!path) return ok(res, 200, { ok: true })
+      const file = await resolveTrack(path, (await settings.read()).roots)
+      if (!file) return err(res, 404, 'NOT_FOUND', '文件不在已配置的音乐目录内')
+      const priority = lyricPriorityOf(params)
+      const formatOrder = lyricFormatOrderOf(params)
+      const body = await localLyricPayload(file, { priority, formatOrder })
+      if (body.needsAutoMatch && warm()) {
+        await localLyricMatcher.match(file, { warm, preferred: lyricPreferredOf(params), priority, formatOrder })
+      }
+      return ok(res, 200, { ok: true })
+    }
+
     if (pathname === '/lyrics/auto' && method === 'GET') {
       const config = await settings.read()
       const file = await resolveTrack(params.get('path'), config.roots)
@@ -98,7 +113,8 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       if (params.get('force') !== '1' && state?.noAutoMatch === true) {
         return ok(res, 200, { ok: true, matched: state?.matched ?? null, pureMusic: state?.pureMusic === true, skipped: true })
       }
-      const result = await localLyricMatcher.match(file, { state, preferred: lyricPreferredOf(params) })
+      const result = await localLyricMatcher.match(file, { state, preferred: lyricPreferredOf(params),
+        priority: lyricPriorityOf(params), formatOrder: lyricFormatOrderOf(params), force: params.get('force') === '1' })
       return ok(res, 200, { ok: true, ...result })
     }
 

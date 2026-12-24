@@ -42,11 +42,14 @@ var MPLyricUrls = (function () {
   }
 
   /** 自动匹配（Folia 的 matchLyrics）：文件里的词都不可用时问一次。 */
-  function autoMatch(track, wanted) {
+  function autoMatch(track, wanted, mode) {
+    var priority = wanted && wanted.lyricLocalPriority === 'online' ? 'online' : 'local'
+    var order = wanted && Array.isArray(wanted.lyricFormatOrder) ? wanted.lyricFormatOrder.join(',') : ''
     return (
       API +
-      'lyrics/auto?path=' + enc(track.path) +
-      '&preferred=' + enc((wanted && wanted.lyricPreferredSource) || '')
+      (mode === 'warm' ? 'lyrics/prematch?path=' : 'lyrics/auto?path=') + enc(track.path) +
+      '&preferred=' + enc((wanted && wanted.lyricPreferredSource) || '') +
+      (mode ? '&priority=' + priority + '&formatOrder=' + enc(order) : '')
     )
   }
 
