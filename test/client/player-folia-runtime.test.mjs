@@ -7,6 +7,7 @@
  */
 
 import assert from 'node:assert/strict'
+import test from 'node:test'
 
 function param(value) {
   return {
@@ -159,9 +160,13 @@ function createAudioElement() {
     muted: false,
     error: null,
     buffered: { length: 0 },
-    addEventListener(type, handler) {
+    dispatch(type) {
+      for (const fn of [...(handlers.get(type) || [])]) fn({ type, target: element })
+    },
+    addEventListener(type, handler, options) {
+      const once = event => { element.removeEventListener(type, once); handler(event) }
       const list = handlers.get(type) || []
-      list.push(handler)
+      list.push(options?.once ? once : handler)
       handlers.set(type, list)
     },
     removeEventListener(type, handler) {
@@ -276,3 +281,171 @@ assert.equal(player.getEq().bands[0], 3)
 
 player.attachAudio(null)
 console.log('player-folia-runtime.test.mjs ok')
+
+async function settle(rounds = 12) {
+  for (let i = 0; i < rounds; i++) await new Promise(resolve => setImmediate(resolve))
+}
+
+const episode = (id, durationSec = 3497) => ({
+  title: id, path: 'online:netease:podcast:' + id, onlineProvider: 'netease', onlineId: id,
+  kind: 'podcast', durationSec,
+})
+
+// 桌面壳没有 Content-Length。这里用可辨认的字节检查分段边界，不请求平台音频。
+function podcastServer(t, total, respond, cached = false) {
+  const fakeBlob = new Blob([new Uint8Array(64)])
+  const requests = []
+  const blobs = []
+  t.mock.method(URL, 'createObjectURL', blob => { blobs.push(blob); return 'blob:podcast-' + blobs.length })
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (String(url).includes('online/cache-info')) return Response.json({ cached, quality: 'standard' })
+    if (!String(url).includes('online/stream?') || options?.method === 'HEAD') {
+      if (String(url).includes('stream?path=')) return { ok: true, blob: async () => fakeBlob }
+      return Response.json({ ok: true })
+    }
+    const range = /^bytes=(\d+)-(\d+)$/.exec(options?.headers?.Range || '')
+    const start = range ? Number(range[1]) : 0
+    const end = range ? Math.min(Number(range[2]), total - 1) : total - 1
+    const headers = { 'x-music-total-bytes': String(total), 'content-type': 'audio/mpeg' }
+    if (range) headers['content-range'] = 'bytes ' + start + '-' + end + '/' + total
+    requests.push({ start, end, signal: options?.signal })
+    const index = requests.length
+    const reply = () => new Response(new Uint8Array(end - start + 1).fill(index), { status: range ? 206 : 200, headers })
+    return respond ? respond(index, reply) : reply()
+  })
+  const audio = createAudioElement()
+  player.attachAudio(audio)
+  audio.readyState = 0
+  audio.duration = 120 // 上一首歌的时长
+  audio.currentTime = 0
+  t.after(() => { player.clear(); player.attachAudio(null) })
+  return { audio, requests, blobs }
+}
+
+test('长播客加载途中连续点进度条，合并完整内容后从最后一次选择的位置起播', async t => {
+  const total = 18 * 1024 * 1024 + 7
+  const pending = Promise.withResolvers()
+  const { audio, requests, blobs } = podcastServer(t, total, (index, reply) =>
+    index === 2 ? pending.promise.then(reply) : reply())
+  player.playPodcastList([episode('long')], 0)
+  player.seek(765)
+  await settle()
+  assert.equal(requests.length, 2)
+  assert.equal(blobs.length, 0)
+  assert.equal(audio.paused, true)
+  assert.ok(player.getSnapshot().buffered > 0)
+  player.seek(1512)
+  audio.dispatch('timeupdate')
+  assert.equal(player.getSnapshot().currentTime, 1512)
+  assert.equal(player.getPlaybackTime().currentTime, 1512)
+  pending.resolve()
+  await settle(30)
+  assert.equal(blobs.length, 1)
+  assert.equal(blobs[0].type, 'audio/mpeg')
+  assert.equal(blobs[0].size, total)
+  let cursor = 0
+  for (const [i, { start, end }] of requests.entries()) {
+    assert.equal(start, cursor)
+    assert.ok(end - start + 1 <= 10 * 1024 * 1024)
+    assert.equal(new Uint8Array(await blobs[0].slice(start, start + 1).arrayBuffer())[0], i + 1)
+    cursor = end + 1
+  }
+  assert.equal(cursor, total)
+  assert.match(audio.src, /^blob:/)
+  audio.duration = 3497
+  audio.readyState = 1
+  audio.dispatch('loadedmetadata')
+  await settle()
+  assert.equal(audio.currentTime, 1512)
+  assert.equal(audio.paused, false)
+  player.seek(3100)
+  assert.equal(audio.currentTime, 3100)
+})
+
+test('长播客切歌后中止旧分段，迟到的响应与跳转都不能污染新歌', async t => {
+  const pending = Promise.withResolvers()
+  const { audio, requests, blobs } = podcastServer(t, 22 * 1024 * 1024, (index, reply) =>
+    index === 2 ? pending.promise.then(reply) : reply(), true)
+  player.playPodcastList([episode('cached')], 0)
+  await settle()
+  player.seek(1200)
+  player.playList([{ title: 'other', path: '/music/other.mp3', durationSec: 120 }], 0)
+  await settle()
+  const src = audio.src
+  assert.equal(requests[1].signal.aborted, true)
+  pending.resolve()
+  await settle()
+  audio.readyState = 1
+  audio.dispatch('loadedmetadata')
+  assert.equal(audio.src, src)
+  assert.equal(audio.currentTime, 0)
+  assert.equal(requests.length, 2)
+  assert.equal(blobs.length, 1)
+  assert.equal(blobs[0].size, 64)
+})
+
+test('短播客只取一次，等待时暂停仍保留用户选择的位置', async t => {
+  const { audio, requests } = podcastServer(t, 4096)
+  player.playPodcastList([episode('short', 369)], 0)
+  player.seek(130)
+  player.pause()
+  await settle()
+  assert.equal(requests.length, 1)
+  audio.duration = 369
+  audio.readyState = 1
+  audio.dispatch('loadedmetadata')
+  await settle()
+  assert.equal(audio.currentTime, 130)
+  assert.equal(audio.paused, true)
+  player.seek(284)
+  assert.equal(audio.currentTime, 284)
+})
+
+test('播客源忽略 Range 且没有总长时，流式组装，不调用整段 response.blob()', async t => {
+  const { audio, requests, blobs } = podcastServer(t, 100, () => {
+    const response = new Response(new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array(8 * 1024 * 1024).fill(1))
+        controller.enqueue(new Uint8Array([2, 3]))
+        controller.close()
+      },
+    }), { headers: { 'content-type': 'audio/mpeg' } })
+    response.blob = () => { throw new Error('oversized blob') }
+    return response
+  })
+  player.playPodcastList([episode('unknown')], 0)
+  await settle()
+  assert.equal(requests.length, 1)
+  assert.equal(blobs[0].size, 8 * 1024 * 1024 + 2)
+  assert.deepEqual([...new Uint8Array(await blobs[0].slice(-3).arrayBuffer())], [1, 2, 3])
+  player.seek(300)
+  player.seek(0)
+  audio.duration = 3497
+  audio.readyState = 1
+  audio.dispatch('loadedmetadata')
+  await settle()
+  assert.equal(audio.currentTime, 0)
+  assert.equal(audio.paused, false)
+})
+
+test('后续分段如果重复返回开头，拒绝拼接并停止播放', async t => {
+  const { audio, requests, blobs } = podcastServer(t, 12, () =>
+    new Response(new Uint8Array(6), { status: 206, headers: { 'content-range': 'bytes 0-5/12' } }))
+  const failures = []
+  const off = player.subscribeError(event => failures.push(event))
+  t.after(off)
+  player.playPodcastList([episode('bad-range')], 0)
+  await settle()
+  assert.equal(requests.length, 2)
+  assert.equal(failures.length, 1)
+  assert.equal(blobs.length, 0)
+  assert.equal(audio.paused, true)
+})
+
+test('超过 10 MiB 的普通在线歌曲依然使用原有直连路径', async t => {
+  const { audio, blobs } = podcastServer(t, 15 * 1024 * 1024, null, true)
+  player.playList([{ ...episode('song'), kind: 'song', path: 'online:netease:song' }], 0)
+  await settle()
+  assert.match(audio.src, /online\/stream\?/)
+  assert.equal(blobs.length, 0)
+})

@@ -163,6 +163,8 @@ var mseFallbackToken = -1
   var currentLoudnessBlob = null
   /** In-flight track download. */
   var fetchAbort = null
+  /** 当前播客在拿到可跳转的本地音源前，只保留最后一次手动定位。 */
+  var podcastLoad = null
   /** Bumped per load so a stale download cannot overwrite a newer track. */
   var loadToken = 0
   var pendingAutoplay = false
@@ -746,6 +748,7 @@ var mseFallbackToken = -1
   }
 
   function cancelPendingFetch() {
+    podcastLoad = null
     if (fetchAbort === null) return
     try {
       fetchAbort.abort()
@@ -1169,11 +1172,9 @@ var mseFallbackToken = -1
   }
 
   /**
-   * Large streams (a one-hour podcast is over 100 MB) must not become a Blob first:
-   * response.blob() waits for the whole file, so the listener hears nothing until the
-   * download finishes. A large track needs a second route: let the media element read the
-   * Host URL (it supports Range) while the download is still in flight. The Host proxy sets
-   * Content-Length and answers byte ranges, so the element can play and seek progressively.
+   * Large songs bypass the SourceBuffer quota and start progressively on the Host URL.
+   * Podcasts use readPodcastBlob instead: the desktop protocol can reset an unbuffered
+   * native seek to zero even when the Host answers Range correctly.
    */
   function startOnlineDirect(item, token, loudness, headers) {
     if (token !== loadToken) return
@@ -1197,8 +1198,7 @@ var mseFallbackToken = -1
    * Folia hands the media element a CDN URL and seeks natively. Behind the Host proxy,
    * writing currentTime on the HTTP stream is dropped by the Electron media stack (the old
    * reason MSE exists), so download the response into a Blob: local media seeks reliably and
-   * has none of MSE's SourceBuffer quota. This is the fallback for unsupported codecs, large
-   * files and every MSE failure.
+   * has none of MSE's SourceBuffer quota. Large songs still use the direct route.
    */
   function startOnlineBlob(item, token, loudness, headers) {
     if (token !== loadToken) return
@@ -1206,7 +1206,11 @@ var mseFallbackToken = -1
     prepareOnlineElement()
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null
     fetchAbort = controller
-    fetch(onlineUrlFor(item), controller === null ? {} : { signal: controller.signal })
+    var podcast = item.kind === 'podcast'
+    var url = onlineUrlFor(item)
+    var options = controller === null ? {} : { signal: controller.signal }
+    if (podcast) options.headers = { Range: podcastByteRange(0, null) }
+    fetch(url, options)
       .then(function (response) {
         if (token !== loadToken) {
           if (response.body !== null) response.body.cancel().catch(function () {})
@@ -1215,12 +1219,9 @@ var mseFallbackToken = -1
         }
         if (!response.ok) return onlineStreamFailure(response).then(function (failure) { throw failure })
         syncOnlineStreamInfo(response.headers)
-        // The desktop shell strips content-length from every answer, so the Host repeats the
-        // real length as `x-music-total-bytes`. A file past the source-buffer cap must never be
-        // collected into a Blob: behind the shell's protocol a Blob that big fails outright
-        // (issue: a 23.9 MB lossless track). Hand the URL to the media element instead — the
-        // route Folia takes for every stream.
-        if (mpMseStreamTooLarge(response.headers)) {
+        // The Host repeats the size as x-music-total-bytes. A large song must not be
+        // collected with one response.blob() behind the desktop shell.
+        if (!podcast && mpMseStreamTooLarge(response.headers)) {
           if (response.body !== null) response.body.cancel().catch(function () {})
           if (fetchAbort === controller) fetchAbort = null
           startOnlineDirect(item, token, loudness, response.headers)
@@ -1228,23 +1229,46 @@ var mseFallbackToken = -1
         }
         var gainHeaders = headers === undefined || headers === null ? response.headers : headers
         if (!applyPlatformGain(gainHeaders)) loadOnlineHeadGain(item, token)
+        if (podcast) {
+          return readPodcastBlob(url, response, options.signal, onlineStreamFailure, function (fraction) {
+            if (token !== loadToken || !(item.durationSec > 0) || sessionApi.get().preview) return
+            state = playbackState.merge({ buffered: item.durationSec * fraction })
+            emitTime()
+          })
+        }
         return response.blob()
       })
       .then(function (blob) {
         if (blob === null || token !== loadToken) return
-        fetchAbort = null
         if (audio === null) {
+          fetchAbort = null
+          podcastLoad = null
           loudness.resolve()
           return
         }
         releaseObjectUrl()
         objectUrl = URL.createObjectURL(blob)
-        currentBlob = blob
+        // Do not decode a whole episode a second time for music crossfade / loudness analysis.
+        if (!podcast) currentBlob = blob
         loadActiveSource(objectUrl)
-        applyDirectSavedStart(item, token)
-        loudness.resolve()
-        if (pendingAutoplay) playAfterLoudness(token)
-        loadCachedOnlineProfile(item, token)
+        function ready() {
+          if (token !== loadToken || audio === null) return
+          fetchAbort = null
+          if (podcastLoad !== null) {
+            var target = podcastLoad.target
+            podcastLoad = null
+            if (target !== null && !sessionApi.get().preview) {
+              pendingResumeSeconds = null
+              api.seek(target)
+            }
+          }
+          applyDirectSavedStart(item, token)
+          loudness.resolve()
+          if (pendingAutoplay) playAfterLoudness(token)
+        }
+        if (podcast && audio.readyState < 1) audio.addEventListener('loadedmetadata', ready, { once: true, signal: options.signal })
+        else ready()
+        if (!podcast) loadCachedOnlineProfile(item, token)
       })
       .catch(function (error) {
         if (token !== loadToken) {
@@ -1252,6 +1276,7 @@ var mseFallbackToken = -1
           return
         }
         fetchAbort = null
+        podcastLoad = null
         loudness.resolve()
         if (error && error.name === 'AbortError') return
         if (error && error.onlineStreamRefused === true) {
@@ -1302,14 +1327,14 @@ var mseFallbackToken = -1
   }
 
   function playOnlineEntry(item, token, loudness) {
+    if (item.kind === 'podcast') podcastLoad = { target: null }
     var playStream = function () {
-      // Podcasts are intentionally whole-file loads: unlike a song, a long episode should
-      // not begin on a partially downloaded blob. The UI tells the listener this takes a
-      // short while; after the blob exists, playback starts in one step.
+      // Episodes start on the complete file so every position is seekable from the first play.
       if (item.kind === 'podcast') {
         // 队列里排到付费单集时上游同样没有完整音频（只剩几秒试听或干脆没有地址），
         // 当取流失败会触发自动跳曲、一路刷到停住；这里直接说清原因并停在原地。
         if (item.podcastPaid === true) {
+          podcastLoad = null
           loudness.resolve()
           stopElement()
           showToast(t('p3.podcastPaidHint'), PlayerOnlineFailure.SKIP_DELAY_MS)
@@ -1416,7 +1441,6 @@ var mseFallbackToken = -1
         })
         if (plan !== 'mse') {
           if (response.body !== null) response.body.cancel().catch(function () {})
-          // A podcast is tens of megabytes: response.blob() would wait for the entire file.
           if (plan === 'direct') startOnlineDirect(item, token, loudness, response.headers)
           else startOnlineBlob(item, token, loudness, response.headers)
           return null
@@ -1804,6 +1828,7 @@ var mseFallbackToken = -1
     sessionApi.flushListening(true)
     sessionApi.flushSessionPosition()
     var token = (loadToken += 1)
+    cancelPendingFetch()
     mseFallbackToken = -1
     if (profileAbort) profileAbort.abort()
     profileAbort = null
@@ -1877,7 +1902,6 @@ var mseFallbackToken = -1
       }
     }
 
-    cancelPendingFetch()
     // MediaSource owns the online byte stream, so seek is decided by this
     // client rather than by Chromium's judgement of a proxy response. The
     // first appended chunk starts sound; no full-file blob and no analysis gate.
@@ -2469,18 +2493,22 @@ var mseFallbackToken = -1
       }
     }
     if (!transportIsActive(info)) return
+    if (podcastLoad !== null && audio.readyState < 1) return
     var hadDuration = Number(state.duration) > 0
     state = playbackState.merge({
       duration: Number(info.duration) || state.duration,
       buffered: Number(info.buffered) || 0,
     })
     if (!hadDuration && Number(state.duration) > 0) media.syncMediaSession()
+    // 元数据到达时元素会先报告 0 秒，不能覆盖用户在加载期间选定的位置。
+    if (podcastLoad !== null && podcastLoad.target !== null && !sessionApi.get().preview) return
     if (onlineMse !== null && typeof onlineMse.seeking === 'function' && onlineMse.seeking()) return
     onTime({ target: audio })
     media.syncMediaPosition(false)
   }
 
   function transportFailed(info) {
+    if (podcastLoad !== null && transportIsActive(info)) cancelPendingFetch()
     onError(info)
   }
 
@@ -2572,6 +2600,7 @@ var mseFallbackToken = -1
      * that is actually sounding, including after a crossfade swaps A and B.
      */
     getPlaybackTime: function () {
+      if (podcastLoad !== null) return api.getTime()
       if (mpHifiActive()) {
         return {
           currentTime: mpHifiPosition(),
@@ -2880,6 +2909,10 @@ var mseFallbackToken = -1
     },
     clearQueue: function () {
       if (radioSession !== null) leaveRadio('cleared')
+      if (podcastLoad !== null) {
+        loadToken += 1
+        cancelPendingFetch()
+      }
       if (mpHifiActive()) mpHifiStop()
       if (audio !== null) audio.pause()
       state = playbackState.merge({
@@ -3068,6 +3101,14 @@ var mseFallbackToken = -1
       // until MSE reports the whole duration.
       var mediaDuration = isFinite(el.duration) && el.duration > 0 ? el.duration : 0
       var scannedDuration = item && Number(item.durationSec) > 0 ? Number(item.durationSec) : 0
+      if (podcastLoad !== null) {
+        var requested = clamp(seconds, 0, scannedDuration || seconds)
+        if (!isFinite(requested)) return
+        podcastLoad.target = requested
+        state = playbackState.merge({ currentTime: requested })
+        emitTime()
+        return
+      }
       var limit = onlineMse !== null && scannedDuration > 0
         ? Math.max(mediaDuration, scannedDuration)
         : mediaDuration > 0
