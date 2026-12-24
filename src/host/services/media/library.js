@@ -108,7 +108,9 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
   }
 
   function status() {
-    return { revision, scanning: task !== null, progress: { ...progress }, indexError: index?.error() || '' }
+    let scannedAt = 0
+    for (const state of catalog.values()) scannedAt = Math.max(scannedAt, state.snapshot?.scannedAt || 0)
+    return { scannedAt, indexBytes: index?.bytes() || 0, revision, scanning: task !== null, progress: { ...progress }, indexError: index?.error() || '' }
   }
 
   async function updateRoot(view, root, job) {
@@ -138,6 +140,8 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       const replace = !previous?.snapshot || previous.dirty
       state.dirty = !index.commit(root, state, replace ? tracks : changed, removed, replace)
     }
+    if (!previous || previous.config !== config || previous.offline || changed.length || removed.length ||
+      JSON.stringify(previous.warnings || []) !== JSON.stringify(state.warnings)) job.changed = true
     catalog.set(root, state)
   }
 
@@ -158,6 +162,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
           if (job.controller.signal.aborted) return
           const previous = catalog.get(root)
           const reason = error?.cause?.code || error?.code || error?.message || 'unreadable'
+          if (!previous?.offline || previous.warnings?.[0] !== root + ': ' + reason) job.changed = true
           // Never purge songs for an inaccessible root, including disconnected SMB shares.
           catalog.set(root, {
             ...previous, offline: true, warnings: [root + ': ' + reason],
@@ -169,7 +174,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       if (task !== job) return
       task = null
       lastCheck = Date.now()
-      revision++
+      if (job.changed) revision++
     })
     return job.promise
   }
@@ -178,7 +183,6 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
     const snapshot = stats ? await stats.snapshot() : {}
     const rows = []
     const warnings = []
-    let scannedAt = 0
     let unavailable = 0
     const offlineRoots = []
     for (const root of view.active) {
@@ -188,7 +192,6 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       if (state.offline) offlineRoots.push(root)
       // 配置变动期间按新规则过滤旧快照，其他目录的设置不能让离线歌曲消失。
       const filter = state.config !== view.config || state.unreadable?.size > 0
-      scannedAt = Math.max(scannedAt, state.snapshot?.scannedAt || 0)
       for (const { track } of state.tracks) {
         if (filter && !visibleInConfig(track, view)) continue
         const entry = snapshot[track.path]
@@ -201,8 +204,8 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       }
     }
     return {
-      tracks: uniqueTracks(rows), roots: view.roots, warnings, truncated: false, indexBytes: index?.bytes() || 0,
-      empty: view.roots.length === 0, cached, scannedAt, unavailable, offlineRoots, ...status(),
+      tracks: uniqueTracks(rows), roots: view.roots, warnings, truncated: false,
+      empty: view.roots.length === 0, cached, unavailable, offlineRoots, ...status(),
     }
   }
 

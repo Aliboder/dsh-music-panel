@@ -172,11 +172,17 @@ function createPlaybackPersistence(deps) {
     if (restoreAttempted) return
     restoreAttempted = true
     if (readPrefs().resumeOnStart !== true) return
-    Promise.all([getJson(API + 'state'), getJson(API + 'library')])
-      .then(function (results) {
-        var saved = results[0] !== null && results[0].state !== undefined ? results[0].state : null
-        var tracks = results[1] !== null && Array.isArray(results[1].tracks) ? results[1].tracks : []
-        restorePlayback(saved, tracks)
+    var beforeRestore = deps.currentItem()
+    getJson(API + 'state')
+      .then(async function (result) {
+        var saved = result && result.state
+        if (!saved || !Array.isArray(saved.queue) || !saved.queue.length) return
+        var needsLibrary = saved.queue.concat(saved.baseQueue || []).some(function (row) {
+          return typeof row === 'string' || (row && !(row.onlineId && row.onlineProvider))
+        })
+        var current = typeof libraryStore !== 'undefined' && libraryStore.get()
+        var body = !needsLibrary ? null : current && current.phase === 'ready' ? current : await getJson(API + 'library')
+        if (deps.currentItem() === beforeRestore) restorePlayback(saved, body && body.tracks)
       })
       .catch(function () {
         // Resume is best effort.

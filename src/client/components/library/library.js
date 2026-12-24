@@ -103,10 +103,14 @@ async function pollLibraryIndex() {
     var body = await getJson(API + 'library/revision')
     if (token !== libraryToken) return
     var library = libraryStore.get()
-    if (Number(body.revision) !== library.revision || (library.scanning && !body.scanning)) {
+    if (Number(body.revision) !== library.revision) {
       await loadLibrary(false, 'current')
-    } else if (body.scanning) {
-      libraryStore.set({ scanning: true, progress: body.progress || {} })
+    } else if (body.scanning || library.scanning) {
+      libraryStore.set({
+        scanning: !!body.scanning, progress: body.progress || {},
+        phase: body.scanning ? library.phase : 'ready',
+        scannedAt: body.scannedAt || library.scannedAt, indexBytes: body.indexBytes || 0, indexError: body.indexError || '',
+      })
     }
   } catch (error) {
     // A transient request failure must not discard the loaded catalog.

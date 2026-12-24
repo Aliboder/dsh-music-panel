@@ -236,3 +236,14 @@ test('标签读取暂时失败时保留上次标题，重启后只重试失败�
   assert.equal(final.tracks.find(row => row.path === file).title, 'after update')
   assert.deepEqual(parsed, [file])
 })
+
+test('无变化的后台校验更新进度但不使歌曲快照失效', async t => {
+  const { create } = await setup(t)
+  await create().scan()
+  const lib = create()
+  const early = await lib.scan({ background: true })
+  const latest = await idle(lib)
+  assert.equal(latest.revision, early.revision)
+  assert.equal(latest.progress.reused, 2)
+  assert.deepEqual(latest.tracks, early.tracks)
+})

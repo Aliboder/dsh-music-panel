@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "2bf74aa2ef4b"
+    var CLIENT_BUILD = "e46cca4bb1a4"
 
     // ── src/client/app/runtime.js
     /**
@@ -30975,11 +30975,17 @@ window.__ModuleLoader__.load({
         if (restoreAttempted) return
         restoreAttempted = true
         if (readPrefs().resumeOnStart !== true) return
-        Promise.all([getJson(API + 'state'), getJson(API + 'library')])
-          .then(function (results) {
-            var saved = results[0] !== null && results[0].state !== undefined ? results[0].state : null
-            var tracks = results[1] !== null && Array.isArray(results[1].tracks) ? results[1].tracks : []
-            restorePlayback(saved, tracks)
+        var beforeRestore = deps.currentItem()
+        getJson(API + 'state')
+          .then(async function (result) {
+            var saved = result && result.state
+            if (!saved || !Array.isArray(saved.queue) || !saved.queue.length) return
+            var needsLibrary = saved.queue.concat(saved.baseQueue || []).some(function (row) {
+              return typeof row === 'string' || (row && !(row.onlineId && row.onlineProvider))
+            })
+            var current = typeof libraryStore !== 'undefined' && libraryStore.get()
+            var body = !needsLibrary ? null : current && current.phase === 'ready' ? current : await getJson(API + 'library')
+            if (deps.currentItem() === beforeRestore) restorePlayback(saved, body && body.tracks)
           })
           .catch(function () {
             // Resume is best effort.
@@ -35800,10 +35806,14 @@ window.__ModuleLoader__.load({
         var body = await getJson(API + 'library/revision')
         if (token !== libraryToken) return
         var library = libraryStore.get()
-        if (Number(body.revision) !== library.revision || (library.scanning && !body.scanning)) {
+        if (Number(body.revision) !== library.revision) {
           await loadLibrary(false, 'current')
-        } else if (body.scanning) {
-          libraryStore.set({ scanning: true, progress: body.progress || {} })
+        } else if (body.scanning || library.scanning) {
+          libraryStore.set({
+            scanning: !!body.scanning, progress: body.progress || {},
+            phase: body.scanning ? library.phase : 'ready',
+            scannedAt: body.scannedAt || library.scannedAt, indexBytes: body.indexBytes || 0, indexError: body.indexError || '',
+          })
         }
       } catch (error) {
         // A transient request failure must not discard the loaded catalog.

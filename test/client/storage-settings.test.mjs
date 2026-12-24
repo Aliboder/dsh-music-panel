@@ -162,10 +162,18 @@ test('后台扫描保留曲库，首个版本号变化即更新，清空时丢�
   await startup
   assert.equal(current().phase, 'ready')
   assert.equal(current().tracks[0].title, 'Saved')
+  const original = current().tracks
+  const steady = context.pollLibraryIndex()
+  pending.shift()({ revision: 0, scanning: false, scannedAt: 123 })
+  await steady
+  assert.equal(current().tracks, original)
+  assert.equal(current().scanning, false)
+  assert.equal(current().scannedAt, 123)
+  assert.equal(pending.length, 0)
   const poll = context.pollLibraryIndex()
   pending.shift()({ revision: 1, scanning: false })
   await new Promise(resolve => setImmediate(resolve))
-  assert.equal(requests[2], '/music/library?current=1&background=1')
+  assert.equal(requests[3], '/music/library?current=1&background=1')
   pending.shift()({ tracks: [{ title: 'Updated' }], revision: 1, scanning: false })
   await poll
   assert.equal(current().tracks[0].title, 'Updated')
