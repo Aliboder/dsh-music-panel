@@ -206,7 +206,13 @@
       "sources/fnmusic/locales/en.json": "1fc6b1d5f79042879bdd244a1d770797e6babc0180b6d35effbfe5eeed6eb001",
       "sources/fnmusic/locales/zh-CN.json": "95ccc436a1d259581d760a480f08854e72d0e30e9af925fccf86acd88a03d3f4",
       "sources/fnmusic/locales/in.json": "8d9f9bd70a42a445d0129869a8b2eb510bd2a0b6afe11e861994b9c2670220c9",
-      "sources/fnmusic/locales/vi.json": "db18a51926a5a6843528e817ebfa754638310789e3c8d48faa27f403c16c2e62"
+      "sources/fnmusic/locales/vi.json": "db18a51926a5a6843528e817ebfa754638310789e3c8d48faa27f403c16c2e62",
+      "src/services/foliaPlaylist/foliaPlaylistM3u.ts": "8d9029506418bf731c93e1779800f4e493bc1b122b7cd00315a471aa8c0610ba",
+      "src/utils/foliaPlaylistEntries.ts": "6106756a99dc2ef4d4c990fa65190dee418de4fe0539f9c6ca624927d0e37704",
+      "src/utils/downloadFileName.ts": "016746d092a20e0d43eaaf4d5471141e7abe51c40ab622a0a1262aba1fd2cee2",
+      "src/services/localMetadataFillQueue.ts": "dc5bec32e1de92499cb5fd924d39cf84fc1b484e8cc1df7461fd1fb0059dac34",
+      "src/services/localMetadataFillRate.ts": "d1a059ee478d93a3d84c1fb75dbe145158d1ecae8eeaef85513c4206e8a37502",
+      "src/utils/localLibraryNames.ts": "bfe4e31ce9f33edc6e332dd1d14cc77c92932a9044866776534d52aba39a0971"
     }
   }
 }

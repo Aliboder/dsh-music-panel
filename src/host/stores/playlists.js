@@ -69,20 +69,25 @@ export function createPlaylists({ dir }) {
       return rows.map((row) => ({ ...row, trackPaths: row.trackPaths.slice() }))
     },
 
-    async create(name) {
+    async create(name, initialPaths = []) {
       const rows = await load()
       if (rows.length >= MAX_PLAYLISTS) return null
       const now = Date.now()
       const playlist = {
         id: randomUUID(),
         name: cleanName(name) || DEFAULT_NAME,
-        trackPaths: [],
+        trackPaths: normalizeTrackPaths(initialPaths),
         createdAt: now,
         updatedAt: now,
       }
       rows.unshift(playlist)
-      await save()
-      return { ...playlist, trackPaths: [] }
+      try { await save() }
+      catch (error) {
+        const position = rows.indexOf(playlist)
+        if (position >= 0) rows.splice(position, 1)
+        throw error
+      }
+      return { ...playlist, trackPaths: playlist.trackPaths.slice() }
     },
 
     /**

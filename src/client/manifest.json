@@ -145,6 +145,8 @@
     "src/client/services/player/rules/online-fallback.js",
     "src/client/services/player/host/audio-focus.js",
     "src/client/components/library/library.js",
+    "src/client/components/library/tools.bundle.js",
+    "src/client/components/library/m3u.js",
     "src/client/components/online/store.js",
     "src/client/components/online/history.js",
     "src/client/components/online/search.js",

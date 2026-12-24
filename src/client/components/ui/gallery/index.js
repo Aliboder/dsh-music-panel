@@ -71,6 +71,11 @@ function ComponentGallery(props) {
             h(Button, { variant: 'toolbar' }, t('gallery.toolbar')),
           ),
           h(GalleryCase, {
+            title: t('library.import'),
+            adapter: 'Button',
+            code: "h(Button, { variant: 'ghost' }, t('library.import'))",
+          }, h(Button, { variant: 'ghost' }, t('library.import')), h(Button, { variant: 'ghost', disabled: true }, t('library.importing'))),
+          h(GalleryCase, {
             title: t('settings.tuneCharacter'),
             adapter: 'TuneCharacterPicker',
             code: "h(TuneCharacterPicker, { value: tuneCharacter, onChange: setTuneCharacter })",

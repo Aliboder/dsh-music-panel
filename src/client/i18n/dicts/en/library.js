@@ -5,6 +5,13 @@
  */
 
 var MP_I18N_EN_LIBRARY = {
+    'library.import': 'Import M3U',
+    'library.export': 'Export M3U8',
+    'library.importLimit': 'Select an M3U or M3U8 file up to 4 MiB with at most 5,000 tracks',
+    'library.importReport': 'Imported {count}, missing {missing}, ambiguous {ambiguous}',
+    'library.importing': 'Matching…',
+    'library.exported': 'Exported {count}, skipped {skip}',
+    'library.matchFailed': 'Could not match this playlist. Check the file and try again.',
     'page.title': 'Songs',
     'page.rescan': 'Update library',
     'index.title': 'Library index',

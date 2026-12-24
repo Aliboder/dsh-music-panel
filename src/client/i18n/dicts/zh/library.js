@@ -5,6 +5,13 @@
  */
 
 var MP_I18N_ZH_LIBRARY = {
+    'library.import': '导入 M3U',
+    'library.export': '导出 M3U8',
+    'library.importLimit': '请选用不超过 4 MiB 的 M3U 或 M3U8 文件，每个歌单最多 5,000 首',
+    'library.importReport': '导入 {count} 首，未找到 {missing} 首，重名未导入 {ambiguous} 首',
+    'library.importing': '匹配中…',
+    'library.exported': '已导出 {count} 首，跳过 {skip} 首',
+    'library.matchFailed': '歌单匹配失败，请检查文件后重试',
     'page.title': '歌曲',
     'page.rescan': '增量更新',
     'index.title': '媒体库索引',

@@ -16,11 +16,19 @@ export async function handlePlaylistsRoutes(ctx, req, res, route) {
     if (pathname === '/playlists' && method === 'POST') {
       let body
       try {
-        body = await readJson(req)
+        body = await readJson(req, 8 * 1024 * 1024)
       } catch {
         return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
       }
-      const created = await playlists.create(body?.name)
+      let paths = []
+      if (body?.trackPaths !== undefined) {
+        paths = body.trackPaths
+        if (!Array.isArray(paths) || !paths.length || paths.length > 5000) return err(res, 400, 'LIMIT', '歌单需有 1 至 5000 首歌曲')
+        const current = await ctx.library.scan({ current: true })
+        const known = new Set(current.tracks.map(track => track.path))
+        if (paths.some(path => !known.has(path))) return err(res, 409, 'CHANGED', '曲库发生变化，请重新导入')
+      }
+      const created = await playlists.create(body?.name, paths)
       if (created === null) return err(res, 400, 'LIMIT', '播放列表数量已达上限')
       return ok(res, 200, { ok: true, playlist: created })
     }

@@ -60,7 +60,8 @@ function P3PlaylistsPage(props) {
       }),
     )
   }
-  return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+  return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs,
+    actions: source === 'local' ? h(P3ImportPlaylist, { tracks: props.library.tracks || [] }) : null },
     items.length === 0
       ? h(P3Empty, {
           icon: 'list',
