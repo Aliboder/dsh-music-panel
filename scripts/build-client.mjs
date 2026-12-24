@@ -423,12 +423,12 @@ if (check) {
     console.error(`${stale.map((output) => output.label).join(', ')} stale. Run: node scripts/build-client.mjs`)
     process.exit(1)
   }
-  const sizes = result.outputs.map((output) => `${output.label} ${output.text.length}`).join(', ')
+  const sizes = result.outputs.map((output) => `${output.label} ${Buffer.byteLength(output.text, 'utf8')}`).join(', ')
   console.log(`client artifacts up to date (${result.fragments} fragments, ${result.declared} top-level names; ${sizes})`)
 } else {
   for (const output of result.outputs) {
     writeFileSync(output.file, output.text, 'utf8')
-    console.log(`${output.label} written: ${output.text.length} bytes`)
+    console.log(`${output.label} written: ${Buffer.byteLength(output.text, 'utf8')} bytes`)
   }
   console.log(`entry: ${result.fragments} fragments, ${result.declared} top-level names`)
 }
