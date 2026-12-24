@@ -94,6 +94,8 @@ function SettingsSheet(props) {
   // Navidrome credential form. Every hook in this component must run on each
   // render, so it lives here rather than inside the tab/card render helpers.
   var navForm = useNavidromeForm()
+  var fnForm = useNavidromeForm('fnmusic')
+  var fnPair = useState(false)
   // The server form is taller than every other account card. Keep it collapsed
   // until asked for, so the default grid stays one uniform card size.
   var navOpenPair = useState(false)
@@ -407,7 +409,7 @@ function SettingsSheet(props) {
     })
   }
 
-  var settingsTabs = createSettingsTabs({ prefs: prefs, library: library, online: online, cache: cache, setCache: setCache, data: data, setData: setData, setResetStage: setResetStage, backupOpen: backupOpen, setBackupOpen: setBackupOpen, storageTick: storageTick, setStorageTick: setStorageTick, rootDraft: rootDraft, setRootDraft: setRootDraft, busy: busy, setBusy: setBusy, navForm: navForm, navOpen: navOpen, setNavOpen: setNavOpen, disclosures: disclosures, setDisclosures: setDisclosures, lyricOffsetOpen: lyricOffsetOpen, setLyricOffsetOpen: setLyricOffsetOpen, lyricOffsetDraft: lyricOffsetDraft, setLyricOffsetDraft: setLyricOffsetDraft, lyricFilterOpen: lyricFilterOpen, setLyricFilterOpen: setLyricFilterOpen, perfResult: perfResult, patchPrefs: patchPrefs, lyricFilterPresets: lyricFilterPresets, toggleLyricFilterPreset: toggleLyricFilterPreset, perfSummary: perfSummary, runPerfCheck: runPerfCheck, backupDialog: backupDialog })
+  var settingsTabs = createSettingsTabs({ prefs: prefs, library: library, online: online, cache: cache, setCache: setCache, data: data, setData: setData, setResetStage: setResetStage, backupOpen: backupOpen, setBackupOpen: setBackupOpen, storageTick: storageTick, setStorageTick: setStorageTick, rootDraft: rootDraft, setRootDraft: setRootDraft, busy: busy, setBusy: setBusy, navForm: navForm, fnForm: fnForm, fnPair: fnPair, navOpen: navOpen, setNavOpen: setNavOpen, disclosures: disclosures, setDisclosures: setDisclosures, lyricOffsetOpen: lyricOffsetOpen, setLyricOffsetOpen: setLyricOffsetOpen, lyricOffsetDraft: lyricOffsetDraft, setLyricOffsetDraft: setLyricOffsetDraft, lyricFilterOpen: lyricFilterOpen, setLyricFilterOpen: setLyricFilterOpen, perfResult: perfResult, patchPrefs: patchPrefs, lyricFilterPresets: lyricFilterPresets, toggleLyricFilterPreset: toggleLyricFilterPreset, perfSummary: perfSummary, runPerfCheck: runPerfCheck, backupDialog: backupDialog })
   var appearanceTab = settingsTabs.appearanceTab
   var lyricFormatOrder = settingsTabs.lyricFormatOrder
   var lyricFormatSummary = settingsTabs.lyricFormatSummary

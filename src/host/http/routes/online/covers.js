@@ -68,6 +68,30 @@ export async function handleCoversRoutes(ctx, req, res, route) {
     }
 
     if (pathname === '/online/cover' && method === 'GET') {
+      const mediaUrl = params.get('url') || ''
+      // 飞牛的协议 URL 只给出封面标识。目标主机由已登录的模组决定。
+      if (mediaUrl.startsWith('folia-mod://fnmusic/_media/cover?')) {
+        try {
+          const coverId = new URL(mediaUrl).searchParams.get('coverId')
+          if (!coverId || coverId.length > 512) return err(res, 400, 'BAD_REQUEST', '封面标识无效')
+          const upstream = await omni.openCover('fnmusic', coverId)
+          const mime = (upstream.headers.get('content-type') || '').split(';')[0]
+          if (!upstream.ok || !/^image\/(png|jpeg|webp|avif|gif)$/i.test(mime)) {
+            await upstream.body?.cancel()
+            return err(res, 404, 'NO_COVER', '封面不可用')
+          }
+          const chunks = []
+          let bytes = 0
+          for await (const chunk of upstream.body) {
+            bytes += chunk.byteLength
+            if (bytes > 16 * 1024 * 1024) return err(res, 413, 'COVER_TOO_LARGE', '封面过大')
+            chunks.push(chunk)
+          }
+          res.writeHead(200, { 'content-type': mime, 'cache-control': 'private, no-store', 'content-length': String(bytes) })
+          res.end(Buffer.concat(chunks))
+          return true
+        } catch { return err(res, 502, 'NO_COVER', '封面读取失败') }
+      }
       const provider = (params.get('provider') || '').trim()
       const id = (params.get('id') || '').trim()
       const kind = (params.get('kind') || '').trim()

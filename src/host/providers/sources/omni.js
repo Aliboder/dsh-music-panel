@@ -112,6 +112,7 @@ export function createOmni(registry) {
     replayGain: route('replayGain'),
     coverArtUrl: route('coverArtUrl'),
     loginPassword: route('loginPassword'),
+    openCover: route('openCover'),
     refreshAccounts: (summary) => Promise.allSettled(registry.list()
       .filter(source => !source.ensureLoaded || summary?.[source.id]?.loggedIn === true)
       .filter(source => typeof source.refreshAccount === 'function')

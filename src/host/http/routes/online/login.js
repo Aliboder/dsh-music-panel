@@ -212,25 +212,26 @@ export async function handleLoginRoutes(ctx, req, res, route) {
       })
     }
 
-    if (pathname === '/online/navidrome/login' && method === 'POST') {
+    if ((pathname === '/online/navidrome/login' || pathname === '/online/fnmusic/login') && method === 'POST') {
       let body
       try {
         body = await readJson(req)
       } catch {
         return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
       }
-      const provider = 'navidrome'
+      const provider = pathname === '/online/fnmusic/login' ? 'fnmusic' : 'navidrome'
       if (!isOnlineSource(provider)) return err(res, 503, 'BAD_PROVIDER', '音源未加载')
       try {
         const result = await omni.loginPassword(provider, body)
         if (result.error) return err(res, 400, result.error, result.message)
         await providerStore?.setLogin(provider, result.session)
+        if (provider === 'fnmusic') ctx.invalidateProviderCaches?.(provider)
         return ok(res, 200, { ok: true, ...result.info })
       } catch (error) {
         return err(
           res,
           502,
-          'NAVIDROME_LOGIN_FAILED',
+          provider === 'fnmusic' ? 'FNMUSIC_LOGIN_FAILED' : 'NAVIDROME_LOGIN_FAILED',
           error instanceof Error ? error.message : '连接服务器失败',
         )
       }

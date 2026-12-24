@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "4a7e6508aa81"
+    var CLIENT_BUILD = "becb62f570f2"
 
     // ── src/client/app/runtime.js
     /**
@@ -2350,6 +2350,10 @@ window.__ModuleLoader__.load({
         'online.providerNetease': '网易云',
         'online.providerQq': 'QQ 音乐',
         'online.providerKugouLite': '酷狗',
+        'online.providerFnMusic': '飞牛音乐',
+        'online.fnMusicAddress': '飞牛音乐服务器地址或 FN ID',
+        'online.fnMusicHint': '连接自己的飞牛音乐服务器。登录信息保存在本机。',
+        'online.fnMusicConnected': '可浏览服务器曲库',
         'online.providerNavidrome': 'Navidrome',
         'online.providerQishui': '汽水音乐',
         'online.providerBodian': '波点音乐',
@@ -4668,6 +4672,10 @@ window.__ModuleLoader__.load({
         'online.providerNetease': 'NetEase',
         'online.providerQq': 'QQ Music',
         'online.providerKugouLite': 'KuGou',
+        'online.providerFnMusic': 'FnMusic',
+        'online.fnMusicAddress': 'FnMusic server URL or FN ID',
+        'online.fnMusicHint': 'Connect to your own FnMusic server. Sign-in details stay on this device.',
+        'online.fnMusicConnected': 'Server library available',
         'online.providerNavidrome': 'Navidrome',
         'online.providerQishui': 'Qishui Music',
         'online.providerBodian': 'Bodian Music',
@@ -29261,7 +29269,7 @@ window.__ModuleLoader__.load({
     var LEGACY_UI_KEYS = ['mu.source', 'mu.view']
 
     /** Every selectable playback source, in tab order. */
-    var UI_SOURCES = ['local', 'netease', 'qq', 'kugouLite', 'navidrome']
+    var UI_SOURCES = ['local', 'netease', 'qq', 'kugouLite', 'navidrome', 'fnmusic']
 
     // Derived from UI_SOURCES so the list only exists once: a second hardcoded copy
     // is exactly how `music_control`'s source whitelist drifted and started
@@ -29311,6 +29319,7 @@ window.__ModuleLoader__.load({
       if (source === 'netease') return t('online.providerNetease')
       if (source === 'qq') return t('online.providerQq')
       if (source === 'kugouLite') return t('online.providerKugouLite')
+      if (source === 'fnmusic') return t('online.providerFnMusic')
       if (source === 'navidrome') return t('online.providerNavidrome')
       if (source === 'qishui') return t('online.providerQishui')
       if (source === 'bodian') return t('online.providerBodian')
@@ -29429,7 +29438,7 @@ window.__ModuleLoader__.load({
         // the shared album view, so these are navigation surfaces only. The Chinese
         // platforms are search-only and get none of them.
         var browse =
-          source === 'navidrome'
+          (source === 'navidrome' || source === 'fnmusic')
             ? [
                 { key: 'songs', label: t('v2.songs'), icon: 'note', count: null },
                 { key: 'artists', label: t('v2.artists'), icon: 'user', count: null },
@@ -29568,7 +29577,7 @@ window.__ModuleLoader__.load({
         source: source,
         // Navidrome opens on the library list; the Chinese platforms are
         // search-driven and have nothing to show until the user types.
-        nav: !isOnlineSource(source) ? 'songs' : source === 'navidrome' ? 'songs' : 'recent',
+        nav: !isOnlineSource(source) ? 'songs' : (source === 'navidrome' || source === 'fnmusic') ? 'songs' : 'recent',
         filter: null,
         query: '',
         playlistId: '',
@@ -37198,9 +37207,10 @@ window.__ModuleLoader__.load({
      * The password never leaves this component except in the one POST that trades
      * it for a salted token; the Host stores only salt + token.
      */
-    function useNavidromeForm() {
+    function useNavidromeForm(provider) {
+      provider = provider || 'navidrome'
       var online = useStore(onlineStore)
-      var known = online && online.providers && online.providers.navidrome ? online.providers.navidrome : null
+      var known = online && online.providers && online.providers[provider] ? online.providers[provider] : null
       var serverPair = useState(known && typeof known.server === 'string' ? known.server : '')
       var userPair = useState(known && typeof known.nickname === 'string' ? known.nickname : '')
       var passPair = useState('')
@@ -37247,7 +37257,7 @@ window.__ModuleLoader__.load({
         var password = String(passPair[0] || '')
         setError('')
         setNotice('')
-        if (!/^https?:\/\//i.test(server)) {
+        if (!(provider === 'fnmusic' && /^[\w-]+$/.test(server)) && !/^https?:\/\//i.test(server)) {
           setError(t('online.navidromeBadServer'))
           return
         }
@@ -37257,7 +37267,7 @@ window.__ModuleLoader__.load({
         }
         setPhase('loading')
         try {
-          var result = await postJson(API + 'online/navidrome/login', {
+          var result = await postJson(API + 'online/' + provider + '/login', {
             server: server,
             username: username,
             password: password,
@@ -37265,7 +37275,7 @@ window.__ModuleLoader__.load({
           })
           setPassword('')
           setPhase('idle')
-          setNotice(t('online.navidromeOk', { version: (result && result.serverVersion) || 'ok' }))
+          setNotice(provider === 'fnmusic' ? t('online.loginSuccess') : t('online.navidromeOk', { version: (result && result.serverVersion) || 'ok' }))
           await loadProviders()
           showToast(t('online.loginSuccess'))
         } catch (error) {
@@ -48464,22 +48474,24 @@ window.__ModuleLoader__.load({
          * Navidrome / Subsonic: a URL + credential form instead of a QR flow.
          * The password only travels once, to be traded for a salted token.
          */
-        function navidromeCard(info, form, open, setOpen) {
+        function navidromeCard(info, form, open, setOpen, provider) {
+          provider = provider || 'navidrome'
+          var fn = provider === 'fnmusic'
           var busy = form.phase === 'loading'
           return h(
             'div',
-            { key: 'navidrome', className: cx('mp-online-card', 'is-navidrome', info.loggedIn === true && 'is-logged', open === true && info.loggedIn !== true && 'is-expanded') },
+            { key: provider, className: cx('mp-online-card', 'is-navidrome', info.loggedIn === true && 'is-logged', open === true && info.loggedIn !== true && 'is-expanded') },
             h(
               'div',
               { className: 'mp-online-card-head' },
               // Official logo, verbatim and unmodified (navidrome.org/brand allows
               // it for a server-connection screen). Sized to match the other
               // provider logos rather than above them, as the guidelines require.
-              h('span', { className: 'mp-online-logo', title: 'Navidrome' }, providerLogo('navidrome', 38)),
+              h('span', { className: 'mp-online-logo', title: sourceLabelOf(provider) }, providerLogo(provider, 38)),
               h(
                 'div',
                 { className: 'mp-online-title' },
-                h('div', { className: 'mp-online-name' }, t('online.providerNavidrome')),
+                h('div', { className: 'mp-online-name' }, sourceLabelOf(provider)),
                 h(
                   'div',
                   { className: 'mp-online-state' },
@@ -48499,7 +48511,7 @@ window.__ModuleLoader__.load({
                     h(
                       'span',
                       { className: 'mp-online-hint-text' },
-                      t(info.nativeSongs === true ? 'online.navidromeNativeOn' : 'online.navidromeNativeOff'),
+                      fn ? t('online.fnMusicConnected') : t(info.nativeSongs === true ? 'online.navidromeNativeOn' : 'online.navidromeNativeOff'),
                     ),
                   ),
                   h(IconButton, {
@@ -48508,7 +48520,7 @@ window.__ModuleLoader__.load({
                     title: t('online.logout'),
                     onClick: function () {
                       form.reset()
-                      void logoutProvider('navidrome')
+                      void logoutProvider(provider)
                     },
                   }),
                 )
@@ -48516,7 +48528,7 @@ window.__ModuleLoader__.load({
                 ? h(
                     'div',
                     { className: 'mp-online-body is-out mp-navidrome-body is-compact' },
-                    h('span', { className: 'mp-online-hint-text' }, t('online.navidromeCompactHint')),
+                    h('span', { className: 'mp-online-hint-text' }, fn ? t('online.fnMusicHint') : t('online.navidromeCompactHint')),
                     h(Button, {
                       variant: 'primary',
                       icon: 'server',
@@ -48530,11 +48542,11 @@ window.__ModuleLoader__.load({
                 : h(
                   'div',
                   { className: 'mp-online-body is-out mp-navidrome-body' },
-                  h('span', { className: 'mp-online-hint-text' }, t('online.navidromeHint')),
+                  h('span', { className: 'mp-online-hint-text' }, fn ? t('online.fnMusicHint') : t('online.navidromeHint')),
                   h(KitInput, {
                     type: 'url',
-                    placeholder: t('online.navidromeServerPlaceholder'),
-                    label: t('online.navidromeServerPlaceholder'),
+                    placeholder: fn ? t('online.fnMusicAddress') : t('online.navidromeServerPlaceholder'),
+                    label: fn ? t('online.fnMusicAddress') : t('online.navidromeServerPlaceholder'),
                     value: form.server,
                     disabled: busy,
                     onChange: function (value) {
@@ -48561,7 +48573,7 @@ window.__ModuleLoader__.load({
                       form.setPassword(value)
                     },
                   }),
-                  h(
+                  fn ? null : h(
                     'div',
                     {
                       className: 'mp-online-hint-text',
@@ -48614,6 +48626,7 @@ window.__ModuleLoader__.load({
           var checking = info.status === 'unknown' || info.hydration === 'loading'
           // Navidrome signs in with credentials, not a QR code, so it gets its own
           // body instead of the shared "scan to sign in" branch below.
+          if (provider === 'fnmusic') return navidromeCard(info, deps.fnForm, deps.fnPair[0], deps.fnPair[1], provider)
           if (provider === 'navidrome') return navidromeCard(info, navForm, navOpen, setNavOpen)
           return h(
             'div',
@@ -49524,7 +49537,7 @@ window.__ModuleLoader__.load({
       var onlineModule = createOnlineTab({
         online: online,
         busy: busy,
-        navForm: navForm,
+        navForm: navForm, fnForm: deps.fnForm, fnPair: deps.fnPair,
         navOpen: navOpen,
         setNavOpen: setNavOpen,
       })
@@ -49692,6 +49705,8 @@ window.__ModuleLoader__.load({
       // Navidrome credential form. Every hook in this component must run on each
       // render, so it lives here rather than inside the tab/card render helpers.
       var navForm = useNavidromeForm()
+      var fnForm = useNavidromeForm('fnmusic')
+      var fnPair = useState(false)
       // The server form is taller than every other account card. Keep it collapsed
       // until asked for, so the default grid stays one uniform card size.
       var navOpenPair = useState(false)
@@ -50005,7 +50020,7 @@ window.__ModuleLoader__.load({
         })
       }
 
-      var settingsTabs = createSettingsTabs({ prefs: prefs, library: library, online: online, cache: cache, setCache: setCache, data: data, setData: setData, setResetStage: setResetStage, backupOpen: backupOpen, setBackupOpen: setBackupOpen, storageTick: storageTick, setStorageTick: setStorageTick, rootDraft: rootDraft, setRootDraft: setRootDraft, busy: busy, setBusy: setBusy, navForm: navForm, navOpen: navOpen, setNavOpen: setNavOpen, disclosures: disclosures, setDisclosures: setDisclosures, lyricOffsetOpen: lyricOffsetOpen, setLyricOffsetOpen: setLyricOffsetOpen, lyricOffsetDraft: lyricOffsetDraft, setLyricOffsetDraft: setLyricOffsetDraft, lyricFilterOpen: lyricFilterOpen, setLyricFilterOpen: setLyricFilterOpen, perfResult: perfResult, patchPrefs: patchPrefs, lyricFilterPresets: lyricFilterPresets, toggleLyricFilterPreset: toggleLyricFilterPreset, perfSummary: perfSummary, runPerfCheck: runPerfCheck, backupDialog: backupDialog })
+      var settingsTabs = createSettingsTabs({ prefs: prefs, library: library, online: online, cache: cache, setCache: setCache, data: data, setData: setData, setResetStage: setResetStage, backupOpen: backupOpen, setBackupOpen: setBackupOpen, storageTick: storageTick, setStorageTick: setStorageTick, rootDraft: rootDraft, setRootDraft: setRootDraft, busy: busy, setBusy: setBusy, navForm: navForm, fnForm: fnForm, fnPair: fnPair, navOpen: navOpen, setNavOpen: setNavOpen, disclosures: disclosures, setDisclosures: setDisclosures, lyricOffsetOpen: lyricOffsetOpen, setLyricOffsetOpen: setLyricOffsetOpen, lyricOffsetDraft: lyricOffsetDraft, setLyricOffsetDraft: setLyricOffsetDraft, lyricFilterOpen: lyricFilterOpen, setLyricFilterOpen: setLyricFilterOpen, perfResult: perfResult, patchPrefs: patchPrefs, lyricFilterPresets: lyricFilterPresets, toggleLyricFilterPreset: toggleLyricFilterPreset, perfSummary: perfSummary, runPerfCheck: runPerfCheck, backupDialog: backupDialog })
       var appearanceTab = settingsTabs.appearanceTab
       var lyricFormatOrder = settingsTabs.lyricFormatOrder
       var lyricFormatSummary = settingsTabs.lyricFormatSummary
@@ -52521,7 +52536,7 @@ window.__ModuleLoader__.load({
     })
 
     function p3NavDefaultTab(source) {
-      return source === 'local' || source === 'navidrome' ? 'songs' : 'recent'
+      return source === 'local' || (source === 'navidrome' || source === 'fnmusic') ? 'songs' : 'recent'
     }
 
     function p3NavIsTab(page) {
@@ -53008,7 +53023,7 @@ window.__ModuleLoader__.load({
       return onlineStore.get().providers || {}
     }
 
-    const P3_SOURCE_ORDER = ['netease', 'qq', 'kugouLite', 'navidrome', 'bodian', 'qishui']
+    const P3_SOURCE_ORDER = ['netease', 'qq', 'kugouLite', 'navidrome', 'fnmusic', 'bodian', 'qishui']
 
     function p3SourceList() {
       var state = onlineStore.get()
@@ -53103,7 +53118,7 @@ window.__ModuleLoader__.load({
       if (caps.userCloud === true && p3SourceLoggedIn(source)) tabs.push('cloud')
       // Folia 的收藏专辑（library@1.getUserAlbums）：账号有这一族才有这一页。
       if (caps.userAlbums === true && p3SourceLoggedIn(source)) tabs.push('userAlbums')
-      if (source === 'navidrome') tabs.push('songs')
+      if ((source === 'navidrome' || source === 'fnmusic')) tabs.push('songs')
       if (caps.browseAlbums === true) tabs.push('albums')
       if (caps.browseArtists === true) tabs.push('artists')
       if (caps.favorites === true && source === 'local') tabs.push('favorites')
@@ -53122,7 +53137,7 @@ window.__ModuleLoader__.load({
     }
 
     function p3DefaultPage(source) {
-      if (source === 'local') return 'songs'
+      if (source === 'local' || source === 'fnmusic') return 'songs'
       if (source === 'lxmusic') return 'explore'
       if (p3SourceCaps(source).userPlaylists === true) return 'playlists'
       return 'recent'
@@ -55215,7 +55230,7 @@ window.__ModuleLoader__.load({
     //   已登录 → 友好提示 + 重试，平台原文只放进 title 属性，需要排查时悬停仍能看到。
     function p3LoginAction(source) {
       return function () {
-        if (source === 'navidrome') pushLayer('settings', { tab: 'online' })
+        if ((source === 'navidrome' || source === 'fnmusic')) pushLayer('settings', { tab: 'online' })
         else pushLayer('login', { provider: source })
       }
     }
@@ -55562,7 +55577,7 @@ window.__ModuleLoader__.load({
             actions: h(Button, {
               variant: 'primary',
               onClick: function () {
-                if (source === 'navidrome') pushLayer('settings', { tab: 'online' })
+                if ((source === 'navidrome' || source === 'fnmusic')) pushLayer('settings', { tab: 'online' })
                 else pushLayer('login', { provider: source })
               },
             }, t('p3.login')),
@@ -58194,7 +58209,7 @@ window.__ModuleLoader__.load({
           return
         }
         if (item.key === 'login' || item.key === 'relogin') {
-          if (source === 'navidrome') pushLayer('settings', { tab: 'online' })
+          if ((source === 'navidrome' || source === 'fnmusic')) pushLayer('settings', { tab: 'online' })
           else pushLayer('login', { provider: source })
           return
         }

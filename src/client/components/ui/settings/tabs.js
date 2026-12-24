@@ -162,7 +162,7 @@ function createSettingsTabs(deps) {
   var onlineModule = createOnlineTab({
     online: online,
     busy: busy,
-    navForm: navForm,
+    navForm: navForm, fnForm: deps.fnForm, fnPair: deps.fnPair,
     navOpen: navOpen,
     setNavOpen: setNavOpen,
   })

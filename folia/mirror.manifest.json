@@ -195,7 +195,18 @@
       "src/utils/lyrics/lyricMatchSources.ts": "1d99c013df672370acdcbc0b39d542cf78f8cf2f4ee07435a13e7be4f5ccd7f4",
       "src/utils/lyrics/lyricSources.ts": "d97e8fa165b21c7c5f4185376c888be3318cb785ee2332da8f191678031b527a",
       "src/utils/lyrics/ownWordTiming.ts": "a3572c33bff5528ba1f8eebbec07f410f39717b4c306d201f25094eca0f2fa2a",
-      "src/utils/lyrics/metadataIdentity.ts": "ab3f56be80b7158521dba275de5cefbe1dd2962649408ddb19b91eafeb3ab95b"
+      "src/utils/lyrics/metadataIdentity.ts": "ab3f56be80b7158521dba275de5cefbe1dd2962649408ddb19b91eafeb3ab95b",
+      "sources/fnmusic/mod.json": "74a0e0e68623c5b4afbddd37838234c04ba7b1335a2e7bd261726560627deb18",
+      "sources/fnmusic/main/index.ts": "85531c7ab039f773a6ecbde401229ce0edd8161a478af79fe955c261f5e9c63c",
+      "sources/fnmusic/main/fnmusicApiBridge.cjs": "fe1aac52e6b880d271a2231aabfb921d84a266f486c7f03855a2d3fdbd210e8c",
+      "sources/fnmusic/main/fnmusicApiBridge.d.cts": "719fd4ffea9bd84838d61306a96ea3774f7a05db0714e3ea7c043f166783d2fd",
+      "sources/fnmusic/client/index.ts": "24af42914f529985d80a3ae9823ed94e0e12cc176e43d61dca233ab676478992",
+      "sources/fnmusic/client/fnmusicProvider.ts": "b0537039ef9024d5c065645e8b091d9fdbf52dc8f36a9a7aa4ae567a400d530f",
+      "sources/fnmusic/client/fnmusicTransport.ts": "5d5f778ade00436e6daa692d5bfe015b55b22e28861f8665cb26730cbd0a1ac8",
+      "sources/fnmusic/locales/en.json": "1fc6b1d5f79042879bdd244a1d770797e6babc0180b6d35effbfe5eeed6eb001",
+      "sources/fnmusic/locales/zh-CN.json": "95ccc436a1d259581d760a480f08854e72d0e30e9af925fccf86acd88a03d3f4",
+      "sources/fnmusic/locales/in.json": "8d9f9bd70a42a445d0129869a8b2eb510bd2a0b6afe11e861994b9c2670220c9",
+      "sources/fnmusic/locales/vi.json": "db18a51926a5a6843528e817ebfa754638310789e3c8d48faa27f403c16c2e62"
     }
   }
 }

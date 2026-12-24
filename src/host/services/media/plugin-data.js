@@ -34,6 +34,7 @@ const CATEGORIES = [
     'netease-legacy-store.json', 'netease-seal.key', 'netease-page-store.json',
     'qq-legacy-store.json', 'qq-seal.key', 'qq-page-store.json', 'qq-auth-state',
     'bodian-legacy-store.json', 'bodian-seal.key', 'bodian-page-store.json',
+    'fnmusic-legacy-store.json', 'fnmusic-seal.key', 'fnmusic-page-store.json',
     'qishui-legacy-store.json', 'qishui-seal.key', 'qishui-page-store.json',
   ] },
   // The new-version check cache is regenerable state: clearing the cache clears it too.

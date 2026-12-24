@@ -29,6 +29,7 @@ const EMPTY = {
     cookie: '', mid: '', dfid: '', guid: '', token: '', vip_type: '', vip_token: '', userid: 0,
     nickname: '', avatarUrl: '', loggedIn: false, token_refreshed_at: 0,
   },
+  fnmusic: { nickname: '', avatarUrl: '', loggedIn: false, server: '', nativeSongs: true },
   navidrome: {
     server: '', username: '', salt: '', token: '', password: '', nativeSongs: false,
     nickname: '', avatarUrl: '', loggedIn: false,
@@ -89,7 +90,7 @@ export function createProviderStore(options) {
           nickname: data.nickname || '',
           avatarUrl: data.avatarUrl || '',
         }
-        if (provider === 'navidrome') {
+        if (provider === 'navidrome' || provider === 'fnmusic') {
           entry.server = data.server || ''
           entry.nativeSongs = data.nativeSongs === true
         }

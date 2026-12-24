@@ -36,7 +36,7 @@ function p3ProviderMap() {
   return onlineStore.get().providers || {}
 }
 
-const P3_SOURCE_ORDER = ['netease', 'qq', 'kugouLite', 'navidrome', 'bodian', 'qishui']
+const P3_SOURCE_ORDER = ['netease', 'qq', 'kugouLite', 'navidrome', 'fnmusic', 'bodian', 'qishui']
 
 function p3SourceList() {
   var state = onlineStore.get()
@@ -131,7 +131,7 @@ function p3Tabs(source) {
   if (caps.userCloud === true && p3SourceLoggedIn(source)) tabs.push('cloud')
   // Folia 的收藏专辑（library@1.getUserAlbums）：账号有这一族才有这一页。
   if (caps.userAlbums === true && p3SourceLoggedIn(source)) tabs.push('userAlbums')
-  if (source === 'navidrome') tabs.push('songs')
+  if ((source === 'navidrome' || source === 'fnmusic')) tabs.push('songs')
   if (caps.browseAlbums === true) tabs.push('albums')
   if (caps.browseArtists === true) tabs.push('artists')
   if (caps.favorites === true && source === 'local') tabs.push('favorites')
@@ -150,7 +150,7 @@ function p3SearchKinds(source) {
 }
 
 function p3DefaultPage(source) {
-  if (source === 'local') return 'songs'
+  if (source === 'local' || source === 'fnmusic') return 'songs'
   if (source === 'lxmusic') return 'explore'
   if (p3SourceCaps(source).userPlaylists === true) return 'playlists'
   return 'recent'

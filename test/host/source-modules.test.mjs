@@ -113,7 +113,7 @@ test('加载宿主和 HTTP 路由时不提前导入任何音源实现', async ()
 test('真实宿主在 HTTP 开放前完成注册，卸载后可从空表再启动', async () => {
   const { apply } = await import('../../index.js')
   const home = await mkdtemp(join(tmpdir(), 'dsh-modules-'))
-  const expected = ['kugouLite', 'navidrome', 'netease', 'bodian', 'qishui', 'qq']
+  const expected = ['kugouLite', 'navidrome', 'fnmusic', 'netease', 'bodian', 'qishui', 'qq']
   const ids = () => hostRegistry.list().map(source => source.id)
   assert.deepEqual(ids(), [], 'importing source modules must have no registration side effects')
   // apply() 的默认缓存目录在后台初始化。等所有后台写入退出后再清理。

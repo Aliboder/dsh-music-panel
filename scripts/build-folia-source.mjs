@@ -31,6 +31,11 @@ const PLATFORMS = {
     },
     sandbox: 'folia/sources/lxmusic/main/sandbox/entry.ts',
   },
+  fnmusic: {
+    entry: 'src/folia-build/fnmusic-host-entry.ts',
+    out: 'src/host/vendor/fnmusic-folia/source.bundle.mjs',
+    external: [],
+  },
   bodian: {
     entry: 'src/folia-build/bodian-host-entry.ts',
     out: 'src/host/vendor/bodian-folia/source.bundle.mjs',
@@ -116,6 +121,8 @@ const bundleOf = async (id) => {
   if (!platform) throw new Error('unknown platform: ' + id)
   const result = await build({
     entryPoints: [join(ROOT, platform.entry)],
+    // 飞牛上游开发日志包含服务器地址、搜索词和请求参数。
+    drop: platform.entry.endsWith('/fnmusic-host-entry.ts') ? ['console'] : [],
     write: false,
     bundle: true,
     format: 'esm',

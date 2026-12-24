@@ -43,22 +43,24 @@ function createOnlineTab(deps) {
      * Navidrome / Subsonic: a URL + credential form instead of a QR flow.
      * The password only travels once, to be traded for a salted token.
      */
-    function navidromeCard(info, form, open, setOpen) {
+    function navidromeCard(info, form, open, setOpen, provider) {
+      provider = provider || 'navidrome'
+      var fn = provider === 'fnmusic'
       var busy = form.phase === 'loading'
       return h(
         'div',
-        { key: 'navidrome', className: cx('mp-online-card', 'is-navidrome', info.loggedIn === true && 'is-logged', open === true && info.loggedIn !== true && 'is-expanded') },
+        { key: provider, className: cx('mp-online-card', 'is-navidrome', info.loggedIn === true && 'is-logged', open === true && info.loggedIn !== true && 'is-expanded') },
         h(
           'div',
           { className: 'mp-online-card-head' },
           // Official logo, verbatim and unmodified (navidrome.org/brand allows
           // it for a server-connection screen). Sized to match the other
           // provider logos rather than above them, as the guidelines require.
-          h('span', { className: 'mp-online-logo', title: 'Navidrome' }, providerLogo('navidrome', 38)),
+          h('span', { className: 'mp-online-logo', title: sourceLabelOf(provider) }, providerLogo(provider, 38)),
           h(
             'div',
             { className: 'mp-online-title' },
-            h('div', { className: 'mp-online-name' }, t('online.providerNavidrome')),
+            h('div', { className: 'mp-online-name' }, sourceLabelOf(provider)),
             h(
               'div',
               { className: 'mp-online-state' },
@@ -78,7 +80,7 @@ function createOnlineTab(deps) {
                 h(
                   'span',
                   { className: 'mp-online-hint-text' },
-                  t(info.nativeSongs === true ? 'online.navidromeNativeOn' : 'online.navidromeNativeOff'),
+                  fn ? t('online.fnMusicConnected') : t(info.nativeSongs === true ? 'online.navidromeNativeOn' : 'online.navidromeNativeOff'),
                 ),
               ),
               h(IconButton, {
@@ -87,7 +89,7 @@ function createOnlineTab(deps) {
                 title: t('online.logout'),
                 onClick: function () {
                   form.reset()
-                  void logoutProvider('navidrome')
+                  void logoutProvider(provider)
                 },
               }),
             )
@@ -95,7 +97,7 @@ function createOnlineTab(deps) {
             ? h(
                 'div',
                 { className: 'mp-online-body is-out mp-navidrome-body is-compact' },
-                h('span', { className: 'mp-online-hint-text' }, t('online.navidromeCompactHint')),
+                h('span', { className: 'mp-online-hint-text' }, fn ? t('online.fnMusicHint') : t('online.navidromeCompactHint')),
                 h(Button, {
                   variant: 'primary',
                   icon: 'server',
@@ -109,11 +111,11 @@ function createOnlineTab(deps) {
             : h(
               'div',
               { className: 'mp-online-body is-out mp-navidrome-body' },
-              h('span', { className: 'mp-online-hint-text' }, t('online.navidromeHint')),
+              h('span', { className: 'mp-online-hint-text' }, fn ? t('online.fnMusicHint') : t('online.navidromeHint')),
               h(KitInput, {
                 type: 'url',
-                placeholder: t('online.navidromeServerPlaceholder'),
-                label: t('online.navidromeServerPlaceholder'),
+                placeholder: fn ? t('online.fnMusicAddress') : t('online.navidromeServerPlaceholder'),
+                label: fn ? t('online.fnMusicAddress') : t('online.navidromeServerPlaceholder'),
                 value: form.server,
                 disabled: busy,
                 onChange: function (value) {
@@ -140,7 +142,7 @@ function createOnlineTab(deps) {
                   form.setPassword(value)
                 },
               }),
-              h(
+              fn ? null : h(
                 'div',
                 {
                   className: 'mp-online-hint-text',
@@ -193,6 +195,7 @@ function createOnlineTab(deps) {
       var checking = info.status === 'unknown' || info.hydration === 'loading'
       // Navidrome signs in with credentials, not a QR code, so it gets its own
       // body instead of the shared "scan to sign in" branch below.
+      if (provider === 'fnmusic') return navidromeCard(info, deps.fnForm, deps.fnPair[0], deps.fnPair[1], provider)
       if (provider === 'navidrome') return navidromeCard(info, navForm, navOpen, setNavOpen)
       return h(
         'div',

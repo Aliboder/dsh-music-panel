@@ -11,7 +11,7 @@ var p3RouteStore = createStore({
 })
 
 function p3NavDefaultTab(source) {
-  return source === 'local' || source === 'navidrome' ? 'songs' : 'recent'
+  return source === 'local' || (source === 'navidrome' || source === 'fnmusic') ? 'songs' : 'recent'
 }
 
 function p3NavIsTab(page) {

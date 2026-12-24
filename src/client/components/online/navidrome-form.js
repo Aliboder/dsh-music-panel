@@ -7,9 +7,10 @@
  * The password never leaves this component except in the one POST that trades
  * it for a salted token; the Host stores only salt + token.
  */
-function useNavidromeForm() {
+function useNavidromeForm(provider) {
+  provider = provider || 'navidrome'
   var online = useStore(onlineStore)
-  var known = online && online.providers && online.providers.navidrome ? online.providers.navidrome : null
+  var known = online && online.providers && online.providers[provider] ? online.providers[provider] : null
   var serverPair = useState(known && typeof known.server === 'string' ? known.server : '')
   var userPair = useState(known && typeof known.nickname === 'string' ? known.nickname : '')
   var passPair = useState('')
@@ -56,7 +57,7 @@ function useNavidromeForm() {
     var password = String(passPair[0] || '')
     setError('')
     setNotice('')
-    if (!/^https?:\/\//i.test(server)) {
+    if (!(provider === 'fnmusic' && /^[\w-]+$/.test(server)) && !/^https?:\/\//i.test(server)) {
       setError(t('online.navidromeBadServer'))
       return
     }
@@ -66,7 +67,7 @@ function useNavidromeForm() {
     }
     setPhase('loading')
     try {
-      var result = await postJson(API + 'online/navidrome/login', {
+      var result = await postJson(API + 'online/' + provider + '/login', {
         server: server,
         username: username,
         password: password,
@@ -74,7 +75,7 @@ function useNavidromeForm() {
       })
       setPassword('')
       setPhase('idle')
-      setNotice(t('online.navidromeOk', { version: (result && result.serverVersion) || 'ok' }))
+      setNotice(provider === 'fnmusic' ? t('online.loginSuccess') : t('online.navidromeOk', { version: (result && result.serverVersion) || 'ok' }))
       await loadProviders()
       showToast(t('online.loginSuccess'))
     } catch (error) {

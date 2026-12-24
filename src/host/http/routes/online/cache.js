@@ -44,6 +44,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
       if (!isOnlineSource(provider) || id === '') {
         return err(res, 400, 'BAD_REQUEST', '缺少 provider / id')
       }
+      if (provider === 'fnmusic') return ok(res, 200, { ok: true, stored: false, reason: 'private-library' })
       if (cacheWriter === null) return ok(res, 200, { ok: true, stored: false, reason: 'unavailable' })
       const requestedQuality = String(body?.quality || '')
       const preferred = ['standard', 'high', 'lossless', 'hires'].includes(requestedQuality)

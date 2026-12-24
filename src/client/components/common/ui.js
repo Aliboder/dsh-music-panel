@@ -9,7 +9,7 @@ var UI_KEY = 'music.ui.v2'
 var LEGACY_UI_KEYS = ['mu.source', 'mu.view']
 
 /** Every selectable playback source, in tab order. */
-var UI_SOURCES = ['local', 'netease', 'qq', 'kugouLite', 'navidrome']
+var UI_SOURCES = ['local', 'netease', 'qq', 'kugouLite', 'navidrome', 'fnmusic']
 
 // Derived from UI_SOURCES so the list only exists once: a second hardcoded copy
 // is exactly how `music_control`'s source whitelist drifted and started
@@ -59,6 +59,7 @@ function sourceLabelOf(source) {
   if (source === 'netease') return t('online.providerNetease')
   if (source === 'qq') return t('online.providerQq')
   if (source === 'kugouLite') return t('online.providerKugouLite')
+  if (source === 'fnmusic') return t('online.providerFnMusic')
   if (source === 'navidrome') return t('online.providerNavidrome')
   if (source === 'qishui') return t('online.providerQishui')
   if (source === 'bodian') return t('online.providerBodian')
@@ -177,7 +178,7 @@ function navGroupsFor(source, favoritesCount) {
     // the shared album view, so these are navigation surfaces only. The Chinese
     // platforms are search-only and get none of them.
     var browse =
-      source === 'navidrome'
+      (source === 'navidrome' || source === 'fnmusic')
         ? [
             { key: 'songs', label: t('v2.songs'), icon: 'note', count: null },
             { key: 'artists', label: t('v2.artists'), icon: 'user', count: null },
@@ -316,7 +317,7 @@ function setSource(source) {
     source: source,
     // Navidrome opens on the library list; the Chinese platforms are
     // search-driven and have nothing to show until the user types.
-    nav: !isOnlineSource(source) ? 'songs' : source === 'navidrome' ? 'songs' : 'recent',
+    nav: !isOnlineSource(source) ? 'songs' : (source === 'navidrome' || source === 'fnmusic') ? 'songs' : 'recent',
     filter: null,
     query: '',
     playlistId: '',

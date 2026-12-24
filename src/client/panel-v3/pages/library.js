@@ -53,7 +53,7 @@ function P3PlaylistsPage(props) {
         actions: h(Button, {
           variant: 'primary',
           onClick: function () {
-            if (source === 'navidrome') pushLayer('settings', { tab: 'online' })
+            if ((source === 'navidrome' || source === 'fnmusic')) pushLayer('settings', { tab: 'online' })
             else pushLayer('login', { provider: source })
           },
         }, t('p3.login')),

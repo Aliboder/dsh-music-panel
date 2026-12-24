@@ -11,6 +11,7 @@ const require = createRequire(import.meta.url)
 export const builtinSources = Object.freeze({
   kugouLite: deferredSource('kugouLite', () => require('./kugou-folia/module.js').sourceModule),
   navidrome: () => require('./navidrome/module.js').sourceModule,
+  fnmusic: () => require('./fnmusic-folia/index.js').sourceModule,
   netease: deferredSource('netease', () => require('./netease-folia/index.js').sourceModule),
   bodian: deferredSource('bodian', () => require('./bodian-folia/index.js').sourceModule),
   qishui: deferredSource('qishui', () => require('./qishui-folia/index.js').sourceModule),

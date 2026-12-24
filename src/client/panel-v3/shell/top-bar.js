@@ -222,7 +222,7 @@ function P3TopBar(props) {
       return
     }
     if (item.key === 'login' || item.key === 'relogin') {
-      if (source === 'navidrome') pushLayer('settings', { tab: 'online' })
+      if ((source === 'navidrome' || source === 'fnmusic')) pushLayer('settings', { tab: 'online' })
       else pushLayer('login', { provider: source })
       return
     }

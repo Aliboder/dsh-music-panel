@@ -15,6 +15,11 @@ continue loading. The registry contains only available sources.
   Their Folia manifests, main and client entries are compiled into separate bundles.
 - KuGou maps the upstream `kugou` ID to the existing `kugouLite` ID in
   `sources/kugou-folia/module.js`. Its capability table lives with the module.
+- FnMusic connects to a user-configured NAS via the upstream Folia client and
+  main bridge. Only Host code sees the session token. The browser reads covers
+  and audio by id, and audio responses bypass the shared media cache.
+- NetEase, QQ, KuGou, Bodian and Qishui expose a generated capability table
+  before first use. Run `node scripts/build-source-info.mjs` when their surfaces change.
 - LX Music loads its saved configuration asynchronously. The management endpoint
   remains available while disabled. Only an enabled source with an active script
   appears in the registry. Imported scripts run in the LX sandbox.
