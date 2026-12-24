@@ -4,7 +4,7 @@
  * Folia loads a song's lyric where playback starts, not where a panel happens to be
  * open: the visualizer and the player's start gate both need it. This module is that
  * place — `load()` answers the resolved lyric (local file, matched online lyric, or the
- * platform's own), `whenReady()` is what the player waits on before starting audio.
+ * platform's own). Local files start while any missing lyrics are matched.
  *
  * It does not run the optional word-by-word upgrade: that is a display decision with a
  * toast and diagnostics, and it stays where the lyrics are shown.
@@ -352,6 +352,15 @@ var MPLyricLoader = (function () {
    * @param {number} [timeoutMs]
    */
   function whenReady(track, timeoutMs) {
+    // #46: even a local file can trigger an online match. Warm the shared request
+    // for the lyric surfaces without putting network latency on the audio path.
+    if (timeoutMs === undefined && track && track.path && !track.onlineProvider
+        && !track.externalLyric && !isPodcastTrack(track)) {
+      var cached = cache.get(keyOf(track))
+      if (cached !== undefined) return Promise.resolve(cached)
+      load(track).catch(function () {})
+      return Promise.resolve(null)
+    }
     var ms = typeof timeoutMs === 'number' && timeoutMs >= 0 ? timeoutMs : GATE_TIMEOUT_MS
     return new Promise(function (resolve) {
       var settled = false

@@ -865,8 +865,8 @@ var mseFallbackToken = -1
   }
 
   /**
-   * Folia's lyric gate: audio starts once the song's first lyric is resolved (the
-   * optional word-by-word upgrade is not part of it). Always resolves, and is a no-op
+   * Online playback waits for the first lyric, local files warm it in parallel.
+   * The optional word-by-word upgrade is separate. Always resolves, and is a no-op
    * when the loader is absent (tests, or a client built without the lyric surface).
    */
   function whenLyricReady(item) {

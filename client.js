@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "2f16c4e7a63c"
+    var CLIENT_BUILD = "6f602230f2ff"
 
     // ── src/client/app/runtime.js
     /**
@@ -7983,7 +7983,7 @@ window.__ModuleLoader__.load({
      * Folia loads a song's lyric where playback starts, not where a panel happens to be
      * open: the visualizer and the player's start gate both need it. This module is that
      * place — `load()` answers the resolved lyric (local file, matched online lyric, or the
-     * platform's own), `whenReady()` is what the player waits on before starting audio.
+     * platform's own). Local files start while any missing lyrics are matched.
      *
      * It does not run the optional word-by-word upgrade: that is a display decision with a
      * toast and diagnostics, and it stays where the lyrics are shown.
@@ -8331,6 +8331,15 @@ window.__ModuleLoader__.load({
        * @param {number} [timeoutMs]
        */
       function whenReady(track, timeoutMs) {
+        // #46: even a local file can trigger an online match. Warm the shared request
+        // for the lyric surfaces without putting network latency on the audio path.
+        if (timeoutMs === undefined && track && track.path && !track.onlineProvider
+            && !track.externalLyric && !isPodcastTrack(track)) {
+          var cached = cache.get(keyOf(track))
+          if (cached !== undefined) return Promise.resolve(cached)
+          load(track).catch(function () {})
+          return Promise.resolve(null)
+        }
         var ms = typeof timeoutMs === 'number' && timeoutMs >= 0 ? timeoutMs : GATE_TIMEOUT_MS
         return new Promise(function (resolve) {
           var settled = false
@@ -33118,8 +33127,8 @@ window.__ModuleLoader__.load({
       }
 
       /**
-       * Folia's lyric gate: audio starts once the song's first lyric is resolved (the
-       * optional word-by-word upgrade is not part of it). Always resolves, and is a no-op
+       * Online playback waits for the first lyric, local files warm it in parallel.
+       * The optional word-by-word upgrade is separate. Always resolves, and is a no-op
        * when the loader is absent (tests, or a client built without the lyric surface).
        */
       function whenLyricReady(item) {

@@ -87,7 +87,7 @@ assert.equal(loader.keyOf(null), '')
     lrc: '[00:01.000]第一行\n[00:05.000]第二行',
   })
   const track = { onlineProvider: 'netease', onlineId: 'n1', title: 't', artist: 'a', album: 'b', durationSec: 200 }
-  const [first, second] = await Promise.all([loader.load(track), loader.load(track)])
+  const [first, second] = await Promise.all([loader.whenReady({ ...track, path: 'online:netease:n1' }), loader.load(track)])
   assert.equal(first, second, 'the second caller shares the first request')
   assert.equal(first.lyrics.length, 2)
   assert.equal(first.source, 'online')
@@ -284,6 +284,34 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
   assert.equal(sandbox.lyricClock(10, 0, 0), 10)
   assert.equal(sandbox.lyricClock(10, 500, 0), 9.5, 'the per-song offset moves the lyric clock')
   assert.equal(sandbox.lyricClock(10, 500, -200), 9.7, 'the global offset is added on top')
+}
+
+// #46: matching can be arbitrarily slow. Audio proceeds while the surface
+// awaits that same match, and a later play gets the cached result.
+{
+  let complete
+  let matches = 0
+  let matched = false
+  const track = { path: 'D:/music/slow-match.flac' }
+  responder = async url => {
+    if (url.includes('lyrics/auto')) {
+      matches++
+      return new Promise(resolve => { complete = resolve })
+    }
+    return matched ? { source: 'online', raw: '[00:01.000]matched' } : { needsAutoMatch: true }
+  }
+  const ready = loader.whenReady(track)
+  const display = loader.load(track)
+  assert.equal(await Promise.race([ready, wait(100).then(() => 'blocked')]), null)
+  await wait(0)
+  assert.equal(matches, 1)
+  matched = true
+  complete({ matched: true })
+  const result = await display
+  assert.equal(result.matchedUpdated, true)
+  assert.equal(result.lyrics.length, 1)
+  assert.equal(await loader.whenReady(track), result)
+  assert.equal(matches, 1)
 }
 
 // ── the gate always resolves: a hung request times out ─────────────────────
