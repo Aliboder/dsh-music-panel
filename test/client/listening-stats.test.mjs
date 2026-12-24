@@ -24,3 +24,101 @@ test('按 Host 返回的 playSeconds 排名，零和短时长不再显示一分�
   assert.equal(first.plays, 3)
   assert.equal(first.songs, 2)
 })
+
+function recorder(item) {
+  const audio = { duration: 60, currentTime: 0, paused: false }
+  const posts = []
+  const context = {
+    API: '/music/', playThresholdOf: duration => Math.min(240, duration / 2),
+    postJson: async (url, data) => posts.push({ url, ...data }),
+    t: key => key, showToast() {},
+  }
+  runInNewContext(source('services/player/session/listening-stats.js'), context)
+  const session = context.createListeningSession({
+    getAudio: () => audio, currentItem: () => item, getState: () => ({ playing: true }), savePlaybackState() {},
+  })
+  session.resetSession(item)
+  function tick(seconds) {
+    for (let i = 0; i < seconds; i++) {
+      audio.currentTime++
+      session.trackListening()
+    }
+  }
+  return { audio, session, posts, tick, context }
+}
+
+test('在线进度仅写入本机统计，忽略暂停、快进和回退，每次播放只计一次', () => {
+  const item = { path: 'online:qq:a', title: 'Song', artist: 'A', onlineProvider: 'qq', onlineId: 'a', onlineUrl: 'secret' }
+  const { audio, session, posts, tick } = recorder(item)
+  tick(4)
+  session.flushListening(true)
+  assert.equal(posts.length, 0)
+  tick(1)
+  assert.equal(posts[0].seconds, 5)
+  audio.paused = true
+  tick(3)
+  audio.paused = false
+  audio.currentTime += 10
+  session.trackListening()
+  audio.currentTime -= 8
+  session.trackListening()
+  tick(25)
+  assert.ok(posts.every(row => row.url === '/music/stats/listen' && !row.path && !row.onlineUrl))
+  assert.equal(posts.at(-1).onlineProvider, 'qq')
+  assert.equal(posts.at(-1).seconds, 30)
+  assert.equal(posts.at(-1).counted, true)
+  assert.equal(new Set(posts.map(row => row.id)).size, 1)
+  session.resetSession(item)
+  audio.currentTime = 0
+  tick(5)
+  assert.notEqual(posts[0].id, posts.at(-1).id)
+})
+
+test('本地和 HiFi 共用口径，试听和播客不进日志，MSE 前缀不当试听', () => {
+  const { session, posts, tick } = recorder({ path: 'a' })
+  tick(6)
+  session.flushListening(true)
+  assert.equal(posts.at(-1).seconds, 6)
+  assert.equal(posts.at(-1).path, 'a')
+  for (let i = 7; i <= 15; i++) session.trackListening({ playing: i !== 10, position: i, duration: 60 })
+  session.flushListening(true)
+  assert.equal(posts.at(-1).seconds, 14)
+  const preview = recorder({ path: 'online:qq:b', onlineProvider: 'qq', onlineId: 'b', durationSec: 200 })
+  preview.tick(30)
+  assert.equal(preview.posts.length, 0)
+  const podcast = recorder({ path: 'a', kind: 'podcast' })
+  podcast.tick(30)
+  assert.equal(podcast.posts.length, 0)
+  const mse = recorder({ path: 'online:qq:b', onlineProvider: 'qq', onlineId: 'b', durationSec: 200 })
+  mse.context.onlineMse = {}
+  mse.tick(30)
+  assert.equal(mse.posts.length, 2)
+  assert.equal(mse.posts.at(-1).counted, false)
+})
+
+test('快速切换日期只使用最后一次响应，清空后在途请求不会恢复日志', async () => {
+  const pending = []
+  let reset = 0
+  const context = {
+    API: '/music/', player: { clearListening() { reset++ } },
+    getJson: url => new Promise(resolve => pending.push({ url, resolve })),
+    createStore: state => ({ get: () => state, set: patch => Object.assign(state, patch) }),
+  }
+  runInNewContext(source('components/library/library.js'), context)
+  const first = context.loadStats('week')
+  const second = context.loadStats('year', 30)
+  assert.equal(pending[1].url, '/music/stats?range=year&offset=30')
+  pending[1].resolve({ tracks: { b: {} }, history: [{ path: 'b' }], offset: 30, hours: [3] })
+  await second
+  pending[0].resolve({ tracks: { a: {} } })
+  await first
+  assert.equal(context.libraryStore.get().statsRange, 'year')
+  assert.equal(context.libraryStore.get().statsActivity.history[0].path, 'b')
+  const third = context.loadStats('year')
+  context.clearListeningStats()
+  pending[2].resolve({ tracks: { c: {} }, history: [{ path: 'c' }] })
+  await third
+  assert.equal(reset, 1)
+  assert.equal(Object.keys(context.libraryStore.get().stats).length, 0)
+  assert.equal(Object.keys(context.libraryStore.get().statsActivity).length, 0)
+})

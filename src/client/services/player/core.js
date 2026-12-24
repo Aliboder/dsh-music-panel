@@ -574,7 +574,7 @@ var mseFallbackToken = -1
       }
     }
     emitTime()
-    sessionApi.trackListening()
+    if (!mpHifiActive()) sessionApi.trackListening()
     maybeCrossfade()
   }
 
@@ -2502,6 +2502,8 @@ var mseFallbackToken = -1
   mpHifiSetHandlers({
     onState: function (snapshot) {
       if (!mpHifiActive()) return
+      sessionApi.trackListening(snapshot)
+      if (hifiPlaying && !snapshot.playing) sessionApi.flushListening(true)
       hifiPlaying = snapshot.playing === true
       state = playbackState.merge({
         currentTime: snapshot.position,
@@ -2600,6 +2602,14 @@ var mseFallbackToken = -1
     tryRestore: sessionApi.tryRestore,
     /** Flush statistics + resume state when the page is hidden/closed. */
     flushOnHide: sessionApi.flushOnHide,
+    clearListening: function () {
+      var previous = sessionApi.get()
+      sessionApi.resetSession(currentItem())
+      sessionApi.get().preview = previous.preview
+      sessionApi.get().clipStartMs = previous.clipStartMs
+      sessionApi.get().reported = previous.reported
+      sessionApi.get().lastTime = previous.lastTime
+    },
     /**
      * Lazily build Folia's graph. Called from a user gesture so the
      * AudioContext can start; connecting a media element source silences
@@ -3031,6 +3041,8 @@ var mseFallbackToken = -1
       load(previous, true)
     },
     seek: function (seconds) {
+      // 短距离手动跳转也不应计入收听时间。
+      sessionApi.get().lastTime = NaN
       if (typeof mpAction === 'function') mpAction('seek', { seconds: Math.round(Number(seconds) || 0) })
       if (mpHifiActive()) {
         mpHifiSeek(seconds)

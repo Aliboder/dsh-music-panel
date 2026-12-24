@@ -1,8 +1,4 @@
-/**
- * 在线曲目只走平台播放，不写本地统计。
- * /music/play、/music/playback、/music/position 只接受曲库目录里的本地文件；
- * 在线曲目的 online:<provider>:<id> 会让 Host 返回 404，DevTools 里就是一片红。
- */
+/** 在线统计走专用端口，位置与旧版 /play 和 /playback 仍只接受本地文件。 */
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
@@ -19,9 +15,9 @@ test('isLocalTrack 排除在线曲目', () => {
   assert.match(player, /item\.path\.indexOf\('online:'\) !== 0/)
 })
 
-test('播放统计与进度上报都先判本地曲目', () => {
-  assert.match(player, /function recordStatsPlay\(item\) \{\n    if \(!isLocalTrack\(item\)\) return/)
-  assert.match(player, /function flushListening\(force\) \{\n    if \(session\.preview === true\) return\n    if \(session\.path\.indexOf\('online:'\) === 0\) \{/)
+test('统计使用专用端口，位置上报仍先判断本地曲目', () => {
+  assert.doesNotMatch(player, /postJson\(API \+ '(play|playback)'/)
+  assert.match(player, /postJson\(API \+ 'stats\/listen'/)
   assert.match(player, /function flushSessionPosition\(\) \{\n    if \(deps\.sessionPath\(\) === '' \|\| deps\.sessionPath\(\)\.indexOf\('online:'\) === 0/)
 })
 

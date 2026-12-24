@@ -17,6 +17,8 @@ var libraryStore = createStore({
   playlists: [],
   stats: {},
   statsRange: 'all',
+  statsPhase: 'idle',
+  statsActivity: {},
 })
 
 var libraryToken = 0
@@ -170,14 +172,35 @@ async function addToPlaylist(id, paths) {
   return patchPlaylist(id, { add: list })
 }
 
-async function loadStats(range) {
-  var next = range === 'week' || range === 'month' ? range : 'all'
-  libraryStore.set({ statsRange: next })
+var statsRequest = 0
+
+function clearListeningStats() {
+  statsRequest++
+  player.clearListening()
+  libraryStore.set({ stats: {}, statsRange: 'all', statsActivity: {}, statsPhase: 'idle' })
+}
+
+async function loadStats(range, offset, background) {
+  if (background && libraryStore.get().statsPhase === 'loading') return
+  var ticket = ++statsRequest
+  var next = ['week', 'month', 'year'].indexOf(range) >= 0 ? range : 'all'
+  var start = Math.max(0, Number(offset) || 0)
+  var changed = libraryStore.get().statsRange !== next
+  if (changed) libraryStore.set({ stats: {}, statsActivity: {}, statsRange: next, statsPhase: 'loading' })
+  else if (!background) libraryStore.set({ statsPhase: 'loading' })
   try {
-    var body = await getJson(API + 'stats?range=' + encodeURIComponent(next))
-    libraryStore.set({ stats: body.tracks || {} })
+    var body = await getJson(API + 'stats?range=' + next + '&offset=' + start)
+    if (ticket !== statsRequest) return
+    libraryStore.set({
+      stats: body.tracks || {},
+      statsPhase: 'ready',
+      statsActivity: {
+        hours: body.hours || [], history: body.history || [], historyTotal: body.historyTotal || 0,
+        offset: body.offset || 0, pageSize: body.pageSize || 30,
+      },
+    })
   } catch (error) {
-    libraryStore.set({ stats: {} })
+    if (ticket === statsRequest && !background) libraryStore.set({ statsPhase: 'error' })
   }
 }
 

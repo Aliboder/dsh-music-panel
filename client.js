@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.2"
-    var CLIENT_BUILD = "431e24a51aeb"
+    var CLIENT_BUILD = "9de860a50fa9"
 
     // ── src/client/app/runtime.js
     /**
@@ -30547,9 +30547,14 @@ window.__ModuleLoader__.load({
     function createListeningSession(deps) {
       var session = { path: '', seconds: 0, pending: 0, lastTime: 0, counted: false }
       var lastStateSave = 0
+      // Folia src/components/app/home/explore/useRecentPlaysRecorder.ts
+      var RECENT_PLAY_SECONDS = 5
+      var MAX_STEP_SECONDS = 2
 
       function resetSession(item) {
         session = {
+          id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
+          item: item,
           path: item ? item.path : '',
           seconds: 0,
           pending: 0,
@@ -30562,12 +30567,6 @@ window.__ModuleLoader__.load({
           clipStartMs: 0,
         }
       }
-
-      /**
-       * Send the one listening report a track earned, if its platform takes them.
-       * The Host still checks the capability; this client-side check only avoids a
-       * request for local tracks and platforms without reports.
-       */
 
       /**
        * Send the one listening report a track earned, if its platform takes them.
@@ -30604,12 +30603,6 @@ window.__ModuleLoader__.load({
        * then. This says which song, at which quality, and with which stated length/cover — the
        * decision (preview / half song / limit) belongs to the Host.
        */
-
-      /**
-       * Folia caches an online song only once it was heard to its end: the Host downloads it
-       * then. This says which song, at which quality, and with which stated length/cover — the
-       * decision (preview / half song / limit) belongs to the Host.
-       */
       function reportPlayed(item) {
         if (item === null || item === undefined || item.kind === 'podcast') return
         if (!item.onlineProvider || !item.onlineId) return
@@ -30632,12 +30625,6 @@ window.__ModuleLoader__.load({
         }
       }
 
-      /**
-       * Folia's light prefetch window (the next two songs and the previous one): a queue move
-       * should start with its lyric already local. Lyrics only — the Host resolves stream URLs
-       * per play, so there is nothing to prefetch for the audio element.
-       */
-
       /** The cached copy failed to play: the Host bypasses it until a new one is written. */
       function reportCacheDistrust(item) {
         if (item === null || item === undefined) return
@@ -30657,85 +30644,71 @@ window.__ModuleLoader__.load({
         return item && item.durationSec > 0 ? item.durationSec : 0
       }
 
-      /** 统计/位置接口只接受曲库目录里的本地文件；在线曲目传 online:<provider>:<id> 会被 Host 判 404。 */
-
-      /** 统计/位置接口只接受曲库目录里的本地文件；在线曲目传 online:<provider>:<id> 会被 Host 判 404。 */
+      /** 断点续播仍只针对曲库目录里的本地文件。 */
       function isLocalTrack(item) {
         if (item === null || item === undefined) return false
         if (item.onlineProvider) return false
         return typeof item.path === 'string' && item.path !== '' && item.path.indexOf('online:') !== 0
       }
 
-      function recordStatsPlay(item) {
-        if (!isLocalTrack(item)) return
-        try {
-          postJson(API + 'play', { path: item.path }).catch(function () {})
-        } catch (error) {
-          // Statistics never block playback.
-        }
-      }
-
-      /** Flush the seconds that have not been reported yet (>= 30s only). */
-
-      /** Flush the seconds that have not been reported yet (>= 30s only). */
+      // 每次提交同一会话的累计值。只传歌曲标识与展示信息，避免保存带凭据的地址。
       function flushListening(force) {
-        if (session.preview === true) return
-        if (session.path.indexOf('online:') === 0) {
-          session.pending = 0
-          return
+        var item = session.item
+        if (!item || session.preview || item.kind === 'podcast' || session.pending <= 0) return
+        if (session.seconds < RECENT_PLAY_SECONDS) return
+        if (!force && session.sent && session.pending < 15) return
+        var sample = {
+          id: session.id, seconds: session.seconds, counted: session.counted,
+          title: item.title || '', artist: item.artist || '', durationSec: Number(item.durationSec) || 0,
         }
-        if (session.path === '' || session.pending <= 0) return
-        if (session.seconds < 30) {
-          if (force) session.pending = 0
-          return
-        }
-        var seconds = session.pending
+        if (item.onlineProvider && item.onlineId != null) {
+          sample.onlineProvider = String(item.onlineProvider)
+          sample.onlineId = String(item.onlineId)
+        } else if (isLocalTrack(item)) {
+          sample.path = session.path
+        } else return
         session.pending = 0
+        session.sent = true
         try {
-          postJson(API + 'playback', { path: session.path, seconds: seconds }).catch(function () {})
+          postJson(API + 'stats/listen', sample).then(function () {
+            if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+              window.dispatchEvent(new Event('dsh-music:stats'))
+            }
+          }).catch(function () {
+            if (sample.id === session.id) session.sent = false
+          })
         } catch (error) {
-          // Best effort.
+          session.sent = false
         }
       }
 
-      function trackListening() {
-        if (deps.getAudio() === null) return
+      // Folia whenHeard 的自然进度判断。DSH 已有 timeupdate 和 mpv 两条采样通路。
+      function trackListening(snapshot) {
+        var audio = snapshot || deps.getAudio()
         var item = deps.currentItem()
-        if (item === null) return
+        if (!audio || !item) return
         if (session.path !== item.path) resetSession(item)
-
-        var current = deps.getAudio().currentTime
+        var current = Number(snapshot ? snapshot.position : audio.currentTime) || 0
+        var step = current - session.lastTime
+        session.lastTime = current
         var expected = Number(item.durationSec) || 0
-        if (
-          session.preview !== true &&
-          item.onlineProvider &&
-          expected > 0 &&
-          isFinite(deps.getAudio().duration) &&
-          deps.getAudio().duration > 0 &&
-          deps.getAudio().duration < expected * 0.5
-        ) {
+        var duration = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : expected
+        // MSE 的 duration 可能只是已经追加的前缀，试听由媒体响应头判定。
+        if (item.onlineProvider && typeof onlineMse !== 'undefined' && onlineMse !== null) {
+          duration = expected || duration
+        } else if (!session.preview && item.onlineProvider && expected > 0 && duration < expected * 0.5) {
           session.preview = true
           showToast(t('online.previewOnly'))
         }
-        if (deps.getState().playing && !deps.getAudio().paused) {
-          var delta = current - session.lastTime
-          // A seek produces a large or negative jump; only natural playback
-          // advances count toward listening time.
-          if (delta > 0 && delta <= 3) {
-            session.seconds += delta
-            session.pending += delta
-          }
+        var paused = snapshot ? !snapshot.playing : audio.paused || audio.seeking || !deps.getState().playing
+        if (!paused && step > 0 && step <= MAX_STEP_SECONDS) {
+          session.seconds += step
+          session.pending += step
+          var count = !session.preview && !session.counted && (duration > 30 || !duration)
+            && session.seconds >= playThresholdOf(duration)
+          if (count) session.counted = true
+          flushListening(count)
         }
-        session.lastTime = current
-
-        var duration = durationOf(item)
-        var threshold = playThresholdOf(duration)
-        if (!session.preview && !session.counted && duration > 30 && session.seconds >= threshold) {
-          session.counted = true
-          recordStatsPlay(item)
-        }
-
-        if (!session.preview && session.seconds >= 30 && session.pending >= 10) flushListening(false)
 
         var now = Date.now()
         if (now - lastStateSave >= 5000) {
@@ -30752,7 +30725,6 @@ window.__ModuleLoader__.load({
         reportCacheDistrust: reportCacheDistrust,
         durationOf: durationOf,
         isLocalTrack: isLocalTrack,
-        recordStatsPlay: recordStatsPlay,
         flushListening: flushListening,
         trackListening: trackListening,
       }
@@ -31024,7 +30996,6 @@ window.__ModuleLoader__.load({
         reportCacheDistrust: stats.reportCacheDistrust,
         durationOf: stats.durationOf,
         isLocalTrack: stats.isLocalTrack,
-        recordStatsPlay: stats.recordStatsPlay,
         flushListening: stats.flushListening,
         flushSessionPosition: persistence.flushSessionPosition,
         playbackTrackSnapshot: persistence.playbackTrackSnapshot,
@@ -32317,7 +32288,7 @@ window.__ModuleLoader__.load({
           }
         }
         emitTime()
-        sessionApi.trackListening()
+        if (!mpHifiActive()) sessionApi.trackListening()
         maybeCrossfade()
       }
 
@@ -34245,6 +34216,8 @@ window.__ModuleLoader__.load({
       mpHifiSetHandlers({
         onState: function (snapshot) {
           if (!mpHifiActive()) return
+          sessionApi.trackListening(snapshot)
+          if (hifiPlaying && !snapshot.playing) sessionApi.flushListening(true)
           hifiPlaying = snapshot.playing === true
           state = playbackState.merge({
             currentTime: snapshot.position,
@@ -34343,6 +34316,14 @@ window.__ModuleLoader__.load({
         tryRestore: sessionApi.tryRestore,
         /** Flush statistics + resume state when the page is hidden/closed. */
         flushOnHide: sessionApi.flushOnHide,
+        clearListening: function () {
+          var previous = sessionApi.get()
+          sessionApi.resetSession(currentItem())
+          sessionApi.get().preview = previous.preview
+          sessionApi.get().clipStartMs = previous.clipStartMs
+          sessionApi.get().reported = previous.reported
+          sessionApi.get().lastTime = previous.lastTime
+        },
         /**
          * Lazily build Folia's graph. Called from a user gesture so the
          * AudioContext can start; connecting a media element source silences
@@ -34774,6 +34755,8 @@ window.__ModuleLoader__.load({
           load(previous, true)
         },
         seek: function (seconds) {
+          // 短距离手动跳转也不应计入收听时间。
+          sessionApi.get().lastTime = NaN
           if (typeof mpAction === 'function') mpAction('seek', { seconds: Math.round(Number(seconds) || 0) })
           if (mpHifiActive()) {
             mpHifiSeek(seconds)
@@ -35661,6 +35644,8 @@ window.__ModuleLoader__.load({
       playlists: [],
       stats: {},
       statsRange: 'all',
+      statsPhase: 'idle',
+      statsActivity: {},
     })
 
     var libraryToken = 0
@@ -35814,14 +35799,35 @@ window.__ModuleLoader__.load({
       return patchPlaylist(id, { add: list })
     }
 
-    async function loadStats(range) {
-      var next = range === 'week' || range === 'month' ? range : 'all'
-      libraryStore.set({ statsRange: next })
+    var statsRequest = 0
+
+    function clearListeningStats() {
+      statsRequest++
+      player.clearListening()
+      libraryStore.set({ stats: {}, statsRange: 'all', statsActivity: {}, statsPhase: 'idle' })
+    }
+
+    async function loadStats(range, offset, background) {
+      if (background && libraryStore.get().statsPhase === 'loading') return
+      var ticket = ++statsRequest
+      var next = ['week', 'month', 'year'].indexOf(range) >= 0 ? range : 'all'
+      var start = Math.max(0, Number(offset) || 0)
+      var changed = libraryStore.get().statsRange !== next
+      if (changed) libraryStore.set({ stats: {}, statsActivity: {}, statsRange: next, statsPhase: 'loading' })
+      else if (!background) libraryStore.set({ statsPhase: 'loading' })
       try {
-        var body = await getJson(API + 'stats?range=' + encodeURIComponent(next))
-        libraryStore.set({ stats: body.tracks || {} })
+        var body = await getJson(API + 'stats?range=' + next + '&offset=' + start)
+        if (ticket !== statsRequest) return
+        libraryStore.set({
+          stats: body.tracks || {},
+          statsPhase: 'ready',
+          statsActivity: {
+            hours: body.hours || [], history: body.history || [], historyTotal: body.historyTotal || 0,
+            offset: body.offset || 0, pageSize: body.pageSize || 30,
+          },
+        })
       } catch (error) {
-        libraryStore.set({ stats: {} })
+        if (ticket === statsRequest && !background) libraryStore.set({ statsPhase: 'error' })
       }
     }
 
@@ -49507,6 +49513,7 @@ window.__ModuleLoader__.load({
             // Discard the session's seen ids and any in-flight continuation
             // before the short delay leading up to the window reload.
             player.exitRadio()
+            clearListeningStats()
             clearPluginLocalStorage()
             setResetBusy(false)
             setResetStage(0)
@@ -57859,8 +57866,15 @@ window.__ModuleLoader__.load({
       var snap = usePlayerSnapshot()
       var statsPage = route.source === 'local' && route.page === 'stats'
       useEffect(function () {
-        if (statsPage) void loadStats(props.library.statsRange || 'all')
-      }, [statsPage, props.library.statsRange])
+        if (!statsPage) return undefined
+        void loadStats(props.library.statsRange || 'all')
+        function refresh() {
+          var library = libraryStore.get()
+          void loadStats(library.statsRange, library.statsActivity.offset, true)
+        }
+        window.addEventListener('dsh-music:stats', refresh)
+        return function () { window.removeEventListener('dsh-music:stats', refresh) }
+      }, [statsPage])
       // Folia warms the covers for the rows below the fold while the page is idle.
       useEffect(function () {
         if (typeof mpWhenIdle !== 'function') return undefined

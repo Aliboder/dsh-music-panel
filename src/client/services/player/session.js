@@ -67,7 +67,6 @@ function createPlayerSession(deps) {
     reportCacheDistrust: stats.reportCacheDistrust,
     durationOf: stats.durationOf,
     isLocalTrack: stats.isLocalTrack,
-    recordStatsPlay: stats.recordStatsPlay,
     flushListening: stats.flushListening,
     flushSessionPosition: persistence.flushSessionPosition,
     playbackTrackSnapshot: persistence.playbackTrackSnapshot,
