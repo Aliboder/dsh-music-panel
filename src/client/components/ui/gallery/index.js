@@ -408,7 +408,7 @@ function ComponentGallery(props) {
           code: "h(P3StatsRow, { row, rank: 1, onPlay })",
           wide: true,
         },
-          h('ol', { className: 'mpv3-stats-list' }, [true, false].map(function (available, i) {
+          h('ol', { className: 'mpv3-listening mpv3-stats-list', style: { width: '100%' } }, [true, false].map(function (available, i) {
             return h(P3StatsRow, {
               key: i, rank: i + 1, sort: 'seconds', max: 420,
               row: {

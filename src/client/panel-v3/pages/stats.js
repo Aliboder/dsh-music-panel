@@ -16,8 +16,11 @@ function P3StatsHours(props) {
   if (!max) return h('div', { className: 'mpv3-stats-note' }, t('stats.noHours'))
   return h('section', { className: 'mpv3-stats-hours', 'aria-label': t('stats.hours') },
     h('div', { className: 'mpv3-stats-line' },
-      h('strong', null, t('stats.hours')),
-      h('span', null, selected === peak ? t('stats.peak') + '  ' : '', description(selected)),
+      h('strong', { className: 'mpv3-stats-caption' }, icon('chart', 16), t('stats.hours')),
+      h('span', { className: 'mpv3-stats-peak' },
+        selected === peak ? t('stats.peak') + ' ' : '',
+        h('b', null, hourLabel(selected)), ' · ', p3Duration(hours[selected]),
+      ),
     ),
     h('div', { className: 'mpv3-stats-plot', role: 'list', onPointerLeave: function () { hover[1](-1) } },
       hours.map(function (value, hour) {
@@ -36,23 +39,30 @@ function P3StatsHours(props) {
   )
 }
 
+function p3StatsSongCount(n) {
+  return n === 1 ? t('stats.oneSong') : n + ' ' + t('p3.unitSong')
+}
+
 function P3StatsSummary(props) {
   var rows = props.entries
   var seconds = rows.reduce(function (sum, row) { return sum + row.seconds }, 0)
   var plays = rows.reduce(function (sum, row) { return sum + row.plays }, 0)
   var first = props.artists[0]
-  function metric(label, value, detail) {
+  function metric(symbol, label, value, detail) {
+    var content = symbol === 'clock' ? value.split(/([0-9]+)/).map(function (part, i) {
+      return i % 2 ? h('span', { key: i }, part) : part
+    }) : value
     return h('div', { className: 'mpv3-stats-metric' },
-      h('span', null, label),
-      h('strong', { title: value }, value),
+      h('span', { className: 'mpv3-stats-caption' }, icon(symbol, 16), label),
+      h('strong', { title: value }, content),
       h('span', null, detail),
     )
   }
   return h('section', { className: 'mpv3-stats-overview' },
     h('div', { className: 'mpv3-stats-metrics' },
-      metric(t('p3.totalTime'), p3Duration(seconds), t('stats.sourceHint')),
-      metric(t('p3.totalPlays'), String(plays), rows.length + ' ' + t('p3.unitSong')),
-      metric(t('p3.topArtist'), first ? first.name : '—', first ? p3Duration(first.seconds) : '—'),
+      metric('clock', t('p3.totalTime'), p3Duration(seconds), t('stats.sourceHint')),
+      metric('play', t('p3.totalPlays'), String(plays), p3StatsSongCount(rows.length)),
+      metric('user', t('p3.topArtist'), first ? first.name : '—', first ? p3Duration(first.seconds) : '—'),
     ),
     rows.length ? h(P3StatsHours, { hours: props.hours }) : null,
   )
@@ -68,11 +78,11 @@ function P3StatsRow(props) {
   var playing = current && props.playing
   var title = track ? trackTitleOf(track) : row.name
   var date = log ? p3StatsDate(log.startedAt) : ''
-  var subtitle = track ? trackArtistOf(track) : row.songs + ' ' + t('p3.unitSong')
+  var subtitle = track ? trackArtistOf(track) : p3StatsSongCount(row.songs)
   if (track && !row.available) subtitle += ' · ' + t('stats.unavailable')
   else if (log) subtitle += ' · ' + p3SourceLabel(track.onlineProvider || 'local')
   var duration = p3Duration(log ? log.seconds : row.seconds)
-  var plays = t('stats.plays', { n: row.plays })
+  var plays = row.plays === 1 ? t('stats.onePlay') : t('stats.plays', { n: row.plays })
   var recent = sort === 'lastPlayedAt'
   var action = playing ? 'stats.pauseSong' : current ? 'stats.resumeSong' : 'stats.playSong'
   var label = row.available ? t(action, { title: title }) + ' · ' + trackArtistOf(track) : title + ' · ' + t('stats.unavailable')
@@ -214,7 +224,9 @@ function P3StatsPage(props) {
             { value: 'history', label: t('stats.history') },
           ],
         }),
-        history ? h('span', null, t('stats.historyCount', { n: activity.historyTotal || 0 })) :
+        history ? h('span', null,
+          activity.historyTotal === 1 ? t('stats.oneSession') : t('stats.historyCount', { n: activity.historyTotal || 0 }),
+        ) :
           h('div', { className: 'mpv3-stats-controls' },
             mode[0] === 'songs' ? h(Button, {
               variant: 'primary', icon: 'play', disabled: busy || !ranked.some(function (row) { return row.available }),

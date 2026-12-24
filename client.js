@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.2"
-    var CLIENT_BUILD = "946bdc9e7e17"
+    var CLIENT_BUILD = "a12706d9f422"
 
     // ── src/client/app/runtime.js
     /**
@@ -3706,6 +3706,9 @@ window.__ModuleLoader__.load({
         'stats.pauseSong': '暂停《{title}》',
         'stats.resumeSong': '继续播放《{title}》',
         'stats.paused': '已暂停',
+        'stats.oneSong': '1 首歌',
+        'stats.onePlay': '1 次',
+        'stats.oneSession': '1 条记录',
         'stats.noRange': '此时段还没有收听记录',
         'stats.sourceHint': '本地与在线歌曲',
         'stats.modeRanking': '收听排行',
@@ -4853,7 +4856,7 @@ window.__ModuleLoader__.load({
         'p3.desc': 'Descending',
         'p3.goSongs': 'Go to songs',
         'p3.hotSongs': 'Popular songs',
-        'p3.hour': 'hours',
+        'p3.hour': 'hr',
         'p3.loadFailed': 'Could not load',
         'p3.requestTimeout': 'The request timed out — retry to fetch it again',
         'p3.loadMore': 'Load more',
@@ -4867,7 +4870,7 @@ window.__ModuleLoader__.load({
         'p3.loginForPlaylistsHint': 'Your cloud playlists appear here after signing in.',
         'p3.logout': 'Sign out',
         'p3.manageSources': 'Manage online sources',
-        'p3.minute': 'minutes',
+        'p3.minute': 'min',
         'p3.second': 'sec',
         'p3.nextUp': 'Next up',
         'p3.noAlbums': 'No albums yet',
@@ -6000,7 +6003,7 @@ window.__ModuleLoader__.load({
         'editor.close': 'Close',
         'stats.rangeWeek': '7 days',
         'stats.rangeMonth': '30 days',
-        'stats.rangeYear': '365 days',
+        'stats.rangeYear': '1 year',
         'stats.rangeAll': 'All time',
         'stats.range': 'Date range',
         'stats.songs': 'Songs',
@@ -6021,6 +6024,9 @@ window.__ModuleLoader__.load({
         'stats.pauseSong': 'Pause {title}',
         'stats.resumeSong': 'Resume {title}',
         'stats.paused': 'Paused',
+        'stats.oneSong': '1 song',
+        'stats.onePlay': '1 play',
+        'stats.oneSession': '1 session',
         'stats.noRange': 'No listening in this period',
         'stats.sourceHint': 'Local and online music',
         'stats.modeRanking': 'Ranking',
@@ -41394,21 +41400,31 @@ window.__ModuleLoader__.load({
     P3_CSS += `
     .mpv3-listening{container:stats / inline-size;font-variant-numeric:tabular-nums}
     .mpv3-listening .mpv3-page-head{justify-content:space-between;flex-wrap:wrap;padding-inline:0}
-    .mpv3-stats-overview{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border:.5px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-lg);padding:16px 20px}
-    .mpv3-stats-metrics{display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:16px}
-    .mpv3-stats-metric{min-width:0;display:flex;flex-direction:column;gap:4px;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:20px}
-    .mpv3-stats-metric strong{font-size:21px;line-height:28px;font-weight:500;color:var(--dsw-alias-label-primary)}
-    .mpv3-stats-metric:first-child strong{color:var(--dsw-alias-brand-text)}
+    .mpv3-stats-overview{background:linear-gradient(125deg,color-mix(in srgb,var(--dsw-alias-link) 8%,var(--dsw-alias-bg-layer-1)),var(--dsw-alias-bg-layer-1) 74%);color:var(--dsw-alias-label-primary);border:.5px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-lg);padding:18px 22px 14px}
+    .mpv3-stats-metrics{display:grid;grid-template-columns:1.23fr .96fr 1.16fr}
+    .mpv3-stats-metric{min-width:0;display:flex;flex-direction:column;gap:4px;padding-inline:clamp(12px,3cqi,32px);color:var(--dsw-alias-label-secondary);font-size:13px;line-height:20px}
+    .mpv3-stats-metric+.mpv3-stats-metric{border-inline-start:.5px solid var(--dsw-alias-border-l1)}
+    .mpv3-stats-metric:first-child{padding-inline-start:0}
+    .mpv3-stats-metric:last-child{padding-inline-end:0}
     .mpv3-stats-metric>*{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+    .mpv3-stats-caption{display:flex;gap:6px;align-items:center}
+    .mpv3-stats-caption svg{flex-shrink:0;color:var(--dsw-alias-link)}
+    .mpv3-stats-metric strong{font-size:27px;line-height:36px;font-weight:500;color:var(--dsw-alias-label-primary)}
+    .mpv3-stats-metric:first-child strong{font-size:14px;line-height:20px;word-spacing:2px}
+    .mpv3-stats-metric:first-child strong span{font-size:30px;line-height:36px;font-weight:600;color:var(--dsw-alias-link)}
+    .mpv3-stats-metric:last-child strong{font-size:23px;line-height:36px}
+    .mpv3-stats-metric>span:last-child{margin-top:auto;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:18px}
     .mpv3-stats-overview>.mpv3-stats-hours,.mpv3-stats-overview>.mpv3-stats-note{margin-top:16px;border-top:.5px solid var(--dsw-alias-border-l1)}
-    .mpv3-stats-hours{width:100%;min-width:0;padding-top:12px;font-variant-numeric:tabular-nums}
+    .mpv3-stats-hours{width:100%;min-width:0;padding-top:14px;font-variant-numeric:tabular-nums}
     .mpv3-stats-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:20px}
     .mpv3-stats-line strong{font-size:14px;line-height:22px;color:var(--dsw-alias-label-primary);font-weight:500}
+    .mpv3-stats-peak b{color:var(--dsw-alias-link);font-weight:500}
     .mpv3-stats-plot{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));padding-top:12px}
-    .mpv3-stats-hour{min-width:0;display:flex;flex-direction:column;align-items:center;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px;gap:4px}
-    .mpv3-stats-column{display:flex;align-items:end;justify-content:center;width:100%;height:68px;border-bottom:.5px solid var(--dsw-alias-border-l1)}
-    .mpv3-stats-column i{width:64%;max-width:28px;border-radius:var(--dsw-radius-xs) var(--dsw-radius-xs) 0 0;background:var(--dsw-alias-brand-primary);opacity:.4}
-    .mpv3-stats-hour.is-current i{opacity:1}
+    .mpv3-stats-hour{min-width:0;display:flex;flex-direction:column;align-items:center;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:18px;gap:5px}
+    .mpv3-stats-column{display:flex;align-items:end;justify-content:center;width:100%;height:62px;border-bottom:.5px solid var(--dsw-alias-border-l1)}
+    .mpv3-stats-column i{width:66%;max-width:32px;border-radius:var(--dsw-radius-xs) var(--dsw-radius-xs) 0 0;background:linear-gradient(var(--dsw-alias-link),color-mix(in srgb,var(--dsw-alias-link) 64%,var(--dsw-alias-bg-layer-1)));opacity:.54;transition:opacity .15s}
+    .mpv3-stats-hour.is-current i{background:var(--dsw-alias-link);opacity:1}
+    .mpv3-stats-hour.is-current{color:var(--dsw-alias-link)}
     .mpv3-stats-tools{margin:20px 0 12px}
     .mpv3-stats-controls{display:flex;align-items:center;gap:8px;max-width:100%;flex-wrap:wrap}
     .mpv3-stats-note{padding:10px 0;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:20px}
@@ -41424,7 +41440,7 @@ window.__ModuleLoader__.load({
     .mpv3-stats-name>*,.mpv3-stats-values>*,.mpv3-stats-date>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .mpv3-stats-meter{flex:0 1 22%;height:5px;border-radius:var(--dsw-radius-xs);background:var(--dsw-alias-bg-layer-3);overflow:hidden}
     .mpv3-stats-meter i{display:block;border-radius:inherit;height:100%;background:var(--dsw-alias-link);opacity:.72}
-    .mpv3-stats-values{text-align:end;flex:0 0 128px;min-width:0}
+    .mpv3-stats-values{text-align:end;flex:0 0 140px;min-width:0}
     .mpv3-stats-date{flex:0 0 92px;padding-inline-start:6px}
     .mpv3-stats-row.is-log .mpv3-stats-values{flex-basis:auto}
     .mpv3-stats-action-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
@@ -41440,24 +41456,38 @@ window.__ModuleLoader__.load({
     .mpv3-stats-row.is-unavailable .mpv3-stats-name strong,.mpv3-stats-row.is-unavailable .mpv3-stats-cover{color:var(--dsw-alias-label-secondary)}
     .mpv3-stats-row.is-unavailable .mpv3-stats-meter i{background:var(--dsw-alias-label-tertiary)}
     .mpv3-stats-pages{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary)}
-    @container stats (max-width:590px){
-      .mpv3-stats-overview{padding:14px}
-      .mpv3-stats-metrics{grid-template-columns:1.3fr .8fr 1fr;gap:8px}
-      .mpv3-stats-metric strong{font-size:17px;line-height:24px}
-      .mpv3-stats-meter{display:none}
+    @container stats (max-width:680px){
+      .mpv3-stats-overview{padding:14px 16px 10px}
+      .mpv3-stats-metric{padding-inline:12px}
+      .mpv3-stats-metric strong,.mpv3-stats-metric:first-child strong span,.mpv3-stats-metric:last-child strong{font-size:20px;line-height:30px}
+      .mpv3-stats-metric:first-child strong{font-size:12px;line-height:18px;word-spacing:normal}
+      .mpv3-stats-meter{flex-basis:17%}
+      .mpv3-stats-values{flex-basis:128px}
       .mpv3-stats-row{gap:8px}
-      .mpv3-stats-values{flex:0 1 auto;max-width:37%}
+    }
+    @container stats (max-width:590px){
+      .mpv3-stats-meter{display:none}
+      .mpv3-stats-values{flex:0 1 auto;max-width:40%}
       .mpv3-stats-row{padding-inline:2px}
       .mpv3-stats-row.is-log .mpv3-stats-cover{display:none}
       .mpv3-stats-controls{margin-inline-start:auto}
       .mpv3-stats-date{flex-basis:86px}
     }
-    @container stats (max-width:410px){
-      .mpv3-stats-metrics{grid-template-columns:1fr 1fr}
-      .mpv3-stats-metric:first-child{grid-column:1/-1}
-      .mpv3-stats-metric:first-child span:last-child,.mpv3-stats-cover{display:none}
-      .mpv3-stats-date{flex-basis:76px;padding:0}
+    @container stats (max-width:490px){
+      .mpv3-stats-metrics{grid-template-columns:1fr 1fr;row-gap:12px}
+      .mpv3-stats-metric{gap:1px}
+      .mpv3-stats-metric:first-child{grid-column:1/-1;padding:0}
+      .mpv3-stats-metric:first-child strong span{font-size:26px;line-height:32px}
+      .mpv3-stats-metric:first-child>span:last-child{display:none}
+      .mpv3-stats-metric:nth-child(2){border:0;padding-inline-start:0}
+      .mpv3-stats-hours .mpv3-stats-line{gap:4px;font-size:12px;line-height:18px}
+      .mpv3-stats-column{height:50px}
+      .mpv3-stats-tools{margin:14px 0 8px}
       .mpv3-stats-controls{width:100%;justify-content:space-between}
+    }
+    @container stats (max-width:410px){
+      .mpv3-stats-cover{display:none}
+      .mpv3-stats-date{flex-basis:76px;padding:0}
       .mpv3-stats-row{gap:6px}
       .mpv3-stats-row,.mpv3-stats-row strong{font-size:12px;line-height:18px}
       .mpv3-stats-place{flex-basis:18px}
@@ -41914,7 +41944,7 @@ window.__ModuleLoader__.load({
               code: "h(P3StatsRow, { row, rank: 1, onPlay })",
               wide: true,
             },
-              h('ol', { className: 'mpv3-stats-list' }, [true, false].map(function (available, i) {
+              h('ol', { className: 'mpv3-listening mpv3-stats-list', style: { width: '100%' } }, [true, false].map(function (available, i) {
                 return h(P3StatsRow, {
                   key: i, rank: i + 1, sort: 'seconds', max: 420,
                   row: {
@@ -55705,8 +55735,11 @@ window.__ModuleLoader__.load({
       if (!max) return h('div', { className: 'mpv3-stats-note' }, t('stats.noHours'))
       return h('section', { className: 'mpv3-stats-hours', 'aria-label': t('stats.hours') },
         h('div', { className: 'mpv3-stats-line' },
-          h('strong', null, t('stats.hours')),
-          h('span', null, selected === peak ? t('stats.peak') + '  ' : '', description(selected)),
+          h('strong', { className: 'mpv3-stats-caption' }, icon('chart', 16), t('stats.hours')),
+          h('span', { className: 'mpv3-stats-peak' },
+            selected === peak ? t('stats.peak') + ' ' : '',
+            h('b', null, hourLabel(selected)), ' · ', p3Duration(hours[selected]),
+          ),
         ),
         h('div', { className: 'mpv3-stats-plot', role: 'list', onPointerLeave: function () { hover[1](-1) } },
           hours.map(function (value, hour) {
@@ -55725,23 +55758,30 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function p3StatsSongCount(n) {
+      return n === 1 ? t('stats.oneSong') : n + ' ' + t('p3.unitSong')
+    }
+
     function P3StatsSummary(props) {
       var rows = props.entries
       var seconds = rows.reduce(function (sum, row) { return sum + row.seconds }, 0)
       var plays = rows.reduce(function (sum, row) { return sum + row.plays }, 0)
       var first = props.artists[0]
-      function metric(label, value, detail) {
+      function metric(symbol, label, value, detail) {
+        var content = symbol === 'clock' ? value.split(/([0-9]+)/).map(function (part, i) {
+          return i % 2 ? h('span', { key: i }, part) : part
+        }) : value
         return h('div', { className: 'mpv3-stats-metric' },
-          h('span', null, label),
-          h('strong', { title: value }, value),
+          h('span', { className: 'mpv3-stats-caption' }, icon(symbol, 16), label),
+          h('strong', { title: value }, content),
           h('span', null, detail),
         )
       }
       return h('section', { className: 'mpv3-stats-overview' },
         h('div', { className: 'mpv3-stats-metrics' },
-          metric(t('p3.totalTime'), p3Duration(seconds), t('stats.sourceHint')),
-          metric(t('p3.totalPlays'), String(plays), rows.length + ' ' + t('p3.unitSong')),
-          metric(t('p3.topArtist'), first ? first.name : '—', first ? p3Duration(first.seconds) : '—'),
+          metric('clock', t('p3.totalTime'), p3Duration(seconds), t('stats.sourceHint')),
+          metric('play', t('p3.totalPlays'), String(plays), p3StatsSongCount(rows.length)),
+          metric('user', t('p3.topArtist'), first ? first.name : '—', first ? p3Duration(first.seconds) : '—'),
         ),
         rows.length ? h(P3StatsHours, { hours: props.hours }) : null,
       )
@@ -55757,11 +55797,11 @@ window.__ModuleLoader__.load({
       var playing = current && props.playing
       var title = track ? trackTitleOf(track) : row.name
       var date = log ? p3StatsDate(log.startedAt) : ''
-      var subtitle = track ? trackArtistOf(track) : row.songs + ' ' + t('p3.unitSong')
+      var subtitle = track ? trackArtistOf(track) : p3StatsSongCount(row.songs)
       if (track && !row.available) subtitle += ' · ' + t('stats.unavailable')
       else if (log) subtitle += ' · ' + p3SourceLabel(track.onlineProvider || 'local')
       var duration = p3Duration(log ? log.seconds : row.seconds)
-      var plays = t('stats.plays', { n: row.plays })
+      var plays = row.plays === 1 ? t('stats.onePlay') : t('stats.plays', { n: row.plays })
       var recent = sort === 'lastPlayedAt'
       var action = playing ? 'stats.pauseSong' : current ? 'stats.resumeSong' : 'stats.playSong'
       var label = row.available ? t(action, { title: title }) + ' · ' + trackArtistOf(track) : title + ' · ' + t('stats.unavailable')
@@ -55903,7 +55943,9 @@ window.__ModuleLoader__.load({
                 { value: 'history', label: t('stats.history') },
               ],
             }),
-            history ? h('span', null, t('stats.historyCount', { n: activity.historyTotal || 0 })) :
+            history ? h('span', null,
+              activity.historyTotal === 1 ? t('stats.oneSession') : t('stats.historyCount', { n: activity.historyTotal || 0 }),
+            ) :
               h('div', { className: 'mpv3-stats-controls' },
                 mode[0] === 'songs' ? h(Button, {
                   variant: 'primary', icon: 'play', disabled: busy || !ranked.some(function (row) { return row.available }),
