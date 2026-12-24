@@ -19,7 +19,9 @@ import { join } from 'node:path'
 /** Bound the file so a long-lived library cannot grow without limit. */
 const MAX_ENTRIES = 20_000
 /** Daily buckets older than this many days are dropped. */
-const KEEP_DAYS = 31
+const KEEP_DAYS = 365
+const KEEP_SESSIONS = 10_000
+const PAGE_SIZE = 30
 
 const MIN_PLAY_SECONDS = 30
 const FOUR_MINUTES = 240
@@ -37,6 +39,37 @@ export function dayKey(ts = Date.now()) {
 function finiteOr(value, fallback) {
   const number = Number(value)
   return Number.isFinite(number) ? number : fallback
+}
+
+// 按本地日历计算，夏令时切换时一天未必有 24 小时。
+function rangeStart(range, now) {
+  const days = range === 'week' ? 7 : range === 'month' ? 30 : range === 'year' ? KEEP_DAYS : 0
+  if (!days) return null
+  const date = new Date(now)
+  date.setDate(date.getDate() - days + 1)
+  return dayKey(date)
+}
+
+function labels(raw) {
+  const values = {}
+  for (const key of ['title', 'artist']) {
+    if (typeof raw[key] === 'string' && raw[key].trim()) values[key] = raw[key].trim().slice(0, 300)
+  }
+  if (raw.durationSec > 0) values.durationSec = finiteOr(raw.durationSec, 0)
+  return values
+}
+
+function hoursOf(raw) {
+  return Array.from({ length: 24 }, (_, i) => Math.max(0, finiteOr(raw?.[i], 0)))
+}
+
+function rounded(value) {
+  return Math.round(value * 10) / 10
+}
+
+export function validListeningSample(row) {
+  return typeof row?.id === 'string' && /^[a-zA-Z0-9_-]{1,90}$/.test(row.id)
+    && Number.isFinite(row.seconds) && row.seconds >= 5 && row.seconds <= 86400
 }
 
 function sanitizeBucket(raw) {
@@ -67,6 +100,7 @@ function sanitizeEntry(raw) {
     }
   }
   return {
+    ...labels(raw),
     addedAt: addedAt > 0 ? addedAt : Date.now(),
     plays,
     playSeconds,
@@ -78,7 +112,7 @@ function sanitizeEntry(raw) {
 }
 
 function pruneDays(entry, now = Date.now()) {
-  const cutoff = dayKey(now - (KEEP_DAYS - 1) * 86_400_000)
+  const cutoff = rangeStart('year', now)
   for (const key of Object.keys(entry.days)) {
     if (key < cutoff) delete entry.days[key]
   }
@@ -116,29 +150,73 @@ export function playThreshold(durationSec) {
 export function createStats({ dir }) {
   const file = join(dir, 'stats.json')
   let cache = null
+  let loading = null
+
+  async function readStats() {
+    const parsed = await readJsonWithBackup(file)
+    const tracks = Object.create(null)
+    const cutoff = rangeStart('year', Date.now())
+    let size = 0
+    for (const [path, raw] of Object.entries(parsed?.tracks || {})) {
+      const entry = sanitizeEntry(raw)
+      if (!entry) continue
+      pruneDays(entry)
+      tracks[path] = entry
+      if (++size >= MAX_ENTRIES) break
+    }
+    const hourly = {}
+    for (const [key, hours] of Object.entries(parsed?.hourly || {})) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(key) && key >= cutoff) hourly[key] = hoursOf(hours)
+    }
+    const history = []
+    for (const row of Array.isArray(parsed?.history) ? parsed.history.slice(-KEEP_SESSIONS) : []) {
+      if (!validListeningSample(row) || !tracks[row.path] || !Number.isFinite(row.endedAt)
+        || dayKey(row.endedAt) < cutoff) continue
+      history.push({
+        id: row.id, path: row.path, seconds: row.seconds, counted: row.counted === true,
+        startedAt: finiteOr(row.startedAt, row.endedAt), endedAt: row.endedAt,
+      })
+    }
+    return { version: 3, tracks, hourly, hourTotals: hoursOf(parsed?.hourTotals), history }
+  }
 
   async function load() {
-    if (cache !== null) return cache
-    const parsed = await readJsonWithBackup(file)
-    const rows = parsed !== null && parsed.tracks !== null && typeof parsed.tracks === 'object' ? parsed.tracks : {}
-    const next = {}
-    for (const [path, raw] of Object.entries(rows)) {
-      const entry = sanitizeEntry(raw)
-      if (entry !== null) next[path] = entry
-      if (Object.keys(next).length >= MAX_ENTRIES) break
+    if (!cache) {
+      const request = loading ??= readStats()
+      const data = await request
+      if (loading !== request) return load()
+      cache = data
     }
-    cache = next
-    return cache
+    return cache.tracks
   }
 
   async function save() {
-    await writeJsonAtomic(file, { version: 2, tracks: cache })
+    await writeJsonAtomic(file, cache, { compact: true })
   }
 
   function bucketOf(entry, now) {
     const key = dayKey(now)
     if (entry.days[key] === undefined) entry.days[key] = { plays: 0, seconds: 0, lastAt: 0 }
     return entry.days[key]
+  }
+
+  // 将本次新增的实际收听秒数按整点切开，避免把跨午夜的进度全算给第二天。
+  function addInterval(entry, end, seconds) {
+    end = Math.round(end / 100) * 100
+    let cursor = end - Math.round(seconds * 1000)
+    while (cursor < end) {
+      const date = new Date(cursor)
+      const hour = date.getHours()
+      const next = Math.min(end, date.setHours(hour + 1, 0, 0, 0))
+      const delta = (next - cursor) / 1000
+      const bucket = bucketOf(entry, cursor)
+      bucket.seconds = rounded(bucket.seconds + delta)
+      bucket.lastAt = next - 1
+      const hours = cache.hourly[dayKey(cursor)] ??= hoursOf()
+      hours[hour] = rounded(hours[hour] + delta)
+      cache.hourTotals[hour] = rounded(cache.hourTotals[hour] + delta)
+      cursor = next
+    }
   }
 
   return {
@@ -196,6 +274,70 @@ export function createStats({ dir }) {
       return { ...entry }
     },
 
+    // 进度是这个会话的累计值。暂停、重试与乱序到达都只增加尚未记过的部分。
+    async listen(path, sample) {
+      if (!validListeningSample(sample)) return false
+      const tracks = await load()
+      const now = Date.now()
+      const seconds = rounded(sample.seconds)
+      const { history } = cache
+      const previous = history.findLast(row => row.id === sample.id)
+      if (previous && previous.path !== path) return false
+      const delta = rounded(seconds - (previous?.seconds || 0))
+      const count = !previous?.counted && sample.counted === true
+      if (delta < 0 || (delta === 0 && !count)) return true
+      const entry = tracks[path] ??= emptyEntry(now)
+      Object.assign(entry, labels(sample))
+      entry.playSeconds = rounded(entry.playSeconds + delta)
+      entry.lastPlayedAt = now
+      addInterval(entry, now, delta)
+      if (count) {
+        entry.plays++
+        const bucket = bucketOf(entry, now)
+        bucket.plays++
+        bucket.lastAt = now
+      }
+      pruneDays(entry, now)
+      if (previous) {
+        previous.seconds = seconds
+        previous.endedAt = now
+        previous.counted ||= count
+      } else {
+        const cutoff = rangeStart('year', now)
+        for (const key of Object.keys(cache.hourly)) {
+          if (key < cutoff) delete cache.hourly[key]
+        }
+        history.push({ id: sample.id, path, startedAt: now - seconds * 1000, endedAt: now, seconds, counted: count })
+        cache.history = history.filter(row => dayKey(row.endedAt) >= cutoff).slice(-KEEP_SESSIONS)
+      }
+      await save()
+      return true
+    },
+
+    async activity(range = 'all', offset = 0) {
+      await load()
+      const now = Date.now()
+      const today = dayKey(now)
+      const cutoff = rangeStart(range, now)
+      const hours = cutoff ? hoursOf() : cache.hourTotals.slice()
+      if (cutoff) {
+        for (const [day, row] of Object.entries(cache.hourly)) {
+          if (day < cutoff || day > today) continue
+          for (let i = 0; i < 24; i++) hours[i] += row[i]
+        }
+      }
+      const since = cutoff || rangeStart('year', now)
+      const rows = cache.history.filter(row => {
+        const day = dayKey(row.endedAt)
+        return day >= since && day <= today
+      }).sort((a, b) => b.endedAt - a.endedAt)
+      const start = Math.max(0, Math.trunc(finiteOr(offset, 0)))
+      const history = rows.slice(start, start + PAGE_SIZE).map(({ path, startedAt, endedAt, seconds }) => (
+        { path, startedAt, endedAt, seconds }
+      ))
+      return { hours: hours.map(rounded), history, historyTotal: rows.length, offset: start, pageSize: PAGE_SIZE }
+    },
+
     /** Per-track resume point, used when "remember per track" is enabled. */
     async setPosition(path, seconds) {
       const value = finiteOr(seconds, -1)
@@ -220,21 +362,18 @@ export function createStats({ dir }) {
       return { ...entry }
     },
 
-    /**
-     * Aggregate per track over `all`, `week` (last 7 days) or `month`
-     * (last 30 days). Only tracks with activity inside the range are kept.
-     *
-     * @param {'all'|'week'|'month'} [range]
-     */
+    /** Aggregate active tracks over 7/30/365 local calendar days or all time. */
     async summarize(range = 'all') {
       const tracks = await load()
-      const days = range === 'week' ? 7 : range === 'month' ? 30 : 0
-      const since = days > 0 ? dayKey(Date.now() - (days - 1) * 86_400_000) : null
+      const now = Date.now()
+      const since = rangeStart(range, now)
+      const today = dayKey(now)
       const out = {}
       for (const [path, entry] of Object.entries(tracks)) {
         if (since === null) {
           if (entry.plays > 0 || entry.playSeconds > 0) {
             out[path] = {
+              ...labels(entry),
               plays: entry.plays,
               playSeconds: entry.playSeconds,
               lastPlayedAt: entry.lastPlayedAt,
@@ -246,13 +385,14 @@ export function createStats({ dir }) {
         let seconds = 0
         let lastAt = 0
         for (const [day, bucket] of Object.entries(entry.days)) {
-          if (day < since) continue
+          if (day < since || day > today) continue
           plays += bucket.plays
           seconds += bucket.seconds
           if (bucket.lastAt > lastAt) lastAt = bucket.lastAt
         }
         if (plays > 0 || seconds > 0) {
           out[path] = {
+            ...labels(entry),
             plays,
             playSeconds: Math.round(seconds * 10) / 10,
             lastPlayedAt: lastAt || entry.lastPlayedAt,
@@ -268,6 +408,7 @@ export function createStats({ dir }) {
     },
 
     invalidate() {
+      loading = null
       cache = null
     },
   }

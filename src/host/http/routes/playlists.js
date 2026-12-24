@@ -1,6 +1,7 @@
 /**
  * 播放状态路由：歌单、播放状态、进度、统计与单曲播放记录。
  */
+import { validListeningSample } from '../../stores/stats.js'
 import { fail, readJson, sendJson } from '../http.js'
 
 function ok(res, ...args) { sendJson(res, ...args); return true }
@@ -123,8 +124,36 @@ export async function handlePlaylistsRoutes(ctx, req, res, route) {
         return ok(res, 200, { ok: true, range: 'all', tracks: {} })
       }
       const requested = String(params.get('range') || 'all')
-      const range = requested === 'week' || requested === 'month' ? requested : 'all'
-      return ok(res, 200, { ok: true, range, tracks: await stats.summarize(range) })
+      const range = ['week', 'month', 'year'].includes(requested) ? requested : 'all'
+      const tracks = await stats.summarize(range)
+      const activity = stats.activity ? await stats.activity(range, params.get('offset')) : {}
+      return ok(res, 200, { ok: true, range, tracks, ...activity })
+    }
+
+    if (pathname === '/stats/listen' && method === 'POST') {
+      let body
+      try {
+        body = await readJson(req)
+      } catch {
+        return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
+      }
+      if (!validListeningSample(body)) return err(res, 400, 'BAD_SAMPLE', '无效的收听进度')
+      let path
+      if (body.onlineProvider || body.onlineId) {
+        // 仅保存平台和曲目标识。不要接受播放地址或把在线键交给文件系统。
+        const { onlineProvider, onlineId } = body
+        if (typeof onlineProvider !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(onlineProvider)
+          || typeof onlineId !== 'string' || !onlineId.trim() || onlineId.length > 512
+          || /[\x00-\x1f]|:\/\//.test(onlineId)) {
+          return err(res, 400, 'BAD_SONG', '无效的在线歌曲标识')
+        }
+        path = 'online:' + onlineProvider + ':' + onlineId
+      } else {
+        path = await resolveTrack(body.path, (await settings.read()).roots)
+        if (path === null) return err(res, 404, 'NOT_FOUND', '文件不在已配置的音乐目录内')
+      }
+      if (!await stats.listen(path, body)) return err(res, 400, 'BAD_SAMPLE', '无效的收听进度')
+      return ok(res, 200, { ok: true })
     }
 
     if (pathname === '/play' && method === 'POST') {

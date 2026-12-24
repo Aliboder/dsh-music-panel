@@ -46,7 +46,7 @@ async function exists(file) {
 
 /** Write JSON via temp file + fsync + rename, keeping a .bak of the old file. */
 export async function writeJsonAtomic(file, value, options = {}) {
-  const text = `${JSON.stringify(value, null, 2)}\n`
+  const text = `${JSON.stringify(value, null, options.compact ? 0 : 2)}\n`
   return withJsonLock(file, async () => {
     await mkdir(dirname(file), { recursive: true })
     const temp = `${file}.${process.pid}.${Date.now()}.tmp`

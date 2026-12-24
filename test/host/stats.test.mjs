@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { clearOneCategory, clearAllPluginData } from '../../src/host/app/data-clear.js'
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createStats, dayKey, playThreshold } from '../../src/host/stores/stats.js'
@@ -88,6 +89,70 @@ await writeFile(
 const oldStats = createStats({ dir: oldDir })
 assert.deepEqual(await oldStats.summarize('week'), {})
 assert.equal((await oldStats.summarize('all')).z.playSeconds, 300)
+
+assert.equal((await oldStats.summarize('year')).z.playSeconds, 300)
+assert.equal((await oldStats.activity('year')).historyTotal, 0, 'old summaries do not fabricate logs')
+
+const journalDir = await mkdtemp(join(tmpdir(), 'dsh-music-stats-log-'))
+const journal = createStats({ dir: journalDir })
+const song = 'online:lxmusic:wy-123'
+const sample = { id: 'a1', title: 'One', artist: 'A', seconds: 10, stream: 'secret', cookie: 'secret' }
+const actualNow = Date.now
+let now = new Date(2026, 1, 28, 0, 0, 4).getTime()
+Date.now = () => now
+try {
+  await Promise.all([journal.listen(song, sample), journal.listen(song, sample)])
+  const first = await journal.get(song)
+  assert.equal(first.playSeconds, 10)
+  assert.equal(first.days['2026-02-27'].seconds, 6)
+  assert.equal(first.days['2026-02-28'].seconds, 4)
+  assert.equal((await journal.activity()).hours[23], 6)
+  now += 20000
+  await journal.listen(song, { ...sample, seconds: 30, counted: true })
+  await journal.listen(song, { ...sample, seconds: 30, counted: true })
+  await journal.listen(song, sample)
+  assert.equal(await journal.listen('another', sample), false)
+  assert.equal(await journal.listen(song, { ...sample, seconds: 0 }), false)
+  assert.equal((await journal.get(song)).plays, 1, 'count a threshold once')
+  const file = await readFile(join(journalDir, 'stats.json'), 'utf8')
+  assert.ok(!file.includes('secret'))
+  const fresh = createStats({ dir: journalDir })
+  const activity = await fresh.activity('week')
+  assert.equal(activity.hours[0], 24)
+  assert.equal(activity.historyTotal, 1)
+  assert.equal(activity.history[0].seconds, 30)
+  assert.equal((await fresh.summarize('year'))[song].artist, 'A')
+  now = new Date(2026, 2, 6, 10).getTime() // 含今天的 7 天只包括 2 月 28 日起的进度。
+  assert.equal((await journal.summarize('week'))[song].playSeconds, 24)
+  assert.equal((await journal.activity('week')).hours[23], 0)
+  await journal.listen(song, { ...sample, id: 'a2' })
+  assert.equal((await journal.activity('week', 1)).history[0].seconds, 30)
+  now = new Date(2027, 1, 27, 13).getTime()
+  assert.equal((await journal.summarize('year'))[song].playSeconds, 34)
+  now = new Date(2027, 2, 6, 13).getTime()
+  assert.deepEqual(await journal.summarize('year'), {})
+  assert.equal((await journal.activity('all')).historyTotal, 0)
+  assert.equal((await journal.summarize())[song].playSeconds, 40)
+  assert.equal((await journal.activity()).hours[0], 24)
+} finally {
+  Date.now = actualNow
+}
+
+for (const scope of ['stats', 'all']) {
+  await journal.listen(song, { ...sample, id: 'clear-' + scope })
+  await journal.listen(song, { ...sample, id: 'clear-' + scope, seconds: 20 })
+  if (scope === 'stats') {
+    await clearOneCategory({ dir: journalDir, roots: [], category: 'stats', stores: { stats: journal } })
+  } else {
+    await clearAllPluginData({ dir: journalDir, roots: [], resetData: () => journal.invalidate() })
+  }
+  for (const store of [journal, createStats({ dir: journalDir })]) {
+    assert.deepEqual(await store.summarize(), {})
+    assert.equal((await store.activity()).historyTotal, 0)
+    assert.equal((await store.activity()).hours.some(Boolean), false)
+  }
+  await assert.rejects(readFile(join(journalDir, 'stats.json.bak')), { code: 'ENOENT' })
+}
 
 console.log('stats.test.mjs ok')
 

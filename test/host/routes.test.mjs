@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { dirname } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
+import { createStats } from '../../src/host/stores/stats.js'
 import { createRoutes, onlineSongId, parseRange, resolveTrack } from '../../src/host/http/routes.js'
 import { fakeReq, fakeRes, tempWav } from '../helpers.mjs'
 
@@ -265,6 +266,33 @@ await full(fakeReq('/music/stats?range=week'), res)
 assert.equal(res.status, 200)
 assert.equal(res.json().range, 'week')
 assert.equal(res.json().tracks[file].playSeconds, 60)
+
+// 专用统计端口校验本地根目录，在线键不经过 resolveTrack。
+{
+  const stats = createStats({ dir: root })
+  const route = createRoutes({ settings, library, stats })
+  async function listen(data) {
+    const response = fakeRes()
+    await route(fakeReq('/music/stats/listen', 'POST', {}, JSON.stringify(data)), response)
+    return response.status
+  }
+  const local = { path: file, id: 'test_1', seconds: 18.5, counted: true }
+  assert.equal(await listen({ ...local, path: outside }), 404)
+  assert.equal(await listen({ ...local, id: '../x' }), 400)
+  assert.equal(await listen({ ...local, seconds: -1 }), 400)
+  assert.equal(await listen(local), 200)
+  const online = { id: 'test_2', seconds: 9, onlineProvider: 'qq', onlineId: 'a1', artist: 'A' }
+  assert.equal(await listen({ ...online, onlineId: 'http://localhost' }), 400)
+  assert.equal(await listen(online), 200)
+  res = fakeRes()
+  await route(fakeReq('/music/stats?range=year'), res)
+  const result = res.json()
+  assert.equal(result.range, 'year')
+  assert.equal(result.tracks[file].playSeconds, 18.5)
+  assert.equal(result.tracks['online:qq:a1'].artist, 'A')
+  assert.equal(result.historyTotal, 2)
+  assert.equal(result.hours.length, 24)
+}
 
 // Favourites and lyrics calibration.
 res = fakeRes()

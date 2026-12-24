@@ -18,6 +18,7 @@ const CATEGORIES = [
   // category has to remove it too or the next read resurrects the data (readJsonWithBackup).
   { id: 'favorites', label: 'favorites', names: ['favorites.json', 'favorites.json.bak'] },
   { id: 'playlists', label: 'playlists', names: ['playlists.json', 'playlists.json.bak'] },
+  // stats.json 同时包含排行、逐次播放日志和分时收听时长，清空时一并移除备份。
   { id: 'stats', label: 'stats', names: ['stats.json', 'stats.json.bak'] },
   { id: 'lyrics', label: 'lyrics', names: ['lyric-states.json', 'lyric-states.json.bak', 'lyrics'] },
   { id: 'playback', label: 'playback', names: ['playback.json', 'playback.json.bak'] },
