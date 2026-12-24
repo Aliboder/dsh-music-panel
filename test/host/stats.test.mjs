@@ -154,5 +154,21 @@ for (const scope of ['stats', 'all']) {
   await assert.rejects(readFile(join(journalDir, 'stats.json.bak')), { code: 'ENOENT' })
 }
 
+// 只有末尾一首播放过。重载和无关进度写入都不得吞掉超出旧上限的记录。
+{
+  const large = await mkdtemp(join(tmpdir(), 'dsh-music-large-'))
+  const store = createStats({ dir: large })
+  const keys = Array.from({ length: 20_001 }, (_, i) => 'local-' + i)
+  const last = keys.at(-1)
+  await store.ensure(keys)
+  await store.listen(last, { id: 'large', seconds: 150, counted: true })
+  const next = createStats({ dir: large })
+  await next.setPosition(keys[0], 12)
+  const saved = createStats({ dir: large })
+  assert.equal(Object.keys(await saved.snapshot()).length, keys.length)
+  assert.equal((await saved.summarize('week'))[last].playSeconds, 150)
+  assert.equal((await saved.activity()).history[0].path, last)
+}
+
 console.log('stats.test.mjs ok')
 

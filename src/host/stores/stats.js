@@ -16,8 +16,6 @@
 import { readJsonWithBackup, writeJsonAtomic } from './json-store.js'
 import { join } from 'node:path'
 
-/** Bound the file so a long-lived library cannot grow without limit. */
-const MAX_ENTRIES = 20_000
 /** Daily buckets older than this many days are dropped. */
 const KEEP_DAYS = 365
 const KEEP_SESSIONS = 10_000
@@ -156,13 +154,12 @@ export function createStats({ dir }) {
     const parsed = await readJsonWithBackup(file)
     const tracks = Object.create(null)
     const cutoff = rangeStart('year', Date.now())
-    let size = 0
+    // 入库时所有歌曲都占一条。截断会让下一次保存永久丢弃后面的歌曲与会话。
     for (const [path, raw] of Object.entries(parsed?.tracks || {})) {
       const entry = sanitizeEntry(raw)
       if (!entry) continue
       pruneDays(entry)
       tracks[path] = entry
-      if (++size >= MAX_ENTRIES) break
     }
     const hourly = {}
     for (const [key, hours] of Object.entries(parsed?.hourly || {})) {
