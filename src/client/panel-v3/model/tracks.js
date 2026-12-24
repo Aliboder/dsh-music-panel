@@ -40,11 +40,11 @@ function p3LocalAlbumKey(track) {
   return (track.artist || t('page.unknownArtist')) + '|' + (track.album || t('page.unknownAlbum'))
 }
 
-function p3LocalAlbums(library, prefs, query) {
+function p3LocalAlbums(library, prefs, query, matches) {
   var cacheKey = String(query || '') + '|' + String(prefs.sortBy || '') + '|' + String(prefs.sortDir || '')
   var cached = p3LocalCache.albums
   if (cached && cached.tracks === (library && library.tracks) && cached.key === cacheKey) return cached.value
-  var tracks = filterTracks(p3LocalTracks(library), query || '')
+  var tracks = matches || filterTracks(p3LocalTracks(library), query || '')
   var groups = groupTracks(tracks, p3LocalAlbumKey)
   var albums = groups.map(function (group) {
     var first = group.tracks[0] || {}
@@ -69,11 +69,11 @@ function p3LocalAlbums(library, prefs, query) {
   return albums
 }
 
-function p3LocalArtists(library, prefs, query) {
+function p3LocalArtists(library, prefs, query, matches) {
   var cacheKey = String(query || '') + '|' + String(prefs.sortBy || '') + '|' + String(prefs.sortDir || '')
   var cached = p3LocalCache.artists
   if (cached && cached.tracks === (library && library.tracks) && cached.key === cacheKey) return cached.value
-  var tracks = filterTracks(p3LocalTracks(library), query || '')
+  var tracks = matches || filterTracks(p3LocalTracks(library), query || '')
   var groups = groupTracks(tracks, function (track) {
     var names = trackArtistNames(track)
     return names.length > 0 ? names[0] : t('page.unknownArtist')

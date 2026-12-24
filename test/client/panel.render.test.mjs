@@ -438,6 +438,17 @@ const searchHeads = nodesWithClass(searchTree, 'mpv3-section-head').map((node) =
 assert.ok(searchHeads[0] && searchHeads[0].includes('歌手'), 'artist section is first')
 assert.ok(searchHeads[1] && searchHeads[1].includes('专辑'), 'album section is second')
 assert.ok(searchHeads[2] && searchHeads[2].includes('歌曲'), 'song section is last')
+{
+  const initial = internals.libraryStore.get().tracks
+  internals.libraryStore.set({ tracks: Array.from({ length: 1000 }, (_, i) => ({
+    path: 'song-' + i, title: 'Artist ' + i, album: 'Album' + i, artist: 'Artist',
+  })) })
+  const many = panel()
+  assert.ok(nodesWithClass(many, 'mpv3-vrow').length > 0)
+  assert.ok(nodesWithClass(many, 'mpv3-vrow').length < 30)
+  assert.equal(nodesWithClass(many, 'mpv3-hcard').length, 12)
+  internals.libraryStore.set({ tracks: initial })
+}
 assert.ok(!classesOf(searchTree).has('mpv3-search-kinds'), 'search no longer shows kind tabs')
 assert.ok(!classesOf(searchTree).has('mpv3-tabs'), 'search page hides the library tab strip')
 internals.p3RouteStore.set({ source: 'local', page: 'search', param: null, filter: null, query: '', history: [], scroll: {} })

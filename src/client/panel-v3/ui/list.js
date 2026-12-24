@@ -196,6 +196,16 @@ function P3List(props) {
     if (!focusPath && items[0]) setFocusPath(items[0].path)
   }, [items.length])
 
+  var pendingFocus = useRef(null)
+  useEffect(function () {
+    var index = pendingFocus.current
+    if (index === null || !scrollRef.current) return
+    var row = scrollRef.current.querySelector('.mpv3-vrow[data-index="' + index + '"] .mpv3-row')
+    if (!row) return
+    pendingFocus.current = null
+    row.focus({ preventScroll: true })
+    row.scrollIntoView({ block: 'nearest' })
+  })
   function focusIndex(event) {
     var index = 0
     items.forEach(function (item, at) { if (item.path === focusPath) index = at })
@@ -206,14 +216,16 @@ function P3List(props) {
     else return false
     var next = items[index]
     if (!next) return false
+    pendingFocus.current = index
     setFocusPath(next.path)
-    requestAnimationFrame(function () {
-      var row = scrollRef.current ? scrollRef.current.querySelector('.mpv3-vrow[data-index="' + index + '"] .mpv3-row') : null
-      if (row) {
-        row.focus({ preventScroll: false })
-        row.scrollIntoView({ block: 'nearest' })
-      }
-    })
+    // Home/End 的目标可能还没有挂载，先让虚拟窗口包含目标行。
+    var el = scrollRef.current
+    if (el) {
+      var y = headerHeight + index * rowHeight
+      if (y < el.scrollTop) el.scrollTop = y
+      else if (y + rowHeight > el.scrollTop + el.clientHeight) el.scrollTop = y + rowHeight - el.clientHeight
+      setScrollTop(el.scrollTop)
+    }
     return true
   }
 

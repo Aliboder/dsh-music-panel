@@ -31,6 +31,7 @@ var libraryPolling = false
 var libraryReading = false
 
 function resetLibraryIndexView() {
+  libraryPathIndex = new WeakMap()
   libraryToken++
   libraryReading = false
   libraryLoadPromise = null
@@ -133,12 +134,18 @@ function ensureLibraryLoaded() {
   return libraryLoadPromise
 }
 
+var libraryPathIndex = new WeakMap()
+
 function trackByPath(path) {
   var list = tracksNow()
-  for (var i = 0; i < list.length; i += 1) {
-    if (list[i].path === path) return list[i]
+  var cached = libraryPathIndex.get(list)
+  if (!cached || cached.count !== list.length) {
+    var byPath = new Map()
+    list.forEach(function (item) { if (!byPath.has(item.path)) byPath.set(item.path, item) })
+    cached = { count: list.length, byPath: byPath }
+    libraryPathIndex.set(list, cached)
   }
-  return null
+  return cached.byPath.get(path) || null
 }
 
 function favoritePaths(list) {

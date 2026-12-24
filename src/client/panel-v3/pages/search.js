@@ -94,6 +94,8 @@ function P3SearchPage(props) {
   var local = source === 'local'
   var lxPlatform = source === 'lxmusic' ? p3SourceInfo(source).platform : ''
   var canAlbums = local || p3SearchKinds(source).indexOf('album') >= 0
+  var [preview, setPreview] = useState({ query: query, count: 12 })
+  var albumLimit = preview.query === query ? preview.count : 12
   var [albumState, setAlbumState] = useState({ phase: canAlbums ? 'idle' : 'disabled', items: [], total: 0, page: 1 })
 
   useEffect(function () {
@@ -140,13 +142,16 @@ function P3SearchPage(props) {
     }
   }, [canAlbums, local, query, source, lxPlatform])
 
-  var tracks = local
-    ? p3SortLocal(filterTracks(p3LocalTracks(props.library), query), props.prefs)
-    : p3OnlineSearchResults()
+  var matches = useMemo(function () {
+    return local && query ? filterTracks(p3LocalTracks(props.library), query) : []
+  }, [local, query, props.library.tracks])
+  var sorted = useMemo(function () { return p3SortLocal(matches, props.prefs) },
+    [matches, props.prefs.sortBy, props.prefs.sortDir])
+  var tracks = local ? sorted : p3OnlineSearchResults()
   var onlineGroups = local ? null : p3OnlineSearchGroups(tracks, source)
-  var artistList = local ? p3LocalArtists(props.library, props.prefs, query) : (onlineGroups ? onlineGroups.artists : [])
+  var artistList = local ? (query ? p3LocalArtists(props.library, props.prefs, query, matches) : []) : (onlineGroups ? onlineGroups.artists : [])
   var bestArtist = source === 'lxmusic' ? null : p3BestSearchArtist(artistList, query)
-  var albums = local ? p3LocalAlbums(props.library, props.prefs, query) : albumState.items
+  var albums = local ? (query ? p3LocalAlbums(props.library, props.prefs, query, matches) : []) : albumState.items
   var songTotal = local ? tracks.length : (props.online.searchTotal || tracks.length)
   var resultCount = songTotal + albums.length + (bestArtist ? 1 : 0)
   var artistCover = bestArtist
@@ -241,8 +246,16 @@ function P3SearchPage(props) {
   }
 
 
-  var albumRow = canAlbums && albums.length > 0 ? h('div', { className: 'mpv3-hrow' },
-    albums.map(function (album) {
+  var albumRow = canAlbums && albums.length > 0 ? h('div', {
+    className: 'mpv3-hrow', key: query,
+    onScroll: function (event) {
+      var row = event.currentTarget
+      if (local && albumLimit < albums.length && row.scrollLeft + row.clientWidth >= row.scrollWidth - 360) {
+        setPreview({ query: query, count: albumLimit + 12 })
+      }
+    },
+  },
+    (local ? albums.slice(0, albumLimit) : albums).map(function (album) {
       var face = albumFace(album)
       return h('button', {
         key: face.key,
@@ -257,6 +270,9 @@ function P3SearchPage(props) {
         h('span', { className: 'mpv3-card-sub' }, face.subtitle),
       )
     }),
+    local && albumLimit < albums.length ? h(Button, {
+      variant: 'ghost', onClick: function () { setPreview({ query: query, count: albumLimit + 12 }) },
+    }, t('p3.loadMore')) : null,
     canAlbums && !local ? h('button', {
       key: 'view-all-albums',
       type: 'button',
@@ -269,13 +285,7 @@ function P3SearchPage(props) {
     ) : null,
   ) : null
 
-  var songRows = tracks.map(function (track, index) {
-    return h(P3Row, { key: track.path, track: track, index: index, list: tracks, currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selected: false, tabIndex: -1 })
-  })
-
-
-  return h('div', { className: 'mpv3-scroll' },
-    h('div', { className: 'mpv3-scroll-inner is-static' },
+  var header = h('div', null,
       pageHead,
       bestArtist ? h('div', { className: 'mpv3-section' },
         h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.artist')), h('span', null, '1')),
@@ -293,17 +303,18 @@ function P3SearchPage(props) {
       ) : null,
       tracks.length > 0 ? h('div', { className: 'mpv3-section' },
         h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.songs')), h('span', null, tracks.length)),
-        h('div', { className: 'mpv3-plain-list' }, songRows),
       ) : null,
-      !local && props.online.searchHasMore === true ? h('div', { className: 'mpv3-more' },
-        h(Button, {
-          variant: 'ghost',
-          disabled: props.online.searchLoadingMore === true,
-          onClick: function () { void searchOnline(query, (props.online.searchPage || 1) + 1, true) },
-        }, props.online.searchLoadingMore === true ? t('p3.loadingMore') : t('p3.loadMore')),
-      ) : null,
-    ),
   )
+  if (!tracks.length) return h('div', { className: 'mpv3-scroll' },
+    h('div', { className: 'mpv3-scroll-inner is-static' }, header))
+  return h(P3List, {
+    key: source + '|' + lxPlatform + '|' + query,
+    header: header, items: tracks, currentPath: props.currentPath, playing: props.playing,
+    favoriteSet: props.favoriteSet,
+    hasMore: !local && props.online.searchHasMore === true,
+    loadingMore: !local && props.online.searchLoadingMore === true,
+    onLoadMore: function () { void searchOnline(query, (props.online.searchPage || 1) + 1, true) },
+  })
 }
 
 /**
