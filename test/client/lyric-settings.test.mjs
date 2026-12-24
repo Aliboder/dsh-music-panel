@@ -129,6 +129,7 @@ test('歌词页按 Folia 分组，插件自有设置落在「插件」组', () =
     'subtitleOverlayBackground',
     'composerLyrics',
     'composerTranslation',
+    'ComposerMotionControl',
   ]) {
     assert.ok(pluginRows.includes(key), key + ' sits in the plugin group')
   }
@@ -164,7 +165,8 @@ test('保留平台逐字歌词与全局偏移都有真实消费者', () => {
   const pendolo = readFileSync(join(root, 'src/client/render/folia/folia-pendolo.js'), 'utf8')
   assert.match(pendolo, /player\.seek\(\(Number\(seconds\) \|\| 0\) - clipStartSec \+ offsetRef\.current\)/, '时计 line clicks too')
   const composer = composerSrc()
-  assert.match(composer, /lyricClock\(\s*time\.currentTime \+ composerClipStartSec,\s*lyricOffsetMs,\s*prefs\.lyricGlobalOffsetMs,?\s*\)/, 'the composer strip uses the same clip-aware clock')
+  assert.match(composer, /createComposerClock\(props.external, lyricOffsetMs, prefs.lyricGlobalOffsetMs\)/, 'the frame clock receives both offsets')
+  assert.match(composer, /lyricClock\(playback.currentTime \+ \(Number\(playback.clipStartMs\) \|\| 0\) \/ 1000, offsetMs, globalOffsetMs\)/, 'the composer strip uses the active deck and preview clip start')
   assert.match(composer, /mpPrepareLyrics\(saved\.document, trackPath, saved\.chorusRanges\)/, 'a filter change re-bakes the composer strip too')
   assert.match(composer, /lyricSourceKey/, 'a source/priority change refreshes the composer strip')
   const lyrics = lyricsSrc()

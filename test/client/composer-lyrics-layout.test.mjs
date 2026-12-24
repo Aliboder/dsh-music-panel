@@ -103,4 +103,62 @@ test('the single layer hands off at the 50 ms line boundary without changing hor
   assert.doesNotMatch(theme, /mp-composer-lyric-(?:leave|enter)|mp-composer-lyric-word\.is-current/)
 })
 
+test('long lyrics follow the sung word, clamp at the last glyph and page without word timing', () => {
+  const api = composerRuntime()
+  const geometry = { travel: 200, width: 100, boxes: [{ start: 1, end: 4, left: 0, right: 300 }] }
+  const position = (time, reduced = false) => api.composerScrollPosition(geometry, time, 1, 4, reduced)
+  assert.equal(api.composerScrollPosition(null, 3, 1, 4, false), 0)
+  assert.equal(position(1.5), 0)
+  assert.equal(position(2.5), 84)
+  assert.equal(position(2.5, true), 80)
+  assert.equal(position(4.5), 200)
+  geometry.boxes = []
+  assert.equal(position(1.2), 0)
+  assert.equal(position(2.1), position(2.3))
+  assert.equal(position(3.99), 200)
+})
+
+test('a sustained word can lift, and typing or reduced motion cancels it without changing the clock', () => {
+  const api = composerRuntime()
+  const node = { style: { setProperty() {} } }
+  const paint = (duration, enabled, reduced) => {
+    api.composerPaintSegments([{ timed: true, startTime: 0, endTime: duration }], [node], [], duration / 2, reduced, enabled)
+    return node.style.transform
+  }
+  assert.equal(paint(0.419, true, false), '')
+  assert.equal(paint(0.42, true, false), 'translateY(-1.300px)')
+  assert.equal(paint(0.6, false, false), '')
+  assert.equal(paint(0.6, true, true), '')
+  assert.equal(api.composerLineMotion(3.97, 4, 7, true).y, 0)
+})
+
+test('input and IME activity are scoped to the composer and release their timer/listeners', () => {
+  const api = composerRuntime()
+  const handlers = new Map()
+  let timer = null
+  api.setTimeout = (fn, ms) => { assert.equal(ms, 1200); timer = fn; return 1 }
+  api.clearTimeout = () => { timer = null }
+  const seat = {
+    addEventListener: (name, fn) => handlers.set(name, fn),
+    removeEventListener: name => handlers.delete(name),
+  }
+  const clock = { typing: false }
+  const stop = api.composerTypingActivity({ closest: () => seat }, clock)
+  const dispatch = (type, input = true) => handlers.get(type)({ type, target: { closest: () => input } })
+  dispatch('input', false)
+  assert.equal(clock.typing, false)
+  dispatch('compositionstart')
+  dispatch('input')
+  assert.equal(timer, null)
+  assert.equal(clock.typing, true)
+  dispatch('compositionend')
+  timer()
+  assert.equal(clock.typing, false)
+  dispatch('input')
+  stop()
+  assert.equal(timer, null)
+  assert.equal(handlers.size, 0)
+  assert.equal(clock.typing, false)
+})
+
 console.log('composer-lyrics-layout.test.mjs ok')

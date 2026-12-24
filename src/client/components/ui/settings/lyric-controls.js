@@ -38,6 +38,18 @@ function ComposerLyricColorControl(props) {
   )
 }
 
+function ComposerMotionControl(props) {
+  var label = t('settings.composerFloatLongWords')
+  return h(SetRow, { label: label, desc: t('settings.composerFloatLongWordsDesc') },
+    h(Switch, {
+      value: props.prefs.composerFloatLongWords === true,
+      disabled: props.prefs.composerLyrics !== true,
+      label: label,
+      onChange: function (value) { props.patch({ composerFloatLongWords: value }) },
+    }),
+  )
+}
+
 function clampLyricGlobalOffset(value) {
   var number = Number(value)
   if (!isFinite(number)) number = 0

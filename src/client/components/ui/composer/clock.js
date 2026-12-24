@@ -8,6 +8,31 @@ function composerPlaybackSeconds(external, offsetMs, globalOffsetMs) {
   return lyricClock(playback.currentTime + (Number(playback.clipStartMs) || 0) / 1000, offsetMs, globalOffsetMs)
 }
 
+// Only listen inside our own DSH composer. Focus alone can be automatic and
+// never counts as typing. No draft text, keystrokes or composition data are read.
+function composerTypingActivity(root, clock) {
+  var seat = root.closest('[data-composer-seat]')
+  if (!seat) return function () {}
+  var timer = null
+  var composing = false
+  function input(event) {
+    if (!event.target.closest || !event.target.closest('[data-composer-input]')) return
+    if (event.type === 'focusout' && !composing) return
+    if (event.type === 'compositionstart') composing = true
+    if (event.type === 'compositionend' || event.type === 'focusout') composing = false
+    clock.typing = true
+    window.clearTimeout(timer)
+    if (!composing) timer = window.setTimeout(function () { clock.typing = false }, 1200)
+  }
+  var events = ['input', 'compositionstart', 'compositionend', 'focusout']
+  events.forEach(function (name) { seat.addEventListener(name, input, true) })
+  return function () {
+    window.clearTimeout(timer)
+    events.forEach(function (name) { seat.removeEventListener(name, input, true) })
+    clock.typing = false
+  }
+}
+
 function createComposerClock(external, offsetMs, globalOffsetMs) {
   var listeners = new Set()
   function read() { return composerPlaybackSeconds(external, offsetMs, globalOffsetMs) }
@@ -16,6 +41,7 @@ function createComposerClock(external, offsetMs, globalOffsetMs) {
     getTime: function () { return time },
     playing: false,
     reduced: false,
+    typing: false,
     jumped: false,
     subscribe: function (listener) {
       listeners.add(listener)
@@ -28,6 +54,7 @@ function createComposerClock(external, offsetMs, globalOffsetMs) {
       var frame = null
       var observer = null
       clock.playing = playing
+      var stopTyping = composerTypingActivity(root, clock)
       function tick() {
         frame = null
         if (stopped || !visible || document.hidden) return
@@ -56,6 +83,7 @@ function createComposerClock(external, offsetMs, globalOffsetMs) {
       tick()
       return function () {
         stopped = true
+        stopTyping()
         if (frame !== null) mpCancelVisualFrame(frame)
         if (observer) observer.disconnect()
         if (off) off()

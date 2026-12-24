@@ -16,7 +16,7 @@ export function primitivesSrc() {
   return joinFiles('src/client/components/ui/primitives', ['hooks.js', 'slider.js', 'controls.js', 'chorus.js', 'player-controls.js', 'modal.js', 'fields.js', 'segmented.js'])
 }
 export function composerSrc() {
-  return joinFiles('src/client/components/ui/composer', ['text.js', 'lyric-text.js', 'eq.js', 'accent.js', 'lyrics.js', 'queue.js', 'cluster.js'])
+  return joinFiles('src/client/components/ui/composer', ['text.js', 'clock.js', 'lyric-text.js', 'eq.js', 'accent.js', 'lyrics.js', 'queue.js', 'cluster.js'])
 }
 export function eqPanelSrc() {
   return joinFiles('src/client/components/ui/eq', ['presets.js', 'curves.js', 'panel.js'])

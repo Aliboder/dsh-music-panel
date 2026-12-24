@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "4c449c369e71"
+    var CLIENT_BUILD = "2f16c4e7a63c"
 
     // ── src/client/app/runtime.js
     /**
@@ -3332,6 +3332,8 @@ window.__ModuleLoader__.load({
         'settings.lyricTranslation': '歌词翻译',
         'settings.translationScale': '翻译字体缩放',
         'settings.composerLyrics': '输入框歌词',
+        'settings.composerFloatLongWords': '长音微浮',
+        'settings.composerFloatLongWordsDesc': '输入框上方唱到长音时，当前词会轻轻上浮。打字时自动暂停上浮。',
         'settings.composerTranslation': '输入框歌词翻译',
         'settings.composerTranslationDesc': '关闭后输入框上方只显示原文',
       'settings.composerLyricColor': '歌词颜色',
@@ -5721,6 +5723,8 @@ window.__ModuleLoader__.load({
         'settings.lyricTranslation': 'Lyric translation',
         'settings.translationScale': 'Translation scale',
         'settings.composerLyrics': 'Composer lyrics',
+        'settings.composerFloatLongWords': 'Lift sustained words',
+        'settings.composerFloatLongWordsDesc': 'Gently raise sustained words above the composer. The lift pauses while you type.',
         'settings.composerTranslation': 'Composer lyric translation',
         'settings.composerTranslationDesc': 'Turn off to show only the original line above the input',
       'settings.composerLyricColor': 'Lyric colour',
@@ -23252,6 +23256,7 @@ window.__ModuleLoader__.load({
       npBeatAmount: 300,
       composerLyrics: true,
       composerTranslation: true,
+      composerFloatLongWords: false,
       /** 输入框歌词高亮色：'' 用主题默认，'follow' 跟随封面主题色，或 #rrggbb。 */
       composerLyricColor: '',
       /**
@@ -40636,8 +40641,11 @@ window.__ModuleLoader__.load({
       '.mp-composer-eq i{width:2px;height:9px;border-radius:var(--dsw-radius-xs);background:var(--mp-composer-accent,var(--dsw-alias-state-business-primary));transform-origin:bottom;transform:scaleY(.333)}',
       '.mp-composer-lyric-viewport{position:relative;display:inline-flex;align-items:center;flex:1;min-width:0;max-width:100%;height:calc(22px + var(--dsh-content-font-delta,0px));padding-inline:5px;overflow:hidden}',
       '.mp-composer-lyric-layer{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;white-space:nowrap}',
+      '.mp-composer-lyric-viewport[data-scroll]{mask-image:linear-gradient(90deg,transparent,currentColor var(--mp-left,10px),currentColor calc(100% - var(--mp-right,10px)),transparent)}',
+      '.mp-composer-lyric-viewport[data-scroll="start"]{--mp-left:0px}',
+      '.mp-composer-lyric-viewport[data-scroll="end"]{--mp-right:0px}',
       // 只让译文收缩，原文等宽留在视口内，避免窄窗时原文和译文重叠。
-      '.mp-composer-lyric-main{flex:0 0 auto;min-width:0;white-space:pre;color:var(--mp-composer-accent,var(--dsw-alias-state-business-primary))}',
+      '.mp-composer-lyric-main{position:relative;flex:0 0 auto;min-width:0;white-space:pre;color:var(--mp-composer-accent,var(--dsw-alias-state-business-primary))}',
       // Folia remote.css 的填色区间。起止点也按渐变绘制，避免字形抗锯齿变化。
       '.mp-composer-lyric-word{display:inline-block;color:transparent;background-image:linear-gradient(90deg,var(--mp-composer-accent,var(--dsw-alias-state-business-primary)) calc(var(--remote-fill,0%) * 1.16 - 16%),var(--dsw-alias-label-tertiary) calc(var(--remote-fill,0%) * 1.16));-webkit-background-clip:text;background-clip:text}',
       '.mp-composer-lyric-trans{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(11px + var(--dsh-content-font-delta-secondary,0px));color:var(--dsw-alias-label-tertiary)}',
@@ -42497,6 +42505,7 @@ window.__ModuleLoader__.load({
       var setSelectValue = selectPair[1]
 
       var [qualityPrefs, setQualityPrefs] = useState({})
+      var [motionPrefs, setMotionPrefs] = useState({ composerLyrics: true })
       var [lxPlatform, setLxPlatform] = useState('wy')
       var [tuneCharacter, setTuneCharacter] = useState('original')
       var switchPair = useState(true)
@@ -42929,6 +42938,13 @@ window.__ModuleLoader__.load({
                 title: t('external.enable'), adapter: 'ExternalLyricsSettings',
                 code: "h(ExternalLyricsSettings, { prefs, patch })",
             }, h(ExternalLyricsSettings, { prefs: qualityPrefs, patch: setQualityPrefs })),
+            h(GalleryCase, {
+              title: t('settings.composerFloatLongWords'), adapter: 'ComposerMotionControl', wide: true,
+              code: "h(ComposerMotionControl, { prefs, patch })",
+            }, h(ComposerMotionControl, {
+              prefs: motionPrefs,
+              patch: function (patch) { setMotionPrefs(Object.assign({}, motionPrefs, patch)) },
+            }), h(ComposerMotionControl, { prefs: { composerLyrics: false } })),
             h(GalleryCase, {
                 title: t('batch.open'), adapter: 'QueueManagerButton',
                 code: "h(QueueManagerButton, { snap })",
@@ -48225,6 +48241,18 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function ComposerMotionControl(props) {
+      var label = t('settings.composerFloatLongWords')
+      return h(SetRow, { label: label, desc: t('settings.composerFloatLongWordsDesc') },
+        h(Switch, {
+          value: props.prefs.composerFloatLongWords === true,
+          disabled: props.prefs.composerLyrics !== true,
+          label: label,
+          onChange: function (value) { props.patch({ composerFloatLongWords: value }) },
+        }),
+      )
+    }
+
     function clampLyricGlobalOffset(value) {
       var number = Number(value)
       if (!isFinite(number)) number = 0
@@ -51248,6 +51276,7 @@ window.__ModuleLoader__.load({
               },
             }),
           ),
+          h(ComposerMotionControl, { key: 'composer-float-long-words', prefs: prefs, patch: patchPrefs }),
           h(
             SetRow,
             {
@@ -65680,6 +65709,31 @@ window.__ModuleLoader__.load({
       return lyricClock(playback.currentTime + (Number(playback.clipStartMs) || 0) / 1000, offsetMs, globalOffsetMs)
     }
 
+    // Only listen inside our own DSH composer. Focus alone can be automatic and
+    // never counts as typing. No draft text, keystrokes or composition data are read.
+    function composerTypingActivity(root, clock) {
+      var seat = root.closest('[data-composer-seat]')
+      if (!seat) return function () {}
+      var timer = null
+      var composing = false
+      function input(event) {
+        if (!event.target.closest || !event.target.closest('[data-composer-input]')) return
+        if (event.type === 'focusout' && !composing) return
+        if (event.type === 'compositionstart') composing = true
+        if (event.type === 'compositionend' || event.type === 'focusout') composing = false
+        clock.typing = true
+        window.clearTimeout(timer)
+        if (!composing) timer = window.setTimeout(function () { clock.typing = false }, 1200)
+      }
+      var events = ['input', 'compositionstart', 'compositionend', 'focusout']
+      events.forEach(function (name) { seat.addEventListener(name, input, true) })
+      return function () {
+        window.clearTimeout(timer)
+        events.forEach(function (name) { seat.removeEventListener(name, input, true) })
+        clock.typing = false
+      }
+    }
+
     function createComposerClock(external, offsetMs, globalOffsetMs) {
       var listeners = new Set()
       function read() { return composerPlaybackSeconds(external, offsetMs, globalOffsetMs) }
@@ -65688,6 +65742,7 @@ window.__ModuleLoader__.load({
         getTime: function () { return time },
         playing: false,
         reduced: false,
+        typing: false,
         jumped: false,
         subscribe: function (listener) {
           listeners.add(listener)
@@ -65700,6 +65755,7 @@ window.__ModuleLoader__.load({
           var frame = null
           var observer = null
           clock.playing = playing
+          var stopTyping = composerTypingActivity(root, clock)
           function tick() {
             frame = null
             if (stopped || !visible || document.hidden) return
@@ -65728,6 +65784,7 @@ window.__ModuleLoader__.load({
           tick()
           return function () {
             stopped = true
+            stopTyping()
             if (frame !== null) mpCancelVisualFrame(frame)
             if (observer) observer.disconnect()
             if (off) off()
@@ -65758,7 +65815,7 @@ window.__ModuleLoader__.load({
      * Folia RemoteLyricBlock 的 paint：始终用同一渐变，只有进度变化才写 CSS。
      * 离场时仍是同一行 DOM，保留字距和已唱颜色，换行时只替换一次内容。
      */
-    function composerPaintSegments(segments, nodes, painted, time, reduced) {
+    function composerPaintSegments(segments, nodes, painted, time, reduced, floatLongWords) {
       segments.forEach(function (segment, index) {
         var node = nodes[index]
         if (!node) return
@@ -65766,10 +65823,58 @@ window.__ModuleLoader__.load({
         var fill = !reduced && segment.timed && span > 0
           ? Math.round(Math.max(0, Math.min(1, (time - segment.startTime) / span)) * 1000) / 10
           : (time >= segment.startTime ? 100 : 0)
+        // Do not rely on a transition: a seek, typing or a reduced-motion change
+        // must be able to cancel the lift even when the word's fill is unchanged.
+        var lift = floatLongWords && !reduced && span >= 0.42 && fill > 0 && fill < 100
+          ? 'translateY(-' + (1.3 * Math.pow(Math.sin(Math.PI * fill / 100), 2)).toFixed(3) + 'px)'
+          : ''
+        if (node.style.transform !== lift) node.style.transform = lift
         if (painted[index] === fill) return
         painted[index] = fill
         node.style.setProperty('--remote-fill', fill + '%')
       })
+    }
+
+    // Measure the unscrolled row only on a line or size change. Word boxes keep
+    // their width even when raised. The translation yields space before we scroll.
+    function composerMeasureRow(layer, segments, nodes) {
+      var main = layer.firstElementChild
+      var width = layer.clientWidth
+      var travel = main.offsetWidth - width
+      if (travel <= 0 || width <= 0) return null
+      var boxes = []
+      var previous = 0
+      segments.forEach(function (segment, index) {
+        var node = nodes[index]
+        if (!node || !segment.timed) return
+        var right = node.offsetLeft + node.offsetWidth
+        boxes.push({ start: segment.startTime, end: segment.endTime, left: previous, right: right })
+        previous = right
+      })
+      return { width: width, travel: travel, boxes: boxes }
+    }
+
+    function composerScrollPosition(layout, time, start, end, reduced) {
+      if (!layout) return 0
+      var travel = layout.travel
+      var width = layout.width
+      var boxes = layout.boxes
+      if (!boxes.length) {
+        // Plain LRC: show overlapping pages, without inventing a word clock.
+        if (!(end > start) || !isFinite(end - start)) return 0
+        var steps = Math.ceil(travel / (width * 0.85))
+        var page = Math.floor(Math.max(0, (time - start) / (end - start)) * (steps + 1))
+        return Math.min(steps, page) * travel / steps
+      }
+      var head = 0
+      for (var i = 0; i < boxes.length; i += 1) {
+        var box = boxes[i]
+        if (time < box.start) break
+        var part = box.end > box.start ? Math.min(1, (time - box.start) / (box.end - box.start)) : 1
+        head = box.left + (box.right - box.left) * part
+      }
+      var offset = reduced ? Math.floor(head / (width * 0.8)) * width * 0.8 : head - width * 0.66
+      return Math.min(travel, Math.max(0, offset))
     }
 
     function ComposerLyricText(props) {
@@ -65794,6 +65899,15 @@ window.__ModuleLoader__.load({
         var requested = index
         var start = line ? line.time : -Infinity
         var end = next ? next.time : Infinity
+        var pageEnd = line && line.end > start ? Math.min(end, line.end) : end
+        var viewport = layer.parentElement
+        var layout = null
+        var priorShift = null
+        function measure() {
+          layout = line ? composerMeasureRow(layer, segments, nodesRef.current) : null
+          priorShift = null
+          paint()
+        }
         function paint() {
           var time = clock.getTime()
           var active = lyricActiveIndex(lines, time)
@@ -65803,18 +65917,37 @@ window.__ModuleLoader__.load({
           }
           if (active !== index) return
           if (clock.jumped) skipEntry = true
-          composerPaintSegments(segments, nodesRef.current, painted, time, clock.reduced)
+          var floatWords = props.floatLongWords && !clock.typing && clock.playing && end - start >= 0.75
+          composerPaintSegments(segments, nodesRef.current, painted, time, clock.reduced, floatWords)
+          var shift = composerScrollPosition(layout, time, start, pageEnd, clock.reduced)
+          if (shift !== priorShift) {
+            priorShift = shift
+            layer.firstElementChild.style.transform = shift ? 'translateX(-' + shift + 'px)' : ''
+            var edge = !layout ? '' : shift <= 0 ? 'start' : shift >= layout.travel ? 'end' : 'middle'
+            if (!edge) viewport.removeAttribute('data-scroll')
+            else if (viewport.dataset.scroll !== edge) viewport.dataset.scroll = edge
+          }
           var motion = clock.reduced || !clock.playing || clock.jumped
             ? { y: 0, opacity: 1 }
-            : composerLineMotion(time, start, end, false, skipEntry)
+            : composerLineMotion(time, start, end, clock.typing, skipEntry)
+          if (props.floatLongWords) motion.y = 0
           var opacity = String(motion.opacity)
           var transform = motion.y ? 'translateY(' + motion.y + 'px)' : ''
           if (layer.style.opacity !== opacity) layer.style.opacity = opacity
           if (layer.style.transform !== transform) layer.style.transform = transform
         }
-        paint()
-        return clock.subscribe(paint)
-      }, [clock, lines, index, segments])
+        measure()
+        var unsubscribe = clock.subscribe(paint)
+        var resize = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
+        if (resize) {
+          resize.observe(viewport)
+          resize.observe(layer.firstElementChild)
+        }
+        return function () {
+          if (resize) resize.disconnect()
+          unsubscribe()
+        }
+      }, [clock, lines, index, segments, props.floatLongWords, translation])
 
       return h('span', { className: 'mp-composer-lyric-viewport' },
         h('span', { ref: layerRef, className: 'mp-composer-lyric-layer' },
@@ -65860,7 +65993,7 @@ window.__ModuleLoader__.load({
         var levels = [0, 0, 0, 0]
         function paint() {
           var wave = null
-          var moving = clock.playing && !clock.reduced
+          var moving = clock.playing && !clock.reduced && !clock.typing
           if (moving) {
             try { wave = typeof player.getWave === 'function' ? player.getWave() : null } catch (error) { wave = null }
           }
@@ -66054,6 +66187,7 @@ window.__ModuleLoader__.load({
           lines: lines,
           clock: clock,
           fallback: trackTitleOf(track),
+          floatLongWords: prefs.composerFloatLongWords === true,
           showTranslation: prefs.composerTranslation !== false && prefs.showTranslation === true,
         }),
       )

@@ -601,6 +601,7 @@ function SettingsSheet(props) {
           },
         }),
       ),
+      h(ComposerMotionControl, { key: 'composer-float-long-words', prefs: prefs, patch: patchPrefs }),
       h(
         SetRow,
         {

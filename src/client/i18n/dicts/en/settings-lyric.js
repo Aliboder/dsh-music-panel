@@ -60,6 +60,8 @@ var MP_I18N_EN_SETTINGS_LYRIC = {
     'settings.lyricTranslation': 'Lyric translation',
     'settings.translationScale': 'Translation scale',
     'settings.composerLyrics': 'Composer lyrics',
+    'settings.composerFloatLongWords': 'Lift sustained words',
+    'settings.composerFloatLongWordsDesc': 'Gently raise sustained words above the composer. The lift pauses while you type.',
     'settings.composerTranslation': 'Composer lyric translation',
     'settings.composerTranslationDesc': 'Turn off to show only the original line above the input',
   'settings.composerLyricColor': 'Lyric colour',

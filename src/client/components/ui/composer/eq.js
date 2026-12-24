@@ -25,7 +25,7 @@ function ComposerEq(props) {
     var levels = [0, 0, 0, 0]
     function paint() {
       var wave = null
-      var moving = clock.playing && !clock.reduced
+      var moving = clock.playing && !clock.reduced && !clock.typing
       if (moving) {
         try { wave = typeof player.getWave === 'function' ? player.getWave() : null } catch (error) { wave = null }
       }

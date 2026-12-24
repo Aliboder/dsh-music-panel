@@ -18,6 +18,7 @@ function ComponentGallery(props) {
   var setSelectValue = selectPair[1]
 
   var [qualityPrefs, setQualityPrefs] = useState({})
+  var [motionPrefs, setMotionPrefs] = useState({ composerLyrics: true })
   var [lxPlatform, setLxPlatform] = useState('wy')
   var [tuneCharacter, setTuneCharacter] = useState('original')
   var switchPair = useState(true)
@@ -450,6 +451,13 @@ function ComponentGallery(props) {
             title: t('external.enable'), adapter: 'ExternalLyricsSettings',
             code: "h(ExternalLyricsSettings, { prefs, patch })",
         }, h(ExternalLyricsSettings, { prefs: qualityPrefs, patch: setQualityPrefs })),
+        h(GalleryCase, {
+          title: t('settings.composerFloatLongWords'), adapter: 'ComposerMotionControl', wide: true,
+          code: "h(ComposerMotionControl, { prefs, patch })",
+        }, h(ComposerMotionControl, {
+          prefs: motionPrefs,
+          patch: function (patch) { setMotionPrefs(Object.assign({}, motionPrefs, patch)) },
+        }), h(ComposerMotionControl, { prefs: { composerLyrics: false } })),
         h(GalleryCase, {
             title: t('batch.open'), adapter: 'QueueManagerButton',
             code: "h(QueueManagerButton, { snap })",

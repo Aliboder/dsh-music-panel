@@ -122,6 +122,7 @@ function ComposerLyricStrip(props) {
       lines: lines,
       clock: clock,
       fallback: trackTitleOf(track),
+      floatLongWords: prefs.composerFloatLongWords === true,
       showTranslation: prefs.composerTranslation !== false && prefs.showTranslation === true,
     }),
   )

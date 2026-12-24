@@ -60,6 +60,8 @@ var MP_I18N_ZH_SETTINGS_LYRIC = {
     'settings.lyricTranslation': '歌词翻译',
     'settings.translationScale': '翻译字体缩放',
     'settings.composerLyrics': '输入框歌词',
+    'settings.composerFloatLongWords': '长音微浮',
+    'settings.composerFloatLongWordsDesc': '输入框上方唱到长音时，当前词会轻轻上浮。打字时自动暂停上浮。',
     'settings.composerTranslation': '输入框歌词翻译',
     'settings.composerTranslationDesc': '关闭后输入框上方只显示原文',
   'settings.composerLyricColor': '歌词颜色',

@@ -378,6 +378,7 @@ var PREF_DEFAULTS = {
   npBeatAmount: 300,
   composerLyrics: true,
   composerTranslation: true,
+  composerFloatLongWords: false,
   /** 输入框歌词高亮色：'' 用主题默认，'follow' 跟随封面主题色，或 #rrggbb。 */
   composerLyricColor: '',
   /**

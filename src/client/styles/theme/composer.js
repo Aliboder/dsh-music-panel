@@ -16,8 +16,11 @@ var MP_THEME_CSS_COMPOSER = [
   '.mp-composer-eq i{width:2px;height:9px;border-radius:var(--dsw-radius-xs);background:var(--mp-composer-accent,var(--dsw-alias-state-business-primary));transform-origin:bottom;transform:scaleY(.333)}',
   '.mp-composer-lyric-viewport{position:relative;display:inline-flex;align-items:center;flex:1;min-width:0;max-width:100%;height:calc(22px + var(--dsh-content-font-delta,0px));padding-inline:5px;overflow:hidden}',
   '.mp-composer-lyric-layer{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;white-space:nowrap}',
+  '.mp-composer-lyric-viewport[data-scroll]{mask-image:linear-gradient(90deg,transparent,currentColor var(--mp-left,10px),currentColor calc(100% - var(--mp-right,10px)),transparent)}',
+  '.mp-composer-lyric-viewport[data-scroll="start"]{--mp-left:0px}',
+  '.mp-composer-lyric-viewport[data-scroll="end"]{--mp-right:0px}',
   // 只让译文收缩，原文等宽留在视口内，避免窄窗时原文和译文重叠。
-  '.mp-composer-lyric-main{flex:0 0 auto;min-width:0;white-space:pre;color:var(--mp-composer-accent,var(--dsw-alias-state-business-primary))}',
+  '.mp-composer-lyric-main{position:relative;flex:0 0 auto;min-width:0;white-space:pre;color:var(--mp-composer-accent,var(--dsw-alias-state-business-primary))}',
   // Folia remote.css 的填色区间。起止点也按渐变绘制，避免字形抗锯齿变化。
   '.mp-composer-lyric-word{display:inline-block;color:transparent;background-image:linear-gradient(90deg,var(--mp-composer-accent,var(--dsw-alias-state-business-primary)) calc(var(--remote-fill,0%) * 1.16 - 16%),var(--dsw-alias-label-tertiary) calc(var(--remote-fill,0%) * 1.16));-webkit-background-clip:text;background-clip:text}',
   '.mp-composer-lyric-trans{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(11px + var(--dsh-content-font-delta-secondary,0px));color:var(--dsw-alias-label-tertiary)}',
