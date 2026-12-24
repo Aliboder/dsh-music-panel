@@ -43,6 +43,7 @@ export async function handleDataPluginRoutes(ctx, req, res, route) {
       return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
     }
     const category = typeof body?.category === 'string' ? body.category : ''
+    if (category === 'lyrics') ctx.nowPlaying?.stop()
     if (category === 'lyrics' || category === 'library') ctx.localLyricMatcher?.clear()
     if (category !== '') {
       const config = await settings.read()

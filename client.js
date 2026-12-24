@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "b4508656423e"
+    var CLIENT_BUILD = "1bdcac597558"
 
     // ── src/client/app/runtime.js
     /**
@@ -1909,6 +1909,13 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_LIBRARY = {
+        'external.enable': "跟随外部播放器",
+        'external.hint': "需在本机运行 Now Playing 服务（端口 9863）。插件暂停时，聊天歌词、聊天背景和待机全屏可跟随外部播放。",
+        'external.error': "未连接，正在重试",
+        'external.wait': "正在连接…",
+        'external.ready': "已连接，等待歌曲",
+        'external.open': "查看歌词舞台",
+        'external.pause': "已暂停",
         'notes.title': "时刻 · 歌曲笔记",
         'data.category.notes': "歌曲笔记",
         'notes.clear': "清空歌曲笔记",
@@ -4318,6 +4325,13 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_LIBRARY = {
+        'external.enable': "Follow an external player",
+        'external.hint': "Requires the local Now Playing service on port 9863. When this player is paused, the chat strip, backdrop and idle screen can follow external playback.",
+        'external.error': "Unavailable, retrying",
+        'external.wait': "Connecting…",
+        'external.ready': "Connected, waiting for a track",
+        'external.open': "View lyrics stage",
+        'external.pause': "Paused",
         'notes.title': "Moments · Song notes",
         'data.category.notes': "Song notes",
         'notes.clear': "Clear song notes",
@@ -8178,6 +8192,10 @@ window.__ModuleLoader__.load({
         var key = keyOf(track)
         if (key === '') return Promise.resolve(emptyResult(''))
         if (isPodcastTrack(track)) return Promise.resolve(emptyResult(key))
+        if (track.externalLyric) {
+          if (!track.lyricResult) track.lyricResult = externalLyricResult(track).catch(function () { return emptyResult(key) })
+          return track.lyricResult
+        }
         var hit = cache.get(key)
         if (hit !== undefined) return Promise.resolve(hit)
         var running = inflight.get(key)
@@ -21275,6 +21293,7 @@ window.__ModuleLoader__.load({
         // `audio.mp-audio-host` is wrong after a crossfade: that can be the old deck
         // whose src was cleared, so the clock would sit at 0.
         function readTime() {
+          if (props.external) return mpExternalSeconds()
           if (player && typeof player.getPlaybackTime === 'function') {
             var playback = player.getPlaybackTime()
             // Folia's visualizer runs on the element clock plus the preview clip's start.
@@ -21321,6 +21340,7 @@ window.__ModuleLoader__.load({
       var seek = useCallback(function (seconds) {
         // The rail's timestamps are song time; a preview clip plays the song's timeline from
         // its own start, so subtract the clip start and add the offset before seeking.
+        if (props.external) return
         var snapshot = player && typeof player.getTime === 'function' ? player.getTime() : null
         var clipStartSec = (Number(snapshot && snapshot.clipStartMs) || 0) / 1000
         player.seek((Number(seconds) || 0) - clipStartSec + offsetRef.current)
@@ -21364,7 +21384,7 @@ window.__ModuleLoader__.load({
         hideTranslationSubtitle: !showTranslation,
         isPlayerChromeHidden: false,
         isPreviewMode: false,
-        paused: snapshot.playing !== true,
+        paused: props.external ? props.externalPaused : snapshot.playing !== true,
         staticMode: false,
         seed: seed,
         coverUrl: '',
@@ -21967,6 +21987,7 @@ window.__ModuleLoader__.load({
         // The player owns the active deck. A DOM query returns the first `audio` element,
         // which after a crossfade can be the old deck whose src was just cleared (time 0).
         function readTime() {
+          if (props.external) return mpExternalSeconds()
           if (player && typeof player.getPlaybackTime === 'function') {
             var playback = player.getPlaybackTime()
             // Folia's visualizer runs on the element clock plus the preview clip's start.
@@ -22242,7 +22263,7 @@ window.__ModuleLoader__.load({
         subtitleOverlayLayout: props.mode === 'tune' ? 'translation|only' : undefined,
         isPlayerChromeHidden: props.mode === 'tune' && props.chromeVisible !== true,
         isPreviewMode: false,
-        paused: snapshot.playing !== true,
+        paused: props.external ? props.externalPaused : snapshot.playing !== true,
         staticMode: false,
         seed: seed,
         coverUrl: foliaAbsoluteUrl(typeof props.coverUrl === 'string' ? props.coverUrl : ''),
@@ -22255,6 +22276,7 @@ window.__ModuleLoader__.load({
         // preview clip) run on the clip's own timeline, so subtract the clip start and add the
         // offset, or the seek stops on the neighbouring line.
         onLyricLineSeek: function (seconds) {
+          if (props.external) return
           var snapshot = player && typeof player.getTime === 'function' ? player.getTime() : null
           var clipStartSec = (Number(snapshot && snapshot.clipStartMs) || 0) / 1000
           player.seek((Number(seconds) || 0) - clipStartSec + offsetRef.current)
@@ -22772,6 +22794,7 @@ window.__ModuleLoader__.load({
       /** Folia's visualizer frame-rate cap: off | 60 | 90 | 120. */
       visualizerFrameRate: 'off',
       /** Folia's lyric canvas scale and antialias mode. */
+      externalLyricsEnabled: false,
       lyricStyleQuality: {},
       lyricRenderScale: 1,
       lyricAntialias: 'auto',
@@ -43004,6 +43027,10 @@ window.__ModuleLoader__.load({
                 code: "h(Spinner)",
             }, h(Spinner), h('span', { className: 'mp-gallery-note' }, t('gallery.loading'))),
             h(GalleryCase, {
+                title: t('external.enable'), adapter: 'ExternalLyricsSettings',
+                code: "h(ExternalLyricsSettings, { prefs, patch })",
+            }, h(ExternalLyricsSettings, { prefs: qualityPrefs, patch: setQualityPrefs })),
+            h(GalleryCase, {
                 title: t('notes.title'), adapter: 'SongNotesButton',
                 code: "h(SongNotesButton, { all: true })",
             }, h(SongNotesButton, { all: true })),
@@ -47394,6 +47421,81 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ── src/client/app/external-lyrics.js
+    // Read-only display input, never insert the other player's song into the queue.
+    var mpExternalLyrics = createStore({ status: 'disabled', track: null, paused: true, revision: '' })
+
+    function mpExternalSeconds() {
+      var state = mpExternalLyrics.get()
+      if (!state.track) return 0
+      var elapsed = state.paused ? 0 : Math.max(0, Date.now() - state.stamp)
+      return Math.min(state.track.durationSec || Infinity, (state.progressMs + elapsed) / 1000)
+    }
+
+    function startExternalLyrics() {
+      var active = true
+      var timer
+      var generation = 0
+      function reset(status) {
+        mpExternalLyrics.set({ status: status, track: null, paused: true, revision: '' })
+      }
+      async function poll() {
+        var token = ++generation
+        try {
+          var before = mpExternalLyrics.get()
+          var next = await postJson(API + 'now-playing', { active: true, revision: before.revision })
+          if (!active || token !== generation) return
+          if (!next.track) reset(next.status)
+          else {
+            var track = before.track
+            if (!track || next.revision !== before.revision) {
+              track = Object.assign({}, next.track, { path: 'external:' + next.revision, externalLyric: next.lyric || {} })
+            }
+            mpExternalLyrics.set({ track: track, revision: next.revision, paused: next.paused,
+              progressMs: Number(next.progressMs) || 0, stamp: Date.now(), status: next.status })
+          }
+        } catch (e) { if (active && token === generation) reset('error') }
+        if (active && token === generation) timer = setTimeout(poll, mpExternalLyrics.get().status === 'connected' ? 750 : 2000)
+      }
+      function clear() {
+        clearTimeout(timer)
+        reset('connecting')
+        void poll()
+      }
+      window.addEventListener('dsh-music:lyrics-cleared', clear)
+      clear()
+      return function () {
+        active = false
+        clearTimeout(timer)
+        window.removeEventListener('dsh-music:lyrics-cleared', clear)
+        reset('disabled')
+        postJson(API + 'now-playing', { active: false }).catch(function () {})
+      }
+    }
+
+    function useLyricDisplay(snap, time, force) {
+      var remote = useStore(mpExternalLyrics)
+      var enabled = Boolean(remote.track && (force || (!snap.playing && !remote.paused)))
+      var pulse = useState(0)
+      useEffect(function () {
+        if (!enabled || remote.paused) return undefined
+        var timer = setInterval(function () { pulse[1](function (value) { return value + 1 }) }, 200)
+        return function () { clearInterval(timer) }
+      }, [enabled, remote.paused])
+      if (!enabled) return { snap: snap, time: time }
+      return { snap: { queue: [remote.track], index: 0, playing: !remote.paused, duration: remote.track.durationSec },
+        time: { currentTime: mpExternalSeconds(), duration: remote.track.durationSec, clipStartMs: 0 } }
+    }
+
+    async function externalLyricResult(track) {
+      var raw = track.externalLyric
+      var result = await mpLocalLyricLines({ raw: raw.karaoke || raw.raw, translation: raw.translation }, track.path)
+      if (!result.lyrics.length && raw.raw && raw.karaoke) {
+        result = await mpLocalLyricLines({ raw: raw.raw, translation: raw.translation }, track.path)
+      }
+      return Object.assign({}, result, { key: track.path, source: 'external', offsetMs: 0, chorusRanges: [] })
+    }
+
     // ── src/client/app/ambient-lyrics-runtime.js
     /**
      * 待机舞台运行时：什么时候该出现、什么时候让位。
@@ -47446,6 +47548,10 @@ window.__ModuleLoader__.load({
       }
 
       function playingMusic(snap) {
+        if (!snap.playing && preferences.get().externalLyricsEnabled === true && typeof mpExternalLyrics !== 'undefined') {
+          var external = mpExternalLyrics.get()
+          if (external.track && !external.paused) return true
+        }
         var track = snap.queue[snap.index]
         return snap.playing === true && Boolean(track) && track.kind !== 'podcast' && !track.podcastProgramId
       }
@@ -47710,10 +47816,11 @@ window.__ModuleLoader__.load({
     }
 
     /** 舞台本体：背景 + 歌词，输入与播放页完全相同。 */
-    function AmbientLyricsStage() {
+    function AmbientLyricsStage(props) {
       var prefs = usePrefs()
-      var snap = usePlayerSnapshot()
-      var time = usePlayerTime()
+      var display = useLyricDisplay(usePlayerSnapshot(), usePlayerTime(), props && props.external)
+      var snap = display.snap
+      var time = display.time
       var track = snap.queue[snap.index] || null
       var lyric = useAmbientTrackLyrics(track, prefs)
       var cover = track === null ? '' : String(trackCoverSrc(track) || '')
@@ -47729,8 +47836,8 @@ window.__ModuleLoader__.load({
           cancelled = true
         }
       }, [cover])
-      useNowPlayingLocalTheme(true, prefs.themeSource, track, cover, lyric.lines)
-      if (track === null) return null
+      useNowPlayingLocalTheme(!track?.externalLyric, prefs.themeSource, track, cover, lyric.lines)
+      if (track === null || (props && props.external && !track.externalLyric)) return null
       var duration = effectivePlayerDuration(time.duration, track.durationSec, time.preview === true)
       var visuals = nowPlayingVisuals(snap, time, prefs, lyric.lines, lyric.offsetMs, cover, accent, duration)
       return h(
@@ -47743,7 +47850,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'mp-ambient-lyric-picture' },
-          h(SilentBoundary, null, h(LyricStage, visuals.stage)),
+          h(SilentBoundary, null, h(LyricStage, Object.assign({ key: track.externalLyric ? 'external' : 'player', external: Boolean(track.externalLyric), externalPaused: !snap.playing }, visuals.stage))),
         ),
       )
     }
@@ -47791,6 +47898,9 @@ window.__ModuleLoader__.load({
     /** 两个开关都关掉时这里什么都不做，宿主槽位保持原样。 */
     function AmbientLyricsHost() {
       var prefs = usePrefs()
+      useEffect(function () {
+        if (prefs.externalLyricsEnabled === true) return startExternalLyrics()
+      }, [prefs.externalLyricsEnabled])
       var enabled = prefs.idleLyricsEnabled === true || prefs.chatLyricsBackgroundEnabled === true
       var viewPair = useState({ mode: '', target: null })
       var view = viewPair[0]
@@ -48873,6 +48983,7 @@ window.__ModuleLoader__.load({
       return h(
         React.Fragment,
         null,
+        h(ExternalLyricsSettings, { prefs: prefs, patch: patchPrefs }),
         h(
           SetRow,
           { key: 'idle-lyrics', label: t('settings.idleLyrics'), desc: t('settings.idleLyricsDesc') },
@@ -48915,6 +49026,27 @@ window.__ModuleLoader__.load({
           }),
         ),
       )
+    }
+
+    function ExternalLyricsSettings(props) {
+      var state = useStore(mpExternalLyrics)
+      var enabled = props.prefs.externalLyricsEnabled === true
+      var [open, setOpen] = useState(false)
+      var status = state.track ? state.track.title + ' · ' + state.track.artist + (state.paused ? ' · ' + t('external.pause') : '')
+        : state.status === 'error' ? t('external.error') : state.status === 'connected' ? t('external.ready') : t('external.wait')
+      return h(React.Fragment, null,
+        h(SetRow, { label: t('external.enable'), desc: t('external.hint') },
+          h(Switch, { label: t('external.enable'), value: enabled, onChange: function (value) {
+            setOpen(false)
+            props.patch({ externalLyricsEnabled: value })
+          } })),
+        enabled ? h(SetRow, { label: 'Now Playing', desc: status },
+          h(Button, { variant: 'outline', disabled: !state.track, onClick: function () { setOpen(true) } }, t('external.open'))) : null,
+        enabled && open && state.track ? h(KitModal, { headless: true, onClose: function () { setOpen(false) } },
+          h('div', { style: { position: 'fixed', inset: 0, background: 'var(--dsw-alias-bg-base)' } },
+            h(AmbientLyricsStage, { external: true }),
+            h('div', { style: { position: 'absolute', right: '24px', top: '24px' } },
+              h(Button, { variant: 'outline', onClick: function () { setOpen(false) } }, t('v2.close'))))) : null)
     }
 
     // ── src/client/components/ui/settings/appearance-tab.js
@@ -65894,8 +66026,9 @@ window.__ModuleLoader__.load({
      */
     function ComposerLyrics() {
       var prefs = usePrefs()
-      var snap = usePlayerSnapshot()
-      var time = usePlayerTime()
+      var display = useLyricDisplay(usePlayerSnapshot(), usePlayerTime())
+      var snap = display.snap
+      var time = display.time
       var track = snap.queue[snap.index] || null
       var trackPath = track ? track.path : ''
       var pair = useState([])

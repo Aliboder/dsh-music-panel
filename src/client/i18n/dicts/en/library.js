@@ -5,6 +5,13 @@
  */
 
 var MP_I18N_EN_LIBRARY = {
+    'external.enable': "Follow an external player",
+    'external.hint': "Requires the local Now Playing service on port 9863. When this player is paused, the chat strip, backdrop and idle screen can follow external playback.",
+    'external.error': "Unavailable, retrying",
+    'external.wait': "Connecting…",
+    'external.ready': "Connected, waiting for a track",
+    'external.open': "View lyrics stage",
+    'external.pause': "Paused",
     'notes.title': "Moments · Song notes",
     'data.category.notes': "Song notes",
     'notes.clear': "Clear song notes",

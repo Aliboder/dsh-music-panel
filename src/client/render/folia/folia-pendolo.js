@@ -227,6 +227,7 @@ function FoliaPendoloStage(props) {
     // `audio.mp-audio-host` is wrong after a crossfade: that can be the old deck
     // whose src was cleared, so the clock would sit at 0.
     function readTime() {
+      if (props.external) return mpExternalSeconds()
       if (player && typeof player.getPlaybackTime === 'function') {
         var playback = player.getPlaybackTime()
         // Folia's visualizer runs on the element clock plus the preview clip's start.
@@ -273,6 +274,7 @@ function FoliaPendoloStage(props) {
   var seek = useCallback(function (seconds) {
     // The rail's timestamps are song time; a preview clip plays the song's timeline from
     // its own start, so subtract the clip start and add the offset before seeking.
+    if (props.external) return
     var snapshot = player && typeof player.getTime === 'function' ? player.getTime() : null
     var clipStartSec = (Number(snapshot && snapshot.clipStartMs) || 0) / 1000
     player.seek((Number(seconds) || 0) - clipStartSec + offsetRef.current)
@@ -316,7 +318,7 @@ function FoliaPendoloStage(props) {
     hideTranslationSubtitle: !showTranslation,
     isPlayerChromeHidden: false,
     isPreviewMode: false,
-    paused: snapshot.playing !== true,
+    paused: props.external ? props.externalPaused : snapshot.playing !== true,
     staticMode: false,
     seed: seed,
     coverUrl: '',

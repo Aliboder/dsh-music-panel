@@ -218,6 +218,7 @@
     "src/client/components/ui/now-playing/lyric-sources.js",
     "src/client/components/ui/now-playing/visuals.js",
     "src/client/components/ui/now-playing/index.js",
+    "src/client/app/external-lyrics.js",
     "src/client/app/ambient-lyrics-runtime.js",
     "src/client/components/ui/now-playing/ambient-lyrics.js",
     "src/client/components/ui/settings/parts.js",

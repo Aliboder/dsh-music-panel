@@ -249,6 +249,7 @@ async function validateRoots(list) {
 const debugReports = []
 
 export function createRoutes({
+  nowPlaying,
   settings,
   sourceModules,
   library,
@@ -415,6 +416,15 @@ export function createRoutes({
       const pathname = url.pathname.startsWith(PREFIX) ? url.pathname.slice(PREFIX.length) || '/' : url.pathname
       const method = (req.method ?? 'GET').toUpperCase()
       const params = queryOf(req)
+      if (pathname === '/now-playing' && method === 'POST') {
+        if (!nowPlaying) return fail(res, 503, 'UNAVAILABLE', 'Now Playing unavailable')
+        const request = await readJson(req, 2048)
+        if (request?.active !== true) {
+          nowPlaying.stop()
+          return sendJson(res, 200, { status: 'disabled' })
+        }
+        return sendJson(res, 200, nowPlaying.poll(request.revision))
+      }
 
       // 模型工具的控制队列（面板取走后执行）。
       if (await handleControlRoutes({ takeControls }, req, res, { pathname, method })) return
@@ -445,7 +455,7 @@ export function createRoutes({
       if (await handleLyricsRoutes({ settings, resolveTrack, stats, lyricRecords, localLyricMatcher, lyricPriorityOf, lyricFormatOrderOf, lyricPreferredOf, localLyricPayload, online }, req, res, { pathname, method, params })) return
 
       if (await handleDebugRoutes({ debugReports, diag, diagnostics }, req, res, { pathname, method, params })) return
-      if (await handleDataRoutes({ localLyricMatcher, settings, library, resolveTrack, playlists, stats, playback, favorites, mediaCache, resetData, sourceModules, lyricState, cacheDirOf, LYRIC_EXPORT_EXT, lyricExportName, lyricRecords, lyricPriorityOf, lyricFormatOrderOf, trash, online, lyricMatch }, req, res, { pathname, method, params })) return
+      if (await handleDataRoutes({ nowPlaying, localLyricMatcher, settings, library, resolveTrack, playlists, stats, playback, favorites, mediaCache, resetData, sourceModules, lyricState, cacheDirOf, LYRIC_EXPORT_EXT, lyricExportName, lyricRecords, lyricPriorityOf, lyricFormatOrderOf, trash, online, lyricMatch }, req, res, { pathname, method, params })) return
       if (await handleOnlineSearchRoutes({ searchOnline }, req, res, { pathname, method })) return
 
       if (await handlePlaylistsRoutes({ settings, resolveTrack, playlists, stats, playback, online }, req, res, { pathname, method, params })) return

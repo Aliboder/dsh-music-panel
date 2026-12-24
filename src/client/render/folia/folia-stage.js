@@ -36,6 +36,7 @@ function FoliaStyleStage(props) {
     // The player owns the active deck. A DOM query returns the first `audio` element,
     // which after a crossfade can be the old deck whose src was just cleared (time 0).
     function readTime() {
+      if (props.external) return mpExternalSeconds()
       if (player && typeof player.getPlaybackTime === 'function') {
         var playback = player.getPlaybackTime()
         // Folia's visualizer runs on the element clock plus the preview clip's start.
@@ -311,7 +312,7 @@ function FoliaStyleStage(props) {
     subtitleOverlayLayout: props.mode === 'tune' ? 'translation|only' : undefined,
     isPlayerChromeHidden: props.mode === 'tune' && props.chromeVisible !== true,
     isPreviewMode: false,
-    paused: snapshot.playing !== true,
+    paused: props.external ? props.externalPaused : snapshot.playing !== true,
     staticMode: false,
     seed: seed,
     coverUrl: foliaAbsoluteUrl(typeof props.coverUrl === 'string' ? props.coverUrl : ''),
@@ -324,6 +325,7 @@ function FoliaStyleStage(props) {
     // preview clip) run on the clip's own timeline, so subtract the clip start and add the
     // offset, or the seek stops on the neighbouring line.
     onLyricLineSeek: function (seconds) {
+      if (props.external) return
       var snapshot = player && typeof player.getTime === 'function' ? player.getTime() : null
       var clipStartSec = (Number(snapshot && snapshot.clipStartMs) || 0) / 1000
       player.seek((Number(seconds) || 0) - clipStartSec + offsetRef.current)

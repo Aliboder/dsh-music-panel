@@ -3,8 +3,9 @@
  */
 function ComposerLyrics() {
   var prefs = usePrefs()
-  var snap = usePlayerSnapshot()
-  var time = usePlayerTime()
+  var display = useLyricDisplay(usePlayerSnapshot(), usePlayerTime())
+  var snap = display.snap
+  var time = display.time
   var track = snap.queue[snap.index] || null
   var trackPath = track ? track.path : ''
   var pair = useState([])

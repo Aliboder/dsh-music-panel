@@ -45,6 +45,11 @@ const result = await build({
   plugins: [{
     name: 'folia-local-scan',
     setup(builder) {
+      // Folia's socket reconnect timer runs in the Node host.
+      builder.onLoad({ filter: /nowPlayingProvider\.ts$/ }, ({ path }) => ({
+        contents: readFileSync(path, 'utf8').replaceAll('window.setTimeout', 'globalThis.setTimeout')
+          .replaceAll('window.clearTimeout', 'globalThis.clearTimeout'), loader: 'ts',
+      }))
       builder.onLoad({ filter: /[\\/]folia[\\/]src[\\/]services[\\/]localMusicService\.ts$/ }, () => ({
         contents: service, loader: 'ts',
       }))

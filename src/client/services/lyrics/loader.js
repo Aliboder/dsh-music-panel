@@ -171,6 +171,10 @@ var MPLyricLoader = (function () {
     var key = keyOf(track)
     if (key === '') return Promise.resolve(emptyResult(''))
     if (isPodcastTrack(track)) return Promise.resolve(emptyResult(key))
+    if (track.externalLyric) {
+      if (!track.lyricResult) track.lyricResult = externalLyricResult(track).catch(function () { return emptyResult(key) })
+      return track.lyricResult
+    }
     var hit = cache.get(key)
     if (hit !== undefined) return Promise.resolve(hit)
     var running = inflight.get(key)

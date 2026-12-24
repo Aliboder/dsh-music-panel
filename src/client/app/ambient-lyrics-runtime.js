@@ -49,6 +49,10 @@ function startAmbientLyrics(win, doc, playback, preferences, publish) {
   }
 
   function playingMusic(snap) {
+    if (!snap.playing && preferences.get().externalLyricsEnabled === true && typeof mpExternalLyrics !== 'undefined') {
+      var external = mpExternalLyrics.get()
+      if (external.track && !external.paused) return true
+    }
     var track = snap.queue[snap.index]
     return snap.playing === true && Boolean(track) && track.kind !== 'podcast' && !track.podcastProgramId
   }

@@ -737,6 +737,344 @@ var normalizeCommentAt = (at) => {
 };
 var isKeepableComment = (text, at) => text.length > 0 || at !== void 0;
 
+// folia/src/services/nowPlayingProvider.ts
+var NOW_PLAYING_WS_URL = "ws://localhost:9863/api/ws/lyric";
+var NOW_PLAYING_RECONNECT_DELAY_MS = 2e3;
+var areTracksEqual = (left, right) => left?.id === right?.id && left?.title === right?.title && left?.artist === right?.artist && left?.album === right?.album && left?.coverUrl === right?.coverUrl && left?.durationMs === right?.durationMs;
+var areLyricsEqual = (left, right) => left?.source === right?.source && left?.title === right?.title && left?.artist === right?.artist && left?.durationMs === right?.durationMs && left?.hasLyric === right?.hasLyric && left?.hasTranslatedLyric === right?.hasTranslatedLyric && left?.hasKaraokeLyric === right?.hasKaraokeLyric && left?.lrc === right?.lrc && left?.translatedLyric === right?.translatedLyric && left?.karaokeLyric === right?.karaokeLyric;
+var decodeXmlEntities = (value) => {
+  return value.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&#10;|&#x0A;/gi, "\n").replace(/&#13;|&#x0D;/gi, "\r");
+};
+var extractQrcLyricContent = (value) => {
+  const trimmed = value.trim();
+  if (!trimmed.startsWith("<?xml") && !trimmed.includes("<Lyric_")) {
+    return value;
+  }
+  const contentMatch = trimmed.match(/LyricContent="([\s\S]*?)"\s*\/?>/i);
+  if (!contentMatch?.[1]) {
+    return value;
+  }
+  return decodeXmlEntities(contentMatch[1]).replace(/\r\n/g, "\n");
+};
+var clampProgressMs = (value) => {
+  const numericValue = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(numericValue)) {
+    return 0;
+  }
+  return Math.max(0, Math.floor(numericValue));
+};
+var normalizeDurationMs = (value) => {
+  const numericValue = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(numericValue)) {
+    return 0;
+  }
+  const safeValue = Math.max(0, numericValue);
+  if (safeValue > 0 && safeValue < 1e4) {
+    return Math.floor(safeValue * 1e3);
+  }
+  return Math.floor(safeValue);
+};
+var resolveSnapshotDurationMs = (snapshot) => {
+  return snapshot.track?.durationMs || snapshot.lyric?.durationMs || 0;
+};
+var normalizePauseStateProgressMs = (value, snapshot, statePercent) => {
+  const numericValue = typeof value === "number" ? value : Number(value);
+  const numericPercent = typeof statePercent === "number" ? statePercent : Number(statePercent);
+  const durationMs = resolveSnapshotDurationMs(snapshot);
+  if (!Number.isFinite(numericValue)) {
+    if (Number.isFinite(numericPercent) && durationMs > 0) {
+      return Math.max(0, Math.min(durationMs, Math.floor(durationMs * numericPercent)));
+    }
+    return 0;
+  }
+  const safeValue = Math.max(0, numericValue);
+  if (durationMs > 0) {
+    const durationSeconds = durationMs / 1e3;
+    if (safeValue <= durationSeconds + 1) {
+      return Math.min(durationMs, Math.floor(safeValue * 1e3));
+    }
+  }
+  return Math.floor(safeValue);
+};
+var normalizeNowPlayingTrack = (raw) => {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const track = raw;
+  const title = typeof track.title === "string" ? track.title.trim() : "";
+  const artist = typeof track.author === "string" ? track.author.trim() : "";
+  const album = typeof track.album === "string" ? track.album.trim() : "";
+  const coverUrl = typeof track.cover === "string" ? track.cover.trim() : "";
+  const durationMs = normalizeDurationMs(track.duration);
+  const idValue = track.id;
+  const id = idValue === void 0 || idValue === null ? null : String(idValue);
+  if (!title && !artist && !album && !coverUrl && durationMs === 0 && !id) {
+    return null;
+  }
+  return {
+    id,
+    title: title || "Now Playing",
+    artist: artist || "Now Playing",
+    album: album || "",
+    coverUrl: coverUrl || null,
+    durationMs: durationMs || null
+  };
+};
+var normalizeNowPlayingLyricPayload = (raw) => {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const lyric = raw;
+  const lrc = typeof lyric.lrc === "string" ? lyric.lrc : "";
+  const translatedLyric = typeof lyric.translatedLyric === "string" ? lyric.translatedLyric : "";
+  const karaokeLyric = typeof lyric.karaokeLyric === "string" ? extractQrcLyricContent(lyric.karaokeLyric) : "";
+  const hasUsableLyric = Boolean(lrc.trim() || translatedLyric.trim() || karaokeLyric.trim());
+  if (!hasUsableLyric && !lyric.hasLyric && !lyric.hasKaraokeLyric) {
+    return null;
+  }
+  return {
+    source: typeof lyric.source === "string" ? lyric.source.trim().toLowerCase() : null,
+    title: typeof lyric.title === "string" ? lyric.title.trim() : "",
+    artist: typeof lyric.author === "string" ? lyric.author.trim() : "",
+    durationMs: normalizeDurationMs(lyric.duration) || null,
+    hasLyric: Boolean(lyric.hasLyric || lrc.trim()),
+    hasTranslatedLyric: Boolean(lyric.hasTranslatedLyric || translatedLyric.trim()),
+    hasKaraokeLyric: Boolean(lyric.hasKaraokeLyric || karaokeLyric.trim()),
+    lrc: lrc || null,
+    translatedLyric: translatedLyric || null,
+    karaokeLyric: karaokeLyric || null
+  };
+};
+var NowPlayingProvider = class {
+  callbacks;
+  debug;
+  wsUrl;
+  socket = null;
+  reconnectTimer = null;
+  stopped = true;
+  lastPreciseProgressMs = 0;
+  lastPreciseProgressAtMs = 0;
+  snapshot = {
+    connectionStatus: "disabled",
+    track: null,
+    lyric: null,
+    isPaused: true,
+    progressMs: 0
+  };
+  constructor(callbacks = {}, options = {}) {
+    this.callbacks = callbacks;
+    this.debug = callbacks.debug === true;
+    this.wsUrl = options.wsUrl ?? NOW_PLAYING_WS_URL;
+  }
+  getSnapshot() {
+    return this.snapshot;
+  }
+  start() {
+    this.stopped = false;
+    this.clearReconnectTimer();
+    this.openSocket();
+  }
+  stop({ reset = true } = {}) {
+    this.stopped = true;
+    this.clearReconnectTimer();
+    if (this.socket) {
+      this.socket.onopen = null;
+      this.socket.onclose = null;
+      this.socket.onerror = null;
+      this.socket.onmessage = null;
+      this.socket.close();
+      this.socket = null;
+    }
+    if (reset) {
+      this.snapshot = {
+        connectionStatus: "disabled",
+        track: null,
+        lyric: null,
+        isPaused: true,
+        progressMs: 0
+      };
+      this.lastPreciseProgressMs = 0;
+      this.lastPreciseProgressAtMs = 0;
+      this.callbacks.onTrack?.(null);
+      this.callbacks.onLyric?.(null);
+      this.callbacks.onPauseState?.(true);
+      this.callbacks.onProgress?.({ progressMs: 0, isReplay: true, quality: "precise" });
+      this.callbacks.onConnectionStatusChange?.("disabled");
+    }
+  }
+  openSocket() {
+    if (this.stopped || this.socket) {
+      return;
+    }
+    this.updateConnectionStatus("connecting");
+    const socket = new WebSocket(this.wsUrl);
+    this.socket = socket;
+    socket.onopen = () => {
+      this.updateConnectionStatus("connected");
+    };
+    socket.onmessage = (event) => {
+      this.handleMessage(event.data);
+    };
+    socket.onerror = () => {
+      this.updateConnectionStatus("error");
+    };
+    socket.onclose = () => {
+      this.socket = null;
+      if (this.stopped) {
+        return;
+      }
+      this.updateConnectionStatus("error");
+      this.scheduleReconnect();
+    };
+  }
+  handleMessage(rawData) {
+    if (typeof rawData !== "string") {
+      if (this.debug) {
+        console.log("[NowPlaying][ws] Received non-string payload:", rawData);
+      }
+      return;
+    }
+    let payload;
+    try {
+      payload = JSON.parse(rawData);
+    } catch (error) {
+      console.warn("[NowPlaying] Failed to parse websocket payload", error);
+      if (this.debug) {
+        console.log("[NowPlaying][ws] Raw payload text:", rawData);
+      }
+      return;
+    }
+    if (this.debug) {
+      console.log("[NowPlaying][ws] Incoming event:", payload.event, payload.data);
+    }
+    switch (payload.event) {
+      case "Track": {
+        const track = normalizeNowPlayingTrack(payload.data);
+        if (this.debug) {
+          console.log("[NowPlaying][ws] Normalized track:", track);
+        }
+        if (areTracksEqual(this.snapshot.track, track)) {
+          break;
+        }
+        this.snapshot = {
+          ...this.snapshot,
+          track
+        };
+        if (track) {
+          this.callbacks.onTrack?.(track);
+        }
+        break;
+      }
+      case "Lyric": {
+        const lyric = normalizeNowPlayingLyricPayload(payload.data);
+        if (this.debug) {
+          console.log("[NowPlaying][ws] Normalized lyric payload:", lyric);
+        }
+        if (areLyricsEqual(this.snapshot.lyric, lyric)) {
+          break;
+        }
+        this.snapshot = {
+          ...this.snapshot,
+          lyric
+        };
+        this.callbacks.onLyric?.(lyric);
+        break;
+      }
+      case "PlayerPauseState": {
+        const playerState = payload.data && typeof payload.data === "object" ? payload.data : null;
+        const isPaused = Boolean(playerState?.isPaused);
+        const coarseProgressMs = normalizePauseStateProgressMs(
+          playerState?.seekbarCurrentPosition,
+          this.snapshot,
+          playerState?.statePercent
+        );
+        const hasRecentPreciseProgress = Date.now() - this.lastPreciseProgressAtMs <= 5e3;
+        const progressMs = hasRecentPreciseProgress ? this.lastPreciseProgressMs : coarseProgressMs;
+        if (this.debug) {
+          console.log("[NowPlaying][ws] Pause state update:", {
+            raw: playerState,
+            isPaused,
+            coarseProgressMs,
+            usedRecentPreciseProgress: hasRecentPreciseProgress,
+            progressMs
+          });
+        }
+        this.snapshot = {
+          ...this.snapshot,
+          isPaused,
+          progressMs
+        };
+        this.callbacks.onPauseState?.(isPaused);
+        this.callbacks.onProgress?.({
+          progressMs,
+          isReplay: false,
+          quality: hasRecentPreciseProgress ? "precise" : "coarse"
+        });
+        break;
+      }
+      case "PlayerProgress": {
+        const data = payload.data;
+        const progressMs = clampProgressMs(data?.progress);
+        this.lastPreciseProgressMs = progressMs;
+        this.lastPreciseProgressAtMs = Date.now();
+        if (this.debug) {
+          console.log("[NowPlaying][ws] Progress update:", {
+            raw: data,
+            progressMs
+          });
+        }
+        this.snapshot = {
+          ...this.snapshot,
+          progressMs
+        };
+        this.callbacks.onProgress?.({ progressMs, isReplay: false, quality: "precise" });
+        break;
+      }
+      case "PlayerProgressReplay": {
+        if (this.debug) {
+          console.log("[NowPlaying][ws] Replay progress reset");
+        }
+        this.lastPreciseProgressMs = 0;
+        this.lastPreciseProgressAtMs = Date.now();
+        this.snapshot = {
+          ...this.snapshot,
+          progressMs: 0
+        };
+        this.callbacks.onProgress?.({ progressMs: 0, isReplay: true, quality: "precise" });
+        break;
+      }
+      default:
+        if (this.debug) {
+          console.log("[NowPlaying][ws] Unhandled event:", payload.event, payload.data);
+        }
+        break;
+    }
+  }
+  scheduleReconnect() {
+    this.clearReconnectTimer();
+    this.reconnectTimer = globalThis.setTimeout(() => {
+      this.reconnectTimer = null;
+      this.openSocket();
+    }, NOW_PLAYING_RECONNECT_DELAY_MS);
+  }
+  clearReconnectTimer() {
+    if (this.reconnectTimer !== null) {
+      globalThis.clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+  }
+  updateConnectionStatus(status) {
+    if (this.debug) {
+      console.log("[NowPlaying][ws] Connection status:", status);
+    }
+    this.snapshot = {
+      ...this.snapshot,
+      connectionStatus: status
+    };
+    this.callbacks.onConnectionStatusChange?.(status);
+  }
+};
+
 // src/folia-build/local-library.ts
 async function planImport(handle, songs, previous) {
   try {
@@ -748,6 +1086,7 @@ async function planImport(handle, songs, previous) {
 export {
   EMBEDDED_METADATA_VERSION,
   IMPORT_CONCURRENCY,
+  NowPlayingProvider,
   createFoliaIgnoreMatcher,
   createLyricPrematchStore,
   createWatchTimers,

@@ -34,6 +34,7 @@ var PREF_DEFAULTS = {
   /** Folia's visualizer frame-rate cap: off | 60 | 90 | 120. */
   visualizerFrameRate: 'off',
   /** Folia's lyric canvas scale and antialias mode. */
+  externalLyricsEnabled: false,
   lyricStyleQuality: {},
   lyricRenderScale: 1,
   lyricAntialias: 'auto',

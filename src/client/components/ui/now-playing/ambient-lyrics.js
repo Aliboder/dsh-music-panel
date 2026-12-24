@@ -97,10 +97,11 @@ function useAmbientTrackLyrics(track, prefs) {
 }
 
 /** 舞台本体：背景 + 歌词，输入与播放页完全相同。 */
-function AmbientLyricsStage() {
+function AmbientLyricsStage(props) {
   var prefs = usePrefs()
-  var snap = usePlayerSnapshot()
-  var time = usePlayerTime()
+  var display = useLyricDisplay(usePlayerSnapshot(), usePlayerTime(), props && props.external)
+  var snap = display.snap
+  var time = display.time
   var track = snap.queue[snap.index] || null
   var lyric = useAmbientTrackLyrics(track, prefs)
   var cover = track === null ? '' : String(trackCoverSrc(track) || '')
@@ -116,8 +117,8 @@ function AmbientLyricsStage() {
       cancelled = true
     }
   }, [cover])
-  useNowPlayingLocalTheme(true, prefs.themeSource, track, cover, lyric.lines)
-  if (track === null) return null
+  useNowPlayingLocalTheme(!track?.externalLyric, prefs.themeSource, track, cover, lyric.lines)
+  if (track === null || (props && props.external && !track.externalLyric)) return null
   var duration = effectivePlayerDuration(time.duration, track.durationSec, time.preview === true)
   var visuals = nowPlayingVisuals(snap, time, prefs, lyric.lines, lyric.offsetMs, cover, accent, duration)
   return h(
@@ -130,7 +131,7 @@ function AmbientLyricsStage() {
     h(
       'div',
       { className: 'mp-ambient-lyric-picture' },
-      h(SilentBoundary, null, h(LyricStage, visuals.stage)),
+      h(SilentBoundary, null, h(LyricStage, Object.assign({ key: track.externalLyric ? 'external' : 'player', external: Boolean(track.externalLyric), externalPaused: !snap.playing }, visuals.stage))),
     ),
   )
 }
@@ -178,6 +179,9 @@ function AmbientLyricsFullscreen(props) {
 /** 两个开关都关掉时这里什么都不做，宿主槽位保持原样。 */
 function AmbientLyricsHost() {
   var prefs = usePrefs()
+  useEffect(function () {
+    if (prefs.externalLyricsEnabled === true) return startExternalLyrics()
+  }, [prefs.externalLyricsEnabled])
   var enabled = prefs.idleLyricsEnabled === true || prefs.chatLyricsBackgroundEnabled === true
   var viewPair = useState({ mode: '', target: null })
   var view = viewPair[0]

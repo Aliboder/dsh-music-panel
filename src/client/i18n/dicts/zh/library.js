@@ -5,6 +5,13 @@
  */
 
 var MP_I18N_ZH_LIBRARY = {
+    'external.enable': "跟随外部播放器",
+    'external.hint': "需在本机运行 Now Playing 服务（端口 9863）。插件暂停时，聊天歌词、聊天背景和待机全屏可跟随外部播放。",
+    'external.error': "未连接，正在重试",
+    'external.wait': "正在连接…",
+    'external.ready': "已连接，等待歌曲",
+    'external.open': "查看歌词舞台",
+    'external.pause': "已暂停",
     'notes.title': "时刻 · 歌曲笔记",
     'data.category.notes': "歌曲笔记",
     'notes.clear': "清空歌曲笔记",

@@ -18,6 +18,7 @@ import { join } from 'node:path'
 import { createProviderStore } from './src/host/providers/provider-store.js'
 import { createAccountStore } from './src/host/stores/accounts.js'
 import { createAccountReads } from './src/host/services/account-read.js'
+import { createNowPlaying } from './src/host/services/playback/now-playing.js'
 import { createRoutes } from './src/host/http/routes.js'
 import { createSettings } from './src/host/stores/settings.js'
 import { createStats } from './src/host/stores/stats.js'
@@ -102,7 +103,10 @@ export function apply(ctx, rawConfig) {
    * writes a fresh settings file with empty roots (the install-time seed must not
    * re-populate the library after "clear all data").
    */
+  const nowPlaying = createNowPlaying()
+  ctx.effect(() => () => nowPlaying.stop(), 'music: external lyrics')
   async function resetData() {
+    nowPlaying.stop()
     library.clear()
     stats.invalidate?.()
     lyricState.invalidate?.()
@@ -160,6 +164,7 @@ export function apply(ctx, rawConfig) {
     getConfig: () => settings.read(),
   })
   const handle = createRoutes({
+    nowPlaying,
     settings,
     sourceModules,
     library,

@@ -196,3 +196,46 @@ test('偏好：默认关闭、延时夹在 1–600、旧数据保持关闭', () 
 })
 
 console.log('ambient-lyrics.test.mjs ok')
+
+import { createNowPlaying } from '../../src/host/services/playback/now-playing.js'
+test('Now Playing 只访问回环地址，跟随逐字/译文、时间轴和暂停，不保存音频地址或重发歌词', () => {
+  const original = globalThis.WebSocket
+  let socket
+  let time = 100000
+  globalThis.WebSocket = class {
+    constructor(url) { this.url = url; socket = this }
+    close() { this.closed = true }
+    event(event, data) { this.onmessage({ data: JSON.stringify({ event, data }) }) }
+  }
+  const bridge = createNowPlaying({ now: () => time })
+  try {
+    assert.equal(socket, undefined)
+    assert.equal(bridge.poll().status, 'connecting')
+    assert.equal(socket.url, 'ws://127.0.0.1:9863/api/ws/lyric')
+    socket.onopen()
+    socket.event('Track', { id:'secret', title:'Test', author:'A', cover:'http://example.invalid/secret', duration:125 })
+    socket.event('Lyric',{lrc:'[00:01]sample',translatedLyric:'[00:01]测试'})
+    socket.event('PlayerPauseState',{isPaused:false})
+    socket.event('PlayerProgress',{progress:92000})
+    const a = bridge.poll()
+    assert.equal(a.track.durationSec,125)
+    assert.equal(a.lyric.translation,'[00:01]测试')
+    assert.doesNotMatch(JSON.stringify(a),/secret/)
+    time += 500
+    const b = bridge.poll(a.revision)
+    assert.equal(b.progressMs,92500)
+    assert.equal(b.lyric,undefined)
+    socket.event('PlayerPauseState',{isPaused:true})
+    time += 500
+    assert.equal(bridge.poll().progressMs,92500)
+    socket.event('Track',{title:'Next'})
+    assert.equal(bridge.poll().lyric.raw,'')
+    assert.equal(bridge.poll().progressMs,0)
+    socket.onerror()
+    assert.equal(bridge.poll().track,null)
+    assert.equal(socket.closed,true)
+    bridge.poll()
+    bridge.stop()
+    assert.equal(socket.closed,true)
+  } finally { bridge.stop(); globalThis.WebSocket = original }
+})
