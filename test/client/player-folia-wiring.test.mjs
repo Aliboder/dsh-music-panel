@@ -41,19 +41,15 @@ assert.match(settings, /playbackFade/, 'the settings UI exposes the playback fad
 assert.match(settings, /setSinkId/, 'the settings UI feature-detects setSinkId')
 assert.match(settings, /audioOutputDeviceId/, 'the selected sink is persisted')
 
-// Folia starts the audio once the song's first lyric is resolved. The gate is a step of
-// `playAfterLoudness`, before the transport is asked to play, and it is always a no-op
-// when the loader is absent (tests, a client without the lyric surface).
+// The lyric request starts in parallel with the deck and cannot hold it.
 assert.match(player, /function whenLyricReady\(/, 'the lyric gate is a named step')
 assert.match(player, /MPLyricLoader/, 'the gate uses the shared lyric loader')
 const gateBody = player.slice(
   player.indexOf('function playAfterLoudness'),
   player.indexOf('\n  }', player.indexOf('foliaTransport.play(', player.indexOf('function playAfterLoudness'))),
 )
-assert.ok(
-  gateBody.indexOf('whenLyricReady(currentItem())') < gateBody.indexOf('foliaTransport.play('),
-  'the lyric gate runs before the transport starts the song',
-)
+assert.match(gateBody, /void whenLyricReady\(currentItem\(\)\)/)
+assert.doesNotMatch(gateBody, /return lyrics|await whenLyricReady/)
 const manifestSource = readFileSync(join(ROOT, 'src/client/manifest.json'), 'utf8')
 assert.match(manifestSource, /services\/lyrics\/loader\.js/, 'the loader is part of the client bundle')
 const loaderSource = readFileSync(join(ROOT, 'src/client/services/lyrics/loader.js'), 'utf8')

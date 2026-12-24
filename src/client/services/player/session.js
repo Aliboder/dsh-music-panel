@@ -29,24 +29,34 @@ function createPlayerSession(deps) {
     sessionPath: function () { return stats.get().path },
   })
 
-  /**
-   * Folia's light prefetch window (the next two songs and the previous one): a queue move
-   * should start with its lyric already local. Lyrics only — the Host resolves stream URLs
-   * per play, so there is nothing to prefetch for the audio element.
-   */
-  function prefetchLyricsAround() {
-    if (typeof MPLyricLoader === 'undefined' || MPLyricLoader === null) return
-    if (typeof MPLyricLoader.prefetch !== 'function') return
-    if (deps.getState().index < 0 || deps.getState().queue.length === 0) return
-    var around = []
-    for (var offset = -1; offset <= 2; offset += 1) {
-      var at = deps.getState().index + offset
-      if (at < 0 || at >= deps.getState().queue.length) continue
-      var item = deps.getState().queue[at]
-      if (item && item.onlineProvider && item.onlineProvider !== 'navidrome') around.push(item)
-    }
+  // Folia prefetchService 的窗口按实际播放表取，随机模式不重新洗牌。
+  function nearbyTracks() {
     var state = deps.getState()
-    MPLyricLoader.prefetch(around, state.queue[state.index + 1], state.queue[state.index])
+    var queue = state.queue
+    var seen = new Set([queue[state.index] && queue[state.index].path])
+    var tracks = []
+    if (state.index < 0 || queue.length < 2) return tracks
+    for (var offset of [1, 2, -1]) {
+      var at = state.index + offset
+      if (state.loop === 'all') at = (at + queue.length) % queue.length
+      var item = queue[at]
+      if (!item || seen.has(item.path)) continue
+      seen.add(item.path)
+      tracks.push(item)
+    }
+    return tracks
+  }
+
+  function prefetchLyricsAround() {
+    if (typeof MPLyricLoader === 'undefined' || !MPLyricLoader || typeof MPLyricLoader.prefetch !== 'function') return
+    var state = deps.getState()
+    var current = state.queue[state.index]
+    if (!current) return
+    var around = [current].concat(nearbyTracks()).filter(function (item) {
+      return item.onlineProvider && item.onlineProvider !== 'navidrome'
+    })
+    var next = nextQueueIndex(state.queue.length, state.index, state.loop)
+    MPLyricLoader.prefetch(around, state.queue[next], current)
   }
 
   function flushOnHide() {
@@ -64,6 +74,7 @@ function createPlayerSession(deps) {
     resetSession: stats.resetSession,
     reportProviderPlayback: stats.reportProviderPlayback,
     reportPlayed: stats.reportPlayed,
+    nearbyTracks: nearbyTracks,
     prefetchLyricsAround: prefetchLyricsAround,
     reportCacheDistrust: stats.reportCacheDistrust,
     durationOf: stats.durationOf,

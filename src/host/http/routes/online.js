@@ -136,16 +136,15 @@ export function createOnlineRoutes(deps) {
 
   /** 解决一次取流（不转发字节），供「播放前问一次」的 /online/stream-info 使用。 */
   async function resolveStreamInfo(provider, id, quality) {
-    const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
-    const session = providerStore === undefined ? {} : await providerStore.session(provider)
     // The same level the stream route asks at: the preferred one, clamped to the levels the
     // source lists (Folia's omni.resolveAudioQuality).
     const level = omni.qualityFor(provider, quality)
-    const cached = streamCache.get(provider, id, level)
-    if (cached !== null) return cached
-    const stream = await omni.stream(provider, id, { cookie, session }, level)
-    streamCache.remember(provider, id, level, stream)
-    return stream
+    const loader = async () => {
+      const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+      const session = providerStore === undefined ? {} : await providerStore.session(provider)
+      return omni.stream(provider, id, { cookie, session }, level)
+    }
+    return provider === 'fnmusic' ? loader() : streamCache.resolve(provider, id, level, loader)
   }
 
   /**
@@ -420,7 +419,10 @@ export function createOnlineRoutes(deps) {
     }
     fail(res, 404, 'NOT_FOUND', '接口不存在')
   }
-  handle.clearDesktopMedia = desktopMedia.clear
+  handle.clearDesktopMedia = function () {
+    desktopMedia.clear()
+    streamCache.clear()
+  }
   return handle
 }
 

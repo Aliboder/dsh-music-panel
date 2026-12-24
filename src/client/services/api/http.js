@@ -28,6 +28,7 @@ async function getJson(url, options) {
   } catch (error) {
     body = null
   }
+  if (response.ok && options && options.acceptFailure && body && body.ok === false) return body
   if (!response.ok || body === null || body.ok !== true) {
     var message =
       body !== null && body.error && body.error.message ? body.error.message : 'HTTP ' + response.status

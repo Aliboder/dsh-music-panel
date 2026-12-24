@@ -525,3 +525,67 @@ test('代理拒绝分段时只回退一次，保留暂停和最后一次选择�
   assert.equal(audio.currentTime, 1770)
   assert.equal(audio.paused, true)
 })
+
+test('在线切歌只接管最后一次成功的响应，首个请求未完成时保留原曲', async t => {
+  let finishSecond
+  const { audio, requests } = podcastServer(t, 512, (n, reply) =>
+    n === 2 ? new Promise(resolve => { finishSecond = () => resolve(reply()) }) : reply())
+  const queue = ['a','b','c'].map(id => ({ ...episode(id), kind: 'song' }))
+  player.playList(queue, 0)
+  await settle()
+  audio.readyState = 4
+  audio.paused = false
+  const first = audio.src
+  player.next()
+  await settle()
+  assert.equal(player.getSnapshot().index, 0)
+  assert.equal(audio.src, first)
+  assert.equal(audio.paused, false)
+  player.next()
+  await settle()
+  assert.equal(requests[1].signal.aborted, true)
+  assert.equal(player.getSnapshot().index, 2)
+  finishSecond()
+  await settle()
+  assert.equal(player.getSnapshot().index, 2)
+  assert.equal(requests.length, 3)
+})
+
+test('新队列准备时暂停会丢弃这次切换', async t => {
+  let finish
+  const { audio } = podcastServer(t, 512, (n, reply) =>
+    n === 2 ? new Promise(resolve => { finish = () => resolve(reply()) }) : reply())
+  player.playList([episode('a')], 0)
+  await settle()
+  audio.readyState = 4
+  audio.paused = false
+  player.playList([episode('b')], 0)
+  await settle()
+  player.pause()
+  finish()
+  await settle()
+  assert.equal(audio.paused, true)
+  assert.equal(player.getSnapshot().queue[0].onlineId, 'a')
+})
+
+test('列表循环轻预取下一、下二和上一首，只解析地址，不下载邻曲', async t => {
+  const { audio, requests } = podcastServer(t, 512)
+  const urls = []
+  const fetchMock = globalThis.fetch
+  t.mock.method(globalThis, 'fetch', (url, options) => {
+    if (String(url).includes('prefetch=1')) urls.push(new URL(String(url), 'https://example.test').searchParams.get('id'))
+    return fetchMock(url, options)
+  })
+  const queue = ['a','b','c','d'].map(id => ({ ...episode(id), kind: 'song' }))
+  player.setPlayMode('random')
+  t.after(() => player.setPlayMode('sequence'))
+  player.playList(queue, 3)
+  await settle()
+  const order = player.getSnapshot().queue.map(track => track.onlineId)
+  audio.readyState = 4
+  audio.paused = false
+  audio.dispatch('playing')
+  await new Promise(resolve => setTimeout(resolve, 480))
+  assert.deepEqual(urls, order.slice(1))
+  assert.equal(requests.length, 1)
+})

@@ -13,6 +13,7 @@ export function createStreamUrlCache(options = {}) {
   const ttlMs = Number(options.ttlMs) > 0 ? Number(options.ttlMs) : 4 * 60 * 1000
   const now = typeof options.now === 'function' ? options.now : Date.now
   const entries = new Map()
+  const pending = new Map()
 
   function key(provider, id, quality) {
     return provider + ':' + id + ':' + quality
@@ -34,10 +35,28 @@ export function createStreamUrlCache(options = {}) {
   function remember(provider, id, quality, stream) {
     if (stream === null || typeof stream !== 'object' || typeof stream.url !== 'string' || stream.url === '') return
     entries.set(key(provider, id, quality), { stream, at: now() })
+    if (entries.size > 64) entries.delete(entries.keys().next().value)
+  }
+
+  // 预取和点播共用一次平台解析。清理、注销后，迟到的旧凭据不能写回。
+  function resolve(provider, id, quality, loader) {
+    const stamp = key(provider, id, quality)
+    const cached = get(provider, id, quality)
+    if (cached) return Promise.resolve(cached)
+    if (pending.has(stamp)) return pending.get(stamp)
+    const request = Promise.resolve().then(loader).then(stream => {
+      if (pending.get(stamp) === request) remember(provider, id, quality, stream)
+      return stream
+    }).finally(() => {
+      if (pending.get(stamp) === request) pending.delete(stamp)
+    })
+    pending.set(stamp, request)
+    return request
   }
 
   function drop(provider, id, quality) {
     entries.delete(key(provider, id, quality))
+    pending.delete(key(provider, id, quality))
   }
 
   function size() {
@@ -45,10 +64,18 @@ export function createStreamUrlCache(options = {}) {
   }
 
   function dropProvider(provider) {
+    for (const stamp of pending.keys()) {
+      if (stamp.startsWith(provider + ':')) pending.delete(stamp)
+    }
     for (const stamp of entries.keys()) {
       if (stamp.startsWith(provider + ':')) entries.delete(stamp)
     }
   }
 
-  return { key, get, remember, drop, dropProvider, size }
+  function clear() {
+    pending.clear()
+    entries.clear()
+  }
+
+  return { key, get, remember, drop, dropProvider, size, resolve, clear }
 }

@@ -49,3 +49,20 @@ test('空地址不缓存：一次失败不该把后面几分钟钉死', () => {
   cache.drop('qq', 'abc', 'high')
   assert.equal(cache.get('qq', 'abc', 'high'), null)
 })
+test('预取和点播合并请求，清理和注销不会被迟到的凭据覆盖', async () => {
+  for (const reset of [cache => cache.clear(), cache => cache.dropProvider('qq'), cache => cache.drop('qq','1','high')]) {
+    const cache = createStreamUrlCache()
+    let count = 0
+    const get = level => cache.resolve('qq', '1', level, async () => ({ url: 'url-' + ++count }))
+    const pending = get('high')
+    assert.equal(pending, get('high'))
+    reset(cache)
+    const current = await get('high')
+    await pending
+    assert.equal(current.url, 'url-2')
+    assert.equal((await get('high')).url, current.url)
+    assert.equal((await get('standard')).url, 'url-3')
+    cache.clear()
+    assert.equal(cache.size(), 0)
+  }
+})

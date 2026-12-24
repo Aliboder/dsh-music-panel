@@ -35,7 +35,7 @@ function onlineStreamUrl(provider, id, quality, direct) {
  * song, a preview clip, or no stream at all — and which failure case the Host told.
  * The player uses it for the preview notice and for the stop/skip rule.
  */
-function onlineStreamInfo(provider, id, quality) {
+function onlineStreamInfo(provider, id, quality, options) {
   var level =
     typeof quality === 'string' && quality !== ''
       ? quality
@@ -47,7 +47,8 @@ function onlineStreamInfo(provider, id, quality) {
       '&id=' +
       encodeURIComponent(id) +
       '&quality=' +
-      encodeURIComponent(level),
+      encodeURIComponent(level) + (options && options.prefetch ? '&prefetch=1' : ''),
+    { signal: options && options.signal, acceptFailure: true },
   )
 }
 

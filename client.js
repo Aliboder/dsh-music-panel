@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "e4af415e226c"
+    var CLIENT_BUILD = "3d7ba469ecd3"
 
     // ── src/client/app/runtime.js
     /**
@@ -19823,6 +19823,7 @@ window.__ModuleLoader__.load({
       } catch (error) {
         body = null
       }
+      if (response.ok && options && options.acceptFailure && body && body.ok === false) return body
       if (!response.ok || body === null || body.ok !== true) {
         var message =
           body !== null && body.error && body.error.message ? body.error.message : 'HTTP ' + response.status
@@ -19924,7 +19925,7 @@ window.__ModuleLoader__.load({
      * song, a preview clip, or no stream at all — and which failure case the Host told.
      * The player uses it for the preview notice and for the stop/skip rule.
      */
-    function onlineStreamInfo(provider, id, quality) {
+    function onlineStreamInfo(provider, id, quality, options) {
       var level =
         typeof quality === 'string' && quality !== ''
           ? quality
@@ -19936,7 +19937,8 @@ window.__ModuleLoader__.load({
           '&id=' +
           encodeURIComponent(id) +
           '&quality=' +
-          encodeURIComponent(level),
+          encodeURIComponent(level) + (options && options.prefetch ? '&prefetch=1' : ''),
+        { signal: options && options.signal, acceptFailure: true },
       )
     }
 
@@ -31518,24 +31520,34 @@ window.__ModuleLoader__.load({
         sessionPath: function () { return stats.get().path },
       })
 
-      /**
-       * Folia's light prefetch window (the next two songs and the previous one): a queue move
-       * should start with its lyric already local. Lyrics only — the Host resolves stream URLs
-       * per play, so there is nothing to prefetch for the audio element.
-       */
-      function prefetchLyricsAround() {
-        if (typeof MPLyricLoader === 'undefined' || MPLyricLoader === null) return
-        if (typeof MPLyricLoader.prefetch !== 'function') return
-        if (deps.getState().index < 0 || deps.getState().queue.length === 0) return
-        var around = []
-        for (var offset = -1; offset <= 2; offset += 1) {
-          var at = deps.getState().index + offset
-          if (at < 0 || at >= deps.getState().queue.length) continue
-          var item = deps.getState().queue[at]
-          if (item && item.onlineProvider && item.onlineProvider !== 'navidrome') around.push(item)
-        }
+      // Folia prefetchService 的窗口按实际播放表取，随机模式不重新洗牌。
+      function nearbyTracks() {
         var state = deps.getState()
-        MPLyricLoader.prefetch(around, state.queue[state.index + 1], state.queue[state.index])
+        var queue = state.queue
+        var seen = new Set([queue[state.index] && queue[state.index].path])
+        var tracks = []
+        if (state.index < 0 || queue.length < 2) return tracks
+        for (var offset of [1, 2, -1]) {
+          var at = state.index + offset
+          if (state.loop === 'all') at = (at + queue.length) % queue.length
+          var item = queue[at]
+          if (!item || seen.has(item.path)) continue
+          seen.add(item.path)
+          tracks.push(item)
+        }
+        return tracks
+      }
+
+      function prefetchLyricsAround() {
+        if (typeof MPLyricLoader === 'undefined' || !MPLyricLoader || typeof MPLyricLoader.prefetch !== 'function') return
+        var state = deps.getState()
+        var current = state.queue[state.index]
+        if (!current) return
+        var around = [current].concat(nearbyTracks()).filter(function (item) {
+          return item.onlineProvider && item.onlineProvider !== 'navidrome'
+        })
+        var next = nextQueueIndex(state.queue.length, state.index, state.loop)
+        MPLyricLoader.prefetch(around, state.queue[next], current)
       }
 
       function flushOnHide() {
@@ -31553,6 +31565,7 @@ window.__ModuleLoader__.load({
         resetSession: stats.resetSession,
         reportProviderPlayback: stats.reportProviderPlayback,
         reportPlayed: stats.reportPlayed,
+        nearbyTracks: nearbyTracks,
         prefetchLyricsAround: prefetchLyricsAround,
         reportCacheDistrust: stats.reportCacheDistrust,
         durationOf: stats.durationOf,
@@ -32623,6 +32636,8 @@ window.__ModuleLoader__.load({
       var tabId = 'music-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36)
       var LEADER_KEY = 'dsh-music-panel.player.leader'
       function emit() {
+        if (pendingSelection && pendingSelection.origin !== state.queue) cancelSelection()
+        if (sessionApi && actualPlaying()) scheduleNearby()
         playbackState.emit()
       }
 
@@ -32891,6 +32906,7 @@ window.__ModuleLoader__.load({
       function onPlaying(event) {
         if (!isActiveEvent(event)) return
         errorStreak = 0
+        scheduleNearby()
         // `play` only asks the element to start; `playing` means media is actually
         // advancing. The pause icon must not appear while a seek is still buffering.
         syncPlaying()
@@ -32921,7 +32937,7 @@ window.__ModuleLoader__.load({
         sessionApi.reportProviderPlayback(currentItem())
         sessionApi.flushListening(true)
         sessionApi.flushSessionPosition()
-        if (state.queue.length === 0) return
+        if (pendingSelection || state.queue.length === 0) return
         if (state.loop === 'one') {
           sessionApi.reportProviderPlayback(currentItem())
           sessionApi.resetSession(currentItem())
@@ -33197,14 +33213,9 @@ window.__ModuleLoader__.load({
 
       function playAfterLoudness(token) {
         var gate = loudnessGate === null ? Promise.resolve() : loudnessGate
-        // Resolve lyrics alongside source preparation. A local file's full profile
-        // is optional and can arrive after playback starts.
-        var lyrics = whenLyricReady(currentItem())
+        // Lyrics have their own loading state. Never hold an audible deck for network text.
+        void whenLyricReady(currentItem())
         gate
-          .then(function () {
-            if (token !== loadToken || pendingAutoplay !== true || audio === null) return null
-            return lyrics
-          })
           .then(function () {
             if (token !== loadToken || pendingAutoplay !== true || audio === null) return
             pendingAutoplay = false
@@ -33559,7 +33570,8 @@ window.__ModuleLoader__.load({
         if (token !== loadToken) return
         stopOnlineMse()
         prepareOnlineElement()
-        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+        var prepared = takePreparedStream()
+        var controller = prepared ? prepared.controller : typeof AbortController !== 'undefined' ? new AbortController() : null
         fetchAbort = controller
         var complete = onlineLoad !== null && onlineLoad.complete === true
         var podcast = item.kind === 'podcast'
@@ -33568,7 +33580,8 @@ window.__ModuleLoader__.load({
         options.headers = complete ? {} : mpOnlineRequestHeaders()
         // A failed native range gets a fresh sequential read, even if the source lies about Range.
         if (podcast && !complete) options.headers.Range = audioByteRange(0, null)
-        fetch(url, options)
+        var request = prepared ? Promise.resolve(prepared.response) : fetch(url, options)
+        request
           .then(function (response) {
             if (token !== loadToken) {
               if (response.body !== null) response.body.cancel().catch(function () {})
@@ -33678,13 +33691,79 @@ window.__ModuleLoader__.load({
         scheduleFailureSkip(next)
       }
 
-      function playOnlineEntry(item, token, loudness) {
-        onlineLoad = { target: null }
-        var playStream = function () {
-          // The first range determines whether the episode needs progressive playback.
+      // Keep the current deck and session intact until the Host has accepted the next
+      // media request. The response is handed to MSE/Blob once, including the first Range.
+      var pendingSelection = null
+      var nearby = null
+
+      function cancelSelection() {
+        var pending = pendingSelection
+        pendingSelection = null
+        if (pending && pending.controller) pending.controller.abort()
+      }
+
+      function cancelNearby() {
+        if (nearby === null) return
+        clearTimeout(nearby.timer)
+        if (nearby.controller) nearby.controller.abort()
+        nearby = null
+      }
+
+      function scheduleNearby() {
+        if (typeof onlineStreamInfo !== 'function' || !sessionApi || !sessionApi.nearbyTracks) return
+        var quality = normalizeAudioQuality(readPrefs().onlineQuality)
+        if (nearby && nearby.queue === state.queue && nearby.index === state.index &&
+            nearby.loop === state.loop && nearby.quality === quality) return
+        cancelNearby()
+        var tracks = sessionApi.nearbyTracks()
+        if (!tracks.length) return
+        var job = nearby = { queue: state.queue, index: state.index, loop: state.loop, quality: quality,
+          controller: typeof AbortController === 'function' ? new AbortController() : null }
+        job.timer = setTimeout(async function () {
+          if (nearby !== job) return
+          if (!actualPlaying()) { cancelNearby(); return }
+          sessionApi.prefetchLyricsAround()
+          for (var track of tracks) {
+            if (nearby !== job) return
+            if (!track.onlineProvider || !track.onlineId || track.podcastPaid || track.kind === 'podcast' ||
+                track.onlineProvider === 'fnmusic' || track.onlineProvider === 'navidrome') continue
+            try {
+              if (typeof Image === 'function' && typeof trackCoverSrc === 'function') {
+                var src = trackCoverSrc(track)
+                if (src) new Image().src = src
+              }
+              await onlineStreamInfo(track.onlineProvider, track.onlineId, quality,
+                { prefetch: true, signal: job.controller && job.controller.signal })
+            } catch (error) { /* Optional work never interrupts playback. */ }
+          }
+        }, 400)
+      }
+
+      async function prepareStream(item, controller) {
+        var signal = controller && controller.signal
+        var url = API + 'online/cache-info?provider=' + encodeURIComponent(item.onlineProvider)
+          + '&id=' + encodeURIComponent(item.onlineId || '')
+        var cached = await getJson(url, { signal: signal }).catch(function () { return null })
+        if (signal && signal.aborted) return null
+        if (cached && cached.cached === true) return cached
+        if (item.kind === 'podcast' || typeof onlineStreamInfo !== 'function') return {}
+        return onlineStreamInfo(item.onlineProvider, item.onlineId || '', undefined, { signal: signal })
+      }
+
+      function playOnlineEntry(item, token, loudness, prepared) {
+        onlineLoad = { target: null, prepared: prepared }
+        var controller = prepared ? prepared.controller : typeof AbortController === 'function' ? new AbortController() : null
+        fetchAbort = controller
+        var infoPromise = prepared ? Promise.resolve(prepared.info) : prepareStream(item, controller)
+        infoPromise.then(function (info) {
+          if (token !== loadToken || !info) { loudness.resolve(); return }
+          if (info.cached === true) {
+            var requested = normalizeAudioQuality(readPrefs().onlineQuality)
+            patch({ quality: info.quality === requested ? info.quality : requested, qualitySource: 'cache' })
+            startOnlineBlob(item, token, loudness)
+            return
+          }
           if (item.kind === 'podcast') {
-            // 队列里排到付费单集时上游同样没有完整音频（只剩几秒试听或干脆没有地址），
-            // 当取流失败会触发自动跳曲、一路刷到停住；这里直接说清原因并停在原地。
             if (item.podcastPaid === true) {
               onlineLoad = null
               loudness.resolve()
@@ -33695,71 +33774,30 @@ window.__ModuleLoader__.load({
             startOnlineBlob(item, token, loudness)
             return
           }
-          // Folia asks the provider for audio before it starts, and the answer says whether this
-          // account gets a preview clip; the notice belongs before sound, not after a duration check.
-          if (typeof onlineStreamInfo !== 'function') {
-            playOnlineMse(item, token, loudness)
+          if (info.ok === false) {
+            loudness.resolve()
+            reportOnlineFailure(item, info)
             return
           }
-          onlineStreamInfo(item.onlineProvider, item.onlineId || '')
-            .then(function (info) {
-              if (token !== loadToken) {
-                loudness.resolve()
-                return
-              }
-              if (info && info.ok === false) {
-                loudness.resolve()
-                reportOnlineFailure(item, info)
-                return
-              }
-              if (info && typeof info.quality === 'string' && info.quality !== '') {
-                patch({ quality: String(info.quality), qualitySource: 'online' })
-              }
-              if (info && info.preview === true && sessionApi.get().preview !== true) {
-                sessionApi.get().preview = true
-                sessionApi.get().clipStartMs = Math.max(0, Number(info.clipStartMs) || 0)
-                showToast(t('online.previewOnly'))
-              }
-              playOnlineMse(item, token, loudness)
-            }, function () {
-              // The extra question must never keep a song from starting.
-              if (token === loadToken) playOnlineMse(item, token, loudness)
-              else loudness.resolve()
-            })
-        }
-        // A copy already on disk plays first: it was written after a full play, so the gate
-        // below (which asks the platform) must not decide whether the cached song starts.
-        var infoUrl = API + 'online/cache-info?provider=' + encodeURIComponent(item.onlineProvider)
-          + '&id=' + encodeURIComponent(item.onlineId || '')
-        getJson(infoUrl)
-          .then(function (info) {
-            if (token !== loadToken) {
-              loudness.resolve()
-              return
-            }
-            if (info && info.cached === true) {
-              // The cached copy carries the level it was written at. If it is the level
-              // currently requested, that is the sound; otherwise the route will refetch and
-              // the displayed level is the requested one until the stream reports back.
-              var cachedQuality = info.quality ? String(info.quality) : ''
-              var requestedQuality = normalizeAudioQuality(readPrefs().onlineQuality)
-              patch({
-                quality: cachedQuality && cachedQuality === requestedQuality ? cachedQuality : requestedQuality,
-                qualitySource: 'cache',
-              })
-              startOnlineBlob(item, token, loudness)
-              return
-            }
-            playStream()
-          })
-          .catch(function () {
-            if (token !== loadToken) {
-              loudness.resolve()
-              return
-            }
-            playStream()
-          })
+          if (info.quality) patch({ quality: String(info.quality), qualitySource: 'online' })
+          if (info.preview === true && sessionApi.get().preview !== true) {
+            sessionApi.get().preview = true
+            sessionApi.get().clipStartMs = Math.max(0, Number(info.clipStartMs) || 0)
+            showToast(t('online.previewOnly'))
+          }
+          playOnlineMse(item, token, loudness)
+        }, function () {
+          if (token === loadToken) playOnlineMse(item, token, loudness)
+          else loudness.resolve()
+        })
       }
+
+      function takePreparedStream() {
+        var prepared = onlineLoad && onlineLoad.prepared
+        if (onlineLoad) onlineLoad.prepared = null
+        return prepared
+      }
+
       /** Folia-like current song, but with MediaSource owning the seekable ranges. */
       function playOnlineMse(item, token, loudness) {
         var MediaSourceCtor = typeof window !== 'undefined' ? (window.MediaSource || window.webkitMediaSource) : null
@@ -33767,9 +33805,11 @@ window.__ModuleLoader__.load({
           startOnlineBlob(item, token, loudness)
           return
         }
-        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+        var prepared = takePreparedStream()
+        var controller = prepared ? prepared.controller : typeof AbortController !== 'undefined' ? new AbortController() : null
         fetchAbort = controller
-        fetch(onlineUrlFor(item), { signal: controller ? controller.signal : undefined, headers: mpOnlineRequestHeaders() })
+        var request = prepared ? Promise.resolve(prepared.response) : fetch(onlineUrlFor(item), { signal: controller ? controller.signal : undefined, headers: mpOnlineRequestHeaders() })
+        request
           .then(function (response) {
             if (token !== loadToken) {
               if (response.body !== null) response.body.cancel().catch(function () {})
@@ -34156,8 +34196,46 @@ window.__ModuleLoader__.load({
         return typeof item.onlineUrl === 'string' ? item.onlineUrl : ''
       }
 
-      function load(at, autoplay) {
-        var item = state.queue[at]
+      function load(at, autoplay, replacement) {
+        var item = (replacement || state).queue[at]
+        if (!item) return
+        cancelSelection()
+        cancelFailureSkip()
+        cancelRadioWait()
+        if (!autoplay || !actualPlaying() || mpHifiActive() || mpHifiEligible(item) ||
+            !onlineUrlFor(item) || item === currentItem() || item.podcastPaid) {
+          commitLoad(at, autoplay, replacement)
+          return
+        }
+        abortCrossfade()
+        var controller = typeof AbortController === 'function' ? new AbortController() : null
+        var pending = pendingSelection = { at: at, origin: state.queue, replacement: replacement, controller: controller,
+          quality: normalizeAudioQuality(readPrefs().onlineQuality) }
+        void whenLyricReady(item)
+        prepareStream(item, controller).then(async function (info) {
+          if (pendingSelection !== pending || !info) return
+          if (info.ok === false) throw info
+          var headers = mpOnlineRequestHeaders()
+          if (item.kind === 'podcast') headers.Range = audioByteRange(0, null)
+          var response = await fetch(onlineUrlFor(item), { headers: headers, signal: controller && controller.signal })
+          if (pendingSelection !== pending) {
+            if (response.body) void response.body.cancel().catch(function () {})
+            return
+          }
+          if (!response.ok) throw await onlineStreamFailure(response)
+          pendingSelection = null
+          commitLoad(at, true, replacement, { info: info, response: response, controller: controller })
+        }).catch(function (error) {
+          if (pendingSelection !== pending) return
+          cancelSelection()
+          showToast(onlineFailureText(error.case || 'unreachable', { source: sourceLabelOf(item.onlineProvider) }),
+            PlayerOnlineFailure.SKIP_DELAY_MS)
+        })
+      }
+
+      function commitLoad(at, autoplay, replacement, prepared) {
+        cancelNearby()
+        var item = (replacement || state).queue[at]
         if (!item) return
         // A cancelled resume must not seek a different song to the previous position.
         if (pendingResumePath !== null && pendingResumePath !== item.path) pendingResumeSeconds = null
@@ -34191,6 +34269,10 @@ window.__ModuleLoader__.load({
         profileAbort = null
         prefetchedProfilePath = ''
         profileToken += 1
+        if (replacement) {
+          if (replacement.podcastMode === false) savedPodcastPlayback = null
+          state = playbackState.merge(replacement)
+        }
         state = playbackState.merge({
           index: at,
           currentTime: 0,
@@ -34264,7 +34346,7 @@ window.__ModuleLoader__.load({
         // first appended chunk starts sound; no full-file blob and no analysis gate.
         if (onlineUrlFor(item) !== '') {
           prepareOnlineElement()
-          playOnlineEntry(item, token, loudness)
+          playOnlineEntry(item, token, loudness, prepared)
           return
         }
         // Detach the old blob before revoking it: a revoked URL still
@@ -34560,6 +34642,7 @@ window.__ModuleLoader__.load({
       }
 
       function maybeCrossfade() {
+        if (pendingSelection) return
         if (xfadeActive || audio === null || analyser === null || audioContext === null) return
         var settings = readPrefs()
         if (crossfadeFadeSeconds(settings) <= 0) {
@@ -34885,6 +34968,10 @@ window.__ModuleLoader__.load({
       if (typeof prefsStore !== 'undefined' && prefsStore !== null && typeof prefsStore.subscribe === 'function') {
         prefsStore.subscribe(function (next) {
           syncGainMode(next)
+          if (pendingSelection && pendingSelection.quality !== normalizeAudioQuality(next.onlineQuality)) {
+            load(pendingSelection.at, true, pendingSelection.replacement)
+          }
+          if (actualPlaying()) scheduleNearby()
         })
       }
 
@@ -35165,25 +35252,13 @@ window.__ModuleLoader__.load({
         exitRadio: function () {
           return leaveRadio('api')
         },
-        playList: function (list, at) {
+        playList: function (list, at, podcastMode) {
           if (!list || list.length === 0) return
           if (!radioStarting && radioSession !== null) leaveRadio('replaced')
-          // A normal song selection ends podcast mode; the saved music queue is no longer
-          // the thing to restore, because the listener has chosen a new song queue.
-          if (state.podcastMode === true) {
-            savedPodcastPlayback = null
-            state = playbackState.merge({ podcastMode: false })
-          }
           var base = list.slice()
-          if (state.playMode === 'random') {
-            // 随机模式里开新队列：点的那首钉在随机表第一位，其余随机。
-            var table = shuffledTable(base, base[at] || null)
-            state = playbackState.merge({ baseQueue: base, queue: table, index: 0 })
-            load(0, true)
-            return
-          }
-          state = playbackState.merge({ baseQueue: base, queue: base.slice(), index: at })
-          load(at, true)
+          var random = state.playMode === 'random'
+          var table = random ? shuffledTable(base, base[at] || null) : base.slice()
+          load(random ? 0 : at, true, { baseQueue: base, queue: table, podcastMode: podcastMode === true })
         },
         /** Play an episode list without mixing it into the listener's music queue. */
         playPodcastList: function (list, at) {
@@ -35198,9 +35273,7 @@ window.__ModuleLoader__.load({
               loop: state.loop,
             }
           }
-          api.playList(list, at)
-          state = playbackState.merge({ podcastMode: true })
-          emit()
+          api.playList(list, at, true)
         },
         /** Leave podcast playback and restore the music queue the listener had before it. */
         exitPodcast: function () {
@@ -35256,22 +35329,15 @@ window.__ModuleLoader__.load({
             return
           }
           if (!sameQueue(list, state.queue)) {
-            if (radioSession !== null) leaveRadio('replaced')
-            var base = list.slice()
-            if (state.playMode === 'random') {
-              var table = shuffledTable(base, base[at] || null)
-              state = playbackState.merge({ baseQueue: base, queue: table, index: 0 })
-              load(0, true)
-              return
-            }
-            state = playbackState.merge({ baseQueue: base, queue: base.slice(), index: at })
-            load(at, true)
+            api.playList(list, at)
             return
           }
           load(at, true)
         },
         clearQueue: function () {
           if (radioSession !== null) leaveRadio('cleared')
+          cancelSelection()
+          cancelNearby()
           if (onlineLoad !== null || progressive !== null) {
             loadToken += 1
             cancelPendingFetch()
@@ -35404,6 +35470,8 @@ window.__ModuleLoader__.load({
           }
         },
         pause: function () {
+          cancelSelection()
+          cancelNearby()
           cancelRadioWait()
           cancelFailureSkip()
           if (typeof mpAction === 'function') mpAction('pause')
@@ -35430,21 +35498,24 @@ window.__ModuleLoader__.load({
         next: function () {
           if (typeof mpAction === 'function') mpAction('next')
           if (state.queue.length === 0) return
-          var next = nextQueueIndex(state.queue.length, state.index, state.loop)
+          var change = pendingSelection && pendingSelection.replacement
+          var next = nextQueueIndex((change || state).queue.length, pendingSelection ? pendingSelection.at : state.index, state.loop)
+          if (next < 0 && pendingSelection) return
           if (next < 0) {
             radioTryContinue()
             return
           }
-          load(next, true)
+          load(next, true, change)
         },
         prev: function () {
           if (typeof mpAction === 'function') mpAction('prev')
-          if (state.queue.length === 0) return
-          var previous = prevQueueIndex(state.queue.length, state.index, state.loop)
+          var change = pendingSelection && pendingSelection.replacement
+          var previous = prevQueueIndex((change || state).queue.length, pendingSelection ? pendingSelection.at : state.index, state.loop)
           if (previous < 0) return
-          load(previous, true)
+          load(previous, true, change)
         },
         seek: function (seconds) {
+          cancelSelection()
           // 短距离手动跳转也不应计入收听时间。
           sessionApi.get().lastTime = NaN
           if (typeof mpAction === 'function') mpAction('seek', { seconds: Math.round(Number(seconds) || 0) })
@@ -35650,6 +35721,8 @@ window.__ModuleLoader__.load({
         },
         clear: function () {
           if (radioSession !== null) leaveRadio('cleared')
+          cancelSelection()
+          cancelNearby()
           loadToken += 1
           cancelPendingFetch()
           abortCrossfade()
@@ -35675,6 +35748,8 @@ window.__ModuleLoader__.load({
           media.syncMediaSession()
         },
         suspend: function () {
+          cancelSelection()
+          cancelNearby()
           cancelRadioWait()
           if (progressive !== null) progressive.autoplay = false
           if (foliaTransport !== null) foliaTransport.pause(foliaTransport.getActiveDeck())
@@ -35682,6 +35757,8 @@ window.__ModuleLoader__.load({
         },
         destroy: function () {
           if (radioSession !== null) leaveRadio('destroyed')
+          cancelSelection()
+          cancelNearby()
           leaderElection.stopLeaderElection()
           loadToken += 1
           cancelPendingFetch()
