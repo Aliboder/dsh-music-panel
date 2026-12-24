@@ -10,7 +10,7 @@
 歌词 · Folia 歌词舞台 · 在线歌单 · 播放统计 · 音量均衡 · 均衡器
 
 [![npm](https://img.shields.io/npm/v/dsh-music-panel.svg?color=%235686fe)](https://www.npmjs.com/package/dsh-music-panel)
-[![release](https://img.shields.io/badge/release-0.51.2-5686fe)](https://github.com/Aliboder/dsh-music-panel/releases)
+[![release](https://img.shields.io/badge/release-0.51.3-5686fe)](https://github.com/Aliboder/dsh-music-panel/releases)
 [![CI](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/dsh-music-panel.svg)](LICENSE)
 
@@ -117,7 +117,7 @@ pnpm add dsh-music-panel
 ## 开发
 
 ```bash
-npm test
+npm test                  # 183 个测试文件
 npm run check
 node scripts/build-client.mjs
 node scripts/build-client.mjs --check
@@ -133,6 +133,7 @@ Host 在 index.js + src/host/**；客户端由 src/client/** 分片构建成入�
 
 - folia/src/**：按上游路径移植的歌词舞台、背景与逐字歌词渲染；src/folia-adapters/** 适配 DSH，src/folia-build/** 产出 bundle；
 - src/client/utils/lyrics/**：歌词解析、staff / 副歌 / 行过滤、icu-folia 分词；
+- 本地媒体库复用 Folia 的目录快照、增量比对和文件夹监听逻辑，DSH 负责文件读取与 SQLite 索引。
 - 在线层的能力位、注册表、统一门面和失败分类参考了 Folia 的架构；
 - 移植只改宿主边界（React props、播放时钟、主题、音频带、存储 / worker shim），渲染与解析尽量保持上游原样。
 
@@ -150,6 +151,7 @@ Host 在 index.js + src/host/**；客户端由 src/client/** 分片构建成入�
 **A real music player for DeepSeek Harness — local files, online providers, and your own Navidrome / Subsonic server in one queue.**
 
 - Local library, NetEase, NetEase podcasts, QQ Music, KuGou, Bodian, Qishui, Navidrome / Subsonic.
+- The local library opens from a saved SQLite index and checks for changes in the background. Click a song in the listening charts or play log to play it.
 - [LX Music](./docs/使用详情-英文.md) is opt-in. Import a trusted custom source script in Settings → Online & accounts. Requires a local installation of Edge, Chrome or Chromium.
 - 19 Folia lyric stages including Tune pixel lyrics, word-level timing, translations, cover-derived themes, and dynamic backgrounds.
 - Cloud playlists, recommendations, cloud drive, cache, EQ, ReplayGain-style leveling, and smart transitions.

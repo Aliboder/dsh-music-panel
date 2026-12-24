@@ -102,6 +102,8 @@ Folia 的在线层架构。
 
 ## Folia
 
+- 本地媒体库的目录快照、增量扫描及文件夹监听逻辑来自 Folia 0.8.2。对应镜像在 `folia/src/services/localMusicService.ts`、`folia/src/services/localLibraryAutoScan.ts`、`folia/src/utils/foliaIgnore.ts` 和 `folia/src/utils/localLibraryWatchRecords.ts`。由 `scripts/build-local-library.mjs` 构建为 `src/host/vendor/local-library-folia/scan.bundle.mjs`，文件系统与 SQLite 由 DSH Host 适配。
+
 - 歌词样式「调谐」来自 [Folia Tune 20381e2a](https://github.com/chthollyphile/folia-major/tree/20381e2ad5faa65f5effd6419c918ab10c8d1761/src/components/visualizer/tune)，镜像位于 `folia/src/components/visualizer/tune/`。角色预览沿用上游设置面板的像素画。
 
 - 洛雪音源的脚本管理、沙箱运行环境、网络出口、曲库、歌词和播放转发来自 [Folia sources/lxmusic](https://github.com/chthollyphile/folia-major/tree/20381e2ad5faa65f5effd6419c918ab10c8d1761/sources/lxmusic)。原始接入贡献者为 baixiao0919。插件不提供自定义源脚本。
