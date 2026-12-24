@@ -82,7 +82,7 @@ export async function scanLibraryRoot({ root, settings, previous, rebuild, signa
   const changed = await mapWithConcurrency(plan.changedEntries, IMPORT_CONCURRENCY, async ({ file }) => {
     signal.throwIfAborted()
     let retry = false
-    const track = await readTrack(root, file, () => { retry = true })
+    const track = await readTrack(root, file, () => { retry = true }, signal)
     progress.processed++
     // 解析器初始化失败或下载器尚未释放文件，下轮即使属性未变也重新读。
     if (retry) return { track: previousRows.get(file.path)?.track || track, version: -1 }

@@ -14,6 +14,11 @@ function fallbackTitle(name) {
   return dot > 0 ? base.slice(0, dot) : base
 }
 
+function visibleInConfig(track, view) {
+  if (view.hiddenTracks.has(track.path) || !view.settings.extensions.includes(track.ext)) return false
+  return !track.folder || track.folder.split(sep).length <= view.settings.depth
+}
+
 function uniqueTracks(tracks) {
   const seen = new Set()
   const out = []
@@ -67,8 +72,9 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
   let closed = false
   const statsWrites = new Set()
 
-  async function readTrack(root, file, retry) {
+  async function readTrack(root, file, retry, signal) {
     const meta = await readMeta(file.path, retry)
+    signal.throwIfAborted()
     const title = meta.title || fallbackTitle(file.path)
     const keys = searchKeysOf([title, meta.artist, meta.album].filter(Boolean).join(' '))
     return {
@@ -98,7 +104,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       index?.retain(roots)
       configKey = key
     }
-    return { roots, active, config, key, settings }
+    return { roots, active, config, key, settings, hiddenTracks: new Set(settings.hiddenTracks) }
   }
 
   function status() {
@@ -113,9 +119,9 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       root, previous, settings, signal, readTrack, progress: job.progress, rebuild: job.rebuild,
     })
     signal.throwIfAborted()
-    // 同 Folia：原来有歌的挂载点突然变空时保护旧索引。只在明确移入回收站或配置变更时接受空结果。
-    if (previous?.config === config && previous.tracks.length && !result.tracks.length &&
-        !previous.tracks.every(row => job.removedPaths.has(row.track.path))) throw Error('empty')
+    // 挂载点突然变空时，只要还有应当显示且未被明确移除的歌曲，就保护旧索引。
+    if (!result.tracks.length && previous?.tracks.some(({ track }) =>
+      visibleInConfig(track, view) && !job.removedPaths.has(track.path))) throw Error('empty')
     const { tracks, snapshot, changed, removed, unreadable } = result
     if (stats && changed.length) {
       const write = stats.ensure(changed.map(row => row.track.path))
@@ -155,7 +161,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
           // Never purge songs for an inaccessible root, including disconnected SMB shares.
           catalog.set(root, {
             ...previous, offline: true, warnings: [root + ': ' + reason],
-            tracks: previous?.tracks || [], config: previous?.config ?? view.config,
+            tracks: previous?.tracks || [], config: previous?.config, checkedConfig: view.config,
           })
         }
       }
@@ -180,9 +186,11 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       if (!state) continue
       warnings.push(...(state.warnings || []))
       if (state.offline) offlineRoots.push(root)
-      if (state.config !== view.config) continue
+      // 配置变动期间按新规则过滤旧快照，其他目录的设置不能让离线歌曲消失。
+      const filter = state.config !== view.config || state.unreadable?.size > 0
       scannedAt = Math.max(scannedAt, state.snapshot?.scannedAt || 0)
       for (const { track } of state.tracks) {
+        if (filter && !visibleInConfig(track, view)) continue
         const entry = snapshot[track.path]
         const missing = state.offline || state.unreadable?.has(track.path) || state.folders?.some(path => track.path.startsWith(path))
         if (missing) unavailable++
@@ -201,7 +209,11 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
   async function scan(options = {}) {
     const view = configure(await getSettings())
     if (paused || closed || !view.active.length) return render({ ...view, active: [] }, false)
-    const ready = view.active.every(root => catalog.get(root)?.config === view.config)
+    // 离线检查也算本轮已完成。保留原快照配置，等重连后再提交新配置。
+    const ready = view.active.every(root => {
+      const state = catalog.get(root)
+      return (state?.checkedConfig ?? state?.config) === view.config
+    })
     const explicit = options.refresh || options.rebuild
     // 文件监听/手动刷新期间的变动要在本轮结束后再核对，普通读请求复用在途任务。
     while (task && explicit) {

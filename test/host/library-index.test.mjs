@@ -91,6 +91,38 @@ test('重启直接返回 SQLite 索引，未变化不重读标签，更新与重
   assert.equal(fresh.cached, false, 'detaching a root forgets its saved catalog')
 })
 
+test('另一目录的隐藏设置不丢失离线曲库，轮询进度不反复启动检查', async t => {
+  const { home, root, create, config, file, second } = await setup(t)
+  const other = join(home, 'other')
+  const extra = join(other, 'other.oga')
+  await mkdir(other)
+  await writeFile(extra, 'other')
+  config.roots.push(other)
+  const library = create()
+  await library.scan()
+  const disk = join(home, 'detached')
+  await rename(root, disk)
+  assert.equal((await library.scan({ refresh: true })).unavailable, 2)
+  config.hiddenTracks = [extra]
+  const offline = await library.scan({ refresh: true })
+  assert.equal(offline.unavailable, 2)
+  assert.equal(offline.tracks.length, 2)
+  assert.equal((await library.scan({ current: true, background: true })).scanning, false)
+  config.depth = 0
+  const shallow = await library.scan({ refresh: true })
+  assert.deepEqual(shallow.tracks.map(t => t.path), [file])
+  config.depth = 4
+  config.hiddenTracks = [extra, file]
+  const restart = create()
+  const first = await restart.scan({ background: true })
+  assert.deepEqual(first.tracks.map(t => t.path), [second])
+  const checked = await idle(restart)
+  assert.equal(checked.scanning, false)
+  assert.equal(checked.unavailable, 1)
+  await rename(disk, root)
+  assert.equal((await restart.scan({ refresh: true })).unavailable, 0)
+})
+
 test('移动硬盘断开、空挂载点和重新连接，保留缓存且能恢复', async t => {
   const { home, root, create, parsed } = await setup(t)
   await create().scan()
