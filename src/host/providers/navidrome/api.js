@@ -335,3 +335,9 @@ export async function lyric(config, id) {
   }
 }
 
+
+// Folia navidromeService.scrobble, using the existing authenticated OpenSubsonic transport.
+export async function scrobble(config, songId, submission) {
+  if (!songId) throw new Error('Missing song id')
+  await requestJson(config, 'scrobble.view', { id: songId, time: String(Date.now()), submission: String(submission) })
+}

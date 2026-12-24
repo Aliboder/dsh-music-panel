@@ -402,6 +402,7 @@ var PREF_DEFAULTS = {
   playerChromeModeChosen: false,
   // Writing a real play to a music account is opt-in, as Folia's scrobble switch is.
   playbackReports: false,
+  navidromeReports: false,
   /** Folia's voice-input pause: Windows microphone capture pauses playback. */
   voiceInputPause: false,
   /** External TTS/voice plugins may duck the music through the audio-focus API. */

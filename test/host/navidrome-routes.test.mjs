@@ -199,6 +199,27 @@ test('logout accepts navidrome and clears the provider', async () => {
   assert.ok(store.cleared.includes('navidrome'), 'the stored session must be cleared')
 })
 
+test('Navidrome reports now playing separately and counts short tracks at half duration', async () => {
+  const calls = []
+  await withFetch(async url => {
+    const dest = new URL(url)
+    assert.equal(dest.pathname, '/rest/scrobble.view')
+    assert.equal(dest.searchParams.get('id'), 's1')
+    assert.equal(dest.hostname, 'nd.example.com')
+    calls.push(dest.searchParams.get('submission'))
+    return new Response(JSON.stringify(subsonic({})))
+  }, async () => {
+    for (const [kind, playedSeconds] of [['now-playing',1],['submission',9],['submission',10]]) {
+      const res = fakeRes()
+      await handle(fakeReq('/music/online/report-playback', 'POST', {}, JSON.stringify({
+        id: 's1', provider: 'navidrome', kind, playedSeconds, totalSeconds: 20,
+      })), res)
+      assert.equal(JSON.parse(res.body).reported, playedSeconds !== 9, res.body)
+    }
+  })
+  assert.deepEqual(calls, ['false','true'])
+})
+
 // ── runner ───────────────────────────────────────────────────────────────
 
 let failed = 0

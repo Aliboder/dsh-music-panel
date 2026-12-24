@@ -5,6 +5,8 @@
  */
 
 var MP_I18N_ZH_LIBRARY = {
+    'reports.nas': "Navidrome 播放上报",
+    'reports.hint': "同步正在播放。实际听满半首或 60 秒后记录一次播放，默认关闭。",
     'quality.style': "单独调整歌词样式",
     'quality.scale': "样式分辨率",
     'quality.aa': "样式抗锯齿",

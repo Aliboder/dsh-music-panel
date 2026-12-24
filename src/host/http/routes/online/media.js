@@ -1,3 +1,4 @@
+import { getNavidromeScrobbleThresholdSeconds } from '../../../vendor/local-library-folia/scan.bundle.mjs'
 /**
  * ReplayGain、副歌位置、播客、码率、上报与可播性检查。
  */
@@ -177,11 +178,16 @@ export async function handleMediaRoutes(ctx, req, res, route) {
       const provider = String(body?.provider || '')
       if (!isOnlineSource(provider)) return err(res, 400, 'BAD_PROVIDER', '未知平台')
       const playedSeconds = Math.max(0, Number(body?.playedSeconds) || 0)
-      if (playedSeconds < 30) return ok(res, 200, { ok: true, reported: false })
+      const nas = provider === 'navidrome'
+      if (nas && (!['now-playing', 'submission'].includes(body.kind) || !body.id || !Number.isFinite(playedSeconds))) {
+        return err(res, 400, 'BAD_REQUEST', 'Invalid Navidrome playback report')
+      }
+      const minimum = nas ? (body.kind === 'now-playing' ? 0 : getNavidromeScrobbleThresholdSeconds(Number(body.totalSeconds) * 1000)) : 30
+      if (playedSeconds < minimum) return ok(res, 200, { ok: true, reported: false })
       if (omni.capabilities(provider)?.playbackReports !== true) {
         return ok(res, 200, { ok: true, reported: false })
       }
-      if (!allowPlaybackReport()) return ok(res, 200, { ok: true, reported: false })
+      if (!(nas ? ctx.nasReports[body.kind].allow() : allowPlaybackReport())) return ok(res, 200, { ok: true, reported: false })
       try {
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
@@ -190,6 +196,7 @@ export async function handleMediaRoutes(ctx, req, res, route) {
           title: String(body?.title || ''),
           artist: String(body?.artist || ''),
         }, {
+          ...(nas ? { kind: body.kind } : {}),
           playedSeconds,
           totalSeconds: Number(body?.totalSeconds) || 0,
           quality: String(body?.quality || 'standard'),

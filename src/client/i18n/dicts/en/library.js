@@ -5,6 +5,8 @@
  */
 
 var MP_I18N_EN_LIBRARY = {
+    'reports.nas': "Report plays to Navidrome",
+    'reports.hint': "Share now playing and count a play after half the track or 60 seconds of listening. Off by default.",
     'quality.style': "Per-style quality",
     'quality.scale': "Style resolution",
     'quality.aa': "Style anti-aliasing",

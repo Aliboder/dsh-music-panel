@@ -190,3 +190,27 @@ test('日志中多次播放同一首歌，定位点中的记录，按当前页�
   assert.equal(api.p3StatsCurrent(entries[0], api.queue[1]), true)
   assert.equal(entries[0].track.statsLogAt, undefined)
 })
+
+test('Navidrome 单独授权，拖动不计入阈值，暂停再播不重复提交', () => {
+  const { context, audio, posts, tick } = recorder({ path: 'online:navidrome:1', onlineProvider: 'navidrome', onlineId: '1', durationSec: 180 })
+  audio.duration = 180
+  const prefs = { navidromeReports: false, playbackReports: true }
+  context.prefsStore = { get: () => prefs }
+  runInNewContext(source('components/library/tools.bundle.js'), context)
+  context.mpLibraryTools = context.createLibraryTools
+  const reports = () => posts.filter(row => row.url.endsWith('report-playback')).map(row => row.kind)
+  tick(2)
+  assert.deepEqual(reports(), [])
+  prefs.navidromeReports = true
+  tick(1)
+  audio.currentTime = 90
+  tick(1)
+  tick(56)
+  assert.deepEqual(reports(), ['now-playing'])
+  tick(1)
+  audio.paused = true
+  tick(5)
+  audio.paused = false
+  tick(8)
+  assert.deepEqual(reports(), ['now-playing','submission'])
+})

@@ -712,6 +712,15 @@ var isRelevantLocalLibraryChange = (record) => {
   return RELEVANT_EXTENSIONS.has(extension);
 };
 
+// folia/src/utils/navidromeScrobble.ts
+var FALLBACK_SCROBBLE_THRESHOLD_SECONDS = 60;
+var getNavidromeScrobbleThresholdSeconds = (durationMs) => {
+  if (!Number.isFinite(durationMs) || durationMs <= 0) {
+    return FALLBACK_SCROBBLE_THRESHOLD_SECONDS;
+  }
+  return Math.min(FALLBACK_SCROBBLE_THRESHOLD_SECONDS, durationMs / 1e3 * 0.5);
+};
+
 // src/folia-build/local-library.ts
 async function planImport(handle, songs, previous) {
   try {
@@ -727,6 +736,7 @@ export {
   createLyricPrematchStore,
   createWatchTimers,
   getFolderCoverPriority,
+  getNavidromeScrobbleThresholdSeconds,
   hasLegacyId3Tags,
   isIgnoredByFoliaMatchers,
   isRelevantLocalLibraryChange,

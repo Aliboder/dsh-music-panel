@@ -4,3 +4,4 @@ export { sanitizeDownloadFileName } from '../../folia/src/utils/downloadFileName
 export { normalizeLocalLibraryName, cleanLocalLibraryName, splitLocalLibraryArtistNames } from '../../folia/src/utils/localLibraryNames'
 export { createLocalMetadataFillQueue } from '../../folia/src/services/localMetadataFillQueue'
 export { normalizeLyricRenderQuality, normalizeLyricRenderOverride, resolveLyricRenderQuality, resolveLyricPixelRatio } from '../../folia/src/utils/lyricRenderQuality'
+export { NavidromeScrobbleSessionTracker } from '../../folia/src/utils/navidromeScrobble'

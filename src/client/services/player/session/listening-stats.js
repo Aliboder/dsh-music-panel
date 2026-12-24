@@ -40,7 +40,7 @@ function createListeningSession(deps) {
   function reportProviderPlayback(item) {
     if (item === null || item === undefined || item.kind === 'podcast' || session.reported === true) return
     if (session.preview === true) return
-    if (session.seconds < 30) return
+    if (item.onlineProvider === 'navidrome' || session.seconds < 30) return
     if (readPrefs().playbackReports !== true) return
     var provider = String(item.onlineProvider || '')
     if (provider === '' || typeof supports !== 'function' || !supports(provider, 'playbackReports')) return
@@ -147,6 +147,24 @@ function createListeningSession(deps) {
   }
 
   // Folia whenHeard 的自然进度判断。DSH 已有 timeupdate 和 mpv 两条采样通路。
+  function reportNavidrome(item, duration) {
+    if (session.preview || !item.onlineId || item.kind === 'podcast' || prefsStore.get().navidromeReports !== true) return
+    if (!session.scrobble) {
+      var Tracker = mpLibraryTools().NavidromeScrobbleSessionTracker
+      var total = duration
+      session.scrobble = new Tracker(function (event) {
+        postJson(API + 'online/report-playback', {
+          provider: 'navidrome', id: event.songId, kind: event.kind,
+          playedSeconds: session.seconds, totalSeconds: total,
+        }).catch(function () {})
+      })
+      session.scrobble.startSession(String(item.onlineId), total * 1000)
+      session.scrobble.handlePlaybackStart(session.seconds)
+    } else {
+      session.scrobble.handleProgress(session.seconds)
+    }
+  }
+
   function trackListening(snapshot) {
     var audio = snapshot || deps.getAudio()
     var item = deps.currentItem()
@@ -168,6 +186,7 @@ function createListeningSession(deps) {
     if (!paused && step > 0 && step <= MAX_STEP_SECONDS) {
       session.seconds += step
       session.pending += step
+      if (item.onlineProvider === 'navidrome') reportNavidrome(item, duration)
       var count = !session.preview && !session.counted && (duration > 30 || !duration)
         && session.seconds >= playThresholdOf(duration)
       if (count) session.counted = true

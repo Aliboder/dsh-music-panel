@@ -16,7 +16,7 @@ function playbackTab(scope) {
   var refreshOutputDevices = scope.refreshOutputDevices
     // Folia's 播放控制 page: 智能过渡 / 声音与设备 / 播放行为, then the plugin's own
     // extras (startup, online quality, reports, audio focus, sleep) in 插件.
-    var reportSupported = availableSources().some(function (provider) { return supports(provider, 'playbackReports') })
+    var reportSupported = availableSources().some(function (provider) { return provider !== 'navidrome' && supports(provider, 'playbackReports') })
     var crossfadeOn = crossfadeFadeSeconds(prefs) > 0
     // The mode is the only switch; `normalizeVolume` is the legacy mirror of it.
     var replayGainValue =
@@ -317,6 +317,14 @@ function playbackTab(scope) {
           value: prefs.playbackReports === true,
           onChange: function (value) { patchPrefs({ playbackReports: value }) },
         }),
+      ),
+      h(
+        SetRow,
+        {
+          key: 'navidrome-reports', label: t('reports.nas'), desc: t('reports.hint'),
+        },
+        h(Switch, { label: t('reports.nas'), value: prefs.navidromeReports === true,
+          onChange: function (value) { patchPrefs({ navidromeReports: value }) } }),
       ),
       h(
         SetRow,

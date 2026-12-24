@@ -214,8 +214,8 @@ export function createOnlineAdapter(spec) {
       return call('listeningRank', range, cookie, session)
     },
     reportPlayback(song, report, ctx) {
-      const { cookie } = parts(ctx)
-      return call('reportPlayback', song, report, cookie)
+      const { cookie, session } = parts(ctx)
+      return call('reportPlayback', song, report, cookie, session)
     },
 
     // ── account ───────────────────────────────────────────────────────────

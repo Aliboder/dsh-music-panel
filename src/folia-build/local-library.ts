@@ -21,3 +21,5 @@ export async function planImport(handle, songs, previous) {
         fileHandleMap.clear()
     }
 }
+
+export { getNavidromeScrobbleThresholdSeconds } from '../../folia/src/utils/navidromeScrobble'

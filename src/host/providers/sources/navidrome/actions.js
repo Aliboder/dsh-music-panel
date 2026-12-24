@@ -82,3 +82,7 @@ export async function loginPassword(body) {
     info: { serverVersion: info.serverVersion, type: info.type, nativeSongs },
   }
 }
+
+export function reportPlayback(provider, song, report, cookie, session) {
+  return ND.scrobble(navidromeConfig(session), song.id, report.kind === 'submission')
+}

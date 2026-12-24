@@ -7,6 +7,7 @@ const NAVIDROME_CAPABILITIES = {
   search: true,
   searchAlbums: true,
   playback: true,
+  playbackReports: true,
   lyrics: true,
   userPlaylists: true,
   playlistSongs: true,
