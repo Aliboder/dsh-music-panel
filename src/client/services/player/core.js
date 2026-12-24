@@ -87,6 +87,10 @@ function createPlayer() {
   var currentBlob = null
   /** Measured plan + fetched audio for the incoming side. */
   var xfadePrepared = null
+  var xfadeAbort = null
+  var xfadeDeclined = null
+  var xfadeRateElement = null
+  var transitionPrefs = [prefs.crossfadeEnabled, prefs.automixEnabled, prefs.crossfadeSeconds, prefs.onlineQuality].join('/')
   /** The track leaving on the ghost deck, kept until the fade lands (cache report, balance reading). */
   var xfadeOutgoing = null
   var xfadeOutgoingMeter = null
@@ -166,8 +170,8 @@ var mseFallbackToken = -1
   /** 缓存查询、取流和等待元数据期间只保留最后一次手动定位。 */
   var onlineLoad = null
   var renewalToken = -1
-  var requestPolicy = typeof __mpAudioBundle === 'function' ? __mpAudioBundle() : null
-  var onlineRequests = createOnlineRequests(requestPolicy, function (key, params) {
+  var playbackTools = typeof __mpAudioBundle === 'function' ? __mpAudioBundle() : null
+  var onlineRequests = createOnlineRequests(playbackTools, function (key, params) {
     showToast(t(key, params))
   })
 
@@ -346,6 +350,7 @@ var mseFallbackToken = -1
   var LEADER_KEY = 'dsh-music-panel.player.leader'
   function emit() {
     if (pendingSelection && pendingSelection.origin !== state.queue) cancelSelection()
+    if (xfadeNext >= 0 && xfadeAbort && xfadeAbort.item !== state.queue[xfadeNext]) abortCrossfade()
     if (sessionApi && actualPlaying()) scheduleNearby()
     playbackState.emit()
   }
@@ -1602,6 +1607,13 @@ var mseFallbackToken = -1
           seeking: function () { return pendingSeek !== null },
         }
         onlineMse = session
+        // Reuse the bounded stream already on its way to MSE for the local
+        // analysis. No second request, no collection for unknown/large files.
+        var total = mpStreamTotalBytes(response.headers)
+        var mixPrefs = readPrefs()
+        var parts = mixPrefs.automixEnabled && mixPrefs.crossfadeEnabled && total > 0 &&
+          total <= MP_MSE_MAX_STREAM_BYTES && !isPreviewSession() ? [] : null
+        var received = 0
         var sourceBuffer = null
         var queue = []
         var appending = false
@@ -1658,6 +1670,7 @@ var mseFallbackToken = -1
             if (done && !ended && mediaSource.readyState === 'open') {
               ended = true
               try { mediaSource.endOfStream() } catch (error) {}
+              session.complete = true
             }
             return
           }
@@ -1733,9 +1746,18 @@ var mseFallbackToken = -1
             session.reader.read().then(function (result) {
               if (failed || session.stopped) return
               if (result.done) {
+                if (parts && received === total && session === onlineMse && token === loadToken) {
+                  currentBlob = new Blob(parts, { type: mseMime })
+                }
+                parts = null
                 done = true
                 pump()
                 return
+              }
+              if (parts) {
+                received += result.value.byteLength
+                if (received > total) parts = null
+                else parts.push(result.value)
               }
               queue.push(result.value)
               pump()
@@ -1976,6 +1998,7 @@ var mseFallbackToken = -1
 
   function commitLoad(at, autoplay, replacement, prepared) {
     cancelNearby()
+    xfadeDeclined = null
     var item = (replacement || state).queue[at]
     if (!item) return
     // A cancelled resume must not seek a different song to the previous position.
@@ -2202,7 +2225,7 @@ var mseFallbackToken = -1
   function maybePrefetchNext() {
     if (xfadeActive || xfadePending || xfadePrepared !== null) return
     var settings = readPrefs()
-    if (crossfadeFadeSeconds(settings) <= 0) return
+    if (crossfadeFadeSeconds(settings) <= 0 || state.loop === 'one' || progressive || isPreviewSession()) return
     if (state.index < 0 || state.queue.length < 2) return
     var next = nextQueueIndex(state.queue.length, state.index, state.loop)
     if (next < 0 || next === state.index) return
@@ -2212,6 +2235,7 @@ var mseFallbackToken = -1
     if (!crossfadeNextAllowed(settings, currentItem(), item)) return
     if (prefetchedNext !== null && prefetchedNext.path === item.path) return
     if (prefetchAbort !== null) return
+    if (item === xfadeDeclined) return
     var token = prefetchToken
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null
     prefetchAbort = controller
@@ -2224,12 +2248,13 @@ var mseFallbackToken = -1
       .then(function (blob) {
         if (token !== prefetchToken) return
         prefetchAbort = null
-        // One track of memory at most; bigger files rely on the Host cache.
-        prefetchedNext =
-          blob.size > 80 * 1024 * 1024 ? null : { path: itemPath, blob: blob, gain: itemGain }
+        prefetchedNext = { path: itemPath, blob: blob, gain: itemGain }
       })
       .catch(function () {
-        if (token === prefetchToken) prefetchAbort = null
+        if (token === prefetchToken) {
+          prefetchAbort = null
+          xfadeDeclined = item
+        }
       })
   }
 
@@ -2251,6 +2276,11 @@ var mseFallbackToken = -1
     var token = (xfadeToken += 1)
     xfadePending = true
     xfadeNext = nextAt
+    var original = currentItem()
+    var smart = readPrefs().automixEnabled === true
+    var controller = typeof AbortController === 'function' ? new AbortController() : null
+    xfadeAbort = { controller: controller, item: item }
+    var current = function () { return token === xfadeToken && state.queue[nextAt] === item && currentItem() === original }
     var outgoingBlob = currentBlob
     var nextBlob = null
     /** The platform's own gain, seen on the incoming stream's headers. */
@@ -2259,26 +2289,20 @@ var mseFallbackToken = -1
     var cachedBlob = cached === null ? null : cached.blob
     Promise.all([
       outgoingBlob
-        ? analyzeTransitionBlob(outgoingBlob)
-            .then(function (result) {
-              return result.envelope
-            })
-            .catch(function () {
-              return null
-            })
+        ? analyzeTransitionBlob(outgoingBlob, original, smart, current).catch(function () { return null })
         : Promise.resolve(null),
       (cachedBlob !== null
         ? Promise.resolve(cachedBlob).then(function (blob) {
             nextPlatformGain = cached === null ? null : cached.gain || null
             return blob
           })
-        : fetchTrackBlob(item, undefined, function (headers) {
+        : fetchTrackBlob(item, controller && controller.signal, function (headers) {
             nextPlatformGain = readReplayGainHeaders(headers)
           })
       )
         .then(function (blob) {
           nextBlob = blob
-          return analyzeTransitionBlob(blob)
+          return current() ? analyzeTransitionBlob(blob, item, smart, current) : null
         })
         .catch(function () {
           return null
@@ -2286,22 +2310,40 @@ var mseFallbackToken = -1
       // The incoming song's own figures, so its deck can carry the mode's gain before it sounds.
       fetchReplayGainInfo(item),
     ]).then(function (results) {
-      if (token !== xfadeToken || audio === null) return
+      if (!current() || audio === null) return
+      var outgoing = results[0] && results[0].envelope
       var incoming = results[1]
       if (nextBlob === null || incoming === null) {
+        xfadeDeclined = item
         abortCrossfade()
         return
       }
       // The prefetched blob now lives in the prepared plan.
       releasePrefetched()
       var duration = state.duration > 0 ? state.duration : isFinite(audio.duration) ? audio.duration : 0
-      var currentProfile = currentItem() === null ? null : profileFor(currentItem().path)
-      var nextProfile = item === null ? null : profileFor(item.path)
-      var plan = crossfadePlan(
+      var currentProfile = results[0] && results[0].profile || profileFor(original.path)
+      var nextProfile = incoming.profile || profileFor(item.path)
+      var audioApi = playbackTools
+      var autoPlan = null
+      if (smart && audioApi && typeof audioApi.planForMode === 'function') {
+        var lyricLines = typeof MPLyricLoader !== 'undefined' && MPLyricLoader && MPLyricLoader.cachedLines
+        autoPlan = audioApi.planForMode(
+          { mode: 'automix', performance: false },
+          { duration: duration, profile: currentProfile, lines: lyricLines ? lyricLines(original) : null },
+          { duration: incoming.envelope.duration, profile: nextProfile, lines: lyricLines ? lyricLines(item) : null },
+          currentProfile && currentProfile.bpm || null, audio.currentTime,
+        )
+        if (autoPlan.kind !== 'fade') {
+          xfadeDeclined = item
+          abortCrossfade()
+          return
+        }
+      }
+      var plan = autoPlan ? { startInNext: autoPlan.inStart, overlap: autoPlan.overlap } : crossfadePlan(
         {
           duration: duration,
-          outroQuietSec: results[0] && typeof results[0].outroQuietSec === 'number'
-            ? results[0].outroQuietSec
+          outroQuietSec: outgoing && typeof outgoing.outroQuietSec === 'number'
+            ? outgoing.outroQuietSec
             : currentProfile && typeof currentProfile.bodyOut === 'number' ? currentProfile.bodyOut : 0,
         },
         {
@@ -2314,55 +2356,20 @@ var mseFallbackToken = -1
         { prefs: readPrefs(), remaining: duration - audio.currentTime },
       )
       if (plan === null) {
+        xfadeDeclined = item
         abortCrossfade()
         return
       }
-      var audioApi = typeof __mpAudioBundle === 'function' ? __mpAudioBundle() : null
-      if (audioApi !== null && typeof window !== 'undefined') window.__mpFoliaAudio = audioApi
-      var periodSec = nextProfile && typeof nextProfile.bpm === 'number' && nextProfile.bpm > 0 ? 60 / nextProfile.bpm : null
-      var nextBeatIn = null
-      if (periodSec !== null) {
-        var phase = ((plan.startInNext - (typeof nextProfile.beatOffset === 'number' ? nextProfile.beatOffset : 0)) % periodSec + periodSec) % periodSec
-        nextBeatIn = phase === 0 ? 0 : periodSec - phase
-      }
-      var shape = null
-      if (audioApi !== null && typeof audioApi.planBlendShape === 'function') {
-        shape = audioApi.planBlendShape({
-          overlap: plan.overlap,
-          outgoingDb: results[0] ? results[0].loudnessDb : null,
-          nextBeatIn: nextBeatIn,
-          periodSec: periodSec,
-          minOverlap: CROSSFADE_MIN_SECONDS,
-          maxOverlap: CROSSFADE_MAX_SECONDS,
-        })
-      }
-      var styled = null
-      var profileApi = typeof __mpProfileBundle === 'function' ? __mpProfileBundle() : null
-      if (profileApi !== null && typeof profileApi.chooseTransitionStyle === 'function' && typeof profileApi.shapeBlend === 'function') {
-        var styleChoice = profileApi.chooseTransitionStyle({ from: currentProfile, to: nextProfile })
-        var baseOverlap = shape !== null && typeof shape.overlap === 'number' ? shape.overlap : plan.overlap
-        var scaledOverlap = Math.max(
-          CROSSFADE_MIN_SECONDS,
-          Math.min(CROSSFADE_MAX_SECONDS, baseOverlap * (typeof styleChoice.lengthScale === 'number' ? styleChoice.lengthScale : 1)),
-        )
-        styled = profileApi.shapeBlend({
-          style: styleChoice.style,
-          room: Math.max(0, duration - audio.currentTime),
-          overlap: scaledOverlap,
-          crossover: shape !== null ? shape.crossover : 0.5,
-          nextBeatIn: nextBeatIn,
-          periodSec: periodSec,
-          incomingLeadIn: plan.startInNext,
-        })
-      }
-      if (styled !== null && typeof styled.overlap === 'number' && styled.overlap > 0) {
-        plan.overlap = styled.overlap
-      } else {
-        var keyScale = crossfadeKeyLengthScale(crossfadeKeyRelation(currentProfile, nextProfile))
-        if (keyScale !== 1) {
-          plan.overlap = Math.max(CROSSFADE_MIN_SECONDS, Math.min(CROSSFADE_MAX_SECONDS, plan.overlap * keyScale))
-        }
-      }
+      // Plain crossfade keeps the chosen maximum. Automix shapes the window
+      // when the spare deck actually starts.
+      var shape = !autoPlan && audioApi ? audioApi.planBlendShape({
+        overlap: plan.overlap,
+        outgoingDb: outgoing ? outgoing.loudnessDb : null,
+        nextBeatIn: null,
+        periodSec: null,
+        minOverlap: CROSSFADE_MIN_SECONDS,
+        maxOverlap: crossfadeFadeSeconds(readPrefs()),
+      }) : null
       // The incoming song's figures are kept on the song now, so its deck can carry the
       // mode's gain before it sounds and the panel already knows them when it arrives.
       rememberGainRecord(item, playbackSourceKind(item) === 'online'
@@ -2371,20 +2378,27 @@ var mseFallbackToken = -1
       xfadePrepared = {
         nextAt: nextAt,
         plan: plan,
-        crossover: styled !== null ? styled.crossover : shape !== null ? shape.crossover : 0.5,
-        hold: styled !== null ? styled.hold : 0,
-        together: styled !== null ? styled.together : 0,
-        style: styled !== null ? styled.style : 'plainBlend',
+        item: item,
+        autoPlan: autoPlan,
+        fromProfile: currentProfile,
+        toProfile: nextProfile,
+        outgoingDb: outgoing ? outgoing.loudnessDb : null,
+        crossover: shape !== null ? shape.crossover : 0.5,
         blob: nextBlob,
         duration: incoming.envelope ? incoming.envelope.duration : 0,
       }
       xfadePending = false
       maybeCrossfade()
+    }).catch(function () {
+      if (token !== xfadeToken) return
+      xfadeDeclined = item
+      abortCrossfade()
     })
   }
 
   function maybeCrossfade() {
-    if (pendingSelection) return
+    if (pendingSelection || progressive || isPreviewSession() || state.duration > 720) return
+    if (onlineMse && !onlineMse.complete) return
     if (xfadeActive || audio === null || analyser === null || audioContext === null) return
     var settings = readPrefs()
     if (crossfadeFadeSeconds(settings) <= 0) {
@@ -2394,8 +2408,11 @@ var mseFallbackToken = -1
     var duration = state.duration > 0 ? state.duration : isFinite(audio.duration) ? audio.duration : 0
     var remaining = duration - audio.currentTime
     if (xfadePrepared !== null) {
-      if (remaining <= xfadePrepared.plan.overlap + 0.25) {
-        if (remaining > 0.35) beginCrossfadePlayback(xfadePrepared)
+      var transition = xfadePrepared.autoPlan
+      var start = transition ? transition.outStart : duration - xfadePrepared.plan.overlap
+      if (!actualPlaying() || state.queue[xfadePrepared.nextAt] !== xfadePrepared.item) return abortCrossfade()
+      if (audio.currentTime >= start - 0.25) {
+        if (remaining > 0.05) beginCrossfadePlayback(xfadePrepared)
         else abortCrossfade()
       }
       return
@@ -2404,6 +2421,8 @@ var mseFallbackToken = -1
     if (state.index < 0 || state.queue.length < 2) return
     var next = nextQueueIndex(state.queue.length, state.index, state.loop)
     if (next < 0 || next === state.index) return
+    if (state.queue[next] === xfadeDeclined || prefetchAbort !== null) return
+    if (onlineRequests.cooling(state.queue[next].onlineProvider, 'prefetch')) return
     if (!crossfadeNextAllowed(settings, currentItem(), state.queue[next])) return
     var should = crossfadeShouldStart({
       prefs: settings,
@@ -2442,24 +2461,39 @@ var mseFallbackToken = -1
     xfadeActive = true
     xfadePending = false
     xfadeAdopted = false
+    var options = {
+      valid: function () { return token === xfadeToken && state.queue[prepared.nextAt] === prepared.item && actualPlaying() },
+      timing: prepared.autoPlan ? function () {
+        var timing = playbackTools.automixTiming(prepared.autoPlan, prepared.fromProfile, prepared.toProfile,
+          audio.currentTime, audio.duration || state.duration, prepared.outgoingDb)
+        if (!timing) return null
+        xfadeRateElement = audio
+        playbackTools.applyTempoBend(audio, timing.applied)
+        fade = timing.hold + timing.seconds
+        return timing
+      } : null,
+      seconds: fade,
+      crossover: prepared.crossover,
+      hold: 0,
+      together: 0,
+      startAt: prepared.plan.startInNext,
+      replayGainDb: prepared.gainDb,
+      setActive: false,
+    }
     foliaTransport
-      .crossfadeTo(incomingDeck, objectUrlB, {
-        seconds: fade,
-        crossover: prepared.crossover,
-        hold: prepared.hold || 0,
-        together: prepared.together || 0,
-        startAt: prepared.plan.startInNext,
-        replayGainDb: prepared.gainDb,
-        setActive: false,
-      })
+      .crossfadeTo(incomingDeck, objectUrlB, options)
       .then(function (started) {
-        if (!started || token !== xfadeToken) return abortCrossfade()
+        if (token !== xfadeToken) return
+        if (!started) {
+          xfadeDeclined = prepared.item
+          return abortCrossfade()
+        }
         adoptIncoming(token)
         if (xfadeTimer !== null) clearTimeout(xfadeTimer)
         xfadeTimer = setTimeout(function () {
           xfadeTimer = null
           finishCrossfade(token)
-        }, Math.max(200, fade * 1000 - 40))
+        }, fade * 1000 + 150)
       })
       .catch(function () {
         if (token === xfadeToken) abortCrossfade()
@@ -2497,6 +2531,9 @@ var mseFallbackToken = -1
     if (nextAt < 0 || !state.queue[nextAt]) return abortCrossfade()
     sessionApi.flushListening(true)
     sessionApi.flushSessionPosition()
+    // The outgoing element can drain its completed SourceBuffer. A seek on
+    // the new deck must never go through the previous track's MSE session.
+    stopOnlineMse()
     if (progressive !== null) cancelPendingFetch()
     swapDecks()
     var item = state.queue[nextAt]
@@ -2523,6 +2560,8 @@ var mseFallbackToken = -1
       gainTags: gainRecordFor(item),
     })
     xfadePrepared = null
+    xfadeDeclined = null
+    xfadeAbort = null
     xfadeAdopted = true
     xfadeNext = -1
     sessionApi.resetSession(item)
@@ -2537,11 +2576,21 @@ var mseFallbackToken = -1
     maybePrefetchNext()
   }
 
+  function resetMix() {
+    if (xfadeAbort && xfadeAbort.controller) xfadeAbort.controller.abort()
+    xfadeAbort = null
+    if (xfadeRateElement === null) return
+    playbackTools.resetTempoBend(xfadeRateElement)
+    xfadeRateElement = null
+    if (foliaGraph && foliaGraph.resetMix) foliaGraph.resetMix()
+  }
+
   /** The overlap is over: silence and release the outgoing element. */
   function finishCrossfade(token) {
     if (token !== xfadeToken) return
     // Timers can race under throttling; never leave the UI on the ghost.
     if (!xfadeAdopted && xfadePrepared !== null) adoptIncoming(token)
+    resetMix()
     xfadeActive = false
     xfadePending = false
     xfadeAdopted = false
@@ -2595,6 +2644,7 @@ var mseFallbackToken = -1
   function abortCrossfade() {
     if (!xfadePending && !xfadeActive && xfadeTimer === null && xfadePrepared === null) return
     xfadeToken += 1
+    resetMix()
     xfadePending = false
     xfadeActive = false
     xfadeAdopted = false
@@ -2692,12 +2742,16 @@ var mseFallbackToken = -1
   }
 
   function transportFailed(info) {
-    if (progressive !== null && transportIsActive(info)) {
+    if (!transportIsActive(info)) {
+      if (xfadeActive && !xfadeAdopted) abortCrossfade()
+      return
+    }
+    if (progressive !== null) {
       if (audio && audio.error && (audio.error.code === 2 || audio.error.code === 4) && renewProgressive(progressive)) return
       retryProgressiveAsBlob()
       return
     }
-    if (onlineLoad !== null && transportIsActive(info)) cancelPendingFetch()
+    if (onlineLoad !== null) cancelPendingFetch()
     onError(info)
   }
 
@@ -2711,6 +2765,14 @@ var mseFallbackToken = -1
   if (typeof prefsStore !== 'undefined' && prefsStore !== null && typeof prefsStore.subscribe === 'function') {
     prefsStore.subscribe(function (next) {
       syncGainMode(next)
+      var transition = [next.crossfadeEnabled, next.automixEnabled, next.crossfadeSeconds, next.onlineQuality].join('/')
+      if (transitionPrefs !== transition) {
+        transitionPrefs = transition
+        xfadeDeclined = null
+        abortCrossfade()
+        cancelPrefetch()
+        if (actualPlaying()) maybePrefetchNext()
+      }
       if (pendingSelection && pendingSelection.quality !== normalizeAudioQuality(next.onlineQuality)) {
         load(pendingSelection.at, true, pendingSelection.replacement)
       }
@@ -2885,6 +2947,8 @@ var mseFallbackToken = -1
     attachAudio: function (el) {
       if (mpHifiActive()) mpHifiStop()
       if (audio === el && (el === null || foliaGraph !== null)) return
+      cancelSelection()
+      cancelNearby()
       abortCrossfade()
       cancelPrefetch()
       if (audio !== null) audio = null
@@ -3078,6 +3142,8 @@ var mseFallbackToken = -1
       load(at, true)
     },
     clearOnlineRequests: function () {
+      xfadeDeclined = null
+      abortCrossfade()
       cancelSelection()
       cancelNearby()
       cancelPrefetch()
@@ -3086,10 +3152,11 @@ var mseFallbackToken = -1
     clearQueue: function () {
       if (radioSession !== null) leaveRadio('cleared')
       api.clearOnlineRequests()
-      if (onlineLoad !== null || progressive !== null) {
-        loadToken += 1
-        cancelPendingFetch()
-      }
+      loadToken += 1
+      stopOnlineMse()
+      cancelPendingFetch()
+      currentBlob = null
+      currentLoudnessBlob = null
       if (mpHifiActive()) mpHifiStop()
       if (audio !== null) audio.pause()
       state = playbackState.merge({
@@ -3479,10 +3546,10 @@ var mseFallbackToken = -1
       if (radioSession !== null) leaveRadio('cleared')
       api.clearOnlineRequests()
       loadToken += 1
+      stopOnlineMse()
       cancelPendingFetch()
-      abortCrossfade()
-      cancelPrefetch()
       currentBlob = null
+      currentLoudnessBlob = null
       releaseObjectUrl()
       if (foliaTransport !== null) {
         foliaTransport.stop(foliaTransport.getActiveDeck())
@@ -3503,6 +3570,7 @@ var mseFallbackToken = -1
       media.syncMediaSession()
     },
     suspend: function () {
+      abortCrossfade()
       cancelSelection()
       cancelNearby()
       cancelRadioWait()
@@ -3515,7 +3583,10 @@ var mseFallbackToken = -1
       api.clearOnlineRequests()
       leaderElection.stopLeaderElection()
       loadToken += 1
+      stopOnlineMse()
       cancelPendingFetch()
+      currentBlob = null
+      currentLoudnessBlob = null
       releaseObjectUrl()
       if (foliaTransport !== null) {
         foliaTransport.dispose()

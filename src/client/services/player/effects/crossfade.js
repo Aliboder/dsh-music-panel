@@ -4,7 +4,7 @@
  * The goal is one switch, like a "smart transition": the engine analyses how
  * the current track ends and how the next one begins, then picks both the cut
  * point and the overlap length itself. Loudness is the signal we can measure
- * cheaply and reliably — no beat grid, no segment model.
+ * cheaply and reliably. Automix uses Folia's separate measured planner.
  */
 
 var CROSSFADE_MAX_SECONDS = 25
@@ -54,6 +54,8 @@ function crossfadeSameAlbum(current, next) {
  */
 function crossfadeNextAllowed(prefs, current, next) {
   if (!current || !next) return false
+  if (current.kind === 'podcast' || next.kind === 'podcast' || next.podcastPaid) return false
+  if (Number(current.durationSec) > 720 || Number(next.durationSec) > 720) return false
   if (String(current.path) === String(next.path)) return false
   if (crossfadeSameAlbum(current, next)) return false
   return true
@@ -116,7 +118,7 @@ function crossfadeShouldStart(input) {
   var time = Number(s.currentTime)
   if (!(duration > 0) || !(time >= 0)) return false
   var remaining = duration - time
-  if (remaining > CROSSFADE_PREPARE_SECONDS) return false
+  if (remaining > (s.prefs.automixEnabled ? 48 : CROSSFADE_PREPARE_SECONDS)) return false
   // Too close to the end to build anything that finishes inside the track.
   if (remaining <= 0.5) return false
   return true

@@ -27,6 +27,12 @@ function createTrackBlobReader(deps) {
       return fetch(resolvedOnlineUrl, options).then(function (response) {
         report(response)
         if (!response.ok) throw new Error('HTTP ' + response.status)
+        // A transition must never turn a long progressive stream into a full download.
+        var total = mpStreamTotalBytes(response.headers)
+        if (total === null || total > MP_MSE_MAX_STREAM_BYTES || response.headers.get('x-music-preview') === '1') {
+          if (response.body) void response.body.cancel().catch(function () {})
+          throw new Error('progressive stream')
+        }
         return response.blob()
       })
     }
@@ -58,9 +64,18 @@ function createTrackBlobReader(deps) {
    * not measured here — the song's 音频增益 mode owns it (Folia's applyReplayGain), and
    * the incoming deck is written with the mode's decision instead.
    */
-  function analyzeTransitionBlob(blob) {
-    return decodeBlob(blob).then(function (buffer) {
-      return { envelope: analyzeTransitionBuffer(buffer) }
+  function analyzeTransitionBlob(blob, track, smart, current) {
+    return decodeBlob(blob).then(async function (buffer) {
+      if (!current()) return null
+      var envelope = analyzeTransitionBuffer(buffer)
+      var profile = profileFor(track.path)
+      if (smart && (!profile || profile.partial) && buffer.duration <= 720) {
+        try {
+          profile = await fullProfileOfBuffer(buffer, false)
+          if (profile && current()) noteProfile(track.path, profile)
+        } catch (error) { /* The envelope alone is still usable. */ }
+      }
+      return { envelope: envelope, profile: profile }
     })
   }
 

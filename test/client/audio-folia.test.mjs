@@ -178,3 +178,27 @@ close(outGain.gain.value, 0, 'outgoing curve ends silent')
 close(inGain.gain.value, 1, 'incoming curve ends at unity')
 
 console.log('audio-folia.test.mjs ok')
+
+// Beat alignment and clock conversion use metadata only. No model or audio fixture.
+const transitionTrack = bpm => ({
+  duration: 180, lines: null, profile: {
+    bpm, outroBpm: bpm, beatOffset: .1, downbeatOffset: .1, headDownbeatOffset: .1,
+    beatsPerBar: 4, leadIn: .2, bodyOut: 2, tailDb: -18, headDb: -18, partial: false, sections: [],
+  },
+})
+const sourceTrack = transitionTrack(120)
+for (const [bpm, rate] of [[122, 122 / 120], [97, 1], [120, 1]]) {
+  const nextTrack = transitionTrack(bpm)
+  const plan = audio.planForMode({mode:'automix', performance:false}, sourceTrack, nextTrack, 120, 136)
+  assert.equal(plan.kind, 'fade')
+  assert.ok(plan.inStart > 0 && plan.outStart >= 136)
+  const timing = audio.automixTiming(plan, sourceTrack.profile, nextTrack.profile, plan.outStart - .1, 180, -18)
+  close(timing.applied, rate, 'Folia only bends nearby tempi')
+  assert.ok(timing.hold >= 0 && timing.seconds > 0)
+  assert.ok(timing.seconds * timing.applied <= plan.overlap + .001)
+  assert.equal(audio.automixTiming(plan, sourceTrack.profile, nextTrack.profile, 180, 180, -18), null)
+}
+const unmeasured = { duration: 180, profile: null, lines: null }
+const fallback = audio.planForMode({mode:'automix'}, unmeasured, unmeasured, null, 140)
+assert.equal(fallback.stretch, 1)
+assert.ok(fallback.overlap <= 5)

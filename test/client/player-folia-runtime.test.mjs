@@ -202,7 +202,17 @@ const window = {
     return context
   },
   localStorage: {
-    getItem: (key) => (key === 'music.prefs.v2' ? JSON.stringify({ volume: 0.37 }) : null),
+    getItem: (key) => {
+      if (key === 'music.profile.v1') {
+        const profile = bpm => ({
+          bpm, outroBpm: bpm, beatOffset: 0.1, downbeatOffset: 0.1, headDownbeatOffset: 0.1,
+          beatsPerBar: 4, leadIn: 0.2, bodyOut: 2, headDb: -18, tailDb: -18, programLoudness: -14,
+          partial: false, sections: [],
+        })
+        return JSON.stringify({ 'from.wav': profile(120), 'to.wav': profile(122) })
+      }
+      return key === 'music.prefs.v2' ? JSON.stringify({ volume: 0.37 }) : null
+    },
     setItem: (key, value) => { window.localStorage.__saved = { key, value } },
   },
   addEventListener() {},
@@ -618,4 +628,38 @@ test('原生网络错误只刷新一次地址，刷新期间改位置和暂停�
   await settle()
   assert.equal(audio.currentTime, 1920)
   assert.equal(audio.paused, true)
+})
+
+test('轻量 Automix 使用已有画像对拍，暂停会复原退出的 deck', async t => {
+  const original = window.localStorage.getItem
+  t.mock.method(window.localStorage, 'getItem', key => key === 'music.prefs.v2'
+    ? JSON.stringify({ crossfadeEnabled:true, automixEnabled:true, replayGainMode:'off' })
+    : original(key))
+  // 空白样本只走解码接口，节拍来自画像元数据，不播放外部文件。
+  context.decodeAudioData = async () => ({
+    sampleRate: 1000, duration: 180, numberOfChannels: 1, getChannelData: () => new Float32Array(180000),
+  })
+  t.after(() => { delete context.decodeAudioData })
+  const { audio } = podcastServer(t, 512)
+  audio.duration = 180
+  audio.readyState = 4
+  player.playList([{path:'from.wav', durationSec:180}, {path:'to.wav', durationSec:180}], 0)
+  await settle()
+  assert.equal(player.getSnapshot().index, 0)
+  audio.paused = false
+  audio.currentTime = 142
+  audio.dispatch('timeupdate')
+  await settle()
+  assert.equal(player.getCrossfadeState().next, 1)
+  audio.currentTime = 169
+  audio.dispatch('timeupdate')
+  await settle()
+  assert.equal(player.getSnapshot().index, 1)
+  assert.notEqual(player.getActiveAudio(), audio)
+  assert.equal(audio.preservesPitch, true)
+  assert.ok(Math.abs(audio.playbackRate - 122 / 120) < 0.001)
+  player.pause()
+  assert.equal(audio.playbackRate, 1)
+  assert.equal(player.getCrossfadeState().active, false)
+  assert.equal(player.getActiveAudio().paused, true)
 })

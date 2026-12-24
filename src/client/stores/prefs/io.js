@@ -63,6 +63,7 @@ function readPrefs() {
   // Before the switch existed, a positive seconds value was the switch itself. Fresh installs
   // (defaults above) stay off; old users keep exactly the state they had.
   var storedHadCrossfadeSwitch = parsed !== null && Object.prototype.hasOwnProperty.call(parsed, 'crossfadeEnabled')
+  merged.automixEnabled = merged.automixEnabled === true
   var storedCrossfadeSeconds = parsed === null ? NaN : Number(parsed.crossfadeSeconds)
   if (!storedHadCrossfadeSwitch) merged.crossfadeEnabled = isFinite(storedCrossfadeSeconds) && storedCrossfadeSeconds > 0
   var crossfadeSeconds = Number(merged.crossfadeSeconds)

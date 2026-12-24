@@ -46,6 +46,11 @@ const result = await build({
     {
       name: 'audio-shims',
       setup(context) {
+        context.onResolve({ filter: /\/utils\/lyrics\/parserCore$/ }, args => (
+          args.importer.endsWith('transitionPlanner.ts')
+            ? { path: join(ROOT, 'src/folia-adapters/utils/lyrics/parserCore.ts') }
+            : null
+        ))
         // `crossfadeGraph` imports the stem registry and gesture constants. The
         // plugin ships no htdemucs, so the stem branches are wired to constants
         // instead of pulling the model and scheduler into the bundle.

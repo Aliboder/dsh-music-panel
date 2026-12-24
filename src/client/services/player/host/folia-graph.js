@@ -140,6 +140,9 @@ function createFoliaGraph(options) {
         elements.B.volume = 1
         elements.B.muted = false
       }
+      // play() may resolve after the first audio callback. Until the scheduled
+      // handover the spare element must stay silent, including the first blend.
+      if (chains.B !== null) chains.B.fade.gain.value = 0
       applyVolume(true)
       applyEq()
       if (context.state === 'suspended') context.resume().catch(function () {})
@@ -284,8 +287,22 @@ function createFoliaGraph(options) {
     },
 
     /** Crossfade the two deck envelopes with Folia's scheduled curves. */
-    scheduleCrossfade: function (seconds, crossover, hold, together) {
+    scheduleCrossfade: function (seconds, crossover, hold, together, timing) {
       if (graph === null || context === null || chains.A === null || chains.B === null) return false
+      if (timing) {
+        var tail = chains[activeDeck]
+        var incoming = chains[otherDeck(activeDeck)]
+        var startAt = context.currentTime + hold
+        if (timing.shapeBands) {
+          audioApi.scheduleBandBlend(context, tail.tone, incoming.tone, startAt, seconds, {
+            crossover: crossover, swapBass: true, sweepOut: timing.sweepOut, tiltDb: timing.tiltDb,
+          })
+        }
+        if (timing.echoThrow) {
+          audioApi.scheduleEchoThrow(context, tail.throw,
+            startAt + (timing.style === 'beatCut' ? 0 : seconds * crossover), timing.periodSec)
+        }
+      }
       return audioApi.scheduleCrossfade(
         context,
         chains[activeDeck].fade,
@@ -295,6 +312,15 @@ function createFoliaGraph(options) {
         hold,
         together,
       )
+    },
+
+    resetMix: function () {
+      if (!context || !graph) return
+      for (var chain of [chains.A, chains.B]) {
+        if (!chain) continue
+        audioApi.resetTone(context, chain.tone)
+        audioApi.resetThrow(context, chain.throw)
+      }
     },
 
     dispose: function () {

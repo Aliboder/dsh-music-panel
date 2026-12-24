@@ -131,3 +131,8 @@ export { autoRetryDelaysMs } from '../../A_other/upstream/folia-major-main/src/s
 export {
   noteOnlineRequestCooldown, onlineRequestCooldown, resetOnlineRequestCooldowns,
 } from '../../A_other/upstream/folia-major-main/src/services/onlineMusic/failure/onlineRequestCooldown'
+
+export { planForMode } from '../../A_other/upstream/folia-major-main/src/services/automix/transitionStrategy'
+export { resolveOverlap } from '../../A_other/upstream/folia-major-main/src/services/automix/transitionPlanner'
+export { applyTempoBend, resetTempoBend } from '../../A_other/upstream/folia-major-main/src/services/automix/tempoBend'
+export { automixTiming } from '../folia-adapters/services/automix/automixSession'

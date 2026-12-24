@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "071df2eaa9da"
+    var CLIENT_BUILD = "314a1ffb5d64"
 
     // ── src/client/app/runtime.js
     /**
@@ -2895,7 +2895,9 @@ window.__ModuleLoader__.load({
         'settings.navAbout': '关于',
         'settings.groupPlugin': '插件',
         'settings.transition': '过渡',
-        'settings.transitionNote': '只有交叉淡入淡出，不含 automix。',
+        'settings.transitionNote': '默认交叉淡入淡出。同专辑曲目、播客和单曲循环保持原样。',
+        'settings.automix': '智能混音（Automix）',
+        'settings.automixHint': '在本机分析节拍和响度，自动决定切入点、速度和过渡时长。节拍不明确时保持原速。',
         'settings.voiceInputPause': '语音输入时暂停播放',
         'settings.voiceInputPauseDesc': '语音输入时暂停，结束后恢复。',
         'settings.groupOutput': '输出与定时',
@@ -5290,7 +5292,9 @@ window.__ModuleLoader__.load({
         'settings.navAbout': 'About',
         'settings.groupPlugin': 'Plugins',
         'settings.transition': 'Transition',
-        'settings.transitionNote': 'Crossfade only; no automix.',
+        'settings.transitionNote': 'Crossfade by default. Same-album tracks, podcasts and single-track repeat stay unchanged.',
+        'settings.automix': 'Automix',
+        'settings.automixHint': 'Uses local beat and loudness analysis to time the transition and adjust tempo. Keeps the original speed when the beat is unclear.',
         'settings.voiceInputPause': 'Pause playback on voice input',
         'settings.voiceInputPauseDesc': 'Pause during voice input; resume after.',
         'settings.groupOutput': 'Output & timer',
@@ -8388,7 +8392,12 @@ window.__ModuleLoader__.load({
         cache.delete(String(key))
       }
 
-      return { load: load, prefetch: prefetch, whenReady: whenReady, invalidate: invalidate, keyOf: keyOf, subscribe: subscribe }
+      function cachedLines(track) {
+        var result = cache.get(keyOf(track))
+        var lines = result && (result.document ? result.document.lines : result.lyrics)
+        return Array.isArray(lines) && lines.every(function (line) { return typeof line.fullText === 'string' }) ? lines : null
+      }
+      return { load: load, prefetch: prefetch, whenReady: whenReady, cachedLines: cachedLines, invalidate: invalidate, keyOf: keyOf, subscribe: subscribe }
     })()
 
     // ── src/client/render/lyrics/worker-source.js
@@ -23388,6 +23397,7 @@ window.__ModuleLoader__.load({
       ],
       /** Folia's automix/crossfade switch, kept apart from the maximum overlap. */
       crossfadeEnabled: false,
+      automixEnabled: false,
       /** Folia's `crossfadeMaxSec`: the upper bound of the automatic overlap. */
       crossfadeSeconds: 5,
       /** Folia's `queueAddBehavior`: where 「加入队列」 puts a song, after the current one or at the end. */
@@ -23977,6 +23987,7 @@ window.__ModuleLoader__.load({
       // Before the switch existed, a positive seconds value was the switch itself. Fresh installs
       // (defaults above) stay off; old users keep exactly the state they had.
       var storedHadCrossfadeSwitch = parsed !== null && Object.prototype.hasOwnProperty.call(parsed, 'crossfadeEnabled')
+      merged.automixEnabled = merged.automixEnabled === true
       var storedCrossfadeSeconds = parsed === null ? NaN : Number(parsed.crossfadeSeconds)
       if (!storedHadCrossfadeSwitch) merged.crossfadeEnabled = isFinite(storedCrossfadeSeconds) && storedCrossfadeSeconds > 0
       var crossfadeSeconds = Number(merged.crossfadeSeconds)
@@ -26551,7 +26562,7 @@ window.__ModuleLoader__.load({
      * The goal is one switch, like a "smart transition": the engine analyses how
      * the current track ends and how the next one begins, then picks both the cut
      * point and the overlap length itself. Loudness is the signal we can measure
-     * cheaply and reliably — no beat grid, no segment model.
+     * cheaply and reliably. Automix uses Folia's separate measured planner.
      */
 
     var CROSSFADE_MAX_SECONDS = 25
@@ -26601,6 +26612,8 @@ window.__ModuleLoader__.load({
      */
     function crossfadeNextAllowed(prefs, current, next) {
       if (!current || !next) return false
+      if (current.kind === 'podcast' || next.kind === 'podcast' || next.podcastPaid) return false
+      if (Number(current.durationSec) > 720 || Number(next.durationSec) > 720) return false
       if (String(current.path) === String(next.path)) return false
       if (crossfadeSameAlbum(current, next)) return false
       return true
@@ -26663,7 +26676,7 @@ window.__ModuleLoader__.load({
       var time = Number(s.currentTime)
       if (!(duration > 0) || !(time >= 0)) return false
       var remaining = duration - time
-      if (remaining > CROSSFADE_PREPARE_SECONDS) return false
+      if (remaining > (s.prefs.automixEnabled ? 48 : CROSSFADE_PREPARE_SECONDS)) return false
       // Too close to the end to build anything that finishes inside the track.
       if (remaining <= 0.5) return false
       return true
@@ -26918,8 +26931,10 @@ window.__ModuleLoader__.load({
           MOD_EQUALIZER_GLIDE_SECONDS: () => MOD_EQUALIZER_GLIDE_SECONDS,
           PLAYBACK_FADE_SECONDS: () => PLAYBACK_FADE_SECONDS,
           applyAudioEqualizerSettings: () => applyAudioEqualizerSettings,
+          applyTempoBend: () => applyTempoBend,
           audioEqualizerBandShape: () => audioEqualizerBandShape,
           autoRetryDelaysMs: () => autoRetryDelaysMs,
+          automixTiming: () => automixTiming,
           buildBandCurves: () => buildBandCurves,
           buildCrossfadeCurves: () => buildCrossfadeCurves,
           buildPlaybackGraph: () => buildPlaybackGraph,
@@ -26944,12 +26959,15 @@ window.__ModuleLoader__.load({
           planAudioEqualizerApply: () => planAudioEqualizerApply,
           planBalanceMove: () => planBalanceMove,
           planBlendShape: () => planBlendShape,
+          planForMode: () => planForMode,
           rampGain: () => rampGain,
           rampGainDb: () => rampGainDb,
           resetOnlineRequestCooldowns: () => resetOnlineRequestCooldowns,
+          resetTempoBend: () => resetTempoBend,
           resetThrow: () => resetThrow,
           resetTone: () => resetTone,
           resolveAudioEqualizerSettings: () => resolveAudioEqualizerSettings,
+          resolveOverlap: () => resolveOverlap,
           rmsDb: () => rmsDb,
           scheduleBandBlend: () => scheduleBandBlend,
           scheduleCrossfade: () => scheduleCrossfade,
@@ -27915,6 +27933,7 @@ window.__ModuleLoader__.load({
           if (!(audible > 0)) return SILENCE_DB;
           return lufs(meanAbove(Math.max(ABSOLUTE_GATE_LUFS, lufs(audible) - RELATIVE_GATE_LU)));
         };
+        var BEATS_PER_BAR = 4;
       
         // A_other/upstream/folia-major-main/src/services/volumeBalance/balanceRules.ts
         var VOLUME_BALANCE_TARGET_DB = -14;
@@ -28682,6 +28701,551 @@ window.__ModuleLoader__.load({
         var resetOnlineRequestCooldowns = () => {
           cooldowns.clear();
         };
+      
+        // src/folia-adapters/utils/lyrics/parserCore.ts
+        var INTERLUDE_FULL_TEXT = "......";
+        var isInterludeLine = (line) => line.fullText === INTERLUDE_FULL_TEXT;
+      
+        // A_other/upstream/folia-major-main/src/services/automix/musicalTime.ts
+        var BEATS_PER_PHRASE = BEATS_PER_BAR * 4;
+        var LOCKED_DEVIATION = 0.015;
+        var RAW_RATE_LIMIT = 0.0594;
+        var STRETCH_LIMIT = 0.12;
+        var DRIFT_LIMIT = 0.25;
+        var foldRatio = (ratio) => {
+          let folded = ratio;
+          while (folded > Math.SQRT2) folded /= 2;
+          while (folded < 1 / Math.SQRT2) folded *= 2;
+          return folded;
+        };
+        var tempoMatch = (fromBpm, toBpm) => {
+          if (!fromBpm || !toBpm || !(fromBpm > 0) || !(toBpm > 0)) {
+            return { relation: "unknown", stretch: 1, ratio: 1 };
+          }
+          const ratio = foldRatio(toBpm / fromBpm);
+          const deviation = Math.abs(ratio - 1);
+          if (deviation < LOCKED_DEVIATION) return { relation: "locked", stretch: 1, ratio };
+          if (deviation <= RAW_RATE_LIMIT) return { relation: "near", stretch: ratio, ratio };
+          if (deviation <= STRETCH_LIMIT) return { relation: "stretchable", stretch: ratio, ratio };
+          if (deviation <= DRIFT_LIMIT) return { relation: "drifting", stretch: 1, ratio };
+          return { relation: "far", stretch: 1, ratio };
+        };
+        var settledBpm = (whole, outro) => {
+          const wholeOk = whole && whole > 0 ? whole : null;
+          const outroOk = outro && outro > 0 ? outro : null;
+          if (!outroOk) return wholeOk;
+          if (!wholeOk) return outroOk;
+          const folded = foldRatio(outroOk / wholeOk);
+          if (Math.abs(folded - 1) > RAW_RATE_LIMIT) return null;
+          return wholeOk * folded;
+        };
+        var TEMPO_LENGTH_SCALE = {
+          locked: 1.3,
+          near: 1.2,
+          stretchable: 1.1,
+          // The first grade that is NOT put onto one grid, so this is the first one where the length has
+          // to pay for the drift instead of the rate paying for it.
+          drifting: 0.6,
+          far: 0.5,
+          unknown: 1
+        };
+        var quantiseToMusic = (seconds, beatSec2, maxSeconds) => {
+          if (beatSec2 === null || !(beatSec2 > 0)) return Math.min(seconds, maxSeconds);
+          const unitFor = (beats2) => beats2 >= BEATS_PER_PHRASE ? BEATS_PER_PHRASE : beats2 >= BEATS_PER_BAR ? BEATS_PER_BAR : 1;
+          const wanted = seconds / beatSec2;
+          let unit = unitFor(wanted);
+          let beats = Math.round(wanted / unit) * unit;
+          while (beats * beatSec2 > maxSeconds && beats > 1) {
+            const next = unitFor(beats - unit);
+            if (next < unit) unit = next;
+            beats = Math.max(1, beats - unit);
+          }
+          return Math.max(1, beats) * beatSec2;
+        };
+        var barGrid = (bpm, downbeatOffset, beatsPerBar = BEATS_PER_BAR) => {
+          if (!bpm || !(bpm > 0) || downbeatOffset === null || downbeatOffset === void 0) return null;
+          const period = 60 / bpm * beatsPerBar;
+          return { offset: (downbeatOffset % period + period) % period, period };
+        };
+        var snapToGrid = (seconds, grid, toleranceSec) => {
+          if (!grid || !(grid.period > 0) || !(toleranceSec > 0)) return seconds;
+          const line = grid.offset + Math.round((seconds - grid.offset) / grid.period) * grid.period;
+          return Math.abs(line - seconds) <= toleranceSec && line > 0 ? line : seconds;
+        };
+        var alignEntry = (earliest, incoming, outgoingBarPhase) => {
+          if (!incoming || outgoingBarPhase === null || !(incoming.period > 0)) return earliest;
+          const barsIn = Math.ceil((earliest - incoming.offset) / incoming.period);
+          const line = incoming.offset + Math.max(0, barsIn) * incoming.period;
+          const entry = line - outgoingBarPhase;
+          return entry >= earliest ? entry : entry + incoming.period;
+        };
+      
+        // A_other/upstream/folia-major-main/src/services/automix/transitionChooser.ts
+        var MIN_KEY_CONFIDENCE = 0.25;
+        var FADE_OUT_SLOPE_DB_PER_SEC = -1.5;
+        var INTRO_SILENCE_SEC = 0.3;
+        var BEAT_CUT_SEC = 0.04;
+        var CUT_LEAD_SEC = 1.5;
+        var HEAD_BUDGET_SEC = 0.05;
+        var LENGTH_SCALE = {
+          compatible: 1,
+          adjacent: 0.85,
+          neutral: 0.7,
+          clashing: 0.4,
+          unknown: 1
+        };
+        var ENERGY_STEP_CEILING_DB = 12;
+        var ENERGY_STEP_SCALE = 0.4;
+        var HOT_START_SCALE = 0.6;
+        var STYLE_SCALE = {
+          beatCut: 1,
+          bassSwap: 1,
+          tailRide: 1.4,
+          plainBlend: 1
+        };
+        var usableKey = (estimate) => estimate && estimate.key >= 0 && estimate.confidence >= MIN_KEY_CONFIDENCE ? estimate : null;
+        var endKey = (profile, which) => {
+          if (!profile) return null;
+          const endpoint = which === "outro" ? profile.outroKey : profile.introKey;
+          return usableKey(endpoint) ?? usableKey({
+            key: profile.key,
+            major: profile.major,
+            confidence: profile.keyConfidence
+          });
+        };
+        var keyRelation = (from, to) => {
+          const a = endKey(from, "outro");
+          const b = endKey(to, "intro");
+          if (!a || !b) return "unknown";
+          const interval = ((b.key - a.key) % 12 + 12) % 12;
+          if (a.major === b.major) {
+            if (interval === 0 || interval === 7 || interval === 5) return "compatible";
+            if (interval === 2 || interval === 10) return "adjacent";
+          } else if (a.major && interval === 9 || !a.major && interval === 3) {
+            return "compatible";
+          } else if (interval === 0) {
+            return "adjacent";
+          }
+          if (interval === 1 || interval === 11 || interval === 6) return "clashing";
+          return "neutral";
+        };
+        var chooseTransitionStyle = (input) => {
+          const { from, to } = input;
+          const relation = keyRelation(from, to);
+          const tempo = tempoMatch(settledBpm(from?.bpm, from?.outroBpm), to?.bpm);
+          const tilt = toneTilt(from?.outroTone, to?.introTone);
+          const step = from?.tailDb !== null && from?.tailDb !== void 0 && to ? Math.min(ENERGY_STEP_CEILING_DB, Math.abs(from.tailDb - to.headDb)) : 0;
+          const energyScale = 1 + step / ENERGY_STEP_CEILING_DB * ENERGY_STEP_SCALE;
+          const decide = (style, reason, extraScale = 1) => ({
+            style,
+            relation,
+            tempo,
+            // Floored, because these five numbers were each reasoned about ALONE and are applied together.
+            // Clashing keys say 0.4, tempos too far apart 0.5, an incoming track at full level 0.6 - each a
+            // defensible "make this shorter" - and multiplied they say 0.12, which is not shorter but a
+            // hard cut arrived at by arithmetic no one wrote down. The gapless mistake in a different
+            // costume: a heuristic may choose HOW two songs join, not decide the feature does not apply. A
+            // quarter of a phrase is one bar, the shortest span that still reads as a join not a stop.
+            lengthScale: Math.max(0.25, LENGTH_SCALE[relation] * STYLE_SCALE[style] * extraScale * TEMPO_LENGTH_SCALE[tempo.relation] * (style === "beatCut" ? 1 : energyScale)),
+            // Nothing to match against on a cut: the two tracks are never both sounding.
+            tiltDb: style === "beatCut" || style === "plainBlend" ? [0, 0] : tilt,
+            // A track that stops at full level has an edge on it either way; a delay is what turns that
+            // edge into something that sounds chosen.
+            echoThrow: style === "beatCut" || from?.endsHot === true,
+            reason
+          });
+          if (to?.startsHot === true && from?.bpm) {
+            if (to.leadIn >= 60 / from.bpm) {
+              return decide("beatCut", "the next track starts at full level, so this one is cut");
+            }
+            return decide(
+              "bassSwap",
+              "the next track starts at full level, so the overlap is kept short",
+              HOT_START_SCALE
+            );
+          }
+          if (tempo.relation === "far" && from?.bpm && to && to.leadIn >= 60 / from.bpm) {
+            return decide("beatCut", `the two tempos are ${Math.round(Math.abs(tempo.ratio - 1) * 100)}% apart, so this one is cut`);
+          }
+          if (from?.outroSlope !== null && from?.outroSlope !== void 0 && from.outroSlope <= FADE_OUT_SLOPE_DB_PER_SEC) {
+            return decide("bassSwap", "this track fades out on its own");
+          }
+          if (from?.endsHot === false && to && (to.leadIn > INTRO_SILENCE_SEC || to.startsHot === false)) {
+            return decide("tailRide", "a decaying tail with an intro to come up underneath it");
+          }
+          if (from || to) return decide("bassSwap", "overlapped, with the low end handed over");
+          return decide("plainBlend", "nothing measured about either track");
+        };
+        var TOGETHER = {
+          beatCut: 0,
+          bassSwap: 0.55,
+          tailRide: 0.5,
+          plainBlend: 0
+        };
+        var shapeBlend = (request) => {
+          const { style, room, overlap, crossover, nextBeatIn, periodSec, incomingLeadIn } = request;
+          if (style === "beatCut") {
+            const headBudget = (incomingLeadIn ?? 0) + HEAD_BUDGET_SEC;
+            const maxHold = Math.min(room - BEAT_CUT_SEC, headBudget);
+            const steps = periodSec && nextBeatIn !== null && periodSec > 0 ? Math.floor((maxHold - nextBeatIn) / periodSec) : -1;
+            const hold = steps >= 0 ? nextBeatIn + steps * periodSec : 0;
+            return {
+              style,
+              hold: Math.max(0, hold),
+              overlap: BEAT_CUT_SEC,
+              crossover: 0.5,
+              shapeBands: false,
+              sweepOut: false,
+              together: TOGETHER[style]
+            };
+          }
+          return {
+            style,
+            hold: 0,
+            overlap,
+            crossover,
+            together: TOGETHER[style],
+            shapeBands: style !== "plainBlend",
+            // Not on a ride: a decaying tail is already leaving of its own accord, and taking the top
+            // off it as well removes the shimmer that is the whole reason to blend underneath one.
+            sweepOut: style === "bassSwap"
+          };
+        };
+      
+        // A_other/upstream/folia-major-main/src/services/automix/transitionPlanner.ts
+        var AUTOMIX_MAX_OVERLAP_SEC = 25;
+        var AUTOMIX_MIN_OVERLAP_SEC = 0.8;
+        var AUTOMIX_MIN_CUT_ROOM_SEC = 0.15;
+        var AUTOMIX_DEFAULT_OVERLAP_SEC = 5;
+        var AUTOMIX_DEFAULT_OVERLAP_BEATS = BEATS_PER_PHRASE * 2;
+        var GRID_SNAP_BEATS = 1;
+        var SECTION_SNAP_SEC = 2;
+        var MAX_TRIMMED_TAIL_SEC = 10;
+        var beatSec = (bpm) => bpm && Number.isFinite(bpm) && bpm > 0 ? 60 / bpm : null;
+        var endsOf = (track) => {
+          const profile = track.profile && !track.profile.partial ? track.profile : null;
+          const back = (seconds) => seconds !== null && seconds !== void 0 && seconds > 0 ? track.duration - Math.min(seconds, MAX_TRIMMED_TAIL_SEC) : track.duration;
+          return { sounding: back(profile?.leadOut), body: back(profile?.bodyOut) };
+        };
+        var ENTRY_MARGIN_SEC = 0.1;
+        var barPhase = (grid, seconds) => ((grid.offset - seconds) % grid.period + grid.period) % grid.period;
+        var entryGrid = (bpm, beatOffset) => barGrid(bpm, beatOffset, 1);
+        var nearestWithin = (moments, target, tolerance, usable) => {
+          let best = null;
+          for (const moment of moments ?? []) {
+            if (Math.abs(moment - target) > tolerance || !usable(moment)) continue;
+            if (best === null || Math.abs(moment - target) < Math.abs(best - target)) best = moment;
+          }
+          return best;
+        };
+        var lastSungMoment = (lines) => {
+          const sung = lines?.filter((line) => line.fullText.trim().length > 0 && !isInterludeLine(line));
+          return sung?.length ? sung[sung.length - 1].endTime : null;
+        };
+        var hardCut = (reason) => ({
+          kind: "hardCut",
+          style: "plainBlend",
+          relation: "unknown",
+          tempo: "unknown",
+          stretch: 1,
+          tiltDb: [0, 0],
+          echoThrow: false,
+          outStart: 0,
+          inStart: 0,
+          overlap: 0,
+          minOverlap: AUTOMIX_MIN_OVERLAP_SEC,
+          reason
+        });
+        var round = (seconds) => Math.round(seconds * 100) / 100;
+        var planTransition = (from, to, bpm = null, at = 0) => {
+          if (!Number.isFinite(from.duration) || from.duration <= 0) {
+            return hardCut("outgoing duration unknown, nothing to schedule a fade against");
+          }
+          const choice2 = chooseTransitionStyle({
+            from: from.profile ?? null,
+            to: to.profile ?? null
+          });
+          const { sounding: end, body } = endsOf(from);
+          const left = Math.max(0, end - at);
+          const trimmed = from.duration - end;
+          const silence = trimmed > 0.05 ? `, skipped ${round(trimmed)}s of silence at the end` : "";
+          const decay = from.profile?.bodyOut ?? 0;
+          const clipped = decay > MAX_TRIMMED_TAIL_SEC ? `, its last ${round(decay)}s is decay but only ${MAX_TRIMMED_TAIL_SEC}s of that may be trimmed` : "";
+          if (choice2.style === "beatCut") {
+            const placeable = to.profile ? to.profile.leadIn + HEAD_BUDGET_SEC : CUT_LEAD_SEC;
+            const room = Math.min(CUT_LEAD_SEC, end / 4, placeable, left);
+            if (room < AUTOMIX_MIN_CUT_ROOM_SEC) {
+              return hardCut(room === left ? `only ${round(left)}s of the outgoing track left to cut in` : `track too short to place a cut in (${round(end)}s)`);
+            }
+            return {
+              kind: "fade",
+              style: choice2.style,
+              relation: choice2.relation,
+              tempo: choice2.tempo.relation,
+              // Nothing to lock to: a cut never has the two tracks sounding at once, so there is no
+              // drift to remove and no reason to spend an artefact removing it.
+              stretch: 1,
+              tiltDb: [0, 0],
+              echoThrow: choice2.echoThrow,
+              outStart: round(end - room),
+              // Deliberately not the incoming track's lead-in, which is what every other style skips.
+              // Here that silence is not waste, it is the budget: waiting is the only way to place a
+              // cut on a beat, and the wait can only be paid for out of it.
+              inStart: 0,
+              overlap: round(room),
+              minOverlap: AUTOMIX_MIN_CUT_ROOM_SEC,
+              reason: `${choice2.style} - ${choice2.reason}${silence}`
+            };
+          }
+          const beat = beatSec(bpm);
+          const sungFrom = from.vocalEnd != null ? "the vocal stem" : "the lyric file";
+          const lyricSung = lastSungMoment(from.lines);
+          const lastSung = from.vocalEnd ?? lyricSung;
+          const sungGap = from.vocalEnd != null && lyricSung !== null && Math.abs(from.vocalEnd - lyricSung) > 0.5 ? `, the lyric file said ${round(lyricSung)}s` : "";
+          const tail = lastSung === null ? null : Math.max(0, end - lastSung);
+          const intro = to.profile?.sectionStart ?? null;
+          const vouchFor = (window3) => window3 !== null && window3 >= AUTOMIX_MIN_OVERLAP_SEC ? window3 : null;
+          const tailRoom = vouchFor(tail);
+          const introRoom = vouchFor(intro);
+          const voicesGated = Boolean(from.separated && to.separated);
+          const singleVoiceRoom = tailRoom === null && introRoom === null ? Infinity : Math.max(tailRoom ?? 0, introRoom ?? 0);
+          const entryFloor = Math.min(
+            MAX_TRIMMED_TAIL_SEC,
+            Math.max(0, (to.profile?.leadIn ?? 0) - ENTRY_MARGIN_SEC)
+          );
+          const gestureRoom = from.separated && to.separated ? Math.max(0, Math.min(
+            end - from.separated.from,
+            to.separated.to - entryFloor - (beat ?? 0)
+          )) : Infinity;
+          const wanted = (beat === null ? AUTOMIX_DEFAULT_OVERLAP_SEC : beat * AUTOMIX_DEFAULT_OVERLAP_BEATS) * choice2.lengthScale;
+          const ceiling = Math.min(
+            AUTOMIX_MAX_OVERLAP_SEC,
+            // Quarter-length cap so a very short track is not half crossfade.
+            end / 4,
+            singleVoiceRoom,
+            // Only binds on a separated pair, and only because that pair asked for the long blend.
+            gestureRoom,
+            // Only ever binds when the planning itself was late - see `left`.
+            left
+          );
+          const overlap = quantiseToMusic(Math.min(wanted, ceiling), beat, ceiling);
+          if (overlap < AUTOMIX_MIN_OVERLAP_SEC) {
+            const bound = ceiling === left ? `only ${round(left)}s of the outgoing track left` : Number.isFinite(singleVoiceRoom) && singleVoiceRoom <= end / 4 ? singleVoiceRoom === tailRoom ? `only ${round(singleVoiceRoom)}s after the outgoing track stops singing` : `only ${round(singleVoiceRoom)}s before the next track sings` : `a ${round(end)}s track leaves only ${round(end / 4)}s to fade across`;
+            return hardCut(`no room to fade - ${bound}`);
+          }
+          const outroMissing = from.lines?.length ? "nothing sung in the outgoing lyrics" : "no lyrics for the outgoing track";
+          const introMissing = to.profile ? "nothing measurable at the start of the incoming track" : "the incoming track was never analysed";
+          const window2 = tail === null ? outroMissing : intro === null ? introMissing : `outro ${round(tail)}s, intro ${round(intro)}s`;
+          const length = `${beat === null ? "default" : `${round(overlap / beat)} beats`}` + (overlap >= wanted - 0.05 ? "" : ceiling < wanted - 0.05 ? ceiling === left ? `, wanted ${round(wanted)}s, capped by the ${round(left)}s left of this track` : `, wanted ${round(wanted)}s, capped by what the pair has room for (${round(ceiling)}s)` : `, wanted ${round(wanted)}s, rounded down to the grid`);
+          const latest = end - overlap;
+          const anchor = Math.min(latest, Math.max(body, lastSung ?? 0, at));
+          const rode = latest - anchor;
+          const fadeOut = rode > 0.05 ? `, started ${round(rode)}s early to ride the fade-out` : "";
+          const lowest = Math.min(anchor, latest);
+          const withinRange = (value) => value >= lowest - 1e-6 && value <= latest + 1e-6;
+          const boundary = nearestWithin(from.profile?.sections, anchor, SECTION_SNAP_SEC, withinRange);
+          const grid = entryGrid(bpm, from.profile?.beatOffset);
+          const snapped = snapToGrid(boundary ?? anchor, grid, beat === null ? 0 : beat * GRID_SNAP_BEATS);
+          const outStart = withinRange(snapped) ? snapped : boundary ?? anchor;
+          const placed = boundary !== null ? ", on a section edge" : Math.abs(outStart - anchor) > 0.01 ? ", on a beat" : "";
+          const inStart = alignEntry(
+            entryFloor,
+            // The SAME phase estimator as the outgoing side above, and that is the whole point.
+            //
+            // A head-measured phase is a better description of the incoming track's first thirty seconds -
+            // graded against Beat This! it is 18 of 28 inside an eighth of a beat against 13 of 30 for the
+            // whole-track one extrapolated there. Substituting it here makes the ENTRY worse, 0.246 against
+            // 0.118, and that is not a contradiction: `alignEntry` returns a DIFFERENCE between two grids, and
+            // a difference is blind to any bias the two share. Two estimates made the same way carry the same
+            // bias and it cancels; mixing in a better one on a single side breaks the cancellation and leaves
+            // its bias behind. Same shape as the balance correction, which measured the incoming track with
+            // one kind of loudness and the outgoing track with another. Both sides of a comparison have to be
+            // the same measurement before either is allowed to be a good one.
+            entryGrid(to.profile?.bpm, to.profile?.beatOffset),
+            // In WALL seconds, not the outgoing track's own: if it is being bent to meet the incoming
+            // tempo, its bars arrive that much sooner than its media clock says they will.
+            grid === null ? null : barPhase(grid, outStart) / choice2.tempo.stretch
+          );
+          const key = choice2.relation === "unknown" ? "" : `, ${choice2.relation} keys`;
+          const outgoingTail = !from.profile ? ", outgoing never analysed" : from.profile.partial ? ", outgoing tail not analysed" : "";
+          const apart = Math.round(Math.abs(choice2.tempo.ratio - 1) * 100);
+          const bend = choice2.tempo.stretch !== 1 ? `, outgoing bent ${((choice2.tempo.stretch - 1) * 100).toFixed(1)}% onto the next tempo` : choice2.tempo.relation === "drifting" ? `, tempos ${apart}% apart, left to drift` : choice2.tempo.relation === "far" ? `, tempos ${apart}% apart, too far to overlap` : "";
+          const entry = inStart > 0.05 ? `, entering the next track at ${round(inStart)}s` : "";
+          const sung = lastSung === null ? ", nothing says where the singing stops" : `, sung to ${round(lastSung)}s off ${sungFrom}${sungGap}`;
+          const nextSings = intro !== null && inStart + overlap > intro;
+          const outgoingSings = lastSung !== null && outStart < lastSung;
+          const sungOver = voicesGated ? ", both voices held by the gesture" : nextSings && outgoingSings ? ", BOTH tracks sing inside this blend" : nextSings ? ", the next track sings over the outgoing instrumental" : outgoingSings ? ", the outgoing track sings over the next one's intro" : "";
+          return {
+            kind: "fade",
+            style: choice2.style,
+            relation: choice2.relation,
+            tempo: choice2.tempo.relation,
+            stretch: choice2.tempo.stretch,
+            tiltDb: choice2.tiltDb,
+            echoThrow: choice2.echoThrow,
+            outStart: round(outStart),
+            inStart: round(inStart),
+            overlap: round(overlap),
+            minOverlap: AUTOMIX_MIN_OVERLAP_SEC,
+            // The style's own reason, which used to be computed here and then dropped on this branch
+            // only - so the log said how long a blend was and never why that length. The scales live in
+            // the choice, so without it a 1.95s blend and a 5.85s one read as the same decision.
+            reason: `${choice2.style} ${round(overlap)}s ${length} - ${choice2.reason} (${window2}${sungOver}${key}${outgoingTail}${sung}${silence}${clipped}${fadeOut}${placed}${bend}${entry})`
+          };
+        };
+        var resolveOverlap = (plan, remainingSec) => {
+          if (plan.kind !== "fade" || !Number.isFinite(remainingSec)) return 0;
+          const overlap = Math.min(plan.overlap, remainingSec);
+          return overlap >= plan.minOverlap ? round(overlap) : 0;
+        };
+      
+        // A_other/upstream/folia-major-main/src/services/automix/crossfadePlanner.ts
+        var CROSSFADE_MIN_SEC = 1;
+        var CROSSFADE_MAX_SEC = AUTOMIX_MAX_OVERLAP_SEC;
+        var CROSSFADE_DEFAULT_SEC = 5;
+        var clampCrossfadeSeconds = (seconds) => Number.isFinite(seconds) ? Math.min(CROSSFADE_MAX_SEC, Math.max(CROSSFADE_MIN_SEC, Math.round(seconds))) : CROSSFADE_DEFAULT_SEC;
+        var round2 = (seconds) => Math.round(seconds * 100) / 100;
+        var planCrossfade = (from, to, seconds, at = 0) => {
+          if (!Number.isFinite(from.duration) || from.duration <= 0) {
+            return hardCut("outgoing duration unknown, nothing to schedule a fade against");
+          }
+          const { sounding: end } = endsOf(from);
+          const inStart = Math.max(0, (to.profile?.leadIn ?? 0) - ENTRY_MARGIN_SEC);
+          const asked = clampCrossfadeSeconds(seconds);
+          const incoming = Number.isFinite(to.duration) ? Math.max(0, to.duration - inStart) : Infinity;
+          const room = Math.min(Math.max(0, end - at), incoming, end / 4);
+          const overlap = Math.min(asked, room);
+          if (overlap < AUTOMIX_MIN_OVERLAP_SEC) {
+            return hardCut(`no room to crossfade - ${round2(Math.max(0, room))}s available`);
+          }
+          const capped = overlap < asked - 0.05 ? `, capped from ${asked}s by ${round2(room)}s of room` : "";
+          const entry = inStart > 0.05 ? `, entering the next track at ${round2(inStart)}s` : "";
+          return {
+            kind: "fade",
+            style: "plainBlend",
+            // These fields state the crossfade as the absence of automix's four moves - no key argument,
+            // no tempo bend, no tone match, no echo throw - spelled out rather than defaulted so it can
+            // never quietly grow one and stop being the predictable half of this setting.
+            relation: "unknown",
+            tempo: "unknown",
+            stretch: 1,
+            tiltDb: [0, 0],
+            echoThrow: false,
+            outStart: round2(end - overlap),
+            inStart: round2(inStart),
+            overlap: round2(overlap),
+            minOverlap: AUTOMIX_MIN_OVERLAP_SEC,
+            reason: `crossfade ${round2(overlap)}s${capped}${entry}`
+          };
+        };
+      
+        // A_other/upstream/folia-major-main/src/services/automix/expansionGesture.ts
+        var STEPS = [
+          { at: 0.25, beats: 2, levels: 1, topRate: 1.02, spinbackBeats: 0 },
+          { at: 0.5, beats: 4, levels: 2, topRate: 1.06, spinbackBeats: 0 },
+          { at: 0.75, beats: 8, levels: 3, topRate: 1.12, spinbackBeats: 0.5 },
+          { at: 1, beats: 12, levels: 3, topRate: 1.2, spinbackBeats: 1 }
+        ];
+        var clamp2 = (value, low, high) => Math.min(high, Math.max(low, value));
+        var nearestStep = (intensity) => STEPS.reduce(
+          (best, candidate) => Math.abs(candidate.at - intensity) < Math.abs(best.at - intensity) ? candidate : best,
+          STEPS[0]
+        );
+        var chooseExpansionIntensity = (evidence) => {
+          const measured = (value) => value !== null && value !== void 0 && Number.isFinite(value);
+          const lift = measured(evidence.tailDb) && measured(evidence.headDb) ? evidence.headDb - evidence.tailDb : null;
+          let score = 0.5;
+          if (evidence.startsHot) score += 0.25;
+          if (lift !== null) {
+            if (lift >= 3) score += 0.25;
+            else if (lift <= -3) score -= 0.5;
+            else if (lift <= -1) score -= 0.25;
+          }
+          return nearestStep(clamp2(score, 0.25, 1)).at;
+        };
+      
+        // A_other/upstream/folia-major-main/src/services/automix/transitionStrategy.ts
+        var hasEvidence = (from, to, bpm) => Boolean(
+          from.profile || to.profile || bpm !== null && Number.isFinite(bpm) && bpm > 0 || from.lines?.length
+        );
+        var planForMode = (settings, from, to, bpm = null, at = 0) => {
+          if (settings.mode === "crossfade") {
+            return planCrossfade(from, to, clampCrossfadeSeconds(settings.crossfadeMaxSec), at);
+          }
+          if (hasEvidence(from, to, bpm)) {
+            const plan2 = planTransition(from, to, bpm, at);
+            if (!settings.performance) return plan2;
+            return {
+              ...plan2,
+              expansion: chooseExpansionIntensity({
+                tailDb: from.profile?.tailDb,
+                headDb: to.profile?.headDb,
+                startsHot: to.profile?.startsHot
+              })
+            };
+          }
+          const plan = planCrossfade(from, to, CROSSFADE_DEFAULT_SEC, at);
+          return { ...plan, reason: `automix has no evidence here, ${plan.reason} instead` };
+        };
+      
+        // A_other/upstream/folia-major-main/src/services/automix/tempoBend.ts
+        var applyTempoBend = (element, rate) => {
+          if (!(rate > 0) || Math.abs(rate - 1) < 1e-3) {
+            resetTempoBend(element);
+            return 1;
+          }
+          element.preservesPitch = true;
+          element.playbackRate = rate;
+          return rate;
+        };
+        var resetTempoBend = (element) => {
+          if (element && element.playbackRate !== 1) element.playbackRate = 1;
+        };
+      
+        // src/folia-adapters/services/automix/automixSession.ts
+        var MAX_ALIGN_HOLD_SEC = 1;
+        function automixTiming(plan, plannedFrom, plannedTo, position, duration, outgoingDb) {
+          const soundingLeft = Math.min(duration, plan.outStart + plan.overlap);
+          const startMedia = Math.min(
+            Math.max(position, Math.min(plan.outStart, soundingLeft)),
+            position + MAX_ALIGN_HOLD_SEC
+          );
+          const remaining = soundingLeft - startMedia;
+          const overlap = resolveOverlap(plan, remaining);
+          if (overlap <= 0) return null;
+          const applied = plan.style === "beatCut" || overlap < 0.8 ? 1 : plan.stretch;
+          const alignHold = Math.max(0, (startMedia - position) / applied);
+          const outgoingBpm = settledBpm(plannedFrom?.bpm, plannedFrom?.outroBpm);
+          const periodSec = outgoingBpm ? 60 / outgoingBpm : null;
+          const steady = plannedFrom?.bpm && (plannedFrom.outroBpm == null || Math.abs(plannedFrom.outroBpm - plannedFrom.bpm) < 0.5);
+          let nextBeatIn = null;
+          if (steady && plannedFrom && periodSec) {
+            const offset = plannedFrom.beatOffset % periodSec;
+            const next = offset + Math.ceil((startMedia - offset) / periodSec) * periodSec;
+            nextBeatIn = (next - startMedia) / applied;
+          }
+          const fade = planBlendShape({
+            overlap,
+            outgoingDb,
+            nextBeatIn,
+            periodSec,
+            minOverlap: plan.minOverlap,
+            maxOverlap: remaining
+          });
+          const shape = shapeBlend({
+            style: plan.style,
+            room: overlap,
+            overlap: fade.overlap,
+            crossover: fade.crossover,
+            nextBeatIn,
+            periodSec,
+            incomingLeadIn: plannedTo?.leadIn ?? null
+          });
+          const hold = alignHold + shape.hold;
+          const seconds = Math.min(shape.overlap / applied, (soundingLeft - position) / applied - hold);
+          if (!(seconds >= 0.02)) return null;
+          return { ...shape, hold, seconds, applied, periodSec, tiltDb: plan.tiltDb, echoThrow: plan.echoThrow };
+        }
         return __toCommonJS(entry_exports);
       })();
       
@@ -28831,6 +29395,9 @@ window.__ModuleLoader__.load({
             elements.B.volume = 1
             elements.B.muted = false
           }
+          // play() may resolve after the first audio callback. Until the scheduled
+          // handover the spare element must stay silent, including the first blend.
+          if (chains.B !== null) chains.B.fade.gain.value = 0
           applyVolume(true)
           applyEq()
           if (context.state === 'suspended') context.resume().catch(function () {})
@@ -28975,8 +29542,22 @@ window.__ModuleLoader__.load({
         },
 
         /** Crossfade the two deck envelopes with Folia's scheduled curves. */
-        scheduleCrossfade: function (seconds, crossover, hold, together) {
+        scheduleCrossfade: function (seconds, crossover, hold, together, timing) {
           if (graph === null || context === null || chains.A === null || chains.B === null) return false
+          if (timing) {
+            var tail = chains[activeDeck]
+            var incoming = chains[otherDeck(activeDeck)]
+            var startAt = context.currentTime + hold
+            if (timing.shapeBands) {
+              audioApi.scheduleBandBlend(context, tail.tone, incoming.tone, startAt, seconds, {
+                crossover: crossover, swapBass: true, sweepOut: timing.sweepOut, tiltDb: timing.tiltDb,
+              })
+            }
+            if (timing.echoThrow) {
+              audioApi.scheduleEchoThrow(context, tail.throw,
+                startAt + (timing.style === 'beatCut' ? 0 : seconds * crossover), timing.periodSec)
+            }
+          }
           return audioApi.scheduleCrossfade(
             context,
             chains[activeDeck].fade,
@@ -28986,6 +29567,15 @@ window.__ModuleLoader__.load({
             hold,
             together,
           )
+        },
+
+        resetMix: function () {
+          if (!context || !graph) return
+          for (var chain of [chains.A, chains.B]) {
+            if (!chain) continue
+            audioApi.resetTone(context, chain.tone)
+            audioApi.resetThrow(context, chain.throw)
+          }
         },
 
         dispose: function () {
@@ -29307,16 +29897,19 @@ window.__ModuleLoader__.load({
         var fadeSeconds = Number(settings.seconds)
         if (!(fadeSeconds > 0)) return Promise.resolve(false)
         return load(targetDeck, source, { autoplay: false, startAt: settings.startAt }).then(function (loaded) {
-          if (!loaded) return false
+          if (!loaded || (settings.valid && !settings.valid())) return false
           var gainDb = Number(settings.replayGainDb)
           if (isFinite(gainDb)) setDeckReplayGain(targetDeck, gainDb, 0.05)
           return play(targetDeck, { fade: false }).then(function (playing) {
-            if (!playing || disposed) return false
+            if (!playing || disposed || (settings.valid && !settings.valid())) return false
+            var timing = settings.timing ? settings.timing() : settings
+            if (!timing) return false
             var scheduled = graph.scheduleCrossfade(
-              fadeSeconds,
-              settings.crossover,
-              settings.hold,
-              settings.together,
+              timing.seconds,
+              timing.crossover,
+              timing.hold,
+              timing.together,
+              settings.timing ? timing : null,
             )
             if (!scheduled) return false
             if (settings.setActive !== false) {
@@ -32543,6 +33136,10 @@ window.__ModuleLoader__.load({
       var currentBlob = null
       /** Measured plan + fetched audio for the incoming side. */
       var xfadePrepared = null
+      var xfadeAbort = null
+      var xfadeDeclined = null
+      var xfadeRateElement = null
+      var transitionPrefs = [prefs.crossfadeEnabled, prefs.automixEnabled, prefs.crossfadeSeconds, prefs.onlineQuality].join('/')
       /** The track leaving on the ghost deck, kept until the fade lands (cache report, balance reading). */
       var xfadeOutgoing = null
       var xfadeOutgoingMeter = null
@@ -32622,8 +33219,8 @@ window.__ModuleLoader__.load({
       /** 缓存查询、取流和等待元数据期间只保留最后一次手动定位。 */
       var onlineLoad = null
       var renewalToken = -1
-      var requestPolicy = typeof __mpAudioBundle === 'function' ? __mpAudioBundle() : null
-      var onlineRequests = createOnlineRequests(requestPolicy, function (key, params) {
+      var playbackTools = typeof __mpAudioBundle === 'function' ? __mpAudioBundle() : null
+      var onlineRequests = createOnlineRequests(playbackTools, function (key, params) {
         showToast(t(key, params))
       })
 
@@ -32802,6 +33399,7 @@ window.__ModuleLoader__.load({
       var LEADER_KEY = 'dsh-music-panel.player.leader'
       function emit() {
         if (pendingSelection && pendingSelection.origin !== state.queue) cancelSelection()
+        if (xfadeNext >= 0 && xfadeAbort && xfadeAbort.item !== state.queue[xfadeNext]) abortCrossfade()
         if (sessionApi && actualPlaying()) scheduleNearby()
         playbackState.emit()
       }
@@ -34058,6 +34656,13 @@ window.__ModuleLoader__.load({
               seeking: function () { return pendingSeek !== null },
             }
             onlineMse = session
+            // Reuse the bounded stream already on its way to MSE for the local
+            // analysis. No second request, no collection for unknown/large files.
+            var total = mpStreamTotalBytes(response.headers)
+            var mixPrefs = readPrefs()
+            var parts = mixPrefs.automixEnabled && mixPrefs.crossfadeEnabled && total > 0 &&
+              total <= MP_MSE_MAX_STREAM_BYTES && !isPreviewSession() ? [] : null
+            var received = 0
             var sourceBuffer = null
             var queue = []
             var appending = false
@@ -34114,6 +34719,7 @@ window.__ModuleLoader__.load({
                 if (done && !ended && mediaSource.readyState === 'open') {
                   ended = true
                   try { mediaSource.endOfStream() } catch (error) {}
+                  session.complete = true
                 }
                 return
               }
@@ -34189,9 +34795,18 @@ window.__ModuleLoader__.load({
                 session.reader.read().then(function (result) {
                   if (failed || session.stopped) return
                   if (result.done) {
+                    if (parts && received === total && session === onlineMse && token === loadToken) {
+                      currentBlob = new Blob(parts, { type: mseMime })
+                    }
+                    parts = null
                     done = true
                     pump()
                     return
+                  }
+                  if (parts) {
+                    received += result.value.byteLength
+                    if (received > total) parts = null
+                    else parts.push(result.value)
                   }
                   queue.push(result.value)
                   pump()
@@ -34432,6 +35047,7 @@ window.__ModuleLoader__.load({
 
       function commitLoad(at, autoplay, replacement, prepared) {
         cancelNearby()
+        xfadeDeclined = null
         var item = (replacement || state).queue[at]
         if (!item) return
         // A cancelled resume must not seek a different song to the previous position.
@@ -34658,7 +35274,7 @@ window.__ModuleLoader__.load({
       function maybePrefetchNext() {
         if (xfadeActive || xfadePending || xfadePrepared !== null) return
         var settings = readPrefs()
-        if (crossfadeFadeSeconds(settings) <= 0) return
+        if (crossfadeFadeSeconds(settings) <= 0 || state.loop === 'one' || progressive || isPreviewSession()) return
         if (state.index < 0 || state.queue.length < 2) return
         var next = nextQueueIndex(state.queue.length, state.index, state.loop)
         if (next < 0 || next === state.index) return
@@ -34668,6 +35284,7 @@ window.__ModuleLoader__.load({
         if (!crossfadeNextAllowed(settings, currentItem(), item)) return
         if (prefetchedNext !== null && prefetchedNext.path === item.path) return
         if (prefetchAbort !== null) return
+        if (item === xfadeDeclined) return
         var token = prefetchToken
         var controller = typeof AbortController !== 'undefined' ? new AbortController() : null
         prefetchAbort = controller
@@ -34680,12 +35297,13 @@ window.__ModuleLoader__.load({
           .then(function (blob) {
             if (token !== prefetchToken) return
             prefetchAbort = null
-            // One track of memory at most; bigger files rely on the Host cache.
-            prefetchedNext =
-              blob.size > 80 * 1024 * 1024 ? null : { path: itemPath, blob: blob, gain: itemGain }
+            prefetchedNext = { path: itemPath, blob: blob, gain: itemGain }
           })
           .catch(function () {
-            if (token === prefetchToken) prefetchAbort = null
+            if (token === prefetchToken) {
+              prefetchAbort = null
+              xfadeDeclined = item
+            }
           })
       }
 
@@ -34707,6 +35325,11 @@ window.__ModuleLoader__.load({
         var token = (xfadeToken += 1)
         xfadePending = true
         xfadeNext = nextAt
+        var original = currentItem()
+        var smart = readPrefs().automixEnabled === true
+        var controller = typeof AbortController === 'function' ? new AbortController() : null
+        xfadeAbort = { controller: controller, item: item }
+        var current = function () { return token === xfadeToken && state.queue[nextAt] === item && currentItem() === original }
         var outgoingBlob = currentBlob
         var nextBlob = null
         /** The platform's own gain, seen on the incoming stream's headers. */
@@ -34715,26 +35338,20 @@ window.__ModuleLoader__.load({
         var cachedBlob = cached === null ? null : cached.blob
         Promise.all([
           outgoingBlob
-            ? analyzeTransitionBlob(outgoingBlob)
-                .then(function (result) {
-                  return result.envelope
-                })
-                .catch(function () {
-                  return null
-                })
+            ? analyzeTransitionBlob(outgoingBlob, original, smart, current).catch(function () { return null })
             : Promise.resolve(null),
           (cachedBlob !== null
             ? Promise.resolve(cachedBlob).then(function (blob) {
                 nextPlatformGain = cached === null ? null : cached.gain || null
                 return blob
               })
-            : fetchTrackBlob(item, undefined, function (headers) {
+            : fetchTrackBlob(item, controller && controller.signal, function (headers) {
                 nextPlatformGain = readReplayGainHeaders(headers)
               })
           )
             .then(function (blob) {
               nextBlob = blob
-              return analyzeTransitionBlob(blob)
+              return current() ? analyzeTransitionBlob(blob, item, smart, current) : null
             })
             .catch(function () {
               return null
@@ -34742,22 +35359,40 @@ window.__ModuleLoader__.load({
           // The incoming song's own figures, so its deck can carry the mode's gain before it sounds.
           fetchReplayGainInfo(item),
         ]).then(function (results) {
-          if (token !== xfadeToken || audio === null) return
+          if (!current() || audio === null) return
+          var outgoing = results[0] && results[0].envelope
           var incoming = results[1]
           if (nextBlob === null || incoming === null) {
+            xfadeDeclined = item
             abortCrossfade()
             return
           }
           // The prefetched blob now lives in the prepared plan.
           releasePrefetched()
           var duration = state.duration > 0 ? state.duration : isFinite(audio.duration) ? audio.duration : 0
-          var currentProfile = currentItem() === null ? null : profileFor(currentItem().path)
-          var nextProfile = item === null ? null : profileFor(item.path)
-          var plan = crossfadePlan(
+          var currentProfile = results[0] && results[0].profile || profileFor(original.path)
+          var nextProfile = incoming.profile || profileFor(item.path)
+          var audioApi = playbackTools
+          var autoPlan = null
+          if (smart && audioApi && typeof audioApi.planForMode === 'function') {
+            var lyricLines = typeof MPLyricLoader !== 'undefined' && MPLyricLoader && MPLyricLoader.cachedLines
+            autoPlan = audioApi.planForMode(
+              { mode: 'automix', performance: false },
+              { duration: duration, profile: currentProfile, lines: lyricLines ? lyricLines(original) : null },
+              { duration: incoming.envelope.duration, profile: nextProfile, lines: lyricLines ? lyricLines(item) : null },
+              currentProfile && currentProfile.bpm || null, audio.currentTime,
+            )
+            if (autoPlan.kind !== 'fade') {
+              xfadeDeclined = item
+              abortCrossfade()
+              return
+            }
+          }
+          var plan = autoPlan ? { startInNext: autoPlan.inStart, overlap: autoPlan.overlap } : crossfadePlan(
             {
               duration: duration,
-              outroQuietSec: results[0] && typeof results[0].outroQuietSec === 'number'
-                ? results[0].outroQuietSec
+              outroQuietSec: outgoing && typeof outgoing.outroQuietSec === 'number'
+                ? outgoing.outroQuietSec
                 : currentProfile && typeof currentProfile.bodyOut === 'number' ? currentProfile.bodyOut : 0,
             },
             {
@@ -34770,55 +35405,20 @@ window.__ModuleLoader__.load({
             { prefs: readPrefs(), remaining: duration - audio.currentTime },
           )
           if (plan === null) {
+            xfadeDeclined = item
             abortCrossfade()
             return
           }
-          var audioApi = typeof __mpAudioBundle === 'function' ? __mpAudioBundle() : null
-          if (audioApi !== null && typeof window !== 'undefined') window.__mpFoliaAudio = audioApi
-          var periodSec = nextProfile && typeof nextProfile.bpm === 'number' && nextProfile.bpm > 0 ? 60 / nextProfile.bpm : null
-          var nextBeatIn = null
-          if (periodSec !== null) {
-            var phase = ((plan.startInNext - (typeof nextProfile.beatOffset === 'number' ? nextProfile.beatOffset : 0)) % periodSec + periodSec) % periodSec
-            nextBeatIn = phase === 0 ? 0 : periodSec - phase
-          }
-          var shape = null
-          if (audioApi !== null && typeof audioApi.planBlendShape === 'function') {
-            shape = audioApi.planBlendShape({
-              overlap: plan.overlap,
-              outgoingDb: results[0] ? results[0].loudnessDb : null,
-              nextBeatIn: nextBeatIn,
-              periodSec: periodSec,
-              minOverlap: CROSSFADE_MIN_SECONDS,
-              maxOverlap: CROSSFADE_MAX_SECONDS,
-            })
-          }
-          var styled = null
-          var profileApi = typeof __mpProfileBundle === 'function' ? __mpProfileBundle() : null
-          if (profileApi !== null && typeof profileApi.chooseTransitionStyle === 'function' && typeof profileApi.shapeBlend === 'function') {
-            var styleChoice = profileApi.chooseTransitionStyle({ from: currentProfile, to: nextProfile })
-            var baseOverlap = shape !== null && typeof shape.overlap === 'number' ? shape.overlap : plan.overlap
-            var scaledOverlap = Math.max(
-              CROSSFADE_MIN_SECONDS,
-              Math.min(CROSSFADE_MAX_SECONDS, baseOverlap * (typeof styleChoice.lengthScale === 'number' ? styleChoice.lengthScale : 1)),
-            )
-            styled = profileApi.shapeBlend({
-              style: styleChoice.style,
-              room: Math.max(0, duration - audio.currentTime),
-              overlap: scaledOverlap,
-              crossover: shape !== null ? shape.crossover : 0.5,
-              nextBeatIn: nextBeatIn,
-              periodSec: periodSec,
-              incomingLeadIn: plan.startInNext,
-            })
-          }
-          if (styled !== null && typeof styled.overlap === 'number' && styled.overlap > 0) {
-            plan.overlap = styled.overlap
-          } else {
-            var keyScale = crossfadeKeyLengthScale(crossfadeKeyRelation(currentProfile, nextProfile))
-            if (keyScale !== 1) {
-              plan.overlap = Math.max(CROSSFADE_MIN_SECONDS, Math.min(CROSSFADE_MAX_SECONDS, plan.overlap * keyScale))
-            }
-          }
+          // Plain crossfade keeps the chosen maximum. Automix shapes the window
+          // when the spare deck actually starts.
+          var shape = !autoPlan && audioApi ? audioApi.planBlendShape({
+            overlap: plan.overlap,
+            outgoingDb: outgoing ? outgoing.loudnessDb : null,
+            nextBeatIn: null,
+            periodSec: null,
+            minOverlap: CROSSFADE_MIN_SECONDS,
+            maxOverlap: crossfadeFadeSeconds(readPrefs()),
+          }) : null
           // The incoming song's figures are kept on the song now, so its deck can carry the
           // mode's gain before it sounds and the panel already knows them when it arrives.
           rememberGainRecord(item, playbackSourceKind(item) === 'online'
@@ -34827,20 +35427,27 @@ window.__ModuleLoader__.load({
           xfadePrepared = {
             nextAt: nextAt,
             plan: plan,
-            crossover: styled !== null ? styled.crossover : shape !== null ? shape.crossover : 0.5,
-            hold: styled !== null ? styled.hold : 0,
-            together: styled !== null ? styled.together : 0,
-            style: styled !== null ? styled.style : 'plainBlend',
+            item: item,
+            autoPlan: autoPlan,
+            fromProfile: currentProfile,
+            toProfile: nextProfile,
+            outgoingDb: outgoing ? outgoing.loudnessDb : null,
+            crossover: shape !== null ? shape.crossover : 0.5,
             blob: nextBlob,
             duration: incoming.envelope ? incoming.envelope.duration : 0,
           }
           xfadePending = false
           maybeCrossfade()
+        }).catch(function () {
+          if (token !== xfadeToken) return
+          xfadeDeclined = item
+          abortCrossfade()
         })
       }
 
       function maybeCrossfade() {
-        if (pendingSelection) return
+        if (pendingSelection || progressive || isPreviewSession() || state.duration > 720) return
+        if (onlineMse && !onlineMse.complete) return
         if (xfadeActive || audio === null || analyser === null || audioContext === null) return
         var settings = readPrefs()
         if (crossfadeFadeSeconds(settings) <= 0) {
@@ -34850,8 +35457,11 @@ window.__ModuleLoader__.load({
         var duration = state.duration > 0 ? state.duration : isFinite(audio.duration) ? audio.duration : 0
         var remaining = duration - audio.currentTime
         if (xfadePrepared !== null) {
-          if (remaining <= xfadePrepared.plan.overlap + 0.25) {
-            if (remaining > 0.35) beginCrossfadePlayback(xfadePrepared)
+          var transition = xfadePrepared.autoPlan
+          var start = transition ? transition.outStart : duration - xfadePrepared.plan.overlap
+          if (!actualPlaying() || state.queue[xfadePrepared.nextAt] !== xfadePrepared.item) return abortCrossfade()
+          if (audio.currentTime >= start - 0.25) {
+            if (remaining > 0.05) beginCrossfadePlayback(xfadePrepared)
             else abortCrossfade()
           }
           return
@@ -34860,6 +35470,8 @@ window.__ModuleLoader__.load({
         if (state.index < 0 || state.queue.length < 2) return
         var next = nextQueueIndex(state.queue.length, state.index, state.loop)
         if (next < 0 || next === state.index) return
+        if (state.queue[next] === xfadeDeclined || prefetchAbort !== null) return
+        if (onlineRequests.cooling(state.queue[next].onlineProvider, 'prefetch')) return
         if (!crossfadeNextAllowed(settings, currentItem(), state.queue[next])) return
         var should = crossfadeShouldStart({
           prefs: settings,
@@ -34898,24 +35510,39 @@ window.__ModuleLoader__.load({
         xfadeActive = true
         xfadePending = false
         xfadeAdopted = false
+        var options = {
+          valid: function () { return token === xfadeToken && state.queue[prepared.nextAt] === prepared.item && actualPlaying() },
+          timing: prepared.autoPlan ? function () {
+            var timing = playbackTools.automixTiming(prepared.autoPlan, prepared.fromProfile, prepared.toProfile,
+              audio.currentTime, audio.duration || state.duration, prepared.outgoingDb)
+            if (!timing) return null
+            xfadeRateElement = audio
+            playbackTools.applyTempoBend(audio, timing.applied)
+            fade = timing.hold + timing.seconds
+            return timing
+          } : null,
+          seconds: fade,
+          crossover: prepared.crossover,
+          hold: 0,
+          together: 0,
+          startAt: prepared.plan.startInNext,
+          replayGainDb: prepared.gainDb,
+          setActive: false,
+        }
         foliaTransport
-          .crossfadeTo(incomingDeck, objectUrlB, {
-            seconds: fade,
-            crossover: prepared.crossover,
-            hold: prepared.hold || 0,
-            together: prepared.together || 0,
-            startAt: prepared.plan.startInNext,
-            replayGainDb: prepared.gainDb,
-            setActive: false,
-          })
+          .crossfadeTo(incomingDeck, objectUrlB, options)
           .then(function (started) {
-            if (!started || token !== xfadeToken) return abortCrossfade()
+            if (token !== xfadeToken) return
+            if (!started) {
+              xfadeDeclined = prepared.item
+              return abortCrossfade()
+            }
             adoptIncoming(token)
             if (xfadeTimer !== null) clearTimeout(xfadeTimer)
             xfadeTimer = setTimeout(function () {
               xfadeTimer = null
               finishCrossfade(token)
-            }, Math.max(200, fade * 1000 - 40))
+            }, fade * 1000 + 150)
           })
           .catch(function () {
             if (token === xfadeToken) abortCrossfade()
@@ -34953,6 +35580,9 @@ window.__ModuleLoader__.load({
         if (nextAt < 0 || !state.queue[nextAt]) return abortCrossfade()
         sessionApi.flushListening(true)
         sessionApi.flushSessionPosition()
+        // The outgoing element can drain its completed SourceBuffer. A seek on
+        // the new deck must never go through the previous track's MSE session.
+        stopOnlineMse()
         if (progressive !== null) cancelPendingFetch()
         swapDecks()
         var item = state.queue[nextAt]
@@ -34979,6 +35609,8 @@ window.__ModuleLoader__.load({
           gainTags: gainRecordFor(item),
         })
         xfadePrepared = null
+        xfadeDeclined = null
+        xfadeAbort = null
         xfadeAdopted = true
         xfadeNext = -1
         sessionApi.resetSession(item)
@@ -34993,11 +35625,21 @@ window.__ModuleLoader__.load({
         maybePrefetchNext()
       }
 
+      function resetMix() {
+        if (xfadeAbort && xfadeAbort.controller) xfadeAbort.controller.abort()
+        xfadeAbort = null
+        if (xfadeRateElement === null) return
+        playbackTools.resetTempoBend(xfadeRateElement)
+        xfadeRateElement = null
+        if (foliaGraph && foliaGraph.resetMix) foliaGraph.resetMix()
+      }
+
       /** The overlap is over: silence and release the outgoing element. */
       function finishCrossfade(token) {
         if (token !== xfadeToken) return
         // Timers can race under throttling; never leave the UI on the ghost.
         if (!xfadeAdopted && xfadePrepared !== null) adoptIncoming(token)
+        resetMix()
         xfadeActive = false
         xfadePending = false
         xfadeAdopted = false
@@ -35051,6 +35693,7 @@ window.__ModuleLoader__.load({
       function abortCrossfade() {
         if (!xfadePending && !xfadeActive && xfadeTimer === null && xfadePrepared === null) return
         xfadeToken += 1
+        resetMix()
         xfadePending = false
         xfadeActive = false
         xfadeAdopted = false
@@ -35148,12 +35791,16 @@ window.__ModuleLoader__.load({
       }
 
       function transportFailed(info) {
-        if (progressive !== null && transportIsActive(info)) {
+        if (!transportIsActive(info)) {
+          if (xfadeActive && !xfadeAdopted) abortCrossfade()
+          return
+        }
+        if (progressive !== null) {
           if (audio && audio.error && (audio.error.code === 2 || audio.error.code === 4) && renewProgressive(progressive)) return
           retryProgressiveAsBlob()
           return
         }
-        if (onlineLoad !== null && transportIsActive(info)) cancelPendingFetch()
+        if (onlineLoad !== null) cancelPendingFetch()
         onError(info)
       }
 
@@ -35167,6 +35814,14 @@ window.__ModuleLoader__.load({
       if (typeof prefsStore !== 'undefined' && prefsStore !== null && typeof prefsStore.subscribe === 'function') {
         prefsStore.subscribe(function (next) {
           syncGainMode(next)
+          var transition = [next.crossfadeEnabled, next.automixEnabled, next.crossfadeSeconds, next.onlineQuality].join('/')
+          if (transitionPrefs !== transition) {
+            transitionPrefs = transition
+            xfadeDeclined = null
+            abortCrossfade()
+            cancelPrefetch()
+            if (actualPlaying()) maybePrefetchNext()
+          }
           if (pendingSelection && pendingSelection.quality !== normalizeAudioQuality(next.onlineQuality)) {
             load(pendingSelection.at, true, pendingSelection.replacement)
           }
@@ -35341,6 +35996,8 @@ window.__ModuleLoader__.load({
         attachAudio: function (el) {
           if (mpHifiActive()) mpHifiStop()
           if (audio === el && (el === null || foliaGraph !== null)) return
+          cancelSelection()
+          cancelNearby()
           abortCrossfade()
           cancelPrefetch()
           if (audio !== null) audio = null
@@ -35534,6 +36191,8 @@ window.__ModuleLoader__.load({
           load(at, true)
         },
         clearOnlineRequests: function () {
+          xfadeDeclined = null
+          abortCrossfade()
           cancelSelection()
           cancelNearby()
           cancelPrefetch()
@@ -35542,10 +36201,11 @@ window.__ModuleLoader__.load({
         clearQueue: function () {
           if (radioSession !== null) leaveRadio('cleared')
           api.clearOnlineRequests()
-          if (onlineLoad !== null || progressive !== null) {
-            loadToken += 1
-            cancelPendingFetch()
-          }
+          loadToken += 1
+          stopOnlineMse()
+          cancelPendingFetch()
+          currentBlob = null
+          currentLoudnessBlob = null
           if (mpHifiActive()) mpHifiStop()
           if (audio !== null) audio.pause()
           state = playbackState.merge({
@@ -35935,10 +36595,10 @@ window.__ModuleLoader__.load({
           if (radioSession !== null) leaveRadio('cleared')
           api.clearOnlineRequests()
           loadToken += 1
+          stopOnlineMse()
           cancelPendingFetch()
-          abortCrossfade()
-          cancelPrefetch()
           currentBlob = null
+          currentLoudnessBlob = null
           releaseObjectUrl()
           if (foliaTransport !== null) {
             foliaTransport.stop(foliaTransport.getActiveDeck())
@@ -35959,6 +36619,7 @@ window.__ModuleLoader__.load({
           media.syncMediaSession()
         },
         suspend: function () {
+          abortCrossfade()
           cancelSelection()
           cancelNearby()
           cancelRadioWait()
@@ -35971,7 +36632,10 @@ window.__ModuleLoader__.load({
           api.clearOnlineRequests()
           leaderElection.stopLeaderElection()
           loadToken += 1
+          stopOnlineMse()
           cancelPendingFetch()
+          currentBlob = null
+          currentLoudnessBlob = null
           releaseObjectUrl()
           if (foliaTransport !== null) {
             foliaTransport.dispose()
@@ -36156,6 +36820,12 @@ window.__ModuleLoader__.load({
           return fetch(resolvedOnlineUrl, options).then(function (response) {
             report(response)
             if (!response.ok) throw new Error('HTTP ' + response.status)
+            // A transition must never turn a long progressive stream into a full download.
+            var total = mpStreamTotalBytes(response.headers)
+            if (total === null || total > MP_MSE_MAX_STREAM_BYTES || response.headers.get('x-music-preview') === '1') {
+              if (response.body) void response.body.cancel().catch(function () {})
+              throw new Error('progressive stream')
+            }
             return response.blob()
           })
         }
@@ -36187,9 +36857,18 @@ window.__ModuleLoader__.load({
        * not measured here — the song's 音频增益 mode owns it (Folia's applyReplayGain), and
        * the incoming deck is written with the mode's decision instead.
        */
-      function analyzeTransitionBlob(blob) {
-        return decodeBlob(blob).then(function (buffer) {
-          return { envelope: analyzeTransitionBuffer(buffer) }
+      function analyzeTransitionBlob(blob, track, smart, current) {
+        return decodeBlob(blob).then(async function (buffer) {
+          if (!current()) return null
+          var envelope = analyzeTransitionBuffer(buffer)
+          var profile = profileFor(track.path)
+          if (smart && (!profile || profile.partial) && buffer.duration <= 720) {
+            try {
+              profile = await fullProfileOfBuffer(buffer, false)
+              if (profile && current()) noteProfile(track.path, profile)
+            } catch (error) { /* The envelope alone is still usable. */ }
+          }
+          return { envelope: envelope, profile: profile }
         })
       }
 
@@ -43811,7 +44490,7 @@ window.__ModuleLoader__.load({
               ),
               h(
                 'div',
-                { className: 'mp-np-extra-row', title: t('settings.crossfadeHint') },
+                { className: 'mp-np-extra-row', title: t(prefs.automixEnabled ? 'settings.automixHint' : 'settings.crossfadeHint') },
                 h('span', null, t('settings.crossfade')),
                 h(Switch, {
                   value: crossfadeOn,
@@ -48902,9 +49581,10 @@ window.__ModuleLoader__.load({
             {
               key: 'crossfade',
               label: t('settings.transition'),
-              desc: t('settings.crossfadeHint'),
+              desc: t('settings.transitionNote'),
             },
             h(Switch, {
+              label: t('settings.transition'),
               value: crossfadeOn,
               onChange: function (value) {
                 // Separate switch: turning it back on keeps the chosen maximum (Folia's
@@ -48914,6 +49594,17 @@ window.__ModuleLoader__.load({
             }),
           ),
           crossfadeOn
+            ? h(SetRow, {
+                key: 'automix',
+                label: t('settings.automix'),
+                desc: t('settings.automixHint'),
+              }, h(Switch, {
+                label: t('settings.automix'),
+                value: prefs.automixEnabled === true,
+                onChange: function (value) { patchPrefs({ automixEnabled: value }) },
+              }))
+            : null,
+          crossfadeOn && !prefs.automixEnabled
             ? h(
                 SetRow,
                 { key: 'crossfade-seconds', label: t('settings.crossfadeSeconds'), desc: t('settings.crossfadeSecondsHint') },
@@ -49284,7 +49975,7 @@ window.__ModuleLoader__.load({
 
         return [
           settingsPageHead('v2.playback', prefs.hifiEnabled ? t('settings.hifiMetaOn') : t('settings.hifiMetaOff')),
-          settingsGroup('transition', 'settings.groupTransition', transitionRows, t('settings.transitionNote')),
+          settingsGroup('transition', 'settings.groupTransition', transitionRows),
           settingsGroup('sound', 'settings.groupSound', soundRows),
           h('div', { key: 'hifi' }, h(HifiSettingsView)),
           settingsGroup('behavior', 'settings.groupBehavior', behaviorRows),

@@ -39,8 +39,10 @@ function __mpAudioBundle() {
       MOD_EQUALIZER_GLIDE_SECONDS: () => MOD_EQUALIZER_GLIDE_SECONDS,
       PLAYBACK_FADE_SECONDS: () => PLAYBACK_FADE_SECONDS,
       applyAudioEqualizerSettings: () => applyAudioEqualizerSettings,
+      applyTempoBend: () => applyTempoBend,
       audioEqualizerBandShape: () => audioEqualizerBandShape,
       autoRetryDelaysMs: () => autoRetryDelaysMs,
+      automixTiming: () => automixTiming,
       buildBandCurves: () => buildBandCurves,
       buildCrossfadeCurves: () => buildCrossfadeCurves,
       buildPlaybackGraph: () => buildPlaybackGraph,
@@ -65,12 +67,15 @@ function __mpAudioBundle() {
       planAudioEqualizerApply: () => planAudioEqualizerApply,
       planBalanceMove: () => planBalanceMove,
       planBlendShape: () => planBlendShape,
+      planForMode: () => planForMode,
       rampGain: () => rampGain,
       rampGainDb: () => rampGainDb,
       resetOnlineRequestCooldowns: () => resetOnlineRequestCooldowns,
+      resetTempoBend: () => resetTempoBend,
       resetThrow: () => resetThrow,
       resetTone: () => resetTone,
       resolveAudioEqualizerSettings: () => resolveAudioEqualizerSettings,
+      resolveOverlap: () => resolveOverlap,
       rmsDb: () => rmsDb,
       scheduleBandBlend: () => scheduleBandBlend,
       scheduleCrossfade: () => scheduleCrossfade,
@@ -1036,6 +1041,7 @@ function __mpAudioBundle() {
       if (!(audible > 0)) return SILENCE_DB;
       return lufs(meanAbove(Math.max(ABSOLUTE_GATE_LUFS, lufs(audible) - RELATIVE_GATE_LU)));
     };
+    var BEATS_PER_BAR = 4;
   
     // A_other/upstream/folia-major-main/src/services/volumeBalance/balanceRules.ts
     var VOLUME_BALANCE_TARGET_DB = -14;
@@ -1803,6 +1809,551 @@ function __mpAudioBundle() {
     var resetOnlineRequestCooldowns = () => {
       cooldowns.clear();
     };
+  
+    // src/folia-adapters/utils/lyrics/parserCore.ts
+    var INTERLUDE_FULL_TEXT = "......";
+    var isInterludeLine = (line) => line.fullText === INTERLUDE_FULL_TEXT;
+  
+    // A_other/upstream/folia-major-main/src/services/automix/musicalTime.ts
+    var BEATS_PER_PHRASE = BEATS_PER_BAR * 4;
+    var LOCKED_DEVIATION = 0.015;
+    var RAW_RATE_LIMIT = 0.0594;
+    var STRETCH_LIMIT = 0.12;
+    var DRIFT_LIMIT = 0.25;
+    var foldRatio = (ratio) => {
+      let folded = ratio;
+      while (folded > Math.SQRT2) folded /= 2;
+      while (folded < 1 / Math.SQRT2) folded *= 2;
+      return folded;
+    };
+    var tempoMatch = (fromBpm, toBpm) => {
+      if (!fromBpm || !toBpm || !(fromBpm > 0) || !(toBpm > 0)) {
+        return { relation: "unknown", stretch: 1, ratio: 1 };
+      }
+      const ratio = foldRatio(toBpm / fromBpm);
+      const deviation = Math.abs(ratio - 1);
+      if (deviation < LOCKED_DEVIATION) return { relation: "locked", stretch: 1, ratio };
+      if (deviation <= RAW_RATE_LIMIT) return { relation: "near", stretch: ratio, ratio };
+      if (deviation <= STRETCH_LIMIT) return { relation: "stretchable", stretch: ratio, ratio };
+      if (deviation <= DRIFT_LIMIT) return { relation: "drifting", stretch: 1, ratio };
+      return { relation: "far", stretch: 1, ratio };
+    };
+    var settledBpm = (whole, outro) => {
+      const wholeOk = whole && whole > 0 ? whole : null;
+      const outroOk = outro && outro > 0 ? outro : null;
+      if (!outroOk) return wholeOk;
+      if (!wholeOk) return outroOk;
+      const folded = foldRatio(outroOk / wholeOk);
+      if (Math.abs(folded - 1) > RAW_RATE_LIMIT) return null;
+      return wholeOk * folded;
+    };
+    var TEMPO_LENGTH_SCALE = {
+      locked: 1.3,
+      near: 1.2,
+      stretchable: 1.1,
+      // The first grade that is NOT put onto one grid, so this is the first one where the length has
+      // to pay for the drift instead of the rate paying for it.
+      drifting: 0.6,
+      far: 0.5,
+      unknown: 1
+    };
+    var quantiseToMusic = (seconds, beatSec2, maxSeconds) => {
+      if (beatSec2 === null || !(beatSec2 > 0)) return Math.min(seconds, maxSeconds);
+      const unitFor = (beats2) => beats2 >= BEATS_PER_PHRASE ? BEATS_PER_PHRASE : beats2 >= BEATS_PER_BAR ? BEATS_PER_BAR : 1;
+      const wanted = seconds / beatSec2;
+      let unit = unitFor(wanted);
+      let beats = Math.round(wanted / unit) * unit;
+      while (beats * beatSec2 > maxSeconds && beats > 1) {
+        const next = unitFor(beats - unit);
+        if (next < unit) unit = next;
+        beats = Math.max(1, beats - unit);
+      }
+      return Math.max(1, beats) * beatSec2;
+    };
+    var barGrid = (bpm, downbeatOffset, beatsPerBar = BEATS_PER_BAR) => {
+      if (!bpm || !(bpm > 0) || downbeatOffset === null || downbeatOffset === void 0) return null;
+      const period = 60 / bpm * beatsPerBar;
+      return { offset: (downbeatOffset % period + period) % period, period };
+    };
+    var snapToGrid = (seconds, grid, toleranceSec) => {
+      if (!grid || !(grid.period > 0) || !(toleranceSec > 0)) return seconds;
+      const line = grid.offset + Math.round((seconds - grid.offset) / grid.period) * grid.period;
+      return Math.abs(line - seconds) <= toleranceSec && line > 0 ? line : seconds;
+    };
+    var alignEntry = (earliest, incoming, outgoingBarPhase) => {
+      if (!incoming || outgoingBarPhase === null || !(incoming.period > 0)) return earliest;
+      const barsIn = Math.ceil((earliest - incoming.offset) / incoming.period);
+      const line = incoming.offset + Math.max(0, barsIn) * incoming.period;
+      const entry = line - outgoingBarPhase;
+      return entry >= earliest ? entry : entry + incoming.period;
+    };
+  
+    // A_other/upstream/folia-major-main/src/services/automix/transitionChooser.ts
+    var MIN_KEY_CONFIDENCE = 0.25;
+    var FADE_OUT_SLOPE_DB_PER_SEC = -1.5;
+    var INTRO_SILENCE_SEC = 0.3;
+    var BEAT_CUT_SEC = 0.04;
+    var CUT_LEAD_SEC = 1.5;
+    var HEAD_BUDGET_SEC = 0.05;
+    var LENGTH_SCALE = {
+      compatible: 1,
+      adjacent: 0.85,
+      neutral: 0.7,
+      clashing: 0.4,
+      unknown: 1
+    };
+    var ENERGY_STEP_CEILING_DB = 12;
+    var ENERGY_STEP_SCALE = 0.4;
+    var HOT_START_SCALE = 0.6;
+    var STYLE_SCALE = {
+      beatCut: 1,
+      bassSwap: 1,
+      tailRide: 1.4,
+      plainBlend: 1
+    };
+    var usableKey = (estimate) => estimate && estimate.key >= 0 && estimate.confidence >= MIN_KEY_CONFIDENCE ? estimate : null;
+    var endKey = (profile, which) => {
+      if (!profile) return null;
+      const endpoint = which === "outro" ? profile.outroKey : profile.introKey;
+      return usableKey(endpoint) ?? usableKey({
+        key: profile.key,
+        major: profile.major,
+        confidence: profile.keyConfidence
+      });
+    };
+    var keyRelation = (from, to) => {
+      const a = endKey(from, "outro");
+      const b = endKey(to, "intro");
+      if (!a || !b) return "unknown";
+      const interval = ((b.key - a.key) % 12 + 12) % 12;
+      if (a.major === b.major) {
+        if (interval === 0 || interval === 7 || interval === 5) return "compatible";
+        if (interval === 2 || interval === 10) return "adjacent";
+      } else if (a.major && interval === 9 || !a.major && interval === 3) {
+        return "compatible";
+      } else if (interval === 0) {
+        return "adjacent";
+      }
+      if (interval === 1 || interval === 11 || interval === 6) return "clashing";
+      return "neutral";
+    };
+    var chooseTransitionStyle = (input) => {
+      const { from, to } = input;
+      const relation = keyRelation(from, to);
+      const tempo = tempoMatch(settledBpm(from?.bpm, from?.outroBpm), to?.bpm);
+      const tilt = toneTilt(from?.outroTone, to?.introTone);
+      const step = from?.tailDb !== null && from?.tailDb !== void 0 && to ? Math.min(ENERGY_STEP_CEILING_DB, Math.abs(from.tailDb - to.headDb)) : 0;
+      const energyScale = 1 + step / ENERGY_STEP_CEILING_DB * ENERGY_STEP_SCALE;
+      const decide = (style, reason, extraScale = 1) => ({
+        style,
+        relation,
+        tempo,
+        // Floored, because these five numbers were each reasoned about ALONE and are applied together.
+        // Clashing keys say 0.4, tempos too far apart 0.5, an incoming track at full level 0.6 - each a
+        // defensible "make this shorter" - and multiplied they say 0.12, which is not shorter but a
+        // hard cut arrived at by arithmetic no one wrote down. The gapless mistake in a different
+        // costume: a heuristic may choose HOW two songs join, not decide the feature does not apply. A
+        // quarter of a phrase is one bar, the shortest span that still reads as a join not a stop.
+        lengthScale: Math.max(0.25, LENGTH_SCALE[relation] * STYLE_SCALE[style] * extraScale * TEMPO_LENGTH_SCALE[tempo.relation] * (style === "beatCut" ? 1 : energyScale)),
+        // Nothing to match against on a cut: the two tracks are never both sounding.
+        tiltDb: style === "beatCut" || style === "plainBlend" ? [0, 0] : tilt,
+        // A track that stops at full level has an edge on it either way; a delay is what turns that
+        // edge into something that sounds chosen.
+        echoThrow: style === "beatCut" || from?.endsHot === true,
+        reason
+      });
+      if (to?.startsHot === true && from?.bpm) {
+        if (to.leadIn >= 60 / from.bpm) {
+          return decide("beatCut", "the next track starts at full level, so this one is cut");
+        }
+        return decide(
+          "bassSwap",
+          "the next track starts at full level, so the overlap is kept short",
+          HOT_START_SCALE
+        );
+      }
+      if (tempo.relation === "far" && from?.bpm && to && to.leadIn >= 60 / from.bpm) {
+        return decide("beatCut", `the two tempos are ${Math.round(Math.abs(tempo.ratio - 1) * 100)}% apart, so this one is cut`);
+      }
+      if (from?.outroSlope !== null && from?.outroSlope !== void 0 && from.outroSlope <= FADE_OUT_SLOPE_DB_PER_SEC) {
+        return decide("bassSwap", "this track fades out on its own");
+      }
+      if (from?.endsHot === false && to && (to.leadIn > INTRO_SILENCE_SEC || to.startsHot === false)) {
+        return decide("tailRide", "a decaying tail with an intro to come up underneath it");
+      }
+      if (from || to) return decide("bassSwap", "overlapped, with the low end handed over");
+      return decide("plainBlend", "nothing measured about either track");
+    };
+    var TOGETHER = {
+      beatCut: 0,
+      bassSwap: 0.55,
+      tailRide: 0.5,
+      plainBlend: 0
+    };
+    var shapeBlend = (request) => {
+      const { style, room, overlap, crossover, nextBeatIn, periodSec, incomingLeadIn } = request;
+      if (style === "beatCut") {
+        const headBudget = (incomingLeadIn ?? 0) + HEAD_BUDGET_SEC;
+        const maxHold = Math.min(room - BEAT_CUT_SEC, headBudget);
+        const steps = periodSec && nextBeatIn !== null && periodSec > 0 ? Math.floor((maxHold - nextBeatIn) / periodSec) : -1;
+        const hold = steps >= 0 ? nextBeatIn + steps * periodSec : 0;
+        return {
+          style,
+          hold: Math.max(0, hold),
+          overlap: BEAT_CUT_SEC,
+          crossover: 0.5,
+          shapeBands: false,
+          sweepOut: false,
+          together: TOGETHER[style]
+        };
+      }
+      return {
+        style,
+        hold: 0,
+        overlap,
+        crossover,
+        together: TOGETHER[style],
+        shapeBands: style !== "plainBlend",
+        // Not on a ride: a decaying tail is already leaving of its own accord, and taking the top
+        // off it as well removes the shimmer that is the whole reason to blend underneath one.
+        sweepOut: style === "bassSwap"
+      };
+    };
+  
+    // A_other/upstream/folia-major-main/src/services/automix/transitionPlanner.ts
+    var AUTOMIX_MAX_OVERLAP_SEC = 25;
+    var AUTOMIX_MIN_OVERLAP_SEC = 0.8;
+    var AUTOMIX_MIN_CUT_ROOM_SEC = 0.15;
+    var AUTOMIX_DEFAULT_OVERLAP_SEC = 5;
+    var AUTOMIX_DEFAULT_OVERLAP_BEATS = BEATS_PER_PHRASE * 2;
+    var GRID_SNAP_BEATS = 1;
+    var SECTION_SNAP_SEC = 2;
+    var MAX_TRIMMED_TAIL_SEC = 10;
+    var beatSec = (bpm) => bpm && Number.isFinite(bpm) && bpm > 0 ? 60 / bpm : null;
+    var endsOf = (track) => {
+      const profile = track.profile && !track.profile.partial ? track.profile : null;
+      const back = (seconds) => seconds !== null && seconds !== void 0 && seconds > 0 ? track.duration - Math.min(seconds, MAX_TRIMMED_TAIL_SEC) : track.duration;
+      return { sounding: back(profile?.leadOut), body: back(profile?.bodyOut) };
+    };
+    var ENTRY_MARGIN_SEC = 0.1;
+    var barPhase = (grid, seconds) => ((grid.offset - seconds) % grid.period + grid.period) % grid.period;
+    var entryGrid = (bpm, beatOffset) => barGrid(bpm, beatOffset, 1);
+    var nearestWithin = (moments, target, tolerance, usable) => {
+      let best = null;
+      for (const moment of moments ?? []) {
+        if (Math.abs(moment - target) > tolerance || !usable(moment)) continue;
+        if (best === null || Math.abs(moment - target) < Math.abs(best - target)) best = moment;
+      }
+      return best;
+    };
+    var lastSungMoment = (lines) => {
+      const sung = lines?.filter((line) => line.fullText.trim().length > 0 && !isInterludeLine(line));
+      return sung?.length ? sung[sung.length - 1].endTime : null;
+    };
+    var hardCut = (reason) => ({
+      kind: "hardCut",
+      style: "plainBlend",
+      relation: "unknown",
+      tempo: "unknown",
+      stretch: 1,
+      tiltDb: [0, 0],
+      echoThrow: false,
+      outStart: 0,
+      inStart: 0,
+      overlap: 0,
+      minOverlap: AUTOMIX_MIN_OVERLAP_SEC,
+      reason
+    });
+    var round = (seconds) => Math.round(seconds * 100) / 100;
+    var planTransition = (from, to, bpm = null, at = 0) => {
+      if (!Number.isFinite(from.duration) || from.duration <= 0) {
+        return hardCut("outgoing duration unknown, nothing to schedule a fade against");
+      }
+      const choice2 = chooseTransitionStyle({
+        from: from.profile ?? null,
+        to: to.profile ?? null
+      });
+      const { sounding: end, body } = endsOf(from);
+      const left = Math.max(0, end - at);
+      const trimmed = from.duration - end;
+      const silence = trimmed > 0.05 ? `, skipped ${round(trimmed)}s of silence at the end` : "";
+      const decay = from.profile?.bodyOut ?? 0;
+      const clipped = decay > MAX_TRIMMED_TAIL_SEC ? `, its last ${round(decay)}s is decay but only ${MAX_TRIMMED_TAIL_SEC}s of that may be trimmed` : "";
+      if (choice2.style === "beatCut") {
+        const placeable = to.profile ? to.profile.leadIn + HEAD_BUDGET_SEC : CUT_LEAD_SEC;
+        const room = Math.min(CUT_LEAD_SEC, end / 4, placeable, left);
+        if (room < AUTOMIX_MIN_CUT_ROOM_SEC) {
+          return hardCut(room === left ? `only ${round(left)}s of the outgoing track left to cut in` : `track too short to place a cut in (${round(end)}s)`);
+        }
+        return {
+          kind: "fade",
+          style: choice2.style,
+          relation: choice2.relation,
+          tempo: choice2.tempo.relation,
+          // Nothing to lock to: a cut never has the two tracks sounding at once, so there is no
+          // drift to remove and no reason to spend an artefact removing it.
+          stretch: 1,
+          tiltDb: [0, 0],
+          echoThrow: choice2.echoThrow,
+          outStart: round(end - room),
+          // Deliberately not the incoming track's lead-in, which is what every other style skips.
+          // Here that silence is not waste, it is the budget: waiting is the only way to place a
+          // cut on a beat, and the wait can only be paid for out of it.
+          inStart: 0,
+          overlap: round(room),
+          minOverlap: AUTOMIX_MIN_CUT_ROOM_SEC,
+          reason: `${choice2.style} - ${choice2.reason}${silence}`
+        };
+      }
+      const beat = beatSec(bpm);
+      const sungFrom = from.vocalEnd != null ? "the vocal stem" : "the lyric file";
+      const lyricSung = lastSungMoment(from.lines);
+      const lastSung = from.vocalEnd ?? lyricSung;
+      const sungGap = from.vocalEnd != null && lyricSung !== null && Math.abs(from.vocalEnd - lyricSung) > 0.5 ? `, the lyric file said ${round(lyricSung)}s` : "";
+      const tail = lastSung === null ? null : Math.max(0, end - lastSung);
+      const intro = to.profile?.sectionStart ?? null;
+      const vouchFor = (window3) => window3 !== null && window3 >= AUTOMIX_MIN_OVERLAP_SEC ? window3 : null;
+      const tailRoom = vouchFor(tail);
+      const introRoom = vouchFor(intro);
+      const voicesGated = Boolean(from.separated && to.separated);
+      const singleVoiceRoom = tailRoom === null && introRoom === null ? Infinity : Math.max(tailRoom ?? 0, introRoom ?? 0);
+      const entryFloor = Math.min(
+        MAX_TRIMMED_TAIL_SEC,
+        Math.max(0, (to.profile?.leadIn ?? 0) - ENTRY_MARGIN_SEC)
+      );
+      const gestureRoom = from.separated && to.separated ? Math.max(0, Math.min(
+        end - from.separated.from,
+        to.separated.to - entryFloor - (beat ?? 0)
+      )) : Infinity;
+      const wanted = (beat === null ? AUTOMIX_DEFAULT_OVERLAP_SEC : beat * AUTOMIX_DEFAULT_OVERLAP_BEATS) * choice2.lengthScale;
+      const ceiling = Math.min(
+        AUTOMIX_MAX_OVERLAP_SEC,
+        // Quarter-length cap so a very short track is not half crossfade.
+        end / 4,
+        singleVoiceRoom,
+        // Only binds on a separated pair, and only because that pair asked for the long blend.
+        gestureRoom,
+        // Only ever binds when the planning itself was late - see `left`.
+        left
+      );
+      const overlap = quantiseToMusic(Math.min(wanted, ceiling), beat, ceiling);
+      if (overlap < AUTOMIX_MIN_OVERLAP_SEC) {
+        const bound = ceiling === left ? `only ${round(left)}s of the outgoing track left` : Number.isFinite(singleVoiceRoom) && singleVoiceRoom <= end / 4 ? singleVoiceRoom === tailRoom ? `only ${round(singleVoiceRoom)}s after the outgoing track stops singing` : `only ${round(singleVoiceRoom)}s before the next track sings` : `a ${round(end)}s track leaves only ${round(end / 4)}s to fade across`;
+        return hardCut(`no room to fade - ${bound}`);
+      }
+      const outroMissing = from.lines?.length ? "nothing sung in the outgoing lyrics" : "no lyrics for the outgoing track";
+      const introMissing = to.profile ? "nothing measurable at the start of the incoming track" : "the incoming track was never analysed";
+      const window2 = tail === null ? outroMissing : intro === null ? introMissing : `outro ${round(tail)}s, intro ${round(intro)}s`;
+      const length = `${beat === null ? "default" : `${round(overlap / beat)} beats`}` + (overlap >= wanted - 0.05 ? "" : ceiling < wanted - 0.05 ? ceiling === left ? `, wanted ${round(wanted)}s, capped by the ${round(left)}s left of this track` : `, wanted ${round(wanted)}s, capped by what the pair has room for (${round(ceiling)}s)` : `, wanted ${round(wanted)}s, rounded down to the grid`);
+      const latest = end - overlap;
+      const anchor = Math.min(latest, Math.max(body, lastSung ?? 0, at));
+      const rode = latest - anchor;
+      const fadeOut = rode > 0.05 ? `, started ${round(rode)}s early to ride the fade-out` : "";
+      const lowest = Math.min(anchor, latest);
+      const withinRange = (value) => value >= lowest - 1e-6 && value <= latest + 1e-6;
+      const boundary = nearestWithin(from.profile?.sections, anchor, SECTION_SNAP_SEC, withinRange);
+      const grid = entryGrid(bpm, from.profile?.beatOffset);
+      const snapped = snapToGrid(boundary ?? anchor, grid, beat === null ? 0 : beat * GRID_SNAP_BEATS);
+      const outStart = withinRange(snapped) ? snapped : boundary ?? anchor;
+      const placed = boundary !== null ? ", on a section edge" : Math.abs(outStart - anchor) > 0.01 ? ", on a beat" : "";
+      const inStart = alignEntry(
+        entryFloor,
+        // The SAME phase estimator as the outgoing side above, and that is the whole point.
+        //
+        // A head-measured phase is a better description of the incoming track's first thirty seconds -
+        // graded against Beat This! it is 18 of 28 inside an eighth of a beat against 13 of 30 for the
+        // whole-track one extrapolated there. Substituting it here makes the ENTRY worse, 0.246 against
+        // 0.118, and that is not a contradiction: `alignEntry` returns a DIFFERENCE between two grids, and
+        // a difference is blind to any bias the two share. Two estimates made the same way carry the same
+        // bias and it cancels; mixing in a better one on a single side breaks the cancellation and leaves
+        // its bias behind. Same shape as the balance correction, which measured the incoming track with
+        // one kind of loudness and the outgoing track with another. Both sides of a comparison have to be
+        // the same measurement before either is allowed to be a good one.
+        entryGrid(to.profile?.bpm, to.profile?.beatOffset),
+        // In WALL seconds, not the outgoing track's own: if it is being bent to meet the incoming
+        // tempo, its bars arrive that much sooner than its media clock says they will.
+        grid === null ? null : barPhase(grid, outStart) / choice2.tempo.stretch
+      );
+      const key = choice2.relation === "unknown" ? "" : `, ${choice2.relation} keys`;
+      const outgoingTail = !from.profile ? ", outgoing never analysed" : from.profile.partial ? ", outgoing tail not analysed" : "";
+      const apart = Math.round(Math.abs(choice2.tempo.ratio - 1) * 100);
+      const bend = choice2.tempo.stretch !== 1 ? `, outgoing bent ${((choice2.tempo.stretch - 1) * 100).toFixed(1)}% onto the next tempo` : choice2.tempo.relation === "drifting" ? `, tempos ${apart}% apart, left to drift` : choice2.tempo.relation === "far" ? `, tempos ${apart}% apart, too far to overlap` : "";
+      const entry = inStart > 0.05 ? `, entering the next track at ${round(inStart)}s` : "";
+      const sung = lastSung === null ? ", nothing says where the singing stops" : `, sung to ${round(lastSung)}s off ${sungFrom}${sungGap}`;
+      const nextSings = intro !== null && inStart + overlap > intro;
+      const outgoingSings = lastSung !== null && outStart < lastSung;
+      const sungOver = voicesGated ? ", both voices held by the gesture" : nextSings && outgoingSings ? ", BOTH tracks sing inside this blend" : nextSings ? ", the next track sings over the outgoing instrumental" : outgoingSings ? ", the outgoing track sings over the next one's intro" : "";
+      return {
+        kind: "fade",
+        style: choice2.style,
+        relation: choice2.relation,
+        tempo: choice2.tempo.relation,
+        stretch: choice2.tempo.stretch,
+        tiltDb: choice2.tiltDb,
+        echoThrow: choice2.echoThrow,
+        outStart: round(outStart),
+        inStart: round(inStart),
+        overlap: round(overlap),
+        minOverlap: AUTOMIX_MIN_OVERLAP_SEC,
+        // The style's own reason, which used to be computed here and then dropped on this branch
+        // only - so the log said how long a blend was and never why that length. The scales live in
+        // the choice, so without it a 1.95s blend and a 5.85s one read as the same decision.
+        reason: `${choice2.style} ${round(overlap)}s ${length} - ${choice2.reason} (${window2}${sungOver}${key}${outgoingTail}${sung}${silence}${clipped}${fadeOut}${placed}${bend}${entry})`
+      };
+    };
+    var resolveOverlap = (plan, remainingSec) => {
+      if (plan.kind !== "fade" || !Number.isFinite(remainingSec)) return 0;
+      const overlap = Math.min(plan.overlap, remainingSec);
+      return overlap >= plan.minOverlap ? round(overlap) : 0;
+    };
+  
+    // A_other/upstream/folia-major-main/src/services/automix/crossfadePlanner.ts
+    var CROSSFADE_MIN_SEC = 1;
+    var CROSSFADE_MAX_SEC = AUTOMIX_MAX_OVERLAP_SEC;
+    var CROSSFADE_DEFAULT_SEC = 5;
+    var clampCrossfadeSeconds = (seconds) => Number.isFinite(seconds) ? Math.min(CROSSFADE_MAX_SEC, Math.max(CROSSFADE_MIN_SEC, Math.round(seconds))) : CROSSFADE_DEFAULT_SEC;
+    var round2 = (seconds) => Math.round(seconds * 100) / 100;
+    var planCrossfade = (from, to, seconds, at = 0) => {
+      if (!Number.isFinite(from.duration) || from.duration <= 0) {
+        return hardCut("outgoing duration unknown, nothing to schedule a fade against");
+      }
+      const { sounding: end } = endsOf(from);
+      const inStart = Math.max(0, (to.profile?.leadIn ?? 0) - ENTRY_MARGIN_SEC);
+      const asked = clampCrossfadeSeconds(seconds);
+      const incoming = Number.isFinite(to.duration) ? Math.max(0, to.duration - inStart) : Infinity;
+      const room = Math.min(Math.max(0, end - at), incoming, end / 4);
+      const overlap = Math.min(asked, room);
+      if (overlap < AUTOMIX_MIN_OVERLAP_SEC) {
+        return hardCut(`no room to crossfade - ${round2(Math.max(0, room))}s available`);
+      }
+      const capped = overlap < asked - 0.05 ? `, capped from ${asked}s by ${round2(room)}s of room` : "";
+      const entry = inStart > 0.05 ? `, entering the next track at ${round2(inStart)}s` : "";
+      return {
+        kind: "fade",
+        style: "plainBlend",
+        // These fields state the crossfade as the absence of automix's four moves - no key argument,
+        // no tempo bend, no tone match, no echo throw - spelled out rather than defaulted so it can
+        // never quietly grow one and stop being the predictable half of this setting.
+        relation: "unknown",
+        tempo: "unknown",
+        stretch: 1,
+        tiltDb: [0, 0],
+        echoThrow: false,
+        outStart: round2(end - overlap),
+        inStart: round2(inStart),
+        overlap: round2(overlap),
+        minOverlap: AUTOMIX_MIN_OVERLAP_SEC,
+        reason: `crossfade ${round2(overlap)}s${capped}${entry}`
+      };
+    };
+  
+    // A_other/upstream/folia-major-main/src/services/automix/expansionGesture.ts
+    var STEPS = [
+      { at: 0.25, beats: 2, levels: 1, topRate: 1.02, spinbackBeats: 0 },
+      { at: 0.5, beats: 4, levels: 2, topRate: 1.06, spinbackBeats: 0 },
+      { at: 0.75, beats: 8, levels: 3, topRate: 1.12, spinbackBeats: 0.5 },
+      { at: 1, beats: 12, levels: 3, topRate: 1.2, spinbackBeats: 1 }
+    ];
+    var clamp2 = (value, low, high) => Math.min(high, Math.max(low, value));
+    var nearestStep = (intensity) => STEPS.reduce(
+      (best, candidate) => Math.abs(candidate.at - intensity) < Math.abs(best.at - intensity) ? candidate : best,
+      STEPS[0]
+    );
+    var chooseExpansionIntensity = (evidence) => {
+      const measured = (value) => value !== null && value !== void 0 && Number.isFinite(value);
+      const lift = measured(evidence.tailDb) && measured(evidence.headDb) ? evidence.headDb - evidence.tailDb : null;
+      let score = 0.5;
+      if (evidence.startsHot) score += 0.25;
+      if (lift !== null) {
+        if (lift >= 3) score += 0.25;
+        else if (lift <= -3) score -= 0.5;
+        else if (lift <= -1) score -= 0.25;
+      }
+      return nearestStep(clamp2(score, 0.25, 1)).at;
+    };
+  
+    // A_other/upstream/folia-major-main/src/services/automix/transitionStrategy.ts
+    var hasEvidence = (from, to, bpm) => Boolean(
+      from.profile || to.profile || bpm !== null && Number.isFinite(bpm) && bpm > 0 || from.lines?.length
+    );
+    var planForMode = (settings, from, to, bpm = null, at = 0) => {
+      if (settings.mode === "crossfade") {
+        return planCrossfade(from, to, clampCrossfadeSeconds(settings.crossfadeMaxSec), at);
+      }
+      if (hasEvidence(from, to, bpm)) {
+        const plan2 = planTransition(from, to, bpm, at);
+        if (!settings.performance) return plan2;
+        return {
+          ...plan2,
+          expansion: chooseExpansionIntensity({
+            tailDb: from.profile?.tailDb,
+            headDb: to.profile?.headDb,
+            startsHot: to.profile?.startsHot
+          })
+        };
+      }
+      const plan = planCrossfade(from, to, CROSSFADE_DEFAULT_SEC, at);
+      return { ...plan, reason: `automix has no evidence here, ${plan.reason} instead` };
+    };
+  
+    // A_other/upstream/folia-major-main/src/services/automix/tempoBend.ts
+    var applyTempoBend = (element, rate) => {
+      if (!(rate > 0) || Math.abs(rate - 1) < 1e-3) {
+        resetTempoBend(element);
+        return 1;
+      }
+      element.preservesPitch = true;
+      element.playbackRate = rate;
+      return rate;
+    };
+    var resetTempoBend = (element) => {
+      if (element && element.playbackRate !== 1) element.playbackRate = 1;
+    };
+  
+    // src/folia-adapters/services/automix/automixSession.ts
+    var MAX_ALIGN_HOLD_SEC = 1;
+    function automixTiming(plan, plannedFrom, plannedTo, position, duration, outgoingDb) {
+      const soundingLeft = Math.min(duration, plan.outStart + plan.overlap);
+      const startMedia = Math.min(
+        Math.max(position, Math.min(plan.outStart, soundingLeft)),
+        position + MAX_ALIGN_HOLD_SEC
+      );
+      const remaining = soundingLeft - startMedia;
+      const overlap = resolveOverlap(plan, remaining);
+      if (overlap <= 0) return null;
+      const applied = plan.style === "beatCut" || overlap < 0.8 ? 1 : plan.stretch;
+      const alignHold = Math.max(0, (startMedia - position) / applied);
+      const outgoingBpm = settledBpm(plannedFrom?.bpm, plannedFrom?.outroBpm);
+      const periodSec = outgoingBpm ? 60 / outgoingBpm : null;
+      const steady = plannedFrom?.bpm && (plannedFrom.outroBpm == null || Math.abs(plannedFrom.outroBpm - plannedFrom.bpm) < 0.5);
+      let nextBeatIn = null;
+      if (steady && plannedFrom && periodSec) {
+        const offset = plannedFrom.beatOffset % periodSec;
+        const next = offset + Math.ceil((startMedia - offset) / periodSec) * periodSec;
+        nextBeatIn = (next - startMedia) / applied;
+      }
+      const fade = planBlendShape({
+        overlap,
+        outgoingDb,
+        nextBeatIn,
+        periodSec,
+        minOverlap: plan.minOverlap,
+        maxOverlap: remaining
+      });
+      const shape = shapeBlend({
+        style: plan.style,
+        room: overlap,
+        overlap: fade.overlap,
+        crossover: fade.crossover,
+        nextBeatIn,
+        periodSec,
+        incomingLeadIn: plannedTo?.leadIn ?? null
+      });
+      const hold = alignHold + shape.hold;
+      const seconds = Math.min(shape.overlap / applied, (soundingLeft - position) / applied - hold);
+      if (!(seconds >= 0.02)) return null;
+      return { ...shape, hold, seconds, applied, periodSec, tiltDb: plan.tiltDb, echoThrow: plan.echoThrow };
+    }
     return __toCommonJS(entry_exports);
   })();
   

@@ -401,5 +401,10 @@ var MPLyricLoader = (function () {
     cache.delete(String(key))
   }
 
-  return { load: load, prefetch: prefetch, whenReady: whenReady, invalidate: invalidate, keyOf: keyOf, subscribe: subscribe }
+  function cachedLines(track) {
+    var result = cache.get(keyOf(track))
+    var lines = result && (result.document ? result.document.lines : result.lyrics)
+    return Array.isArray(lines) && lines.every(function (line) { return typeof line.fullText === 'string' }) ? lines : null
+  }
+  return { load: load, prefetch: prefetch, whenReady: whenReady, cachedLines: cachedLines, invalidate: invalidate, keyOf: keyOf, subscribe: subscribe }
 })()

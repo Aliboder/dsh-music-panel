@@ -35,9 +35,10 @@ function playbackTab(scope) {
         {
           key: 'crossfade',
           label: t('settings.transition'),
-          desc: t('settings.crossfadeHint'),
+          desc: t('settings.transitionNote'),
         },
         h(Switch, {
+          label: t('settings.transition'),
           value: crossfadeOn,
           onChange: function (value) {
             // Separate switch: turning it back on keeps the chosen maximum (Folia's
@@ -47,6 +48,17 @@ function playbackTab(scope) {
         }),
       ),
       crossfadeOn
+        ? h(SetRow, {
+            key: 'automix',
+            label: t('settings.automix'),
+            desc: t('settings.automixHint'),
+          }, h(Switch, {
+            label: t('settings.automix'),
+            value: prefs.automixEnabled === true,
+            onChange: function (value) { patchPrefs({ automixEnabled: value }) },
+          }))
+        : null,
+      crossfadeOn && !prefs.automixEnabled
         ? h(
             SetRow,
             { key: 'crossfade-seconds', label: t('settings.crossfadeSeconds'), desc: t('settings.crossfadeSecondsHint') },
@@ -417,7 +429,7 @@ function playbackTab(scope) {
 
     return [
       settingsPageHead('v2.playback', prefs.hifiEnabled ? t('settings.hifiMetaOn') : t('settings.hifiMetaOff')),
-      settingsGroup('transition', 'settings.groupTransition', transitionRows, t('settings.transitionNote')),
+      settingsGroup('transition', 'settings.groupTransition', transitionRows),
       settingsGroup('sound', 'settings.groupSound', soundRows),
       h('div', { key: 'hifi' }, h(HifiSettingsView)),
       settingsGroup('behavior', 'settings.groupBehavior', behaviorRows),

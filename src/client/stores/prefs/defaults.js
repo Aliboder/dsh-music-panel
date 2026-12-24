@@ -448,6 +448,7 @@ var PREF_DEFAULTS = {
   ],
   /** Folia's automix/crossfade switch, kept apart from the maximum overlap. */
   crossfadeEnabled: false,
+  automixEnabled: false,
   /** Folia's `crossfadeMaxSec`: the upper bound of the automatic overlap. */
   crossfadeSeconds: 5,
   /** Folia's `queueAddBehavior`: where 「加入队列」 puts a song, after the current one or at the end. */

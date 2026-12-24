@@ -305,16 +305,19 @@ function createFoliaTransport(options) {
     var fadeSeconds = Number(settings.seconds)
     if (!(fadeSeconds > 0)) return Promise.resolve(false)
     return load(targetDeck, source, { autoplay: false, startAt: settings.startAt }).then(function (loaded) {
-      if (!loaded) return false
+      if (!loaded || (settings.valid && !settings.valid())) return false
       var gainDb = Number(settings.replayGainDb)
       if (isFinite(gainDb)) setDeckReplayGain(targetDeck, gainDb, 0.05)
       return play(targetDeck, { fade: false }).then(function (playing) {
-        if (!playing || disposed) return false
+        if (!playing || disposed || (settings.valid && !settings.valid())) return false
+        var timing = settings.timing ? settings.timing() : settings
+        if (!timing) return false
         var scheduled = graph.scheduleCrossfade(
-          fadeSeconds,
-          settings.crossover,
-          settings.hold,
-          settings.together,
+          timing.seconds,
+          timing.crossover,
+          timing.hold,
+          timing.together,
+          settings.timing ? timing : null,
         )
         if (!scheduled) return false
         if (settings.setActive !== false) {

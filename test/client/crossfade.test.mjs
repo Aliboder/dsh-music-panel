@@ -176,3 +176,9 @@ assert.doesNotMatch(panel, /id: 'transition'/, 'no separate transition view')
 assert.doesNotMatch(panel, /mp-xf-chip/, 'no duration chips: the engine decides')
 
 console.log('crossfade.test.mjs ok')
+
+for (const track of [{kind:'podcast'}, {durationSec:3600}, {podcastPaid:true}]) {
+  assert.equal(fx.crossfadeNextAllowed(prefs, {path:'a'}, {path:'b', ...track}), false)
+}
+assert.match(settings, /settings\.automixHint/)
+assert.match(settings, /patchPrefs\(\{ automixEnabled: value \}\)/)

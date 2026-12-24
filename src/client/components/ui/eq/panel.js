@@ -64,7 +64,7 @@ function AudioEffectsPanel(props) {
           ),
           h(
             'div',
-            { className: 'mp-np-extra-row', title: t('settings.crossfadeHint') },
+            { className: 'mp-np-extra-row', title: t(prefs.automixEnabled ? 'settings.automixHint' : 'settings.crossfadeHint') },
             h('span', null, t('settings.crossfade')),
             h(Switch, {
               value: crossfadeOn,
