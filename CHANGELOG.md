@@ -2,6 +2,8 @@
 
 ## 未发布
 
+## 0.51.5 — 2026-12-24
+
 ### 队列与歌单
 
 - 播放队列支持按歌名、歌手、专辑或序号查找、点播和跨页多选。可将选中项移到当前歌曲后面或队尾，也可以批量移除。当前播放位置受保护。
@@ -183,17 +185,6 @@
 
 - `composer-lyric-spacing` 回归测试覆盖英文空格、QRC 词尾空格、fullText 无空格、中文连续、标点、全空白词、定位失败回退与拉丁/CJK 间距标记。
 
-## 0.50.4 — 2026-12-03
-
-### 修复内容
-
-- 修复输入框歌词在英文歌曲里单词之间没有空格、整行连成一片的问题：逐词渲染把词的首尾空白与原文间隙都作为 glue 回填（含把空格放在词尾的 QRC 类格式，词尾空格不再被 inline-block 折叠）；中日韩字符保持连续，无法在原文定位时退回整行文本。
-
-### 其他
-
-- 新增 `composer-lyric-spacing` 回归测试，锁住英文空格、中文连续、标点与无法定位时的回退。
-- 新增 `scripts/verify-release.mjs` 与 `verify:release`：发布后轮询 registry（带缓存穿透）并校验 dist-tag、license 与 tarball，CI publish 工作流最后一步也执行；发布手册补充 Trusted Publishing 与 npm 异步传播的说明。
-
 ---
 
-本文件保留最近 10 个版本。0.50.3 及更早的更新可查阅[历史记录](https://github.com/Aliboder/dsh-music-panel/blob/v0.51.2/CHANGELOG.md)和 [GitHub Releases](https://github.com/Aliboder/dsh-music-panel/releases)。
+本文件保留最近 10 个版本。0.50.4 及更早的更新可查阅[历史记录](https://github.com/Aliboder/dsh-music-panel/blob/v0.51.3/CHANGELOG.md)和 [GitHub Releases](https://github.com/Aliboder/dsh-music-panel/releases)。
