@@ -435,7 +435,7 @@ export function createRoutes({
 
       if (await handleHifiRoutes({ hifi, hifiInstaller, hifiSession, settings, resolveTrack }, req, res, { pathname, method, params })) return
 
-      if (await handleConfigRoutes({ settings, updateChecker, cacheDirOf, defaultCacheDir, mediaCache, watcher, validateRoots }, req, res, { pathname, method, params })) return
+      if (await handleConfigRoutes({ settings, library, updateChecker, cacheDirOf, defaultCacheDir, mediaCache, watcher, validateRoots }, req, res, { pathname, method, params })) return
 
       if (await handleMediaRoutes({ settings, library, libraryRevisionOf, resolveTrack, sendStream, sendCover }, req, res, { pathname, method, params })) return
 
@@ -443,7 +443,7 @@ export function createRoutes({
       if (await handleLyricsRoutes({ settings, resolveTrack, stats, lyricRecords, localLyricMatcher, lyricPriorityOf, lyricFormatOrderOf, lyricPreferredOf, localLyricPayload, online }, req, res, { pathname, method, params })) return
 
       if (await handleDebugRoutes({ debugReports, diag, diagnostics }, req, res, { pathname, method, params })) return
-      if (await handleDataRoutes({ settings, resolveTrack, playlists, stats, playback, favorites, mediaCache, resetData, sourceModules, lyricState, cacheDirOf, LYRIC_EXPORT_EXT, lyricExportName, lyricRecords, lyricPriorityOf, lyricFormatOrderOf, trash, online, lyricMatch }, req, res, { pathname, method, params })) return
+      if (await handleDataRoutes({ settings, library, resolveTrack, playlists, stats, playback, favorites, mediaCache, resetData, sourceModules, lyricState, cacheDirOf, LYRIC_EXPORT_EXT, lyricExportName, lyricRecords, lyricPriorityOf, lyricFormatOrderOf, trash, online, lyricMatch }, req, res, { pathname, method, params })) return
       if (await handleOnlineSearchRoutes({ searchOnline }, req, res, { pathname, method })) return
 
       if (await handlePlaylistsRoutes({ settings, resolveTrack, playlists, stats, playback, online }, req, res, { pathname, method, params })) return

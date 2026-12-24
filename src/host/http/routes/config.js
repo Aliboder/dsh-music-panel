@@ -143,6 +143,7 @@ export async function handleConfigRoutes(ctx, req, res, route) {
       if (body?.updateCheck !== undefined) patch.updateCheck = body.updateCheck === true
       if (body?.updateCheckIntervalHours !== undefined) patch.updateCheckIntervalHours = body.updateCheckIntervalHours
       const config = await settings.write(patch)
+      ctx.library?.configure?.(config)
       // The cache store and the watchers follow the new settings without a restart.
       if (mediaCache !== undefined && typeof mediaCache.setDir === 'function') mediaCache.setDir(cacheDirOf(config))
       if (watcher !== undefined && typeof watcher.sync === 'function') void watcher.sync()

@@ -519,6 +519,74 @@ async function collectImportDiffPlan(rootFolderName, dirHandle, existingSongs, p
     snapshot
   };
 }
+var QUIET_PERIOD_MS = 1500;
+var MAX_BATCH_DELAY_MS = 2e4;
+function createWatchTimers(flushWatch) {
+  const clearWatchTimers = (watch) => {
+    if (watch.quietTimer) {
+      clearTimeout(watch.quietTimer);
+      watch.quietTimer = null;
+    }
+    if (watch.maxTimer) {
+      clearTimeout(watch.maxTimer);
+      watch.maxTimer = null;
+    }
+  };
+  const scheduleWatchFlush = (watch) => {
+    if (watch.quietTimer) clearTimeout(watch.quietTimer);
+    watch.quietTimer = setTimeout(() => flushWatch(watch), QUIET_PERIOD_MS);
+    if (!watch.maxTimer) {
+      watch.maxTimer = setTimeout(() => flushWatch(watch), MAX_BATCH_DELAY_MS);
+    }
+  };
+  return { clearWatchTimers, scheduleWatchFlush };
+}
+
+// folia/src/utils/localLibraryWatchRecords.ts
+var RELEVANT_EXTENSIONS = /* @__PURE__ */ new Set([
+  "mp3",
+  "flac",
+  "m4a",
+  "wav",
+  "ogg",
+  "opus",
+  "aac",
+  "alac",
+  "ape",
+  "wv",
+  "tta",
+  "wma",
+  "aif",
+  "aiff",
+  "caf",
+  "dsf",
+  "dff",
+  "lrc",
+  "vtt",
+  "ttml",
+  "qrc",
+  "yrc",
+  "krc",
+  "fia",
+  "png",
+  "jpg",
+  "jpeg"
+]);
+var IGNORED_EXTENSIONS = /* @__PURE__ */ new Set(["tmp", "temp", "part", "partial", "crdownload", "download", "bak"]);
+var isObserverErrorRecord = (record) => record.type === "errored";
+var isRelevantLocalLibraryChange = (record) => {
+  if (isObserverErrorRecord(record)) return false;
+  if (record.type === "unknown") return true;
+  const components = record.relativePathComponents;
+  if (!components || components.length === 0) return true;
+  const name = components[components.length - 1];
+  if (!name || name.startsWith(".") || name.startsWith("~")) return false;
+  const dotIndex = name.lastIndexOf(".");
+  if (dotIndex <= 0) return true;
+  const extension = name.slice(dotIndex + 1).toLowerCase();
+  if (IGNORED_EXTENSIONS.has(extension)) return false;
+  return RELEVANT_EXTENSIONS.has(extension);
+};
 
 // src/folia-build/local-library.ts
 async function planImport(handle, songs, previous) {
@@ -531,6 +599,8 @@ async function planImport(handle, songs, previous) {
 export {
   EMBEDDED_METADATA_VERSION,
   IMPORT_CONCURRENCY,
+  createWatchTimers,
+  isRelevantLocalLibraryChange,
   mapWithConcurrency,
   planImport
 };

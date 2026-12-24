@@ -63,7 +63,7 @@ export function apply(ctx, rawConfig) {
   const lyricState = createLyricState({ dir: settings.dir })
   const playback = createPlayback({ dir: settings.dir })
   const favorites = createFavorites({ dir: settings.dir })
-  const library = createLibrary({ getSettings: settings.read, stats })
+  const library = createLibrary({ getSettings: settings.read, stats, dir: settings.dir })
   const playlists = createPlaylists({ dir: settings.dir })
   const providerStore = createProviderStore({ dir: settings.dir })
   const accountStore = createAccountStore({ dir: settings.dir })
@@ -83,19 +83,17 @@ export function apply(ctx, rawConfig) {
       ? config.cacheDir
       : join(settings.dir, 'cache')
   }
-  let libraryRevision = 0
   const watcher = createLibraryWatcher({
     getConfig: settings.read,
-    async onChange() {
-      await library.scan({ refresh: true })
-      libraryRevision += 1
+    async onChange(roots) {
+      await library.scan({ refresh: true, roots })
     },
   })
   // The cache directory lives in settings.json; read it once at startup, then switch.
   void settings.read().then((config) => {
     mediaCache.setDir(cacheDirFor(config))
     diag.setEnabled(config.diagnostics !== false)
-    return watcher.sync()
+    return Promise.all([watcher.sync(), library.scan({ background: true })])
   }).catch(() => {})
   /**
    * Reset in-memory stores after the data directory has been cleared. The route
@@ -136,7 +134,7 @@ export function apply(ctx, rawConfig) {
     process.removeListener('exit', killHifiOnExit)
     void hifiSession.dispose().catch(() => {})
   }, 'music: hifi session')
-  ctx.effect(() => () => watcher.stop(), 'music: folder watcher')
+  ctx.effect(() => () => { watcher.stop(); library.dispose() }, 'music: folder watcher')
   // 退出前把攒着的行冲出去：这正是这份日志存在的理由。
   ctx.effect(() => () => diag.close(), 'music: diagnostics log')
 
@@ -174,7 +172,7 @@ export function apply(ctx, rawConfig) {
     mediaCache,
     cacheDirFor,
     watcher,
-    getLibraryRevision: () => libraryRevision,
+    getLibraryRevision: () => library.status().revision,
     resetData,
     lyricState,
     audioFocus,

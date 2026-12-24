@@ -1,0 +1,90 @@
+/**
+ * Node 文件系统 → Folia 目录句柄。只读目录项和文件属性，解析标签留给差异计划。
+ * Folia 用 / 分隔树内路径，DSH 的播放器、收藏与历史仍用完整的本地路径。
+ */
+import { readdir, stat } from 'node:fs/promises'
+import { basename, join, relative, sep } from 'node:path'
+import { isAllowedName } from '../../stores/config.js'
+import {
+  EMBEDDED_METADATA_VERSION, IMPORT_CONCURRENCY, mapWithConcurrency, planImport,
+} from '../../vendor/local-library-folia/scan.bundle.mjs'
+
+const SKIP_DIRS = new Set(['node_modules', 'System Volume Information', '$RECYCLE.BIN', '@eaDir'])
+
+function directory(path, depth, context) {
+  return {
+    name: basename(path), kind: 'directory',
+    async *values() {
+      context.signal.throwIfAborted()
+      let entries
+      try {
+        entries = await readdir(path, { withFileTypes: true })
+      } catch (error) {
+        context.unreadable.add(path)
+        throw error
+      }
+      const children = []
+      const files = []
+      for (const entry of entries) {
+        if (entry.name.startsWith('.')) continue
+        const full = join(path, entry.name)
+        if (entry.isDirectory() && depth > 0 && !SKIP_DIRS.has(entry.name)) {
+          children.push(directory(full, depth - 1, context))
+        }
+        if (!entry.isFile() || context.hidden.has(full) || !isAllowedName(entry.name, context.extensions)) continue
+        files.push({ name: entry.name, path: full })
+      }
+      // 预取属性，避免在 Folia 的逐项 getFile 循环中串行等待慢速磁盘。
+      const handles = await mapWithConcurrency(files, IMPORT_CONCURRENCY, async file => {
+        context.signal.throwIfAborted()
+        let value
+        let failure
+        try {
+          const info = await stat(file.path)
+          value = { ...file, size: info.size, lastModified: info.mtimeMs }
+        } catch (error) {
+          context.unreadable.add(file.path)
+          failure = error
+        }
+        return {
+          name: file.name, kind: 'file',
+          async getFile() {
+            if (failure) throw failure
+            return value
+          },
+        }
+      })
+      yield* children
+      yield* handles
+    },
+  }
+}
+
+export async function scanLibraryRoot({ root, settings, previous, rebuild, signal, readTrack, progress }) {
+  const unreadable = new Set()
+  const handle = directory(root, settings.depth, {
+    signal, unreadable, extensions: settings.extensions, hidden: new Set(settings.hiddenTracks),
+  })
+  const songs = (previous?.tracks || []).map(row => ({
+    id: row.track.path,
+    filePath: 'root/' + relative(root, row.track.path).split(sep).join('/'),
+    embeddedMetadataVersion: rebuild ? -1 : row.version,
+    row,
+  }))
+  const plan = await planImport(handle, songs, previous?.snapshot)
+  signal.throwIfAborted()
+  const reused = plan.reusedSongs.map(song => song.row)
+  const removed = plan.removedSongs.map(song => song.id)
+  progress.total += plan.changedEntries.length
+  progress.reused += reused.length
+  progress.removed += removed.length
+  const changed = await mapWithConcurrency(plan.changedEntries, IMPORT_CONCURRENCY, async ({ file }) => {
+    signal.throwIfAborted()
+    const track = await readTrack(root, file)
+    progress.processed++
+    return { track, version: EMBEDDED_METADATA_VERSION }
+  })
+  signal.throwIfAborted()
+  const tracks = reused.concat(changed).sort((a, b) => a.track.path.localeCompare(b.track.path, 'zh'))
+  return { snapshot: plan.snapshot, tracks, removed, changed, unreadable }
+}

@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict'
+import { mkdtemp, mkdir, readFile, rename, rm, rmdir, unlink, writeFile } from 'node:fs/promises'
+import { EventEmitter } from 'node:events'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { setTimeout as wait } from 'node:timers/promises'
+import test from 'node:test'
+import { createLibrary } from '../../src/host/services/media/library.js'
+import { createLibraryWatcher } from '../../src/host/services/media/watch.js'
+import { inspectData } from '../../src/host/services/media/plugin-data.js'
+import { clearAllPluginData, clearOneCategory } from '../../src/host/app/data-clear.js'
+import { createRoutes } from '../../src/host/http/routes.js'
+import { fakeReq, fakeRes } from '../helpers.mjs'
+
+async function setup(t) {
+  const home = await mkdtemp(join(tmpdir(), 'dsh-media-index-'))
+  const root = join(home, 'songs')
+  const dir = join(home, 'profile')
+  const file = join(root, 'first.mp4')
+  const sub = join(root, 'album')
+  const second = join(sub, 'second.oga')
+  const config = { roots: [root], extensions: ['mp4', 'oga'], hiddenTracks: [], depth: 4 }
+  const parsed = []
+  await mkdir(sub, { recursive: true })
+  await writeFile(file, 'first')
+  await writeFile(second, 'second')
+  const getSettings = async () => config
+  async function readMeta(path) {
+    parsed.push(path)
+    return { title: await readFile(path, 'utf8'), artist: '歌手', durationSec: 135 }
+  }
+  const create = (options = {}) => createLibrary({ dir, getSettings, readMeta, ...options })
+  t.after(() => rm(home, { recursive: true, force: true }))
+  return { home, root, dir, file, second, config, parsed, create, getSettings, readMeta }
+}
+
+async function idle(library) {
+  for (let i = 0; i < 400 && library.status().scanning; i++) await wait(5)
+  assert.equal(library.status().scanning, false)
+  return library.scan({ current: true })
+}
+
+test('重启直接返回 SQLite 索引，未变化不重读标签，更新与重建分开', async t => {
+  const { create, config, root, file, second, parsed, dir, readMeta } = await setup(t)
+  const first = await create().scan()
+  assert.equal(first.indexError, '')
+  assert.equal(first.tracks.length, 2)
+  assert.equal(parsed.length, 2)
+  assert.equal((await readFile(join(dir, 'library.db'))).subarray(0, 15).toString(), 'SQLite format 3')
+  const warm = create()
+  const restored = await warm.scan()
+  assert.equal(restored.cached, true)
+  assert.deepEqual(restored.tracks, first.tracks)
+  await idle(warm)
+  assert.equal(parsed.length, 2)
+  assert.equal(warm.status().progress.reused, 2)
+
+  let resume
+  const gate = new Promise(resolve => { resume = resolve })
+  const next = create({ readMeta: async path => { await gate; return readMeta(path) } })
+  await writeFile(file, 'changed title')
+  await unlink(second)
+  const added = join(root, 'new.oga')
+  await writeFile(added, 'new')
+  const early = await next.scan()
+  assert.equal(early.scanning, true)
+  assert.deepEqual(early.tracks, first.tracks, 'slow metadata does not block first paint')
+  resume()
+  const updated = await idle(next)
+  assert.deepEqual(updated.tracks.map(row => row.title).sort(), ['changed title', 'new'])
+  assert.equal(updated.progress.removed, 1)
+  assert.equal(updated.progress.processed, 2)
+  assert.ok(updated.revision > early.revision)
+  await writeFile(added, 'new version')
+  parsed.length = 0
+  await next.scan({ refresh: true })
+  assert.deepEqual(parsed, [added])
+  await next.scan({ rebuild: true })
+  assert.equal(parsed.length, 3)
+  config.hiddenTracks = [file]
+  assert.deepEqual((await next.scan()).tracks.map(t => t.path), [added])
+  config.hiddenRoots = [root]
+  assert.equal((await next.scan()).tracks.length, 0)
+  config.hiddenRoots = []
+  config.hiddenTracks = []
+  assert.equal((await next.scan()).tracks.length, 2)
+  config.roots = []
+  assert.equal((await next.scan()).tracks.length, 0)
+  config.roots = [root]
+  const fresh = await create().scan()
+  assert.equal(fresh.cached, false, 'detaching a root forgets its saved catalog')
+})
+
+test('移动硬盘断开、空挂载点和重新连接，保留缓存且能恢复', async t => {
+  const { home, root, create, parsed } = await setup(t)
+  await create().scan()
+  const disk = join(home, 'detached')
+  await rename(root, disk)
+  const offline = create()
+  await offline.scan()
+  const result = await idle(offline)
+  assert.equal(result.unavailable, 2)
+  assert.ok(result.tracks.every(track => track.unavailable))
+  assert.equal(result.warnings.length, 1)
+  await mkdir(root)
+  assert.equal((await offline.scan({ refresh: true })).unavailable, 2)
+  await rmdir(root)
+  await rename(disk, root)
+  const online = await offline.scan({ refresh: true })
+  assert.equal(online.unavailable, 0)
+  assert.equal(online.tracks.length, 2)
+  assert.equal(parsed.length, 2)
+})
+
+test('单独清空、全部重置都取消在途任务，并删除主库、日志和内存', async t => {
+  const { dir, root, file, create, readMeta } = await setup(t)
+  for (const category of ['library', 'all']) {
+    const library = create()
+    await library.scan({ refresh: true })
+    for (const suffix of ['-wal', '-shm', '-journal', '.invalid']) {
+      await writeFile(join(dir, 'library.db' + suffix), '')
+    }
+    const data = await inspectData(dir)
+    assert.equal(data.categories.find(c => c.id === 'library').files, 5)
+    if (category === 'library') {
+      await clearOneCategory({ dir, roots: [root], category, stores: { library } })
+    } else {
+      await clearAllPluginData({ dir, roots: [root], library, resetData() {} })
+    }
+    assert.ok(!(await inspectData(dir)).categories.some(c => c.id === 'library'))
+    assert.equal((await library.scan()).cached, false)
+  }
+  let started, finish
+  const startedPromise = new Promise(resolve => { started = resolve })
+  const gate = new Promise(resolve => { finish = resolve })
+  const job = create({ readMeta: async path => { started(); await gate; return readMeta(path) } })
+  await job.scan({ rebuild: true, background: true })
+  await startedPromise
+  await clearOneCategory({ dir, roots: [root], category: 'library', stores: { library: job } })
+  finish()
+  await wait(30)
+  await assert.rejects(readFile(join(dir, 'library.db')), { code: 'ENOENT' })
+  assert.equal(await readFile(file, 'utf8'), 'first')
+})
+
+test('损坏的索引可以重建，HTTP 提供后台进度和独立清空', async t => {
+  const { create, dir, getSettings } = await setup(t)
+  await mkdir(dir)
+  await writeFile(join(dir, 'library.db'), 'broken')
+  const library = create()
+  const handle = createRoutes({ settings: { dir, read: getSettings }, library })
+  async function request(url, body) {
+    const res = fakeRes()
+    await handle(fakeReq('/music/' + url, body ? 'POST' : 'GET', {}, body && JSON.stringify(body)), res)
+    assert.equal(res.status, 200)
+    return res.json()
+  }
+  assert.equal((await request('library?background=1')).scanning, true)
+  assert.equal((await idle(library)).indexError, '')
+  assert.equal((await request('library/revision')).progress.processed, 2)
+  assert.equal((await request('library/rebuild', {})).scanning, true)
+  await idle(library)
+  assert.equal((await request('library?current=1')).tracks.length, 2)
+  await request('data/clear', { category: 'library' })
+  assert.equal((await inspectData(dir)).files, 0)
+  assert.equal((await request('library')).cached, false)
+})
+
+test('目录监听复用 Folia 过滤与合并，只刷新变化的根目录', async t => {
+  const { root, home, config, getSettings } = await setup(t)
+  const events = new Map()
+  const calls = []
+  config.watchFolders = true
+  config.roots.push(join(home, 'other'))
+  const watcher = createLibraryWatcher({
+    getConfig: getSettings, onChange: async roots => calls.push(roots),
+    observe(path, _, notify) {
+      events.set(path, notify)
+      return Object.assign(new EventEmitter(), { close() { events.delete(path) } })
+    },
+  })
+  t.after(watcher.stop)
+  await watcher.sync()
+  events.get(config.roots[1])('change', 'file.mp3.part')
+  events.get(root)('rename', 'new.mp4')
+  events.get(root)('change', 'new.oga')
+  await wait(1700)
+  assert.deepEqual(calls, [[root]])
+  watcher.stop()
+  assert.equal(events.size, 0)
+})

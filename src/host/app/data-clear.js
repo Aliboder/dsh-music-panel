@@ -21,6 +21,7 @@ export const STORE_OF_CATEGORY = Object.freeze({
   favorites: 'favorites',
   playlists: 'playlists',
   stats: 'stats',
+  library: 'library',
   lyrics: 'lyricRecords',
   playback: 'playback',
   cache: 'mediaCache',
@@ -46,7 +47,9 @@ export function categoriesCovered() {
 export async function clearOneCategory(options) {
   const { dir, roots, category, stores } = options
   if (!CLEARABLE_CATEGORIES.includes(category)) return { ok: false, reason: 'BAD_CATEGORY' }
-  const cleared = await clearDataCategory(dir, category, Array.isArray(roots) ? roots : [], options.confirmTrash)
+  const remove = () => clearDataCategory(dir, category, Array.isArray(roots) ? roots : [], options.confirmTrash)
+  const cleared = category === 'library' && stores?.library?.whileClearing
+    ? await stores.library.whileClearing(remove) : await remove()
   // Every store memoizes its file; clearing the files must also drop the memory copy,
   // or the next write puts the whole old payload back (and a restart reads the .bak).
   const key = STORE_OF_CATEGORY[category]
@@ -62,7 +65,10 @@ export async function clearOneCategory(options) {
  */
 export async function clearAllPluginData(options) {
   const { dir, roots, resetData } = options
-  const cleared = await clearData(dir, Array.isArray(roots) ? roots : [], options.confirmTrash)
-  if (typeof resetData === 'function') await resetData()
-  return cleared
+  async function remove() {
+    const cleared = await clearData(dir, Array.isArray(roots) ? roots : [], options.confirmTrash)
+    if (typeof resetData === 'function') await resetData()
+    return cleared
+  }
+  return options.library?.whileClearing ? options.library.whileClearing(remove) : remove()
 }

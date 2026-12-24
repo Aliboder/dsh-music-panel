@@ -58,6 +58,7 @@ export async function handleDataTrashRoutes(ctx, req, res, route) {
         })
       }
     }
+    if (moved.length && ctx.library?.scan) await ctx.library.scan({ refresh: true, removedPaths: moved })
     return ok(res, 200, { ok: true, moved, failed, trash: trash.dir })
   }
 

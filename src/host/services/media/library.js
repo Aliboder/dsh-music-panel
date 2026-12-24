@@ -1,74 +1,12 @@
-/**
- * Folder scanner for dsh-music-panel.
- *
- * Two caches keep repeated panel opens cheap:
- *   - a per-directory result cache (short TTL, bypassed by `refresh=1`), and
- *   - a per-file metadata cache keyed by mtime+size, so an unchanged file is
- *     never parsed twice.
- *
- * @module dsh-music-panel/library
- */
-
-import { readdir, stat } from 'node:fs/promises'
-import { basename, join, relative, resolve } from 'node:path'
+/** DSH 本地曲库，持久化快照与 Folia 增量扫描。 */
+import { basename, relative, resolve, sep } from 'node:path'
 import { pinyin } from 'pinyin-pro'
-import { extensionOf, isAllowedName } from '../../stores/config.js'
+import { extensionOf } from '../../stores/config.js'
+import { createLibraryIndex } from '../../stores/library-index.js'
+import { scanLibraryRoot } from './library-scan.js'
 import { readTrackMeta } from './meta.js'
 
-/** A single scan refuses to grow past this many tracks. */
-const MAX_TRACKS = 5000
-
-/** Directory results are reused for this long unless the client asked for a refresh. */
 const CACHE_TTL_MS = 30_000
-
-/** How many metadata readers run at once. */
-const CONCURRENCY = 6
-
-/** Directories that are never music and only slow the walk down. */
-const SKIP_DIRS = new Set(['node_modules', 'System Volume Information', '$RECYCLE.BIN', '@eaDir'])
-
-function cacheKey(root, depth, extensions) {
-  return `${root}\u0000${depth}\u0000${extensions.join(',')}`
-}
-
-async function mapLimit(items, limit, fn) {
-  const out = new Array(items.length)
-  let cursor = 0
-  const workers = Array.from({ length: Math.min(limit, items.length) || 1 }, async () => {
-    for (;;) {
-      const index = cursor
-      cursor += 1
-      if (index >= items.length) return
-      out[index] = await fn(items[index], index)
-    }
-  })
-  await Promise.all(workers)
-  return out
-}
-
-async function walk(dir, depth, extensions, out, warnings, ignored) {
-  let entries
-  try {
-    entries = await readdir(dir, { withFileTypes: true })
-  } catch (error) {
-    warnings.push(`${dir}: ${error?.code ?? 'readdir failed'}`)
-    return
-  }
-  for (const entry of entries) {
-    if (out.length >= MAX_TRACKS) return
-    const name = entry.name
-    if (name.startsWith('.')) continue
-    const full = join(dir, name)
-    if (entry.isDirectory()) {
-      if (SKIP_DIRS.has(name)) continue
-      if (depth > 0) await walk(full, depth - 1, extensions, out, warnings, ignored)
-      continue
-    }
-    if (!entry.isFile() || ignored.has(full)) continue
-    if (!isAllowedName(name, extensions)) continue
-    out.push(full)
-  }
-}
 
 function fallbackTitle(name) {
   const base = basename(name)
@@ -114,172 +52,192 @@ function searchKeysOf(text) {
 }
 
 /**
- * @param {{ getSettings: () => Promise<{ roots: string[], depth: number, extensions: string[] }> }} options
+ * One active scan per configuration. Disk snapshots give the panel a usable list
+ * while the Host checks files. Only complete per-root results replace a snapshot.
  */
-export function createLibrary({ getSettings, stats }) {
-  /** key -> { at, tracks, warnings, truncated } */
-  const dirCache = new Map()
-  /** file -> { mtime, size, meta } */
-  const metaCache = new Map()
+export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMeta }) {
+  const index = dir ? createLibraryIndex(dir) : null
+  const catalog = new Map()
+  let configKey = null
+  let revision = 0
+  let lastCheck = 0
+  let task = null
+  let progress = {}
+  let paused = false
+  let closed = false
+  const statsWrites = new Set()
 
-  async function trackOf(file, root, extensions, statsMap) {
-    let info
-    try {
-      info = await stat(file)
-    } catch {
-      return null
-    }
-    const mtime = info.mtimeMs
-    const size = info.size
-    const cached = metaCache.get(file)
-    let meta
-    if (cached !== undefined && cached.mtime === mtime && cached.size === size) {
-      meta = cached.meta
-    } else {
-      meta = await readTrackMeta(file)
-      metaCache.set(file, { mtime, size, meta })
-      if (metaCache.size > 20_000) {
-        // Bound the cache in pathological libraries; oldest first.
-        const oldest = metaCache.keys().next().value
-        if (oldest !== undefined) metaCache.delete(oldest)
-      }
-    }
-
-    const ext = extensionOf(file)
-    const entry = statsMap !== undefined ? statsMap[file] : undefined
-    const title = meta.title !== '' ? meta.title : fallbackTitle(file)
-    const keys = searchKeysOf([title, meta.artist, meta.album].filter((part) => part !== '').join(' '))
+  async function readTrack(root, file) {
+    const meta = await readMeta(file.path)
+    const title = meta.title || fallbackTitle(file.path)
+    const keys = searchKeysOf([title, meta.artist, meta.album].filter(Boolean).join(' '))
     return {
-      path: file,
-      name: basename(file),
-      folder: relative(root, resolve(file, '..')),
-      ext,
-      size,
-      mtime,
-      title,
-      artist: meta.artist,
-      album: meta.album,
-      year: meta.year,
-      durationSec: meta.durationSec,
-      sampleRate: meta.sampleRate,
-      bitrate: meta.bitrate,
-      codec: meta.codec,
-      hasCover: meta.hasCover,
-      addedAt: entry !== undefined ? entry.addedAt : mtime,
-      plays: entry !== undefined ? entry.plays : 0,
-      py: keys.py,
-      pyf: keys.pyf,
+      path: file.path, name: file.name, folder: relative(root, resolve(file.path, '..')),
+      ext: extensionOf(file.path), size: file.size, mtime: file.lastModified,
+      title, artist: meta.artist || '', album: meta.album || '', year: meta.year || 0, durationSec: meta.durationSec || 0,
+      sampleRate: meta.sampleRate || 0, bitrate: meta.bitrate || 0, codec: meta.codec || '', hasCover: !!meta.hasCover,
+      py: keys.py, pyf: keys.pyf,
     }
   }
 
-  async function scanRoot(root, depth, extensions, hiddenTracks) {
-    const key = cacheKey(root, depth, extensions)
-    const hit = dirCache.get(key)
-    if (hit !== undefined && hit.hiddenTracks === hiddenTracks) return hit
-
-    const files = []
-    const warnings = []
-    await walk(root, depth, extensions, files, warnings, new Set(hiddenTracks))
-
-    // Register first-seen tracks once per scan so "added" has a stable value.
-    const statsMap = stats !== undefined ? await stats.ensure(files) : undefined
-
-    const tracks = []
-    const settled = await mapLimit(files, CONCURRENCY, (file) => trackOf(file, root, extensions, statsMap))
-    for (const track of settled) if (track !== null) tracks.push(track)
-    tracks.sort((a, b) => a.path.localeCompare(b.path, 'zh'))
-
-    const result = { at: Date.now(), tracks, warnings, hiddenTracks, truncated: files.length >= MAX_TRACKS }
-    dirCache.set(key, result)
-    return result
+  function configure(settings) {
+    const roots = [...new Set(settings.roots.map(root => resolve(root)))]
+    const hidden = new Set((settings.hiddenRoots || []).map(root => resolve(root)))
+    const active = roots.filter(root => !hidden.has(root))
+    const config = JSON.stringify([settings.depth, settings.extensions, settings.hiddenTracks || []])
+    const key = JSON.stringify([roots, active, config])
+    if (!paused && !closed && configKey !== key) {
+      task?.controller.abort()
+      task = null
+      lastCheck = 0
+      const missing = active.filter(root => !catalog.has(root))
+      if (index && missing.length) {
+        for (const [root, state] of index.load(missing)) catalog.set(root, state)
+      }
+      for (const root of catalog.keys()) if (!roots.includes(root)) catalog.delete(root)
+      index?.retain(roots)
+      configKey = key
+    }
+    return { roots, active, config, key, settings }
   }
 
-  /** Overlay the freshest play counts / added times onto scanned tracks. */
-  async function withStats(tracks) {
-    if (stats === undefined) return tracks
-    const snapshot = await stats.snapshot()
-    for (const track of tracks) {
-      const entry = snapshot[track.path]
-      if (entry !== undefined) {
-        track.plays = entry.plays
-        track.addedAt = entry.addedAt
+  function status() {
+    return { revision, scanning: task !== null, progress: { ...progress }, indexError: index?.error() || '' }
+  }
+
+  async function updateRoot(view, root, job) {
+    const { signal } = job.controller
+    const { config, settings } = view
+    const previous = catalog.get(root)
+    const result = await scanLibraryRoot({
+      root, previous, settings, signal, readTrack, progress: job.progress, rebuild: job.rebuild,
+    })
+    signal.throwIfAborted()
+    // 同 Folia：原来有歌的挂载点突然变空时保护旧索引。只在明确移入回收站或配置变更时接受空结果。
+    if (previous?.config === config && previous.tracks.length && !result.tracks.length &&
+        !previous.tracks.every(row => job.removedPaths.has(row.track.path))) throw Error('empty')
+    const { tracks, snapshot, changed, removed, unreadable } = result
+    if (stats && changed.length) {
+      const write = stats.ensure(changed.map(row => row.track.path))
+      statsWrites.add(write)
+      try { await write } finally { statsWrites.delete(write) }
+      signal.throwIfAborted()
+    }
+    const state = {
+      tracks, snapshot, config, unreadable,
+      folders: [...unreadable].map(path => path + sep),
+      warnings: [...unreadable].map(path => path + ': unreadable'),
+    }
+    if (index && (!previous || previous.dirty || previous.config !== config || changed.length || removed.length)) {
+      const replace = !previous?.snapshot || previous.dirty
+      state.dirty = !index.commit(root, state, replace ? tracks : changed, removed, replace)
+    }
+    catalog.set(root, state)
+  }
+
+  function start(view, options) {
+    const job = {
+      controller: new AbortController(),
+      progress: { total: 0, processed: 0, reused: 0, removed: 0 },
+      rebuild: options.rebuild === true, removedPaths: new Set(options.removedPaths),
+    }
+    task = job
+    progress = job.progress
+    job.promise = (async () => {
+      for (const root of view.active) {
+        if (options.roots && !options.roots.includes(root) && catalog.has(root)) continue
+        try {
+          await updateRoot(view, root, job)
+        } catch (error) {
+          if (job.controller.signal.aborted) return
+          const previous = catalog.get(root)
+          const reason = error?.cause?.code || error?.code || error?.message || 'unreadable'
+          // Never purge songs for an inaccessible root, including disconnected SMB shares.
+          catalog.set(root, {
+            ...previous, offline: true, warnings: [root + ': ' + reason],
+            tracks: previous?.tracks || [], config: previous?.config ?? view.config,
+          })
+        }
+      }
+    })().finally(() => {
+      if (task !== job) return
+      task = null
+      lastCheck = Date.now()
+      revision++
+    })
+    return job.promise
+  }
+
+  async function render(view, cached) {
+    const snapshot = stats ? await stats.snapshot() : {}
+    const rows = []
+    const warnings = []
+    let scannedAt = 0
+    let unavailable = 0
+    const offlineRoots = []
+    for (const root of view.active) {
+      const state = catalog.get(root)
+      if (!state) continue
+      warnings.push(...(state.warnings || []))
+      if (state.offline) offlineRoots.push(root)
+      if (state.config !== view.config) continue
+      scannedAt = Math.max(scannedAt, state.snapshot?.scannedAt || 0)
+      for (const { track } of state.tracks) {
+        const entry = snapshot[track.path]
+        const missing = state.offline || state.unreadable?.has(track.path) || state.folders?.some(path => track.path.startsWith(path))
+        if (missing) unavailable++
+        rows.push({
+          ...track, addedAt: entry?.addedAt ?? track.mtime, plays: entry?.plays || 0,
+          ...(missing ? { unavailable: true } : {}),
+        })
       }
     }
-    return tracks
+    return {
+      tracks: uniqueTracks(rows), roots: view.roots, warnings, truncated: false,
+      empty: view.roots.length === 0, cached, scannedAt, unavailable, offlineRoots, ...status(),
+    }
   }
 
-  /**
-   * Scan every configured root. `refresh` bypasses the directory cache.
-   *
-   * @param {{ refresh?: boolean }} [options]
-   */
   async function scan(options = {}) {
-    const settings = await getSettings()
-    const refresh = options.refresh === true
-    const startedAt = Date.now()
-    const hidden = new Set(settings.hiddenRoots || [])
-    const activeRoots = settings.roots.filter((root) => !hidden.has(root))
-
-    if (!refresh) {
-      // Reuse the whole answer when every root cache is still warm.
-      const warm = activeRoots.map((root) => {
-        const hit = dirCache.get(cacheKey(resolve(root), settings.depth, settings.extensions))
-        return hit !== undefined && hit.hiddenTracks === settings.hiddenTracks && Date.now() - hit.at < CACHE_TTL_MS ? hit : undefined
-      })
-      if (activeRoots.length > 0 && warm.every((entry) => entry !== undefined)) {
-        const tracks = await withStats(uniqueTracks(warm.flatMap((entry) => entry.tracks)))
-        const warnings = warm.flatMap((entry) => entry.warnings)
-        return {
-          tracks,
-          roots: settings.roots.map((root) => resolve(root)),
-          warnings,
-          truncated: warm.some((entry) => entry.truncated),
-          empty: settings.roots.length === 0,
-          cached: true,
-          scannedAt: startedAt,
-        }
-      }
+    const view = configure(await getSettings())
+    if (paused || closed || !view.active.length) return render({ ...view, active: [] }, false)
+    const ready = view.active.every(root => catalog.get(root)?.config === view.config)
+    const explicit = options.refresh || options.rebuild
+    // 文件监听/手动刷新期间的变动要在本轮结束后再核对，普通读请求复用在途任务。
+    while (task && explicit) {
+      await task.promise
+      if (paused || configKey !== view.key) return render({ ...view, active: [] }, false)
     }
+    if (!task && (explicit || !ready || (!options.current && Date.now() - lastCheck >= CACHE_TTL_MS))) start(view, options)
+    const wait = !options.background && (explicit || !ready)
+    if (wait && task) await task.promise
+    if (paused || configKey !== view.key) return render({ ...view, active: [] }, false)
+    return render(view, ready && !wait)
+  }
 
-    const perRoot = []
-    const warnings = []
-    for (const root of activeRoots) {
-      const abs = resolve(root)
-      try {
-        const info = await stat(abs)
-        if (!info.isDirectory()) {
-          warnings.push(`${abs}: not a directory`)
-          continue
-        }
-      } catch {
-        warnings.push(`${abs}: missing`)
-        continue
-      }
-      if (refresh) {
-        dirCache.delete(cacheKey(abs, settings.depth, settings.extensions))
-      }
-      const result = await scanRoot(abs, settings.depth, settings.extensions, settings.hiddenTracks)
-      perRoot.push(result)
-      warnings.push(...result.warnings)
-    }
+  function clear() {
+    task?.controller.abort()
+    task = null
+    configKey = null
+    progress = {}
+    catalog.clear()
+    searchCache.clear()
+    lastCheck = 0
+    revision++
+  }
 
-    return {
-      tracks: await withStats(uniqueTracks(perRoot.flatMap((result) => result.tracks))),
-      roots: settings.roots.map((root) => resolve(root)),
-      warnings,
-      truncated: perRoot.some((result) => result.truncated),
-      empty: settings.roots.length === 0,
-      cached: false,
-      scannedAt: startedAt,
+  // 不等网络盘返回。中断旧任务后，只需等已经开始的统计文件原子写入。
+  async function whileClearing(run) {
+    paused = true
+    clear()
+    try {
+      await Promise.allSettled(statsWrites)
+      return await run()
+    } finally {
+      clear()
+      paused = false
     }
   }
 
-  return {
-    scan,
-    /** Forget every cached scan and file fact. */
-    clear() {
-      dirCache.clear()
-      metaCache.clear()
-    },
-  }
+  return { scan, status, configure, clear, invalidate: clear, whileClearing, dispose() { closed = true; clear() } }
 }

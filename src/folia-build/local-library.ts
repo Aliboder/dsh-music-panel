@@ -4,6 +4,8 @@ import {
 } from '../../folia/src/services/localMusicService'
 import { normalizeLocalLyricFormatOrder } from '../../folia/src/utils/lyrics/localLyricFormatOrder'
 
+export { createWatchTimers } from '../../folia/src/services/localMusicService'
+export { isRelevantLocalLibraryChange } from '../../folia/src/utils/localLibraryWatchRecords'
 export { EMBEDDED_METADATA_VERSION, IMPORT_CONCURRENCY, mapWithConcurrency }
 
 export async function planImport(handle, songs, previous) {

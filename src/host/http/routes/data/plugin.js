@@ -42,7 +42,7 @@ export async function handleDataPluginRoutes(ctx, req, res, route) {
           roots: Array.isArray(config.roots) ? config.roots : [],
           category,
           confirmTrash: body.confirmTrash,
-          stores: { favorites, playlists, stats, playback, lyricRecords, mediaCache },
+          stores: { favorites, playlists, stats, playback, lyricRecords, mediaCache, library: ctx.library },
         })
         if (!result.ok) return err(res, 400, 'BAD_CATEGORY', '该类别不能单独清空')
         return ok(res, 200, { ok: true, ...result.cleared, category })
@@ -60,6 +60,7 @@ export async function handleDataPluginRoutes(ctx, req, res, route) {
     try {
       const config = await settings.read()
       const clear = () => clearAllPluginData({
+        library: ctx.library,
         dir: settings.dir,
         roots: Array.isArray(config.roots) ? config.roots : [],
         resetData,

@@ -13,14 +13,23 @@ export async function handleMediaRoutes(ctx, req, res, route) {
   const { pathname, method, params } = route
     if (pathname === '/library' && (method === 'GET' || method === 'HEAD')) {
       const config = await settings.read()
-      const result = await library.scan({ refresh: params.get('refresh') === '1' })
+      const result = await library.scan({
+        refresh: params.get('refresh') === '1',
+        background: params.get('background') === '1',
+        current: params.get('current') === '1',
+      })
       return ok(res, 200, { ok: true, config, ...result })
     }
 
-    // A cheap number the panel polls while 自动扫描已导入文件夹 is on; a change means the
-    // watcher finished a rescan and the client should re-read the library.
+    if (pathname === '/library/rebuild' && method === 'POST') {
+      const result = await library.scan({ rebuild: true, background: true })
+      return ok(res, 200, { ok: true, config: await settings.read(), ...result })
+    }
+
+    // 首次索引、启动校验以及目录变化共用同一个进度/版本号。
     if (pathname === '/library/revision' && method === 'GET') {
-      return ok(res, 200, { ok: true, revision: Number(libraryRevisionOf()) || 0 })
+      const state = library?.status?.() || { revision: Number(libraryRevisionOf()) || 0 }
+      return ok(res, 200, { ok: true, ...state })
     }
 
     if (pathname === '/stream' && (method === 'GET' || method === 'HEAD')) {

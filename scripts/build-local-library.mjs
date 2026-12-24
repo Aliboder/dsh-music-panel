@@ -10,7 +10,9 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const output = join(root, 'src/host/vendor/local-library-folia/scan.bundle.mjs')
 const source = readFileSync(join(root, 'folia/src/services/localMusicService.ts'), 'utf8')
-function declarations(start, end) {
+const autoScan = readFileSync(join(root, 'folia/src/services/localLibraryAutoScan.ts'), 'utf8')
+function declarations(start, end, sourceText = source) {
+  const source = sourceText
   const from = source.indexOf(start)
   const to = source.indexOf(end, from + start.length)
   if (from < 0 || to < 0 || source.lastIndexOf(start) !== from) throw Error('请复核 Folia 扫描实现 ' + start)
@@ -30,6 +32,11 @@ const service = [
   declarations('function buildFileSignature(', 'function getDurationFromParsedMetadata('),
   declarations('async function mapWithConcurrency<', 'async function extractEmbeddedMetadata('),
   declarations('async function buildSnapshotTree(', 'async function buildImportedSong('),
+  declarations('const QUIET_PERIOD_MS =', 'const ROOT_REFRESH_DEBOUNCE_MS =', autoScan),
+  'export function createWatchTimers(flushWatch) {',
+  declarations('const clearWatchTimers =', 'const flushWatch =', autoScan),
+  declarations('const scheduleWatchFlush =', 'const detachWatch =', autoScan),
+  'return { clearWatchTimers, scheduleWatchFlush } }',
   'export { collectImportDiffPlan, mapWithConcurrency, IMPORT_CONCURRENCY, fileHandleMap }',
 ].join('\n')
 const result = await build({

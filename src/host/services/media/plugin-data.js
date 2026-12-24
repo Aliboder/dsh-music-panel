@@ -18,6 +18,8 @@ const CATEGORIES = [
   // category has to remove it too or the next read resurrects the data (readJsonWithBackup).
   { id: 'favorites', label: 'favorites', names: ['favorites.json', 'favorites.json.bak'] },
   { id: 'playlists', label: 'playlists', names: ['playlists.json', 'playlists.json.bak'] },
+  // 可重建索引包括 SQLite 的事务文件和异常恢复时隔离的损坏库。
+  { id: 'library', label: 'library', names: ['library.db', 'library.db-wal', 'library.db-shm', 'library.db-journal', 'library.db.invalid'] },
   // stats.json 同时包含排行、逐次播放日志和分时收听时长，清空时一并移除备份。
   { id: 'stats', label: 'stats', names: ['stats.json', 'stats.json.bak'] },
   { id: 'lyrics', label: 'lyrics', names: ['lyric-states.json', 'lyric-states.json.bak', 'lyrics'] },
@@ -106,7 +108,7 @@ export async function inspectData(dir) {
 }
 
 /** Categories a single row may clear; settings and accounts are only cleared wholesale. */
-export const CLEARABLE_CATEGORIES = ['favorites', 'playlists', 'stats', 'lyrics', 'playback', 'cache', 'trash', 'logs', 'other']
+export const CLEARABLE_CATEGORIES = ['favorites', 'playlists', 'stats', 'library', 'lyrics', 'playback', 'cache', 'trash', 'logs', 'other']
 
 /**
  * Remove one category's entries from the plugin data directory. Settings and sign-ins are
