@@ -54,6 +54,7 @@ const PLATFORMS = {
     alias: {
       // 替身与上游同相对路径：src/folia-adapters/<上游相对路径>。
       '../../services/onlineMusic/providerRegistry': 'src/folia-adapters/services/onlineMusic/providerRegistry.ts',
+      '../../services/onlineMusic/sourceReadiness': 'src/folia-adapters/services/onlineMusic/sourceReadiness.ts',
       '../../services/onlineMusic/crossSource': 'src/folia-adapters/services/onlineMusic/crossSource.ts',
       // AMLL 库的网络访问是宿主的事（与在线源一样），匹配逻辑仍由上游决定问什么、怎么用。
       './providers/amllDbProvider': 'src/folia-adapters/utils/lyrics/providers/amllDbProvider.ts',

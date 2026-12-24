@@ -186,7 +186,16 @@
       "src/utils/lyrics/formatDetection.ts": "d82199af67c096bf9c39204718c655be7f348fee5b0f958b89e919a098d1efc6",
       "src/utils/lyrics/lrcTimestamp.ts": "a5d111fbdc9cbb486f59f9e1362f5f4071727c4ae6cefccc91a7587c735a4855",
       "src/utils/lyrics/parserCore.ts": "8d6e8ed6e42d1fe8cdbd49dc5455732b6925915e45ed3e3815c09304c0db8241",
-      "src/utils/lyrics/timelineSplitter.ts": "ee64b26e70c370c941d23ff48afc5408556356c23b01e890b444764f61857225"
+      "src/utils/lyrics/timelineSplitter.ts": "ee64b26e70c370c941d23ff48afc5408556356c23b01e890b444764f61857225",
+      "src/utils/lyrics/matchScore.ts": "8a598035653f320aad18389605d797a5b9b6fbd01635ee599a3121705e1cd85e",
+      "src/utils/lyrics/matchSimilarity.ts": "0d455e76d2e654a569724d25d7b7f0ac5bb2116d5cd8d8a9368939567f38a9cf",
+      "src/utils/lyrics/matchAliases.ts": "7bc63efad3e14d44b1b923b7367177cc751f58c68d4c8c8935b81ce33f93e13f",
+      "src/utils/lyrics/searchQuery.ts": "8a3f1d66fd249cb80b338b5b56d53ce78b82538deb3a5bc7e280d12eeef72765",
+      "src/utils/lyrics/autoMatchBestLyric.ts": "a6432bbf20287a57a5a5c7eafe7a40415c8e85df372fd2b912c6753af20b4cbf",
+      "src/utils/lyrics/lyricMatchSources.ts": "1d99c013df672370acdcbc0b39d542cf78f8cf2f4ee07435a13e7be4f5ccd7f4",
+      "src/utils/lyrics/lyricSources.ts": "d97e8fa165b21c7c5f4185376c888be3318cb785ee2332da8f191678031b527a",
+      "src/utils/lyrics/ownWordTiming.ts": "a3572c33bff5528ba1f8eebbec07f410f39717b4c306d201f25094eca0f2fa2a",
+      "src/utils/lyrics/metadataIdentity.ts": "ab3f56be80b7158521dba275de5cefbe1dd2962649408ddb19b91eafeb3ab95b"
     }
   }
 }

@@ -20,7 +20,7 @@ import {
   fetchLyricsForMatchSource,
   getLyricSourceAccess,
   isLyricMatchSourceOffered,
-  searchLyricsByMatchSource,
+  searchLyricMatchResults,
 } from '../../folia/src/utils/lyrics/lyricMatchSources'
 import {
   getLyricSource,
@@ -33,6 +33,11 @@ import {
 import { calculateMatchScore, calculateMatchScoreDetails } from '../../folia/src/utils/lyrics/matchScore'
 import { buildLyricSourceOrder, DEFAULT_PREFERRED_LYRIC_SOURCE } from '../../folia/src/utils/lyrics/sourcePriority'
 import { hasRenderableLyrics } from '../../folia/src/utils/lyrics/validity'
+
+// 保持 DSH 原有数组返回契约，上游另外返回本次用于排序的歌手别名。
+async function searchLyricsByMatchSource(...args: Parameters<typeof searchLyricMatchResults>) {
+  return (await searchLyricMatchResults(...args)).songs
+}
 
 export interface LyricsMatchSourceConfig {
   id: string

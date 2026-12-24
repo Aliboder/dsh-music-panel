@@ -29,3 +29,8 @@ export const participants = (feature: string, _options?: { report?: boolean }) =
 })
 
 export const clearLyricsMatchParticipants = (): void => { readyIds = [] }
+
+// 平台能力和账号可用性由 DSH 在配置匹配源时确定，无后台候补通路。
+export const participantRoute = (feature: string, source: unknown) => (
+  isParticipantReady(feature, source) ? 'source' : null
+)

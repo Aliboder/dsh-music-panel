@@ -24,7 +24,9 @@ export function songResultOf(song, sourceId) {
   return {
     id: String(item.id ?? ''),
     name: String(item.title ?? item.name ?? ''),
-    artists: artist === '' ? [] : artist.split(/\s*\/\s*/u).filter(Boolean).map((name) => ({ name })),
+    artists: Array.isArray(item.artistsDetail) && item.artistsDetail.some(a => a?.name)
+      ? item.artistsDetail.filter(a => a?.name).map(a => ({ id: a.id, name: a.name }))
+      : artist === '' ? [] : artist.split(/\s*\/\s*/u).filter(Boolean).map((name) => ({ name })),
     album: { id: item.albumId ?? 0, name: String(item.album ?? '') },
     durationMs,
     ...(item.coverUrl ? { coverUrl: String(item.coverUrl) } : {}),
@@ -201,7 +203,7 @@ export async function findBestLyricsViaFolia(track, io) {
     artist: String(track?.artist ?? ''),
     album: String(track?.album ?? ''),
     durationMs: Number(track?.durationMs) || 0,
-  }, result.song)
+  }, result.song, 'lyrics')
   diagnostics?.event('歌词匹配完成', {
     title,
     source: String(result.source ?? ''),

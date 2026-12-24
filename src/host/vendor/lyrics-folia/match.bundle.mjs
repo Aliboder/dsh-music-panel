@@ -6606,21 +6606,21 @@ var hasExpectedRenderHints = (line, expected) => {
   );
 };
 var migrateLyricLinesRenderHints = (lines) => {
-  let changed = false;
+  let changed2 = false;
   const nextLines = lines.map((line) => {
     const renderHints = buildLineRenderHints(line);
     if (hasExpectedRenderHints(line, renderHints)) {
       return line;
     }
-    changed = true;
+    changed2 = true;
     return {
       ...line,
       renderHints
     };
   });
   return {
-    value: changed ? nextLines : lines,
-    changed
+    value: changed2 ? nextLines : lines,
+    changed: changed2
   };
 };
 var annotateLyricLines = (lines) => {
@@ -6696,13 +6696,13 @@ var sanitizeLine = (line) => {
     result.wordSegments = wordSegments;
   }
   if (Array.isArray(alternateTexts)) {
-    const kept = alternateTexts.filter((item) => isRecord(item) && typeof item.text === "string" && typeof item.role === "string");
-    if (kept.length > 0) result.alternateTexts = kept;
+    const kept2 = alternateTexts.filter((item) => isRecord(item) && typeof item.text === "string" && typeof item.role === "string");
+    if (kept2.length > 0) result.alternateTexts = kept2;
   }
   if (isValidBackgroundVocal(backgroundVocal)) result.backgroundVocal = backgroundVocal;
   if (Array.isArray(backgroundVocals)) {
-    const kept = backgroundVocals.filter(isValidBackgroundVocal);
-    if (kept.length > 0) result.backgroundVocals = kept;
+    const kept2 = backgroundVocals.filter(isValidBackgroundVocal);
+    if (kept2.length > 0) result.backgroundVocals = kept2;
   }
   return result;
 };
@@ -8808,14 +8808,14 @@ var resolveFoliumSourceLyricsResult = async (raw, label) => {
   let chosen = null;
   let lyrics = null;
   if (wordByWord) {
-    const merged = {
+    const merged2 = {
       ...wordByWord,
       ...!wordByWord.translationText && main?.translationText ? { translationText: main.translationText, ...main.translationFormat ? { translationFormat: main.translationFormat } : {} } : {},
       ...!wordByWord.romanizationText && main?.romanizationText ? { romanizationText: main.romanizationText, ...main.romanizationFormat ? { romanizationFormat: main.romanizationFormat } : {} } : {}
     };
-    const parsed = await tryParseSourceTrack(merged, label, "wordByWord");
+    const parsed = await tryParseSourceTrack(merged2, label, "wordByWord");
     if (hasLines(parsed)) {
-      chosen = merged;
+      chosen = merged2;
       lyrics = parsed;
       lyrics.isWordByWord = true;
     } else if (main) {
@@ -8887,6 +8887,7 @@ var participants = (feature, _options) => ({
   ready: [...readyIds],
   skipped: []
 });
+var participantRoute = (feature, source) => isParticipantReady(feature, source) ? "source" : null;
 
 // src/folia-adapters/services/onlineMusic/providerRegistry.ts
 var providers = /* @__PURE__ */ new Map();
@@ -8933,19 +8934,263 @@ var createProviderSongMetadata = (song) => {
   };
 };
 
+// folia/src/utils/lyrics/matchAliases.ts
+var ARTIST_ALIASES_READ_PER_ARTIST = 8;
+var ARTIST_ALIAS_CANDIDATES = 10;
+var ARTIST_ALIAS_TIMEOUT_MS = 3500;
+var ARTIST_ALIAS_CACHE_LIMIT = 2e3;
+var ARTIST_ALIASES_KEPT_MS = 24 * 60 * 60 * 1e3;
+var ARTIST_NO_ALIASES_KEPT_MS = 60 * 60 * 1e3;
+var kept = /* @__PURE__ */ new Map();
+var asking = /* @__PURE__ */ new Map();
+var keyOf = (source, artistId) => `${source}\0${artistId}`;
+var readKept = (key, now) => {
+  const entry = kept.get(key);
+  if (!entry) return void 0;
+  kept.delete(key);
+  if (entry.until <= now) return void 0;
+  kept.set(key, entry);
+  return entry.aliases;
+};
+var keep = (key, aliases, now) => {
+  kept.delete(key);
+  kept.set(key, { aliases, until: now + (aliases.length > 0 ? ARTIST_ALIASES_KEPT_MS : ARTIST_NO_ALIASES_KEPT_MS) });
+  while (kept.size > ARTIST_ALIAS_CACHE_LIMIT) {
+    const oldest = kept.keys().next().value;
+    if (oldest === void 0) break;
+    kept.delete(oldest);
+  }
+};
+var isNearAliasCandidate = (details) => details.durationMatched === true && details.titleMatched && !details.artistMatched;
+var idText = (id) => typeof id === "string" || typeof id === "number" ? String(id) : "";
+var artistIdsOf = (song) => (Array.isArray(song.artists) ? song.artists : []).map((artist) => idText(artist?.id)).filter(Boolean);
+var cancelled = () => {
+  const error = new Error("Matching was cancelled");
+  error.name = "AbortError";
+  return error;
+};
+var settleQuietly = (request, timeoutMs, signal) => new Promise((resolve, reject) => {
+  if (signal?.aborted) {
+    reject(cancelled());
+    return;
+  }
+  const finish = () => {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+  };
+  const abort = () => {
+    finish();
+    reject(cancelled());
+  };
+  const timer = setTimeout(() => {
+    finish();
+    resolve(null);
+  }, timeoutMs);
+  signal?.addEventListener("abort", abort, { once: true });
+  request.then(
+    (value) => {
+      finish();
+      resolve(value);
+    },
+    () => {
+      finish();
+      resolve(null);
+    }
+  );
+});
+async function getMatchArtistAliases(source, access, songs, options = {}) {
+  const ask = access.artistAliases;
+  if (!ask || songs.length === 0) return void 0;
+  const candidates = songs.slice(0, ARTIST_ALIAS_CANDIDATES);
+  const now = Date.now();
+  const known = /* @__PURE__ */ new Map();
+  const waiting = /* @__PURE__ */ new Map();
+  const missing = /* @__PURE__ */ new Set();
+  const started = /* @__PURE__ */ new Map();
+  for (const id of new Set(candidates.flatMap(artistIdsOf))) {
+    const key = keyOf(source, id);
+    const answer = readKept(key, now);
+    const pending = asking.get(key);
+    if (answer !== void 0) known.set(id, answer);
+    else if (pending) waiting.set(id, pending);
+    else missing.add(id);
+  }
+  if (missing.size > 0) {
+    const asked = candidates.filter((song) => artistIdsOf(song).some((id) => missing.has(id)));
+    const call = (async () => {
+      try {
+        return await ask(asked);
+      } catch {
+        return null;
+      }
+    })();
+    for (const id of missing) {
+      const key = keyOf(source, id);
+      const answer = call.then((aliases) => {
+        if (aliases === null) return null;
+        const listed = Object.prototype.hasOwnProperty.call(aliases, id) && Array.isArray(aliases[id]) ? aliases[id] : [];
+        keep(key, listed, Date.now());
+        return listed;
+      }).finally(() => {
+        if (asking.get(key) === answer) asking.delete(key);
+      });
+      asking.set(key, answer);
+      started.set(key, answer);
+      waiting.set(id, answer);
+    }
+  }
+  if (waiting.size > 0) {
+    const entries = [...waiting];
+    let answers = null;
+    try {
+      answers = await settleQuietly(Promise.all(entries.map(([, answer]) => answer)), options.timeoutMs ?? ARTIST_ALIAS_TIMEOUT_MS, options.signal);
+    } finally {
+      if (answers === null) {
+        for (const [key, answer] of started) {
+          if (asking.get(key) === answer) asking.delete(key);
+        }
+      }
+    }
+    answers?.forEach((answer, index) => {
+      if (answer !== null) known.set(entries[index][0], answer);
+    });
+  }
+  const artists = new Map([...known].filter(([, aliases]) => aliases.length > 0));
+  return artists.size > 0 ? { artists } : void 0;
+}
+
+// folia/src/utils/lyrics/matchSimilarity.ts
+import * as OpenCC from "opencc-js/t2cn";
+var japaneseToSimplified = OpenCC.Converter({ from: "jp", to: "cn" });
+var traditionalToSimplified = OpenCC.Converter({ from: "t", to: "cn" });
+var SYLLABIC_RUN = /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+/u;
+var SCRIPT_RUNS = /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+|[^\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+/gu;
+var STARTS_ALPHABETIC = /^(?![\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{N}]/u;
+var ENDS_ALPHABETIC = /(?![\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{N}]$/u;
+function similarityParts(text) {
+  const parts = /* @__PURE__ */ new Set();
+  for (const [run] of text.replace(/\s+/gu, "").matchAll(SCRIPT_RUNS)) {
+    const chars = Array.from(run);
+    if (SYLLABIC_RUN.test(run)) {
+      chars.forEach((char) => parts.add(char));
+    } else if (chars.length === 1) {
+      parts.add(run);
+    } else {
+      for (let index = 1; index < chars.length; index++) parts.add(chars[index - 1] + chars[index]);
+    }
+  }
+  return parts;
+}
+function containsWhole(text, part) {
+  for (let index = text.indexOf(part); index >= 0; index = text.indexOf(part, index + 1)) {
+    const joinsBefore = ENDS_ALPHABETIC.test(text.slice(0, index)) && STARTS_ALPHABETIC.test(part);
+    const joinsAfter = STARTS_ALPHABETIC.test(text.slice(index + part.length)) && ENDS_ALPHABETIC.test(part);
+    if (!joinsBefore && !joinsAfter) return true;
+  }
+  return false;
+}
+function normalizedTextSimilarity(n1, n2) {
+  if (!n1 || !n2) return 0;
+  if (n1 === n2) return 1;
+  if (containsWhole(n1, n2) || containsWhole(n2, n1)) return Math.min(n1.length, n2.length) / Math.max(n1.length, n2.length);
+  const parts1 = similarityParts(n1);
+  const parts2 = similarityParts(n2);
+  let intersection = 0;
+  for (const part of parts1) {
+    if (parts2.has(part)) intersection++;
+  }
+  const union = parts1.size + parts2.size - intersection;
+  return union > 0 ? intersection / union : 0;
+}
+var HAN_CHARACTER = new RegExp("\\p{Script=Han}", "u");
+var KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
+var HAN_AND_KANA_NAME = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー・･\s]+$/u;
+var toSimplified = (text) => HAN_CHARACTER.test(text) ? japaneseToSimplified(text) : text;
+var nameKey = (name) => toSimplified(name).normalize("NFC").replace(new RegExp("\\p{Script=Latin}", "gu"), (letter) => letter.normalize("NFKD").replace(new RegExp("\\p{M}+", "gu"), "")).replace(/ou/gu, "o").replace(/([aeiou])\1+/gu, "$1");
+function readArtistName(written, normalized) {
+  const folded = HAN_CHARACTER.test(written) ? traditionalToSimplified(japaneseToSimplified(written)) : written;
+  return {
+    written,
+    normalized,
+    key: nameKey(normalized),
+    han: new Set(Array.from(folded).filter((char) => HAN_CHARACTER.test(char))),
+    characters: HAN_AND_KANA_NAME.test(written) ? new Set(Array.from(folded.replace(/[・･\s]+/gu, ""))) : null,
+    hasKana: KANA.test(written)
+  };
+}
+var sortedWords = (name) => name.split(" ").sort().join(" ");
+var HAN_NAME_MIN_SHARE = 0.6;
+var HAN_NAME_MIN_CHARACTERS = 3;
+var sharedCount = (a, b) => [...a].filter((char) => b.has(char)).length;
+function isSameHanName(a, b) {
+  if (!a.characters || !b.characters) return false;
+  if (a.han.size < HAN_NAME_MIN_CHARACTERS || b.han.size < HAN_NAME_MIN_CHARACTERS) return false;
+  const shared = sharedCount(a.characters, b.characters);
+  return shared / (a.characters.size + b.characters.size - shared) >= HAN_NAME_MIN_SHARE;
+}
+function isSameArtistCredit(a, b) {
+  if (a.key.replace(/\s+/gu, "") === b.key.replace(/\s+/gu, "") || sortedWords(a.key) === sortedWords(b.key)) return true;
+  return isSameHanName(a, b);
+}
+function isSameArtistName(a, b) {
+  if (isSameArtistCredit(a, b)) return true;
+  return a.key.length >= 3 && containsWhole(b.key, a.key) || b.key.length >= 3 && containsWhole(a.key, b.key);
+}
+var WRITING_SYSTEMS = [
+  ["latin", new RegExp("\\p{Script=Latin}", "u")],
+  ["cjk", /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u],
+  ["hangul", new RegExp("\\p{Script=Hangul}", "u")],
+  ["cyrillic", new RegExp("\\p{Script=Cyrillic}", "u")],
+  ["greek", new RegExp("\\p{Script=Greek}", "u")],
+  ["thai", new RegExp("\\p{Script=Thai}", "u")],
+  ["arabic", new RegExp("\\p{Script=Arabic}", "u")],
+  ["hebrew", new RegExp("\\p{Script=Hebrew}", "u")]
+];
+var NAME_ANNOTATIONS = /\b(?:cv|vo|ch|feat|featuring|ft)\b\.?/giu;
+function areWrittenAlike(a, b) {
+  const nameA = a.whole.written.replace(NAME_ANNOTATIONS, "");
+  const nameB = b.whole.written.replace(NAME_ANNOTATIONS, "");
+  return WRITING_SYSTEMS.some(([system, pattern]) => pattern.test(nameA) && pattern.test(nameB) && !(system === "cjk" && a.names.some((x) => b.names.some((y) => isHanWritingOfKanaName(x, y)))));
+}
+function isHanWritingOfKanaName(a, b) {
+  if (a.hasKana === b.hasKana) return false;
+  return sharedCount(a.han, b.han) * 2 > Math.min(a.han.size, b.han.size);
+}
+
 // folia/src/utils/lyrics/matchScore.ts
 import * as wanakana from "wanakana";
-import * as OpenCC from "opencc-js/t2cn";
-var t2sConverter = OpenCC.Converter({ from: "t", to: "cn" });
 var SCORE_WEIGHTS = {
   title: 45,
   artist: 25,
   album: 30
 };
 var AUTO_MATCH_COMPONENT_MISS_SCORE_CAP = 74;
+var TITLE_MATCH_MIN_SIMILARITY = 0.65;
+var ARTIST_MATCH_MIN_SIMILARITY = 0.5;
+var ALBUM_MATCH_MIN_SIMILARITY = 0.65;
+var ALBUM_MISS_SIMILARITY = 0.5;
+var AUTO_MATCH_MIN_SCORE = 75;
+var LOANWORD_ROMAJI = {
+  \u3066\u3043: "ti",
+  \u3067\u3043: "di",
+  \u3068\u3045: "tu",
+  \u3069\u3045: "du",
+  \u3064\u3041: "tsa",
+  \u3075\u3041: "fa",
+  \u3075\u3043: "fi",
+  \u3075\u3047: "fe",
+  \u3075\u3049: "fo",
+  \u3046\u3043: "wi",
+  \u3046\u3047: "we",
+  \u3046\u3049: "wo",
+  \u3094\u3041: "va",
+  \u3094\u3043: "vi",
+  \u3094\u3047: "ve",
+  \u3094\u3049: "vo"
+};
 function normalizeLyricMatchText(value) {
-  const romajiValue = wanakana.toRomaji(value);
-  const simpValue = t2sConverter(romajiValue);
+  const romajiValue = wanakana.toRomaji(value, { customRomajiMapping: LOANWORD_ROMAJI });
+  const simpValue = traditionalToSimplified(romajiValue);
   return simpValue.toLowerCase().replace(/[\p{P}\p{S}]/gu, "").replace(/\s+/g, " ").trim();
 }
 function normalizeTitleForMatch(value) {
@@ -8956,22 +9201,187 @@ function normalizeTitleForMatch(value) {
     })
   );
 }
-function stringSimilarity(s1, s2, normalizer = normalizeLyricMatchText) {
-  const n1 = normalizer(s1);
-  const n2 = normalizer(s2);
-  if (!n1 || !n2) return 0;
-  if (n1 === n2) return 1;
-  if (n1.includes(n2) || n2.includes(n1)) return Math.min(n1.length, n2.length) / Math.max(n1.length, n2.length);
-  const set1 = new Set(n1);
-  const set2 = new Set(n2);
-  let intersection = 0;
-  for (const char of set1) {
-    if (set2.has(char)) {
-      intersection++;
+var TITLE_VERSION_MARKERS = [
+  ["tv", /\btv\b|テレビサイズ/u],
+  ["short", /\bshort\b|ショート/u],
+  ["instrumental", /instrumental|\binst\b|off\s*vocal|karaoke|伴奏|カラオケ|インスト|music\s*box|オルゴール|八音盒/u],
+  ["acoustic", /acoustic|アコースティック|不插电/u],
+  ["piano", /piano|ピアノ|钢琴/u],
+  ["live", /\blive\b|ライブ|现场/u],
+  ["remix", /remix|\bmix\b|リミックス/u],
+  ["cover", /\bcover\b|カバー|翻唱/u],
+  ["remaster", /remaster/u],
+  ["edit", /\bedit\b/u],
+  ["arrange", /arrange|アレンジ/u],
+  ["orchestra", /orchestra|symphonic|オーケストラ|管弦/u],
+  ["tempo", /sped\s*up|speed\s*up|slowed|nightcore/u],
+  ["demo", /\bdemo\b/u]
+];
+var GENERIC_VERSION_WORDS = /\bver\b\.?|\bversion\b|バージョン|版/gu;
+var LANGUAGE_NAMES = [
+  ["zh", /^(?:中文|华语|華語|国语|國語|汉语|漢語|普通话|普通話|中国語|chinese|mandarin)$/u],
+  ["yue", /^(?:粤语|粵語|广东话|廣東話|cantonese)$/u],
+  ["en", /^(?:英文|英语|英語|english)$/u],
+  ["ja", /^(?:日文|日语|日語|日本語|japanese)$/u],
+  ["ko", /^(?:韩文|韓文|韩语|韓語|韓国語|한국어|korean)$/u]
+];
+function bracketLanguage(content) {
+  const words = content.replace(GENERIC_VERSION_WORDS, "").replace(/[\p{P}\p{S}\s]+/gu, "");
+  return LANGUAGE_NAMES.find(([, pattern]) => pattern.test(words))?.[0] ?? null;
+}
+function titleVersionMarkers(title) {
+  const text = title.normalize("NFKC").toLowerCase();
+  const markers = /* @__PURE__ */ new Set();
+  for (const [kind, pattern] of TITLE_VERSION_MARKERS) {
+    if (pattern.test(text)) markers.add(kind);
+  }
+  for (const [, content] of text.matchAll(/[([（【]([^)\]）】]+)[)\]）】]/gu)) {
+    const language = bracketLanguage(content);
+    if (language) {
+      markers.add(`lang:${language}`);
+      continue;
+    }
+    if (!content.match(GENERIC_VERSION_WORDS) || TITLE_VERSION_MARKERS.some(([, pattern]) => pattern.test(content))) continue;
+    markers.add(`ver:${normalizeLyricMatchText(content.replace(GENERIC_VERSION_WORDS, ""))}`);
+  }
+  const dashed = text.match(/\s[-~〜–—]\s*([^-~〜–—]+?)\s*[-~〜–—]?\s*$/u) ?? text.match(/[-~〜–—]([^-~〜–—]+)[-~〜–—]\s*$/u);
+  const dashedLanguage = dashed ? bracketLanguage(dashed[1]) : null;
+  if (dashedLanguage) markers.add(`lang:${dashedLanguage}`);
+  return markers;
+}
+var sameMarkers = (a, b) => a.size === b.size && [...a].every((marker) => b.has(marker));
+function isSameTitleVersion(a, b) {
+  return sameMarkers(titleVersionMarkers(a), titleVersionMarkers(b));
+}
+var wordsVersionMarkers = (title) => new Set([...titleVersionMarkers(title)].filter((marker) => marker === "instrumental" || marker.startsWith("lang:")));
+function isSameSongTitleVersion(song, result) {
+  const searchTitle = result.name || "";
+  return titleReadingsFor(song, getArtistText(result)).some((title) => isSameTitleVersion(title, searchTitle));
+}
+var ARTIST_SEPARATOR = /[,&、/;；，／＆]|\b(?:feat|ft)\b\.?|\bfeaturing\b|与/iu;
+var CHANNEL_NAME = /^(.*\S)\s+ch\.\s*(.*)$/iu;
+var nameIdentity = (name) => normalizeLyricMatchText(name).replace(/\s+/gu, "");
+function artistNameIdentities(text) {
+  return text.split(ARTIST_SEPARATOR).map((name) => {
+    const channel = name.match(CHANNEL_NAME);
+    return [...new Set((channel ? [name, channel[1], channel[2]] : [name]).map(nameIdentity).filter(Boolean))];
+  }).filter((identities) => identities.length > 0);
+}
+var BRACKETED_PART = /[([（【]([^)\]）】]*)[)\]）】]/gu;
+var COVER_WORD = /\bcover(?:ed)?\b|カバー|翻唱/iu;
+var PERFORMER_SLASH = /\s+[/／]\s*|\s*[/／]\s+|／/gu;
+var collapseSpaces = (text) => text.replace(/\s+/gu, " ").trim();
+function namesOtherVersion(text) {
+  const normalized = text.normalize("NFKC").toLowerCase();
+  return TITLE_VERSION_MARKERS.some(([kind, pattern]) => kind !== "cover" && pattern.test(normalized)) || Boolean(normalized.match(GENERIC_VERSION_WORDS));
+}
+function readCoverMark(content) {
+  const text = content.trim();
+  if (!COVER_WORD.test(text)) return null;
+  if (/^(?:cover(?:ed)?|カバー|翻唱)$/iu.test(text)) return { kind: "plain" };
+  const by = text.match(/^cover(?:ed)?\s+by\s*[:：]?\s*(.+)$/iu);
+  if (by) return { kind: "by", name: by[1] };
+  const after = text.match(/^(?:cover|カバー|翻唱)\s*[:：]\s*(.+)$/iu);
+  const of = after ?? text.match(/^(.+?)(?:\s+cover|\s*カバー|\s*翻唱)$/iu);
+  if (of && !namesOtherVersion(of[1])) return { kind: "of", name: of[1], before: !after };
+  return { kind: "other" };
+}
+var removeCoverMarks = (text) => collapseSpaces(text.replace(BRACKETED_PART, (part, content) => readCoverMark(content) ? " " : part));
+var lastReading = null;
+function readSongTitle(title, artist) {
+  if (lastReading?.title === title && lastReading.artist === artist) return lastReading.reading;
+  const reading = readSongTitleOnce(title, artist);
+  lastReading = { title, artist, reading };
+  return reading;
+}
+function readSongTitleOnce(title, artist) {
+  const artists = artistNameIdentities(artist);
+  const allNames = new Set(artists.flat());
+  const wholeArtist = nameIdentity(artist);
+  const namedBy = (text) => {
+    const named = new Set(artistNameIdentities(text).flat());
+    for (const identities of artists) {
+      if (identities.some((identity) => named.has(identity))) identities.forEach((identity) => named.add(identity));
+    }
+    return named;
+  };
+  const namesOnlySongArtists = (text) => {
+    const identity = nameIdentity(text);
+    if (!identity) return false;
+    if (identity === wholeArtist) return true;
+    const names = text.split(ARTIST_SEPARATOR).map(nameIdentity).filter(Boolean);
+    return names.length > 0 && names.every((name) => allNames.has(name));
+  };
+  let read = title.trim();
+  let performer = null;
+  if (artists.length > 0) {
+    const prefix = read.match(/^(.+?)\s+-\s+(.+)$/u);
+    if (prefix && namesOnlySongArtists(prefix[1])) {
+      read = prefix[2].trim();
+      performer = namedBy(prefix[1]);
+      if (nameIdentity(prefix[1]) === wholeArtist) allNames.forEach((name) => performer?.add(name));
+    }
+    const longestSinger = artist.length * 4 + 32;
+    for (const slash of read.matchAll(PERFORMER_SLASH)) {
+      const before = read.slice(0, slash.index).trim();
+      const after = read.slice(slash.index + slash[0].length);
+      if (after.replace(BRACKETED_PART, "").length > longestSinger) continue;
+      const singer = removeCoverMarks(after);
+      if (!before || !namesOnlySongArtists(singer)) continue;
+      const marks2 = after.match(BRACKETED_PART)?.filter((part) => COVER_WORD.test(part)) ?? [];
+      read = [before, ...marks2].join(" ");
+      performer = /* @__PURE__ */ new Set([...performer ?? [], ...namedBy(singer)]);
+      if (nameIdentity(singer) === wholeArtist) allNames.forEach((name) => performer?.add(name));
+      break;
     }
   }
-  const union = (/* @__PURE__ */ new Set([...set1, ...set2])).size;
-  return union > 0 ? intersection / union : 0;
+  const marks = [...read.matchAll(BRACKETED_PART)].flatMap(([, content]) => readCoverMark(content) ?? []);
+  const coverSingerNamed = /* @__PURE__ */ new Set();
+  const coverOriginal = /* @__PURE__ */ new Set();
+  for (const mark of marks) {
+    if (mark.kind !== "by" && mark.kind !== "of") continue;
+    const named = namedBy(mark.name);
+    const namesSinger = mark.kind === "by" || mark.before && artists.length > 0 && artists.every((identities) => identities.some((identity) => named.has(identity)));
+    named.forEach((name) => (namesSinger ? coverSingerNamed : coverOriginal).add(name));
+  }
+  const firstOtherArtist = artists.find((identities) => !identities.some((identity) => coverOriginal.has(identity)));
+  const coverSinger = performer ?? (coverSingerNamed.size > 0 ? coverSingerNamed : new Set(firstOtherArtist ?? []));
+  const coverless = marks.length > 0 && marks.every((mark) => mark.kind !== "other") ? removeCoverMarks(read) : "";
+  return { title: read, performer, coverless: coverless || null, coverSinger, coverOriginal };
+}
+function sungByAnyOf(searchArtist) {
+  const searchNames = searchArtist.split(ARTIST_SEPARATOR).map(nameIdentity).filter(Boolean);
+  return (names) => searchNames.some((name) => names.has(name));
+}
+function byCoveredOriginal(searchArtist) {
+  const searchNames = artistNameIdentities(searchArtist);
+  return (names) => searchNames.some((identities) => identities.some((identity) => names.has(identity)));
+}
+function titleReadingsFor(song, searchArtist) {
+  const reading = readSongTitle(song.title, song.artist);
+  if (!reading.performer && !reading.coverless) return [song.title];
+  const sungBy = sungByAnyOf(searchArtist);
+  const readings = [song.title];
+  if (reading.performer && sungBy(reading.performer)) readings.push(reading.title);
+  if (reading.coverless && sungBy(reading.coverSinger) && !byCoveredOriginal(searchArtist)(reading.coverOriginal)) readings.push(reading.coverless);
+  return readings;
+}
+function isCoverSingersRecording(song, result) {
+  return readsAsCover(song.title, song.artist) && titleReadingsFor(song, getArtistText(result)).length > 1;
+}
+function readsAsCover(title, artist) {
+  const reading = readSongTitle(title, artist);
+  return reading.performer !== null || reading.coverless !== null;
+}
+function isCoverOfTitle(song, searchTitle, searchArtist) {
+  const { coverless, coverOriginal } = readSongTitle(song.title, song.artist);
+  if (!coverless) return false;
+  if (coverOriginal.size > 0 && !byCoveredOriginal(searchArtist)(coverOriginal)) return false;
+  const read = normalizeTitleForMatch(coverless);
+  return Boolean(read) && read === normalizeTitleForMatch(searchTitle) && isSameTitleVersion(coverless, searchTitle);
+}
+function stringSimilarity(s1, s2, normalizer = normalizeLyricMatchText) {
+  return normalizedTextSimilarity(normalizer(s1), normalizer(s2));
 }
 function getArtistText(result) {
   return createProviderSongMetadata(result).artists.map((a) => a.name).join(", ");
@@ -8999,50 +9409,111 @@ function calculateDurationScore(targetDurationMs, searchDurationMs) {
   }
   return { multiplier: 0.1, matched: false };
 }
-function splitArtistsForMatch(artistText) {
-  return artistText.split(/[,&、\/]|feat\.?|ft\.?|featuring|与/i).map((a) => normalizeLyricMatchText(a)).filter((a) => a.length > 0);
+var readArtistNames = /* @__PURE__ */ new Map();
+var READ_ARTIST_NAMES_KEPT = 2e3;
+function artistNameForMatch(text) {
+  const written = text.trim();
+  const known = readArtistNames.get(written);
+  if (known) return known;
+  if (readArtistNames.size >= READ_ARTIST_NAMES_KEPT) readArtistNames.clear();
+  const name = readArtistName(written, normalizeLyricMatchText(written));
+  readArtistNames.set(written, name);
+  return name;
+}
+function artistCreditForMatch(artistText) {
+  const names = artistText.split(ARTIST_SEPARATOR).map(artistNameForMatch).filter((name) => name.normalized.length > 0);
+  return { names, whole: artistNameForMatch(artistText) };
 }
 function calculateArtistSimilarity(target, search) {
-  const tArtists = splitArtistsForMatch(target);
-  const sArtists = splitArtistsForMatch(search);
-  if (tArtists.length === 0 || sArtists.length === 0) {
-    return stringSimilarity(target, search);
-  }
-  let matchCount = 0;
-  for (const a1 of tArtists) {
-    for (const a2 of sArtists) {
-      if (a1 === a2 || a1.length >= 3 && a2.includes(a1) || a2.length >= 3 && a1.includes(a2)) {
-        matchCount++;
-        break;
-      }
-    }
-  }
-  const tokenSim = matchCount / Math.max(tArtists.length, sArtists.length);
-  const isMainArtistMatched = tArtists[0] && sArtists[0] && (tArtists[0] === sArtists[0] || tArtists[0].length >= 3 && sArtists[0].includes(tArtists[0]) || sArtists[0].length >= 3 && tArtists[0].includes(sArtists[0]));
-  const mainBonus = isMainArtistMatched ? Math.max(tokenSim, 0.7) : tokenSim;
-  return Math.max(mainBonus, stringSimilarity(target, search));
+  const sArtists = search.names;
+  if (target.names.length === 0 || sArtists.length === 0) return 0;
+  const matchCount = target.names.filter((a1) => sArtists.some((a2) => isSameArtistName(a1, a2))).length;
+  const tokenSim = matchCount / Math.max(target.names.length, sArtists.length);
+  const oneName = isSameArtistName(target.names[0], sArtists[0]) || isSameArtistCredit(target.whole, search.whole);
+  return oneName ? Math.max(tokenSim, 0.7) : tokenSim;
 }
-function calculateMatchScoreDetails(song, result) {
+var lastSongSide = null;
+function readSongSide(song) {
+  const album = song.album || "";
+  if (lastSongSide?.title === song.title && lastSongSide.artist === song.artist && lastSongSide.album === album) return lastSongSide.side;
+  const side = {
+    wordsMarkers: wordsVersionMarkers(song.title),
+    artists: artistCreditForMatch(song.artist),
+    album: normalizeTitleForMatch(album)
+  };
+  lastSongSide = { title: song.title, artist: song.artist, album, side };
+  return side;
+}
+var ALIAS_MIN_LENGTH = 2;
+var BOTH_ALIASES_MAX_DURATION_DIFF_MS = 1e3;
+var FEATURED_ARTIST = /^(?:feat|featuring|ft)\b/iu;
+var titleKey = (title) => normalizeTitleForMatch(title).replace(/\s+/gu, "");
+function candidateTitleAliases(result) {
+  const bracketed = [...(result.name || "").matchAll(BRACKETED_PART)].map(([, content]) => content.trim()).filter((content) => content && !readCoverMark(content) && !namesOtherVersion(content) && !bracketLanguage(content.normalize("NFKC").toLowerCase()) && !FEATURED_ARTIST.test(content));
+  const metadata = createProviderSongMetadata(result);
+  return [...bracketed, ...metadata.translatedNames, ...metadata.aliases].filter((title) => typeof title === "string" && title.trim() !== "");
+}
+function artistTextWithAliases(target, result, aliases) {
+  const byId = aliases?.artists;
+  if (!byId || byId.size === 0) return null;
+  const artists = createProviderSongMetadata(result).artists;
+  const credited = artists.map((artist) => nameIdentity(artist.name));
+  const names = artists.map((artist, index) => {
+    const asWritten = { name: artist.name, aliased: false };
+    const id = artist?.id;
+    const listed = typeof id === "string" || typeof id === "number" ? byId.get(String(id)) : void 0;
+    if (!listed || listed.length === 0) return asWritten;
+    const usable = listed.slice(0, ARTIST_ALIASES_READ_PER_ARTIST).map((alias) => typeof alias === "string" ? alias.trim() : "").filter((alias) => nameIdentity(alias).length >= ALIAS_MIN_LENGTH);
+    if (usable.some((alias) => credited.some((name, other) => other !== index && name === nameIdentity(alias)))) return asWritten;
+    const named = /* @__PURE__ */ new Set();
+    const matching = usable.filter((alias) => {
+      const read = artistNameForMatch(alias);
+      const of = target.names.flatMap((name, targetIndex) => isSameArtistCredit(name, read) ? [targetIndex] : []);
+      of.forEach((targetIndex) => named.add(targetIndex));
+      return of.length > 0;
+    });
+    return named.size === 1 && matching.length > 0 ? { name: matching[0], aliased: true } : asWritten;
+  });
+  return names.some((name) => name.aliased) ? names.map((name) => name.name).join(", ") : null;
+}
+function calculateMatchScoreDetails(song, result, purpose = "metadata", aliases) {
   const searchTitle = result.name || "";
   const searchArtist = getArtistText(result);
   const searchAlbum = getAlbumText(result);
   const targetDurationMs = normalizeLyricMatchDurationMs(song.durationMs);
   const searchDurationMs = normalizeLyricMatchDurationMs(createProviderSongMetadata(result).durationMs);
-  const titleSimilarity = stringSimilarity(song.title, searchTitle, normalizeTitleForMatch);
+  const duration = calculateDurationScore(targetDurationMs, searchDurationMs);
+  const songSide = readSongSide(song);
+  const searchCredit = artistCreditForMatch(searchArtist);
+  const plainTitleSimilarity = stringSimilarity(song.title, searchTitle, normalizeTitleForMatch);
+  const readTitleSimilarity = Math.max(plainTitleSimilarity, ...titleReadingsFor(song, searchArtist).slice(1).map((title) => stringSimilarity(title, searchTitle, normalizeTitleForMatch)));
+  const hasTargetArtist = Boolean(song.artist.trim());
+  const aliasesCount = duration.matched === true;
+  const songTitleKey = aliasesCount && hasTargetArtist && readTitleSimilarity < 1 ? titleKey(song.title) : "";
+  const titleAliasUsed = Boolean(songTitleKey) && isSameTitleVersion(song.title, searchTitle) && candidateTitleAliases(result).some((alias) => titleKey(alias) === songTitleKey);
+  const titleSimilarity = titleAliasUsed ? 1 : readTitleSimilarity;
   const titleScore = titleSimilarity * SCORE_WEIGHTS.title;
-  const artistSimilarity = song.artist.trim() ? calculateArtistSimilarity(song.artist, searchArtist) : 1;
+  const writtenArtistSimilarity = hasTargetArtist ? calculateArtistSimilarity(songSide.artists, searchCredit) : 1;
+  const aliasedArtistText = aliasesCount && writtenArtistSimilarity < 1 ? artistTextWithAliases(songSide.artists, result, aliases) : null;
+  const aliasedArtistSimilarity = aliasedArtistText ? calculateArtistSimilarity(songSide.artists, artistCreditForMatch(aliasedArtistText)) : 0;
+  const titleOnlyByAlias = titleAliasUsed && readTitleSimilarity < TITLE_MATCH_MIN_SIMILARITY;
+  const artistOnlyByAlias = writtenArtistSimilarity < ARTIST_MATCH_MIN_SIMILARITY && aliasedArtistSimilarity >= ARTIST_MATCH_MIN_SIMILARITY;
+  const bothByAliasTooFar = titleOnlyByAlias && artistOnlyByAlias && Math.abs(targetDurationMs - searchDurationMs) > BOTH_ALIASES_MAX_DURATION_DIFF_MS;
+  const artistAliasUsed = !bothByAliasTooFar && aliasedArtistSimilarity > writtenArtistSimilarity;
+  const artistSimilarity = artistAliasUsed ? aliasedArtistSimilarity : writtenArtistSimilarity;
   const artistScore = artistSimilarity * SCORE_WEIGHTS.artist;
+  const artistMatched = !hasTargetArtist || artistSimilarity >= ARTIST_MATCH_MIN_SIMILARITY;
   const hasTargetAlbum = Boolean(song.album?.trim());
   const hasSearchAlbum = Boolean(searchAlbum.trim());
-  const albumSimilarity = hasTargetAlbum && hasSearchAlbum ? stringSimilarity(song.album || "", searchAlbum, normalizeTitleForMatch) : null;
-  const albumScore = albumSimilarity === null ? hasTargetAlbum ? 0 : SCORE_WEIGHTS.album : albumSimilarity * SCORE_WEIGHTS.album;
-  const duration = calculateDurationScore(targetDurationMs, searchDurationMs);
+  const albumSimilarity = hasTargetAlbum && hasSearchAlbum ? normalizedTextSimilarity(songSide.album, normalizeTitleForMatch(searchAlbum)) : null;
+  const sameRecordingElsewhere = hasTargetArtist && artistMatched && duration.matched === true;
+  const albumScore = !hasTargetAlbum ? SCORE_WEIGHTS.album : (sameRecordingElsewhere ? Math.max(albumSimilarity ?? 0, ALBUM_MISS_SIMILARITY) : albumSimilarity ?? 0) * SCORE_WEIGHTS.album;
   const identityScore = titleScore + artistScore + albumScore;
-  const titleMatched = titleSimilarity >= 0.65;
-  const artistMatched = !song.artist.trim() || artistSimilarity >= 0.5;
-  const albumMatched = !hasTargetAlbum ? null : hasSearchAlbum ? (albumSimilarity ?? 0) >= 0.65 : null;
-  const hasReliableIdentityMatch = artistMatched || albumMatched === true;
-  const cappedIdentityScore = !titleMatched || !hasReliableIdentityMatch ? Math.min(identityScore, AUTO_MATCH_COMPONENT_MISS_SCORE_CAP) : identityScore;
+  const titleMatched = titleSimilarity >= TITLE_MATCH_MIN_SIMILARITY && sameMarkers(songSide.wordsMarkers, wordsVersionMarkers(searchTitle)) && (purpose === "metadata" || plainTitleSimilarity >= TITLE_MATCH_MIN_SIMILARITY || duration.matched === true);
+  const albumMatched = !hasTargetAlbum ? null : hasSearchAlbum ? (albumSimilarity ?? 0) >= ALBUM_MATCH_MIN_SIMILARITY : null;
+  const identityMatched = artistMatched || albumMatched === true && !areWrittenAlike(songSide.artists, searchCredit);
+  const coverTimingMatched = purpose === "lyrics" && duration.matched === true && isCoverOfTitle(song, searchTitle, searchArtist);
+  const cappedIdentityScore = !titleMatched || !identityMatched ? Math.min(identityScore, AUTO_MATCH_COMPONENT_MISS_SCORE_CAP) : identityScore;
   const finalScore = cappedIdentityScore * duration.multiplier;
   return {
     score: Math.min(100, Math.max(0, Math.round(finalScore))),
@@ -9057,7 +9528,11 @@ function calculateMatchScoreDetails(song, result) {
     titleMatched,
     artistMatched,
     albumMatched,
-    durationMatched: duration.matched
+    identityMatched,
+    durationMatched: duration.matched,
+    artistAliasUsed,
+    titleAliasUsed,
+    coverTimingMatched
   };
 }
 function calculateMatchScore(song, result) {
@@ -9066,14 +9541,11 @@ function calculateMatchScore(song, result) {
 
 // folia/src/utils/lyrics/searchQuery.ts
 var MAX_ALBUM_QUERY_LENGTH = 48;
-var normalizeArtistIdentity = (value) => normalizeLyricMatchText(value).replace(/\s+/gu, "");
 var normalizeSongTitleForLyricSearch = (title, artist) => {
   const trimmedTitle = title?.trim() || "";
   const trimmedArtist = artist?.trim() || "";
   if (!trimmedTitle || !trimmedArtist) return trimmedTitle;
-  const separator = trimmedTitle.match(/^(.+?)\s+-\s+(.+)$/u);
-  if (!separator) return trimmedTitle;
-  return normalizeArtistIdentity(separator[1]) === normalizeArtistIdentity(trimmedArtist) ? separator[2].trim() : trimmedTitle;
+  return readSongTitle(trimmedTitle, trimmedArtist).title;
 };
 var normalizeAlbumForLyricSearch = (album) => {
   const trimmedAlbum = album?.trim();
@@ -9093,11 +9565,14 @@ var buildLyricSearchQuery = (title, artist, album) => {
   return [normalizeSongTitleForLyricSearch(title, artist), artist?.trim(), normalizeAlbumForLyricSearch(album)].map((part) => part?.trim()).filter((part) => Boolean(part)).join(" - ");
 };
 
+// folia/src/utils/lyrics/metadataIdentity.ts
+var metadataIdentityOf = (source, song) => source === "qq" && song.qqMid ? song.qqMid : source === "kugou" && song.kgHash ? song.kgHash : song.id;
+
 // folia/src/utils/lyrics/lyricSources.ts
 var BUILT_IN_ENTRIES = [
   { id: "amll", labelKey: "lyricProvider.amll", platform: false }
 ];
-var BUILT_IN_ORDER = ["netease", "amll", "qq", "kugou", "qishui", "spotify", "appleMusic"];
+var BUILT_IN_ORDER = ["netease", "amll", "qq", "kugou", "spotify", "appleMusic"];
 var sources = [];
 var sourcesById = /* @__PURE__ */ new Map();
 var registeredAt = /* @__PURE__ */ new Map();
@@ -9110,36 +9585,74 @@ var rankOf = (id) => {
 };
 var ownAccessById = /* @__PURE__ */ new Map();
 var registryVersion = 0;
+var registryListeners = /* @__PURE__ */ new Set();
+var insertByRank = (list, source) => {
+  const rank = rankOf(source.id);
+  const before = list.findIndex((known) => rankOf(known.id) > rank);
+  if (before >= 0) list.splice(before, 0, source);
+  else list.push(source);
+};
+var fallbacksById = /* @__PURE__ */ new Map();
+var merged = [];
+var mergedById = /* @__PURE__ */ new Map();
+var changed = () => {
+  registryVersion += 1;
+  registryListeners.forEach((listener) => {
+    try {
+      listener();
+    } catch (error) {
+      console.warn("[lyricSources] a listener failed", error);
+    }
+  });
+};
+var rebuildMerged = () => {
+  const next = [...sources];
+  fallbacksById.forEach(({ source }) => {
+    if (!sourcesById.has(source.id)) insertByRank(next, source);
+  });
+  merged.splice(0, merged.length, ...next);
+  mergedById.clear();
+  next.forEach((source) => mergedById.set(source.id, source));
+  changed();
+};
 var registerLyricSource = (entry) => {
   const source = Object.freeze({ ...entry });
   const at = sources.findIndex((known) => known.id === source.id);
   if (at >= 0) sources[at] = source;
-  else {
-    const rank = rankOf(source.id);
-    const before = sources.findIndex((known) => rankOf(known.id) > rank);
-    if (before >= 0) sources.splice(before, 0, source);
-    else sources.push(source);
-  }
+  else insertByRank(sources, source);
   sourcesById.set(source.id, source);
-  registryVersion += 1;
+  rebuildMerged();
   return () => {
     if (sourcesById.get(source.id) !== source) return;
     sources.splice(sources.indexOf(source), 1);
     sourcesById.delete(source.id);
-    registryVersion += 1;
+    rebuildMerged();
   };
 };
+var getLyricSourceFallback = (id) => fallbacksById.get(id)?.source;
+var refusedFallbackAccess = (id, access) => {
+  const refuse = () => Promise.reject(new Error(`[lyricSources] the fallback of ${id} has no gate in force: nothing is sent`));
+  return { search: refuse, fetch: refuse, songKey: (song) => access.songKey(song), getChorusRanges: refuse, getSongDetail: refuse };
+};
+var getLyricSourceFallbackAccess = (id, priority = "foreground") => {
+  const access = fallbacksById.get(id)?.access;
+  if (!access) return void 0;
+  return fallbackPolicy.reach ? fallbackPolicy.reach(id, access, priority) : refusedFallbackAccess(id, access);
+};
+var CLOSED_POLICY = { availability: () => "off" };
+var fallbackPolicy = CLOSED_POLICY;
+var getLyricSourceFallbackPolicy = () => fallbackPolicy;
 var registerLyricSourceAccess = (id, access) => {
   ownAccessById.set(id, access);
-  registryVersion += 1;
+  changed();
 };
 var getLyricSourceOwnAccess = (id) => ownAccessById.get(id);
 BUILT_IN_ENTRIES.forEach((entry) => registerLyricSource(entry));
-var LYRIC_SOURCES = sources;
-var getLyricSourceIds = () => sources.map((source) => source.id);
-var getLyricSource = (id) => sourcesById.get(id);
+var LYRIC_SOURCES = merged;
+var getLyricSourceIds = () => merged.map((source) => source.id);
+var getLyricSource = (id) => mergedById.get(id);
 var getPlatformLyricSource = (providerId) => {
-  const source = sourcesById.get(providerId);
+  const source = mergedById.get(providerId);
   return source?.platform ? source : void 0;
 };
 
@@ -9162,7 +9675,7 @@ var hasRenderableLyrics = (lyricData) => {
 
 // folia/src/utils/lyrics/amllDbCandidates.ts
 var QUERY_SEPARATOR = /\s+-\s+/u;
-var ARTIST_SEPARATOR = /\s*[,，、&]\s*|\s+(?:feat\.?|ft\.?)\s+/iu;
+var ARTIST_SEPARATOR2 = /\s*[,，、&]\s*|\s+(?:feat\.?|ft\.?)\s+/iu;
 var stripTitleSuffix = (title) => title.replace(/(?:\s*[(\[（【][^)\]）】]*[)\]）】])+\s*$/u, "").trim() || title;
 function buildAmllDbSearchQueries(query) {
   const parts = query.split(QUERY_SEPARATOR).map((part) => part.trim()).filter(Boolean);
@@ -9174,7 +9687,7 @@ function buildAmllDbSearchQueries(query) {
   }
   const [musicName, artist] = parts;
   const baseName = stripTitleSuffix(musicName);
-  const artistName = artist.split(ARTIST_SEPARATOR)[0]?.trim();
+  const artistName = artist.split(ARTIST_SEPARATOR2)[0]?.trim();
   const queries = artistName ? [{ musicName, artistName }] : [];
   if (artistName && baseName !== musicName) {
     queries.push({ musicName: baseName, artistName });
@@ -9230,10 +9743,49 @@ var AMLL_DB_MAX_RESULTS = 20;
 var MATCH_WINDOW_SEARCH_LIMIT = 50;
 var isLyricMatchSourceOffered = (source) => isParticipantReady("lyrics", source);
 var AMLL_DB_PLATFORM_SOURCES = { ncm: "netease", qq: "qq" };
-var getAmllDbPlatformChorusRanges = async (platform, songId) => {
+var amllDbPlatformSource = (platform) => AMLL_DB_PLATFORM_SOURCES[platform];
+var watched = (source, call) => {
+  const note = (outcome) => {
+    try {
+      getLyricSourceFallbackPolicy().noteSourceOutcome?.(source, outcome);
+    } catch (error) {
+      console.warn("[lyricMatchSources] the fallback policy failed to take a source outcome", error);
+    }
+  };
+  return call().then(
+    (value) => {
+      note({ ok: true });
+      return value;
+    },
+    (error) => {
+      note({ ok: false, error });
+      throw error;
+    }
+  );
+};
+var withArtistAliases = (ask, wrap = (found) => found) => ask ? { artistAliases: wrap(ask) } : {};
+var watchedSourceAccess = (source, access) => ({
+  ...access,
+  search: (query, limit, target) => watched(source, () => access.search(query, limit, target)),
+  fetch: (song, lent) => watched(source, () => access.fetch(song, lent)),
+  ...withArtistAliases(access.artistAliases?.bind(access), (ask) => (songs) => watched(source, () => ask(songs)))
+});
+var askAmllDbPlatformChorusRanges = async (source, songId, priority) => {
+  const route = participantRoute("lyrics", source);
+  if (route === "fallback") return await getLyricSourceFallbackAccess(source, priority)?.getChorusRanges(songId) ?? [];
+  if (route === null) return [];
+  const lyrics = getOnlineMusicProvider(source)?.lyrics;
+  if (!lyrics?.getChorusRanges) return [];
+  return getLyricSourceFallback(source) ? await watched(source, async () => await lyrics.getChorusRanges?.(songId) ?? []) : await lyrics.getChorusRanges(songId);
+};
+var getAmllDbPlatformChorusRanges = async (platform, songId, priority = "foreground") => {
   const source = AMLL_DB_PLATFORM_SOURCES[platform];
-  if (!isLyricMatchSourceOffered(source)) return [];
-  return await getOnlineMusicProvider(source)?.lyrics?.getChorusRanges?.(songId) ?? [];
+  try {
+    return await askAmllDbPlatformChorusRanges(source, songId, priority);
+  } catch (error) {
+    console.warn(`[lyricMatchSources] AMLL DB ${platform}/${songId}: its platform's chorus ranges were not had`, error);
+    return [];
+  }
 };
 var sortByMatchScore = (songs, target) => [...songs].sort((a, b) => calculateMatchScore(target, b) - calculateMatchScore(target, a));
 var hasChorusMarkers = (lyrics) => Boolean(lyrics?.lines.some((line) => line.isChorus));
@@ -9241,7 +9793,7 @@ async function searchAmllDbLyricCandidates(query, target) {
   for (const params of buildAmllDbSearchQueries(query)) {
     const items = await searchAmllDbSongs(params, AMLL_DB_SEARCH_PAGE_SIZE);
     if (items === null) {
-      return [];
+      throw new Error("AMLL DB search failed");
     }
     const candidates = toAmllDbSongResults(items);
     if (candidates.length > 0) {
@@ -9264,21 +9816,35 @@ async function fetchAmllDbCandidateLyrics(song) {
     matchedLyricsProviderPlatform: platform
   };
 }
-var platformAccess = (providerId) => ({
-  search: async (query, limit) => (await getOnlineMusicProvider(providerId)?.search?.searchSongs(query, limit, 0))?.items ?? [],
-  fetch: async (song) => await getOnlineMusicProvider(providerId)?.lyrics?.getLyrics(song) ?? null,
-  songKey: (song) => String(song.id)
-});
+var platformAccess = (providerId) => {
+  const lyrics = getOnlineMusicProvider(providerId)?.lyrics;
+  return {
+    search: async (query, limit) => (await getOnlineMusicProvider(providerId)?.search?.searchSongs(query, limit, 0))?.items ?? [],
+    fetch: async (song) => await getOnlineMusicProvider(providerId)?.lyrics?.getLyrics(song) ?? null,
+    songKey: (song) => String(song.id),
+    ...withArtistAliases(lyrics?.getArtistAliases?.bind(lyrics))
+  };
+};
 var AMLL_DB_ACCESS = {
   search: (query, _limit, target) => searchAmllDbLyricCandidates(query, target),
   fetch: (song) => fetchAmllDbCandidateLyrics(song)
 };
-var getLyricSourceAccess = (source) => ({
-  ...platformAccess(source),
-  ...source === "amll" ? AMLL_DB_ACCESS : getLyricSourceOwnAccess(source)
-});
-async function searchLyricsByMatchSource(source, query, target) {
-  return sortByMatchScore(await getLyricSourceAccess(source).search(query, MATCH_WINDOW_SEARCH_LIMIT, target), target);
+var getLyricSourceAccess = (source, feature = "lyrics", priority = "foreground") => {
+  if (source === "amll") return { ...platformAccess(source), ...AMLL_DB_ACCESS };
+  const route = participantRoute(feature, source);
+  const fallback = route === "fallback" ? getLyricSourceFallbackAccess(source, priority) : void 0;
+  if (fallback) return fallback;
+  const access = { ...platformAccess(source), ...getLyricSourceOwnAccess(source) };
+  return route === "source" && getLyricSourceFallback(source) ? watchedSourceAccess(source, access) : access;
+};
+async function searchLyricMatchResults(source, query, target) {
+  const access = getLyricSourceAccess(source);
+  const songs = await access.search(query, MATCH_WINDOW_SEARCH_LIMIT, target);
+  const near = access.artistAliases && target.artist.trim() ? songs.filter((song) => isNearAliasCandidate(calculateMatchScoreDetails(target, song))) : [];
+  const aliases = near.length > 0 ? await getMatchArtistAliases(source, access, near) : void 0;
+  if (!aliases) return { songs: sortByMatchScore(songs, target) };
+  const scores = new Map(songs.map((song) => [song, calculateMatchScoreDetails(target, song, "metadata", aliases).score]));
+  return { songs: [...songs].sort((a, b) => (scores.get(b) ?? 0) - (scores.get(a) ?? 0)), aliases };
 }
 async function fetchLyricsForMatchSource(source, selectedResult) {
   const result = await getLyricSourceAccess(source).fetch(selectedResult, { chorusRanges: [] });
@@ -9289,6 +9855,9 @@ async function fetchLyricsForMatchSource(source, selectedResult) {
     ...result.matchedLyricsProviderPlatform ? { matchedLyricsProviderPlatform: result.matchedLyricsProviderPlatform } : {}
   };
 }
+
+// src/folia-adapters/services/onlineMusic/sourceReadiness.ts
+var sourcesSettledNow = () => true;
 
 // folia/src/utils/lyrics/ownWordTiming.ts
 var firstLyricSourceAsked = (preferredSource, ownSource) => {
@@ -9306,42 +9875,65 @@ var keepsOwnWordTiming = ({ ownSource, prefersOwn, lyrics, keepOwn }) => keepOwn
 var PROVIDER_SEARCH_TIMEOUT_MS = 3500;
 var PROVIDER_LYRIC_TIMEOUT_MS = 5e3;
 var AUTO_MATCH_SEARCH_LIMIT = 10;
-var AUTO_MATCH_MIN_SCORE = 75;
 var SHOULD_LOG_MATCH_DETAILS = false;
 var hasChorusMarkers2 = (lyrics) => Boolean(lyrics?.lines.some((line) => line.isChorus));
 var isSelectedMetadataCandidate = (source, song, candidate) => {
   if (!candidate || candidate.source !== source) return false;
+  if (String(metadataIdentityOf(source, song)) === String(candidate.songId)) return true;
   const { songKey } = getLyricSourceAccess(source);
   return songKey(song) === songKey({ id: candidate.songId });
 };
-function selectBestCandidate(source, songs, target) {
-  const isReliableCandidate = (details) => details.titleMatched && (details.artistMatched || details.albumMatched === true);
-  const scored = songs.slice(0, AUTO_MATCH_SEARCH_LIMIT).map((song) => ({
-    song,
-    details: calculateMatchScoreDetails(target, song)
-  })).sort((a, b) => b.details.score - a.details.score);
+function selectBestCandidate(source, songs, target, aliases) {
+  const isReliableCandidate = (details) => details.titleMatched && details.identityMatched;
+  const isAcceptedCandidate = (details) => isReliableCandidate(details) && details.score >= AUTO_MATCH_MIN_SCORE;
+  const scored = songs.slice(0, AUTO_MATCH_SEARCH_LIMIT).map((song) => {
+    const details = calculateMatchScoreDetails(target, song, "lyrics", aliases);
+    return { song, details, coverSingers: isAcceptedCandidate(details) && isCoverSingersRecording(target, song) };
+  }).sort((a, b) => Number(b.coverSingers) - Number(a.coverSingers) || b.details.score - a.details.score);
   if (SHOULD_LOG_MATCH_DETAILS) {
     for (const item of scored) {
       console.log(
-        `[autoMatchBestLyric] ${source} candidate "${item.song.name}" score=${item.details.score} (title=${item.details.titleMatched ? "hit" : "miss"}, artist=${item.details.artistMatched ? "hit" : "miss"}, album=${item.details.albumMatched === null ? "n/a" : item.details.albumMatched ? "hit" : "miss"}, duration=${item.details.durationMatched === null ? "n/a" : item.details.durationMatched ? "hit" : "miss"})`
+        `[autoMatchBestLyric] ${source} candidate "${item.song.name}" score=${item.details.score} (title=${item.details.titleMatched ? "hit" : "miss"}, artist=${item.details.artistMatched ? "hit" : "miss"}, coverTiming=${item.details.coverTimingMatched ? "hit" : "miss"}, album=${item.details.albumMatched === null ? "n/a" : item.details.albumMatched ? "hit" : "miss"}, duration=${item.details.durationMatched === null ? "n/a" : item.details.durationMatched ? "hit" : "miss"})`
       );
     }
   }
   const best = scored.find((item) => isReliableCandidate(item.details)) ?? scored[0];
+  const coverTiming = scored.find((item) => item.details.coverTimingMatched && !(item === best && isAcceptedCandidate(item.details)))?.song ?? null;
   if (!best) {
-    return null;
+    return { song: null, coverTiming };
   }
   console.log(`[autoMatchBestLyric] Best ${source} candidate: "${best.song.name}" score=${best.details.score}`);
   if (!isReliableCandidate(best.details)) {
     console.log(`[autoMatchBestLyric] Skipping ${source} candidate because title and identity fields did not match`);
-    return null;
+    return { song: null, coverTiming };
   }
-  if (best.details.score < AUTO_MATCH_MIN_SCORE) {
+  if (!isAcceptedCandidate(best.details)) {
     console.log(`[autoMatchBestLyric] Skipping ${source} candidate because score ${best.details.score} is below ${AUTO_MATCH_MIN_SCORE}`);
+    return { song: null, coverTiming };
+  }
+  return { song: best.song, coverTiming };
+}
+function selectAmllDbSearchCandidate(songs, target) {
+  const passing = songs.slice(0, AUTO_MATCH_SEARCH_LIMIT).flatMap((song) => {
+    if (!isSameSongTitleVersion(target, song)) return [];
+    const best = (song.artists.length > 0 ? song.artists : [{ id: 0, name: "" }]).map((alias) => calculateMatchScoreDetails(target, { ...song, artists: [alias] })).filter((details) => details.titleMatched && details.artistMatched).sort((a, b) => b.score - a.score).at(0);
+    return best ? [{ song, score: best.score }] : [];
+  }).sort((a, b) => b.score - a.score);
+  const picked = passing.at(0);
+  if (!picked) {
+    console.log("[autoMatchBestLyric] No AMLLDB search entry matched the title, its version and an artist name");
     return null;
   }
-  return best.song;
+  console.log(`[autoMatchBestLyric] Best AMLLDB search entry: "${picked.song.name}" score=${picked.score}`);
+  return picked.song;
 }
+var AMLL_DB_SEARCH_END_SLACK_MS = 1e4;
+var AMLL_DB_SEARCH_MIN_END_RATIO = 0.6;
+var fitsSongDuration = (lyrics, durationMs) => {
+  if (durationMs <= 0) return true;
+  const endMs = lyrics.lines.reduce((end, line) => Math.max(end, line.endTime), 0) * 1e3;
+  return endMs <= durationMs + AMLL_DB_SEARCH_END_SLACK_MS && endMs >= durationMs * AMLL_DB_SEARCH_MIN_END_RATIO;
+};
 async function withTimeout(promise, timeoutMs, label, fallback) {
   let timer = null;
   try {
@@ -9360,8 +9952,11 @@ async function withTimeout(promise, timeoutMs, label, fallback) {
     }
   }
 }
-async function matchUnderArtist(title, artist, durationMs, options) {
+var TIMED_OUT = /* @__PURE__ */ Symbol("timed out");
+async function matchUnderArtist(title, artist, durationMs, options, run, searchesWithoutAlbum = false) {
   const searchQuery = buildLyricSearchQuery(title, artist, options.album);
+  const albumlessQuery = buildLyricSearchQuery(title, artist);
+  const queryWithoutAlbum = searchesWithoutAlbum && albumlessQuery !== searchQuery ? albumlessQuery : null;
   const normalizedDurationMs = normalizeLyricMatchDurationMs(durationMs);
   console.log(`[autoMatchBestLyric] Initiating best lyric auto-match for "${searchQuery}" (Duration: ${normalizedDurationMs}ms)`);
   const targetSong = { title, artist, album: options.album, durationMs: normalizedDurationMs };
@@ -9383,21 +9978,31 @@ async function matchUnderArtist(title, artist, durationMs, options) {
   } : void 0);
   const activeProviderChorusRanges = providerCandidate?.lyricsResult.chorusRanges ?? [];
   let sharedChorusRanges = [];
+  let sharedChorusSource = null;
+  let sharedChorusSongId = null;
   const bestCandidates = /* @__PURE__ */ new Map();
+  const coverTimingCandidates = /* @__PURE__ */ new Map();
+  const songHasLyrics = options.songHasLyrics === true || hasOwnLyricAnswer(providerCandidate?.lyricsResult.lyrics, providerCandidate?.lyricsResult.isPureMusic);
   let lineByLineFallback = null;
   const preferredSource = options.preferredSource && (options.preferredSource === providerCandidate?.providerId || isLyricMatchSourceOffered(options.preferredSource)) ? options.preferredSource : void 0;
-  const searchOrder = options.exactMatchOnly && options.metadataCandidate ? [options.metadataCandidate.source] : buildLyricSourceOrder(preferredSource);
+  const searchOrder = options.onlySource ? [options.onlySource] : options.exactMatchOnly && options.metadataCandidate ? [options.metadataCandidate.source] : buildLyricSourceOrder(preferredSource);
   const getBestCandidate = async (source) => {
     const found = bestCandidates.get(source);
     if (found !== void 0) return found;
-    const candidate = await findBestCandidate(source);
-    bestCandidates.set(source, candidate);
-    return candidate;
+    try {
+      const candidate = await findBestCandidate(source);
+      bestCandidates.set(source, candidate);
+      return candidate;
+    } catch (error) {
+      bestCandidates.set(source, null);
+      run.failed = true;
+      throw error;
+    }
   };
   const findBestCandidate = async (source) => {
     if (providerCandidate?.providerId === source) return providerCandidate.song;
     if (!isLyricMatchSourceOffered(source)) return null;
-    const access = getLyricSourceAccess(source);
+    const access = getLyricSourceAccess(source, "lyrics", options.fallbackPriority);
     const picked = options.metadataCandidate?.source === source ? options.metadataCandidate : void 0;
     if (picked && access.knownById) {
       const songId = access.knownById(picked.songId);
@@ -9410,33 +10015,64 @@ async function matchUnderArtist(title, artist, durationMs, options) {
         sourceRef: { kind: "online", providerId: source, mediaId: String(songId) }
       };
     }
-    const songs = await withTimeout(
-      access.search(searchQuery, AUTO_MATCH_SEARCH_LIMIT, targetSong),
-      PROVIDER_SEARCH_TIMEOUT_MS,
-      `${source} search`,
-      []
-    ) ?? [];
-    if (picked) {
-      const exactCandidate = songs.find((song) => isSelectedMetadataCandidate(source, song, picked));
-      if (exactCandidate || options.exactMatchOnly) {
-        return exactCandidate ?? null;
+    const search = async (query) => {
+      const songs2 = await withTimeout(
+        access.search(query, AUTO_MATCH_SEARCH_LIMIT, targetSong),
+        PROVIDER_SEARCH_TIMEOUT_MS,
+        `${source} search`,
+        TIMED_OUT
+      ) ?? [];
+      if (songs2 === TIMED_OUT) run.failed = true;
+      else run.answered = true;
+      return songs2;
+    };
+    const pickAmong = async (songs2) => {
+      if (picked) {
+        const exactCandidate = songs2.find((song) => isSelectedMetadataCandidate(source, song, picked));
+        if (exactCandidate || options.exactMatchOnly) {
+          return exactCandidate ?? null;
+        }
       }
-    }
-    return selectBestCandidate(source, songs, targetSong);
+      const pick = selectBestCandidate(source, songs2, targetSong);
+      if (pick.coverTiming && !coverTimingCandidates.has(source)) coverTimingCandidates.set(source, pick.coverTiming);
+      if (pick.song || !access.artistAliases || !artist.trim()) return pick.song;
+      const near = songs2.slice(0, AUTO_MATCH_SEARCH_LIMIT).filter((song) => isNearAliasCandidate(calculateMatchScoreDetails(targetSong, song, "lyrics")));
+      const aliases = near.length > 0 ? await getMatchArtistAliases(source, access, near) : void 0;
+      return aliases ? selectBestCandidate(source, songs2, targetSong, aliases).song : null;
+    };
+    const songs = await search(searchQuery);
+    if (songs === TIMED_OUT) return null;
+    const found = await pickAmong(songs);
+    if (found || !queryWithoutAlbum) return found;
+    console.log(`[autoMatchBestLyric] ${source}: none taken for "${searchQuery}"; searching again as "${queryWithoutAlbum}"`);
+    const songsWithoutAlbum = await search(queryWithoutAlbum);
+    return songsWithoutAlbum === TIMED_OUT ? null : await pickAmong(songsWithoutAlbum);
   };
   const getProcessed = async (source, song) => {
-    const access = getLyricSourceAccess(source);
+    const access = getLyricSourceAccess(source, "lyrics", options.fallbackPriority);
     if (providerCandidate?.providerId === source && access.songKey(providerCandidate.song) === access.songKey(song)) {
       return providerCandidate.lyricsResult;
     }
-    return await withTimeout(
-      access.fetch(song, {
-        chorusRanges: activeProviderChorusRanges.length > 0 ? activeProviderChorusRanges : sharedChorusRanges
-      }),
-      PROVIDER_LYRIC_TIMEOUT_MS,
-      `${source} lyric fetch for ${song.id}`,
-      null
-    );
+    let fetched;
+    try {
+      fetched = await withTimeout(
+        access.fetch(song, {
+          chorusRanges: activeProviderChorusRanges.length > 0 ? activeProviderChorusRanges : sharedChorusRanges
+        }),
+        PROVIDER_LYRIC_TIMEOUT_MS,
+        `${source} lyric fetch for ${song.id}`,
+        TIMED_OUT
+      );
+    } catch (error) {
+      run.failed = true;
+      throw error;
+    }
+    if (fetched === TIMED_OUT) {
+      run.failed = true;
+      return null;
+    }
+    run.answered = true;
+    return fetched;
   };
   const resolveMatchedLyrics = async (lyrics, sourceResult, source, sourceSong) => {
     const lender = providerCandidate && !getLyricSource(providerCandidate.providerId)?.linesOnly ? providerCandidate : void 0;
@@ -9446,6 +10082,21 @@ async function matchUnderArtist(title, artist, durationMs, options) {
       songId: lender?.song.id ?? sourceSong.id
     });
     return resolved.result.lyrics ?? lyrics;
+  };
+  const platformMatch = async (source, song, processed, lyrics) => ({
+    lyrics: getLyricSourceAccess(source).marksChorusOnFetch ? lyrics : await resolveMatchedLyrics(lyrics, processed, source, song),
+    source,
+    id: song.id,
+    qqMid: song.qqMid,
+    kgHash: song.kgHash,
+    song
+  });
+  const amllDbPlatformChorus = async (platform, songId) => {
+    if (sharedChorusRanges.length > 0 && sharedChorusSource === amllDbPlatformSource(platform) && sharedChorusSongId === String(songId)) {
+      return sharedChorusRanges;
+    }
+    const own = await getAmllDbPlatformChorusRanges(platform, songId, options.fallbackPriority);
+    return own.length > 0 ? own : sharedChorusRanges;
   };
   const tryAmllDbCandidate = async (platform, song) => {
     console.log(`[autoMatchBestLyric] Probing AMLLDB ${platform}/${song.id} for "${song.name || title}"`);
@@ -9460,7 +10111,7 @@ async function matchUnderArtist(title, artist, durationMs, options) {
       console.log(`[autoMatchBestLyric] AMLLDB ${platform}/${song.id} returned no TTML lyrics. Continuing with the next source.`);
       return null;
     }
-    const chorusRanges = !hasChorusMarkers2(lyrics) ? activeProviderChorusRanges.length > 0 ? activeProviderChorusRanges : platform === "ncm" ? sharedChorusRanges.length > 0 ? sharedChorusRanges : await getAmllDbPlatformChorusRanges(platform, song.id) : [] : [];
+    const chorusRanges = !hasChorusMarkers2(lyrics) ? activeProviderChorusRanges.length > 0 ? activeProviderChorusRanges : platform === "ncm" ? await amllDbPlatformChorus(platform, song.id) : [] : [];
     const decoratedLyrics = chorusRanges.length > 0 ? applyChorusRangesByTime(lyrics, chorusRanges) : lyrics;
     console.log(`[autoMatchBestLyric] Found AMLLDB ${lyrics.isWordByWord ? "word-by-word" : "line-by-line"} lyric match from ${platform}!`);
     return {
@@ -9488,19 +10139,14 @@ async function matchUnderArtist(title, artist, durationMs, options) {
       }
       if (access.sharesChorusRanges && processed.chorusRanges && processed.chorusRanges.length > 0) {
         sharedChorusRanges = processed.chorusRanges;
+        sharedChorusSource = source;
+        sharedChorusSongId = String(song.id);
       }
     }
     if (!hasRenderableLyrics(processed.lyrics)) return null;
-    const match = {
-      lyrics: access.marksChorusOnFetch ? processed.lyrics : await resolveMatchedLyrics(processed.lyrics, processed, source, song),
-      source,
-      id: song.id,
-      qqMid: song.qqMid,
-      kgHash: song.kgHash,
-      song
-    };
+    const match = await platformMatch(source, song, processed, processed.lyrics);
     const acceptsExactNonWordByWord = options.exactMatchOnly && isSelectedMetadataCandidate(source, song, options.metadataCandidate);
-    if (!linesOnly && (processed.lyrics.isWordByWord || acceptsExactNonWordByWord)) {
+    if (!linesOnly && (processed.lyrics.isWordByWord || acceptsExactNonWordByWord || options.onlySource === source)) {
       console.log(`[autoMatchBestLyric] Found accepted ${source} lyric match!`);
       return match;
     }
@@ -9508,33 +10154,68 @@ async function matchUnderArtist(title, artist, durationMs, options) {
     console.log(`[autoMatchBestLyric] Keeping ${source} line-by-line lyrics as fallback while checking for word-by-word lyrics.`);
     return null;
   };
+  const findAmllDbSearchCandidate = async () => {
+    if (!title.trim() || !artist.trim()) {
+      console.log("[autoMatchBestLyric] Skipping AMLLDB search because the title or artist is empty.");
+      return null;
+    }
+    if (run.amllDbSearched) {
+      console.log("[autoMatchBestLyric] Skipping AMLLDB search because this song was already searched there once.");
+      return null;
+    }
+    run.amllDbSearched = true;
+    const songs = await withTimeout(
+      searchAmllDbLyricCandidates(searchQuery, targetSong),
+      PROVIDER_SEARCH_TIMEOUT_MS,
+      "amll search",
+      TIMED_OUT
+    ).catch((error) => {
+      console.warn("[autoMatchBestLyric] AMLLDB search failed:", error);
+      return TIMED_OUT;
+    });
+    if (songs === TIMED_OUT) {
+      run.failed = true;
+      return null;
+    }
+    return selectAmllDbSearchCandidate(songs, targetSong);
+  };
   const tryAmllDb = async () => {
+    const probe = async (platform2, song, fits = () => true) => {
+      const found = await tryAmllDbCandidate(platform2, song);
+      const result2 = found && fits(found.lyrics) ? found : null;
+      if (found && !result2) {
+        console.log(`[autoMatchBestLyric] AMLLDB ${platform2}/${song.id} lyrics end at a time that does not fit the song's duration; taken for another cut.`);
+      }
+      if (result2 && !result2.lyrics.isWordByWord) lineByLineFallback ??= result2;
+      return result2;
+    };
+    let platformCandidateHasLyrics = false;
     if (options.metadataCandidate?.source === "qq") {
       const qqCandidate = await getBestCandidate("qq");
       if (qqCandidate && isSelectedMetadataCandidate("qq", qqCandidate, options.metadataCandidate)) {
-        const result2 = await tryAmllDbCandidate("qq", qqCandidate);
-        if (result2) {
-          if (result2.lyrics.isWordByWord) {
-            return result2;
-          }
-          lineByLineFallback ??= result2;
-        }
+        const result2 = await probe("qq", qqCandidate);
+        if (result2?.lyrics.isWordByWord) return result2;
+        platformCandidateHasLyrics ||= result2 !== null;
       }
     }
-    const neteaseCandidate = await getBestCandidate("netease");
-    if (!neteaseCandidate) {
-      console.log("[autoMatchBestLyric] Skipping AMLLDB auto probe because no reliable NetEase candidate id was found.");
+    const neteaseCandidate = await getBestCandidate("netease").catch((error) => {
+      console.warn("[autoMatchBestLyric] The search for the AMLLDB probe's candidate failed:", error);
+      return null;
+    });
+    if (neteaseCandidate) {
+      const result2 = await probe("ncm", neteaseCandidate);
+      if (result2?.lyrics.isWordByWord) return result2;
+      platformCandidateHasLyrics ||= result2 !== null;
+    }
+    if (platformCandidateHasLyrics) {
+      console.log("[autoMatchBestLyric] AMLLDB has only line-by-line lyrics under the platform candidate; not searching AMLLDB.");
       return null;
     }
-    const result = await tryAmllDbCandidate("ncm", neteaseCandidate);
-    if (result) {
-      if (result.lyrics.isWordByWord) {
-        return result;
-      }
-      lineByLineFallback ??= result;
-    }
-    console.log("[autoMatchBestLyric] AMLLDB auto probe finished after NCM miss; QQ AMLLDB probing is reserved for manual matching.");
-    return null;
+    const searched = await findAmllDbSearchCandidate();
+    const platform = searched?.amllDbPlatform;
+    if (!searched || !platform) return null;
+    const result = await probe(platform, searched, (lyrics) => fitsSongDuration(lyrics, normalizedDurationMs));
+    return result?.lyrics.isWordByWord ? result : null;
   };
   const trySource = async (source) => {
     try {
@@ -9577,37 +10258,69 @@ async function matchUnderArtist(title, artist, durationMs, options) {
     console.log(`[autoMatchBestLyric] No word-by-word lyric match found; using ${lineByLineFallback.source} line-by-line fallback.`);
     return lineByLineFallback;
   }
+  if (!songHasLyrics) {
+    for (const source of searchOrder) {
+      const song = coverTimingCandidates.get(source);
+      if (!song) continue;
+      try {
+        const processed = await getProcessed(source, song);
+        if (!processed || processed.isPureMusic || !hasRenderableLyrics(processed.lyrics)) continue;
+        console.log(`[autoMatchBestLyric] Taking ${source} "${song.name}" on the cover's timing alone`);
+        return { ...await platformMatch(source, song, processed, processed.lyrics), coverTimingOnly: true };
+      } catch (error) {
+        console.warn(`[autoMatchBestLyric] ${source} lyric fetch for the cover's timing failed:`, error);
+      }
+    }
+  }
   console.log(`[autoMatchBestLyric] No reliable lyric match found across any source.`);
   return null;
 }
+var hasOwnLyricAnswer = (lyrics, isPureMusic) => hasRenderableLyrics(lyrics ?? null) || isPureMusic === true;
+var isLastResort = (result) => result !== null && !result.isPureMusic && result.coverTimingOnly === true;
 var INSTRUMENTAL_MARKER = /instrumental|\binst\b|off\s*vocal|karaoke|伴奏|カラオケ|インスト/iu;
 async function autoMatchBestLyric(title, artist, durationMs, options = {}) {
-  participants("lyrics", { report: true });
-  const match = await matchUnderArtist(title, artist, durationMs, options);
+  const { skipped } = participants("lyrics", { report: true });
+  const outForNow = !sourcesSettledNow() || skipped.some((skip) => skip.reason === "fallback-paused");
+  const run = { amllDbSearched: false, answered: false, failed: false };
+  const result = await matchUnderNames(title, artist, durationMs, options, run);
+  options.onOutcome?.(result !== null ? "found" : run.answered && !run.failed && !outForNow ? "none" : "unreached");
+  return result;
+}
+async function matchUnderNames(title, artist, durationMs, options, run) {
+  const match = await matchUnderArtist(title, artist, durationMs, options, run, options.retryWithoutAlbum === true);
   const ownWordsAfterAsking = match !== null && !match.isPureMusic && match.source === options.providerCandidate?.providerId && getOnlineMusicProvider(match.source)?.lyrics?.prefersOwnWordByWord === true && asksBeforeOwnWordTiming(match.source, options.preferredSource);
-  if (match && (match.isPureMusic || match.lyrics.isWordByWord) && !ownWordsAfterAsking) return match;
+  let best = match;
+  if (match && (match.isPureMusic || match.lyrics.isWordByWord) && !ownWordsAfterAsking && !isLastResort(match)) return match;
   if (options.searchAlias) {
     const alias = await withTimeout(options.searchAlias().catch(() => null), 1e4, "Song alias", null);
     const dropsInstrumental = alias !== null && INSTRUMENTAL_MARKER.test(title) && !INSTRUMENTAL_MARKER.test(alias.title);
     if (alias && alias.title !== title && !dropsInstrumental) {
       console.log(`[autoMatchBestLyric] Searching again as "${alias.title}" by "${alias.artist}"`);
-      const result = await matchUnderArtist(alias.title, alias.artist, durationMs, { ...options, album: alias.album || options.album });
-      if (result && (!match || !result.isPureMusic && result.lyrics.isWordByWord)) return result;
+      const result = await matchUnderArtist(alias.title, alias.artist, durationMs, { ...options, album: alias.album || options.album }, run);
+      if (isLastResort(result)) {
+        best ??= result;
+      } else if (result && (!best || isLastResort(best) || !result.isPureMusic && result.lyrics.isWordByWord)) {
+        return result;
+      }
     }
   }
-  if (match || !options.alternateArtist) return match;
+  if (best && !isLastResort(best) || !options.alternateArtist) return best;
   const alternate = await withTimeout(
     options.alternateArtist().catch(() => null),
     PROVIDER_SEARCH_TIMEOUT_MS,
     "Alternate artist name",
     null
   );
-  if (!alternate || alternate === artist) return null;
+  if (!alternate || alternate === artist) return best;
   console.log(`[autoMatchBestLyric] Searching again with the artist as "${alternate}"`);
-  return matchUnderArtist(title, alternate, durationMs, options);
+  const alternateMatch = await matchUnderArtist(title, alternate, durationMs, options, run);
+  return alternateMatch && !isLastResort(alternateMatch) ? alternateMatch : best ?? alternateMatch;
 }
 
 // src/folia-build/lyrics-match-host-entry.ts
+async function searchLyricsByMatchSource(...args) {
+  return (await searchLyricMatchResults(...args)).songs;
+}
 function configureLyricsMatch(config) {
   for (const source of config.sources) {
     registerLyricSource({

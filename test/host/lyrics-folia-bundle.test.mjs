@@ -83,3 +83,14 @@ assert.ok(getLyricSourceIds().includes('amll'), 'AMLL 是上游自带的源')
 }
 
 console.log('lyrics-folia-bundle.test ok')
+
+{
+  const candidate = { name: '月光', artists: [{ id: '1', name: 'Yuuki' }], durationMs: 162000 }
+  const target = { title: '月光', artist: '幽夜', durationMs: 162000 }
+  const aliases = { artists: new Map([['1', ['幽夜']]]) }
+  const result = calculateMatchScoreDetails(target, candidate, 'lyrics', aliases)
+  assert.equal(result.artistAliasUsed, true)
+  assert.equal(result.score, 100)
+  assert.equal(calculateMatchScoreDetails({ ...target, artist: 'Yūki' }, candidate).score, 100)
+  assert.ok(calculateMatchScoreDetails(target, { ...candidate, durationMs: 311000 }, 'lyrics', aliases).score < 75)
+}
