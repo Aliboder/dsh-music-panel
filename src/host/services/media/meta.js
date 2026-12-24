@@ -22,6 +22,8 @@ export function loadMusicMetadata() {
   return musicMetadataModule
 }
 
+import { openAsBlob } from 'node:fs'
+import { hasLegacyId3Tags, repairLatin1DecodedGbkText } from '../../vendor/local-library-folia/scan.bundle.mjs'
 import { createHash } from 'node:crypto'
 import { lstat, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -37,6 +39,21 @@ function textOf(value) {
   if (typeof value === 'string') return value.trim()
   if (Array.isArray(value)) return value.filter((item) => typeof item === 'string').join(' / ').trim()
   return ''
+}
+
+// Only the metadata blocks of a FLAC are examined. Unchanged files stay on
+// parseFile's seekable path. Never rewrite the user's media or load it all into RAM.
+async function parseTags(file, duration) {
+  const { parseBlob, parseFile } = await loadMusicMetadata()
+  if (/\.flac$/i.test(file)) {
+    try {
+      const { repairFlacMetadata } = await import('../../vendor/local-library-folia/flac.bundle.mjs')
+      const source = await openAsBlob(file, { type: 'audio/flac' })
+      const repaired = await repairFlacMetadata(source, true)
+      if (repaired !== source) return await parseBlob(repaired, { duration })
+    } catch { /* The regular parser can still read tags in an unusual container. */ }
+  }
+  return parseFile(file, { duration })
 }
 
 function finite(value) {
@@ -64,15 +81,16 @@ export async function readTrackMeta(file, retry) {
   }
   let loaded = false
   try {
-    const { parseFile } = await loadMusicMetadata()
+    await loadMusicMetadata()
     loaded = true
-    const meta = await parseFile(file, { duration: true })
+    const meta = await parseTags(file, true)
     const common = meta.common ?? {}
     const format = meta.format ?? {}
+    const tag = hasLegacyId3Tags(format.tagTypes) ? value => repairLatin1DecodedGbkText(textOf(value)) : textOf
     return {
-      title: textOf(common.title),
-      artist: textOf(common.artist),
-      album: textOf(common.album),
+      title: tag(common.title),
+      artist: tag(common.artist),
+      album: tag(common.album),
       year: finite(common.year),
       durationSec: finite(format.duration),
       sampleRate: finite(format.sampleRate),
@@ -110,8 +128,8 @@ export async function readCover(file, mtime, folderCover = '', size = 0) {
     }
   }
   return loadCover(file + ':' + mtime, size, generation, async () => {
-    const { parseFile, selectCover } = await loadMusicMetadata()
-    const meta = await parseFile(file, { duration: false })
+    const { selectCover } = await loadMusicMetadata()
+    const meta = await parseTags(file, false)
     const picture = selectCover(meta.common.picture)
     if (!picture?.data?.length) return null
     return { mime: picture.format || 'image/jpeg', data: Buffer.from(picture.data) }

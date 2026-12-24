@@ -542,6 +542,48 @@ function createWatchTimers(flushWatch) {
   return { clearWatchTimers, scheduleWatchFlush };
 }
 
+// folia/src/utils/legacyTagTextRepair.ts
+var GB2312_BYTE_MIN = 161;
+var GB2312_BYTE_MAX = 254;
+var CJK_TEXT_PATTERN = /[　-〿぀-ヿ㐀-鿿豈-﫿＀-￯]/u;
+var gbkDecoder;
+var getGbkDecoder = () => {
+  if (gbkDecoder === void 0) {
+    try {
+      gbkDecoder = new TextDecoder("gbk", { fatal: true });
+    } catch {
+      gbkDecoder = null;
+    }
+  }
+  return gbkDecoder;
+};
+var isGb2312Byte = (code) => code >= GB2312_BYTE_MIN && code <= GB2312_BYTE_MAX;
+var repairLatin1DecodedGbkText = (text) => {
+  let hasHighByte = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code < 128) continue;
+    if (code > 255) return text;
+    if (!isGb2312Byte(code) || !isGb2312Byte(text.charCodeAt(index + 1))) return text;
+    hasHighByte = true;
+    index += 1;
+  }
+  if (!hasHighByte) return text;
+  const decoder = getGbkDecoder();
+  if (!decoder) return text;
+  const bytes = new Uint8Array(text.length);
+  for (let index = 0; index < text.length; index += 1) {
+    bytes[index] = text.charCodeAt(index);
+  }
+  try {
+    const decoded = decoder.decode(bytes);
+    return CJK_TEXT_PATTERN.test(decoded) ? decoded : text;
+  } catch {
+    return text;
+  }
+};
+var hasLegacyId3Tags = (tagTypes) => tagTypes?.some((tagType) => tagType === "ID3v1" || tagType.startsWith("ID3v2")) ?? false;
+
 // folia/src/utils/localLibraryWatchRecords.ts
 var RELEVANT_EXTENSIONS = /* @__PURE__ */ new Set([
   "mp3",
@@ -602,8 +644,10 @@ export {
   createFoliaIgnoreMatcher,
   createWatchTimers,
   getFolderCoverPriority,
+  hasLegacyId3Tags,
   isIgnoredByFoliaMatchers,
   isRelevantLocalLibraryChange,
   mapWithConcurrency,
-  planImport
+  planImport,
+  repairLatin1DecodedGbkText
 };

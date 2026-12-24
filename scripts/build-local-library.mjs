@@ -51,11 +51,19 @@ const result = await build({
     },
   }],
 })
-const bytes = result.outputFiles[0].contents
-if (process.argv.includes('--check')) {
-  if (!readFileSync(output).equals(bytes)) throw Error('请运行 node scripts/build-local-library.mjs')
-} else {
-  mkdirSync(dirname(output), { recursive: true })
-  writeFileSync(output, bytes)
+const repair = await build({
+  absWorkingDir: root, entryPoints: ['folia/src/utils/flacMetadataRepair.ts'],
+  platform: 'node', target: 'node20', format: 'esm', bundle: true, write: false,
+  banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
+  legalComments: 'eof', minify: true,
+})
+for (const [file, buildResult] of [[output, result], [join(dirname(output), 'flac.bundle.mjs'), repair]]) {
+  const bytes = buildResult.outputFiles[0].contents
+  if (process.argv.includes('--check')) {
+    if (!readFileSync(file).equals(bytes)) throw Error('请运行 node scripts/build-local-library.mjs')
+  } else {
+    mkdirSync(dirname(output), { recursive: true })
+    writeFileSync(file, bytes)
+  }
+  console.log('Folia local library OK (' + bytes.length + ' bytes)')
 }
-console.log('Folia local library OK (' + bytes.length + ' bytes)')
