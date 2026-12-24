@@ -13,7 +13,7 @@
  * @module dsh-music-panel/tags
  */
 
-import { copyFile, rename, unlink } from 'node:fs/promises'
+import { copyFile, open, rename, unlink } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { loadMusicMetadata } from './meta.js'
 import { downloadCover } from './cover-fetch.js'
@@ -240,6 +240,24 @@ function withCover(pictures, cover, selectCover) {
   ]
 }
 
+// Only called on the sibling copy after music-metadata identified *both* tags.
+// A full replaceId3 would rebuild even the v2 frames the editor cannot interpret.
+async function removeLegacyFooter(temp) {
+  const handle = await open(temp, 'r+')
+  try {
+    const footer = Buffer.alloc(128)
+    const offset = (await handle.stat()).size - footer.length
+    // Match the parser's APEv2 exception: APETAGEX can put "TAG" exactly here.
+    if (offset < 0 || (await handle.read(footer, 0, footer.length, offset)).bytesRead !== footer.length ||
+        footer.toString('latin1', 0, 3) !== 'TAG' || footer.toString('latin1', 96, 104) === 'APETAGEX') {
+      throw new Error('无法确认 ID3v1 标签位置，已取消写入')
+    }
+    await handle.truncate(offset)
+  } finally {
+    await handle.close()
+  }
+}
+
 // Keep existing v2.3 frames (including application-specific comments) untouched.
 // Only v2.2 and standalone v1 require a conversion. Keep the stored LRC stamps.
 async function applyPatch(file, format, meta, patch, updateFile) {
@@ -336,17 +354,29 @@ async function rewrite(file, format, edits, cover, text) {
   const temp = `${file}.mu-tags.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp${extname(file)}`
   try {
     await copyFile(file, temp)
-    const meta = await parseFile(temp, { duration: false })
-    const current = tagsOf(meta)
+    let meta = await parseFile(temp, { duration: false })
+    let current = tagsOf(meta)
     const next = edits ?? { ...current, lyrics: text }
+    const types = meta.format.tagTypes
+    const migrateFooter = format === 'id3' && edits !== null && types.includes('ID3v1') &&
+      (types.includes('ID3v2.3') || types.includes('ID3v2.4')) &&
+      ['title', 'artist', 'album', 'year', 'track', 'genre', 'comment'].some(key => current[key] !== next[key])
+    if (migrateFooter) {
+      // Re-diff the submitted form against v2 alone. Footer-only fields still
+      // present in the form become v2 values. Cleared fields stay empty.
+      await removeLegacyFooter(temp)
+      meta = await parseFile(temp, { duration: false })
+      current = tagsOf(meta)
+    }
     const patch = edits ? patchOf(meta, current, next) : lyricsPatch(meta, text)
     if (cover !== null) patch.picture = withCover(meta.common.picture, cover, selectCover)
-    if (Object.keys(patch).length === 0) return { format, tags: current }
-    await applyPatch(temp, format, meta, patch, updateFile)
+    if (Object.keys(patch).length !== 0) await applyPatch(temp, format, meta, patch, updateFile)
+    else if (!migrateFooter) return { format, tags: current }
 
     // Read back the temp file before touching the original. This catches a
     // writer that silently dropped a field or mangled the codec.
     const check = await parseFile(temp, { duration: false })
+    if (migrateFooter && check.format.tagTypes.includes('ID3v1')) throw new Error('旧标签仍存在，已取消写入')
     const written = tagsOf(check)
     for (const field of TAG_FIELDS) {
       const expected =

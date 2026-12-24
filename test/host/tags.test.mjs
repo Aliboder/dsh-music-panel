@@ -134,6 +134,44 @@ assert.equal(migrated.common.artist, 'Artist')
 assert.equal(migrated.common.title, '新标题')
 assert.deepEqual((await readFile(old)).subarray(-mp3Buffer().length), mp3Buffer())
 
+// #42: clearing ID3v2 fields must not reveal stale values from a trailing ID3v1.
+// A field only present in the footer is migrated. The existing ID3v2 tag, its
+// private frames and the audio payload survive. A no-op leaves the footer alone.
+for (const version of [3, 4]) {
+  const mixed = join(dir, 'mixed-' + version + '.mp3')
+  const footer = Buffer.from(id3v1)
+  footer.write('Footer album', 63)
+  await writeFile(mixed, mp3Buffer())
+  await updateFile(mixed, {
+    title: 'New title', artist: 'New artist', native: { 'TXXX:CUSTOM': 'keep me' },
+    comments: [{ language: 'eng', descriptor: 'MusicMatch', text: 'special' }],
+  }, { id3Version: version })
+  const before = Buffer.concat([await readFile(mixed), footer])
+  await writeFile(mixed, before)
+  const { tags } = await readTags(mixed)
+  assert.equal(tags.title, 'New title')
+  assert.equal(tags.album, 'Footer album')
+  await writeTags(mixed, tags)
+  assert.deepEqual(await readFile(mixed), before)
+  await writeTags(mixed, { ...tags, lyrics: lrc })
+  assert.deepEqual((await readFile(mixed)).subarray(-footer.length), footer, 'lyrics do not touch the legacy footer')
+  await writeFile(mixed, before)
+  const next = { ...tags, title: '', artist: '' }
+  await writeTags(mixed, next)
+  assert.deepEqual((await readTags(mixed)).tags, next)
+  const meta = await parseFile(mixed)
+  const kind = 'ID3v2.' + version
+  assert.deepEqual(meta.format.tagTypes, [kind])
+  assert.ok(meta.native[kind].some(t => t.id === 'TXXX:CUSTOM' && t.value === 'keep me'))
+  assert.ok(meta.native[kind].some(t => t.id === 'COMM' && t.value.descriptor === 'MusicMatch' && t.value.text === 'special'))
+  assert.deepEqual((await readFile(mixed)).subarray(-mp3Buffer().length), mp3Buffer())
+
+  // The only change was clearing the album supplied by v1. No v2 rewriting is needed.
+  await writeFile(mixed, before)
+  await writeTags(mixed, { ...tags, album: '' })
+  assert.deepEqual(await readFile(mixed), before.subarray(0, -footer.length))
+}
+
 const v22 = join(dir, 'old-v22.mp3')
 // ID3v2.2, one TT2 frame containing "Old".
 await writeFile(v22, Buffer.concat([Buffer.from('4944330200000000000a545432000004004f6c64', 'hex'), mp3Buffer()]))
