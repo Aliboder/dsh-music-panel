@@ -99,6 +99,7 @@
     "dotenv": "16.6.1",
     "express": "4.22.3",
     "fflate": "0.8.2",
+    "file-type": "21.3.4",
     "flac-tagger": "^2.1.0",
     "framer-motion": "^14.14.0",
     "music-metadata": "^12.3.4",
@@ -121,7 +122,6 @@
     "@xmldom/xmldom": "^0.9.12",
     "budoux": "^0.10.3",
     "esbuild": "^0.28.2",
-    "file-type": "21.3.4",
     "lucide-react": "^1.73.0",
     "tailwindcss": "^4.3.5"
   }

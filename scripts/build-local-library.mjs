@@ -59,7 +59,8 @@ const result = await build({
 const repair = await build({
   absWorkingDir: root, entryPoints: ['folia/src/utils/flacMetadataRepair.ts'],
   platform: 'node', target: 'node20', format: 'esm', bundle: true, write: false,
-  banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
+  // 与 Folia 一样在运行时加载 file-type，避免 npm 和 pnpm 解析出的传递依赖被写入产物。
+  external: ['file-type/core'],
   legalComments: 'eof', minify: true,
 })
 for (const [file, buildResult] of [[output, result], [join(dirname(output), 'flac.bundle.mjs'), repair]]) {
