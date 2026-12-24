@@ -147,6 +147,7 @@ export function createOnlineRoutes(deps) {
    * `anyQuality` is set (the "no URL at all" fallback). Returns false when nothing is served.
    */
   async function serveCachedAudio(req, res, provider, id, options = {}) {
+    if (provider === 'fnmusic') return false
     if (mediaCache === undefined) return false
     if (cacheWriter !== null && cacheWriter.isDistrusted(provider, id)) return false
     const quality = typeof options.quality === 'string' && options.quality !== '' ? options.quality : ''
