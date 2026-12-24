@@ -77,6 +77,7 @@ async function loadLibrary(refresh, mode) {
     var tracks = Array.isArray(body.tracks) ? body.tracks : []
     libraryStore.set({
       phase: body.scanning && !tracks.length ? 'loading' : 'ready',
+      labelVersion: body.labelVersion || '', undoCount: Number(body.undoCount) || 0,
       tracks: tracks, scanning: body.scanning === true, revision: Number(body.revision) || 0,
       progress: body.progress || {}, indexError: body.indexError || '',
       offlineRoots: body.offlineRoots || [], unavailable: Number(body.unavailable) || 0,

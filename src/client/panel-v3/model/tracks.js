@@ -7,7 +7,7 @@
    ============================================================ */
 
 function groupTracks(list, keyOf) {
-  var map = {}
+  var map = Object.create(null)
   var order = []
   ;(list || []).forEach(function (track) {
     var key = keyOf(track)
@@ -37,6 +37,7 @@ function p3SortLocal(list, prefs) {
 }
 
 function p3LocalAlbumKey(track) {
+  if (track.albumGroup) return 'compilation:' + track.albumGroup
   return (track.artist || t('page.unknownArtist')) + '|' + (track.album || t('page.unknownAlbum'))
 }
 
@@ -55,7 +56,7 @@ function p3LocalAlbums(library, prefs, query, matches) {
     return {
       key: group.key,
       name: first.album || t('page.unknownAlbum'),
-      artist: first.artist || t('page.unknownArtist'),
+      artist: first.albumGroup && group.tracks.some(function (item) { return item.artist !== first.artist }) ? t('library.compilation') : first.artist || t('page.unknownArtist'),
       year: first.year || 0,
       coverTrack: cover,
       tracks: group.tracks,
@@ -74,10 +75,16 @@ function p3LocalArtists(library, prefs, query, matches) {
   var cached = p3LocalCache.artists
   if (cached && cached.tracks === (library && library.tracks) && cached.key === cacheKey) return cached.value
   var tracks = matches || filterTracks(p3LocalTracks(library), query || '')
-  var groups = groupTracks(tracks, function (track) {
+  var byArtist = new Map()
+  tracks.forEach(function (track) {
     var names = trackArtistNames(track)
-    return names.length > 0 ? names[0] : t('page.unknownArtist')
+    if (!names.length) names.push(t('page.unknownArtist'))
+    names.forEach(function (name) {
+      if (!byArtist.has(name)) byArtist.set(name, { key: name, tracks: [] })
+      byArtist.get(name).tracks.push(track)
+    })
   })
+  var groups = Array.from(byArtist.values())
   var artists = groups.map(function (group) {
     var albumKeys = {}
     group.tracks.forEach(function (track) { albumKeys[p3LocalAlbumKey(track)] = true })

@@ -85,6 +85,7 @@ function useNavidromeForm(provider) {
   }
 
   return {
+    provider: provider,
     server: serverPair[0],
     username: userPair[0],
     password: passPair[0],

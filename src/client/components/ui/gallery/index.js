@@ -71,6 +71,11 @@ function ComponentGallery(props) {
             h(Button, { variant: 'toolbar' }, t('gallery.toolbar')),
           ),
           h(GalleryCase, {
+            title: t('library.organize'),
+            adapter: 'Button',
+            code: "h(Button, { variant: 'ghost' }, t('library.organize'))",
+          }, h(Button, { variant: 'ghost' }, t('library.organize')), h(Button, { variant: 'primary', disabled: true }, t('library.apply', { n: 0 }))),
+          h(GalleryCase, {
             title: t('library.import'),
             adapter: 'Button',
             code: "h(Button, { variant: 'ghost' }, t('library.import'))",

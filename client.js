@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "5b14f7050058"
+    var CLIENT_BUILD = "3eb86ded78aa"
 
     // ── src/client/app/runtime.js
     /**
@@ -1894,6 +1894,37 @@ window.__ModuleLoader__.load({
         'library.importing': '匹配中…',
         'library.exported': '已导出 {count} 首，跳过 {skip} 首',
         'library.matchFailed': '歌单匹配失败，请检查文件后重试',
+        'library.organize': '智能整理',
+        'library.compilation': '多位歌手',
+        'library.explain': '只修改曲库显示，原文件和标签保持不变。选中部分歌曲可以单独调整归属。',
+        'library.normalize': '统一名称并补齐缺失信息',
+        'library.setArtist': '归到同一歌手',
+        'library.setAlbum': '归到同一专辑或合辑',
+        'library.onlineFill': '在线补齐歌手和专辑',
+        'library.restoreTags': '恢复文件原始信息',
+        'library.rule': '整理方式',
+        'library.scope': '本次范围共 {n} 首',
+        'library.inferHint': '统一空格、全半角和大小写。信息缺失时，从「歌手 - 歌名」和所在文件夹推断。',
+        'library.filter': '按歌名、歌手、专辑或路径筛选',
+        'library.named': '输入统一后的名称',
+        'library.matchHint': '点击查找后，用歌名、歌手、专辑和时长向所选平台查询。只保留标题匹配、时长无冲突的结果。',
+        'library.lookup': '查找缺失信息',
+        'library.source': '查询平台',
+        'library.progress': '已查 {done}/{total} 首，失败 {failed} 首',
+        'library.paused': '平台暂时不可用，稍后自动重试',
+        'library.unreachable': '平台暂时不可用，已停止查询。可重新查找。',
+        'library.apply': '应用 {n} 处更改',
+        'library.applied': '已更新 {n} 首歌曲',
+        'library.undo': '撤销上次整理（{n} 首）',
+        'library.preview': '待确认 {n} 首',
+        'library.empty': '当前范围没有需要更改的歌曲',
+        'library.toggleAll': '全选',
+        'library.toggleNone': '取消全选',
+        'library.prev': '上一页',
+        'library.next': '下一页',
+        'library.stale': '曲库有更新，请返回后重新预览',
+        'library.noSource': '没有可用的匹配平台',
+        'library.missing': '未填写',
         'page.title': '歌曲',
         'page.rescan': '增量更新',
         'index.title': '媒体库索引',
@@ -4227,6 +4258,37 @@ window.__ModuleLoader__.load({
         'library.importing': 'Matching…',
         'library.exported': 'Exported {count}, skipped {skip}',
         'library.matchFailed': 'Could not match this playlist. Check the file and try again.',
+        'library.organize': 'Organize',
+        'library.compilation': 'Various artists',
+        'library.explain': 'Changes apply to this library only. Select individual tracks to change their grouping.',
+        'library.normalize': 'Standardize names and fill missing details',
+        'library.setArtist': 'Group under one artist',
+        'library.setAlbum': 'Group into an album or compilation',
+        'library.onlineFill': 'Find missing artists and albums online',
+        'library.restoreTags': 'Restore file metadata',
+        'library.rule': 'Action',
+        'library.scope': 'Scope of {n} tracks',
+        'library.inferHint': 'Normalize spacing, character width and case. Use Artist - Title and parent folders for missing fields.',
+        'library.filter': 'Filter by title, artist, album or path',
+        'library.named': 'Enter the new name',
+        'library.matchHint': 'Search sends title, artist, album and duration to this provider. Only matching titles with compatible durations are suggested.',
+        'library.lookup': 'Find missing details',
+        'library.source': 'Search provider',
+        'library.progress': 'Checked {done}/{total}, failed {failed}',
+        'library.paused': 'Provider unavailable. Retrying shortly.',
+        'library.unreachable': 'Search stopped because the provider was unavailable. Try again later.',
+        'library.apply': 'Apply {n} changes',
+        'library.applied': 'Updated {n} tracks',
+        'library.undo': 'Undo last edit ({n})',
+        'library.preview': 'Review {n} tracks',
+        'library.empty': 'No changes for these tracks',
+        'library.toggleAll': 'Select all',
+        'library.toggleNone': 'Deselect all',
+        'library.prev': 'Previous',
+        'library.next': 'Next',
+        'library.stale': 'Library updated. Reopen to review the latest data.',
+        'library.noSource': 'No metadata provider available',
+        'library.missing': 'Missing',
         'page.title': 'Songs',
         'page.rescan': 'Update library',
         'index.title': 'Library index',
@@ -35845,6 +35907,7 @@ window.__ModuleLoader__.load({
         var tracks = Array.isArray(body.tracks) ? body.tracks : []
         libraryStore.set({
           phase: body.scanning && !tracks.length ? 'loading' : 'ready',
+          labelVersion: body.labelVersion || '', undoCount: Number(body.undoCount) || 0,
           tracks: tracks, scanning: body.scanning === true, revision: Number(body.revision) || 0,
           progress: body.progress || {}, indexError: body.indexError || '',
           offlineRoots: body.offlineRoots || [], unavailable: Number(body.unavailable) || 0,
@@ -36212,6 +36275,260 @@ window.__ModuleLoader__.load({
         } finally { setTimeout(function () { URL.revokeObjectURL(url) }, 3000) }
       }
       showToast(t('library.exported', { count: output.exportedCount, skip: output.skippedCount }))
+    }
+
+    // ── src/client/components/library/organizer-model.js
+    /** 建议仅用于预览。按行生成差异，交由 Host 比对路径、时间戳和整理版本。 */
+    function p3OrganizePreview(tracks, mode, name, suggestions, tools) {
+      var aliases = { artist: new Map(), album: new Map() }
+      function standard(key, raw) {
+        var text = tools.cleanLocalLibraryName(raw)
+        if (!text) return ''
+        var id = tools.normalizeLocalLibraryName(text)
+        if (!aliases[key].has(id)) aliases[key].set(id, text)
+        return aliases[key].get(id)
+      }
+      var rows = []
+      var target = tools.cleanLocalLibraryName(name)
+      tracks.forEach(function (track) {
+        var values = {}
+        var path = track.path
+        if (mode === 'restore') {
+          if (!track.originalTags) return
+          values = track.originalTags
+        } else if (mode === 'artist' || mode === 'album') {
+          if (!target) return
+          values[mode] = target
+          if (mode === 'album') values.albumGroup = tools.normalizeLocalLibraryName(target)
+        } else if (mode === 'online') {
+          var suggestion = suggestions.get(path)
+          if (!suggestion) return
+          if (!track.album) values.album = suggestion.album
+          if (!track.artist) values.artist = suggestion.artist
+        } else {
+          var artist = track.artist || ''
+          var base = path.split(/[\\/]/).pop().replace(/\.[^.]+$/, '')
+          var parts = /^(.+?)\s+[-–—]\s+(.+)$/u.exec(base)
+          if (!artist && parts && (track.title === base || track.title === parts[2])) {
+            artist = parts[1]
+            if (track.title === base) values.title = parts[2].trim()
+          }
+          values.artist = standard('artist', artist)
+          var folder = String(track.folder || '').split(/[\\/]/).pop()
+          values.album = standard('album', track.album || folder)
+        }
+        var change = { path: path, mtime: track.mtime }
+        var differences = []
+        ;['title', 'artist', 'album', 'albumGroup'].forEach(function (key) {
+          var next = values[key] || ''
+          if (!next && mode !== 'restore') return
+          if (next === (track[key] || '')) return
+          if (mode === 'restore') change.reset = true
+          else change[key] = next
+          if (key !== 'albumGroup') differences.push({ key: key, before: track[key] || '', after: next })
+        })
+        if (differences.length || change.albumGroup || change.reset) rows.push({ track: track, change: change, differences: differences })
+      })
+      return rows
+    }
+
+    function p3StartMetadataFill(tools, tracks, source, update) {
+      var pending = new Map()
+      tracks.forEach(function (track) {
+        if ((!track.artist || !track.album) && track.title) pending.set(track.path, track)
+      })
+      var suggestions = new Map()
+      var failed = new Set()
+      var queue = tools.createLocalMetadataFillQueue({
+        now: Date.now, concurrency: 2,
+        schedule: function (fn, delay) {
+          var timer = setTimeout(fn, delay)
+          return function () { clearTimeout(timer) }
+        },
+        process: async function (path, signal) {
+          var track = pending.get(path)
+          var params = new URLSearchParams({ source: source, title: track.title,
+            artist: track.artist || '', album: track.album || '', duration: String(track.durationSec || 0) })
+          try {
+            var body = await getJson(API + 'lyric-match/search?' + params, { signal: signal })
+            if (signal.aborted) return 'skipped'
+            if (body.error) throw new Error(body.error)
+            failed.delete(path)
+            var best = (body.candidates || []).find(function (item) {
+              return item.titleMatched === true && item.durationMatched !== false &&
+                (!track.artist || (item.artists || []).some(function (artist) {
+                  return tools.normalizeLocalLibraryName(artist) === tools.normalizeLocalLibraryName(track.artist)
+                }))
+            })
+            if (!best) return 'no-match'
+            suggestions.set(path, { artist: (best.artists || []).join(' / '), album: best.album || '' })
+            return 'matched'
+          } catch (error) {
+            if (signal.aborted) return 'skipped'
+            failed.add(path)
+            return 'failed'
+          }
+        },
+      })
+      function publish() {
+        var state = queue.getProgress()
+        update({ progress: state, failed: failed.size, suggestions: state.active ? null : new Map(suggestions) })
+      }
+      var unsubscribe = queue.subscribe(publish)
+      queue.enqueue(Array.from(pending.keys()), { restart: true })
+      publish()
+      return {
+        cancel: function () { queue.cancel() },
+        dispose: function () { unsubscribe(); queue.cancel() },
+      }
+    }
+
+    // ── src/client/components/library/organizer.js
+    /** 只在本地歌曲页主动打开，关闭即丢弃预览、停止查询。 */
+    function P3LibraryOrganizer(props) {
+      var tools = useMemo(createLibraryTools, [])
+      var [initial] = useState(function () {
+        // 固定本次预览范围，关闭前不会因其他页面的选区变化悄悄扩大。
+        var chosen = new Set(selectionStore.get().paths || [])
+        var subset = props.items.filter(function (track) { return chosen.has(track.path) })
+        return { version: props.library.labelVersion || '', items: subset.length ? subset : props.items }
+      })
+      var [mode, setMode] = useState('auto')
+      var [name, setName] = useState('')
+      var [query, setQuery] = useState('')
+      var [page, setPage] = useState(0)
+      var [skip, setSkip] = useState(new Set())
+      var [saving, setSaving] = useState(false)
+      var [error, setError] = useState('')
+      var [sources, setSources] = useState([])
+      var [source, setSource] = useState('')
+      var [match, setMatch] = useState(null)
+      var job = useRef(null)
+      var progress = match && match.progress
+      var running = !!(progress && progress.active)
+      var stale = (props.library.labelVersion || '') !== initial.version
+      var busy = saving || running
+      var stack = { display: 'grid', gap: '12px', minWidth: 0 }
+      var bar = { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }
+      var muted = { color: 'var(--dsw-alias-label-secondary)', overflowWrap: 'anywhere' }
+      var scope = useMemo(function () {
+        var key = query.trim().toLocaleLowerCase()
+        if (!key) return initial.items
+        return initial.items.filter(function (track) {
+          return [track.title, track.artist, track.album, track.path].some(function (text) {
+            return String(text || '').toLocaleLowerCase().includes(key)
+          })
+        })
+      }, [initial, query])
+      var suggestions = match && match.suggestions
+      var rows = useMemo(function () {
+        if (mode === 'online' && !suggestions) return []
+        return p3OrganizePreview(scope, mode, name, suggestions, tools)
+      }, [scope, mode, name, suggestions, tools])
+      var count = rows.length - skip.size
+      var size = 24
+      var pages = Math.ceil(rows.length / size)
+      function reset() {
+        if (job.current) job.current.dispose()
+        job.current = null
+        setMatch(null)
+        setError('')
+        setPage(0)
+        setSkip(new Set())
+      }
+      useEffect(function () { return function () { if (job.current) job.current.dispose() } }, [])
+      useEffect(function () {
+        if (mode !== 'online') return
+        var controller = new AbortController()
+        getJson(API + 'lyric-match/sources', { signal: controller.signal }).then(function (body) {
+          if (controller.signal.aborted) return
+          var list = (body.sources || []).filter(function (item) { return item.id !== 'amll' })
+            .map(function (item) { return { value: item.id, label: sourceLabelOf(item.id) } })
+          setSources(list)
+          setSource(list.length ? list[0].value : '')
+          if (!list.length) setError(t('library.noSource'))
+        }).catch(function (reason) { if (!controller.signal.aborted) setError(errorText(reason)) })
+        return function () { controller.abort() }
+      }, [mode])
+      async function apply(undo) {
+        if (busy || stale) return
+        var changes = undo ? [] : rows.filter(function (row) { return !skip.has(row.track.path) }).map(function (row) { return row.change })
+        setSaving(true)
+        setError('')
+        try {
+          var result = await postJson(API + 'library/organize', { version: initial.version, changes: changes, undo: undo })
+          await loadLibrary(false, 'current')
+          showToast(t('library.applied', { n: result.count }))
+          props.close()
+        } catch (reason) {
+          setError(errorText(reason))
+          setSaving(false)
+        }
+      }
+      var labels = { title: t('page.title'), artist: t('page.artist'), album: t('page.album') }
+      return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
+        h(P3PageHead, { title: t('library.organize'), count: t('library.scope', { n: scope.length }),
+          actions: h(Button, { variant: 'ghost', disabled: saving, onClick: props.close }, t('page.back')) }),
+        h('div', { style: stack },
+          h('span', { style: muted }, t('library.explain')),
+          h(KitInput, { value: query, icon: 'search', disabled: busy, label: t('library.filter'), placeholder: t('library.filter'),
+            onChange: function (value) { reset(); setQuery(value) } }),
+          h('div', { style: bar },
+            h(KitSelect, { label: t('library.rule'), value: mode, disabled: busy, options: [
+              { value: 'auto', label: t('library.normalize') }, { value: 'artist', label: t('library.setArtist') },
+              { value: 'album', label: t('library.setAlbum') }, { value: 'online', label: t('library.onlineFill') },
+              { value: 'restore', label: t('library.restoreTags') },
+            ], onChange: function (value) { reset(); setMode(value); setName('') } }),
+            mode === 'artist' || mode === 'album' ? h(KitInput, { value: name, disabled: saving,
+              label: t('library.named'), placeholder: t('library.named'), onChange: function (value) { reset(); setName(value) } }) : null,
+            mode === 'online' && sources.length ? h(KitSelect, { value: source, options: sources, disabled: busy, label: t('library.source'),
+              onChange: function (value) { reset(); setSource(value) } }) : null,
+            mode === 'online' ? h(Button, { variant: 'outline', disabled: saving || !source || stale, onClick: function () {
+              if (running) { job.current.cancel(); return }
+              reset()
+              job.current = p3StartMetadataFill(tools, scope, source, setMatch)
+            } }, running ? t('page.cancel') : t('library.lookup')) : null,
+          ),
+          mode === 'auto' ? h('span', { style: muted }, t('library.inferHint')) : null,
+          mode === 'online' ? h('span', { style: muted }, t('library.matchHint')) : null,
+          progress ? h('div', { role: 'status' }, t('library.progress', { done: progress.completed, total: progress.total, failed: match.failed }),
+            progress.pausedUntil ? ' · ' + t('library.paused') : progress.lastEnd === 'unreachable' ? ' · ' + t('library.unreachable') : '') : null,
+          stale || error ? h('div', { role: 'alert' }, stale ? t('library.stale') : error) : null,
+          h('div', { style: bar },
+            h(Button, { variant: 'primary', disabled: !count || busy || stale, onClick: function () { void apply(false) } }, t('library.apply', { n: count })),
+            props.library.undoCount ? h(Button, { variant: 'outline', disabled: busy || stale, onClick: function () { void apply(true) } },
+              t('library.undo', { n: props.library.undoCount })) : null,
+            rows.length ? h(Button, { variant: 'ghost', disabled: busy, onClick: function () {
+              setSkip(skip.size ? new Set() : new Set(rows.map(function (row) { return row.track.path })))
+            } }, skip.size ? t('library.toggleAll') : t('library.toggleNone')) : null,
+          ),
+          running || (mode === 'online' && !match) ? null : h('div', { style: bar },
+            h('strong', null, rows.length ? t('library.preview', { n: rows.length }) : t('library.empty')),
+            pages > 1 ? h(Button, { variant: 'ghost', disabled: !page, onClick: function () { setPage(page - 1) } }, t('library.prev')) : null,
+            pages > 1 ? h('span', null, (page + 1) + ' / ' + pages) : null,
+            pages > 1 ? h(Button, { variant: 'ghost', disabled: page + 1 >= pages, onClick: function () { setPage(page + 1) } }, t('library.next')) : null,
+          ),
+          rows.slice(page * size, (page + 1) * size).map(function (row) {
+            var path = row.track.path
+            return h('div', { key: path, style: { display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 } },
+              h(Switch, { label: row.track.title + ' · ' + path, value: !skip.has(path), disabled: saving, onChange: function (include) {
+                var next = new Set(skip)
+                if (include) next.delete(path)
+                else next.add(path)
+                setSkip(next)
+              } }),
+              h('div', { style: { minWidth: 0, overflowWrap: 'anywhere' } },
+                h('strong', null, row.track.title), h('div', { style: muted }, path),
+                row.differences.map(function (diff) {
+                  return h('div', { key: diff.key }, labels[diff.key] + ' · ' + (diff.before || t('library.missing')) + ' → ' + (diff.after || t('library.missing')))
+                }),
+                row.change.albumGroup ? h('div', null, t('library.setAlbum') + ' · ' + name) :
+                  row.change.reset && !row.differences.length ? t('library.restoreTags') : null,
+              ),
+            )
+          }),
+        ),
+      ))
     }
 
     // ── src/client/components/online/store.js
@@ -37394,6 +37711,7 @@ window.__ModuleLoader__.load({
       }
 
       return {
+        provider: provider,
         server: serverPair[0],
         username: userPair[0],
         password: passPair[0],
@@ -41784,6 +42102,11 @@ window.__ModuleLoader__.load({
                 h(Button, { variant: 'ghost' }, t('gallery.ghost')),
                 h(Button, { variant: 'toolbar' }, t('gallery.toolbar')),
               ),
+              h(GalleryCase, {
+                title: t('library.organize'),
+                adapter: 'Button',
+                code: "h(Button, { variant: 'ghost' }, t('library.organize'))",
+              }, h(Button, { variant: 'ghost' }, t('library.organize')), h(Button, { variant: 'primary', disabled: true }, t('library.apply', { n: 0 }))),
               h(GalleryCase, {
                 title: t('library.import'),
                 adapter: 'Button',
@@ -48588,8 +48911,8 @@ window.__ModuleLoader__.load({
          * Navidrome / Subsonic: a URL + credential form instead of a QR flow.
          * The password only travels once, to be traded for a salted token.
          */
-        function navidromeCard(info, form, open, setOpen, provider) {
-          provider = provider || 'navidrome'
+        function navidromeCard(info, form, open, setOpen) {
+          var provider = form.provider || 'navidrome'
           var fn = provider === 'fnmusic'
           var busy = form.phase === 'loading'
           return h(
@@ -48740,7 +49063,7 @@ window.__ModuleLoader__.load({
           var checking = info.status === 'unknown' || info.hydration === 'loading'
           // Navidrome signs in with credentials, not a QR code, so it gets its own
           // body instead of the shared "scan to sign in" branch below.
-          if (provider === 'fnmusic') return navidromeCard(info, deps.fnForm, deps.fnPair[0], deps.fnPair[1], provider)
+          if (provider === 'fnmusic') return navidromeCard(info, deps.fnForm, deps.fnPair[0], deps.fnPair[1])
           if (provider === 'navidrome') return navidromeCard(info, navForm, navOpen, setNavOpen)
           return h(
             'div',
@@ -53303,7 +53626,7 @@ window.__ModuleLoader__.load({
        ============================================================ */
 
     function groupTracks(list, keyOf) {
-      var map = {}
+      var map = Object.create(null)
       var order = []
       ;(list || []).forEach(function (track) {
         var key = keyOf(track)
@@ -53333,6 +53656,7 @@ window.__ModuleLoader__.load({
     }
 
     function p3LocalAlbumKey(track) {
+      if (track.albumGroup) return 'compilation:' + track.albumGroup
       return (track.artist || t('page.unknownArtist')) + '|' + (track.album || t('page.unknownAlbum'))
     }
 
@@ -53351,7 +53675,7 @@ window.__ModuleLoader__.load({
         return {
           key: group.key,
           name: first.album || t('page.unknownAlbum'),
-          artist: first.artist || t('page.unknownArtist'),
+          artist: first.albumGroup && group.tracks.some(function (item) { return item.artist !== first.artist }) ? t('library.compilation') : first.artist || t('page.unknownArtist'),
           year: first.year || 0,
           coverTrack: cover,
           tracks: group.tracks,
@@ -53370,10 +53694,16 @@ window.__ModuleLoader__.load({
       var cached = p3LocalCache.artists
       if (cached && cached.tracks === (library && library.tracks) && cached.key === cacheKey) return cached.value
       var tracks = matches || filterTracks(p3LocalTracks(library), query || '')
-      var groups = groupTracks(tracks, function (track) {
+      var byArtist = new Map()
+      tracks.forEach(function (track) {
         var names = trackArtistNames(track)
-        return names.length > 0 ? names[0] : t('page.unknownArtist')
+        if (!names.length) names.push(t('page.unknownArtist'))
+        names.forEach(function (name) {
+          if (!byArtist.has(name)) byArtist.set(name, { key: name, tracks: [] })
+          byArtist.get(name).tracks.push(track)
+        })
       })
+      var groups = Array.from(byArtist.values())
       var artists = groups.map(function (group) {
         var albumKeys = {}
         group.tracks.forEach(function (track) { albumKeys[p3LocalAlbumKey(track)] = true })
@@ -55391,7 +55721,7 @@ window.__ModuleLoader__.load({
       }, [selection.paths])
       return h(P3List, {
         items: props.items,
-        header: h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }),
+        header: h(P3PageHeadFor, { actions: props.actions, route: props.route, library: props.library, online: props.online, prefs: props.prefs }),
         currentPath: props.currentPath,
         playing: props.playing,
         favoriteSet: props.favoriteSet,
@@ -55411,7 +55741,9 @@ window.__ModuleLoader__.load({
     }
 
     function P3LocalSongsPage(props) {
+      var [organize, setOrganize] = useState(false)
       var items = p3CurrentTracks(props.route, props.library, props.online, props.prefs)
+      if (organize) return h(P3LibraryOrganizer, { library: props.library, items: items, close: function () { setOrganize(false) } })
       if (items.length === 0) {
         var emptyTitle = props.route.query || props.route.filter ? t('page.noResults') : t('v2.noTracks')
         var emptyHint = props.route.query || props.route.filter ? t('p3.noFilterMatch') : t('v2.noTracksHint')
@@ -55428,7 +55760,9 @@ window.__ModuleLoader__.load({
           }),
         ))
       }
-      return h(P3LocalList, Object.assign({}, props, { items: items }))
+      return h(P3LocalList, Object.assign({}, props, { items: items,
+        actions: h(Button, { variant: 'ghost', onClick: function () { setOrganize(true) } }, t('library.organize')),
+      }))
     }
 
     function P3FavoritesPage(props) {
@@ -55549,7 +55883,7 @@ window.__ModuleLoader__.load({
           title: album.name,
           coverSrc: album.coverTrack ? trackCoverSrc(album.coverTrack, 320) : '',
           meta: h('div', { className: 'mpv3-hero-meta-line' },
-            h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () {
+            album.artist === t('library.compilation') ? h('span', null, album.artist) : h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () {
               var names = items[0] ? trackArtistNames(items[0]) : []
               p3PushCollection(p3LocalArtistDescriptor({ name: names.length > 0 ? names[0] : album.artist }))
             } }, album.artist),

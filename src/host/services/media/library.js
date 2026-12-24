@@ -2,6 +2,7 @@
 import { basename, dirname, relative, resolve, sep } from 'node:path'
 import { pinyin } from 'pinyin-pro'
 import { extensionOf } from '../../stores/config.js'
+import { createLibraryLabels } from '../../stores/library-labels.js'
 import { createLibraryIndex } from '../../stores/library-index.js'
 import { scanLibraryRoot } from './library-scan.js'
 import { readTrackMeta } from './meta.js'
@@ -62,6 +63,7 @@ function searchKeysOf(text) {
  */
 export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMeta }) {
   const index = dir ? createLibraryIndex(dir) : null
+  const labels = createLibraryLabels(dir)
   const catalog = new Map()
   let configKey = null
   let revision = 0
@@ -185,8 +187,31 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
     return job.promise
   }
 
+  async function organize(input) {
+    if (paused || closed) throw Error('曲库正在清理')
+    const count = await labels.update(input, async () => {
+      const view = configure(await getSettings())
+      const tracks = new Map()
+      for (const root of view.active) {
+        for (const { track } of catalog.get(root)?.tracks || []) {
+          if (visibleInConfig(track, view)) tracks.set(track.path, track)
+        }
+      }
+      if (paused || closed) throw Error('曲库正在清理')
+      return tracks
+    })
+    if (count) revision++
+    return count
+  }
+
   async function render(view, cached) {
+    // 整理可能与读取统计同时完成，避免对旧名称返回新版本号。
     const snapshot = stats ? await stats.snapshot() : {}
+    let overlay, before
+    do {
+      before = revision
+      overlay = await labels.read()
+    } while (before !== revision)
     const rows = []
     const warnings = []
     let unavailable = 0
@@ -203,13 +228,23 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
         const entry = snapshot[track.path]
         const missing = state.offline || state.unreadable?.has(track.path) || state.folders?.some(path => track.path.startsWith(path))
         if (missing) unavailable++
+        const names = overlay.values[track.path]
+        let organized
+        if (names) {
+          const title = names.title || track.title
+          const artist = names.artist || track.artist
+          const album = names.album || track.album
+          organized = { title, artist, album, albumGroup: names.albumGroup, ...searchKeysOf([title, artist, album].filter(Boolean).join(' ')),
+            originalTags: { title: track.title, artist: track.artist, album: track.album } }
+        }
         rows.push({
-          ...track, addedAt: entry?.addedAt ?? track.mtime, plays: entry?.plays || 0,
+          ...track, ...organized, addedAt: entry?.addedAt ?? track.mtime, plays: entry?.plays || 0,
           ...(missing ? { unavailable: true } : {}),
         })
       }
     }
     return {
+      labelVersion: overlay.version, undoCount: overlay.undo.length,
       tracks: uniqueTracks(rows), roots: view.roots, warnings, truncated: false,
       empty: view.roots.length === 0, cached, unavailable, offlineRoots, ...status(),
     }
@@ -252,7 +287,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
     paused = true
     clear()
     try {
-      await Promise.allSettled(statsWrites)
+      await Promise.allSettled([...statsWrites, labels.idle()])
       return await run()
     } finally {
       clear()
@@ -260,5 +295,5 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
     }
   }
 
-  return { scan, status, configure, clear, invalidate: clear, whileClearing, dispose() { closed = true; clear() } }
+  return { scan, status, organize, configure, clear, invalidate: clear, whileClearing, dispose() { closed = true; clear() } }
 }

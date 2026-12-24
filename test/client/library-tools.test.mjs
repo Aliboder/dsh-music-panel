@@ -45,3 +45,57 @@ test('导入歌单只接收当前库内路径，整单写入且失败不留空�
     assert.deepEqual((await createPlaylists({ dir }).list())[0].trackPaths, [songs[1].id])
   } finally { await rm(dir, { force: true, recursive: true }) }
 })
+
+const model = await readFile('src/client/components/library/organizer-model.js', 'utf8')
+const make = getJson => Function('getJson', 'API', model + '\nreturn { preview: p3OrganizePreview, start: p3StartMetadataFill }')(getJson, '/music/')
+
+test('本地预览从文件推断缺失字段，批量设置合辑，支持逐曲恢复', () => {
+  const { preview } = make()
+  const row = { path: 'music/Artist - Title.mp3', mtime: 200, title: 'Artist - Title', folder: 'Album' }
+  const changes = preview([row], 'auto', '', null, tools)
+  assert.deepEqual(changes[0].change, { path: row.path, mtime: 200, artist: 'Artist', title: 'Title', album: 'Album' })
+  assert.equal(row.artist, undefined)
+  const pair = [row, { ...row, path: '2', artist: 'Other' }]
+  assert.equal(preview(pair, 'album', 'ＮＥＷ  ＬＰ', null, tools).every(x => x.change.albumGroup === 'new lp'), true)
+  assert.equal(preview([{ ...row, originalTags: { title: row.title }, albumGroup: 'abc' }], 'restore', '', null, tools)[0].change.reset, true)
+})
+
+test('Folia 队列只查缺失信息，过滤错误时长与歌手，不覆盖已有字段', async () => {
+  const calls = []
+  const { start, preview } = make(async url => {
+    calls.push(url)
+    return { candidates: [
+      { titleMatched: true, durationMatched: false, artists: ['A'], album: 'wrong time' },
+      { titleMatched: true, durationMatched: true, artists: ['B'], album: 'wrong artist' },
+      { titleMatched: true, durationMatched: true, artists: ['A'], album: 'ok' },
+    ] }
+  })
+  const tracks = [{ path: '/1', title: 'Test', artist: 'A' }, { path: '/2', title: 'ok', artist: 'B', album: 'Complete' }]
+  let done
+  const finished = new Promise(resolve => { done = resolve })
+  const job = start(tools, tracks, 'qq', state => { if (!state.progress.active) done(state) })
+  const result = await finished
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].includes('%2F1'), false)
+  assert.equal(result.suggestions.get('/1').album, 'ok')
+  const [row] = preview(tracks, 'online', '', result.suggestions, tools)
+  assert.equal(row.change.album, 'ok')
+  assert.equal(row.change.artist, undefined)
+  job.dispose()
+})
+
+test('取消查询中断等待中的请求并忽略迟到结果', async () => {
+  let state, request
+  const { start } = make((_url, { signal }) => new Promise(resolve => {
+    request = signal
+    signal.addEventListener('abort', () => resolve({ candidates: [{ titleMatched: true, album: 'late' }] }))
+  }))
+  const job = start(tools, [{ path: '/1', title: 'Title' }], 'qq', value => { state = value })
+  await new Promise(resolve => setImmediate(resolve))
+  job.cancel()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(request.aborted, true)
+  assert.equal(state.progress.active, false)
+  assert.equal(state.suggestions.size, 0)
+  job.dispose()
+})

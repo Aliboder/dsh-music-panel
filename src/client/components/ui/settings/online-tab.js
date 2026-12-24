@@ -43,8 +43,8 @@ function createOnlineTab(deps) {
      * Navidrome / Subsonic: a URL + credential form instead of a QR flow.
      * The password only travels once, to be traded for a salted token.
      */
-    function navidromeCard(info, form, open, setOpen, provider) {
-      provider = provider || 'navidrome'
+    function navidromeCard(info, form, open, setOpen) {
+      var provider = form.provider || 'navidrome'
       var fn = provider === 'fnmusic'
       var busy = form.phase === 'loading'
       return h(
@@ -195,7 +195,7 @@ function createOnlineTab(deps) {
       var checking = info.status === 'unknown' || info.hydration === 'loading'
       // Navidrome signs in with credentials, not a QR code, so it gets its own
       // body instead of the shared "scan to sign in" branch below.
-      if (provider === 'fnmusic') return navidromeCard(info, deps.fnForm, deps.fnPair[0], deps.fnPair[1], provider)
+      if (provider === 'fnmusic') return navidromeCard(info, deps.fnForm, deps.fnPair[0], deps.fnPair[1])
       if (provider === 'navidrome') return navidromeCard(info, navForm, navOpen, setNavOpen)
       return h(
         'div',

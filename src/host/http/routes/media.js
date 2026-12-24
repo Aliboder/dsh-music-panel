@@ -3,7 +3,7 @@
  *
  * 命中返回 true；resolveTrack/sendStream/sendCover 由 ctx 注入。
  */
-import { fail, sendJson } from '../http.js'
+import { fail, sendJson, readJson } from '../http.js'
 
 function ok(res, ...args) { sendJson(res, ...args); return true }
 function err(res, ...args) { fail(res, ...args); return true }
@@ -19,6 +19,14 @@ export async function handleMediaRoutes(ctx, req, res, route) {
         current: params.get('current') === '1',
       })
       return ok(res, 200, { ok: true, config, ...result })
+    }
+
+    if (pathname === '/library/organize' && method === 'POST') {
+      let input
+      try { input = await readJson(req, 16 * 1024 * 1024) }
+      catch { return err(res, 400, 'BAD_JSON', '整理内容无效或过大，请分批处理') }
+      try { return ok(res, 200, { ok: true, count: await library.organize(input) }) }
+      catch (error) { return err(res, 409, 'LIBRARY_CHANGED', error.message) }
     }
 
     if (pathname === '/library/rebuild' && method === 'POST') {

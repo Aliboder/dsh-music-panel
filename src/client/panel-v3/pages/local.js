@@ -11,7 +11,7 @@ function P3LocalList(props) {
   }, [selection.paths])
   return h(P3List, {
     items: props.items,
-    header: h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }),
+    header: h(P3PageHeadFor, { actions: props.actions, route: props.route, library: props.library, online: props.online, prefs: props.prefs }),
     currentPath: props.currentPath,
     playing: props.playing,
     favoriteSet: props.favoriteSet,
@@ -31,7 +31,9 @@ function P3GridPage(props) {
 }
 
 function P3LocalSongsPage(props) {
+  var [organize, setOrganize] = useState(false)
   var items = p3CurrentTracks(props.route, props.library, props.online, props.prefs)
+  if (organize) return h(P3LibraryOrganizer, { library: props.library, items: items, close: function () { setOrganize(false) } })
   if (items.length === 0) {
     var emptyTitle = props.route.query || props.route.filter ? t('page.noResults') : t('v2.noTracks')
     var emptyHint = props.route.query || props.route.filter ? t('p3.noFilterMatch') : t('v2.noTracksHint')
@@ -48,7 +50,9 @@ function P3LocalSongsPage(props) {
       }),
     ))
   }
-  return h(P3LocalList, Object.assign({}, props, { items: items }))
+  return h(P3LocalList, Object.assign({}, props, { items: items,
+    actions: h(Button, { variant: 'ghost', onClick: function () { setOrganize(true) } }, t('library.organize')),
+  }))
 }
 
 function P3FavoritesPage(props) {
@@ -169,7 +173,7 @@ function P3AlbumPage(props) {
       title: album.name,
       coverSrc: album.coverTrack ? trackCoverSrc(album.coverTrack, 320) : '',
       meta: h('div', { className: 'mpv3-hero-meta-line' },
-        h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () {
+        album.artist === t('library.compilation') ? h('span', null, album.artist) : h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () {
           var names = items[0] ? trackArtistNames(items[0]) : []
           p3PushCollection(p3LocalArtistDescriptor({ name: names.length > 0 ? names[0] : album.artist }))
         } }, album.artist),

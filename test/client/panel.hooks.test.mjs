@@ -80,6 +80,10 @@ assert.equal(
   `useNavidromeForm() is called ${calls} times in ${SETTINGS}; it must be called exactly once (the definition is in src/client/components/online/online.js)`,
 )
 
+assert.equal((source.match(/useNavidromeForm\('fnmusic'\)/g) || []).length, 1,
+  'FnMusic gets a separate form at the SettingsSheet level')
+assert.match(source, /navidromeCard\(info, deps.fnForm, deps.fnPair\[0\], deps.fnPair\[1\]\)/)
+
 // ── 3. the navidrome card takes the form as a parameter ───────────────────
 assert.match(
   source,
