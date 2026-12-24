@@ -42219,6 +42219,12 @@ function __mpStylesBundle() {
       }
     });
   
+    // folia/src/utils/lyrics/lrcTimestamp.ts
+    var init_lrcTimestamp = __esm({
+      "folia/src/utils/lyrics/lrcTimestamp.ts"() {
+      }
+    });
+  
     // src/folia-adapters/shims/ttml.ts
     var init_ttml = __esm({
       "src/folia-adapters/shims/ttml.ts"() {
@@ -42235,6 +42241,7 @@ function __mpStylesBundle() {
     var INTERLUDE_FULL_TEXT, isInterludeLine, attachInterludes, finalizeParsedLyricLines;
     var init_parserCore = __esm({
       "folia/src/utils/lyrics/parserCore.ts"() {
+        init_lrcTimestamp();
         init_renderHints();
         init_estimatedLineTiming();
         init_ttml();
@@ -139204,8 +139211,8 @@ function __mpStylesBundle() {
         return response.arrayBuffer();
       })]);
       const font = pixelFont(bytes, canvasGlyphs());
-      const resolution = Math.min(2, window.devicePixelRatio || 1);
-      const options = { backgroundAlpha: 0, antialias: false, useBackBuffer: false, powerPreference: "high-performance", resolution, autoDensity: false };
+      const resolution = window.__mpTuneQuality?.().density ?? Math.min(2, window.devicePixelRatio || 1);
+      const options = { backgroundAlpha: 0, antialias: window.__mpTuneQuality?.().aa ?? false, useBackBuffer: false, powerPreference: "high-performance", resolution, autoDensity: false };
       const context = await makePixiContext(pixi, options, signal);
       const app = new pixi.Application();
       await app.init({ ...context, ...options, preference: "webgl", autoStart: false, sharedTicker: false });
@@ -139351,7 +139358,7 @@ function __mpStylesBundle() {
         const rows = Math.max(1, Math.round(h / (2 * cell)));
         const top = Math.ceil(props.reserveTop / (h / rows));
         const next = [cols, rows, weight, top].join("/");
-        const density2 = Math.min(2, window.devicePixelRatio || 1);
+        const density2 = window.__mpTuneQuality?.().density ?? Math.min(2, window.devicePixelRatio || 1);
         if (w !== app.screen.width || h !== app.screen.height || density2 !== app.renderer.resolution) {
           app.renderer.resize(w, h, density2);
         }

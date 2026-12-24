@@ -103,3 +103,17 @@ test('在 Worker 里原地计算中侧声道，转移后异常仍能从原声道
   assert.deepEqual(await api.analyse(buffer, false), [0.5, 0.5, 0.5, -0.5])
   assert.deepEqual([...raw[0]], [1, 0])
 })
+
+test('画质按实际样式独立解析，跟随全局与调谐初始化保持一致', () => {
+  const prefs = { lyricRenderScale: 1.5, lyricAntialias: 'off', lyricStyleQuality: {
+    tune: { scale: 0.75, antialias: 'on' }, pendolo: { scale: 0.5 }, monet: { scale: -3 }
+  } }
+  const scope = { devicePixelRatio: 2 }
+  const resolve = Function('window', 'prefsStore', read('src/client/components/library/tools.bundle.js') +
+    read('src/client/render/render-quality.js') + '\nreturn mpStyleQuality')(scope, {get: () => prefs})
+  assert.deepEqual(scope.__mpTuneQuality(), { density: 1.5, aa: true })
+  assert.deepEqual(resolve(prefs, 'pendolo'), { scale: 0.5, antialias: 'off' })
+  assert.deepEqual(resolve(prefs, 'monet'), { scale: 1.5, antialias: 'off' })
+  prefs.lyricStyleQuality = {}
+  assert.deepEqual(scope.__mpTuneQuality(), { density: 3, aa: false })
+})

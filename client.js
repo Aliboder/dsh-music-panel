@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "c7b58b1aae5f"
+    var CLIENT_BUILD = "578d1c7e579e"
 
     // ── src/client/app/runtime.js
     /**
@@ -440,8 +440,30 @@ window.__ModuleLoader__.load({
       try { return mpNormalizeLyricRenderScale(prefsStore.get().lyricRenderScale) } catch (error) { return 1 }
     }
 
+    var mpLibraryFunctions
+    function mpLibraryTools() {
+      if (!mpLibraryFunctions) mpLibraryFunctions = createLibraryTools()
+      return mpLibraryFunctions
+    }
+
+    var MP_QUALITY_STYLES = ['tune', 'cadenza', 'hanabi', 'fume', 'lumiere', 'nebbia', 'metaphor', 'diorama', 'monet', 'pendolo', 'tempera', 'sonnet']
+    function mpStyleOverride(prefs, id) {
+      var overrides = prefs.lyricStyleQuality || {}
+      var previous = prefs[id + 'Tuning']
+      return mpLibraryTools().normalizeLyricRenderOverride(overrides[id] || (previous && previous.render))
+    }
+    function mpStyleQuality(prefs, id) {
+      var tools = mpLibraryTools()
+      var base = tools.normalizeLyricRenderQuality({ scale: prefs.lyricRenderScale, antialias: prefs.lyricAntialias })
+      return tools.resolveLyricRenderQuality(base, mpStyleOverride(prefs, id))
+    }
+
     // Folia style bundle reads this through its lyricRenderQualityPin shim.
     if (typeof window !== 'undefined') {
+      window.__mpTuneQuality = function () {
+        var quality = mpStyleQuality(prefsStore.get(), 'tune')
+        return { density: mpLyricPixelRatio(Math.min(2, window.devicePixelRatio || 1), quality.scale), aa: quality.antialias === 'on' }
+      }
       window.__mpGlobalLyricRenderQuality = function () {
         var antialias = 'auto'
         try { antialias = mpNormalizeLyricAntialias(prefsStore.get().lyricAntialias) } catch (error) {}
@@ -1887,6 +1909,9 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_LIBRARY = {
+        'quality.style': "单独调整歌词样式",
+        'quality.scale': "样式分辨率",
+        'quality.aa': "样式抗锯齿",
         'library.import': '导入 M3U',
         'library.export': '导出 M3U8',
         'library.importLimit': '请选用不超过 4 MiB 的 M3U 或 M3U8 文件，每个歌单最多 5,000 首',
@@ -4251,6 +4276,9 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_LIBRARY = {
+        'quality.style': "Per-style quality",
+        'quality.scale': "Style resolution",
+        'quality.aa': "Style anti-aliasing",
         'library.import': 'Import M3U',
         'library.export': 'Export M3U8',
         'library.importLimit': 'Select an M3U or M3U8 file up to 4 MiB with at most 5,000 tracks',
@@ -21256,7 +21284,7 @@ window.__ModuleLoader__.load({
         staticMode: false,
         seed: seed,
         coverUrl: '',
-        pendoloTuning: Object.assign({}, (FOLIA_PENDOLO && FOLIA_PENDOLO.DEFAULT_PENDOLO_TUNING) || {}, prefs.pendoloTuning || {}),
+        pendoloTuning: Object.assign({}, (FOLIA_PENDOLO && FOLIA_PENDOLO.DEFAULT_PENDOLO_TUNING) || {}, prefs.pendoloTuning || {}, { render: mpStyleQuality(prefs, 'pendolo') }),
         onLyricLineSeek: seek,
       }
       return h(foliaPendoloRenderer(), foliaProps)
@@ -22033,7 +22061,7 @@ window.__ModuleLoader__.load({
       // stage is the one place that knows the selected style, so expose its override there.
       try {
         var styleTuning = prefs[String(props.mode) + 'Tuning'] || {}
-        var styleRender = styleTuning.render || null
+        var styleRender = MP_QUALITY_STYLES.includes(props.mode) ? mpStyleQuality(prefs, props.mode) : styleTuning.render || null
         if (props.mode === 'machi' && styleTuning.quality) {
           styleRender = { scale: styleTuning.quality.renderScale || 'global', antialias: styleTuning.quality.antialias || 'global' }
         }
@@ -22083,6 +22111,10 @@ window.__ModuleLoader__.load({
         claddagh: foliaTuning(FOLIA_STYLES.DEFAULT_CLADDAGH_TUNING, prefs.claddaghTuning, { translationScale: prefs.claddaghTuning && prefs.claddaghTuning.translationFontScale }),
         metaphor: foliaTuning(FOLIA_STYLES.DEFAULT_METAPHOR_TUNING, prefs.metaphorTuning),
       cappella: foliaTuning(FOLIA_STYLES.DEFAULT_CAPPELLA_TUNING, prefs.cappellaTuning),
+      }
+      // Pass resolved values to the ported hooks that use a fixed fallback, too.
+      if (tunings[props.mode] && MP_QUALITY_STYLES.includes(props.mode)) {
+        tunings[props.mode] = Object.assign({}, tunings[props.mode], { render: styleRender })
       }
       var shared = {
         currentTime: clock,
@@ -22146,7 +22178,7 @@ window.__ModuleLoader__.load({
       }
 
       // Tune 自己处理换歌和场景渐变，换 seed 时不能卸载画布。
-      return h(React.Suspense, { fallback: null }, h(React.Fragment, { key: props.mode === 'tune' ? 'tune' : seed }, entry.render(shared)))
+      return h(React.Suspense, { fallback: null }, h(React.Fragment, { key: props.mode === 'tune' ? 'tune-' + styleRender.scale + '-' + styleRender.antialias : seed }, entry.render(shared)))
     }
 
     // ── src/client/render/folia/folia-styles.js
@@ -22656,6 +22688,7 @@ window.__ModuleLoader__.load({
       /** Folia's visualizer frame-rate cap: off | 60 | 90 | 120. */
       visualizerFrameRate: 'off',
       /** Folia's lyric canvas scale and antialias mode. */
+      lyricStyleQuality: {},
       lyricRenderScale: 1,
       lyricAntialias: 'auto',
       /** Cappella's Folia tuning and listener-owned assets. */
@@ -36212,9 +36245,9 @@ window.__ModuleLoader__.load({
     // ── src/client/components/library/tools.bundle.js
     // Generated by scripts/build-library.mjs
     function createLibraryTools() {
-    var tools=(()=>{var K=Object.defineProperty;var Me=Object.getOwnPropertyDescriptor;var Fe=Object.getOwnPropertyNames;var be=Object.prototype.hasOwnProperty;var Pe=(t,n)=>{for(var o in n)K(t,o,{get:n[o],enumerable:!0})},Se=(t,n,o,c)=>{if(n&&typeof n=="object"||typeof n=="function")for(let l of Fe(n))!be.call(t,l)&&l!==o&&K(t,l,{get:()=>n[l],enumerable:!(c=Me(n,l))||c.enumerable});return t};var Ee=t=>Se(K({},"__esModule",{value:!0}),t);var We={};Pe(We,{cleanLocalLibraryName:()=>I,createLocalMetadataFillQueue:()=>pe,matchM3uPathsToLocalSongs:()=>se,normalizeLocalLibraryName:()=>Y,parseM3uPlaylist:()=>ie,sanitizeDownloadFileName:()=>Q,serializeFoliaPlaylistToM3u8:()=>ce,splitLocalLibraryArtistNames:()=>ue});var xe=/[<>:"/\\|?*\u0000-\u001F]/g,Ae=/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i,Q=(t,n="download")=>{let o=t.replace(xe,"_").replace(/\s+/g," ").trim().replace(/[. ]+$/,"");return o?Ae.test(o)?`_${o}`:o:n};var re="local:";var ae=t=>t.key.startsWith(re)?t.key.slice(re.length):null;var _e="#",oe="#PLAYLIST:",le=t=>t.replace(/[\r\n]+/g," ").trim(),we=t=>{let n=t.trim();return n.length>=2&&(n.startsWith('"')&&n.endsWith('"')||n.startsWith("'")&&n.endsWith("'"))?n.slice(1,-1).trim():n},Re=t=>{try{return decodeURIComponent(t)}catch{return t}},W=t=>{let n=we(t).replace(/^\uFEFF/,"");if(!n)return null;if(/^file:\/\//i.test(n))try{n=new URL(n).pathname}catch{n=n.replace(/^file:\/\/+?/i,"")}else if(/^[a-z][a-z\d+.-]*:\/\//i.test(n))return null;n=Re(n).replace(/\\/g,"/").replace(/^\/[a-z]:\//i,"").replace(/^[a-z]:\//i,"");let o=[];return n.split("/").forEach(c=>{let l=c.trim();if(!(!l||l===".")){if(l===".."){o.pop();return}o.push(l)}}),o.length>0?o.join("/"):null},ie=t=>{let n,o=[];return t.replace(/^\uFEFF/,"").split(/\r?\n/).forEach(c=>{let l=c.trim();if(l){if(l.toUpperCase().startsWith(oe)){let y=l.slice(oe.length).trim();y&&(n=y);return}l.startsWith(_e)||o.push(l)}}),{name:n,paths:o}},ke=t=>{let n=t.indexOf("/");return n>=0?t.slice(n+1):t},X=(t,n,o)=>{let c=n.toLocaleLowerCase(),l=t.get(c)||[];l.some(y=>y.id===o.id)||t.set(c,[...l,o])},se=(t,n)=>{let o=new Map,c=n.flatMap(a=>{let p=W(a.filePath);if(!p)return[];let h=ke(p);return X(o,p,a),X(o,h,a),X(o,p.split("/").pop()||p,a),[{song:a,fullPath:p,relativePath:h}]}),l=[],y=new Set,L=[],m=[];return t.forEach(a=>{let p=W(a);if(!p){L.push(a);return}let h=o.get(p.toLocaleLowerCase())||[];if(h.length===0&&p.includes("/")){let F=p.toLocaleLowerCase();h=c.filter(({fullPath:b,relativePath:N})=>{let P=b.toLocaleLowerCase(),w=N.toLocaleLowerCase();return P.endsWith(`/${F}`)||F.endsWith(`/${P}`)||F.endsWith(`/${w}`)}).map(({song:b})=>b)}let u=Array.from(new Map(h.map(F=>[F.id,F])).values());if(u.length===0){L.push(a);return}if(u.length>1){m.push(a);return}let d=u[0].id;y.has(d)||(y.add(d),l.push(d))}),{matchedSongIds:l,unmatchedPaths:L,ambiguousPaths:m}};var ve=(t,n)=>{let o=W(t.filePath)||t.filePath.replace(/\\/g,"/");return n&&o.startsWith(`${n}/`)?o.slice(n.length+1):o},ce=(t,n)=>{let o=new Map(n.map(m=>[m.id,m])),c=t.entries.map(m=>{let a=ae(m);return a===null?void 0:o.get(a)}).filter(m=>!!m),l=new Set(c.map(m=>W(m.filePath)?.split("/")[0]).filter(Boolean)),y=l.size===1&&Array.from(l)[0]||null,L=["#EXTM3U",`#PLAYLIST:${le(t.name)}`];return c.forEach(m=>{let a=m.onlineMetadata?.artists.map(u=>u.name).filter(Boolean)||[],p=a.length>0?a:m.importedMetadata.artistNames,h=le([p.join(", "),m.title].filter(Boolean).join(" - "));L.push(`#EXTINF:${Math.max(0,Math.round(m.duration/1e3))},${h}`),L.push(ve(m,y))}),{content:`${L.join(`\r
+    var tools=(()=>{var Y=Object.defineProperty;var xe=Object.getOwnPropertyDescriptor;var Ae=Object.getOwnPropertyNames;var Re=Object.prototype.hasOwnProperty;var _e=(e,n)=>{for(var r in n)Y(e,r,{get:n[r],enumerable:!0})},we=(e,n,r,s)=>{if(n&&typeof n=="object"||typeof n=="function")for(let l of Ae(n))!Re.call(e,l)&&l!==r&&Y(e,l,{get:()=>n[l],enumerable:!(s=xe(n,l))||s.enumerable});return e};var ke=e=>we(Y({},"__esModule",{value:!0}),e);var qe={};_e(qe,{cleanLocalLibraryName:()=>W,createLocalMetadataFillQueue:()=>pe,matchM3uPathsToLocalSongs:()=>se,normalizeLocalLibraryName:()=>X,normalizeLyricRenderOverride:()=>ye,normalizeLyricRenderQuality:()=>ge,parseM3uPlaylist:()=>ie,resolveLyricPixelRatio:()=>he,resolveLyricRenderQuality:()=>Le,sanitizeDownloadFileName:()=>j,serializeFoliaPlaylistToM3u8:()=>ce,splitLocalLibraryArtistNames:()=>ue});var ve=/[<>:"/\\|?*\u0000-\u001F]/g,Te=/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i,j=(e,n="download")=>{let r=e.replace(ve,"_").replace(/\s+/g," ").trim().replace(/[. ]+$/,"");return r?Te.test(r)?`_${r}`:r:n};var re="local:";var ae=e=>e.key.startsWith(re)?e.key.slice(re.length):null;var ze="#",oe="#PLAYLIST:",le=e=>e.replace(/[\r\n]+/g," ").trim(),Ne=e=>{let n=e.trim();return n.length>=2&&(n.startsWith('"')&&n.endsWith('"')||n.startsWith("'")&&n.endsWith("'"))?n.slice(1,-1).trim():n},Ce=e=>{try{return decodeURIComponent(e)}catch{return e}},$=e=>{let n=Ne(e).replace(/^\uFEFF/,"");if(!n)return null;if(/^file:\/\//i.test(n))try{n=new URL(n).pathname}catch{n=n.replace(/^file:\/\/+?/i,"")}else if(/^[a-z][a-z\d+.-]*:\/\//i.test(n))return null;n=Ce(n).replace(/\\/g,"/").replace(/^\/[a-z]:\//i,"").replace(/^[a-z]:\//i,"");let r=[];return n.split("/").forEach(s=>{let l=s.trim();if(!(!l||l===".")){if(l===".."){r.pop();return}r.push(l)}}),r.length>0?r.join("/"):null},ie=e=>{let n,r=[];return e.replace(/^\uFEFF/,"").split(/\r?\n/).forEach(s=>{let l=s.trim();if(l){if(l.toUpperCase().startsWith(oe)){let L=l.slice(oe.length).trim();L&&(n=L);return}l.startsWith(ze)||r.push(l)}}),{name:n,paths:r}},Oe=e=>{let n=e.indexOf("/");return n>=0?e.slice(n+1):e},K=(e,n,r)=>{let s=n.toLocaleLowerCase(),l=e.get(s)||[];l.some(L=>L.id===r.id)||e.set(s,[...l,r])},se=(e,n)=>{let r=new Map,s=n.flatMap(o=>{let p=$(o.filePath);if(!p)return[];let y=Oe(p);return K(r,p,o),K(r,y,o),K(r,p.split("/").pop()||p,o),[{song:o,fullPath:p,relativePath:y}]}),l=[],L=new Set,h=[],m=[];return e.forEach(o=>{let p=$(o);if(!p){h.push(o);return}let y=r.get(p.toLocaleLowerCase())||[];if(y.length===0&&p.includes("/")){let F=p.toLocaleLowerCase();y=s.filter(({fullPath:b,relativePath:N})=>{let S=b.toLocaleLowerCase(),_=N.toLocaleLowerCase();return S.endsWith(`/${F}`)||F.endsWith(`/${S}`)||F.endsWith(`/${_}`)}).map(({song:b})=>b)}let u=Array.from(new Map(y.map(F=>[F.id,F])).values());if(u.length===0){h.push(o);return}if(u.length>1){m.push(o);return}let d=u[0].id;L.has(d)||(L.add(d),l.push(d))}),{matchedSongIds:l,unmatchedPaths:h,ambiguousPaths:m}};var Ie=(e,n)=>{let r=$(e.filePath)||e.filePath.replace(/\\/g,"/");return n&&r.startsWith(`${n}/`)?r.slice(n.length+1):r},ce=(e,n)=>{let r=new Map(n.map(m=>[m.id,m])),s=e.entries.map(m=>{let o=ae(m);return o===null?void 0:r.get(o)}).filter(m=>!!m),l=new Set(s.map(m=>$(m.filePath)?.split("/")[0]).filter(Boolean)),L=l.size===1&&Array.from(l)[0]||null,h=["#EXTM3U",`#PLAYLIST:${le(e.name)}`];return s.forEach(m=>{let o=m.onlineMetadata?.artists.map(u=>u.name).filter(Boolean)||[],p=o.length>0?o:m.importedMetadata.artistNames,y=le([p.join(", "),m.title].filter(Boolean).join(" - "));h.push(`#EXTINF:${Math.max(0,Math.round(m.duration/1e3))},${y}`),h.push(Ie(m,L))}),{content:`${h.join(`\r
     `)}\r
-    `,exportedCount:c.length,skippedCount:t.entries.length-c.length}};var Y=t=>t.normalize("NFKC").trim().replace(/\s+/gu," ").toLocaleLowerCase(),I=t=>t?.normalize("NFKC").trim().replace(/\s+/gu," ")||void 0,ue=t=>{let n=I(t);if(!n)return[];let o=new Set;return n.split(/[;；/／]/u).map(c=>I(c)).filter(c=>{if(!c)return!1;let l=Y(c);return o.has(l)?!1:(o.add(l),!0)})};var de=()=>{let t=null,n=0,o=[],c=l=>{let y=l-6e4,L=0;for(;L<o.length&&o[L]<=y;)L+=1;L>0&&(o=o.slice(L))};return{start:l=>{t=l,n=0,o=[]},record:l=>{t??=l,n+=1,o.push(l),c(l)},perMinute:l=>{if(t===null)return null;let y=Math.min(6e4,l-t);return y<1e4||n<3?null:(c(l),o.length*6e4/y)}}};var Te=4,ze=3,Ne=3e4,Ce=5,$e=5*6e4,De=60*6e4,Oe=2,pe=t=>{let n=Math.max(1,t.concurrency??Te),o=Math.max(1,t.maxFailures??ze),c=t.retryBaseMs??Ne,l=Math.max(1,t.breakerThreshold??Ce),y=t.breakerPauseMs??$e,L=Math.max(y,t.breakerMaxPauseMs??De),m=Math.max(1,t.breakerPausesAtMax??Oe),a=new Set,p=new Set,h=new Set,u=new Map,d=new Map,F=new Set,b=new Map,N=new Set,P=!0,w=0,E=0,B=null,R="finished",A=0,x=new Map,k=new Set,_=null,$=null,T=de(),q={active:!1,pending:0,running:0,waitingRetry:0,completed:0,total:0,lastFinishedAt:null,lastEnd:"finished",pausedUntil:null},D=e=>Math.min(y*2**e,L),fe=e=>{let i=0;for(let r=0;r<e;r+=1)D(r)>=L&&(i+=1);return i},z=()=>a.size>0||u.size>0||d.size>0,S=()=>{q={active:z(),pending:a.size,running:u.size,waitingRetry:d.size,completed:w,total:E,lastFinishedAt:B,lastEnd:R,pausedUntil:_},N.forEach(e=>{try{e()}catch(i){console.error("[LocalMetadataFill] A progress listener threw:",i)}})},H=()=>{z()||(w=0,E=0,x=new Map,A=0,T.start(t.now()))},G=e=>{if(e.length!==0)try{t.onFailuresForgiven?.(e)}catch(i){console.error("[LocalMetadataFill] A forgiven failures listener threw:",i)}},V=e=>{d.get(e)?.(),d.delete(e),F.delete(e),!(a.has(e)||u.has(e))&&a.add(e)},J=e=>{if(e.length===0)return;let i=[...a].filter(r=>!e.includes(r));a.clear(),e.forEach(r=>{a.add(r),p.add(r)}),i.forEach(r=>a.add(r))},Z=e=>{J(e.filter(i=>h.has(i)&&a.has(i)))},ee=e=>{let i=!1;for(let r of e)!p.delete(r)||!a.has(r)||(a.delete(r),a.add(r),i=!0);return i},U=()=>{$?.(),$=null,_=null},j=()=>{z()||(_!==null&&U(),R==="finished"&&(B=t.now(),A>0&&(R="unreachable")))},O=e=>{(z()||e==="unreachable")&&(B=t.now(),R=e),ye()},me=()=>{if($=null,fe(A)>=m){O("unreachable"),S();return}te()},te=()=>{U(),T.start(t.now()),C(),j(),S()},ge=()=>{let e=x;x=new Map;let i=[],r=[];if(e.forEach((M,g)=>{if(k.has(g))return;r.push(g),k.add(g);let f=M.length,v=(b.get(g)??0)-f;v>0?b.set(g,v):b.delete(g),w-=f,E-=f,!a.has(g)&&!u.has(g)&&(E+=1),V(g),M.forEach(Le=>i.push({songId:g,stored:Le}))}),Z(r),i.length===0&&(!z()||A>0&&D(A-1)>=L)){O("unreachable");return}let s=D(A);A+=1,_=t.now()+s,$=t.schedule(me,s),G(i)},ne=(e,i,r)=>{u.get(e)===i&&u.delete(e);let s=typeof r=="string"?r:r.outcome,M=typeof r!="string"&&r.stored;if(!i.signal.aborted&&s==="failed"&&_!==null&&!k.has(e))k.add(e),(a.has(e)||u.has(e))&&(E-=1),P&&(V(e),Z([e])),G([{songId:e,stored:M}]);else if(!i.signal.aborted)if(w+=1,T.record(t.now()),s!=="failed"&&h.delete(e),s==="failed"){let g=(b.get(e)??0)+1;if(b.set(e,g),g<o&&P&&!a.has(e)){let f=t.schedule(()=>{d.delete(e);let v=F.delete(e);P&&(a.has(e)||(a.add(e),v||(E+=1)),C(),S())},c*2**(g-1));d.set(e,f)}_===null&&(x.set(e,[...x.get(e)??[],M]),x.size>=l&&ge())}else b.delete(e),x=new Map,s!=="skipped"&&(A=0);C(),j(),S()},he=e=>{let i=new AbortController;u.set(e,i),p.delete(e)?h.add(e):h.delete(e);let r;try{r=t.process(e,i.signal)}catch(s){r=Promise.reject(s instanceof Error?s:new Error(String(s)))}r.then(s=>ne(e,i,s),s=>{!i.signal.aborted&&!(s instanceof Error&&s.name==="AbortError")&&console.warn("[LocalMetadataFill] A metadata fill run failed:",s),ne(e,i,"failed")})};function C(){if(!(!P||_!==null))for(let e of a){if(u.size>=n)break;u.has(e)||(a.delete(e),he(e))}}let ye=()=>{u.forEach(e=>e.abort()),a.clear(),p.clear(),h.clear(),d.forEach(e=>e()),d.clear(),F.clear(),b.clear(),k.clear(),x=new Map,A=0,U(),w=0,E=0,T.start(t.now())};return{enqueue:(e,i={})=>{if(!P||e.length===0)return;H(),R="finished";let r=i.restart===!0&&u.size===0&&z();r&&(w=0,E=a.size,x=new Map,T.start(t.now()));for(let s of e){b.delete(s),k.delete(s);let M=d.get(s);M&&(M(),d.delete(s));let g=F.delete(s);a.has(s)||(a.add(s),g||(E+=1))}r&&(F.clear(),d.forEach((s,M)=>F.add(M)),E+=d.size),C(),S()},prioritize:e=>{if(!P)return;let i=new Set(e),r=ee([...p].filter(f=>!i.has(f)));if([...h].filter(f=>!i.has(f)).forEach(f=>h.delete(f)),!(a.size>0||d.size>0||[...u.values()].some(f=>!f.signal.aborted))&&R!=="finished"){r&&S();return}let M=[];for(let f of e){if(M.includes(f)||d.has(f))continue;let v=u.get(f);v&&!v.signal.aborted||M.push(f)}if(M.length===0){r&&S();return}let g=M.filter(f=>!a.has(f));g.length>0&&(H(),R="finished",E+=g.length),J(M),C(),S()},unprioritize:e=>{e.forEach(i=>h.delete(i)),ee(e)&&S()},setEnabled:e=>{e!==P&&(P=e,e||O("stopped"),S())},cancel:()=>{O("stopped"),S()},lift:()=>{_!==null&&te()},drop:e=>{if(e.length===0)return;let i=new Set(e);i.forEach(r=>{u.get(r)?.abort(),d.get(r)?.(),d.delete(r),F.delete(r),b.delete(r),k.delete(r),x.delete(r)}),i.forEach(r=>{a.delete(r),p.delete(r),h.delete(r)}),j(),S()},getProgress:()=>q,getRatePerMinute:()=>(a.size>0||u.size>0)&&_===null?T.perMinute(t.now()):null,getState:()=>({enabled:P,paused:_!==null,streak:[...x.keys()],backoffMs:D(A),pendingSongIds:[...a],runningSongIds:[...u.keys()],retrySongIds:[...d.keys()]}),subscribe:e=>(N.add(e),()=>{N.delete(e)})}};return Ee(We);})();
+    `,exportedCount:s.length,skippedCount:e.entries.length-s.length}};var X=e=>e.normalize("NFKC").trim().replace(/\s+/gu," ").toLocaleLowerCase(),W=e=>e?.normalize("NFKC").trim().replace(/\s+/gu," ")||void 0,ue=e=>{let n=W(e);if(!n)return[];let r=new Set;return n.split(/[;；/／]/u).map(s=>W(s)).filter(s=>{if(!s)return!1;let l=X(s);return r.has(l)?!1:(r.add(l),!0)})};var de=()=>{let e=null,n=0,r=[],s=l=>{let L=l-6e4,h=0;for(;h<r.length&&r[h]<=L;)h+=1;h>0&&(r=r.slice(h))};return{start:l=>{e=l,n=0,r=[]},record:l=>{e??=l,n+=1,r.push(l),s(l)},perMinute:l=>{if(e===null)return null;let L=Math.min(6e4,l-e);return L<1e4||n<3?null:(s(l),r.length*6e4/L)}}};var De=4,$e=3,We=3e4,Ue=5,Qe=5*6e4,Be=60*6e4,Ye=2,pe=e=>{let n=Math.max(1,e.concurrency??De),r=Math.max(1,e.maxFailures??$e),s=e.retryBaseMs??We,l=Math.max(1,e.breakerThreshold??Ue),L=e.breakerPauseMs??Qe,h=Math.max(L,e.breakerMaxPauseMs??Be),m=Math.max(1,e.breakerPausesAtMax??Ye),o=new Set,p=new Set,y=new Set,u=new Map,d=new Map,F=new Set,b=new Map,N=new Set,S=!0,_=0,P=0,U=null,w="finished",A=0,x=new Map,k=new Set,R=null,O=null,T=de(),q={active:!1,pending:0,running:0,waitingRetry:0,completed:0,total:0,lastFinishedAt:null,lastEnd:"finished",pausedUntil:null},I=t=>Math.min(L*2**t,h),Me=t=>{let i=0;for(let a=0;a<t;a+=1)I(a)>=h&&(i+=1);return i},z=()=>o.size>0||u.size>0||d.size>0,E=()=>{q={active:z(),pending:o.size,running:u.size,waitingRetry:d.size,completed:_,total:P,lastFinishedAt:U,lastEnd:w,pausedUntil:R},N.forEach(t=>{try{t()}catch(i){console.error("[LocalMetadataFill] A progress listener threw:",i)}})},H=()=>{z()||(_=0,P=0,x=new Map,A=0,T.start(e.now()))},V=t=>{if(t.length!==0)try{e.onFailuresForgiven?.(t)}catch(i){console.error("[LocalMetadataFill] A forgiven failures listener threw:",i)}},G=t=>{d.get(t)?.(),d.delete(t),F.delete(t),!(o.has(t)||u.has(t))&&o.add(t)},J=t=>{if(t.length===0)return;let i=[...o].filter(a=>!t.includes(a));o.clear(),t.forEach(a=>{o.add(a),p.add(a)}),i.forEach(a=>o.add(a))},Z=t=>{J(t.filter(i=>y.has(i)&&o.has(i)))},ee=t=>{let i=!1;for(let a of t)!p.delete(a)||!o.has(a)||(o.delete(a),o.add(a),i=!0);return i},Q=()=>{O?.(),O=null,R=null},B=()=>{z()||(R!==null&&Q(),w==="finished"&&(U=e.now(),A>0&&(w="unreachable")))},D=t=>{(z()||t==="unreachable")&&(U=e.now(),w=t),Ee()},Fe=()=>{if(O=null,Me(A)>=m){D("unreachable"),E();return}te()},te=()=>{Q(),T.start(e.now()),C(),B(),E()},be=()=>{let t=x;x=new Map;let i=[],a=[];if(t.forEach((M,g)=>{if(k.has(g))return;a.push(g),k.add(g);let f=M.length,v=(b.get(g)??0)-f;v>0?b.set(g,v):b.delete(g),_-=f,P-=f,!o.has(g)&&!u.has(g)&&(P+=1),G(g),M.forEach(Pe=>i.push({songId:g,stored:Pe}))}),Z(a),i.length===0&&(!z()||A>0&&I(A-1)>=h)){D("unreachable");return}let c=I(A);A+=1,R=e.now()+c,O=e.schedule(Fe,c),V(i)},ne=(t,i,a)=>{u.get(t)===i&&u.delete(t);let c=typeof a=="string"?a:a.outcome,M=typeof a!="string"&&a.stored;if(!i.signal.aborted&&c==="failed"&&R!==null&&!k.has(t))k.add(t),(o.has(t)||u.has(t))&&(P-=1),S&&(G(t),Z([t])),V([{songId:t,stored:M}]);else if(!i.signal.aborted)if(_+=1,T.record(e.now()),c!=="failed"&&y.delete(t),c==="failed"){let g=(b.get(t)??0)+1;if(b.set(t,g),g<r&&S&&!o.has(t)){let f=e.schedule(()=>{d.delete(t);let v=F.delete(t);S&&(o.has(t)||(o.add(t),v||(P+=1)),C(),E())},s*2**(g-1));d.set(t,f)}R===null&&(x.set(t,[...x.get(t)??[],M]),x.size>=l&&be())}else b.delete(t),x=new Map,c!=="skipped"&&(A=0);C(),B(),E()},Se=t=>{let i=new AbortController;u.set(t,i),p.delete(t)?y.add(t):y.delete(t);let a;try{a=e.process(t,i.signal)}catch(c){a=Promise.reject(c instanceof Error?c:new Error(String(c)))}a.then(c=>ne(t,i,c),c=>{!i.signal.aborted&&!(c instanceof Error&&c.name==="AbortError")&&console.warn("[LocalMetadataFill] A metadata fill run failed:",c),ne(t,i,"failed")})};function C(){if(!(!S||R!==null))for(let t of o){if(u.size>=n)break;u.has(t)||(o.delete(t),Se(t))}}let Ee=()=>{u.forEach(t=>t.abort()),o.clear(),p.clear(),y.clear(),d.forEach(t=>t()),d.clear(),F.clear(),b.clear(),k.clear(),x=new Map,A=0,Q(),_=0,P=0,T.start(e.now())};return{enqueue:(t,i={})=>{if(!S||t.length===0)return;H(),w="finished";let a=i.restart===!0&&u.size===0&&z();a&&(_=0,P=o.size,x=new Map,T.start(e.now()));for(let c of t){b.delete(c),k.delete(c);let M=d.get(c);M&&(M(),d.delete(c));let g=F.delete(c);o.has(c)||(o.add(c),g||(P+=1))}a&&(F.clear(),d.forEach((c,M)=>F.add(M)),P+=d.size),C(),E()},prioritize:t=>{if(!S)return;let i=new Set(t),a=ee([...p].filter(f=>!i.has(f)));if([...y].filter(f=>!i.has(f)).forEach(f=>y.delete(f)),!(o.size>0||d.size>0||[...u.values()].some(f=>!f.signal.aborted))&&w!=="finished"){a&&E();return}let M=[];for(let f of t){if(M.includes(f)||d.has(f))continue;let v=u.get(f);v&&!v.signal.aborted||M.push(f)}if(M.length===0){a&&E();return}let g=M.filter(f=>!o.has(f));g.length>0&&(H(),w="finished",P+=g.length),J(M),C(),E()},unprioritize:t=>{t.forEach(i=>y.delete(i)),ee(t)&&E()},setEnabled:t=>{t!==S&&(S=t,t||D("stopped"),E())},cancel:()=>{D("stopped"),E()},lift:()=>{R!==null&&te()},drop:t=>{if(t.length===0)return;let i=new Set(t);i.forEach(a=>{u.get(a)?.abort(),d.get(a)?.(),d.delete(a),F.delete(a),b.delete(a),k.delete(a),x.delete(a)}),i.forEach(a=>{o.delete(a),p.delete(a),y.delete(a)}),B(),E()},getProgress:()=>q,getRatePerMinute:()=>(o.size>0||u.size>0)&&R===null?T.perMinute(e.now()):null,getState:()=>({enabled:S,paused:R!==null,streak:[...x.keys()],backoffMs:I(A),pendingSongIds:[...o],runningSongIds:[...u.keys()],retrySongIds:[...d.keys()]}),subscribe:t=>(N.add(t),()=>{N.delete(t)})}};var je=[.5,.75,1,1.5,2],Ke=["auto","on","off"];var fe={scale:1,antialias:"auto"};var Xe=3,me=e=>je.includes(e),ge=e=>{let n=e&&typeof e=="object"?e:{};return{scale:me(n.scale)?n.scale:fe.scale,antialias:Ke.includes(n.antialias)?n.antialias:fe.antialias}},ye=e=>{let n=e&&typeof e=="object"?e:{};return{scale:me(n.scale)?n.scale:"global",antialias:n.antialias==="on"||n.antialias==="off"?n.antialias:"global"}},Le=(e,n)=>({scale:n&&n.scale!=="global"?n.scale:e.scale,antialias:n&&n.antialias!=="global"?n.antialias:e.antialias}),he=(e,n,r=Xe)=>{let s=Number.isFinite(e)&&e>0?e:1,l=s*n;return n>1?Math.max(s,Math.min(l,r)):l};return ke(qe);})();
     return tools
     }
 
@@ -42076,6 +42109,7 @@ window.__ModuleLoader__.load({
       var selectValue = selectPair[0]
       var setSelectValue = selectPair[1]
 
+      var [qualityPrefs, setQualityPrefs] = useState({})
       var [lxPlatform, setLxPlatform] = useState('wy')
       var [tuneCharacter, setTuneCharacter] = useState('original')
       var switchPair = useState(true)
@@ -42504,6 +42538,10 @@ window.__ModuleLoader__.load({
                 adapter: 'Spinner',
                 code: "h(Spinner)",
             }, h(Spinner), h('span', { className: 'mp-gallery-note' }, t('gallery.loading'))),
+            h(GalleryCase, {
+                title: t('quality.style'), adapter: 'StyleQualityRows', wide: true,
+                code: "h(StyleQualityRows, { prefs, styleId, patch })",
+            }, h(StyleQualityRows, { prefs: qualityPrefs, styleId: 'tune', patch: setQualityPrefs })),
             h(GalleryCase, {
                 title: t('lx.platform'),
                 adapter: 'LxPlatformTabs',
@@ -48543,6 +48581,7 @@ window.__ModuleLoader__.load({
               onChange: function (value) { patchPrefs({ lyricAntialias: String(value) }) },
             }),
           ),
+          h(StyleQualityRows, { key: 'style-quality', styleId: styleId, prefs: prefs, patch: patchPrefs }),
           h(
             SetRow,
             { key: 'perf-check', label: t('settings.perfCheck'), desc: t('settings.perfCheckDesc') },
@@ -48566,6 +48605,29 @@ window.__ModuleLoader__.load({
       }
 
       return appearanceTab
+    }
+
+    function StyleQualityRows(props) {
+      var [id, choose] = useState(MP_QUALITY_STYLES.includes(props.styleId) ? props.styleId : 'tune')
+      var override = mpStyleOverride(props.prefs, id)
+      var follow = { value: 'global', label: t('settings.followGlobal') }
+      function edit(key, value) {
+        var map = Object.assign({}, props.prefs.lyricStyleQuality)
+        map[id] = Object.assign({}, override, { [key]: value })
+        props.patch({ lyricStyleQuality: map })
+      }
+      function select(label, value, options, change) {
+        return h(SetRow, { key: label, label: label }, h(KitSelect, { label: label, value: String(value), options: options, onChange: change }))
+      }
+      return h(React.Fragment, null,
+        select(t('quality.style'), id, MP_QUALITY_STYLES.map(function (item) {
+          return { value: item, label: mpStyleLabelOf(item) }
+        }), choose),
+        select(t('quality.scale'), override.scale, [follow].concat(MP_LYRIC_RENDER_SCALES.map(function (scale) {
+          return { value: String(scale), label: scale + '×' }
+        })), function (v) { edit('scale', v === 'global' ? v : Number(v)) }),
+        select(t('quality.aa'), override.antialias, [follow, { value: 'on', label: t('settings.antialiasOn') },
+          { value: 'off', label: t('settings.antialiasOff') }], function (v) { edit('antialias', v) }))
     }
 
     // ── src/client/components/ui/settings/lyric-dialogs.js

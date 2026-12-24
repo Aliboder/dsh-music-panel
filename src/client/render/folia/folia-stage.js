@@ -214,7 +214,7 @@ function FoliaStyleStage(props) {
   // stage is the one place that knows the selected style, so expose its override there.
   try {
     var styleTuning = prefs[String(props.mode) + 'Tuning'] || {}
-    var styleRender = styleTuning.render || null
+    var styleRender = MP_QUALITY_STYLES.includes(props.mode) ? mpStyleQuality(prefs, props.mode) : styleTuning.render || null
     if (props.mode === 'machi' && styleTuning.quality) {
       styleRender = { scale: styleTuning.quality.renderScale || 'global', antialias: styleTuning.quality.antialias || 'global' }
     }
@@ -264,6 +264,10 @@ function FoliaStyleStage(props) {
     claddagh: foliaTuning(FOLIA_STYLES.DEFAULT_CLADDAGH_TUNING, prefs.claddaghTuning, { translationScale: prefs.claddaghTuning && prefs.claddaghTuning.translationFontScale }),
     metaphor: foliaTuning(FOLIA_STYLES.DEFAULT_METAPHOR_TUNING, prefs.metaphorTuning),
   cappella: foliaTuning(FOLIA_STYLES.DEFAULT_CAPPELLA_TUNING, prefs.cappellaTuning),
+  }
+  // Pass resolved values to the ported hooks that use a fixed fallback, too.
+  if (tunings[props.mode] && MP_QUALITY_STYLES.includes(props.mode)) {
+    tunings[props.mode] = Object.assign({}, tunings[props.mode], { render: styleRender })
   }
   var shared = {
     currentTime: clock,
@@ -327,6 +331,6 @@ function FoliaStyleStage(props) {
   }
 
   // Tune 自己处理换歌和场景渐变，换 seed 时不能卸载画布。
-  return h(React.Suspense, { fallback: null }, h(React.Fragment, { key: props.mode === 'tune' ? 'tune' : seed }, entry.render(shared)))
+  return h(React.Suspense, { fallback: null }, h(React.Fragment, { key: props.mode === 'tune' ? 'tune-' + styleRender.scale + '-' + styleRender.antialias : seed }, entry.render(shared)))
 }
 

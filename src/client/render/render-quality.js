@@ -27,8 +27,30 @@ function mpLyricRenderScale() {
   try { return mpNormalizeLyricRenderScale(prefsStore.get().lyricRenderScale) } catch (error) { return 1 }
 }
 
+var mpLibraryFunctions
+function mpLibraryTools() {
+  if (!mpLibraryFunctions) mpLibraryFunctions = createLibraryTools()
+  return mpLibraryFunctions
+}
+
+var MP_QUALITY_STYLES = ['tune', 'cadenza', 'hanabi', 'fume', 'lumiere', 'nebbia', 'metaphor', 'diorama', 'monet', 'pendolo', 'tempera', 'sonnet']
+function mpStyleOverride(prefs, id) {
+  var overrides = prefs.lyricStyleQuality || {}
+  var previous = prefs[id + 'Tuning']
+  return mpLibraryTools().normalizeLyricRenderOverride(overrides[id] || (previous && previous.render))
+}
+function mpStyleQuality(prefs, id) {
+  var tools = mpLibraryTools()
+  var base = tools.normalizeLyricRenderQuality({ scale: prefs.lyricRenderScale, antialias: prefs.lyricAntialias })
+  return tools.resolveLyricRenderQuality(base, mpStyleOverride(prefs, id))
+}
+
 // Folia style bundle reads this through its lyricRenderQualityPin shim.
 if (typeof window !== 'undefined') {
+  window.__mpTuneQuality = function () {
+    var quality = mpStyleQuality(prefsStore.get(), 'tune')
+    return { density: mpLyricPixelRatio(Math.min(2, window.devicePixelRatio || 1), quality.scale), aa: quality.antialias === 'on' }
+  }
   window.__mpGlobalLyricRenderQuality = function () {
     var antialias = 'auto'
     try { antialias = mpNormalizeLyricAntialias(prefsStore.get().lyricAntialias) } catch (error) {}

@@ -5,6 +5,9 @@
  */
 
 var MP_I18N_EN_LIBRARY = {
+    'quality.style': "Per-style quality",
+    'quality.scale': "Style resolution",
+    'quality.aa': "Style anti-aliasing",
     'library.import': 'Import M3U',
     'library.export': 'Export M3U8',
     'library.importLimit': 'Select an M3U or M3U8 file up to 4 MiB with at most 5,000 tracks',

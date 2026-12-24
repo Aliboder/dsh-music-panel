@@ -320,7 +320,7 @@ function FoliaPendoloStage(props) {
     staticMode: false,
     seed: seed,
     coverUrl: '',
-    pendoloTuning: Object.assign({}, (FOLIA_PENDOLO && FOLIA_PENDOLO.DEFAULT_PENDOLO_TUNING) || {}, prefs.pendoloTuning || {}),
+    pendoloTuning: Object.assign({}, (FOLIA_PENDOLO && FOLIA_PENDOLO.DEFAULT_PENDOLO_TUNING) || {}, prefs.pendoloTuning || {}, { render: mpStyleQuality(prefs, 'pendolo') }),
     onLyricLineSeek: seek,
   }
   return h(foliaPendoloRenderer(), foliaProps)

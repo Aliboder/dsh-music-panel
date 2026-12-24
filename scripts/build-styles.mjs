@@ -87,6 +87,14 @@ try {
       {
         name: 'folia-aliases',
         setup(context) {
+          // 调谐自行创建与缩放 Pixi 画布。初始化与 resize 必须使用同一倍率。
+          context.onLoad({ filter: /[\\/]tune[\\/]runtime\.ts$/ }, ({ path }) => {
+            const source = readFileSync(path, 'utf8')
+            const ratio = 'Math.min(2, window.devicePixelRatio || 1)'
+            if (source.split(ratio).length !== 3 || !source.includes('antialias: false')) throw Error('复核调谐画布初始化')
+            return { loader: 'ts', contents: source.replaceAll(ratio, '(window.__mpTuneQuality?.().density ?? ' + ratio + ')')
+              .replace('antialias: false', 'antialias: window.__mpTuneQuality?.().aa ?? false') }
+          })
           // Vite 的 ?url 由插件静态资源路由接管，字库不进客户端脚本。
           context.onLoad({ filter: /fusion-pixel-10px\.fpx$/ }, ({ path }) => {
             const dir = join(ROOT, 'src/host/assets/tune')

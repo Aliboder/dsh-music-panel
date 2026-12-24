@@ -5,6 +5,9 @@
  */
 
 var MP_I18N_ZH_LIBRARY = {
+    'quality.style': "单独调整歌词样式",
+    'quality.scale': "样式分辨率",
+    'quality.aa': "样式抗锯齿",
     'library.import': '导入 M3U',
     'library.export': '导出 M3U8',
     'library.importLimit': '请选用不超过 4 MiB 的 M3U 或 M3U8 文件，每个歌单最多 5,000 首',

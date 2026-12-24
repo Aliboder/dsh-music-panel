@@ -17,6 +17,7 @@ function ComponentGallery(props) {
   var selectValue = selectPair[0]
   var setSelectValue = selectPair[1]
 
+  var [qualityPrefs, setQualityPrefs] = useState({})
   var [lxPlatform, setLxPlatform] = useState('wy')
   var [tuneCharacter, setTuneCharacter] = useState('original')
   var switchPair = useState(true)
@@ -445,6 +446,10 @@ function ComponentGallery(props) {
             adapter: 'Spinner',
             code: "h(Spinner)",
         }, h(Spinner), h('span', { className: 'mp-gallery-note' }, t('gallery.loading'))),
+        h(GalleryCase, {
+            title: t('quality.style'), adapter: 'StyleQualityRows', wide: true,
+            code: "h(StyleQualityRows, { prefs, styleId, patch })",
+        }, h(StyleQualityRows, { prefs: qualityPrefs, styleId: 'tune', patch: setQualityPrefs })),
         h(GalleryCase, {
             title: t('lx.platform'),
             adapter: 'LxPlatformTabs',

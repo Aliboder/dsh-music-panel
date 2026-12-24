@@ -144,6 +144,7 @@ function createAppearanceTab(deps) {
           onChange: function (value) { patchPrefs({ lyricAntialias: String(value) }) },
         }),
       ),
+      h(StyleQualityRows, { key: 'style-quality', styleId: styleId, prefs: prefs, patch: patchPrefs }),
       h(
         SetRow,
         { key: 'perf-check', label: t('settings.perfCheck'), desc: t('settings.perfCheckDesc') },
@@ -167,4 +168,27 @@ function createAppearanceTab(deps) {
   }
 
   return appearanceTab
+}
+
+function StyleQualityRows(props) {
+  var [id, choose] = useState(MP_QUALITY_STYLES.includes(props.styleId) ? props.styleId : 'tune')
+  var override = mpStyleOverride(props.prefs, id)
+  var follow = { value: 'global', label: t('settings.followGlobal') }
+  function edit(key, value) {
+    var map = Object.assign({}, props.prefs.lyricStyleQuality)
+    map[id] = Object.assign({}, override, { [key]: value })
+    props.patch({ lyricStyleQuality: map })
+  }
+  function select(label, value, options, change) {
+    return h(SetRow, { key: label, label: label }, h(KitSelect, { label: label, value: String(value), options: options, onChange: change }))
+  }
+  return h(React.Fragment, null,
+    select(t('quality.style'), id, MP_QUALITY_STYLES.map(function (item) {
+      return { value: item, label: mpStyleLabelOf(item) }
+    }), choose),
+    select(t('quality.scale'), override.scale, [follow].concat(MP_LYRIC_RENDER_SCALES.map(function (scale) {
+      return { value: String(scale), label: scale + '×' }
+    })), function (v) { edit('scale', v === 'global' ? v : Number(v)) }),
+    select(t('quality.aa'), override.antialias, [follow, { value: 'on', label: t('settings.antialiasOn') },
+      { value: 'off', label: t('settings.antialiasOff') }], function (v) { edit('antialias', v) }))
 }
