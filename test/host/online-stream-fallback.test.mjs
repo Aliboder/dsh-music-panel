@@ -384,6 +384,14 @@ try {
     assert.equal(body.error.code, 'STREAM_FAILED')
     assert.equal(body.error.case, 'no-audio', 'the failure case travels so the client can localize it')
     assert.match(body.error.message, /did not return the track/, 'the raw upstream reason stays for logs')
+    // #40: the account can expire even after stream-info succeeded.
+    omni.stream = async () => {
+      throw Object.assign(new Error('QQMusicApi login required'), { code: 'auth-required' })
+    }
+    const expired = fakeRes()
+    await handler(fakeReq('/music/online/stream?provider=qq&id=expired&quality=standard'), expired)
+    assert.equal(expired.status, 502)
+    assert.equal(expired.json().error.case, 'sign-in-needed')
   } finally {
     omni.stream = oldStream
   }

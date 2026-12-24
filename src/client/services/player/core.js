@@ -1138,8 +1138,8 @@ var mseFallbackToken = -1
   }
 
   /**
-   * The Host answers a refused stream with `{ ok:false, error:{ code, message } }`, and that
-   * message is the only part that says WHY (a CDN node refusing this client, a region lock).
+   * The Host answers a refused stream with a failure case or an unclassified
+   * message (for example a CDN refusal). Keep both for the playback decision.
    * The media element cannot see an HTTP answer at all: given the same URL it reports the
    * kernel's demuxer text instead, so the reason has to be read here.
    */
@@ -1148,6 +1148,7 @@ var mseFallbackToken = -1
       var message = body && body.error && typeof body.error.message === 'string' ? body.error.message.trim() : ''
       var failure = new Error(message === '' ? 'HTTP ' + response.status : message)
       failure.onlineStreamRefused = true
+      failure.case = body && body.error && typeof body.error.case === 'string' ? body.error.case : ''
       return failure
     })
   }
@@ -1281,7 +1282,7 @@ var mseFallbackToken = -1
         loudness.resolve()
         if (error && error.name === 'AbortError') return
         if (error && error.onlineStreamRefused === true) {
-          onError(error.message)
+          reportOnlineFailure(item, error)
           return
         }
         onError(error && typeof error.message === 'string' ? error.message : '')
@@ -1292,6 +1293,20 @@ var mseFallbackToken = -1
   // 这里只负责执行：翻译文案、累加错误连击、决定跳下一首还是停住。
   function onlineFailureText(caseId, params) {
     return t(PlayerOnlineFailure.keyOf(caseId), params)
+  }
+
+  // The session can expire between stream-info and the real request (#40).
+  // Use the same translation and stop/skip policy for preflight, Blob and MSE.
+  function reportOnlineFailure(item, info) {
+    if (info.onlineStreamRefused && !info.case) {
+      onError(info.message)
+      return
+    }
+    showToast(
+      onlineFailureText(info.case, { source: sourceLabelOf(item.onlineProvider) }),
+      PlayerOnlineFailure.SKIP_DELAY_MS,
+    )
+    onlineFailureSkipOrStop(info.case)
   }
 
   /** Folia's stop/skip decision for one classified failure. */
@@ -1343,12 +1358,8 @@ var mseFallbackToken = -1
             return
           }
           if (info && info.ok === false) {
-            showToast(
-              onlineFailureText(info.case, { source: sourceLabelOf(item.onlineProvider) }),
-              PlayerOnlineFailure.SKIP_DELAY_MS,
-            )
             loudness.resolve()
-            onlineFailureSkipOrStop(info.case)
+            reportOnlineFailure(item, info)
             return
           }
           if (info && typeof info.quality === 'string' && info.quality !== '') {
@@ -1614,7 +1625,7 @@ var mseFallbackToken = -1
         // audio, it only turns the answer into Chromium's DEMUXER_ERROR_COULD_NOT_OPEN.
         if (error && error.onlineStreamRefused === true) {
           loudness.resolve()
-          onError(error.message)
+          reportOnlineFailure(item, error)
           return
         }
         startOnlineBlob(item, token, loudness)

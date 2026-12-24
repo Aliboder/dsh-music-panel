@@ -54,8 +54,28 @@ const catchEnd = player.indexOf('startOnlineBlob(item, token, loudness)', catchS
 assert.ok(catchStart >= 0 && catchEnd > catchStart, 'the MSE catch handles a refusal before the direct fallback')
 const refusalBranch = player.slice(catchStart, catchEnd)
 assert.match(refusalBranch, /error\.onlineStreamRefused === true/, 'the catch distinguishes a refused stream')
-assert.match(refusalBranch, /onError\(error\.message\)/, 'the reason the Host gave is what the toast says')
+assert.match(refusalBranch, /reportOnlineFailure\(item, error\)/, 'report the refusal before falling back')
+assert.equal(player.match(/reportOnlineFailure\(item, error\)/g)?.length, 2, 'both Blob and MSE handle the case')
 assert.match(refusalBranch, /loudness\.resolve\(\)/, 'the loudness gate is released on the refusal path')
+
+// Run the actual response reader and policy dispatch without a media element.
+function playerFunction(name) {
+  const start = player.indexOf('function ' + name + '(')
+  assert.ok(start >= 0, name)
+  return player.slice(start, player.indexOf('\n  }', start) + 4)
+}
+const policy = read('src/client/services/player/engine/online-failure.js')
+const events = []
+const handlers = new Function('showToast', 'onlineFailureSkipOrStop', 'onError', 'sourceLabelOf', 't',
+  [policy, ...['onlineStreamFailure', 'onlineFailureText', 'reportOnlineFailure'].map(playerFunction),
+    'return { onlineStreamFailure, reportOnlineFailure }'].join('\n'))(
+  msg => events.push(msg), id => events.push(id), reason => events.push(reason), id => id, key => key,
+)
+for (const info of [{ case: 'sign-in-needed', message: 'QQMusicApi login required' }, { message: 'CDN 403' }]) {
+  const refusal = await handlers.onlineStreamFailure({ status: 502, json: async () => ({ error: info }) })
+  handlers.reportOnlineFailure({ onlineProvider: 'qq' }, refusal)
+}
+assert.deepEqual(events, ['online.failSignIn', 'sign-in-needed', 'CDN 403'])
 
 // ── kernel text never reaches the toast ────────────────────────────────────
 assert.match(player, /if \(isBrowserMediaFailureText\(reason\)\)/, 'onError filters browser pipeline text')
