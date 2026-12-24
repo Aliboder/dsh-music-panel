@@ -52,14 +52,16 @@ function startExternalLyrics() {
 function useLyricDisplay(snap, time, force) {
   var remote = useStore(mpExternalLyrics)
   var enabled = Boolean(remote.track && (force || (!snap.playing && !remote.paused)))
+  // The composer supplies its own frame clock. Only snapshot-based screens need a pulse.
+  var needsPulse = enabled && time !== null && !remote.paused
   var pulse = useState(0)
   useEffect(function () {
-    if (!enabled || remote.paused) return undefined
+    if (!needsPulse) return undefined
     var timer = setInterval(function () { pulse[1](function (value) { return value + 1 }) }, 200)
     return function () { clearInterval(timer) }
-  }, [enabled, remote.paused])
-  if (!enabled) return { snap: snap, time: time }
-  return { snap: { queue: [remote.track], index: 0, playing: !remote.paused, duration: remote.track.durationSec },
+  }, [needsPulse])
+  if (!enabled) return { snap: snap, time: time, external: false }
+  return { external: true, snap: { queue: [remote.track], index: 0, playing: !remote.paused, duration: remote.track.durationSec },
     time: { currentTime: mpExternalSeconds(), duration: remote.track.durationSec, clipStartMs: 0 } }
 }
 

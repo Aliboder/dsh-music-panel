@@ -305,6 +305,7 @@
     "src/client/components/ui/fx.js",
     "src/client/components/ui/lyric-segmentation.js",
     "src/client/components/ui/composer/text.js",
+    "src/client/components/ui/composer/clock.js",
     "src/client/components/ui/composer/lyric-text.js",
     "src/client/components/ui/composer/eq.js",
     "src/client/components/ui/composer/accent.js",

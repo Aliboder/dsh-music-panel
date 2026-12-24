@@ -17,48 +17,29 @@ function composerBands(wave) {
   })
 }
 
-/** 输入框前的波形：逐帧读播放器频谱，暂停/无频谱时落平。 */
+/** 频谱和歌词共用帧订阅。只变换柱高，避免反复触发布局。 */
 function ComposerEq(props) {
   var barsRef = useRef([])
-  var frameRef = useRef(0)
-  var playing = props.playing === true
-  useEffect(function () {
+  var clock = props.clock
+  useLayoutEffect(function () {
     var levels = [0, 0, 0, 0]
     function paint() {
+      var wave = null
+      var moving = clock.playing && !clock.reduced
+      if (moving) {
+        try { wave = typeof player.getWave === 'function' ? player.getWave() : null } catch (error) { wave = null }
+      }
+      var bands = moving ? composerBands(wave) : null
       for (var i = 0; i < levels.length; i += 1) {
+        levels[i] = moving ? levels[i] * 0.55 + bands[i] * 0.45 : clock.playing ? 0.33 : 0
         var bar = barsRef.current[i]
-        if (bar) bar.style.height = (3 + levels[i] * 9).toFixed(1) + 'px'
+        var transform = 'scaleY(' + ((3 + levels[i] * 6) / 9).toFixed(3) + ')'
+        if (bar && bar.style.transform !== transform) bar.style.transform = transform
       }
     }
-    if (!playing) {
-      paint()
-      return undefined
-    }
-    var reduced = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
-      levels = [0.3, 0.3, 0.3, 0.3]
-      paint()
-      return undefined
-    }
-    var stopped = false
-    function tick() {
-      if (stopped) return
-      var wave = null
-      try { wave = typeof player.getWave === 'function' ? player.getWave() : null } catch (error) { wave = null }
-      var bands = composerBands(wave)
-      for (var i = 0; i < levels.length; i += 1) levels[i] = levels[i] * 0.55 + bands[i] * 0.45
-      paint()
-      frameRef.current = window.requestAnimationFrame(tick)
-    }
-    frameRef.current = window.requestAnimationFrame(tick)
-    return function () {
-      stopped = true
-      if (frameRef.current) window.cancelAnimationFrame(frameRef.current)
-      frameRef.current = 0
-    }
-  }, [playing])
-  return h('span', { className: 'mp-composer-eq' + (playing ? '' : ' is-paused'), 'aria-hidden': 'true' },
+    return clock.subscribe(paint)
+  }, [clock])
+  return h('span', { className: 'mp-composer-eq', 'aria-hidden': 'true' },
     [0, 1, 2, 3].map(function (index) {
       return h('i', { key: index, ref: function (element) { barsRef.current[index] = element } })
     }),

@@ -288,17 +288,6 @@ var MP_THEME_CSS_OVERLAYS = [
   '.mp-color-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer}',
   '.mp-color-chip.is-on{border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-label-primary)}',
   '.mp-color-custom input{width:18px;height:18px;padding:0;border:0;background:transparent;cursor:pointer}',
-  // 输入框歌词的逐词填充：未唱的词用 tertiary，唱到的词由行内样式覆盖成 business primary / 自定义色。
-  // 输入框歌词前的波形：高度由实时频谱逐帧写入（没有循环动画）。
-  '.mp-composer-eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;flex:none;margin-right:1px}',
-  '.mp-composer-eq i{width:2px;height:3px;border-radius:1px;background:var(--mp-composer-accent,var(--dsw-alias-state-business-primary,#7aaaff));transition:height 70ms linear}',
-  // 逐词：颜色由行内渐变给出（不做 color 过渡，避免一帧闪）；放大只走 transform 过渡。
-  '.mp-composer-lyric-word{display:inline-block;color:var(--dsw-alias-label-tertiary,#8a8a93);transform:scale(1);transform-origin:50% 78%;transition:transform 180ms cubic-bezier(.22,.8,.24,1)}',
-  // 词与词之间的原文（空格等）：原文可能包含连续空格，按原样保留。
-  '.mp-composer-lyric-glue{white-space:pre}',
-  // 拉丁词预留左右 1px 呼吸空间，放大时不会与邻词贴住；CJK 字符之间不加。
-  '.mp-composer-lyric-word.is-latin{margin-inline:2px}',
-  '.mp-composer-lyric-word.is-current{transform:scale(1.12);will-change:transform;text-shadow:0 0 8px color-mix(in srgb,var(--mp-composer-accent,var(--dsw-alias-state-business-primary,#7aaaff)) 42%,transparent)}',
   '.mpv3-page-head-main{display:flex;align-items:baseline;gap:10px;min-width:0}',
   '.mpv3-page-actions{display:flex;align-items:center;gap:8px;flex:none}',
   '.mp-prefs-wrap{position:relative}',

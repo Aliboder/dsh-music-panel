@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "d69d2c4670ee"
+    var CLIENT_BUILD = "4c449c369e71"
 
     // ── src/client/app/runtime.js
     /**
@@ -15539,6 +15539,7 @@ window.__ModuleLoader__.load({
         applyLyricLineRules: () => applyLyricLineRules,
         applyLyricStaffPolicy: () => applyLyricStaffPolicy,
         applyLyricWordSegmentation: () => applyLyricWordSegmentation,
+        buildRemoteLyricSegments: () => buildRemoteLyricSegments,
         buildSegmentationBoundaries: () => buildSegmentationBoundaries,
         buildSegmentationExportText: () => buildSegmentationExportText,
         clearLyricOffsets: () => clearLyricOffsets,
@@ -15549,6 +15550,7 @@ window.__ModuleLoader__.load({
         ensureLyricDataRenderHints: () => ensureLyricDataRenderHints,
         getLyricLineSegmentationKey: () => getLyricLineSegmentationKey,
         isIcuFoliaReady: () => isIcuFoliaReady,
+        isInterludeLine: () => isInterludeLine6,
         isLyricSegmentationRecord: () => isLyricSegmentationRecord,
         isPureMusicLyricLines: () => isPureMusicLyricLines,
         isPureMusicLyricText: () => isPureMusicLyricText,
@@ -18463,6 +18465,164 @@ window.__ModuleLoader__.load({
           }
           return ensureLyricDataRenderHints(parsed);
         }
+      };
+
+      // folia/src/utils/lyrics/graphemeTiming.ts
+      var graphemeSegmenter2 = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
+      var splitLyricGraphemes2 = (text) => {
+        if (!text) {
+          return [];
+        }
+        if (graphemeSegmenter2) {
+          return Array.from(graphemeSegmenter2.segment(text), ({ segment }) => segment);
+        }
+        return Array.from(text);
+      };
+      var buildEvenGraphemeTimings = (text, startTime, endTime, wordIndex) => {
+        const graphemes = splitLyricGraphemes2(text);
+        if (graphemes.length === 0) {
+          return [];
+        }
+        const duration = Math.max(endTime - startTime, 0);
+        const unitDuration = duration / graphemes.length;
+        return graphemes.map((char, index) => ({
+          char,
+          startTime: startTime + unitDuration * index,
+          endTime: index === graphemes.length - 1 ? endTime : startTime + unitDuration * (index + 1),
+          ...typeof wordIndex === "number" ? { wordIndex } : {}
+        }));
+      };
+      var buildWordGraphemeTimings = (word, wordIndex) => {
+        if (!word.syllables?.length) {
+          return buildEvenGraphemeTimings(word.text, word.startTime, word.endTime, wordIndex);
+        }
+        return word.syllables.flatMap(
+          (syllable) => buildEvenGraphemeTimings(syllable.text, syllable.startTime, syllable.endTime, wordIndex)
+        );
+      };
+      var findGraphemeSequence = (source, target, fromIndex) => {
+        if (target.length === 0) {
+          return fromIndex;
+        }
+        for (let index = fromIndex; index <= source.length - target.length; index += 1) {
+          let matched = true;
+          for (let targetIndex = 0; targetIndex < target.length; targetIndex += 1) {
+            if (source[index + targetIndex] !== target[targetIndex]) {
+              matched = false;
+              break;
+            }
+          }
+          if (matched) {
+            return index;
+          }
+        }
+        return -1;
+      };
+      var buildLineGraphemeTimeline = (line) => {
+        const lineGraphemes = splitLyricGraphemes2(line.fullText);
+        if (lineGraphemes.length === 0) {
+          return [];
+        }
+        if (line.words.length === 0) {
+          return buildEvenGraphemeTimings(line.fullText, line.startTime, line.endTime);
+        }
+        const timeline = [];
+        let cursor = 0;
+        let lastResolvedTime = line.startTime;
+        line.words.forEach((word, wordIndex) => {
+          const wordGraphemes = splitLyricGraphemes2(word.text);
+          if (wordGraphemes.length === 0) {
+            return;
+          }
+          const matchedStart = findGraphemeSequence(lineGraphemes, wordGraphemes, cursor);
+          const start = matchedStart >= 0 ? matchedStart : cursor;
+          const end = Math.min(start + wordGraphemes.length, lineGraphemes.length);
+          for (let gapIndex = cursor; gapIndex < start; gapIndex += 1) {
+            timeline[gapIndex] = {
+              char: lineGraphemes[gapIndex],
+              startTime: word.startTime,
+              endTime: word.startTime
+            };
+          }
+          const wordTimings = buildWordGraphemeTimings(word, wordIndex);
+          for (let localIndex = 0; localIndex < end - start; localIndex += 1) {
+            const timing = wordTimings[localIndex] ?? buildEvenGraphemeTimings(
+              wordGraphemes[localIndex] ?? "",
+              word.startTime,
+              word.endTime,
+              wordIndex
+            )[0];
+            if (!timing) {
+              continue;
+            }
+            timeline[start + localIndex] = {
+              ...timing,
+              char: lineGraphemes[start + localIndex]
+            };
+            lastResolvedTime = Math.max(lastResolvedTime, timing.endTime);
+          }
+          cursor = Math.max(cursor, end);
+        });
+        for (let index = 0; index < lineGraphemes.length; index += 1) {
+          if (timeline[index]) {
+            continue;
+          }
+          timeline[index] = {
+            char: lineGraphemes[index],
+            startTime: lastResolvedTime,
+            endTime: lastResolvedTime
+          };
+        }
+        return timeline;
+      };
+
+      // folia/src/components/remote/remoteLyricText.ts
+      var ROMANIZATION_HEIGHT = 1 + 15;
+      var WHITESPACE_ONLY = /^\s+$/;
+      var buildRemoteLyricSegments = (line) => {
+        if (!line.words?.length) {
+          return [];
+        }
+        const pieces = [];
+        const piecesByWord = /* @__PURE__ */ new Map();
+        let current = null;
+        const flush = () => {
+          if (current && current.text) {
+            pieces.push(current);
+            if (current.wordIndex !== void 0) {
+              piecesByWord.set(current.wordIndex, [...piecesByWord.get(current.wordIndex) ?? [], current]);
+            }
+          }
+          current = null;
+        };
+        for (const grapheme of buildLineGraphemeTimeline(line)) {
+          if (!grapheme) {
+            continue;
+          }
+          const word = WHITESPACE_ONLY.test(grapheme.char) || grapheme.wordIndex === void 0 ? void 0 : line.words[grapheme.wordIndex];
+          const wordIndex = word ? grapheme.wordIndex : void 0;
+          if (!current || wordIndex !== current.wordIndex) {
+            flush();
+            current = word ? { text: "", timed: true, startTime: word.startTime, endTime: word.endTime, wordIndex, length: 0 } : { text: "", timed: false, startTime: grapheme.startTime, endTime: grapheme.startTime, length: 0 };
+          }
+          current.text += grapheme.char;
+          current.length += 1;
+        }
+        flush();
+        piecesByWord.forEach((wordPieces, wordIndex) => {
+          if (wordPieces.length < 2) {
+            return;
+          }
+          const word = line.words[wordIndex];
+          const totalLength = wordPieces.reduce((sum, piece) => sum + piece.length, 0);
+          let startTime = word.startTime;
+          wordPieces.forEach((piece, index) => {
+            piece.startTime = startTime;
+            startTime = index === wordPieces.length - 1 ? word.endTime : startTime + (word.endTime - word.startTime) * (piece.length / totalLength);
+            piece.endTime = startTime;
+          });
+        });
+        return pieces.map(({ text, timed, startTime, endTime }) => ({ text, timed, startTime, endTime }));
       };
 
       // src/client/utils/lyrics/parse/enhancedLrcSerializer.ts
@@ -40133,17 +40293,6 @@ window.__ModuleLoader__.load({
       '.mp-color-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer}',
       '.mp-color-chip.is-on{border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-label-primary)}',
       '.mp-color-custom input{width:18px;height:18px;padding:0;border:0;background:transparent;cursor:pointer}',
-      // 输入框歌词的逐词填充：未唱的词用 tertiary，唱到的词由行内样式覆盖成 business primary / 自定义色。
-      // 输入框歌词前的波形：高度由实时频谱逐帧写入（没有循环动画）。
-      '.mp-composer-eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;flex:none;margin-right:1px}',
-      '.mp-composer-eq i{width:2px;height:3px;border-radius:1px;background:var(--mp-composer-accent,var(--dsw-alias-state-business-primary,#7aaaff));transition:height 70ms linear}',
-      // 逐词：颜色由行内渐变给出（不做 color 过渡，避免一帧闪）；放大只走 transform 过渡。
-      '.mp-composer-lyric-word{display:inline-block;color:var(--dsw-alias-label-tertiary,#8a8a93);transform:scale(1);transform-origin:50% 78%;transition:transform 180ms cubic-bezier(.22,.8,.24,1)}',
-      // 词与词之间的原文（空格等）：原文可能包含连续空格，按原样保留。
-      '.mp-composer-lyric-glue{white-space:pre}',
-      // 拉丁词预留左右 1px 呼吸空间，放大时不会与邻词贴住；CJK 字符之间不加。
-      '.mp-composer-lyric-word.is-latin{margin-inline:2px}',
-      '.mp-composer-lyric-word.is-current{transform:scale(1.12);will-change:transform;text-shadow:0 0 8px color-mix(in srgb,var(--mp-composer-accent,var(--dsw-alias-state-business-primary,#7aaaff)) 42%,transparent)}',
       '.mpv3-page-head-main{display:flex;align-items:baseline;gap:10px;min-width:0}',
       '.mpv3-page-actions{display:flex;align-items:center;gap:8px;flex:none}',
       '.mp-prefs-wrap{position:relative}',
@@ -40480,24 +40629,19 @@ window.__ModuleLoader__.load({
       // The strip must keep its box even when the host composer stack is tight (the hero/empty
       // session): without flex:none its overflow:hidden made min-height 0, so it shrank and the
       // glyphs were clipped. The decorative mask moved into the viewport only.
-      '.mp-composer-lyrics{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:calc(100% - var(--dsh-composer-side-clearance,0px) - var(--dsh-composer-side-clearance,0px));max-width:var(--dsh-composer-card-max-width,100%);flex:0 0 auto;min-height:calc(24px + var(--dsh-content-font-delta,0px));margin:0 auto 6px;padding:0 2px;color:var(--dsw-alias-label-secondary,#cfd3d6);font-family:var(--dsw-font-family,inherit);font-size:calc(12px + var(--dsh-content-font-delta,0px));line-height:calc(20px + var(--dsh-content-font-delta,0px));overflow:visible;white-space:nowrap;position:relative;z-index:2}',
-      '.mp-composer-lyric-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--mp-composer-accent,var(--dsw-alias-label-tertiary,#8a8a93));opacity:.9}',
+      '.mp-composer-lyrics{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:calc(100% - var(--dsh-composer-side-clearance,0px) - var(--dsh-composer-side-clearance,0px));max-width:var(--dsh-composer-card-max-width,100%);flex:0 0 auto;min-height:calc(24px + var(--dsh-content-font-delta,0px));margin:0 auto 6px;padding:0 2px;color:var(--dsw-alias-label-secondary);font-family:var(--dsw-font-family,inherit);font-size:calc(12px + var(--dsh-content-font-delta,0px));line-height:calc(20px + var(--dsh-content-font-delta,0px));overflow:visible;white-space:nowrap;position:relative;z-index:2}',
+      '.mp-composer-lyric-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--mp-composer-accent,var(--dsw-alias-label-tertiary));opacity:.9}',
       '.mp-composer-lyric-icon svg{width:calc(12px + var(--dsh-content-font-delta,0px));height:calc(12px + var(--dsh-content-font-delta,0px))}',
-      '.mp-composer-lyric-viewport{position:relative;display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;height:calc(22px + var(--dsh-content-font-delta,0px));padding-inline:5px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%)}',
-      '.mp-composer-lyric-layer{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap}',
-      '.mp-composer-lyric-layer.is-entering{animation:mp-composer-lyric-enter .32s cubic-bezier(.22,.8,.24,1) both}',
-      '.mp-composer-lyric-layer.is-leaving{position:absolute;left:0;top:0;animation:mp-composer-lyric-leave .32s cubic-bezier(.22,.8,.24,1) both;pointer-events:none;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-      // 不要在这里 overflow:hidden：放大后的词会超出内容盒，由视口的左右内边距负责留白，
-      // 否则行尾最后一个词的右侧会被裁掉一小截（用户截图里的问题）。
-      // 原文不参与收缩：被压窄的盒子留着 nowrap 的文字，文字会画到译文身上（重叠）。
-      // overflow 仍然不开（放大后的词要能溢出内容盒）；原文自己超长时由视口 overflow:hidden
-      // 兜底，和没有译文时是同一种表现。译文先让位：放不下就省略，挤没了就整段不显示。
-      '.mp-composer-lyric-main{flex:0 0 auto;min-width:0}',
-      '.mp-composer-lyric-trans{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(11px + var(--dsh-content-font-delta-secondary,0px));color:var(--dsw-alias-label-tertiary,#8a8a93)}',
+      '.mp-composer-eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;flex:none;margin-right:1px}',
+      '.mp-composer-eq i{width:2px;height:9px;border-radius:var(--dsw-radius-xs);background:var(--mp-composer-accent,var(--dsw-alias-state-business-primary));transform-origin:bottom;transform:scaleY(.333)}',
+      '.mp-composer-lyric-viewport{position:relative;display:inline-flex;align-items:center;flex:1;min-width:0;max-width:100%;height:calc(22px + var(--dsh-content-font-delta,0px));padding-inline:5px;overflow:hidden}',
+      '.mp-composer-lyric-layer{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;white-space:nowrap}',
+      // 只让译文收缩，原文等宽留在视口内，避免窄窗时原文和译文重叠。
+      '.mp-composer-lyric-main{flex:0 0 auto;min-width:0;white-space:pre;color:var(--mp-composer-accent,var(--dsw-alias-state-business-primary))}',
+      // Folia remote.css 的填色区间。起止点也按渐变绘制，避免字形抗锯齿变化。
+      '.mp-composer-lyric-word{display:inline-block;color:transparent;background-image:linear-gradient(90deg,var(--mp-composer-accent,var(--dsw-alias-state-business-primary)) calc(var(--remote-fill,0%) * 1.16 - 16%),var(--dsw-alias-label-tertiary) calc(var(--remote-fill,0%) * 1.16));-webkit-background-clip:text;background-clip:text}',
+      '.mp-composer-lyric-trans{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(11px + var(--dsh-content-font-delta-secondary,0px));color:var(--dsw-alias-label-tertiary)}',
       '.mp-composer-lyric-trans::before{content:"·";margin-right:5px;opacity:.6}',
-      '@keyframes mp-composer-lyric-enter{from{opacity:.25;transform:translate3d(0,100%,0)}to{opacity:1;transform:translate3d(0,0,0)}}',
-      '@keyframes mp-composer-lyric-leave{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:.18;transform:translate3d(0,-100%,0)}}',
-      '@media (prefers-reduced-motion:reduce){.mp-composer-lyric-layer.is-entering{animation:none}.mp-composer-lyric-layer.is-leaving{display:none;animation:none}}',
       '.mp-composer-lyrics.is-empty{display:none}',
       '.mp-composer-cluster{display:flex;align-items:center;gap:2px}',
       // The composer's queue opens in the top layer (popover); the wrapper carries no chrome of
@@ -47225,14 +47369,16 @@ window.__ModuleLoader__.load({
     function useLyricDisplay(snap, time, force) {
       var remote = useStore(mpExternalLyrics)
       var enabled = Boolean(remote.track && (force || (!snap.playing && !remote.paused)))
+      // The composer supplies its own frame clock. Only snapshot-based screens need a pulse.
+      var needsPulse = enabled && time !== null && !remote.paused
       var pulse = useState(0)
       useEffect(function () {
-        if (!enabled || remote.paused) return undefined
+        if (!needsPulse) return undefined
         var timer = setInterval(function () { pulse[1](function (value) { return value + 1 }) }, 200)
         return function () { clearInterval(timer) }
-      }, [enabled, remote.paused])
-      if (!enabled) return { snap: snap, time: time }
-      return { snap: { queue: [remote.track], index: 0, playing: !remote.paused, duration: remote.track.durationSec },
+      }, [needsPulse])
+      if (!enabled) return { snap: snap, time: time, external: false }
+      return { external: true, snap: { queue: [remote.track], index: 0, playing: !remote.paused, duration: remote.track.durationSec },
         time: { currentTime: mpExternalSeconds(), duration: remote.track.durationSec, clipStartMs: 0 } }
     }
 
@@ -65414,64 +65560,50 @@ window.__ModuleLoader__.load({
       return ''
     }
 
-    /** The strip reads {time, text, translation}; Folia's lines carry the same data. */
-    /** 按字符数把一段文本铺到 [start, end) 上：没有可靠逐词时间时用它保证仍能逐字填充。 */
-    function composerDistributeWords(parts, start, end) {
-      var list = parts.filter(function (part) { return part !== '' })
-      if (list.length === 0) return []
-      if (!(end > start)) end = start + Math.max(2, Math.min(8, String(list.join('')).length * 0.25))
-      var total = list.reduce(function (sum, part) { return sum + Math.max(1, Array.from(part).length) }, 0)
-      var at = start
-      return list.map(function (part) {
-        var weight = Math.max(1, Array.from(part).length)
-        var span = (end - start) * (weight / total)
-        var word = { text: part, start: at, end: at + span }
-        at += span
-        return word
+    // Folia also synthesises words for plain LRC. Only the source's own flag can
+    // distinguish those placeholders from a real word timeline.
+    function composerLyricRows(result) {
+      var timed = result.isWordByWord === true
+      return (Array.isArray(result.lyrics) ? result.lyrics : []).filter(function (line) {
+        return line && isFinite(mpLineStart(line)) && !MPFoliaLyrics.isInterludeLine(line)
+      }).map(function (line) {
+        return {
+          time: mpLineStart(line),
+          end: mpLineEnd(line),
+          text: String(line.fullText !== undefined ? line.fullText : line.text || ''),
+          translation: firstComposerTranslation(line.translation),
+          words: timed && Array.isArray(line.words) ? line.words : [],
+        }
       })
     }
 
-    function composerLyricRows(lines) {
-      var source = Array.isArray(lines) ? lines : []
-      return source.map(function (line, index) {
-        var text = String(line.fullText !== undefined ? line.fullText : line.text || '')
-        var start = Number(mpLineStart(line)) || 0
-        var nextAt = index + 1 < source.length ? Number(mpLineStart(source[index + 1])) : NaN
-        var end = Number(mpLineEnd(line))
-        if (!isFinite(end) || end <= start) {
-          end = isFinite(nextAt) && nextAt > start ? nextAt : start + Math.max(2, Math.min(8, text.length * 0.25))
+    // Adapt the plugin's legacy QRC spacing before passing ONE visible row to
+    // Folia. Never guess a match for a broken or out-of-order word timeline.
+    function composerSegments(row) {
+      if (!row || !row.words.length) return []
+      var words = []
+      var previous = -Infinity
+      for (var i = 0; i < row.words.length; i += 1) {
+        var word = row.words[i]
+        if (!word || !word.text) continue
+        var start = Number(word.startTime)
+        var end = Number(word.endTime)
+        if (!isFinite(start) || !isFinite(end) || end < start || start < previous) return []
+        words.push({ text: String(word.text), start: start, end: end })
+        previous = start
+      }
+      var chunks = composerWordChunks(words, row.text)
+      if (!chunks) return []
+      var source = { fullText: '', startTime: row.time, endTime: row.end, words: [] }
+      chunks.forEach(function (chunk) {
+        if (!chunk.word) {
+          source.fullText += chunk.glue
+          return
         }
-        // 逐词时间：与播放页同一份 Folia Line 的 words（text/startTime/endTime）。
-        var words = (Array.isArray(line.words) ? line.words : [])
-          .filter(function (word) { return word && String(word.text || '') !== '' })
-          .map(function (word) {
-            return {
-              text: String(word.text || ''),
-              start: Number(word.startTime) || 0,
-              end: Number(word.endTime) || 0,
-            }
-          })
-        // 逐词时间可用的条件：至少两个词、时间单调、跨度覆盖这行的过半时间。
-        var timed = words.length > 1 && words[0].start >= start - 1 && words[0].start < end
-        var lastStart = -Infinity
-        words.forEach(function (word) {
-          if (word.start < lastStart - 0.01) timed = false
-          if (word.end < word.start) timed = false
-          lastStart = word.start
-        })
-        if (timed && words[words.length - 1].end - words[0].start < (end - start) * 0.4) timed = false
-        if (!timed) {
-          // 逐行歌词（LRC）或时间不可信的来源：拆成字符，按字符数铺满整行。
-          var units = Array.from(text)
-          words = composerDistributeWords(units, start, end)
-        }
-        return {
-          time: start,
-          text: text,
-          translation: typeof line.translation === 'string' ? line.translation : '',
-          words: words,
-        }
+        source.fullText += chunk.word.text
+        source.words.push({ text: chunk.word.text, startTime: chunk.word.start, endTime: chunk.word.end })
       })
+      return MPFoliaLyrics.buildRemoteLyricSegments(source)
     }
 
     /**
@@ -65537,112 +65669,165 @@ window.__ModuleLoader__.load({
       return chunks
     }
 
+    // ── src/client/components/ui/composer/clock.js
+    /**
+     * 输入框只有一个帧循环，读当前发声的 deck（含 HiFi / 试听）或外部播放器。
+     * 沿用 Folia remote/useRemoteClock 的订阅接口，直接读播放器，避免再次外推时间。
+     */
+    function composerPlaybackSeconds(external, offsetMs, globalOffsetMs) {
+      if (external) return lyricClock(mpExternalSeconds(), offsetMs, globalOffsetMs)
+      var playback = player.getPlaybackTime()
+      return lyricClock(playback.currentTime + (Number(playback.clipStartMs) || 0) / 1000, offsetMs, globalOffsetMs)
+    }
+
+    function createComposerClock(external, offsetMs, globalOffsetMs) {
+      var listeners = new Set()
+      function read() { return composerPlaybackSeconds(external, offsetMs, globalOffsetMs) }
+      var time = read()
+      var clock = {
+        getTime: function () { return time },
+        playing: false,
+        reduced: false,
+        jumped: false,
+        subscribe: function (listener) {
+          listeners.add(listener)
+          return function () { listeners.delete(listener) }
+        },
+        start: function (root, playing) {
+          var motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+          var visible = true
+          var stopped = false
+          var frame = null
+          var observer = null
+          clock.playing = playing
+          function tick() {
+            frame = null
+            if (stopped || !visible || document.hidden) return
+            var next = read()
+            clock.jumped = next < time - 0.05 || next > time + 0.35
+            clock.reduced = motion.matches
+            time = next
+            listeners.forEach(function (listener) { listener() })
+            if (playing && !stopped) frame = mpRequestVisualFrame(tick)
+          }
+          function refresh() {
+            if (frame !== null) mpCancelVisualFrame(frame)
+            tick()
+          }
+          if (typeof IntersectionObserver === 'function') {
+            observer = new IntersectionObserver(function (entries) {
+              visible = entries[entries.length - 1].isIntersecting
+              refresh()
+            })
+            observer.observe(root)
+          }
+          // Paused seeking still changes the position. It never needs a polling loop.
+          var off = !playing && !external ? player.subscribeTime(refresh) : null
+          document.addEventListener('visibilitychange', refresh)
+          motion.addEventListener('change', refresh)
+          tick()
+          return function () {
+            stopped = true
+            if (frame !== null) mpCancelVisualFrame(frame)
+            if (observer) observer.disconnect()
+            if (off) off()
+            document.removeEventListener('visibilitychange', refresh)
+            motion.removeEventListener('change', refresh)
+          }
+        },
+      }
+      return clock
+    }
+
+    // lyricActiveIndex already changes the current line 50 ms early. Use that
+    // boundary for both halves of the transition. Fill always uses the raw clock.
+    function composerLineMotion(time, start, next, simple, skipEntry) {
+      var elapsed = time - start + 0.05
+      var remaining = next - time - 0.05
+      if (simple || next - start < 0.75) {
+        var fade = skipEntry ? 1 : Math.max(0, Math.min(1, elapsed / 0.08))
+        return { y: 0, opacity: 1 - 0.48 * Math.pow(1 - fade, 3) }
+      }
+      var enter = skipEntry ? 0 : Math.pow(1 - Math.max(0, Math.min(1, elapsed / 0.16)), 3)
+      var leave = Math.pow(1 - Math.max(0, Math.min(1, remaining / 0.09)), 2)
+      return { y: 4 * enter - 3 * leave, opacity: (1 - enter) * (1 - leave) }
+    }
+
     // ── src/client/components/ui/composer/lyric-text.js
     /**
-     * 歌词内容与文本组件。
+     * Folia RemoteLyricBlock 的 paint：始终用同一渐变，只有进度变化才写 CSS。
+     * 离场时仍是同一行 DOM，保留字距和已唱颜色，换行时只替换一次内容。
      */
-    function composerLyricContent(entry, clockValue) {
-      var translation = firstComposerTranslation(entry.translation)
-      var clock = typeof clockValue === 'number' ? clockValue : null
-      // 逐词精确时间：每个词按自己的 startTime/endTime 上色；正在唱的那个词内部再做一次渐变，
-      // 和播放页的字词计时同源（Folia Line.words）。没有逐词数据的行退回整行文本。
-      var HIGHLIGHT = 'var(--mp-composer-accent, var(--dsw-alias-state-business-primary, #7aaaff))'
-      var DIM = 'var(--dsw-alias-label-tertiary, #8a8a93)'
-      function wordStyle(word) {
-        if (clock === null) return undefined
-        var start = Number(word.start) || 0
-        var end = Number(word.end) || 0
-        if (clock < start) return { color: DIM }
-        if (!(end > start) || clock >= end) return { color: HIGHLIGHT }
-        // 成熟做法（Apple Music 风格的逐词组件如 am-lyrics 也是这样）：
-        // 颜色由一个带羽化边界的线性渐变给出，而不是硬切一半，过渡看起来更顺。
-        var p = Math.max(0, Math.min(1, (clock - start) / (end - start))) * 100
-        var lo = Math.max(0, p - 6)
-        var hi = Math.min(100, p + 6)
-        return {
-          backgroundImage: 'linear-gradient(90deg, ' + HIGHLIGHT + ' ' + lo.toFixed(1) + '%, ' + DIM + ' ' + hi.toFixed(1) + '%)',
-          WebkitBackgroundClip: 'text',
-          backgroundClip: 'text',
-          color: 'transparent',
-          WebkitTextFillColor: 'transparent',
-        }
-      }
-      // 当前正在唱的词：最后一个已开始的词，且还没到它的结束时间。
-      // 当前词 = 最后一个已经开始的词，一直保持到下一个词开始。
-      // （之前到词尾就取消，词与词之间会掉一帧，看起来像闪；也避免间隙里没有词被放大。）
-      var currentWord = -1
-      if (clock !== null && Array.isArray(entry.words)) {
-        for (var wordIndex = 0; wordIndex < entry.words.length; wordIndex += 1) {
-          if (clock >= (Number(entry.words[wordIndex].start) || 0)) currentWord = wordIndex
-        }
-      }
-      // 逐词渲染时把词间原文（空格等）作为 glue 一起渲染；找不到就退回整行文本。
-      var chunks = clock !== null && Array.isArray(entry.words) && entry.words.length > 0
-        ? composerWordChunks(entry.words, entry.text)
-        : null
-      var main = chunks !== null
-        ? h('span', { key: 'main', className: 'mp-composer-lyric-main' },
-            chunks.map(function (chunk, chunkIndex) {
-              if (chunk.word === undefined) {
-                return h('span', { key: 'g-' + chunkIndex, className: 'mp-composer-lyric-glue' }, chunk.glue)
-              }
-              return h('span', {
-                key: 'w-' + chunk.index,
-                className: 'mp-composer-lyric-word' + (chunk.word.latin ? ' is-latin' : '') + (chunk.index === currentWord ? ' is-current' : ''),
-                style: wordStyle(chunk.word),
-              }, chunk.word.text)
-            }),
-          )
-        : h('span', { key: 'main', className: 'mp-composer-lyric-main' }, entry.text)
-      return [
-        main,
-        translation
-          ? h('span', { key: 'trans', className: 'mp-composer-lyric-trans' }, translation)
-          : null,
-      ]
+    function composerPaintSegments(segments, nodes, painted, time, reduced) {
+      segments.forEach(function (segment, index) {
+        var node = nodes[index]
+        if (!node) return
+        var span = segment.endTime - segment.startTime
+        var fill = !reduced && segment.timed && span > 0
+          ? Math.round(Math.max(0, Math.min(1, (time - segment.startTime) / span)) * 1000) / 10
+          : (time >= segment.startTime ? 100 : 0)
+        if (painted[index] === fill) return
+        painted[index] = fill
+        node.style.setProperty('--remote-fill', fill + '%')
+      })
     }
 
     function ComposerLyricText(props) {
-      var line = props.line
-      var showTranslation = props.showTranslation === true
-      var text = line ? line.text : props.fallback
-      var translation = showTranslation && line ? firstComposerTranslation(line.translation) : ''
-      var key = (props.index >= 0 ? props.index : 'fallback') + '|' + text + '|' + translation
-      // 逐词数据必须跟着视图状态走：只存 text/translation 的话，渲染时拿不到 words。
-      var words = line && Array.isArray(line.words) ? line.words : []
-      var pair = useState(function () {
-        return { current: { key: key, text: text, translation: translation, words: words }, previous: null }
-      })
-      var view = pair[0]
-      var setView = pair[1]
-      useEffect(
-        function () {
-          setView(function (previous) {
-            if (previous.current && previous.current.key === key) return previous
-            return {
-              current: { key: key, text: text, translation: translation, words: words },
-              previous: previous.current,
-            }
-          })
-        },
-        [key, text, translation, line],
-      )
-      var current = view.current
-      var leaving = view.previous
-      return h(
-        'span',
-        { className: 'mp-composer-lyric-viewport' },
-        leaving
-          ? h(
-              'span',
-              { key: 'out-' + leaving.key, className: 'mp-composer-lyric-layer is-leaving', 'aria-hidden': 'true' },
-              composerLyricContent(leaving),
-            )
-          : null,
-        h(
-          'span',
-          { key: 'in-' + current.key, className: 'mp-composer-lyric-layer is-entering' },
-          composerLyricContent(current, props.clock),
+      var lines = props.lines
+      var clock = props.clock
+      var pair = useState(function () { return lyricActiveIndex(lines, clock.getTime()) })
+      var index = pair[0]
+      var setIndex = pair[1]
+      var line = lines[index] || null
+      var next = lines[index + 1]
+      var layerRef = useRef(null)
+      var nodesRef = useRef([])
+      var segments = useMemo(function () { return composerSegments(line) }, [line])
+      var translation = props.showTranslation && line ? line.translation : ''
+      var lastRow = useRef(null)
+
+      useLayoutEffect(function () {
+        var layer = layerRef.current
+        var painted = []
+        var skipEntry = !lastRow.current || lastRow.current.lines !== lines || lastRow.current.index + 1 !== index
+        lastRow.current = { lines: lines, index: index }
+        var requested = index
+        var start = line ? line.time : -Infinity
+        var end = next ? next.time : Infinity
+        function paint() {
+          var time = clock.getTime()
+          var active = lyricActiveIndex(lines, time)
+          if (requested !== active) {
+            requested = active
+            setIndex(active)
+          }
+          if (active !== index) return
+          if (clock.jumped) skipEntry = true
+          composerPaintSegments(segments, nodesRef.current, painted, time, clock.reduced)
+          var motion = clock.reduced || !clock.playing || clock.jumped
+            ? { y: 0, opacity: 1 }
+            : composerLineMotion(time, start, end, false, skipEntry)
+          var opacity = String(motion.opacity)
+          var transform = motion.y ? 'translateY(' + motion.y + 'px)' : ''
+          if (layer.style.opacity !== opacity) layer.style.opacity = opacity
+          if (layer.style.transform !== transform) layer.style.transform = transform
+        }
+        paint()
+        return clock.subscribe(paint)
+      }, [clock, lines, index, segments])
+
+      return h('span', { className: 'mp-composer-lyric-viewport' },
+        h('span', { ref: layerRef, className: 'mp-composer-lyric-layer' },
+          h('span', { className: 'mp-composer-lyric-main' },
+            segments.length === 0 ? (line ? line.text : props.fallback) : segments.map(function (segment, i) {
+              if (!segment.timed && /^\s+$/.test(segment.text)) return segment.text
+              return h('span', {
+                key: i, className: 'mp-composer-lyric-word',
+                ref: function (node) { nodesRef.current[i] = node },
+              }, segment.text)
+            }),
+          ),
+          translation ? h('span', { className: 'mp-composer-lyric-trans' }, translation) : null,
         ),
       )
     }
@@ -65667,48 +65852,29 @@ window.__ModuleLoader__.load({
       })
     }
 
-    /** 输入框前的波形：逐帧读播放器频谱，暂停/无频谱时落平。 */
+    /** 频谱和歌词共用帧订阅。只变换柱高，避免反复触发布局。 */
     function ComposerEq(props) {
       var barsRef = useRef([])
-      var frameRef = useRef(0)
-      var playing = props.playing === true
-      useEffect(function () {
+      var clock = props.clock
+      useLayoutEffect(function () {
         var levels = [0, 0, 0, 0]
         function paint() {
+          var wave = null
+          var moving = clock.playing && !clock.reduced
+          if (moving) {
+            try { wave = typeof player.getWave === 'function' ? player.getWave() : null } catch (error) { wave = null }
+          }
+          var bands = moving ? composerBands(wave) : null
           for (var i = 0; i < levels.length; i += 1) {
+            levels[i] = moving ? levels[i] * 0.55 + bands[i] * 0.45 : clock.playing ? 0.33 : 0
             var bar = barsRef.current[i]
-            if (bar) bar.style.height = (3 + levels[i] * 9).toFixed(1) + 'px'
+            var transform = 'scaleY(' + ((3 + levels[i] * 6) / 9).toFixed(3) + ')'
+            if (bar && bar.style.transform !== transform) bar.style.transform = transform
           }
         }
-        if (!playing) {
-          paint()
-          return undefined
-        }
-        var reduced = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-          && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        if (reduced) {
-          levels = [0.3, 0.3, 0.3, 0.3]
-          paint()
-          return undefined
-        }
-        var stopped = false
-        function tick() {
-          if (stopped) return
-          var wave = null
-          try { wave = typeof player.getWave === 'function' ? player.getWave() : null } catch (error) { wave = null }
-          var bands = composerBands(wave)
-          for (var i = 0; i < levels.length; i += 1) levels[i] = levels[i] * 0.55 + bands[i] * 0.45
-          paint()
-          frameRef.current = window.requestAnimationFrame(tick)
-        }
-        frameRef.current = window.requestAnimationFrame(tick)
-        return function () {
-          stopped = true
-          if (frameRef.current) window.cancelAnimationFrame(frameRef.current)
-          frameRef.current = 0
-        }
-      }, [playing])
-      return h('span', { className: 'mp-composer-eq' + (playing ? '' : ' is-paused'), 'aria-hidden': 'true' },
+        return clock.subscribe(paint)
+      }, [clock])
+      return h('span', { className: 'mp-composer-eq', 'aria-hidden': 'true' },
         [0, 1, 2, 3].map(function (index) {
           return h('i', { key: index, ref: function (element) { barsRef.current[index] = element } })
         }),
@@ -65769,11 +65935,22 @@ window.__ModuleLoader__.load({
      */
     function ComposerLyrics() {
       var prefs = usePrefs()
-      var display = useLyricDisplay(usePlayerSnapshot(), usePlayerTime())
+      var display = useLyricDisplay(usePlayerSnapshot(), null)
       var snap = display.snap
-      var time = display.time
-      var track = snap.queue[snap.index] || null
-      var trackPath = track ? track.path : ''
+      var track = snap.queue[snap.index]
+      if (!prefs.composerLyrics || !track || !track.path) return null
+      return h(ComposerLyricStrip, {
+        key: (display.external ? 'external:' : 'player:') + track.path,
+        track: track, prefs: prefs, playing: snap.playing === true, external: display.external,
+      })
+    }
+
+    // A new song gets a fresh row, offset and subscription even if its first lyric is identical.
+    function ComposerLyricStrip(props) {
+      var prefs = props.prefs
+      var track = props.track
+      var trackPath = track.path
+      var stripRef = useRef(null)
       var pair = useState([])
       var lines = pair[0]
       var setLines = pair[1]
@@ -65811,39 +65988,31 @@ window.__ModuleLoader__.load({
 
       useEffect(
         function () {
-          if (prefs.composerLyrics !== true || trackPath === '') {
-            setLines([])
-            setLyricOffsetMs(0)
-            docRef.current = null
-            return undefined
-          }
           var cancelled = false
           // A changed source setting invalidates the shared load before reading it again.
           if (lastSourceKeyRef.current !== null && lastSourceKeyRef.current !== lyricSourceKey) {
             MPLyricLoader.invalidate(trackPath)
           }
           lastSourceKeyRef.current = lyricSourceKey
-          var active = snap.queue[snap.index]
-          if (!active) return undefined
           var unsubscribe = MPLyricLoader.subscribe(trackPath, function (next) {
             if (cancelled || next.upgraded === undefined) return
             docRef.current = next.document === null
               ? null
               : { document: next.document, chorusRanges: next.chorusRanges }
             setLyricOffsetMs(Number(next.offsetMs) || 0)
-            setLines(composerLyricRows(next.lyrics))
+            setLines(composerLyricRows(next))
           })
           async function load() {
             try {
               // One resolved lyric for every surface: the strip follows the same source the
               // stage and the player card show, including a matched or imported online lyric.
-              var loaded = await MPLyricLoader.load(active)
+              var loaded = await MPLyricLoader.load(track)
               if (cancelled) return
               docRef.current = loaded.document === null
                 ? null
                 : { document: loaded.document, chorusRanges: loaded.chorusRanges }
               setLyricOffsetMs(Number(loaded.offsetMs) || 0)
-              setLines(composerLyricRows(loaded.lyrics))
+              setLines(composerLyricRows(loaded))
             } catch (error) {
               if (!cancelled) setLines([])
             }
@@ -65862,7 +66031,7 @@ window.__ModuleLoader__.load({
         function () {
           var saved = docRef.current
           if (saved === null || trackPath === '') return
-          setLines(composerLyricRows(mpPrepareLyrics(saved.document, trackPath, saved.chorusRanges).lyrics))
+          setLines(composerLyricRows(mpPrepareLyrics(saved.document, trackPath, saved.chorusRanges)))
         },
         [lyricRulesKey],
       )
@@ -65870,32 +66039,22 @@ window.__ModuleLoader__.load({
       var composerCoverUrl = track !== null && typeof trackCoverSrc === 'function' ? String(trackCoverSrc(track) || '') : ''
       var lyricCoverAccent = useComposerLyricAccent(composerCoverUrl, prefs.composerLyricColor === 'follow')
       var lyricAccentColor = composerLyricAccent(prefs.composerLyricColor, lyricCoverAccent)
-      if (prefs.composerLyrics !== true || track === null) return null
-      // Same clock as the player page: the lyric record's per-song offset plus the global one,
-      // and the preview clip's start (Folia adds it in the one lyric clock every surface uses).
-      var composerClipStartSec = (Number(time.clipStartMs) || 0) / 1000
-      var clockSec = lyricClock(
-        time.currentTime + composerClipStartSec,
-        lyricOffsetMs,
-        prefs.lyricGlobalOffsetMs,
-      )
-      var index = lyricActiveIndex(lines, clockSec)
-      var line = index >= 0 ? lines[index] : null
-      // 当前这一行的时钟：逐词填充由每行 words 自带的 startTime/endTime 决定，
-      // 这里只把同一个时钟交给渲染层（与播放页同一套时间基准）。
+      var clock = useMemo(function () {
+        return createComposerClock(props.external, lyricOffsetMs, prefs.lyricGlobalOffsetMs)
+      }, [props.external, lyricOffsetMs, prefs.lyricGlobalOffsetMs])
+      useLayoutEffect(function () {
+        return clock.start(stripRef.current, props.playing)
+      }, [clock, props.playing])
       return h(
         'div',
-        { className: 'mp-composer-lyrics', style: lyricAccentColor === '' ? undefined : { '--mp-composer-accent': lyricAccentColor } },
+        { ref: stripRef, className: 'mp-composer-lyrics', style: lyricAccentColor === '' ? undefined : { '--mp-composer-accent': lyricAccentColor } },
         h('span', { className: 'mp-composer-lyric-icon' }, icon('note', 12)),
-        // 正在播放时在音符与歌词之间给一条实时频谱波形（暂停时落平）。
-        h(ComposerEq, { playing: snap.playing === true }),
+        h(ComposerEq, { clock: clock }),
         h(ComposerLyricText, {
-          line: line,
-          index: index,
-          clock: clockSec,
+          lines: lines,
+          clock: clock,
           fallback: trackTitleOf(track),
-          showTranslation:
-            prefs.composerTranslation !== false && prefs.showTranslation === true,
+          showTranslation: prefs.composerTranslation !== false && prefs.showTranslation === true,
         }),
       )
     }

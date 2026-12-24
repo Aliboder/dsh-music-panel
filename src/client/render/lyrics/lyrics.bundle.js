@@ -7163,6 +7163,7 @@ var MPFoliaLyrics = (() => {
     applyLyricLineRules: () => applyLyricLineRules,
     applyLyricStaffPolicy: () => applyLyricStaffPolicy,
     applyLyricWordSegmentation: () => applyLyricWordSegmentation,
+    buildRemoteLyricSegments: () => buildRemoteLyricSegments,
     buildSegmentationBoundaries: () => buildSegmentationBoundaries,
     buildSegmentationExportText: () => buildSegmentationExportText,
     clearLyricOffsets: () => clearLyricOffsets,
@@ -7173,6 +7174,7 @@ var MPFoliaLyrics = (() => {
     ensureLyricDataRenderHints: () => ensureLyricDataRenderHints,
     getLyricLineSegmentationKey: () => getLyricLineSegmentationKey,
     isIcuFoliaReady: () => isIcuFoliaReady,
+    isInterludeLine: () => isInterludeLine6,
     isLyricSegmentationRecord: () => isLyricSegmentationRecord,
     isPureMusicLyricLines: () => isPureMusicLyricLines,
     isPureMusicLyricText: () => isPureMusicLyricText,
@@ -10087,6 +10089,164 @@ var MPFoliaLyrics = (() => {
       }
       return ensureLyricDataRenderHints(parsed);
     }
+  };
+
+  // folia/src/utils/lyrics/graphemeTiming.ts
+  var graphemeSegmenter2 = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
+  var splitLyricGraphemes2 = (text) => {
+    if (!text) {
+      return [];
+    }
+    if (graphemeSegmenter2) {
+      return Array.from(graphemeSegmenter2.segment(text), ({ segment }) => segment);
+    }
+    return Array.from(text);
+  };
+  var buildEvenGraphemeTimings = (text, startTime, endTime, wordIndex) => {
+    const graphemes = splitLyricGraphemes2(text);
+    if (graphemes.length === 0) {
+      return [];
+    }
+    const duration = Math.max(endTime - startTime, 0);
+    const unitDuration = duration / graphemes.length;
+    return graphemes.map((char, index) => ({
+      char,
+      startTime: startTime + unitDuration * index,
+      endTime: index === graphemes.length - 1 ? endTime : startTime + unitDuration * (index + 1),
+      ...typeof wordIndex === "number" ? { wordIndex } : {}
+    }));
+  };
+  var buildWordGraphemeTimings = (word, wordIndex) => {
+    if (!word.syllables?.length) {
+      return buildEvenGraphemeTimings(word.text, word.startTime, word.endTime, wordIndex);
+    }
+    return word.syllables.flatMap(
+      (syllable) => buildEvenGraphemeTimings(syllable.text, syllable.startTime, syllable.endTime, wordIndex)
+    );
+  };
+  var findGraphemeSequence = (source, target, fromIndex) => {
+    if (target.length === 0) {
+      return fromIndex;
+    }
+    for (let index = fromIndex; index <= source.length - target.length; index += 1) {
+      let matched = true;
+      for (let targetIndex = 0; targetIndex < target.length; targetIndex += 1) {
+        if (source[index + targetIndex] !== target[targetIndex]) {
+          matched = false;
+          break;
+        }
+      }
+      if (matched) {
+        return index;
+      }
+    }
+    return -1;
+  };
+  var buildLineGraphemeTimeline = (line) => {
+    const lineGraphemes = splitLyricGraphemes2(line.fullText);
+    if (lineGraphemes.length === 0) {
+      return [];
+    }
+    if (line.words.length === 0) {
+      return buildEvenGraphemeTimings(line.fullText, line.startTime, line.endTime);
+    }
+    const timeline = [];
+    let cursor = 0;
+    let lastResolvedTime = line.startTime;
+    line.words.forEach((word, wordIndex) => {
+      const wordGraphemes = splitLyricGraphemes2(word.text);
+      if (wordGraphemes.length === 0) {
+        return;
+      }
+      const matchedStart = findGraphemeSequence(lineGraphemes, wordGraphemes, cursor);
+      const start = matchedStart >= 0 ? matchedStart : cursor;
+      const end = Math.min(start + wordGraphemes.length, lineGraphemes.length);
+      for (let gapIndex = cursor; gapIndex < start; gapIndex += 1) {
+        timeline[gapIndex] = {
+          char: lineGraphemes[gapIndex],
+          startTime: word.startTime,
+          endTime: word.startTime
+        };
+      }
+      const wordTimings = buildWordGraphemeTimings(word, wordIndex);
+      for (let localIndex = 0; localIndex < end - start; localIndex += 1) {
+        const timing = wordTimings[localIndex] ?? buildEvenGraphemeTimings(
+          wordGraphemes[localIndex] ?? "",
+          word.startTime,
+          word.endTime,
+          wordIndex
+        )[0];
+        if (!timing) {
+          continue;
+        }
+        timeline[start + localIndex] = {
+          ...timing,
+          char: lineGraphemes[start + localIndex]
+        };
+        lastResolvedTime = Math.max(lastResolvedTime, timing.endTime);
+      }
+      cursor = Math.max(cursor, end);
+    });
+    for (let index = 0; index < lineGraphemes.length; index += 1) {
+      if (timeline[index]) {
+        continue;
+      }
+      timeline[index] = {
+        char: lineGraphemes[index],
+        startTime: lastResolvedTime,
+        endTime: lastResolvedTime
+      };
+    }
+    return timeline;
+  };
+
+  // folia/src/components/remote/remoteLyricText.ts
+  var ROMANIZATION_HEIGHT = 1 + 15;
+  var WHITESPACE_ONLY = /^\s+$/;
+  var buildRemoteLyricSegments = (line) => {
+    if (!line.words?.length) {
+      return [];
+    }
+    const pieces = [];
+    const piecesByWord = /* @__PURE__ */ new Map();
+    let current = null;
+    const flush = () => {
+      if (current && current.text) {
+        pieces.push(current);
+        if (current.wordIndex !== void 0) {
+          piecesByWord.set(current.wordIndex, [...piecesByWord.get(current.wordIndex) ?? [], current]);
+        }
+      }
+      current = null;
+    };
+    for (const grapheme of buildLineGraphemeTimeline(line)) {
+      if (!grapheme) {
+        continue;
+      }
+      const word = WHITESPACE_ONLY.test(grapheme.char) || grapheme.wordIndex === void 0 ? void 0 : line.words[grapheme.wordIndex];
+      const wordIndex = word ? grapheme.wordIndex : void 0;
+      if (!current || wordIndex !== current.wordIndex) {
+        flush();
+        current = word ? { text: "", timed: true, startTime: word.startTime, endTime: word.endTime, wordIndex, length: 0 } : { text: "", timed: false, startTime: grapheme.startTime, endTime: grapheme.startTime, length: 0 };
+      }
+      current.text += grapheme.char;
+      current.length += 1;
+    }
+    flush();
+    piecesByWord.forEach((wordPieces, wordIndex) => {
+      if (wordPieces.length < 2) {
+        return;
+      }
+      const word = line.words[wordIndex];
+      const totalLength = wordPieces.reduce((sum, piece) => sum + piece.length, 0);
+      let startTime = word.startTime;
+      wordPieces.forEach((piece, index) => {
+        piece.startTime = startTime;
+        startTime = index === wordPieces.length - 1 ? word.endTime : startTime + (word.endTime - word.startTime) * (piece.length / totalLength);
+        piece.endTime = startTime;
+      });
+    });
+    return pieces.map(({ text, timed, startTime, endTime }) => ({ text, timed, startTime, endTime }));
   };
 
   // src/client/utils/lyrics/parse/enhancedLrcSerializer.ts

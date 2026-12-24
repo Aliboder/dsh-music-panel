@@ -11,6 +11,8 @@ import { LyricParserFactory } from '../../utils/lyrics/parse/LyricParserFactory'
 import type { RawLyricSource } from '../../utils/lyrics/types';
 
 export { LyricParserFactory } from '../../utils/lyrics/parse/LyricParserFactory';
+export { isInterludeLine } from '../../utils/lyrics/parse/parserCore';
+export { buildRemoteLyricSegments } from '../../../../folia/src/components/remote/remoteLyricText';
 export { detectNonTtmlTimedLyricFormat } from '../../utils/lyrics/parse/formatDetection';
 export { serializeEnhancedLrc } from '../../utils/lyrics/parse/enhancedLrcSerializer';
 export { ensureLyricDataRenderHints } from '../../utils/lyrics/render/renderHints';

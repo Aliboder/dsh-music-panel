@@ -3,11 +3,22 @@
  */
 function ComposerLyrics() {
   var prefs = usePrefs()
-  var display = useLyricDisplay(usePlayerSnapshot(), usePlayerTime())
+  var display = useLyricDisplay(usePlayerSnapshot(), null)
   var snap = display.snap
-  var time = display.time
-  var track = snap.queue[snap.index] || null
-  var trackPath = track ? track.path : ''
+  var track = snap.queue[snap.index]
+  if (!prefs.composerLyrics || !track || !track.path) return null
+  return h(ComposerLyricStrip, {
+    key: (display.external ? 'external:' : 'player:') + track.path,
+    track: track, prefs: prefs, playing: snap.playing === true, external: display.external,
+  })
+}
+
+// A new song gets a fresh row, offset and subscription even if its first lyric is identical.
+function ComposerLyricStrip(props) {
+  var prefs = props.prefs
+  var track = props.track
+  var trackPath = track.path
+  var stripRef = useRef(null)
   var pair = useState([])
   var lines = pair[0]
   var setLines = pair[1]
@@ -45,39 +56,31 @@ function ComposerLyrics() {
 
   useEffect(
     function () {
-      if (prefs.composerLyrics !== true || trackPath === '') {
-        setLines([])
-        setLyricOffsetMs(0)
-        docRef.current = null
-        return undefined
-      }
       var cancelled = false
       // A changed source setting invalidates the shared load before reading it again.
       if (lastSourceKeyRef.current !== null && lastSourceKeyRef.current !== lyricSourceKey) {
         MPLyricLoader.invalidate(trackPath)
       }
       lastSourceKeyRef.current = lyricSourceKey
-      var active = snap.queue[snap.index]
-      if (!active) return undefined
       var unsubscribe = MPLyricLoader.subscribe(trackPath, function (next) {
         if (cancelled || next.upgraded === undefined) return
         docRef.current = next.document === null
           ? null
           : { document: next.document, chorusRanges: next.chorusRanges }
         setLyricOffsetMs(Number(next.offsetMs) || 0)
-        setLines(composerLyricRows(next.lyrics))
+        setLines(composerLyricRows(next))
       })
       async function load() {
         try {
           // One resolved lyric for every surface: the strip follows the same source the
           // stage and the player card show, including a matched or imported online lyric.
-          var loaded = await MPLyricLoader.load(active)
+          var loaded = await MPLyricLoader.load(track)
           if (cancelled) return
           docRef.current = loaded.document === null
             ? null
             : { document: loaded.document, chorusRanges: loaded.chorusRanges }
           setLyricOffsetMs(Number(loaded.offsetMs) || 0)
-          setLines(composerLyricRows(loaded.lyrics))
+          setLines(composerLyricRows(loaded))
         } catch (error) {
           if (!cancelled) setLines([])
         }
@@ -96,7 +99,7 @@ function ComposerLyrics() {
     function () {
       var saved = docRef.current
       if (saved === null || trackPath === '') return
-      setLines(composerLyricRows(mpPrepareLyrics(saved.document, trackPath, saved.chorusRanges).lyrics))
+      setLines(composerLyricRows(mpPrepareLyrics(saved.document, trackPath, saved.chorusRanges)))
     },
     [lyricRulesKey],
   )
@@ -104,32 +107,22 @@ function ComposerLyrics() {
   var composerCoverUrl = track !== null && typeof trackCoverSrc === 'function' ? String(trackCoverSrc(track) || '') : ''
   var lyricCoverAccent = useComposerLyricAccent(composerCoverUrl, prefs.composerLyricColor === 'follow')
   var lyricAccentColor = composerLyricAccent(prefs.composerLyricColor, lyricCoverAccent)
-  if (prefs.composerLyrics !== true || track === null) return null
-  // Same clock as the player page: the lyric record's per-song offset plus the global one,
-  // and the preview clip's start (Folia adds it in the one lyric clock every surface uses).
-  var composerClipStartSec = (Number(time.clipStartMs) || 0) / 1000
-  var clockSec = lyricClock(
-    time.currentTime + composerClipStartSec,
-    lyricOffsetMs,
-    prefs.lyricGlobalOffsetMs,
-  )
-  var index = lyricActiveIndex(lines, clockSec)
-  var line = index >= 0 ? lines[index] : null
-  // 当前这一行的时钟：逐词填充由每行 words 自带的 startTime/endTime 决定，
-  // 这里只把同一个时钟交给渲染层（与播放页同一套时间基准）。
+  var clock = useMemo(function () {
+    return createComposerClock(props.external, lyricOffsetMs, prefs.lyricGlobalOffsetMs)
+  }, [props.external, lyricOffsetMs, prefs.lyricGlobalOffsetMs])
+  useLayoutEffect(function () {
+    return clock.start(stripRef.current, props.playing)
+  }, [clock, props.playing])
   return h(
     'div',
-    { className: 'mp-composer-lyrics', style: lyricAccentColor === '' ? undefined : { '--mp-composer-accent': lyricAccentColor } },
+    { ref: stripRef, className: 'mp-composer-lyrics', style: lyricAccentColor === '' ? undefined : { '--mp-composer-accent': lyricAccentColor } },
     h('span', { className: 'mp-composer-lyric-icon' }, icon('note', 12)),
-    // 正在播放时在音符与歌词之间给一条实时频谱波形（暂停时落平）。
-    h(ComposerEq, { playing: snap.playing === true }),
+    h(ComposerEq, { clock: clock }),
     h(ComposerLyricText, {
-      line: line,
-      index: index,
-      clock: clockSec,
+      lines: lines,
+      clock: clock,
       fallback: trackTitleOf(track),
-      showTranslation:
-        prefs.composerTranslation !== false && prefs.showTranslation === true,
+      showTranslation: prefs.composerTranslation !== false && prefs.showTranslation === true,
     }),
   )
 }

@@ -15,64 +15,50 @@ function firstComposerTranslation(value) {
   return ''
 }
 
-/** The strip reads {time, text, translation}; Folia's lines carry the same data. */
-/** 按字符数把一段文本铺到 [start, end) 上：没有可靠逐词时间时用它保证仍能逐字填充。 */
-function composerDistributeWords(parts, start, end) {
-  var list = parts.filter(function (part) { return part !== '' })
-  if (list.length === 0) return []
-  if (!(end > start)) end = start + Math.max(2, Math.min(8, String(list.join('')).length * 0.25))
-  var total = list.reduce(function (sum, part) { return sum + Math.max(1, Array.from(part).length) }, 0)
-  var at = start
-  return list.map(function (part) {
-    var weight = Math.max(1, Array.from(part).length)
-    var span = (end - start) * (weight / total)
-    var word = { text: part, start: at, end: at + span }
-    at += span
-    return word
+// Folia also synthesises words for plain LRC. Only the source's own flag can
+// distinguish those placeholders from a real word timeline.
+function composerLyricRows(result) {
+  var timed = result.isWordByWord === true
+  return (Array.isArray(result.lyrics) ? result.lyrics : []).filter(function (line) {
+    return line && isFinite(mpLineStart(line)) && !MPFoliaLyrics.isInterludeLine(line)
+  }).map(function (line) {
+    return {
+      time: mpLineStart(line),
+      end: mpLineEnd(line),
+      text: String(line.fullText !== undefined ? line.fullText : line.text || ''),
+      translation: firstComposerTranslation(line.translation),
+      words: timed && Array.isArray(line.words) ? line.words : [],
+    }
   })
 }
 
-function composerLyricRows(lines) {
-  var source = Array.isArray(lines) ? lines : []
-  return source.map(function (line, index) {
-    var text = String(line.fullText !== undefined ? line.fullText : line.text || '')
-    var start = Number(mpLineStart(line)) || 0
-    var nextAt = index + 1 < source.length ? Number(mpLineStart(source[index + 1])) : NaN
-    var end = Number(mpLineEnd(line))
-    if (!isFinite(end) || end <= start) {
-      end = isFinite(nextAt) && nextAt > start ? nextAt : start + Math.max(2, Math.min(8, text.length * 0.25))
+// Adapt the plugin's legacy QRC spacing before passing ONE visible row to
+// Folia. Never guess a match for a broken or out-of-order word timeline.
+function composerSegments(row) {
+  if (!row || !row.words.length) return []
+  var words = []
+  var previous = -Infinity
+  for (var i = 0; i < row.words.length; i += 1) {
+    var word = row.words[i]
+    if (!word || !word.text) continue
+    var start = Number(word.startTime)
+    var end = Number(word.endTime)
+    if (!isFinite(start) || !isFinite(end) || end < start || start < previous) return []
+    words.push({ text: String(word.text), start: start, end: end })
+    previous = start
+  }
+  var chunks = composerWordChunks(words, row.text)
+  if (!chunks) return []
+  var source = { fullText: '', startTime: row.time, endTime: row.end, words: [] }
+  chunks.forEach(function (chunk) {
+    if (!chunk.word) {
+      source.fullText += chunk.glue
+      return
     }
-    // 逐词时间：与播放页同一份 Folia Line 的 words（text/startTime/endTime）。
-    var words = (Array.isArray(line.words) ? line.words : [])
-      .filter(function (word) { return word && String(word.text || '') !== '' })
-      .map(function (word) {
-        return {
-          text: String(word.text || ''),
-          start: Number(word.startTime) || 0,
-          end: Number(word.endTime) || 0,
-        }
-      })
-    // 逐词时间可用的条件：至少两个词、时间单调、跨度覆盖这行的过半时间。
-    var timed = words.length > 1 && words[0].start >= start - 1 && words[0].start < end
-    var lastStart = -Infinity
-    words.forEach(function (word) {
-      if (word.start < lastStart - 0.01) timed = false
-      if (word.end < word.start) timed = false
-      lastStart = word.start
-    })
-    if (timed && words[words.length - 1].end - words[0].start < (end - start) * 0.4) timed = false
-    if (!timed) {
-      // 逐行歌词（LRC）或时间不可信的来源：拆成字符，按字符数铺满整行。
-      var units = Array.from(text)
-      words = composerDistributeWords(units, start, end)
-    }
-    return {
-      time: start,
-      text: text,
-      translation: typeof line.translation === 'string' ? line.translation : '',
-      words: words,
-    }
+    source.fullText += chunk.word.text
+    source.words.push({ text: chunk.word.text, startTime: chunk.word.start, endTime: chunk.word.end })
   })
+  return MPFoliaLyrics.buildRemoteLyricSegments(source)
 }
 
 /**

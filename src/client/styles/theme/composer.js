@@ -9,24 +9,19 @@ var MP_THEME_CSS_COMPOSER = [
   // The strip must keep its box even when the host composer stack is tight (the hero/empty
   // session): without flex:none its overflow:hidden made min-height 0, so it shrank and the
   // glyphs were clipped. The decorative mask moved into the viewport only.
-  '.mp-composer-lyrics{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:calc(100% - var(--dsh-composer-side-clearance,0px) - var(--dsh-composer-side-clearance,0px));max-width:var(--dsh-composer-card-max-width,100%);flex:0 0 auto;min-height:calc(24px + var(--dsh-content-font-delta,0px));margin:0 auto 6px;padding:0 2px;color:var(--dsw-alias-label-secondary,#cfd3d6);font-family:var(--dsw-font-family,inherit);font-size:calc(12px + var(--dsh-content-font-delta,0px));line-height:calc(20px + var(--dsh-content-font-delta,0px));overflow:visible;white-space:nowrap;position:relative;z-index:2}',
-  '.mp-composer-lyric-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--mp-composer-accent,var(--dsw-alias-label-tertiary,#8a8a93));opacity:.9}',
+  '.mp-composer-lyrics{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:calc(100% - var(--dsh-composer-side-clearance,0px) - var(--dsh-composer-side-clearance,0px));max-width:var(--dsh-composer-card-max-width,100%);flex:0 0 auto;min-height:calc(24px + var(--dsh-content-font-delta,0px));margin:0 auto 6px;padding:0 2px;color:var(--dsw-alias-label-secondary);font-family:var(--dsw-font-family,inherit);font-size:calc(12px + var(--dsh-content-font-delta,0px));line-height:calc(20px + var(--dsh-content-font-delta,0px));overflow:visible;white-space:nowrap;position:relative;z-index:2}',
+  '.mp-composer-lyric-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--mp-composer-accent,var(--dsw-alias-label-tertiary));opacity:.9}',
   '.mp-composer-lyric-icon svg{width:calc(12px + var(--dsh-content-font-delta,0px));height:calc(12px + var(--dsh-content-font-delta,0px))}',
-  '.mp-composer-lyric-viewport{position:relative;display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;height:calc(22px + var(--dsh-content-font-delta,0px));padding-inline:5px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%)}',
-  '.mp-composer-lyric-layer{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap}',
-  '.mp-composer-lyric-layer.is-entering{animation:mp-composer-lyric-enter .32s cubic-bezier(.22,.8,.24,1) both}',
-  '.mp-composer-lyric-layer.is-leaving{position:absolute;left:0;top:0;animation:mp-composer-lyric-leave .32s cubic-bezier(.22,.8,.24,1) both;pointer-events:none;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-  // 不要在这里 overflow:hidden：放大后的词会超出内容盒，由视口的左右内边距负责留白，
-  // 否则行尾最后一个词的右侧会被裁掉一小截（用户截图里的问题）。
-  // 原文不参与收缩：被压窄的盒子留着 nowrap 的文字，文字会画到译文身上（重叠）。
-  // overflow 仍然不开（放大后的词要能溢出内容盒）；原文自己超长时由视口 overflow:hidden
-  // 兜底，和没有译文时是同一种表现。译文先让位：放不下就省略，挤没了就整段不显示。
-  '.mp-composer-lyric-main{flex:0 0 auto;min-width:0}',
-  '.mp-composer-lyric-trans{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(11px + var(--dsh-content-font-delta-secondary,0px));color:var(--dsw-alias-label-tertiary,#8a8a93)}',
+  '.mp-composer-eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;flex:none;margin-right:1px}',
+  '.mp-composer-eq i{width:2px;height:9px;border-radius:var(--dsw-radius-xs);background:var(--mp-composer-accent,var(--dsw-alias-state-business-primary));transform-origin:bottom;transform:scaleY(.333)}',
+  '.mp-composer-lyric-viewport{position:relative;display:inline-flex;align-items:center;flex:1;min-width:0;max-width:100%;height:calc(22px + var(--dsh-content-font-delta,0px));padding-inline:5px;overflow:hidden}',
+  '.mp-composer-lyric-layer{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;white-space:nowrap}',
+  // 只让译文收缩，原文等宽留在视口内，避免窄窗时原文和译文重叠。
+  '.mp-composer-lyric-main{flex:0 0 auto;min-width:0;white-space:pre;color:var(--mp-composer-accent,var(--dsw-alias-state-business-primary))}',
+  // Folia remote.css 的填色区间。起止点也按渐变绘制，避免字形抗锯齿变化。
+  '.mp-composer-lyric-word{display:inline-block;color:transparent;background-image:linear-gradient(90deg,var(--mp-composer-accent,var(--dsw-alias-state-business-primary)) calc(var(--remote-fill,0%) * 1.16 - 16%),var(--dsw-alias-label-tertiary) calc(var(--remote-fill,0%) * 1.16));-webkit-background-clip:text;background-clip:text}',
+  '.mp-composer-lyric-trans{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:calc(11px + var(--dsh-content-font-delta-secondary,0px));color:var(--dsw-alias-label-tertiary)}',
   '.mp-composer-lyric-trans::before{content:"·";margin-right:5px;opacity:.6}',
-  '@keyframes mp-composer-lyric-enter{from{opacity:.25;transform:translate3d(0,100%,0)}to{opacity:1;transform:translate3d(0,0,0)}}',
-  '@keyframes mp-composer-lyric-leave{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:.18;transform:translate3d(0,-100%,0)}}',
-  '@media (prefers-reduced-motion:reduce){.mp-composer-lyric-layer.is-entering{animation:none}.mp-composer-lyric-layer.is-leaving{display:none;animation:none}}',
   '.mp-composer-lyrics.is-empty{display:none}',
   '.mp-composer-cluster{display:flex;align-items:center;gap:2px}',
   // The composer's queue opens in the top layer (popover); the wrapper carries no chrome of
