@@ -1,3 +1,4 @@
+import { normalizeLrcLineHeads } from '../../../../../folia/src/utils/lyrics/lrcTimestamp';
 import { LyricData, Line, Word } from '../../../../shared/types';
 import type { TimedLyricFormat } from './formatDetection';
 import { annotateLyricLines } from '../render/renderHints';
@@ -327,7 +328,7 @@ export const parseTimedTextEntries = (content: string): ParsedTimedEntriesResult
     const rawLines = content.replace(/^\uFEFF/, '').split(/\r?\n/);
 
     for (const rawLine of rawLines) {
-        const line = rawLine.trim();
+        const line = normalizeLrcLineHeads(rawLine.trim());
         if (!line) {
             continue;
         }

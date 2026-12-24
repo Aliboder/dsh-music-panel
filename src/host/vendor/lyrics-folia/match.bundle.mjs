@@ -6511,6 +6511,14 @@ var require_lib = __commonJS({
   }
 });
 
+// folia/src/utils/lyrics/lrcTimestamp.ts
+var LINE_HEAD_TAGS = /^[ \t]*(?:(?:\[\[\d{2,3}:\d{2}(?:[.:]\d{2,3})?\]\]|\[\d{2,3}:\d{2}(?:[.:]\d{2,3})?\])(?!\]))+/gm;
+var HEAD_TAG = /\[\[?(\d{2,3}:\d{2})([.:]\d{2,3})?\]\]?/g;
+var normalizeLrcLineHeads = (text) => text.replace(
+  LINE_HEAD_TAGS,
+  (head) => head.trim().replace(HEAD_TAG, (_tag, clock, fraction) => `[${clock}${fraction ?? ".00"}]`)
+);
+
 // folia/src/utils/lyrics/renderHints.ts
 var MICRO_LINE_DURATION_THRESHOLD = 0.1;
 var SHORT_LINE_DURATION_THRESHOLD = 0.18;
@@ -7834,7 +7842,7 @@ var parseTimedTextEntries = (content) => {
   let lastStartTime = Number.NEGATIVE_INFINITY;
   const rawLines = content.replace(/^\uFEFF/, "").split(/\r?\n/);
   for (const rawLine of rawLines) {
-    const line = rawLine.trim();
+    const line = normalizeLrcLineHeads(rawLine.trim());
     if (!line) {
       continue;
     }
@@ -7878,7 +7886,7 @@ var parseLRC = (lrcString, translationString = "", options = {}, romanizationStr
   let rawEntriesSorted = true;
   let lastStartTime = Number.NEGATIVE_INFINITY;
   for (const rawLine of lrcString.replace(/^\uFEFF/, "").split(/\r?\n/)) {
-    const entry = parseSimpleTimedTextEntry(rawLine);
+    const entry = parseSimpleTimedTextEntry(normalizeLrcLineHeads(rawLine));
     if (!entry || entry.text.length === 0) {
       continue;
     }
@@ -8208,7 +8216,7 @@ var parseEnhancedLRC = (lrcString, translationString = "", options = {}, romaniz
   let isSorted = true;
   let lastStartTime = Number.NEGATIVE_INFINITY;
   for (const rawLine of rawLines) {
-    const line = rawLine.trim();
+    const line = normalizeLrcLineHeads(rawLine.trim());
     if (!line) {
       continue;
     }

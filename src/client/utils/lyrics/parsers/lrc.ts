@@ -1,3 +1,4 @@
+import { normalizeLrcLineHeads } from '../../../../../folia/src/utils/lyrics/lrcTimestamp';
 /**
  * LRC 与增强 LRC 解析。
  */
@@ -23,7 +24,7 @@ export const parseLRC = (
     let lastStartTime = Number.NEGATIVE_INFINITY;
 
     for (const rawLine of lrcString.replace(/^\uFEFF/, '').split(/\r?\n/)) {
-        const entry = parseSimpleTimedTextEntry(rawLine);
+        const entry = parseSimpleTimedTextEntry(normalizeLrcLineHeads(rawLine));
         if (!entry || entry.text.length === 0) {
             continue;
         }
@@ -82,7 +83,7 @@ export const parseEnhancedLRC = (
     let lastStartTime = Number.NEGATIVE_INFINITY;
 
     for (const rawLine of rawLines) {
-        const line = rawLine.trim();
+        const line = normalizeLrcLineHeads(rawLine.trim());
         if (!line) {
             continue;
         }

@@ -221,3 +221,8 @@ assert.ok(typeof lyrics.LyricParserFactory?.parse === 'function', 'and the parse
 console.log('lyrics-folia.test.mjs ok')
 
 
+
+for (const head of ['[00:01]', '[[00:01.00]]']) {
+  const doc = await parseDocument({ type: 'local', lrcContent: head + '示例甲\n[00:04.00]数字[03:20]示例乙' })
+  assert.deepEqual(doc.lines.map(l => [l.startTime, l.fullText]), [[1, '示例甲'], [4, '数字[03:20]示例乙']])
+}

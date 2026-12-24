@@ -7186,6 +7186,14 @@ var MPFoliaLyrics = (() => {
     writeLyricOffset: () => writeLyricOffset
   });
 
+  // folia/src/utils/lyrics/lrcTimestamp.ts
+  var LINE_HEAD_TAGS = /^[ \t]*(?:(?:\[\[\d{2,3}:\d{2}(?:[.:]\d{2,3})?\]\]|\[\d{2,3}:\d{2}(?:[.:]\d{2,3})?\])(?!\]))+/gm;
+  var HEAD_TAG = /\[\[?(\d{2,3}:\d{2})([.:]\d{2,3})?\]\]?/g;
+  var normalizeLrcLineHeads = (text) => text.replace(
+    LINE_HEAD_TAGS,
+    (head) => head.trim().replace(HEAD_TAG, (_tag, clock, fraction) => `[${clock}${fraction ?? ".00"}]`)
+  );
+
   // src/client/utils/lyrics/render/renderHints.ts
   var MICRO_LINE_DURATION_THRESHOLD = 0.1;
   var SHORT_LINE_DURATION_THRESHOLD = 0.18;
@@ -7394,7 +7402,7 @@ var MPFoliaLyrics = (() => {
     let rawEntriesSorted = true;
     let lastStartTime = Number.NEGATIVE_INFINITY;
     for (const rawLine of lrcString.replace(/^\uFEFF/, "").split(/\r?\n/)) {
-      const entry = parseSimpleTimedTextEntry(rawLine);
+      const entry = parseSimpleTimedTextEntry(normalizeLrcLineHeads(rawLine));
       if (!entry || entry.text.length === 0) {
         continue;
       }
@@ -7440,7 +7448,7 @@ var MPFoliaLyrics = (() => {
     let isSorted = true;
     let lastStartTime = Number.NEGATIVE_INFINITY;
     for (const rawLine of rawLines) {
-      const line = rawLine.trim();
+      const line = normalizeLrcLineHeads(rawLine.trim());
       if (!line) {
         continue;
       }
@@ -8950,7 +8958,7 @@ var MPFoliaLyrics = (() => {
     let lastStartTime = Number.NEGATIVE_INFINITY;
     const rawLines = content.replace(/^\uFEFF/, "").split(/\r?\n/);
     for (const rawLine of rawLines) {
-      const line = rawLine.trim();
+      const line = normalizeLrcLineHeads(rawLine.trim());
       if (!line) {
         continue;
       }
@@ -9114,7 +9122,7 @@ var MPFoliaLyrics = (() => {
     if (normalized.startsWith("WEBVTT") || VTT_TIMING_LINE_REGEX.test(normalized)) {
       return "vtt";
     }
-    if (ENHANCED_LRC_ANGLE_REGEX.test(normalized) || ENHANCED_LRC_INLINE_BRACKET_REGEX.test(normalized)) {
+    if (ENHANCED_LRC_ANGLE_REGEX.test(normalized) || ENHANCED_LRC_INLINE_BRACKET_REGEX.test(normalizeLrcLineHeads(normalized))) {
       return "enhanced-lrc";
     }
     return "lrc";
@@ -9140,7 +9148,8 @@ var MPFoliaLyrics = (() => {
     const enhancedBracketRegex = /^\s*\[\d{2,3}:\d{2}[.:]\d{2,3}\][^\[\]\n]+(?:\[\d{2,3}:\d{2}[.:]\d{2,3}\][^\[\]\n]*)+$/;
     const lines = rawText.split("\n").map((l) => l.trim()).filter(Boolean);
     const extracted = [];
-    for (const line of lines) {
+    for (const raw of lines) {
+      const line = normalizeLrcLineHeads(raw);
       timeRegex.lastIndex = 0;
       let match;
       let timestampSignature = "";
@@ -9163,7 +9172,7 @@ var MPFoliaLyrics = (() => {
       if (timestampSignature) {
         const hasMultipleBracketTimestamps = line.indexOf("[", 1) !== -1;
         extracted.push({
-          raw: line,
+          raw,
           timestampSignature,
           startTimestamp,
           isEnhancedLike: enhancedAngleRegex.test(line) || hasMultipleBracketTimestamps && enhancedBracketRegex.test(line),
@@ -9171,7 +9180,7 @@ var MPFoliaLyrics = (() => {
         });
       } else {
         extracted.push({
-          raw: line,
+          raw,
           timestampSignature: "",
           startTimestamp: "",
           isEnhancedLike: false,

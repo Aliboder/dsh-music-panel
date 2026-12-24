@@ -182,7 +182,11 @@
       "src/components/visualizer/tune/shownScene.ts": "45620602ae8ecdbcb82a4162e495683aa4a47fe9a5e800a0a1a35d4eb8db1e05",
       "src/components/visualizer/tune/stage.ts": "ea852acb2265acf3e59e1db1373dd6ee996192d4107295e353fe6191f79a0096",
       "src/components/visualizer/tune/tricks.ts": "3ffcc58a336a8cc0ea400521934920c1afcbc6653c0ca2773853ddf7b4974a92",
-      "src/components/visualizer/tune/tuning.ts": "c16cec64d1c65d23bd1302f30074f812705e8b9d63d9bd0e09ecb49b405dc0dd"
+      "src/components/visualizer/tune/tuning.ts": "c16cec64d1c65d23bd1302f30074f812705e8b9d63d9bd0e09ecb49b405dc0dd",
+      "src/utils/lyrics/formatDetection.ts": "d82199af67c096bf9c39204718c655be7f348fee5b0f958b89e919a098d1efc6",
+      "src/utils/lyrics/lrcTimestamp.ts": "a5d111fbdc9cbb486f59f9e1362f5f4071727c4ae6cefccc91a7587c735a4855",
+      "src/utils/lyrics/parserCore.ts": "8d6e8ed6e42d1fe8cdbd49dc5455732b6925915e45ed3e3815c09304c0db8241",
+      "src/utils/lyrics/timelineSplitter.ts": "ee64b26e70c370c941d23ff48afc5408556356c23b01e890b444764f61857225"
     }
   }
 }
