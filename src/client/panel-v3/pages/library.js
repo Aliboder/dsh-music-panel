@@ -258,13 +258,14 @@ function P3FoldersPage(props) {
 
 function P3StatsPage(props) {
   var entries = p3LocalStats(props.library)
+  var artists = p3ArtistStats(entries)
   var totalSeconds = entries.reduce(function (sum, item) { return sum + item.seconds }, 0)
   var totalPlays = entries.reduce(function (sum, item) { return sum + item.plays }, 0)
   return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
     h('div', { className: 'mpv3-stat-cards' },
       h('div', { className: 'mpv3-stat-card' }, h('span', null, t('p3.totalTime')), h('strong', null, p3Duration(totalSeconds))),
       h('div', { className: 'mpv3-stat-card' }, h('span', null, t('p3.totalPlays')), h('strong', null, String(totalPlays))),
-      h('div', { className: 'mpv3-stat-card' }, h('span', null, t('p3.topArtist')), h('strong', null, entries[0] ? trackArtistOf(entries[0].track) : '—')),
+      h('div', { className: 'mpv3-stat-card' }, h('span', null, t('p3.topArtist')), h('strong', null, artists[0] ? artists[0].name : '—')),
     ),
     entries.length === 0
       ? h(P3Empty, { icon: 'chart', title: t('p3.noStats'), hint: t('p3.noStatsHint') })
@@ -289,12 +290,6 @@ function P3StatsPage(props) {
           )
         })),
   )
-}
-
-function p3Duration(seconds) {
-  var value = Math.max(0, Math.round(Number(seconds) || 0))
-  if (value >= 3600) return Math.floor(value / 3600) + ' ' + t('p3.hour') + ' ' + Math.floor((value % 3600) / 60) + ' ' + t('p3.minute')
-  return Math.max(1, Math.round(value / 60)) + ' ' + t('p3.minute')
 }
 
 function P3RecentPage(props) {

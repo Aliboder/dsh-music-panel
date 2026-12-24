@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.2"
-    var CLIENT_BUILD = "fc8355fc0a57"
+    var CLIENT_BUILD = "431e24a51aeb"
 
     // ── src/client/app/runtime.js
     /**
@@ -2542,6 +2542,7 @@ window.__ModuleLoader__.load({
         'p3.logout': '退出登录',
         'p3.manageSources': '管理在线来源',
         'p3.minute': '分钟',
+        'p3.second': '秒',
         'p3.nextUp': '接下来播放',
         'p3.noAlbums': '还没有专辑',
         'p3.noAlbumsHint': '扫描曲库后，专辑会出现在这里。',
@@ -4824,6 +4825,7 @@ window.__ModuleLoader__.load({
         'p3.logout': 'Sign out',
         'p3.manageSources': 'Manage online sources',
         'p3.minute': 'minutes',
+        'p3.second': 'sec',
         'p3.nextUp': 'Next up',
         'p3.noAlbums': 'No albums yet',
         'p3.noAlbumsHint': 'Albums appear here after scanning your library.',
@@ -52923,23 +52925,6 @@ window.__ModuleLoader__.load({
       return value
     }
 
-    function p3LocalStats(library) {
-      var stats = (library && library.stats) || {}
-      var entries = Object.keys(stats).map(function (path) {
-        var track = trackByPath(path)
-        var entry = stats[path] || {}
-        return {
-          path: path,
-          track: track,
-          seconds: Number(entry.seconds) || 0,
-          plays: Number(entry.plays) || 0,
-          lastPlayedAt: Number(entry.lastPlayedAt) || 0,
-        }
-      }).filter(function (entry) { return entry.track !== null })
-      entries.sort(function (a, b) { return b.seconds - a.seconds })
-      return entries
-    }
-
     function p3PlaylistTracks(id) {
       var playlist = playlistById(id)
       return playlist ? playlistTracks(playlist) : []
@@ -53053,6 +53038,54 @@ window.__ModuleLoader__.load({
     function p3CurrentPaths(state, library, online, prefs) {
       var list = p3CurrentTracks(state, library, online, prefs)
       return list.map(function (track) { return track.path })
+    }
+
+    // ── src/client/panel-v3/model/stats.js
+    /** 统计页统一以实际收听秒数计算，只有显示时才取整。 */
+    function p3Duration(seconds) {
+      var value = Math.max(0, Math.round(Number(seconds) || 0))
+      var minutes = Math.floor(value / 60) % 60
+      if (value >= 3600) return Math.floor(value / 3600) + ' ' + t('p3.hour') + ' ' + minutes + ' ' + t('p3.minute')
+      if (value < 60) return value + ' ' + t('p3.second')
+      return minutes + ' ' + t('p3.minute') + (value % 60 ? ' ' + (value % 60) + ' ' + t('p3.second') : '')
+    }
+
+    function p3LocalStats(library) {
+      var stats = library.stats || {}
+      var local = new Map((library.tracks || []).map(function (track) { return [track.path, track] }))
+      var entries = []
+      Object.keys(stats).forEach(function (path) {
+        var entry = stats[path]
+        var track = local.get(path)
+        if (!track || !entry) return
+        entries.push({
+          path: path,
+          track: track,
+          seconds: Number(entry.playSeconds) || 0,
+          plays: Number(entry.plays) || 0,
+          lastPlayedAt: Number(entry.lastPlayedAt) || 0,
+        })
+      })
+      return entries.sort(function (a, b) { return b.seconds - a.seconds })
+    }
+
+    function p3ArtistStats(entries) {
+      var artists = new Map()
+      entries.forEach(function (entry) {
+        var name = String(entry.track.artist || '').trim()
+        if (!name) return
+        var key = name.toLowerCase()
+        var artist = artists.get(key)
+        if (!artist) {
+          artist = { name: name, seconds: 0, plays: 0, songs: 0, lastPlayedAt: 0 }
+          artists.set(key, artist)
+        }
+        artist.seconds += entry.seconds
+        artist.plays += entry.plays
+        artist.songs += 1
+        artist.lastPlayedAt = Math.max(artist.lastPlayedAt, entry.lastPlayedAt)
+      })
+      return Array.from(artists.values()).sort(function (a, b) { return b.seconds - a.seconds || b.plays - a.plays })
     }
 
     // ── src/client/panel-v3/model/descriptors.js
@@ -55299,13 +55332,14 @@ window.__ModuleLoader__.load({
 
     function P3StatsPage(props) {
       var entries = p3LocalStats(props.library)
+      var artists = p3ArtistStats(entries)
       var totalSeconds = entries.reduce(function (sum, item) { return sum + item.seconds }, 0)
       var totalPlays = entries.reduce(function (sum, item) { return sum + item.plays }, 0)
       return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
         h('div', { className: 'mpv3-stat-cards' },
           h('div', { className: 'mpv3-stat-card' }, h('span', null, t('p3.totalTime')), h('strong', null, p3Duration(totalSeconds))),
           h('div', { className: 'mpv3-stat-card' }, h('span', null, t('p3.totalPlays')), h('strong', null, String(totalPlays))),
-          h('div', { className: 'mpv3-stat-card' }, h('span', null, t('p3.topArtist')), h('strong', null, entries[0] ? trackArtistOf(entries[0].track) : '—')),
+          h('div', { className: 'mpv3-stat-card' }, h('span', null, t('p3.topArtist')), h('strong', null, artists[0] ? artists[0].name : '—')),
         ),
         entries.length === 0
           ? h(P3Empty, { icon: 'chart', title: t('p3.noStats'), hint: t('p3.noStatsHint') })
@@ -55330,12 +55364,6 @@ window.__ModuleLoader__.load({
               )
             })),
       )
-    }
-
-    function p3Duration(seconds) {
-      var value = Math.max(0, Math.round(Number(seconds) || 0))
-      if (value >= 3600) return Math.floor(value / 3600) + ' ' + t('p3.hour') + ' ' + Math.floor((value % 3600) / 60) + ' ' + t('p3.minute')
-      return Math.max(1, Math.round(value / 60)) + ' ' + t('p3.minute')
     }
 
     function P3RecentPage(props) {

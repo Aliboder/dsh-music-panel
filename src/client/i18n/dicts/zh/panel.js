@@ -114,6 +114,7 @@ var MP_I18N_ZH_PANEL = {
     'p3.logout': '退出登录',
     'p3.manageSources': '管理在线来源',
     'p3.minute': '分钟',
+    'p3.second': '秒',
     'p3.nextUp': '接下来播放',
     'p3.noAlbums': '还没有专辑',
     'p3.noAlbumsHint': '扫描曲库后，专辑会出现在这里。',

@@ -111,23 +111,6 @@ function p3LocalFolders(library) {
   return value
 }
 
-function p3LocalStats(library) {
-  var stats = (library && library.stats) || {}
-  var entries = Object.keys(stats).map(function (path) {
-    var track = trackByPath(path)
-    var entry = stats[path] || {}
-    return {
-      path: path,
-      track: track,
-      seconds: Number(entry.seconds) || 0,
-      plays: Number(entry.plays) || 0,
-      lastPlayedAt: Number(entry.lastPlayedAt) || 0,
-    }
-  }).filter(function (entry) { return entry.track !== null })
-  entries.sort(function (a, b) { return b.seconds - a.seconds })
-  return entries
-}
-
 function p3PlaylistTracks(id) {
   var playlist = playlistById(id)
   return playlist ? playlistTracks(playlist) : []

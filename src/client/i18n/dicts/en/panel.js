@@ -114,6 +114,7 @@ var MP_I18N_EN_PANEL = {
     'p3.logout': 'Sign out',
     'p3.manageSources': 'Manage online sources',
     'p3.minute': 'minutes',
+    'p3.second': 'sec',
     'p3.nextUp': 'Next up',
     'p3.noAlbums': 'No albums yet',
     'p3.noAlbumsHint': 'Albums appear here after scanning your library.',
