@@ -1,10 +1,7 @@
 /**
  * Write calibrated lyrics back into the audio file.
  *
- * Only formats with a reliable pure-JavaScript writer are supported:
- *   - MP3  → ID3v2 USLT via `node-id3`
- *   - FLAC → Vorbis comment `LYRICS` via `flac-tagger`
- *
+ * Share the tag editor's verified temp-file writer for MP3 and FLAC.
  * M4A/Ogg/WAV are intentionally refused: silently rewriting their containers
  * is how players corrupt files. The caller can still keep the offset in
  * the stats store and apply it at playback time.
@@ -13,9 +10,7 @@
  */
 
 import { writeFile } from 'node:fs/promises'
-import { extname } from 'node:path'
-import NodeID3 from 'node-id3'
-import { readFlacTags, writeFlacTags } from 'flac-tagger'
+import { writeLyricsTag } from '../media/tags.js'
 
 const TIME_TAG = /\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g
 
@@ -94,20 +89,5 @@ export async function backupLyrics(file, text) {
  * @returns {Promise<'id3' | 'flac'>}
  */
 export async function writeEmbeddedLyrics(file, lrcText) {
-  const ext = extname(file).toLowerCase()
-
-  if (ext === '.mp3') {
-    const result = NodeID3.update({ unsynchronisedLyrics: { language: 'chi', text: lrcText } }, file)
-    if (result !== true) throw new Error(`ID3 写入失败：${result instanceof Error ? result.message : String(result)}`)
-    return 'id3'
-  }
-
-  if (ext === '.flac') {
-    const tags = await readFlacTags(file)
-    const tagMap = { ...tags.tagMap, LYRICS: lrcText }
-    await writeFlacTags({ tagMap, picture: tags.picture }, file)
-    return 'flac'
-  }
-
-  throw Object.assign(new Error('当前格式不支持写回内嵌歌词（仅支持 MP3 / FLAC）'), { code: 'UNSUPPORTED_FORMAT' })
+  return writeLyricsTag(file, lrcText)
 }

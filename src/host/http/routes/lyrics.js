@@ -268,8 +268,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       let warning = embedWarning
       if (applyMetadata || applyCover) {
         try {
-          // The tag writer rewrites the whole editable set, so the file's own values are
-          // read first and only the chosen fields are replaced.
+          // Submit a complete editor form so only the selected fields change.
           const existing = await readTags(file)
           const tags = { ...existing.tags }
           if (applyMetadata) {

@@ -38,9 +38,6 @@ importers:
       file-type:
         specifier: 21.3.4
         version: 21.3.4(supports-color@5.5.0)
-      flac-tagger:
-        specifier: ^2.1.0
-        version: 2.1.0
       framer-motion:
         specifier: ^14.14.0
         version: 14.14.0(react@19.3.1)
@@ -50,9 +47,6 @@ importers:
       node-forge:
         specifier: 1.4.3
         version: 1.4.3
-      node-id3:
-        specifier: ^0.2.9
-        version: 0.2.9
       opencc-js:
         specifier: ^1.4.2
         version: 1.4.2
@@ -99,6 +93,9 @@ importers:
       lucide-react:
         specifier: ^1.73.0
         version: 1.73.0(react@19.3.1)
+      node-id3:
+        specifier: ^0.2.9
+        version: 0.2.9
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -1153,9 +1150,6 @@ packages:
     resolution: {integrity: sha512-PpOwAdQ/YlXQ2vj8a3h8IipDuYRi3wceVQQGYWxNINccq40Anw7BlsEXCMbt1Zt+OLA6Fq9suIpIWD0OsnISlw==}
     engines: {node: '>=8'}
 
-  flac-tagger@2.1.0:
-    resolution: {integrity: sha512-W0TqWXELyyIrWHCuWusWZhtDwLYf9RCpw72BLKf6Yxo5Myq2M7mKdrb+SEHEB8iHKENfJ4R0jKr/xOljMS8OuQ==}
-
   flatstr@1.0.12:
     resolution: {integrity: sha512-4zPxDyhCyiN2wIAtSLI6gc82/EjqZc1onI4Mz/l0pWrAlsSfYH/2ZIcU+e3oA2wDwbzIWNKwa23F8rh6+DRWkw==}
 
@@ -1313,10 +1307,6 @@ packages:
 
   ieee754@1.2.1:
     resolution: {integrity: sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==}
-
-  imageinfo@1.0.4:
-    resolution: {integrity: sha512-BJml4q/QCO2187F4UcO/b6hTYIhbq4nnd1XNs65jyCED9em4m6XmeGWDxjewjfJoC7VJABhOdmqb64KA24rLZw==}
-    engines: {node: '>=0.4'}
 
   inflation@2.1.0:
     resolution: {integrity: sha512-t54PPJHG1Pp7VQvxyVCJ9mBbjG3Hqryges9bXoOO6GExCPa+//i/d5GSuFtpx3ALLd7lgIAur6zrIlBQyJuMlQ==}
@@ -3170,10 +3160,6 @@ snapshots:
       locate-path: 5.0.0
       path-exists: 4.0.0
 
-  flac-tagger@2.1.0:
-    dependencies:
-      imageinfo: 1.0.4
-
   flatstr@1.0.12: {}
 
   follow-redirects@1.16.3(debug@4.4.3(supports-color@5.5.0)):
@@ -3337,8 +3323,6 @@ snapshots:
       safer-buffer: 2.1.2
 
   ieee754@1.2.1: {}
-
-  imageinfo@1.0.4: {}
 
   inflation@2.1.0: {}
 
