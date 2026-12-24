@@ -5,6 +5,16 @@
  */
 
 var MP_I18N_ZH_LIBRARY = {
+    'batch.open': "搜索与整理队列",
+    'batch.find': "搜索歌曲、歌手、专辑或序号",
+    'batch.next': "接下来播放",
+    'batch.end': "移至末尾",
+    'batch.remove': "移出队列",
+    'batch.all': "选择匹配项",
+    'batch.selected': "已选 {n} 首",
+    'batch.protect': "保留正在播放的歌曲",
+    'batch.empty': "没有匹配的歌曲",
+    'batch.changed': "队列有变，请重新选择",
     'reports.nas': "Navidrome 播放上报",
     'reports.hint': "同步正在播放。实际听满半首或 60 秒后记录一次播放，默认关闭。",
     'quality.style': "单独调整歌词样式",

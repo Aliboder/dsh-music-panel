@@ -2929,6 +2929,17 @@ var mseFallbackToken = -1
       emit()
       sessionApi.savePlaybackState()
     },
+    batchQueue: function (expected, targets, action) {
+      if (state.queue !== expected) return false
+      var patch = PlayerQueueOps.batch(state, targets, action, mpLibraryTools().applyQueueBatchOperation)
+      if (!patch) return true
+      if (!patch.queue.length) { api.clearQueue(); return true }
+      state = playbackState.merge(patch)
+      emit()
+      sessionApi.savePlaybackState()
+      sessionApi.prefetchLyricsAround()
+      return true
+    },
     removeQueueAt: function (at) {
       var length = state.queue.length
       if (at < 0 || at >= length) return
@@ -2940,9 +2951,7 @@ var mseFallbackToken = -1
         return
       }
       // The song leaves the original order too, whatever order is playing now.
-      var base = state.baseQueue.filter(function (track) {
-        return !removed || !track || track.path !== removed.path
-      })
+      var base = state.playMode === 'random' ? PlayerQueueOps.leftInBase(state.baseQueue, [removed]) : list.slice()
       if (at === state.index) {
         var nextIndex = Math.min(at, list.length - 1)
         var shouldPlay = actualPlaying()

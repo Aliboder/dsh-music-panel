@@ -43,6 +43,7 @@ function createQueuePane(deps) {
         h('strong', null, t('page.queue')),
         h('span', null, String(queue.length) + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
         h('span', { className: 'mpv3-grow' }),
+        h(QueueManagerButton, { snap: snap }),
         queue.length > 0
           ? h(QueueScrollHint, {
               listRef: queueListRef,

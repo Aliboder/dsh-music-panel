@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { build } from 'esbuild'
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -10,8 +11,11 @@ const result = await build({
   plugins: [{
     name: 'unused-desktop-imports',
     setup(build) {
+      build.onResolve({ filter: /onlineMusic\/songMetadata$/ }, () => ({
+        path: resolve(fileURLToPath(new URL('../src/folia-adapters/services/onlineMusic/songMetadata.ts', import.meta.url))),
+      }))
       // Folia 桌面端入库和下载函数会被摇掉，不需要引入应用数据库或整个播放器。
-      build.onResolve({ filter: /\/(blobGuards|foliaPlaylistService|appPlaybackGuards|songSnapshot)$/ },
+      build.onResolve({ filter: /\/(blobGuards|foliaPlaylistService|playbackSongMeta|songSnapshot)$/ },
         ({ path }) => ({ path, external: true, sideEffects: false }))
     },
   }],

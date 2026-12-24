@@ -59,5 +59,35 @@ var PlayerQueueOps = (function () {
     return indices.indexOf(index)
   }
 
-  return { move: move, reorder: reorder, indexAfterMove: indexAfterMove, indexAfterReorder: indexAfterReorder }
+  // Use occurrence identities. Queue and baseQueue may share objects, or may have
+  // been restored independently from disk. Remove only the requested multiplicity.
+  function leftInBase(base, removed) {
+    var counts = new Map()
+    removed.forEach(function (t) { counts.set(t.path, (counts.get(t.path) || 0) + 1) })
+    return base.filter(function (t) {
+      var count = counts.get(t.path) || 0
+      if (!count) return true
+      counts.set(t.path, count - 1)
+      return false
+    })
+  }
+
+  function batch(state, targets, action, apply) {
+    if (!['next', 'end', 'remove'].includes(action)) return null
+    var queue = state.queue.map(function (_, i) { return { id: i } })
+    var result = apply({ queue: queue, currentSong: queue[state.index] || null,
+      targetIndices: targets, action: action })
+    if (!result.changed) return null
+    var indices = result.nextQueue.map(function (row) { return row.id })
+    var next = indices.map(function (i) { return state.queue[i] })
+    var base = next.slice()
+    if (state.playMode === 'random') {
+      var keep = new Set(indices)
+      base = action !== 'remove' ? state.baseQueue : leftInBase(state.baseQueue,
+        state.queue.filter(function (_, i) { return !keep.has(i) }))
+    }
+    return { queue: next, baseQueue: base, index: indices.indexOf(state.index) }
+  }
+
+  return { batch: batch, leftInBase: leftInBase, move: move, reorder: reorder, indexAfterMove: indexAfterMove, indexAfterReorder: indexAfterReorder }
 })()

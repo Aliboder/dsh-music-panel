@@ -5,3 +5,5 @@ export { normalizeLocalLibraryName, cleanLocalLibraryName, splitLocalLibraryArti
 export { createLocalMetadataFillQueue } from '../../folia/src/services/localMetadataFillQueue'
 export { normalizeLyricRenderQuality, normalizeLyricRenderOverride, resolveLyricRenderQuality, resolveLyricPixelRatio } from '../../folia/src/utils/lyricRenderQuality'
 export { NavidromeScrobbleSessionTracker } from '../../folia/src/utils/navidromeScrobble'
+export { applyQueueBatchOperation } from '../../folia/src/utils/queueBatchOperations'
+export { buildQueueSearchIndex, evaluateQueueSearch } from '../../folia/src/components/command-palette/queueSearch'

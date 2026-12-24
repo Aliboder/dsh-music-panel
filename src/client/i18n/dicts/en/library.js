@@ -5,6 +5,16 @@
  */
 
 var MP_I18N_EN_LIBRARY = {
+    'batch.open': "Search and edit queue",
+    'batch.find': "Search title, artist, album or number",
+    'batch.next': "Play next",
+    'batch.end': "Move to end",
+    'batch.remove': "Remove",
+    'batch.all': "Select matches",
+    'batch.selected': "{n} selected",
+    'batch.protect': "Keep the playing song",
+    'batch.empty': "No matches",
+    'batch.changed': "Queue changed. Select again.",
     'reports.nas': "Report plays to Navidrome",
     'reports.hint': "Share now playing and count a play after half the track or 60 seconds of listening. Off by default.",
     'quality.style': "Per-style quality",

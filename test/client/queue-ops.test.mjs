@@ -50,3 +50,28 @@ test('indexAfterReorder 把当前歌带到新位置', () => {
   assert.equal(PlayerQueueOps.indexAfterReorder([2, 0, 1], -1), -1)
   assert.equal(PlayerQueueOps.indexAfterReorder([0, 1], 5), -1, 'a missing track has no position')
 })
+import { readFileSync } from 'node:fs'
+test('按歌手、专辑与序号检索，同一对象排两次也只保护正在播放的位置', () => {
+  const tools = Function(readFileSync('src/client/components/library/tools.bundle.js', 'utf8') + '\nreturn createLibraryTools()')()
+  const x = { path: 'x', name: '甲', artist: '林 甲', album: 'Morning' }
+  const y = { path: 'y', name: '乙', artist: 'B', album: 'Night' }
+  const z = { path: 'z', name: '丙', artist: 'C', album: 'Rain' }
+  const queue = [x, y, x, z]
+  const search = tools.buildQueueSearchIndex(queue.map((row,id) => ({ ...row, id })))
+  for (const q of ['林', 'morning','@album:Morning']) {
+    const result = tools.evaluateQueueSearch(search, search[2].song, q)
+    assert.deepEqual(result.eligibleTargetIndices, [0])
+    assert.equal(result.skippedCurrentCount, 1)
+  }
+  assert.deepEqual(tools.evaluateQueueSearch(search, null, '4').eligibleTargetIndices, [3])
+  const state = { queue, index: 2, playMode: 'random', baseQueue: [x, x, z, y] }
+  const run = (action, targets) => PlayerQueueOps.batch(state, targets, action, tools.applyQueueBatchOperation)
+  const removed = run('remove', [0, 2, 0])
+  assert.deepEqual(Array.from(removed.queue), [y, x, z])
+  assert.deepEqual(Array.from(removed.baseQueue), [x, z, y])
+  assert.equal(removed.index, 1)
+  assert.deepEqual(Array.from(run('next', [1, 0]).queue), [x, x, y, z])
+  assert.equal(run('end', [1]).baseQueue, state.baseQueue)
+  state.playMode = 'sequence'
+  assert.deepEqual(Array.from(run('end', [1]).baseQueue), [x, x, z, y])
+})
