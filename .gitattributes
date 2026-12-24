@@ -1,3 +1,4 @@
 * text=auto eol=lf
 # Preserve embedded GLSL indentation in esbuild-generated visual chunks.
 client.*.js whitespace=-space-before-tab
+client.backgrounds.js whitespace=-space-before-tab,-blank-at-eol

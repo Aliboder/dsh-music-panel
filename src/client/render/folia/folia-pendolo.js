@@ -9,7 +9,7 @@
  * renderer itself.
  */
 
-// FOLIA_PENDOLO lives in folia-visual.js: the bundle ships inside client.visual.js
+// FOLIA_PENDOLO lives in folia-visual.js: the bundle ships inside client.pendolo.js
 // and loads on demand, so the renderer and its defaults are resolved lazily.
 
 /** Folia's default sans stack; the theme builder resolves it for the renderer. */
@@ -334,8 +334,7 @@ function renderFoliaPendolo(props) {
 function FoliaPendoloLazy(props) {
   var ready = useFoliaPendoloReady()
   if (!ready || foliaPendoloRenderer() === null || typeof useMotionValue !== 'function') {
-    var classic = mpStyleOf('monet')
-    return classic === null ? null : classic.render(Object.assign({}, props, { variant: 'standard' }))
+    return foliaPlainFallback(props)
   }
   return h(FoliaPendoloStage, props)
 }

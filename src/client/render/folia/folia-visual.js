@@ -1,15 +1,8 @@
-/**
- * Folia 视觉包（styles / backgrounds / pendolo）的加载边界。
- *
- * 三个 bundle 已从 client.js 移到 client.visual.js（见 A_other/docs/客户端分包方案.md）。
- * 启动阶段这里全是 null，只登记元数据；第一次真正渲染歌词舞台/背景时调用
- * loadFoliaVisual()，组件通过 useMpChunkVersion() 在到达后自动重渲染。
- */
-
+/** 舞台、背景、时计按实际使用分别装载。 */
 var FOLIA_STYLES = null
 var FOLIA_BG = null
 var FOLIA_PENDOLO = null
-var foliaVisualPromise = null
+var foliaVisualRequests = {}
 
 function applyFoliaVisual(exports) {
   if (exports === null || exports === undefined) return
@@ -19,18 +12,25 @@ function applyFoliaVisual(exports) {
   if (FOLIA_PENDOLO === null && exports.pendolo) FOLIA_PENDOLO = exports.pendolo
 }
 
-/** 幂等：三个 bundle 都就绪后不再请求。 */
-function loadFoliaVisual() {
-  if (FOLIA_STYLES !== null && FOLIA_BG !== null && FOLIA_PENDOLO !== null) {
-    return Promise.resolve({ styles: FOLIA_STYLES, backgrounds: FOLIA_BG, pendolo: FOLIA_PENDOLO })
-  }
-  if (foliaVisualPromise === null) {
-    foliaVisualPromise = mpLoadChunk('visual').then(function (exports) {
-      applyFoliaVisual(exports)
-      return { styles: FOLIA_STYLES, backgrounds: FOLIA_BG, pendolo: FOLIA_PENDOLO }
+function loadFoliaPart(name) {
+  if (!foliaVisualRequests[name]) {
+    foliaVisualRequests[name] = mpLoadChunk(name).then(function (value) {
+      applyFoliaVisual(value)
+      if (!value) {
+        delete foliaVisualRequests[name]
+        delete MP_CHUNK_STATE[name]
+      } else mpChunkNotify()
+      return value
     })
   }
-  return foliaVisualPromise
+  return foliaVisualRequests[name]
+}
+
+// 显式预热和测试使用。普通页面只加载它需要的视觉组件。
+function loadFoliaVisual() {
+  return Promise.all(['visual', 'backgrounds', 'pendolo'].map(loadFoliaPart)).then(function () {
+    return { styles: FOLIA_STYLES, backgrounds: FOLIA_BG, pendolo: FOLIA_PENDOLO }
+  })
 }
 
 function foliaVisualLoaded() {
@@ -42,27 +42,27 @@ function useFoliaStylesReady() {
   useMpChunkVersion()
   var ready = FOLIA_STYLES !== null
   React.useEffect(function () {
-    if (!ready) loadFoliaVisual()
+    if (!ready) loadFoliaPart('visual')
   }, [ready])
   return ready
 }
 
-/** 背景就绪（同一个 chunk）。 */
+/** 背景就绪。 */
 function useFoliaBackgroundReady() {
   useMpChunkVersion()
   var ready = FOLIA_BG !== null
   React.useEffect(function () {
-    if (!ready) loadFoliaVisual()
+    if (!ready) loadFoliaPart('backgrounds')
   }, [ready])
   return ready
 }
 
-/** 时计就绪（同一个 chunk）。 */
+/** 时计就绪。 */
 function useFoliaPendoloReady() {
   useMpChunkVersion()
   var ready = FOLIA_PENDOLO !== null
   React.useEffect(function () {
-    if (!ready) loadFoliaVisual()
+    if (!ready) loadFoliaPart('pendolo')
   }, [ready])
   return ready
 }

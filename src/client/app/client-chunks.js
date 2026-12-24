@@ -10,6 +10,8 @@
 /** logical name → package-local chunk file served by DSH under /plugins/<id>/. */
 var MP_CHUNK_FILES = {
   visual: 'client.visual.js',
+  backgrounds: 'client.backgrounds.js',
+  pendolo: 'client.pendolo.js',
 }
 
 /** name → { status, exports, error, promise } */

@@ -2,8 +2,12 @@
   "version": 1,
   "chunks": {
     "visual": [
-      "src/folia-build/styles.bundle.js",
-      "src/folia-build/backgrounds.bundle.js",
+      "src/folia-build/styles.bundle.js"
+    ],
+    "backgrounds": [
+      "src/folia-build/backgrounds.bundle.js"
+    ],
+    "pendolo": [
       "src/folia-build/pendolo.bundle.js"
     ]
   }

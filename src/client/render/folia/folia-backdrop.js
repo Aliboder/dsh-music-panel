@@ -7,7 +7,7 @@
  * mounts the renderer once, and replaces the plugin's old ambient-cover background.
  */
 
-// FOLIA_BG lives in folia-visual.js: the bundle ships inside client.visual.js and
+// FOLIA_BG lives in folia-visual.js: the bundle ships inside client.backgrounds.js and
 // loads on demand, so the renderer is resolved lazily after the chunk arrives.
 var FoliaBackgroundRendererCache = null
 

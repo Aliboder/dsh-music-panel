@@ -28,7 +28,11 @@ const bundleMarkers = [
   ['pendolo', 'VisualizerPendolo'],
 ]
 for (const [label, marker] of bundleMarkers) {
-  assert.ok(chunk.includes(marker), `${label} bundle must live in ${chunkFile}`)
+  const name = label === 'styles' ? chunkFile : 'client.' + label + '.js'
+  const content = readFileSync(join(ROOT, name), 'utf8')
+  assert.ok(pkg.files.includes(name))
+  if (name !== chunkFile) assert.ok(!content.includes('DEFAULT_TUNE_TUNING'))
+  assert.ok(content.includes(marker), `${label} bundle must live in ${chunkFile}`)
 }
 // 入口不能残留三个 bundle 的定义或调用（属性名会出现在入口，所以按 bundle 包装名判断）。
 for (const name of ['__mpStylesBundle', '__mpBackgroundsBundle', '__mpPendoloBundle']) {
@@ -52,11 +56,7 @@ for (const files of Object.values(chunks.chunks)) {
     assert.ok(manifest.fragments.includes(file), `${file} must stay listed in src/client/manifest.json`)
   }
 }
-assert.deepEqual(chunks.chunks.visual, [
-  'src/folia-build/styles.bundle.js',
-  'src/folia-build/backgrounds.bundle.js',
-  'src/folia-build/pendolo.bundle.js',
-])
+assert.deepEqual(chunks.chunks, {"visual":["src/folia-build/styles.bundle.js"],"backgrounds":["src/folia-build/backgrounds.bundle.js"],"pendolo":["src/folia-build/pendolo.bundle.js"]})
 
 // 5) 打包与加载方式。
 assert.ok(pkg.files.includes(chunkFile), `${chunkFile} must ship in package.json files`)

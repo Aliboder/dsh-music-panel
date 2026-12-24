@@ -57,6 +57,8 @@
     "index.js",
     "client.js",
     "client.visual.js",
+    "client.backgrounds.js",
+    "client.pendolo.js",
     "src/host/**/*.js",
     "src/host/**/*.json",
     "src/host/**/*.mjs",
