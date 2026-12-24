@@ -193,7 +193,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       }
     }
     return {
-      tracks: uniqueTracks(rows), roots: view.roots, warnings, truncated: false,
+      tracks: uniqueTracks(rows), roots: view.roots, warnings, truncated: false, indexBytes: index?.bytes() || 0,
       empty: view.roots.length === 0, cached, scannedAt, unavailable, offlineRoots, ...status(),
     }
   }

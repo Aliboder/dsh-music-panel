@@ -5,6 +5,12 @@
 function p3PlayList(list, index) {
   if (!list || list.length === 0) return
   var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
+  if (list.some(function (item) { return item && item.unavailable })) {
+    var start = list[at]
+    list = list.filter(function (item) { return !item.unavailable })
+    if (!list.length) return showToast(t('index.reconnect'))
+    at = Math.max(0, list.indexOf(start))
+  }
   // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
   // 队列/播放状态会原样保存这个字段，重启后也能定位。
   var context = p3ActivePlaylistContext()
@@ -18,6 +24,7 @@ function p3PlayList(list, index) {
 }
 
 function p3PlayTrack(list, track) {
+  if (track && track.unavailable) return showToast(t('index.reconnect'))
   var index = -1
   ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
   p3PlayList(list || [track], index < 0 ? 0 : index)

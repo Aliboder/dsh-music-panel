@@ -7,7 +7,7 @@
 
 /** Cover URL for a library or online track ('' when it has no art). */
 function trackCoverSrc(track) {
-  if (!track) return ''
+  if (!track || track.unavailable) return ''
   if (track.onlineProvider) {
     // A self-hosted server's artwork needs its stored token, so it is proxied
     // by coverArt id rather than by URL; the generic route only allows the

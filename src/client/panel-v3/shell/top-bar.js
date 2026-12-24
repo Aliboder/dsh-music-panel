@@ -242,7 +242,8 @@ function P3TopBar(props) {
 
   function refresh() {
     if (source === 'local') {
-      void loadLibrary(true)
+      if (libraryStore.get().scanning) return
+      void loadLibrary(true, 'background')
       showToast(t('p3.refreshLocal'))
     } else {
       void loadProviders()

@@ -47,6 +47,7 @@ function P3Row(props) {
       h('button', {
         type: 'button',
         className: 'mpv3-row-play',
+        disabled: track.unavailable === true && !current,
         title: current && props.playing ? t('page.pause') : t('page.play'),
         onClick: function (event) {
           event.stopPropagation()
@@ -59,6 +60,7 @@ function P3Row(props) {
     h('div', { className: 'mpv3-row-main' },
       h('div', { className: 'mpv3-row-title' },
         h('span', { className: 'mpv3-row-title-text' }, trackTitleOf(track)),
+        track.unavailable ? h(KitTag, null, t('index.offline')) : null,
         track.qualityHint === 'VIP' ? h('span', { className: 'mpv3-vip' }, 'VIP') : null,
         current && props.playing ? h('span', { className: 'mpv3-eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')) : null,
       ),

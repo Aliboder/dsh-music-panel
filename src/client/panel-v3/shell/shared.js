@@ -11,8 +11,6 @@
  * because `.mpv3-root` is unmounted while the host keeps the panel hidden.
  */
 var p3QueueStore = createStore({ open: false })
-/** Last watcher revision seen; 0 until the first poll establishes the baseline. */
-var p3LastLibraryRevision = 0
 
 function p3SetQueueOpen(open) {
   p3QueueStore.set({ open: open === true })

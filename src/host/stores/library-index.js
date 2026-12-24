@@ -2,7 +2,7 @@
  * 本地媒体库的可重建索引。快照与曲目变更一起提交，绝不把收藏、统计或原件放进索引。
  * SQLite 只在读写这一小段同步代码里打开，遍历目录、读标签和插件清理都不持有数据库锁。
  */
-import { existsSync, mkdirSync, renameSync } from 'node:fs'
+import { existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, relative, isAbsolute, sep } from 'node:path'
 
@@ -107,5 +107,9 @@ export function createLibraryIndex(dir) {
     })
   }
 
-  return { load, commit, retain, error: () => failure }
+  function bytes() {
+    try { return statSync(file).size } catch { return 0 }
+  }
+
+  return { load, commit, retain, bytes, error: () => failure }
 }

@@ -29,7 +29,7 @@ function p3LocalStats(library) {
     entries.push({
       path: path,
       track: track,
-      available: local.has(path) || !!track.onlineProvider,
+      available: !track.unavailable && (local.has(path) || !!track.onlineProvider),
       seconds: Number(entry.playSeconds) || 0,
       plays: Number(entry.plays) || 0,
       lastPlayedAt: Number(entry.lastPlayedAt) || 0,

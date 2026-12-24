@@ -50,7 +50,7 @@ function P3Shell() {
   }, [])
 
   useEffect(function () {
-    void loadLibrary(false)
+    void loadLibrary(false, 'background')
     void loadFavorites()
     void loadPlaylists()
     void loadConfig()
@@ -67,31 +67,12 @@ function P3Shell() {
     return function () { window.clearTimeout(timer) }
   }, [])
 
-  // 自动扫描已导入文件夹: the host watcher bumps a revision after its debounced rescan; the
-  // panel polls that number (a few bytes) and re-reads the library when it moves.
+  var watchingLibrary = !!(library.config && library.config.watchFolders)
   useEffect(function () {
-    var timer = setInterval(function () {
-      var config = libraryStore.get().config
-      if (!config || config.watchFolders !== true) return
-      getJson(API + 'library/revision')
-        .then(function (body) {
-          var revision = Number(body && body.revision) || 0
-          if (revision === 0) return
-          if (p3LastLibraryRevision === 0) {
-            p3LastLibraryRevision = revision
-            return
-          }
-          if (revision !== p3LastLibraryRevision) {
-            p3LastLibraryRevision = revision
-            void loadLibrary(false)
-          }
-        })
-        .catch(function () {})
-    }, 4000)
-    return function () {
-      clearInterval(timer)
-    }
-  }, [])
+    if (!library.scanning && !watchingLibrary) return undefined
+    var timer = setInterval(pollLibraryIndex, library.scanning ? 550 : 4000)
+    return function () { clearInterval(timer) }
+  }, [library.scanning, watchingLibrary])
 
   useEffect(function () {
     return player.subscribeError(function (info) {

@@ -259,6 +259,7 @@ function SettingsSheet(props) {
       .then(function () {
         // Discard the session's seen ids and any in-flight continuation
         // before the short delay leading up to the window reload.
+        resetLibraryIndexView()
         player.exitRadio()
         clearListeningStats()
         clearPluginLocalStorage()

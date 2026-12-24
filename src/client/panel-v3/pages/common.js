@@ -29,6 +29,8 @@ function p3PageMeta(state, library, online, prefs) {
       var songs = p3CurrentTracks(route, library, online, prefs)
       title = t('v2.allSongs')
       count = songs.length + ' ' + t('p3.unitSong')
+      var status = libraryScanText(library)
+      if (status) count = songs.length ? count + ' · ' + status : status
     } else {
       title = t('v2.allSongs')
       count = (onlineStore.get().songsTotal || 0) + ' ' + t('p3.unitSong')

@@ -35,7 +35,9 @@ function createLibraryTab(deps) {
     var config = library.config || { roots: [], hiddenRoots: [], depth: 4 }
     var roots = Array.isArray(config.roots) ? config.roots : []
     var hiddenRoots = Array.isArray(config.hiddenRoots) ? config.hiddenRoots : []
-    var scanning = library.phase === 'loading'
+    var scanning = library.scanning || library.phase === 'loading'
+    var offline = library.offlineRoots || []
+    var enabled = roots.some(function (root) { return hiddenRoots.indexOf(root) < 0 })
     function setRootVisible(root, visible) {
       var next = hiddenRoots.slice()
       var at = next.indexOf(root)
@@ -57,8 +59,24 @@ function createLibraryTab(deps) {
     }
     function rescan() {
       if (scanning) return
-      void loadLibrary(true)
+      void loadLibrary(true, 'background')
       showToast(t('page.scanning'))
+    }
+    function rebuild() {
+      pushLayer('confirm', {
+        title: t('index.rebuild'),
+        text: t('index.confirmRebuild'),
+        onConfirm: function () { void loadLibrary(true, 'rebuild') },
+      })
+    }
+    var status = libraryScanText(library)
+    var details = []
+    if (library.indexBytes) details.push(fmtBytes(library.indexBytes))
+    if (library.scannedAt) details.push(t('index.checkedAt', { time: new Date(library.scannedAt).toLocaleString() }))
+    var progress = library.progress || {}
+    var summary = ''
+    if (!scanning && !status && (progress.reused || progress.processed || progress.removed)) {
+      summary = t('index.results', { reused: progress.reused, updated: progress.processed, removed: progress.removed })
     }
     var folderRows =
       roots.length === 0
@@ -73,7 +91,7 @@ function createLibraryTab(deps) {
                 'div',
                 { className: 'mp-root-main' },
                 h('div', { className: 'mp-root-path', title: root }, root),
-                h('div', { className: 'mp-root-state' }, hidden ? t('v2.folderHidden') : t('v2.folderVisible')),
+                h('div', { className: 'mp-root-state' }, hidden ? t('v2.folderHidden') : offline.indexOf(root) >= 0 ? t('index.offline') : t('v2.folderVisible')),
               ),
               h(
                 'div',
@@ -102,8 +120,7 @@ function createLibraryTab(deps) {
         t('settings.scannedTracks', { n: (library.tracks || []).length })
           + ((library.warnings || []).length > 0
             ? ' · ' + t('settings.scanWarnings', { n: library.warnings.length })
-            : '')
-          + (library.truncated === true ? ' · ' + t('page.truncated') : ''),
+            : ''),
       ),
       h(
         'section',
@@ -115,12 +132,21 @@ function createLibraryTab(deps) {
           h(Button, {
             variant: 'ghost',
             icon: 'refresh',
-            disabled: scanning,
+            disabled: scanning || !enabled,
             onClick: rescan,
             children: scanning ? t('page.scanning') : t('page.rescan'),
           }),
         ),
-        h('div', { className: 'mp-set-card-body' }, folderRows),
+        h('div', { className: 'mp-set-card-body' },
+          folderRows,
+          roots.length ? h(SetRow, {
+            label: status || t('index.title'),
+            desc: h('div', null, details.join(' · ') || t('index.hint'), summary ? h('div', null, summary) : null),
+          },
+            h(KitStateDot, { state: scanning ? 'ongoing' : status ? 'warning' : library.indexBytes ? 'done' : 'idle' }),
+            h(Button, { variant: 'outline', disabled: scanning || !enabled, onClick: rebuild }, t('index.rebuild')),
+          ) : null,
+        ),
         h(
           'div',
           { className: 'mp-root-add' },

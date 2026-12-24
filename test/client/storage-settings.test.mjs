@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { runInNewContext } from 'node:vm'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -110,15 +111,16 @@ test('Host 提供缓存目录、目录监视、分类清空、歌词导出与版
   assert.match(routesSource, /store\.invalidate\(\)/, 'a category clear forgets its memoized store')
   assert.ok(existsSync(join(root, 'src/host/services/media/watch.js')), 'the folder watcher exists')
   const watch = readFileSync(join(root, 'src/host/services/media/watch.js'), 'utf8')
-  assert.match(watch, /debounceMs/, 'watcher changes are debounced')
-  assert.match(watch, /minGapMs/, 'and rate limited')
+  assert.match(watch, /scheduleWatchFlush\(item\)/, 'watcher events use Folia quiet and maximum batch timers')
+  assert.match(watch, /isRelevantLocalLibraryChange\(record\)/, 'ignore temporary downloads')
   const library = readFileSync(join(root, 'src/client/components/library/library.js'), 'utf8')
   assert.match(library, /cacheDir: typeof body\.effectiveCacheDir/, 'the client keeps the effective cache directory')
   assert.match(library, /async function saveHostConfig/, 'settings that do not change the library do not trigger a rescan')
   const picker = readFileSync(join(root, 'src/client/components/ui/folder-picker.js'), 'utf8')
   assert.match(picker, /mode === 'cacheDir'/, 'the folder picker can choose the cache directory')
   const shell = p3ShellSrc()
-  assert.match(shell, /library\/revision/, 'the panel polls the watcher revision')
+  assert.match(shell, /setInterval\(pollLibraryIndex/, 'the panel polls background scans')
+  assert.match(library, /library\/revision/, 'the poll only requests scan status')
 })
 
 test('客户端清除会同时清内存，不只在下次启动生效', () => {
@@ -143,3 +145,50 @@ test('存储页文案在两种语言里都定义', () => {
 })
 
 console.log('storage-settings.test.mjs ok')
+
+test('后台扫描保留曲库，首个版本号变化即更新，清空时丢弃过期响应', async () => {
+  const requests = []
+  const pending = []
+  const context = {
+    API: '/music/', createStore: state => ({ get: () => state, set: delta => Object.assign(state, delta) }),
+    getJson: url => { requests.push(url); return new Promise(resolve => pending.push(resolve)) },
+    t: key => key,
+  }
+  runInNewContext(readFileSync(join(clientDir, 'components/library/library.js'), 'utf8'), context)
+  const current = () => context.libraryStore.get()
+  const startup = context.loadLibrary(false, 'background')
+  assert.equal(requests[0], '/music/library?background=1')
+  pending.shift()({ tracks: [{ title: 'Saved' }], config: { watchFolders: false }, revision: 0, scanning: true })
+  await startup
+  assert.equal(current().phase, 'ready')
+  assert.equal(current().tracks[0].title, 'Saved')
+  const poll = context.pollLibraryIndex()
+  pending.shift()({ revision: 1, scanning: false })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(requests[2], '/music/library?current=1&background=1')
+  pending.shift()({ tracks: [{ title: 'Updated' }], revision: 1, scanning: false })
+  await poll
+  assert.equal(current().tracks[0].title, 'Updated')
+  const update = context.loadLibrary(true, 'background')
+  assert.equal(current().tracks[0].title, 'Updated')
+  assert.equal(current().scanning, true)
+  context.resetLibraryIndexView()
+  pending.shift()({ tracks: [{ title: 'Stale' }], revision: 2 })
+  await update
+  assert.equal(current().tracks.length, 0)
+  assert.equal(current().scanning, false)
+  assert.equal(current().revision, 0)
+})
+
+test('不可用的本地曲目不加入队列，保留所点曲目在可用列表中的位置', () => {
+  const calls = []
+  const context = {
+    t: key => key, showToast: key => calls.push(key), p3ActivePlaylistContext: () => null,
+    player: { playList: (tracks, index) => calls.push([tracks.length, index]) },
+  }
+  runInNewContext(readFileSync(join(clientDir, 'panel-v3/model/play-actions.js'), 'utf8'), context)
+  const items = [{ path: 'offline', unavailable: true }, { path: 'ok' }, { path: 'last' }]
+  context.p3PlayTrack(items, items[0])
+  context.p3PlayTrack(items, items[2])
+  assert.deepEqual(calls, ['index.reconnect', [2, 1]])
+})

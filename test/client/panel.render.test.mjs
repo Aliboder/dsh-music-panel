@@ -864,6 +864,20 @@ const settingsSource = settingsSrc()
   assert.match(styles, /\.mpv3-update-pill\{/, 'the pill has a style')
 }
 
+// 启动检查与手动重建都使用同一组媒体库状态。
+{
+  internals.overlayStore.set({ layers: [{ kind: 'settings', props: { tab: 'library' } }] })
+  internals.libraryStore.set({ scanning: false, indexBytes: 266240, progress: { processed: 1, reused: 2, removed: 0 } })
+  const text = textOf(panel())
+  assert.match(text, /增量更新/)
+  assert.match(text, /重建索引/)
+  assert.match(text, /复用 2 首/)
+  internals.libraryStore.set({ scanning: true, progress: { total: 3, processed: 1 } })
+  assert.match(textOf(panel()), /正在更新索引 1\/3/)
+  internals.libraryStore.set({ scanning: false, progress: {} })
+  internals.overlayStore.set({ layers: [] })
+}
+
 // 设置 → 关于页真的能把版本行渲染出来（不依赖网络：store 里已有答案）。
 {
   internals.overlayStore.set({ layers: [{ kind: 'settings', props: { tab: 'about' } }] })

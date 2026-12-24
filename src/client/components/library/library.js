@@ -12,6 +12,7 @@ var libraryStore = createStore({
   warnings: [],
   error: '',
   scannedAt: 0,
+  scanning: false, revision: 0, progress: {}, offlineRoots: [], unavailable: 0, indexError: '',
   config: null,
   favorites: [],
   playlists: [],
@@ -26,25 +27,90 @@ var libraryToken = 0
 // else would fetch the tracks a local `play` action searches.
 var libraryLoadPromise = null
 
-async function loadLibrary(refresh) {
-  var token = (libraryToken += 1)
-  libraryStore.set({ phase: 'loading', error: '' })
-  try {
-    var body = await getJson(API + 'library' + (refresh === true ? '?refresh=1' : ''))
-    if (token !== libraryToken) return
+var libraryPolling = false
+var libraryReading = false
+
+function resetLibraryIndexView() {
+  libraryToken++
+  libraryReading = false
+  libraryLoadPromise = null
+  libraryStore.set({
+    phase: 'idle', config: null, tracks: [], roots: [], warnings: [], scannedAt: 0, indexBytes: 0, error: '',
+    scanning: false, revision: 0, progress: {}, offlineRoots: [], unavailable: 0, indexError: '',
+  })
+}
+
+function libraryScanText(library) {
+  var progress = library.progress || {}
+  if (library.scanning && progress.total > 0) {
+    return t('index.processing', { done: progress.processed, total: progress.total })
+  }
+  if (library.scanning) return t('index.checking')
+  if (library.indexError) return t('index.memoryOnly')
+  if (library.unavailable) return t('index.unavailable', { n: library.unavailable })
+  if (library.offlineRoots && library.offlineRoots.length) return t('index.offline')
+  if (library.phase === 'error') return library.error
+  return ''
+}
+
+async function loadLibrary(refresh, mode) {
+  var token = ++libraryToken
+  libraryReading = true
+  var background = mode === 'background'
+  var current = mode === 'current'
+  var rebuilding = mode === 'rebuild'
+  if (!current) {
     libraryStore.set({
-      phase: 'ready',
-      tracks: Array.isArray(body.tracks) ? body.tracks : [],
+      phase: libraryStore.get().tracks.length ? 'ready' : 'loading', error: '',
+      scanning: refresh === true || rebuilding,
+    })
+  }
+  try {
+    var query = refresh === true ? '?refresh=1' : ''
+    if (background) query += query ? '&background=1' : '?background=1'
+    if (current) query = '?current=1&background=1'
+    var body = rebuilding
+      ? await postJson(API + 'library/rebuild', {})
+      : await getJson(API + 'library' + query)
+    if (token !== libraryToken) return
+    var tracks = Array.isArray(body.tracks) ? body.tracks : []
+    libraryStore.set({
+      phase: body.scanning && !tracks.length ? 'loading' : 'ready',
+      tracks: tracks, scanning: body.scanning === true, revision: Number(body.revision) || 0,
+      progress: body.progress || {}, indexError: body.indexError || '',
+      offlineRoots: body.offlineRoots || [], unavailable: Number(body.unavailable) || 0,
       roots: Array.isArray(body.roots) ? body.roots : [],
       warnings: Array.isArray(body.warnings) ? body.warnings : [],
-      truncated: body.truncated === true,
-      scannedAt: body.scannedAt || 0,
+      scannedAt: body.scannedAt || 0, indexBytes: body.indexBytes || 0,
       config: body.config || libraryStore.get().config,
       error: '',
     })
   } catch (error) {
     if (token !== libraryToken) return
-    libraryStore.set({ phase: 'error', error: errorText(error) })
+    libraryStore.set({ phase: 'error', scanning: false, error: errorText(error) })
+  } finally {
+    if (token === libraryToken) libraryReading = false
+  }
+}
+
+// 只轮询进度和版本号。首轮后台校验不依赖用户是否开启文件监听。
+async function pollLibraryIndex() {
+  if (libraryPolling || libraryReading) return
+  var token = libraryToken
+  libraryPolling = true
+  try {
+    var body = await getJson(API + 'library/revision')
+    if (token !== libraryToken) return
+    var library = libraryStore.get()
+    if (Number(body.revision) !== library.revision || (library.scanning && !body.scanning)) {
+      await loadLibrary(false, 'current')
+    } else if (body.scanning) {
+      libraryStore.set({ scanning: true, progress: body.progress || {} })
+    }
+  } catch (error) {
+    // A transient request failure must not discard the loaded catalog.
+  } finally {
+    libraryPolling = false
   }
 }
 
@@ -248,7 +314,7 @@ async function saveConfig(patch) {
   try {
     var body = await postJson(API + 'config', patch)
     libraryStore.set({ config: body.config || null })
-    await loadLibrary(true)
+    await loadLibrary(true, 'background')
     return true
   } catch (error) {
     showToast(errorText(error))
