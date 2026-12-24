@@ -117,6 +117,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
         ? body.category
         : 'all'
       let removed = 0
+      if (category === 'audio' || category === 'all') ctx.desktopMedia.clear()
       if (category === 'lyrics') {
         removed = (await lyricRecords.clear?.()) ?? 0
       } else if (mediaCache !== undefined) {

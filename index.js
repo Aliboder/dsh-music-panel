@@ -198,6 +198,7 @@ export function apply(ctx, rawConfig) {
       handler: handle,
     })
     return () => {
+      handle.dispose()
       if (typeof dispose === 'function') dispose()
     }
   })

@@ -422,6 +422,62 @@ try {
     globalThis.fetch = oldFetch
   }
 }
+// The desktop's authenticated probe grants a single local media URL. Only the browser
+// picks offsets; a renewed, mismatched resource must never feed the same decoder.
+{
+  const size = 24 * 1024 * 1024
+  const ranges = []
+  const origin = 'dsh-app://app'
+  const request = '/music/online/stream?provider=netease&id=long&quality=standard'
+  const offer = async () => {
+    const res = fakeRes()
+    await handler(fakeReq(request, 'GET', { 'x-music-seek-after': '10485760' }), res)
+    const url = res.headers['x-music-seek-url']
+    assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/media\/[a-f0-9]{48}$/)
+    return url
+  }
+  let mismatch = false
+  omni.stream = async () => ({ url: 'https://example.invalid/test.mp3', quality: 'standard', preview: false })
+  globalThis.fetch = async (_url, options) => {
+    const range = options.headers.Range
+    if (!range) return new Response('fLaC', { headers: { 'content-length': String(size) } })
+    ranges.push(range)
+    const start = Number(range.slice(6).split('-')[0])
+    return new Response('1234', { status: 206, headers: {
+      'content-range': 'bytes ' + (mismatch ? 0 : start) + '-' + (start + 3) + '/' + size,
+      'content-type': 'audio/mpeg',
+    } })
+  }
+  const plain = fakeRes()
+  await handler(fakeReq(request), plain)
+  assert.equal(plain.headers['x-music-seek-url'], undefined)
+  const url = await offer()
+  const seek = { headers: { origin, range: 'bytes=15000000-' } }
+  assert.equal((await originalFetch(url)).status, 404)
+  assert.equal((await originalFetch(url, { headers: { origin: 'https://example.invalid' } })).status, 404)
+  assert.equal((await originalFetch(url + '?id=other', seek)).status, 404)
+  assert.equal((await originalFetch(url, { method: 'POST', headers: { origin } })).status, 405)
+  assert.equal((await originalFetch(url, { headers: { origin, range: 'bytes=' + size + '-' } })).status, 416)
+  assert.equal(ranges.length, 0)
+  const reply = await originalFetch(url, seek)
+  assert.equal(reply.status, 206)
+  assert.equal(reply.headers.get('access-control-allow-origin'), origin)
+  assert.equal(reply.headers.get('content-type'), 'audio/flac')
+  assert.equal(reply.headers.get('content-length'), '4')
+  assert.equal(reply.headers.get('content-range'), 'bytes 15000000-15000003/' + size)
+  assert.equal(await reply.text(), '1234')
+  assert.deepEqual(ranges, ['bytes=15000000-19194303'])
+  mismatch = true
+  assert.equal((await originalFetch(url, seek)).status, 502)
+  mismatch = false
+  for (const body of [{ category: 'playback' }, { category: 'cache' }, { confirm: 'clear-all' }]) {
+    const current = await offer()
+    const res = fakeRes()
+    await handler(fakeReq('/music/data/clear', 'POST', {}, JSON.stringify(body)), res)
+    assert.equal(res.status, 200, res.body)
+    await assert.rejects(originalFetch(current, seek), /fetch failed/)
+  }
+}
 } finally {
   omni.stream = originalStream
   globalThis.fetch = originalFetch

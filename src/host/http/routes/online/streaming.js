@@ -113,6 +113,9 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           })
         }
         const controller = new AbortController()
+        // Chromium abandons the old range on a seek. Cancel even a pending CDN read.
+        if (res.destroyed) return true
+        res.once?.('close', () => { if (!res.writableEnded) controller.abort() })
         const timer = setTimeout(() => controller.abort(), 15000)
         const upstreamHeaders = {
           'User-Agent': ONLINE_UA,
@@ -135,6 +138,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
             headers: upstreamHeaders,
           })
         } catch (error) {
+          if (res.destroyed) return true
           // The platform gave an address but the request failed; a copy of another level
           // still beats silence, as in Folia's `loadOnlineSongAudioSource`.
           if (await serveCachedAudio(req, res, provider, id, { anyQuality: true })) return true
@@ -173,7 +177,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // Folia falls back down the quality ladder before giving up. A CDN
           // 404 for a resolved level means that level is unavailable to this
           // account, not that the song is unplayable: retry one level lower.
-          if (supportsLegacyStream && upstream.status === 404) {
+          if (!req.desktopTrack && supportsLegacyStream && upstream.status === 404) {
             const lower = nextLowerOnlineQuality(quality)
             if (lower !== null) {
               if (upstream.body !== null) await upstream.body.cancel().catch(() => {})
@@ -252,6 +256,27 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         // a custom name, which is relayed intact.
         const totalBytes = onlineTotalBytes(upstream.headers)
         if (totalBytes !== null) headers['x-music-total-bytes'] = String(totalBytes)
+        if (req.desktopTrack) {
+          const track = req.desktopTrack
+          // A refreshed link must still point at the same encoding. A wrong range (including
+          // a 200 starting at zero) must reach the player's fallback, never the decoder.
+          const range = /^bytes (\d+)-(\d+)\/(\d+)$/i.exec(upstream.headers.get('content-range') || '')
+          const length = upstream.headers.get('content-length')
+          const expected = hasRange && range ? Number(range[2]) - seekStart + 1 : track.size
+          if (stream.preview || totalBytes !== track.size || servedQuality !== track.quality ||
+              (length !== null && Number(length) !== expected) ||
+              (hasRange && (upstream.status !== 206 || !range || Number(range[1]) !== seekStart ||
+              Number(range[2]) < seekStart || Number(range[2]) > Number(rangeHeader.split('-')[1])))) {
+            controller.abort()
+            return err(res, 502, 'INVALID_AUDIO_RANGE', '音频分段与请求不一致')
+          }
+          headers['content-type'] = track.type
+          // The custom desktop protocol drops this header. Native HTTP needs it even if
+          // the CDN itself only declared a Content-Range and sent chunked data.
+          headers['content-length'] = String(expected)
+        } else if (!hasRange || upstream.status === 206) {
+          await ctx.desktopMedia.offer(req, headers, provider, id, servedQuality)
+        }
         const totalHeader = upstream.headers.get('content-length')
         if (hasRange && seekStart === 0 && upstream.status === 200 && /^bytes=0-$/.test(String(rangeHeader || '').trim()) && totalHeader !== null) {
           // A media element's first Range probe is normally `bytes=0-`. If the
@@ -301,7 +326,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           }
         }
         const length = upstream.headers.get('content-length')
-        if (length !== null) headers['content-length'] = length
+        if (length !== null && !req.desktopTrack) headers['content-length'] = length
         const contentRange = upstream.headers.get('content-range')
         if (contentRange !== null) headers['content-range'] = contentRange
         res.writeHead(upstream.status === 206 ? 206 : 200, headers)

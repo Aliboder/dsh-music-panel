@@ -35,6 +35,7 @@ export async function handleDataPluginRoutes(ctx, req, res, route) {
     const category = typeof body?.category === 'string' ? body.category : ''
     if (category === 'lyrics') ctx.nowPlaying?.stop()
     if (category === 'lyrics' || category === 'library') ctx.localLyricMatcher?.clear()
+    if (category === 'playback' || category === 'cache') ctx.online?.clearDesktopMedia?.()
     if (category !== '') {
       const config = await settings.read()
       try {
@@ -62,6 +63,7 @@ export async function handleDataPluginRoutes(ctx, req, res, route) {
     try {
       const config = await settings.read()
       ctx.localLyricMatcher?.clear()
+      ctx.online?.clearDesktopMedia?.()
       const clear = () => clearAllPluginData({
         library: ctx.library,
         dir: settings.dir,

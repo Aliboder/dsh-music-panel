@@ -23,6 +23,7 @@ import { createSourceAuthPort } from '../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../services/core/login-failure.js'
 import { createServiceStatus } from './online/service-status.js'
 import { createStreamUrlCache } from './online/stream-cache.js'
+import { createDesktopMedia } from './online/desktop-media.js'
 import { createReportGate } from './online/report-gate.js'
 import { createAmllClient } from '../../services/lyrics/amll.js'
 import { pickBestLyricCandidate } from '../../services/lyrics/lyrics-match.js'
@@ -97,7 +98,12 @@ export function createOnlineRoutes(deps) {
 
   // CDN 地址缓存（几分钟、按歌按音质）：读写与过期判断都在 online/stream-cache.js。
   const streamCache = createStreamUrlCache()
-  deps.sourceModules?.onChange(id => streamCache.dropProvider(id))
+  const desktopMedia = createDesktopMedia((req, res, route) => handleStreamingRoutes(onlineCtx, req, res, route))
+  function dropStreams(id) {
+    streamCache.dropProvider(id)
+    desktopMedia.dropProvider(id)
+  }
+  deps.sourceModules?.onChange(dropStreams)
 
   /**
    * 一次取流失败按 Folia 的 failure case 分类：先问音源自己的 describeFailure（平台状态码的意思只有它知道），
@@ -153,6 +159,8 @@ export function createOnlineRoutes(deps) {
     const quality = typeof options.quality === 'string' && options.quality !== '' ? options.quality : ''
     const cached = await mediaCache.lookup(provider, id)
     if (cached === null) return false
+    if (req.desktopTrack && (cached.size !== req.desktopTrack.size ||
+        (cached.quality && cached.quality !== req.desktopTrack.quality))) return false
     if (options.anyQuality !== true && cached.quality !== '' && quality !== '' && cached.quality !== quality) {
       return false
     }
@@ -173,6 +181,8 @@ export function createOnlineRoutes(deps) {
     if (typeof cached.quality === 'string' && cached.quality !== '') baseHeaders['x-music-quality'] = cached.quality
     if (options.anyQuality === true) baseHeaders['x-music-cache-fallback'] = '1'
     Object.assign(baseHeaders, replayGainHeaders(cached.replayGain))
+    if (req.desktopTrack) baseHeaders['cache-control'] = 'no-store'
+    await desktopMedia.offer(req, baseHeaders, provider, id, cached.quality || quality)
     if (typeof rangeHeader === 'string' && rangeHeader !== '') {
       const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim())
       let start = 0
@@ -381,6 +391,11 @@ export function createOnlineRoutes(deps) {
     submission: createReportGate({ maxPerWindow: 360, minGapMs: 300 }) }
   const onlineCtx = { nasReports, localLyricMatcher: deps.localLyricMatcher, getHandle: function () { return handle }, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamCache, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches }
 
+  onlineCtx.desktopMedia = desktopMedia
+  onlineCtx.invalidateProviderCaches = (provider) => {
+    dropStreams(provider)
+    invalidateProviderCaches(provider)
+  }
   const handle = async function handle(req, res, ctx) {
     const { url, pathname, method, params } = ctx
     if (deps.sourceModules) await deps.sourceModules.ready
@@ -405,6 +420,7 @@ export function createOnlineRoutes(deps) {
     }
     fail(res, 404, 'NOT_FOUND', '接口不存在')
   }
+  handle.clearDesktopMedia = desktopMedia.clear
   return handle
 }
 

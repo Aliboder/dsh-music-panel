@@ -407,7 +407,7 @@ export function createRoutes({
   })
   // The "匹配歌词" window: candidates scored exactly like the automatic pick.
   const lyricMatch = createLyricMatchService({ omni, providerStore })
-  return async function handle(req, res) {
+  async function handle(req, res) {
     try {
       if (!isLoopback(req)) return fail(res, 403, 'NOT_LOOPBACK', '仅允许本机访问（远程访问已禁用音乐面板）')
       if (!isSameOrigin(req)) return fail(res, 403, 'BAD_ORIGIN', '跨站请求被拒绝')
@@ -478,6 +478,7 @@ export function createRoutes({
       }
     }
   }
+  handle.dispose = online.clearDesktopMedia
+  return handle
 }
-
 
