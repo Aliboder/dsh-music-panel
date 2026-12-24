@@ -140,7 +140,7 @@ function createPlayer() {
   /** The mode the engine last applied, to notice a change from any UI (Folia's store select). */
   var gainModeSeen = ''
   var loudnessToken = 0
-  /** Resolves when the current track's gain is ready (or analysis gave up). */
+  /** Resolves when the source is ready with its initial gain, or the load ends. */
   var loudnessGate = null
   /** Active `blob:` URL for the loaded track (local media seeks reliably). */
   var objectUrl = null
@@ -885,8 +885,8 @@ var mseFallbackToken = -1
 
   function playAfterLoudness(token) {
     var gate = loudnessGate === null ? Promise.resolve() : loudnessGate
-    // Both waits run at once: the lyric request is in flight while the loudness analysis
-    // measures, instead of the song starting after one wait and then the other.
+    // Resolve lyrics alongside source preparation. A local file's full profile
+    // is optional and can arrive after playback starts.
     var lyrics = whenLyricReady(currentItem())
     gate
       .then(function () {
@@ -1007,48 +1007,21 @@ var mseFallbackToken = -1
       })
   }
 
-  function scheduleLoudness(item, blob, done) {
+  // Folia's audio bridge applies a known gain first, then reconsiders it when a
+  // profile arrives. A cache hit is synchronous; a cold decode must not hold play.
+  function scheduleLoudness(item, blob) {
     var token = (loudnessToken += 1)
     currentLoudnessBlob = blob || null
-    var finish = typeof done === 'function' ? done : function () {}
-    if (!item || !blob) {
-      finish()
-      return
-    }
-    if (!balancing()) {
-      // Folia's automix profile is independent of the balance: analyse the bytes,
-      // but only 智能平衡 makes playback wait for the reading.
-      analyzeLoudnessBlob(
-        item,
-        blob,
-        function () { return token === loudnessToken },
-        function () { /* the store is the result */ },
-      ).catch(function () { /* optional */ }).then(function () { if (token === loudnessToken) prefetchNextProfile() })
-      finish()
-      return
-    }
-    analyzeLoudnessBlob(
-      item,
-      blob,
-      function () {
-        return token === loudnessToken
-      },
-      function (measured) {
-        if (token !== loudnessToken) return
-        reconsiderBalance(null)
-      },
-    )
+    if (!item || !blob) return
+    function current() { return token === loudnessToken }
+    analyzeLoudnessBlob(item, blob, current, function () {
+      if (current()) reconsiderBalance(null)
+    })
+      .catch(function () { /* The initial gain is still valid. */ })
       .then(function (measured) {
-        if (token === loudnessToken && (measured === null || measured === undefined)) {
-          reconsiderBalance(null)
-        }
-      })
-      .catch(function () {
-        if (token === loudnessToken) reconsiderBalance(null)
-      })
-      .then(function () {
-        finish()
-        if (token === loudnessToken) prefetchNextProfile()
+        if (!current()) return
+        if (!measured) reconsiderBalance(null)
+        prefetchNextProfile()
       })
   }
 
@@ -1954,7 +1927,8 @@ var mseFallbackToken = -1
         objectUrl = URL.createObjectURL(blob)
         currentBlob = blob
         loadActiveSource(objectUrl)
-        scheduleLoudness(item, blob, loudness.resolve)
+        scheduleLoudness(item, blob)
+        loudness.resolve()
         if (pendingResumeSeconds !== null) {
           var resumeAt = pendingResumeSeconds
           pendingResumeSeconds = null
@@ -3011,8 +2985,7 @@ var mseFallbackToken = -1
         })
       }
       pendingAutoplay = true
-      // Wait for the current track's loudness result so the first audible
-      // sample already has its final gain instead of ducking mid-play.
+      // The deck must have its source and initial gain before resuming.
       playAfterLoudness(loadToken)
     },
     /** Called by the cross-tab coordinator; never plays in a follower tab. */

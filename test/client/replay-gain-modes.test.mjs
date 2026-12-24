@@ -274,7 +274,7 @@ globalThis.fetch = async (url) => {
       status: 200,
       headers: platformHeaders,
       json: async () => ({ ok: true }),
-      blob: async () => ({ size: 1, arrayBuffer: async () => new ArrayBuffer(8) }),
+      blob: async () => new Blob([new Uint8Array(8)]),
     }
   }
   if (target.includes('stream')) {
@@ -283,7 +283,7 @@ globalThis.fetch = async (url) => {
       status: 200,
       headers: new Map(),
       json: async () => ({ ok: true }),
-      blob: async () => ({ size: 1, arrayBuffer: async () => new ArrayBuffer(8) }),
+      blob: async () => new Blob([new Uint8Array(8)]),
     }
   }
   return { ok: true, status: 200, json: async () => ({ ok: true }), blob: async () => ({ size: 0 }) }
@@ -416,6 +416,30 @@ const lastPrefs = JSON.parse(
 )
 assert.equal(lastPrefs.replayGainMode, 'track')
 assert.equal(lastPrefs.normalizeVolume, false)
+
+// #46: full-file decoding can take seconds. Keep the current gain, start the
+// local track, and never resume another track when a stale decoder completes.
+const decodes = []
+context.decodeAudioData = () => new Promise(resolve => decodes.push(resolve))
+player.setGainMode('auto')
+const cold = ['slow', 'next'].map(name => ({ path: 'C:/music/' + name + '.flac', name, durationSec: 180 }))
+player.playList([cold[0]], 0)
+await settle()
+assert.equal(decodes.length, 1)
+assert.equal(player.getActiveAudio().paused, false, 'do not wait for the file profile')
+player.playList([cold[1]], 0)
+await settle()
+assert.equal(decodes.length, 2)
+assert.equal(player.getActiveAudio().paused, false)
+player.pause()
+const before = applied()
+let staleReads = 0
+decodes[0]({ getChannelData() { staleReads++ } })
+decodes[1](null)
+await settle()
+assert.equal(staleReads, 0, 'stale track must not be analysed')
+assert.equal(player.getActiveAudio().paused, true, 'completing an analysis must not undo pause')
+near(applied(), before, 'stale decoding cannot change the current gain')
 
 player.attachAudio(null)
 console.log('replay-gain-modes.test.mjs ok')
