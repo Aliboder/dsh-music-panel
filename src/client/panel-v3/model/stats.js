@@ -68,6 +68,35 @@ function p3StatsSorted(rows, sort) {
   })
 }
 
+function p3StatsHistoryRows(entries, logs) {
+  var byPath = new Map(entries.map(function (entry) { return [entry.path, entry] }))
+  var rows = []
+  ;(logs || []).forEach(function (log) {
+    var entry = byPath.get(log.path)
+    if (entry) rows.push(Object.assign({}, entry, { log: log }))
+  })
+  return rows
+}
+
+function p3StatsCurrent(row, current) {
+  return !!(row.available && current && row.path === current.path &&
+    (!row.log || current.statsLogAt === row.log.startedAt))
+}
+
+function p3PlayStats(rows, selected) {
+  if (selected && !selected.available) return
+  // 同一首歌在日志中可以出现多次。按点中的行定位，过滤离线歌曲之后再计算下标。
+  var playable = rows.filter(function (row) { return row.available })
+  var index = selected ? playable.indexOf(selected) : 0
+  if (!playable.length || index < 0) return
+  var queue = playable.map(function (row) {
+    // 点击时才组装在线播放地址。日志标识只跟随本次队列，不修改原始曲库。
+    var track = row.track.onlineProvider ? onlineTrackOf(row.track) : row.track
+    return row.log ? Object.assign({}, track, { statsLogAt: row.log.startedAt }) : track
+  })
+  p3PlayList(queue, index)
+}
+
 function p3StatsDate(ts) {
   var date = new Date(ts)
   if (!ts || !isFinite(date.getTime())) return '—'

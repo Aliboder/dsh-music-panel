@@ -293,6 +293,7 @@ internals.libraryStore.set({
   stats: {
     'D:/Music/a.mp3': { playSeconds: 7190, plays: 10 },
     'online:qq:321': { playSeconds: 30, plays: 1, title: 'Online track', artist: 'Guest' },
+    'D:/Missing/file.mp3': { playSeconds: 0, plays: 1, title: 'Offline track' },
   },
   statsActivity: { hours: Array.from({ length: 24 }, (_, i) => i === 16 ? 30 : 0) },
 })
@@ -301,6 +302,23 @@ assert.ok(classesOf(statsView).has('mpv3-stats-plot'))
 assert.match(textOf(statsView), /Online track/)
 assert.match(textOf(statsView), /16:00–17:00/)
 assert.match(textOf(statsView), /2 (小时|hours)/)
+const statsButtons = nodesWithClass(statsView, 'mpv3-stats-action')
+assert.equal(statsButtons.length, 3)
+assert.equal(statsButtons[2].props.disabled, true)
+assert.equal(nodesWithClass(statsView, 'mpv3-stats-row')[0].props['aria-current'], 'true')
+const { playList: originalPlayList, toggle: originalToggle } = internals.player
+try {
+  const events = []
+  internals.player.playList = (tracks, at) => events.push([tracks.map(t => t.path), at])
+  internals.player.toggle = () => events.push('toggle')
+  statsButtons[0].props.onClick()
+  statsButtons[1].props.onClick()
+  statsButtons[2].props.onClick()
+  assert.deepEqual(events, ['toggle', [['D:/Music/a.mp3', 'online:qq:321'], 1]])
+} finally {
+  internals.player.playList = originalPlayList
+  internals.player.toggle = originalToggle
+}
 internals.libraryStore.set({ stats: {}, statsActivity: {} })
 
 internals.p3RouteStore.set({ source: 'local', page: 'playlist', param: 'p1', filter: null, query: '', history: [], scroll: {} })

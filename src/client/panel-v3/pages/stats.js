@@ -58,54 +58,77 @@ function P3StatsSummary(props) {
   )
 }
 
-function P3StatsPlay(props) {
-  var entry = props.entry
-  if (!entry.available) return null
-  return h(IconButton, {
-    title: t('stats.playSong', { title: trackTitleOf(entry.track) }), icon: 'play',
-    onClick: function () {
-      // 直到用户点播放才创建在线取流地址，浏览统计不请求平台。
-      var queue = (props.entries || [entry]).filter(function (item) { return item.available }).map(function (item) {
-        return item.track.onlineProvider ? onlineTrackOf(item.track) : item.track
-      })
-      p3PlayTrack(queue, entry.track)
-    },
-  })
+/** 榜单和日志共用一个原生按钮，行内所有区域共享点击和键盘动作。 */
+function P3StatsRow(props) {
+  var row = props.row
+  var track = row.track
+  var log = row.log
+  var sort = props.sort
+  var current = p3StatsCurrent(row, props.current)
+  var playing = current && props.playing
+  var title = track ? trackTitleOf(track) : row.name
+  var date = log ? p3StatsDate(log.startedAt) : ''
+  var subtitle = track ? trackArtistOf(track) : row.songs + ' ' + t('p3.unitSong')
+  if (track && !row.available) subtitle += ' · ' + t('stats.unavailable')
+  else if (log) subtitle += ' · ' + p3SourceLabel(track.onlineProvider || 'local')
+  var duration = p3Duration(log ? log.seconds : row.seconds)
+  var plays = t('stats.plays', { n: row.plays })
+  var recent = sort === 'lastPlayedAt'
+  var action = playing ? 'stats.pauseSong' : current ? 'stats.resumeSong' : 'stats.playSong'
+  var label = row.available ? t(action, { title: title }) + ' · ' + trackArtistOf(track) : title + ' · ' + t('stats.unavailable')
+  if (log) label += ' · ' + date
+  return h('li', {
+    className: cx('mpv3-stats-row', log && 'is-log', row.available && 'is-playable',
+      track && !row.available && 'is-unavailable', current && 'is-current'),
+    'aria-current': current ? 'true' : undefined,
+  },
+    log
+      ? h('time', { className: 'mpv3-stats-date', dateTime: new Date(log.startedAt).toISOString() },
+          h('strong', null, date.slice(11)), h('span', null, date.slice(0, 10)))
+      : h('span', { className: 'mpv3-stats-place' }, String(props.rank).padStart(2, '0')),
+    h(Cover, {
+      className: cx('mpv3-stats-cover', !track && 'is-artist'), icon: track ? 'note' : 'user', iconSize: 18,
+      src: row.available && !track.onlineProvider ? trackCoverSrc(track) : '',
+    }),
+    h('div', { className: 'mpv3-stats-name' },
+      h('strong', { title: title }, title),
+      h('span', { title: subtitle },
+        current ? h('span', { className: 'mpv3-stats-status' }, t(playing ? 'p3.nowPlaying' : 'stats.paused'), ' · ') : null,
+        subtitle,
+      ),
+    ),
+    props.max ? h('span', { className: 'mpv3-stats-meter', 'aria-hidden': 'true' },
+      h('i', { style: { width: (100 * row[sort] / props.max) + '%' } }),
+    ) : null,
+    h('div', { className: 'mpv3-stats-values' },
+      h('strong', null, recent ? p3StatsDate(row.lastPlayedAt) : sort === 'plays' ? plays : duration),
+      log ? null : h('span', null, recent ? duration + ' · ' + plays : sort === 'plays' ? duration : plays),
+    ),
+    track ? h(Button, {
+      className: 'mpv3-stats-action', variant: 'ghost', disabled: !row.available, title: label,
+      onClick: function () {
+        if (!row.available) return
+        if (current) player.toggle()
+        else props.onPlay(row)
+      },
+    }, icon(playing ? 'pause' : 'play', 18), h('span', { className: 'mpv3-stats-action-label' }, label)) : null,
+  )
 }
 
 function P3StatsRanking(props) {
   var limit = useState(30)
+  var snap = usePlayerSnapshot()
   var rows = props.rows
   var sort = props.sort
   var showBar = sort !== 'lastPlayedAt' && rows.length && rows[0][sort] > 0
   if (!rows.length) return h(P3Empty, { icon: 'chart', title: t('stats.noArtists') })
   return h('div', null,
     h('ol', { className: 'mpv3-stats-list' }, rows.slice(0, limit[0]).map(function (row, index) {
-      var artist = !row.track
-      var title = artist ? row.name : trackTitleOf(row.track)
-      var subtitle = artist ? row.songs + ' ' + t('p3.unitSong') : trackArtistOf(row.track)
-      if (!artist && !row.available) subtitle += ' · ' + t('stats.unavailable')
-      var duration = p3Duration(row.seconds)
-      var plays = t('stats.plays', { n: row.plays })
-      var recent = sort === 'lastPlayedAt'
-      return h('li', { key: artist ? row.name : row.path, className: 'mpv3-stats-row' },
-        h('span', { className: 'mpv3-stats-place' }, String(index + 1)),
-        !artist ? h('span', { className: 'mpv3-stats-cover' },
-          h(Cover, { src: row.track.hasCover && !row.track.onlineProvider ? trackCoverSrc(row.track) : '', iconSize: 16 }),
-        ) : null,
-        h('div', { className: 'mpv3-stats-name' },
-          h('strong', { title: title }, title),
-          h('span', { title: subtitle }, subtitle),
-        ),
-        showBar ? h('span', { className: 'mpv3-stats-meter', 'aria-hidden': 'true' },
-          h('i', { style: { width: (100 * row[sort] / rows[0][sort]) + '%' } }),
-        ) : null,
-        h('div', { className: 'mpv3-stats-values' },
-          h('strong', null, recent ? p3StatsDate(row.lastPlayedAt) : sort === 'plays' ? plays : duration),
-          h('span', null, recent ? duration + ' · ' + plays : sort === 'plays' ? duration : plays),
-        ),
-        artist ? null : h('div', { className: 'mpv3-stats-play' }, h(P3StatsPlay, { entry: row, entries: rows })),
-      )
+      return h(P3StatsRow, {
+        key: row.track ? row.path : row.name, row: row, rank: index + 1, sort: sort,
+        max: showBar ? rows[0][sort] : 0, current: snap.queue[snap.index], playing: snap.playing,
+        onPlay: function (entry) { p3PlayStats(rows, entry) },
+      })
     })),
     rows.length > limit[0] ? h('div', { className: 'mpv3-stats-pages' },
       h(Button, { onClick: function () { limit[1](limit[0] + 30) } }, t('p3.loadMore')),
@@ -116,9 +139,10 @@ function P3StatsRanking(props) {
 
 function P3StatsHistory(props) {
   var data = props.activity
-  var byPath = useMemo(function () {
-    return new Map(props.entries.map(function (entry) { return [entry.path, entry] }))
-  }, [props.entries])
+  var snap = usePlayerSnapshot()
+  var rows = useMemo(function () {
+    return p3StatsHistoryRows(props.entries, data.history)
+  }, [props.entries, data.history])
   var offset = data.offset || 0
   var size = data.pageSize || 30
   var total = data.historyTotal || 0
@@ -131,23 +155,11 @@ function P3StatsHistory(props) {
   if (!total) return h(P3Empty, { icon: 'chart', title: t('stats.empty'), hint: t('stats.noHours') })
   return h('div', null,
     h('div', { className: 'mpv3-stats-note' }, t('stats.historyHint')),
-    h('ol', { ref: list, className: 'mpv3-stats-list' }, (data.history || []).map(function (log, index) {
-      var entry = byPath.get(log.path)
-      if (!entry) return null
-      var track = entry.track
-      var title = trackTitleOf(track)
-      var date = p3StatsDate(log.startedAt)
-      var source = entry.available ? p3SourceLabel(track.onlineProvider || 'local') : t('stats.unavailable')
-      return h('li', { key: offset + index, className: 'mpv3-stats-row is-log' },
-        h('time', { className: 'mpv3-stats-date', dateTime: new Date(log.startedAt).toISOString() },
-          h('strong', null, date.slice(11)), h('span', null, date.slice(0, 10))),
-        h('div', { className: 'mpv3-stats-name' },
-          h('strong', { title: title }, title),
-          h('span', null, trackArtistOf(track) + ' · ' + source),
-        ),
-        h('span', { className: 'mpv3-stats-values' }, p3Duration(log.seconds)),
-        h('div', { className: 'mpv3-stats-play' }, h(P3StatsPlay, { entry: entry })),
-      )
+    h('ol', { ref: list, className: 'mpv3-stats-list' }, rows.map(function (row, index) {
+      return h(P3StatsRow, {
+        key: offset + index, row: row, current: snap.queue[snap.index], playing: snap.playing,
+        onPlay: function (entry) { p3PlayStats(rows, entry) },
+      })
     })),
     total > size ? h('div', { className: 'mpv3-stats-pages' },
       h(Button, { disabled: props.busy || !offset, onClick: function () { void loadStats(props.range, offset - size) } }, t('stats.previous')),
@@ -202,13 +214,20 @@ function P3StatsPage(props) {
             { value: 'history', label: t('stats.history') },
           ],
         }),
-        history ? h('span', null, t('stats.historyCount', { n: activity.historyTotal || 0 })) : h(KitSelect, {
-          label: t('stats.sort'), value: sort[0], onChange: sort[1],
-          options: [
-            { value: 'seconds', label: t('stats.sortTime') }, { value: 'plays', label: t('stats.sortPlays') },
-            { value: 'lastPlayedAt', label: t('stats.sortRecent') },
-          ],
-        }),
+        history ? h('span', null, t('stats.historyCount', { n: activity.historyTotal || 0 })) :
+          h('div', { className: 'mpv3-stats-controls' },
+            mode[0] === 'songs' ? h(Button, {
+              variant: 'primary', icon: 'play', disabled: busy || !ranked.some(function (row) { return row.available }),
+              onClick: function () { p3PlayStats(ranked) },
+            }, t('page.playAll')) : null,
+            h(KitSelect, {
+              label: t('stats.sort'), value: sort[0], onChange: sort[1],
+              options: [
+                { value: 'seconds', label: t('stats.sortTime') }, { value: 'plays', label: t('stats.sortPlays') },
+                { value: 'lastPlayedAt', label: t('stats.sortRecent') },
+              ],
+            }),
+          ),
       ),
       history
         ? h(P3StatsHistory, { entries: entries, activity: activity, busy: busy, range: range })

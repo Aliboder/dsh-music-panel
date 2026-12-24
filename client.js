@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.2"
-    var CLIENT_BUILD = "fbaa52344e77"
+    var CLIENT_BUILD = "946bdc9e7e17"
 
     // ── src/client/app/runtime.js
     /**
@@ -3703,6 +3703,9 @@ window.__ModuleLoader__.load({
         'stats.next': '下一页',
         'stats.countRule': '听满 5 秒开始记录时长，超过 30 秒的歌曲听满一半或 4 分钟计 1 次。',
         'stats.playSong': '播放《{title}》',
+        'stats.pauseSong': '暂停《{title}》',
+        'stats.resumeSong': '继续播放《{title}》',
+        'stats.paused': '已暂停',
         'stats.noRange': '此时段还没有收听记录',
         'stats.sourceHint': '本地与在线歌曲',
         'stats.modeRanking': '收听排行',
@@ -6015,6 +6018,9 @@ window.__ModuleLoader__.load({
         'stats.next': 'Next',
         'stats.countRule': 'Time is recorded after 5 seconds. Tracks over 30 seconds count once after half the track or 4 minutes.',
         'stats.playSong': 'Play {title}',
+        'stats.pauseSong': 'Pause {title}',
+        'stats.resumeSong': 'Resume {title}',
+        'stats.paused': 'Paused',
         'stats.noRange': 'No listening in this period',
         'stats.sourceHint': 'Local and online music',
         'stats.modeRanking': 'Ranking',
@@ -41403,22 +41409,36 @@ window.__ModuleLoader__.load({
     .mpv3-stats-column{display:flex;align-items:end;justify-content:center;width:100%;height:68px;border-bottom:.5px solid var(--dsw-alias-border-l1)}
     .mpv3-stats-column i{width:64%;max-width:28px;border-radius:var(--dsw-radius-xs) var(--dsw-radius-xs) 0 0;background:var(--dsw-alias-brand-primary);opacity:.4}
     .mpv3-stats-hour.is-current i{opacity:1}
-    .mpv3-stats-tools{margin:20px 0 8px}
-    .mpv3-stats-note{padding-top:12px;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:20px}
-    .mpv3-stats-list{list-style:none;padding:0;margin:0}
-    .mpv3-stats-row{display:flex;gap:12px;align-items:center;padding:10px 2px;border-bottom:.5px solid var(--dsw-alias-border-l1);font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary)}
+    .mpv3-stats-tools{margin:20px 0 12px}
+    .mpv3-stats-controls{display:flex;align-items:center;gap:8px;max-width:100%;flex-wrap:wrap}
+    .mpv3-stats-note{padding:10px 0;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:20px}
+    .mpv3-stats-list{list-style:none;padding:0;margin:0;display:grid;gap:2px;grid-template-columns:minmax(0,1fr)}
+    .mpv3-stats-row{position:relative;display:flex;align-items:center;gap:14px;min-width:0;padding:9px 8px;border-radius:var(--dsw-radius-md);font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);transition:background-color .15s}
     .mpv3-stats-row strong{font-size:14px;line-height:22px;color:var(--dsw-alias-label-primary);font-weight:500}
-    .mpv3-stats-place{flex:0 0 24px;text-align:center}
-    .mpv3-stats-row:nth-child(-n+3) .mpv3-stats-place{color:var(--dsw-alias-brand-text);font-weight:500}
-    .mpv3-stats-cover>div{display:grid;place-items:center;width:38px;height:38px;border-radius:var(--dsw-radius-sm);overflow:hidden;background:var(--dsw-alias-bg-layer-2)}
+    .mpv3-stats-place{flex:0 0 26px;text-align:center;color:var(--dsw-alias-label-tertiary);font-size:13px;line-height:20px}
+    .mpv3-stats-row:nth-child(-n+3) .mpv3-stats-place{color:var(--dsw-alias-link);font-weight:500}
+    .mpv3-stats-cover{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:var(--dsw-radius-sm);overflow:hidden;background:color-mix(in srgb,var(--dsw-alias-link) 10%,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-link)}
+    .mpv3-stats-cover.is-artist{border-radius:50%;corner-shape:round}
     .mpv3-stats-cover img{display:block;width:100%;height:100%;object-fit:cover}
     .mpv3-stats-name{flex:1;min-width:0}
     .mpv3-stats-name>*,.mpv3-stats-values>*,.mpv3-stats-date>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .mpv3-stats-meter{flex:0 1 20%;height:4px;border-radius:var(--dsw-radius-xs);background:var(--dsw-alias-bg-layer-3)}
-    .mpv3-stats-meter i{display:block;border-radius:inherit;height:100%;background:var(--dsw-alias-brand-primary)}
-    .mpv3-stats-values{text-align:end;min-width:112px}
-    .mpv3-stats-play{display:flex;justify-content:center;flex:0 0 28px}
-    .mpv3-stats-date{flex:0 0 104px}
+    .mpv3-stats-meter{flex:0 1 22%;height:5px;border-radius:var(--dsw-radius-xs);background:var(--dsw-alias-bg-layer-3);overflow:hidden}
+    .mpv3-stats-meter i{display:block;border-radius:inherit;height:100%;background:var(--dsw-alias-link);opacity:.72}
+    .mpv3-stats-values{text-align:end;flex:0 0 128px;min-width:0}
+    .mpv3-stats-date{flex:0 0 92px;padding-inline-start:6px}
+    .mpv3-stats-row.is-log .mpv3-stats-values{flex-basis:auto}
+    .mpv3-stats-action-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+    .mpv3-stats-row.is-playable .mpv3-stats-action::after{content:"";position:absolute;inset:0;border-radius:var(--dsw-radius-md);z-index:1}
+    .mpv3-stats-action:focus-visible::after{outline:var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);outline-offset:-2px}
+    @media (hover:hover){
+      .mpv3-stats-row.is-playable:hover{background:var(--dsw-alias-interactive-bg-hover)}
+      .mpv3-stats-row.is-playable:hover .mpv3-stats-meter i{opacity:1}
+    }
+    .mpv3-stats-list .mpv3-stats-row.is-current{background:color-mix(in srgb,var(--dsw-alias-link) 10%,var(--dsw-alias-bg-layer-1))}
+    .mpv3-stats-row.is-current .mpv3-stats-name strong,.mpv3-stats-status{color:var(--dsw-alias-link)}
+    .mpv3-stats-row.is-current .mpv3-stats-meter i{opacity:1}
+    .mpv3-stats-row.is-unavailable .mpv3-stats-name strong,.mpv3-stats-row.is-unavailable .mpv3-stats-cover{color:var(--dsw-alias-label-secondary)}
+    .mpv3-stats-row.is-unavailable .mpv3-stats-meter i{background:var(--dsw-alias-label-tertiary)}
     .mpv3-stats-pages{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary)}
     @container stats (max-width:590px){
       .mpv3-stats-overview{padding:14px}
@@ -41426,14 +41446,18 @@ window.__ModuleLoader__.load({
       .mpv3-stats-metric strong{font-size:17px;line-height:24px}
       .mpv3-stats-meter{display:none}
       .mpv3-stats-row{gap:8px}
-      .mpv3-stats-values{min-width:0}
+      .mpv3-stats-values{flex:0 1 auto;max-width:37%}
+      .mpv3-stats-row{padding-inline:2px}
+      .mpv3-stats-row.is-log .mpv3-stats-cover{display:none}
+      .mpv3-stats-controls{margin-inline-start:auto}
       .mpv3-stats-date{flex-basis:86px}
     }
     @container stats (max-width:410px){
       .mpv3-stats-metrics{grid-template-columns:1fr 1fr}
       .mpv3-stats-metric:first-child{grid-column:1/-1}
       .mpv3-stats-metric:first-child span:last-child,.mpv3-stats-cover{display:none}
-      .mpv3-stats-date{flex-basis:auto}
+      .mpv3-stats-date{flex-basis:76px;padding:0}
+      .mpv3-stats-controls{width:100%;justify-content:space-between}
       .mpv3-stats-row{gap:6px}
       .mpv3-stats-row,.mpv3-stats-row strong{font-size:12px;line-height:18px}
       .mpv3-stats-place{flex-basis:18px}
@@ -41883,6 +41907,23 @@ window.__ModuleLoader__.load({
             },
               h(P3StatsHours, { hours: Array.from({ length: 24 }, function (_, i) { return (i + 1) * 60 }) }),
               h(P3StatsHours, { hours: [] }),
+            ),
+            h(GalleryCase, {
+              title: t('stats.songs'),
+              adapter: 'P3StatsRow',
+              code: "h(P3StatsRow, { row, rank: 1, onPlay })",
+              wide: true,
+            },
+              h('ol', { className: 'mpv3-stats-list' }, [true, false].map(function (available, i) {
+                return h(P3StatsRow, {
+                  key: i, rank: i + 1, sort: 'seconds', max: 420,
+                  row: {
+                    path: 'preview-' + i, available: available, seconds: i ? 150 : 420, plays: i ? 1 : 3,
+                    track: { title: t('stats.songs') + ' ' + (i + 1), artist: t('page.artist') },
+                  },
+                  onPlay: function () { showToast(t('page.play')) },
+                })
+              })),
             ),
             h(GalleryCase, {
                 title: t('gallery.caseState'),
@@ -53334,6 +53375,35 @@ window.__ModuleLoader__.load({
       })
     }
 
+    function p3StatsHistoryRows(entries, logs) {
+      var byPath = new Map(entries.map(function (entry) { return [entry.path, entry] }))
+      var rows = []
+      ;(logs || []).forEach(function (log) {
+        var entry = byPath.get(log.path)
+        if (entry) rows.push(Object.assign({}, entry, { log: log }))
+      })
+      return rows
+    }
+
+    function p3StatsCurrent(row, current) {
+      return !!(row.available && current && row.path === current.path &&
+        (!row.log || current.statsLogAt === row.log.startedAt))
+    }
+
+    function p3PlayStats(rows, selected) {
+      if (selected && !selected.available) return
+      // 同一首歌在日志中可以出现多次。按点中的行定位，过滤离线歌曲之后再计算下标。
+      var playable = rows.filter(function (row) { return row.available })
+      var index = selected ? playable.indexOf(selected) : 0
+      if (!playable.length || index < 0) return
+      var queue = playable.map(function (row) {
+        // 点击时才组装在线播放地址。日志标识只跟随本次队列，不修改原始曲库。
+        var track = row.track.onlineProvider ? onlineTrackOf(row.track) : row.track
+        return row.log ? Object.assign({}, track, { statsLogAt: row.log.startedAt }) : track
+      })
+      p3PlayList(queue, index)
+    }
+
     function p3StatsDate(ts) {
       var date = new Date(ts)
       if (!ts || !isFinite(date.getTime())) return '—'
@@ -55677,54 +55747,77 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function P3StatsPlay(props) {
-      var entry = props.entry
-      if (!entry.available) return null
-      return h(IconButton, {
-        title: t('stats.playSong', { title: trackTitleOf(entry.track) }), icon: 'play',
-        onClick: function () {
-          // 直到用户点播放才创建在线取流地址，浏览统计不请求平台。
-          var queue = (props.entries || [entry]).filter(function (item) { return item.available }).map(function (item) {
-            return item.track.onlineProvider ? onlineTrackOf(item.track) : item.track
-          })
-          p3PlayTrack(queue, entry.track)
-        },
-      })
+    /** 榜单和日志共用一个原生按钮，行内所有区域共享点击和键盘动作。 */
+    function P3StatsRow(props) {
+      var row = props.row
+      var track = row.track
+      var log = row.log
+      var sort = props.sort
+      var current = p3StatsCurrent(row, props.current)
+      var playing = current && props.playing
+      var title = track ? trackTitleOf(track) : row.name
+      var date = log ? p3StatsDate(log.startedAt) : ''
+      var subtitle = track ? trackArtistOf(track) : row.songs + ' ' + t('p3.unitSong')
+      if (track && !row.available) subtitle += ' · ' + t('stats.unavailable')
+      else if (log) subtitle += ' · ' + p3SourceLabel(track.onlineProvider || 'local')
+      var duration = p3Duration(log ? log.seconds : row.seconds)
+      var plays = t('stats.plays', { n: row.plays })
+      var recent = sort === 'lastPlayedAt'
+      var action = playing ? 'stats.pauseSong' : current ? 'stats.resumeSong' : 'stats.playSong'
+      var label = row.available ? t(action, { title: title }) + ' · ' + trackArtistOf(track) : title + ' · ' + t('stats.unavailable')
+      if (log) label += ' · ' + date
+      return h('li', {
+        className: cx('mpv3-stats-row', log && 'is-log', row.available && 'is-playable',
+          track && !row.available && 'is-unavailable', current && 'is-current'),
+        'aria-current': current ? 'true' : undefined,
+      },
+        log
+          ? h('time', { className: 'mpv3-stats-date', dateTime: new Date(log.startedAt).toISOString() },
+              h('strong', null, date.slice(11)), h('span', null, date.slice(0, 10)))
+          : h('span', { className: 'mpv3-stats-place' }, String(props.rank).padStart(2, '0')),
+        h(Cover, {
+          className: cx('mpv3-stats-cover', !track && 'is-artist'), icon: track ? 'note' : 'user', iconSize: 18,
+          src: row.available && !track.onlineProvider ? trackCoverSrc(track) : '',
+        }),
+        h('div', { className: 'mpv3-stats-name' },
+          h('strong', { title: title }, title),
+          h('span', { title: subtitle },
+            current ? h('span', { className: 'mpv3-stats-status' }, t(playing ? 'p3.nowPlaying' : 'stats.paused'), ' · ') : null,
+            subtitle,
+          ),
+        ),
+        props.max ? h('span', { className: 'mpv3-stats-meter', 'aria-hidden': 'true' },
+          h('i', { style: { width: (100 * row[sort] / props.max) + '%' } }),
+        ) : null,
+        h('div', { className: 'mpv3-stats-values' },
+          h('strong', null, recent ? p3StatsDate(row.lastPlayedAt) : sort === 'plays' ? plays : duration),
+          log ? null : h('span', null, recent ? duration + ' · ' + plays : sort === 'plays' ? duration : plays),
+        ),
+        track ? h(Button, {
+          className: 'mpv3-stats-action', variant: 'ghost', disabled: !row.available, title: label,
+          onClick: function () {
+            if (!row.available) return
+            if (current) player.toggle()
+            else props.onPlay(row)
+          },
+        }, icon(playing ? 'pause' : 'play', 18), h('span', { className: 'mpv3-stats-action-label' }, label)) : null,
+      )
     }
 
     function P3StatsRanking(props) {
       var limit = useState(30)
+      var snap = usePlayerSnapshot()
       var rows = props.rows
       var sort = props.sort
       var showBar = sort !== 'lastPlayedAt' && rows.length && rows[0][sort] > 0
       if (!rows.length) return h(P3Empty, { icon: 'chart', title: t('stats.noArtists') })
       return h('div', null,
         h('ol', { className: 'mpv3-stats-list' }, rows.slice(0, limit[0]).map(function (row, index) {
-          var artist = !row.track
-          var title = artist ? row.name : trackTitleOf(row.track)
-          var subtitle = artist ? row.songs + ' ' + t('p3.unitSong') : trackArtistOf(row.track)
-          if (!artist && !row.available) subtitle += ' · ' + t('stats.unavailable')
-          var duration = p3Duration(row.seconds)
-          var plays = t('stats.plays', { n: row.plays })
-          var recent = sort === 'lastPlayedAt'
-          return h('li', { key: artist ? row.name : row.path, className: 'mpv3-stats-row' },
-            h('span', { className: 'mpv3-stats-place' }, String(index + 1)),
-            !artist ? h('span', { className: 'mpv3-stats-cover' },
-              h(Cover, { src: row.track.hasCover && !row.track.onlineProvider ? trackCoverSrc(row.track) : '', iconSize: 16 }),
-            ) : null,
-            h('div', { className: 'mpv3-stats-name' },
-              h('strong', { title: title }, title),
-              h('span', { title: subtitle }, subtitle),
-            ),
-            showBar ? h('span', { className: 'mpv3-stats-meter', 'aria-hidden': 'true' },
-              h('i', { style: { width: (100 * row[sort] / rows[0][sort]) + '%' } }),
-            ) : null,
-            h('div', { className: 'mpv3-stats-values' },
-              h('strong', null, recent ? p3StatsDate(row.lastPlayedAt) : sort === 'plays' ? plays : duration),
-              h('span', null, recent ? duration + ' · ' + plays : sort === 'plays' ? duration : plays),
-            ),
-            artist ? null : h('div', { className: 'mpv3-stats-play' }, h(P3StatsPlay, { entry: row, entries: rows })),
-          )
+          return h(P3StatsRow, {
+            key: row.track ? row.path : row.name, row: row, rank: index + 1, sort: sort,
+            max: showBar ? rows[0][sort] : 0, current: snap.queue[snap.index], playing: snap.playing,
+            onPlay: function (entry) { p3PlayStats(rows, entry) },
+          })
         })),
         rows.length > limit[0] ? h('div', { className: 'mpv3-stats-pages' },
           h(Button, { onClick: function () { limit[1](limit[0] + 30) } }, t('p3.loadMore')),
@@ -55735,9 +55828,10 @@ window.__ModuleLoader__.load({
 
     function P3StatsHistory(props) {
       var data = props.activity
-      var byPath = useMemo(function () {
-        return new Map(props.entries.map(function (entry) { return [entry.path, entry] }))
-      }, [props.entries])
+      var snap = usePlayerSnapshot()
+      var rows = useMemo(function () {
+        return p3StatsHistoryRows(props.entries, data.history)
+      }, [props.entries, data.history])
       var offset = data.offset || 0
       var size = data.pageSize || 30
       var total = data.historyTotal || 0
@@ -55750,23 +55844,11 @@ window.__ModuleLoader__.load({
       if (!total) return h(P3Empty, { icon: 'chart', title: t('stats.empty'), hint: t('stats.noHours') })
       return h('div', null,
         h('div', { className: 'mpv3-stats-note' }, t('stats.historyHint')),
-        h('ol', { ref: list, className: 'mpv3-stats-list' }, (data.history || []).map(function (log, index) {
-          var entry = byPath.get(log.path)
-          if (!entry) return null
-          var track = entry.track
-          var title = trackTitleOf(track)
-          var date = p3StatsDate(log.startedAt)
-          var source = entry.available ? p3SourceLabel(track.onlineProvider || 'local') : t('stats.unavailable')
-          return h('li', { key: offset + index, className: 'mpv3-stats-row is-log' },
-            h('time', { className: 'mpv3-stats-date', dateTime: new Date(log.startedAt).toISOString() },
-              h('strong', null, date.slice(11)), h('span', null, date.slice(0, 10))),
-            h('div', { className: 'mpv3-stats-name' },
-              h('strong', { title: title }, title),
-              h('span', null, trackArtistOf(track) + ' · ' + source),
-            ),
-            h('span', { className: 'mpv3-stats-values' }, p3Duration(log.seconds)),
-            h('div', { className: 'mpv3-stats-play' }, h(P3StatsPlay, { entry: entry })),
-          )
+        h('ol', { ref: list, className: 'mpv3-stats-list' }, rows.map(function (row, index) {
+          return h(P3StatsRow, {
+            key: offset + index, row: row, current: snap.queue[snap.index], playing: snap.playing,
+            onPlay: function (entry) { p3PlayStats(rows, entry) },
+          })
         })),
         total > size ? h('div', { className: 'mpv3-stats-pages' },
           h(Button, { disabled: props.busy || !offset, onClick: function () { void loadStats(props.range, offset - size) } }, t('stats.previous')),
@@ -55821,13 +55903,20 @@ window.__ModuleLoader__.load({
                 { value: 'history', label: t('stats.history') },
               ],
             }),
-            history ? h('span', null, t('stats.historyCount', { n: activity.historyTotal || 0 })) : h(KitSelect, {
-              label: t('stats.sort'), value: sort[0], onChange: sort[1],
-              options: [
-                { value: 'seconds', label: t('stats.sortTime') }, { value: 'plays', label: t('stats.sortPlays') },
-                { value: 'lastPlayedAt', label: t('stats.sortRecent') },
-              ],
-            }),
+            history ? h('span', null, t('stats.historyCount', { n: activity.historyTotal || 0 })) :
+              h('div', { className: 'mpv3-stats-controls' },
+                mode[0] === 'songs' ? h(Button, {
+                  variant: 'primary', icon: 'play', disabled: busy || !ranked.some(function (row) { return row.available }),
+                  onClick: function () { p3PlayStats(ranked) },
+                }, t('page.playAll')) : null,
+                h(KitSelect, {
+                  label: t('stats.sort'), value: sort[0], onChange: sort[1],
+                  options: [
+                    { value: 'seconds', label: t('stats.sortTime') }, { value: 'plays', label: t('stats.sortPlays') },
+                    { value: 'lastPlayedAt', label: t('stats.sortRecent') },
+                  ],
+                }),
+              ),
           ),
           history
             ? h(P3StatsHistory, { entries: entries, activity: activity, busy: busy, range: range })

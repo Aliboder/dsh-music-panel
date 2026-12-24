@@ -403,6 +403,23 @@ function ComponentGallery(props) {
           h(P3StatsHours, { hours: [] }),
         ),
         h(GalleryCase, {
+          title: t('stats.songs'),
+          adapter: 'P3StatsRow',
+          code: "h(P3StatsRow, { row, rank: 1, onPlay })",
+          wide: true,
+        },
+          h('ol', { className: 'mpv3-stats-list' }, [true, false].map(function (available, i) {
+            return h(P3StatsRow, {
+              key: i, rank: i + 1, sort: 'seconds', max: 420,
+              row: {
+                path: 'preview-' + i, available: available, seconds: i ? 150 : 420, plays: i ? 1 : 3,
+                track: { title: t('stats.songs') + ' ' + (i + 1), artist: t('page.artist') },
+              },
+              onPlay: function () { showToast(t('page.play')) },
+            })
+          })),
+        ),
+        h(GalleryCase, {
             title: t('gallery.caseState'),
             adapter: 'KitStateDot',
             code: "h(KitStateDot, { state: 'done' })",

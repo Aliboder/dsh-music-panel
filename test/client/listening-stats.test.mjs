@@ -145,3 +145,48 @@ test('榜单保留缺失的本地文件与跨平台歌曲，合作歌手独立�
   assert.equal(artists[1].seconds, 170)
   assert.equal(artists[2].name, 'AC/DC')
 })
+
+test('按歌曲榜排序点播或播放全部，离线和缺失曲目跳过，在线地址只在点播时创建', () => {
+  const queues = []
+  const requests = []
+  const api = {
+    onlineStreamUrl(provider, id) { requests.push([provider, id]); return 'stream/' + id },
+    p3PlayList(queue, index) { queues.push({ queue, index }) },
+  }
+  runInNewContext(source('services/api/online-shape.js') + '\n' + source('panel-v3/model/stats.js'), api)
+  const entries = api.p3LocalStats({
+    tracks: [{ path: 'a' }, { path: 'disk', unavailable: true }, { path: 'b' }],
+    stats: {
+      'online:qq:id:1': { playSeconds: 200, plays: 6, title: 'Online' },
+      a: { playSeconds: 90, plays: 8 }, disk: { playSeconds: 40, plays: 9 },
+      missing: { playSeconds: 30, plays: 7 }, b: { playSeconds: 20, plays: 1 },
+    },
+  })
+  const ranked = api.p3StatsSorted(entries, 'plays')
+  api.p3PlayStats(ranked, ranked[0])
+  api.p3PlayStats(ranked.filter(row => !row.available))
+  assert.equal(queues.length, 0)
+  assert.equal(requests.length, 0)
+  api.p3PlayStats(ranked, ranked[3])
+  assert.deepEqual(Array.from(queues[0].queue, item => item.path), ['a', 'online:qq:id:1', 'b'])
+  assert.equal(queues[0].index, 1)
+  assert.equal(queues[0].queue[1].onlineUrl, 'stream/id:1')
+  assert.deepEqual(requests, [['qq', 'id:1']])
+  api.p3PlayStats(ranked)
+  assert.equal(queues[1].index, 0)
+  assert.equal(queues[1].queue[0].path, 'a')
+})
+
+test('日志中多次播放同一首歌，定位点中的记录，按当前页顺序续播', () => {
+  const api = { p3PlayList(queue, index) { api.queue = queue; api.index = index } }
+  runInNewContext(source('panel-v3/model/stats.js'), api)
+  const entries = api.p3LocalStats({ tracks: [{ path: 'a' }, { path: 'b' }], stats: { a: {}, b: {}, gone: {} } })
+  const rows = api.p3StatsHistoryRows(entries, ['a', 'gone', 'a', 'b'].map((path, i) => ({ path, startedAt: 50 - i })))
+  api.p3PlayStats(rows, rows[2])
+  assert.deepEqual(Array.from(api.queue, item => item.path), ['a', 'a', 'b'])
+  assert.equal(api.index, 1)
+  assert.equal(api.p3StatsCurrent(rows[2], api.queue[1]), true)
+  assert.equal(api.p3StatsCurrent(rows[0], api.queue[1]), false)
+  assert.equal(api.p3StatsCurrent(entries[0], api.queue[1]), true)
+  assert.equal(entries[0].track.statsLogAt, undefined)
+})
