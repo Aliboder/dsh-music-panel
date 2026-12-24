@@ -599,7 +599,9 @@ async function planImport(handle, songs, previous) {
 export {
   EMBEDDED_METADATA_VERSION,
   IMPORT_CONCURRENCY,
+  createFoliaIgnoreMatcher,
   createWatchTimers,
+  isIgnoredByFoliaMatchers,
   isRelevantLocalLibraryChange,
   mapWithConcurrency,
   planImport

@@ -2,16 +2,17 @@
  * Node 文件系统 → Folia 目录句柄。只读目录项和文件属性，解析标签留给差异计划。
  * Folia 用 / 分隔树内路径，DSH 的播放器、收藏与历史仍用完整的本地路径。
  */
-import { readdir, stat } from 'node:fs/promises'
+import { readFile, readdir, stat } from 'node:fs/promises'
 import { basename, join, relative, sep } from 'node:path'
 import { isAllowedName } from '../../stores/config.js'
 import {
+  createFoliaIgnoreMatcher, isIgnoredByFoliaMatchers,
   EMBEDDED_METADATA_VERSION, IMPORT_CONCURRENCY, mapWithConcurrency, planImport,
 } from '../../vendor/local-library-folia/scan.bundle.mjs'
 
 const SKIP_DIRS = new Set(['node_modules', 'System Volume Information', '$RECYCLE.BIN', '@eaDir'])
 
-function directory(path, depth, context) {
+function directory(path, depth, context, matchers = [], prefix = '') {
   return {
     name: basename(path), kind: 'directory',
     async *values() {
@@ -19,6 +20,11 @@ function directory(path, depth, context) {
       let entries
       try {
         entries = await readdir(path, { withFileTypes: true })
+        // 与 Folia 共用规则。先剪枝，避免预读被忽略目录和文件的属性。
+        if (entries.some(entry => entry.isFile() && entry.name === '.foliaignore')) {
+          const text = await readFile(join(path, '.foliaignore'), { encoding: 'utf8', signal: context.signal })
+          matchers = matchers.concat(createFoliaIgnoreMatcher(text, prefix))
+        }
       } catch (error) {
         context.unreadable.add(path)
         throw error
@@ -28,8 +34,13 @@ function directory(path, depth, context) {
       for (const entry of entries) {
         if (entry.name.startsWith('.')) continue
         const full = join(path, entry.name)
+        const local = prefix ? prefix + '/' + entry.name : entry.name
+        if (matchers.length && isIgnoredByFoliaMatchers(matchers, local, entry.isDirectory())) {
+          context.excluded.add(full)
+          continue
+        }
         if (entry.isDirectory() && depth > 0 && !SKIP_DIRS.has(entry.name)) {
-          children.push(directory(full, depth - 1, context))
+          children.push(directory(full, depth - 1, context, matchers, local))
         }
         if (!entry.isFile() || context.hidden.has(full) || !isAllowedName(entry.name, context.extensions)) continue
         files.push({ name: entry.name, path: full })
@@ -62,7 +73,9 @@ function directory(path, depth, context) {
 
 export async function scanLibraryRoot({ root, settings, previous, rebuild, signal, readTrack, progress }) {
   const unreadable = new Set()
+  const excluded = new Set()
   const handle = directory(root, settings.depth, {
+    excluded,
     signal, unreadable, extensions: settings.extensions, hidden: new Set(settings.hiddenTracks),
   })
   const songs = (previous?.tracks || []).map(row => ({
@@ -90,5 +103,5 @@ export async function scanLibraryRoot({ root, settings, previous, rebuild, signa
   })
   signal.throwIfAborted()
   const tracks = reused.concat(changed).sort((a, b) => a.track.path.localeCompare(b.track.path, 'zh'))
-  return { snapshot: plan.snapshot, tracks, removed, changed, unreadable }
+  return { snapshot: plan.snapshot, tracks, removed, changed, unreadable, excluded }
 }

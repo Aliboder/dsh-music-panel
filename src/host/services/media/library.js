@@ -1,5 +1,5 @@
 /** DSH 本地曲库，持久化快照与 Folia 增量扫描。 */
-import { basename, relative, resolve, sep } from 'node:path'
+import { basename, dirname, relative, resolve, sep } from 'node:path'
 import { pinyin } from 'pinyin-pro'
 import { extensionOf } from '../../stores/config.js'
 import { createLibraryIndex } from '../../stores/library-index.js'
@@ -121,9 +121,15 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       root, previous, settings, signal, readTrack, progress: job.progress, rebuild: job.rebuild,
     })
     signal.throwIfAborted()
+    function explicitlyExcluded(path) {
+      for (let at = path; at !== root && at !== dirname(at); at = dirname(at)) {
+        if (result.excluded.has(at)) return true
+      }
+      return false
+    }
     // 挂载点突然变空时，只要还有应当显示且未被明确移除的歌曲，就保护旧索引。
     if (!result.tracks.length && previous?.tracks.some(({ track }) =>
-      visibleInConfig(track, view) && !job.removedPaths.has(track.path))) throw Error('empty')
+      visibleInConfig(track, view) && !job.removedPaths.has(track.path) && !explicitlyExcluded(track.path))) throw Error('empty')
     const { tracks, snapshot, changed, removed, unreadable } = result
     if (stats && changed.length) {
       const write = stats.ensure(changed.map(row => row.track.path))

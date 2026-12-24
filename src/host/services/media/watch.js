@@ -67,7 +67,7 @@ export function createLibraryWatcher({ getConfig, onChange, observe = watch }) {
           const path = String(name || '')
           const record = { type, relativePathComponents: path ? path.split(/[\\/]/) : [] }
           // DSH 允许 .oga、.mp4 等自定义扩展名。
-          if (!isRelevantLocalLibraryChange(record) && !item.extensions?.includes(extensionOf(path))) return
+          if (record.relativePathComponents.at(-1) !== '.foliaignore' && !isRelevantLocalLibraryChange(record) && !item.extensions?.includes(extensionOf(path))) return
           scheduleWatchFlush(item)
         })
         watches.set(root, item)
