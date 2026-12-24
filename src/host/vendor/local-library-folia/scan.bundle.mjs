@@ -1,0 +1,536 @@
+// folia/src/utils/foliaIgnore.ts
+var normalizePath = (value) => value.replace(/\\/g, "/").replace(/^\.\//, "").replace(/^\/+|\/+$/g, "");
+var escapeRegexCharacter = (character) => /[\\^$.*+?()[\]{}|]/.test(character) ? `\\${character}` : character;
+var compileGlobBody = (glob) => {
+  let result = "";
+  for (let index = 0; index < glob.length; index += 1) {
+    const character = glob[index];
+    if (character === "*") {
+      if (glob[index + 1] === "*") {
+        index += 1;
+        if (glob[index + 1] === "/") {
+          index += 1;
+          result += "(?:.*/)?";
+        } else {
+          result += ".*";
+        }
+      } else {
+        result += "[^/]*";
+      }
+      continue;
+    }
+    if (character === "?") {
+      result += "[^/]";
+      continue;
+    }
+    if (character === "[") {
+      const closingIndex = glob.indexOf("]", index + 1);
+      if (closingIndex > index + 1) {
+        const rawClass = glob.slice(index + 1, closingIndex);
+        const normalizedClass = rawClass.startsWith("!") ? `^${rawClass.slice(1)}` : rawClass;
+        result += `[${normalizedClass.replace(/\\/g, "\\\\")}]`;
+        index = closingIndex;
+        continue;
+      }
+    }
+    result += escapeRegexCharacter(character);
+  }
+  return result;
+};
+var parseRule = (sourceLine) => {
+  let line = sourceLine.replace(/\r$/, "").trim();
+  if (!line || line.startsWith("#")) return null;
+  const escapedLeadingMarker = line.startsWith("\\#") || line.startsWith("\\!");
+  if (escapedLeadingMarker) line = line.slice(1);
+  const negated = !escapedLeadingMarker && line.startsWith("!");
+  if (negated) line = line.slice(1);
+  if (!line) return null;
+  const directoryOnly = line.endsWith("/");
+  if (directoryOnly) line = line.slice(0, -1);
+  const anchored = line.startsWith("/");
+  if (anchored) line = line.slice(1);
+  const normalizedPattern = normalizePath(line);
+  if (!normalizedPattern) return null;
+  const patternHasSlash = normalizedPattern.includes("/");
+  const body = compileGlobBody(normalizedPattern);
+  const matcher = anchored || patternHasSlash ? new RegExp(`^${body}$`) : new RegExp(`(?:^|/)${body}$`);
+  return { negated, directoryOnly, matcher };
+};
+var createFoliaIgnoreMatcher = (contents, baseDirectory = "") => {
+  const rules = contents.replace(/^\uFEFF/, "").split("\n").map(parseRule).filter((rule) => Boolean(rule));
+  const normalizedBaseDirectory = normalizePath(baseDirectory);
+  const getDecision = (relativePath, isDirectory) => {
+    const normalizedPath = normalizePath(relativePath);
+    const localPath = normalizedBaseDirectory ? normalizedPath.startsWith(`${normalizedBaseDirectory}/`) ? normalizedPath.slice(normalizedBaseDirectory.length + 1) : normalizedPath === normalizedBaseDirectory ? "" : null : normalizedPath;
+    if (!localPath) return null;
+    let decision = null;
+    for (const rule of rules) {
+      if (rule.directoryOnly && !isDirectory) continue;
+      if (rule.matcher.test(localPath)) decision = !rule.negated;
+    }
+    return decision;
+  };
+  return {
+    ruleCount: rules.length,
+    getDecision,
+    isIgnored: (relativePath, isDirectory) => getDecision(relativePath, isDirectory) === true
+  };
+};
+var isIgnoredByFoliaMatchers = (matchers, relativePath, isDirectory) => {
+  let ignored = false;
+  for (const matcher of matchers) {
+    const decision = matcher.getDecision(relativePath, isDirectory);
+    if (decision !== null) ignored = decision;
+  }
+  return ignored;
+};
+
+// folia/src/utils/lyrics/formatDetection.ts
+var EXPLICIT_FILE_FORMATS = {
+  vtt: "vtt",
+  ttml: "ttml",
+  qrc: "qrc",
+  yrc: "yrc",
+  krc: "krc"
+};
+function resolveExplicitFileTimedLyricFormat(fileName) {
+  const extension = fileName?.toLowerCase().match(/\.([^.]+)$/)?.[1];
+  return extension ? EXPLICIT_FILE_FORMATS[extension] : void 0;
+}
+
+// folia/src/utils/lyrics/localLyricFormatOrder.ts
+var LOCAL_LYRIC_FILE_FORMATS = ["lrc", "vtt", "ttml", "qrc", "yrc", "krc"];
+var DEFAULT_LOCAL_LYRIC_FORMAT_ORDER = LOCAL_LYRIC_FILE_FORMATS;
+var isLocalLyricFileFormat = (value) => typeof value === "string" && LOCAL_LYRIC_FILE_FORMATS.includes(value);
+var normalizeLocalLyricFormatOrder = (value) => {
+  const order = Array.isArray(value) ? value.filter(isLocalLyricFileFormat).filter((format, index, list) => list.indexOf(format) === index) : [];
+  DEFAULT_LOCAL_LYRIC_FORMAT_ORDER.forEach((format) => {
+    if (!order.includes(format)) {
+      order.push(format);
+    }
+  });
+  return order;
+};
+var isSameLocalLyricFormatOrder = (left, right) => left.length === right.length && left.every((format, index) => format === right[index]);
+var getLocalLyricFilePriority = (fileName, order) => {
+  const extension = fileName.toLowerCase().split(".").pop() || "";
+  if (extension === "fia") {
+    return -1;
+  }
+  const index = isLocalLyricFileFormat(extension) ? order.indexOf(extension) : -1;
+  return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+};
+
+// src/folia-adapters/services/localMusicService.ts
+var getSnapshotFileKind = () => "audio";
+var i18n = { t: (key, { folder }) => folder + ": " + key };
+
+// folia/src/services/localMusicService.ts
+var EMBEDDED_METADATA_VERSION = 7;
+var LocalFolderUnavailableError = class extends Error {
+  constructor(rootFolderName, reason, options) {
+    super(i18n.t(reason === "empty" ? "localMusic.folderScanEmpty" : "localMusic.folderUnreadable", { folder: rootFolderName }), options);
+    this.rootFolderName = rootFolderName;
+    this.reason = reason;
+    this.name = "LocalFolderUnavailableError";
+  }
+  rootFolderName;
+  reason;
+};
+var isUnderAnyPath = (path, parents) => {
+  for (const parent of parents) {
+    if (path === parent || path.startsWith(`${parent}/`)) return true;
+  }
+  return false;
+};
+var graftUnreadableSnapshotBranches = (tree, previousTree, unreadablePaths) => {
+  if (unreadablePaths.size === 0 || !previousTree) return tree;
+  const previousByPath = /* @__PURE__ */ new Map();
+  const indexPrevious = (previous) => {
+    previousByPath.set(previous.relativePath, previous);
+    previous.children.forEach(indexPrevious);
+  };
+  indexPrevious(previousTree);
+  const graft = (current) => {
+    if (unreadablePaths.has(current.relativePath)) return previousByPath.get(current.relativePath) ?? current;
+    const children = current.children.map(graft);
+    if (children.every((child, index) => child === current.children[index])) return current;
+    return { ...current, children, hash: hashSnapshotNode(current.relativePath, current.files, children) };
+  };
+  return graft(tree);
+};
+var fileHandleMap = /* @__PURE__ */ new Map();
+var KNOWN_AUDIO_EXTENSIONS = /\.(mp3|flac|m4a|wav|ogg|opus|aac|alac|ape|wv|tta|wma|aif|aiff|caf|dsf|dff)$/i;
+var IMPORT_CONCURRENCY = 6;
+var SNAPSHOT_HASH_SEED = 2166136261;
+var PREFERRED_FOLDER_COVER_FILES = ["cover.png", "cover.jpg", "cover.jpeg"];
+function getFolderCoverPriority(fileName) {
+  return PREFERRED_FOLDER_COVER_FILES.indexOf(fileName.toLowerCase());
+}
+function getParentRelativePath(relativePath) {
+  const lastSlashIndex = relativePath.lastIndexOf("/");
+  return lastSlashIndex === -1 ? "" : relativePath.slice(0, lastSlashIndex);
+}
+function getAudioBasePath(relativePath) {
+  return relativePath.replace(KNOWN_AUDIO_EXTENSIONS, "");
+}
+function getSidecarLyricBasePath(relativePath, kind) {
+  const withoutLyricSuffix = kind === "translationLyric" ? relativePath.replace(/\.t\.(lrc|vtt)$/i, "") : relativePath.replace(/\.(lrc|vtt|ttml|qrc|yrc|krc|fia)$/i, "");
+  return getAudioBasePath(withoutLyricSuffix);
+}
+function collectLyricBasePathsAffectedByFormatOrder(files, previousOrder, nextOrder) {
+  const pickWinners = (order) => {
+    const winners = /* @__PURE__ */ new Map();
+    files.forEach((file) => {
+      if (file.kind !== "lyric" && file.kind !== "translationLyric") {
+        return;
+      }
+      const key = `${file.kind}:${getSidecarLyricBasePath(file.relativePath, file.kind)}`;
+      const priority = getLocalLyricFilePriority(file.name, order);
+      const existing = winners.get(key);
+      if (!existing || priority < existing.priority) {
+        winners.set(key, { relativePath: file.relativePath, priority });
+      }
+    });
+    return winners;
+  };
+  const previousWinners = pickWinners(previousOrder);
+  const affected = /* @__PURE__ */ new Set();
+  pickWinners(nextOrder).forEach((winner, key) => {
+    if (previousWinners.get(key)?.relativePath !== winner.relativePath) {
+      affected.add(key.slice(key.indexOf(":") + 1));
+    }
+  });
+  return affected;
+}
+function buildFileSignature(relativePath, size, lastModified) {
+  return `${relativePath}::${size}::${lastModified}`;
+}
+function hashString(input) {
+  let hash = SNAPSHOT_HASH_SEED;
+  for (let index = 0; index < input.length; index += 1) {
+    hash ^= input.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+function hashSnapshotNode(relativePath, files, children) {
+  const normalizedFiles = files.map((file) => `${file.kind}:${file.relativePath}:${file.size}:${file.lastModified}`).sort().join("|");
+  const normalizedChildren = children.map((child) => `${child.relativePath}:${child.hash}`).sort().join("|");
+  return hashString(`${relativePath}__${normalizedFiles}__${normalizedChildren}`);
+}
+async function mapWithConcurrency(items, concurrency, mapper) {
+  if (items.length === 0) {
+    return [];
+  }
+  const results = new Array(items.length);
+  let nextIndex = 0;
+  const worker = async () => {
+    while (true) {
+      const currentIndex = nextIndex++;
+      if (currentIndex >= items.length) {
+        return;
+      }
+      results[currentIndex] = await mapper(items[currentIndex], currentIndex);
+    }
+  };
+  const workerCount = Math.min(concurrency, items.length);
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  return results;
+}
+async function buildSnapshotTree(handle, currentPath, rootFolderName, inheritedIgnoreMatchers, filesByPath = /* @__PURE__ */ new Map(), ignoredFolderPaths = /* @__PURE__ */ new Set(), notes = { unreadablePaths: /* @__PURE__ */ new Set(), ignoreRuleCount: 0 }) {
+  const files = [];
+  const children = [];
+  let relevantFileCount = 0;
+  const directoryRelativePath = currentPath === rootFolderName ? "" : currentPath.slice(rootFolderName.length + 1);
+  const childEntries = [];
+  try {
+    for await (const entry of handle.values()) {
+      childEntries.push(entry);
+    }
+  } catch (error) {
+    if (currentPath === rootFolderName) {
+      throw new LocalFolderUnavailableError(rootFolderName, "unreadable", { cause: error });
+    }
+    console.warn(`[LocalMusic][Import] Skip unreadable directory "${currentPath}":`, error);
+    notes.unreadablePaths.add(currentPath);
+    return {
+      tree: {
+        name: handle.name,
+        relativePath: currentPath,
+        hash: hashSnapshotNode(currentPath, [], []),
+        files: [],
+        children: []
+      },
+      relevantFileCount: 0,
+      filesByPath
+    };
+  }
+  childEntries.sort((a, b) => a.name.localeCompare(b.name));
+  const ignoreHandle = childEntries.find((entry) => entry.kind === "file" && entry.name === ".foliaignore");
+  const localIgnoreMatcher = await loadFoliaIgnoreMatcher(
+    ignoreHandle,
+    directoryRelativePath,
+    handle.name
+  );
+  const ignoreMatchers = localIgnoreMatcher.ruleCount > 0 ? [...inheritedIgnoreMatchers, localIgnoreMatcher] : inheritedIgnoreMatchers;
+  notes.ignoreRuleCount += localIgnoreMatcher.ruleCount;
+  for (const entry of childEntries) {
+    if (entry.name === ".foliaignore") {
+      continue;
+    }
+    const entryPath = `${currentPath}/${entry.name}`;
+    if (entry.kind === "directory" && ignoredFolderPaths.has(entryPath)) {
+      children.push({ name: entry.name, relativePath: entryPath, ignored: true, hash: "", files: [], children: [] });
+      continue;
+    }
+    const importRelativePath = entryPath.startsWith(`${rootFolderName}/`) ? entryPath.slice(rootFolderName.length + 1) : entryPath;
+    if (isIgnoredByFoliaMatchers(ignoreMatchers, importRelativePath, entry.kind === "directory")) {
+      continue;
+    }
+    if (entry.kind === "directory") {
+      const childPath = entryPath;
+      try {
+        const childResult = await buildSnapshotTree(
+          entry,
+          childPath,
+          rootFolderName,
+          ignoreMatchers,
+          filesByPath,
+          ignoredFolderPaths,
+          notes
+        );
+        children.push(childResult.tree);
+        relevantFileCount += childResult.relevantFileCount;
+      } catch (error) {
+        console.warn(`[LocalMusic][Import] Skip failed child directory "${childPath}":`, error);
+        notes.unreadablePaths.add(childPath);
+        children.push({ name: entry.name, relativePath: childPath, hash: hashSnapshotNode(childPath, [], []), files: [], children: [] });
+      }
+      continue;
+    }
+    const kind = getSnapshotFileKind(entry.name);
+    if (kind === "other") {
+      continue;
+    }
+    const fileHandle = entry;
+    try {
+      const file = await fileHandle.getFile();
+      const relativePath = `${currentPath}/${file.name}`;
+      const signature = buildFileSignature(relativePath, file.size, file.lastModified);
+      files.push({
+        name: file.name,
+        relativePath,
+        kind,
+        size: file.size,
+        lastModified: file.lastModified,
+        signature
+      });
+      filesByPath.set(relativePath, { handle: fileHandle, file });
+      relevantFileCount += 1;
+    } catch (error) {
+      console.warn(`[LocalMusic][Import] Skip unreadable file "${currentPath}/${entry.name}":`, error);
+      notes.unreadablePaths.add(`${currentPath}/${entry.name}`);
+    }
+  }
+  const tree = {
+    name: handle.name,
+    relativePath: currentPath,
+    hash: hashSnapshotNode(currentPath, files, children),
+    files,
+    children
+  };
+  return { tree, relevantFileCount, filesByPath };
+}
+async function loadFoliaIgnoreMatcher(ignoreHandle, baseDirectory, directoryName) {
+  if (!ignoreHandle) {
+    return createFoliaIgnoreMatcher("", baseDirectory);
+  }
+  try {
+    const ignoreFile = await ignoreHandle.getFile();
+    const matcher = createFoliaIgnoreMatcher(await ignoreFile.text(), baseDirectory);
+    console.log(`[LocalMusic][Import] Loaded ${matcher.ruleCount} .foliaignore rules from "${directoryName}".`);
+    return matcher;
+  } catch (error) {
+    console.warn(`[LocalMusic][Import] Failed to read .foliaignore from "${directoryName}":`, error);
+    return createFoliaIgnoreMatcher("", baseDirectory);
+  }
+}
+function flattenSnapshotFiles(node, target = /* @__PURE__ */ new Map()) {
+  node.files.forEach((file) => {
+    target.set(file.relativePath, file);
+  });
+  node.children.forEach((child) => flattenSnapshotFiles(child, target));
+  return target;
+}
+async function collectImportDiffPlan(rootFolderName, dirHandle, existingSongs, previousSnapshot, lyricFormatOrder) {
+  const ignoredFolderPaths = previousSnapshot?.ignoredFolderPaths || [];
+  const notes = { unreadablePaths: /* @__PURE__ */ new Set(), ignoreRuleCount: 0 };
+  const traversalResult = await buildSnapshotTree(dirHandle, rootFolderName, rootFolderName, [], /* @__PURE__ */ new Map(), new Set(ignoredFolderPaths), notes);
+  const { unreadablePaths } = notes;
+  const snapshot = {
+    rootFolderName,
+    scannedAt: Date.now(),
+    ignoredFolderPaths,
+    lyricFormatOrder,
+    tree: graftUnreadableSnapshotBranches(traversalResult.tree, previousSnapshot?.tree, unreadablePaths)
+  };
+  const currentFiles = flattenSnapshotFiles(snapshot.tree);
+  const previousFiles = previousSnapshot ? flattenSnapshotFiles(previousSnapshot.tree) : /* @__PURE__ */ new Map();
+  const existingSongsByPath = new Map(existingSongs.map((song) => [song.filePath, song]));
+  const currentAudioPaths = /* @__PURE__ */ new Set();
+  const changedAudioPaths = /* @__PURE__ */ new Set();
+  const changedLyricBasePaths = /* @__PURE__ */ new Set();
+  const lyricFileChangedBasePaths = /* @__PURE__ */ new Set();
+  const changedCoverFolders = /* @__PURE__ */ new Set();
+  const audioPathsByBasePath = /* @__PURE__ */ new Map();
+  const audioPathsByFolder = /* @__PURE__ */ new Map();
+  const appendToGroup = (groups, key, value) => {
+    const group = groups.get(key);
+    if (group) {
+      group.push(value);
+    } else {
+      groups.set(key, [value]);
+    }
+  };
+  const lyricCandidates = /* @__PURE__ */ new Map();
+  const translationLyricCandidates = /* @__PURE__ */ new Map();
+  const coverCandidates = /* @__PURE__ */ new Map();
+  currentFiles.forEach((file) => {
+    const previousFile = previousFiles.get(file.relativePath);
+    const hasChanged = !previousFile || previousFile.signature !== file.signature || previousFile.kind !== file.kind;
+    if (file.kind === "audio") {
+      currentAudioPaths.add(file.relativePath);
+      appendToGroup(audioPathsByBasePath, getAudioBasePath(file.relativePath), file.relativePath);
+      appendToGroup(audioPathsByFolder, getParentRelativePath(file.relativePath), file.relativePath);
+      if (hasChanged || !existingSongsByPath.has(file.relativePath)) {
+        changedAudioPaths.add(file.relativePath);
+      }
+      return;
+    }
+    if (hasChanged && (file.kind === "lyric" || file.kind === "translationLyric")) {
+      const basePath = getSidecarLyricBasePath(file.relativePath, file.kind);
+      changedLyricBasePaths.add(basePath);
+      lyricFileChangedBasePaths.add(basePath);
+    }
+    if (file.kind === "cover" && hasChanged) {
+      changedCoverFolders.add(getParentRelativePath(file.relativePath));
+    }
+  });
+  const previousLyricFormatOrder = normalizeLocalLyricFormatOrder(previousSnapshot?.lyricFormatOrder);
+  if (previousSnapshot && !isSameLocalLyricFormatOrder(previousLyricFormatOrder, lyricFormatOrder)) {
+    collectLyricBasePathsAffectedByFormatOrder(Array.from(currentFiles.values()), previousLyricFormatOrder, lyricFormatOrder).forEach((basePath) => changedLyricBasePaths.add(basePath));
+  }
+  const previousAudioPaths = Array.from(previousFiles.values()).filter((file) => file.kind === "audio").map((file) => file.relativePath);
+  previousAudioPaths.forEach((relativePath) => {
+    if (!currentAudioPaths.has(relativePath)) {
+      const removedSong = existingSongsByPath.get(relativePath);
+      if (removedSong) {
+        existingSongsByPath.delete(relativePath);
+      }
+    }
+  });
+  changedLyricBasePaths.forEach((basePath) => {
+    audioPathsByBasePath.get(basePath)?.forEach((audioPath) => changedAudioPaths.add(audioPath));
+  });
+  previousFiles.forEach((file) => {
+    if (file.kind === "cover" && !currentFiles.has(file.relativePath)) {
+      changedCoverFolders.add(getParentRelativePath(file.relativePath));
+    }
+  });
+  changedCoverFolders.forEach((folderPath) => {
+    audioPathsByFolder.get(folderPath)?.forEach((audioPath) => changedAudioPaths.add(audioPath));
+  });
+  const changedEntries = [];
+  const keptUnreadableSongs = unreadablePaths.size > 0 ? existingSongs.filter((song) => isUnderAnyPath(song.filePath, unreadablePaths)) : [];
+  const keptUnreadableSongIds = new Set(keptUnreadableSongs.map((song) => song.id));
+  const reusedSongs = [...keptUnreadableSongs];
+  const removedSongs = existingSongs.filter((song) => !currentAudioPaths.has(song.filePath) && !keptUnreadableSongIds.has(song.id));
+  const allRelevantFiles = Array.from(currentFiles.values()).sort((a, b) => a.relativePath.localeCompare(b.relativePath));
+  for (const snapshotFile of allRelevantFiles) {
+    const traversedFile = traversalResult.filesByPath.get(snapshotFile.relativePath);
+    if (!traversedFile) {
+      if (!isUnderAnyPath(snapshotFile.relativePath, unreadablePaths)) {
+        console.warn(`[LocalMusic][Import] Missing traversed file handle for "${snapshotFile.relativePath}".`);
+      }
+      continue;
+    }
+    const pathSegments = snapshotFile.relativePath.split("/");
+    const fileName = pathSegments[pathSegments.length - 1];
+    const folderName = pathSegments.slice(0, -1).join("/");
+    if (snapshotFile.kind === "lyric" || snapshotFile.kind === "translationLyric") {
+      const baseName = getSidecarLyricBasePath(snapshotFile.relativePath, snapshotFile.kind);
+      const priority = getLocalLyricFilePriority(snapshotFile.name, lyricFormatOrder);
+      const format = resolveExplicitFileTimedLyricFormat(snapshotFile.name);
+      if (snapshotFile.kind === "translationLyric") {
+        const existingTranslationLyric = translationLyricCandidates.get(baseName);
+        if (!existingTranslationLyric || priority < existingTranslationLyric.priority) {
+          translationLyricCandidates.set(baseName, { file: traversedFile.file, priority });
+        }
+      } else {
+        const existingLyric = lyricCandidates.get(baseName);
+        if (!existingLyric || priority < existingLyric.priority) {
+          lyricCandidates.set(baseName, { file: traversedFile.file, priority, format });
+        }
+      }
+      continue;
+    }
+    if (snapshotFile.kind === "cover") {
+      const folderKey = getParentRelativePath(snapshotFile.relativePath);
+      const priority = getFolderCoverPriority(snapshotFile.name);
+      const existingCover = coverCandidates.get(folderKey);
+      if (!existingCover || priority < existingCover.priority) {
+        coverCandidates.set(folderKey, { file: traversedFile.file, priority });
+      }
+      continue;
+    }
+    if (snapshotFile.kind !== "audio") {
+      continue;
+    }
+    const existingSong = existingSongsByPath.get(snapshotFile.relativePath);
+    if (existingSong && keptUnreadableSongIds.has(existingSong.id)) continue;
+    if (changedAudioPaths.has(snapshotFile.relativePath) || !existingSong || existingSong.embeddedMetadataVersion !== EMBEDDED_METADATA_VERSION || existingSong.localCoverNeedsAssetMigration) {
+      changedEntries.push({
+        handle: traversedFile.handle,
+        file: traversedFile.file,
+        folderName,
+        relativePath: snapshotFile.relativePath,
+        sidecarLyricFilesChanged: lyricFileChangedBasePaths.has(getAudioBasePath(snapshotFile.relativePath))
+      });
+      continue;
+    }
+    fileHandleMap.set(existingSong.id, traversedFile.handle);
+    existingSong.fileHandle = traversedFile.handle;
+    existingSong.fileSize = snapshotFile.size;
+    existingSong.fileLastModified = snapshotFile.lastModified;
+    existingSong.fileSignature = snapshotFile.signature;
+    reusedSongs.push(existingSong);
+  }
+  return {
+    changedEntries,
+    reusedSongs,
+    removedSongs,
+    ignoreRuleCount: notes.ignoreRuleCount,
+    totalAudioFiles: currentAudioPaths.size,
+    relevantFileCount: traversalResult.relevantFileCount,
+    lrcMap: new Map(Array.from(lyricCandidates.entries()).map(([baseName, value]) => [baseName, { file: value.file, format: value.format }])),
+    tlrcMap: new Map(Array.from(translationLyricCandidates.entries()).map(([baseName, value]) => [baseName, value.file])),
+    coverMap: new Map(Array.from(coverCandidates.entries()).map(([folderKey, value]) => [folderKey, value.file])),
+    snapshot
+  };
+}
+
+// src/folia-build/local-library.ts
+async function planImport(handle, songs, previous) {
+  try {
+    return await collectImportDiffPlan("root", handle, songs, previous, normalizeLocalLyricFormatOrder([]));
+  } finally {
+    fileHandleMap.clear();
+  }
+}
+export {
+  EMBEDDED_METADATA_VERSION,
+  IMPORT_CONCURRENCY,
+  mapWithConcurrency,
+  planImport
+};

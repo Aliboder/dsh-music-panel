@@ -1,0 +1,54 @@
+/**
+ * 上游所有扫描函数都在浏览器服务的私有作用域里。仅取完整的声明区间，
+ * 不改函数体，避免把 Dexie、React、Worker 和在线服务打进 Node Host。
+ */
+import { build } from 'esbuild'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+const output = join(root, 'src/host/vendor/local-library-folia/scan.bundle.mjs')
+const source = readFileSync(join(root, 'folia/src/services/localMusicService.ts'), 'utf8')
+function declarations(start, end) {
+  const from = source.indexOf(start)
+  const to = source.indexOf(end, from + start.length)
+  if (from < 0 || to < 0 || source.lastIndexOf(start) !== from) throw Error('请复核 Folia 扫描实现 ' + start)
+  return source.slice(from, to)
+}
+const service = [
+  "import { createFoliaIgnoreMatcher, isIgnoredByFoliaMatchers } from '../utils/foliaIgnore'",
+  "import { resolveExplicitFileTimedLyricFormat } from '../utils/lyrics/formatDetection'",
+  "import { getLocalLyricFilePriority, isSameLocalLyricFormatOrder, normalizeLocalLyricFormatOrder } from '../utils/lyrics/localLyricFormatOrder'",
+  "import { getSnapshotFileKind, i18n } from '../../../src/folia-adapters/services/localMusicService'",
+  declarations('export const EMBEDDED_METADATA_VERSION', 'interface ImportPreparationMetrics'),
+  declarations('export class LocalFolderUnavailableError', 'interface SnapshotTraversalFile'),
+  declarations('const fileHandleMap =', 'const localCoverAssetRequestMap'),
+  declarations('const KNOWN_AUDIO_EXTENSIONS =', 'export const LOCAL_MUSIC_UPDATED_EVENT'),
+  declarations('const SNAPSHOT_HASH_SEED =', 'function formatImportDuration'),
+  declarations('function getFolderCoverPriority(', 'function getSnapshotFileKind('),
+  declarations('function buildFileSignature(', 'function getDurationFromParsedMetadata('),
+  declarations('async function mapWithConcurrency<', 'async function extractEmbeddedMetadata('),
+  declarations('async function buildSnapshotTree(', 'async function buildImportedSong('),
+  'export { collectImportDiffPlan, mapWithConcurrency, IMPORT_CONCURRENCY, fileHandleMap }',
+].join('\n')
+const result = await build({
+  absWorkingDir: root, entryPoints: ['src/folia-build/local-library.ts'],
+  platform: 'node', target: 'node20', format: 'esm', bundle: true, write: false,
+  plugins: [{
+    name: 'folia-local-scan',
+    setup(builder) {
+      builder.onLoad({ filter: /[\\/]folia[\\/]src[\\/]services[\\/]localMusicService\.ts$/ }, () => ({
+        contents: service, loader: 'ts',
+      }))
+    },
+  }],
+})
+const bytes = result.outputFiles[0].contents
+if (process.argv.includes('--check')) {
+  if (!readFileSync(output).equals(bytes)) throw Error('请运行 node scripts/build-local-library.mjs')
+} else {
+  mkdirSync(dirname(output), { recursive: true })
+  writeFileSync(output, bytes)
+}
+console.log('Folia local library OK (' + bytes.length + ' bytes)')

@@ -1,0 +1,17 @@
+// 由 build-local-library.mjs 暴露上游服务内的扫描函数。
+import {
+    collectImportDiffPlan, EMBEDDED_METADATA_VERSION, fileHandleMap, IMPORT_CONCURRENCY, mapWithConcurrency,
+} from '../../folia/src/services/localMusicService'
+import { normalizeLocalLyricFormatOrder } from '../../folia/src/utils/lyrics/localLyricFormatOrder'
+
+export { EMBEDDED_METADATA_VERSION, IMPORT_CONCURRENCY, mapWithConcurrency }
+
+export async function planImport(handle, songs, previous) {
+    try {
+        // Host 的根目录以绝对路径单独分区，树内使用固定的相对路径前缀。
+        return await collectImportDiffPlan('root', handle, songs, previous, normalizeLocalLyricFormatOrder([]))
+    } finally {
+        // Folia 留给浏览器播放用的句柄在 Node 中不应常驻。
+        fileHandleMap.clear()
+    }
+}
