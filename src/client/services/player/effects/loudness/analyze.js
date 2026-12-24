@@ -20,6 +20,7 @@ function loudnessContext() {
 
 function analyzeLoudnessBlob(item, blob, isCurrent, onMeasured) {
   if (!item || !blob || typeof isCurrent !== 'function') return Promise.resolve(null)
+  if (!isCurrent()) return Promise.resolve(null)
   var key = loudnessCacheKey(item, blob)
   var cached = lookupLoudnessMeasurement(key)
   if (cached !== null) {
@@ -36,10 +37,10 @@ function analyzeLoudnessBlob(item, blob, isCurrent, onMeasured) {
   return blob
     .arrayBuffer()
     .then(function (bytes) {
-      return decoder.decodeAudioData(bytes)
+      return isCurrent() ? decoder.decodeAudioData(bytes) : null
     })
     .then(function (buffer) {
-      if (!isCurrent()) return null
+      if (!buffer || !isCurrent()) return null
       measuredBuffer = buffer
       return fullProfileOfBuffer(buffer, false).then(function (profile) {
         if (profile && typeof profile.programLoudness === 'number' && profile.programLoudness > -90) return profile
@@ -81,8 +82,9 @@ function analyzePartialLoudnessBlob(item, blob, isCurrent) {
   var measuredBuffer = null
   return blob
     .arrayBuffer()
-    .then(function (bytes) { return decoder.decodeAudioData(bytes) })
+    .then(function (bytes) { return isCurrent && !isCurrent() ? null : decoder.decodeAudioData(bytes) })
     .then(function (buffer) {
+      if (!buffer || (isCurrent && !isCurrent())) return null
       measuredBuffer = buffer
       return fullProfileOfBuffer(buffer, true).then(function (profile) {
         if (profile && typeof profile.programLoudness === 'number' && profile.programLoudness > -90) {

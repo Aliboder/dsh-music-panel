@@ -86,3 +86,20 @@ test('视觉器独立调度，120 Hz 下限制到 90 帧，宿主和取消语义
   }
   assert.deepEqual([shared, visual, cancelled], [120, 90, 0])
 })
+
+test('在 Worker 里原地计算中侧声道，转移后异常仍能从原声道恢复', async () => {
+  const raw = [new Float32Array([1, 0]), new Float32Array([0, 1])]
+  const buffer = { numberOfChannels: 2, sampleRate: 22050, getChannelData: i => raw[i] }
+  const make = new Function('__mpProfileBundle', 'worker', read('src/client/services/player/effects/loudness/profile-worker.js') +
+    '\nprofileWorker = worker; return { analyse:fullProfileOfBuffer, convert:profileMidSide, pending:profileWorkerPending }')
+  const worker = { postMessage(msg, parts) {
+    const copy = structuredClone(msg, { transfer: parts })
+    api.convert(copy.mono, copy.side)
+    assert.deepEqual([...copy.mono], [0.5, 0.5])
+    assert.deepEqual([...copy.side], [0.5, -0.5])
+    api.pending[msg.id].reject(new Error('worker closed'))
+  } }
+  const api = make(() => ({ analyseTrack: async (mid, hz, opts) => [...mid, ...opts.side] }), worker)
+  assert.deepEqual(await api.analyse(buffer, false), [0.5, 0.5, 0.5, -0.5])
+  assert.deepEqual([...raw[0]], [1, 0])
+})

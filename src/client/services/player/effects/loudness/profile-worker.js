@@ -27,8 +27,8 @@ function profileWorkerFor() {
   if (typeof __mpProfileBundle !== 'function') return null
   try {
     var source = __mpProfileBundle.toString()
-    var code = source + '\nvar __api = __mpProfileBundle(); self.onmessage = function (event) {'
-      + ' var data = event.data; Promise.resolve(__api.analyseTrack(data.mono, data.sampleRate, { partial: data.partial, side: data.side }))'
+    var code = source + '\n' + profileMidSide.toString() + '\nvar __api = __mpProfileBundle(); self.onmessage = function (event) {'
+      + ' var data = event.data; profileMidSide(data.mono, data.side); Promise.resolve(__api.analyseTrack(data.mono, data.sampleRate, { partial: data.partial, side: data.side }))'
       + ' .then(function (profile) { self.postMessage({ id: data.id, profile: profile }); })'
       + ' .catch(function (error) { self.postMessage({ id: data.id, error: String(error && error.message ? error.message : error) }); }); };'
     var url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))
@@ -75,28 +75,30 @@ function fullProfileInWorker(mono, side, sampleRate, partial) {
   })
 }
 
-/** Folia's full track profile, from the same decoded buffer the loudness uses. */
+// Folia trackAudio.toMidSide 的计算，复用已转移声道的存储，不修改 AudioBuffer。
+function profileMidSide(mid, side) {
+  if (side === null) return
+  for (var index = 0; index < mid.length; index += 1) {
+    var l = mid[index]
+    var r = side[index]
+    mid[index] = (l + r) / 2
+    side[index] = (l - r) / 2
+  }
+}
+
 function fullProfileOfBuffer(buffer, partial) {
   var api = profileAnalysisApi()
   if (!api || typeof api.analyseTrack !== 'function') return Promise.resolve(null)
   var left = buffer.getChannelData(0)
-  var mid = new Float32Array(buffer.length)
-  var side = buffer.numberOfChannels > 1 ? new Float32Array(buffer.length) : null
   var right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : null
-  for (var index = 0; index < buffer.length; index += 1) {
-    var l = left[index]
-    var r = right === null ? l : right[index]
-    mid[index] = (l + r) / 2
-    if (side !== null) side[index] = (l - r) / 2
+  function fallback() {
+    var mid = left.slice()
+    var side = right === null ? null : right.slice()
+    profileMidSide(mid, side)
+    return api.analyseTrack(mid, buffer.sampleRate, { partial: partial === true, side: side })
   }
-  var options = { partial: partial === true, side: side }
-  var workerSide = side === null ? null : side.slice()
-  var workerCall = fullProfileInWorker(mid.slice(), workerSide, buffer.sampleRate, partial === true)
-  if (workerCall !== null) {
-    return workerCall.catch(function () {
-      return api.analyseTrack(mid, buffer.sampleRate, options)
-    })
-  }
-  return api.analyseTrack(mid, buffer.sampleRate, options)
+  if (!profileWorkerFor()) return fallback()
+  // 只在 Worker 出错时重新从原始声道复制，不提前常驻两份备用数据。
+  var pending = fullProfileInWorker(left.slice(), right && right.slice(), buffer.sampleRate, partial === true)
+  return pending ? pending.catch(fallback) : fallback()
 }
-

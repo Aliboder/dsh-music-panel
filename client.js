@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "61a040e853b0"
+    var CLIENT_BUILD = "23788e8519e4"
 
     // ── src/client/app/runtime.js
     /**
@@ -24903,8 +24903,8 @@ window.__ModuleLoader__.load({
       if (typeof __mpProfileBundle !== 'function') return null
       try {
         var source = __mpProfileBundle.toString()
-        var code = source + '\nvar __api = __mpProfileBundle(); self.onmessage = function (event) {'
-          + ' var data = event.data; Promise.resolve(__api.analyseTrack(data.mono, data.sampleRate, { partial: data.partial, side: data.side }))'
+        var code = source + '\n' + profileMidSide.toString() + '\nvar __api = __mpProfileBundle(); self.onmessage = function (event) {'
+          + ' var data = event.data; profileMidSide(data.mono, data.side); Promise.resolve(__api.analyseTrack(data.mono, data.sampleRate, { partial: data.partial, side: data.side }))'
           + ' .then(function (profile) { self.postMessage({ id: data.id, profile: profile }); })'
           + ' .catch(function (error) { self.postMessage({ id: data.id, error: String(error && error.message ? error.message : error) }); }); };'
         var url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))
@@ -24951,29 +24951,32 @@ window.__ModuleLoader__.load({
       })
     }
 
-    /** Folia's full track profile, from the same decoded buffer the loudness uses. */
+    // Folia trackAudio.toMidSide 的计算，复用已转移声道的存储，不修改 AudioBuffer。
+    function profileMidSide(mid, side) {
+      if (side === null) return
+      for (var index = 0; index < mid.length; index += 1) {
+        var l = mid[index]
+        var r = side[index]
+        mid[index] = (l + r) / 2
+        side[index] = (l - r) / 2
+      }
+    }
+
     function fullProfileOfBuffer(buffer, partial) {
       var api = profileAnalysisApi()
       if (!api || typeof api.analyseTrack !== 'function') return Promise.resolve(null)
       var left = buffer.getChannelData(0)
-      var mid = new Float32Array(buffer.length)
-      var side = buffer.numberOfChannels > 1 ? new Float32Array(buffer.length) : null
       var right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : null
-      for (var index = 0; index < buffer.length; index += 1) {
-        var l = left[index]
-        var r = right === null ? l : right[index]
-        mid[index] = (l + r) / 2
-        if (side !== null) side[index] = (l - r) / 2
+      function fallback() {
+        var mid = left.slice()
+        var side = right === null ? null : right.slice()
+        profileMidSide(mid, side)
+        return api.analyseTrack(mid, buffer.sampleRate, { partial: partial === true, side: side })
       }
-      var options = { partial: partial === true, side: side }
-      var workerSide = side === null ? null : side.slice()
-      var workerCall = fullProfileInWorker(mid.slice(), workerSide, buffer.sampleRate, partial === true)
-      if (workerCall !== null) {
-        return workerCall.catch(function () {
-          return api.analyseTrack(mid, buffer.sampleRate, options)
-        })
-      }
-      return api.analyseTrack(mid, buffer.sampleRate, options)
+      if (!profileWorkerFor()) return fallback()
+      // 只在 Worker 出错时重新从原始声道复制，不提前常驻两份备用数据。
+      var pending = fullProfileInWorker(left.slice(), right && right.slice(), buffer.sampleRate, partial === true)
+      return pending ? pending.catch(fallback) : fallback()
     }
 
     // ── src/client/services/player/effects/loudness/analyze.js
@@ -24999,6 +25002,7 @@ window.__ModuleLoader__.load({
 
     function analyzeLoudnessBlob(item, blob, isCurrent, onMeasured) {
       if (!item || !blob || typeof isCurrent !== 'function') return Promise.resolve(null)
+      if (!isCurrent()) return Promise.resolve(null)
       var key = loudnessCacheKey(item, blob)
       var cached = lookupLoudnessMeasurement(key)
       if (cached !== null) {
@@ -25015,10 +25019,10 @@ window.__ModuleLoader__.load({
       return blob
         .arrayBuffer()
         .then(function (bytes) {
-          return decoder.decodeAudioData(bytes)
+          return isCurrent() ? decoder.decodeAudioData(bytes) : null
         })
         .then(function (buffer) {
-          if (!isCurrent()) return null
+          if (!buffer || !isCurrent()) return null
           measuredBuffer = buffer
           return fullProfileOfBuffer(buffer, false).then(function (profile) {
             if (profile && typeof profile.programLoudness === 'number' && profile.programLoudness > -90) return profile
@@ -25060,8 +25064,9 @@ window.__ModuleLoader__.load({
       var measuredBuffer = null
       return blob
         .arrayBuffer()
-        .then(function (bytes) { return decoder.decodeAudioData(bytes) })
+        .then(function (bytes) { return isCurrent && !isCurrent() ? null : decoder.decodeAudioData(bytes) })
         .then(function (buffer) {
+          if (!buffer || (isCurrent && !isCurrent())) return null
           measuredBuffer = buffer
           return fullProfileOfBuffer(buffer, true).then(function (profile) {
             if (profile && typeof profile.programLoudness === 'number' && profile.programLoudness > -90) {
@@ -31958,6 +31963,7 @@ window.__ModuleLoader__.load({
 
     var prefetchedProfilePath = ''
     var profileToken = 0
+    var profileAbort = null
     var onlineMse = null
     /** One direct-element retry per load when MSE cannot decode the stream (Folia plays direct). */
     var mseFallbackToken = -1
@@ -32745,6 +32751,11 @@ window.__ModuleLoader__.load({
         var item = state.queue[next]
         if (!item || typeof item.path !== 'string' || item.path === '') return
         if (prefetchedProfilePath === item.path || profileFor(item.path) !== null) return
+        if (profileAbort) profileAbort.abort()
+        var controller = typeof AbortController === 'function' ? new AbortController() : null
+        profileAbort = controller
+        var signal = controller ? controller.signal : undefined
+        stillCurrent = function () { return token === profileToken && (!signal || !signal.aborted) }
         if (item.onlineProvider && item.onlineProvider !== 'navidrome') {
           // Folia analyses an online track only when its bytes are already in hand:
           // the crossfade prefetch, or the Host's played-through media cache.
@@ -32760,9 +32771,9 @@ window.__ModuleLoader__.load({
           }
           getJson(API + 'online/cache-info?provider=' + encodeURIComponent(item.onlineProvider) + '&id=' + encodeURIComponent(item.onlineId || ''))
             .then(function (info) {
-              if (!info || info.cached !== true) return null
+              if (!stillCurrent() || !info || info.cached !== true) return null
               prefetchedProfilePath = item.path
-              return fetch(streamUrl(item.path))
+              return fetch(streamUrl(item.path), { signal: signal })
                 .then(function (response) {
                   if (!response.ok) throw new Error('HTTP ' + response.status)
                   return response.blob()
@@ -32781,8 +32792,8 @@ window.__ModuleLoader__.load({
         }
         prefetchedProfilePath = item.path
         var request = item.onlineProvider === 'navidrome'
-          ? fetch(onlineUrlFor(item), { headers: { Range: 'bytes=0-1572863' } })
-          : fetch(streamUrl(item.path))
+          ? fetch(onlineUrlFor(item), { signal: signal, headers: { Range: 'bytes=0-1572863' } })
+          : fetch(streamUrl(item.path), { signal: signal })
         request
           .then(function (response) {
             if (!response.ok) throw new Error('HTTP ' + response.status)
@@ -32818,7 +32829,7 @@ window.__ModuleLoader__.load({
             blob,
             function () { return token === loudnessToken },
             function () { /* the store is the result */ },
-          ).catch(function () { /* optional */ }).then(function () { prefetchNextProfile() })
+          ).catch(function () { /* optional */ }).then(function () { if (token === loudnessToken) prefetchNextProfile() })
           finish()
           return
         }
@@ -32843,7 +32854,7 @@ window.__ModuleLoader__.load({
           })
           .then(function () {
             finish()
-            prefetchNextProfile()
+            if (token === loudnessToken) prefetchNextProfile()
           })
       }
 
@@ -33613,6 +33624,8 @@ window.__ModuleLoader__.load({
         sessionApi.flushSessionPosition()
         var token = (loadToken += 1)
         mseFallbackToken = -1
+        if (profileAbort) profileAbort.abort()
+        profileAbort = null
         prefetchedProfilePath = ''
         profileToken += 1
         state = playbackState.merge({

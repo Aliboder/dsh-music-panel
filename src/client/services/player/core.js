@@ -156,6 +156,7 @@ var mpHifiVolumePromiseHinted = false
 
 var prefetchedProfilePath = ''
 var profileToken = 0
+var profileAbort = null
 var onlineMse = null
 /** One direct-element retry per load when MSE cannot decode the stream (Folia plays direct). */
 var mseFallbackToken = -1
@@ -943,6 +944,11 @@ var mseFallbackToken = -1
     var item = state.queue[next]
     if (!item || typeof item.path !== 'string' || item.path === '') return
     if (prefetchedProfilePath === item.path || profileFor(item.path) !== null) return
+    if (profileAbort) profileAbort.abort()
+    var controller = typeof AbortController === 'function' ? new AbortController() : null
+    profileAbort = controller
+    var signal = controller ? controller.signal : undefined
+    stillCurrent = function () { return token === profileToken && (!signal || !signal.aborted) }
     if (item.onlineProvider && item.onlineProvider !== 'navidrome') {
       // Folia analyses an online track only when its bytes are already in hand:
       // the crossfade prefetch, or the Host's played-through media cache.
@@ -958,9 +964,9 @@ var mseFallbackToken = -1
       }
       getJson(API + 'online/cache-info?provider=' + encodeURIComponent(item.onlineProvider) + '&id=' + encodeURIComponent(item.onlineId || ''))
         .then(function (info) {
-          if (!info || info.cached !== true) return null
+          if (!stillCurrent() || !info || info.cached !== true) return null
           prefetchedProfilePath = item.path
-          return fetch(streamUrl(item.path))
+          return fetch(streamUrl(item.path), { signal: signal })
             .then(function (response) {
               if (!response.ok) throw new Error('HTTP ' + response.status)
               return response.blob()
@@ -979,8 +985,8 @@ var mseFallbackToken = -1
     }
     prefetchedProfilePath = item.path
     var request = item.onlineProvider === 'navidrome'
-      ? fetch(onlineUrlFor(item), { headers: { Range: 'bytes=0-1572863' } })
-      : fetch(streamUrl(item.path))
+      ? fetch(onlineUrlFor(item), { signal: signal, headers: { Range: 'bytes=0-1572863' } })
+      : fetch(streamUrl(item.path), { signal: signal })
     request
       .then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status)
@@ -1016,7 +1022,7 @@ var mseFallbackToken = -1
         blob,
         function () { return token === loudnessToken },
         function () { /* the store is the result */ },
-      ).catch(function () { /* optional */ }).then(function () { prefetchNextProfile() })
+      ).catch(function () { /* optional */ }).then(function () { if (token === loudnessToken) prefetchNextProfile() })
       finish()
       return
     }
@@ -1041,7 +1047,7 @@ var mseFallbackToken = -1
       })
       .then(function () {
         finish()
-        prefetchNextProfile()
+        if (token === loudnessToken) prefetchNextProfile()
       })
   }
 
@@ -1811,6 +1817,8 @@ var mseFallbackToken = -1
     sessionApi.flushSessionPosition()
     var token = (loadToken += 1)
     mseFallbackToken = -1
+    if (profileAbort) profileAbort.abort()
+    profileAbort = null
     prefetchedProfilePath = ''
     profileToken += 1
     state = playbackState.merge({
