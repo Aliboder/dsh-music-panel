@@ -13,9 +13,9 @@
  * @module dsh-music-panel/stats
  */
 
-import { readJsonWithBackup, writeJsonAtomic } from './json-store.js'
+import { writeJsonAtomic } from './json-store.js'
+import { readFile } from 'node:fs/promises'
 import { statsDatabase } from './stats-db.js'
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** Daily buckets older than this many days are dropped. */
@@ -153,9 +153,23 @@ export function createStats({ dir }) {
   let cache = null
   let loading = null
 
+  async function readLegacy() {
+    let unreadable = false
+    for (const candidate of [file, file + '.bak']) {
+      try {
+        const data = JSON.parse(await readFile(candidate, 'utf8'))
+        if (data?.tracks && typeof data.tracks === 'object' && !Array.isArray(data.tracks)) return data
+        unreadable = true
+      } catch (error) {
+        if (error.code !== 'ENOENT') unreadable = true
+      }
+    }
+    if (unreadable) throw new Error('无法读取旧收听记录，已停止迁移')
+    return null
+  }
+
   async function readStats() {
-    const parsed = database?.read() ?? await readJsonWithBackup(file)
-    if (!parsed && (existsSync(file) || existsSync(file + '.bak'))) throw new Error('无法读取旧收听记录，已停止迁移')
+    const parsed = database?.read() ?? await readLegacy()
     const tracks = Object.create(null)
     const cutoff = rangeStart('year', Date.now())
     // 入库时所有歌曲都占一条。截断会让下一次保存永久丢弃后面的歌曲与会话。
@@ -409,6 +423,15 @@ export function createStats({ dir }) {
         }
       }
       return out
+    },
+
+    // 热启动仅取曲库所需的两个字段。已装载的实例直接复用内存，旧 JSON 仍走统一的校验。
+    async librarySnapshot() {
+      if (!cache && !loading) {
+        const summary = database?.read(true)
+        if (summary) return summary
+      }
+      return load()
     },
 
     /** In-memory view; the file is read once per process. */

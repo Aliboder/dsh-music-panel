@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { clearOneCategory, clearAllPluginData } from '../../src/host/app/data-clear.js'
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createStats, dayKey, playThreshold } from '../../src/host/stores/stats.js'
@@ -95,7 +95,9 @@ assert.equal((await oldStats.activity('year')).historyTotal, 0, 'old summaries d
 
 const legacy = await readFile(join(oldDir, 'stats.json'), 'utf8')
 await oldStats.setPosition('z', 18)
-const migrated = await createStats({ dir: oldDir }).get('z')
+const freshStats = createStats({ dir: oldDir })
+assert.deepEqual((await freshStats.librarySnapshot()).z, { addedAt: 1, plays: 5 })
+const migrated = await freshStats.get('z')
 assert.equal(migrated.plays, 5)
 assert.equal(migrated.lastPositionSec, 18)
 assert.equal(await readFile(join(oldDir, 'stats.json'), 'utf8'), legacy)
@@ -180,6 +182,29 @@ for (const scope of ['stats', 'all']) {
   assert.equal(Object.keys(await saved.snapshot()).length, keys.length)
   assert.equal((await saved.summarize('week'))[last].playSeconds, 150)
   assert.equal((await saved.activity()).history[0].path, last)
+  await rm(large, { recursive: true, force: true })
+}
+
+{
+  const legacyDir = await mkdtemp(join(tmpdir(), 'dsh-music-legacy-'))
+  try {
+    const file = join(legacyDir, 'stats.json')
+    await writeFile(file, '{"tracks":null}')
+    await assert.rejects(createStats({ dir: legacyDir }).ensure(['new']), /停止迁移/)
+    await assert.rejects(readFile(join(legacyDir, 'stats.db')), { code: 'ENOENT' })
+    const records = Object.fromEntries(Array.from({ length: 49_999 }, (_, i) => ['missing-' + i, { addedAt: 1 }]))
+    const last = 'online:qq:50000'
+    records[last] = { addedAt: 1, playSeconds: 150, plays: 1 }
+    const backup = JSON.stringify({ tracks: records, history: [{ id: 'end', path: last, seconds: 150, endedAt: Date.now() }] })
+    await writeFile(file + '.bak', backup)
+    await createStats({ dir: legacyDir }).setPosition('missing-0', 12)
+    const reopened = createStats({ dir: legacyDir })
+    assert.equal((await reopened.librarySnapshot())[last].plays, 1)
+    assert.equal(Object.keys(await reopened.snapshot()).length, 50_000)
+    assert.equal((await reopened.get(last)).playSeconds, 150)
+    assert.equal((await reopened.activity('all')).history[0].path, last)
+    assert.equal(await readFile(file + '.bak', 'utf8'), backup)
+  } finally { await rm(legacyDir, { force: true, recursive: true }) }
 }
 
 console.log('stats.test.mjs ok')

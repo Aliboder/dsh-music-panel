@@ -116,6 +116,7 @@ export async function scanLibraryRoot({ root, settings, previous, rebuild, signa
   const skipped = [...unreadable]
   const tracks = reused.concat(changed).map(row => {
     const current = row.track
+    if (!art.size && !current.folderCover) return row
     const folder = dirname(current.path)
     if (unreadable.has(current.path) || skipped.some(p => folder === p || folder.startsWith(p + sep))) return row
     const next = art.get(folder)

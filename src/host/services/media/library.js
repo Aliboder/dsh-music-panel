@@ -206,7 +206,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
 
   async function render(view, cached) {
     // 整理可能与读取统计同时完成，避免对旧名称返回新版本号。
-    const snapshot = stats ? await stats.snapshot() : {}
+    const snapshot = stats ? await (stats.librarySnapshot?.() ?? stats.snapshot()) : {}
     let overlay, before
     do {
       before = revision

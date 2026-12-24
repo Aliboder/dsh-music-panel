@@ -14,7 +14,7 @@ export function statsDatabase(dir, sessionLimit, dayKey) {
     return null
   }
 
-  function read() {
+  function read(libraryOnly = false) {
     if (!existsSync(path)) return null
     const db = new DatabaseSync(path)
     try {
@@ -22,8 +22,18 @@ export function statsDatabase(dir, sessionLimit, dayKey) {
       const version = db.prepare('PRAGMA user_version').get().user_version
       if (version === 0) return null
       if (version !== 1) throw new Error('不支持的收听记录版本')
-      const entries = table => Object.fromEntries(Array.from(db.prepare('SELECT k,v FROM ' + table).iterate(),
-        ({ k, v }) => [k, JSON.parse(v)]))
+      // 首屏只显示入库时间和播放次数，避免反序列化所有每日细目、会话和时段。
+      if (libraryOnly) {
+        const rows = db.prepare("SELECT k,json_extract(v, '$.addedAt') addedAt,json_extract(v, '$.plays') plays FROM songs")
+        const summary = Object.create(null)
+        for (const { k, addedAt, plays } of rows.iterate()) summary[k] = { addedAt, plays }
+        return summary
+      }
+      const entries = table => {
+        const values = Object.create(null)
+        for (const { k, v } of db.prepare('SELECT k,v FROM ' + table).iterate()) values[k] = JSON.parse(v)
+        return values
+      }
       const hourly = entries('hours')
       const hourTotals = hourly.total
       delete hourly.total
