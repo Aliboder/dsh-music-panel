@@ -6,7 +6,7 @@
 
 **在 DeepSeek Harness 里，把本地曲库、在线音乐和自建服务器装进一台播放器。**
 
-本地音乐 · 网易云 · QQ 音乐 · 酷狗 · 波点 · 汽水 · 洛雪音源 · Navidrome / Subsonic · 网易云播客<br>
+本地音乐 · 网易云 · QQ 音乐 · 酷狗 · 波点 · 汽水 · 洛雪音源 · 飞牛音乐 · Navidrome / Subsonic · 网易云播客<br>
 歌词 · Folia 歌词舞台 · 在线歌单 · 播放统计 · 音量均衡 · 均衡器
 
 [![npm](https://img.shields.io/npm/v/dsh-music-panel.svg?color=%235686fe)](https://www.npmjs.com/package/dsh-music-panel)
@@ -30,7 +30,7 @@
 
 大多数音乐插件只做到“能播”。dsh-music-panel 想做的是一台**真正属于 DSH 的播放器**：本地曲库、在线平台、歌词舞台、缓存和播放统计共享同一套界面与队列，不用在应用之间来回切换。
 
-- **一个队列，所有来源**：硬盘、网易云、QQ、酷狗、波点、汽水、Navidrome 的歌可以排在一起，切来源不会清空正在播放的队列。
+- **一个队列，所有来源**：硬盘、网易云、QQ、酷狗、波点、汽水、飞牛音乐、Navidrome 的歌可以排在一起，切来源不会清空正在播放的队列。
 - **像播放器，不像文件列表**：专辑网格、可拖拽队列、断点续播、播放统计、深浅色宿主主题、键盘快捷键。
 - **歌词舞台** 支持 19 种样式，默认「流光」，可切换到像素歌词「调谐」。支持逐字时间线、翻译、罗马音、封面取色和动态背景。
 - **在线歌单像本地一样顺**：扫码登录后浏览云端歌单、喜欢、最近播放、推荐和云盘；歌单缓存、预取、后台刷新都在。
@@ -44,9 +44,11 @@
 | 模块 | 你能做什么 |
 | :--- | :--- |
 | **本地音乐** | 多目录 SQLite 媒体库，重启先显示已保存的歌曲，后台增量更新。支持歌曲 / 专辑 / 歌手 / 文件夹 / 喜欢 / 统计、续播、回收站、右键查看详细信息。 |
+| **智能整理** | 在本地歌曲页预览并统一歌手和专辑名，补齐缺失信息，可撤销。支持分层 `.foliaignore`、M3U / M3U8 导入和 M3U8 导出。 |
 | **收听统计** | 在本地音乐的「统计」页查看本地和在线歌曲的周、月、年及全部排行，按时长、次数或最近收听排序，查看常听歌手、24 小时分布和播放日志。单击歌曲榜或日志中的歌曲即可播放。 |
 | **在线音乐** | 网易云、QQ、酷狗、波点、汽水；扫码登录、云端歌单、推荐页（电台卡片）与探索页（平台推荐流）、云盘、VIP 识别。 |
 | **洛雪音源** | 按 Folia 的方式导入自备的洛雪自定义源脚本。可在脚本支持的酷我、酷狗、QQ 音乐、网易云之间切换，搜歌、看榜单和播放。 |
+| **飞牛音乐** | 用服务器地址或 FN ID 连接飞牛音乐，支持浏览、搜索、播放、歌词、封面与歌单。 |
 | **Navidrome** | 连接自建 Navidrome / Subsonic，搜索、播放、歌词、封面、收藏与歌单。 |
 | **原生 HiFi** | Windows / macOS 可选 mpv 输出：本地曲库与 Navidrome 支持 WASAPI / Core Audio 独占、设备选择、DSD 转 PCM / DoP 与软件音量；在线仍走 Web Audio。 |
 | **歌词** | LRC / KRC / QRC / YRC / TTML / VTT、逐字高亮、翻译、罗马音、偏移与字号。 |
@@ -89,6 +91,8 @@ pnpm add dsh-music-panel
 
 **洛雪音源** 默认关闭。在「设置 → 在线与账号 → 洛雪音源」中启用，选择可信的本地脚本，确认「导入并运行」。在顶部音源菜单选择「洛雪音源」，点顶栏的平台名称即可切换，搜索词会保留。需要本机有 Edge、Chrome 或 Chromium。详见[使用详情](./docs/使用详情.md)。
 
+**飞牛音乐** 在设置的在线平台页连接。输入自己的服务器地址或 FN ID、用户名和密码，连接后从顶部音源菜单选择飞牛音乐。
+
 **Navidrome**：设置 → 在线 → Navidrome → 填写服务器地址与账号 → 连接。
 
 **原生 HiFi（可选）**：设置 → 播放控制 → 原生 HiFi（mpv）→ 启用并确认 mpv 运行时可用；选择真实声卡 / USB DAC 后播放本地或 Navidrome 歌曲。独占模式会绕过系统混音器，期间其他程序可能没有声音；DSD 保持「DSD 转 PCM」最稳，DAC 支持时再试 DoP。  
@@ -108,6 +112,8 @@ pnpm add dsh-music-panel
 
 - Cookie、token、缓存和播放记录保存在 ~/.dsh/music/；在线请求由 Host 代理。
 - 原生 HiFi 的 mpv 运行时下载到 ~/.dsh/music/hifi-runtime/，播放时由 Host 启动独立的 mpv 进程；在线音频仍由 Host / Web Audio 处理。
+- 飞牛音乐的认证由 Host 处理。会话保存在本机，音频不进入共享缓存。仅连接可信服务器。
+- 智能整理默认在本地预览。主动选择在线补齐并点击查找时，会把歌曲信息和时长提交给选定音源。
 - Navidrome 默认只保存盐化 token；勾选「保存密码，启用完整曲库」会把密码额外写入本机，请只在可信设备上使用。
 - 洛雪脚本可通过受控接口访问公网。只导入你信任的文件。脚本原文保存在本机音乐数据目录的 `lxmusic/` 下，停用会保留脚本，移除脚本或清空插件所有数据会删除对应副本。
 - 在线平台使用非官方接口，可能失效、限流或改版；失败会在界面提示，不影响本地播放。
@@ -119,6 +125,8 @@ pnpm add dsh-music-panel
 ```bash
 npm test                  # 183 个测试文件
 npm run check
+node scripts/build-library.mjs
+node scripts/build-source-info.mjs
 node scripts/build-client.mjs
 node scripts/build-client.mjs --check
 ```
@@ -150,7 +158,8 @@ Host 在 index.js + src/host/**；客户端由 src/client/** 分片构建成入�
 
 **A real music player for DeepSeek Harness — local files, online providers, and your own Navidrome / Subsonic server in one queue.**
 
-- Local library, NetEase, NetEase podcasts, QQ Music, KuGou, Bodian, Qishui, Navidrome / Subsonic.
+- Local library, NetEase, NetEase podcasts, QQ Music, KuGou, Bodian, Qishui, FnMusic and Navidrome / Subsonic.
+- Organize tracks without writing file tags. Import M3U or M3U8 playlists and export M3U8. See the [guide](./docs/使用详情-英文.md).
 - The local library opens from a saved SQLite index and checks for changes in the background. Click a song in the listening charts or play log to play it.
 - [LX Music](./docs/使用详情-英文.md) is opt-in. Import a trusted custom source script in Settings → Online & accounts. Requires a local installation of Edge, Chrome or Chromium.
 - 19 Folia lyric stages including Tune pixel lyrics, word-level timing, translations, cover-derived themes, and dynamic backgrounds.
