@@ -110,6 +110,8 @@ function programOf(raw, channel) {
 async function localApi(path, query, cookie) {
   let mod
   try {
+    const { registry } = await import('../../providers/sources/index.js')
+    registry.get('netease')?.ensureLoaded?.()
     mod = await import('../../providers/sources/netease-folia/index.js')
     const current = mod.neteaseFolia()
     let status = await current.call('status')

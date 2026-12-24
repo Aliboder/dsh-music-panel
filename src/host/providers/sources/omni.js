@@ -112,7 +112,8 @@ export function createOmni(registry) {
     replayGain: route('replayGain'),
     coverArtUrl: route('coverArtUrl'),
     loginPassword: route('loginPassword'),
-    refreshAccounts: () => Promise.allSettled(registry.list()
+    refreshAccounts: (summary) => Promise.allSettled(registry.list()
+      .filter(source => !source.ensureLoaded || summary?.[source.id]?.loggedIn === true)
       .filter(source => typeof source.refreshAccount === 'function')
       .map(async source => source.refreshAccount())),
     capabilities: (sourceId) => registry.require(sourceId).capabilities ?? {},

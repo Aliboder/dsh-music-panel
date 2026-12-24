@@ -127,8 +127,8 @@ export async function handleCacheRoutes(ctx, req, res, route) {
     if (pathname === '/online/providers' && method === 'GET') {
       // Folia 的规则：先用磁盘里的账号快照回答，平台校验放到后台。
       // 这里不能 await 网络，否则首屏会把「还不知道」显示成「未登录」。
-      void omni.refreshAccounts()
       const summary = providerStore === undefined ? {} : await providerStore.summary()
+      void omni.refreshAccounts(summary)
       const accounts = accountStore === undefined ? {} : await accountStore.summary()
       // The registry also contains the local library (kind: 'local'). It is not an
       // online provider and must not be sent to the client's source list.

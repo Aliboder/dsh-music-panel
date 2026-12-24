@@ -119,6 +119,14 @@ test('真实宿主在 HTTP 开放前完成注册，卸载后可从空表再启�
   // apply() 的默认缓存目录在后台初始化。等所有后台写入退出后再清理。
   process.once('exit', () => rmSync(home, { recursive: true, force: true }))
   for (let pass = 0; pass < 2; pass++) {
+    const loaded = []
+    const hook = registerHooks({
+      resolve(specifier, context, resolve) {
+        const resolved = resolve(specifier, context)
+        if (/\/sources\/(netease|qq|bodian|qishui|kugou)-folia\//.test(resolved.url)) loaded.push(resolved.url)
+        return resolved
+      },
+    })
     const cleanup = []
     const tools = new Map()
     let handler
@@ -148,7 +156,13 @@ test('真实宿主在 HTTP 开放前完成注册，卸载后可从空表再启�
       assert.equal(providers.navidrome.configured, false)
       assert.equal(providers.qq.capabilities.search, true)
       assert.equal(hostRegistry.get('local').kind, 'local')
+      assert.deepEqual(loaded, [], '匿名查看平台能力无需初始化源')
+      const qq = hostRegistry.get('qq')
+      assert.equal(qq.ensureLoaded().id, 'qq')
+      assert.equal(qq.ensureLoaded(), qq.ensureLoaded())
+      assert.ok(loaded.every(url => url.includes('/qq-folia/')))
     } finally {
+      hook.deregister()
       await Promise.all(cleanup.reverse().map(dispose => dispose?.()))
     }
     assert.deepEqual(ids(), [])
