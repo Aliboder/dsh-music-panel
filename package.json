@@ -62,6 +62,8 @@
     "src/host/**/*.mjs",
     "src/host/assets/**",
     "src/host/vendor/**",
+    "src/host/providers/LICENSE",
+    "src/host/providers/README.md",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
