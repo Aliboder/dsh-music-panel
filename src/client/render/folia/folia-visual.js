@@ -57,12 +57,25 @@ function useFoliaBackgroundReady() {
   return ready
 }
 
-/** 时计就绪。 */
-function useFoliaPendoloReady() {
-  useMpChunkVersion()
-  var ready = FOLIA_PENDOLO !== null
+function foliaStyleChunk(mode) {
+  return mode === 'pendolo' ? 'pendolo' : 'visual'
+}
+
+// 失败后加载器会清掉请求供下次打开重试。本次挂载等自己的请求结束，
+// 才能把「还没到」与「确实不可用」区分开，不能用全局空值判断失败。
+function useFoliaStylePending(mode) {
+  var name = foliaStyleChunk(mode)
+  var ready = name === 'pendolo' ? FOLIA_PENDOLO !== null : FOLIA_STYLES !== null
+  var pair = React.useState(null)
+  var settled = pair[0]
+  var setSettled = pair[1]
   React.useEffect(function () {
-    if (!ready) loadFoliaPart('pendolo')
-  }, [ready])
-  return ready
+    if (ready) return
+    var active = true
+    loadFoliaPart(name).then(function () {
+      if (active) setSettled(name)
+    })
+    return function () { active = false }
+  }, [name, ready])
+  return !ready && settled !== name
 }

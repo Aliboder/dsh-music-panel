@@ -333,6 +333,6 @@ function FoliaStyleStage(props) {
   }
 
   // Tune 自己处理换歌和场景渐变，换 seed 时不能卸载画布。
-  return h(React.Suspense, { fallback: null }, h(React.Fragment, { key: props.mode === 'tune' ? 'tune-' + styleRender.scale + '-' + styleRender.antialias : seed }, entry.render(shared)))
+  return h(React.Fragment, { key: props.mode === 'tune' ? 'tune-' + styleRender.scale + '-' + styleRender.antialias : seed }, entry.render(shared))
 }
 

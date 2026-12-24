@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "e55e824d03df"
+    var CLIENT_BUILD = "8dd5a95cc8cf"
 
     // ── src/client/app/runtime.js
     /**
@@ -21180,14 +21180,27 @@ window.__ModuleLoader__.load({
       return ready
     }
 
-    /** 时计就绪。 */
-    function useFoliaPendoloReady() {
-      useMpChunkVersion()
-      var ready = FOLIA_PENDOLO !== null
+    function foliaStyleChunk(mode) {
+      return mode === 'pendolo' ? 'pendolo' : 'visual'
+    }
+
+    // 失败后加载器会清掉请求供下次打开重试。本次挂载等自己的请求结束，
+    // 才能把「还没到」与「确实不可用」区分开，不能用全局空值判断失败。
+    function useFoliaStylePending(mode) {
+      var name = foliaStyleChunk(mode)
+      var ready = name === 'pendolo' ? FOLIA_PENDOLO !== null : FOLIA_STYLES !== null
+      var pair = React.useState(null)
+      var settled = pair[0]
+      var setSettled = pair[1]
       React.useEffect(function () {
-        if (!ready) loadFoliaPart('pendolo')
-      }, [ready])
-      return ready
+        if (ready) return
+        var active = true
+        loadFoliaPart(name).then(function () {
+          if (active) setSettled(name)
+        })
+        return function () { active = false }
+      }, [name, ready])
+      return !ready && settled !== name
     }
 
     // ── src/client/render/folia/folia-pendolo.js
@@ -21525,10 +21538,10 @@ window.__ModuleLoader__.load({
       return h(FoliaPendoloLazy, props)
     }
 
-    /** 首次绘制时拉视觉包；到达前用经典的纯文本样式占位。 */
+    /** 时计单独分包，等待时与其它样式一样不画占位歌词。 */
     function FoliaPendoloLazy(props) {
-      var ready = useFoliaPendoloReady()
-      if (!ready || foliaPendoloRenderer() === null || typeof useMotionValue !== 'function') {
+      if (useFoliaStylePending('pendolo')) return null
+      if (foliaPendoloRenderer() === null || typeof useMotionValue !== 'function') {
         return foliaPlainFallback(props)
       }
       return h(FoliaPendoloStage, props)
@@ -22411,7 +22424,7 @@ window.__ModuleLoader__.load({
       }
 
       // Tune 自己处理换歌和场景渐变，换 seed 时不能卸载画布。
-      return h(React.Suspense, { fallback: null }, h(React.Fragment, { key: props.mode === 'tune' ? 'tune-' + styleRender.scale + '-' + styleRender.antialias : seed }, entry.render(shared)))
+      return h(React.Fragment, { key: props.mode === 'tune' ? 'tune-' + styleRender.scale + '-' + styleRender.antialias : seed }, entry.render(shared))
     }
 
     // ── src/client/render/folia/folia-styles.js
@@ -22552,20 +22565,11 @@ window.__ModuleLoader__.load({
       if (FOLIA_STYLES === null || typeof useMotionValue !== 'function') {
         return foliaPlainFallback(props)
       }
-      if (typeof React.Component === 'function') {
-        // Cappella is React.lazy in Folia's entry; a style that suspends needs a
-        // Suspense boundary or the lazy promise falls through as a render failure.
-        var content = h(FoliaStyleStage, props)
-        if (React.Suspense) {
-          content = h(React.Suspense, { fallback: foliaPlainFallback(props) }, content)
-        }
-        return h(
-          FoliaStyleBoundary,
-          { key: props.mode === 'tune' ? 'tune' : String(props.mode) + '|' + String(props.seed || ''), styleProps: props },
-          content,
-        )
-      }
-      return h(FoliaStyleStage, props)
+      return h(
+        FoliaStyleBoundary,
+        { key: props.mode === 'tune' ? 'tune' : String(props.mode) + '|' + String(props.seed || ''), styleProps: props },
+        h(FoliaStyleStage, props),
+      )
     }
 
     /**
@@ -22623,13 +22627,17 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * 启动时只登记元数据（目录、随机池、设置项因此都是完整的）；真正需要绘制时才
-     * 拉 client.visual.js，到达前渲染纯文本歌词，到达后自动重渲染。
+     * 同 Folia VisualizerRenderer：只在外层保留一个稳定的 Suspense。
+     * 首次挂载先留空，换样式时保留旧画面，直到选中的 React.lazy 组件能绘制。
      */
     function FoliaLazyStyle(props) {
-      var ready = useFoliaStylesReady()
-      if (!ready) return foliaPlainFallback(props)
-      return h(FoliaStyleHost, props)
+      var mode = useFoliaStylePending(props.mode) ? null : props.mode
+      var shownMode = typeof React.useDeferredValue === 'function' ? React.useDeferredValue(mode, null) : mode
+      return h(
+        React.Suspense,
+        { fallback: null },
+        shownMode === null ? null : h(FoliaStyleHost, Object.assign({}, props, { mode: shownMode })),
+      )
     }
 
     FOLIA_STYLE_META.forEach(registerFoliaStyle)
@@ -46921,6 +46929,12 @@ window.__ModuleLoader__.load({
         ? h(FoliaBackgroundHost, visuals.backdrop)
         : null
       var lyricStyleId = visuals.styleId
+      // 进场时只预取选中样式的分包，舞台挂载后复用同一次请求（含失败结果）。
+      useEffect(function () {
+        if (props.open === true && pageHidden !== true && !staged) {
+          void mpLoadChunk(foliaStyleChunk(lyricStyleId))
+        }
+      }, [props.open, pageHidden, staged, lyricStyleId])
       // Same for the lyric stage: canvas/three/pixi visualizers are expensive and
       // must not render while the fullscreen player is hidden. Wait for the 360ms
       // entrance before starting the stage (staged is set by the effect above).

@@ -14,6 +14,7 @@ import { join } from 'node:path'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chunkRequire } from './helpers/chunk-require.mjs'
+import { loadFragments } from './helpers/fragment.mjs'
 import { i18nText } from './helpers/i18n-dict.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -99,7 +100,19 @@ api.apply({
 })
 
 const internals = api.__internals
+// 首次渲染时尚未执行 effect，歌词分包和样式自己的 React.lazy 都不能用纯文本占位。
+const monet = internals.mpStyleOf('monet').render({ lines: [{ text: 'First line' }] })
+const pendolo = internals.mpStyleOf('pendolo').render({ lines: [{ text: 'First line' }] })
+const pending = monet.type(monet.props)
+assert.equal(pending.type, React.Suspense)
+assert.equal(pending.props.fallback, null)
+assert.equal(pending.children[0], null)
+assert.equal(pendolo.type(pendolo.props), null)
 await internals.loadFoliaVisual()
+const loaded = monet.type(monet.props)
+assert.equal(loaded.type, pending.type, 'the same boundary stays mounted while the style loads')
+assert.equal(loaded.children[0].props.mode, 'monet')
+assert.ok(pendolo.type(pendolo.props))
 const styles = internals.FOLIA_STYLES
 assert.ok(styles, 'the compiled Folia styles bundle must load')
 // The host merges each style's prefs over the bundle's exported defaults; metaphor
@@ -248,4 +261,59 @@ test('styles merge the full Folia tuning defaults', () => {
   assert.match(host, /function foliaTuning\(defaults, override, extra\)/)
   assert.match(host, /DEFAULT_TEMPERA_TUNING/)
   assert.match(host, /DEFAULT_NEBBIA_TUNING/)
+})
+
+test('进场预取与舞台共用请求，失败后才显示纯文本，重开可以重试', async () => {
+  for (const [mode, name] of [['monet', 'visual'], ['pendolo', 'pendolo']]) {
+    const requests = []
+    let resolveChunk
+    let effect
+    let state
+    const context = loadFragments([
+      'src/client/app/client-chunks.js',
+      'src/client/render/folia/folia-visual.js',
+      'src/client/render/folia/folia-styles.js',
+      'src/client/render/folia/folia-stage.js',
+      'src/client/render/folia/folia-pendolo.js',
+    ], {
+      React: {
+        ...React,
+        useState(initial) { return [state ?? initial, value => { state = value }] },
+        useEffect(fn) { effect = fn },
+      },
+      h: React.createElement,
+      mpRegisterStyle() {},
+      useMotionValue() {},
+      require: Object.assign(() => {}, {
+        async(path) {
+          requests.push(path)
+          return new Promise(resolve => { resolveChunk = resolve })
+        },
+      }),
+    })
+    const props = { mode, lines: [{ text: 'First line' }] }
+    function render() {
+      if (mode === 'pendolo') return context.FoliaPendoloLazy(props)
+      const host = context.FoliaLazyStyle(props).children[0]
+      return host && host.type(host.props)
+    }
+    for (const success of [false, true]) {
+      state = undefined
+      const prefetch = context.mpLoadChunk(context.foliaStyleChunk(mode))
+      assert.equal(render(), null)
+      const unmount = effect()
+      await Promise.resolve()
+      assert.equal(render(), null, '请求仍在进行')
+      const bundle = mode === 'pendolo' ? { pendolo: { VisualizerPendolo: {} } } : { styles: {} }
+      resolveChunk(success ? bundle : null)
+      await prefetch
+      await new Promise(resolve => setImmediate(resolve))
+      const result = render()
+      if (!success) assert.equal(result.props.className, 'mp-np-lyrics is-full')
+      else if (mode === 'pendolo') assert.equal(result.type, context.FoliaPendoloStage)
+      else assert.equal(result.children[0].type, context.FoliaStyleStage)
+      unmount()
+    }
+    assert.deepEqual(requests, ['./client.' + name + '.js', './client.' + name + '.js'])
+  }
 })

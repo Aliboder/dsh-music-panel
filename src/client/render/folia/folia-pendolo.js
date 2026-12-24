@@ -332,10 +332,10 @@ function renderFoliaPendolo(props) {
   return h(FoliaPendoloLazy, props)
 }
 
-/** 首次绘制时拉视觉包；到达前用经典的纯文本样式占位。 */
+/** 时计单独分包，等待时与其它样式一样不画占位歌词。 */
 function FoliaPendoloLazy(props) {
-  var ready = useFoliaPendoloReady()
-  if (!ready || foliaPendoloRenderer() === null || typeof useMotionValue !== 'function') {
+  if (useFoliaStylePending('pendolo')) return null
+  if (foliaPendoloRenderer() === null || typeof useMotionValue !== 'function') {
     return foliaPlainFallback(props)
   }
   return h(FoliaPendoloStage, props)

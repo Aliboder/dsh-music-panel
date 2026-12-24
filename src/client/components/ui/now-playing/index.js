@@ -257,6 +257,12 @@ function NowPlaying(props) {
     ? h(FoliaBackgroundHost, visuals.backdrop)
     : null
   var lyricStyleId = visuals.styleId
+  // 进场时只预取选中样式的分包，舞台挂载后复用同一次请求（含失败结果）。
+  useEffect(function () {
+    if (props.open === true && pageHidden !== true && !staged) {
+      void mpLoadChunk(foliaStyleChunk(lyricStyleId))
+    }
+  }, [props.open, pageHidden, staged, lyricStyleId])
   // Same for the lyric stage: canvas/three/pixi visualizers are expensive and
   // must not render while the fullscreen player is hidden. Wait for the 360ms
   // entrance before starting the stage (staged is set by the effect above).

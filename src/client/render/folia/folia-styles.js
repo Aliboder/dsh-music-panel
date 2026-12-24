@@ -135,20 +135,11 @@ function FoliaStyleHost(props) {
   if (FOLIA_STYLES === null || typeof useMotionValue !== 'function') {
     return foliaPlainFallback(props)
   }
-  if (typeof React.Component === 'function') {
-    // Cappella is React.lazy in Folia's entry; a style that suspends needs a
-    // Suspense boundary or the lazy promise falls through as a render failure.
-    var content = h(FoliaStyleStage, props)
-    if (React.Suspense) {
-      content = h(React.Suspense, { fallback: foliaPlainFallback(props) }, content)
-    }
-    return h(
-      FoliaStyleBoundary,
-      { key: props.mode === 'tune' ? 'tune' : String(props.mode) + '|' + String(props.seed || ''), styleProps: props },
-      content,
-    )
-  }
-  return h(FoliaStyleStage, props)
+  return h(
+    FoliaStyleBoundary,
+    { key: props.mode === 'tune' ? 'tune' : String(props.mode) + '|' + String(props.seed || ''), styleProps: props },
+    h(FoliaStyleStage, props),
+  )
 }
 
 /**
@@ -206,13 +197,17 @@ function registerFoliaStyle(meta) {
 }
 
 /**
- * 启动时只登记元数据（目录、随机池、设置项因此都是完整的）；真正需要绘制时才
- * 拉 client.visual.js，到达前渲染纯文本歌词，到达后自动重渲染。
+ * 同 Folia VisualizerRenderer：只在外层保留一个稳定的 Suspense。
+ * 首次挂载先留空，换样式时保留旧画面，直到选中的 React.lazy 组件能绘制。
  */
 function FoliaLazyStyle(props) {
-  var ready = useFoliaStylesReady()
-  if (!ready) return foliaPlainFallback(props)
-  return h(FoliaStyleHost, props)
+  var mode = useFoliaStylePending(props.mode) ? null : props.mode
+  var shownMode = typeof React.useDeferredValue === 'function' ? React.useDeferredValue(mode, null) : mode
+  return h(
+    React.Suspense,
+    { fallback: null },
+    shownMode === null ? null : h(FoliaStyleHost, Object.assign({}, props, { mode: shownMode })),
+  )
 }
 
 FOLIA_STYLE_META.forEach(registerFoliaStyle)
