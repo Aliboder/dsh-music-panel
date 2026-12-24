@@ -308,7 +308,7 @@ function podcastServer(t, total, respond, cached = false) {
     const end = range ? Math.min(Number(range[2]), total - 1) : total - 1
     const headers = { 'x-music-total-bytes': String(total), 'content-type': 'audio/mpeg' }
     if (range) headers['content-range'] = 'bytes ' + start + '-' + end + '/' + total
-    requests.push({ start, end, signal: options?.signal })
+    requests.push({ start, end, signal: options?.signal, after: options?.headers?.['x-music-seek-after'] })
     const index = requests.length
     const reply = () => new Response(new Uint8Array(end - start + 1).fill(index), { status: range ? 206 : 200, headers })
     return respond ? respond(index, reply) : reply()
@@ -322,7 +322,7 @@ function podcastServer(t, total, respond, cached = false) {
   return { audio, requests, blobs }
 }
 
-test('长播客加载途中连续点进度条，合并完整内容后从最后一次选择的位置起播', async t => {
+test('没有渐进播放地址时，长播客合并完整内容后从最后一次选择的位置起播', async t => {
   const total = 18 * 1024 * 1024 + 7
   const pending = Promise.withResolvers()
   const { audio, requests, blobs } = podcastServer(t, total, (index, reply) =>
@@ -442,10 +442,86 @@ test('后续分段如果重复返回开头，拒绝拼接并停止播放', async
   assert.equal(audio.paused, true)
 })
 
-test('超过 10 MiB 的普通在线歌曲依然使用原有直连路径', async t => {
+test('网页端超过 10 MiB 的普通在线歌曲使用同源 HTTP 路径', async t => {
   const { audio, blobs } = podcastServer(t, 15 * 1024 * 1024, null, true)
   player.playList([{ ...episode('song'), kind: 'song', path: 'online:netease:song' }], 0)
   await settle()
   assert.match(audio.src, /online\/stream\?/)
   assert.equal(blobs.length, 0)
+})
+
+const localMedia = 'http://127.0.0.1:19876/media/' + 'a'.repeat(48)
+function desktopStream(t, cached = false) {
+  const saved = window.location
+  window.location = { protocol: 'dsh-app:', href: 'dsh-app://app/', origin: 'dsh-app://app' }
+  window.MediaSource = class { static isTypeSupported() { return true } }
+  t.after(() => { window.location = saved; delete window.MediaSource })
+  const size = 15 * 1024 * 1024
+  const server = podcastServer(t, size, (index, reply) => {
+    if (index > 1) return reply()
+    // 只给响应头，第一段永远不结束。若播放器等全曲下载，测试就无法拿到音源。
+    const probe = new Response(new ReadableStream({ cancel() { server.cancelled = true } }), {
+      headers: { 'content-type': 'audio/mpeg', 'x-music-total-bytes': String(size), 'x-music-seek-url': localMedia },
+    })
+    return probe
+  }, cached)
+  server.audio.seekable = { length: 1, end: () => 3497 }
+  return server
+}
+
+for (const kind of ['song', 'podcast']) {
+  test('桌面 ' + kind + ' 不等整段读完，支持起播前定位和未缓冲跳转', async t => {
+    const server = desktopStream(t, kind === 'podcast')
+    const { audio, requests, blobs } = server
+    const item = { ...episode('long-' + kind), kind }
+    if (kind === 'podcast') player.playPodcastList([item], 0)
+    else player.playList([item], 0)
+    player.seek(650)
+    await settle()
+    assert.equal(requests[0].after, String(10 * 1024 * 1024))
+    assert.equal(server.cancelled, true)
+    assert.equal(audio.src, localMedia)
+    assert.equal(audio.crossOrigin, 'anonymous')
+    assert.ok(player.ensureAnalyser())
+    player.seek(1512)
+    audio.duration = 3497
+    audio.readyState = 1
+    audio.dispatch('loadedmetadata')
+    await settle()
+    assert.equal(audio.currentTime, 1512)
+    assert.equal(audio.paused, false)
+    audio.dispatch('seeked')
+    player.seek(60)
+    player.seek(3100)
+    audio.dispatch('seeked')
+    assert.equal(audio.currentTime, 3100)
+    assert.equal(player.getTime().currentTime, 3100)
+    assert.equal(requests.length, 1)
+    assert.equal(blobs.length, 0)
+  })
+}
+
+test('代理拒绝分段时只回退一次，保留暂停和最后一次选择的位置', async t => {
+  const { audio, requests, blobs } = desktopStream(t)
+  player.playPodcastList([episode('fallback')], 0)
+  await settle()
+  audio.duration = 3497
+  audio.readyState = 1
+  audio.dispatch('loadedmetadata')
+  await settle()
+  player.pause()
+  player.seek(1560)
+  audio.readyState = 0
+  audio.currentTime = 0
+  audio.dispatch('error')
+  player.seek(1770)
+  await settle()
+  assert.equal(requests.length, 2)
+  assert.equal(requests[1].after, undefined)
+  assert.equal(blobs.length, 1)
+  audio.readyState = 1
+  audio.dispatch('loadedmetadata')
+  await settle()
+  assert.equal(audio.currentTime, 1770)
+  assert.equal(audio.paused, true)
 })

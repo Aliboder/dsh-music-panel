@@ -64,7 +64,7 @@ var MP_I18N_ZH_PANEL = {
     'p3.podcastPaid': '付费',
     'p3.podcastFree': '免费',
     'p3.podcastPaidHint': '该节目为付费内容，需先在网易云音乐购买才能播放。',
-    'p3.podcastLoadWaitHint': '正在加载播客。可先拖动进度条，加载完成后从选定位置播放。',
+    'p3.podcastLoadWaitHint': '正在加载播客，可拖动进度条选择播放位置。',
     'p3.podcastExit': '返回音乐',
     'p3.personalFm': '私人 FM',
   'p3.radio': '电台',

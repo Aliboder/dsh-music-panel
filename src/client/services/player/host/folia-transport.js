@@ -106,7 +106,8 @@ function createFoliaTransport(options) {
           active: deck === activeDeck,
           message: message,
           code: mediaError && typeof mediaError.code === 'number' ? mediaError.code : 0,
-          src: typeof element.currentSrc === 'string' ? element.currentSrc : '',
+          src: typeof element.currentSrc === 'string'
+            ? element.currentSrc.replace(/^(http:\/\/127\.0\.0\.1:\d+\/media\/).+$/, '$1[redacted]') : '',
           networkState: element.networkState,
           readyState: element.readyState,
         })

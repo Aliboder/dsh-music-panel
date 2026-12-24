@@ -64,7 +64,7 @@ var MP_I18N_EN_PANEL = {
     'p3.podcastPaid': 'Paid',
     'p3.podcastFree': 'Free',
     'p3.podcastPaidHint': 'Paid programme — buy it in NetEase Cloud Music before playing.',
-    'p3.podcastLoadWaitHint': 'Loading podcast. Drag the progress bar to choose where playback starts once loading finishes.',
+    'p3.podcastLoadWaitHint': 'Loading podcast. Drag the progress bar to choose where to start.',
     'p3.podcastExit': 'Back to music',
     'p3.personalFm': 'Personal FM',
   'p3.radio': 'Radio',

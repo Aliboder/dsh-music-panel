@@ -1,15 +1,15 @@
 /**
  * DSH 的大响应不能整段 response.blob()，代理 URL 又不能可靠地跳到未缓冲处。
- * 播客用同一条 Host 地址顺序取段，最后只给媒体元素一个完整的本地 Blob。
+ * 短播客和无法按需定位的音源用同一条 Host 地址顺序取段，最后交给媒体元素完整 Blob。
  */
-var MP_PODCAST_PART_BYTES = 8 * 1024 * 1024
+var MP_AUDIO_PART_BYTES = 8 * 1024 * 1024
 
-function podcastByteRange(start, total) {
-  var end = start + MP_PODCAST_PART_BYTES - 1
+function audioByteRange(start, total) {
+  var end = start + MP_AUDIO_PART_BYTES - 1
   return 'bytes=' + start + '-' + (total === null ? end : Math.min(end, total - 1))
 }
 
-async function readPodcastBlob(url, response, signal, failure, onProgress) {
+async function readSeekableBlob(url, response, signal, failure, onProgress) {
   var type = response.headers.get('content-type') || ''
   var total = mpStreamTotalBytes(response.headers)
   var parts = []
@@ -27,17 +27,17 @@ async function readPodcastBlob(url, response, signal, failure, onProgress) {
       if (!range || Number(range[1]) !== offset || Number(range[2]) < offset ||
           Number(range[2]) >= total || Number(range[3]) !== total) {
         if (response.body) response.body.cancel().catch(function () {})
-        throw new Error('Invalid podcast Content-Range')
+        throw new Error('Invalid audio Content-Range')
       }
       length = Number(range[2]) - offset + 1
     } else if (offset !== 0 || response.status !== 200) {
       // 后续请求若又从头返回，绝不能把重复的开头接到已下载的字节后面。
       if (response.body) response.body.cancel().catch(function () {})
-      throw new Error('Unexpected podcast range response')
+      throw new Error('Unexpected audio range response')
     }
 
     var start = offset
-    if (length !== null && length <= MP_PODCAST_PART_BYTES) {
+    if (length !== null && length <= MP_AUDIO_PART_BYTES) {
       var part = await response.blob()
       parts.push(part)
       offset += part.size
@@ -52,7 +52,7 @@ async function readPodcastBlob(url, response, signal, failure, onProgress) {
           batch.push(chunk.value)
           bytes += chunk.value.byteLength
         }
-        if (bytes >= MP_PODCAST_PART_BYTES || chunk.done && bytes > 0) {
+        if (bytes >= MP_AUDIO_PART_BYTES || chunk.done && bytes > 0) {
           parts.push(new Blob(batch))
           offset += bytes
           batch = []
@@ -63,11 +63,11 @@ async function readPodcastBlob(url, response, signal, failure, onProgress) {
       }
     }
     if (offset === start || length !== null && offset - start !== length) {
-      throw new Error('Incomplete podcast response')
+      throw new Error('Incomplete audio response')
     }
     if (signal && signal.aborted) return null
     if (!partial || offset === total) return new Blob(parts, { type: type })
     onProgress(offset / total)
-    response = await fetch(url, { signal: signal, headers: { Range: podcastByteRange(offset, total) } })
+    response = await fetch(url, { signal: signal, headers: { Range: audioByteRange(offset, total) } })
   }
 }

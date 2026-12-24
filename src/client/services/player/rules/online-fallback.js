@@ -9,6 +9,21 @@
 
 var MP_MSE_MAX_STREAM_BYTES = 10 * 1024 * 1024
 
+function mpDesktopPlayback() {
+  return typeof window !== 'undefined' && window.location && window.location.protocol === 'dsh-app:'
+}
+
+/** Only the desktop protocol loses Content-Length. Never accept a remote address here. */
+function mpDesktopMediaUrl(headers) {
+  if (!mpDesktopPlayback() || !headers || typeof headers.get !== 'function') return ''
+  var url = headers.get('x-music-seek-url') || ''
+  return /^http:\/\/127\.0\.0\.1:\d{1,5}\/media\/[a-f0-9]{48}$/.test(url) ? url : ''
+}
+
+function mpOnlineRequestHeaders() {
+  return mpDesktopPlayback() ? { 'x-music-seek-after': String(MP_MSE_MAX_STREAM_BYTES) } : {}
+}
+
 /**
  * Total bytes of the resource. The Host's own `x-music-total-bytes` wins: the desktop shell
  * relays our responses without connection-level headers (it strips `content-length`), so a
