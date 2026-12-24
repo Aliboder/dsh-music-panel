@@ -100,3 +100,20 @@ assert.deepEqual(restored.queue[0].sourcePlaylist, storedProvenance, 'provenance
 
 console.log('playback.test.mjs ok')
 
+
+{
+  const initial = await playback.sync({ queue: ['a', 'b'], index: 1, durationSec: 200 })
+  const { readFile } = await import('node:fs/promises')
+  const file = await readFile(playback.file, 'utf8')
+  const delta = { progressOnly: true, revision: initial.revision, positionSec: 62, durationSec: 200 }
+  await playback.sync(delta)
+  assert.equal(await readFile(playback.file, 'utf8'), file)
+  assert.equal((await createPlayback({ dir }).read()).positionSec, 62)
+  await playback.sync({ queue: ['new'], index: 0 })
+  assert.equal((await playback.sync(delta)).needsSnapshot, true)
+  assert.equal((await createPlayback({ dir }).read()).positionSec, 0)
+  const { clearDataCategory } = await import('../../src/host/services/media/plugin-data.js')
+  await clearDataCategory(dir, 'playback')
+  assert.equal(await createPlayback({ dir }).read(), null)
+  await assert.rejects(readFile(join(dir, 'playback-progress.json')), { code: 'ENOENT' })
+}

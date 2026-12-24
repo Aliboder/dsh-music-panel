@@ -61,6 +61,11 @@ export async function handlePlaylistsRoutes(ctx, req, res, route) {
       } catch {
         return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
       }
+      if (body?.compact === true && playback.sync) {
+        const result = await playback.sync(body)
+        if (!result) return err(res, 400, 'BAD_STATE', '播放状态格式不正确')
+        return ok(res, 200, { ok: true, ...result })
+      }
       const state = await playback.write(body)
       if (state === null) return err(res, 400, 'BAD_STATE', '播放状态格式不正确')
       return ok(res, 200, { ok: true, state })

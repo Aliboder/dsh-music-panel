@@ -23,7 +23,7 @@ const CATEGORIES = [
   // 统计数据库、SQLite 附属文件及迁移前的 JSON 备份一起管理。
   { id: 'stats', label: 'stats', names: ['stats.db', 'stats.db-journal', 'stats.db-wal', 'stats.db-shm', 'stats.json', 'stats.json.bak'] },
   { id: 'lyrics', label: 'lyrics', names: ['lyric-states.json', 'lyric-states.json.bak', 'lyrics'] },
-  { id: 'playback', label: 'playback', names: ['playback.json', 'playback.json.bak'] },
+  { id: 'playback', label: 'playback', names: ['playback.json', 'playback.json.bak', 'playback-progress.json', 'playback-progress.json.bak'] },
   // Sign-ins. Besides the flat `sessions.json` (Navidrome and, before the Folia ports,
   // every Chinese platform), each ported source now keeps its own encrypted store: an
   // account session (`<id>-legacy-store.json`), the key that seals it (`<id>-seal.key`), the

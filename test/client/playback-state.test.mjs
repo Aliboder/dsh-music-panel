@@ -67,3 +67,28 @@ test('emitError 把失败信息交给错误订阅者', () => {
   assert.equal(seen[0].streak, 2)
   assert.equal(seen[0].reason, '坏了')
 })
+test('一万首队列只构造当前窗口并在确认版本后仅发进度，版本丢失补全', async () => {
+  let count = 0
+  const sent = []
+  const { createPlaybackPersistence } = loadFragment('src/client/services/player/session/persist.js', {
+    API: '', TextEncoder, trackTitleOf: t => { count++; return t.title }, trackArtistOf: () => '',
+    queueIndexOf: (q, t) => q.indexOf(t),
+    postJson: async (_url, body) => {
+      sent.push(body)
+      return sent.length === 3 ? { needsSnapshot: true } : { revision: 'ok' }
+    },
+  })
+  const queue = Array.from({length: 10000}, (_, i) => ({ path: 'test-' + i }))
+  const state = { queue, baseQueue: queue, index: 7600, duration: 150, currentTime: 1 }
+  const api = createPlaybackPersistence({ getState: () => state, currentItem: () => queue[state.index], isLeader: () => true })
+  api.savePlaybackState()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(sent[0].queue[sent[0].index].path, 'test-7600')
+  assert.equal(count, 1000)
+  api.savePlaybackState()
+  assert.equal(sent[1].queue, undefined)
+  assert.equal(sent[1].progressOnly, true)
+  api.savePlaybackState()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(sent[3].queue.length, 500)
+})

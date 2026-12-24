@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "23788e8519e4"
+    var CLIENT_BUILD = "a67177b98bd4"
 
     // ── src/client/app/runtime.js
     /**
@@ -30828,6 +30828,8 @@ window.__ModuleLoader__.load({
      */
     function createPlaybackPersistence(deps) {
       var restoreAttempted = false
+      var committed = null
+      var writeId = 0
 
       function flushSessionPosition() {
         if (deps.sessionPath() === '' || deps.sessionPath().indexOf('online:') === 0 || readPrefs().rememberPerTrack !== true) return
@@ -30871,36 +30873,45 @@ window.__ModuleLoader__.load({
         var item = deps.currentItem()
         if (item === null) return
         var duration = deps.getState().duration > 0 ? deps.getState().duration : item.durationSec || 0
-        // Keep the saved queue bounded (playback.json caps at 500): store a
-        // window around the current track so restore never picks the wrong one.
-        var queueItems = deps.getState().queue.map(playbackTrackSnapshot)
-        var index = deps.getState().index
-        if (queueItems.length > 500) {
-          var start = Math.max(0, Math.min(index - 250, queueItems.length - 500))
-          queueItems = queueItems.slice(start, start + 500)
-          index -= start
+        var state = deps.getState()
+        var ticket = ++writeId
+        var data = { compact: true, positionSec: state.currentTime, durationSec: duration }
+        var same = committed && committed.queue === state.queue && committed.base === state.baseQueue &&
+          committed.index === state.index && committed.mode === state.playMode && committed.loop === state.loop &&
+          committed.item === item && committed.length === state.queue.length
+        if (same) {
+          data.revision = committed.revision
+          data.progressOnly = true
+        } else {
+          committed = null
+          data.playMode = state.playMode
+          data.loop = state.loop
+          var base = state.baseQueue
+          var baseAt = base[state.index] === item ? state.index : Math.max(0, queueIndexOf(base, item))
+          var cap = 500
+          // 先选窗口再做快照。超长在线元数据按实际字节数收窄窗口，始终带上当前歌曲。
+          do {
+            var start = Math.max(0, Math.min(state.index - Math.floor(cap / 2), state.queue.length - cap))
+            data.index = state.index - start
+            data.queue = state.queue.slice(start, start + cap).map(playbackTrackSnapshot)
+            var baseStart = Math.max(0, Math.min(baseAt - Math.floor(cap / 2), base.length - cap))
+            data.baseQueue = base.slice(baseStart, baseStart + cap).map(playbackTrackSnapshot)
+            if (cap === 1 || typeof TextEncoder === 'undefined' || new TextEncoder().encode(JSON.stringify(data)).length < 1024 * 1024) break
+            cap = Math.max(1, Math.floor(cap / 2))
+          } while (true)
         }
-        // The original order is saved too: 切回顺序时要按它还原。Same 500 cap, windowed
-        // around the playing track so its own spot survives.
-        var baseItems = deps.getState().baseQueue.map(playbackTrackSnapshot)
-        if (baseItems.length > 500) {
-          var baseAt = queueIndexOf(deps.getState().baseQueue, item)
-          var baseStart = Math.max(0, Math.min((baseAt >= 0 ? baseAt : 0) - 250, baseItems.length - 500))
-          baseItems = baseItems.slice(baseStart, baseStart + 500)
-        }
-        try {
-          postJson(API + 'state', {
-            playMode: deps.getState().playMode,
-            queue: queueItems,
-            baseQueue: baseItems.length > 0 ? baseItems : queueItems,
-            index: index,
-            positionSec: deps.getState().currentTime,
-            durationSec: duration,
-            loop: deps.getState().loop,
-          }).catch(function () {})
-        } catch (error) {
-          // Best effort.
-        }
+        var snapshot = { queue: state.queue, base: state.baseQueue, index: state.index, length: state.queue.length,
+          item: item, mode: state.playMode, loop: state.loop }
+        postJson(API + 'state', data).then(function (result) {
+          if (ticket !== writeId) return
+          if (result && result.needsSnapshot && same) {
+            committed = null
+            savePlaybackState()
+          } else if (result && result.revision) {
+            snapshot.revision = result.revision
+            committed = snapshot
+          }
+        }).catch(function () { if (ticket === writeId) committed = null })
       }
 
       function trackFromSaved(entry, byPath) {
@@ -30960,8 +30971,9 @@ window.__ModuleLoader__.load({
         var queue = savedMode === 'random' ? activeQueue : baseQueue
         var wanted = saved.queue[saved.index]
         var wantedPath = typeof wanted === 'string' ? wanted : wanted && wanted.path ? wanted.path : ''
-        var index = 0
-        for (var i = 0; i < queue.length; i += 1) {
+        var exact = queue[saved.index] && queue[saved.index].path === wantedPath
+        var index = exact ? saved.index : 0
+        for (var i = 0; !exact && i < queue.length; i += 1) {
           if (wantedPath !== '' && queue[i].path === wantedPath) {
             index = i
             break

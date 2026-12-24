@@ -12,6 +12,7 @@
  */
 
 import { readJsonWithBackup, writeJsonAtomic } from '../../stores/json-store.js'
+import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 
 const MAX_QUEUE = 500
@@ -141,21 +142,37 @@ export function sanitizePlayback(raw) {
  */
 export function createPlayback({ dir }) {
   const file = join(dir, 'playback.json')
+  const progressFile = join(dir, 'playback-progress.json')
+  let revision = ''
+  let pending = Promise.resolve()
   /** `undefined` = not read yet, `null` = no usable file. */
   let cache
 
   async function read() {
     if (cache !== undefined) return cache
     const parsed = await readJsonWithBackup(file)
-    cache = sanitizePlayback(parsed)
+    const state = sanitizePlayback(parsed)
+    revision = typeof parsed?.revision === 'string' ? parsed.revision : ''
+    const progress = revision ? await readJsonWithBackup(progressFile) : null
+    cache = progress?.revision === revision && revision && state
+      ? sanitizePlayback({ ...state, positionSec: progress.positionSec, durationSec: progress.durationSec, updatedAt: progress.updatedAt })
+      : state
     return cache
+  }
+
+  function enqueue(task) {
+    const run = pending.then(task, task)
+    pending = run.catch(() => {})
+    return run
   }
 
   async function write(raw) {
     const next = sanitizePlayback(raw)
     if (next === null) return null
     next.updatedAt = Date.now()
-    await writeJsonAtomic(file, next)
+    const token = randomUUID()
+    await writeJsonAtomic(file, { ...next, revision: token })
+    revision = token
     cache = next
     return next
   }
@@ -163,8 +180,25 @@ export function createPlayback({ dir }) {
   return {
     file,
     read,
-    write,
+    write: raw => enqueue(() => write(raw)),
+    // 只有相同队列、相同索引的进度可覆盖。清空、换歌和窗口切换会让旧版本失效。
+    sync: raw => enqueue(async () => {
+      if (raw.progressOnly === true) {
+        const current = await read()
+        if (!current || !revision || raw.revision !== revision) return { needsSnapshot: true }
+        const durationSec = Math.max(0, finiteOr(raw.durationSec, 0))
+        const positionSec = clamp(finiteOr(raw.positionSec, 0), 0, durationSec || Number.MAX_SAFE_INTEGER)
+        const patch = { positionSec: Math.round(positionSec * 10) / 10, durationSec, updatedAt: Date.now() }
+        await writeJsonAtomic(progressFile, { revision, ...patch })
+        cache = { ...current, ...patch }
+      } else {
+        if (!Array.isArray(raw.queue)) return null
+        if (!await write(raw)) return null
+      }
+      return { revision }
+    }),
     invalidate() {
+      revision = ''
       cache = undefined
     },
   }
