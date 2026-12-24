@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { readTrackMeta } from '../../src/host/services/media/meta.js'
-import { tempWav } from '../helpers.mjs'
+import { flacBuffer, mp3Buffer, tempWav } from '../helpers.mjs'
+import { updateFile } from 'music-metadata'
+import { readReplayGain } from '../../src/host/services/media/replaygain.js'
+import { readEmbeddedLyrics } from '../../src/host/services/lyrics/lyrics.js'
 
 const file = await tempWav('meta-one.wav', 1)
 const meta = await readTrackMeta(file)
@@ -45,5 +48,25 @@ try {
   const id3 = Buffer.from('4944330300000000000f5449543200000005000000d6d0cec4', 'hex')
   await writeFile(mp3, Buffer.concat([id3,Buffer.alloc(512)]))
   assert.equal((await readTrackMeta(mp3)).title, '中文')
+
+  // #42: exercise the public reader, including actual ID3 TXXX and Vorbis fields.
+  const none = { trackGain: null, albumGain: null, trackPeak: null, albumPeak: null }
+  assert.deepEqual(await readReplayGain(join(sample, 'missing.flac')), none)
+  for (const [name, bytes] of [['gain.flac', flacBuffer()], ['gain.mp3', mp3Buffer()]]) {
+    const path = join(sample, name)
+    await writeFile(path, bytes)
+    assert.deepEqual(await readReplayGain(path), none)
+    await updateFile(path, {
+      replayGainTrackGain: '-6.60 dB', replayGainAlbumGain: '0.00 dB',
+      replayGainTrackPeak: '0.988', replayGainAlbumPeak: '1.025', lyricists: ['Writer'],
+    })
+    const before = await readFile(path)
+    assert.deepEqual(await readReplayGain(path), { trackGain: -6.6, albumGain: 0, trackPeak: 0.988, albumPeak: 1.025 })
+    assert.equal(await readEmbeddedLyrics(path), null, 'a lyricist is not a lyric')
+    assert.deepEqual(await readFile(path), before)
+    const rawLrc = '[00:01.00]<00:01.00>甲<00:01.50>乙<00:02.00>'
+    await updateFile(path, { lyrics: { language: 'chi', text: rawLrc } })
+    assert.equal((await readEmbeddedLyrics(path))?.raw, rawLrc)
+  }
 } finally { await rm(sample, { recursive: true, force: true }) }
 console.log('meta.test.mjs ok')

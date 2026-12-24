@@ -102,7 +102,7 @@
     "file-type": "21.3.4",
     "flac-tagger": "^2.1.0",
     "framer-motion": "^14.14.0",
-    "music-metadata": "^12.3.4",
+    "music-metadata": "13.7.0",
     "node-forge": "1.4.3",
     "node-id3": "^0.2.9",
     "opencc-js": "^1.4.2",
