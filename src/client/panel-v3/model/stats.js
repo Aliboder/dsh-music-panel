@@ -7,40 +7,70 @@ function p3Duration(seconds) {
   return minutes + ' ' + t('p3.minute') + (value % 60 ? ' ' + (value % 60) + ' ' + t('p3.second') : '')
 }
 
+function p3StatsTrack(path, entry) {
+  var online = /^online:([^:]+):(.+)$/.exec(path)
+  var track = { path: path, title: entry.title || '', artist: entry.artist || '', durationSec: entry.durationSec || 0 }
+  if (online) {
+    track.onlineProvider = online[1]
+    track.onlineId = online[2]
+  }
+  return track
+}
+
 function p3LocalStats(library) {
   var stats = library.stats || {}
   var local = new Map((library.tracks || []).map(function (track) { return [track.path, track] }))
   var entries = []
   Object.keys(stats).forEach(function (path) {
     var entry = stats[path]
-    var track = local.get(path)
-    if (!track || !entry) return
+    if (!entry) return
+    // 暂时未挂载的音乐目录也保留在总数里，避免重扫时总时长突然缩水。
+    var track = local.get(path) || p3StatsTrack(path, entry)
     entries.push({
       path: path,
       track: track,
+      available: local.has(path) || !!track.onlineProvider,
       seconds: Number(entry.playSeconds) || 0,
       plays: Number(entry.plays) || 0,
       lastPlayedAt: Number(entry.lastPlayedAt) || 0,
     })
   })
-  return entries.sort(function (a, b) { return b.seconds - a.seconds })
+  return p3StatsSorted(entries, 'seconds')
 }
 
 function p3ArtistStats(entries) {
   var artists = new Map()
   entries.forEach(function (entry) {
-    var name = String(entry.track.artist || '').trim()
-    if (!name) return
-    var key = name.toLowerCase()
-    var artist = artists.get(key)
-    if (!artist) {
-      artist = { name: name, seconds: 0, plays: 0, songs: 0, lastPlayedAt: 0 }
-      artists.set(key, artist)
-    }
-    artist.seconds += entry.seconds
-    artist.plays += entry.plays
-    artist.songs += 1
-    artist.lastPlayedAt = Math.max(artist.lastPlayedAt, entry.lastPlayedAt)
+    var seen = new Set()
+    // onlineTrackOf 使用「 / 」连接合作歌手。保留 AC/DC 等名字内部的斜线。
+    String(entry.track.artist || '').split(/\s+\/\s+/).forEach(function (part) {
+      var name = part.trim()
+      var key = name.toLowerCase()
+      if (!name || seen.has(key)) return
+      seen.add(key)
+      var artist = artists.get(key)
+      if (!artist) {
+        artist = { name: name, seconds: 0, plays: 0, songs: 0, lastPlayedAt: 0 }
+        artists.set(key, artist)
+      }
+      artist.seconds += entry.seconds
+      artist.plays += entry.plays
+      artist.songs++
+      artist.lastPlayedAt = Math.max(artist.lastPlayedAt, entry.lastPlayedAt)
+    })
   })
-  return Array.from(artists.values()).sort(function (a, b) { return b.seconds - a.seconds || b.plays - a.plays })
+  return p3StatsSorted(Array.from(artists.values()), 'seconds')
+}
+
+function p3StatsSorted(rows, sort) {
+  return rows.slice().sort(function (a, b) {
+    return b[sort] - a[sort] || b.seconds - a.seconds || b.plays - a.plays || b.lastPlayedAt - a.lastPlayedAt
+  })
+}
+
+function p3StatsDate(ts) {
+  var date = new Date(ts)
+  if (!ts || !isFinite(date.getTime())) return '—'
+  return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate()) +
+    ' ' + pad2(date.getHours()) + ':' + pad2(date.getMinutes())
 }

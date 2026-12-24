@@ -256,42 +256,6 @@ function P3FoldersPage(props) {
   )
 }
 
-function P3StatsPage(props) {
-  var entries = p3LocalStats(props.library)
-  var artists = p3ArtistStats(entries)
-  var totalSeconds = entries.reduce(function (sum, item) { return sum + item.seconds }, 0)
-  var totalPlays = entries.reduce(function (sum, item) { return sum + item.plays }, 0)
-  return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-    h('div', { className: 'mpv3-stat-cards' },
-      h('div', { className: 'mpv3-stat-card' }, h('span', null, t('p3.totalTime')), h('strong', null, p3Duration(totalSeconds))),
-      h('div', { className: 'mpv3-stat-card' }, h('span', null, t('p3.totalPlays')), h('strong', null, String(totalPlays))),
-      h('div', { className: 'mpv3-stat-card' }, h('span', null, t('p3.topArtist')), h('strong', null, artists[0] ? artists[0].name : '—')),
-    ),
-    entries.length === 0
-      ? h(P3Empty, { icon: 'chart', title: t('p3.noStats'), hint: t('p3.noStatsHint') })
-      : h('div', { className: 'mpv3-rank-list' }, entries.slice(0, 30).map(function (entry, index) {
-          var max = entries[0].seconds || 1
-          return h('button', {
-            key: entry.path,
-            type: 'button',
-            className: 'mpv3-rank-row',
-            onClick: function () { p3PlayTrack(entries.map(function (item) { return item.track }), entry.track) },
-          },
-            h('span', { className: 'mpv3-rank-n' }, String(index + 1)),
-            h('span', { className: 'mpv3-rank-cover', style: entry.track.hasCover ? undefined : { background: p3Gradient(entry.track.title) } },
-              h(Cover, { src: trackCoverSrc(entry.track), iconSize: 12 }),
-            ),
-            h('span', { className: 'mpv3-rank-main' },
-              h('span', { className: 'mpv3-entity-title' }, trackTitleOf(entry.track)),
-              h('span', { className: 'mpv3-entity-sub' }, trackArtistOf(entry.track)),
-            ),
-            h('span', { className: 'mpv3-rank-bar' }, h('i', { style: { width: Math.round((entry.seconds / max) * 100) + '%' } })),
-            h('span', { className: 'mpv3-rank-meta' }, entry.plays + ' · ' + p3Duration(entry.seconds)),
-          )
-        })),
-  )
-}
-
 function P3RecentPage(props) {
   var items = p3OnlineHistory(props.route.source)
 

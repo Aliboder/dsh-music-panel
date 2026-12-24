@@ -43,7 +43,7 @@ function P3Content(props) {
   }, [selection.paths])
   var filter = route.filter
   var localLoading = route.source === 'local' && (props.library.phase === 'idle' || props.library.phase === 'loading') && (props.library.tracks || []).length === 0
-  if (localLoading) {
+  if (localLoading && !statsPage) {
     return h('main', { className: 'mpv3-content' },
       h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 8 })),
     )

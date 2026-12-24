@@ -286,6 +286,23 @@ for (const page of ['favorites', 'playlists', 'stats', 'albums', 'artists', 'fol
   assert.ok(classesOf(tree).has('mpv3-content'), 'view ' + page + ' renders content')
 }
 
+// Host 接口使用 playSeconds，统计页加载后展示总时长、线上歌曲与 24 小时分布。
+internals.p3RouteStore.set({ source: 'local', page: 'stats', param: null, filter: null, query: '' })
+internals.libraryStore.set({
+  statsPhase: 'ready',
+  stats: {
+    'D:/Music/a.mp3': { playSeconds: 7190, plays: 10 },
+    'online:qq:321': { playSeconds: 30, plays: 1, title: 'Online track', artist: 'Guest' },
+  },
+  statsActivity: { hours: Array.from({ length: 24 }, (_, i) => i === 16 ? 30 : 0) },
+})
+const statsView = panel()
+assert.ok(classesOf(statsView).has('mpv3-stats-plot'))
+assert.match(textOf(statsView), /Online track/)
+assert.match(textOf(statsView), /16:00–17:00/)
+assert.match(textOf(statsView), /2 (小时|hours)/)
+internals.libraryStore.set({ stats: {}, statsActivity: {} })
+
 internals.p3RouteStore.set({ source: 'local', page: 'playlist', param: 'p1', filter: null, query: '', history: [], scroll: {} })
 assert.ok(classesOf(panel()).has('mpv3-hero'), 'playlist detail renders a hero')
 

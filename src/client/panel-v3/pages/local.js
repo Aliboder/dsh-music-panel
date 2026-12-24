@@ -22,9 +22,9 @@ function P3LocalList(props) {
 }
 
 function P3GridPage(props) {
-  return h('div', { className: 'mpv3-scroll' },
+  return h('div', { className: cx('mpv3-scroll', props.className) },
     h('div', { className: 'mpv3-scroll-inner is-static' },
-      h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }),
+      h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs, actions: props.actions }),
       props.children,
     ),
   )

@@ -394,6 +394,15 @@ function ComponentGallery(props) {
         'div',
         { key: 'grid', className: 'mp-gallery-grid' },
         h(GalleryCase, {
+          title: t('stats.hours'),
+          adapter: 'P3StatsHours',
+          code: "h(P3StatsHours, { hours: Array.from({ length: 24 }, (_, i) => (i + 1) * 60) })",
+          wide: true,
+        },
+          h(P3StatsHours, { hours: Array.from({ length: 24 }, function (_, i) { return (i + 1) * 60 }) }),
+          h(P3StatsHours, { hours: [] }),
+        ),
+        h(GalleryCase, {
             title: t('gallery.caseState'),
             adapter: 'KitStateDot',
             code: "h(KitStateDot, { state: 'done' })",

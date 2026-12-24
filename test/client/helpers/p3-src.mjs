@@ -35,6 +35,6 @@ export function p3NavSrc() {
 export function p3PagesSrc() {
   // online-detail 由 pages/online-detail/ 下的两个文件组成。
   const detail = joinFiles('src/client/panel-v3/pages/online-detail', ['playlist.js', 'album-artist.js'])
-  const pages = joinFiles('src/client/panel-v3/pages', ['common.js', 'local.js', 'library.js', 'online-discover.js', 'online-daily.js', 'online-cloud.js', 'online-lists.js', 'online.js', 'search.js', 'index.js'])
+  const pages = joinFiles('src/client/panel-v3/pages', ['common.js', 'local.js', 'library.js', 'stats.js', 'online-discover.js', 'online-daily.js', 'online-cloud.js', 'online-lists.js', 'online.js', 'search.js', 'index.js'])
   return pages + '\n' + detail
 }

@@ -80,7 +80,7 @@ test('clear-all data flow keeps the confirm token and two-step UI', () => {
   assert.match(source, /setDeleteOriginals\(false\)/)
   assert.match(source, /hasOriginals && !deleteOriginals/)
   assert.match(source, /confirmTrash: deleteOriginals \? resetTrash\.revision : undefined/)
-  assert.match(source, /player\.exitRadio\(\)\s*clearPluginLocalStorage\(\)/)
+  assert.match(source, /player\.exitRadio\(\)\s*clearListeningStats\(\)\s*clearPluginLocalStorage\(\)/)
   assert.match(source, /location\.reload/)
 })
 

@@ -122,3 +122,26 @@ test('快速切换日期只使用最后一次响应，清空后在途请求不�
   assert.equal(Object.keys(context.libraryStore.get().stats).length, 0)
   assert.equal(Object.keys(context.libraryStore.get().statsActivity).length, 0)
 })
+
+test('榜单保留缺失的本地文件与跨平台歌曲，合作歌手独立合并且排序互不影响', () => {
+  const entries = model.p3LocalStats({
+    tracks: [{ path: 'local', artist: 'A / B / A' }],
+    stats: {
+      local: { plays: 2, playSeconds: 170, lastPlayedAt: 2 },
+      offline: { plays: 1, playSeconds: 100, lastPlayedAt: 5 },
+      'online:qq:id:1': { plays: 4, playSeconds: 80, lastPlayedAt: 3, title: 'Online', artist: 'b / AC/DC' },
+    },
+  })
+  assert.equal(entries.length, 3)
+  assert.equal(entries[1].available, false)
+  assert.equal(entries[2].available, true)
+  assert.equal(entries[2].track.onlineId, 'id:1')
+  assert.equal(model.p3StatsSorted(entries, 'plays')[0].track.title, 'Online')
+  assert.equal(model.p3StatsSorted(entries, 'lastPlayedAt')[0].path, 'offline')
+  assert.equal(entries[0].path, 'local')
+  const artists = model.p3ArtistStats(entries)
+  assert.equal(artists[0].name, 'B')
+  assert.equal(artists[0].plays, 6)
+  assert.equal(artists[1].seconds, 170)
+  assert.equal(artists[2].name, 'AC/DC')
+})
