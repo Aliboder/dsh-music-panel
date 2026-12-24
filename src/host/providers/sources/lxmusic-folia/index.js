@@ -5,11 +5,15 @@
 import { join } from 'node:path'
 import { rm } from 'node:fs/promises'
 import { readJsonWithBackup, writeJsonAtomic, withJsonLock } from '../../../stores/json-store.js'
-import { createFoliaSource } from '../folia-bridge/bridge.js'
-import { createLxRuntime } from './runtime.js'
-import { manifest } from '../../../vendor/lxmusic-folia/source.bundle.mjs'
+import { createRequire } from 'node:module'
 
-const ID = manifest.sources[0].id
+const require = createRequire(import.meta.url)
+const ID = 'lxmusic'
+function createLxRuntime(options) {
+  const { manifest } = require('../../../vendor/lxmusic-folia/source.bundle.mjs')
+  if (manifest.sources[0].id !== ID || !manifest.sources[0].offByDefault) throw Error('洛雪模组声明不匹配')
+  return require('./runtime.js').createLxRuntime(options)
+}
 const empty = () => ({ enabled: false, scripts: [], activeId: null, platform: null, platforms: [] })
 
 function createLxMusic({ dir, sources, fetchCatalog, windows }) {
@@ -32,7 +36,7 @@ function createLxMusic({ dir, sources, fetchCatalog, windows }) {
     if (!['kg', 'wy'].includes(state.platform)) delete search.searchPlaylists
     if (state.platform !== 'wy') delete search.searchAlbums
     const definition = { ...runtime.definition, capabilities: { ...capabilities, 'search@1': search } }
-    source = createFoliaSource({
+    source = require('../folia-bridge/bridge.js').createFoliaSource({
       definition, sourceId: ID, displayName: '洛雪音源',
       texts: { resolveText: value => typeof value === 'string' ? value : '' },
       // QQ 的匿名搜歌用 Folia 默认的每页 20 首，传 100 会得到空页。
@@ -142,6 +146,6 @@ function createLxMusic({ dir, sources, fetchCatalog, windows }) {
 
 export const sourceModule = {
   id: ID,
-  offByDefault: manifest.sources[0].offByDefault,
+  offByDefault: true,
   activate: createLxMusic,
 }

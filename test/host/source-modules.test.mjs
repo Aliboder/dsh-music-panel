@@ -123,7 +123,7 @@ test('真实宿主在 HTTP 开放前完成注册，卸载后可从空表再启�
     const hook = registerHooks({
       resolve(specifier, context, resolve) {
         const resolved = resolve(specifier, context)
-        if (/\/sources\/(netease|qq|bodian|qishui|kugou)-folia\//.test(resolved.url)) loaded.push(resolved.url)
+        if (/\/(?:sources\/(?:netease|qq|bodian|qishui|kugou|fnmusic)-folia\/|vendor\/lxmusic-folia\/)/.test(resolved.url)) loaded.push(resolved.url)
         return resolved
       },
     })

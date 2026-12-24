@@ -18,7 +18,7 @@ continue loading. The registry contains only available sources.
 - FnMusic connects to a user-configured NAS via the upstream Folia client and
   main bridge. Only Host code sees the session token. The browser reads covers
   and audio by id, and audio responses bypass the shared media cache.
-- NetEase, QQ, KuGou, Bodian and Qishui expose a generated capability table
+- NetEase, QQ, KuGou, Bodian, FnMusic and Qishui expose a generated capability table
   before first use. Run `node scripts/build-source-info.mjs` when their surfaces change.
 - LX Music loads its saved configuration asynchronously. The management endpoint
   remains available while disabled. Only an enabled source with an active script

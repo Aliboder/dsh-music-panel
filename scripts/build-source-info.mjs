@@ -8,7 +8,7 @@ import { createRegistry } from '../src/host/providers/sources/registry.js'
 const require = createRequire(new URL('../src/host/providers/sources/index.js', import.meta.url))
 const registry = createRegistry()
 const dir = await mkdtemp(join(tmpdir(), 'dsh-source-info-'))
-const modules = Object.fromEntries(['kugouLite', 'netease', 'bodian', 'qishui', 'qq'].map(id =>
+const modules = Object.fromEntries(['kugouLite', 'netease', 'bodian', 'qishui', 'qq', 'fnmusic'].map(id =>
   [id, () => require(id === 'kugouLite' ? './kugou-folia/module.js' : './' + id + '-folia/index.js').sourceModule]))
 const app = activateSourceModules({ modules, registry, dir, language: 'zh-CN' })
 try {
