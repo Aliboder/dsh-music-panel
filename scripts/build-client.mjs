@@ -147,7 +147,7 @@ async function buildChunk(name, files) {
     return { key, factory }
   })
   const body = fragments
-    .map((fragment) => `    // ── ${fragment.file}\n${indent(fragment.text)}`)
+    .map((fragment) => `    // ── ${fragment.file}\n${indent(fragment.text.replace(/\b(?:window|globalThis)\.((?:request|cancel)AnimationFrame)\b/g, '$1'))}`)
     .join('\n\n')
   const returned = exportsList
     .map((entry) => `      ${entry.key}: __mpChunkInit(${JSON.stringify(entry.key)}, ${entry.factory}),`)
@@ -165,6 +165,14 @@ window.__ModuleLoader__.load({
   deps: [],
   factory: function (require) {
     'use strict'
+    var frameScheduler = null
+    function requestAnimationFrame(cb) {
+      return frameScheduler ? frameScheduler.request(cb) : window.requestAnimationFrame(cb)
+    }
+    function cancelAnimationFrame(id) {
+      if (frameScheduler) frameScheduler.cancel(id)
+      else window.cancelAnimationFrame(id)
+    }
 
 ${body}
 
@@ -180,6 +188,7 @@ ${body}
     }
 
     return {
+      setFrameScheduler: function (value) { frameScheduler = value },
 ${returned}
     }
   },

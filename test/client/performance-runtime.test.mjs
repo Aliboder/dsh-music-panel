@@ -63,3 +63,26 @@ test('the performance ladder follows Folia order', () => {
   assert.match(source, /next\(\{ frameRate: 60 \}\)/)
   assert.match(source, /if \(steps\[steps\.length - 1\]\.settings\.scale > 0\.5\) next\(\{ scale: 0\.5 \}\)/)
 })
+
+test('视觉器独立调度，120 Hz 下限制到 90 帧，宿主和取消语义不变', () => {
+  let id = 0
+  const tasks = new Map()
+  const host = { requestAnimationFrame(cb) { tasks.set(++id, cb); return id }, cancelAnimationFrame(h) { tasks.delete(h) } }
+  const original = host.requestAnimationFrame
+  const api = new Function('window', read('src/client/render/frame-rate-limiter.js') +
+    '\nreturn { set:mpSetGlobalFrameRate, request:mpRequestVisualFrame, cancel:mpCancelVisualFrame }')(host)
+  api.set(90)
+  assert.equal(host.requestAnimationFrame, original)
+  let shared = 0, visual = 0, cancelled = 0
+  function tick() { shared++; host.requestAnimationFrame(tick) }
+  function stage() { visual++; api.request(stage) }
+  host.requestAnimationFrame(tick)
+  api.request(stage)
+  api.cancel(api.request(() => cancelled++))
+  for (let i = 1; i <= 120; i++) {
+    const callbacks = [...tasks.values()]
+    tasks.clear()
+    callbacks.forEach(cb => cb(i * 1000 / 120))
+  }
+  assert.deepEqual([shared, visual, cancelled], [120, 90, 0])
+})

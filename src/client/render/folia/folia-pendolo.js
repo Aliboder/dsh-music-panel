@@ -255,12 +255,12 @@ function FoliaPendoloStage(props) {
       } catch (error) {
         // The clock is best effort; a failed read keeps the last frame.
       }
-      frame = window.requestAnimationFrame(tick)
+      frame = mpRequestVisualFrame(tick)
     }
-    frame = window.requestAnimationFrame(tick)
+    frame = mpRequestVisualFrame(tick)
     return function () {
       stopped = true
-      if (frame) window.cancelAnimationFrame(frame)
+      if (frame) mpCancelVisualFrame(frame)
     }
   }, [])
 

@@ -13,6 +13,7 @@ var foliaVisualPromise = null
 
 function applyFoliaVisual(exports) {
   if (exports === null || exports === undefined) return
+  if (exports.setFrameScheduler) exports.setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
   if (FOLIA_STYLES === null && exports.styles) FOLIA_STYLES = exports.styles
   if (FOLIA_BG === null && exports.backgrounds) FOLIA_BG = exports.backgrounds
   if (FOLIA_PENDOLO === null && exports.pendolo) FOLIA_PENDOLO = exports.pendolo

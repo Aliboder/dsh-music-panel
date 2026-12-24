@@ -76,12 +76,12 @@ function FoliaStyleStage(props) {
           bandsRef.current.spectrum.set(bands.spectrum)
         }
       } catch (error) {}
-      frame = window.requestAnimationFrame(tick)
+      frame = mpRequestVisualFrame(tick)
     }
-    frame = window.requestAnimationFrame(tick)
+    frame = mpRequestVisualFrame(tick)
     return function () {
       stopped = true
-      if (frame) window.cancelAnimationFrame(frame)
+      if (frame) mpCancelVisualFrame(frame)
     }
   }, [])
 

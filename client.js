@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.3"
-    var CLIENT_BUILD = "1915b6fa94f2"
+    var CLIENT_BUILD = "bf7ac7547736"
 
     // ── src/client/app/runtime.js
     /**
@@ -347,7 +347,10 @@ window.__ModuleLoader__.load({
           scheduleNativeFrame()
           return
         }
-        lastProcessedTimestamp = timestamp
+        // 按目标时钟推进，90/120 Hz 时保留不足一帧的余量。
+        var interval = frameRate === 'off' ? 0 : 1000 / frameRate
+        lastProcessedTimestamp = !lastProcessedTimestamp || !interval || timestamp - lastProcessedTimestamp > interval * 2
+          ? timestamp : lastProcessedTimestamp + interval
         var handles = Array.from(callbacks.keys())
         for (var i = 0; i < handles.length; i += 1) {
           var callback = callbacks.get(handles[i])
@@ -382,25 +385,23 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function mpRestoreGlobalFrameRateLimiter() {
-      if (typeof window === 'undefined') return
-      if (window.__dshMusicNativeRAF) window.requestAnimationFrame = window.__dshMusicNativeRAF
-      if (window.__dshMusicNativeCAF) window.cancelAnimationFrame = window.__dshMusicNativeCAF
-      mpInstalledFrameLimiter = null
-    }
-
+    // 调度器随视觉组件使用，不劫持宿主窗口的 RAF。关掉限帧时保留待处理的 handle。
     function mpSetGlobalFrameRate(frameRate) {
       if (typeof window === 'undefined') return
       var rate = mpParseFrameRate(frameRate)
-      if (rate === 'off') { mpRestoreGlobalFrameRateLimiter(); return }
-      if (mpInstalledFrameLimiter !== null) { mpInstalledFrameLimiter.setFrameRate(rate); return }
-      window.__dshMusicNativeRAF = window.__dshMusicNativeRAF || window.requestAnimationFrame
-      window.__dshMusicNativeCAF = window.__dshMusicNativeCAF || window.cancelAnimationFrame
-      var nativeRequest = function (cb) { return window.__dshMusicNativeRAF.call(window, cb) }
-      var nativeCancel = function (handle) { window.__dshMusicNativeCAF.call(window, handle) }
-      mpInstalledFrameLimiter = mpCreateFrameRateLimitedRaf(nativeRequest, nativeCancel, rate)
-      window.requestAnimationFrame = mpInstalledFrameLimiter.requestAnimationFrame
-      window.cancelAnimationFrame = mpInstalledFrameLimiter.cancelAnimationFrame
+      if (mpInstalledFrameLimiter) mpInstalledFrameLimiter.setFrameRate(rate)
+      else mpInstalledFrameLimiter = mpCreateFrameRateLimitedRaf(
+        function (cb) { return window.requestAnimationFrame(cb) },
+        function (id) { window.cancelAnimationFrame(id) }, rate)
+    }
+
+    function mpRequestVisualFrame(callback) {
+      if (!mpInstalledFrameLimiter) mpApplyVisualizerFrameRate()
+      return mpInstalledFrameLimiter.requestAnimationFrame(callback)
+    }
+
+    function mpCancelVisualFrame(id) {
+      if (mpInstalledFrameLimiter) mpInstalledFrameLimiter.cancelAnimationFrame(id)
     }
 
     function mpApplyVisualizerFrameRate() {
@@ -20761,6 +20762,7 @@ window.__ModuleLoader__.load({
 
     function applyFoliaVisual(exports) {
       if (exports === null || exports === undefined) return
+      if (exports.setFrameScheduler) exports.setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
       if (FOLIA_STYLES === null && exports.styles) FOLIA_STYLES = exports.styles
       if (FOLIA_BG === null && exports.backgrounds) FOLIA_BG = exports.backgrounds
       if (FOLIA_PENDOLO === null && exports.pendolo) FOLIA_PENDOLO = exports.pendolo
@@ -21072,12 +21074,12 @@ window.__ModuleLoader__.load({
           } catch (error) {
             // The clock is best effort; a failed read keeps the last frame.
           }
-          frame = window.requestAnimationFrame(tick)
+          frame = mpRequestVisualFrame(tick)
         }
-        frame = window.requestAnimationFrame(tick)
+        frame = mpRequestVisualFrame(tick)
         return function () {
           stopped = true
-          if (frame) window.cancelAnimationFrame(frame)
+          if (frame) mpCancelVisualFrame(frame)
         }
       }, [])
 
@@ -21777,12 +21779,12 @@ window.__ModuleLoader__.load({
               bandsRef.current.spectrum.set(bands.spectrum)
             }
           } catch (error) {}
-          frame = window.requestAnimationFrame(tick)
+          frame = mpRequestVisualFrame(tick)
         }
-        frame = window.requestAnimationFrame(tick)
+        frame = mpRequestVisualFrame(tick)
         return function () {
           stopped = true
-          if (frame) window.cancelAnimationFrame(frame)
+          if (frame) mpCancelVisualFrame(frame)
         }
       }, [])
 
@@ -22357,12 +22359,12 @@ window.__ModuleLoader__.load({
           } catch (error) {
             // Bands are cosmetic; keep the last frame.
           }
-          frame = window.requestAnimationFrame(tick)
+          frame = mpRequestVisualFrame(tick)
         }
-        frame = window.requestAnimationFrame(tick)
+        frame = mpRequestVisualFrame(tick)
         return function () {
           stopped = true
-          if (frame) window.cancelAnimationFrame(frame)
+          if (frame) mpCancelVisualFrame(frame)
         }
       }, [])
 
