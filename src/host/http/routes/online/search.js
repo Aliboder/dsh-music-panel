@@ -132,7 +132,7 @@ export async function handleSearchRoutes(ctx, req, res, route) {
         ? requestedQuality
         : config.onlineQuality || 'standard'
       try {
-        const stream = await resolveStreamInfo(provider, id, quality)
+        const stream = await resolveStreamInfo(provider, id, quality, params.get('renew') === '1')
         return ok(res, 200, {
           ok: true,
           preview: stream !== null && stream.preview === true,

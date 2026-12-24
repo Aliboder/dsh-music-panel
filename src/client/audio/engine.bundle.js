@@ -40,6 +40,7 @@ function __mpAudioBundle() {
       PLAYBACK_FADE_SECONDS: () => PLAYBACK_FADE_SECONDS,
       applyAudioEqualizerSettings: () => applyAudioEqualizerSettings,
       audioEqualizerBandShape: () => audioEqualizerBandShape,
+      autoRetryDelaysMs: () => autoRetryDelaysMs,
       buildBandCurves: () => buildBandCurves,
       buildCrossfadeCurves: () => buildCrossfadeCurves,
       buildPlaybackGraph: () => buildPlaybackGraph,
@@ -59,11 +60,14 @@ function __mpAudioBundle() {
       liftWithinPeak: () => liftWithinPeak,
       normalizeAudioEffects: () => normalizeAudioEffects,
       normalizeAudioEqualizerGains: () => normalizeAudioEqualizerGains,
+      noteOnlineRequestCooldown: () => noteOnlineRequestCooldown,
+      onlineRequestCooldown: () => onlineRequestCooldown,
       planAudioEqualizerApply: () => planAudioEqualizerApply,
       planBalanceMove: () => planBalanceMove,
       planBlendShape: () => planBlendShape,
       rampGain: () => rampGain,
       rampGainDb: () => rampGainDb,
+      resetOnlineRequestCooldowns: () => resetOnlineRequestCooldowns,
       resetThrow: () => resetThrow,
       resetTone: () => resetTone,
       resolveAudioEqualizerSettings: () => resolveAudioEqualizerSettings,
@@ -1743,6 +1747,62 @@ function __mpAudioBundle() {
       getGraph: () => registeredGraph,
       isEnabled: () => useAudioSettingsStore.getState().playbackFadeEnabled
     });
+  
+    // A_other/upstream/folia-major-main/src/services/onlineMusic/failure/onlineFailureCase.ts
+    var CASES = {
+      unreachable: { stops: false, retry: true },
+      "local-service-stopped": { stops: false, retry: true },
+      "retry-later": { stops: false, retry: false },
+      "sign-in-needed": { stops: true, retry: false },
+      // 平台不让这个账号播放（不是哪一首）：和登录一样停下，跳到下一首也一样放不了。
+      "account-refused": { stops: true, retry: false },
+      "subscription-required": { stops: true, retry: false, unplayable: true },
+      "purchase-required": { stops: true, retry: false, unplayable: true },
+      "entitlement-required": { stops: true, retry: false, unplayable: true },
+      "preview-only": { stops: true, retry: false, unplayable: true },
+      "region-restricted": { stops: true, retry: false, unplayable: true },
+      "not-configured": { stops: true, retry: false },
+      // 只有平台的记录说它下架了才是这一种（getAvailability），或者 provider 自己点名。
+      "taken-down": { stops: false, retry: false },
+      "no-audio": { stops: false, retry: false },
+      "audio-unplayable": { stops: false, retry: false },
+      "not-public": { stops: false, retry: false },
+      refused: { stops: false, retry: true },
+      unknown: { stops: false, retry: true }
+    };
+    var ONLINE_FAILURE_CASE_IDS = Object.keys(CASES);
+    var autoRetryDelaysMs = (shown) => shown.case !== "unreachable" ? [] : shown.facts.timedOut ? [2e3] : [1e3, 3e3];
+  
+    // A_other/upstream/folia-major-main/src/services/onlineMusic/failure/onlineRequestCooldown.ts
+    var MAX_ONLINE_COOLDOWN_MS = 6e5;
+    var PREFETCH_BACKOFF_MS = 3e4;
+    var cooldowns = /* @__PURE__ */ new Map();
+    var noteOnlineRequestCooldown = (shown, fromCooldown = false, now = Date.now()) => {
+      const providerId = shown.providerId;
+      const serviceFailed = shown.case === "unreachable" && (shown.facts.httpStatus ?? 0) >= 500;
+      if (fromCooldown || !providerId || shown.case !== "retry-later" && !serviceFailed) return;
+      const entry = cooldowns.get(providerId) ?? { playUntil: 0, prefetchUntil: 0 };
+      const wait = shown.facts.retryAfterMs;
+      if (shown.case === "retry-later" && typeof wait === "number" && Number.isFinite(wait) && wait > 0) {
+        entry.playUntil = Math.max(entry.playUntil, now + Math.min(wait, MAX_ONLINE_COOLDOWN_MS));
+      } else {
+        entry.prefetchUntil = Math.max(entry.prefetchUntil, now + PREFETCH_BACKOFF_MS);
+      }
+      cooldowns.set(providerId, entry);
+    };
+    var onlineRequestCooldown = (providerId, scope, now = Date.now()) => {
+      const entry = cooldowns.get(providerId);
+      if (!entry) return null;
+      if (entry.playUntil <= now && entry.prefetchUntil <= now) {
+        cooldowns.delete(providerId);
+        return null;
+      }
+      const until = scope === "play" ? entry.playUntil : Math.max(entry.playUntil, entry.prefetchUntil);
+      return until > now ? { remainingMs: until - now } : null;
+    };
+    var resetOnlineRequestCooldowns = () => {
+      cooldowns.clear();
+    };
     return __toCommonJS(entry_exports);
   })();
   

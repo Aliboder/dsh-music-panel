@@ -125,3 +125,9 @@ export {
   typicalGainDb,
   whyNotWholePlay,
 }
+
+// The player uses the same request budget and per-provider backoff as Folia.
+export { autoRetryDelaysMs } from '../../A_other/upstream/folia-major-main/src/services/onlineMusic/failure/onlineFailureCase'
+export {
+  noteOnlineRequestCooldown, onlineRequestCooldown, resetOnlineRequestCooldowns,
+} from '../../A_other/upstream/folia-major-main/src/services/onlineMusic/failure/onlineRequestCooldown'

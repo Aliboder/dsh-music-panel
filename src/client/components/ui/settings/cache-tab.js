@@ -99,6 +99,7 @@ function createCacheTab(deps) {
     }
 
     function clearCacheCategory(category) {
+      if (category === 'audio' || category === 'all') player.clearOnlineRequests()
       return postJson(API + 'online/cache', { category: category })
     }
 

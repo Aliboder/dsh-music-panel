@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "3d7ba469ecd3"
+    var CLIENT_BUILD = "071df2eaa9da"
 
     // ── src/client/app/runtime.js
     /**
@@ -2362,6 +2362,10 @@ window.__ModuleLoader__.load({
         'online.qrSecure': '登录信息仅保存在本机',
         'online.qrRefresh': '刷新二维码',
         'online.artistSongs': '热门歌曲',
+        'online.preparingStream': '正在准备音频…',
+        'online.retryingStream': '连接中断，{seconds} 秒后重试',
+        'online.refreshingStream': '正在刷新播放地址，保留当前进度…',
+        'online.streamRecovered': '音频连接已恢复',
         'online.previewOnly': '当前账号只能试听这首歌的片段',
       'online.failSignIn': '需要登录后才能播放这首歌',
       'online.failAccountRefused': '当前账号被平台拒绝播放',
@@ -4755,6 +4759,10 @@ window.__ModuleLoader__.load({
         'online.qrSecure': 'Credentials stay on this device',
         'online.qrRefresh': 'Refresh QR code',
         'online.artistSongs': 'Top songs',
+        'online.preparingStream': 'Preparing audio…',
+        'online.retryingStream': 'Connection interrupted. Retrying in {seconds}s',
+        'online.refreshingStream': 'Refreshing the stream and keeping your position…',
+        'online.streamRecovered': 'Audio connection restored',
         'online.previewOnly': 'This account can play only a preview of this song',
       'online.failSignIn': 'Sign in to play this song',
       'online.failAccountRefused': 'This account is refused by the platform',
@@ -19937,7 +19945,8 @@ window.__ModuleLoader__.load({
           '&id=' +
           encodeURIComponent(id) +
           '&quality=' +
-          encodeURIComponent(level) + (options && options.prefetch ? '&prefetch=1' : ''),
+          encodeURIComponent(level) + (options && options.prefetch ? '&prefetch=1' : '') +
+          (options && options.renew ? '&renew=1' : ''),
         { signal: options && options.signal, acceptFailure: true },
       )
     }
@@ -26910,6 +26919,7 @@ window.__ModuleLoader__.load({
           PLAYBACK_FADE_SECONDS: () => PLAYBACK_FADE_SECONDS,
           applyAudioEqualizerSettings: () => applyAudioEqualizerSettings,
           audioEqualizerBandShape: () => audioEqualizerBandShape,
+          autoRetryDelaysMs: () => autoRetryDelaysMs,
           buildBandCurves: () => buildBandCurves,
           buildCrossfadeCurves: () => buildCrossfadeCurves,
           buildPlaybackGraph: () => buildPlaybackGraph,
@@ -26929,11 +26939,14 @@ window.__ModuleLoader__.load({
           liftWithinPeak: () => liftWithinPeak,
           normalizeAudioEffects: () => normalizeAudioEffects,
           normalizeAudioEqualizerGains: () => normalizeAudioEqualizerGains,
+          noteOnlineRequestCooldown: () => noteOnlineRequestCooldown,
+          onlineRequestCooldown: () => onlineRequestCooldown,
           planAudioEqualizerApply: () => planAudioEqualizerApply,
           planBalanceMove: () => planBalanceMove,
           planBlendShape: () => planBlendShape,
           rampGain: () => rampGain,
           rampGainDb: () => rampGainDb,
+          resetOnlineRequestCooldowns: () => resetOnlineRequestCooldowns,
           resetThrow: () => resetThrow,
           resetTone: () => resetTone,
           resolveAudioEqualizerSettings: () => resolveAudioEqualizerSettings,
@@ -28613,6 +28626,62 @@ window.__ModuleLoader__.load({
           getGraph: () => registeredGraph,
           isEnabled: () => useAudioSettingsStore.getState().playbackFadeEnabled
         });
+      
+        // A_other/upstream/folia-major-main/src/services/onlineMusic/failure/onlineFailureCase.ts
+        var CASES = {
+          unreachable: { stops: false, retry: true },
+          "local-service-stopped": { stops: false, retry: true },
+          "retry-later": { stops: false, retry: false },
+          "sign-in-needed": { stops: true, retry: false },
+          // 平台不让这个账号播放（不是哪一首）：和登录一样停下，跳到下一首也一样放不了。
+          "account-refused": { stops: true, retry: false },
+          "subscription-required": { stops: true, retry: false, unplayable: true },
+          "purchase-required": { stops: true, retry: false, unplayable: true },
+          "entitlement-required": { stops: true, retry: false, unplayable: true },
+          "preview-only": { stops: true, retry: false, unplayable: true },
+          "region-restricted": { stops: true, retry: false, unplayable: true },
+          "not-configured": { stops: true, retry: false },
+          // 只有平台的记录说它下架了才是这一种（getAvailability），或者 provider 自己点名。
+          "taken-down": { stops: false, retry: false },
+          "no-audio": { stops: false, retry: false },
+          "audio-unplayable": { stops: false, retry: false },
+          "not-public": { stops: false, retry: false },
+          refused: { stops: false, retry: true },
+          unknown: { stops: false, retry: true }
+        };
+        var ONLINE_FAILURE_CASE_IDS = Object.keys(CASES);
+        var autoRetryDelaysMs = (shown) => shown.case !== "unreachable" ? [] : shown.facts.timedOut ? [2e3] : [1e3, 3e3];
+      
+        // A_other/upstream/folia-major-main/src/services/onlineMusic/failure/onlineRequestCooldown.ts
+        var MAX_ONLINE_COOLDOWN_MS = 6e5;
+        var PREFETCH_BACKOFF_MS = 3e4;
+        var cooldowns = /* @__PURE__ */ new Map();
+        var noteOnlineRequestCooldown = (shown, fromCooldown = false, now = Date.now()) => {
+          const providerId = shown.providerId;
+          const serviceFailed = shown.case === "unreachable" && (shown.facts.httpStatus ?? 0) >= 500;
+          if (fromCooldown || !providerId || shown.case !== "retry-later" && !serviceFailed) return;
+          const entry = cooldowns.get(providerId) ?? { playUntil: 0, prefetchUntil: 0 };
+          const wait = shown.facts.retryAfterMs;
+          if (shown.case === "retry-later" && typeof wait === "number" && Number.isFinite(wait) && wait > 0) {
+            entry.playUntil = Math.max(entry.playUntil, now + Math.min(wait, MAX_ONLINE_COOLDOWN_MS));
+          } else {
+            entry.prefetchUntil = Math.max(entry.prefetchUntil, now + PREFETCH_BACKOFF_MS);
+          }
+          cooldowns.set(providerId, entry);
+        };
+        var onlineRequestCooldown = (providerId, scope, now = Date.now()) => {
+          const entry = cooldowns.get(providerId);
+          if (!entry) return null;
+          if (entry.playUntil <= now && entry.prefetchUntil <= now) {
+            cooldowns.delete(providerId);
+            return null;
+          }
+          const until = scope === "play" ? entry.playUntil : Math.max(entry.playUntil, entry.prefetchUntil);
+          return until > now ? { remainingMs: until - now } : null;
+        };
+        var resetOnlineRequestCooldowns = () => {
+          cooldowns.clear();
+        };
         return __toCommonJS(entry_exports);
       })();
       
@@ -32315,6 +32384,75 @@ window.__ModuleLoader__.load({
       }
     })()
 
+    // Folia's request policy is bundled from its TypeScript. Only the transport,
+    // cancellation and status messages depend on the DSH Host.
+    function createOnlineRequests(policy, notify) {
+      var generation = 0
+      function reset() {
+        generation += 1
+        if (policy) policy.resetOnlineRequestCooldowns()
+      }
+      function cooling(provider, scope) {
+        return policy && policy.onlineRequestCooldown(provider, scope)
+      }
+      function wait(ms, signal) {
+        return new Promise(function (resolve) {
+          function done() {
+            clearTimeout(timer)
+            if (signal) signal.removeEventListener('abort', done)
+            resolve()
+          }
+          var timer = setTimeout(done, ms)
+          if (signal) signal.addEventListener('abort', done, { once: true })
+        })
+      }
+      async function run(provider, options, request) {
+        var signal = options.signal
+        var scope = options.prefetch ? 'prefetch' : 'play'
+        var version = generation
+        var delays = null
+        var slow = options.prefetch ? null : setTimeout(function () {
+          if (version === generation && !(signal && signal.aborted)) notify('online.preparingStream')
+        }, 1500)
+        try {
+          for (var attempt = 0; ; attempt++) {
+            if (signal && signal.aborted) throw signal.reason || new DOMException('Cancelled', 'AbortError')
+            var limit = !options.cached && cooling(provider, scope)
+            if (limit) return { ok: false, case: 'retry-later', retryAfterMs: limit.remainingMs }
+            var result
+            try {
+              result = await request()
+            } catch (error) {
+              if (error.name === 'AbortError' || (signal && signal.aborted)) throw error
+              result = { ok: false, case: 'unreachable', code: error.name === 'TimeoutError' ? 'timeout' : 'network' }
+            }
+            if (signal && signal.aborted) {
+              if (result && result.body && result.body.cancel) void result.body.cancel().catch(function () {})
+              throw signal.reason || new DOMException('Cancelled', 'AbortError')
+            }
+            if (!result || result.ok !== false || !policy || version !== generation) {
+              if (attempt && version === generation && result && result.ok !== false) notify('online.streamRecovered')
+              return result
+            }
+            var shown = { providerId: provider, case: result.case, facts: {
+              httpStatus: result.status, retryAfterMs: result.retryAfterMs,
+              timedOut: result.code === 'timeout' || result.code === 'ETIMEDOUT' || result.timedOut === true,
+            } }
+            policy.noteOnlineRequestCooldown(shown)
+            if (options.prefetch) return result
+            delays = delays || policy.autoRetryDelaysMs(shown)
+            if (!policy.autoRetryDelaysMs(shown).length || attempt >= delays.length) return result
+            clearTimeout(slow)
+            notify('online.retryingStream', { seconds: delays[attempt] / 1000 })
+            await wait(delays[attempt], signal)
+          }
+        } finally {
+          clearTimeout(slow)
+        }
+      }
+      return { run: run, reset: reset, cooling: cooling }
+    }
+
     // ── src/client/services/player/core.js
     /**
      * 播放器内核（createPlayer）：唯一持有播放状态的地方。
@@ -32483,6 +32621,33 @@ window.__ModuleLoader__.load({
       var fetchAbort = null
       /** 缓存查询、取流和等待元数据期间只保留最后一次手动定位。 */
       var onlineLoad = null
+      var renewalToken = -1
+      var requestPolicy = typeof __mpAudioBundle === 'function' ? __mpAudioBundle() : null
+      var onlineRequests = createOnlineRequests(requestPolicy, function (key, params) {
+        showToast(t(key, params))
+      })
+
+      function resolveAddress(item, options) {
+        return onlineRequests.run(item.onlineProvider, options, function () {
+          return onlineStreamInfo(item.onlineProvider, item.onlineId || '', options.quality, options)
+        })
+      }
+
+      async function requestMedia(item, url, options, cached) {
+        var result = await onlineRequests.run(item.onlineProvider, { signal: options.signal, cached: cached }, async function () {
+          var response = await fetch(url, options)
+          if (response.ok) return response
+          var failure = await onlineStreamFailure(response)
+          failure.ok = false
+          return failure
+        })
+        if (result.ok === false) {
+          result.onlineStreamRefused = true
+          throw result
+        }
+        return result
+      }
+
       var progressive = null
       /** Bumped per load so a stale download cannot overwrite a newer track. */
       var loadToken = 0
@@ -33444,7 +33609,13 @@ window.__ModuleLoader__.load({
           var message = body && body.error && typeof body.error.message === 'string' ? body.error.message.trim() : ''
           var failure = new Error(message === '' ? 'HTTP ' + response.status : message)
           failure.onlineStreamRefused = true
+          var detail = body && body.error || {}
+          failure.status = Number(detail.upstreamStatus || detail.status) || 0
+          failure.retryAfterMs = Number(detail.retryAfterMs) || 0
+          failure.timedOut = detail.timedOut === true
           failure.case = body && body.error && typeof body.error.case === 'string' ? body.error.case : ''
+          if (!failure.case && failure.status === 429) failure.case = 'retry-later'
+          if (!failure.case && failure.status >= 500) failure.case = 'unreachable'
           return failure
         })
       }
@@ -33494,6 +33665,7 @@ window.__ModuleLoader__.load({
       function finishOnlineLoad(item, token, loudness) {
         if (token !== loadToken || audio === null) return
         var target = onlineLoad === null ? null : onlineLoad.target
+        if (onlineLoad && onlineLoad.recovering) showToast(t('online.streamRecovered'))
         onlineLoad = null
         if (target !== null && !isPreviewSession()) {
           pendingResumeSeconds = null
@@ -33503,6 +33675,30 @@ window.__ModuleLoader__.load({
         }
         loudness.resolve()
         if (pendingAutoplay) playAfterLoudness(token)
+      }
+
+      // A native stream may outlive its signed address. Refresh it once on a
+      // network error or long pause, without creating another listening session.
+      function renewProgressive(session) {
+        if (!session || session !== progressive || session.cached || !session.item.onlineId ||
+            session.token !== loadToken || renewalToken === loadToken || pendingSelection ||
+            typeof onlineStreamInfo !== 'function') return false
+        var target = onlineLoad && onlineLoad.target !== null ? onlineLoad.target : session.target
+        if (target === null) target = Number(state.currentTime) || Number(audio.currentTime) || 0
+        renewalToken = loadToken
+        cancelPendingFetch()
+        pendingAutoplay = session.autoplay
+        onlineLoad = { target: target, recovering: true }
+        var controller = fetchAbort = new AbortController()
+        showToast(t('online.refreshingStream'))
+        resolveAddress(session.item, { signal: controller.signal, renew: true }).then(function (info) {
+          if (controller.signal.aborted || session.token !== loadToken) return
+          if (info && info.ok === false) { reportOnlineFailure(session.item, info); return }
+          startOnlineBlob(session.item, session.token, createLoudnessGate())
+        }).catch(function (error) {
+          if (!controller.signal.aborted && session.token === loadToken) onError(error.message)
+        })
+        return true
       }
 
       /** A rejected Range or an unusable timeline gets one complete-file retry at the same time. */
@@ -33538,7 +33734,8 @@ window.__ModuleLoader__.load({
         }
         if (headers === undefined || headers === null || !applyPlatformGain(headers)) loadOnlineHeadGain(item, token)
         if (local) audio.crossOrigin = 'anonymous'
-        var session = { item: item, token: token, target: null, autoplay: pendingAutoplay, local: local }
+        var session = { item: item, token: token, target: null, autoplay: pendingAutoplay, local: local,
+          cached: !!(onlineLoad && onlineLoad.cached), pausedAt: 0 }
         progressive = session
         var controller = new AbortController()
         fetchAbort = controller
@@ -33580,7 +33777,7 @@ window.__ModuleLoader__.load({
         options.headers = complete ? {} : mpOnlineRequestHeaders()
         // A failed native range gets a fresh sequential read, even if the source lies about Range.
         if (podcast && !complete) options.headers.Range = audioByteRange(0, null)
-        var request = prepared ? Promise.resolve(prepared.response) : fetch(url, options)
+        var request = prepared ? Promise.resolve(prepared.response) : requestMedia(item, url, options, onlineLoad && onlineLoad.cached)
         request
           .then(function (response) {
             if (token !== loadToken) {
@@ -33732,8 +33929,7 @@ window.__ModuleLoader__.load({
                 var src = trackCoverSrc(track)
                 if (src) new Image().src = src
               }
-              await onlineStreamInfo(track.onlineProvider, track.onlineId, quality,
-                { prefetch: true, signal: job.controller && job.controller.signal })
+              await resolveAddress(track, { quality: quality, prefetch: true, signal: job.controller && job.controller.signal })
             } catch (error) { /* Optional work never interrupts playback. */ }
           }
         }, 400)
@@ -33747,7 +33943,7 @@ window.__ModuleLoader__.load({
         if (signal && signal.aborted) return null
         if (cached && cached.cached === true) return cached
         if (item.kind === 'podcast' || typeof onlineStreamInfo !== 'function') return {}
-        return onlineStreamInfo(item.onlineProvider, item.onlineId || '', undefined, { signal: signal })
+        return resolveAddress(item, { signal: signal })
       }
 
       function playOnlineEntry(item, token, loudness, prepared) {
@@ -33758,6 +33954,7 @@ window.__ModuleLoader__.load({
         infoPromise.then(function (info) {
           if (token !== loadToken || !info) { loudness.resolve(); return }
           if (info.cached === true) {
+            onlineLoad.cached = true
             var requested = normalizeAudioQuality(readPrefs().onlineQuality)
             patch({ quality: info.quality === requested ? info.quality : requested, qualitySource: 'cache' })
             startOnlineBlob(item, token, loudness)
@@ -33808,7 +34005,7 @@ window.__ModuleLoader__.load({
         var prepared = takePreparedStream()
         var controller = prepared ? prepared.controller : typeof AbortController !== 'undefined' ? new AbortController() : null
         fetchAbort = controller
-        var request = prepared ? Promise.resolve(prepared.response) : fetch(onlineUrlFor(item), { signal: controller ? controller.signal : undefined, headers: mpOnlineRequestHeaders() })
+        var request = prepared ? Promise.resolve(prepared.response) : requestMedia(item, onlineUrlFor(item), { signal: controller ? controller.signal : undefined, headers: mpOnlineRequestHeaders() })
         request
           .then(function (response) {
             if (token !== loadToken) {
@@ -34217,7 +34414,7 @@ window.__ModuleLoader__.load({
           if (info.ok === false) throw info
           var headers = mpOnlineRequestHeaders()
           if (item.kind === 'podcast') headers.Range = audioByteRange(0, null)
-          var response = await fetch(onlineUrlFor(item), { headers: headers, signal: controller && controller.signal })
+          var response = await requestMedia(item, onlineUrlFor(item), { headers: headers, signal: controller && controller.signal }, info.cached)
           if (pendingSelection !== pending) {
             if (response.body) void response.body.cancel().catch(function () {})
             return
@@ -34467,6 +34664,7 @@ window.__ModuleLoader__.load({
         if (next < 0 || next === state.index) return
         var item = state.queue[next]
         if (!item || onlineUrlFor(item) === '') return
+        if (onlineRequests.cooling(item.onlineProvider, 'prefetch')) return
         if (!crossfadeNextAllowed(settings, currentItem(), item)) return
         if (prefetchedNext !== null && prefetchedNext.path === item.path) return
         if (prefetchAbort !== null) return
@@ -34951,6 +35149,7 @@ window.__ModuleLoader__.load({
 
       function transportFailed(info) {
         if (progressive !== null && transportIsActive(info)) {
+          if (audio && audio.error && (audio.error.code === 2 || audio.error.code === 4) && renewProgressive(progressive)) return
           retryProgressiveAsBlob()
           return
         }
@@ -35334,10 +35533,15 @@ window.__ModuleLoader__.load({
           }
           load(at, true)
         },
-        clearQueue: function () {
-          if (radioSession !== null) leaveRadio('cleared')
+        clearOnlineRequests: function () {
           cancelSelection()
           cancelNearby()
+          cancelPrefetch()
+          onlineRequests.reset()
+        },
+        clearQueue: function () {
+          if (radioSession !== null) leaveRadio('cleared')
+          api.clearOnlineRequests()
           if (onlineLoad !== null || progressive !== null) {
             loadToken += 1
             cancelPendingFetch()
@@ -35429,7 +35633,12 @@ window.__ModuleLoader__.load({
           cancelFailureSkip()
           if (typeof mpAction === 'function') mpAction('play')
           if (!leaderElection.isLeader()) return
-          if (progressive !== null) progressive.autoplay = true
+          if (progressive !== null) {
+            progressive.autoplay = true
+            if (progressive.pausedAt && Date.now() - progressive.pausedAt >= 240000 && renewProgressive(progressive)) return
+            progressive.pausedAt = 0
+          }
+          if (onlineLoad && onlineLoad.recovering) { pendingAutoplay = true; return }
           if (mpHifiActive()) {
             pendingAutoplay = true
             mpHifiPlay()
@@ -35475,7 +35684,10 @@ window.__ModuleLoader__.load({
           cancelRadioWait()
           cancelFailureSkip()
           if (typeof mpAction === 'function') mpAction('pause')
-          if (progressive !== null) progressive.autoplay = false
+          if (progressive !== null) {
+            progressive.autoplay = false
+            progressive.pausedAt = Date.now()
+          }
           pendingAutoplay = false
           if (mpHifiActive()) {
             mpHifiPause()
@@ -35721,8 +35933,7 @@ window.__ModuleLoader__.load({
         },
         clear: function () {
           if (radioSession !== null) leaveRadio('cleared')
-          cancelSelection()
-          cancelNearby()
+          api.clearOnlineRequests()
           loadToken += 1
           cancelPendingFetch()
           abortCrossfade()
@@ -35757,8 +35968,7 @@ window.__ModuleLoader__.load({
         },
         destroy: function () {
           if (radioSession !== null) leaveRadio('destroyed')
-          cancelSelection()
-          cancelNearby()
+          api.clearOnlineRequests()
           leaderElection.stopLeaderElection()
           loadToken += 1
           cancelPendingFetch()
@@ -50498,6 +50708,7 @@ window.__ModuleLoader__.load({
         }
 
         function clearCacheCategory(category) {
+          if (category === 'audio' || category === 'all') player.clearOnlineRequests()
           return postJson(API + 'online/cache', { category: category })
         }
 
@@ -51286,6 +51497,7 @@ window.__ModuleLoader__.load({
             // Discard the session's seen ids and any in-flight continuation
             // before the short delay leading up to the window reload.
             resetLibraryIndexView()
+            player.clearOnlineRequests()
             player.exitRadio()
             clearListeningStats()
             clearPluginLocalStorage()

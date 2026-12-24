@@ -165,6 +165,33 @@ var mseFallbackToken = -1
   var fetchAbort = null
   /** 缓存查询、取流和等待元数据期间只保留最后一次手动定位。 */
   var onlineLoad = null
+  var renewalToken = -1
+  var requestPolicy = typeof __mpAudioBundle === 'function' ? __mpAudioBundle() : null
+  var onlineRequests = createOnlineRequests(requestPolicy, function (key, params) {
+    showToast(t(key, params))
+  })
+
+  function resolveAddress(item, options) {
+    return onlineRequests.run(item.onlineProvider, options, function () {
+      return onlineStreamInfo(item.onlineProvider, item.onlineId || '', options.quality, options)
+    })
+  }
+
+  async function requestMedia(item, url, options, cached) {
+    var result = await onlineRequests.run(item.onlineProvider, { signal: options.signal, cached: cached }, async function () {
+      var response = await fetch(url, options)
+      if (response.ok) return response
+      var failure = await onlineStreamFailure(response)
+      failure.ok = false
+      return failure
+    })
+    if (result.ok === false) {
+      result.onlineStreamRefused = true
+      throw result
+    }
+    return result
+  }
+
   var progressive = null
   /** Bumped per load so a stale download cannot overwrite a newer track. */
   var loadToken = 0
@@ -1126,7 +1153,13 @@ var mseFallbackToken = -1
       var message = body && body.error && typeof body.error.message === 'string' ? body.error.message.trim() : ''
       var failure = new Error(message === '' ? 'HTTP ' + response.status : message)
       failure.onlineStreamRefused = true
+      var detail = body && body.error || {}
+      failure.status = Number(detail.upstreamStatus || detail.status) || 0
+      failure.retryAfterMs = Number(detail.retryAfterMs) || 0
+      failure.timedOut = detail.timedOut === true
       failure.case = body && body.error && typeof body.error.case === 'string' ? body.error.case : ''
+      if (!failure.case && failure.status === 429) failure.case = 'retry-later'
+      if (!failure.case && failure.status >= 500) failure.case = 'unreachable'
       return failure
     })
   }
@@ -1176,6 +1209,7 @@ var mseFallbackToken = -1
   function finishOnlineLoad(item, token, loudness) {
     if (token !== loadToken || audio === null) return
     var target = onlineLoad === null ? null : onlineLoad.target
+    if (onlineLoad && onlineLoad.recovering) showToast(t('online.streamRecovered'))
     onlineLoad = null
     if (target !== null && !isPreviewSession()) {
       pendingResumeSeconds = null
@@ -1185,6 +1219,30 @@ var mseFallbackToken = -1
     }
     loudness.resolve()
     if (pendingAutoplay) playAfterLoudness(token)
+  }
+
+  // A native stream may outlive its signed address. Refresh it once on a
+  // network error or long pause, without creating another listening session.
+  function renewProgressive(session) {
+    if (!session || session !== progressive || session.cached || !session.item.onlineId ||
+        session.token !== loadToken || renewalToken === loadToken || pendingSelection ||
+        typeof onlineStreamInfo !== 'function') return false
+    var target = onlineLoad && onlineLoad.target !== null ? onlineLoad.target : session.target
+    if (target === null) target = Number(state.currentTime) || Number(audio.currentTime) || 0
+    renewalToken = loadToken
+    cancelPendingFetch()
+    pendingAutoplay = session.autoplay
+    onlineLoad = { target: target, recovering: true }
+    var controller = fetchAbort = new AbortController()
+    showToast(t('online.refreshingStream'))
+    resolveAddress(session.item, { signal: controller.signal, renew: true }).then(function (info) {
+      if (controller.signal.aborted || session.token !== loadToken) return
+      if (info && info.ok === false) { reportOnlineFailure(session.item, info); return }
+      startOnlineBlob(session.item, session.token, createLoudnessGate())
+    }).catch(function (error) {
+      if (!controller.signal.aborted && session.token === loadToken) onError(error.message)
+    })
+    return true
   }
 
   /** A rejected Range or an unusable timeline gets one complete-file retry at the same time. */
@@ -1220,7 +1278,8 @@ var mseFallbackToken = -1
     }
     if (headers === undefined || headers === null || !applyPlatformGain(headers)) loadOnlineHeadGain(item, token)
     if (local) audio.crossOrigin = 'anonymous'
-    var session = { item: item, token: token, target: null, autoplay: pendingAutoplay, local: local }
+    var session = { item: item, token: token, target: null, autoplay: pendingAutoplay, local: local,
+      cached: !!(onlineLoad && onlineLoad.cached), pausedAt: 0 }
     progressive = session
     var controller = new AbortController()
     fetchAbort = controller
@@ -1262,7 +1321,7 @@ var mseFallbackToken = -1
     options.headers = complete ? {} : mpOnlineRequestHeaders()
     // A failed native range gets a fresh sequential read, even if the source lies about Range.
     if (podcast && !complete) options.headers.Range = audioByteRange(0, null)
-    var request = prepared ? Promise.resolve(prepared.response) : fetch(url, options)
+    var request = prepared ? Promise.resolve(prepared.response) : requestMedia(item, url, options, onlineLoad && onlineLoad.cached)
     request
       .then(function (response) {
         if (token !== loadToken) {
@@ -1414,8 +1473,7 @@ var mseFallbackToken = -1
             var src = trackCoverSrc(track)
             if (src) new Image().src = src
           }
-          await onlineStreamInfo(track.onlineProvider, track.onlineId, quality,
-            { prefetch: true, signal: job.controller && job.controller.signal })
+          await resolveAddress(track, { quality: quality, prefetch: true, signal: job.controller && job.controller.signal })
         } catch (error) { /* Optional work never interrupts playback. */ }
       }
     }, 400)
@@ -1429,7 +1487,7 @@ var mseFallbackToken = -1
     if (signal && signal.aborted) return null
     if (cached && cached.cached === true) return cached
     if (item.kind === 'podcast' || typeof onlineStreamInfo !== 'function') return {}
-    return onlineStreamInfo(item.onlineProvider, item.onlineId || '', undefined, { signal: signal })
+    return resolveAddress(item, { signal: signal })
   }
 
   function playOnlineEntry(item, token, loudness, prepared) {
@@ -1440,6 +1498,7 @@ var mseFallbackToken = -1
     infoPromise.then(function (info) {
       if (token !== loadToken || !info) { loudness.resolve(); return }
       if (info.cached === true) {
+        onlineLoad.cached = true
         var requested = normalizeAudioQuality(readPrefs().onlineQuality)
         patch({ quality: info.quality === requested ? info.quality : requested, qualitySource: 'cache' })
         startOnlineBlob(item, token, loudness)
@@ -1490,7 +1549,7 @@ var mseFallbackToken = -1
     var prepared = takePreparedStream()
     var controller = prepared ? prepared.controller : typeof AbortController !== 'undefined' ? new AbortController() : null
     fetchAbort = controller
-    var request = prepared ? Promise.resolve(prepared.response) : fetch(onlineUrlFor(item), { signal: controller ? controller.signal : undefined, headers: mpOnlineRequestHeaders() })
+    var request = prepared ? Promise.resolve(prepared.response) : requestMedia(item, onlineUrlFor(item), { signal: controller ? controller.signal : undefined, headers: mpOnlineRequestHeaders() })
     request
       .then(function (response) {
         if (token !== loadToken) {
@@ -1899,7 +1958,7 @@ var mseFallbackToken = -1
       if (info.ok === false) throw info
       var headers = mpOnlineRequestHeaders()
       if (item.kind === 'podcast') headers.Range = audioByteRange(0, null)
-      var response = await fetch(onlineUrlFor(item), { headers: headers, signal: controller && controller.signal })
+      var response = await requestMedia(item, onlineUrlFor(item), { headers: headers, signal: controller && controller.signal }, info.cached)
       if (pendingSelection !== pending) {
         if (response.body) void response.body.cancel().catch(function () {})
         return
@@ -2149,6 +2208,7 @@ var mseFallbackToken = -1
     if (next < 0 || next === state.index) return
     var item = state.queue[next]
     if (!item || onlineUrlFor(item) === '') return
+    if (onlineRequests.cooling(item.onlineProvider, 'prefetch')) return
     if (!crossfadeNextAllowed(settings, currentItem(), item)) return
     if (prefetchedNext !== null && prefetchedNext.path === item.path) return
     if (prefetchAbort !== null) return
@@ -2633,6 +2693,7 @@ var mseFallbackToken = -1
 
   function transportFailed(info) {
     if (progressive !== null && transportIsActive(info)) {
+      if (audio && audio.error && (audio.error.code === 2 || audio.error.code === 4) && renewProgressive(progressive)) return
       retryProgressiveAsBlob()
       return
     }
@@ -3016,10 +3077,15 @@ var mseFallbackToken = -1
       }
       load(at, true)
     },
-    clearQueue: function () {
-      if (radioSession !== null) leaveRadio('cleared')
+    clearOnlineRequests: function () {
       cancelSelection()
       cancelNearby()
+      cancelPrefetch()
+      onlineRequests.reset()
+    },
+    clearQueue: function () {
+      if (radioSession !== null) leaveRadio('cleared')
+      api.clearOnlineRequests()
       if (onlineLoad !== null || progressive !== null) {
         loadToken += 1
         cancelPendingFetch()
@@ -3111,7 +3177,12 @@ var mseFallbackToken = -1
       cancelFailureSkip()
       if (typeof mpAction === 'function') mpAction('play')
       if (!leaderElection.isLeader()) return
-      if (progressive !== null) progressive.autoplay = true
+      if (progressive !== null) {
+        progressive.autoplay = true
+        if (progressive.pausedAt && Date.now() - progressive.pausedAt >= 240000 && renewProgressive(progressive)) return
+        progressive.pausedAt = 0
+      }
+      if (onlineLoad && onlineLoad.recovering) { pendingAutoplay = true; return }
       if (mpHifiActive()) {
         pendingAutoplay = true
         mpHifiPlay()
@@ -3157,7 +3228,10 @@ var mseFallbackToken = -1
       cancelRadioWait()
       cancelFailureSkip()
       if (typeof mpAction === 'function') mpAction('pause')
-      if (progressive !== null) progressive.autoplay = false
+      if (progressive !== null) {
+        progressive.autoplay = false
+        progressive.pausedAt = Date.now()
+      }
       pendingAutoplay = false
       if (mpHifiActive()) {
         mpHifiPause()
@@ -3403,8 +3477,7 @@ var mseFallbackToken = -1
     },
     clear: function () {
       if (radioSession !== null) leaveRadio('cleared')
-      cancelSelection()
-      cancelNearby()
+      api.clearOnlineRequests()
       loadToken += 1
       cancelPendingFetch()
       abortCrossfade()
@@ -3439,8 +3512,7 @@ var mseFallbackToken = -1
     },
     destroy: function () {
       if (radioSession !== null) leaveRadio('destroyed')
-      cancelSelection()
-      cancelNearby()
+      api.clearOnlineRequests()
       leaderElection.stopLeaderElection()
       loadToken += 1
       cancelPendingFetch()

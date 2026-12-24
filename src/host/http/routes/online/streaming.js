@@ -65,32 +65,11 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         // 2) Miss: resolve the CDN URL and stream it through. Nothing is written here: a
         // song is cached only after /online/played says it was heard to its end.
 
-        let cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
-        let session = providerStore === undefined ? {} : await providerStore.session(provider)
-        // 酷狗的设备身份归移植源的桥（dfid/mid 都在它的会话里），这里不再补 session。
-        // Provider lookups occasionally fail on a transient network hiccup:
-        // retry once before surfacing the error.
-        let stream = null
-        // CDN 地址缓存：过期与空地址的判断都在 streamCache 里。
-        if (provider !== 'fnmusic' && !legacyStreamRequest) stream = streamCache.get(provider, id, quality)
-        if (stream === null) {
-          if (legacyStreamRequest) {
-            stream = await omni.legacyStream(provider, id)
-          } else {
-            for (let attempt = 0; attempt < 2; attempt += 1) {
-              try {
-                stream = await omni.stream(provider, id, { cookie, session }, quality)
-                break
-              } catch (error) {
-                if (attempt === 1) throw error
-                await new Promise((resolveDelay) => setTimeout(resolveDelay, 400))
-              }
-            }
-          }
-          if (provider !== 'fnmusic' && stream !== null && stream.url !== '') {
-            streamCache.remember(provider, id, quality, stream)
-          }
-        }
+        // Share the preflight URL. The initiating player owns retry timing and
+        // cancellation. In particular a provider refusal must never be retried here.
+        let stream = legacyStreamRequest
+          ? await omni.legacyStream(provider, id)
+          : await resolveStreamInfo(provider, id, quality)
         if (stream === null) stream = { url: '' }
         if (stream.url === '') {
           // No address: a copy of another quality is better than no song (Folia's
@@ -153,6 +132,14 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         }
         if (!upstream.ok) {
           streamCache.drop(provider, id, quality)
+          if (upstream.status === 429) {
+            const after = upstream.headers.get('retry-after')
+            const ms = Number.isFinite(Number(after)) ? Number(after) * 1000 : Date.parse(after) - Date.now()
+            if (upstream.body) await upstream.body.cancel().catch(() => {})
+            return err(res, 429, 'UPSTREAM_LIMIT', cdnFailureMessage(429), {
+              case: 'retry-later', upstreamStatus: 429, retryAfterMs: Math.max(0, ms || 0),
+            })
+          }
           // KuGou's current /song/url can hand back an old CDN object for a
           // still-existing hash. Folia resolves that case through its legacy
           // mobile play-info endpoint; do the same before degrading quality.
@@ -357,7 +344,8 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           502,
           'STREAM_FAILED',
           error instanceof Error ? error.message : '在线播放失败',
-          { case: failure.case },
+          { case: failure.case, status: Number(error?.status) || 0, retryAfterMs: Number(error?.retryAfterMs) || 0,
+            timedOut: error?.code === 'timeout' || error?.code === 'ETIMEDOUT' },
         )
       }
     }

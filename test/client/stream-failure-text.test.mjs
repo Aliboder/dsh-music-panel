@@ -17,7 +17,7 @@ const player = playerSrc()
 // Host 把分类放进错误体（message 保留上游原文）。
 const streaming = read('src/host/http/routes/online/streaming.js')
 assert.match(streaming, /const failure = onlineFailureOf\(provider, error\)/, 'the stream fallback classifies the failure')
-assert.match(streaming, /'STREAM_FAILED',[\s\S]{0,120}\{ case: failure\.case \}/, 'the case travels in the error payload')
+assert.match(streaming, /'STREAM_FAILED',[\s\S]{0,120}\{ case: failure\.case, status:[\s\S]{0,100}retryAfterMs:/, 'the case travels in the error payload')
 
 // 客户端优先用分类取本地化文案，分类不出才退回上游原文。
 assert.match(player, /body\.error\.case/, 'the client reads the failure case from the stream error')

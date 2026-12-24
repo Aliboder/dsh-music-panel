@@ -135,10 +135,11 @@ export function createOnlineRoutes(deps) {
   }
 
   /** 解决一次取流（不转发字节），供「播放前问一次」的 /online/stream-info 使用。 */
-  async function resolveStreamInfo(provider, id, quality) {
+  async function resolveStreamInfo(provider, id, quality, renew = false) {
     // The same level the stream route asks at: the preferred one, clamped to the levels the
     // source lists (Folia's omni.resolveAudioQuality).
     const level = omni.qualityFor(provider, quality)
+    if (renew) streamCache.drop(provider, id, level)
     const loader = async () => {
       const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
       const session = providerStore === undefined ? {} : await providerStore.session(provider)

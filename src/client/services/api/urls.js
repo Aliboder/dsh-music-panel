@@ -47,7 +47,8 @@ function onlineStreamInfo(provider, id, quality, options) {
       '&id=' +
       encodeURIComponent(id) +
       '&quality=' +
-      encodeURIComponent(level) + (options && options.prefetch ? '&prefetch=1' : ''),
+      encodeURIComponent(level) + (options && options.prefetch ? '&prefetch=1' : '') +
+      (options && options.renew ? '&renew=1' : ''),
     { signal: options && options.signal, acceptFailure: true },
   )
 }

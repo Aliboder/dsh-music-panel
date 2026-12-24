@@ -64,3 +64,58 @@ test('失败之后先给提示留时间再跳，连续失败到上限就停住',
   assert.equal(PlayerOnlineFailure.afterFailure('taken-down', { streak: 1, queueLength: 9 }).action, 'skip')
   assert.equal(PlayerOnlineFailure.afterFailure('subscription-required', { autoSkip: true, streak: 2, queueLength: 9 }).action, 'skip')
 })
+
+import { readFileSync } from 'node:fs'
+const bundleSource = readFileSync('src/client/audio/engine.bundle.js', 'utf8')
+const requestSource = readFileSync('src/client/services/player/engine/online-failure.js', 'utf8')
+
+function requests() {
+  const notices = []
+  const init = new Function('setTimeout', 'clearTimeout', bundleSource + '\n' + requestSource +
+    '\nreturn createOnlineRequests(__mpAudioBundle(), arguments[2])')
+  const policy = init((fn, delay) => { if (delay !== 1500) queueMicrotask(fn); return 1 }, () => {}, (key, arg) => notices.push([key, arg]))
+  return { policy, notices }
+}
+
+test('使用 Folia 重试间隔，超时只重试一次，登录失效不重试', async () => {
+  for (const [result, expected] of [
+    [{ case:'unreachable' }, [1,3]], [{ case:'unreachable', code:'timeout' }, [2]], [{ case:'sign-in-needed' }, []],
+  ]) {
+    const {policy, notices} = requests()
+    let count = 0
+    await policy.run('qq', {}, () => { count++; return { ok:false, ...result } })
+    assert.equal(count, 1 + expected.length)
+    assert.deepEqual(notices.map(n => n[1].seconds), expected)
+  }
+})
+
+test('平台限流、服务端错误、手动播放、磁盘缓存和清空播放数据各自独立', async () => {
+  const { policy } = requests()
+  const yes = () => ({ok:true})
+  await policy.run('qq', {prefetch:true}, () => ({ok:false,case:'unreachable',status:503}))
+  assert.ok(policy.cooling('qq','prefetch'))
+  assert.equal((await policy.run('qq', {}, yes)).ok, true)
+  await policy.run('qq', {}, () => ({ok:false,case:'retry-later',retryAfterMs:900000}))
+  const limited = await policy.run('qq', {}, yes)
+  assert.equal(limited.ok, false)
+  assert.ok(limited.retryAfterMs <= 600000)
+  assert.equal((await policy.run('qq', {cached:true}, yes)).ok, true)
+  assert.equal((await policy.run('netease', {}, yes)).ok, true)
+  policy.reset()
+  assert.equal(policy.cooling('qq','prefetch'), null)
+  assert.equal((await policy.run('qq', {}, yes)).ok, true)
+})
+
+test('取消重试不会再请求，迟到的限流结果不能在清空后写回', async () => {
+  const {policy} = requests()
+  const controller = new AbortController()
+  let count = 0
+  await assert.rejects(policy.run('qq', {signal:controller.signal}, () => {
+    count++
+    queueMicrotask(() => controller.abort())
+    return {ok:false, case:'unreachable'}
+  }), {name:'AbortError'})
+  assert.equal(count, 1)
+  await policy.run('qq', {}, () => { policy.reset(); return {ok:false,case:'retry-later',retryAfterMs:5000} })
+  assert.equal(policy.cooling('qq','play'), null)
+})

@@ -52,7 +52,7 @@ export function classifyOnlineFailure(facts = {}) {
   if (Number(facts.retryAfterMs) > 0 || status === 429) return { case: 'retry-later' }
   if (status >= 500) return { case: 'unreachable' }
   if (status >= 400) return { case: 'refused' }
-  if (code === 'network' || code === 'timeout') return { case: 'unreachable' }
+  if (['network', 'timeout', 'ETIMEDOUT', 'ECONNRESET', 'EAI_AGAIN', 'ENETUNREACH', 'ECONNREFUSED'].includes(code)) return { case: 'unreachable' }
   if (code === 'not-playable') return { case: 'no-audio' }
   if (typeof detail?.code === 'string' || typeof detail?.message === 'string') return { case: 'refused' }
   return { case: 'unknown' }

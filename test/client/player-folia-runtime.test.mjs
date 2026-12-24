@@ -451,14 +451,14 @@ test('网页端超过 10 MiB 的普通在线歌曲使用同源 HTTP 路径', asy
 })
 
 const localMedia = 'http://127.0.0.1:19876/media/' + 'a'.repeat(48)
-function desktopStream(t, cached = false) {
+function desktopStream(t, cached = false, probes = 1) {
   const saved = window.location
   window.location = { protocol: 'dsh-app:', href: 'dsh-app://app/', origin: 'dsh-app://app' }
   window.MediaSource = class { static isTypeSupported() { return true } }
   t.after(() => { window.location = saved; delete window.MediaSource })
   const size = 15 * 1024 * 1024
   const server = podcastServer(t, size, (index, reply) => {
-    if (index > 1) return reply()
+    if (index > probes) return reply()
     // 只给响应头，第一段永远不结束。若播放器等全曲下载，测试就无法拿到音源。
     const probe = new Response(new ReadableStream({ cancel() { server.cancelled = true } }), {
       headers: { 'content-type': 'audio/mpeg', 'x-music-total-bytes': String(size), 'x-music-seek-url': localMedia },
@@ -588,4 +588,34 @@ test('列表循环轻预取下一、下二和上一首，只解析地址，不�
   await new Promise(resolve => setTimeout(resolve, 480))
   assert.deepEqual(urls, order.slice(1))
   assert.equal(requests.length, 1)
+})
+
+test('原生网络错误只刷新一次地址，刷新期间改位置和暂停仍然有效', async t => {
+  const {audio, requests} = desktopStream(t, false, 2)
+  const fetchMock = globalThis.fetch
+  let renewals = 0
+  t.mock.method(globalThis, 'fetch', (url, options) => {
+    if (String(url).includes('renew=1')) renewals++
+    return fetchMock(url, options)
+  })
+  player.playPodcastList([episode('renew')], 0)
+  await settle()
+  audio.duration = 3497
+  audio.readyState = 1
+  audio.dispatch('loadedmetadata')
+  await settle()
+  player.seek(1810)
+  audio.error = {code:2, message:'network'}
+  audio.readyState = 0
+  audio.dispatch('error')
+  player.seek(1920)
+  player.pause()
+  await settle()
+  assert.equal(renewals, 1)
+  assert.equal(requests.length, 2)
+  audio.readyState = 1
+  audio.dispatch('loadedmetadata')
+  await settle()
+  assert.equal(audio.currentTime, 1920)
+  assert.equal(audio.paused, true)
 })

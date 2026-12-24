@@ -113,3 +113,72 @@ var PlayerOnlineFailure = (function () {
     MAX_CONSECUTIVE_SKIPS: MAX_CONSECUTIVE_SKIPS,
   }
 })()
+
+// Folia's request policy is bundled from its TypeScript. Only the transport,
+// cancellation and status messages depend on the DSH Host.
+function createOnlineRequests(policy, notify) {
+  var generation = 0
+  function reset() {
+    generation += 1
+    if (policy) policy.resetOnlineRequestCooldowns()
+  }
+  function cooling(provider, scope) {
+    return policy && policy.onlineRequestCooldown(provider, scope)
+  }
+  function wait(ms, signal) {
+    return new Promise(function (resolve) {
+      function done() {
+        clearTimeout(timer)
+        if (signal) signal.removeEventListener('abort', done)
+        resolve()
+      }
+      var timer = setTimeout(done, ms)
+      if (signal) signal.addEventListener('abort', done, { once: true })
+    })
+  }
+  async function run(provider, options, request) {
+    var signal = options.signal
+    var scope = options.prefetch ? 'prefetch' : 'play'
+    var version = generation
+    var delays = null
+    var slow = options.prefetch ? null : setTimeout(function () {
+      if (version === generation && !(signal && signal.aborted)) notify('online.preparingStream')
+    }, 1500)
+    try {
+      for (var attempt = 0; ; attempt++) {
+        if (signal && signal.aborted) throw signal.reason || new DOMException('Cancelled', 'AbortError')
+        var limit = !options.cached && cooling(provider, scope)
+        if (limit) return { ok: false, case: 'retry-later', retryAfterMs: limit.remainingMs }
+        var result
+        try {
+          result = await request()
+        } catch (error) {
+          if (error.name === 'AbortError' || (signal && signal.aborted)) throw error
+          result = { ok: false, case: 'unreachable', code: error.name === 'TimeoutError' ? 'timeout' : 'network' }
+        }
+        if (signal && signal.aborted) {
+          if (result && result.body && result.body.cancel) void result.body.cancel().catch(function () {})
+          throw signal.reason || new DOMException('Cancelled', 'AbortError')
+        }
+        if (!result || result.ok !== false || !policy || version !== generation) {
+          if (attempt && version === generation && result && result.ok !== false) notify('online.streamRecovered')
+          return result
+        }
+        var shown = { providerId: provider, case: result.case, facts: {
+          httpStatus: result.status, retryAfterMs: result.retryAfterMs,
+          timedOut: result.code === 'timeout' || result.code === 'ETIMEDOUT' || result.timedOut === true,
+        } }
+        policy.noteOnlineRequestCooldown(shown)
+        if (options.prefetch) return result
+        delays = delays || policy.autoRetryDelaysMs(shown)
+        if (!policy.autoRetryDelaysMs(shown).length || attempt >= delays.length) return result
+        clearTimeout(slow)
+        notify('online.retryingStream', { seconds: delays[attempt] / 1000 })
+        await wait(delays[attempt], signal)
+      }
+    } finally {
+      clearTimeout(slow)
+    }
+  }
+  return { run: run, reset: reset, cooling: cooling }
+}
