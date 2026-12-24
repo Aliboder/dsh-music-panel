@@ -98,6 +98,7 @@ await internals.loadFoliaVisual()
 const bg = internals.FOLIA_BG
 assert.ok(bg, 'the compiled Folia backgrounds bundle must load')
 assert.equal(typeof bg.VisualizerBackgroundRenderer, 'function')
+assert.ok(bg.FirstFrameContext.Provider, '播放页能接收 Folia 背景的首帧通知')
 assert.deepEqual(
   [...bg.VISUALIZER_BACKGROUND_MODE_IDS].sort(),
   ['common', 'latent', 'monet', 'nomand', 'sora', 'url'],

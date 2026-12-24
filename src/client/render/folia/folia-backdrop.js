@@ -137,6 +137,8 @@ function FoliaBackgroundStage(props) {
         zIndex: 0,
         overflow: 'hidden',
         pointerEvents: 'none',
+        opacity: props.frameReady === false ? 0 : undefined,
+        animation: props.frameReady === true ? 'mp-bg-in .16s ease-out both' : undefined,
       },
     },
     h(renderer, {
@@ -159,11 +161,37 @@ function renderFoliaBackground(props) {
   return h(FoliaBackgroundStage, props)
 }
 
+// 沿用 Folia VisualizerBackgroundTransition 的首帧约定。取色、解码期间先隐藏
+// 背景本身，面板和操作按钮照常进场。未声明需要等待的背景挂载即就绪。
+function FoliaOpeningBackground(props) {
+  var claimed = useRef(false)
+  var report = useMemo(function () {
+    return {
+      claim: function () { claimed.current = true },
+      drawn: function () { props.setFrameReady(true) },
+    }
+  }, [props.setFrameReady])
+  useLayoutEffect(function () {
+    if (!claimed.current) report.drawn()
+  }, [report])
+  useEffect(function () {
+    if (props.frameReady) return
+    // 上游 BACKGROUND_READY_LIMIT_MS，封面请求停滞时仍能显示背景。
+    var limit = setTimeout(report.drawn, 1000)
+    return function () { clearTimeout(limit) }
+  }, [props.frameReady, report])
+  return h(
+    FOLIA_BG.FirstFrameContext.Provider,
+    { value: report },
+    h(FoliaBackgroundStage, props),
+  )
+}
+
 /** The player page mounts this; it checks the bundle before the hook-bearing stage. */
 function FoliaBackgroundHost(props) {
   var ready = useFoliaBackgroundReady()
   if (props.hidden || !ready || foliaBackgroundRenderer() === null || typeof useMotionValue !== 'function') return null
-  return h(FoliaBackgroundStage, props)
+  return h(props.setFrameReady && FOLIA_BG.FirstFrameContext ? FoliaOpeningBackground : FoliaBackgroundStage, props)
 }
 
 

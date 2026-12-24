@@ -4,6 +4,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { loadFragment } from './helpers/fragment.mjs'
 import { prefsSrc } from './helpers/prefs-src.mjs'
 import { settingsSrc } from './helpers/settings-src.mjs'
 
@@ -20,8 +21,71 @@ test('performance defaults follow Folia', () => {
 test('the hidden player does not drive time or mount GPU stages', () => {
   const page = read('src/client/components/ui/now-playing/index.js')
   assert.match(page, /usePlayerTime\(props\.open === true && pageHidden !== true\)/)
-  assert.match(page, /var foliaBackdrop = props\.open === true && pageHidden !== true/)
-  assert.match(page, /var lyricStage = props\.open === true && staged === true && pageHidden !== true/)
+  assert.match(page, /var foliaBackdrop = presentation\.mounted/)
+  assert.match(page, /var lyricStage = presentation\.mounted/)
+  assert.match(page, /presentation\.visible && 'is-open'/)
+})
+
+test('播放页等首帧再滑入，滑出完成前保留画面，反向展开复用舞台', async () => {
+  const state = []
+  const timers = new Set()
+  const effects = []
+  let cursor
+  function effect(run, deps) {
+    const slot = cursor++
+    const old = effects[slot]
+    if (old && deps.every((value, i) => value === old.deps[i])) return
+    old?.cleanup?.()
+    effects[slot] = { deps, cleanup: run() }
+  }
+  const { useNowPlayingPresentation } = loadFragment('src/client/components/ui/now-playing/visuals.js', {
+    useState(initial) {
+      const slot = cursor++
+      return [state[slot] ?? initial, value => { state[slot] = value }]
+    },
+    useLayoutEffect: effect,
+    useEffect: effect,
+    setTimeout(fn) { timers.add(fn); return fn },
+    clearTimeout(fn) { timers.delete(fn) },
+  })
+  let animations = []
+  const panel = { current: { getAnimations: () => animations } }
+  function render(open, hidden = false) {
+    cursor = 0
+    return useNowPlayingPresentation(open, hidden, panel, true)
+  }
+  assert.equal(render(false).mounted, false)
+  const entry = render(true)
+  assert.ok(entry.mounted && !entry.visible)
+  entry.setStyleReady(true)
+  assert.equal(render(true).visible, false)
+  entry.setBackgroundReady(true)
+  render(true)
+  assert.ok(render(true).visible)
+  assert.equal(timers.size, 0)
+
+  let finish
+  animations = [{ transitionProperty: 'transform', finished: new Promise(resolve => { finish = resolve }) }]
+  const closing = render(false)
+  assert.ok(closing.mounted && !closing.visible)
+  assert.ok(render(true).visible)
+  finish()
+  await Promise.resolve()
+  assert.ok(render(true).visible, '旧动画不能卸载刚重新打开的舞台')
+  assert.ok(render(false).mounted)
+  await Promise.resolve()
+  assert.equal(render(false).mounted, false)
+
+  // 模拟慢分包、无动画以及窗口切到后台。
+  assert.equal(render(true).visible, false)
+  for (const fn of timers) fn()
+  assert.ok(render(true).visible)
+  animations = []
+  render(false)
+  assert.equal(render(false).mounted, false)
+  render(true)
+  assert.equal(render(true, true).mounted, false)
+  assert.equal(timers.size, 0)
 })
 
 // The sidebar waveform loop that used to live in app/plugin.js was retired when the panel

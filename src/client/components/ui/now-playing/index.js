@@ -6,7 +6,7 @@
 
 function NowPlaying(props) {
   var snap = usePlayerSnapshot()
-  var pageHiddenPair = useState(false)
+  var pageHiddenPair = useState(function () { return document.visibilityState === 'hidden' })
   var pageHidden = pageHiddenPair[0]
   var setPageHidden = pageHiddenPair[1]
   useEffect(function () {
@@ -174,26 +174,6 @@ function NowPlaying(props) {
     },
     [trackPath, track && track.onlineProvider, track && track.onlineId],
   )
-  var stagedPair = useState(false)
-  var staged = stagedPair[0]
-  var setStaged = stagedPair[1]
-  useEffect(
-    function () {
-      if (props.open !== true || pageHidden === true) {
-        setStaged(false)
-        return undefined
-      }
-      // Let the 320ms slide-in finish before starting the wave rAF. Starting it
-      // on the entrance frame competes with the paint and makes the page heavier.
-      var timer = setTimeout(function () {
-        setStaged(true)
-      }, 360)
-      return function () {
-        clearTimeout(timer)
-      }
-    },
-    [props.open, pageHidden],
-  )
 
   // The engine is the authority on what the mode applied (Folia's replayGainAppliedDb).
   var gainMode = prefs.replayGainMode === 'off' || prefs.replayGainMode === 'track' || prefs.replayGainMode === 'album' ? prefs.replayGainMode : 'auto'
@@ -250,24 +230,28 @@ function NowPlaying(props) {
   // 外观 · 随机 / 背景 / 歌舞台：输入只在 visuals.js 算一次，DSH 外层（聊天背景与待机
   // 全屏）复用同一份，播放页不再自己拼这些参数。
   var visuals = nowPlayingVisuals(snap, time, prefs, lyrics, offsetMs, cover, flowAccent, duration)
-  // The player page stays mounted while closed for its slide transition. Do not
-  // mount the WebGL/canvas backdrop until the page is actually open: its rAF and
-  // shader work otherwise keep running behind the panel and cause frame drops.
-  var foliaBackdrop = props.open === true && pageHidden !== true
-    ? h(FoliaBackgroundHost, visuals.backdrop)
+  var presentation = useNowPlayingPresentation(
+    props.open === true, pageHidden, npRef, !visuals.backdrop.hidden && visuals.backdrop.mode !== 'none',
+  )
+  // 波形仍等进场结束再启动，不和首帧争用绘制时间。
+  var [waveActive, setWaveActive] = useState(false)
+  useEffect(function () {
+    if (!presentation.mounted) setWaveActive(false)
+    if (!presentation.visible || waveActive) return
+    var timer = setTimeout(function () { setWaveActive(true) }, 360)
+    return function () { clearTimeout(timer) }
+  }, [presentation.mounted, presentation.visible, waveActive])
+  // 进场时背景和歌词同时挂载、各自按需加载。退场时也一起保留到面板滑出。
+  var foliaBackdrop = presentation.mounted
+    ? h(FoliaBackgroundHost, Object.assign({}, visuals.backdrop, {
+        frameReady: presentation.backgroundReady, setFrameReady: presentation.setBackgroundReady,
+      }))
     : null
   var lyricStyleId = visuals.styleId
-  // 进场时只预取选中样式的分包，舞台挂载后复用同一次请求（含失败结果）。
-  useEffect(function () {
-    if (props.open === true && pageHidden !== true && !staged) {
-      void mpLoadChunk(foliaStyleChunk(lyricStyleId))
-    }
-  }, [props.open, pageHidden, staged, lyricStyleId])
-  // Same for the lyric stage: canvas/three/pixi visualizers are expensive and
-  // must not render while the fullscreen player is hidden. Wait for the 360ms
-  // entrance before starting the stage (staged is set by the effect above).
-  var lyricStage = props.open === true && staged === true && pageHidden !== true
-    ? h(LyricStage, Object.assign({}, visuals.stage, { chromeVisible: chromeVisible }))
+  var lyricStage = presentation.mounted
+    ? h(LyricStage, Object.assign({}, visuals.stage, {
+        chromeVisible: chromeVisible, setFrameReady: presentation.setStyleReady,
+      }))
     : null
   // A broken visualizer must only lose its own stage, not blank the player page.
   var safeBackdrop = foliaBackdrop === null ? null : h(SilentBoundary, null, foliaBackdrop)
@@ -277,7 +261,7 @@ function NowPlaying(props) {
     {
       className: cx(
         'mp-np',
-        props.open === true && 'is-open',
+        presentation.visible && 'is-open',
         isFullscreen && 'is-fs',
         // 外观: the lyric style and backdrop mode come from the registry. A random
         // preference has already been resolved to a concrete id for this slice.
@@ -291,7 +275,7 @@ function NowPlaying(props) {
       ref: npRef,
       role: 'dialog',
       'aria-label': t('page.openPlayer'),
-      'aria-hidden': props.open === true ? 'false' : 'true',
+      'aria-hidden': presentation.visible ? 'false' : 'true',
       style: {
         '--mp-lyric-w': lyricWidth + 'px',
         '--mp-pane-gap-w': paneGap + 'px',
@@ -391,7 +375,7 @@ function NowPlaying(props) {
           track: track,
           duration: duration,
           time: time,
-          staged: staged,
+          staged: waveActive,
           coverImgRef: coverImgRef,
         }),
         h(NpSecondaryActions, {

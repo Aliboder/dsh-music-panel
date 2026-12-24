@@ -195,6 +195,9 @@ function foliaPendoloRenderer() {
 }
 
 function FoliaPendoloStage(props) {
+  useLayoutEffect(function () {
+    if (props.setFrameReady) props.setFrameReady(true)
+  }, [props.setFrameReady])
   var snapshot = usePlayerSnapshot()
   var clock = useMotionValue(0)
   // Folia's lyric clock is offset-applied; the player's active line already is.

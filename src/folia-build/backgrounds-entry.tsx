@@ -1,4 +1,5 @@
 import VisualizerBackgroundRenderer from '../../folia/src/components/visualizer/backgrounds/VisualizerBackgroundRenderer';
+export { FirstFrameContext } from '../../folia/src/components/visualizer/styleTransition/firstFrame';
 import {
     DEFAULT_VISUALIZER_BACKGROUND_MODE,
     VISUALIZER_BACKGROUND_REGISTRY,

@@ -3,6 +3,9 @@
  */
 
 function FoliaStyleStage(props) {
+  useLayoutEffect(function () {
+    if (props.setFrameReady) props.setFrameReady(true)
+  }, [props.setFrameReady])
   var snapshot = usePlayerSnapshot()
   var clock = useMotionValue(0)
   // The player's per-song lyric offset. Folia's playback engine exposes ONE shared,

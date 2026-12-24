@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "8dd5a95cc8cf"
+    var CLIENT_BUILD = "3a6392ffa855"
 
     // ── src/client/app/runtime.js
     /**
@@ -21401,6 +21401,9 @@ window.__ModuleLoader__.load({
     }
 
     function FoliaPendoloStage(props) {
+      useLayoutEffect(function () {
+        if (props.setFrameReady) props.setFrameReady(true)
+      }, [props.setFrameReady])
       var snapshot = usePlayerSnapshot()
       var clock = useMotionValue(0)
       // Folia's lyric clock is offset-applied; the player's active line already is.
@@ -22094,6 +22097,9 @@ window.__ModuleLoader__.load({
      */
 
     function FoliaStyleStage(props) {
+      useLayoutEffect(function () {
+        if (props.setFrameReady) props.setFrameReady(true)
+      }, [props.setFrameReady])
       var snapshot = usePlayerSnapshot()
       var clock = useMotionValue(0)
       // The player's per-song lyric offset. Folia's playback engine exposes ONE shared,
@@ -22782,6 +22788,8 @@ window.__ModuleLoader__.load({
             zIndex: 0,
             overflow: 'hidden',
             pointerEvents: 'none',
+            opacity: props.frameReady === false ? 0 : undefined,
+            animation: props.frameReady === true ? 'mp-bg-in .16s ease-out both' : undefined,
           },
         },
         h(renderer, {
@@ -22804,11 +22812,37 @@ window.__ModuleLoader__.load({
       return h(FoliaBackgroundStage, props)
     }
 
+    // 沿用 Folia VisualizerBackgroundTransition 的首帧约定。取色、解码期间先隐藏
+    // 背景本身，面板和操作按钮照常进场。未声明需要等待的背景挂载即就绪。
+    function FoliaOpeningBackground(props) {
+      var claimed = useRef(false)
+      var report = useMemo(function () {
+        return {
+          claim: function () { claimed.current = true },
+          drawn: function () { props.setFrameReady(true) },
+        }
+      }, [props.setFrameReady])
+      useLayoutEffect(function () {
+        if (!claimed.current) report.drawn()
+      }, [report])
+      useEffect(function () {
+        if (props.frameReady) return
+        // 上游 BACKGROUND_READY_LIMIT_MS，封面请求停滞时仍能显示背景。
+        var limit = setTimeout(report.drawn, 1000)
+        return function () { clearTimeout(limit) }
+      }, [props.frameReady, report])
+      return h(
+        FOLIA_BG.FirstFrameContext.Provider,
+        { value: report },
+        h(FoliaBackgroundStage, props),
+      )
+    }
+
     /** The player page mounts this; it checks the bundle before the hook-bearing stage. */
     function FoliaBackgroundHost(props) {
       var ready = useFoliaBackgroundReady()
       if (props.hidden || !ready || foliaBackgroundRenderer() === null || typeof useMotionValue !== 'function') return null
-      return h(FoliaBackgroundStage, props)
+      return h(props.setFrameReady && FOLIA_BG.FirstFrameContext ? FoliaOpeningBackground : FoliaBackgroundStage, props)
     }
 
     // ── src/client/styles/look.js
@@ -46592,6 +46626,59 @@ window.__ModuleLoader__.load({
 
     // ── src/client/components/ui/now-playing/visuals.js
     /**
+     * 打开就准备画面，首帧就绪后滑入。慢分包或封面不能一直挡住播放控件。
+     * 退出对齐 Folia useLibraryOcclusionSettled：完全遮住后才卸载，反向打开立即复用。
+     */
+    function useNowPlayingPresentation(open, pageHidden, panelRef, needsBackground) {
+      var [shown, setShown] = useState(false)
+      var [backgroundReady, setBackgroundReady] = useState(false)
+      var [styleReady, setStyleReady] = useState(false)
+      var mounted = !pageHidden && (open || shown)
+      useLayoutEffect(function () {
+        if (!mounted) {
+          setShown(false)
+          setBackgroundReady(false)
+          setStyleReady(false)
+        } else if (open && styleReady && (!needsBackground || backgroundReady)) {
+          setShown(true)
+        }
+      }, [mounted, open, styleReady, needsBackground, backgroundReady])
+      useEffect(function () {
+        if (!mounted || !open || shown) return
+        var timer = setTimeout(function () { setShown(true) }, 120)
+        return function () { clearTimeout(timer) }
+      }, [mounted, open, shown])
+
+      useLayoutEffect(function () {
+        if (open || !mounted) return
+        var panel = panelRef.current
+        if (panel && typeof panel.getAnimations === 'function') {
+          var slide = panel.getAnimations().find(function (animation) {
+            return animation.transitionProperty === 'transform'
+          })
+          if (!slide) {
+            setShown(false)
+            return
+          }
+          var active = true
+          function finish() { if (active) setShown(false) }
+          slide.finished.then(finish, finish)
+          return function () { active = false }
+        }
+        // 无法读取 CSS 过渡的宿主沿用 Folia 的时长加余量。
+        var timer = setTimeout(function () { setShown(false) }, 320 + 50)
+        return function () { clearTimeout(timer) }
+      }, [open, mounted, panelRef])
+      return {
+        mounted: mounted,
+        visible: open && shown,
+        backgroundReady: backgroundReady,
+        setBackgroundReady: setBackgroundReady,
+        setStyleReady: setStyleReady,
+      }
+    }
+
+    /**
      * 播放页与 DSH 外层（聊天背景、待机全屏）共用的舞台输入。
      *
      * 样式、背景、时钟与舞台参数只在这里算一次：两处画的是同一份歌词、同一个主题、
@@ -46678,7 +46765,7 @@ window.__ModuleLoader__.load({
 
     function NowPlaying(props) {
       var snap = usePlayerSnapshot()
-      var pageHiddenPair = useState(false)
+      var pageHiddenPair = useState(function () { return document.visibilityState === 'hidden' })
       var pageHidden = pageHiddenPair[0]
       var setPageHidden = pageHiddenPair[1]
       useEffect(function () {
@@ -46846,26 +46933,6 @@ window.__ModuleLoader__.load({
         },
         [trackPath, track && track.onlineProvider, track && track.onlineId],
       )
-      var stagedPair = useState(false)
-      var staged = stagedPair[0]
-      var setStaged = stagedPair[1]
-      useEffect(
-        function () {
-          if (props.open !== true || pageHidden === true) {
-            setStaged(false)
-            return undefined
-          }
-          // Let the 320ms slide-in finish before starting the wave rAF. Starting it
-          // on the entrance frame competes with the paint and makes the page heavier.
-          var timer = setTimeout(function () {
-            setStaged(true)
-          }, 360)
-          return function () {
-            clearTimeout(timer)
-          }
-        },
-        [props.open, pageHidden],
-      )
 
       // The engine is the authority on what the mode applied (Folia's replayGainAppliedDb).
       var gainMode = prefs.replayGainMode === 'off' || prefs.replayGainMode === 'track' || prefs.replayGainMode === 'album' ? prefs.replayGainMode : 'auto'
@@ -46922,24 +46989,28 @@ window.__ModuleLoader__.load({
       // 外观 · 随机 / 背景 / 歌舞台：输入只在 visuals.js 算一次，DSH 外层（聊天背景与待机
       // 全屏）复用同一份，播放页不再自己拼这些参数。
       var visuals = nowPlayingVisuals(snap, time, prefs, lyrics, offsetMs, cover, flowAccent, duration)
-      // The player page stays mounted while closed for its slide transition. Do not
-      // mount the WebGL/canvas backdrop until the page is actually open: its rAF and
-      // shader work otherwise keep running behind the panel and cause frame drops.
-      var foliaBackdrop = props.open === true && pageHidden !== true
-        ? h(FoliaBackgroundHost, visuals.backdrop)
+      var presentation = useNowPlayingPresentation(
+        props.open === true, pageHidden, npRef, !visuals.backdrop.hidden && visuals.backdrop.mode !== 'none',
+      )
+      // 波形仍等进场结束再启动，不和首帧争用绘制时间。
+      var [waveActive, setWaveActive] = useState(false)
+      useEffect(function () {
+        if (!presentation.mounted) setWaveActive(false)
+        if (!presentation.visible || waveActive) return
+        var timer = setTimeout(function () { setWaveActive(true) }, 360)
+        return function () { clearTimeout(timer) }
+      }, [presentation.mounted, presentation.visible, waveActive])
+      // 进场时背景和歌词同时挂载、各自按需加载。退场时也一起保留到面板滑出。
+      var foliaBackdrop = presentation.mounted
+        ? h(FoliaBackgroundHost, Object.assign({}, visuals.backdrop, {
+            frameReady: presentation.backgroundReady, setFrameReady: presentation.setBackgroundReady,
+          }))
         : null
       var lyricStyleId = visuals.styleId
-      // 进场时只预取选中样式的分包，舞台挂载后复用同一次请求（含失败结果）。
-      useEffect(function () {
-        if (props.open === true && pageHidden !== true && !staged) {
-          void mpLoadChunk(foliaStyleChunk(lyricStyleId))
-        }
-      }, [props.open, pageHidden, staged, lyricStyleId])
-      // Same for the lyric stage: canvas/three/pixi visualizers are expensive and
-      // must not render while the fullscreen player is hidden. Wait for the 360ms
-      // entrance before starting the stage (staged is set by the effect above).
-      var lyricStage = props.open === true && staged === true && pageHidden !== true
-        ? h(LyricStage, Object.assign({}, visuals.stage, { chromeVisible: chromeVisible }))
+      var lyricStage = presentation.mounted
+        ? h(LyricStage, Object.assign({}, visuals.stage, {
+            chromeVisible: chromeVisible, setFrameReady: presentation.setStyleReady,
+          }))
         : null
       // A broken visualizer must only lose its own stage, not blank the player page.
       var safeBackdrop = foliaBackdrop === null ? null : h(SilentBoundary, null, foliaBackdrop)
@@ -46949,7 +47020,7 @@ window.__ModuleLoader__.load({
         {
           className: cx(
             'mp-np',
-            props.open === true && 'is-open',
+            presentation.visible && 'is-open',
             isFullscreen && 'is-fs',
             // 外观: the lyric style and backdrop mode come from the registry. A random
             // preference has already been resolved to a concrete id for this slice.
@@ -46963,7 +47034,7 @@ window.__ModuleLoader__.load({
           ref: npRef,
           role: 'dialog',
           'aria-label': t('page.openPlayer'),
-          'aria-hidden': props.open === true ? 'false' : 'true',
+          'aria-hidden': presentation.visible ? 'false' : 'true',
           style: {
             '--mp-lyric-w': lyricWidth + 'px',
             '--mp-pane-gap-w': paneGap + 'px',
@@ -47063,7 +47134,7 @@ window.__ModuleLoader__.load({
               track: track,
               duration: duration,
               time: time,
-              staged: staged,
+              staged: waveActive,
               coverImgRef: coverImgRef,
             }),
             h(NpSecondaryActions, {

@@ -1,4 +1,57 @@
 /**
+ * 打开就准备画面，首帧就绪后滑入。慢分包或封面不能一直挡住播放控件。
+ * 退出对齐 Folia useLibraryOcclusionSettled：完全遮住后才卸载，反向打开立即复用。
+ */
+function useNowPlayingPresentation(open, pageHidden, panelRef, needsBackground) {
+  var [shown, setShown] = useState(false)
+  var [backgroundReady, setBackgroundReady] = useState(false)
+  var [styleReady, setStyleReady] = useState(false)
+  var mounted = !pageHidden && (open || shown)
+  useLayoutEffect(function () {
+    if (!mounted) {
+      setShown(false)
+      setBackgroundReady(false)
+      setStyleReady(false)
+    } else if (open && styleReady && (!needsBackground || backgroundReady)) {
+      setShown(true)
+    }
+  }, [mounted, open, styleReady, needsBackground, backgroundReady])
+  useEffect(function () {
+    if (!mounted || !open || shown) return
+    var timer = setTimeout(function () { setShown(true) }, 120)
+    return function () { clearTimeout(timer) }
+  }, [mounted, open, shown])
+
+  useLayoutEffect(function () {
+    if (open || !mounted) return
+    var panel = panelRef.current
+    if (panel && typeof panel.getAnimations === 'function') {
+      var slide = panel.getAnimations().find(function (animation) {
+        return animation.transitionProperty === 'transform'
+      })
+      if (!slide) {
+        setShown(false)
+        return
+      }
+      var active = true
+      function finish() { if (active) setShown(false) }
+      slide.finished.then(finish, finish)
+      return function () { active = false }
+    }
+    // 无法读取 CSS 过渡的宿主沿用 Folia 的时长加余量。
+    var timer = setTimeout(function () { setShown(false) }, 320 + 50)
+    return function () { clearTimeout(timer) }
+  }, [open, mounted, panelRef])
+  return {
+    mounted: mounted,
+    visible: open && shown,
+    backgroundReady: backgroundReady,
+    setBackgroundReady: setBackgroundReady,
+    setStyleReady: setStyleReady,
+  }
+}
+
+/**
  * 播放页与 DSH 外层（聊天背景、待机全屏）共用的舞台输入。
  *
  * 样式、背景、时钟与舞台参数只在这里算一次：两处画的是同一份歌词、同一个主题、
