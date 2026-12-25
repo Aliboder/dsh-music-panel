@@ -162,6 +162,12 @@ export function createOnlineAdapter(spec) {
       const { cookie, session } = parts(ctx)
       return call('onlineLikedIds', cookie, session)
     },
+    ...(typeof protocol.onlineLikedCount === 'function' ? {
+      likedCount(ctx) {
+        const { cookie, session } = parts(ctx)
+        return call('onlineLikedCount', cookie, session)
+      },
+    } : {}),
     setLiked(song, on, ctx) {
       const { cookie, session } = parts(ctx)
       return call('setOnlineLiked', song, on, cookie, session)

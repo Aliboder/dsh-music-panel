@@ -294,6 +294,11 @@ export async function onlineLiked(provider, id, cookie = '', session = {}) {
   return ids.some((value) => String(value).toLowerCase() === target)
 }
 
+export async function onlineLikedCount(provider, cookie = '', session = {}) {
+  try { return await capability('library@1').getLikedSongCount(userIdOf(session) || undefined) }
+  catch (error) { throw kugouError(error) }
+}
+
 /** 喜欢的全部歌键，形状与客户端 track.path 一致：online:<源>:<小写 hash>。 */
 export async function onlineLikedIds(provider, cookie = '', session = {}) {
   const ids = await likedIdsOf(session)

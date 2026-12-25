@@ -71,14 +71,32 @@ export function applyLibraryFamily(source, ctx) {
     }
   }
   if (declared.likes) {
-    source.likedIds = async () => {
+    source.likedSnapshot = async () => {
       try {
         const answered = await library.getLikedSongIds((await currentAccountId()) || undefined)
-        const ids = Array.isArray(answered) ? answered : (Array.isArray(answered?.ids) ? answered.ids : [])
-        return ids.map((id) => 'online:' + sourceId + ':' + String(id))
+        const ids = Array.isArray(answered) ? answered : answered?.ids
+        if (!Array.isArray(ids)) throw new Error('喜欢列表缺少歌曲 ID')
+        return {
+          ids: ids.map((id) => 'online:' + sourceId + ':' + String(id)),
+          whole: Array.isArray(answered) || answered.whole === true,
+        }
       } catch (error) { throw foliaError(error, sourceId) }
     }
+    source.likedIds = async () => (await source.likedSnapshot()).ids
+    if (hasMethod(library, 'getLikedSongCount')) {
+      source.likedCount = async () => {
+        try { return await library.getLikedSongCount((await currentAccountId()) || undefined) }
+        catch (error) { throw foliaError(error, sourceId) }
+      }
+    }
+    if (hasMethod(library, 'areSongsLiked')) {
+      source.areSongsLiked = async ids => {
+        try { return await library.areSongsLiked(ids) }
+        catch (error) { throw foliaError(error, sourceId) }
+      }
+    }
     source.liked = async (id) => {
+      if (source.areSongsLiked) return (await source.areSongsLiked([String(id)]))[String(id)] === true
       const ids = await source.likedIds()
       return ids.includes('online:' + sourceId + ':' + String(id))
     }

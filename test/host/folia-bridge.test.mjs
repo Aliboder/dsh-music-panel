@@ -14,6 +14,8 @@
 
 import assert from 'node:assert/strict'
 import { createFoliaSource } from '../../src/host/providers/sources/folia-bridge/bridge.js'
+import { createOmni } from '../../src/host/providers/sources/omni.js'
+import { playlistRowOf } from '../../src/host/providers/sources/folia-bridge/dto.js'
 
 const texts = { resolveText: (value) => String(value ?? '') }
 const song = (id, extra = {}) => ({
@@ -198,6 +200,29 @@ const source = createFoliaSource({ definition, sourceId: 'netease', texts, quali
   assert.deepEqual(await source.chorus('s1'), [[1000, 2000]])
 }
 
+{
+  const provider = createFoliaSource({
+    definition: { capabilities: { 'library@1': {
+      async getLikedSongIds() { return { ids: ['1'], whole: false } },
+      async getLikedSongCount() { return 45 },
+      async areSongsLiked(ids) { return Object.fromEntries(ids.map(id => [id, id === '2'])) },
+    } } }, sourceId: 'qq', texts,
+  })
+  const omni = createOmni({ get: () => provider })
+  assert.deepEqual(await omni.likedSnapshot('qq', {}), {
+    ids: ['online:qq:1'], whole: false, canCheck: true, canCount: true,
+  })
+  assert.deepEqual(await omni.likedIds('qq', {}), ['online:qq:1'])
+  assert.equal(await omni.likedCount('qq', {}), 45)
+  assert.deepEqual(await omni.areSongsLiked('qq', ['1', '2'], {}), { 1: false, 2: true })
+  assert.equal(await omni.liked('qq', '2', {}), true)
+  const stars = createOmni({ get: () => ({ likedIds: async () => ['online:navidrome:s'] }) })
+  assert.deepEqual(await stars.likedSnapshot('navidrome', {}), {
+    ids: ['online:navidrome:s'], whole: true, canCheck: false, canCount: false,
+  })
+  assert.equal(playlistRowOf({ id: 1, name: '我喜欢的摇滚' }, 'netease', texts).isLike, false)
+  assert.equal(playlistRowOf({ id: 2, name: 'Favorites', isLiked: true }, 'netease', texts).isLike, true)
+}
 console.log('folia-bridge.test ok')
 
 // ── 没登录时读个人数据：报 auth-required，不是「Invalid id: undefined」 ──────────

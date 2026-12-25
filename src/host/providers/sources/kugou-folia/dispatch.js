@@ -33,6 +33,7 @@ export const protocol = Object.freeze({
   playlistSongsPage: library.playlistSongsPage,
   onlineLiked: library.onlineLiked,
   onlineLikedIds: library.onlineLikedIds,
+  onlineLikedCount: library.onlineLikedCount,
   setOnlineLiked: library.setOnlineLiked,
   addOnlineSongToPlaylist: library.addOnlineSongToPlaylist,
   removeOnlineSongFromPlaylist: library.removeOnlineSongFromPlaylist,

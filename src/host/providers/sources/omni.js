@@ -229,6 +229,16 @@ export function createOmni(registry) {
     },
     liked: route('liked'),
     likedIds: route('likedIds'),
+    async likedSnapshot(sourceId, ctx) {
+      const source = registry.get(sourceId)
+      // 旧适配器的星标和酷狗哈希均读到底才返回。Folia 还会明确报告部分结果。
+      const result = typeof source?.likedSnapshot === 'function'
+        ? await dispatch(sourceId, 'likedSnapshot', [ctx])
+        : { ids: await dispatch(sourceId, 'likedIds', [ctx]), whole: true }
+      return { ...result, canCount: typeof source.likedCount === 'function', canCheck: typeof source.areSongsLiked === 'function' }
+    },
+    likedCount: route('likedCount'),
+    areSongsLiked: route('areSongsLiked'),
     setLiked: route('setLiked'),
     addToPlaylist: route('addToPlaylist'),
   removeFromPlaylist: route('removeFromPlaylist'),

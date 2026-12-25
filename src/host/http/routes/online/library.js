@@ -280,8 +280,18 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
       try {
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
-        const ids = await omni.likedIds(provider, { cookie, session })
-        return ok(res, 200, { ok: true, ids })
+        if (params.get('count') === '1') {
+          const count = await omni.likedCount(provider, { cookie, session })
+          return ok(res, 200, { ok: true, count })
+        }
+        const checks = params.getAll('check')
+        if (checks.length) {
+          if (checks.length > 50 || checks.some(id => !id.trim())) return err(res, 400, 'BAD_REQUEST', '无效的收藏检查范围')
+          const states = await omni.areSongsLiked(provider, checks, { cookie, session })
+          return ok(res, 200, { ok: true, states })
+        }
+        const snapshot = await omni.likedSnapshot(provider, { cookie, session })
+        return ok(res, 200, { ok: true, ...snapshot })
       } catch (error) {
         return err(res, 502, 'LIKE_LIST_FAILED', error instanceof Error ? error.message : '喜欢列表读取失败')
       }

@@ -194,7 +194,8 @@ export function playlistRowOf(collection, sourceId, texts, canAddToPlaylist) {
   const item = collection && typeof collection === 'object' ? collection : {}
   const name = textOf(texts, item.name)
   const isOwned = item.isOwned === true
-  const isLike = item.isLiked === true || /^我喜欢/.test(name)
+  // 只信音源按账号和系统歌单类型给出的标记，普通歌单可以取任意名字。
+  const isLike = item.isLiked === true
   // Folia's omni filters with mutations.canAddToPlaylist(collection) ?? true: a provider
   // without an ownership rule (NetEase) offers every playlist; a provider with one
   // (QQ/KuGou) decides per row. Keep the like row out of the picker; it has its own heart.
