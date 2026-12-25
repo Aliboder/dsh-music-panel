@@ -259,6 +259,7 @@ function SettingsSheet(props) {
       confirm: 'clear-all',
       confirmTrash: deleteOriginals ? resetTrash.revision : undefined,
     })
+      .then(function () { return mpClearImages(true) })
       .then(function () {
         // Discard the session's seen ids and any in-flight continuation
         // before the short delay leading up to the window reload.
@@ -664,13 +665,14 @@ function SettingsSheet(props) {
     }
     // The Host config in memory is the copy the cache page last read; fetch it fresh so an
     // export made from another tab still carries roots/hiddenRoots/watchFolders.
-    loadConfig().then(function (hostConfig) {
+    setBackupBusy(true)
+    loadConfig().then(async function (hostConfig) {
       try {
         var payload = {
           format: 'dsh-music-panel.backup',
           version: 1,
           at: new Date().toISOString(),
-          prefs: readPrefs(),
+          prefs: await mpBackupImagePrefs(),
           host: hostConfig || library.config || {},
         }
         var url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
@@ -688,7 +690,7 @@ function SettingsSheet(props) {
       } catch (error) {
         showToast(errorText(error))
       }
-    })
+    }).catch(mpImageFailure).finally(function () { setBackupBusy(false) })
   }
 
   function pickBackupFile() {
@@ -728,8 +730,7 @@ function SettingsSheet(props) {
             return saveHostConfig(patch)
           })
         }
-        restoreHost().then(function (body) {
-          setBackupBusy(false)
+        restoreHost().then(async function (body) {
           if (!body) return
           var source = parsed.prefs && typeof parsed.prefs === 'object' ? parsed.prefs : {}
           var allowed = typeof prefKeys === 'function' ? prefKeys() : []
@@ -737,12 +738,14 @@ function SettingsSheet(props) {
           allowed.forEach(function (key) {
             if (source[key] !== undefined) prefsPatch[key] = source[key]
           })
-          if (Object.keys(prefsPatch).length > 0) setPrefs(prefsPatch)
+          if (Object.keys(prefsPatch).length > 0) {
+            await mpRestoreImagePrefs(prefsPatch)
+          }
           setBackupOpen(false)
           var skipped = Array.isArray(body.skippedRoots) ? body.skippedRoots.length : 0
           showToast(skipped > 0 ? t('data.backupImportedSkipped', { n: skipped }) : t('data.backupImported'))
           void loadLibrary(true)
-        })
+        }).catch(mpImageFailure).finally(function () { setBackupBusy(false) })
       } catch (error) {
         setBackupBusy(false)
         showToast(errorText(error))

@@ -1,5 +1,6 @@
 // 在真实 Chromium 里运行提交进仓的客户端与三个按需分包，使用合成的时间轴和封面。
 // 运行 npm run test:visualizers；可用 DSH_CHROME_PATH 指定 Chromium 或用参数筛选样式。
+import { checkStageImages } from './visualizer-checks.mjs'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -94,7 +95,7 @@ try {
     return Object.keys(api.FOLIA_STYLES.FOLIA_STYLE_ENTRIES)
   })
   assert.equal(modes.length, 19)
-  const selected = process.argv.slice(2)
+  const selected = process.argv.slice(2).filter(value => !value.startsWith('--'))
   for (const mode of selected.length ? selected : modes) {
     await page.evaluate(mode => show(mode), mode)
     const layer = page.locator('[data-visualizer-style="' + mode + '"]:not([inert])')
@@ -228,6 +229,7 @@ try {
       throw error
     }
   }
+  if (process.argv.includes('--images')) await checkStageImages(page)
   console.log('歌词舞台渲染通过')
 } finally {
   await browser.close()

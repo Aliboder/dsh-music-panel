@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.6"
-    var CLIENT_BUILD = "1529002b0c71"
+    var CLIENT_BUILD = "5a5b5a841239"
 
     // ── src/client/app/runtime.js
     /**
@@ -1689,6 +1689,13 @@ window.__ModuleLoader__.load({
         'data.cacheSongs': '已缓存歌曲',
         'data.cacheSongsDesc': '已缓存音频的歌曲数。',
         'data.cacheSongsValue': '{songs} 首 · {size}',
+        'data.imageRow': '歌词舞台图片',
+        'data.imageClear': '清空舞台图片',
+        'data.imageClearHint': '移除自定义人像、背景、图层、头像和表情，恢复这些图片的默认来源。',
+        'data.imageFailed': '无法保存或读取舞台图片',
+        'data.imageInvalid': '请选择受支持且可正常打开的图片',
+        'data.imageLimit': '图片总数不能超过 {n} 张',
+        'data.imageMissing': '部分图片文件已丢失，请重新选择',
         'data.cacheCleared': '已清空',
         'data.rowPlaylists': '歌单数据',
         'data.rowLyrics': '歌词',
@@ -1718,9 +1725,9 @@ window.__ModuleLoader__.load({
         'data.watchEnableDesc': '运行期间自动检查发生变化的音乐目录，只重新读取新增或修改的歌曲。',
         'data.backupTitle': '备份与导入',
         'data.backupRow': '设置备份',
-        'data.backupDesc': '导出/导入设置，不含缓存与登录凭据。',
+        'data.backupDesc': '导出或导入设置和自定义图片，不含缓存与登录凭据。',
         'data.backupOpen': '管理',
-        'data.backupHint': '备份设置与目录；导入不删缓存与登录。',
+        'data.backupHint': '备份设置、目录和歌词舞台图片，导入不删缓存与登录。',
         'data.backupExport': '导出备份',
         'data.backupImport': '导入备份',
         'data.backupExported': '备份已导出',
@@ -4172,6 +4179,13 @@ window.__ModuleLoader__.load({
         'data.cacheSongs': 'Cached songs',
         'data.cacheSongsDesc': 'Number of songs with cached audio.',
         'data.cacheSongsValue': '{songs} songs · {size}',
+        'data.imageRow': 'Stage images',
+        'data.imageClear': 'Clear stage images',
+        'data.imageClearHint': 'Remove portraits, backgrounds, layers, avatars and emoji, and restore their default sources.',
+        'data.imageFailed': 'Could not save or read stage images',
+        'data.imageInvalid': 'Select a supported, readable image',
+        'data.imageLimit': 'Use at most {n} images in total',
+        'data.imageMissing': 'Some images are missing. Select them again.',
         'data.cacheCleared': 'Cleared',
         'data.rowPlaylists': 'Playlist data',
         'data.rowLyrics': 'Lyrics',
@@ -4201,9 +4215,9 @@ window.__ModuleLoader__.load({
         'data.watchEnableDesc': 'While running, check changed music folders and read tags only for new or modified tracks.',
         'data.backupTitle': 'Backup & import',
         'data.backupRow': 'Settings backup',
-        'data.backupDesc': 'Export/import settings without cache or sign-ins.',
+        'data.backupDesc': 'Export/import settings and custom images without cache or sign-ins.',
         'data.backupOpen': 'Manage',
-        'data.backupHint': 'Backs up settings and folders; import keeps cache and sign-ins.',
+        'data.backupHint': 'Backs up settings, folders and stage images. Import keeps cache and sign-ins.',
         'data.backupExport': 'Export backup',
         'data.backupImport': 'Import backup',
         'data.backupExported': 'Backup exported',
@@ -23312,6 +23326,7 @@ window.__ModuleLoader__.load({
         simulatedBeat: true,
       },
       monetPortraitImage: null,
+      monetBackgroundImage: null,
       monetTuning: {
         customDescription: '',
         keywordColoringEnabled: true,
@@ -24139,7 +24154,7 @@ window.__ModuleLoader__.load({
           // Best effort only.
         }
       }
-      return merged
+      return typeof mpHydrateImages === 'function' ? mpHydrateImages(merged) : merged
     }
 
     /** The settings a backup may carry; unknown keys in an imported file are ignored. */
@@ -24162,7 +24177,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function savePrefs(patch) {
+    function savePrefs(patch, strict) {
       var next = readPrefs()
       if (patch !== null && typeof patch === 'object') {
         Object.keys(patch).forEach(function (key) {
@@ -24171,12 +24186,303 @@ window.__ModuleLoader__.load({
       }
       normalizeAmbientLyricsPrefs(next)
       try {
-        window.localStorage.setItem(PREFS_KEY, JSON.stringify(next))
+        window.localStorage.setItem(PREFS_KEY, JSON.stringify(typeof mpStoredImagePrefs === 'function' ? mpStoredImagePrefs(next) : next))
       } catch (error) {
+        if (strict) throw error
         // Private mode / quota: preferences are best effort.
       }
       if (prefsStore !== undefined) prefsStore.set(next)
       return next
+    }
+
+    // ── src/client/stores/visual-assets.js
+    // Folia services/visualizerImageAsset.ts 的 Blob 存储方式。DSH 的备份和清理以插件为界，
+    // 使用独立数据库。偏好只保存引用，运行时才给样式创建 URL。
+    var MP_IMAGE_SLOTS = {
+      monetPortraitImage: 1, monetBackgroundImage: 1, temperaLayerImageAssets: 16,
+      cappellaCustomEmojiImages: 24, cappellaCustomAvatarImages: 8,
+    }
+    var MP_IMAGE_DB = 'dsh-music.visual-assets.v1'
+    var mpImageUrls = new Map()
+    var mpImageQueue = Promise.resolve()
+
+    function mpQueueImages(action) {
+      var result = mpImageQueue.then(action)
+      mpImageQueue = result.catch(function () {})
+      return result
+    }
+
+    function mpImageTransaction(mode, action) {
+      return new Promise(function (resolve, reject) {
+        var open = window.indexedDB.open(MP_IMAGE_DB, 1)
+        open.onupgradeneeded = function () { open.result.createObjectStore('images') }
+        open.onerror = function () { reject(open.error) }
+        open.onsuccess = function () {
+          var db = open.result
+          try {
+            var tx = db.transaction('images', mode)
+            tx.oncomplete = function () { resolve() }
+            tx.onabort = function () { reject(tx.error || new Error(t('data.imageFailed'))) }
+            action(tx.objectStore('images'))
+          } catch (error) {
+            if (tx) tx.abort()
+            reject(error)
+          } finally { db.close() }
+        }
+      })
+    }
+
+    function mpImageItems(value) {
+      return Array.isArray(value) ? value : value ? [value] : []
+    }
+
+    function mpMapImages(prefs, convert) {
+      var result = Object.assign({}, prefs)
+      Object.keys(MP_IMAGE_SLOTS).forEach(function (key) {
+        if (!Object.prototype.hasOwnProperty.call(prefs, key)) return
+        var items = mpImageItems(prefs[key]).map(function (item) { return convert(item, key) })
+        result[key] = MP_IMAGE_SLOTS[key] === 1 ? items[0] || null : items
+      })
+      return result
+    }
+
+    function mpStoredImagePrefs(prefs) {
+      return mpMapImages(prefs, function (image) {
+        if (!image || !image.assetKey) return image
+        return { id: image.id, name: image.name, size: image.size, assetKey: image.assetKey }
+      })
+    }
+
+    function mpHydrateImages(prefs) {
+      return mpMapImages(prefs, function (image) {
+        if (!image || !image.assetKey) return image
+        return Object.assign({}, image, { url: mpImageUrls.get(image.assetKey) || '' })
+      })
+    }
+
+    function mpImageBytes(prefs) {
+      var total = 0
+      mpMapImages(prefs, function (image) {
+        if (image) total += Number(image.size) || Math.ceil(String(image.url || '').length * 0.75)
+      })
+      return total
+    }
+
+    function mpReleaseImageUrls(keep) {
+      mpImageUrls.forEach(function (url, id) {
+        if (keep && keep.has(id)) return
+        URL.revokeObjectURL(url)
+        mpImageUrls.delete(id)
+      })
+    }
+
+    function mpDecodeImage(image) {
+      var source = String(image && image.url || '')
+      var match = /^data:(image\/[\w.+-]+)?;base64,/i.exec(source)
+      if (!match) throw new Error(t('data.backupBadFile'))
+      var bytes = atob(source.slice(match[0].length))
+      return new Blob([Uint8Array.from(bytes, function (ch) { return ch.charCodeAt(0) })], { type: match[1] || 'image/png' })
+    }
+
+    function mpValidateImage(blob) {
+      if (!blob || !/^image\/(png|jpe?g|webp|gif|svg\+xml|avif|bmp|x-icon|apng)$/i.test(blob.type) || !blob.size) {
+        throw new Error(t('data.imageInvalid'))
+      }
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(blob)
+        var img = new Image()
+        img.onload = function () { URL.revokeObjectURL(url); resolve() }
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error(t('data.imageInvalid'))) }
+        img.src = url
+      })
+    }
+
+    // 先提交新的 Blob，再一次写入引用和对应样式选项。写偏好失败时回收新图并保留原图。
+    async function mpCommitImages(patch, files) {
+      var fresh = new Map()
+      var refs = mpMapImages(patch, function (image, key) {
+        if (image.assetKey && !files.has(image)) return image
+        var blob = files.get(image)
+        var id = key + '-' + Date.now() + '-' + Math.random().toString(36).slice(2)
+        fresh.set(id, blob)
+        return { id: image.id || id, name: image.name, size: blob.size, assetKey: id }
+      })
+      if (fresh.size) {
+        await mpImageTransaction('readwrite', function (store) {
+          fresh.forEach(function (blob, id) { store.put(blob, id) })
+        })
+      }
+      var old = readPrefs()
+      var keep = new Set()
+      mpMapImages(Object.assign({}, old, refs), function (image) { if (image) keep.add(image.assetKey) })
+      var obsolete = []
+      mpMapImages(old, function (image) {
+        if (image && image.assetKey && !keep.has(image.assetKey)) obsolete.push(image.assetKey)
+      })
+      try {
+        fresh.forEach(function (blob, id) { mpImageUrls.set(id, URL.createObjectURL(blob)) })
+        savePrefs(mpHydrateImages(refs), true)
+      } catch (error) {
+        fresh.forEach(function (_, id) { keep.delete(id) })
+        obsolete.forEach(function (id) { keep.add(id) })
+        mpReleaseImageUrls(keep)
+        if (fresh.size) await mpImageTransaction('readwrite', function (store) {
+          fresh.forEach(function (_, id) { store.delete(id) })
+        })
+        throw error
+      }
+      mpReleaseImageUrls(keep)
+      if (obsolete.length) await mpImageTransaction('readwrite', function (store) {
+        obsolete.forEach(function (id) { store.delete(id) })
+      })
+    }
+
+    function mpImageFailure(error) {
+      if (typeof showToast === 'function') showToast(t('data.imageFailed') + ' ' + errorText(error))
+    }
+
+    function mpChangeImages(key, input, patchFor) {
+      var list = Array.from(input || [])
+      return mpQueueImages(async function () {
+        var previous = key === 'temperaLayerImageAssets' && list.length ? readPrefs()[key] || [] : []
+        if (previous.length + list.length > MP_IMAGE_SLOTS[key]) throw new Error(t('data.imageLimit', { n: MP_IMAGE_SLOTS[key] }))
+        var files = new Map()
+        var items = previous.slice()
+        for (var file of list) {
+          await mpValidateImage(file)
+          var image = { id: key + '-' + Date.now() + '-' + Math.random().toString(36).slice(2), name: file.name || 'image' }
+          files.set(image, file)
+          items.push(image)
+        }
+        var patch = patchFor(readPrefs(), items.slice(previous.length))
+        patch[key] = items
+        await mpCommitImages(patch, files)
+      }).catch(mpImageFailure)
+    }
+
+    function mpPickImages(key, patchFor) {
+      var picker = document.createElement('input')
+      picker.type = 'file'
+      picker.accept = 'image/*'
+      picker.multiple = MP_IMAGE_SLOTS[key] > 1
+      picker.onchange = function () {
+        if (picker.files && picker.files.length) void mpChangeImages(key, picker.files, patchFor)
+      }
+      picker.click()
+    }
+
+    async function mpPrepareImageImport(patch, migration) {
+      var files = new Map()
+      for (var key of Object.keys(MP_IMAGE_SLOTS)) {
+        if (!(key in patch)) continue
+        var items = mpImageItems(patch[key])
+        if (!migration && items.length > MP_IMAGE_SLOTS[key]) throw new Error(t('data.imageLimit', { n: MP_IMAGE_SLOTS[key] }))
+        for (var item of items) {
+          if (migration && item && item.assetKey) continue
+          var blob = mpDecodeImage(item)
+          if (!migration) await mpValidateImage(blob)
+          files.set(item, blob)
+        }
+      }
+      return files
+    }
+
+    function mpRestoreImagePrefs(patch) {
+      return mpQueueImages(async function () {
+        var files = await mpPrepareImageImport(patch, false)
+        var merged = Object.assign({}, readPrefs(), patch)
+        normalizeTuningPrefs(merged)
+        Object.keys(patch).forEach(function (key) { patch[key] = merged[key] })
+        await mpCommitImages(patch, files)
+      })
+    }
+
+    function mpBootImages() {
+      var prefs = prefsStore.get()
+      if (!Object.keys(MP_IMAGE_SLOTS).some(function (key) { return mpImageItems(prefs[key]).length })) return
+      void mpQueueImages(async function () {
+        var patch = {}
+        var pending = []
+        Object.keys(MP_IMAGE_SLOTS).forEach(function (key) {
+          var items = mpImageItems(prefs[key])
+          if (items.some(function (image) { return image && !image.assetKey })) patch[key] = prefs[key]
+          items.forEach(function (item) { if (item && item.assetKey) pending.push(item.assetKey) })
+        })
+        if (pending.length) {
+          await mpImageTransaction('readonly', function (store) {
+            pending.forEach(function (key) {
+              var request = store.get(key)
+              request.onsuccess = function () {
+                if (request.result) mpImageUrls.set(key, URL.createObjectURL(request.result))
+              }
+            })
+          })
+          prefsStore.set(readPrefs())
+        }
+        if (Object.keys(patch).length) await mpCommitImages(patch, await mpPrepareImageImport(patch, true))
+        if (pending.some(function (key) { return !mpImageUrls.has(key) })) throw new Error(t('data.imageMissing'))
+      }).catch(mpImageFailure)
+    }
+
+    // 备份继续使用可移植的 v1 格式，不把当前浏览器的 Blob URL 或数据库键带到另一台电脑。
+    function mpBackupImagePrefs() {
+      return mpQueueImages(async function () {
+        var prefs = readPrefs()
+        var blobs = new Map()
+        var images = []
+        var result = mpMapImages(prefs, function (item) {
+          if (!item || !item.assetKey) return item
+          var image = { id: item.id, name: item.name }
+          images.push([image, item.assetKey])
+          return image
+        })
+        if (images.length) await mpImageTransaction('readonly', function (store) {
+          images.forEach(function (pair) {
+            var request = store.get(pair[1])
+            request.onsuccess = function () { blobs.set(pair[1], request.result) }
+          })
+        })
+        for (var pair of images) {
+          var blob = blobs.get(pair[1])
+          if (!blob) throw new Error(t('data.imageMissing'))
+          pair[0].url = await new Promise(function (resolve, reject) {
+            var reader = new FileReader()
+            reader.onload = function () { resolve(reader.result) }
+            reader.onerror = function () { reject(reader.error) }
+            reader.readAsDataURL(blob)
+          })
+        }
+        return result
+      })
+    }
+
+    function mpClearImages(all) {
+      return mpQueueImages(async function () {
+        var removeDatabase = async function () {
+          if (!window.indexedDB) return
+          await new Promise(function (resolve, reject) {
+            var request = window.indexedDB.deleteDatabase(MP_IMAGE_DB)
+            request.onsuccess = resolve
+            request.onerror = function () { reject(request.error) }
+            request.onblocked = function () { reject(new Error(t('data.imageFailed'))) }
+          })
+        }
+        if (all) {
+          await removeDatabase()
+          mpReleaseImageUrls()
+          return
+        }
+        var prefs = readPrefs()
+        var patch = {
+          monetTuning: Object.assign({}, prefs.monetTuning, {portraitSource:'cover'}),
+          temperaTuning: Object.assign({}, prefs.temperaTuning, {layerImages:[]}),
+          cappellaTuning: Object.assign({}, prefs.cappellaTuning, {avatarSource:'cover', emojiPackSource:'builtin'}),
+        }
+        Object.keys(MP_IMAGE_SLOTS).forEach(function (key) { patch[key] = prefDefaultOf(key) })
+        savePrefs(patch, true)
+        mpReleaseImageUrls()
+        await removeDatabase()
+      })
     }
 
     // ── src/client/stores/prefs/store.js
@@ -24184,6 +24490,7 @@ window.__ModuleLoader__.load({
      * 偏好 store：订阅与 setPrefs。
      */
     var prefsStore = createStore(readPrefs())
+    if (typeof mpBootImages === 'function') mpBootImages()
 
     function setPrefs(patch) {
       return savePrefs(patch)
@@ -52062,6 +52369,7 @@ window.__ModuleLoader__.load({
         }
 
         function clearAllDetails() {
+          // 用户上传的舞台素材属于设置，与可重建的封面缓存分开清理。
           runClear(function () {
             return Promise.all([
               clearHostCategory('favorites'),
@@ -52184,6 +52492,11 @@ window.__ModuleLoader__.load({
               confirmClear('data.clearLyricsTitle', 'data.clearLyricsText', clearLyricsData)
             }),
           ]),
+          detailRow('visual-images', t('data.imageRow'), mpImageBytes(readPrefs()), clearButton(function () {
+            confirmClear('data.imageClear', 'data.imageClearHint', function () {
+              runClear(function () { return mpClearImages(false) })
+            })
+          })),
           detailRow('cover', t('data.rowCover'), coverBytes, clearButton(function () {
             confirmClear('data.clearCoverTitle', 'data.clearCoverText', clearCoverData)
           })),
@@ -52772,6 +53085,7 @@ window.__ModuleLoader__.load({
           confirm: 'clear-all',
           confirmTrash: deleteOriginals ? resetTrash.revision : undefined,
         })
+          .then(function () { return mpClearImages(true) })
           .then(function () {
             // Discard the session's seen ids and any in-flight continuation
             // before the short delay leading up to the window reload.
@@ -53177,13 +53491,14 @@ window.__ModuleLoader__.load({
         }
         // The Host config in memory is the copy the cache page last read; fetch it fresh so an
         // export made from another tab still carries roots/hiddenRoots/watchFolders.
-        loadConfig().then(function (hostConfig) {
+        setBackupBusy(true)
+        loadConfig().then(async function (hostConfig) {
           try {
             var payload = {
               format: 'dsh-music-panel.backup',
               version: 1,
               at: new Date().toISOString(),
-              prefs: readPrefs(),
+              prefs: await mpBackupImagePrefs(),
               host: hostConfig || library.config || {},
             }
             var url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
@@ -53201,7 +53516,7 @@ window.__ModuleLoader__.load({
           } catch (error) {
             showToast(errorText(error))
           }
-        })
+        }).catch(mpImageFailure).finally(function () { setBackupBusy(false) })
       }
 
       function pickBackupFile() {
@@ -53241,8 +53556,7 @@ window.__ModuleLoader__.load({
                 return saveHostConfig(patch)
               })
             }
-            restoreHost().then(function (body) {
-              setBackupBusy(false)
+            restoreHost().then(async function (body) {
               if (!body) return
               var source = parsed.prefs && typeof parsed.prefs === 'object' ? parsed.prefs : {}
               var allowed = typeof prefKeys === 'function' ? prefKeys() : []
@@ -53250,12 +53564,14 @@ window.__ModuleLoader__.load({
               allowed.forEach(function (key) {
                 if (source[key] !== undefined) prefsPatch[key] = source[key]
               })
-              if (Object.keys(prefsPatch).length > 0) setPrefs(prefsPatch)
+              if (Object.keys(prefsPatch).length > 0) {
+                await mpRestoreImagePrefs(prefsPatch)
+              }
               setBackupOpen(false)
               var skipped = Array.isArray(body.skippedRoots) ? body.skippedRoots.length : 0
               showToast(skipped > 0 ? t('data.backupImportedSkipped', { n: skipped }) : t('data.backupImported'))
               void loadLibrary(true)
-            })
+            }).catch(mpImageFailure).finally(function () { setBackupBusy(false) })
           } catch (error) {
             setBackupBusy(false)
             showToast(errorText(error))
@@ -63255,22 +63571,12 @@ window.__ModuleLoader__.load({
             { value: 'hidden', label: t('settings.monetVisibilityHidden') },
           ], tuning[key] === 'always' || tuning[key] === 'hidden' ? tuning[key] : 'auto', function (value) { setTuning({ [key]: value }) }))
         }
-        function uploadPortrait() {
-          var input = document.createElement('input')
-          input.type = 'file'; input.accept = 'image/*'; input.style.display = 'none'
-          input.onchange = function () {
-            var file = input.files && input.files[0]
-            if (file) {
-              var reader = new FileReader()
-              reader.onload = function () {
-                setPrefs({ monetPortraitImage: { id: 'monet-portrait', name: file.name, url: String(reader.result || '') } })
-                setTuning({ portraitSource: 'custom' })
-              }
-              reader.readAsDataURL(file)
-            }
-            input.remove()
+        function editPortrait(remove) {
+          function patch(prefs) {
+            return { monetTuning: Object.assign({}, prefs.monetTuning, { portraitSource: remove ? 'cover' : 'custom' }) }
           }
-          document.body.appendChild(input); input.click()
+          if (remove) void mpChangeImages('monetPortraitImage', [], patch)
+          else mpPickImages('monetPortraitImage', patch)
         }
         return mpSection(t('settings.monetTuning'), h('div', null,
           num('settings.monetFontScale', 'fontScale', 0.7, 1.5, 0.05),
@@ -63293,8 +63599,8 @@ window.__ModuleLoader__.load({
             { value: 'none', label: t('settings.optNone') },
           ], tuning.portraitSource === 'custom' || tuning.portraitSource === 'none' ? tuning.portraitSource : 'cover', function (value) { setTuning({ portraitSource: value }) })),
           mpPanelRow(t('settings.monetUploadPortrait'), h('div', { style: { display: 'flex', gap: '6px' } },
-            cardButton(t('settings.monetUploadPortrait'), uploadPortrait),
-            deps.prefs.monetPortraitImage ? cardButton(t('settings.monetClearPortrait'), function () { setPrefs({ monetPortraitImage: null }); setTuning({ portraitSource: 'cover' }) }) : null,
+            cardButton(t('settings.monetUploadPortrait'), function () { editPortrait(false) }),
+            deps.prefs.monetPortraitImage ? cardButton(t('settings.monetClearPortrait'), function () { editPortrait(true) }) : null,
           )),
           mpPanelRow(t('settings.monetPortraitStyle'), segmented([{ value: 'square', label: t('settings.optSquare') }, { value: 'rectangular', label: t('settings.optRect') }], tuning.portraitStyle === 'rectangular' ? 'rectangular' : 'square', function (value) { setTuning({ portraitStyle: value }) })),
           num('settings.monetPortraitOffset', 'portraitOffsetX', -150, 0, 1),
@@ -63575,39 +63881,22 @@ window.__ModuleLoader__.load({
           return mpPanelRow(t(label), h(Switch, { value: value, label: t(label), onChange: function (next) { setPrefs({ temperaTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
         }
         function setTuning(patch) { setPrefs({ temperaTuning: Object.assign({}, tuning, patch) }) }
-        function uploadImages() {
-          var input = document.createElement('input')
-          input.type = 'file'; input.accept = 'image/*'; input.multiple = true; input.style.display = 'none'
-          input.onchange = function () {
-            var files = Array.prototype.slice.call(input.files || []).slice(0, 16)
-            Promise.all(files.map(function (file) {
-              return new Promise(function (resolve) {
-                var reader = new FileReader()
-                reader.onload = function () {
-                  resolve({ id: 'tempera-' + String(Date.now()) + '-' + String(Math.random()).slice(2), name: file.name, url: String(reader.result || '') })
-                }
-                reader.onerror = function () { resolve(null) }
-                reader.readAsDataURL(file)
-              })
-            })).then(function (images) {
-              var clean = images.filter(function (image) { return image !== null && image.url !== '' })
-              if (clean.length === 0) return
-              var assets = (Array.isArray(deps.prefs.temperaLayerImageAssets) ? deps.prefs.temperaLayerImageAssets : []).concat(clean)
-              var placements = (Array.isArray(tuning.layerImages) ? tuning.layerImages : []).concat(clean.map(function (image) {
-                return { id: image.id, name: image.name, align: 'free', verticalAlign: 'bottom', scale: 0.7, opacity: 1 }
-              }))
-              setPrefs({ temperaLayerImageAssets: assets })
-              setTuning({ layerImages: placements })
-            }).catch(function () {})
-            input.remove()
+        function editLayers(remove) {
+          function patch(prefs, added) {
+            var current = prefs.temperaTuning
+            var placements = remove ? [] : (current.layerImages || []).concat(added.map(function (image) {
+              return { id: image.id, name: image.name, align: 'free', verticalAlign: 'bottom', scale: 0.7, opacity: 1 }
+            }))
+            return { temperaTuning: Object.assign({}, current, { layerImages: placements }) }
           }
-          document.body.appendChild(input); input.click()
+          if (remove) void mpChangeImages('temperaLayerImageAssets', [], patch)
+          else mpPickImages('temperaLayerImageAssets', patch)
         }
         return mpSection(t('settings.temperaTuning'), h('div', null,
           mpPanelRow(t('settings.temperaImagePool'), h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
             h('span', { style: { fontSize: '12px', opacity: '.65' } }, String((tuning.layerImages || []).length) + ' / 16'),
-            cardButton(t('settings.temperaAddImage'), uploadImages),
-            (tuning.layerImages || []).length > 0 ? cardButton(t('settings.temperaClearImages'), function () { setTuning({ layerImages: [] }); setPrefs({ temperaLayerImageAssets: [] }) }) : null,
+            cardButton(t('settings.temperaAddImage'), function () { editLayers(false) }),
+            (tuning.layerImages || []).length > 0 ? cardButton(t('settings.temperaClearImages'), function () { editLayers(true) }) : null,
           )),
           num('settings.temperaImageFrequency', 'layerImageFrequency', 0, 1, 0.05),
           mpPanelRow(t('settings.temperaImageDepth'), segmented([{ value: 'back', label: t('settings.temperaImageBack') }, { value: 'front', label: t('settings.temperaImageFront') }], tuning.layerImageDepth === 'front' ? 'front' : 'back', function (value) { setTuning({ layerImageDepth: value }) })),
@@ -64395,44 +64684,14 @@ window.__ModuleLoader__.load({
         function setTuning(patch) {
           setPrefs({ cappellaTuning: Object.assign({}, tuning, patch) })
         }
-        function readImages(files, key, limit) {
-          var list = Array.prototype.slice.call(files || []).slice(0, limit)
-          if (list.length === 0) return
-          Promise.all(list.map(function (file) {
-            return new Promise(function (resolve) {
-              var reader = new FileReader()
-              reader.onload = function () {
-                resolve({
-                  id: key + '-' + String(Date.now()) + '-' + String(Math.random()).slice(2),
-                  name: String(file.name || 'image').replace(/\.[^.]+$/, ''),
-                  url: String(reader.result || ''),
-                })
-              }
-              reader.onerror = function () { resolve(null) }
-              reader.readAsDataURL(file)
-            })
-          })).then(function (images) {
-            var clean = images.filter(function (image) { return image !== null && image.url !== '' })
-            if (clean.length === 0) return
-            var patch = {}
-            patch[key] = clean
-            if (key === 'cappellaCustomAvatarImages') setTuning({ avatarSource: 'custom' })
-            if (key === 'cappellaCustomEmojiImages') setTuning({ emojiPackSource: 'custom' })
-            setPrefs(patch)
-          }).catch(function () {})
-        }
-        function pickFiles(key, limit) {
-          var input = document.createElement('input')
-          input.type = 'file'
-          input.accept = 'image/*'
-          input.multiple = true
-          input.style.display = 'none'
-          input.onchange = function () {
-            readImages(input.files, key, limit)
-            input.remove()
+        function editPack(key, remove) {
+          var avatar = key === 'cappellaCustomAvatarImages'
+          function patch(prefs) {
+            var selection = avatar ? { avatarSource: remove ? 'cover' : 'custom' } : { emojiPackSource: remove ? 'builtin' : 'custom' }
+            return { cappellaTuning: Object.assign({}, prefs.cappellaTuning, selection) }
           }
-          document.body.appendChild(input)
-          input.click()
+          if (remove) void mpChangeImages(key, [], patch)
+          else mpPickImages(key, patch)
         }
         function assetCount(count) {
           return t('settings.cappellaAssetCount', { count: String(count) })
@@ -64476,10 +64735,9 @@ window.__ModuleLoader__.load({
               t('settings.cappellaAvatarImages'),
               h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
                 h('span', { style: { fontSize: '12px', opacity: '.65' } }, assetCount(avatars.length)),
-                cardButton(t('settings.cappellaUpload'), function () { pickFiles('cappellaCustomAvatarImages', 8) }),
+                cardButton(t('settings.cappellaUpload'), function () { editPack('cappellaCustomAvatarImages', false) }),
                 avatars.length > 0 ? cardButton(t('settings.cappellaClear'), function () {
-                  setPrefs({ cappellaCustomAvatarImages: [] })
-                  setTuning({ avatarSource: 'cover' })
+                  editPack('cappellaCustomAvatarImages', true)
                 }) : null,
               ),
             ),
@@ -64487,10 +64745,9 @@ window.__ModuleLoader__.load({
               t('settings.cappellaEmojiImages'),
               h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
                 h('span', { style: { fontSize: '12px', opacity: '.65' } }, assetCount(emoji.length)),
-                cardButton(t('settings.cappellaUpload'), function () { pickFiles('cappellaCustomEmojiImages', 24) }),
+                cardButton(t('settings.cappellaUpload'), function () { editPack('cappellaCustomEmojiImages', false) }),
                 emoji.length > 0 ? cardButton(t('settings.cappellaClear'), function () {
-                  setPrefs({ cappellaCustomEmojiImages: [] })
-                  setTuning({ emojiPackSource: 'builtin' })
+                  editPack('cappellaCustomEmojiImages', true)
                 }) : null,
               ),
             ),
@@ -69504,6 +69761,7 @@ window.__ModuleLoader__.load({
           foliaPendoloLines: typeof foliaPendoloLines === 'function' ? foliaPendoloLines : null,
           foliaAudioBands: typeof foliaAudioBands === 'function' ? foliaAudioBands : null,
           // Local theme generation (folia-local-theme.js): pure build + store.
+          mpChangeImages, mpBackupImagePrefs, mpRestoreImagePrefs, mpClearImages, mpImageBytes,
           mpClearVisualThemes, mpEnsureLocalTheme,
           mpBuildLocalTheme: typeof mpBuildLocalTheme === 'function' ? mpBuildLocalTheme : null,
           mpLocalMoodOf: typeof mpLocalMoodOf === 'function' ? mpLocalMoodOf : null,

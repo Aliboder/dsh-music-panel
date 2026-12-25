@@ -91,6 +91,7 @@
     "src/client/stores/prefs/migrations.js",
     "src/client/stores/prefs/tuning-normalize.js",
     "src/client/stores/prefs/io.js",
+    "src/client/stores/visual-assets.js",
     "src/client/stores/prefs/store.js",
     "src/client/services/automix/profile.bundle.js",
     "src/client/services/player/effects/loudness/cache.js",

@@ -567,22 +567,12 @@ function createSheetTuning(deps) {
         { value: 'hidden', label: t('settings.monetVisibilityHidden') },
       ], tuning[key] === 'always' || tuning[key] === 'hidden' ? tuning[key] : 'auto', function (value) { setTuning({ [key]: value }) }))
     }
-    function uploadPortrait() {
-      var input = document.createElement('input')
-      input.type = 'file'; input.accept = 'image/*'; input.style.display = 'none'
-      input.onchange = function () {
-        var file = input.files && input.files[0]
-        if (file) {
-          var reader = new FileReader()
-          reader.onload = function () {
-            setPrefs({ monetPortraitImage: { id: 'monet-portrait', name: file.name, url: String(reader.result || '') } })
-            setTuning({ portraitSource: 'custom' })
-          }
-          reader.readAsDataURL(file)
-        }
-        input.remove()
+    function editPortrait(remove) {
+      function patch(prefs) {
+        return { monetTuning: Object.assign({}, prefs.monetTuning, { portraitSource: remove ? 'cover' : 'custom' }) }
       }
-      document.body.appendChild(input); input.click()
+      if (remove) void mpChangeImages('monetPortraitImage', [], patch)
+      else mpPickImages('monetPortraitImage', patch)
     }
     return mpSection(t('settings.monetTuning'), h('div', null,
       num('settings.monetFontScale', 'fontScale', 0.7, 1.5, 0.05),
@@ -605,8 +595,8 @@ function createSheetTuning(deps) {
         { value: 'none', label: t('settings.optNone') },
       ], tuning.portraitSource === 'custom' || tuning.portraitSource === 'none' ? tuning.portraitSource : 'cover', function (value) { setTuning({ portraitSource: value }) })),
       mpPanelRow(t('settings.monetUploadPortrait'), h('div', { style: { display: 'flex', gap: '6px' } },
-        cardButton(t('settings.monetUploadPortrait'), uploadPortrait),
-        deps.prefs.monetPortraitImage ? cardButton(t('settings.monetClearPortrait'), function () { setPrefs({ monetPortraitImage: null }); setTuning({ portraitSource: 'cover' }) }) : null,
+        cardButton(t('settings.monetUploadPortrait'), function () { editPortrait(false) }),
+        deps.prefs.monetPortraitImage ? cardButton(t('settings.monetClearPortrait'), function () { editPortrait(true) }) : null,
       )),
       mpPanelRow(t('settings.monetPortraitStyle'), segmented([{ value: 'square', label: t('settings.optSquare') }, { value: 'rectangular', label: t('settings.optRect') }], tuning.portraitStyle === 'rectangular' ? 'rectangular' : 'square', function (value) { setTuning({ portraitStyle: value }) })),
       num('settings.monetPortraitOffset', 'portraitOffsetX', -150, 0, 1),
@@ -887,39 +877,22 @@ function createSheetTuning(deps) {
       return mpPanelRow(t(label), h(Switch, { value: value, label: t(label), onChange: function (next) { setPrefs({ temperaTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
     }
     function setTuning(patch) { setPrefs({ temperaTuning: Object.assign({}, tuning, patch) }) }
-    function uploadImages() {
-      var input = document.createElement('input')
-      input.type = 'file'; input.accept = 'image/*'; input.multiple = true; input.style.display = 'none'
-      input.onchange = function () {
-        var files = Array.prototype.slice.call(input.files || []).slice(0, 16)
-        Promise.all(files.map(function (file) {
-          return new Promise(function (resolve) {
-            var reader = new FileReader()
-            reader.onload = function () {
-              resolve({ id: 'tempera-' + String(Date.now()) + '-' + String(Math.random()).slice(2), name: file.name, url: String(reader.result || '') })
-            }
-            reader.onerror = function () { resolve(null) }
-            reader.readAsDataURL(file)
-          })
-        })).then(function (images) {
-          var clean = images.filter(function (image) { return image !== null && image.url !== '' })
-          if (clean.length === 0) return
-          var assets = (Array.isArray(deps.prefs.temperaLayerImageAssets) ? deps.prefs.temperaLayerImageAssets : []).concat(clean)
-          var placements = (Array.isArray(tuning.layerImages) ? tuning.layerImages : []).concat(clean.map(function (image) {
-            return { id: image.id, name: image.name, align: 'free', verticalAlign: 'bottom', scale: 0.7, opacity: 1 }
-          }))
-          setPrefs({ temperaLayerImageAssets: assets })
-          setTuning({ layerImages: placements })
-        }).catch(function () {})
-        input.remove()
+    function editLayers(remove) {
+      function patch(prefs, added) {
+        var current = prefs.temperaTuning
+        var placements = remove ? [] : (current.layerImages || []).concat(added.map(function (image) {
+          return { id: image.id, name: image.name, align: 'free', verticalAlign: 'bottom', scale: 0.7, opacity: 1 }
+        }))
+        return { temperaTuning: Object.assign({}, current, { layerImages: placements }) }
       }
-      document.body.appendChild(input); input.click()
+      if (remove) void mpChangeImages('temperaLayerImageAssets', [], patch)
+      else mpPickImages('temperaLayerImageAssets', patch)
     }
     return mpSection(t('settings.temperaTuning'), h('div', null,
       mpPanelRow(t('settings.temperaImagePool'), h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
         h('span', { style: { fontSize: '12px', opacity: '.65' } }, String((tuning.layerImages || []).length) + ' / 16'),
-        cardButton(t('settings.temperaAddImage'), uploadImages),
-        (tuning.layerImages || []).length > 0 ? cardButton(t('settings.temperaClearImages'), function () { setTuning({ layerImages: [] }); setPrefs({ temperaLayerImageAssets: [] }) }) : null,
+        cardButton(t('settings.temperaAddImage'), function () { editLayers(false) }),
+        (tuning.layerImages || []).length > 0 ? cardButton(t('settings.temperaClearImages'), function () { editLayers(true) }) : null,
       )),
       num('settings.temperaImageFrequency', 'layerImageFrequency', 0, 1, 0.05),
       mpPanelRow(t('settings.temperaImageDepth'), segmented([{ value: 'back', label: t('settings.temperaImageBack') }, { value: 'front', label: t('settings.temperaImageFront') }], tuning.layerImageDepth === 'front' ? 'front' : 'back', function (value) { setTuning({ layerImageDepth: value }) })),

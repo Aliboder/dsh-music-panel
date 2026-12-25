@@ -236,44 +236,14 @@ function createLyricsPane(deps) {
     function setTuning(patch) {
       setPrefs({ cappellaTuning: Object.assign({}, tuning, patch) })
     }
-    function readImages(files, key, limit) {
-      var list = Array.prototype.slice.call(files || []).slice(0, limit)
-      if (list.length === 0) return
-      Promise.all(list.map(function (file) {
-        return new Promise(function (resolve) {
-          var reader = new FileReader()
-          reader.onload = function () {
-            resolve({
-              id: key + '-' + String(Date.now()) + '-' + String(Math.random()).slice(2),
-              name: String(file.name || 'image').replace(/\.[^.]+$/, ''),
-              url: String(reader.result || ''),
-            })
-          }
-          reader.onerror = function () { resolve(null) }
-          reader.readAsDataURL(file)
-        })
-      })).then(function (images) {
-        var clean = images.filter(function (image) { return image !== null && image.url !== '' })
-        if (clean.length === 0) return
-        var patch = {}
-        patch[key] = clean
-        if (key === 'cappellaCustomAvatarImages') setTuning({ avatarSource: 'custom' })
-        if (key === 'cappellaCustomEmojiImages') setTuning({ emojiPackSource: 'custom' })
-        setPrefs(patch)
-      }).catch(function () {})
-    }
-    function pickFiles(key, limit) {
-      var input = document.createElement('input')
-      input.type = 'file'
-      input.accept = 'image/*'
-      input.multiple = true
-      input.style.display = 'none'
-      input.onchange = function () {
-        readImages(input.files, key, limit)
-        input.remove()
+    function editPack(key, remove) {
+      var avatar = key === 'cappellaCustomAvatarImages'
+      function patch(prefs) {
+        var selection = avatar ? { avatarSource: remove ? 'cover' : 'custom' } : { emojiPackSource: remove ? 'builtin' : 'custom' }
+        return { cappellaTuning: Object.assign({}, prefs.cappellaTuning, selection) }
       }
-      document.body.appendChild(input)
-      input.click()
+      if (remove) void mpChangeImages(key, [], patch)
+      else mpPickImages(key, patch)
     }
     function assetCount(count) {
       return t('settings.cappellaAssetCount', { count: String(count) })
@@ -317,10 +287,9 @@ function createLyricsPane(deps) {
           t('settings.cappellaAvatarImages'),
           h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
             h('span', { style: { fontSize: '12px', opacity: '.65' } }, assetCount(avatars.length)),
-            cardButton(t('settings.cappellaUpload'), function () { pickFiles('cappellaCustomAvatarImages', 8) }),
+            cardButton(t('settings.cappellaUpload'), function () { editPack('cappellaCustomAvatarImages', false) }),
             avatars.length > 0 ? cardButton(t('settings.cappellaClear'), function () {
-              setPrefs({ cappellaCustomAvatarImages: [] })
-              setTuning({ avatarSource: 'cover' })
+              editPack('cappellaCustomAvatarImages', true)
             }) : null,
           ),
         ),
@@ -328,10 +297,9 @@ function createLyricsPane(deps) {
           t('settings.cappellaEmojiImages'),
           h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
             h('span', { style: { fontSize: '12px', opacity: '.65' } }, assetCount(emoji.length)),
-            cardButton(t('settings.cappellaUpload'), function () { pickFiles('cappellaCustomEmojiImages', 24) }),
+            cardButton(t('settings.cappellaUpload'), function () { editPack('cappellaCustomEmojiImages', false) }),
             emoji.length > 0 ? cardButton(t('settings.cappellaClear'), function () {
-              setPrefs({ cappellaCustomEmojiImages: [] })
-              setTuning({ emojiPackSource: 'builtin' })
+              editPack('cappellaCustomEmojiImages', true)
             }) : null,
           ),
         ),

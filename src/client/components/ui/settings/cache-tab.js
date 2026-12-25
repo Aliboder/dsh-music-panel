@@ -176,6 +176,7 @@ function createCacheTab(deps) {
     }
 
     function clearAllDetails() {
+      // 用户上传的舞台素材属于设置，与可重建的封面缓存分开清理。
       runClear(function () {
         return Promise.all([
           clearHostCategory('favorites'),
@@ -298,6 +299,11 @@ function createCacheTab(deps) {
           confirmClear('data.clearLyricsTitle', 'data.clearLyricsText', clearLyricsData)
         }),
       ]),
+      detailRow('visual-images', t('data.imageRow'), mpImageBytes(readPrefs()), clearButton(function () {
+        confirmClear('data.imageClear', 'data.imageClearHint', function () {
+          runClear(function () { return mpClearImages(false) })
+        })
+      })),
       detailRow('cover', t('data.rowCover'), coverBytes, clearButton(function () {
         confirmClear('data.clearCoverTitle', 'data.clearCoverText', clearCoverData)
       })),

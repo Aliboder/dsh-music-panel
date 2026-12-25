@@ -86,7 +86,7 @@ function readPrefs() {
       // Best effort only.
     }
   }
-  return merged
+  return typeof mpHydrateImages === 'function' ? mpHydrateImages(merged) : merged
 }
 
 /** The settings a backup may carry; unknown keys in an imported file are ignored. */
@@ -109,7 +109,7 @@ function prefDefaultOf(key) {
   }
 }
 
-function savePrefs(patch) {
+function savePrefs(patch, strict) {
   var next = readPrefs()
   if (patch !== null && typeof patch === 'object') {
     Object.keys(patch).forEach(function (key) {
@@ -118,8 +118,9 @@ function savePrefs(patch) {
   }
   normalizeAmbientLyricsPrefs(next)
   try {
-    window.localStorage.setItem(PREFS_KEY, JSON.stringify(next))
+    window.localStorage.setItem(PREFS_KEY, JSON.stringify(typeof mpStoredImagePrefs === 'function' ? mpStoredImagePrefs(next) : next))
   } catch (error) {
+    if (strict) throw error
     // Private mode / quota: preferences are best effort.
   }
   if (prefsStore !== undefined) prefsStore.set(next)

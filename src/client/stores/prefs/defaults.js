@@ -242,6 +242,7 @@ var PREF_DEFAULTS = {
     simulatedBeat: true,
   },
   monetPortraitImage: null,
+  monetBackgroundImage: null,
   monetTuning: {
     customDescription: '',
     keywordColoringEnabled: true,
