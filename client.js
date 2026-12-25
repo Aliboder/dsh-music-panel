@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "65db4fd251a2"
+    var CLIENT_BUILD = "bd2cdd544201"
 
     // ── src/client/app/runtime.js
     /**
@@ -66963,7 +66963,7 @@ window.__ModuleLoader__.load({
       var fia = MPFoliaLyrics.looksLikeFoliaLyricDocument(text)
       function pick() {
         if (typeof document === 'undefined') return
-        var input = document.createElement('input')
+        var input = document.createElement('input') // dsh-ui-allow 仅打开系统文件选择器，触发入口为宿主 Button
         input.type = 'file'
         input.accept = online ? '.lrc,.txt,.fia,text/plain' : '.lrc,.txt,text/plain'
         input.onchange = function () {
@@ -67057,20 +67057,20 @@ window.__ModuleLoader__.load({
               resize: 'vertical',
               padding: '12px',
               borderRadius: '10px',
-              border: '1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.1))',
-              background: 'var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04))',
+              border: '0.5px solid var(--dsw-alias-border-l4)',
+              background: 'var(--dsw-alias-bg-layer-1)',
               color: 'inherit',
               font: 'inherit',
               fontSize: '12.5px',
               lineHeight: '20px',
-              outline: 'none',
+              outlineColor: 'var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary))',
               whiteSpace: 'pre',
               overflow: 'auto',
             },
           }),
           h(
             'div',
-            { style: { fontSize: '11px', opacity: '.5' } },
+            { style: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } },
             online ? t('export.onlineHint') : t('sheet.lyricFileHint'),
           ),
         ),
@@ -67085,8 +67085,8 @@ window.__ModuleLoader__.load({
         padding: '8px 14px',
         borderRadius: '8px',
         border: '0',
-        background: primary ? '#3b82f6' : 'rgba(255,255,255,.06)',
-        color: primary ? '#fff' : 'inherit',
+        background: primary ? 'var(--dsw-alias-button-primary-fill)' : 'var(--dsw-alias-bg-layer-2)',
+        color: primary ? 'var(--dsw-alias-label-primary-foreground)' : 'var(--dsw-alias-label-primary)',
         font: 'inherit',
         fontSize: '13px',
         cursor: 'pointer',
