@@ -11,7 +11,7 @@
  */
 
 import { build } from 'esbuild'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -57,6 +57,11 @@ const wrapped =
   text +
   '\nreturn typeof MPFramerBundle === "undefined" ? {} : MPFramerBundle\n}\n'
 
-writeFileSync(OUT, wrapped, 'utf8')
-console.log(`src/client/vendor/framer.bundle.js written: ${wrapped.length} bytes`)
+const version = JSON.parse(readFileSync(join(ROOT, 'node_modules/framer-motion/package.json'), 'utf8')).version
+if (process.argv.includes('--check')) {
+  if (readFileSync(OUT, 'utf8').replaceAll('\r\n', '\n') !== wrapped) throw new Error('请用 node scripts/build-vendor.mjs 重建动画库')
+} else {
+  writeFileSync(OUT, wrapped, 'utf8')
+}
+console.log('Framer Motion', version, wrapped.length, 'bytes')
 

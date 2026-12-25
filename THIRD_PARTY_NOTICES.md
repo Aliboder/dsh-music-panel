@@ -303,7 +303,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## framer-motion
+## framer-motion 13.4.3 (motion-dom 13.4.2, motion-utils 13.3.0)
 
 - Project: https://github.com/framer/motion
 - License: MIT
