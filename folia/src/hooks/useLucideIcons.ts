@@ -1,6 +1,29 @@
-// src/render/folia/hooks/useLucideIcons.ts
-// Folia preloads the theme's lyric icons through this hook. The plugin's themes carry
-// no lyric icon set (its covers are canonical), so the revision never changes and the
-// renderer falls back to the Star glyph for the balance wheel.
+import { useEffect, useSyncExternalStore } from 'react';
+import {
+    getLucideIconRevision,
+    loadLucideIcons,
+    subscribeLucideIcons,
+} from '../services/lucideIconResolver';
 
-export const useLucideIcons = (_names?: string[]): number => 0;
+// src/hooks/useLucideIcons.ts
+// Loads a theme's lucide icons on demand and re-renders the caller as they arrive.
+
+/**
+ * Starts loading `names` and returns a revision that changes whenever an icon finishes loading.
+ * Render with resolveLucideIcon / getLucideIconStatus, and take the revision as a dependency of
+ * anything memoized over them.
+ */
+export const useLucideIcons = (names: readonly string[] | undefined): number => {
+    // Theme lists are often rebuilt per render; key the load on their content instead.
+    const signature = names?.join('\n') ?? '';
+
+    useEffect(() => {
+        if (signature) {
+            void loadLucideIcons(signature.split('\n'));
+        }
+    }, [signature]);
+
+    return useSyncExternalStore(subscribeLucideIcons, getLucideIconRevision, getLucideIconRevision);
+};
+
+export default useLucideIcons;

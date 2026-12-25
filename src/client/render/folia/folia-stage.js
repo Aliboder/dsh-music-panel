@@ -202,7 +202,7 @@ function FoliaStyleStage(props) {
   }, [props.mode, lines])
   probeRef.current.lines = lines
   probeRef.current.mode = String(props.mode || '')
-  var theme = useFoliaCoverTheme(props.coverUrl, props.seed, props.accent)
+  var theme = useFoliaCoverTheme(props.coverUrl, props.seed, props.accent, props.prefs || {})
   // 诊断：样式看起来不对时，一次量出它依赖的运行环境——主题是不是封面来的、封面能不能加载、
   // Tailwind 工具类在这个子树里是否真的生效、字体是否就绪、舞台尺寸。每首歌每个样式记一行。
   var envProbeRef = useRef('')
@@ -283,12 +283,23 @@ function FoliaStyleStage(props) {
   var intensity = prefs.lyricIntensity === 'calm' || prefs.lyricIntensity === 'chaotic'
     ? prefs.lyricIntensity
     : 'normal'
-  var styledTheme = Object.assign({}, theme, { animationIntensity: intensity })
-  // Folia 的 subtitleFontScale：译文字号倍率（0.85–1.4）。主歌词字号完全由各样式自己的 tuning 决定。
+  var styledTheme = Object.assign({}, theme, { animationIntensity: intensity,
+    fontStyle: prefs.lyricFontStyle || 'sans', fontFamilyStack: undefined,
+    lyricsIcons: ['Music', 'Heart', 'Sparkles', 'Star'].includes(prefs.lyricThemeIcon)
+      ? [prefs.lyricThemeIcon] : theme.lyricsIcons && theme.lyricsIcons.length ? theme.lyricsIcons : ['Music'],
+  })
+  // Folia 的 subtitleFontScale：译文字号倍率（0.85–1.4）。主歌词倍率独立传给各样式。
   var subtitleFontScale = Number(prefs.subtitleFontScale)
   if (!isFinite(subtitleFontScale)) subtitleFontScale = 1
   subtitleFontScale = Math.min(1.4, Math.max(0.85, subtitleFontScale))
   var showTranslation = prefs.showTranslation !== false
+  var subtitleMode = prefs.subtitleContentMode || 'translation'
+  var layoutTools = FOLIA_BG && FOLIA_BG.subtitleLayout
+  var layout = layoutTools && (layoutTools.parseSubtitleOverlayLayout(prefs.subtitleOverlayLayout)
+    || layoutTools.subtitleOverlayLayoutFromContentMode(subtitleMode))
+  if (props.mode === 'tune' && layoutTools && prefs.subtitleOverlayLayout === 'auto') {
+    layout = layoutTools.withSubtitleOverlayUpcomingPreview(subtitleMode === 'both' ? 'romanization+translation' : subtitleMode, false)
+  }
   // Folia's subtitle overlay draws a soft theme-coloured halo behind the bottom line. It is
   // a setting there too (`subtitleOverlayBackground`), on by default; ours mirrors it.
   var subtitleOverlayBackground = prefs.subtitleOverlayBackground !== false
@@ -381,14 +392,19 @@ function FoliaStyleStage(props) {
     cappellaCustomAvatarImages: Array.isArray(prefs.cappellaCustomAvatarImages) ? prefs.cappellaCustomAvatarImages : [],
     // Monet ignores hideTranslationSubtitle and only reads the content mode (resolveSubtitleContentMode
     // returns the given mode as-is), so the mode itself has to carry the translation switch.
-    subtitleContentMode: showTranslation ? 'translation' : 'none',
+    lyricsFontScale: Number(prefs.lyricsFontScale) || 1,
+    subtitleContentMode: showTranslation ? subtitleMode : 'none',
+    subtitleOverlayOpacity: Number(prefs.subtitleOverlayOpacity) || 0.6,
+    subtitleUpcomingLyricsBlur: prefs.subtitleUpcomingLyricsBlur !== false,
+    showHarmonySubtitle: prefs.showHarmonySubtitle !== false,
+    harmonySubtitleBackground: prefs.harmonySubtitleBackground !== false,
     showSubtitleTranslation: showTranslation,
     // Folia scales translation (and the upcoming line) with this, independently of the lyric size.
     subtitleFontScale: subtitleFontScale,
     subtitleOverlayBackground: subtitleOverlayBackground,
     hideTranslationSubtitle: !showTranslation,
     // 调谐的横幅已有下一句。底部只放译文，避免在小窗口重复预告并遮住角色。
-    subtitleOverlayLayout: props.mode === 'tune' ? 'translation|only' : undefined,
+    subtitleOverlayLayout: layout || undefined,
     isPlayerChromeHidden: props.chromeVisible !== true,
     isPreviewMode: false,
     paused: props.external ? props.externalPaused : snapshot.playing !== true,
@@ -399,7 +415,7 @@ function FoliaStyleStage(props) {
     songTitle: props.title || '',
     songArtist: props.artist || '',
     songAlbum: props.album || '',
-    isDaylight: false,
+    isDaylight: prefs.lyricColorMode === 'light',
     // A lyric line's timestamp is song time; the stage clock (and the element inside a
     // preview clip) run on the clip's own timeline, so subtract the clip start and add the
     // offset, or the seek stops on the neighbouring line.
@@ -417,7 +433,7 @@ function FoliaStyleStage(props) {
   var content = h(FOLIA_BG.VisualizerRenderer, Object.assign({}, shared, {
     mode: props.mode, animateStyleSwitch: !props.ambient,
   }))
-  return h('div', { className: 'mp-folia-visualizer', style: { position: 'absolute', inset: 0 } },
+  return h('div', { className: 'mp-folia-visualizer', style: { position: 'absolute', inset: 0, backgroundColor: background && !background.transparent ? styledTheme.backgroundColor : undefined } },
     h(FOLIA_BG.OpeningContext.Provider, { value: props.setBackgroundReady }, styles.SubtitleDockContext
       ? h(styles.SubtitleDockContext.Provider, { value: props.panelOpen === true }, content)
       : content))

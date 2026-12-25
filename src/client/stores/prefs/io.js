@@ -51,6 +51,13 @@ function readPrefs() {
   var dropped = false
   if (migratePrefs(merged, parsed)) dropped = true
   normalizeTuningPrefs(merged)
+  var lyricsScale = Number(merged.lyricsFontScale)
+  merged.lyricsFontScale = lyricsScale >= 0.85 && lyricsScale <= 1.4 ? lyricsScale : 1
+  var opacity = Number(merged.subtitleOverlayOpacity)
+  merged.subtitleOverlayOpacity = opacity >= 0.2 && opacity <= 1 ? opacity : 0.6
+  if (!['translation', 'romanization', 'both'].includes(merged.subtitleContentMode)) merged.subtitleContentMode = 'translation'
+  if (!['sans', 'serif', 'mono'].includes(merged.lyricFontStyle)) merged.lyricFontStyle = 'sans'
+  if (merged.lyricColorMode !== 'light') merged.lyricColorMode = 'dark'
   var subtitleFontScale = Number(merged.subtitleFontScale)
   if (!isFinite(subtitleFontScale) || subtitleFontScale < 0.85 || subtitleFontScale > 1.4) {
     merged.subtitleFontScale = PREF_DEFAULTS.subtitleFontScale

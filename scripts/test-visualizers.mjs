@@ -67,6 +67,10 @@ try {
     plugin.apply({ effect: fn => fn(), slots: { inject(n, fn) { fn(); return () => {} }, register() { return () => {} } } })
     const api = window.panel = plugin.__internals
     await api.loadFoliaVisual()
+    for (const bundle of [api.FOLIA_STYLES, api.FOLIA_PENDOLO]) {
+      await bundle.loadLucideIcons(['Moon', 'Music', 'Sparkles'])
+      if (!bundle.resolveLucideIcon('Music')) throw new Error('主题图标未加载')
+    }
     const root = createRoot(document.getElementById('stage'))
     const cover = document.createElement('canvas')
     const ctx = cover.getContext('2d')
@@ -107,6 +111,18 @@ try {
       console.log(mode, JSON.stringify(result))
       assert.ok(result.width > 0 && (result.canvases || result.text || await layer.locator('img,svg').count()), mode + ' 空舞台')
       assert.equal(result.background.length, ['tune', 'metaphor', 'machi', 'still', 'nebbia'].includes(mode) ? 0 : 1, mode + ' 背景数量')
+      if (mode === 'machi') {
+        const subtitle = layer.locator('.space-y-2[style*="bottom"]').first()
+        await subtitle.waitFor({ state: 'attached', timeout: 12000 })
+        const bottom = () => subtitle.evaluate(el => Math.round(parseFloat(getComputedStyle(el).bottom)))
+        assert.equal(await bottom(), 96)
+        await page.evaluate(() => show('machi', { subtitleContentMode: 'both', lyricColorMode: 'light', lyricFontStyle: 'serif' }, { chromeVisible: false }))
+        await page.waitForFunction(() => {
+          const el = document.querySelector('.space-y-2[style*="bottom"]')
+          return el && Math.round(parseFloat(getComputedStyle(el).bottom)) === 32 && el.textContent.includes('Ce shi')
+        }, null, { timeout: 12500 })
+        assert.equal(await bottom(), 32)
+      }
       if (mode === 'monet') {
         const hanger = layer.locator('[aria-pressed]').first()
         await hanger.click({ timeout: 4000 })

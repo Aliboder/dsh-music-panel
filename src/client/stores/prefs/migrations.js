@@ -78,11 +78,8 @@ function migratePrefs(merged, parsed) {
   if (['off', 'auto', 'track', 'album'].indexOf(merged.replayGainMode) < 0) {
     merged.replayGainMode = merged.normalizeVolume === false ? 'off' : 'auto'
   }
-  // The classic lyric list is gone: every style is a Folia renderer whose typography
-  // inputs are multipliers, so the old px-based keys have no reader. The relative
-  // translation size is gone too — one text-size control, translation at Folia's 90%.
-  // Drop them once instead of leaving stored values that look like they still do something.
-  var deadLyricKeys = ['lyricSize', 'lyricGap', 'lyricBlur', 'lyricAlign', 'npLayoutV2', 'lyricAutoWordSegmentation', 'translationScale', 'lyricsFontScale']
+  // 清理老版像素字号与相对译文倍率。两种字号按 Folia 的独立倍率存储。
+  var deadLyricKeys = ['lyricSize', 'lyricGap', 'lyricBlur', 'lyricAlign', 'npLayoutV2', 'lyricAutoWordSegmentation', 'translationScale']
   deadLyricKeys.forEach(function (key) {
     if (Object.prototype.hasOwnProperty.call(merged, key)) {
       delete merged[key]

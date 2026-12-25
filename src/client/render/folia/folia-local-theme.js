@@ -345,7 +345,7 @@ function mpLocalThemeDescription(mood, random) {
   return descriptions[index]
 }
 
-/** Build one dark Theme from cover colours + lyric mood. Returns null without Folia's generator. */
+/** 封面和歌词情绪生成成对配色，切换日夜时复用同一次分析。 */
 function mpBuildLocalTheme(input) {
   if (typeof FOLIA_STYLES === 'undefined' || FOLIA_STYLES === null || typeof FOLIA_STYLES.generateBuiltinDualTheme !== 'function') {
     return null
@@ -369,7 +369,11 @@ function mpBuildLocalTheme(input) {
   theme.description = mpLocalThemeDescription(mood, random)
   theme.provider = 'Local'
   theme.wordColors = mpLocalWordColors(source.lyricsText, theme)
-  theme.lyricsIcons = []
+  theme.lyricsIcons = [({ night: 'Moon', rain: 'CloudRain', love: 'Heart', loss: 'Leaf', dream: 'Sparkles',
+    hope: 'Sun', anger: 'Flame', nostalgia: 'Clock', lonely: 'Moon', calm: 'Music' })[mood] || 'Star']
+  if (dual.light) theme.light = Object.assign({}, dual.light, {
+    lyricsIcons: theme.lyricsIcons, wordColors: mpLocalWordColors(source.lyricsText, dual.light),
+  })
   return theme
 }
 

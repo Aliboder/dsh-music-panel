@@ -4,6 +4,14 @@ function __mpPendoloBundle() {
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
     var __getOwnPropNames = Object.getOwnPropertyNames;
     var __hasOwnProp = Object.prototype.hasOwnProperty;
+    var __esm = (fn, res, err) => function __init() {
+      if (err) throw err[0];
+      try {
+        return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+      } catch (e) {
+        throw err = [e], e;
+      }
+    };
     var __export = (target, all) => {
       for (var name in all)
         __defProp(target, name, { get: all[name], enumerable: true });
@@ -18,6 +26,649 @@ function __mpPendoloBundle() {
     };
     var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
   
+    // src/client/vendor/react-shim.js
+    var BaseReact, React, react_shim_default, Children, createElement, cloneElement, isValidElement, createContext, forwardRef, memo, Component, Fragment, StrictMode, Activity, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useRef, useMemo, useCallback, useContext, useId, useImperativeHandle, useDebugValue, useSyncExternalStore, useTransition, useDeferredValue, startTransition, useOptimistic, use, createRef, Suspense, lazy, PureComponent, version;
+    var init_react_shim = __esm({
+      "src/client/vendor/react-shim.js"() {
+        BaseReact = globalThis.__MP_REACT__ || {};
+        React = typeof BaseReact.memo === "function" && typeof BaseReact.forwardRef === "function" ? BaseReact : Object.assign({}, BaseReact, {
+          memo: typeof BaseReact.memo === "function" ? BaseReact.memo : (component) => component,
+          forwardRef: typeof BaseReact.forwardRef === "function" ? BaseReact.forwardRef : (render) => render,
+          createContext: typeof BaseReact.createContext === "function" ? BaseReact.createContext : (value) => ({ Provider: (props) => props.children, Consumer: () => null, _currentValue: value }),
+          useContext: typeof BaseReact.useContext === "function" ? BaseReact.useContext : () => null,
+          lazy: typeof BaseReact.lazy === "function" ? BaseReact.lazy : () => () => null,
+          Suspense: BaseReact.Suspense || ((props) => props && props.children || null)
+        });
+        react_shim_default = React;
+        Children = React.Children;
+        createElement = React.createElement;
+        cloneElement = React.cloneElement;
+        isValidElement = React.isValidElement;
+        createContext = React.createContext;
+        forwardRef = React.forwardRef;
+        memo = React.memo;
+        Component = React.Component;
+        Fragment = React.Fragment;
+        StrictMode = React.StrictMode;
+        Activity = React.Activity;
+        useState = React.useState;
+        useReducer = React.useReducer;
+        useEffect = React.useEffect;
+        useLayoutEffect = React.useLayoutEffect || React.useEffect;
+        useInsertionEffect = React.useInsertionEffect || React.useLayoutEffect || React.useEffect;
+        useRef = React.useRef;
+        useMemo = React.useMemo;
+        useCallback = React.useCallback;
+        useContext = React.useContext;
+        useId = React.useId || (() => "");
+        useImperativeHandle = React.useImperativeHandle;
+        useDebugValue = React.useDebugValue || (() => void 0);
+        useSyncExternalStore = React.useSyncExternalStore || (() => void 0);
+        useTransition = React.useTransition || (() => [false, (run) => run()]);
+        useDeferredValue = React.useDeferredValue || ((value) => value);
+        startTransition = React.startTransition || ((run) => run());
+        useOptimistic = React.useOptimistic || ((value) => value);
+        use = React.use;
+        createRef = React.createRef;
+        Suspense = React.Suspense;
+        lazy = React.lazy;
+        PureComponent = React.PureComponent;
+        version = React.version;
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
+    var toKebabCase;
+    var init_toKebabCase = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs"() {
+        toKebabCase = (string) => string?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
+    function toLucideIconData(iconName, iconNode, aliases = []) {
+      if (iconNode == null) {
+        throw new Error("[lucide]: iconNode is required when icon name is used");
+      }
+      return {
+        name: toKebabCase(iconName),
+        size: 24,
+        node: iconNode,
+        ...aliases.length > 0 ? { aliases } : {}
+      };
+    }
+    var init_toLucideIconData = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs"() {
+        init_toKebabCase();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs
+    var toCamelCase;
+    var init_toCamelCase = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs"() {
+        toCamelCase = (string) => {
+          let out = "";
+          let upperNext = false;
+          for (const ch of string) {
+            if (ch === "-" || ch === "_" || ch <= " ") {
+              upperNext = out.length > 0;
+              continue;
+            }
+            if (out.length === 0) {
+              out += ch.toLowerCase();
+            } else {
+              out += upperNext ? ch.toUpperCase() : ch;
+            }
+            upperNext = false;
+          }
+          return out;
+        };
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs
+    var toPascalCase;
+    var init_toPascalCase = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs"() {
+        init_toCamelCase();
+        toPascalCase = (string) => {
+          const camelCase = toCamelCase(string);
+          return camelCase.charAt(0).toUpperCase() + camelCase.slice(1);
+        };
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs
+    var mergeClasses;
+    var init_mergeClasses = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs"() {
+        mergeClasses = (...classes) => classes.filter((className, index, array) => {
+          return Boolean(className) && className.trim() !== "" && array.indexOf(className) === index;
+        }).join(" ").trim();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs
+    var defaultAttributes;
+    var init_defaultAttributes = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs"() {
+        defaultAttributes = {
+          xmlns: "http://www.w3.org/2000/svg",
+          width: 24,
+          height: 24,
+          viewBox: "0 0 24 24",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": 2,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round"
+        };
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs
+    function isDefined(value) {
+      return value !== null && value !== void 0;
+    }
+    function buildLucideIconNode(icon, params = {}) {
+      const attributeNames = params.attributeNames ?? {};
+      const getAttributeName = (attributeName) => attributeNames[attributeName] ?? attributeName;
+      const viewBoxWidth = icon.size ?? icon.width ?? defaultAttributes["width"];
+      const viewBoxHeight = icon.size ?? icon.height ?? defaultAttributes["height"];
+      const aliasClassNames = icon.aliases?.filter((alias) => typeof alias === "string" && alias.trim() !== "").map((alias) => `lucide-${alias}`) ?? [];
+      const iconClassNames = [...icon.name ? [`lucide-${icon.name}`] : [], ...aliasClassNames];
+      const classNamesFromClassName = params.className?.split(" ").filter(Boolean) ?? [];
+      const className = params.includeDefaultClasses === false ? mergeClasses(...classNamesFromClassName) : mergeClasses("lucide", ...iconClassNames, ...classNamesFromClassName);
+      const calculatedStrokeWidth = params.absoluteStrokeWidth ? Number(params.strokeWidth ?? defaultAttributes["stroke-width"]) * Number(icon.size ?? icon.width ?? defaultAttributes["width"]) / Number(params.size ?? params.width ?? defaultAttributes["width"]) : params.strokeWidth ?? defaultAttributes["stroke-width"];
+      const attributes = {
+        ...Object.entries(defaultAttributes).reduce((attrs, [attrName, value]) => {
+          attrs[getAttributeName(attrName)] = value;
+          return attrs;
+        }, {}),
+        ..."color" in params && params.color && {
+          [getAttributeName("stroke")]: params.color
+        },
+        ..."size" in params && isDefined(params.size) && {
+          [getAttributeName("width")]: params.size,
+          [getAttributeName("height")]: params.size
+        },
+        ..."width" in params && isDefined(params.width) && {
+          [getAttributeName("width")]: params.width
+        },
+        ..."height" in params && isDefined(params.height) && {
+          [getAttributeName("height")]: params.height
+        },
+        [getAttributeName("stroke-width")]: calculatedStrokeWidth,
+        ...className && {
+          [getAttributeName("class")]: className
+        },
+        [getAttributeName("viewBox")]: `0 0 ${viewBoxWidth} ${viewBoxHeight}`,
+        ...params.hasA11yProp === false ? {
+          [getAttributeName("aria-hidden")]: "true"
+        } : {},
+        ..."attributes" in params && params.attributes
+      };
+      return [
+        "svg",
+        attributes,
+        icon.node.map((child) => {
+          const [name, attrs, children] = child;
+          const nextAttrs = params.nonScalingStroke ? { [getAttributeName("vector-effect")]: "non-scaling-stroke", ...attrs } : attrs;
+          return children ? [name, nextAttrs, children] : [name, nextAttrs];
+        })
+      ];
+    }
+    var init_buildLucideIconNode = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs"() {
+        init_defaultAttributes();
+        init_mergeClasses();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs
+    function buildLucideIconForReact(icon, params = {}) {
+      return buildLucideIconNode(icon, {
+        ...params,
+        attributeNames: {
+          ...params.attributeNames,
+          class: "className",
+          "stroke-width": "strokeWidth",
+          "stroke-linecap": "strokeLinecap",
+          "stroke-linejoin": "strokeLinejoin",
+          "vector-effect": "vectorEffect"
+        }
+      });
+    }
+    var init_buildLucideIconForReact = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs"() {
+        init_buildLucideIconNode();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs
+    var hasA11yProp;
+    var init_hasA11yProp = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs"() {
+        hasA11yProp = (props) => {
+          for (const prop in props) {
+            if (prop.startsWith("aria-") || prop === "role" || prop === "title") {
+              return true;
+            }
+          }
+          return false;
+        };
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/context.mjs
+    var LucideContext, useLucideContext;
+    var init_context = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/context.mjs"() {
+        "use strict";
+        "use client";
+        init_react_shim();
+        LucideContext = createContext({});
+        useLucideContext = () => useContext(LucideContext);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs
+    var Icon;
+    var init_Icon = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs"() {
+        "use strict";
+        "use client";
+        init_react_shim();
+        init_mergeClasses();
+        init_buildLucideIconForReact();
+        init_hasA11yProp();
+        init_context();
+        Icon = forwardRef(
+          ({
+            color,
+            size,
+            width,
+            height,
+            strokeWidth,
+            absoluteStrokeWidth,
+            nonScalingStroke,
+            className = "",
+            children,
+            iconNode = [],
+            icon = {
+              node: iconNode,
+              aliases: [],
+              size: 24
+            },
+            ...rest
+          }, ref) => {
+            const {
+              size: contextSize = 24,
+              strokeWidth: contextStrokeWidth = 2,
+              absoluteStrokeWidth: contextAbsoluteStrokeWidth = false,
+              nonScalingStroke: contextNonScalingStroke = false,
+              color: contextColor = "currentColor",
+              className: contextClass = ""
+            } = useLucideContext() ?? {};
+            const hasAccessibleProp = Boolean(children) || hasA11yProp(rest);
+            const [name, svgAttributes, builtIconNode = []] = buildLucideIconForReact(icon, {
+              color: color ?? contextColor,
+              width: width ?? size ?? contextSize,
+              height: height ?? size ?? contextSize,
+              strokeWidth: strokeWidth ?? contextStrokeWidth,
+              absoluteStrokeWidth: absoluteStrokeWidth ?? contextAbsoluteStrokeWidth,
+              nonScalingStroke: nonScalingStroke ?? contextNonScalingStroke,
+              className: mergeClasses(contextClass, className),
+              hasA11yProp: hasAccessibleProp,
+              attributes: rest
+            });
+            return createElement(
+              name,
+              {
+                ref,
+                ...svgAttributes
+              },
+              [
+                ...builtIconNode.map(([tag, attrs]) => createElement(tag, attrs)),
+                ...Array.isArray(children) ? children : [children]
+              ]
+            );
+          }
+        );
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
+    function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
+      const iconData = typeof iconDataOrName === "string" ? toLucideIconData(iconDataOrName, iconNode, aliases) : iconDataOrName;
+      const Component2 = forwardRef(
+        ({ className, ...props }, ref) => createElement(Icon, {
+          ref,
+          icon: iconData,
+          className,
+          ...props
+        })
+      );
+      if (iconData.name) {
+        Component2.displayName = toPascalCase(iconData.name);
+      }
+      return Component2;
+    }
+    var init_createLucideIcon = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs"() {
+        init_react_shim();
+        init_toLucideIconData();
+        init_toPascalCase();
+        init_Icon();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/moon.mjs
+    var moon_exports = {};
+    __export(moon_exports, {
+      __iconData: () => __iconData,
+      default: () => Moon
+    });
+    var __iconData, Moon;
+    var init_moon = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/moon.mjs"() {
+        init_createLucideIcon();
+        __iconData = {
+          name: "moon",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
+                key: "kfwtm"
+              }
+            ]
+          ]
+        };
+        __iconData.node;
+        Moon = createLucideIcon(__iconData);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/cloud-rain.mjs
+    var cloud_rain_exports = {};
+    __export(cloud_rain_exports, {
+      __iconData: () => __iconData2,
+      default: () => CloudRain
+    });
+    var __iconData2, CloudRain;
+    var init_cloud_rain = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/cloud-rain.mjs"() {
+        init_createLucideIcon();
+        __iconData2 = {
+          name: "cloud-rain",
+          size: 24,
+          node: [
+            ["path", { d: "M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242", key: "1pljnt" }],
+            ["path", { d: "M16 14v6", key: "1j4efv" }],
+            ["path", { d: "M8 14v6", key: "17c4r9" }],
+            ["path", { d: "M12 16v6", key: "c8a4gj" }]
+          ]
+        };
+        __iconData2.node;
+        CloudRain = createLucideIcon(__iconData2);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/heart.mjs
+    var heart_exports = {};
+    __export(heart_exports, {
+      __iconData: () => __iconData3,
+      default: () => Heart
+    });
+    var __iconData3, Heart;
+    var init_heart = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/heart.mjs"() {
+        init_createLucideIcon();
+        __iconData3 = {
+          name: "heart",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5",
+                key: "mvr1a0"
+              }
+            ]
+          ]
+        };
+        __iconData3.node;
+        Heart = createLucideIcon(__iconData3);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/leaf.mjs
+    var leaf_exports = {};
+    __export(leaf_exports, {
+      __iconData: () => __iconData4,
+      default: () => Leaf
+    });
+    var __iconData4, Leaf;
+    var init_leaf = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/leaf.mjs"() {
+        init_createLucideIcon();
+        __iconData4 = {
+          name: "leaf",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20",
+                key: "1wjnjv"
+              }
+            ],
+            ["path", { d: "M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13", key: "c1ejpn" }]
+          ]
+        };
+        __iconData4.node;
+        Leaf = createLucideIcon(__iconData4);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sparkles.mjs
+    var sparkles_exports = {};
+    __export(sparkles_exports, {
+      __iconData: () => __iconData5,
+      default: () => Sparkles
+    });
+    var __iconData5, Sparkles;
+    var init_sparkles = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sparkles.mjs"() {
+        init_createLucideIcon();
+        __iconData5 = {
+          name: "sparkles",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+                key: "1s2grr"
+              }
+            ],
+            ["path", { d: "M20 2v4", key: "1rf3ol" }],
+            ["path", { d: "M22 4h-4", key: "gwowj6" }],
+            ["circle", { cx: "4", cy: "20", r: "2", key: "6kqj1y" }]
+          ],
+          aliases: ["stars"]
+        };
+        __iconData5.node;
+        Sparkles = createLucideIcon(__iconData5);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sun.mjs
+    var sun_exports = {};
+    __export(sun_exports, {
+      __iconData: () => __iconData6,
+      default: () => Sun
+    });
+    var __iconData6, Sun;
+    var init_sun = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sun.mjs"() {
+        init_createLucideIcon();
+        __iconData6 = {
+          name: "sun",
+          size: 24,
+          node: [
+            ["circle", { cx: "12", cy: "12", r: "4", key: "4exip2" }],
+            ["path", { d: "M12 2v2", key: "tus03m" }],
+            ["path", { d: "M12 20v2", key: "1lh1kg" }],
+            ["path", { d: "m4.93 4.93 1.41 1.41", key: "149t6j" }],
+            ["path", { d: "m17.66 17.66 1.41 1.41", key: "ptbguv" }],
+            ["path", { d: "M2 12h2", key: "1t8f8n" }],
+            ["path", { d: "M20 12h2", key: "1q8mjw" }],
+            ["path", { d: "m6.34 17.66-1.41 1.41", key: "1m8zz5" }],
+            ["path", { d: "m19.07 4.93-1.41 1.41", key: "1shlcs" }]
+          ]
+        };
+        __iconData6.node;
+        Sun = createLucideIcon(__iconData6);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/flame.mjs
+    var flame_exports = {};
+    __export(flame_exports, {
+      __iconData: () => __iconData7,
+      default: () => Flame
+    });
+    var __iconData7, Flame;
+    var init_flame = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/flame.mjs"() {
+        init_createLucideIcon();
+        __iconData7 = {
+          name: "flame",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4",
+                key: "1slcih"
+              }
+            ]
+          ]
+        };
+        __iconData7.node;
+        Flame = createLucideIcon(__iconData7);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/clock.mjs
+    var clock_exports = {};
+    __export(clock_exports, {
+      __iconData: () => __iconData8,
+      default: () => Clock
+    });
+    var __iconData8, Clock;
+    var init_clock = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/clock.mjs"() {
+        init_createLucideIcon();
+        __iconData8 = {
+          name: "clock",
+          size: 24,
+          node: [
+            ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+            ["path", { d: "M12 6v6l4 2", key: "mmk7yg" }]
+          ]
+        };
+        __iconData8.node;
+        Clock = createLucideIcon(__iconData8);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/eighth-notes.mjs
+    var __iconData9, EighthNotes;
+    var init_eighth_notes = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/eighth-notes.mjs"() {
+        init_createLucideIcon();
+        __iconData9 = {
+          name: "eighth-notes",
+          size: 24,
+          node: [
+            ["path", { d: "M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19", key: "uy6ho8" }],
+            ["circle", { cx: "18", cy: "16", r: "3", key: "1hluhg" }],
+            ["circle", { cx: "6", cy: "19", r: "3", key: "1kj8tv" }]
+          ],
+          aliases: ["music"]
+        };
+        __iconData9.node;
+        EighthNotes = createLucideIcon(__iconData9);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/music.mjs
+    var music_exports = {};
+    __export(music_exports, {
+      default: () => EighthNotes
+    });
+    var init_music = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/music.mjs"() {
+        init_eighth_notes();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/star.mjs
+    var star_exports = {};
+    __export(star_exports, {
+      __iconData: () => __iconData10,
+      default: () => Star
+    });
+    var __iconData10, Star;
+    var init_star = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/star.mjs"() {
+        init_createLucideIcon();
+        __iconData10 = {
+          name: "star",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
+                key: "r04s7s"
+              }
+            ]
+          ]
+        };
+        __iconData10.node;
+        Star = createLucideIcon(__iconData10);
+      }
+    });
+  
+    // src/folia-adapters/shims/theme-icons.ts
+    var theme_icons_exports = {};
+    __export(theme_icons_exports, {
+      default: () => theme_icons_default
+    });
+    var theme_icons_default;
+    var init_theme_icons = __esm({
+      "src/folia-adapters/shims/theme-icons.ts"() {
+        theme_icons_default = {
+          "moon": () => Promise.resolve().then(() => (init_moon(), moon_exports)),
+          "cloud-rain": () => Promise.resolve().then(() => (init_cloud_rain(), cloud_rain_exports)),
+          "heart": () => Promise.resolve().then(() => (init_heart(), heart_exports)),
+          "leaf": () => Promise.resolve().then(() => (init_leaf(), leaf_exports)),
+          "sparkles": () => Promise.resolve().then(() => (init_sparkles(), sparkles_exports)),
+          "sun": () => Promise.resolve().then(() => (init_sun(), sun_exports)),
+          "flame": () => Promise.resolve().then(() => (init_flame(), flame_exports)),
+          "clock": () => Promise.resolve().then(() => (init_clock(), clock_exports)),
+          "music": () => Promise.resolve().then(() => (init_music(), music_exports)),
+          "star": () => Promise.resolve().then(() => (init_star(), star_exports))
+        };
+      }
+    });
+  
     // src/folia-build/pendolo-entry.tsx
     var pendolo_entry_exports = {};
     __export(pendolo_entry_exports, {
@@ -25,56 +676,107 @@ function __mpPendoloBundle() {
       VisualizerPendolo: () => VisualizerPendolo_default,
       buildTimedWords: () => buildTimedWords,
       estimateLrcLineEndTime: () => estimateLrcLineEndTime,
-      hasMotion: () => hasMotion
+      hasMotion: () => hasMotion,
+      loadLucideIcons: () => loadLucideIcons,
+      resolveLucideIcon: () => resolveLucideIcon
     });
   
-    // src/client/vendor/react-shim.js
-    var BaseReact = globalThis.__MP_REACT__ || {};
-    var React = typeof BaseReact.memo === "function" && typeof BaseReact.forwardRef === "function" ? BaseReact : Object.assign({}, BaseReact, {
-      memo: typeof BaseReact.memo === "function" ? BaseReact.memo : (component) => component,
-      forwardRef: typeof BaseReact.forwardRef === "function" ? BaseReact.forwardRef : (render) => render,
-      createContext: typeof BaseReact.createContext === "function" ? BaseReact.createContext : (value) => ({ Provider: (props) => props.children, Consumer: () => null, _currentValue: value }),
-      useContext: typeof BaseReact.useContext === "function" ? BaseReact.useContext : () => null,
-      lazy: typeof BaseReact.lazy === "function" ? BaseReact.lazy : () => () => null,
-      Suspense: BaseReact.Suspense || ((props) => props && props.children || null)
-    });
-    var react_shim_default = React;
-    var Children = React.Children;
-    var createElement = React.createElement;
-    var cloneElement = React.cloneElement;
-    var isValidElement = React.isValidElement;
-    var createContext = React.createContext;
-    var forwardRef = React.forwardRef;
-    var memo = React.memo;
-    var Component = React.Component;
-    var Fragment = React.Fragment;
-    var StrictMode = React.StrictMode;
-    var Activity = React.Activity;
-    var useState = React.useState;
-    var useReducer = React.useReducer;
-    var useEffect = React.useEffect;
-    var useLayoutEffect = React.useLayoutEffect || React.useEffect;
-    var useInsertionEffect = React.useInsertionEffect || React.useLayoutEffect || React.useEffect;
-    var useRef = React.useRef;
-    var useMemo = React.useMemo;
-    var useCallback = React.useCallback;
-    var useContext = React.useContext;
-    var useId = React.useId || (() => "");
-    var useImperativeHandle = React.useImperativeHandle;
-    var useDebugValue = React.useDebugValue || (() => void 0);
-    var useSyncExternalStore = React.useSyncExternalStore || (() => void 0);
-    var useTransition = React.useTransition || (() => [false, (run) => run()]);
-    var useDeferredValue = React.useDeferredValue || ((value) => value);
-    var startTransition = React.startTransition || ((run) => run());
-    var useOptimistic = React.useOptimistic || ((value) => value);
-    var use = React.use;
-    var createRef = React.createRef;
-    var Suspense = React.Suspense;
-    var lazy = React.lazy;
-    var PureComponent = React.PureComponent;
-    var version = React.version;
+    // folia/src/services/lucideIconResolver.ts
+    var table = null;
+    var tablePromise = null;
+    var tableFailed = false;
+    var loadedIcons = /* @__PURE__ */ new Map();
+    var pendingIcons = /* @__PURE__ */ new Map();
+    var failedIcons = /* @__PURE__ */ new Set();
+    var listeners = /* @__PURE__ */ new Set();
+    var revision = 0;
+    var isLucideIcon = (value) => typeof value === "object" && value !== null && "$$typeof" in value && "render" in value;
+    var toPascalCase2 = (key) => key.replace(/(?:^|-)(\w)/g, (_, char) => char.toUpperCase());
+    var buildIconTable = (loaders) => {
+      const keysByName = /* @__PURE__ */ new Map();
+      const namesByLowercase = /* @__PURE__ */ new Map();
+      const keys = Object.keys(loaders);
+      [(name) => name, (name) => `${name}Icon`, (name) => `Lucide${name}`].forEach((form) => {
+        keys.forEach((key) => {
+          const name = form(toPascalCase2(key));
+          if (keysByName.has(name)) return;
+          keysByName.set(name, key);
+          if (!namesByLowercase.has(name.toLowerCase())) namesByLowercase.set(name.toLowerCase(), name);
+        });
+      });
+      return { loaders, keysByName, namesByLowercase };
+    };
+    var notify = () => {
+      revision += 1;
+      listeners.forEach((listener) => listener());
+    };
+    var loadIconTable = () => {
+      tablePromise ??= Promise.resolve().then(() => (init_theme_icons(), theme_icons_exports)).then((module) => {
+        table = buildIconTable(module.default);
+        tableFailed = false;
+        notify();
+        return table;
+      }).catch((error) => {
+        tablePromise = null;
+        tableFailed = true;
+        notify();
+        throw error;
+      });
+      return tablePromise;
+    };
+    var loadIconModule = (icons, key) => {
+      if (loadedIcons.has(key)) return Promise.resolve();
+      let pending = pendingIcons.get(key);
+      if (!pending) {
+        pending = icons.loaders[key]().then((module) => {
+          if (!isLucideIcon(module.default)) return;
+          loadedIcons.set(key, module.default);
+          failedIcons.delete(key);
+          notify();
+        }).catch(() => {
+          failedIcons.add(key);
+          notify();
+        }).finally(() => pendingIcons.delete(key));
+        pendingIcons.set(key, pending);
+      }
+      return pending;
+    };
+    var trimName = (name) => typeof name === "string" ? name.trim() : "";
+    var loadLucideIcons = async (names) => {
+      const requested = (names ?? []).map(trimName).filter(Boolean);
+      if (requested.length === 0) return;
+      let icons;
+      try {
+        icons = await loadIconTable();
+      } catch {
+        return;
+      }
+      await Promise.all(requested.map((name) => {
+        const canonical = icons.keysByName.has(name) ? name : icons.namesByLowercase.get(name.toLowerCase());
+        const key = canonical ? icons.keysByName.get(canonical) : void 0;
+        return key ? loadIconModule(icons, key) : void 0;
+      }));
+    };
+    var resolveLucideIcon = (name) => {
+      const key = table?.keysByName.get(trimName(name));
+      return key ? loadedIcons.get(key) ?? null : null;
+    };
+    var subscribeLucideIcons = (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    };
+    var getLucideIconRevision = () => revision;
+  
+    // src/folia-build/pendolo-entry.tsx
+    init_react_shim();
+  
+    // folia/src/components/visualizer/pendolo/VisualizerPendolo.tsx
+    init_react_shim();
   
     // src/folia-adapters/shims/framer-motion.js
+    init_react_shim();
     var framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : typeof globalThis !== "undefined" && globalThis.MPFramer || {};
     var motionFallback = new Proxy({}, {
       get: (_target, tag) => function MotionFallback(props) {
@@ -143,9 +845,10 @@ function __mpPendoloBundle() {
     } }));
   
     // src/folia-adapters/shims/lucide-react.js
+    init_react_shim();
     var starPath = "M12 2.6l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.68l-5.9 3.1 1.13-6.58L2.45 9.54l6.6-.96L12 2.6z";
     function makeIcon(path) {
-      return function Icon(props) {
+      return function Icon2(props) {
         const size = Number(props && props.size) || 24;
         return react_shim_default.createElement(
           "svg",
@@ -165,7 +868,7 @@ function __mpPendoloBundle() {
         );
       };
     }
-    var Star = makeIcon(starPath);
+    var Star2 = makeIcon(starPath);
     var Disc3 = makeIcon("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8z");
     var Aperture = makeIcon(starPath);
     var Cone = makeIcon(starPath);
@@ -189,7 +892,7 @@ function __mpPendoloBundle() {
     var Move = makeIcon(starPath);
     var Spline = makeIcon(starPath);
     var Frame = makeIcon(starPath);
-    var Sparkles = makeIcon(starPath);
+    var Sparkles2 = makeIcon(starPath);
     var WandSparkles = makeIcon(starPath);
     var Scan = makeIcon(starPath);
     var Ghost = makeIcon(starPath);
@@ -241,6 +944,7 @@ function __mpPendoloBundle() {
     var resolveLyricAntialias = (antialias, styleDefault) => antialias === "auto" ? styleDefault : antialias === "on";
   
     // folia/src/components/visualizer/renderQuality/useLyricRenderQuality.ts
+    init_react_shim();
     var GLOBAL_QUALITY = { scale: 1, antialias: "auto" };
     var useLyricRenderQuality = (override) => useMemo(() => resolveLyricRenderQuality(GLOBAL_QUALITY, override), [override]);
   
@@ -329,10 +1033,19 @@ function __mpPendoloBundle() {
     };
   
     // folia/src/hooks/useLucideIcons.ts
-    var useLucideIcons = (_names) => 0;
+    init_react_shim();
+    var useLucideIcons = (names) => {
+      const signature = names?.join("\n") ?? "";
+      useEffect(() => {
+        if (signature) {
+          void loadLucideIcons(signature.split("\n"));
+        }
+      }, [signature]);
+      return useSyncExternalStore(subscribeLucideIcons, getLucideIconRevision, getLucideIconRevision);
+    };
   
-    // folia/src/services/lucideIconResolver.ts
-    var resolveLucideIcon = (_name) => null;
+    // folia/src/components/visualizer/VisualizerShell.tsx
+    init_react_shim();
   
     // folia/src/utils/fontStacks.ts
     var MIN_FONT_WEIGHT = 100;
@@ -472,6 +1185,9 @@ function __mpPendoloBundle() {
     ));
     VisualizerShell.displayName = "VisualizerShell";
     var VisualizerShell_default = VisualizerShell;
+  
+    // folia/src/components/visualizer/pendolo/PendoloClockworkCanvas.tsx
+    init_react_shim();
   
     // folia/src/components/visualizer/pendolo/pendoloClockworkScene.ts
     var buildPendoloClockworkPalette = (primaryTextColor, accentTextColor, showGearDecor) => {
@@ -7146,6 +7862,9 @@ function __mpPendoloBundle() {
       return items;
     }
   
+    // folia/src/components/visualizer/pendolo/PendoloActiveLyricSweep.tsx
+    init_react_shim();
+  
     // folia/src/utils/lyrics/graphemeTiming.ts
     var graphemeSegmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
     var splitLyricGraphemes = (text) => {
@@ -7794,6 +8513,7 @@ function __mpPendoloBundle() {
     };
   
     // folia/src/components/visualizer/pendolo/PendoloRotatingLine.tsx
+    init_react_shim();
     var PENDOLO_STAND_FADE_DEG = 65;
     var PENDOLO_STAND_HIDE_DEG = 75;
     var resolvePendoloStandEdgeFade = (angleDeg) => Math.max(
@@ -7870,6 +8590,9 @@ function __mpPendoloBundle() {
       );
     };
     var PendoloRotatingLine_default = react_shim_default.memo(PendoloRotatingLine);
+  
+    // folia/src/components/visualizer/pendolo/usePendoloBeatFx.ts
+    init_react_shim();
   
     // folia/src/services/analysis/drumHits.ts
     var DRUM_KICK = 1;
@@ -8500,7 +9223,7 @@ function __mpPendoloBundle() {
       const balanceIconName = theme.lyricsIcons?.[0];
       const lucideIconRevision = useLucideIcons(balanceIconName ? [balanceIconName] : void 0);
       const BalanceIcon = useMemo(
-        () => resolveLucideIcon(balanceIconName) ?? Star,
+        () => resolveLucideIcon(balanceIconName) ?? Star2,
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [balanceIconName, lucideIconRevision]
       );
@@ -8831,6 +9554,38 @@ function __mpPendoloBundle() {
     var hasMotion = Boolean(react_shim_default) && true;
     return __toCommonJS(pendolo_entry_exports);
   })();
+  /*! Bundled license information:
+  
+  lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs:
+  lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs:
+  lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs:
+  lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs:
+  lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs:
+  lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs:
+  lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs:
+  lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs:
+  lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs:
+  lucide-react/dist/esm/context.mjs:
+  lucide-react/dist/esm/Icon.mjs:
+  lucide-react/dist/esm/createLucideIcon.mjs:
+  lucide-react/dist/esm/icons/moon.mjs:
+  lucide-react/dist/esm/icons/cloud-rain.mjs:
+  lucide-react/dist/esm/icons/heart.mjs:
+  lucide-react/dist/esm/icons/leaf.mjs:
+  lucide-react/dist/esm/icons/sparkles.mjs:
+  lucide-react/dist/esm/icons/sun.mjs:
+  lucide-react/dist/esm/icons/flame.mjs:
+  lucide-react/dist/esm/icons/clock.mjs:
+  lucide-react/dist/esm/icons/eighth-notes.mjs:
+  lucide-react/dist/esm/icons/music.mjs:
+  lucide-react/dist/esm/icons/star.mjs:
+    (**
+     * @license lucide-react v1.73.0 - ISC
+     *
+     * This source code is licensed under the ISC license.
+     * See the LICENSE file in the root directory of this source tree.
+     *)
+  */
   
   return typeof MPFoliaPendolo === "undefined" ? null : MPFoliaPendolo
 }

@@ -355,10 +355,19 @@ var PREF_DEFAULTS = {
   autoUseBestLyric: true,
   /**
    * Folia 的 `subtitleFontScale`：译文（以及样式里的下一句字幕）字号倍率，默认 1，
-   * 上下限 0.85–1.4 与上游的 handleSetSubtitleFontScale / 滑杆一致。歌词字号由
-   * 外观页的样式参数控制，这一项只放大/缩小译文。
+   * 上下限 0.85–1.4
    */
+  lyricsFontScale: 1,
   subtitleFontScale: 1,
+  subtitleContentMode: 'translation',
+  subtitleOverlayLayout: 'auto',
+  subtitleOverlayOpacity: 0.6,
+  subtitleUpcomingLyricsBlur: true,
+  showHarmonySubtitle: true,
+  harmonySubtitleBackground: true,
+  lyricFontStyle: 'sans',
+  lyricColorMode: 'dark',
+  lyricThemeIcon: 'auto',
   /** 在线平台底层换新提示的确认版本：勾选「不再显示」后写入当前 notice id。 */
   onlineRelaunchNoticeAck: '',
   bgMode: 'latent',

@@ -71,6 +71,7 @@ walk(tree, (node) => {
   if (node.props && node.props.className === 'mp-gallery-code') codes.push(node)
 })
 assert.ok(adapters.includes('Button'), 'the button case carries its adapter name')
+assert.ok(adapters.includes('GalleryLyricDisplay'))
 assert.ok(adapters.includes('TuneCharacterPicker'), 'the gallery has an isolated Tune character picker')
 assert.ok(adapters.includes('IconButton'), 'the icon-button case carries its adapter name')
 assert.ok(codes.length > 0, 'cases render their copyable snippet')

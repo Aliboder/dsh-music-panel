@@ -1,3 +1,4 @@
+export { loadLucideIcons, resolveLucideIcon } from '../../folia/src/services/lucideIconResolver'
 import React from 'react';
 import VisualizerPendolo from '../../folia/src/components/visualizer/pendolo/VisualizerPendolo';
 import { DEFAULT_PENDOLO_TUNING } from '../../folia/src/types';

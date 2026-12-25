@@ -44,47 +44,47 @@ function mpMergeFoliaTheme(base, coverTheme) {
   })
 }
 
-function useFoliaCoverTheme(coverUrl, seed, accent) {
+function useFoliaCoverTheme(coverUrl, seed, accent, prefs) {
+  var daylight = prefs.lyricColorMode === 'light'
+  var source = FOLIA_BG || FOLIA_STYLES
   var fallback = foliaPendoloTheme(accent)
-  var prefs = usePrefs()
+  if (daylight && source) fallback = Object.assign({}, fallback, source.DAYLIGHT_THEME)
   // A locally generated theme (see folia-local-theme.js) wins while the source is the
   // local one; the cover-derived theme below stays as its fallback until it lands.
   var localState = useMpLocalTheme(seed)
-  var localTheme = prefs.themeSource === 'cover' && localState.theme
-    ? mpMergeFoliaTheme(fallback, localState.theme)
-    : null
+  var localTheme = prefs.themeSource === 'cover' && localState.theme ? localState.theme : null
   var pair = React.useState(null)
   var theme = pair[0]
   var setTheme = pair[1]
-  var currentTheme = theme === null ? fallback : theme
+  var palette = theme && theme.cover === coverUrl ? theme.palette : null
+  var currentTheme = localTheme ? (daylight ? localTheme.light : localTheme) : palette && (daylight ? palette.light : palette.dark)
 
   React.useEffect(
     function () {
       var cancelled = false
       var cover = typeof coverUrl === 'string' ? coverUrl : ''
-      if (cover === '' || FOLIA_STYLES === null || typeof FOLIA_STYLES.extractColors !== 'function') {
+      if (cover === '' || !source || typeof source.extractColors !== 'function') {
         setTheme(null)
         return function () {
           cancelled = true
         }
       }
       if (MP_FOLIA_THEME_CACHE[cover]) {
-        setTheme(MP_FOLIA_THEME_CACHE[cover])
+        setTheme({ cover: cover, palette: MP_FOLIA_THEME_CACHE[cover] })
         return function () {
           cancelled = true
         }
       }
-      FOLIA_STYLES.extractColors(cover, 5)
+      source.extractColors(cover, 5)
         .then(function (colors) {
           if (cancelled) return
           try {
-            var dual = FOLIA_STYLES.generateBuiltinDualTheme({
+            var dual = source.generateBuiltinDualTheme({
               coverColors: Array.isArray(colors) ? colors : [],
               random: mpSeededRandom(seed || cover),
             })
-            var next = mpMergeFoliaTheme(fallback, dual && dual.dark)
-            MP_FOLIA_THEME_CACHE[cover] = next
-            setTheme(next)
+            MP_FOLIA_THEME_CACHE[cover] = dual
+            setTheme({ cover: cover, palette: dual })
           } catch (error) {
             setTheme(null)
           }
@@ -96,10 +96,10 @@ function useFoliaCoverTheme(coverUrl, seed, accent) {
         cancelled = true
       }
     },
-    [coverUrl, seed, accent],
+    [coverUrl, seed, source],
   )
 
-  return localTheme !== null ? localTheme : currentTheme
+  return mpMergeFoliaTheme(fallback, currentTheme)
 }
 
 /**

@@ -16,6 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'src/folia-build/backgrounds.bundle.js')
 
 const aliases = [
+  [/^lucide-react\/dynamicIconImports$/, 'src/folia-adapters/shims/theme-icons.ts'],
   [/^\.\/customPacks$/, 'src/folia-adapters/components/visualizer/cappella/customPacks.ts'],
   [/^@chenglou\/pretext\/rich-inline$/, 'src/folia-adapters/vendor/pretext/dist/rich-inline.js'],
   [/^\.\/backgrounds\/VisualizerBackgroundRenderer$/, 'src/folia-adapters/components/visualizer/backgrounds/VisualizerBackgroundRenderer.tsx'],

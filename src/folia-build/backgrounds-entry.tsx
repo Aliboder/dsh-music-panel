@@ -1,3 +1,7 @@
+export * as subtitleLayout from '../../folia/src/utils/lyrics/subtitleOverlayLayout'
+export { DEFAULT_THEME, DAYLIGHT_THEME } from '../../folia/src/services/baseThemes'
+export { generateBuiltinDualTheme } from '../../folia/src/utils/builtinTheme/generateBuiltinDualTheme'
+export { extractColors } from '../../folia/src/utils/colorExtractor'
 export { default as VisualizerRenderer } from '../../folia/src/components/visualizer/VisualizerRenderer'
 export { registerStyles, OpeningContext } from '../folia-adapters/components/visualizer/registry'
 import VisualizerBackgroundRenderer from '../../folia/src/components/visualizer/backgrounds/VisualizerBackgroundRenderer';

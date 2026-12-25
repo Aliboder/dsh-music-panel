@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.6"
-    var CLIENT_BUILD = "dbe9c6051b3b"
+    var CLIENT_BUILD = "ef8041037e47"
 
     // ── src/client/app/runtime.js
     /**
@@ -3513,6 +3513,36 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_SHEET = {
+        'sheet.globalLyricsSize': '全局歌词字号',
+        'sheet.lyricTheme': '舞台配色',
+        'sheet.lyricDark': '深色',
+        'sheet.lyricLight': '浅色',
+        'sheet.lyricTypeface': '歌词字体',
+        'sheet.fontSans': '无衬线',
+        'sheet.fontSerif': '衬线',
+        'sheet.fontMono': '等宽',
+        'sheet.lyricIcon': '主题图标',
+        'sheet.iconAuto': '自动',
+        'sheet.iconMusic': '音符',
+        'sheet.iconHeart': '爱心',
+        'sheet.iconStar': '星星',
+        'sheet.iconSparkles': '闪光',
+        'sheet.subtitleContent': '副字幕内容',
+        'sheet.translation': '译文',
+        'sheet.romanization': '音译',
+        'sheet.both': '两者',
+        'sheet.current': '原文',
+        'sheet.next': '下句',
+        'sheet.overlayRows': '底部字幕行数',
+        'sheet.autoRows': '自动',
+        'sheet.row1': '第一行',
+        'sheet.row2': '第二行',
+        'sheet.row3': '第三行',
+        'sheet.previewNext': '缺少字幕时预告下句',
+        'sheet.upcomingBlur': '模糊预告歌词',
+        'sheet.overlayOpacity': '底部字幕不透明度',
+        'sheet.harmony': '显示和声字幕',
+        'sheet.harmonyBackground': '和声字幕背景',
         'options.machiCameraBarView': "视角",
         'options.machiCameraBarLens': "对焦与光圈",
         'options.machiCameraBarMotion': "运镜",
@@ -5958,6 +5988,36 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_SHEET = {
+        'sheet.globalLyricsSize': 'Lyric size',
+        'sheet.lyricTheme': 'Stage colors',
+        'sheet.lyricDark': 'Dark',
+        'sheet.lyricLight': 'Light',
+        'sheet.lyricTypeface': 'Typeface',
+        'sheet.fontSans': 'Sans',
+        'sheet.fontSerif': 'Serif',
+        'sheet.fontMono': 'Mono',
+        'sheet.lyricIcon': 'Theme icon',
+        'sheet.iconAuto': 'Auto',
+        'sheet.iconMusic': 'Note',
+        'sheet.iconHeart': 'Heart',
+        'sheet.iconStar': 'Star',
+        'sheet.iconSparkles': 'Sparkles',
+        'sheet.subtitleContent': 'Secondary text',
+        'sheet.translation': 'Translation',
+        'sheet.romanization': 'Phonetic',
+        'sheet.both': 'Both',
+        'sheet.current': 'Original',
+        'sheet.next': 'Next',
+        'sheet.overlayRows': 'Bottom rows',
+        'sheet.autoRows': 'Auto',
+        'sheet.row1': 'First row',
+        'sheet.row2': 'Second row',
+        'sheet.row3': 'Third row',
+        'sheet.previewNext': 'Preview next line when missing',
+        'sheet.upcomingBlur': 'Blur upcoming text',
+        'sheet.overlayOpacity': 'Bottom text opacity',
+        'sheet.harmony': 'Show backing vocals',
+        'sheet.harmonyBackground': 'Backing vocal glow',
         'options.machiCameraBarView': "View",
         'options.machiCameraBarLens': "Focus & aperture",
         'options.machiCameraBarMotion': "Drift",
@@ -21995,7 +22055,7 @@ window.__ModuleLoader__.load({
       return descriptions[index]
     }
 
-    /** Build one dark Theme from cover colours + lyric mood. Returns null without Folia's generator. */
+    /** 封面和歌词情绪生成成对配色，切换日夜时复用同一次分析。 */
     function mpBuildLocalTheme(input) {
       if (typeof FOLIA_STYLES === 'undefined' || FOLIA_STYLES === null || typeof FOLIA_STYLES.generateBuiltinDualTheme !== 'function') {
         return null
@@ -22019,7 +22079,11 @@ window.__ModuleLoader__.load({
       theme.description = mpLocalThemeDescription(mood, random)
       theme.provider = 'Local'
       theme.wordColors = mpLocalWordColors(source.lyricsText, theme)
-      theme.lyricsIcons = []
+      theme.lyricsIcons = [({ night: 'Moon', rain: 'CloudRain', love: 'Heart', loss: 'Leaf', dream: 'Sparkles',
+        hope: 'Sun', anger: 'Flame', nostalgia: 'Clock', lonely: 'Moon', calm: 'Music' })[mood] || 'Star']
+      if (dual.light) theme.light = Object.assign({}, dual.light, {
+        lyricsIcons: theme.lyricsIcons, wordColors: mpLocalWordColors(source.lyricsText, dual.light),
+      })
       return theme
     }
 
@@ -22117,47 +22181,47 @@ window.__ModuleLoader__.load({
       })
     }
 
-    function useFoliaCoverTheme(coverUrl, seed, accent) {
+    function useFoliaCoverTheme(coverUrl, seed, accent, prefs) {
+      var daylight = prefs.lyricColorMode === 'light'
+      var source = FOLIA_BG || FOLIA_STYLES
       var fallback = foliaPendoloTheme(accent)
-      var prefs = usePrefs()
+      if (daylight && source) fallback = Object.assign({}, fallback, source.DAYLIGHT_THEME)
       // A locally generated theme (see folia-local-theme.js) wins while the source is the
       // local one; the cover-derived theme below stays as its fallback until it lands.
       var localState = useMpLocalTheme(seed)
-      var localTheme = prefs.themeSource === 'cover' && localState.theme
-        ? mpMergeFoliaTheme(fallback, localState.theme)
-        : null
+      var localTheme = prefs.themeSource === 'cover' && localState.theme ? localState.theme : null
       var pair = React.useState(null)
       var theme = pair[0]
       var setTheme = pair[1]
-      var currentTheme = theme === null ? fallback : theme
+      var palette = theme && theme.cover === coverUrl ? theme.palette : null
+      var currentTheme = localTheme ? (daylight ? localTheme.light : localTheme) : palette && (daylight ? palette.light : palette.dark)
 
       React.useEffect(
         function () {
           var cancelled = false
           var cover = typeof coverUrl === 'string' ? coverUrl : ''
-          if (cover === '' || FOLIA_STYLES === null || typeof FOLIA_STYLES.extractColors !== 'function') {
+          if (cover === '' || !source || typeof source.extractColors !== 'function') {
             setTheme(null)
             return function () {
               cancelled = true
             }
           }
           if (MP_FOLIA_THEME_CACHE[cover]) {
-            setTheme(MP_FOLIA_THEME_CACHE[cover])
+            setTheme({ cover: cover, palette: MP_FOLIA_THEME_CACHE[cover] })
             return function () {
               cancelled = true
             }
           }
-          FOLIA_STYLES.extractColors(cover, 5)
+          source.extractColors(cover, 5)
             .then(function (colors) {
               if (cancelled) return
               try {
-                var dual = FOLIA_STYLES.generateBuiltinDualTheme({
+                var dual = source.generateBuiltinDualTheme({
                   coverColors: Array.isArray(colors) ? colors : [],
                   random: mpSeededRandom(seed || cover),
                 })
-                var next = mpMergeFoliaTheme(fallback, dual && dual.dark)
-                MP_FOLIA_THEME_CACHE[cover] = next
-                setTheme(next)
+                MP_FOLIA_THEME_CACHE[cover] = dual
+                setTheme({ cover: cover, palette: dual })
               } catch (error) {
                 setTheme(null)
               }
@@ -22169,10 +22233,10 @@ window.__ModuleLoader__.load({
             cancelled = true
           }
         },
-        [coverUrl, seed, accent],
+        [coverUrl, seed, source],
       )
 
-      return localTheme !== null ? localTheme : currentTheme
+      return mpMergeFoliaTheme(fallback, currentTheme)
     }
 
     /**
@@ -22385,7 +22449,7 @@ window.__ModuleLoader__.load({
       }, [props.mode, lines])
       probeRef.current.lines = lines
       probeRef.current.mode = String(props.mode || '')
-      var theme = useFoliaCoverTheme(props.coverUrl, props.seed, props.accent)
+      var theme = useFoliaCoverTheme(props.coverUrl, props.seed, props.accent, props.prefs || {})
       // 诊断：样式看起来不对时，一次量出它依赖的运行环境——主题是不是封面来的、封面能不能加载、
       // Tailwind 工具类在这个子树里是否真的生效、字体是否就绪、舞台尺寸。每首歌每个样式记一行。
       var envProbeRef = useRef('')
@@ -22466,12 +22530,23 @@ window.__ModuleLoader__.load({
       var intensity = prefs.lyricIntensity === 'calm' || prefs.lyricIntensity === 'chaotic'
         ? prefs.lyricIntensity
         : 'normal'
-      var styledTheme = Object.assign({}, theme, { animationIntensity: intensity })
-      // Folia 的 subtitleFontScale：译文字号倍率（0.85–1.4）。主歌词字号完全由各样式自己的 tuning 决定。
+      var styledTheme = Object.assign({}, theme, { animationIntensity: intensity,
+        fontStyle: prefs.lyricFontStyle || 'sans', fontFamilyStack: undefined,
+        lyricsIcons: ['Music', 'Heart', 'Sparkles', 'Star'].includes(prefs.lyricThemeIcon)
+          ? [prefs.lyricThemeIcon] : theme.lyricsIcons && theme.lyricsIcons.length ? theme.lyricsIcons : ['Music'],
+      })
+      // Folia 的 subtitleFontScale：译文字号倍率（0.85–1.4）。主歌词倍率独立传给各样式。
       var subtitleFontScale = Number(prefs.subtitleFontScale)
       if (!isFinite(subtitleFontScale)) subtitleFontScale = 1
       subtitleFontScale = Math.min(1.4, Math.max(0.85, subtitleFontScale))
       var showTranslation = prefs.showTranslation !== false
+      var subtitleMode = prefs.subtitleContentMode || 'translation'
+      var layoutTools = FOLIA_BG && FOLIA_BG.subtitleLayout
+      var layout = layoutTools && (layoutTools.parseSubtitleOverlayLayout(prefs.subtitleOverlayLayout)
+        || layoutTools.subtitleOverlayLayoutFromContentMode(subtitleMode))
+      if (props.mode === 'tune' && layoutTools && prefs.subtitleOverlayLayout === 'auto') {
+        layout = layoutTools.withSubtitleOverlayUpcomingPreview(subtitleMode === 'both' ? 'romanization+translation' : subtitleMode, false)
+      }
       // Folia's subtitle overlay draws a soft theme-coloured halo behind the bottom line. It is
       // a setting there too (`subtitleOverlayBackground`), on by default; ours mirrors it.
       var subtitleOverlayBackground = prefs.subtitleOverlayBackground !== false
@@ -22564,14 +22639,19 @@ window.__ModuleLoader__.load({
         cappellaCustomAvatarImages: Array.isArray(prefs.cappellaCustomAvatarImages) ? prefs.cappellaCustomAvatarImages : [],
         // Monet ignores hideTranslationSubtitle and only reads the content mode (resolveSubtitleContentMode
         // returns the given mode as-is), so the mode itself has to carry the translation switch.
-        subtitleContentMode: showTranslation ? 'translation' : 'none',
+        lyricsFontScale: Number(prefs.lyricsFontScale) || 1,
+        subtitleContentMode: showTranslation ? subtitleMode : 'none',
+        subtitleOverlayOpacity: Number(prefs.subtitleOverlayOpacity) || 0.6,
+        subtitleUpcomingLyricsBlur: prefs.subtitleUpcomingLyricsBlur !== false,
+        showHarmonySubtitle: prefs.showHarmonySubtitle !== false,
+        harmonySubtitleBackground: prefs.harmonySubtitleBackground !== false,
         showSubtitleTranslation: showTranslation,
         // Folia scales translation (and the upcoming line) with this, independently of the lyric size.
         subtitleFontScale: subtitleFontScale,
         subtitleOverlayBackground: subtitleOverlayBackground,
         hideTranslationSubtitle: !showTranslation,
         // 调谐的横幅已有下一句。底部只放译文，避免在小窗口重复预告并遮住角色。
-        subtitleOverlayLayout: props.mode === 'tune' ? 'translation|only' : undefined,
+        subtitleOverlayLayout: layout || undefined,
         isPlayerChromeHidden: props.chromeVisible !== true,
         isPreviewMode: false,
         paused: props.external ? props.externalPaused : snapshot.playing !== true,
@@ -22582,7 +22662,7 @@ window.__ModuleLoader__.load({
         songTitle: props.title || '',
         songArtist: props.artist || '',
         songAlbum: props.album || '',
-        isDaylight: false,
+        isDaylight: prefs.lyricColorMode === 'light',
         // A lyric line's timestamp is song time; the stage clock (and the element inside a
         // preview clip) run on the clip's own timeline, so subtract the clip start and add the
         // offset, or the seek stops on the neighbouring line.
@@ -22600,7 +22680,7 @@ window.__ModuleLoader__.load({
       var content = h(FOLIA_BG.VisualizerRenderer, Object.assign({}, shared, {
         mode: props.mode, animateStyleSwitch: !props.ambient,
       }))
-      return h('div', { className: 'mp-folia-visualizer', style: { position: 'absolute', inset: 0 } },
+      return h('div', { className: 'mp-folia-visualizer', style: { position: 'absolute', inset: 0, backgroundColor: background && !background.transparent ? styledTheme.backgroundColor : undefined } },
         h(FOLIA_BG.OpeningContext.Provider, { value: props.setBackgroundReady }, styles.SubtitleDockContext
           ? h(styles.SubtitleDockContext.Provider, { value: props.panelOpen === true }, content)
           : content))
@@ -23298,10 +23378,19 @@ window.__ModuleLoader__.load({
       autoUseBestLyric: true,
       /**
        * Folia 的 `subtitleFontScale`：译文（以及样式里的下一句字幕）字号倍率，默认 1，
-       * 上下限 0.85–1.4 与上游的 handleSetSubtitleFontScale / 滑杆一致。歌词字号由
-       * 外观页的样式参数控制，这一项只放大/缩小译文。
+       * 上下限 0.85–1.4
        */
+      lyricsFontScale: 1,
       subtitleFontScale: 1,
+      subtitleContentMode: 'translation',
+      subtitleOverlayLayout: 'auto',
+      subtitleOverlayOpacity: 0.6,
+      subtitleUpcomingLyricsBlur: true,
+      showHarmonySubtitle: true,
+      harmonySubtitleBackground: true,
+      lyricFontStyle: 'sans',
+      lyricColorMode: 'dark',
+      lyricThemeIcon: 'auto',
       /** 在线平台底层换新提示的确认版本：勾选「不再显示」后写入当前 notice id。 */
       onlineRelaunchNoticeAck: '',
       bgMode: 'latent',
@@ -23487,11 +23576,8 @@ window.__ModuleLoader__.load({
       if (['off', 'auto', 'track', 'album'].indexOf(merged.replayGainMode) < 0) {
         merged.replayGainMode = merged.normalizeVolume === false ? 'off' : 'auto'
       }
-      // The classic lyric list is gone: every style is a Folia renderer whose typography
-      // inputs are multipliers, so the old px-based keys have no reader. The relative
-      // translation size is gone too — one text-size control, translation at Folia's 90%.
-      // Drop them once instead of leaving stored values that look like they still do something.
-      var deadLyricKeys = ['lyricSize', 'lyricGap', 'lyricBlur', 'lyricAlign', 'npLayoutV2', 'lyricAutoWordSegmentation', 'translationScale', 'lyricsFontScale']
+      // 清理老版像素字号与相对译文倍率。两种字号按 Folia 的独立倍率存储。
+      var deadLyricKeys = ['lyricSize', 'lyricGap', 'lyricBlur', 'lyricAlign', 'npLayoutV2', 'lyricAutoWordSegmentation', 'translationScale']
       deadLyricKeys.forEach(function (key) {
         if (Object.prototype.hasOwnProperty.call(merged, key)) {
           delete merged[key]
@@ -23969,6 +24055,13 @@ window.__ModuleLoader__.load({
       var dropped = false
       if (migratePrefs(merged, parsed)) dropped = true
       normalizeTuningPrefs(merged)
+      var lyricsScale = Number(merged.lyricsFontScale)
+      merged.lyricsFontScale = lyricsScale >= 0.85 && lyricsScale <= 1.4 ? lyricsScale : 1
+      var opacity = Number(merged.subtitleOverlayOpacity)
+      merged.subtitleOverlayOpacity = opacity >= 0.2 && opacity <= 1 ? opacity : 0.6
+      if (!['translation', 'romanization', 'both'].includes(merged.subtitleContentMode)) merged.subtitleContentMode = 'translation'
+      if (!['sans', 'serif', 'mono'].includes(merged.lyricFontStyle)) merged.lyricFontStyle = 'sans'
+      if (merged.lyricColorMode !== 'light') merged.lyricColorMode = 'dark'
       var subtitleFontScale = Number(merged.subtitleFontScale)
       if (!isFinite(subtitleFontScale) || subtitleFontScale < 0.85 || subtitleFontScale > 1.4) {
         merged.subtitleFontScale = PREF_DEFAULTS.subtitleFontScale
@@ -44118,6 +44211,17 @@ window.__ModuleLoader__.load({
     /**
      * 组件测试页：分区导航与全部用例。
      */
+    // 独立预览，调整字号、行数等不会改动用户的歌词偏好。
+    function GalleryLyricDisplay() {
+      var [prefs, update] = useState(PREF_DEFAULTS)
+      useFoliaStylePending('backgrounds')
+      var pane = createLyricsPane(Object.assign({}, createSheetTuning({ prefs: prefs }), {
+        prefs: prefs,
+        onDisplayChange: function (patch) { update(function (prev) { return Object.assign({}, prev, patch) }) },
+      }))
+      return h('div', { className: 'mp-set-card-body' }, pane.lyricDisplayBlock())
+    }
+
     function ComponentGallery(props) {
       var sectionPair = useState('buttons')
       var section = sectionPair[0]
@@ -44199,6 +44303,10 @@ window.__ModuleLoader__.load({
                 adapter: 'Button',
                 code: "h(Button, { variant: 'ghost' }, t('library.import'))",
               }, h(Button, { variant: 'ghost' }, t('library.import')), h(Button, { variant: 'ghost', disabled: true }, t('library.importing'))),
+              h(GalleryCase, {
+                title: t('sheet.lyricDisplay'), adapter: 'GalleryLyricDisplay',
+                code: 'h(GalleryLyricDisplay)', wide: true,
+              }, h(GalleryLyricDisplay)),
               h(GalleryCase, {
                 title: t('settings.tuneCharacter'),
                 adapter: 'TuneCharacterPicker',
@@ -64445,8 +64553,48 @@ window.__ModuleLoader__.load({
 
       /** 歌词显示 — motion, translation and its size; its own card, not a subsection. */
       function lyricDisplayBlock() {
+        var patchDisplay = deps.onDisplayChange || setPrefs
         var intensity = ['calm', 'normal', 'chaotic'].indexOf(prefs.lyricIntensity) >= 0 ? prefs.lyricIntensity : 'normal'
-        // 译文字号（Folia 的 subtitleFontScale）：歌词字号归外观页的样式参数管，这里只管译文。
+        function choices(label, value, ids, update) {
+          var title = t('sheet.' + label)
+          return mpPanelRow(title, h(KitSegmented, {
+            label: title, value: value, onChange: update,
+            options: ids.map(function (id) {
+              var key = Array.isArray(id) ? id[0] : id
+              return { value: key, label: /^\d$/.test(key) ? key : t('sheet.' + (Array.isArray(id) ? id[1] : id)) }
+            }),
+          }))
+        }
+        function toggle(label, key) {
+          var title = t('sheet.' + label)
+          return mpPanelRow(title, h(Switch, {
+            label: title, value: prefs[key] !== false, onChange: function (value) { patchDisplay({ [key]: value }) },
+          }))
+        }
+        // 与 Folia 共用行组合校验、去重和缺行回退。时计冷启动也能从公共舞台取得布局工具。
+        var tools = typeof FOLIA_BG !== 'undefined' && FOLIA_BG && FOLIA_BG.subtitleLayout
+        var saved = tools && tools.parseSubtitleOverlayLayout(prefs.subtitleOverlayLayout)
+        var layout = tools && (saved || tools.subtitleOverlayLayoutFromContentMode(prefs.subtitleContentMode))
+        var rows = tools ? tools.getSubtitleOverlayRows(layout) : []
+        function saveLayout(value) { patchDisplay({ subtitleOverlayLayout: value }) }
+        var overlay = tools && prefs.showTranslation !== false ? h(React.Fragment, null,
+          choices('overlayRows', saved ? String(rows.length) : 'auto', [['auto', 'autoRows'], '1', '2', '3'], function (value) {
+            saveLayout(value === 'auto' ? 'auto' : tools.withSubtitleOverlayRowCount(layout, Number(value)))
+          }),
+          saved && rows.map(function (row, index) {
+            return h(React.Fragment, { key: index }, choices('row' + (index + 1), row,
+              index === 0 ? tools.SUBTITLE_OVERLAY_SINGLE_ROWS : tools.SUBTITLE_OVERLAY_FOLLOW_ROWS,
+              function (value) { saveLayout(tools.withSubtitleOverlayRow(layout, index, value)) }))
+          }),
+          saved && mpPanelRow(t('sheet.previewNext'), h(Switch, {
+            label: t('sheet.previewNext'), value: tools.subtitleOverlayPreviewsUpcoming(layout),
+            onChange: function (value) { saveLayout(tools.withSubtitleOverlayUpcomingPreview(layout, value)) },
+          })),
+          toggle('upcomingBlur', 'subtitleUpcomingLyricsBlur'),
+          mpPanelRow(t('sheet.overlayOpacity'), mpScaleStepper(Math.round((Number(prefs.subtitleOverlayOpacity) || 0.6) * 100), 5, function (value) {
+            patchDisplay({ subtitleOverlayOpacity: Math.min(100, Math.max(20, value)) / 100 })
+          })),
+        ) : null
         var subtitleScale = Math.min(140, Math.max(85, Math.round((Number(prefs.subtitleFontScale) || 1) * 100)))
         return h(
           'div',
@@ -64461,26 +64609,37 @@ window.__ModuleLoader__.load({
               ],
               intensity,
               function (value) {
-                setPrefs({ lyricIntensity: value })
+                patchDisplay({ lyricIntensity: value })
               },
             ),
           ),
+          choices('lyricTheme', prefs.lyricColorMode, [['dark', 'lyricDark'], ['light', 'lyricLight']], function (value) { patchDisplay({ lyricColorMode: value }) }),
+          choices('lyricTypeface', prefs.lyricFontStyle, [['sans', 'fontSans'], ['serif', 'fontSerif'], ['mono', 'fontMono']], function (value) { patchDisplay({ lyricFontStyle: value }) }),
+          choices('lyricIcon', prefs.lyricThemeIcon, [['auto', 'iconAuto'], ['Music', 'iconMusic'], ['Heart', 'iconHeart'], ['Star', 'iconStar'], ['Sparkles', 'iconSparkles']], function (value) { patchDisplay({ lyricThemeIcon: value }) }),
+          mpPanelRow(t('sheet.globalLyricsSize'), mpScaleStepper(Math.round((Number(prefs.lyricsFontScale) || 1) * 100), 5, function (value) {
+            patchDisplay({ lyricsFontScale: Math.min(140, Math.max(85, value)) / 100 })
+          })),
           mpPanelRow(
             t('sheet.showTranslation'),
             h(Switch, {
               value: prefs.showTranslation === true,
               label: t('sheet.showTranslation'),
               onChange: function (value) {
-                setPrefs({ showTranslation: value })
+                patchDisplay({ showTranslation: value })
               },
             }),
           ),
+          prefs.showTranslation !== false && choices('subtitleContent', prefs.subtitleContentMode, ['translation', 'romanization', 'both'],
+            function (value) { patchDisplay({ subtitleContentMode: value }) }),
           mpPanelRow(
             t('sheet.subtitleFontScale'),
             mpScaleStepper(subtitleScale, 5, function (next) {
-              setPrefs({ subtitleFontScale: Math.min(140, Math.max(85, next)) / 100 })
+              patchDisplay({ subtitleFontScale: Math.min(140, Math.max(85, next)) / 100 })
             }),
           ),
+          overlay,
+          toggle('harmony', 'showHarmonySubtitle'),
+          prefs.showHarmonySubtitle !== false && toggle('harmonyBackground', 'harmonySubtitleBackground'),
         )
       }
 

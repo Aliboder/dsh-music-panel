@@ -48,8 +48,6 @@ test('歌词页只保留真实生效的排版设置', () => {
   for (const dead of ['lyricSize', 'lyricGap', 'lyricBlur', 'lyricAlign', 'npLayoutV2']) {
     assert.doesNotMatch(tab, new RegExp('\\b' + dead + '\\b'), dead + ' has no consumer any more')
   }
-  // Folia styles own their font size; the plugin must not add a second global multiplier.
-  assert.doesNotMatch(tab, /lyricsFontScale/, 'the global font-size setting is gone')
   assert.doesNotMatch(tab, /font-scale/, 'no font-size row remains')
   assert.doesNotMatch(tab, /translationScale/, 'no second translation-size slider')
   assert.match(tab, /prefs\.showTranslation/, '显示 / 隐藏翻译 is still offered')
@@ -75,15 +73,14 @@ test('被移除的经典排版键不再有默认值，旧的持久化值会被�
   for (const dead of ['lyricSize', 'lyricGap', 'lyricBlur', 'lyricAlign']) {
     assert.doesNotMatch(prefsSource, new RegExp('^\\s*' + dead + ':', 'm'), dead + ' is not a PREF_DEFAULTS key')
   }
-  assert.match(prefsSource, /deadLyricKeys = \[[^\]]*'translationScale'[^\]]*'lyricsFontScale'\]/, 'stored values are dropped on read, including the retired translation and font scales')
-  assert.doesNotMatch(prefsSource, /lyricsFontScale: 1/, 'the global font multiplier has no default')
+  assert.match(prefsSource, /deadLyricKeys = .*'translationScale'/)
+  assert.match(prefsSource, /lyricsFontScale: 1/)
   assert.doesNotMatch(prefsSource, /translationScale:/, 'the relative translation size is not a stored preference')
 })
 
 test('时计样式读取真实偏好，而不是写死的 1', () => {
   const pendolo = readFileSync(join(root, 'src/client/render/folia/folia-stage.js'), 'utf8')
-  assert.doesNotMatch(pendolo, /prefs\.lyricsFontScale/, 'the global font multiplier does not reach 时计')
-  assert.doesNotMatch(pendolo, /lyricsFontScale:/, 'the global multiplier is not passed to the style')
+  assert.match(pendolo, /lyricsFontScale: Number\(prefs\.lyricsFontScale\)/)
   assert.match(pendolo, /prefs\.subtitleFontScale/, '译文字号 reaches 时计')
   assert.match(pendolo, /subtitleFontScale: subtitleFontScale/, 'the translation multiplier is passed through')
   assert.doesNotMatch(pendolo, /subtitleFontScale: 0\.9/, 'the old fixed 90% ratio is gone')
@@ -161,7 +158,7 @@ test('保留平台逐字歌词与全局偏移都有真实消费者', () => {
   assert.match(indexSource, /lyricFormatOrder\.join\(','\)/, 'a new sidecar order re-reads the current track')
   const foliaStyles = readFileSync(join(root, 'src/client/render/folia/folia-styles.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/client/render/folia/folia-stage.js'), 'utf8')
   assert.match(foliaStyles, /player\.seek\(\(Number\(seconds\) \|\| 0\) - clipStartSec \+ offsetRef\.current\)/, 'line clicks are mapped back onto the clip and compensated for the offset')
-  assert.match(foliaStyles, /subtitleContentMode: showTranslation \? 'translation' : 'none'/, 'Monet hides the translation with the mode, not a flag it ignores')
+  assert.match(foliaStyles, /subtitleContentMode: showTranslation \? subtitleMode : 'none'/, 'Monet hides the translation with the mode, not a flag it ignores')
   const pendolo = readFileSync(join(root, 'src/client/render/folia/folia-pendolo.js'), 'utf8')
   assert.match(pendolo, /h\(FoliaLazyStyle,/, '时计也走同一个舞台的点击跳转')
   const composer = composerSrc()

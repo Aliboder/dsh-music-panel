@@ -1,3 +1,4 @@
+export { loadLucideIcons, resolveLucideIcon } from '../../folia/src/services/lucideIconResolver'
 export { connectCameraControls } from '../folia-adapters/components/modal/settings/kit'
 export { openMachiCameraBar, closeMachiCameraBar, isMachiCameraBarOpen } from '../../folia/src/components/visualizer/machi/cameraBar'
 export { FirstFrameContext } from '../../folia/src/components/visualizer/styleTransition/firstFrame'

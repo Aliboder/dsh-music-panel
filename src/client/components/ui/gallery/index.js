@@ -1,6 +1,17 @@
 /**
  * 组件测试页：分区导航与全部用例。
  */
+// 独立预览，调整字号、行数等不会改动用户的歌词偏好。
+function GalleryLyricDisplay() {
+  var [prefs, update] = useState(PREF_DEFAULTS)
+  useFoliaStylePending('backgrounds')
+  var pane = createLyricsPane(Object.assign({}, createSheetTuning({ prefs: prefs }), {
+    prefs: prefs,
+    onDisplayChange: function (patch) { update(function (prev) { return Object.assign({}, prev, patch) }) },
+  }))
+  return h('div', { className: 'mp-set-card-body' }, pane.lyricDisplayBlock())
+}
+
 function ComponentGallery(props) {
   var sectionPair = useState('buttons')
   var section = sectionPair[0]
@@ -82,6 +93,10 @@ function ComponentGallery(props) {
             adapter: 'Button',
             code: "h(Button, { variant: 'ghost' }, t('library.import'))",
           }, h(Button, { variant: 'ghost' }, t('library.import')), h(Button, { variant: 'ghost', disabled: true }, t('library.importing'))),
+          h(GalleryCase, {
+            title: t('sheet.lyricDisplay'), adapter: 'GalleryLyricDisplay',
+            code: 'h(GalleryLyricDisplay)', wide: true,
+          }, h(GalleryLyricDisplay)),
           h(GalleryCase, {
             title: t('settings.tuneCharacter'),
             adapter: 'TuneCharacterPicker',

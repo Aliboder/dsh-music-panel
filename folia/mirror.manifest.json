@@ -56,10 +56,6 @@
       "upstreamSha256": "64663b6a09c75d6e9d376b5f0fa052c4066b08c9264f24707e242a15aeb97584"
     },
     {
-      "path": "src/hooks/useLucideIcons.ts",
-      "upstreamSha256": "c04d8fe34b2f24047fedc3fdf93668557c5230298948a58ef3d0ebcf1a398437"
-    },
-    {
       "path": "src/hooks/useReducedMotionFor.ts",
       "upstreamSha256": "26f21f3c36e4083f6710334610af714288a828595837ec6bf21e06a687d5047d"
     },
@@ -90,10 +86,6 @@
     {
       "path": "src/services/beatFx/clock.ts",
       "upstreamSha256": "606c1dd7c0072dfd5bb2fcc9f01b12f10958a5199ad9a01a674b45332ed18e4f"
-    },
-    {
-      "path": "src/services/lucideIconResolver.ts",
-      "upstreamSha256": "675321425d26d367639eac5ec777b99819d953af550acbb95c10a25b8a6926b3"
     },
     {
       "path": "src/services/monetPortraitImage.ts",

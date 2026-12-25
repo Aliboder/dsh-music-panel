@@ -26,6 +26,57 @@ function __mpBackgroundsBundle() {
     };
     var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
   
+    // src/client/vendor/react-shim.js
+    var BaseReact, React, react_shim_default, Children, createElement, cloneElement, isValidElement, createContext, forwardRef, memo, Component, Fragment, StrictMode, Activity, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useRef, useMemo, useCallback, useContext, useId, useImperativeHandle, useDebugValue, useSyncExternalStore, useTransition, useDeferredValue, startTransition, useOptimistic, use, createRef, Suspense, lazy, PureComponent, version;
+    var init_react_shim = __esm({
+      "src/client/vendor/react-shim.js"() {
+        BaseReact = globalThis.__MP_REACT__ || {};
+        React = typeof BaseReact.memo === "function" && typeof BaseReact.forwardRef === "function" ? BaseReact : Object.assign({}, BaseReact, {
+          memo: typeof BaseReact.memo === "function" ? BaseReact.memo : (component) => component,
+          forwardRef: typeof BaseReact.forwardRef === "function" ? BaseReact.forwardRef : (render) => render,
+          createContext: typeof BaseReact.createContext === "function" ? BaseReact.createContext : (value) => ({ Provider: (props) => props.children, Consumer: () => null, _currentValue: value }),
+          useContext: typeof BaseReact.useContext === "function" ? BaseReact.useContext : () => null,
+          lazy: typeof BaseReact.lazy === "function" ? BaseReact.lazy : () => () => null,
+          Suspense: BaseReact.Suspense || ((props) => props && props.children || null)
+        });
+        react_shim_default = React;
+        Children = React.Children;
+        createElement = React.createElement;
+        cloneElement = React.cloneElement;
+        isValidElement = React.isValidElement;
+        createContext = React.createContext;
+        forwardRef = React.forwardRef;
+        memo = React.memo;
+        Component = React.Component;
+        Fragment = React.Fragment;
+        StrictMode = React.StrictMode;
+        Activity = React.Activity;
+        useState = React.useState;
+        useReducer = React.useReducer;
+        useEffect = React.useEffect;
+        useLayoutEffect = React.useLayoutEffect || React.useEffect;
+        useInsertionEffect = React.useInsertionEffect || React.useLayoutEffect || React.useEffect;
+        useRef = React.useRef;
+        useMemo = React.useMemo;
+        useCallback = React.useCallback;
+        useContext = React.useContext;
+        useId = React.useId || (() => "");
+        useImperativeHandle = React.useImperativeHandle;
+        useDebugValue = React.useDebugValue || (() => void 0);
+        useSyncExternalStore = React.useSyncExternalStore || (() => void 0);
+        useTransition = React.useTransition || (() => [false, (run) => run()]);
+        useDeferredValue = React.useDeferredValue || ((value) => value);
+        startTransition = React.startTransition || ((run) => run());
+        useOptimistic = React.useOptimistic || ((value) => value);
+        use = React.use;
+        createRef = React.createRef;
+        Suspense = React.Suspense;
+        lazy = React.lazy;
+        PureComponent = React.PureComponent;
+        version = React.version;
+      }
+    });
+  
     // folia/src/types.ts
     var DEFAULT_CLASSIC_TUNING, DEFAULT_CADENZA_TUNING, DEFAULT_PARTITA_TUNING, DEFAULT_FUME_TUNING, DEFAULT_CLADDAGH_TUNING, DEFAULT_CAPPELLA_TUNING, DEFAULT_TILT_TUNING, DEFAULT_PENDOLO_TUNING, DEFAULT_SONNET_TUNING, TEMPERA_MAX_LAYER_IMAGES, DEFAULT_TEMPERA_LAYER_IMAGE, DEFAULT_TEMPERA_TUNING, DEFAULT_LUMIERE_TUNING, DEFAULT_DIORAMA_GEOMETRY_VISIBILITY, DIORAMA_PARTICLE_DENSITY_MIN, DIORAMA_PARTICLE_DENSITY_MAX, DIORAMA_PARTICLE_DENSITY_STEP, DIORAMA_MOTE_CIRCUMFERENCE_MIN, DIORAMA_MOTE_CIRCUMFERENCE_MAX, DIORAMA_MOTE_CIRCUMFERENCE_STEP, DIORAMA_MOTE_RADIAL_MIN, DIORAMA_MOTE_RADIAL_MAX, DIORAMA_MOTE_RADIAL_STEP, DIORAMA_PARTICLE_SCALE_MIN, DIORAMA_PARTICLE_SCALE_MAX, DIORAMA_PARTICLE_SIZE_MIN, DIORAMA_PARTICLE_SIZE_MAX, DIORAMA_PARTICLE_GLOW_INTENSITY_MIN, DIORAMA_PARTICLE_GLOW_INTENSITY_MAX, DEFAULT_DIORAMA_TUNING, MONET_CHROME_VISIBILITIES, DEFAULT_MONET_BACKGROUND_TUNING, DEFAULT_NOMAND_BACKGROUND_TUNING, DEFAULT_LATENT_BACKGROUND_TUNING, DEFAULT_SORA_BACKGROUND_TUNING, DEFAULT_MONET_TUNING;
     var init_types = __esm({
@@ -2032,13 +2083,607 @@ function __mpBackgroundsBundle() {
       }
     });
   
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
+    var toKebabCase;
+    var init_toKebabCase = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs"() {
+        toKebabCase = (string) => string?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
+    function toLucideIconData(iconName, iconNode, aliases = []) {
+      if (iconNode == null) {
+        throw new Error("[lucide]: iconNode is required when icon name is used");
+      }
+      return {
+        name: toKebabCase(iconName),
+        size: 24,
+        node: iconNode,
+        ...aliases.length > 0 ? { aliases } : {}
+      };
+    }
+    var init_toLucideIconData = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs"() {
+        init_toKebabCase();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs
+    var toCamelCase;
+    var init_toCamelCase = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs"() {
+        toCamelCase = (string) => {
+          let out = "";
+          let upperNext = false;
+          for (const ch of string) {
+            if (ch === "-" || ch === "_" || ch <= " ") {
+              upperNext = out.length > 0;
+              continue;
+            }
+            if (out.length === 0) {
+              out += ch.toLowerCase();
+            } else {
+              out += upperNext ? ch.toUpperCase() : ch;
+            }
+            upperNext = false;
+          }
+          return out;
+        };
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs
+    var toPascalCase;
+    var init_toPascalCase = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs"() {
+        init_toCamelCase();
+        toPascalCase = (string) => {
+          const camelCase = toCamelCase(string);
+          return camelCase.charAt(0).toUpperCase() + camelCase.slice(1);
+        };
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs
+    var mergeClasses;
+    var init_mergeClasses = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs"() {
+        mergeClasses = (...classes) => classes.filter((className, index, array) => {
+          return Boolean(className) && className.trim() !== "" && array.indexOf(className) === index;
+        }).join(" ").trim();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs
+    var defaultAttributes;
+    var init_defaultAttributes = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs"() {
+        defaultAttributes = {
+          xmlns: "http://www.w3.org/2000/svg",
+          width: 24,
+          height: 24,
+          viewBox: "0 0 24 24",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": 2,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round"
+        };
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs
+    function isDefined(value) {
+      return value !== null && value !== void 0;
+    }
+    function buildLucideIconNode(icon, params = {}) {
+      const attributeNames = params.attributeNames ?? {};
+      const getAttributeName = (attributeName) => attributeNames[attributeName] ?? attributeName;
+      const viewBoxWidth = icon.size ?? icon.width ?? defaultAttributes["width"];
+      const viewBoxHeight = icon.size ?? icon.height ?? defaultAttributes["height"];
+      const aliasClassNames = icon.aliases?.filter((alias) => typeof alias === "string" && alias.trim() !== "").map((alias) => `lucide-${alias}`) ?? [];
+      const iconClassNames = [...icon.name ? [`lucide-${icon.name}`] : [], ...aliasClassNames];
+      const classNamesFromClassName = params.className?.split(" ").filter(Boolean) ?? [];
+      const className = params.includeDefaultClasses === false ? mergeClasses(...classNamesFromClassName) : mergeClasses("lucide", ...iconClassNames, ...classNamesFromClassName);
+      const calculatedStrokeWidth = params.absoluteStrokeWidth ? Number(params.strokeWidth ?? defaultAttributes["stroke-width"]) * Number(icon.size ?? icon.width ?? defaultAttributes["width"]) / Number(params.size ?? params.width ?? defaultAttributes["width"]) : params.strokeWidth ?? defaultAttributes["stroke-width"];
+      const attributes = {
+        ...Object.entries(defaultAttributes).reduce((attrs, [attrName, value]) => {
+          attrs[getAttributeName(attrName)] = value;
+          return attrs;
+        }, {}),
+        ..."color" in params && params.color && {
+          [getAttributeName("stroke")]: params.color
+        },
+        ..."size" in params && isDefined(params.size) && {
+          [getAttributeName("width")]: params.size,
+          [getAttributeName("height")]: params.size
+        },
+        ..."width" in params && isDefined(params.width) && {
+          [getAttributeName("width")]: params.width
+        },
+        ..."height" in params && isDefined(params.height) && {
+          [getAttributeName("height")]: params.height
+        },
+        [getAttributeName("stroke-width")]: calculatedStrokeWidth,
+        ...className && {
+          [getAttributeName("class")]: className
+        },
+        [getAttributeName("viewBox")]: `0 0 ${viewBoxWidth} ${viewBoxHeight}`,
+        ...params.hasA11yProp === false ? {
+          [getAttributeName("aria-hidden")]: "true"
+        } : {},
+        ..."attributes" in params && params.attributes
+      };
+      return [
+        "svg",
+        attributes,
+        icon.node.map((child) => {
+          const [name, attrs, children] = child;
+          const nextAttrs = params.nonScalingStroke ? { [getAttributeName("vector-effect")]: "non-scaling-stroke", ...attrs } : attrs;
+          return children ? [name, nextAttrs, children] : [name, nextAttrs];
+        })
+      ];
+    }
+    var init_buildLucideIconNode = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs"() {
+        init_defaultAttributes();
+        init_mergeClasses();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs
+    function buildLucideIconForReact(icon, params = {}) {
+      return buildLucideIconNode(icon, {
+        ...params,
+        attributeNames: {
+          ...params.attributeNames,
+          class: "className",
+          "stroke-width": "strokeWidth",
+          "stroke-linecap": "strokeLinecap",
+          "stroke-linejoin": "strokeLinejoin",
+          "vector-effect": "vectorEffect"
+        }
+      });
+    }
+    var init_buildLucideIconForReact = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs"() {
+        init_buildLucideIconNode();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs
+    var hasA11yProp;
+    var init_hasA11yProp = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs"() {
+        hasA11yProp = (props) => {
+          for (const prop in props) {
+            if (prop.startsWith("aria-") || prop === "role" || prop === "title") {
+              return true;
+            }
+          }
+          return false;
+        };
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/context.mjs
+    var LucideContext, useLucideContext;
+    var init_context = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/context.mjs"() {
+        "use strict";
+        "use client";
+        init_react_shim();
+        LucideContext = createContext({});
+        useLucideContext = () => useContext(LucideContext);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs
+    var Icon;
+    var init_Icon = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs"() {
+        "use strict";
+        "use client";
+        init_react_shim();
+        init_mergeClasses();
+        init_buildLucideIconForReact();
+        init_hasA11yProp();
+        init_context();
+        Icon = forwardRef(
+          ({
+            color,
+            size,
+            width,
+            height,
+            strokeWidth,
+            absoluteStrokeWidth,
+            nonScalingStroke,
+            className = "",
+            children,
+            iconNode = [],
+            icon = {
+              node: iconNode,
+              aliases: [],
+              size: 24
+            },
+            ...rest
+          }, ref) => {
+            const {
+              size: contextSize = 24,
+              strokeWidth: contextStrokeWidth = 2,
+              absoluteStrokeWidth: contextAbsoluteStrokeWidth = false,
+              nonScalingStroke: contextNonScalingStroke = false,
+              color: contextColor = "currentColor",
+              className: contextClass = ""
+            } = useLucideContext() ?? {};
+            const hasAccessibleProp = Boolean(children) || hasA11yProp(rest);
+            const [name, svgAttributes, builtIconNode = []] = buildLucideIconForReact(icon, {
+              color: color ?? contextColor,
+              width: width ?? size ?? contextSize,
+              height: height ?? size ?? contextSize,
+              strokeWidth: strokeWidth ?? contextStrokeWidth,
+              absoluteStrokeWidth: absoluteStrokeWidth ?? contextAbsoluteStrokeWidth,
+              nonScalingStroke: nonScalingStroke ?? contextNonScalingStroke,
+              className: mergeClasses(contextClass, className),
+              hasA11yProp: hasAccessibleProp,
+              attributes: rest
+            });
+            return createElement(
+              name,
+              {
+                ref,
+                ...svgAttributes
+              },
+              [
+                ...builtIconNode.map(([tag, attrs]) => createElement(tag, attrs)),
+                ...Array.isArray(children) ? children : [children]
+              ]
+            );
+          }
+        );
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
+    function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
+      const iconData = typeof iconDataOrName === "string" ? toLucideIconData(iconDataOrName, iconNode, aliases) : iconDataOrName;
+      const Component2 = forwardRef(
+        ({ className, ...props }, ref) => createElement(Icon, {
+          ref,
+          icon: iconData,
+          className,
+          ...props
+        })
+      );
+      if (iconData.name) {
+        Component2.displayName = toPascalCase(iconData.name);
+      }
+      return Component2;
+    }
+    var init_createLucideIcon = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs"() {
+        init_react_shim();
+        init_toLucideIconData();
+        init_toPascalCase();
+        init_Icon();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/moon.mjs
+    var moon_exports = {};
+    __export(moon_exports, {
+      __iconData: () => __iconData,
+      default: () => Moon
+    });
+    var __iconData, Moon;
+    var init_moon = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/moon.mjs"() {
+        init_createLucideIcon();
+        __iconData = {
+          name: "moon",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
+                key: "kfwtm"
+              }
+            ]
+          ]
+        };
+        __iconData.node;
+        Moon = createLucideIcon(__iconData);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/cloud-rain.mjs
+    var cloud_rain_exports = {};
+    __export(cloud_rain_exports, {
+      __iconData: () => __iconData2,
+      default: () => CloudRain
+    });
+    var __iconData2, CloudRain;
+    var init_cloud_rain = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/cloud-rain.mjs"() {
+        init_createLucideIcon();
+        __iconData2 = {
+          name: "cloud-rain",
+          size: 24,
+          node: [
+            ["path", { d: "M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242", key: "1pljnt" }],
+            ["path", { d: "M16 14v6", key: "1j4efv" }],
+            ["path", { d: "M8 14v6", key: "17c4r9" }],
+            ["path", { d: "M12 16v6", key: "c8a4gj" }]
+          ]
+        };
+        __iconData2.node;
+        CloudRain = createLucideIcon(__iconData2);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/heart.mjs
+    var heart_exports = {};
+    __export(heart_exports, {
+      __iconData: () => __iconData3,
+      default: () => Heart
+    });
+    var __iconData3, Heart;
+    var init_heart = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/heart.mjs"() {
+        init_createLucideIcon();
+        __iconData3 = {
+          name: "heart",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5",
+                key: "mvr1a0"
+              }
+            ]
+          ]
+        };
+        __iconData3.node;
+        Heart = createLucideIcon(__iconData3);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/leaf.mjs
+    var leaf_exports = {};
+    __export(leaf_exports, {
+      __iconData: () => __iconData4,
+      default: () => Leaf
+    });
+    var __iconData4, Leaf;
+    var init_leaf = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/leaf.mjs"() {
+        init_createLucideIcon();
+        __iconData4 = {
+          name: "leaf",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20",
+                key: "1wjnjv"
+              }
+            ],
+            ["path", { d: "M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13", key: "c1ejpn" }]
+          ]
+        };
+        __iconData4.node;
+        Leaf = createLucideIcon(__iconData4);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sparkles.mjs
+    var sparkles_exports = {};
+    __export(sparkles_exports, {
+      __iconData: () => __iconData5,
+      default: () => Sparkles2
+    });
+    var __iconData5, Sparkles2;
+    var init_sparkles = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sparkles.mjs"() {
+        init_createLucideIcon();
+        __iconData5 = {
+          name: "sparkles",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+                key: "1s2grr"
+              }
+            ],
+            ["path", { d: "M20 2v4", key: "1rf3ol" }],
+            ["path", { d: "M22 4h-4", key: "gwowj6" }],
+            ["circle", { cx: "4", cy: "20", r: "2", key: "6kqj1y" }]
+          ],
+          aliases: ["stars"]
+        };
+        __iconData5.node;
+        Sparkles2 = createLucideIcon(__iconData5);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sun.mjs
+    var sun_exports = {};
+    __export(sun_exports, {
+      __iconData: () => __iconData6,
+      default: () => Sun
+    });
+    var __iconData6, Sun;
+    var init_sun = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sun.mjs"() {
+        init_createLucideIcon();
+        __iconData6 = {
+          name: "sun",
+          size: 24,
+          node: [
+            ["circle", { cx: "12", cy: "12", r: "4", key: "4exip2" }],
+            ["path", { d: "M12 2v2", key: "tus03m" }],
+            ["path", { d: "M12 20v2", key: "1lh1kg" }],
+            ["path", { d: "m4.93 4.93 1.41 1.41", key: "149t6j" }],
+            ["path", { d: "m17.66 17.66 1.41 1.41", key: "ptbguv" }],
+            ["path", { d: "M2 12h2", key: "1t8f8n" }],
+            ["path", { d: "M20 12h2", key: "1q8mjw" }],
+            ["path", { d: "m6.34 17.66-1.41 1.41", key: "1m8zz5" }],
+            ["path", { d: "m19.07 4.93-1.41 1.41", key: "1shlcs" }]
+          ]
+        };
+        __iconData6.node;
+        Sun = createLucideIcon(__iconData6);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/flame.mjs
+    var flame_exports = {};
+    __export(flame_exports, {
+      __iconData: () => __iconData7,
+      default: () => Flame
+    });
+    var __iconData7, Flame;
+    var init_flame = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/flame.mjs"() {
+        init_createLucideIcon();
+        __iconData7 = {
+          name: "flame",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4",
+                key: "1slcih"
+              }
+            ]
+          ]
+        };
+        __iconData7.node;
+        Flame = createLucideIcon(__iconData7);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/clock.mjs
+    var clock_exports = {};
+    __export(clock_exports, {
+      __iconData: () => __iconData8,
+      default: () => Clock
+    });
+    var __iconData8, Clock;
+    var init_clock = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/clock.mjs"() {
+        init_createLucideIcon();
+        __iconData8 = {
+          name: "clock",
+          size: 24,
+          node: [
+            ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+            ["path", { d: "M12 6v6l4 2", key: "mmk7yg" }]
+          ]
+        };
+        __iconData8.node;
+        Clock = createLucideIcon(__iconData8);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/eighth-notes.mjs
+    var __iconData9, EighthNotes;
+    var init_eighth_notes = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/eighth-notes.mjs"() {
+        init_createLucideIcon();
+        __iconData9 = {
+          name: "eighth-notes",
+          size: 24,
+          node: [
+            ["path", { d: "M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19", key: "uy6ho8" }],
+            ["circle", { cx: "18", cy: "16", r: "3", key: "1hluhg" }],
+            ["circle", { cx: "6", cy: "19", r: "3", key: "1kj8tv" }]
+          ],
+          aliases: ["music"]
+        };
+        __iconData9.node;
+        EighthNotes = createLucideIcon(__iconData9);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/music.mjs
+    var music_exports = {};
+    __export(music_exports, {
+      default: () => EighthNotes
+    });
+    var init_music = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/music.mjs"() {
+        init_eighth_notes();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/star.mjs
+    var star_exports = {};
+    __export(star_exports, {
+      __iconData: () => __iconData10,
+      default: () => Star2
+    });
+    var __iconData10, Star2;
+    var init_star = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/star.mjs"() {
+        init_createLucideIcon();
+        __iconData10 = {
+          name: "star",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
+                key: "r04s7s"
+              }
+            ]
+          ]
+        };
+        __iconData10.node;
+        Star2 = createLucideIcon(__iconData10);
+      }
+    });
+  
+    // src/folia-adapters/shims/theme-icons.ts
+    var theme_icons_exports = {};
+    __export(theme_icons_exports, {
+      default: () => theme_icons_default
+    });
+    var theme_icons_default;
+    var init_theme_icons = __esm({
+      "src/folia-adapters/shims/theme-icons.ts"() {
+        theme_icons_default = {
+          "moon": () => Promise.resolve().then(() => (init_moon(), moon_exports)),
+          "cloud-rain": () => Promise.resolve().then(() => (init_cloud_rain(), cloud_rain_exports)),
+          "heart": () => Promise.resolve().then(() => (init_heart(), heart_exports)),
+          "leaf": () => Promise.resolve().then(() => (init_leaf(), leaf_exports)),
+          "sparkles": () => Promise.resolve().then(() => (init_sparkles(), sparkles_exports)),
+          "sun": () => Promise.resolve().then(() => (init_sun(), sun_exports)),
+          "flame": () => Promise.resolve().then(() => (init_flame(), flame_exports)),
+          "clock": () => Promise.resolve().then(() => (init_clock(), clock_exports)),
+          "music": () => Promise.resolve().then(() => (init_music(), music_exports)),
+          "star": () => Promise.resolve().then(() => (init_star(), star_exports))
+        };
+      }
+    });
+  
     // src/folia-build/backgrounds-entry.tsx
     var backgrounds_entry_exports = {};
     __export(backgrounds_entry_exports, {
+      DAYLIGHT_THEME: () => DAYLIGHT_THEME,
       DEFAULT_LATENT_BACKGROUND_TUNING: () => DEFAULT_LATENT_BACKGROUND_TUNING,
       DEFAULT_MONET_BACKGROUND_TUNING: () => DEFAULT_MONET_BACKGROUND_TUNING,
       DEFAULT_NOMAND_BACKGROUND_TUNING: () => DEFAULT_NOMAND_BACKGROUND_TUNING,
       DEFAULT_SORA_BACKGROUND_TUNING: () => DEFAULT_SORA_BACKGROUND_TUNING,
+      DEFAULT_THEME: () => DEFAULT_THEME,
       DEFAULT_VISUALIZER_BACKGROUND_MODE: () => DEFAULT_VISUALIZER_BACKGROUND_MODE,
       FirstFrameContext: () => FirstFrameContext,
       OpeningContext: () => OpeningContext,
@@ -2046,58 +2691,842 @@ function __mpBackgroundsBundle() {
       VISUALIZER_BACKGROUND_REGISTRY: () => VISUALIZER_BACKGROUND_REGISTRY,
       VisualizerBackgroundRenderer: () => VisualizerBackgroundRenderer_default,
       VisualizerRenderer: () => VisualizerRenderer_default,
+      extractColors: () => extractColors,
+      generateBuiltinDualTheme: () => generateBuiltinDualTheme,
       getVisualizerBackgroundRegistryEntry: () => getVisualizerBackgroundRegistryEntry,
       hasVisualizerBackgroundMode: () => hasVisualizerBackgroundMode,
-      registerStyles: () => registerStyles
+      registerStyles: () => registerStyles,
+      subtitleLayout: () => subtitleOverlayLayout_exports
     });
   
-    // src/client/vendor/react-shim.js
-    var BaseReact = globalThis.__MP_REACT__ || {};
-    var React = typeof BaseReact.memo === "function" && typeof BaseReact.forwardRef === "function" ? BaseReact : Object.assign({}, BaseReact, {
-      memo: typeof BaseReact.memo === "function" ? BaseReact.memo : (component) => component,
-      forwardRef: typeof BaseReact.forwardRef === "function" ? BaseReact.forwardRef : (render) => render,
-      createContext: typeof BaseReact.createContext === "function" ? BaseReact.createContext : (value) => ({ Provider: (props) => props.children, Consumer: () => null, _currentValue: value }),
-      useContext: typeof BaseReact.useContext === "function" ? BaseReact.useContext : () => null,
-      lazy: typeof BaseReact.lazy === "function" ? BaseReact.lazy : () => () => null,
-      Suspense: BaseReact.Suspense || ((props) => props && props.children || null)
+    // folia/src/utils/lyrics/subtitleOverlayLayout.ts
+    var subtitleOverlayLayout_exports = {};
+    __export(subtitleOverlayLayout_exports, {
+      DEFAULT_SUBTITLE_OVERLAY_LAYOUT: () => DEFAULT_SUBTITLE_OVERLAY_LAYOUT,
+      SUBTITLE_OVERLAY_FOLLOW_ROWS: () => SUBTITLE_OVERLAY_FOLLOW_ROWS,
+      SUBTITLE_OVERLAY_SINGLE_ROWS: () => SUBTITLE_OVERLAY_SINGLE_ROWS,
+      getSubtitleOverlayRowCount: () => getSubtitleOverlayRowCount,
+      getSubtitleOverlayRows: () => getSubtitleOverlayRows,
+      parseSubtitleOverlayLayout: () => parseSubtitleOverlayLayout,
+      subtitleOverlayLayoutFromContentMode: () => subtitleOverlayLayoutFromContentMode,
+      subtitleOverlayPreviewsUpcoming: () => subtitleOverlayPreviewsUpcoming,
+      withSubtitleOverlayRow: () => withSubtitleOverlayRow,
+      withSubtitleOverlayRowCount: () => withSubtitleOverlayRowCount,
+      withSubtitleOverlayUpcomingPreview: () => withSubtitleOverlayUpcomingPreview
     });
-    var react_shim_default = React;
-    var Children = React.Children;
-    var createElement = React.createElement;
-    var cloneElement = React.cloneElement;
-    var isValidElement = React.isValidElement;
-    var createContext = React.createContext;
-    var forwardRef = React.forwardRef;
-    var memo = React.memo;
-    var Component = React.Component;
-    var Fragment = React.Fragment;
-    var StrictMode = React.StrictMode;
-    var Activity = React.Activity;
-    var useState = React.useState;
-    var useReducer = React.useReducer;
-    var useEffect = React.useEffect;
-    var useLayoutEffect = React.useLayoutEffect || React.useEffect;
-    var useInsertionEffect = React.useInsertionEffect || React.useLayoutEffect || React.useEffect;
-    var useRef = React.useRef;
-    var useMemo = React.useMemo;
-    var useCallback = React.useCallback;
-    var useContext = React.useContext;
-    var useId = React.useId || (() => "");
-    var useImperativeHandle = React.useImperativeHandle;
-    var useDebugValue = React.useDebugValue || (() => void 0);
-    var useSyncExternalStore = React.useSyncExternalStore || (() => void 0);
-    var useTransition = React.useTransition || (() => [false, (run) => run()]);
-    var useDeferredValue = React.useDeferredValue || ((value) => value);
-    var startTransition = React.startTransition || ((run) => run());
-    var useOptimistic = React.useOptimistic || ((value) => value);
-    var use = React.use;
-    var createRef = React.createRef;
-    var Suspense = React.Suspense;
-    var lazy = React.lazy;
-    var PureComponent = React.PureComponent;
-    var version = React.version;
+    var SUBTITLE_OVERLAY_SINGLE_ROWS = ["current", "translation", "romanization"];
+    var SUBTITLE_OVERLAY_FOLLOW_ROWS = ["next", "translation", "romanization"];
+    var DEFAULT_SUBTITLE_OVERLAY_LAYOUT = "translation";
+    var ROWS_ONLY_SUFFIX = "|only";
+    var isSingleRow = (value) => SUBTITLE_OVERLAY_SINGLE_ROWS.includes(value);
+    var isFollowRow = (value) => SUBTITLE_OVERLAY_FOLLOW_ROWS.includes(value);
+    var parseRowsLayout = (value) => {
+      const rows = value.split("+");
+      if (rows.length > 3 || !isSingleRow(rows[0])) return null;
+      return rows.slice(1).every(isFollowRow) ? value : null;
+    };
+    var parseSubtitleOverlayLayout = (value) => {
+      if (typeof value !== "string") return null;
+      const rowsOnly = value.endsWith(ROWS_ONLY_SUFFIX);
+      const rows = parseRowsLayout(rowsOnly ? value.slice(0, -ROWS_ONLY_SUFFIX.length) : value);
+      if (!rows) return null;
+      return rowsOnly ? `${rows}${ROWS_ONLY_SUFFIX}` : rows;
+    };
+    var subtitleOverlayPreviewsUpcoming = (layout) => !layout.endsWith(ROWS_ONLY_SUFFIX);
+    var rowsLayoutOf = (layout) => subtitleOverlayPreviewsUpcoming(layout) ? layout : layout.slice(0, -ROWS_ONLY_SUFFIX.length);
+    var withSubtitleOverlayUpcomingPreview = (layout, previewsUpcoming) => {
+      const rows = rowsLayoutOf(layout);
+      return previewsUpcoming ? rows : `${rows}${ROWS_ONLY_SUFFIX}`;
+    };
+    var getSubtitleOverlayRows = (layout) => rowsLayoutOf(layout).split("+");
+    var getSubtitleOverlayRowCount = (layout) => getSubtitleOverlayRows(layout).length;
+    var replaceRows = (layout, rows) => {
+      const parsed = parseRowsLayout(rows.join("+"));
+      return parsed ? withSubtitleOverlayUpcomingPreview(parsed, subtitleOverlayPreviewsUpcoming(layout)) : null;
+    };
+    var withSubtitleOverlayRowCount = (layout, count) => {
+      const rows = getSubtitleOverlayRows(layout);
+      if (count === 1) {
+        if (rows.length === 1) return layout;
+        const single = rows.find((row) => row === "translation" || row === "romanization") ?? "current";
+        return replaceRows(layout, [single]) ?? layout;
+      }
+      const first = rows.length === 1 ? "current" : rows[0];
+      const follows = rows.length === 1 ? [rows[0] === "current" ? "next" : rows[0]] : rows.slice(1);
+      while (follows.length < count - 1) {
+        follows.push(["translation", "romanization", "next"].find((row) => row !== first && !follows.includes(row)) ?? "next");
+      }
+      return replaceRows(layout, [first, ...follows.slice(0, count - 1)]) ?? layout;
+    };
+    var withSubtitleOverlayRow = (layout, index, source) => {
+      const rows = getSubtitleOverlayRows(layout);
+      if (index < 0 || index >= rows.length) return layout;
+      const next = rows.map((row, at) => at === index ? source : row);
+      if (index === 0) {
+        for (let at = 1; at < next.length; at += 1) {
+          if (next[at] !== source) continue;
+          next[at] = ["translation", "romanization"].find((row) => !next.includes(row)) ?? "next";
+        }
+      }
+      return replaceRows(layout, next) ?? layout;
+    };
+    var subtitleOverlayLayoutFromContentMode = (mode) => {
+      if (mode === "romanization") return "romanization";
+      if (mode === "both") return "current+romanization+translation";
+      if (mode === "none") return "current+next";
+      return "translation";
+    };
+  
+    // folia/src/services/baseThemes.ts
+    var DEFAULT_THEME = {
+      name: "Midnight Default",
+      backgroundColor: "#09090b",
+      // zinc-950
+      primaryColor: "#f4f4f5",
+      // zinc-100
+      accentColor: "#f4f4f5",
+      // zinc-100
+      secondaryColor: "#71717a",
+      // zinc-500
+      fontStyle: "sans",
+      animationIntensity: "normal"
+    };
+    var DAYLIGHT_THEME = {
+      name: "Daylight Default",
+      backgroundColor: "#f5f5f4",
+      // stone-100 (Pearl White-ish)
+      primaryColor: "#1c1917",
+      // stone-900
+      accentColor: "#ea580c",
+      // orange-600
+      secondaryColor: "#44403c",
+      // stone-700
+      fontStyle: "sans",
+      animationIntensity: "normal"
+    };
+  
+    // folia/src/utils/textMeasureCache.ts
+    var rememberBounded = (cache, key, value, limit) => {
+      if (!cache.has(key) && cache.size >= limit) {
+        const oldest = cache.keys().next();
+        if (!oldest.done) cache.delete(oldest.value);
+      }
+      cache.set(key, value);
+      return value;
+    };
+    var measurePrefixOffsets = (graphemes, measurePrefix) => {
+      const offsets = new Array(graphemes.length + 1).fill(0);
+      for (let count = 1; count <= graphemes.length; count += 1) {
+        offsets[count] = measurePrefix(graphemes.slice(0, count).join(""), count, offsets[count - 1]);
+      }
+      return offsets;
+    };
+  
+    // folia/src/utils/colorMix.ts
+    var clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    var mix = (from, to, amount) => from + (to - from) * amount;
+    var FALLBACK_RGB = { r: 255, g: 255, b: 255 };
+    var isFiniteChannel = (value) => Number.isFinite(value);
+    var formatRgba = (channels, alpha) => `rgba(${Math.round(clamp(channels.r, 0, 255))}, ${Math.round(clamp(channels.g, 0, 255))}, ${Math.round(clamp(channels.b, 0, 255))}, ${alpha})`;
+    var readColor = (normalizedColor) => {
+      if (!normalizedColor) return "fallback";
+      if (normalizedColor.startsWith("#")) {
+        const hex = normalizedColor.slice(1);
+        const parse = (value) => Number.parseInt(value, 16);
+        if (/^[0-9a-fA-F]{3}$/.test(hex)) {
+          return {
+            r: parse(hex[0] + hex[0]),
+            g: parse(hex[1] + hex[1]),
+            b: parse(hex[2] + hex[2])
+          };
+        }
+        if (/^[0-9a-fA-F]{6}$/.test(hex)) {
+          return {
+            r: parse(hex.slice(0, 2)),
+            g: parse(hex.slice(2, 4)),
+            b: parse(hex.slice(4, 6))
+          };
+        }
+        return "fallback";
+      }
+      const rgbMatch = normalizedColor.match(/^rgba?\(([^)]+)\)$/);
+      if (rgbMatch) {
+        const [r, g, b] = rgbMatch[1].split(",").slice(0, 3).map((part) => Number.parseFloat(part.trim()));
+        if ([r, g, b].every(isFiniteChannel)) {
+          return { r, g, b };
+        }
+        return "fallback";
+      }
+      return "passthrough";
+    };
+    var parsedColors = /* @__PURE__ */ new Map();
+    var PARSED_COLOR_LIMIT = 512;
+    var parseColor = (color) => {
+      const normalized = typeof color === "string" ? color.trim() : "";
+      let parsed = parsedColors.get(normalized);
+      if (parsed === void 0) {
+        parsed = rememberBounded(parsedColors, normalized, readColor(normalized), PARSED_COLOR_LIMIT);
+      }
+      return { normalized, parsed };
+    };
+    var colorWithAlpha = (color, alpha) => {
+      const normalizedAlpha = clamp(alpha, 0, 1);
+      const { normalized, parsed } = parseColor(color);
+      if (parsed === "passthrough") return normalized;
+      return formatRgba(parsed === "fallback" ? FALLBACK_RGB : parsed, normalizedAlpha);
+    };
+    var parseColorChannels = (color) => {
+      const { parsed } = parseColor(color);
+      return typeof parsed === "string" ? null : { ...parsed };
+    };
+    var mixColors = (from, to, amount, alpha = 1) => {
+      const normalizedAmount = clamp(amount, 0, 1);
+      const fromParsed = parseColor(from).parsed;
+      const toParsed = parseColor(to).parsed;
+      if (typeof fromParsed === "string" || typeof toParsed === "string") {
+        return colorWithAlpha(normalizedAmount >= 0.5 ? to : from, alpha);
+      }
+      return `rgba(${Math.round(mix(fromParsed.r, toParsed.r, normalizedAmount))}, ${Math.round(mix(fromParsed.g, toParsed.g, normalizedAmount))}, ${Math.round(mix(fromParsed.b, toParsed.b, normalizedAmount))}, ${clamp(alpha, 0, 1)})`;
+    };
+  
+    // folia/src/utils/themeColorMath.ts
+    var clamp01 = (value) => Math.max(0, Math.min(1, value));
+    var clampChannel = (value) => Math.max(0, Math.min(255, Math.round(value)));
+    var normalizeHue = (hue) => (hue % 360 + 360) % 360;
+    var parseThemeColor = (value) => {
+      const channels = typeof value === "string" ? parseColorChannels(value) : null;
+      if (!channels) {
+        return null;
+      }
+      return {
+        r: clampChannel(channels.r),
+        g: clampChannel(channels.g),
+        b: clampChannel(channels.b)
+      };
+    };
+    var rgbToHex = ({ r, g, b }) => `#${[r, g, b].map((channel) => clampChannel(channel).toString(16).padStart(2, "0")).join("")}`;
+    var rgbToHsl = ({ r, g, b }) => {
+      const red = clampChannel(r) / 255;
+      const green = clampChannel(g) / 255;
+      const blue = clampChannel(b) / 255;
+      const max = Math.max(red, green, blue);
+      const min = Math.min(red, green, blue);
+      const delta = max - min;
+      const lightness = (max + min) / 2;
+      if (delta === 0) {
+        return { h: 0, s: 0, l: lightness };
+      }
+      const saturation = delta / (1 - Math.abs(2 * lightness - 1));
+      let hue;
+      if (max === red) {
+        hue = (green - blue) / delta % 6;
+      } else if (max === green) {
+        hue = (blue - red) / delta + 2;
+      } else {
+        hue = (red - green) / delta + 4;
+      }
+      return { h: normalizeHue(hue * 60), s: clamp01(saturation), l: clamp01(lightness) };
+    };
+    var hslToRgb = ({ h, s, l }) => {
+      const hue = normalizeHue(h);
+      const saturation = clamp01(s);
+      const lightness = clamp01(l);
+      const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+      const secondary = chroma * (1 - Math.abs(hue / 60 % 2 - 1));
+      const offset = lightness - chroma / 2;
+      const sector = Math.floor(hue / 60) % 6;
+      const [r, g, b] = sector === 0 ? [chroma, secondary, 0] : sector === 1 ? [secondary, chroma, 0] : sector === 2 ? [0, chroma, secondary] : sector === 3 ? [0, secondary, chroma] : sector === 4 ? [secondary, 0, chroma] : [chroma, 0, secondary];
+      return {
+        r: clampChannel((r + offset) * 255),
+        g: clampChannel((g + offset) * 255),
+        b: clampChannel((b + offset) * 255)
+      };
+    };
+    var hexToHsl = (color) => {
+      const parsed = parseThemeColor(color);
+      return parsed ? rgbToHsl(parsed) : null;
+    };
+    var hslToHex = (hsl) => rgbToHex(hslToRgb(hsl));
+    var getRelativeLuminance = (color) => {
+      const parsed = parseThemeColor(color);
+      if (!parsed) return 0;
+      const transform = (channel) => {
+        const normalized = channel / 255;
+        return normalized <= 0.03928 ? normalized / 12.92 : Math.pow((normalized + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * transform(parsed.r) + 0.7152 * transform(parsed.g) + 0.0722 * transform(parsed.b);
+    };
+    var getContrastRatio = (foreground, background) => {
+      const luminanceA = getRelativeLuminance(foreground);
+      const luminanceB = getRelativeLuminance(background);
+      const [lighter, darker] = luminanceA > luminanceB ? [luminanceA, luminanceB] : [luminanceB, luminanceA];
+      return (lighter + 0.05) / (darker + 0.05);
+    };
+    var getHueDistance = (a, b) => {
+      const distance = Math.abs(normalizeHue(a) - normalizeHue(b));
+      return Math.min(distance, 360 - distance);
+    };
+    var adjustLightnessForContrast = (color, background, minRatio, step = 0.02, maxSteps = 50) => {
+      const hsl = hexToHsl(color);
+      if (!hsl) {
+        return color;
+      }
+      const goDarker = getRelativeLuminance(background) > 0.35;
+      const direction = goDarker ? -1 : 1;
+      let bestColor = hslToHex(hsl);
+      let bestRatio = getContrastRatio(bestColor, background);
+      for (let index = 0; index <= maxSteps; index += 1) {
+        const lightness = clamp01(hsl.l + direction * step * index);
+        const candidate = hslToHex({ ...hsl, l: lightness });
+        const ratio = getContrastRatio(candidate, background);
+        if (ratio > bestRatio) {
+          bestRatio = ratio;
+          bestColor = candidate;
+        }
+        if (ratio >= minRatio) {
+          return candidate;
+        }
+        if (index > 0 && (lightness === 0 || lightness === 1)) {
+          break;
+        }
+      }
+      return bestColor;
+    };
+  
+    // folia/src/utils/builtinTheme/coverPaletteAnalysis.ts
+    var MIN_SUPPORT_SATURATION = 0.15;
+    var MIN_SUPPORT_HUE_DISTANCE = 25;
+    var MAX_SUPPORT_HUE_DISTANCE = 160;
+    var MONOCHROME_SATURATION_CEILING = 0.18;
+    var getCoverColorScore = ({ s, l }) => s * Math.max(0, 1 - Math.abs(l - 0.5) * 1.2);
+    var pickWeighted = (random, entries2) => {
+      const total = entries2.reduce((sum, entry) => sum + entry.weight, 0);
+      let cursor = random() * total;
+      for (const entry of entries2) {
+        cursor -= entry.weight;
+        if (cursor <= 0) {
+          return entry.value;
+        }
+      }
+      return entries2[entries2.length - 1].value;
+    };
+    var pickBaseColor = (parsedColors2, random) => {
+      if (parsedColors2.length === 0) {
+        return { h: random() * 360, s: 0.35 + random() * 0.3, l: 0.5 };
+      }
+      const scored = parsedColors2.reduce((best, candidate) => getCoverColorScore(candidate) > getCoverColorScore(best) ? candidate : best, parsedColors2[0]);
+      return getCoverColorScore(scored) > 0.02 ? scored : parsedColors2[0];
+    };
+    var pickSupportHue = (parsedColors2, base) => {
+      const support = parsedColors2.find((candidate) => {
+        if (candidate.s < MIN_SUPPORT_SATURATION) return false;
+        const distance = getHueDistance(candidate.h, base.h);
+        return distance >= MIN_SUPPORT_HUE_DISTANCE && distance <= MAX_SUPPORT_HUE_DISTANCE;
+      });
+      return support ? support.h : null;
+    };
+    var pickScheme = (baseSaturation, supportHue, random) => {
+      if (supportHue !== null && random() < 0.65) {
+        return "duotone";
+      }
+      return pickWeighted(random, [
+        { value: "analogous", weight: 3 },
+        { value: "complementary", weight: 2 },
+        { value: "split", weight: 2 },
+        { value: "triadic", weight: 1.5 },
+        { value: "monochrome", weight: baseSaturation < MONOCHROME_SATURATION_CEILING ? 2.5 : 0 }
+      ]);
+    };
+    var resolveAccentHue = (scheme, baseHue, supportHue, random) => {
+      const sign = random() < 0.5 ? -1 : 1;
+      switch (scheme) {
+        case "duotone":
+          return supportHue ?? baseHue;
+        case "analogous":
+          return baseHue + sign * (20 + random() * 15);
+        case "complementary":
+          return baseHue + 150 + random() * 30;
+        case "split":
+          return baseHue + (sign < 0 ? 150 : 210);
+        case "triadic":
+          return baseHue + sign * 120;
+        case "monochrome":
+        default:
+          return baseHue;
+      }
+    };
+    var analyzeCoverPalette = (coverColors, random) => {
+      const parsedColors2 = coverColors.map((color) => hexToHsl(color)).filter((color) => color !== null);
+      const base = pickBaseColor(parsedColors2, random);
+      const supportHue = pickSupportHue(parsedColors2, base);
+      const scheme = pickScheme(base.s, supportHue, random);
+      const accentJitter = scheme === "monochrome" ? 0 : (random() - 0.5) * 16;
+      return {
+        baseHue: normalizeHue(base.h),
+        baseSaturation: base.s,
+        baseLightness: base.l,
+        accentHue: normalizeHue(resolveAccentHue(scheme, base.h, supportHue, random) + accentJitter),
+        scheme,
+        tone: pickWeighted(random, [
+          { value: "ink", weight: 3 },
+          { value: "tinted", weight: 4 },
+          { value: "rich", weight: 2.5 }
+        ])
+      };
+    };
+  
+    // folia/src/utils/builtinTheme/themeDescriptionTable.ts
+    var NEUTRAL_SATURATION_CEILING = 0.12;
+    var LIGHT_DESCRIPTIONS = {
+      warm: [
+        "\u9633\u5149\u843D\u5728\u7A97\u53F0\u4E0A\uFF0C\u6211\u5FFD\u7136\u60F3\u8D77\u4E86\u90A3\u5E74\u7684\u590F\u5929\u3002",
+        "\u6A58\u5B50\u6C7D\u6C34\u7684\u5473\u9053\uFF0C\u4E00\u6574\u4E2A\u4E0B\u5348\u90FD\u6CA1\u6709\u6563\u53BB\u3002",
+        "\u6211\u628A\u5FC3\u4E8B\u6652\u5728\u9633\u53F0\uFF0C\u98CE\u4E00\u5439\u5C31\u5168\u90FD\u8DD1\u6389\u4E86\u3002",
+        "\u70ED\u6C14\u817E\u817E\u7684\u9EC4\u660F\u91CC\uFF0C\u6211\u4EEC\u8C01\u4E5F\u6CA1\u6709\u5148\u5F00\u53E3\u3002",
+        "\u50CF\u662F\u63E1\u7740\u4E00\u9897\u521A\u51FA\u7089\u7684\u7CD6\uFF0C\u70EB\u624B\u5374\u820D\u4E0D\u5F97\u653E\u3002"
+      ],
+      gold: [
+        "\u9EA6\u7530\u7684\u98CE\u4ECE\u8033\u8FB9\u63A0\u8FC7\uFF0C\u6211\u53C8\u60F3\u8D77\u90A3\u6761\u56DE\u5BB6\u7684\u8DEF\u3002",
+        "\u5348\u540E\u7684\u5149\u628A\u4E00\u5207\u90FD\u9540\u6210\u871C\u8272\uFF0C\u65F6\u95F4\u6162\u5F97\u50CF\u7CD6\u3002",
+        "\u6211\u628A\u8033\u673A\u585E\u8FDB\u8033\u6735\uFF0C\u6574\u4E2A\u4E16\u754C\u5FFD\u7136\u6E29\u67D4\u8D77\u6765\u3002",
+        "\u9633\u5149\u7A7F\u8FC7\u6811\u53F6\u7684\u7F1D\u9699\uFF0C\u843D\u6210\u4E00\u5730\u7EC6\u788E\u7684\u91D1\u5B50\u3002",
+        "\u9A91\u8F66\u7ECF\u8FC7\u90A3\u6761\u5DF7\u5B50\u65F6\uFF0C\u98CE\u91CC\u5168\u662F\u7A3B\u8349\u7684\u5473\u9053\u3002"
+      ],
+      green: [
+        "\u96E8\u540E\u7684\u9752\u8349\u5473\u94BB\u8FDB\u9F3B\u8154\uFF0C\u6211\u5FFD\u7136\u60F3\u53BB\u5F88\u8FDC\u7684\u5730\u65B9\u3002",
+        "\u63A8\u5F00\u7A97\uFF0C\u6574\u4E2A\u6625\u5929\u90FD\u6D8C\u4E86\u8FDB\u6765\uFF0C\u6211\u5374\u8BF4\u4E0D\u51FA\u8BDD\u3002",
+        "\u9633\u5149\u843D\u5728\u53F6\u8109\u4E0A\uFF0C\u6211\u6570\u7740\u5B83\u4EEC\u53D1\u5446\u4E86\u4E00\u4E0B\u5348\u3002",
+        "\u5C71\u95F4\u7684\u98CE\u5F88\u8F7B\uFF0C\u628A\u6211\u5FC3\u91CC\u7684\u8936\u76B1\u4E5F\u629A\u5E73\u4E86\u3002",
+        "\u6211\u8EBA\u5728\u8349\u5730\u4E0A\uFF0C\u542C\u89C1\u8FD9\u4E2A\u4E16\u754C\u5B89\u9759\u5730\u751F\u957F\u3002"
+      ],
+      blue: [
+        "\u6D77\u98CE\u5439\u8FC7\u667E\u6652\u7684\u767D\u886C\u886B\uFF0C\u90A3\u5E74\u590F\u5929\u8FD8\u6CA1\u6709\u7ED3\u675F\u3002",
+        "\u63A8\u5F00\u7A97\u662F\u4E00\u6574\u7247\u84DD\uFF0C\u6211\u5FFD\u7136\u4E0D\u60F3\u53BB\u4EFB\u4F55\u5730\u65B9\u4E86\u3002",
+        "\u5929\u7A7A\u84DD\u5F97\u4E0D\u50CF\u8BDD\uFF0C\u6211\u628A\u5FC3\u4E8B\u90FD\u5BC4\u7ED9\u4E86\u4E91\u3002",
+        "\u6E05\u6668\u7684\u6C34\u6C7D\u8FD8\u6CA1\u6563\uFF0C\u6574\u5EA7\u57CE\u5E02\u90FD\u662F\u6D45\u84DD\u8272\u7684\u3002",
+        "\u6211\u6CBF\u7740\u6CB3\u5824\u8D70\u4E86\u5F88\u4E45\uFF0C\u98CE\u4E00\u76F4\u5B89\u9759\u5730\u966A\u7740\u6211\u3002"
+      ],
+      purple: [
+        "\u85B0\u8863\u8349\u7684\u5473\u9053\u5F88\u6DE1\uFF0C\u50CF\u4E00\u6BB5\u5FEB\u8981\u5FD8\u6389\u7684\u5FC3\u4E8B\u3002",
+        "\u9EC4\u660F\u628A\u4E91\u67D3\u6210\u6DE1\u7D2B\uFF0C\u6211\u7AD9\u5728\u539F\u5730\u770B\u4E86\u5F88\u4E45\u3002",
+        "\u68A6\u9192\u4E4B\u540E\u5929\u5149\u5FAE\u7D2B\uFF0C\u6211\u8FD8\u7559\u5728\u6628\u591C\u7684\u60C5\u8282\u91CC\u3002",
+        "\u7D2B\u4E01\u9999\u5F00\u4E86\u6EE1\u6811\uFF0C\u6211\u5374\u53EA\u60F3\u8D77\u4E00\u4E2A\u4EBA\u7684\u540D\u5B57\u3002",
+        "\u6211\u628A\u90A3\u5C01\u4FE1\u6298\u6210\u56DB\u6298\uFF0C\u85CF\u8FDB\u4E86\u6625\u5929\u7684\u53E3\u888B\u91CC\u3002"
+      ],
+      neutral: [
+        "\u7070\u767D\u7684\u5929\u7A7A\u4E0B\uFF0C\u6211\u628A\u8033\u673A\u97F3\u91CF\u8C03\u5230\u4E86\u6700\u5927\u3002",
+        "\u96FE\u8FD8\u6CA1\u6563\uFF0C\u6574\u5EA7\u57CE\u5E02\u90FD\u50CF\u4E00\u5F20\u8FC7\u66DD\u7684\u65E7\u7167\u7247\u3002",
+        "\u6211\u5728\u7A7A\u8361\u7684\u623F\u95F4\u91CC\u5750\u7740\uFF0C\u9633\u5149\u6DE1\u5F97\u51E0\u4E4E\u6CA1\u6709\u3002",
+        "\u6240\u6709\u989C\u8272\u90FD\u9000\u53BB\u4E86\uFF0C\u53EA\u5269\u4E0B\u6211\u548C\u8FD9\u6BB5\u65CB\u5F8B\u3002",
+        "\u51AC\u5929\u7684\u65E9\u6668\u5F88\u5B89\u9759\uFF0C\u6211\u542C\u89C1\u81EA\u5DF1\u547C\u5438\u7684\u58F0\u97F3\u3002"
+      ]
+    };
+    var DARK_DESCRIPTIONS = {
+      warm: [
+        "\u4F59\u6E29\u8FD8\u7559\u5728\u6307\u5C16\uFF0C\u591C\u8272\u5DF2\u7ECF\u6F2B\u8FC7\u4E86\u6574\u6761\u8857\u3002",
+        "\u7089\u706B\u7184\u4E86\uFF0C\u6211\u4ECD\u5750\u5728\u539F\u5730\u60F3\u90A3\u53E5\u6CA1\u8BF4\u5B8C\u7684\u8BDD\u3002",
+        "\u6DF1\u591C\u7684\u7EA2\u706F\u4E00\u95EA\u4E00\u95EA\uFF0C\u50CF\u8C01\u6CA1\u80FD\u8BF4\u51FA\u53E3\u7684\u7231\u3002",
+        "\u6211\u5728\u6697\u5904\u70B9\u4E86\u4E00\u652F\u70DF\uFF0C\u628A\u5FC3\u4E8B\u70E7\u6210\u4E86\u7070\u70EC\u3002",
+        "\u70ED\u70C8\u8FC7\u540E\u7684\u6C89\u9ED8\u91CC\uFF0C\u6211\u542C\u89C1\u81EA\u5DF1\u7684\u5FC3\u8DF3\u3002"
+      ],
+      gold: [
+        "\u8DEF\u706F\u628A\u5F71\u5B50\u62C9\u5F97\u5F88\u957F\uFF0C\u6211\u4E00\u4E2A\u4EBA\u6162\u6162\u8D70\u56DE\u53BB\u3002",
+        "\u591C\u91CC\u7684\u706F\u706B\u50CF\u6563\u843D\u7684\u788E\u91D1\uFF0C\u6211\u6570\u7740\u5B83\u4EEC\u5165\u7761\u3002",
+        "\u6211\u5728\u9ED1\u6697\u91CC\u56DE\u5FC6\u90A3\u4E2A\u91D1\u8272\u7684\u4E0B\u5348\uFF0C\u4E45\u4E45\u4E0D\u613F\u9192\u3002",
+        "\u79CB\u591C\u7684\u98CE\u6709\u70B9\u51C9\uFF0C\u53EF\u6211\u8FD8\u662F\u4E0D\u60F3\u65E9\u70B9\u56DE\u5BB6\u3002",
+        "\u5C4B\u91CC\u53EA\u5269\u4E00\u76CF\u6696\u706F\uFF0C\u7167\u7740\u6211\u8FD8\u6CA1\u5199\u5B8C\u7684\u4FE1\u3002"
+      ],
+      green: [
+        "\u6DF1\u6797\u7684\u591C\u6CA1\u6709\u661F\u661F\uFF0C\u53EA\u6709\u98CE\u7A7F\u8FC7\u6811\u68A2\u7684\u58F0\u97F3\u3002",
+        "\u6211\u5728\u6697\u7EFF\u8272\u7684\u591C\u91CC\u8D70\u7740\uFF0C\u50CF\u8D70\u8FDB\u4E86\u4E00\u573A\u65E7\u68A6\u3002",
+        "\u591C\u9732\u6CBE\u6E7F\u4E86\u88E4\u811A\uFF0C\u6211\u8FD8\u820D\u4E0D\u5F97\u79BB\u5F00\u8FD9\u7247\u5B89\u9759\u3002",
+        "\u6574\u5EA7\u5C71\u90FD\u7761\u7740\u4E86\uFF0C\u53EA\u6709\u6211\u7684\u5FC3\u4E8B\u8FD8\u9192\u7740\u3002",
+        "\u82D4\u85D3\u5728\u9ED1\u6697\u91CC\u6084\u6084\u8513\u5EF6\uFF0C\u50CF\u6211\u6CA1\u8BF4\u51FA\u53E3\u7684\u601D\u5FF5\u3002"
+      ],
+      blue: [
+        "\u6DF1\u591C\u7684\u6D77\u628A\u6240\u6709\u58F0\u97F3\u90FD\u541E\u6389\u4E86\uFF0C\u53EA\u5269\u4E0B\u547C\u5438\u3002",
+        "\u6211\u5728\u84DD\u8272\u7684\u9ED1\u6697\u91CC\u6F02\u7740\uFF0C\u8C01\u4E5F\u627E\u4E0D\u5230\u6211\u3002",
+        "\u7A97\u5916\u4E0B\u7740\u96E8\uFF0C\u6211\u628A\u6574\u4E2A\u591C\u665A\u90FD\u542C\u6210\u4E86\u6F6E\u58F0\u3002",
+        "\u661F\u661F\u6C89\u5728\u6D77\u5E95\uFF0C\u6211\u5728\u5CB8\u4E0A\u7B49\u4E00\u53E5\u665A\u5B89\u3002",
+        "\u5348\u591C\u7684\u8F66\u7A97\u5916\u4E00\u7247\u6DF1\u84DD\uFF0C\u6211\u4E0D\u60F3\u5230\u7AD9\u3002"
+      ],
+      purple: [
+        "\u66AE\u8272\u4E00\u5BF8\u5BF8\u6C89\u4E0B\u53BB\uFF0C\u6211\u7684\u5FC3\u4E8B\u4E5F\u8DDF\u7740\u6C89\u4E86\u3002",
+        "\u7D2B\u8272\u7684\u591C\u91CC\u6211\u505A\u4E86\u4E00\u4E2A\u68A6\uFF0C\u68A6\u91CC\u5168\u662F\u65E7\u65F6\u5149\u3002",
+        "\u9713\u8679\u628A\u591C\u8272\u67D3\u6210\u66A7\u6627\u7684\u7D2B\uFF0C\u6211\u4E0D\u6562\u591A\u770B\u4E00\u773C\u3002",
+        "\u6211\u5728\u6DF1\u591C\u53CD\u590D\u64AD\u653E\u8FD9\u9996\u6B4C\uFF0C\u50CF\u53CD\u590D\u56DE\u5230\u4E86\u8FC7\u53BB\u3002",
+        "\u6708\u5149\u7A7F\u8FC7\u7A97\u5E18\u7684\u7F1D\uFF0C\u628A\u6211\u7684\u5B64\u72EC\u7167\u5F97\u5F88\u8F7B\u3002"
+      ],
+      neutral: [
+        "\u9ED1\u767D\u7684\u591C\u91CC\uFF0C\u6211\u628A\u6240\u6709\u5FC3\u4E8B\u90FD\u8C03\u6210\u4E86\u9759\u97F3\u3002",
+        "\u58A8\u8272\u6F2B\u8FC7\u7A97\u53F0\uFF0C\u6211\u5728\u8FD9\u7247\u5B89\u9759\u91CC\u6162\u6162\u6C89\u4E0B\u53BB\u3002",
+        "\u6211\u5173\u6389\u4E86\u6240\u6709\u7684\u706F\uFF0C\u53EA\u7559\u8FD9\u9996\u6B4C\u966A\u7740\u6211\u3002",
+        "\u6DF1\u591C\u7684\u623F\u95F4\u6CA1\u6709\u989C\u8272\uFF0C\u53EA\u6709\u65CB\u5F8B\u5728\u8F7B\u8F7B\u53D1\u4EAE\u3002",
+        "\u4E16\u754C\u5B89\u9759\u5F97\u50CF\u4E00\u573A\u9ED8\u7247\uFF0C\u800C\u6211\u662F\u552F\u4E00\u7684\u89C2\u4F17\u3002"
+      ]
+    };
+    var resolveDescriptionFamily = ({ baseHue, baseSaturation }) => {
+      if (baseSaturation < NEUTRAL_SATURATION_CEILING) return "neutral";
+      if (baseHue < 45 || baseHue >= 330) return "warm";
+      if (baseHue < 105) return "gold";
+      if (baseHue < 165) return "green";
+      if (baseHue < 255) return "blue";
+      return "purple";
+    };
+    var pickFrom = (items, random) => items[Math.min(items.length - 1, Math.floor(random() * items.length))];
+    var pickBuiltinThemeDescriptions = (palette, random) => {
+      const family = resolveDescriptionFamily(palette);
+      return {
+        light: pickFrom(LIGHT_DESCRIPTIONS[family], random),
+        dark: pickFrom(DARK_DESCRIPTIONS[family], random)
+      };
+    };
+  
+    // folia/src/utils/builtinTheme/themeNameTable.ts
+    var BUILTIN_NAME_SUFFIX = " Built-in";
+    var NEUTRAL_SATURATION_CEILING2 = 0.12;
+    var NEUTRAL_PREFIXES = ["\u6708\u767D", "\u94F6\u7070", "\u7D20\u58A8", "\u96FE\u767D", "\u7070\u70EC"];
+    var HUE_PREFIX_BUCKETS = [
+      { maxHue: 20, prefixes: ["\u7EEF\u8272", "\u6731\u7802", "\u73CA\u745A", "\u8D64\u971E", "\u77F3\u69B4"] },
+      { maxHue: 45, prefixes: ["\u7425\u73C0", "\u66AE\u5149", "\u6A58\u5149", "\u9EA6\u6D6A", "\u843D\u65E5"] },
+      { maxHue: 70, prefixes: ["\u938F\u91D1", "\u7A3B\u9999", "\u8292\u8349", "\u79CB\u9EC4", "\u6C99\u4E18"] },
+      { maxHue: 105, prefixes: ["\u65B0\u67F3", "\u9752\u82D4", "\u7AF9\u9732", "\u8349\u6728", "\u6625\u829C"] },
+      { maxHue: 165, prefixes: ["\u82D4\u75D5", "\u677E\u98CE", "\u8584\u8377", "\u7FE1\u7FE0", "\u6DF1\u6797"] },
+      { maxHue: 205, prefixes: ["\u6F6E\u6C50", "\u96FE\u84DD", "\u6D77\u96FE", "\u5929\u9752", "\u6C40\u6D32"] },
+      { maxHue: 255, prefixes: ["\u6DF1\u84DD", "\u975B\u9752", "\u7FA4\u9752", "\u8FDC\u6D0B", "\u84DD\u8C03"] },
+      { maxHue: 300, prefixes: ["\u7D2B\u70DF", "\u4E01\u9999", "\u66AE\u972D", "\u7D2B\u68E0", "\u85B0\u8863"] },
+      { maxHue: 360, prefixes: ["\u73AB\u5F71", "\u6843\u592D", "\u85D5\u8377", "\u8537\u8587", "\u80ED\u8102"] }
+    ];
+    var LIGHT_SUFFIXES = ["\u7834\u6653", "\u6668\u5149", "\u5FAE\u5149", "\u521D\u96EA", "\u767D\u663C", "\u6D6E\u4E91", "\u65E5\u7802"];
+    var DARK_SUFFIXES = ["\u5B50\u591C", "\u591C\u8272", "\u6DF1\u6F6D", "\u6697\u6D8C", "\u6C89\u591C", "\u591C\u822A", "\u661F\u5C51"];
+    var pickFrom2 = (items, random) => items[Math.min(items.length - 1, Math.floor(random() * items.length))];
+    var resolveHuePrefixes = (hue) => HUE_PREFIX_BUCKETS.find((bucket) => hue < bucket.maxHue)?.prefixes ?? HUE_PREFIX_BUCKETS[HUE_PREFIX_BUCKETS.length - 1].prefixes;
+    var pickBuiltinThemeNames = (palette, random) => {
+      const prefixes = palette.baseSaturation < NEUTRAL_SATURATION_CEILING2 ? NEUTRAL_PREFIXES : resolveHuePrefixes(palette.baseHue);
+      const prefix = pickFrom2(prefixes, random);
+      return {
+        light: `${prefix}${pickFrom2(LIGHT_SUFFIXES, random)}${BUILTIN_NAME_SUFFIX}`,
+        dark: `${prefix}${pickFrom2(DARK_SUFFIXES, random)}${BUILTIN_NAME_SUFFIX}`
+      };
+    };
+  
+    // folia/src/utils/builtinTheme/themeColorRanges.ts
+    var PRIMARY_MIN_CONTRAST = 9;
+    var ACCENT_MIN_CONTRAST = 3.2;
+    var SECONDARY_MIN_CONTRAST = 4.5;
+    var MIN_BACKGROUND_SATURATION = 0.04;
+    var BACKGROUND_TONES = {
+      ink: {
+        darkLightness: [0.055, 0.085],
+        darkSaturation: [0.1, 0.22],
+        lightLightness: [0.94, 0.965],
+        lightSaturation: [0.05, 0.12]
+      },
+      tinted: {
+        darkLightness: [0.075, 0.11],
+        darkSaturation: [0.2, 0.36],
+        lightLightness: [0.92, 0.95],
+        lightSaturation: [0.1, 0.2]
+      },
+      rich: {
+        darkLightness: [0.095, 0.14],
+        darkSaturation: [0.32, 0.5],
+        lightLightness: [0.9, 0.935],
+        lightSaturation: [0.18, 0.3]
+      }
+    };
+    var PRIMARY_RANGES = {
+      light: { saturation: [0.15, 0.4], lightness: [0.1, 0.2] },
+      dark: { saturation: [0.1, 0.3], lightness: [0.9, 0.96] }
+    };
+    var ACCENT_RANGES = {
+      light: { saturation: [0.55, 0.88], lightness: [0.38, 0.55] },
+      dark: { saturation: [0.55, 0.92], lightness: [0.55, 0.72] }
+    };
+    var SECONDARY_RANGES = {
+      light: { saturation: [0.15, 0.45], lightness: [0.32, 0.46] },
+      dark: { saturation: [0.15, 0.45], lightness: [0.62, 0.76] }
+    };
+  
+    // folia/src/utils/builtinTheme/generateBuiltinDualTheme.ts
+    var between = (random, [min, max]) => min + random() * (max - min);
+    var lerpHue = (from, to, amount) => {
+      const delta = (to - from + 540) % 360 - 180;
+      return normalizeHue(from + delta * amount);
+    };
+    var buildBackgroundColor = (mode, palette, random) => {
+      const tone = BACKGROUND_TONES[palette.tone];
+      const lightnessRange = mode === "dark" ? tone.darkLightness : tone.lightLightness;
+      const saturationRange = mode === "dark" ? tone.darkSaturation : tone.lightSaturation;
+      const coverWeight = 0.55 + 0.45 * clamp01(palette.baseSaturation / 0.7);
+      return hslToHex({
+        h: palette.baseHue,
+        s: Math.max(MIN_BACKGROUND_SATURATION, between(random, saturationRange) * coverWeight),
+        l: between(random, lightnessRange)
+      });
+    };
+    var buildAccentColor = (mode, palette, backgroundColor, primaryColor, random) => {
+      const ranges = ACCENT_RANGES[mode];
+      const saturation = between(random, ranges.saturation);
+      const lightness = between(random, ranges.lightness);
+      const accent = adjustLightnessForContrast(
+        hslToHex({ h: palette.accentHue, s: saturation, l: lightness }),
+        backgroundColor,
+        ACCENT_MIN_CONTRAST
+      );
+      const collidesWithPrimary = getHueDistance(palette.accentHue, palette.baseHue) < 15 && getContrastRatio(accent, primaryColor) < 1.3;
+      if (!collidesWithPrimary) {
+        return accent;
+      }
+      return adjustLightnessForContrast(
+        hslToHex({ h: normalizeHue(palette.accentHue + 40), s: saturation, l: lightness }),
+        backgroundColor,
+        ACCENT_MIN_CONTRAST
+      );
+    };
+    var buildModeTheme = (mode, palette, random, name, description) => {
+      const backgroundColor = buildBackgroundColor(mode, palette, random);
+      const primaryRanges = PRIMARY_RANGES[mode];
+      const primaryColor = adjustLightnessForContrast(
+        hslToHex({
+          h: palette.baseHue,
+          s: between(random, primaryRanges.saturation),
+          l: between(random, primaryRanges.lightness)
+        }),
+        backgroundColor,
+        PRIMARY_MIN_CONTRAST
+      );
+      const accentColor = buildAccentColor(mode, palette, backgroundColor, primaryColor, random);
+      const secondaryRanges = SECONDARY_RANGES[mode];
+      const secondaryColor = adjustLightnessForContrast(
+        hslToHex({
+          h: lerpHue(palette.baseHue, palette.accentHue, 0.2 + random() * 0.4),
+          s: between(random, secondaryRanges.saturation),
+          l: between(random, secondaryRanges.lightness)
+        }),
+        backgroundColor,
+        SECONDARY_MIN_CONTRAST
+      );
+      return {
+        name,
+        description,
+        backgroundColor,
+        primaryColor,
+        accentColor,
+        secondaryColor,
+        fontStyle: "sans",
+        animationIntensity: "normal",
+        wordColors: [],
+        lyricsIcons: [],
+        provider: "Built-in"
+      };
+    };
+    var generateBuiltinDualTheme = ({
+      coverColors = [],
+      random = Math.random
+    } = {}) => {
+      const palette = analyzeCoverPalette(coverColors, random);
+      const names = pickBuiltinThemeNames(palette, random);
+      const descriptions = pickBuiltinThemeDescriptions(palette, random);
+      return {
+        light: buildModeTheme("light", palette, random, names.light, descriptions.light),
+        dark: buildModeTheme("dark", palette, random, names.dark, descriptions.dark)
+      };
+    };
+  
+    // folia/src/utils/colorPalette.ts
+    var QUANTIZATION_SHIFT = 4;
+    var MIN_ALPHA = 128;
+    var getChannelRange = (colors, channel) => {
+      let min = 255;
+      let max = 0;
+      for (const color of colors) {
+        min = Math.min(min, color[channel]);
+        max = Math.max(max, color[channel]);
+      }
+      return max - min;
+    };
+    var splitBucket = (bucket) => {
+      if (bucket.colors.length < 2) return null;
+      const ranges = {
+        r: getChannelRange(bucket.colors, "r"),
+        g: getChannelRange(bucket.colors, "g"),
+        b: getChannelRange(bucket.colors, "b")
+      };
+      const channel = Object.keys(ranges).reduce((widest, candidate) => ranges[candidate] > ranges[widest] ? candidate : widest, "r");
+      const sorted = [...bucket.colors].sort((a, b) => a[channel] - b[channel]);
+      const midpoint = bucket.weight / 2;
+      let accumulatedWeight = 0;
+      let splitIndex = 1;
+      for (let index = 0; index < sorted.length - 1; index += 1) {
+        accumulatedWeight += sorted[index].weight;
+        splitIndex = index + 1;
+        if (accumulatedWeight >= midpoint) break;
+      }
+      const left = sorted.slice(0, splitIndex);
+      const right = sorted.slice(splitIndex);
+      return [
+        { colors: left, weight: left.reduce((sum, color) => sum + color.weight, 0) },
+        { colors: right, weight: right.reduce((sum, color) => sum + color.weight, 0) }
+      ];
+    };
+    var averageBucket = (bucket) => {
+      const totals = bucket.colors.reduce((result, color) => ({
+        r: result.r + color.r * color.weight,
+        g: result.g + color.g * color.weight,
+        b: result.b + color.b * color.weight
+      }), { r: 0, g: 0, b: 0 });
+      return {
+        r: Math.round(totals.r / bucket.weight),
+        g: Math.round(totals.g / bucket.weight),
+        b: Math.round(totals.b / bucket.weight),
+        weight: bucket.weight
+      };
+    };
+    var toHex = ({ r, g, b }) => `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
+    var extractRepresentativeColorsFromPixels = (pixels, count = 5) => {
+      if (count <= 0) return [];
+      const histogram = /* @__PURE__ */ new Map();
+      for (let index = 0; index < pixels.length; index += 4) {
+        if (pixels[index + 3] < MIN_ALPHA) continue;
+        const r = pixels[index];
+        const g = pixels[index + 1];
+        const b = pixels[index + 2];
+        const key = r >> QUANTIZATION_SHIFT << 8 | g >> QUANTIZATION_SHIFT << 4 | b >> QUANTIZATION_SHIFT;
+        const existing = histogram.get(key);
+        if (existing) {
+          existing.r += r;
+          existing.g += g;
+          existing.b += b;
+          existing.weight += 1;
+        } else {
+          histogram.set(key, { r, g, b, weight: 1 });
+        }
+      }
+      const colors = [...histogram.values()].map((color) => ({
+        r: Math.round(color.r / color.weight),
+        g: Math.round(color.g / color.weight),
+        b: Math.round(color.b / color.weight),
+        weight: color.weight
+      }));
+      if (colors.length === 0) return [];
+      const buckets = [{
+        colors,
+        weight: colors.reduce((sum, color) => sum + color.weight, 0)
+      }];
+      while (buckets.length < Math.min(count, colors.length)) {
+        let bucketIndex = -1;
+        let bestScore = -1;
+        for (let index = 0; index < buckets.length; index += 1) {
+          const bucket = buckets[index];
+          if (bucket.colors.length < 2) continue;
+          const widestRange = Math.max(
+            getChannelRange(bucket.colors, "r"),
+            getChannelRange(bucket.colors, "g"),
+            getChannelRange(bucket.colors, "b")
+          );
+          const score = widestRange * Math.sqrt(bucket.weight);
+          if (score > bestScore) {
+            bestScore = score;
+            bucketIndex = index;
+          }
+        }
+        if (bucketIndex < 0) break;
+        const split = splitBucket(buckets[bucketIndex]);
+        if (!split) break;
+        buckets.splice(bucketIndex, 1, ...split);
+      }
+      return buckets.map(averageBucket).sort((a, b) => b.weight - a.weight).map(toHex);
+    };
+  
+    // folia/src/utils/colorExtractor.ts
+    var loadImagePixels = (imageUrl, { silent = false } = {}) => new Promise((resolve7) => {
+      const img = new Image();
+      img.crossOrigin = "Anonymous";
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve7(null);
+          return;
+        }
+        const width = 50;
+        const height = 50;
+        canvas.width = width;
+        canvas.height = height;
+        try {
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve7(ctx.getImageData(0, 0, width, height).data);
+        } catch (error2) {
+          if (!silent) console.warn("Failed to read image pixels for color extraction", error2);
+          resolve7(null);
+        }
+      };
+      img.onerror = (e) => {
+        if (!silent) console.warn("Failed to load image for color extraction", e);
+        resolve7(null);
+      };
+      img.src = imageUrl;
+    });
+    var extractVibrantColorsFromPixels = (imageData, count) => {
+      const colors = [];
+      const step = 2;
+      for (let i = 0; i < imageData.length; i += 4 * step) {
+        const r = imageData[i];
+        const g = imageData[i + 1];
+        const b = imageData[i + 2];
+        const a = imageData[i + 3];
+        if (a < 128) continue;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const l = (max + min) / 2;
+        const saturation = max === min ? 0 : (max - min) / (255 - Math.abs(max + min - 255));
+        if (saturation > 0.2 && l > 30 && l < 220) {
+          colors.push({ r, g, b });
+        } else if (colors.length < 100) {
+          colors.push({ r, g, b });
+        }
+      }
+      colors.sort((a, b) => {
+        const satA = (Math.max(a.r, a.g, a.b) - Math.min(a.r, a.g, a.b)) / 255;
+        const satB = (Math.max(b.r, b.g, b.b) - Math.min(b.r, b.g, b.b)) / 255;
+        return satB - satA;
+      });
+      const distinctColors = [];
+      const minDistance = 20;
+      for (const c of colors) {
+        if (distinctColors.length >= count) break;
+        const isDistinct = distinctColors.every((dc) => {
+          const d = Math.sqrt(
+            Math.pow(c.r - dc.r, 2) + Math.pow(c.g - dc.g, 2) + Math.pow(c.b - dc.b, 2)
+          );
+          return d > minDistance;
+        });
+        if (isDistinct || distinctColors.length === 0) {
+          distinctColors.push(c);
+        }
+      }
+      return distinctColors.map((c) => {
+        const hexR = c.r.toString(16).padStart(2, "0");
+        const hexG = c.g.toString(16).padStart(2, "0");
+        const hexB = c.b.toString(16).padStart(2, "0");
+        return `#${hexR}${hexG}${hexB}`;
+      });
+    };
+    var extractColors = async (imageUrl, count = 5) => {
+      const pixels = await loadImagePixels(imageUrl);
+      return pixels ? extractVibrantColorsFromPixels(pixels, count) : [];
+    };
+    var extractRepresentativeColors = async (imageUrl, count = 5) => {
+      const pixels = await loadImagePixels(imageUrl);
+      return pixels ? extractRepresentativeColorsFromPixels(pixels, count) : [];
+    };
+  
+    // folia/src/components/visualizer/VisualizerRenderer.tsx
+    init_react_shim();
   
     // folia/src/components/visualizer/useHandoffCover.ts
+    init_react_shim();
     var keepHandoffCover = (kept, songHandoff, shownSeed, shownCoverUrl) => {
       const revocable = !songHandoff && kept !== null && kept.coverUrl.startsWith("blob:") && kept.coverUrl !== shownCoverUrl;
       const still = kept && kept.seed === shownSeed && !revocable ? kept : null;
@@ -2111,7 +3540,11 @@ function __mpBackgroundsBundle() {
       return next?.coverUrl ?? (songHandoff ? songHandoff.coverUrl : coverUrl);
     };
   
+    // src/folia-adapters/components/visualizer/registry.tsx
+    init_react_shim();
+  
     // folia/src/components/visualizer/styleTransition/firstFrame.ts
+    init_react_shim();
     var FirstFrameContext = createContext(null);
     var useFirstFrameDrawn = () => {
       const report = useContext(FirstFrameContext);
@@ -2233,9 +3666,10 @@ function __mpBackgroundsBundle() {
     var VISUALIZER_BACKGROUND_MODE_SET = new Set(BUILTIN_VISUALIZER_BACKGROUND_MODES);
   
     // src/folia-adapters/shims/lucide-react.js
+    init_react_shim();
     var starPath = "M12 2.6l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.68l-5.9 3.1 1.13-6.58L2.45 9.54l6.6-.96L12 2.6z";
     function makeIcon(path) {
-      return function Icon(props) {
+      return function Icon2(props) {
         const size = Number(props && props.size) || 24;
         return react_shim_default.createElement(
           "svg",
@@ -2307,13 +3741,18 @@ function __mpBackgroundsBundle() {
     };
   
     // src/folia-adapters/shims/settings-card.tsx
+    init_react_shim();
     var SettingsKitThemeContext = react_shim_default.createContext(null);
     var Stub = () => null;
     var MonetBackgroundSettingsCard = Stub;
     var UrlBackgroundSettingsCard = Stub;
     var settings_card_default = Stub;
   
+    // folia/src/components/visualizer/backgrounds/common/FluidBackground.tsx
+    init_react_shim();
+  
     // src/folia-adapters/shims/framer-motion.js
+    init_react_shim();
     var framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : typeof globalThis !== "undefined" && globalThis.MPFramer || {};
     var motionFallback = new Proxy({}, {
       get: (_target, tag) => function MotionFallback(props) {
@@ -2384,93 +3823,12 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/preview/frozenPicture.ts
     var ARRIVING_MARK = "data-picture-arriving";
   
-    // folia/src/utils/textMeasureCache.ts
-    var rememberBounded = (cache, key, value, limit) => {
-      if (!cache.has(key) && cache.size >= limit) {
-        const oldest = cache.keys().next();
-        if (!oldest.done) cache.delete(oldest.value);
-      }
-      cache.set(key, value);
-      return value;
-    };
-    var measurePrefixOffsets = (graphemes, measurePrefix) => {
-      const offsets = new Array(graphemes.length + 1).fill(0);
-      for (let count = 1; count <= graphemes.length; count += 1) {
-        offsets[count] = measurePrefix(graphemes.slice(0, count).join(""), count, offsets[count - 1]);
-      }
-      return offsets;
-    };
-  
-    // folia/src/utils/colorMix.ts
-    var clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-    var mix = (from, to, amount) => from + (to - from) * amount;
-    var FALLBACK_RGB = { r: 255, g: 255, b: 255 };
-    var isFiniteChannel = (value) => Number.isFinite(value);
-    var formatRgba = (channels, alpha) => `rgba(${Math.round(clamp(channels.r, 0, 255))}, ${Math.round(clamp(channels.g, 0, 255))}, ${Math.round(clamp(channels.b, 0, 255))}, ${alpha})`;
-    var readColor = (normalizedColor) => {
-      if (!normalizedColor) return "fallback";
-      if (normalizedColor.startsWith("#")) {
-        const hex = normalizedColor.slice(1);
-        const parse = (value) => Number.parseInt(value, 16);
-        if (/^[0-9a-fA-F]{3}$/.test(hex)) {
-          return {
-            r: parse(hex[0] + hex[0]),
-            g: parse(hex[1] + hex[1]),
-            b: parse(hex[2] + hex[2])
-          };
-        }
-        if (/^[0-9a-fA-F]{6}$/.test(hex)) {
-          return {
-            r: parse(hex.slice(0, 2)),
-            g: parse(hex.slice(2, 4)),
-            b: parse(hex.slice(4, 6))
-          };
-        }
-        return "fallback";
-      }
-      const rgbMatch = normalizedColor.match(/^rgba?\(([^)]+)\)$/);
-      if (rgbMatch) {
-        const [r, g, b] = rgbMatch[1].split(",").slice(0, 3).map((part) => Number.parseFloat(part.trim()));
-        if ([r, g, b].every(isFiniteChannel)) {
-          return { r, g, b };
-        }
-        return "fallback";
-      }
-      return "passthrough";
-    };
-    var parsedColors = /* @__PURE__ */ new Map();
-    var PARSED_COLOR_LIMIT = 512;
-    var parseColor = (color) => {
-      const normalized = typeof color === "string" ? color.trim() : "";
-      let parsed = parsedColors.get(normalized);
-      if (parsed === void 0) {
-        parsed = rememberBounded(parsedColors, normalized, readColor(normalized), PARSED_COLOR_LIMIT);
-      }
-      return { normalized, parsed };
-    };
-    var colorWithAlpha = (color, alpha) => {
-      const normalizedAlpha = clamp(alpha, 0, 1);
-      const { normalized, parsed } = parseColor(color);
-      if (parsed === "passthrough") return normalized;
-      return formatRgba(parsed === "fallback" ? FALLBACK_RGB : parsed, normalizedAlpha);
-    };
-    var parseColorChannels = (color) => {
-      const { parsed } = parseColor(color);
-      return typeof parsed === "string" ? null : { ...parsed };
-    };
-    var mixColors = (from, to, amount, alpha = 1) => {
-      const normalizedAmount = clamp(amount, 0, 1);
-      const fromParsed = parseColor(from).parsed;
-      const toParsed = parseColor(to).parsed;
-      if (typeof fromParsed === "string" || typeof toParsed === "string") {
-        return colorWithAlpha(normalizedAmount >= 0.5 ? to : from, alpha);
-      }
-      return `rgba(${Math.round(mix(fromParsed.r, toParsed.r, normalizedAmount))}, ${Math.round(mix(fromParsed.g, toParsed.g, normalizedAmount))}, ${Math.round(mix(fromParsed.b, toParsed.b, normalizedAmount))}, ${clamp(alpha, 0, 1)})`;
-    };
+    // folia/src/components/visualizer/backgrounds/useBlendedColors.ts
+    init_react_shim();
   
     // folia/src/services/automix/handoffProgress.ts
-    var clamp01 = (value) => Math.max(0, Math.min(1, value));
-    var progressSince = (value, start) => start >= 1 ? 1 : clamp01((value - start) / (1 - start));
+    var clamp012 = (value) => Math.max(0, Math.min(1, value));
+    var progressSince = (value, start) => start >= 1 ? 1 : clamp012((value - start) / (1 - start));
   
     // folia/src/components/visualizer/backgrounds/useBlendedColors.ts
     var easeOut = (t) => 1 - (1 - t) ** 3;
@@ -3000,12 +4358,119 @@ function __mpBackgroundsBundle() {
     });
     var FluidBackground_default = FluidBackground;
   
+    // folia/src/components/visualizer/backgrounds/common/GeometricBackground.tsx
+    init_react_shim();
+  
     // folia/src/hooks/useLucideIcons.ts
-    var useLucideIcons = (_names) => 0;
+    init_react_shim();
   
     // folia/src/services/lucideIconResolver.ts
-    var resolveLucideIcon = (_name) => null;
-    var getLucideIconStatus = (_name) => "ready";
+    var table = null;
+    var tablePromise = null;
+    var tableFailed = false;
+    var loadedIcons = /* @__PURE__ */ new Map();
+    var pendingIcons = /* @__PURE__ */ new Map();
+    var failedIcons = /* @__PURE__ */ new Set();
+    var listeners = /* @__PURE__ */ new Set();
+    var revision = 0;
+    var isLucideIcon = (value) => typeof value === "object" && value !== null && "$$typeof" in value && "render" in value;
+    var toPascalCase2 = (key) => key.replace(/(?:^|-)(\w)/g, (_, char) => char.toUpperCase());
+    var buildIconTable = (loaders) => {
+      const keysByName = /* @__PURE__ */ new Map();
+      const namesByLowercase = /* @__PURE__ */ new Map();
+      const keys = Object.keys(loaders);
+      [(name) => name, (name) => `${name}Icon`, (name) => `Lucide${name}`].forEach((form) => {
+        keys.forEach((key) => {
+          const name = form(toPascalCase2(key));
+          if (keysByName.has(name)) return;
+          keysByName.set(name, key);
+          if (!namesByLowercase.has(name.toLowerCase())) namesByLowercase.set(name.toLowerCase(), name);
+        });
+      });
+      return { loaders, keysByName, namesByLowercase };
+    };
+    var notify = () => {
+      revision += 1;
+      listeners.forEach((listener) => listener());
+    };
+    var loadIconTable = () => {
+      tablePromise ??= Promise.resolve().then(() => (init_theme_icons(), theme_icons_exports)).then((module) => {
+        table = buildIconTable(module.default);
+        tableFailed = false;
+        notify();
+        return table;
+      }).catch((error2) => {
+        tablePromise = null;
+        tableFailed = true;
+        notify();
+        throw error2;
+      });
+      return tablePromise;
+    };
+    var loadIconModule = (icons, key) => {
+      if (loadedIcons.has(key)) return Promise.resolve();
+      let pending = pendingIcons.get(key);
+      if (!pending) {
+        pending = icons.loaders[key]().then((module) => {
+          if (!isLucideIcon(module.default)) return;
+          loadedIcons.set(key, module.default);
+          failedIcons.delete(key);
+          notify();
+        }).catch(() => {
+          failedIcons.add(key);
+          notify();
+        }).finally(() => pendingIcons.delete(key));
+        pendingIcons.set(key, pending);
+      }
+      return pending;
+    };
+    var trimName = (name) => typeof name === "string" ? name.trim() : "";
+    var loadLucideIcons = async (names) => {
+      const requested = (names ?? []).map(trimName).filter(Boolean);
+      if (requested.length === 0) return;
+      let icons;
+      try {
+        icons = await loadIconTable();
+      } catch {
+        return;
+      }
+      await Promise.all(requested.map((name) => {
+        const canonical = icons.keysByName.has(name) ? name : icons.namesByLowercase.get(name.toLowerCase());
+        const key = canonical ? icons.keysByName.get(canonical) : void 0;
+        return key ? loadIconModule(icons, key) : void 0;
+      }));
+    };
+    var resolveLucideIcon = (name) => {
+      const key = table?.keysByName.get(trimName(name));
+      return key ? loadedIcons.get(key) ?? null : null;
+    };
+    var getLucideIconStatus = (name) => {
+      const trimmed = trimName(name);
+      if (!trimmed) return "missing";
+      if (!table) return tableFailed ? "missing" : "loading";
+      const key = table.keysByName.get(trimmed);
+      if (!key) return "missing";
+      if (loadedIcons.has(key)) return "ready";
+      return failedIcons.has(key) ? "missing" : "loading";
+    };
+    var subscribeLucideIcons = (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    };
+    var getLucideIconRevision = () => revision;
+  
+    // folia/src/hooks/useLucideIcons.ts
+    var useLucideIcons = (names) => {
+      const signature = names?.join("\n") ?? "";
+      useEffect(() => {
+        if (signature) {
+          void loadLucideIcons(signature.split("\n"));
+        }
+      }, [signature]);
+      return useSyncExternalStore(subscribeLucideIcons, getLucideIconRevision, getLucideIconRevision);
+    };
   
     // folia/src/components/visualizer/backgrounds/common/GeometricBackground.tsx
     var getShapeScaleKey = (shape) => {
@@ -3323,6 +4788,12 @@ function __mpBackgroundsBundle() {
   
     // folia/src/components/visualizer/backgrounds/latent/entry.tsx
     init_types();
+  
+    // folia/src/components/visualizer/backgrounds/latent/LatentBackground.tsx
+    init_react_shim();
+  
+    // src/folia-adapters/vendor/paper-shaders-react/dist/shader-mount.js
+    init_react_shim();
   
     // src/folia-adapters/vendor/paper-shaders/dist/vertex-shader.js
     var vertexShaderSource = `#version 300 es
@@ -5933,6 +7404,7 @@ function __mpBackgroundsBundle() {
     var emptyPixel = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
   
     // src/folia-adapters/vendor/paper-shaders-react/dist/use-merge-refs.js
+    init_react_shim();
     function useMergeRefs(refs) {
       const cleanupRef = useRef(void 0);
       const refEffect = useCallback((instance) => {
@@ -6128,6 +7600,9 @@ function __mpBackgroundsBundle() {
     );
     ShaderMount2.displayName = "ShaderMount";
   
+    // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/mesh-gradient.js
+    init_react_shim();
+  
     // src/folia-adapters/vendor/paper-shaders-react/dist/color-props-are-equal.js
     function colorPropsAreEqual(prevProps, nextProps) {
       if (Object.keys(prevProps).length !== Object.keys(nextProps).length) {
@@ -6266,6 +7741,7 @@ function __mpBackgroundsBundle() {
     }), colorPropsAreEqual);
   
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/dithering.js
+    init_react_shim();
     var defaultPreset2 = {
       name: "Default",
       params: {
@@ -6390,6 +7866,7 @@ function __mpBackgroundsBundle() {
     }));
   
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/paper-texture.js
+    init_react_shim();
     var defaultPreset3 = {
       name: "Default",
       params: {
@@ -6561,6 +8038,7 @@ function __mpBackgroundsBundle() {
     }), colorPropsAreEqual);
   
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/fluted-glass.js
+    init_react_shim();
     var defaultPreset4 = {
       name: "Default",
       params: {
@@ -6772,6 +8250,7 @@ function __mpBackgroundsBundle() {
     }));
   
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/image-dithering.js
+    init_react_shim();
     var defaultPreset5 = {
       name: "Default",
       params: {
@@ -6903,6 +8382,7 @@ function __mpBackgroundsBundle() {
     }), colorPropsAreEqual);
   
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/lens-distortion.js
+    init_react_shim();
     var defaultPreset6 = {
       name: "Default",
       params: {
@@ -7108,6 +8588,7 @@ function __mpBackgroundsBundle() {
     }), colorPropsAreEqual);
   
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/halftone-dots.js
+    init_react_shim();
     var defaultPreset7 = {
       name: "Default",
       params: {
@@ -7262,145 +8743,6 @@ function __mpBackgroundsBundle() {
   
     // folia/src/components/visualizer/backgrounds/latent/LatentBackground.tsx
     init_types();
-  
-    // folia/src/utils/colorPalette.ts
-    var QUANTIZATION_SHIFT = 4;
-    var MIN_ALPHA = 128;
-    var getChannelRange = (colors, channel) => {
-      let min = 255;
-      let max = 0;
-      for (const color of colors) {
-        min = Math.min(min, color[channel]);
-        max = Math.max(max, color[channel]);
-      }
-      return max - min;
-    };
-    var splitBucket = (bucket) => {
-      if (bucket.colors.length < 2) return null;
-      const ranges = {
-        r: getChannelRange(bucket.colors, "r"),
-        g: getChannelRange(bucket.colors, "g"),
-        b: getChannelRange(bucket.colors, "b")
-      };
-      const channel = Object.keys(ranges).reduce((widest, candidate) => ranges[candidate] > ranges[widest] ? candidate : widest, "r");
-      const sorted = [...bucket.colors].sort((a, b) => a[channel] - b[channel]);
-      const midpoint = bucket.weight / 2;
-      let accumulatedWeight = 0;
-      let splitIndex = 1;
-      for (let index = 0; index < sorted.length - 1; index += 1) {
-        accumulatedWeight += sorted[index].weight;
-        splitIndex = index + 1;
-        if (accumulatedWeight >= midpoint) break;
-      }
-      const left = sorted.slice(0, splitIndex);
-      const right = sorted.slice(splitIndex);
-      return [
-        { colors: left, weight: left.reduce((sum, color) => sum + color.weight, 0) },
-        { colors: right, weight: right.reduce((sum, color) => sum + color.weight, 0) }
-      ];
-    };
-    var averageBucket = (bucket) => {
-      const totals = bucket.colors.reduce((result, color) => ({
-        r: result.r + color.r * color.weight,
-        g: result.g + color.g * color.weight,
-        b: result.b + color.b * color.weight
-      }), { r: 0, g: 0, b: 0 });
-      return {
-        r: Math.round(totals.r / bucket.weight),
-        g: Math.round(totals.g / bucket.weight),
-        b: Math.round(totals.b / bucket.weight),
-        weight: bucket.weight
-      };
-    };
-    var toHex = ({ r, g, b }) => `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
-    var extractRepresentativeColorsFromPixels = (pixels, count = 5) => {
-      if (count <= 0) return [];
-      const histogram = /* @__PURE__ */ new Map();
-      for (let index = 0; index < pixels.length; index += 4) {
-        if (pixels[index + 3] < MIN_ALPHA) continue;
-        const r = pixels[index];
-        const g = pixels[index + 1];
-        const b = pixels[index + 2];
-        const key = r >> QUANTIZATION_SHIFT << 8 | g >> QUANTIZATION_SHIFT << 4 | b >> QUANTIZATION_SHIFT;
-        const existing = histogram.get(key);
-        if (existing) {
-          existing.r += r;
-          existing.g += g;
-          existing.b += b;
-          existing.weight += 1;
-        } else {
-          histogram.set(key, { r, g, b, weight: 1 });
-        }
-      }
-      const colors = [...histogram.values()].map((color) => ({
-        r: Math.round(color.r / color.weight),
-        g: Math.round(color.g / color.weight),
-        b: Math.round(color.b / color.weight),
-        weight: color.weight
-      }));
-      if (colors.length === 0) return [];
-      const buckets = [{
-        colors,
-        weight: colors.reduce((sum, color) => sum + color.weight, 0)
-      }];
-      while (buckets.length < Math.min(count, colors.length)) {
-        let bucketIndex = -1;
-        let bestScore = -1;
-        for (let index = 0; index < buckets.length; index += 1) {
-          const bucket = buckets[index];
-          if (bucket.colors.length < 2) continue;
-          const widestRange = Math.max(
-            getChannelRange(bucket.colors, "r"),
-            getChannelRange(bucket.colors, "g"),
-            getChannelRange(bucket.colors, "b")
-          );
-          const score = widestRange * Math.sqrt(bucket.weight);
-          if (score > bestScore) {
-            bestScore = score;
-            bucketIndex = index;
-          }
-        }
-        if (bucketIndex < 0) break;
-        const split = splitBucket(buckets[bucketIndex]);
-        if (!split) break;
-        buckets.splice(bucketIndex, 1, ...split);
-      }
-      return buckets.map(averageBucket).sort((a, b) => b.weight - a.weight).map(toHex);
-    };
-  
-    // folia/src/utils/colorExtractor.ts
-    var loadImagePixels = (imageUrl, { silent = false } = {}) => new Promise((resolve7) => {
-      const img = new Image();
-      img.crossOrigin = "Anonymous";
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          resolve7(null);
-          return;
-        }
-        const width = 50;
-        const height = 50;
-        canvas.width = width;
-        canvas.height = height;
-        try {
-          ctx.drawImage(img, 0, 0, width, height);
-          resolve7(ctx.getImageData(0, 0, width, height).data);
-        } catch (error2) {
-          if (!silent) console.warn("Failed to read image pixels for color extraction", error2);
-          resolve7(null);
-        }
-      };
-      img.onerror = (e) => {
-        if (!silent) console.warn("Failed to load image for color extraction", e);
-        resolve7(null);
-      };
-      img.src = imageUrl;
-    });
-    var extractRepresentativeColors = async (imageUrl, count = 5) => {
-      const pixels = await loadImagePixels(imageUrl);
-      return pixels ? extractRepresentativeColorsFromPixels(pixels, count) : [];
-    };
   
     // folia/src/utils/paperShaderUniforms.ts
     var updatePaperShaderUniforms = (mount, uniforms, animating) => {
@@ -7842,6 +9184,7 @@ function __mpBackgroundsBundle() {
     init_types();
   
     // folia/src/components/visualizer/backgrounds/monet/MonetBackgroundLayer.tsx
+    init_react_shim();
     init_types();
   
     // folia/src/components/visualizer/monet/monetBackgroundPaint.ts
@@ -8708,6 +10051,7 @@ function __mpBackgroundsBundle() {
     init_types();
   
     // folia/src/components/visualizer/backgrounds/nomand/NomandBackgroundLayer.tsx
+    init_react_shim();
     init_types();
   
     // folia/src/components/visualizer/backgrounds/nomand/nomandShaderAdjustments.ts
@@ -8731,7 +10075,7 @@ function __mpBackgroundsBundle() {
       swirl: 0.08,
       lensCircle: 0.1
     };
-    var clamp012 = (value) => Math.min(1, Math.max(0, value));
+    var clamp013 = (value) => Math.min(1, Math.max(0, value));
     var clampOverscan = (scale) => Math.min(MAX_OVERSCAN, Math.max(1, scale));
     var applyOverscanMargin = (scale) => scale <= 1 ? 1 : clampOverscan(scale + OVERSCAN_MARGIN);
     var overscanForMargin = (margin) => applyOverscanMargin(1 / (1 - 2 * Math.min(Math.max(margin, 0), 0.45)));
@@ -8739,12 +10083,12 @@ function __mpBackgroundsBundle() {
     var resolveHalftoneInversion = (inverted, originalColors, isDaylight) => resolveDaylightInversion(!inverted, originalColors, isDaylight);
     var getPaperTextureOverscan = (roughness, fiber) => {
       const { folds, crumples, drops } = NOMAND_PAPER_TEXTURE_SHAPE;
-      const maxNormal = 2 * folds + 1.5 * crumples + 0.2 * drops + 0.75 * clamp012(roughness) + 0.1 * clamp012(fiber);
+      const maxNormal = 2 * folds + 1.5 * crumples + 0.2 * drops + 0.75 * clamp013(roughness) + 0.1 * clamp013(fiber);
       return overscanForMargin(0.02 * maxNormal);
     };
     var getLensDistortionOverscan = (bulge, spread) => {
       const outRadius = 0.5 * Math.hypot(REFERENCE_ASPECT, 1);
-      const clampedSpread = clamp012(spread);
+      const clampedSpread = clamp013(spread);
       const reach = 0.7 * Math.pow(clampedSpread, 1.3 + 2.7 * clampedSpread);
       const edgeReach = reach * (1 - NOMAND_LENS_SHAPE.focusEdges);
       const headroom = Math.max(0.35, 1 - edgeReach / outRadius);
@@ -9035,6 +10379,9 @@ function __mpBackgroundsBundle() {
   
     // folia/src/components/visualizer/backgrounds/sora/entry.tsx
     init_types();
+  
+    // folia/src/components/visualizer/backgrounds/sora/SoraBackground.tsx
+    init_react_shim();
   
     // src/folia-adapters/vendor/twgl/dist/7.x/twgl-full.module.js
     var VecType = Float32Array;
@@ -12236,6 +13583,9 @@ function __mpBackgroundsBundle() {
       resetSettings: (actions) => actions?.sora?.onResetTuning?.()
     });
   
+    // folia/src/components/visualizer/backgrounds/url/UrlBackgroundLayer.tsx
+    init_react_shim();
+  
     // folia/src/utils/urlBackground.ts
     var normalizeUrlBackgroundUrl = (value) => {
       if (typeof value !== "string") {
@@ -12385,6 +13735,9 @@ function __mpBackgroundsBundle() {
     var hasVisualizerBackgroundMode = (mode) => typeof mode === "string" && Boolean(BY_MODE[mode]);
     var getVisualizerBackgroundRegistryEntry = (mode) => BY_MODE[mode] ?? BY_MODE[DEFAULT_VISUALIZER_BACKGROUND_MODE] ?? ENTRIES[0];
     var VISUALIZER_BACKGROUND_MODE_IDS = ENTRIES.map((entry) => entry.mode);
+  
+    // folia/src/components/visualizer/VisualizerHarmonyOverlay.tsx
+    init_react_shim();
   
     // folia/src/utils/fontStacks.ts
     var MIN_FONT_WEIGHT = 100;
@@ -16346,6 +17699,12 @@ function __mpBackgroundsBundle() {
     };
     var VisualizerHarmonyOverlay_default = VisualizerHarmonyOverlay;
   
+    // folia/src/components/visualizer/VisualizerBackdrop.tsx
+    init_react_shim();
+  
+    // src/folia-adapters/components/visualizer/backgrounds/VisualizerBackgroundRenderer.tsx
+    init_react_shim();
+  
     // folia/src/components/visualizer/backgrounds/VisualizerBackgroundRenderer.tsx
     var VisualizerBackgroundRenderer = (props) => {
       if (props.config?.transparent) {
@@ -16358,12 +17717,12 @@ function __mpBackgroundsBundle() {
   
     // src/folia-adapters/components/visualizer/backgrounds/VisualizerBackgroundRenderer.tsx
     function OpeningBackground(props) {
-      const notify = useContext(OpeningContext);
-      const [ready, setReady] = useState(!notify);
+      const notify2 = useContext(OpeningContext);
+      const [ready, setReady] = useState(!notify2);
       const drawn = useCallback(() => {
         setReady(true);
-        notify?.(true);
-      }, [notify]);
+        notify2?.(true);
+      }, [notify2]);
       const report = useOpeningReport(drawn);
       react_shim_default.useEffect(() => {
         if (ready) return;
@@ -16377,7 +17736,11 @@ function __mpBackgroundsBundle() {
     var FoliumStageLayerSlot = () => null;
     var mods_default = {};
   
+    // folia/src/components/visualizer/styleTransition/VisualizerBackgroundTransition.tsx
+    init_react_shim();
+  
     // folia/src/components/visualizer/styleTransition/layerTransition.ts
+    init_react_shim();
     var alongProgress = (transition, progress) => {
       const length2 = (transition.enter.delay ?? 0) + transition.enter.duration;
       return {
@@ -16680,7 +18043,11 @@ function __mpBackgroundsBundle() {
     };
     var VisualizerBackdrop_default = VisualizerBackdrop;
   
+    // folia/src/components/visualizer/styleTransition/VisualizerStyleTransition.tsx
+    init_react_shim();
+  
     // folia/src/components/visualizer/preview/pictureTurns.ts
+    init_react_shim();
     var held = 0;
     var waitingForFree = /* @__PURE__ */ new Set();
     var holdTurns = () => {
@@ -16826,6 +18193,38 @@ function __mpBackgroundsBundle() {
   /* @license twgl.js 7.0.0 Copyright (c) 2015, Gregg Tavares All Rights Reserved.
   Available via the MIT license.
   see: http://github.com/greggman/twgl.js for details */
+  /*! Bundled license information:
+  
+  lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs:
+  lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs:
+  lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs:
+  lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs:
+  lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs:
+  lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs:
+  lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs:
+  lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs:
+  lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs:
+  lucide-react/dist/esm/context.mjs:
+  lucide-react/dist/esm/Icon.mjs:
+  lucide-react/dist/esm/createLucideIcon.mjs:
+  lucide-react/dist/esm/icons/moon.mjs:
+  lucide-react/dist/esm/icons/cloud-rain.mjs:
+  lucide-react/dist/esm/icons/heart.mjs:
+  lucide-react/dist/esm/icons/leaf.mjs:
+  lucide-react/dist/esm/icons/sparkles.mjs:
+  lucide-react/dist/esm/icons/sun.mjs:
+  lucide-react/dist/esm/icons/flame.mjs:
+  lucide-react/dist/esm/icons/clock.mjs:
+  lucide-react/dist/esm/icons/eighth-notes.mjs:
+  lucide-react/dist/esm/icons/music.mjs:
+  lucide-react/dist/esm/icons/star.mjs:
+    (**
+     * @license lucide-react v1.73.0 - ISC
+     *
+     * This source code is licensed under the ISC license.
+     * See the LICENSE file in the root directory of this source tree.
+     *)
+  */
   
   return typeof MPFoliaBackgrounds === "undefined" ? null : MPFoliaBackgrounds
 }

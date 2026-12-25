@@ -26,6 +26,765 @@ function __mpStylesBundle() {
     };
     var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
   
+    // src/client/vendor/react-shim.js
+    var BaseReact, React, react_shim_default, Children, createElement, cloneElement, isValidElement, createContext, forwardRef, memo, Component, Fragment, StrictMode, Activity, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useRef, useMemo, useCallback, useContext, useId, useImperativeHandle, useDebugValue, useSyncExternalStore, useTransition, useDeferredValue, startTransition, useOptimistic, use, createRef, Suspense, lazy, PureComponent, version;
+    var init_react_shim = __esm({
+      "src/client/vendor/react-shim.js"() {
+        BaseReact = globalThis.__MP_REACT__ || {};
+        React = typeof BaseReact.memo === "function" && typeof BaseReact.forwardRef === "function" ? BaseReact : Object.assign({}, BaseReact, {
+          memo: typeof BaseReact.memo === "function" ? BaseReact.memo : (component) => component,
+          forwardRef: typeof BaseReact.forwardRef === "function" ? BaseReact.forwardRef : (render) => render,
+          createContext: typeof BaseReact.createContext === "function" ? BaseReact.createContext : (value) => ({ Provider: (props) => props.children, Consumer: () => null, _currentValue: value }),
+          useContext: typeof BaseReact.useContext === "function" ? BaseReact.useContext : () => null,
+          lazy: typeof BaseReact.lazy === "function" ? BaseReact.lazy : () => () => null,
+          Suspense: BaseReact.Suspense || ((props) => props && props.children || null)
+        });
+        react_shim_default = React;
+        Children = React.Children;
+        createElement = React.createElement;
+        cloneElement = React.cloneElement;
+        isValidElement = React.isValidElement;
+        createContext = React.createContext;
+        forwardRef = React.forwardRef;
+        memo = React.memo;
+        Component = React.Component;
+        Fragment = React.Fragment;
+        StrictMode = React.StrictMode;
+        Activity = React.Activity;
+        useState = React.useState;
+        useReducer = React.useReducer;
+        useEffect = React.useEffect;
+        useLayoutEffect = React.useLayoutEffect || React.useEffect;
+        useInsertionEffect = React.useInsertionEffect || React.useLayoutEffect || React.useEffect;
+        useRef = React.useRef;
+        useMemo = React.useMemo;
+        useCallback = React.useCallback;
+        useContext = React.useContext;
+        useId = React.useId || (() => "");
+        useImperativeHandle = React.useImperativeHandle;
+        useDebugValue = React.useDebugValue || (() => void 0);
+        useSyncExternalStore = React.useSyncExternalStore || (() => void 0);
+        useTransition = React.useTransition || (() => [false, (run) => run()]);
+        useDeferredValue = React.useDeferredValue || ((value) => value);
+        startTransition = React.startTransition || ((run) => run());
+        useOptimistic = React.useOptimistic || ((value) => value);
+        use = React.use;
+        createRef = React.createRef;
+        Suspense = React.Suspense;
+        lazy = React.lazy;
+        PureComponent = React.PureComponent;
+        version = React.version;
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
+    var toKebabCase;
+    var init_toKebabCase = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs"() {
+        toKebabCase = (string) => string?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
+    function toLucideIconData(iconName, iconNode, aliases = []) {
+      if (iconNode == null) {
+        throw new Error("[lucide]: iconNode is required when icon name is used");
+      }
+      return {
+        name: toKebabCase(iconName),
+        size: 24,
+        node: iconNode,
+        ...aliases.length > 0 ? { aliases } : {}
+      };
+    }
+    var init_toLucideIconData = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs"() {
+        init_toKebabCase();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs
+    var toCamelCase;
+    var init_toCamelCase = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs"() {
+        toCamelCase = (string) => {
+          let out = "";
+          let upperNext = false;
+          for (const ch3 of string) {
+            if (ch3 === "-" || ch3 === "_" || ch3 <= " ") {
+              upperNext = out.length > 0;
+              continue;
+            }
+            if (out.length === 0) {
+              out += ch3.toLowerCase();
+            } else {
+              out += upperNext ? ch3.toUpperCase() : ch3;
+            }
+            upperNext = false;
+          }
+          return out;
+        };
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs
+    var toPascalCase;
+    var init_toPascalCase = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs"() {
+        init_toCamelCase();
+        toPascalCase = (string) => {
+          const camelCase = toCamelCase(string);
+          return camelCase.charAt(0).toUpperCase() + camelCase.slice(1);
+        };
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs
+    var mergeClasses;
+    var init_mergeClasses = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs"() {
+        mergeClasses = (...classes) => classes.filter((className, index, array) => {
+          return Boolean(className) && className.trim() !== "" && array.indexOf(className) === index;
+        }).join(" ").trim();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs
+    var defaultAttributes;
+    var init_defaultAttributes = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs"() {
+        defaultAttributes = {
+          xmlns: "http://www.w3.org/2000/svg",
+          width: 24,
+          height: 24,
+          viewBox: "0 0 24 24",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": 2,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round"
+        };
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs
+    function isDefined(value) {
+      return value !== null && value !== void 0;
+    }
+    function buildLucideIconNode(icon, params = {}) {
+      const attributeNames = params.attributeNames ?? {};
+      const getAttributeName = (attributeName) => attributeNames[attributeName] ?? attributeName;
+      const viewBoxWidth = icon.size ?? icon.width ?? defaultAttributes["width"];
+      const viewBoxHeight = icon.size ?? icon.height ?? defaultAttributes["height"];
+      const aliasClassNames = icon.aliases?.filter((alias) => typeof alias === "string" && alias.trim() !== "").map((alias) => `lucide-${alias}`) ?? [];
+      const iconClassNames = [...icon.name ? [`lucide-${icon.name}`] : [], ...aliasClassNames];
+      const classNamesFromClassName = params.className?.split(" ").filter(Boolean) ?? [];
+      const className = params.includeDefaultClasses === false ? mergeClasses(...classNamesFromClassName) : mergeClasses("lucide", ...iconClassNames, ...classNamesFromClassName);
+      const calculatedStrokeWidth = params.absoluteStrokeWidth ? Number(params.strokeWidth ?? defaultAttributes["stroke-width"]) * Number(icon.size ?? icon.width ?? defaultAttributes["width"]) / Number(params.size ?? params.width ?? defaultAttributes["width"]) : params.strokeWidth ?? defaultAttributes["stroke-width"];
+      const attributes = {
+        ...Object.entries(defaultAttributes).reduce((attrs, [attrName, value]) => {
+          attrs[getAttributeName(attrName)] = value;
+          return attrs;
+        }, {}),
+        ..."color" in params && params.color && {
+          [getAttributeName("stroke")]: params.color
+        },
+        ..."size" in params && isDefined(params.size) && {
+          [getAttributeName("width")]: params.size,
+          [getAttributeName("height")]: params.size
+        },
+        ..."width" in params && isDefined(params.width) && {
+          [getAttributeName("width")]: params.width
+        },
+        ..."height" in params && isDefined(params.height) && {
+          [getAttributeName("height")]: params.height
+        },
+        [getAttributeName("stroke-width")]: calculatedStrokeWidth,
+        ...className && {
+          [getAttributeName("class")]: className
+        },
+        [getAttributeName("viewBox")]: `0 0 ${viewBoxWidth} ${viewBoxHeight}`,
+        ...params.hasA11yProp === false ? {
+          [getAttributeName("aria-hidden")]: "true"
+        } : {},
+        ..."attributes" in params && params.attributes
+      };
+      return [
+        "svg",
+        attributes,
+        icon.node.map((child) => {
+          const [name, attrs, children] = child;
+          const nextAttrs = params.nonScalingStroke ? { [getAttributeName("vector-effect")]: "non-scaling-stroke", ...attrs } : attrs;
+          return children ? [name, nextAttrs, children] : [name, nextAttrs];
+        })
+      ];
+    }
+    var init_buildLucideIconNode = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs"() {
+        init_defaultAttributes();
+        init_mergeClasses();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs
+    function buildLucideIconForReact(icon, params = {}) {
+      return buildLucideIconNode(icon, {
+        ...params,
+        attributeNames: {
+          ...params.attributeNames,
+          class: "className",
+          "stroke-width": "strokeWidth",
+          "stroke-linecap": "strokeLinecap",
+          "stroke-linejoin": "strokeLinejoin",
+          "vector-effect": "vectorEffect"
+        }
+      });
+    }
+    var init_buildLucideIconForReact = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs"() {
+        init_buildLucideIconNode();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs
+    var hasA11yProp;
+    var init_hasA11yProp = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs"() {
+        hasA11yProp = (props) => {
+          for (const prop in props) {
+            if (prop.startsWith("aria-") || prop === "role" || prop === "title") {
+              return true;
+            }
+          }
+          return false;
+        };
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/context.mjs
+    var LucideContext, useLucideContext;
+    var init_context = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/context.mjs"() {
+        "use strict";
+        "use client";
+        init_react_shim();
+        LucideContext = createContext({});
+        useLucideContext = () => useContext(LucideContext);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs
+    var Icon;
+    var init_Icon = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs"() {
+        "use strict";
+        "use client";
+        init_react_shim();
+        init_mergeClasses();
+        init_buildLucideIconForReact();
+        init_hasA11yProp();
+        init_context();
+        Icon = forwardRef(
+          ({
+            color,
+            size,
+            width,
+            height,
+            strokeWidth,
+            absoluteStrokeWidth,
+            nonScalingStroke,
+            className = "",
+            children,
+            iconNode = [],
+            icon = {
+              node: iconNode,
+              aliases: [],
+              size: 24
+            },
+            ...rest
+          }, ref) => {
+            const {
+              size: contextSize = 24,
+              strokeWidth: contextStrokeWidth = 2,
+              absoluteStrokeWidth: contextAbsoluteStrokeWidth = false,
+              nonScalingStroke: contextNonScalingStroke = false,
+              color: contextColor = "currentColor",
+              className: contextClass = ""
+            } = useLucideContext() ?? {};
+            const hasAccessibleProp = Boolean(children) || hasA11yProp(rest);
+            const [name, svgAttributes, builtIconNode = []] = buildLucideIconForReact(icon, {
+              color: color ?? contextColor,
+              width: width ?? size ?? contextSize,
+              height: height ?? size ?? contextSize,
+              strokeWidth: strokeWidth ?? contextStrokeWidth,
+              absoluteStrokeWidth: absoluteStrokeWidth ?? contextAbsoluteStrokeWidth,
+              nonScalingStroke: nonScalingStroke ?? contextNonScalingStroke,
+              className: mergeClasses(contextClass, className),
+              hasA11yProp: hasAccessibleProp,
+              attributes: rest
+            });
+            return createElement(
+              name,
+              {
+                ref,
+                ...svgAttributes
+              },
+              [
+                ...builtIconNode.map(([tag, attrs]) => createElement(tag, attrs)),
+                ...Array.isArray(children) ? children : [children]
+              ]
+            );
+          }
+        );
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
+    function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
+      const iconData = typeof iconDataOrName === "string" ? toLucideIconData(iconDataOrName, iconNode, aliases) : iconDataOrName;
+      const Component2 = forwardRef(
+        ({ className, ...props }, ref) => createElement(Icon, {
+          ref,
+          icon: iconData,
+          className,
+          ...props
+        })
+      );
+      if (iconData.name) {
+        Component2.displayName = toPascalCase(iconData.name);
+      }
+      return Component2;
+    }
+    var init_createLucideIcon = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs"() {
+        init_react_shim();
+        init_toLucideIconData();
+        init_toPascalCase();
+        init_Icon();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/moon.mjs
+    var moon_exports = {};
+    __export(moon_exports, {
+      __iconData: () => __iconData,
+      default: () => Moon
+    });
+    var __iconData, Moon;
+    var init_moon = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/moon.mjs"() {
+        init_createLucideIcon();
+        __iconData = {
+          name: "moon",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
+                key: "kfwtm"
+              }
+            ]
+          ]
+        };
+        __iconData.node;
+        Moon = createLucideIcon(__iconData);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/cloud-rain.mjs
+    var cloud_rain_exports = {};
+    __export(cloud_rain_exports, {
+      __iconData: () => __iconData2,
+      default: () => CloudRain
+    });
+    var __iconData2, CloudRain;
+    var init_cloud_rain = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/cloud-rain.mjs"() {
+        init_createLucideIcon();
+        __iconData2 = {
+          name: "cloud-rain",
+          size: 24,
+          node: [
+            ["path", { d: "M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242", key: "1pljnt" }],
+            ["path", { d: "M16 14v6", key: "1j4efv" }],
+            ["path", { d: "M8 14v6", key: "17c4r9" }],
+            ["path", { d: "M12 16v6", key: "c8a4gj" }]
+          ]
+        };
+        __iconData2.node;
+        CloudRain = createLucideIcon(__iconData2);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/heart.mjs
+    var heart_exports = {};
+    __export(heart_exports, {
+      __iconData: () => __iconData3,
+      default: () => Heart
+    });
+    var __iconData3, Heart;
+    var init_heart = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/heart.mjs"() {
+        init_createLucideIcon();
+        __iconData3 = {
+          name: "heart",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5",
+                key: "mvr1a0"
+              }
+            ]
+          ]
+        };
+        __iconData3.node;
+        Heart = createLucideIcon(__iconData3);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/leaf.mjs
+    var leaf_exports = {};
+    __export(leaf_exports, {
+      __iconData: () => __iconData4,
+      default: () => Leaf
+    });
+    var __iconData4, Leaf;
+    var init_leaf = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/leaf.mjs"() {
+        init_createLucideIcon();
+        __iconData4 = {
+          name: "leaf",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20",
+                key: "1wjnjv"
+              }
+            ],
+            ["path", { d: "M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13", key: "c1ejpn" }]
+          ]
+        };
+        __iconData4.node;
+        Leaf = createLucideIcon(__iconData4);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sparkles.mjs
+    var sparkles_exports = {};
+    __export(sparkles_exports, {
+      __iconData: () => __iconData5,
+      default: () => Sparkles
+    });
+    var __iconData5, Sparkles;
+    var init_sparkles = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sparkles.mjs"() {
+        init_createLucideIcon();
+        __iconData5 = {
+          name: "sparkles",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+                key: "1s2grr"
+              }
+            ],
+            ["path", { d: "M20 2v4", key: "1rf3ol" }],
+            ["path", { d: "M22 4h-4", key: "gwowj6" }],
+            ["circle", { cx: "4", cy: "20", r: "2", key: "6kqj1y" }]
+          ],
+          aliases: ["stars"]
+        };
+        __iconData5.node;
+        Sparkles = createLucideIcon(__iconData5);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sun.mjs
+    var sun_exports = {};
+    __export(sun_exports, {
+      __iconData: () => __iconData6,
+      default: () => Sun
+    });
+    var __iconData6, Sun;
+    var init_sun = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sun.mjs"() {
+        init_createLucideIcon();
+        __iconData6 = {
+          name: "sun",
+          size: 24,
+          node: [
+            ["circle", { cx: "12", cy: "12", r: "4", key: "4exip2" }],
+            ["path", { d: "M12 2v2", key: "tus03m" }],
+            ["path", { d: "M12 20v2", key: "1lh1kg" }],
+            ["path", { d: "m4.93 4.93 1.41 1.41", key: "149t6j" }],
+            ["path", { d: "m17.66 17.66 1.41 1.41", key: "ptbguv" }],
+            ["path", { d: "M2 12h2", key: "1t8f8n" }],
+            ["path", { d: "M20 12h2", key: "1q8mjw" }],
+            ["path", { d: "m6.34 17.66-1.41 1.41", key: "1m8zz5" }],
+            ["path", { d: "m19.07 4.93-1.41 1.41", key: "1shlcs" }]
+          ]
+        };
+        __iconData6.node;
+        Sun = createLucideIcon(__iconData6);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/flame.mjs
+    var flame_exports = {};
+    __export(flame_exports, {
+      __iconData: () => __iconData7,
+      default: () => Flame
+    });
+    var __iconData7, Flame;
+    var init_flame = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/flame.mjs"() {
+        init_createLucideIcon();
+        __iconData7 = {
+          name: "flame",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4",
+                key: "1slcih"
+              }
+            ]
+          ]
+        };
+        __iconData7.node;
+        Flame = createLucideIcon(__iconData7);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/clock.mjs
+    var clock_exports = {};
+    __export(clock_exports, {
+      __iconData: () => __iconData8,
+      default: () => Clock
+    });
+    var __iconData8, Clock;
+    var init_clock = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/clock.mjs"() {
+        init_createLucideIcon();
+        __iconData8 = {
+          name: "clock",
+          size: 24,
+          node: [
+            ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+            ["path", { d: "M12 6v6l4 2", key: "mmk7yg" }]
+          ]
+        };
+        __iconData8.node;
+        Clock = createLucideIcon(__iconData8);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/eighth-notes.mjs
+    var __iconData9, EighthNotes;
+    var init_eighth_notes = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/eighth-notes.mjs"() {
+        init_createLucideIcon();
+        __iconData9 = {
+          name: "eighth-notes",
+          size: 24,
+          node: [
+            ["path", { d: "M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19", key: "uy6ho8" }],
+            ["circle", { cx: "18", cy: "16", r: "3", key: "1hluhg" }],
+            ["circle", { cx: "6", cy: "19", r: "3", key: "1kj8tv" }]
+          ],
+          aliases: ["music"]
+        };
+        __iconData9.node;
+        EighthNotes = createLucideIcon(__iconData9);
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/music.mjs
+    var music_exports = {};
+    __export(music_exports, {
+      default: () => EighthNotes
+    });
+    var init_music = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/music.mjs"() {
+        init_eighth_notes();
+      }
+    });
+  
+    // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/star.mjs
+    var star_exports = {};
+    __export(star_exports, {
+      __iconData: () => __iconData10,
+      default: () => Star
+    });
+    var __iconData10, Star;
+    var init_star = __esm({
+      "node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/star.mjs"() {
+        init_createLucideIcon();
+        __iconData10 = {
+          name: "star",
+          size: 24,
+          node: [
+            [
+              "path",
+              {
+                d: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
+                key: "r04s7s"
+              }
+            ]
+          ]
+        };
+        __iconData10.node;
+        Star = createLucideIcon(__iconData10);
+      }
+    });
+  
+    // src/folia-adapters/shims/theme-icons.ts
+    var theme_icons_exports = {};
+    __export(theme_icons_exports, {
+      default: () => theme_icons_default
+    });
+    var theme_icons_default;
+    var init_theme_icons = __esm({
+      "src/folia-adapters/shims/theme-icons.ts"() {
+        theme_icons_default = {
+          "moon": () => Promise.resolve().then(() => (init_moon(), moon_exports)),
+          "cloud-rain": () => Promise.resolve().then(() => (init_cloud_rain(), cloud_rain_exports)),
+          "heart": () => Promise.resolve().then(() => (init_heart(), heart_exports)),
+          "leaf": () => Promise.resolve().then(() => (init_leaf(), leaf_exports)),
+          "sparkles": () => Promise.resolve().then(() => (init_sparkles(), sparkles_exports)),
+          "sun": () => Promise.resolve().then(() => (init_sun(), sun_exports)),
+          "flame": () => Promise.resolve().then(() => (init_flame(), flame_exports)),
+          "clock": () => Promise.resolve().then(() => (init_clock(), clock_exports)),
+          "music": () => Promise.resolve().then(() => (init_music(), music_exports)),
+          "star": () => Promise.resolve().then(() => (init_star(), star_exports))
+        };
+      }
+    });
+  
+    // folia/src/services/lucideIconResolver.ts
+    var table, tablePromise, tableFailed, loadedIcons, pendingIcons, failedIcons, listeners, revision, isLucideIcon, toPascalCase2, buildIconTable, notify, loadIconTable, loadIconModule, trimName, loadLucideIcons, resolveLucideIcon, resolveLucideIconNode, getLucideIconStatus, resolveLucideIconNames, subscribeLucideIcons, getLucideIconRevision;
+    var init_lucideIconResolver = __esm({
+      "folia/src/services/lucideIconResolver.ts"() {
+        table = null;
+        tablePromise = null;
+        tableFailed = false;
+        loadedIcons = /* @__PURE__ */ new Map();
+        pendingIcons = /* @__PURE__ */ new Map();
+        failedIcons = /* @__PURE__ */ new Set();
+        listeners = /* @__PURE__ */ new Set();
+        revision = 0;
+        isLucideIcon = (value) => typeof value === "object" && value !== null && "$$typeof" in value && "render" in value;
+        toPascalCase2 = (key) => key.replace(/(?:^|-)(\w)/g, (_, char) => char.toUpperCase());
+        buildIconTable = (loaders) => {
+          const keysByName = /* @__PURE__ */ new Map();
+          const namesByLowercase = /* @__PURE__ */ new Map();
+          const keys = Object.keys(loaders);
+          [(name) => name, (name) => `${name}Icon`, (name) => `Lucide${name}`].forEach((form) => {
+            keys.forEach((key) => {
+              const name = form(toPascalCase2(key));
+              if (keysByName.has(name)) return;
+              keysByName.set(name, key);
+              if (!namesByLowercase.has(name.toLowerCase())) namesByLowercase.set(name.toLowerCase(), name);
+            });
+          });
+          return { loaders, keysByName, namesByLowercase };
+        };
+        notify = () => {
+          revision += 1;
+          listeners.forEach((listener) => listener());
+        };
+        loadIconTable = () => {
+          tablePromise ??= Promise.resolve().then(() => (init_theme_icons(), theme_icons_exports)).then((module) => {
+            table = buildIconTable(module.default);
+            tableFailed = false;
+            notify();
+            return table;
+          }).catch((error) => {
+            tablePromise = null;
+            tableFailed = true;
+            notify();
+            throw error;
+          });
+          return tablePromise;
+        };
+        loadIconModule = (icons, key) => {
+          if (loadedIcons.has(key)) return Promise.resolve();
+          let pending = pendingIcons.get(key);
+          if (!pending) {
+            pending = icons.loaders[key]().then((module) => {
+              if (!isLucideIcon(module.default)) return;
+              loadedIcons.set(key, module.default);
+              failedIcons.delete(key);
+              notify();
+            }).catch(() => {
+              failedIcons.add(key);
+              notify();
+            }).finally(() => pendingIcons.delete(key));
+            pendingIcons.set(key, pending);
+          }
+          return pending;
+        };
+        trimName = (name) => typeof name === "string" ? name.trim() : "";
+        loadLucideIcons = async (names) => {
+          const requested = (names ?? []).map(trimName).filter(Boolean);
+          if (requested.length === 0) return;
+          let icons;
+          try {
+            icons = await loadIconTable();
+          } catch {
+            return;
+          }
+          await Promise.all(requested.map((name) => {
+            const canonical = icons.keysByName.has(name) ? name : icons.namesByLowercase.get(name.toLowerCase());
+            const key = canonical ? icons.keysByName.get(canonical) : void 0;
+            return key ? loadIconModule(icons, key) : void 0;
+          }));
+        };
+        resolveLucideIcon = (name) => {
+          const key = table?.keysByName.get(trimName(name));
+          return key ? loadedIcons.get(key) ?? null : null;
+        };
+        resolveLucideIconNode = (name) => {
+          const icon = resolveLucideIcon(name);
+          if (!icon || typeof icon.render !== "function") return null;
+          try {
+            const element = icon.render({}, null);
+            const node2 = element?.props?.iconNode ?? element?.props?.icon?.node;
+            return Array.isArray(node2) ? node2 : null;
+          } catch {
+            return null;
+          }
+        };
+        getLucideIconStatus = (name) => {
+          const trimmed = trimName(name);
+          if (!trimmed) return "missing";
+          if (!table) return tableFailed ? "missing" : "loading";
+          const key = table.keysByName.get(trimmed);
+          if (!key) return "missing";
+          if (loadedIcons.has(key)) return "ready";
+          return failedIcons.has(key) ? "missing" : "loading";
+        };
+        resolveLucideIconNames = (names) => [
+          ...new Set((names ?? []).map((name) => typeof name === "string" ? table?.namesByLowercase.get(name.trim().toLowerCase()) : void 0).filter((name) => name !== void 0 && resolveLucideIcon(name) !== null))
+        ];
+        subscribeLucideIcons = (listener) => {
+          listeners.add(listener);
+          return () => {
+            listeners.delete(listener);
+          };
+        };
+        getLucideIconRevision = () => revision;
+      }
+    });
+  
     // src/client/vendor/jsx-runtime-shim.js
     function build(type, props, key) {
       const attributes = {};
@@ -37,19 +796,19 @@ function __mpStylesBundle() {
       }
       if (key !== void 0) attributes.key = key;
       if (Array.isArray(children)) {
-        return createElement.apply(null, [type, attributes].concat(children));
+        return createElement2.apply(null, [type, attributes].concat(children));
       }
-      return children === void 0 ? createElement(type, attributes) : createElement(type, attributes, children);
+      return children === void 0 ? createElement2(type, attributes) : createElement2(type, attributes, children);
     }
     function jsx(type, props, key) {
       return build(type, props, key);
     }
-    var React, createElement, Fragment, jsxs;
+    var React2, createElement2, Fragment2, jsxs;
     var init_jsx_runtime_shim = __esm({
       "src/client/vendor/jsx-runtime-shim.js"() {
-        React = globalThis.__MP_REACT__ || {};
-        createElement = React.createElement;
-        Fragment = React.Fragment;
+        React2 = globalThis.__MP_REACT__ || {};
+        createElement2 = React2.createElement;
+        Fragment2 = React2.Fragment;
         jsxs = jsx;
       }
     });
@@ -91,77 +850,26 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/machi/cameraBar.ts
-    var open, listeners, setOpen, openMachiCameraBar, closeMachiCameraBar, toggleMachiCameraBar, isMachiCameraBarOpen, subscribeMachiCameraBar;
+    var open, listeners2, setOpen, openMachiCameraBar, closeMachiCameraBar, toggleMachiCameraBar, isMachiCameraBarOpen, subscribeMachiCameraBar;
     var init_cameraBar = __esm({
       "folia/src/components/visualizer/machi/cameraBar.ts"() {
         open = false;
-        listeners = /* @__PURE__ */ new Set();
+        listeners2 = /* @__PURE__ */ new Set();
         setOpen = (next) => {
           if (open === next) return;
           open = next;
-          listeners.forEach((listener) => listener());
+          listeners2.forEach((listener) => listener());
         };
         openMachiCameraBar = () => setOpen(true);
         closeMachiCameraBar = () => setOpen(false);
         toggleMachiCameraBar = () => setOpen(!open);
         isMachiCameraBarOpen = () => open;
         subscribeMachiCameraBar = (listener) => {
-          listeners.add(listener);
+          listeners2.add(listener);
           return () => {
-            listeners.delete(listener);
+            listeners2.delete(listener);
           };
         };
-      }
-    });
-  
-    // src/client/vendor/react-shim.js
-    var BaseReact, React2, react_shim_default, Children, createElement2, cloneElement, isValidElement, createContext, forwardRef, memo, Component, Fragment2, StrictMode, Activity, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useRef, useMemo, useCallback, useContext, useId, useImperativeHandle, useDebugValue, useSyncExternalStore, useTransition, useDeferredValue, startTransition, useOptimistic, use, createRef, Suspense, lazy, PureComponent, version;
-    var init_react_shim = __esm({
-      "src/client/vendor/react-shim.js"() {
-        BaseReact = globalThis.__MP_REACT__ || {};
-        React2 = typeof BaseReact.memo === "function" && typeof BaseReact.forwardRef === "function" ? BaseReact : Object.assign({}, BaseReact, {
-          memo: typeof BaseReact.memo === "function" ? BaseReact.memo : (component) => component,
-          forwardRef: typeof BaseReact.forwardRef === "function" ? BaseReact.forwardRef : (render) => render,
-          createContext: typeof BaseReact.createContext === "function" ? BaseReact.createContext : (value) => ({ Provider: (props) => props.children, Consumer: () => null, _currentValue: value }),
-          useContext: typeof BaseReact.useContext === "function" ? BaseReact.useContext : () => null,
-          lazy: typeof BaseReact.lazy === "function" ? BaseReact.lazy : () => () => null,
-          Suspense: BaseReact.Suspense || ((props) => props && props.children || null)
-        });
-        react_shim_default = React2;
-        Children = React2.Children;
-        createElement2 = React2.createElement;
-        cloneElement = React2.cloneElement;
-        isValidElement = React2.isValidElement;
-        createContext = React2.createContext;
-        forwardRef = React2.forwardRef;
-        memo = React2.memo;
-        Component = React2.Component;
-        Fragment2 = React2.Fragment;
-        StrictMode = React2.StrictMode;
-        Activity = React2.Activity;
-        useState = React2.useState;
-        useReducer = React2.useReducer;
-        useEffect = React2.useEffect;
-        useLayoutEffect = React2.useLayoutEffect || React2.useEffect;
-        useInsertionEffect = React2.useInsertionEffect || React2.useLayoutEffect || React2.useEffect;
-        useRef = React2.useRef;
-        useMemo = React2.useMemo;
-        useCallback = React2.useCallback;
-        useContext = React2.useContext;
-        useId = React2.useId || (() => "");
-        useImperativeHandle = React2.useImperativeHandle;
-        useDebugValue = React2.useDebugValue || (() => void 0);
-        useSyncExternalStore = React2.useSyncExternalStore || (() => void 0);
-        useTransition = React2.useTransition || (() => [false, (run) => run()]);
-        useDeferredValue = React2.useDeferredValue || ((value) => value);
-        startTransition = React2.startTransition || ((run) => run());
-        useOptimistic = React2.useOptimistic || ((value) => value);
-        use = React2.use;
-        createRef = React2.createRef;
-        Suspense = React2.Suspense;
-        lazy = React2.lazy;
-        PureComponent = React2.PureComponent;
-        version = React2.version;
       }
     });
   
@@ -476,7 +1184,7 @@ function __mpStylesBundle() {
   
     // src/folia-adapters/shims/lucide-react.js
     function makeIcon(path2) {
-      return function Icon(props) {
+      return function Icon2(props) {
         const size = Number(props && props.size) || 24;
         return react_shim_default.createElement(
           "svg",
@@ -496,12 +1204,12 @@ function __mpStylesBundle() {
         );
       };
     }
-    var starPath, Star, Disc3, Aperture, Cone, Layers, Columns3, Wind, Square, ImagePlus, Trash2, Pencil, Plus, Upload, Smile, SeparatorVertical, Hourglass, EyeOff, RotateCcw, RotateCw, AlignLeft, AudioWaveform, Move, Spline, Frame, Sparkles, WandSparkles, Scan, Ghost, Highlighter, Camera, Orbit, X, Contrast, Scissors, ChevronRight, ChevronDown, Replace, Download, Loader2;
+    var starPath, Star2, Disc3, Aperture, Cone, Layers, Columns3, Wind, Square, ImagePlus, Trash2, Pencil, Plus, Upload, Smile, SeparatorVertical, Hourglass, EyeOff, RotateCcw, RotateCw, AlignLeft, AudioWaveform, Move, Spline, Frame, Sparkles2, WandSparkles, Scan, Ghost, Highlighter, Camera, Orbit, X, Contrast, Scissors, ChevronRight, ChevronDown, Replace, Download, Loader2;
     var init_lucide_react = __esm({
       "src/folia-adapters/shims/lucide-react.js"() {
         init_react_shim();
         starPath = "M12 2.6l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.68l-5.9 3.1 1.13-6.58L2.45 9.54l6.6-.96L12 2.6z";
-        Star = makeIcon(starPath);
+        Star2 = makeIcon(starPath);
         Disc3 = makeIcon("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8z");
         Aperture = makeIcon(starPath);
         Cone = makeIcon(starPath);
@@ -525,7 +1233,7 @@ function __mpStylesBundle() {
         Move = makeIcon(starPath);
         Spline = makeIcon(starPath);
         Frame = makeIcon(starPath);
-        Sparkles = makeIcon(starPath);
+        Sparkles2 = makeIcon(starPath);
         WandSparkles = makeIcon(starPath);
         Scan = makeIcon(starPath);
         Ghost = makeIcon(starPath);
@@ -7614,12 +8322,12 @@ function __mpStylesBundle() {
         };
         CappellaText = ({ message }) => {
           if (message.kind === "title") {
-            return /* @__PURE__ */ jsx(Fragment, { children: message.text });
+            return /* @__PURE__ */ jsx(Fragment2, { children: message.text });
           }
           if (message.kind === "emo") {
             return null;
           }
-          return /* @__PURE__ */ jsx(Fragment, { children: message.line.fullText });
+          return /* @__PURE__ */ jsx(Fragment2, { children: message.line.fullText });
         };
         CappellaTimestamp = ({ line: line2, color, isVisible, style }) => {
           if (!isVisible) {
@@ -9609,7 +10317,7 @@ function __mpStylesBundle() {
                 ease: "easeOut"
               },
               children: [
-                showGuideLines && guidePosition === "left" && /* @__PURE__ */ jsxs(Fragment, { children: [
+                showGuideLines && guidePosition === "left" && /* @__PURE__ */ jsxs(Fragment2, { children: [
                   /* @__PURE__ */ jsx(
                     motion.span,
                     {
@@ -9657,7 +10365,7 @@ function __mpStylesBundle() {
                     }
                   )
                 ] }),
-                showGuideLines && guidePosition === "right" && /* @__PURE__ */ jsxs(Fragment, { children: [
+                showGuideLines && guidePosition === "right" && /* @__PURE__ */ jsxs(Fragment2, { children: [
                   /* @__PURE__ */ jsx(
                     motion.span,
                     {
@@ -10113,19 +10821,17 @@ function __mpStylesBundle() {
     var useLucideIcons;
     var init_useLucideIcons = __esm({
       "folia/src/hooks/useLucideIcons.ts"() {
-        useLucideIcons = (_names) => 0;
-      }
-    });
-  
-    // folia/src/services/lucideIconResolver.ts
-    var resolveLucideIcon, resolveLucideIconNode, getLucideIconStatus, loadLucideIcons, resolveLucideIconNames;
-    var init_lucideIconResolver = __esm({
-      "folia/src/services/lucideIconResolver.ts"() {
-        resolveLucideIcon = (_name) => null;
-        resolveLucideIconNode = (_name) => null;
-        getLucideIconStatus = (_name) => "ready";
-        loadLucideIcons = async (_names) => void 0;
-        resolveLucideIconNames = (_names) => [];
+        init_react_shim();
+        init_lucideIconResolver();
+        useLucideIcons = (names) => {
+          const signature = names?.join("\n") ?? "";
+          useEffect(() => {
+            if (signature) {
+              void loadLucideIcons(signature.split("\n"));
+            }
+          }, [signature]);
+          return useSyncExternalStore(subscribeLucideIcons, getLucideIconRevision, getLucideIconRevision);
+        };
       }
     });
   
@@ -10691,7 +11397,7 @@ function __mpStylesBundle() {
   
     // folia/src/services/beatFx/clock.ts
     var BEAT_FX_WEAK_BEAT_FLOOR, resolveBeatFxAccentGain;
-    var init_clock = __esm({
+    var init_clock2 = __esm({
       "folia/src/services/beatFx/clock.ts"() {
         BEAT_FX_WEAK_BEAT_FLOOR = 0.35;
         resolveBeatFxAccentGain = (event, trackScale) => {
@@ -10708,7 +11414,7 @@ function __mpStylesBundle() {
       "folia/src/components/visualizer/pendolo/pendoloBeatFx.ts"() {
         init_colorMix();
         init_beatFxLive();
-        init_clock();
+        init_clock2();
         FLARE_DECAY_SECONDS = 0.25;
         PENDOLO_MAX_SPARKS = 192;
         PENDOLO_SPARK_STRIDE = 6;
@@ -15279,7 +15985,7 @@ function __mpStylesBundle() {
           const balanceIconName = theme.lyricsIcons?.[0];
           const lucideIconRevision = useLucideIcons(balanceIconName ? [balanceIconName] : void 0);
           const BalanceIcon = useMemo(
-            () => resolveLucideIcon(balanceIconName) ?? Star,
+            () => resolveLucideIcon(balanceIconName) ?? Star2,
             // eslint-disable-next-line react-hooks/exhaustive-deps
             [balanceIconName, lucideIconRevision]
           );
@@ -21565,7 +22271,7 @@ function __mpStylesBundle() {
                     }
                   ),
                   /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] items-end gap-x-6 gap-y-2 px-5 pb-4 pt-3", children: [
-                    tab === "view" && /* @__PURE__ */ jsxs(Fragment, { children: [
+                    tab === "view" && /* @__PURE__ */ jsxs(Fragment2, { children: [
                       /* @__PURE__ */ jsx(BarChoice, { label: t("options.machiCameraMode"), children: /* @__PURE__ */ jsx(
                         Segmented,
                         {
@@ -21588,7 +22294,7 @@ function __mpStylesBundle() {
                         slider.key
                       ))
                     ] }),
-                    tab === "lens" && /* @__PURE__ */ jsxs(Fragment, { children: [
+                    tab === "lens" && /* @__PURE__ */ jsxs(Fragment2, { children: [
                       /* @__PURE__ */ jsx(
                         BarSlider,
                         {
@@ -21661,7 +22367,7 @@ function __mpStylesBundle() {
                         }
                       )
                     ] }),
-                    tab === "motion" && /* @__PURE__ */ jsxs(Fragment, { children: [
+                    tab === "motion" && /* @__PURE__ */ jsxs(Fragment2, { children: [
                       /* @__PURE__ */ jsx(BarChoice, { label: t("options.machiCameraMotion"), labelId: motionLabelId, children: /* @__PURE__ */ jsx(Toggle, { checked: tuning.motion, labelledBy: motionLabelId, onChange: (motion2) => onTuningChange({ motion: motion2 }) }) }),
                       /* @__PURE__ */ jsx(
                         BarSlider,
@@ -40680,7 +41386,7 @@ function __mpStylesBundle() {
     var init_beatFx = __esm({
       "folia/src/components/visualizer/machi/engine/beatFx.ts"() {
         init_drumHits();
-        init_clock();
+        init_clock2();
         MACHI_NEON_GROUPS = 3;
         MACHI_BEAT = {
           /**
@@ -42243,7 +42949,7 @@ function __mpStylesBundle() {
   
     // folia/src/components/visualizer/machi/engine/clock.ts
     var MAX_STEP_SECONDS, MachiClock;
-    var init_clock2 = __esm({
+    var init_clock3 = __esm({
       "folia/src/components/visualizer/machi/engine/clock.ts"() {
         MAX_STEP_SECONDS = 0.1;
         MachiClock = class {
@@ -52393,11 +53099,11 @@ function __mpStylesBundle() {
           pan.position.set(wok.x, wok.y + 0.32, wok.z);
           parts.push(pan);
           parts.push(cylinderAt(steel, 0.2, 0.36, [x13 - 0.45, counter + 0.04, (z04 + z13) / 2], { name: "Pot", segments: 14 }));
-          const table = STALL_TABLE;
-          parts.push(boxAt(materials.toon("table"), [0.85, 0.04, 0.85], [table.x, 0.7, table.z], { radius: 0.01, name: "Table" }));
-          [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]].forEach(([dx3, dz]) => parts.push(boxAt(steel, [0.03, 0.7, 0.03], [table.x + dx3, 0, table.z + dz], { radius: 0, name: "TableLeg" })));
+          const table2 = STALL_TABLE;
+          parts.push(boxAt(materials.toon("table"), [0.85, 0.04, 0.85], [table2.x, 0.7, table2.z], { radius: 0.01, name: "Table" }));
+          [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]].forEach(([dx3, dz]) => parts.push(boxAt(steel, [0.03, 0.7, 0.03], [table2.x + dx3, 0, table2.z + dz], { radius: 0, name: "TableLeg" })));
           [[-0.68, 0.1], [0.68, -0.05], [0.05, 0.7], [-0.1, -0.68]].forEach(([dx3, dz], index) => {
-            parts.push(cylinderAt(materials.toon(index % 3 === 2 ? "stoolBlue" : "plastic"), 0.15, 0.42, [table.x + dx3, 0, table.z + dz], { name: "Stool", segments: 10, radiusTop: 0.13 }));
+            parts.push(cylinderAt(materials.toon(index % 3 === 2 ? "stoolBlue" : "plastic"), 0.15, 0.42, [table2.x + dx3, 0, table2.z + dz], { name: "Stool", segments: 10, radiusTop: 0.13 }));
           });
           const placement = {
             position: v2((board.x0 + board.x1) / 2, (board.y0 + board.y1) / 2, z04 - 0.016),
@@ -54266,37 +54972,37 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/machi/degradeStatus.ts
-    var degraded, listeners2, notify, reportMachiDegrade, withdrawMachiDegrade;
+    var degraded, listeners3, notify2, reportMachiDegrade, withdrawMachiDegrade;
     var init_degradeStatus = __esm({
       "folia/src/components/visualizer/machi/degradeStatus.ts"() {
         degraded = /* @__PURE__ */ new Map();
-        listeners2 = /* @__PURE__ */ new Set();
-        notify = () => listeners2.forEach((listener) => listener());
+        listeners3 = /* @__PURE__ */ new Set();
+        notify2 = () => listeners3.forEach((listener) => listener());
         reportMachiDegrade = (owner, steps) => {
           if (degraded.get(owner) === steps) return;
           degraded.set(owner, steps);
-          notify();
+          notify2();
         };
         withdrawMachiDegrade = (owner) => {
-          if (degraded.delete(owner)) notify();
+          if (degraded.delete(owner)) notify2();
         };
       }
     });
   
     // folia/src/components/visualizer/machi/shownScene.ts
-    var shown, listeners3, notify2, reportMachiShownScene, withdrawMachiShownScene;
+    var shown, listeners4, notify3, reportMachiShownScene, withdrawMachiShownScene;
     var init_shownScene = __esm({
       "folia/src/components/visualizer/machi/shownScene.ts"() {
         shown = /* @__PURE__ */ new Map();
-        listeners3 = /* @__PURE__ */ new Set();
-        notify2 = () => listeners3.forEach((listener) => listener());
+        listeners4 = /* @__PURE__ */ new Set();
+        notify3 = () => listeners4.forEach((listener) => listener());
         reportMachiShownScene = (owner, id4) => {
           if (shown.get(owner) === id4) return;
           shown.set(owner, id4);
-          notify2();
+          notify3();
         };
         withdrawMachiShownScene = (owner) => {
-          if (shown.delete(owner)) notify2();
+          if (shown.delete(owner)) notify3();
         };
       }
     });
@@ -54317,7 +55023,7 @@ function __mpStylesBundle() {
         init_fontStacks();
         init_beatFx();
         init_camera();
-        init_clock2();
+        init_clock3();
         init_director();
         init_environment();
         init_ground();
@@ -56009,8 +56715,8 @@ function __mpStylesBundle() {
           );
           const renderParticleContent = (p) => {
             if (getLucideIconStatus(p.iconName) === "loading") return null;
-            const Icon = resolveLucideIcon(p.iconName);
-            return Icon ? /* @__PURE__ */ jsx(Icon, { size: p.size, strokeWidth: 1, absoluteStrokeWidth: true, color: theme.secondaryColor }) : null;
+            const Icon2 = resolveLucideIcon(p.iconName);
+            return Icon2 ? /* @__PURE__ */ jsx(Icon2, { size: p.size, strokeWidth: 1, absoluteStrokeWidth: true, color: theme.secondaryColor }) : null;
           };
           if (particles2.length === 0) {
             return null;
@@ -89614,9 +90320,9 @@ function __mpStylesBundle() {
         resolveSonnetIconEntryDelay = (entryPhase, sceneDuration, entryDuration) => Math.min(1, Math.max(0, entryPhase)) * Math.max(0, sceneDuration - entryDuration);
         buildSonnetIconTextureKey = (name, color, strokeWidth, size, resolution) => `${name}|${color}|${strokeWidth}|${size}|${resolution}`;
         buildSonnetIconDataUrl = (name, color, strokeWidth, size) => {
-          const Icon = resolveLucideIcon(name);
-          if (!Icon) return null;
-          const markup = renderToStaticMarkup(react_shim_default.createElement(Icon, {
+          const Icon2 = resolveLucideIcon(name);
+          if (!Icon2) return null;
+          const markup = renderToStaticMarkup(react_shim_default.createElement(Icon2, {
             size,
             color,
             strokeWidth,
@@ -97152,20 +97858,20 @@ function __mpStylesBundle() {
           async swapSong(next, signal) {
             if (this.destroyed) return;
             const isCoverWorthwhile = next.seed !== this.options.songSeed && !this.songSwap && this.lastWidth > 0 && this.options.program.paragraphs.length > 0 && !signal?.aborted;
-            const pendingIcons = await this.loadIconTextures(next.theme);
+            const pendingIcons2 = await this.loadIconTextures(next.theme);
             if (this.destroyed || signal?.aborted) {
-              this.releaseIconUrls(pendingIcons.urls);
+              this.releaseIconUrls(pendingIcons2.urls);
               return;
             }
             if (!isCoverWorthwhile) {
-              this.commitSongContext(next, pendingIcons);
+              this.commitSongContext(next, pendingIcons2);
               return;
             }
             await new Promise((resolve) => {
               const onAbort = () => this.settleSongSwap();
               this.songSwap = {
                 pending: next,
-                pendingIcons,
+                pendingIcons: pendingIcons2,
                 staged: null,
                 startedAt: performance.now(),
                 settle: resolve,
@@ -104133,8 +104839,8 @@ function __mpStylesBundle() {
         };
         tileableNoise = (seed) => {
           const random2 = seededRandom2(seed);
-          const table = new Float32Array(256 * 256);
-          for (let i = 0; i < table.length; i += 1) table[i] = random2();
+          const table2 = new Float32Array(256 * 256);
+          for (let i = 0; i < table2.length; i += 1) table2[i] = random2();
           const wrap3 = (value, period) => (value % period + period) % period;
           return (x, y, periodX, periodY) => {
             const xi3 = Math.floor(x);
@@ -104143,7 +104849,7 @@ function __mpStylesBundle() {
             const yf3 = y - yi3;
             const u = xf3 * xf3 * (3 - 2 * xf3);
             const v4 = yf3 * yf3 * (3 - 2 * yf3);
-            const at3 = (a, b) => table[wrap3(b, periodY) << 8 | wrap3(a, periodX)];
+            const at3 = (a, b) => table2[wrap3(b, periodY) << 8 | wrap3(a, periodX)];
             return mix5(mix5(at3(xi3, yi3), at3(xi3 + 1, yi3), u), mix5(at3(xi3, yi3 + 1), at3(xi3 + 1, yi3 + 1), u), v4);
           };
         };
@@ -112681,7 +113387,7 @@ function __mpStylesBundle() {
     var HANABI_BEAT_SHELL_LIFE, BEAT_KINDS, DOWNBEAT_KINDS, resolveHanabiBeatShell, firstBeatAtOrAfter, HANABI_BEAT_PULSE, resolveHanabiBeatPulse, rescaleBeatEnvelope;
     var init_hanabiBeatFx = __esm({
       "folia/src/components/visualizer/hanabi/hanabiBeatFx.ts"() {
-        init_clock();
+        init_clock2();
         init_catalog2();
         init_hanabiRandom();
         HANABI_BEAT_SHELL_LIFE = 1.8;
@@ -123314,7 +124020,7 @@ function __mpStylesBundle() {
     function Dd3() {
       let l = Ui3(), a = fd2(), u = vg3();
       return useMemo(() => ({ children: f }) => {
-        let h = !!yr3(l, true, (S) => S.type === StrictMode) ? StrictMode : Fragment2;
+        let h = !!yr3(l, true, (S) => S.type === StrictMode) ? StrictMode : Fragment;
         return jsx(h, { children: jsx(u, { children: jsx(a, { children: f }) }) });
       }, [l, a, u]);
     }
@@ -129487,7 +130193,7 @@ function __mpStylesBundle() {
         Ue3 = ed3(vu3());
         hg3 = Object.freeze({ __proto__: null });
         Rt3 = ((l, a) => typeof window < "u" && (((l = window.document) == null ? void 0 : l.createElement) || ((a = window.navigator) == null ? void 0 : a.product) === "ReactNative"))() ? useLayoutEffect : useEffect;
-        vg3 = Activity ? dd2 : () => Fragment2;
+        vg3 = Activity ? dd2 : () => Fragment;
         Ad3 = ((l) => (l = class extends Component {
           constructor(...u) {
             super(...u), this.state = { error: false };
@@ -131819,7 +132525,7 @@ function __mpStylesBundle() {
     var init_dioramaBeatRipples = __esm({
       "folia/src/components/visualizer/diorama/dioramaBeatRipples.ts"() {
         init_cameraPath();
-        init_clock();
+        init_clock2();
         DIORAMA_BEAT_RIPPLE_STRENGTH = 1.6;
         DIORAMA_DOWNBEAT_RIPPLE_STRENGTH = 2.2;
         createDioramaBeatCounter = () => ({ beats: 0, downbeats: 0, synced: false });
@@ -132064,7 +132770,7 @@ function __mpStylesBundle() {
               lerpDioramaParticleMaterialColors(target, targetColors, colorAmount);
             }
           });
-          return /* @__PURE__ */ jsxs(Fragment, { children: [
+          return /* @__PURE__ */ jsxs(Fragment2, { children: [
             particleGlowEnabled && /* @__PURE__ */ jsx(
               "points",
               {
@@ -132643,7 +133349,7 @@ function __mpStylesBundle() {
         init_three_esm();
         init_dioramaSceneConstants();
         init_jsx_runtime_shim();
-        DioramaActiveUnitPlanes = ({ units, planes, primaryColor, accentColor }) => /* @__PURE__ */ jsx(Fragment, { children: units.map((placed, unitIndex) => /* @__PURE__ */ jsxs("group", { ref: (el3) => {
+        DioramaActiveUnitPlanes = ({ units, planes, primaryColor, accentColor }) => /* @__PURE__ */ jsx(Fragment2, { children: units.map((placed, unitIndex) => /* @__PURE__ */ jsxs("group", { ref: (el3) => {
           planes.unitGroups[unitIndex] = el3;
         }, children: [
           /* @__PURE__ */ jsxs(
@@ -133828,7 +134534,7 @@ function __mpStylesBundle() {
     var SNAP_DOWNBEAT, SNAP_BEAT, SNAP_APART, RING_LIFE, STRENGTH_MAX, firstAtOrAfter, nearestBeat, snapMetaphorCollisions, writeMetaphorBeatRings;
     var init_metaphorBeatFx = __esm({
       "folia/src/components/visualizer/metaphor/metaphorBeatFx.ts"() {
-        init_clock();
+        init_clock2();
         init_metaphorShapes();
         SNAP_DOWNBEAT = 0.9;
         SNAP_BEAT = 0.3;
@@ -139713,9 +140419,12 @@ function __mpStylesBundle() {
       extractColors: () => extractColors,
       generateBuiltinDualTheme: () => generateBuiltinDualTheme,
       isMachiCameraBarOpen: () => isMachiCameraBarOpen,
+      loadLucideIcons: () => loadLucideIcons,
       openMachiCameraBar: () => openMachiCameraBar,
-      renderStyleSettingsPanel: () => renderStyleSettingsPanel
+      renderStyleSettingsPanel: () => renderStyleSettingsPanel,
+      resolveLucideIcon: () => resolveLucideIcon
     });
+    init_lucideIconResolver();
     init_kit();
     init_cameraBar();
     init_firstFrame();
@@ -139749,7 +140458,7 @@ function __mpStylesBundle() {
       previewSeed: "classic",
       previewStartOffset: 0,
       // 流光：单行居中歌词，逐字点亮
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("path", { d: "M3 12h18", opacity: "0.35" }),
         /* @__PURE__ */ jsx("path", { d: "M3 12h8" })
       ] }),
@@ -139794,7 +140503,7 @@ function __mpStylesBundle() {
       previewSeed: "cappella",
       previewStartOffset: 0,
       // 群唱：左右交替的对话气泡
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("rect", { x: "3", y: "5", width: "12", height: "6", rx: "3" }),
         /* @__PURE__ */ jsx("rect", { x: "9", y: "13.5", width: "12", height: "6", rx: "3", opacity: "0.5" })
       ] }),
@@ -139812,7 +140521,7 @@ function __mpStylesBundle() {
           const sources = hasCustom ? AVATAR_SOURCES : AVATAR_SOURCES.filter((source) => source !== "custom");
           onTuningChange({ avatarSource: cycleValue(sources, tuning.avatarSource) });
         };
-        return /* @__PURE__ */ jsxs(Fragment, { children: [
+        return /* @__PURE__ */ jsxs(Fragment2, { children: [
           /* @__PURE__ */ jsx(
             QuickControlChip,
             {
@@ -139846,7 +140555,7 @@ function __mpStylesBundle() {
       previewSeed: "still",
       previewStartOffset: 0,
       // 静止：三行静态歌词
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("path", { d: "M5 7.5h14", opacity: "0.35" }),
         /* @__PURE__ */ jsx("path", { d: "M3 12h18" }),
         /* @__PURE__ */ jsx("path", { d: "M6 16.5h12", opacity: "0.35" })
@@ -139881,7 +140590,7 @@ function __mpStylesBundle() {
       previewSeed: "tilt",
       previewStartOffset: 0,
       // 倾诉：主行水平，副行倾斜
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("path", { d: "M4 9h16" }),
         /* @__PURE__ */ jsx("path", { d: "M5 16.5l14-3", opacity: "0.55" })
       ] }),
@@ -139920,7 +140629,7 @@ function __mpStylesBundle() {
       previewSeed: "partita",
       previewStartOffset: 0,
       // 云阶：逐行向右下错落的阶梯
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("path", { d: "M4 7h7" }),
         /* @__PURE__ */ jsx("path", { d: "M8.5 12h7", opacity: "0.7" }),
         /* @__PURE__ */ jsx("path", { d: "M13 17h7", opacity: "0.45" })
@@ -139965,7 +140674,7 @@ function __mpStylesBundle() {
       previewSeed: "pendolo",
       previewStartOffset: 0,
       // 时计：左侧齿轮，右侧歌词
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("circle", { cx: "8", cy: "12", r: "5" }),
         /* @__PURE__ */ jsx("circle", { cx: "8", cy: "12", r: "1.4", fill: "currentColor", stroke: "none" }),
         /* @__PURE__ */ jsx("path", { d: "M16 10h5", opacity: "0.55" }),
@@ -140001,7 +140710,7 @@ function __mpStylesBundle() {
       renderQuickControls: ({ tuning, onTuningChange, t }) => {
         const showCover = tuning.showCoverOnWatchFace ?? false;
         const gearLabel = t(GEAR_DECOR_LABEL_KEYS[tuning.showGearDecor]);
-        return /* @__PURE__ */ jsxs(Fragment, { children: [
+        return /* @__PURE__ */ jsxs(Fragment2, { children: [
           /* @__PURE__ */ jsx(
             QuickControlToggle,
             {
@@ -140037,7 +140746,7 @@ function __mpStylesBundle() {
       previewSeed: "claddagh",
       previewStartOffset: 0,
       // 回环：倾斜的椭圆轨道
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("ellipse", { cx: "12", cy: "12", rx: "9", ry: "4.5", transform: "rotate(-18 12 12)" }),
         /* @__PURE__ */ jsx("circle", { cx: "18", cy: "9", r: "1.5", fill: "currentColor", stroke: "none" })
       ] }),
@@ -140088,7 +140797,7 @@ function __mpStylesBundle() {
       previewSeed: "cadenza",
       previewStartOffset: 0,
       // 心象：字符散落成云，焦点字被光圈套住
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("circle", { cx: "9.5", cy: "12.5", r: "3.5" }),
         /* @__PURE__ */ jsx("path", { d: "M4 6.5h3.5", opacity: "0.45" }),
         /* @__PURE__ */ jsx("path", { d: "M16 8h4", opacity: "0.45" }),
@@ -140123,7 +140832,7 @@ function __mpStylesBundle() {
       previewSeed: "fume",
       previewStartOffset: 18.4,
       // 浮名：主歌词超出画面边界，背后叠着淡化的上下文
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("path", { d: "M6 7.5h9", opacity: "0.3" }),
         /* @__PURE__ */ jsx("path", { d: "M1 12h22" }),
         /* @__PURE__ */ jsx("path", { d: "M9 16.5h9", opacity: "0.3" })
@@ -140138,7 +140847,7 @@ function __mpStylesBundle() {
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(FumeSettingsPanel, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t }) => {
         const trackingLabel = t(CAMERA_TRACKING_LABEL_KEYS[tuning.cameraTrackingMode]);
-        return /* @__PURE__ */ jsxs(Fragment, { children: [
+        return /* @__PURE__ */ jsxs(Fragment2, { children: [
           /* @__PURE__ */ jsx(
             QuickControlToggle,
             {
@@ -140230,7 +140939,7 @@ function __mpStylesBundle() {
       previewSeed: "machi",
       previewStartOffset: 0,
       // 町景：一间小店，屋顶一块牌子，斜斜的雨
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("path", { d: "M4 20V11h11v9" }),
         /* @__PURE__ */ jsx("path", { d: "M6.5 11V8.5h6V11", opacity: "0.6" }),
         /* @__PURE__ */ jsx("path", { d: "M9 20v-4.5h3V20", opacity: "0.6" }),
@@ -140273,7 +140982,7 @@ function __mpStylesBundle() {
         const time = t(MACHI_TIME_LABEL_KEYS[tuning.timeOfDay]);
         const weather = t(MACHI_WEATHER_LABEL_KEYS[tuning.weather]);
         const camera = t(MACHI_CAMERA_LABEL_KEYS[tuning.camera]);
-        return /* @__PURE__ */ jsxs(Fragment, { children: [
+        return /* @__PURE__ */ jsxs(Fragment2, { children: [
           /* @__PURE__ */ jsx(
             QuickControlChip,
             {
@@ -140342,7 +141051,7 @@ function __mpStylesBundle() {
       previewSeed: "monet",
       previewStartOffset: 0,
       // 莫奈：左侧关键字，右侧立绘
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("path", { d: "M3 9.5h7" }),
         /* @__PURE__ */ jsx("path", { d: "M3 13.5h5", opacity: "0.55" }),
         /* @__PURE__ */ jsx("rect", { x: "14", y: "5", width: "7", height: "14", rx: "1.5", opacity: "0.55" })
@@ -140373,7 +141082,7 @@ function __mpStylesBundle() {
       renderQuickControls: ({ tuning, onTuningChange, t }) => {
         const description = resolveMonetChromeVisibility(tuning.descriptionVisibility, tuning.showDescription);
         const hanger = resolveMonetChromeVisibility(tuning.portraitHangerVisibility, tuning.showPortraitDragHanger);
-        return /* @__PURE__ */ jsxs(Fragment, { children: [
+        return /* @__PURE__ */ jsxs(Fragment2, { children: [
           /* @__PURE__ */ jsx(
             QuickControlToggle,
             {
@@ -140419,7 +141128,7 @@ function __mpStylesBundle() {
       previewSeed: "lumiere",
       previewStartOffset: 0,
       // 绘光：自顶而下的光柱照亮一行字
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("path", { d: "M10 3.5 6 15M14 3.5 18 15", opacity: "0.5" }),
         /* @__PURE__ */ jsx("path", { d: "M6 19h12" })
       ] }),
@@ -140433,7 +141142,7 @@ function __mpStylesBundle() {
       // place (songHandover.ts / pixiRuntimeHost.ts) instead of throwing the WebGL context away.
       render: (props) => /* @__PURE__ */ jsx(VisualizerLumiere2, { ...props }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
-      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment, { children: [
+      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx(
           QuickControlToggle,
           {
@@ -140478,7 +141187,7 @@ function __mpStylesBundle() {
       previewSeed: "sonnet",
       previewStartOffset: 0,
       // 商籁：海报式边框与角标
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("path", { d: "M4 7V4.5h2.5M17.5 4.5H20V7M20 17v2.5h-2.5M6.5 19.5H4V17" }),
         /* @__PURE__ */ jsx("path", { d: "M8.5 12h7", opacity: "0.6" })
       ] }),
@@ -140516,7 +141225,7 @@ function __mpStylesBundle() {
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t }) => {
         const frameLabel = t(OUTER_FRAME_LABEL_KEYS[tuning.outerFrameMode]);
-        return /* @__PURE__ */ jsxs(Fragment, { children: [
+        return /* @__PURE__ */ jsxs(Fragment2, { children: [
           /* @__PURE__ */ jsx(
             QuickControlChip,
             {
@@ -140560,7 +141269,7 @@ function __mpStylesBundle() {
       previewSeed: "tempera",
       previewStartOffset: 0,
       // 凝彩：上下色块分割与分割线
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("rect", { x: "4", y: "4", width: "16", height: "6.5", rx: "1" }),
         /* @__PURE__ */ jsx("rect", { x: "4", y: "13.5", width: "16", height: "6.5", rx: "1", opacity: "0.45" }),
         /* @__PURE__ */ jsx("path", { d: "M4 12h16", opacity: "0.7" })
@@ -140587,7 +141296,7 @@ function __mpStylesBundle() {
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t }) => {
         const colorLabel = t(COLOR_MODE_LABEL_KEYS[tuning.colorMode]);
-        return /* @__PURE__ */ jsxs(Fragment, { children: [
+        return /* @__PURE__ */ jsxs(Fragment2, { children: [
           /* @__PURE__ */ jsx(
             QuickControlChip,
             {
@@ -140674,7 +141383,7 @@ function __mpStylesBundle() {
       previewSeed: "hanabi",
       previewStartOffset: 0,
       // 花火：一道升空尾迹，顶上开一朵花
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("path", { d: "M12 21v-8", opacity: "0.5" }),
         /* @__PURE__ */ jsx("path", { d: "M12 9V4M12 9l3.5-3.5M12 9l-3.5-3.5M12 9h5M12 9H7M12 9l3.5 3.5M12 9l-3.5 3.5" })
       ] }),
@@ -140703,7 +141412,7 @@ function __mpStylesBundle() {
       // place (songHandover.ts / pixiRuntimeHost.ts) instead of throwing the WebGL context away.
       render: (props) => /* @__PURE__ */ jsx(VisualizerHanabi2, { ...props, hanabiTuning: tuning_default3.read(props.visualizerTunings) }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
-      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment, { children: [
+      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx(
           QuickControlToggle,
           {
@@ -140719,7 +141428,7 @@ function __mpStylesBundle() {
             active: tuning.collage > 0,
             label: t("options.hanabiCollage"),
             onToggle: () => onTuningChange({ collage: tuning.collage > 0 ? 0 : 1 }),
-            children: /* @__PURE__ */ jsx(Sparkles, { size: 14 })
+            children: /* @__PURE__ */ jsx(Sparkles2, { size: 14 })
           }
         )
       ] }),
@@ -140757,7 +141466,7 @@ function __mpStylesBundle() {
       previewSeed: "nebbia",
       previewStartOffset: 0,
       // 雾笺：一扇窗，雾上手指写的一笔，几颗水珠
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("rect", { x: "3.5", y: "4.5", width: "17", height: "15", rx: "1.5" }),
         /* @__PURE__ */ jsx("path", { d: "M7 14c2-3.5 4-3.5 5 0s3 3 5-1", opacity: "0.6" }),
         /* @__PURE__ */ jsx("path", { d: "M8 8v1.5M15.5 7.5v2", opacity: "0.5" })
@@ -140820,7 +141529,7 @@ function __mpStylesBundle() {
         const fi3 = presetIndex(FADE_PRESETS, (i) => FADE_PRESETS[i].fade, tuning.fade);
         const appear = t(ai3 >= 0 ? APPEAR_PRESETS[ai3].labelKey : "options.nebbiaCustom");
         const fade = t(fi3 >= 0 ? FADE_PRESETS[fi3].labelKey : "options.nebbiaCustom");
-        return /* @__PURE__ */ jsxs(Fragment, { children: [
+        return /* @__PURE__ */ jsxs(Fragment2, { children: [
           /* @__PURE__ */ jsx(
             QuickControlChip,
             {
@@ -140856,7 +141565,7 @@ function __mpStylesBundle() {
       previewSeed: "diorama",
       previewStartOffset: 0,
       // 镜台：不同景深上的方块
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("rect", { x: "3.5", y: "12", width: "5", height: "5", rx: "1", opacity: "0.45" }),
         /* @__PURE__ */ jsx("rect", { x: "9.5", y: "6", width: "6.5", height: "6.5", rx: "1" }),
         /* @__PURE__ */ jsx("rect", { x: "17", y: "13.5", width: "4", height: "4", rx: "1", opacity: "0.45" })
@@ -140875,7 +141584,7 @@ function __mpStylesBundle() {
       }],
       render: (props) => /* @__PURE__ */ jsx(VisualizerDiorama2, { ...props }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(DioramaSettingsPanel, { ...props }),
-      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment, { children: [
+      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx(
           QuickControlToggle,
           {
@@ -140980,7 +141689,7 @@ function __mpStylesBundle() {
       previewSeed: "metaphor",
       previewStartOffset: 0,
       // 隐喻：两颗融在一起的墨球，旁边一小滴，底下一排网点
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("path", { d: "M4.5 10.5a4 4 0 0 1 7.2-2.4c.9 1.1 1.9 1.1 2.8.3a3 3 0 1 1 1.2 5c-1.6-.5-2.7.2-3.4 1.4A4 4 0 0 1 4.5 10.5z" }),
         /* @__PURE__ */ jsx("circle", { cx: "19.5", cy: "6", r: "1", opacity: "0.6" }),
         /* @__PURE__ */ jsx("path", { d: "M5 20h.01M9 20h.01M13 20h.01M17 20h.01", opacity: "0.5" })
@@ -141004,7 +141713,7 @@ function __mpStylesBundle() {
       // Deliberately unkeyed on the seed: the runtime takes a track change in place (pixiRuntimeHost.ts).
       render: (props) => /* @__PURE__ */ jsx(VisualizerMetaphor2, { ...props, metaphorTuning: tuning_default5.read(props.visualizerTunings) }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(react_shim_default.Suspense, { fallback: null, children: /* @__PURE__ */ jsx(MetaphorSettingsPanel, { ...props }) }),
-      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment, { children: [
+      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx(
           QuickControlToggle,
           {
@@ -141045,7 +141754,7 @@ function __mpStylesBundle() {
       previewStartOffset: 0,
       background: false,
       // 调谐：上面一行飘过的歌词，下面一个小角色站在地平线上
-      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx("path", { d: "M4 6h9" }),
         /* @__PURE__ */ jsx("path", { d: "M15.5 6h4.5", opacity: "0.5" }),
         /* @__PURE__ */ jsx("path", { d: "M9.5 11.5h5v4h-5z" }),
@@ -141068,7 +141777,7 @@ function __mpStylesBundle() {
       ],
       render: (props) => /* @__PURE__ */ jsx(Tune, { ...props, ...tuning_default6.read(props.visualizerTunings) }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(react_shim_default.Suspense, { fallback: null, children: /* @__PURE__ */ jsx(SettingsPanel, { ...props }) }),
-      renderQuickControls: ({ tuning: current, t, onTuningChange }) => /* @__PURE__ */ jsxs(Fragment, { children: [
+      renderQuickControls: ({ tuning: current, t, onTuningChange }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx(
           QuickControlChip,
           {
@@ -142059,6 +142768,38 @@ function __mpStylesBundle() {
     * This source code is licensed under the MIT license found in the
     * LICENSE file in the root directory of this source tree.
     *)
+  */
+  /*! Bundled license information:
+  
+  lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs:
+  lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs:
+  lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs:
+  lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs:
+  lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs:
+  lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs:
+  lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs:
+  lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs:
+  lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs:
+  lucide-react/dist/esm/context.mjs:
+  lucide-react/dist/esm/Icon.mjs:
+  lucide-react/dist/esm/createLucideIcon.mjs:
+  lucide-react/dist/esm/icons/moon.mjs:
+  lucide-react/dist/esm/icons/cloud-rain.mjs:
+  lucide-react/dist/esm/icons/heart.mjs:
+  lucide-react/dist/esm/icons/leaf.mjs:
+  lucide-react/dist/esm/icons/sparkles.mjs:
+  lucide-react/dist/esm/icons/sun.mjs:
+  lucide-react/dist/esm/icons/flame.mjs:
+  lucide-react/dist/esm/icons/clock.mjs:
+  lucide-react/dist/esm/icons/eighth-notes.mjs:
+  lucide-react/dist/esm/icons/music.mjs:
+  lucide-react/dist/esm/icons/star.mjs:
+    (**
+     * @license lucide-react v1.73.0 - ISC
+     *
+     * This source code is licensed under the ISC license.
+     * See the LICENSE file in the root directory of this source tree.
+     *)
   */
   
   return typeof MPFoliaStyles === "undefined" ? null : MPFoliaStyles

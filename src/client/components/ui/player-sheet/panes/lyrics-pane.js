@@ -448,8 +448,48 @@ function createLyricsPane(deps) {
 
   /** 歌词显示 — motion, translation and its size; its own card, not a subsection. */
   function lyricDisplayBlock() {
+    var patchDisplay = deps.onDisplayChange || setPrefs
     var intensity = ['calm', 'normal', 'chaotic'].indexOf(prefs.lyricIntensity) >= 0 ? prefs.lyricIntensity : 'normal'
-    // 译文字号（Folia 的 subtitleFontScale）：歌词字号归外观页的样式参数管，这里只管译文。
+    function choices(label, value, ids, update) {
+      var title = t('sheet.' + label)
+      return mpPanelRow(title, h(KitSegmented, {
+        label: title, value: value, onChange: update,
+        options: ids.map(function (id) {
+          var key = Array.isArray(id) ? id[0] : id
+          return { value: key, label: /^\d$/.test(key) ? key : t('sheet.' + (Array.isArray(id) ? id[1] : id)) }
+        }),
+      }))
+    }
+    function toggle(label, key) {
+      var title = t('sheet.' + label)
+      return mpPanelRow(title, h(Switch, {
+        label: title, value: prefs[key] !== false, onChange: function (value) { patchDisplay({ [key]: value }) },
+      }))
+    }
+    // 与 Folia 共用行组合校验、去重和缺行回退。时计冷启动也能从公共舞台取得布局工具。
+    var tools = typeof FOLIA_BG !== 'undefined' && FOLIA_BG && FOLIA_BG.subtitleLayout
+    var saved = tools && tools.parseSubtitleOverlayLayout(prefs.subtitleOverlayLayout)
+    var layout = tools && (saved || tools.subtitleOverlayLayoutFromContentMode(prefs.subtitleContentMode))
+    var rows = tools ? tools.getSubtitleOverlayRows(layout) : []
+    function saveLayout(value) { patchDisplay({ subtitleOverlayLayout: value }) }
+    var overlay = tools && prefs.showTranslation !== false ? h(React.Fragment, null,
+      choices('overlayRows', saved ? String(rows.length) : 'auto', [['auto', 'autoRows'], '1', '2', '3'], function (value) {
+        saveLayout(value === 'auto' ? 'auto' : tools.withSubtitleOverlayRowCount(layout, Number(value)))
+      }),
+      saved && rows.map(function (row, index) {
+        return h(React.Fragment, { key: index }, choices('row' + (index + 1), row,
+          index === 0 ? tools.SUBTITLE_OVERLAY_SINGLE_ROWS : tools.SUBTITLE_OVERLAY_FOLLOW_ROWS,
+          function (value) { saveLayout(tools.withSubtitleOverlayRow(layout, index, value)) }))
+      }),
+      saved && mpPanelRow(t('sheet.previewNext'), h(Switch, {
+        label: t('sheet.previewNext'), value: tools.subtitleOverlayPreviewsUpcoming(layout),
+        onChange: function (value) { saveLayout(tools.withSubtitleOverlayUpcomingPreview(layout, value)) },
+      })),
+      toggle('upcomingBlur', 'subtitleUpcomingLyricsBlur'),
+      mpPanelRow(t('sheet.overlayOpacity'), mpScaleStepper(Math.round((Number(prefs.subtitleOverlayOpacity) || 0.6) * 100), 5, function (value) {
+        patchDisplay({ subtitleOverlayOpacity: Math.min(100, Math.max(20, value)) / 100 })
+      })),
+    ) : null
     var subtitleScale = Math.min(140, Math.max(85, Math.round((Number(prefs.subtitleFontScale) || 1) * 100)))
     return h(
       'div',
@@ -464,26 +504,37 @@ function createLyricsPane(deps) {
           ],
           intensity,
           function (value) {
-            setPrefs({ lyricIntensity: value })
+            patchDisplay({ lyricIntensity: value })
           },
         ),
       ),
+      choices('lyricTheme', prefs.lyricColorMode, [['dark', 'lyricDark'], ['light', 'lyricLight']], function (value) { patchDisplay({ lyricColorMode: value }) }),
+      choices('lyricTypeface', prefs.lyricFontStyle, [['sans', 'fontSans'], ['serif', 'fontSerif'], ['mono', 'fontMono']], function (value) { patchDisplay({ lyricFontStyle: value }) }),
+      choices('lyricIcon', prefs.lyricThemeIcon, [['auto', 'iconAuto'], ['Music', 'iconMusic'], ['Heart', 'iconHeart'], ['Star', 'iconStar'], ['Sparkles', 'iconSparkles']], function (value) { patchDisplay({ lyricThemeIcon: value }) }),
+      mpPanelRow(t('sheet.globalLyricsSize'), mpScaleStepper(Math.round((Number(prefs.lyricsFontScale) || 1) * 100), 5, function (value) {
+        patchDisplay({ lyricsFontScale: Math.min(140, Math.max(85, value)) / 100 })
+      })),
       mpPanelRow(
         t('sheet.showTranslation'),
         h(Switch, {
           value: prefs.showTranslation === true,
           label: t('sheet.showTranslation'),
           onChange: function (value) {
-            setPrefs({ showTranslation: value })
+            patchDisplay({ showTranslation: value })
           },
         }),
       ),
+      prefs.showTranslation !== false && choices('subtitleContent', prefs.subtitleContentMode, ['translation', 'romanization', 'both'],
+        function (value) { patchDisplay({ subtitleContentMode: value }) }),
       mpPanelRow(
         t('sheet.subtitleFontScale'),
         mpScaleStepper(subtitleScale, 5, function (next) {
-          setPrefs({ subtitleFontScale: Math.min(140, Math.max(85, next)) / 100 })
+          patchDisplay({ subtitleFontScale: Math.min(140, Math.max(85, next)) / 100 })
         }),
       ),
+      overlay,
+      toggle('harmony', 'showHarmonySubtitle'),
+      prefs.showHarmonySubtitle !== false && toggle('harmonyBackground', 'harmonySubtitleBackground'),
     )
   }
 
