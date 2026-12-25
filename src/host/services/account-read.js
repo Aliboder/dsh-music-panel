@@ -87,7 +87,7 @@ export function createAccountReads(options) {
    * 答没人就是这个账号已经离开——清掉保存的账号、把凭据标记过期、让平台清它自己那份。
    * 问不动或答的是别的错，就保持原样（只标记失败），不拿一次网络抖动当过期。
    */
-  async function askWho(provider) {
+  async function askWho(provider, current) {
     let user
     try {
       user = await answeredWithin(omni.profile(provider, await contextOf(provider)), whoWaitMs)
@@ -96,6 +96,7 @@ export function createAccountReads(options) {
       user = null
     }
     if (user !== null && user !== undefined) return 'user'
+    if (!current()) return 'unknown'
     await dropAccount(provider)
     return 'ran-out'
   }
@@ -120,12 +121,14 @@ export function createAccountReads(options) {
    */
   function read(provider, reason = 'start') {
     const running = pending.get(provider)
-    if (running !== undefined) return running
-    const task = (async () => {
+    if (running !== undefined && reason !== 'sign-in') return running
+    // 退出、换号或清空后，旧读取不能写回快照，也不能清掉新账号的 pending。
+    const current = () => pending.get(provider) === task
+    const task = Promise.resolve().then(async () => {
       let previous = null
       try {
         previous = await accountStore.get(provider)
-      if (!(await isSignedIn(provider))) return previous
+      if (!(await isSignedIn(provider)) || !current()) return previous
       const ctx = await contextOf(provider)
       let capabilities
       try {
@@ -133,7 +136,7 @@ export function createAccountReads(options) {
       } catch (caught) {
         // A source can be temporarily unavailable while the host is booting; an
         // account snapshot must degrade to stale, never reject the host load.
-        try { await accountStore.markError(provider, messageOf(caught)) } catch {}
+        if (current()) try { await accountStore.markError(provider, messageOf(caught)) } catch {}
         return previous
       }
       let user = previous?.user ?? null
@@ -149,6 +152,12 @@ export function createAccountReads(options) {
         if (profile === null || profile === undefined) authRequired = true
         const nextUser = normaliseUser(profile)
         if (nextUser !== null) {
+          if (nextUser.id && user?.id && nextUser.id !== String(user.id)) {
+            user = null
+            collections = []
+            likedSongIds = []
+            previous = null
+          }
           // A provider may answer with only a nickname or only an avatar; never replace a
           // fuller stored user with the empty fields of a partial read.
           const merged = { ...(user ?? {}) }
@@ -163,6 +172,7 @@ export function createAccountReads(options) {
         error = messageOf(caught)
       }
 
+      if (!current()) return null
       if (capabilities?.userPlaylists === true) {
         try {
           const list = await omni.myPlaylists(provider, ctx)
@@ -174,10 +184,16 @@ export function createAccountReads(options) {
         }
       }
 
+      if (!current()) return null
       if (capabilities?.likes === true) {
         try {
-          const ids = await omni.likedIds(provider, ctx)
-          if (Array.isArray(ids)) likedSongIds = ids
+          const snapshot = await omni.likedSnapshot(provider, ctx)
+          if (!current()) return null
+          if (!snapshot.whole) {
+            likedSongIds = [...new Set([...likedSongIds, ...snapshot.ids])]
+          } else if (snapshot.ids.length || !likedSongIds.length || (snapshot.canCount && await omni.likedCount(provider, ctx) === 0)) {
+            likedSongIds = snapshot.ids
+          }
         } catch (caught) {
           failed = true
           if (isAuthRequired(caught)) authRequired = true
@@ -185,16 +201,18 @@ export function createAccountReads(options) {
         }
       }
 
+      if (!current()) return null
       if (authRequired) {
         // 照上游：再问一次「谁登录着」。答没人 → 这个账号离开（清快照、标记过期、平台清凭据）。
-        const who = await askWho(provider)
+        const who = await askWho(provider, current)
         if (who === 'ran-out') return null
         // 问不动或答的仍是别人：保持原样，只把这次读取标记为失败。
       }
 
+      if (!current()) return null
       if (failed) {
         await accountStore.markError(provider, error)
-        if (previous === null) {
+        if (previous === null && current()) {
           await accountStore.save(provider, {
             user,
             collections,
@@ -216,11 +234,11 @@ export function createAccountReads(options) {
         return await accountStore.get(provider)
       } catch (caught) {
         // The read is a status path: even store/source failures must resolve.
-        try { await accountStore.markError(provider, messageOf(caught)) } catch {}
+        if (current()) try { await accountStore.markError(provider, messageOf(caught)) } catch {}
         return previous
       }
-    })().finally(() => {
-      pending.delete(provider)
+    }).finally(() => {
+      if (current()) pending.delete(provider)
     })
     pending.set(provider, task)
     return task

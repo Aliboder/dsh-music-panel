@@ -53,13 +53,36 @@ function fakeOmni(profileQueue) {
       return next
     },
     async myPlaylists() { return [] },
-    async likedIds() { return [] },
+    async likedSnapshot() { return { ids: [], whole: true } },
     async signInRanOut() { state.signInRanOut += 1; return true },
   }
   return omni
 }
 
 const shown = { user: { id: 'u1', nickname: '我', avatarUrl: '' }, collections: [], likedSongIds: [], freshness: 'fresh', savedAt: 1 }
+
+test('部分收藏快照只补充同账号的 ID，换号不带入旧数据', async () => {
+  const accountStore = fakeAccountStore({ ...shown, likedSongIds: ['old'] })
+  const omni = fakeOmni([{ id: 'u1' }, { id: 'u2' }])
+  omni.likedSnapshot = async () => ({ ids: ['new'], whole: false })
+  const reads = createAccountReads({ accountStore, providerStore: fakeProviderStore(), omni })
+  assert.deepEqual((await reads.read('netease')).likedSongIds, ['old', 'new'])
+  assert.deepEqual((await reads.read('netease', 'sign-in')).likedSongIds, ['new'])
+})
+
+test('清空时仍在读取的收藏不能重新写入账号快照', async () => {
+  const accountStore = fakeAccountStore(shown)
+  const omni = fakeOmni([{ id: 'u1' }])
+  let finish
+  omni.likedSnapshot = () => new Promise(resolve => { finish = resolve })
+  const reads = createAccountReads({ accountStore, providerStore: fakeProviderStore(), omni })
+  const request = reads.read('netease')
+  await new Promise(resolve => setImmediate(resolve))
+  await reads.clearAll()
+  finish({ ids: ['late'], whole: true })
+  await request
+  assert.equal(await accountStore.get(), null)
+})
 
 test('平台说这次要登录、再问一次也没人：账号离开（清快照 + 标记过期 + 平台清凭据）', async () => {
   const accountStore = fakeAccountStore({ ...shown })

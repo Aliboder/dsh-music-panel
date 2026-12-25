@@ -142,9 +142,9 @@ export function playlistRowOf(collection, canAdd) {
   // 上游只给「自建」歌单写 isOwned: true（收藏的、别人的都不写），所以这里是 === true 而不是 !== false。
   const isOwned = item.isOwned === true
   // 「我喜欢」那张：上游的判据是 data.listId === '2' 或者名字就是「我喜欢 / 我喜欢的音乐」。
-  const isLike = String(item.data?.listId ?? '') === '2'
-    || String(item.id) === '2'
-    || /^我喜欢/.test(text(item.name))
+  const listId = String(item.data?.listId ?? '')
+  const isLike = item.isLiked === true || listId === '2'
+    || (!listId && (String(item.id) === '2' || /^(我喜欢|我喜欢的音乐)$/.test(text(item.name).trim())))
   return {
     provider: SOURCE_ID,
     id: String(item.id ?? ''),

@@ -67,6 +67,8 @@ assert.equal(KUGOU_FACADE_METHODS.length >= 40, true)
   assert.equal(collected.addable, false)
   const liked = playlistRowOf({ id: 'collection_3_1_2_0', type: 'playlist', name: '我喜欢的音乐', data: { listId: '2' } }, canAdd)
   assert.equal(liked.isLike, true, 'the liked list is recognised by its listId')
+  assert.equal(playlistRowOf({ id: '90', name: '我喜欢的摇滚', isOwned: true }, canAdd).isLike, false)
+  assert.equal(playlistRowOf({ id: '91', name: '我喜欢', data: { listId: '37' } }, canAdd).isLike, false)
   assert.equal(liked.isDefault, true)
 }
 
