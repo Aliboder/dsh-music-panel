@@ -11,6 +11,7 @@ async function loadProviders(forceProvider) {
     var previous = onlineStore.get().providers
     Object.keys(previous).forEach(function (id) {
       if (onlineLikeUser(previous[id]) === onlineLikeUser(providers[id])) return
+      forgetOnlineSession(id)
       forgetOnlineLikes(id)
       invalidateProviderPlaylists(id)
     })

@@ -125,7 +125,42 @@ function mergePlaylists(previous, incoming) {
   return merged
 }
 
+// 一次登录拥有一份首页资源和一套 Folia 订阅请求。退出后，即使原账号再次登录也不复用。
+var onlineSessions = new Map()
+var onlineSessionSerial = 0
+
+function onlineAccountSession(provider) {
+  var user = onlineLikeUser(onlineStore.get().providers[provider])
+  var session = onlineSessions.get(provider)
+  if (!session || session.user !== user) {
+    session = { provider: provider, user: user, serial: ++onlineSessionSerial }
+    onlineSessions.set(provider, session)
+  }
+  return session
+}
+
+function onlineSessionCurrent(session) {
+  return onlineSessions.get(session.provider) === session &&
+    onlineLikeUser(onlineStore.get().providers[session.provider]) === session.user
+}
+
+function forgetOnlineSession(provider) {
+  if (provider) onlineSessions.delete(provider)
+  else onlineSessions.clear()
+  if (typeof p3PageData !== 'undefined') {
+    if (provider) {
+      ;['discover', 'explore', 'userAlbums'].forEach(function (kind) { p3PageCacheDelete(kind, provider) })
+    } else p3PageData.set({ discover: {}, explore: {}, userAlbums: {} })
+  }
+  if (!provider || onlineStore.get().provider === provider) {
+    onlineSearchToken += 1
+    onlineStore.set({ results: [], searchPage: 0, searchTotal: 0, searchHasMore: false, searchLoadingMore: false, phase: 'idle' })
+  }
+  searchCache.forEach(function (_, key) { if (!provider || key.startsWith(provider + '|')) searchCache.delete(key) })
+}
+
 function resetOnlineAccountData() {
+  forgetOnlineSession()
   if (providersRetryTimer !== null) clearTimeout(providersRetryTimer)
   if (playlistRetryTimer !== null) clearTimeout(playlistRetryTimer)
   providersRetryTimer = playlistRetryTimer = null

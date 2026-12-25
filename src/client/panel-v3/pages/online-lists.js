@@ -136,27 +136,60 @@ function P3SubscribeButton(props) {
   var provider = props.provider
   var type = props.type
   var id = String(props.id || '')
-  var enabled = id !== '' && p3SourceCaps(provider).playlistSubscription === true
-  var [subscribed, setSubscribed] = useState(false)
-  var [busy, setBusy] = useState(false)
-  useEffect(function () {
-    if (!enabled) return undefined
-    var cancelled = false
-    getJson(API + 'online/subscription?provider=' + encodeURIComponent(provider) + '&type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id))
-      .then(function (body) { if (!cancelled) setSubscribed(body.subscribed === true) })
-      .catch(function () { /* a failed status leaves the star off */ })
-    return function () { cancelled = true }
-  }, [provider, type, id, enabled])
-  if (!enabled) return null
-  function toggle() {
-    if (busy) return
-    setBusy(true)
-    postJson(API + 'online/subscription', { provider: provider, type: type, id: id, subscribed: !subscribed })
-      .then(function (body) { setSubscribed(body.subscribed === true) })
-      .catch(function (error) { showToast(errorText(error)) })
-      .finally(function () { setBusy(false) })
-  }
-  return h(Button, { variant: 'ghost', icon: 'star', disabled: busy, onClick: toggle },
-    subscribed ? t('p3.subscribed') : t('p3.subscribe'))
+  var session = onlineAccountSession(provider)
+  if (!session.user || !id || p3SourceCaps(provider).playlistSubscription !== true) return null
+  if (!session.saves) session.saves = createLibraryTools()
+  var key = session.saves.collectionSaveKey({ providerId: provider, type: type, id: id })
+  return h(P3CollectionStar, { key: session.serial + ':' + key, session: session, saveKey: key, type: type, id: id })
 }
 
+function P3CollectionStar(props) {
+  var session = props.session
+  var provider = session.provider
+  var type = props.type
+  var id = props.id
+  var key = props.saveKey
+  var saves = session.saves
+  var [subscribed, setSubscribed] = useState(function () { return saves.collectionSaveUnderWay(key) || false })
+  var [error, setError] = useState('')
+  var refresh = useStore(p3PageRefreshStore).version
+  useEffect(function () {
+    var cancelled = false
+    var mark = saves.collectionSaveMark(key)
+    var stop = saves.watchCollectionSaves(function (changed, on) {
+      if (changed === key && onlineSessionCurrent(session)) setSubscribed(on)
+    })
+    function current() {
+      return !cancelled && onlineSessionCurrent(session) && saves.collectionSaveReadIsCurrent(key, mark)
+    }
+    getJson(API + 'online/subscription?provider=' + encodeURIComponent(provider) + '&type=' + type + '&id=' + encodeURIComponent(id))
+      .then(function (body) { if (current()) { setError(''); setSubscribed(body.subscribed === true) } })
+      .catch(function (e) { if (current()) setError(errorText(e)) })
+    return function () { cancelled = true; stop() }
+  }, [session, key, refresh])
+  function toggle() {
+    if (!onlineSessionCurrent(session)) return
+    var wanted = !(saves.collectionSaveUnderWay(key) ?? subscribed)
+    var failure = ''
+    setError('')
+    setSubscribed(wanted)
+    void saves.askCollectionSaved(key, wanted, {
+      send: async function (on) {
+        if (!onlineSessionCurrent(session)) throw new Error(t('sheet.loginToLike'))
+        try {
+          await MPOnlineLikes.answeredWithin(postJson(API + 'online/subscription',
+            { provider: provider, type: type, id: id, subscribed: on }), 20000)
+        } catch (e) { failure = errorText(e); throw e }
+      },
+      onChanged: function () {
+        if (!onlineSessionCurrent(session)) return
+        if (type === 'album') p3AlbumsChanged(provider)
+        if (onlineStore.get().provider === provider && p3SourceCaps(provider).userPlaylists) void loadMyPlaylists(provider)
+      },
+    }).then(function (result) {
+      if (result.failed && onlineSessionCurrent(session)) showToast(failure || t('p3.requestTimeout'))
+    })
+  }
+  return h(Button, { variant: 'ghost', icon: 'star', title: error || undefined, onClick: toggle },
+    subscribed ? t('p3.subscribed') : t('p3.subscribe'))
+}

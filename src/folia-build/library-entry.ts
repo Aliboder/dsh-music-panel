@@ -11,3 +11,4 @@ export { serializeFoliaPlaylistFile, parseFoliaPlaylistFile, buildFoliaLocalMatc
 export { moveQueueItemToNext, canSaveQueueAsPlaylist } from '../../folia/src/utils/queueReorder'
 export { syncRemainingCollectionPages } from '../../folia/src/library/core/collection/resource/onlineCollectionSync.service'
 export { matchTrackIndexes } from '../../folia/src/library/core/collection/collectionQuery'
+export * from '../../folia/src/library/core/collection/mutations/collectionSaves.service'

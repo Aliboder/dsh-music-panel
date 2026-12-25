@@ -80,6 +80,8 @@ function P3PlaylistsPage(props) {
 /** 收藏专辑：Folia 的 library@1.getUserAlbums（账号在平台上收藏的专辑，分页 50）。 */
 function P3UserAlbumsPage(props) {
   var source = props.route.source
+  var albumOwner = onlineAccountSession(source)
+  var albumVersion = albumOwner.albumVersion
   var cached = p3PageCacheGet('userAlbums', source)
   var statePair = useState(cached
     ? { phase: 'ready', items: cached.items || [], total: cached.total || 0, hasMore: cached.hasMore === true, nextOffset: cached.nextOffset || 0, error: '', loadingMore: false }
@@ -97,7 +99,7 @@ function P3UserAlbumsPage(props) {
     setState({ phase: 'loading', items: [], total: 0, hasMore: false, nextOffset: 0, error: '', loadingMore: false })
     getJson(API + 'online/user-albums?provider=' + encodeURIComponent(source) + '&limit=50&offset=0')
       .then(function (body) {
-        if (cancelled) return
+        if (cancelled || albumVersion !== albumOwner.albumVersion || !onlineSessionCurrent(albumOwner)) return
         var items = Array.isArray(body && body.items) ? body.items : []
         var next = {
           phase: 'ready',
@@ -108,7 +110,7 @@ function P3UserAlbumsPage(props) {
           error: '',
           loadingMore: false,
         }
-        p3PageCacheSet('userAlbums', source, { items: next.items, total: next.total, hasMore: next.hasMore, nextOffset: next.nextOffset })
+        p3PageCacheSet('userAlbums', source, { items: next.items, total: next.total, hasMore: next.hasMore, nextOffset: next.nextOffset }, albumOwner)
         setState(next)
       })
       .catch(function (error) {
@@ -116,13 +118,14 @@ function P3UserAlbumsPage(props) {
         setState({ phase: 'error', items: [], total: 0, hasMore: false, nextOffset: 0, error: errorText(error), loadingMore: false })
       })
     return function () { cancelled = true }
-  }, [source, reload, refreshVersion])
+  }, [source, reload, refreshVersion, albumVersion])
 
   function loadMore() {
     if (state.loadingMore || state.hasMore !== true) return
     setState(function (current) { return Object.assign({}, current, { loadingMore: true }) })
     getJson(API + 'online/user-albums?provider=' + encodeURIComponent(source) + '&limit=50&offset=' + state.nextOffset)
       .then(function (body) {
+        if (!onlineSessionCurrent(albumOwner) || albumVersion !== albumOwner.albumVersion) return
         var incoming = Array.isArray(body && body.items) ? body.items : []
         setState(function (current) {
           var items = current.items.concat(incoming)

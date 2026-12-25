@@ -346,3 +346,72 @@ test('补页失败只重试三次，点击重试后从原游标补齐并保留�
   assert.deepEqual(queue, [...f.data])
   assert.equal(f.state().playlistPageError, '')
 })
+
+function collections(f) {
+  for (const file of ['components/library/tools.bundle.js', 'panel-v3/nav/page-cache.js', 'panel-v3/pages/online-lists.js']) {
+    vm.runInContext(source(file), f.ctx)
+  }
+  return f.ctx.onlineAccountSession(f.provider)
+}
+
+test('登录会话隔离推荐、探索和收藏专辑，清空后拒绝旧页面回填', async () => {
+  const f = fixture()
+  const owner = collections(f)
+  const kinds = ['explore', 'discover', 'userAlbums']
+  for (const key of kinds) f.ctx.p3PageCacheSet(key, f.provider, 'A', owner)
+  f.ctx.getJson = async url => url.includes('providers')
+    ? { providers: { netease: { ...f.info, user: { id: 'user2' } } } }
+    : { ids: [], whole: true }
+  await f.ctx.loadProviders()
+  const second = f.ctx.onlineAccountSession(f.provider)
+  for (const key of kinds) {
+    assert.equal(f.ctx.p3PageCacheGet(key, f.provider), null)
+    f.ctx.p3PageCacheSet(key, f.provider, 'B', second)
+    f.ctx.p3PageCacheSet(key, f.provider, 'A', owner)
+    assert.equal(f.ctx.p3PageCacheGet(key, f.provider), 'B')
+  }
+  f.ctx.resetOnlineAccountData()
+  assert.equal(f.ctx.onlineSessions.size, 0)
+  for (const key of kinds) assert.equal(f.ctx.p3PageCacheGet(key, f.provider), null)
+})
+
+test('专辑星标不接受过期的查询，确认后只丢弃专辑缓存，连点与失败回滚', async () => {
+  const f = fixture()
+  const session = collections(f)
+  const { ctx } = f
+  const pending = delayed(), write = delayed()
+  ctx.p3PageCacheSet('userAlbums', 'netease', ['A'], session)
+  ctx.p3PageCacheSet('discover', 'netease', ['B'], session)
+  let index, cleanup
+  const state = []
+  Object.assign(ctx, {
+    h: (type, props, label) => typeof type === 'function' ? type(props) : { props, label },
+    Button: 'button', useStore: s => s.get(), p3SourceCaps: () => ({ playlistSubscription: true }),
+    useState: initial => {
+      const k = index++
+      if (!(k in state)) state[k] = typeof initial === 'function' ? initial() : initial
+      return [state[k], v => { state[k] = v }]
+    },
+    useEffect: cb => { if (!cleanup) cleanup = cb() },
+    getJson: () => pending.promise,
+    postJson: (_, body) => { f.writes.push(body.subscribed); return write.promise },
+  })
+  const render = () => { index = 0; return ctx.P3SubscribeButton({ provider: 'netease', type: 'album', id: '42' }) }
+  render().props.onClick()
+  render().props.onClick()
+  render().props.onClick()
+  write.resolve()
+  await turn()
+  pending.resolve({ subscribed: false })
+  await turn()
+  assert.deepEqual(f.writes, [true])
+  assert.equal(render().label, 'p3.subscribed')
+  assert.equal(ctx.p3PageCacheGet('userAlbums', 'netease'), null)
+  assert.deepEqual(ctx.p3PageCacheGet('discover', 'netease'), ['B'])
+  ctx.postJson = async () => { throw Error('denied') }
+  render().props.onClick()
+  await turn()
+  assert.equal(render().label, 'p3.subscribed')
+  assert.deepEqual(f.notices, ['denied'])
+  cleanup()
+})

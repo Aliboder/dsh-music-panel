@@ -76,6 +76,7 @@ function P3DiscoverPage(props) {
   var radioState = useStore(p3RadioStore)
   var playerSnap = usePlayerSnapshot()
   // 上次抓到的推荐 feed：切窗口回来重新挂载时直接显示，不再自动重拉（刷新由用户点）。
+  var feedOwner = onlineAccountSession(source)
   var cachedFeed = p3PageCacheGet('discover', source)
   var statePair = useState(cachedFeed
     ? {
@@ -135,7 +136,7 @@ function P3DiscoverPage(props) {
           songs: next.songs,
           playlists: next.playlists,
           partial: next.partial,
-        })
+        }, feedOwner)
         setState(next)
       })
       .catch(function (error) {

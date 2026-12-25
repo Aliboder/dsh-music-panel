@@ -11,13 +11,15 @@ var p3PageData = createStore({ explore: {}, discover: {}, userAlbums: {} })
 function p3PageCacheGet(kind, source) {
   var data = p3PageData.get()
   var bucket = data && data[kind] ? data[kind] : {}
-  return bucket[source] || null
+  var entry = bucket[source]
+  return entry && onlineSessionCurrent(entry.owner) ? entry.value : null
 }
 
-function p3PageCacheSet(kind, source, value) {
+function p3PageCacheSet(kind, source, value, owner) {
+  if (!owner || !onlineSessionCurrent(owner) || owner.provider !== source) return
   var data = p3PageData.get()
   var bucket = Object.assign({}, data && data[kind] ? data[kind] : {})
-  bucket[source] = value
+  bucket[source] = { owner: owner, value: value }
   var next = Object.assign({}, data)
   next[kind] = bucket
   p3PageData.set(next)
@@ -36,6 +38,14 @@ function p3PageCacheDelete(kind, source) {
 
 // 手动刷新：清掉当前平台的页面缓存，并让已挂载的页面重读一次（版本号进依赖）。
 var p3PageRefreshStore = createStore({ version: 0 })
+
+function p3AlbumsChanged(provider) {
+  p3PageCacheDelete('userAlbums', provider)
+  // 专辑收藏变更只刷新收藏专辑，不打断当前推荐、探索或另一平台。
+  var session = onlineAccountSession(provider)
+  session.albumVersion = (session.albumVersion || 0) + 1
+  p3PageRefreshStore.set({ albumChange: (p3PageRefreshStore.get().albumChange || 0) + 1 })
+}
 
 function p3PageRefreshAll(source) {
   p3PageCacheDelete('discover', source)

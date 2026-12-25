@@ -153,6 +153,7 @@ function P3ExplorePage(props) {
   }
 
   // 上次抓到的平台分区：切窗口回来重新挂载时直接显示，不再自动重拉。
+  var feedOwner = onlineAccountSession(source)
   var cachedSections = p3PageCacheGet('explore', source)
   var statePair = useState(cachedSections
     ? { phase: 'ready', platform: cachedSections, sections: ownSections().concat(cachedSections), error: '' }
@@ -176,7 +177,7 @@ function P3ExplorePage(props) {
       .then(function (body) {
         if (cancelled) return
         var platform = Array.isArray(body && body.sections) ? body.sections : []
-        p3PageCacheSet('explore', source, platform)
+        p3PageCacheSet('explore', source, platform, feedOwner)
         setState({ phase: 'ready', platform: platform, sections: ownSections().concat(platform), error: '' })
       })
       .catch(function (error) {
@@ -215,7 +216,7 @@ function P3ExplorePage(props) {
             })
             return Object.assign({}, entry, { items: merged, moreCursor: (body && body.moreCursor) || '' })
           })
-          p3PageCacheSet('explore', source, platform)
+          p3PageCacheSet('explore', source, platform, feedOwner)
           return { phase: 'ready', platform: platform, error: '', sections: ownSections().concat(platform) }
         })
       })
