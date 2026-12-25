@@ -16,6 +16,9 @@ const entry = readFileSync(join(ROOT, 'client.js'), 'utf8')
 const chunkFile = 'client.visual.js'
 const chunk = readFileSync(join(ROOT, chunkFile), 'utf8')
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
+assert.ok(pkg.devDependencies['framer-motion'], '动画库只在重建 vendor 时安装')
+assert.ok(!pkg.dependencies['framer-motion'], '入口已经内联动画库，用户安装不再拉取第二份')
+assert.doesNotMatch(entry, /\brequire\(['"]framer-motion['"]\)/)
 const manifest = JSON.parse(readFileSync(join(ROOT, 'src/client/manifest.json'), 'utf8'))
 const chunks = JSON.parse(readFileSync(join(ROOT, 'src/client/chunks.json'), 'utf8'))
 
