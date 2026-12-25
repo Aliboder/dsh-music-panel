@@ -1,6 +1,7 @@
 // 可传入独立安装的插件目录。只用开发包核对文件清单，实际模块全部从待测插件解析。
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import { get as httpGet } from 'node:http'
 import { existsSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -66,10 +67,16 @@ try {
   })
   try {
     if (!app.server.listening) await once(app.server, 'listening')
+    // 操作系统分配的回环端口偶尔落在 fetch 保留的端口上。测试只向刚启动的本机模拟服务发请求。
     const get = async route => {
-      const response = await fetch('http://127.0.0.1:' + app.server.address().port + route, { signal: AbortSignal.timeout(3000) })
-      assert.equal(response.status, 200)
-      return response.json()
+      const request = httpGet({ hostname: '127.0.0.1', port: app.server.address().port, path: route,
+        signal: AbortSignal.timeout(3000), agent: false })
+      const [response] = await once(request, 'response')
+      assert.equal(response.statusCode, 200)
+      let body = ''
+      response.setEncoding('utf8')
+      for await (const chunk of response) body += chunk
+      return JSON.parse(body)
     }
     const list = () => get('/playlist/track/all?id=999&limit=100&offset=0')
     assert.deepEqual((await list()).songs, [123])
