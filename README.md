@@ -1,181 +1,190 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/icon.svg" alt="dsh-music-panel" width="96" height="96" />
+# DSH 音乐
 
-# dsh-music-panel
+**在 DeepSeek Harness 里，把本地歌曲、在线歌单和自建音乐库放进同一个播放队列。**
 
-**在 DeepSeek Harness 里，把本地曲库、在线音乐和自建服务器装进一台播放器。**
-
-本地音乐 · 网易云 · QQ 音乐 · 酷狗 · 波点 · 汽水 · 洛雪音源 · 飞牛音乐 · Navidrome / Subsonic · 网易云播客<br>
-歌词 · Folia 歌词舞台 · 在线歌单 · 播放统计 · 音量均衡 · 均衡器
-
-[![npm](https://img.shields.io/npm/v/dsh-music-panel.svg?color=%235686fe)](https://www.npmjs.com/package/dsh-music-panel)
-[![release](https://img.shields.io/badge/release-0.52.0-5686fe)](https://github.com/Aliboder/dsh-music-panel/releases)
+[![npm](https://img.shields.io/npm/v/dsh-music-panel.svg?color=237d77)](https://www.npmjs.com/package/dsh-music-panel)
+[![Release](https://img.shields.io/badge/release-0.52.0-5269c7)](https://github.com/Aliboder/dsh-music-panel/releases/latest)
 [![CI](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml)
-[![license](https://img.shields.io/npm/l/dsh-music-panel.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-AGPL--3.0--only-526070)](https://github.com/Aliboder/dsh-music-panel/blob/main/LICENSE)
 
-<img src="https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/qq-group.webp" alt="dsh-music-panel 交流群二维码" width="180" />
+[**安装**](#安装) · [**歌词舞台**](#歌词舞台) · [**使用指南**](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md) · [**更新记录**](https://github.com/Aliboder/dsh-music-panel/releases) · [**English**](#english)
 
-<sub>QQ 交流群 495049439 · 扫码加入交流</sub>
+<img src="https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/stage-machi-title.webp" width="100%" alt="DSH 音乐的町景歌词舞台，雨夜街角的霓虹招牌随歌词变化" />
 
-[安装](#安装) · [功能](#功能) · [截图](#截图) · [隐私](#隐私与边界) · [English](#english)
-
-<img src="https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/library-grid.webp" alt="dsh-music-panel library" width="100%" />
+<sub>封面由播放器的「町景」样式实时渲染。播放时，招牌上会出现正在唱的那一句。</sub>
 
 </div>
 
----
-
-## 为什么是它
-
-大多数音乐插件只做到“能播”。dsh-music-panel 想做的是一台**真正属于 DSH 的播放器**：本地曲库、在线平台、歌词舞台、缓存和播放统计共享同一套界面与队列，不用在应用之间来回切换。
-
-- **一个队列，所有来源**：硬盘、网易云、QQ、酷狗、波点、汽水、飞牛音乐、Navidrome 的歌可以排在一起，切来源不会清空正在播放的队列。
-- **像播放器，不像文件列表**：专辑网格、可拖拽队列、断点续播、播放统计、深浅色宿主主题、键盘快捷键。
-- **歌词舞台** 支持 19 种样式，默认「流光」，可切换到像素歌词「调谐」。支持逐字时间线、翻译、罗马音、封面取色和动态背景。
-- **在线歌单像本地一样顺**：扫码登录后浏览云端歌单、喜欢、最近播放、推荐和云盘；歌单缓存、预取、后台刷新都在。
-- **曲库能自己维护**：在线匹配标签和封面、校准歌词、检测重复。选中本地歌曲后点「移除…」，「从曲库移除」保留磁盘原件，「删除磁盘文件」需再次确认才会将原件移到插件回收站。
-- **数据留在本机**：Cookie、缓存和播放记录由 Host 保存在本地，浏览器端不直连外部域名。
-
-> 歌词舞台、背景、歌词解析与部分在线架构大量参考并移植自 **[Folia](https://github.com/chthollyphile/folia-major)**。完整归属见 [Credits](#credits)。
-
-## 功能
-
-| 模块 | 你能做什么 |
-| :--- | :--- |
-| **本地音乐** | 多目录 SQLite 媒体库，重启先显示已保存的歌曲，后台增量更新。支持歌曲 / 专辑 / 歌手 / 文件夹 / 喜欢 / 统计、续播、回收站、右键查看详细信息。 |
-| **智能整理** | 在本地歌曲页预览并统一歌手和专辑名，补齐缺失信息，可撤销。支持分层 `.foliaignore`、M3U / M3U8 导入和 M3U8 导出。 |
-| **播放队列** | 按歌名、歌手、专辑或序号查找，批量移位、移除。可将当前队列存为本地歌单，或将整个队列、选中的曲目导出为 Folia 歌单。 |
-| **收听统计** | 在本地音乐的「统计」页查看本地和在线歌曲的周、月、年及全部排行，按时长、次数或最近收听排序，查看常听歌手、24 小时分布和播放日志。单击歌曲榜或日志中的歌曲即可播放。 |
-| **在线音乐** | 网易云、QQ、酷狗、波点、汽水；扫码登录、云端歌单、推荐页（电台卡片）与探索页（平台推荐流）、云盘、VIP 识别。搜索可保留关键词切换音源。在线歌单支持后台分页和同平台多选加歌。 |
-| **洛雪音源** | 按 Folia 的方式导入自备的洛雪自定义源脚本。可在脚本支持的酷我、酷狗、QQ 音乐、网易云之间切换，搜歌、看榜单和播放。 |
-| **飞牛音乐** | 用服务器地址或 FN ID 连接飞牛音乐，支持浏览、搜索、播放、歌词、封面与歌单。 |
-| **Navidrome** | 连接自建 Navidrome / Subsonic，搜索、播放、歌词、封面、收藏与歌单。可单独开启播放上报。 |
-| **原生 HiFi** | Windows / macOS 可选 mpv 输出：本地曲库与 Navidrome 支持 WASAPI / Core Audio 独占、设备选择、DSD 转 PCM / DoP 与软件音量；在线仍走 Web Audio。 |
-| **歌词** | LRC / KRC / QRC / YRC / TTML / VTT、逐字高亮、翻译、罗马音、偏移与字号。可导出 Folia 无损 .fia 与增强 LRC。 |
-| **Folia 舞台** | 19 种歌词样式，含像素歌词「调谐」。支持封面取色、动态背景、逐字时钟、随机轮换、聊天背景和待机全屏。可调整字幕布局、音译与和声，7 款样式支持可选的轻量节拍特效。 |
-| **播放体验** | 10 段均衡器、AutoEQ、EBU R128 音量均衡、智能过渡、音频焦点避让；侧栏、队列与播放页均可调音量，音量条支持滚轮 5% 微调。 |
-| **整理** | 在线补全标签、替换封面、匹配歌词、重复检测、批量收藏 / 歌单。 |
-| **DSH 原生** | 侧栏入口、输入框上方歌词条、会话内播放、宿主主题与设置页。 |
-
-在 **设置 → 外观与布局 → 聊天与待机** 可以分别开启「在聊天背景显示歌词」和「待机时全屏显示歌词」，默认关闭。待机延时默认 30 秒（1–600 秒可调）；退出待机用的第一次输入会被吞掉，不会误触到下面看不见的界面。
+**DSH 音乐** 支持 Desktop 和 Web。你可以先放一张硬盘里的专辑，再把在线歌单里的几首歌排到后面。切回对话，歌词就在输入框上方。打开全屏，同一句歌词可以写在雾气蒙蒙的车窗上，也可以跟着像素飞机飞过夜空。
 
 ## 安装
 
-**要求：DSH Web / Desktop。** 插件需要浏览器载体播放音频，并依赖 DSH 提供的网络与存储；原生 HiFi 仅 Desktop（Windows / macOS），使用应用下载或系统提供的 mpv。
+1. 在 **插件市场** 搜索 `dsh-music-panel` 并安装。
+2. 完全退出并重新启动 DSH，从左侧栏打开 **音乐**。
+3. 在 **设置 → 音乐库** 添加音乐文件夹，或到 **设置 → 在线与账号** 连接音源。双击一首歌开始播放。本地播放无需登录。
 
-### 插件市场（推荐）
+<details>
+<summary>通过 DSH Agent 或命令行安装</summary>
 
-在 DSH **插件市场**搜索 **dsh-music-panel**，或让 Agent 执行：
+让 DSH Agent 执行下面的安装指令。
 
 ```text
 plugin_manager install_bundle dsh-music-panel
 ```
 
-### npm
-
-在 DSH profile 目录下：
+手动安装时，在目标 DSH profile 目录中运行以下命令，然后完整重启 DSH。
 
 ```bash
 pnpm add dsh-music-panel
 ```
 
-安装后**完整退出并重启 DSH**。npm 包：<https://www.npmjs.com/package/dsh-music-panel>
+[查看 npm 包](https://www.npmjs.com/package/dsh-music-panel) · [安装与升级问题](https://github.com/Aliboder/dsh-music-panel/issues)
 
-## 快速开始
+</details>
 
-**本地音乐**
+> **从旧版升级**　[0.52.0](https://github.com/Aliboder/dsh-music-panel/releases/tag/v0.52.0) 修复了部分设备安装 0.51.6 时自动回退的问题。旧版画质设置与自定义图片会自动迁移。更新后请完全退出并重启 DSH。
 
-从左侧栏打开音乐，在「设置 → 音乐库」添加文件夹，首次建库完成后双击歌曲播放。之后打开会先显示已保存的曲库。新文件可用「增量更新」导入，标签有误时可选「重建索引」。
+## 歌词舞台
 
-**在线音乐**：顶栏切到网易云 / QQ / 酷狗 / 波点 / 汽水 → 设置 → 在线 → 扫码登录。未登录也可以播放平台免费曲目。
+在播放页打开 **外观**，从 **19 款样式** 中选一种，或只让喜欢的几款随机轮换。下面四张图使用同一句示例歌词，展示不同样式的实际画面。
 
-**洛雪音源** 默认关闭。在「设置 → 在线与账号 → 洛雪音源」中启用，选择可信的本地脚本，确认「导入并运行」。在顶部音源菜单选择「洛雪音源」，点顶栏的平台名称即可切换，搜索词会保留。需要本机有 Edge、Chrome 或 Chromium。详见[使用详情](./docs/使用详情.md)。
-
-**飞牛音乐** 在设置的在线平台页连接。输入自己的服务器地址或 FN ID、用户名和密码，连接后从顶部音源菜单选择飞牛音乐。
-
-**Navidrome**：设置 → 在线 → Navidrome → 填写服务器地址与账号 → 连接。
-
-**原生 HiFi（可选）**：设置 → 播放控制 → 原生 HiFi（mpv）→ 启用并确认 mpv 运行时可用；选择真实声卡 / USB DAC 后播放本地或 Navidrome 歌曲。独占模式会绕过系统混音器，期间其他程序可能没有声音；DSD 保持「DSD 转 PCM」最稳，DAC 支持时再试 DoP。  
-需要完整曲库时勾选「保存密码，启用完整曲库」；默认使用随机采样的全部歌曲。
-
-## 截图
-
-| 本地曲库 | 播放页 |
+| 雾笺 · 雪夜车窗 | 调谐 · 像素飞行 |
 | :---: | :---: |
-| <img src="https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/library-grid.webp" alt="Local library" /> | <img src="https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/now-playing-lyrics.webp" alt="Now playing" /> |
+| ![雾笺在覆雪的车窗上写出歌词](https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/stage-nebbia.webp) | ![调谐的像素角色驾着飞机穿过歌词](https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/stage-tune.webp) |
+| **镜台 · 水面倒影** | **花火 · 随拍推镜** |
+| ![镜台的文字在水面上方展开](https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/stage-diorama.webp) | ![花火的歌词与镜头光效](https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/stage-hanabi.webp) |
 
-| 播放队列 | Folia 歌词舞台 |
+- **看懂每一句。** 在「歌词 → 歌词显示」分别调整原文与副字幕字号。按歌词提供的内容，组合译文、音译、和声与下一句预览，最多排三行。
+- **让画面跟上节拍。** 开启「智能动感」后，7 款样式共提供 8 项特效。可以只开花火的「随拍开花」，关掉「随拍推镜」。分析在本机完成，无需下载额外模型。
+- **调出喜欢的画面。** 莫奈可以拖动封面，町景可以调整取景，雾笺可以改变雪地亮度。六款背景支持各自的调节选项，12 款样式可以单独保存画质。
+- **回到对话也能看歌词。** 打开「设置 → 歌词 → 插件 → 输入框歌词」，打字时动效会减弱。聊天背景和待机全屏可在「设置 → 外观与布局 → 聊天与待机」分别开启，聊天背景还能单独限帧。
+
+[字幕与背景设置](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#歌词舞台与字幕) · [像素歌词](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#调谐像素歌词) · [跟随外部播放器](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#跟随外部播放器)
+
+## 音乐来源
+
+| 来源 | 从哪里开始 |
+| :--- | :--- |
+| **本地曲库** | 添加多个目录，按专辑、歌手或文件夹浏览。重启先显示已有曲库，后台再检查文件变化。支持 M3U / M3U8 歌单导入与 M3U8 导出。 |
+| **在线音乐与播客** | 在顶部切换网易云音乐、QQ 音乐、酷狗、波点、汽水。搜索时可保留关键词换平台。网易云还支持播客。歌单、推荐、云盘和收藏等能力因平台而异。 |
+| **Navidrome / Subsonic** | 填写服务器地址和账号，浏览自己的曲库、收藏和歌单。播放上报默认关闭。 |
+| **飞牛音乐** | 用服务器地址或 FN ID 连接，按歌曲、专辑和歌单浏览。[连接指南](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#连接飞牛音乐) |
+| **洛雪自定义源** | 默认关闭，需自备可信脚本和 Edge、Chrome 或 Chromium。可用平台与音质取决于脚本。[导入指南](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#使用洛雪音源) |
+
+在线服务使用非官方接口。曲目能否播放、音质和会员权益由对应平台决定。插件不提供音源脚本或音乐资源。
+
+## 功能
+
+| 本地专辑库 | 收听统计 |
 | :---: | :---: |
-| <img src="https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/queue.webp" alt="Queue" /> | <img src="https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/folia-stage.webp" alt="Folia stage" /> |
+| ![深色主题下按封面浏览本地专辑](https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/library-grid.webp) | ![查看听歌时长、播放次数与常听曲目](https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/listening-stats.webp) |
+
+### 整理队列与曲库
+
+**保存今晚的播放队列。** 打开队列，点放大镜，用歌名、歌手或专辑筛选。输入 `@artist:歌手名` 可批量找到同一位歌手的曲目。选择「将队列存为本地歌单」即可一起保存本地和在线歌曲。在线歌曲保留来源引用，再次播放仍需对应音源。
+
+**整理多年积累的音乐文件。** 智能整理可以统一歌手和专辑名，先预览再应用，改动可撤销。需要把标签、封面或歌词写回文件时，使用 MP3 / FLAC 标签编辑器。「从曲库移除」会保留磁盘原件。
+
+**找回上周听过的歌。** 在「本地音乐 → 统计」查看本地和在线收听记录，按时长、次数或最近收听排序。点击歌曲榜或日志中的歌曲即可重播。
+
+[队列搜索与批量整理](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#搜索和整理队列) · [标签与嵌入歌词](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#编辑标签和写入歌词) · [收听统计](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#查看收听统计)
+
+### 播放与音质
+
+- **音量均衡** 支持 ReplayGain 单曲、专辑增益和基于 EBU R128 的智能平衡。另有 10 段均衡器、AutoEQ 和音频焦点避让。
+- **智能混音 Automix** 在「设置 → 播放控制 → Folia 智能过渡」开启。它会根据节拍和响度安排歌曲交接。播客、超过 12 分钟的曲目和渐进加载的长音频沿用常规切换。
+- **原生 HiFi** 可在 Windows 和 macOS 桌面端通过 mpv 播放本地与 Navidrome 歌曲，支持设备选择、独占输出和 DSD 转 PCM / DoP。其他在线歌曲使用 Web Audio。独占期间，其他应用可能无法通过同一设备发声。
+
+<details>
+<summary>歌词格式、在线收藏和播放限制</summary>
+
+- 支持 LRC、KRC、QRC、YRC、TTML 和 VTT。逐字高亮需要对应时间信息。可导出保留逐字时间、分词与偏移的 `.fia` 文件，或带译文和音译的增强 LRC。
+- 在线红心同步到当前平台账号。平台确认后，「我喜欢」会更新，当前队列保持不变。在其他设备修改过收藏时，可点「重新加载」核对。
+- 「智能动感」驱动画面，「智能混音」控制两首歌之间的音频过渡，两项可以分别启用。普通播放可用实时频谱估拍，原生 HiFi 只使用已有的曲目分析。
+- 原生 HiFi 可使用系统提供的 mpv，也可在设置中安装运行时。使用 USB DAC 前请先核对设备支持的输出模式。
+
+</details>
 
 ## 隐私与边界
 
-- Cookie、token、缓存和播放记录保存在 ~/.dsh/music/；在线请求由 Host 代理。
-- 原生 HiFi 的 mpv 运行时下载到 ~/.dsh/music/hifi-runtime/，播放时由 Host 启动独立的 mpv 进程；在线音频仍由 Host / Web Audio 处理。
-- 飞牛音乐的认证由 Host 处理。会话保存在本机，音频不进入共享缓存。仅连接可信服务器。
-- 智能整理默认在本地预览。主动选择在线补齐并点击查找时，会把歌曲信息和时长提交给选定音源。
-- 下一首本地或 Navidrome 曲目需要匹配歌词时，插件可能提前向歌词源查询歌名、歌手等信息。导出 Folia 文件时会包含曲目信息和匹配线索，分享前请检查。
-- 外部歌词和 Navidrome 上报默认关闭。前者只从本机 Now Playing 服务读取显示数据，后者向已连接的服务器发送播放状态和有效播放记录。
-- Navidrome 默认只保存盐化 token；勾选「保存密码，启用完整曲库」会把密码额外写入本机，请只在可信设备上使用。
-- 洛雪脚本可通过受控接口访问公网。只导入你信任的文件。脚本原文保存在本机音乐数据目录的 `lxmusic/` 下，停用会保留脚本，移除脚本或清空插件所有数据会删除对应副本。
-- 在线歌曲的红心会同步到当前登录的平台账号。平台确认后，「我喜欢」会直接增删对应歌曲，播放队列保持不变。在其他设备调整收藏后，可在「我喜欢」页点「重新加载」核对最新列表。
-- 在线平台使用非官方接口，可能失效、限流或改版；失败会在界面提示，不影响本地播放。
-- 在「设置 → 播放控制 → Folia 智能过渡」打开过渡后，可选择普通交叉淡入淡出或智能混音（Automix）。智能混音在本机分析节拍和响度，按曲目自动确定切入点和时长，不下载模型。暂不提供独立人声、鼓、贝斯分轨混音。播客、超过 12 分钟的曲目以及渐进播放的长音频沿用常规切换。
-- 平台图标仅用于平台识别，商标归各平台所有。
+本地播放无需登录。在线平台请求由 DSH Host 处理。账号会话、媒体缓存和播放记录保存在本机。自定义舞台图片随设置备份一起导出，分享备份前请检查图片和目录信息。
+
+<details>
+<summary>哪些操作会访问网络或保存凭据</summary>
+
+- 音乐数据默认位于 `~/.dsh/music/`。mpv 运行时保存在 `hifi-runtime/`，由 Host 启动独立进程。浏览器侧的偏好与自定义图片保存在当前 DSH 环境中。
+- 启用在线歌词匹配后，播放器可能提前查询下一首本地或 Navidrome 曲目的歌名、歌手等信息。智能整理选择在线补齐时，会把歌曲信息和时长提交给选定音源。导出的歌单与歌词文件可能包含曲目信息和匹配线索。
+- Navidrome 默认保存盐化令牌。选择「保存密码，启用完整曲库」会额外保存密码，请仅在可信设备上使用。开启播放上报后，服务器会收到播放状态和有效播放记录。
+- 飞牛音乐的会话保存在本机，音频跳过共享缓存。请只连接可信服务器。
+- 洛雪脚本可访问公网，脚本原文保存在音乐数据目录的 `lxmusic/` 下。停用会保留副本，移除脚本或清空插件数据会删除副本。嵌入网页背景会加载你设置的网页。
+- 跟随外部播放器默认关闭。开启后只从本机 Now Playing 服务读取歌曲信息、歌词和进度，外部歌曲不会写入队列和收听统计。
+
+</details>
+
+## 反馈与交流
+
+[提交问题或建议](https://github.com/Aliboder/dsh-music-panel/issues/new) · [查看已有反馈](https://github.com/Aliboder/dsh-music-panel/issues) · [更新记录](https://github.com/Aliboder/dsh-music-panel/releases)
+
+反馈时请附上 **插件版本、DSH 版本、操作系统、音源和复现步骤**。遇到播放或歌词问题，也请写明具体样式和发生时间。发送日志或截图前，请遮盖账号、凭据和私人路径。
+
+<details>
+<summary>加入 QQ 交流群 · 495049439</summary>
+
+<img src="https://raw.githubusercontent.com/Aliboder/dsh-music-panel/main/docs/screenshots/qq-group.webp" alt="DSH 音乐 QQ 交流群二维码，群号 495049439" width="180" />
+
+</details>
 
 ## 开发
 
+<details>
+<summary>本地构建、回归测试与代码结构</summary>
+
+在仓库根目录安装开发依赖后，运行全量测试与构建检查。
+
 ```bash
-npm test                  # 全量测试
-npm run test:visualizers  # Chromium 运行 19 款歌词样式，可用 DSH_CHROME_PATH 指定浏览器
-npm run test:visualizers:cold    # 19 款逐一冷启动、分包失败重试
-npm run test:visualizers:stress  # 连续换歌、切样式、调整视口、迁移与恢复自定义图片
+pnpm install
+npm test
 npm run check
-node scripts/build-library.mjs
-node scripts/build-source-info.mjs
-node scripts/build-likes.mjs
-node scripts/build-client.mjs
-node scripts/build-client.mjs --check
 ```
 
-Host 在 index.js + src/host/**；客户端由 src/client/** 分片构建成入口 `client.js` 与按需 chunk `client.<name>.js`（视觉包不进入口）；folia/src/** 是 Folia 上游源码镜像，src/folia-adapters/** 是插件适配，src/folia-build/** 是构建入口与 bundle。
+修改客户端片段后重建入口与按需分包。浏览器测试使用 Chromium，可通过 `DSH_CHROME_PATH` 指定可执行文件。
 
-更多： [主题与组件规范](A_other/docs/主题与组件开发规范.md) · [Folia 移植规范](A_other/docs/Folia移植规范.md) · [移植差距清单](A_other/docs/上游移植差距清单.md) · [移植完成情况](A_other/docs/上游移植完成情况.md) · [踩坑记录](A_other/docs/踩坑记录.md) · [发布流程](A_other/docs/发布手册.md)
+```bash
+node scripts/build-client.mjs
+node scripts/build-client.mjs --check
+npm run test:visualizers
+npm run test:visualizers:cold
+npm run test:visualizers:stress
+```
 
-## Credits
+- `index.js` 和 `src/host/` 处理媒体库、在线平台、缓存与数据服务。
+- `src/client/` 包含面板、播放器和歌词舞台。视觉组件按需加载。
+- `folia/` 按上游相对路径保留源码镜像，`src/folia-adapters/` 处理宿主差异，`src/folia-build/` 提供构建入口。
 
-本项目**大量参考并移植了 [Folia](https://github.com/chthollyphile/folia-major)**（folia-major-main，AGPL-3.0-only）的代码：
+[组件规范](https://github.com/Aliboder/dsh-music-panel/blob/main/A_other/docs/主题与组件开发规范.md) · [移植规范](https://github.com/Aliboder/dsh-music-panel/blob/main/A_other/docs/Folia移植规范.md) · [移植进度](https://github.com/Aliboder/dsh-music-panel/blob/main/A_other/docs/上游移植完成情况.md) · [发布手册](https://github.com/Aliboder/dsh-music-panel/blob/main/A_other/docs/发布手册.md)
 
-- folia/src/**：按上游路径移植的歌词舞台、背景与逐字歌词渲染；src/folia-adapters/** 适配 DSH，src/folia-build/** 产出 bundle；
-- src/client/utils/lyrics/**：歌词解析、staff / 副歌 / 行过滤、icu-folia 分词；
-- 本地媒体库复用 Folia 的目录快照、增量比对和文件夹监听逻辑，DSH 负责文件读取与 SQLite 索引。
-- 在线层的能力位、注册表、统一门面和失败分类参考了 Folia 的架构；
-- 移植只改宿主边界（React props、播放时钟、主题、音频带、存储 / worker shim），渲染与解析尽量保持上游原样。
-
-平台接口、AutoEQ 数据和其他第三方来源见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
-
-## License
-
-[AGPL-3.0-only](LICENSE) © Aliboder。  
-因为包含 Folia 的 AGPL 移植代码，本项目整体保持 AGPL-3.0-only。
-
----
+</details>
 
 ## English
 
-**A real music player for DeepSeek Harness — local files, online providers, and your own Navidrome / Subsonic server in one queue.**
+**DSH Music** brings local files, online playlists and self-hosted libraries into one playback queue in DeepSeek Harness. Browse albums, save a mixed queue as a playlist, or follow synchronized lyrics while you chat.
 
-- Local library, NetEase, NetEase podcasts, QQ Music, KuGou, Bodian, Qishui, FnMusic and Navidrome / Subsonic.
-- Organize tracks without writing file tags. Import M3U or M3U8 playlists and export M3U8. See the [guide](./docs/使用详情-英文.md).
-- The local library opens from a saved SQLite index and checks for changes in the background. Click a song in the listening charts or play log to play it.
-- [LX Music](./docs/使用详情-英文.md) is opt-in. Import a trusted custom source script in Settings → Online & accounts. Requires a local installation of Edge, Chrome or Chromium.
-- 19 Folia lyric stages including Tune pixel lyrics, word-level timing, translations, cover-derived themes, and dynamic backgrounds.
-- Cloud playlists, recommendations, cloud drive, cache, EQ, ReplayGain-style leveling, and smart transitions.
-- Private by design: cookies, cache, and history stay on your machine.
+Search for **`dsh-music-panel`** in the DSH plugin marketplace, install it and fully restart DSH. Open **Music** in the sidebar, then add a local folder or connect a provider. Desktop and Web are supported. Native mpv output is available on Windows and macOS desktops for local files and Navidrome.
 
-**Install:** search **dsh-music-panel** in the DSH plugin marketplace, or run **pnpm add dsh-music-panel** inside your DSH profile. Fully restart DSH afterwards.
+Choose from 19 lyric styles, customize translations and phonetic readings, or enable lightweight beat effects. Local playback requires no account. Online availability depends on the provider and your account.
 
-**Credits:** the lyric stages, backgrounds, and lyric pipeline are largely ported from [Folia](https://github.com/chthollyphile/folia-major) (AGPL-3.0-only). See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+[English guide](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情-英文.md) · [Releases](https://github.com/Aliboder/dsh-music-panel/releases) · [Report an issue](https://github.com/Aliboder/dsh-music-panel/issues/new)
 
-**License:** [AGPL-3.0-only](LICENSE).
+## Credits
+
+歌词舞台、动态背景、逐字歌词解析和节拍时钟大量移植自 **[Folia](https://github.com/chthollyphile/folia-major)**。本地曲库复用了其目录快照与增量比对逻辑，在线音源架构也参考了 Folia 的实现。感谢上游作者和所有贡献者。
+
+The lyric stages, backgrounds, lyric processing and beat clock are largely ported from [Folia](https://github.com/chthollyphile/folia-major). See [THIRD_PARTY_NOTICES.md](https://github.com/Aliboder/dsh-music-panel/blob/main/THIRD_PARTY_NOTICES.md) for credits and third-party licenses.
+
+平台名称和图标仅用于识别，商标归各自所有者。
+
+## License
+
+[AGPL-3.0-only](https://github.com/Aliboder/dsh-music-panel/blob/main/LICENSE) © Aliboder
