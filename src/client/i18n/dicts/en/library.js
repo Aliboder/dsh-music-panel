@@ -20,6 +20,7 @@ var MP_I18N_EN_LIBRARY = {
     'transfer.summary': "{local} local, {online} online or NAS, {skip} skipped.",
     'transfer.hint': "Creates a playlist. Ambiguous local matches and duplicates are skipped. Online tracks need the corresponding source on this device.",
     'batch.saveQueue': "Save queue as a local playlist",
+    'batch.partialPlaylist': "Playlist incomplete. Retry to resume.",
     'batch.open': "Search and edit queue",
     'batch.find': "Search title, artist, album or number",
     'batch.next': "Play next",

@@ -122,6 +122,7 @@ function commitLikedTrack(provider, track, on) {
   var patch = {}
   if (active && state.playlistPhase === 'ready') {
     playlistViewVersion += 1
+    playlistResume = null
     var id = likeMediaId(provider, track.onlineId || track.path)
     var rows = state.playlistSongs.filter(function (row) { return likeMediaId(provider, onlineSongKey(row, provider)) !== id })
     if (on) rows.unshift(Object.assign({}, track, { id: id, provider: provider }))
@@ -330,6 +331,7 @@ async function openOnlinePlaylist(playlist, force, providerOverride, alreadySync
   var liked = accountLikedPlaylist(provider, playlist.id)
   var account = liked && onlineLikeAccount(provider)
   var read = account && beginOnlineLikeRead(account)
+  playlistResume = null
   var version = ++playlistViewVersion
   var key = playlistCacheKey(provider, playlist.id)
   var reload = force === true || !!liked
@@ -383,7 +385,93 @@ async function openOnlinePlaylist(playlist, force, providerOverride, alreadySync
   }
 }
 
+// 滚动、搜索和点播共用当前视图及其原始游标，旧请求不得回填新歌单。
+var playlistMoreFlight = null
+var playlistSync = null
+var playlistResume = null
+
 async function loadMoreOnlinePlaylist() {
+  if (playlistSync && playlistSync.version === playlistViewVersion) return playlistSync.promise
+  if (playlistResume && playlistResume.version === playlistViewVersion) return syncPlaylistPages(playlistResume.append)
+  if (playlistMoreFlight && playlistMoreFlight.version === playlistViewVersion) return playlistMoreFlight.promise
+  var job = { version: playlistViewVersion }
+  playlistMoreFlight = job
+  job.promise = readNextPlaylistPage().finally(function () {
+    if (playlistMoreFlight === job) playlistMoreFlight = null
+  })
+  return job.promise
+}
+
+function syncPlaylistPages(append, cancelled) {
+  var state = onlineStore.get()
+  if (!state.playlistHasMore || state.playlistRefreshing || state.playlistPhase !== 'ready') return Promise.resolve()
+  var version = playlistViewVersion
+  if (playlistSync && playlistSync.version === version) {
+    if (append) playlistSync.append = append
+    if (cancelled) playlistSync.cancelled = cancelled
+    return playlistSync.promise
+  }
+  var provider = state.provider
+  var id = state.playlistId
+  if (!append && playlistResume && playlistResume.version === version) append = playlistResume.append
+  playlistResume = null
+  var job = { version: version, append: append, cancelled: cancelled }
+  var delivered = state.playlistSongs.length
+  function stale() {
+    var now = onlineStore.get()
+    return version !== playlistViewVersion || now.provider !== provider || now.playlistId !== id ||
+      (!job.append && job.cancelled && job.cancelled())
+  }
+  function deliver(items) {
+    if (job.append && items.length > delivered && !job.append(p3OnlineTrackList(items.slice(delivered)))) job.append = null
+    delivered = items.length
+  }
+  playlistSync = job
+  job.promise = (async function () {
+    if (playlistMoreFlight && playlistMoreFlight.version === version) await playlistMoreFlight.promise
+    if (stale()) return
+    var current = onlineStore.get()
+    deliver(current.playlistSongs)
+    if (!current.playlistHasMore) return
+    onlineStore.set({ playlistLoadingMore: true, playlistPageError: '' })
+    var account = accountLikedPlaylist(provider, id) && onlineLikeAccount(provider)
+    var result = await mpLibraryTools().syncRemainingCollectionPages({
+      initialItems: current.playlistSongs, startOffset: current.playlistNextOffset,
+      total: current.playlistTrackCount || undefined,
+      getKey: function (song) { return onlineSongKey(song, provider) },
+      isCancelled: stale,
+      fetchPage: async function (offset) {
+        var read = account && beginOnlineLikeRead(account)
+        var page = await fetchPlaylistPage(provider, id, offset, false)
+        return { items: stale() ? [] : mergeLikedPage(read, page.songs),
+          hasMore: page.hasMore, nextOffset: page.nextOffset }
+      },
+      onPage: function (items, offset, more) {
+        if (stale()) return
+        onlineStore.set({ playlistSongs: items, playlistNextOffset: offset, playlistHasMore: more,
+          playlistTrackCount: more ? Math.max(current.playlistTrackCount, items.length) : items.length })
+        deliver(items)
+      },
+    })
+    if (stale()) return
+    if (result.status === 'failed') throw result.error
+    if (!result.whole) throw new Error(t('batch.partialPlaylist'))
+    onlineStore.set({ playlistHasMore: false, playlistTrackCount: result.items.length })
+  })().catch(function (error) {
+    if (stale()) return
+    playlistResume = { version: version, append: job.append }
+    onlineStore.set({ playlistPageError: errorText(error) })
+    showToast(errorText(error))
+  }).finally(function () {
+    if (playlistSync === job) {
+      playlistSync = null
+      if (playlistViewVersion === version) onlineStore.set({ playlistLoadingMore: false })
+    }
+  })
+  return job.promise
+}
+
+async function readNextPlaylistPage() {
   var state = onlineStore.get()
   if (!state.playlistId || state.playlistPhase !== 'ready' || state.playlistHasMore !== true || state.playlistLoadingMore === true || state.playlistRefreshing) return
   var provider = state.provider
@@ -431,6 +519,7 @@ async function loadMoreOnlinePlaylist() {
 
 function closeOnlinePlaylist() {
   playlistViewVersion += 1
+  playlistResume = playlistSync = playlistMoreFlight = null
   onlineStore.set({
     playlistId: '',
     playlistName: '',

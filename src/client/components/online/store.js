@@ -132,6 +132,7 @@ function resetOnlineAccountData() {
   providersRetryCount = playlistRetryCount = 0
   providersLoadToken += 1
   playlistViewVersion += 1
+  playlistResume = playlistSync = playlistMoreFlight = null
   forgetOnlineLikes()
   playlistLoadToken += 1
   onlineSearchToken += 1

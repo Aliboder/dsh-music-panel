@@ -7,9 +7,6 @@
 
 function P3OnlinePlaylistPage(props) {
   var locate = useStore(p3LocateStore)
-  var playAllPair = useState(false)
-  var playAllBusy = playAllPair[0]
-  var setPlayAllBusy = playAllPair[1]
   var collection = p3Collection.get().playlist
   if (!collection && props.route.param) {
     var rawPlaylist = String(props.route.param)
@@ -41,23 +38,17 @@ function P3OnlinePlaylistPage(props) {
   // 大歌单的搜索要覆盖整张歌单：输入后把剩下的分页补完再过滤。
   useEffect(function () {
     var query = String(searchQuery || '').trim()
-    if (query.length < 2) { setSearchLoading(false); return undefined }
-    if (props.online.playlistHasMore !== true) { setSearchLoading(false); return undefined }
+    if (!query || !props.online.playlistHasMore || props.online.playlistRefreshing) { setSearchLoading(false); return undefined }
     var cancelled = false
     setSearchLoading(true)
-    ;(async function () {
-      var guard = 0
-      while (!cancelled && guard < 30) {
-        var state = onlineStore.get()
-        if (state.playlistHasMore !== true) break
-        if (collection && String(state.playlistId) !== String(collection.id)) break
-        await loadMoreOnlinePlaylist()
-        guard += 1
-      }
-      if (!cancelled) setSearchLoading(false)
-    })()
-    return function () { cancelled = true }
-  }, [searchQuery, props.online.playlistHasMore])
+    var timer = setTimeout(function () {
+      if (cancelled || !collection || String(onlineStore.get().playlistId) !== String(collection.id)) return
+      syncPlaylistPages(null, function () { return cancelled }).finally(function () {
+        if (!cancelled) setSearchLoading(false)
+      })
+    }, 220)
+    return function () { cancelled = true; clearTimeout(timer) }
+  }, [searchQuery, props.online.playlistHasMore, props.online.playlistRefreshing, props.route.param, props.route.source])
   // A queue locate request owns this page: load pages until the requested row exists,
   // then let p3LocateRow scroll and highlight it. Without this a song beyond the first
   // 100-row page could never be found and locate fell back to a misleading toast.
@@ -74,7 +65,7 @@ function P3OnlinePlaylistPage(props) {
       && !p3PlaylistParamMatches(collection.id, wantedPlaylist)
       && !p3PlaylistParamMatches(wantedPlaylist, collection.id)) return undefined
     var cancelled = false
-    var guard = 0
+    var waiting = 0
     function delay(ms) {
       return new Promise(function (resolve) { window.setTimeout(resolve, ms) })
     }
@@ -82,14 +73,15 @@ function P3OnlinePlaylistPage(props) {
       if (!cancelled) p3ClearLocate(request.token)
     }
     async function run() {
-      while (!cancelled && guard < 80) {
-        guard += 1
+      while (!cancelled && waiting < 80) {
         var state = onlineStore.get()
         if (String(state.playlistId) !== String(collection.id) || String(state.provider) !== provider) {
+          waiting += 1
           await delay(100)
           continue
         }
         if (state.playlistPhase === 'idle' || state.playlistPhase === 'loading' || state.playlistRefreshing === true || state.playlistLoadingMore === true) {
+          if (!state.playlistLoadingMore) waiting += 1
           await delay(120)
           continue
         }
@@ -101,6 +93,7 @@ function P3OnlinePlaylistPage(props) {
         }
         if (found) return
         if (state.playlistHasMore !== true) break
+        if (state.playlistPageError) { finish(); return }
         await loadMoreOnlinePlaylist()
       }
       if (!cancelled) {
@@ -114,7 +107,15 @@ function P3OnlinePlaylistPage(props) {
   }, [locate.token, props.route.source, props.route.param])
   var items = p3OnlineTrackList(props.online.playlistSongs)
   var searching = searchQuery.trim() !== ''
-  var shownItems = searching ? items.filter(function (track) { return p3TrackMatches(track, searchQuery) }) : items
+  var shownItems = items
+  if (searching) {
+    var matches = mpLibraryTools().matchTrackIndexes(items.map(function (track) {
+      return { name: track.title, aliases: track.aliases, translatedNames: track.translatedNames,
+        artists: [{ name: track.artist }], album: { name: track.album } }
+    }), searchQuery)
+    var hits = new Set(matches || [])
+    shownItems = items.filter(function (track, i) { return hits.has(i) || p3TrackMatches(track, searchQuery) })
+  }
   var totalCount = Number(props.online.playlistTrackCount) || items.length
   var caps = p3SourceCaps(props.route.source)
   var canRemove = ownLiked ? caps.likeWrite === true : collection && collection.isOwned === true && caps.playlistTrackMutations === true
@@ -139,74 +140,18 @@ function P3OnlinePlaylistPage(props) {
       })
       .catch(function (error) { showToast(errorText(error)) })
   }
-  // 大歌单：列表按 100 条一页加载，但「播放全部/随机播放」要整张歌单。
-  // Folia 的队列是「集合 + 懒加载页」；本插件播放器是固定数组，所以这里按 Folia 的页语义
-  // 一次拿一大页（上游按自己的上限返回：网易云最多 1000、酷狗 100），按歌 id 去重，
-  // 直到拿满歌单元数据里的总数或上游说没有了。不再依赖列表分页的 hasMore。
+  // 已显示的歌曲可以直接点播。剩下的页只追加到本次创建的队列，永不重启或覆盖后来点的歌曲。
   function playWholePlaylist(shuffle, startTrack) {
-    if (playAllBusy) return
-    if (!collection || !collection.id) return
-    var provider = props.route.source
-    var account = ownLiked && onlineLikeAccount(provider)
-    var likeRead = account && beginOnlineLikeRead(account)
-    var total = Number(props.online.playlistTrackCount) || items.length
-    var songs = []
-    var seen = {}
-    var offset = 0
-    var rounds = 0
-    setPlayAllBusy(true)
-    function add(list) {
-      var added = 0
-      ;(list || []).forEach(function (song) {
-        var key = onlineSongKey(song, provider)
-        if (key !== '' && seen[key] === true) return
-        if (key !== '') seen[key] = true
-        songs.push(song)
-        added += 1
-      })
-      return added
+    if (!collection || !items.length) return
+    var at = startTrack ? items.indexOf(startTrack) : 0
+    if (at < 0 && startTrack) at = items.findIndex(function (track) { return track.path === startTrack.path })
+    if (at < 0 || (startTrack && startTrack.unavailable)) return showToast(t('p3.locateNotInPlaylist'))
+    if (shuffle) {
+      player.setPlayMode('random')
+      at = Math.floor(Math.random() * items.length)
     }
-    function finish() {
-      setPlayAllBusy(false)
-      if (songs.length === 0) songs = (props.online.playlistSongs || []).slice()
-      if (account && !likeAccountCurrent(account)) return
-      var tracks = p3OnlineTrackList(mergeLikedPage(likeRead, songs))
-      if (tracks.length === 0) return
-      if (shuffle) {
-        p3ShuffleAll(tracks)
-        return
-      }
-      // 从点中的那首开始；没指定就从第一首。
-      var at = 0
-      if (startTrack) {
-        var startKey = onlineSongKey(startTrack, props.route.source)
-        for (var index = 0; index < tracks.length; index += 1) {
-          if (onlineSongKey(tracks[index], props.route.source) === startKey) { at = index; break }
-        }
-      }
-      p3PlayList(tracks, at)
-    }
-    function pull() {
-      rounds += 1
-      if (rounds > 20) { finish(); return }
-      getJson(API + 'online/playlist-songs?provider=' + encodeURIComponent(provider) + '&id=' + encodeURIComponent(String(collection.id)) + '&limit=1000&offset=' + offset)
-        .then(function (body) {
-          var added = add(body && body.songs)
-          var nextOffset = Number(body && body.nextOffset) || offset + added
-          var more = (body && body.hasMore === true) || (songs.length < total && added > 0)
-          if (more && added > 0 && nextOffset > offset) {
-            offset = nextOffset
-            pull()
-            return
-          }
-          finish()
-        })
-        .catch(function (error) {
-          showToast(errorText(error))
-          finish()
-        })
-    }
-    pull()
+    var append = p3PlayList(items, at)
+    if (typeof append === 'function') void syncPlaylistPages(append)
   }
 
   if (props.online.playlistPhase === 'loading') {
@@ -224,9 +169,11 @@ function P3OnlinePlaylistPage(props) {
         coverSrc: collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
         meta: h('span', null, totalCount + ' ' + t('p3.unitSong')),
         actions: h('div', { className: 'mpv3-hero-actions' },
-          h(Button, { variant: 'primary', icon: 'play', disabled: playAllBusy, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
-          h(Button, { variant: 'ghost', icon: 'shuffle', disabled: playAllBusy, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
+          h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
+          h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
           h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true, props.route.source) } }, t('p3.reload')),
+          props.online.playlistPageError ? h(Button, { variant: 'ghost', disabled: !!props.online.playlistLoadingMore,
+            onClick: function () { void loadMoreOnlinePlaylist() } }, t('p3.retry')) : null,
           collection && !ownLiked && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
           h('div', { className: 'mpv3-hero-search' }, p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length, loading: searchLoading })),
         ),
@@ -237,7 +184,7 @@ function P3OnlinePlaylistPage(props) {
     favoriteSet: props.favoriteSet,
     selectedSet: {},
     onRemove: canRemove ? removeTrack : undefined,
-    // 点任意一行：取整张歌单后从这首起播（和 Folia 的集合队列一致）。
+    // 同一个入口处理鼠标和回车。
     playTrack: function (list, track) { playWholePlaylist(false, track) },
     hasMore: props.online.playlistHasMore === true,
     loadingMore: props.online.playlistLoadingMore === true,

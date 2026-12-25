@@ -36,7 +36,7 @@ function P3Row(props) {
       onKeyDown: function (event) {
         if (event.key === 'Enter') {
           event.preventDefault()
-          p3PlayTrack(props.list, track)
+          playListNow(props.list, track)
         }
       },
     },
@@ -247,7 +247,7 @@ function P3List(props) {
   }, [props.loadingMore, items.length])
 
   useEffect(function () {
-    if (props.hasMore === true && items.length > 0 && total <= viewport + 400) requestMore()
+    if (!props.loadMoreError && props.hasMore === true && items.length > 0 && total <= viewport + 400) requestMore()
   }, [items.length, total, viewport, props.hasMore, props.loadingMore])
 
   return h(
@@ -259,7 +259,7 @@ function P3List(props) {
       onScroll: function (event) {
         var top = event.currentTarget.scrollTop
         setScrollTop(top)
-        if (top + viewport >= total - 400) requestMore()
+        if (!props.loadMoreError && top + viewport >= total - 400) requestMore()
       },
       onKeyDown: function (event) {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
@@ -299,7 +299,7 @@ function P3List(props) {
                 disabled: props.loadingMore === true || moreBusy,
                 title: props.loadMoreError || '',
                 onClick: requestMore,
-              }, props.loadingMore === true || moreBusy ? t('p3.loadingMore') : t('p3.loadMore')),
+              }, props.loadingMore === true || moreBusy ? t('p3.loadingMore') : props.loadMoreError ? t('p3.retry') : t('p3.loadMore')),
             ),
           )
         : null,

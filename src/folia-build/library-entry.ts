@@ -9,3 +9,5 @@ export { applyQueueBatchOperation } from '../../folia/src/utils/queueBatchOperat
 export { buildQueueSearchIndex, evaluateQueueSearch } from '../../folia/src/components/command-palette/queueSearch'
 export { serializeFoliaPlaylistFile, parseFoliaPlaylistFile, buildFoliaLocalMatchIndex, matchFoliaLocalSong } from '../../folia/src/services/foliaPlaylist/foliaPlaylistFile'
 export { moveQueueItemToNext, canSaveQueueAsPlaylist } from '../../folia/src/utils/queueReorder'
+export { syncRemainingCollectionPages } from '../../folia/src/library/core/collection/resource/onlineCollectionSync.service'
+export { matchTrackIndexes } from '../../folia/src/library/core/collection/collectionQuery'

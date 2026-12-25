@@ -3065,7 +3065,23 @@ var mseFallbackToken = -1
       var base = list.slice()
       var random = state.playMode === 'random'
       var table = random ? shuffledTable(base, base[at] || null) : base.slice()
-      load(random ? 0 : at, true, { baseQueue: base, queue: table, podcastMode: podcastMode === true })
+      var change = { baseQueue: base, queue: table, podcastMode: podcastMode === true }
+      load(random ? 0 : at, true, change)
+      // 只允许补齐这一次点播的原始队列。改序、删除、清空和下一次点播都会换掉数组。
+      return function appendPlaylistPage(more) {
+        if (!more.length) return true
+        var pending = pendingSelection && pendingSelection.replacement === change
+        if (!pending && (state.queue !== change.queue || (pendingSelection && pendingSelection.replacement))) return false
+        change.baseQueue = change.baseQueue.concat(more)
+        change.queue = change.queue.concat(random ? shuffledTable(more, null) : more)
+        if (!pending) {
+          state = playbackState.merge({ baseQueue: change.baseQueue, queue: change.queue })
+          emit()
+          sessionApi.savePlaybackState()
+          sessionApi.prefetchLyricsAround()
+        }
+        return true
+      }
     },
     /** Play an episode list without mixing it into the listener's music queue. */
     playPodcastList: function (list, at) {

@@ -9,6 +9,7 @@ function p3PlayList(list, index) {
     var start = list[at]
     list = list.filter(function (item) { return !item.unavailable })
     if (!list.length) return showToast(t('index.reconnect'))
+    if (start && start.unavailable) return showToast(t('index.reconnect'))
     at = Math.max(0, list.indexOf(start))
   }
   // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
@@ -19,8 +20,13 @@ function p3PlayList(list, index) {
     : list.map(function (item) {
         return item && typeof item === 'object' ? Object.assign({}, item, { sourcePlaylist: context }) : item
       })
-  player.playList(queue, at)
+  var append = player.playList(queue, at)
   if (queue[at] && queue[at].onlineProvider) rememberOnline(queue[at])
+  if (typeof append === 'function') return function (more) {
+    return append(more.filter(function (song) { return !song.unavailable }).map(function (song) {
+      return context ? Object.assign({}, song, { sourcePlaylist: context }) : song
+    }))
+  }
 }
 
 function p3PlayTrack(list, track) {

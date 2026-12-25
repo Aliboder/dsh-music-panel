@@ -650,7 +650,8 @@ assert.ok(textOf(onlineSearch).includes('Online Song'), 'online song search rend
       await waiting
       result = { liked: false }
     } else {
-      reads.push(path)
+      // 其他面板定时器也可能访问 Host，只统计这张歌单和红心的读取。
+      if (path === 'music/online/liked-ids' || path === 'music/online/playlist-songs') reads.push(path)
       result = path === 'music/online/liked-ids' ? { ids: ['online:netease:42'], whole: true } : { songs, trackCount: 1 }
     }
     return { ok: true, json: async () => ({ ok: true, ...result }) }
@@ -697,6 +698,11 @@ internals.p3RouteStore.set({ source: 'local', page: 'songs', filter: null, query
 // Play the middle track. Folia's queue is the whole queue in order, the playing row marked
 // where it stands: everything already played must still be there (the list used to drop it).
 internals.player.playList(TRACKS, 1)
+const appendPrevious = internals.player.playList(TRACKS.slice(0, 2), 1)
+assert.equal(appendPrevious([TRACKS[2]]), true)
+assert.equal(internals.player.getSnapshot().index, 1)
+internals.player.playList(TRACKS, 1)
+assert.equal(appendPrevious([TRACKS[0]]), false, 'late playlist pages never replace the newer queue')
 const queueTree = internals.QueuePanel({
   open: true,
   onClose: function () {},

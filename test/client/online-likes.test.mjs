@@ -307,3 +307,42 @@ test('清空时取消重试，旧账号状态、歌曲页和缓存都不能重�
   assert.equal(f.state().providers.netease, undefined)
   assert.deepEqual(f.shown(), [])
 })
+
+function enableCollectionSync(f) {
+  vm.runInContext(source('components/library/tools.bundle.js'), f.ctx)
+  const tools = f.ctx.createLibraryTools()
+  f.ctx.mpLibraryTools = () => ({ ...tools, syncRemainingCollectionPages: options =>
+    tools.syncRemainingCollectionPages({ ...options, wait: async () => {} }) })
+  f.ctx.p3OnlineTrackList = list => list.map(song => f.track(song.id))
+}
+
+test('4500 首歌补到末页，点播和检索共用补页，不重复请求', async () => {
+  const f = fixture('kugouLite', 4500)
+  enableCollectionSync(f)
+  await f.open()
+  const queue = f.shown()
+  const play = f.ctx.syncPlaylistPages(rows => queue.push(...rows.map(row => row.onlineId)))
+  assert.equal(f.ctx.syncPlaylistPages(null, () => false), play)
+  await play
+  assert.deepEqual(queue, [...f.data])
+  assert.deepEqual(f.shown(), [...f.data])
+  assert.equal(f.events.filter(e => e.endsWith('/playlist-songs')).length, 45)
+})
+
+test('补页失败只重试三次，点击重试后从原游标补齐并保留当前队列', async () => {
+  const f = fixture('netease', 305)
+  enableCollectionSync(f)
+  await f.open()
+  const queue = f.shown()
+  const get = f.ctx.getJson
+  let calls = 0
+  f.ctx.getJson = async () => { calls++; throw new Error('busy') }
+  await f.ctx.syncPlaylistPages(rows => queue.push(...rows.map(row => row.onlineId)))
+  assert.equal(calls, 4)
+  assert.equal(queue.length, 100)
+  assert.equal(f.state().playlistPageError, 'busy')
+  f.ctx.getJson = get
+  await f.ctx.loadMoreOnlinePlaylist()
+  assert.deepEqual(queue, [...f.data])
+  assert.equal(f.state().playlistPageError, '')
+})
