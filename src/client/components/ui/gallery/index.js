@@ -459,6 +459,11 @@ function ComponentGallery(props) {
           patch: function (patch) { setMotionPrefs(Object.assign({}, motionPrefs, patch)) },
         }), h(ComposerMotionControl, { prefs: { composerLyrics: false } })),
         h(GalleryCase, {
+            title: t('online.searchSource'), adapter: 'P3SearchSourceTabs',
+            code: "h(P3SearchSourceTabs, { source, providers, hasLocal, onChange })",
+        }, h(P3SearchSourceTabs, { source: 'local', hasLocal: true, onChange: function () {},
+          providers: { qq: { capabilities: { search: true }, loggedIn: true } } })),
+        h(GalleryCase, {
             title: t('batch.createAdd'), adapter: 'OnlineNewPlaylistRow',
             code: "h(OnlineNewPlaylistRow, { busy, create })",
         }, h(OnlineNewPlaylistRow, { busy: false, create: function () {} }), h(OnlineNewPlaylistRow, { busy: true })),

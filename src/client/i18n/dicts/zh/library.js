@@ -28,6 +28,7 @@ var MP_I18N_ZH_LIBRARY = {
     'online.takenDown': "已下架",
     'online.unplayable': "暂不可播放",
     'online.noPlayableLoaded': "已加载的歌曲均不可播放",
+    'online.searchSource': "搜索音源",
     'batch.open': "搜索与整理队列",
     'batch.find': "搜索歌曲、歌手、专辑或序号",
     'batch.next': "接下来播放",

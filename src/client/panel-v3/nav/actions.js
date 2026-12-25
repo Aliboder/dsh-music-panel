@@ -58,8 +58,20 @@ function p3SetSearchQuery(value) {
     p3OpenSearch()
     search = p3SearchStore.get()
   }
-  p3SearchStore.set({ query: text, submittedQuery: text, source: p3BrowseStore.get().source })
+  p3SearchStore.set({ query: text, submittedQuery: text, source: search.source || p3BrowseStore.get().source })
   p3SyncNav({ scroll: false })
+}
+
+function p3SelectSearchSource(source) {
+  var search = p3SearchStore.get()
+  if (!search.open || !source || source === search.source) return
+  // 只切换本次搜索。退出后仍回到进入搜索的浏览页。
+  onlineSearchToken += 1
+  onlineStore.set({ phase: 'idle', query: '', results: [], searchTotal: 0, searchPage: 1,
+    searchHasMore: false, searchLoadingMore: false, error: '' })
+  p3SearchStore.set({ source: source, scroll: 0 })
+  p3SearchKindStore.set(function () { return 'song' })
+  p3SyncNav()
 }
 
 function p3SetSearchKind(kind) {

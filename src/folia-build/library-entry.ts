@@ -12,3 +12,4 @@ export { moveQueueItemToNext, canSaveQueueAsPlaylist } from '../../folia/src/uti
 export { syncRemainingCollectionPages } from '../../folia/src/library/core/collection/resource/onlineCollectionSync.service'
 export { matchTrackIndexes } from '../../folia/src/library/core/collection/collectionQuery'
 export * from '../../folia/src/library/core/collection/mutations/collectionSaves.service'
+export { resolveParticipants } from '../../folia/src/services/onlineMusic/crossSource'

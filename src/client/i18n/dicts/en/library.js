@@ -28,6 +28,7 @@ var MP_I18N_EN_LIBRARY = {
     'online.takenDown': "Taken down",
     'online.unplayable': "Unavailable",
     'online.noPlayableLoaded': "None of the loaded tracks can play",
+    'online.searchSource': "Search source",
     'batch.open': "Search and edit queue",
     'batch.find': "Search title, artist, album or number",
     'batch.next': "Play next",

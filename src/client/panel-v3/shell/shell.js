@@ -184,6 +184,10 @@ function P3Shell() {
     h('div', { className: 'mpv3-workspace' },
       h('div', { className: 'mpv3-main' },
         !search.open && !collection.snapshot ? h(P3ViewBar, { library: library, online: online }) : null,
+        route.page === 'search' && route.query ? h(P3SearchSourceTabs, {
+          source: route.source, providers: online.providers || {}, hasLocal: !!(library.tracks && library.tracks.length),
+          onChange: p3SelectSearchSource,
+        }) : null,
         h(P3Content, { library: library, online: online, prefs: prefs }),
       ),
       h(QueuePanel, { open: queueOpen, onClose: function () { setQueueOpen(false) }, onLocate: function () { p3LocateCurrent(snap); setQueueOpen(false) } }),

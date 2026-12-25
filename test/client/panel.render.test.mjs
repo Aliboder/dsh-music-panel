@@ -810,6 +810,21 @@ internals.p3SelectBrowseTab('songs')
 internals.p3OpenSearch()
 internals.p3SetSearchQuery('Alpha')
 assert.equal(internals.p3RouteStore.get().page, 'search', 'typing opens the search view')
+{
+  const info = { capabilities: { search: true }, loggedIn: true }
+  assert.deepEqual(internals.p3SearchSources('local', {
+    qq: info, hidden: { ...info, enabled: false }, offline: { ...info, configured: false },
+    guest: { ...info, loggedIn: false }, partial: { ...info, searchKinds: ['album'] },
+    anonymous: { ...info, requiresAccount: false, loggedIn: false }, matching: { ...info, matchingOnly: true },
+  }, true), ['local', 'qq', 'anonymous'])
+  internals.p3SelectSearchSource('qq')
+  assert.equal(internals.p3RouteStore.get().query, 'Alpha')
+  internals.p3SetSearchQuery('Beta')
+  assert.equal(internals.p3RouteStore.get().source, 'qq')
+  internals.p3GoBack()
+  assert.equal(internals.p3RouteStore.get().source, 'local')
+  internals.p3SetSearchQuery('Alpha')
+}
 assert.ok(!classesOf(internals.P3Shell()).has('mpv3-tabs'), 'search view hides the library tabs')
 
 internals.p3PushCollection({ type: 'artist', source: 'local', id: 'Artist A', param: 'Artist A', name: 'Artist A', artist: 'Artist A' })

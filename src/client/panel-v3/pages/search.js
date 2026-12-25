@@ -87,6 +87,35 @@ function P3LxSearchPage(props) {
   )
 }
 
+function p3SearchSources(active, providers, hasLocal) {
+  var declarations = Object.keys(providers).filter(function (id) {
+    var info = providers[id]
+    return id !== 'local' && info && info.capabilities && info.capabilities.search &&
+      (!Array.isArray(info.searchKinds) || info.searchKinds.indexOf('song') >= 0)
+  }).map(function (id) {
+    return { sourceId: id, checksAvailability: true,
+      access: providers[id].requiresAccount === false ? 'anonymous' : 'account' }
+  })
+  var ready = mpLibraryTools().resolveParticipants(declarations, function (item) {
+    var info = providers[item.sourceId]
+    return { enabled: info.enabled !== false && !info.matchingOnly && info.hydration !== 'loading',
+      matchingOnly: !!info.matchingOnly, signedIn: info.loggedIn === true,
+      availability: { configured: info.configured !== false && (!info.availability || info.availability.configured !== false) } }
+  }, 'search').ready
+  if (hasLocal || active === 'local') ready.unshift('local')
+  if (ready.indexOf(active) < 0) ready.unshift(active)
+  return ready
+}
+
+function P3SearchSourceTabs(props) {
+  var ids = p3SearchSources(props.source, props.providers, props.hasLocal)
+  if (ids.length < 2) return null
+  return h('div', { className: 'mpv3-viewbar', style: { overflowX: 'auto', flexShrink: 0 } },
+    h(KitSegmentedTabs, { label: t('online.searchSource'), size: 'sm', value: props.source,
+      items: ids.map(function (id) { return { value: id, label: p3SourceLabel(id) } }),
+      onChange: props.onChange }))
+}
+
 function P3SearchPage(props) {
   var route = props.route
   var query = String(route.query || '').trim()
