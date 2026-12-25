@@ -321,6 +321,25 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
       }
     }
 
+    if (pathname === '/online/playlist-create' && method === 'POST') {
+      let body
+      try { body = await readJson(req) } catch { return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON') }
+      const provider = String(body?.provider || '')
+      const name = typeof body?.name === 'string' ? body.name.trim() : ''
+      if (!isOnlineSource(provider) || !name || omni.capabilities(provider)?.playlistCreate !== true) {
+        return err(res, 400, 'BAD_REQUEST', '名称为空或该平台不支持创建歌单')
+      }
+      try {
+        const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+        const session = providerStore === undefined ? {} : await providerStore.session(provider)
+        const playlist = await omni.createPlaylist(provider, { cookie, session }, name)
+        if (!playlist?.id) throw new Error('平台未返回歌单编号，请先刷新我的歌单')
+        return ok(res, 200, { ok: true, playlist })
+      } catch (error) {
+        return err(res, 502, 'PLAYLIST_CREATE_FAILED', error instanceof Error ? error.message : '创建歌单失败')
+      }
+    }
+
     if (pathname === '/online/playlist-add' && method === 'POST') {
       let body
       try {

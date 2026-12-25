@@ -6,7 +6,7 @@
  */
 import { MusicError } from '../../../../services/core/errors.js'
 import { hasMethod, foliaError } from '../errors.js'
-import { albumCardOf, playlistCardOf, playlistRowOf, songsPageOf } from '../dto.js'
+import { albumCardOf, playlistRowOf, songsPageOf } from '../dto.js'
 
 export function applyLibraryFamily(source, ctx) {
   const { declared, state, sourceId, texts, PAGE_SIZE, allPages, rememberCollection, collectionOf, fullSongOf, canAddToPlaylist, currentAccountId, families } = ctx
@@ -124,7 +124,7 @@ export function applyLibraryFamily(source, ctx) {
     source.createPlaylist = async (ctx, name) => {
       try {
         const made = await mutations.createPlaylist(String(name ?? ''))
-        return made ? playlistCardOf(made, sourceId, texts) : null
+        return made ? playlistRowOf(rememberCollection(made), sourceId, texts, canAddToPlaylist) : null
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }

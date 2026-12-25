@@ -35,6 +35,7 @@ export function declaredCapabilities(caps) {
     playlistSongs: hasMethod(catalog, 'getPlaylistTracks'),
     likes: hasMethod(library, 'getLikedSongIds'),
     likeWrite: hasMethod(mutations, 'likeSong'),
+    playlistCreate: hasMethod(mutations, 'createPlaylist'),
     playlistAdd: hasMethod(mutations, 'updatePlaylistTracks'),
     artists: hasMethod(catalog, 'getArtistDetail') || hasMethod(catalog, 'getArtistSongs'),
     albums: hasMethod(catalog, 'getAlbumDetail') || hasMethod(catalog, 'getAlbumTracks'),

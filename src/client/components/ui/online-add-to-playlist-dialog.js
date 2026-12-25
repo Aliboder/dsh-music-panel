@@ -69,6 +69,16 @@ async function addOnlineSongs(owner, playlist, rows, report) {
   }
 }
 
+function OnlineNewPlaylistRow(props) {
+  var name = useState('')
+  var value = name[0].trim()
+  return h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+    h(KitInput, { value: name[0], label: t('v2.playlistName'), placeholder: t('v2.playlistName'),
+      disabled: props.busy, onChange: name[1] }),
+    h(Button, { variant: 'outline', size: 'sm', disabled: props.busy || !value,
+      onClick: function () { props.create(value) } }, t('batch.createAdd')))
+}
+
 function OnlineAddToPlaylistDialog(props) {
   var layer = props.layer || {}
   var target = onlineAddTarget(layer.props)
@@ -118,14 +128,24 @@ function OnlineAddToPlaylistDialog(props) {
     [provider],
   )
 
-  async function add(playlist) {
+  var capabilities = (onlineStore.get().providers[provider] || {}).capabilities || {}
+  async function add(playlist, newName) {
     if (!song || writing.current) return
     writing.current = true
-    setBusy(String(playlist.id))
+    setBusy(newName ? 'creating' : String(playlist.id))
     setError('')
     progress[1]('')
     var confirmed = ''
+    var created = false
     try {
+      if (newName) {
+        if (!onlineSessionCurrent(owner)) throw new Error(t('batch.accountChanged'))
+        var made = await postJson(API + 'online/playlist-create', { provider: provider, name: newName })
+        if (!onlineSessionCurrent(owner)) throw new Error(t('batch.accountChanged'))
+        playlist = made.playlist
+        created = true
+        setPlaylists([playlist].concat(playlists))
+      }
       await addOnlineSongs(owner, playlist, rows, function (sent, total) {
         confirmed = t('batch.addConfirmed', { sent: sent, total: total })
         progress[1](confirmed)
@@ -135,6 +155,10 @@ function OnlineAddToPlaylistDialog(props) {
       showToast(t('sheet.addedToPlaylist'))
     } catch (addError) {
       var message = (confirmed ? confirmed + ' · ' : '') + errorText(addError)
+      if (created && onlineSessionCurrent(owner)) {
+        message = t('batch.created', { name: newName }) + ' · ' + message
+        if (!confirmed && onlineStore.get().provider === provider) void loadMyPlaylists(provider)
+      }
       if (topLayer() !== layer) showToast(message)
       setError(message)
       if (confirmed || !onlineSessionCurrent(owner)) setPhase('error')
@@ -154,6 +178,9 @@ function OnlineAddToPlaylistDialog(props) {
       { className: 'mp-set-card-body mp-pick-list' },
       phase === 'loading'
         ? h('div', { className: 'mp-folder-state' }, h(Spinner), h('span', null, t('sheet.loadingPlaylists')))
+        : null,
+      phase === 'ready' && capabilities.playlistCreate && capabilities.playlistAdd
+        ? h(OnlineNewPlaylistRow, { key: playlists.length, busy: !!busy, create: function (name) { void add(null, name) } })
         : null,
       busy && progress[0] ? h('div', { role: 'status' }, progress[0]) : null,
       error ? h('div', { className: 'mp-online-error' }, error) : null,

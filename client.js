@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "8ca1e773b09f"
+    var CLIENT_BUILD = "5e52c2f99bb7"
 
     // ── src/client/app/runtime.js
     /**
@@ -1927,6 +1927,8 @@ window.__ModuleLoader__.load({
         'batch.partialPlaylist': "歌单尚未读完，请从中断处重试",
         'batch.addConfirmed': "已确认添加 {sent}/{total} 首",
         'batch.accountChanged': "账号已切换，请重新打开歌单",
+        'batch.createAdd': "新建并添加",
+        'batch.created': "歌单「{name}」已建好，可在列表中继续添加",
         'batch.open': "搜索与整理队列",
         'batch.find': "搜索歌曲、歌手、专辑或序号",
         'batch.next': "接下来播放",
@@ -4332,6 +4334,8 @@ window.__ModuleLoader__.load({
         'batch.partialPlaylist': "Playlist incomplete. Retry to resume.",
         'batch.addConfirmed': "Confirmed {sent}/{total} added",
         'batch.accountChanged': "Account changed. Reopen the playlist.",
+        'batch.createAdd': "Create and add",
+        'batch.created': "Created “{name}”. Select it to add songs.",
         'batch.open': "Search and edit queue",
         'batch.find': "Search title, artist, album or number",
         'batch.next': "Play next",
@@ -44529,6 +44533,10 @@ window.__ModuleLoader__.load({
               patch: function (patch) { setMotionPrefs(Object.assign({}, motionPrefs, patch)) },
             }), h(ComposerMotionControl, { prefs: { composerLyrics: false } })),
             h(GalleryCase, {
+                title: t('batch.createAdd'), adapter: 'OnlineNewPlaylistRow',
+                code: "h(OnlineNewPlaylistRow, { busy, create })",
+            }, h(OnlineNewPlaylistRow, { busy: false, create: function () {} }), h(OnlineNewPlaylistRow, { busy: true })),
+            h(GalleryCase, {
                 title: t('batch.open'), adapter: 'QueueManagerButton',
                 code: "h(QueueManagerButton, { snap })",
             }, h(QueueManagerButton, { snap: { index: -1, queue: [] } }),
@@ -66498,6 +66506,16 @@ window.__ModuleLoader__.load({
       }
     }
 
+    function OnlineNewPlaylistRow(props) {
+      var name = useState('')
+      var value = name[0].trim()
+      return h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+        h(KitInput, { value: name[0], label: t('v2.playlistName'), placeholder: t('v2.playlistName'),
+          disabled: props.busy, onChange: name[1] }),
+        h(Button, { variant: 'outline', size: 'sm', disabled: props.busy || !value,
+          onClick: function () { props.create(value) } }, t('batch.createAdd')))
+    }
+
     function OnlineAddToPlaylistDialog(props) {
       var layer = props.layer || {}
       var target = onlineAddTarget(layer.props)
@@ -66547,14 +66565,24 @@ window.__ModuleLoader__.load({
         [provider],
       )
 
-      async function add(playlist) {
+      var capabilities = (onlineStore.get().providers[provider] || {}).capabilities || {}
+      async function add(playlist, newName) {
         if (!song || writing.current) return
         writing.current = true
-        setBusy(String(playlist.id))
+        setBusy(newName ? 'creating' : String(playlist.id))
         setError('')
         progress[1]('')
         var confirmed = ''
+        var created = false
         try {
+          if (newName) {
+            if (!onlineSessionCurrent(owner)) throw new Error(t('batch.accountChanged'))
+            var made = await postJson(API + 'online/playlist-create', { provider: provider, name: newName })
+            if (!onlineSessionCurrent(owner)) throw new Error(t('batch.accountChanged'))
+            playlist = made.playlist
+            created = true
+            setPlaylists([playlist].concat(playlists))
+          }
           await addOnlineSongs(owner, playlist, rows, function (sent, total) {
             confirmed = t('batch.addConfirmed', { sent: sent, total: total })
             progress[1](confirmed)
@@ -66564,6 +66592,10 @@ window.__ModuleLoader__.load({
           showToast(t('sheet.addedToPlaylist'))
         } catch (addError) {
           var message = (confirmed ? confirmed + ' · ' : '') + errorText(addError)
+          if (created && onlineSessionCurrent(owner)) {
+            message = t('batch.created', { name: newName }) + ' · ' + message
+            if (!confirmed && onlineStore.get().provider === provider) void loadMyPlaylists(provider)
+          }
           if (topLayer() !== layer) showToast(message)
           setError(message)
           if (confirmed || !onlineSessionCurrent(owner)) setPhase('error')
@@ -66583,6 +66615,9 @@ window.__ModuleLoader__.load({
           { className: 'mp-set-card-body mp-pick-list' },
           phase === 'loading'
             ? h('div', { className: 'mp-folder-state' }, h(Spinner), h('span', null, t('sheet.loadingPlaylists')))
+            : null,
+          phase === 'ready' && capabilities.playlistCreate && capabilities.playlistAdd
+            ? h(OnlineNewPlaylistRow, { key: playlists.length, busy: !!busy, create: function (name) { void add(null, name) } })
             : null,
           busy && progress[0] ? h('div', { role: 'status' }, progress[0]) : null,
           error ? h('div', { className: 'mp-online-error' }, error) : null,

@@ -23,6 +23,8 @@ var MP_I18N_EN_LIBRARY = {
     'batch.partialPlaylist': "Playlist incomplete. Retry to resume.",
     'batch.addConfirmed': "Confirmed {sent}/{total} added",
     'batch.accountChanged': "Account changed. Reopen the playlist.",
+    'batch.createAdd': "Create and add",
+    'batch.created': "Created “{name}”. Select it to add songs.",
     'batch.open': "Search and edit queue",
     'batch.find': "Search title, artist, album or number",
     'batch.next': "Play next",

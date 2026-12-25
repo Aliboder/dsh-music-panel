@@ -23,6 +23,8 @@ var MP_I18N_ZH_LIBRARY = {
     'batch.partialPlaylist': "歌单尚未读完，请从中断处重试",
     'batch.addConfirmed': "已确认添加 {sent}/{total} 首",
     'batch.accountChanged': "账号已切换，请重新打开歌单",
+    'batch.createAdd': "新建并添加",
+    'batch.created': "歌单「{name}」已建好，可在列表中继续添加",
     'batch.open': "搜索与整理队列",
     'batch.find': "搜索歌曲、歌手、专辑或序号",
     'batch.next': "接下来播放",

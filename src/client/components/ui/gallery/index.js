@@ -459,6 +459,10 @@ function ComponentGallery(props) {
           patch: function (patch) { setMotionPrefs(Object.assign({}, motionPrefs, patch)) },
         }), h(ComposerMotionControl, { prefs: { composerLyrics: false } })),
         h(GalleryCase, {
+            title: t('batch.createAdd'), adapter: 'OnlineNewPlaylistRow',
+            code: "h(OnlineNewPlaylistRow, { busy, create })",
+        }, h(OnlineNewPlaylistRow, { busy: false, create: function () {} }), h(OnlineNewPlaylistRow, { busy: true })),
+        h(GalleryCase, {
             title: t('batch.open'), adapter: 'QueueManagerButton',
             code: "h(QueueManagerButton, { snap })",
         }, h(QueueManagerButton, { snap: { index: -1, queue: [] } }),
