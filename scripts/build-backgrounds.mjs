@@ -63,6 +63,11 @@ try {
           context.onResolve({ filter: /^\.\/registry$/ }, args => {
             if (args.importer.endsWith('VisualizerRenderer.tsx') || args.importer.endsWith('beatClockTargets.ts')) return { path: join(ROOT, 'src/folia-adapters/components/visualizer/registry.tsx') }
           })
+          context.onResolve({ filter: /^\.\/imageUpload$/ }, args => {
+            if (/[\\/]backgrounds[\\/]monet[\\/]tuning\.ts$/.test(args.importer)) {
+              return { path: join(ROOT, 'src/folia-adapters/components/visualizer/backgrounds/monet/imageUpload.ts') }
+            }
+          })
           // 对应 Vite 的 eager glob，只加载舞台用到的样式 tuning，不加载任何设置窗口。
           context.onLoad({ filter: /[\\/]visualizer[\\/]tuningRegistry\.ts$/ }, ({ path }) => {
             const dir = dirname(path)

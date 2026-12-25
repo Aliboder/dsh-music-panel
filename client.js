@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.6"
-    var CLIENT_BUILD = "8c71a234647d"
+    var CLIENT_BUILD = "1ef2b81cde22"
 
     // ── src/client/app/runtime.js
     /**
@@ -3003,6 +3003,8 @@ window.__ModuleLoader__.load({
         'settings.nebbiaDewGlint': '水珠高光',
         'settings.nebbiaSnow': '雪花',
         'settings.nebbiaSnowSize': '雪花大小',
+        'settings.nebbiaSnowGroundMelt': '地面积雪消融速度',
+        'settings.nebbiaSnowGroundLight': '雪地亮度',
         'settings.nebbiaSnowMelt': '融化速度',
         'settings.temperaTuning': '凝彩参数',
         'settings.temperaImagePool': '画布图片',
@@ -3528,6 +3530,77 @@ window.__ModuleLoader__.load({
     var MP_I18N_ZH_SHEET = {
         'settings.nebbiaBehindSnow': '雪夜街道',
         'sheet.globalLyricsSize': '全局歌词字号',
+        'sheet.bg_useCoverColorBg': "封面取色",
+        'sheet.bg_opacity': "背景不透明度",
+        'sheet.bg_disableGeometricBackground': "隐藏几何图形",
+        'sheet.bg_disableVignette': "关闭暗角",
+        'sheet.bg_backgroundSource': "背景图片",
+        'sheet.bg_imageSource': "背景图片",
+        'sheet.bg_cover-derived': "专辑封面",
+        'sheet.bg_uploaded-global': "自定义图片",
+        'sheet.bg_backgroundLayout': "构图",
+        'sheet.bg_full-overlay': "全幅",
+        'sheet.bg_half-pane-gradient': "半幅渐变",
+        'sheet.bg_backgroundBlurPx': "模糊半径",
+        'sheet.bg_backgroundOverlayOpacity': "遮罩不透明度",
+        'sheet.bg_backgroundGrayscale': "灰度",
+        'sheet.bg_backgroundSaturation': "饱和度",
+        'sheet.bg_backgroundWash': "染色强度",
+        'sheet.bg_backgroundHalfPaneOffsetX': "横向位置",
+        'sheet.bg_backgroundWashColorMode': "染色来源",
+        'sheet.bg_theme': "跟随主题",
+        'sheet.bg_custom': "自定义",
+        'sheet.bg_backgroundWashCustomColor': "自定义颜色",
+        'sheet.bg_backgroundDriftEnabled': "缓慢漂移",
+        'sheet.bg_backgroundDriftStrength': "漂移幅度",
+        'sheet.bg_backgroundStreaksEnabled': "竖向纹理",
+        'sheet.bg_effect': "图像效果",
+        'sheet.bg_dithering': "抖色",
+        'sheet.bg_fluted-glass': "长虹玻璃",
+        'sheet.bg_paper-texture': "纸张纹理",
+        'sheet.bg_halftone-dots': "半调网点",
+        'sheet.bg_lens-distortion': "镜头畸变",
+        'sheet.bg_ditheringType': "抖色矩阵",
+        'sheet.bg_size': "颗粒大小",
+        'sheet.bg_colorSteps': "色阶数量",
+        'sheet.bg_originalColors': "保留原色",
+        'sheet.bg_inverted': "反色",
+        'sheet.bg_flutedGlassSize': "玻璃条宽度",
+        'sheet.bg_flutedGlassDistortion': "扭曲",
+        'sheet.bg_flutedGlassBlur': "模糊",
+        'sheet.bg_paperTextureContrast': "对比度",
+        'sheet.bg_paperTextureRoughness': "粗糙度",
+        'sheet.bg_paperTextureFiber': "纤维",
+        'sheet.bg_halftoneDotsSize': "网点大小",
+        'sheet.bg_halftoneDotsRadius': "半径",
+        'sheet.bg_halftoneDotsContrast': "对比度",
+        'sheet.bg_halftoneDotsOriginalColors': "保留原色",
+        'sheet.bg_halftoneDotsInverted': "反色",
+        'sheet.bg_lensDistortionSpread': "范围",
+        'sheet.bg_lensDistortionBulge': "凸起",
+        'sheet.bg_lensDistortionDispersion': "色散",
+        'sheet.bg_overlayEnabled': "遮罩",
+        'sheet.bg_overlayOpacity': "遮罩不透明度",
+        'sheet.bg_dynamicOnlyInPlayer': "仅在播放页显示动态背景",
+        'sheet.bg_enhancedBeatResponse': "增强节拍响应",
+        'sheet.bg_ditheringSpeed': "抖色速度",
+        'sheet.bg_ditheringAudioSpeed': "抖色随音乐加速",
+        'sheet.bg_ditheringSize': "抖色颗粒",
+        'sheet.bg_ditheringOpacity': "抖色不透明度",
+        'sheet.bg_meshSpeed': "网格速度",
+        'sheet.bg_meshAudioSpeed': "网格随音乐加速",
+        'sheet.bg_meshDistortion': "网格扭曲",
+        'sheet.bg_meshSwirl': "旋涡",
+        'sheet.bg_blank': "纯色静态背景",
+        'sheet.bg_upload': "选择图片",
+        'sheet.bg_shared': "莫奈和漫游共用这张背景图",
+        'sheet.bg_remove': "移除",
+        'sheet.bg_add': "保存",
+        'sheet.bg_note': "备注",
+        'sheet.bg_select': "已存网页",
+        'sheet.bg_invalid': "请输入有效的网页地址",
+        'sheet.bg_reset': "重置此背景参数",
+        'sheet.bg_apply': "应用",
         'sheet.lyricBeat': '智能动感（轻量节拍）',
         'sheet.beatEffect_sonnetLensTear': "推镜裂光",
         'sheet.beatEffect_dioramaRipple': "水镜涟漪",
@@ -5502,6 +5575,8 @@ window.__ModuleLoader__.load({
         'settings.nebbiaDewGlint': 'Dew glint',
         'settings.nebbiaSnow': 'Snow',
         'settings.nebbiaSnowSize': 'Snowflake size',
+        'settings.nebbiaSnowGroundMelt': 'Ground snow melt speed',
+        'settings.nebbiaSnowGroundLight': 'Snow ground brightness',
         'settings.nebbiaSnowMelt': 'Melt speed',
         'settings.temperaTuning': 'Tempera tuning',
         'settings.temperaImagePool': 'Canvas images',
@@ -6027,6 +6102,77 @@ window.__ModuleLoader__.load({
     var MP_I18N_EN_SHEET = {
         'settings.nebbiaBehindSnow': 'Snowy street',
         'sheet.globalLyricsSize': 'Lyric size',
+        'sheet.bg_useCoverColorBg': "Cover colors",
+        'sheet.bg_opacity': "Background opacity",
+        'sheet.bg_disableGeometricBackground': "Hide geometric shapes",
+        'sheet.bg_disableVignette': "Disable vignette",
+        'sheet.bg_backgroundSource': "Background image",
+        'sheet.bg_imageSource': "Background image",
+        'sheet.bg_cover-derived': "Cover",
+        'sheet.bg_uploaded-global': "Custom image",
+        'sheet.bg_backgroundLayout': "Layout",
+        'sheet.bg_full-overlay': "Full",
+        'sheet.bg_half-pane-gradient': "Half pane",
+        'sheet.bg_backgroundBlurPx': "Blur radius",
+        'sheet.bg_backgroundOverlayOpacity': "Overlay opacity",
+        'sheet.bg_backgroundGrayscale': "Grayscale",
+        'sheet.bg_backgroundSaturation': "Saturation",
+        'sheet.bg_backgroundWash': "Wash",
+        'sheet.bg_backgroundHalfPaneOffsetX': "Horizontal offset",
+        'sheet.bg_backgroundWashColorMode': "Wash color",
+        'sheet.bg_theme': "Theme",
+        'sheet.bg_custom': "Custom",
+        'sheet.bg_backgroundWashCustomColor': "Custom color",
+        'sheet.bg_backgroundDriftEnabled': "Slow drift",
+        'sheet.bg_backgroundDriftStrength': "Drift strength",
+        'sheet.bg_backgroundStreaksEnabled': "Vertical streaks",
+        'sheet.bg_effect': "Image effect",
+        'sheet.bg_dithering': "Dithering",
+        'sheet.bg_fluted-glass': "Fluted glass",
+        'sheet.bg_paper-texture': "Paper texture",
+        'sheet.bg_halftone-dots': "Halftone",
+        'sheet.bg_lens-distortion': "Lens distortion",
+        'sheet.bg_ditheringType': "Dither matrix",
+        'sheet.bg_size': "Grain size",
+        'sheet.bg_colorSteps': "Color steps",
+        'sheet.bg_originalColors': "Original colors",
+        'sheet.bg_inverted': "Invert",
+        'sheet.bg_flutedGlassSize': "Flute size",
+        'sheet.bg_flutedGlassDistortion': "Distortion",
+        'sheet.bg_flutedGlassBlur': "Blur",
+        'sheet.bg_paperTextureContrast': "Contrast",
+        'sheet.bg_paperTextureRoughness': "Roughness",
+        'sheet.bg_paperTextureFiber': "Fiber",
+        'sheet.bg_halftoneDotsSize': "Dot size",
+        'sheet.bg_halftoneDotsRadius': "Radius",
+        'sheet.bg_halftoneDotsContrast': "Contrast",
+        'sheet.bg_halftoneDotsOriginalColors': "Original colors",
+        'sheet.bg_halftoneDotsInverted': "Invert",
+        'sheet.bg_lensDistortionSpread': "Spread",
+        'sheet.bg_lensDistortionBulge': "Bulge",
+        'sheet.bg_lensDistortionDispersion': "Dispersion",
+        'sheet.bg_overlayEnabled': "Overlay",
+        'sheet.bg_overlayOpacity': "Overlay opacity",
+        'sheet.bg_dynamicOnlyInPlayer': "Animate only in player",
+        'sheet.bg_enhancedBeatResponse': "Enhanced beat response",
+        'sheet.bg_ditheringSpeed': "Dither speed",
+        'sheet.bg_ditheringAudioSpeed': "Dither audio speed",
+        'sheet.bg_ditheringSize': "Dither size",
+        'sheet.bg_ditheringOpacity': "Dither opacity",
+        'sheet.bg_meshSpeed': "Mesh speed",
+        'sheet.bg_meshAudioSpeed': "Mesh audio speed",
+        'sheet.bg_meshDistortion': "Mesh distortion",
+        'sheet.bg_meshSwirl': "Swirl",
+        'sheet.bg_blank': "Solid background",
+        'sheet.bg_upload': "Choose image",
+        'sheet.bg_shared': "Shared by both image backgrounds",
+        'sheet.bg_remove': "Remove",
+        'sheet.bg_add': "Save",
+        'sheet.bg_note': "Note",
+        'sheet.bg_select': "Saved pages",
+        'sheet.bg_invalid': "Enter a valid web address",
+        'sheet.bg_reset': "Reset this background",
+        'sheet.bg_apply': "Apply",
         'sheet.lyricBeat': 'Beat effects (lightweight)',
         'sheet.beatEffect_sonnetLensTear': "Lens Tear",
         'sheet.beatEffect_dioramaRipple': "Mirror Ripples",
@@ -22670,8 +22816,10 @@ window.__ModuleLoader__.load({
       }
       var background = useMemo(function () {
         if (!FOLIA_BG) return undefined
-        return foliaBackgroundConfig(mpLookId(MP_BG_MODES, prefs.bgMode), prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource)
-      }, [prefs.bgMode, prefs.bgUrl, prefs.latentDisplayMode, prefs.latentColorSource])
+        return foliaBackgroundConfig(mpLookId(MP_BG_MODES, prefs.bgMode), prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource, prefs)
+      }, [prefs.bgMode, prefs.bgUrl, prefs.bgUrls, prefs.bgUrlSelectedId, prefs.latentDisplayMode, prefs.latentColorSource,
+        prefs.commonBackgroundTuning, prefs.monetBackgroundImage, prefs.monetBackgroundTuning, prefs.nomandBackgroundTuning,
+        prefs.latentBackgroundTuning, prefs.soraBackgroundTuning])
       // 让原版注册表按当前场景和调校筛选效果。外部歌词没有本机音频时钟。
       useLayoutEffect(function () {
         if (!prefs.lyricBeatEnabled || props.external || !props.trackPath || !styles.createStageBeatClock || !FOLIA_BG) return
@@ -23005,36 +23153,39 @@ window.__ModuleLoader__.load({
 
     // ── src/client/render/folia/folia-backdrop.js
     // VisualizerRenderer 按 entry.background 和 tuning 决定是否绘制及如何覆盖共用背景。
-    /** Modes the player sheet offers; ids match Folia's registry. */
     var FOLIA_BG_NONE = 'none'
 
-    function foliaBackgroundConfig(mode, url, transparent, latentDisplayMode, latentColorSource) {
-      if (FOLIA_BG === null) return null
+    function foliaBackgroundConfig(mode, url, transparent, latentDisplayMode, latentColorSource, prefs) {
+      if (!FOLIA_BG) return null
+      prefs = prefs || {}
       var resolved = mode === FOLIA_BG_NONE ? FOLIA_BG.DEFAULT_VISUALIZER_BACKGROUND_MODE : mode
-      var items = typeof url === 'string' && url.trim() !== ''
-        ? [{ id: 'custom', url: url.trim(), note: '' }]
-        : []
+      var items = Array.isArray(prefs.bgUrls) ? prefs.bgUrls.map(FOLIA_BG.sanitizeUrlBackgroundItem).filter(Boolean) : []
+      if (!items.length && typeof url === 'string' && url.trim()) {
+        var legacy = FOLIA_BG.sanitizeUrlBackgroundItem({ id: 'custom', url: url })
+        if (legacy) items.push(legacy)
+      }
+      var selected = items.find(function (item) { return item.id === prefs.bgUrlSelectedId }) || items[0]
+      var common = prefs.commonBackgroundTuning || {}
       return {
         mode: resolved,
         transparent: transparent === true || mode === FOLIA_BG_NONE,
+        customImage: prefs.monetBackgroundImage && prefs.monetBackgroundImage.url ? prefs.monetBackgroundImage : null,
         common: {
-          useCoverColorBg: true,
-          opacity: 0.75,
-          disableGeometricBackground: false,
-          disableVignette: false,
+          useCoverColorBg: common.useCoverColorBg !== false,
+          opacity: Number.isFinite(common.opacity) ? Math.max(0, Math.min(1, common.opacity)) : 0.75,
+          disableGeometricBackground: common.disableGeometricBackground === true,
+          disableVignette: common.disableVignette === true,
         },
         latent: {
-          tuning: Object.assign({}, FOLIA_BG.DEFAULT_LATENT_BACKGROUND_TUNING, {
-            displayMode: latentDisplayMode === 'dithering' || latentDisplayMode === 'mesh'
-              ? latentDisplayMode
-              : 'both',
-            colorSource: latentColorSource === 'cover-only' ? 'cover-only' : 'cover-theme',
-          }),
+          tuning: FOLIA_BG.resolveStoredLatentBackgroundTuning(Object.assign({}, prefs.latentBackgroundTuning, {
+            displayMode: latentDisplayMode,
+            colorSource: latentColorSource,
+          })),
         },
-        monet: { tuning: FOLIA_BG.DEFAULT_MONET_BACKGROUND_TUNING },
-        nomand: { tuning: FOLIA_BG.DEFAULT_NOMAND_BACKGROUND_TUNING },
-        sora: { tuning: FOLIA_BG.DEFAULT_SORA_BACKGROUND_TUNING },
-        url: { items: items, selectedId: items.length > 0 ? 'custom' : null },
+        monet: { tuning: FOLIA_BG.resolveStoredMonetBackgroundTuning(prefs.monetBackgroundTuning || {}) },
+        nomand: { tuning: FOLIA_BG.resolveStoredNomandBackgroundTuning(prefs.nomandBackgroundTuning || {}) },
+        sora: { tuning: { blank: !!prefs.soraBackgroundTuning && prefs.soraBackgroundTuning.blank === true } },
+        url: { items: items, selectedId: selected ? selected.id : null },
       }
     }
 
@@ -23234,6 +23385,8 @@ window.__ModuleLoader__.load({
         snow: 1,
         snowSize: 1,
         snowMelt: 1,
+        snowGroundMelt: 1,
+        snowGroundLight: 0.55,
       },
       /** Folia metaphor's tuning; defaults mirror DEFAULT_METAPHOR_TUNING. */
       metaphorTuning: {
@@ -23503,6 +23656,13 @@ window.__ModuleLoader__.load({
       latentColorSource: 'cover-theme',
       /** URL for the Folia "url" (embedded) background. */
       bgUrl: '',
+      bgUrls: [],
+      bgUrlSelectedId: null,
+      commonBackgroundTuning: {},
+      nomandBackgroundTuning: {},
+      monetBackgroundTuning: {},
+      latentBackgroundTuning: {},
+      soraBackgroundTuning: {},
       themeSource: 'default',
       themeAccent: '',
       /** Ambient backdrop motion (blurred cover). */
@@ -23828,6 +23988,8 @@ window.__ModuleLoader__.load({
         snow: nebbiaNumber('snow', 0, 3),
         snowSize: nebbiaNumber('snowSize', 0.5, 2),
         snowMelt: nebbiaNumber('snowMelt', 0.25, 3),
+        snowGroundMelt: nebbiaNumber('snowGroundMelt', 0.2, 3),
+        snowGroundLight: nebbiaNumber('snowGroundLight', 0, 1),
       }
       // Folia tempera tuning: camera, print passes and colour mode.
       var temperaDefaults = PREF_DEFAULTS.temperaTuning
@@ -24400,7 +24562,7 @@ window.__ModuleLoader__.load({
     }
 
     function mpPickImages(key, patchFor) {
-      var picker = document.createElement('input')
+      var picker = document.createElement('input') // dsh-ui-allow 原生文件选择器，无可见输入框
       picker.type = 'file'
       picker.accept = 'image/*'
       picker.multiple = MP_IMAGE_SLOTS[key] > 1
@@ -24513,6 +24675,8 @@ window.__ModuleLoader__.load({
         }
         var prefs = readPrefs()
         var patch = {
+          monetBackgroundTuning: Object.assign({}, prefs.monetBackgroundTuning, {backgroundSource:'cover-derived'}),
+          nomandBackgroundTuning: Object.assign({}, prefs.nomandBackgroundTuning, {imageSource:'cover-derived'}),
           monetTuning: Object.assign({}, prefs.monetTuning, {portraitSource:'cover'}),
           temperaTuning: Object.assign({}, prefs.temperaTuning, {layerImages:[]}),
           cappellaTuning: Object.assign({}, prefs.cappellaTuning, {avatarSource:'cover', emojiPackSource:'builtin'}),
@@ -64087,6 +64251,8 @@ window.__ModuleLoader__.load({
           num('settings.nebbiaSnow', 'snow', 0, 3, 0.05),
           num('settings.nebbiaSnowSize', 'snowSize', 0.5, 2, 0.05),
           num('settings.nebbiaSnowMelt', 'snowMelt', 0.25, 3, 0.05),
+          num('settings.nebbiaSnowGroundMelt', 'snowGroundMelt', 0.2, 3, 0.05),
+          num('settings.nebbiaSnowGroundLight', 'snowGroundLight', 0, 1, 0.05),
         ))
       }
 
@@ -64151,6 +64317,133 @@ window.__ModuleLoader__.load({
     }
 
     // ── src/client/components/ui/player-sheet/panes/look-pane.js
+    // 沿用 Folia 的存储解析、参数范围与分组。设置控件使用 DSH 组件。
+    function StageBackgroundControls(props) {
+      var prefs = props.prefs
+      var patch = props.patch
+      var mode = mpLookId(MP_BG_MODES, prefs.bgMode)
+      var input = React.useState('')
+      var note = React.useState('')
+      var color = React.useState(null)
+      var pending = useFoliaStylePending('backgrounds')
+      if (pending || !FOLIA_BG || mode === 'none') return null
+      var config = foliaBackgroundConfig(mode, prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource, prefs)
+      function label(key) { return t('sheet.bg_' + key) }
+      function row(key, child, hint) {
+        return h(SetRow, { key: key, label: label(key), desc: hint }, child)
+      }
+      function button(key, click, disabled) {
+        return h(Button, { variant: 'ghost', size: 'sm', onClick: click, disabled: !!disabled }, label(key))
+      }
+      function select(key, value, options, update) {
+        return row(key, h(KitSelect, { label: label(key), value: value, options: options, onChange: update }))
+      }
+      if (mode === 'url') {
+        var saved = config.url.items
+        var current = config.url.selectedId
+        function save(items, id) {
+          patch({ bgUrls: items, bgUrlSelectedId: id, bgUrl: '' })
+        }
+        return h(React.Fragment, null,
+          saved.length > 0 && select('select', current, saved.map(function (item) {
+            return { value: item.id, label: item.note }
+          }), function (id) { save(saved, id) }),
+          saved.length > 0 && button('remove', function () {
+            var left = saved.filter(function (item) { return item.id !== current })
+            save(left, left.length ? left[0].id : null)
+          }),
+          h(KitInput, { type: 'url', value: input[0], placeholder: 'https://…', label: t('sheet.foliaBgUrl'), onChange: input[1] }),
+          h(KitInput, { value: note[0], placeholder: label('note'), label: label('note'), onChange: note[1] }),
+          button('add', function () {
+            var item = FOLIA_BG.sanitizeUrlBackgroundItem({ id: 'web-' + Date.now(), url: input[0], note: note[0] })
+            if (!item) return showToast(label('invalid'))
+            var existing = saved.find(function (entry) { return entry.url === item.url })
+            if (existing) item.id = existing.id
+            save(saved.filter(function (entry) { return entry.id !== item.id }).concat(item), item.id)
+            input[1]('')
+            note[1]('')
+          }, !input[0].trim()))
+      }
+      var key = mode + 'BackgroundTuning'
+      var tuning = mode === 'common' ? config.common : config[mode].tuning
+      function set(name, value) {
+        patch({ [key]: Object.assign({}, prefs[key], { [name]: value }) })
+      }
+      function choice(name, options) {
+        return select(name, tuning[name], options.map(function (value) {
+          return { value: value, label: name === 'ditheringType' ? value : label(value) }
+        }), function (value) { set(name, value) })
+      }
+      function toggle(name) {
+        return row(name, h(Switch, { label: label(name), value: tuning[name], onChange: function (value) { set(name, value) } }))
+      }
+      function range(name, min, max, step) {
+        var control = { props: {
+          min: min ?? 0, max: max ?? 1, step: step || 0.01, value: tuning[name],
+          onChange: function (event) { set(name, Number(event.target.value)) },
+        } }
+        return h(SetRow, { key: name, className: 'mp-tuning-range', label: h(TuningLabel, { text: label(name) }) },
+          h(TuningRange, { control: control, value: tuning[name] }))
+      }
+      var parts = []
+      if (mode === 'common') parts.push(toggle('useCoverColorBg'), range('opacity'), toggle('disableGeometricBackground'), toggle('disableVignette'))
+      if (mode === 'sora') parts.push(toggle('blank'))
+      if (mode === 'monet' || mode === 'nomand') {
+        var sourceKey = mode === 'monet' ? 'backgroundSource' : 'imageSource'
+        if (config.customImage) parts.push(choice(sourceKey, ['cover-derived', 'uploaded-global']))
+        parts.push(row('upload', h(React.Fragment, null,
+          button('upload', function () {
+            mpPickImages('monetBackgroundImage', function (prev) {
+              return { [key]: Object.assign({}, prev[key], { [sourceKey]: 'uploaded-global' }) }
+            })
+          }),
+          config.customImage && button('remove', function () {
+            void mpChangeImages('monetBackgroundImage', [], function (prev) {
+              return {
+                monetBackgroundTuning: Object.assign({}, prev.monetBackgroundTuning, { backgroundSource: 'cover-derived' }),
+                nomandBackgroundTuning: Object.assign({}, prev.nomandBackgroundTuning, { imageSource: 'cover-derived' }),
+              }
+            })
+          })), config.customImage ? config.customImage.name + ' · ' + label('shared') : label('shared')))
+      }
+      if (mode === 'monet') {
+        parts.push(choice('backgroundLayout', ['full-overlay', 'half-pane-gradient']))
+        if (tuning.backgroundLayout === 'half-pane-gradient') parts.push(range('backgroundHalfPaneOffsetX', -40, 40, 1))
+        parts.push(range('backgroundBlurPx', 0, 60, 1), range('backgroundOverlayOpacity'), range('backgroundGrayscale'),
+          range('backgroundSaturation', 0, 2), range('backgroundWash'), choice('backgroundWashColorMode', ['theme', 'custom']))
+        if (tuning.backgroundWashColorMode === 'custom') parts.push(row('backgroundWashCustomColor', h(React.Fragment, null,
+          h(KitInput, { value: color[0] ?? tuning.backgroundWashCustomColor, label: label('backgroundWashCustomColor'), onChange: color[1] }),
+          button('apply', function () { set('backgroundWashCustomColor', color[0]); color[1](null) }, !/^#?[0-9a-f]{6}$/i.test(color[0] || '')))))
+        parts.push(toggle('backgroundDriftEnabled'))
+        if (tuning.backgroundDriftEnabled) parts.push(range('backgroundDriftStrength'))
+        parts.push(toggle('backgroundStreaksEnabled'))
+      }
+      if (mode === 'nomand') {
+        parts.push(choice('effect', ['dithering', 'fluted-glass', 'paper-texture', 'halftone-dots', 'lens-distortion']))
+        if (tuning.effect === 'dithering') parts.push(choice('ditheringType', ['2x2', '4x4', '8x8']),
+          range('size', 0.5, 20, 0.5), range('colorSteps', 1, 7, 1), toggle('originalColors'), toggle('inverted'))
+        if (tuning.effect === 'fluted-glass') parts.push(range('flutedGlassSize', 0.1), range('flutedGlassDistortion'), range('flutedGlassBlur'))
+        if (tuning.effect === 'paper-texture') parts.push(range('paperTextureContrast'), range('paperTextureRoughness'), range('paperTextureFiber'))
+        if (tuning.effect === 'halftone-dots') parts.push(range('halftoneDotsSize', 0.1), range('halftoneDotsRadius', 0.1, 2),
+          range('halftoneDotsContrast'), toggle('halftoneDotsOriginalColors'), toggle('halftoneDotsInverted'))
+        if (tuning.effect === 'lens-distortion') parts.push(range('lensDistortionSpread'), range('lensDistortionBulge', -1), range('lensDistortionDispersion'))
+      }
+      if (mode === 'latent') {
+        parts.push(toggle('dynamicOnlyInPlayer'), toggle('enhancedBeatResponse'))
+        if (tuning.displayMode !== 'mesh') parts.push(range('ditheringSpeed', 0, 2), range('ditheringAudioSpeed', 0, 2),
+          range('ditheringSize', 0.5, 8), range('ditheringOpacity'))
+        if (tuning.displayMode !== 'dithering') parts.push(range('meshSpeed', 0, 2), range('meshAudioSpeed', 0, 2), range('meshDistortion', 0, 2), range('meshSwirl'))
+      }
+      if (mode === 'latent' || mode === 'nomand') {
+        parts.push(toggle('overlayEnabled'))
+        if (tuning.overlayEnabled) parts.push(range('overlayOpacity'))
+      }
+      return h(React.Fragment, null, parts, button('reset', function () {
+        color[1](null)
+        patch(mode === 'latent' ? { latentBackgroundTuning: {}, latentDisplayMode: 'both', latentColorSource: 'cover-theme', bgCoverOnly: false } : { [key]: {} })
+      }))
+    }
+
     /**
      * 播放卡「外观」页签：渲染质量、随机风格与样式参数。
      *
@@ -64357,20 +64650,9 @@ window.__ModuleLoader__.load({
                         setPrefs({ bgMode: next })
                       },
                     }),
-                    mpLookId(MP_BG_MODES, prefs.bgMode) === 'url'
-                      ? h(KitInput, {
-                          type: 'url',
-                          value: typeof prefs.bgUrl === 'string' ? prefs.bgUrl : '',
-                          placeholder: 'https://…',
-                          label: t('sheet.foliaBgUrl'),
-                          onChange: function (value) {
-                            setPrefs({ bgUrl: value })
-                          },
-                        })
-                      : null,
                   )
                 : null,
-              h(
+              mpLookId(MP_BG_MODES, prefs.bgMode) === 'latent' && h(
                 'div',
                 {
                   key: 'bg-quick',
@@ -64391,6 +64673,7 @@ window.__ModuleLoader__.load({
                   setPrefs({ bgCoverOnly: prefs.bgCoverOnly !== true, latentColorSource: prefs.bgCoverOnly === true ? 'cover-theme' : 'cover-only' })
                 }),
               ),
+              h(StageBackgroundControls, { key: prefs.bgMode, prefs: prefs, patch: setPrefs }),
             ),
           ),
           mpCard('look-theme', t('sheet.theme'), 'disc',

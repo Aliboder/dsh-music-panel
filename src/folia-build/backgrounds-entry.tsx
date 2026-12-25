@@ -1,3 +1,7 @@
+export { sanitizeUrlBackgroundItem } from '../../folia/src/utils/urlBackground'
+export { resolveStoredLatentBackgroundTuning } from '../../folia/src/components/visualizer/backgrounds/latent/tuning'
+export { resolveStoredMonetBackgroundTuning } from '../../folia/src/components/visualizer/backgrounds/monet/tuning'
+export { resolveStoredNomandBackgroundTuning } from '../../folia/src/components/visualizer/backgrounds/nomand/tuning'
 export * as subtitleLayout from '../../folia/src/utils/lyrics/subtitleOverlayLayout'
 export { DEFAULT_THEME, DAYLIGHT_THEME } from '../../folia/src/services/baseThemes'
 export { generateBuiltinDualTheme } from '../../folia/src/utils/builtinTheme/generateBuiltinDualTheme'

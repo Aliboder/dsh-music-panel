@@ -163,7 +163,7 @@ function mpChangeImages(key, input, patchFor) {
 }
 
 function mpPickImages(key, patchFor) {
-  var picker = document.createElement('input')
+  var picker = document.createElement('input') // dsh-ui-allow 原生文件选择器，无可见输入框
   picker.type = 'file'
   picker.accept = 'image/*'
   picker.multiple = MP_IMAGE_SLOTS[key] > 1
@@ -276,6 +276,8 @@ function mpClearImages(all) {
     }
     var prefs = readPrefs()
     var patch = {
+      monetBackgroundTuning: Object.assign({}, prefs.monetBackgroundTuning, {backgroundSource:'cover-derived'}),
+      nomandBackgroundTuning: Object.assign({}, prefs.nomandBackgroundTuning, {imageSource:'cover-derived'}),
       monetTuning: Object.assign({}, prefs.monetTuning, {portraitSource:'cover'}),
       temperaTuning: Object.assign({}, prefs.temperaTuning, {layerImages:[]}),
       cappellaTuning: Object.assign({}, prefs.cappellaTuning, {avatarSource:'cover', emojiPackSource:'builtin'}),

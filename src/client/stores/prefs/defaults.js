@@ -112,6 +112,8 @@ var PREF_DEFAULTS = {
     snow: 1,
     snowSize: 1,
     snowMelt: 1,
+    snowGroundMelt: 1,
+    snowGroundLight: 0.55,
   },
   /** Folia metaphor's tuning; defaults mirror DEFAULT_METAPHOR_TUNING. */
   metaphorTuning: {
@@ -381,6 +383,13 @@ var PREF_DEFAULTS = {
   latentColorSource: 'cover-theme',
   /** URL for the Folia "url" (embedded) background. */
   bgUrl: '',
+  bgUrls: [],
+  bgUrlSelectedId: null,
+  commonBackgroundTuning: {},
+  nomandBackgroundTuning: {},
+  monetBackgroundTuning: {},
+  latentBackgroundTuning: {},
+  soraBackgroundTuning: {},
   themeSource: 'default',
   themeAccent: '',
   /** Ambient backdrop motion (blurred cover). */

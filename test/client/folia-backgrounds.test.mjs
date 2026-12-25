@@ -128,6 +128,27 @@ assert.equal(urlConfig.mode, 'url')
 assert.equal(urlConfig.url.items.length, 1)
 assert.equal(urlConfig.url.selectedId, 'custom')
 
+const custom = internals.foliaBackgroundConfig('monet', '', false, 'mesh', 'cover-only', {
+  commonBackgroundTuning: { opacity: 0, disableVignette: true }, monetBackgroundImage: { id: 'a', url: 'blob:example' },
+  monetBackgroundTuning: { backgroundSource: 'uploaded-global', backgroundBlurPx: 100, backgroundDriftEnabled: false },
+  nomandBackgroundTuning: { effect: 'lens-distortion', lensDistortionBulge: -2 },
+  latentBackgroundTuning: { meshSpeed: 0, dynamicOnlyInPlayer: false }, soraBackgroundTuning: { blank: true },
+  bgUrls: [{ id:'x', url:'ftp://bad' }, { id:'one', url:'example.com' }, { id:'two', url:'example.org' }], bgUrlSelectedId:'two',
+})
+assert.equal(custom.common.opacity, 0)
+assert.equal(custom.common.disableVignette, true)
+assert.equal(custom.customImage.id, 'a')
+assert.equal(custom.monet.tuning.backgroundSource, 'uploaded-global')
+assert.equal(custom.monet.tuning.backgroundBlurPx, 60)
+assert.equal(custom.monet.tuning.backgroundDriftEnabled, false)
+assert.equal(custom.nomand.tuning.lensDistortionBulge, -1)
+assert.equal(custom.latent.tuning.meshSpeed, 0)
+assert.equal(custom.latent.tuning.dynamicOnlyInPlayer, false)
+assert.equal(custom.latent.tuning.displayMode, 'mesh')
+assert.equal(custom.sora.tuning.blank, true)
+assert.deepEqual(custom.url.items.map(item => item.url), ['https://example.com/', 'https://example.org/'])
+assert.equal(custom.url.selectedId, 'two')
+
 const none = internals.foliaBackgroundConfig('none', '', false)
 assert.equal(none.transparent, true)
 assert.equal(none.mode, 'latent', 'none falls back to Folia default but draws nothing')

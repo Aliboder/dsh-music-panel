@@ -135,6 +135,8 @@ function normalizeTuningPrefs(merged) {
     snow: nebbiaNumber('snow', 0, 3),
     snowSize: nebbiaNumber('snowSize', 0.5, 2),
     snowMelt: nebbiaNumber('snowMelt', 0.25, 3),
+    snowGroundMelt: nebbiaNumber('snowGroundMelt', 0.2, 3),
+    snowGroundLight: nebbiaNumber('snowGroundLight', 0, 1),
   }
   // Folia tempera tuning: camera, print passes and colour mode.
   var temperaDefaults = PREF_DEFAULTS.temperaTuning

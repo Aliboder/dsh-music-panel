@@ -127,6 +127,8 @@ var MP_I18N_EN_SETTINGS_GENERAL = {
     'settings.nebbiaDewGlint': 'Dew glint',
     'settings.nebbiaSnow': 'Snow',
     'settings.nebbiaSnowSize': 'Snowflake size',
+    'settings.nebbiaSnowGroundMelt': 'Ground snow melt speed',
+    'settings.nebbiaSnowGroundLight': 'Snow ground brightness',
     'settings.nebbiaSnowMelt': 'Melt speed',
     'settings.temperaTuning': 'Tempera tuning',
     'settings.temperaImagePool': 'Canvas images',

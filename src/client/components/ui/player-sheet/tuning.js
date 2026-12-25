@@ -1044,6 +1044,8 @@ function createSheetTuning(deps) {
       num('settings.nebbiaSnow', 'snow', 0, 3, 0.05),
       num('settings.nebbiaSnowSize', 'snowSize', 0.5, 2, 0.05),
       num('settings.nebbiaSnowMelt', 'snowMelt', 0.25, 3, 0.05),
+      num('settings.nebbiaSnowGroundMelt', 'snowGroundMelt', 0.2, 3, 0.05),
+      num('settings.nebbiaSnowGroundLight', 'snowGroundLight', 0, 1, 0.05),
     ))
   }
 

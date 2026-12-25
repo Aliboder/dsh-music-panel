@@ -127,6 +127,8 @@ var MP_I18N_ZH_SETTINGS_GENERAL = {
     'settings.nebbiaDewGlint': '水珠高光',
     'settings.nebbiaSnow': '雪花',
     'settings.nebbiaSnowSize': '雪花大小',
+    'settings.nebbiaSnowGroundMelt': '地面积雪消融速度',
+    'settings.nebbiaSnowGroundLight': '雪地亮度',
     'settings.nebbiaSnowMelt': '融化速度',
     'settings.temperaTuning': '凝彩参数',
     'settings.temperaImagePool': '画布图片',

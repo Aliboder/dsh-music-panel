@@ -26,57 +26,6 @@ function __mpBackgroundsBundle() {
     };
     var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
   
-    // src/client/vendor/react-shim.js
-    var BaseReact, React, react_shim_default, Children, createElement, cloneElement, isValidElement, createContext, forwardRef, memo, Component, Fragment, StrictMode, Activity, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useRef, useMemo, useCallback, useContext, useId, useImperativeHandle, useDebugValue, useSyncExternalStore, useTransition, useDeferredValue, startTransition, useOptimistic, use, createRef, Suspense, lazy, PureComponent, version;
-    var init_react_shim = __esm({
-      "src/client/vendor/react-shim.js"() {
-        BaseReact = globalThis.__MP_REACT__ || {};
-        React = typeof BaseReact.memo === "function" && typeof BaseReact.forwardRef === "function" ? BaseReact : Object.assign({}, BaseReact, {
-          memo: typeof BaseReact.memo === "function" ? BaseReact.memo : (component) => component,
-          forwardRef: typeof BaseReact.forwardRef === "function" ? BaseReact.forwardRef : (render) => render,
-          createContext: typeof BaseReact.createContext === "function" ? BaseReact.createContext : (value) => ({ Provider: (props) => props.children, Consumer: () => null, _currentValue: value }),
-          useContext: typeof BaseReact.useContext === "function" ? BaseReact.useContext : () => null,
-          lazy: typeof BaseReact.lazy === "function" ? BaseReact.lazy : () => () => null,
-          Suspense: BaseReact.Suspense || ((props) => props && props.children || null)
-        });
-        react_shim_default = React;
-        Children = React.Children;
-        createElement = React.createElement;
-        cloneElement = React.cloneElement;
-        isValidElement = React.isValidElement;
-        createContext = React.createContext;
-        forwardRef = React.forwardRef;
-        memo = React.memo;
-        Component = React.Component;
-        Fragment = React.Fragment;
-        StrictMode = React.StrictMode;
-        Activity = React.Activity;
-        useState = React.useState;
-        useReducer = React.useReducer;
-        useEffect = React.useEffect;
-        useLayoutEffect = React.useLayoutEffect || React.useEffect;
-        useInsertionEffect = React.useInsertionEffect || React.useLayoutEffect || React.useEffect;
-        useRef = React.useRef;
-        useMemo = React.useMemo;
-        useCallback = React.useCallback;
-        useContext = React.useContext;
-        useId = React.useId || (() => "");
-        useImperativeHandle = React.useImperativeHandle;
-        useDebugValue = React.useDebugValue || (() => void 0);
-        useSyncExternalStore = React.useSyncExternalStore || (() => void 0);
-        useTransition = React.useTransition || (() => [false, (run) => run()]);
-        useDeferredValue = React.useDeferredValue || ((value) => value);
-        startTransition = React.startTransition || ((run) => run());
-        useOptimistic = React.useOptimistic || ((value) => value);
-        use = React.use;
-        createRef = React.createRef;
-        Suspense = React.Suspense;
-        lazy = React.lazy;
-        PureComponent = React.PureComponent;
-        version = React.version;
-      }
-    });
-  
     // folia/src/types.ts
     var DEFAULT_CLASSIC_TUNING, DEFAULT_CADENZA_TUNING, DEFAULT_PARTITA_TUNING, DEFAULT_FUME_TUNING, DEFAULT_CLADDAGH_TUNING, DEFAULT_CAPPELLA_TUNING, DEFAULT_TILT_TUNING, DEFAULT_PENDOLO_TUNING, DEFAULT_SONNET_TUNING, TEMPERA_MAX_LAYER_IMAGES, DEFAULT_TEMPERA_LAYER_IMAGE, DEFAULT_TEMPERA_TUNING, DEFAULT_LUMIERE_TUNING, DEFAULT_DIORAMA_GEOMETRY_VISIBILITY, DIORAMA_PARTICLE_DENSITY_MIN, DIORAMA_PARTICLE_DENSITY_MAX, DIORAMA_PARTICLE_DENSITY_STEP, DIORAMA_MOTE_CIRCUMFERENCE_MIN, DIORAMA_MOTE_CIRCUMFERENCE_MAX, DIORAMA_MOTE_CIRCUMFERENCE_STEP, DIORAMA_MOTE_RADIAL_MIN, DIORAMA_MOTE_RADIAL_MAX, DIORAMA_MOTE_RADIAL_STEP, DIORAMA_PARTICLE_SCALE_MIN, DIORAMA_PARTICLE_SCALE_MAX, DIORAMA_PARTICLE_SIZE_MIN, DIORAMA_PARTICLE_SIZE_MAX, DIORAMA_PARTICLE_GLOW_INTENSITY_MIN, DIORAMA_PARTICLE_GLOW_INTENSITY_MAX, DEFAULT_DIORAMA_TUNING, MONET_CHROME_VISIBILITIES, DEFAULT_MONET_BACKGROUND_TUNING, DEFAULT_NOMAND_BACKGROUND_TUNING, DEFAULT_LATENT_BACKGROUND_TUNING, DEFAULT_SORA_BACKGROUND_TUNING, DEFAULT_MONET_TUNING;
     var init_types = __esm({
@@ -364,6 +313,73 @@ function __mpBackgroundsBundle() {
       }
     });
   
+    // folia/src/components/visualizer/tuningDefinition.ts
+    var modNumber, MOD_SWITCH, modChoice, numberWithin, defineVisualizerTuning, defineBackgroundTuning;
+    var init_tuningDefinition = __esm({
+      "folia/src/components/visualizer/tuningDefinition.ts"() {
+        modNumber = (min, max, step) => step === void 0 ? { type: "number", min, max } : { type: "number", min, max, step };
+        MOD_SWITCH = { type: "boolean" };
+        modChoice = (options) => ({ type: "choice", options });
+        numberWithin = (value, fallback, min, max) => typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+        defineVisualizerTuning = (definition) => ({
+          ...definition,
+          read: (bundle) => bundle?.[definition.mode] ?? definition.defaults
+        });
+        defineBackgroundTuning = (definition) => definition;
+      }
+    });
+  
+    // src/client/vendor/react-shim.js
+    var BaseReact, React, react_shim_default, Children, createElement, cloneElement, isValidElement, createContext, forwardRef, memo, Component, Fragment, StrictMode, Activity, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useRef, useMemo, useCallback, useContext, useId, useImperativeHandle, useDebugValue, useSyncExternalStore, useTransition, useDeferredValue, startTransition, useOptimistic, use, createRef, Suspense, lazy, PureComponent, version;
+    var init_react_shim = __esm({
+      "src/client/vendor/react-shim.js"() {
+        BaseReact = globalThis.__MP_REACT__ || {};
+        React = typeof BaseReact.memo === "function" && typeof BaseReact.forwardRef === "function" ? BaseReact : Object.assign({}, BaseReact, {
+          memo: typeof BaseReact.memo === "function" ? BaseReact.memo : (component) => component,
+          forwardRef: typeof BaseReact.forwardRef === "function" ? BaseReact.forwardRef : (render) => render,
+          createContext: typeof BaseReact.createContext === "function" ? BaseReact.createContext : (value) => ({ Provider: (props) => props.children, Consumer: () => null, _currentValue: value }),
+          useContext: typeof BaseReact.useContext === "function" ? BaseReact.useContext : () => null,
+          lazy: typeof BaseReact.lazy === "function" ? BaseReact.lazy : () => () => null,
+          Suspense: BaseReact.Suspense || ((props) => props && props.children || null)
+        });
+        react_shim_default = React;
+        Children = React.Children;
+        createElement = React.createElement;
+        cloneElement = React.cloneElement;
+        isValidElement = React.isValidElement;
+        createContext = React.createContext;
+        forwardRef = React.forwardRef;
+        memo = React.memo;
+        Component = React.Component;
+        Fragment = React.Fragment;
+        StrictMode = React.StrictMode;
+        Activity = React.Activity;
+        useState = React.useState;
+        useReducer = React.useReducer;
+        useEffect = React.useEffect;
+        useLayoutEffect = React.useLayoutEffect || React.useEffect;
+        useInsertionEffect = React.useInsertionEffect || React.useLayoutEffect || React.useEffect;
+        useRef = React.useRef;
+        useMemo = React.useMemo;
+        useCallback = React.useCallback;
+        useContext = React.useContext;
+        useId = React.useId || (() => "");
+        useImperativeHandle = React.useImperativeHandle;
+        useDebugValue = React.useDebugValue || (() => void 0);
+        useSyncExternalStore = React.useSyncExternalStore || (() => void 0);
+        useTransition = React.useTransition || (() => [false, (run) => run()]);
+        useDeferredValue = React.useDeferredValue || ((value) => value);
+        startTransition = React.startTransition || ((run) => run());
+        useOptimistic = React.useOptimistic || ((value) => value);
+        use = React.use;
+        createRef = React.createRef;
+        Suspense = React.Suspense;
+        lazy = React.lazy;
+        PureComponent = React.PureComponent;
+        version = React.version;
+      }
+    });
+  
     // folia/src/utils/lyricRenderQuality.ts
     var LYRIC_RENDER_SCALES, DEFAULT_LYRIC_RENDER_OVERRIDE, isLyricRenderScale, normalizeLyricRenderOverride;
     var init_lyricRenderQuality = __esm({
@@ -381,33 +397,18 @@ function __mpBackgroundsBundle() {
       }
     });
   
-    // folia/src/components/visualizer/tuningDefinition.ts
-    var modNumber, MOD_SWITCH, modChoice, numberWithin, defineVisualizerTuning;
-    var init_tuningDefinition = __esm({
-      "folia/src/components/visualizer/tuningDefinition.ts"() {
-        modNumber = (min, max, step) => step === void 0 ? { type: "number", min, max } : { type: "number", min, max, step };
-        MOD_SWITCH = { type: "boolean" };
-        modChoice = (options) => ({ type: "choice", options });
-        numberWithin = (value, fallback, min, max) => typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
-        defineVisualizerTuning = (definition) => ({
-          ...definition,
-          read: (bundle) => bundle?.[definition.mode] ?? definition.defaults
-        });
-      }
-    });
-  
     // folia/src/components/visualizer/cadenza/tuning.ts
     var tuning_exports = {};
     __export(tuning_exports, {
-      default: () => tuning_default
+      default: () => tuning_default4
     });
-    var tuning_default;
+    var tuning_default4;
     var init_tuning = __esm({
       "folia/src/components/visualizer/cadenza/tuning.ts"() {
         init_types();
         init_lyricRenderQuality();
         init_tuningDefinition();
-        tuning_default = defineVisualizerTuning({
+        tuning_default4 = defineVisualizerTuning({
           mode: "cadenza",
           defaults: DEFAULT_CADENZA_TUNING,
           settingsKey: "cadenzaTuning",
@@ -500,10 +501,10 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/cappella/tuning.ts
     var tuning_exports2 = {};
     __export(tuning_exports2, {
-      default: () => tuning_default2,
+      default: () => tuning_default5,
       resolveStoredCappellaTuning: () => resolveStoredCappellaTuning
     });
-    var avatarSource, resolveStoredCappellaTuning, asksForMissingEmojiPack, tuning_default2;
+    var avatarSource, resolveStoredCappellaTuning, asksForMissingEmojiPack, tuning_default5;
     var init_tuning2 = __esm({
       "folia/src/components/visualizer/cappella/tuning.ts"() {
         init_config();
@@ -519,7 +520,7 @@ function __mpBackgroundsBundle() {
           avatarSource: avatarSource(parsed.avatarSource)
         });
         asksForMissingEmojiPack = (patch) => patch.emojiPackSource === "custom" && useVisualizerAssetStore.getState().storedCappellaEmojiPack.length === 0;
-        tuning_default2 = defineVisualizerTuning({
+        tuning_default5 = defineVisualizerTuning({
           mode: "cappella",
           defaults: DEFAULT_CAPPELLA_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -556,24 +557,24 @@ function __mpBackgroundsBundle() {
     var tuning_exports3 = {};
     __export(tuning_exports3, {
       CLADDAGH_POSITION_LIMIT_PERCENT: () => CLADDAGH_POSITION_LIMIT_PERCENT,
-      default: () => tuning_default3
+      default: () => tuning_default6
     });
-    var inRange, focusScaleRatio, radiusScale, ellipseTiltDeg, letterSpacingOffset, CLADDAGH_POSITION_LIMIT_PERCENT, position, translationScale, resolve, tuning_default3;
+    var inRange2, focusScaleRatio, radiusScale, ellipseTiltDeg, letterSpacingOffset, CLADDAGH_POSITION_LIMIT_PERCENT, position, translationScale, resolve, tuning_default6;
     var init_tuning3 = __esm({
       "folia/src/components/visualizer/claddagh/tuning.ts"() {
         init_types();
         init_tuningDefinition();
-        inRange = (min, max) => (value, fallback) => {
+        inRange2 = (min, max) => (value, fallback) => {
           const parsed = typeof value === "number" ? value : parseFloat(value);
           return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
         };
-        focusScaleRatio = inRange(0, 1.5);
-        radiusScale = inRange(0.5, 1.5);
-        ellipseTiltDeg = inRange(0, 60);
-        letterSpacingOffset = inRange(-5, 20);
+        focusScaleRatio = inRange2(0, 1.5);
+        radiusScale = inRange2(0.5, 1.5);
+        ellipseTiltDeg = inRange2(0, 60);
+        letterSpacingOffset = inRange2(-5, 20);
         CLADDAGH_POSITION_LIMIT_PERCENT = 40;
-        position = inRange(-CLADDAGH_POSITION_LIMIT_PERCENT, CLADDAGH_POSITION_LIMIT_PERCENT);
-        translationScale = inRange(0.5, 2);
+        position = inRange2(-CLADDAGH_POSITION_LIMIT_PERCENT, CLADDAGH_POSITION_LIMIT_PERCENT);
+        translationScale = inRange2(0.5, 2);
         resolve = (values, base) => ({
           focusScaleRatio: focusScaleRatio(values.focusScaleRatio ?? base.focusScaleRatio, base.focusScaleRatio),
           radiusScale: radiusScale(values.radiusScale ?? base.radiusScale, base.radiusScale),
@@ -590,7 +591,7 @@ function __mpBackgroundsBundle() {
             base.translationLetterSpacingOffset ?? 0
           )
         });
-        tuning_default3 = defineVisualizerTuning({
+        tuning_default6 = defineVisualizerTuning({
           mode: "claddagh",
           defaults: DEFAULT_CLADDAGH_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -623,16 +624,16 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/classic/tuning.ts
     var tuning_exports4 = {};
     __export(tuning_exports4, {
-      default: () => tuning_default4
+      default: () => tuning_default7
     });
-    var zeroToTwo, DEFAULT_WORD_SPACING, tuning_default4;
+    var zeroToTwo, DEFAULT_WORD_SPACING, tuning_default7;
     var init_tuning4 = __esm({
       "folia/src/components/visualizer/classic/tuning.ts"() {
         init_types();
         init_tuningDefinition();
         zeroToTwo = (value, fallback) => Number.isFinite(value) ? Math.min(2, Math.max(0, value)) : fallback;
         DEFAULT_WORD_SPACING = DEFAULT_CLASSIC_TUNING.wordSpacing ?? 0.7;
-        tuning_default4 = defineVisualizerTuning({
+        tuning_default7 = defineVisualizerTuning({
           mode: "classic",
           defaults: DEFAULT_CLASSIC_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -720,10 +721,10 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/diorama/tuning.ts
     var tuning_exports5 = {};
     __export(tuning_exports5, {
-      default: () => tuning_default5,
+      default: () => tuning_default8,
       resolveStoredDioramaTuning: () => resolveStoredDioramaTuning
     });
-    var resolveStoredDioramaTuning, tuning_default5;
+    var resolveStoredDioramaTuning, tuning_default8;
     var init_tuning5 = __esm({
       "folia/src/components/visualizer/diorama/tuning.ts"() {
         init_types();
@@ -776,7 +777,7 @@ function __mpBackgroundsBundle() {
           // 分辨率 / 抗锯齿覆盖（#929）：旧存档没有这一项就是全跟随全局。
           render: normalizeLyricRenderOverride(parsed.render)
         });
-        tuning_default5 = defineVisualizerTuning({
+        tuning_default8 = defineVisualizerTuning({
           mode: "diorama",
           defaults: DEFAULT_DIORAMA_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -822,22 +823,22 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/fume/tuning.ts
     var tuning_exports6 = {};
     __export(tuning_exports6, {
-      default: () => tuning_default6
+      default: () => tuning_default9
     });
-    var inRange2, cameraSpeed, glowIntensity, backgroundObjectOpacity, heroScale, textHoldRatio, cameraTrackingMode, tuning_default6;
+    var inRange3, cameraSpeed, glowIntensity, backgroundObjectOpacity, heroScale, textHoldRatio, cameraTrackingMode, tuning_default9;
     var init_tuning6 = __esm({
       "folia/src/components/visualizer/fume/tuning.ts"() {
         init_types();
         init_lyricRenderQuality();
         init_tuningDefinition();
-        inRange2 = (min, max) => (value, fallback) => Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
-        cameraSpeed = inRange2(0.55, 1.85);
-        glowIntensity = inRange2(0, 1.8);
-        backgroundObjectOpacity = inRange2(0, 1);
-        heroScale = inRange2(0.82, 1.32);
-        textHoldRatio = inRange2(0, 1);
+        inRange3 = (min, max) => (value, fallback) => Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+        cameraSpeed = inRange3(0.55, 1.85);
+        glowIntensity = inRange3(0, 1.8);
+        backgroundObjectOpacity = inRange3(0, 1);
+        heroScale = inRange3(0.82, 1.32);
+        textHoldRatio = inRange3(0, 1);
         cameraTrackingMode = (value) => value === "stepped" || value === "smooth" ? value : DEFAULT_FUME_TUNING.cameraTrackingMode;
-        tuning_default6 = defineVisualizerTuning({
+        tuning_default9 = defineVisualizerTuning({
           mode: "fume",
           defaults: DEFAULT_FUME_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -971,15 +972,15 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/hanabi/tuning.ts
     var tuning_exports7 = {};
     __export(tuning_exports7, {
-      default: () => tuning_default7
+      default: () => tuning_default10
     });
-    var tuning_default7;
+    var tuning_default10;
     var init_tuning7 = __esm({
       "folia/src/components/visualizer/hanabi/tuning.ts"() {
         init_tuningDefinition();
         init_hanabiTuning();
         init_types2();
-        tuning_default7 = defineVisualizerTuning({
+        tuning_default10 = defineVisualizerTuning({
           mode: "hanabi",
           defaults: DEFAULT_HANABI_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1062,15 +1063,15 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/lumiere/tuning.ts
     var tuning_exports8 = {};
     __export(tuning_exports8, {
-      default: () => tuning_default8
+      default: () => tuning_default11
     });
-    var tuning_default8;
+    var tuning_default11;
     var init_tuning8 = __esm({
       "folia/src/components/visualizer/lumiere/tuning.ts"() {
         init_types();
         init_lumiereTuning();
         init_tuningDefinition();
-        tuning_default8 = defineVisualizerTuning({
+        tuning_default11 = defineVisualizerTuning({
           mode: "lumiere",
           defaults: DEFAULT_LUMIERE_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1241,15 +1242,15 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/machi/tuning.ts
     var tuning_exports9 = {};
     __export(tuning_exports9, {
-      default: () => tuning_default9
+      default: () => tuning_default12
     });
-    var tuning_default9;
+    var tuning_default12;
     var init_tuning9 = __esm({
       "folia/src/components/visualizer/machi/tuning.ts"() {
         init_tuningDefinition();
         init_machiTuning();
         init_types3();
-        tuning_default9 = defineVisualizerTuning({
+        tuning_default12 = defineVisualizerTuning({
           mode: "machi",
           defaults: DEFAULT_MACHI_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1315,10 +1316,10 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/metaphor/tuning.ts
     var tuning_exports10 = {};
     __export(tuning_exports10, {
-      default: () => tuning_default10,
+      default: () => tuning_default13,
       normalizeMetaphorTuning: () => normalizeMetaphorTuning
     });
-    var normalizeMetaphorTuning, tuning_default10;
+    var normalizeMetaphorTuning, tuning_default13;
     var init_tuning10 = __esm({
       "folia/src/components/visualizer/metaphor/tuning.ts"() {
         init_lyricRenderQuality();
@@ -1337,7 +1338,7 @@ function __mpBackgroundsBundle() {
           ]));
           return { render: normalizeLyricRenderOverride(values.render), ...numbers, ...switches };
         };
-        tuning_default10 = defineVisualizerTuning({
+        tuning_default13 = defineVisualizerTuning({
           mode: "metaphor",
           defaults: DEFAULT_METAPHOR_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1416,11 +1417,11 @@ function __mpBackgroundsBundle() {
     var tuning_exports11 = {};
     __export(tuning_exports11, {
       MONET_CUSTOM_DESCRIPTION_MAX_LENGTH: () => MONET_CUSTOM_DESCRIPTION_MAX_LENGTH,
-      default: () => tuning_default11,
+      default: () => tuning_default14,
       resolveMonetChromeVisibility: () => resolveMonetChromeVisibility,
       resolveStoredMonetTuning: () => resolveStoredMonetTuning
     });
-    var fontScale, portraitSource, isChromeVisibility, resolveMonetChromeVisibility, MONET_CUSTOM_DESCRIPTION_MAX_LENGTH, customDescription, resolveStoredMonetTuning, tuning_default11;
+    var fontScale, portraitSource, isChromeVisibility, resolveMonetChromeVisibility, MONET_CUSTOM_DESCRIPTION_MAX_LENGTH, customDescription, resolveStoredMonetTuning, tuning_default14;
     var init_tuning11 = __esm({
       "folia/src/components/visualizer/monet/tuning.ts"() {
         init_types();
@@ -1468,7 +1469,7 @@ function __mpBackgroundsBundle() {
             render: normalizeLyricRenderOverride(parsed.render)
           };
         };
-        tuning_default11 = defineVisualizerTuning({
+        tuning_default14 = defineVisualizerTuning({
           mode: "monet",
           defaults: DEFAULT_MONET_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1596,10 +1597,10 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/nebbia/tuning.ts
     var tuning_exports12 = {};
     __export(tuning_exports12, {
-      default: () => tuning_default12,
+      default: () => tuning_default15,
       normalizeNebbiaTuning: () => normalizeNebbiaTuning
     });
-    var subsetOf, LEGACY_APPEAR, LEGACY_FADE, readRender, normalizeNebbiaTuning, tuning_default12;
+    var subsetOf, LEGACY_APPEAR, LEGACY_FADE, readRender, normalizeNebbiaTuning, tuning_default15;
     var init_tuning12 = __esm({
       "folia/src/components/visualizer/nebbia/tuning.ts"() {
         init_lyricRenderQuality();
@@ -1648,7 +1649,7 @@ function __mpBackgroundsBundle() {
             ...numbers
           };
         };
-        tuning_default12 = defineVisualizerTuning({
+        tuning_default15 = defineVisualizerTuning({
           mode: "nebbia",
           defaults: DEFAULT_NEBBIA_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1683,9 +1684,9 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/partita/tuning.ts
     var tuning_exports13 = {};
     __export(tuning_exports13, {
-      default: () => tuning_default13
+      default: () => tuning_default16
     });
-    var stagger, resolve2, tuning_default13;
+    var stagger, resolve2, tuning_default16;
     var init_tuning13 = __esm({
       "folia/src/components/visualizer/partita/tuning.ts"() {
         init_types();
@@ -1704,7 +1705,7 @@ function __mpBackgroundsBundle() {
             handwriting: typeof values.handwriting === "boolean" ? values.handwriting : base.handwriting === true
           };
         };
-        tuning_default13 = defineVisualizerTuning({
+        tuning_default16 = defineVisualizerTuning({
           mode: "partita",
           defaults: DEFAULT_PARTITA_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1755,9 +1756,9 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/pendolo/tuning.ts
     var tuning_exports14 = {};
     __export(tuning_exports14, {
-      default: () => tuning_default14
+      default: () => tuning_default17
     });
-    var resolve3, tuning_default14;
+    var resolve3, tuning_default17;
     var init_tuning14 = __esm({
       "folia/src/components/visualizer/pendolo/tuning.ts"() {
         init_types();
@@ -1795,7 +1796,7 @@ function __mpBackgroundsBundle() {
             PENDOLO_HUB_VIEW_BACK_MAX
           )
         });
-        tuning_default14 = defineVisualizerTuning({
+        tuning_default17 = defineVisualizerTuning({
           mode: "pendolo",
           defaults: DEFAULT_PENDOLO_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1834,9 +1835,9 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/sonnet/tuning.ts
     var tuning_exports15 = {};
     __export(tuning_exports15, {
-      default: () => tuning_default15
+      default: () => tuning_default18
     });
-    var switchOr, resolve4, tuning_default15;
+    var switchOr, resolve4, tuning_default18;
     var init_tuning15 = __esm({
       "folia/src/components/visualizer/sonnet/tuning.ts"() {
         init_types();
@@ -1867,7 +1868,7 @@ function __mpBackgroundsBundle() {
           postProcessLensDistortion: numberWithin(values.postProcessLensDistortion, base.postProcessLensDistortion, 0, 2),
           postProcessLensDispersion: numberWithin(values.postProcessLensDispersion, base.postProcessLensDispersion, 0, 1)
         });
-        tuning_default15 = defineVisualizerTuning({
+        tuning_default18 = defineVisualizerTuning({
           mode: "sonnet",
           defaults: DEFAULT_SONNET_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1909,10 +1910,10 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/tempera/tuning.ts
     var tuning_exports16 = {};
     __export(tuning_exports16, {
-      default: () => tuning_default16,
+      default: () => tuning_default19,
       resolveStoredTemperaTuning: () => resolveStoredTemperaTuning
     });
-    var switchOr2, sanitizeLayerImages, resolve5, resolveStoredTemperaTuning, tuning_default16;
+    var switchOr2, sanitizeLayerImages, resolve5, resolveStoredTemperaTuning, tuning_default19;
     var init_tuning16 = __esm({
       "folia/src/components/visualizer/tempera/tuning.ts"() {
         init_types();
@@ -1966,7 +1967,7 @@ function __mpBackgroundsBundle() {
           postProcessLensDistortion: numberWithin(values.postProcessLensDistortion, base.postProcessLensDistortion, 0, 2)
         });
         resolveStoredTemperaTuning = (stored) => resolve5(stored, DEFAULT_TEMPERA_TUNING);
-        tuning_default16 = defineVisualizerTuning({
+        tuning_default19 = defineVisualizerTuning({
           mode: "tempera",
           defaults: DEFAULT_TEMPERA_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -2015,9 +2016,9 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/tilt/tuning.ts
     var tuning_exports17 = {};
     __export(tuning_exports17, {
-      default: () => tuning_default17
+      default: () => tuning_default20
     });
-    var resolve6, tuning_default17;
+    var resolve6, tuning_default20;
     var init_tuning17 = __esm({
       "folia/src/components/visualizer/tilt/tuning.ts"() {
         init_types();
@@ -2027,7 +2028,7 @@ function __mpBackgroundsBundle() {
           tiltStyleProbability: Math.min(1, Math.max(0, values.tiltStyleProbability ?? base.tiltStyleProbability)),
           colorScheme: values.colorScheme ?? base.colorScheme
         });
-        tuning_default17 = defineVisualizerTuning({
+        tuning_default20 = defineVisualizerTuning({
           mode: "tilt",
           defaults: DEFAULT_TILT_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -2054,7 +2055,7 @@ function __mpBackgroundsBundle() {
     var tuning_exports18 = {};
     __export(tuning_exports18, {
       characters: () => characters,
-      default: () => tuning_default18,
+      default: () => tuning_default21,
       defaults: () => defaults,
       nextScene: () => nextScene,
       normalizeCharacter: () => normalizeCharacter,
@@ -2073,7 +2074,7 @@ function __mpBackgroundsBundle() {
       const at = scenes.indexOf(current);
       return at === scenes.length - 1 ? "auto" : scenes[at + 1];
     }
-    var characters, scenes, sceneChoices, defaults, normalize, tuning_default18;
+    var characters, scenes, sceneChoices, defaults, normalize, tuning_default21;
     var init_tuning18 = __esm({
       "folia/src/components/visualizer/tune/tuning.ts"() {
         init_tuningDefinition();
@@ -2086,7 +2087,7 @@ function __mpBackgroundsBundle() {
           scene: normalizeScene(value?.scene),
           keywordColors: typeof value?.keywordColors === "boolean" ? value.keywordColors : defaults.keywordColors
         });
-        tuning_default18 = defineVisualizerTuning({
+        tuning_default21 = defineVisualizerTuning({
           mode: "tune",
           defaults,
           modKeys: { character: modChoice(characters), scene: modChoice(sceneChoices), keywordColors: MOD_SWITCH },
@@ -2717,7 +2718,252 @@ function __mpBackgroundsBundle() {
       hasVisualizerBackgroundMode: () => hasVisualizerBackgroundMode,
       liveBeatEffects: () => liveBeatEffects,
       registerStyles: () => registerStyles,
+      resolveStoredLatentBackgroundTuning: () => resolveStoredLatentBackgroundTuning,
+      resolveStoredMonetBackgroundTuning: () => resolveStoredMonetBackgroundTuning,
+      resolveStoredNomandBackgroundTuning: () => resolveStoredNomandBackgroundTuning,
+      sanitizeUrlBackgroundItem: () => sanitizeUrlBackgroundItem,
       subtitleLayout: () => subtitleOverlayLayout_exports
+    });
+  
+    // folia/src/utils/urlBackground.ts
+    var normalizeUrlBackgroundUrl = (value) => {
+      if (typeof value !== "string") {
+        return null;
+      }
+      const trimmed = value.trim();
+      if (!trimmed) {
+        return null;
+      }
+      const candidate = trimmed.includes("://") ? trimmed : `https://${trimmed}`;
+      try {
+        const parsed = new URL(candidate);
+        return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : null;
+      } catch {
+        return null;
+      }
+    };
+    var sanitizeUrlBackgroundItem = (value) => {
+      if (!value || typeof value !== "object") {
+        return null;
+      }
+      const item = value;
+      const id = typeof item.id === "string" ? item.id.trim() : "";
+      const url = normalizeUrlBackgroundUrl(item.url);
+      if (!id || !url) {
+        return null;
+      }
+      const note = typeof item.note === "string" && item.note.trim() ? item.note.trim() : url;
+      return { id, url, note };
+    };
+  
+    // folia/src/components/visualizer/backgrounds/latent/tuning.ts
+    init_types();
+    init_tuningDefinition();
+    var resolveLatentDisplayMode = (value) => value === "dithering" || value === "mesh" || value === "both" ? value : DEFAULT_LATENT_BACKGROUND_TUNING.displayMode;
+    var resolveLatentColorSource = (value) => value === "cover-only" ? "cover-only" : DEFAULT_LATENT_BACKGROUND_TUNING.colorSource;
+    var clampLatentNumber = (value, fallback, min, max) => Math.min(max, Math.max(min, typeof value === "number" && Number.isFinite(value) ? value : fallback));
+    var resolveStoredLatentBackgroundTuning = (parsed) => ({
+      displayMode: resolveLatentDisplayMode(parsed.displayMode),
+      colorSource: resolveLatentColorSource(parsed.colorSource),
+      dynamicOnlyInPlayer: typeof parsed.dynamicOnlyInPlayer === "boolean" ? parsed.dynamicOnlyInPlayer : DEFAULT_LATENT_BACKGROUND_TUNING.dynamicOnlyInPlayer,
+      enhancedBeatResponse: typeof parsed.enhancedBeatResponse === "boolean" ? parsed.enhancedBeatResponse : DEFAULT_LATENT_BACKGROUND_TUNING.enhancedBeatResponse,
+      ditheringSpeed: clampLatentNumber(parsed.ditheringSpeed, DEFAULT_LATENT_BACKGROUND_TUNING.ditheringSpeed, 0, 2),
+      ditheringAudioSpeed: clampLatentNumber(parsed.ditheringAudioSpeed, DEFAULT_LATENT_BACKGROUND_TUNING.ditheringAudioSpeed, 0, 2),
+      ditheringSize: clampLatentNumber(parsed.ditheringSize, DEFAULT_LATENT_BACKGROUND_TUNING.ditheringSize, 0.5, 8),
+      ditheringOpacity: clampLatentNumber(parsed.ditheringOpacity, DEFAULT_LATENT_BACKGROUND_TUNING.ditheringOpacity, 0, 1),
+      meshSpeed: clampLatentNumber(parsed.meshSpeed, DEFAULT_LATENT_BACKGROUND_TUNING.meshSpeed, 0, 2),
+      meshAudioSpeed: clampLatentNumber(parsed.meshAudioSpeed, DEFAULT_LATENT_BACKGROUND_TUNING.meshAudioSpeed, 0, 2),
+      meshDistortion: clampLatentNumber(parsed.meshDistortion, DEFAULT_LATENT_BACKGROUND_TUNING.meshDistortion, 0, 2),
+      meshSwirl: clampLatentNumber(parsed.meshSwirl, DEFAULT_LATENT_BACKGROUND_TUNING.meshSwirl, 0, 1),
+      overlayEnabled: typeof parsed.overlayEnabled === "boolean" ? parsed.overlayEnabled : DEFAULT_LATENT_BACKGROUND_TUNING.overlayEnabled,
+      overlayOpacity: clampLatentNumber(parsed.overlayOpacity, DEFAULT_LATENT_BACKGROUND_TUNING.overlayOpacity, 0, 1)
+    });
+    var tuning_default = defineBackgroundTuning({
+      mode: "latent",
+      defaults: DEFAULT_LATENT_BACKGROUND_TUNING,
+      settingsKey: "latentBackgroundTuning",
+      settingsSetterKey: "handleSetLatentBackgroundTuning",
+      settingsResetterKey: "handleResetLatentBackgroundTuning",
+      storage: {
+        key: "latent_background_tuning",
+        read: resolveStoredLatentBackgroundTuning,
+        merge: (held2, patch) => resolveStoredLatentBackgroundTuning({ ...held2, ...patch }),
+        resetNotice: "notifications.latentBgReset"
+      }
+    });
+  
+    // folia/src/components/visualizer/backgrounds/monet/tuning.ts
+    init_types();
+    init_tuningDefinition();
+  
+    // src/folia-adapters/components/visualizer/backgrounds/monet/imageUpload.ts
+    var monetBackgroundImageActions = () => ({});
+  
+    // folia/src/components/visualizer/backgrounds/monet/tuning.ts
+    var backgroundSource = (value) => value === "uploaded-global" ? "uploaded-global" : DEFAULT_MONET_BACKGROUND_TUNING.backgroundSource;
+    var backgroundLayout = (value) => value === "full-overlay" || value === "half-pane-gradient" ? value : DEFAULT_MONET_BACKGROUND_TUNING.backgroundLayout;
+    var washColorMode = (value) => value === "custom" ? "custom" : DEFAULT_MONET_BACKGROUND_TUNING.backgroundWashColorMode;
+    var inRange = (min, max) => (value, fallback) => Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+    var blurPx = inRange(0, 60);
+    var unitInterval = inRange(0, 1);
+    var saturation = inRange(0, 2);
+    var offsetX = inRange(-40, 40);
+    var hexColor = (value, fallback) => {
+      if (typeof value !== "string") {
+        return fallback;
+      }
+      const trimmed = value.trim();
+      const withoutHash = trimmed.startsWith("#") ? trimmed.slice(1) : trimmed;
+      if (!/^[0-9a-fA-F]{6}$/.test(withoutHash)) {
+        return fallback;
+      }
+      return `#${withoutHash.toLowerCase()}`;
+    };
+    var resolveStoredMonetBackgroundTuning = (parsed) => ({
+      backgroundSource: backgroundSource(parsed.backgroundSource),
+      backgroundLayout: backgroundLayout(parsed.backgroundLayout),
+      backgroundBlurPx: blurPx(
+        parsed.backgroundBlurPx ?? DEFAULT_MONET_BACKGROUND_TUNING.backgroundBlurPx,
+        DEFAULT_MONET_BACKGROUND_TUNING.backgroundBlurPx
+      ),
+      backgroundOverlayOpacity: unitInterval(
+        parsed.backgroundOverlayOpacity ?? DEFAULT_MONET_BACKGROUND_TUNING.backgroundOverlayOpacity,
+        DEFAULT_MONET_BACKGROUND_TUNING.backgroundOverlayOpacity
+      ),
+      backgroundGrayscale: unitInterval(
+        parsed.backgroundGrayscale ?? DEFAULT_MONET_BACKGROUND_TUNING.backgroundGrayscale,
+        DEFAULT_MONET_BACKGROUND_TUNING.backgroundGrayscale
+      ),
+      backgroundSaturation: saturation(
+        parsed.backgroundSaturation ?? DEFAULT_MONET_BACKGROUND_TUNING.backgroundSaturation,
+        DEFAULT_MONET_BACKGROUND_TUNING.backgroundSaturation
+      ),
+      backgroundWash: unitInterval(
+        parsed.backgroundWash ?? DEFAULT_MONET_BACKGROUND_TUNING.backgroundWash,
+        DEFAULT_MONET_BACKGROUND_TUNING.backgroundWash
+      ),
+      backgroundHalfPaneOffsetX: offsetX(
+        parsed.backgroundHalfPaneOffsetX ?? DEFAULT_MONET_BACKGROUND_TUNING.backgroundHalfPaneOffsetX,
+        DEFAULT_MONET_BACKGROUND_TUNING.backgroundHalfPaneOffsetX
+      ),
+      backgroundWashColorMode: washColorMode(parsed.backgroundWashColorMode),
+      backgroundWashCustomColor: hexColor(
+        parsed.backgroundWashCustomColor,
+        DEFAULT_MONET_BACKGROUND_TUNING.backgroundWashCustomColor
+      ),
+      backgroundDriftEnabled: parsed.backgroundDriftEnabled ?? DEFAULT_MONET_BACKGROUND_TUNING.backgroundDriftEnabled,
+      backgroundDriftStrength: unitInterval(
+        parsed.backgroundDriftStrength ?? DEFAULT_MONET_BACKGROUND_TUNING.backgroundDriftStrength,
+        DEFAULT_MONET_BACKGROUND_TUNING.backgroundDriftStrength
+      ),
+      backgroundStreaksEnabled: parsed.backgroundStreaksEnabled ?? DEFAULT_MONET_BACKGROUND_TUNING.backgroundStreaksEnabled
+    });
+    var tuning_default2 = defineBackgroundTuning({
+      mode: "monet",
+      defaults: DEFAULT_MONET_BACKGROUND_TUNING,
+      settingsKey: "monetBackgroundTuning",
+      settingsSetterKey: "handleSetMonetBackgroundTuning",
+      settingsResetterKey: "handleResetMonetBackgroundTuning",
+      storage: {
+        key: "monet_background_tuning",
+        // Before this background had a key of its own, its settings lay in the monet style's.
+        olderKeys: ["monet_tuning"],
+        read: resolveStoredMonetBackgroundTuning,
+        merge: (held2, patch) => resolveStoredMonetBackgroundTuning({ ...held2, ...patch }),
+        resetNotice: "notifications.monetBgReset",
+        actions: monetBackgroundImageActions
+      }
+    });
+  
+    // folia/src/components/visualizer/backgrounds/nomand/tuning.ts
+    init_types();
+    init_tuningDefinition();
+    var resolveNomandBackgroundSource = (value) => value === "uploaded-global" ? "uploaded-global" : DEFAULT_NOMAND_BACKGROUND_TUNING.imageSource;
+    var resolveNomandDitheringType = (value) => value === "2x2" || value === "4x4" || value === "8x8" ? value : DEFAULT_NOMAND_BACKGROUND_TUNING.ditheringType;
+    var resolveNomandBackgroundEffect = (value) => value === "fluted-glass" || value === "paper-texture" || value === "halftone-dots" || value === "lens-distortion" || value === "dithering" ? value : DEFAULT_NOMAND_BACKGROUND_TUNING.effect;
+    var clampNomandEffectValue = (value, fallback, min = 0, max = 1) => Math.min(max, Math.max(min, typeof value === "number" && Number.isFinite(value) ? value : fallback));
+    var resolveStoredNomandBackgroundTuning = (parsed) => ({
+      imageSource: resolveNomandBackgroundSource(parsed.imageSource),
+      effect: resolveNomandBackgroundEffect(parsed.effect),
+      ditheringType: resolveNomandDitheringType(parsed.ditheringType),
+      size: Math.min(20, Math.max(0.5, Number.isFinite(parsed.size) ? parsed.size : DEFAULT_NOMAND_BACKGROUND_TUNING.size)),
+      colorSteps: Math.min(7, Math.max(1, Math.round(Number.isFinite(parsed.colorSteps) ? parsed.colorSteps : DEFAULT_NOMAND_BACKGROUND_TUNING.colorSteps))),
+      originalColors: parsed.originalColors ?? DEFAULT_NOMAND_BACKGROUND_TUNING.originalColors,
+      inverted: parsed.inverted ?? DEFAULT_NOMAND_BACKGROUND_TUNING.inverted,
+      flutedGlassSize: clampNomandEffectValue(
+        parsed.flutedGlassSize,
+        DEFAULT_NOMAND_BACKGROUND_TUNING.flutedGlassSize,
+        0.1
+      ),
+      flutedGlassDistortion: clampNomandEffectValue(
+        parsed.flutedGlassDistortion,
+        DEFAULT_NOMAND_BACKGROUND_TUNING.flutedGlassDistortion
+      ),
+      flutedGlassBlur: clampNomandEffectValue(
+        parsed.flutedGlassBlur,
+        DEFAULT_NOMAND_BACKGROUND_TUNING.flutedGlassBlur
+      ),
+      paperTextureContrast: clampNomandEffectValue(
+        parsed.paperTextureContrast,
+        DEFAULT_NOMAND_BACKGROUND_TUNING.paperTextureContrast
+      ),
+      paperTextureRoughness: clampNomandEffectValue(
+        parsed.paperTextureRoughness,
+        DEFAULT_NOMAND_BACKGROUND_TUNING.paperTextureRoughness
+      ),
+      paperTextureFiber: clampNomandEffectValue(
+        parsed.paperTextureFiber,
+        DEFAULT_NOMAND_BACKGROUND_TUNING.paperTextureFiber
+      ),
+      halftoneDotsSize: clampNomandEffectValue(
+        parsed.halftoneDotsSize,
+        DEFAULT_NOMAND_BACKGROUND_TUNING.halftoneDotsSize,
+        0.1
+      ),
+      halftoneDotsRadius: clampNomandEffectValue(
+        parsed.halftoneDotsRadius,
+        DEFAULT_NOMAND_BACKGROUND_TUNING.halftoneDotsRadius,
+        0.1,
+        2
+      ),
+      halftoneDotsContrast: clampNomandEffectValue(
+        parsed.halftoneDotsContrast,
+        DEFAULT_NOMAND_BACKGROUND_TUNING.halftoneDotsContrast
+      ),
+      halftoneDotsOriginalColors: parsed.halftoneDotsOriginalColors ?? DEFAULT_NOMAND_BACKGROUND_TUNING.halftoneDotsOriginalColors,
+      halftoneDotsInverted: parsed.halftoneDotsInverted ?? DEFAULT_NOMAND_BACKGROUND_TUNING.halftoneDotsInverted,
+      lensDistortionSpread: clampNomandEffectValue(
+        parsed.lensDistortionSpread,
+        DEFAULT_NOMAND_BACKGROUND_TUNING.lensDistortionSpread
+      ),
+      lensDistortionBulge: clampNomandEffectValue(
+        parsed.lensDistortionBulge,
+        DEFAULT_NOMAND_BACKGROUND_TUNING.lensDistortionBulge,
+        -1,
+        1
+      ),
+      lensDistortionDispersion: clampNomandEffectValue(
+        parsed.lensDistortionDispersion,
+        DEFAULT_NOMAND_BACKGROUND_TUNING.lensDistortionDispersion
+      ),
+      overlayEnabled: typeof parsed.overlayEnabled === "boolean" ? parsed.overlayEnabled : DEFAULT_NOMAND_BACKGROUND_TUNING.overlayEnabled,
+      overlayOpacity: Math.min(1, Math.max(
+        0,
+        Number.isFinite(parsed.overlayOpacity) ? parsed.overlayOpacity : DEFAULT_NOMAND_BACKGROUND_TUNING.overlayOpacity
+      ))
+    });
+    var tuning_default3 = defineBackgroundTuning({
+      mode: "nomand",
+      defaults: DEFAULT_NOMAND_BACKGROUND_TUNING,
+      settingsKey: "nomandBackgroundTuning",
+      settingsSetterKey: "handleSetNomandBackgroundTuning",
+      settingsResetterKey: "handleResetNomandBackgroundTuning",
+      storage: {
+        key: "nomand_background_tuning",
+        read: resolveStoredNomandBackgroundTuning,
+        merge: (held2, patch) => resolveStoredNomandBackgroundTuning({ ...held2, ...patch }),
+        resetNotice: "notifications.nomandBgReset"
+      }
     });
   
     // folia/src/utils/lyrics/subtitleOverlayLayout.ts
@@ -2937,7 +3183,7 @@ function __mpBackgroundsBundle() {
       if (delta === 0) {
         return { h: 0, s: 0, l: lightness };
       }
-      const saturation = delta / (1 - Math.abs(2 * lightness - 1));
+      const saturation2 = delta / (1 - Math.abs(2 * lightness - 1));
       let hue;
       if (max === red) {
         hue = (green - blue) / delta % 6;
@@ -2946,13 +3192,13 @@ function __mpBackgroundsBundle() {
       } else {
         hue = (red - green) / delta + 4;
       }
-      return { h: normalizeHue(hue * 60), s: clamp01(saturation), l: clamp01(lightness) };
+      return { h: normalizeHue(hue * 60), s: clamp01(saturation2), l: clamp01(lightness) };
     };
     var hslToRgb = ({ h, s, l }) => {
       const hue = normalizeHue(h);
-      const saturation = clamp01(s);
+      const saturation2 = clamp01(s);
       const lightness = clamp01(l);
-      const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+      const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation2;
       const secondary = chroma * (1 - Math.abs(hue / 60 % 2 - 1));
       const offset = lightness - chroma / 2;
       const sector = Math.floor(hue / 60) % 6;
@@ -3288,10 +3534,10 @@ function __mpBackgroundsBundle() {
     };
     var buildAccentColor = (mode, palette, backgroundColor, primaryColor, random) => {
       const ranges = ACCENT_RANGES[mode];
-      const saturation = between(random, ranges.saturation);
+      const saturation2 = between(random, ranges.saturation);
       const lightness = between(random, ranges.lightness);
       const accent = adjustLightnessForContrast(
-        hslToHex({ h: palette.accentHue, s: saturation, l: lightness }),
+        hslToHex({ h: palette.accentHue, s: saturation2, l: lightness }),
         backgroundColor,
         ACCENT_MIN_CONTRAST
       );
@@ -3300,7 +3546,7 @@ function __mpBackgroundsBundle() {
         return accent;
       }
       return adjustLightnessForContrast(
-        hslToHex({ h: normalizeHue(palette.accentHue + 40), s: saturation, l: lightness }),
+        hslToHex({ h: normalizeHue(palette.accentHue + 40), s: saturation2, l: lightness }),
         backgroundColor,
         ACCENT_MIN_CONTRAST
       );
@@ -3501,8 +3747,8 @@ function __mpBackgroundsBundle() {
         const max = Math.max(r, g, b);
         const min = Math.min(r, g, b);
         const l = (max + min) / 2;
-        const saturation = max === min ? 0 : (max - min) / (255 - Math.abs(max + min - 255));
-        if (saturation > 0.2 && l > 30 && l < 220) {
+        const saturation2 = max === min ? 0 : (max - min) / (255 - Math.abs(max + min - 255));
+        if (saturation2 > 0.2 && l > 30 && l < 220) {
           colors.push({ r, g, b });
         } else if (colors.length < 100) {
           colors.push({ r, g, b });
@@ -4027,9 +4273,9 @@ function __mpBackgroundsBundle() {
       }
       return canvasBlurSupported;
     };
-    var blurByScaling = (source, blurPx) => {
+    var blurByScaling = (source, blurPx2) => {
       const { width: w, height: h } = source;
-      const smallest = w / Math.max(1, blurPx * 2.5);
+      const smallest = w / Math.max(1, blurPx2 * 2.5);
       const sizes = [];
       let sw = w;
       let sh = h;
@@ -4058,13 +4304,13 @@ function __mpBackgroundsBundle() {
       const scale = Math.max(w / image.width, h / image.height) * 1.5;
       const dw = image.width * scale;
       const dh = image.height * scale;
-      const blurPx = 40 * 1.5 * w / cssWidth;
+      const blurPx2 = 40 * 1.5 * w / cssWidth;
       const filtered = canvasBlurWorks();
-      if (filtered) ctx.filter = `blur(${blurPx}px)`;
+      if (filtered) ctx.filter = `blur(${blurPx2}px)`;
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
-      return filtered ? baked : blurByScaling(baked, blurPx);
+      return filtered ? baked : blurByScaling(baked, blurPx2);
     };
     var drawCover = (canvas, blurred, primary, secondary) => {
       const ctx = canvas.getContext("2d");
@@ -7733,7 +7979,7 @@ function __mpBackgroundsBundle() {
       scale = defaultPreset.params.scale,
       originX = defaultPreset.params.originX,
       originY = defaultPreset.params.originY,
-      offsetX = defaultPreset.params.offsetX,
+      offsetX: offsetX2 = defaultPreset.params.offsetX,
       offsetY = defaultPreset.params.offsetY,
       worldWidth = defaultPreset.params.worldWidth,
       worldHeight = defaultPreset.params.worldHeight,
@@ -7751,7 +7997,7 @@ function __mpBackgroundsBundle() {
         u_fit: ShaderFitOptions[fit],
         u_rotation: rotation,
         u_scale: scale,
-        u_offsetX: offsetX,
+        u_offsetX: offsetX2,
         u_offsetY: offsetY,
         u_originX: originX,
         u_originY: originY,
@@ -7869,7 +8115,7 @@ function __mpBackgroundsBundle() {
       rotation = defaultPreset2.params.rotation,
       originX = defaultPreset2.params.originX,
       originY = defaultPreset2.params.originY,
-      offsetX = defaultPreset2.params.offsetX,
+      offsetX: offsetX2 = defaultPreset2.params.offsetX,
       offsetY = defaultPreset2.params.offsetY,
       worldWidth = defaultPreset2.params.worldWidth,
       worldHeight = defaultPreset2.params.worldHeight,
@@ -7886,7 +8132,7 @@ function __mpBackgroundsBundle() {
         u_fit: ShaderFitOptions[fit],
         u_scale: scale,
         u_rotation: rotation,
-        u_offsetX: offsetX,
+        u_offsetX: offsetX2,
         u_offsetY: offsetY,
         u_originX: originX,
         u_originY: originY,
@@ -8019,7 +8265,7 @@ function __mpBackgroundsBundle() {
       rotation = defaultPreset3.params.rotation,
       originX = defaultPreset3.params.originX,
       originY = defaultPreset3.params.originY,
-      offsetX = defaultPreset3.params.offsetX,
+      offsetX: offsetX2 = defaultPreset3.params.offsetX,
       offsetY = defaultPreset3.params.offsetY,
       worldWidth = defaultPreset3.params.worldWidth,
       worldHeight = defaultPreset3.params.worldHeight,
@@ -8047,7 +8293,7 @@ function __mpBackgroundsBundle() {
         u_fit: ShaderFitOptions[fit],
         u_scale: scale,
         u_rotation: rotation,
-        u_offsetX: offsetX,
+        u_offsetX: offsetX2,
         u_offsetY: offsetY,
         u_originX: originX,
         u_originY: originY,
@@ -8226,7 +8472,7 @@ function __mpBackgroundsBundle() {
       rotation = defaultPreset4.params.rotation,
       originX = defaultPreset4.params.originX,
       originY = defaultPreset4.params.originY,
-      offsetX = defaultPreset4.params.offsetX,
+      offsetX: offsetX2 = defaultPreset4.params.offsetX,
       offsetY = defaultPreset4.params.offsetY,
       worldWidth = defaultPreset4.params.worldWidth,
       worldHeight = defaultPreset4.params.worldHeight,
@@ -8259,7 +8505,7 @@ function __mpBackgroundsBundle() {
         u_fit: ShaderFitOptions[fit],
         u_scale: scale,
         u_rotation: rotation,
-        u_offsetX: offsetX,
+        u_offsetX: offsetX2,
         u_offsetY: offsetY,
         u_originX: originX,
         u_originY: originY,
@@ -8371,7 +8617,7 @@ function __mpBackgroundsBundle() {
       rotation = defaultPreset5.params.rotation,
       originX = defaultPreset5.params.originX,
       originY = defaultPreset5.params.originY,
-      offsetX = defaultPreset5.params.offsetX,
+      offsetX: offsetX2 = defaultPreset5.params.offsetX,
       offsetY = defaultPreset5.params.offsetY,
       worldWidth = defaultPreset5.params.worldWidth,
       worldHeight = defaultPreset5.params.worldHeight,
@@ -8392,7 +8638,7 @@ function __mpBackgroundsBundle() {
         u_fit: ShaderFitOptions[fit],
         u_rotation: rotation,
         u_scale: scale,
-        u_offsetX: offsetX,
+        u_offsetX: offsetX2,
         u_offsetY: offsetY,
         u_originX: originX,
         u_originY: originY,
@@ -8564,7 +8810,7 @@ function __mpBackgroundsBundle() {
       rotation = defaultPreset6.params.rotation,
       originX = defaultPreset6.params.originX,
       originY = defaultPreset6.params.originY,
-      offsetX = defaultPreset6.params.offsetX,
+      offsetX: offsetX2 = defaultPreset6.params.offsetX,
       offsetY = defaultPreset6.params.offsetY,
       worldWidth = defaultPreset6.params.worldWidth,
       worldHeight = defaultPreset6.params.worldHeight,
@@ -8597,7 +8843,7 @@ function __mpBackgroundsBundle() {
         u_fit: ShaderFitOptions[fit],
         u_rotation: rotation,
         u_scale: scale,
-        u_offsetX: offsetX,
+        u_offsetX: offsetX2,
         u_offsetY: offsetY,
         u_originX: originX,
         u_originY: originY,
@@ -8727,7 +8973,7 @@ function __mpBackgroundsBundle() {
       rotation = defaultPreset7.params.rotation,
       originX = defaultPreset7.params.originX,
       originY = defaultPreset7.params.originY,
-      offsetX = defaultPreset7.params.offsetX,
+      offsetX: offsetX2 = defaultPreset7.params.offsetX,
       offsetY = defaultPreset7.params.offsetY,
       worldWidth = defaultPreset7.params.worldWidth,
       worldHeight = defaultPreset7.params.worldHeight,
@@ -8752,7 +8998,7 @@ function __mpBackgroundsBundle() {
         u_fit: ShaderFitOptions[fit],
         u_rotation: rotation,
         u_scale: scale,
-        u_offsetX: offsetX,
+        u_offsetX: offsetX2,
         u_offsetY: offsetY,
         u_originX: originX,
         u_originY: originY,
@@ -9314,9 +9560,9 @@ function __mpBackgroundsBundle() {
       const scale = Math.max(width / imageWidth, height / imageHeight);
       const drawWidth = imageWidth * scale;
       const drawHeight = imageHeight * scale;
-      const offsetX = (width - drawWidth) / 2;
+      const offsetX2 = (width - drawWidth) / 2;
       const offsetY = (height - drawHeight) / 2;
-      context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+      context.drawImage(image, offsetX2, offsetY, drawWidth, drawHeight);
     };
     var resolveThemeChannel = (color, fallback) => {
       const parsed = parseColorChannels(color);
@@ -9345,9 +9591,9 @@ function __mpBackgroundsBundle() {
     };
     var applyBackgroundPostProcessing = (context, width, height, theme, tuning) => {
       const grayscale = clamp3(tuning.backgroundGrayscale, 0, 1);
-      const saturation = clamp3(tuning.backgroundSaturation, 0, 2);
+      const saturation2 = clamp3(tuning.backgroundSaturation, 0, 2);
       const wash = clamp3(tuning.backgroundWash, 0, 1);
-      if (grayscale <= 0 && Math.abs(saturation - 1) < 1e-3 && wash <= 0) {
+      if (grayscale <= 0 && Math.abs(saturation2 - 1) < 1e-3 && wash <= 0) {
         return;
       }
       const imageData = context.getImageData(0, 0, width, height);
@@ -9371,11 +9617,11 @@ function __mpBackgroundsBundle() {
           g = mix2(g, luminance, grayscale);
           b = mix2(b, luminance, grayscale);
         }
-        if (Math.abs(saturation - 1) >= 1e-3) {
+        if (Math.abs(saturation2 - 1) >= 1e-3) {
           const saturatedLuminance = luminanceOf(r, g, b);
-          r = saturatedLuminance + (r - saturatedLuminance) * saturation;
-          g = saturatedLuminance + (g - saturatedLuminance) * saturation;
-          b = saturatedLuminance + (b - saturatedLuminance) * saturation;
+          r = saturatedLuminance + (r - saturatedLuminance) * saturation2;
+          g = saturatedLuminance + (g - saturatedLuminance) * saturation2;
+          b = saturatedLuminance + (b - saturatedLuminance) * saturation2;
         }
         if (wash > 0) {
           const washColor = resolveWashColor(clamp3(luminance / 255, 0, 1), background, washAccent, primary);
@@ -9417,13 +9663,13 @@ function __mpBackgroundsBundle() {
         context.fillRect(x, y, 1, height * 0.28);
       }
     };
-    var paintMonetBackground = (context, image, colors, tuning, blurPx) => {
+    var paintMonetBackground = (context, image, colors, tuning, blurPx2) => {
       const { width, height } = context.canvas;
       context.fillStyle = colors.backgroundColor;
       context.fillRect(0, 0, width, height);
       context.save();
-      if (blurPx !== null) {
-        context.filter = `blur(${blurPx}px)`;
+      if (blurPx2 !== null) {
+        context.filter = `blur(${blurPx2}px)`;
       }
       drawCoverCropped(context, image, width, height);
       context.restore();
@@ -9666,8 +9912,8 @@ function __mpBackgroundsBundle() {
       const x = normalize2(rawX);
       const y = normalize2(rawY);
       const scale = normalize2(rawScale);
-      const keyframes = x.map((offsetX, index) => ({
-        transform: `translate3d(${(offsetX * travelPercent).toFixed(4)}%, ${(y[index] * travelPercent).toFixed(4)}%, 0) scale(${(minScale + breath * ((scale[index] + 1) / 2)).toFixed(5)})`
+      const keyframes = x.map((offsetX2, index) => ({
+        transform: `translate3d(${(offsetX2 * travelPercent).toFixed(4)}%, ${(y[index] * travelPercent).toFixed(4)}%, 0) scale(${(minScale + breath * ((scale[index] + 1) / 2)).toFixed(5)})`
       }));
       return {
         keyframes,
@@ -13690,39 +13936,6 @@ function __mpBackgroundsBundle() {
   
     // folia/src/components/visualizer/backgrounds/url/UrlBackgroundLayer.tsx
     init_react_shim();
-  
-    // folia/src/utils/urlBackground.ts
-    var normalizeUrlBackgroundUrl = (value) => {
-      if (typeof value !== "string") {
-        return null;
-      }
-      const trimmed = value.trim();
-      if (!trimmed) {
-        return null;
-      }
-      const candidate = trimmed.includes("://") ? trimmed : `https://${trimmed}`;
-      try {
-        const parsed = new URL(candidate);
-        return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : null;
-      } catch {
-        return null;
-      }
-    };
-    var sanitizeUrlBackgroundItem = (value) => {
-      if (!value || typeof value !== "object") {
-        return null;
-      }
-      const item = value;
-      const id = typeof item.id === "string" ? item.id.trim() : "";
-      const url = normalizeUrlBackgroundUrl(item.url);
-      if (!id || !url) {
-        return null;
-      }
-      const note = typeof item.note === "string" && item.note.trim() ? item.note.trim() : url;
-      return { id, url, note };
-    };
-  
-    // folia/src/components/visualizer/backgrounds/url/UrlBackgroundLayer.tsx
     var UrlBackgroundLayer = ({
       urlBackgroundList = [],
       urlBackgroundSelectedId = null

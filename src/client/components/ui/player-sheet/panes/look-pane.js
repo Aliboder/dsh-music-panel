@@ -1,3 +1,130 @@
+// 沿用 Folia 的存储解析、参数范围与分组。设置控件使用 DSH 组件。
+function StageBackgroundControls(props) {
+  var prefs = props.prefs
+  var patch = props.patch
+  var mode = mpLookId(MP_BG_MODES, prefs.bgMode)
+  var input = React.useState('')
+  var note = React.useState('')
+  var color = React.useState(null)
+  var pending = useFoliaStylePending('backgrounds')
+  if (pending || !FOLIA_BG || mode === 'none') return null
+  var config = foliaBackgroundConfig(mode, prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource, prefs)
+  function label(key) { return t('sheet.bg_' + key) }
+  function row(key, child, hint) {
+    return h(SetRow, { key: key, label: label(key), desc: hint }, child)
+  }
+  function button(key, click, disabled) {
+    return h(Button, { variant: 'ghost', size: 'sm', onClick: click, disabled: !!disabled }, label(key))
+  }
+  function select(key, value, options, update) {
+    return row(key, h(KitSelect, { label: label(key), value: value, options: options, onChange: update }))
+  }
+  if (mode === 'url') {
+    var saved = config.url.items
+    var current = config.url.selectedId
+    function save(items, id) {
+      patch({ bgUrls: items, bgUrlSelectedId: id, bgUrl: '' })
+    }
+    return h(React.Fragment, null,
+      saved.length > 0 && select('select', current, saved.map(function (item) {
+        return { value: item.id, label: item.note }
+      }), function (id) { save(saved, id) }),
+      saved.length > 0 && button('remove', function () {
+        var left = saved.filter(function (item) { return item.id !== current })
+        save(left, left.length ? left[0].id : null)
+      }),
+      h(KitInput, { type: 'url', value: input[0], placeholder: 'https://…', label: t('sheet.foliaBgUrl'), onChange: input[1] }),
+      h(KitInput, { value: note[0], placeholder: label('note'), label: label('note'), onChange: note[1] }),
+      button('add', function () {
+        var item = FOLIA_BG.sanitizeUrlBackgroundItem({ id: 'web-' + Date.now(), url: input[0], note: note[0] })
+        if (!item) return showToast(label('invalid'))
+        var existing = saved.find(function (entry) { return entry.url === item.url })
+        if (existing) item.id = existing.id
+        save(saved.filter(function (entry) { return entry.id !== item.id }).concat(item), item.id)
+        input[1]('')
+        note[1]('')
+      }, !input[0].trim()))
+  }
+  var key = mode + 'BackgroundTuning'
+  var tuning = mode === 'common' ? config.common : config[mode].tuning
+  function set(name, value) {
+    patch({ [key]: Object.assign({}, prefs[key], { [name]: value }) })
+  }
+  function choice(name, options) {
+    return select(name, tuning[name], options.map(function (value) {
+      return { value: value, label: name === 'ditheringType' ? value : label(value) }
+    }), function (value) { set(name, value) })
+  }
+  function toggle(name) {
+    return row(name, h(Switch, { label: label(name), value: tuning[name], onChange: function (value) { set(name, value) } }))
+  }
+  function range(name, min, max, step) {
+    var control = { props: {
+      min: min ?? 0, max: max ?? 1, step: step || 0.01, value: tuning[name],
+      onChange: function (event) { set(name, Number(event.target.value)) },
+    } }
+    return h(SetRow, { key: name, className: 'mp-tuning-range', label: h(TuningLabel, { text: label(name) }) },
+      h(TuningRange, { control: control, value: tuning[name] }))
+  }
+  var parts = []
+  if (mode === 'common') parts.push(toggle('useCoverColorBg'), range('opacity'), toggle('disableGeometricBackground'), toggle('disableVignette'))
+  if (mode === 'sora') parts.push(toggle('blank'))
+  if (mode === 'monet' || mode === 'nomand') {
+    var sourceKey = mode === 'monet' ? 'backgroundSource' : 'imageSource'
+    if (config.customImage) parts.push(choice(sourceKey, ['cover-derived', 'uploaded-global']))
+    parts.push(row('upload', h(React.Fragment, null,
+      button('upload', function () {
+        mpPickImages('monetBackgroundImage', function (prev) {
+          return { [key]: Object.assign({}, prev[key], { [sourceKey]: 'uploaded-global' }) }
+        })
+      }),
+      config.customImage && button('remove', function () {
+        void mpChangeImages('monetBackgroundImage', [], function (prev) {
+          return {
+            monetBackgroundTuning: Object.assign({}, prev.monetBackgroundTuning, { backgroundSource: 'cover-derived' }),
+            nomandBackgroundTuning: Object.assign({}, prev.nomandBackgroundTuning, { imageSource: 'cover-derived' }),
+          }
+        })
+      })), config.customImage ? config.customImage.name + ' · ' + label('shared') : label('shared')))
+  }
+  if (mode === 'monet') {
+    parts.push(choice('backgroundLayout', ['full-overlay', 'half-pane-gradient']))
+    if (tuning.backgroundLayout === 'half-pane-gradient') parts.push(range('backgroundHalfPaneOffsetX', -40, 40, 1))
+    parts.push(range('backgroundBlurPx', 0, 60, 1), range('backgroundOverlayOpacity'), range('backgroundGrayscale'),
+      range('backgroundSaturation', 0, 2), range('backgroundWash'), choice('backgroundWashColorMode', ['theme', 'custom']))
+    if (tuning.backgroundWashColorMode === 'custom') parts.push(row('backgroundWashCustomColor', h(React.Fragment, null,
+      h(KitInput, { value: color[0] ?? tuning.backgroundWashCustomColor, label: label('backgroundWashCustomColor'), onChange: color[1] }),
+      button('apply', function () { set('backgroundWashCustomColor', color[0]); color[1](null) }, !/^#?[0-9a-f]{6}$/i.test(color[0] || '')))))
+    parts.push(toggle('backgroundDriftEnabled'))
+    if (tuning.backgroundDriftEnabled) parts.push(range('backgroundDriftStrength'))
+    parts.push(toggle('backgroundStreaksEnabled'))
+  }
+  if (mode === 'nomand') {
+    parts.push(choice('effect', ['dithering', 'fluted-glass', 'paper-texture', 'halftone-dots', 'lens-distortion']))
+    if (tuning.effect === 'dithering') parts.push(choice('ditheringType', ['2x2', '4x4', '8x8']),
+      range('size', 0.5, 20, 0.5), range('colorSteps', 1, 7, 1), toggle('originalColors'), toggle('inverted'))
+    if (tuning.effect === 'fluted-glass') parts.push(range('flutedGlassSize', 0.1), range('flutedGlassDistortion'), range('flutedGlassBlur'))
+    if (tuning.effect === 'paper-texture') parts.push(range('paperTextureContrast'), range('paperTextureRoughness'), range('paperTextureFiber'))
+    if (tuning.effect === 'halftone-dots') parts.push(range('halftoneDotsSize', 0.1), range('halftoneDotsRadius', 0.1, 2),
+      range('halftoneDotsContrast'), toggle('halftoneDotsOriginalColors'), toggle('halftoneDotsInverted'))
+    if (tuning.effect === 'lens-distortion') parts.push(range('lensDistortionSpread'), range('lensDistortionBulge', -1), range('lensDistortionDispersion'))
+  }
+  if (mode === 'latent') {
+    parts.push(toggle('dynamicOnlyInPlayer'), toggle('enhancedBeatResponse'))
+    if (tuning.displayMode !== 'mesh') parts.push(range('ditheringSpeed', 0, 2), range('ditheringAudioSpeed', 0, 2),
+      range('ditheringSize', 0.5, 8), range('ditheringOpacity'))
+    if (tuning.displayMode !== 'dithering') parts.push(range('meshSpeed', 0, 2), range('meshAudioSpeed', 0, 2), range('meshDistortion', 0, 2), range('meshSwirl'))
+  }
+  if (mode === 'latent' || mode === 'nomand') {
+    parts.push(toggle('overlayEnabled'))
+    if (tuning.overlayEnabled) parts.push(range('overlayOpacity'))
+  }
+  return h(React.Fragment, null, parts, button('reset', function () {
+    color[1](null)
+    patch(mode === 'latent' ? { latentBackgroundTuning: {}, latentDisplayMode: 'both', latentColorSource: 'cover-theme', bgCoverOnly: false } : { [key]: {} })
+  }))
+}
+
 /**
  * 播放卡「外观」页签：渲染质量、随机风格与样式参数。
  *
@@ -204,20 +331,9 @@ function createLookPane(deps) {
                     setPrefs({ bgMode: next })
                   },
                 }),
-                mpLookId(MP_BG_MODES, prefs.bgMode) === 'url'
-                  ? h(KitInput, {
-                      type: 'url',
-                      value: typeof prefs.bgUrl === 'string' ? prefs.bgUrl : '',
-                      placeholder: 'https://…',
-                      label: t('sheet.foliaBgUrl'),
-                      onChange: function (value) {
-                        setPrefs({ bgUrl: value })
-                      },
-                    })
-                  : null,
               )
             : null,
-          h(
+          mpLookId(MP_BG_MODES, prefs.bgMode) === 'latent' && h(
             'div',
             {
               key: 'bg-quick',
@@ -238,6 +354,7 @@ function createLookPane(deps) {
               setPrefs({ bgCoverOnly: prefs.bgCoverOnly !== true, latentColorSource: prefs.bgCoverOnly === true ? 'cover-theme' : 'cover-only' })
             }),
           ),
+          h(StageBackgroundControls, { key: prefs.bgMode, prefs: prefs, patch: setPrefs }),
         ),
       ),
       mpCard('look-theme', t('sheet.theme'), 'disc',

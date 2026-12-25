@@ -362,8 +362,10 @@ function FoliaStyleStage(props) {
   }
   var background = useMemo(function () {
     if (!FOLIA_BG) return undefined
-    return foliaBackgroundConfig(mpLookId(MP_BG_MODES, prefs.bgMode), prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource)
-  }, [prefs.bgMode, prefs.bgUrl, prefs.latentDisplayMode, prefs.latentColorSource])
+    return foliaBackgroundConfig(mpLookId(MP_BG_MODES, prefs.bgMode), prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource, prefs)
+  }, [prefs.bgMode, prefs.bgUrl, prefs.bgUrls, prefs.bgUrlSelectedId, prefs.latentDisplayMode, prefs.latentColorSource,
+    prefs.commonBackgroundTuning, prefs.monetBackgroundImage, prefs.monetBackgroundTuning, prefs.nomandBackgroundTuning,
+    prefs.latentBackgroundTuning, prefs.soraBackgroundTuning])
   // 让原版注册表按当前场景和调校筛选效果。外部歌词没有本机音频时钟。
   useLayoutEffect(function () {
     if (!prefs.lyricBeatEnabled || props.external || !props.trackPath || !styles.createStageBeatClock || !FOLIA_BG) return
