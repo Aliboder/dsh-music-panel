@@ -1,0 +1,14 @@
+{
+  "name": "@neteasecloudmusicapienhanced/api",
+  "version": "4.41.1",
+  "license": "MIT",
+  "main": "main.js",
+  "private": true,
+  "type": "commonjs",
+  "exports": {
+    ".": "./main.js",
+    "./package.json": "./package.json",
+    "./*.js": "./*.js",
+    "./*": "./*.js"
+  }
+}

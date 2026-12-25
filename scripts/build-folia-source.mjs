@@ -15,6 +15,7 @@ import { build } from 'esbuild'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { neteaseRuntime } from './netease-runtime.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const KIT_INDEX = join(ROOT, 'folia/packages/folium-source-kit/src/index.ts')
@@ -75,7 +76,7 @@ const PLATFORMS = {
   netease: {
     entry: 'src/folia-build/netease-host-entry.ts',
     out: 'src/host/vendor/netease-folia/source.bundle.mjs',
-    external: ['@neteasecloudmusicapienhanced/api'],
+    external: [],
     // 上游 main 入口用 @folia/source-deps 找钉死的包目录。
     alias: { '@folia/source-deps': 'src/folia-adapters/source-host/source-deps.ts' },
     // 网易云的后端跑在工作线程里，线程是一个磁盘文件：把上游 main 下的 .cjs 原样放到 bundle 旁边，
@@ -174,6 +175,7 @@ try {
     const text = await bundleOf(id)
     // 与 bundle 一起服务的文件（网易云的工作线程是磁盘文件）逐字节复制过去。
     const extraFiles = (platform.files ?? []).map(([from, to]) => ({ to: join(ROOT, to), text: readFileSync(join(ROOT, from)) }))
+    if (id === 'netease') extraFiles.push(...neteaseRuntime(join(dirname(out), 'api')))
     if (platform.sandbox) {
       // 沙箱运行环境只能使用浏览器 API，别把 Node 宿主的依赖打进去。
       const runtime = await build({
@@ -210,6 +212,7 @@ try {
   if (check && stale > 0) process.exitCode = 1
 } catch (error) {
   const errors = error.errors || []
+  if (!errors.length) console.error(error.message)
   console.log('ERRORS ' + errors.length)
   console.log(errors.slice(0, 20).map((item) => (item.location ? item.location.file.split('folia-mods/').pop() + ':' + item.location.line + ' ' : '') + item.text).join('\n'))
   process.exitCode = 1

@@ -703,7 +703,7 @@ import path2 from "node:path";
 
 // src/folia-adapters/source-host/source-deps.ts
 import { createRequire } from "node:module";
-var requireHere = createRequire(import.meta.url);
+var requireHere = createRequire(new URL("./api/package.json", import.meta.url));
 var depsRequire = Object.assign(
   (request2) => requireHere(request2),
   { resolve: (request2) => requireHere.resolve(request2), cache: requireHere.cache }

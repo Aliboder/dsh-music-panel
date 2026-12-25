@@ -86,7 +86,9 @@ Folia 的在线层架构。
 
 ## Online music services
 
-以下包由本项目以 worker_threads / 直接调用方式运行；本项目不修改其源码，只做形状适配。
+以下包由本项目通过工作线程或直接调用运行。
+网易云 API 的运行文件随包放在 `src/host/vendor/netease-folia/api/`，MIT 许可全文见该目录的 `LICENSE`。
+构建时生成 CommonJS 包入口，并把 Express、dotenv 和 music-metadata 的引用指向对应版本的 npm 别名。
 它们实现的是**非官方**平台接口，可能随时变更或限流；未登录只播放免费曲目，不绕过任何版权限制。
 
 | 包 | 版本 | 许可 | 用途 |
@@ -302,7 +304,7 @@ THE SOFTWARE.
 
 - Project: https://github.com/framer/motion
 - License: MIT
-- Bundled once as `src/vendor/framer.bundle.js`; the ported Folia styles reuse the same
+- Bundled once as `src/client/vendor/framer.bundle.js`; the ported Folia styles reuse the same
   motion context through a shim instead of shipping a second copy.
 
 ## @chenglou/pretext

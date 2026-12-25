@@ -19,7 +19,7 @@ let api = null
 
 function neteaseApi() {
   if (api === null) {
-    api = require('@neteasecloudmusicapienhanced/api')
+    api = require('../../vendor/netease-folia/api/main.js')
   }
   return api
 }

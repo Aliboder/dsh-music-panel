@@ -97,11 +97,15 @@
 - **alias**：把上游的宿主 import 指到替身（`'../../services/onlineMusic/providerRegistry'` → `src/folia-adapters/…`；
   `@/utils/...` 这类别名同样处理）。
 - **define**：`import.meta.env.DEV/PROD/MODE/SSR`（上游用 Vite 约定）。
-- **external**：npm 依赖外置（如 `@neteasecloudmusicapienhanced/api`、`wanakana`、`opencc-js/t2cn`），
+- **external**：npm 依赖外置（如 `wanakana`、`opencc-js/t2cn`），
   运行时装到 profile，由 `package.json` 的 dependencies 保证。
 - **real files**：上游按磁盘路径找 Worker / `.cjs` 兄弟文件的，构建脚本要把它们拷到 bundle 旁边并在 `--check` 里比对；
   ESM 产物没有 `__dirname`，用 banner 补。
-- **`@folia/source-deps`**：上游的归档 require，用 bundle 自己的 `createRequire` 替身。
+- **`@folia/source-deps`** 用 `createRequire` 从网易云 bundle 旁的 `api/package.json` 解析同名包。
+  DSH 的 Node 需要真实文件。构建时 `scripts/netease-runtime.mjs` 从钉死版本的开发依赖提取完整的
+  `module/`、`util/`、`plugins/`、入口、IP 数据和许可。保留原目录，确保 Folia 工作线程替换的
+  `require.cache` 条目与服务端扫描到的扫码模块一致。不要按当前调用列表裁剪路由。
+  升级时复核版本、运行文件与生产依赖，特别是和宿主主版本不同的三个 npm 别名。
 - **DOM/Worker 依赖**：客户端专用的（Worker、`document`）必须有进程内替身或 shim，不能只在浏览器可用。
 
 ## 5. 校验与命令
