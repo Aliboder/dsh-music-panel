@@ -323,11 +323,13 @@ export async function setOnlineLiked(provider, song, on, cookie = '', session = 
 
 /** 把一首歌加进账号的某个歌单（目标歌单的 listId 来自 cache 里的集合，缺了就让上游按 id 发）。 */
 export async function addOnlineSongToPlaylist(provider, song, playlistId, cookie = '', session = {}) {
-  if (songIdOf(song) === '') throw new Error('缺少歌曲 id')
+  const tracks = Array.isArray(song) ? song : [song]
+  if (tracks.some(item => songIdOf(item) === '')) throw new Error('缺少歌曲 id')
   const mutations = capability('mutations@1')
   const collection = collectionOf(String(playlistId))
   try {
-    await mutations.updatePlaylistTracks('add', collection, [foliaSongOf(song)])
+    if (mutations.canAddToPlaylist && !mutations.canAddToPlaylist(collection)) throw new Error('该歌单不允许添加歌曲')
+    await mutations.updatePlaylistTracks('add', collection, tracks.map(item => foliaSongOf(item)))
   } catch (error) {
     throw kugouError(error)
   }

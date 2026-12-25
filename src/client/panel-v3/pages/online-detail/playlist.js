@@ -122,6 +122,7 @@ function P3OnlinePlaylistPage(props) {
   function removeTrack(track) {
     if (!canRemove || !collection) return
     if (ownLiked) return toggleLikeTrack(track, false)
+    var owner = onlineAccountSession(props.route.source)
     postJson(API + 'online/playlist-remove', {
       provider: props.route.source,
       playlistId: collection.id,
@@ -135,10 +136,11 @@ function P3OnlinePlaylistPage(props) {
       },
     })
       .then(function () {
+        if (!onlineSessionCurrent(owner)) return
         showToast(t('p3.removedFromPlaylist'))
-        return openOnlinePlaylist(collection, true, props.route.source)
+        return refreshChangedOnlinePlaylist(owner, collection)
       })
-      .catch(function (error) { showToast(errorText(error)) })
+      .catch(function (error) { if (onlineSessionCurrent(owner)) showToast(errorText(error)) })
   }
   // 已显示的歌曲可以直接点播。剩下的页只追加到本次创建的队列，永不重启或覆盖后来点的歌曲。
   function playWholePlaylist(shuffle, startTrack) {

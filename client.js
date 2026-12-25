@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "0de3d9c9630f"
+    var CLIENT_BUILD = "8ca1e773b09f"
 
     // ── src/client/app/runtime.js
     /**
@@ -1925,6 +1925,8 @@ window.__ModuleLoader__.load({
         'transfer.hint': "将新建歌单。无法唯一匹配的本地文件和重复项会跳过。在线曲目需在这台设备配置相应音源。",
         'batch.saveQueue': "将队列存为本地歌单",
         'batch.partialPlaylist': "歌单尚未读完，请从中断处重试",
+        'batch.addConfirmed': "已确认添加 {sent}/{total} 首",
+        'batch.accountChanged': "账号已切换，请重新打开歌单",
         'batch.open': "搜索与整理队列",
         'batch.find': "搜索歌曲、歌手、专辑或序号",
         'batch.next': "接下来播放",
@@ -4328,6 +4330,8 @@ window.__ModuleLoader__.load({
         'transfer.hint': "Creates a playlist. Ambiguous local matches and duplicates are skipped. Online tracks need the corresponding source on this device.",
         'batch.saveQueue': "Save queue as a local playlist",
         'batch.partialPlaylist': "Playlist incomplete. Retry to resume.",
+        'batch.addConfirmed': "Confirmed {sent}/{total} added",
+        'batch.accountChanged': "Account changed. Reopen the playlist.",
         'batch.open': "Search and edit queue",
         'batch.find': "Search title, artist, album or number",
         'batch.next': "Play next",
@@ -38699,6 +38703,17 @@ window.__ModuleLoader__.load({
       playlistInflight.forEach(function (_, key) { if (key.startsWith(prefix)) playlistInflight.delete(key) })
     }
 
+    // 写入可能晚于切页、关页或换号。只更新原账号的目标，不能把用户带回原来的页面。
+    function refreshChangedOnlinePlaylist(owner, playlist) {
+      if (!onlineSessionCurrent(owner)) return
+      var provider = owner.provider
+      invalidatePlaylistPages(provider, playlist.id)
+      var current = onlineStore.get()
+      if (current.provider !== provider) return
+      if (current.playlistsProvider === provider) void loadMyPlaylists(provider)
+      if (String(current.playlistId) === String(playlist.id)) return openOnlinePlaylist(playlist, true, provider)
+    }
+
     function invalidateProviderPlaylists(provider) {
       invalidatePlaylistPages(provider)
       var state = onlineStore.get()
@@ -59624,6 +59639,7 @@ window.__ModuleLoader__.load({
       function removeTrack(track) {
         if (!canRemove || !collection) return
         if (ownLiked) return toggleLikeTrack(track, false)
+        var owner = onlineAccountSession(props.route.source)
         postJson(API + 'online/playlist-remove', {
           provider: props.route.source,
           playlistId: collection.id,
@@ -59637,10 +59653,11 @@ window.__ModuleLoader__.load({
           },
         })
           .then(function () {
+            if (!onlineSessionCurrent(owner)) return
             showToast(t('p3.removedFromPlaylist'))
-            return openOnlinePlaylist(collection, true, props.route.source)
+            return refreshChangedOnlinePlaylist(owner, collection)
           })
-          .catch(function (error) { showToast(errorText(error)) })
+          .catch(function (error) { if (onlineSessionCurrent(owner)) showToast(errorText(error)) })
       }
       // 已显示的歌曲可以直接点播。剩下的页只追加到本次创建的队列，永不重启或覆盖后来点的歌曲。
       function playWholePlaylist(shuffle, startTrack) {
@@ -61159,7 +61176,10 @@ window.__ModuleLoader__.load({
         }
         if (key === 'add') {
           if (source === 'local' && selected.length > 0) pushLayer('addTo', { paths: selected.map(function (track) { return track.path }) })
-          else showToast(t('p3.onlineWriteUnsupported'))
+          else if (selected.length && p3SourceCaps(source).playlistAdd && p3SourceLoggedIn(source) &&
+            selected.every(function (item) { return item.onlineProvider === source && item.onlineId })) {
+            pushLayer('onlineAddTo', { provider: source, songs: selected })
+          } else showToast(t('p3.onlineWriteUnsupported'))
           return
         }
         if (key === 'batch') {
@@ -66426,7 +66446,7 @@ window.__ModuleLoader__.load({
      */
     function onlineAddTarget(layerProps) {
       var props = layerProps !== null && typeof layerProps === 'object' ? layerProps : {}
-      var song = props.song || props.track || null
+      var song = props.song || props.track || (props.songs && props.songs[0]) || null
       return {
         song: song,
         provider: String(props.provider || (song && song.onlineProvider) || ''),
@@ -66444,11 +66464,49 @@ window.__ModuleLoader__.load({
       })
     }
 
+    // Folia omni.addSongsToPlaylist 先校验整组，再顺序写入。旧的单曲接口仍供 Navidrome 使用。
+    async function addOnlineSongs(owner, playlist, rows, report) {
+      var provider = owner.provider
+      var ids = new Set()
+      var tracks = rows.filter(function (row) {
+        var id = String(row && (row.onlineId || row.id) || '').trim()
+        if (!id || (row.onlineProvider || row.provider) !== provider || playlist.addable === false ||
+            (row.provider && row.provider !== provider) || (row.sourceRef && row.sourceRef.sourceId && row.sourceRef.sourceId !== provider)) {
+          throw new Error(t('p3.onlineWriteUnsupported'))
+        }
+        if (ids.has(id)) return false
+        ids.add(id)
+        return true
+      })
+      if (!tracks.length) throw new Error(t('p3.onlineWriteUnsupported'))
+      var caps = (onlineStore.get().providers[provider] || {}).capabilities || {}
+      var size = caps.playlistTrackMutations === true ? 50 : 1
+      var sent = 0
+      try {
+        while (sent < tracks.length) {
+          if (!onlineSessionCurrent(owner)) throw new Error(t('batch.accountChanged'))
+          var part = tracks.slice(sent, sent + size)
+          var body = { provider: provider, playlistId: String(playlist.id) }
+          if (part.length === 1) body.song = part[0]
+          else body.songs = part
+          await postJson(API + 'online/playlist-add', body)
+          sent += part.length
+          report(sent, tracks.length)
+        }
+      } finally {
+        if (sent) void refreshChangedOnlinePlaylist(owner, playlist)
+      }
+    }
+
     function OnlineAddToPlaylistDialog(props) {
       var layer = props.layer || {}
       var target = onlineAddTarget(layer.props)
       var song = target.song
       var provider = target.provider
+      var rows = (layer.props && layer.props.songs) || [song]
+      var owner = useState(function () { return onlineAccountSession(provider) })[0]
+      var writing = useRef(false)
+      var progress = useState('')
 
       var listPair = useState(null)
       var playlists = listPair[0]
@@ -66489,24 +66547,30 @@ window.__ModuleLoader__.load({
         [provider],
       )
 
-      function add(playlist) {
-        if (song === null || busy !== '') return
+      async function add(playlist) {
+        if (!song || writing.current) return
+        writing.current = true
         setBusy(String(playlist.id))
         setError('')
-        postJson(API + 'online/playlist-add', {
-          provider: provider,
-          playlistId: String(playlist.id),
-          song: song,
-        })
-          .then(function () {
-            setBusy('')
-            popLayer()
-            if (typeof showToast === 'function') showToast(t('sheet.addedToPlaylist'))
+        progress[1]('')
+        var confirmed = ''
+        try {
+          await addOnlineSongs(owner, playlist, rows, function (sent, total) {
+            confirmed = t('batch.addConfirmed', { sent: sent, total: total })
+            progress[1](confirmed)
           })
-          .catch(function (addError) {
-            setBusy('')
-            setError(errorText(addError))
-          })
+          if (!onlineSessionCurrent(owner)) throw new Error(t('batch.accountChanged'))
+          if (topLayer() === layer) popLayer()
+          showToast(t('sheet.addedToPlaylist'))
+        } catch (addError) {
+          var message = (confirmed ? confirmed + ' · ' : '') + errorText(addError)
+          if (topLayer() !== layer) showToast(message)
+          setError(message)
+          if (confirmed || !onlineSessionCurrent(owner)) setPhase('error')
+        } finally {
+          writing.current = false
+          setBusy('')
+        }
       }
 
       var body = h(
@@ -66520,7 +66584,8 @@ window.__ModuleLoader__.load({
           phase === 'loading'
             ? h('div', { className: 'mp-folder-state' }, h(Spinner), h('span', null, t('sheet.loadingPlaylists')))
             : null,
-          phase === 'error' ? h('div', { className: 'mp-online-error' }, error) : null,
+          busy && progress[0] ? h('div', { role: 'status' }, progress[0]) : null,
+          error ? h('div', { className: 'mp-online-error' }, error) : null,
           phase === 'ready' && playlists.length === 0
             ? h('div', { className: 'mp-folder-state' }, t('sheet.noPlaylists'))
             : null,
@@ -66556,7 +66621,7 @@ window.__ModuleLoader__.load({
       return h(
         KitModal,
         {
-          title: t('online.addToCloudPlaylist'),
+          title: t('online.addToCloudPlaylist') + (rows.length > 1 ? ' · ' + t('batch.selected', { n: rows.length }) : ''),
           onClose: popLayer,
           small: true,
           footer: [

@@ -91,6 +91,17 @@ function invalidatePlaylistPages(provider, id) {
   playlistInflight.forEach(function (_, key) { if (key.startsWith(prefix)) playlistInflight.delete(key) })
 }
 
+// 写入可能晚于切页、关页或换号。只更新原账号的目标，不能把用户带回原来的页面。
+function refreshChangedOnlinePlaylist(owner, playlist) {
+  if (!onlineSessionCurrent(owner)) return
+  var provider = owner.provider
+  invalidatePlaylistPages(provider, playlist.id)
+  var current = onlineStore.get()
+  if (current.provider !== provider) return
+  if (current.playlistsProvider === provider) void loadMyPlaylists(provider)
+  if (String(current.playlistId) === String(playlist.id)) return openOnlinePlaylist(playlist, true, provider)
+}
+
 function invalidateProviderPlaylists(provider) {
   invalidatePlaylistPages(provider)
   var state = onlineStore.get()

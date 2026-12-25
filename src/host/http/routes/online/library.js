@@ -329,13 +329,18 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
         return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
       }
       const provider = String(body?.provider || '')
-      const playlistId = String(body?.playlistId || '')
-      const rawSong = body?.song && typeof body.song === 'object' ? body.song : null
-      const songId = String(rawSong?.id || rawSong?.onlineId || '')
-      if (!isOnlineSource(provider) || playlistId === '' || rawSong === null || songId === '') {
-        return err(res, 400, 'BAD_REQUEST', '缺少 provider / playlistId / song')
+      const playlistId = String(body?.playlistId || '').trim()
+      const batch = Array.isArray(body?.songs)
+      const rows = batch ? body.songs : [body?.song]
+      if (!isOnlineSource(provider) || !playlistId || !rows.length || rows.length > 50 ||
+          (batch && omni.capabilities(provider)?.playlistTrackMutations !== true) ||
+          rows.some(item => !onlineSongId(item).trim() ||
+            (batch && !item.onlineProvider && !item.provider) ||
+            [item.onlineProvider, item.provider, item.sourceRef?.sourceId].some(owner => owner && owner !== provider))) {
+        return err(res, 400, 'BAD_REQUEST', '请选择同平台的歌单与歌曲，每次最多 50 首')
       }
-      const song = { ...rawSong, id: songId }
+      const songs = rows.map(item => ({ ...item, id: onlineSongId(item) }))
+      const song = batch ? songs : songs[0]
       try {
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         const session = providerStore === undefined ? {} : await providerStore.session(provider)

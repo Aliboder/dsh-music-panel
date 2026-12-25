@@ -112,7 +112,10 @@ export function applyLibraryFamily(source, ctx) {
   if (declared.playlistAdd) {
     source.addToPlaylist = async (song, playlistId) => {
       try {
-        await mutations.updatePlaylistTracks('add', collectionOf(playlistId), [fullSongOf(song)])
+        const playlist = collectionOf(playlistId)
+        if (!playlistRowOf(playlist, sourceId, texts, canAddToPlaylist).addable) throw new Error('该歌单不允许添加歌曲')
+        const tracks = (Array.isArray(song) ? song : [song]).map(item => fullSongOf(item))
+        await mutations.updatePlaylistTracks('add', playlist, tracks)
         return true
       } catch (error) { throw foliaError(error, sourceId) }
     }

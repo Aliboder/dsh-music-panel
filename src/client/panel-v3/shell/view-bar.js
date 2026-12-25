@@ -74,7 +74,10 @@ function P3ViewBar(props) {
     }
     if (key === 'add') {
       if (source === 'local' && selected.length > 0) pushLayer('addTo', { paths: selected.map(function (track) { return track.path }) })
-      else showToast(t('p3.onlineWriteUnsupported'))
+      else if (selected.length && p3SourceCaps(source).playlistAdd && p3SourceLoggedIn(source) &&
+        selected.every(function (item) { return item.onlineProvider === source && item.onlineId })) {
+        pushLayer('onlineAddTo', { provider: source, songs: selected })
+      } else showToast(t('p3.onlineWriteUnsupported'))
       return
     }
     if (key === 'batch') {

@@ -21,6 +21,8 @@ var MP_I18N_ZH_LIBRARY = {
     'transfer.hint': "将新建歌单。无法唯一匹配的本地文件和重复项会跳过。在线曲目需在这台设备配置相应音源。",
     'batch.saveQueue': "将队列存为本地歌单",
     'batch.partialPlaylist': "歌单尚未读完，请从中断处重试",
+    'batch.addConfirmed': "已确认添加 {sent}/{total} 首",
+    'batch.accountChanged': "账号已切换，请重新打开歌单",
     'batch.open': "搜索与整理队列",
     'batch.find': "搜索歌曲、歌手、专辑或序号",
     'batch.next': "接下来播放",

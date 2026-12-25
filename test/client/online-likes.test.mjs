@@ -6,7 +6,7 @@ import vm from 'node:vm'
 const source = file => readFileSync(new URL('../../src/client/' + file, import.meta.url), 'utf8')
 const script = new vm.Script([
   source('stores/store.js').split('var useStore =')[0],
-  ...['components/online/store.js', 'components/online/playlist.js', 'components/online/login.js',
+  ...['components/online/store.js', 'components/online/playlist.js', 'components/online/login.js', 'components/ui/online-add-to-playlist-dialog.js',
     'services/player/effects/likes.bundle.js', 'services/player/effects/likes.js'].map(source),
 ].join('\n'))
 const turn = () => new Promise(resolve => setImmediate(resolve))
@@ -414,4 +414,58 @@ test('专辑星标不接受过期的查询，确认后只丢弃专辑缓存，�
   assert.equal(render().label, 'p3.subscribed')
   assert.deepEqual(f.notices, ['denied'])
   cleanup()
+})
+
+test('普通歌单写入后清除原页，立即重进可见，晚到的刷新不会抢回页面', async () => {
+  const f = fixture()
+  const { ctx, provider } = f
+  const owner = ctx.onlineAccountSession(provider)
+  const card = { provider, id: '90', name: 'normal' }
+  await ctx.openOnlinePlaylist(card)
+  ctx.closeOnlinePlaylist()
+  f.data.add('4')
+  await ctx.refreshChangedOnlinePlaylist(owner, card)
+  assert.equal(f.state().playlistId, '')
+  await ctx.openOnlinePlaylist(card)
+  assert.deepEqual(f.shown(), ['1', '2', '3', '4'])
+  f.data.delete('3')
+  await ctx.refreshChangedOnlinePlaylist(owner, card)
+  assert.deepEqual(f.shown(), ['1', '2', '4'])
+  await ctx.openOnlinePlaylist({ ...card, id: '91' })
+  await ctx.refreshChangedOnlinePlaylist(owner, card)
+  assert.equal(f.state().playlistId, '91')
+})
+
+test('先校验全部歌曲，去重后依次写 50 首，失败仅刷新已经完成的批次', async () => {
+  const f = fixture()
+  const { ctx, provider, track } = f
+  const owner = ctx.onlineAccountSession(provider)
+  const target = { id: '80', name: 'list' }
+  f.info.capabilities.playlistTrackMutations = true
+  const tracks = Array.from({ length: 103 }, (_, i) => track(i + 1))
+  const writes = [], progress = []
+  ctx.postJson = async (url, body) => {
+    assert.equal(url, 'online/playlist-add')
+    writes.push(body.songs?.length || 1)
+    if (writes.length === 2) throw Error('stopped')
+  }
+  const send = rows => ctx.addOnlineSongs(owner, target, rows, (...args) => progress.push(args))
+  await assert.rejects(send([...tracks, { ...track(104), onlineProvider: 'qq' }]))
+  assert.deepEqual(writes, [])
+  await assert.rejects(send([track(1), ...tracks]), /stopped/)
+  assert.deepEqual(writes, [50, 50])
+  assert.deepEqual(progress, [[50, 103]])
+  assert.deepEqual(f.events, ['/online/my-playlists'])
+  await send(tracks.slice(50))
+  assert.deepEqual(writes, [50, 50, 50, 3])
+})
+
+test('单曲接口逐首发送，换号后不再写下一首也不污染新账号', async () => {
+  const { ctx, provider, track, events } = fixture('navidrome')
+  const owner = ctx.onlineAccountSession(provider)
+  const ids = []
+  ctx.postJson = async (_, body) => { ids.push(body.song.onlineId); ctx.forgetOnlineSession(provider) }
+  await assert.rejects(ctx.addOnlineSongs(owner, { id: '80' }, [track(4), track(5)], () => {}), /accountChanged/)
+  assert.deepEqual(ids, ['4'])
+  assert.deepEqual(events, [])
 })

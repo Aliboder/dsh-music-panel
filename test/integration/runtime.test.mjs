@@ -168,7 +168,8 @@ assert.equal(bestLyricNoId.status, 400, 'best-lyric needs the track id')
     id: 'netease',
     kind: 'online',
     displayName: 'NetEase Cloud Music',
-    capabilities: { search: true, playlistSongs: true },
+    capabilities: { search: true, playlistSongs: true, playlistTrackMutations: true, playlistAdd: true },
+    async addToPlaylist(songs, id) { calls.push([id, songs.map(song => song.id)]) },
     async playlistSongsPage(id, ctx, page = {}) {
       const offset = Number(page.offset) || 0
       const limit = Number(page.limit) || 100
@@ -186,6 +187,13 @@ assert.equal(bestLyricNoId.status, 400, 'best-lyric needs the track id')
     },
   })
   try {
+    const add = songs => post('/music/online/playlist-add', { provider: 'netease', playlistId: '77', songs })
+    const row = { onlineProvider: 'netease', onlineId: '1' }
+    assert.equal((await add([row, { onlineProvider: 'qq', onlineId: '2' }])).status, 400)
+    assert.equal((await add(Array(51).fill(row))).status, 400)
+    assert.deepEqual(calls, [])
+    assert.equal((await add([row, { ...row, onlineId: '2' }])).status, 200)
+    assert.deepEqual(calls.shift(), ['77', ['1', '2']])
     const first = await get('/music/online/playlist-songs?provider=netease&id=77&limit=100&offset=0')
     assert.equal(first.status, 200)
     assert.equal(first.body.songs.length, 100)

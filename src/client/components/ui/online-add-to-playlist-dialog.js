@@ -17,7 +17,7 @@
  */
 function onlineAddTarget(layerProps) {
   var props = layerProps !== null && typeof layerProps === 'object' ? layerProps : {}
-  var song = props.song || props.track || null
+  var song = props.song || props.track || (props.songs && props.songs[0]) || null
   return {
     song: song,
     provider: String(props.provider || (song && song.onlineProvider) || ''),
@@ -35,11 +35,49 @@ function onlineAddPlaylists(list) {
   })
 }
 
+// Folia omni.addSongsToPlaylist 先校验整组，再顺序写入。旧的单曲接口仍供 Navidrome 使用。
+async function addOnlineSongs(owner, playlist, rows, report) {
+  var provider = owner.provider
+  var ids = new Set()
+  var tracks = rows.filter(function (row) {
+    var id = String(row && (row.onlineId || row.id) || '').trim()
+    if (!id || (row.onlineProvider || row.provider) !== provider || playlist.addable === false ||
+        (row.provider && row.provider !== provider) || (row.sourceRef && row.sourceRef.sourceId && row.sourceRef.sourceId !== provider)) {
+      throw new Error(t('p3.onlineWriteUnsupported'))
+    }
+    if (ids.has(id)) return false
+    ids.add(id)
+    return true
+  })
+  if (!tracks.length) throw new Error(t('p3.onlineWriteUnsupported'))
+  var caps = (onlineStore.get().providers[provider] || {}).capabilities || {}
+  var size = caps.playlistTrackMutations === true ? 50 : 1
+  var sent = 0
+  try {
+    while (sent < tracks.length) {
+      if (!onlineSessionCurrent(owner)) throw new Error(t('batch.accountChanged'))
+      var part = tracks.slice(sent, sent + size)
+      var body = { provider: provider, playlistId: String(playlist.id) }
+      if (part.length === 1) body.song = part[0]
+      else body.songs = part
+      await postJson(API + 'online/playlist-add', body)
+      sent += part.length
+      report(sent, tracks.length)
+    }
+  } finally {
+    if (sent) void refreshChangedOnlinePlaylist(owner, playlist)
+  }
+}
+
 function OnlineAddToPlaylistDialog(props) {
   var layer = props.layer || {}
   var target = onlineAddTarget(layer.props)
   var song = target.song
   var provider = target.provider
+  var rows = (layer.props && layer.props.songs) || [song]
+  var owner = useState(function () { return onlineAccountSession(provider) })[0]
+  var writing = useRef(false)
+  var progress = useState('')
 
   var listPair = useState(null)
   var playlists = listPair[0]
@@ -80,24 +118,30 @@ function OnlineAddToPlaylistDialog(props) {
     [provider],
   )
 
-  function add(playlist) {
-    if (song === null || busy !== '') return
+  async function add(playlist) {
+    if (!song || writing.current) return
+    writing.current = true
     setBusy(String(playlist.id))
     setError('')
-    postJson(API + 'online/playlist-add', {
-      provider: provider,
-      playlistId: String(playlist.id),
-      song: song,
-    })
-      .then(function () {
-        setBusy('')
-        popLayer()
-        if (typeof showToast === 'function') showToast(t('sheet.addedToPlaylist'))
+    progress[1]('')
+    var confirmed = ''
+    try {
+      await addOnlineSongs(owner, playlist, rows, function (sent, total) {
+        confirmed = t('batch.addConfirmed', { sent: sent, total: total })
+        progress[1](confirmed)
       })
-      .catch(function (addError) {
-        setBusy('')
-        setError(errorText(addError))
-      })
+      if (!onlineSessionCurrent(owner)) throw new Error(t('batch.accountChanged'))
+      if (topLayer() === layer) popLayer()
+      showToast(t('sheet.addedToPlaylist'))
+    } catch (addError) {
+      var message = (confirmed ? confirmed + ' · ' : '') + errorText(addError)
+      if (topLayer() !== layer) showToast(message)
+      setError(message)
+      if (confirmed || !onlineSessionCurrent(owner)) setPhase('error')
+    } finally {
+      writing.current = false
+      setBusy('')
+    }
   }
 
   var body = h(
@@ -111,7 +155,8 @@ function OnlineAddToPlaylistDialog(props) {
       phase === 'loading'
         ? h('div', { className: 'mp-folder-state' }, h(Spinner), h('span', null, t('sheet.loadingPlaylists')))
         : null,
-      phase === 'error' ? h('div', { className: 'mp-online-error' }, error) : null,
+      busy && progress[0] ? h('div', { role: 'status' }, progress[0]) : null,
+      error ? h('div', { className: 'mp-online-error' }, error) : null,
       phase === 'ready' && playlists.length === 0
         ? h('div', { className: 'mp-folder-state' }, t('sheet.noPlaylists'))
         : null,
@@ -147,7 +192,7 @@ function OnlineAddToPlaylistDialog(props) {
   return h(
     KitModal,
     {
-      title: t('online.addToCloudPlaylist'),
+      title: t('online.addToCloudPlaylist') + (rows.length > 1 ? ' · ' + t('batch.selected', { n: rows.length }) : ''),
       onClose: popLayer,
       small: true,
       footer: [

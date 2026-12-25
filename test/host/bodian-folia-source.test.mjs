@@ -111,6 +111,8 @@ const song = (id, extra = {}) => ({ id, title: 'song ' + id, artists: [{ id: '1'
   assert.deepEqual(await source.likedIds(), ['online:bodian:s1', 'online:bodian:s2'])
   assert.equal(await source.setLiked({ id: 's1' }, true), true)
   assert.equal(await source.addToPlaylist({ id: 's1' }, 'p1'), true)
+  assert.equal(await source.addToPlaylist([{ id: 's1' }, { id: 's2' }], 'p1'), true)
+  assert.deepEqual(calls.at(-1), ['playlist', 'add', 'p1', 2])
   assert.equal(await source.removeFromPlaylist({ id: 's1' }, 'p1'), true)
 
   const rank = await source.listeningRank('week')
