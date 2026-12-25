@@ -45,7 +45,8 @@ test('队列 page: Folia row, move and remove actions', () => {
   assert.match(queue, /mpv3-queue-row/, 'the queue renders the playback queue rows')
   assert.match(sheet, /mpv3-queue-list/, 'the queue scrolls long lists')
   assert.match(queue, /mpv3-queue-name/, 'the queue uses the playback queue title style')
-  assert.match(queue, /player\.reorderQueue/, 'move next/end uses the player order')
+  assert.match(queue, /player\.playNext\(at\)/, 'move next uses the shared Folia reordering rule')
+  assert.match(queue, /player\.moveQueue\(at, queue\.length - 1\)/, 'move to end uses the player queue')
   assert.match(queue, /player\.removeQueueAt/, 'remove uses the player queue')
   for (const token of ['cyclePlayMode', 'page.locateCurrent']) {
     assert.ok(queue.includes(token), 'the queue tab carries ' + token)
