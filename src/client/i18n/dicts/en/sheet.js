@@ -7,6 +7,8 @@
 var MP_I18N_EN_SHEET = {
     'settings.nebbiaBehindSnow': 'Snowy street',
     'sheet.globalLyricsSize': 'Lyric size',
+    'sheet.lyricBeat': 'Beat effects (lightweight)',
+    'sheet.lyricBeatStrength': 'Beat effect strength',
     'sheet.lyricTheme': 'Stage colors',
     'sheet.lyricDark': 'Dark',
     'sheet.lyricLight': 'Light',

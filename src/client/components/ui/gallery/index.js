@@ -95,7 +95,7 @@ function ComponentGallery(props) {
           }, h(Button, { variant: 'ghost' }, t('library.import')), h(Button, { variant: 'ghost', disabled: true }, t('library.importing'))),
           h(GalleryCase, {
             title: t('sheet.lyricDisplay'), adapter: 'GalleryLyricDisplay',
-            code: 'h(GalleryLyricDisplay)', wide: true,
+            code: "h(GalleryLyricDisplay)", wide: true,
           }, h(GalleryLyricDisplay)),
           h(GalleryCase, {
             title: t('settings.tuneCharacter'),

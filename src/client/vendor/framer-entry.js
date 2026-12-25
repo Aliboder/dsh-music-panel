@@ -1,6 +1,7 @@
 /** Vendor entry: the framer-motion surface the client uses. */
 export {
   motion,
+  motionValue,
   AnimatePresence,
   MotionConfig,
   LayoutGroup,

@@ -1716,16 +1716,30 @@ function __mpPendoloBundle() {
       ctx.fill();
     };
   
-    // folia/src/services/beatFx/beatFxLive.ts
-    var isBeatFxReady = () => false;
-    var getBeatEffectStrength = (_effectId) => 0;
-    var getBeatFxBeatPeriod = () => 0.5;
-    var getBeatFxHeard = () => ({ key: "", time: null });
-    var getBeatFxLastBeat = () => null;
-    var getBeatFxLastDownbeat = () => null;
-    var getBeatFxTrackScale = () => 1;
-    var getBeatFxFiredCounts = () => ({});
-    var getBeatFxIntensities = () => ({});
+    // folia/src/utils/playerBottomBarLayout.ts
+    var PLAYER_BOTTOM_BAR_BASE_OFFSET_PX = 32;
+    var PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX = 80;
+    var PLAYER_SUBTITLE_BOTTOM_PX = PLAYER_BOTTOM_BAR_BASE_OFFSET_PX + PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX;
+    var COMPACT_CAPSULE_HEIGHT_PX = 56;
+    var COMPACT_SUBTITLE_CLEARANCE_PX = COMPACT_CAPSULE_HEIGHT_PX + 16;
+  
+    // folia/src/stores/motionSignals.ts
+    var currentTime = motionValue(0);
+    var lyricCurrentTime = motionValue(0);
+    var handoffProgress = motionValue(0);
+    var handoffLyricCurrentTime = motionValue(0);
+    var audioPower = motionValue(0);
+    var bass = motionValue(0);
+    var lowMid = motionValue(0);
+    var mid = motionValue(0);
+    var vocal = motionValue(0);
+    var treble = motionValue(0);
+    var spectrum = motionValue(new Uint8Array(0));
+    var beatImpact = motionValue(0);
+    var downbeatImpact = motionValue(0);
+    var playerBottomBarLiveOffset = motionValue(PLAYER_BOTTOM_BAR_BASE_OFFSET_PX);
+    var ponderPointerX = motionValue(0);
+    var ponderPointerY = motionValue(0);
   
     // folia/src/services/beatFx/clock.ts
     var BEAT_FX_WEAK_BEAT_FLOOR = 0.35;
@@ -1734,6 +1748,61 @@ function __mpPendoloBundle() {
       if (!event || event.impact === void 0) return trackScale;
       return (BEAT_FX_WEAK_BEAT_FLOOR + (1 - BEAT_FX_WEAK_BEAT_FLOOR) * event.impact) * trackScale;
     };
+    var createBeatFxClockState = (events = [], trackScale = 1) => ({
+      events,
+      trackScale,
+      lastBeat: null,
+      lastDownbeat: null,
+      cursor: 0,
+      lastTime: null,
+      beatImpact: 0,
+      downbeatImpact: 0,
+      rotationSign: 1,
+      firedBeats: 0,
+      firedDownbeats: 0,
+      lastFiredT: null
+    });
+  
+    // folia/src/services/beatFx/beatFxLive.ts
+    var readDebugFlag = () => {
+      try {
+        return typeof localStorage !== "undefined" && localStorage.getItem("folia.dev.beatFxDebug") === "1";
+      } catch {
+        return false;
+      }
+    };
+    var debug = readDebugFlag() ? {
+      beats: 0,
+      downbeats: 0,
+      lastT: null,
+      heardT: null,
+      source: "none",
+      note: null,
+      trackKey: null,
+      eventCount: 0,
+      latencyMs: 0,
+      beatImpact: 0,
+      downbeatImpact: 0
+    } : null;
+    if (debug && typeof window !== "undefined") window.__foliaBeatFx = debug;
+    var state = createBeatFxClockState();
+    var trackKey = null;
+    var holdUntil = 0;
+    var heardAt = null;
+    var intensities = { beat: 1, downbeat: 1 };
+    var DEFAULT_BEAT_PERIOD = 0.5;
+    var beatPeriod = DEFAULT_BEAT_PERIOD;
+    var firedCounts = { beats: 0, downbeats: 0 };
+    var getBeatFxIntensities = () => intensities;
+    var liveEffects = {};
+    var getBeatEffectStrength = (id) => liveEffects[id] ?? 0;
+    var getBeatFxFiredCounts = () => firedCounts;
+    var isBeatFxReady = () => trackKey !== null && (state.events.length > 0 || holdUntil > 0 && performance.now() < holdUntil);
+    var getBeatFxHeard = () => ({ key: trackKey, time: heardAt });
+    var getBeatFxLastBeat = () => state.lastBeat;
+    var getBeatFxLastDownbeat = () => state.lastDownbeat;
+    var getBeatFxBeatPeriod = () => beatPeriod;
+    var getBeatFxTrackScale = () => state.trackScale;
   
     // folia/src/components/visualizer/pendolo/pendoloBeatFx.ts
     var FLARE_DECAY_SECONDS = 0.25;
@@ -1763,7 +1832,7 @@ function __mpPendoloBundle() {
       if (!downbeat) return beat;
       return downbeat.t >= beat.t ? downbeat : beat;
     };
-    var resolvePendoloBeatTriggers = (counter, fired, lastBeat, lastDownbeat, trackScale, intensities, out = { ...NO_TRIGGERS }) => {
+    var resolvePendoloBeatTriggers = (counter, fired, lastBeat, lastDownbeat, trackScale, intensities2, out = { ...NO_TRIGGERS }) => {
       const beats = counter.synced ? Math.max(0, fired.beats - counter.beats) : 0;
       const downbeats = counter.synced ? Math.max(0, fired.downbeats - counter.downbeats) : 0;
       counter.beats = fired.beats;
@@ -1772,10 +1841,10 @@ function __mpPendoloBundle() {
       const latest = latestOf(lastBeat, lastDownbeat);
       out.beats = latest?.rhythmic === false ? 0 : beats;
       out.downbeats = lastDownbeat?.rhythmic === false ? 0 : downbeats;
-      out.beatGain = intensities.beat;
-      out.downbeatGain = intensities.downbeat;
-      out.beatAccentGain = resolveBeatFxAccentGain(latest, trackScale) * intensities.beat;
-      out.downbeatAccentGain = resolveBeatFxAccentGain(lastDownbeat, trackScale) * intensities.downbeat;
+      out.beatGain = intensities2.beat;
+      out.downbeatGain = intensities2.downbeat;
+      out.beatAccentGain = resolveBeatFxAccentGain(latest, trackScale) * intensities2.beat;
+      out.downbeatAccentGain = resolveBeatFxAccentGain(lastDownbeat, trackScale) * intensities2.downbeat;
       return out;
     };
     var readPendoloBeatTriggers = (counter, out) => resolvePendoloBeatTriggers(
@@ -1803,7 +1872,7 @@ function __mpPendoloBundle() {
       outerDialLight: 0,
       shake: 0
     });
-    var spawnSparks = (state, points, gain, random) => {
+    var spawnSparks = (state2, points, gain, random) => {
       const perPoint = Math.round(10 + 10 * Math.min(1.5, gain));
       for (const point of points) {
         const length = Math.hypot(point.tx, point.ty) || 1;
@@ -1814,81 +1883,81 @@ function __mpPendoloBundle() {
           const speed = 180 + random() * 320;
           const spread = (random() - 0.5) * 0.9;
           const life = 0.18 + random() * 0.22;
-          const at = state.sparkCursor * PENDOLO_SPARK_STRIDE;
-          state.sparks[at] = point.x;
-          state.sparks[at + 1] = point.y;
-          state.sparks[at + 2] = (tx * direction + ty * spread) * speed;
-          state.sparks[at + 3] = (ty * direction - tx * spread) * speed;
-          state.sparks[at + 4] = life;
-          state.sparks[at + 5] = life;
-          state.sparkCursor = (state.sparkCursor + 1) % PENDOLO_MAX_SPARKS;
+          const at = state2.sparkCursor * PENDOLO_SPARK_STRIDE;
+          state2.sparks[at] = point.x;
+          state2.sparks[at + 1] = point.y;
+          state2.sparks[at + 2] = (tx * direction + ty * spread) * speed;
+          state2.sparks[at + 3] = (ty * direction - tx * spread) * speed;
+          state2.sparks[at + 4] = life;
+          state2.sparks[at + 5] = life;
+          state2.sparkCursor = (state2.sparkCursor + 1) % PENDOLO_MAX_SPARKS;
         }
       }
     };
-    var stepPendoloBeatFx = (state, triggers, context) => {
+    var stepPendoloBeatFx = (state2, triggers, context) => {
       const { now, dt } = context;
       const waveGain = triggers.downbeats > 0 ? triggers.downbeatAccentGain : triggers.beats > 0 ? triggers.beatAccentGain : 0;
       if (waveGain > 0) {
-        state.waveStart = now;
-        state.waveDuration = context.waveSeconds ?? Math.min(PENDOLO_WAVE_SECONDS, Math.max(WAVE_MIN_SECONDS, WAVE_SHARE_OF_BEAT * context.beatPeriod));
-        state.waveGain = Math.min(1.5, waveGain);
-        state.waveX = 0;
-        state.waveY = 0;
-        state.waveDials = 0;
+        state2.waveStart = now;
+        state2.waveDuration = context.waveSeconds ?? Math.min(PENDOLO_WAVE_SECONDS, Math.max(WAVE_MIN_SECONDS, WAVE_SHARE_OF_BEAT * context.beatPeriod));
+        state2.waveGain = Math.min(1.5, waveGain);
+        state2.waveX = 0;
+        state2.waveY = 0;
+        state2.waveDials = 0;
         const strength = triggers.downbeats > 0 ? triggers.downbeatGain : triggers.beatGain;
         const punch = strength > 0 ? resolvePendoloWavePunch(waveGain / strength, strength) : resolvePendoloWavePunch(waveGain, 1);
-        state.wavePunch = punch;
-        state.jewelFlare = Math.max(state.jewelFlare, punch);
-        state.smallJewelFlare = Math.max(state.smallJewelFlare, punch);
+        state2.wavePunch = punch;
+        state2.jewelFlare = Math.max(state2.jewelFlare, punch);
+        state2.smallJewelFlare = Math.max(state2.smallJewelFlare, punch);
       }
       const gain = triggers.downbeatGain;
       if (triggers.downbeats > 0 && gain > 0) {
-        spawnSparks(state, context.meshPoints, gain, context.random);
-        state.shake = Math.max(state.shake, Math.min(1.5, gain));
+        spawnSparks(state2, context.meshPoints, gain, context.random);
+        state2.shake = Math.max(state2.shake, Math.min(1.5, gain));
       }
       const flareDecay = Math.exp(-dt / FLARE_DECAY_SECONDS * 2.3);
-      state.jewelFlare *= flareDecay;
-      state.smallJewelFlare *= flareDecay;
-      state.shake *= Math.exp(-SHAKE_DECAY * dt);
+      state2.jewelFlare *= flareDecay;
+      state2.smallJewelFlare *= flareDecay;
+      state2.shake *= Math.exp(-SHAKE_DECAY * dt);
       const dialDecay = Math.exp(-dt / DIAL_LIGHT_DECAY_SECONDS * 2.3);
-      state.tickDialLight *= dialDecay;
-      state.outerDialLight *= dialDecay;
-      if (state.tickDialLight < 1e-3) state.tickDialLight = 0;
-      if (state.outerDialLight < 1e-3) state.outerDialLight = 0;
-      if (state.jewelFlare < 1e-3) state.jewelFlare = 0;
-      if (state.smallJewelFlare < 1e-3) state.smallJewelFlare = 0;
-      if (state.shake < 0.01) state.shake = 0;
-      if (state.waveStart >= 0 && now - state.waveStart > state.waveDuration) state.waveStart = -1;
+      state2.tickDialLight *= dialDecay;
+      state2.outerDialLight *= dialDecay;
+      if (state2.tickDialLight < 1e-3) state2.tickDialLight = 0;
+      if (state2.outerDialLight < 1e-3) state2.outerDialLight = 0;
+      if (state2.jewelFlare < 1e-3) state2.jewelFlare = 0;
+      if (state2.smallJewelFlare < 1e-3) state2.smallJewelFlare = 0;
+      if (state2.shake < 0.01) state2.shake = 0;
+      if (state2.waveStart >= 0 && now - state2.waveStart > state2.waveDuration) state2.waveStart = -1;
       const drag = Math.exp(-SPARK_DRAG * dt);
-      for (let at = 0; at < state.sparks.length; at += PENDOLO_SPARK_STRIDE) {
-        if (state.sparks[at + 4] <= 0) continue;
-        state.sparks[at] += state.sparks[at + 2] * dt;
-        state.sparks[at + 1] += state.sparks[at + 3] * dt;
-        state.sparks[at + 2] *= drag;
-        state.sparks[at + 3] = state.sparks[at + 3] * drag + SPARK_GRAVITY * dt;
-        state.sparks[at + 4] -= dt;
+      for (let at = 0; at < state2.sparks.length; at += PENDOLO_SPARK_STRIDE) {
+        if (state2.sparks[at + 4] <= 0) continue;
+        state2.sparks[at] += state2.sparks[at + 2] * dt;
+        state2.sparks[at + 1] += state2.sparks[at + 3] * dt;
+        state2.sparks[at + 2] *= drag;
+        state2.sparks[at + 3] = state2.sparks[at + 3] * drag + SPARK_GRAVITY * dt;
+        state2.sparks[at + 4] -= dt;
       }
-      return state;
+      return state2;
     };
-    var resolvePendoloWave = (state, now, baseRadius, maxRadius) => {
-      if (state.waveStart < 0) return null;
-      const progress = (now - state.waveStart) / state.waveDuration;
+    var resolvePendoloWave = (state2, now, baseRadius, maxRadius) => {
+      if (state2.waveStart < 0) return null;
+      const progress = (now - state2.waveStart) / state2.waveDuration;
       if (progress < 0 || progress > 1) return null;
       const eased = 0.3 * progress + 0.7 * progress * progress;
       const start = baseRadius * 0.08;
       return {
         radius: start + (maxRadius - start) * eased,
-        band: 200 + 140 * state.waveGain,
-        strength: (1 - progress) ** 0.8 * Math.min(1.3, 1.3 * state.waveGain),
-        x: state.waveX,
-        y: state.waveY
+        band: 200 + 140 * state2.waveGain,
+        strength: (1 - progress) ** 0.8 * Math.min(1.3, 1.3 * state2.waveGain),
+        x: state2.waveX,
+        y: state2.waveY
       };
     };
-    var resolvePendoloHaloOpacity = (state, now) => {
-      if (state.waveStart < 0) return 0;
-      const progress = (now - state.waveStart) / state.waveDuration;
+    var resolvePendoloHaloOpacity = (state2, now) => {
+      if (state2.waveStart < 0) return 0;
+      const progress = (now - state2.waveStart) / state2.waveDuration;
       if (progress < 0 || progress > 1) return 0;
-      return state.wavePunch * (1 - progress) ** 0.5;
+      return state2.wavePunch * (1 - progress) ** 0.5;
     };
     var PUNCH_RANGE_DB = 30;
     var resolvePendoloWavePunch = (accent, strength) => {
@@ -1897,16 +1966,16 @@ function __mpPendoloBundle() {
       const below = (1 - a) / (1 - BEAT_FX_WEAK_BEAT_FLOOR);
       return Math.min(1, strength * 10 ** (-(PUNCH_RANGE_DB / 20) * below));
     };
-    var lightPendoloDials = (state, wave, baseRadius) => {
+    var lightPendoloDials = (state2, wave, baseRadius) => {
       if (!wave) return;
-      const light = state.wavePunch;
-      if (!(state.waveDials & 1) && wave.radius >= baseRadius * PENDOLO_TICK_DIAL) {
-        state.waveDials |= 1;
-        state.tickDialLight = Math.max(state.tickDialLight, light);
+      const light = state2.wavePunch;
+      if (!(state2.waveDials & 1) && wave.radius >= baseRadius * PENDOLO_TICK_DIAL) {
+        state2.waveDials |= 1;
+        state2.tickDialLight = Math.max(state2.tickDialLight, light);
       }
-      if (!(state.waveDials & 2) && wave.radius >= baseRadius * PENDOLO_OUTER_DIAL) {
-        state.waveDials |= 2;
-        state.outerDialLight = Math.max(state.outerDialLight, light);
+      if (!(state2.waveDials & 2) && wave.radius >= baseRadius * PENDOLO_OUTER_DIAL) {
+        state2.waveDials |= 2;
+        state2.outerDialLight = Math.max(state2.outerDialLight, light);
       }
     };
     var resolvePendoloWaveBump = (wave, distance) => {
@@ -1939,16 +2008,16 @@ function __mpPendoloBundle() {
       };
     };
     var resolvePendoloLitOpacity = (opacity, light) => light > 0 ? opacity + (1 - opacity) * light * Math.min(1, opacity * 4) : opacity;
-    var resolvePendoloShake = (state, random) => {
-      if (state.shake < 0.01) return { x: 0, y: 0 };
-      const amount = SHAKE_PX * state.shake;
+    var resolvePendoloShake = (state2, random) => {
+      if (state2.shake < 0.01) return { x: 0, y: 0 };
+      const amount = SHAKE_PX * state2.shake;
       return { x: (random() - 0.5) * 2 * amount, y: (random() - 0.5) * 2 * amount };
     };
-    var isPendoloBeatFxIdle = (state, now) => {
-      if (state.jewelFlare > 0.01 || state.smallJewelFlare > 0.01 || state.shake > 0.01) return false;
-      if (state.tickDialLight > 0 || state.outerDialLight > 0) return false;
-      if (state.waveStart >= 0) return false;
-      for (let at = 4; at < state.sparks.length; at += PENDOLO_SPARK_STRIDE) if (state.sparks[at] > 0) return false;
+    var isPendoloBeatFxIdle = (state2, now) => {
+      if (state2.jewelFlare > 0.01 || state2.smallJewelFlare > 0.01 || state2.shake > 0.01) return false;
+      if (state2.tickDialLight > 0 || state2.outerDialLight > 0) return false;
+      if (state2.waveStart >= 0) return false;
+      for (let at = 4; at < state2.sparks.length; at += PENDOLO_SPARK_STRIDE) if (state2.sparks[at] > 0) return false;
       return true;
     };
     var GOLD = [243, 196, 107];
@@ -2371,58 +2440,58 @@ function __mpPendoloBundle() {
       const norm = value > 1 ? value / 255 : value;
       return Math.max(0, Math.min(1, norm));
     };
-    var stepPendoloClockworkMotion = (state, dt, rawBass, paused, profile, beat) => {
+    var stepPendoloClockworkMotion = (state2, dt, rawBass, paused, profile, beat) => {
       const clampedBass = normalizePendoloBass(rawBass);
-      state.smoothedBass += (clampedBass - state.smoothedBass) * Math.min(0.24, 0.12 * profile.bassResponseMultiplier);
-      const bass = state.smoothedBass;
+      state2.smoothedBass += (clampedBass - state2.smoothedBass) * Math.min(0.24, 0.12 * profile.bassResponseMultiplier);
+      const bass2 = state2.smoothedBass;
       if (!paused) {
-        state.phase += dt * (2.8 + bass * 3.5 * profile.bassResponseMultiplier) * profile.balanceSpeedMultiplier;
+        state2.phase += dt * (2.8 + bass2 * 3.5 * profile.bassResponseMultiplier) * profile.balanceSpeedMultiplier;
         if (beat) {
           if (beat.downbeats > 0) {
-            state.transBeatTarget += Math.PI * 2;
-            state.secondGearStep -= SECOND_TEETH;
+            state2.transBeatTarget += Math.PI * 2;
+            state2.secondGearStep -= SECOND_TEETH;
           } else if (beat.beats > 0) {
-            state.transBeatTarget += Math.PI * 2 / TRANS_TEETH;
-            state.secondGearStep -= 1;
+            state2.transBeatTarget += Math.PI * 2 / TRANS_TEETH;
+            state2.secondGearStep -= 1;
           }
-          const secondTarget = state.secondGearStep * (Math.PI * 2 / SECOND_TEETH);
+          const secondTarget = state2.secondGearStep * (Math.PI * 2 / SECOND_TEETH);
           const damping = Math.exp(-BEAT_GEAR_DAMPING * dt);
-          state.secondGearVelocity += (secondTarget - state.secondGearAngle) * BEAT_GEAR_STIFFNESS * dt;
-          state.secondGearVelocity *= damping;
-          state.secondGearAngle += state.secondGearVelocity * dt;
-          state.transBeatVelocity += (state.transBeatTarget - state.transBeatAngle) * BEAT_GEAR_STIFFNESS * dt;
-          state.transBeatVelocity *= damping;
-          state.transBeatAngle += state.transBeatVelocity * dt;
+          state2.secondGearVelocity += (secondTarget - state2.secondGearAngle) * BEAT_GEAR_STIFFNESS * dt;
+          state2.secondGearVelocity *= damping;
+          state2.secondGearAngle += state2.secondGearVelocity * dt;
+          state2.transBeatVelocity += (state2.transBeatTarget - state2.transBeatAngle) * BEAT_GEAR_STIFFNESS * dt;
+          state2.transBeatVelocity *= damping;
+          state2.transBeatAngle += state2.transBeatVelocity * dt;
           if (beat.beats > 0 || beat.downbeats > 0) {
-            state.balanceDirection = -state.balanceDirection;
+            state2.balanceDirection = -state2.balanceDirection;
             const gain = beat.downbeats > 0 ? beat.downbeatGain : beat.beatGain;
-            state.balanceAmplitude = (SWING_BASE + SWING_GAIN * Math.min(1, gain)) * profile.balanceAmplitudeMultiplier;
+            state2.balanceAmplitude = (SWING_BASE + SWING_GAIN * Math.min(1, gain)) * profile.balanceAmplitudeMultiplier;
           }
-          const target = state.balanceDirection * state.balanceAmplitude;
-          state.balanceVelocity += (target - state.balanceAngle) * SWING_STIFFNESS * dt;
-          state.balanceVelocity *= Math.exp(-SWING_DAMPING * dt);
-          state.balanceAngle += state.balanceVelocity * dt;
+          const target = state2.balanceDirection * state2.balanceAmplitude;
+          state2.balanceVelocity += (target - state2.balanceAngle) * SWING_STIFFNESS * dt;
+          state2.balanceVelocity *= Math.exp(-SWING_DAMPING * dt);
+          state2.balanceAngle += state2.balanceVelocity * dt;
         } else {
-          state.secondGearElapsed += dt;
-          const completedSteps = Math.floor(state.secondGearElapsed);
+          state2.secondGearElapsed += dt;
+          const completedSteps = Math.floor(state2.secondGearElapsed);
           if (completedSteps > 0) {
-            state.secondGearStep += completedSteps;
-            state.secondGearElapsed -= completedSteps;
+            state2.secondGearStep += completedSteps;
+            state2.secondGearElapsed -= completedSteps;
           }
-          const secondGearTarget = state.secondGearStep * (Math.PI * 2 / 15);
-          const displacement = secondGearTarget - state.secondGearAngle;
-          state.secondGearVelocity += displacement * 92 * profile.escapementSpringMultiplier * dt;
-          state.secondGearVelocity *= Math.exp(-13 * profile.escapementDampingMultiplier * dt);
-          state.secondGearAngle += state.secondGearVelocity * dt;
+          const secondGearTarget = state2.secondGearStep * (Math.PI * 2 / 15);
+          const displacement = secondGearTarget - state2.secondGearAngle;
+          state2.secondGearVelocity += displacement * 92 * profile.escapementSpringMultiplier * dt;
+          state2.secondGearVelocity *= Math.exp(-13 * profile.escapementDampingMultiplier * dt);
+          state2.secondGearAngle += state2.secondGearVelocity * dt;
         }
       }
-      const bassOscillation = beat ? state.balanceAngle : Math.sin(state.phase) * (0.15 + bass * 0.7 * profile.bassResponseMultiplier) * profile.balanceAmplitudeMultiplier;
+      const bassOscillation = beat ? state2.balanceAngle : Math.sin(state2.phase) * (0.15 + bass2 * 0.7 * profile.bassResponseMultiplier) * profile.balanceAmplitudeMultiplier;
       return {
-        bass,
+        bass: bass2,
         bassOscillation,
-        secondGearAngle: state.secondGearAngle,
-        transBeatAngle: beat ? state.transBeatAngle : 0,
-        phase: state.phase
+        secondGearAngle: state2.secondGearAngle,
+        transBeatAngle: beat ? state2.transBeatAngle : 0,
+        phase: state2.phase
       };
     };
   
@@ -5414,14 +5483,14 @@ function __mpPendoloBundle() {
       let lo = 0;
       let hi = nonLatin1BidiRanges.length - 1;
       while (lo <= hi) {
-        const mid = lo + hi >> 1;
-        const range = nonLatin1BidiRanges[mid];
+        const mid2 = lo + hi >> 1;
+        const range = nonLatin1BidiRanges[mid2];
         if (codePoint < range[0]) {
-          hi = mid - 1;
+          hi = mid2 - 1;
           continue;
         }
         if (codePoint > range[1]) {
-          lo = mid + 1;
+          lo = mid2 + 1;
           continue;
         }
         return range[2];
@@ -7106,11 +7175,11 @@ function __mpPendoloBundle() {
       let hi = preferredBreaks.length;
       lo++;
       while (lo < hi) {
-        const mid = Math.floor((lo + hi) / 2);
-        if (preferredBreaks[mid] < graphemeEnd)
-          lo = mid + 1;
+        const mid2 = Math.floor((lo + hi) / 2);
+        if (preferredBreaks[mid2] < graphemeEnd)
+          lo = mid2 + 1;
         else
-          hi = mid;
+          hi = mid2;
       }
       return lo;
     }
@@ -7140,11 +7209,11 @@ function __mpPendoloBundle() {
       let lo = 0;
       let hi = prepared.chunks.length;
       while (lo < hi) {
-        const mid = Math.floor((lo + hi) / 2);
-        if (segmentIndex < prepared.chunks[mid].consumedEndSegmentIndex) {
-          hi = mid;
+        const mid2 = Math.floor((lo + hi) / 2);
+        if (segmentIndex < prepared.chunks[mid2].consumedEndSegmentIndex) {
+          hi = mid2;
         } else {
-          lo = mid + 1;
+          lo = mid2 + 1;
         }
       }
       return lo < prepared.chunks.length ? lo : -1;
@@ -8253,7 +8322,7 @@ function __mpPendoloBundle() {
     var PendoloSweepLine = ({
       layoutLine,
       timings,
-      currentTime,
+      currentTime: currentTime2,
       fontPx,
       fontSpec,
       lineHeight,
@@ -8267,7 +8336,7 @@ function __mpPendoloBundle() {
         () => measureMonetGraphemeOffsets(layoutLine.text, fontPx, fontSpec),
         [fontPx, fontSpec, layoutLine.text]
       );
-      const fillWidth = useTransform(currentTime, (latest) => {
+      const fillWidth = useTransform(currentTime2, (latest) => {
         const fullWidth = graphemeOffsets[graphemeOffsets.length - 1] ?? layoutLine.width;
         if (timings.length === 0) return latest >= lineEndTime ? fullWidth : 0;
         if (latest <= timings[0].startTime) return 0;
@@ -8287,7 +8356,7 @@ function __mpPendoloBundle() {
         const paddedFillWidth = glowPaddingPx + width;
         return `linear-gradient(90deg, #000 0px, #000 ${Math.max(paddedFillWidth - edgeSoftness, 0)}px, rgba(0, 0, 0, 0.84) ${paddedFillWidth}px, transparent ${paddedFillWidth + edgeSoftness}px)`;
       });
-      const fillOpacity = useTransform(currentTime, (latest) => latest < (timings[0]?.startTime ?? lineEndTime) ? 0 : 1);
+      const fillOpacity = useTransform(currentTime2, (latest) => latest < (timings[0]?.startTime ?? lineEndTime) ? 0 : 1);
       return /* @__PURE__ */ jsxs("span", { className: "relative block whitespace-pre overflow-visible", style: { width: `${layoutLine.width}px`, height: `${lineHeight}px` }, children: [
         /* @__PURE__ */ jsx("span", { style: { color: colorWithAlpha(primaryTextColor, 0.52) }, children: colorRuns.map((run) => /* @__PURE__ */ jsx("span", { children: run.text }, run.key)) }),
         /* @__PURE__ */ jsx(
@@ -8329,7 +8398,7 @@ function __mpPendoloBundle() {
     };
     var PendoloActiveLyricSweep = ({
       line,
-      currentTime,
+      currentTime: currentTime2,
       fontFamily,
       fontWeight,
       maxWidth,
@@ -8396,7 +8465,7 @@ function __mpPendoloBundle() {
         {
           layoutLine,
           timings: graphemeTimings.slice(layoutLine.graphemeStart, layoutLine.graphemeEnd),
-          currentTime,
+          currentTime: currentTime2,
           fontPx,
           fontSpec,
           lineHeight: textLayout.lineHeight,
@@ -8497,7 +8566,7 @@ function __mpPendoloBundle() {
     };
   
     // folia/src/components/visualizer/pendolo/pendoloTimeline.ts
-    var resolvePendoloFallbackAnchorIndex = (lines, currentLineIndex, lastValidLineIndex, hasObservedLine, currentTime) => {
+    var resolvePendoloFallbackAnchorIndex = (lines, currentLineIndex, lastValidLineIndex, hasObservedLine, currentTime2) => {
       if (currentLineIndex >= 0 && currentLineIndex < lines.length) {
         return currentLineIndex;
       }
@@ -8506,7 +8575,7 @@ function __mpPendoloBundle() {
       }
       const finalLine = lines.at(-1);
       const finalRenderEndTime = finalLine?.renderHints?.renderEndTime ?? finalLine?.endTime;
-      if (finalRenderEndTime !== void 0 && currentTime > finalRenderEndTime) {
+      if (finalRenderEndTime !== void 0 && currentTime2 > finalRenderEndTime) {
         return lines.length;
       }
       return lastValidLineIndex + 0.5;
@@ -8743,7 +8812,7 @@ function __mpPendoloBundle() {
             triggers.downbeatAccentGain = 0;
           }
           const snareStrike = drumHits && drumFrame.snare > drumFrame.kick;
-          const state = stepPendoloBeatFx(shared.current.state, triggers, {
+          const state2 = stepPendoloBeatFx(shared.current.state, triggers, {
             now,
             dt,
             beatPeriod: getBeatFxBeatPeriod(),
@@ -8757,24 +8826,24 @@ function __mpPendoloBundle() {
             if (hit > 0) {
               const punch = resolvePendoloWavePunch(hit, drumStrength);
               glow = Math.max(glow, punch);
-              state.jewelFlare = Math.max(state.jewelFlare, punch);
-              state.smallJewelFlare = Math.max(state.smallJewelFlare, punch);
-              state.tickDialLight = Math.max(state.tickDialLight, punch);
-              state.outerDialLight = Math.max(state.outerDialLight, punch);
+              state2.jewelFlare = Math.max(state2.jewelFlare, punch);
+              state2.smallJewelFlare = Math.max(state2.smallJewelFlare, punch);
+              state2.tickDialLight = Math.max(state2.tickDialLight, punch);
+              state2.outerDialLight = Math.max(state2.outerDialLight, punch);
             }
             if (snareStrike) {
               const angle = Math.random() * Math.PI * 2;
               if (drumFrame.snare >= DRUM_TILT_SHARE) Object.assign(tilt, { x: Math.cos(angle), y: Math.sin(angle), amount: drumScaled.snare, at: now });
             } else if (drumFrame.kick > 0) {
               Object.assign(swell, { amount: drumScaled.kick, at: now });
-              if (drumFrame.kick >= DRUM_SHAKE_SHARE) state.shake = Math.max(state.shake, Math.min(1.5, drumScaled.kick));
+              if (drumFrame.kick >= DRUM_SHAKE_SHARE) state2.shake = Math.max(state2.shake, Math.min(1.5, drumScaled.kick));
             }
-            if (drumFrame.hat > 0) state.tickDialLight = Math.max(state.tickDialLight, Math.min(1, DRUM_HAT_LIGHT * drumScaled.hat));
+            if (drumFrame.hat > 0) state2.tickDialLight = Math.max(state2.tickDialLight, Math.min(1, DRUM_HAT_LIGHT * drumScaled.hat));
             if (glow < 5e-3) glow = 0;
           }
           const maxRadius = resolvePendoloWaveReach(current);
-          const wave = resolvePendoloWave(state, now, current.baseRadius, maxRadius);
-          lightPendoloDials(state, wave, current.baseRadius);
+          const wave = resolvePendoloWave(state2, now, current.baseRadius, maxRadius);
+          lightPendoloDials(state2, wave, current.baseRadius);
           shared.current.active = true;
           shared.current.now = now;
           shared.current.wave = wave;
@@ -8789,10 +8858,10 @@ function __mpPendoloBundle() {
             haloOpacity.set(glow);
             haloScale.set(DRUM_GLOW_SCALE + (1 - DRUM_GLOW_SCALE) * glow);
           } else {
-            haloOpacity.set(wave ? resolvePendoloHaloOpacity(state, now) : 0);
+            haloOpacity.set(wave ? resolvePendoloHaloOpacity(state2, now) : 0);
             if (wave) haloScale.set(wave.radius / maxRadius);
           }
-          const shake = resolvePendoloShake(state, Math.random);
+          const shake = resolvePendoloShake(state2, Math.random);
           if (drumHits) {
             const since = now - tilt.at;
             const lean = tilt.amount * Math.exp(-DRUM_TILT_DECAY * since) * Math.cos(2 * Math.PI * DRUM_TILT_HZ * since);
@@ -8826,9 +8895,9 @@ function __mpPendoloBundle() {
     };
     var useVisualizerSettingsStore = (selector) => {
       const quality = typeof window !== "undefined" && typeof window.__mpGlobalLyricRenderQuality === "function" ? window.__mpGlobalLyricRenderQuality() : STATE.lyricRenderQuality;
-      const state = { ...STATE, lyricRenderQuality: quality };
-      if (typeof selector === "function") return selector(state);
-      return state;
+      const state2 = { ...STATE, lyricRenderQuality: quality };
+      if (typeof selector === "function") return selector(state2);
+      return state2;
     };
     useVisualizerSettingsStore.getState = () => STATE;
   
@@ -8858,12 +8927,12 @@ function __mpPendoloBundle() {
     );
     var VisualizerPendolo = (props) => {
       const {
-        currentTime,
+        currentTime: currentTime2,
         currentLineIndex,
         lines,
         theme,
         audioBands,
-        audioPower,
+        audioPower: audioPower2,
         showText = true,
         showSubtitleTranslation = true,
         subtitleContentMode = "translation",
@@ -8924,9 +8993,9 @@ function __mpPendoloBundle() {
           currentLineIndex,
           lastValidLineIndexRef.current,
           hasObservedLineRef.current,
-          currentTime.get()
+          currentTime2.get()
         );
-      }, [currentLineIndex, currentTime, lines, manualScrollAnchorIndex]);
+      }, [currentLineIndex, currentTime2, lines, manualScrollAnchorIndex]);
       const [isInstrumental, setIsInstrumental] = useState(false);
       const lyricsSig = lines.length === 0 ? "" : `${lines.length}|${lines[0]?.fullText ?? ""}`;
       const seedRef = useRef(props.seed);
@@ -8944,7 +9013,7 @@ function __mpPendoloBundle() {
         let sawReset = false;
         const startWall = performance.now();
         const watch = () => {
-          const t = currentTime.get();
+          const t = currentTime2.get();
           const capped = performance.now() - startWall >= READY_GRACE_MS;
           if (!sawReset && t < 1) sawReset = true;
           if (sawReset && t >= INSTRUMENTAL_COMMIT_SECONDS || capped) {
@@ -8955,14 +9024,14 @@ function __mpPendoloBundle() {
         };
         raf = requestAnimationFrame(watch);
         return () => cancelAnimationFrame(raf);
-      }, [props.seed, lyricsSig, currentTime]);
+      }, [props.seed, lyricsSig, currentTime2]);
       const [instrumentalIndex, setInstrumentalIndex] = useState(0);
       const instrumentalIndexRef = useRef(0);
       useEffect(() => {
         if (!isInstrumental) return void 0;
         let raf = 0;
         const tick = () => {
-          const t = currentTime.get();
+          const t = currentTime2.get();
           const idx = Math.floor(t / INSTRUMENTAL_SECONDS_PER_FRAME);
           if (idx !== instrumentalIndexRef.current) {
             instrumentalIndexRef.current = idx;
@@ -8972,7 +9041,7 @@ function __mpPendoloBundle() {
         };
         raf = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(raf);
-      }, [isInstrumental, currentTime]);
+      }, [isInstrumental, currentTime2]);
       const targetLineIndex = useMemo(() => {
         if (lines.length === 0) {
           return isInstrumental ? instrumentalIndex : 0;
@@ -9162,7 +9231,7 @@ function __mpPendoloBundle() {
       const totalArcRad = pendoloTuning.arcAngleDeg * Math.PI / 180;
       const visibleWindowCount = 9;
       const angleStepRad = totalArcRad / Math.max(1, visibleWindowCount - 1);
-      const smartBeatEnabled = useVisualizerSettingsStore((state) => smartBeatActive(state.smartBeat));
+      const smartBeatEnabled = useVisualizerSettingsStore((state2) => smartBeatActive(state2.smartBeat));
       const beatFx = usePendoloBeatFx(
         smartBeatEnabled,
         {
@@ -9282,7 +9351,7 @@ function __mpPendoloBundle() {
         VisualizerShell_default,
         {
           theme,
-          audioPower,
+          audioPower: audioPower2,
           audioBands,
           sharedProps: props,
           children: /* @__PURE__ */ jsxs("div", { ref: visualizerRef, className: "relative w-full h-full overflow-hidden select-none pointer-events-none", children: [
@@ -9483,7 +9552,7 @@ function __mpPendoloBundle() {
                                               PendoloActiveLyricSweep_default,
                                               {
                                                 line: item.line,
-                                                currentTime,
+                                                currentTime: currentTime2,
                                                 fontFamily,
                                                 fontWeight,
                                                 maxWidth: maxTextWidth,

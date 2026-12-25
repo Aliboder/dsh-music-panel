@@ -478,9 +478,9 @@ function __mpBackgroundsBundle() {
         };
         useVisualizerAssetStore = (selector) => {
           const hostState = typeof window !== "undefined" ? window.__mpVisualizerAssets : null;
-          const state = hostState ? { ...STATE, ...hostState } : STATE;
-          if (typeof selector === "function") return selector(state);
-          return state;
+          const state2 = hostState ? { ...STATE, ...hostState } : STATE;
+          if (typeof selector === "function") return selector(state2);
+          return state2;
         };
         useVisualizerAssetStore.setState = (patch) => {
           Object.assign(STATE, patch);
@@ -2715,6 +2715,7 @@ function __mpBackgroundsBundle() {
       generateBuiltinDualTheme: () => generateBuiltinDualTheme,
       getVisualizerBackgroundRegistryEntry: () => getVisualizerBackgroundRegistryEntry,
       hasVisualizerBackgroundMode: () => hasVisualizerBackgroundMode,
+      liveBeatEffects: () => liveBeatEffects,
       registerStyles: () => registerStyles,
       subtitleLayout: () => subtitleOverlayLayout_exports
     });
@@ -3653,6 +3654,16 @@ function __mpBackgroundsBundle() {
     };
     var backgroundTuningModules = {};
     var backgroundTunings = Object.values(backgroundTuningModules).map((module) => module.default);
+    var collectVisualizerTunings = (settings) => {
+      const bundle = {};
+      adapters.forEach((adapter) => {
+        const value = settings[adapter.settingsKey];
+        if (value !== void 0) {
+          bundle[adapter.mode] = value;
+        }
+      });
+      return bundle;
+    };
   
     // folia/src/types/visualizerModes.ts
     var BUILTIN_VISUALIZER_MODES = [
@@ -4550,9 +4561,9 @@ function __mpBackgroundsBundle() {
         style: { background: "radial-gradient(circle, transparent 40%, rgba(0,0,0,0.6) 100%)" }
       }
     );
-    var GeometricScene = ({ theme, audioPower, audioBands, shapes, particles, hideShapes, disableVignette, paused }) => {
+    var GeometricScene = ({ theme, audioPower: audioPower2, audioBands, shapes, particles, hideShapes, disableVignette, paused }) => {
       const useBandScale = (value) => {
-        const source = value || audioPower;
+        const source = value || audioPower2;
         const spring = useSpring(source, { stiffness: 300, damping: 30 });
         return useTransform(spring, [10, 200], [0.95, 1.45]);
       };
@@ -4562,7 +4573,7 @@ function __mpBackgroundsBundle() {
         mid: useBandScale(audioBands?.mid),
         vocal: useBandScale(audioBands?.vocal),
         treble: useBandScale(audioBands?.treble),
-        default: useBandScale(audioPower)
+        default: useBandScale(audioPower2)
       };
       const icons = theme.lyricsIcons || [];
       return /* @__PURE__ */ jsxs("div", { className: paused ? "absolute inset-0 geometric-paused" : "absolute inset-0", children: [
@@ -4621,7 +4632,7 @@ function __mpBackgroundsBundle() {
     };
     var GeometricLayer = ({
       theme,
-      audioPower,
+      audioPower: audioPower2,
       audioBands,
       seed,
       hideShapes = false,
@@ -4674,7 +4685,7 @@ function __mpBackgroundsBundle() {
             GeometricScene,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               shapes,
               particles,
@@ -4739,7 +4750,7 @@ function __mpBackgroundsBundle() {
         config,
         theme,
         coverUrl,
-        audioPower,
+        audioPower: audioPower2,
         audioBands,
         seed,
         staticMode,
@@ -4763,7 +4774,7 @@ function __mpBackgroundsBundle() {
             GeometricBackground_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               seed,
               hideShapes: common?.disableGeometricBackground ?? false,
@@ -5155,14 +5166,14 @@ function __mpBackgroundsBundle() {
           this.render(performance.now());
         }
       };
-      render = (currentTime) => {
+      render = (currentTime2) => {
         if (this.hasBeenDisposed) return;
         if (this.program === null) {
           console.warn("Tried to render before program or gl was initialized");
           return;
         }
-        const dt = currentTime - this.lastRenderTime;
-        this.lastRenderTime = currentTime;
+        const dt = currentTime2 - this.lastRenderTime;
+        this.lastRenderTime = currentTime2;
         if (this.currentSpeed !== 0) {
           this.currentFrame += dt * this.currentSpeed;
         }
@@ -8794,15 +8805,78 @@ function __mpBackgroundsBundle() {
       };
     });
   
+    // folia/src/utils/playerBottomBarLayout.ts
+    var PLAYER_BOTTOM_BAR_BASE_OFFSET_PX = 32;
+    var PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX = 80;
+    var PLAYER_SUBTITLE_BOTTOM_PX = PLAYER_BOTTOM_BAR_BASE_OFFSET_PX + PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX;
+    var COMPACT_CAPSULE_HEIGHT_PX = 56;
+    var COMPACT_SUBTITLE_CLEARANCE_PX = COMPACT_CAPSULE_HEIGHT_PX + 16;
+  
     // folia/src/stores/motionSignals.ts
+    var currentTime = motionValue(0);
+    var lyricCurrentTime = motionValue(0);
+    var handoffProgress = motionValue(0);
+    var handoffLyricCurrentTime = motionValue(0);
+    var audioPower = motionValue(0);
+    var bass = motionValue(0);
+    var lowMid = motionValue(0);
+    var mid = motionValue(0);
+    var vocal = motionValue(0);
+    var treble = motionValue(0);
+    var spectrum = motionValue(new Uint8Array(0));
     var beatImpact = motionValue(0);
     var downbeatImpact = motionValue(0);
+    var playerBottomBarLiveOffset = motionValue(PLAYER_BOTTOM_BAR_BASE_OFFSET_PX);
+    var ponderPointerX = motionValue(0);
+    var ponderPointerY = motionValue(0);
+  
+    // folia/src/services/beatFx/clock.ts
+    var createBeatFxClockState = (events = [], trackScale = 1) => ({
+      events,
+      trackScale,
+      lastBeat: null,
+      lastDownbeat: null,
+      cursor: 0,
+      lastTime: null,
+      beatImpact: 0,
+      downbeatImpact: 0,
+      rotationSign: 1,
+      firedBeats: 0,
+      firedDownbeats: 0,
+      lastFiredT: null
+    });
   
     // folia/src/services/beatFx/beatFxLive.ts
-    var isBeatFxReady = () => false;
-    var getBeatEffectStrength = (_effectId) => 0;
+    var readDebugFlag = () => {
+      try {
+        return typeof localStorage !== "undefined" && localStorage.getItem("folia.dev.beatFxDebug") === "1";
+      } catch {
+        return false;
+      }
+    };
+    var debug = readDebugFlag() ? {
+      beats: 0,
+      downbeats: 0,
+      lastT: null,
+      heardT: null,
+      source: "none",
+      note: null,
+      trackKey: null,
+      eventCount: 0,
+      latencyMs: 0,
+      beatImpact: 0,
+      downbeatImpact: 0
+    } : null;
+    if (debug && typeof window !== "undefined") window.__foliaBeatFx = debug;
+    var state = createBeatFxClockState();
+    var trackKey = null;
+    var holdUntil = 0;
+    var liveEffects = {};
+    var getBeatEffectStrength = (id) => liveEffects[id] ?? 0;
+    var isBeatFxReady = () => trackKey !== null && (state.events.length > 0 || holdUntil > 0 && performance.now() < holdUntil);
   
     // folia/src/services/beatFx/beatEffects.ts
+    var BEAT_EFFECT_DEFAULT = { on: true, strength: 1 };
     var BEAT_EFFECT_IDS = {
       sonnetLensTear: "sonnet.lensTear",
       dioramaRipple: "diorama.ripple",
@@ -8822,12 +8896,15 @@ function __mpBackgroundsBundle() {
       tuneActorBeat: "tune.actorBeat"
     };
     var LEGACY_BEAT_LIST_EFFECT_IDS = [BEAT_EFFECT_IDS.sonnetLensTear, BEAT_EFFECT_IDS.dioramaRipple];
+    var resolveBeatEffectSetting = (settings, id) => settings.effects[id] ?? BEAT_EFFECT_DEFAULT;
     var DRUM_BEAT_EFFECT_IDS = [
       BEAT_EFFECT_IDS.pendoloDrumhead,
       BEAT_EFFECT_IDS.temperaInkFlash,
       BEAT_EFFECT_IDS.machiDrumRipple,
       BEAT_EFFECT_IDS.machiScreenFlash
     ];
+    var smartBeatActive = (settings) => settings.mode !== "off";
+    var isBeatEffectLive = (settings, effect) => smartBeatActive(settings) && !effect.retired && resolveBeatEffectSetting(settings, effect.id).on;
   
     // folia/src/components/visualizer/backgrounds/latent/LatentBackground.tsx
     var MAX_SHADER_PIXELS = 1280 * 720;
@@ -8837,8 +8914,8 @@ function __mpBackgroundsBundle() {
     var clampShaderSpeed = (value) => Math.min(2, Math.max(0, value));
     var clampAudioAmount = (value) => Math.min(1, Math.max(0, value));
     var easeTowards = (current, target, amount) => current + (target - current) * amount;
-    var resolveLatentBroadbandEnergy = (bass, lowMid, mid, vocal, treble) => {
-      const broadbandEnergy = normalizeAudio(bass) * 0.22 + normalizeAudio(lowMid) * 0.18 + normalizeAudio(mid) * 0.22 + normalizeAudio(vocal) * 0.28 + normalizeAudio(treble) * 0.1;
+    var resolveLatentBroadbandEnergy = (bass2, lowMid2, mid2, vocal2, treble2) => {
+      const broadbandEnergy = normalizeAudio(bass2) * 0.22 + normalizeAudio(lowMid2) * 0.18 + normalizeAudio(mid2) * 0.22 + normalizeAudio(vocal2) * 0.28 + normalizeAudio(treble2) * 0.1;
       return Math.pow(broadbandEnergy, 0.55);
     };
     var resolveLatentOnsetPulse = (currentEnergy, previousEnergy, previousPulse) => Math.max(
@@ -8877,7 +8954,7 @@ function __mpBackgroundsBundle() {
     var LatentBackground = ({
       theme,
       coverUrl,
-      audioPower,
+      audioPower: audioPower2,
       audioBands,
       staticMode,
       paused,
@@ -8970,7 +9047,7 @@ function __mpBackgroundsBundle() {
           const pauseStep = lastFrameAt === null ? 0 : 1 - Math.exp((lastFrameAt - frameAt) / PAUSE_EASE_MS);
           lastFrameAt = frameAt;
           playingRef.current = easeTowards(playingRef.current, isPaused ? 0 : 1, pauseStep);
-          const targetPower = isPaused ? 0 : normalizeAudio(audioPower.get());
+          const targetPower = isPaused ? 0 : normalizeAudio(audioPower2.get());
           const targetBass = isPaused ? 0 : normalizeAudio(audioBands.bass.get());
           const targetBeatEnergy = isPaused ? 0 : resolveLatentBroadbandEnergy(
             audioBands.bass.get(),
@@ -9034,7 +9111,7 @@ function __mpBackgroundsBundle() {
         };
         animationFrame = requestAnimationFrame(updateAudioResponse);
         return () => cancelAnimationFrame(animationFrame);
-      }, [audioBands, audioPower, showMesh, staticMode, tuning]);
+      }, [audioBands, audioPower2, showMesh, staticMode, tuning]);
       return /* @__PURE__ */ jsxs(
         "div",
         {
@@ -9151,12 +9228,12 @@ function __mpBackgroundsBundle() {
         retired: true
       }],
       // No `song`: a new song's cover colours blend in place (blendMs).
-      render: ({ config, theme, coverUrl, audioPower, audioBands, staticMode, paused, blendMs, blendProgress }) => /* @__PURE__ */ jsx(
+      render: ({ config, theme, coverUrl, audioPower: audioPower2, audioBands, staticMode, paused, blendMs, blendProgress }) => /* @__PURE__ */ jsx(
         LatentBackground_default,
         {
           theme,
           coverUrl,
-          audioPower,
+          audioPower: audioPower2,
           audioBands,
           staticMode,
           paused,
@@ -10131,9 +10208,9 @@ function __mpBackgroundsBundle() {
       if (low === 1 && cornerPush(1) <= headroom) return applyOverscanMargin(1 / headroom);
       let high = MAX_OVERSCAN;
       for (let step = 0; step < 32; step += 1) {
-        const mid = (low + high) / 2;
-        if (cornerPush(mid) > mid * headroom) low = mid;
-        else high = mid;
+        const mid2 = (low + high) / 2;
+        if (cornerPush(mid2) > mid2 * headroom) low = mid2;
+        else high = mid2;
       }
       return applyOverscanMargin(high);
     };
@@ -14945,14 +15022,14 @@ function __mpBackgroundsBundle() {
       let lo = 0;
       let hi = nonLatin1BidiRanges.length - 1;
       while (lo <= hi) {
-        const mid = lo + hi >> 1;
-        const range = nonLatin1BidiRanges[mid];
+        const mid2 = lo + hi >> 1;
+        const range = nonLatin1BidiRanges[mid2];
         if (codePoint < range[0]) {
-          hi = mid - 1;
+          hi = mid2 - 1;
           continue;
         }
         if (codePoint > range[1]) {
-          lo = mid + 1;
+          lo = mid2 + 1;
           continue;
         }
         return range[2];
@@ -16637,11 +16714,11 @@ function __mpBackgroundsBundle() {
       let hi = preferredBreaks.length;
       lo++;
       while (lo < hi) {
-        const mid = Math.floor((lo + hi) / 2);
-        if (preferredBreaks[mid] < graphemeEnd)
-          lo = mid + 1;
+        const mid2 = Math.floor((lo + hi) / 2);
+        if (preferredBreaks[mid2] < graphemeEnd)
+          lo = mid2 + 1;
         else
-          hi = mid;
+          hi = mid2;
       }
       return lo;
     }
@@ -16671,11 +16748,11 @@ function __mpBackgroundsBundle() {
       let lo = 0;
       let hi = prepared.chunks.length;
       while (lo < hi) {
-        const mid = Math.floor((lo + hi) / 2);
-        if (segmentIndex < prepared.chunks[mid].consumedEndSegmentIndex) {
-          hi = mid;
+        const mid2 = Math.floor((lo + hi) / 2);
+        if (segmentIndex < prepared.chunks[mid2].consumedEndSegmentIndex) {
+          hi = mid2;
         } else {
-          lo = mid + 1;
+          lo = mid2 + 1;
         }
       }
       return lo < prepared.chunks.length ? lo : -1;
@@ -17453,54 +17530,54 @@ function __mpBackgroundsBundle() {
       return line.backgroundVocal ? [line.backgroundVocal] : [];
     };
     var getLyricsBackgroundVocals = (lines) => lines.flatMap((line) => getLineBackgroundVocals(line)).sort((left, right) => left.startTime - right.startTime || left.endTime - right.endTime);
-    var resolveHarmonyAlternateText = (vocal, subtitleContentMode, legacyShowTranslation = true) => resolveLyricAlternateText(
-      vocal,
+    var resolveHarmonyAlternateText = (vocal2, subtitleContentMode, legacyShowTranslation = true) => resolveLyricAlternateText(
+      vocal2,
       resolveSubtitleContentMode(subtitleContentMode, legacyShowTranslation)
     );
-    var resolveWordStatus = (word, currentTime) => {
-      if (currentTime < word.startTime) return "waiting";
-      if (currentTime <= word.endTime) return "active";
+    var resolveWordStatus = (word, currentTime2) => {
+      if (currentTime2 < word.startTime) return "waiting";
+      if (currentTime2 <= word.endTime) return "active";
       return "passed";
     };
-    var buildHarmonyTokens = (vocal, currentTime) => {
-      if (vocal.words.length === 0) {
-        return [{ key: "full", text: vocal.text, status: "active" }];
+    var buildHarmonyTokens = (vocal2, currentTime2) => {
+      if (vocal2.words.length === 0) {
+        return [{ key: "full", text: vocal2.text, status: "active" }];
       }
       const tokens = [];
       let cursor = 0;
-      vocal.words.forEach((word, index) => {
-        const matchIndex = vocal.text.indexOf(word.text, cursor);
+      vocal2.words.forEach((word, index) => {
+        const matchIndex = vocal2.text.indexOf(word.text, cursor);
         if (matchIndex < 0) {
           return;
         }
         if (matchIndex > cursor) {
           tokens.push({
             key: `static-${cursor}`,
-            text: vocal.text.slice(cursor, matchIndex),
+            text: vocal2.text.slice(cursor, matchIndex),
             status: "static"
           });
         }
         tokens.push({
           key: `word-${index}-${word.startTime}`,
           text: word.text,
-          status: resolveWordStatus(word, currentTime)
+          status: resolveWordStatus(word, currentTime2)
         });
         cursor = matchIndex + word.text.length;
       });
-      if (cursor < vocal.text.length) {
+      if (cursor < vocal2.text.length) {
         tokens.push({
           key: `static-${cursor}`,
-          text: vocal.text.slice(cursor),
+          text: vocal2.text.slice(cursor),
           status: "static"
         });
       }
-      return tokens.length > 0 ? tokens : [{ key: "full", text: vocal.text, status: "active" }];
+      return tokens.length > 0 ? tokens : [{ key: "full", text: vocal2.text, status: "active" }];
     };
-    var resolveHarmonySnapshotFromVocals = (vocals, currentTime) => {
-      const lines = vocals.filter((vocal) => vocal.text.trim() && currentTime >= vocal.startTime && currentTime <= vocal.endTime).sort((left, right) => left.startTime - right.startTime || left.endTime - right.endTime).map((vocal, index) => ({
-        key: `${vocal.startTime}-${vocal.endTime}-${vocal.text}-${index}`,
-        vocal,
-        tokens: buildHarmonyTokens(vocal, currentTime)
+    var resolveHarmonySnapshotFromVocals = (vocals, currentTime2) => {
+      const lines = vocals.filter((vocal2) => vocal2.text.trim() && currentTime2 >= vocal2.startTime && currentTime2 <= vocal2.endTime).sort((left, right) => left.startTime - right.startTime || left.endTime - right.endTime).map((vocal2, index) => ({
+        key: `${vocal2.startTime}-${vocal2.endTime}-${vocal2.text}-${index}`,
+        vocal: vocal2,
+        tokens: buildHarmonyTokens(vocal2, currentTime2)
       }));
       const signature = lines.map((entry) => `${entry.key}:${entry.tokens.map((token) => token.status).join(",")}`).join("|");
       return { signature, lines };
@@ -17510,50 +17587,50 @@ function __mpBackgroundsBundle() {
     var EMPTY_HARMONY_SNAPSHOT = { signature: "", lines: [] };
     var HARMONY_TOP_PX = 76;
     var HarmonyTopContext = createContext(HARMONY_TOP_PX);
-    var buildHarmonyTextParts = (vocal) => {
+    var buildHarmonyTextParts = (vocal2) => {
       const parts = [];
       let cursor = 0;
-      vocal.words.forEach((word, index) => {
-        const matchIndex = vocal.text.indexOf(word.text, cursor);
+      vocal2.words.forEach((word, index) => {
+        const matchIndex = vocal2.text.indexOf(word.text, cursor);
         if (matchIndex < 0) {
           return;
         }
         if (matchIndex > cursor) {
-          parts.push({ key: `static-${cursor}`, text: vocal.text.slice(cursor, matchIndex) });
+          parts.push({ key: `static-${cursor}`, text: vocal2.text.slice(cursor, matchIndex) });
         }
         parts.push({ key: `word-${index}-${word.startTime}`, text: word.text, word });
         cursor = matchIndex + word.text.length;
       });
-      if (cursor < vocal.text.length) {
-        parts.push({ key: `static-${cursor}`, text: vocal.text.slice(cursor) });
+      if (cursor < vocal2.text.length) {
+        parts.push({ key: `static-${cursor}`, text: vocal2.text.slice(cursor) });
       }
-      return parts.length > 0 ? parts : [{ key: "full", text: vocal.text }];
+      return parts.length > 0 ? parts : [{ key: "full", text: vocal2.text }];
     };
-    var createHarmonyLine = (vocal) => ({
-      fullText: vocal.text,
-      startTime: vocal.startTime,
-      endTime: vocal.endTime,
-      words: vocal.words
+    var createHarmonyLine = (vocal2) => ({
+      fullText: vocal2.text,
+      startTime: vocal2.startTime,
+      endTime: vocal2.endTime,
+      words: vocal2.words
     });
-    var HarmonyGlowText = ({ vocal, currentTime, theme, subtitleFontScale }) => {
+    var HarmonyGlowText = ({ vocal: vocal2, currentTime: currentTime2, theme, subtitleFontScale }) => {
       const fontPx = resolveClampFontPx(0.95, 1.8, 1.3) * subtitleFontScale;
       const fontWeight = resolveThemeFontWeight(theme, 500);
       const fontFamily = resolveThemeFontStack(theme);
       const fontSpec = `${fontWeight} ${fontPx}px ${fontFamily}`;
-      const parts = useMemo(() => buildHarmonyTextParts(vocal), [vocal]);
-      const graphemeTimings = useMemo(() => buildLineGraphemeTimeline(createHarmonyLine(vocal)), [vocal]);
+      const parts = useMemo(() => buildHarmonyTextParts(vocal2), [vocal2]);
+      const graphemeTimings = useMemo(() => buildLineGraphemeTimeline(createHarmonyLine(vocal2)), [vocal2]);
       const graphemeOffsets = useMemo(
-        () => measureMonetGraphemeOffsets(vocal.text, fontPx, fontSpec),
-        [fontPx, fontSpec, vocal.text]
+        () => measureMonetGraphemeOffsets(vocal2.text, fontPx, fontSpec),
+        [fontPx, fontSpec, vocal2.text]
       );
-      const fillWidth = useTransform(currentTime, (latest) => {
+      const fillWidth = useTransform(currentTime2, (latest) => {
         const fullWidth = graphemeOffsets[graphemeOffsets.length - 1] ?? 0;
-        if (latest <= vocal.startTime) return 0;
-        if (latest >= vocal.endTime) return fullWidth;
+        if (latest <= vocal2.startTime) return 0;
+        if (latest >= vocal2.endTime) return fullWidth;
         const timingCount = Math.min(graphemeTimings.length, graphemeOffsets.length - 1);
         for (let index = 0; index < timingCount; index += 1) {
           const timing = graphemeTimings[index];
-          const start = Math.max(vocal.startTime, timing.startTime);
+          const start = Math.max(vocal2.startTime, timing.startTime);
           const end = Math.max(start, timing.endTime);
           const startWidth = graphemeOffsets[index] ?? 0;
           const endWidth = graphemeOffsets[index + 1] ?? startWidth;
@@ -17617,7 +17694,7 @@ function __mpBackgroundsBundle() {
       );
     };
     var VisualizerHarmonyOverlay = ({
-      currentTime,
+      currentTime: currentTime2,
       lines,
       showText,
       theme,
@@ -17635,7 +17712,7 @@ function __mpBackgroundsBundle() {
         (time) => showText && showHarmonySubtitle ? resolveHarmonySnapshotFromVocals(backgroundVocals, time) : EMPTY_HARMONY_SNAPSHOT,
         [backgroundVocals, showHarmonySubtitle, showText]
       );
-      const initialSnapshot = buildSnapshot(currentTime.get());
+      const initialSnapshot = buildSnapshot(currentTime2.get());
       const [snapshot, setSnapshot] = useState(initialSnapshot);
       const signatureRef = useRef(initialSnapshot.signature);
       const updateSnapshot = useCallback((time) => {
@@ -17647,9 +17724,9 @@ function __mpBackgroundsBundle() {
         setSnapshot(next);
       }, [buildSnapshot]);
       useEffect(() => {
-        updateSnapshot(currentTime.get());
-      }, [currentTime, updateSnapshot]);
-      useMotionValueEvent(currentTime, "change", updateSnapshot);
+        updateSnapshot(currentTime2.get());
+      }, [currentTime2, updateSnapshot]);
+      useMotionValueEvent(currentTime2, "change", updateSnapshot);
       const harmonyTopPx = useContext(HarmonyTopContext);
       return /* @__PURE__ */ jsx(AnimatePresence, { children: snapshot.lines.length > 0 && /* @__PURE__ */ jsx(
         motion.div,
@@ -17696,7 +17773,7 @@ function __mpBackgroundsBundle() {
                       exit: { opacity: 0, scale: 0.97 },
                       className: "relative z-10 max-w-4xl overflow-visible whitespace-pre-wrap break-words",
                       children: [
-                        /* @__PURE__ */ jsx(HarmonyGlowText, { vocal: entry.vocal, currentTime, theme: subtitleTheme ?? theme, subtitleFontScale }),
+                        /* @__PURE__ */ jsx(HarmonyGlowText, { vocal: entry.vocal, currentTime: currentTime2, theme: subtitleTheme ?? theme, subtitleFontScale }),
                         alternateText && /* @__PURE__ */ jsx(
                           motion.div,
                           {
@@ -18011,7 +18088,7 @@ function __mpBackgroundsBundle() {
     var VisualizerBackdropContext = createContext(null);
     var VisualizerBackdropLayers = ({
       theme,
-      audioPower,
+      audioPower: audioPower2,
       audioBands,
       sharedProps,
       renderBackground,
@@ -18029,7 +18106,7 @@ function __mpBackgroundsBundle() {
               theme,
               isDaylight: sharedProps?.isDaylight ?? false,
               coverUrl: getSizedCoverUrl(sharedProps?.coverUrl, 1024) || void 0,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               seed: sharedProps?.seed,
               staticMode: staticMode || (sharedProps?.backgroundStaticMode ?? false),
@@ -18177,10 +18254,10 @@ function __mpBackgroundsBundle() {
       const reducedMotion = useReducedMotionFor("uiMicroMotion");
       const transition = animateStyleSwitch && !resolvedProps.staticMode && !reducedMotion ? softFocus_default : null;
       const songHandoff = transition ? resolvedProps.songHandoff ?? null : null;
-      const handoffProgress = songHandoff?.progress ?? null;
+      const handoffProgress2 = songHandoff?.progress ?? null;
       const backgroundTransition = useMemo(
-        () => transition && handoffProgress ? alongProgress(transition, handoffProgress) : transition,
-        [transition, handoffProgress]
+        () => transition && handoffProgress2 ? alongProgress(transition, handoffProgress2) : transition,
+        [transition, handoffProgress2]
       );
       const styleProps = songHandoff || !resolvedProps.songHandoff ? resolvedProps : { ...resolvedProps, songHandoff: null };
       const backdropCover = useHandoffCover(songHandoff, resolvedProps.seed, resolvedProps.coverUrl);
@@ -18216,6 +18293,24 @@ function __mpBackgroundsBundle() {
   
     // src/folia-build/backgrounds-entry.tsx
     init_types();
+  
+    // folia/src/components/visualizer/beatClockTargets.ts
+    var backgroundOnScreen = (settings) => {
+      const entry = getVisualizerRegistryEntry(settings.visualizerMode);
+      if (entry.background === false || settings.pageTransparent) return false;
+      return entry.showsBackground?.(collectVisualizerTunings(settings)) ?? true;
+    };
+    var effectsOnScreen = (settings) => {
+      const entry = getVisualizerRegistryEntry(settings.visualizerMode);
+      const shown = entry.beatEffectOnScreen;
+      const tunings = shown ? collectVisualizerTunings(settings) : null;
+      const own = shown ? (entry.beatEffects ?? []).filter((effect) => shown(effect.id, tunings, Boolean(settings.pageTransparent))) : entry.beatEffects ?? [];
+      if (!backgroundOnScreen(settings)) return own;
+      const background = settings.visualizerBackgroundMode ?? DEFAULT_VISUALIZER_BACKGROUND_MODE;
+      const behind = getVisualizerBackgroundRegistryEntry(background).beatEffects ?? [];
+      return behind.length ? [...own, ...behind] : own;
+    };
+    var liveBeatEffects = (settings) => effectsOnScreen(settings).filter((effect) => isBeatEffectLive(settings.smartBeat, effect));
     return __toCommonJS(backgrounds_entry_exports);
   })();
   /* @license twgl.js 7.0.0 Copyright (c) 2015, Gregg Tavares All Rights Reserved.

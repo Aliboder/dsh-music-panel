@@ -366,6 +366,8 @@ var PREF_DEFAULTS = {
   showHarmonySubtitle: true,
   harmonySubtitleBackground: true,
   lyricFontStyle: 'sans',
+  lyricBeatEnabled: false,
+  lyricBeatStrength: 1,
   lyricColorMode: 'dark',
   lyricThemeIcon: 'auto',
   /** 在线平台底层换新提示的确认版本：勾选「不再显示」后写入当前 notice id。 */

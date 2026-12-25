@@ -51,6 +51,9 @@ function readPrefs() {
   var dropped = false
   if (migratePrefs(merged, parsed)) dropped = true
   normalizeTuningPrefs(merged)
+  merged.lyricBeatEnabled = merged.lyricBeatEnabled === true
+  var beatStrength = Number(merged.lyricBeatStrength)
+  merged.lyricBeatStrength = beatStrength >= 0.25 && beatStrength <= 2 ? beatStrength : 1
   var lyricsScale = Number(merged.lyricsFontScale)
   merged.lyricsFontScale = lyricsScale >= 0.85 && lyricsScale <= 1.4 ? lyricsScale : 1
   var opacity = Number(merged.subtitleOverlayOpacity)

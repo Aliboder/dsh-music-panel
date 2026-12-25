@@ -1746,26 +1746,26 @@ function __mpStylesBundle() {
         getRecentCompletedLine = ({
           lines,
           currentLineIndex,
-          currentTime,
+          currentTime: currentTime2,
           getLineEndTime = (line2) => line2.endTime
         }) => {
           if (currentLineIndex !== -1 || lines.length === 0) {
             return null;
           }
           for (let i = lines.length - 1; i >= 0; i--) {
-            if (currentTime > getLineEndTime(lines[i])) {
+            if (currentTime2 > getLineEndTime(lines[i])) {
               return lines[i];
             }
           }
           return null;
         };
-        getUpcomingLine = (lines, currentLineIndex, currentTime) => {
+        getUpcomingLine = (lines, currentLineIndex, currentTime2) => {
           const activeLine2 = lines[currentLineIndex];
           if (activeLine2) {
             return lines[currentLineIndex + 1] ?? null;
           }
           for (const line2 of lines) {
-            if (line2.startTime > currentTime) {
+            if (line2.startTime > currentTime2) {
               return line2;
             }
           }
@@ -1782,11 +1782,11 @@ function __mpStylesBundle() {
           currentLineIndex >= 0 || !recentCompletedLine ? currentLineIndex : lines.indexOf(recentCompletedLine),
           count
         );
-        shouldPreheatLine = (line2, currentTime, window2) => {
+        shouldPreheatLine = (line2, currentTime2, window2) => {
           if (!line2) {
             return false;
           }
-          const leadTime = line2.startTime - currentTime;
+          const leadTime = line2.startTime - currentTime2;
           return leadTime >= window2.minLead && leadTime <= window2.maxLead;
         };
         prepareActiveAndUpcoming = ({
@@ -1803,12 +1803,12 @@ function __mpStylesBundle() {
           return currentState;
         };
         useVisualizerRuntime = ({
-          currentTime,
+          currentTime: currentTime2,
           currentLineIndex,
           lines,
           getLineEndTime
         }) => {
-          const currentTimeValue = currentTime.get();
+          const currentTimeValue = currentTime2.get();
           const activeLine2 = lines[currentLineIndex] ?? null;
           const recentCompletedLine = useMemo(() => getRecentCompletedLine({
             lines,
@@ -3227,8 +3227,8 @@ function __mpStylesBundle() {
         OUTLINE_SIDE = 256;
         EM_UNITS = 2048;
         BRUSH_FACTOR = 2 * 1.2;
-        extendOwners = (owner, maxR, side = OUTLINE_SIDE) => {
-          const out = Int8Array.from(owner);
+        extendOwners = (owner2, maxR, side = OUTLINE_SIDE) => {
+          const out = Int8Array.from(owner2);
           if (maxR <= 0) return out;
           const n = side * side;
           const INF = 1 << 28;
@@ -3236,9 +3236,9 @@ function __mpStylesBundle() {
           const dist = new Int32Array(n);
           const src = new Int8Array(n);
           for (let i = 0; i < n; i += 1) {
-            if (owner[i] >= 0) {
+            if (owner2[i] >= 0) {
               dist[i] = 0;
-              src[i] = owner[i];
+              src[i] = owner2[i];
             } else {
               dist[i] = INF;
               src[i] = -1;
@@ -3277,7 +3277,7 @@ function __mpStylesBundle() {
             for (let x = 0; x < side; x += 1) probe(x, y, -1, 0);
           }
           const limit = maxR * maxR;
-          for (let i = 0; i < n; i += 1) if (owner[i] < 0 && dist[i] < INF && dist[i] <= limit) out[i] = src[i];
+          for (let i = 0; i < n; i += 1) if (owner2[i] < 0 && dist[i] < INF && dist[i] <= limit) out[i] = src[i];
           return out;
         };
       }
@@ -3720,12 +3720,12 @@ function __mpStylesBundle() {
             return this.mode === "writing";
           }
           /** 应用这一帧的状态；glyph 是这个字的笔画（state 是数字时要有，没有就按普通画法）。 */
-          apply(state, glyph) {
-            if (state === null) {
+          apply(state2, glyph) {
+            if (state2 === null) {
               this.toPlain();
               return;
             }
-            if (state === "hidden") {
+            if (state2 === "hidden") {
               if (this.mode === "hidden") return;
               this.toPlain();
               this.setHidden(true);
@@ -3749,7 +3749,7 @@ function __mpStylesBundle() {
               this.mode = "writing";
               this.targets.onWriting?.(true);
             }
-            this.writer?.update(state);
+            this.writer?.update(state2);
           }
           /** 还原成普通的字（卸载、换行、关开关时调）。 */
           dispose() {
@@ -3795,7 +3795,7 @@ function __mpStylesBundle() {
         init_wordGlow();
         init_jsx_runtime_shim();
         INK_STYLE = { display: "inline-block" };
-        useGlowWordHandwriting = (source, wordStartTime, graphemeTimings, currentTime, activeColor, wordRevealMode) => {
+        useGlowWordHandwriting = (source, wordStartTime, graphemeTimings, currentTime2, activeColor, wordRevealMode) => {
           const nodes = useRef({ body: [], glowWrap: [], glowInk: [] });
           const active = !!source && graphemeTimings.some((timing) => isModelChar(timing.char));
           const content = useMemo(() => {
@@ -3851,17 +3851,17 @@ function __mpStylesBundle() {
             const tick = (time) => {
               for (const { slot, index } of slots) {
                 const timing = graphemeTimings[index];
-                const state = resolveSourceGlyphState(source, `${wordStartTime}:${index}`, timing.char, time, timing.startTime, timing.endTime);
-                slot.apply(state, typeof state === "number" ? source.getStrokes(timing.char) : null);
+                const state2 = resolveSourceGlyphState(source, `${wordStartTime}:${index}`, timing.char, time, timing.startTime, timing.endTime);
+                slot.apply(state2, typeof state2 === "number" ? source.getStrokes(timing.char) : null);
               }
             };
-            tick(currentTime.get());
-            const unsubscribe = currentTime.on("change", tick);
+            tick(currentTime2.get());
+            const unsubscribe = currentTime2.on("change", tick);
             return () => {
               unsubscribe();
               for (const { slot } of slots) slot.dispose();
             };
-          }, [active, activeColor, currentTime, graphemeTimings, source, wordRevealMode, wordStartTime]);
+          }, [active, activeColor, currentTime2, graphemeTimings, source, wordRevealMode, wordStartTime]);
           return content;
         };
       }
@@ -3883,7 +3883,7 @@ function __mpStylesBundle() {
         GlowWord = ({
           word,
           config,
-          currentTime,
+          currentTime: currentTime2,
           theme,
           layoutVariants,
           bodyVariants,
@@ -3900,8 +3900,8 @@ function __mpStylesBundle() {
           const duration = getGlowWordDisplayDuration(word, renderProfile);
           const activeEndTime = getGlowWordActiveEndTime(word, renderProfile);
           const graphemeTimings = useMemo(() => buildWordGraphemeTimings(word), [word]);
-          const hw2 = useGlowWordHandwriting(handwriting, word.startTime, graphemeTimings, currentTime, activeColor, renderProfile.wordRevealMode);
-          useMotionValueEvent(currentTime, "change", (latest) => {
+          const hw2 = useGlowWordHandwriting(handwriting, word.startTime, graphemeTimings, currentTime2, activeColor, renderProfile.wordRevealMode);
+          useMotionValueEvent(currentTime2, "change", (latest) => {
             let newStatus = "waiting";
             if (latest >= word.startTime - renderProfile.wordLookahead && latest <= activeEndTime) {
               newStatus = "active";
@@ -4134,12 +4134,12 @@ function __mpStylesBundle() {
         TEXT_HIDDEN_EXIT = { opacity: 0, transition: { duration: 0.2, ease: "easeOut" } };
         Visualizer = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
             subtitleTheme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             lyricsFontScale = 1,
@@ -4166,7 +4166,7 @@ function __mpStylesBundle() {
             recentCompletedLine,
             nextLines
           } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -4353,7 +4353,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: [
@@ -4392,7 +4392,7 @@ function __mpStylesBundle() {
                               {
                                 word,
                                 config,
-                                currentTime,
+                                currentTime: currentTime2,
                                 theme,
                                 layoutVariants,
                                 bodyVariants,
@@ -4475,9 +4475,9 @@ function __mpStylesBundle() {
         };
         useVisualizerAssetStore = (selector) => {
           const hostState = typeof window !== "undefined" ? window.__mpVisualizerAssets : null;
-          const state = hostState ? { ...STATE, ...hostState } : STATE;
-          if (typeof selector === "function") return selector(state);
-          return state;
+          const state2 = hostState ? { ...STATE, ...hostState } : STATE;
+          if (typeof selector === "function") return selector(state2);
+          return state2;
         };
         useVisualizerAssetStore.setState = (patch) => {
           Object.assign(STATE, patch);
@@ -5978,14 +5978,14 @@ function __mpStylesBundle() {
       let lo3 = 0;
       let hi3 = nonLatin1BidiRanges.length - 1;
       while (lo3 <= hi3) {
-        const mid = lo3 + hi3 >> 1;
-        const range = nonLatin1BidiRanges[mid];
+        const mid2 = lo3 + hi3 >> 1;
+        const range = nonLatin1BidiRanges[mid2];
         if (codePoint < range[0]) {
-          hi3 = mid - 1;
+          hi3 = mid2 - 1;
           continue;
         }
         if (codePoint > range[1]) {
-          lo3 = mid + 1;
+          lo3 = mid2 + 1;
           continue;
         }
         return range[2];
@@ -7693,11 +7693,11 @@ function __mpStylesBundle() {
       let hi3 = preferredBreaks.length;
       lo3++;
       while (lo3 < hi3) {
-        const mid = Math.floor((lo3 + hi3) / 2);
-        if (preferredBreaks[mid] < graphemeEnd)
-          lo3 = mid + 1;
+        const mid2 = Math.floor((lo3 + hi3) / 2);
+        if (preferredBreaks[mid2] < graphemeEnd)
+          lo3 = mid2 + 1;
         else
-          hi3 = mid;
+          hi3 = mid2;
       }
       return lo3;
     }
@@ -7727,11 +7727,11 @@ function __mpStylesBundle() {
       let lo3 = 0;
       let hi3 = prepared2.chunks.length;
       while (lo3 < hi3) {
-        const mid = Math.floor((lo3 + hi3) / 2);
-        if (segmentIndex < prepared2.chunks[mid].consumedEndSegmentIndex) {
-          hi3 = mid;
+        const mid2 = Math.floor((lo3 + hi3) / 2);
+        if (segmentIndex < prepared2.chunks[mid2].consumedEndSegmentIndex) {
+          hi3 = mid2;
         } else {
-          lo3 = mid + 1;
+          lo3 = mid2 + 1;
         }
       }
       return lo3 < prepared2.chunks.length ? lo3 : -1;
@@ -8634,20 +8634,20 @@ function __mpStylesBundle() {
           }
           return revealTimes;
         };
-        getCharacterCountAtTime = (revealTimes, currentTime) => {
+        getCharacterCountAtTime = (revealTimes, currentTime2) => {
           let low = 0;
           let high = revealTimes.length;
           while (low < high) {
-            const mid = Math.floor((low + high) / 2);
-            if (revealTimes[mid] <= currentTime) {
-              low = mid + 1;
+            const mid2 = Math.floor((low + high) / 2);
+            if (revealTimes[mid2] <= currentTime2) {
+              low = mid2 + 1;
             } else {
-              high = mid;
+              high = mid2;
             }
           }
           return low;
         };
-        getBubbleTargetCharacterCount = (metrics, currentTime) => getCharacterCountAtTime(metrics.bubbleTargetTimes, currentTime);
+        getBubbleTargetCharacterCount = (metrics, currentTime2) => getCharacterCountAtTime(metrics.bubbleTargetTimes, currentTime2);
         getTimestampReadyTime = (metrics, line2) => metrics?.timestampReadyTime ?? line2.endTime;
         buildCharacterFadeDurationsMs = (line2, characters2) => {
           const fadeDurationsMs = characters2.map(() => DEFAULT_CHAR_FADE_MS);
@@ -8844,13 +8844,13 @@ function __mpStylesBundle() {
           const scaleOverflow = isActive && motionConfig.activeScale > 1 ? Math.ceil(renderedHeight * (motionConfig.activeScale - 1)) : 0;
           return renderedHeight + scaleOverflow + 12;
         };
-        getVisibleMessages = (messages, visibleLineIndex, viewportHeight, currentLineIndex, currentTime, motionConfig, theme, baseFontSize, maxTextWidth) => {
+        getVisibleMessages = (messages, visibleLineIndex, viewportHeight, currentLineIndex, currentTime2, motionConfig, theme, baseFontSize, maxTextWidth) => {
           const visible = messages.filter((message) => {
             if (message.kind === "title") {
               return true;
             }
             if (message.kind === "emo") {
-              return currentTime >= message.activationStartTime;
+              return currentTime2 >= message.activationStartTime;
             }
             return message.lineIndex <= visibleLineIndex;
           });
@@ -8860,7 +8860,7 @@ function __mpStylesBundle() {
           for (let i = visible.length - 1; i >= 0; i--) {
             const message = visible[i];
             const timedData = isTimedMessage(message) ? message : null;
-            const isActive = timedData ? getTimedMessageState(timedData, currentTime, currentLineIndex).isActive : false;
+            const isActive = timedData ? getTimedMessageState(timedData, currentTime2, currentLineIndex).isActive : false;
             const estHeight = getEstimatedMessageHeight(
               message,
               isActive,
@@ -8880,19 +8880,19 @@ function __mpStylesBundle() {
           }
           return result;
         };
-        getVisibleLineIndexAtTime = (lines, currentTime) => {
+        getVisibleLineIndexAtTime = (lines, currentTime2) => {
           for (let index = lines.length - 1; index >= 0; index--) {
-            if (currentTime >= lines[index].startTime) {
+            if (currentTime2 >= lines[index].startTime) {
               return index;
             }
           }
           return -1;
         };
-        getTimedMessageState = (message, currentTime, currentLineIndex) => {
+        getTimedMessageState = (message, currentTime2, currentLineIndex) => {
           if (message.kind === "emo") {
             return {
-              isActive: currentTime >= message.activationStartTime && currentTime < message.activationEndTime,
-              isPassed: currentTime >= message.activationEndTime
+              isActive: currentTime2 >= message.activationStartTime && currentTime2 < message.activationEndTime,
+              isPassed: currentTime2 >= message.activationEndTime
             };
           }
           return {
@@ -9314,7 +9314,7 @@ function __mpStylesBundle() {
         init_jsx_runtime_shim();
         CappellaMessageRow = react_shim_default.forwardRef(({
           message,
-          currentTime,
+          currentTime: currentTime2,
           currentLineIndex,
           theme,
           coverUrl,
@@ -9328,7 +9328,7 @@ function __mpStylesBundle() {
         }, ref) => {
           const isRight = message.side === "right";
           const timedData = isTimedMessage(message) ? message : null;
-          const timedState = timedData ? getTimedMessageState(timedData, currentTime.get(), currentLineIndex) : null;
+          const timedState = timedData ? getTimedMessageState(timedData, currentTime2.get(), currentLineIndex) : null;
           const isActiveMessage = timedState?.isActive ?? false;
           const isPassedMessage = timedState?.isPassed ?? false;
           const isEmoMessage = message.kind === "emo";
@@ -9360,9 +9360,9 @@ function __mpStylesBundle() {
             }) : null,
             [bubbleFontSize, bubblePaddingX, bubblePaddingY, isActiveMessage, lineHeightPx, maxTextWidth, message, metricsCache, theme]
           );
-          const [visibleCharacterCount, setVisibleCharacterCount] = useState(() => preparedMetrics ? getCharacterCountAtTime(preparedMetrics.revealTimes, currentTime.get()) : 0);
-          const [targetCharacterCount, setTargetCharacterCount] = useState(() => preparedMetrics ? getBubbleTargetCharacterCount(preparedMetrics, currentTime.get()) : 0);
-          const [isTimestampVisible, setIsTimestampVisible] = useState(() => timedData !== null && (timedData.kind === "emo" ? currentTime.get() >= timedData.activationEndTime : isPassedMessage || currentTime.get() >= getTimestampReadyTime(preparedMetrics, timedData.line)));
+          const [visibleCharacterCount, setVisibleCharacterCount] = useState(() => preparedMetrics ? getCharacterCountAtTime(preparedMetrics.revealTimes, currentTime2.get()) : 0);
+          const [targetCharacterCount, setTargetCharacterCount] = useState(() => preparedMetrics ? getBubbleTargetCharacterCount(preparedMetrics, currentTime2.get()) : 0);
+          const [isTimestampVisible, setIsTimestampVisible] = useState(() => timedData !== null && (timedData.kind === "emo" ? currentTime2.get() >= timedData.activationEndTime : isPassedMessage || currentTime2.get() >= getTimestampReadyTime(preparedMetrics, timedData.line)));
           const emoImageSize = isActiveMessage ? motionConfig.emoActiveSize : motionConfig.emoInactiveSize;
           const targetSize = useMemo(() => {
             if (isEmoMessage) {
@@ -9418,15 +9418,15 @@ function __mpStylesBundle() {
             if (message.kind !== "lyric" && message.kind !== "emo") {
               return;
             }
-            const latest = currentTime.get();
+            const latest = currentTime2.get();
             const nextVisibleCount = message.kind === "lyric" && preparedMetrics ? getCharacterCountAtTime(preparedMetrics.revealTimes, latest) : 0;
             const nextTargetCount = message.kind === "lyric" && preparedMetrics ? getBubbleTargetCharacterCount(preparedMetrics, latest) : 0;
             setVisibleCharacterCount((current) => current === nextVisibleCount ? current : nextVisibleCount);
             setTargetCharacterCount((current) => current === nextTargetCount ? current : nextTargetCount);
             const nextTimestampVisible = message.kind === "emo" ? latest >= message.activationEndTime : isPassedMessage || latest >= getTimestampReadyTime(preparedMetrics, message.line);
             setIsTimestampVisible(nextTimestampVisible);
-          }, [currentTime, isActiveMessage, isPassedMessage, message, preparedMetrics]);
-          useMotionValueEvent(currentTime, "change", (latest) => {
+          }, [currentTime2, isActiveMessage, isPassedMessage, message, preparedMetrics]);
+          useMotionValueEvent(currentTime2, "change", (latest) => {
             if (message.kind === "lyric" || message.kind === "emo") {
               const nextTimestampVisible = message.kind === "emo" ? latest >= message.activationEndTime : isPassedMessage || latest >= getTimestampReadyTime(preparedMetrics, message.line);
               setIsTimestampVisible((current) => current === nextTimestampVisible ? current : nextTimestampVisible);
@@ -9617,12 +9617,12 @@ function __mpStylesBundle() {
         init_jsx_runtime_shim();
         VisualizerCappella = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
             subtitleTheme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             songTitle,
@@ -9644,7 +9644,7 @@ function __mpStylesBundle() {
           const { t } = useTranslation();
           const [viewportSize, setViewportSize] = useState(() => typeof window === "undefined" ? { width: 1280, height: 900 } : { width: window.innerWidth, height: window.innerHeight });
           const bubbleMetricsCacheRef = useRef(/* @__PURE__ */ new Map());
-          const [visibleLineIndex, setVisibleLineIndex] = useState(() => getVisibleLineIndexAtTime(lines, currentTime.get()));
+          const [visibleLineIndex, setVisibleLineIndex] = useState(() => getVisibleLineIndexAtTime(lines, currentTime2.get()));
           const visibleLineIndexRef = useRef(visibleLineIndex);
           const titleText = songTitle?.trim() || t("ui.noTrack");
           const avatarSeed = seed ?? titleText;
@@ -9676,7 +9676,7 @@ function __mpStylesBundle() {
               visibleLineIndex,
               viewportSize.height,
               currentLineIndex,
-              currentTime.get(),
+              currentTime2.get(),
               intensityConfig.motion,
               theme,
               baseFontSize,
@@ -9685,7 +9685,7 @@ function __mpStylesBundle() {
             [
               baseFontSize,
               currentLineIndex,
-              currentTime,
+              currentTime2,
               intensityConfig.motion,
               maxTextWidth,
               messages,
@@ -9695,7 +9695,7 @@ function __mpStylesBundle() {
             ]
           );
           const { activeLine: activeLine2, recentCompletedLine, upcomingLine, nextLines } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -9711,11 +9711,11 @@ function __mpStylesBundle() {
             return () => window.removeEventListener("resize", handleResize);
           }, []);
           useEffect(() => {
-            const nextVisibleLineIndex = getVisibleLineIndexAtTime(lines, currentTime.get());
+            const nextVisibleLineIndex = getVisibleLineIndexAtTime(lines, currentTime2.get());
             visibleLineIndexRef.current = nextVisibleLineIndex;
             setVisibleLineIndex(nextVisibleLineIndex);
-          }, [currentTime, lines]);
-          useMotionValueEvent(currentTime, "change", (latest) => {
+          }, [currentTime2, lines]);
+          useMotionValueEvent(currentTime2, "change", (latest) => {
             const nextVisibleLineIndex = getVisibleLineIndexAtTime(lines, latest);
             if (nextVisibleLineIndex !== visibleLineIndexRef.current) {
               visibleLineIndexRef.current = nextVisibleLineIndex;
@@ -9738,7 +9738,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: [
@@ -9746,7 +9746,7 @@ function __mpStylesBundle() {
                   CappellaMessageRow,
                   {
                     message,
-                    currentTime,
+                    currentTime: currentTime2,
                     currentLineIndex,
                     theme,
                     coverUrl,
@@ -9826,7 +9826,7 @@ function __mpStylesBundle() {
           hideTranslationSubtitle = false,
           isDaylight = false,
           showText = true,
-          audioPower,
+          audioPower: audioPower2,
           audioBands,
           ...sharedProps
         }) => {
@@ -9843,7 +9843,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: {
                 ...sharedProps,
@@ -10454,11 +10454,11 @@ function __mpStylesBundle() {
           }
           return timings;
         };
-        getCharPulseIntensity = (currentTime, charTiming) => {
+        getCharPulseIntensity = (currentTime2, charTiming) => {
           const { startTime, endTime } = charTiming;
           const rawDuration = Math.max(endTime - startTime, 0.05);
           const duration = Math.min(Math.max(rawDuration, 0.2), 0.9);
-          const elapsed = currentTime - startTime;
+          const elapsed = currentTime2 - startTime;
           if (elapsed < 0) return 0;
           if (elapsed <= duration) {
             const progress = elapsed / duration;
@@ -10583,7 +10583,7 @@ function __mpStylesBundle() {
           }
           return { segments: markShortLastLine(segments), scaleMultiplier };
         };
-        TiltLine = ({ segment: segment2, theme, fontScale: fontScale2, scaleMultiplier, visible, colorScheme = "default", currentTime, segmentStartTime = 0, segmentEndTime = 0, activeLine: activeLine2 = null }) => {
+        TiltLine = ({ segment: segment2, theme, fontScale: fontScale2, scaleMultiplier, visible, colorScheme = "default", currentTime: currentTime2, segmentStartTime = 0, segmentEndTime = 0, activeLine: activeLine2 = null }) => {
           const baseFontScale = fontScale2 * scaleMultiplier;
           const shortLastBoost = segment2.isShortLastLine ? 1.18 : 1;
           const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 1200;
@@ -10626,7 +10626,7 @@ function __mpStylesBundle() {
             });
           }, [graphemes2]);
           useInsertionEffect(() => {
-            if (!currentTime) return;
+            if (!currentTime2) return;
             const handler = (latest) => {
               if (!visible) return;
               const mvs = charScaleMvs.current;
@@ -10651,10 +10651,10 @@ function __mpStylesBundle() {
                 mvs[ti3].set(1 + intensity * (segment2.isTilt ? 0.18 : 0.15));
               }
             };
-            const unsubscribe = currentTime.on("change", handler);
-            handler(currentTime.get());
+            const unsubscribe = currentTime2.on("change", handler);
+            handler(currentTime2.get());
             return unsubscribe;
-          }, [currentTime, graphemes2, charTimings, segment2, charIndexMap, visible]);
+          }, [currentTime2, graphemes2, charTimings, segment2, charIndexMap, visible]);
           if (!segment2.isTilt) {
             return /* @__PURE__ */ jsx(
               motion.div,
@@ -10762,12 +10762,12 @@ function __mpStylesBundle() {
         };
         VisualizerTilt = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
             subtitleTheme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             staticMode = false,
@@ -10788,7 +10788,7 @@ function __mpStylesBundle() {
             recentCompletedLine,
             nextLines
           } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -10836,16 +10836,16 @@ function __mpStylesBundle() {
               }
               setVisibleSegmentIndex((prev) => prev !== targetIndex ? targetIndex : prev);
             };
-            const unsubscribe = currentTime.on("change", handler);
-            handler(currentTime.get());
+            const unsubscribe = currentTime2.on("change", handler);
+            handler(currentTime2.get());
             return unsubscribe;
-          }, [currentTime, segmentTimings, activeLine2]);
+          }, [currentTime2, segmentTimings, activeLine2]);
           const { translationFontSize, upcomingFontSize } = resolveSubtitleFontSizes(lyricsFontScale);
           return /* @__PURE__ */ jsxs(
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: [
@@ -10865,7 +10865,7 @@ function __mpStylesBundle() {
                         scaleMultiplier: layout.scaleMultiplier,
                         visible: si2 <= visibleSegmentIndex,
                         colorScheme: tiltTuning?.colorScheme,
-                        currentTime,
+                        currentTime: currentTime2,
                         segmentStartTime: segmentTimings?.[si2]?.start ?? 0,
                         segmentEndTime: segmentTimings?.[si2]?.end ?? 0,
                         activeLine: activeLine2
@@ -11129,11 +11129,11 @@ function __mpStylesBundle() {
         init_partitaLayout();
         init_useOverlapFit();
         init_jsx_runtime_shim();
-        PartitaChunk = ({ chunkWords, displayWords, config, guideIndex, currentTime, theme, layoutVariants, bodyVariants, baseColor, renderProfile, isChorus, showGuideLines, overlapSpacing, fontSize, handwriting }) => {
+        PartitaChunk = ({ chunkWords, displayWords, config, guideIndex, currentTime: currentTime2, theme, layoutVariants, bodyVariants, baseColor, renderProfile, isChorus, showGuideLines, overlapSpacing, fontSize, handwriting }) => {
           const [chunkStatus, setChunkStatus] = useState("waiting");
           const chunkStartTime = chunkWords[0].startTime;
           const chunkEndTime = getGlowWordActiveEndTime(chunkWords[chunkWords.length - 1], renderProfile);
-          useMotionValueEvent(currentTime, "change", (latest) => {
+          useMotionValueEvent(currentTime2, "change", (latest) => {
             let newStatus = "waiting";
             if (latest >= chunkStartTime - renderProfile.wordLookahead && latest <= chunkEndTime) {
               newStatus = "active";
@@ -11285,7 +11285,7 @@ function __mpStylesBundle() {
                     {
                       word: w,
                       config: wordConfig,
-                      currentTime,
+                      currentTime: currentTime2,
                       theme,
                       layoutVariants,
                       bodyVariants,
@@ -11396,12 +11396,12 @@ function __mpStylesBundle() {
         TEXT_HIDDEN_EXIT2 = { opacity: 0, transition: { duration: 0.2, ease: "easeOut" } };
         VisualizerPartita = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
             subtitleTheme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             partitaTuning = DEFAULT_PARTITA_TUNING,
@@ -11441,7 +11441,7 @@ function __mpStylesBundle() {
             recentCompletedLine,
             nextLines
           } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -11458,7 +11458,7 @@ function __mpStylesBundle() {
           useEffect(() => {
             nextLineRef.current = upcomingLine;
           }, [upcomingLine]);
-          useMotionValueEvent(currentTime, "change", (latest) => {
+          useMotionValueEvent(currentTime2, "change", (latest) => {
             const nextLine = nextLineRef.current;
             if (!nextLine) {
               return;
@@ -11523,7 +11523,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: [
@@ -11563,7 +11563,7 @@ function __mpStylesBundle() {
                                     displayWords,
                                     config,
                                     guideIndex: rowIndex,
-                                    currentTime,
+                                    currentTime: currentTime2,
                                     theme,
                                     layoutVariants,
                                     bodyVariants,
@@ -12262,28 +12262,33 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/services/beatFx/beatFxLive.ts
-    var isBeatFxReady, getBeatEffectStrength, getBeatFxBeatPeriod, getBeatFxHeard, getBeatFxLastBeat, getBeatFxLastDownbeat, getBeatFxTrackScale, getBeatFxFiredCounts, getBeatFxEvents, getBeatFxIntensities, getBeatFxRotationSign, isBeatFxHearing, isBeatEffectPlaying;
-    var init_beatFxLive = __esm({
-      "folia/src/services/beatFx/beatFxLive.ts"() {
-        isBeatFxReady = () => false;
-        getBeatEffectStrength = (_effectId) => 0;
-        getBeatFxBeatPeriod = () => 0.5;
-        getBeatFxHeard = () => ({ key: "", time: null });
-        getBeatFxLastBeat = () => null;
-        getBeatFxLastDownbeat = () => null;
-        getBeatFxTrackScale = () => 1;
-        getBeatFxFiredCounts = () => ({});
-        getBeatFxEvents = () => [];
-        getBeatFxIntensities = () => ({});
-        getBeatFxRotationSign = () => 1;
-        isBeatFxHearing = () => false;
-        isBeatEffectPlaying = (_id) => false;
+    // folia/src/stores/motionSignals.ts
+    var currentTime, lyricCurrentTime, handoffProgress, handoffLyricCurrentTime, audioPower, bass, lowMid, mid, vocal, treble, spectrum, beatImpact, downbeatImpact, playerBottomBarLiveOffset, ponderPointerX, ponderPointerY;
+    var init_motionSignals = __esm({
+      "folia/src/stores/motionSignals.ts"() {
+        init_framer_motion();
+        init_playerBottomBarLayout();
+        currentTime = motionValue(0);
+        lyricCurrentTime = motionValue(0);
+        handoffProgress = motionValue(0);
+        handoffLyricCurrentTime = motionValue(0);
+        audioPower = motionValue(0);
+        bass = motionValue(0);
+        lowMid = motionValue(0);
+        mid = motionValue(0);
+        vocal = motionValue(0);
+        treble = motionValue(0);
+        spectrum = motionValue(new Uint8Array(0));
+        beatImpact = motionValue(0);
+        downbeatImpact = motionValue(0);
+        playerBottomBarLiveOffset = motionValue(PLAYER_BOTTOM_BAR_BASE_OFFSET_PX);
+        ponderPointerX = motionValue(0);
+        ponderPointerY = motionValue(0);
       }
     });
   
     // folia/src/services/beatFx/clock.ts
-    var BEAT_FX_WEAK_BEAT_FLOOR, resolveBeatFxAccentGain;
+    var BEAT_FX_WEAK_BEAT_FLOOR, resolveBeatFxAccentGain, BEAT_FX_BEAT_DECAY_MS, BEAT_FX_DOWNBEAT_DECAY_MS, BEAT_FX_SEEK_THRESHOLD_SEC, createBeatFxClockState, findNextBeatFxEvent, mergeBeatFxEvents, stepBeatFxClock;
     var init_clock2 = __esm({
       "folia/src/services/beatFx/clock.ts"() {
         BEAT_FX_WEAK_BEAT_FLOOR = 0.35;
@@ -12291,6 +12296,272 @@ function __mpStylesBundle() {
           if (event?.rhythmic === false) return 0;
           if (!event || event.impact === void 0) return trackScale;
           return (BEAT_FX_WEAK_BEAT_FLOOR + (1 - BEAT_FX_WEAK_BEAT_FLOOR) * event.impact) * trackScale;
+        };
+        BEAT_FX_BEAT_DECAY_MS = 160;
+        BEAT_FX_DOWNBEAT_DECAY_MS = 200;
+        BEAT_FX_SEEK_THRESHOLD_SEC = 0.3;
+        createBeatFxClockState = (events = [], trackScale = 1) => ({
+          events,
+          trackScale,
+          lastBeat: null,
+          lastDownbeat: null,
+          cursor: 0,
+          lastTime: null,
+          beatImpact: 0,
+          downbeatImpact: 0,
+          rotationSign: 1,
+          firedBeats: 0,
+          firedDownbeats: 0,
+          lastFiredT: null
+        });
+        findNextBeatFxEvent = (events, time) => {
+          let low = 0;
+          let high = events.length;
+          while (low < high) {
+            const mid2 = low + high >> 1;
+            if (events[mid2].t <= time) low = mid2 + 1;
+            else high = mid2;
+          }
+          return low;
+        };
+        mergeBeatFxEvents = (allBeats, downbeats, allAccents) => {
+          const downbeatSet = new Set(downbeats);
+          const kept = allBeats.map((_, index) => index).filter((index) => !allAccents || allAccents.pulse[index] !== 0);
+          const beats = kept.length < allBeats.length ? kept.map((index) => allBeats[index]) : allBeats;
+          const accents2 = allAccents && kept.length < allBeats.length ? {
+            ...allAccents,
+            impact: kept.map((index) => allAccents.impact[index]),
+            low: kept.map((index) => allAccents.low[index]),
+            mid: kept.map((index) => allAccents.mid[index]),
+            high: kept.map((index) => allAccents.high[index]),
+            rhythmic: kept.map((index) => allAccents.rhythmic[index]),
+            pulse: kept.map(() => 1)
+          } : allAccents;
+          const events = beats.map((t, index) => {
+            const event = { t, kind: downbeatSet.has(t) ? "downbeat" : "beat" };
+            if (accents2) {
+              event.impact = accents2.impact[index];
+              event.tone = { low: accents2.low[index], mid: accents2.mid[index], high: accents2.high[index] };
+              event.rhythmic = accents2.rhythmic[index] !== 0;
+            }
+            return event;
+          });
+          const beatSet = new Set(allBeats);
+          downbeats.forEach((t) => {
+            if (!beatSet.has(t)) events.push({ t, kind: "downbeat" });
+          });
+          events.sort((a, b) => a.t - b.t);
+          if (accents2) {
+            let barPos = null;
+            events.forEach((event) => {
+              barPos = event.kind === "downbeat" ? 0 : barPos === null ? null : barPos + 1;
+              event.barPos = barPos;
+            });
+          }
+          return events;
+        };
+        stepBeatFxClock = (state2, heardTime, dtSec) => {
+          const dtMs = Math.max(0, dtSec) * 1e3;
+          state2.beatImpact *= Math.exp(-dtMs / BEAT_FX_BEAT_DECAY_MS * 2.3);
+          state2.downbeatImpact *= Math.exp(-dtMs / BEAT_FX_DOWNBEAT_DECAY_MS * 2.3);
+          if (state2.beatImpact < 1e-4) state2.beatImpact = 0;
+          if (state2.downbeatImpact < 1e-4) state2.downbeatImpact = 0;
+          if (heardTime === null || !Number.isFinite(heardTime)) {
+            state2.lastTime = null;
+            return state2;
+          }
+          const previous = state2.lastTime;
+          state2.lastTime = heardTime;
+          const delta = previous === null ? Number.NaN : heardTime - previous;
+          if (previous === null || delta < 0 || delta > BEAT_FX_SEEK_THRESHOLD_SEC) {
+            state2.cursor = findNextBeatFxEvent(state2.events, heardTime);
+            return state2;
+          }
+          while (state2.cursor < state2.events.length && state2.events[state2.cursor].t <= heardTime) {
+            const event = state2.events[state2.cursor];
+            state2.cursor += 1;
+            const lateMs = Math.max(0, heardTime - event.t) * 1e3;
+            const isDownbeat = event.kind === "downbeat";
+            const gain = resolveBeatFxAccentGain(event, state2.trackScale);
+            state2.beatImpact = Math.max(state2.beatImpact, gain * Math.exp(-lateMs / BEAT_FX_BEAT_DECAY_MS * 2.3));
+            state2.rotationSign = -state2.rotationSign;
+            state2.lastFiredT = event.t;
+            if (isDownbeat) {
+              state2.downbeatImpact = Math.max(
+                state2.downbeatImpact,
+                gain * Math.exp(-lateMs / BEAT_FX_DOWNBEAT_DECAY_MS * 2.3)
+              );
+              state2.firedDownbeats += 1;
+              state2.lastDownbeat = event;
+            } else {
+              state2.lastBeat = event;
+            }
+            state2.firedBeats += 1;
+          }
+          return state2;
+        };
+      }
+    });
+  
+    // folia/src/services/beatFx/beatFxLive.ts
+    var beatFxLive_exports = {};
+    __export(beatFxLive_exports, {
+      beginBeatFxTrack: () => beginBeatFxTrack,
+      getBeatEffectStrength: () => getBeatEffectStrength,
+      getBeatFxBeatPeriod: () => getBeatFxBeatPeriod,
+      getBeatFxEvents: () => getBeatFxEvents,
+      getBeatFxFiredCounts: () => getBeatFxFiredCounts,
+      getBeatFxHeard: () => getBeatFxHeard,
+      getBeatFxIntensities: () => getBeatFxIntensities,
+      getBeatFxLastBeat: () => getBeatFxLastBeat,
+      getBeatFxLastDownbeat: () => getBeatFxLastDownbeat,
+      getBeatFxLastHeard: () => getBeatFxLastHeard,
+      getBeatFxRotationSign: () => getBeatFxRotationSign,
+      getBeatFxTrackScale: () => getBeatFxTrackScale,
+      isBeatEffectPlaying: () => isBeatEffectPlaying,
+      isBeatFxHearing: () => isBeatFxHearing,
+      isBeatFxReady: () => isBeatFxReady,
+      resolveBeatFxBeatPeriod: () => resolveBeatFxBeatPeriod,
+      setBeatFxEvents: () => setBeatFxEvents,
+      setBeatFxIntensities: () => setBeatFxIntensities,
+      setBeatFxLiveEffects: () => setBeatFxLiveEffects,
+      stopBeatFx: () => stopBeatFx,
+      tickBeatFx: () => tickBeatFx
+    });
+    var READY_HOLD_MS, readDebugFlag, debug, state, trackKey, lastStepAt, holdUntil, hearing, heardAt, lastHeard, intensities, DEFAULT_BEAT_PERIOD, beatPeriod, resolveBeatFxBeatPeriod, firedCounts, setBeatFxIntensities, getBeatFxIntensities, liveEffects, setBeatFxLiveEffects, getBeatEffectStrength, isBeatEffectPlaying, getBeatFxFiredCounts, beginBeatFxTrack, setBeatFxEvents, isBeatFxReady, isBeatFxHearing, getBeatFxHeard, getBeatFxLastHeard, stopBeatFx, getBeatFxLastBeat, getBeatFxLastDownbeat, getBeatFxEvents, getBeatFxBeatPeriod, getBeatFxTrackScale, getBeatFxRotationSign, tickBeatFx;
+    var init_beatFxLive = __esm({
+      "folia/src/services/beatFx/beatFxLive.ts"() {
+        init_motionSignals();
+        init_clock2();
+        READY_HOLD_MS = 1500;
+        readDebugFlag = () => {
+          try {
+            return typeof localStorage !== "undefined" && localStorage.getItem("folia.dev.beatFxDebug") === "1";
+          } catch {
+            return false;
+          }
+        };
+        debug = readDebugFlag() ? {
+          beats: 0,
+          downbeats: 0,
+          lastT: null,
+          heardT: null,
+          source: "none",
+          note: null,
+          trackKey: null,
+          eventCount: 0,
+          latencyMs: 0,
+          beatImpact: 0,
+          downbeatImpact: 0
+        } : null;
+        if (debug && typeof window !== "undefined") window.__foliaBeatFx = debug;
+        state = createBeatFxClockState();
+        trackKey = null;
+        lastStepAt = null;
+        holdUntil = 0;
+        hearing = false;
+        heardAt = null;
+        lastHeard = { key: null, time: 0 };
+        intensities = { beat: 1, downbeat: 1 };
+        DEFAULT_BEAT_PERIOD = 0.5;
+        beatPeriod = DEFAULT_BEAT_PERIOD;
+        resolveBeatFxBeatPeriod = (events) => {
+          if (events.length < 2) return DEFAULT_BEAT_PERIOD;
+          const gaps = [];
+          for (let index = 1; index < events.length; index += 1) gaps.push(events[index].t - events[index - 1].t);
+          gaps.sort((a, b) => a - b);
+          const median5 = gaps[gaps.length >> 1];
+          return median5 > 0 ? median5 : DEFAULT_BEAT_PERIOD;
+        };
+        firedCounts = { beats: 0, downbeats: 0 };
+        setBeatFxIntensities = (beat, downbeat) => {
+          intensities.beat = beat;
+          intensities.downbeat = downbeat;
+        };
+        getBeatFxIntensities = () => intensities;
+        liveEffects = {};
+        setBeatFxLiveEffects = (strengths) => {
+          liveEffects = strengths;
+        };
+        getBeatEffectStrength = (id4) => liveEffects[id4] ?? 0;
+        isBeatEffectPlaying = (id4) => id4 in liveEffects;
+        getBeatFxFiredCounts = () => firedCounts;
+        beginBeatFxTrack = (key) => {
+          const wasReady = isBeatFxReady();
+          holdUntil = key && wasReady ? Math.max(holdUntil, performance.now() + READY_HOLD_MS) : 0;
+          if (key !== trackKey) lastHeard = { key: null, time: 0 };
+          trackKey = key;
+          state.events = [];
+          state.cursor = 0;
+          state.lastTime = null;
+          state.lastBeat = null;
+          state.lastDownbeat = null;
+          if (debug) {
+            debug.trackKey = key;
+            debug.source = key ? "loading" : "none";
+            debug.note = null;
+            debug.eventCount = 0;
+          }
+        };
+        setBeatFxEvents = (key, events, source, note2, trackScale = 1) => {
+          if (key !== trackKey) return;
+          state.events = events;
+          state.trackScale = trackScale;
+          beatPeriod = resolveBeatFxBeatPeriod(events);
+          holdUntil = 0;
+          state.lastTime = null;
+          if (debug) {
+            debug.source = source;
+            debug.note = note2 ?? null;
+            debug.eventCount = events.length;
+          }
+        };
+        isBeatFxReady = () => trackKey !== null && (state.events.length > 0 || holdUntil > 0 && performance.now() < holdUntil);
+        isBeatFxHearing = () => hearing;
+        getBeatFxHeard = () => ({ key: trackKey, time: heardAt });
+        getBeatFxLastHeard = (key) => lastHeard.key === key ? lastHeard.time : 0;
+        stopBeatFx = () => {
+          beginBeatFxTrack(null);
+          state.beatImpact = 0;
+          state.downbeatImpact = 0;
+          beatImpact.set(0);
+          downbeatImpact.set(0);
+          lastStepAt = null;
+          hearing = false;
+        };
+        getBeatFxLastBeat = () => state.lastBeat;
+        getBeatFxLastDownbeat = () => state.lastDownbeat;
+        getBeatFxEvents = () => state.events;
+        getBeatFxBeatPeriod = () => beatPeriod;
+        getBeatFxTrackScale = () => state.trackScale;
+        getBeatFxRotationSign = () => state.rotationSign;
+        tickBeatFx = (audioElement, context2) => {
+          const now = performance.now();
+          const dtSec = lastStepAt === null ? 0 : Math.min(0.1, (now - lastStepAt) / 1e3);
+          lastStepAt = now;
+          let heardTime = null;
+          if (audioElement && !audioElement.paused && !audioElement.ended) {
+            const live = context2;
+            const latency = (Number(live?.outputLatency) || 0) + (Number(live?.baseLatency) || 0);
+            heardTime = audioElement.currentTime - latency;
+            if (debug) debug.latencyMs = latency * 1e3;
+          }
+          hearing = heardTime !== null;
+          heardAt = heardTime;
+          if (heardTime !== null) lastHeard = { key: trackKey, time: heardTime };
+          stepBeatFxClock(state, heardTime, dtSec);
+          firedCounts.beats = state.firedBeats;
+          firedCounts.downbeats = state.firedDownbeats;
+          beatImpact.set(state.beatImpact * intensities.beat);
+          downbeatImpact.set(state.downbeatImpact * intensities.downbeat);
+          if (debug) {
+            debug.beats = state.firedBeats;
+            debug.downbeats = state.firedDownbeats;
+            debug.lastT = state.lastFiredT;
+            debug.heardT = heardTime;
+            debug.beatImpact = state.beatImpact;
+            debug.downbeatImpact = state.downbeatImpact;
+          }
         };
       }
     });
@@ -12329,7 +12600,7 @@ function __mpStylesBundle() {
           if (!downbeat) return beat;
           return downbeat.t >= beat.t ? downbeat : beat;
         };
-        resolvePendoloBeatTriggers = (counter, fired, lastBeat, lastDownbeat, trackScale, intensities, out = { ...NO_TRIGGERS }) => {
+        resolvePendoloBeatTriggers = (counter, fired, lastBeat, lastDownbeat, trackScale, intensities2, out = { ...NO_TRIGGERS }) => {
           const beats = counter.synced ? Math.max(0, fired.beats - counter.beats) : 0;
           const downbeats = counter.synced ? Math.max(0, fired.downbeats - counter.downbeats) : 0;
           counter.beats = fired.beats;
@@ -12338,10 +12609,10 @@ function __mpStylesBundle() {
           const latest = latestOf(lastBeat, lastDownbeat);
           out.beats = latest?.rhythmic === false ? 0 : beats;
           out.downbeats = lastDownbeat?.rhythmic === false ? 0 : downbeats;
-          out.beatGain = intensities.beat;
-          out.downbeatGain = intensities.downbeat;
-          out.beatAccentGain = resolveBeatFxAccentGain(latest, trackScale) * intensities.beat;
-          out.downbeatAccentGain = resolveBeatFxAccentGain(lastDownbeat, trackScale) * intensities.downbeat;
+          out.beatGain = intensities2.beat;
+          out.downbeatGain = intensities2.downbeat;
+          out.beatAccentGain = resolveBeatFxAccentGain(latest, trackScale) * intensities2.beat;
+          out.downbeatAccentGain = resolveBeatFxAccentGain(lastDownbeat, trackScale) * intensities2.downbeat;
           return out;
         };
         readPendoloBeatTriggers = (counter, out) => resolvePendoloBeatTriggers(
@@ -12369,7 +12640,7 @@ function __mpStylesBundle() {
           outerDialLight: 0,
           shake: 0
         });
-        spawnSparks = (state, points, gain, random2) => {
+        spawnSparks = (state2, points, gain, random2) => {
           const perPoint = Math.round(10 + 10 * Math.min(1.5, gain));
           for (const point of points) {
             const length = Math.hypot(point.tx, point.ty) || 1;
@@ -12380,81 +12651,81 @@ function __mpStylesBundle() {
               const speed = 180 + random2() * 320;
               const spread = (random2() - 0.5) * 0.9;
               const life = 0.18 + random2() * 0.22;
-              const at3 = state.sparkCursor * PENDOLO_SPARK_STRIDE;
-              state.sparks[at3] = point.x;
-              state.sparks[at3 + 1] = point.y;
-              state.sparks[at3 + 2] = (tx3 * direction + ty3 * spread) * speed;
-              state.sparks[at3 + 3] = (ty3 * direction - tx3 * spread) * speed;
-              state.sparks[at3 + 4] = life;
-              state.sparks[at3 + 5] = life;
-              state.sparkCursor = (state.sparkCursor + 1) % PENDOLO_MAX_SPARKS;
+              const at3 = state2.sparkCursor * PENDOLO_SPARK_STRIDE;
+              state2.sparks[at3] = point.x;
+              state2.sparks[at3 + 1] = point.y;
+              state2.sparks[at3 + 2] = (tx3 * direction + ty3 * spread) * speed;
+              state2.sparks[at3 + 3] = (ty3 * direction - tx3 * spread) * speed;
+              state2.sparks[at3 + 4] = life;
+              state2.sparks[at3 + 5] = life;
+              state2.sparkCursor = (state2.sparkCursor + 1) % PENDOLO_MAX_SPARKS;
             }
           }
         };
-        stepPendoloBeatFx = (state, triggers2, context2) => {
+        stepPendoloBeatFx = (state2, triggers2, context2) => {
           const { now, dt: dt2 } = context2;
           const waveGain = triggers2.downbeats > 0 ? triggers2.downbeatAccentGain : triggers2.beats > 0 ? triggers2.beatAccentGain : 0;
           if (waveGain > 0) {
-            state.waveStart = now;
-            state.waveDuration = context2.waveSeconds ?? Math.min(PENDOLO_WAVE_SECONDS, Math.max(WAVE_MIN_SECONDS, WAVE_SHARE_OF_BEAT * context2.beatPeriod));
-            state.waveGain = Math.min(1.5, waveGain);
-            state.waveX = 0;
-            state.waveY = 0;
-            state.waveDials = 0;
+            state2.waveStart = now;
+            state2.waveDuration = context2.waveSeconds ?? Math.min(PENDOLO_WAVE_SECONDS, Math.max(WAVE_MIN_SECONDS, WAVE_SHARE_OF_BEAT * context2.beatPeriod));
+            state2.waveGain = Math.min(1.5, waveGain);
+            state2.waveX = 0;
+            state2.waveY = 0;
+            state2.waveDials = 0;
             const strength = triggers2.downbeats > 0 ? triggers2.downbeatGain : triggers2.beatGain;
             const punch = strength > 0 ? resolvePendoloWavePunch(waveGain / strength, strength) : resolvePendoloWavePunch(waveGain, 1);
-            state.wavePunch = punch;
-            state.jewelFlare = Math.max(state.jewelFlare, punch);
-            state.smallJewelFlare = Math.max(state.smallJewelFlare, punch);
+            state2.wavePunch = punch;
+            state2.jewelFlare = Math.max(state2.jewelFlare, punch);
+            state2.smallJewelFlare = Math.max(state2.smallJewelFlare, punch);
           }
           const gain = triggers2.downbeatGain;
           if (triggers2.downbeats > 0 && gain > 0) {
-            spawnSparks(state, context2.meshPoints, gain, context2.random);
-            state.shake = Math.max(state.shake, Math.min(1.5, gain));
+            spawnSparks(state2, context2.meshPoints, gain, context2.random);
+            state2.shake = Math.max(state2.shake, Math.min(1.5, gain));
           }
           const flareDecay = Math.exp(-dt2 / FLARE_DECAY_SECONDS * 2.3);
-          state.jewelFlare *= flareDecay;
-          state.smallJewelFlare *= flareDecay;
-          state.shake *= Math.exp(-SHAKE_DECAY * dt2);
+          state2.jewelFlare *= flareDecay;
+          state2.smallJewelFlare *= flareDecay;
+          state2.shake *= Math.exp(-SHAKE_DECAY * dt2);
           const dialDecay = Math.exp(-dt2 / DIAL_LIGHT_DECAY_SECONDS * 2.3);
-          state.tickDialLight *= dialDecay;
-          state.outerDialLight *= dialDecay;
-          if (state.tickDialLight < 1e-3) state.tickDialLight = 0;
-          if (state.outerDialLight < 1e-3) state.outerDialLight = 0;
-          if (state.jewelFlare < 1e-3) state.jewelFlare = 0;
-          if (state.smallJewelFlare < 1e-3) state.smallJewelFlare = 0;
-          if (state.shake < 0.01) state.shake = 0;
-          if (state.waveStart >= 0 && now - state.waveStart > state.waveDuration) state.waveStart = -1;
+          state2.tickDialLight *= dialDecay;
+          state2.outerDialLight *= dialDecay;
+          if (state2.tickDialLight < 1e-3) state2.tickDialLight = 0;
+          if (state2.outerDialLight < 1e-3) state2.outerDialLight = 0;
+          if (state2.jewelFlare < 1e-3) state2.jewelFlare = 0;
+          if (state2.smallJewelFlare < 1e-3) state2.smallJewelFlare = 0;
+          if (state2.shake < 0.01) state2.shake = 0;
+          if (state2.waveStart >= 0 && now - state2.waveStart > state2.waveDuration) state2.waveStart = -1;
           const drag = Math.exp(-SPARK_DRAG * dt2);
-          for (let at3 = 0; at3 < state.sparks.length; at3 += PENDOLO_SPARK_STRIDE) {
-            if (state.sparks[at3 + 4] <= 0) continue;
-            state.sparks[at3] += state.sparks[at3 + 2] * dt2;
-            state.sparks[at3 + 1] += state.sparks[at3 + 3] * dt2;
-            state.sparks[at3 + 2] *= drag;
-            state.sparks[at3 + 3] = state.sparks[at3 + 3] * drag + SPARK_GRAVITY * dt2;
-            state.sparks[at3 + 4] -= dt2;
+          for (let at3 = 0; at3 < state2.sparks.length; at3 += PENDOLO_SPARK_STRIDE) {
+            if (state2.sparks[at3 + 4] <= 0) continue;
+            state2.sparks[at3] += state2.sparks[at3 + 2] * dt2;
+            state2.sparks[at3 + 1] += state2.sparks[at3 + 3] * dt2;
+            state2.sparks[at3 + 2] *= drag;
+            state2.sparks[at3 + 3] = state2.sparks[at3 + 3] * drag + SPARK_GRAVITY * dt2;
+            state2.sparks[at3 + 4] -= dt2;
           }
-          return state;
+          return state2;
         };
-        resolvePendoloWave = (state, now, baseRadius, maxRadius) => {
-          if (state.waveStart < 0) return null;
-          const progress = (now - state.waveStart) / state.waveDuration;
+        resolvePendoloWave = (state2, now, baseRadius, maxRadius) => {
+          if (state2.waveStart < 0) return null;
+          const progress = (now - state2.waveStart) / state2.waveDuration;
           if (progress < 0 || progress > 1) return null;
           const eased = 0.3 * progress + 0.7 * progress * progress;
           const start = baseRadius * 0.08;
           return {
             radius: start + (maxRadius - start) * eased,
-            band: 200 + 140 * state.waveGain,
-            strength: (1 - progress) ** 0.8 * Math.min(1.3, 1.3 * state.waveGain),
-            x: state.waveX,
-            y: state.waveY
+            band: 200 + 140 * state2.waveGain,
+            strength: (1 - progress) ** 0.8 * Math.min(1.3, 1.3 * state2.waveGain),
+            x: state2.waveX,
+            y: state2.waveY
           };
         };
-        resolvePendoloHaloOpacity = (state, now) => {
-          if (state.waveStart < 0) return 0;
-          const progress = (now - state.waveStart) / state.waveDuration;
+        resolvePendoloHaloOpacity = (state2, now) => {
+          if (state2.waveStart < 0) return 0;
+          const progress = (now - state2.waveStart) / state2.waveDuration;
           if (progress < 0 || progress > 1) return 0;
-          return state.wavePunch * (1 - progress) ** 0.5;
+          return state2.wavePunch * (1 - progress) ** 0.5;
         };
         PUNCH_RANGE_DB = 30;
         resolvePendoloWavePunch = (accent, strength) => {
@@ -12463,16 +12734,16 @@ function __mpStylesBundle() {
           const below = (1 - a) / (1 - BEAT_FX_WEAK_BEAT_FLOOR);
           return Math.min(1, strength * 10 ** (-(PUNCH_RANGE_DB / 20) * below));
         };
-        lightPendoloDials = (state, wave2, baseRadius) => {
+        lightPendoloDials = (state2, wave2, baseRadius) => {
           if (!wave2) return;
-          const light = state.wavePunch;
-          if (!(state.waveDials & 1) && wave2.radius >= baseRadius * PENDOLO_TICK_DIAL) {
-            state.waveDials |= 1;
-            state.tickDialLight = Math.max(state.tickDialLight, light);
+          const light = state2.wavePunch;
+          if (!(state2.waveDials & 1) && wave2.radius >= baseRadius * PENDOLO_TICK_DIAL) {
+            state2.waveDials |= 1;
+            state2.tickDialLight = Math.max(state2.tickDialLight, light);
           }
-          if (!(state.waveDials & 2) && wave2.radius >= baseRadius * PENDOLO_OUTER_DIAL) {
-            state.waveDials |= 2;
-            state.outerDialLight = Math.max(state.outerDialLight, light);
+          if (!(state2.waveDials & 2) && wave2.radius >= baseRadius * PENDOLO_OUTER_DIAL) {
+            state2.waveDials |= 2;
+            state2.outerDialLight = Math.max(state2.outerDialLight, light);
           }
         };
         resolvePendoloWaveBump = (wave2, distance2) => {
@@ -12505,16 +12776,16 @@ function __mpStylesBundle() {
           };
         };
         resolvePendoloLitOpacity = (opacity, light) => light > 0 ? opacity + (1 - opacity) * light * Math.min(1, opacity * 4) : opacity;
-        resolvePendoloShake = (state, random2) => {
-          if (state.shake < 0.01) return { x: 0, y: 0 };
-          const amount = SHAKE_PX * state.shake;
+        resolvePendoloShake = (state2, random2) => {
+          if (state2.shake < 0.01) return { x: 0, y: 0 };
+          const amount = SHAKE_PX * state2.shake;
           return { x: (random2() - 0.5) * 2 * amount, y: (random2() - 0.5) * 2 * amount };
         };
-        isPendoloBeatFxIdle = (state, now) => {
-          if (state.jewelFlare > 0.01 || state.smallJewelFlare > 0.01 || state.shake > 0.01) return false;
-          if (state.tickDialLight > 0 || state.outerDialLight > 0) return false;
-          if (state.waveStart >= 0) return false;
-          for (let at3 = 4; at3 < state.sparks.length; at3 += PENDOLO_SPARK_STRIDE) if (state.sparks[at3] > 0) return false;
+        isPendoloBeatFxIdle = (state2, now) => {
+          if (state2.jewelFlare > 0.01 || state2.smallJewelFlare > 0.01 || state2.shake > 0.01) return false;
+          if (state2.tickDialLight > 0 || state2.outerDialLight > 0) return false;
+          if (state2.waveStart >= 0) return false;
+          for (let at3 = 4; at3 < state2.sparks.length; at3 += PENDOLO_SPARK_STRIDE) if (state2.sparks[at3] > 0) return false;
           return true;
         };
         GOLD = [243, 196, 107];
@@ -12927,58 +13198,58 @@ function __mpStylesBundle() {
           const norm = value > 1 ? value / 255 : value;
           return Math.max(0, Math.min(1, norm));
         };
-        stepPendoloClockworkMotion = (state, dt2, rawBass, paused, profile, beat) => {
+        stepPendoloClockworkMotion = (state2, dt2, rawBass, paused, profile, beat) => {
           const clampedBass = normalizePendoloBass(rawBass);
-          state.smoothedBass += (clampedBass - state.smoothedBass) * Math.min(0.24, 0.12 * profile.bassResponseMultiplier);
-          const bass = state.smoothedBass;
+          state2.smoothedBass += (clampedBass - state2.smoothedBass) * Math.min(0.24, 0.12 * profile.bassResponseMultiplier);
+          const bass2 = state2.smoothedBass;
           if (!paused) {
-            state.phase += dt2 * (2.8 + bass * 3.5 * profile.bassResponseMultiplier) * profile.balanceSpeedMultiplier;
+            state2.phase += dt2 * (2.8 + bass2 * 3.5 * profile.bassResponseMultiplier) * profile.balanceSpeedMultiplier;
             if (beat) {
               if (beat.downbeats > 0) {
-                state.transBeatTarget += Math.PI * 2;
-                state.secondGearStep -= SECOND_TEETH;
+                state2.transBeatTarget += Math.PI * 2;
+                state2.secondGearStep -= SECOND_TEETH;
               } else if (beat.beats > 0) {
-                state.transBeatTarget += Math.PI * 2 / TRANS_TEETH;
-                state.secondGearStep -= 1;
+                state2.transBeatTarget += Math.PI * 2 / TRANS_TEETH;
+                state2.secondGearStep -= 1;
               }
-              const secondTarget = state.secondGearStep * (Math.PI * 2 / SECOND_TEETH);
+              const secondTarget = state2.secondGearStep * (Math.PI * 2 / SECOND_TEETH);
               const damping = Math.exp(-BEAT_GEAR_DAMPING * dt2);
-              state.secondGearVelocity += (secondTarget - state.secondGearAngle) * BEAT_GEAR_STIFFNESS * dt2;
-              state.secondGearVelocity *= damping;
-              state.secondGearAngle += state.secondGearVelocity * dt2;
-              state.transBeatVelocity += (state.transBeatTarget - state.transBeatAngle) * BEAT_GEAR_STIFFNESS * dt2;
-              state.transBeatVelocity *= damping;
-              state.transBeatAngle += state.transBeatVelocity * dt2;
+              state2.secondGearVelocity += (secondTarget - state2.secondGearAngle) * BEAT_GEAR_STIFFNESS * dt2;
+              state2.secondGearVelocity *= damping;
+              state2.secondGearAngle += state2.secondGearVelocity * dt2;
+              state2.transBeatVelocity += (state2.transBeatTarget - state2.transBeatAngle) * BEAT_GEAR_STIFFNESS * dt2;
+              state2.transBeatVelocity *= damping;
+              state2.transBeatAngle += state2.transBeatVelocity * dt2;
               if (beat.beats > 0 || beat.downbeats > 0) {
-                state.balanceDirection = -state.balanceDirection;
+                state2.balanceDirection = -state2.balanceDirection;
                 const gain = beat.downbeats > 0 ? beat.downbeatGain : beat.beatGain;
-                state.balanceAmplitude = (SWING_BASE + SWING_GAIN * Math.min(1, gain)) * profile.balanceAmplitudeMultiplier;
+                state2.balanceAmplitude = (SWING_BASE + SWING_GAIN * Math.min(1, gain)) * profile.balanceAmplitudeMultiplier;
               }
-              const target = state.balanceDirection * state.balanceAmplitude;
-              state.balanceVelocity += (target - state.balanceAngle) * SWING_STIFFNESS * dt2;
-              state.balanceVelocity *= Math.exp(-SWING_DAMPING * dt2);
-              state.balanceAngle += state.balanceVelocity * dt2;
+              const target = state2.balanceDirection * state2.balanceAmplitude;
+              state2.balanceVelocity += (target - state2.balanceAngle) * SWING_STIFFNESS * dt2;
+              state2.balanceVelocity *= Math.exp(-SWING_DAMPING * dt2);
+              state2.balanceAngle += state2.balanceVelocity * dt2;
             } else {
-              state.secondGearElapsed += dt2;
-              const completedSteps = Math.floor(state.secondGearElapsed);
+              state2.secondGearElapsed += dt2;
+              const completedSteps = Math.floor(state2.secondGearElapsed);
               if (completedSteps > 0) {
-                state.secondGearStep += completedSteps;
-                state.secondGearElapsed -= completedSteps;
+                state2.secondGearStep += completedSteps;
+                state2.secondGearElapsed -= completedSteps;
               }
-              const secondGearTarget = state.secondGearStep * (Math.PI * 2 / 15);
-              const displacement = secondGearTarget - state.secondGearAngle;
-              state.secondGearVelocity += displacement * 92 * profile.escapementSpringMultiplier * dt2;
-              state.secondGearVelocity *= Math.exp(-13 * profile.escapementDampingMultiplier * dt2);
-              state.secondGearAngle += state.secondGearVelocity * dt2;
+              const secondGearTarget = state2.secondGearStep * (Math.PI * 2 / 15);
+              const displacement = secondGearTarget - state2.secondGearAngle;
+              state2.secondGearVelocity += displacement * 92 * profile.escapementSpringMultiplier * dt2;
+              state2.secondGearVelocity *= Math.exp(-13 * profile.escapementDampingMultiplier * dt2);
+              state2.secondGearAngle += state2.secondGearVelocity * dt2;
             }
           }
-          const bassOscillation = beat ? state.balanceAngle : Math.sin(state.phase) * (0.15 + bass * 0.7 * profile.bassResponseMultiplier) * profile.balanceAmplitudeMultiplier;
+          const bassOscillation = beat ? state2.balanceAngle : Math.sin(state2.phase) * (0.15 + bass2 * 0.7 * profile.bassResponseMultiplier) * profile.balanceAmplitudeMultiplier;
           return {
-            bass,
+            bass: bass2,
             bassOscillation,
-            secondGearAngle: state.secondGearAngle,
-            transBeatAngle: beat ? state.transBeatAngle : 0,
-            phase: state.phase
+            secondGearAngle: state2.secondGearAngle,
+            transBeatAngle: beat ? state2.transBeatAngle : 0,
+            phase: state2.phase
           };
         };
       }
@@ -13599,8 +13870,8 @@ function __mpStylesBundle() {
             const fanCount = out.vertexCount - fanStart;
             const holeStart = out.vertexCount;
             for (const hole of mesh2.faceHoles ?? []) {
-              const owner = HOLE_FACE_PART[hole.partKey] ?? hole.partKey;
-              if (owner !== face.partKey) continue;
+              const owner2 = HOLE_FACE_PART[hole.partKey] ?? hole.partKey;
+              if (owner2 !== face.partKey) continue;
               const holePart = partKeys.get(hole.partKey);
               if (holePart === void 0) continue;
               out.setActivePartId(holePart);
@@ -15482,20 +15753,20 @@ function __mpStylesBundle() {
           const progress = Math.min(1, Math.max(0, filledWidthPx / fullWidthPx));
           return filledWidthPx + edgeSoftnessPx * progress;
         };
-        resolveMonetLineStatus = (line2, index, activeIndex, currentTime) => {
-          if (index === activeIndex || activeIndex < 0 && currentTime >= line2.startTime && currentTime <= line2.endTime) {
+        resolveMonetLineStatus = (line2, index, activeIndex, currentTime2) => {
+          if (index === activeIndex || activeIndex < 0 && currentTime2 >= line2.startTime && currentTime2 <= line2.endTime) {
             return "active";
           }
-          if (currentTime > line2.endTime || activeIndex >= 0 && index < activeIndex) {
+          if (currentTime2 > line2.endTime || activeIndex >= 0 && index < activeIndex) {
             return "passed";
           }
           return "waiting";
         };
-        resolveMonetWordStatus = (currentTime, startTime, endTime) => {
-          if (currentTime < startTime) {
+        resolveMonetWordStatus = (currentTime2, startTime, endTime) => {
+          if (currentTime2 < startTime) {
             return "waiting";
           }
-          if (currentTime <= endTime) {
+          if (currentTime2 <= endTime) {
             return "active";
           }
           return "passed";
@@ -15606,7 +15877,7 @@ function __mpStylesBundle() {
           activeLine: activeLine2,
           recentCompletedLine,
           upcomingLine,
-          currentTime,
+          currentTime: currentTime2,
           before = 2,
           after = 2
         }) => {
@@ -15630,7 +15901,7 @@ function __mpStylesBundle() {
               line: line2,
               index,
               offset: index - anchorIndex,
-              status: resolveMonetLineStatus(line2, index, activeIndex, currentTime)
+              status: resolveMonetLineStatus(line2, index, activeIndex, currentTime2)
             });
           }
           return entries;
@@ -15813,7 +16084,7 @@ function __mpStylesBundle() {
         PendoloSweepLine = ({
           layoutLine,
           timings,
-          currentTime,
+          currentTime: currentTime2,
           fontPx,
           fontSpec: fontSpec2,
           lineHeight,
@@ -15827,7 +16098,7 @@ function __mpStylesBundle() {
             () => measureMonetGraphemeOffsets(layoutLine.text, fontPx, fontSpec2),
             [fontPx, fontSpec2, layoutLine.text]
           );
-          const fillWidth = useTransform(currentTime, (latest) => {
+          const fillWidth = useTransform(currentTime2, (latest) => {
             const fullWidth = graphemeOffsets[graphemeOffsets.length - 1] ?? layoutLine.width;
             if (timings.length === 0) return latest >= lineEndTime ? fullWidth : 0;
             if (latest <= timings[0].startTime) return 0;
@@ -15847,7 +16118,7 @@ function __mpStylesBundle() {
             const paddedFillWidth = glowPaddingPx + width;
             return `linear-gradient(90deg, #000 0px, #000 ${Math.max(paddedFillWidth - edgeSoftness, 0)}px, rgba(0, 0, 0, 0.84) ${paddedFillWidth}px, transparent ${paddedFillWidth + edgeSoftness}px)`;
           });
-          const fillOpacity = useTransform(currentTime, (latest) => latest < (timings[0]?.startTime ?? lineEndTime) ? 0 : 1);
+          const fillOpacity = useTransform(currentTime2, (latest) => latest < (timings[0]?.startTime ?? lineEndTime) ? 0 : 1);
           return /* @__PURE__ */ jsxs("span", { className: "relative block whitespace-pre overflow-visible", style: { width: `${layoutLine.width}px`, height: `${lineHeight}px` }, children: [
             /* @__PURE__ */ jsx("span", { style: { color: colorWithAlpha(primaryTextColor, 0.52) }, children: colorRuns.map((run) => /* @__PURE__ */ jsx("span", { children: run.text }, run.key)) }),
             /* @__PURE__ */ jsx(
@@ -15889,7 +16160,7 @@ function __mpStylesBundle() {
         };
         PendoloActiveLyricSweep = ({
           line: line2,
-          currentTime,
+          currentTime: currentTime2,
           fontFamily,
           fontWeight,
           maxWidth,
@@ -15956,7 +16227,7 @@ function __mpStylesBundle() {
             {
               layoutLine,
               timings: graphemeTimings.slice(layoutLine.graphemeStart, layoutLine.graphemeEnd),
-              currentTime,
+              currentTime: currentTime2,
               fontPx,
               fontSpec: fontSpec2,
               lineHeight: textLayout.lineHeight,
@@ -16074,7 +16345,7 @@ function __mpStylesBundle() {
     var resolvePendoloFallbackAnchorIndex, PENDOLO_VISIBLE_ARC_DEG, PENDOLO_EDGE_FADE_DEG, resolvePendoloRotatingLineOpacity;
     var init_pendoloTimeline = __esm({
       "folia/src/components/visualizer/pendolo/pendoloTimeline.ts"() {
-        resolvePendoloFallbackAnchorIndex = (lines, currentLineIndex, lastValidLineIndex, hasObservedLine, currentTime) => {
+        resolvePendoloFallbackAnchorIndex = (lines, currentLineIndex, lastValidLineIndex, hasObservedLine, currentTime2) => {
           if (currentLineIndex >= 0 && currentLineIndex < lines.length) {
             return currentLineIndex;
           }
@@ -16083,7 +16354,7 @@ function __mpStylesBundle() {
           }
           const finalLine = lines.at(-1);
           const finalRenderEndTime = finalLine?.renderHints?.renderEndTime ?? finalLine?.endTime;
-          if (finalRenderEndTime !== void 0 && currentTime > finalRenderEndTime) {
+          if (finalRenderEndTime !== void 0 && currentTime2 > finalRenderEndTime) {
             return lines.length;
           }
           return lastValidLineIndex + 0.5;
@@ -16343,7 +16614,7 @@ function __mpStylesBundle() {
                 triggers2.downbeatAccentGain = 0;
               }
               const snareStrike = drumHits && drumFrame.snare > drumFrame.kick;
-              const state = stepPendoloBeatFx(shared.current.state, triggers2, {
+              const state2 = stepPendoloBeatFx(shared.current.state, triggers2, {
                 now,
                 dt: dt2,
                 beatPeriod: getBeatFxBeatPeriod(),
@@ -16357,24 +16628,24 @@ function __mpStylesBundle() {
                 if (hit > 0) {
                   const punch = resolvePendoloWavePunch(hit, drumStrength);
                   glow = Math.max(glow, punch);
-                  state.jewelFlare = Math.max(state.jewelFlare, punch);
-                  state.smallJewelFlare = Math.max(state.smallJewelFlare, punch);
-                  state.tickDialLight = Math.max(state.tickDialLight, punch);
-                  state.outerDialLight = Math.max(state.outerDialLight, punch);
+                  state2.jewelFlare = Math.max(state2.jewelFlare, punch);
+                  state2.smallJewelFlare = Math.max(state2.smallJewelFlare, punch);
+                  state2.tickDialLight = Math.max(state2.tickDialLight, punch);
+                  state2.outerDialLight = Math.max(state2.outerDialLight, punch);
                 }
                 if (snareStrike) {
                   const angle = Math.random() * Math.PI * 2;
                   if (drumFrame.snare >= DRUM_TILT_SHARE) Object.assign(tilt, { x: Math.cos(angle), y: Math.sin(angle), amount: drumScaled.snare, at: now });
                 } else if (drumFrame.kick > 0) {
                   Object.assign(swell, { amount: drumScaled.kick, at: now });
-                  if (drumFrame.kick >= DRUM_SHAKE_SHARE) state.shake = Math.max(state.shake, Math.min(1.5, drumScaled.kick));
+                  if (drumFrame.kick >= DRUM_SHAKE_SHARE) state2.shake = Math.max(state2.shake, Math.min(1.5, drumScaled.kick));
                 }
-                if (drumFrame.hat > 0) state.tickDialLight = Math.max(state.tickDialLight, Math.min(1, DRUM_HAT_LIGHT * drumScaled.hat));
+                if (drumFrame.hat > 0) state2.tickDialLight = Math.max(state2.tickDialLight, Math.min(1, DRUM_HAT_LIGHT * drumScaled.hat));
                 if (glow < 5e-3) glow = 0;
               }
               const maxRadius = resolvePendoloWaveReach(current);
-              const wave2 = resolvePendoloWave(state, now, current.baseRadius, maxRadius);
-              lightPendoloDials(state, wave2, current.baseRadius);
+              const wave2 = resolvePendoloWave(state2, now, current.baseRadius, maxRadius);
+              lightPendoloDials(state2, wave2, current.baseRadius);
               shared.current.active = true;
               shared.current.now = now;
               shared.current.wave = wave2;
@@ -16389,10 +16660,10 @@ function __mpStylesBundle() {
                 haloOpacity.set(glow);
                 haloScale.set(DRUM_GLOW_SCALE + (1 - DRUM_GLOW_SCALE) * glow);
               } else {
-                haloOpacity.set(wave2 ? resolvePendoloHaloOpacity(state, now) : 0);
+                haloOpacity.set(wave2 ? resolvePendoloHaloOpacity(state2, now) : 0);
                 if (wave2) haloScale.set(wave2.radius / maxRadius);
               }
-              const shake = resolvePendoloShake(state, Math.random);
+              const shake = resolvePendoloShake(state2, Math.random);
               if (drumHits) {
                 const since = now - tilt.at;
                 const lean = tilt.amount * Math.exp(-DRUM_TILT_DECAY * since) * Math.cos(2 * Math.PI * DRUM_TILT_HZ * since);
@@ -16431,11 +16702,39 @@ function __mpStylesBundle() {
         };
         useVisualizerSettingsStore = (selector) => {
           const quality = typeof window !== "undefined" && typeof window.__mpGlobalLyricRenderQuality === "function" ? window.__mpGlobalLyricRenderQuality() : STATE2.lyricRenderQuality;
-          const state = { ...STATE2, lyricRenderQuality: quality };
-          if (typeof selector === "function") return selector(state);
-          return state;
+          const state2 = { ...STATE2, lyricRenderQuality: quality };
+          if (typeof selector === "function") return selector(state2);
+          return state2;
         };
         useVisualizerSettingsStore.getState = () => STATE2;
+      }
+    });
+  
+    // src/folia-adapters/stores/useVisualizerSettingsStore.ts
+    function setStageBeatReady(ready) {
+      const mode = ready ? "cached" : "off";
+      if (getMode() === mode) return;
+      useVisualizerSettingsStore.getState().smartBeat = { mode, effects: {} };
+      listeners3.forEach((notify4) => notify4());
+    }
+    function useVisualizerSettingsStore2(selector) {
+      useSyncExternalStore(subscribe, getMode, getMode);
+      return useVisualizerSettingsStore(selector);
+    }
+    var listeners3, subscribe, getMode;
+    var init_useVisualizerSettingsStore2 = __esm({
+      "src/folia-adapters/stores/useVisualizerSettingsStore.ts"() {
+        init_react_shim();
+        init_useVisualizerSettingsStore();
+        listeners3 = /* @__PURE__ */ new Set();
+        subscribe = (callback) => {
+          listeners3.add(callback);
+          return () => {
+            listeners3.delete(callback);
+          };
+        };
+        getMode = () => useVisualizerSettingsStore.getState().smartBeat.mode;
+        useVisualizerSettingsStore2.getState = useVisualizerSettingsStore.getState;
       }
     });
   
@@ -16471,7 +16770,7 @@ function __mpStylesBundle() {
         init_pendoloTimeline();
         init_PendoloRotatingLine();
         init_usePendoloBeatFx();
-        init_useVisualizerSettingsStore();
+        init_useVisualizerSettingsStore2();
         init_beatEffects();
         init_jsx_runtime_shim();
         PENDOLO_SCROLL_IDLE_RESET_MS = 2500;
@@ -16499,12 +16798,12 @@ function __mpStylesBundle() {
         );
         VisualizerPendolo = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
             audioBands,
-            audioPower,
+            audioPower: audioPower2,
             showText = true,
             showSubtitleTranslation = true,
             subtitleContentMode = "translation",
@@ -16565,9 +16864,9 @@ function __mpStylesBundle() {
               currentLineIndex,
               lastValidLineIndexRef.current,
               hasObservedLineRef.current,
-              currentTime.get()
+              currentTime2.get()
             );
-          }, [currentLineIndex, currentTime, lines, manualScrollAnchorIndex]);
+          }, [currentLineIndex, currentTime2, lines, manualScrollAnchorIndex]);
           const [isInstrumental, setIsInstrumental] = useState(false);
           const lyricsSig = lines.length === 0 ? "" : `${lines.length}|${lines[0]?.fullText ?? ""}`;
           const seedRef = useRef(props.seed);
@@ -16585,7 +16884,7 @@ function __mpStylesBundle() {
             let sawReset = false;
             const startWall = performance.now();
             const watch = () => {
-              const t = currentTime.get();
+              const t = currentTime2.get();
               const capped = performance.now() - startWall >= READY_GRACE_MS;
               if (!sawReset && t < 1) sawReset = true;
               if (sawReset && t >= INSTRUMENTAL_COMMIT_SECONDS || capped) {
@@ -16596,14 +16895,14 @@ function __mpStylesBundle() {
             };
             raf = requestAnimationFrame(watch);
             return () => cancelAnimationFrame(raf);
-          }, [props.seed, lyricsSig, currentTime]);
+          }, [props.seed, lyricsSig, currentTime2]);
           const [instrumentalIndex, setInstrumentalIndex] = useState(0);
           const instrumentalIndexRef = useRef(0);
           useEffect(() => {
             if (!isInstrumental) return void 0;
             let raf = 0;
             const tick = () => {
-              const t = currentTime.get();
+              const t = currentTime2.get();
               const idx = Math.floor(t / INSTRUMENTAL_SECONDS_PER_FRAME);
               if (idx !== instrumentalIndexRef.current) {
                 instrumentalIndexRef.current = idx;
@@ -16613,7 +16912,7 @@ function __mpStylesBundle() {
             };
             raf = requestAnimationFrame(tick);
             return () => cancelAnimationFrame(raf);
-          }, [isInstrumental, currentTime]);
+          }, [isInstrumental, currentTime2]);
           const targetLineIndex = useMemo(() => {
             if (lines.length === 0) {
               return isInstrumental ? instrumentalIndex : 0;
@@ -16803,7 +17102,7 @@ function __mpStylesBundle() {
           const totalArcRad = pendoloTuning.arcAngleDeg * Math.PI / 180;
           const visibleWindowCount = 9;
           const angleStepRad = totalArcRad / Math.max(1, visibleWindowCount - 1);
-          const smartBeatEnabled = useVisualizerSettingsStore((state) => smartBeatActive(state.smartBeat));
+          const smartBeatEnabled = useVisualizerSettingsStore2((state2) => smartBeatActive(state2.smartBeat));
           const beatFx = usePendoloBeatFx(
             smartBeatEnabled,
             {
@@ -16923,7 +17222,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: /* @__PURE__ */ jsxs("div", { ref: visualizerRef, className: "relative w-full h-full overflow-hidden select-none pointer-events-none", children: [
@@ -17124,7 +17423,7 @@ function __mpStylesBundle() {
                                                   PendoloActiveLyricSweep_default,
                                                   {
                                                     line: item.line,
-                                                    currentTime,
+                                                    currentTime: currentTime2,
                                                     fontFamily,
                                                     fontWeight,
                                                     maxWidth: maxTextWidth,
@@ -17334,7 +17633,7 @@ function __mpStylesBundle() {
           const fractionalIndex = getFractionalActiveIndex(spacingInfo, latestTime, renderEnd);
           return clamp4(fractionalIndex / Math.max(1, spacingInfo.length - 1), 0, 1);
         };
-        shouldHoldCladdaghFrameForPlaybackReset = (previousTime, currentTime, centerLineIndex) => centerLineIndex > 0 && currentTime <= 0.5 && currentTime < previousTime - 0.5;
+        shouldHoldCladdaghFrameForPlaybackReset = (previousTime, currentTime2, centerLineIndex) => centerLineIndex > 0 && currentTime2 <= 0.5 && currentTime2 < previousTime - 0.5;
       }
     });
   
@@ -17488,13 +17787,13 @@ function __mpStylesBundle() {
           line: line2,
           lineIndex,
           centerLineIndex,
-          currentTime,
+          currentTime: currentTime2,
           lineOffset,
           theme,
           lyricsFontScale = 1,
           Rx: Rx3,
           Ry: Ry3,
-          audioPower,
+          audioPower: audioPower2,
           containerWidth,
           containerHeight,
           activeSpacingInfo,
@@ -17555,7 +17854,7 @@ function __mpStylesBundle() {
           }, [translation, translationFontWeight, translationFontPx, resolvedTranslationFontStack, Rx3, translationLetterSpacingOffset]);
           const charRefs = useRef([]);
           const translationRefs = useRef([]);
-          const previousTimeRef = useRef(currentTime.get());
+          const previousTimeRef = useRef(currentTime2.get());
           const holdResetFrameRef = useRef(false);
           useLayoutEffect(() => {
             const written = /* @__PURE__ */ new WeakMap();
@@ -17580,7 +17879,7 @@ function __mpStylesBundle() {
               const mvsLength = spacingInfo.length;
               if (mvsLength === 0) return;
               const curLineOffset = lineOffset.get();
-              const power = normalizePower(audioPower.get());
+              const power = normalizePower(audioPower2.get());
               const intensity = theme.animationIntensity || "normal";
               let intensityMultiplier = 0.25;
               let maxScale = 1.25;
@@ -17813,14 +18112,14 @@ function __mpStylesBundle() {
             const leaveRingSettle = joinRingSettle(() => {
               if (anglePending) {
                 anglePending = false;
-                handler(currentTime.get());
+                handler(currentTime2.get());
               }
             });
             const handleAngle = () => {
               if (lineOffset.isAnimating() && isRingSettleStillToCome()) {
                 anglePending = true;
               } else {
-                handler(currentTime.get());
+                handler(currentTime2.get());
               }
             };
             const handleTime = (latestTime) => {
@@ -17830,15 +18129,15 @@ function __mpStylesBundle() {
               anglePending = false;
               handler(latestTime);
             };
-            const unsubscribeTime = currentTime.on("change", handleTime);
+            const unsubscribeTime = currentTime2.on("change", handleTime);
             const unsubscribeOffset = lineOffset.on("change", handleAngle);
-            handler(currentTime.get());
+            handler(currentTime2.get());
             return () => {
               leaveRingSettle();
               unsubscribeTime();
               unsubscribeOffset();
             };
-          }, [spacingInfo, translationSpacingInfo, translationFontPx, lineIndex, centerLineIndex, lineOffset, Rx3, Ry3, audioPower, currentTime, containerWidth, containerHeight, activeSpacingInfo, renderBaseIndex, highlightColor, baseColor, focusScaleRatio, ellipseTiltDeg, lines, line2]);
+          }, [spacingInfo, translationSpacingInfo, translationFontPx, lineIndex, centerLineIndex, lineOffset, Rx3, Ry3, audioPower2, currentTime2, containerWidth, containerHeight, activeSpacingInfo, renderBaseIndex, highlightColor, baseColor, focusScaleRatio, ellipseTiltDeg, lines, line2]);
           return /* @__PURE__ */ jsxs("div", { className: "absolute inset-0 pointer-events-none w-full h-full", children: [
             spacingInfo.map((item, idx) => /* @__PURE__ */ jsx(
               "span",
@@ -17919,7 +18218,7 @@ function __mpStylesBundle() {
         init_jsx_runtime_shim();
         VisualizerCladdagh = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
@@ -17932,7 +18231,7 @@ function __mpStylesBundle() {
             subtitleUpcomingLyricsBlur,
             hideTranslationSubtitle,
             subtitleOverlayLayout,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             claddaghTuning = DEFAULT_CLADDAGH_TUNING,
             paused = false
@@ -17953,7 +18252,7 @@ function __mpStylesBundle() {
             return Math.max(0, Math.min(1, isRawScaleRef.current ? power / 255 : power));
           }, []);
           const { activeLine: activeLine2, upcomingLine, recentCompletedLine, nextLines } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines
           });
@@ -18097,7 +18396,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: [
@@ -18144,7 +18443,7 @@ function __mpStylesBundle() {
                               line: lines[idx],
                               lineIndex: idx,
                               centerLineIndex,
-                              currentTime,
+                              currentTime: currentTime2,
                               lineOffset,
                               theme,
                               lyricsFontScale,
@@ -18485,8 +18784,8 @@ function __mpStylesBundle() {
             const timing = at3 < placement.wordGraphemeTimings.length ? placement.wordGraphemeTimings[at3] : null;
             const start = timing ? timing.startTime : word.startTime + at3 / count * wordDuration;
             const end = timing ? timing.endTime : word.startTime + (at3 + 1) / count * wordDuration;
-            const state = resolveSourceGlyphState(source, `${word.startTime}:${placement.id}:${i}`, hw2.glyphs[i], time, start, end);
-            slot.apply(state, typeof state === "number" ? source.getStrokes(hw2.glyphs[i]) : null);
+            const state2 = resolveSourceGlyphState(source, `${word.startTime}:${placement.id}:${i}`, hw2.glyphs[i], time, start, end);
+            slot.apply(state2, typeof state2 === "number" ? source.getStrokes(hw2.glyphs[i]) : null);
             const filter = slot.writing ? buildDomGlowFilter(placement.color, glowIntensity) : "";
             if (filter !== hw2.filters[i]) {
               hw2.filters[i] = filter;
@@ -19120,12 +19419,12 @@ function __mpStylesBundle() {
         STATUS_DRAW_ORDER = ["waiting", "passed", "active"];
         VisualizerCadenza = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
             subtitleTheme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             cadenzaTuning = DEFAULT_CADENZA_TUNING,
@@ -19162,7 +19461,7 @@ function __mpStylesBundle() {
             upcomingLine,
             nextLines
           } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -19319,14 +19618,14 @@ function __mpStylesBundle() {
                 frameId = window.requestAnimationFrame(draw);
                 return;
               }
-              const time = currentTime.get();
+              const time = currentTime2.get();
               const lineTiming = resolveLineRenderTiming(activeLine2);
               const lineEnvelope = getClassicLineEnvelope(time, activeLine2, lineTiming);
               const wordRevealMode = lineTiming.wordRevealMode;
               const isInstantWordReveal = wordRevealMode === "instant";
               const lineSeed = Math.abs(Math.sin(activeLine2.startTime * 997.1));
               const linePerspective = theme.animationIntensity === "chaotic" ? 500 + Math.round(lineSeed * 500) : 1e3;
-              const energy = clamp5(audioPower.get() / 255, 0, 1);
+              const energy = clamp5(audioPower2.get() / 255, 0, 1);
               const motionEnergy = energy * tuning.motionAmount;
               const verticalLift = Math.sin(time * 2.3) * (3 + motionEnergy * 8);
               const focusY = height * 0.42 + verticalLift;
@@ -19502,8 +19801,8 @@ function __mpStylesBundle() {
               clearOverlayWordNodes(overlayNodesRef.current);
             };
           }, [
-            audioPower,
-            currentTime,
+            audioPower2,
+            currentTime2,
             activeLine2,
             handwriting,
             preparedState,
@@ -19519,7 +19818,7 @@ function __mpStylesBundle() {
             {
               ref: containerRef,
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: [
@@ -20753,9 +21052,9 @@ function __mpStylesBundle() {
             focusScale: 1
           }
         });
-        syncFumeCameraToArticle = (state, article) => {
-          if (article && !state.initialized) {
-            state.camera = {
+        syncFumeCameraToArticle = (state2, article) => {
+          if (article && !state2.initialized) {
+            state2.camera = {
               x: article.width * 0.5,
               y: article.height * 0.5,
               velocityX: 0,
@@ -20766,19 +21065,19 @@ function __mpStylesBundle() {
               velocityScale: 0,
               focusScale: 1.18
             };
-            state.initialized = true;
+            state2.initialized = true;
           } else if (article) {
-            state.camera.x = clamp7(state.camera.x, 0, article.width);
-            state.camera.y = clamp7(state.camera.y, 0, article.height);
-            state.camera.focusX = clamp7(state.camera.focusX, 0, article.width);
-            state.camera.focusY = clamp7(state.camera.focusY, 0, article.height);
-            state.camera.scale = clamp7(state.camera.scale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
-            state.camera.focusScale = clamp7(state.camera.focusScale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
+            state2.camera.x = clamp7(state2.camera.x, 0, article.width);
+            state2.camera.y = clamp7(state2.camera.y, 0, article.height);
+            state2.camera.focusX = clamp7(state2.camera.focusX, 0, article.width);
+            state2.camera.focusY = clamp7(state2.camera.focusY, 0, article.height);
+            state2.camera.scale = clamp7(state2.camera.scale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
+            state2.camera.focusScale = clamp7(state2.camera.focusScale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
           } else {
-            state.initialized = false;
+            state2.initialized = false;
           }
         };
-        stepFumeCamera = (state, input) => {
+        stepFumeCamera = (state2, input) => {
           const {
             article,
             time,
@@ -20804,14 +21103,14 @@ function __mpStylesBundle() {
             targetCameraX = overviewCamera.x;
             targetCameraY = overviewCamera.y;
             targetCameraScale = overviewCamera.scale;
-            if (state.retarget.sourceLineIndex !== OVERVIEW_CAMERA_SOURCE) {
-              state.retarget = {
+            if (state2.retarget.sourceLineIndex !== OVERVIEW_CAMERA_SOURCE) {
+              state2.retarget = {
                 sourceLineIndex: OVERVIEW_CAMERA_SOURCE,
                 startedAt: time,
                 duration: clamp7(resolveOverviewRetargetDuration(viewport) / cameraSpeed, 0.12, 1.2),
-                fromX: state.camera.x,
-                fromY: state.camera.y,
-                fromScale: state.camera.scale,
+                fromX: state2.camera.x,
+                fromY: state2.camera.y,
+                fromScale: state2.camera.scale,
                 bridgeMode: "none",
                 bridgeWaypointX: 0,
                 bridgeWaypointY: 0,
@@ -20842,14 +21141,14 @@ function __mpStylesBundle() {
             targetCameraX = focusPoint.x;
             targetCameraY = focusPoint.y;
             targetCameraScale = resolveCameraScaleForBlock(focusBlock, viewport);
-            if (state.retarget.sourceLineIndex !== focusBlock.sourceLineIndex) {
-              state.retarget = {
+            if (state2.retarget.sourceLineIndex !== focusBlock.sourceLineIndex) {
+              state2.retarget = {
                 sourceLineIndex: focusBlock.sourceLineIndex,
                 startedAt: time,
                 duration: clamp7(resolveCameraRetargetDuration(focusBlock.line) / cameraSpeed, 0.03, 0.3),
-                fromX: state.camera.x,
-                fromY: state.camera.y,
-                fromScale: state.camera.scale,
+                fromX: state2.camera.x,
+                fromY: state2.camera.y,
+                fromScale: state2.camera.scale,
                 bridgeMode: "none",
                 bridgeWaypointX: 0,
                 bridgeWaypointY: 0,
@@ -20858,14 +21157,14 @@ function __mpStylesBundle() {
               };
               didRetargetThisFrame = true;
             }
-          } else if (state.retarget.sourceLineIndex !== -1) {
-            state.retarget = {
+          } else if (state2.retarget.sourceLineIndex !== -1) {
+            state2.retarget = {
               sourceLineIndex: -1,
               startedAt: time,
               duration: clamp7(0.18 / cameraSpeed, 0.05, 0.4),
-              fromX: state.camera.x,
-              fromY: state.camera.y,
-              fromScale: state.camera.scale,
+              fromX: state2.camera.x,
+              fromY: state2.camera.y,
+              fromScale: state2.camera.scale,
               bridgeMode: "none",
               bridgeWaypointX: 0,
               bridgeWaypointY: 0,
@@ -20874,14 +21173,14 @@ function __mpStylesBundle() {
             };
             didRetargetThisFrame = true;
           }
-          const retargetElapsed = Math.max(time - state.retarget.startedAt, 0);
-          const overviewTextRestoreProgress = shouldShowOverview && state.retarget.sourceLineIndex === OVERVIEW_CAMERA_SOURCE ? easeInOutCubic(clamp7(
-            retargetElapsed / Math.max(state.retarget.duration, 1e-3),
+          const retargetElapsed = Math.max(time - state2.retarget.startedAt, 0);
+          const overviewTextRestoreProgress = shouldShowOverview && state2.retarget.sourceLineIndex === OVERVIEW_CAMERA_SOURCE ? easeInOutCubic(clamp7(
+            retargetElapsed / Math.max(state2.retarget.duration, 1e-3),
             0,
             1
           )) : 0;
           const retargetPhase = clamp7(
-            retargetElapsed / Math.max(state.retarget.duration, 1e-3),
+            retargetElapsed / Math.max(state2.retarget.duration, 1e-3),
             0,
             1
           );
@@ -20907,20 +21206,20 @@ function __mpStylesBundle() {
             );
           }
           if (didRetargetThisFrame) {
-            const bridgeScale = Math.max(state.camera.scale, targetCameraScale, 1e-3);
-            const screenDeltaX = Math.abs(targetCameraX - state.retarget.fromX) * bridgeScale;
-            const screenDeltaY = Math.abs(targetCameraY - state.retarget.fromY) * bridgeScale;
+            const bridgeScale = Math.max(state2.camera.scale, targetCameraScale, 1e-3);
+            const screenDeltaX = Math.abs(targetCameraX - state2.retarget.fromX) * bridgeScale;
+            const screenDeltaY = Math.abs(targetCameraY - state2.retarget.fromY) * bridgeScale;
             const screenDistance = Math.hypot(screenDeltaX, screenDeltaY);
-            state.retarget.bridgeMode = screenDistance >= Math.min(viewport.width, viewport.height) * 0.42 ? "direct" : "none";
-            state.retarget.bridgeWaypointX = targetCameraX;
-            state.retarget.bridgeWaypointY = targetCameraY;
-            state.retarget.bridgeWaypointScale = targetCameraScale;
-            state.retarget.bridgeWaypointPhase = 0.5;
-            if (state.retarget.sourceLineIndex >= 0) {
+            state2.retarget.bridgeMode = screenDistance >= Math.min(viewport.width, viewport.height) * 0.42 ? "direct" : "none";
+            state2.retarget.bridgeWaypointX = targetCameraX;
+            state2.retarget.bridgeWaypointY = targetCameraY;
+            state2.retarget.bridgeWaypointScale = targetCameraScale;
+            state2.retarget.bridgeWaypointPhase = 0.5;
+            if (state2.retarget.sourceLineIndex >= 0) {
               const overviewFlightBridge = resolveOverviewFlightBridge({
-                fromX: state.retarget.fromX,
-                fromY: state.retarget.fromY,
-                fromScale: state.retarget.fromScale,
+                fromX: state2.retarget.fromX,
+                fromY: state2.retarget.fromY,
+                fromScale: state2.retarget.fromScale,
                 targetX: targetCameraX,
                 targetY: targetCameraY,
                 targetScale: targetCameraScale,
@@ -20928,77 +21227,77 @@ function __mpStylesBundle() {
                 viewport
               });
               if (overviewFlightBridge) {
-                state.retarget.bridgeMode = "overview";
-                state.retarget.bridgeWaypointX = overviewFlightBridge.waypointX;
-                state.retarget.bridgeWaypointY = overviewFlightBridge.waypointY;
-                state.retarget.bridgeWaypointScale = overviewFlightBridge.waypointScale;
-                state.retarget.bridgeWaypointPhase = overviewFlightBridge.waypointPhase;
-                state.retarget.duration = Math.max(
-                  state.retarget.duration,
+                state2.retarget.bridgeMode = "overview";
+                state2.retarget.bridgeWaypointX = overviewFlightBridge.waypointX;
+                state2.retarget.bridgeWaypointY = overviewFlightBridge.waypointY;
+                state2.retarget.bridgeWaypointScale = overviewFlightBridge.waypointScale;
+                state2.retarget.bridgeWaypointPhase = overviewFlightBridge.waypointPhase;
+                state2.retarget.duration = Math.max(
+                  state2.retarget.duration,
                   clamp7(overviewFlightBridge.duration / cameraSpeed, 0.16, 0.9)
                 );
               }
             }
           }
           const cameraDistance = Math.hypot(
-            targetCameraX - state.camera.x,
-            targetCameraY - state.camera.y
+            targetCameraX - state2.camera.x,
+            targetCameraY - state2.camera.y
           );
-          const shouldUseBridge = state.retarget.bridgeMode !== "none" && retargetPhase < 1;
+          const shouldUseBridge = state2.retarget.bridgeMode !== "none" && retargetPhase < 1;
           if (shouldUseBridge) {
             let bridgedCameraX = targetCameraX;
             let bridgedCameraY = targetCameraY;
             let bridgedCameraScale = targetCameraScale;
-            if (state.retarget.bridgeMode === "overview") {
+            if (state2.retarget.bridgeMode === "overview") {
               const bridgePhase = easeOutCubic3(retargetPhase);
               bridgedCameraX = quadraticBezier(
-                state.retarget.fromX,
-                state.retarget.bridgeWaypointX,
+                state2.retarget.fromX,
+                state2.retarget.bridgeWaypointX,
                 targetCameraX,
                 bridgePhase
               );
               bridgedCameraY = quadraticBezier(
-                state.retarget.fromY,
-                state.retarget.bridgeWaypointY,
+                state2.retarget.fromY,
+                state2.retarget.bridgeWaypointY,
                 targetCameraY,
                 bridgePhase
               );
               bridgedCameraScale = quadraticBezier(
-                state.retarget.fromScale,
-                state.retarget.bridgeWaypointScale,
+                state2.retarget.fromScale,
+                state2.retarget.bridgeWaypointScale,
                 targetCameraScale,
                 bridgePhase
               );
             } else {
               const bridgePhase = easeInOutCubic(retargetPhase);
-              bridgedCameraX = mix4(state.retarget.fromX, targetCameraX, bridgePhase);
-              bridgedCameraY = mix4(state.retarget.fromY, targetCameraY, bridgePhase);
-              bridgedCameraScale = mix4(state.retarget.fromScale, targetCameraScale, bridgePhase);
+              bridgedCameraX = mix4(state2.retarget.fromX, targetCameraX, bridgePhase);
+              bridgedCameraY = mix4(state2.retarget.fromY, targetCameraY, bridgePhase);
+              bridgedCameraScale = mix4(state2.retarget.fromScale, targetCameraScale, bridgePhase);
             }
-            const bridgeCatchUp = 1 - Math.exp(-dt2 * (state.retarget.bridgeMode === "overview" ? mix4(12.5, 22, 1 - retargetPhase) : mix4(10.5, 17.5, 1 - retargetPhase)));
-            state.camera.focusX = bridgedCameraX;
-            state.camera.focusY = bridgedCameraY;
-            state.camera.focusScale = bridgedCameraScale;
-            state.camera.x += (bridgedCameraX - state.camera.x) * bridgeCatchUp;
-            state.camera.y += (bridgedCameraY - state.camera.y) * bridgeCatchUp;
-            state.camera.scale += (bridgedCameraScale - state.camera.scale) * bridgeCatchUp;
-            state.camera.scale = clamp7(state.camera.scale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
-            state.camera.velocityX *= 0.72;
-            state.camera.velocityY *= 0.72;
-            state.camera.velocityScale *= 0.68;
+            const bridgeCatchUp = 1 - Math.exp(-dt2 * (state2.retarget.bridgeMode === "overview" ? mix4(12.5, 22, 1 - retargetPhase) : mix4(10.5, 17.5, 1 - retargetPhase)));
+            state2.camera.focusX = bridgedCameraX;
+            state2.camera.focusY = bridgedCameraY;
+            state2.camera.focusScale = bridgedCameraScale;
+            state2.camera.x += (bridgedCameraX - state2.camera.x) * bridgeCatchUp;
+            state2.camera.y += (bridgedCameraY - state2.camera.y) * bridgeCatchUp;
+            state2.camera.scale += (bridgedCameraScale - state2.camera.scale) * bridgeCatchUp;
+            state2.camera.scale = clamp7(state2.camera.scale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
+            state2.camera.velocityX *= 0.72;
+            state2.camera.velocityY *= 0.72;
+            state2.camera.velocityScale *= 0.68;
           } else {
             const boostedCatchUpRate = clamp7(
-              4.8 / Math.max(state.retarget.duration, 0.05),
+              4.8 / Math.max(state2.retarget.duration, 0.05),
               20,
               54
             );
             const targetCatchUp = 1 - Math.exp(-dt2 * mix4(11.2, boostedCatchUpRate, retargetBoost));
-            state.camera.focusX += (targetCameraX - state.camera.focusX) * targetCatchUp;
-            state.camera.focusY += (targetCameraY - state.camera.focusY) * targetCatchUp;
-            state.camera.focusScale += (targetCameraScale - state.camera.focusScale) * (1 - Math.exp(-dt2 * mix4(5.4, 12.8, retargetBoost)));
+            state2.camera.focusX += (targetCameraX - state2.camera.focusX) * targetCatchUp;
+            state2.camera.focusY += (targetCameraY - state2.camera.focusY) * targetCatchUp;
+            state2.camera.focusScale += (targetCameraScale - state2.camera.focusScale) * (1 - Math.exp(-dt2 * mix4(5.4, 12.8, retargetBoost)));
             const springStrength = mix4(
               208,
-              clamp7(15.8 / Math.max(state.retarget.duration * state.retarget.duration, 64e-4), 260, 780),
+              clamp7(15.8 / Math.max(state2.retarget.duration * state2.retarget.duration, 64e-4), 260, 780),
               retargetBoost
             );
             const damping = mix4(
@@ -21006,26 +21305,26 @@ function __mpStylesBundle() {
               clamp7(Math.sqrt(springStrength) * 1.36, 24, 40),
               retargetBoost
             );
-            const accelX = (state.camera.focusX - state.camera.x) * springStrength - state.camera.velocityX * damping;
-            const accelY = (state.camera.focusY - state.camera.y) * springStrength - state.camera.velocityY * damping;
-            state.camera.velocityX += accelX * dt2;
-            state.camera.velocityY += accelY * dt2;
+            const accelX = (state2.camera.focusX - state2.camera.x) * springStrength - state2.camera.velocityX * damping;
+            const accelY = (state2.camera.focusY - state2.camera.y) * springStrength - state2.camera.velocityY * damping;
+            state2.camera.velocityX += accelX * dt2;
+            state2.camera.velocityY += accelY * dt2;
             const maxVelocity = mix4(
               1320,
-              clamp7(cameraDistance / Math.max(state.retarget.duration * 0.28, 0.028), 2600, 8800),
+              clamp7(cameraDistance / Math.max(state2.retarget.duration * 0.28, 0.028), 2600, 8800),
               retargetBoost
             );
-            state.camera.velocityX = clamp7(state.camera.velocityX, -maxVelocity, maxVelocity);
-            state.camera.velocityY = clamp7(state.camera.velocityY, -maxVelocity, maxVelocity);
-            state.camera.x += state.camera.velocityX * dt2;
-            state.camera.y += state.camera.velocityY * dt2;
+            state2.camera.velocityX = clamp7(state2.camera.velocityX, -maxVelocity, maxVelocity);
+            state2.camera.velocityY = clamp7(state2.camera.velocityY, -maxVelocity, maxVelocity);
+            state2.camera.x += state2.camera.velocityX * dt2;
+            state2.camera.y += state2.camera.velocityY * dt2;
             const scaleSpringStrength = mix4(54, 108, retargetBoost);
             const scaleDamping = mix4(13.5, 21, retargetBoost);
-            const accelScale = (state.camera.focusScale - state.camera.scale) * scaleSpringStrength - state.camera.velocityScale * scaleDamping;
-            state.camera.velocityScale += accelScale * dt2;
-            state.camera.velocityScale = clamp7(state.camera.velocityScale, -1.6, 1.6);
-            state.camera.scale += state.camera.velocityScale * dt2;
-            state.camera.scale = clamp7(state.camera.scale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
+            const accelScale = (state2.camera.focusScale - state2.camera.scale) * scaleSpringStrength - state2.camera.velocityScale * scaleDamping;
+            state2.camera.velocityScale += accelScale * dt2;
+            state2.camera.velocityScale = clamp7(state2.camera.velocityScale, -1.6, 1.6);
+            state2.camera.scale += state2.camera.velocityScale * dt2;
+            state2.camera.scale = clamp7(state2.camera.scale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX);
           }
           return { shouldShowOverview, overviewTextRestoreProgress };
         };
@@ -21799,10 +22098,10 @@ function __mpStylesBundle() {
             const cached = hwStates.get(globalOffset);
             if (cached !== void 0) return cached;
             const rangeIndex = block.wordRangeIndexByOffset[globalOffset] ?? -1;
-            let state = null;
+            let state2 = null;
             if (rangeIndex >= 0) {
               const { start, end } = resolveGlyphTimes(block.wordRanges[rangeIndex], globalOffset);
-              state = resolveWriteGlyphState(
+              state2 = resolveWriteGlyphState(
                 handwriting.decisions,
                 `${block.id}:${globalOffset}`,
                 time,
@@ -21811,8 +22110,8 @@ function __mpStylesBundle() {
                 () => handwriting.getStrokes(grapheme, hwWeight) !== null
               );
             }
-            hwStates.set(globalOffset, state);
-            return state;
+            hwStates.set(globalOffset, state2);
+            return state2;
           };
           const handwritingStrokes = (grapheme) => handwriting?.getStrokes(grapheme, hwWeight) ?? null;
           const isLineActive = time >= block.line.startTime && time <= linePassCutoffTime;
@@ -21862,19 +22161,19 @@ function __mpStylesBundle() {
                 };
                 for (let offset = segment2.start; offset < segment2.end; offset += 1) {
                   const grapheme = renderLine.graphemes[offset - renderLine.start];
-                  const state = hwStateOf(offset, grapheme);
-                  if (state === null) {
+                  const state2 = hwStateOf(offset, grapheme);
+                  if (state2 === null) {
                     if (glowRunStart < 0) glowRunStart = offset;
                     continue;
                   }
                   flushGlowRun(offset);
                   glowExcluded = true;
-                  const strokes = typeof state === "number" ? handwritingStrokes(grapheme) : null;
-                  if (strokes && typeof state === "number") {
+                  const strokes = typeof state2 === "number" ? handwritingStrokes(grapheme) : null;
+                  if (strokes && typeof state2 === "number") {
                     context2.save();
                     const localOffset = offset - renderLine.start;
                     if (clipToRun(context2, renderLine, segment2, localOffset, localOffset + 1, glowBaseX, glowBaseY)) {
-                      drawHandwritingGrapheme(context2, grapheme, strokes, state, {
+                      drawHandwritingGrapheme(context2, grapheme, strokes, state2, {
                         x: glowBaseX + segment2.x + resolveSegmentGlyphOffset(segment2, offset),
                         baselineY: glowBaseY,
                         fontPx: block.fontPx,
@@ -22168,8 +22467,8 @@ function __mpStylesBundle() {
     var readFumeAudioLevels;
     var init_fumeStage = __esm({
       "folia/src/components/visualizer/fume/fumeStage.ts"() {
-        readFumeAudioLevels = ({ audioPower, audioBands }) => ({
-          power: audioPower.get(),
+        readFumeAudioLevels = ({ audioPower: audioPower2, audioBands }) => ({
+          power: audioPower2.get(),
           bass: audioBands.bass.get(),
           lowMid: audioBands.lowMid.get(),
           mid: audioBands.mid.get(),
@@ -22242,7 +22541,7 @@ function __mpStylesBundle() {
               showText,
               staticMode
             } = scene;
-            const { currentTime, cameraState } = driver;
+            const { currentTime: currentTime2, cameraState } = driver;
             liveRasterRef.current ??= new FumeLiveRaster();
             const liveRaster = liveRasterRef.current;
             let hasPrintedContent = false;
@@ -22277,7 +22576,7 @@ function __mpStylesBundle() {
               }
               context2.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
               context2.clearRect(0, 0, currentWidth, currentHeight);
-              const time = currentTime.get();
+              const time = currentTime2.get();
               const viewportCenterX = viewport.width * 0.5;
               const viewportCenterY = viewport.height * 0.5;
               const fumeBackgroundAudioLevels = readFumeAudioLevels(driver);
@@ -22545,12 +22844,12 @@ function __mpStylesBundle() {
         LAYOUT_REBUILD_DEBOUNCE_MS = 96;
         VisualizerFume = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
             subtitleTheme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             seed,
@@ -22599,7 +22898,7 @@ function __mpStylesBundle() {
           }, []);
           const runtime = useMemo(() => {
             const activeLine2 = lines[currentLineIndex] ?? null;
-            const timeNow = currentTime.get();
+            const timeNow = currentTime2.get();
             const recentCompletedLine = getRecentCompletedLine({
               lines,
               currentLineIndex,
@@ -22776,8 +23075,8 @@ function __mpStylesBundle() {
             viewport
           ]);
           const stageDriver = useMemo(() => ({
-            currentTime,
-            audioPower,
+            currentTime: currentTime2,
+            audioPower: audioPower2,
             audioBands,
             cameraState: cameraStateRef.current,
             getLineIndex: () => currentLineIndexRef.current,
@@ -22786,7 +23085,7 @@ function __mpStylesBundle() {
               hasPrintedContentRef.current = true;
               setHasPrintedContent(true);
             }
-          }), [audioBands, audioPower, currentTime]);
+          }), [audioBands, audioPower2, currentTime2]);
           const renderQuality = useLyricRenderQuality(fumeTuning?.render);
           useFumeCanvasStage(canvasRef, stageScene, stageDriver, paused, isPreviewMode ? 1 : renderQuality.scale);
           useEffect(() => {
@@ -22796,7 +23095,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: { ...props, background: fumeBackgroundConfig(props) },
               children: [
@@ -23035,17 +23334,17 @@ function __mpStylesBundle() {
         mixVisualizerSeed = (seed, salt) => Math.imul((Math.trunc(seed) ^ salt) >>> 0, 2654435761) >>> 0;
         visualizerHash01 = (seed, index, salt) => mixVisualizerSeed(seed + Math.imul(index + 1, 97), salt) / 4294967296;
         createVisualizerRng = (seed) => {
-          let state = typeof seed === "number" ? seed >>> 0 : hashVisualizerSeed(seed);
+          let state2 = typeof seed === "number" ? seed >>> 0 : hashVisualizerSeed(seed);
           return () => {
-            state = state + 1831565813 | 0;
-            let t = Math.imul(state ^ state >>> 15, 1 | state);
+            state2 = state2 + 1831565813 | 0;
+            let t = Math.imul(state2 ^ state2 >>> 15, 1 | state2);
             t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
             return ((t ^ t >>> 14) >>> 0) / 4294967296;
           };
         };
         createVisualizerRngAt = (seed, skip) => {
-          const state = typeof seed === "number" ? seed >>> 0 : hashVisualizerSeed(seed);
-          return createVisualizerRng(state + Math.imul(skip, 1831565813) >>> 0);
+          const state2 = typeof seed === "number" ? seed >>> 0 : hashVisualizerSeed(seed);
+          return createVisualizerRng(state2 + Math.imul(skip, 1831565813) >>> 0);
         };
       }
     });
@@ -23298,7 +23597,7 @@ function __mpStylesBundle() {
         useVisualizerSongCommit = ({
           seed,
           lines,
-          currentTime,
+          currentTime: currentTime2,
           instrumentalCommitSeconds = DEFAULT_INSTRUMENTAL_COMMIT_SECONDS,
           readyGraceMs = DEFAULT_READY_GRACE_MS
         }) => {
@@ -23330,7 +23629,7 @@ function __mpStylesBundle() {
             let sawPlaybackReset = false;
             const startWall = performance.now();
             const watch = () => {
-              const playbackTime = currentTime.get();
+              const playbackTime = currentTime2.get();
               if (!sawPlaybackReset && playbackTime < 1) sawPlaybackReset = true;
               const settled = isInstrumentalConfirmed(
                 { sawPlaybackReset, playbackTime, elapsedMs: performance.now() - startWall },
@@ -23347,7 +23646,7 @@ function __mpStylesBundle() {
           }, [
             committedSeed,
             committedSignature,
-            currentTime,
+            currentTime2,
             instrumentalCommitSeconds,
             isCommittedInstrumental,
             lyricsSignature,
@@ -44384,16 +44683,16 @@ function __mpStylesBundle() {
           const next = value + (target - value) * (1 - Math.exp(-delta / tau));
           return Math.abs(next - target) < 1e-3 ? target : next;
         };
-        stepMachiEnvironment = (state, target, delta) => {
-          if (delta <= 0) return state;
-          const rain = approach(state.rain, target.rain, TAU.precipitation, delta);
-          const snow = approach(state.snow, target.snow, TAU.precipitation, delta);
-          const fog = approach(state.fog, target.fog, TAU.fog, delta);
+        stepMachiEnvironment = (state2, target, delta) => {
+          if (delta <= 0) return state2;
+          const rain = approach(state2.rain, target.rain, TAU.precipitation, delta);
+          const snow = approach(state2.snow, target.snow, TAU.precipitation, delta);
+          const fog = approach(state2.fog, target.fog, TAU.fog, delta);
           const wetTarget = Math.max(rain, fog * 0.35);
-          const wetness = approach(state.wetness, wetTarget, wetTarget > state.wetness ? TAU.wetUp : TAU.wetDown, delta);
-          const snowCover = approach(state.snowCover, snow, snow > state.snowCover ? TAU.snowUp : TAU.snowDown, delta);
+          const wetness = approach(state2.wetness, wetTarget, wetTarget > state2.wetness ? TAU.wetUp : TAU.wetDown, delta);
+          const snowCover = approach(state2.snowCover, snow, snow > state2.snowCover ? TAU.snowUp : TAU.snowDown, delta);
           return {
-            daylight: approach(state.daylight, target.daylight, TAU.daylight, delta),
+            daylight: approach(state2.daylight, target.daylight, TAU.daylight, delta),
             rain,
             snow,
             fog,
@@ -44402,24 +44701,24 @@ function __mpStylesBundle() {
           };
         };
         sameMachiEnvironment = (a, b) => a.daylight === b.daylight && a.rain === b.rain && a.snow === b.snow && a.fog === b.fog && a.wetness === b.wetness && a.snowCover === b.snowCover;
-        resolveMachiEnvironmentLook = (state) => {
-          const { daylight } = state;
+        resolveMachiEnvironmentLook = (state2) => {
+          const { daylight } = state2;
           const warmth = Math.max(0, 1 - Math.abs(daylight - MACHI_DAYLIGHT.dusk) / 0.38);
-          const overcast = Math.min(1, Math.max(state.rain, state.fog, state.snow * 0.8));
+          const overcast = Math.min(1, Math.max(state2.rain, state2.fog, state2.snow * 0.8));
           const night = 1 - daylight;
           return {
             warmth,
             overcast,
             artificial: 0.55 + 0.45 * smoothstep(0.85, 0.2, daylight),
             streetLamps: smoothstep(0.62, 0.3, daylight),
-            sunIntensity: (1.35 + (3 - 1.35) * daylight) * (1 - 0.55 * overcast * daylight) * (1 - 0.25 * state.fog),
+            sunIntensity: (1.35 + (3 - 1.35) * daylight) * (1 - 0.55 * overcast * daylight) * (1 - 0.25 * state2.fog),
             hemiIntensity: 2.1 + 0.35 * daylight + 0.25 * overcast * daylight,
             bloom: 0.12 + 0.38 * night,
             streaks: 0.55 * night * night,
             clouds: 0.18 + 0.82 * overcast,
             stars: night * (1 - overcast) * smoothstep(0.35, 0.05, daylight),
-            mist: 0.16 * (1 - 0.4 * daylight) + 0.1 * state.rain + 0.45 * state.fog + 0.06 * state.snow,
-            haze: 0.42 * state.fog + 0.08 * state.snow
+            mist: 0.16 * (1 - 0.4 * daylight) + 0.1 * state2.rain + 0.45 * state2.fog + 0.06 * state2.snow,
+            haze: 0.42 * state2.fog + 0.08 * state2.snow
           };
         };
       }
@@ -45004,11 +45303,11 @@ function __mpStylesBundle() {
            */
           render(renderer, writeBuffer, readBuffer) {
             const context2 = renderer.getContext();
-            const state = renderer.state;
-            state.buffers.color.setMask(false);
-            state.buffers.depth.setMask(false);
-            state.buffers.color.setLocked(true);
-            state.buffers.depth.setLocked(true);
+            const state2 = renderer.state;
+            state2.buffers.color.setMask(false);
+            state2.buffers.depth.setMask(false);
+            state2.buffers.color.setLocked(true);
+            state2.buffers.depth.setLocked(true);
             let writeValue, clearValue;
             if (this.inverse) {
               writeValue = 0;
@@ -45017,25 +45316,25 @@ function __mpStylesBundle() {
               writeValue = 1;
               clearValue = 0;
             }
-            state.buffers.stencil.setTest(true);
-            state.buffers.stencil.setOp(context2.REPLACE, context2.REPLACE, context2.REPLACE);
-            state.buffers.stencil.setFunc(context2.ALWAYS, writeValue, 4294967295);
-            state.buffers.stencil.setClear(clearValue);
-            state.buffers.stencil.setLocked(true);
+            state2.buffers.stencil.setTest(true);
+            state2.buffers.stencil.setOp(context2.REPLACE, context2.REPLACE, context2.REPLACE);
+            state2.buffers.stencil.setFunc(context2.ALWAYS, writeValue, 4294967295);
+            state2.buffers.stencil.setClear(clearValue);
+            state2.buffers.stencil.setLocked(true);
             renderer.setRenderTarget(readBuffer);
             if (this.clear) renderer.clear();
             renderer.render(this.scene, this.camera);
             renderer.setRenderTarget(writeBuffer);
             if (this.clear) renderer.clear();
             renderer.render(this.scene, this.camera);
-            state.buffers.color.setLocked(false);
-            state.buffers.depth.setLocked(false);
-            state.buffers.color.setMask(true);
-            state.buffers.depth.setMask(true);
-            state.buffers.stencil.setLocked(false);
-            state.buffers.stencil.setFunc(context2.EQUAL, 1, 4294967295);
-            state.buffers.stencil.setOp(context2.KEEP, context2.KEEP, context2.KEEP);
-            state.buffers.stencil.setLocked(true);
+            state2.buffers.color.setLocked(false);
+            state2.buffers.depth.setLocked(false);
+            state2.buffers.color.setMask(true);
+            state2.buffers.depth.setMask(true);
+            state2.buffers.stencil.setLocked(false);
+            state2.buffers.stencil.setFunc(context2.EQUAL, 1, 4294967295);
+            state2.buffers.stencil.setOp(context2.KEEP, context2.KEEP, context2.KEEP);
+            state2.buffers.stencil.setLocked(true);
           }
         };
         ClearMaskPass = class extends Pass {
@@ -47728,18 +48027,18 @@ function __mpStylesBundle() {
         DEGRADE_STEADY = 1.2;
         createMachiDegradeState = () => ({ refresh: 0, slowChecks: 0, degradedAverage: 0, displayFloor: 0 });
         resolveMachiDegradeThreshold = (refresh) => refresh > 0 ? Math.min(DEGRADE_MAX_FRAME_MS, Math.max(DEGRADE_MIN_FRAME_MS, refresh * DEGRADE_SLACK)) : DEGRADE_MAX_FRAME_MS;
-        stepMachiDegrade = (state, intervals) => {
+        stepMachiDegrade = (state2, intervals) => {
           const sorted = [...intervals].sort((a, b) => a - b);
           const fast = sorted[Math.floor(sorted.length * 0.1)] ?? 0;
           const slow = sorted[Math.floor(sorted.length * 0.9)] ?? 0;
           const average = intervals.reduce((sum, value) => sum + value, 0) / Math.max(1, intervals.length);
-          const displayLimited = state.degradedAverage > 0 && average >= state.degradedAverage * DEGRADE_RELIEF && slow <= fast * DEGRADE_STEADY;
-          const displayFloor = displayLimited ? fast : state.displayFloor;
-          const learned = state.refresh > 0 && !displayLimited ? Math.min(state.refresh, fast) : fast;
+          const displayLimited = state2.degradedAverage > 0 && average >= state2.degradedAverage * DEGRADE_RELIEF && slow <= fast * DEGRADE_STEADY;
+          const displayFloor = displayLimited ? fast : state2.displayFloor;
+          const learned = state2.refresh > 0 && !displayLimited ? Math.min(state2.refresh, fast) : fast;
           const refresh = Math.max(learned, displayFloor);
           const threshold = resolveMachiDegradeThreshold(refresh);
           if (average <= threshold) return { state: { refresh, slowChecks: 0, degradedAverage: 0, displayFloor }, degrade: false, average, threshold };
-          const slowChecks = state.slowChecks + 1;
+          const slowChecks = state2.slowChecks + 1;
           if (slowChecks < DEGRADE_SLOW_CHECKS) return { state: { refresh, slowChecks, degradedAverage: 0, displayFloor }, degrade: false, average, threshold };
           return { state: { refresh, slowChecks: 0, degradedAverage: average, displayFloor }, degrade: true, average, threshold };
         };
@@ -52335,19 +52634,19 @@ function __mpStylesBundle() {
           const darkMetal = materials.toon("darkMetal");
           const glass = materials.glass;
           const panelHeight = DOOR.height - LEVEL.floor - 0.02;
-          const mid = (DOOR.x0 + DOOR.x1) / 2;
+          const mid2 = (DOOR.x0 + DOOR.x1) / 2;
           const z = z1 + 0.035;
           const parts = [
             boxSpan(frame3, DOOR.x0 - 0.08, DOOR.x0, LEVEL.floor, STORE.glassTop, z1 - 0.1, z1 + 0.08, { radius: 0.01, name: "Jamb/left" }),
             boxSpan(frame3, DOOR.x1, DOOR.x1 + 0.08, LEVEL.floor, STORE.glassTop, z1 - 0.1, z1 + 0.08, { radius: 0.01, name: "Jamb/right" }),
             boxSpan(frame3, DOOR.x0 - 0.9, DOOR.x1 + 0.9, DOOR.height, DOOR.height + 0.16, z1 - 0.02, z1 + 0.1, { radius: 0.015, name: "Header" }),
-            boxSpan(darkMetal, mid - 0.18, mid + 0.18, DOOR.height - 0.07, DOOR.height, z1 + 0.04, z1 + 0.11, { radius: 0.012, name: "Sensor" }),
+            boxSpan(darkMetal, mid2 - 0.18, mid2 + 0.18, DOOR.height - 0.07, DOOR.height, z1 + 0.04, z1 + 0.11, { radius: 0.012, name: "Sensor" }),
             // 门里门外的地垫。
             boxSpan(materials.toon("rubber"), DOOR.x0 - 0.1, DOOR.x1 + 0.1, LEVEL.lot, LEVEL.lot + 0.012, z1 + 0.12, z1 + 0.85, { radius: 6e-3, name: "Mat/out" }),
             boxSpan(materials.toon("rubber"), DOOR.x0, DOOR.x1, LEVEL.floor, LEVEL.floor + 0.01, z1 - 0.9, z1 - 0.12, { radius: 6e-3, name: "Mat/in" })
           ];
           const transom = mesh(new Os(DOOR.x1 - DOOR.x0, STORE.glassTop - DOOR.height - 0.16), glass, { name: "Glass/transom", castShadow: false, receiveShadow: false });
-          transom.position.set(mid, (DOOR.height + 0.16 + STORE.glassTop) / 2, z1 - 0.05);
+          transom.position.set(mid2, (DOOR.height + 0.16 + STORE.glassTop) / 2, z1 - 0.05);
           transom.renderOrder = 2;
           parts.push(transom);
           const panels = [];
@@ -52365,7 +52664,7 @@ function __mpStylesBundle() {
             ];
             const panel = group(direction < 0 ? "Door/left" : "Door/right", ...rails, panelGlass);
             panel.userData.dynamic = true;
-            const closedX = mid + direction * (w / 2 - 0.02);
+            const closedX = mid2 + direction * (w / 2 - 0.02);
             panel.position.set(closedX, LEVEL.floor + 0.01, z);
             panels.push({ object: panel, closedX, direction });
             parts.push(panel);
@@ -54233,9 +54532,9 @@ function __mpStylesBundle() {
             parts.push(tubeBetween(rod, along(0, sign2.y1 + 0.02), along(0.06, sign2.y1 + 0.02), 0.03, { name: "Rod", castShadow: false }));
             const width = length - 0.08;
             const height = sign2.y1 - sign2.y0 - 0.08;
-            const mid = (sign2.wall + sign2.tip) / 2;
+            const mid2 = (sign2.wall + sign2.tip) / 2;
             const face = SIGN_DEPTH / 2 + 4e-3;
-            placements.push(sign2.axis === "x" ? { position: v2(mid, (sign2.y0 + sign2.y1) / 2, sign2.at + face), rotationY: 0, width, height, vertical: sign2.vertical, role: sign2.role } : { position: v2(sign2.at + face, (sign2.y0 + sign2.y1) / 2, mid), rotationY: Math.PI / 2, width, height, vertical: sign2.vertical, role: sign2.role });
+            placements.push(sign2.axis === "x" ? { position: v2(mid2, (sign2.y0 + sign2.y1) / 2, sign2.at + face), rotationY: 0, width, height, vertical: sign2.vertical, role: sign2.role } : { position: v2(sign2.at + face, (sign2.y0 + sign2.y1) / 2, mid2), rotationY: Math.PI / 2, width, height, vertical: sign2.vertical, role: sign2.role });
           });
           return { group: group("HangingSigns", ...parts), placements };
         };
@@ -55441,8 +55740,8 @@ function __mpStylesBundle() {
             from = gap1;
           });
           const bars = [];
-          const mid = (ROAD2.lanes[0] + ROAD2.lanes[1]) / 2;
-          for (let x = -h + 0.3; x < h - 0.6; x += 1.4) bars.push({ x: x + 0.4, z: mid, w: 0.8, d: 0.1 });
+          const mid2 = (ROAD2.lanes[0] + ROAD2.lanes[1]) / 2;
+          for (let x = -h + 0.3; x < h - 0.6; x += 1.4) bars.push({ x: x + 0.4, z: mid2, w: 0.8, d: 0.1 });
           bars.push({ x: 0, z: ROAD2.z0 + 0.22, w: h * 2, d: 0.08 });
           bars.push({ x: 0, z: ROAD2.z1 - 0.2, w: h * 2, d: 0.08 });
           const stallEdges = [STALLS.x[0] - STALLS.width / 2, ...STALLS.x.map((x) => x + STALLS.width / 2)];
@@ -55463,7 +55762,7 @@ function __mpStylesBundle() {
             parts.push(boxAt(materials.toon("curb"), [0.9, 0.1, 0.16], [x, LEVEL3.road, STALLS.z - STALLS.depth / 2 + 0.45], { radius: 0.03, name: "WheelStop" }));
           });
           const manhole = mesh(new wr(0.34, 0.34, 0.02, 24), materials.toon("darkMetal"), { name: "Manhole", castShadow: false });
-          manhole.position.set(-2.6, LEVEL3.road + 0.01, mid + 0.4);
+          manhole.position.set(-2.6, LEVEL3.road + 0.01, mid2 + 0.4);
           parts.push(manhole);
           const base = group("Base", buildMachiPlinth(materials), group("Base/Lot", ...parts), surfaces);
           return { group: base, roadSurface, lotSurfaces: [apronSurface] };
@@ -56169,37 +56468,37 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/machi/degradeStatus.ts
-    var degraded, listeners3, notify2, reportMachiDegrade, withdrawMachiDegrade;
+    var degraded, listeners4, notify2, reportMachiDegrade, withdrawMachiDegrade;
     var init_degradeStatus = __esm({
       "folia/src/components/visualizer/machi/degradeStatus.ts"() {
         degraded = /* @__PURE__ */ new Map();
-        listeners3 = /* @__PURE__ */ new Set();
-        notify2 = () => listeners3.forEach((listener) => listener());
-        reportMachiDegrade = (owner, steps) => {
-          if (degraded.get(owner) === steps) return;
-          degraded.set(owner, steps);
+        listeners4 = /* @__PURE__ */ new Set();
+        notify2 = () => listeners4.forEach((listener) => listener());
+        reportMachiDegrade = (owner2, steps) => {
+          if (degraded.get(owner2) === steps) return;
+          degraded.set(owner2, steps);
           notify2();
         };
-        withdrawMachiDegrade = (owner) => {
-          if (degraded.delete(owner)) notify2();
+        withdrawMachiDegrade = (owner2) => {
+          if (degraded.delete(owner2)) notify2();
         };
       }
     });
   
     // folia/src/components/visualizer/machi/shownScene.ts
-    var shown, listeners4, notify3, reportMachiShownScene, withdrawMachiShownScene;
+    var shown, listeners5, notify3, reportMachiShownScene, withdrawMachiShownScene;
     var init_shownScene = __esm({
       "folia/src/components/visualizer/machi/shownScene.ts"() {
         shown = /* @__PURE__ */ new Map();
-        listeners4 = /* @__PURE__ */ new Set();
-        notify3 = () => listeners4.forEach((listener) => listener());
-        reportMachiShownScene = (owner, id4) => {
-          if (shown.get(owner) === id4) return;
-          shown.set(owner, id4);
+        listeners5 = /* @__PURE__ */ new Set();
+        notify3 = () => listeners5.forEach((listener) => listener());
+        reportMachiShownScene = (owner2, id4) => {
+          if (shown.get(owner2) === id4) return;
+          shown.set(owner2, id4);
           notify3();
         };
-        withdrawMachiShownScene = (owner) => {
-          if (shown.delete(owner)) notify3();
+        withdrawMachiShownScene = (owner2) => {
+          if (shown.delete(owner2)) notify3();
         };
       }
     });
@@ -56238,7 +56537,7 @@ function __mpStylesBundle() {
         init_machiTuning();
         init_scenes();
         init_gpuActivity();
-        init_useVisualizerSettingsStore();
+        init_useVisualizerSettingsStore2();
         init_degradeStatus();
         init_shownScene();
         throwIfAborted = (signal) => {
@@ -56684,7 +56983,7 @@ function __mpStylesBundle() {
             if (now - this.qualityCheckedAt < DEGRADE_WINDOW_MS || this.frameTimes.length < 60) return;
             this.qualityCheckedAt = now;
             const { screen: screen2 } = window;
-            const frameRate = useVisualizerSettingsStore.getState().visualizerFrameRate;
+            const frameRate = useVisualizerSettingsStore2.getState().visualizerFrameRate;
             const screenKey = `${screen2.width}x${screen2.height}@${window.devicePixelRatio}:${screen2.availLeft ?? 0},${screen2.availTop ?? 0}|${frameRate}`;
             if (screenKey !== this.degradeScreen) {
               const changed = this.degradeScreen !== "";
@@ -56695,8 +56994,8 @@ function __mpStylesBundle() {
                 return;
               }
             }
-            const { state, degrade, average, threshold } = stepMachiDegrade(this.degradeState, this.frameTimes);
-            this.degradeState = state;
+            const { state: state2, degrade, average, threshold } = stepMachiDegrade(this.degradeState, this.frameTimes);
+            this.degradeState = state2;
             if (!degrade) return;
             if (this.resolveQuality(this.degrade + 1).degrade <= this.renderQuality.degrade) return;
             this.degrade += 1;
@@ -56836,8 +57135,8 @@ function __mpStylesBundle() {
           /** 环境还在渐变：暂停时也要继续出帧。 */
           get environmentMoving() {
             const target = this.environmentTarget;
-            const state = this.environment;
-            return state.daylight !== target.daylight || state.rain !== target.rain || state.snow !== target.snow || state.fog !== target.fog || state.wetness !== Math.max(target.rain, target.fog * 0.35) || state.snowCover !== target.snow;
+            const state2 = this.environment;
+            return state2.daylight !== target.daylight || state2.rain !== target.rain || state2.snow !== target.snow || state2.fog !== target.fog || state2.wetness !== Math.max(target.rain, target.fog * 0.35) || state2.snowCover !== target.snow;
           }
           /** 按歌曲时间决定牌面、副歌、闪电；按氛围时钟决定闪烁；音频包络平滑；场景推一步。 */
           direct() {
@@ -56928,7 +57227,7 @@ function __mpStylesBundle() {
             const beat = resetMachiBeatFrame(this.beat);
             const idle = this.clock.paused;
             const focus = this.stage.focusPoint;
-            if (!smartBeatActive(useVisualizerSettingsStore.getState().smartBeat)) {
+            if (!smartBeatActive(useVisualizerSettingsStore2.getState().smartBeat)) {
               resolveMachiDrumRipples(null, 0, 0, this.kickRings);
               this.ground.setKicks(focus.x, focus.z, this.kickRings);
               if (idle || !this.tuning.simulatedBeat) return beat;
@@ -57173,11 +57472,11 @@ function __mpStylesBundle() {
         VisualizerMachi = (props) => {
           const {
             machiTuning,
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             lyricsFontScale = 1,
@@ -57205,7 +57504,7 @@ function __mpStylesBundle() {
           const renderQuality = useGlobalLyricRenderQuality();
           const renderPinned = useLyricRenderQualityPin() !== null;
           const [contextEpoch, setContextEpoch] = useState(0);
-          const onPlayerPage = useAppViewStore((state) => state.view === "player");
+          const onPlayerPage = useAppViewStore((state2) => state2.view === "player");
           const cameraBarAvailable = onPlayerPage && !isPreviewMode && Boolean(onVisualizerTuningChange);
           const cameraBarOpen = useSyncExternalStore(subscribeMachiCameraBar, isMachiCameraBarOpen, isMachiCameraBarOpen) && cameraBarAvailable;
           const [shownScene, setShownScene] = useState(null);
@@ -57230,10 +57529,10 @@ function __mpStylesBundle() {
             if (Object.keys(draft).length > 0) latestRef.current.onVisualizerTuningChange?.(draft);
           }, []);
           const flushBar = useCallback(() => commitFromBar(), [commitFromBar]);
-          const committedSong = useVisualizerSongCommit({ seed, lines, currentTime, readyGraceMs: 3e3 });
+          const committedSong = useVisualizerSongCommit({ seed, lines, currentTime: currentTime2, readyGraceMs: 3e3 });
           const committedLines = committedSong.isInstrumental ? EMPTY_LINES : committedSong.lines;
           const { activeLine: activeLine2, recentCompletedLine, nextLines } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -57250,7 +57549,7 @@ function __mpStylesBundle() {
             hostRef,
             label: "Machi",
             // 只有真正需要新 WebGL 上下文的输入；歌、主题、暂停、静态模式都就地推给运行时。
-            rebuildKey: [currentTime, audioPower, audioBands, isPreviewMode, transparent, contextEpoch],
+            rebuildKey: [currentTime2, audioPower2, audioBands, isPreviewMode, transparent, contextEpoch],
             song: songContext,
             create: async (host2, song, signal) => {
               const [{ MachiRuntime: Runtime }] = await Promise.all([
@@ -57264,8 +57563,8 @@ function __mpStylesBundle() {
                 theme: latest.theme,
                 tuning: latest.shownTuning,
                 renderQuality: latest.renderQuality,
-                currentTime,
-                audioPower,
+                currentTime: currentTime2,
+                audioPower: audioPower2,
                 audioBands,
                 paused: latest.paused,
                 staticMode: latest.staticMode,
@@ -57329,9 +57628,9 @@ function __mpStylesBundle() {
           useEffect(() => {
             if (!cameraBarOpen) commitFromBar();
           }, [cameraBarOpen, commitFromBar]);
-          useEffect(() => currentTime.on("change", () => {
+          useEffect(() => currentTime2.on("change", () => {
             if (paused || staticMode) runtimeRef.current?.renderOnce();
-          }), [currentTime, paused, staticMode, runtimeRef]);
+          }), [currentTime2, paused, staticMode, runtimeRef]);
           const fallbackFontFamily = resolveThemeFontStack(theme);
           const fallbackFontWeight = resolveThemeFontWeight(theme, 700);
           const subtitleFontSizes = resolveSubtitleFontSizes(lyricsFontScale);
@@ -57339,7 +57638,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               renderBackground: false,
@@ -57613,19 +57912,19 @@ function __mpStylesBundle() {
         BAR_COUNT = 72;
         MIN_RAW_SPECTRUM_BIN = 6;
         buildSpectrumAnchors = (bands) => {
-          const [bass, lowMid, mid, vocal, treble] = bands;
+          const [bass2, lowMid2, mid2, vocal2, treble2] = bands;
           return [
-            bass * 1.08,
-            bass * 0.96,
-            bass * 0.74 + lowMid * 0.26,
-            lowMid,
-            lowMid * 0.58 + mid * 0.42,
-            mid,
-            mid * 0.42 + vocal * 0.58,
-            vocal,
-            vocal * 0.48 + treble * 0.52,
-            treble,
-            treble * 0.82
+            bass2 * 1.08,
+            bass2 * 0.96,
+            bass2 * 0.74 + lowMid2 * 0.26,
+            lowMid2,
+            lowMid2 * 0.58 + mid2 * 0.42,
+            mid2,
+            mid2 * 0.42 + vocal2 * 0.58,
+            vocal2,
+            vocal2 * 0.48 + treble2 * 0.52,
+            treble2,
+            treble2 * 0.82
           ].map((value) => Math.max(0, Math.min(1, value)));
         };
         sampleSpectrumProfile = (bands, normalizedIndex) => {
@@ -57725,7 +58024,7 @@ function __mpStylesBundle() {
           }
         };
         AudioOverlay = ({
-          audioPower,
+          audioPower: audioPower2,
           audioBands,
           theme,
           mode,
@@ -57794,7 +58093,7 @@ function __mpStylesBundle() {
               ];
               const rawSpectrum = audioBands.spectrum?.get() ?? new Uint8Array(0);
               const hasRawSpectrum = rawSpectrum.length > MIN_RAW_SPECTRUM_BIN;
-              const energy = Math.min(1, Math.max(0.08, audioPower.get() / 255));
+              const energy = Math.min(1, Math.max(0.08, audioPower2.get() / 255));
               const { gradient, fillGradient } = resolveGradients(width, height);
               context2.fillStyle = gradient;
               context2.strokeStyle = gradient;
@@ -57870,7 +58169,7 @@ function __mpStylesBundle() {
               window.cancelAnimationFrame(frameId);
               window.removeEventListener("resize", handleResize);
             };
-          }, [audioBands, audioPower, isPreviewMode, mode, renderScale, staticMode, theme]);
+          }, [audioBands, audioPower2, isPreviewMode, mode, renderScale, staticMode, theme]);
           return /* @__PURE__ */ jsx("canvas", { ref: canvasRef, className: "h-full w-full" });
         };
         AudioOverlay_default = AudioOverlay;
@@ -58264,7 +58563,7 @@ function __mpStylesBundle() {
         init_monetLyricsModel();
         init_jsx_runtime_shim();
         STILL_TIME = motionValue(0);
-        MonetTimedTokenSpan = ({ entry, currentTime, accentColor, fontPx, fontStack, fontsEpoch, wordColorMatchers, isChorus, chorusAccentColor, audioPower, renderStaticPassed = false, rtl = false }) => {
+        MonetTimedTokenSpan = ({ entry, currentTime: currentTime2, accentColor, fontPx, fontStack, fontsEpoch, wordColorMatchers, isChorus, chorusAccentColor, audioPower: audioPower2, renderStaticPassed = false, rtl = false }) => {
           const lineRenderEndTime = useMemo(() => getLineRenderEndTime(entry.line), [entry.line]);
           const tokens = useMemo(() => buildMonetDisplayTokens(entry.line), [entry.line]);
           const wordColorRanges = useMemo(
@@ -58297,7 +58596,7 @@ function __mpStylesBundle() {
               endTime: token.endTime,
               graphemeTimings: token.graphemeTimings,
               lineRenderEndTime,
-              currentTime,
+              currentTime: currentTime2,
               lineStatus: entry.status,
               wordColor: tokenColors.get(token.key) ?? resolvedAccentColor,
               baseColor: entry.tone.baseColor,
@@ -58305,7 +58604,7 @@ function __mpStylesBundle() {
               fontSpec: fontSpec2,
               fontsEpoch,
               isChorus,
-              audioPower,
+              audioPower: audioPower2,
               rtl
             },
             token.key
@@ -58317,7 +58616,7 @@ function __mpStylesBundle() {
           endTime,
           graphemeTimings,
           lineRenderEndTime,
-          currentTime,
+          currentTime: currentTime2,
           lineStatus,
           wordColor,
           baseColor,
@@ -58325,7 +58624,7 @@ function __mpStylesBundle() {
           fontSpec: fontSpec2,
           fontsEpoch,
           isChorus,
-          audioPower,
+          audioPower: audioPower2,
           rtl
         }) => {
           const isLineActive = lineStatus === "active";
@@ -58336,8 +58635,8 @@ function __mpStylesBundle() {
             // eslint-disable-next-line react-hooks/exhaustive-deps -- fontsEpoch re-measures once the real face loads
             [text, fontPx, fontSpec2, fontsEpoch]
           );
-          const sweepTime = isLineActive ? currentTime : STILL_TIME;
-          const glowTime = canRenderGlow ? currentTime : STILL_TIME;
+          const sweepTime = isLineActive ? currentTime2 : STILL_TIME;
+          const glowTime = canRenderGlow ? currentTime2 : STILL_TIME;
           const wordStatus = useTransform(sweepTime, (latest) => isLineActive ? resolveMonetWordStatus(latest, startTime, endTime) : lineStatus);
           const wordProgress = useTransform(sweepTime, (latest) => {
             if (!isLineActive || latest <= startTime) return 0;
@@ -58442,7 +58741,7 @@ function __mpStylesBundle() {
         init_MonetRailTokens();
         init_jsx_runtime_shim();
         CHORUS_GLOW_STOPS = [[0.14, 0], [0.12, 15], [0.085, 35], [0.05, 55], [0.022, 72], [7e-3, 87]];
-        MonetRailLine = ({ entry, currentTime, theme, lyricFontPx, fontStack, translationFontStack, glowBufferPx, vGlowBufferPx, fontsEpoch, wordColorMatchers, audioPower, onLineSeek, canSeek = false, disableEntryMotion = false, renderStaticPassed = false, alignEnd = false }) => {
+        MonetRailLine = ({ entry, currentTime: currentTime2, theme, lyricFontPx, fontStack, translationFontStack, glowBufferPx, vGlowBufferPx, fontsEpoch, wordColorMatchers, audioPower: audioPower2, onLineSeek, canSeek = false, disableEntryMotion = false, renderStaticPassed = false, alignEnd = false }) => {
           const initialOffset = entry.offset >= 0 ? 34 : -34;
           const exitOffset = entry.status === "passed" || entry.offset < 0 ? -38 : 38;
           const isActiveLine = entry.status === "active";
@@ -58553,7 +58852,7 @@ function __mpStylesBundle() {
                       MonetTimedTokenSpan,
                       {
                         entry,
-                        currentTime,
+                        currentTime: currentTime2,
                         accentColor: colorWithAlpha(theme.primaryColor, 0.98),
                         fontPx: lyricFontPx,
                         fontStack,
@@ -58561,7 +58860,7 @@ function __mpStylesBundle() {
                         wordColorMatchers,
                         isChorus: entry.line.isChorus,
                         chorusAccentColor: theme.accentColor,
-                        audioPower,
+                        audioPower: audioPower2,
                         renderStaticPassed,
                         rtl
                       }
@@ -58633,7 +58932,7 @@ function __mpStylesBundle() {
           entries,
           lines,
           currentLineIndex,
-          currentTime,
+          currentTime: currentTime2,
           theme,
           lyricFontPx,
           inactiveFontPx,
@@ -58644,7 +58943,7 @@ function __mpStylesBundle() {
           keywordColoringEnabled,
           emptyText,
           subtitleContentMode = "translation",
-          audioPower,
+          audioPower: audioPower2,
           audioBands,
           onLyricLineSeek,
           seekDisabled = false,
@@ -58862,7 +59161,7 @@ function __mpStylesBundle() {
                 MonetRailLine,
                 {
                   entry,
-                  currentTime,
+                  currentTime: currentTime2,
                   theme,
                   lyricFontPx,
                   fontStack,
@@ -58871,7 +59170,7 @@ function __mpStylesBundle() {
                   vGlowBufferPx,
                   fontsEpoch,
                   wordColorMatchers,
-                  audioPower,
+                  audioPower: audioPower2,
                   onLineSeek: handleLineSeek,
                   canSeek,
                   disableEntryMotion: isManualScrolling,
@@ -59114,7 +59413,7 @@ function __mpStylesBundle() {
         VisualizerMonet = (props) => {
           const {
             subtitleFontScale = 1,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             showSubtitleTranslation = true,
@@ -59132,25 +59431,25 @@ function __mpStylesBundle() {
           const tooltipTheme = useMemo(() => ({ isDaylight: props.isDaylight ?? false }), [props.isDaylight]);
           const renderQuality = useLyricRenderQuality(monetTuning.render);
           const audioRenderScale = isPreviewMode ? 1 : renderQuality.scale;
-          const handoffProgress = songHandoff?.progress ?? null;
-          const readCrossed = () => handoffProgress ? monetTextShowsIncoming(handoffProgress.get()) : false;
+          const handoffProgress2 = songHandoff?.progress ?? null;
+          const readCrossed = () => handoffProgress2 ? monetTextShowsIncoming(handoffProgress2.get()) : false;
           const [handoffCrossed, setHandoffCrossed] = useState(readCrossed);
-          const [crossedFor, setCrossedFor] = useState(handoffProgress);
-          if (crossedFor !== handoffProgress) {
-            setCrossedFor(handoffProgress);
+          const [crossedFor, setCrossedFor] = useState(handoffProgress2);
+          if (crossedFor !== handoffProgress2) {
+            setCrossedFor(handoffProgress2);
             setHandoffCrossed(readCrossed());
           }
           useEffect(() => {
-            if (!handoffProgress) {
+            if (!handoffProgress2) {
               setHandoffCrossed(false);
               return void 0;
             }
             const check = (value) => setHandoffCrossed(monetTextShowsIncoming(value));
-            check(handoffProgress.get());
-            return handoffProgress.on("change", check);
-          }, [handoffProgress]);
+            check(handoffProgress2.get());
+            return handoffProgress2.on("change", check);
+          }, [handoffProgress2]);
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             songTitle,
@@ -59180,7 +59479,7 @@ function __mpStylesBundle() {
           const shellRef = useRef(null);
           const [introKey, setIntroKey] = useState(0);
           const lastTimeRef = useRef(0);
-          useMotionValueEvent(currentTime, "change", (latest) => {
+          useMotionValueEvent(currentTime2, "change", (latest) => {
             const wasAtEnd = lastTimeRef.current > 2;
             const isAtStart = latest < 0.1;
             if (isAtStart && wasAtEnd) {
@@ -59200,7 +59499,7 @@ function __mpStylesBundle() {
             upcomingLine,
             currentTimeValue
           } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -59254,7 +59553,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: [
@@ -59365,7 +59664,7 @@ function __mpStylesBundle() {
                                     entries: visibleLineEntries,
                                     lines,
                                     currentLineIndex,
-                                    currentTime,
+                                    currentTime: currentTime2,
                                     theme,
                                     lyricFontPx,
                                     inactiveFontPx,
@@ -59376,7 +59675,7 @@ function __mpStylesBundle() {
                                     keywordColoringEnabled: monetTuning.keywordColoringEnabled,
                                     emptyText: "",
                                     subtitleContentMode: resolvedSubtitleContentMode,
-                                    audioPower,
+                                    audioPower: audioPower2,
                                     audioBands,
                                     onLyricLineSeek,
                                     seekDisabled: isPreviewMode,
@@ -59630,7 +59929,7 @@ function __mpStylesBundle() {
                     children: /* @__PURE__ */ jsx("div", { className: "h-full w-full", children: /* @__PURE__ */ jsx(
                       AudioOverlay_default,
                       {
-                        audioPower,
+                        audioPower: audioPower2,
                         audioBands,
                         theme,
                         mode: monetTuning.audioStyle,
@@ -85855,11 +86154,11 @@ function __mpStylesBundle() {
                 frame3.power = 0;
                 return;
               }
-              const bass = read2(sources.audioBands.bass);
-              const treble = read2(sources.audioBands.treble);
+              const bass2 = read2(sources.audioBands.bass);
+              const treble2 = read2(sources.audioBands.treble);
               const power = read2(sources.audioPower);
-              frame3.bass = smoothLumiereAudioValue(frame3.bass, normalizeLumiereAudioValue(bass, rawScale), dt2);
-              frame3.treble = smoothLumiereAudioValue(frame3.treble, normalizeLumiereAudioValue(treble, rawScale), dt2);
+              frame3.bass = smoothLumiereAudioValue(frame3.bass, normalizeLumiereAudioValue(bass2, rawScale), dt2);
+              frame3.treble = smoothLumiereAudioValue(frame3.treble, normalizeLumiereAudioValue(treble2, rawScale), dt2);
               frame3.power = smoothLumiereAudioValue(frame3.power, normalizeLumiereAudioValue(power, rawScale), dt2);
             }
           };
@@ -86367,7 +86666,7 @@ function __mpStylesBundle() {
         GOBO_PATTERN_ID = { blinds: 1, cross: 2, lattice: 3, leaves: 4 };
         WAVE_MODE_ID = { rings: 1, slits: 2, sources: 3, airy: 4 };
         AUDIO_GAIN = 0.15;
-        audioLift = (bass) => 1 + AUDIO_GAIN * Math.max(0, bass) ** 1.5;
+        audioLift = (bass2) => 1 + AUDIO_GAIN * Math.max(0, bass2) ** 1.5;
         oscillate = (osc, time) => osc ? osc.amplitude * Math.sin((time / Math.max(osc.period, 1e-3) + osc.phase) * Math.PI * 2) : 0;
         resolveBeams = (rig2, time, aspect, drive) => rig2.beams.slice(0, MAX_BEAMS).map((beam) => {
           const angle = beam.angle + oscillate(beam.sway, time);
@@ -87120,8 +87419,8 @@ function __mpStylesBundle() {
             const graphics = new pixi.Graphics();
             pathsHolder.addChild(graphics);
             const lengths = cumulative(path2.points);
-            const mid = path2.points[Math.floor(path2.points.length / 2)];
-            return { spec: path2, graphics, lengths, total: lengths[lengths.length - 1], drawn: -1, midpoint: mid };
+            const mid2 = path2.points[Math.floor(path2.points.length / 2)];
+            return { spec: path2, graphics, lengths, total: lengths[lengths.length - 1], drawn: -1, midpoint: mid2 };
           });
           const nodes = spec.nodes.map((node2) => {
             const sprite = new pixi.Sprite(options.starTexture);
@@ -89557,7 +89856,7 @@ function __mpStylesBundle() {
             motes.view
           );
           graphics.filterArea = new pixi.Rectangle(-overscan, -overscan, width + overscan * 2, height + overscan * 2);
-          const mid = new pixi.Container();
+          const mid2 = new pixi.Container();
           const typographyOfLine = lumiereTypographyOfLine(shots);
           const window2 = createLyricWindow(pixi, {
             width,
@@ -89613,7 +89912,7 @@ function __mpStylesBundle() {
             });
             front.addChild(frontMotes.view);
           }
-          stage3.addChild(graphics, mid, text, front);
+          stage3.addChild(graphics, mid2, text, front);
           graphics.renderable = !tuning.textOnly;
           const bloomOf2 = (preset, multiplier, padding) => createBloomFilter(pixi, {
             ...preset,
@@ -89746,7 +90045,7 @@ function __mpStylesBundle() {
           return {
             view,
             graphics,
-            mid,
+            mid: mid2,
             text,
             front,
             burstTimes: burstTriggers.map((trigger) => trigger.time),
@@ -90836,8 +91135,8 @@ function __mpStylesBundle() {
             this.options.staticMode = staticMode;
             if (this.options.paused) this.renderOnce();
           }
-          setAudioSources(audioPower, audioBands) {
-            this.audio.setSources({ audioPower, audioBands });
+          setAudioSources(audioPower2, audioBands) {
+            this.audio.setSources({ audioPower: audioPower2, audioBands });
           }
           setSongMetadata(metadata) {
             if (this.destroyed) return;
@@ -90907,11 +91206,11 @@ function __mpStylesBundle() {
         EMPTY_LUMIERE_LINES = [];
         VisualizerLumiere = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             lyricsFontScale = 1,
@@ -90938,14 +91237,14 @@ function __mpStylesBundle() {
           const renderQuality = useLyricRenderQuality(lumiereTuning.render);
           const renderScale = isPreviewMode ? 1 : renderQuality.scale;
           const antialias = isPreviewMode ? false : resolveLyricAntialias(renderQuality.antialias, false);
-          const latestRef = useRef({ tuning: lumiereTuning, paused, showText, staticMode, audioPower, audioBands, renderScale });
-          latestRef.current = { tuning: lumiereTuning, paused, showText, staticMode, audioPower, audioBands, renderScale };
+          const latestRef = useRef({ tuning: lumiereTuning, paused, showText, staticMode, audioPower: audioPower2, audioBands, renderScale });
+          latestRef.current = { tuning: lumiereTuning, paused, showText, staticMode, audioPower: audioPower2, audioBands, renderScale };
           const metadataRef = useRef({ title: songTitle, artist: songArtist, album: songAlbum });
           metadataRef.current = { title: songTitle, artist: songArtist, album: songAlbum };
           const committedSong = useVisualizerSongCommit({
             seed,
             lines,
-            currentTime,
+            currentTime: currentTime2,
             readyGraceMs: 3e3
           });
           const committedSeed = committedSong.seed;
@@ -90956,7 +91255,7 @@ function __mpStylesBundle() {
             [committedLines, committedSeed, seamlessTransitions]
           );
           const { activeLine: activeLine2, recentCompletedLine, nextLines } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -90969,7 +91268,7 @@ function __mpStylesBundle() {
             hostRef,
             label: "Lumiere",
             // 只有真正需要新 WebGL 上下文的输入（抗锯齿只能建上下文时定）；歌、tuning、分辨率、暂停、静态模式都就地推给运行时。
-            rebuildKey: [currentTime, antialias],
+            rebuildKey: [currentTime2, antialias],
             song: songContext,
             // 场景同步建，主题图标线稿只画已加载的图标：建运行时和换歌前先把这首歌的主题图标加载好。
             create: async (host2, song, signal) => {
@@ -90982,7 +91281,7 @@ function __mpStylesBundle() {
                 host: host2,
                 song,
                 tuning: latest.tuning,
-                currentTime,
+                currentTime: currentTime2,
                 audioPower: latest.audioPower,
                 audioBands: latest.audioBands,
                 staticMode: latest.staticMode,
@@ -91023,17 +91322,17 @@ function __mpStylesBundle() {
             runtimeRef.current?.setStaticMode(staticMode);
           }, [staticMode, runtimeRef]);
           useEffect(() => {
-            runtimeRef.current?.setAudioSources(audioPower, audioBands);
-          }, [audioPower, audioBands, runtimeRef]);
+            runtimeRef.current?.setAudioSources(audioPower2, audioBands);
+          }, [audioPower2, audioBands, runtimeRef]);
           useEffect(() => {
             runtimeRef.current?.setSongMetadata(metadataRef.current);
           }, [songAlbum, songArtist, songTitle, runtimeRef]);
           useEffect(() => {
             runtimeRef.current?.setPaused(paused);
           }, [paused, runtimeRef]);
-          useEffect(() => currentTime.on("change", () => {
+          useEffect(() => currentTime2.on("change", () => {
             if (paused) runtimeRef.current?.renderOnce();
-          }), [currentTime, paused, runtimeRef]);
+          }), [currentTime2, paused, runtimeRef]);
           const fallbackFontFamily = resolveThemeFontStack(theme);
           const fallbackFontWeight = resolveThemeFontWeight(theme, 500);
           const subtitleFontSizes = resolveSubtitleFontSizes(lyricsFontScale);
@@ -91043,7 +91342,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: [
@@ -93868,8 +94167,8 @@ function __mpStylesBundle() {
           for (let i = 0; i <= xTicks; i += 1) {
             const x = left + (right - left) * i / xTicks;
             const major = i % 8 === 0;
-            const mid = i % 4 === 0;
-            const len2 = major ? 12 : mid ? 7 : 4;
+            const mid2 = i % 4 === 0;
+            const len2 = major ? 12 : mid2 ? 7 : 4;
             const color = major ? secondary : primary;
             target.moveTo(x, top).lineTo(x, top + len2).stroke({ color, width: 1, alpha: major ? 0.55 : 0.32 });
             target.moveTo(x, bottom).lineTo(x, bottom - len2).stroke({ color, width: 1, alpha: major ? 0.55 : 0.32 });
@@ -93898,8 +94197,8 @@ function __mpStylesBundle() {
           corners.forEach(([cx3, cy3, start, end], index) => {
             arcFrom(cx3, cy3, arcR, start, end).stroke({ color: primary, width: 2, alpha: 0.5 });
             arcFrom(cx3, cy3, arcR * 0.72, start, end).stroke({ color: primary, width: 1, alpha: 0.25 });
-            const mid = (start + end) / 2;
-            target.circle(cx3 + Math.cos(mid) * arcR, cy3 + Math.sin(mid) * arcR, 2).fill({ color: index % 2 === 0 ? secondary : primary, alpha: 0.6 });
+            const mid2 = (start + end) / 2;
+            target.circle(cx3 + Math.cos(mid2) * arcR, cy3 + Math.sin(mid2) * arcR, 2).fill({ color: index % 2 === 0 ? secondary : primary, alpha: 0.6 });
           });
           target.circle(0, -hh3 + marginY, 2).fill({ color: primary, alpha: 0.45 });
           target.circle(-hw2 + marginX, 0, 2).fill({ color: primary, alpha: 0.45 });
@@ -94289,16 +94588,6 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/stores/motionSignals.ts
-    var beatImpact, downbeatImpact;
-    var init_motionSignals = __esm({
-      "folia/src/stores/motionSignals.ts"() {
-        init_framer_motion();
-        beatImpact = motionValue(0);
-        downbeatImpact = motionValue(0);
-      }
-    });
-  
     // folia/src/components/visualizer/sonnet/sonnetBeatFx.ts
     var SONNET_BEAT_FX, SONNET_BEAT_FX_NO_ACCENT, resolveSonnetBeatFxAccent, normalizeLevel, resolveSonnetBeatFxFrame, isSonnetBeatFxActive, createSonnetBeatFxReader, resolveSonnetLineFlashAlpha, resolveSonnetIconOnsetPop, resolveSonnetIconPopScale, applySonnetBeatFxLayers, restoreSonnetBeatFxLayers;
     var init_sonnetBeatFx = __esm({
@@ -94349,8 +94638,8 @@ function __mpStylesBundle() {
               smoothedTreble = 0;
               return null;
             }
-            const treble = isBeatFxHearing() ? normalizeLevel(audioBands?.treble?.get() ?? 0) : 0;
-            const target = Math.min(1, Math.max(0, (treble - 0.04) / 0.35));
+            const treble2 = isBeatFxHearing() ? normalizeLevel(audioBands?.treble?.get() ?? 0) : 0;
+            const target = Math.min(1, Math.max(0, (treble2 - 0.04) / 0.35));
             smoothedTreble += (target - smoothedTreble) * (target > smoothedTreble ? 0.25 : 0.08);
             const beat = getBeatFxLastBeat();
             const downbeat = getBeatFxLastDownbeat();
@@ -94898,7 +95187,7 @@ function __mpStylesBundle() {
           container.addChild(particleLayer);
           container.particleLayer = particleLayer;
           container.decorVariant = resolveSonnetBackgroundDecorVariant(seed);
-          container.updateTime = (time, cues, startTime, endTime, audioBass = 0, audioPower = 0, audioVocal = 0) => {
+          container.updateTime = (time, cues, startTime, endTime, audioBass = 0, audioPower2 = 0, audioVocal = 0) => {
             let targetFinishTime = endTime;
             if (cues.length > 0) {
               const lastWordStart = cues[cues.length - 1].at;
@@ -94922,7 +95211,7 @@ function __mpStylesBundle() {
             const onsetK = onsetPop ? resolveSonnetIconOnsetPop(time, cues) : 0;
             const onsetScale = onsetPop ? resolveSonnetIconPopScale(onsetK) : 1;
             if (!onsetPop) {
-              const audioEnergy = normalizeAudioLevel(audioBass) * 0.34 + normalizeAudioLevel(audioVocal) * 0.52 + normalizeAudioLevel(audioPower) * 0.14;
+              const audioEnergy = normalizeAudioLevel(audioBass) * 0.34 + normalizeAudioLevel(audioVocal) * 0.52 + normalizeAudioLevel(audioPower2) * 0.14;
               const gatedEnergy = Math.max(0, (audioEnergy - 0.08) / 0.92);
               const targetIconAudio = Math.min(1, Math.pow(gatedEnergy, 0.68) * 1.35);
               const smoothing = targetIconAudio > smoothedIconAudio ? 0.34 : 0.16;
@@ -98225,7 +98514,7 @@ function __mpStylesBundle() {
             view.mgFixedGeoLayer.rotation = -view.container.rotation;
           }
           const audioBass = audioBands?.bass?.get() ?? 0;
-          const audioPower = audioPowerValue?.get() ?? 0;
+          const audioPower2 = audioPowerValue?.get() ?? 0;
           const audioVocal = audioBands?.vocal?.get() ?? 0;
           if (view.mgLayer.updateTime) {
             view.mgLayer.updateTime(
@@ -98234,7 +98523,7 @@ function __mpStylesBundle() {
               view.shot.startTime,
               view.shot.endTime,
               audioBass,
-              audioPower,
+              audioPower2,
               audioVocal
             );
           }
@@ -99271,7 +99560,7 @@ function __mpStylesBundle() {
         init_runtime();
         init_songHandover();
         init_mods();
-        init_useVisualizerSettingsStore();
+        init_useVisualizerSettingsStore2();
         init_beatEffects();
         init_VisualizerShell();
         init_VisualizerSubtitleOverlay();
@@ -99280,11 +99569,11 @@ function __mpStylesBundle() {
         EMPTY_SONNET_LINES = [];
         VisualizerSonnet = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             lyricsFontScale = 1,
@@ -99320,7 +99609,7 @@ function __mpStylesBundle() {
           const antialias = resolveLyricAntialias(antialiasMode, !sonnetTuning.postProcessEnabled);
           const renderScaleRef = useRef(renderScale);
           renderScaleRef.current = renderScale;
-          const smartBeatEnabled = useVisualizerSettingsStore((state) => smartBeatActive(state.smartBeat));
+          const smartBeatEnabled = useVisualizerSettingsStore2((state2) => smartBeatActive(state2.smartBeat));
           const smartBeatEnabledRef = useRef(smartBeatEnabled);
           smartBeatEnabledRef.current = smartBeatEnabled;
           const latestSongMetadataRef = useRef({
@@ -99337,7 +99626,7 @@ function __mpStylesBundle() {
           const committedSong = useVisualizerSongCommit({
             seed,
             lines,
-            currentTime,
+            currentTime: currentTime2,
             readyGraceMs: 3e3
           });
           const committedSeed = committedSong.seed;
@@ -99364,7 +99653,7 @@ function __mpStylesBundle() {
             [programLines, committedSeed]
           );
           const { activeLine: activeLine2, recentCompletedLine, nextLines } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -99383,7 +99672,7 @@ function __mpStylesBundle() {
             // goes through setTuning, which rebuilds the scenes on the live context. The 分辨率 multiplier
             // is pushed in place through setRenderScale.
             rebuildKey: [
-              currentTime,
+              currentTime2,
               lyricsFontScale,
               sonnetTuning.textureResolution,
               antialias,
@@ -99408,8 +99697,8 @@ function __mpStylesBundle() {
                 antialias,
                 antialiasMode,
                 smartBeatEnabled: smartBeatEnabledRef.current,
-                currentTime,
-                audioPower,
+                currentTime: currentTime2,
+                audioPower: audioPower2,
                 audioBands,
                 lyricsFontScale,
                 staticMode,
@@ -99450,9 +99739,9 @@ function __mpStylesBundle() {
           useEffect(() => {
             runtimeRef.current?.setModulation(modulation);
           }, [modulation]);
-          useEffect(() => currentTime.on("change", () => {
+          useEffect(() => currentTime2.on("change", () => {
             if (paused) runtimeRef.current?.renderOnce();
-          }), [currentTime, paused]);
+          }), [currentTime2, paused]);
           const fallbackFontFamily = resolveThemeFontStack(theme);
           const fallbackFontWeight = resolveThemeFontWeight(theme, 600);
           const finalLine = lines.at(-1);
@@ -99461,7 +99750,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: [
@@ -106028,10 +106317,10 @@ function __mpStylesBundle() {
         clamp0111 = (value) => Math.min(1, Math.max(0, value));
         mix5 = (a, b, k) => a + (b - a) * k;
         seededRandom2 = (seed) => {
-          let state = seed * 2654435761 + 12345 >>> 0 || 1;
+          let state2 = seed * 2654435761 + 12345 >>> 0 || 1;
           return () => {
-            state = state * 1664525 + 1013904223 >>> 0;
-            return state / 4294967296;
+            state2 = state2 * 1664525 + 1013904223 >>> 0;
+            return state2 / 4294967296;
           };
         };
         tileableNoise = (seed) => {
@@ -107332,11 +107621,11 @@ function __mpStylesBundle() {
         EMPTY_TEMPERA_LINES = [];
         VisualizerTempera = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             lyricsFontScale = 1,
@@ -107386,7 +107675,7 @@ function __mpStylesBundle() {
           const committedSong = useVisualizerSongCommit({
             seed,
             lines,
-            currentTime,
+            currentTime: currentTime2,
             readyGraceMs: 3e3
           });
           const committedSeed = committedSong.seed;
@@ -107414,7 +107703,7 @@ function __mpStylesBundle() {
             [programLines, committedSeed, wholeLineLyrics]
           );
           const { activeLine: activeLine2, recentCompletedLine, nextLines } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -107474,7 +107763,7 @@ function __mpStylesBundle() {
             // handed to the live runtime instead - see TemperaPixiRuntime.swapSong. Whether the canvas
             // is antialiased is fixed when the context is made: post-processing decides it unless the
             // 抗锯齿 setting forces it. The 分辨率 multiplier is pushed in place (setRenderScale).
-            rebuildKey: [currentTime, imageBlobs, lyricsFontScale, staticMode, antialias],
+            rebuildKey: [currentTime2, imageBlobs, lyricsFontScale, staticMode, antialias],
             song: songContext,
             create: async (host2, song, signal) => {
               const { TemperaPixiRuntime: TemperaPixiRuntime2 } = await Promise.resolve().then(() => (init_createTemperaPixiRuntime(), createTemperaPixiRuntime_exports));
@@ -107487,7 +107776,7 @@ function __mpStylesBundle() {
                 tuning: temperaTuningRef.current,
                 renderScale: renderScaleRef.current,
                 antialias,
-                currentTime,
+                currentTime: currentTime2,
                 lyricsFontScale,
                 staticMode,
                 coverColors: song.coverColors,
@@ -107520,9 +107809,9 @@ function __mpStylesBundle() {
           useEffect(() => {
             runtimeRef.current?.setPaused(paused);
           }, [paused]);
-          useEffect(() => currentTime.on("change", () => {
+          useEffect(() => currentTime2.on("change", () => {
             if (paused) runtimeRef.current?.renderOnce();
-          }), [currentTime, paused]);
+          }), [currentTime2, paused]);
           const fallbackFontFamily = resolveThemeFontStack(theme);
           const fallbackFontWeight = resolveThemeFontWeight(theme, 600);
           const finalLine = lines.at(-1);
@@ -107531,7 +107820,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: [
@@ -112365,8 +112654,8 @@ function __mpStylesBundle() {
             return rank;
           }
           if (fx3 === "zoom" || fx3 === "burst") {
-            const mid = (count - 1) / 2;
-            return order.map((index) => Math.round(Math.abs(index - mid) * 2) / 2);
+            const mid2 = (count - 1) / 2;
+            return order.map((index) => Math.round(Math.abs(index - mid2) * 2) / 2);
           }
           return order;
         };
@@ -115301,14 +115590,14 @@ function __mpStylesBundle() {
             const visible = to3 - from > 2e-3 && alpha > 0.01;
             sprite.visible = visible;
             if (!visible) return;
-            const mid = (from + to3) / 2 * length2;
+            const mid2 = (from + to3) / 2 * length2;
             const len2 = (to3 - from) * length2;
             if (vertical) {
-              sprite.position.set(x, y + mid);
+              sprite.position.set(x, y + mid2);
               sprite.width = height;
               sprite.height = len2;
             } else {
-              sprite.position.set(x + mid, y);
+              sprite.position.set(x + mid2, y);
               sprite.width = len2;
               sprite.height = height;
             }
@@ -116829,7 +117118,7 @@ function __mpStylesBundle() {
             const ornFront = new pixi.Container();
             const collageBack = new pixi.Container();
             const collageFront = new pixi.Container();
-            const mid = new pixi.Container();
+            const mid2 = new pixi.Container();
             container.addChild(fireworksHolder, ornBack, collageBack);
             const text = shot.line && !shot.isBridge ? createHanabiText({
               pixi,
@@ -116853,10 +117142,10 @@ function __mpStylesBundle() {
             if (text) {
               container.addChild(text.view);
               const glyphParent = text.glyphs.parent;
-              if (glyphParent) glyphParent.addChildAt(mid, glyphParent.getChildIndex(text.glyphs));
-              else container.addChild(mid);
+              if (glyphParent) glyphParent.addChildAt(mid2, glyphParent.getChildIndex(text.glyphs));
+              else container.addChild(mid2);
             } else {
-              container.addChild(mid);
+              container.addChild(mid2);
             }
             container.addChild(ornFront, collageFront);
             const holder = new pixi.Container();
@@ -116915,7 +117204,7 @@ function __mpStylesBundle() {
               collageBack,
               collageFront,
               collage,
-              mid,
+              mid: mid2,
               text,
               bursts,
               launches,
@@ -118212,11 +118501,11 @@ function __mpStylesBundle() {
         loadHanabiIcons = (theme) => loadLucideIcons([...theme.lyricsIcons ?? [], HANABI_FALLBACK_ICON]);
         VisualizerHanabi = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             lyricsFontScale = 1,
@@ -118250,7 +118539,7 @@ function __mpStylesBundle() {
           const committedSong = useVisualizerSongCommit({
             seed,
             lines,
-            currentTime,
+            currentTime: currentTime2,
             readyGraceMs: 3e3
           });
           const committedSeed = committedSong.seed;
@@ -118260,7 +118549,7 @@ function __mpStylesBundle() {
             [committedLines, committedSeed]
           );
           const { activeLine: activeLine2, recentCompletedLine, nextLines } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -118273,7 +118562,7 @@ function __mpStylesBundle() {
             hostRef,
             label: "Hanabi",
             // 只有真正需要新 WebGL 上下文的输入（抗锯齿只能建上下文时定）；歌、tuning、分辨率、暂停、静态模式都就地推给运行时。
-            rebuildKey: [currentTime, antialias],
+            rebuildKey: [currentTime2, antialias],
             song: songContext,
             create: async (host2, song, signal) => {
               const [{ HanabiPixiRuntime: HanabiPixiRuntime2 }] = await Promise.all([
@@ -118285,7 +118574,7 @@ function __mpStylesBundle() {
                 host: host2,
                 song,
                 tuning: latest.tuning,
-                currentTime,
+                currentTime: currentTime2,
                 staticMode: latest.staticMode,
                 showText: latest.showText,
                 paused: latest.paused,
@@ -118328,9 +118617,9 @@ function __mpStylesBundle() {
           useEffect(() => {
             runtimeRef.current?.setPaused(paused);
           }, [paused, runtimeRef]);
-          useEffect(() => currentTime.on("change", () => {
+          useEffect(() => currentTime2.on("change", () => {
             if (paused) runtimeRef.current?.renderOnce();
-          }), [currentTime, paused, runtimeRef]);
+          }), [currentTime2, paused, runtimeRef]);
           const fallbackFontFamily = resolveThemeFontStack(theme);
           const fallbackFontWeight = resolveThemeFontWeight(theme, 700);
           const subtitleFontSizes = resolveSubtitleFontSizes(lyricsFontScale);
@@ -118340,7 +118629,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: [
@@ -121645,9 +121934,9 @@ function __mpStylesBundle() {
             const u = along[i] / 65534 * total;
             let lo3 = 0, hi3 = spans.length - 1;
             while (lo3 < hi3) {
-              const mid = lo3 + hi3 + 1 >> 1;
-              if (spans[mid].start <= u) lo3 = mid;
-              else hi3 = mid - 1;
+              const mid2 = lo3 + hi3 + 1 >> 1;
+              if (spans[mid2].start <= u) lo3 = mid2;
+              else hi3 = mid2 - 1;
             }
             const sp3 = spans[lo3], h = sp3.len / (sp3.n - 1);
             const j = Math.max(0, Math.min(sp3.n - 1, Math.round((u - sp3.start) / h)));
@@ -122817,12 +123106,12 @@ function __mpStylesBundle() {
               this.lastBucket = bucket - Math.ceil(life / BUCKET);
             }
             if (density2 > 0) {
-              const k = Math.min(W4, H4) / 720, vocal = this.vocal;
+              const k = Math.min(W4, H4) / 720, vocal2 = this.vocal;
               const rateOf = (e) => (0.15 + 7 * e * e) * density2 * BUCKET;
               const live = rateOf(energy);
               for (let b = this.lastBucket + 1; b <= bucket; b += 1) {
                 const rnd = createVisualizerRng(mixVisualizerSeed(this.seed + b, 23249));
-                if (rnd() >= (vocal && (b < 0 || b >= this.vocalFrom) ? rateOf(b >= 0 && b < vocal.length ? vocal[b] : 0) * this.loud : live)) continue;
+                if (rnd() >= (vocal2 && (b < 0 || b >= this.vocalFrom) ? rateOf(b >= 0 && b < vocal2.length ? vocal2[b] : 0) * this.loud : live)) continue;
                 this.small.push({ t: (b + rnd()) * BUCKET, x: W4 * (0.03 + 0.94 * rnd()), y: H4 * (0.03 + 0.94 * rnd()), R: (2 + rnd() * 3.5) * k, big: false, sat: null, seed: rnd() * 100 });
               }
             }
@@ -125623,11 +125912,11 @@ function __mpStylesBundle() {
         EMPTY_LINES2 = [];
         VisualizerNebbia = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             lyricsFontScale = 1,
@@ -125660,7 +125949,7 @@ function __mpStylesBundle() {
           const seeThrough = nebbiaSeesThrough(nebbiaTuning, props.background, props.isPreviewMode);
           const scene = nebbiaWindowScene(nebbiaTuning.behind);
           const glass = nebbiaTuning.glass;
-          const committed = useVisualizerSongCommit({ seed, lines, currentTime, readyGraceMs: 3e3 });
+          const committed = useVisualizerSongCommit({ seed, lines, currentTime: currentTime2, readyGraceMs: 3e3 });
           const committedLines = committed.isInstrumental ? EMPTY_LINES2 : committed.lines;
           const song = useMemo(
             () => ({ lines: committedLines, seed: committed.seed ?? "nebbia", title: songTitle, artist: songArtist }),
@@ -125679,7 +125968,7 @@ function __mpStylesBundle() {
                 seeThrough,
                 scene,
                 glass,
-                currentTime,
+                currentTime: currentTime2,
                 vocal: audioBands.vocal,
                 onFirstFrame: () => {
                   setDrawn(true);
@@ -125710,7 +125999,7 @@ function __mpStylesBundle() {
               runtimeRef.current = null;
               runtime.destroy();
             };
-          }, [audioBands.vocal, currentTime, generation, glass, scene, seeThrough]);
+          }, [audioBands.vocal, currentTime2, generation, glass, scene, seeThrough]);
           useEffect(() => {
             runtimeRef.current?.setSong(song);
           }, [song]);
@@ -125735,17 +126024,17 @@ function __mpStylesBundle() {
           useEffect(() => {
             runtimeRef.current?.setPlayback(paused, staticMode);
           }, [paused, staticMode]);
-          useEffect(() => currentTime.on("change", () => {
+          useEffect(() => currentTime2.on("change", () => {
             if (paused) runtimeRef.current?.requestFrame();
-          }), [currentTime, paused]);
+          }), [currentTime2, paused]);
           const { activeLine: activeLine2, recentCompletedLine, nextLines } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
           });
           const subtitleFontSizes = resolveSubtitleFontSizes(lyricsFontScale);
-          return /* @__PURE__ */ jsxs(VisualizerShell_default, { theme, audioPower, audioBands, sharedProps: props, renderBackground: seeThrough, children: [
+          return /* @__PURE__ */ jsxs(VisualizerShell_default, { theme, audioPower: audioPower2, audioBands, sharedProps: props, renderBackground: seeThrough, children: [
             /* @__PURE__ */ jsxs("div", { className: "pointer-events-none absolute inset-0 z-10 overflow-hidden", style: { background: seeThrough ? void 0 : "#05070a" }, children: [
               /* @__PURE__ */ jsx("div", { ref: hostRef, className: "absolute inset-0", "aria-hidden": "true", ...drawn ? {} : { [ARRIVING_MARK]: "" } }),
               failed && /* @__PURE__ */ jsx(
@@ -133024,8 +133313,8 @@ function __mpStylesBundle() {
       "folia/src/components/visualizer/diorama/dioramaSequencer.ts"() {
         init_cameraPath();
         createSequencerState = () => ({ segments: [], nextGlobalStart: 0 });
-        activeSegment = (state) => state.segments[state.segments.length - 1] ?? null;
-        appendSegment = (state, input) => {
+        activeSegment = (state2) => state2.segments[state2.segments.length - 1] ?? null;
+        appendSegment = (state2, input) => {
           const raw = buildDioramaPath(input.lines.length, input.seed);
           const frames = translateFrames(raw, input.placementOrigin);
           const span3 = Math.max(input.lines.length, 1);
@@ -133035,29 +133324,29 @@ function __mpStylesBundle() {
             round: input.round,
             lines: input.lines,
             frames,
-            globalStart: state.nextGlobalStart,
+            globalStart: state2.nextGlobalStart,
             span: span3,
             placementOrigin: input.placementOrigin,
             linesEpoch: 0
           };
-          state.segments.push(segment2);
-          state.nextGlobalStart += span3;
+          state2.segments.push(segment2);
+          state2.nextGlobalStart += span3;
           return segment2;
         };
-        updateActiveSegmentLines = (state, lines) => {
-          const seg = state.segments[state.segments.length - 1];
+        updateActiveSegmentLines = (state2, lines) => {
+          const seg = state2.segments[state2.segments.length - 1];
           if (!seg) return;
           const raw = buildDioramaPath(lines.length, seg.seed);
           const span3 = Math.max(lines.length, 1);
-          state.nextGlobalStart += span3 - seg.span;
+          state2.nextGlobalStart += span3 - seg.span;
           seg.lines = lines;
           seg.frames = translateFrames(raw, seg.placementOrigin);
           seg.span = span3;
           seg.linesEpoch += 1;
         };
-        totalGlobalLines = (state) => state.nextGlobalStart;
-        resolveGlobal = (state, globalIndex) => {
-          for (const segment2 of state.segments) {
+        totalGlobalLines = (state2) => state2.nextGlobalStart;
+        resolveGlobal = (state2, globalIndex) => {
+          for (const segment2 of state2.segments) {
             const localIndex = globalIndex - segment2.globalStart;
             if (localIndex >= 0 && localIndex < segment2.span) {
               return {
@@ -133070,9 +133359,9 @@ function __mpStylesBundle() {
           }
           return null;
         };
-        pruneSegments = (state, keepFromGlobal) => {
-          if (state.segments.length <= 1) return;
-          state.segments = state.segments.filter(
+        pruneSegments = (state2, keepFromGlobal) => {
+          if (state2.segments.length <= 1) return;
+          state2.segments = state2.segments.filter(
             (segment2) => segment2.globalStart + segment2.span - 1 >= keepFromGlobal
           );
         };
@@ -133195,7 +133484,7 @@ function __mpStylesBundle() {
           return revealed / timeline.length;
         };
         CameraRig = ({
-          currentTime,
+          currentTime: currentTime2,
           sequencer,
           globalIndex,
           activeLineWidthRef,
@@ -133231,9 +133520,9 @@ function __mpStylesBundle() {
             () => getDioramaTextPlacement(resolved?.localIndex ?? 0, resolved?.segment.seed, motion2.weaveScale),
             [resolved, motion2.weaveScale]
           );
-          Og3((state, delta) => {
+          Og3((state2, delta) => {
             if (!resolved) return;
-            const now = currentTime.get();
+            const now = currentTime2.get();
             const wordProgress = line2 ? resolveWordProgress(line2, timeline, now) : 0;
             let progress = line2 ? 1 : 0;
             if (line2) {
@@ -133241,7 +133530,7 @@ function __mpStylesBundle() {
               const span3 = renderEndTime - line2.startTime;
               progress = span3 > 0 ? clamp0117((now - line2.startTime) / span3) : now >= line2.startTime ? 1 : 0;
             }
-            const camera = state.camera;
+            const camera = state2.camera;
             const aspect = camera.isPerspectiveCamera ? camera.aspect : 1;
             const fov = camera.isPerspectiveCamera ? camera.fov : 55;
             const visibleHalf = frameHalfWidth(DIORAMA_HERO_DISTANCE, fov, aspect) * DIORAMA_SAFE_FRAME_FRACTION;
@@ -133278,7 +133567,7 @@ function __mpStylesBundle() {
             if (transitionEpoch !== flight.epoch && transitionEpoch > 0) {
               flight.epoch = transitionEpoch;
               flight.flying = true;
-              flight.start = state.clock.elapsedTime;
+              flight.start = state2.clock.elapsedTime;
               _flightTo.set(poseX, poseY, poseZ);
               const perp = flightPerp(posRef.current, _flightTo);
               flight.perp.set(perp.x, perp.y, perp.z);
@@ -133288,7 +133577,7 @@ function __mpStylesBundle() {
             let flying = false;
             let te = 1;
             if (flight.flying) {
-              te = (state.clock.elapsedTime - flight.start) / TRANSITION_DURATION;
+              te = (state2.clock.elapsedTime - flight.start) / TRANSITION_DURATION;
               if (te >= 1) flight.flying = false;
               else flying = true;
             }
@@ -133833,27 +134122,27 @@ function __mpStylesBundle() {
         MIN_PEAK = 0.22;
         TRIGGER_HIGH = 0.42;
         TRIGGER_LOW = 0.2;
-        stepDioramaBandTracker = (state, level, delta) => {
+        stepDioramaBandTracker = (state2, level, delta) => {
           const safe = clamp0118(level);
-          if (!state.primed) {
-            state.fast = safe;
-            state.floor = safe;
-            state.peak = safe;
-            state.primed = true;
+          if (!state2.primed) {
+            state2.fast = safe;
+            state2.floor = safe;
+            state2.peak = safe;
+            state2.primed = true;
           } else {
-            state.fast = stepDioramaEnvelope(state.fast, safe, FAST_ATTACK, FAST_RELEASE, delta);
-            state.floor = stepDioramaEnvelope(state.floor, safe, FLOOR_RISE, FLOOR_FALL, delta);
-            state.peak = stepDioramaEnvelope(state.peak, safe, PEAK_RISE, PEAK_FALL, delta);
+            state2.fast = stepDioramaEnvelope(state2.fast, safe, FAST_ATTACK, FAST_RELEASE, delta);
+            state2.floor = stepDioramaEnvelope(state2.floor, safe, FLOOR_RISE, FLOOR_FALL, delta);
+            state2.peak = stepDioramaEnvelope(state2.peak, safe, PEAK_RISE, PEAK_FALL, delta);
           }
-          const range = Math.max(MIN_RANGE, state.peak - state.floor);
-          const transient = clamp0118((state.fast - state.floor) / range);
-          const sustained = clamp0118(state.fast / Math.max(MIN_PEAK, state.peak));
+          const range = Math.max(MIN_RANGE, state2.peak - state2.floor);
+          const transient = clamp0118((state2.fast - state2.floor) / range);
+          const sustained = clamp0118(state2.fast / Math.max(MIN_PEAK, state2.peak));
           let onset = false;
-          if (!state.armed && transient >= TRIGGER_HIGH) {
-            state.armed = true;
+          if (!state2.armed && transient >= TRIGGER_HIGH) {
+            state2.armed = true;
             onset = true;
-          } else if (state.armed && transient <= TRIGGER_LOW) {
-            state.armed = false;
+          } else if (state2.armed && transient <= TRIGGER_LOW) {
+            state2.armed = false;
           }
           return { transient, sustained, onset };
         };
@@ -133868,13 +134157,13 @@ function __mpStylesBundle() {
           const amount = Math.min(1, Math.max(0, (value - edge0) / (edge1 - edge0)));
           return amount * amount * (3 - 2 * amount);
         };
-        resolveDioramaParticleAudioResponse = (bass, mid) => ({
-          flowSpeed: Math.min(1.55, 0.3 + clamp0118(bass.sustained) * 1.25),
+        resolveDioramaParticleAudioResponse = (bass2, mid2) => ({
+          flowSpeed: Math.min(1.55, 0.3 + clamp0118(bass2.sustained) * 1.25),
           // A gentle whole-body breath on the beat - deliberately small so the wave field, not an overall scale
           // pump, carries the motion (the previous 1.44 pump read as "too exaggerated").
           clusterPulse: Math.min(
             DIORAMA_PARTICLE_AUDIO_SCALE_MAX,
-            1 + smoothstep3(0.1, 0.9, bass.transient) * 0.14 + smoothstep3(0.15, 0.95, mid.transient) * 0.05
+            1 + smoothstep3(0.1, 0.9, bass2.transient) * 0.14 + smoothstep3(0.15, 0.95, mid2.transient) * 0.05
           )
         });
         DIORAMA_CORRIDOR_PULSE_SHARE = 0.12;
@@ -133883,18 +134172,18 @@ function __mpStylesBundle() {
           value: 1,
           velocity: 0
         });
-        stepDioramaParticleElasticResponse = (state, target, delta) => {
+        stepDioramaParticleElasticResponse = (state2, target, delta) => {
           let remaining = Math.min(0.1, Math.max(0, delta));
           const safeTarget = Math.min(DIORAMA_PARTICLE_AUDIO_SCALE_MAX, Math.max(0.9, target));
           while (remaining > 0) {
             const step = Math.min(1 / 240, remaining);
-            const acceleration = (safeTarget - state.value) * 150 - state.velocity * 15;
-            state.velocity += acceleration * step;
-            state.value += state.velocity * step;
+            const acceleration = (safeTarget - state2.value) * 150 - state2.velocity * 15;
+            state2.velocity += acceleration * step;
+            state2.value += state2.velocity * step;
             remaining -= step;
           }
-          state.value = Math.min(DIORAMA_PARTICLE_AUDIO_SCALE_MAX, Math.max(0.9, state.value));
-          return state.value;
+          state2.value = Math.min(DIORAMA_PARTICLE_AUDIO_SCALE_MAX, Math.max(0.9, state2.value));
+          return state2.value;
         };
       }
     });
@@ -134604,7 +134893,7 @@ function __mpStylesBundle() {
           density: density2,
           particleGlowEnabled,
           particleGlowIntensity,
-          currentTime,
+          currentTime: currentTime2,
           audioBands,
           audioLevel,
           primaryColor,
@@ -134668,15 +134957,15 @@ function __mpStylesBundle() {
             const midTarget = Math.min(1, (audioBands.lowMid.get() * 0.5 + audioBands.mid.get() * 0.5) / 255);
             const trebleTarget = Math.min(1, audioBands.treble.get() / 255);
             const trackers = trackersRef.current;
-            const bass = stepDioramaBandTracker(trackers[0], bassTarget, delta);
-            const mid = stepDioramaBandTracker(trackers[1], midTarget, delta);
-            const treble = stepDioramaBandTracker(trackers[2], trebleTarget, delta);
-            const bands = [bass, mid, treble];
-            const response = resolveDioramaParticleAudioResponse(bass, mid);
+            const bass2 = stepDioramaBandTracker(trackers[0], bassTarget, delta);
+            const mid2 = stepDioramaBandTracker(trackers[1], midTarget, delta);
+            const treble2 = stepDioramaBandTracker(trackers[2], trebleTarget, delta);
+            const bands = [bass2, mid2, treble2];
+            const response = resolveDioramaParticleAudioResponse(bass2, mid2);
             const beatTriggers = stepDioramaBeatCounter(beatCounterRef.current, getBeatFxFiredCounts());
             const beatFxActive = isBeatFxReady();
             const gain = Math.max(0, audioLevel);
-            const playbackTime = Math.max(0, currentTime.get());
+            const playbackTime = Math.max(0, currentTime2.get());
             const previousPlaybackTime = previousPlaybackTimeRef.current;
             const playbackDelta = previousPlaybackTime == null ? 0 : playbackTime - previousPlaybackTime;
             const playbackDiscontinuity = previousPlaybackTime == null || playbackDelta < -0.05 || playbackDelta > 0.5;
@@ -134697,14 +134986,14 @@ function __mpStylesBundle() {
                 spawnRipple(pool, index, signal.transient, flowTimeRef.current, isCorridor, readHeadAlong);
               });
               if (beatFxActive) {
-                const intensities = getBeatFxIntensities();
+                const intensities2 = getBeatFxIntensities();
                 const trackScale = getBeatFxTrackScale();
-                if (beatTriggers.downbeat && intensities.downbeat > 0) {
-                  const ripple = resolveDioramaBeatRipple("downbeat", getBeatFxLastDownbeat(), trackScale, intensities.downbeat);
+                if (beatTriggers.downbeat && intensities2.downbeat > 0) {
+                  const ripple = resolveDioramaBeatRipple("downbeat", getBeatFxLastDownbeat(), trackScale, intensities2.downbeat);
                   if (ripple.strength > 0) spawnRipple(pool, ripple.index, ripple.strength, flowTimeRef.current, isCorridor, readHeadAlong);
                 }
-                if (beatTriggers.beat && intensities.beat > 0) {
-                  const ripple = resolveDioramaBeatRipple("beat", getBeatFxLastBeat(), trackScale, intensities.beat);
+                if (beatTriggers.beat && intensities2.beat > 0) {
+                  const ripple = resolveDioramaBeatRipple("beat", getBeatFxLastBeat(), trackScale, intensities2.beat);
                   if (ripple.strength > 0) spawnRipple(pool, ripple.index, ripple.strength, flowTimeRef.current, isCorridor, readHeadAlong);
                 }
               }
@@ -134723,12 +135012,12 @@ function __mpStylesBundle() {
             lockedSecondsRef.current = transitionActive ? 0 : Math.min(FORMATION_SETTLE_SECONDS, lockedSecondsRef.current + delta);
             const formationTarget = !transitionActive && lockedSecondsRef.current >= FORMATION_SETTLE_SECONDS ? 1 : 0;
             formationRef.current = stepDioramaEnvelope(formationRef.current, formationTarget, 1.5, 3.2, delta);
-            const amplitude = gain * (isCorridor ? Math.min(CORRIDOR_MAX_SWELL, CORRIDOR_QUIET_SWELL + bass.sustained * 0.18 + mid.sustained * 0.08) : CLOUD_SWELL);
+            const amplitude = gain * (isCorridor ? Math.min(CORRIDOR_MAX_SWELL, CORRIDOR_QUIET_SWELL + bass2.sustained * 0.18 + mid2.sustained * 0.08) : CLOUD_SWELL);
             const flow = isCorridor ? 1 : 0;
             const scatterDistance = isCorridor ? 6 : 1.4;
             const sizeBase = isCorridor ? 0.072 : 0.05;
             const sizeGain = isCorridor ? 0.34 : 0.3;
-            const centroid = Math.min(1, 0.2 + treble.sustained * 0.8);
+            const centroid = Math.min(1, 0.2 + treble2.sustained * 0.8);
             const viewportHeight = drawingBufferSizeRef.current.y;
             for (const target of [material, glowMaterial]) {
               const u = target.uniforms;
@@ -134737,10 +135026,10 @@ function __mpStylesBundle() {
               u.uAmplitude.value = amplitude;
               u.uMaxSwell.value = isCorridor ? CORRIDOR_MAX_SWELL_REACH : CLOUD_MAX_SWELL;
               u.uWaveNumberMax.value = waveNumberMax;
-              u.uDetail.value = Math.min(1, treble.sustained * gain);
+              u.uDetail.value = Math.min(1, treble2.sustained * gain);
               u.uRippleSource.value = pool.sources;
               u.uRippleShape.value = pool.shapes;
-              u.uOffsetGain.value = mid.sustained * gain;
+              u.uOffsetGain.value = mid2.sustained * gain;
               u.uFlow.value = flow;
               u.uFormation.value = formationRef.current;
               u.uScatter.value = scatterDistance;
@@ -135443,9 +135732,9 @@ function __mpStylesBundle() {
           sequencer,
           globalIndex,
           transitionOutgoingIndex,
-          currentTime,
+          currentTime: currentTime2,
           activeLineWidthRef,
-          audioPower,
+          audioPower: audioPower2,
           audioBands,
           motion: motion2,
           showLyrics,
@@ -135606,7 +135895,7 @@ function __mpStylesBundle() {
           if (transitionOutgoingIndex != null) {
             lineRasters.ensureOutgoing(transitionOutgoingIndex, visibleLines, fontStack, fontWeight);
           }
-          const scene = Fg3((state) => state.scene);
+          const scene = Fg3((state2) => state2.scene);
           useEffect(() => {
             const previous = scene.fog;
             scene.fog = new _o(colorTargets.bg.getHex(), FOG_NEAR, FOG_FAR);
@@ -135633,7 +135922,7 @@ function __mpStylesBundle() {
             if (sceneFog) sceneFog.color.copy(damped.bg);
             const audioK = motion2.audioLevel;
             const treble01 = Math.min(1, audioBands.treble.get() / 255) * audioK;
-            const power01 = Math.min(1, audioPower.get() / 255) * audioK;
+            const power01 = Math.min(1, audioPower2.get() / 255) * audioK;
             const trebleEnv = stepEnvelope(trebleEnvRef.current, treble01, 14, 3.2, delta);
             trebleEnvRef.current = trebleEnv;
             const powerEnv = stepEnvelope(powerEnvRef.current, power01, 18, 3.5, delta);
@@ -135701,7 +135990,7 @@ function __mpStylesBundle() {
               unitsGroup.scale.setScalar(fit);
               activeLineWidthRef.current = activeUnitsRaster.lineWidth * fit;
               const life = resolveTextLife(unitsGroup.position.distanceTo(camPos));
-              const now = currentTime.get();
+              const now = currentTime2.get();
               const fired = getBeatFxFiredCounts().beats;
               const beatFxOn = isBeatFxReady();
               if (beatFxOn && hopBeatsRef.current !== null && fired > hopBeatsRef.current) {
@@ -135767,8 +136056,8 @@ function __mpStylesBundle() {
                 density: particleDensity,
                 particleGlowEnabled,
                 particleGlowIntensity,
-                currentTime,
-                audioPower,
+                currentTime: currentTime2,
+                audioPower: audioPower2,
                 audioBands,
                 audioLevel: motion2.audioLevel,
                 primaryColor: colors.primary,
@@ -135932,12 +136221,12 @@ function __mpStylesBundle() {
         DIORAMA_DPR_RANGE = [1, 2];
         VisualizerDiorama = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
             subtitleTheme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             lyricsFontScale = 1,
@@ -135959,7 +136248,7 @@ function __mpStylesBundle() {
           const canvasAntialias = isPreviewMode ? true : resolveLyricAntialias(renderQuality.antialias, true);
           const firstFrameDrawn = useFirstFrameDrawn();
           const { activeLine: activeLine2, recentCompletedLine, nextLines } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines
           });
@@ -135988,7 +136277,7 @@ function __mpStylesBundle() {
             let sawReset = false;
             const startWall = performance.now();
             const watch = () => {
-              const t4 = currentTime.get();
+              const t4 = currentTime2.get();
               const capped = performance.now() - startWall >= READY_GRACE_MS2;
               if (!sawReset && t4 < 1) sawReset = true;
               if (sawReset && t4 >= INSTRUMENTAL_COMMIT_SECONDS2 || capped) {
@@ -135999,7 +136288,7 @@ function __mpStylesBundle() {
             };
             raf = requestAnimationFrame(watch);
             return () => cancelAnimationFrame(raf);
-          }, [seed, lyricsSig, committedSong.seed, committedSig, currentTime]);
+          }, [seed, lyricsSig, committedSong.seed, committedSig, currentTime2]);
           const gatedSeed = committedSong.seed;
           const gatedLines = committedSong.lines;
           const isInstrumental = gatedLines.length === 0;
@@ -136015,7 +136304,7 @@ function __mpStylesBundle() {
             instrumentalSeedRef.current = gatedSeed;
             let raf = 0;
             const tick = () => {
-              const t4 = currentTime.get();
+              const t4 = currentTime2.get();
               const idx = Math.min(
                 Math.max(Math.floor(t4 / INSTRUMENTAL_SECONDS_PER_FRAME2), 0),
                 INSTRUMENTAL_FRAMES - 1
@@ -136028,7 +136317,7 @@ function __mpStylesBundle() {
             };
             raf = requestAnimationFrame(tick);
             return () => cancelAnimationFrame(raf);
-          }, [isInstrumental, gatedSeed, currentTime]);
+          }, [isInstrumental, gatedSeed, currentTime2]);
           const instrumentalReadHead = instrumentalSeedRef.current === gatedSeed ? instrumentalIndex : 0;
           const onInterlude = !isInstrumental && currentLineIndex >= 0 && !!gatedLines[currentLineIndex] && isInterludeLine(gatedLines[currentLineIndex]);
           const effectiveLineIndex = isInstrumental ? instrumentalReadHead : onInterlude ? -1 : currentLineIndex;
@@ -136098,7 +136387,7 @@ function __mpStylesBundle() {
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               children: [
@@ -136115,7 +136404,7 @@ function __mpStylesBundle() {
                       /* @__PURE__ */ jsx(
                         CameraRig_default,
                         {
-                          currentTime,
+                          currentTime: currentTime2,
                           sequencer: seq,
                           globalIndex,
                           activeLineWidthRef,
@@ -136130,9 +136419,9 @@ function __mpStylesBundle() {
                           sequencer: seq,
                           globalIndex,
                           transitionOutgoingIndex: transition?.outgoingIndex ?? null,
-                          currentTime,
+                          currentTime: currentTime2,
                           activeLineWidthRef,
-                          audioPower,
+                          audioPower: audioPower2,
                           audioBands,
                           motion: motionParams,
                           showLyrics: showText,
@@ -136527,9 +136816,9 @@ function __mpStylesBundle() {
           let low = 0;
           let high = events.length;
           while (low < high) {
-            const mid = low + high >> 1;
-            if (events[mid].t < time) low = mid + 1;
-            else high = mid;
+            const mid2 = low + high >> 1;
+            if (events[mid2].t < time) low = mid2 + 1;
+            else high = mid2;
           }
           return low;
         };
@@ -137216,7 +137505,7 @@ function __mpStylesBundle() {
             }));
           }
           /** 圆弧：圆心、半径、弧的中点方向和半张角（默认整圆）。 */
-          arc(x, y, radius, mid = 0, half = Math.PI, weight = 1) {
+          arc(x, y, radius, mid2 = 0, half = Math.PI, weight = 1) {
             const [cx3, cy3] = this.at(x, y);
             const size = radius * this.scale / ARC_AT;
             this.shapes.push(staticMetaphorShape(METAPHOR_SHAPE_ARC, {
@@ -137224,7 +137513,7 @@ function __mpStylesBundle() {
               y: cy3,
               sx: size,
               sy: weight * this.heavy,
-              rot: mid + this.rot,
+              rot: mid2 + this.rot,
               param: Math.min(1, half / Math.PI),
               born: this.born(),
               ...this.mix
@@ -137311,10 +137600,10 @@ function __mpStylesBundle() {
           for (const [dx3, dy3] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
             pen.line(crossed[0] + dx3 * 0.1, crossed[1] + dy3 * 0.1, crossed[0] + dx3 * 0.24, crossed[1] + dy3 * 0.24);
           }
-          const mid = span2(rng, 0.9, 2.2);
-          pen.arc(0, 0, 1.08, mid, 0.5);
+          const mid2 = span2(rng, 0.9, 2.2);
+          pen.arc(0, 0, 1.08, mid2, 0.5);
           for (let tick = -2; tick <= 2; tick += 1) {
-            const angle = mid + tick * 0.22;
+            const angle = mid2 + tick * 0.22;
             pen.line(Math.cos(angle) * 1.08, Math.sin(angle) * 1.08, Math.cos(angle) * 1.16, Math.sin(angle) * 1.16);
           }
           pen.note(choose(rng, ["\u03B4 \u221205\xB0 23\u2032", "RA 05h 35m", "z = 0.0073", "d = 4.2 ly"]), -0.95, -1.05, 0.14);
@@ -139357,11 +139646,11 @@ function __mpStylesBundle() {
         VisualizerMetaphor = (props) => {
           const {
             metaphorTuning,
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             lyricsFontScale = 1,
@@ -139388,10 +139677,10 @@ function __mpStylesBundle() {
           const renderScale = isPreviewMode ? 1 : renderQuality.scale;
           const latestRef = useRef({ theme, paused, showText, staticMode, metaphorTuning, renderScale });
           latestRef.current = { theme, paused, showText, staticMode, metaphorTuning, renderScale };
-          const committedSong = useVisualizerSongCommit({ seed, lines, currentTime, readyGraceMs: 3e3 });
+          const committedSong = useVisualizerSongCommit({ seed, lines, currentTime: currentTime2, readyGraceMs: 3e3 });
           const committedLines = committedSong.isInstrumental ? EMPTY_LINES3 : committedSong.lines;
           const { activeLine: activeLine2, recentCompletedLine, nextLines } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -139405,7 +139694,7 @@ function __mpStylesBundle() {
             hostRef,
             label: "Metaphor",
             // 只有真正需要新 WebGL 上下文的输入；歌、主题、暂停、静态模式都就地推给运行时。
-            rebuildKey: [currentTime, audioPower, seeThrough, contextEpoch],
+            rebuildKey: [currentTime2, audioPower2, seeThrough, contextEpoch],
             song,
             create: async (host2, initialSong, signal) => {
               const { MetaphorRuntime: Runtime } = await Promise.resolve().then(() => (init_createMetaphorRuntime(), createMetaphorRuntime_exports));
@@ -139416,8 +139705,8 @@ function __mpStylesBundle() {
                 theme: latest.theme,
                 tuning: latest.metaphorTuning,
                 renderScale: latest.renderScale,
-                currentTime,
-                audioPower,
+                currentTime: currentTime2,
+                audioPower: audioPower2,
                 paused: latest.paused,
                 staticMode: latest.staticMode,
                 showText: latest.showText,
@@ -139452,16 +139741,16 @@ function __mpStylesBundle() {
           useEffect(() => {
             runtimeRef.current?.setPlayback(paused, staticMode);
           }, [paused, staticMode, runtimeRef]);
-          useEffect(() => currentTime.on("change", () => {
+          useEffect(() => currentTime2.on("change", () => {
             if (paused) runtimeRef.current?.requestFrame();
-          }), [currentTime, paused, runtimeRef]);
+          }), [currentTime2, paused, runtimeRef]);
           const subtitleFontSizes = resolveSubtitleFontSizes(lyricsFontScale);
           const fallbackText = currentLineIndex >= 0 && currentLineIndex < lines.length ? lines[currentLineIndex].fullText : "";
           return /* @__PURE__ */ jsxs(
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               renderBackground: false,
@@ -139511,12 +139800,12 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/tune/shownScene.ts
-    function reportShownScene(owner, scene, preview) {
-      shown2.delete(owner);
-      shown2.set(owner, { scene, preview });
+    function reportShownScene(owner2, scene, preview) {
+      shown2.delete(owner2);
+      shown2.set(owner2, { scene, preview });
     }
-    function withdrawShownScene(owner) {
-      shown2.delete(owner);
+    function withdrawShownScene(owner2) {
+      shown2.delete(owner2);
     }
     function getShownScene() {
       let latest = null;
@@ -140689,10 +140978,10 @@ function __mpStylesBundle() {
       let lo3 = 0;
       let hi3 = list.length;
       while (lo3 < hi3) {
-        const mid = lo3 + hi3 >>> 1;
-        const item = list[mid];
-        if (("t" in item ? item.t : item.start) <= time) lo3 = mid + 1;
-        else hi3 = mid;
+        const mid2 = lo3 + hi3 >>> 1;
+        const item = list[mid2];
+        if (("t" in item ? item.t : item.start) <= time) lo3 = mid2 + 1;
+        else hi3 = mid2;
       }
       return lo3 - 1;
     }
@@ -140778,13 +141067,13 @@ function __mpStylesBundle() {
         if (h.now < lastNow - 0.5 || h.now > lastNow + 3) restart();
         lastNow = h.now;
         const power = h.signal ? h.power : 0;
-        const bass = h.signal ? h.bass : 0;
+        const bass2 = h.signal ? h.bass : 0;
         fast = ease2(fast, power, dt2, 0.3);
         if (h.signal) heardFor += dt2;
         mean = h.signal ? ease2(mean, power, dt2, Math.min(20, Math.max(0.5, heardFor))) : mean;
-        bassSlow = ease2(bassSlow, bass, dt2, 0.45);
-        bassRise = dt2 > 0 ? bass - bassLast : 0;
-        bassLast = bass;
+        bassSlow = ease2(bassSlow, bass2, dt2, 0.45);
+        bassRise = dt2 > 0 ? bass2 - bassLast : 0;
+        bassLast = bass2;
         quietFor = h.signal && fast < Math.max(6, mean * 0.3) ? quietFor + dt2 : 0;
         if (quietFor > 1.2) quiet = true;
         else if (!h.signal || fast > Math.max(10, mean * 0.45)) quiet = false;
@@ -141466,9 +141755,9 @@ function __mpStylesBundle() {
           let lo3 = 0;
           let hi3 = count;
           while (lo3 < hi3) {
-            const mid = lo3 + hi3 >>> 1;
-            if (view.getUint32(12 + mid * 4, true) < code) lo3 = mid + 1;
-            else hi3 = mid;
+            const mid2 = lo3 + hi3 >>> 1;
+            if (view.getUint32(12 + mid2 * 4, true) < code) lo3 = mid2 + 1;
+            else hi3 = mid2;
           }
           const found = lo3 < count && view.getUint32(12 + lo3 * 4, true) === code;
           const blank = !found && /[\p{M}\p{Cf}\s]/u.test(char);
@@ -141972,22 +142261,22 @@ function __mpStylesBundle() {
       const pet = createPet(hashVisualizerSeed(`${song.seed}:pet`));
       let doingNow = null;
       let petNow = 0;
-      const debug = { trick: (id4) => pet.force(id4), doing: () => doingNow };
-      if (false) window.__tuneDebug = debug;
+      const debug2 = { trick: (id4) => pet.force(id4), doing: () => doingNow };
+      if (false) window.__tuneDebug = debug2;
       let since = Infinity;
       let seed = song.seed;
       let current = song;
       let scene = sceneId(song, read2().scene);
       let previous = scene;
       let changed = -Infinity;
-      const owner = {};
-      reportShownScene(owner, scene, read2().isPreviewMode === true);
+      const owner2 = {};
+      reportShownScene(owner2, scene, read2().isPreviewMode === true);
       function pick3(next) {
         if (next === scene) return;
         previous = scene;
         scene = next;
         changed = performance.now();
-        reportShownScene(owner, scene, read2().isPreviewMode === true);
+        reportShownScene(owner2, scene, read2().isPreviewMode === true);
       }
       let prepared2 = prepareLyrics(song.lines, font);
       let grid;
@@ -142029,13 +142318,13 @@ function __mpStylesBundle() {
         if (props.staticMode) return { pose: REST, beat: 0, hold: false, kind: "idle" };
         const playing = isBeatFxReady() && isBeatEffectPlaying(BEAT_EFFECT_IDS.tuneActorBeat);
         const events = playing ? getBeatFxEvents() : null;
-        const spectrum = props.audioBands.spectrum?.get();
+        const spectrum2 = props.audioBands.spectrum?.get();
         return mood.step({
           now,
           dt: props.paused ? 0 : dt2,
           power: props.audioPower.get(),
           bass: props.audioBands.bass.get(),
-          signal: !spectrum || spectrum.length > 0,
+          signal: !spectrum2 || spectrum2.length > 0,
           beats: events && events.length > 1 ? events : null,
           heard: playing ? getBeatFxHeard().time ?? now : now,
           lift: playing ? getBeatEffectStrength(BEAT_EFFECT_IDS.tuneActorBeat) : 1,
@@ -142135,9 +142424,9 @@ function __mpStylesBundle() {
       const destroy = () => {
         if (destroyed) return;
         destroyed = true;
-        withdrawShownScene(owner);
+        withdrawShownScene(owner2);
         const hook = window;
-        if (hook.__tuneDebug === debug) delete hook.__tuneDebug;
+        if (hook.__tuneDebug === debug2) delete hook.__tuneDebug;
         observer.disconnect();
         app.stop();
         app.ticker.remove(tick);
@@ -142237,11 +142526,11 @@ function __mpStylesBundle() {
         EMPTY_LINES4 = [];
         VisualizerTune = (props) => {
           const {
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             theme,
-            audioPower,
+            audioPower: audioPower2,
             audioBands,
             showText = true,
             lyricsFontScale = 1,
@@ -142261,18 +142550,18 @@ function __mpStylesBundle() {
           const hostRef = useRef(null);
           const [runtimeFailed, setRuntimeFailed] = useState(false);
           const surface = useSurfaceShowing();
-          const video2 = useVideoLayerSettingsStore((state) => state.videoLayerEnabled && state.videoLayerOpacity > 0 && Boolean(state.localFileUrl ?? state.videoLayerUrl));
+          const video2 = useVideoLayerSettingsStore((state2) => state2.videoLayerEnabled && state2.videoLayerOpacity > 0 && Boolean(state2.localFileUrl ?? state2.videoLayerUrl));
           const transparent = !props.isPreviewMode && (!!props.background?.transparent || !staticMode && (surface || isMainAppSurface && video2));
           const harmonyTop = useContext(HarmonyTopContext);
           const hasHarmony = useMemo(() => getLyricsBackgroundVocals(lines).length > 0, [lines]);
           const reserveTop = showText && props.showHarmonySubtitle !== false && hasHarmony ? harmonyTop + 64 * (subtitleFontScale ?? 1) : 0;
           const latest = useRef({ ...props, transparent, reserveTop });
           latest.current = { ...props, transparent, reserveTop };
-          const committedSong = useVisualizerSongCommit({ seed, lines, currentTime, readyGraceMs: 3e3 });
+          const committedSong = useVisualizerSongCommit({ seed, lines, currentTime: currentTime2, readyGraceMs: 3e3 });
           const waiting = committedSong.seed !== seed;
           const committedLines = waiting || committedSong.isInstrumental || !lines.length ? EMPTY_LINES4 : lines;
           const { activeLine: activeLine2, recentCompletedLine, nextLines } = useVisualizerRuntime({
-            currentTime,
+            currentTime: currentTime2,
             currentLineIndex,
             lines,
             getLineEndTime: getLineRenderEndTime
@@ -142306,19 +142595,19 @@ function __mpStylesBundle() {
             props.keywordColors,
             props.isDaylight,
             transparent,
-            currentTime,
+            currentTime2,
             reserveTop
           ]);
-          useEffect(() => currentTime.on("change", () => {
+          useEffect(() => currentTime2.on("change", () => {
             if (paused) runtimeRef.current?.refresh();
-          }), [currentTime, paused, runtimeRef]);
+          }), [currentTime2, paused, runtimeRef]);
           const subtitleFontSizes = resolveSubtitleFontSizes(lyricsFontScale);
           const fallbackText = currentLineIndex >= 0 && currentLineIndex < lines.length ? lines[currentLineIndex].fullText : "";
           return /* @__PURE__ */ jsxs(
             VisualizerShell_default,
             {
               theme,
-              audioPower,
+              audioPower: audioPower2,
               audioBands,
               sharedProps: props,
               renderBackground: false,
@@ -142394,9 +142683,11 @@ function __mpStylesBundle() {
       SubtitleDockContext: () => SubtitleDockContext,
       TunePortrait: () => TunePortrait,
       applyLyricStaffPolicy: () => applyLyricStaffPolicy,
+      beatFx: () => beatFxLive_exports,
       buildTimedWords: () => buildTimedWords,
       closeMachiCameraBar: () => closeMachiCameraBar,
       connectCameraControls: () => connectCameraControls,
+      createStageBeatClock: () => createStageBeatClock,
       estimateLrcLineEndTime: () => estimateLrcLineEndTime,
       extractColors: () => extractColors,
       generateBuiltinDualTheme: () => generateBuiltinDualTheme,
@@ -143827,6 +144118,124 @@ function __mpStylesBundle() {
     init_types2();
     init_types7();
   
+    // src/folia-adapters/services/beatFx/beatFxSource.ts
+    init_useVisualizerSettingsStore2();
+    init_beatFxLive();
+    init_clock2();
+    function measuredGrid(profile) {
+      if (!profile || profile.partial || !profile.bpm || profile.bpm < 40 || profile.bpm > 240 || !Number.isFinite(profile.beatOffset)) return null;
+      const period = 60 / profile.bpm;
+      const bar = profile.beatsPerBar;
+      const anchor = profile.beatOffset;
+      if (profile.downbeatOffset === null || !Number.isFinite(profile.downbeatOffset) || !Number.isInteger(bar) || bar < 2 || bar > 12) return { period, anchor };
+      return { period, anchor, bar, down: Math.round((profile.downbeatOffset - anchor) / period) };
+    }
+    function liveDetector() {
+      let last = 0, slow = 0, beatAt = -Infinity;
+      const gaps = [];
+      return (bands, now, dt2) => {
+        const rise = bands.bass - last;
+        last = bands.bass;
+        slow += (last - slow) * (1 - Math.exp(-dt2 / 0.45));
+        const gap = now - beatAt;
+        if (dt2 <= 0 || rise <= Math.max(24, slow * 0.25) || gap <= 0.28 || bands.power <= 8) return null;
+        beatAt = now;
+        if (gap > 1.2) gaps.length = 0;
+        else gaps.push(gap);
+        if (gaps.length > 7) gaps.shift();
+        if (gaps.length < 3) return null;
+        const sorted = [...gaps].sort((a, b) => a - b);
+        const period = Math.max(0.3, sorted[sorted.length >> 1]);
+        if (gaps.slice(-3).some((gap2) => Math.abs(gap2 - period) > period * 0.16)) return null;
+        return { period, anchor: now };
+      };
+    }
+    var owner;
+    function createStageBeatClock(key, ambient, ids, strength, readProfile) {
+      const stage3 = { ambient };
+      const strengths = Object.fromEntries(ids.map((id4) => [id4, strength]));
+      let measured = null;
+      let detect = liveDetector();
+      let live = null, extendAt = 0;
+      let previous, pollAt = 0, start = 0, end = 0;
+      function reset() {
+        setBeatFxLiveEffects({});
+        stopBeatFx();
+        setStageBeatReady(false);
+        live = null;
+        detect = liveDetector();
+        previous = void 0;
+        start = end = 0;
+      }
+      function install(grid, now) {
+        const { period, anchor, down, bar } = grid;
+        start = Math.max(0, now - 4);
+        end = now + (measured ? 60 : period * 2);
+        extendAt = end + 2;
+        const beats = [], downbeats = [];
+        const first = Math.ceil((start - anchor) / period);
+        for (let i = first; i < first + 300; i++) {
+          const t = anchor + i * period;
+          if (t > end + 4) break;
+          beats.push(t);
+          if (bar && down !== void 0 && (i - down) % bar === 0) downbeats.push(t);
+        }
+        if (!isBeatFxReady()) beginBeatFxTrack(key);
+        setBeatFxLiveEffects(strengths);
+        setBeatFxIntensities(strength, strength);
+        setBeatFxEvents(key, mergeBeatFxEvents(beats, downbeats), "none", measured ? "Automix" : "FFT");
+        setStageBeatReady(true);
+      }
+      return {
+        tick(audio, context2, bands) {
+          if (owner !== stage3) {
+            if (owner && !owner.ambient && ambient) return;
+            owner = stage3;
+            reset();
+          }
+          if (!audio || audio.seeking || audio.ended || !Number.isFinite(audio.currentTime)) {
+            if (previous !== void 0) reset();
+            return;
+          }
+          if (audio.paused || !bands) {
+            tickBeatFx(null, context2);
+            return;
+          }
+          const now = audio.currentTime;
+          const dt2 = previous === void 0 ? 0 : now - previous;
+          if (dt2 < 0 || dt2 > BEAT_FX_SEEK_THRESHOLD_SEC) reset();
+          if (!measured && performance.now() >= pollAt) {
+            measured = measuredGrid(readProfile());
+            pollAt = performance.now() + 1e3;
+            if (measured) end = 0;
+          }
+          if (measured) {
+            if (now < start || now >= end) install(measured, now);
+          } else {
+            const grid = bands.spectrum.length ? detect(bands, now, previous === void 0 ? 0 : dt2) : null;
+            if (grid) {
+              const phase = live ? (now - live.anchor) / live.period : 0;
+              if (!live || now >= extendAt || Math.abs(phase - Math.round(phase)) > 0.12 || Math.abs(grid.period - live.period) > 0.06 * live.period) {
+                live = grid;
+                install(grid, now);
+              }
+              end = now + grid.period * 2;
+            } else if (end && (now > end || !bands.spectrum.length)) reset();
+          }
+          previous = now;
+          tickBeatFx(audio, context2);
+        },
+        stop() {
+          if (owner !== stage3) return;
+          reset();
+          owner = void 0;
+        }
+      };
+    }
+  
+    // src/folia-build/styles-entry.tsx
+    init_beatFxLive();
+  
     // folia/src/utils/builtinTheme/generateBuiltinDualTheme.ts
     init_themeColorMath();
   
@@ -144538,12 +144947,12 @@ function __mpStylesBundle() {
       ...alternate,
       syllables: retimeSyllables(alternate.syllables, shift)
     }));
-    var retimeBackgroundVocal = (vocal, shift) => ({
-      ...vocal,
-      startTime: shift(vocal.startTime),
-      endTime: shift(vocal.endTime),
-      words: retimeWords(vocal.words, shift),
-      alternateTexts: retimeAlternateTexts(vocal.alternateTexts, shift)
+    var retimeBackgroundVocal = (vocal2, shift) => ({
+      ...vocal2,
+      startTime: shift(vocal2.startTime),
+      endTime: shift(vocal2.endTime),
+      words: retimeWords(vocal2.words, shift),
+      alternateTexts: retimeAlternateTexts(vocal2.alternateTexts, shift)
     });
     var retimeLine = (line2, startTime, endTime) => {
       const originalSpan = Math.max(line2.endTime - line2.startTime, 1e-3);
@@ -144556,7 +144965,7 @@ function __mpStylesBundle() {
         words: retimeWords(line2.words, shift),
         alternateTexts: retimeAlternateTexts(line2.alternateTexts, shift),
         backgroundVocal: line2.backgroundVocal && retimeBackgroundVocal(line2.backgroundVocal, shift),
-        backgroundVocals: line2.backgroundVocals?.map((vocal) => retimeBackgroundVocal(vocal, shift)),
+        backgroundVocals: line2.backgroundVocals?.map((vocal2) => retimeBackgroundVocal(vocal2, shift)),
         renderHints: void 0
       };
     };

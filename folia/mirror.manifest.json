@@ -76,24 +76,12 @@
       "upstreamSha256": "91b2d07a37beea422e276b4921672b108ca5649ada2d77ad7f248c99b9541b0c"
     },
     {
-      "path": "src/services/beatFx/beatFxLive.ts",
-      "upstreamSha256": "9be680d9d666abeb86a2bce5e5c8ba0151bc883fcb606b722203c7fbeeeeeba2"
-    },
-    {
-      "path": "src/services/beatFx/clock.ts",
-      "upstreamSha256": "606c1dd7c0072dfd5bb2fcc9f01b12f10958a5199ad9a01a674b45332ed18e4f"
-    },
-    {
       "path": "src/services/monetPortraitImage.ts",
       "upstreamSha256": "62477f1bdcf9a993dc8050e0933d44152facbcfc881776b22ee0f567d0a95d54"
     },
     {
       "path": "src/services/temperaLayerImages.ts",
       "upstreamSha256": "cf1a94d6978100adc322c6450b0115ce97a5ea78b9ee68491debc40667656ae9"
-    },
-    {
-      "path": "src/stores/motionSignals.ts",
-      "upstreamSha256": "d51daf1b345401fb799fb5be33238cbe70d563582387c9764f6f2e35aa47fd42"
     },
     {
       "path": "src/stores/useAppViewStore.ts",

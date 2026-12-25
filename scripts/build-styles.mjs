@@ -17,6 +17,7 @@ const FOLIA_ADAPTERS = 'src/folia-adapters'
 const aliases = [
   [/services\/fontStrokes$/, 'src/folia-adapters/services/fontStrokes/index.ts'],
   [/^lucide-react\/dynamicIconImports$/, 'src/folia-adapters/shims/theme-icons.ts'],
+  [/useVisualizerSettingsStore$/, 'src/folia-adapters/stores/useVisualizerSettingsStore.ts'],
   [/usePlayerBottomBarBottomPx$/, 'src/folia-adapters/hooks/usePlayerBottomBarBottomPx.ts'],
   [/^react$/, 'src/client/vendor/react-shim.js'],
   [/^react\/jsx-runtime$/, 'src/client/vendor/jsx-runtime-shim.js'],

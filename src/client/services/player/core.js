@@ -2888,6 +2888,8 @@ var mseFallbackToken = -1
     getActiveAudio: function () {
       return audio
     },
+    // Folia 的节拍时钟只读取输出延迟，不创建或唤醒音频上下文。
+    getVisualizerAudioContext: function () { return audioContext },
     /** Restore the last queue/position once (called by the resident host). */
     tryRestore: sessionApi.tryRestore,
     /** Flush statistics + resume state when the page is hidden/closed. */

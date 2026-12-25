@@ -460,10 +460,10 @@ function createLyricsPane(deps) {
         }),
       }))
     }
-    function toggle(label, key) {
+    function toggle(label, key, defaultOn) {
       var title = t('sheet.' + label)
       return mpPanelRow(title, h(Switch, {
-        label: title, value: prefs[key] !== false, onChange: function (value) { patchDisplay({ [key]: value }) },
+        label: title, value: defaultOn === false ? prefs[key] === true : prefs[key] !== false, onChange: function (value) { patchDisplay({ [key]: value }) },
       }))
     }
     // 与 Folia 共用行组合校验、去重和缺行回退。时计冷启动也能从公共舞台取得布局工具。
@@ -508,6 +508,10 @@ function createLyricsPane(deps) {
           },
         ),
       ),
+      toggle('lyricBeat', 'lyricBeatEnabled', false),
+      prefs.lyricBeatEnabled && mpPanelRow(t('sheet.lyricBeatStrength'), mpScaleStepper(Math.round((Number(prefs.lyricBeatStrength) || 1) * 100), 5, function (value) {
+        patchDisplay({ lyricBeatStrength: Math.min(200, Math.max(25, value)) / 100 })
+      })),
       choices('lyricTheme', prefs.lyricColorMode, [['dark', 'lyricDark'], ['light', 'lyricLight']], function (value) { patchDisplay({ lyricColorMode: value }) }),
       choices('lyricTypeface', prefs.lyricFontStyle, [['sans', 'fontSans'], ['serif', 'fontSerif'], ['mono', 'fontMono']], function (value) { patchDisplay({ lyricFontStyle: value }) }),
       choices('lyricIcon', prefs.lyricThemeIcon, [['auto', 'iconAuto'], ['Music', 'iconMusic'], ['Heart', 'iconHeart'], ['Star', 'iconStar'], ['Sparkles', 'iconSparkles']], function (value) { patchDisplay({ lyricThemeIcon: value }) }),

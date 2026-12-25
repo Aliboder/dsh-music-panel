@@ -7,6 +7,8 @@
 var MP_I18N_ZH_SHEET = {
     'settings.nebbiaBehindSnow': '雪夜街道',
     'sheet.globalLyricsSize': '全局歌词字号',
+    'sheet.lyricBeat': '智能动感（轻量节拍）',
+    'sheet.lyricBeatStrength': '节拍特效强度',
     'sheet.lyricTheme': '舞台配色',
     'sheet.lyricDark': '深色',
     'sheet.lyricLight': '浅色',

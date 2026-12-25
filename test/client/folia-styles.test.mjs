@@ -115,6 +115,83 @@ assert.equal(loaded.type, pending.type, 'the same boundary stays mounted while t
 assert.equal(loaded.children[0].props.mode, 'monet')
 assert.ok(pendolo.type(pendolo.props))
 const styles = internals.FOLIA_STYLES
+
+test('原版节拍注册表按可见场景筛选，轻量模式只取节拍表，不启用分轨或退役效果', () => {
+  const active = (mode, behind) => internals.FOLIA_BG.liveBeatEffects({
+    smartBeat: { mode: 'on', effects: {} }, visualizerMode: mode,
+    visualizerBackgroundMode: 'latent', nebbiaTuning: { behind },
+  }).filter(effect => effect.source === 'beats').map(effect => effect.id)
+  assert.deepEqual(Object.keys(styles.FOLIA_STYLE_ENTRIES).flatMap(mode => active(mode, 'aquarium')).sort(), [
+    'diorama.ripple', 'hanabi.beatBursts', 'hanabi.beatPulse', 'machi.neonPulse', 'metaphor.annihilation',
+    'nebbia.aquaBeat', 'sonnet.lensTear', 'tune.actorBeat',
+  ])
+  assert.deepEqual(active('nebbia', 'snowNight'), [])
+})
+
+test('自动混音结果接入 Folia 节拍时钟，按输出延迟触发，暂停、拖动和换歌时不补发', () => {
+  const fx = styles.beatFx
+  const clock = styles.createStageBeatClock('track', false, ['machi.neonPulse'], 0.75, () => ({
+    bpm: 120, beatOffset: 0, downbeatOffset: 0, beatsPerBar: 4,
+  }))
+  const tick = (currentTime, extra) => clock.tick({ currentTime, ...extra }, { outputLatency: 0.04, baseLatency: 0.01 }, {})
+  try {
+    const before = fx.getBeatFxFiredCounts().beats
+    tick(0.49)
+    assert.equal(fx.getBeatEffectStrength('machi.neonPulse'), 0.75)
+    assert.equal(fx.getBeatEffectStrength('machi.drumRipple'), 0)
+    tick(0.53)
+    assert.equal(fx.getBeatFxFiredCounts().beats, before)
+    tick(0.56)
+    assert.equal(fx.getBeatFxLastBeat().t, 0.5)
+    tick(0.56, { paused: true })
+    assert.equal(fx.isBeatFxHearing(), false)
+    tick(1.99)
+    tick(2.06)
+    assert.equal(fx.getBeatFxLastDownbeat().t, 2)
+    const count = fx.getBeatFxFiredCounts().beats
+    tick(2.1, { seeking: true })
+    assert.equal(fx.isBeatFxReady(), false)
+    tick(36000.3)
+    assert.equal(fx.getBeatFxFiredCounts().beats, count)
+    assert.ok(fx.getBeatFxEvents().length < 300 && fx.getBeatFxEvents()[0].t > 35995)
+    const ambient = styles.createStageBeatClock('other', true, ['tune.actorBeat'], 1, () => null)
+    ambient.tick({ currentTime: 1 }, null, null)
+    ambient.stop()
+    assert.equal(fx.getBeatFxHeard().key, 'track')
+  } finally {
+    clock.stop()
+  }
+  assert.equal(fx.getBeatEffectStrength('machi.neonPulse'), 0)
+  assert.equal(fx.isBeatFxReady(), false)
+  assert.equal(fx.getBeatFxHeard().key, null)
+})
+
+test('未缓存音频只接受真实频谱连续起音，静音和跳转退回原画面', () => {
+  const fx = styles.beatFx
+  const driver = styles.createStageBeatClock('stream', false, ['tune.actorBeat'], 1, () => null)
+  function frame(i, real = true, sound = true) {
+    const power = sound && i % 10 === 1 ? 130 : 0
+    driver.tick({ currentTime: i * 0.05 }, null, { bass: power, power, spectrum: new Uint8Array(real ? 64 : 0) })
+  }
+  try {
+    for (let i = 0; i < 40; i++) frame(i, false)
+    assert.equal(fx.isBeatFxReady(), false)
+    for (let i = 40; i < 71; i++) frame(i)
+    assert.equal(fx.isBeatFxReady(), false)
+    for (let i = 71; i < 89; i++) frame(i)
+    assert.equal(fx.isBeatFxReady(), true)
+    assert.equal(fx.getBeatFxBeatPeriod(), 0.5)
+    assert.ok(fx.getBeatFxLastBeat())
+    for (let i = 89; i < 106; i++) frame(i, true, false)
+    assert.equal(fx.isBeatFxReady(), false)
+    for (let i = 106; i < 150; i++) frame(i)
+    assert.equal(fx.isBeatFxReady(), true)
+    frame(444)
+    assert.equal(fx.isBeatFxReady(), false)
+  } finally {
+    driver.stop()
+  }
+})
 assert.ok(styles, 'the compiled Folia styles bundle must load')
 // The host merges each style's prefs over the bundle's exported defaults; metaphor
 // (and any future style) is unusable without its defaults reaching the client.

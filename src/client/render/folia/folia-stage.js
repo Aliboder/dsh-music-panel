@@ -77,6 +77,7 @@ function FoliaStyleStage(props) {
   var vocal = useMotionValue(0)
   var treble = useMotionValue(0)
   var spectrum = useMotionValue(new Uint8Array(0))
+  var beatRef = useRef(null)
   var bandsRef = useRef(null)
   if (bandsRef.current === null) {
     bandsRef.current = {
@@ -126,6 +127,7 @@ function FoliaStyleStage(props) {
         }
         // Paused frames are not written (the last bands stand still); see folia-audio.js.
         var bands = foliaAudioBands(foliaAudioIsPlaying())
+        if (beatRef.current) beatRef.current.tick(foliaActiveAudioElement(), player.getVisualizerAudioContext(), bands)
         if (bands !== null) {
           power.set(bands.power)
           bandsRef.current.bass.set(bands.bass)
@@ -347,6 +349,27 @@ function FoliaStyleStage(props) {
     if (!FOLIA_BG) return undefined
     return foliaBackgroundConfig(mpLookId(MP_BG_MODES, prefs.bgMode), prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource)
   }, [prefs.bgMode, prefs.bgUrl, prefs.latentDisplayMode, prefs.latentColorSource])
+  // 让原版注册表按当前场景和调校筛选效果。外部歌词没有本机音频时钟。
+  useLayoutEffect(function () {
+    if (!prefs.lyricBeatEnabled || props.external || !props.trackPath || !styles.createStageBeatClock || !FOLIA_BG) return
+    var effects = FOLIA_BG.liveBeatEffects(Object.assign({}, prefs, {
+      visualizerMode: props.mode,
+      visualizerBackgroundMode: background && background.mode,
+      pageTransparent: !!(background && background.transparent),
+      smartBeat: { mode: 'on', effects: {} },
+    })).filter(function (effect) { return effect.source === 'beats' })
+    if (!effects.length) return
+    var strength = Math.max(0.25, Math.min(2, Number(prefs.lyricBeatStrength) || 1))
+    var driver = styles.createStageBeatClock(props.trackPath, !!props.ambient,
+      effects.map(function (effect) { return effect.id }), strength,
+      function () { return player.getPlaybackTime().clipStartMs ? null : profileFor(props.trackPath) })
+    beatRef.current = driver
+    return function () {
+      beatRef.current = null
+      driver.stop()
+    }
+  }, [props.mode, props.trackPath, props.external, props.ambient, prefs.lyricBeatEnabled,
+    prefs.lyricBeatStrength, prefs[props.mode + 'Tuning'], background])
   var separateBackground = entry.background !== false && (!entry.showsBackground || entry.showsBackground(tunings))
   useLayoutEffect(function () {
     if (props.setBackgroundReady && (!separateBackground || !background || background.transparent)) props.setBackgroundReady(true)

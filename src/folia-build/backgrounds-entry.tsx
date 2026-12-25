@@ -25,6 +25,8 @@ import {
 // sora / url). The renderer and entries are the upstream files; the registry is the
 // explicit boundary described in backgrounds/registry.tsx.
 
+export { liveBeatEffects } from '../../folia/src/components/visualizer/beatClockTargets';
+
 export {
     VisualizerBackgroundRenderer,
     VISUALIZER_BACKGROUND_REGISTRY,

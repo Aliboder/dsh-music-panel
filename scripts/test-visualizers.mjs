@@ -88,7 +88,7 @@ try {
     const snapshot = api.player.getSnapshot()
     api.player.getSnapshot = () => ({ ...snapshot, playing: true })
     window.show = (mode, options = {}, extra = {}) => root.render(api.mpStyleOf(mode).render({
-      lines, prefs: { ...prefs, ...options }, title: '样式回归', artist: 'Test', seed: 'sample', coverUrl,
+      lines, prefs: { ...prefs, ...options }, title: '样式回归', artist: 'Test', seed: 'sample', trackPath: 'test/sample', coverUrl,
       now: api.player.getPlaybackTime().currentTime, duration: 48, chromeVisible: true, ...extra,
     }))
     return Object.keys(api.FOLIA_STYLES.FOLIA_STYLE_ENTRIES)
@@ -150,6 +150,27 @@ try {
         await input.press('Escape')
         await camera.waitFor({ state: 'hidden', timeout: 4000 })
         console.log('町景打开、调参、保存和收起通过')
+        await page.evaluate(() => {
+          // 只模拟分析器的输入，无需声音、真实曲库或模型。按渲染帧推进，软渲染掉帧也可复验。
+          const player = panel.player
+          const original = { getActiveAudio: player.getActiveAudio, getWave: player.getWave }
+          window.restoreDeck = () => Object.assign(player, original)
+          const deck = { currentTime: 0, paused: false }
+          player.getActiveAudio = () => deck
+          player.getWave = () => {
+            const frame = Math.round(deck.currentTime * 10) + 1
+            deck.currentTime = frame / 10
+            return new Uint8Array(512).fill(frame % 5 === 2 ? 220 : 0)
+          }
+          show('machi', { lyricBeatEnabled: true, lyricBeatStrength: 0.65 })
+        })
+        await page.waitForFunction(() => {
+          const fx = panel.FOLIA_STYLES.beatFx
+          return fx.getBeatEffectStrength('machi.neonPulse') === 0.65 && fx.getBeatFxLastBeat()
+        }, null, { timeout: 30000 })
+        await page.evaluate(() => { restoreDeck(); show('machi') })
+        await page.waitForFunction(() => !panel.FOLIA_STYLES.beatFx.isBeatFxReady(), null, { timeout: 5000 })
+        console.log('町景实时节拍触发与关闭通过')
       }
       assert.deepEqual(errors, [])
     } catch (error) {
