@@ -1,6 +1,69 @@
-/**
- * 播放控件：SeekBar、Switch、KitPill。
- */
+// 同一路径可以在队列里出现多次，补齐封面等元数据又可能替换曲目对象。
+function seekTrackKey(snap) {
+  var track = snap.queue[snap.index]
+  return track ? snap.index + ':' + track.path : ''
+}
+
+// Folia src/components/ProgressBar.tsx 的指针捕获、松手提交和取消恢复。
+// 两种进度条共用同一套规则。换曲时更换原生 range，结束旧控件的拖动。
+function useSeekInput(snap, time, duration, clearPreview) {
+  var key = seekTrackKey(snap)
+  var disabled = !key || duration <= 0
+  var pointer = useRef(null)
+  var [draft, setDraft] = useState(null)
+  var position = draft !== null && draft.key === key && !disabled
+    ? draft.value : Math.min(time.currentTime, duration || 0)
+
+  function reset() {
+    pointer.current = null
+    setDraft(null)
+    clearPreview()
+  }
+  useLayoutEffect(reset, [key, disabled])
+
+  function commit(value) {
+    // 切歌通知可能已经发出，React 还没卸载旧 input。
+    if (!disabled && key === seekTrackKey(player.getSnapshot())) player.seek(value)
+  }
+  function cancel(event) {
+    if (pointer.current === event.pointerId) reset()
+  }
+  return {
+    key: key,
+    type: 'range',
+    min: 0,
+    max: duration > 0 ? duration : 1,
+    step: 0.5,
+    value: position,
+    disabled: disabled,
+    'aria-label': t('page.duration'),
+    onPointerDown: function (event) {
+      if (disabled || event.button !== 0 || pointer.current !== null) return
+      pointer.current = event.pointerId
+      event.currentTarget.setPointerCapture(event.pointerId)
+    },
+    onInput: function (event) {
+      if (disabled) return
+      var value = Number(event.currentTarget.value)
+      if (pointer.current !== null) setDraft({ key: key, value: value })
+      else {
+        // 键盘和辅助设备没有配对的 pointerup。
+        clearPreview()
+        commit(value)
+      }
+    },
+    onPointerUp: function (event) {
+      if (pointer.current !== event.pointerId) return
+      var value = Number(event.currentTarget.value)
+      reset()
+      commit(value)
+    },
+    onPointerCancel: cancel,
+    onLostPointerCapture: cancel,
+    onBlur: reset,
+  }
+}
+
 function SeekBar(props) {
   var time = usePlayerTime()
   var snap = usePlayerSnapshot()
@@ -8,19 +71,14 @@ function SeekBar(props) {
   var track = snap.queue[snap.index] || null
   var chorusStart = useChorusStart(track)
   var chorusFraction = mpChorusFractionOf(chorusStart, readSavedLyricOffset(track ? track.path : '') + Number(prefs.lyricGlobalOffsetMs || 0), effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true))
-  var pair = useState(null)
-  var seeking = pair[0]
-  var setSeeking = pair[1]
   var duration = effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true)
-  var position = seeking !== null ? seeking : Math.min(time.currentTime, duration || 0)
-  var percent = duration > 0 ? clamp(position / duration, 0, 1) * 100 : 0
+  var input = useSeekInput(snap, time, duration, clearPreview)
+  var percent = duration > 0 ? clamp(input.value / duration, 0, 1) * 100 : 0
   var buffered = Math.min(duration, Math.max(0, Number(time.buffered) || 0))
   var bufferedPercent = duration > 0 ? clamp(buffered / duration, 0, 1) * 100 : 0
 
-  function commit() {
-    if (seeking === null) return
-    if (duration > 0) player.seek(seeking)
-    setSeeking(null)
+  function clearPreview() {
+    if (typeof props.onPreview === 'function') props.onPreview(null)
   }
 
   function preview(event) {
@@ -36,30 +94,15 @@ function SeekBar(props) {
       className: 'mp-seek',
       style: { '--mp-p': percent + '%', '--mp-b': bufferedPercent + '%' },
       onPointerMove: preview,
-      onPointerLeave: function () {
-        if (typeof props.onPreview === 'function') props.onPreview(null)
-      },
+      onPointerLeave: clearPreview,
     },
     h('span', { className: 'mp-seek-buffer', style: { width: bufferedPercent + '%' } }),
     chorusFraction !== null
       ? h('span', { className: 'mp-seek-chorus', style: { left: (chorusFraction * 100) + '%' }, 'aria-hidden': 'true', title: t('player.chorusMarker') })
       : null,
-    h('input', {
-      type: 'range',
-      min: 0,
-      max: duration > 0 ? duration : 1,
-      step: 0.5,
-      value: position,
-      disabled: duration <= 0,
+    h('input', Object.assign(input, {
       style: { '--mp-p': percent + '%', '--mp-b': bufferedPercent + '%' },
-      'aria-label': t('page.duration'),
-      onChange: function (event) {
-        setSeeking(Number(event.target.value))
-      },
-      onPointerUp: commit,
-      onKeyUp: commit,
-      onBlur: commit,
-    }),
+    })),
   )
 }
 

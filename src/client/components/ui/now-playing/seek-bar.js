@@ -6,14 +6,10 @@ function WaveSeekBar(props) {
   var track = snap.queue[snap.index] || null
   var chorusStart = useChorusStart(track)
   var chorusFraction = mpChorusFractionOf(chorusStart, readSavedLyricOffset(track ? track.path : '') + Number(prefs.lyricGlobalOffsetMs || 0), effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true))
-  var seekPair = useState(null)
-  var seeking = seekPair[0]
-  var setSeeking = seekPair[1]
-  var seekingRef = useRef(null)
   var hoverRef = useRef(null)
   var duration = effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true)
-  var position = seeking !== null ? seeking : Math.min(time.currentTime, duration || 0)
-  var progress = duration > 0 ? clamp(position / duration, 0, 1) : 0
+  var input = useSeekInput(snap, time, duration, clearHover)
+  var progress = duration > 0 ? clamp(input.value / duration, 0, 1) : 0
   var buffered = duration > 0 ? Math.min(duration, Math.max(0, Number(time.buffered) || 0)) : 0
   var progressRef = useRef(progress)
   var durationRef = useRef(duration)
@@ -31,16 +27,9 @@ function WaveSeekBar(props) {
   durationRef.current = duration
   bufferedRef.current = buffered
 
-  function choose(value) {
-    seekingRef.current = value
-    setSeeking(value)
-  }
-  function commit() {
-    var value = seekingRef.current
-    if (value === null) return
-    if (duration > 0) player.seek(value)
-    seekingRef.current = null
-    setSeeking(null)
+  function clearHover() {
+    hoverRef.current = null
+    if (drawRef.current !== null) drawRef.current(performance.now())
   }
 
   function toneOf(source) {
@@ -267,7 +256,7 @@ function WaveSeekBar(props) {
       if (drawRef.current !== null) drawRef.current(performance.now())
       if (startRef.current !== null) startRef.current()
     },
-    [progress, duration, seeking],
+    [progress, duration],
   )
 
   return h(
@@ -281,31 +270,15 @@ function WaveSeekBar(props) {
     chorusFraction !== null
       ? h('span', { className: 'mp-seek-chorus', style: { left: (chorusFraction * 100) + '%' }, 'aria-hidden': 'true', title: t('player.chorusMarker') })
       : null,
-    h('input', {
-      type: 'range',
+    h('input', Object.assign(input, {
       className: 'mp-wave-seek-input',
-      min: 0,
-      max: duration > 0 ? duration : 1,
-      step: 0.5,
-      value: position,
-      disabled: duration <= 0,
-      'aria-label': t('page.duration'),
-      onChange: function (event) {
-        choose(Number(event.target.value))
-      },
-      onPointerUp: commit,
-      onKeyUp: commit,
-      onBlur: commit,
       onPointerMove: function (event) {
         var rect = event.currentTarget.getBoundingClientRect()
         hoverRef.current = clamp((event.clientX - rect.left) / Math.max(1, rect.width), 0, 1)
         if (drawRef.current !== null) drawRef.current(performance.now())
       },
-      onPointerLeave: function () {
-        hoverRef.current = null
-        if (drawRef.current !== null) drawRef.current(performance.now())
-      },
-    }),
+      onPointerLeave: clearHover,
+    })),
   )
 }
 
