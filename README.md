@@ -129,6 +129,8 @@ pnpm add dsh-music-panel
 ```bash
 npm test                  # 全量测试
 npm run test:visualizers  # Chromium 运行 19 款歌词样式，可用 DSH_CHROME_PATH 指定浏览器
+npm run test:visualizers:cold    # 19 款逐一冷启动、分包失败重试
+npm run test:visualizers:stress  # 连续换歌、切样式、调整视口、迁移与恢复自定义图片
 npm run check
 node scripts/build-library.mjs
 node scripts/build-source-info.mjs
