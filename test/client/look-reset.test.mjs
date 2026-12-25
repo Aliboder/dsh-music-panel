@@ -23,16 +23,17 @@ test('prefs exposes a deep-copied factory default', () => {
 
 test('every lyric style has a tuning preference to reset', () => {
   const sheet = playerSheetSrc()
-  const block = sheet.slice(sheet.indexOf('var STYLE_TUNING_PREF = {'), sheet.indexOf('/** 样式参数的重置'))
+  const block = sheet.slice(sheet.indexOf('var STYLE_TUNING_PREF = {'), sheet.indexOf('function resetStyleParams()'))
   for (const style of [
     'classic', 'tilt', 'partita', 'fume', 'claddagh', 'hanabi', 'cadenza', 'sonnet',
-    'monet', 'machi', 'lumiere', 'pendolo', 'diorama', 'tempera', 'nebbia', 'metaphor', 'tune',
+    'monet', 'machi', 'lumiere', 'pendolo', 'diorama', 'tempera', 'nebbia', 'metaphor', 'tune', 'cappella',
   ]) {
     assert.ok(block.includes(style + ':'), style + ' has a tuning key')
   }
   assert.match(sheet, /var key = STYLE_TUNING_PREF\[style\]/)
   assert.match(sheet, /var defaults = prefDefaultOf\(key\)/)
-  assert.match(sheet, /setPrefs\(\{ \[key\]: defaults \}\)/, 'the reset writes the factory default back')
+  assert.match(sheet, /setPrefs\(Object.assign\(\{ \[key\]: defaults \}, mpStyleQualityPatch\(deps.prefs, style, null\)\)\)/,
+    'the reset restores defaults and removes only the current quality override')
   assert.match(sheet, /showToast\(t\('sheet\.styleParamsReset'\)\)/)
 })
 

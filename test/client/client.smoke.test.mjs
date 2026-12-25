@@ -133,7 +133,7 @@ assert.deepEqual(mounts, [
 assert.equal(texts.length, 1, 'exactly one style element is injected')
 assert.ok(String(texts[0].textContent).includes('.mp-root'), 'the player styles are in place')
 assert.ok(String(texts[0].textContent).includes('.mp-audio-host'), 'the resident audio host style is in place')
-assert.equal(registrations.length, 15, 'style + engine + audio focus + sleep timer + flush/leader listeners + control drainer + recent plays recorder + seven seats are effects')
+assert.equal(registrations.length, 17, 'visualizer visibility + shader warmup + style + engine + audio focus + sleep timer + flush/leader listeners + control drainer + recent plays recorder + seven seats are effects')
 assert.equal(typeof window.__dshMusicAudioFocus?.begin, 'function', 'the TTS/audio-focus window API is installed')
 assert.equal(typeof window.__dshMusicAudioFocus?.end, 'function', 'the TTS/audio-focus release API is installed')
 window.__dshMusicAudioFocus.begin('tts', { level: 0.2, fadeMs: 0 })

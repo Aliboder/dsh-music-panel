@@ -116,6 +116,49 @@ assert.equal(loaded.children[0].props.mode, 'monet')
 assert.ok(pendolo.type(pendolo.props))
 const styles = internals.FOLIA_STYLES
 
+test('19 个样式的上游参数、偏好归一化、舞台入口与独立画质不能失配', () => {
+  const prefs=structuredClone(internals.prefsStore.get())
+  const read = file => readFileSync(join(ROOT, 'src/client', file), 'utf8')
+  const normalize = new Function('PREF_DEFAULTS', read('stores/prefs/tuning-normalize.js') +
+    '\nreturn normalizeTuningPrefs')(structuredClone(prefs))
+  const quality = new Function(read('render/render-quality.js') + '\nreturn MP_QUALITY_STYLES')()
+  const controls = ['tuning.js', 'panes/lyrics-pane.js', 'panes/look-pane.js']
+    .map(f => read('components/ui/player-sheet/' + f)).join('\n')
+  const stage = read('render/folia/folia-stage.js')
+  const all = styles.FOLIA_TUNING_DEFAULTS
+  const modes = Object.keys(styles.FOLIA_STYLE_ENTRIES)
+  const missing = []
+  normalize(prefs)
+  for (const id of modes) {
+    if (id === 'still') continue
+    const target = prefs[id + 'Tuning'] || {}
+    assert.ok(all[id], id + ' 缺少上游默认值')
+    for (const option of Object.keys(all[id])) {
+      const key = ({ translationScale: 'translationFontScale', colorMode: id + 'ColorMode' })[option] || option
+      if (key === 'render') {
+        if (!quality.includes(id)) missing.push(id + '.render')
+        continue
+      }
+      if (!(key in target)) missing.push('prefs ' + id + '.' + key)
+      // 心象的原版面板也不暴露宽度和旧光束参数。上游读入时固定关闭光束。
+      if (id === 'cadenza' && ['widthRatio', 'beamIntensity'].includes(key)) continue
+      if (!controls.includes(key)) missing.push('panel ' + id + '.' + key)
+    }
+    if (!stage.includes('prefs.' + id + 'Tuning')) missing.push('stage ' + id)
+  }
+  assert.equal(modes.length, 19)
+  assert.equal(Object.keys(all).length, 18)
+  assert.deepEqual(missing, [])
+  for (const id of quality) {
+    const value = { scale: 0.75, antialias: 'off' }
+    prefs[id + 'Tuning'].render = value
+    normalize(prefs)
+    normalize(prefs)
+    assert.deepEqual(prefs.lyricStyleQuality[id], value)
+    assert.equal('render' in prefs[id + 'Tuning'], false)
+  }
+})
+
 test('原版节拍注册表按可见场景筛选，轻量模式只取节拍表，不启用分轨或退役效果', () => {
   const active = (mode, behind) => internals.FOLIA_BG.liveBeatEffects({
     smartBeat: { mode: 'on', effects: {} }, visualizerMode: mode,

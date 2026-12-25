@@ -24,6 +24,21 @@ const composerSource = composerSrc()
 const i18nSource = i18nText()
 const profileSource = readFileSync(join(root, 'src/client/services/player/effects/profile.js'), 'utf8')
 
+test('舞台图片参与分类清理、导入导出和全量清空，主题缓存同时失效', () => {
+  const assets = readFileSync(join(root, 'src/client/stores/visual-assets.js'), 'utf8')
+  assert.match(source, /mpClearImages\(false\)/)
+  assert.match(source, /mpClearImages\(true\)/)
+  assert.match(source, /mpClearVisualThemes\(\)/)
+  assert.match(source, /mpBackupImagePrefs\(\)/)
+  assert.match(source, /mpRestoreImagePrefs\(prefsPatch\)/)
+  assert.match(assets, /indexedDB.deleteDatabase\(MP_IMAGE_DB\)/)
+  assert.match(assets, /URL.revokeObjectURL/)
+  for (const slot of ['monetBackgroundImage', 'monetPortraitImage', 'cappellaCustomAvatarImages', 'cappellaCustomEmojiImages', 'temperaLayerImageAssets']) {
+    assert.ok(assets.slice(0, assets.indexOf('var MP_IMAGE_DB')).includes(slot), slot)
+    assert.ok(prefsSource.includes(slot), slot)
+  }
+})
+
 test('调谐与其他外观偏好共用现有存储，清空插件数据后恢复默认值', () => {
   const data = new Map([['other.prefs', 'keep']])
   const localStorage = {

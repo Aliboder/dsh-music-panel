@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.6"
-    var CLIENT_BUILD = "d6e0622c4206"
+    var CLIENT_BUILD = "214d6cbe1684"
 
     // ── src/client/app/runtime.js
     /**
@@ -24466,7 +24466,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function savePrefs(patch, strict) {
+    function savePrefs(patch, requireStorageWrite) {
       var next = readPrefs()
       if (patch !== null && typeof patch === 'object') {
         Object.keys(patch).forEach(function (key) {
@@ -24477,7 +24477,7 @@ window.__ModuleLoader__.load({
       try {
         window.localStorage.setItem(PREFS_KEY, JSON.stringify(typeof mpStoredImagePrefs === 'function' ? mpStoredImagePrefs(next) : next))
       } catch (error) {
-        if (strict) throw error
+        if (requireStorageWrite) throw error
         // Private mode / quota: preferences are best effort.
       }
       if (prefsStore !== undefined) prefsStore.set(next)

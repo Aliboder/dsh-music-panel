@@ -1,8 +1,8 @@
 // 在真实 Chromium 里运行提交进仓的客户端与三个按需分包，使用合成的时间轴和封面。
 // 运行 npm run test:visualizers；可用 DSH_CHROME_PATH 指定 Chromium 或用参数筛选样式。
-import { checkStageImages } from './visualizer-checks.mjs'
+import { checkStageImages, checkColdStarts, checkSwitches } from './visualizer-checks.mjs'
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { buildSync } from 'esbuild'
 import { chromium } from 'playwright-core'
@@ -23,6 +23,11 @@ const runtime = buildSync({
 const server = createServer(async (req, res) => {
   const pathname = req.url.split('?')[0].replace(/^\/music/, '')
   if (pathname.startsWith('/assets/') && await handleAssetRoutes(req, res, { method: req.method, pathname })) return
+  if (/^\/client\.(visual|backgrounds|pendolo)\.js$/.test(pathname)) {
+    res.writeHead(200, { 'content-type': 'text/javascript' })
+    res.end(readFileSync(pathname.slice(1)))
+    return
+  }
   if (pathname === '/') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
     res.end('<!doctype html><html lang="zh-CN"><body><div id="stage" style="position:fixed;inset:0"></div></body></html>')
@@ -37,66 +42,104 @@ const browser = await chromium.launch({ executablePath, headless: true, args: [
 try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const base = 'http://127.0.0.1:' + server.address().port + '/'
-  const page = await browser.newPage({ viewport: { width: 1000, height: 650 }, locale: 'zh-CN' })
+  const cold = process.argv.includes('--cold')
+  const stress = process.argv.includes('--stress')
+  const page = await browser.newPage({ viewport: cold ? { width: 720, height: 480 } : { width: 1000, height: 650 }, deviceScaleFactor: stress ? 1.5 : 1, locale: 'zh-CN' })
   const errors = []
   page.on('pageerror', error => errors.push(String(error.stack).slice(0, 430)))
   page.on('console', message => {
     if (/Folia style failed|Error:|is not (a function|defined)/.test(message.text())) errors.push(message.text().slice(0, 400))
   })
   await page.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort())
-  await page.goto(base)
-  await page.addScriptTag({ content: runtime })
-  await page.evaluate(() => {
-    window.defs = {}
-    window.__ModuleLoader__ = { load(d) { defs[d.chunk || d.id] = d } }
-    window.rq = function (name) {
-      if (name === 'react') return React
-      if (name === 'react-dom') return ReactDOM
-      if (name === 'react/jsx-runtime') return jsxRuntime
-      if (name === '@deepseek-ai/dsh-client-store') return {
-        createSnapshotStore: init => ({ subscribe: () => () => {}, getSnapshot: () => init, get: () => init, set() {} }),
+  async function setup(saved) {
+    await page.goto(base)
+    await page.addScriptTag({ content: runtime })
+    await page.evaluate(saved => {
+      window.defs = {}
+      window.__ModuleLoader__ = { load(d) { defs[d.chunk || d.id] = d } }
+      window.rq = function (name) {
+        if (name === 'react') return React
+        if (name === 'react-dom') return ReactDOM
+        if (name === 'react/jsx-runtime') return jsxRuntime
+        if (name === '@deepseek-ai/dsh-client-store') return {
+          createSnapshotStore: init => ({ subscribe: () => () => {}, getSnapshot: () => init, get: () => init, set() {} }),
+        }
+        const key = name.replace(/^\.\//, '')
+        if (defs[key]) return defs[key].factory(rq)
+        throw new Error(name)
       }
-      const key = name.replace(/^\.\//, '')
-      if (defs[key]) return defs[key].factory(rq)
-      throw new Error(name)
-    }
-    rq.async = async name => rq(name)
-  })
-  for (const path of ['client.visual.js', 'client.backgrounds.js', 'client.pendolo.js', 'client.js']) await page.addScriptTag({ path })
-  const modes = await page.evaluate(async () => {
-    const plugin = defs['dsh-music-panel'].factory(rq)
-    plugin.apply({ effect: fn => fn(), slots: { inject(n, fn) { fn(); return () => {} }, register() { return () => {} } } })
-    const api = window.panel = plugin.__internals
-    await api.loadFoliaVisual()
-    for (const bundle of [api.FOLIA_STYLES, api.FOLIA_PENDOLO]) {
-      await bundle.loadLucideIcons(['Moon', 'Music', 'Sparkles'])
-      if (!bundle.resolveLucideIcon('Music')) throw new Error('主题图标未加载')
-    }
-    const root = createRoot(document.getElementById('stage'))
-    const cover = document.createElement('canvas')
-    const ctx = cover.getContext('2d')
-    ctx.fillStyle = 'teal'
-    ctx.fillRect(0, 0, 300, 150)
-    const coverUrl = cover.toDataURL()
-    const lines = Array.from({ length: 16 }, (_, i) => ({
-      text: '测试画面 ' + (i + 1), translation: 'Line ' + (i + 1), romanization: 'Ce shi ' + (i + 1),
-      time: i * 3, end: i * 3 + 2.9,
-    }))
-    const prefs = { ...api.prefsStore.get(), bgMode: 'common' }
-    const start = performance.now()
-    api.player.getPlaybackTime = () => ({ currentTime: 4 + ((performance.now() - start) / 1000) % 38 })
-    api.player.getTime = api.player.getPlaybackTime
-    const snapshot = api.player.getSnapshot()
-    api.player.getSnapshot = () => ({ ...snapshot, playing: true })
-    window.show = (mode, options = {}, extra = {}) => root.render(api.mpStyleOf(mode).render({
-      lines, prefs: { ...prefs, ...options }, title: '样式回归', artist: 'Test', seed: 'sample', trackPath: 'test/sample', coverUrl,
-      now: api.player.getPlaybackTime().currentTime, duration: 48, chromeVisible: true, ...extra,
-    }))
-    return Object.keys(api.FOLIA_STYLES.FOLIA_STYLE_ENTRIES)
-  })
+      localStorage.clear()
+      if (saved) localStorage.setItem('music.prefs.v2', JSON.stringify({ lyricStyle: saved }))
+      window.usedFallback = false
+      new MutationObserver(records => {
+        for (const record of records) for (const node of record.addedNodes) {
+          if (node.matches?.('.mp-np-lyrics-inner') || node.querySelector?.('.mp-np-lyrics-inner')) window.usedFallback = true
+        }
+      }).observe(document.getElementById('stage'), { subtree:true, childList:true })
+      window.chunks = []
+      rq.async = async name => {
+        const key = name.replace(/^\.\//, '')
+        if (!defs[key]) {
+          chunks.push(key)
+          await new Promise(resolve => setTimeout(resolve, 110))
+          if (window.failOnce === key) {
+            window.failOnce = ''
+            throw new Error('模拟分包失败')
+          }
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script')
+            script.src = '/' + key
+            script.onload = resolve
+            script.onerror = reject
+            document.head.appendChild(script)
+          })
+        }
+        return rq(name)
+      }
+    }, saved)
+    for (const path of saved ? ['client.js'] : ['client.visual.js', 'client.backgrounds.js', 'client.pendolo.js', 'client.js']) await page.addScriptTag({ path })
+    return page.evaluate(async ({ cold, images }) => {
+      if (images) localStorage.setItem('music.prefs.v2', JSON.stringify({ monetPortraitImage: { name: 'old', url: document.createElement('canvas').toDataURL() } }))
+      const plugin = defs['dsh-music-panel'].factory(rq)
+      plugin.apply({ effect: fn => fn(), slots: { inject(n, fn) { fn(); return () => {} }, register() { return () => {} } } })
+      const api = window.panel = plugin.__internals
+      if (!cold) {
+        await api.loadFoliaVisual()
+        for (const bundle of [api.FOLIA_STYLES, api.FOLIA_PENDOLO]) {
+          await bundle.loadLucideIcons(['Moon', 'Music', 'Sparkles'])
+          if (!bundle.resolveLucideIcon('Music')) throw new Error('主题图标未加载')
+        }
+      }
+      const root = createRoot(document.getElementById('stage'))
+      const cover = document.createElement('canvas')
+      const ctx = cover.getContext('2d')
+      ctx.fillStyle = 'teal'
+      ctx.fillRect(0, 0, 300, 150)
+      const coverUrl = cover.toDataURL()
+      const lines = Array.from({ length: 16 }, (_, i) => ({
+        text: '测试画面 ' + (i + 1), translation: 'Line ' + (i + 1), romanization: 'Ce shi ' + (i + 1),
+        time: i * 3, end: i * 3 + 2.9,
+      }))
+      const prefs = { ...api.prefsStore.get(), bgMode: 'common' }
+      const start = performance.now()
+      api.player.getPlaybackTime = () => ({ currentTime: 4 + ((performance.now() - start) / 1000) % 38 })
+      api.player.getTime = api.player.getPlaybackTime
+      const snapshot = api.player.getSnapshot()
+      api.player.getSnapshot = () => ({ ...snapshot, playing: true })
+      window.hideStage = () => root.render(null)
+      window.show = (mode, options = {}, extra = {}) => root.render(api.mpStyleOf(mode).render({
+        lines, prefs: { ...prefs, ...options }, title: '样式回归', artist: 'Test', seed: 'sample', trackPath: 'test/sample', coverUrl,
+        now: api.player.getPlaybackTime().currentTime, duration: 48, chromeVisible: true, ...extra,
+      }))
+      return api.FOLIA_STYLE_META.map(item => item.id).concat('pendolo')
+    }, { cold, images: !cold && process.argv.includes('--images') })
+  }
+  const modes = await setup(cold ? 'classic' : null)
   assert.equal(modes.length, 19)
   const selected = process.argv.slice(2).filter(value => !value.startsWith('--'))
-  for (const mode of selected.length ? selected : modes) {
+  if (cold) await checkColdStarts(page, setup, selected.length ? selected : modes, errors)
+  else if (stress) await checkSwitches(page, errors)
+  else for (const mode of selected.length ? selected : modes) {
     await page.evaluate(mode => show(mode), mode)
     const layer = page.locator('[data-visualizer-style="' + mode + '"]:not([inert])')
     try {

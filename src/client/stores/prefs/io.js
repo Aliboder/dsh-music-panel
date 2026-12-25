@@ -109,7 +109,7 @@ function prefDefaultOf(key) {
   }
 }
 
-function savePrefs(patch, strict) {
+function savePrefs(patch, requireStorageWrite) {
   var next = readPrefs()
   if (patch !== null && typeof patch === 'object') {
     Object.keys(patch).forEach(function (key) {
@@ -120,7 +120,7 @@ function savePrefs(patch, strict) {
   try {
     window.localStorage.setItem(PREFS_KEY, JSON.stringify(typeof mpStoredImagePrefs === 'function' ? mpStoredImagePrefs(next) : next))
   } catch (error) {
-    if (strict) throw error
+    if (requireStorageWrite) throw error
     // Private mode / quota: preferences are best effort.
   }
   if (prefsStore !== undefined) prefsStore.set(next)

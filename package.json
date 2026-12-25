@@ -30,6 +30,8 @@
   ],
   "scripts": {
     "test:visualizers": "node scripts/test-visualizers.mjs",
+    "test:visualizers:cold": "node scripts/test-visualizers.mjs --cold",
+    "test:visualizers:stress": "node scripts/test-visualizers.mjs --stress --images",
     "build": "node scripts/build-client.mjs",
     "verify:release": "node scripts/verify-release.mjs",
     "build:audio": "node scripts/build-audio.mjs",
