@@ -22,7 +22,7 @@
 
 ## 补充镜像
 
-补充镜像包含「调谐」、飞牛音乐、歌词解析与匹配、本地歌单及元数据整理工具，均按原仓库路径保存。旧版参考目录尚无「调谐」。`src/components/visualizer/tune/` 的文件原样来自 [Folia 20381e2a](https://github.com/chthollyphile/folia-major/tree/20381e2ad5faa65f5effd6419c918ab10c8d1761/src/components/visualizer/tune)，由 `mirror.manifest.json` 中的 `supplement` 固定提交号与每个文件的 SHA256。检出 `A_other/upstream/folia-current` 时，校验脚本还会逐一核对其中的同路径原件。
+补充镜像包含 Folia 0.8.4 的雾笺、流光、云阶、心象、浮名、节拍特效接口，以及「调谐」、飞牛音乐、歌词解析与匹配、本地歌单及元数据整理工具，均按原仓库路径保存。旧版参考目录尚无「调谐」。`src/components/visualizer/tune/` 的文件原样来自 [Folia 20381e2a](https://github.com/chthollyphile/folia-major/tree/20381e2ad5faa65f5effd6419c918ab10c8d1761/src/components/visualizer/tune)，由 `mirror.manifest.json` 中的 `supplement` 固定提交号与每个文件的 SHA256。检出 `A_other/upstream/folia-current` 时，校验脚本还会逐一核对其中的同路径原件。
 
 ## 命令
 

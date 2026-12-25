@@ -53,7 +53,7 @@
 | **Navidrome** | 连接自建 Navidrome / Subsonic，搜索、播放、歌词、封面、收藏与歌单。可单独开启播放上报。 |
 | **原生 HiFi** | Windows / macOS 可选 mpv 输出：本地曲库与 Navidrome 支持 WASAPI / Core Audio 独占、设备选择、DSD 转 PCM / DoP 与软件音量；在线仍走 Web Audio。 |
 | **歌词** | LRC / KRC / QRC / YRC / TTML / VTT、逐字高亮、翻译、罗马音、偏移与字号。可导出 Folia 无损 .fia 与增强 LRC。 |
-| **Folia 舞台** | 19 种歌词样式，含像素歌词「调谐」。支持封面取色、动态背景、逐字时钟、随机轮换、聊天背景和待机全屏。 |
+| **Folia 舞台** | 19 种歌词样式，含像素歌词「调谐」。支持封面取色、动态背景、逐字时钟、随机轮换、聊天背景和待机全屏。可调整字幕布局、音译与和声，7 款样式支持可选的轻量节拍特效。 |
 | **播放体验** | 10 段均衡器、AutoEQ、EBU R128 音量均衡、智能过渡、音频焦点避让；侧栏、队列与播放页均可调音量，音量条支持滚轮 5% 微调。 |
 | **整理** | 在线补全标签、替换封面、匹配歌词、重复检测、批量收藏 / 歌单。 |
 | **DSH 原生** | 侧栏入口、输入框上方歌词条、会话内播放、宿主主题与设置页。 |
@@ -127,7 +127,8 @@ pnpm add dsh-music-panel
 ## 开发
 
 ```bash
-npm test                  # 187 个测试文件
+npm test                  # 全量测试
+npm run test:visualizers  # Chromium 运行 19 款歌词样式，可用 DSH_CHROME_PATH 指定浏览器
 npm run check
 node scripts/build-library.mjs
 node scripts/build-source-info.mjs
@@ -138,7 +139,7 @@ node scripts/build-client.mjs --check
 
 Host 在 index.js + src/host/**；客户端由 src/client/** 分片构建成入口 `client.js` 与按需 chunk `client.<name>.js`（视觉包不进入口）；folia/src/** 是 Folia 上游源码镜像，src/folia-adapters/** 是插件适配，src/folia-build/** 是构建入口与 bundle。
 
-更多： [主题与组件规范](A_other/docs/主题与组件开发规范.md) · [Folia 移植规范](A_other/docs/上游移植规范.md) · [移植差距清单](A_other/docs/上游移植差距清单.md) · [移植完成情况](A_other/docs/上游移植完成情况.md) · [踩坑记录](A_other/docs/踩坑记录.md) · [发布流程](A_other/docs/发布手册.md)
+更多： [主题与组件规范](A_other/docs/主题与组件开发规范.md) · [Folia 移植规范](A_other/docs/Folia移植规范.md) · [移植差距清单](A_other/docs/上游移植差距清单.md) · [移植完成情况](A_other/docs/上游移植完成情况.md) · [踩坑记录](A_other/docs/踩坑记录.md) · [发布流程](A_other/docs/发布手册.md)
 
 ## Credits
 

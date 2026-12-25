@@ -121,14 +121,8 @@ Folia 的在线层架构。
 - License: AGPL-3.0-only
 - 用途：在线层架构参考（provider 能力位 / 注册表 / 统一门面 / 失败分类 / 本地服务生命周期），
   以及**可视化渲染器的源代码移植**。
-- `src/render/folia/**` 是 Folia 渲染器的逐文件移植：`pendolo`（时计）、
-  `backgrounds/`（六种 shell 背景：common / monet / nomand / latent / sora / url）及其依赖的
-  歌词、颜色、字体、文本测量、Paper Shaders 辅助工具。`pendolo.bundle.js` 与
-  `backgrounds.bundle.js` 由该目录编译得到。`src/render/machi/**` 与
-  `src/render/machi/machi.bundle.js` 同样是 Folia `machi`（町景）的移植/编译产物。
-  移植只改边界（React props、播放时钟、主题、音频带、存储/服务/worker shim），渲染代码保持
-  上游原样。
-- 上游版本：`folia-major-main` 0.7.28。
+- 歌词舞台、样式过渡、字幕、19 款样式和六种背景的源码位于 `folia/src/components/visualizer/`。节拍时钟和动效信号位于 `folia/src/services/beatFx/` 和 `folia/src/stores/motionSignals.ts`。插件在 `src/folia-adapters/` 接入宿主与本机音频分析，构建入口位于 `src/folia-build/`。
+- 舞台使用 `folia-major-main` 0.8.2 基准及 [Folia 0.8.4 补充镜像](https://github.com/chthollyphile/folia-major/tree/20381e2ad5faa65f5effd6419c918ab10c8d1761)。文件校验值和适配清单见 `folia/mirror.manifest.json`。
 - 随本项目以 AGPL-3.0-only 分发；完整对应源码即本仓库的上述目录。
 
 ## Fusion Pixel Font
