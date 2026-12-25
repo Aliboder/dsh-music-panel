@@ -58,9 +58,14 @@ function ensureStyleLineWords(line) {
 
 function foliaStyleLines(raw, title, artist) {
   var lines = foliaPendoloLines(raw)
-  if (FOLIA_STYLES !== null && typeof FOLIA_STYLES.applyLyricStaffPolicy === 'function') {
+  // 标准歌词已在 mpPrepareLyrics 做过职员表处理。旧格式也用公共解析器，
+  // 避免时计的首屏取决于其他样式是否加载过。
+  var parser = typeof MPFoliaLyrics !== 'undefined' && MPFoliaLyrics || FOLIA_STYLES
+  if (parser && typeof parser.applyLyricStaffPolicy === 'function' && raw && raw.some(function (line) {
+    return line && typeof line.fullText !== 'string'
+  })) {
     try {
-      var data = FOLIA_STYLES.applyLyricStaffPolicy(
+      var data = parser.applyLyricStaffPolicy(
         { lines: lines, title: title || '', artist: artist || '' },
         { policy: 'smart' },
       )

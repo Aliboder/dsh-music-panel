@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.6"
-    var CLIENT_BUILD = "ffb48460d468"
+    var CLIENT_BUILD = "1529002b0c71"
 
     // ── src/client/app/runtime.js
     /**
@@ -21731,12 +21731,19 @@ window.__ModuleLoader__.load({
      * 三个 Folia 舞台（歌词样式 / 时计 / 背景）就会一起换主题。
      */
 
-    var MP_LOCAL_THEMES = {}
+    var MP_LOCAL_THEMES = Object.create(null)
     var MP_LOCAL_THEME_VERSION = 0
     var MP_LOCAL_THEME_LISTENERS = []
-    var MP_LOCAL_THEME_INFLIGHT = {}
-    var MP_LOCAL_THEME_PENDING = {}
-    var MP_LOCAL_THEME_SIGNATURES = {}
+    var MP_LOCAL_THEME_INFLIGHT = Object.create(null)
+    var MP_LOCAL_THEME_SIGNATURES = Object.create(null)
+
+    function mpClearVisualThemes() {
+      MP_FOLIA_THEME_CACHE = Object.create(null)
+      MP_LOCAL_THEMES = Object.create(null)
+      MP_LOCAL_THEME_INFLIGHT = Object.create(null)
+      MP_LOCAL_THEME_SIGNATURES = Object.create(null)
+      mpLocalThemeBump()
+    }
 
     function mpLocalLyricsSignature(text) {
       var value = String(text || '')
@@ -21764,6 +21771,12 @@ window.__ModuleLoader__.load({
 
     function mpSetLocalTheme(key, theme) {
       if (key === '' || theme === null || theme === undefined) return theme || null
+      delete MP_LOCAL_THEMES[key]
+      var keys = Object.keys(MP_LOCAL_THEMES)
+      if (keys.length >= 64) {
+        delete MP_LOCAL_THEMES[keys[0]]
+        delete MP_LOCAL_THEME_SIGNATURES[keys[0]]
+      }
       MP_LOCAL_THEMES[key] = theme
       mpLocalThemeBump()
       return theme
@@ -22069,7 +22082,8 @@ window.__ModuleLoader__.load({
 
     /** 封面和歌词情绪生成成对配色，切换日夜时复用同一次分析。 */
     function mpBuildLocalTheme(input) {
-      if (typeof FOLIA_STYLES === 'undefined' || FOLIA_STYLES === null || typeof FOLIA_STYLES.generateBuiltinDualTheme !== 'function') {
+      var tools = FOLIA_BG || FOLIA_STYLES
+      if (!tools || typeof tools.generateBuiltinDualTheme !== 'function') {
         return null
       }
       var source = input || {}
@@ -22081,7 +22095,7 @@ window.__ModuleLoader__.load({
       var random = typeof mpSeededRandom === 'function'
         ? mpSeededRandom(String(source.key || '') + '|' + mood + '|' + String(source.variation || 0))
         : Math.random
-      var dual = FOLIA_STYLES.generateBuiltinDualTheme({
+      var dual = tools.generateBuiltinDualTheme({
         coverColors: coverColors.concat(moodColors),
         random: random,
       })
@@ -22099,51 +22113,36 @@ window.__ModuleLoader__.load({
       return theme
     }
 
-    /** Generate for a song: cover colours first, then the local build. Resolves to the Theme. */
-    function mpGenerateLocalThemeForSong(input) {
+    // 和 Folia 的曲目主题任务一样，只接受当前请求的结果。相同歌词换封面也需重新取色。
+    function mpGenerateLocalThemeForSong(input, automatic) {
       var source = input || {}
       var key = mpLocalThemeKey(source.key)
-      var signature = mpLocalLyricsSignature(source.lyricsText)
-      function build(colors) {
-        var theme = mpBuildLocalTheme({
-          key: key,
-          coverColors: colors,
-          lyricsText: source.lyricsText,
-          songTitle: source.songTitle,
-          variation: source.variation,
-        })
-        var stored = mpSetLocalTheme(key, theme)
-        if (stored !== null) MP_LOCAL_THEME_SIGNATURES[key] = signature
-        return stored
-      }
-      if (source.cover && typeof FOLIA_STYLES !== 'undefined' && FOLIA_STYLES !== null && typeof FOLIA_STYLES.extractColors === 'function') {
-        return FOLIA_STYLES.extractColors(source.cover, 5).then(build, function () {
-          return build([])
-        })
-      }
-      return Promise.resolve().then(function () {
-        return build([])
+      if (!key) return Promise.resolve(null)
+      var signature = mpLocalLyricsSignature(source.lyricsText) + '|' + (source.cover || '')
+      var pending = MP_LOCAL_THEME_INFLIGHT[key]
+      if (automatic && pending && pending.signature === signature) return pending.promise
+      if (automatic && !pending && MP_LOCAL_THEME_SIGNATURES[key] === signature) return Promise.resolve(MP_LOCAL_THEMES[key])
+      var job = { signature: signature }
+      MP_LOCAL_THEME_INFLIGHT[key] = job
+      job.promise = Promise.resolve().then(function () {
+        if (!FOLIA_BG && !FOLIA_STYLES) return loadFoliaPart('backgrounds')
+      }).then(function () {
+        var tools = FOLIA_BG || FOLIA_STYLES
+        if (!source.cover || !tools) return []
+        return mpCoverPalette(tools, source.cover).catch(function () { return [] })
+      }).then(function (colors) {
+        if (MP_LOCAL_THEME_INFLIGHT[key] !== job) return null
+        var theme = mpBuildLocalTheme(Object.assign({}, source, { key: key, coverColors: colors }))
+        if (theme) MP_LOCAL_THEME_SIGNATURES[key] = signature
+        return mpSetLocalTheme(key, theme)
+      }).finally(function () {
+        if (MP_LOCAL_THEME_INFLIGHT[key] === job) delete MP_LOCAL_THEME_INFLIGHT[key]
       })
+      return job.promise
     }
 
-    /** Auto path: generate when lyrics changed (or nothing exists yet), serialized per song. */
     function mpEnsureLocalTheme(input) {
-      var key = mpLocalThemeKey(input && input.key)
-      if (key === '') return
-      var signature = mpLocalLyricsSignature(input.lyricsText)
-      if (MP_LOCAL_THEMES[key] && MP_LOCAL_THEME_SIGNATURES[key] === signature) return
-      if (MP_LOCAL_THEME_INFLIGHT[key]) {
-        MP_LOCAL_THEME_PENDING[key] = input
-        return
-      }
-      MP_LOCAL_THEME_INFLIGHT[key] = true
-      function finish() {
-        delete MP_LOCAL_THEME_INFLIGHT[key]
-        var pending = MP_LOCAL_THEME_PENDING[key]
-        delete MP_LOCAL_THEME_PENDING[key]
-        if (pending) mpEnsureLocalTheme(pending)
-      }
-      mpGenerateLocalThemeForSong(input).then(finish, finish)
+      return mpGenerateLocalThemeForSong(input, true).catch(function () { return null })
     }
 
     // ── src/client/render/folia/folia-theme.js
@@ -22151,7 +22150,22 @@ window.__ModuleLoader__.load({
      * Folia 样式的封面取色与主题缓存。
      */
 
-    var MP_FOLIA_THEME_CACHE = {}
+    // 两种主题、播放页及环境歌词共用同一次取色。仅在当前会话保留最近的 64 张。
+    var MP_FOLIA_THEME_CACHE = Object.create(null)
+    function mpCoverPalette(source, cover) {
+      var cache = MP_FOLIA_THEME_CACHE
+      if (cache[cover]) return cache[cover]
+      var keys = Object.keys(cache)
+      if (keys.length >= 64) delete cache[keys[0]]
+      var promise = Promise.resolve().then(function () {
+        return source.extractColors(cover, 5)
+      }).catch(function (error) {
+        if (cache[cover] === promise) delete cache[cover]
+        throw error
+      })
+      cache[cover] = promise
+      return promise
+    }
 
     function mpThemeHash(text) {
       var value = 2166136261
@@ -22218,13 +22232,7 @@ window.__ModuleLoader__.load({
               cancelled = true
             }
           }
-          if (MP_FOLIA_THEME_CACHE[cover]) {
-            setTheme({ cover: cover, palette: MP_FOLIA_THEME_CACHE[cover] })
-            return function () {
-              cancelled = true
-            }
-          }
-          source.extractColors(cover, 5)
+          mpCoverPalette(source, cover)
             .then(function (colors) {
               if (cancelled) return
               try {
@@ -22232,7 +22240,6 @@ window.__ModuleLoader__.load({
                   coverColors: Array.isArray(colors) ? colors : [],
                   random: mpSeededRandom(seed || cover),
                 })
-                MP_FOLIA_THEME_CACHE[cover] = dual
                 setTheme({ cover: cover, palette: dual })
               } catch (error) {
                 setTheme(null)
@@ -22463,7 +22470,7 @@ window.__ModuleLoader__.load({
       }, [props.mode, lines])
       probeRef.current.lines = lines
       probeRef.current.mode = String(props.mode || '')
-      var theme = useFoliaCoverTheme(props.coverUrl, props.seed, props.accent, props.prefs || {})
+      var theme = useFoliaCoverTheme(props.coverUrl, props.trackPath || props.seed, props.accent, props.prefs || {})
       // 诊断：样式看起来不对时，一次量出它依赖的运行环境——主题是不是封面来的、封面能不能加载、
       // Tailwind 工具类在这个子树里是否真的生效、字体是否就绪、舞台尺寸。每首歌每个样式记一行。
       var envProbeRef = useRef('')
@@ -22782,9 +22789,14 @@ window.__ModuleLoader__.load({
 
     function foliaStyleLines(raw, title, artist) {
       var lines = foliaPendoloLines(raw)
-      if (FOLIA_STYLES !== null && typeof FOLIA_STYLES.applyLyricStaffPolicy === 'function') {
+      // 标准歌词已在 mpPrepareLyrics 做过职员表处理。旧格式也用公共解析器，
+      // 避免时计的首屏取决于其他样式是否加载过。
+      var parser = typeof MPFoliaLyrics !== 'undefined' && MPFoliaLyrics || FOLIA_STYLES
+      if (parser && typeof parser.applyLyricStaffPolicy === 'function' && raw && raw.some(function (line) {
+        return line && typeof line.fullText !== 'string'
+      })) {
         try {
-          var data = FOLIA_STYLES.applyLyricStaffPolicy(
+          var data = parser.applyLyricStaffPolicy(
             { lines: lines, title: title || '', artist: artist || '' },
             { policy: 'smart' },
           )
@@ -51973,6 +51985,7 @@ window.__ModuleLoader__.load({
         }
 
         function clearCacheCategory(category) {
+          if (category === 'cover' || category === 'all') mpClearVisualThemes()
           if (category === 'audio' || category === 'all') player.clearOnlineRequests()
           return postJson(API + 'online/cache', { category: category })
         }
@@ -52710,6 +52723,7 @@ window.__ModuleLoader__.load({
       if (props.open !== true) return null
 
       function clearPluginLocalStorage() {
+        if (typeof mpClearVisualThemes === 'function') mpClearVisualThemes()
         try {
           var prefixes = ['music.', 'dsh-music', 'mu.', 'lyric_', 'visualizer_', 'url_background_', 'folia.dev.']
           var suffixes = ['_tuning']
@@ -69490,6 +69504,7 @@ window.__ModuleLoader__.load({
           foliaPendoloLines: typeof foliaPendoloLines === 'function' ? foliaPendoloLines : null,
           foliaAudioBands: typeof foliaAudioBands === 'function' ? foliaAudioBands : null,
           // Local theme generation (folia-local-theme.js): pure build + store.
+          mpClearVisualThemes, mpEnsureLocalTheme,
           mpBuildLocalTheme: typeof mpBuildLocalTheme === 'function' ? mpBuildLocalTheme : null,
           mpLocalMoodOf: typeof mpLocalMoodOf === 'function' ? mpLocalMoodOf : null,
           mpLocalWords: typeof mpLocalWords === 'function' ? mpLocalWords : null,

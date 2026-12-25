@@ -204,7 +204,7 @@ function FoliaStyleStage(props) {
   }, [props.mode, lines])
   probeRef.current.lines = lines
   probeRef.current.mode = String(props.mode || '')
-  var theme = useFoliaCoverTheme(props.coverUrl, props.seed, props.accent, props.prefs || {})
+  var theme = useFoliaCoverTheme(props.coverUrl, props.trackPath || props.seed, props.accent, props.prefs || {})
   // 诊断：样式看起来不对时，一次量出它依赖的运行环境——主题是不是封面来的、封面能不能加载、
   // Tailwind 工具类在这个子树里是否真的生效、字体是否就绪、舞台尺寸。每首歌每个样式记一行。
   var envProbeRef = useRef('')

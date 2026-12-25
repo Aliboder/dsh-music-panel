@@ -210,6 +210,7 @@ function SettingsSheet(props) {
   if (props.open !== true) return null
 
   function clearPluginLocalStorage() {
+    if (typeof mpClearVisualThemes === 'function') mpClearVisualThemes()
     try {
       var prefixes = ['music.', 'dsh-music', 'mu.', 'lyric_', 'visualizer_', 'url_background_', 'folia.dev.']
       var suffixes = ['_tuning']

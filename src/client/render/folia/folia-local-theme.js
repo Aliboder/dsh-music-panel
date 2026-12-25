@@ -9,12 +9,19 @@
  * 三个 Folia 舞台（歌词样式 / 时计 / 背景）就会一起换主题。
  */
 
-var MP_LOCAL_THEMES = {}
+var MP_LOCAL_THEMES = Object.create(null)
 var MP_LOCAL_THEME_VERSION = 0
 var MP_LOCAL_THEME_LISTENERS = []
-var MP_LOCAL_THEME_INFLIGHT = {}
-var MP_LOCAL_THEME_PENDING = {}
-var MP_LOCAL_THEME_SIGNATURES = {}
+var MP_LOCAL_THEME_INFLIGHT = Object.create(null)
+var MP_LOCAL_THEME_SIGNATURES = Object.create(null)
+
+function mpClearVisualThemes() {
+  MP_FOLIA_THEME_CACHE = Object.create(null)
+  MP_LOCAL_THEMES = Object.create(null)
+  MP_LOCAL_THEME_INFLIGHT = Object.create(null)
+  MP_LOCAL_THEME_SIGNATURES = Object.create(null)
+  mpLocalThemeBump()
+}
 
 function mpLocalLyricsSignature(text) {
   var value = String(text || '')
@@ -42,6 +49,12 @@ function mpLocalThemeBump() {
 
 function mpSetLocalTheme(key, theme) {
   if (key === '' || theme === null || theme === undefined) return theme || null
+  delete MP_LOCAL_THEMES[key]
+  var keys = Object.keys(MP_LOCAL_THEMES)
+  if (keys.length >= 64) {
+    delete MP_LOCAL_THEMES[keys[0]]
+    delete MP_LOCAL_THEME_SIGNATURES[keys[0]]
+  }
   MP_LOCAL_THEMES[key] = theme
   mpLocalThemeBump()
   return theme
@@ -347,7 +360,8 @@ function mpLocalThemeDescription(mood, random) {
 
 /** 封面和歌词情绪生成成对配色，切换日夜时复用同一次分析。 */
 function mpBuildLocalTheme(input) {
-  if (typeof FOLIA_STYLES === 'undefined' || FOLIA_STYLES === null || typeof FOLIA_STYLES.generateBuiltinDualTheme !== 'function') {
+  var tools = FOLIA_BG || FOLIA_STYLES
+  if (!tools || typeof tools.generateBuiltinDualTheme !== 'function') {
     return null
   }
   var source = input || {}
@@ -359,7 +373,7 @@ function mpBuildLocalTheme(input) {
   var random = typeof mpSeededRandom === 'function'
     ? mpSeededRandom(String(source.key || '') + '|' + mood + '|' + String(source.variation || 0))
     : Math.random
-  var dual = FOLIA_STYLES.generateBuiltinDualTheme({
+  var dual = tools.generateBuiltinDualTheme({
     coverColors: coverColors.concat(moodColors),
     random: random,
   })
@@ -377,49 +391,34 @@ function mpBuildLocalTheme(input) {
   return theme
 }
 
-/** Generate for a song: cover colours first, then the local build. Resolves to the Theme. */
-function mpGenerateLocalThemeForSong(input) {
+// 和 Folia 的曲目主题任务一样，只接受当前请求的结果。相同歌词换封面也需重新取色。
+function mpGenerateLocalThemeForSong(input, automatic) {
   var source = input || {}
   var key = mpLocalThemeKey(source.key)
-  var signature = mpLocalLyricsSignature(source.lyricsText)
-  function build(colors) {
-    var theme = mpBuildLocalTheme({
-      key: key,
-      coverColors: colors,
-      lyricsText: source.lyricsText,
-      songTitle: source.songTitle,
-      variation: source.variation,
-    })
-    var stored = mpSetLocalTheme(key, theme)
-    if (stored !== null) MP_LOCAL_THEME_SIGNATURES[key] = signature
-    return stored
-  }
-  if (source.cover && typeof FOLIA_STYLES !== 'undefined' && FOLIA_STYLES !== null && typeof FOLIA_STYLES.extractColors === 'function') {
-    return FOLIA_STYLES.extractColors(source.cover, 5).then(build, function () {
-      return build([])
-    })
-  }
-  return Promise.resolve().then(function () {
-    return build([])
+  if (!key) return Promise.resolve(null)
+  var signature = mpLocalLyricsSignature(source.lyricsText) + '|' + (source.cover || '')
+  var pending = MP_LOCAL_THEME_INFLIGHT[key]
+  if (automatic && pending && pending.signature === signature) return pending.promise
+  if (automatic && !pending && MP_LOCAL_THEME_SIGNATURES[key] === signature) return Promise.resolve(MP_LOCAL_THEMES[key])
+  var job = { signature: signature }
+  MP_LOCAL_THEME_INFLIGHT[key] = job
+  job.promise = Promise.resolve().then(function () {
+    if (!FOLIA_BG && !FOLIA_STYLES) return loadFoliaPart('backgrounds')
+  }).then(function () {
+    var tools = FOLIA_BG || FOLIA_STYLES
+    if (!source.cover || !tools) return []
+    return mpCoverPalette(tools, source.cover).catch(function () { return [] })
+  }).then(function (colors) {
+    if (MP_LOCAL_THEME_INFLIGHT[key] !== job) return null
+    var theme = mpBuildLocalTheme(Object.assign({}, source, { key: key, coverColors: colors }))
+    if (theme) MP_LOCAL_THEME_SIGNATURES[key] = signature
+    return mpSetLocalTheme(key, theme)
+  }).finally(function () {
+    if (MP_LOCAL_THEME_INFLIGHT[key] === job) delete MP_LOCAL_THEME_INFLIGHT[key]
   })
+  return job.promise
 }
 
-/** Auto path: generate when lyrics changed (or nothing exists yet), serialized per song. */
 function mpEnsureLocalTheme(input) {
-  var key = mpLocalThemeKey(input && input.key)
-  if (key === '') return
-  var signature = mpLocalLyricsSignature(input.lyricsText)
-  if (MP_LOCAL_THEMES[key] && MP_LOCAL_THEME_SIGNATURES[key] === signature) return
-  if (MP_LOCAL_THEME_INFLIGHT[key]) {
-    MP_LOCAL_THEME_PENDING[key] = input
-    return
-  }
-  MP_LOCAL_THEME_INFLIGHT[key] = true
-  function finish() {
-    delete MP_LOCAL_THEME_INFLIGHT[key]
-    var pending = MP_LOCAL_THEME_PENDING[key]
-    delete MP_LOCAL_THEME_PENDING[key]
-    if (pending) mpEnsureLocalTheme(pending)
-  }
-  mpGenerateLocalThemeForSong(input).then(finish, finish)
+  return mpGenerateLocalThemeForSong(input, true).catch(function () { return null })
 }

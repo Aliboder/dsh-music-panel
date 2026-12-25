@@ -2,7 +2,22 @@
  * Folia 样式的封面取色与主题缓存。
  */
 
-var MP_FOLIA_THEME_CACHE = {}
+// 两种主题、播放页及环境歌词共用同一次取色。仅在当前会话保留最近的 64 张。
+var MP_FOLIA_THEME_CACHE = Object.create(null)
+function mpCoverPalette(source, cover) {
+  var cache = MP_FOLIA_THEME_CACHE
+  if (cache[cover]) return cache[cover]
+  var keys = Object.keys(cache)
+  if (keys.length >= 64) delete cache[keys[0]]
+  var promise = Promise.resolve().then(function () {
+    return source.extractColors(cover, 5)
+  }).catch(function (error) {
+    if (cache[cover] === promise) delete cache[cover]
+    throw error
+  })
+  cache[cover] = promise
+  return promise
+}
 
 function mpThemeHash(text) {
   var value = 2166136261
@@ -69,13 +84,7 @@ function useFoliaCoverTheme(coverUrl, seed, accent, prefs) {
           cancelled = true
         }
       }
-      if (MP_FOLIA_THEME_CACHE[cover]) {
-        setTheme({ cover: cover, palette: MP_FOLIA_THEME_CACHE[cover] })
-        return function () {
-          cancelled = true
-        }
-      }
-      source.extractColors(cover, 5)
+      mpCoverPalette(source, cover)
         .then(function (colors) {
           if (cancelled) return
           try {
@@ -83,7 +92,6 @@ function useFoliaCoverTheme(coverUrl, seed, accent, prefs) {
               coverColors: Array.isArray(colors) ? colors : [],
               random: mpSeededRandom(seed || cover),
             })
-            MP_FOLIA_THEME_CACHE[cover] = dual
             setTheme({ cover: cover, palette: dual })
           } catch (error) {
             setTheme(null)
