@@ -19,5 +19,14 @@ const requireFromProfile = createRequire(join(root, 'profile-noop.cjs'))
 const resolved = requireFromProfile.resolve('dsh-music-panel/package.json')
 assert.equal(resolved, join(root, 'package.json'))
 
+// DSH 的新 profile 没有安装脚本授权。即使原生包已有预编译文件，
+// 声明了 install 也会让严格模式的 pnpm 中断安装并回滚插件。
+for (const name of Object.keys(pkg.dependencies)) {
+  const manifest = JSON.parse(readFileSync(join(root, 'node_modules', name, 'package.json'), 'utf8'))
+  for (const hook of ['preinstall', 'install', 'postinstall']) {
+    assert.ok(!manifest.scripts?.[hook], `${name}@${manifest.version} declares ${hook}, blocked by DSH`)
+  }
+}
+
 console.log('package-exports.test.mjs ok')
 

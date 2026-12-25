@@ -116,7 +116,7 @@
     "qishui-music-api": "0.2.2",
     "qrcode": "1.5.4",
     "safe-decode-uri-component": "1.2.1",
-    "sharp": "0.34.5",
+    "sharp": "0.35.6",
     "tunnel": "0.0.6",
     "wanakana": "^5.3.1",
     "xml2js": "0.6.2"
