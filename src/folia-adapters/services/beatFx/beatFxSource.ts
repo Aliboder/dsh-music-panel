@@ -52,10 +52,17 @@ function liveDetector() {
 // 播放页与环境歌词偶尔会同时挂载。共用上游的单个时钟，播放页优先。
 let owner: { ambient: boolean } | undefined
 
+let source: 'profile' | 'live' | null = null
+export const getStageBeatSource = () => source
+
 export function createStageBeatClock(key: string, ambient: boolean, ids: string[], strength: number,
-                                     readProfile: () => Profile | null) {
+                                     readProfile: () => Profile | null,
+                                     effects: Record<string, { strength?: number }> = {}) {
   const stage = { ambient }
-  const strengths = Object.fromEntries(ids.map(id => [id, strength]))
+  const strengths = Object.fromEntries(ids.map(id => {
+    const factor = effects?.[id]?.strength
+    return [id, typeof factor === 'number' && Number.isFinite(factor) ? Math.min(2, Math.max(0, factor * strength)) : strength]
+  }))
   let measured: Grid | null = null
   let detect = liveDetector()
   let live: Grid | null = null, extendAt = 0
@@ -65,6 +72,7 @@ export function createStageBeatClock(key: string, ambient: boolean, ids: string[
     fx.setBeatFxLiveEffects({})
     fx.stopBeatFx()
     setStageBeatReady(false)
+    source = null
     live = null
     detect = liveDetector()
     previous = undefined
@@ -89,6 +97,7 @@ export function createStageBeatClock(key: string, ambient: boolean, ids: string[
     fx.setBeatFxLiveEffects(strengths)
     fx.setBeatFxIntensities(strength, strength)
     fx.setBeatFxEvents(key, mergeBeatFxEvents(beats, downbeats), 'none', measured ? 'Automix' : 'FFT')
+    source = measured ? 'profile' : 'live'
     setStageBeatReady(true)
   }
 
@@ -103,7 +112,7 @@ export function createStageBeatClock(key: string, ambient: boolean, ids: string[
         if (previous !== undefined) reset()
         return
       }
-      if (audio.paused || !bands) {
+      if (audio.paused) {
         fx.tickBeatFx(null, context)
         return
       }
@@ -118,7 +127,7 @@ export function createStageBeatClock(key: string, ambient: boolean, ids: string[
       if (measured) {
         if (now < start || now >= end) install(measured, now)
       } else {
-        const grid = bands.spectrum.length ? detect(bands, now, previous === undefined ? 0 : dt) : null
+        const grid = bands?.spectrum.length ? detect(bands, now, previous === undefined ? 0 : dt) : null
         if (grid) {
           // 同一节奏尽量复用节拍表。上游安装新表时会重置游标，
           // 若恰好在起音帧重装就可能漏掉这一拍。
@@ -129,7 +138,7 @@ export function createStageBeatClock(key: string, ambient: boolean, ids: string[
             install(grid, now)
           }
           end = now + grid.period * 2
-        } else if (end && (now > end || !bands.spectrum.length)) reset()
+        } else if (end && (now > end || !bands?.spectrum.length)) reset()
       }
       previous = now
       fx.tickBeatFx(audio, context)

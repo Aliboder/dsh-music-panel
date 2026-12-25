@@ -1,3 +1,41 @@
+// 独立组件只在展开轻量节拍时订阅状态，不让整个调参面板跟随时钟重绘。
+function StageBeatControls(props) {
+  var prefs = props.prefs
+  var state = React.useState('')
+  useMpChunkVersion()
+  React.useEffect(function () {
+    function refresh() {
+      var source = FOLIA_STYLES && FOLIA_STYLES.getStageBeatSource()
+      state[1](source || (typeof mpHifiActive === 'function' && mpHifiActive() ? 'hifi' : 'waiting'))
+    }
+    refresh()
+    var timer = setInterval(refresh, 1000)
+    return function () { clearInterval(timer) }
+  }, [])
+  var mode = mpStyleIdOf(prefs.lyricStyle)
+  var effects = mpStageBeatEffects(mode, prefs, true)
+  var settings = prefs.lyricBeatEffects || {}
+  var status = effects.length === 0 ? 'unsupported' : !mpStageBeatEffects(mode, prefs, false).length ? 'disabled' : state[0] || 'waiting'
+  return h(React.Fragment, null,
+    props.row(t('sheet.lyricBeatStrength'), props.stepper(Math.round((Number(prefs.lyricBeatStrength) || 1) * 100), 5, function (value) {
+      props.patch({ lyricBeatStrength: Math.min(200, Math.max(25, value)) / 100 })
+    }), t('sheet.beatSource_' + status)),
+    effects.map(function (effect) {
+      var label = t('sheet.' + effect.nameKey.split('.').pop())
+      var entry = Object.assign({ on: true, strength: 1 }, settings[effect.id])
+      function update(patch) {
+        var next = Object.assign({}, settings)
+        next[effect.id] = Object.assign({}, entry, patch)
+        props.patch({ lyricBeatEffects: next })
+      }
+      return h(React.Fragment, { key: effect.id },
+        props.row(label, h(Switch, { label: label, value: entry.on, onChange: function (value) { update({ on: value }) } })),
+        entry.on && props.row(label, props.stepper(Math.round(entry.strength * 100), 5, function (value) {
+          update({ strength: Math.min(200, Math.max(0, value)) / 100 })
+        })))
+    }))
+}
+
 /**
  * 播放卡「歌词」页签与它的调参块。
  *
@@ -477,9 +515,7 @@ function createLyricsPane(deps) {
         ),
       ),
       toggle('lyricBeat', 'lyricBeatEnabled', false),
-      prefs.lyricBeatEnabled && mpPanelRow(t('sheet.lyricBeatStrength'), mpScaleStepper(Math.round((Number(prefs.lyricBeatStrength) || 1) * 100), 5, function (value) {
-        patchDisplay({ lyricBeatStrength: Math.min(200, Math.max(25, value)) / 100 })
-      })),
+      prefs.lyricBeatEnabled && h(StageBeatControls, { prefs: prefs, patch: patchDisplay, row: mpPanelRow, stepper: mpScaleStepper }),
       choices('lyricTheme', prefs.lyricColorMode, [['dark', 'lyricDark'], ['light', 'lyricLight']], function (value) { patchDisplay({ lyricColorMode: value }) }),
       choices('lyricTypeface', prefs.lyricFontStyle, [['sans', 'fontSans'], ['serif', 'fontSerif'], ['mono', 'fontMono']], function (value) { patchDisplay({ lyricFontStyle: value }) }),
       choices('lyricIcon', prefs.lyricThemeIcon, [['auto', 'iconAuto'], ['Music', 'iconMusic'], ['Heart', 'iconHeart'], ['Star', 'iconStar'], ['Sparkles', 'iconSparkles']], function (value) { patchDisplay({ lyricThemeIcon: value }) }),

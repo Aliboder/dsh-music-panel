@@ -369,6 +369,7 @@ var PREF_DEFAULTS = {
   lyricFontStyle: 'sans',
   lyricBeatEnabled: false,
   lyricBeatStrength: 1,
+  lyricBeatEffects: {},
   lyricColorMode: 'dark',
   lyricThemeIcon: 'auto',
   /** 在线平台底层换新提示的确认版本：勾选「不再显示」后写入当前 notice id。 */

@@ -60,7 +60,7 @@ import { DEFAULT_NEBBIA_TUNING } from '../../folia/src/components/visualizer/neb
 import { DEFAULT_METAPHOR_TUNING } from '../../folia/src/components/visualizer/metaphor/types';
 
 // Folia's cover-derived theme generator (used by every style when the page provides a cover).
-export { createStageBeatClock } from '../folia-adapters/services/beatFx/beatFxSource';
+export { createStageBeatClock, getStageBeatSource } from '../folia-adapters/services/beatFx/beatFxSource';
 export * as beatFx from '../../folia/src/services/beatFx/beatFxLive';
 export { generateBuiltinDualTheme } from '../../folia/src/utils/builtinTheme/generateBuiltinDualTheme';
 export { extractColors } from '../../folia/src/utils/colorExtractor';

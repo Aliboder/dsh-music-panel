@@ -128,6 +128,22 @@ test('原版节拍注册表按可见场景筛选，轻量模式只取节拍表�
   assert.deepEqual(active('nebbia', 'snowNight'), [])
 })
 
+test('HiFi 无浏览器频谱时复用节拍表，独立强度与总强度叠加并限幅', () => {
+  const fx = styles.beatFx
+  const clock = styles.createStageBeatClock('hifi', false, ['hanabi.beatBursts','hanabi.beatPulse'], 1.5,
+    () => ({ bpm: 120, beatOffset: 0, downbeatOffset: 0, beatsPerBar: 4 }),
+    { 'hanabi.beatBursts': { strength: 0.5 }, 'hanabi.beatPulse': { strength: 2 } })
+  try {
+    clock.tick({ currentTime: 30.4 }, null, null)
+    clock.tick({ currentTime: 30.51 }, null, null)
+    assert.equal(styles.getStageBeatSource(), 'profile')
+    assert.equal(fx.getBeatFxLastBeat().t, 30.5)
+    assert.equal(fx.getBeatEffectStrength('hanabi.beatBursts'), 0.75)
+    assert.equal(fx.getBeatEffectStrength('hanabi.beatPulse'), 2)
+  } finally { clock.stop() }
+  assert.equal(styles.getStageBeatSource(), null)
+})
+
 test('自动混音结果接入 Folia 节拍时钟，按输出延迟触发，暂停、拖动和换歌时不补发', () => {
   const fx = styles.beatFx
   const clock = styles.createStageBeatClock('track', false, ['machi.neonPulse'], 0.75, () => ({

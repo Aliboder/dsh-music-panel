@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.6"
-    var CLIENT_BUILD = "5a5b5a841239"
+    var CLIENT_BUILD = "8c71a234647d"
 
     // ── src/client/app/runtime.js
     /**
@@ -3529,6 +3529,20 @@ window.__ModuleLoader__.load({
         'settings.nebbiaBehindSnow': '雪夜街道',
         'sheet.globalLyricsSize': '全局歌词字号',
         'sheet.lyricBeat': '智能动感（轻量节拍）',
+        'sheet.beatEffect_sonnetLensTear': "推镜裂光",
+        'sheet.beatEffect_dioramaRipple': "水镜涟漪",
+        'sheet.beatEffect_nebbiaAquaBeat': "舞潮踏拍",
+        'sheet.beatEffect_hanabiBeatBursts': "随拍开花",
+        'sheet.beatEffect_hanabiBeatPulse': "随拍推镜",
+        'sheet.beatEffect_metaphorAnnihilation': "湮灭对撞",
+        'sheet.beatEffect_machiNeonPulse': "霓虹随拍",
+        'sheet.beatEffect_tuneActorBeat': "角色随拍",
+        'sheet.beatSource_unsupported': "当前场景没有可用的轻量节拍特效",
+        'sheet.beatSource_disabled': "本场景的特效已关闭",
+        'sheet.beatSource_waiting': "正在等待稳定节拍",
+        'sheet.beatSource_hifi': "HiFi 仅使用已有的歌曲分析，当前暂无可用结果",
+        'sheet.beatSource_profile': "使用已有的歌曲分析",
+        'sheet.beatSource_live': "实时频谱估拍",
         'sheet.lyricBeatStrength': '节拍特效强度',
         'sheet.lyricTheme': '舞台配色',
         'sheet.lyricDark': '深色',
@@ -6014,6 +6028,20 @@ window.__ModuleLoader__.load({
         'settings.nebbiaBehindSnow': 'Snowy street',
         'sheet.globalLyricsSize': 'Lyric size',
         'sheet.lyricBeat': 'Beat effects (lightweight)',
+        'sheet.beatEffect_sonnetLensTear': "Lens Tear",
+        'sheet.beatEffect_dioramaRipple': "Mirror Ripples",
+        'sheet.beatEffect_nebbiaAquaBeat': "Dancing Tide",
+        'sheet.beatEffect_hanabiBeatBursts': "Beat Blooms",
+        'sheet.beatEffect_hanabiBeatPulse': "Beat Push",
+        'sheet.beatEffect_metaphorAnnihilation': "Annihilation",
+        'sheet.beatEffect_machiNeonPulse': "Neon Pulse",
+        'sheet.beatEffect_tuneActorBeat': "Beat Dance",
+        'sheet.beatSource_unsupported': "No lightweight effect in this scene",
+        'sheet.beatSource_disabled': "All effects in this scene are off",
+        'sheet.beatSource_waiting': "Waiting for a steady beat",
+        'sheet.beatSource_hifi': "HiFi needs an existing track analysis. None available.",
+        'sheet.beatSource_profile': "Using track analysis",
+        'sheet.beatSource_live': "Live spectrum estimate",
         'sheet.lyricBeatStrength': 'Beat effect strength',
         'sheet.lyricTheme': 'Stage colors',
         'sheet.lyricDark': 'Dark',
@@ -22278,6 +22306,16 @@ window.__ModuleLoader__.load({
      */
 
     // ── src/client/render/folia/folia-stage.js
+    function mpStageBeatEffects(mode, prefs, all) {
+      if (!FOLIA_BG || !FOLIA_BG.liveBeatEffects) return []
+      return FOLIA_BG.liveBeatEffects(Object.assign({}, prefs, {
+        visualizerMode: mode,
+        visualizerBackgroundMode: mpLookId(MP_BG_MODES, prefs.bgMode),
+        pageTransparent: false,
+        smartBeat: { mode: 'on', effects: all ? {} : prefs.lyricBeatEffects || {} },
+      })).filter(function (effect) { return effect.source === 'beats' })
+    }
+
     // 对应 Folia useVisualizerSongHandoff。DSH 在淡入开始时已交换两个音轨，
     // 保留上一首已经显示的画面，给新歌独立的时间、行号、封面和主题。
     function foliaSongHandoff(previous, frame, incoming, progress) {
@@ -22389,7 +22427,8 @@ window.__ModuleLoader__.load({
         function tick() {
           if (stopped) return
           try {
-            clock.set(readTime() - offsetRef.current)
+            var position = readTime()
+            clock.set(position - offsetRef.current)
             probeFrame += 1
             if (probeFrame % 120 === 0 && typeof postJson === 'function') {
               var probe = probeRef.current
@@ -22406,8 +22445,12 @@ window.__ModuleLoader__.load({
               }).catch(function () {})
             }
             // Paused frames are not written (the last bands stand still); see folia-audio.js.
-            var bands = foliaAudioBands(foliaAudioIsPlaying())
-            if (beatRef.current) beatRef.current.tick(foliaActiveAudioElement(), player.getVisualizerAudioContext(), bands)
+            var nativeAudio = !props.external && typeof mpHifiActive === 'function' && mpHifiActive()
+            var bands = nativeAudio ? null : foliaAudioBands(foliaAudioIsPlaying())
+            if (beatRef.current) {
+              if (nativeAudio) beatRef.current.tick({ currentTime: position, paused: !mpHifiPlayingNow() }, null, null)
+              else beatRef.current.tick(foliaActiveAudioElement(), player.getVisualizerAudioContext(), bands)
+            }
             if (bands !== null) {
               power.set(bands.power)
               bandsRef.current.bass.set(bands.bass)
@@ -22632,24 +22675,19 @@ window.__ModuleLoader__.load({
       // 让原版注册表按当前场景和调校筛选效果。外部歌词没有本机音频时钟。
       useLayoutEffect(function () {
         if (!prefs.lyricBeatEnabled || props.external || !props.trackPath || !styles.createStageBeatClock || !FOLIA_BG) return
-        var effects = FOLIA_BG.liveBeatEffects(Object.assign({}, prefs, {
-          visualizerMode: props.mode,
-          visualizerBackgroundMode: background && background.mode,
-          pageTransparent: !!(background && background.transparent),
-          smartBeat: { mode: 'on', effects: {} },
-        })).filter(function (effect) { return effect.source === 'beats' })
+        var effects = mpStageBeatEffects(props.mode, prefs, false)
         if (!effects.length) return
         var strength = Math.max(0.25, Math.min(2, Number(prefs.lyricBeatStrength) || 1))
         var driver = styles.createStageBeatClock(props.trackPath, !!props.ambient,
           effects.map(function (effect) { return effect.id }), strength,
-          function () { return player.getPlaybackTime().clipStartMs ? null : profileFor(props.trackPath) })
+          function () { return player.getPlaybackTime().clipStartMs ? null : profileFor(props.trackPath) }, prefs.lyricBeatEffects)
         beatRef.current = driver
         return function () {
           beatRef.current = null
           driver.stop()
         }
       }, [props.mode, props.trackPath, props.external, props.ambient, prefs.lyricBeatEnabled,
-        prefs.lyricBeatStrength, prefs[props.mode + 'Tuning'], background])
+        prefs.lyricBeatStrength, prefs.lyricBeatEffects, prefs[props.mode + 'Tuning'], background])
       var separateBackground = entry.background !== false && (!entry.showsBackground || entry.showsBackground(tunings))
       useLayoutEffect(function () {
         if (props.setBackgroundReady && (!separateBackground || !background || background.transparent)) props.setBackgroundReady(true)
@@ -23453,6 +23491,7 @@ window.__ModuleLoader__.load({
       lyricFontStyle: 'sans',
       lyricBeatEnabled: false,
       lyricBeatStrength: 1,
+      lyricBeatEffects: {},
       lyricColorMode: 'dark',
       lyricThemeIcon: 'auto',
       /** 在线平台底层换新提示的确认版本：勾选「不再显示」后写入当前 notice id。 */
@@ -64446,6 +64485,44 @@ window.__ModuleLoader__.load({
     }
 
     // ── src/client/components/ui/player-sheet/panes/lyrics-pane.js
+    // 独立组件只在展开轻量节拍时订阅状态，不让整个调参面板跟随时钟重绘。
+    function StageBeatControls(props) {
+      var prefs = props.prefs
+      var state = React.useState('')
+      useMpChunkVersion()
+      React.useEffect(function () {
+        function refresh() {
+          var source = FOLIA_STYLES && FOLIA_STYLES.getStageBeatSource()
+          state[1](source || (typeof mpHifiActive === 'function' && mpHifiActive() ? 'hifi' : 'waiting'))
+        }
+        refresh()
+        var timer = setInterval(refresh, 1000)
+        return function () { clearInterval(timer) }
+      }, [])
+      var mode = mpStyleIdOf(prefs.lyricStyle)
+      var effects = mpStageBeatEffects(mode, prefs, true)
+      var settings = prefs.lyricBeatEffects || {}
+      var status = effects.length === 0 ? 'unsupported' : !mpStageBeatEffects(mode, prefs, false).length ? 'disabled' : state[0] || 'waiting'
+      return h(React.Fragment, null,
+        props.row(t('sheet.lyricBeatStrength'), props.stepper(Math.round((Number(prefs.lyricBeatStrength) || 1) * 100), 5, function (value) {
+          props.patch({ lyricBeatStrength: Math.min(200, Math.max(25, value)) / 100 })
+        }), t('sheet.beatSource_' + status)),
+        effects.map(function (effect) {
+          var label = t('sheet.' + effect.nameKey.split('.').pop())
+          var entry = Object.assign({ on: true, strength: 1 }, settings[effect.id])
+          function update(patch) {
+            var next = Object.assign({}, settings)
+            next[effect.id] = Object.assign({}, entry, patch)
+            props.patch({ lyricBeatEffects: next })
+          }
+          return h(React.Fragment, { key: effect.id },
+            props.row(label, h(Switch, { label: label, value: entry.on, onChange: function (value) { update({ on: value }) } })),
+            entry.on && props.row(label, props.stepper(Math.round(entry.strength * 100), 5, function (value) {
+              update({ strength: Math.min(200, Math.max(0, value)) / 100 })
+            })))
+        }))
+    }
+
     /**
      * 播放卡「歌词」页签与它的调参块。
      *
@@ -64925,9 +65002,7 @@ window.__ModuleLoader__.load({
             ),
           ),
           toggle('lyricBeat', 'lyricBeatEnabled', false),
-          prefs.lyricBeatEnabled && mpPanelRow(t('sheet.lyricBeatStrength'), mpScaleStepper(Math.round((Number(prefs.lyricBeatStrength) || 1) * 100), 5, function (value) {
-            patchDisplay({ lyricBeatStrength: Math.min(200, Math.max(25, value)) / 100 })
-          })),
+          prefs.lyricBeatEnabled && h(StageBeatControls, { prefs: prefs, patch: patchDisplay, row: mpPanelRow, stepper: mpScaleStepper }),
           choices('lyricTheme', prefs.lyricColorMode, [['dark', 'lyricDark'], ['light', 'lyricLight']], function (value) { patchDisplay({ lyricColorMode: value }) }),
           choices('lyricTypeface', prefs.lyricFontStyle, [['sans', 'fontSans'], ['serif', 'fontSerif'], ['mono', 'fontMono']], function (value) { patchDisplay({ lyricFontStyle: value }) }),
           choices('lyricIcon', prefs.lyricThemeIcon, [['auto', 'iconAuto'], ['Music', 'iconMusic'], ['Heart', 'iconHeart'], ['Star', 'iconStar'], ['Sparkles', 'iconSparkles']], function (value) { patchDisplay({ lyricThemeIcon: value }) }),

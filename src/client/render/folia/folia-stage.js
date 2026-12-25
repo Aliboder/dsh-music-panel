@@ -1,3 +1,13 @@
+function mpStageBeatEffects(mode, prefs, all) {
+  if (!FOLIA_BG || !FOLIA_BG.liveBeatEffects) return []
+  return FOLIA_BG.liveBeatEffects(Object.assign({}, prefs, {
+    visualizerMode: mode,
+    visualizerBackgroundMode: mpLookId(MP_BG_MODES, prefs.bgMode),
+    pageTransparent: false,
+    smartBeat: { mode: 'on', effects: all ? {} : prefs.lyricBeatEffects || {} },
+  })).filter(function (effect) { return effect.source === 'beats' })
+}
+
 // 对应 Folia useVisualizerSongHandoff。DSH 在淡入开始时已交换两个音轨，
 // 保留上一首已经显示的画面，给新歌独立的时间、行号、封面和主题。
 function foliaSongHandoff(previous, frame, incoming, progress) {
@@ -109,7 +119,8 @@ function FoliaStyleStage(props) {
     function tick() {
       if (stopped) return
       try {
-        clock.set(readTime() - offsetRef.current)
+        var position = readTime()
+        clock.set(position - offsetRef.current)
         probeFrame += 1
         if (probeFrame % 120 === 0 && typeof postJson === 'function') {
           var probe = probeRef.current
@@ -126,8 +137,12 @@ function FoliaStyleStage(props) {
           }).catch(function () {})
         }
         // Paused frames are not written (the last bands stand still); see folia-audio.js.
-        var bands = foliaAudioBands(foliaAudioIsPlaying())
-        if (beatRef.current) beatRef.current.tick(foliaActiveAudioElement(), player.getVisualizerAudioContext(), bands)
+        var nativeAudio = !props.external && typeof mpHifiActive === 'function' && mpHifiActive()
+        var bands = nativeAudio ? null : foliaAudioBands(foliaAudioIsPlaying())
+        if (beatRef.current) {
+          if (nativeAudio) beatRef.current.tick({ currentTime: position, paused: !mpHifiPlayingNow() }, null, null)
+          else beatRef.current.tick(foliaActiveAudioElement(), player.getVisualizerAudioContext(), bands)
+        }
         if (bands !== null) {
           power.set(bands.power)
           bandsRef.current.bass.set(bands.bass)
@@ -352,24 +367,19 @@ function FoliaStyleStage(props) {
   // 让原版注册表按当前场景和调校筛选效果。外部歌词没有本机音频时钟。
   useLayoutEffect(function () {
     if (!prefs.lyricBeatEnabled || props.external || !props.trackPath || !styles.createStageBeatClock || !FOLIA_BG) return
-    var effects = FOLIA_BG.liveBeatEffects(Object.assign({}, prefs, {
-      visualizerMode: props.mode,
-      visualizerBackgroundMode: background && background.mode,
-      pageTransparent: !!(background && background.transparent),
-      smartBeat: { mode: 'on', effects: {} },
-    })).filter(function (effect) { return effect.source === 'beats' })
+    var effects = mpStageBeatEffects(props.mode, prefs, false)
     if (!effects.length) return
     var strength = Math.max(0.25, Math.min(2, Number(prefs.lyricBeatStrength) || 1))
     var driver = styles.createStageBeatClock(props.trackPath, !!props.ambient,
       effects.map(function (effect) { return effect.id }), strength,
-      function () { return player.getPlaybackTime().clipStartMs ? null : profileFor(props.trackPath) })
+      function () { return player.getPlaybackTime().clipStartMs ? null : profileFor(props.trackPath) }, prefs.lyricBeatEffects)
     beatRef.current = driver
     return function () {
       beatRef.current = null
       driver.stop()
     }
   }, [props.mode, props.trackPath, props.external, props.ambient, prefs.lyricBeatEnabled,
-    prefs.lyricBeatStrength, prefs[props.mode + 'Tuning'], background])
+    prefs.lyricBeatStrength, prefs.lyricBeatEffects, prefs[props.mode + 'Tuning'], background])
   var separateBackground = entry.background !== false && (!entry.showsBackground || entry.showsBackground(tunings))
   useLayoutEffect(function () {
     if (props.setBackgroundReady && (!separateBackground || !background || background.transparent)) props.setBackgroundReady(true)
