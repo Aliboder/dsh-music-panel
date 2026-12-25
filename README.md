@@ -119,6 +119,7 @@ pnpm add dsh-music-panel
 - 外部歌词和 Navidrome 上报默认关闭。前者只从本机 Now Playing 服务读取显示数据，后者向已连接的服务器发送播放状态和有效播放记录。
 - Navidrome 默认只保存盐化 token；勾选「保存密码，启用完整曲库」会把密码额外写入本机，请只在可信设备上使用。
 - 洛雪脚本可通过受控接口访问公网。只导入你信任的文件。脚本原文保存在本机音乐数据目录的 `lxmusic/` 下，停用会保留脚本，移除脚本或清空插件所有数据会删除对应副本。
+- 在线歌曲的红心会同步到当前登录的平台账号。平台确认后，「我喜欢」会直接增删对应歌曲，播放队列保持不变。在其他设备调整收藏后，可在「我喜欢」页点「重新加载」核对最新列表。
 - 在线平台使用非官方接口，可能失效、限流或改版；失败会在界面提示，不影响本地播放。
 - 在「设置 → 播放控制 → Folia 智能过渡」打开过渡后，可选择普通交叉淡入淡出或智能混音（Automix）。智能混音在本机分析节拍和响度，按曲目自动确定切入点和时长，不下载模型。暂不提供独立人声、鼓、贝斯分轨混音。播客、超过 12 分钟的曲目以及渐进播放的长音频沿用常规切换。
 - 平台图标仅用于平台识别，商标归各平台所有。
@@ -126,10 +127,11 @@ pnpm add dsh-music-panel
 ## 开发
 
 ```bash
-npm test                  # 185 个测试文件
+npm test                  # 187 个测试文件
 npm run check
 node scripts/build-library.mjs
 node scripts/build-source-info.mjs
+node scripts/build-likes.mjs
 node scripts/build-client.mjs
 node scripts/build-client.mjs --check
 ```
