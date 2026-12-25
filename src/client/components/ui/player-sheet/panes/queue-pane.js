@@ -23,17 +23,6 @@ function createQueuePane(deps) {
     // The queue page fills the card's flexible body; only the list scrolls.
     // The queue's own order is the play order (a shuffle rewrites the queue itself).
     var order = queue.map(function (_, index) { return index })
-    function move(index, target) {
-      if (!Number.isInteger(index) || index < 0 || index >= queue.length) return
-      var indices = queue.map(function (_, at) { return at })
-      var from = indices.indexOf(index)
-      if (from < 0) return
-      var to = Math.max(0, Math.min(indices.length - 1, target))
-      if (to === from) return
-      var moved = indices.splice(from, 1)[0]
-      indices.splice(to, 0, moved)
-      player.reorderQueue(indices)
-    }
     return h(
       'div',
       { key: 'queue-pane', className: 'mp-queue-pane' },
@@ -119,8 +108,8 @@ function createQueuePane(deps) {
                     h('span', { className: 'mpv3-queue-artist' }, trackArtistOf(track)),
                   ),
                   h('span', { className: 'mpv3-queue-time' }, fmtClock(track.durationSec || 0)),
-                  h(IconButton, { icon: 'playlist', size: 13, title: t('p3.playNext'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); move(at, current + 1) } }),
-                  h(IconButton, { icon: 'down', size: 13, title: t('p3.moveToEnd'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); move(at, queue.length - 1) } }),
+                  h(IconButton, { icon: 'playlist', size: 13, title: t('p3.playNext'), disabled: active || at === current + 1, className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); player.playNext(at) } }),
+                  h(IconButton, { icon: 'down', size: 13, title: t('p3.moveToEnd'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); player.moveQueue(at, queue.length - 1) } }),
                   h(IconButton, { icon: 'x', size: 13, title: t('p3.removeFromQueue'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); player.removeQueueAt(at) } }),
                 )
               },

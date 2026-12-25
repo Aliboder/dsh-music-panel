@@ -75,3 +75,30 @@ test('按歌手、专辑与序号检索，同一对象排两次也只保护正�
   state.playMode = 'sequence'
   assert.deepEqual(Array.from(run('end', [1]).baseQueue), [x, x, z, y])
 })
+
+test('播放面板下一首播放与 Folia 一致，覆盖前移、后移、当前项和末尾', async () => {
+  const { readFileSync } = await import('node:fs')
+  const source = readFileSync(new URL('../../src/client/services/player/core.js', import.meta.url), 'utf8')
+  const method = source.slice(source.indexOf('playNext: function (at) {')).split('    },')[0] + '}'
+  const tools = loadFragment('src/client/components/library/tools.bundle.js').createLibraryTools()
+  for (let n = 1; n <= 7; n++) for (let index = 0; index < n; index++) for (let at = 0; at < n; at++) {
+    const queue = Array.from({ length: n }, (_, i) => i)
+    let order = queue
+    const api = { reorderQueue: indices => { order = Array.from(indices) } }
+    Function('api', 'state', 'mpLibraryTools', 'return ({' + method + '}).playNext')(api, { queue, index }, () => tools)(at)
+    const expected = queue.filter(i => i !== at)
+    if (at !== index) expected.splice(expected.indexOf(index) + 1, 0, at)
+    assert.deepEqual(order, at === index ? queue : expected)
+  }
+})
+
+test('保存混合队列只传可携带的字段并报告重复项和播客', () => {
+  const { mpPortableEntry } = loadFragment('src/client/components/library/portable.js')
+  const { queuePlaylistDraft } = loadFragment('src/client/components/ui/shared/queue-manager.js', { mpPortableEntry })
+  const song = { path: 'online:netease:1', onlineProvider: 'netease', onlineId: '1', onlineUrl: 'private', data: { cookie: 'private' } }
+  const result = queuePlaylistDraft([{ path: 'a' }, song, song, { kind: 'podcast', path: 'p' }])
+  assert.deepEqual(Array.from(result.trackPaths), ['a', song.path])
+  assert.equal(result.skipped, 2)
+  assert.equal(result.onlineEntries.length, 1)
+  assert.ok(!JSON.stringify(result).includes('private'))
+})

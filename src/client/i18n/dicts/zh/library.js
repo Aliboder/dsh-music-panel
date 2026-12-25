@@ -19,6 +19,7 @@ var MP_I18N_ZH_LIBRARY = {
     'transfer.bad': "无法识别歌单或文件版本，请选择 Folia 歌单。",
     'transfer.summary': "本地 {local} 首，在线及 NAS {online} 首，跳过 {skip} 首。",
     'transfer.hint': "将新建歌单。无法唯一匹配的本地文件和重复项会跳过。在线曲目需在这台设备配置相应音源。",
+    'batch.saveQueue': "将队列存为本地歌单",
     'batch.open': "搜索与整理队列",
     'batch.find': "搜索歌曲、歌手、专辑或序号",
     'batch.next': "接下来播放",

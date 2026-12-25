@@ -3233,11 +3233,9 @@ var mseFallbackToken = -1
     },
     /** Move a queue entry to play right after the current track. */
     playNext: function (at) {
-      var length = state.queue.length
-      if (at < 0 || at >= length || state.index < 0) return
-      var target = Math.min(state.index + 1, length - 1)
-      if (at === state.index || at === target) return
-      api.moveQueue(at, target)
+      var order = state.queue.map(function (_, i) { return i })
+      var next = mpLibraryTools().moveQueueItemToNext(order, at, state.index)
+      if (next !== order) api.reorderQueue(next)
     },
     play: function () {
       cancelRadioWait()

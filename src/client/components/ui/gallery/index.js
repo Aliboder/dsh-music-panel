@@ -461,7 +461,8 @@ function ComponentGallery(props) {
         h(GalleryCase, {
             title: t('batch.open'), adapter: 'QueueManagerButton',
             code: "h(QueueManagerButton, { snap })",
-        }, h(QueueManagerButton, { snap: { index: -1, queue: [] } })),
+        }, h(QueueManagerButton, { snap: { index: -1, queue: [] } }),
+          h(QueueManagerButton, { snap: { index: 0, queue: [{ path: 'online:demo:1', title: 'Demo', onlineProvider: 'demo', onlineId: '1' }] } })),
         h(GalleryCase, {
             title: t('quality.style'), adapter: 'StyleQualityRows', wide: true,
             code: "h(StyleQualityRows, { prefs, styleId, patch })",
