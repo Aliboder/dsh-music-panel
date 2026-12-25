@@ -226,3 +226,34 @@ for (const head of ['[00:01]', '[[00:01.00]]']) {
   const doc = await parseDocument({ type: 'local', lrcContent: head + '示例甲\n[00:04.00]数字[03:20]示例乙' })
   assert.deepEqual(doc.lines.map(l => [l.startTime, l.fullText]), [[1, '示例甲'], [4, '数字[03:20]示例乙']])
 }
+
+// Only synthetic fixture text. Test the generated bundle, including the download file name.
+{
+  vm.runInContext(readFileSync(join(here, '../../src/client/components/ui/now-playing/lyric-text.js'), 'utf8'), sandbox)
+  const track = { path: 'D:/private/01 Sample.flac', title: 'Test', artist: 'Artist', durationSec: 42 }
+  const doc = await parseDocument({ type: 'local', lrcContent: '[00:02.00]<00:02.00>A<00:02.50>B\n[00:04.00]CD' })
+  const first = doc.lines[0]
+  first.translation = 'fixture-translated'
+  first.romanization = 'fixture-romanized'
+  first.wordSegments = ['A', 'B']
+  sandbox.readLyricSegmentation = () => null
+  const entry = sandbox.currentLyricFileEntry(track, { path: track.path, document: doc }, 'local', -350)
+  assert.equal(sandbox.currentLyricFileEntry(track, { path: 'another', document: doc }, 'local', 0), null)
+  assert.equal(lyrics.buildLyricFileBaseName(entry), '01 Sample')
+  assert.equal(lyrics.buildLyricFileBaseName({ ...entry, localPath: '' }), 'Test - Artist')
+  const fia = lyrics.buildLyricFileContent(entry, 'fia', {})
+  assert.ok(!fia.includes('private'))
+  const payload = JSON.parse(fia)
+  assert.equal(payload.offsetMs, -350)
+  assert.equal(payload.song.durationMs, 42000)
+  assert.equal(payload.lyrics.lines[0].startTime, 2)
+  assert.deepEqual(payload.lyrics.lines[0].wordSegments, ['A', 'B'])
+  const back = lyrics.parseFoliaLyricDocument(fia)
+  assert.equal(back.lines[0].words[1].startTime, 2.5)
+  assert.equal(back.lines[0].romanization, 'fixture-romanized')
+  assert.equal(lyrics.parseFoliaLyricDocument('{"format":"folia-lyricdata"}'), null)
+  const enhanced = lyrics.buildLyricFileContent(entry, 'lrc', { includeTranslation: true, includeRomanization: false })
+  assert.match(enhanced, /fixture-translated/)
+  assert.doesNotMatch(enhanced, /fixture-romanized/)
+  assert.match(enhanced, /\[00:02\.00\]/)
+}

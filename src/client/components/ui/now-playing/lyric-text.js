@@ -34,3 +34,21 @@ function nowPlayingLyricExportText(lyrics) {
     })
     .join('\n')
 }
+
+// 导出使用显示规则生效前的原文。Folia 仅把单曲偏移记在 .fia 中，不改音节的时间戳。
+function currentLyricFileEntry(track, saved, source, offsetMs) {
+  if (!track || !saved || saved.path !== track.path || source === 'pure') return null
+  var original = saved.document
+  if (!original || !Array.isArray(original.lines) || !original.lines.length) return null
+  var segments = readLyricSegmentation(track.path)
+  var lyrics = segments ? MPFoliaLyrics.applyLyricWordSegmentation(original, segments) || original : original
+  var online = !!track.onlineProvider
+  var kind = source === 'imported' || source === 'embedded' ? source
+    : track.onlineProvider === 'navidrome' ? 'navidrome' : online || source === 'online' ? 'online' : 'local'
+  var song = { title: String(track.title || ''), artist: String(track.artist || ''), album: String(track.album || ''),
+    durationMs: Math.round((Number(track.durationSec) || 0) * 1000) }
+  // 不把本机路径、平台附带数据或 URL 写进分享文件。
+  if (online) song.key = 'online:' + track.onlineProvider + ':' + track.onlineId
+  var name = online ? '' : String(track.path).split(/[\\/]/).pop().replace(/\.[^.]+$/, '')
+  return { lyrics: lyrics, song: song, songKey: song.key || name, localPath: name, source: kind, offsetMs: offsetMs }
+}

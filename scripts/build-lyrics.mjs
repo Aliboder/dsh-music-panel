@@ -55,6 +55,17 @@ const inlineWorker = {
   },
 }
 
+// 复用播放时的解析器和文档格式。两份序列化器与镜像只有 import 路径差异。
+const exportParsers = {
+  name: 'shared-lyric-export-parsers',
+  setup(pluginBuild) {
+    pluginBuild.onResolve({ filter: /\/(enhancedLrcSerializer|foliaLyricDocument)$/ }, ({ path, importer }) => {
+      if (!importer.endsWith('lyricExportFiles.ts')) return
+      return { path: join(root, 'src', 'client', 'utils', 'lyrics', 'parse', path.split('/').pop() + '.ts') }
+    })
+  },
+}
+
 await build({
   entryPoints: [join(root, 'src', 'client', 'render', 'lyrics', 'entry.ts')],
   bundle: true,
@@ -64,7 +75,7 @@ await build({
   target: ['chrome120'],
   legalComments: 'none',
   outfile: join(root, 'src', 'client', 'render', 'lyrics', 'lyrics.bundle.js'),
-  plugins: [sharedPrompt, inlineWorker, icuFoliaStubs],
+  plugins: [sharedPrompt, inlineWorker, icuFoliaStubs, exportParsers],
   logLevel: 'info',
 })
 

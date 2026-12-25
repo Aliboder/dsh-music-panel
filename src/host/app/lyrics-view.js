@@ -9,7 +9,7 @@
 import { basename, extname } from 'node:path'
 
 /** 导出的歌词文件后缀：格式提示 → 扩展名，未知格式退回 lrc。 */
-export const LYRIC_EXPORT_EXT = { lrc: 'lrc', vtt: 'vtt', ttml: 'ttml', qrc: 'qrc', yrc: 'yrc', krc: 'krc' }
+export const LYRIC_EXPORT_EXT = { fia: 'fia', lrc: 'lrc', vtt: 'vtt', ttml: 'ttml', qrc: 'qrc', yrc: 'yrc', krc: 'krc' }
 
 /**
  * 一条歌词记录 key → 导出文件名（不含扩展名）。

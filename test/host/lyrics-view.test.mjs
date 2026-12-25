@@ -28,7 +28,7 @@ test('空名有兜底，超长截到 120', () => {
 })
 
 test('导出后缀表覆盖全部支持的格式，未知格式由调用方退回 lrc', () => {
-  assert.deepEqual(Object.keys(LYRIC_EXPORT_EXT).sort(), ['krc', 'lrc', 'qrc', 'ttml', 'vtt', 'yrc'])
+  assert.deepEqual(Object.keys(LYRIC_EXPORT_EXT).sort(), ['fia', 'krc', 'lrc', 'qrc', 'ttml', 'vtt', 'yrc'])
   assert.equal(LYRIC_EXPORT_EXT.mp3, undefined)
 })
 

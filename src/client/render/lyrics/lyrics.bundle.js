@@ -7163,6 +7163,8 @@ var MPFoliaLyrics = (() => {
     applyLyricLineRules: () => applyLyricLineRules,
     applyLyricStaffPolicy: () => applyLyricStaffPolicy,
     applyLyricWordSegmentation: () => applyLyricWordSegmentation,
+    buildLyricFileBaseName: () => buildLyricFileBaseName,
+    buildLyricFileContent: () => buildLyricFileContent,
     buildRemoteLyricSegments: () => buildRemoteLyricSegments,
     buildSegmentationBoundaries: () => buildSegmentationBoundaries,
     buildSegmentationExportText: () => buildSegmentationExportText,
@@ -7171,6 +7173,7 @@ var MPFoliaLyrics = (() => {
     countAppliedSegmentationLines: () => countAppliedSegmentationLines,
     createLyricSegmentationRecord: () => createLyricSegmentationRecord,
     detectNonTtmlTimedLyricFormat: () => detectNonTtmlTimedLyricFormat,
+    downloadLyricFile: () => downloadLyricFile,
     ensureLyricDataRenderHints: () => ensureLyricDataRenderHints,
     getLyricLineSegmentationKey: () => getLyricLineSegmentationKey,
     isIcuFoliaReady: () => isIcuFoliaReady,
@@ -7179,12 +7182,15 @@ var MPFoliaLyrics = (() => {
     isPureMusicLyricLines: () => isPureMusicLyricLines,
     isPureMusicLyricText: () => isPureMusicLyricText,
     loadIcuFoliaFromData: () => loadIcuFoliaFromData,
+    looksLikeFoliaLyricDocument: () => looksLikeFoliaLyricDocument,
     parse: () => parse,
+    parseFoliaLyricDocument: () => parseFoliaLyricDocument,
     parseSegmentationImport: () => parseSegmentationImport,
     prepare: () => prepare,
     readLyricOffset: () => readLyricOffset,
     resolveLyricProcessingOptions: () => resolveLyricProcessingOptions,
     serializeEnhancedLrc: () => serializeEnhancedLrc,
+    triggerBlobDownload: () => triggerBlobDownload,
     writeLyricOffset: () => writeLyricOffset
   });
 
@@ -9951,6 +9957,42 @@ var MPFoliaLyrics = (() => {
   // src/client/utils/lyrics/parse/foliaLyricDocument.ts
   var FOLIA_LYRIC_DOCUMENT_FORMAT = "folia-lyricdata";
   var FOLIA_LYRIC_DOCUMENT_VERSION = 1;
+  var FOLIA_LYRIC_FILE_EXTENSION = "fia";
+  var stripLineRenderHints = (line) => {
+    if (!line.renderHints && !line.autoWordSegments) return line;
+    const { renderHints: _renderHints, autoWordSegments: _autoWordSegments, ...rest } = line;
+    return rest;
+  };
+  var compactSong = (song) => {
+    const result = {};
+    if (song?.key) result.key = song.key;
+    if (song?.title) result.title = song.title;
+    if (song?.artist) result.artist = song.artist;
+    if (song?.album) result.album = song.album;
+    if (typeof song?.durationMs === "number" && Number.isFinite(song.durationMs) && song.durationMs > 0) {
+      result.durationMs = Math.round(song.durationMs);
+    }
+    return result;
+  };
+  var buildFoliaLyricDocument = (lyrics, meta = {}) => {
+    const document2 = {
+      format: FOLIA_LYRIC_DOCUMENT_FORMAT,
+      version: FOLIA_LYRIC_DOCUMENT_VERSION,
+      exportedAt: (meta.exportedAt ?? /* @__PURE__ */ new Date()).toISOString(),
+      song: compactSong(meta.song),
+      lyrics: {
+        ...lyrics,
+        lines: lyrics.lines.map(stripLineRenderHints)
+      }
+    };
+    if (meta.source) document2.source = meta.source;
+    if (typeof meta.offsetMs === "number" && Number.isFinite(meta.offsetMs) && meta.offsetMs !== 0) {
+      document2.offsetMs = Math.round(meta.offsetMs);
+    }
+    return document2;
+  };
+  var serializeFoliaLyricDocument = (document2) => `${JSON.stringify(document2, null, 2)}
+`;
   var isFiniteNumber = (value) => typeof value === "number" && Number.isFinite(value);
   var isRecord = (value) => Boolean(value) && typeof value === "object";
   var isValidWord = (value) => isRecord(value) && typeof value.text === "string" && isFiniteNumber(value.startTime) && isFiniteNumber(value.endTime);
@@ -10249,6 +10291,19 @@ var MPFoliaLyrics = (() => {
     return pieces.map(({ text, timed, startTime, endTime }) => ({ text, timed, startTime, endTime }));
   };
 
+  // folia/src/utils/blobGuards.ts
+  var isBlob = (value) => typeof Blob !== "undefined" && value instanceof Blob;
+  var createSafeObjectUrl = (value) => isBlob(value) ? URL.createObjectURL(value) : null;
+
+  // folia/src/utils/downloadFileName.ts
+  var ILLEGAL = /[<>:"/\\|?*\u0000-\u001F]/g;
+  var WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
+  var sanitizeDownloadFileName = (name, fallback = "download") => {
+    const cleaned = name.replace(ILLEGAL, "_").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
+    if (!cleaned) return fallback;
+    return WINDOWS_RESERVED.test(cleaned) ? `_${cleaned}` : cleaned;
+  };
+
   // src/client/utils/lyrics/parse/enhancedLrcSerializer.ts
   var MAX_TIMESTAMP_MS = (99 * 60 + 59) * 1e3 + 999;
   var clampTimestampMs = (seconds2) => Math.min(Math.max(Math.round(seconds2 * 1e3), 0), MAX_TIMESTAMP_MS);
@@ -10348,6 +10403,57 @@ var MPFoliaLyrics = (() => {
     }
     return `${output.join("\n")}
 `;
+  };
+
+  // folia/src/services/lyricExport/lyricExportFiles.ts
+  var LYRIC_EXPORT_EXTENSIONS = {
+    fia: FOLIA_LYRIC_FILE_EXTENSION,
+    lrc: "lrc"
+  };
+  var MIME_TYPES = {
+    fia: "application/json;charset=utf-8",
+    lrc: "text/plain;charset=utf-8"
+  };
+  var MAX_BASE_NAME_LENGTH = 80;
+  var pathSegments = (localPath) => localPath.split("/").filter(Boolean);
+  var buildLyricFileBaseName = (entry) => {
+    if (entry.localPath) {
+      return sanitizeDownloadFileName(pathSegments(entry.localPath).pop() ?? "", "lyrics");
+    }
+    const { title, artist } = entry.song;
+    const readable = title ? artist ? `${title} - ${artist}` : title : entry.songKey.replace(/:/g, "_");
+    const sanitized = sanitizeDownloadFileName(readable, "lyrics");
+    return sanitized.length > MAX_BASE_NAME_LENGTH ? sanitized.slice(0, MAX_BASE_NAME_LENGTH).trim() : sanitized;
+  };
+  var buildLyricFileContent = (entry, format, options) => {
+    if (format === "fia") {
+      return serializeFoliaLyricDocument(buildFoliaLyricDocument(entry.lyrics, {
+        song: entry.song,
+        source: entry.source,
+        offsetMs: entry.offsetMs
+      }));
+    }
+    return serializeEnhancedLrc(entry.lyrics, {
+      metadata: entry.song,
+      includeTranslation: options.includeTranslation,
+      includeRomanization: options.includeRomanization
+    });
+  };
+  var triggerBlobDownload = (blob, fileName) => {
+    const url = createSafeObjectUrl(blob);
+    if (!url) throw new TypeError("Lyric export must produce a Blob");
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+  var downloadLyricFile = (entry, format, options) => {
+    const content = buildLyricFileContent(entry, format, options);
+    const blob = new Blob([content], { type: MIME_TYPES[format] });
+    triggerBlobDownload(blob, `${buildLyricFileBaseName(entry)}.${LYRIC_EXPORT_EXTENSIONS[format]}`);
   };
 
   // src/client/utils/lyrics/render/staffCreditsAbsorb.ts

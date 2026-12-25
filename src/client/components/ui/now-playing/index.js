@@ -512,6 +512,7 @@ function NowPlaying(props) {
                 path: trackPath,
                 name: (trackPath.split(/[\\/]/).pop() || 'lyrics').replace(/\.[^.]+$/, ''),
                 text: lyricsText,
+                entry: currentLyricFileEntry(track, lyricDocRef.current, lyricSource, offsetMs),
                 // An online song imports onto its record; there is no file to write.
                 online: track !== null && track.onlineProvider
                   ? { provider: String(track.onlineProvider), id: String(track.onlineId || '') }

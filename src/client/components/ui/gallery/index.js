@@ -459,6 +459,10 @@ function ComponentGallery(props) {
           patch: function (patch) { setMotionPrefs(Object.assign({}, motionPrefs, patch)) },
         }), h(ComposerMotionControl, { prefs: { composerLyrics: false } })),
         h(GalleryCase, {
+            title: t('export.current'), adapter: 'LyricExportActions',
+            code: "h(LyricExportActions, { entry, onError })",
+        }, h(LyricExportActions, { entry: { song: { title: 'Demo' }, lyrics: { lines: [] } }, onError: showToast })),
+        h(GalleryCase, {
             title: t('online.searchSource'), adapter: 'P3SearchSourceTabs',
             code: "h(P3SearchSourceTabs, { source, providers, hasLocal, onChange })",
         }, h(P3SearchSourceTabs, { source: 'local', hasLocal: true, onChange: function () {},

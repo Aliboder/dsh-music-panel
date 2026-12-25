@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "85945811c353"
+    var CLIENT_BUILD = "225748af0f9e"
 
     // ── src/client/app/runtime.js
     /**
@@ -1933,6 +1933,16 @@ window.__ModuleLoader__.load({
         'online.unplayable': "暂不可播放",
         'online.noPlayableLoaded': "已加载的歌曲均不可播放",
         'online.searchSource': "搜索音源",
+        'export.fia': "无损 .fia",
+        'export.current': "当前歌词",
+        'export.enhanced': "增强 LRC",
+        'export.translation': "译文",
+        'export.romanization': "音译",
+        'export.editor': "导出编辑内容",
+        'export.hint': "上方导出使用原始歌词。分词和单曲偏移保存在 .fia 中，译文和音译开关只影响 LRC。",
+        'export.onlineHint': "可导入 .fia 或 LRC。保存后仅用于这首在线歌曲。",
+        'export.invalid': "请检查 .fia 格式。本地歌曲请将同名 .fia 放在音频文件旁。",
+        'export.long': "增强 LRC 无法完整保存超过 99:59 的时间戳，请选择无损 .fia。",
         'batch.open': "搜索与整理队列",
         'batch.find': "搜索歌曲、歌手、专辑或序号",
         'batch.next': "接下来播放",
@@ -4344,6 +4354,16 @@ window.__ModuleLoader__.load({
         'online.unplayable': "Unavailable",
         'online.noPlayableLoaded': "None of the loaded tracks can play",
         'online.searchSource': "Search source",
+        'export.fia': "Lossless .fia",
+        'export.current': "Current lyrics",
+        'export.enhanced': "Enhanced LRC",
+        'export.translation': "Translation",
+        'export.romanization': "Romanization",
+        'export.editor': "Export edits",
+        'export.hint': "The buttons above export the source lyrics. Only .fia saves word splits and the track offset. The options apply to LRC only.",
+        'export.onlineHint': "Import .fia or LRC. Saving applies only to this online track.",
+        'export.invalid': "Check the .fia format. For local tracks, place a matching .fia beside the audio file.",
+        'export.long': "Enhanced LRC cannot preserve timestamps beyond 99:59. Choose lossless .fia.",
         'batch.open': "Search and edit queue",
         'batch.find': "Search title, artist, album or number",
         'batch.next': "Play next",
@@ -15589,6 +15609,8 @@ window.__ModuleLoader__.load({
         applyLyricLineRules: () => applyLyricLineRules,
         applyLyricStaffPolicy: () => applyLyricStaffPolicy,
         applyLyricWordSegmentation: () => applyLyricWordSegmentation,
+        buildLyricFileBaseName: () => buildLyricFileBaseName,
+        buildLyricFileContent: () => buildLyricFileContent,
         buildRemoteLyricSegments: () => buildRemoteLyricSegments,
         buildSegmentationBoundaries: () => buildSegmentationBoundaries,
         buildSegmentationExportText: () => buildSegmentationExportText,
@@ -15597,6 +15619,7 @@ window.__ModuleLoader__.load({
         countAppliedSegmentationLines: () => countAppliedSegmentationLines,
         createLyricSegmentationRecord: () => createLyricSegmentationRecord,
         detectNonTtmlTimedLyricFormat: () => detectNonTtmlTimedLyricFormat,
+        downloadLyricFile: () => downloadLyricFile,
         ensureLyricDataRenderHints: () => ensureLyricDataRenderHints,
         getLyricLineSegmentationKey: () => getLyricLineSegmentationKey,
         isIcuFoliaReady: () => isIcuFoliaReady,
@@ -15605,12 +15628,15 @@ window.__ModuleLoader__.load({
         isPureMusicLyricLines: () => isPureMusicLyricLines,
         isPureMusicLyricText: () => isPureMusicLyricText,
         loadIcuFoliaFromData: () => loadIcuFoliaFromData,
+        looksLikeFoliaLyricDocument: () => looksLikeFoliaLyricDocument,
         parse: () => parse,
+        parseFoliaLyricDocument: () => parseFoliaLyricDocument,
         parseSegmentationImport: () => parseSegmentationImport,
         prepare: () => prepare,
         readLyricOffset: () => readLyricOffset,
         resolveLyricProcessingOptions: () => resolveLyricProcessingOptions,
         serializeEnhancedLrc: () => serializeEnhancedLrc,
+        triggerBlobDownload: () => triggerBlobDownload,
         writeLyricOffset: () => writeLyricOffset
       });
 
@@ -18377,6 +18403,42 @@ window.__ModuleLoader__.load({
       // src/client/utils/lyrics/parse/foliaLyricDocument.ts
       var FOLIA_LYRIC_DOCUMENT_FORMAT = "folia-lyricdata";
       var FOLIA_LYRIC_DOCUMENT_VERSION = 1;
+      var FOLIA_LYRIC_FILE_EXTENSION = "fia";
+      var stripLineRenderHints = (line) => {
+        if (!line.renderHints && !line.autoWordSegments) return line;
+        const { renderHints: _renderHints, autoWordSegments: _autoWordSegments, ...rest } = line;
+        return rest;
+      };
+      var compactSong = (song) => {
+        const result = {};
+        if (song?.key) result.key = song.key;
+        if (song?.title) result.title = song.title;
+        if (song?.artist) result.artist = song.artist;
+        if (song?.album) result.album = song.album;
+        if (typeof song?.durationMs === "number" && Number.isFinite(song.durationMs) && song.durationMs > 0) {
+          result.durationMs = Math.round(song.durationMs);
+        }
+        return result;
+      };
+      var buildFoliaLyricDocument = (lyrics, meta = {}) => {
+        const document2 = {
+          format: FOLIA_LYRIC_DOCUMENT_FORMAT,
+          version: FOLIA_LYRIC_DOCUMENT_VERSION,
+          exportedAt: (meta.exportedAt ?? /* @__PURE__ */ new Date()).toISOString(),
+          song: compactSong(meta.song),
+          lyrics: {
+            ...lyrics,
+            lines: lyrics.lines.map(stripLineRenderHints)
+          }
+        };
+        if (meta.source) document2.source = meta.source;
+        if (typeof meta.offsetMs === "number" && Number.isFinite(meta.offsetMs) && meta.offsetMs !== 0) {
+          document2.offsetMs = Math.round(meta.offsetMs);
+        }
+        return document2;
+      };
+      var serializeFoliaLyricDocument = (document2) => `${JSON.stringify(document2, null, 2)}
+    `;
       var isFiniteNumber = (value) => typeof value === "number" && Number.isFinite(value);
       var isRecord = (value) => Boolean(value) && typeof value === "object";
       var isValidWord = (value) => isRecord(value) && typeof value.text === "string" && isFiniteNumber(value.startTime) && isFiniteNumber(value.endTime);
@@ -18675,6 +18737,19 @@ window.__ModuleLoader__.load({
         return pieces.map(({ text, timed, startTime, endTime }) => ({ text, timed, startTime, endTime }));
       };
 
+      // folia/src/utils/blobGuards.ts
+      var isBlob = (value) => typeof Blob !== "undefined" && value instanceof Blob;
+      var createSafeObjectUrl = (value) => isBlob(value) ? URL.createObjectURL(value) : null;
+
+      // folia/src/utils/downloadFileName.ts
+      var ILLEGAL = /[<>:"/\\|?*\u0000-\u001F]/g;
+      var WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
+      var sanitizeDownloadFileName = (name, fallback = "download") => {
+        const cleaned = name.replace(ILLEGAL, "_").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
+        if (!cleaned) return fallback;
+        return WINDOWS_RESERVED.test(cleaned) ? `_${cleaned}` : cleaned;
+      };
+
       // src/client/utils/lyrics/parse/enhancedLrcSerializer.ts
       var MAX_TIMESTAMP_MS = (99 * 60 + 59) * 1e3 + 999;
       var clampTimestampMs = (seconds2) => Math.min(Math.max(Math.round(seconds2 * 1e3), 0), MAX_TIMESTAMP_MS);
@@ -18774,6 +18849,57 @@ window.__ModuleLoader__.load({
         }
         return `${output.join("\n")}
     `;
+      };
+
+      // folia/src/services/lyricExport/lyricExportFiles.ts
+      var LYRIC_EXPORT_EXTENSIONS = {
+        fia: FOLIA_LYRIC_FILE_EXTENSION,
+        lrc: "lrc"
+      };
+      var MIME_TYPES = {
+        fia: "application/json;charset=utf-8",
+        lrc: "text/plain;charset=utf-8"
+      };
+      var MAX_BASE_NAME_LENGTH = 80;
+      var pathSegments = (localPath) => localPath.split("/").filter(Boolean);
+      var buildLyricFileBaseName = (entry) => {
+        if (entry.localPath) {
+          return sanitizeDownloadFileName(pathSegments(entry.localPath).pop() ?? "", "lyrics");
+        }
+        const { title, artist } = entry.song;
+        const readable = title ? artist ? `${title} - ${artist}` : title : entry.songKey.replace(/:/g, "_");
+        const sanitized = sanitizeDownloadFileName(readable, "lyrics");
+        return sanitized.length > MAX_BASE_NAME_LENGTH ? sanitized.slice(0, MAX_BASE_NAME_LENGTH).trim() : sanitized;
+      };
+      var buildLyricFileContent = (entry, format, options) => {
+        if (format === "fia") {
+          return serializeFoliaLyricDocument(buildFoliaLyricDocument(entry.lyrics, {
+            song: entry.song,
+            source: entry.source,
+            offsetMs: entry.offsetMs
+          }));
+        }
+        return serializeEnhancedLrc(entry.lyrics, {
+          metadata: entry.song,
+          includeTranslation: options.includeTranslation,
+          includeRomanization: options.includeRomanization
+        });
+      };
+      var triggerBlobDownload = (blob, fileName) => {
+        const url = createSafeObjectUrl(blob);
+        if (!url) throw new TypeError("Lyric export must produce a Blob");
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      };
+      var downloadLyricFile = (entry, format, options) => {
+        const content = buildLyricFileContent(entry, format, options);
+        const blob = new Blob([content], { type: MIME_TYPES[format] });
+        triggerBlobDownload(blob, `${buildLyricFileBaseName(entry)}.${LYRIC_EXPORT_EXTENSIONS[format]}`);
       };
 
       // src/client/utils/lyrics/render/staffCreditsAbsorb.ts
@@ -44546,6 +44672,10 @@ window.__ModuleLoader__.load({
               patch: function (patch) { setMotionPrefs(Object.assign({}, motionPrefs, patch)) },
             }), h(ComposerMotionControl, { prefs: { composerLyrics: false } })),
             h(GalleryCase, {
+                title: t('export.current'), adapter: 'LyricExportActions',
+                code: "h(LyricExportActions, { entry, onError })",
+            }, h(LyricExportActions, { entry: { song: { title: 'Demo' }, lyrics: { lines: [] } }, onError: showToast })),
+            h(GalleryCase, {
                 title: t('online.searchSource'), adapter: 'P3SearchSourceTabs',
                 code: "h(P3SearchSourceTabs, { source, providers, hasLocal, onChange })",
             }, h(P3SearchSourceTabs, { source: 'local', hasLocal: true, onChange: function () {},
@@ -47833,6 +47963,24 @@ window.__ModuleLoader__.load({
         .join('\n')
     }
 
+    // 导出使用显示规则生效前的原文。Folia 仅把单曲偏移记在 .fia 中，不改音节的时间戳。
+    function currentLyricFileEntry(track, saved, source, offsetMs) {
+      if (!track || !saved || saved.path !== track.path || source === 'pure') return null
+      var original = saved.document
+      if (!original || !Array.isArray(original.lines) || !original.lines.length) return null
+      var segments = readLyricSegmentation(track.path)
+      var lyrics = segments ? MPFoliaLyrics.applyLyricWordSegmentation(original, segments) || original : original
+      var online = !!track.onlineProvider
+      var kind = source === 'imported' || source === 'embedded' ? source
+        : track.onlineProvider === 'navidrome' ? 'navidrome' : online || source === 'online' ? 'online' : 'local'
+      var song = { title: String(track.title || ''), artist: String(track.artist || ''), album: String(track.album || ''),
+        durationMs: Math.round((Number(track.durationSec) || 0) * 1000) }
+      // 不把本机路径、平台附带数据或 URL 写进分享文件。
+      if (online) song.key = 'online:' + track.onlineProvider + ':' + track.onlineId
+      var name = online ? '' : String(track.path).split(/[\\/]/).pop().replace(/\.[^.]+$/, '')
+      return { lyrics: lyrics, song: song, songKey: song.key || name, localPath: name, source: kind, offsetMs: offsetMs }
+    }
+
     // ── src/client/components/ui/now-playing/menus.js
     /**
      * 播放页的弹层状态：设置菜单、歌词编辑、全屏、附加面板（睡眠定时等）。
@@ -48846,6 +48994,7 @@ window.__ModuleLoader__.load({
                     path: trackPath,
                     name: (trackPath.split(/[\\/]/).pop() || 'lyrics').replace(/\.[^.]+$/, ''),
                     text: lyricsText,
+                    entry: currentLyricFileEntry(track, lyricDocRef.current, lyricSource, offsetMs),
                     // An online song imports onto its record; there is no file to write.
                     online: track !== null && track.onlineProvider
                       ? { provider: String(track.onlineProvider), id: String(track.onlineId || '') }
@@ -66752,10 +66901,34 @@ window.__ModuleLoader__.load({
      * is the same job with the pieces this plugin has (textarea, file picker, save).
      */
 
+    function LyricExportActions(props) {
+      var translation = useState(true)
+      var romanization = useState(true)
+      function download(format) {
+        try {
+          if (format === 'lrc' && props.entry.lyrics.lines.some(function (line) {
+            return Math.round(line.startTime * 1000) >= 6000000 ||
+              (line.words || []).some(function (word) { return Math.round(word.startTime * 1000) >= 6000000 })
+          })) return props.onError(t('export.long'))
+          MPFoliaLyrics.downloadLyricFile(props.entry, format, {
+            includeTranslation: translation[0], includeRomanization: romanization[0],
+          })
+        } catch (error) { props.onError(errorText(error)) }
+      }
+      return h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' } },
+        h('strong', null, t('export.current')),
+        h(Button, { variant: 'outline', size: 'sm', onClick: function () { download('fia') } }, t('export.fia')),
+        h(Button, { variant: 'outline', size: 'sm', onClick: function () { download('lrc') } }, t('export.enhanced')),
+        h(KitCheckbox, { checked: translation[0], onChange: translation[1], label: t('export.translation') }),
+        h(KitCheckbox, { checked: romanization[0], onChange: romanization[1], label: t('export.romanization') }))
+    }
+
     function LyricFileDialog(props) {
       var layer = props.layer || {}
       var path = String((layer.props && layer.props.path) || '')
       var baseName = String((layer.props && layer.props.name) || 'lyrics')
+      var entry = layer.props && layer.props.entry
+      if (entry) baseName = MPFoliaLyrics.buildLyricFileBaseName(entry)
       var onSaved = layer.props && layer.props.onSaved
 
       var textPair = useState(String((layer.props && layer.props.text) || ''))
@@ -66771,17 +66944,24 @@ window.__ModuleLoader__.load({
       // (Folia's `handleImportOnlineLyrics`).
       var online = layer.props && layer.props.online && typeof layer.props.online === 'object' ? layer.props.online : null
 
+      var fia = MPFoliaLyrics.looksLikeFoliaLyricDocument(text)
       function pick() {
         if (typeof document === 'undefined') return
         var input = document.createElement('input')
         input.type = 'file'
-        input.accept = '.lrc,.txt,text/plain'
+        input.accept = online ? '.lrc,.txt,.fia,text/plain' : '.lrc,.txt,text/plain'
         input.onchange = function () {
           var file = input.files && input.files[0]
           if (!file) return
           var reader = new FileReader()
           reader.onload = function () {
-            setText(String(reader.result || ''))
+            var content = String(reader.result || '')
+            if (/\.fia$/i.test(file.name) && (!online || !MPFoliaLyrics.parseFoliaLyricDocument(content))) {
+              setError(t('export.invalid'))
+              return
+            }
+            setError('')
+            setText(content)
           }
           reader.readAsText(file)
         }
@@ -66790,17 +66970,18 @@ window.__ModuleLoader__.load({
 
       function exportFile() {
         if (typeof document === 'undefined' || text.trim() === '') return
-        var blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
-        var url = URL.createObjectURL(blob)
-        var link = document.createElement('a')
-        link.href = url
-        link.download = baseName + '.lrc'
-        link.click()
-        URL.revokeObjectURL(url)
+        try {
+          var type = fia ? 'application/json' : 'text/plain'
+          MPFoliaLyrics.triggerBlobDownload(new Blob([text], { type: type + ';charset=utf-8' }), baseName + (fia ? '.fia' : '.lrc'))
+        } catch (error) { setError(errorText(error)) }
       }
 
       function save() {
         if (busy || (online === null && path === '')) return
+        if (fia && (!online || !MPFoliaLyrics.parseFoliaLyricDocument(text))) {
+          setError(t('export.invalid'))
+          return
+        }
         setBusy(true)
         setError('')
         var request = online === null
@@ -66809,7 +66990,8 @@ window.__ModuleLoader__.load({
               provider: String(online.provider || ''),
               id: String(online.id || ''),
               text: text,
-              name: baseName + '.lrc',
+              name: baseName + (fia ? '.fia' : '.lrc'),
+              formatHint: fia ? 'fia' : '',
             })
         request
           .then(function () {
@@ -66831,36 +67013,23 @@ window.__ModuleLoader__.load({
           onClose: popLayer,
           className: 'mp-lym-modal',
           footer: [
-            h(
-              'button',
-              { key: 'import', type: 'button', className: 'mp-btn', onClick: pick, style: footerBtn() },
-              icon('note', 15),
-              t('sheet.lyricImport'),
-            ),
-            h(
-              'button',
-              { key: 'export', type: 'button', className: 'mp-btn', onClick: exportFile, style: footerBtn() },
-              t('sheet.lyricExport'),
-            ),
+            h(Button, { key: 'import', variant: 'ghost', onClick: pick }, t('sheet.lyricImport')),
+            h(Button, { key: 'export', variant: 'ghost', onClick: exportFile, disabled: !text.trim() }, t('export.editor')),
             h('div', { key: 'gap', style: { flex: '1 1 auto' } }),
-            h(
-              'button',
-              { key: 'cancel', type: 'button', className: 'mp-btn', onClick: popLayer, style: footerBtn() },
-              t('sheet.cancel'),
-            ),
-            h(
-              'button',
-              { key: 'save', type: 'button', className: 'mp-btn', disabled: busy, onClick: save, style: footerBtn(true) },
-              busy ? t('sheet.saving') : t('sheet.save'),
-            ),
+            h(Button, { key: 'cancel', variant: 'ghost', onClick: popLayer }, t('sheet.cancel')),
+            h(Button, { key: 'save', variant: 'primary', disabled: busy || !text.trim(), onClick: save },
+              busy ? t('sheet.saving') : t('sheet.save')),
           ],
         },
         h(
           'div',
           { style: { display: 'flex', flexDirection: 'column', gap: '8px', minHeight: '320px' } },
-          error !== '' ? h('div', { style: { fontSize: '12px', color: '#f87171' } }, error) : null,
+          entry ? h(LyricExportActions, { entry: entry, onError: setError }) : null,
+          entry ? h('div', { style: { color: 'var(--dsw-alias-label-secondary)' } }, t('export.hint')) : null,
+          error !== '' ? h('div', { role: 'alert', className: 'mp-online-error' }, error) : null,
           h('textarea', {
             value: text,
+            'aria-label': t('sheet.lyricFileTitle'),
             spellCheck: false,
             placeholder: '[00:01.00]…',
             onChange: function (event) {
@@ -66886,7 +67055,7 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { style: { fontSize: '11px', opacity: '.5' } },
-            t('sheet.lyricFileHint'),
+            online ? t('export.onlineHint') : t('sheet.lyricFileHint'),
           ),
         ),
       )
