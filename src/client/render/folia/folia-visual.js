@@ -7,7 +7,12 @@ var foliaVisualRequests = {}
 function applyFoliaVisual(exports) {
   if (exports === null || exports === undefined) return
   if (exports.setFrameScheduler) exports.setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
-  if (FOLIA_STYLES === null && exports.styles) FOLIA_STYLES = exports.styles
+  if (FOLIA_STYLES === null && exports.styles) {
+    FOLIA_STYLES = exports.styles
+    if (FOLIA_STYLES.connectCameraControls) FOLIA_STYLES.connectCameraControls({
+      Button: Button, Range: TuningRange, Switch: Switch, Segmented: KitSegmented,
+    })
+  }
   if (FOLIA_BG === null && exports.backgrounds) FOLIA_BG = exports.backgrounds
   if (FOLIA_PENDOLO === null && exports.pendolo) FOLIA_PENDOLO = exports.pendolo
   // 两个分包可以任意先后抵达。跨包只共享组件定义，不共享舞台实例。

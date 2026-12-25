@@ -1,3 +1,5 @@
+export { connectCameraControls } from '../folia-adapters/components/modal/settings/kit'
+export { openMachiCameraBar, closeMachiCameraBar, isMachiCameraBarOpen } from '../../folia/src/components/visualizer/machi/cameraBar'
 export { FirstFrameContext } from '../../folia/src/components/visualizer/styleTransition/firstFrame'
 export { buildTimedWords, estimateLrcLineEndTime } from '../../folia/src/utils/lyrics/estimatedLineTiming'
 export { SubtitleDockContext } from '../folia-adapters/hooks/usePlayerBottomBarBottomPx'

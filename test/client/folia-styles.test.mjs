@@ -325,7 +325,7 @@ test('时计和普通样式共享封面、歌词时钟、动效强度和控制�
     'src/client/render/folia/folia-pendolo.js',
   ], {
     React, h: React.createElement, mpRegisterStyle() {}, useEffect() {}, useLayoutEffect() {},
-    useMemo: fn => fn(), useRef: current => ({ current }), usePlayerSnapshot: () => ({ playing: true }),
+    useMemo: fn => fn(), useCallback: fn => fn, useRef: current => ({ current }), usePlayerSnapshot: () => ({ playing: true }),
     useState: initial => [typeof initial === 'function' ? initial() : initial, () => {}],
     useMotionValue: value => ({ get: () => value }),
     useFoliaCoverTheme: () => ({}), mpStyleQuality: () => ({}), MP_QUALITY_STYLES: ['pendolo'],
@@ -345,4 +345,24 @@ test('时计和普通样式共享封面、歌词时钟、动效强度和控制�
     assert.equal(props.isPlayerChromeHidden, true)
     assert.equal(props.pendoloTuning.showCoverOnWatchFace, true)
   }
+})
+
+test('莫奈只交接正在淡出的歌曲，重复播放不交接，拖动不覆盖其他参数', () => {
+  let saved
+  const { foliaSongHandoff, saveFoliaTuning } = loadFragments(['src/client/render/folia/folia-stage.js'], {
+    prefsStore: { get: () => ({ monetTuning: { fontScale: 1.1 } }) }, setPrefs: patch => { saved = patch },
+  })
+  const last = { path: 'a', shared: { seed: 'a', lines: [] } }
+  const next = { seed: 'b', songTitle: 'B', lines: [{}], currentLineIndex: 0, currentTime: {} }
+  const progress = {}
+  const incoming = foliaSongHandoff(last, { path: 'a' }, next, progress)
+  assert.equal(incoming.currentTime, next.currentTime)
+  assert.equal(incoming.progress, progress)
+  assert.equal(incoming.lines, next.lines)
+  assert.equal(foliaSongHandoff(last, null, next, progress), null)
+  assert.equal(foliaSongHandoff(last, { path: 'c' }, next, progress), null)
+  assert.equal(foliaSongHandoff(last, { path: 'a' }, last.shared, progress), null)
+  saveFoliaTuning('monet', { fontScale: 1.54, portraitOffsetX: -50 })
+  assert.equal(saved.monetTuning.fontScale, 1.1)
+  assert.equal(saved.monetTuning.portraitOffsetX, -50)
 })

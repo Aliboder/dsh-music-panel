@@ -103,6 +103,9 @@ try {
             writeFileSync(join(dir, 'fusion-pixel-10px.fpx.gz'), gzipSync(readFileSync(path), { level: 9 }))
             return { loader: 'text', contents: 'music/assets/tune/fusion-pixel-10px.fpx' }
           })
+          context.onResolve({ filter: /modal\/settings\/kit$/ }, args => {
+            if (args.importer.endsWith('MachiCameraBar.tsx') || args.importer.endsWith('styles-entry.tsx')) return { path: join(ROOT, FOLIA_ADAPTERS, 'components/modal/settings/kit/index.tsx') }
+          })
           for (const [filter, target] of aliases) {
             context.onResolve({ filter }, () => ({ path: join(ROOT, target) }))
           }

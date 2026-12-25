@@ -2448,7 +2448,10 @@ var mseFallbackToken = -1
     var token = xfadeToken
     // The outgoing song never fires `ended` once the fade takes it off the active deck; its
     // "played whole" report is made when the fade lands, from this capture.
-    xfadeOutgoing = { item: currentItem(), duration: state.duration > 0 ? state.duration : audio.duration || 0 }
+    xfadeOutgoing = {
+      item: currentItem(), duration: state.duration > 0 ? state.duration : audio.duration || 0,
+      clipStart: (Number(sessionApi.get().clipStartMs) || 0) / 1000,
+    }
     // Its deck's meter too: a blended song's balance reading is taken where the blend lands.
     xfadeOutgoingMeter = balanceMeter
     var incomingDeck = foliaGraph !== null && audio === foliaGraph.getDeckElement('A') ? 'B' : 'A'
@@ -2487,6 +2490,11 @@ var mseFallbackToken = -1
         if (!started) {
           xfadeDeclined = prepared.item
           return abortCrossfade()
+        }
+        // crossfadeTo 已按 Automix 的实际 timing 排好增益，交接使用同一音频时钟。
+        if (xfadeOutgoing) {
+          xfadeOutgoing.start = audioContext.currentTime
+          xfadeOutgoing.overlap = fade
         }
         adoptIncoming(token)
         if (xfadeTimer !== null) clearTimeout(xfadeTimer)
@@ -3293,6 +3301,17 @@ var mseFallbackToken = -1
       return leaderElection.isLeader()
     },
     /** Test/diagnostic view of the two-deck hand-over (no controls). */
+    getVisualizerHandoff: function () {
+      // 接管后 audio 是新歌，audioB 是还在淡出的上一首。只暴露时间，不把音频元素留在 UI。
+      if (!xfadeAdopted || !xfadeActive || !xfadeOutgoing || !audioB || !audioContext) return null
+      var previous = xfadeOutgoing
+      if (!previous.item || !(previous.overlap > 0)) return null
+      return {
+        path: previous.item.path,
+        currentTime: audioB.currentTime + previous.clipStart,
+        progress: Math.min(1, Math.max(0, (audioContext.currentTime - previous.start) / previous.overlap)),
+      }
+    },
     getCrossfadeState: function () {
       return {
         active: xfadeActive,

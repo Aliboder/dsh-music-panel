@@ -65,7 +65,7 @@ try {
   const modes = await page.evaluate(async () => {
     const plugin = defs['dsh-music-panel'].factory(rq)
     plugin.apply({ effect: fn => fn(), slots: { inject(n, fn) { fn(); return () => {} }, register() { return () => {} } } })
-    const api = plugin.__internals
+    const api = window.panel = plugin.__internals
     await api.loadFoliaVisual()
     const root = createRoot(document.getElementById('stage'))
     const cover = document.createElement('canvas')
@@ -107,6 +107,26 @@ try {
       console.log(mode, JSON.stringify(result))
       assert.ok(result.width > 0 && (result.canvases || result.text || await layer.locator('img,svg').count()), mode + ' 空舞台')
       assert.equal(result.background.length, ['tune', 'metaphor', 'machi', 'still', 'nebbia'].includes(mode) ? 0 : 1, mode + ' 背景数量')
+      if (mode === 'monet') {
+        const hanger = layer.locator('[aria-pressed]').first()
+        await hanger.click({ timeout: 4000 })
+        await hanger.press('ArrowLeft')
+        await hanger.press('Enter')
+        await page.waitForFunction(() => window.panel.prefsStore.get().monetTuning.portraitOffsetX === -5, null, { timeout: 4000 })
+        console.log('莫奈封面位置保存通过')
+      }
+      if (mode === 'machi') {
+        await page.evaluate(() => window.panel.FOLIA_STYLES.openMachiCameraBar())
+        const camera = layer.getByRole('region')
+        await camera.waitFor({ state: 'visible', timeout: 12000 })
+        assert.equal(await camera.locator('input[type="range"]').count(), 5)
+        const input = camera.locator('input[type=range]').first()
+        await input.press('ArrowRight')
+        await page.waitForFunction(() => window.panel.prefsStore.get().machiTuning.camera === 'custom', null, { timeout: 6000 })
+        await input.press('Escape')
+        await camera.waitFor({ state: 'hidden', timeout: 4000 })
+        console.log('町景打开、调参、保存和收起通过')
+      }
       assert.deepEqual(errors, [])
     } catch (error) {
       console.error(mode, await page.evaluate(() => [...document.querySelectorAll('[data-visualizer-style]')].map(x => x.outerHTML.slice(0, 150))),errors.slice(0, 3), await page.locator('#stage').innerText().catch(() => ''))

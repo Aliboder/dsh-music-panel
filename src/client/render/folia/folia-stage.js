@@ -1,3 +1,62 @@
+// 对应 Folia useVisualizerSongHandoff。DSH 在淡入开始时已交换两个音轨，
+// 保留上一首已经显示的画面，给新歌独立的时间、行号、封面和主题。
+function foliaSongHandoff(previous, frame, incoming, progress) {
+  if (!previous || !frame || previous.path !== frame.path || previous.shared.seed === incoming.seed) return null
+  return {
+    progress: progress, seed: incoming.seed, songTitle: incoming.songTitle, songArtist: incoming.songArtist,
+    songAlbum: incoming.songAlbum, coverUrl: incoming.coverUrl, theme: incoming.theme,
+    subtitleTheme: incoming.subtitleTheme, lines: incoming.lines === previous.shared.lines ? [] : incoming.lines,
+    currentTime: incoming.currentTime, currentLineIndex: incoming.currentLineIndex,
+  }
+}
+
+function useFoliaSongHandoff(enabled, props, shared) {
+  var previous = useRef(null)
+  var progress = useMotionValue(0)
+  var outgoing = useMotionValue(0)
+  var [line, setLine] = useState(null)
+  var frame = enabled && typeof player !== 'undefined' && player.getVisualizerHandoff ? player.getVisualizerHandoff() : null
+  var handoff = foliaSongHandoff(previous.current, frame, shared, progress)
+  var active = !!handoff
+  useLayoutEffect(function () {
+    if (!active) {
+      previous.current = enabled ? { shared: shared, path: props.trackPath, offset: (Number(props.offsetMs) || 0) / 1000 } : null
+    }
+  })
+  useLayoutEffect(function () {
+    if (!active) return
+    var held = previous.current
+    var handle
+    function update() {
+      var sample = player.getVisualizerHandoff()
+      if (!sample || held.path !== sample.path) {
+        progress.set(1)
+        setLine(null)
+        return
+      }
+      progress.set(sample.progress)
+      outgoing.set(sample.currentTime - held.offset)
+      setLine(foliaLineIndex(held.shared.lines, outgoing.get()))
+      handle = mpRequestVisualFrame(update)
+    }
+    update()
+    return function () { if (handle) mpCancelVisualFrame(handle) }
+  }, [active, props.seed])
+  if (!active) return shared
+  return Object.assign({}, previous.current.shared, {
+    songHandoff: handoff, currentTime: outgoing, currentLineIndex: line ?? previous.current.shared.currentLineIndex,
+    isPlayerChromeHidden: shared.isPlayerChromeHidden, paused: shared.paused,
+  })
+}
+
+function saveFoliaTuning(mode, patch) {
+  var key = mode + 'Tuning'
+  var current = prefsStore.get()[key] || {}
+  // 莫奈回传的是已经乘了全局字号的整个 tuning，拖动封面只持久化位移。
+  var changes = mode === 'monet' ? { portraitOffsetX: patch.portraitOffsetX } : patch
+  setPrefs({ [key]: Object.assign({}, current, changes) })
+}
+
 /**
  * Folia 样式的舞台组件。
  */
@@ -281,7 +340,10 @@ function FoliaStyleStage(props) {
   useLayoutEffect(function () {
     if (props.setBackgroundReady && (!separateBackground || !background || background.transparent)) props.setBackgroundReady(true)
   }, [props.setBackgroundReady, separateBackground, background])
+  var changeTuning = useCallback(function (patch) { saveFoliaTuning(props.mode, patch) }, [props.mode])
   var shared = {
+    onVisualizerTuningChange: props.ambient ? undefined : changeTuning,
+    onMonetTuningChange: props.mode === 'monet' && !props.ambient ? changeTuning : undefined,
     background: background,
     setFrameReady: props.setFrameReady,
     isPanelOpen: !!props.panelOpen,
@@ -349,6 +411,7 @@ function FoliaStyleStage(props) {
     },
   }
 
+  shared = useFoliaSongHandoff(entry.followsSongHandoff === true && !props.ambient && !props.external, props, shared)
   if (!FOLIA_BG || !FOLIA_BG.VisualizerRenderer) return entry.render(shared)
   // Folia 一次绘制样式、背景和和声层。跨曲保留舞台，交接与退出由样式本身决定。
   var content = h(FOLIA_BG.VisualizerRenderer, Object.assign({}, shared, {

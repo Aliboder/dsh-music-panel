@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.6"
-    var CLIENT_BUILD = "7f50b2033cfb"
+    var CLIENT_BUILD = "dbe9c6051b3b"
 
     // ── src/client/app/runtime.js
     /**
@@ -3513,6 +3513,34 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_SHEET = {
+        'options.machiCameraBarView': "视角",
+        'options.machiCameraBarLens': "对焦与光圈",
+        'options.machiCameraBarMotion': "运镜",
+        'options.machiCameraBar': "取景",
+        'options.machiCameraBarReset': "复位",
+        'options.machiCameraBarClose': "收起",
+        'options.machiCameraMode': "视角",
+        'options.machiAperture': "光圈",
+        'options.machiFocus': "对焦",
+        'options.machiFocusOffset': "对焦前后",
+        'options.machiDofRange': "清晰范围",
+        'options.machiDof': "景深强度",
+        'options.machiTiltShift': "移轴",
+        'options.machiCameraMotion': "运镜",
+        'options.machiCameraMotionSpeed': "运镜速度",
+        'options.machiCameraDefault': "默认视角",
+        'options.machiCameraCustom': "自定义视角",
+        'options.machiFocusCenter': "画面中心",
+        'options.machiFocusLyrics': "歌词屏",
+        'options.machiFocusManual': "手动",
+        'options.machiViewAzimuth': "水平转角",
+        'options.machiViewElevation': "俯仰",
+        'options.machiViewZoom': "远近",
+        'options.machiViewPanX': "左右平移",
+        'options.machiViewPanZ': "前后平移",
+        'options.monetPortraitPositionEditing': "拖动调整封面位置，再次点击保存；也可使用方向键。",
+        'options.monetPortraitPositionHint': "点击开始调整封面位置，拖动后再次点击保存。",
+        'settings.machiOpenBar': '打开取景条',
         'sheet.file': '文件',
         'sheet.size': '大小',
         'sheet.format': '格式',
@@ -5930,6 +5958,34 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_SHEET = {
+        'options.machiCameraBarView': "View",
+        'options.machiCameraBarLens': "Focus & aperture",
+        'options.machiCameraBarMotion': "Drift",
+        'options.machiCameraBar': "Viewfinder",
+        'options.machiCameraBarReset': "Reset",
+        'options.machiCameraBarClose': "Close",
+        'options.machiCameraMode': "View",
+        'options.machiAperture': "Aperture",
+        'options.machiFocus': "Focus",
+        'options.machiFocusOffset': "Focus distance",
+        'options.machiDofRange': "Sharp range",
+        'options.machiDof': "Strength",
+        'options.machiTiltShift': "Tilt-shift",
+        'options.machiCameraMotion': "Camera drift",
+        'options.machiCameraMotionSpeed': "Drift speed",
+        'options.machiCameraDefault': "Default view",
+        'options.machiCameraCustom': "Custom view",
+        'options.machiFocusCenter': "Centre",
+        'options.machiFocusLyrics': "Lyric screen",
+        'options.machiFocusManual': "Manual",
+        'options.machiViewAzimuth': "Turn",
+        'options.machiViewElevation': "Tilt",
+        'options.machiViewZoom': "Zoom",
+        'options.machiViewPanX': "Pan sideways",
+        'options.machiViewPanZ': "Pan forward / back",
+        'options.monetPortraitPositionEditing': "Drag to adjust the cover position; click again to save. Arrow keys also move it.",
+        'options.monetPortraitPositionHint': "Click to adjust the cover position, drag to move, then click again to save.",
+        'settings.machiOpenBar': 'Open viewfinder',
         'sheet.file': 'File',
         'sheet.size': 'Size',
         'sheet.format': 'Format',
@@ -21302,7 +21358,12 @@ window.__ModuleLoader__.load({
     function applyFoliaVisual(exports) {
       if (exports === null || exports === undefined) return
       if (exports.setFrameScheduler) exports.setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
-      if (FOLIA_STYLES === null && exports.styles) FOLIA_STYLES = exports.styles
+      if (FOLIA_STYLES === null && exports.styles) {
+        FOLIA_STYLES = exports.styles
+        if (FOLIA_STYLES.connectCameraControls) FOLIA_STYLES.connectCameraControls({
+          Button: Button, Range: TuningRange, Switch: Switch, Segmented: KitSegmented,
+        })
+      }
       if (FOLIA_BG === null && exports.backgrounds) FOLIA_BG = exports.backgrounds
       if (FOLIA_PENDOLO === null && exports.pendolo) FOLIA_PENDOLO = exports.pendolo
       // 两个分包可以任意先后抵达。跨包只共享组件定义，不共享舞台实例。
@@ -22120,6 +22181,65 @@ window.__ModuleLoader__.load({
      */
 
     // ── src/client/render/folia/folia-stage.js
+    // 对应 Folia useVisualizerSongHandoff。DSH 在淡入开始时已交换两个音轨，
+    // 保留上一首已经显示的画面，给新歌独立的时间、行号、封面和主题。
+    function foliaSongHandoff(previous, frame, incoming, progress) {
+      if (!previous || !frame || previous.path !== frame.path || previous.shared.seed === incoming.seed) return null
+      return {
+        progress: progress, seed: incoming.seed, songTitle: incoming.songTitle, songArtist: incoming.songArtist,
+        songAlbum: incoming.songAlbum, coverUrl: incoming.coverUrl, theme: incoming.theme,
+        subtitleTheme: incoming.subtitleTheme, lines: incoming.lines === previous.shared.lines ? [] : incoming.lines,
+        currentTime: incoming.currentTime, currentLineIndex: incoming.currentLineIndex,
+      }
+    }
+
+    function useFoliaSongHandoff(enabled, props, shared) {
+      var previous = useRef(null)
+      var progress = useMotionValue(0)
+      var outgoing = useMotionValue(0)
+      var [line, setLine] = useState(null)
+      var frame = enabled && typeof player !== 'undefined' && player.getVisualizerHandoff ? player.getVisualizerHandoff() : null
+      var handoff = foliaSongHandoff(previous.current, frame, shared, progress)
+      var active = !!handoff
+      useLayoutEffect(function () {
+        if (!active) {
+          previous.current = enabled ? { shared: shared, path: props.trackPath, offset: (Number(props.offsetMs) || 0) / 1000 } : null
+        }
+      })
+      useLayoutEffect(function () {
+        if (!active) return
+        var held = previous.current
+        var handle
+        function update() {
+          var sample = player.getVisualizerHandoff()
+          if (!sample || held.path !== sample.path) {
+            progress.set(1)
+            setLine(null)
+            return
+          }
+          progress.set(sample.progress)
+          outgoing.set(sample.currentTime - held.offset)
+          setLine(foliaLineIndex(held.shared.lines, outgoing.get()))
+          handle = mpRequestVisualFrame(update)
+        }
+        update()
+        return function () { if (handle) mpCancelVisualFrame(handle) }
+      }, [active, props.seed])
+      if (!active) return shared
+      return Object.assign({}, previous.current.shared, {
+        songHandoff: handoff, currentTime: outgoing, currentLineIndex: line ?? previous.current.shared.currentLineIndex,
+        isPlayerChromeHidden: shared.isPlayerChromeHidden, paused: shared.paused,
+      })
+    }
+
+    function saveFoliaTuning(mode, patch) {
+      var key = mode + 'Tuning'
+      var current = prefsStore.get()[key] || {}
+      // 莫奈回传的是已经乘了全局字号的整个 tuning，拖动封面只持久化位移。
+      var changes = mode === 'monet' ? { portraitOffsetX: patch.portraitOffsetX } : patch
+      setPrefs({ [key]: Object.assign({}, current, changes) })
+    }
+
     /**
      * Folia 样式的舞台组件。
      */
@@ -22403,7 +22523,10 @@ window.__ModuleLoader__.load({
       useLayoutEffect(function () {
         if (props.setBackgroundReady && (!separateBackground || !background || background.transparent)) props.setBackgroundReady(true)
       }, [props.setBackgroundReady, separateBackground, background])
+      var changeTuning = useCallback(function (patch) { saveFoliaTuning(props.mode, patch) }, [props.mode])
       var shared = {
+        onVisualizerTuningChange: props.ambient ? undefined : changeTuning,
+        onMonetTuningChange: props.mode === 'monet' && !props.ambient ? changeTuning : undefined,
         background: background,
         setFrameReady: props.setFrameReady,
         isPanelOpen: !!props.panelOpen,
@@ -22471,6 +22594,7 @@ window.__ModuleLoader__.load({
         },
       }
 
+      shared = useFoliaSongHandoff(entry.followsSongHandoff === true && !props.ambient && !props.external, props, shared)
       if (!FOLIA_BG || !FOLIA_BG.VisualizerRenderer) return entry.render(shared)
       // Folia 一次绘制样式、背景和和声层。跨曲保留舞台，交接与退出由样式本身决定。
       var content = h(FOLIA_BG.VisualizerRenderer, Object.assign({}, shared, {
@@ -35366,7 +35490,10 @@ window.__ModuleLoader__.load({
         var token = xfadeToken
         // The outgoing song never fires `ended` once the fade takes it off the active deck; its
         // "played whole" report is made when the fade lands, from this capture.
-        xfadeOutgoing = { item: currentItem(), duration: state.duration > 0 ? state.duration : audio.duration || 0 }
+        xfadeOutgoing = {
+          item: currentItem(), duration: state.duration > 0 ? state.duration : audio.duration || 0,
+          clipStart: (Number(sessionApi.get().clipStartMs) || 0) / 1000,
+        }
         // Its deck's meter too: a blended song's balance reading is taken where the blend lands.
         xfadeOutgoingMeter = balanceMeter
         var incomingDeck = foliaGraph !== null && audio === foliaGraph.getDeckElement('A') ? 'B' : 'A'
@@ -35405,6 +35532,11 @@ window.__ModuleLoader__.load({
             if (!started) {
               xfadeDeclined = prepared.item
               return abortCrossfade()
+            }
+            // crossfadeTo 已按 Automix 的实际 timing 排好增益，交接使用同一音频时钟。
+            if (xfadeOutgoing) {
+              xfadeOutgoing.start = audioContext.currentTime
+              xfadeOutgoing.overlap = fade
             }
             adoptIncoming(token)
             if (xfadeTimer !== null) clearTimeout(xfadeTimer)
@@ -36211,6 +36343,17 @@ window.__ModuleLoader__.load({
           return leaderElection.isLeader()
         },
         /** Test/diagnostic view of the two-deck hand-over (no controls). */
+        getVisualizerHandoff: function () {
+          // 接管后 audio 是新歌，audioB 是还在淡出的上一首。只暴露时间，不把音频元素留在 UI。
+          if (!xfadeAdopted || !xfadeActive || !xfadeOutgoing || !audioB || !audioContext) return null
+          var previous = xfadeOutgoing
+          if (!previous.item || !(previous.overlap > 0)) return null
+          return {
+            path: previous.item.path,
+            currentTime: audioB.currentTime + previous.clipStart,
+            progress: Math.min(1, Math.max(0, (audioContext.currentTime - previous.start) / previous.overlap)),
+          }
+        },
         getCrossfadeState: function () {
           return {
             active: xfadeActive,
@@ -48169,6 +48312,7 @@ window.__ModuleLoader__.load({
           now: now,
           prefs: prefs,
           stylePref: styleId,
+          trackPath: track && track.path,
           seed: seed,
           accent: mpAccentCss(accent),
           coverUrl: cover,
@@ -62479,10 +62623,10 @@ window.__ModuleLoader__.load({
           value: String(value),
           disabled: disabled,
           'aria-label': controlProps['aria-label'] || 'slider',
-          'aria-valuetext': String(value),
+          'aria-valuetext': props.format ? props.format(value) : String(value),
           onChange: onChange === null ? undefined : function (event) { commit(Number(event.target.value)) },
         }),
-        h('span', { className: 'mp-tuning-range-value' }, String(value)),
+        h('span', { className: 'mp-tuning-range-value' }, props.format ? props.format(value) : String(value)),
       )
     }
 
@@ -63044,6 +63188,14 @@ window.__ModuleLoader__.load({
           }))
         }
         return mpSection(t('settings.machiTuning'), h('div', null,
+          deps.integrated && FOLIA_STYLES && FOLIA_STYLES.openMachiCameraBar
+            ? mpPanelRow(t('options.machiCameraBar'), h(Button, {
+                onClick: function () {
+                  deps.onClose()
+                  FOLIA_STYLES.openMachiCameraBar()
+                },
+              }, t('settings.machiOpenBar')))
+            : null,
           choice('settings.machiScene', 'scene', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'konbini', label: t('settings.machiSceneKonbini') }, { value: 'station', label: t('settings.machiSceneStation') }, { value: 'kowloon', label: t('settings.machiSceneKowloon') }]),
           choice('settings.machiTime', 'timeOfDay', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'day', label: t('settings.optDay') }, { value: 'dusk', label: t('settings.optDusk') }, { value: 'night', label: t('settings.optNight') }]),
           choice('settings.machiWeather', 'weather', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'clear', label: t('settings.optClear') }, { value: 'rain', label: t('settings.optRain') }, { value: 'snow', label: t('settings.optSnow') }, { value: 'fog', label: t('settings.machiWeatherFog') }]),
@@ -65344,7 +65496,7 @@ window.__ModuleLoader__.load({
 
       // PanelRow (the panel's own 44px row) and FactList (a name/value grid) from Folia.
       /** Folia's `‹ glyph name / value ›` row: the whole line opens the picker. */
-      var sheetTuning = createSheetTuning({ prefs: prefs, sheetFolds: sheetFolds, setSheetFolds: setSheetFolds, machiViewScene: machiViewScene, setMachiViewScene: setMachiViewScene })
+      var sheetTuning = createSheetTuning({ prefs: prefs, onClose: onClose, integrated: props.integrated, sheetFolds: sheetFolds, setSheetFolds: setSheetFolds, machiViewScene: machiViewScene, setMachiViewScene: setMachiViewScene })
       var mpNavRow = sheetTuning.mpNavRow
       var mpPanelRow = sheetTuning.mpPanelRow
       var cardButton = sheetTuning.cardButton

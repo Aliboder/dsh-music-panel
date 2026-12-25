@@ -26,12 +26,100 @@ function __mpStylesBundle() {
     };
     var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
   
+    // src/client/vendor/jsx-runtime-shim.js
+    function build(type, props, key) {
+      const attributes = {};
+      let children;
+      for (const name of Object.keys(props || {})) {
+        if (name === "children") children = props[name];
+        else if (name === "key") continue;
+        else attributes[name] = props[name];
+      }
+      if (key !== void 0) attributes.key = key;
+      if (Array.isArray(children)) {
+        return createElement.apply(null, [type, attributes].concat(children));
+      }
+      return children === void 0 ? createElement(type, attributes) : createElement(type, attributes, children);
+    }
+    function jsx(type, props, key) {
+      return build(type, props, key);
+    }
+    var React, createElement, Fragment, jsxs;
+    var init_jsx_runtime_shim = __esm({
+      "src/client/vendor/jsx-runtime-shim.js"() {
+        React = globalThis.__MP_REACT__ || {};
+        createElement = React.createElement;
+        Fragment = React.Fragment;
+        jsxs = jsx;
+      }
+    });
+  
+    // src/folia-adapters/components/modal/settings/kit/index.tsx
+    function connectCameraControls(components) {
+      host = components;
+    }
+    function Button({ children, tip, onClick }) {
+      return /* @__PURE__ */ jsx(host.Button, { variant: "ghost", onClick, title: tip, children: children || tip });
+    }
+    function Segmented(props) {
+      return /* @__PURE__ */ jsx(host.Segmented, { ...props });
+    }
+    function Toggle({ checked, onChange }) {
+      return /* @__PURE__ */ jsx(host.Switch, { value: checked, label: globalThis.MP_FOLIA_T("options.machiCameraMotion"), onChange });
+    }
+    function Tabs({ tabs, activeId, onSelect, action, label, className }) {
+      return /* @__PURE__ */ jsxs("div", { className, style: { display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, paddingBlock: 10 }, children: [
+        /* @__PURE__ */ jsx(host.Segmented, { options: tabs.map(({ id: id4, label: label2 }) => ({ value: id4, label: label2 })), label, value: activeId, onChange: onSelect }),
+        action
+      ] });
+    }
+    function Slider({ value, min, max, step, disabled, format, onChange }) {
+      return /* @__PURE__ */ jsx("div", { style: { width: "100%" }, children: /* @__PURE__ */ jsx(host.Range, { format, control: { props: {
+        value,
+        min,
+        max,
+        step,
+        disabled,
+        onChange: (event) => onChange(Number(event.target.value))
+      } } }) });
+    }
+    var host;
+    var init_kit = __esm({
+      "src/folia-adapters/components/modal/settings/kit/index.tsx"() {
+        init_jsx_runtime_shim();
+      }
+    });
+  
+    // folia/src/components/visualizer/machi/cameraBar.ts
+    var open, listeners, setOpen, openMachiCameraBar, closeMachiCameraBar, toggleMachiCameraBar, isMachiCameraBarOpen, subscribeMachiCameraBar;
+    var init_cameraBar = __esm({
+      "folia/src/components/visualizer/machi/cameraBar.ts"() {
+        open = false;
+        listeners = /* @__PURE__ */ new Set();
+        setOpen = (next) => {
+          if (open === next) return;
+          open = next;
+          listeners.forEach((listener) => listener());
+        };
+        openMachiCameraBar = () => setOpen(true);
+        closeMachiCameraBar = () => setOpen(false);
+        toggleMachiCameraBar = () => setOpen(!open);
+        isMachiCameraBarOpen = () => open;
+        subscribeMachiCameraBar = (listener) => {
+          listeners.add(listener);
+          return () => {
+            listeners.delete(listener);
+          };
+        };
+      }
+    });
+  
     // src/client/vendor/react-shim.js
-    var BaseReact, React, react_shim_default, Children, createElement, cloneElement, isValidElement, createContext, forwardRef, memo, Component, Fragment, StrictMode, Activity, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useRef, useMemo, useCallback, useContext, useId, useImperativeHandle, useDebugValue, useSyncExternalStore, useTransition, useDeferredValue, startTransition, useOptimistic, use, createRef, Suspense, lazy, PureComponent, version;
+    var BaseReact, React2, react_shim_default, Children, createElement2, cloneElement, isValidElement, createContext, forwardRef, memo, Component, Fragment2, StrictMode, Activity, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useRef, useMemo, useCallback, useContext, useId, useImperativeHandle, useDebugValue, useSyncExternalStore, useTransition, useDeferredValue, startTransition, useOptimistic, use, createRef, Suspense, lazy, PureComponent, version;
     var init_react_shim = __esm({
       "src/client/vendor/react-shim.js"() {
         BaseReact = globalThis.__MP_REACT__ || {};
-        React = typeof BaseReact.memo === "function" && typeof BaseReact.forwardRef === "function" ? BaseReact : Object.assign({}, BaseReact, {
+        React2 = typeof BaseReact.memo === "function" && typeof BaseReact.forwardRef === "function" ? BaseReact : Object.assign({}, BaseReact, {
           memo: typeof BaseReact.memo === "function" ? BaseReact.memo : (component) => component,
           forwardRef: typeof BaseReact.forwardRef === "function" ? BaseReact.forwardRef : (render) => render,
           createContext: typeof BaseReact.createContext === "function" ? BaseReact.createContext : (value) => ({ Provider: (props) => props.children, Consumer: () => null, _currentValue: value }),
@@ -39,41 +127,41 @@ function __mpStylesBundle() {
           lazy: typeof BaseReact.lazy === "function" ? BaseReact.lazy : () => () => null,
           Suspense: BaseReact.Suspense || ((props) => props && props.children || null)
         });
-        react_shim_default = React;
-        Children = React.Children;
-        createElement = React.createElement;
-        cloneElement = React.cloneElement;
-        isValidElement = React.isValidElement;
-        createContext = React.createContext;
-        forwardRef = React.forwardRef;
-        memo = React.memo;
-        Component = React.Component;
-        Fragment = React.Fragment;
-        StrictMode = React.StrictMode;
-        Activity = React.Activity;
-        useState = React.useState;
-        useReducer = React.useReducer;
-        useEffect = React.useEffect;
-        useLayoutEffect = React.useLayoutEffect || React.useEffect;
-        useInsertionEffect = React.useInsertionEffect || React.useLayoutEffect || React.useEffect;
-        useRef = React.useRef;
-        useMemo = React.useMemo;
-        useCallback = React.useCallback;
-        useContext = React.useContext;
-        useId = React.useId || (() => "");
-        useImperativeHandle = React.useImperativeHandle;
-        useDebugValue = React.useDebugValue || (() => void 0);
-        useSyncExternalStore = React.useSyncExternalStore || (() => void 0);
-        useTransition = React.useTransition || (() => [false, (run) => run()]);
-        useDeferredValue = React.useDeferredValue || ((value) => value);
-        startTransition = React.startTransition || ((run) => run());
-        useOptimistic = React.useOptimistic || ((value) => value);
-        use = React.use;
-        createRef = React.createRef;
-        Suspense = React.Suspense;
-        lazy = React.lazy;
-        PureComponent = React.PureComponent;
-        version = React.version;
+        react_shim_default = React2;
+        Children = React2.Children;
+        createElement2 = React2.createElement;
+        cloneElement = React2.cloneElement;
+        isValidElement = React2.isValidElement;
+        createContext = React2.createContext;
+        forwardRef = React2.forwardRef;
+        memo = React2.memo;
+        Component = React2.Component;
+        Fragment2 = React2.Fragment;
+        StrictMode = React2.StrictMode;
+        Activity = React2.Activity;
+        useState = React2.useState;
+        useReducer = React2.useReducer;
+        useEffect = React2.useEffect;
+        useLayoutEffect = React2.useLayoutEffect || React2.useEffect;
+        useInsertionEffect = React2.useInsertionEffect || React2.useLayoutEffect || React2.useEffect;
+        useRef = React2.useRef;
+        useMemo = React2.useMemo;
+        useCallback = React2.useCallback;
+        useContext = React2.useContext;
+        useId = React2.useId || (() => "");
+        useImperativeHandle = React2.useImperativeHandle;
+        useDebugValue = React2.useDebugValue || (() => void 0);
+        useSyncExternalStore = React2.useSyncExternalStore || (() => void 0);
+        useTransition = React2.useTransition || (() => [false, (run) => run()]);
+        useDeferredValue = React2.useDeferredValue || ((value) => value);
+        startTransition = React2.startTransition || ((run) => run());
+        useOptimistic = React2.useOptimistic || ((value) => value);
+        use = React2.use;
+        createRef = React2.createRef;
+        Suspense = React2.Suspense;
+        lazy = React2.lazy;
+        PureComponent = React2.PureComponent;
+        version = React2.version;
       }
     });
   
@@ -519,34 +607,6 @@ function __mpStylesBundle() {
         MACHI_SCENE_CHOICES = ["auto", "konbini", "station", "kowloon"];
         MACHI_SCENE_LABEL_KEYS = {};
         MACHI_TIME_LABEL_KEYS = {};
-      }
-    });
-  
-    // src/client/vendor/jsx-runtime-shim.js
-    function build(type, props, key) {
-      const attributes = {};
-      let children;
-      for (const name of Object.keys(props || {})) {
-        if (name === "children") children = props[name];
-        else if (name === "key") continue;
-        else attributes[name] = props[name];
-      }
-      if (key !== void 0) attributes.key = key;
-      if (Array.isArray(children)) {
-        return createElement2.apply(null, [type, attributes].concat(children));
-      }
-      return children === void 0 ? createElement2(type, attributes) : createElement2(type, attributes, children);
-    }
-    function jsx(type, props, key) {
-      return build(type, props, key);
-    }
-    var React2, createElement2, Fragment2, jsxs;
-    var init_jsx_runtime_shim = __esm({
-      "src/client/vendor/jsx-runtime-shim.js"() {
-        React2 = globalThis.__MP_REACT__ || {};
-        createElement2 = React2.createElement;
-        Fragment2 = React2.Fragment;
-        jsxs = jsx;
       }
     });
   
@@ -7554,12 +7614,12 @@ function __mpStylesBundle() {
         };
         CappellaText = ({ message }) => {
           if (message.kind === "title") {
-            return /* @__PURE__ */ jsx(Fragment2, { children: message.text });
+            return /* @__PURE__ */ jsx(Fragment, { children: message.text });
           }
           if (message.kind === "emo") {
             return null;
           }
-          return /* @__PURE__ */ jsx(Fragment2, { children: message.line.fullText });
+          return /* @__PURE__ */ jsx(Fragment, { children: message.line.fullText });
         };
         CappellaTimestamp = ({ line: line2, color, isVisible, style }) => {
           if (!isVisible) {
@@ -9549,7 +9609,7 @@ function __mpStylesBundle() {
                 ease: "easeOut"
               },
               children: [
-                showGuideLines && guidePosition === "left" && /* @__PURE__ */ jsxs(Fragment2, { children: [
+                showGuideLines && guidePosition === "left" && /* @__PURE__ */ jsxs(Fragment, { children: [
                   /* @__PURE__ */ jsx(
                     motion.span,
                     {
@@ -9597,7 +9657,7 @@ function __mpStylesBundle() {
                     }
                   )
                 ] }),
-                showGuideLines && guidePosition === "right" && /* @__PURE__ */ jsxs(Fragment2, { children: [
+                showGuideLines && guidePosition === "right" && /* @__PURE__ */ jsxs(Fragment, { children: [
                   /* @__PURE__ */ jsx(
                     motion.span,
                     {
@@ -20945,29 +21005,6 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/components/visualizer/machi/cameraBar.ts
-    var open, listeners, setOpen, closeMachiCameraBar, toggleMachiCameraBar, isMachiCameraBarOpen, subscribeMachiCameraBar;
-    var init_cameraBar = __esm({
-      "folia/src/components/visualizer/machi/cameraBar.ts"() {
-        open = false;
-        listeners = /* @__PURE__ */ new Set();
-        setOpen = (next) => {
-          if (open === next) return;
-          open = next;
-          listeners.forEach((listener) => listener());
-        };
-        closeMachiCameraBar = () => setOpen(false);
-        toggleMachiCameraBar = () => setOpen(!open);
-        isMachiCameraBarOpen = () => open;
-        subscribeMachiCameraBar = (listener) => {
-          listeners.add(listener);
-          return () => {
-            listeners.delete(listener);
-          };
-        };
-      }
-    });
-  
     // folia/src/components/visualizer/machi/types.ts
     var MACHI_SCENE_IDS, MACHI_TIMES_OF_DAY, MACHI_WEATHERS, MACHI_CAMERA_MODES, MACHI_FOCUS_MODES, MACHI_VIEW_LIMITS, MACHI_DOF_LIMITS, MACHI_APERTURE_STOPS, MACHI_MOTION_SPEED_LIMITS, MACHI_RENDER_SCALES, MACHI_ANTIALIAS_MODES, MACHI_FOLLOW_GLOBAL, MACHI_DETAIL_LEVELS, MACHI_QUALITY_REVISION, MACHI_QUALITY_PRESETS, DEFAULT_MACHI_QUALITY, DEFAULT_MACHI_VIEW, DEFAULT_MACHI_VIEWS, DEFAULT_MACHI_TUNING;
     var init_types2 = __esm({
@@ -21240,8 +21277,8 @@ function __mpStylesBundle() {
             }
           }, [label]);
           useEffect(() => {
-            const host = hostRef.current;
-            if (!host) return void 0;
+            const host2 = hostRef.current;
+            if (!host2) return void 0;
             let disposed = false;
             let createdRuntime = null;
             let firstTick = 0;
@@ -21249,7 +21286,7 @@ function __mpStylesBundle() {
             signalRef.current = abortController.signal;
             onFailedRef.current?.(false);
             const initialSong = songRef.current;
-            void createRef2.current(host, initialSong, abortController.signal).then((runtime) => {
+            void createRef2.current(host2, initialSong, abortController.signal).then((runtime) => {
               if (disposed) {
                 destroyRef.current(runtime);
                 return;
@@ -21275,7 +21312,7 @@ function __mpStylesBundle() {
               const runtime = createdRuntime ?? runtimeRef.current;
               if (runtime) destroyRef.current(runtime);
               runtimeRef.current = null;
-              host.replaceChildren();
+              host2.replaceChildren();
             };
           }, [drainSong, hostRef, label, ...rebuildKey]);
           useEffect(() => {
@@ -21420,28 +21457,12 @@ function __mpStylesBundle() {
     });
   
     // src/folia-adapters/shims/settings-card.tsx
-    var Toggle, Segmented, Slider, Button, Tooltip, Tabs, SettingsKitThemeContext, settingsTokens;
+    var Tooltip, SettingsKitThemeContext, settingsTokens;
     var init_settings_card = __esm({
       "src/folia-adapters/shims/settings-card.tsx"() {
         init_react_shim();
         init_jsx_runtime_shim();
-        Toggle = ({ checked, onChange, disabled }) => /* @__PURE__ */ jsx("button", { type: "button", role: "switch", "aria-checked": checked === true, disabled, onClick: () => onChange && onChange(checked !== true), style: { width: "38px", height: "22px", borderRadius: "999px", border: 0, background: checked ? "var(--dsw-alias-state-business-primary)" : "var(--dsw-alias-bg-layer-2)", position: "relative", cursor: disabled ? "not-allowed" : "pointer" }, children: /* @__PURE__ */ jsx("span", { style: { position: "absolute", top: "3px", left: checked ? "19px" : "3px", width: "16px", height: "16px", borderRadius: "50%", background: "#fff", transition: "left .15s" } }) });
-        Segmented = ({ value, options = [], onChange, disabled }) => /* @__PURE__ */ jsx("div", { style: { display: "inline-flex", gap: "2px", padding: "2px", borderRadius: "8px", background: "var(--dsw-alias-bg-layer-2)", opacity: disabled ? 0.5 : 1 }, children: options.map((option) => /* @__PURE__ */ jsxs("button", { type: "button", disabled: disabled || option.disabled, onClick: () => {
-          if (option.value !== value && onChange) onChange(option.value);
-        }, style: { border: 0, borderRadius: "6px", padding: "4px 8px", fontSize: "12px", cursor: option.disabled ? "not-allowed" : "pointer", background: option.value === value ? "var(--dsw-alias-bg-layer-1)" : "transparent", color: "var(--dsw-alias-label-primary)" }, children: [
-          option.icon,
-          option.label
-        ] }, option.value)) });
-        Slider = ({ value = 0, min = 0, max = 1, step = 0.01, onChange, disabled }) => /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "center", gap: "6px", minWidth: "160px" }, children: [
-          /* @__PURE__ */ jsx("input", { type: "range", min, max, step, value, disabled, onChange: (event) => onChange && onChange(Number(event.target.value)), style: { flex: "1 1 auto", minWidth: 0 } }),
-          /* @__PURE__ */ jsx("span", { style: { fontSize: "11px", color: "var(--dsw-alias-label-tertiary)", width: "36px", textAlign: "right" }, children: String(value) })
-        ] });
-        Button = ({ onClick, icon: Icon, tip, disabled, children }) => /* @__PURE__ */ jsxs("button", { type: "button", title: tip, disabled, onClick, style: { minHeight: "28px", padding: children ? "0 9px" : 0, width: children ? "auto" : "28px", border: 0, borderRadius: "8px", background: "var(--dsw-alias-bg-layer-1)", color: "var(--dsw-alias-label-primary)", font: "inherit", fontSize: "12px", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.45 : 1 }, children: [
-          Icon ? /* @__PURE__ */ jsx(Icon, { size: 14 }) : null,
-          children
-        ] });
         Tooltip = ({ text, children }) => /* @__PURE__ */ jsx("span", { title: text, children });
-        Tabs = ({ children }) => /* @__PURE__ */ jsx("div", { children });
         SettingsKitThemeContext = react_shim_default.createContext(null);
         settingsTokens = () => ({});
       }
@@ -21455,7 +21476,7 @@ function __mpStylesBundle() {
         init_framer_motion();
         init_lucide_react();
         init_usePlayerBottomBarBottomPx();
-        init_settings_card();
+        init_kit();
         init_settings_card();
         init_settings_panel_stub();
         init_cameraControls();
@@ -21544,7 +21565,7 @@ function __mpStylesBundle() {
                     }
                   ),
                   /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] items-end gap-x-6 gap-y-2 px-5 pb-4 pt-3", children: [
-                    tab === "view" && /* @__PURE__ */ jsxs(Fragment2, { children: [
+                    tab === "view" && /* @__PURE__ */ jsxs(Fragment, { children: [
                       /* @__PURE__ */ jsx(BarChoice, { label: t("options.machiCameraMode"), children: /* @__PURE__ */ jsx(
                         Segmented,
                         {
@@ -21567,7 +21588,7 @@ function __mpStylesBundle() {
                         slider.key
                       ))
                     ] }),
-                    tab === "lens" && /* @__PURE__ */ jsxs(Fragment2, { children: [
+                    tab === "lens" && /* @__PURE__ */ jsxs(Fragment, { children: [
                       /* @__PURE__ */ jsx(
                         BarSlider,
                         {
@@ -21640,7 +21661,7 @@ function __mpStylesBundle() {
                         }
                       )
                     ] }),
-                    tab === "motion" && /* @__PURE__ */ jsxs(Fragment2, { children: [
+                    tab === "motion" && /* @__PURE__ */ jsxs(Fragment, { children: [
                       /* @__PURE__ */ jsx(BarChoice, { label: t("options.machiCameraMotion"), labelId: motionLabelId, children: /* @__PURE__ */ jsx(Toggle, { checked: tuning.motion, labelledBy: motionLabelId, onChange: (motion2) => onTuningChange({ motion: motion2 }) }) }),
                       /* @__PURE__ */ jsx(
                         BarSlider,
@@ -55328,14 +55349,14 @@ function __mpStylesBundle() {
             // 只有真正需要新 WebGL 上下文的输入；歌、主题、暂停、静态模式都就地推给运行时。
             rebuildKey: [currentTime, audioPower, audioBands, isPreviewMode, transparent, contextEpoch],
             song: songContext,
-            create: async (host, song, signal) => {
+            create: async (host2, song, signal) => {
               const [{ MachiRuntime: Runtime }] = await Promise.all([
                 Promise.resolve().then(() => (init_createMachiRuntime(), createMachiRuntime_exports)),
                 loadMachiIcons(latestRef.current.theme)
               ]);
               const latest = latestRef.current;
               const runtime = await Runtime.create({
-                host,
+                host: host2,
                 song,
                 theme: latest.theme,
                 tuning: latest.shownTuning,
@@ -89048,14 +89069,14 @@ function __mpStylesBundle() {
             rebuildKey: [currentTime, antialias],
             song: songContext,
             // 场景同步建，主题图标线稿只画已加载的图标：建运行时和换歌前先把这首歌的主题图标加载好。
-            create: async (host, song, signal) => {
+            create: async (host2, song, signal) => {
               const [{ LumierePixiRuntime: LumierePixiRuntime2 }] = await Promise.all([
                 Promise.resolve().then(() => (init_createLumierePixiRuntime(), createLumierePixiRuntime_exports)),
                 loadLucideIcons(song.theme.lyricsIcons)
               ]);
               const latest = latestRef.current;
               const runtime = await LumierePixiRuntime2.create({
-                host,
+                host: host2,
                 song,
                 tuning: latest.tuning,
                 currentTime,
@@ -97471,11 +97492,11 @@ function __mpStylesBundle() {
               transparentBackground
             ],
             song: songContext,
-            create: async (host, song, signal) => {
+            create: async (host2, song, signal) => {
               const { SonnetPixiRuntime: SonnetPixiRuntime2 } = await Promise.resolve().then(() => (init_createSonnetPixiRuntime(), createSonnetPixiRuntime_exports));
               const metadata = latestSongMetadataRef.current;
               const runtime = await SonnetPixiRuntime2.create({
-                host,
+                host: host2,
                 songSeed: song.seed,
                 program: song.program,
                 theme: song.theme,
@@ -105552,11 +105573,11 @@ function __mpStylesBundle() {
             // 抗锯齿 setting forces it. The 分辨率 multiplier is pushed in place (setRenderScale).
             rebuildKey: [currentTime, imageBlobs, lyricsFontScale, staticMode, antialias],
             song: songContext,
-            create: async (host, song, signal) => {
+            create: async (host2, song, signal) => {
               const { TemperaPixiRuntime: TemperaPixiRuntime2 } = await Promise.resolve().then(() => (init_createTemperaPixiRuntime(), createTemperaPixiRuntime_exports));
               const metadata = latestSongMetadataRef.current;
               const runtime = await TemperaPixiRuntime2.create({
-                host,
+                host: host2,
                 songSeed: song.seed,
                 program: song.program,
                 theme: song.theme,
@@ -116351,14 +116372,14 @@ function __mpStylesBundle() {
             // 只有真正需要新 WebGL 上下文的输入（抗锯齿只能建上下文时定）；歌、tuning、分辨率、暂停、静态模式都就地推给运行时。
             rebuildKey: [currentTime, antialias],
             song: songContext,
-            create: async (host, song, signal) => {
+            create: async (host2, song, signal) => {
               const [{ HanabiPixiRuntime: HanabiPixiRuntime2 }] = await Promise.all([
                 Promise.resolve().then(() => (init_createHanabiPixiRuntime(), createHanabiPixiRuntime_exports)),
                 loadHanabiIcons(song.theme)
               ]);
               const latest = latestRef.current;
               const runtime = await HanabiPixiRuntime2.create({
-                host,
+                host: host2,
                 song,
                 tuning: latest.tuning,
                 currentTime,
@@ -122961,13 +122982,13 @@ function __mpStylesBundle() {
           const latest = useRef({ theme, tuning: nebbiaTuning, renderScale, song, lyricsFontScale, showText, isDaylight, paused, staticMode, firstFrameDrawn });
           latest.current = { theme, tuning: nebbiaTuning, renderScale, song, lyricsFontScale, showText, isDaylight, paused, staticMode, firstFrameDrawn };
           useEffect(() => {
-            const host = hostRef.current;
-            if (!host) return void 0;
+            const host2 = hostRef.current;
+            if (!host2) return void 0;
             let runtime;
             try {
               const l = latest.current;
               runtime = new NebbiaRuntime({
-                host,
+                host: host2,
                 seeThrough,
                 scene,
                 glass,
@@ -123293,7 +123314,7 @@ function __mpStylesBundle() {
     function Dd3() {
       let l = Ui3(), a = fd2(), u = vg3();
       return useMemo(() => ({ children: f }) => {
-        let h = !!yr3(l, true, (S) => S.type === StrictMode) ? StrictMode : Fragment;
+        let h = !!yr3(l, true, (S) => S.type === StrictMode) ? StrictMode : Fragment2;
         return jsx(h, { children: jsx(u, { children: jsx(a, { children: f }) }) });
       }, [l, a, u]);
     }
@@ -129466,7 +129487,7 @@ function __mpStylesBundle() {
         Ue3 = ed3(vu3());
         hg3 = Object.freeze({ __proto__: null });
         Rt3 = ((l, a) => typeof window < "u" && (((l = window.document) == null ? void 0 : l.createElement) || ((a = window.navigator) == null ? void 0 : a.product) === "ReactNative"))() ? useLayoutEffect : useEffect;
-        vg3 = Activity ? dd2 : () => Fragment;
+        vg3 = Activity ? dd2 : () => Fragment2;
         Ad3 = ((l) => (l = class extends Component {
           constructor(...u) {
             super(...u), this.state = { error: false };
@@ -132043,7 +132064,7 @@ function __mpStylesBundle() {
               lerpDioramaParticleMaterialColors(target, targetColors, colorAmount);
             }
           });
-          return /* @__PURE__ */ jsxs(Fragment2, { children: [
+          return /* @__PURE__ */ jsxs(Fragment, { children: [
             particleGlowEnabled && /* @__PURE__ */ jsx(
               "points",
               {
@@ -132622,7 +132643,7 @@ function __mpStylesBundle() {
         init_three_esm();
         init_dioramaSceneConstants();
         init_jsx_runtime_shim();
-        DioramaActiveUnitPlanes = ({ units, planes, primaryColor, accentColor }) => /* @__PURE__ */ jsx(Fragment2, { children: units.map((placed, unitIndex) => /* @__PURE__ */ jsxs("group", { ref: (el3) => {
+        DioramaActiveUnitPlanes = ({ units, planes, primaryColor, accentColor }) => /* @__PURE__ */ jsx(Fragment, { children: units.map((placed, unitIndex) => /* @__PURE__ */ jsxs("group", { ref: (el3) => {
           planes.unitGroups[unitIndex] = el3;
         }, children: [
           /* @__PURE__ */ jsxs(
@@ -136698,11 +136719,11 @@ function __mpStylesBundle() {
             // 只有真正需要新 WebGL 上下文的输入；歌、主题、暂停、静态模式都就地推给运行时。
             rebuildKey: [currentTime, audioPower, seeThrough, contextEpoch],
             song,
-            create: async (host, initialSong, signal) => {
+            create: async (host2, initialSong, signal) => {
               const { MetaphorRuntime: Runtime } = await Promise.resolve().then(() => (init_createMetaphorRuntime(), createMetaphorRuntime_exports));
               const latest = latestRef.current;
               const runtime = await Runtime.create({
-                host,
+                host: host2,
                 song: initialSong,
                 theme: latest.theme,
                 tuning: latest.metaphorTuning,
@@ -139238,7 +139259,7 @@ function __mpStylesBundle() {
         return masks.some(Boolean) ? { width: width + 1, rows: masks } : null;
       };
     }
-    async function createRuntime(host, song, signal, read2) {
+    async function createRuntime(host2, song, signal, read2) {
       const [pixi, bytes] = await Promise.all([loadPixi(), fetch(fusion_pixel_10px_default, { signal }).then((response) => {
         if (!response.ok) throw new Error(`Tune: font ${response.status}`);
         return response.arrayBuffer();
@@ -139382,8 +139403,8 @@ function __mpStylesBundle() {
       function refresh() {
         const props = read2();
         pick3(sceneId(current, props.scene));
-        const w = Math.max(1, host.clientWidth);
-        const h = Math.max(1, host.clientHeight);
+        const w = Math.max(1, host2.clientWidth);
+        const h = Math.max(1, host2.clientHeight);
         const weight = resolveThemeFontWeight(props.theme, 500);
         const scale = Math.min(1.35, Math.max(0.65, props.lyricsFontScale ?? 1));
         const cell = Math.max(w / 380, h / 360, Math.min(w, h) * scale / 120);
@@ -139442,8 +139463,8 @@ function __mpStylesBundle() {
       try {
         signal.throwIfAborted();
         app.ticker.add(tick);
-        host.appendChild(canvas3);
-        observer.observe(host);
+        host2.appendChild(canvas3);
+        observer.observe(host2);
         refresh();
       } catch (error) {
         destroy();
@@ -139577,7 +139598,7 @@ function __mpStylesBundle() {
             label: "Tune",
             rebuildKey: [],
             song,
-            create: (host, initial, signal) => createRuntime(host, initial, signal, () => latest.current),
+            create: (host2, initial, signal) => createRuntime(host2, initial, signal, () => latest.current),
             swap: (runtime, next) => runtime.swap(next),
             destroy: (runtime) => runtime.destroy(),
             onFailedChange: setRuntimeFailed
@@ -139686,11 +139707,17 @@ function __mpStylesBundle() {
       TunePortrait: () => TunePortrait,
       applyLyricStaffPolicy: () => applyLyricStaffPolicy,
       buildTimedWords: () => buildTimedWords,
+      closeMachiCameraBar: () => closeMachiCameraBar,
+      connectCameraControls: () => connectCameraControls,
       estimateLrcLineEndTime: () => estimateLrcLineEndTime,
       extractColors: () => extractColors,
       generateBuiltinDualTheme: () => generateBuiltinDualTheme,
+      isMachiCameraBarOpen: () => isMachiCameraBarOpen,
+      openMachiCameraBar: () => openMachiCameraBar,
       renderStyleSettingsPanel: () => renderStyleSettingsPanel
     });
+    init_kit();
+    init_cameraBar();
     init_firstFrame();
     init_estimatedLineTiming();
     init_usePlayerBottomBarBottomPx();
@@ -139722,7 +139749,7 @@ function __mpStylesBundle() {
       previewSeed: "classic",
       previewStartOffset: 0,
       // 流光：单行居中歌词，逐字点亮
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("path", { d: "M3 12h18", opacity: "0.35" }),
         /* @__PURE__ */ jsx("path", { d: "M3 12h8" })
       ] }),
@@ -139767,7 +139794,7 @@ function __mpStylesBundle() {
       previewSeed: "cappella",
       previewStartOffset: 0,
       // 群唱：左右交替的对话气泡
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("rect", { x: "3", y: "5", width: "12", height: "6", rx: "3" }),
         /* @__PURE__ */ jsx("rect", { x: "9", y: "13.5", width: "12", height: "6", rx: "3", opacity: "0.5" })
       ] }),
@@ -139785,7 +139812,7 @@ function __mpStylesBundle() {
           const sources = hasCustom ? AVATAR_SOURCES : AVATAR_SOURCES.filter((source) => source !== "custom");
           onTuningChange({ avatarSource: cycleValue(sources, tuning.avatarSource) });
         };
-        return /* @__PURE__ */ jsxs(Fragment2, { children: [
+        return /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsx(
             QuickControlChip,
             {
@@ -139819,7 +139846,7 @@ function __mpStylesBundle() {
       previewSeed: "still",
       previewStartOffset: 0,
       // 静止：三行静态歌词
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("path", { d: "M5 7.5h14", opacity: "0.35" }),
         /* @__PURE__ */ jsx("path", { d: "M3 12h18" }),
         /* @__PURE__ */ jsx("path", { d: "M6 16.5h12", opacity: "0.35" })
@@ -139854,7 +139881,7 @@ function __mpStylesBundle() {
       previewSeed: "tilt",
       previewStartOffset: 0,
       // 倾诉：主行水平，副行倾斜
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("path", { d: "M4 9h16" }),
         /* @__PURE__ */ jsx("path", { d: "M5 16.5l14-3", opacity: "0.55" })
       ] }),
@@ -139893,7 +139920,7 @@ function __mpStylesBundle() {
       previewSeed: "partita",
       previewStartOffset: 0,
       // 云阶：逐行向右下错落的阶梯
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("path", { d: "M4 7h7" }),
         /* @__PURE__ */ jsx("path", { d: "M8.5 12h7", opacity: "0.7" }),
         /* @__PURE__ */ jsx("path", { d: "M13 17h7", opacity: "0.45" })
@@ -139938,7 +139965,7 @@ function __mpStylesBundle() {
       previewSeed: "pendolo",
       previewStartOffset: 0,
       // 时计：左侧齿轮，右侧歌词
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("circle", { cx: "8", cy: "12", r: "5" }),
         /* @__PURE__ */ jsx("circle", { cx: "8", cy: "12", r: "1.4", fill: "currentColor", stroke: "none" }),
         /* @__PURE__ */ jsx("path", { d: "M16 10h5", opacity: "0.55" }),
@@ -139974,7 +140001,7 @@ function __mpStylesBundle() {
       renderQuickControls: ({ tuning, onTuningChange, t }) => {
         const showCover = tuning.showCoverOnWatchFace ?? false;
         const gearLabel = t(GEAR_DECOR_LABEL_KEYS[tuning.showGearDecor]);
-        return /* @__PURE__ */ jsxs(Fragment2, { children: [
+        return /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsx(
             QuickControlToggle,
             {
@@ -140010,7 +140037,7 @@ function __mpStylesBundle() {
       previewSeed: "claddagh",
       previewStartOffset: 0,
       // 回环：倾斜的椭圆轨道
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("ellipse", { cx: "12", cy: "12", rx: "9", ry: "4.5", transform: "rotate(-18 12 12)" }),
         /* @__PURE__ */ jsx("circle", { cx: "18", cy: "9", r: "1.5", fill: "currentColor", stroke: "none" })
       ] }),
@@ -140061,7 +140088,7 @@ function __mpStylesBundle() {
       previewSeed: "cadenza",
       previewStartOffset: 0,
       // 心象：字符散落成云，焦点字被光圈套住
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("circle", { cx: "9.5", cy: "12.5", r: "3.5" }),
         /* @__PURE__ */ jsx("path", { d: "M4 6.5h3.5", opacity: "0.45" }),
         /* @__PURE__ */ jsx("path", { d: "M16 8h4", opacity: "0.45" }),
@@ -140096,7 +140123,7 @@ function __mpStylesBundle() {
       previewSeed: "fume",
       previewStartOffset: 18.4,
       // 浮名：主歌词超出画面边界，背后叠着淡化的上下文
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("path", { d: "M6 7.5h9", opacity: "0.3" }),
         /* @__PURE__ */ jsx("path", { d: "M1 12h22" }),
         /* @__PURE__ */ jsx("path", { d: "M9 16.5h9", opacity: "0.3" })
@@ -140111,7 +140138,7 @@ function __mpStylesBundle() {
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(FumeSettingsPanel, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t }) => {
         const trackingLabel = t(CAMERA_TRACKING_LABEL_KEYS[tuning.cameraTrackingMode]);
-        return /* @__PURE__ */ jsxs(Fragment2, { children: [
+        return /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsx(
             QuickControlToggle,
             {
@@ -140203,7 +140230,7 @@ function __mpStylesBundle() {
       previewSeed: "machi",
       previewStartOffset: 0,
       // 町景：一间小店，屋顶一块牌子，斜斜的雨
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("path", { d: "M4 20V11h11v9" }),
         /* @__PURE__ */ jsx("path", { d: "M6.5 11V8.5h6V11", opacity: "0.6" }),
         /* @__PURE__ */ jsx("path", { d: "M9 20v-4.5h3V20", opacity: "0.6" }),
@@ -140246,7 +140273,7 @@ function __mpStylesBundle() {
         const time = t(MACHI_TIME_LABEL_KEYS[tuning.timeOfDay]);
         const weather = t(MACHI_WEATHER_LABEL_KEYS[tuning.weather]);
         const camera = t(MACHI_CAMERA_LABEL_KEYS[tuning.camera]);
-        return /* @__PURE__ */ jsxs(Fragment2, { children: [
+        return /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsx(
             QuickControlChip,
             {
@@ -140315,7 +140342,7 @@ function __mpStylesBundle() {
       previewSeed: "monet",
       previewStartOffset: 0,
       // 莫奈：左侧关键字，右侧立绘
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("path", { d: "M3 9.5h7" }),
         /* @__PURE__ */ jsx("path", { d: "M3 13.5h5", opacity: "0.55" }),
         /* @__PURE__ */ jsx("rect", { x: "14", y: "5", width: "7", height: "14", rx: "1.5", opacity: "0.55" })
@@ -140346,7 +140373,7 @@ function __mpStylesBundle() {
       renderQuickControls: ({ tuning, onTuningChange, t }) => {
         const description = resolveMonetChromeVisibility(tuning.descriptionVisibility, tuning.showDescription);
         const hanger = resolveMonetChromeVisibility(tuning.portraitHangerVisibility, tuning.showPortraitDragHanger);
-        return /* @__PURE__ */ jsxs(Fragment2, { children: [
+        return /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsx(
             QuickControlToggle,
             {
@@ -140392,7 +140419,7 @@ function __mpStylesBundle() {
       previewSeed: "lumiere",
       previewStartOffset: 0,
       // 绘光：自顶而下的光柱照亮一行字
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("path", { d: "M10 3.5 6 15M14 3.5 18 15", opacity: "0.5" }),
         /* @__PURE__ */ jsx("path", { d: "M6 19h12" })
       ] }),
@@ -140406,7 +140433,7 @@ function __mpStylesBundle() {
       // place (songHandover.ts / pixiRuntimeHost.ts) instead of throwing the WebGL context away.
       render: (props) => /* @__PURE__ */ jsx(VisualizerLumiere2, { ...props }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
-      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
+      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx(
           QuickControlToggle,
           {
@@ -140451,7 +140478,7 @@ function __mpStylesBundle() {
       previewSeed: "sonnet",
       previewStartOffset: 0,
       // 商籁：海报式边框与角标
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("path", { d: "M4 7V4.5h2.5M17.5 4.5H20V7M20 17v2.5h-2.5M6.5 19.5H4V17" }),
         /* @__PURE__ */ jsx("path", { d: "M8.5 12h7", opacity: "0.6" })
       ] }),
@@ -140489,7 +140516,7 @@ function __mpStylesBundle() {
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t }) => {
         const frameLabel = t(OUTER_FRAME_LABEL_KEYS[tuning.outerFrameMode]);
-        return /* @__PURE__ */ jsxs(Fragment2, { children: [
+        return /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsx(
             QuickControlChip,
             {
@@ -140533,7 +140560,7 @@ function __mpStylesBundle() {
       previewSeed: "tempera",
       previewStartOffset: 0,
       // 凝彩：上下色块分割与分割线
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("rect", { x: "4", y: "4", width: "16", height: "6.5", rx: "1" }),
         /* @__PURE__ */ jsx("rect", { x: "4", y: "13.5", width: "16", height: "6.5", rx: "1", opacity: "0.45" }),
         /* @__PURE__ */ jsx("path", { d: "M4 12h16", opacity: "0.7" })
@@ -140560,7 +140587,7 @@ function __mpStylesBundle() {
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t }) => {
         const colorLabel = t(COLOR_MODE_LABEL_KEYS[tuning.colorMode]);
-        return /* @__PURE__ */ jsxs(Fragment2, { children: [
+        return /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsx(
             QuickControlChip,
             {
@@ -140647,7 +140674,7 @@ function __mpStylesBundle() {
       previewSeed: "hanabi",
       previewStartOffset: 0,
       // 花火：一道升空尾迹，顶上开一朵花
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("path", { d: "M12 21v-8", opacity: "0.5" }),
         /* @__PURE__ */ jsx("path", { d: "M12 9V4M12 9l3.5-3.5M12 9l-3.5-3.5M12 9h5M12 9H7M12 9l3.5 3.5M12 9l-3.5 3.5" })
       ] }),
@@ -140676,7 +140703,7 @@ function __mpStylesBundle() {
       // place (songHandover.ts / pixiRuntimeHost.ts) instead of throwing the WebGL context away.
       render: (props) => /* @__PURE__ */ jsx(VisualizerHanabi2, { ...props, hanabiTuning: tuning_default3.read(props.visualizerTunings) }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
-      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
+      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx(
           QuickControlToggle,
           {
@@ -140730,7 +140757,7 @@ function __mpStylesBundle() {
       previewSeed: "nebbia",
       previewStartOffset: 0,
       // 雾笺：一扇窗，雾上手指写的一笔，几颗水珠
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("rect", { x: "3.5", y: "4.5", width: "17", height: "15", rx: "1.5" }),
         /* @__PURE__ */ jsx("path", { d: "M7 14c2-3.5 4-3.5 5 0s3 3 5-1", opacity: "0.6" }),
         /* @__PURE__ */ jsx("path", { d: "M8 8v1.5M15.5 7.5v2", opacity: "0.5" })
@@ -140793,7 +140820,7 @@ function __mpStylesBundle() {
         const fi3 = presetIndex(FADE_PRESETS, (i) => FADE_PRESETS[i].fade, tuning.fade);
         const appear = t(ai3 >= 0 ? APPEAR_PRESETS[ai3].labelKey : "options.nebbiaCustom");
         const fade = t(fi3 >= 0 ? FADE_PRESETS[fi3].labelKey : "options.nebbiaCustom");
-        return /* @__PURE__ */ jsxs(Fragment2, { children: [
+        return /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsx(
             QuickControlChip,
             {
@@ -140829,7 +140856,7 @@ function __mpStylesBundle() {
       previewSeed: "diorama",
       previewStartOffset: 0,
       // 镜台：不同景深上的方块
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("rect", { x: "3.5", y: "12", width: "5", height: "5", rx: "1", opacity: "0.45" }),
         /* @__PURE__ */ jsx("rect", { x: "9.5", y: "6", width: "6.5", height: "6.5", rx: "1" }),
         /* @__PURE__ */ jsx("rect", { x: "17", y: "13.5", width: "4", height: "4", rx: "1", opacity: "0.45" })
@@ -140848,7 +140875,7 @@ function __mpStylesBundle() {
       }],
       render: (props) => /* @__PURE__ */ jsx(VisualizerDiorama2, { ...props }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(DioramaSettingsPanel, { ...props }),
-      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
+      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx(
           QuickControlToggle,
           {
@@ -140953,7 +140980,7 @@ function __mpStylesBundle() {
       previewSeed: "metaphor",
       previewStartOffset: 0,
       // 隐喻：两颗融在一起的墨球，旁边一小滴，底下一排网点
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("path", { d: "M4.5 10.5a4 4 0 0 1 7.2-2.4c.9 1.1 1.9 1.1 2.8.3a3 3 0 1 1 1.2 5c-1.6-.5-2.7.2-3.4 1.4A4 4 0 0 1 4.5 10.5z" }),
         /* @__PURE__ */ jsx("circle", { cx: "19.5", cy: "6", r: "1", opacity: "0.6" }),
         /* @__PURE__ */ jsx("path", { d: "M5 20h.01M9 20h.01M13 20h.01M17 20h.01", opacity: "0.5" })
@@ -140977,7 +141004,7 @@ function __mpStylesBundle() {
       // Deliberately unkeyed on the seed: the runtime takes a track change in place (pixiRuntimeHost.ts).
       render: (props) => /* @__PURE__ */ jsx(VisualizerMetaphor2, { ...props, metaphorTuning: tuning_default5.read(props.visualizerTunings) }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(react_shim_default.Suspense, { fallback: null, children: /* @__PURE__ */ jsx(MetaphorSettingsPanel, { ...props }) }),
-      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
+      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx(
           QuickControlToggle,
           {
@@ -141018,7 +141045,7 @@ function __mpStylesBundle() {
       previewStartOffset: 0,
       background: false,
       // 调谐：上面一行飘过的歌词，下面一个小角色站在地平线上
-      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+      glyph: /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx("path", { d: "M4 6h9" }),
         /* @__PURE__ */ jsx("path", { d: "M15.5 6h4.5", opacity: "0.5" }),
         /* @__PURE__ */ jsx("path", { d: "M9.5 11.5h5v4h-5z" }),
@@ -141041,7 +141068,7 @@ function __mpStylesBundle() {
       ],
       render: (props) => /* @__PURE__ */ jsx(Tune, { ...props, ...tuning_default6.read(props.visualizerTunings) }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(react_shim_default.Suspense, { fallback: null, children: /* @__PURE__ */ jsx(SettingsPanel, { ...props }) }),
-      renderQuickControls: ({ tuning: current, t, onTuningChange }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
+      renderQuickControls: ({ tuning: current, t, onTuningChange }) => /* @__PURE__ */ jsxs(Fragment, { children: [
         /* @__PURE__ */ jsx(
           QuickControlChip,
           {

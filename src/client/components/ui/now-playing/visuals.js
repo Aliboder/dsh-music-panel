@@ -85,6 +85,7 @@ function nowPlayingVisuals(snap, time, prefs, lyrics, offsetMs, cover, accent, d
       now: now,
       prefs: prefs,
       stylePref: styleId,
+      trackPath: track && track.path,
       seed: seed,
       accent: mpAccentCss(accent),
       coverUrl: cover,

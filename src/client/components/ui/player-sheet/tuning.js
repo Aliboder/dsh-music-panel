@@ -97,10 +97,10 @@ function TuningRange(props) {
       value: String(value),
       disabled: disabled,
       'aria-label': controlProps['aria-label'] || 'slider',
-      'aria-valuetext': String(value),
+      'aria-valuetext': props.format ? props.format(value) : String(value),
       onChange: onChange === null ? undefined : function (event) { commit(Number(event.target.value)) },
     }),
-    h('span', { className: 'mp-tuning-range-value' }, String(value)),
+    h('span', { className: 'mp-tuning-range-value' }, props.format ? props.format(value) : String(value)),
   )
 }
 
@@ -662,6 +662,14 @@ function createSheetTuning(deps) {
       }))
     }
     return mpSection(t('settings.machiTuning'), h('div', null,
+      deps.integrated && FOLIA_STYLES && FOLIA_STYLES.openMachiCameraBar
+        ? mpPanelRow(t('options.machiCameraBar'), h(Button, {
+            onClick: function () {
+              deps.onClose()
+              FOLIA_STYLES.openMachiCameraBar()
+            },
+          }, t('settings.machiOpenBar')))
+        : null,
       choice('settings.machiScene', 'scene', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'konbini', label: t('settings.machiSceneKonbini') }, { value: 'station', label: t('settings.machiSceneStation') }, { value: 'kowloon', label: t('settings.machiSceneKowloon') }]),
       choice('settings.machiTime', 'timeOfDay', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'day', label: t('settings.optDay') }, { value: 'dusk', label: t('settings.optDusk') }, { value: 'night', label: t('settings.optNight') }]),
       choice('settings.machiWeather', 'weather', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'clear', label: t('settings.optClear') }, { value: 'rain', label: t('settings.optRain') }, { value: 'snow', label: t('settings.optSnow') }, { value: 'fog', label: t('settings.machiWeatherFog') }]),

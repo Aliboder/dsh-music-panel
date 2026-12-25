@@ -569,7 +569,7 @@ function PlayerSheetInner(props) {
 
   // PanelRow (the panel's own 44px row) and FactList (a name/value grid) from Folia.
   /** Folia's `‹ glyph name / value ›` row: the whole line opens the picker. */
-  var sheetTuning = createSheetTuning({ prefs: prefs, sheetFolds: sheetFolds, setSheetFolds: setSheetFolds, machiViewScene: machiViewScene, setMachiViewScene: setMachiViewScene })
+  var sheetTuning = createSheetTuning({ prefs: prefs, onClose: onClose, integrated: props.integrated, sheetFolds: sheetFolds, setSheetFolds: setSheetFolds, machiViewScene: machiViewScene, setMachiViewScene: setMachiViewScene })
   var mpNavRow = sheetTuning.mpNavRow
   var mpPanelRow = sheetTuning.mpPanelRow
   var cardButton = sheetTuning.cardButton
