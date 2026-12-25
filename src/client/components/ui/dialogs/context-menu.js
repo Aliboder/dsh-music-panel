@@ -159,7 +159,7 @@ function ContextMenu(props) {
     })
     }
   } else {
-  items.push({
+  if (!track.unavailable) items.push({
     key: 'play',
     icon: 'play',
     label: t('page.play'),
@@ -168,7 +168,7 @@ function ContextMenu(props) {
       else player.playList([track], 0)
     },
   })
-  items.push({
+  if (!track.unavailable) items.push({
     key: 'next',
     icon: 'list',
     label: t('page.next'),
@@ -177,7 +177,7 @@ function ContextMenu(props) {
       showToast(t('page.addedNext'))
     },
   })
-  items.push({
+  if (!track.unavailable) items.push({
     key: 'queue',
     icon: 'plus',
     label: t('page.addToQueue'),

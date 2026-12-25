@@ -32,6 +32,9 @@ export function songOf(song, sourceId, texts) {
   const durationMs = Number(item.durationMs) || 0
   const coverUrl = String(item.coverUrl || album.coverUrl || '')
   const data = item.data && typeof item.data === 'object' ? item.data : {}
+  let availability = item.availability
+  try { availability = texts?.getAvailability?.(item) ?? availability } catch { /* 未知时仍允许尝试播放 */ }
+  const unavailable = availability?.state === 'unavailable'
   // 本插件自己的 VIP 角标：可用行上的 availability 文案之外，再按平台字段补一个 'VIP'。
   const qualityHint = vipOfSong(sourceId, item) ? 'VIP' : (item.availability?.label ? textOf(texts, item.availability.label) : '')
   const track = {
@@ -60,7 +63,8 @@ export function songOf(song, sourceId, texts) {
     mvId: '',
     isVideo: item.video === true,
     copyright: 0,
-    resourceState: item.availability?.state === 'unavailable' ? false : null,
+    resourceState: unavailable ? false : null,
+    ...(unavailable ? { unavailableLabel: textOf(texts, availability.label), unavailableReason: availability.reason || '' } : {}),
     noCopyright: null,
     privilegeDetail: null,
     availableQualities: [],

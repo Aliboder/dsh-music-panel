@@ -34,6 +34,13 @@ let canReport = true
 
 const definition = {
   capabilities: {
+    'songs@1': {
+      getAvailability(row) {
+        return row.data.hash === 's100'
+          ? { state: 'unavailable', reason: 'taken-down', label: 'removed' }
+          : { state: 'unknown', reason: 'restricted' }
+      },
+    },
     'search@1': {
       async searchSongs(query, limit, offset) {
         calls.push(['searchSongs', query, limit, offset])
@@ -143,6 +150,10 @@ const source = createFoliaSource({ definition, sourceId: 'netease', texts, quali
   assert.equal(page.total, 250)
   assert.equal(page.hasMore, true)
   assert.deepEqual(page.results.map((row) => row.id), ['s100', 's101'])
+  assert.equal(page.results[0].resourceState, false)
+  assert.equal(page.results[0].unavailableLabel, 'removed')
+  assert.equal(page.results[0].unavailableReason, 'taken-down')
+  assert.equal(page.results[1].resourceState, null)
 }
 
 // ── 歌手页：一页一页读到尾，游标按上游给的行数前进 ────────────────────────

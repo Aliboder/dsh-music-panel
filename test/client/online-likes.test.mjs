@@ -469,3 +469,24 @@ test('单曲接口逐首发送，换号后不再写下一首也不污染新账�
   assert.deepEqual(ids, ['4'])
   assert.deepEqual(events, [])
 })
+
+test('保留译名、别名和下架原因，明确点播不跳歌，播放全部只略过已下架项', () => {
+  const notices = [], played = []
+  const ctx = vm.createContext({
+    t: k => k, onlineStreamUrl: () => '', p3ActivePlaylistContext: () => null,
+    showToast: text => notices.push(text), player: { playList: (list, at) => { played.push([list.length, list[at].onlineId]) } },
+    rememberOnline() {},
+  })
+  vm.runInContext(['services/api/online-shape.js', 'panel-v3/model/play-actions.js', 'panel-v3/pages/common.js'].map(source).join('\n'), ctx)
+  const removed = ctx.onlineTrackOf({ id: '1', provider: 'qq', resourceState: false, unavailableReason: 'taken-down' })
+  const active = ctx.onlineTrackOf({ id: '2', provider: 'qq', resourceState: null, aliases: ['alias'], translatedNames: ['translated'] })
+  assert.equal(active.aliases[0], 'alias')
+  assert.equal(active.translatedNames[0], 'translated')
+  const list = [removed, active]
+  ctx.p3PlayTrack(list, removed)
+  ctx.p3PlayTrack([], { unavailable: true })
+  assert.deepEqual(notices, ['online.takenDown', 'index.reconnect'])
+  ctx.p3PlayAll(list)
+  ctx.p3PlayTrack(list, active)
+  assert.deepEqual(played, [[1, '2'], [1, '2']])
+})

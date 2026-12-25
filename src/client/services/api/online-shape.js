@@ -7,7 +7,7 @@
 
 /** Cover URL for a library or online track ('' when it has no art). */
 function trackCoverSrc(track, size) {
-  if (!track || track.unavailable) return ''
+  if (!track || (track.unavailable && !track.onlineProvider)) return ''
   if (track.onlineProvider) {
     // A self-hosted server's artwork needs its stored token, so it is proxied
     // by coverArt id rather than by URL; the generic route only allows the
@@ -67,6 +67,11 @@ function onlineTrackOf(result) {
     onlineId: id,
     fileId: result.fileId || 0,
     qualityHint: result.qualityHint || '',
+    aliases: Array.isArray(result.aliases) ? result.aliases : [],
+    translatedNames: Array.isArray(result.translatedNames) ? result.translatedNames : [],
+    unavailable: result.resourceState === false || result.unavailable === true,
+    unavailableLabel: result.unavailableLabel || '',
+    unavailableReason: result.unavailableReason || '',
     addedAt: Number(result.addedAt || result.createdAt || 0) || 0,
     lastPlayedAt: Number(result.playedAt || result.lastPlayedAt || result.updatedAt || 0) || 0,
     sampleRate: 0,

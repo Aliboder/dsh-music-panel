@@ -111,7 +111,7 @@ function P3OnlinePlaylistPage(props) {
   if (searching) {
     var matches = mpLibraryTools().matchTrackIndexes(items.map(function (track) {
       return { name: track.title, aliases: track.aliases, translatedNames: track.translatedNames,
-        artists: [{ name: track.artist }], album: { name: track.album } }
+        artists: track.artistsDetail && track.artistsDetail.length ? track.artistsDetail : [{ name: track.artist }], album: { name: track.album } }
     }), searchQuery)
     var hits = new Set(matches || [])
     shownItems = items.filter(function (track, i) { return hits.has(i) || p3TrackMatches(track, searchQuery) })
@@ -147,12 +147,18 @@ function P3OnlinePlaylistPage(props) {
     if (!collection || !items.length) return
     var at = startTrack ? items.indexOf(startTrack) : 0
     if (at < 0 && startTrack) at = items.findIndex(function (track) { return track.path === startTrack.path })
-    if (at < 0 || (startTrack && startTrack.unavailable)) return showToast(t('p3.locateNotInPlaylist'))
+    if (at < 0) return showToast(t('p3.locateNotInPlaylist'))
+    if (startTrack && startTrack.unavailable) return showToast(p3UnavailableText(startTrack))
+    var playable = startTrack ? items : items.filter(function (item) { return !item.unavailable })
+    if (!playable.length) {
+      if (props.online.playlistHasMore) void syncPlaylistPages()
+      return showToast(t('online.noPlayableLoaded'))
+    }
     if (shuffle) {
       player.setPlayMode('random')
-      at = Math.floor(Math.random() * items.length)
+      at = Math.floor(Math.random() * playable.length)
     }
-    var append = p3PlayList(items, at)
+    var append = p3PlayList(playable, at)
     if (typeof append === 'function') void syncPlaylistPages(append)
   }
 

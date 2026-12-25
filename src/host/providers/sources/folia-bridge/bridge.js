@@ -61,10 +61,16 @@ const fmCatalogOf = (value, texts) => {
 }
 
 export function createFoliaSource(options) {
-  const { definition, sourceId, texts } = options
+  const { definition, sourceId } = options
   const caps = definition?.capabilities ?? {}
   const search = caps['search@1']
   const songsFamily = caps['songs@1']
+  // 歌曲、搜索、推荐和歌单共用的行转换器。直接把原始 FoliumSourceSong 交还音源，
+  // 避免转换成 Track 后丢掉版权状态。这里只读取同步字段，不额外请求歌曲详情。
+  const texts = {
+    resolveText: value => textOfValue(options.texts, value),
+    getAvailability: song => songsFamily?.getAvailability?.(song),
+  }
   const playback = caps['playback.audio@1']
   const lyrics = caps['lyrics@1']
   const auth = caps['auth@1']

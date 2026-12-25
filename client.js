@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "5e52c2f99bb7"
+    var CLIENT_BUILD = "0fcc301c1489"
 
     // ── src/client/app/runtime.js
     /**
@@ -1929,6 +1929,9 @@ window.__ModuleLoader__.load({
         'batch.accountChanged': "账号已切换，请重新打开歌单",
         'batch.createAdd': "新建并添加",
         'batch.created': "歌单「{name}」已建好，可在列表中继续添加",
+        'online.takenDown': "已下架",
+        'online.unplayable': "暂不可播放",
+        'online.noPlayableLoaded': "已加载的歌曲均不可播放",
         'batch.open': "搜索与整理队列",
         'batch.find': "搜索歌曲、歌手、专辑或序号",
         'batch.next': "接下来播放",
@@ -4336,6 +4339,9 @@ window.__ModuleLoader__.load({
         'batch.accountChanged': "Account changed. Reopen the playlist.",
         'batch.createAdd': "Create and add",
         'batch.created': "Created “{name}”. Select it to add songs.",
+        'online.takenDown': "Taken down",
+        'online.unplayable': "Unavailable",
+        'online.noPlayableLoaded': "None of the loaded tracks can play",
         'batch.open': "Search and edit queue",
         'batch.find': "Search title, artist, album or number",
         'batch.next': "Play next",
@@ -20023,7 +20029,7 @@ window.__ModuleLoader__.load({
 
     /** Cover URL for a library or online track ('' when it has no art). */
     function trackCoverSrc(track, size) {
-      if (!track || track.unavailable) return ''
+      if (!track || (track.unavailable && !track.onlineProvider)) return ''
       if (track.onlineProvider) {
         // A self-hosted server's artwork needs its stored token, so it is proxied
         // by coverArt id rather than by URL; the generic route only allows the
@@ -20083,6 +20089,11 @@ window.__ModuleLoader__.load({
         onlineId: id,
         fileId: result.fileId || 0,
         qualityHint: result.qualityHint || '',
+        aliases: Array.isArray(result.aliases) ? result.aliases : [],
+        translatedNames: Array.isArray(result.translatedNames) ? result.translatedNames : [],
+        unavailable: result.resourceState === false || result.unavailable === true,
+        unavailableLabel: result.unavailableLabel || '',
+        unavailableReason: result.unavailableReason || '',
         addedAt: Number(result.addedAt || result.createdAt || 0) || 0,
         lastPlayedAt: Number(result.playedAt || result.lastPlayedAt || result.updatedAt || 0) || 0,
         sampleRate: 0,
@@ -53373,7 +53384,7 @@ window.__ModuleLoader__.load({
         })
         }
       } else {
-      items.push({
+      if (!track.unavailable) items.push({
         key: 'play',
         icon: 'play',
         label: t('page.play'),
@@ -53382,7 +53393,7 @@ window.__ModuleLoader__.load({
           else player.playList([track], 0)
         },
       })
-      items.push({
+      if (!track.unavailable) items.push({
         key: 'next',
         icon: 'list',
         label: t('page.next'),
@@ -53391,7 +53402,7 @@ window.__ModuleLoader__.load({
           showToast(t('page.addedNext'))
         },
       })
-      items.push({
+      if (!track.unavailable) items.push({
         key: 'queue',
         icon: 'plus',
         label: t('page.addToQueue'),
@@ -56448,14 +56459,19 @@ window.__ModuleLoader__.load({
      * 面板数据层的播放动作：播放全部、播放单曲、右键菜单入口。
      */
 
-    function p3PlayList(list, index) {
+    function p3UnavailableText(track, badge) {
+      if (track && track.onlineProvider) return track.unavailableLabel ||
+        t(track.unavailableReason === 'taken-down' ? 'online.takenDown' : 'online.unplayable')
+      return t(badge ? 'index.offline' : 'index.reconnect')
+    }
+
+    function p3PlayList(list, index, skipUnavailable) {
       if (!list || list.length === 0) return
       var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
       if (list.some(function (item) { return item && item.unavailable })) {
         var start = list[at]
         list = list.filter(function (item) { return !item.unavailable })
-        if (!list.length) return showToast(t('index.reconnect'))
-        if (start && start.unavailable) return showToast(t('index.reconnect'))
+        if (!list.length || (start && start.unavailable && !skipUnavailable)) return showToast(p3UnavailableText(start))
         at = Math.max(0, list.indexOf(start))
       }
       // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
@@ -56476,7 +56492,7 @@ window.__ModuleLoader__.load({
     }
 
     function p3PlayTrack(list, track) {
-      if (track && track.unavailable) return showToast(t('index.reconnect'))
+      if (track && track.unavailable) return showToast(p3UnavailableText(track))
       var index = -1
       ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
       p3PlayList(list || [track], index < 0 ? 0 : index)
@@ -56499,7 +56515,7 @@ window.__ModuleLoader__.load({
           : {}),
         playSelected: function () {
           var selected = (list || []).filter(function (item) { return selectedPathSet()[item.path] === true })
-          if (selected.length > 0) p3PlayList(selected, 0)
+          if (selected.length > 0) p3PlayList(selected, 0, true)
         },
       })
     }
@@ -56883,7 +56899,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'mpv3-row-main' },
           h('div', { className: 'mpv3-row-title' },
             h('span', { className: 'mpv3-row-title-text' }, trackTitleOf(track)),
-            track.unavailable ? h(KitTag, null, t('index.offline')) : null,
+            track.unavailable ? h(KitTag, null, p3UnavailableText(track, true)) : null,
             track.qualityHint === 'VIP' ? h('span', { className: 'mpv3-vip' }, 'VIP') : null,
             current && props.playing ? h('span', { className: 'mpv3-eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')) : null,
           ),
@@ -57786,14 +57802,16 @@ window.__ModuleLoader__.load({
 
     function p3PlayAll(items) {
       if (!items || items.length === 0) return
-      p3PlayList(items, 0)
+      p3PlayList(items, 0, true)
     }
 
     function p3ShuffleAll(items) {
       if (!items || items.length === 0) return
       // 随机是播放模式：先切到随机，再把这批歌按随机顺序排（点的那首/随机一首固定第一位）。
+      var playable = items.filter(function (item) { return !item.unavailable })
+      if (!playable.length) return showToast(p3UnavailableText(items[0]))
       player.setPlayMode('random')
-      p3PlayList(items, Math.floor(Math.random() * items.length))
+      p3PlayList(playable, Math.floor(Math.random() * playable.length))
     }
 
     function p3PageMeta(state, library, online, prefs) {
@@ -59636,7 +59654,7 @@ window.__ModuleLoader__.load({
       if (searching) {
         var matches = mpLibraryTools().matchTrackIndexes(items.map(function (track) {
           return { name: track.title, aliases: track.aliases, translatedNames: track.translatedNames,
-            artists: [{ name: track.artist }], album: { name: track.album } }
+            artists: track.artistsDetail && track.artistsDetail.length ? track.artistsDetail : [{ name: track.artist }], album: { name: track.album } }
         }), searchQuery)
         var hits = new Set(matches || [])
         shownItems = items.filter(function (track, i) { return hits.has(i) || p3TrackMatches(track, searchQuery) })
@@ -59672,12 +59690,18 @@ window.__ModuleLoader__.load({
         if (!collection || !items.length) return
         var at = startTrack ? items.indexOf(startTrack) : 0
         if (at < 0 && startTrack) at = items.findIndex(function (track) { return track.path === startTrack.path })
-        if (at < 0 || (startTrack && startTrack.unavailable)) return showToast(t('p3.locateNotInPlaylist'))
+        if (at < 0) return showToast(t('p3.locateNotInPlaylist'))
+        if (startTrack && startTrack.unavailable) return showToast(p3UnavailableText(startTrack))
+        var playable = startTrack ? items : items.filter(function (item) { return !item.unavailable })
+        if (!playable.length) {
+          if (props.online.playlistHasMore) void syncPlaylistPages()
+          return showToast(t('online.noPlayableLoaded'))
+        }
         if (shuffle) {
           player.setPlayMode('random')
-          at = Math.floor(Math.random() * items.length)
+          at = Math.floor(Math.random() * playable.length)
         }
-        var append = p3PlayList(items, at)
+        var append = p3PlayList(playable, at)
         if (typeof append === 'function') void syncPlaylistPages(append)
       }
 
@@ -61174,7 +61198,7 @@ window.__ModuleLoader__.load({
 
       function selectionAction(key) {
         if (key === 'done') { setSelectionMode(false); return }
-        if (key === 'play') { if (selected.length > 0) p3PlayList(selected, 0); return }
+        if (key === 'play') { if (selected.length > 0) p3PlayList(selected, 0, true); return }
         if (key === 'like') {
           selected.forEach(function (track) {
             var like = likeStateOf(track, props.favoriteSet)

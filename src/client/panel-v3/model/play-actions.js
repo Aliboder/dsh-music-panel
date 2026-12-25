@@ -2,14 +2,19 @@
  * 面板数据层的播放动作：播放全部、播放单曲、右键菜单入口。
  */
 
-function p3PlayList(list, index) {
+function p3UnavailableText(track, badge) {
+  if (track && track.onlineProvider) return track.unavailableLabel ||
+    t(track.unavailableReason === 'taken-down' ? 'online.takenDown' : 'online.unplayable')
+  return t(badge ? 'index.offline' : 'index.reconnect')
+}
+
+function p3PlayList(list, index, skipUnavailable) {
   if (!list || list.length === 0) return
   var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
   if (list.some(function (item) { return item && item.unavailable })) {
     var start = list[at]
     list = list.filter(function (item) { return !item.unavailable })
-    if (!list.length) return showToast(t('index.reconnect'))
-    if (start && start.unavailable) return showToast(t('index.reconnect'))
+    if (!list.length || (start && start.unavailable && !skipUnavailable)) return showToast(p3UnavailableText(start))
     at = Math.max(0, list.indexOf(start))
   }
   // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
@@ -30,7 +35,7 @@ function p3PlayList(list, index) {
 }
 
 function p3PlayTrack(list, track) {
-  if (track && track.unavailable) return showToast(t('index.reconnect'))
+  if (track && track.unavailable) return showToast(p3UnavailableText(track))
   var index = -1
   ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
   p3PlayList(list || [track], index < 0 ? 0 : index)
@@ -53,7 +58,7 @@ function p3OpenTrackMenu(track, event, list, onRemove) {
       : {}),
     playSelected: function () {
       var selected = (list || []).filter(function (item) { return selectedPathSet()[item.path] === true })
-      if (selected.length > 0) p3PlayList(selected, 0)
+      if (selected.length > 0) p3PlayList(selected, 0, true)
     },
   })
 }

@@ -7,14 +7,16 @@
 
 function p3PlayAll(items) {
   if (!items || items.length === 0) return
-  p3PlayList(items, 0)
+  p3PlayList(items, 0, true)
 }
 
 function p3ShuffleAll(items) {
   if (!items || items.length === 0) return
   // 随机是播放模式：先切到随机，再把这批歌按随机顺序排（点的那首/随机一首固定第一位）。
+  var playable = items.filter(function (item) { return !item.unavailable })
+  if (!playable.length) return showToast(p3UnavailableText(items[0]))
   player.setPlayMode('random')
-  p3PlayList(items, Math.floor(Math.random() * items.length))
+  p3PlayList(playable, Math.floor(Math.random() * playable.length))
 }
 
 function p3PageMeta(state, library, online, prefs) {

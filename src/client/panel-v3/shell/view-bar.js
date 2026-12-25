@@ -64,7 +64,7 @@ function P3ViewBar(props) {
 
   function selectionAction(key) {
     if (key === 'done') { setSelectionMode(false); return }
-    if (key === 'play') { if (selected.length > 0) p3PlayList(selected, 0); return }
+    if (key === 'play') { if (selected.length > 0) p3PlayList(selected, 0, true); return }
     if (key === 'like') {
       selected.forEach(function (track) {
         var like = likeStateOf(track, props.favoriteSet)
