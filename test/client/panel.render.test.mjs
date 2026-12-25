@@ -625,6 +625,73 @@ assert.ok(classesOf(onlineSearch).has('mpv3-search-artist'), 'online search puts
 assert.ok(!classesOf(onlineSearch).has('mpv3-search-kinds'), 'online search has no kind tabs')
 assert.ok(textOf(onlineSearch).includes('Online Song'), 'online song search renders results')
 
+// Exercise the generated client and the actual row + hero callbacks, including a stale
+// response from the platform after the write. No live account or platform is used.
+{
+  const original = globalThis.fetch
+  const before = internals.onlineStore.get()
+  const songs = [{ provider: 'netease', id: '42', title: 'Liked track' }]
+  const liked = { provider: 'netease', id: '99', name: 'Favorites', isLike: true, trackCount: 1 }
+  const info = { loggedIn: true, user: { id: 'listener' }, capabilities: { userPlaylists: true, likes: true, likeWrite: true } }
+  internals.p3RouteStore.set({ source: 'netease', page: 'playlist', param: 'netease:99', query: '' })
+  internals.onlineStore.set({
+    provider: 'netease', providers: { netease: info }, playlistsProvider: 'netease', playlists: [liked],
+    playlistId: '99', playlistPhase: 'ready', playlistSongs: songs, playlistTrackCount: 1,
+  })
+  const writes = []
+  const reads = []
+  let confirm
+  const waiting = new Promise(resolve => { confirm = resolve })
+  globalThis.fetch = async (url, options) => {
+    const path = url.split('?')[0]
+    let result
+    if (path === 'music/online/like') {
+      writes.push(JSON.parse(options.body))
+      await waiting
+      result = { liked: false }
+    } else {
+      reads.push(path)
+      result = path === 'music/online/liked-ids' ? { ids: ['online:netease:42'], whole: true } : { songs, trackCount: 1 }
+    }
+    return { ok: true, json: async () => ({ ok: true, ...result }) }
+  }
+  const reload = async () => {
+    const header = nodesWithClass(panel(), 'mpv3-hero-actions')[0]
+    let button
+    walk(header, node => {
+      if (node.type === 'button' && /重新加载|Reload/.test(textOf(node))) button = node
+    })
+    assert.ok(button, textOf(header))
+    button.props.onClick()
+    await new Promise(resolve => setImmediate(resolve))
+  }
+  const buttons = () => nodesWithClass(nodesWithClass(panel(), 'mpv3-row-acts')[0], 'mp-iconbtn')
+  try {
+    await reload()
+    internals.onlineStore.set({ providers: { netease: { ...info, capabilities: { likes: true } } } })
+    assert.equal(buttons()[0].props.disabled, true, 'a read-only source disables the heart')
+    internals.onlineStore.set({ providers: { netease: info } })
+    assert.equal(buttons()[0].props.disabled, false)
+    assert.match(buttons()[0].props.className, /is-on/)
+    buttons()[0].props.onClick({ stopPropagation() {} })
+    assert.equal(writes.length, 1)
+    assert.deepEqual([writes[0].provider, writes[0].song.onlineId, writes[0].on], ['netease', '42', false])
+    assert.doesNotMatch(buttons()[0].props.className, /is-on/)
+    assert.equal(reads.length, 2, 'no list read races ahead of the write')
+    confirm()
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(buttons().length, 0, 'confirmed unlike removes the row')
+    assert.equal(internals.onlineStore.get().playlistTrackCount, 0)
+    await reload()
+    assert.equal(buttons().length, 0, 'old platform data cannot revive a just removed row')
+    assert.deepEqual(reads.sort(), ['music/online/liked-ids', 'music/online/liked-ids', 'music/online/playlist-songs', 'music/online/playlist-songs'])
+  } finally {
+    confirm()
+    globalThis.fetch = original
+    internals.onlineStore.set(before)
+  }
+}
+
 internals.p3RouteStore.set({ source: 'local', page: 'songs', filter: null, query: '', history: [], scroll: {} })
 
 // Play the middle track. Folia's queue is the whole queue in order, the playing row marked
