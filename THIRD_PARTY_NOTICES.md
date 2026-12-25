@@ -89,7 +89,7 @@ Folia 的在线层架构。
 以下包由本项目通过工作线程或直接调用运行。
 网易云 API 的运行文件随包放在 `src/host/vendor/netease-folia/api/`，MIT 许可全文见该目录的 `LICENSE`。
 构建时生成 CommonJS 包入口，并把 Express、dotenv 和 music-metadata 的引用指向对应版本的 npm 别名。
-收藏读写和歌单曲目接口使用该包自带的缓存跳过选项，避免返回之前的写入结果或旧歌单。
+歌曲收藏、专辑收藏状态与列表、歌单曲目接口使用该包自带的缓存跳过选项，避免返回之前的写入结果或旧歌单。
 它们实现的是**非官方**平台接口，可能随时变更或限流；未登录只播放免费曲目，不绕过任何版权限制。
 
 | 包 | 版本 | 许可 | 用途 |
@@ -104,6 +104,8 @@ Folia 的在线层架构。
 - [playwright-core](https://github.com/microsoft/playwright) 1.66.1（Apache-2.0）。洛雪音源通过它驱动本机浏览器的独立沙箱，不随插件分发浏览器。
 
 ## Folia
+
+- 队列移动、集合内查询、在线分页与订阅同步、搜索音源选择、歌词文件导出沿用 Folia 的实现。对应镜像为 `folia/src/utils/queueReorder.ts`、`folia/src/library/core/collection/`、`folia/src/services/onlineMusic/crossSource.ts`、`folia/src/services/lyricExport/` 与 `folia/src/utils/blobGuards.ts`。DSH 提供页面、账号、HTTP 和现有解析器的接线。
 
 - 输入框歌词使用 Folia 遥控窗的分词逻辑。原始镜像为 `folia/src/components/remote/remoteLyricText.ts`，逐词渐变和进度更新适配自上游 `src/components/remote/remote.css` 和 `RemoteLyricBlock.tsx`。
 
