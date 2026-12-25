@@ -208,9 +208,10 @@ export async function myPlaylists(provider, cookie = '', session = {}) {
     const items = Array.isArray(page && page.items) ? page.items : []
     rememberCollections(items)
     collections.push(...items)
-    if (!page || page.hasMore !== true || items.length === 0) break
-    const next = Number(page.nextOffset)
-    offset = Number.isFinite(next) && next > offset ? next : offset + items.length
+    if (!page || page.hasMore !== true) break
+    const next = Number(page.nextOffset) || offset + items.length
+    if (next <= offset) break
+    offset = next
   }
   const rankCards = []
   if (MERGE_LISTENING_RANK) {
@@ -353,15 +354,54 @@ export async function removeOnlineSongFromPlaylist(provider, song, playlistId, c
   return true
 }
 
-/**
- * 订阅状态：上游 catalog@1 有 getSubscriptionStatus，但本插件的能力表把 playlistSubscription
- * 声明为 false（路由不会问到），所以这里如实回「没有订阅这件事」。能力表打开时改成调上游即可。
- */
-export function subscriptionStatus(provider, type, id, cookie = '') {
-  return false
+// 取消订阅使用登录账号歌单行的 listId。搜索卡给的 specialId、歌单的全局 ID 和
+// 创作者的 listId 都不能直接用于 playlist_del。两类收藏共用分页，一页可能全是另一类。
+async function savedCollection(type, id, collection) {
+  const library = capability('library@1')
+  const uid = userIdOf({}) || undefined
+  const keys = new Set([String(id), String(collection.data?.globalCollectionId || '')].filter(Boolean))
+  let offset = 0
+  for (let n = 0; n < MAX_PAGES; n++) {
+    const page = type === 'album'
+      ? await library.getUserAlbums(uid, PAGE_SIZE, offset)
+      : await library.getUserPlaylists(uid, PAGE_SIZE, offset)
+    const row = page.items.find(item => keys.has(String(item.id)) ||
+      (type === 'playlist' && [item.data?.globalCollectionId, item.data?.specialId].some(value => value && keys.has(String(value)))))
+    if (row) return row
+    if (!page.hasMore) return null
+    if (!(page.nextOffset > offset)) break
+    offset = page.nextOffset
+  }
+  throw new MusicError('酷狗收藏列表未读完', { code: 'invalid-response', sourceId: SOURCE_ID })
 }
 
-/** 订阅写入：上游的 mutations@1 只实现了 playlist_add/del 的裸接口，本插件没有声明这条能力。 */
-export async function subscribeCollection(provider, type, id, subscribed, cookie = '') {
-  throw new MusicError('该平台不支持订阅', { code: 'unavailable', sourceId: SOURCE_ID })
+export async function subscriptionStatus(provider, type, id) {
+  const collection = collectionOf(String(id), type)
+  if (collection.data?.virtualRecommendation) return false
+  try {
+    // 上游 catalog 只查前 100 行，账号库可按原始游标补齐。
+    if (await capability('catalog@1').getSubscriptionStatus(type, String(id), collection)) return true
+    return !!(await savedCollection(type, id, collection))
+  } catch (error) { throw kugouError(error) }
+}
+
+export async function subscribeCollection(provider, type, id, subscribed) {
+  const mutations = capability('mutations@1')
+  try {
+    if (type === 'album') {
+      await mutations.subscribeAlbum(String(id), subscribed === true)
+      return true
+    }
+    const entry = collectionFor(id)
+    if (type !== 'playlist' || entry.type !== 'playlist' || entry.data?.virtualRecommendation) {
+      throw new MusicError('这个集合不能订阅', { code: 'unavailable', sourceId: SOURCE_ID })
+    }
+    const target = subscribed ? await detailOf(id, entry) : await savedCollection(type, id, entry)
+    if (!target || target.isOwned || target.isLiked || String(target.data?.listId) === '2' ||
+      (!subscribed && !target.data?.listId)) {
+      throw new MusicError('无法确认酷狗收藏歌单，请重新加载', { code: 'unavailable', sourceId: SOURCE_ID })
+    }
+    await mutations.subscribePlaylist(target, subscribed === true)
+    return true
+  } catch (error) { throw kugouError(error) }
 }

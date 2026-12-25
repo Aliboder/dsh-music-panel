@@ -162,3 +162,29 @@ assert.deepEqual(['standard', 'high', 'lossless'].map(facadeQualityOf), ['standa
 }
 
 console.log('kugou-folia-mapping.test ok')
+
+{
+  let owned = false
+  const changes = []
+  installKugouFoliaStub({
+    'catalog@1': { getSubscriptionStatus: async () => false, getPlaylistDetail: async id =>
+      ({ id, type: 'playlist', name: 'remote', data: { creatorListId: '8' } }) },
+    'library@1': { getUserPlaylists: async (_, limit, offset) => offset === 0
+      ? { items: [], nextOffset: 100, hasMore: true }
+      : { items: [{ type: 'playlist', id: 'remote-id', isOwned: owned, data: { listId: '35', creatorListId: '8' } }] } },
+    'mutations@1': {
+      subscribePlaylist: async (item, on) => changes.push([on, item.data.listId || item.data.creatorListId]),
+      subscribeAlbum: async (id, on) => changes.push([on, id]),
+    },
+  })
+  try {
+    const change = on => protocol.subscribeCollection('kugouLite', 'playlist', 'remote-id', on)
+    assert.equal(await protocol.subscriptionStatus('kugouLite', 'playlist', 'remote-id'), true)
+    await change(true)
+    await change(false)
+    await protocol.subscribeCollection('kugouLite', 'album', '42', true)
+    owned = true
+    await assert.rejects(change(false))
+    assert.deepEqual(changes, [[true, '8'], [false, '35'], [true, '42']])
+  } finally { resetKugouFolia() }
+}

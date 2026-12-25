@@ -29,7 +29,7 @@ export function neteaseRuntime(target) {
       if (file === 'server.js') {
         const middleware = "app.use(cache('2 minutes', (_, res) => res.statusCode === 200))"
         if (!text.includes(middleware)) throw new Error('网易云缓存中间件已变动，请复核收藏读写')
-        text = text.replace(middleware, `app.use(['/like', '/likelist', '/song/like/check', '/playlist/track/all', '/playlist/tracks'], (req, res, next) => {
+        text = text.replace(middleware, `app.use(['/like', '/likelist', '/song/like/check', '/playlist/track/all', '/playlist/tracks', '/album/detail/dynamic', '/album/sublist'], (req, res, next) => {
     req.headers['x-apicache-bypass'] = '1'
     next()
   })

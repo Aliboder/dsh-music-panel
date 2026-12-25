@@ -58,6 +58,8 @@ try {
   const app = await server.serveNcmApi({
     port: '0', host: '127.0.0.1', checkVersion: false,
     moduleDefs: [
+      { route: '/album/sublist', module() { return answer({ data: liked ? [123] : [] }) } },
+      { route: '/album/detail/dynamic', module() { return answer({ isSub: liked }) } },
       { route: '/like', module(query) { writes++; liked = query.like === 'true'; return answer({}) } },
       { route: '/playlist/track/all', module() { return answer({ songs: liked ? [123] : [] }) } },
     ],
@@ -74,6 +76,8 @@ try {
     for (const on of [false, true, false]) {
       await get('/like?id=123&like=' + on)
       assert.deepEqual((await list()).songs, on ? [123] : [])
+      assert.equal((await get('/album/detail/dynamic?id=123')).isSub, on)
+      assert.deepEqual((await get('/album/sublist?limit=50&offset=0')).data, on ? [123] : [])
     }
     assert.equal(writes, 3)
   } finally {

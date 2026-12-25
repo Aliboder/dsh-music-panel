@@ -135,7 +135,7 @@ export function applyLibraryFamily(source, ctx) {
   }
   if (hasMethod(catalog, 'getSubscriptionStatus')) {
     source.subscriptionStatus = async (type, id) => {
-      try { return (await catalog.getSubscriptionStatus(type, String(id), collectionOf(id))) === true } catch { return false }
+      try { return (await catalog.getSubscriptionStatus(type, String(id), collectionOf(id))) === true } catch (error) { throw foliaError(error, sourceId) }
     }
   }
   if (hasMethod(mutations, 'subscribePlaylist') || hasMethod(mutations, 'subscribeAlbum')) {
@@ -143,7 +143,7 @@ export function applyLibraryFamily(source, ctx) {
       try {
         if (type === 'album' && hasMethod(mutations, 'subscribeAlbum')) {
           await mutations.subscribeAlbum(String(id), subscribed === true)
-        } else if (hasMethod(mutations, 'subscribePlaylist')) {
+        } else if (type === 'playlist' && hasMethod(mutations, 'subscribePlaylist')) {
           await mutations.subscribePlaylist(collectionOf(id), subscribed === true)
         } else {
           unavailable(sourceId, '订阅')

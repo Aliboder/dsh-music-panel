@@ -262,7 +262,7 @@ async function constructServer(moduleDefs) {
   /**
    * Cache
    */
-  app.use(['/like', '/likelist', '/song/like/check', '/playlist/track/all', '/playlist/tracks'], (req, res, next) => {
+  app.use(['/like', '/likelist', '/song/like/check', '/playlist/track/all', '/playlist/tracks', '/album/detail/dynamic', '/album/sublist'], (req, res, next) => {
     req.headers['x-apicache-bypass'] = '1'
     next()
   })
