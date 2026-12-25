@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.6"
-    var CLIENT_BUILD = "ac1a29e38de8"
+    var CLIENT_BUILD = "7f50b2033cfb"
 
     // ── src/client/app/runtime.js
     /**
@@ -21305,6 +21305,11 @@ window.__ModuleLoader__.load({
       if (FOLIA_STYLES === null && exports.styles) FOLIA_STYLES = exports.styles
       if (FOLIA_BG === null && exports.backgrounds) FOLIA_BG = exports.backgrounds
       if (FOLIA_PENDOLO === null && exports.pendolo) FOLIA_PENDOLO = exports.pendolo
+      // 两个分包可以任意先后抵达。跨包只共享组件定义，不共享舞台实例。
+      if (FOLIA_BG && FOLIA_BG.registerStyles) {
+        if (FOLIA_PENDOLO) FOLIA_BG.registerStyles({ pendolo: foliaPendoloEntry() })
+        if (FOLIA_STYLES) FOLIA_BG.registerStyles(FOLIA_STYLES.FOLIA_STYLE_ENTRIES, FOLIA_STYLES.FirstFrameContext)
+      }
     }
 
     function loadFoliaPart(name) {
@@ -21342,16 +21347,6 @@ window.__ModuleLoader__.load({
       return ready
     }
 
-    /** 背景就绪。 */
-    function useFoliaBackgroundReady() {
-      useMpChunkVersion()
-      var ready = FOLIA_BG !== null
-      React.useEffect(function () {
-        if (!ready) loadFoliaPart('backgrounds')
-      }, [ready])
-      return ready
-    }
-
     function foliaStyleChunk(mode) {
       return mode === 'pendolo' ? 'pendolo' : 'visual'
     }
@@ -21359,8 +21354,8 @@ window.__ModuleLoader__.load({
     // 失败后加载器会清掉请求供下次打开重试。本次挂载等自己的请求结束，
     // 才能把「还没到」与「确实不可用」区分开，不能用全局空值判断失败。
     function useFoliaStylePending(mode) {
-      var name = foliaStyleChunk(mode)
-      var ready = name === 'pendolo' ? FOLIA_PENDOLO !== null : FOLIA_STYLES !== null
+      var name = mode === 'backgrounds' ? 'backgrounds' : foliaStyleChunk(mode)
+      var ready = name === 'backgrounds' ? FOLIA_BG !== null : name === 'pendolo' ? FOLIA_PENDOLO !== null : FOLIA_STYLES !== null
       var pair = React.useState(null)
       var settled = pair[0]
       var setSettled = pair[1]
@@ -21475,7 +21470,7 @@ window.__ModuleLoader__.load({
     function foliaPendoloLines(lines) {
       var source = Array.isArray(lines) ? lines : []
       var out = []
-      var bundle = FOLIA_PENDOLO
+      var bundle = FOLIA_PENDOLO || FOLIA_STYLES
 
       function nextStart(index) {
         for (var i = index + 1; i < source.length; i += 1) {
@@ -21572,22 +21567,15 @@ window.__ModuleLoader__.load({
       return FoliaPendoloRendererCache
     }
 
-    // 时计仍按需独立加载，时间、偏移、字幕和音频信号由同一舞台驱动。
-    function FoliaPendoloStage(props) {
-      return h(FoliaStyleStage, Object.assign({}, props, { mode: 'pendolo' }))
+    // 时计在单独的分包，沿用上游 pendolo/entry.tsx 按 seed 重建表盘的规则。
+    function foliaPendoloEntry() {
+      return { mode: 'pendolo', render: function (props) {
+        return h(foliaPendoloRenderer(), Object.assign({ key: props.seed }, props))
+      } }
     }
 
     function renderFoliaPendolo(props) {
-      return h(FoliaPendoloLazy, props)
-    }
-
-    /** 时计单独分包，等待时与其它样式一样不画占位歌词。 */
-    function FoliaPendoloLazy(props) {
-      if (useFoliaStylePending('pendolo')) return null
-      if (foliaPendoloRenderer() === null || typeof useMotionValue !== 'function') {
-        return foliaPlainFallback(props)
-      }
-      return h(FoliaPendoloStage, props)
+      return h(FoliaLazyStyle, Object.assign({}, props, { mode: 'pendolo' }))
     }
 
     mpRegisterStyle({
@@ -22137,9 +22125,6 @@ window.__ModuleLoader__.load({
      */
 
     function FoliaStyleStage(props) {
-      useLayoutEffect(function () {
-        if (props.setFrameReady) props.setFrameReady(true)
-      }, [props.setFrameReady])
       var snapshot = usePlayerSnapshot()
       var clock = useMotionValue(Number(props.now) || 0)
       // The player's per-song lyric offset. Folia's playback engine exposes ONE shared,
@@ -22376,11 +22361,8 @@ window.__ModuleLoader__.load({
 
       var seed = typeof props.seed === 'string' && props.seed !== '' ? props.seed : 'folia'
       var pendolo = props.mode === 'pendolo'
-      var bundle = (pendolo ? FOLIA_PENDOLO : FOLIA_STYLES) || {}
       var styles = FOLIA_STYLES || {}
-      var entry = pendolo && foliaPendoloRenderer()
-        ? { render: function (values) { return h(foliaPendoloRenderer(), Object.assign({ key: values.seed }, values)) } }
-        : foliaStyleEntry(props.mode)
+      var entry = pendolo ? foliaPendoloEntry() : foliaStyleEntry(props.mode)
       if (entry === null || typeof entry.render !== 'function') {
         return foliaPlainFallback(props)
       }
@@ -22413,7 +22395,20 @@ window.__ModuleLoader__.load({
       if (tunings[props.mode] && MP_QUALITY_STYLES.includes(props.mode)) {
         tunings[props.mode] = Object.assign({}, tunings[props.mode], { render: styleRender })
       }
+      var background = useMemo(function () {
+        if (!FOLIA_BG) return undefined
+        return foliaBackgroundConfig(mpLookId(MP_BG_MODES, prefs.bgMode), prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource)
+      }, [prefs.bgMode, prefs.bgUrl, prefs.latentDisplayMode, prefs.latentColorSource])
+      var separateBackground = entry.background !== false && (!entry.showsBackground || entry.showsBackground(tunings))
+      useLayoutEffect(function () {
+        if (props.setBackgroundReady && (!separateBackground || !background || background.transparent)) props.setBackgroundReady(true)
+      }, [props.setBackgroundReady, separateBackground, background])
       var shared = {
+        background: background,
+        setFrameReady: props.setFrameReady,
+        isPanelOpen: !!props.panelOpen,
+        visualizerOpacity: 1,
+        backgroundStaticMode: false,
         currentTime: clock,
         currentLineIndex: currentLineIndex,
         lines: lines,
@@ -22476,10 +22471,15 @@ window.__ModuleLoader__.load({
         },
       }
 
-      var content = entry.render(shared)
-      return bundle.SubtitleDockContext
-        ? h(bundle.SubtitleDockContext.Provider, { value: props.panelOpen === true }, content)
-        : content
+      if (!FOLIA_BG || !FOLIA_BG.VisualizerRenderer) return entry.render(shared)
+      // Folia 一次绘制样式、背景和和声层。跨曲保留舞台，交接与退出由样式本身决定。
+      var content = h(FOLIA_BG.VisualizerRenderer, Object.assign({}, shared, {
+        mode: props.mode, animateStyleSwitch: !props.ambient,
+      }))
+      return h('div', { className: 'mp-folia-visualizer', style: { position: 'absolute', inset: 0 } },
+        h(FOLIA_BG.OpeningContext.Provider, { value: props.setBackgroundReady }, styles.SubtitleDockContext
+          ? h(styles.SubtitleDockContext.Provider, { value: props.panelOpen === true }, content)
+          : content))
     }
 
     // ── src/client/render/folia/folia-styles.js
@@ -22532,7 +22532,7 @@ window.__ModuleLoader__.load({
     function ensureStyleLineWords(line) {
       if (line === null || line === undefined) return line
       if (Array.isArray(line.words) && line.words.length > 0) return line
-      var bundle = typeof FOLIA_PENDOLO !== 'undefined' ? FOLIA_PENDOLO : null
+      var bundle = FOLIA_PENDOLO || FOLIA_STYLES
       var start = Number(line.startTime) || 0
       var end = Number(line.endTime) || start + 4
       var words = bundle && typeof bundle.buildTimedWords === 'function'
@@ -22617,12 +22617,12 @@ window.__ModuleLoader__.load({
     }
 
     function FoliaStyleHost(props) {
-      if (FOLIA_STYLES === null || typeof useMotionValue !== 'function') {
+      if ((props.mode === 'pendolo' ? !foliaPendoloRenderer() : !FOLIA_STYLES) || typeof useMotionValue !== 'function') {
         return foliaPlainFallback(props)
       }
       return h(
         FoliaStyleBoundary,
-        { key: props.mode === 'tune' ? 'tune' : String(props.mode) + '|' + String(props.seed || ''), styleProps: props },
+        { styleProps: props },
         h(FoliaStyleStage, props),
       )
     }
@@ -22643,7 +22643,7 @@ window.__ModuleLoader__.load({
 
       componentDidUpdate(previous) {
         // 调谐换歌时保留 Pixi 舞台，失败后仍允许下一首重试。
-        if (this.state.failed && previous.styleProps.seed !== this.props.styleProps.seed) {
+        if (this.state.failed && (previous.styleProps.seed !== this.props.styleProps.seed || previous.styleProps.mode !== this.props.styleProps.mode)) {
           this.setState({ failed: false, error: null })
         }
       }
@@ -22686,8 +22686,11 @@ window.__ModuleLoader__.load({
      * 首次挂载先留空，换样式时保留旧画面，直到选中的 React.lazy 组件能绘制。
      */
     function FoliaLazyStyle(props) {
-      var mode = useFoliaStylePending(props.mode) ? null : props.mode
-      var shownMode = typeof React.useDeferredValue === 'function' ? React.useDeferredValue(mode, null) : mode
+      var stagePending = useFoliaStylePending('backgrounds')
+      var pending = useFoliaStylePending(props.mode)
+      var shown = useRef(null)
+      var shownMode = pending || stagePending ? shown.current : props.mode
+      useLayoutEffect(function () { shown.current = shownMode }, [shownMode])
       return h(
         React.Suspense,
         { fallback: null },
@@ -22698,27 +22701,7 @@ window.__ModuleLoader__.load({
     FOLIA_STYLE_META.forEach(registerFoliaStyle)
 
     // ── src/client/render/folia/folia-backdrop.js
-    /**
-     * Folia shell backgrounds — the player page backdrop.
-     *
-     * `folia/src/backgrounds/**` is Folia's background tree (六种背景: common,
-     * monet, nomand, latent, sora, url); `backgrounds.bundle.js` compiles it. This file is
-     * the boundary: it builds Folia's `VisualizerBackgroundConfig`/`Theme`/audio signals,
-     * mounts the renderer once, and replaces the plugin's old ambient-cover background.
-     */
-
-    // FOLIA_BG lives in folia-visual.js: the bundle ships inside client.backgrounds.js and
-    // loads on demand, so the renderer is resolved lazily after the chunk arrives.
-    var FoliaBackgroundRendererCache = null
-
-    function foliaBackgroundRenderer() {
-      if (FoliaBackgroundRendererCache !== null) return FoliaBackgroundRendererCache
-      if (FOLIA_BG === null || typeof FOLIA_BG.VisualizerBackgroundRenderer !== 'function') return null
-      var renderer = FOLIA_BG.VisualizerBackgroundRenderer
-      FoliaBackgroundRendererCache = typeof React.memo === 'function' ? React.memo(renderer) : renderer
-      return FoliaBackgroundRendererCache
-    }
-
+    // VisualizerRenderer 按 entry.background 和 tuning 决定是否绘制及如何覆盖共用背景。
     /** Modes the player sheet offers; ids match Folia's registry. */
     var FOLIA_BG_NONE = 'none'
 
@@ -22750,148 +22733,6 @@ window.__ModuleLoader__.load({
         sora: { tuning: FOLIA_BG.DEFAULT_SORA_BACKGROUND_TUNING },
         url: { items: items, selectedId: items.length > 0 ? 'custom' : null },
       }
-    }
-
-    function FoliaBackgroundStage(props) {
-      var snapshot = usePlayerSnapshot()
-      var pausedPair = React.useState(snapshot.playing !== true)
-      var paused = pausedPair[0]
-      var setPaused = pausedPair[1]
-      var playingRef = useRef(snapshot.playing === true)
-      var power = useMotionValue(0)
-      var bass = useMotionValue(0)
-      var lowMid = useMotionValue(0)
-      var mid = useMotionValue(0)
-      var vocal = useMotionValue(0)
-      var treble = useMotionValue(0)
-      var spectrum = useMotionValue(new Uint8Array(0))
-      var bandsRef = useRef(null)
-      if (bandsRef.current === null) {
-        bandsRef.current = {
-          bass: bass,
-          lowMid: lowMid,
-          mid: mid,
-          vocal: vocal,
-          treble: treble,
-          spectrum: spectrum,
-        }
-      }
-
-      useEffect(function () {
-        var stopped = false
-        var frame = 0
-        function tick() {
-          if (stopped) return
-          try {
-            // The resident element decides paused: a snapshot can lag behind the deck (and a
-            // crossfade's second deck keeps the analyser's signal alive while the first pauses).
-            var actuallyPlaying = foliaAudioIsPlaying()
-            if (actuallyPlaying !== playingRef.current) {
-              playingRef.current = actuallyPlaying
-              setPaused(!actuallyPlaying)
-            }
-            var bands = foliaAudioBands(actuallyPlaying)
-            if (bands !== null) {
-              power.set(bands.power)
-              bandsRef.current.bass.set(bands.bass)
-              bandsRef.current.lowMid.set(bands.lowMid)
-              bandsRef.current.mid.set(bands.mid)
-              bandsRef.current.vocal.set(bands.vocal)
-              bandsRef.current.treble.set(bands.treble)
-              bandsRef.current.spectrum.set(bands.spectrum)
-            }
-          } catch (error) {
-            // Bands are cosmetic; keep the last frame.
-          }
-          frame = mpRequestVisualFrame(tick)
-        }
-        frame = mpRequestVisualFrame(tick)
-        return function () {
-          stopped = true
-          if (frame) mpCancelVisualFrame(frame)
-        }
-      }, [])
-
-      var theme = useFoliaCoverTheme(props.cover, props.seed, props.accent)
-
-      var config = useMemo(function () {
-        return foliaBackgroundConfig(props.mode, props.url, props.transparent, props.latentDisplayMode, props.latentColorSource)
-      }, [props.mode, props.transparent, props.url, props.latentDisplayMode, props.latentColorSource])
-
-      var renderer = foliaBackgroundRenderer()
-      if (config === null || renderer === null) {
-        // A solid backdrop is still better than the old ambient layer when the bundle
-        // cannot load; the page keeps its own base colour underneath.
-        return null
-      }
-      if (config.transparent === true) return null
-
-      return h(
-        'div',
-        {
-          className: 'mp-folia-backdrop',
-          'aria-hidden': 'true',
-          style: {
-            position: 'absolute',
-            inset: '0',
-            zIndex: 0,
-            overflow: 'hidden',
-            pointerEvents: 'none',
-            opacity: props.frameReady === false ? 0 : undefined,
-            animation: props.frameReady === true ? 'mp-bg-in .16s ease-out both' : undefined,
-          },
-        },
-        h(renderer, {
-          config: config,
-          theme: theme,
-          isDaylight: false,
-          coverUrl: typeof props.cover === 'string' && props.cover !== '' ? props.cover : null,
-          audioPower: power,
-          audioBands: bandsRef.current,
-          seed: typeof props.seed === 'string' && props.seed !== '' ? props.seed : 'folia',
-          staticMode: false,
-          paused: paused,
-          blendMs: 0,
-        }),
-      )
-    }
-
-    function renderFoliaBackground(props) {
-      if (foliaBackgroundRenderer() === null || typeof useMotionValue !== 'function') return null
-      return h(FoliaBackgroundStage, props)
-    }
-
-    // 沿用 Folia VisualizerBackgroundTransition 的首帧约定。取色、解码期间先隐藏
-    // 背景本身，面板和操作按钮照常进场。未声明需要等待的背景挂载即就绪。
-    function FoliaOpeningBackground(props) {
-      var claimed = useRef(false)
-      var report = useMemo(function () {
-        return {
-          claim: function () { claimed.current = true },
-          drawn: function () { props.setFrameReady(true) },
-        }
-      }, [props.setFrameReady])
-      useLayoutEffect(function () {
-        if (!claimed.current) report.drawn()
-      }, [report])
-      useEffect(function () {
-        if (props.frameReady) return
-        // 上游 BACKGROUND_READY_LIMIT_MS，封面请求停滞时仍能显示背景。
-        var limit = setTimeout(report.drawn, 1000)
-        return function () { clearTimeout(limit) }
-      }, [props.frameReady, report])
-      return h(
-        FOLIA_BG.FirstFrameContext.Provider,
-        { value: report },
-        h(FoliaBackgroundStage, props),
-      )
-    }
-
-    /** The player page mounts this; it checks the bundle before the hook-bearing stage. */
-    function FoliaBackgroundHost(props) {
-      var ready = useFoliaBackgroundReady()
-      if (props.hidden || !ready || foliaBackgroundRenderer() === null || typeof useMotionValue !== 'function') return null
-      return h(props.setFrameReady && FOLIA_BG.FirstFrameContext ? FoliaOpeningBackground : FoliaBackgroundStage, props)
     }
 
     // ── src/client/styles/look.js
@@ -41523,7 +41364,7 @@ window.__ModuleLoader__.load({
       // Width splitters belong to the classic two-column page. Folia styles are full-bleed
       // and have no lyric-column width, so do not show handles that cannot move anything.
       '.mp-np.is-visualizer .mp-np-split{display:none!important}',
-      '.mp-np.is-visualizer .mp-np-right{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0;max-width:none;width:100%}',
+      '.mp-np.is-visualizer .mp-np-right{margin-left:0;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0;max-width:none;width:100%}',
       '.mp-np-lyrics.is-full .mp-np-lyrics-inner{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;max-width:min(1100px,92vw);height:100%;max-height:100%;overflow-y:auto;transform:none!important}',
       '.mp-np-lyrics.is-full .mp-np-line{width:100%;text-align:center;opacity:.3;transform:none!important;font-size:clamp(20px,2.5vw,34px);line-height:1.4;pointer-events:auto}',
       '.mp-np-lyrics.is-full .mp-np-line.is-active{opacity:1;font-size:clamp(26px,3.4vw,46px);font-weight:700;text-shadow:0 6px 30px rgba(0,0,0,.45)}',
@@ -48317,15 +48158,7 @@ window.__ModuleLoader__.load({
       return {
         styleId: styleId,
         backdrop: {
-          // 调谐的 Pixi 画布自带完整场景，无需在背后再画一层动态背景。
-          hidden: styleId === 'tune',
           mode: mpLookId(MP_BG_MODES, prefs.bgMode),
-          cover: cover,
-          accent: accent,
-          seed: seed,
-          url: typeof prefs.bgUrl === 'string' ? prefs.bgUrl : '',
-          latentDisplayMode: prefs.latentDisplayMode,
-          latentColorSource: prefs.latentColorSource,
         },
         stage: {
           lines: lyrics,
@@ -48606,7 +48439,7 @@ window.__ModuleLoader__.load({
       // 全屏）复用同一份，播放页不再自己拼这些参数。
       var visuals = nowPlayingVisuals(snap, time, prefs, lyrics, offsetMs, cover, flowAccent, duration)
       var presentation = useNowPlayingPresentation(
-        props.open === true, pageHidden, npRef, !visuals.backdrop.hidden && visuals.backdrop.mode !== 'none',
+        props.open === true, pageHidden, npRef, visuals.backdrop.mode !== 'none',
       )
       // 波形仍等进场结束再启动，不和首帧争用绘制时间。
       var [waveActive, setWaveActive] = useState(false)
@@ -48617,19 +48450,13 @@ window.__ModuleLoader__.load({
         return function () { clearTimeout(timer) }
       }, [presentation.mounted, presentation.visible, waveActive])
       // 进场时背景和歌词同时挂载、各自按需加载。退场时也一起保留到面板滑出。
-      var foliaBackdrop = presentation.mounted
-        ? h(FoliaBackgroundHost, Object.assign({}, visuals.backdrop, {
-            frameReady: presentation.backgroundReady, setFrameReady: presentation.setBackgroundReady,
-          }))
-        : null
       var lyricStyleId = visuals.styleId
       var lyricStage = presentation.mounted
         ? h(LyricStage, Object.assign({}, visuals.stage, {
-            chromeVisible: chromeVisible, panelOpen: sheetOpen || settingsOpen, setFrameReady: presentation.setStyleReady,
+            setBackgroundReady: presentation.setBackgroundReady, chromeVisible: chromeVisible, panelOpen: sheetOpen || settingsOpen, setFrameReady: presentation.setStyleReady,
           }))
         : null
       // A broken visualizer must only lose its own stage, not blank the player page.
-      var safeBackdrop = foliaBackdrop === null ? null : h(SilentBoundary, null, foliaBackdrop)
       var safeLyricStage = lyricStage === null ? null : h(SilentBoundary, null, lyricStage)
       return h(
         'div',
@@ -48657,7 +48484,6 @@ window.__ModuleLoader__.load({
             '--mp-look-accent': mpLookAccent(prefs, flowAccent),
           },
         },
-        safeBackdrop,
         h('div', { className: 'mp-np-shade' }),
         h(
           'div',
@@ -49452,11 +49278,10 @@ window.__ModuleLoader__.load({
           className: 'mp-ambient-stage mp-style-' + visuals.styleId + ' mp-bgmode-' + visuals.backdrop.mode,
           style: { '--mp-look-accent': mpLookAccent(prefs, accent) },
         },
-        h(SilentBoundary, null, h(FoliaBackgroundHost, visuals.backdrop)),
         h(
           'div',
           { className: 'mp-ambient-lyric-picture' },
-          h(SilentBoundary, null, h(LyricStage, Object.assign({ key: track.externalLyric ? 'external' : 'player', external: Boolean(track.externalLyric), externalPaused: !snap.playing }, visuals.stage))),
+          h(SilentBoundary, null, h(LyricStage, Object.assign({ ambient: true, key: track.externalLyric ? 'external' : 'player', external: Boolean(track.externalLyric), externalPaused: !snap.playing }, visuals.stage))),
         ),
       )
     }

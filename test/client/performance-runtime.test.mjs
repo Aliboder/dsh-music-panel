@@ -21,7 +21,7 @@ test('performance defaults follow Folia', () => {
 test('the hidden player does not drive time or mount GPU stages', () => {
   const page = read('src/client/components/ui/now-playing/index.js')
   assert.match(page, /usePlayerTime\(props\.open === true && pageHidden !== true\)/)
-  assert.match(page, /var foliaBackdrop = presentation\.mounted/)
+  assert.doesNotMatch(page, /h\(FoliaBackgroundHost,/, '背景由同一舞台绘制，不能再挂第二份')
   assert.match(page, /var lyricStage = presentation\.mounted/)
   assert.match(page, /presentation\.visible && 'is-open'/)
 })

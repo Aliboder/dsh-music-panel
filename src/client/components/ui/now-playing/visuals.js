@@ -74,15 +74,7 @@ function nowPlayingVisuals(snap, time, prefs, lyrics, offsetMs, cover, accent, d
   return {
     styleId: styleId,
     backdrop: {
-      // 调谐的 Pixi 画布自带完整场景，无需在背后再画一层动态背景。
-      hidden: styleId === 'tune',
       mode: mpLookId(MP_BG_MODES, prefs.bgMode),
-      cover: cover,
-      accent: accent,
-      seed: seed,
-      url: typeof prefs.bgUrl === 'string' ? prefs.bgUrl : '',
-      latentDisplayMode: prefs.latentDisplayMode,
-      latentColorSource: prefs.latentColorSource,
     },
     stage: {
       lines: lyrics,

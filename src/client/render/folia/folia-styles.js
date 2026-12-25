@@ -47,7 +47,7 @@ function foliaStyleEntry(mode) {
 function ensureStyleLineWords(line) {
   if (line === null || line === undefined) return line
   if (Array.isArray(line.words) && line.words.length > 0) return line
-  var bundle = typeof FOLIA_PENDOLO !== 'undefined' ? FOLIA_PENDOLO : null
+  var bundle = FOLIA_PENDOLO || FOLIA_STYLES
   var start = Number(line.startTime) || 0
   var end = Number(line.endTime) || start + 4
   var words = bundle && typeof bundle.buildTimedWords === 'function'
@@ -132,12 +132,12 @@ function foliaPlainFallback(props) {
 }
 
 function FoliaStyleHost(props) {
-  if (FOLIA_STYLES === null || typeof useMotionValue !== 'function') {
+  if ((props.mode === 'pendolo' ? !foliaPendoloRenderer() : !FOLIA_STYLES) || typeof useMotionValue !== 'function') {
     return foliaPlainFallback(props)
   }
   return h(
     FoliaStyleBoundary,
-    { key: props.mode === 'tune' ? 'tune' : String(props.mode) + '|' + String(props.seed || ''), styleProps: props },
+    { styleProps: props },
     h(FoliaStyleStage, props),
   )
 }
@@ -158,7 +158,7 @@ class FoliaStyleBoundary extends React.Component {
 
   componentDidUpdate(previous) {
     // 调谐换歌时保留 Pixi 舞台，失败后仍允许下一首重试。
-    if (this.state.failed && previous.styleProps.seed !== this.props.styleProps.seed) {
+    if (this.state.failed && (previous.styleProps.seed !== this.props.styleProps.seed || previous.styleProps.mode !== this.props.styleProps.mode)) {
       this.setState({ failed: false, error: null })
     }
   }
@@ -201,8 +201,11 @@ function registerFoliaStyle(meta) {
  * 首次挂载先留空，换样式时保留旧画面，直到选中的 React.lazy 组件能绘制。
  */
 function FoliaLazyStyle(props) {
-  var mode = useFoliaStylePending(props.mode) ? null : props.mode
-  var shownMode = typeof React.useDeferredValue === 'function' ? React.useDeferredValue(mode, null) : mode
+  var stagePending = useFoliaStylePending('backgrounds')
+  var pending = useFoliaStylePending(props.mode)
+  var shown = useRef(null)
+  var shownMode = pending || stagePending ? shown.current : props.mode
+  useLayoutEffect(function () { shown.current = shownMode }, [shownMode])
   return h(
     React.Suspense,
     { fallback: null },

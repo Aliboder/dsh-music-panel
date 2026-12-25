@@ -4,6 +4,14 @@ function __mpBackgroundsBundle() {
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
     var __getOwnPropNames = Object.getOwnPropertyNames;
     var __hasOwnProp = Object.prototype.hasOwnProperty;
+    var __esm = (fn, res, err) => function __init() {
+      if (err) throw err[0];
+      try {
+        return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+      } catch (e) {
+        throw err = [e], e;
+      }
+    };
     var __export = (target, all) => {
       for (var name in all)
         __defProp(target, name, { get: all[name], enumerable: true });
@@ -18,6 +26,2012 @@ function __mpBackgroundsBundle() {
     };
     var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
   
+    // folia/src/types.ts
+    var DEFAULT_CLASSIC_TUNING, DEFAULT_CADENZA_TUNING, DEFAULT_PARTITA_TUNING, DEFAULT_FUME_TUNING, DEFAULT_CLADDAGH_TUNING, DEFAULT_CAPPELLA_TUNING, DEFAULT_TILT_TUNING, DEFAULT_PENDOLO_TUNING, DEFAULT_SONNET_TUNING, TEMPERA_MAX_LAYER_IMAGES, DEFAULT_TEMPERA_LAYER_IMAGE, DEFAULT_TEMPERA_TUNING, DEFAULT_LUMIERE_TUNING, DEFAULT_DIORAMA_GEOMETRY_VISIBILITY, DIORAMA_PARTICLE_DENSITY_MIN, DIORAMA_PARTICLE_DENSITY_MAX, DIORAMA_PARTICLE_DENSITY_STEP, DIORAMA_MOTE_CIRCUMFERENCE_MIN, DIORAMA_MOTE_CIRCUMFERENCE_MAX, DIORAMA_MOTE_CIRCUMFERENCE_STEP, DIORAMA_MOTE_RADIAL_MIN, DIORAMA_MOTE_RADIAL_MAX, DIORAMA_MOTE_RADIAL_STEP, DIORAMA_PARTICLE_SCALE_MIN, DIORAMA_PARTICLE_SCALE_MAX, DIORAMA_PARTICLE_SIZE_MIN, DIORAMA_PARTICLE_SIZE_MAX, DIORAMA_PARTICLE_GLOW_INTENSITY_MIN, DIORAMA_PARTICLE_GLOW_INTENSITY_MAX, DEFAULT_DIORAMA_TUNING, MONET_CHROME_VISIBILITIES, DEFAULT_MONET_BACKGROUND_TUNING, DEFAULT_NOMAND_BACKGROUND_TUNING, DEFAULT_LATENT_BACKGROUND_TUNING, DEFAULT_SORA_BACKGROUND_TUNING, DEFAULT_MONET_TUNING;
+    var init_types = __esm({
+      "folia/src/types.ts"() {
+        DEFAULT_CLASSIC_TUNING = {
+          enableWordRotation: true,
+          breathingFloatMultiplier: 1,
+          useLegacyLayout: false,
+          wordSpacing: 0.7,
+          avoidOverlap: false
+        };
+        DEFAULT_CADENZA_TUNING = {
+          render: { scale: "global", antialias: "global" },
+          fontScale: 1.12,
+          widthRatio: 0.72,
+          motionAmount: 1,
+          glowIntensity: 1,
+          beamIntensity: 0
+        };
+        DEFAULT_PARTITA_TUNING = {
+          showGuideLines: true,
+          useSemanticLayout: true,
+          staggerMin: 20,
+          staggerMax: 100,
+          avoidOverlap: false
+        };
+        DEFAULT_FUME_TUNING = {
+          render: { scale: "global", antialias: "global" },
+          hidePrintSymbols: false,
+          disableGeometricBackground: true,
+          backgroundObjectOpacity: 0.5,
+          textHoldRatio: 1,
+          cameraTrackingMode: "smooth",
+          cameraSpeed: 1,
+          glowIntensity: 1,
+          heroScale: 1
+        };
+        DEFAULT_CLADDAGH_TUNING = {
+          focusScaleRatio: 0.65,
+          radiusScale: 1,
+          ellipseTiltDeg: 45,
+          showAxisLine: true,
+          letterSpacingOffset: 0,
+          positionX: 0,
+          positionY: 0,
+          showTranslation: false,
+          translationScale: 1,
+          translationLetterSpacingOffset: 0
+        };
+        DEFAULT_CAPPELLA_TUNING = {
+          showEmoMessages: true,
+          emojiPackSource: "builtin",
+          avatarSource: "cover"
+        };
+        DEFAULT_TILT_TUNING = {
+          splitProbability: 0.75,
+          tiltStyleProbability: 0.35,
+          colorScheme: "default"
+        };
+        DEFAULT_PENDOLO_TUNING = {
+          render: { scale: "global", antialias: "global" },
+          arcRadius: 0.42,
+          arcAngleDeg: 100,
+          wheelCenterX: 0,
+          wheelCenterY: 0.5,
+          tickSnappiness: 2,
+          activeScale: 1.25,
+          showGearDecor: "subtle",
+          showCenterGradient: true,
+          showCoverOnWatchFace: false,
+          enableLineGlow: false,
+          mirrorLayout: false,
+          tiltDeg: 0,
+          tiltAxisDeg: 0,
+          parallaxDepth: 1,
+          hubView: false,
+          hubViewHeight: 1.4,
+          hubViewBack: 1.2
+        };
+        DEFAULT_SONNET_TUNING = {
+          render: { scale: "global", antialias: "global" },
+          cameraIntensity: 1,
+          typographyMotion: 1,
+          mgDensity: 1,
+          showOnlyText: false,
+          showGuide: true,
+          showBackgroundMg: true,
+          showFixedGeo: true,
+          showGiantDecorativeText: true,
+          showBackgroundDecor: true,
+          enableTransitions: true,
+          outerFrameMode: "full",
+          textureResolution: 1.5,
+          postProcessEnabled: false,
+          postProcessGrain: 0.2,
+          postProcessContrast: 0,
+          postProcessRgbShift: 0,
+          postProcessHalftone: 0,
+          postProcessVignette: 0.85,
+          postProcessLensDistortion: 0.3,
+          postProcessLensDispersion: 0.6
+        };
+        TEMPERA_MAX_LAYER_IMAGES = 16;
+        DEFAULT_TEMPERA_LAYER_IMAGE = {
+          align: "free",
+          // Preserve the original character-art composition, which placed images low in the frame.
+          verticalAlign: "bottom",
+          scale: 0.7,
+          opacity: 1
+        };
+        DEFAULT_TEMPERA_TUNING = {
+          render: { scale: "global", antialias: "global" },
+          cameraIntensity: 1,
+          glyphMotion: 1,
+          wholeLineLyrics: false,
+          glyphSettleStretch: 0.5,
+          depthOfField: 1,
+          depthPan: 1,
+          glyphDepth: 1,
+          colorMode: "duo",
+          showBlocks: true,
+          showDecor: true,
+          showCornerMarks: true,
+          textInversion: true,
+          layerImages: [],
+          layerImageDepth: "back",
+          layerImageFrequency: 0.6,
+          enableTransitions: true,
+          textureResolution: 1.5,
+          postProcessEnabled: true,
+          postProcessTextureCompression: false,
+          postProcessGrain: 0.2,
+          postProcessContrast: 0,
+          postProcessRgbShift: 0,
+          postProcessVignette: 0.85,
+          postProcessLensDistortion: 0.3
+        };
+        DEFAULT_LUMIERE_TUNING = {
+          render: { scale: "global", antialias: "global" },
+          lightIntensity: 1,
+          audioResponse: 1,
+          fogDensity: 1,
+          darkField: 0.75,
+          moteAmount: 1,
+          bloom: 1,
+          textBloom: 1,
+          unlitOpacity: 0.22,
+          windowNeighbors: 2,
+          decay: 1,
+          echo: 1,
+          fogOctaves: 5,
+          lineArt: true,
+          frontBokeh: true,
+          trails: true,
+          hideTrails: false,
+          seamlessTransitions: true,
+          overlayFrame: true,
+          textOnly: false,
+          keywordColors: true,
+          themeIcons: true,
+          themeColorMix: 0.3,
+          renderQuality: "full"
+        };
+        DEFAULT_DIORAMA_GEOMETRY_VISIBILITY = {
+          enabled: true,
+          mode: "clouds",
+          strands: true,
+          blobs: true,
+          ribbons: true,
+          rings: true
+        };
+        DIORAMA_PARTICLE_DENSITY_MIN = 96;
+        DIORAMA_PARTICLE_DENSITY_MAX = 1536;
+        DIORAMA_PARTICLE_DENSITY_STEP = 24;
+        DIORAMA_MOTE_CIRCUMFERENCE_MIN = 4;
+        DIORAMA_MOTE_CIRCUMFERENCE_MAX = 48;
+        DIORAMA_MOTE_CIRCUMFERENCE_STEP = 2;
+        DIORAMA_MOTE_RADIAL_MIN = 1;
+        DIORAMA_MOTE_RADIAL_MAX = 4;
+        DIORAMA_MOTE_RADIAL_STEP = 1;
+        DIORAMA_PARTICLE_SCALE_MIN = 0.65;
+        DIORAMA_PARTICLE_SCALE_MAX = 1.6;
+        DIORAMA_PARTICLE_SIZE_MIN = DIORAMA_PARTICLE_SCALE_MIN;
+        DIORAMA_PARTICLE_SIZE_MAX = DIORAMA_PARTICLE_SCALE_MAX;
+        DIORAMA_PARTICLE_GLOW_INTENSITY_MIN = 0.1;
+        DIORAMA_PARTICLE_GLOW_INTENSITY_MAX = 1.5;
+        DEFAULT_DIORAMA_TUNING = {
+          render: { scale: "global", antialias: "global" },
+          cameraSpeed: 1,
+          motionAmount: 1,
+          audioReactivity: 1,
+          geometryVisibility: DEFAULT_DIORAMA_GEOMETRY_VISIBILITY,
+          particleDensity: 576,
+          particleScale: 1,
+          particleGlowEnabled: true,
+          particleGlowIntensity: 0.65,
+          showParticles: true,
+          backgroundParticleCircumference: 28,
+          backgroundParticleRadial: 2,
+          glowEnabled: true,
+          glowIntensity: 1,
+          soulEnabled: true,
+          soulIntensity: 1,
+          soulActiveEnabled: false,
+          gradientEnabled: false,
+          gradientIntensity: 1,
+          keywordColoringEnabled: true
+        };
+        MONET_CHROME_VISIBILITIES = ["auto", "always", "hidden"];
+        DEFAULT_MONET_BACKGROUND_TUNING = {
+          backgroundSource: "cover-derived",
+          backgroundLayout: "full-overlay",
+          backgroundBlurPx: 6,
+          backgroundOverlayOpacity: 0.74,
+          backgroundGrayscale: 0,
+          backgroundSaturation: 1.05,
+          backgroundWash: 0.34,
+          backgroundHalfPaneOffsetX: 0,
+          backgroundWashColorMode: "theme",
+          backgroundWashCustomColor: "#8fb7ff",
+          backgroundDriftEnabled: true,
+          backgroundDriftStrength: 0.5,
+          backgroundStreaksEnabled: true
+        };
+        DEFAULT_NOMAND_BACKGROUND_TUNING = {
+          imageSource: "cover-derived",
+          effect: "dithering",
+          ditheringType: "8x8",
+          size: 3,
+          colorSteps: 4,
+          originalColors: false,
+          inverted: false,
+          flutedGlassSize: 0.5,
+          flutedGlassDistortion: 0.5,
+          flutedGlassBlur: 0.08,
+          paperTextureContrast: 0.32,
+          paperTextureRoughness: 0.42,
+          paperTextureFiber: 0.3,
+          halftoneDotsSize: 0.5,
+          halftoneDotsRadius: 1.25,
+          halftoneDotsContrast: 0.4,
+          halftoneDotsOriginalColors: false,
+          halftoneDotsInverted: false,
+          lensDistortionSpread: 0.45,
+          lensDistortionBulge: 0.3,
+          lensDistortionDispersion: 0.65,
+          overlayEnabled: true,
+          overlayOpacity: 0.35
+        };
+        DEFAULT_LATENT_BACKGROUND_TUNING = {
+          displayMode: "both",
+          colorSource: "cover-theme",
+          dynamicOnlyInPlayer: true,
+          enhancedBeatResponse: true,
+          ditheringSpeed: 0.1,
+          ditheringAudioSpeed: 1.2,
+          ditheringSize: 2.5,
+          ditheringOpacity: 0.55,
+          meshSpeed: 0.3,
+          meshAudioSpeed: 2,
+          meshDistortion: 0.8,
+          meshSwirl: 0.1,
+          overlayEnabled: true,
+          overlayOpacity: 0.35
+        };
+        DEFAULT_SORA_BACKGROUND_TUNING = {
+          blank: false
+        };
+        DEFAULT_MONET_TUNING = {
+          render: { scale: "global", antialias: "global" },
+          keywordColoringEnabled: true,
+          showDescription: true,
+          descriptionVisibility: "auto",
+          showAudioVisualization: true,
+          audioStyle: "bar",
+          fontScale: 1.2,
+          portraitSource: "cover",
+          portraitOffsetX: 0,
+          portraitStyle: "square",
+          showPortraitDragHanger: true,
+          portraitHangerVisibility: "auto",
+          mirrorLayout: false,
+          customDescription: ""
+        };
+      }
+    });
+  
+    // folia/src/utils/lyricRenderQuality.ts
+    var LYRIC_RENDER_SCALES, DEFAULT_LYRIC_RENDER_OVERRIDE, isLyricRenderScale, normalizeLyricRenderOverride;
+    var init_lyricRenderQuality = __esm({
+      "folia/src/utils/lyricRenderQuality.ts"() {
+        LYRIC_RENDER_SCALES = [0.5, 0.75, 1, 1.5, 2];
+        DEFAULT_LYRIC_RENDER_OVERRIDE = { scale: "global", antialias: "global" };
+        isLyricRenderScale = (value) => LYRIC_RENDER_SCALES.includes(value);
+        normalizeLyricRenderOverride = (raw) => {
+          const input = raw && typeof raw === "object" ? raw : {};
+          return {
+            scale: isLyricRenderScale(input.scale) ? input.scale : "global",
+            antialias: input.antialias === "on" || input.antialias === "off" ? input.antialias : "global"
+          };
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/tuningDefinition.ts
+    var modNumber, MOD_SWITCH, modChoice, numberWithin, defineVisualizerTuning;
+    var init_tuningDefinition = __esm({
+      "folia/src/components/visualizer/tuningDefinition.ts"() {
+        modNumber = (min, max, step) => step === void 0 ? { type: "number", min, max } : { type: "number", min, max, step };
+        MOD_SWITCH = { type: "boolean" };
+        modChoice = (options) => ({ type: "choice", options });
+        numberWithin = (value, fallback, min, max) => typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+        defineVisualizerTuning = (definition) => ({
+          ...definition,
+          read: (bundle) => bundle?.[definition.mode] ?? definition.defaults
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/cadenza/tuning.ts
+    var tuning_exports = {};
+    __export(tuning_exports, {
+      default: () => tuning_default
+    });
+    var tuning_default;
+    var init_tuning = __esm({
+      "folia/src/components/visualizer/cadenza/tuning.ts"() {
+        init_types();
+        init_lyricRenderQuality();
+        init_tuningDefinition();
+        tuning_default = defineVisualizerTuning({
+          mode: "cadenza",
+          defaults: DEFAULT_CADENZA_TUNING,
+          settingsKey: "cadenzaTuning",
+          settingsSetterKey: "handleSetCadenzaTuning",
+          settingsResetterKey: "handleResetCadenzaTuning",
+          storage: {
+            key: "cadenza_tuning",
+            // The style was once spelled "cadenze".
+            olderKeys: ["cadenze_tuning"],
+            // The beam is gone from the style: whatever was stored or is asked for, it stays 0.
+            // 分辨率覆盖（#929）：旧存档没有 render 就是全跟随全局，不认识的值回退。
+            read: (stored) => ({ ...DEFAULT_CADENZA_TUNING, ...stored, beamIntensity: 0, render: normalizeLyricRenderOverride(stored.render) }),
+            merge: (held2, patch) => ({ ...held2, ...patch, beamIntensity: 0, render: normalizeLyricRenderOverride(patch.render ?? held2.render) }),
+            resetNotice: "notifications.cadenzaReset",
+            // 面板上只有「渲染」一组：「默认」只把它还原，fontScale 这些面板上没有的（只能靠导入得到）留着。
+            reset: (held2, defaults3) => ({ ...held2, render: defaults3.render })
+          },
+          apply: (props, tuning) => ({ ...props, cadenzaTuning: tuning })
+        });
+      }
+    });
+  
+    // folia/src/i18n/config.ts
+    var i18n, config_default;
+    var init_config = __esm({
+      "folia/src/i18n/config.ts"() {
+        i18n = {
+          language: "zh",
+          t: (key, fallback) => typeof fallback === "string" ? fallback : key,
+          changeLanguage: async () => void 0
+        };
+        config_default = i18n;
+      }
+    });
+  
+    // folia/src/stores/useStatusMessageStore.ts
+    var setStatusMessage;
+    var init_useStatusMessageStore = __esm({
+      "folia/src/stores/useStatusMessageStore.ts"() {
+        setStatusMessage = (_message) => void 0;
+      }
+    });
+  
+    // folia/src/stores/useVisualizerAssetStore.ts
+    var STATE, useVisualizerAssetStore;
+    var init_useVisualizerAssetStore = __esm({
+      "folia/src/stores/useVisualizerAssetStore.ts"() {
+        STATE = {
+          cappellaAvatars: [],
+          cappellaEmoji: [],
+          cappellaEmojiPack: null,
+          cappellaCustomAvatarImages: [],
+          cappellaCustomEmojiImages: [],
+          isLoadingCappellaCustomAvatarPack: false,
+          isLoadingCappellaCustomEmojiPack: false,
+          monetPortraitImage: null,
+          isLoadingMonetPortraitImage: false,
+          storedMonetPortraitImage: null,
+          temperaLayerImageAssets: []
+        };
+        useVisualizerAssetStore = (selector) => {
+          const hostState = typeof window !== "undefined" ? window.__mpVisualizerAssets : null;
+          const state = hostState ? { ...STATE, ...hostState } : STATE;
+          if (typeof selector === "function") return selector(state);
+          return state;
+        };
+        useVisualizerAssetStore.setState = (patch) => {
+          Object.assign(STATE, patch);
+        };
+        useVisualizerAssetStore.getState = () => STATE;
+      }
+    });
+  
+    // src/folia-adapters/components/visualizer/cappella/customPacks.ts
+    var cappellaPackActions;
+    var init_customPacks = __esm({
+      "src/folia-adapters/components/visualizer/cappella/customPacks.ts"() {
+        cappellaPackActions = () => ({});
+      }
+    });
+  
+    // folia/src/components/visualizer/cappella/tuning.ts
+    var tuning_exports2 = {};
+    __export(tuning_exports2, {
+      default: () => tuning_default2,
+      resolveStoredCappellaTuning: () => resolveStoredCappellaTuning
+    });
+    var avatarSource, resolveStoredCappellaTuning, asksForMissingEmojiPack, tuning_default2;
+    var init_tuning2 = __esm({
+      "folia/src/components/visualizer/cappella/tuning.ts"() {
+        init_config();
+        init_useStatusMessageStore();
+        init_useVisualizerAssetStore();
+        init_types();
+        init_tuningDefinition();
+        init_customPacks();
+        avatarSource = (source) => source === "builtin" || source === "color" || source === "cover" || source === "custom" ? source : DEFAULT_CAPPELLA_TUNING.avatarSource;
+        resolveStoredCappellaTuning = (parsed) => ({
+          showEmoMessages: parsed.showEmoMessages ?? DEFAULT_CAPPELLA_TUNING.showEmoMessages,
+          emojiPackSource: parsed.emojiPackSource === "custom" ? "custom" : "builtin",
+          avatarSource: avatarSource(parsed.avatarSource)
+        });
+        asksForMissingEmojiPack = (patch) => patch.emojiPackSource === "custom" && useVisualizerAssetStore.getState().storedCappellaEmojiPack.length === 0;
+        tuning_default2 = defineVisualizerTuning({
+          mode: "cappella",
+          defaults: DEFAULT_CAPPELLA_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            showEmoMessages: MOD_SWITCH,
+            // 'custom' needs a picture the listener uploaded: left to the listener.
+            avatarSource: modChoice(["cover", "builtin", "color"])
+          },
+          settingsKey: "cappellaTuning",
+          settingsSetterKey: "handleSetCappellaTuning",
+          settingsResetterKey: "handleResetCappellaTuning",
+          storage: {
+            key: "cappella_tuning",
+            read: resolveStoredCappellaTuning,
+            merge: (held2, patch) => ({
+              showEmoMessages: patch.showEmoMessages ?? held2.showEmoMessages,
+              emojiPackSource: asksForMissingEmojiPack(patch) ? "builtin" : patch.emojiPackSource ?? held2.emojiPackSource,
+              avatarSource: avatarSource(patch.avatarSource ?? held2.avatarSource)
+            }),
+            onChange: (patch) => {
+              if (asksForMissingEmojiPack(patch)) {
+                setStatusMessage({ type: "info", text: config_default.t("notifications.uploadEmojiFirst") });
+              }
+            },
+            resetNotice: "notifications.cappellaReset",
+            actions: cappellaPackActions
+          },
+          apply: (props, tuning) => ({ ...props, cappellaTuning: tuning })
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/claddagh/tuning.ts
+    var tuning_exports3 = {};
+    __export(tuning_exports3, {
+      CLADDAGH_POSITION_LIMIT_PERCENT: () => CLADDAGH_POSITION_LIMIT_PERCENT,
+      default: () => tuning_default3
+    });
+    var inRange, focusScaleRatio, radiusScale, ellipseTiltDeg, letterSpacingOffset, CLADDAGH_POSITION_LIMIT_PERCENT, position, translationScale, resolve, tuning_default3;
+    var init_tuning3 = __esm({
+      "folia/src/components/visualizer/claddagh/tuning.ts"() {
+        init_types();
+        init_tuningDefinition();
+        inRange = (min, max) => (value, fallback) => {
+          const parsed = typeof value === "number" ? value : parseFloat(value);
+          return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
+        };
+        focusScaleRatio = inRange(0, 1.5);
+        radiusScale = inRange(0.5, 1.5);
+        ellipseTiltDeg = inRange(0, 60);
+        letterSpacingOffset = inRange(-5, 20);
+        CLADDAGH_POSITION_LIMIT_PERCENT = 40;
+        position = inRange(-CLADDAGH_POSITION_LIMIT_PERCENT, CLADDAGH_POSITION_LIMIT_PERCENT);
+        translationScale = inRange(0.5, 2);
+        resolve = (values, base) => ({
+          focusScaleRatio: focusScaleRatio(values.focusScaleRatio ?? base.focusScaleRatio, base.focusScaleRatio),
+          radiusScale: radiusScale(values.radiusScale ?? base.radiusScale, base.radiusScale),
+          ellipseTiltDeg: ellipseTiltDeg(values.ellipseTiltDeg ?? base.ellipseTiltDeg, base.ellipseTiltDeg),
+          showAxisLine: typeof values.showAxisLine === "boolean" ? values.showAxisLine : base.showAxisLine,
+          letterSpacingOffset: letterSpacingOffset(values.letterSpacingOffset ?? base.letterSpacingOffset, base.letterSpacingOffset),
+          // 旧存档没有下面几项：圆环在正中，不显示翻译。
+          positionX: position(values.positionX ?? base.positionX, base.positionX ?? 0),
+          positionY: position(values.positionY ?? base.positionY, base.positionY ?? 0),
+          showTranslation: typeof values.showTranslation === "boolean" ? values.showTranslation : base.showTranslation ?? false,
+          translationScale: translationScale(values.translationScale ?? base.translationScale, base.translationScale ?? 1),
+          translationLetterSpacingOffset: letterSpacingOffset(
+            values.translationLetterSpacingOffset ?? base.translationLetterSpacingOffset,
+            base.translationLetterSpacingOffset ?? 0
+          )
+        });
+        tuning_default3 = defineVisualizerTuning({
+          mode: "claddagh",
+          defaults: DEFAULT_CLADDAGH_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            focusScaleRatio: modNumber(0, 1.5),
+            radiusScale: modNumber(0.5, 1.5),
+            ellipseTiltDeg: modNumber(0, 60),
+            showAxisLine: MOD_SWITCH,
+            letterSpacingOffset: modNumber(-5, 20),
+            positionX: modNumber(-CLADDAGH_POSITION_LIMIT_PERCENT, CLADDAGH_POSITION_LIMIT_PERCENT),
+            positionY: modNumber(-CLADDAGH_POSITION_LIMIT_PERCENT, CLADDAGH_POSITION_LIMIT_PERCENT),
+            showTranslation: MOD_SWITCH,
+            translationScale: modNumber(0.5, 2),
+            translationLetterSpacingOffset: modNumber(-5, 20)
+          },
+          settingsKey: "claddaghTuning",
+          settingsSetterKey: "handleSetCladdaghTuning",
+          settingsResetterKey: "handleResetCladdaghTuning",
+          storage: {
+            key: "claddagh_tuning",
+            read: (stored) => resolve(stored, DEFAULT_CLADDAGH_TUNING),
+            merge: (held2, patch) => resolve(patch, held2),
+            resetNotice: "notifications.claddaghReset"
+          },
+          apply: (props, tuning) => ({ ...props, claddaghTuning: tuning })
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/classic/tuning.ts
+    var tuning_exports4 = {};
+    __export(tuning_exports4, {
+      default: () => tuning_default4
+    });
+    var zeroToTwo, DEFAULT_WORD_SPACING, tuning_default4;
+    var init_tuning4 = __esm({
+      "folia/src/components/visualizer/classic/tuning.ts"() {
+        init_types();
+        init_tuningDefinition();
+        zeroToTwo = (value, fallback) => Number.isFinite(value) ? Math.min(2, Math.max(0, value)) : fallback;
+        DEFAULT_WORD_SPACING = DEFAULT_CLASSIC_TUNING.wordSpacing ?? 0.7;
+        tuning_default4 = defineVisualizerTuning({
+          mode: "classic",
+          defaults: DEFAULT_CLASSIC_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            enableWordRotation: MOD_SWITCH,
+            useLegacyLayout: MOD_SWITCH,
+            breathingFloatMultiplier: modNumber(0, 2),
+            wordSpacing: modNumber(0, 2),
+            avoidOverlap: MOD_SWITCH
+          },
+          settingsKey: "classicTuning",
+          settingsSetterKey: "handleSetClassicTuning",
+          settingsResetterKey: "handleResetClassicTuning",
+          storage: {
+            key: "classic_tuning",
+            read: (stored) => ({
+              enableWordRotation: stored.enableWordRotation ?? DEFAULT_CLASSIC_TUNING.enableWordRotation,
+              breathingFloatMultiplier: zeroToTwo(
+                stored.breathingFloatMultiplier ?? DEFAULT_CLASSIC_TUNING.breathingFloatMultiplier,
+                DEFAULT_CLASSIC_TUNING.breathingFloatMultiplier
+              ),
+              useLegacyLayout: stored.useLegacyLayout ?? DEFAULT_CLASSIC_TUNING.useLegacyLayout,
+              wordSpacing: zeroToTwo(stored.wordSpacing ?? DEFAULT_WORD_SPACING, DEFAULT_WORD_SPACING),
+              avoidOverlap: stored.avoidOverlap ?? DEFAULT_CLASSIC_TUNING.avoidOverlap
+            }),
+            merge: (held2, patch) => ({
+              enableWordRotation: patch.enableWordRotation ?? held2.enableWordRotation,
+              breathingFloatMultiplier: zeroToTwo(
+                patch.breathingFloatMultiplier ?? held2.breathingFloatMultiplier,
+                held2.breathingFloatMultiplier
+              ),
+              useLegacyLayout: patch.useLegacyLayout ?? held2.useLegacyLayout,
+              wordSpacing: zeroToTwo(
+                patch.wordSpacing ?? held2.wordSpacing ?? DEFAULT_WORD_SPACING,
+                held2.wordSpacing ?? DEFAULT_WORD_SPACING
+              ),
+              avoidOverlap: patch.avoidOverlap ?? held2.avoidOverlap
+            }),
+            resetNotice: "notifications.classicReset"
+          },
+          apply: (props, tuning) => ({ ...props, classicTuning: tuning })
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/diorama/cameraPath.ts
+    var DEG_TO_RAD;
+    var init_cameraPath = __esm({
+      "folia/src/components/visualizer/diorama/cameraPath.ts"() {
+        init_types();
+        DEG_TO_RAD = Math.PI / 180;
+      }
+    });
+  
+    // folia/src/components/visualizer/diorama/dioramaMoteField.ts
+    var DIORAMA_MOTE_LINES_BEHIND, DIORAMA_MOTE_LINES_AHEAD, DIORAMA_MOTE_WINDOW_LINES, DIORAMA_MOTE_MAX_POINTS, resolveDioramaMoteCircumference, resolveDioramaMoteRadial;
+    var init_dioramaMoteField = __esm({
+      "folia/src/components/visualizer/diorama/dioramaMoteField.ts"() {
+        init_types();
+        init_cameraPath();
+        DIORAMA_MOTE_LINES_BEHIND = 2;
+        DIORAMA_MOTE_LINES_AHEAD = 5;
+        DIORAMA_MOTE_WINDOW_LINES = DIORAMA_MOTE_LINES_BEHIND + DIORAMA_MOTE_LINES_AHEAD + 1;
+        DIORAMA_MOTE_MAX_POINTS = DIORAMA_MOTE_WINDOW_LINES * DIORAMA_MOTE_CIRCUMFERENCE_MAX * DIORAMA_MOTE_RADIAL_MAX;
+        resolveDioramaMoteCircumference = (requested) => Math.round(Math.min(
+          DIORAMA_MOTE_CIRCUMFERENCE_MAX,
+          Math.max(
+            DIORAMA_MOTE_CIRCUMFERENCE_MIN,
+            Number.isFinite(requested) ? requested : DEFAULT_DIORAMA_TUNING.backgroundParticleCircumference
+          )
+        ));
+        resolveDioramaMoteRadial = (requested) => Math.round(Math.min(
+          DIORAMA_MOTE_RADIAL_MAX,
+          Math.max(
+            DIORAMA_MOTE_RADIAL_MIN,
+            Number.isFinite(requested) ? requested : DEFAULT_DIORAMA_TUNING.backgroundParticleRadial
+          )
+        ));
+      }
+    });
+  
+    // folia/src/components/visualizer/diorama/tuning.ts
+    var tuning_exports5 = {};
+    __export(tuning_exports5, {
+      default: () => tuning_default5,
+      resolveStoredDioramaTuning: () => resolveStoredDioramaTuning
+    });
+    var resolveStoredDioramaTuning, tuning_default5;
+    var init_tuning5 = __esm({
+      "folia/src/components/visualizer/diorama/tuning.ts"() {
+        init_types();
+        init_lyricRenderQuality();
+        init_tuningDefinition();
+        init_dioramaMoteField();
+        resolveStoredDioramaTuning = (parsed) => ({
+          cameraSpeed: Math.min(1.85, Math.max(0.55, parsed.cameraSpeed ?? DEFAULT_DIORAMA_TUNING.cameraSpeed)),
+          motionAmount: Math.min(1.6, Math.max(0.4, parsed.motionAmount ?? DEFAULT_DIORAMA_TUNING.motionAmount)),
+          audioReactivity: Math.min(1.5, Math.max(0, parsed.audioReactivity ?? DEFAULT_DIORAMA_TUNING.audioReactivity)),
+          geometryVisibility: {
+            enabled: parsed.geometryVisibility?.enabled ?? DEFAULT_DIORAMA_TUNING.geometryVisibility.enabled,
+            mode: parsed.geometryVisibility?.mode ?? DEFAULT_DIORAMA_TUNING.geometryVisibility.mode,
+            strands: parsed.geometryVisibility?.strands ?? DEFAULT_DIORAMA_TUNING.geometryVisibility.strands,
+            blobs: parsed.geometryVisibility?.blobs ?? DEFAULT_DIORAMA_TUNING.geometryVisibility.blobs,
+            ribbons: parsed.geometryVisibility?.ribbons ?? DEFAULT_DIORAMA_TUNING.geometryVisibility.ribbons,
+            rings: parsed.geometryVisibility?.rings ?? DEFAULT_DIORAMA_TUNING.geometryVisibility.rings
+          },
+          particleDensity: Math.round(Math.min(
+            DIORAMA_PARTICLE_DENSITY_MAX,
+            Math.max(DIORAMA_PARTICLE_DENSITY_MIN, parsed.particleDensity ?? DEFAULT_DIORAMA_TUNING.particleDensity)
+          )),
+          particleScale: Math.min(
+            DIORAMA_PARTICLE_SIZE_MAX,
+            Math.max(DIORAMA_PARTICLE_SIZE_MIN, parsed.particleScale ?? DEFAULT_DIORAMA_TUNING.particleScale)
+          ),
+          particleGlowEnabled: parsed.particleGlowEnabled ?? DEFAULT_DIORAMA_TUNING.particleGlowEnabled,
+          particleGlowIntensity: Math.min(
+            DIORAMA_PARTICLE_GLOW_INTENSITY_MAX,
+            Math.max(
+              DIORAMA_PARTICLE_GLOW_INTENSITY_MIN,
+              parsed.particleGlowIntensity ?? DEFAULT_DIORAMA_TUNING.particleGlowIntensity
+            )
+          ),
+          showParticles: parsed.showParticles ?? DEFAULT_DIORAMA_TUNING.showParticles,
+          backgroundParticleCircumference: resolveDioramaMoteCircumference(
+            parsed.backgroundParticleCircumference ?? DEFAULT_DIORAMA_TUNING.backgroundParticleCircumference
+          ),
+          backgroundParticleRadial: resolveDioramaMoteRadial(
+            parsed.backgroundParticleRadial ?? DEFAULT_DIORAMA_TUNING.backgroundParticleRadial
+          ),
+          glowEnabled: parsed.glowEnabled ?? DEFAULT_DIORAMA_TUNING.glowEnabled,
+          glowIntensity: Math.min(1.5, Math.max(0.1, parsed.glowIntensity ?? DEFAULT_DIORAMA_TUNING.glowIntensity)),
+          soulEnabled: parsed.soulEnabled ?? DEFAULT_DIORAMA_TUNING.soulEnabled,
+          soulIntensity: Math.min(1.5, Math.max(0.1, parsed.soulIntensity ?? DEFAULT_DIORAMA_TUNING.soulIntensity)),
+          soulActiveEnabled: parsed.soulActiveEnabled ?? DEFAULT_DIORAMA_TUNING.soulActiveEnabled,
+          gradientEnabled: parsed.gradientEnabled ?? DEFAULT_DIORAMA_TUNING.gradientEnabled,
+          gradientIntensity: Math.min(1.5, Math.max(0.1, parsed.gradientIntensity ?? DEFAULT_DIORAMA_TUNING.gradientIntensity)),
+          keywordColoringEnabled: parsed.keywordColoringEnabled ?? DEFAULT_DIORAMA_TUNING.keywordColoringEnabled,
+          // 分辨率 / 抗锯齿覆盖（#929）：旧存档没有这一项就是全跟随全局。
+          render: normalizeLyricRenderOverride(parsed.render)
+        });
+        tuning_default5 = defineVisualizerTuning({
+          mode: "diorama",
+          defaults: DEFAULT_DIORAMA_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            cameraSpeed: modNumber(0.55, 1.85),
+            motionAmount: modNumber(0.4, 1.6),
+            audioReactivity: modNumber(0, 1.5),
+            particleDensity: modNumber(DIORAMA_PARTICLE_DENSITY_MIN, DIORAMA_PARTICLE_DENSITY_MAX, DIORAMA_PARTICLE_DENSITY_STEP),
+            particleScale: modNumber(DIORAMA_PARTICLE_SIZE_MIN, DIORAMA_PARTICLE_SIZE_MAX),
+            particleGlowEnabled: MOD_SWITCH,
+            particleGlowIntensity: modNumber(DIORAMA_PARTICLE_GLOW_INTENSITY_MIN, DIORAMA_PARTICLE_GLOW_INTENSITY_MAX),
+            showParticles: MOD_SWITCH,
+            backgroundParticleCircumference: modNumber(DIORAMA_MOTE_CIRCUMFERENCE_MIN, DIORAMA_MOTE_CIRCUMFERENCE_MAX, DIORAMA_MOTE_CIRCUMFERENCE_STEP),
+            backgroundParticleRadial: modNumber(DIORAMA_MOTE_RADIAL_MIN, DIORAMA_MOTE_RADIAL_MAX, DIORAMA_MOTE_RADIAL_STEP),
+            glowEnabled: MOD_SWITCH,
+            glowIntensity: modNumber(0.1, 1.5),
+            soulEnabled: MOD_SWITCH,
+            soulIntensity: modNumber(0.1, 1.5),
+            soulActiveEnabled: MOD_SWITCH,
+            gradientEnabled: MOD_SWITCH,
+            gradientIntensity: modNumber(0.1, 1.5),
+            keywordColoringEnabled: MOD_SWITCH
+          },
+          settingsKey: "dioramaTuning",
+          settingsSetterKey: "handleSetDioramaTuning",
+          settingsResetterKey: "handleResetDioramaTuning",
+          storage: {
+            key: "diorama_tuning",
+            read: resolveStoredDioramaTuning,
+            // A change may name some of the geometry's kinds only: the others stay as they are held.
+            merge: (held2, patch) => resolveStoredDioramaTuning({
+              ...held2,
+              ...patch,
+              geometryVisibility: patch.geometryVisibility ? { ...held2.geometryVisibility, ...patch.geometryVisibility } : held2.geometryVisibility
+            }),
+            resetNotice: "notifications.dioramaReset"
+          },
+          apply: (props, tuning) => ({ ...props, dioramaTuning: tuning })
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/fume/tuning.ts
+    var tuning_exports6 = {};
+    __export(tuning_exports6, {
+      default: () => tuning_default6
+    });
+    var inRange2, cameraSpeed, glowIntensity, backgroundObjectOpacity, heroScale, textHoldRatio, cameraTrackingMode, tuning_default6;
+    var init_tuning6 = __esm({
+      "folia/src/components/visualizer/fume/tuning.ts"() {
+        init_types();
+        init_lyricRenderQuality();
+        init_tuningDefinition();
+        inRange2 = (min, max) => (value, fallback) => Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+        cameraSpeed = inRange2(0.55, 1.85);
+        glowIntensity = inRange2(0, 1.8);
+        backgroundObjectOpacity = inRange2(0, 1);
+        heroScale = inRange2(0.82, 1.32);
+        textHoldRatio = inRange2(0, 1);
+        cameraTrackingMode = (value) => value === "stepped" || value === "smooth" ? value : DEFAULT_FUME_TUNING.cameraTrackingMode;
+        tuning_default6 = defineVisualizerTuning({
+          mode: "fume",
+          defaults: DEFAULT_FUME_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            hidePrintSymbols: MOD_SWITCH,
+            disableGeometricBackground: MOD_SWITCH,
+            backgroundObjectOpacity: modNumber(0, 1),
+            textHoldRatio: modNumber(0, 1),
+            cameraSpeed: modNumber(0.55, 1.85),
+            cameraTrackingMode: modChoice(["stepped", "smooth"]),
+            glowIntensity: modNumber(0, 1.8),
+            heroScale: modNumber(0.82, 1.32)
+          },
+          settingsKey: "fumeTuning",
+          settingsSetterKey: "handleSetFumeTuning",
+          settingsResetterKey: "handleResetFumeTuning",
+          storage: {
+            key: "fume_tuning",
+            read: (stored) => {
+              const migratedTextHoldRatio = stored.textHoldStyle === "dimmed" ? 0.5 : DEFAULT_FUME_TUNING.textHoldRatio;
+              return {
+                hidePrintSymbols: stored.hidePrintSymbols ?? DEFAULT_FUME_TUNING.hidePrintSymbols,
+                disableGeometricBackground: stored.disableGeometricBackground ?? DEFAULT_FUME_TUNING.disableGeometricBackground,
+                backgroundObjectOpacity: backgroundObjectOpacity(
+                  stored.backgroundObjectOpacity ?? DEFAULT_FUME_TUNING.backgroundObjectOpacity,
+                  DEFAULT_FUME_TUNING.backgroundObjectOpacity
+                ),
+                textHoldRatio: textHoldRatio(stored.textHoldRatio ?? migratedTextHoldRatio, DEFAULT_FUME_TUNING.textHoldRatio),
+                cameraTrackingMode: cameraTrackingMode(stored.cameraTrackingMode),
+                cameraSpeed: cameraSpeed(stored.cameraSpeed ?? DEFAULT_FUME_TUNING.cameraSpeed, DEFAULT_FUME_TUNING.cameraSpeed),
+                glowIntensity: glowIntensity(stored.glowIntensity ?? DEFAULT_FUME_TUNING.glowIntensity, DEFAULT_FUME_TUNING.glowIntensity),
+                heroScale: heroScale(stored.heroScale ?? DEFAULT_FUME_TUNING.heroScale, DEFAULT_FUME_TUNING.heroScale),
+                // 分辨率覆盖（#929）：旧存档没有这一项就是全跟随全局。
+                render: normalizeLyricRenderOverride(stored.render)
+              };
+            },
+            merge: (held2, patch) => ({
+              hidePrintSymbols: patch.hidePrintSymbols ?? held2.hidePrintSymbols,
+              disableGeometricBackground: patch.disableGeometricBackground ?? held2.disableGeometricBackground,
+              backgroundObjectOpacity: backgroundObjectOpacity(
+                patch.backgroundObjectOpacity ?? held2.backgroundObjectOpacity,
+                held2.backgroundObjectOpacity
+              ),
+              textHoldRatio: textHoldRatio(patch.textHoldRatio ?? held2.textHoldRatio, held2.textHoldRatio),
+              cameraTrackingMode: cameraTrackingMode(patch.cameraTrackingMode ?? held2.cameraTrackingMode),
+              cameraSpeed: cameraSpeed(patch.cameraSpeed ?? held2.cameraSpeed, held2.cameraSpeed),
+              glowIntensity: glowIntensity(patch.glowIntensity ?? held2.glowIntensity, held2.glowIntensity),
+              heroScale: heroScale(patch.heroScale ?? held2.heroScale, held2.heroScale),
+              render: normalizeLyricRenderOverride(patch.render ?? held2.render)
+            }),
+            resetNotice: "notifications.fumeReset"
+          },
+          apply: (props, tuning) => ({ ...props, fumeTuning: tuning })
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/pixi/pixiTextureBudget.ts
+    var init_pixiTextureBudget = __esm({
+      "folia/src/components/visualizer/pixi/pixiTextureBudget.ts"() {
+      }
+    });
+  
+    // folia/src/components/visualizer/hanabi/types.ts
+    var DEFAULT_HANABI_TUNING;
+    var init_types2 = __esm({
+      "folia/src/components/visualizer/hanabi/types.ts"() {
+        DEFAULT_HANABI_TUNING = {
+          render: { scale: "global", antialias: "global" },
+          colorMode: "mixed",
+          sparkAmount: 1,
+          ornamentAmount: 1,
+          textMotion: 1,
+          blockOpacity: 1,
+          riseSpeed: 1,
+          spin: 1,
+          ambient: 1,
+          glow: 1,
+          bloom: 0.8,
+          chorusBloom: 1.3,
+          launches: true,
+          overlayFrame: true,
+          textOnly: false,
+          sky: 0.85,
+          collage: 1,
+          renderQuality: "full"
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/hanabi/hanabiTuning.ts
+    var COLOR_MODES, RENDER_QUALITIES, normalizeHanabiTuning;
+    var init_hanabiTuning = __esm({
+      "folia/src/components/visualizer/hanabi/hanabiTuning.ts"() {
+        init_lyricRenderQuality();
+        init_pixiTextureBudget();
+        init_tuningDefinition();
+        init_types2();
+        COLOR_MODES = ["theme", "vivid", "mixed"];
+        RENDER_QUALITIES = ["full", "balanced", "low"];
+        normalizeHanabiTuning = (raw) => {
+          const input = { ...DEFAULT_HANABI_TUNING, ...raw && typeof raw === "object" ? raw : {} };
+          const d = DEFAULT_HANABI_TUNING;
+          return {
+            render: normalizeLyricRenderOverride(input.render),
+            colorMode: COLOR_MODES.includes(input.colorMode) ? input.colorMode : d.colorMode,
+            sparkAmount: numberWithin(input.sparkAmount, d.sparkAmount, 0, 2),
+            ornamentAmount: numberWithin(input.ornamentAmount, d.ornamentAmount, 0, 2),
+            textMotion: numberWithin(input.textMotion, d.textMotion, 0, 2),
+            blockOpacity: numberWithin(input.blockOpacity, d.blockOpacity, 0, 1),
+            riseSpeed: numberWithin(input.riseSpeed, d.riseSpeed, 0, 2),
+            spin: numberWithin(input.spin, d.spin, 0, 2),
+            ambient: numberWithin(input.ambient, d.ambient, 0, 2),
+            glow: numberWithin(input.glow, d.glow, 0, 2),
+            bloom: numberWithin(input.bloom, d.bloom, 0, 2),
+            chorusBloom: numberWithin(input.chorusBloom, d.chorusBloom, 0, 2),
+            launches: input.launches !== false,
+            overlayFrame: input.overlayFrame !== false,
+            textOnly: input.textOnly === true,
+            sky: numberWithin(input.sky, d.sky, 0, 1),
+            collage: numberWithin(input.collage, d.collage, 0, 2),
+            renderQuality: RENDER_QUALITIES.includes(input.renderQuality) ? input.renderQuality : d.renderQuality
+          };
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/hanabi/tuning.ts
+    var tuning_exports7 = {};
+    __export(tuning_exports7, {
+      default: () => tuning_default7
+    });
+    var tuning_default7;
+    var init_tuning7 = __esm({
+      "folia/src/components/visualizer/hanabi/tuning.ts"() {
+        init_tuningDefinition();
+        init_hanabiTuning();
+        init_types2();
+        tuning_default7 = defineVisualizerTuning({
+          mode: "hanabi",
+          defaults: DEFAULT_HANABI_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            colorMode: modChoice(["theme", "vivid", "mixed"]),
+            sparkAmount: modNumber(0, 2),
+            ornamentAmount: modNumber(0, 2),
+            textMotion: modNumber(0, 2),
+            blockOpacity: modNumber(0, 1),
+            riseSpeed: modNumber(0, 2),
+            spin: modNumber(0, 2),
+            ambient: modNumber(0, 2),
+            glow: modNumber(0, 2),
+            bloom: modNumber(0, 2),
+            chorusBloom: modNumber(0, 2),
+            launches: MOD_SWITCH,
+            overlayFrame: MOD_SWITCH,
+            textOnly: MOD_SWITCH,
+            sky: modNumber(0, 1),
+            collage: modNumber(0, 2)
+          },
+          settingsKey: "hanabiTuning",
+          settingsSetterKey: "handleSetHanabiTuning",
+          settingsResetterKey: "handleResetHanabiTuning",
+          storage: {
+            key: "hanabi_tuning",
+            read: normalizeHanabiTuning,
+            // Merge then normalize: the same clamp runs for slider drags, imports, sync and Folium.
+            merge: (held2, patch) => normalizeHanabiTuning({ ...held2, ...patch }),
+            resetNotice: "notifications.hanabiReset"
+          }
+        });
+      }
+    });
+  
+    // folia/src/utils/lumiereTuning.ts
+    var clampNumber, pickBoolean, RENDER_QUALITIES2, normalizeLumiereTuning;
+    var init_lumiereTuning = __esm({
+      "folia/src/utils/lumiereTuning.ts"() {
+        init_types();
+        init_lyricRenderQuality();
+        clampNumber = (value, fallback, min, max) => typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+        pickBoolean = (value, fallback) => typeof value === "boolean" ? value : fallback;
+        RENDER_QUALITIES2 = ["full", "balanced", "low"];
+        normalizeLumiereTuning = (value) => {
+          const raw = value && typeof value === "object" ? value : {};
+          const d = DEFAULT_LUMIERE_TUNING;
+          const fogOctaves = clampNumber(raw.fogOctaves, d.fogOctaves, 2, 6);
+          return {
+            // 分辨率与抗锯齿的覆盖（#929）：旧存档没有这一项就是全跟随全局。
+            render: normalizeLyricRenderOverride(raw.render),
+            lightIntensity: clampNumber(raw.lightIntensity, d.lightIntensity, 0.3, 2),
+            audioResponse: clampNumber(raw.audioResponse, d.audioResponse, 0, 2),
+            fogDensity: clampNumber(raw.fogDensity, d.fogDensity, 0, 2),
+            darkField: clampNumber(raw.darkField, d.darkField, 0, 1),
+            moteAmount: clampNumber(raw.moteAmount, d.moteAmount, 0, 2),
+            bloom: clampNumber(raw.bloom, d.bloom, 0, 2),
+            textBloom: clampNumber(raw.textBloom, d.textBloom, 0, 2),
+            unlitOpacity: clampNumber(raw.unlitOpacity, d.unlitOpacity, 0.05, 0.6),
+            windowNeighbors: raw.windowNeighbors === 1 || raw.windowNeighbors === 2 ? raw.windowNeighbors : d.windowNeighbors,
+            decay: clampNumber(raw.decay, d.decay, 0, 2),
+            echo: clampNumber(raw.echo, d.echo, 0, 2),
+            fogOctaves: Math.round(fogOctaves),
+            lineArt: pickBoolean(raw.lineArt, d.lineArt),
+            frontBokeh: pickBoolean(raw.frontBokeh, d.frontBokeh),
+            trails: pickBoolean(raw.trails, d.trails),
+            hideTrails: pickBoolean(raw.hideTrails, d.hideTrails),
+            seamlessTransitions: pickBoolean(raw.seamlessTransitions, d.seamlessTransitions),
+            overlayFrame: pickBoolean(raw.overlayFrame, d.overlayFrame),
+            textOnly: pickBoolean(raw.textOnly, d.textOnly),
+            keywordColors: pickBoolean(raw.keywordColors, d.keywordColors),
+            themeIcons: pickBoolean(raw.themeIcons, d.themeIcons),
+            themeColorMix: clampNumber(raw.themeColorMix, d.themeColorMix, 0, 1),
+            renderQuality: RENDER_QUALITIES2.includes(raw.renderQuality) ? raw.renderQuality : d.renderQuality
+          };
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/lumiere/tuning.ts
+    var tuning_exports8 = {};
+    __export(tuning_exports8, {
+      default: () => tuning_default8
+    });
+    var tuning_default8;
+    var init_tuning8 = __esm({
+      "folia/src/components/visualizer/lumiere/tuning.ts"() {
+        init_types();
+        init_lumiereTuning();
+        init_tuningDefinition();
+        tuning_default8 = defineVisualizerTuning({
+          mode: "lumiere",
+          defaults: DEFAULT_LUMIERE_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            lightIntensity: modNumber(0.3, 2),
+            audioResponse: modNumber(0, 2),
+            fogDensity: modNumber(0, 2),
+            darkField: modNumber(0, 1),
+            moteAmount: modNumber(0, 2),
+            bloom: modNumber(0, 2),
+            textBloom: modNumber(0, 2),
+            unlitOpacity: modNumber(0.05, 0.6),
+            windowNeighbors: modNumber(1, 2, 1),
+            decay: modNumber(0, 2),
+            echo: modNumber(0, 2),
+            lineArt: MOD_SWITCH,
+            frontBokeh: MOD_SWITCH,
+            trails: MOD_SWITCH,
+            hideTrails: MOD_SWITCH,
+            seamlessTransitions: MOD_SWITCH,
+            overlayFrame: MOD_SWITCH,
+            textOnly: MOD_SWITCH,
+            keywordColors: MOD_SWITCH,
+            themeIcons: MOD_SWITCH,
+            themeColorMix: modNumber(0, 1)
+          },
+          settingsKey: "lumiereTuning",
+          settingsSetterKey: "handleSetLumiereTuning",
+          settingsResetterKey: "handleResetLumiereTuning",
+          storage: {
+            key: "lumiere_tuning",
+            read: normalizeLumiereTuning,
+            // Merge then normalize: the same clamp runs for slider drags, imports, sync and Folium.
+            merge: (held2, patch) => normalizeLumiereTuning({ ...held2, ...patch }),
+            resetNotice: "notifications.lumiereReset"
+          },
+          apply: (props, tuning) => ({ ...props, lumiereTuning: tuning })
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/visualizerSeedHash.ts
+    var init_visualizerSeedHash = __esm({
+      "folia/src/components/visualizer/visualizerSeedHash.ts"() {
+      }
+    });
+  
+    // folia/src/components/visualizer/machi/types.ts
+    var MACHI_SCENE_IDS, MACHI_TIMES_OF_DAY, MACHI_WEATHERS, MACHI_CAMERA_MODES, MACHI_FOCUS_MODES, MACHI_VIEW_LIMITS, MACHI_DOF_LIMITS, MACHI_MOTION_SPEED_LIMITS, MACHI_RENDER_SCALES, MACHI_ANTIALIAS_MODES, MACHI_FOLLOW_GLOBAL, MACHI_DETAIL_LEVELS, MACHI_QUALITY_REVISION, MACHI_QUALITY_PRESETS, DEFAULT_MACHI_QUALITY, DEFAULT_MACHI_VIEW, DEFAULT_MACHI_VIEWS, DEFAULT_MACHI_TUNING;
+    var init_types3 = __esm({
+      "folia/src/components/visualizer/machi/types.ts"() {
+        MACHI_SCENE_IDS = ["konbini", "station", "kowloon"];
+        MACHI_TIMES_OF_DAY = ["auto", "day", "dusk", "night"];
+        MACHI_WEATHERS = ["auto", "clear", "rain", "snow", "fog"];
+        MACHI_CAMERA_MODES = ["default", "custom"];
+        MACHI_FOCUS_MODES = ["center", "lyrics", "manual"];
+        MACHI_VIEW_LIMITS = {
+          azimuth: { min: -75, max: 75 },
+          elevation: { min: -12, max: 40 },
+          zoom: { min: 0.5, max: 2.8 },
+          panX: { min: -5, max: 5 },
+          panZ: { min: -5, max: 5 }
+        };
+        MACHI_DOF_LIMITS = {
+          aperture: { min: 1.4, max: 16 },
+          dof: { min: 0, max: 2 },
+          dofRange: { min: 0.3, max: 3 },
+          tiltShift: { min: 0, max: 1 },
+          focusOffset: { min: -10, max: 10 }
+        };
+        MACHI_MOTION_SPEED_LIMITS = { min: 0.25, max: 3 };
+        MACHI_RENDER_SCALES = [1, 0.75, 0.5];
+        MACHI_ANTIALIAS_MODES = ["off", "fxaa", "smaa", "ssaa"];
+        MACHI_FOLLOW_GLOBAL = "global";
+        MACHI_DETAIL_LEVELS = ["off", "low", "high"];
+        MACHI_QUALITY_REVISION = 2;
+        MACHI_QUALITY_PRESETS = {
+          high: { renderScale: MACHI_FOLLOW_GLOBAL, antialias: MACHI_FOLLOW_GLOBAL, shadows: "high", reflections: "high", glow: true },
+          balanced: { renderScale: MACHI_FOLLOW_GLOBAL, antialias: "fxaa", shadows: "low", reflections: "low", glow: true },
+          low: { renderScale: 0.75, antialias: "off", shadows: "off", reflections: "off", glow: false }
+        };
+        DEFAULT_MACHI_QUALITY = { ...MACHI_QUALITY_PRESETS.high, adaptive: true, revision: MACHI_QUALITY_REVISION };
+        DEFAULT_MACHI_VIEW = { azimuth: 0, elevation: 0, zoom: 1, panX: 0, panZ: 0 };
+        DEFAULT_MACHI_VIEWS = {
+          konbini: DEFAULT_MACHI_VIEW,
+          station: DEFAULT_MACHI_VIEW,
+          kowloon: DEFAULT_MACHI_VIEW
+        };
+        DEFAULT_MACHI_TUNING = {
+          scene: "auto",
+          timeOfDay: "auto",
+          weather: "auto",
+          camera: "default",
+          views: DEFAULT_MACHI_VIEWS,
+          motion: false,
+          motionSpeed: 1,
+          aperture: 8,
+          dof: 1,
+          dofRange: 1,
+          tiltShift: 0.3,
+          focus: "center",
+          focusOffset: 0,
+          simulatedBeat: true,
+          quality: DEFAULT_MACHI_QUALITY
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/machi/machiTuning.ts
+    var SCENE_CHOICES, normalizeMachiView, normalizeMachiViews, normalizeMachiQuality, normalizeMachiTuning;
+    var init_machiTuning = __esm({
+      "folia/src/components/visualizer/machi/machiTuning.ts"() {
+        init_tuningDefinition();
+        init_visualizerSeedHash();
+        init_types3();
+        SCENE_CHOICES = ["auto", ...MACHI_SCENE_IDS];
+        normalizeMachiView = (raw) => {
+          const input = raw && typeof raw === "object" ? raw : {};
+          const field = (key) => numberWithin(input[key], DEFAULT_MACHI_VIEW[key], MACHI_VIEW_LIMITS[key].min, MACHI_VIEW_LIMITS[key].max);
+          return { azimuth: field("azimuth"), elevation: field("elevation"), zoom: field("zoom"), panX: field("panX"), panZ: field("panZ") };
+        };
+        normalizeMachiViews = (raw, legacy) => {
+          const input = raw && typeof raw === "object" ? raw : null;
+          if (!input && legacy === void 0) return DEFAULT_MACHI_VIEWS;
+          return Object.fromEntries(MACHI_SCENE_IDS.map((id) => [id, normalizeMachiView(input ? input[id] : legacy)]));
+        };
+        normalizeMachiQuality = (raw) => {
+          const input = raw && typeof raw === "object" ? raw : {};
+          const d = DEFAULT_MACHI_QUALITY;
+          const pick = (choices, value, fallback) => choices.includes(value) ? value : fallback;
+          const legacy = input.revision !== MACHI_QUALITY_REVISION;
+          return {
+            renderScale: legacy && input.renderScale === 1 ? MACHI_FOLLOW_GLOBAL : pick([MACHI_FOLLOW_GLOBAL, ...MACHI_RENDER_SCALES], input.renderScale, d.renderScale),
+            antialias: legacy && input.antialias === "smaa" ? MACHI_FOLLOW_GLOBAL : pick([MACHI_FOLLOW_GLOBAL, ...MACHI_ANTIALIAS_MODES], input.antialias, d.antialias),
+            shadows: pick(MACHI_DETAIL_LEVELS, input.shadows, d.shadows),
+            reflections: pick(MACHI_DETAIL_LEVELS, input.reflections, d.reflections),
+            glow: typeof input.glow === "boolean" ? input.glow : d.glow,
+            adaptive: typeof input.adaptive === "boolean" ? input.adaptive : d.adaptive,
+            revision: MACHI_QUALITY_REVISION
+          };
+        };
+        normalizeMachiTuning = (raw) => {
+          const stored = raw && typeof raw === "object" ? raw : {};
+          const input = { ...DEFAULT_MACHI_TUNING, ...stored };
+          const d = DEFAULT_MACHI_TUNING;
+          const within = (key) => numberWithin(input[key], d[key], MACHI_DOF_LIMITS[key].min, MACHI_DOF_LIMITS[key].max);
+          return {
+            scene: SCENE_CHOICES.includes(input.scene) ? input.scene : d.scene,
+            timeOfDay: MACHI_TIMES_OF_DAY.includes(input.timeOfDay) ? input.timeOfDay : d.timeOfDay,
+            weather: MACHI_WEATHERS.includes(input.weather) ? input.weather : d.weather,
+            camera: MACHI_CAMERA_MODES.includes(input.camera) ? input.camera : d.camera,
+            views: normalizeMachiViews(stored.views, stored.view),
+            motion: typeof input.motion === "boolean" ? input.motion : d.motion,
+            motionSpeed: numberWithin(input.motionSpeed, d.motionSpeed, MACHI_MOTION_SPEED_LIMITS.min, MACHI_MOTION_SPEED_LIMITS.max),
+            aperture: within("aperture"),
+            dof: within("dof"),
+            dofRange: within("dofRange"),
+            tiltShift: within("tiltShift"),
+            focus: MACHI_FOCUS_MODES.includes(input.focus) ? input.focus : d.focus,
+            focusOffset: within("focusOffset"),
+            simulatedBeat: typeof input.simulatedBeat === "boolean" ? input.simulatedBeat : d.simulatedBeat,
+            quality: normalizeMachiQuality(input.quality)
+          };
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/machi/tuning.ts
+    var tuning_exports9 = {};
+    __export(tuning_exports9, {
+      default: () => tuning_default9
+    });
+    var tuning_default9;
+    var init_tuning9 = __esm({
+      "folia/src/components/visualizer/machi/tuning.ts"() {
+        init_tuningDefinition();
+        init_machiTuning();
+        init_types3();
+        tuning_default9 = defineVisualizerTuning({
+          mode: "machi",
+          defaults: DEFAULT_MACHI_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            scene: modChoice(["auto", ...MACHI_SCENE_IDS]),
+            timeOfDay: modChoice(MACHI_TIMES_OF_DAY),
+            weather: modChoice(MACHI_WEATHERS),
+            camera: modChoice(MACHI_CAMERA_MODES),
+            motion: MOD_SWITCH,
+            motionSpeed: modNumber(MACHI_MOTION_SPEED_LIMITS.min, MACHI_MOTION_SPEED_LIMITS.max),
+            aperture: modNumber(MACHI_DOF_LIMITS.aperture.min, MACHI_DOF_LIMITS.aperture.max),
+            dof: modNumber(MACHI_DOF_LIMITS.dof.min, MACHI_DOF_LIMITS.dof.max),
+            dofRange: modNumber(MACHI_DOF_LIMITS.dofRange.min, MACHI_DOF_LIMITS.dofRange.max),
+            tiltShift: modNumber(MACHI_DOF_LIMITS.tiltShift.min, MACHI_DOF_LIMITS.tiltShift.max),
+            focus: modChoice(MACHI_FOCUS_MODES),
+            focusOffset: modNumber(MACHI_DOF_LIMITS.focusOffset.min, MACHI_DOF_LIMITS.focusOffset.max),
+            simulatedBeat: MOD_SWITCH
+          },
+          settingsKey: "machiTuning",
+          settingsSetterKey: "handleSetMachiTuning",
+          settingsResetterKey: "handleResetMachiTuning",
+          storage: {
+            key: "machi_tuning",
+            read: normalizeMachiTuning,
+            // 先合并再归一化：设置面板、导入、同步、Folium 走同一套校验。
+            merge: (held2, patch) => normalizeMachiTuning({ ...held2, ...patch }),
+            resetNotice: "notifications.machiReset"
+          }
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/metaphor/types.ts
+    var METAPHOR_LIMITS, METAPHOR_BOOLEAN_KEYS, DEFAULT_METAPHOR_TUNING;
+    var init_types4 = __esm({
+      "folia/src/components/visualizer/metaphor/types.ts"() {
+        init_lyricRenderQuality();
+        METAPHOR_LIMITS = {
+          cutPace: { min: 0.4, max: 2 },
+          cameraMotion: { min: 0, max: 2 },
+          flow: { min: 0, max: 2 },
+          blobs: { min: 0, max: 2 },
+          halftone: { min: 0.5, max: 2.5 },
+          grain: { min: 0, max: 2 }
+        };
+        METAPHOR_BOOLEAN_KEYS = ["negative", "flip", "keywordColors", "transitions"];
+        DEFAULT_METAPHOR_TUNING = {
+          render: DEFAULT_LYRIC_RENDER_OVERRIDE,
+          cutPace: 1,
+          cameraMotion: 1,
+          flow: 1,
+          blobs: 1,
+          halftone: 1,
+          grain: 1,
+          negative: true,
+          flip: false,
+          keywordColors: false,
+          transitions: true
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/metaphor/tuning.ts
+    var tuning_exports10 = {};
+    __export(tuning_exports10, {
+      default: () => tuning_default10,
+      normalizeMetaphorTuning: () => normalizeMetaphorTuning
+    });
+    var normalizeMetaphorTuning, tuning_default10;
+    var init_tuning10 = __esm({
+      "folia/src/components/visualizer/metaphor/tuning.ts"() {
+        init_lyricRenderQuality();
+        init_tuningDefinition();
+        init_types4();
+        normalizeMetaphorTuning = (stored) => {
+          const values = stored && typeof stored === "object" ? stored : {};
+          const base = DEFAULT_METAPHOR_TUNING;
+          const numbers = Object.fromEntries(Object.keys(METAPHOR_LIMITS).map((key) => [
+            key,
+            numberWithin(values[key], base[key], METAPHOR_LIMITS[key].min, METAPHOR_LIMITS[key].max)
+          ]));
+          const switches = Object.fromEntries(METAPHOR_BOOLEAN_KEYS.map((key) => [
+            key,
+            typeof values[key] === "boolean" ? values[key] : base[key]
+          ]));
+          return { render: normalizeLyricRenderOverride(values.render), ...numbers, ...switches };
+        };
+        tuning_default10 = defineVisualizerTuning({
+          mode: "metaphor",
+          defaults: DEFAULT_METAPHOR_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            ...Object.fromEntries(Object.entries(METAPHOR_LIMITS).map(([key, { min, max }]) => [key, modNumber(min, max)])),
+            negative: MOD_SWITCH,
+            flip: MOD_SWITCH,
+            keywordColors: MOD_SWITCH,
+            transitions: MOD_SWITCH
+          },
+          settingsKey: "metaphorTuning",
+          settingsSetterKey: "handleSetMetaphorTuning",
+          settingsResetterKey: "handleResetMetaphorTuning",
+          storage: {
+            key: "metaphor_tuning",
+            read: normalizeMetaphorTuning,
+            // 先合并再归一化：设置面板、导入、同步、Folium 走同一套校验。
+            merge: (held2, patch) => normalizeMetaphorTuning({ ...held2, ...patch }),
+            resetNotice: "notifications.metaphorReset"
+          }
+        });
+      }
+    });
+  
+    // folia/src/services/monetPortraitImage.ts
+    var isSupportedMonetPortraitFile, buildStoredMonetPortraitImage, saveMonetPortraitImage, clearMonetPortraitImage;
+    var init_monetPortraitImage = __esm({
+      "folia/src/services/monetPortraitImage.ts"() {
+        isSupportedMonetPortraitFile = (_file) => false;
+        buildStoredMonetPortraitImage = (_file) => ({ id: "", url: "" });
+        saveMonetPortraitImage = async (_image) => void 0;
+        clearMonetPortraitImage = async () => void 0;
+      }
+    });
+  
+    // folia/src/components/visualizer/monet/portraitUpload.ts
+    var monetPortraitActions;
+    var init_portraitUpload = __esm({
+      "folia/src/components/visualizer/monet/portraitUpload.ts"() {
+        init_config();
+        init_monetPortraitImage();
+        init_useStatusMessageStore();
+        init_useVisualizerAssetStore();
+        monetPortraitActions = ({ held: held2, hold }) => ({
+          handleUploadMonetPortraitImage: async (files) => {
+            const file = files[0];
+            if (!file) {
+              return { ok: false, error: config_default.t("notifications.selectImageFile") };
+            }
+            if (!isSupportedMonetPortraitFile(file)) {
+              return { ok: false, error: config_default.t("notifications.unsupportedImageFormat") };
+            }
+            const image = buildStoredMonetPortraitImage(file);
+            await saveMonetPortraitImage(image);
+            useVisualizerAssetStore.setState({ storedMonetPortraitImage: image });
+            setStatusMessage({ type: "success", text: config_default.t("notifications.monetPortraitUpdated") });
+            return { ok: true };
+          },
+          handleClearMonetPortraitImage: async () => {
+            await clearMonetPortraitImage();
+            const prev = held2();
+            if (prev.portraitSource === "custom") {
+              hold({ ...prev, portraitSource: "cover" });
+            }
+            useVisualizerAssetStore.setState({
+              storedMonetPortraitImage: null,
+              monetPortraitImage: null
+            });
+            setStatusMessage({ type: "info", text: config_default.t("notifications.monetPortraitCleared") });
+          }
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/monet/tuning.ts
+    var tuning_exports11 = {};
+    __export(tuning_exports11, {
+      MONET_CUSTOM_DESCRIPTION_MAX_LENGTH: () => MONET_CUSTOM_DESCRIPTION_MAX_LENGTH,
+      default: () => tuning_default11,
+      resolveMonetChromeVisibility: () => resolveMonetChromeVisibility,
+      resolveStoredMonetTuning: () => resolveStoredMonetTuning
+    });
+    var fontScale, portraitSource, isChromeVisibility, resolveMonetChromeVisibility, MONET_CUSTOM_DESCRIPTION_MAX_LENGTH, customDescription, resolveStoredMonetTuning, tuning_default11;
+    var init_tuning11 = __esm({
+      "folia/src/components/visualizer/monet/tuning.ts"() {
+        init_types();
+        init_lyricRenderQuality();
+        init_tuningDefinition();
+        init_portraitUpload();
+        fontScale = (value, fallback) => {
+          if (!Number.isFinite(value)) {
+            return fallback;
+          }
+          return Math.min(1.5, Math.max(0.7, value));
+        };
+        portraitSource = (value) => value === "custom" || value === "none" ? value : DEFAULT_MONET_TUNING.portraitSource;
+        isChromeVisibility = (value) => MONET_CHROME_VISIBILITIES.includes(value);
+        resolveMonetChromeVisibility = (visibility, shown, fallback = "auto") => {
+          if (shown === false) return "hidden";
+          if (isChromeVisibility(visibility)) return visibility;
+          if (shown === true && fallback === "hidden") return "auto";
+          return fallback;
+        };
+        MONET_CUSTOM_DESCRIPTION_MAX_LENGTH = 120;
+        customDescription = (value) => typeof value === "string" ? value.slice(0, MONET_CUSTOM_DESCRIPTION_MAX_LENGTH) : "";
+        resolveStoredMonetTuning = (parsed) => {
+          const descriptionVisibility = resolveMonetChromeVisibility(parsed.descriptionVisibility, parsed.showDescription);
+          const portraitHangerVisibility = resolveMonetChromeVisibility(parsed.portraitHangerVisibility, parsed.showPortraitDragHanger);
+          return {
+            keywordColoringEnabled: parsed.keywordColoringEnabled ?? DEFAULT_MONET_TUNING.keywordColoringEnabled,
+            showDescription: descriptionVisibility !== "hidden",
+            descriptionVisibility,
+            showAudioVisualization: parsed.showAudioVisualization ?? DEFAULT_MONET_TUNING.showAudioVisualization,
+            audioStyle: parsed.audioStyle === "line" ? "line" : DEFAULT_MONET_TUNING.audioStyle,
+            fontScale: fontScale(
+              parsed.fontScale ?? DEFAULT_MONET_TUNING.fontScale,
+              DEFAULT_MONET_TUNING.fontScale
+            ),
+            portraitSource: portraitSource(parsed.portraitSource),
+            portraitOffsetX: typeof parsed.portraitOffsetX === "number" ? Math.min(0, Math.max(-150, parsed.portraitOffsetX)) : DEFAULT_MONET_TUNING.portraitOffsetX ?? 0,
+            portraitStyle: parsed.portraitStyle === "rectangular" ? "rectangular" : DEFAULT_MONET_TUNING.portraitStyle,
+            showPortraitDragHanger: portraitHangerVisibility !== "hidden",
+            portraitHangerVisibility,
+            // 镜像与自定义描述（#1124）：旧存档没有这两项，就是原来的方向和主题自带的描述。
+            mirrorLayout: typeof parsed.mirrorLayout === "boolean" ? parsed.mirrorLayout : DEFAULT_MONET_TUNING.mirrorLayout ?? false,
+            customDescription: customDescription(parsed.customDescription),
+            // 分辨率覆盖（#929）：旧存档没有这一项就是全跟随全局。
+            render: normalizeLyricRenderOverride(parsed.render)
+          };
+        };
+        tuning_default11 = defineVisualizerTuning({
+          mode: "monet",
+          defaults: DEFAULT_MONET_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            keywordColoringEnabled: MOD_SWITCH,
+            showDescription: MOD_SWITCH,
+            descriptionVisibility: modChoice(MONET_CHROME_VISIBILITIES),
+            portraitHangerVisibility: modChoice(MONET_CHROME_VISIBILITIES),
+            showAudioVisualization: MOD_SWITCH,
+            audioStyle: modChoice(["bar", "line"]),
+            fontScale: modNumber(0.7, 1.5),
+            portraitStyle: modChoice(["square", "rectangular"]),
+            mirrorLayout: MOD_SWITCH
+          },
+          settingsKey: "monetTuning",
+          settingsSetterKey: "handleSetMonetTuning",
+          settingsResetterKey: "handleResetMonetTuning",
+          storage: {
+            key: "monet_tuning",
+            read: resolveStoredMonetTuning,
+            // A patch that sets only an on/off switch moves its three-way visibility with it (resolveMonetChromeVisibility).
+            // The switch is set from the result, so the held one cannot override a visibility the patch chose.
+            merge: (held2, patch) => {
+              const descriptionVisibility = resolveMonetChromeVisibility(patch.descriptionVisibility, patch.showDescription, held2.descriptionVisibility);
+              const portraitHangerVisibility = resolveMonetChromeVisibility(patch.portraitHangerVisibility, patch.showPortraitDragHanger, held2.portraitHangerVisibility);
+              return resolveStoredMonetTuning({
+                ...held2,
+                ...patch,
+                descriptionVisibility,
+                showDescription: descriptionVisibility !== "hidden",
+                portraitHangerVisibility,
+                showPortraitDragHanger: portraitHangerVisibility !== "hidden"
+              });
+            },
+            resetNotice: "notifications.monetReset",
+            actions: monetPortraitActions
+          },
+          // The portrait is dragged on the stage itself: the renderer reports the new offset through onMonetTuningChange.
+          apply: (props, tuning) => ({ ...props, monetTuning: tuning, onMonetTuningChange: props.onMonetTuningChange ?? props.onVisualizerTuningChange })
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/types.ts
+    var NEBBIA_APPEAR_STYLES, NEBBIA_FADE_STYLES, NEBBIA_LAYOUTS, NEBBIA_SCENERY, NEBBIA_RAIN, NEBBIA_BEHIND, NEBBIA_GLASS, NEBBIA_GLASS_FOR, NEBBIA_MAX_JELLIES, NEBBIA_LIMITS, DEFAULT_NEBBIA_TUNING;
+    var init_types5 = __esm({
+      "folia/src/components/visualizer/nebbia/types.ts"() {
+        NEBBIA_APPEAR_STYLES = ["write", "fade", "breath"];
+        NEBBIA_FADE_STYLES = ["fog", "fingers"];
+        NEBBIA_LAYOUTS = ["ribbon", "lines2", "lines3", "cross", "pillar", "header", "badge", "columns", "orbit"];
+        NEBBIA_SCENERY = ["spot", "buildings", "lights", "cars", "road"];
+        NEBBIA_RAIN = ["slant", "straight", "off"];
+        NEBBIA_BEHIND = ["night", "aquarium", "backdrop"];
+        NEBBIA_GLASS = ["rain", "dew", "snow"];
+        NEBBIA_GLASS_FOR = { night: "rain", aquarium: "dew" };
+        NEBBIA_MAX_JELLIES = 24;
+        NEBBIA_LIMITS = {
+          jitter: { min: 0, max: 1.5 },
+          warp: { min: 0, max: 1.5 },
+          mist: { min: 0.2, max: 1 },
+          hold: { min: 0, max: 6 },
+          refog: { min: 0.5, max: 12 },
+          strokeWidth: { min: 0.04, max: 0.16 },
+          writeSpeed: { min: 0.4, max: 2.5 },
+          doodle: { min: 0, max: 1 },
+          busSpeed: { min: 0, max: 3 },
+          neon: { min: 0, max: 2 },
+          spot: { min: 0, max: 2 },
+          spotX: { min: 0, max: 1 },
+          rainHit: { min: 0, max: 3 },
+          rainBig: { min: 0, max: 2 },
+          bump: { min: 0, max: 2.5 },
+          jellies: { min: 0, max: NEBBIA_MAX_JELLIES },
+          jellySize: { min: 0.5, max: 1.8 },
+          bubbles: { min: 0, max: 1 },
+          dew: { min: 0, max: 1.5 },
+          dewSize: { min: 0.5, max: 2 },
+          dewGlint: { min: 0, max: 2 },
+          snow: { min: 0, max: 3 },
+          snowSize: { min: 0.5, max: 2 },
+          snowMelt: { min: 0.25, max: 3 }
+        };
+        DEFAULT_NEBBIA_TUNING = {
+          render: { scale: "global", antialias: "global" },
+          appear: ["write", "fade"],
+          fade: ["fog"],
+          layouts: [...NEBBIA_LAYOUTS],
+          behind: "night",
+          glass: "rain",
+          scenery: [...NEBBIA_SCENERY],
+          rain: "slant",
+          credits: true,
+          jitter: 0.6,
+          warp: 0.6,
+          mist: 0.75,
+          hold: 1.2,
+          refog: 4,
+          strokeWidth: 0.09,
+          writeSpeed: 1,
+          doodle: 0.3,
+          busSpeed: 1,
+          neon: 1,
+          spot: 0.5,
+          spotX: 0.8,
+          rainHit: 1,
+          rainBig: 1,
+          bump: 1,
+          jellies: 16,
+          jellySize: 1,
+          bubbles: 0.6,
+          dew: 1,
+          dewSize: 1,
+          dewGlint: 1,
+          snow: 1,
+          snowSize: 1,
+          snowMelt: 1
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/tuning.ts
+    var tuning_exports12 = {};
+    __export(tuning_exports12, {
+      default: () => tuning_default12,
+      normalizeNebbiaTuning: () => normalizeNebbiaTuning
+    });
+    var subsetOf, LEGACY_APPEAR, LEGACY_FADE, readRender, normalizeNebbiaTuning, tuning_default12;
+    var init_tuning12 = __esm({
+      "folia/src/components/visualizer/nebbia/tuning.ts"() {
+        init_lyricRenderQuality();
+        init_tuningDefinition();
+        init_types5();
+        subsetOf = (choices, value, fallback) => {
+          const picked = Array.isArray(value) ? choices.filter((c) => value.includes(c)) : [];
+          return picked.length ? picked : [...fallback];
+        };
+        LEGACY_APPEAR = { auto: ["write", "fade"], write: ["write"], fade: ["fade"] };
+        LEGACY_FADE = { fog: ["fog"], fingers: ["fingers"], mix: ["fog", "fingers"] };
+        readRender = (render, legacyResolution) => {
+          if (render !== void 0) return normalizeLyricRenderOverride(render);
+          const override = normalizeLyricRenderOverride(null);
+          if (legacyResolution === void 0) return override;
+          const resolution = numberWithin(legacyResolution, 1, 0.5, 2);
+          if (resolution === 1) return override;
+          const scale = LYRIC_RENDER_SCALES.reduce(
+            (best, next) => Math.abs(next - resolution) <= Math.abs(best - resolution) ? next : best,
+            LYRIC_RENDER_SCALES[0]
+          );
+          return { ...override, scale };
+        };
+        normalizeNebbiaTuning = (stored) => {
+          const values = stored && typeof stored === "object" ? stored : {};
+          const base = DEFAULT_NEBBIA_TUNING;
+          const numbers = Object.fromEntries(Object.keys(NEBBIA_LIMITS).map((key) => [
+            key,
+            numberWithin(values[key], base[key], NEBBIA_LIMITS[key].min, NEBBIA_LIMITS[key].max)
+          ]));
+          const appear = values.appear ?? LEGACY_APPEAR[String(values.appearMode)];
+          const fade = values.fade ?? LEGACY_FADE[String(values.fadeMode)];
+          const behind = NEBBIA_BEHIND.find((b) => b === values.behind) ?? base.behind;
+          return {
+            render: readRender(values.render, values.resolution),
+            appear: subsetOf(NEBBIA_APPEAR_STYLES, appear, base.appear),
+            fade: subsetOf(NEBBIA_FADE_STYLES, fade, base.fade),
+            layouts: subsetOf(NEBBIA_LAYOUTS, values.layouts, base.layouts),
+            behind,
+            // 没存过玻璃（旧的 tuning）时按窗外的默认搭配
+            glass: NEBBIA_GLASS.find((g) => g === values.glass) ?? NEBBIA_GLASS_FOR[behind] ?? base.glass,
+            // 窗外可以全关：只有没存过（旧的 tuning）才用默认
+            scenery: Array.isArray(values.scenery) ? NEBBIA_SCENERY.filter((c) => values.scenery.includes(c)) : [...base.scenery],
+            rain: NEBBIA_RAIN.find((r) => r === values.rain) ?? base.rain,
+            credits: typeof values.credits === "boolean" ? values.credits : base.credits,
+            ...numbers
+          };
+        };
+        tuning_default12 = defineVisualizerTuning({
+          mode: "nebbia",
+          defaults: DEFAULT_NEBBIA_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            behind: modChoice(NEBBIA_BEHIND),
+            glass: modChoice(NEBBIA_GLASS),
+            rain: modChoice(NEBBIA_RAIN),
+            credits: MOD_SWITCH,
+            ...Object.fromEntries(Object.entries(NEBBIA_LIMITS).map(([key, { min, max }]) => [key, modNumber(min, max)])),
+            // A count of jellyfish: whole ones, as the panel's slider steps.
+            jellies: modNumber(NEBBIA_LIMITS.jellies.min, NEBBIA_LIMITS.jellies.max, 1)
+          },
+          settingsKey: "nebbiaTuning",
+          settingsSetterKey: "handleSetNebbiaTuning",
+          settingsResetterKey: "handleResetNebbiaTuning",
+          storage: {
+            key: "nebbia_tuning",
+            read: normalizeNebbiaTuning,
+            // 先合并再归一化：设置面板、导入、同步走同一套校验。
+            // 导入或同步来的旧配置只有 resolution、没有 render：先迁成 render，不然 held 里已有的 render 会把它盖掉。
+            merge: (held2, patch) => {
+              const legacyResolution = patch.resolution;
+              const migrated = patch.render === void 0 && legacyResolution !== void 0 ? { ...patch, render: readRender(void 0, legacyResolution) } : patch;
+              return normalizeNebbiaTuning({ ...held2, ...migrated });
+            },
+            resetNotice: "notifications.nebbiaReset"
+          }
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/partita/tuning.ts
+    var tuning_exports13 = {};
+    __export(tuning_exports13, {
+      default: () => tuning_default13
+    });
+    var stagger, resolve2, tuning_default13;
+    var init_tuning13 = __esm({
+      "folia/src/components/visualizer/partita/tuning.ts"() {
+        init_types();
+        init_tuningDefinition();
+        stagger = (value, fallback) => Number.isFinite(value) ? Math.min(180, Math.max(0, value)) : fallback;
+        resolve2 = (values, base) => {
+          const rawMin = stagger(values.staggerMin ?? base.staggerMin, base.staggerMin);
+          const rawMax = stagger(values.staggerMax ?? base.staggerMax, base.staggerMax);
+          return {
+            showGuideLines: values.showGuideLines ?? base.showGuideLines,
+            useSemanticLayout: values.useSemanticLayout ?? base.useSemanticLayout,
+            staggerMin: Math.min(rawMin, rawMax),
+            staggerMax: Math.max(rawMin, rawMax),
+            avoidOverlap: values.avoidOverlap ?? base.avoidOverlap
+          };
+        };
+        tuning_default13 = defineVisualizerTuning({
+          mode: "partita",
+          defaults: DEFAULT_PARTITA_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            showGuideLines: MOD_SWITCH,
+            useSemanticLayout: MOD_SWITCH,
+            staggerMin: modNumber(0, 180),
+            staggerMax: modNumber(0, 180),
+            avoidOverlap: MOD_SWITCH
+          },
+          // As the panel's sliders (settingsPanels.tsx): one end moved past the other takes it along, rather than
+          // the merge swapping the two. Both ends given are put in order by the merge.
+          modPatch: (held2, patch) => {
+            if (patch.staggerMin !== void 0 && patch.staggerMax === void 0 && patch.staggerMin > held2.staggerMax) {
+              return { ...patch, staggerMax: patch.staggerMin };
+            }
+            if (patch.staggerMax !== void 0 && patch.staggerMin === void 0 && patch.staggerMax < held2.staggerMin) {
+              return { ...patch, staggerMin: patch.staggerMax };
+            }
+            return patch;
+          },
+          settingsKey: "partitaTuning",
+          settingsSetterKey: "handleSetPartitaTuning",
+          settingsResetterKey: "handleResetPartitaTuning",
+          storage: {
+            key: "partita_tuning",
+            read: (stored) => resolve2(stored, DEFAULT_PARTITA_TUNING),
+            merge: (held2, patch) => resolve2(patch, held2),
+            resetNotice: "notifications.partitaReset"
+          },
+          apply: (props, tuning) => ({ ...props, partitaTuning: tuning })
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/pendolo/pendoloDialProjection.ts
+    var PENDOLO_TILT_LIMIT_DEG, PENDOLO_HUB_VIEW_HEIGHT_MIN, PENDOLO_HUB_VIEW_HEIGHT_MAX, PENDOLO_HUB_VIEW_BACK_MIN, PENDOLO_HUB_VIEW_BACK_MAX;
+    var init_pendoloDialProjection = __esm({
+      "folia/src/components/visualizer/pendolo/pendoloDialProjection.ts"() {
+        PENDOLO_TILT_LIMIT_DEG = 70;
+        PENDOLO_HUB_VIEW_HEIGHT_MIN = 0.4;
+        PENDOLO_HUB_VIEW_HEIGHT_MAX = 3;
+        PENDOLO_HUB_VIEW_BACK_MIN = 0.2;
+        PENDOLO_HUB_VIEW_BACK_MAX = 3;
+      }
+    });
+  
+    // folia/src/components/visualizer/pendolo/tuning.ts
+    var tuning_exports14 = {};
+    __export(tuning_exports14, {
+      default: () => tuning_default14
+    });
+    var resolve3, tuning_default14;
+    var init_tuning14 = __esm({
+      "folia/src/components/visualizer/pendolo/tuning.ts"() {
+        init_types();
+        init_lyricRenderQuality();
+        init_pendoloDialProjection();
+        init_tuningDefinition();
+        resolve3 = (values, base) => ({
+          // 分辨率与抗锯齿（#929）：旧存档没有这一项，就是全跟随全局；不认识的值回到「跟随全局」。
+          render: values.render === void 0 ? base.render ?? DEFAULT_PENDOLO_TUNING.render : normalizeLyricRenderOverride(values.render),
+          arcRadius: numberWithin(values.arcRadius, base.arcRadius, 0.25, 0.8),
+          arcAngleDeg: numberWithin(values.arcAngleDeg, base.arcAngleDeg, 40, 160),
+          wheelCenterX: numberWithin(values.wheelCenterX, base.wheelCenterX, -0.3, 0.5),
+          wheelCenterY: numberWithin(values.wheelCenterY, base.wheelCenterY, 0.2, 0.8),
+          tickSnappiness: numberWithin(values.tickSnappiness, base.tickSnappiness, 0.5, 2),
+          activeScale: numberWithin(values.activeScale, base.activeScale, 1, 1.6),
+          showGearDecor: values.showGearDecor === "none" || values.showGearDecor === "subtle" || values.showGearDecor === "full" ? values.showGearDecor : base.showGearDecor,
+          showCenterGradient: typeof values.showCenterGradient === "boolean" ? values.showCenterGradient : base.showCenterGradient ?? DEFAULT_PENDOLO_TUNING.showCenterGradient,
+          showCoverOnWatchFace: typeof values.showCoverOnWatchFace === "boolean" ? values.showCoverOnWatchFace : base.showCoverOnWatchFace ?? DEFAULT_PENDOLO_TUNING.showCoverOnWatchFace,
+          enableLineGlow: typeof values.enableLineGlow === "boolean" ? values.enableLineGlow : base.enableLineGlow ?? DEFAULT_PENDOLO_TUNING.enableLineGlow,
+          mirrorLayout: typeof values.mirrorLayout === "boolean" ? values.mirrorLayout : base.mirrorLayout ?? DEFAULT_PENDOLO_TUNING.mirrorLayout,
+          tiltDeg: numberWithin(values.tiltDeg, base.tiltDeg ?? 0, -PENDOLO_TILT_LIMIT_DEG, PENDOLO_TILT_LIMIT_DEG),
+          tiltAxisDeg: numberWithin(values.tiltAxisDeg, base.tiltAxisDeg ?? 0, -90, 90),
+          parallaxDepth: numberWithin(values.parallaxDepth, base.parallaxDepth ?? DEFAULT_PENDOLO_TUNING.parallaxDepth ?? 1, 0, 2),
+          hubView: typeof values.hubView === "boolean" ? values.hubView : base.hubView ?? DEFAULT_PENDOLO_TUNING.hubView,
+          hubViewHeight: numberWithin(
+            values.hubViewHeight,
+            base.hubViewHeight ?? DEFAULT_PENDOLO_TUNING.hubViewHeight ?? 1.4,
+            PENDOLO_HUB_VIEW_HEIGHT_MIN,
+            PENDOLO_HUB_VIEW_HEIGHT_MAX
+          ),
+          hubViewBack: numberWithin(
+            values.hubViewBack,
+            base.hubViewBack ?? DEFAULT_PENDOLO_TUNING.hubViewBack ?? 1.2,
+            PENDOLO_HUB_VIEW_BACK_MIN,
+            PENDOLO_HUB_VIEW_BACK_MAX
+          )
+        });
+        tuning_default14 = defineVisualizerTuning({
+          mode: "pendolo",
+          defaults: DEFAULT_PENDOLO_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            wheelCenterX: modNumber(-0.2, 0.4),
+            arcRadius: modNumber(0.25, 0.8),
+            arcAngleDeg: modNumber(40, 160),
+            tickSnappiness: modNumber(0.5, 2),
+            activeScale: modNumber(1, 1.6),
+            showGearDecor: modChoice(["none", "subtle", "full"]),
+            showCenterGradient: MOD_SWITCH,
+            showCoverOnWatchFace: MOD_SWITCH,
+            enableLineGlow: MOD_SWITCH,
+            mirrorLayout: MOD_SWITCH,
+            tiltDeg: modNumber(-PENDOLO_TILT_LIMIT_DEG, PENDOLO_TILT_LIMIT_DEG),
+            tiltAxisDeg: modNumber(-90, 90),
+            parallaxDepth: modNumber(0, 2),
+            hubView: MOD_SWITCH,
+            hubViewHeight: modNumber(PENDOLO_HUB_VIEW_HEIGHT_MIN, PENDOLO_HUB_VIEW_HEIGHT_MAX),
+            hubViewBack: modNumber(PENDOLO_HUB_VIEW_BACK_MIN, PENDOLO_HUB_VIEW_BACK_MAX)
+          },
+          settingsKey: "pendoloTuning",
+          settingsSetterKey: "handleSetPendoloTuning",
+          settingsResetterKey: "handleResetPendoloTuning",
+          storage: {
+            key: "pendolo_tuning",
+            read: (stored) => resolve3(stored, DEFAULT_PENDOLO_TUNING),
+            merge: (held2, patch) => resolve3(patch, held2),
+            resetNotice: "notifications.pendoloReset"
+          },
+          apply: (props, tuning) => ({ ...props, pendoloTuning: tuning })
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/sonnet/tuning.ts
+    var tuning_exports15 = {};
+    __export(tuning_exports15, {
+      default: () => tuning_default15
+    });
+    var switchOr, resolve4, tuning_default15;
+    var init_tuning15 = __esm({
+      "folia/src/components/visualizer/sonnet/tuning.ts"() {
+        init_types();
+        init_lyricRenderQuality();
+        init_tuningDefinition();
+        switchOr = (value, fallback) => typeof value === "boolean" ? value : fallback;
+        resolve4 = (values, base) => ({
+          // 分辨率与抗锯齿的覆盖（#929）：旧存档没有这项就是全跟随全局；只改一半的补丁保留另一半，不认识的值回到「跟随全局」。
+          render: normalizeLyricRenderOverride({ ...base.render, ...values.render ?? {} }),
+          cameraIntensity: numberWithin(values.cameraIntensity, base.cameraIntensity, 0, 2),
+          typographyMotion: numberWithin(values.typographyMotion, base.typographyMotion, 0, 2),
+          mgDensity: numberWithin(values.mgDensity, base.mgDensity, 0, 2),
+          showOnlyText: switchOr(values.showOnlyText, base.showOnlyText),
+          showGuide: switchOr(values.showGuide, base.showGuide),
+          showBackgroundMg: switchOr(values.showBackgroundMg, base.showBackgroundMg),
+          showFixedGeo: switchOr(values.showFixedGeo, base.showFixedGeo),
+          showGiantDecorativeText: switchOr(values.showGiantDecorativeText, base.showGiantDecorativeText),
+          showBackgroundDecor: switchOr(values.showBackgroundDecor, base.showBackgroundDecor),
+          enableTransitions: switchOr(values.enableTransitions, base.enableTransitions),
+          outerFrameMode: values.outerFrameMode === "none" || values.outerFrameMode === "frame" || values.outerFrameMode === "full" ? values.outerFrameMode : base.outerFrameMode,
+          textureResolution: numberWithin(values.textureResolution, base.textureResolution, 0.5, 4),
+          postProcessEnabled: switchOr(values.postProcessEnabled, base.postProcessEnabled),
+          postProcessGrain: numberWithin(values.postProcessGrain, base.postProcessGrain, 0, 1),
+          postProcessContrast: numberWithin(values.postProcessContrast, base.postProcessContrast, 0, 1),
+          postProcessRgbShift: numberWithin(values.postProcessRgbShift, base.postProcessRgbShift, 0, 1),
+          postProcessHalftone: numberWithin(values.postProcessHalftone, base.postProcessHalftone, 0, 1),
+          postProcessVignette: numberWithin(values.postProcessVignette, base.postProcessVignette, 0, 2),
+          postProcessLensDistortion: numberWithin(values.postProcessLensDistortion, base.postProcessLensDistortion, 0, 2),
+          postProcessLensDispersion: numberWithin(values.postProcessLensDispersion, base.postProcessLensDispersion, 0, 1)
+        });
+        tuning_default15 = defineVisualizerTuning({
+          mode: "sonnet",
+          defaults: DEFAULT_SONNET_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            cameraIntensity: modNumber(0, 2),
+            typographyMotion: modNumber(0, 2),
+            mgDensity: modNumber(0, 2),
+            showOnlyText: MOD_SWITCH,
+            showGuide: MOD_SWITCH,
+            showBackgroundMg: MOD_SWITCH,
+            showFixedGeo: MOD_SWITCH,
+            showGiantDecorativeText: MOD_SWITCH,
+            showBackgroundDecor: MOD_SWITCH,
+            enableTransitions: MOD_SWITCH,
+            outerFrameMode: modChoice(["none", "frame", "full"]),
+            postProcessEnabled: MOD_SWITCH,
+            postProcessGrain: modNumber(0, 1),
+            postProcessContrast: modNumber(0, 1),
+            postProcessRgbShift: modNumber(0, 1),
+            postProcessHalftone: modNumber(0, 1),
+            postProcessVignette: modNumber(0, 2),
+            postProcessLensDistortion: modNumber(0, 2),
+            postProcessLensDispersion: modNumber(0, 1)
+          },
+          settingsKey: "sonnetTuning",
+          settingsSetterKey: "handleSetSonnetTuning",
+          settingsResetterKey: "handleResetSonnetTuning",
+          storage: {
+            key: "sonnet_tuning",
+            read: (stored) => resolve4(stored, DEFAULT_SONNET_TUNING),
+            merge: (held2, patch) => resolve4(patch, held2),
+            resetNotice: "notifications.sonnetReset"
+          },
+          apply: (props, tuning) => ({ ...props, sonnetTuning: tuning })
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/tempera/tuning.ts
+    var tuning_exports16 = {};
+    __export(tuning_exports16, {
+      default: () => tuning_default16,
+      resolveStoredTemperaTuning: () => resolveStoredTemperaTuning
+    });
+    var switchOr2, sanitizeLayerImages, resolve5, resolveStoredTemperaTuning, tuning_default16;
+    var init_tuning16 = __esm({
+      "folia/src/components/visualizer/tempera/tuning.ts"() {
+        init_types();
+        init_lyricRenderQuality();
+        init_tuningDefinition();
+        switchOr2 = (value, fallback) => typeof value === "boolean" ? value : fallback;
+        sanitizeLayerImages = (value) => {
+          if (!Array.isArray(value)) return [];
+          return value.flatMap((entry) => {
+            if (!entry || typeof entry !== "object") return [];
+            const record = entry;
+            if (typeof record.id !== "string" || !record.id) return [];
+            const align = record.align;
+            const verticalAlign = record.verticalAlign;
+            return [{
+              id: record.id,
+              name: typeof record.name === "string" ? record.name : record.id,
+              align: align === "left" || align === "center" || align === "right" || align === "free" ? align : DEFAULT_TEMPERA_LAYER_IMAGE.align,
+              verticalAlign: verticalAlign === "top" || verticalAlign === "center" || verticalAlign === "bottom" || verticalAlign === "free" ? verticalAlign : DEFAULT_TEMPERA_LAYER_IMAGE.verticalAlign,
+              scale: numberWithin(record.scale, DEFAULT_TEMPERA_LAYER_IMAGE.scale, 0.05, 2),
+              opacity: numberWithin(record.opacity, DEFAULT_TEMPERA_LAYER_IMAGE.opacity, 0, 1)
+            }];
+          }).slice(0, TEMPERA_MAX_LAYER_IMAGES);
+        };
+        resolve5 = (values, base) => ({
+          // 分辨率与抗锯齿的覆盖（#929）：旧存档没有这项就是全跟随全局；只改一半的补丁保留另一半，不认识的值回到「跟随全局」。
+          render: normalizeLyricRenderOverride({ ...base.render, ...values.render ?? {} }),
+          cameraIntensity: numberWithin(values.cameraIntensity, base.cameraIntensity, 0, 2),
+          glyphMotion: numberWithin(values.glyphMotion, base.glyphMotion, 0, 2),
+          wholeLineLyrics: switchOr2(values.wholeLineLyrics, base.wholeLineLyrics),
+          glyphSettleStretch: numberWithin(values.glyphSettleStretch, base.glyphSettleStretch, 0, 1),
+          depthOfField: numberWithin(values.depthOfField, base.depthOfField, 0, 2),
+          depthPan: numberWithin(values.depthPan, base.depthPan, 0, 2),
+          glyphDepth: numberWithin(values.glyphDepth, base.glyphDepth, 0, 2),
+          colorMode: values.colorMode === "duo" || values.colorMode === "mono" || values.colorMode === "gradient" ? values.colorMode : base.colorMode,
+          textInversion: switchOr2(values.textInversion, base.textInversion),
+          layerImages: values.layerImages ? sanitizeLayerImages(values.layerImages) : base.layerImages,
+          layerImageDepth: values.layerImageDepth === "front" || values.layerImageDepth === "back" ? values.layerImageDepth : base.layerImageDepth,
+          layerImageFrequency: numberWithin(values.layerImageFrequency, base.layerImageFrequency, 0, 1),
+          showBlocks: switchOr2(values.showBlocks, base.showBlocks),
+          showDecor: switchOr2(values.showDecor, base.showDecor),
+          showCornerMarks: switchOr2(values.showCornerMarks, base.showCornerMarks),
+          enableTransitions: switchOr2(values.enableTransitions, base.enableTransitions),
+          textureResolution: numberWithin(values.textureResolution, base.textureResolution, 0.5, 4),
+          postProcessEnabled: switchOr2(values.postProcessEnabled, base.postProcessEnabled),
+          postProcessTextureCompression: switchOr2(values.postProcessTextureCompression, base.postProcessTextureCompression),
+          postProcessGrain: numberWithin(values.postProcessGrain, base.postProcessGrain, 0, 1),
+          postProcessContrast: numberWithin(values.postProcessContrast, base.postProcessContrast, 0, 1),
+          postProcessRgbShift: numberWithin(values.postProcessRgbShift, base.postProcessRgbShift, 0, 1),
+          postProcessVignette: numberWithin(values.postProcessVignette, base.postProcessVignette, 0, 2),
+          postProcessLensDistortion: numberWithin(values.postProcessLensDistortion, base.postProcessLensDistortion, 0, 2)
+        });
+        resolveStoredTemperaTuning = (stored) => resolve5(stored, DEFAULT_TEMPERA_TUNING);
+        tuning_default16 = defineVisualizerTuning({
+          mode: "tempera",
+          defaults: DEFAULT_TEMPERA_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            cameraIntensity: modNumber(0, 2),
+            glyphMotion: modNumber(0, 2),
+            wholeLineLyrics: MOD_SWITCH,
+            glyphSettleStretch: modNumber(0, 1),
+            depthOfField: modNumber(0, 2),
+            depthPan: modNumber(0, 2),
+            glyphDepth: modNumber(0, 2),
+            colorMode: modChoice(["duo", "mono", "gradient"]),
+            showBlocks: MOD_SWITCH,
+            showDecor: MOD_SWITCH,
+            showCornerMarks: MOD_SWITCH,
+            textInversion: MOD_SWITCH,
+            layerImageDepth: modChoice(["back", "front"]),
+            layerImageFrequency: modNumber(0, 1),
+            enableTransitions: MOD_SWITCH,
+            postProcessEnabled: MOD_SWITCH,
+            postProcessGrain: modNumber(0, 1),
+            postProcessContrast: modNumber(0, 1),
+            postProcessRgbShift: modNumber(0, 1),
+            postProcessVignette: modNumber(0, 2),
+            postProcessLensDistortion: modNumber(0, 2)
+          },
+          settingsKey: "temperaTuning",
+          settingsSetterKey: "handleSetTemperaTuning",
+          settingsResetterKey: "handleResetTemperaTuning",
+          storage: {
+            key: "tempera_tuning",
+            read: resolveStoredTemperaTuning,
+            merge: (held2, patch) => resolve5(patch, held2),
+            resetNotice: "notifications.temperaReset"
+          },
+          // The renderer's resolution reallocates the Pixi backing surface: the sample stays on the saved
+          // one while its slider moves and takes the new one once it is saved.
+          // render（分辨率 / 抗锯齿覆盖，#929）不用这样留：那两行是下拉和分段按钮，选了就保存，没有拖动中的草稿；
+          // 而且样式窗口的小图是预览，本来就不跟这两个设置，改了只有窗口后面正在播的画面跟着变。
+          preview: (draft, saved) => ({ ...draft, textureResolution: saved.textureResolution }),
+          apply: (props, tuning) => ({ ...props, temperaTuning: tuning })
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/tilt/tuning.ts
+    var tuning_exports17 = {};
+    __export(tuning_exports17, {
+      default: () => tuning_default17
+    });
+    var resolve6, tuning_default17;
+    var init_tuning17 = __esm({
+      "folia/src/components/visualizer/tilt/tuning.ts"() {
+        init_types();
+        init_tuningDefinition();
+        resolve6 = (values, base) => ({
+          splitProbability: Math.min(1, Math.max(0, values.splitProbability ?? base.splitProbability)),
+          tiltStyleProbability: Math.min(1, Math.max(0, values.tiltStyleProbability ?? base.tiltStyleProbability)),
+          colorScheme: values.colorScheme ?? base.colorScheme
+        });
+        tuning_default17 = defineVisualizerTuning({
+          mode: "tilt",
+          defaults: DEFAULT_TILT_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            splitProbability: modNumber(0, 1),
+            tiltStyleProbability: modNumber(0, 1),
+            colorScheme: modChoice(["default", "swap", "accentAll", "primaryAll"])
+          },
+          settingsKey: "tiltTuning",
+          settingsSetterKey: "handleSetTiltTuning",
+          settingsResetterKey: "handleResetTiltTuning",
+          storage: {
+            key: "tilt_tuning",
+            read: (stored) => resolve6(stored, DEFAULT_TILT_TUNING),
+            merge: (held2, patch) => resolve6(patch, held2),
+            resetNotice: "notifications.tiltReset"
+          },
+          apply: (props, tuning) => ({ ...props, tiltTuning: tuning })
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/tune/tuning.ts
+    var tuning_exports18 = {};
+    __export(tuning_exports18, {
+      characters: () => characters,
+      default: () => tuning_default18,
+      defaults: () => defaults,
+      nextScene: () => nextScene,
+      normalizeCharacter: () => normalizeCharacter,
+      normalizeScene: () => normalizeScene,
+      sceneChoices: () => sceneChoices,
+      scenes: () => scenes
+    });
+    function normalizeCharacter(value) {
+      return characters.find((id) => id === value) ?? defaults.character;
+    }
+    function normalizeScene(value) {
+      return sceneChoices.find((id) => id === value) ?? defaults.scene;
+    }
+    function nextScene(current, shown) {
+      if (current === "auto") return scenes[((shown ?? -1) + 1) % scenes.length];
+      const at = scenes.indexOf(current);
+      return at === scenes.length - 1 ? "auto" : scenes[at + 1];
+    }
+    var characters, scenes, sceneChoices, defaults, normalize, tuning_default18;
+    var init_tuning18 = __esm({
+      "folia/src/components/visualizer/tune/tuning.ts"() {
+        init_tuningDefinition();
+        characters = ["original", "chatgpt", "claude", "deepseek", "gemini", "folia", "kimi", "glm"];
+        scenes = ["flight", "hills", "room", "snow"];
+        sceneChoices = ["auto", ...scenes];
+        defaults = { character: "original", scene: "auto", keywordColors: true };
+        normalize = (value) => ({
+          character: normalizeCharacter(value?.character),
+          scene: normalizeScene(value?.scene),
+          keywordColors: typeof value?.keywordColors === "boolean" ? value.keywordColors : defaults.keywordColors
+        });
+        tuning_default18 = defineVisualizerTuning({
+          mode: "tune",
+          defaults,
+          modKeys: { character: modChoice(characters), scene: modChoice(sceneChoices), keywordColors: MOD_SWITCH },
+          settingsKey: "tuneTuning",
+          settingsSetterKey: "handleSetTuneTuning",
+          settingsResetterKey: "handleResetTuneTuning",
+          storage: {
+            key: "tune_tuning",
+            read: (value) => normalize(value),
+            merge: (held2, patch) => normalize({ ...held2, ...patch }),
+            resetNotice: "notifications.tuneReset"
+          }
+        });
+      }
+    });
+  
     // src/folia-build/backgrounds-entry.tsx
     var backgrounds_entry_exports = {};
     __export(backgrounds_entry_exports, {
@@ -27,43 +2041,15 @@ function __mpBackgroundsBundle() {
       DEFAULT_SORA_BACKGROUND_TUNING: () => DEFAULT_SORA_BACKGROUND_TUNING,
       DEFAULT_VISUALIZER_BACKGROUND_MODE: () => DEFAULT_VISUALIZER_BACKGROUND_MODE,
       FirstFrameContext: () => FirstFrameContext,
+      OpeningContext: () => OpeningContext,
       VISUALIZER_BACKGROUND_MODE_IDS: () => VISUALIZER_BACKGROUND_MODE_IDS,
       VISUALIZER_BACKGROUND_REGISTRY: () => VISUALIZER_BACKGROUND_REGISTRY,
       VisualizerBackgroundRenderer: () => VisualizerBackgroundRenderer_default,
+      VisualizerRenderer: () => VisualizerRenderer_default,
       getVisualizerBackgroundRegistryEntry: () => getVisualizerBackgroundRegistryEntry,
-      hasVisualizerBackgroundMode: () => hasVisualizerBackgroundMode
+      hasVisualizerBackgroundMode: () => hasVisualizerBackgroundMode,
+      registerStyles: () => registerStyles
     });
-  
-    // folia/src/types/visualizerModes.ts
-    var BUILTIN_VISUALIZER_MODES = [
-      "cadenza",
-      "claddagh",
-      "classic",
-      "diorama",
-      "nebbia",
-      "fume",
-      "hanabi",
-      "lumiere",
-      "machi",
-      "monet",
-      "partita",
-      "pendolo",
-      "sonnet",
-      "still",
-      "tempera",
-      "tilt"
-    ];
-    var BUILTIN_VISUALIZER_BACKGROUND_MODES = [
-      "common",
-      "latent",
-      "monet",
-      "nomand",
-      "sora",
-      "url"
-    ];
-    var DEFAULT_VISUALIZER_BACKGROUND_MODE = "latent";
-    var VISUALIZER_MODE_SET = new Set(BUILTIN_VISUALIZER_MODES);
-    var VISUALIZER_BACKGROUND_MODE_SET = new Set(BUILTIN_VISUALIZER_BACKGROUND_MODES);
   
     // src/client/vendor/react-shim.js
     var BaseReact = globalThis.__MP_REACT__ || {};
@@ -110,6 +2096,141 @@ function __mpBackgroundsBundle() {
     var lazy = React.lazy;
     var PureComponent = React.PureComponent;
     var version = React.version;
+  
+    // folia/src/components/visualizer/useHandoffCover.ts
+    var keepHandoffCover = (kept, songHandoff, shownSeed, shownCoverUrl) => {
+      const revocable = !songHandoff && kept !== null && kept.coverUrl.startsWith("blob:") && kept.coverUrl !== shownCoverUrl;
+      const still = kept && kept.seed === shownSeed && !revocable ? kept : null;
+      if (still || !songHandoff?.coverUrl) return still;
+      return { seed: songHandoff.seed, coverUrl: songHandoff.coverUrl };
+    };
+    var useHandoffCover = (songHandoff, seed, coverUrl) => {
+      const [kept, setKept] = useState(null);
+      const next = keepHandoffCover(kept, songHandoff, songHandoff ? songHandoff.seed : seed, coverUrl);
+      if (next !== kept) setKept(next);
+      return next?.coverUrl ?? (songHandoff ? songHandoff.coverUrl : coverUrl);
+    };
+  
+    // folia/src/components/visualizer/styleTransition/firstFrame.ts
+    var FirstFrameContext = createContext(null);
+    var useFirstFrameDrawn = () => {
+      const report = useContext(FirstFrameContext);
+      useLayoutEffect(() => {
+        report?.claim();
+      }, [report]);
+      return useCallback(() => report?.drawn(), [report]);
+    };
+    var LayerUnseenContext = createContext(false);
+    var useLayerUnseen = () => useContext(LayerUnseenContext);
+  
+    // src/client/vendor/jsx-runtime-shim.js
+    var React2 = globalThis.__MP_REACT__ || {};
+    var createElement2 = React2.createElement;
+    var Fragment2 = React2.Fragment;
+    function build(type, props, key) {
+      const attributes = {};
+      let children;
+      for (const name of Object.keys(props || {})) {
+        if (name === "children") children = props[name];
+        else if (name === "key") continue;
+        else attributes[name] = props[name];
+      }
+      if (key !== void 0) attributes.key = key;
+      if (Array.isArray(children)) {
+        return createElement2.apply(null, [type, attributes].concat(children));
+      }
+      return children === void 0 ? createElement2(type, attributes) : createElement2(type, attributes, children);
+    }
+    function jsx(type, props, key) {
+      return build(type, props, key);
+    }
+    var jsxs = jsx;
+  
+    // src/folia-adapters/components/visualizer/registry.tsx
+    var entries = {};
+    var getVisualizerRegistryEntry = (mode) => entries[mode];
+    var OpeningContext = react_shim_default.createContext(void 0);
+    function useOpeningReport(onReady) {
+      const parent = useContext(FirstFrameContext);
+      const claimed = useRef(false);
+      const report = useMemo(() => ({
+        claim() {
+          claimed.current = true;
+          parent?.claim();
+        },
+        drawn() {
+          parent?.drawn();
+          onReady?.(true);
+        }
+      }), [parent, onReady]);
+      useLayoutEffect(() => {
+        if (!claimed.current) onReady?.(true);
+      }, [onReady]);
+      return report;
+    }
+    function registerStyles(styles, context) {
+      function StyleFrame({ children, onReady }) {
+        const report = useOpeningReport(onReady);
+        return context ? /* @__PURE__ */ jsx(context.Provider, { value: report, children }) : /* @__PURE__ */ jsx(Fragment2, { children });
+      }
+      for (const [id, entry] of Object.entries(styles)) {
+        if (entries[id]) continue;
+        entries[id] = {
+          ...entry,
+          render: (props) => /* @__PURE__ */ jsx(StyleFrame, { onReady: props.setFrameReady, children: entry.render(props) })
+        };
+      }
+    }
+  
+    // folia/src/components/visualizer/tuningRegistry.ts
+    var tuningModules = { cadenza: (init_tuning(), __toCommonJS(tuning_exports)), cappella: (init_tuning2(), __toCommonJS(tuning_exports2)), claddagh: (init_tuning3(), __toCommonJS(tuning_exports3)), classic: (init_tuning4(), __toCommonJS(tuning_exports4)), diorama: (init_tuning5(), __toCommonJS(tuning_exports5)), fume: (init_tuning6(), __toCommonJS(tuning_exports6)), hanabi: (init_tuning7(), __toCommonJS(tuning_exports7)), lumiere: (init_tuning8(), __toCommonJS(tuning_exports8)), machi: (init_tuning9(), __toCommonJS(tuning_exports9)), metaphor: (init_tuning10(), __toCommonJS(tuning_exports10)), monet: (init_tuning11(), __toCommonJS(tuning_exports11)), nebbia: (init_tuning12(), __toCommonJS(tuning_exports12)), partita: (init_tuning13(), __toCommonJS(tuning_exports13)), pendolo: (init_tuning14(), __toCommonJS(tuning_exports14)), sonnet: (init_tuning15(), __toCommonJS(tuning_exports15)), tempera: (init_tuning16(), __toCommonJS(tuning_exports16)), tilt: (init_tuning17(), __toCommonJS(tuning_exports17)), tune: (init_tuning18(), __toCommonJS(tuning_exports18)) };
+    var adapters = Object.values(tuningModules).map((module) => module.default);
+    var adaptersByMode = /* @__PURE__ */ new Map();
+    adapters.forEach((adapter) => {
+      if (adaptersByMode.has(adapter.mode)) {
+        throw new Error(`[VisualizerTuningRegistry] Duplicate adapter for "${adapter.mode}"`);
+      }
+      adaptersByMode.set(adapter.mode, adapter);
+    });
+    var applyVisualizerTuning = (mode, props, bundle) => {
+      const adapter = adaptersByMode.get(mode);
+      const tuning = bundle?.[mode];
+      const withBundle = bundle && props.visualizerTunings !== bundle ? { ...props, visualizerTunings: bundle } : props;
+      return adapter?.apply && tuning ? adapter.apply(withBundle, tuning) : withBundle;
+    };
+    var backgroundTuningModules = {};
+    var backgroundTunings = Object.values(backgroundTuningModules).map((module) => module.default);
+  
+    // folia/src/types/visualizerModes.ts
+    var BUILTIN_VISUALIZER_MODES = [
+      "cadenza",
+      "claddagh",
+      "classic",
+      "diorama",
+      "nebbia",
+      "fume",
+      "hanabi",
+      "lumiere",
+      "machi",
+      "monet",
+      "partita",
+      "pendolo",
+      "sonnet",
+      "still",
+      "tempera",
+      "tilt"
+    ];
+    var BUILTIN_VISUALIZER_BACKGROUND_MODES = [
+      "common",
+      "latent",
+      "monet",
+      "nomand",
+      "sora",
+      "url"
+    ];
+    var DEFAULT_VISUALIZER_BACKGROUND_MODE = "latent";
+    var VISUALIZER_MODE_SET = new Set(BUILTIN_VISUALIZER_MODES);
+    var VISUALIZER_BACKGROUND_MODE_SET = new Set(BUILTIN_VISUALIZER_BACKGROUND_MODES);
   
     // src/folia-adapters/shims/lucide-react.js
     var starPath = "M12 2.6l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.68l-5.9 3.1 1.13-6.58L2.45 9.54l6.6-.96L12 2.6z";
@@ -184,29 +2305,6 @@ function __mpBackgroundsBundle() {
       const index = values.indexOf(current);
       return values[(index + 1) % values.length] ?? values[0];
     };
-  
-    // src/client/vendor/jsx-runtime-shim.js
-    var React2 = globalThis.__MP_REACT__ || {};
-    var createElement2 = React2.createElement;
-    var Fragment2 = React2.Fragment;
-    function build(type, props, key) {
-      const attributes = {};
-      let children;
-      for (const name of Object.keys(props || {})) {
-        if (name === "children") children = props[name];
-        else if (name === "key") continue;
-        else attributes[name] = props[name];
-      }
-      if (key !== void 0) attributes.key = key;
-      if (Array.isArray(children)) {
-        return createElement2.apply(null, [type, attributes].concat(children));
-      }
-      return children === void 0 ? createElement2(type, attributes) : createElement2(type, attributes, children);
-    }
-    function jsx(type, props, key) {
-      return build(type, props, key);
-    }
-    var jsxs = jsx;
   
     // src/folia-adapters/shims/settings-card.tsx
     var SettingsKitThemeContext = react_shim_default.createContext(null);
@@ -286,18 +2384,6 @@ function __mpBackgroundsBundle() {
     // folia/src/components/visualizer/preview/frozenPicture.ts
     var ARRIVING_MARK = "data-picture-arriving";
   
-    // folia/src/components/visualizer/styleTransition/firstFrame.ts
-    var FirstFrameContext = createContext(null);
-    var useFirstFrameDrawn = () => {
-      const report = useContext(FirstFrameContext);
-      useLayoutEffect(() => {
-        report?.claim();
-      }, [report]);
-      return useCallback(() => report?.drawn(), [report]);
-    };
-    var LayerUnseenContext = createContext(false);
-    var useLayerUnseen = () => useContext(LayerUnseenContext);
-  
     // folia/src/utils/textMeasureCache.ts
     var rememberBounded = (cache, key, value, limit) => {
       if (!cache.has(key) && cache.size >= limit) {
@@ -306,6 +2392,13 @@ function __mpBackgroundsBundle() {
       }
       cache.set(key, value);
       return value;
+    };
+    var measurePrefixOffsets = (graphemes, measurePrefix) => {
+      const offsets = new Array(graphemes.length + 1).fill(0);
+      for (let count = 1; count <= graphemes.length; count += 1) {
+        offsets[count] = measurePrefix(graphemes.slice(0, count).join(""), count, offsets[count - 1]);
+      }
+      return offsets;
     };
   
     // folia/src/utils/colorMix.ts
@@ -428,9 +2521,9 @@ function __mpBackgroundsBundle() {
       const isAltIOSBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|YaBrowser|GSA/i.test(ua);
       return isAppleMobile && isWebKit && !isAltIOSBrowser;
     };
-    var buildSoftFocusCover = (coverUrl) => new Promise((resolve) => {
+    var buildSoftFocusCover = (coverUrl) => new Promise((resolve7) => {
       if (typeof document === "undefined") {
-        resolve(null);
+        resolve7(null);
         return;
       }
       const img = new Image();
@@ -447,7 +2540,7 @@ function __mpBackgroundsBundle() {
           const sourceCtx = sourceCanvas.getContext("2d");
           const outputCtx = outputCanvas.getContext("2d");
           if (!sourceCtx || !outputCtx) {
-            resolve(null);
+            resolve7(null);
             return;
           }
           const naturalWidth = img.naturalWidth || img.width;
@@ -502,13 +2595,13 @@ function __mpBackgroundsBundle() {
             );
           });
           outputCtx.globalAlpha = 1;
-          resolve(outputCanvas.toDataURL("image/jpeg", 0.72));
+          resolve7(outputCanvas.toDataURL("image/jpeg", 0.72));
         } catch (error2) {
           console.warn("[FluidBackground] Failed to build soft focus cover", error2);
-          resolve(null);
+          resolve7(null);
         }
       };
-      img.onerror = () => resolve(null);
+      img.onerror = () => resolve7(null);
       img.src = coverUrl;
     });
     var COVER_CANVAS_WIDTH = 320;
@@ -1228,66 +3321,8 @@ function __mpBackgroundsBundle() {
       }
     });
   
-    // folia/src/types.ts
-    var DEFAULT_MONET_BACKGROUND_TUNING = {
-      backgroundSource: "cover-derived",
-      backgroundLayout: "full-overlay",
-      backgroundBlurPx: 6,
-      backgroundOverlayOpacity: 0.74,
-      backgroundGrayscale: 0,
-      backgroundSaturation: 1.05,
-      backgroundWash: 0.34,
-      backgroundHalfPaneOffsetX: 0,
-      backgroundWashColorMode: "theme",
-      backgroundWashCustomColor: "#8fb7ff",
-      backgroundDriftEnabled: true,
-      backgroundDriftStrength: 0.5,
-      backgroundStreaksEnabled: true
-    };
-    var DEFAULT_NOMAND_BACKGROUND_TUNING = {
-      imageSource: "cover-derived",
-      effect: "dithering",
-      ditheringType: "8x8",
-      size: 3,
-      colorSteps: 4,
-      originalColors: false,
-      inverted: false,
-      flutedGlassSize: 0.5,
-      flutedGlassDistortion: 0.5,
-      flutedGlassBlur: 0.08,
-      paperTextureContrast: 0.32,
-      paperTextureRoughness: 0.42,
-      paperTextureFiber: 0.3,
-      halftoneDotsSize: 0.5,
-      halftoneDotsRadius: 1.25,
-      halftoneDotsContrast: 0.4,
-      halftoneDotsOriginalColors: false,
-      halftoneDotsInverted: false,
-      lensDistortionSpread: 0.45,
-      lensDistortionBulge: 0.3,
-      lensDistortionDispersion: 0.65,
-      overlayEnabled: true,
-      overlayOpacity: 0.35
-    };
-    var DEFAULT_LATENT_BACKGROUND_TUNING = {
-      displayMode: "both",
-      colorSource: "cover-theme",
-      dynamicOnlyInPlayer: true,
-      enhancedBeatResponse: true,
-      ditheringSpeed: 0.1,
-      ditheringAudioSpeed: 1.2,
-      ditheringSize: 2.5,
-      ditheringOpacity: 0.55,
-      meshSpeed: 0.3,
-      meshAudioSpeed: 2,
-      meshDistortion: 0.8,
-      meshSwirl: 0.1,
-      overlayEnabled: true,
-      overlayOpacity: 0.35
-    };
-    var DEFAULT_SORA_BACKGROUND_TUNING = {
-      blank: false
-    };
+    // folia/src/components/visualizer/backgrounds/latent/entry.tsx
+    init_types();
   
     // src/folia-adapters/vendor/paper-shaders/dist/vertex-shader.js
     var vertexShaderSource = `#version 300 es
@@ -3978,7 +6013,7 @@ function __mpBackgroundsBundle() {
             console.warn(`Uniform "${key}" has invalid URL "${url}". Skipping image loading.`);
             return;
           }
-          const imagePromise = new Promise((resolve, reject) => {
+          const imagePromise = new Promise((resolve7, reject) => {
             const img = new Image();
             if (isExternalUrl(url)) {
               img.crossOrigin = "anonymous";
@@ -3986,7 +6021,7 @@ function __mpBackgroundsBundle() {
             img.onload = () => {
               setMinImageSize(img);
               processedUniforms[key] = img;
-              resolve();
+              resolve7();
             };
             img.onerror = () => {
               console.error(`Could not set uniforms. Failed to load image at ${url}`);
@@ -5225,6 +7260,9 @@ function __mpBackgroundsBundle() {
       );
     }), colorPropsAreEqual);
   
+    // folia/src/components/visualizer/backgrounds/latent/LatentBackground.tsx
+    init_types();
+  
     // folia/src/utils/colorPalette.ts
     var QUANTIZATION_SHIFT = 4;
     var MIN_ALPHA = 128;
@@ -5331,14 +7369,14 @@ function __mpBackgroundsBundle() {
     };
   
     // folia/src/utils/colorExtractor.ts
-    var loadImagePixels = (imageUrl, { silent = false } = {}) => new Promise((resolve) => {
+    var loadImagePixels = (imageUrl, { silent = false } = {}) => new Promise((resolve7) => {
       const img = new Image();
       img.crossOrigin = "Anonymous";
       img.onload = () => {
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
         if (!ctx) {
-          resolve(null);
+          resolve7(null);
           return;
         }
         const width = 50;
@@ -5347,15 +7385,15 @@ function __mpBackgroundsBundle() {
         canvas.height = height;
         try {
           ctx.drawImage(img, 0, 0, width, height);
-          resolve(ctx.getImageData(0, 0, width, height).data);
+          resolve7(ctx.getImageData(0, 0, width, height).data);
         } catch (error2) {
           if (!silent) console.warn("Failed to read image pixels for color extraction", error2);
-          resolve(null);
+          resolve7(null);
         }
       };
       img.onerror = (e) => {
         if (!silent) console.warn("Failed to load image for color extraction", e);
-        resolve(null);
+        resolve7(null);
       };
       img.src = imageUrl;
     });
@@ -5800,6 +7838,12 @@ function __mpBackgroundsBundle() {
       resetSettings: (actions) => actions?.latent?.onResetTuning?.()
     });
   
+    // folia/src/components/visualizer/backgrounds/monet/entry.tsx
+    init_types();
+  
+    // folia/src/components/visualizer/backgrounds/monet/MonetBackgroundLayer.tsx
+    init_types();
+  
     // folia/src/components/visualizer/monet/monetBackgroundPaint.ts
     var MONET_BACKGROUND_WIDTH = 1920;
     var MONET_BACKGROUND_HEIGHT = 1080;
@@ -5953,8 +7997,8 @@ function __mpBackgroundsBundle() {
         image.crossOrigin = "anonymous";
       }
       image.decoding = "async";
-      const loadPromise = new Promise((resolve, reject) => {
-        image.onload = () => resolve();
+      const loadPromise = new Promise((resolve7, reject) => {
+        image.onload = () => resolve7();
         image.onerror = () => reject(new Error(`Failed to load image: ${src}`));
       });
       image.src = src;
@@ -6025,8 +8069,8 @@ function __mpBackgroundsBundle() {
         const context = canvas.getContext("2d");
         if (!context) throw new Error("no 2D context");
         paintMonetBackground(context, request.image, request.colors, request.tuning, request.blurPx);
-        const picture = "convertToBlob" in canvas ? await canvas.convertToBlob({ type: "image/jpeg", quality: 0.92 }) : await new Promise((resolve) => {
-          canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.92);
+        const picture = "convertToBlob" in canvas ? await canvas.convertToBlob({ type: "image/jpeg", quality: 0.92 }) : await new Promise((resolve7) => {
+          canvas.toBlob((blob) => resolve7(blob), "image/jpeg", 0.92);
         });
         return picture;
       } catch (error2) {
@@ -6112,15 +8156,15 @@ function __mpBackgroundsBundle() {
         monetBackgroundCache.set(cacheKey, made);
         entry = made;
       }
-      const held = entry;
-      held.holders += 1;
+      const held2 = entry;
+      held2.holders += 1;
       let released = false;
       return {
-        url: held.url,
+        url: held2.url,
         release: () => {
           if (!released) {
             released = true;
-            held.holders -= 1;
+            held2.holders -= 1;
           }
         }
       };
@@ -6153,7 +8197,7 @@ function __mpBackgroundsBundle() {
       const detail = periodicNoise(t * 2, DRIFT_LATTICE_POINTS * 2, seed + 17.31);
       return (base * 0.68 + detail * 0.32) * 2 - 1;
     };
-    var normalize = (samples) => {
+    var normalize2 = (samples) => {
       const peak = samples.reduce((acc, value) => Math.max(acc, Math.abs(value)), 0);
       return peak > 0 ? samples.map((value) => value / peak) : samples;
     };
@@ -6171,9 +8215,9 @@ function __mpBackgroundsBundle() {
         rawY.push(periodicFbm(t, DRIFT_SEED_Y));
         rawScale.push(periodicFbm(t, DRIFT_SEED_SCALE));
       }
-      const x = normalize(rawX);
-      const y = normalize(rawY);
-      const scale = normalize(rawScale);
+      const x = normalize2(rawX);
+      const y = normalize2(rawY);
+      const scale = normalize2(rawScale);
       const keyframes = x.map((offsetX, index) => ({
         transform: `translate3d(${(offsetX * travelPercent).toFixed(4)}%, ${(y[index] * travelPercent).toFixed(4)}%, 0) scale(${(minScale + breath * ((scale[index] + 1) / 2)).toFixed(5)})`
       }));
@@ -6414,21 +8458,52 @@ function __mpBackgroundsBundle() {
     var MonetBackgroundLayer_default = MonetBackgroundLayer;
   
     // folia/src/utils/coverUrl.ts
+    var NON_RESIZABLE_COVER_PROTOCOLS = /* @__PURE__ */ new Set(["blob:", "data:", "file:", "filesystem:"]);
+    var KUGOU_COVER_HOST_PATTERN = /(?:^|\.)(?:kugou\.com|kgimg\.com)$/i;
+    var KUGOU_COVER_PATH_PATTERN = /(\/(?:stdmusic|soft\/collection)\/)(\d+)(\/)/;
     var KUWO_COVER_HOST_PATTERN = /^img\d*(?:\.(?:sycdn|kwcdn))?\.kuwo\.cn$/i;
     var KUWO_COVER_PATH_PATTERN = /^(\/star\/(?:albumcover|starheads)\/)(\d+)(\/)/;
+    var KUWO_COVER_SMALL_SIZE = 240;
+    var KUWO_COVER_LARGE_SIZE = 800;
     var QQ_COVER_HOSTNAMES = /* @__PURE__ */ new Set(["y.gtimg.cn", "y.qq.com"]);
     var QQ_COVER_PATH_PATTERN = /(T00[12])(?:R(\d+)x\d+)?(M000)/;
+    var QQ_COVER_SMALL_SIZE = 300;
+    var QQ_COVER_LARGE_SIZE = 800;
+    var QQ_COVER_XL_SIZE = 1200;
+    var QQ_PLAYLIST_COVER_HOSTNAME = "qpic.y.qq.com";
+    var QQ_PLAYLIST_COVER_PATH_PATTERN = /^(\/music_cover\/[^/]+\/)(\d+)$/;
+    var QQ_PLAYLIST_COVER_SIZES = [150, 300, 600];
     var APPLE_COVER_HOST_PATTERN = /(?:^|\.)mzstatic\.com$/i;
     var APPLE_COVER_PATH_PATTERN = /\/(\d+)x(\d+)([a-z]{2})?\.(jpe?g|png|webp)$/i;
     var APPLE_COVER_ORIGINAL_BOX = 5e3;
     var GOOGLE_COVER_HOST_PATTERN = /\.(?:googleusercontent|ggpht)\.com$/i;
     var GOOGLE_COVER_SIZE_PATTERN = /=w(\d+)-h(\d+)((?:-[^=/]*)?)$/;
+    var LOCAL_COVER_THUMBNAIL_SIZES = [512, 1024];
+    var resolveLocalCoverThumbnailSize = (size) => {
+      const normalizedSize = Math.max(1, Math.round(size));
+      return LOCAL_COVER_THUMBNAIL_SIZES.find((candidate) => candidate >= normalizedSize) ?? LOCAL_COVER_THUMBNAIL_SIZES[LOCAL_COVER_THUMBNAIL_SIZES.length - 1];
+    };
+    var withLocalCoverThumbnailSize = (url, size) => {
+      url.searchParams.set("size", String(resolveLocalCoverThumbnailSize(size)));
+      return url.toString();
+    };
+    var isKugouCoverUrl = (url) => KUGOU_COVER_HOST_PATTERN.test(url.hostname) && KUGOU_COVER_PATH_PATTERN.test(url.pathname);
+    var withKugouCoverSize = (url, size) => {
+      url.pathname = url.pathname.replace(KUGOU_COVER_PATH_PATTERN, `$1${size}$3`);
+      return url.toString();
+    };
     var isKuwoCoverUrl = (url) => KUWO_COVER_HOST_PATTERN.test(url.hostname) && KUWO_COVER_PATH_PATTERN.test(url.pathname);
     var withKuwoCoverSize = (url, size) => {
       url.pathname = url.pathname.replace(KUWO_COVER_PATH_PATTERN, `$1${size}$3`);
       return url.toString();
     };
     var isQqCoverUrl = (url) => QQ_COVER_HOSTNAMES.has(url.hostname) && QQ_COVER_PATH_PATTERN.test(url.pathname);
+    var isQqPlaylistCoverUrl = (url) => url.hostname === QQ_PLAYLIST_COVER_HOSTNAME && QQ_PLAYLIST_COVER_PATH_PATTERN.test(url.pathname);
+    var withQqPlaylistCoverSize = (url, size) => {
+      const bucket = QQ_PLAYLIST_COVER_SIZES.find((candidate) => candidate >= size) ?? QQ_PLAYLIST_COVER_SIZES[QQ_PLAYLIST_COVER_SIZES.length - 1];
+      url.pathname = url.pathname.replace(QQ_PLAYLIST_COVER_PATH_PATTERN, `$1${bucket}`);
+      return url.toString();
+    };
     var squareSize = (match) => match && match[1] === match[2] ? Number(match[1]) : null;
     var isAppleCoverUrl = (url) => APPLE_COVER_HOST_PATTERN.test(url.hostname) && squareSize(APPLE_COVER_PATH_PATTERN.exec(url.pathname)) !== null;
     var withAppleCoverSize = (url, size) => {
@@ -6436,6 +8511,10 @@ function __mpBackgroundsBundle() {
       return url.toString();
     };
     var isGoogleCoverUrl = (url) => GOOGLE_COVER_HOST_PATTERN.test(url.hostname) && squareSize(GOOGLE_COVER_SIZE_PATTERN.exec(url.pathname)) !== null;
+    var withGoogleCoverSize = (url, size) => {
+      url.pathname = url.pathname.replace(GOOGLE_COVER_SIZE_PATTERN, (_match, _w, _h, rest) => `=w${size}-h${size}${rest}`);
+      return url.toString();
+    };
     var withQqCoverSize = (url, size) => {
       url.pathname = url.pathname.replace(
         QQ_COVER_PATH_PATTERN,
@@ -6463,6 +8542,59 @@ function __mpBackgroundsBundle() {
         }
         return isQqCoverUrl(urlObj) ? withQqCoverSize(urlObj, null) : trimmedUrl;
       } catch {
+        return trimmedUrl;
+      }
+    };
+    var getSizedCoverUrl = (url, size) => {
+      const trimmedUrl = url?.trim() ?? "";
+      if (!trimmedUrl) return "";
+      const normalizedSize = Math.max(1, Math.round(size));
+      try {
+        const urlObj = new URL(trimmedUrl);
+        if (NON_RESIZABLE_COVER_PROTOCOLS.has(urlObj.protocol)) {
+          return trimmedUrl;
+        }
+        if (urlObj.protocol === "folia-cover:") {
+          return withLocalCoverThumbnailSize(urlObj, normalizedSize);
+        }
+        if (isKugouCoverUrl(urlObj)) {
+          return withKugouCoverSize(urlObj, normalizedSize);
+        }
+        if (isKuwoCoverUrl(urlObj)) {
+          if (normalizedSize <= 256) return withKuwoCoverSize(urlObj, KUWO_COVER_SMALL_SIZE);
+          if (normalizedSize <= KUWO_COVER_LARGE_SIZE) return withKuwoCoverSize(urlObj, KUWO_COVER_LARGE_SIZE);
+          return withKuwoCoverSize(urlObj, Math.min(normalizedSize, COVER_MAX_SIZE));
+        }
+        if (isQqCoverUrl(urlObj)) {
+          const qqCoverSize = normalizedSize <= QQ_COVER_SMALL_SIZE ? QQ_COVER_SMALL_SIZE : normalizedSize <= QQ_COVER_LARGE_SIZE ? QQ_COVER_LARGE_SIZE : QQ_COVER_XL_SIZE;
+          return withQqCoverSize(urlObj, qqCoverSize);
+        }
+        if (isQqPlaylistCoverUrl(urlObj)) {
+          return withQqPlaylistCoverSize(urlObj, normalizedSize);
+        }
+        if (isAppleCoverUrl(urlObj)) {
+          return withAppleCoverSize(urlObj, normalizedSize);
+        }
+        if (isGoogleCoverUrl(urlObj)) {
+          return withGoogleCoverSize(urlObj, normalizedSize);
+        }
+        if (urlObj.hostname.includes("126.net")) {
+          return `${urlObj.origin}${urlObj.pathname}?param=${normalizedSize}y${normalizedSize}`;
+        }
+        if (urlObj.pathname.includes("getCoverArt")) {
+          urlObj.searchParams.set("size", String(normalizedSize));
+          return urlObj.toString();
+        }
+        return trimmedUrl;
+      } catch {
+        if (trimmedUrl.startsWith("/__folia_cover/")) {
+          const localUrl = new URL(trimmedUrl, "https://folia.local");
+          localUrl.searchParams.set("size", String(resolveLocalCoverThumbnailSize(normalizedSize)));
+          return `${localUrl.pathname}${localUrl.search}`;
+        }
+        if (trimmedUrl.includes("126.net")) {
+          return `${trimmedUrl.split("?")[0]}?param=${normalizedSize}y${normalizedSize}`;
+        }
         return trimmedUrl;
       }
     };
@@ -6571,6 +8703,12 @@ function __mpBackgroundsBundle() {
       },
       resetSettings: (actions) => actions?.monet?.onResetTuning?.()
     });
+  
+    // folia/src/components/visualizer/backgrounds/nomand/entry.tsx
+    init_types();
+  
+    // folia/src/components/visualizer/backgrounds/nomand/NomandBackgroundLayer.tsx
+    init_types();
   
     // folia/src/components/visualizer/backgrounds/nomand/nomandShaderAdjustments.ts
     var MAX_OVERSCAN = 1.8;
@@ -6894,6 +9032,9 @@ function __mpBackgroundsBundle() {
       },
       resetSettings: (actions) => actions?.nomand?.onResetTuning?.()
     });
+  
+    // folia/src/components/visualizer/backgrounds/sora/entry.tsx
+    init_types();
   
     // src/folia-adapters/vendor/twgl/dist/7.x/twgl-full.module.js
     var VecType = Float32Array;
@@ -7700,10 +9841,10 @@ function __mpBackgroundsBundle() {
       for (let f = 0; f < 6; ++f) {
         const faceIndices = CUBE_FACE_INDICES[f];
         for (let v = 0; v < 4; ++v) {
-          const position = cornerVertices[faceIndices[v]];
+          const position2 = cornerVertices[faceIndices[v]];
           const normal = faceNormals[f];
           const uv = uvCoords[v];
-          positions.push(position);
+          positions.push(position2);
           normals.push(normal);
           texcoords.push(uv);
         }
@@ -9128,7 +11269,7 @@ function __mpBackgroundsBundle() {
         const type = b.type || FLOAT;
         const typeInfo2 = typeMap[type];
         const stride = typeInfo2.size * numComponents;
-        const normalize2 = b.normalize || false;
+        const normalize3 = b.normalize || false;
         const offset = b.offset || 0;
         const rowOffset = stride / count;
         for (let i = 0; i < count; ++i) {
@@ -9137,7 +11278,7 @@ function __mpBackgroundsBundle() {
             index + i,
             size,
             type,
-            normalize2,
+            normalize3,
             stride,
             offset + rowOffset * i
           );
@@ -9281,7 +11422,7 @@ function __mpBackgroundsBundle() {
       }
       gl.deleteProgram(program);
     }
-    var wait = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+    var wait = (ms = 0) => new Promise((resolve7) => setTimeout(resolve7, ms));
     function createProgramNoCheck(gl, shaders, programOptions) {
       const program = gl.createProgram();
       const {
@@ -9342,13 +11483,13 @@ function __mpBackgroundsBundle() {
     }
     function wrapCallbackFnToAsyncFn(fn) {
       return function(gl, arg1, ...args) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve7, reject) => {
           const programOptions = getProgramOptions(...args);
           programOptions.callback = (err, program) => {
             if (err) {
               reject(err);
             } else {
-              resolve(program);
+              resolve7(program);
             }
           };
           fn(gl, arg1, programOptions);
@@ -9760,7 +11901,7 @@ function __mpBackgroundsBundle() {
     renderbufferFormats[DEPTH_COMPONENT16] = true;
     renderbufferFormats[STENCIL_INDEX] = true;
     renderbufferFormats[STENCIL_INDEX8] = true;
-    var defaults = {
+    var defaults2 = {
       addExtensionsToContext: true
     };
     var prefixRE = /^(.*?)_/;
@@ -9844,7 +11985,7 @@ function __mpBackgroundsBundle() {
       for (let ii = 0; ii < names.length; ++ii) {
         context = canvas.getContext(names[ii], opt_attribs);
         if (context) {
-          if (defaults.addExtensionsToContext) {
+          if (defaults2.addExtensionsToContext) {
             addExtensionsToContext(context);
           }
           break;
@@ -10146,8 +12287,8 @@ function __mpBackgroundsBundle() {
           setReady(true);
           return;
         }
-        const observer = new ResizeObserver((entries) => {
-          for (const entry of entries) {
+        const observer = new ResizeObserver((entries2) => {
+          for (const entry of entries2) {
             const { width, height } = entry.contentRect;
             if (width > 0 && height > 0) {
               setReady(true);
@@ -10245,6 +12386,3966 @@ function __mpBackgroundsBundle() {
     var getVisualizerBackgroundRegistryEntry = (mode) => BY_MODE[mode] ?? BY_MODE[DEFAULT_VISUALIZER_BACKGROUND_MODE] ?? ENTRIES[0];
     var VISUALIZER_BACKGROUND_MODE_IDS = ENTRIES.map((entry) => entry.mode);
   
+    // folia/src/utils/fontStacks.ts
+    var MIN_FONT_WEIGHT = 100;
+    var MAX_FONT_WEIGHT = 900;
+    var FONT_WEIGHT_STEP = 10;
+    var normalizeFontWeight = (fontWeight) => {
+      if (typeof fontWeight !== "number" || !Number.isFinite(fontWeight)) return null;
+      const clamped = Math.min(MAX_FONT_WEIGHT, Math.max(MIN_FONT_WEIGHT, fontWeight));
+      return Math.round(clamped / FONT_WEIGHT_STEP) * FONT_WEIGHT_STEP;
+    };
+    var resolveThemeFontWeight = (theme, fallback) => normalizeFontWeight(theme?.fontWeight) ?? fallback;
+    var SUGAR_SERIF_FAMILY = '"\u7345\u5C3E\u56DB\u5B63\u6625\u52A0\u7CD6SC"';
+    var BUILTIN_FONT_STACKS = {
+      sans: '"Inter", "Noto Sans CJK SC", "Noto Sans JP", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif',
+      serif: `${SUGAR_SERIF_FAMILY}, "Iowan Old Style", "Noto Serif CJK SC", "Noto Serif JP", "Source Han Serif SC", "Songti SC", "STSong", "Georgia", serif`,
+      mono: '"IBM Plex Mono", "Sarasa Mono SC", "Noto Sans Mono CJK SC", "Noto Sans Mono", "SFMono-Regular", Consolas, monospace'
+    };
+    var TRANSLATION_FONT_STACKS = {
+      sans: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Helvetica Neue", Arial, "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans JP", "Source Han Sans JP", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif',
+      serif: `${SUGAR_SERIF_FAMILY}, "Folia Noto Serif SC", "Iowan Old Style", Georgia, "Times New Roman", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", "Noto Serif JP", "Source Han Serif JP", "Yu Mincho", "MS PMincho", serif`,
+      mono: 'Consolas, "IBM Plex Mono", "SFMono-Regular", Menlo, Monaco, "Sarasa Mono SC", "Noto Sans Mono CJK SC", "SimHei", "DengXian", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans Mono CJK JP", "MS Gothic", monospace'
+    };
+    var CSS_GENERIC_FONT_FAMILIES = /* @__PURE__ */ new Set([
+      "serif",
+      "sans-serif",
+      "monospace",
+      "cursive",
+      "fantasy",
+      "system-ui",
+      "ui-serif",
+      "ui-sans-serif",
+      "ui-monospace",
+      "ui-rounded",
+      "emoji",
+      "math",
+      "fangsong"
+    ]);
+    var quoteFontFamily = (fontFamily) => `"${fontFamily.replace(/["\\]/g, "\\$&")}"`;
+    var normalizeFontFamilyName = (fontFamily) => fontFamily.trim().replace(/^['"]|['"]$/g, "").trim();
+    var formatFontFamily = (fontFamily) => {
+      const normalized = normalizeFontFamilyName(fontFamily);
+      if (!normalized) return null;
+      return CSS_GENERIC_FONT_FAMILIES.has(normalized.toLowerCase()) ? normalized : quoteFontFamily(normalized);
+    };
+    var normalizeFontFamilyStack = (fontFamilies) => {
+      const seen = /* @__PURE__ */ new Set();
+      const stack = [];
+      fontFamilies?.forEach((fontFamily) => {
+        const normalized = normalizeFontFamilyName(fontFamily ?? "");
+        if (!normalized) return;
+        const key = normalized.toLocaleLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        stack.push(normalized);
+      });
+      return stack;
+    };
+    var buildCustomFontFamilyStack = (theme) => {
+      const familiesToNormalize = [
+        ...theme.fontFamily ? [theme.fontFamily] : [],
+        ...theme.fontFamilyStack ?? []
+      ];
+      if (familiesToNormalize.length === 0) {
+        return [];
+      }
+      return normalizeFontFamilyStack(familiesToNormalize).map(formatFontFamily).filter((fontFamily) => Boolean(fontFamily));
+    };
+    var getBuiltinThemeFontStack = (fontStyle) => {
+      return BUILTIN_FONT_STACKS[fontStyle] ?? BUILTIN_FONT_STACKS.sans;
+    };
+    var resolveThemeFontStack = (theme) => {
+      const fallbackStack = getBuiltinThemeFontStack(theme.fontStyle);
+      const customFontStack = buildCustomFontFamilyStack(theme);
+      if (customFontStack.length === 0) {
+        return fallbackStack;
+      }
+      return `${customFontStack.join(", ")}, ${fallbackStack}`;
+    };
+    var resolveThemeTranslationFontStack = (theme) => {
+      const fallbackStack = TRANSLATION_FONT_STACKS[theme.fontStyle] ?? TRANSLATION_FONT_STACKS.sans;
+      const customFontStack = buildCustomFontFamilyStack(theme);
+      if (customFontStack.length === 0) {
+        return fallbackStack;
+      }
+      return `${customFontStack.join(", ")}, ${fallbackStack}`;
+    };
+  
+    // folia/src/utils/lyrics/graphemeTiming.ts
+    var graphemeSegmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
+    var splitLyricGraphemes = (text) => {
+      if (!text) {
+        return [];
+      }
+      if (graphemeSegmenter) {
+        return Array.from(graphemeSegmenter.segment(text), ({ segment }) => segment);
+      }
+      return Array.from(text);
+    };
+    var buildEvenGraphemeTimings = (text, startTime, endTime, wordIndex) => {
+      const graphemes = splitLyricGraphemes(text);
+      if (graphemes.length === 0) {
+        return [];
+      }
+      const duration = Math.max(endTime - startTime, 0);
+      const unitDuration = duration / graphemes.length;
+      return graphemes.map((char, index) => ({
+        char,
+        startTime: startTime + unitDuration * index,
+        endTime: index === graphemes.length - 1 ? endTime : startTime + unitDuration * (index + 1),
+        ...typeof wordIndex === "number" ? { wordIndex } : {}
+      }));
+    };
+    var buildWordGraphemeTimings = (word, wordIndex) => {
+      if (!word.syllables?.length) {
+        return buildEvenGraphemeTimings(word.text, word.startTime, word.endTime, wordIndex);
+      }
+      return word.syllables.flatMap(
+        (syllable) => buildEvenGraphemeTimings(syllable.text, syllable.startTime, syllable.endTime, wordIndex)
+      );
+    };
+    var findGraphemeSequence = (source, target, fromIndex) => {
+      if (target.length === 0) {
+        return fromIndex;
+      }
+      for (let index = fromIndex; index <= source.length - target.length; index += 1) {
+        let matched = true;
+        for (let targetIndex = 0; targetIndex < target.length; targetIndex += 1) {
+          if (source[index + targetIndex] !== target[targetIndex]) {
+            matched = false;
+            break;
+          }
+        }
+        if (matched) {
+          return index;
+        }
+      }
+      return -1;
+    };
+    var buildLineGraphemeTimeline = (line) => {
+      const lineGraphemes = splitLyricGraphemes(line.fullText);
+      if (lineGraphemes.length === 0) {
+        return [];
+      }
+      if (line.words.length === 0) {
+        return buildEvenGraphemeTimings(line.fullText, line.startTime, line.endTime);
+      }
+      const timeline = [];
+      let cursor = 0;
+      let lastResolvedTime = line.startTime;
+      line.words.forEach((word, wordIndex) => {
+        const wordGraphemes = splitLyricGraphemes(word.text);
+        if (wordGraphemes.length === 0) {
+          return;
+        }
+        const matchedStart = findGraphemeSequence(lineGraphemes, wordGraphemes, cursor);
+        const start = matchedStart >= 0 ? matchedStart : cursor;
+        const end = Math.min(start + wordGraphemes.length, lineGraphemes.length);
+        for (let gapIndex = cursor; gapIndex < start; gapIndex += 1) {
+          timeline[gapIndex] = {
+            char: lineGraphemes[gapIndex],
+            startTime: word.startTime,
+            endTime: word.startTime
+          };
+        }
+        const wordTimings = buildWordGraphemeTimings(word, wordIndex);
+        for (let localIndex = 0; localIndex < end - start; localIndex += 1) {
+          const timing = wordTimings[localIndex] ?? buildEvenGraphemeTimings(
+            wordGraphemes[localIndex] ?? "",
+            word.startTime,
+            word.endTime,
+            wordIndex
+          )[0];
+          if (!timing) {
+            continue;
+          }
+          timeline[start + localIndex] = {
+            ...timing,
+            char: lineGraphemes[start + localIndex]
+          };
+          lastResolvedTime = Math.max(lastResolvedTime, timing.endTime);
+        }
+        cursor = Math.max(cursor, end);
+      });
+      for (let index = 0; index < lineGraphemes.length; index += 1) {
+        if (timeline[index]) {
+          continue;
+        }
+        timeline[index] = {
+          char: lineGraphemes[index],
+          startTime: lastResolvedTime,
+          endTime: lastResolvedTime
+        };
+      }
+      return timeline;
+    };
+  
+    // src/folia-adapters/vendor/pretext/dist/generated/bidi-data.js
+    var latin1BidiTypes = [
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "S",
+      "B",
+      "S",
+      "WS",
+      "B",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "B",
+      "B",
+      "B",
+      "S",
+      "WS",
+      "ON",
+      "ON",
+      "ET",
+      "ET",
+      "ET",
+      "ON",
+      "ON",
+      "ON",
+      "ON",
+      "ON",
+      "ES",
+      "CS",
+      "ES",
+      "CS",
+      "CS",
+      "EN",
+      "EN",
+      "EN",
+      "EN",
+      "EN",
+      "EN",
+      "EN",
+      "EN",
+      "EN",
+      "EN",
+      "CS",
+      "ON",
+      "ON",
+      "ON",
+      "ON",
+      "ON",
+      "ON",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "ON",
+      "ON",
+      "ON",
+      "ON",
+      "ON",
+      "ON",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "ON",
+      "ON",
+      "ON",
+      "ON",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "B",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "BN",
+      "CS",
+      "ON",
+      "ET",
+      "ET",
+      "ET",
+      "ET",
+      "ON",
+      "ON",
+      "ON",
+      "ON",
+      "L",
+      "ON",
+      "ON",
+      "BN",
+      "ON",
+      "ON",
+      "ET",
+      "ET",
+      "EN",
+      "EN",
+      "ON",
+      "L",
+      "ON",
+      "ON",
+      "ON",
+      "EN",
+      "L",
+      "ON",
+      "ON",
+      "ON",
+      "ON",
+      "ON",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "ON",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "ON",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L",
+      "L"
+    ];
+    var nonLatin1BidiRanges = [
+      [697, 698, "ON"],
+      [706, 719, "ON"],
+      [722, 735, "ON"],
+      [741, 749, "ON"],
+      [751, 767, "ON"],
+      [768, 879, "NSM"],
+      [884, 885, "ON"],
+      [894, 894, "ON"],
+      [900, 901, "ON"],
+      [903, 903, "ON"],
+      [1014, 1014, "ON"],
+      [1155, 1161, "NSM"],
+      [1418, 1418, "ON"],
+      [1421, 1422, "ON"],
+      [1423, 1423, "ET"],
+      [1424, 1424, "R"],
+      [1425, 1469, "NSM"],
+      [1470, 1470, "R"],
+      [1471, 1471, "NSM"],
+      [1472, 1472, "R"],
+      [1473, 1474, "NSM"],
+      [1475, 1475, "R"],
+      [1476, 1477, "NSM"],
+      [1478, 1478, "R"],
+      [1479, 1479, "NSM"],
+      [1480, 1535, "R"],
+      [1536, 1541, "AN"],
+      [1542, 1543, "ON"],
+      [1544, 1544, "AL"],
+      [1545, 1546, "ET"],
+      [1547, 1547, "AL"],
+      [1548, 1548, "CS"],
+      [1549, 1549, "AL"],
+      [1550, 1551, "ON"],
+      [1552, 1562, "NSM"],
+      [1563, 1610, "AL"],
+      [1611, 1631, "NSM"],
+      [1632, 1641, "AN"],
+      [1642, 1642, "ET"],
+      [1643, 1644, "AN"],
+      [1645, 1647, "AL"],
+      [1648, 1648, "NSM"],
+      [1649, 1749, "AL"],
+      [1750, 1756, "NSM"],
+      [1757, 1757, "AN"],
+      [1758, 1758, "ON"],
+      [1759, 1764, "NSM"],
+      [1765, 1766, "AL"],
+      [1767, 1768, "NSM"],
+      [1769, 1769, "ON"],
+      [1770, 1773, "NSM"],
+      [1774, 1775, "AL"],
+      [1776, 1785, "EN"],
+      [1786, 1808, "AL"],
+      [1809, 1809, "NSM"],
+      [1810, 1839, "AL"],
+      [1840, 1866, "NSM"],
+      [1867, 1957, "AL"],
+      [1958, 1968, "NSM"],
+      [1969, 1983, "AL"],
+      [1984, 2026, "R"],
+      [2027, 2035, "NSM"],
+      [2036, 2037, "R"],
+      [2038, 2041, "ON"],
+      [2042, 2044, "R"],
+      [2045, 2045, "NSM"],
+      [2046, 2069, "R"],
+      [2070, 2073, "NSM"],
+      [2074, 2074, "R"],
+      [2075, 2083, "NSM"],
+      [2084, 2084, "R"],
+      [2085, 2087, "NSM"],
+      [2088, 2088, "R"],
+      [2089, 2093, "NSM"],
+      [2094, 2136, "R"],
+      [2137, 2139, "NSM"],
+      [2140, 2143, "R"],
+      [2144, 2191, "AL"],
+      [2192, 2193, "AN"],
+      [2194, 2198, "AL"],
+      [2199, 2207, "NSM"],
+      [2208, 2249, "AL"],
+      [2250, 2273, "NSM"],
+      [2274, 2274, "AN"],
+      [2275, 2306, "NSM"],
+      [2362, 2362, "NSM"],
+      [2364, 2364, "NSM"],
+      [2369, 2376, "NSM"],
+      [2381, 2381, "NSM"],
+      [2385, 2391, "NSM"],
+      [2402, 2403, "NSM"],
+      [2433, 2433, "NSM"],
+      [2492, 2492, "NSM"],
+      [2497, 2500, "NSM"],
+      [2509, 2509, "NSM"],
+      [2530, 2531, "NSM"],
+      [2546, 2547, "ET"],
+      [2555, 2555, "ET"],
+      [2558, 2558, "NSM"],
+      [2561, 2562, "NSM"],
+      [2620, 2620, "NSM"],
+      [2625, 2626, "NSM"],
+      [2631, 2632, "NSM"],
+      [2635, 2637, "NSM"],
+      [2641, 2641, "NSM"],
+      [2672, 2673, "NSM"],
+      [2677, 2677, "NSM"],
+      [2689, 2690, "NSM"],
+      [2748, 2748, "NSM"],
+      [2753, 2757, "NSM"],
+      [2759, 2760, "NSM"],
+      [2765, 2765, "NSM"],
+      [2786, 2787, "NSM"],
+      [2801, 2801, "ET"],
+      [2810, 2815, "NSM"],
+      [2817, 2817, "NSM"],
+      [2876, 2876, "NSM"],
+      [2879, 2879, "NSM"],
+      [2881, 2884, "NSM"],
+      [2893, 2893, "NSM"],
+      [2901, 2902, "NSM"],
+      [2914, 2915, "NSM"],
+      [2946, 2946, "NSM"],
+      [3008, 3008, "NSM"],
+      [3021, 3021, "NSM"],
+      [3059, 3064, "ON"],
+      [3065, 3065, "ET"],
+      [3066, 3066, "ON"],
+      [3072, 3072, "NSM"],
+      [3076, 3076, "NSM"],
+      [3132, 3132, "NSM"],
+      [3134, 3136, "NSM"],
+      [3142, 3144, "NSM"],
+      [3146, 3149, "NSM"],
+      [3157, 3158, "NSM"],
+      [3170, 3171, "NSM"],
+      [3192, 3198, "ON"],
+      [3201, 3201, "NSM"],
+      [3260, 3260, "NSM"],
+      [3276, 3277, "NSM"],
+      [3298, 3299, "NSM"],
+      [3328, 3329, "NSM"],
+      [3387, 3388, "NSM"],
+      [3393, 3396, "NSM"],
+      [3405, 3405, "NSM"],
+      [3426, 3427, "NSM"],
+      [3457, 3457, "NSM"],
+      [3530, 3530, "NSM"],
+      [3538, 3540, "NSM"],
+      [3542, 3542, "NSM"],
+      [3633, 3633, "NSM"],
+      [3636, 3642, "NSM"],
+      [3647, 3647, "ET"],
+      [3655, 3662, "NSM"],
+      [3761, 3761, "NSM"],
+      [3764, 3772, "NSM"],
+      [3784, 3790, "NSM"],
+      [3864, 3865, "NSM"],
+      [3893, 3893, "NSM"],
+      [3895, 3895, "NSM"],
+      [3897, 3897, "NSM"],
+      [3898, 3901, "ON"],
+      [3953, 3966, "NSM"],
+      [3968, 3972, "NSM"],
+      [3974, 3975, "NSM"],
+      [3981, 3991, "NSM"],
+      [3993, 4028, "NSM"],
+      [4038, 4038, "NSM"],
+      [4141, 4144, "NSM"],
+      [4146, 4151, "NSM"],
+      [4153, 4154, "NSM"],
+      [4157, 4158, "NSM"],
+      [4184, 4185, "NSM"],
+      [4190, 4192, "NSM"],
+      [4209, 4212, "NSM"],
+      [4226, 4226, "NSM"],
+      [4229, 4230, "NSM"],
+      [4237, 4237, "NSM"],
+      [4253, 4253, "NSM"],
+      [4957, 4959, "NSM"],
+      [5008, 5017, "ON"],
+      [5120, 5120, "ON"],
+      [5760, 5760, "WS"],
+      [5787, 5788, "ON"],
+      [5906, 5908, "NSM"],
+      [5938, 5939, "NSM"],
+      [5970, 5971, "NSM"],
+      [6002, 6003, "NSM"],
+      [6068, 6069, "NSM"],
+      [6071, 6077, "NSM"],
+      [6086, 6086, "NSM"],
+      [6089, 6099, "NSM"],
+      [6107, 6107, "ET"],
+      [6109, 6109, "NSM"],
+      [6128, 6137, "ON"],
+      [6144, 6154, "ON"],
+      [6155, 6157, "NSM"],
+      [6158, 6158, "BN"],
+      [6159, 6159, "NSM"],
+      [6277, 6278, "NSM"],
+      [6313, 6313, "NSM"],
+      [6432, 6434, "NSM"],
+      [6439, 6440, "NSM"],
+      [6450, 6450, "NSM"],
+      [6457, 6459, "NSM"],
+      [6464, 6464, "ON"],
+      [6468, 6469, "ON"],
+      [6622, 6655, "ON"],
+      [6679, 6680, "NSM"],
+      [6683, 6683, "NSM"],
+      [6742, 6742, "NSM"],
+      [6744, 6750, "NSM"],
+      [6752, 6752, "NSM"],
+      [6754, 6754, "NSM"],
+      [6757, 6764, "NSM"],
+      [6771, 6780, "NSM"],
+      [6783, 6783, "NSM"],
+      [6832, 6877, "NSM"],
+      [6880, 6891, "NSM"],
+      [6912, 6915, "NSM"],
+      [6964, 6964, "NSM"],
+      [6966, 6970, "NSM"],
+      [6972, 6972, "NSM"],
+      [6978, 6978, "NSM"],
+      [7019, 7027, "NSM"],
+      [7040, 7041, "NSM"],
+      [7074, 7077, "NSM"],
+      [7080, 7081, "NSM"],
+      [7083, 7085, "NSM"],
+      [7142, 7142, "NSM"],
+      [7144, 7145, "NSM"],
+      [7149, 7149, "NSM"],
+      [7151, 7153, "NSM"],
+      [7212, 7219, "NSM"],
+      [7222, 7223, "NSM"],
+      [7376, 7378, "NSM"],
+      [7380, 7392, "NSM"],
+      [7394, 7400, "NSM"],
+      [7405, 7405, "NSM"],
+      [7412, 7412, "NSM"],
+      [7416, 7417, "NSM"],
+      [7616, 7679, "NSM"],
+      [8125, 8125, "ON"],
+      [8127, 8129, "ON"],
+      [8141, 8143, "ON"],
+      [8157, 8159, "ON"],
+      [8173, 8175, "ON"],
+      [8189, 8190, "ON"],
+      [8192, 8202, "WS"],
+      [8203, 8205, "BN"],
+      [8207, 8207, "R"],
+      [8208, 8231, "ON"],
+      [8232, 8232, "WS"],
+      [8233, 8233, "B"],
+      [8234, 8238, "BN"],
+      [8239, 8239, "CS"],
+      [8240, 8244, "ET"],
+      [8245, 8259, "ON"],
+      [8260, 8260, "CS"],
+      [8261, 8286, "ON"],
+      [8287, 8287, "WS"],
+      [8288, 8303, "BN"],
+      [8304, 8304, "EN"],
+      [8308, 8313, "EN"],
+      [8314, 8315, "ES"],
+      [8316, 8318, "ON"],
+      [8320, 8329, "EN"],
+      [8330, 8331, "ES"],
+      [8332, 8334, "ON"],
+      [8352, 8399, "ET"],
+      [8400, 8432, "NSM"],
+      [8448, 8449, "ON"],
+      [8451, 8454, "ON"],
+      [8456, 8457, "ON"],
+      [8468, 8468, "ON"],
+      [8470, 8472, "ON"],
+      [8478, 8483, "ON"],
+      [8485, 8485, "ON"],
+      [8487, 8487, "ON"],
+      [8489, 8489, "ON"],
+      [8494, 8494, "ET"],
+      [8506, 8507, "ON"],
+      [8512, 8516, "ON"],
+      [8522, 8525, "ON"],
+      [8528, 8543, "ON"],
+      [8585, 8587, "ON"],
+      [8592, 8721, "ON"],
+      [8722, 8722, "ES"],
+      [8723, 8723, "ET"],
+      [8724, 9013, "ON"],
+      [9083, 9108, "ON"],
+      [9110, 9257, "ON"],
+      [9280, 9290, "ON"],
+      [9312, 9351, "ON"],
+      [9352, 9371, "EN"],
+      [9450, 9899, "ON"],
+      [9901, 10239, "ON"],
+      [10496, 11123, "ON"],
+      [11126, 11263, "ON"],
+      [11493, 11498, "ON"],
+      [11503, 11505, "NSM"],
+      [11513, 11519, "ON"],
+      [11647, 11647, "NSM"],
+      [11744, 11775, "NSM"],
+      [11776, 11869, "ON"],
+      [11904, 11929, "ON"],
+      [11931, 12019, "ON"],
+      [12032, 12245, "ON"],
+      [12272, 12287, "ON"],
+      [12288, 12288, "WS"],
+      [12289, 12292, "ON"],
+      [12296, 12320, "ON"],
+      [12330, 12333, "NSM"],
+      [12336, 12336, "ON"],
+      [12342, 12343, "ON"],
+      [12349, 12351, "ON"],
+      [12441, 12442, "NSM"],
+      [12443, 12444, "ON"],
+      [12448, 12448, "ON"],
+      [12539, 12539, "ON"],
+      [12736, 12773, "ON"],
+      [12783, 12783, "ON"],
+      [12829, 12830, "ON"],
+      [12880, 12895, "ON"],
+      [12924, 12926, "ON"],
+      [12977, 12991, "ON"],
+      [13004, 13007, "ON"],
+      [13175, 13178, "ON"],
+      [13278, 13279, "ON"],
+      [13311, 13311, "ON"],
+      [19904, 19967, "ON"],
+      [42128, 42182, "ON"],
+      [42509, 42511, "ON"],
+      [42607, 42610, "NSM"],
+      [42611, 42611, "ON"],
+      [42612, 42621, "NSM"],
+      [42622, 42623, "ON"],
+      [42654, 42655, "NSM"],
+      [42736, 42737, "NSM"],
+      [42752, 42785, "ON"],
+      [42888, 42888, "ON"],
+      [43010, 43010, "NSM"],
+      [43014, 43014, "NSM"],
+      [43019, 43019, "NSM"],
+      [43045, 43046, "NSM"],
+      [43048, 43051, "ON"],
+      [43052, 43052, "NSM"],
+      [43064, 43065, "ET"],
+      [43124, 43127, "ON"],
+      [43204, 43205, "NSM"],
+      [43232, 43249, "NSM"],
+      [43263, 43263, "NSM"],
+      [43302, 43309, "NSM"],
+      [43335, 43345, "NSM"],
+      [43392, 43394, "NSM"],
+      [43443, 43443, "NSM"],
+      [43446, 43449, "NSM"],
+      [43452, 43453, "NSM"],
+      [43493, 43493, "NSM"],
+      [43561, 43566, "NSM"],
+      [43569, 43570, "NSM"],
+      [43573, 43574, "NSM"],
+      [43587, 43587, "NSM"],
+      [43596, 43596, "NSM"],
+      [43644, 43644, "NSM"],
+      [43696, 43696, "NSM"],
+      [43698, 43700, "NSM"],
+      [43703, 43704, "NSM"],
+      [43710, 43711, "NSM"],
+      [43713, 43713, "NSM"],
+      [43756, 43757, "NSM"],
+      [43766, 43766, "NSM"],
+      [43882, 43883, "ON"],
+      [44005, 44005, "NSM"],
+      [44008, 44008, "NSM"],
+      [44013, 44013, "NSM"],
+      [64285, 64285, "R"],
+      [64286, 64286, "NSM"],
+      [64287, 64296, "R"],
+      [64297, 64297, "ES"],
+      [64298, 64335, "R"],
+      [64336, 64450, "AL"],
+      [64451, 64466, "ON"],
+      [64467, 64829, "AL"],
+      [64830, 64847, "ON"],
+      [64848, 64911, "AL"],
+      [64912, 64913, "ON"],
+      [64914, 64967, "AL"],
+      [64968, 64975, "ON"],
+      [64976, 65007, "BN"],
+      [65008, 65020, "AL"],
+      [65021, 65023, "ON"],
+      [65024, 65039, "NSM"],
+      [65040, 65049, "ON"],
+      [65056, 65071, "NSM"],
+      [65072, 65103, "ON"],
+      [65104, 65104, "CS"],
+      [65105, 65105, "ON"],
+      [65106, 65106, "CS"],
+      [65108, 65108, "ON"],
+      [65109, 65109, "CS"],
+      [65110, 65118, "ON"],
+      [65119, 65119, "ET"],
+      [65120, 65121, "ON"],
+      [65122, 65123, "ES"],
+      [65124, 65126, "ON"],
+      [65128, 65128, "ON"],
+      [65129, 65130, "ET"],
+      [65131, 65131, "ON"],
+      [65136, 65278, "AL"],
+      [65279, 65279, "BN"],
+      [65281, 65282, "ON"],
+      [65283, 65285, "ET"],
+      [65286, 65290, "ON"],
+      [65291, 65291, "ES"],
+      [65292, 65292, "CS"],
+      [65293, 65293, "ES"],
+      [65294, 65295, "CS"],
+      [65296, 65305, "EN"],
+      [65306, 65306, "CS"],
+      [65307, 65312, "ON"],
+      [65339, 65344, "ON"],
+      [65371, 65381, "ON"],
+      [65504, 65505, "ET"],
+      [65506, 65508, "ON"],
+      [65509, 65510, "ET"],
+      [65512, 65518, "ON"],
+      [65520, 65528, "BN"],
+      [65529, 65533, "ON"],
+      [65534, 65535, "BN"],
+      [65793, 65793, "ON"],
+      [65856, 65932, "ON"],
+      [65936, 65948, "ON"],
+      [65952, 65952, "ON"],
+      [66045, 66045, "NSM"],
+      [66272, 66272, "NSM"],
+      [66273, 66299, "EN"],
+      [66422, 66426, "NSM"],
+      [67584, 67870, "R"],
+      [67871, 67871, "ON"],
+      [67872, 68096, "R"],
+      [68097, 68099, "NSM"],
+      [68100, 68100, "R"],
+      [68101, 68102, "NSM"],
+      [68103, 68107, "R"],
+      [68108, 68111, "NSM"],
+      [68112, 68151, "R"],
+      [68152, 68154, "NSM"],
+      [68155, 68158, "R"],
+      [68159, 68159, "NSM"],
+      [68160, 68324, "R"],
+      [68325, 68326, "NSM"],
+      [68327, 68408, "R"],
+      [68409, 68415, "ON"],
+      [68416, 68863, "R"],
+      [68864, 68899, "AL"],
+      [68900, 68903, "NSM"],
+      [68904, 68911, "AL"],
+      [68912, 68921, "AN"],
+      [68922, 68927, "AL"],
+      [68928, 68937, "AN"],
+      [68938, 68968, "R"],
+      [68969, 68973, "NSM"],
+      [68974, 68974, "ON"],
+      [68975, 69215, "R"],
+      [69216, 69246, "AN"],
+      [69247, 69290, "R"],
+      [69291, 69292, "NSM"],
+      [69293, 69311, "R"],
+      [69312, 69327, "AL"],
+      [69328, 69336, "ON"],
+      [69337, 69369, "AL"],
+      [69370, 69375, "NSM"],
+      [69376, 69423, "R"],
+      [69424, 69445, "AL"],
+      [69446, 69456, "NSM"],
+      [69457, 69487, "AL"],
+      [69488, 69505, "R"],
+      [69506, 69509, "NSM"],
+      [69510, 69631, "R"],
+      [69633, 69633, "NSM"],
+      [69688, 69702, "NSM"],
+      [69714, 69733, "ON"],
+      [69744, 69744, "NSM"],
+      [69747, 69748, "NSM"],
+      [69759, 69761, "NSM"],
+      [69811, 69814, "NSM"],
+      [69817, 69818, "NSM"],
+      [69826, 69826, "NSM"],
+      [69888, 69890, "NSM"],
+      [69927, 69931, "NSM"],
+      [69933, 69940, "NSM"],
+      [70003, 70003, "NSM"],
+      [70016, 70017, "NSM"],
+      [70070, 70078, "NSM"],
+      [70089, 70092, "NSM"],
+      [70095, 70095, "NSM"],
+      [70191, 70193, "NSM"],
+      [70196, 70196, "NSM"],
+      [70198, 70199, "NSM"],
+      [70206, 70206, "NSM"],
+      [70209, 70209, "NSM"],
+      [70367, 70367, "NSM"],
+      [70371, 70378, "NSM"],
+      [70400, 70401, "NSM"],
+      [70459, 70460, "NSM"],
+      [70464, 70464, "NSM"],
+      [70502, 70508, "NSM"],
+      [70512, 70516, "NSM"],
+      [70587, 70592, "NSM"],
+      [70606, 70606, "NSM"],
+      [70608, 70608, "NSM"],
+      [70610, 70610, "NSM"],
+      [70625, 70626, "NSM"],
+      [70712, 70719, "NSM"],
+      [70722, 70724, "NSM"],
+      [70726, 70726, "NSM"],
+      [70750, 70750, "NSM"],
+      [70835, 70840, "NSM"],
+      [70842, 70842, "NSM"],
+      [70847, 70848, "NSM"],
+      [70850, 70851, "NSM"],
+      [71090, 71093, "NSM"],
+      [71100, 71101, "NSM"],
+      [71103, 71104, "NSM"],
+      [71132, 71133, "NSM"],
+      [71219, 71226, "NSM"],
+      [71229, 71229, "NSM"],
+      [71231, 71232, "NSM"],
+      [71264, 71276, "ON"],
+      [71339, 71339, "NSM"],
+      [71341, 71341, "NSM"],
+      [71344, 71349, "NSM"],
+      [71351, 71351, "NSM"],
+      [71453, 71453, "NSM"],
+      [71455, 71455, "NSM"],
+      [71458, 71461, "NSM"],
+      [71463, 71467, "NSM"],
+      [71727, 71735, "NSM"],
+      [71737, 71738, "NSM"],
+      [71995, 71996, "NSM"],
+      [71998, 71998, "NSM"],
+      [72003, 72003, "NSM"],
+      [72148, 72151, "NSM"],
+      [72154, 72155, "NSM"],
+      [72160, 72160, "NSM"],
+      [72193, 72198, "NSM"],
+      [72201, 72202, "NSM"],
+      [72243, 72248, "NSM"],
+      [72251, 72254, "NSM"],
+      [72263, 72263, "NSM"],
+      [72273, 72278, "NSM"],
+      [72281, 72283, "NSM"],
+      [72330, 72342, "NSM"],
+      [72344, 72345, "NSM"],
+      [72544, 72544, "NSM"],
+      [72546, 72548, "NSM"],
+      [72550, 72550, "NSM"],
+      [72752, 72758, "NSM"],
+      [72760, 72765, "NSM"],
+      [72850, 72871, "NSM"],
+      [72874, 72880, "NSM"],
+      [72882, 72883, "NSM"],
+      [72885, 72886, "NSM"],
+      [73009, 73014, "NSM"],
+      [73018, 73018, "NSM"],
+      [73020, 73021, "NSM"],
+      [73023, 73029, "NSM"],
+      [73031, 73031, "NSM"],
+      [73104, 73105, "NSM"],
+      [73109, 73109, "NSM"],
+      [73111, 73111, "NSM"],
+      [73459, 73460, "NSM"],
+      [73472, 73473, "NSM"],
+      [73526, 73530, "NSM"],
+      [73536, 73536, "NSM"],
+      [73538, 73538, "NSM"],
+      [73562, 73562, "NSM"],
+      [73685, 73692, "ON"],
+      [73693, 73696, "ET"],
+      [73697, 73713, "ON"],
+      [78912, 78912, "NSM"],
+      [78919, 78933, "NSM"],
+      [90398, 90409, "NSM"],
+      [90413, 90415, "NSM"],
+      [92912, 92916, "NSM"],
+      [92976, 92982, "NSM"],
+      [94031, 94031, "NSM"],
+      [94095, 94098, "NSM"],
+      [94178, 94178, "ON"],
+      [94180, 94180, "NSM"],
+      [113821, 113822, "NSM"],
+      [113824, 113827, "BN"],
+      [117760, 117973, "ON"],
+      [118e3, 118009, "EN"],
+      [118010, 118012, "ON"],
+      [118016, 118451, "ON"],
+      [118458, 118480, "ON"],
+      [118496, 118512, "ON"],
+      [118528, 118573, "NSM"],
+      [118576, 118598, "NSM"],
+      [119143, 119145, "NSM"],
+      [119155, 119162, "BN"],
+      [119163, 119170, "NSM"],
+      [119173, 119179, "NSM"],
+      [119210, 119213, "NSM"],
+      [119273, 119274, "ON"],
+      [119296, 119361, "ON"],
+      [119362, 119364, "NSM"],
+      [119365, 119365, "ON"],
+      [119552, 119638, "ON"],
+      [120513, 120513, "ON"],
+      [120539, 120539, "ON"],
+      [120571, 120571, "ON"],
+      [120597, 120597, "ON"],
+      [120629, 120629, "ON"],
+      [120655, 120655, "ON"],
+      [120687, 120687, "ON"],
+      [120713, 120713, "ON"],
+      [120745, 120745, "ON"],
+      [120771, 120771, "ON"],
+      [120782, 120831, "EN"],
+      [121344, 121398, "NSM"],
+      [121403, 121452, "NSM"],
+      [121461, 121461, "NSM"],
+      [121476, 121476, "NSM"],
+      [121499, 121503, "NSM"],
+      [121505, 121519, "NSM"],
+      [122880, 122886, "NSM"],
+      [122888, 122904, "NSM"],
+      [122907, 122913, "NSM"],
+      [122915, 122916, "NSM"],
+      [122918, 122922, "NSM"],
+      [123023, 123023, "NSM"],
+      [123184, 123190, "NSM"],
+      [123566, 123566, "NSM"],
+      [123628, 123631, "NSM"],
+      [123647, 123647, "ET"],
+      [124140, 124143, "NSM"],
+      [124398, 124399, "NSM"],
+      [124643, 124643, "NSM"],
+      [124646, 124646, "NSM"],
+      [124654, 124655, "NSM"],
+      [124661, 124661, "NSM"],
+      [124928, 125135, "R"],
+      [125136, 125142, "NSM"],
+      [125143, 125251, "R"],
+      [125252, 125258, "NSM"],
+      [125259, 126063, "R"],
+      [126064, 126143, "AL"],
+      [126144, 126207, "R"],
+      [126208, 126287, "AL"],
+      [126288, 126463, "R"],
+      [126464, 126703, "AL"],
+      [126704, 126705, "ON"],
+      [126706, 126719, "AL"],
+      [126720, 126975, "R"],
+      [126976, 127019, "ON"],
+      [127024, 127123, "ON"],
+      [127136, 127150, "ON"],
+      [127153, 127167, "ON"],
+      [127169, 127183, "ON"],
+      [127185, 127221, "ON"],
+      [127232, 127242, "EN"],
+      [127243, 127247, "ON"],
+      [127279, 127279, "ON"],
+      [127338, 127343, "ON"],
+      [127405, 127405, "ON"],
+      [127584, 127589, "ON"],
+      [127744, 128728, "ON"],
+      [128732, 128748, "ON"],
+      [128752, 128764, "ON"],
+      [128768, 128985, "ON"],
+      [128992, 129003, "ON"],
+      [129008, 129008, "ON"],
+      [129024, 129035, "ON"],
+      [129040, 129095, "ON"],
+      [129104, 129113, "ON"],
+      [129120, 129159, "ON"],
+      [129168, 129197, "ON"],
+      [129200, 129211, "ON"],
+      [129216, 129217, "ON"],
+      [129232, 129240, "ON"],
+      [129280, 129623, "ON"],
+      [129632, 129645, "ON"],
+      [129648, 129660, "ON"],
+      [129664, 129674, "ON"],
+      [129678, 129734, "ON"],
+      [129736, 129736, "ON"],
+      [129741, 129756, "ON"],
+      [129759, 129770, "ON"],
+      [129775, 129784, "ON"],
+      [129792, 129938, "ON"],
+      [129940, 130031, "ON"],
+      [130032, 130041, "EN"],
+      [130042, 130042, "ON"],
+      [131070, 131071, "BN"],
+      [196606, 196607, "BN"],
+      [262142, 262143, "BN"],
+      [327678, 327679, "BN"],
+      [393214, 393215, "BN"],
+      [458750, 458751, "BN"],
+      [524286, 524287, "BN"],
+      [589822, 589823, "BN"],
+      [655358, 655359, "BN"],
+      [720894, 720895, "BN"],
+      [786430, 786431, "BN"],
+      [851966, 851967, "BN"],
+      [917502, 917759, "BN"],
+      [917760, 917999, "NSM"],
+      [918e3, 921599, "BN"],
+      [983038, 983039, "BN"],
+      [1048574, 1048575, "BN"],
+      [1114110, 1114111, "BN"]
+    ];
+  
+    // src/folia-adapters/vendor/pretext/dist/bidi.js
+    function classifyCodePoint(codePoint) {
+      if (codePoint <= 255)
+        return latin1BidiTypes[codePoint];
+      let lo = 0;
+      let hi = nonLatin1BidiRanges.length - 1;
+      while (lo <= hi) {
+        const mid = lo + hi >> 1;
+        const range = nonLatin1BidiRanges[mid];
+        if (codePoint < range[0]) {
+          hi = mid - 1;
+          continue;
+        }
+        if (codePoint > range[1]) {
+          lo = mid + 1;
+          continue;
+        }
+        return range[2];
+      }
+      return "L";
+    }
+    function computeBidiLevels(str) {
+      const len = str.length;
+      if (len === 0)
+        return null;
+      const types = new Array(len);
+      let paragraphHasBidi = false;
+      let paragraphStart = 0;
+      let levels = null;
+      for (let i = 0; i < len; ) {
+        const first = str.charCodeAt(i);
+        let codePoint = first;
+        let codeUnitLength = 1;
+        if (first >= 55296 && first <= 56319 && i + 1 < len) {
+          const second = str.charCodeAt(i + 1);
+          if (second >= 56320 && second <= 57343) {
+            codePoint = (first - 55296 << 10) + (second - 56320) + 65536;
+            codeUnitLength = 2;
+          }
+        }
+        const t = classifyCodePoint(codePoint);
+        if (t === "R" || t === "AL" || t === "AN")
+          paragraphHasBidi = true;
+        for (let j = 0; j < codeUnitLength; j++) {
+          types[i + j] = t;
+        }
+        if (t === "B") {
+          if (paragraphHasBidi) {
+            levels ??= new Int8Array(len);
+            levels[i] = resolveParagraphLevels(types, levels, paragraphStart, i);
+          }
+          paragraphStart = i + codeUnitLength;
+          paragraphHasBidi = false;
+        }
+        i += codeUnitLength;
+      }
+      if (paragraphHasBidi) {
+        levels ??= new Int8Array(len);
+        resolveParagraphLevels(types, levels, paragraphStart, len);
+      }
+      return levels;
+    }
+    function resolveParagraphLevels(types, levels, start, end) {
+      let startLevel = 0;
+      for (let i = start; i < end; i++) {
+        const t = types[i];
+        if (t === "L") {
+          startLevel = 0;
+          break;
+        }
+        if (t === "R" || t === "AL") {
+          startLevel = 1;
+          break;
+        }
+      }
+      const e = startLevel & 1 ? "R" : "L";
+      const sor = e;
+      let lastType = sor;
+      for (let i = start; i < end; i++) {
+        if (types[i] === "NSM")
+          types[i] = lastType;
+        else
+          lastType = types[i];
+      }
+      lastType = sor;
+      for (let i = start; i < end; i++) {
+        const t = types[i];
+        if (t === "EN")
+          types[i] = lastType === "AL" ? "AN" : "EN";
+        else if (t === "R" || t === "L" || t === "AL")
+          lastType = t;
+      }
+      for (let i = start; i < end; i++) {
+        if (types[i] === "AL")
+          types[i] = "R";
+      }
+      for (let i = start + 1; i < end - 1; i++) {
+        if (types[i] === "ES" && types[i - 1] === "EN" && types[i + 1] === "EN") {
+          types[i] = "EN";
+        }
+        if (types[i] === "CS" && (types[i - 1] === "EN" || types[i - 1] === "AN") && types[i + 1] === types[i - 1]) {
+          types[i] = types[i - 1];
+        }
+      }
+      for (let i = start; i < end; i++) {
+        if (types[i] !== "EN")
+          continue;
+        let j;
+        for (j = i - 1; j >= start && types[j] === "ET"; j--)
+          types[j] = "EN";
+        for (j = i + 1; j < end && types[j] === "ET"; j++)
+          types[j] = "EN";
+      }
+      for (let i = start; i < end; i++) {
+        const t = types[i];
+        if (t === "WS" || t === "ES" || t === "ET" || t === "CS")
+          types[i] = "ON";
+      }
+      lastType = sor;
+      for (let i = start; i < end; i++) {
+        const t = types[i];
+        if (t === "EN")
+          types[i] = lastType === "L" ? "L" : "EN";
+        else if (t === "R" || t === "L")
+          lastType = t;
+      }
+      for (let i = start; i < end; i++) {
+        if (types[i] !== "ON")
+          continue;
+        let runEnd = i + 1;
+        while (runEnd < end && types[runEnd] === "ON")
+          runEnd++;
+        const before = i > start ? types[i - 1] : sor;
+        const after = runEnd < end ? types[runEnd] : sor;
+        const bDir = before !== "L" ? "R" : "L";
+        const aDir = after !== "L" ? "R" : "L";
+        if (bDir === aDir) {
+          for (let j = i; j < runEnd; j++)
+            types[j] = bDir;
+        }
+        i = runEnd - 1;
+      }
+      for (let i = start; i < end; i++) {
+        if (types[i] === "ON")
+          types[i] = e;
+      }
+      for (let i = start; i < end; i++) {
+        const t = types[i];
+        let level = startLevel;
+        if ((startLevel & 1) === 0) {
+          if (t === "R")
+            level++;
+          else if (t === "AN" || t === "EN")
+            level += 2;
+        } else if (t === "L" || t === "AN" || t === "EN") {
+          level++;
+        }
+        levels[i] = level;
+      }
+      return startLevel;
+    }
+    function computeSegmentLevels(normalized, segStarts) {
+      const bidiLevels = computeBidiLevels(normalized);
+      if (bidiLevels === null)
+        return null;
+      const segLevels = new Int8Array(segStarts.length);
+      for (let i = 0; i < segStarts.length; i++) {
+        segLevels[i] = bidiLevels[segStarts[i]];
+      }
+      return segLevels;
+    }
+  
+    // src/folia-adapters/vendor/pretext/dist/analysis.js
+    var collapsibleWhitespaceRunRe = /[ \t\n\r\f]+/g;
+    var needsWhitespaceNormalizationRe = /[\t\n\r\f]| {2,}|^ | $/;
+    function normalizeWhitespaceNormal(text) {
+      if (!needsWhitespaceNormalizationRe.test(text))
+        return text;
+      let normalized = text.replace(collapsibleWhitespaceRunRe, " ");
+      if (normalized.charCodeAt(0) === 32) {
+        normalized = normalized.slice(1);
+      }
+      if (normalized.length > 0 && normalized.charCodeAt(normalized.length - 1) === 32) {
+        normalized = normalized.slice(0, -1);
+      }
+      return normalized;
+    }
+    function normalizeWhitespacePreWrap(text) {
+      if (!/[\r\f]/.test(text))
+        return text;
+      return text.replace(/\r\n/g, "\n").replace(/[\r\f]/g, "\n");
+    }
+    var sharedGraphemeSegmenter = null;
+    function getSharedGraphemeSegmenter() {
+      if (sharedGraphemeSegmenter === null) {
+        sharedGraphemeSegmenter = new Intl.Segmenter(void 0, { granularity: "grapheme" });
+      }
+      return sharedGraphemeSegmenter;
+    }
+    var sharedWordSegmenter = null;
+    var segmenterLocale;
+    function getSharedWordSegmenter() {
+      if (sharedWordSegmenter === null) {
+        sharedWordSegmenter = new Intl.Segmenter(segmenterLocale, { granularity: "word" });
+      }
+      return sharedWordSegmenter;
+    }
+    var arabicScriptRe = new RegExp("\\p{Script=Arabic}", "u");
+    var combiningMarkRe = new RegExp("\\p{M}", "u");
+    var decimalDigitRe = new RegExp("\\p{Nd}", "u");
+    function containsArabicScript(text) {
+      return arabicScriptRe.test(text);
+    }
+    var cjkRe = /[\u3000-\u30FF\u3130-\u318F\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF\u{20000}-\u{2A6DF}\u{2A700}-\u{2EE5D}\u{2F800}-\u{2FA1F}\u{30000}-\u{33479}]/u;
+    function isCJK(s) {
+      return cjkRe.test(s);
+    }
+    function endsWithLineStartProhibitedText(text) {
+      const last = getLastCodePoint(text);
+      return last !== null && (kinsokuStart.has(last) || leftStickyPunctuation.has(last));
+    }
+    var keepAllGlueChars = /* @__PURE__ */ new Set([
+      "\xA0",
+      "\u202F",
+      "\u2060",
+      "\uFEFF"
+    ]);
+    var keepAllDashBreakChars = /* @__PURE__ */ new Set([
+      "-",
+      "\u2010",
+      "\u2013",
+      "\u2014"
+    ]);
+    function endsWithKeepAllGlueText(text) {
+      const last = getLastCodePoint(text);
+      return last !== null && keepAllGlueChars.has(last);
+    }
+    function endsWithKeepAllDashBreakText(text) {
+      const last = getLastCodePoint(text);
+      return last !== null && keepAllDashBreakChars.has(last);
+    }
+    function canContinueKeepAllTextRun(previousText, breakAfterPunctuation) {
+      if (endsWithKeepAllGlueText(previousText))
+        return false;
+      if (!breakAfterPunctuation)
+        return true;
+      if (endsWithLineStartProhibitedText(previousText))
+        return false;
+      if (endsWithKeepAllDashBreakText(previousText))
+        return false;
+      return true;
+    }
+    var kinsokuStart = /* @__PURE__ */ new Set([
+      "\uFF0C",
+      "\uFF0E",
+      "\uFF01",
+      "\uFF1A",
+      "\uFF1B",
+      "\uFF1F",
+      "\u3001",
+      "\u3002",
+      "\u30FB",
+      "\uFF09",
+      "\u3015",
+      "\u3009",
+      "\u300B",
+      "\u300D",
+      "\u300F",
+      "\u3011",
+      "\u3017",
+      "\u3019",
+      "\u301B",
+      "\u30FC",
+      "\u3005",
+      "\u303B",
+      "\u309D",
+      "\u309E",
+      "\u30FD",
+      "\u30FE"
+    ]);
+    var kinsokuEnd = /* @__PURE__ */ new Set([
+      '"',
+      "(",
+      "[",
+      "{",
+      "\xA1",
+      "\xBF",
+      "\u201C",
+      "\u2018",
+      "\u201A",
+      "\u201E",
+      "\xAB",
+      "\u2039",
+      "\u2E18",
+      "\uFF08",
+      "\u3014",
+      "\u3008",
+      "\u300A",
+      "\u300C",
+      "\u300E",
+      "\u3010",
+      "\u3016",
+      "\u3018",
+      "\u301A"
+    ]);
+    var forwardStickyGlue = /* @__PURE__ */ new Set([
+      "'",
+      "\u2019"
+    ]);
+    var leftStickyPunctuation = /* @__PURE__ */ new Set([
+      ".",
+      ",",
+      "!",
+      "?",
+      ":",
+      ";",
+      "\u060C",
+      "\u061B",
+      "\u061F",
+      "\u0964",
+      "\u0965",
+      "\u104A",
+      "\u104B",
+      "\u104C",
+      "\u104D",
+      "\u104F",
+      ")",
+      "]",
+      "}",
+      "%",
+      '"',
+      "\u201D",
+      "\u2019",
+      "\xBB",
+      "\u203A",
+      "\u2026"
+    ]);
+    var arabicNoSpaceTrailingPunctuation = /* @__PURE__ */ new Set([
+      ":",
+      ".",
+      "\u060C",
+      "\u061B"
+    ]);
+    var myanmarMedialGlue = /* @__PURE__ */ new Set([
+      "\u104F"
+    ]);
+    var closingQuoteChars = /* @__PURE__ */ new Set([
+      "\u201D",
+      "\u2019",
+      "\xBB",
+      "\u203A",
+      "\u300D",
+      "\u300F",
+      "\u3011",
+      "\u300B",
+      "\u3009",
+      "\u3015",
+      "\uFF09"
+    ]);
+    function isLeftStickyPunctuationSegment(segment) {
+      if (isPunctuationGlueCluster(segment))
+        return true;
+      let sawPunctuation = false;
+      for (const ch of segment) {
+        if (leftStickyPunctuation.has(ch) || isLineBreakNumericAffix(ch)) {
+          sawPunctuation = true;
+          continue;
+        }
+        if (sawPunctuation && combiningMarkRe.test(ch))
+          continue;
+        return false;
+      }
+      return sawPunctuation;
+    }
+    function isCJKLineStartProhibitedSegment(segment) {
+      for (const ch of segment) {
+        if (!kinsokuStart.has(ch) && !leftStickyPunctuation.has(ch))
+          return false;
+      }
+      return segment.length > 0;
+    }
+    function isForwardStickyClusterSegment(segment) {
+      if (isPunctuationGlueCluster(segment))
+        return true;
+      for (const ch of segment) {
+        if (!kinsokuEnd.has(ch) && !forwardStickyGlue.has(ch) && !combiningMarkRe.test(ch) && !isLineBreakNumericAffix(ch)) {
+          return false;
+        }
+      }
+      return segment.length > 0;
+    }
+    function isPunctuationGlueCluster(segment) {
+      let sawPunctuation = false;
+      for (const ch of segment) {
+        if (ch === "\\" || combiningMarkRe.test(ch))
+          continue;
+        if (kinsokuEnd.has(ch) || leftStickyPunctuation.has(ch) || forwardStickyGlue.has(ch)) {
+          sawPunctuation = true;
+          continue;
+        }
+        return false;
+      }
+      return sawPunctuation;
+    }
+    function previousCodePointStart(text, end) {
+      const last = end - 1;
+      if (last <= 0)
+        return Math.max(last, 0);
+      const lastCodeUnit = text.charCodeAt(last);
+      if (lastCodeUnit < 56320 || lastCodeUnit > 57343)
+        return last;
+      const maybeHigh = last - 1;
+      if (maybeHigh < 0)
+        return last;
+      const highCodeUnit = text.charCodeAt(maybeHigh);
+      return highCodeUnit >= 55296 && highCodeUnit <= 56319 ? maybeHigh : last;
+    }
+    function getLastCodePoint(text) {
+      if (text.length === 0)
+        return null;
+      const start = previousCodePointStart(text, text.length);
+      return text.slice(start);
+    }
+    function getFirstSignificantCodePoint(text) {
+      for (const ch of text) {
+        if (!combiningMarkRe.test(ch))
+          return ch;
+      }
+      return null;
+    }
+    function getLastSignificantCodePoint(text, end = text.length) {
+      for (; end > 0; ) {
+        const start = previousCodePointStart(text, end);
+        const ch = text.slice(start, end);
+        if (!combiningMarkRe.test(ch))
+          return ch;
+        end = start;
+      }
+      return null;
+    }
+    var lineBreakNumericAffixRanges = [
+      36,
+      37,
+      43,
+      43,
+      92,
+      92,
+      162,
+      165,
+      176,
+      177,
+      1423,
+      1423,
+      1545,
+      1547,
+      1642,
+      1642,
+      2046,
+      2047,
+      2546,
+      2547,
+      2553,
+      2555,
+      2801,
+      2801,
+      3065,
+      3065,
+      3449,
+      3449,
+      3647,
+      3647,
+      6107,
+      6107,
+      8240,
+      8247,
+      8279,
+      8279,
+      8352,
+      8399,
+      8451,
+      8451,
+      8457,
+      8457,
+      8470,
+      8470,
+      8722,
+      8723,
+      43064,
+      43064,
+      65020,
+      65020,
+      65129,
+      65130,
+      65284,
+      65285,
+      65504,
+      65505,
+      65509,
+      65510,
+      73693,
+      73696,
+      123647,
+      123647,
+      126124,
+      126124,
+      126128,
+      126128
+    ];
+    function isCodePointInRanges(codePoint, ranges) {
+      for (let i = 0; i < ranges.length; i += 2) {
+        if (codePoint >= ranges[i] && codePoint <= ranges[i + 1])
+          return true;
+      }
+      return false;
+    }
+    function isLineBreakNumericAffix(ch) {
+      const codePoint = ch.codePointAt(0);
+      return codePoint !== void 0 && isCodePointInRanges(codePoint, lineBreakNumericAffixRanges);
+    }
+    function endsWithLineBreakNumericAffix(text) {
+      const last = getLastSignificantCodePoint(text);
+      return last !== null && isLineBreakNumericAffix(last);
+    }
+    function startsWithDecimalDigit(text) {
+      const first = getFirstSignificantCodePoint(text);
+      return first !== null && decimalDigitRe.test(first);
+    }
+    function splitTrailingForwardStickyCluster(text) {
+      let splitIndex = text.length;
+      while (splitIndex > 0) {
+        const start = previousCodePointStart(text, splitIndex);
+        const ch = text.slice(start, splitIndex);
+        if (combiningMarkRe.test(ch) || kinsokuEnd.has(ch) || forwardStickyGlue.has(ch)) {
+          splitIndex = start;
+          continue;
+        }
+        break;
+      }
+      if (splitIndex <= 0 || splitIndex === text.length)
+        return null;
+      return {
+        head: text.slice(0, splitIndex),
+        tail: text.slice(splitIndex)
+      };
+    }
+    function getRepeatableSingleCharRunChar(text, isWordLike, kind) {
+      return kind === "text" && !isWordLike && text.length === 1 && text !== "-" && text !== "\u2014" ? text : null;
+    }
+    function hasArabicNoSpacePunctuation(containsArabic, lastCodePoint) {
+      return containsArabic && lastCodePoint !== null && arabicNoSpaceTrailingPunctuation.has(lastCodePoint);
+    }
+    function endsWithMyanmarMedialGlue(segment) {
+      const lastCodePoint = getLastCodePoint(segment);
+      return lastCodePoint !== null && myanmarMedialGlue.has(lastCodePoint);
+    }
+    function splitLeadingSpaceAndMarks(segment) {
+      if (segment.length < 2 || segment[0] !== " ")
+        return null;
+      const marks = segment.slice(1);
+      if (new RegExp("^\\p{M}+$", "u").test(marks)) {
+        return { space: " ", marks };
+      }
+      return null;
+    }
+    function endsWithClosingQuote(text) {
+      let end = text.length;
+      while (end > 0) {
+        const start = previousCodePointStart(text, end);
+        const ch = text.slice(start, end);
+        if (closingQuoteChars.has(ch))
+          return true;
+        if (!leftStickyPunctuation.has(ch))
+          return false;
+        end = start;
+      }
+      return false;
+    }
+    function classifySegmentBreakChar(ch, whiteSpace) {
+      if (whiteSpace === "pre-wrap") {
+        if (ch === " ")
+          return "preserved-space";
+        if (ch === "	")
+          return "tab";
+        if (ch === "\n")
+          return "hard-break";
+      }
+      if (ch === " ")
+        return "space";
+      if (ch === "\xA0" || ch === "\u202F" || ch === "\u2060" || ch === "\uFEFF") {
+        return "glue";
+      }
+      if (ch === "\u200B")
+        return "zero-width-break";
+      if (ch === "\xAD")
+        return "soft-hyphen";
+      return "text";
+    }
+    var breakCharRe = /[\x20\t\n\xA0\xAD\u200B\u202F\u2060\uFEFF]/;
+    function joinTextParts(parts) {
+      return parts.length === 1 ? parts[0] : parts.join("");
+    }
+    function joinReversedPrefixParts(prefixParts, tail) {
+      const parts = [];
+      for (let i = prefixParts.length - 1; i >= 0; i--) {
+        parts.push(prefixParts[i]);
+      }
+      parts.push(tail);
+      return joinTextParts(parts);
+    }
+    function splitSegmentByBreakKind(segment, isWordLike, start, whiteSpace) {
+      if (!breakCharRe.test(segment)) {
+        return [{ text: segment, isWordLike, kind: "text", start }];
+      }
+      const pieces = [];
+      let currentKind = null;
+      let currentStart = 0;
+      let currentWordLike = false;
+      let offset = 0;
+      for (const ch of segment) {
+        const kind = classifySegmentBreakChar(ch, whiteSpace);
+        const wordLike = kind === "text" && isWordLike;
+        if (currentKind !== null && kind === currentKind && wordLike === currentWordLike) {
+          offset += ch.length;
+          continue;
+        }
+        if (currentKind !== null) {
+          pieces.push({
+            text: segment.slice(currentStart, offset),
+            isWordLike: currentWordLike,
+            kind: currentKind,
+            start: start + currentStart
+          });
+        }
+        currentKind = kind;
+        currentStart = offset;
+        currentWordLike = wordLike;
+        offset += ch.length;
+      }
+      if (currentKind !== null) {
+        pieces.push({
+          text: segment.slice(currentStart),
+          isWordLike: currentWordLike,
+          kind: currentKind,
+          start: start + currentStart
+        });
+      }
+      return pieces;
+    }
+    function isTextRunBoundary(kind) {
+      return kind === "space" || kind === "preserved-space" || kind === "zero-width-break" || kind === "hard-break";
+    }
+    var urlSchemeSegmentRe = /^[A-Za-z][A-Za-z0-9+.-]*:$/;
+    function isUrlLikeRunStart(segmentation, index) {
+      const text = segmentation.texts[index];
+      if (text.startsWith("www."))
+        return true;
+      return urlSchemeSegmentRe.test(text) && index + 1 < segmentation.len && segmentation.kinds[index + 1] === "text" && segmentation.texts[index + 1] === "//";
+    }
+    function isUrlQueryBoundarySegment(text) {
+      return text.includes("?") && (text.includes("://") || text.startsWith("www."));
+    }
+    function mergeUrlRuns(segmentation, normalized, profile) {
+      const texts = [];
+      const isWordLike = [];
+      const kinds = [];
+      const starts = [];
+      for (let i = 0; i < segmentation.len; i++) {
+        const start = segmentation.starts[i];
+        let text = segmentation.texts[i];
+        let wordLike = segmentation.isWordLike[i];
+        const kind = segmentation.kinds[i];
+        let queryStartOverride = -1;
+        if (kind === "text" && isUrlLikeRunStart(segmentation, i)) {
+          const urlParts = [text];
+          let j2 = i + 1;
+          while (j2 < segmentation.len && !isTextRunBoundary(segmentation.kinds[j2]) && numericAffixBoundary(normalized, segmentation.starts[j2], profile) !== false) {
+            if (queryStartOverride < 0 && isUrlLikeRunStart(segmentation, j2)) {
+              queryStartOverride = segmentation.starts[j2];
+            }
+            const nextText = segmentation.texts[j2];
+            urlParts.push(nextText);
+            wordLike = true;
+            j2++;
+            if (nextText.includes("?"))
+              break;
+          }
+          text = joinTextParts(urlParts);
+          i = j2 - 1;
+        }
+        texts.push(text);
+        isWordLike.push(wordLike);
+        kinds.push(kind);
+        starts.push(start);
+        if (!isUrlQueryBoundarySegment(text))
+          continue;
+        const nextIndex = i + 1;
+        if (nextIndex >= segmentation.len || isTextRunBoundary(segmentation.kinds[nextIndex])) {
+          continue;
+        }
+        const queryParts = [];
+        const queryStart = queryStartOverride < 0 ? segmentation.starts[nextIndex] : queryStartOverride;
+        let j = nextIndex;
+        while (j < segmentation.len && !isTextRunBoundary(segmentation.kinds[j]) && numericAffixBoundary(normalized, segmentation.starts[j], profile) !== false) {
+          queryParts.push(segmentation.texts[j]);
+          j++;
+        }
+        if (queryParts.length > 0) {
+          texts.push(joinTextParts(queryParts));
+          isWordLike.push(true);
+          kinds.push("text");
+          starts.push(queryStart);
+          i = j - 1;
+        }
+      }
+      return {
+        len: texts.length,
+        texts,
+        isWordLike,
+        kinds,
+        starts
+      };
+    }
+    var numericJoinerChars = /* @__PURE__ */ new Set([
+      ":",
+      "-",
+      "/",
+      "\xD7",
+      ",",
+      ".",
+      "+",
+      "\u2013",
+      "\u2014"
+    ]);
+    var wordInternalSymbolRe = /[\p{P}\p{S}\p{Co}]/u;
+    var emojiPresentationRe = new RegExp("\\p{Emoji_Presentation}", "u");
+    var noSpaceWordBreakAfterChars = /* @__PURE__ */ new Set([
+      "?",
+      "\u058A",
+      "-",
+      "\u2010",
+      "\u2012",
+      "\u2013",
+      "\u2014",
+      "\u2026",
+      "\u203C",
+      "\u203D",
+      "\u2049"
+    ]);
+    function isAsciiWordInternalSymbolCode(code) {
+      return code >= 33 && code <= 47 && code !== 45 || code >= 58 && code <= 64 && code !== 63 || code >= 91 && code <= 96 || code >= 123 && code <= 126;
+    }
+    function isNoSpaceWordInternalSymbol(ch) {
+      const code = ch.charCodeAt(0);
+      if (code < 128)
+        return isAsciiWordInternalSymbolCode(code);
+      return !noSpaceWordBreakAfterChars.has(ch) && !emojiPresentationRe.test(ch) && wordInternalSymbolRe.test(ch);
+    }
+    function isNoSpaceWordInternalSymbolSegment(text) {
+      let sawSymbol = false;
+      for (const ch of text) {
+        if (combiningMarkRe.test(ch))
+          continue;
+        if (!isNoSpaceWordInternalSymbol(ch))
+          return false;
+        sawSymbol = true;
+      }
+      return sawSymbol;
+    }
+    function endsWithNoSpaceWordJoiner(text) {
+      for (let end = text.length; end > 0; ) {
+        const start = previousCodePointStart(text, end);
+        const ch = text.slice(start, end);
+        if (combiningMarkRe.test(ch)) {
+          end = start;
+          continue;
+        }
+        return isNoSpaceWordInternalSymbol(ch) || isLineBreakNumericAffix(ch);
+      }
+      return false;
+    }
+    var asciiAlphabeticBoundaryRe = /[A-Za-z#&*<=>@^_`~]/;
+    function isAsciiBoundary(left, right) {
+      return left.charCodeAt(0) < 128 && right.charCodeAt(0) < 128;
+    }
+    function numericAffixBoundary(source, boundary, profile) {
+      if (!profile.geckoAsciiLineBreaks || boundary <= 0 || boundary >= source.length)
+        return null;
+      const left = getLastSignificantCodePoint(source, boundary);
+      const right = String.fromCodePoint(source.codePointAt(boundary));
+      if (left === null || !isAsciiBoundary(left, right))
+        return null;
+      const leftAffix = isLineBreakNumericAffix(left);
+      const rightAffix = isLineBreakNumericAffix(right);
+      if (!leftAffix && !rightAffix)
+        return null;
+      if (right === ")" || right === "]" || right === "}" || "!,.:;?/".includes(right))
+        return true;
+      if ("([{".includes(left) || left === '"' || left === "'" || right === '"' || right === "'")
+        return true;
+      if (right === "|" || right === "-")
+        return true;
+      if (leftAffix && asciiAlphabeticBoundaryRe.test(right) || asciiAlphabeticBoundaryRe.test(left) && rightAffix)
+        return true;
+      if (rightAffix && (")]}".includes(left) || /[0-9]/.test(left)))
+        return true;
+      if (leftAffix && ("([{".includes(right) || /[0-9]/.test(right)))
+        return true;
+      return false;
+    }
+    function openingPunctuationJoinsPrevious(left, right, profile, leftEnd = left.length) {
+      const first = right[0];
+      if (first === void 0 || !"([{".includes(first))
+        return null;
+      const last = getLastSignificantCodePoint(left, leftEnd);
+      if (last === null)
+        return null;
+      if (profile.geckoAsciiLineBreaks && isAsciiBoundary(last, first)) {
+        return asciiAlphabeticBoundaryRe.test(last) || decimalDigitRe.test(last) || `"'([{`.includes(last) || isLineBreakNumericAffix(last);
+      }
+      if (last.charCodeAt(0) >= 128) {
+        return !isCJK(last) && /[\p{L}\p{N}]/u.test(last) ? true : null;
+      }
+      return /[A-Za-z0-9]/.test(last) || "$'(/<@[^_`{".includes(last);
+    }
+    function canJoinNoSpaceWordBoundary(leftText, leftWordLike, rightText, rightWordLike, profile) {
+      if (rightText[0] === "-" && isCJK(leftText))
+        return true;
+      if (isCJK(leftText) || isCJK(rightText))
+        return false;
+      const openingJoin = openingPunctuationJoinsPrevious(leftText, rightText, profile);
+      if (openingJoin !== null)
+        return openingJoin;
+      const leftSymbol = !leftWordLike && isNoSpaceWordInternalSymbolSegment(leftText);
+      const rightSymbol = !rightWordLike && isNoSpaceWordInternalSymbolSegment(rightText);
+      const leftAffix = endsWithLineBreakNumericAffix(leftText);
+      const leftEndsJoiner = (leftWordLike || leftAffix) && endsWithNoSpaceWordJoiner(leftText);
+      if (!leftSymbol && !rightSymbol && !leftEndsJoiner)
+        return false;
+      return (leftWordLike || leftSymbol || leftAffix) && (rightWordLike || rightSymbol);
+    }
+    function segmentContainsDecimalDigit(text) {
+      for (const ch of text) {
+        if (decimalDigitRe.test(ch))
+          return true;
+      }
+      return false;
+    }
+    function isNumericRunSegment(text) {
+      if (text.length === 0)
+        return false;
+      for (const ch of text) {
+        if (decimalDigitRe.test(ch) || numericJoinerChars.has(ch))
+          continue;
+        return false;
+      }
+      return true;
+    }
+    function mergeNumericRuns(segmentation, normalized, profile) {
+      const texts = [];
+      const isWordLike = [];
+      const kinds = [];
+      const starts = [];
+      function pushNumericRun(text, start) {
+        if (text.includes("-")) {
+          const parts = text.split("-");
+          let shouldSplit = parts.length > 1;
+          for (let i = 0; i < parts.length; i++) {
+            const part = parts[i];
+            if (!shouldSplit)
+              break;
+            if (part.length === 0 || !segmentContainsDecimalDigit(part) || !isNumericRunSegment(part)) {
+              shouldSplit = false;
+            }
+          }
+          if (shouldSplit) {
+            let offset = 0;
+            for (let i = 0; i < parts.length; i++) {
+              const part = parts[i];
+              const splitText = i < parts.length - 1 ? `${part}-` : part;
+              texts.push(splitText);
+              isWordLike.push(true);
+              kinds.push("text");
+              starts.push(start + offset);
+              offset += splitText.length;
+            }
+            return;
+          }
+        }
+        texts.push(text);
+        isWordLike.push(true);
+        kinds.push("text");
+        starts.push(start);
+      }
+      for (let i = 0; i < segmentation.len; i++) {
+        const text = segmentation.texts[i];
+        const kind = segmentation.kinds[i];
+        if (kind === "text" && isNumericRunSegment(text) && segmentContainsDecimalDigit(text)) {
+          const mergedParts = [text];
+          let j = i + 1;
+          while (j < segmentation.len && segmentation.kinds[j] === "text" && isNumericRunSegment(segmentation.texts[j]) && numericAffixBoundary(normalized, segmentation.starts[j], profile) !== false) {
+            mergedParts.push(segmentation.texts[j]);
+            j++;
+          }
+          pushNumericRun(joinTextParts(mergedParts), segmentation.starts[i]);
+          i = j - 1;
+          continue;
+        }
+        texts.push(text);
+        isWordLike.push(segmentation.isWordLike[i]);
+        kinds.push(kind);
+        starts.push(segmentation.starts[i]);
+      }
+      return {
+        len: texts.length,
+        texts,
+        isWordLike,
+        kinds,
+        starts
+      };
+    }
+    function mergeNoSpaceWordChains(segmentation, normalized, profile) {
+      const texts = [];
+      const isWordLike = [];
+      const kinds = [];
+      const starts = [];
+      let i = 0;
+      while (i < segmentation.len) {
+        const text = segmentation.texts[i];
+        const kind = segmentation.kinds[i];
+        const wordLike = segmentation.isWordLike[i];
+        if (kind === "text") {
+          const mergedParts = [text];
+          let j = i + 1;
+          let mergedWordLike = wordLike;
+          while (j < segmentation.len && segmentation.kinds[j] === "text" && (numericAffixBoundary(normalized, segmentation.starts[j], profile) ?? canJoinNoSpaceWordBoundary(segmentation.texts[j - 1], segmentation.isWordLike[j - 1], segmentation.texts[j], segmentation.isWordLike[j], profile))) {
+            const nextText = segmentation.texts[j];
+            mergedParts.push(nextText);
+            mergedWordLike = mergedWordLike || segmentation.isWordLike[j];
+            j++;
+          }
+          if (j > i + 1) {
+            texts.push(joinTextParts(mergedParts));
+            isWordLike.push(mergedWordLike);
+            kinds.push("text");
+            starts.push(segmentation.starts[i]);
+            i = j;
+            continue;
+          }
+        }
+        texts.push(text);
+        isWordLike.push(wordLike);
+        kinds.push(kind);
+        starts.push(segmentation.starts[i]);
+        i++;
+      }
+      return {
+        len: texts.length,
+        texts,
+        isWordLike,
+        kinds,
+        starts
+      };
+    }
+    function mergeGlueConnectedTextRuns(segmentation) {
+      const texts = [];
+      const isWordLike = [];
+      const kinds = [];
+      const starts = [];
+      let read = 0;
+      while (read < segmentation.len) {
+        const textParts = [segmentation.texts[read]];
+        let wordLike = segmentation.isWordLike[read];
+        let kind = segmentation.kinds[read];
+        let start = segmentation.starts[read];
+        if (kind === "glue") {
+          const glueParts = [textParts[0]];
+          const glueStart = start;
+          read++;
+          while (read < segmentation.len && segmentation.kinds[read] === "glue") {
+            glueParts.push(segmentation.texts[read]);
+            read++;
+          }
+          const glueText = joinTextParts(glueParts);
+          if (read < segmentation.len && segmentation.kinds[read] === "text") {
+            textParts[0] = glueText;
+            textParts.push(segmentation.texts[read]);
+            wordLike = segmentation.isWordLike[read];
+            kind = "text";
+            start = glueStart;
+            read++;
+          } else {
+            texts.push(glueText);
+            isWordLike.push(false);
+            kinds.push("glue");
+            starts.push(glueStart);
+            continue;
+          }
+        } else {
+          read++;
+        }
+        if (kind === "text") {
+          while (read < segmentation.len && segmentation.kinds[read] === "glue") {
+            const glueParts = [];
+            while (read < segmentation.len && segmentation.kinds[read] === "glue") {
+              glueParts.push(segmentation.texts[read]);
+              read++;
+            }
+            const glueText = joinTextParts(glueParts);
+            if (read < segmentation.len && segmentation.kinds[read] === "text") {
+              textParts.push(glueText, segmentation.texts[read]);
+              wordLike = wordLike || segmentation.isWordLike[read];
+              read++;
+              continue;
+            }
+            textParts.push(glueText);
+          }
+        }
+        texts.push(joinTextParts(textParts));
+        isWordLike.push(wordLike);
+        kinds.push(kind);
+        starts.push(start);
+      }
+      return {
+        len: texts.length,
+        texts,
+        isWordLike,
+        kinds,
+        starts
+      };
+    }
+    function carryTrailingForwardStickyAcrossCJKBoundary(segmentation) {
+      const { texts, kinds, starts } = segmentation;
+      for (let i = 0; i < texts.length - 1; i++) {
+        if (kinds[i] !== "text" || kinds[i + 1] !== "text")
+          continue;
+        if (!isCJK(texts[i]) || !isCJK(texts[i + 1]))
+          continue;
+        const split = splitTrailingForwardStickyCluster(texts[i]);
+        if (split === null)
+          continue;
+        texts[i] = split.head;
+        texts[i + 1] = split.tail + texts[i + 1];
+        starts[i + 1] = starts[i] + split.head.length;
+      }
+    }
+    function buildMergedSegmentation(normalized, profile, whiteSpace) {
+      const wordSegmenter = getSharedWordSegmenter();
+      let mergedLen = 0;
+      const mergedTexts = [];
+      const mergedWordLike = [];
+      const mergedKinds = [];
+      const mergedStarts = [];
+      let hasTail = false;
+      let tailStart = 0;
+      let tailEnd = 0;
+      let tailWordLike = false;
+      let tailKind = "text";
+      let tailSingleCharRunChar = null;
+      let tailContainsCJK = false;
+      let tailContainsArabicScript = false;
+      let tailEndsWithClosingQuote = false;
+      let tailEndsWithMyanmarMedialGlue = false;
+      let tailHasArabicNoSpacePunctuation = false;
+      for (const s of wordSegmenter.segment(normalized)) {
+        for (const piece of splitSegmentByBreakKind(s.segment, s.isWordLike ?? false, s.index, whiteSpace)) {
+          const isText = piece.kind === "text";
+          const repeatableSingleCharRunChar = getRepeatableSingleCharRunChar(piece.text, piece.isWordLike, piece.kind);
+          const pieceContainsCJK = isCJK(piece.text);
+          const pieceContainsArabicScript = containsArabicScript(piece.text);
+          const pieceLastCodePoint = getLastCodePoint(piece.text);
+          const pieceEndsWithClosingQuote = endsWithClosingQuote(piece.text);
+          const pieceEndsWithMyanmarMedialGlue = endsWithMyanmarMedialGlue(piece.text);
+          const pieceEnd = piece.start + piece.text.length;
+          const boundaryJoin = numericAffixBoundary(normalized, piece.start, profile) ?? (tailContainsCJK || pieceContainsCJK ? null : openingPunctuationJoinsPrevious(normalized, piece.text, profile, piece.start));
+          let appendToTail = false;
+          if (profile.carryCJKAfterClosingQuote && isText && hasTail && tailKind === "text" && pieceContainsCJK && tailContainsCJK && tailEndsWithClosingQuote) {
+            appendToTail = true;
+          } else if (isText && hasTail && tailKind === "text" && isCJKLineStartProhibitedSegment(piece.text) && tailContainsCJK) {
+            appendToTail = true;
+          } else if (isText && hasTail && tailKind === "text" && tailEndsWithMyanmarMedialGlue) {
+            appendToTail = true;
+          } else if (isText && hasTail && tailKind === "text" && piece.isWordLike && pieceContainsArabicScript && tailHasArabicNoSpacePunctuation) {
+            appendToTail = true;
+          } else if (repeatableSingleCharRunChar !== null && hasTail && tailKind === "text" && tailSingleCharRunChar === repeatableSingleCharRunChar && boundaryJoin !== false) {
+            tailEnd = pieceEnd;
+            continue;
+          } else if (isText && !piece.isWordLike && hasTail && tailKind === "text" && !tailContainsCJK && (isLeftStickyPunctuationSegment(piece.text) || piece.text === "-" && tailWordLike)) {
+            appendToTail = true;
+          }
+          if (isText && hasTail && tailKind === "text" && boundaryJoin !== null)
+            appendToTail = boundaryJoin;
+          if (appendToTail) {
+            tailEnd = pieceEnd;
+            tailWordLike = tailWordLike || piece.isWordLike;
+            tailSingleCharRunChar = null;
+            tailContainsCJK = tailContainsCJK || pieceContainsCJK;
+            tailContainsArabicScript = tailContainsArabicScript || pieceContainsArabicScript;
+            tailEndsWithClosingQuote = pieceEndsWithClosingQuote;
+            tailEndsWithMyanmarMedialGlue = pieceEndsWithMyanmarMedialGlue;
+            tailHasArabicNoSpacePunctuation = hasArabicNoSpacePunctuation(tailContainsArabicScript, pieceLastCodePoint);
+          } else {
+            if (hasTail) {
+              mergedTexts[mergedLen] = normalized.slice(tailStart, tailEnd);
+              mergedWordLike[mergedLen] = tailWordLike;
+              mergedKinds[mergedLen] = tailKind;
+              mergedStarts[mergedLen] = tailStart;
+              mergedLen++;
+            }
+            hasTail = true;
+            tailStart = piece.start;
+            tailEnd = pieceEnd;
+            tailWordLike = piece.isWordLike;
+            tailKind = piece.kind;
+            tailSingleCharRunChar = repeatableSingleCharRunChar;
+            tailContainsCJK = pieceContainsCJK;
+            tailContainsArabicScript = pieceContainsArabicScript;
+            tailEndsWithClosingQuote = pieceEndsWithClosingQuote;
+            tailEndsWithMyanmarMedialGlue = pieceEndsWithMyanmarMedialGlue;
+            tailHasArabicNoSpacePunctuation = hasArabicNoSpacePunctuation(pieceContainsArabicScript, pieceLastCodePoint);
+          }
+        }
+      }
+      if (hasTail) {
+        mergedTexts[mergedLen] = normalized.slice(tailStart, tailEnd);
+        mergedWordLike[mergedLen] = tailWordLike;
+        mergedKinds[mergedLen] = tailKind;
+        mergedStarts[mergedLen] = tailStart;
+        mergedLen++;
+      }
+      for (let i = 1; i < mergedLen; i++) {
+        if (mergedKinds[i] === "text" && !mergedWordLike[i] && isPunctuationGlueCluster(mergedTexts[i]) && mergedKinds[i - 1] === "text" && !isCJK(mergedTexts[i - 1]) && (numericAffixBoundary(normalized, mergedStarts[i], profile) ?? openingPunctuationJoinsPrevious(normalized, mergedTexts[i], profile, mergedStarts[i])) !== false) {
+          mergedTexts[i - 1] += mergedTexts[i];
+          mergedWordLike[i - 1] = mergedWordLike[i - 1] || mergedWordLike[i];
+          mergedTexts[i] = "";
+        }
+      }
+      let nextLiveIndex = -1;
+      let forwardStickyPrefixParts = null;
+      for (let i = mergedLen - 1; i >= 0; i--) {
+        const text = mergedTexts[i];
+        if (text.length === 0)
+          continue;
+        const nextText = forwardStickyPrefixParts?.at(-1) ?? (nextLiveIndex >= 0 ? mergedTexts[nextLiveIndex] : null);
+        if (mergedKinds[i] === "text" && !mergedWordLike[i] && nextText !== null && mergedKinds[nextLiveIndex] === "text" && ((numericAffixBoundary(normalized, mergedStarts[i] + text.length, profile) ?? (isForwardStickyClusterSegment(text) && openingPunctuationJoinsPrevious(text, nextText, profile) !== false)) || text === "-" && startsWithDecimalDigit(nextText))) {
+          if (forwardStickyPrefixParts === null)
+            forwardStickyPrefixParts = [];
+          forwardStickyPrefixParts.push(text);
+          mergedStarts[nextLiveIndex] = mergedStarts[i];
+          mergedTexts[i] = "";
+          continue;
+        }
+        if (forwardStickyPrefixParts !== null) {
+          mergedTexts[nextLiveIndex] = joinReversedPrefixParts(forwardStickyPrefixParts, mergedTexts[nextLiveIndex]);
+          forwardStickyPrefixParts = null;
+        }
+        nextLiveIndex = i;
+      }
+      if (forwardStickyPrefixParts !== null) {
+        mergedTexts[nextLiveIndex] = joinReversedPrefixParts(forwardStickyPrefixParts, mergedTexts[nextLiveIndex]);
+      }
+      let compactLen = 0;
+      for (let read = 0; read < mergedLen; read++) {
+        const text = mergedTexts[read];
+        if (text.length === 0)
+          continue;
+        if (compactLen !== read) {
+          mergedTexts[compactLen] = text;
+          mergedWordLike[compactLen] = mergedWordLike[read];
+          mergedKinds[compactLen] = mergedKinds[read];
+          mergedStarts[compactLen] = mergedStarts[read];
+        }
+        compactLen++;
+      }
+      mergedTexts.length = compactLen;
+      mergedWordLike.length = compactLen;
+      mergedKinds.length = compactLen;
+      mergedStarts.length = compactLen;
+      const compacted = mergeGlueConnectedTextRuns({
+        len: compactLen,
+        texts: mergedTexts,
+        isWordLike: mergedWordLike,
+        kinds: mergedKinds,
+        starts: mergedStarts
+      });
+      const mergedRuns = mergeNoSpaceWordChains(mergeNumericRuns(mergeUrlRuns(compacted, normalized, profile), normalized, profile), normalized, profile);
+      carryTrailingForwardStickyAcrossCJKBoundary(mergedRuns);
+      for (let i = 0; i < mergedRuns.len - 1; i++) {
+        const split = splitLeadingSpaceAndMarks(mergedRuns.texts[i]);
+        if (split === null)
+          continue;
+        if (mergedRuns.kinds[i] !== "space" && mergedRuns.kinds[i] !== "preserved-space" || mergedRuns.kinds[i + 1] !== "text" || !containsArabicScript(mergedRuns.texts[i + 1])) {
+          continue;
+        }
+        mergedRuns.texts[i] = split.space;
+        mergedRuns.isWordLike[i] = false;
+        mergedRuns.kinds[i] = mergedRuns.kinds[i] === "preserved-space" ? "preserved-space" : "space";
+        mergedRuns.texts[i + 1] = split.marks + mergedRuns.texts[i + 1];
+        mergedRuns.starts[i + 1] = mergedRuns.starts[i] + split.space.length;
+      }
+      return mergedRuns;
+    }
+    function mergeKeepAllTextSegments(normalized, segmentation, profile) {
+      if (segmentation.len <= 1)
+        return segmentation;
+      const texts = [];
+      const isWordLike = [];
+      const kinds = [];
+      const starts = [];
+      let groupStart = -1;
+      let groupContainsCJK = false;
+      function pushOriginalText(index) {
+        texts.push(segmentation.texts[index]);
+        isWordLike.push(segmentation.isWordLike[index]);
+        kinds.push("text");
+        starts.push(segmentation.starts[index]);
+      }
+      function pushMergedText(start, end) {
+        let wordLike = false;
+        for (let i = start; i < end; i++) {
+          wordLike = wordLike || segmentation.isWordLike[i];
+        }
+        const sourceStart = segmentation.starts[start];
+        const sourceEnd = end < segmentation.len ? segmentation.starts[end] : normalized.length;
+        texts.push(normalized.slice(sourceStart, sourceEnd));
+        isWordLike.push(wordLike);
+        kinds.push("text");
+        starts.push(sourceStart);
+      }
+      function flushGroup(end) {
+        if (groupStart < 0)
+          return;
+        if (groupContainsCJK) {
+          if (groupStart + 1 === end) {
+            pushOriginalText(groupStart);
+          } else {
+            pushMergedText(groupStart, end);
+          }
+        } else {
+          for (let i = groupStart; i < end; i++)
+            pushOriginalText(i);
+        }
+        groupStart = -1;
+        groupContainsCJK = false;
+      }
+      for (let i = 0; i < segmentation.len; i++) {
+        const text = segmentation.texts[i];
+        const kind = segmentation.kinds[i];
+        if (kind === "text") {
+          if (groupStart >= 0 && (!canContinueKeepAllTextRun(segmentation.texts[i - 1], profile.breakKeepAllAfterPunctuation) || numericAffixBoundary(normalized, segmentation.starts[i], profile) === false)) {
+            flushGroup(i);
+          }
+          if (groupStart < 0)
+            groupStart = i;
+          groupContainsCJK = groupContainsCJK || isCJK(text);
+          continue;
+        }
+        flushGroup(i);
+        texts.push(text);
+        isWordLike.push(segmentation.isWordLike[i]);
+        kinds.push(kind);
+        starts.push(segmentation.starts[i]);
+      }
+      flushGroup(segmentation.len);
+      return {
+        len: texts.length,
+        texts,
+        isWordLike,
+        kinds,
+        starts
+      };
+    }
+    function isNumericHyphen(text, index) {
+      const next = text.charCodeAt(index + 1);
+      if (next < 128) {
+        if (next < 48 || next > 57)
+          return false;
+      } else {
+        const codePoint = text.codePointAt(index + 1);
+        if (codePoint === void 0 || !decimalDigitRe.test(String.fromCodePoint(codePoint)))
+          return false;
+      }
+      for (let end = index; end > 0; ) {
+        const start = previousCodePointStart(text, end);
+        const previous = text.slice(start, end);
+        if (!combiningMarkRe.test(previous))
+          return isCJK(previous) || !/[\p{L}\p{N}]/u.test(previous);
+        end = start;
+      }
+      return true;
+    }
+    function buildBaseCjkUnits(segText, profile) {
+      const units = [];
+      let unitStart = 0;
+      let unitEnd = 0;
+      let unitContainsCJK = false;
+      let unitEndsWithClosingQuote = false;
+      let unitIsSingleKinsokuEnd = false;
+      let unitHasHyphen = false;
+      let unitHasNumericHyphen = false;
+      function pushUnit() {
+        if (unitEnd === unitStart)
+          return;
+        units.push({
+          text: segText.slice(unitStart, unitEnd),
+          start: unitStart,
+          overflow: unitContainsCJK ? unitHasHyphen ? "grapheme" : "none" : "word-like"
+        });
+        unitStart = unitEnd;
+        unitContainsCJK = false;
+        unitEndsWithClosingQuote = false;
+        unitIsSingleKinsokuEnd = false;
+        unitHasHyphen = false;
+        unitHasNumericHyphen = false;
+      }
+      function startUnit(grapheme, start, graphemeContainsCJK) {
+        unitStart = start;
+        unitEnd = start + grapheme.length;
+        unitContainsCJK = graphemeContainsCJK;
+        unitHasHyphen = grapheme === "-";
+        unitEndsWithClosingQuote = endsWithClosingQuote(grapheme);
+        unitIsSingleKinsokuEnd = kinsokuEnd.has(grapheme);
+      }
+      function appendToUnit(grapheme, graphemeContainsCJK) {
+        unitEnd += grapheme.length;
+        unitContainsCJK = unitContainsCJK || graphemeContainsCJK;
+        unitHasHyphen = unitHasHyphen || grapheme === "-";
+        const graphemeEndsWithClosingQuote = endsWithClosingQuote(grapheme);
+        if (grapheme.length === 1 && leftStickyPunctuation.has(grapheme)) {
+          unitEndsWithClosingQuote = unitEndsWithClosingQuote || graphemeEndsWithClosingQuote;
+        } else {
+          unitEndsWithClosingQuote = graphemeEndsWithClosingQuote;
+        }
+        unitIsSingleKinsokuEnd = false;
+      }
+      for (const gs of getSharedGraphemeSegmenter().segment(segText)) {
+        const grapheme = gs.segment;
+        const graphemeContainsCJK = isCJK(grapheme);
+        if (unitEnd === unitStart) {
+          startUnit(grapheme, gs.index, graphemeContainsCJK);
+          continue;
+        }
+        const attachHyphen = grapheme === "-" && unitContainsCJK;
+        if (attachHyphen && isNumericHyphen(segText, gs.index))
+          unitHasNumericHyphen = true;
+        if (unitIsSingleKinsokuEnd || kinsokuStart.has(grapheme) || leftStickyPunctuation.has(grapheme) || attachHyphen || unitHasNumericHyphen && !graphemeContainsCJK || profile.carryCJKAfterClosingQuote && graphemeContainsCJK && unitEndsWithClosingQuote) {
+          appendToUnit(grapheme, graphemeContainsCJK);
+          continue;
+        }
+        if (!unitContainsCJK && !graphemeContainsCJK) {
+          appendToUnit(grapheme, graphemeContainsCJK);
+          continue;
+        }
+        pushUnit();
+        startUnit(grapheme, gs.index, graphemeContainsCJK);
+      }
+      pushUnit();
+      return units;
+    }
+    function mergeKeepAllTextUnits(segText, units, profile) {
+      if (units.length <= 1)
+        return units;
+      const merged = [];
+      let groupStart = -1;
+      let groupContainsCJK = false;
+      function pushMergedUnit(start, end) {
+        const sourceStart = units[start].start;
+        const sourceEnd = end < units.length ? units[end].start : segText.length;
+        merged.push({
+          text: segText.slice(sourceStart, sourceEnd),
+          start: sourceStart,
+          overflow: "word-like"
+        });
+      }
+      function flushGroup(end) {
+        if (groupStart < 0)
+          return;
+        if (groupContainsCJK) {
+          if (groupStart + 1 === end) {
+            merged.push(units[groupStart]);
+          } else {
+            pushMergedUnit(groupStart, end);
+          }
+        } else {
+          for (let i = groupStart; i < end; i++)
+            merged.push(units[i]);
+        }
+        groupStart = -1;
+        groupContainsCJK = false;
+      }
+      for (let i = 0; i < units.length; i++) {
+        const unit = units[i];
+        if (groupStart >= 0 && (!canContinueKeepAllTextRun(units[i - 1].text, profile.breakKeepAllAfterPunctuation) || numericAffixBoundary(segText, unit.start, profile) === false)) {
+          flushGroup(i);
+        }
+        if (groupStart < 0)
+          groupStart = i;
+        groupContainsCJK = groupContainsCJK || isCJK(unit.text);
+      }
+      flushGroup(units.length);
+      return merged;
+    }
+    function getCjkTextUnits(text, profile, wordBreak) {
+      const units = buildBaseCjkUnits(text, profile);
+      return wordBreak === "keep-all" ? mergeKeepAllTextUnits(text, units, profile) : units;
+    }
+    function isPreferredBreakGrapheme(grapheme) {
+      return grapheme === "-" || grapheme === "\u058A" || grapheme === "\u2010" || grapheme === "\u2012" || grapheme === "\u2013" || grapheme === "\u2014";
+    }
+    function isIndependentSymbolRun(text) {
+      if (text.length === 0 || new RegExp("\\p{Cf}", "u").test(text))
+        return false;
+      for (const { segment } of getSharedGraphemeSegmenter().segment(text)) {
+        const base = String.fromCodePoint(segment.codePointAt(0));
+        if (!/[\p{P}\p{S}]/u.test(base) || emojiPresentationRe.test(base) || segment.includes("\uFE0F") || new RegExp("\\p{Emoji_Modifier}", "u").test(base))
+          return false;
+      }
+      return true;
+    }
+    function getBreakablePreferredBreaks(text) {
+      if (!/[-\u058A\u2010\u2012\u2013\u2014]/u.test(text))
+        return null;
+      const breaks = [];
+      let graphemeIndex = 0;
+      for (const gs of getSharedGraphemeSegmenter().segment(text)) {
+        graphemeIndex++;
+        const numericSign = gs.segment === "-" && isNumericHyphen(text, gs.index);
+        if (isPreferredBreakGrapheme(gs.segment) && !numericSign)
+          breaks.push(graphemeIndex);
+      }
+      return breaks.length === 0 ? null : breaks;
+    }
+    function analyzeText(text, profile, whiteSpace = "normal", wordBreak = "normal") {
+      const normalized = whiteSpace === "pre-wrap" ? normalizeWhitespacePreWrap(text) : normalizeWhitespaceNormal(text);
+      if (normalized.length === 0) {
+        return {
+          normalized,
+          len: 0,
+          texts: [],
+          isWordLike: [],
+          kinds: [],
+          starts: []
+        };
+      }
+      const mergedSegmentation = buildMergedSegmentation(normalized, profile, whiteSpace);
+      const segmentation = wordBreak === "keep-all" ? mergeKeepAllTextSegments(normalized, mergedSegmentation, profile) : mergedSegmentation;
+      return {
+        normalized,
+        ...segmentation
+      };
+    }
+  
+    // src/folia-adapters/vendor/pretext/dist/measurement.js
+    var measureContext = null;
+    var segmentMetricCaches = /* @__PURE__ */ new Map();
+    var cachedEngineProfile = null;
+    var MAX_PREFIX_FIT_GRAPHEMES = 96;
+    var emojiPresentationRe2 = new RegExp("\\p{Emoji_Presentation}", "u");
+    var maybeEmojiRe = /[\p{Emoji_Presentation}\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u20E3]/u;
+    var emojiCorrectionCache = /* @__PURE__ */ new Map();
+    function getMeasureContext() {
+      if (measureContext !== null)
+        return measureContext;
+      if (typeof OffscreenCanvas !== "undefined") {
+        measureContext = new OffscreenCanvas(1, 1).getContext("2d");
+        return measureContext;
+      }
+      if (typeof document !== "undefined") {
+        measureContext = document.createElement("canvas").getContext("2d");
+        return measureContext;
+      }
+      throw new Error("Text measurement requires OffscreenCanvas or a DOM canvas context.");
+    }
+    function getSegmentMetricCache(font) {
+      let cache = segmentMetricCaches.get(font);
+      if (!cache) {
+        cache = /* @__PURE__ */ new Map();
+        segmentMetricCaches.set(font, cache);
+      }
+      return cache;
+    }
+    function getSegmentMetrics(seg, cache) {
+      let metrics = cache.get(seg);
+      if (metrics === void 0) {
+        const ctx = getMeasureContext();
+        metrics = {
+          width: ctx.measureText(seg).width
+        };
+        cache.set(seg, metrics);
+      }
+      return metrics;
+    }
+    function getEngineProfile() {
+      if (cachedEngineProfile !== null)
+        return cachedEngineProfile;
+      if (typeof navigator === "undefined") {
+        cachedEngineProfile = {
+          geckoAsciiLineBreaks: false,
+          lineFitEpsilon: 5e-3,
+          carryCJKAfterClosingQuote: false,
+          breakKeepAllAfterPunctuation: true,
+          preferPrefixWidthsForBreakableRuns: false
+        };
+        return cachedEngineProfile;
+      }
+      const ua = navigator.userAgent;
+      const vendor = navigator.vendor;
+      const isSafari2 = vendor === "Apple Computer, Inc." && ua.includes("Safari/") && !ua.includes("Chrome/") && !ua.includes("Chromium/") && !ua.includes("CriOS/") && !ua.includes("FxiOS/") && !ua.includes("EdgiOS/");
+      const isChromium = ua.includes("Chrome/") || ua.includes("Chromium/") || ua.includes("CriOS/") || ua.includes("Edg/");
+      const isGecko = ua.includes("Firefox/") && !ua.includes("FxiOS/");
+      cachedEngineProfile = {
+        geckoAsciiLineBreaks: isGecko,
+        lineFitEpsilon: isSafari2 ? 1 / 64 : 5e-3,
+        carryCJKAfterClosingQuote: isChromium,
+        breakKeepAllAfterPunctuation: !isSafari2,
+        preferPrefixWidthsForBreakableRuns: isSafari2
+      };
+      return cachedEngineProfile;
+    }
+    function parseFontSize(font) {
+      const m = font.match(/(?:^|\D)(\d+(?:\.\d+)?)\s*px/);
+      return m ? parseFloat(m[1]) : 16;
+    }
+    function isEmojiGrapheme(g) {
+      return emojiPresentationRe2.test(g) || g.includes("\uFE0F");
+    }
+    function textMayContainEmoji(text) {
+      return maybeEmojiRe.test(text);
+    }
+    function getEmojiCorrection(font) {
+      let correction = emojiCorrectionCache.get(font);
+      if (correction !== void 0)
+        return correction;
+      const fontSize = parseFontSize(font);
+      const ctx = getMeasureContext();
+      ctx.font = font;
+      const canvasW = ctx.measureText("\u{1F600}").width;
+      correction = 0;
+      if (canvasW > fontSize + 0.5 && typeof document !== "undefined" && document.body !== null) {
+        const span = document.createElement("span");
+        span.style.font = font;
+        span.style.display = "inline-block";
+        span.style.visibility = "hidden";
+        span.style.position = "absolute";
+        span.textContent = "\u{1F600}";
+        document.body.appendChild(span);
+        const domW = span.getBoundingClientRect().width;
+        document.body.removeChild(span);
+        if (canvasW - domW > 0.5) {
+          correction = canvasW - domW;
+        }
+      }
+      emojiCorrectionCache.set(font, correction);
+      return correction;
+    }
+    function countEmojiGraphemes(text) {
+      let count = 0;
+      const graphemeSegmenter3 = getSharedGraphemeSegmenter();
+      for (const g of graphemeSegmenter3.segment(text)) {
+        if (isEmojiGrapheme(g.segment))
+          count++;
+      }
+      return count;
+    }
+    function getEmojiCount(seg, metrics) {
+      if (metrics.emojiCount === void 0) {
+        metrics.emojiCount = countEmojiGraphemes(seg);
+      }
+      return metrics.emojiCount;
+    }
+    function getCorrectedSegmentWidth(seg, metrics, emojiCorrection) {
+      if (emojiCorrection === 0)
+        return metrics.width;
+      return metrics.width - getEmojiCount(seg, metrics) * emojiCorrection;
+    }
+    function getSegmentBreakableFitAdvances(seg, metrics, cache, emojiCorrection, mode) {
+      if (metrics.breakableFitAdvances !== void 0 && metrics.breakableFitMode === mode) {
+        return metrics.breakableFitAdvances;
+      }
+      metrics.breakableFitMode = mode;
+      const graphemeSegmenter3 = getSharedGraphemeSegmenter();
+      const graphemes = [];
+      for (const gs of graphemeSegmenter3.segment(seg)) {
+        graphemes.push(gs.segment);
+      }
+      if (graphemes.length <= 1) {
+        metrics.breakableFitAdvances = null;
+        return metrics.breakableFitAdvances;
+      }
+      if (mode === "sum-graphemes") {
+        const advances2 = [];
+        for (const grapheme of graphemes) {
+          const graphemeMetrics = getSegmentMetrics(grapheme, cache);
+          advances2.push(getCorrectedSegmentWidth(grapheme, graphemeMetrics, emojiCorrection));
+        }
+        metrics.breakableFitAdvances = advances2;
+        return metrics.breakableFitAdvances;
+      }
+      if (mode === "pair-context" || graphemes.length > MAX_PREFIX_FIT_GRAPHEMES) {
+        const advances2 = [];
+        let previousGrapheme = null;
+        let previousWidth = 0;
+        for (const grapheme of graphemes) {
+          const graphemeMetrics = getSegmentMetrics(grapheme, cache);
+          const currentWidth = getCorrectedSegmentWidth(grapheme, graphemeMetrics, emojiCorrection);
+          if (previousGrapheme === null) {
+            advances2.push(currentWidth);
+          } else {
+            const pair = previousGrapheme + grapheme;
+            const pairMetrics = getSegmentMetrics(pair, cache);
+            advances2.push(getCorrectedSegmentWidth(pair, pairMetrics, emojiCorrection) - previousWidth);
+          }
+          previousGrapheme = grapheme;
+          previousWidth = currentWidth;
+        }
+        metrics.breakableFitAdvances = advances2;
+        return metrics.breakableFitAdvances;
+      }
+      const advances = [];
+      let prefix = "";
+      let prefixWidth = 0;
+      for (const grapheme of graphemes) {
+        prefix += grapheme;
+        const prefixMetrics = getSegmentMetrics(prefix, cache);
+        const nextPrefixWidth = getCorrectedSegmentWidth(prefix, prefixMetrics, emojiCorrection);
+        advances.push(nextPrefixWidth - prefixWidth);
+        prefixWidth = nextPrefixWidth;
+      }
+      metrics.breakableFitAdvances = advances;
+      return metrics.breakableFitAdvances;
+    }
+    function getFontMeasurementState(font, needsEmojiCorrection) {
+      const ctx = getMeasureContext();
+      ctx.font = font;
+      const cache = getSegmentMetricCache(font);
+      const emojiCorrection = needsEmojiCorrection ? getEmojiCorrection(font) : 0;
+      return { cache, emojiCorrection };
+    }
+  
+    // src/folia-adapters/vendor/pretext/dist/line-break.js
+    function isDiscretionaryLineEnd(kinds, endSegmentIndex, endGraphemeIndex) {
+      return endGraphemeIndex === 0 && endSegmentIndex > 0 && endSegmentIndex < kinds.length && kinds[endSegmentIndex - 1] === "soft-hyphen";
+    }
+    function consumesAtLineStart(kind) {
+      return kind === "space" || kind === "zero-width-break" || kind === "soft-hyphen";
+    }
+    function breaksAfter(kind) {
+      return kind === "space" || kind === "preserved-space" || kind === "tab" || kind === "zero-width-break" || kind === "soft-hyphen";
+    }
+    function normalizeLineStartSegmentIndex(prepared, segmentIndex, endSegmentIndex = prepared.widths.length) {
+      while (segmentIndex < endSegmentIndex) {
+        const kind = prepared.kinds[segmentIndex];
+        if (!consumesAtLineStart(kind))
+          break;
+        segmentIndex++;
+      }
+      return segmentIndex;
+    }
+    function getTabAdvance(lineWidth, tabStopAdvance) {
+      if (tabStopAdvance <= 0)
+        return 0;
+      const remainder = lineWidth % tabStopAdvance;
+      if (Math.abs(remainder) <= 1e-6)
+        return tabStopAdvance;
+      return tabStopAdvance - remainder;
+    }
+    function getLeadingLetterSpacing(prepared, hasContent, segmentIndex) {
+      return prepared.letterSpacing !== 0 && hasContent && prepared.spacingGraphemeCounts[segmentIndex] > 0 ? prepared.letterSpacing : 0;
+    }
+    function getLineEndContribution(leadingSpacing, segmentContribution) {
+      return segmentContribution === 0 ? 0 : leadingSpacing + segmentContribution;
+    }
+    function getTabTrailingLetterSpacing(prepared, segmentIndex) {
+      return prepared.letterSpacing !== 0 && prepared.spacingGraphemeCounts[segmentIndex] > 0 ? prepared.letterSpacing : 0;
+    }
+    function getWholeSegmentFitContribution(prepared, kind, segmentIndex, leadingSpacing, segmentWidth) {
+      const segmentContribution = kind === "tab" ? segmentWidth + getTabTrailingLetterSpacing(prepared, segmentIndex) : prepared.lineEndFitAdvances[segmentIndex];
+      return getLineEndContribution(leadingSpacing, segmentContribution);
+    }
+    function getBreakOpportunityFitContribution(prepared, kind, segmentIndex, leadingSpacing) {
+      const segmentContribution = kind === "tab" ? 0 : prepared.lineEndFitAdvances[segmentIndex];
+      return getLineEndContribution(leadingSpacing, segmentContribution);
+    }
+    function getLineEndPaintContribution(prepared, kind, segmentIndex, leadingSpacing, segmentWidth) {
+      const segmentContribution = kind === "tab" ? segmentWidth : prepared.lineEndPaintAdvances[segmentIndex];
+      return getLineEndContribution(leadingSpacing, segmentContribution);
+    }
+    function getBreakableGraphemeAdvance(prepared, hasContent, baseAdvance) {
+      return prepared.letterSpacing !== 0 && hasContent ? baseAdvance + prepared.letterSpacing : baseAdvance;
+    }
+    function getBreakableCandidateFitWidth(prepared, candidatePaintWidth) {
+      return prepared.letterSpacing === 0 ? candidatePaintWidth : candidatePaintWidth + prepared.letterSpacing;
+    }
+    function getNextPreferredBreakIndex(preferredBreaks, preferredBreakIndex, graphemeEnd) {
+      let lo = preferredBreakIndex;
+      if (lo >= preferredBreaks.length || preferredBreaks[lo] >= graphemeEnd)
+        return lo;
+      let hi = preferredBreaks.length;
+      lo++;
+      while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (preferredBreaks[mid] < graphemeEnd)
+          lo = mid + 1;
+        else
+          hi = mid;
+      }
+      return lo;
+    }
+    function getTerminalLetterSpacing(prepared, startSegmentIndex, startGraphemeIndex, endSegmentIndex, endGraphemeIndex) {
+      if (prepared.letterSpacing === 0)
+        return 0;
+      if (endGraphemeIndex > 0) {
+        return prepared.spacingGraphemeCounts[endSegmentIndex] > 0 ? prepared.letterSpacing : 0;
+      }
+      if (isDiscretionaryLineEnd(prepared.kinds, endSegmentIndex, endGraphemeIndex))
+        return 0;
+      for (let i = endSegmentIndex - 1; i >= startSegmentIndex; i--) {
+        const kind = prepared.kinds[i];
+        if (kind === "space" || kind === "zero-width-break" || kind === "hard-break" || kind === "soft-hyphen")
+          continue;
+        if (i === startSegmentIndex && startGraphemeIndex > 0) {
+          return prepared.letterSpacing;
+        }
+        return prepared.spacingGraphemeCounts[i] > 0 ? prepared.letterSpacing : 0;
+      }
+      return 0;
+    }
+    function finalizeLinePaintWidth(prepared, width, startSegmentIndex, startGraphemeIndex, endSegmentIndex, endGraphemeIndex) {
+      return width + getTerminalLetterSpacing(prepared, startSegmentIndex, startGraphemeIndex, endSegmentIndex, endGraphemeIndex);
+    }
+    function findChunkIndexForStart(prepared, segmentIndex) {
+      let lo = 0;
+      let hi = prepared.chunks.length;
+      while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (segmentIndex < prepared.chunks[mid].consumedEndSegmentIndex) {
+          hi = mid;
+        } else {
+          lo = mid + 1;
+        }
+      }
+      return lo < prepared.chunks.length ? lo : -1;
+    }
+    function normalizeLineStartInChunk(prepared, chunkIndex, cursor) {
+      let segmentIndex = cursor.segmentIndex;
+      if (cursor.graphemeIndex > 0)
+        return chunkIndex;
+      for (let currentChunkIndex = chunkIndex; currentChunkIndex < prepared.chunks.length; currentChunkIndex++) {
+        const chunk = prepared.chunks[currentChunkIndex];
+        if (chunk.startSegmentIndex === chunk.endSegmentIndex && segmentIndex === chunk.startSegmentIndex) {
+          cursor.segmentIndex = segmentIndex;
+          cursor.graphemeIndex = 0;
+          return currentChunkIndex;
+        }
+        if (segmentIndex < chunk.startSegmentIndex)
+          segmentIndex = chunk.startSegmentIndex;
+        segmentIndex = normalizeLineStartSegmentIndex(prepared, segmentIndex, chunk.endSegmentIndex);
+        if (segmentIndex < chunk.endSegmentIndex) {
+          cursor.segmentIndex = segmentIndex;
+          cursor.graphemeIndex = 0;
+          return currentChunkIndex;
+        }
+        if (chunk.consumedEndSegmentIndex >= prepared.widths.length)
+          return -1;
+        segmentIndex = chunk.consumedEndSegmentIndex;
+        cursor.segmentIndex = segmentIndex;
+        cursor.graphemeIndex = 0;
+      }
+      return -1;
+    }
+    function normalizePreparedLineStart(prepared, cursor) {
+      if (cursor.segmentIndex >= prepared.widths.length)
+        return -1;
+      const chunkIndex = findChunkIndexForStart(prepared, cursor.segmentIndex);
+      if (chunkIndex < 0)
+        return -1;
+      return normalizeLineStartInChunk(prepared, chunkIndex, cursor);
+    }
+    function normalizeLineStartChunkIndexFromHint(prepared, chunkIndex, cursor) {
+      if (cursor.segmentIndex >= prepared.widths.length)
+        return -1;
+      let nextChunkIndex = chunkIndex;
+      while (nextChunkIndex < prepared.chunks.length && cursor.segmentIndex >= prepared.chunks[nextChunkIndex].consumedEndSegmentIndex) {
+        nextChunkIndex++;
+      }
+      if (nextChunkIndex >= prepared.chunks.length)
+        return -1;
+      return normalizeLineStartInChunk(prepared, nextChunkIndex, cursor);
+    }
+    function walkPreparedLinesSimple(prepared, maxWidth, onLine) {
+      const { widths, kinds, breakableFitAdvances, breakablePreferredBreaks } = prepared;
+      if (widths.length === 0)
+        return 0;
+      const engineProfile = getEngineProfile();
+      const lineFitEpsilon = engineProfile.lineFitEpsilon;
+      const fitLimit = maxWidth + lineFitEpsilon;
+      let lineCount = 0;
+      let lineW = 0;
+      let hasContent = false;
+      let lineStartSegmentIndex = 0;
+      let lineStartGraphemeIndex = 0;
+      let lineEndSegmentIndex = 0;
+      let lineEndGraphemeIndex = 0;
+      let pendingBreakSegmentIndex = -1;
+      let pendingBreakPaintWidth = 0;
+      function clearPendingBreak() {
+        pendingBreakSegmentIndex = -1;
+        pendingBreakPaintWidth = 0;
+      }
+      function emitCurrentLine(endSegmentIndex = lineEndSegmentIndex, endGraphemeIndex = lineEndGraphemeIndex, width = lineW) {
+        lineCount++;
+        onLine?.(width, lineStartSegmentIndex, lineStartGraphemeIndex, endSegmentIndex, endGraphemeIndex);
+        lineW = 0;
+        hasContent = false;
+        clearPendingBreak();
+      }
+      function startLineAtSegment(segmentIndex, width) {
+        hasContent = true;
+        lineStartSegmentIndex = segmentIndex;
+        lineStartGraphemeIndex = 0;
+        lineEndSegmentIndex = segmentIndex + 1;
+        lineEndGraphemeIndex = 0;
+        lineW = width;
+      }
+      function startLineAtGrapheme(segmentIndex, graphemeIndex, width) {
+        hasContent = true;
+        lineStartSegmentIndex = segmentIndex;
+        lineStartGraphemeIndex = graphemeIndex;
+        lineEndSegmentIndex = segmentIndex;
+        lineEndGraphemeIndex = graphemeIndex + 1;
+        lineW = width;
+      }
+      function appendWholeSegment(segmentIndex, width) {
+        if (!hasContent) {
+          startLineAtSegment(segmentIndex, width);
+          return;
+        }
+        lineW += width;
+        lineEndSegmentIndex = segmentIndex + 1;
+        lineEndGraphemeIndex = 0;
+      }
+      function appendBreakableSegmentFrom(segmentIndex, startGraphemeIndex) {
+        const fitAdvances = breakableFitAdvances[segmentIndex];
+        const preferredBreaks = breakablePreferredBreaks[segmentIndex] ?? null;
+        let preferredBreakIndex = preferredBreaks === null ? -1 : getNextPreferredBreakIndex(preferredBreaks, 0, startGraphemeIndex + 1);
+        let lastPreferredBreakEnd = -1;
+        let lastPreferredBreakWidth = 0;
+        let g = startGraphemeIndex;
+        while (g < fitAdvances.length) {
+          const gw = fitAdvances[g];
+          if (!hasContent) {
+            startLineAtGrapheme(segmentIndex, g, gw);
+          } else if (lineW + gw > fitLimit) {
+            if (preferredBreaks !== null && lastPreferredBreakEnd > startGraphemeIndex) {
+              emitCurrentLine(segmentIndex, lastPreferredBreakEnd, lastPreferredBreakWidth);
+              g = lastPreferredBreakEnd;
+              preferredBreakIndex = getNextPreferredBreakIndex(preferredBreaks, preferredBreakIndex, g + 1);
+              lastPreferredBreakEnd = -1;
+              lastPreferredBreakWidth = 0;
+              continue;
+            }
+            emitCurrentLine();
+            startLineAtGrapheme(segmentIndex, g, gw);
+          } else {
+            lineW += gw;
+            lineEndSegmentIndex = segmentIndex;
+            lineEndGraphemeIndex = g + 1;
+          }
+          const graphemeEnd = g + 1;
+          if (preferredBreaks !== null && preferredBreaks[preferredBreakIndex] === graphemeEnd) {
+            lastPreferredBreakEnd = graphemeEnd;
+            lastPreferredBreakWidth = lineW;
+            preferredBreakIndex++;
+          }
+          g++;
+        }
+        if (hasContent && lineEndSegmentIndex === segmentIndex && lineEndGraphemeIndex === fitAdvances.length) {
+          lineEndSegmentIndex = segmentIndex + 1;
+          lineEndGraphemeIndex = 0;
+        }
+      }
+      let i = 0;
+      while (i < widths.length) {
+        if (!hasContent) {
+          i = normalizeLineStartSegmentIndex(prepared, i);
+          if (i >= widths.length)
+            break;
+        }
+        const w = widths[i];
+        const kind = kinds[i];
+        const breakAfter = breaksAfter(kind);
+        if (!hasContent) {
+          if (w > fitLimit && breakableFitAdvances[i] !== null) {
+            appendBreakableSegmentFrom(i, 0);
+          } else {
+            startLineAtSegment(i, w);
+          }
+          if (breakAfter) {
+            pendingBreakSegmentIndex = i + 1;
+            pendingBreakPaintWidth = lineW - w;
+          }
+          i++;
+          continue;
+        }
+        const newW = lineW + w;
+        if (newW > fitLimit) {
+          if (breakAfter) {
+            appendWholeSegment(i, w);
+            emitCurrentLine(i + 1, 0, lineW - w);
+            i++;
+            continue;
+          }
+          if (pendingBreakSegmentIndex >= 0) {
+            if (lineEndSegmentIndex > pendingBreakSegmentIndex || lineEndSegmentIndex === pendingBreakSegmentIndex && lineEndGraphemeIndex > 0) {
+              emitCurrentLine();
+              continue;
+            }
+            emitCurrentLine(pendingBreakSegmentIndex, 0, pendingBreakPaintWidth);
+            continue;
+          }
+          if (w > fitLimit && breakableFitAdvances[i] !== null) {
+            emitCurrentLine();
+            appendBreakableSegmentFrom(i, 0);
+            i++;
+            continue;
+          }
+          emitCurrentLine();
+          continue;
+        }
+        appendWholeSegment(i, w);
+        if (breakAfter) {
+          pendingBreakSegmentIndex = i + 1;
+          pendingBreakPaintWidth = lineW - w;
+        }
+        i++;
+      }
+      if (hasContent)
+        emitCurrentLine();
+      return lineCount;
+    }
+    function walkPreparedLinesRaw(prepared, maxWidth, onLine) {
+      if (prepared.simpleLineWalkFastPath)
+        return walkPreparedLinesSimple(prepared, maxWidth, onLine);
+      const cursor = { segmentIndex: 0, graphemeIndex: 0 };
+      const chunkIndex = normalizePreparedLineStart(prepared, cursor);
+      return walkPreparedComplexLines(prepared, cursor, chunkIndex, maxWidth, onLine).lineCount;
+    }
+    function walkPreparedComplexLines(prepared, cursor, chunkIndex, maxWidth, onLine, lineLimit = Number.POSITIVE_INFINITY) {
+      const { widths, kinds, breakableFitAdvances, breakablePreferredBreaks, discretionaryHyphenWidth } = prepared;
+      const engineProfile = getEngineProfile();
+      const lineFitEpsilon = engineProfile.lineFitEpsilon;
+      const fitLimit = maxWidth + lineFitEpsilon;
+      let lineStartSegmentIndex;
+      let lineStartGraphemeIndex;
+      let lineW;
+      let hasContent;
+      let lineEndSegmentIndex;
+      let lineEndGraphemeIndex;
+      let pendingBreakSegmentIndex;
+      let pendingBreakFitWidth;
+      let pendingBreakPaintWidth;
+      let pendingBreakKind;
+      function getCurrentLinePaintWidth() {
+        return pendingBreakKind === "soft-hyphen" && pendingBreakSegmentIndex === lineEndSegmentIndex && lineEndGraphemeIndex === 0 ? pendingBreakPaintWidth : lineW;
+      }
+      function finishLine(endSegmentIndex = lineEndSegmentIndex, endGraphemeIndex = lineEndGraphemeIndex, width = getCurrentLinePaintWidth()) {
+        if (!hasContent)
+          return null;
+        cursor.segmentIndex = endSegmentIndex;
+        cursor.graphemeIndex = endGraphemeIndex;
+        return finalizeLinePaintWidth(prepared, width, lineStartSegmentIndex, lineStartGraphemeIndex, endSegmentIndex, endGraphemeIndex);
+      }
+      function startLineAtSegment(segmentIndex, width) {
+        hasContent = true;
+        lineEndSegmentIndex = segmentIndex + 1;
+        lineEndGraphemeIndex = 0;
+        lineW = width;
+      }
+      function startLineAtGrapheme(segmentIndex, graphemeIndex, width) {
+        hasContent = true;
+        lineEndSegmentIndex = segmentIndex;
+        lineEndGraphemeIndex = graphemeIndex + 1;
+        lineW = width;
+      }
+      function appendWholeSegment(segmentIndex, advance) {
+        if (!hasContent) {
+          startLineAtSegment(segmentIndex, advance);
+          return;
+        }
+        lineW += advance;
+        lineEndSegmentIndex = segmentIndex + 1;
+        lineEndGraphemeIndex = 0;
+      }
+      function updatePendingBreakForWholeSegment(kind, breakAfter, segmentIndex, segmentWidth, leadingSpacing, advance) {
+        if (!breakAfter)
+          return;
+        const fitAdvance = getBreakOpportunityFitContribution(prepared, kind, segmentIndex, leadingSpacing);
+        const paintAdvance = getLineEndPaintContribution(prepared, kind, segmentIndex, leadingSpacing, segmentWidth);
+        pendingBreakSegmentIndex = segmentIndex + 1;
+        pendingBreakFitWidth = lineW - advance + fitAdvance;
+        pendingBreakPaintWidth = lineW - advance + paintAdvance;
+        pendingBreakKind = kind;
+      }
+      function appendBreakableSegmentFrom(segmentIndex, startGraphemeIndex) {
+        const fitAdvances = breakableFitAdvances[segmentIndex];
+        const preferredBreaks = breakablePreferredBreaks[segmentIndex] ?? null;
+        let preferredBreakIndex = preferredBreaks === null ? -1 : getNextPreferredBreakIndex(preferredBreaks, 0, startGraphemeIndex + 1);
+        let lastPreferredBreakEnd = -1;
+        let lastPreferredBreakWidth = 0;
+        for (let g = startGraphemeIndex; g < fitAdvances.length; g++) {
+          const baseGw = fitAdvances[g];
+          if (!hasContent) {
+            startLineAtGrapheme(segmentIndex, g, baseGw);
+          } else {
+            const gw = getBreakableGraphemeAdvance(prepared, true, baseGw);
+            const candidatePaintWidth = lineW + gw;
+            if (getBreakableCandidateFitWidth(prepared, candidatePaintWidth) > fitLimit) {
+              if (preferredBreaks !== null && lastPreferredBreakEnd > startGraphemeIndex) {
+                return finishLine(segmentIndex, lastPreferredBreakEnd, lastPreferredBreakWidth);
+              }
+              return finishLine();
+            }
+            lineW = candidatePaintWidth;
+            lineEndSegmentIndex = segmentIndex;
+            lineEndGraphemeIndex = g + 1;
+          }
+          const graphemeEnd = g + 1;
+          if (preferredBreaks !== null && preferredBreaks[preferredBreakIndex] === graphemeEnd) {
+            lastPreferredBreakEnd = graphemeEnd;
+            lastPreferredBreakWidth = lineW;
+            preferredBreakIndex++;
+          }
+        }
+        if (hasContent && lineEndSegmentIndex === segmentIndex && lineEndGraphemeIndex === fitAdvances.length) {
+          lineEndSegmentIndex = segmentIndex + 1;
+          lineEndGraphemeIndex = 0;
+        }
+        return null;
+      }
+      let lineCount = 0;
+      let lastLineWidth = null;
+      while (chunkIndex >= 0 && lineCount < lineLimit) {
+        lineStartSegmentIndex = cursor.segmentIndex;
+        lineStartGraphemeIndex = cursor.graphemeIndex;
+        lineW = 0;
+        hasContent = false;
+        lineEndSegmentIndex = cursor.segmentIndex;
+        lineEndGraphemeIndex = cursor.graphemeIndex;
+        pendingBreakSegmentIndex = -1;
+        pendingBreakFitWidth = 0;
+        pendingBreakPaintWidth = 0;
+        pendingBreakKind = null;
+        const chunk = prepared.chunks[chunkIndex];
+        let lineWidth = null;
+        if (chunk.startSegmentIndex === chunk.endSegmentIndex) {
+          cursor.segmentIndex = chunk.consumedEndSegmentIndex;
+          cursor.graphemeIndex = 0;
+          lineWidth = 0;
+        } else {
+          lineLoop: for (let i = cursor.segmentIndex; i < chunk.endSegmentIndex; i++) {
+            const kind = kinds[i];
+            const breakAfter = breaksAfter(kind);
+            const startGraphemeIndex = i === cursor.segmentIndex ? cursor.graphemeIndex : 0;
+            const leadingSpacing = getLeadingLetterSpacing(prepared, hasContent, i);
+            const w = kind === "tab" ? getTabAdvance(lineW + leadingSpacing, prepared.tabStopAdvance) : widths[i];
+            const advance = leadingSpacing + w;
+            const fitAdvance = getWholeSegmentFitContribution(prepared, kind, i, leadingSpacing, w);
+            if (kind === "soft-hyphen" && startGraphemeIndex === 0) {
+              if (hasContent) {
+                lineEndSegmentIndex = i + 1;
+                lineEndGraphemeIndex = 0;
+                if (i + 1 < chunk.endSegmentIndex) {
+                  pendingBreakSegmentIndex = i + 1;
+                  pendingBreakFitWidth = lineW + discretionaryHyphenWidth;
+                  pendingBreakPaintWidth = lineW + discretionaryHyphenWidth;
+                  pendingBreakKind = kind;
+                }
+              }
+              continue;
+            }
+            if (!hasContent) {
+              if (startGraphemeIndex > 0) {
+                const line = appendBreakableSegmentFrom(i, startGraphemeIndex);
+                if (line !== null) {
+                  lineWidth = line;
+                  break lineLoop;
+                }
+              } else if (fitAdvance > fitLimit && breakableFitAdvances[i] !== null) {
+                const line = appendBreakableSegmentFrom(i, 0);
+                if (line !== null) {
+                  lineWidth = line;
+                  break lineLoop;
+                }
+              } else {
+                startLineAtSegment(i, w);
+              }
+              updatePendingBreakForWholeSegment(kind, breakAfter, i, w, leadingSpacing, advance);
+              continue;
+            }
+            const newFitW = lineW + fitAdvance;
+            if (newFitW > fitLimit) {
+              const currentBreakFitWidth = lineW + getBreakOpportunityFitContribution(prepared, kind, i, leadingSpacing);
+              const currentBreakPaintWidth = lineW + getLineEndPaintContribution(prepared, kind, i, leadingSpacing, w);
+              if (breakAfter && currentBreakFitWidth <= fitLimit) {
+                appendWholeSegment(i, advance);
+                lineWidth = finishLine(i + 1, 0, currentBreakPaintWidth);
+                break lineLoop;
+              }
+              if (pendingBreakSegmentIndex >= 0 && pendingBreakFitWidth <= fitLimit) {
+                if (lineEndSegmentIndex > pendingBreakSegmentIndex || lineEndSegmentIndex === pendingBreakSegmentIndex && lineEndGraphemeIndex > 0) {
+                  lineWidth = finishLine();
+                  break lineLoop;
+                }
+                lineWidth = finishLine(pendingBreakSegmentIndex, 0, pendingBreakPaintWidth);
+                break lineLoop;
+              }
+              lineWidth = finishLine();
+              break lineLoop;
+            }
+            appendWholeSegment(i, advance);
+            updatePendingBreakForWholeSegment(kind, breakAfter, i, w, leadingSpacing, advance);
+          }
+          if (lineWidth === null) {
+            lineWidth = pendingBreakSegmentIndex === chunk.consumedEndSegmentIndex && lineEndGraphemeIndex === 0 ? finishLine(chunk.consumedEndSegmentIndex, 0, pendingBreakPaintWidth) : finishLine(chunk.consumedEndSegmentIndex, 0, lineW);
+          }
+        }
+        if (lineWidth === null)
+          break;
+        lastLineWidth = lineWidth;
+        lineCount++;
+        onLine?.(lineWidth, lineStartSegmentIndex, lineStartGraphemeIndex, cursor.segmentIndex, cursor.graphemeIndex);
+        if (lineCount < lineLimit)
+          chunkIndex = normalizeLineStartChunkIndexFromHint(prepared, chunkIndex, cursor);
+      }
+      return { lineCount, lastLineWidth };
+    }
+  
+    // src/folia-adapters/vendor/pretext/dist/line-text.js
+    var sharedLineTextCaches = /* @__PURE__ */ new WeakMap();
+    function getSegmentGraphemeOffsets(segmentIndex, segments, cache) {
+      let offsets = cache.get(segmentIndex);
+      if (offsets !== void 0)
+        return offsets;
+      offsets = [0];
+      const graphemeSegmenter3 = getSharedGraphemeSegmenter();
+      for (const gs of graphemeSegmenter3.segment(segments[segmentIndex])) {
+        offsets.push(gs.index + gs.segment.length);
+      }
+      cache.set(segmentIndex, offsets);
+      return offsets;
+    }
+    function getLineTextCache(prepared) {
+      let cache = sharedLineTextCaches.get(prepared);
+      if (cache !== void 0)
+        return cache;
+      cache = /* @__PURE__ */ new Map();
+      sharedLineTextCaches.set(prepared, cache);
+      return cache;
+    }
+    function buildLineTextFromRange(prepared, cache, startSegmentIndex, startGraphemeIndex, endSegmentIndex, endGraphemeIndex) {
+      let text = "";
+      for (let i = startSegmentIndex; i < endSegmentIndex; i++) {
+        if (prepared.kinds[i] === "soft-hyphen" || prepared.kinds[i] === "hard-break")
+          continue;
+        if (i === startSegmentIndex && startGraphemeIndex > 0) {
+          const offsets = getSegmentGraphemeOffsets(i, prepared.segments, cache);
+          text += prepared.segments[i].slice(offsets[startGraphemeIndex]);
+        } else {
+          text += prepared.segments[i];
+        }
+      }
+      if (endGraphemeIndex > 0) {
+        const offsets = getSegmentGraphemeOffsets(endSegmentIndex, prepared.segments, cache);
+        text += prepared.segments[endSegmentIndex].slice(offsets[startSegmentIndex === endSegmentIndex ? startGraphemeIndex : 0], offsets[endGraphemeIndex]);
+      }
+      return isDiscretionaryLineEnd(prepared.kinds, endSegmentIndex, endGraphemeIndex) ? text + "-" : text;
+    }
+  
+    // src/folia-adapters/vendor/pretext/dist/layout.js
+    function createEmptyPrepared(includeSegments) {
+      if (includeSegments) {
+        return {
+          widths: [],
+          lineEndFitAdvances: [],
+          lineEndPaintAdvances: [],
+          kinds: [],
+          simpleLineWalkFastPath: true,
+          segLevels: null,
+          breakableFitAdvances: [],
+          breakablePreferredBreaks: [],
+          letterSpacing: 0,
+          spacingGraphemeCounts: [],
+          discretionaryHyphenWidth: 0,
+          tabStopAdvance: 0,
+          chunks: [],
+          segments: []
+        };
+      }
+      return {
+        widths: [],
+        lineEndFitAdvances: [],
+        lineEndPaintAdvances: [],
+        kinds: [],
+        simpleLineWalkFastPath: true,
+        segLevels: null,
+        breakableFitAdvances: [],
+        breakablePreferredBreaks: [],
+        letterSpacing: 0,
+        spacingGraphemeCounts: [],
+        discretionaryHyphenWidth: 0,
+        tabStopAdvance: 0,
+        chunks: []
+      };
+    }
+    function countRenderedSpacingGraphemes(text, kind) {
+      if (kind === "zero-width-break" || kind === "soft-hyphen" || kind === "hard-break") {
+        return 0;
+      }
+      if (kind === "tab")
+        return 1;
+      let count = 0;
+      const graphemeSegmenter3 = getSharedGraphemeSegmenter();
+      for (const _ of graphemeSegmenter3.segment(text))
+        count++;
+      return count;
+    }
+    function addInternalLetterSpacing(width, graphemeCount, letterSpacing) {
+      return graphemeCount > 1 ? width + (graphemeCount - 1) * letterSpacing : width;
+    }
+    function measureAnalysis(analysis, font, includeSegments, wordBreak, letterSpacing) {
+      const engineProfile = getEngineProfile();
+      const { cache, emojiCorrection } = getFontMeasurementState(font, textMayContainEmoji(analysis.normalized));
+      const discretionaryHyphenWidth = getCorrectedSegmentWidth("-", getSegmentMetrics("-", cache), emojiCorrection) + (letterSpacing === 0 ? 0 : letterSpacing * 2);
+      const spaceWidth = getCorrectedSegmentWidth(" ", getSegmentMetrics(" ", cache), emojiCorrection);
+      const tabStopAdvance = spaceWidth * 8;
+      const hasLetterSpacing = letterSpacing !== 0;
+      if (analysis.len === 0)
+        return createEmptyPrepared(includeSegments);
+      const widths = [];
+      const lineEndFitAdvances = [];
+      const lineEndPaintAdvances = [];
+      const kinds = [];
+      let simpleLineWalkFastPath = !hasLetterSpacing;
+      const segStarts = includeSegments ? [] : null;
+      const breakableFitAdvances = [];
+      const breakablePreferredBreaks = [];
+      const spacingGraphemeCounts = [];
+      const segments = includeSegments ? [] : null;
+      const chunks = [];
+      let chunkStartSegmentIndex = 0;
+      function pushMeasuredSegment(text, width, lineEndFitAdvance, lineEndPaintAdvance, kind, start, breakableFitAdvance, breakablePreferredBreak, spacingGraphemeCount) {
+        if (kind !== "text" && kind !== "space" && kind !== "zero-width-break") {
+          simpleLineWalkFastPath = false;
+        }
+        widths.push(width);
+        lineEndFitAdvances.push(lineEndFitAdvance);
+        lineEndPaintAdvances.push(lineEndPaintAdvance);
+        kinds.push(kind);
+        segStarts?.push(start);
+        breakableFitAdvances.push(breakableFitAdvance);
+        breakablePreferredBreaks.push(breakablePreferredBreak);
+        if (hasLetterSpacing)
+          spacingGraphemeCounts.push(spacingGraphemeCount);
+        if (segments !== null)
+          segments.push(text);
+      }
+      function pushMeasuredTextSegment(text, textMetrics, kind, start, allowOverflowBreaks) {
+        const spacingGraphemeCount = hasLetterSpacing ? countRenderedSpacingGraphemes(text, kind) : 0;
+        const width = addInternalLetterSpacing(getCorrectedSegmentWidth(text, textMetrics, emojiCorrection), spacingGraphemeCount, letterSpacing);
+        const baseLineEndFitAdvance = kind === "space" || kind === "preserved-space" || kind === "zero-width-break" ? 0 : width;
+        const lineEndFitAdvance = baseLineEndFitAdvance === 0 ? 0 : baseLineEndFitAdvance + (spacingGraphemeCount > 0 ? letterSpacing : 0);
+        const lineEndPaintAdvance = kind === "space" || kind === "zero-width-break" ? 0 : width;
+        if (allowOverflowBreaks && text.length > 1) {
+          let fitMode = "sum-graphemes";
+          if (letterSpacing !== 0) {
+            fitMode = "segment-prefixes";
+          } else if (isNumericRunSegment(text)) {
+            fitMode = "pair-context";
+          } else if (engineProfile.preferPrefixWidthsForBreakableRuns) {
+            fitMode = "segment-prefixes";
+          }
+          const fitAdvances = getSegmentBreakableFitAdvances(text, textMetrics, cache, emojiCorrection, fitMode);
+          const preferredBreaks = fitAdvances === null || wordBreak === "keep-all" ? null : getBreakablePreferredBreaks(text);
+          pushMeasuredSegment(text, width, lineEndFitAdvance, lineEndPaintAdvance, kind, start, fitAdvances, preferredBreaks, spacingGraphemeCount);
+          return;
+        }
+        pushMeasuredSegment(text, width, lineEndFitAdvance, lineEndPaintAdvance, kind, start, null, null, spacingGraphemeCount);
+      }
+      for (let mi = 0; mi < analysis.len; mi++) {
+        const segText = analysis.texts[mi];
+        const segKind = analysis.kinds[mi];
+        const segStart = analysis.starts[mi];
+        if (segKind === "soft-hyphen") {
+          pushMeasuredSegment(segText, 0, discretionaryHyphenWidth, discretionaryHyphenWidth, segKind, segStart, null, null, 0);
+          continue;
+        }
+        if (segKind === "hard-break") {
+          const endSegmentIndex = widths.length;
+          pushMeasuredSegment(segText, 0, 0, 0, segKind, segStart, null, null, 0);
+          chunks.push({
+            startSegmentIndex: chunkStartSegmentIndex,
+            endSegmentIndex,
+            consumedEndSegmentIndex: widths.length
+          });
+          chunkStartSegmentIndex = widths.length;
+          continue;
+        }
+        if (segKind === "tab") {
+          pushMeasuredSegment(segText, 0, 0, 0, segKind, segStart, null, null, hasLetterSpacing ? countRenderedSpacingGraphemes(segText, segKind) : 0);
+          continue;
+        }
+        if (segKind === "text" && isCJK(segText)) {
+          const measuredUnits = getCjkTextUnits(segText, engineProfile, wordBreak);
+          for (let i = 0; i < measuredUnits.length; i++) {
+            const unit = measuredUnits[i];
+            const unitMetrics = getSegmentMetrics(unit.text, cache);
+            pushMeasuredTextSegment(unit.text, unitMetrics, "text", segStart + unit.start, unit.overflow === "grapheme" || analysis.isWordLike[mi] && (wordBreak === "keep-all" || unit.overflow === "word-like"));
+          }
+          continue;
+        }
+        pushMeasuredTextSegment(segText, getSegmentMetrics(segText, cache), segKind, segStart, segKind === "text" && (analysis.isWordLike[mi] || isIndependentSymbolRun(segText)));
+      }
+      if (chunkStartSegmentIndex < widths.length) {
+        chunks.push({
+          startSegmentIndex: chunkStartSegmentIndex,
+          endSegmentIndex: widths.length,
+          consumedEndSegmentIndex: widths.length
+        });
+      }
+      const segLevels = segStarts === null ? null : computeSegmentLevels(analysis.normalized, segStarts);
+      if (segments !== null) {
+        return {
+          widths,
+          lineEndFitAdvances,
+          lineEndPaintAdvances,
+          kinds,
+          simpleLineWalkFastPath,
+          segLevels,
+          breakableFitAdvances,
+          breakablePreferredBreaks,
+          letterSpacing,
+          spacingGraphemeCounts,
+          discretionaryHyphenWidth,
+          tabStopAdvance,
+          chunks,
+          segments
+        };
+      }
+      return {
+        widths,
+        lineEndFitAdvances,
+        lineEndPaintAdvances,
+        kinds,
+        simpleLineWalkFastPath,
+        segLevels,
+        breakableFitAdvances,
+        breakablePreferredBreaks,
+        letterSpacing,
+        spacingGraphemeCounts,
+        discretionaryHyphenWidth,
+        tabStopAdvance,
+        chunks
+      };
+    }
+    function prepareInternal(text, font, includeSegments, options) {
+      const wordBreak = options?.wordBreak ?? "normal";
+      const letterSpacing = options?.letterSpacing ?? 0;
+      const analysis = analyzeText(text, getEngineProfile(), options?.whiteSpace, wordBreak);
+      return measureAnalysis(analysis, font, includeSegments, wordBreak, letterSpacing);
+    }
+    function prepareWithSegments(text, font, options) {
+      return prepareInternal(text, font, true, options);
+    }
+    function getInternalPrepared(prepared) {
+      return prepared;
+    }
+    function createLayoutLine(prepared, cache, width, startSegmentIndex, startGraphemeIndex, endSegmentIndex, endGraphemeIndex) {
+      return {
+        text: buildLineTextFromRange(prepared, cache, startSegmentIndex, startGraphemeIndex, endSegmentIndex, endGraphemeIndex),
+        width,
+        start: {
+          segmentIndex: startSegmentIndex,
+          graphemeIndex: startGraphemeIndex
+        },
+        end: {
+          segmentIndex: endSegmentIndex,
+          graphemeIndex: endGraphemeIndex
+        }
+      };
+    }
+    function layoutWithLines(prepared, maxWidth, lineHeight) {
+      const lines = [];
+      if (prepared.widths.length === 0)
+        return { lineCount: 0, height: 0, lines };
+      const graphemeCache = getLineTextCache(prepared);
+      const lineCount = walkPreparedLinesRaw(getInternalPrepared(prepared), maxWidth, (width, startSegmentIndex, startGraphemeIndex, endSegmentIndex, endGraphemeIndex) => {
+        lines.push(createLayoutLine(prepared, graphemeCache, width, startSegmentIndex, startGraphemeIndex, endSegmentIndex, endGraphemeIndex));
+      });
+      return { lineCount, height: lineCount * lineHeight, lines };
+    }
+  
+    // folia/src/utils/lyrics/alternateText.ts
+    var resolveSingleTrackSubtitleMode = (mode) => mode === "both" ? "translation" : mode;
+    var findAlternateText = (alternateTexts, role) => alternateTexts?.find((entry) => entry.role === role && entry.text.trim())?.text.trim() ?? null;
+    var resolveTrackText = (source, role) => {
+      const directText = role === "translation" ? source.translation : source.romanization;
+      return directText?.trim() || findAlternateText(source.alternateTexts, role);
+    };
+    var resolveLyricAlternateText = (source, mode) => {
+      const singleTrackMode = resolveSingleTrackSubtitleMode(mode);
+      if (!source || singleTrackMode === "none") {
+        return null;
+      }
+      return resolveTrackText(source, singleTrackMode);
+    };
+    var resolveSubtitleContentMode = (mode, legacyShowTranslation = true) => mode ?? (legacyShowTranslation ? "translation" : "none");
+  
+    // folia/src/components/visualizer/wordColoring.ts
+    var CJK_REGEX = /[\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/;
+    var isCJK2 = (text) => CJK_REGEX.test(text);
+    var normalizeWordColorToken = (text) => text.toLowerCase().replace(/[^\w]/g, "");
+    var resolveWordColorEntryText = (entry) => {
+      if (!entry || typeof entry !== "object" || !("word" in entry)) {
+        return "";
+      }
+      const word = entry.word;
+      return typeof word === "string" ? word.trim() : "";
+    };
+    var resolveWordColorEntryColor = (entry) => {
+      if (!entry || typeof entry !== "object" || !("color" in entry)) {
+        return "";
+      }
+      const color = entry.color;
+      return typeof color === "string" ? color : "";
+    };
+    var resolveWordColor = (wordText, wordColors, fallbackColor2, {
+      keywordColoringEnabled = true,
+      cjkMatchMode = "target-contains-token"
+    } = {}) => {
+      if (!keywordColoringEnabled || !wordColors || wordColors.length === 0) {
+        return fallbackColor2;
+      }
+      const cleanCurrent = wordText.trim();
+      if (!cleanCurrent) {
+        return fallbackColor2;
+      }
+      const matched = wordColors.find((entry) => {
+        const target = resolveWordColorEntryText(entry);
+        if (!target) {
+          return false;
+        }
+        if (isCJK2(cleanCurrent)) {
+          if (cjkMatchMode === "exact") {
+            return target === cleanCurrent;
+          }
+          if (cjkMatchMode === "bidirectional-contains") {
+            return target.includes(cleanCurrent) || cleanCurrent.includes(target);
+          }
+          return target.includes(cleanCurrent);
+        }
+        const targetWords = target.split(/\s+/).map(normalizeWordColorToken).filter(Boolean);
+        const normalizedCurrent = normalizeWordColorToken(cleanCurrent);
+        return Boolean(normalizedCurrent) && targetWords.includes(normalizedCurrent);
+      });
+      return resolveWordColorEntryColor(matched) || fallbackColor2;
+    };
+  
+    // folia/src/components/visualizer/monet/monetLyricsModel.ts
+    var ROOT_FONT_PX = 16;
+    var VIEWPORT_WIDTH_FALLBACK_PX = 1280;
+    var MONET_GRAPHEME_OFFSETS_CACHE_LIMIT = 420;
+    var monetGraphemeOffsetsCache = /* @__PURE__ */ new Map();
+    var graphemeSegmenter2 = typeof Intl !== "undefined" ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
+    var resolveClampFontPx = (minRem, preferredVw, maxRem) => {
+      const viewportWidth = typeof window !== "undefined" ? window.innerWidth : VIEWPORT_WIDTH_FALLBACK_PX;
+      return Math.min(maxRem * ROOT_FONT_PX, Math.max(minRem * ROOT_FONT_PX, viewportWidth * (preferredVw / 100)));
+    };
+    var splitMonetGraphemes = (text) => {
+      if (!text) {
+        return [];
+      }
+      if (graphemeSegmenter2) {
+        return Array.from(graphemeSegmenter2.segment(text), ({ segment }) => segment);
+      }
+      return Array.from(text);
+    };
+    var measureTextWidthAtPx = (text, fontPx, fontSpec) => {
+      const prepared = prepareWithSegments(text || " ", fontSpec);
+      const layout = layoutWithLines(prepared, 99999, fontPx * 1.2);
+      return layout.lines[0]?.width ?? Math.max(text.length, 1) * fontPx * 0.6;
+    };
+    var buildGraphemeOffsetsCacheKey = (text, fontPx, fontSpec) => `${fontPx}|${fontSpec}|${text}`;
+    var measureMonetGraphemeOffsets = (text, fontPx, fontSpec) => {
+      const cacheKey = buildGraphemeOffsetsCacheKey(text, fontPx, fontSpec);
+      const cached = monetGraphemeOffsetsCache.get(cacheKey);
+      if (cached) {
+        return cached;
+      }
+      const offsets = measurePrefixOffsets(
+        splitMonetGraphemes(text),
+        (prefix) => measureTextWidthAtPx(prefix, fontPx, fontSpec)
+      );
+      return rememberBounded(monetGraphemeOffsetsCache, cacheKey, offsets, MONET_GRAPHEME_OFFSETS_CACHE_LIMIT);
+    };
+  
+    // folia/src/components/visualizer/harmonyRuntime.ts
+    var getLineBackgroundVocals = (line) => {
+      if (!line) {
+        return [];
+      }
+      if (line.backgroundVocals?.length) {
+        return line.backgroundVocals;
+      }
+      return line.backgroundVocal ? [line.backgroundVocal] : [];
+    };
+    var getLyricsBackgroundVocals = (lines) => lines.flatMap((line) => getLineBackgroundVocals(line)).sort((left, right) => left.startTime - right.startTime || left.endTime - right.endTime);
+    var resolveHarmonyAlternateText = (vocal, subtitleContentMode, legacyShowTranslation = true) => resolveLyricAlternateText(
+      vocal,
+      resolveSubtitleContentMode(subtitleContentMode, legacyShowTranslation)
+    );
+    var resolveWordStatus = (word, currentTime) => {
+      if (currentTime < word.startTime) return "waiting";
+      if (currentTime <= word.endTime) return "active";
+      return "passed";
+    };
+    var buildHarmonyTokens = (vocal, currentTime) => {
+      if (vocal.words.length === 0) {
+        return [{ key: "full", text: vocal.text, status: "active" }];
+      }
+      const tokens = [];
+      let cursor = 0;
+      vocal.words.forEach((word, index) => {
+        const matchIndex = vocal.text.indexOf(word.text, cursor);
+        if (matchIndex < 0) {
+          return;
+        }
+        if (matchIndex > cursor) {
+          tokens.push({
+            key: `static-${cursor}`,
+            text: vocal.text.slice(cursor, matchIndex),
+            status: "static"
+          });
+        }
+        tokens.push({
+          key: `word-${index}-${word.startTime}`,
+          text: word.text,
+          status: resolveWordStatus(word, currentTime)
+        });
+        cursor = matchIndex + word.text.length;
+      });
+      if (cursor < vocal.text.length) {
+        tokens.push({
+          key: `static-${cursor}`,
+          text: vocal.text.slice(cursor),
+          status: "static"
+        });
+      }
+      return tokens.length > 0 ? tokens : [{ key: "full", text: vocal.text, status: "active" }];
+    };
+    var resolveHarmonySnapshotFromVocals = (vocals, currentTime) => {
+      const lines = vocals.filter((vocal) => vocal.text.trim() && currentTime >= vocal.startTime && currentTime <= vocal.endTime).sort((left, right) => left.startTime - right.startTime || left.endTime - right.endTime).map((vocal, index) => ({
+        key: `${vocal.startTime}-${vocal.endTime}-${vocal.text}-${index}`,
+        vocal,
+        tokens: buildHarmonyTokens(vocal, currentTime)
+      }));
+      const signature = lines.map((entry) => `${entry.key}:${entry.tokens.map((token) => token.status).join(",")}`).join("|");
+      return { signature, lines };
+    };
+  
+    // folia/src/components/visualizer/VisualizerHarmonyOverlay.tsx
+    var EMPTY_HARMONY_SNAPSHOT = { signature: "", lines: [] };
+    var HARMONY_TOP_PX = 76;
+    var HarmonyTopContext = createContext(HARMONY_TOP_PX);
+    var buildHarmonyTextParts = (vocal) => {
+      const parts = [];
+      let cursor = 0;
+      vocal.words.forEach((word, index) => {
+        const matchIndex = vocal.text.indexOf(word.text, cursor);
+        if (matchIndex < 0) {
+          return;
+        }
+        if (matchIndex > cursor) {
+          parts.push({ key: `static-${cursor}`, text: vocal.text.slice(cursor, matchIndex) });
+        }
+        parts.push({ key: `word-${index}-${word.startTime}`, text: word.text, word });
+        cursor = matchIndex + word.text.length;
+      });
+      if (cursor < vocal.text.length) {
+        parts.push({ key: `static-${cursor}`, text: vocal.text.slice(cursor) });
+      }
+      return parts.length > 0 ? parts : [{ key: "full", text: vocal.text }];
+    };
+    var createHarmonyLine = (vocal) => ({
+      fullText: vocal.text,
+      startTime: vocal.startTime,
+      endTime: vocal.endTime,
+      words: vocal.words
+    });
+    var HarmonyGlowText = ({ vocal, currentTime, theme, subtitleFontScale }) => {
+      const fontPx = resolveClampFontPx(0.95, 1.8, 1.3) * subtitleFontScale;
+      const fontWeight = resolveThemeFontWeight(theme, 500);
+      const fontFamily = resolveThemeFontStack(theme);
+      const fontSpec = `${fontWeight} ${fontPx}px ${fontFamily}`;
+      const parts = useMemo(() => buildHarmonyTextParts(vocal), [vocal]);
+      const graphemeTimings = useMemo(() => buildLineGraphemeTimeline(createHarmonyLine(vocal)), [vocal]);
+      const graphemeOffsets = useMemo(
+        () => measureMonetGraphemeOffsets(vocal.text, fontPx, fontSpec),
+        [fontPx, fontSpec, vocal.text]
+      );
+      const fillWidth = useTransform(currentTime, (latest) => {
+        const fullWidth = graphemeOffsets[graphemeOffsets.length - 1] ?? 0;
+        if (latest <= vocal.startTime) return 0;
+        if (latest >= vocal.endTime) return fullWidth;
+        const timingCount = Math.min(graphemeTimings.length, graphemeOffsets.length - 1);
+        for (let index = 0; index < timingCount; index += 1) {
+          const timing = graphemeTimings[index];
+          const start = Math.max(vocal.startTime, timing.startTime);
+          const end = Math.max(start, timing.endTime);
+          const startWidth = graphemeOffsets[index] ?? 0;
+          const endWidth = graphemeOffsets[index + 1] ?? startWidth;
+          if (latest < start) return startWidth;
+          if (latest <= end) {
+            return startWidth + (endWidth - startWidth) * ((latest - start) / Math.max(1e-3, end - start));
+          }
+        }
+        return fullWidth;
+      });
+      const glowPaddingPx = Math.round(Math.max(fontPx * 0.85, 16));
+      const paddedMaskImage = useTransform(fillWidth, (latest) => {
+        const softness = Math.max(Math.min(fontPx * 1.35, 36), 18);
+        const edge = latest + glowPaddingPx;
+        const solidEnd = Math.max(edge - softness, 0);
+        return `linear-gradient(90deg, #000 0px, #000 ${solidEnd}px, rgba(0,0,0,0.86) ${Math.max(solidEnd, edge - softness * 0.5)}px, transparent ${edge}px, transparent 100%)`;
+      });
+      const renderParts = (active) => parts.map((part) => {
+        const color = part.word ? resolveWordColor(part.word.text, theme.wordColors, theme.accentColor, { cjkMatchMode: "exact" }) : theme.secondaryColor;
+        return /* @__PURE__ */ jsx(
+          "span",
+          {
+            style: active ? {
+              color,
+              WebkitTextFillColor: color
+            } : { color: colorWithAlpha(color, 0.56) },
+            children: part.text
+          },
+          part.key
+        );
+      });
+      return /* @__PURE__ */ jsxs(
+        "span",
+        {
+          className: "relative inline-block overflow-visible whitespace-pre-wrap break-words",
+          style: { fontFamily, fontSize: `clamp(${(0.95 * subtitleFontScale).toFixed(3)}rem, ${(1.8 * subtitleFontScale).toFixed(3)}vw, ${(1.3 * subtitleFontScale).toFixed(3)}rem)`, fontWeight, lineHeight: 1.3 },
+          children: [
+            renderParts(false),
+            /* @__PURE__ */ jsx(
+              motion.span,
+              {
+                "aria-hidden": true,
+                className: "pointer-events-none absolute block whitespace-pre-wrap",
+                style: {
+                  left: -glowPaddingPx,
+                  right: -glowPaddingPx,
+                  top: -glowPaddingPx,
+                  padding: glowPaddingPx,
+                  WebkitMaskImage: paddedMaskImage,
+                  maskImage: paddedMaskImage,
+                  WebkitMaskSize: "100% 100%",
+                  maskSize: "100% 100%",
+                  WebkitMaskRepeat: "no-repeat",
+                  maskRepeat: "no-repeat"
+                },
+                children: /* @__PURE__ */ jsx("span", { className: "block whitespace-pre-wrap break-words", children: renderParts(true) })
+              }
+            )
+          ]
+        }
+      );
+    };
+    var VisualizerHarmonyOverlay = ({
+      currentTime,
+      lines,
+      showText,
+      theme,
+      subtitleTheme,
+      isPlayerChromeHidden = false,
+      hideTranslationSubtitle = false,
+      showSubtitleTranslation = true,
+      subtitleContentMode,
+      showHarmonySubtitle = true,
+      harmonySubtitleBackground = true,
+      subtitleFontScale = 1
+    }) => {
+      const backgroundVocals = useMemo(() => getLyricsBackgroundVocals(lines), [lines]);
+      const buildSnapshot = useCallback(
+        (time) => showText && showHarmonySubtitle ? resolveHarmonySnapshotFromVocals(backgroundVocals, time) : EMPTY_HARMONY_SNAPSHOT,
+        [backgroundVocals, showHarmonySubtitle, showText]
+      );
+      const initialSnapshot = buildSnapshot(currentTime.get());
+      const [snapshot, setSnapshot] = useState(initialSnapshot);
+      const signatureRef = useRef(initialSnapshot.signature);
+      const updateSnapshot = useCallback((time) => {
+        const next = buildSnapshot(time);
+        if (signatureRef.current === next.signature) {
+          return;
+        }
+        signatureRef.current = next.signature;
+        setSnapshot(next);
+      }, [buildSnapshot]);
+      useEffect(() => {
+        updateSnapshot(currentTime.get());
+      }, [currentTime, updateSnapshot]);
+      useMotionValueEvent(currentTime, "change", updateSnapshot);
+      const harmonyTopPx = useContext(HarmonyTopContext);
+      return /* @__PURE__ */ jsx(AnimatePresence, { children: snapshot.lines.length > 0 && /* @__PURE__ */ jsx(
+        motion.div,
+        {
+          initial: { opacity: 0, y: -12 },
+          animate: { opacity: 1, y: 0 },
+          exit: { opacity: 0, y: -12 },
+          transition: {
+            opacity: { duration: 0.2, ease: "easeOut" },
+            y: { duration: 0.2, ease: "easeOut" }
+          },
+          className: "pointer-events-none absolute left-0 right-0 z-30 flex flex-col items-center gap-1.5 px-5 text-center",
+          style: { top: harmonyTopPx },
+          children: /* @__PURE__ */ jsxs(
+            "div",
+            {
+              className: `relative isolate flex max-w-full flex-col items-center gap-1.5 ${harmonySubtitleBackground ? "px-4 py-2" : ""}`,
+              children: [
+                harmonySubtitleBackground && // Keep the glow out of the masked text's negative/filter compositing path on iOS Safari.
+                /* @__PURE__ */ jsx(
+                  "div",
+                  {
+                    "aria-hidden": "true",
+                    className: "pointer-events-none absolute -inset-x-10 -inset-y-6 z-0 blur-2xl",
+                    style: {
+                      background: `radial-gradient(ellipse at center, ${colorWithAlpha(theme.backgroundColor, 0.7)} 0%, ${colorWithAlpha(theme.backgroundColor, 0.42)} 48%, transparent 78%)`,
+                      transform: "translateZ(0)",
+                      WebkitTransform: "translateZ(0)",
+                      WebkitBackfaceVisibility: "hidden"
+                    }
+                  }
+                ),
+                snapshot.lines.map((entry) => {
+                  const alternateText = hideTranslationSubtitle ? null : resolveHarmonyAlternateText(
+                    entry.vocal,
+                    subtitleContentMode,
+                    showSubtitleTranslation
+                  );
+                  return /* @__PURE__ */ jsxs(
+                    motion.div,
+                    {
+                      initial: { opacity: 0, scale: 0.97 },
+                      animate: { opacity: 1, scale: 1 },
+                      exit: { opacity: 0, scale: 0.97 },
+                      className: "relative z-10 max-w-4xl overflow-visible whitespace-pre-wrap break-words",
+                      children: [
+                        /* @__PURE__ */ jsx(HarmonyGlowText, { vocal: entry.vocal, currentTime, theme: subtitleTheme ?? theme, subtitleFontScale }),
+                        alternateText && /* @__PURE__ */ jsx(
+                          motion.div,
+                          {
+                            initial: { opacity: 0, y: -4 },
+                            animate: { opacity: 0.82, y: 0 },
+                            className: "mt-0.5",
+                            style: {
+                              color: (subtitleTheme ?? theme).secondaryColor,
+                              fontFamily: resolveThemeTranslationFontStack(subtitleTheme ?? theme),
+                              fontSize: `clamp(${(0.72 * subtitleFontScale).toFixed(3)}rem, ${(1.2 * subtitleFontScale).toFixed(3)}vw, ${(0.9 * subtitleFontScale).toFixed(3)}rem)`,
+                              fontWeight: resolveThemeFontWeight(subtitleTheme ?? theme, 400),
+                              lineHeight: 1.3
+                            },
+                            children: alternateText
+                          }
+                        )
+                      ]
+                    },
+                    entry.key
+                  );
+                })
+              ]
+            }
+          )
+        },
+        "visualizer-harmony-overlay"
+      ) });
+    };
+    var VisualizerHarmonyOverlay_default = VisualizerHarmonyOverlay;
+  
     // folia/src/components/visualizer/backgrounds/VisualizerBackgroundRenderer.tsx
     var VisualizerBackgroundRenderer = (props) => {
       if (props.config?.transparent) {
@@ -10254,6 +16355,472 @@ function __mpBackgroundsBundle() {
       return getVisualizerBackgroundRegistryEntry(mode).render(props);
     };
     var VisualizerBackgroundRenderer_default = VisualizerBackgroundRenderer;
+  
+    // src/folia-adapters/components/visualizer/backgrounds/VisualizerBackgroundRenderer.tsx
+    function OpeningBackground(props) {
+      const notify = useContext(OpeningContext);
+      const [ready, setReady] = useState(!notify);
+      const drawn = useCallback(() => {
+        setReady(true);
+        notify?.(true);
+      }, [notify]);
+      const report = useOpeningReport(drawn);
+      react_shim_default.useEffect(() => {
+        if (ready) return;
+        const timer = setTimeout(drawn, 1e3);
+        return () => clearTimeout(timer);
+      }, [ready, drawn]);
+      return /* @__PURE__ */ jsx(FirstFrameContext.Provider, { value: report, children: /* @__PURE__ */ jsx("div", { className: "absolute inset-0", style: { visibility: ready ? void 0 : "hidden" }, children: /* @__PURE__ */ jsx(VisualizerBackgroundRenderer_default, { ...props }) }) });
+    }
+  
+    // src/folia-adapters/shims/mods.ts
+    var FoliumStageLayerSlot = () => null;
+    var mods_default = {};
+  
+    // folia/src/components/visualizer/styleTransition/layerTransition.ts
+    var alongProgress = (transition, progress) => {
+      const length2 = (transition.enter.delay ?? 0) + transition.enter.duration;
+      return {
+        leave: { ...transition.leave, delay: 0, duration: length2, easing: "linear" },
+        enter: { ...transition.enter, delay: 0, duration: length2, easing: "linear" },
+        progress
+      };
+    };
+    var followProgress = (animation, progress, length2) => {
+      const start = Math.min(1, Math.max(0, progress.get()));
+      if (start >= 1) {
+        if (animation.playState === "paused") animation.play();
+        return null;
+      }
+      let following = true;
+      const stop = () => {
+        following = false;
+        unsubscribe();
+      };
+      const seek = (value) => {
+        if (!following) return;
+        const along = progressSince(value, start);
+        if (along >= 1) {
+          stop();
+          animation.finish();
+          return;
+        }
+        animation.currentTime = along * length2;
+      };
+      animation.pause();
+      const unsubscribe = progress.on("change", seek);
+      seek(progress.get());
+      return () => {
+        if (!following) return;
+        stop();
+        animation.play();
+      };
+    };
+    var followed = () => {
+    };
+    var started = (layers) => layers.map((layer) => ({ ...layer, waits: false }));
+    var nextShownLayers = (layers, value, animate2, waits) => {
+      const top = layers[layers.length - 1];
+      const below = top.leaving && layers.length > 1 ? layers.slice(0, -1) : layers;
+      const current = below[below.length - 1];
+      if (current.value === value) {
+        if (!animate2) return layers.length === 1 && !current.waits ? layers : [{ ...current, waits: false }];
+        return current.waits && !waits ? started(layers) : layers;
+      }
+      const next = { key: top.key + 1, value, leaving: false, comesIn: animate2, waits: animate2 && waits };
+      if (!animate2) return [next];
+      const onScreen = below.length > 1 ? below[below.length - 2] : null;
+      if (!current.waits) {
+        if (onScreen?.value === value) return [{ ...onScreen, leaving: false, waits: false }, { ...current, leaving: true, waits: false }];
+        return [{ ...current, leaving: true, waits: next.waits }, next];
+      }
+      if (!onScreen) return [next];
+      if (onScreen.value === value) return [{ ...onScreen, leaving: false, waits: false }];
+      return [{ ...onScreen, waits: next.waits }, next];
+    };
+    var startedLayers = (layers, key) => {
+      const current = layers[layers.length - 1];
+      return current.key === key && current.waits ? started(layers) : layers;
+    };
+    var LEAVE_FALLBACK_MARGIN_MS = 1e3;
+    var useShownLayers = (value, animate2, waits) => {
+      const [layers, setLayers] = useState(() => [{ key: 0, value, leaving: false, comesIn: false, waits: false }]);
+      const shown = nextShownLayers(layers, value, animate2, waits);
+      if (shown !== layers) setLayers(shown);
+      const onLeft = useCallback((key) => {
+        setLayers((list) => list.filter((layer) => layer.key !== key));
+      }, []);
+      const onStart = useCallback((key) => {
+        setLayers((list) => startedLayers(list, key));
+      }, []);
+      return [shown, onLeft, onStart];
+    };
+    var useLayerAnimation = (ref, layer, transition, onLeft, hold) => {
+      const comingRef = useRef(null);
+      const releaseComingRef = useRef(null);
+      const [enter] = useState(() => layer.comesIn && transition ? { ...transition.enter, progress: transition.progress } : null);
+      const { key, leaving, waits } = layer;
+      useLayoutEffect(() => {
+        const element = ref.current;
+        if (!enter || !element || typeof element.animate !== "function") return void 0;
+        const { from, delay, duration, easing } = enter;
+        const animation = element.animate([{ ...from, offset: 0 }], { delay, duration, easing, fill: "backwards" });
+        comingRef.current = animation;
+        const release = hold?.();
+        if (release) animation.finished.then(release, release);
+        return () => {
+          releaseComingRef.current?.();
+          animation.cancel();
+          release?.();
+        };
+      }, [ref, enter, hold]);
+      const enterWaits = waits && !leaving;
+      const followsProgress = Boolean(enter?.progress) && transition?.progress === enter?.progress;
+      useLayoutEffect(() => {
+        const coming = comingRef.current;
+        if (!coming) return;
+        if (enterWaits) coming.pause();
+        else if (followsProgress && enter?.progress) {
+          releaseComingRef.current ??= followProgress(coming, enter.progress, (enter.delay ?? 0) + enter.duration) ?? followed;
+        } else {
+          releaseComingRef.current?.();
+          releaseComingRef.current = followed;
+          if (coming.playState === "paused") coming.play();
+        }
+      }, [enter, enterWaits, followsProgress]);
+      useLayoutEffect(() => {
+        if (!leaving) return void 0;
+        const element = ref.current;
+        if (!transition || !element || typeof element.animate !== "function") {
+          onLeft(key);
+          return void 0;
+        }
+        if (waits) return void 0;
+        const coming = comingRef.current;
+        if (coming?.playState === "running" || coming?.playState === "paused") {
+          try {
+            coming.commitStyles();
+          } catch {
+          }
+          releaseComingRef.current?.();
+          coming.cancel();
+        }
+        const { to, ...timing } = transition.leave;
+        const animation = element.animate([{ ...to, offset: 1 }], { ...timing, fill: "forwards" });
+        animation.onfinish = () => onLeft(key);
+        const length2 = (timing.delay ?? 0) + timing.duration;
+        const stopFollowing = transition.progress ? followProgress(animation, transition.progress, length2) : null;
+        const fallback = stopFollowing ? void 0 : window.setTimeout(() => onLeft(key), length2 + LEAVE_FALLBACK_MARGIN_MS);
+        const release = hold?.();
+        return () => {
+          window.clearTimeout(fallback);
+          stopFollowing?.();
+          animation.cancel();
+          release?.();
+        };
+      }, [ref, leaving, waits, transition, onLeft, key, hold]);
+    };
+  
+    // folia/src/components/visualizer/styleTransition/VisualizerBackgroundTransition.tsx
+    var BACKGROUND_READY_LIMIT_MS = 1e3;
+    var shownBackgroundMode = (config, drawn) => drawn && !config?.transparent ? config?.mode ?? DEFAULT_VISUALIZER_BACKGROUND_MODE : null;
+    var drawnAs = (config, mode) => shownBackgroundMode(config, true) === mode ? config : { ...config, mode, transparent: false };
+    var shownBackground = (inputs, drawn, animate2) => {
+      const mode = shownBackgroundMode(inputs.config, drawn);
+      if (mode === null) return null;
+      const song = animate2 ? getVisualizerBackgroundRegistryEntry(mode).song?.({ ...inputs, config: drawnAs(inputs.config, mode) }) ?? [] : [];
+      return JSON.stringify([mode, ...song]);
+    };
+    var modeOf = (background) => JSON.parse(background)[0];
+    var underNext = (transition) => ({
+      ...transition,
+      leave: {
+        to: { opacity: 1, filter: "none", transform: "none" },
+        duration: (transition.enter.delay ?? 0) + transition.enter.duration,
+        easing: "linear"
+      }
+    });
+    var BackgroundLayer = ({ background, inputs, now, transition, styleWaits, onLeft, onStart, render }) => {
+      const ref = useRef(null);
+      useLayerAnimation(ref, background, transition, onLeft);
+      const { key, value, leaving } = background;
+      const keeps = leaving || styleWaits || value !== now;
+      const drawnRef = useRef(inputs);
+      const kept = drawnRef.current;
+      const drawn = keeps ? { ...inputs, config: kept.config, coverUrl: kept.coverUrl, seed: kept.seed, theme: kept.theme } : inputs;
+      useLayoutEffect(() => {
+        drawnRef.current = drawn;
+      });
+      const startsChange = background.waits && !leaving;
+      const startsRef = useRef(false);
+      const styleWaitsRef = useRef(styleWaits);
+      const readyRef = useRef(false);
+      const claimed = useRef(false);
+      const start = useCallback(() => {
+        if (startsRef.current && readyRef.current && !styleWaitsRef.current) onStart(key);
+      }, [onStart, key]);
+      const report = useMemo(() => ({
+        claim: () => {
+          claimed.current = true;
+        },
+        drawn: () => {
+          readyRef.current = true;
+          start();
+        }
+      }), [start]);
+      useLayoutEffect(() => {
+        if (!claimed.current) readyRef.current = true;
+      }, []);
+      useLayoutEffect(() => {
+        startsRef.current = startsChange;
+        styleWaitsRef.current = styleWaits;
+        start();
+        return () => {
+          startsRef.current = false;
+        };
+      }, [startsChange, styleWaits, start]);
+      useEffect(() => {
+        if (!startsChange) return void 0;
+        const limit = window.setTimeout(() => report.drawn(), BACKGROUND_READY_LIMIT_MS);
+        return () => window.clearTimeout(limit);
+      }, [startsChange, report]);
+      if (value === null) return null;
+      const mode = modeOf(value);
+      return /* @__PURE__ */ jsx("div", { ref, className: "absolute inset-0", inert: leaving, "data-visualizer-background": mode, children: /* @__PURE__ */ jsx(FirstFrameContext.Provider, { value: report, children: /* @__PURE__ */ jsx(LayerUnseenContext.Provider, { value: background.waits && !leaving, children: render({ ...drawn, config: drawnAs(drawn.config, mode) }) }) }) });
+    };
+    var VisualizerBackgroundTransition = ({ inputs, drawn, transition, waits, render }) => {
+      const animate2 = transition !== null;
+      const now = shownBackground(inputs, drawn, animate2);
+      const shown = useDeferredValue(now);
+      const [backgrounds, onLeft, onStart] = useShownLayers(shown, animate2, animate2);
+      const under = useMemo(() => transition ? underNext(transition) : null, [transition]);
+      const onScreen = backgrounds.findIndex((background) => !background.leaving);
+      const nextDrawn = onScreen >= 0 && backgrounds[onScreen].value !== null;
+      return /* @__PURE__ */ jsx(Fragment2, { children: backgrounds.map((background, index) => /* @__PURE__ */ jsx(
+        BackgroundLayer,
+        {
+          background,
+          inputs,
+          now,
+          transition: background.leaving && nextDrawn && index < onScreen ? under : transition,
+          styleWaits: waits,
+          onLeft,
+          onStart,
+          render
+        },
+        background.key
+      )) });
+    };
+    var VisualizerBackgroundTransition_default = VisualizerBackgroundTransition;
+  
+    // src/folia-adapters/utils/appSurface.ts
+    var isMainAppSurface = false;
+  
+    // folia/src/components/visualizer/VisualizerBackdrop.tsx
+    var VisualizerBackdropContext = createContext(null);
+    var VisualizerBackdropLayers = ({
+      theme,
+      audioPower,
+      audioBands,
+      sharedProps,
+      renderBackground,
+      transition = null,
+      waits = false
+    }) => {
+      const staticMode = sharedProps?.staticMode ?? false;
+      const paused = sharedProps?.paused ?? false;
+      return /* @__PURE__ */ jsxs(Fragment2, { children: [
+        /* @__PURE__ */ jsx(
+          VisualizerBackgroundTransition_default,
+          {
+            inputs: {
+              config: sharedProps?.background,
+              theme,
+              isDaylight: sharedProps?.isDaylight ?? false,
+              coverUrl: getSizedCoverUrl(sharedProps?.coverUrl, 1024) || void 0,
+              audioPower,
+              audioBands,
+              seed: sharedProps?.seed,
+              staticMode: staticMode || (sharedProps?.backgroundStaticMode ?? false),
+              paused,
+              blendMs: transition ? (transition.enter.delay ?? 0) + transition.enter.duration : 0,
+              blendProgress: transition?.progress
+            },
+            drawn: renderBackground,
+            transition,
+            waits,
+            render: (inputs) => /* @__PURE__ */ jsx(OpeningBackground, { ...inputs })
+          }
+        ),
+        !sharedProps?.isPreviewMode && !staticMode && isMainAppSurface && /* @__PURE__ */ jsx(mods_default, { paused })
+      ] });
+    };
+    var VisualizerBackdrop = ({ entry, props, transition, waits, children }) => {
+      const [pointerArea, setPointerArea] = useState(null);
+      const frame = useMemo(() => ({ pointerArea }), [pointerArea]);
+      const showStageLayers = !props.isPreviewMode && !props.staticMode;
+      const stageProps = { theme: props.theme, isDaylight: props.isDaylight ?? false, paused: props.paused ?? false };
+      return /* @__PURE__ */ jsxs("div", { ref: setPointerArea, className: "relative w-full h-full overflow-hidden", style: { opacity: props.visualizerOpacity ?? 1 }, children: [
+        /* @__PURE__ */ jsx(
+          VisualizerBackdropLayers,
+          {
+            theme: props.theme,
+            audioPower: props.audioPower,
+            audioBands: props.audioBands,
+            sharedProps: entry.background ? { ...props, background: entry.background(props) } : props,
+            renderBackground: entry.background !== false,
+            transition,
+            waits
+          }
+        ),
+        showStageLayers && /* @__PURE__ */ jsx(FoliumStageLayerSlot, { slot: "player.stage.back", ...stageProps }),
+        /* @__PURE__ */ jsx(VisualizerBackdropContext.Provider, { value: frame, children }),
+        showStageLayers && /* @__PURE__ */ jsx(FoliumStageLayerSlot, { slot: "player.stage.front", ...stageProps, className: "absolute inset-0 pointer-events-none z-20" })
+      ] });
+    };
+    var VisualizerBackdrop_default = VisualizerBackdrop;
+  
+    // folia/src/components/visualizer/preview/pictureTurns.ts
+    var held = 0;
+    var waitingForFree = /* @__PURE__ */ new Set();
+    var holdTurns = () => {
+      held += 1;
+      let letGo = false;
+      return () => {
+        if (letGo) {
+          return;
+        }
+        letGo = true;
+        held -= 1;
+        if (held > 0) {
+          return;
+        }
+        const runs = [...waitingForFree];
+        waitingForFree.clear();
+        runs.forEach((run) => run());
+      };
+    };
+  
+    // folia/src/components/visualizer/styleTransition/VisualizerStyleTransition.tsx
+    var FIRST_FRAME_LIMIT_MS = 1500;
+    var StyleFrameContext = createContext(null);
+    var useStyleSwitch = (mode, transition) => {
+      const animate2 = transition !== null;
+      const [styles, onLeft, onStart] = useShownLayers(mode, animate2, animate2);
+      const newest = styles[styles.length - 1];
+      const waitingKey = newest.waits ? newest.key : null;
+      useEffect(() => {
+        if (waitingKey === null) return void 0;
+        const limit = window.setTimeout(() => onStart(waitingKey), FIRST_FRAME_LIMIT_MS);
+        return () => window.clearTimeout(limit);
+      }, [waitingKey, onStart]);
+      return { styles, onLeft, onStart, waits: newest.waits };
+    };
+    var StyleLayer = ({ style, transition, onLeft, onStart, children }) => {
+      const ref = useRef(null);
+      useLayerAnimation(ref, style, transition, onLeft, holdTurns);
+      const { key, leaving } = style;
+      const backdrop = useContext(VisualizerBackdropContext);
+      const frame = useMemo(() => backdrop && leaving ? { ...backdrop, pointerArea: null } : backdrop, [backdrop, leaving]);
+      const startsSwitch = style.waits && !leaving;
+      const startsRef = useRef(startsSwitch);
+      useLayoutEffect(() => {
+        startsRef.current = startsSwitch;
+        return () => {
+          startsRef.current = false;
+        };
+      }, [startsSwitch]);
+      const claimed = useRef(false);
+      const firstFrame = useMemo(() => ({
+        claim: () => {
+          claimed.current = true;
+        },
+        drawn: () => {
+          if (startsRef.current) onStart(key);
+        }
+      }), [onStart, key]);
+      useLayoutEffect(() => {
+        if (!claimed.current && startsRef.current) onStart(key);
+      }, [onStart, key]);
+      return /* @__PURE__ */ jsx("div", { ref, className: "absolute inset-0", style: { pointerEvents: "none" }, inert: leaving, "data-visualizer-style": style.value, children: /* @__PURE__ */ jsx(VisualizerBackdropContext.Provider, { value: frame, children: /* @__PURE__ */ jsx(FirstFrameContext.Provider, { value: firstFrame, children }) }) });
+    };
+    var VisualizerStyleTransition = ({ styleSwitch, transition, renderStyle }) => {
+      const { styles, onLeft, onStart } = styleSwitch;
+      const frameStyle = useContext(StyleFrameContext);
+      return /* @__PURE__ */ jsx(Fragment2, { children: styles.map((style) => /* @__PURE__ */ jsx(StyleLayer, { style, transition, onLeft, onStart, children: frameStyle ? frameStyle(style.value, renderStyle(style.value)) : renderStyle(style.value) }, style.key)) });
+    };
+    var VisualizerStyleTransition_default = VisualizerStyleTransition;
+  
+    // folia/src/components/visualizer/styleTransition/softFocus.ts
+    var softFocus = {
+      leave: {
+        to: { opacity: 0, filter: "blur(8px)", transform: "scale(1.02)" },
+        duration: 360,
+        easing: "cubic-bezier(0.4, 0, 1, 1)"
+      },
+      enter: {
+        from: { opacity: 0, filter: "blur(8px)", transform: "scale(1.02)" },
+        delay: 80,
+        duration: 520,
+        easing: "cubic-bezier(0.16, 1, 0.3, 1)"
+      }
+    };
+    var softFocus_default = softFocus;
+  
+    // folia/src/components/visualizer/VisualizerRenderer.tsx
+    var VisualizerRenderer = ({ mode, animateStyleSwitch = false, ...props }) => {
+      const shownMode = useDeferredValue(mode);
+      const entry = getVisualizerRegistryEntry(shownMode);
+      const sharedProps = {
+        ...props,
+        background: {
+          ...props.background,
+          mode: props.background?.mode ?? DEFAULT_VISUALIZER_BACKGROUND_MODE
+        }
+      };
+      const resolvedProps = applyVisualizerTuning(shownMode, sharedProps, props.visualizerTunings);
+      const reducedMotion = useReducedMotionFor("uiMicroMotion");
+      const transition = animateStyleSwitch && !resolvedProps.staticMode && !reducedMotion ? softFocus_default : null;
+      const songHandoff = transition ? resolvedProps.songHandoff ?? null : null;
+      const handoffProgress = songHandoff?.progress ?? null;
+      const backgroundTransition = useMemo(
+        () => transition && handoffProgress ? alongProgress(transition, handoffProgress) : transition,
+        [transition, handoffProgress]
+      );
+      const styleProps = songHandoff || !resolvedProps.songHandoff ? resolvedProps : { ...resolvedProps, songHandoff: null };
+      const backdropCover = useHandoffCover(songHandoff, resolvedProps.seed, resolvedProps.coverUrl);
+      const backdropProps = songHandoff ? { ...styleProps, coverUrl: backdropCover, seed: songHandoff.seed, theme: songHandoff.theme } : backdropCover === styleProps.coverUrl ? styleProps : { ...styleProps, coverUrl: backdropCover };
+      const styleSwitch = useStyleSwitch(shownMode, transition);
+      const switchAsked = transition !== null && mode !== shownMode;
+      useLayoutEffect(() => switchAsked ? holdTurns() : void 0, [switchAsked]);
+      const renderStyle = (styleMode) => getVisualizerRegistryEntry(styleMode).render(
+        styleMode === shownMode ? styleProps : applyVisualizerTuning(styleMode, sharedProps, props.visualizerTunings)
+      );
+      return /* @__PURE__ */ jsxs(Fragment2, { children: [
+        /* @__PURE__ */ jsx(react_shim_default.Suspense, { fallback: null, children: /* @__PURE__ */ jsx(VisualizerBackdrop_default, { entry, props: backdropProps, transition: backgroundTransition, waits: styleSwitch.waits, children: /* @__PURE__ */ jsx(VisualizerStyleTransition_default, { styleSwitch, transition, renderStyle }) }) }),
+        /* @__PURE__ */ jsx(
+          VisualizerHarmonyOverlay_default,
+          {
+            currentTime: resolvedProps.currentTime,
+            lines: resolvedProps.lines,
+            showText: resolvedProps.showText ?? true,
+            theme: resolvedProps.theme,
+            subtitleTheme: resolvedProps.subtitleTheme,
+            isPlayerChromeHidden: resolvedProps.isPlayerChromeHidden,
+            hideTranslationSubtitle: resolvedProps.hideTranslationSubtitle,
+            showSubtitleTranslation: resolvedProps.showSubtitleTranslation,
+            subtitleContentMode: resolvedProps.subtitleContentMode,
+            showHarmonySubtitle: resolvedProps.showHarmonySubtitle,
+            harmonySubtitleBackground: resolvedProps.harmonySubtitleBackground,
+            subtitleFontScale: resolvedProps.subtitleFontScale
+          }
+        )
+      ] });
+    };
+    var VisualizerRenderer_default = VisualizerRenderer;
+  
+    // src/folia-build/backgrounds-entry.tsx
+    init_types();
     return __toCommonJS(backgrounds_entry_exports);
   })();
   /* @license twgl.js 7.0.0 Copyright (c) 2015, Gregg Tavares All Rights Reserved.

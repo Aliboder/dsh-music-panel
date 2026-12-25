@@ -231,7 +231,7 @@ function NowPlaying(props) {
   // 全屏）复用同一份，播放页不再自己拼这些参数。
   var visuals = nowPlayingVisuals(snap, time, prefs, lyrics, offsetMs, cover, flowAccent, duration)
   var presentation = useNowPlayingPresentation(
-    props.open === true, pageHidden, npRef, !visuals.backdrop.hidden && visuals.backdrop.mode !== 'none',
+    props.open === true, pageHidden, npRef, visuals.backdrop.mode !== 'none',
   )
   // 波形仍等进场结束再启动，不和首帧争用绘制时间。
   var [waveActive, setWaveActive] = useState(false)
@@ -242,19 +242,13 @@ function NowPlaying(props) {
     return function () { clearTimeout(timer) }
   }, [presentation.mounted, presentation.visible, waveActive])
   // 进场时背景和歌词同时挂载、各自按需加载。退场时也一起保留到面板滑出。
-  var foliaBackdrop = presentation.mounted
-    ? h(FoliaBackgroundHost, Object.assign({}, visuals.backdrop, {
-        frameReady: presentation.backgroundReady, setFrameReady: presentation.setBackgroundReady,
-      }))
-    : null
   var lyricStyleId = visuals.styleId
   var lyricStage = presentation.mounted
     ? h(LyricStage, Object.assign({}, visuals.stage, {
-        chromeVisible: chromeVisible, panelOpen: sheetOpen || settingsOpen, setFrameReady: presentation.setStyleReady,
+        setBackgroundReady: presentation.setBackgroundReady, chromeVisible: chromeVisible, panelOpen: sheetOpen || settingsOpen, setFrameReady: presentation.setStyleReady,
       }))
     : null
   // A broken visualizer must only lose its own stage, not blank the player page.
-  var safeBackdrop = foliaBackdrop === null ? null : h(SilentBoundary, null, foliaBackdrop)
   var safeLyricStage = lyricStage === null ? null : h(SilentBoundary, null, lyricStage)
   return h(
     'div',
@@ -282,7 +276,6 @@ function NowPlaying(props) {
         '--mp-look-accent': mpLookAccent(prefs, flowAccent),
       },
     },
-    safeBackdrop,
     h('div', { className: 'mp-np-shade' }),
     h(
       'div',

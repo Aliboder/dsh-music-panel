@@ -1,0 +1,121 @@
+// 在真实 Chromium 里运行提交进仓的客户端与三个按需分包，使用合成的时间轴和封面。
+// 运行 npm run test:visualizers；可用 DSH_CHROME_PATH 指定 Chromium 或用参数筛选样式。
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { buildSync } from 'esbuild'
+import { chromium } from 'playwright-core'
+import { handleAssetRoutes } from '../src/host/http/routes/assets.js'
+
+const executablePath = [process.env.DSH_CHROME_PATH, chromium.executablePath(),
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/chromium', '/usr/bin/google-chrome',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(file => file && existsSync(file))
+assert.ok(executablePath, '请用 DSH_CHROME_PATH 指定浏览器')
+const runtime = buildSync({
+  stdin: { contents: `window.React = require('react')
+    window.jsxRuntime = require('react/jsx-runtime')
+    window.ReactDOM = require('react-dom')
+    window.createRoot = require('react-dom/client').createRoot`, resolveDir: process.cwd() },
+  bundle: true, write: false, define: { 'process.env.NODE_ENV': '"production"' },
+}).outputFiles[0].text
+const server = createServer(async (req, res) => {
+  const pathname = req.url.split('?')[0].replace(/^\/music/, '')
+  if (pathname.startsWith('/assets/') && await handleAssetRoutes(req, res, { method: req.method, pathname })) return
+  if (pathname === '/') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+    res.end('<!doctype html><html lang="zh-CN"><body><div id="stage" style="position:fixed;inset:0"></div></body></html>')
+    return
+  }
+  res.writeHead(200, { 'content-type': 'application/json' })
+  res.end('{}')
+})
+const browser = await chromium.launch({ executablePath, headless: true, args: [
+  '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-background-timer-throttling',
+] })
+try {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const base = 'http://127.0.0.1:' + server.address().port + '/'
+  const page = await browser.newPage({ viewport: { width: 1000, height: 650 }, locale: 'zh-CN' })
+  const errors = []
+  page.on('pageerror', error => errors.push(String(error.stack).slice(0, 430)))
+  page.on('console', message => {
+    if (/Folia style failed|Error:|is not (a function|defined)/.test(message.text())) errors.push(message.text().slice(0, 400))
+  })
+  await page.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort())
+  await page.goto(base)
+  await page.addScriptTag({ content: runtime })
+  await page.evaluate(() => {
+    window.defs = {}
+    window.__ModuleLoader__ = { load(d) { defs[d.chunk || d.id] = d } }
+    window.rq = function (name) {
+      if (name === 'react') return React
+      if (name === 'react-dom') return ReactDOM
+      if (name === 'react/jsx-runtime') return jsxRuntime
+      if (name === '@deepseek-ai/dsh-client-store') return {
+        createSnapshotStore: init => ({ subscribe: () => () => {}, getSnapshot: () => init, get: () => init, set() {} }),
+      }
+      const key = name.replace(/^\.\//, '')
+      if (defs[key]) return defs[key].factory(rq)
+      throw new Error(name)
+    }
+    rq.async = async name => rq(name)
+  })
+  for (const path of ['client.visual.js', 'client.backgrounds.js', 'client.pendolo.js', 'client.js']) await page.addScriptTag({ path })
+  const modes = await page.evaluate(async () => {
+    const plugin = defs['dsh-music-panel'].factory(rq)
+    plugin.apply({ effect: fn => fn(), slots: { inject(n, fn) { fn(); return () => {} }, register() { return () => {} } } })
+    const api = plugin.__internals
+    await api.loadFoliaVisual()
+    const root = createRoot(document.getElementById('stage'))
+    const cover = document.createElement('canvas')
+    const ctx = cover.getContext('2d')
+    ctx.fillStyle = 'teal'
+    ctx.fillRect(0, 0, 300, 150)
+    const coverUrl = cover.toDataURL()
+    const lines = Array.from({ length: 16 }, (_, i) => ({
+      text: '测试画面 ' + (i + 1), translation: 'Line ' + (i + 1), romanization: 'Ce shi ' + (i + 1),
+      time: i * 3, end: i * 3 + 2.9,
+    }))
+    const prefs = { ...api.prefsStore.get(), bgMode: 'common' }
+    const start = performance.now()
+    api.player.getPlaybackTime = () => ({ currentTime: 4 + ((performance.now() - start) / 1000) % 38 })
+    api.player.getTime = api.player.getPlaybackTime
+    const snapshot = api.player.getSnapshot()
+    api.player.getSnapshot = () => ({ ...snapshot, playing: true })
+    window.show = (mode, options = {}, extra = {}) => root.render(api.mpStyleOf(mode).render({
+      lines, prefs: { ...prefs, ...options }, title: '样式回归', artist: 'Test', seed: 'sample', coverUrl,
+      now: api.player.getPlaybackTime().currentTime, duration: 48, chromeVisible: true, ...extra,
+    }))
+    return Object.keys(api.FOLIA_STYLES.FOLIA_STYLE_ENTRIES)
+  })
+  assert.equal(modes.length, 19)
+  const selected = process.argv.slice(2)
+  for (const mode of selected.length ? selected : modes) {
+    await page.evaluate(mode => show(mode), mode)
+    const layer = page.locator('[data-visualizer-style="' + mode + '"]:not([inert])')
+    try {
+      await layer.waitFor({ state: 'visible', timeout: 24000 })
+      await page.waitForFunction(() => document.querySelectorAll('[data-visualizer-style]').length === 1, null, { timeout: 24000 })
+      await page.waitForTimeout(320)
+      const result = await layer.evaluate(el => ({
+        background: [...document.querySelectorAll('[data-visualizer-background]:not([inert])')].map(x => x.dataset.visualizerBackground),
+        canvases: [...el.querySelectorAll('canvas')].filter(c => c.width && c.height).length,
+        text: el.innerText.trim().length,
+        width: el.clientWidth,
+      }))
+      console.log(mode, JSON.stringify(result))
+      assert.ok(result.width > 0 && (result.canvases || result.text || await layer.locator('img,svg').count()), mode + ' 空舞台')
+      assert.equal(result.background.length, ['tune', 'metaphor', 'machi', 'still', 'nebbia'].includes(mode) ? 0 : 1, mode + ' 背景数量')
+      assert.deepEqual(errors, [])
+    } catch (error) {
+      console.error(mode, await page.evaluate(() => [...document.querySelectorAll('[data-visualizer-style]')].map(x => x.outerHTML.slice(0, 150))),errors.slice(0, 3), await page.locator('#stage').innerText().catch(() => ''))
+      throw error
+    }
+  }
+  console.log('歌词舞台渲染通过')
+} finally {
+  await browser.close()
+  server.closeAllConnections()
+  server.close()
+}

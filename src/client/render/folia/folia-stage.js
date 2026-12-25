@@ -3,9 +3,6 @@
  */
 
 function FoliaStyleStage(props) {
-  useLayoutEffect(function () {
-    if (props.setFrameReady) props.setFrameReady(true)
-  }, [props.setFrameReady])
   var snapshot = usePlayerSnapshot()
   var clock = useMotionValue(Number(props.now) || 0)
   // The player's per-song lyric offset. Folia's playback engine exposes ONE shared,
@@ -242,11 +239,8 @@ function FoliaStyleStage(props) {
 
   var seed = typeof props.seed === 'string' && props.seed !== '' ? props.seed : 'folia'
   var pendolo = props.mode === 'pendolo'
-  var bundle = (pendolo ? FOLIA_PENDOLO : FOLIA_STYLES) || {}
   var styles = FOLIA_STYLES || {}
-  var entry = pendolo && foliaPendoloRenderer()
-    ? { render: function (values) { return h(foliaPendoloRenderer(), Object.assign({ key: values.seed }, values)) } }
-    : foliaStyleEntry(props.mode)
+  var entry = pendolo ? foliaPendoloEntry() : foliaStyleEntry(props.mode)
   if (entry === null || typeof entry.render !== 'function') {
     return foliaPlainFallback(props)
   }
@@ -279,7 +273,20 @@ function FoliaStyleStage(props) {
   if (tunings[props.mode] && MP_QUALITY_STYLES.includes(props.mode)) {
     tunings[props.mode] = Object.assign({}, tunings[props.mode], { render: styleRender })
   }
+  var background = useMemo(function () {
+    if (!FOLIA_BG) return undefined
+    return foliaBackgroundConfig(mpLookId(MP_BG_MODES, prefs.bgMode), prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource)
+  }, [prefs.bgMode, prefs.bgUrl, prefs.latentDisplayMode, prefs.latentColorSource])
+  var separateBackground = entry.background !== false && (!entry.showsBackground || entry.showsBackground(tunings))
+  useLayoutEffect(function () {
+    if (props.setBackgroundReady && (!separateBackground || !background || background.transparent)) props.setBackgroundReady(true)
+  }, [props.setBackgroundReady, separateBackground, background])
   var shared = {
+    background: background,
+    setFrameReady: props.setFrameReady,
+    isPanelOpen: !!props.panelOpen,
+    visualizerOpacity: 1,
+    backgroundStaticMode: false,
     currentTime: clock,
     currentLineIndex: currentLineIndex,
     lines: lines,
@@ -342,8 +349,13 @@ function FoliaStyleStage(props) {
     },
   }
 
-  var content = entry.render(shared)
-  return bundle.SubtitleDockContext
-    ? h(bundle.SubtitleDockContext.Provider, { value: props.panelOpen === true }, content)
-    : content
+  if (!FOLIA_BG || !FOLIA_BG.VisualizerRenderer) return entry.render(shared)
+  // Folia 一次绘制样式、背景和和声层。跨曲保留舞台，交接与退出由样式本身决定。
+  var content = h(FOLIA_BG.VisualizerRenderer, Object.assign({}, shared, {
+    mode: props.mode, animateStyleSwitch: !props.ambient,
+  }))
+  return h('div', { className: 'mp-folia-visualizer', style: { position: 'absolute', inset: 0 } },
+    h(FOLIA_BG.OpeningContext.Provider, { value: props.setBackgroundReady }, styles.SubtitleDockContext
+      ? h(styles.SubtitleDockContext.Provider, { value: props.panelOpen === true }, content)
+      : content))
 }

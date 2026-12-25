@@ -10,6 +10,11 @@ function applyFoliaVisual(exports) {
   if (FOLIA_STYLES === null && exports.styles) FOLIA_STYLES = exports.styles
   if (FOLIA_BG === null && exports.backgrounds) FOLIA_BG = exports.backgrounds
   if (FOLIA_PENDOLO === null && exports.pendolo) FOLIA_PENDOLO = exports.pendolo
+  // 两个分包可以任意先后抵达。跨包只共享组件定义，不共享舞台实例。
+  if (FOLIA_BG && FOLIA_BG.registerStyles) {
+    if (FOLIA_PENDOLO) FOLIA_BG.registerStyles({ pendolo: foliaPendoloEntry() })
+    if (FOLIA_STYLES) FOLIA_BG.registerStyles(FOLIA_STYLES.FOLIA_STYLE_ENTRIES, FOLIA_STYLES.FirstFrameContext)
+  }
 }
 
 function loadFoliaPart(name) {
@@ -47,16 +52,6 @@ function useFoliaStylesReady() {
   return ready
 }
 
-/** 背景就绪。 */
-function useFoliaBackgroundReady() {
-  useMpChunkVersion()
-  var ready = FOLIA_BG !== null
-  React.useEffect(function () {
-    if (!ready) loadFoliaPart('backgrounds')
-  }, [ready])
-  return ready
-}
-
 function foliaStyleChunk(mode) {
   return mode === 'pendolo' ? 'pendolo' : 'visual'
 }
@@ -64,8 +59,8 @@ function foliaStyleChunk(mode) {
 // 失败后加载器会清掉请求供下次打开重试。本次挂载等自己的请求结束，
 // 才能把「还没到」与「确实不可用」区分开，不能用全局空值判断失败。
 function useFoliaStylePending(mode) {
-  var name = foliaStyleChunk(mode)
-  var ready = name === 'pendolo' ? FOLIA_PENDOLO !== null : FOLIA_STYLES !== null
+  var name = mode === 'backgrounds' ? 'backgrounds' : foliaStyleChunk(mode)
+  var ready = name === 'backgrounds' ? FOLIA_BG !== null : name === 'pendolo' ? FOLIA_PENDOLO !== null : FOLIA_STYLES !== null
   var pair = React.useState(null)
   var settled = pair[0]
   var setSettled = pair[1]

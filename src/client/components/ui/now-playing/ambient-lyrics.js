@@ -127,11 +127,10 @@ function AmbientLyricsStage(props) {
       className: 'mp-ambient-stage mp-style-' + visuals.styleId + ' mp-bgmode-' + visuals.backdrop.mode,
       style: { '--mp-look-accent': mpLookAccent(prefs, accent) },
     },
-    h(SilentBoundary, null, h(FoliaBackgroundHost, visuals.backdrop)),
     h(
       'div',
       { className: 'mp-ambient-lyric-picture' },
-      h(SilentBoundary, null, h(LyricStage, Object.assign({ key: track.externalLyric ? 'external' : 'player', external: Boolean(track.externalLyric), externalPaused: !snap.playing }, visuals.stage))),
+      h(SilentBoundary, null, h(LyricStage, Object.assign({ ambient: true, key: track.externalLyric ? 'external' : 'player', external: Boolean(track.externalLyric), externalPaused: !snap.playing }, visuals.stage))),
     ),
   )
 }

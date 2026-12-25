@@ -1,3 +1,5 @@
+export { default as VisualizerRenderer } from '../../folia/src/components/visualizer/VisualizerRenderer'
+export { registerStyles, OpeningContext } from '../folia-adapters/components/visualizer/registry'
 import VisualizerBackgroundRenderer from '../../folia/src/components/visualizer/backgrounds/VisualizerBackgroundRenderer';
 export { FirstFrameContext } from '../../folia/src/components/visualizer/styleTransition/firstFrame';
 import {

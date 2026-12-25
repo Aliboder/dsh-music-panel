@@ -8,7 +8,7 @@
  * are vendored packages.
  */
 import { build } from 'esbuild'
-import { writeFileSync } from 'node:fs'
+import { writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -16,6 +16,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'src/folia-build/backgrounds.bundle.js')
 
 const aliases = [
+  [/^\.\/customPacks$/, 'src/folia-adapters/components/visualizer/cappella/customPacks.ts'],
+  [/^@chenglou\/pretext\/rich-inline$/, 'src/folia-adapters/vendor/pretext/dist/rich-inline.js'],
+  [/^\.\/backgrounds\/VisualizerBackgroundRenderer$/, 'src/folia-adapters/components/visualizer/backgrounds/VisualizerBackgroundRenderer.tsx'],
+  [/stageLayers$/, 'src/folia-adapters/shims/mods.ts'],
+  [/appSurface$/, 'src/folia-adapters/utils/appSurface.ts'],
+  [/videoLayer\/VideoLayer$/, 'src/folia-adapters/shims/mods.ts'],
+  [/^react-i18next$/, 'src/folia-adapters/shims/i18n.ts'],
+  [/^@chenglou\/pretext$/, 'src/folia-adapters/vendor/pretext/dist/layout.js'],
   [/^react$/, 'src/client/vendor/react-shim.js'],
   [/^react\/jsx-runtime$/, 'src/client/vendor/jsx-runtime-shim.js'],
   [/^framer-motion$/, 'src/folia-adapters/shims/framer-motion.js'],
@@ -50,6 +58,18 @@ try {
       {
         name: 'folia-aliases',
         setup(context) {
+          context.onResolve({ filter: /^\.\/registry$/ }, args => {
+            if (args.importer.endsWith('VisualizerRenderer.tsx')) return { path: join(ROOT, 'src/folia-adapters/components/visualizer/registry.tsx') }
+          })
+          // 对应 Vite 的 eager glob，只加载舞台用到的样式 tuning，不加载任何设置窗口。
+          context.onLoad({ filter: /[\\/]visualizer[\\/]tuningRegistry\.ts$/ }, ({ path }) => {
+            const dir = dirname(path)
+            const files = readdirSync(dir).filter(id => existsSync(join(dir, id, 'tuning.ts'))).sort()
+            const entries = files.map(id => id + ': require("./' + id + '/tuning.ts")').join(',')
+            const contents = readFileSync(path, 'utf8').replace(/import\.meta\.glob<.*?>\('([^']+)'.*?\);/g, (_, glob) =>
+              glob === './*/tuning.ts' ? '({' + entries + '});' : '{};')
+            return { loader: 'ts', contents }
+          })
           for (const [filter, target] of aliases) {
             context.onResolve({ filter }, () => ({ path: join(ROOT, target) }))
           }

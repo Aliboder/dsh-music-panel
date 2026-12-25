@@ -29,6 +29,7 @@
     "crossfade"
   ],
   "scripts": {
+    "test:visualizers": "node scripts/test-visualizers.mjs",
     "build": "node scripts/build-client.mjs",
     "verify:release": "node scripts/verify-release.mjs",
     "build:audio": "node scripts/build-audio.mjs",
@@ -132,6 +133,8 @@
     "framer-motion": "^14.14.0",
     "lucide-react": "^1.73.0",
     "node-id3": "^0.2.9",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tailwindcss": "^4.3.5"
   }
 }

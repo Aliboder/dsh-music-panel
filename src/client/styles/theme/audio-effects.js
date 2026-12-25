@@ -223,7 +223,7 @@ var MP_THEME_CSS_AUDIO_EFFECTS = [
   // Width splitters belong to the classic two-column page. Folia styles are full-bleed
   // and have no lyric-column width, so do not show handles that cannot move anything.
   '.mp-np.is-visualizer .mp-np-split{display:none!important}',
-  '.mp-np.is-visualizer .mp-np-right{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0;max-width:none;width:100%}',
+  '.mp-np.is-visualizer .mp-np-right{margin-left:0;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0;max-width:none;width:100%}',
   '.mp-np-lyrics.is-full .mp-np-lyrics-inner{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;max-width:min(1100px,92vw);height:100%;max-height:100%;overflow-y:auto;transform:none!important}',
   '.mp-np-lyrics.is-full .mp-np-line{width:100%;text-align:center;opacity:.3;transform:none!important;font-size:clamp(20px,2.5vw,34px);line-height:1.4;pointer-events:auto}',
   '.mp-np-lyrics.is-full .mp-np-line.is-active{opacity:1;font-size:clamp(26px,3.4vw,46px);font-weight:700;text-shadow:0 6px 30px rgba(0,0,0,.45)}',

@@ -41,7 +41,7 @@ test('every lyric surface adds the clip start to its clock', () => {
     + '\n' + read('src/client/components/ui/now-playing/visuals.js')
   assert.match(index, /var clipStartSec = \(Number\(time\.clipStartMs\) \|\| 0\) \/ 1000/)
   assert.match(index, /lyricClock\(time\.currentTime \+ clipStartSec, offsetMs, lyricGlobalOffsetMs\)/)
-  assert.match(read('src/client/render/folia/folia-pendolo.js'), /h\(FoliaStyleStage,/)
+  assert.match(read('src/client/render/folia/folia-pendolo.js'), /h\(FoliaLazyStyle,/)
   const file = 'src/client/render/folia/folia-stage.js'
   const source = read(file)
   assert.match(source, /playback\.clipStartMs\) \|\| 0\) \/ 1000/, file + ' shifts the visualizer clock')

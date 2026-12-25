@@ -161,3 +161,15 @@ assert.match(
 )
 
 console.log('folia-backgrounds.test.mjs ok')
+
+assert.equal(typeof bg.VisualizerRenderer, 'function')
+const styles = internals.FOLIA_STYLES.FOLIA_STYLE_ENTRIES
+const background = internals.foliaBackgroundConfig('common', '', false)
+for (const id of ['machi', 'metaphor', 'still', 'tune']) assert.equal(styles[id].background, false)
+for (const disabled of [true, false]) {
+  assert.equal(styles.fume.background({ background, fumeTuning: { disableGeometricBackground: disabled } }).common.disableGeometricBackground, disabled)
+}
+for (const behind of ['street', 'aquarium', 'backdrop']) {
+  const props = { background, visualizerTunings: { nebbia: { behind } } }
+  assert.equal(styles.nebbia.background(props).transparent, behind !== 'backdrop')
+}

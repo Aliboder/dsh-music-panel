@@ -81,7 +81,7 @@ test('被移除的经典排版键不再有默认值，旧的持久化值会被�
 })
 
 test('时计样式读取真实偏好，而不是写死的 1', () => {
-  const pendolo = readFileSync(join(root, 'src/client/render/folia/folia-pendolo.js'), 'utf8')
+  const pendolo = readFileSync(join(root, 'src/client/render/folia/folia-stage.js'), 'utf8')
   assert.doesNotMatch(pendolo, /prefs\.lyricsFontScale/, 'the global font multiplier does not reach 时计')
   assert.doesNotMatch(pendolo, /lyricsFontScale:/, 'the global multiplier is not passed to the style')
   assert.match(pendolo, /prefs\.subtitleFontScale/, '译文字号 reaches 时计')
@@ -163,7 +163,7 @@ test('保留平台逐字歌词与全局偏移都有真实消费者', () => {
   assert.match(foliaStyles, /player\.seek\(\(Number\(seconds\) \|\| 0\) - clipStartSec \+ offsetRef\.current\)/, 'line clicks are mapped back onto the clip and compensated for the offset')
   assert.match(foliaStyles, /subtitleContentMode: showTranslation \? 'translation' : 'none'/, 'Monet hides the translation with the mode, not a flag it ignores')
   const pendolo = readFileSync(join(root, 'src/client/render/folia/folia-pendolo.js'), 'utf8')
-  assert.match(pendolo, /player\.seek\(\(Number\(seconds\) \|\| 0\) - clipStartSec \+ offsetRef\.current\)/, '时计 line clicks too')
+  assert.match(pendolo, /h\(FoliaLazyStyle,/, '时计也走同一个舞台的点击跳转')
   const composer = composerSrc()
   assert.match(composer, /createComposerClock\(props.external, lyricOffsetMs, prefs.lyricGlobalOffsetMs\)/, 'the frame clock receives both offsets')
   assert.match(composer, /lyricClock\(playback.currentTime \+ \(Number\(playback.clipStartMs\) \|\| 0\) \/ 1000, offsetMs, globalOffsetMs\)/, 'the composer strip uses the active deck and preview clip start')

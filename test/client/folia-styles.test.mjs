@@ -107,7 +107,8 @@ const pending = monet.type(monet.props)
 assert.equal(pending.type, React.Suspense)
 assert.equal(pending.props.fallback, null)
 assert.equal(pending.children[0], null)
-assert.equal(pendolo.type(pendolo.props), null)
+assert.equal(pendolo.type, monet.type)
+assert.equal(pendolo.type(pendolo.props).children[0], null)
 await internals.loadFoliaVisual()
 const loaded = monet.type(monet.props)
 assert.equal(loaded.type, pending.type, 'the same boundary stays mounted while the style loads')
@@ -225,7 +226,7 @@ const stylesHost = readFileSync(join(ROOT, 'src/client/render/folia/folia-styles
 assert.match(stylesHost, /subtitleOverlayBackground/, 'the subtitle background setting reaches the styles')
 assert.match(stylesHost, /prefs\.subtitleOverlayBackground !== false/, 'it is on unless the listener turns it off')
 const pendoloHost = readFileSync(join(ROOT, 'src/client/render/folia/folia-pendolo.js'), 'utf8')
-assert.match(pendoloHost, /return h\(FoliaStyleStage,/, 'pendolo uses the same clock and settings')
+assert.match(pendoloHost, /return h\(FoliaLazyStyle,/, 'pendolo uses the same clock and settings')
 
 // Folia leaves `ui.waitingForMusic` empty; the renderers must not print the raw key.
 const i18nShim = readFileSync(join(ROOT, 'src/folia-adapters/shims/i18n.ts'), 'utf8')
@@ -283,7 +284,7 @@ test('进场预取与舞台共用请求，失败后才显示纯文本，重开�
       },
       h: React.createElement,
       mpRegisterStyle() {},
-      useMotionValue() {},
+      useMotionValue() {}, useLayoutEffect() {}, useRef: current => ({ current }),
       require: Object.assign(() => {}, {
         async(path) {
           requests.push(path)
@@ -293,7 +294,7 @@ test('进场预取与舞台共用请求，失败后才显示纯文本，重开�
     })
     const props = { mode, lines: [{ text: 'First line' }] }
     function render() {
-      if (mode === 'pendolo') return context.FoliaPendoloLazy(props)
+      context.FOLIA_BG = {}
       const host = context.FoliaLazyStyle(props).children[0]
       return host && host.type(host.props)
     }
@@ -310,7 +311,6 @@ test('进场预取与舞台共用请求，失败后才显示纯文本，重开�
       await new Promise(resolve => setImmediate(resolve))
       const result = render()
       if (!success) assert.equal(result.props.className, 'mp-np-lyrics is-full')
-      else if (mode === 'pendolo') assert.equal(result.type, context.FoliaPendoloStage)
       else assert.equal(result.children[0].type, context.FoliaStyleStage)
       unmount()
     }

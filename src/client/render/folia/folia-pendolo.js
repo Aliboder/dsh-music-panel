@@ -97,7 +97,7 @@ function foliaPendoloTheme(accent) {
 function foliaPendoloLines(lines) {
   var source = Array.isArray(lines) ? lines : []
   var out = []
-  var bundle = FOLIA_PENDOLO
+  var bundle = FOLIA_PENDOLO || FOLIA_STYLES
 
   function nextStart(index) {
     for (var i = index + 1; i < source.length; i += 1) {
@@ -194,22 +194,15 @@ function foliaPendoloRenderer() {
   return FoliaPendoloRendererCache
 }
 
-// 时计仍按需独立加载，时间、偏移、字幕和音频信号由同一舞台驱动。
-function FoliaPendoloStage(props) {
-  return h(FoliaStyleStage, Object.assign({}, props, { mode: 'pendolo' }))
+// 时计在单独的分包，沿用上游 pendolo/entry.tsx 按 seed 重建表盘的规则。
+function foliaPendoloEntry() {
+  return { mode: 'pendolo', render: function (props) {
+    return h(foliaPendoloRenderer(), Object.assign({ key: props.seed }, props))
+  } }
 }
 
 function renderFoliaPendolo(props) {
-  return h(FoliaPendoloLazy, props)
-}
-
-/** 时计单独分包，等待时与其它样式一样不画占位歌词。 */
-function FoliaPendoloLazy(props) {
-  if (useFoliaStylePending('pendolo')) return null
-  if (foliaPendoloRenderer() === null || typeof useMotionValue !== 'function') {
-    return foliaPlainFallback(props)
-  }
-  return h(FoliaPendoloStage, props)
+  return h(FoliaLazyStyle, Object.assign({}, props, { mode: 'pendolo' }))
 }
 
 mpRegisterStyle({
