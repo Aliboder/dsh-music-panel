@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.6"
-    var CLIENT_BUILD = "bbc4ab243d66"
+    var CLIENT_BUILD = "ac1a29e38de8"
 
     // ── src/client/app/runtime.js
     /**
@@ -21572,141 +21572,9 @@ window.__ModuleLoader__.load({
       return FoliaPendoloRendererCache
     }
 
+    // 时计仍按需独立加载，时间、偏移、字幕和音频信号由同一舞台驱动。
     function FoliaPendoloStage(props) {
-      useLayoutEffect(function () {
-        if (props.setFrameReady) props.setFrameReady(true)
-      }, [props.setFrameReady])
-      var snapshot = usePlayerSnapshot()
-      var clock = useMotionValue(0)
-      // Folia's lyric clock is offset-applied; the player's active line already is.
-      var offsetRef = useRef(0)
-      offsetRef.current = (Number(props.offsetMs) || 0) / 1000
-      var power = useMotionValue(0)
-      var bass = useMotionValue(0)
-      var lowMid = useMotionValue(0)
-      var mid = useMotionValue(0)
-      var vocal = useMotionValue(0)
-      var treble = useMotionValue(0)
-      var spectrum = useMotionValue(new Uint8Array(0))
-      var bandsRef = useRef(null)
-      if (bandsRef.current === null) {
-        bandsRef.current = {
-          bass: bass,
-          lowMid: lowMid,
-          mid: mid,
-          vocal: vocal,
-          treble: treble,
-          spectrum: spectrum,
-        }
-      }
-
-      useEffect(function () {
-        var stopped = false
-        var frame = 0
-
-        // The player's active deck is the only clock source. Querying the first
-        // `audio.mp-audio-host` is wrong after a crossfade: that can be the old deck
-        // whose src was cleared, so the clock would sit at 0.
-        function readTime() {
-          if (props.external) return mpExternalSeconds()
-          if (player && typeof player.getPlaybackTime === 'function') {
-            var playback = player.getPlaybackTime()
-            // Folia's visualizer runs on the element clock plus the preview clip's start.
-            return (Number(playback && playback.currentTime) || 0) + (Number(playback && playback.clipStartMs) || 0) / 1000
-          }
-          var time = player.getTime()
-          return (Number(time && time.currentTime) || 0) + (Number(time && time.clipStartMs) || 0) / 1000
-        }
-
-        function tick() {
-          if (stopped) return
-          try {
-            clock.set(readTime() - offsetRef.current)
-            // Paused frames are not written (the last bands stand still), as the player
-            // page requires; the analyser waits for the play gesture.
-            var bands = foliaAudioBands(foliaAudioIsPlaying())
-            if (bands !== null) {
-              power.set(bands.power)
-              bandsRef.current.bass.set(bands.bass)
-              bandsRef.current.lowMid.set(bands.lowMid)
-              bandsRef.current.mid.set(bands.mid)
-              bandsRef.current.vocal.set(bands.vocal)
-              bandsRef.current.treble.set(bands.treble)
-              bandsRef.current.spectrum.set(bands.spectrum)
-            }
-          } catch (error) {
-            // The clock is best effort; a failed read keeps the last frame.
-          }
-          frame = mpRequestVisualFrame(tick)
-        }
-        frame = mpRequestVisualFrame(tick)
-        return function () {
-          stopped = true
-          if (frame) mpCancelVisualFrame(frame)
-        }
-      }, [])
-
-      var lines = useMemo(function () {
-        return foliaPendoloLines(props.lines)
-      }, [props.lines])
-
-      var theme = useFoliaCoverTheme(props.coverUrl, props.seed, props.accent)
-
-      var seek = useCallback(function (seconds) {
-        // The rail's timestamps are song time; a preview clip plays the song's timeline from
-        // its own start, so subtract the clip start and add the offset before seeking.
-        if (props.external) return
-        var snapshot = player && typeof player.getTime === 'function' ? player.getTime() : null
-        var clipStartSec = (Number(snapshot && snapshot.clipStartMs) || 0) / 1000
-        player.seek((Number(seconds) || 0) - clipStartSec + offsetRef.current)
-      }, [])
-
-      var active = Number(props.active)
-      var currentLineIndex = isFinite(active) ? active : -1
-      if (currentLineIndex >= 0) {
-        // The plugin's index counts untimed lines too; map it onto the converted array.
-        var mapped = 0
-        for (var lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
-          if (Number(lines[lineIndex].sourceIndex) <= currentLineIndex) mapped = lineIndex
-        }
-        currentLineIndex = lines.length === 0 ? -1 : mapped
-      }
-      var seed = typeof props.seed === 'string' && props.seed !== '' ? props.seed : 'pendolo'
-      // The style host used to hardcode these, so 翻译开关 did nothing while 时计 was the
-      // style on screen. Read them the same way folia-styles.js does; the translation keeps its own
-      // Folia multiplier (subtitleFontScale, 0.85–1.4). Main lyric size is the style's own tuning.
-      var prefs = props.prefs || {}
-      var subtitleFontScale = Number(prefs.subtitleFontScale)
-      if (!isFinite(subtitleFontScale)) subtitleFontScale = 1
-      subtitleFontScale = Math.min(1.4, Math.max(0.85, subtitleFontScale))
-      var showTranslation = prefs.showTranslation !== false
-      var foliaProps = {
-        // Folia's entry remounts the renderer per song (`key={props.seed}`); the rail's
-        // scroll anchor and the clockwork's cover must not survive a track change.
-        key: seed,
-        currentTime: clock,
-        currentLineIndex: currentLineIndex,
-        lines: lines,
-        theme: theme,
-        subtitleTheme: theme,
-        audioPower: power,
-        audioBands: bandsRef.current,
-        showText: true,
-        subtitleContentMode: showTranslation ? 'translation' : 'none',
-        showSubtitleTranslation: showTranslation,
-        subtitleFontScale: subtitleFontScale,
-        subtitleOverlayBackground: prefs.subtitleOverlayBackground !== false,
-        hideTranslationSubtitle: !showTranslation,
-        isPlayerChromeHidden: false,
-        isPreviewMode: false,
-        paused: props.external ? props.externalPaused : snapshot.playing !== true,
-        staticMode: false,
-        seed: seed,
-        coverUrl: '',
-        pendoloTuning: Object.assign({}, (FOLIA_PENDOLO && FOLIA_PENDOLO.DEFAULT_PENDOLO_TUNING) || {}, prefs.pendoloTuning || {}, { render: mpStyleQuality(prefs, 'pendolo') }),
-        onLyricLineSeek: seek,
-      }
-      return h(foliaPendoloRenderer(), foliaProps)
+      return h(FoliaStyleStage, Object.assign({}, props, { mode: 'pendolo' }))
     }
 
     function renderFoliaPendolo(props) {
@@ -22273,7 +22141,7 @@ window.__ModuleLoader__.load({
         if (props.setFrameReady) props.setFrameReady(true)
       }, [props.setFrameReady])
       var snapshot = usePlayerSnapshot()
-      var clock = useMotionValue(0)
+      var clock = useMotionValue(Number(props.now) || 0)
       // The player's per-song lyric offset. Folia's playback engine exposes ONE shared,
       // offset-applied lyric clock; without it the active line (offset-applied) and the
       // word sweep (raw audio time) disagree whenever the song has an offset.
@@ -22348,12 +22216,12 @@ window.__ModuleLoader__.load({
           } catch (error) {}
           frame = mpRequestVisualFrame(tick)
         }
-        frame = mpRequestVisualFrame(tick)
+        tick()
         return function () {
           stopped = true
           if (frame) mpCancelVisualFrame(frame)
         }
-      }, [])
+      }, [props.external, props.seed])
 
       var lines = useMemo(function () {
         return foliaStyleLines(props.lines, props.title, props.artist)
@@ -22362,7 +22230,7 @@ window.__ModuleLoader__.load({
       // parent's active prop is refreshed by timeupdate (~4 Hz), so using it directly puts
       // the line and the words on two clocks. Resolve it here at frame rate instead.
       var linePair = useState(function () {
-        return foliaLineForActive(lines, props.active)
+        return foliaLineIndex(lines, clock.get())
       })
       var lineIndex = linePair[0]
       var setLineIndex = linePair[1]
@@ -22507,7 +22375,12 @@ window.__ModuleLoader__.load({
       probeRef.current.active = currentLineIndex
 
       var seed = typeof props.seed === 'string' && props.seed !== '' ? props.seed : 'folia'
-      var entry = foliaStyleEntry(props.mode)
+      var pendolo = props.mode === 'pendolo'
+      var bundle = (pendolo ? FOLIA_PENDOLO : FOLIA_STYLES) || {}
+      var styles = FOLIA_STYLES || {}
+      var entry = pendolo && foliaPendoloRenderer()
+        ? { render: function (values) { return h(foliaPendoloRenderer(), Object.assign({ key: values.seed }, values)) } }
+        : foliaStyleEntry(props.mode)
       if (entry === null || typeof entry.render !== 'function') {
         return foliaPlainFallback(props)
       }
@@ -22517,23 +22390,24 @@ window.__ModuleLoader__.load({
       // looks the tuning up by mode id. Build one object and feed both, so a style never silently
       // falls back to its defaults.
       var tunings = {
-        tune: foliaTuning(FOLIA_STYLES.DEFAULT_TUNE_TUNING, prefs.tuneTuning),
-        classic: foliaTuning(FOLIA_STYLES.DEFAULT_CLASSIC_TUNING, prefs.classicTuning),
-        tilt: foliaTuning(FOLIA_STYLES.DEFAULT_TILT_TUNING, prefs.tiltTuning),
-        partita: foliaTuning(FOLIA_STYLES.DEFAULT_PARTITA_TUNING, prefs.partitaTuning),
-        fume: foliaTuning(FOLIA_STYLES.DEFAULT_FUME_TUNING, prefs.fumeTuning),
-        cadenza: foliaTuning(FOLIA_STYLES.DEFAULT_CADENZA_TUNING, prefs.cadenzaTuning),
-        sonnet: foliaTuning(FOLIA_STYLES.DEFAULT_SONNET_TUNING, prefs.sonnetTuning),
-        monet: foliaTuning(FOLIA_STYLES.DEFAULT_MONET_TUNING, prefs.monetTuning),
-        machi: foliaTuning(FOLIA_STYLES.DEFAULT_MACHI_TUNING, prefs.machiTuning),
-        lumiere: foliaTuning(FOLIA_STYLES.DEFAULT_LUMIERE_TUNING, prefs.lumiereTuning),
-        diorama: foliaTuning(FOLIA_STYLES.DEFAULT_DIORAMA_TUNING, prefs.dioramaTuning),
-        nebbia: foliaTuning(FOLIA_STYLES.DEFAULT_NEBBIA_TUNING, prefs.nebbiaTuning),
-        tempera: foliaTuning(FOLIA_STYLES.DEFAULT_TEMPERA_TUNING, prefs.temperaTuning, { colorMode: prefs.temperaTuning && prefs.temperaTuning.temperaColorMode }),
-        hanabi: foliaTuning(FOLIA_STYLES.DEFAULT_HANABI_TUNING, prefs.hanabiTuning, { colorMode: prefs.hanabiTuning && prefs.hanabiTuning.hanabiColorMode }),
-        claddagh: foliaTuning(FOLIA_STYLES.DEFAULT_CLADDAGH_TUNING, prefs.claddaghTuning, { translationScale: prefs.claddaghTuning && prefs.claddaghTuning.translationFontScale }),
-        metaphor: foliaTuning(FOLIA_STYLES.DEFAULT_METAPHOR_TUNING, prefs.metaphorTuning),
-      cappella: foliaTuning(FOLIA_STYLES.DEFAULT_CAPPELLA_TUNING, prefs.cappellaTuning),
+        pendolo: foliaTuning(FOLIA_PENDOLO && FOLIA_PENDOLO.DEFAULT_PENDOLO_TUNING, prefs.pendoloTuning),
+        tune: foliaTuning(styles.DEFAULT_TUNE_TUNING, prefs.tuneTuning),
+        classic: foliaTuning(styles.DEFAULT_CLASSIC_TUNING, prefs.classicTuning),
+        tilt: foliaTuning(styles.DEFAULT_TILT_TUNING, prefs.tiltTuning),
+        partita: foliaTuning(styles.DEFAULT_PARTITA_TUNING, prefs.partitaTuning),
+        fume: foliaTuning(styles.DEFAULT_FUME_TUNING, prefs.fumeTuning),
+        cadenza: foliaTuning(styles.DEFAULT_CADENZA_TUNING, prefs.cadenzaTuning),
+        sonnet: foliaTuning(styles.DEFAULT_SONNET_TUNING, prefs.sonnetTuning),
+        monet: foliaTuning(styles.DEFAULT_MONET_TUNING, prefs.monetTuning),
+        machi: foliaTuning(styles.DEFAULT_MACHI_TUNING, prefs.machiTuning),
+        lumiere: foliaTuning(styles.DEFAULT_LUMIERE_TUNING, prefs.lumiereTuning),
+        diorama: foliaTuning(styles.DEFAULT_DIORAMA_TUNING, prefs.dioramaTuning),
+        nebbia: foliaTuning(styles.DEFAULT_NEBBIA_TUNING, prefs.nebbiaTuning),
+        tempera: foliaTuning(styles.DEFAULT_TEMPERA_TUNING, prefs.temperaTuning, { colorMode: prefs.temperaTuning && prefs.temperaTuning.temperaColorMode }),
+        hanabi: foliaTuning(styles.DEFAULT_HANABI_TUNING, prefs.hanabiTuning, { colorMode: prefs.hanabiTuning && prefs.hanabiTuning.hanabiColorMode }),
+        claddagh: foliaTuning(styles.DEFAULT_CLADDAGH_TUNING, prefs.claddaghTuning, { translationScale: prefs.claddaghTuning && prefs.claddaghTuning.translationFontScale }),
+        metaphor: foliaTuning(styles.DEFAULT_METAPHOR_TUNING, prefs.metaphorTuning),
+        cappella: foliaTuning(styles.DEFAULT_CAPPELLA_TUNING, prefs.cappellaTuning),
       }
       // Pass resolved values to the ported hooks that use a fixed fallback, too.
       if (tunings[props.mode] && MP_QUALITY_STYLES.includes(props.mode)) {
@@ -22549,6 +22423,7 @@ window.__ModuleLoader__.load({
         audioBands: bandsRef.current,
         showText: true,
         visualizerTunings: tunings,
+        pendoloTuning: tunings.pendolo,
         classicTuning: tunings.classic,
         tiltTuning: tunings.tilt,
         partitaTuning: tunings.partita,
@@ -22579,7 +22454,7 @@ window.__ModuleLoader__.load({
         hideTranslationSubtitle: !showTranslation,
         // 调谐的横幅已有下一句。底部只放译文，避免在小窗口重复预告并遮住角色。
         subtitleOverlayLayout: props.mode === 'tune' ? 'translation|only' : undefined,
-        isPlayerChromeHidden: props.mode === 'tune' && props.chromeVisible !== true,
+        isPlayerChromeHidden: props.chromeVisible !== true,
         isPreviewMode: false,
         paused: props.external ? props.externalPaused : snapshot.playing !== true,
         staticMode: false,
@@ -22601,8 +22476,10 @@ window.__ModuleLoader__.load({
         },
       }
 
-      // Tune 自己处理换歌和场景渐变，换 seed 时不能卸载画布。
-      return h(React.Fragment, { key: props.mode === 'tune' ? 'tune-' + styleRender.scale + '-' + styleRender.antialias : seed }, entry.render(shared))
+      var content = entry.render(shared)
+      return bundle.SubtitleDockContext
+        ? h(bundle.SubtitleDockContext.Provider, { value: props.panelOpen === true }, content)
+        : content
     }
 
     // ── src/client/render/folia/folia-styles.js
@@ -48748,7 +48625,7 @@ window.__ModuleLoader__.load({
       var lyricStyleId = visuals.styleId
       var lyricStage = presentation.mounted
         ? h(LyricStage, Object.assign({}, visuals.stage, {
-            chromeVisible: chromeVisible, setFrameReady: presentation.setStyleReady,
+            chromeVisible: chromeVisible, panelOpen: sheetOpen || settingsOpen, setFrameReady: presentation.setStyleReady,
           }))
         : null
       // A broken visualizer must only lose its own stage, not blank the player page.

@@ -15,6 +15,7 @@ const FOLIA = 'src/folia'
 const FOLIA_ADAPTERS = 'src/folia-adapters'
 
 const aliases = [
+  [/usePlayerBottomBarBottomPx$/, 'src/folia-adapters/hooks/usePlayerBottomBarBottomPx.ts'],
   [/^react$/, 'src/client/vendor/react-shim.js'],
   [/^react\/jsx-runtime$/, 'src/client/vendor/jsx-runtime-shim.js'],
   [/^framer-motion$/, `${FOLIA_ADAPTERS}/shims/framer-motion.js`],

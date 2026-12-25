@@ -60,10 +60,6 @@
       "upstreamSha256": "c04d8fe34b2f24047fedc3fdf93668557c5230298948a58ef3d0ebcf1a398437"
     },
     {
-      "path": "src/hooks/usePlayerBottomBarBottomPx.ts",
-      "upstreamSha256": "e2c915f1228506abecd901fea9135255d5f500ff9c58fad1c8769ca548a92583"
-    },
-    {
       "path": "src/hooks/useReducedMotionFor.ts",
       "upstreamSha256": "26f21f3c36e4083f6710334610af714288a828595837ec6bf21e06a687d5047d"
     },

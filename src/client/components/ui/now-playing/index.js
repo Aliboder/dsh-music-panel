@@ -250,7 +250,7 @@ function NowPlaying(props) {
   var lyricStyleId = visuals.styleId
   var lyricStage = presentation.mounted
     ? h(LyricStage, Object.assign({}, visuals.stage, {
-        chromeVisible: chromeVisible, setFrameReady: presentation.setStyleReady,
+        chromeVisible: chromeVisible, panelOpen: sheetOpen || settingsOpen, setFrameReady: presentation.setStyleReady,
       }))
     : null
   // A broken visualizer must only lose its own stage, not blank the player page.

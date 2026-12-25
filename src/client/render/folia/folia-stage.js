@@ -7,7 +7,7 @@ function FoliaStyleStage(props) {
     if (props.setFrameReady) props.setFrameReady(true)
   }, [props.setFrameReady])
   var snapshot = usePlayerSnapshot()
-  var clock = useMotionValue(0)
+  var clock = useMotionValue(Number(props.now) || 0)
   // The player's per-song lyric offset. Folia's playback engine exposes ONE shared,
   // offset-applied lyric clock; without it the active line (offset-applied) and the
   // word sweep (raw audio time) disagree whenever the song has an offset.
@@ -82,12 +82,12 @@ function FoliaStyleStage(props) {
       } catch (error) {}
       frame = mpRequestVisualFrame(tick)
     }
-    frame = mpRequestVisualFrame(tick)
+    tick()
     return function () {
       stopped = true
       if (frame) mpCancelVisualFrame(frame)
     }
-  }, [])
+  }, [props.external, props.seed])
 
   var lines = useMemo(function () {
     return foliaStyleLines(props.lines, props.title, props.artist)
@@ -96,7 +96,7 @@ function FoliaStyleStage(props) {
   // parent's active prop is refreshed by timeupdate (~4 Hz), so using it directly puts
   // the line and the words on two clocks. Resolve it here at frame rate instead.
   var linePair = useState(function () {
-    return foliaLineForActive(lines, props.active)
+    return foliaLineIndex(lines, clock.get())
   })
   var lineIndex = linePair[0]
   var setLineIndex = linePair[1]
@@ -241,7 +241,12 @@ function FoliaStyleStage(props) {
   probeRef.current.active = currentLineIndex
 
   var seed = typeof props.seed === 'string' && props.seed !== '' ? props.seed : 'folia'
-  var entry = foliaStyleEntry(props.mode)
+  var pendolo = props.mode === 'pendolo'
+  var bundle = (pendolo ? FOLIA_PENDOLO : FOLIA_STYLES) || {}
+  var styles = FOLIA_STYLES || {}
+  var entry = pendolo && foliaPendoloRenderer()
+    ? { render: function (values) { return h(foliaPendoloRenderer(), Object.assign({ key: values.seed }, values)) } }
+    : foliaStyleEntry(props.mode)
   if (entry === null || typeof entry.render !== 'function') {
     return foliaPlainFallback(props)
   }
@@ -251,23 +256,24 @@ function FoliaStyleStage(props) {
   // looks the tuning up by mode id. Build one object and feed both, so a style never silently
   // falls back to its defaults.
   var tunings = {
-    tune: foliaTuning(FOLIA_STYLES.DEFAULT_TUNE_TUNING, prefs.tuneTuning),
-    classic: foliaTuning(FOLIA_STYLES.DEFAULT_CLASSIC_TUNING, prefs.classicTuning),
-    tilt: foliaTuning(FOLIA_STYLES.DEFAULT_TILT_TUNING, prefs.tiltTuning),
-    partita: foliaTuning(FOLIA_STYLES.DEFAULT_PARTITA_TUNING, prefs.partitaTuning),
-    fume: foliaTuning(FOLIA_STYLES.DEFAULT_FUME_TUNING, prefs.fumeTuning),
-    cadenza: foliaTuning(FOLIA_STYLES.DEFAULT_CADENZA_TUNING, prefs.cadenzaTuning),
-    sonnet: foliaTuning(FOLIA_STYLES.DEFAULT_SONNET_TUNING, prefs.sonnetTuning),
-    monet: foliaTuning(FOLIA_STYLES.DEFAULT_MONET_TUNING, prefs.monetTuning),
-    machi: foliaTuning(FOLIA_STYLES.DEFAULT_MACHI_TUNING, prefs.machiTuning),
-    lumiere: foliaTuning(FOLIA_STYLES.DEFAULT_LUMIERE_TUNING, prefs.lumiereTuning),
-    diorama: foliaTuning(FOLIA_STYLES.DEFAULT_DIORAMA_TUNING, prefs.dioramaTuning),
-    nebbia: foliaTuning(FOLIA_STYLES.DEFAULT_NEBBIA_TUNING, prefs.nebbiaTuning),
-    tempera: foliaTuning(FOLIA_STYLES.DEFAULT_TEMPERA_TUNING, prefs.temperaTuning, { colorMode: prefs.temperaTuning && prefs.temperaTuning.temperaColorMode }),
-    hanabi: foliaTuning(FOLIA_STYLES.DEFAULT_HANABI_TUNING, prefs.hanabiTuning, { colorMode: prefs.hanabiTuning && prefs.hanabiTuning.hanabiColorMode }),
-    claddagh: foliaTuning(FOLIA_STYLES.DEFAULT_CLADDAGH_TUNING, prefs.claddaghTuning, { translationScale: prefs.claddaghTuning && prefs.claddaghTuning.translationFontScale }),
-    metaphor: foliaTuning(FOLIA_STYLES.DEFAULT_METAPHOR_TUNING, prefs.metaphorTuning),
-  cappella: foliaTuning(FOLIA_STYLES.DEFAULT_CAPPELLA_TUNING, prefs.cappellaTuning),
+    pendolo: foliaTuning(FOLIA_PENDOLO && FOLIA_PENDOLO.DEFAULT_PENDOLO_TUNING, prefs.pendoloTuning),
+    tune: foliaTuning(styles.DEFAULT_TUNE_TUNING, prefs.tuneTuning),
+    classic: foliaTuning(styles.DEFAULT_CLASSIC_TUNING, prefs.classicTuning),
+    tilt: foliaTuning(styles.DEFAULT_TILT_TUNING, prefs.tiltTuning),
+    partita: foliaTuning(styles.DEFAULT_PARTITA_TUNING, prefs.partitaTuning),
+    fume: foliaTuning(styles.DEFAULT_FUME_TUNING, prefs.fumeTuning),
+    cadenza: foliaTuning(styles.DEFAULT_CADENZA_TUNING, prefs.cadenzaTuning),
+    sonnet: foliaTuning(styles.DEFAULT_SONNET_TUNING, prefs.sonnetTuning),
+    monet: foliaTuning(styles.DEFAULT_MONET_TUNING, prefs.monetTuning),
+    machi: foliaTuning(styles.DEFAULT_MACHI_TUNING, prefs.machiTuning),
+    lumiere: foliaTuning(styles.DEFAULT_LUMIERE_TUNING, prefs.lumiereTuning),
+    diorama: foliaTuning(styles.DEFAULT_DIORAMA_TUNING, prefs.dioramaTuning),
+    nebbia: foliaTuning(styles.DEFAULT_NEBBIA_TUNING, prefs.nebbiaTuning),
+    tempera: foliaTuning(styles.DEFAULT_TEMPERA_TUNING, prefs.temperaTuning, { colorMode: prefs.temperaTuning && prefs.temperaTuning.temperaColorMode }),
+    hanabi: foliaTuning(styles.DEFAULT_HANABI_TUNING, prefs.hanabiTuning, { colorMode: prefs.hanabiTuning && prefs.hanabiTuning.hanabiColorMode }),
+    claddagh: foliaTuning(styles.DEFAULT_CLADDAGH_TUNING, prefs.claddaghTuning, { translationScale: prefs.claddaghTuning && prefs.claddaghTuning.translationFontScale }),
+    metaphor: foliaTuning(styles.DEFAULT_METAPHOR_TUNING, prefs.metaphorTuning),
+    cappella: foliaTuning(styles.DEFAULT_CAPPELLA_TUNING, prefs.cappellaTuning),
   }
   // Pass resolved values to the ported hooks that use a fixed fallback, too.
   if (tunings[props.mode] && MP_QUALITY_STYLES.includes(props.mode)) {
@@ -283,6 +289,7 @@ function FoliaStyleStage(props) {
     audioBands: bandsRef.current,
     showText: true,
     visualizerTunings: tunings,
+    pendoloTuning: tunings.pendolo,
     classicTuning: tunings.classic,
     tiltTuning: tunings.tilt,
     partitaTuning: tunings.partita,
@@ -313,7 +320,7 @@ function FoliaStyleStage(props) {
     hideTranslationSubtitle: !showTranslation,
     // 调谐的横幅已有下一句。底部只放译文，避免在小窗口重复预告并遮住角色。
     subtitleOverlayLayout: props.mode === 'tune' ? 'translation|only' : undefined,
-    isPlayerChromeHidden: props.mode === 'tune' && props.chromeVisible !== true,
+    isPlayerChromeHidden: props.chromeVisible !== true,
     isPreviewMode: false,
     paused: props.external ? props.externalPaused : snapshot.playing !== true,
     staticMode: false,
@@ -335,7 +342,8 @@ function FoliaStyleStage(props) {
     },
   }
 
-  // Tune 自己处理换歌和场景渐变，换 seed 时不能卸载画布。
-  return h(React.Fragment, { key: props.mode === 'tune' ? 'tune-' + styleRender.scale + '-' + styleRender.antialias : seed }, entry.render(shared))
+  var content = entry.render(shared)
+  return bundle.SubtitleDockContext
+    ? h(bundle.SubtitleDockContext.Provider, { value: props.panelOpen === true }, content)
+    : content
 }
-

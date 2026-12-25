@@ -225,7 +225,7 @@ const stylesHost = readFileSync(join(ROOT, 'src/client/render/folia/folia-styles
 assert.match(stylesHost, /subtitleOverlayBackground/, 'the subtitle background setting reaches the styles')
 assert.match(stylesHost, /prefs\.subtitleOverlayBackground !== false/, 'it is on unless the listener turns it off')
 const pendoloHost = readFileSync(join(ROOT, 'src/client/render/folia/folia-pendolo.js'), 'utf8')
-assert.match(pendoloHost, /subtitleOverlayBackground/, 'pendolo gets the same setting')
+assert.match(pendoloHost, /return h\(FoliaStyleStage,/, 'pendolo uses the same clock and settings')
 
 // Folia leaves `ui.waitingForMusic` empty; the renderers must not print the raw key.
 const i18nShim = readFileSync(join(ROOT, 'src/folia-adapters/shims/i18n.ts'), 'utf8')
@@ -241,12 +241,12 @@ assert.match(i18nSource, /globalThis\.MP_FOLIA_T = t/, 'the dictionary is expose
 
 // The shared bottom subtitle clears the player page's transport pill. The plugin shim used to
 // return 0, which parked the translation line on the page edge, under the pill.
-const subtitleLayout = readFileSync(join(ROOT, 'folia/src/hooks/usePlayerBottomBarBottomPx.ts'), 'utf8')
-assert.match(subtitleLayout, /SUBTITLE_BOTTOM_WITH_BAR_PX = 96/, 'the subtitle clears the pill')
-assert.match(subtitleLayout, /SUBTITLE_BOTTOM_WITHOUT_BAR_PX = 32/, 'hidden chrome keeps Folia 32px')
-assert.doesNotMatch(subtitleLayout, /usePlayerSubtitleBottomPx = \(\): number => 0/, 'the zero offset is gone')
+const subtitleLayout = readFileSync(join(ROOT, 'src/folia-adapters/hooks/usePlayerBottomBarBottomPx.ts'), 'utf8')
+assert.match(subtitleLayout, /stiffness: 280, damping: 28/)
+assert.match(subtitleLayout, /resolvePlayerSubtitleBottomFromPresence\(16, value\)/)
 const stylesBundle = readFileSync(join(ROOT, 'src/folia-build/styles.bundle.js'), 'utf8')
-assert.match(stylesBundle, /SUBTITLE_BOTTOM_WITH_BAR_PX = 96/, 'the bundle carries the clearance')
+assert.match(stylesBundle, /resolvePlayerSubtitleBottomFromPresence/, 'shared bottom subtitle carries the clearance')
+assert.match(stylesHost, /isPlayerChromeHidden: props.chromeVisible !== true/)
 
 console.log('folia-styles.test.mjs ok')
 
@@ -315,5 +315,34 @@ test('进场预取与舞台共用请求，失败后才显示纯文本，重开�
       unmount()
     }
     assert.deepEqual(requests, ['./client.' + name + '.js', './client.' + name + '.js'])
+  }
+})
+
+test('时计和普通样式共享封面、歌词时钟、动效强度和控制栏状态', () => {
+  const context = loadFragments([
+    'src/client/render/folia/folia-styles.js',
+    'src/client/render/folia/folia-stage.js',
+    'src/client/render/folia/folia-pendolo.js',
+  ], {
+    React, h: React.createElement, mpRegisterStyle() {}, useEffect() {}, useLayoutEffect() {},
+    useMemo: fn => fn(), useRef: current => ({ current }), usePlayerSnapshot: () => ({ playing: true }),
+    useState: initial => [typeof initial === 'function' ? initial() : initial, () => {}],
+    useMotionValue: value => ({ get: () => value }),
+    useFoliaCoverTheme: () => ({}), mpStyleQuality: () => ({}), MP_QUALITY_STYLES: ['pendolo'],
+    FOLIA_PENDOLO: { VisualizerPendolo: () => null }, FOLIA_BG: null,
+    FOLIA_STYLES: { FOLIA_STYLE_ENTRIES: { classic: { render: props => ({ props }) } } },
+  })
+  for (const mode of ['pendolo', 'classic']) {
+    const { props } = context.FoliaStyleStage({
+      mode, coverUrl: 'https://example.test/cover', now: 8, active: 0, chromeVisible: false,
+      lines: [{ fullText: '甲', startTime: 0, endTime: 3 }, { fullText: '乙', startTime: 7, endTime: 10 }],
+      prefs: { lyricIntensity: 'calm', pendoloTuning: { showCoverOnWatchFace: true } },
+    })
+    assert.equal(props.currentLineIndex, 1)
+    assert.equal(props.currentTime.get(), 8)
+    assert.equal(props.coverUrl, 'https://example.test/cover')
+    assert.equal(props.theme.animationIntensity, 'calm')
+    assert.equal(props.isPlayerChromeHidden, true)
+    assert.equal(props.pendoloTuning.showCoverOnWatchFace, true)
   }
 })

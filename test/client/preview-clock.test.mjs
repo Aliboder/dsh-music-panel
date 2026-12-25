@@ -41,11 +41,11 @@ test('every lyric surface adds the clip start to its clock', () => {
     + '\n' + read('src/client/components/ui/now-playing/visuals.js')
   assert.match(index, /var clipStartSec = \(Number\(time\.clipStartMs\) \|\| 0\) \/ 1000/)
   assert.match(index, /lyricClock\(time\.currentTime \+ clipStartSec, offsetMs, lyricGlobalOffsetMs\)/)
-  for (const file of ['src/client/render/folia/folia-stage.js', 'src/client/render/folia/folia-pendolo.js']) {
-    const source = read(file)
-    assert.match(source, /playback\.clipStartMs\) \|\| 0\) \/ 1000/, file + ' shifts the visualizer clock')
-    assert.match(source, /- clipStartSec \+ offsetRef\.current/, file + ' maps a lyric seek back onto the clip')
-  }
+  assert.match(read('src/client/render/folia/folia-pendolo.js'), /h\(FoliaStyleStage,/)
+  const file = 'src/client/render/folia/folia-stage.js'
+  const source = read(file)
+  assert.match(source, /playback\.clipStartMs\) \|\| 0\) \/ 1000/, file + ' shifts the visualizer clock')
+  assert.match(source, /- clipStartSec \+ offsetRef\.current/, file + ' maps a lyric seek back onto the clip')
 })
 
 test('the host hands out the clip start with the preview flag', () => {

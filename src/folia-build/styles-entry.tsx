@@ -1,3 +1,4 @@
+export { SubtitleDockContext } from '../folia-adapters/hooks/usePlayerBottomBarBottomPx'
 import classic from '../../folia/src/components/visualizer/classic/entry';
 import cappella from '../../folia/src/components/visualizer/cappella/entry';
 import still from '../../folia/src/components/visualizer/still/entry';

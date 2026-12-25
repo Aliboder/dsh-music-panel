@@ -77,6 +77,116 @@ function __mpStylesBundle() {
       }
     });
   
+    // src/folia-adapters/shims/framer-motion.js
+    var framer, motionFallback, motion, AnimatePresence, MotionConfig, LayoutGroup, useMotionValue, useSpring, useTransform, useMotionValueEvent, useDragControls, motionValue, useReducedMotion, animate;
+    var init_framer_motion = __esm({
+      "src/folia-adapters/shims/framer-motion.js"() {
+        init_react_shim();
+        framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : typeof globalThis !== "undefined" && globalThis.MPFramer || {};
+        motionFallback = new Proxy({}, {
+          get: (_target, tag) => function MotionFallback(props) {
+            return react_shim_default.createElement(tag, props);
+          }
+        });
+        motion = framer.motion || motionFallback;
+        AnimatePresence = framer.AnimatePresence || ((props) => props && props.children || null);
+        MotionConfig = framer.MotionConfig || ((props) => props && props.children || null);
+        LayoutGroup = framer.LayoutGroup || ((props) => props && props.children || null);
+        useMotionValue = framer.useMotionValue || function useMotionValue2(initial) {
+          let value = initial;
+          return {
+            get: () => value,
+            set: (next) => {
+              value = next;
+            },
+            on: () => () => {
+            },
+            subscribe: () => () => {
+            },
+            destroy: () => {
+            }
+          };
+        };
+        useSpring = framer.useSpring || ((value) => value);
+        useTransform = framer.useTransform || ((value, map) => ({
+          get: () => typeof map === "function" ? map(value && typeof value.get === "function" ? value.get() : value) : 0,
+          set: () => {
+          },
+          on: () => () => {
+          },
+          subscribe: () => () => {
+          },
+          destroy: () => {
+          }
+        }));
+        useMotionValueEvent = framer.useMotionValueEvent || function useMotionValueEvent2(value, event, callback) {
+          react_shim_default.useEffect(() => {
+            if (!value || typeof value.on !== "function") return void 0;
+            const unsubscribe = value.on(event, callback);
+            if (event === "change" && typeof value.get === "function") callback(value.get());
+            return typeof unsubscribe === "function" ? unsubscribe : void 0;
+          }, [value, event, callback]);
+        };
+        useDragControls = framer.useDragControls || (() => ({ start: () => {
+        }, subscribe: () => () => {
+        } }));
+        motionValue = framer.motionValue || ((initial) => {
+          let value = initial;
+          return {
+            get: () => value,
+            set: (next) => {
+              value = next;
+            },
+            on: () => () => {
+            },
+            subscribe: () => () => {
+            },
+            destroy: () => {
+            }
+          };
+        });
+        useReducedMotion = framer.useReducedMotion || (() => false);
+        animate = framer.animate || (() => ({ stop: () => {
+        } }));
+      }
+    });
+  
+    // folia/src/utils/playerBottomBarLayout.ts
+    var PLAYER_BOTTOM_BAR_BASE_OFFSET_PX, PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX, resolvePlayerSubtitleBottomFromPresence, PLAYER_SUBTITLE_BOTTOM_PX, COMPACT_CAPSULE_HEIGHT_PX, COMPACT_SUBTITLE_CLEARANCE_PX;
+    var init_playerBottomBarLayout = __esm({
+      "folia/src/utils/playerBottomBarLayout.ts"() {
+        PLAYER_BOTTOM_BAR_BASE_OFFSET_PX = 32;
+        PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX = 80;
+        resolvePlayerSubtitleBottomFromPresence = (offsetPx, controlBarPresence, geometry = {
+          baseBottomPx: PLAYER_BOTTOM_BAR_BASE_OFFSET_PX,
+          clearancePx: PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX
+        }) => geometry.baseBottomPx + controlBarPresence * (offsetPx - PLAYER_BOTTOM_BAR_BASE_OFFSET_PX + geometry.clearancePx);
+        PLAYER_SUBTITLE_BOTTOM_PX = PLAYER_BOTTOM_BAR_BASE_OFFSET_PX + PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX;
+        COMPACT_CAPSULE_HEIGHT_PX = 56;
+        COMPACT_SUBTITLE_CLEARANCE_PX = COMPACT_CAPSULE_HEIGHT_PX + 16;
+      }
+    });
+  
+    // src/folia-adapters/hooks/usePlayerBottomBarBottomPx.ts
+    var SUBTITLE_PRESENCE_SPRING, SubtitleDockContext, usePlayerSubtitleYieldsToDock, usePlayerSubtitleBottomPx;
+    var init_usePlayerBottomBarBottomPx = __esm({
+      "src/folia-adapters/hooks/usePlayerBottomBarBottomPx.ts"() {
+        init_react_shim();
+        init_framer_motion();
+        init_playerBottomBarLayout();
+        SUBTITLE_PRESENCE_SPRING = { stiffness: 280, damping: 28 };
+        SubtitleDockContext = createContext(false);
+        usePlayerSubtitleYieldsToDock = () => useContext(SubtitleDockContext);
+        usePlayerSubtitleBottomPx = (isPlayerChromeHidden = false) => {
+          const presence = useSpring(isPlayerChromeHidden ? 0 : 1, SUBTITLE_PRESENCE_SPRING);
+          useEffect(() => {
+            presence.set(isPlayerChromeHidden ? 0 : 1);
+          }, [presence, isPlayerChromeHidden]);
+          return useTransform(presence, (value) => resolvePlayerSubtitleBottomFromPresence(16, value));
+        };
+      }
+    });
+  
     // src/folia-adapters/shims/lucide-react.js
     function makeIcon(path2) {
       return function Icon(props) {
@@ -238,80 +348,6 @@ function __mpStylesBundle() {
         createElement2 = React2.createElement;
         Fragment2 = React2.Fragment;
         jsxs = jsx;
-      }
-    });
-  
-    // src/folia-adapters/shims/framer-motion.js
-    var framer, motionFallback, motion, AnimatePresence, MotionConfig, LayoutGroup, useMotionValue, useSpring, useTransform, useMotionValueEvent, useDragControls, motionValue, useReducedMotion, animate;
-    var init_framer_motion = __esm({
-      "src/folia-adapters/shims/framer-motion.js"() {
-        init_react_shim();
-        framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : typeof globalThis !== "undefined" && globalThis.MPFramer || {};
-        motionFallback = new Proxy({}, {
-          get: (_target, tag) => function MotionFallback(props) {
-            return react_shim_default.createElement(tag, props);
-          }
-        });
-        motion = framer.motion || motionFallback;
-        AnimatePresence = framer.AnimatePresence || ((props) => props && props.children || null);
-        MotionConfig = framer.MotionConfig || ((props) => props && props.children || null);
-        LayoutGroup = framer.LayoutGroup || ((props) => props && props.children || null);
-        useMotionValue = framer.useMotionValue || function useMotionValue2(initial) {
-          let value = initial;
-          return {
-            get: () => value,
-            set: (next) => {
-              value = next;
-            },
-            on: () => () => {
-            },
-            subscribe: () => () => {
-            },
-            destroy: () => {
-            }
-          };
-        };
-        useSpring = framer.useSpring || ((value) => value);
-        useTransform = framer.useTransform || ((value, map) => ({
-          get: () => typeof map === "function" ? map(value && typeof value.get === "function" ? value.get() : value) : 0,
-          set: () => {
-          },
-          on: () => () => {
-          },
-          subscribe: () => () => {
-          },
-          destroy: () => {
-          }
-        }));
-        useMotionValueEvent = framer.useMotionValueEvent || function useMotionValueEvent2(value, event, callback) {
-          react_shim_default.useEffect(() => {
-            if (!value || typeof value.on !== "function") return void 0;
-            const unsubscribe = value.on(event, callback);
-            if (event === "change" && typeof value.get === "function") callback(value.get());
-            return typeof unsubscribe === "function" ? unsubscribe : void 0;
-          }, [value, event, callback]);
-        };
-        useDragControls = framer.useDragControls || (() => ({ start: () => {
-        }, subscribe: () => () => {
-        } }));
-        motionValue = framer.motionValue || ((initial) => {
-          let value = initial;
-          return {
-            get: () => value,
-            set: (next) => {
-              value = next;
-            },
-            on: () => () => {
-            },
-            subscribe: () => () => {
-            },
-            destroy: () => {
-            }
-          };
-        });
-        useReducedMotion = framer.useReducedMotion || (() => false);
-        animate = framer.animate || (() => ({ stop: () => {
-        } }));
       }
     });
   
@@ -1120,17 +1156,6 @@ function __mpStylesBundle() {
           }
           return `rgba(${Math.round(mix(fromParsed.r, toParsed.r, normalizedAmount))}, ${Math.round(mix(fromParsed.g, toParsed.g, normalizedAmount))}, ${Math.round(mix(fromParsed.b, toParsed.b, normalizedAmount))}, ${clamp2(alpha, 0, 1)})`;
         };
-      }
-    });
-  
-    // folia/src/hooks/usePlayerBottomBarBottomPx.ts
-    var SUBTITLE_BOTTOM_WITH_BAR_PX, SUBTITLE_BOTTOM_WITHOUT_BAR_PX, usePlayerSubtitleBottomPx, usePlayerSubtitleYieldsToDock;
-    var init_usePlayerBottomBarBottomPx = __esm({
-      "folia/src/hooks/usePlayerBottomBarBottomPx.ts"() {
-        SUBTITLE_BOTTOM_WITH_BAR_PX = 96;
-        SUBTITLE_BOTTOM_WITHOUT_BAR_PX = 32;
-        usePlayerSubtitleBottomPx = (isPlayerChromeHidden = false) => isPlayerChromeHidden ? SUBTITLE_BOTTOM_WITHOUT_BAR_PX : SUBTITLE_BOTTOM_WITH_BAR_PX;
-        usePlayerSubtitleYieldsToDock = () => false;
       }
     });
   
@@ -139648,12 +139673,14 @@ function __mpStylesBundle() {
       DEFAULT_TUNE_TUNING: () => defaults,
       FOLIA_STYLE_ENTRIES: () => FOLIA_STYLE_ENTRIES,
       FOLIA_TUNING_DEFAULTS: () => FOLIA_TUNING_DEFAULTS,
+      SubtitleDockContext: () => SubtitleDockContext,
       TunePortrait: () => TunePortrait,
       applyLyricStaffPolicy: () => applyLyricStaffPolicy,
       extractColors: () => extractColors,
       generateBuiltinDualTheme: () => generateBuiltinDualTheme,
       renderStyleSettingsPanel: () => renderStyleSettingsPanel
     });
+    init_usePlayerBottomBarBottomPx();
   
     // folia/src/components/visualizer/classic/entry.tsx
     init_react_shim();
