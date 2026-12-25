@@ -41,6 +41,11 @@ function p3PlayTrack(list, track) {
   p3PlayList(list || [track], index < 0 ? 0 : index)
 }
 
+function canAddOnlineSelection(source, tracks) {
+  return tracks && tracks.length > 0 && p3SourceCaps(source).playlistAdd && p3SourceLoggedIn(source) &&
+    tracks.every(function (item) { return item.onlineProvider === source && item.onlineId })
+}
+
 function p3OpenTrackMenu(track, event, list, onRemove) {
   if (!track) return
   // Menu actions like 下一首播放 / 加入队列 insert a single object; stamp the
@@ -48,7 +53,10 @@ function p3OpenTrackMenu(track, event, list, onRemove) {
   var activePlaylist = p3ActivePlaylistContext()
   if (activePlaylist !== null) track = Object.assign({}, track, { sourcePlaylist: activePlaylist })
   var paths = (list || []).map(function (item) { return item.path })
+  var selectedPaths = selectedPathSet()
+  var selected = (list || []).filter(function (item) { return selectedPaths[item.path] === true })
   pushLayer('menu', {
+    selectedSongs: selected,
     track: track,
     x: event ? event.clientX : 20,
     y: event ? event.clientY : 20,
@@ -57,7 +65,6 @@ function p3OpenTrackMenu(track, event, list, onRemove) {
       ? { onRemove: function () { onRemove(track) } }
       : {}),
     playSelected: function () {
-      var selected = (list || []).filter(function (item) { return selectedPathSet()[item.path] === true })
       if (selected.length > 0) p3PlayList(selected, 0, true)
     },
   })

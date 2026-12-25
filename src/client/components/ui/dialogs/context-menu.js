@@ -49,6 +49,13 @@ function ContextMenu(props) {
           },
         })
       }
+      var selectedSongs = layer.props.selectedSongs
+      if (canAddOnlineSelection(track.onlineProvider, selectedSongs)) {
+        items.push({
+          key: 'add-cloud-selected', icon: 'plus', label: t('online.addToCloudPlaylist'),
+          run: function () { pushLayer('onlineAddTo', { provider: track.onlineProvider, songs: selectedSongs }) },
+        })
+      }
       items.push({
         key: 'select-none',
         icon: 'x',

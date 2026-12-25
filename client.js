@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "225748af0f9e"
+    var CLIENT_BUILD = "65db4fd251a2"
 
     // ── src/client/app/runtime.js
     /**
@@ -53430,6 +53430,13 @@ window.__ModuleLoader__.load({
               },
             })
           }
+          var selectedSongs = layer.props.selectedSongs
+          if (canAddOnlineSelection(track.onlineProvider, selectedSongs)) {
+            items.push({
+              key: 'add-cloud-selected', icon: 'plus', label: t('online.addToCloudPlaylist'),
+              run: function () { pushLayer('onlineAddTo', { provider: track.onlineProvider, songs: selectedSongs }) },
+            })
+          }
           items.push({
             key: 'select-none',
             icon: 'x',
@@ -56666,6 +56673,11 @@ window.__ModuleLoader__.load({
       p3PlayList(list || [track], index < 0 ? 0 : index)
     }
 
+    function canAddOnlineSelection(source, tracks) {
+      return tracks && tracks.length > 0 && p3SourceCaps(source).playlistAdd && p3SourceLoggedIn(source) &&
+        tracks.every(function (item) { return item.onlineProvider === source && item.onlineId })
+    }
+
     function p3OpenTrackMenu(track, event, list, onRemove) {
       if (!track) return
       // Menu actions like 下一首播放 / 加入队列 insert a single object; stamp the
@@ -56673,7 +56685,10 @@ window.__ModuleLoader__.load({
       var activePlaylist = p3ActivePlaylistContext()
       if (activePlaylist !== null) track = Object.assign({}, track, { sourcePlaylist: activePlaylist })
       var paths = (list || []).map(function (item) { return item.path })
+      var selectedPaths = selectedPathSet()
+      var selected = (list || []).filter(function (item) { return selectedPaths[item.path] === true })
       pushLayer('menu', {
+        selectedSongs: selected,
         track: track,
         x: event ? event.clientX : 20,
         y: event ? event.clientY : 20,
@@ -56682,7 +56697,6 @@ window.__ModuleLoader__.load({
           ? { onRemove: function () { onRemove(track) } }
           : {}),
         playSelected: function () {
-          var selected = (list || []).filter(function (item) { return selectedPathSet()[item.path] === true })
           if (selected.length > 0) p3PlayList(selected, 0, true)
         },
       })
@@ -61344,9 +61358,12 @@ window.__ModuleLoader__.load({
       var tabs = p3Tabs(source)
       var active = route.page
       var tracks = p3CurrentTracks(route, props.library, props.online, prefs)
-      var selected = (selection.paths || []).map(function (path) {
-        return tracks.filter(function (track) { return track.path === path })[0]
-      }).filter(Boolean)
+      var selected = []
+      if (selection.paths && selection.paths.length) {
+        var byPath = new Map()
+        tracks.forEach(function (track) { byPath.set(track.path, track) })
+        selected = selection.paths.map(function (path) { return byPath.get(path) }).filter(Boolean)
+      }
       // Selection is for songs of THIS list: if none of the stored paths is on the page
       // (a stale selection from another view), show the normal bar instead of a 0-song editor.
       var selecting = selected.length > 0
@@ -61405,8 +61422,7 @@ window.__ModuleLoader__.load({
         }
         if (key === 'add') {
           if (source === 'local' && selected.length > 0) pushLayer('addTo', { paths: selected.map(function (track) { return track.path }) })
-          else if (selected.length && p3SourceCaps(source).playlistAdd && p3SourceLoggedIn(source) &&
-            selected.every(function (item) { return item.onlineProvider === source && item.onlineId })) {
+          else if (canAddOnlineSelection(source, selected)) {
             pushLayer('onlineAddTo', { provider: source, songs: selected })
           } else showToast(t('p3.onlineWriteUnsupported'))
           return

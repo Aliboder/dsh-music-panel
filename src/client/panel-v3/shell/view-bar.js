@@ -13,9 +13,12 @@ function P3ViewBar(props) {
   var tabs = p3Tabs(source)
   var active = route.page
   var tracks = p3CurrentTracks(route, props.library, props.online, prefs)
-  var selected = (selection.paths || []).map(function (path) {
-    return tracks.filter(function (track) { return track.path === path })[0]
-  }).filter(Boolean)
+  var selected = []
+  if (selection.paths && selection.paths.length) {
+    var byPath = new Map()
+    tracks.forEach(function (track) { byPath.set(track.path, track) })
+    selected = selection.paths.map(function (path) { return byPath.get(path) }).filter(Boolean)
+  }
   // Selection is for songs of THIS list: if none of the stored paths is on the page
   // (a stale selection from another view), show the normal bar instead of a 0-song editor.
   var selecting = selected.length > 0
@@ -74,8 +77,7 @@ function P3ViewBar(props) {
     }
     if (key === 'add') {
       if (source === 'local' && selected.length > 0) pushLayer('addTo', { paths: selected.map(function (track) { return track.path }) })
-      else if (selected.length && p3SourceCaps(source).playlistAdd && p3SourceLoggedIn(source) &&
-        selected.every(function (item) { return item.onlineProvider === source && item.onlineId })) {
+      else if (canAddOnlineSelection(source, selected)) {
         pushLayer('onlineAddTo', { provider: source, songs: selected })
       } else showToast(t('p3.onlineWriteUnsupported'))
       return
