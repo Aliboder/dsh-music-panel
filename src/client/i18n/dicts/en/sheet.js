@@ -93,6 +93,7 @@ var MP_I18N_EN_SHEET = {
     'sheet.beatSource_hifi': "HiFi needs an existing track analysis. None available.",
     'sheet.beatSource_profile': "Using track analysis",
     'sheet.beatSource_live': "Live spectrum estimate",
+    'sheet.beatAmount': 'Effect strength',
     'sheet.lyricBeatStrength': 'Beat effect strength',
     'sheet.lyricTheme': 'Stage colors',
     'sheet.lyricDark': 'Dark',

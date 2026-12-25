@@ -1,9 +1,10 @@
 function mpStageBeatEffects(mode, prefs, all) {
-  if (!FOLIA_BG || !FOLIA_BG.liveBeatEffects) return []
+  // 背景分包可能先到，原版注册表只接受已注册的具体样式。
+  if (!FOLIA_BG || !FOLIA_BG.liveBeatEffects || !foliaStyleEntry(mode)) return []
   return FOLIA_BG.liveBeatEffects(Object.assign({}, prefs, {
     visualizerMode: mode,
     visualizerBackgroundMode: mpLookId(MP_BG_MODES, prefs.bgMode),
-    pageTransparent: false,
+    pageTransparent: prefs.bgMode === 'none',
     smartBeat: { mode: 'on', effects: all ? {} : prefs.lyricBeatEffects || {} },
   })).filter(function (effect) { return effect.source === 'beats' })
 }

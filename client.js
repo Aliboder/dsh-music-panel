@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.6"
-    var CLIENT_BUILD = "214d6cbe1684"
+    var CLIENT_BUILD = "4f7d483ae47b"
 
     // ── src/client/app/runtime.js
     /**
@@ -3661,6 +3661,7 @@ window.__ModuleLoader__.load({
         'sheet.beatSource_hifi': "HiFi 仅使用已有的歌曲分析，当前暂无可用结果",
         'sheet.beatSource_profile': "使用已有的歌曲分析",
         'sheet.beatSource_live': "实时频谱估拍",
+        'sheet.beatAmount': '单项强度',
         'sheet.lyricBeatStrength': '节拍特效强度',
         'sheet.lyricTheme': '舞台配色',
         'sheet.lyricDark': '深色',
@@ -6234,6 +6235,7 @@ window.__ModuleLoader__.load({
         'sheet.beatSource_hifi': "HiFi needs an existing track analysis. None available.",
         'sheet.beatSource_profile': "Using track analysis",
         'sheet.beatSource_live': "Live spectrum estimate",
+        'sheet.beatAmount': 'Effect strength',
         'sheet.lyricBeatStrength': 'Beat effect strength',
         'sheet.lyricTheme': 'Stage colors',
         'sheet.lyricDark': 'Dark',
@@ -22537,11 +22539,12 @@ window.__ModuleLoader__.load({
 
     // ── src/client/render/folia/folia-stage.js
     function mpStageBeatEffects(mode, prefs, all) {
-      if (!FOLIA_BG || !FOLIA_BG.liveBeatEffects) return []
+      // 背景分包可能先到，原版注册表只接受已注册的具体样式。
+      if (!FOLIA_BG || !FOLIA_BG.liveBeatEffects || !foliaStyleEntry(mode)) return []
       return FOLIA_BG.liveBeatEffects(Object.assign({}, prefs, {
         visualizerMode: mode,
         visualizerBackgroundMode: mpLookId(MP_BG_MODES, prefs.bgMode),
-        pageTransparent: false,
+        pageTransparent: prefs.bgMode === 'none',
         smartBeat: { mode: 'on', effects: all ? {} : prefs.lyricBeatEffects || {} },
       })).filter(function (effect) { return effect.source === 'beats' })
     }
@@ -49527,6 +49530,7 @@ window.__ModuleLoader__.load({
           ),
           // Always mounted: the bottom bar is part of the same persistent console as the panel.
           h(PlayerSheet, {
+                activeStyleId: lyricStyleId,
                 open: sheetOpen,
                 integrated: true,
                 bar: h(NowPlayingCapsule, {
@@ -64878,7 +64882,7 @@ window.__ModuleLoader__.load({
         var timer = setInterval(refresh, 1000)
         return function () { clearInterval(timer) }
       }, [])
-      var mode = mpStyleIdOf(prefs.lyricStyle)
+      var mode = props.activeStyleId || mpStyleIdOf(prefs.lyricStyle)
       var effects = mpStageBeatEffects(mode, prefs, true)
       var settings = prefs.lyricBeatEffects || {}
       var status = effects.length === 0 ? 'unsupported' : !mpStageBeatEffects(mode, prefs, false).length ? 'disabled' : state[0] || 'waiting'
@@ -64896,7 +64900,7 @@ window.__ModuleLoader__.load({
           }
           return h(React.Fragment, { key: effect.id },
             props.row(label, h(Switch, { label: label, value: entry.on, onChange: function (value) { update({ on: value }) } })),
-            entry.on && props.row(label, props.stepper(Math.round(entry.strength * 100), 5, function (value) {
+            entry.on && props.row(t('sheet.beatAmount'), props.stepper(Math.round(entry.strength * 100), 5, function (value) {
               update({ strength: Math.min(200, Math.max(0, value)) / 100 })
             })))
         }))
@@ -65381,7 +65385,9 @@ window.__ModuleLoader__.load({
             ),
           ),
           toggle('lyricBeat', 'lyricBeatEnabled', false),
-          prefs.lyricBeatEnabled && h(StageBeatControls, { prefs: prefs, patch: patchDisplay, row: mpPanelRow, stepper: mpScaleStepper }),
+          prefs.lyricBeatEnabled && h(StageBeatControls, {
+            activeStyleId: props && props.activeStyleId, prefs: prefs, patch: patchDisplay, row: mpPanelRow, stepper: mpScaleStepper,
+          }),
           choices('lyricTheme', prefs.lyricColorMode, [['dark', 'lyricDark'], ['light', 'lyricLight']], function (value) { patchDisplay({ lyricColorMode: value }) }),
           choices('lyricTypeface', prefs.lyricFontStyle, [['sans', 'fontSans'], ['serif', 'fontSerif'], ['mono', 'fontMono']], function (value) { patchDisplay({ lyricFontStyle: value }) }),
           choices('lyricIcon', prefs.lyricThemeIcon, [['auto', 'iconAuto'], ['Music', 'iconMusic'], ['Heart', 'iconHeart'], ['Star', 'iconStar'], ['Sparkles', 'iconSparkles']], function (value) { patchDisplay({ lyricThemeIcon: value }) }),

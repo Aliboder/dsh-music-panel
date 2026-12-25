@@ -93,6 +93,7 @@ var MP_I18N_ZH_SHEET = {
     'sheet.beatSource_hifi': "HiFi 仅使用已有的歌曲分析，当前暂无可用结果",
     'sheet.beatSource_profile': "使用已有的歌曲分析",
     'sheet.beatSource_live': "实时频谱估拍",
+    'sheet.beatAmount': '单项强度',
     'sheet.lyricBeatStrength': '节拍特效强度',
     'sheet.lyricTheme': '舞台配色',
     'sheet.lyricDark': '深色',

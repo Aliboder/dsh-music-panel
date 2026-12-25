@@ -415,6 +415,7 @@ function NowPlaying(props) {
       ),
       // Always mounted: the bottom bar is part of the same persistent console as the panel.
       h(PlayerSheet, {
+            activeStyleId: lyricStyleId,
             open: sheetOpen,
             integrated: true,
             bar: h(NowPlayingCapsule, {

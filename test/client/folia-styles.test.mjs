@@ -159,6 +159,17 @@ test('19 个样式的上游参数、偏好归一化、舞台入口与独立画�
   }
 })
 
+test('随机样式待解析和分包未到时不查空注册项，已显示的花火可单独关闭推镜', () => {
+  const code = readFileSync(join(ROOT, 'src/client/render/folia/folia-stage.js'), 'utf8')
+  const effects = new Function('FOLIA_BG', 'foliaStyleEntry', 'mpLookId', 'MP_BG_MODES',
+    code.slice(0, code.indexOf('function foliaSongHandoff')) + '\nreturn mpStageBeatEffects')(
+    internals.FOLIA_BG, id => styles.FOLIA_STYLE_ENTRIES[id], () => 'common', [])
+  const prefs = { lyricStyle: 'random', lyricBeatEffects: { 'hanabi.beatPulse': { on: false, strength: 1 } } }
+  assert.deepEqual(effects('random', prefs, true), [])
+  assert.deepEqual(effects('hanabi', prefs, false).map(e => e.id), ['hanabi.beatBursts'])
+  assert.equal(effects('hanabi', prefs, true).length, 2)
+})
+
 test('原版节拍注册表按可见场景筛选，轻量模式只取节拍表，不启用分轨或退役效果', () => {
   const active = (mode, behind) => internals.FOLIA_BG.liveBeatEffects({
     smartBeat: { mode: 'on', effects: {} }, visualizerMode: mode,

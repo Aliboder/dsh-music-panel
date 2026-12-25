@@ -12,7 +12,7 @@ function StageBeatControls(props) {
     var timer = setInterval(refresh, 1000)
     return function () { clearInterval(timer) }
   }, [])
-  var mode = mpStyleIdOf(prefs.lyricStyle)
+  var mode = props.activeStyleId || mpStyleIdOf(prefs.lyricStyle)
   var effects = mpStageBeatEffects(mode, prefs, true)
   var settings = prefs.lyricBeatEffects || {}
   var status = effects.length === 0 ? 'unsupported' : !mpStageBeatEffects(mode, prefs, false).length ? 'disabled' : state[0] || 'waiting'
@@ -30,7 +30,7 @@ function StageBeatControls(props) {
       }
       return h(React.Fragment, { key: effect.id },
         props.row(label, h(Switch, { label: label, value: entry.on, onChange: function (value) { update({ on: value }) } })),
-        entry.on && props.row(label, props.stepper(Math.round(entry.strength * 100), 5, function (value) {
+        entry.on && props.row(t('sheet.beatAmount'), props.stepper(Math.round(entry.strength * 100), 5, function (value) {
           update({ strength: Math.min(200, Math.max(0, value)) / 100 })
         })))
     }))
@@ -515,7 +515,9 @@ function createLyricsPane(deps) {
         ),
       ),
       toggle('lyricBeat', 'lyricBeatEnabled', false),
-      prefs.lyricBeatEnabled && h(StageBeatControls, { prefs: prefs, patch: patchDisplay, row: mpPanelRow, stepper: mpScaleStepper }),
+      prefs.lyricBeatEnabled && h(StageBeatControls, {
+        activeStyleId: props && props.activeStyleId, prefs: prefs, patch: patchDisplay, row: mpPanelRow, stepper: mpScaleStepper,
+      }),
       choices('lyricTheme', prefs.lyricColorMode, [['dark', 'lyricDark'], ['light', 'lyricLight']], function (value) { patchDisplay({ lyricColorMode: value }) }),
       choices('lyricTypeface', prefs.lyricFontStyle, [['sans', 'fontSans'], ['serif', 'fontSerif'], ['mono', 'fontMono']], function (value) { patchDisplay({ lyricFontStyle: value }) }),
       choices('lyricIcon', prefs.lyricThemeIcon, [['auto', 'iconAuto'], ['Music', 'iconMusic'], ['Heart', 'iconHeart'], ['Star', 'iconStar'], ['Sparkles', 'iconSparkles']], function (value) { patchDisplay({ lyricThemeIcon: value }) }),
