@@ -2005,11 +2005,19 @@ function __mpPendoloBundle() {
       machiDrumRipple: "machi.drumRipple",
       machiScreenFlash: "machi.screenFlash",
       nebbiaDrizzleRide: "nebbia.drizzleRide",
+      nebbiaSnowRide: "nebbia.snowRide",
       nebbiaAquaBeat: "nebbia.aquaBeat",
       metaphorAnnihilation: "metaphor.annihilation",
       tuneActorBeat: "tune.actorBeat"
     };
-    var smartBeatActive = (settings) => settings !== null && settings !== void 0 && settings.mode !== "off";
+    var LEGACY_BEAT_LIST_EFFECT_IDS = [BEAT_EFFECT_IDS.sonnetLensTear, BEAT_EFFECT_IDS.dioramaRipple];
+    var DRUM_BEAT_EFFECT_IDS = [
+      BEAT_EFFECT_IDS.pendoloDrumhead,
+      BEAT_EFFECT_IDS.temperaInkFlash,
+      BEAT_EFFECT_IDS.machiDrumRipple,
+      BEAT_EFFECT_IDS.machiScreenFlash
+    ];
+    var smartBeatActive = (settings) => settings.mode !== "off";
   
     // folia/src/components/visualizer/pendolo/pendoloParallax.ts
     var DIAL_FACE = 0;

@@ -111,6 +111,14 @@ try {
       console.log(mode, JSON.stringify(result))
       assert.ok(result.width > 0 && (result.canvases || result.text || await layer.locator('img,svg').count()), mode + ' 空舞台')
       assert.equal(result.background.length, ['tune', 'metaphor', 'machi', 'still', 'nebbia'].includes(mode) ? 0 : 1, mode + ' 背景数量')
+      if (mode === 'nebbia') {
+        await page.evaluate(() => show('nebbia', { nebbiaTuning: { ...panel.prefsStore.get().nebbiaTuning, behind: 'snowNight', glass: 'snow' } }))
+        await page.waitForTimeout(1100)
+        assert.ok(await layer.locator('canvas').count())
+        assert.equal(await page.locator('[data-visualizer-background]:not([inert])').count(), 0)
+        await page.evaluate(() => show('nebbia', { nebbiaTuning: { ...panel.prefsStore.get().nebbiaTuning, behind: 'backdrop' } }))
+        await page.locator('[data-visualizer-background="common"]').waitFor({ state: 'attached', timeout: 12000 })
+      }
       if (mode === 'machi') {
         const subtitle = layer.locator('.space-y-2[style*="bottom"]').first()
         await subtitle.waitFor({ state: 'attached', timeout: 12000 })

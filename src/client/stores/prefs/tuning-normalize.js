@@ -94,8 +94,10 @@ function normalizeTuningPrefs(merged) {
     fade: nebbiaFade,
     layouts: nebbiaLayouts,
     scenery: nebbiaScenery,
-    behind: nebbiaChoice('behind', ['night', 'aquarium', 'backdrop']),
-    glass: nebbiaChoice('glass', ['rain', 'dew', 'snow']),
+    behind: nebbiaChoice('behind', ['night', 'snowNight', 'aquarium', 'backdrop']),
+    glass: storedNebbia.glass === undefined
+      ? ({ snowNight: 'snow', aquarium: 'dew' })[storedNebbia.behind] || 'rain'
+      : nebbiaChoice('glass', ['rain', 'dew', 'snow']),
     rain: nebbiaChoice('rain', ['slant', 'straight', 'off']),
     credits: storedNebbia.credits !== false,
     jitter: nebbiaNumber('jitter', 0, 1.5),

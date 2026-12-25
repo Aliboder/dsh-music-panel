@@ -5,6 +5,7 @@
  */
 
 var MP_I18N_EN_SHEET = {
+    'settings.nebbiaBehindSnow': 'Snowy street',
     'sheet.globalLyricsSize': 'Lyric size',
     'sheet.lyricTheme': 'Stage colors',
     'sheet.lyricDark': 'Dark',

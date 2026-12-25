@@ -419,11 +419,19 @@ function __mpBackgroundsBundle() {
             olderKeys: ["cadenze_tuning"],
             // The beam is gone from the style: whatever was stored or is asked for, it stays 0.
             // 分辨率覆盖（#929）：旧存档没有 render 就是全跟随全局，不认识的值回退。
-            read: (stored) => ({ ...DEFAULT_CADENZA_TUNING, ...stored, beamIntensity: 0, render: normalizeLyricRenderOverride(stored.render) }),
-            merge: (held2, patch) => ({ ...held2, ...patch, beamIntensity: 0, render: normalizeLyricRenderOverride(patch.render ?? held2.render) }),
+            // 手写笔画：旧存档没有这一项就是关；只认布尔
+            read: (stored) => ({ ...DEFAULT_CADENZA_TUNING, ...stored, beamIntensity: 0, render: normalizeLyricRenderOverride(stored.render), handwriting: stored.handwriting === true }),
+            merge: (held2, patch) => ({
+              ...held2,
+              ...patch,
+              beamIntensity: 0,
+              render: normalizeLyricRenderOverride(patch.render ?? held2.render),
+              handwriting: typeof patch.handwriting === "boolean" ? patch.handwriting : held2.handwriting === true
+            }),
             resetNotice: "notifications.cadenzaReset",
             // 面板上只有「渲染」一组：「默认」只把它还原，fontScale 这些面板上没有的（只能靠导入得到）留着。
-            reset: (held2, defaults3) => ({ ...held2, render: defaults3.render })
+            // 面板上后来多了手写笔画开关，「默认」也把它还原。
+            reset: (held2, defaults3) => ({ ...held2, render: defaults3.render, handwriting: defaults3.handwriting })
           },
           apply: (props, tuning) => ({ ...props, cadenzaTuning: tuning })
         });
@@ -648,7 +656,9 @@ function __mpBackgroundsBundle() {
               ),
               useLegacyLayout: stored.useLegacyLayout ?? DEFAULT_CLASSIC_TUNING.useLegacyLayout,
               wordSpacing: zeroToTwo(stored.wordSpacing ?? DEFAULT_WORD_SPACING, DEFAULT_WORD_SPACING),
-              avoidOverlap: stored.avoidOverlap ?? DEFAULT_CLASSIC_TUNING.avoidOverlap
+              avoidOverlap: stored.avoidOverlap ?? DEFAULT_CLASSIC_TUNING.avoidOverlap,
+              // 手写笔画：旧存档没有这一项就是关；只认布尔
+              handwriting: stored.handwriting === true
             }),
             merge: (held2, patch) => ({
               enableWordRotation: patch.enableWordRotation ?? held2.enableWordRotation,
@@ -661,7 +671,8 @@ function __mpBackgroundsBundle() {
                 patch.wordSpacing ?? held2.wordSpacing ?? DEFAULT_WORD_SPACING,
                 held2.wordSpacing ?? DEFAULT_WORD_SPACING
               ),
-              avoidOverlap: patch.avoidOverlap ?? held2.avoidOverlap
+              avoidOverlap: patch.avoidOverlap ?? held2.avoidOverlap,
+              handwriting: typeof patch.handwriting === "boolean" ? patch.handwriting : held2.handwriting === true
             }),
             resetNotice: "notifications.classicReset"
           },
@@ -860,7 +871,9 @@ function __mpBackgroundsBundle() {
                 glowIntensity: glowIntensity(stored.glowIntensity ?? DEFAULT_FUME_TUNING.glowIntensity, DEFAULT_FUME_TUNING.glowIntensity),
                 heroScale: heroScale(stored.heroScale ?? DEFAULT_FUME_TUNING.heroScale, DEFAULT_FUME_TUNING.heroScale),
                 // 分辨率覆盖（#929）：旧存档没有这一项就是全跟随全局。
-                render: normalizeLyricRenderOverride(stored.render)
+                render: normalizeLyricRenderOverride(stored.render),
+                // 手写笔画：旧存档没有这一项就是关；只认布尔
+                handwriting: stored.handwriting === true
               };
             },
             merge: (held2, patch) => ({
@@ -875,7 +888,8 @@ function __mpBackgroundsBundle() {
               cameraSpeed: cameraSpeed(patch.cameraSpeed ?? held2.cameraSpeed, held2.cameraSpeed),
               glowIntensity: glowIntensity(patch.glowIntensity ?? held2.glowIntensity, held2.glowIntensity),
               heroScale: heroScale(patch.heroScale ?? held2.heroScale, held2.heroScale),
-              render: normalizeLyricRenderOverride(patch.render ?? held2.render)
+              render: normalizeLyricRenderOverride(patch.render ?? held2.render),
+              handwriting: typeof patch.handwriting === "boolean" ? patch.handwriting : held2.handwriting
             }),
             resetNotice: "notifications.fumeReset"
           },
@@ -1507,9 +1521,9 @@ function __mpBackgroundsBundle() {
         NEBBIA_LAYOUTS = ["ribbon", "lines2", "lines3", "cross", "pillar", "header", "badge", "columns", "orbit"];
         NEBBIA_SCENERY = ["spot", "buildings", "lights", "cars", "road"];
         NEBBIA_RAIN = ["slant", "straight", "off"];
-        NEBBIA_BEHIND = ["night", "aquarium", "backdrop"];
+        NEBBIA_BEHIND = ["night", "snowNight", "aquarium", "backdrop"];
         NEBBIA_GLASS = ["rain", "dew", "snow"];
-        NEBBIA_GLASS_FOR = { night: "rain", aquarium: "dew" };
+        NEBBIA_GLASS_FOR = { night: "rain", snowNight: "snow", aquarium: "dew" };
         NEBBIA_MAX_JELLIES = 24;
         NEBBIA_LIMITS = {
           jitter: { min: 0, max: 1.5 },
@@ -1535,7 +1549,9 @@ function __mpBackgroundsBundle() {
           dewGlint: { min: 0, max: 2 },
           snow: { min: 0, max: 3 },
           snowSize: { min: 0.5, max: 2 },
-          snowMelt: { min: 0.25, max: 3 }
+          snowMelt: { min: 0.25, max: 3 },
+          snowGroundMelt: { min: 0.2, max: 3 },
+          snowGroundLight: { min: 0, max: 1 }
         };
         DEFAULT_NEBBIA_TUNING = {
           render: { scale: "global", antialias: "global" },
@@ -1570,7 +1586,9 @@ function __mpBackgroundsBundle() {
           dewGlint: 1,
           snow: 1,
           snowSize: 1,
-          snowMelt: 1
+          snowMelt: 1,
+          snowGroundMelt: 1,
+          snowGroundLight: 0.55
         };
       }
     });
@@ -1681,7 +1699,9 @@ function __mpBackgroundsBundle() {
             useSemanticLayout: values.useSemanticLayout ?? base.useSemanticLayout,
             staggerMin: Math.min(rawMin, rawMax),
             staggerMax: Math.max(rawMin, rawMax),
-            avoidOverlap: values.avoidOverlap ?? base.avoidOverlap
+            avoidOverlap: values.avoidOverlap ?? base.avoidOverlap,
+            // 手写笔画：旧存档没有这一项就是关；只认布尔
+            handwriting: typeof values.handwriting === "boolean" ? values.handwriting : base.handwriting === true
           };
         };
         tuning_default13 = defineVisualizerTuning({
@@ -8796,10 +8816,18 @@ function __mpBackgroundsBundle() {
       machiDrumRipple: "machi.drumRipple",
       machiScreenFlash: "machi.screenFlash",
       nebbiaDrizzleRide: "nebbia.drizzleRide",
+      nebbiaSnowRide: "nebbia.snowRide",
       nebbiaAquaBeat: "nebbia.aquaBeat",
       metaphorAnnihilation: "metaphor.annihilation",
       tuneActorBeat: "tune.actorBeat"
     };
+    var LEGACY_BEAT_LIST_EFFECT_IDS = [BEAT_EFFECT_IDS.sonnetLensTear, BEAT_EFFECT_IDS.dioramaRipple];
+    var DRUM_BEAT_EFFECT_IDS = [
+      BEAT_EFFECT_IDS.pendoloDrumhead,
+      BEAT_EFFECT_IDS.temperaInkFlash,
+      BEAT_EFFECT_IDS.machiDrumRipple,
+      BEAT_EFFECT_IDS.machiScreenFlash
+    ];
   
     // folia/src/components/visualizer/backgrounds/latent/LatentBackground.tsx
     var MAX_SHADER_PIXELS = 1280 * 720;
