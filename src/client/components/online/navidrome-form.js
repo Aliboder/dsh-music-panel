@@ -76,6 +76,7 @@ function useNavidromeForm(provider) {
       setPassword('')
       setPhase('idle')
       setNotice(provider === 'fnmusic' ? t('online.loginSuccess') : t('online.navidromeOk', { version: (result && result.serverVersion) || 'ok' }))
+      resetOnlineAccountData()
       await loadProviders()
       showToast(t('online.loginSuccess'))
     } catch (error) {

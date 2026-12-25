@@ -327,7 +327,6 @@ function setSource(source) {
     playlists: [],
     playlistsPhase: 'idle',
     playlistsProvider: '',
-    liked: {},
     playlistId: '',
     playlistName: '',
     playlistSongs: [],

@@ -1,0 +1,309 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import vm from 'node:vm'
+
+const source = file => readFileSync(new URL('../../src/client/' + file, import.meta.url), 'utf8')
+const script = new vm.Script([
+  source('stores/store.js').split('var useStore =')[0],
+  ...['components/online/store.js', 'components/online/playlist.js', 'components/online/login.js',
+    'services/player/effects/likes.bundle.js', 'services/player/effects/likes.js'].map(source),
+].join('\n'))
+const turn = () => new Promise(resolve => setImmediate(resolve))
+function delayed() {
+  let resolve, reject
+  const promise = new Promise((yes, no) => { resolve = yes; reject = no })
+  return { promise, resolve, reject }
+}
+function fixture(provider = 'netease', size = 3) {
+  const data = new Set(Array.from({ length: size }, (_, i) => String(i + 1)))
+  const row = id => ({ provider, id: String(id), title: 'Track ' + id })
+  const track = id => ({ ...row(id), path: 'online:' + provider + ':' + id, onlineId: String(id), onlineProvider: provider })
+  const card = { provider, id: '999', isLike: true, name: 'My Music', trackCount: size }
+  const info = { loggedIn: true, user: { id: 'u1' }, capabilities: { likes: true, likeWrite: true } }
+  const writes = [], events = [], notices = []
+  const ctx = vm.createContext({
+    API: '', storageGet: (_, d) => d, artistLoadToken: 0, AbortController, setTimeout, clearTimeout,
+    showToast: text => notices.push(text), t: x => x, errorText: e => e.message,
+    getJson: async url => {
+      const { pathname, searchParams: params } = new URL(url, 'http://localhost/')
+      events.push(pathname)
+      if (pathname === '/online/providers') return { providers: { [provider]: info } }
+      if (pathname === '/online/my-playlists') return { playlists: [{ ...card, trackCount: data.size }] }
+      if (pathname === '/online/liked-ids') {
+        if (params.has('count')) return { count: data.size }
+        return { ids: Array.from(data, id => track(id).path), whole: true, canCount: true }
+      }
+      assert.equal(pathname, '/online/playlist-songs')
+      const offset = +params.get('offset')
+      const songs = Array.from(data).slice(offset, offset + 100).map(row)
+      const nextOffset = offset + songs.length
+      return { songs, nextOffset, trackCount: data.size, hasMore: nextOffset < data.size }
+    },
+    postJson: async (path, body) => {
+      assert.equal(path, 'online/like')
+      events.push(path)
+      writes.push(body.on)
+      if (body.on) data.add(body.song.onlineId)
+      else data.delete(body.song.onlineId)
+      return { liked: body.on }
+    },
+  })
+  script.runInContext(ctx)
+  const state = () => ctx.onlineStore.get()
+  ctx.onlineStore.set({ provider, providers: { [provider]: info }, playlistsProvider: provider, playlists: [card] })
+  const shown = () => Array.from(state().playlistSongs, song => song.id)
+  const heart = id => ctx.likeStateOf(track(id))
+  const open = () => ctx.openOnlinePlaylist(card, true, provider)
+  return { ctx, provider, card, data, row, track, info, events, writes, notices, state, shown, heart, open }
+}
+
+test('先等平台确认，再就地移除，强制重载不复活，收藏后立即出现', async () => {
+  const f = fixture()
+  await f.open()
+  const wait = delayed()
+  const send = f.ctx.postJson
+  f.ctx.postJson = async (...args) => { await wait.promise; return send(...args) }
+  f.events.length = 0
+  const done = f.heart(1).onLike()
+  assert.equal(f.heart(1).isLiked, false)
+  assert.deepEqual(f.shown(), ['1', '2', '3'])
+  assert.deepEqual(f.events, [])
+  wait.resolve()
+  await done
+  assert.deepEqual(f.events, ['online/like'])
+  assert.deepEqual(f.shown(), ['2', '3'])
+  assert.equal(f.state().playlists[0].trackCount, 2)
+  assert.equal(f.state().playlistTrackCount, 2)
+  await f.open()
+  assert.deepEqual(f.shown(), ['2', '3'])
+  await f.heart(1).onLike()
+  assert.equal(f.heart(1).isLiked, true)
+  assert.deepEqual(f.shown(), ['1', '2', '3'])
+})
+
+test('快速点击合并写入，失败回退到已经确认的操作，每轮只提示一次', async () => {
+  const f = fixture()
+  await f.open()
+  const wait = delayed()
+  f.ctx.postJson = async (_, body) => {
+    f.writes.push(body.on)
+    if (body.on) throw new Error('offline')
+    await wait.promise
+  }
+  const first = f.heart(2).onLike()
+  for (const n of [1, 2, 3]) assert.equal(f.heart(2).onLike(), first)
+  assert.deepEqual(f.writes, [false])
+  assert.equal(f.heart(2).isLiked, true)
+  wait.resolve()
+  await first
+  assert.deepEqual(f.writes, [false, true])
+  assert.deepEqual(f.notices, ['offline'])
+  assert.equal(f.heart(2).isLiked, false)
+  assert.deepEqual(f.shown(), ['1', '3'])
+  f.ctx.postJson = async () => { throw new Error('denied') }
+  await f.heart(1).onLike()
+  assert.equal(f.heart(1).isLiked, true)
+  assert.deepEqual(f.shown(), ['1', '3'])
+})
+
+test('旧分页和迟到的收藏读取都不能恢复已取消项，千首歌单后续页不重不漏', async () => {
+  const f = fixture('netease', 1001)
+  await f.open()
+  const original = f.ctx.getJson
+  const slow = delayed()
+  f.ctx.getJson = async url => { const body = await original(url); await slow.promise; return body }
+  const oldPage = f.ctx.loadMoreOnlinePlaylist()
+  const oldLikes = f.ctx.loadLikedIds(f.provider)
+  await f.heart(50).onLike()
+  assert.equal(f.state().playlistNextOffset, 99)
+  slow.resolve()
+  await Promise.all([oldPage, oldLikes])
+  assert.equal(f.heart(50).isLiked, false)
+  assert.equal(f.ctx.playlistCache.size, 0)
+  for (let n = 0; n < 12 && f.state().playlistHasMore; n++) await f.ctx.loadMoreOnlinePlaylist()
+  assert.deepEqual(f.shown(), [...f.data])
+  assert.equal(f.state().playlistTrackCount, 1000)
+})
+
+test('短暂读到平台旧数据时仍保留用户操作，最后一首取消后数量为零', async () => {
+  const f = fixture('netease', 1)
+  await f.open()
+  await f.heart(1).onLike()
+  f.data.add('1')
+  await f.open()
+  assert.equal(f.heart(1).isLiked, false)
+  assert.deepEqual(f.shown(), [])
+  assert.equal(f.state().playlistTrackCount, 0)
+})
+
+test('部分读取不清除未返回项，QQ 优先核对播放中曲目，核对结果能明确取消', async () => {
+  const f = fixture('qq')
+  await f.ctx.loadLikedIds('qq')
+  const checked = []
+  f.ctx.getJson = async url => {
+    const checks = new URL(url, 'http://localhost/').searchParams.getAll('check')
+    if (!checks.length) return { ids: ['1'], whole: false, canCheck: true }
+    checked.push(...checks)
+    return { states: { 2: false, 4: true } }
+  }
+  await f.ctx.loadLikedIds('qq')
+  assert.equal(f.heart(2).isLiked, true)
+  f.ctx.checkPlayingLikes([f.track(2), f.track(4), f.track(4)], 1)
+  await turn()
+  assert.deepEqual(checked, ['4', '2'])
+  assert.equal(f.heart(2).isLiked, false)
+  assert.equal(f.heart(3).isLiked, true)
+  assert.equal(f.heart(4).isLiked, true)
+})
+
+test('账号切换、清空数据后不接收旧账号的写回或旧分页', async () => {
+  const f = fixture()
+  await f.open()
+  const wait = delayed()
+  f.ctx.postJson = () => wait.promise
+  const old = f.heart(9).onLike()
+  f.ctx.resetOnlineAccountData()
+  assert.equal(f.ctx.onlineLikeAccounts.size, 0)
+  assert.equal(f.ctx.playlistCache.size, 0)
+  f.ctx.onlineStore.set({ providers: { netease: { ...f.info, user: { id: 'u2' } } } })
+  await f.ctx.loadLikedIds('netease')
+  wait.resolve()
+  await old
+  assert.equal(f.heart(9).isLiked, false)
+  assert.equal(f.heart(1).isLiked, true)
+  assert.deepEqual(f.shown(), [])
+})
+
+test('普通歌单、其他平台和播放队列保持原样，不支持写入的音源不发请求', async () => {
+  const f = fixture()
+  const queue = Object.freeze([Object.freeze(f.track(1))])
+  f.ctx.player = { getSnapshot: () => ({ queue, index: 0 }) }
+  const original = { id: 'ordinary', name: '我喜欢的摇滚', isLike: false, trackCount: 3 }
+  f.ctx.onlineStore.set({ playlists: [original, f.card] })
+  await f.ctx.loadLikedIds('netease')
+  await f.ctx.openOnlinePlaylist(original, true)
+  await f.heart(1).onLike()
+  assert.deepEqual(f.shown(), ['1', '2', '3'])
+  assert.equal(f.ctx.player.getSnapshot().queue, queue)
+  assert.equal(f.state().playlists[0].trackCount, 3)
+  assert.equal(f.state().playlists[1].trackCount, 2)
+  f.ctx.onlineStore.set({ providers: { netease: f.info, lxmusic: { loggedIn: true, capabilities: {} } } })
+  const unsupported = f.ctx.likeStateOf({ onlineProvider: 'lxmusic', onlineId: '1' })
+  assert.equal(unsupported.disabled, true)
+  unsupported.onLike()
+  assert.deepEqual(f.writes, [false])
+})
+
+test('返回窗口检查数量，有变化才同步，连续回到首页不重复读', async () => {
+  const f = fixture()
+  await f.open()
+  f.data.delete('2')
+  f.events.length = 0
+  f.ctx.checkLikeMoment('window-returned')
+  await turn()
+  f.ctx.checkLikeMoment('home-entered')
+  await turn()
+  assert.equal(f.heart(2).isLiked, false)
+  assert.deepEqual(f.shown(), ['1', '3'])
+  assert.equal(f.events.filter(name => name === '/online/liked-ids').length, 2)
+})
+
+test('超时会中止请求，迟到的成功不改变红心、曲目和数量', async () => {
+  const f = fixture()
+  await f.open()
+  const wait = delayed()
+  let signal
+  f.ctx.postJson = (_, body, options) => { signal = options.signal; return wait.promise }
+  f.ctx.setTimeout = (fn, ms) => setTimeout(fn, ms === 20000 ? 5 : ms)
+  const outcome = await f.heart(1).onLike()
+  assert.equal(outcome.ok, false)
+  assert.equal(signal.aborted, true)
+  wait.resolve({ liked: false })
+  await turn()
+  assert.equal(f.heart(1).isLiked, true)
+  assert.deepEqual(f.shown(), ['1', '2', '3'])
+  assert.equal(f.state().playlists[0].trackCount, 3)
+  assert.equal(f.notices.length, 1)
+})
+
+test('播放条跨来源操作时，不修改当前来源同编号的歌曲和歌单', async () => {
+  const f = fixture()
+  await f.open()
+  f.ctx.onlineStore.set({
+    providers: { netease: f.info, qq: f.info }, provider: 'qq', playlistsProvider: 'qq',
+    playlists: [{ ...f.card, provider: 'qq' }], playlistSongs: [{ provider: 'qq', id: '1' }],
+  })
+  const send = f.ctx.postJson
+  f.ctx.postJson = (url, body) => { assert.equal(body.provider, 'netease'); return send(url, body) }
+  await f.heart(1).onLike()
+  assert.deepEqual(f.shown(), ['1'])
+  assert.equal(f.state().playlists[0].trackCount, 3)
+  assert.equal(f.heart(1).isLiked, false)
+})
+
+test('刚收藏就刷新时，旧详情不能吞掉新行。平台排在末尾时继续加载不漏歌', async () => {
+  const f = fixture('netease', 201)
+  await f.open()
+  await f.heart(202).onLike()
+  assert.equal(f.state().playlistNextOffset, 100)
+  f.data.delete('202')
+  await f.open()
+  assert.equal(f.shown()[0], '202')
+  f.data.add('202')
+  for (let i = 0; i < 3 && f.state().playlistHasMore; i++) await f.ctx.loadMoreOnlinePlaylist()
+  assert.deepEqual(f.shown(), ['202', ...Array.from(f.data).slice(0, 201)])
+  assert.equal(f.state().playlistTrackCount, 202)
+})
+
+test('完整读取晚于旧详情时移除过期行，刷新时更早的完整读取不覆盖新结果', async () => {
+  const f = fixture()
+  await f.open()
+  const get = f.ctx.getJson
+  const old = delayed(), fresh = delayed()
+  f.ctx.getJson = url => url.includes('liked-ids') ? old.promise : get(url)
+  const pending = f.ctx.loadLikedIds('netease')
+  f.ctx.getJson = url => url.includes('liked-ids') ? fresh.promise : get(url)
+  await f.open()
+  fresh.resolve({ whole: true, ids: ['1', '3'] })
+  await turn()
+  old.resolve({ whole: true, ids: ['1', '2', '3'] })
+  await pending
+  assert.deepEqual(f.shown(), ['1', '3'])
+  assert.equal(f.heart(2).isLiked, false)
+})
+
+test('读到空列表先向平台查数量，同样是零才接受清空', async () => {
+  const f = fixture()
+  await f.open()
+  let count = 3
+  f.ctx.getJson = async url => url.includes('count=1') ? { count } : { ids: [], whole: true, canCount: true }
+  await f.ctx.loadLikedIds('netease')
+  assert.equal(f.heart(1).isLiked, true)
+  assert.deepEqual(f.shown(), ['1', '2', '3'])
+  count = 0
+  await f.ctx.loadLikedIds('netease')
+  assert.equal(f.heart(1).isLiked, false)
+  assert.deepEqual(f.shown(), [])
+})
+
+test('清空时取消重试，旧账号状态、歌曲页和缓存都不能重新写回', async () => {
+  const f = fixture()
+  const slow = delayed()
+  const get = f.ctx.getJson
+  f.ctx.getJson = async url => { await slow.promise; return get(url) }
+  const status = f.ctx.loadProviders()
+  const page = f.open()
+  let retried = false
+  f.ctx.playlistRetryTimer = setTimeout(() => { retried = true }, 0)
+  f.ctx.providersRetryTimer = setTimeout(() => { retried = true }, 0)
+  f.ctx.resetOnlineAccountData()
+  slow.resolve()
+  await Promise.all([status, page])
+  await new Promise(resolve => setTimeout(resolve, 5))
+  assert.equal(retried, false)
+  assert.equal(f.ctx.playlistCache.size, 0)
+  assert.equal(f.ctx.onlineLikeAccounts.size, 0)
+  assert.equal(f.state().providers.netease, undefined)
+  assert.deepEqual(f.shown(), [])
+})

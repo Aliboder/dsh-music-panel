@@ -37,12 +37,13 @@ async function getJson(url, options) {
   return body
 }
 
-function postJson(url, payload) {
+function postJson(url, payload, options) {
   return fetch(url, {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify(payload === undefined ? {} : payload),
+    ...(options && options.signal ? { signal: options.signal } : {}),
   }).then(function (response) {
     return response
       .json()

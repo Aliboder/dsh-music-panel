@@ -91,6 +91,8 @@ var providersRetryCount = 0
 var playlistRetryTimer = null
 var playlistRetryCount = 0
 var playlistLoadToken = 0
+var providersLoadToken = 0
+var playlistViewVersion = 0
 var playlistCache = new Map()
 var playlistInflight = new Map()
 var PLAYLIST_CACHE_TTL = 60 * 1000
@@ -123,32 +125,22 @@ function mergePlaylists(previous, incoming) {
   return merged
 }
 
-/** Re-read the likes playlist after a cloud like/unlike from any surface. */
-function refreshLikedPlaylist(delta) {
-  var state = onlineStore.get()
-  var liked = (state.playlists || []).find(function (item) {
-    return item.isLike === true
-  }) || (state.playlists || []).find(function (item) {
-    return item.kind === 'default' || item.isDefault === true
-  })
-  if (liked) {
-    var count = Math.max(0, (Number(liked.trackCount) || 0) + (Number(delta) || 0))
-    var playlists = (state.playlists || []).map(function (item) {
-      return String(item.id) === String(liked.id) ? Object.assign({}, item, { trackCount: count }) : item
-    })
-    onlineStore.set({ playlists: playlists, playlistsRefreshing: true })
-    if (String(state.playlistId) === String(liked.id)) void openOnlinePlaylist(Object.assign({}, liked, { trackCount: count }), true)
-  }
-  void loadMyPlaylists(state.provider)
-}
-
 function resetOnlineAccountData() {
+  if (providersRetryTimer !== null) clearTimeout(providersRetryTimer)
+  if (playlistRetryTimer !== null) clearTimeout(playlistRetryTimer)
+  providersRetryTimer = playlistRetryTimer = null
+  providersRetryCount = playlistRetryCount = 0
+  providersLoadToken += 1
+  playlistViewVersion += 1
+  forgetOnlineLikes()
   playlistLoadToken += 1
   onlineSearchToken += 1
   artistLoadToken += 1
   playlistCache.clear()
   playlistInflight.clear()
   onlineStore.set({
+    providers: {},
+    providersPhase: 'idle',
     playlistsPhase: 'idle',
     playlistsRefreshing: false,
     playlistsProvider: '',

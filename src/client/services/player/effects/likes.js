@@ -1,115 +1,214 @@
 /**
- * 喜欢 / 收藏 — one model for both kinds of track, like Folia's `SongLike`.
- *
- * Folia keeps a single `{ isLiked, onLike, disabled, disabledReason }` and lets the
- * owner decide the write: the local library for a downloaded file, the provider
- * account for a streaming track. This plugin grew three copies of that logic (the
- * bar, the online lists, the player card), each with a different state source, so
- * the heart could disagree with itself. This is the single producer they all use.
+ * 账号只保存本次登录的确认结果。按键合并、旧读取保护、局部核对与回到窗口时的
+ * 数量检查由 Folia 处理。这里负责在线曲目键、Host HTTP 和界面通知。
  */
+var onlineLikeAccounts = new Map()
 
-function isProviderLoggedIn(provider) {
-  var store = onlineStore.get()
-  var entry = (store.providers || {})[provider]
-  return Boolean(entry && entry.loggedIn === true)
+function onlineLikeUser(info) {
+  if (!info || !info.loggedIn) return ''
+  return JSON.stringify([info.server || '', String((info.user && info.user.id) || info.accountId || info.nickname || '')])
 }
 
-/** `SongLike` for a track. Local reads the favorites map; online reads the liked map. */
-function likeStateOf(track, favoriteSet) {
-  if (track === null || track === undefined) {
-    return { isLiked: false, disabled: true, reason: '', onLike: function () {} }
+function likeMediaId(provider, value) {
+  var key = String(value == null ? '' : value)
+  var prefix = 'online:' + provider + ':'
+  if (key.indexOf(prefix) === 0) key = key.slice(prefix.length)
+  return provider === 'kugouLite' ? key.toLowerCase() : key
+}
+
+function likeAccountCurrent(account) {
+  return onlineLikeAccounts.get(account.provider) === account &&
+    onlineLikeUser(onlineStore.get().providers[account.provider]) === account.userId
+}
+
+function publishLikes(account) {
+  if (!likeAccountCurrent(account)) return
+  var liked = Object.assign({}, onlineStore.get().liked)
+  liked[account.provider] = { ids: account.ids, wanted: account.wanted }
+  onlineStore.set({ liked: liked })
+}
+
+function forgetOnlineLikes(provider) {
+  var liked = Object.assign({}, onlineStore.get().liked)
+  onlineLikeAccounts.forEach(function (account, id) {
+    if (provider && provider !== id) return
+    onlineLikeAccounts.delete(id)
+    account.presses.forget()
+    delete liked[id]
+  })
+  onlineStore.set({ liked: provider ? liked : {} })
+}
+
+function onlineLikeAccount(provider) {
+  var info = onlineStore.get().providers[provider]
+  var userId = onlineLikeUser(info)
+  var existing = onlineLikeAccounts.get(provider)
+  if (existing && existing.userId === userId) return existing
+  if (existing) forgetOnlineLikes(provider)
+  if (!userId || !info.capabilities || !info.capabilities.likes) return null
+  var account = {
+    provider: provider, userId: userId, ids: new Set(), wanted: {},
+    order: 0, newest: 0, loading: null, canCount: false, canCheck: false,
   }
-  if (track.onlineProvider) {
-    var liked = onlineStore.get().liked || {}
-    var loggedIn = isProviderLoggedIn(track.onlineProvider)
-    return {
-      isLiked: liked[track.path] === true,
-      disabled: !loggedIn,
-      reason: loggedIn ? '' : t('sheet.loginToLike'),
-      onLike: function () {
-        toggleLikeTrack(track)
-      },
+  account.presses = MPOnlineLikes.createLikePresses({
+    name: provider,
+    onChange: function (wanted) { account.wanted = wanted; publishLikes(account) },
+  })
+  account.checks = MPOnlineLikes.createLikedChecks({
+    signedIn: function () { return likeAccountCurrent(account) ? userId : null },
+    asker: function () {
+      if (!account.canCheck) return null
+      return async function (ids) {
+        var query = ids.map(function (id) { return '&check=' + encodeURIComponent(id) }).join('')
+        var body = await readLikeData(provider, query)
+        return body.states
+      }
+    },
+    beginLikedRead: function () { return beginOnlineLikeRead(account) },
+    applyLikedCheck: function (read, yes, no) { applyOnlineLikeRead(read, yes, false, no) },
+  })
+  account.moment = MPOnlineLikes.createAccountMoments({
+    account: function () { return likeAccountCurrent(account) ? { userId: userId, likedHeld: account.ids.size } : null },
+    likedCount: function () {
+      if (account.canCount && !account.loading) return readLikeData(provider, '&count=1').then(function (body) { return body.count })
+    },
+    readLikedWhole: function (_, user, countedEmpty) {
+      if (!likeAccountCurrent(account)) return Promise.resolve(false)
+      return loadLikedIds(provider, { countedEmpty: countedEmpty, refreshList: true })
+    },
+    now: Date.now,
+  })
+  onlineLikeAccounts.set(provider, account)
+  return account
+}
+
+function beginOnlineLikeRead(account) {
+  return { account: account, userId: account.userId, beganAt: Date.now(), order: ++account.order }
+}
+
+function applyOnlineLikeRead(read, ids, whole, notKept) {
+  var account = read.account
+  if (!likeAccountCurrent(account)) return null
+  var result = MPOnlineLikes.keptAfterRead({
+    read: read, answer: { ids: ids, whole: whole }, notKept: notKept || [],
+    held: Array.from(account.ids), signedInUserId: account.userId,
+    newestApplied: account.newest, touchedSince: account.presses.touchedSince,
+  })
+  if (result.refused) return null
+  if (whole) account.newest = read.order
+  if (result.added || result.removed) {
+    var before = account.ids
+    account.ids = new Set(result.ids)
+    publishLikes(account)
+    if (result.removed) removeMissingLikedRows(account, before)
+  }
+  return result
+}
+
+function readLikeData(provider, query) {
+  var url = API + 'online/liked-ids?provider=' + encodeURIComponent(provider) + (query || '')
+  return MPOnlineLikes.answeredWithin(getJson(url), MPOnlineLikes.ANSWER_LIMIT_MS)
+}
+
+function loadLikedIds(provider, options) {
+  var account = onlineLikeAccount(provider)
+  if (!account) return Promise.resolve(false)
+  options = options || {}
+  if (account.loading && !options.force) return account.loading
+  var read = beginOnlineLikeRead(account)
+  var request = (async function () {
+    var body = await readLikeData(provider)
+    if (!likeAccountCurrent(account) || !Array.isArray(body.ids)) return false
+    var ids = body.ids.map(function (id) { return likeMediaId(provider, id) }).filter(Boolean)
+    var whole = body.whole === true
+    read.countedEmpty = options.countedEmpty === true
+    if (whole && !ids.length && account.ids.size && !read.countedEmpty && body.canCount) {
+      read.countedEmpty = (await readLikeData(provider, '&count=1')).count === 0
     }
+    var result = applyOnlineLikeRead(read, ids, whole)
+    if (!result) return false
+    account.canCheck = !whole && body.canCheck === true
+    account.canCount = body.canCount === true
+    account.checks.likedRead(provider, account.userId, whole)
+    if (!whole && account.canCheck && typeof player !== 'undefined') {
+      var snap = player.getSnapshot()
+      checkPlayingLikes(snap.queue, snap.index)
+    }
+    if (options.refreshList && (result.added || result.removed)) refreshAccountLikedList(provider)
+    return whole && result.pressed.size === 0
+  })().finally(function () { if (account.loading === request) account.loading = null })
+  account.loading = request
+  return request
+}
+
+// 只核对读到部分收藏的平台。Folia 自行去重并将待查歌曲按每批 50 首切分。
+function checkPlayingLikes(queue, index) {
+  if (!Array.isArray(queue)) return
+  onlineLikeAccounts.forEach(function (account, provider) {
+    if (!account.canCheck) return
+    var songs = []
+    function add(track) {
+      if (track && track.onlineProvider === provider && track.onlineId) songs.push({ providerId: provider, mediaId: track.onlineId })
+    }
+    add(queue[index])
+    queue.forEach(add)
+    account.checks.songsInPlay(songs)
+  })
+}
+
+function checkLikeMoment(moment) {
+  onlineLikeAccounts.forEach(function (account) {
+    if (account.canCount) void account.moment(moment, account.provider)
+  })
+}
+
+function likeStateOf(track, favoriteSet) {
+  if (!track) return { isLiked: false, disabled: true, reason: '', onLike: function () {} }
+  var provider = track.onlineProvider
+  var isLiked = Boolean(favoriteSet && favoriteSet[track.path] === true)
+  var reason = ''
+  if (provider) {
+    var info = onlineStore.get().providers[provider]
+    var data = onlineStore.get().liked[provider]
+    var id = likeMediaId(provider, track.onlineId || track.path)
+    isLiked = !!data && (Object.prototype.hasOwnProperty.call(data.wanted, id) ? data.wanted[id] : data.ids.has(id))
+    if (!info || !info.capabilities || !info.capabilities.likeWrite || !info.capabilities.likes) reason = t('p3.onlineWriteUnsupported')
+    else if (!info.loggedIn) reason = t('sheet.loginToLike')
   }
   return {
-    isLiked: Boolean(favoriteSet && favoriteSet[track.path] === true),
-    disabled: false,
-    reason: '',
-    onLike: function () {
-      toggleLikeTrack(track)
-    },
+    isLiked: isLiked, disabled: !!reason, reason: reason,
+    onLike: function () { return toggleLikeTrack(track) },
   }
 }
 
-/**
- * Toggle like. Online is optimistic — the heart flips now and reverts if the
- * provider rejects the write — because that is what Folia's onLike does and a
- * round trip is visible at these latencies.
- */
-function toggleLikeTrack(track) {
-  if (track === null || track === undefined) return
-  if (!track.onlineProvider) {
-    if (typeof track.path === 'string' && track.path !== '') void toggleFavorite(track.path)
+function toggleLikeTrack(track, requested) {
+  if (!track) return
+  var provider = track.onlineProvider
+  if (!provider) {
+    if (track.path) void toggleFavorite(track.path)
     return
   }
-  if (!isProviderLoggedIn(track.onlineProvider)) {
-    showToast(t('sheet.loginToLike'))
-    return
-  }
-  var path = track.path
-  var liked = onlineStore.get().liked || {}
-  var next = liked[path] !== true
-  var optimistic = Object.assign({}, liked)
-  if (next) optimistic[path] = true
-  else delete optimistic[path]
-  onlineStore.set({ liked: optimistic })
-  if (typeof refreshLikedPlaylist === 'function') refreshLikedPlaylist(next ? 1 : -1)
-  postJson(API + 'online/like', { provider: track.onlineProvider, song: track, on: next }).catch(function (error) {
-    var revert = Object.assign({}, onlineStore.get().liked || {})
-    if (next) delete revert[path]
-    else revert[path] = true
-    onlineStore.set({ liked: revert })
-    if (typeof refreshLikedPlaylist === 'function') refreshLikedPlaylist(next ? -1 : 1)
-    showToast(errorText(error))
+  var state = likeStateOf(track)
+  if (state.disabled) { showToast(state.reason); return }
+  var account = onlineLikeAccount(provider)
+  var id = likeMediaId(provider, track.onlineId || track.path)
+  if (!account || !id) return
+  var before = account.ids.has(id)
+  var next = typeof requested === 'boolean' ? requested : !state.isLiked
+  var press = account.presses.press(id, next, async function (on, signal) {
+    await postJson(API + 'online/like', { provider: provider, song: track, on: on }, { signal: signal })
+    if (signal.aborted || !likeAccountCurrent(account)) return
+    account.ids = new Set(account.ids)
+    if (on) account.ids.add(id)
+    else account.ids.delete(id)
+    publishLikes(account)
   })
-}
-
-var likedIdLoads = {}
-
-/**
- * Fill the liked map for one provider. The Host returns full client paths
- * ("online:<provider>:<id>") so the map is keyed exactly like track.path; raw
- * provider ids are normalized too, because provider adapters differ.
- *
- * The map is merged per provider instead of replaced: several accounts can be
- * connected at once, and a slow response for one provider must not erase
- * another provider's hearts. In-flight loads are shared so repeated
- * loadProviders calls do not fan out duplicate requests.
- */
-function loadLikedIds(provider) {
-  var id = String(provider || '')
-  if (id === '') return Promise.resolve({})
-  if (likedIdLoads[id]) return likedIdLoads[id]
-  var request = getJson(API + 'online/liked-ids?provider=' + encodeURIComponent(id)).then(function (body) {
-    var current = onlineStore.get().liked || {}
-    var prefix = 'online:' + id + ':'
-    var map = Object.assign({}, current)
-    Object.keys(map).forEach(function (path) {
-      if (path.indexOf(prefix) === 0) delete map[path]
-    })
-    ;(Array.isArray(body.ids) ? body.ids : []).forEach(function (key) {
-      var path = String(key || '')
-      if (path === '') return
-      if (path.indexOf('online:') !== 0) path = prefix + path
-      map[path] = true
-    })
-    onlineStore.set({ liked: map })
-    return map
+  // 同一轮只调整一次列表。中间成功、最后失败时保留最后一次已确认的状态。
+  if (!press.joined) void press.settled.then(function (outcome) {
+    if (!likeAccountCurrent(account)) return
+    var confirmed = outcome.ok ? outcome.liked : outcome.confirmed
+    if (confirmed !== undefined && (confirmed !== before || requested === false)) commitLikedTrack(provider, track, confirmed)
+    if (!outcome.ok) showToast(errorText(outcome.error))
   })
-  likedIdLoads[id] = request
-  request.then(
-    function () { delete likedIdLoads[id] },
-    function () { delete likedIdLoads[id] },
-  )
-  return request
+  return press.settled
 }

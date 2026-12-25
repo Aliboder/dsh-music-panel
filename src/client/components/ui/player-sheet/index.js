@@ -202,6 +202,7 @@ function PlayerSheetInner(props) {
       size: 17,
       title: label,
       active: active === true,
+      disabled: key === 'favorite' && likeInfo !== null && likeInfo.disabled === true,
       onClick: function (event) {
         event.stopPropagation()
         if (typeof props.onAction === 'function') props.onAction(key)
@@ -321,7 +322,7 @@ function PlayerSheetInner(props) {
       // DSH IconButton for the like state (active is the accent), 收藏 and the device.
       iconButton(
         'favorite',
-        likeInfo !== null && likeInfo.disabled === true ? String(likeInfo.reason || '') || t('page.favorite') : t('page.favorite'),
+        likeInfo && likeInfo.disabled ? likeInfo.reason : favorite ? t('page.unfavorite') : t('page.favorite'),
         favorite ? 'heartFill' : 'heart',
         favorite,
       ),
@@ -510,7 +511,8 @@ function PlayerSheetInner(props) {
       {
         type: 'button',
         className: 'mp-card-like',
-        title: t('page.favorite'),
+        title: likeInfo && likeInfo.disabled ? likeInfo.reason : favorite ? t('page.unfavorite') : t('page.favorite'),
+        disabled: likeInfo !== null && likeInfo.disabled === true,
         onClick: function (event) {
           event.stopPropagation()
           if (typeof props.onAction === 'function') props.onAction('favorite')

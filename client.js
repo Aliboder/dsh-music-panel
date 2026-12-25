@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.5"
-    var CLIENT_BUILD = "31ddad42cd01"
+    var CLIENT_BUILD = "d63aba9a95a6"
 
     // ── src/client/app/runtime.js
     /**
@@ -19849,12 +19849,13 @@ window.__ModuleLoader__.load({
       return body
     }
 
-    function postJson(url, payload) {
+    function postJson(url, payload, options) {
       return fetch(url, {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify(payload === undefined ? {} : payload),
+        ...(options && options.signal ? { signal: options.signal } : {}),
       }).then(function (response) {
         return response
           .json()
@@ -30673,7 +30674,6 @@ window.__ModuleLoader__.load({
         playlists: [],
         playlistsPhase: 'idle',
         playlistsProvider: '',
-        liked: {},
         playlistId: '',
         playlistName: '',
         playlistSongs: [],
@@ -38288,6 +38288,8 @@ window.__ModuleLoader__.load({
     var playlistRetryTimer = null
     var playlistRetryCount = 0
     var playlistLoadToken = 0
+    var providersLoadToken = 0
+    var playlistViewVersion = 0
     var playlistCache = new Map()
     var playlistInflight = new Map()
     var PLAYLIST_CACHE_TTL = 60 * 1000
@@ -38320,32 +38322,22 @@ window.__ModuleLoader__.load({
       return merged
     }
 
-    /** Re-read the likes playlist after a cloud like/unlike from any surface. */
-    function refreshLikedPlaylist(delta) {
-      var state = onlineStore.get()
-      var liked = (state.playlists || []).find(function (item) {
-        return item.isLike === true
-      }) || (state.playlists || []).find(function (item) {
-        return item.kind === 'default' || item.isDefault === true
-      })
-      if (liked) {
-        var count = Math.max(0, (Number(liked.trackCount) || 0) + (Number(delta) || 0))
-        var playlists = (state.playlists || []).map(function (item) {
-          return String(item.id) === String(liked.id) ? Object.assign({}, item, { trackCount: count }) : item
-        })
-        onlineStore.set({ playlists: playlists, playlistsRefreshing: true })
-        if (String(state.playlistId) === String(liked.id)) void openOnlinePlaylist(Object.assign({}, liked, { trackCount: count }), true)
-      }
-      void loadMyPlaylists(state.provider)
-    }
-
     function resetOnlineAccountData() {
+      if (providersRetryTimer !== null) clearTimeout(providersRetryTimer)
+      if (playlistRetryTimer !== null) clearTimeout(playlistRetryTimer)
+      providersRetryTimer = playlistRetryTimer = null
+      providersRetryCount = playlistRetryCount = 0
+      providersLoadToken += 1
+      playlistViewVersion += 1
+      forgetOnlineLikes()
       playlistLoadToken += 1
       onlineSearchToken += 1
       artistLoadToken += 1
       playlistCache.clear()
       playlistInflight.clear()
       onlineStore.set({
+        providers: {},
+        providersPhase: 'idle',
         playlistsPhase: 'idle',
         playlistsRefreshing: false,
         playlistsProvider: '',
@@ -38632,6 +38624,116 @@ window.__ModuleLoader__.load({
       return String(provider || '') + ':' + String(id || '')
     }
 
+    function accountLikedPlaylist(provider, id) {
+      var state = onlineStore.get()
+      if (state.playlistsProvider !== provider) return null
+      return state.playlists.find(function (item) {
+        return item.isLike === true && (!item.provider || item.provider === provider) &&
+          (id === undefined || String(item.id) === String(id))
+      }) || null
+    }
+
+    // 让已经发出的页也失效。完成时只有仍在表中的请求才可以回填缓存。
+    function invalidatePlaylistPages(provider, id) {
+      var prefix = playlistCacheKey(provider, id)
+      if (id === undefined) {
+        playlistCache.forEach(function (_, key) { if (key.startsWith(prefix)) playlistCache.delete(key) })
+      } else {
+        playlistCache.delete(prefix)
+        prefix += '|'
+      }
+      playlistInflight.forEach(function (_, key) { if (key.startsWith(prefix)) playlistInflight.delete(key) })
+    }
+
+    function invalidateProviderPlaylists(provider) {
+      invalidatePlaylistPages(provider)
+      var state = onlineStore.get()
+      if (state.provider === provider) closeOnlinePlaylist()
+      if (state.playlistsProvider === provider) {
+        playlistLoadToken += 1
+        onlineStore.set({ playlists: [], playlistsPhase: 'idle', playlistsRefreshing: false, playlistsProvider: '' })
+      }
+    }
+
+    function refreshAccountLikedList(provider) {
+      var liked = accountLikedPlaylist(provider)
+      var state = onlineStore.get()
+      if (!liked) return
+      invalidatePlaylistPages(provider, liked.id)
+      if (state.provider !== provider) return
+      if (String(state.playlistId) === String(liked.id)) void openOnlinePlaylist(liked, true, provider, true)
+      void loadMyPlaylists(provider)
+    }
+
+    // 平台确认后就地增删。歌单变动会移动后续分页的边界，不能继续使用旧页和原来的偏移量。
+    function commitLikedTrack(provider, track, on) {
+      var state = onlineStore.get()
+      var liked = accountLikedPlaylist(provider)
+      invalidatePlaylistPages(provider, liked ? liked.id : undefined)
+      if (!liked) return
+      var active = state.provider === provider && String(state.playlistId) === String(liked.id)
+      var count = Math.max(0, Number(liked.trackCount || 0) + (on ? 1 : -1))
+      var patch = {}
+      if (active && state.playlistPhase === 'ready') {
+        playlistViewVersion += 1
+        var id = likeMediaId(provider, track.onlineId || track.path)
+        var rows = state.playlistSongs.filter(function (row) { return likeMediaId(provider, onlineSongKey(row, provider)) !== id })
+        if (on) rows.unshift(Object.assign({}, track, { id: id, provider: provider }))
+        var delta = rows.length - state.playlistSongs.length
+        if (!state.playlistHasMore) count = rows.length
+        else count = Math.max(count, rows.length)
+        patch.playlistSongs = rows
+        patch.playlistTrackCount = count
+        // 新增可能排在末尾，保留原游标。若排在开头，下一页的重叠项由合并去重。
+        patch.playlistNextOffset = Math.max(0, state.playlistNextOffset + Math.min(0, delta))
+        patch.playlistLoadingMore = false
+        patch.playlistRefreshing = false
+        patch.playlistPageError = ''
+      }
+      playlistLoadToken += 1
+      patch.playlistsRefreshing = false
+      patch.playlists = state.playlists.map(function (row) {
+        return row === liked ? Object.assign({}, row, { trackCount: count }) : row
+      })
+      onlineStore.set(patch)
+      if (active && state.playlistPhase !== 'ready') void openOnlinePlaylist(liked, true, provider)
+    }
+
+    // 分页只能证明页面中出现的歌曲被收藏。删除红心需要完整的 ID 列表或逐首核对。
+    function mergeLikedPage(read, songs, previous) {
+      if (!read || !likeAccountCurrent(read.account)) return songs
+      var account = read.account
+      var idOf = function (song) { return likeMediaId(account.provider, onlineSongKey(song, account.provider)) }
+      applyOnlineLikeRead(read, songs.map(idOf).filter(Boolean), false)
+      var rows = songs.filter(function (song) { return account.ids.has(idOf(song)) })
+      if (!previous || !previous.length) return rows
+      // 首屏重载遇到平台写入延迟时，保留刚刚在本页确认的收藏。窗口同 Folia keptAfterRead 的 PRESS_GRACE_MS。
+      var present = new Set(rows.map(idOf))
+      var added = previous.filter(function (song) {
+        var id = idOf(song)
+        return !present.has(id) && account.ids.has(id) && account.presses.touchedSince(id, read.beganAt - 5000)
+      })
+      return added.concat(rows)
+    }
+
+    // ID 快照有时晚于歌曲详情返回。补上这段时间内从平台确认的取消，保留未被本次读取覆盖的曲目。
+    function removeMissingLikedRows(account, before) {
+      var state = onlineStore.get()
+      if (state.provider !== account.provider || state.playlistPhase !== 'ready' ||
+        !accountLikedPlaylist(account.provider, state.playlistId)) return
+      var rows = state.playlistSongs.filter(function (song) {
+        var id = likeMediaId(account.provider, onlineSongKey(song, account.provider))
+        return !before.has(id) || account.ids.has(id)
+      })
+      var removed = state.playlistSongs.length - rows.length
+      if (!removed) return
+      onlineStore.set({
+        playlistSongs: rows,
+        playlistTrackCount: Math.max(rows.length, state.playlistTrackCount - removed),
+        playlistNextOffset: Math.max(0, state.playlistNextOffset - removed),
+      })
+    }
+
     function trimPlaylistCache() {
       if (playlistCache.size <= 24) return
       var old = []
@@ -38732,6 +38834,7 @@ window.__ModuleLoader__.load({
             hasMore: body.hasMore === true,
             nextOffset: Number(body.nextOffset) || offset + songs.length,
           }
+          if (playlistInflight.get(inflightKey) !== request) return page
           var hit = playlistCache.get(key) || { pages: {}, at: 0 }
           hit.pages = hit.pages || {}
           hit.pages[String(offset)] = page
@@ -38754,6 +38857,7 @@ window.__ModuleLoader__.load({
     /** Warm the first page when the pointer/focus reaches a playlist nav item. */
     function prefetchOnlinePlaylist(playlist) {
       if (!playlist || !playlist.id) return
+      if (playlist.isLike) return
       var provider = onlineStore.get().provider
       var key = playlistCacheKey(provider, playlist.id)
       var hit = playlistCache.get(key)
@@ -38763,7 +38867,7 @@ window.__ModuleLoader__.load({
       })
     }
 
-    async function openOnlinePlaylist(playlist, force, providerOverride) {
+    async function openOnlinePlaylist(playlist, force, providerOverride, alreadySynced) {
       if (!playlist || !playlist.id) return
       // The page can mount before p3-shell's route effect has synced provider. Fetching
       // with the stale default (netease) and then dropping the answer because the store
@@ -38776,12 +38880,20 @@ window.__ModuleLoader__.load({
         || '',
       )
       if (provider === '') return
+      var previous = onlineStore.get()
+      var liked = accountLikedPlaylist(provider, playlist.id)
+      var account = liked && onlineLikeAccount(provider)
+      var read = account && beginOnlineLikeRead(account)
+      var version = ++playlistViewVersion
       var key = playlistCacheKey(provider, playlist.id)
-      if (force === true) playlistCache.delete(key)
+      var reload = force === true || !!liked
+      if (reload) invalidatePlaylistPages(provider, playlist.id)
+      if (account && !alreadySynced) void loadLikedIds(provider, { force: force === true }).catch(function () {})
+      var keep = reload && previous.provider === provider && String(previous.playlistId) === String(playlist.id) && previous.playlistPhase === 'ready'
       var hit = playlistCache.get(key)
       var first = playlistPageOf(hit, 0)
       var fresh = Boolean(first && Date.now() - (hit.at || 0) < PLAYLIST_CACHE_TTL)
-      onlineStore.set({
+      onlineStore.set(keep ? { playlistRefreshing: true, playlistLoadingMore: false, playlistPageError: '' } : {
         ...(onlineStore.get().provider === provider ? {} : { provider: provider }),
         playlistId: playlist.id,
         playlistName: (first && first.name) || playlist.name || (hit && hit.name) || '',
@@ -38797,15 +38909,16 @@ window.__ModuleLoader__.load({
       if (fresh && force !== true) return
       if (hit) onlineStore.set({ playlistRefreshing: true })
       try {
-        var page = await fetchPlaylistPage(provider, playlist.id, 0, force === true)
+        var page = await fetchPlaylistPage(provider, playlist.id, 0, reload)
         var state = onlineStore.get()
-        if (String(state.playlistId) !== String(playlist.id) || state.provider !== provider) return
+        if (version !== playlistViewVersion || String(state.playlistId) !== String(playlist.id) || state.provider !== provider) return
+        var rows = mergeLikedPage(read, page.songs, keep && previous.playlistSongs)
         onlineStore.set({
           playlistPhase: 'ready',
           playlistRefreshing: false,
           playlistName: page.name || playlist.name || '',
-          playlistSongs: page.songs,
-          playlistTrackCount: page.trackCount || (playlist && playlist.trackCount) || 0,
+          playlistSongs: rows,
+          playlistTrackCount: liked && !page.hasMore ? rows.length : page.trackCount || playlist.trackCount || 0,
           playlistHasMore: page.hasMore === true,
           playlistNextOffset: page.nextOffset,
           playlistLoadingMore: false,
@@ -38814,9 +38927,10 @@ window.__ModuleLoader__.load({
         })
       } catch (error) {
         var current = onlineStore.get()
-        if (String(current.playlistId) !== String(playlist.id) || current.provider !== provider) return
-        if (first) {
+        if (version !== playlistViewVersion || String(current.playlistId) !== String(playlist.id) || current.provider !== provider) return
+        if (first || keep) {
           onlineStore.set({ playlistPhase: 'ready', playlistRefreshing: false, error: errorText(error) })
+          if (keep) showToast(errorText(error))
         } else {
           onlineStore.set({ playlistPhase: 'error', playlistRefreshing: false, playlistSongs: [], error: errorText(error) })
         }
@@ -38825,21 +38939,24 @@ window.__ModuleLoader__.load({
 
     async function loadMoreOnlinePlaylist() {
       var state = onlineStore.get()
-      if (!state.playlistId || state.playlistPhase !== 'ready' || state.playlistHasMore !== true || state.playlistLoadingMore === true) return
+      if (!state.playlistId || state.playlistPhase !== 'ready' || state.playlistHasMore !== true || state.playlistLoadingMore === true || state.playlistRefreshing) return
       var provider = state.provider
       var id = state.playlistId
+      var version = playlistViewVersion
+      var account = accountLikedPlaylist(provider, id) && onlineLikeAccount(provider)
+      var read = account && beginOnlineLikeRead(account)
       var offset = Number(state.playlistNextOffset) || 0
       onlineStore.set({ playlistLoadingMore: true, playlistPageError: '' })
       try {
         var page = await fetchPlaylistPage(provider, id, offset, false)
         var current = onlineStore.get()
-        if (String(current.playlistId) !== String(id) || current.provider !== provider) return
+        if (version !== playlistViewVersion || String(current.playlistId) !== String(id) || current.provider !== provider) return
         // Key on the provider song id (see onlineSongKey): Host rows carry no path, so the old
         // key never matched and a repeated page was appended a second time.
         var seen = {}
         var merged = (current.playlistSongs || []).slice()
         merged.forEach(function (song) { seen[onlineSongKey(song, provider)] = true })
-        ;(page.songs || []).forEach(function (song) {
+        mergeLikedPage(read, page.songs || []).forEach(function (song) {
           var key = onlineSongKey(song, provider)
           if (key !== '') {
             if (seen[key] === true) return
@@ -38853,7 +38970,7 @@ window.__ModuleLoader__.load({
         if (nextOffset <= offset) nextOffset = offset + page.songs.length
         onlineStore.set({
           playlistSongs: merged,
-          playlistTrackCount: page.trackCount || current.playlistTrackCount || merged.length,
+          playlistTrackCount: account ? (page.hasMore ? Math.max(current.playlistTrackCount, merged.length) : merged.length) : page.trackCount || current.playlistTrackCount || merged.length,
           playlistHasMore: page.hasMore === true && nextOffset > offset,
           playlistNextOffset: nextOffset,
           playlistLoadingMore: false,
@@ -38861,12 +38978,13 @@ window.__ModuleLoader__.load({
         })
       } catch (error) {
         var latest = onlineStore.get()
-        if (String(latest.playlistId) !== String(id) || latest.provider !== provider) return
+        if (version !== playlistViewVersion || String(latest.playlistId) !== String(id) || latest.provider !== provider) return
         onlineStore.set({ playlistLoadingMore: false, playlistPageError: errorText(error) })
       }
     }
 
     function closeOnlinePlaylist() {
+      playlistViewVersion += 1
       onlineStore.set({
         playlistId: '',
         playlistName: '',
@@ -39213,11 +39331,19 @@ window.__ModuleLoader__.load({
     /**
      * 在线账号：provider 列表刷新、扫码登录/轮询/登出。
      */
-    async function loadProviders() {
+    async function loadProviders(forceProvider) {
+      var token = ++providersLoadToken
       onlineStore.set({ providersPhase: 'loading' })
       try {
         var body = await getJson(API + 'online/providers')
+        if (token !== providersLoadToken) return
         var providers = body.providers || {}
+        var previous = onlineStore.get().providers
+        Object.keys(previous).forEach(function (id) {
+          if (onlineLikeUser(previous[id]) === onlineLikeUser(providers[id])) return
+          forgetOnlineLikes(id)
+          invalidateProviderPlaylists(id)
+        })
         onlineStore.set({ providers: providers, providersPhase: 'ready' })
         // Folia: a provider whose account is still being verified stays 'unknown'.
         // Poll the fast status route until the background read has settled.
@@ -39238,14 +39364,13 @@ window.__ModuleLoader__.load({
         // Folia hydrates the liked set together with the source list. Without this
         // the heart had no state to read and rendered empty even for a liked song.
         Object.keys(providers).forEach(function (provider) {
-          if (providers[provider] && providers[provider].loggedIn === true && typeof loadLikedIds === 'function') {
-            void loadLikedIds(provider).catch(function () {
-              // A provider can expose likes without a readable liked list; the
-              // context menu still asks for the single-song state on demand.
-            })
+          var info = providers[provider]
+          if (info && info.loggedIn === true && info.status !== 'unknown' && info.hydration !== 'loading') {
+            void loadLikedIds(provider, { force: provider === forceProvider }).catch(function () {})
           }
         })
       } catch (error) {
+        if (token !== providersLoadToken) return
         // Provider status only drives labels. Mark ready so the source menu never
         // waits forever for a failed background request.
         onlineStore.set({ providersPhase: 'ready' })
@@ -39365,6 +39490,7 @@ window.__ModuleLoader__.load({
           setPassword('')
           setPhase('idle')
           setNotice(provider === 'fnmusic' ? t('online.loginSuccess') : t('online.navidromeOk', { version: (result && result.serverVersion) || 'ok' }))
+          resetOnlineAccountData()
           await loadProviders()
           showToast(t('online.loginSuccess'))
         } catch (error) {
@@ -39404,119 +39530,218 @@ window.__ModuleLoader__.load({
 
     // ── src/client/services/player/effects/likes.js
     /**
-     * 喜欢 / 收藏 — one model for both kinds of track, like Folia's `SongLike`.
-     *
-     * Folia keeps a single `{ isLiked, onLike, disabled, disabledReason }` and lets the
-     * owner decide the write: the local library for a downloaded file, the provider
-     * account for a streaming track. This plugin grew three copies of that logic (the
-     * bar, the online lists, the player card), each with a different state source, so
-     * the heart could disagree with itself. This is the single producer they all use.
+     * 账号只保存本次登录的确认结果。按键合并、旧读取保护、局部核对与回到窗口时的
+     * 数量检查由 Folia 处理。这里负责在线曲目键、Host HTTP 和界面通知。
      */
+    var onlineLikeAccounts = new Map()
 
-    function isProviderLoggedIn(provider) {
-      var store = onlineStore.get()
-      var entry = (store.providers || {})[provider]
-      return Boolean(entry && entry.loggedIn === true)
+    function onlineLikeUser(info) {
+      if (!info || !info.loggedIn) return ''
+      return JSON.stringify([info.server || '', String((info.user && info.user.id) || info.accountId || info.nickname || '')])
     }
 
-    /** `SongLike` for a track. Local reads the favorites map; online reads the liked map. */
-    function likeStateOf(track, favoriteSet) {
-      if (track === null || track === undefined) {
-        return { isLiked: false, disabled: true, reason: '', onLike: function () {} }
+    function likeMediaId(provider, value) {
+      var key = String(value == null ? '' : value)
+      var prefix = 'online:' + provider + ':'
+      if (key.indexOf(prefix) === 0) key = key.slice(prefix.length)
+      return provider === 'kugouLite' ? key.toLowerCase() : key
+    }
+
+    function likeAccountCurrent(account) {
+      return onlineLikeAccounts.get(account.provider) === account &&
+        onlineLikeUser(onlineStore.get().providers[account.provider]) === account.userId
+    }
+
+    function publishLikes(account) {
+      if (!likeAccountCurrent(account)) return
+      var liked = Object.assign({}, onlineStore.get().liked)
+      liked[account.provider] = { ids: account.ids, wanted: account.wanted }
+      onlineStore.set({ liked: liked })
+    }
+
+    function forgetOnlineLikes(provider) {
+      var liked = Object.assign({}, onlineStore.get().liked)
+      onlineLikeAccounts.forEach(function (account, id) {
+        if (provider && provider !== id) return
+        onlineLikeAccounts.delete(id)
+        account.presses.forget()
+        delete liked[id]
+      })
+      onlineStore.set({ liked: provider ? liked : {} })
+    }
+
+    function onlineLikeAccount(provider) {
+      var info = onlineStore.get().providers[provider]
+      var userId = onlineLikeUser(info)
+      var existing = onlineLikeAccounts.get(provider)
+      if (existing && existing.userId === userId) return existing
+      if (existing) forgetOnlineLikes(provider)
+      if (!userId || !info.capabilities || !info.capabilities.likes) return null
+      var account = {
+        provider: provider, userId: userId, ids: new Set(), wanted: {},
+        order: 0, newest: 0, loading: null, canCount: false, canCheck: false,
       }
-      if (track.onlineProvider) {
-        var liked = onlineStore.get().liked || {}
-        var loggedIn = isProviderLoggedIn(track.onlineProvider)
-        return {
-          isLiked: liked[track.path] === true,
-          disabled: !loggedIn,
-          reason: loggedIn ? '' : t('sheet.loginToLike'),
-          onLike: function () {
-            toggleLikeTrack(track)
-          },
+      account.presses = MPOnlineLikes.createLikePresses({
+        name: provider,
+        onChange: function (wanted) { account.wanted = wanted; publishLikes(account) },
+      })
+      account.checks = MPOnlineLikes.createLikedChecks({
+        signedIn: function () { return likeAccountCurrent(account) ? userId : null },
+        asker: function () {
+          if (!account.canCheck) return null
+          return async function (ids) {
+            var query = ids.map(function (id) { return '&check=' + encodeURIComponent(id) }).join('')
+            var body = await readLikeData(provider, query)
+            return body.states
+          }
+        },
+        beginLikedRead: function () { return beginOnlineLikeRead(account) },
+        applyLikedCheck: function (read, yes, no) { applyOnlineLikeRead(read, yes, false, no) },
+      })
+      account.moment = MPOnlineLikes.createAccountMoments({
+        account: function () { return likeAccountCurrent(account) ? { userId: userId, likedHeld: account.ids.size } : null },
+        likedCount: function () {
+          if (account.canCount && !account.loading) return readLikeData(provider, '&count=1').then(function (body) { return body.count })
+        },
+        readLikedWhole: function (_, user, countedEmpty) {
+          if (!likeAccountCurrent(account)) return Promise.resolve(false)
+          return loadLikedIds(provider, { countedEmpty: countedEmpty, refreshList: true })
+        },
+        now: Date.now,
+      })
+      onlineLikeAccounts.set(provider, account)
+      return account
+    }
+
+    function beginOnlineLikeRead(account) {
+      return { account: account, userId: account.userId, beganAt: Date.now(), order: ++account.order }
+    }
+
+    function applyOnlineLikeRead(read, ids, whole, notKept) {
+      var account = read.account
+      if (!likeAccountCurrent(account)) return null
+      var result = MPOnlineLikes.keptAfterRead({
+        read: read, answer: { ids: ids, whole: whole }, notKept: notKept || [],
+        held: Array.from(account.ids), signedInUserId: account.userId,
+        newestApplied: account.newest, touchedSince: account.presses.touchedSince,
+      })
+      if (result.refused) return null
+      if (whole) account.newest = read.order
+      if (result.added || result.removed) {
+        var before = account.ids
+        account.ids = new Set(result.ids)
+        publishLikes(account)
+        if (result.removed) removeMissingLikedRows(account, before)
+      }
+      return result
+    }
+
+    function readLikeData(provider, query) {
+      var url = API + 'online/liked-ids?provider=' + encodeURIComponent(provider) + (query || '')
+      return MPOnlineLikes.answeredWithin(getJson(url), MPOnlineLikes.ANSWER_LIMIT_MS)
+    }
+
+    function loadLikedIds(provider, options) {
+      var account = onlineLikeAccount(provider)
+      if (!account) return Promise.resolve(false)
+      options = options || {}
+      if (account.loading && !options.force) return account.loading
+      var read = beginOnlineLikeRead(account)
+      var request = (async function () {
+        var body = await readLikeData(provider)
+        if (!likeAccountCurrent(account) || !Array.isArray(body.ids)) return false
+        var ids = body.ids.map(function (id) { return likeMediaId(provider, id) }).filter(Boolean)
+        var whole = body.whole === true
+        read.countedEmpty = options.countedEmpty === true
+        if (whole && !ids.length && account.ids.size && !read.countedEmpty && body.canCount) {
+          read.countedEmpty = (await readLikeData(provider, '&count=1')).count === 0
         }
+        var result = applyOnlineLikeRead(read, ids, whole)
+        if (!result) return false
+        account.canCheck = !whole && body.canCheck === true
+        account.canCount = body.canCount === true
+        account.checks.likedRead(provider, account.userId, whole)
+        if (!whole && account.canCheck && typeof player !== 'undefined') {
+          var snap = player.getSnapshot()
+          checkPlayingLikes(snap.queue, snap.index)
+        }
+        if (options.refreshList && (result.added || result.removed)) refreshAccountLikedList(provider)
+        return whole && result.pressed.size === 0
+      })().finally(function () { if (account.loading === request) account.loading = null })
+      account.loading = request
+      return request
+    }
+
+    // 只核对读到部分收藏的平台。Folia 自行去重并将待查歌曲按每批 50 首切分。
+    function checkPlayingLikes(queue, index) {
+      if (!Array.isArray(queue)) return
+      onlineLikeAccounts.forEach(function (account, provider) {
+        if (!account.canCheck) return
+        var songs = []
+        function add(track) {
+          if (track && track.onlineProvider === provider && track.onlineId) songs.push({ providerId: provider, mediaId: track.onlineId })
+        }
+        add(queue[index])
+        queue.forEach(add)
+        account.checks.songsInPlay(songs)
+      })
+    }
+
+    function checkLikeMoment(moment) {
+      onlineLikeAccounts.forEach(function (account) {
+        if (account.canCount) void account.moment(moment, account.provider)
+      })
+    }
+
+    function likeStateOf(track, favoriteSet) {
+      if (!track) return { isLiked: false, disabled: true, reason: '', onLike: function () {} }
+      var provider = track.onlineProvider
+      var isLiked = Boolean(favoriteSet && favoriteSet[track.path] === true)
+      var reason = ''
+      if (provider) {
+        var info = onlineStore.get().providers[provider]
+        var data = onlineStore.get().liked[provider]
+        var id = likeMediaId(provider, track.onlineId || track.path)
+        isLiked = !!data && (Object.prototype.hasOwnProperty.call(data.wanted, id) ? data.wanted[id] : data.ids.has(id))
+        if (!info || !info.capabilities || !info.capabilities.likeWrite || !info.capabilities.likes) reason = t('p3.onlineWriteUnsupported')
+        else if (!info.loggedIn) reason = t('sheet.loginToLike')
       }
       return {
-        isLiked: Boolean(favoriteSet && favoriteSet[track.path] === true),
-        disabled: false,
-        reason: '',
-        onLike: function () {
-          toggleLikeTrack(track)
-        },
+        isLiked: isLiked, disabled: !!reason, reason: reason,
+        onLike: function () { return toggleLikeTrack(track) },
       }
     }
 
-    /**
-     * Toggle like. Online is optimistic — the heart flips now and reverts if the
-     * provider rejects the write — because that is what Folia's onLike does and a
-     * round trip is visible at these latencies.
-     */
-    function toggleLikeTrack(track) {
-      if (track === null || track === undefined) return
-      if (!track.onlineProvider) {
-        if (typeof track.path === 'string' && track.path !== '') void toggleFavorite(track.path)
+    function toggleLikeTrack(track, requested) {
+      if (!track) return
+      var provider = track.onlineProvider
+      if (!provider) {
+        if (track.path) void toggleFavorite(track.path)
         return
       }
-      if (!isProviderLoggedIn(track.onlineProvider)) {
-        showToast(t('sheet.loginToLike'))
-        return
-      }
-      var path = track.path
-      var liked = onlineStore.get().liked || {}
-      var next = liked[path] !== true
-      var optimistic = Object.assign({}, liked)
-      if (next) optimistic[path] = true
-      else delete optimistic[path]
-      onlineStore.set({ liked: optimistic })
-      if (typeof refreshLikedPlaylist === 'function') refreshLikedPlaylist(next ? 1 : -1)
-      postJson(API + 'online/like', { provider: track.onlineProvider, song: track, on: next }).catch(function (error) {
-        var revert = Object.assign({}, onlineStore.get().liked || {})
-        if (next) delete revert[path]
-        else revert[path] = true
-        onlineStore.set({ liked: revert })
-        if (typeof refreshLikedPlaylist === 'function') refreshLikedPlaylist(next ? -1 : 1)
-        showToast(errorText(error))
+      var state = likeStateOf(track)
+      if (state.disabled) { showToast(state.reason); return }
+      var account = onlineLikeAccount(provider)
+      var id = likeMediaId(provider, track.onlineId || track.path)
+      if (!account || !id) return
+      var before = account.ids.has(id)
+      var next = typeof requested === 'boolean' ? requested : !state.isLiked
+      var press = account.presses.press(id, next, async function (on, signal) {
+        await postJson(API + 'online/like', { provider: provider, song: track, on: on }, { signal: signal })
+        if (signal.aborted || !likeAccountCurrent(account)) return
+        account.ids = new Set(account.ids)
+        if (on) account.ids.add(id)
+        else account.ids.delete(id)
+        publishLikes(account)
       })
-    }
-
-    var likedIdLoads = {}
-
-    /**
-     * Fill the liked map for one provider. The Host returns full client paths
-     * ("online:<provider>:<id>") so the map is keyed exactly like track.path; raw
-     * provider ids are normalized too, because provider adapters differ.
-     *
-     * The map is merged per provider instead of replaced: several accounts can be
-     * connected at once, and a slow response for one provider must not erase
-     * another provider's hearts. In-flight loads are shared so repeated
-     * loadProviders calls do not fan out duplicate requests.
-     */
-    function loadLikedIds(provider) {
-      var id = String(provider || '')
-      if (id === '') return Promise.resolve({})
-      if (likedIdLoads[id]) return likedIdLoads[id]
-      var request = getJson(API + 'online/liked-ids?provider=' + encodeURIComponent(id)).then(function (body) {
-        var current = onlineStore.get().liked || {}
-        var prefix = 'online:' + id + ':'
-        var map = Object.assign({}, current)
-        Object.keys(map).forEach(function (path) {
-          if (path.indexOf(prefix) === 0) delete map[path]
-        })
-        ;(Array.isArray(body.ids) ? body.ids : []).forEach(function (key) {
-          var path = String(key || '')
-          if (path === '') return
-          if (path.indexOf('online:') !== 0) path = prefix + path
-          map[path] = true
-        })
-        onlineStore.set({ liked: map })
-        return map
+      // 同一轮只调整一次列表。中间成功、最后失败时保留最后一次已确认的状态。
+      if (!press.joined) void press.settled.then(function (outcome) {
+        if (!likeAccountCurrent(account)) return
+        var confirmed = outcome.ok ? outcome.liked : outcome.confirmed
+        if (confirmed !== undefined && (confirmed !== before || requested === false)) commitLikedTrack(provider, track, confirmed)
+        if (!outcome.ok) showToast(errorText(outcome.error))
       })
-      likedIdLoads[id] = request
-      request.then(
-        function () { delete likedIdLoads[id] },
-        function () { delete likedIdLoads[id] },
-      )
-      return request
+      return press.settled
     }
 
     // ── src/client/services/player/effects/volume-balance.js
@@ -52192,6 +52417,7 @@ window.__ModuleLoader__.load({
             // Discard the session's seen ids and any in-flight continuation
             // before the short delay leading up to the window reload.
             resetLibraryIndexView()
+            resetOnlineAccountData()
             player.clearOnlineRequests()
             player.exitRadio()
             clearListeningStats()
@@ -52827,33 +53053,8 @@ window.__ModuleLoader__.load({
       var online = typeof track.onlineProvider === 'string' && track.onlineProvider !== ''
       var favorite = libraryStore.get().favorites.indexOf(track.path) >= 0
       var items = []
-      var likedPair = useState(false)
-      var liked = likedPair[0]
-      var setLiked = likedPair[1]
-
-      useEffect(
-        function () {
-          if (!online) return undefined
-          var cancelled = false
-          getJson(
-            API +
-              'online/liked?provider=' +
-              encodeURIComponent(track.onlineProvider) +
-              '&id=' +
-              encodeURIComponent(track.onlineId || ''),
-          )
-            .then(function (body) {
-              if (!cancelled) setLiked(body.liked === true)
-            })
-            .catch(function () {
-              // Not signed in / unavailable: keep the neutral state.
-            })
-          return function () {
-            cancelled = true
-          }
-        },
-        [online, track.onlineProvider, track.onlineId],
-      )
+      useStore(onlineStore)
+      var songLike = online ? likeStateOf(track) : null
 
       useEffect(function () {
         function onDown(event) {
@@ -53034,22 +53235,11 @@ window.__ModuleLoader__.load({
         },
       })
       if (online) {
-        items.push({
+        if (!songLike.disabled) items.push({
           key: 'fav',
-          icon: liked ? 'heartFill' : 'heart',
-          label: liked ? t('page.unfavorite') : t('page.favorite'),
-          run: function () {
-            var next = !liked
-            postJson(API + 'online/like', { provider: track.onlineProvider, song: track, on: next })
-              .then(function () {
-                setLiked(next)
-                refreshLikedPlaylist(next ? 1 : -1)
-                showToast(next ? t('page.favorite') : t('page.unfavorite'))
-              })
-              .catch(function (error) {
-                showToast(errorText(error))
-              })
-          },
+          icon: songLike.isLiked ? 'heartFill' : 'heart',
+          label: songLike.isLiked ? t('page.unfavorite') : t('page.favorite'),
+          run: songLike.onLike,
         })
         items.push({
           key: 'add-cloud',
@@ -53563,9 +53753,10 @@ window.__ModuleLoader__.load({
       function syncAccount() {
         void postJson(API + 'online/account-sync', { provider: provider })
           .then(function () {
-            return loadProviders()
+            return loadProviders(provider)
           })
           .then(function () {
+            refreshAccountLikedList(provider)
             showToast(t('online.loginSuccess'))
           })
           .catch(function (error) {
@@ -57864,7 +58055,7 @@ window.__ModuleLoader__.load({
       function playlistGlyph(playlist) {
         var name = String(playlist && playlist.name || '')
         if (String(playlist && playlist.id || '') === 'cloud' || /云盘|cloud/i.test(name)) return 'server'
-        if (playlist && playlist.isLike === true || /^我喜欢/.test(name)) return 'heart'
+        if (playlist && playlist.isLike === true) return 'heart'
         return 'list'
       }
       var local = (props.library.playlists || []).map(function (playlist) {
@@ -59128,16 +59319,21 @@ window.__ModuleLoader__.load({
         collection = { id: playlistId, name: '' }
       }
       var store = props.online
+      var ownLiked = collection && accountLikedPlaylist(props.route.source, collection.id)
+      var openedLike = useRef('')
       useEffect(function () {
         if (!collection) return
         var targetProvider = String(props.route.source || '')
         var providerMismatch = targetProvider !== '' && String(store.provider) !== targetProvider
-        if (providerMismatch || String(store.playlistId) !== String(collection.id) || store.playlistPhase === 'idle' || store.playlistPhase === 'error') {
+        var likeKey = ownLiked ? playlistCacheKey(targetProvider, collection.id) : ''
+        var enteredLiked = likeKey !== '' && openedLike.current !== likeKey
+        openedLike.current = likeKey
+        if (enteredLiked || providerMismatch || String(store.playlistId) !== String(collection.id) || store.playlistPhase === 'idle' || store.playlistPhase === 'error') {
           // Pass the route provider explicitly: this effect can run before p3-shell's
           // provider-sync effect, and the open request must not fetch the old provider.
           void openOnlinePlaylist(collection, false, targetProvider)
         }
-      }, [props.route.param, props.route.source, props.online.provider, props.online.playlistId])
+      }, [props.route.param, props.route.source, props.online.provider, props.online.playlistId, !!ownLiked])
       var searchPair = useState('')
       var searchQuery = searchPair[0]
       var setSearchQuery = searchPair[1]
@@ -59222,9 +59418,11 @@ window.__ModuleLoader__.load({
       var searching = searchQuery.trim() !== ''
       var shownItems = searching ? items.filter(function (track) { return p3TrackMatches(track, searchQuery) }) : items
       var totalCount = Number(props.online.playlistTrackCount) || items.length
-      var canRemove = collection && collection.isOwned === true && p3SourceCaps(props.route.source).playlistTrackMutations === true
+      var caps = p3SourceCaps(props.route.source)
+      var canRemove = ownLiked ? caps.likeWrite === true : collection && collection.isOwned === true && caps.playlistTrackMutations === true
       function removeTrack(track) {
         if (!canRemove || !collection) return
+        if (ownLiked) return toggleLikeTrack(track, false)
         postJson(API + 'online/playlist-remove', {
           provider: props.route.source,
           playlistId: collection.id,
@@ -59251,6 +59449,8 @@ window.__ModuleLoader__.load({
         if (playAllBusy) return
         if (!collection || !collection.id) return
         var provider = props.route.source
+        var account = ownLiked && onlineLikeAccount(provider)
+        var likeRead = account && beginOnlineLikeRead(account)
         var total = Number(props.online.playlistTrackCount) || items.length
         var songs = []
         var seen = {}
@@ -59271,7 +59471,8 @@ window.__ModuleLoader__.load({
         function finish() {
           setPlayAllBusy(false)
           if (songs.length === 0) songs = (props.online.playlistSongs || []).slice()
-          var tracks = p3OnlineTrackList(songs)
+          if (account && !likeAccountCurrent(account)) return
+          var tracks = p3OnlineTrackList(mergeLikedPage(likeRead, songs))
           if (tracks.length === 0) return
           if (shuffle) {
             p3ShuffleAll(tracks)
@@ -59328,7 +59529,7 @@ window.__ModuleLoader__.load({
               h(Button, { variant: 'primary', icon: 'play', disabled: playAllBusy, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
               h(Button, { variant: 'ghost', icon: 'shuffle', disabled: playAllBusy, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
               h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true, props.route.source) } }, t('p3.reload')),
-              collection && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
+              collection && !ownLiked && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
               h('div', { className: 'mpv3-hero-search' }, p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length, loading: searchLoading })),
             ),
           }),
@@ -60550,6 +60751,7 @@ window.__ModuleLoader__.load({
         }
         if (item.key === 'logout') {
           postJson(API + 'online/logout', { provider: source }).then(function () {
+            resetOnlineAccountData()
             void loadProviders()
             showToast(t('p3.loggedOut'))
           }).catch(function (error) { showToast(errorText(error)) })
@@ -60568,8 +60770,10 @@ window.__ModuleLoader__.load({
           void loadLibrary(true, 'background')
           showToast(t('p3.refreshLocal'))
         } else {
-          void loadProviders()
+          void loadProviders(source)
           if (p3SourceCaps(source).userPlaylists) void loadMyPlaylists(source)
+          var playlist = p3Collection.get().playlist
+          if (route.page === 'playlist' && playlist) void openOnlinePlaylist(playlist, true, source, true)
           // 手动刷新才清缓存并让推荐/探索/收藏专辑重读；页签切换与窗口切换都不再自动刷新。
           p3PageRefreshAll(source)
           showToast(t('p3.refreshOnline'))
@@ -60797,7 +61001,10 @@ window.__ModuleLoader__.load({
         if (key === 'done') { setSelectionMode(false); return }
         if (key === 'play') { if (selected.length > 0) p3PlayList(selected, 0); return }
         if (key === 'like') {
-          selected.forEach(function (track) { likeStateOf(track, props.favoriteSet).onLike() })
+          selected.forEach(function (track) {
+            var like = likeStateOf(track, props.favoriteSet)
+            if (!track.onlineProvider || (!like.isLiked && !like.disabled)) like.onLike()
+          })
           return
         }
         if (key === 'add') {
@@ -61133,6 +61340,23 @@ window.__ModuleLoader__.load({
       var online = useStore(onlineStore)
       var prefs = usePrefs()
       var snap = usePlayerSnapshot()
+      useEffect(function () {
+        checkPlayingLikes(snap.queue, snap.index)
+      }, [snap.queue, snap.index])
+      useEffect(function () {
+        function returned() {
+          if (document.visibilityState !== 'hidden') checkLikeMoment('window-returned')
+        }
+        window.addEventListener('focus', returned)
+        document.addEventListener('visibilitychange', returned)
+        return function () {
+          window.removeEventListener('focus', returned)
+          document.removeEventListener('visibilitychange', returned)
+        }
+      }, [])
+      useEffect(function () {
+        if (route.source !== 'local' && route.page === p3DefaultPage(route.source)) checkLikeMoment('home-entered')
+      }, [route.page, route.source])
       var queueOpen = useStore(p3QueueStore).open
       function setQueueOpen(open) {
         p3SetQueueOpen(open)
@@ -61210,6 +61434,7 @@ window.__ModuleLoader__.load({
 
       useEffect(function () {
         if (route.source !== 'local') {
+          if (onlineStore.get().provider !== route.source) closeOnlinePlaylist()
           onlineStore.set({ provider: route.source })
           void loadProviders()
           // Do not ask for playlists before the provider is hydrated: at app start the
@@ -64578,6 +64803,7 @@ window.__ModuleLoader__.load({
           size: 17,
           title: label,
           active: active === true,
+          disabled: key === 'favorite' && likeInfo !== null && likeInfo.disabled === true,
           onClick: function (event) {
             event.stopPropagation()
             if (typeof props.onAction === 'function') props.onAction(key)
@@ -64697,7 +64923,7 @@ window.__ModuleLoader__.load({
           // DSH IconButton for the like state (active is the accent), 收藏 and the device.
           iconButton(
             'favorite',
-            likeInfo !== null && likeInfo.disabled === true ? String(likeInfo.reason || '') || t('page.favorite') : t('page.favorite'),
+            likeInfo && likeInfo.disabled ? likeInfo.reason : favorite ? t('page.unfavorite') : t('page.favorite'),
             favorite ? 'heartFill' : 'heart',
             favorite,
           ),
@@ -64886,7 +65112,8 @@ window.__ModuleLoader__.load({
           {
             type: 'button',
             className: 'mp-card-like',
-            title: t('page.favorite'),
+            title: likeInfo && likeInfo.disabled ? likeInfo.reason : favorite ? t('page.unfavorite') : t('page.favorite'),
+            disabled: likeInfo !== null && likeInfo.disabled === true,
             onClick: function (event) {
               event.stopPropagation()
               if (typeof props.onAction === 'function') props.onAction('favorite')

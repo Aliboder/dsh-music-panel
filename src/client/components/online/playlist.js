@@ -70,6 +70,116 @@ function playlistCacheKey(provider, id) {
   return String(provider || '') + ':' + String(id || '')
 }
 
+function accountLikedPlaylist(provider, id) {
+  var state = onlineStore.get()
+  if (state.playlistsProvider !== provider) return null
+  return state.playlists.find(function (item) {
+    return item.isLike === true && (!item.provider || item.provider === provider) &&
+      (id === undefined || String(item.id) === String(id))
+  }) || null
+}
+
+// 让已经发出的页也失效。完成时只有仍在表中的请求才可以回填缓存。
+function invalidatePlaylistPages(provider, id) {
+  var prefix = playlistCacheKey(provider, id)
+  if (id === undefined) {
+    playlistCache.forEach(function (_, key) { if (key.startsWith(prefix)) playlistCache.delete(key) })
+  } else {
+    playlistCache.delete(prefix)
+    prefix += '|'
+  }
+  playlistInflight.forEach(function (_, key) { if (key.startsWith(prefix)) playlistInflight.delete(key) })
+}
+
+function invalidateProviderPlaylists(provider) {
+  invalidatePlaylistPages(provider)
+  var state = onlineStore.get()
+  if (state.provider === provider) closeOnlinePlaylist()
+  if (state.playlistsProvider === provider) {
+    playlistLoadToken += 1
+    onlineStore.set({ playlists: [], playlistsPhase: 'idle', playlistsRefreshing: false, playlistsProvider: '' })
+  }
+}
+
+function refreshAccountLikedList(provider) {
+  var liked = accountLikedPlaylist(provider)
+  var state = onlineStore.get()
+  if (!liked) return
+  invalidatePlaylistPages(provider, liked.id)
+  if (state.provider !== provider) return
+  if (String(state.playlistId) === String(liked.id)) void openOnlinePlaylist(liked, true, provider, true)
+  void loadMyPlaylists(provider)
+}
+
+// 平台确认后就地增删。歌单变动会移动后续分页的边界，不能继续使用旧页和原来的偏移量。
+function commitLikedTrack(provider, track, on) {
+  var state = onlineStore.get()
+  var liked = accountLikedPlaylist(provider)
+  invalidatePlaylistPages(provider, liked ? liked.id : undefined)
+  if (!liked) return
+  var active = state.provider === provider && String(state.playlistId) === String(liked.id)
+  var count = Math.max(0, Number(liked.trackCount || 0) + (on ? 1 : -1))
+  var patch = {}
+  if (active && state.playlistPhase === 'ready') {
+    playlistViewVersion += 1
+    var id = likeMediaId(provider, track.onlineId || track.path)
+    var rows = state.playlistSongs.filter(function (row) { return likeMediaId(provider, onlineSongKey(row, provider)) !== id })
+    if (on) rows.unshift(Object.assign({}, track, { id: id, provider: provider }))
+    var delta = rows.length - state.playlistSongs.length
+    if (!state.playlistHasMore) count = rows.length
+    else count = Math.max(count, rows.length)
+    patch.playlistSongs = rows
+    patch.playlistTrackCount = count
+    // 新增可能排在末尾，保留原游标。若排在开头，下一页的重叠项由合并去重。
+    patch.playlistNextOffset = Math.max(0, state.playlistNextOffset + Math.min(0, delta))
+    patch.playlistLoadingMore = false
+    patch.playlistRefreshing = false
+    patch.playlistPageError = ''
+  }
+  playlistLoadToken += 1
+  patch.playlistsRefreshing = false
+  patch.playlists = state.playlists.map(function (row) {
+    return row === liked ? Object.assign({}, row, { trackCount: count }) : row
+  })
+  onlineStore.set(patch)
+  if (active && state.playlistPhase !== 'ready') void openOnlinePlaylist(liked, true, provider)
+}
+
+// 分页只能证明页面中出现的歌曲被收藏。删除红心需要完整的 ID 列表或逐首核对。
+function mergeLikedPage(read, songs, previous) {
+  if (!read || !likeAccountCurrent(read.account)) return songs
+  var account = read.account
+  var idOf = function (song) { return likeMediaId(account.provider, onlineSongKey(song, account.provider)) }
+  applyOnlineLikeRead(read, songs.map(idOf).filter(Boolean), false)
+  var rows = songs.filter(function (song) { return account.ids.has(idOf(song)) })
+  if (!previous || !previous.length) return rows
+  // 首屏重载遇到平台写入延迟时，保留刚刚在本页确认的收藏。窗口同 Folia keptAfterRead 的 PRESS_GRACE_MS。
+  var present = new Set(rows.map(idOf))
+  var added = previous.filter(function (song) {
+    var id = idOf(song)
+    return !present.has(id) && account.ids.has(id) && account.presses.touchedSince(id, read.beganAt - 5000)
+  })
+  return added.concat(rows)
+}
+
+// ID 快照有时晚于歌曲详情返回。补上这段时间内从平台确认的取消，保留未被本次读取覆盖的曲目。
+function removeMissingLikedRows(account, before) {
+  var state = onlineStore.get()
+  if (state.provider !== account.provider || state.playlistPhase !== 'ready' ||
+    !accountLikedPlaylist(account.provider, state.playlistId)) return
+  var rows = state.playlistSongs.filter(function (song) {
+    var id = likeMediaId(account.provider, onlineSongKey(song, account.provider))
+    return !before.has(id) || account.ids.has(id)
+  })
+  var removed = state.playlistSongs.length - rows.length
+  if (!removed) return
+  onlineStore.set({
+    playlistSongs: rows,
+    playlistTrackCount: Math.max(rows.length, state.playlistTrackCount - removed),
+    playlistNextOffset: Math.max(0, state.playlistNextOffset - removed),
+  })
+}
+
 function trimPlaylistCache() {
   if (playlistCache.size <= 24) return
   var old = []
@@ -170,6 +280,7 @@ function fetchPlaylistPage(provider, id, offset, force) {
         hasMore: body.hasMore === true,
         nextOffset: Number(body.nextOffset) || offset + songs.length,
       }
+      if (playlistInflight.get(inflightKey) !== request) return page
       var hit = playlistCache.get(key) || { pages: {}, at: 0 }
       hit.pages = hit.pages || {}
       hit.pages[String(offset)] = page
@@ -192,6 +303,7 @@ function fetchPlaylistPage(provider, id, offset, force) {
 /** Warm the first page when the pointer/focus reaches a playlist nav item. */
 function prefetchOnlinePlaylist(playlist) {
   if (!playlist || !playlist.id) return
+  if (playlist.isLike) return
   var provider = onlineStore.get().provider
   var key = playlistCacheKey(provider, playlist.id)
   var hit = playlistCache.get(key)
@@ -201,7 +313,7 @@ function prefetchOnlinePlaylist(playlist) {
   })
 }
 
-async function openOnlinePlaylist(playlist, force, providerOverride) {
+async function openOnlinePlaylist(playlist, force, providerOverride, alreadySynced) {
   if (!playlist || !playlist.id) return
   // The page can mount before p3-shell's route effect has synced provider. Fetching
   // with the stale default (netease) and then dropping the answer because the store
@@ -214,12 +326,20 @@ async function openOnlinePlaylist(playlist, force, providerOverride) {
     || '',
   )
   if (provider === '') return
+  var previous = onlineStore.get()
+  var liked = accountLikedPlaylist(provider, playlist.id)
+  var account = liked && onlineLikeAccount(provider)
+  var read = account && beginOnlineLikeRead(account)
+  var version = ++playlistViewVersion
   var key = playlistCacheKey(provider, playlist.id)
-  if (force === true) playlistCache.delete(key)
+  var reload = force === true || !!liked
+  if (reload) invalidatePlaylistPages(provider, playlist.id)
+  if (account && !alreadySynced) void loadLikedIds(provider, { force: force === true }).catch(function () {})
+  var keep = reload && previous.provider === provider && String(previous.playlistId) === String(playlist.id) && previous.playlistPhase === 'ready'
   var hit = playlistCache.get(key)
   var first = playlistPageOf(hit, 0)
   var fresh = Boolean(first && Date.now() - (hit.at || 0) < PLAYLIST_CACHE_TTL)
-  onlineStore.set({
+  onlineStore.set(keep ? { playlistRefreshing: true, playlistLoadingMore: false, playlistPageError: '' } : {
     ...(onlineStore.get().provider === provider ? {} : { provider: provider }),
     playlistId: playlist.id,
     playlistName: (first && first.name) || playlist.name || (hit && hit.name) || '',
@@ -235,15 +355,16 @@ async function openOnlinePlaylist(playlist, force, providerOverride) {
   if (fresh && force !== true) return
   if (hit) onlineStore.set({ playlistRefreshing: true })
   try {
-    var page = await fetchPlaylistPage(provider, playlist.id, 0, force === true)
+    var page = await fetchPlaylistPage(provider, playlist.id, 0, reload)
     var state = onlineStore.get()
-    if (String(state.playlistId) !== String(playlist.id) || state.provider !== provider) return
+    if (version !== playlistViewVersion || String(state.playlistId) !== String(playlist.id) || state.provider !== provider) return
+    var rows = mergeLikedPage(read, page.songs, keep && previous.playlistSongs)
     onlineStore.set({
       playlistPhase: 'ready',
       playlistRefreshing: false,
       playlistName: page.name || playlist.name || '',
-      playlistSongs: page.songs,
-      playlistTrackCount: page.trackCount || (playlist && playlist.trackCount) || 0,
+      playlistSongs: rows,
+      playlistTrackCount: liked && !page.hasMore ? rows.length : page.trackCount || playlist.trackCount || 0,
       playlistHasMore: page.hasMore === true,
       playlistNextOffset: page.nextOffset,
       playlistLoadingMore: false,
@@ -252,9 +373,10 @@ async function openOnlinePlaylist(playlist, force, providerOverride) {
     })
   } catch (error) {
     var current = onlineStore.get()
-    if (String(current.playlistId) !== String(playlist.id) || current.provider !== provider) return
-    if (first) {
+    if (version !== playlistViewVersion || String(current.playlistId) !== String(playlist.id) || current.provider !== provider) return
+    if (first || keep) {
       onlineStore.set({ playlistPhase: 'ready', playlistRefreshing: false, error: errorText(error) })
+      if (keep) showToast(errorText(error))
     } else {
       onlineStore.set({ playlistPhase: 'error', playlistRefreshing: false, playlistSongs: [], error: errorText(error) })
     }
@@ -263,21 +385,24 @@ async function openOnlinePlaylist(playlist, force, providerOverride) {
 
 async function loadMoreOnlinePlaylist() {
   var state = onlineStore.get()
-  if (!state.playlistId || state.playlistPhase !== 'ready' || state.playlistHasMore !== true || state.playlistLoadingMore === true) return
+  if (!state.playlistId || state.playlistPhase !== 'ready' || state.playlistHasMore !== true || state.playlistLoadingMore === true || state.playlistRefreshing) return
   var provider = state.provider
   var id = state.playlistId
+  var version = playlistViewVersion
+  var account = accountLikedPlaylist(provider, id) && onlineLikeAccount(provider)
+  var read = account && beginOnlineLikeRead(account)
   var offset = Number(state.playlistNextOffset) || 0
   onlineStore.set({ playlistLoadingMore: true, playlistPageError: '' })
   try {
     var page = await fetchPlaylistPage(provider, id, offset, false)
     var current = onlineStore.get()
-    if (String(current.playlistId) !== String(id) || current.provider !== provider) return
+    if (version !== playlistViewVersion || String(current.playlistId) !== String(id) || current.provider !== provider) return
     // Key on the provider song id (see onlineSongKey): Host rows carry no path, so the old
     // key never matched and a repeated page was appended a second time.
     var seen = {}
     var merged = (current.playlistSongs || []).slice()
     merged.forEach(function (song) { seen[onlineSongKey(song, provider)] = true })
-    ;(page.songs || []).forEach(function (song) {
+    mergeLikedPage(read, page.songs || []).forEach(function (song) {
       var key = onlineSongKey(song, provider)
       if (key !== '') {
         if (seen[key] === true) return
@@ -291,7 +416,7 @@ async function loadMoreOnlinePlaylist() {
     if (nextOffset <= offset) nextOffset = offset + page.songs.length
     onlineStore.set({
       playlistSongs: merged,
-      playlistTrackCount: page.trackCount || current.playlistTrackCount || merged.length,
+      playlistTrackCount: account ? (page.hasMore ? Math.max(current.playlistTrackCount, merged.length) : merged.length) : page.trackCount || current.playlistTrackCount || merged.length,
       playlistHasMore: page.hasMore === true && nextOffset > offset,
       playlistNextOffset: nextOffset,
       playlistLoadingMore: false,
@@ -299,12 +424,13 @@ async function loadMoreOnlinePlaylist() {
     })
   } catch (error) {
     var latest = onlineStore.get()
-    if (String(latest.playlistId) !== String(id) || latest.provider !== provider) return
+    if (version !== playlistViewVersion || String(latest.playlistId) !== String(id) || latest.provider !== provider) return
     onlineStore.set({ playlistLoadingMore: false, playlistPageError: errorText(error) })
   }
 }
 
 function closeOnlinePlaylist() {
+  playlistViewVersion += 1
   onlineStore.set({
     playlistId: '',
     playlistName: '',

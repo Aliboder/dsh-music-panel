@@ -6,7 +6,7 @@ function P3PlaylistsPage(props) {
   function playlistGlyph(playlist) {
     var name = String(playlist && playlist.name || '')
     if (String(playlist && playlist.id || '') === 'cloud' || /云盘|cloud/i.test(name)) return 'server'
-    if (playlist && playlist.isLike === true || /^我喜欢/.test(name)) return 'heart'
+    if (playlist && playlist.isLike === true) return 'heart'
     return 'list'
   }
   var local = (props.library.playlists || []).map(function (playlist) {

@@ -228,6 +228,7 @@ function P3TopBar(props) {
     }
     if (item.key === 'logout') {
       postJson(API + 'online/logout', { provider: source }).then(function () {
+        resetOnlineAccountData()
         void loadProviders()
         showToast(t('p3.loggedOut'))
       }).catch(function (error) { showToast(errorText(error)) })
@@ -246,8 +247,10 @@ function P3TopBar(props) {
       void loadLibrary(true, 'background')
       showToast(t('p3.refreshLocal'))
     } else {
-      void loadProviders()
+      void loadProviders(source)
       if (p3SourceCaps(source).userPlaylists) void loadMyPlaylists(source)
+      var playlist = p3Collection.get().playlist
+      if (route.page === 'playlist' && playlist) void openOnlinePlaylist(playlist, true, source, true)
       // 手动刷新才清缓存并让推荐/探索/收藏专辑重读；页签切换与窗口切换都不再自动刷新。
       p3PageRefreshAll(source)
       showToast(t('p3.refreshOnline'))

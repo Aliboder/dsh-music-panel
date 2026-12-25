@@ -17,16 +17,21 @@ function P3OnlinePlaylistPage(props) {
     collection = { id: playlistId, name: '' }
   }
   var store = props.online
+  var ownLiked = collection && accountLikedPlaylist(props.route.source, collection.id)
+  var openedLike = useRef('')
   useEffect(function () {
     if (!collection) return
     var targetProvider = String(props.route.source || '')
     var providerMismatch = targetProvider !== '' && String(store.provider) !== targetProvider
-    if (providerMismatch || String(store.playlistId) !== String(collection.id) || store.playlistPhase === 'idle' || store.playlistPhase === 'error') {
+    var likeKey = ownLiked ? playlistCacheKey(targetProvider, collection.id) : ''
+    var enteredLiked = likeKey !== '' && openedLike.current !== likeKey
+    openedLike.current = likeKey
+    if (enteredLiked || providerMismatch || String(store.playlistId) !== String(collection.id) || store.playlistPhase === 'idle' || store.playlistPhase === 'error') {
       // Pass the route provider explicitly: this effect can run before p3-shell's
       // provider-sync effect, and the open request must not fetch the old provider.
       void openOnlinePlaylist(collection, false, targetProvider)
     }
-  }, [props.route.param, props.route.source, props.online.provider, props.online.playlistId])
+  }, [props.route.param, props.route.source, props.online.provider, props.online.playlistId, !!ownLiked])
   var searchPair = useState('')
   var searchQuery = searchPair[0]
   var setSearchQuery = searchPair[1]
@@ -111,9 +116,11 @@ function P3OnlinePlaylistPage(props) {
   var searching = searchQuery.trim() !== ''
   var shownItems = searching ? items.filter(function (track) { return p3TrackMatches(track, searchQuery) }) : items
   var totalCount = Number(props.online.playlistTrackCount) || items.length
-  var canRemove = collection && collection.isOwned === true && p3SourceCaps(props.route.source).playlistTrackMutations === true
+  var caps = p3SourceCaps(props.route.source)
+  var canRemove = ownLiked ? caps.likeWrite === true : collection && collection.isOwned === true && caps.playlistTrackMutations === true
   function removeTrack(track) {
     if (!canRemove || !collection) return
+    if (ownLiked) return toggleLikeTrack(track, false)
     postJson(API + 'online/playlist-remove', {
       provider: props.route.source,
       playlistId: collection.id,
@@ -140,6 +147,8 @@ function P3OnlinePlaylistPage(props) {
     if (playAllBusy) return
     if (!collection || !collection.id) return
     var provider = props.route.source
+    var account = ownLiked && onlineLikeAccount(provider)
+    var likeRead = account && beginOnlineLikeRead(account)
     var total = Number(props.online.playlistTrackCount) || items.length
     var songs = []
     var seen = {}
@@ -160,7 +169,8 @@ function P3OnlinePlaylistPage(props) {
     function finish() {
       setPlayAllBusy(false)
       if (songs.length === 0) songs = (props.online.playlistSongs || []).slice()
-      var tracks = p3OnlineTrackList(songs)
+      if (account && !likeAccountCurrent(account)) return
+      var tracks = p3OnlineTrackList(mergeLikedPage(likeRead, songs))
       if (tracks.length === 0) return
       if (shuffle) {
         p3ShuffleAll(tracks)
@@ -217,7 +227,7 @@ function P3OnlinePlaylistPage(props) {
           h(Button, { variant: 'primary', icon: 'play', disabled: playAllBusy, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
           h(Button, { variant: 'ghost', icon: 'shuffle', disabled: playAllBusy, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
           h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true, props.route.source) } }, t('p3.reload')),
-          collection && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
+          collection && !ownLiked && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
           h('div', { className: 'mpv3-hero-search' }, p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length, loading: searchLoading })),
         ),
       }),

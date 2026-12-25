@@ -238,9 +238,10 @@ function LoginDialog(props) {
   function syncAccount() {
     void postJson(API + 'online/account-sync', { provider: provider })
       .then(function () {
-        return loadProviders()
+        return loadProviders(provider)
       })
       .then(function () {
+        refreshAccountLikedList(provider)
         showToast(t('online.loginSuccess'))
       })
       .catch(function (error) {

@@ -7,33 +7,8 @@ function ContextMenu(props) {
   var online = typeof track.onlineProvider === 'string' && track.onlineProvider !== ''
   var favorite = libraryStore.get().favorites.indexOf(track.path) >= 0
   var items = []
-  var likedPair = useState(false)
-  var liked = likedPair[0]
-  var setLiked = likedPair[1]
-
-  useEffect(
-    function () {
-      if (!online) return undefined
-      var cancelled = false
-      getJson(
-        API +
-          'online/liked?provider=' +
-          encodeURIComponent(track.onlineProvider) +
-          '&id=' +
-          encodeURIComponent(track.onlineId || ''),
-      )
-        .then(function (body) {
-          if (!cancelled) setLiked(body.liked === true)
-        })
-        .catch(function () {
-          // Not signed in / unavailable: keep the neutral state.
-        })
-      return function () {
-        cancelled = true
-      }
-    },
-    [online, track.onlineProvider, track.onlineId],
-  )
+  useStore(onlineStore)
+  var songLike = online ? likeStateOf(track) : null
 
   useEffect(function () {
     function onDown(event) {
@@ -214,22 +189,11 @@ function ContextMenu(props) {
     },
   })
   if (online) {
-    items.push({
+    if (!songLike.disabled) items.push({
       key: 'fav',
-      icon: liked ? 'heartFill' : 'heart',
-      label: liked ? t('page.unfavorite') : t('page.favorite'),
-      run: function () {
-        var next = !liked
-        postJson(API + 'online/like', { provider: track.onlineProvider, song: track, on: next })
-          .then(function () {
-            setLiked(next)
-            refreshLikedPlaylist(next ? 1 : -1)
-            showToast(next ? t('page.favorite') : t('page.unfavorite'))
-          })
-          .catch(function (error) {
-            showToast(errorText(error))
-          })
-      },
+      icon: songLike.isLiked ? 'heartFill' : 'heart',
+      label: songLike.isLiked ? t('page.unfavorite') : t('page.favorite'),
+      run: songLike.onLike,
     })
     items.push({
       key: 'add-cloud',

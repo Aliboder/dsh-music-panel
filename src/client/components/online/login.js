@@ -1,11 +1,19 @@
 /**
  * 在线账号：provider 列表刷新、扫码登录/轮询/登出。
  */
-async function loadProviders() {
+async function loadProviders(forceProvider) {
+  var token = ++providersLoadToken
   onlineStore.set({ providersPhase: 'loading' })
   try {
     var body = await getJson(API + 'online/providers')
+    if (token !== providersLoadToken) return
     var providers = body.providers || {}
+    var previous = onlineStore.get().providers
+    Object.keys(previous).forEach(function (id) {
+      if (onlineLikeUser(previous[id]) === onlineLikeUser(providers[id])) return
+      forgetOnlineLikes(id)
+      invalidateProviderPlaylists(id)
+    })
     onlineStore.set({ providers: providers, providersPhase: 'ready' })
     // Folia: a provider whose account is still being verified stays 'unknown'.
     // Poll the fast status route until the background read has settled.
@@ -26,14 +34,13 @@ async function loadProviders() {
     // Folia hydrates the liked set together with the source list. Without this
     // the heart had no state to read and rendered empty even for a liked song.
     Object.keys(providers).forEach(function (provider) {
-      if (providers[provider] && providers[provider].loggedIn === true && typeof loadLikedIds === 'function') {
-        void loadLikedIds(provider).catch(function () {
-          // A provider can expose likes without a readable liked list; the
-          // context menu still asks for the single-song state on demand.
-        })
+      var info = providers[provider]
+      if (info && info.loggedIn === true && info.status !== 'unknown' && info.hydration !== 'loading') {
+        void loadLikedIds(provider, { force: provider === forceProvider }).catch(function () {})
       }
     })
   } catch (error) {
+    if (token !== providersLoadToken) return
     // Provider status only drives labels. Mark ready so the source menu never
     // waits forever for a failed background request.
     onlineStore.set({ providersPhase: 'ready' })

@@ -262,6 +262,7 @@ function SettingsSheet(props) {
         // Discard the session's seen ids and any in-flight continuation
         // before the short delay leading up to the window reload.
         resetLibraryIndexView()
+        resetOnlineAccountData()
         player.clearOnlineRequests()
         player.exitRadio()
         clearListeningStats()

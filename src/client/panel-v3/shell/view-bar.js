@@ -66,7 +66,10 @@ function P3ViewBar(props) {
     if (key === 'done') { setSelectionMode(false); return }
     if (key === 'play') { if (selected.length > 0) p3PlayList(selected, 0); return }
     if (key === 'like') {
-      selected.forEach(function (track) { likeStateOf(track, props.favoriteSet).onLike() })
+      selected.forEach(function (track) {
+        var like = likeStateOf(track, props.favoriteSet)
+        if (!track.onlineProvider || (!like.isLiked && !like.disabled)) like.onLike()
+      })
       return
     }
     if (key === 'add') {

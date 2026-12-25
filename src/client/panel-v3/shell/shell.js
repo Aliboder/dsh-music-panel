@@ -10,6 +10,23 @@ function P3Shell() {
   var online = useStore(onlineStore)
   var prefs = usePrefs()
   var snap = usePlayerSnapshot()
+  useEffect(function () {
+    checkPlayingLikes(snap.queue, snap.index)
+  }, [snap.queue, snap.index])
+  useEffect(function () {
+    function returned() {
+      if (document.visibilityState !== 'hidden') checkLikeMoment('window-returned')
+    }
+    window.addEventListener('focus', returned)
+    document.addEventListener('visibilitychange', returned)
+    return function () {
+      window.removeEventListener('focus', returned)
+      document.removeEventListener('visibilitychange', returned)
+    }
+  }, [])
+  useEffect(function () {
+    if (route.source !== 'local' && route.page === p3DefaultPage(route.source)) checkLikeMoment('home-entered')
+  }, [route.page, route.source])
   var queueOpen = useStore(p3QueueStore).open
   function setQueueOpen(open) {
     p3SetQueueOpen(open)
@@ -87,6 +104,7 @@ function P3Shell() {
 
   useEffect(function () {
     if (route.source !== 'local') {
+      if (onlineStore.get().provider !== route.source) closeOnlinePlaylist()
       onlineStore.set({ provider: route.source })
       void loadProviders()
       // Do not ask for playlists before the provider is hydrated: at app start the
