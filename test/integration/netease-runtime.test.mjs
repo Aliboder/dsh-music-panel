@@ -1,5 +1,6 @@
 // 可传入独立安装的插件目录。只用开发包核对文件清单，实际模块全部从待测插件解析。
 import assert from 'node:assert/strict'
+import { once } from 'node:events'
 import { existsSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -50,6 +51,35 @@ try {
   assert.equal(typeof req(name + '/util/xeapiKey').getXeapiPublicKey, 'function')
   assert.equal(typeof req('jsdom').JSDOM.fragment, 'function')
   for (const pkg of ['netease-music-metadata', 'netease-express', 'netease-dotenv', 'fzstd', 'xml2js']) req.resolve(pkg)
+  // 真实的本机 API 中间件 + 模拟平台。重复地址既不能复用写入结果，也不能复用旧歌单。
+  let liked = true
+  let writes = 0
+  const answer = data => ({ status: 200, body: { code: 200, ...data }, cookie: [] })
+  const app = await server.serveNcmApi({
+    port: '0', host: '127.0.0.1', checkVersion: false,
+    moduleDefs: [
+      { route: '/like', module(query) { writes++; liked = query.like === 'true'; return answer({}) } },
+      { route: '/playlist/track/all', module() { return answer({ songs: liked ? [123] : [] }) } },
+    ],
+  })
+  try {
+    if (!app.server.listening) await once(app.server, 'listening')
+    const get = async route => {
+      const response = await fetch('http://127.0.0.1:' + app.server.address().port + route, { signal: AbortSignal.timeout(3000) })
+      assert.equal(response.status, 200)
+      return response.json()
+    }
+    const list = () => get('/playlist/track/all?id=999&limit=100&offset=0')
+    assert.deepEqual((await list()).songs, [123])
+    for (const on of [false, true, false]) {
+      await get('/like?id=123&like=' + on)
+      assert.deepEqual((await list()).songs, on ? [123] : [])
+    }
+    assert.equal(writes, 3)
+  } finally {
+    app.server.closeAllConnections()
+    app.server.close()
+  }
   console.log('netease-runtime.test ok (' + modules.length + ' modules)')
 } finally {
   for (const [key, value] of Object.entries(env)) {

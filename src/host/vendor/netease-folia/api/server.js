@@ -262,6 +262,10 @@ async function constructServer(moduleDefs) {
   /**
    * Cache
    */
+  app.use(['/like', '/likelist', '/song/like/check', '/playlist/track/all', '/playlist/tracks'], (req, res, next) => {
+    req.headers['x-apicache-bypass'] = '1'
+    next()
+  })
   app.use(cache('2 minutes', (_, res) => res.statusCode === 200))
 
   /**

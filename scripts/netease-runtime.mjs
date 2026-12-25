@@ -24,6 +24,17 @@ export function neteaseRuntime(target) {
   const output = files.map(file => {
     let text = readFileSync(join(source, file), 'utf8').replace(/\r\n/g, '\n').replace(/[ \t]+$/gm, '')
     if (file.endsWith('.js')) {
+      // Folia 的 /like 是 GET。相同地址命中两分钟响应缓存会跳过写入，手动重读歌单也会读到旧页。
+      // 仅对这些路由使用 API 自带的 bypass，保留其他请求的缓存和上游 worker。
+      if (file === 'server.js') {
+        const middleware = "app.use(cache('2 minutes', (_, res) => res.statusCode === 200))"
+        if (!text.includes(middleware)) throw new Error('网易云缓存中间件已变动，请复核收藏读写')
+        text = text.replace(middleware, `app.use(['/like', '/likelist', '/song/like/check', '/playlist/track/all', '/playlist/tracks'], (req, res, next) => {
+    req.headers['x-apicache-bypass'] = '1'
+    next()
+  })
+  ${middleware}`)
+      }
       // 这三个包与宿主其他功能需要的主版本不同，使用 npm 别名保留原来的两套版本。
       text = text.replace(/require\('(dotenv|express|music-metadata)'\)/g, "require('netease-$1')")
       for (const [, id] of text.matchAll(/require\(['"]([^'"]+)['"]\)/g)) {
