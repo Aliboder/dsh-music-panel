@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.6"
-    var CLIENT_BUILD = "1ef2b81cde22"
+    var CLIENT_BUILD = "d6e0622c4206"
 
     // ── src/client/app/runtime.js
     /**
@@ -339,8 +339,9 @@ window.__ModuleLoader__.load({
       var nativeFrameHandle = null
       var lastProcessedTimestamp = 0
       var callbacks = new Map()
+      var hidden = false
       function scheduleNativeFrame() {
-        if (nativeFrameHandle !== null || callbacks.size === 0) return
+        if (hidden || nativeFrameHandle !== null || callbacks.size === 0) return
         nativeFrameHandle = nativeRequest(processNativeFrame)
       }
       function processNativeFrame(timestamp) {
@@ -377,7 +378,15 @@ window.__ModuleLoader__.load({
             nativeFrameHandle = null
           }
         },
+        setHidden: function (next) {
+          if (hidden === next) return
+          hidden = next
+          if (nativeFrameHandle !== null) { nativeCancel(nativeFrameHandle); nativeFrameHandle = null }
+          lastProcessedTimestamp = 0
+          scheduleNativeFrame()
+        },
         setFrameRate: function (nextFrameRate) {
+          if (frameRate === nextFrameRate) return
           frameRate = nextFrameRate
           lastProcessedTimestamp = 0
           if (nativeFrameHandle !== null) { nativeCancel(nativeFrameHandle); nativeFrameHandle = null }
@@ -388,13 +397,48 @@ window.__ModuleLoader__.load({
     }
 
     // 调度器随视觉组件使用，不劫持宿主窗口的 RAF。关掉限帧时保留待处理的 handle。
+    // 环境歌词与播放页可能短暂重叠。只有单独显示聊天背景时采用较低的上限。
+    var mpChatFrames = 0
+    var mpPlayerFrames = 0
+    var mpScreenHidden = false
+
+    function mpUseStageFrameRate(chat) {
+      if (chat) mpChatFrames++
+      else mpPlayerFrames++
+      mpApplyVisualizerFrameRate()
+      return function () {
+        if (chat) mpChatFrames--
+        else mpPlayerFrames--
+        mpApplyVisualizerFrameRate()
+      }
+    }
+
+    function mpTrackFrameVisibility() {
+      if (typeof document === 'undefined' || !document.addEventListener) return
+      function sync() {
+        mpScreenHidden = document.hidden === true
+        if (mpInstalledFrameLimiter) mpInstalledFrameLimiter.setHidden(mpScreenHidden)
+      }
+      sync()
+      document.addEventListener('visibilitychange', sync)
+      return function () { document.removeEventListener('visibilitychange', sync) }
+    }
+
+    function mpEffectiveFrameRate(value, chatRate) {
+      var base = mpParseFrameRate(value)
+      if (!mpChatFrames || mpPlayerFrames || ![15, 24, 30, 60].includes(Number(chatRate))) return base
+      return base === 'off' ? Number(chatRate) : Math.min(base, Number(chatRate))
+    }
+
     function mpSetGlobalFrameRate(frameRate) {
       if (typeof window === 'undefined') return
-      var rate = mpParseFrameRate(frameRate)
+      var rate = mpEffectiveFrameRate(frameRate, typeof prefsStore === 'undefined' ? null : prefsStore.get().chatLyricsFrameRate)
       if (mpInstalledFrameLimiter) mpInstalledFrameLimiter.setFrameRate(rate)
       else mpInstalledFrameLimiter = mpCreateFrameRateLimitedRaf(
         function (cb) { return window.requestAnimationFrame(cb) },
         function (id) { window.cancelAnimationFrame(id) }, rate)
+      mpInstalledFrameLimiter.setHidden(mpScreenHidden)
+      if (typeof FOLIA_STYLES !== 'undefined' && FOLIA_STYLES && FOLIA_STYLES.setStageFrameRate) FOLIA_STYLES.setStageFrameRate(rate)
     }
 
     function mpRequestVisualFrame(callback) {
@@ -2790,6 +2834,7 @@ window.__ModuleLoader__.load({
     var MP_I18N_ZH_SETTINGS_APPEARANCE = {
         'settings.tabAppearance': '外观与布局',
         'settings.performance': '性能',
+        'settings.chatLyricsFrameRate': '聊天背景帧率上限',
         'settings.visualizerFrameRate': '视觉器帧率上限',
         'settings.visualizerFrameRateDesc': '限制歌词与背景动画帧率，降低占用。',
         'settings.frameRateOff': '关闭（跟随显示器）',
@@ -5362,6 +5407,7 @@ window.__ModuleLoader__.load({
     var MP_I18N_EN_SETTINGS_APPEARANCE = {
         'settings.tabAppearance': 'Appearance & layout',
         'settings.performance': 'Performance',
+        'settings.chatLyricsFrameRate': 'Chat background frame cap',
         'settings.visualizerFrameRate': 'Visualizer frame cap',
         'settings.visualizerFrameRateDesc': 'Cap lyric and background animation FPS to reduce load.',
         'settings.frameRateOff': 'Off (follow display)',
@@ -21615,11 +21661,49 @@ window.__ModuleLoader__.load({
     var FOLIA_PENDOLO = null
     var foliaVisualRequests = {}
 
+    // Folia prewarmVisualizers.ts。DSH 在首次请求主视觉分包之后才调度其它样式，
+    // 否则只使用时计的用户也会加载 Pixi 和 Three。插件卸载时取消还未开始的任务。
+    var mpVisualWarmup = null
+    function mpStartVisualWarmup() {
+      if (typeof window === 'undefined' || typeof window.setTimeout !== 'function' || !window.WebGL2RenderingContext) return
+      var warmed = new Set()
+      var timeout, idle
+      var active = true
+      function warm(entry) {
+        if (!active || !entry || !entry.prewarm || warmed.has(entry.mode)) return
+        warmed.add(entry.mode)
+        try { entry.prewarm() } catch (error) { console.warn('[Music] prewarm', entry.mode, error) }
+      }
+      function prepare() {
+        if (!active || !FOLIA_STYLES || timeout !== undefined) return
+        var entries = FOLIA_STYLES.FOLIA_STYLE_ENTRIES
+        warm(entries[prefsStore.get().lyricStyle])
+        timeout = window.setTimeout(function () {
+          function start() {
+            Object.values(entries).forEach(function (entry) { if (entry.prewarmWhenIdle) warm(entry) })
+          }
+          if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 10000 })
+          else start()
+        }, 2500)
+      }
+      mpVisualWarmup = prepare
+      if (FOLIA_STYLES) prepare()
+      else if (prefsStore.get().lyricStyle === 'nebbia') void loadFoliaPart('visual')
+      return function () {
+        active = false
+        if (mpVisualWarmup === prepare) mpVisualWarmup = null
+        if (timeout !== undefined) window.clearTimeout(timeout)
+        if (idle !== undefined && window.cancelIdleCallback) window.cancelIdleCallback(idle)
+      }
+    }
+
     function applyFoliaVisual(exports) {
       if (exports === null || exports === undefined) return
       if (exports.setFrameScheduler) exports.setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
       if (FOLIA_STYLES === null && exports.styles) {
         FOLIA_STYLES = exports.styles
+        if (typeof mpApplyVisualizerFrameRate === 'function') mpApplyVisualizerFrameRate()
+        if (mpVisualWarmup) mpVisualWarmup()
         if (FOLIA_STYLES.connectCameraControls) FOLIA_STYLES.connectCameraControls({
           Button: Button, Range: TuningRange, Switch: Switch, Segmented: KitSegmented,
         })
@@ -22527,6 +22611,9 @@ window.__ModuleLoader__.load({
 
     function FoliaStyleStage(props) {
       var snapshot = usePlayerSnapshot()
+      useLayoutEffect(function () {
+        return mpUseStageFrameRate(props.chat === true)
+      }, [props.chat, props.prefs && props.prefs.chatLyricsFrameRate, props.prefs && props.prefs.visualizerFrameRate])
       var clock = useMotionValue(Number(props.now) || 0)
       // The player's per-song lyric offset. Folia's playback engine exposes ONE shared,
       // offset-applied lyric clock; without it the active line (offset-applied) and the
@@ -22848,7 +22935,7 @@ window.__ModuleLoader__.load({
         setFrameReady: props.setFrameReady,
         isPanelOpen: !!props.panelOpen,
         visualizerOpacity: 1,
-        backgroundStaticMode: false,
+        backgroundStaticMode: !!(props.ambient && background && background.mode === 'latent' && background.latent.tuning.dynamicOnlyInPlayer),
         currentTime: clock,
         currentLineIndex: currentLineIndex,
         lines: lines,
@@ -23687,6 +23774,7 @@ window.__ModuleLoader__.load({
       idleLyricsDelaySec: 30,
       /** 聊天背景：播放时在会话正文后方画同一个歌词舞台。 */
       chatLyricsBackgroundEnabled: false,
+      chatLyricsFrameRate: 'off',
       volume: 1,
       audioOutputDeviceId: '',
       playbackFade: false,
@@ -50097,7 +50185,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'mp-ambient-lyric-picture' },
-          h(SilentBoundary, null, h(LyricStage, Object.assign({ ambient: true, key: track.externalLyric ? 'external' : 'player', external: Boolean(track.externalLyric), externalPaused: !snap.playing }, visuals.stage))),
+          h(SilentBoundary, null, h(LyricStage, Object.assign({ ambient: true, chat: !!props.chat, key: track.externalLyric ? 'external' : 'player', external: Boolean(track.externalLyric), externalPaused: !snap.playing }, visuals.stage))),
         ),
       )
     }
@@ -50170,7 +50258,7 @@ window.__ModuleLoader__.load({
         return h(AmbientLyricsFullscreen, { onUnavailable: onUnavailable })
       }
       if (view.mode === 'chat' && prefs.chatLyricsBackgroundEnabled === true && view.target !== null) {
-        return require('react-dom').createPortal(h(AmbientLyricsStage), view.target)
+        return require('react-dom').createPortal(h(AmbientLyricsStage, { chat: true }), view.target)
       }
       return null
     }
@@ -51296,6 +51384,14 @@ window.__ModuleLoader__.load({
             },
           }),
         ),
+        prefs.chatLyricsBackgroundEnabled && h(SetRow, { key: 'chat-rate', label: t('settings.chatLyricsFrameRate') },
+          h(KitSelect, {
+            label: t('settings.chatLyricsFrameRate'), value: String(prefs.chatLyricsFrameRate || 'off'),
+            options: ['off', '15', '24', '30', '60'].map(function (rate) {
+              return { value: rate, label: rate === 'off' ? t('settings.followGlobalShort') : rate + ' fps' }
+            }),
+            onChange: function (value) { patchPrefs({ chatLyricsFrameRate: value === 'off' ? value : Number(value) }) },
+          })),
       )
     }
 
@@ -69791,6 +69887,8 @@ window.__ModuleLoader__.load({
     function apply(ctx) {
       // Folia applies its stored visualizer frame cap at startup.
       mpApplyVisualizerFrameRate()
+      ctx.effect(mpTrackFrameVisibility)
+      ctx.effect(mpStartVisualWarmup)
       // Kept for the update pill: it opens the plugin's own DSH page through pluginNavigation.
       p3ClientContext = ctx
       try {

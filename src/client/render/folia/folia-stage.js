@@ -73,6 +73,9 @@ function saveFoliaTuning(mode, patch) {
 
 function FoliaStyleStage(props) {
   var snapshot = usePlayerSnapshot()
+  useLayoutEffect(function () {
+    return mpUseStageFrameRate(props.chat === true)
+  }, [props.chat, props.prefs && props.prefs.chatLyricsFrameRate, props.prefs && props.prefs.visualizerFrameRate])
   var clock = useMotionValue(Number(props.now) || 0)
   // The player's per-song lyric offset. Folia's playback engine exposes ONE shared,
   // offset-applied lyric clock; without it the active line (offset-applied) and the
@@ -394,7 +397,7 @@ function FoliaStyleStage(props) {
     setFrameReady: props.setFrameReady,
     isPanelOpen: !!props.panelOpen,
     visualizerOpacity: 1,
-    backgroundStaticMode: false,
+    backgroundStaticMode: !!(props.ambient && background && background.mode === 'latent' && background.latent.tuning.dynamicOnlyInPlayer),
     currentTime: clock,
     currentLineIndex: currentLineIndex,
     lines: lines,

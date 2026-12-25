@@ -7,6 +7,7 @@
 var MP_I18N_EN_SETTINGS_APPEARANCE = {
     'settings.tabAppearance': 'Appearance & layout',
     'settings.performance': 'Performance',
+    'settings.chatLyricsFrameRate': 'Chat background frame cap',
     'settings.visualizerFrameRate': 'Visualizer frame cap',
     'settings.visualizerFrameRateDesc': 'Cap lyric and background animation FPS to reduce load.',
     'settings.frameRateOff': 'Off (follow display)',

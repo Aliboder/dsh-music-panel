@@ -65,6 +65,14 @@ function AmbientLyricsSettings(props) {
         },
       }),
     ),
+    prefs.chatLyricsBackgroundEnabled && h(SetRow, { key: 'chat-rate', label: t('settings.chatLyricsFrameRate') },
+      h(KitSelect, {
+        label: t('settings.chatLyricsFrameRate'), value: String(prefs.chatLyricsFrameRate || 'off'),
+        options: ['off', '15', '24', '30', '60'].map(function (rate) {
+          return { value: rate, label: rate === 'off' ? t('settings.followGlobalShort') : rate + ' fps' }
+        }),
+        onChange: function (value) { patchPrefs({ chatLyricsFrameRate: value === 'off' ? value : Number(value) }) },
+      })),
   )
 }
 

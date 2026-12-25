@@ -79,6 +79,8 @@ function NewPlaylistDialog(props) {
 function apply(ctx) {
   // Folia applies its stored visualizer frame cap at startup.
   mpApplyVisualizerFrameRate()
+  ctx.effect(mpTrackFrameVisibility)
+  ctx.effect(mpStartVisualWarmup)
   // Kept for the update pill: it opens the plugin's own DSH page through pluginNavigation.
   p3ClientContext = ctx
   try {

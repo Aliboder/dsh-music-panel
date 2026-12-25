@@ -11,6 +11,11 @@ const subscribe = (callback: () => void) => {
 }
 const getMode = () => base.getState().smartBeat.mode
 
+// 町景用实际帧率上限区分限帧和显卡压力，变更时重新采样。
+export function setStageFrameRate(rate: number | 'off') {
+  base.getState().visualizerFrameRate = rate === 'off' ? undefined : rate
+}
+
 export function setStageBeatReady(ready: boolean) {
   const mode = ready ? 'cached' : 'off'
   if (getMode() === mode) return

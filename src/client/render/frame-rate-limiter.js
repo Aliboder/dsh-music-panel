@@ -25,8 +25,9 @@ function mpCreateFrameRateLimitedRaf(nativeRequest, nativeCancel, initialFrameRa
   var nativeFrameHandle = null
   var lastProcessedTimestamp = 0
   var callbacks = new Map()
+  var hidden = false
   function scheduleNativeFrame() {
-    if (nativeFrameHandle !== null || callbacks.size === 0) return
+    if (hidden || nativeFrameHandle !== null || callbacks.size === 0) return
     nativeFrameHandle = nativeRequest(processNativeFrame)
   }
   function processNativeFrame(timestamp) {
@@ -63,7 +64,15 @@ function mpCreateFrameRateLimitedRaf(nativeRequest, nativeCancel, initialFrameRa
         nativeFrameHandle = null
       }
     },
+    setHidden: function (next) {
+      if (hidden === next) return
+      hidden = next
+      if (nativeFrameHandle !== null) { nativeCancel(nativeFrameHandle); nativeFrameHandle = null }
+      lastProcessedTimestamp = 0
+      scheduleNativeFrame()
+    },
     setFrameRate: function (nextFrameRate) {
+      if (frameRate === nextFrameRate) return
       frameRate = nextFrameRate
       lastProcessedTimestamp = 0
       if (nativeFrameHandle !== null) { nativeCancel(nativeFrameHandle); nativeFrameHandle = null }
@@ -74,13 +83,48 @@ function mpCreateFrameRateLimitedRaf(nativeRequest, nativeCancel, initialFrameRa
 }
 
 // 调度器随视觉组件使用，不劫持宿主窗口的 RAF。关掉限帧时保留待处理的 handle。
+// 环境歌词与播放页可能短暂重叠。只有单独显示聊天背景时采用较低的上限。
+var mpChatFrames = 0
+var mpPlayerFrames = 0
+var mpScreenHidden = false
+
+function mpUseStageFrameRate(chat) {
+  if (chat) mpChatFrames++
+  else mpPlayerFrames++
+  mpApplyVisualizerFrameRate()
+  return function () {
+    if (chat) mpChatFrames--
+    else mpPlayerFrames--
+    mpApplyVisualizerFrameRate()
+  }
+}
+
+function mpTrackFrameVisibility() {
+  if (typeof document === 'undefined' || !document.addEventListener) return
+  function sync() {
+    mpScreenHidden = document.hidden === true
+    if (mpInstalledFrameLimiter) mpInstalledFrameLimiter.setHidden(mpScreenHidden)
+  }
+  sync()
+  document.addEventListener('visibilitychange', sync)
+  return function () { document.removeEventListener('visibilitychange', sync) }
+}
+
+function mpEffectiveFrameRate(value, chatRate) {
+  var base = mpParseFrameRate(value)
+  if (!mpChatFrames || mpPlayerFrames || ![15, 24, 30, 60].includes(Number(chatRate))) return base
+  return base === 'off' ? Number(chatRate) : Math.min(base, Number(chatRate))
+}
+
 function mpSetGlobalFrameRate(frameRate) {
   if (typeof window === 'undefined') return
-  var rate = mpParseFrameRate(frameRate)
+  var rate = mpEffectiveFrameRate(frameRate, typeof prefsStore === 'undefined' ? null : prefsStore.get().chatLyricsFrameRate)
   if (mpInstalledFrameLimiter) mpInstalledFrameLimiter.setFrameRate(rate)
   else mpInstalledFrameLimiter = mpCreateFrameRateLimitedRaf(
     function (cb) { return window.requestAnimationFrame(cb) },
     function (id) { window.cancelAnimationFrame(id) }, rate)
+  mpInstalledFrameLimiter.setHidden(mpScreenHidden)
+  if (typeof FOLIA_STYLES !== 'undefined' && FOLIA_STYLES && FOLIA_STYLES.setStageFrameRate) FOLIA_STYLES.setStageFrameRate(rate)
 }
 
 function mpRequestVisualFrame(callback) {

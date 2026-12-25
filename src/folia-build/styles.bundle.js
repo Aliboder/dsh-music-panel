@@ -16711,6 +16711,9 @@ function __mpStylesBundle() {
     });
   
     // src/folia-adapters/stores/useVisualizerSettingsStore.ts
+    function setStageFrameRate(rate) {
+      useVisualizerSettingsStore.getState().visualizerFrameRate = rate === "off" ? void 0 : rate;
+    }
     function setStageBeatReady(ready) {
       const mode = ready ? "cached" : "off";
       if (getMode() === mode) return;
@@ -142696,7 +142699,8 @@ function __mpStylesBundle() {
       loadLucideIcons: () => loadLucideIcons,
       openMachiCameraBar: () => openMachiCameraBar,
       renderStyleSettingsPanel: () => renderStyleSettingsPanel,
-      resolveLucideIcon: () => resolveLucideIcon
+      resolveLucideIcon: () => resolveLucideIcon,
+      setStageFrameRate: () => setStageFrameRate
     });
     init_lucideIconResolver();
     init_kit();
@@ -144118,6 +144122,7 @@ function __mpStylesBundle() {
     init_types6();
     init_types2();
     init_types7();
+    init_useVisualizerSettingsStore2();
   
     // src/folia-adapters/services/beatFx/beatFxSource.ts
     init_useVisualizerSettingsStore2();

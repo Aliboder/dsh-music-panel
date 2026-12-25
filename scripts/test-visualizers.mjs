@@ -201,6 +201,9 @@ try {
         await input.press('Escape')
         await camera.waitFor({ state: 'hidden', timeout: 4000 })
         console.log('町景打开、调参、保存和收起通过')
+        // 常规视口已验证场景与相机。SwiftShader 下用小视口驱动足够多的真实帧以检验轻量估拍。
+        const viewport = page.viewportSize()
+        await page.setViewportSize({ width: 360, height: 240 })
         await page.evaluate(() => {
           // 只模拟分析器的输入，无需声音、真实曲库或模型。按渲染帧推进，软渲染掉帧也可复验。
           const player = panel.player
@@ -213,12 +216,15 @@ try {
             deck.currentTime = frame / 10
             return new Uint8Array(512).fill(frame % 5 === 2 ? 220 : 0)
           }
-          show('machi', { lyricBeatEnabled: true, lyricBeatStrength: 0.65 })
+          const tuning = panel.prefsStore.get().machiTuning
+          const quality = { ...tuning.quality, renderScale: 0.5, shadows: 'off', reflections: 'off', glow: false, antialias: 'off' }
+          show('machi', { machiTuning: { ...tuning, quality }, lyricBeatEnabled: true, lyricBeatStrength: 0.65 })
         })
         await page.waitForFunction(() => {
           const fx = panel.FOLIA_STYLES.beatFx
           return fx.getBeatEffectStrength('machi.neonPulse') === 0.65 && fx.getBeatFxLastBeat()
-        }, null, { timeout: 30000 })
+        }, null, { timeout: 60000 })
+        await page.setViewportSize(viewport)
         await page.evaluate(() => { restoreDeck(); show('machi') })
         await page.waitForFunction(() => !panel.FOLIA_STYLES.beatFx.isBeatFxReady(), null, { timeout: 5000 })
         console.log('町景实时节拍触发与关闭通过')

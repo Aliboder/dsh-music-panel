@@ -181,3 +181,31 @@ test('画质按实际样式独立解析，跟随全局与调谐初始化保持�
   prefs.lyricStyleQuality = {}
   assert.deepEqual(scope.__mpTuneQuality(), { density: 3, aa: false })
 })
+
+test('聊天背景单独限帧，前台优先，隐藏后保留回调但不请求帧', () => {
+  let id = 0
+  const frames = new Map()
+  const host = { requestAnimationFrame(cb) { frames.set(++id, cb); return id }, cancelAnimationFrame(id) { frames.delete(id) } }
+  const doc = { addEventListener(_, cb) { this.changed = cb }, removeEventListener() {} }
+  const prefs = { visualizerFrameRate: 90, chatLyricsFrameRate: 24 }
+  const api = new Function('window', 'document', 'prefsStore', read('src/client/render/frame-rate-limiter.js') +
+    '\nmpTrackFrameVisibility(); return { mount:mpUseStageFrameRate, rate:()=>mpInstalledFrameLimiter.getFrameRate(), request:mpRequestVisualFrame }')(host, doc, { get: () => prefs })
+  const leaveChat = api.mount(true)
+  assert.equal(api.rate(), 24)
+  const close = api.mount(false)
+  assert.equal(api.rate(), 90)
+  close()
+  assert.equal(api.rate(), 24)
+  let calls = 0
+  api.request(() => calls++)
+  doc.hidden = true
+  doc.changed()
+  assert.equal(frames.size, 0)
+  doc.hidden = false
+  doc.changed()
+  assert.equal(frames.size, 1)
+  frames.values().next().value(1000)
+  assert.equal(calls, 1)
+  leaveChat()
+  assert.equal(api.rate(), 90)
+})

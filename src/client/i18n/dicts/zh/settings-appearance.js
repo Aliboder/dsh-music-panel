@@ -7,6 +7,7 @@
 var MP_I18N_ZH_SETTINGS_APPEARANCE = {
     'settings.tabAppearance': '外观与布局',
     'settings.performance': '性能',
+    'settings.chatLyricsFrameRate': '聊天背景帧率上限',
     'settings.visualizerFrameRate': '视觉器帧率上限',
     'settings.visualizerFrameRateDesc': '限制歌词与背景动画帧率，降低占用。',
     'settings.frameRateOff': '关闭（跟随显示器）',

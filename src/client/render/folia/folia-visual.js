@@ -4,11 +4,49 @@ var FOLIA_BG = null
 var FOLIA_PENDOLO = null
 var foliaVisualRequests = {}
 
+// Folia prewarmVisualizers.ts。DSH 在首次请求主视觉分包之后才调度其它样式，
+// 否则只使用时计的用户也会加载 Pixi 和 Three。插件卸载时取消还未开始的任务。
+var mpVisualWarmup = null
+function mpStartVisualWarmup() {
+  if (typeof window === 'undefined' || typeof window.setTimeout !== 'function' || !window.WebGL2RenderingContext) return
+  var warmed = new Set()
+  var timeout, idle
+  var active = true
+  function warm(entry) {
+    if (!active || !entry || !entry.prewarm || warmed.has(entry.mode)) return
+    warmed.add(entry.mode)
+    try { entry.prewarm() } catch (error) { console.warn('[Music] prewarm', entry.mode, error) }
+  }
+  function prepare() {
+    if (!active || !FOLIA_STYLES || timeout !== undefined) return
+    var entries = FOLIA_STYLES.FOLIA_STYLE_ENTRIES
+    warm(entries[prefsStore.get().lyricStyle])
+    timeout = window.setTimeout(function () {
+      function start() {
+        Object.values(entries).forEach(function (entry) { if (entry.prewarmWhenIdle) warm(entry) })
+      }
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 10000 })
+      else start()
+    }, 2500)
+  }
+  mpVisualWarmup = prepare
+  if (FOLIA_STYLES) prepare()
+  else if (prefsStore.get().lyricStyle === 'nebbia') void loadFoliaPart('visual')
+  return function () {
+    active = false
+    if (mpVisualWarmup === prepare) mpVisualWarmup = null
+    if (timeout !== undefined) window.clearTimeout(timeout)
+    if (idle !== undefined && window.cancelIdleCallback) window.cancelIdleCallback(idle)
+  }
+}
+
 function applyFoliaVisual(exports) {
   if (exports === null || exports === undefined) return
   if (exports.setFrameScheduler) exports.setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
   if (FOLIA_STYLES === null && exports.styles) {
     FOLIA_STYLES = exports.styles
+    if (typeof mpApplyVisualizerFrameRate === 'function') mpApplyVisualizerFrameRate()
+    if (mpVisualWarmup) mpVisualWarmup()
     if (FOLIA_STYLES.connectCameraControls) FOLIA_STYLES.connectCameraControls({
       Button: Button, Range: TuningRange, Switch: Switch, Segmented: KitSegmented,
     })

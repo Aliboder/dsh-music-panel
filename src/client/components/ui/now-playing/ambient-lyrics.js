@@ -130,7 +130,7 @@ function AmbientLyricsStage(props) {
     h(
       'div',
       { className: 'mp-ambient-lyric-picture' },
-      h(SilentBoundary, null, h(LyricStage, Object.assign({ ambient: true, key: track.externalLyric ? 'external' : 'player', external: Boolean(track.externalLyric), externalPaused: !snap.playing }, visuals.stage))),
+      h(SilentBoundary, null, h(LyricStage, Object.assign({ ambient: true, chat: !!props.chat, key: track.externalLyric ? 'external' : 'player', external: Boolean(track.externalLyric), externalPaused: !snap.playing }, visuals.stage))),
     ),
   )
 }
@@ -203,7 +203,7 @@ function AmbientLyricsHost() {
     return h(AmbientLyricsFullscreen, { onUnavailable: onUnavailable })
   }
   if (view.mode === 'chat' && prefs.chatLyricsBackgroundEnabled === true && view.target !== null) {
-    return require('react-dom').createPortal(h(AmbientLyricsStage), view.target)
+    return require('react-dom').createPortal(h(AmbientLyricsStage, { chat: true }), view.target)
   }
   return null
 }

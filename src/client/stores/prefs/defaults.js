@@ -414,6 +414,7 @@ var PREF_DEFAULTS = {
   idleLyricsDelaySec: 30,
   /** 聊天背景：播放时在会话正文后方画同一个歌词舞台。 */
   chatLyricsBackgroundEnabled: false,
+  chatLyricsFrameRate: 'off',
   volume: 1,
   audioOutputDeviceId: '',
   playbackFade: false,
