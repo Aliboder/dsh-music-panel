@@ -271,7 +271,7 @@ function createSheetTuning(deps) {
     if (key === undefined || typeof prefDefaultOf !== 'function') return
     var defaults = prefDefaultOf(key)
     if (defaults === undefined) return
-    setPrefs({ [key]: defaults })
+    setPrefs(Object.assign({ [key]: defaults }, mpStyleQualityPatch(deps.prefs, style, null)))
     if (typeof showToast === 'function') showToast(t('sheet.styleParamsReset'))
   }
 

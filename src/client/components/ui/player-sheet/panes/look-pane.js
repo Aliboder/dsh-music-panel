@@ -32,7 +32,7 @@ function createLookPane(deps) {
     if (['classic', 'tilt', 'partita', 'claddagh', 'cappella'].indexOf(style) >= 0) return null
     var tuning = prefs[key] || {}
     var machi = style === 'machi'
-    var current = machi ? (tuning.quality || {}) : (tuning.render || {})
+    var current = machi ? (tuning.quality || {}) : mpStyleOverride(prefs, style)
     var rawScale = String(machi ? (current.renderScale || 'global') : (current.scale || 'global'))
     var scale = ['global', '0.5', '0.75', '1', '1.5', '2'].indexOf(rawScale) >= 0 ? rawScale : 'global'
     var rawAntialias = String(current.antialias || 'global')
@@ -42,7 +42,7 @@ function createLookPane(deps) {
         setPrefs({ machiTuning: Object.assign({}, tuning, { quality: Object.assign({}, tuning.quality || {}, patch) }) })
         return
       }
-      setPrefs({ [key]: Object.assign({}, tuning, { render: Object.assign({}, current, patch) }) })
+      setPrefs(mpStyleQualityPatch(prefs, style, patch))
     }
     return mpCard('look-render', t('settings.renderQuality'), 'settings', h('div', null,
       mpPanelRow(t('settings.renderScale'), h(KitSelect, {

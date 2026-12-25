@@ -175,9 +175,7 @@ function StyleQualityRows(props) {
   var override = mpStyleOverride(props.prefs, id)
   var follow = { value: 'global', label: t('settings.followGlobal') }
   function edit(key, value) {
-    var map = Object.assign({}, props.prefs.lyricStyleQuality)
-    map[id] = Object.assign({}, override, { [key]: value })
-    props.patch({ lyricStyleQuality: map })
+    props.patch(mpStyleQualityPatch(props.prefs, id, { [key]: value }))
   }
   function select(label, value, options, change) {
     return h(SetRow, { key: label, label: label }, h(KitSelect, { label: label, value: String(value), options: options, onChange: change }))

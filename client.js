@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.51.6"
-    var CLIENT_BUILD = "a4cde8315575"
+    var CLIENT_BUILD = "ffb48460d468"
 
     // ── src/client/app/runtime.js
     /**
@@ -451,6 +451,12 @@ window.__ModuleLoader__.load({
       var overrides = prefs.lyricStyleQuality || {}
       var previous = prefs[id + 'Tuning']
       return mpLibraryTools().normalizeLyricRenderOverride(overrides[id] || (previous && previous.render))
+    }
+    function mpStyleQualityPatch(prefs, id, patch) {
+      var map = Object.assign({}, prefs.lyricStyleQuality)
+      if (patch === null) delete map[id]
+      else map[id] = mpLibraryTools().normalizeLyricRenderOverride(Object.assign({}, mpStyleOverride(prefs, id), patch))
+      return { lyricStyleQuality: map }
     }
     function mpStyleQuality(prefs, id) {
       var tools = mpLibraryTools()
@@ -23632,6 +23638,17 @@ window.__ModuleLoader__.load({
      * @param {Record<string, unknown>} merged 已经合并过默认值的偏好对象（原地改写）
      */
     function normalizeTuningPrefs(merged) {
+      // 旧播放页把覆盖写在 tuning.render。必须在重建 tuning 之前取出，
+      // 旧档两处都有值时沿用当时真正生效的设置。之后两个入口共用一张表。
+      var overrides = Object.assign({}, merged.lyricStyleQuality)
+      Object.keys(merged).forEach(function (key) {
+        if (!key.endsWith('Tuning') || !merged[key] || !merged[key].render) return
+        var id = key.slice(0, -6)
+        if (!overrides[id]) overrides[id] = merged[key].render
+        merged[key] = Object.assign({}, merged[key])
+        delete merged[key].render
+      })
+      merged.lyricStyleQuality = overrides
       var tune = merged.tuneTuning || {}
       var tuneDefaults = PREF_DEFAULTS.tuneTuning
       merged.tuneTuning = {
@@ -24019,19 +24036,6 @@ window.__ModuleLoader__.load({
       merged.classicTuning.avoidOverlap = merged.classicTuning.avoidOverlap === true
       merged.classicTuning.breathingFloatMultiplier = isFinite(classicFloat) ? Math.min(2, Math.max(0, classicFloat)) : classicTuningDefaults.breathingFloatMultiplier
       merged.classicTuning.wordSpacing = isFinite(classicSpacing) ? Math.min(2, Math.max(0, classicSpacing)) : classicTuningDefaults.wordSpacing
-      // Folia's per-style render override: keep a stored scale/antialias, otherwise follow global.
-      var renderTuningKeys = ['fumeTuning', 'cadenzaTuning', 'hanabiTuning', 'sonnetTuning', 'monetTuning', 'lumiereTuning', 'dioramaTuning', 'temperaTuning', 'metaphorTuning', 'nebbiaTuning', 'pendoloTuning']
-      renderTuningKeys.forEach(function (key) {
-        var tuning = merged[key]
-        if (tuning === null || typeof tuning !== 'object') return
-        var storedRender = tuning.render && typeof tuning.render === 'object' ? tuning.render : {}
-        var scale = storedRender.scale
-        var antialias = storedRender.antialias
-        tuning.render = {
-          scale: scale === 'global' || [0.5, 0.75, 1, 1.5, 2].indexOf(Number(scale)) >= 0 ? (scale === 'global' ? 'global' : Number(scale)) : 'global',
-          antialias: antialias === 'on' || antialias === 'off' ? antialias : 'global',
-        }
-      })
     }
 
     // ── src/client/stores/prefs/io.js
@@ -50972,9 +50976,7 @@ window.__ModuleLoader__.load({
       var override = mpStyleOverride(props.prefs, id)
       var follow = { value: 'global', label: t('settings.followGlobal') }
       function edit(key, value) {
-        var map = Object.assign({}, props.prefs.lyricStyleQuality)
-        map[id] = Object.assign({}, override, { [key]: value })
-        props.patch({ lyricStyleQuality: map })
+        props.patch(mpStyleQualityPatch(props.prefs, id, { [key]: value }))
       }
       function select(label, value, options, change) {
         return h(SetRow, { key: label, label: label }, h(KitSelect, { label: label, value: String(value), options: options, onChange: change }))
@@ -62943,7 +62945,7 @@ window.__ModuleLoader__.load({
         if (key === undefined || typeof prefDefaultOf !== 'function') return
         var defaults = prefDefaultOf(key)
         if (defaults === undefined) return
-        setPrefs({ [key]: defaults })
+        setPrefs(Object.assign({ [key]: defaults }, mpStyleQualityPatch(deps.prefs, style, null)))
         if (typeof showToast === 'function') showToast(t('sheet.styleParamsReset'))
       }
 
@@ -63841,7 +63843,7 @@ window.__ModuleLoader__.load({
         if (['classic', 'tilt', 'partita', 'claddagh', 'cappella'].indexOf(style) >= 0) return null
         var tuning = prefs[key] || {}
         var machi = style === 'machi'
-        var current = machi ? (tuning.quality || {}) : (tuning.render || {})
+        var current = machi ? (tuning.quality || {}) : mpStyleOverride(prefs, style)
         var rawScale = String(machi ? (current.renderScale || 'global') : (current.scale || 'global'))
         var scale = ['global', '0.5', '0.75', '1', '1.5', '2'].indexOf(rawScale) >= 0 ? rawScale : 'global'
         var rawAntialias = String(current.antialias || 'global')
@@ -63851,7 +63853,7 @@ window.__ModuleLoader__.load({
             setPrefs({ machiTuning: Object.assign({}, tuning, { quality: Object.assign({}, tuning.quality || {}, patch) }) })
             return
           }
-          setPrefs({ [key]: Object.assign({}, tuning, { render: Object.assign({}, current, patch) }) })
+          setPrefs(mpStyleQualityPatch(prefs, style, patch))
         }
         return mpCard('look-render', t('settings.renderQuality'), 'settings', h('div', null,
           mpPanelRow(t('settings.renderScale'), h(KitSelect, {

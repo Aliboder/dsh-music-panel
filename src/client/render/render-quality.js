@@ -39,6 +39,12 @@ function mpStyleOverride(prefs, id) {
   var previous = prefs[id + 'Tuning']
   return mpLibraryTools().normalizeLyricRenderOverride(overrides[id] || (previous && previous.render))
 }
+function mpStyleQualityPatch(prefs, id, patch) {
+  var map = Object.assign({}, prefs.lyricStyleQuality)
+  if (patch === null) delete map[id]
+  else map[id] = mpLibraryTools().normalizeLyricRenderOverride(Object.assign({}, mpStyleOverride(prefs, id), patch))
+  return { lyricStyleQuality: map }
+}
 function mpStyleQuality(prefs, id) {
   var tools = mpLibraryTools()
   var base = tools.normalizeLyricRenderQuality({ scale: prefs.lyricRenderScale, antialias: prefs.lyricAntialias })

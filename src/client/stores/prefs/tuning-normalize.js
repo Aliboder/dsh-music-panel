@@ -11,6 +11,17 @@ var MP_TUNE_SCENES = ['auto', 'flight', 'hills', 'room', 'snow']
  * @param {Record<string, unknown>} merged 已经合并过默认值的偏好对象（原地改写）
  */
 function normalizeTuningPrefs(merged) {
+  // 旧播放页把覆盖写在 tuning.render。必须在重建 tuning 之前取出，
+  // 旧档两处都有值时沿用当时真正生效的设置。之后两个入口共用一张表。
+  var overrides = Object.assign({}, merged.lyricStyleQuality)
+  Object.keys(merged).forEach(function (key) {
+    if (!key.endsWith('Tuning') || !merged[key] || !merged[key].render) return
+    var id = key.slice(0, -6)
+    if (!overrides[id]) overrides[id] = merged[key].render
+    merged[key] = Object.assign({}, merged[key])
+    delete merged[key].render
+  })
+  merged.lyricStyleQuality = overrides
   var tune = merged.tuneTuning || {}
   var tuneDefaults = PREF_DEFAULTS.tuneTuning
   merged.tuneTuning = {
@@ -398,17 +409,4 @@ function normalizeTuningPrefs(merged) {
   merged.classicTuning.avoidOverlap = merged.classicTuning.avoidOverlap === true
   merged.classicTuning.breathingFloatMultiplier = isFinite(classicFloat) ? Math.min(2, Math.max(0, classicFloat)) : classicTuningDefaults.breathingFloatMultiplier
   merged.classicTuning.wordSpacing = isFinite(classicSpacing) ? Math.min(2, Math.max(0, classicSpacing)) : classicTuningDefaults.wordSpacing
-  // Folia's per-style render override: keep a stored scale/antialias, otherwise follow global.
-  var renderTuningKeys = ['fumeTuning', 'cadenzaTuning', 'hanabiTuning', 'sonnetTuning', 'monetTuning', 'lumiereTuning', 'dioramaTuning', 'temperaTuning', 'metaphorTuning', 'nebbiaTuning', 'pendoloTuning']
-  renderTuningKeys.forEach(function (key) {
-    var tuning = merged[key]
-    if (tuning === null || typeof tuning !== 'object') return
-    var storedRender = tuning.render && typeof tuning.render === 'object' ? tuning.render : {}
-    var scale = storedRender.scale
-    var antialias = storedRender.antialias
-    tuning.render = {
-      scale: scale === 'global' || [0.5, 0.75, 1, 1.5, 2].indexOf(Number(scale)) >= 0 ? (scale === 'global' ? 'global' : Number(scale)) : 'global',
-      antialias: antialias === 'on' || antialias === 'off' ? antialias : 'global',
-    }
-  })
 }

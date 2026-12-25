@@ -229,3 +229,22 @@ test('auto-hide seconds clamp to 1–5', () => {
   vm.runInContext(source, context)
   assert.equal(vm.runInContext('readPrefs().playerChromeAutoHideSeconds', context), 3)
 })
+
+test('旧播放页的 12 款画质覆盖在读取、改色和重新打开后仍然一致', () => {
+  const ids = ['tune','cadenza','hanabi','fume','lumiere','nebbia','metaphor','diorama','monet','pendolo','tempera','sonnet']
+  const saved = JSON.parse(JSON.stringify(defaults))
+  ids.forEach(id => { saved[id+'Tuning'].render = {scale:0.5, antialias:'off'} })
+  saved.lyricStyleQuality.monet = {scale:1.5, antialias:'on'}
+  let raw = JSON.stringify(saved)
+  const sandbox = vm.createContext({
+    window:{localStorage:{getItem:()=>raw, setItem:(_,value)=>{raw=value}}},
+    createStore:state=>({get:()=>state, set(next){state=next}}),
+  })
+  vm.runInContext(source,sandbox)
+  sandbox.setPrefs({lyricColorMode:'light'})
+  const restored = sandbox.readPrefs()
+  for (const id of ids) {
+    assert.equal(restored.lyricStyleQuality[id].scale,id==='monet'?1.5:0.5,id)
+    assert.equal(restored[id+'Tuning'].render,undefined)
+  }
+})
