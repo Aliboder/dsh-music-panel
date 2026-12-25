@@ -160,6 +160,7 @@
     "src/client/components/online/login.js",
     "src/client/components/online/navidrome-form.js",
     "src/client/components/online/index.js",
+    "src/client/services/player/effects/likes.bundle.js",
     "src/client/services/player/effects/likes.js",
     "src/client/services/player/effects/volume-balance.js",
     "src/client/services/player/effects/balance-meter.js",
