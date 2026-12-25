@@ -111,6 +111,43 @@ try {
       console.log(mode, JSON.stringify(result))
       assert.ok(result.width > 0 && (result.canvases || result.text || await layer.locator('img,svg').count()), mode + ' 空舞台')
       assert.equal(result.background.length, ['tune', 'metaphor', 'machi', 'still', 'nebbia'].includes(mode) ? 0 : 1, mode + ' 背景数量')
+      if (mode === 'pendolo') {
+        await page.evaluate(() => {
+          window.faceDrawn = false
+          window.showFace = enabled => show('pendolo', {
+            pendoloTuning: { ...panel.prefsStore.get().pendoloTuning,
+              showGearDecor: 'none', showCenterGradient: false, showCoverOnWatchFace: enabled },
+          })
+          const hooks = []
+          for (const [proto, method] of [[CanvasRenderingContext2D.prototype, 'drawImage'],
+            [WebGLRenderingContext.prototype, 'texImage2D'], [WebGL2RenderingContext.prototype, 'texImage2D']]) {
+            const draw = proto[method]
+            proto[method] = function (...args) {
+              const result = draw.apply(this, args)
+              if (this.canvas.closest?.('[data-visualizer-style="pendolo"]') &&
+                  args.some(arg => arg instanceof HTMLImageElement && arg.src.startsWith('data:image/png'))) window.faceDrawn = true
+              return result
+            }
+            hooks.push(() => { proto[method] = draw })
+          }
+          window.restoreCanvas = () => hooks.forEach(undo => undo())
+          showFace(true)
+        })
+        await page.waitForFunction(() => window.faceDrawn, null, { timeout: 12000 })
+        await page.evaluate(() => { restoreCanvas(); showFace(false) })
+        await layer.locator('canvas').first().waitFor({ state: 'detached', timeout: 6000 })
+        console.log('时计表盘封面实际绘制与关闭通过')
+      }
+      if (mode === 'fume') {
+        const shapes = page.locator('[data-visualizer-background="common"] .geometric-drift').first()
+        for (const disabled of [false, true, false]) {
+          await page.evaluate(disableGeometricBackground => show('fume', {
+            fumeTuning: { ...panel.prefsStore.get().fumeTuning, disableGeometricBackground },
+          }), disabled)
+          await shapes.waitFor({ state: disabled ? 'detached' : 'attached', timeout: 6000 })
+        }
+        console.log('浮名公共背景几何图形开关通过')
+      }
       if (mode === 'nebbia') {
         await page.evaluate(() => show('nebbia', { nebbiaTuning: { ...panel.prefsStore.get().nebbiaTuning, behind: 'snowNight', glass: 'snow' } }))
         await page.waitForTimeout(1100)
@@ -138,6 +175,19 @@ try {
         await hanger.press('Enter')
         await page.waitForFunction(() => window.panel.prefsStore.get().monetTuning.portraitOffsetX === -5, null, { timeout: 4000 })
         console.log('莫奈封面位置保存通过')
+        await page.evaluate(() => {
+          const original = panel.player.getVisualizerHandoff
+          window.endBlend = () => { panel.player.getVisualizerHandoff = original }
+          window.blend = { path: 'test/sample', currentTime: 36, progress: 0.15 }
+          panel.player.getVisualizerHandoff = () => blend
+          show('monet', {}, { seed: 'next', trackPath: 'test/next', title: '交接新曲' })
+        })
+        await page.waitForTimeout(450)
+        await layer.getByText('样式回归', { exact: true }).first().waitFor({ state: 'attached', timeout: 5000 })
+        await page.evaluate(() => { blend.progress = 0.85 })
+        await layer.getByText('交接新曲', { exact: true }).first().waitFor({ state: 'attached', timeout: 5000 })
+        await page.evaluate(() => endBlend())
+        console.log('莫奈交叉淡入中途切换标题通过')
       }
       if (mode === 'machi') {
         await page.evaluate(() => window.panel.FOLIA_STYLES.openMachiCameraBar())
