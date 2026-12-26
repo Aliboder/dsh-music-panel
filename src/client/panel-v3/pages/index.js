@@ -4,7 +4,7 @@
 function P3PageSwitch(props) {
   var route = props.route
   if (route.source && route.source !== 'local') {
-    props = Object.assign({}, props, { key: onlineAccountSession(route.source).serial })
+    props = Object.assign({}, props, { key: [route.source, onlineAccountSession(route.source).serial, route.param || ''].join(':') })
   }
   if (route.page === 'songs') {
     if (route.source === 'local') return h(P3LocalSongsPage, props)

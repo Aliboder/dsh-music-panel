@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { createContext, runInContext } from 'node:vm'
+
+function harness(...files) {
+  const storage = new Map()
+  const localStorage = { setItem: (k,v) => storage.set(k,v), getItem: k => storage.get(k) ?? null }
+  const ctx = createContext({
+    API: '/music/', localStorage, window: { localStorage, innerWidth: 800, innerHeight: 600 },
+    t: k => k, onlineStreamUrl: () => '/mock', p3ActivePlaylistContext: () => null, setNav() {},
+    useStore: () => ({}), useEffect() {}, useState: x => [x, () => {}], useRef: current => ({ current }),
+    h: (id, props, ...children) => ({ id, props, children }), icon: () => null, showToast() {},
+    P3List: 'list', P3Hero: 'hero', P3Skeleton: 'loading', P3Empty: 'empty', P3PageHeadFor: 'head',
+    p3PlaylistSearchRow() {}, Button: 'button', P3SubscribeButton: 'sub', p3LocateStore: {},
+    selectedPathSet: () => ({}), selectionStore: { get: () => ({}) }, likeStateOf: () => ({}),
+    onlineLikeUser: row => row?.accountId || '', forgetOnlineLikes() {}, errorText: String, clearTimeout,
+  })
+  for (const name of ['stores/store','styles/base','components/online/store','components/online/history',
+    'components/library/library','services/api/online-shape','panel-v3/model/tracks','panel-v3/model/play-actions', ...files]) {
+    runInContext(readFileSync(new URL('../../src/client/' + name + '.js', import.meta.url), 'utf8'), ctx, { filename: name })
+  }
+  ctx.useStore = () => ({})
+  return ctx
+}
+
+test('菜单标签与目标一致，重复点击和切换账号不再发起写入', async () => {
+  for (const liked of [false, true]) {
+    const ctx = harness('panel-v3/pages/online-detail/playlist', 'components/ui/dialogs/context-menu')
+    const calls = []
+    const gate = Promise.withResolvers()
+    let layer
+    Object.assign(ctx, {
+      p3Collection: { get: () => ({ playlist: { id: '44', isOwned: true } }) },
+      p3SourceCaps: () => ({ playlistTrackMutations: true, likeWrite: true }), accountLikedPlaylist: () => liked,
+      pushLayer: (_, props) => { layer = { props } }, popLayer() {}, refreshChangedOnlinePlaylist() {},
+      postJson: url => { calls.push(url); return gate.promise },
+      toggleLikeTrack: (_, flag) => { calls.push(flag); return gate.promise },
+    })
+    ctx.onlineStore.set({ provider: 'netease', providers: { netease: { accountId: 'A' } }, playlistId: '44',
+      playlistSongs: [{ id: '7', provider: 'netease' }], playlistPhase: 'ready' })
+    const list = ctx.P3OnlinePlaylistPage({ route: { source: 'netease', param: 'netease:44' }, online: ctx.onlineStore.get() }).props
+    ctx.p3OpenTrackMenu(list.items[0], {}, list.items, list.onRemove)
+    const row = ctx.ContextMenu({ layer }).children[0].find(el => el.props.key === 'remove')
+    assert.equal(row.children[1], liked ? 'page.unfavorite' : 'p3.removeFromPlaylist')
+    row.props.onClick()
+    row.props.onClick()
+    ctx.onlineStore.set({ providers: { netease: { accountId: 'B' } } })
+    gate.resolve()
+    await gate.promise
+    row.props.onClick()
+    assert.deepEqual(calls, [liked ? false : '/music/online/playlist-remove'])
+  }
+})
+
+test('切换平台不复用同 ID 专辑或同名歌手，退出账号使迟到的详情失效', async () => {
+  const ctx = harness('components/online/album','components/online/artist','panel-v3/pages/online-detail/album-artist')
+  const gate = Promise.withResolvers()
+  const album = { onlineProvider: 'netease', album: 'B', albumId: '7' }
+  ctx.p3Collection = { get: () => ({ artist: { onlineProvider: 'netease', artist: 'sample', artistId: '13' }, album }) }
+  const props = { route: { source: 'netease', param: 'netease:7' }, online: { albumId: '7', albumProvider: 'qq',
+    albumPhase: 'ready', albumName: 'A', artistId: '12', artistName: 'sample', artistProvider: 'qq', artistPhase: 'ready' } }
+  assert.equal(ctx.P3OnlineAlbumPage(props).id, 'loading')
+  assert.equal(ctx.P3OnlineArtistPage(props).id, 'loading')
+  ctx.getJson = () => gate.promise
+  const a = ctx.openOnlineAlbum(album)
+  const b = ctx.openArtistSongsList('netease','42','sample')
+  ctx.resetOnlineAccountData('netease')
+  gate.resolve({ songs: [{ id: '7', provider: 'netease', name: 'old' }] })
+  await Promise.all([a,b])
+  assert.equal(ctx.onlineStore.get().albumSongs.length + ctx.onlineStore.get().artistAllSongs.length, 0)
+})

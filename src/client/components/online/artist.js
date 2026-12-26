@@ -23,7 +23,7 @@ function onlineArtistTarget(track, artistOverride) {
   return { artist: artist, provider: provider, artistId: artistId }
 }
 
-async function openOnlineArtist(track, artistOverride) {
+async function openOnlineArtist(track, artistOverride, force) {
   var names = trackArtistNames(track)
   var artist = String(artistOverride || (names.length > 0 ? names[0] : (track && track.artist)) || '').trim()
   if (artist === '') return
@@ -44,7 +44,8 @@ async function openOnlineArtist(track, artistOverride) {
   // Folia keeps the artist resource in memory per key: going back to the same artist
   // in one session shows the list instead of fetching it again.
   if (
-    String(state.artistProvider || '') === provider &&
+    !force && String(state.artistProvider || '') === provider &&
+    String(state.artistId || '') === artistId &&
     String(state.artistName || '') === artist &&
     Array.isArray(state.artistSongs) &&
     state.artistSongs.length > 0
@@ -120,8 +121,10 @@ function artistSongsUrl(provider, artistName, artistId) {
  */
 async function openArtistSongsLayerByArtistId(provider, artistId) {
   var state = onlineStore.get()
-  if (state.artistAllPhase === 'loading') return
-  if (String(state.artistAllArtistId) === String(artistId) && state.artistAllPhase === 'ready') return
+  if (state.artistAllProvider === provider && String(state.artistAllArtistId) === String(artistId) &&
+      (state.artistAllPhase === 'loading' || state.artistAllPhase === 'ready')) return
+  var ticket = ++artistAllLoadToken
+  onlineStore.set({ artistAllProvider: provider, artistAllArtistId: artistId, artistAllPhase: 'loading', artistAllSongs: [] })
   var name = ''
   try {
     var detail = await getJson(
@@ -131,7 +134,7 @@ async function openArtistSongsLayerByArtistId(provider, artistId) {
   } catch {
     name = ''
   }
-  await openArtistSongsList(provider, artistId, name || artistId)
+  if (ticket === artistAllLoadToken) await openArtistSongsList(provider, artistId, name || artistId)
 }
 
 /**

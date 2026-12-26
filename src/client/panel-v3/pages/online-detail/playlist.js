@@ -119,28 +119,35 @@ function P3OnlinePlaylistPage(props) {
   var totalCount = Number(props.online.playlistTrackCount) || items.length
   var caps = p3SourceCaps(props.route.source)
   var canRemove = ownLiked ? caps.likeWrite === true : collection && collection.isOwned === true && caps.playlistTrackMutations === true
-  function removeTrack(track) {
-    if (!canRemove || !collection) return
-    if (ownLiked) return toggleLikeTrack(track, false)
-    var owner = onlineAccountSession(props.route.source)
-    postJson(API + 'online/playlist-remove', {
-      provider: props.route.source,
-      playlistId: collection.id,
-      song: {
-        id: track.onlineId,
-        songid: track.onlineId,
-        title: track.title,
-        artist: track.artist,
-        album: track.album,
-        fileId: track.fileId,
-      },
-    })
-      .then(function () {
-        if (!onlineSessionCurrent(owner)) return
-        showToast(t('p3.removedFromPlaylist'))
-        return refreshChangedOnlinePlaylist(owner, collection)
+  var owner = onlineAccountSession(props.route.source)
+  var pending = useRef(new Set()).current
+  var redraw = useState(0)[1]
+  removeTrack.label = t(ownLiked ? 'page.unfavorite' : 'p3.removeFromPlaylist')
+  removeTrack.pending = function (track) { return pending.has(track.path) }
+  async function removeTrack(track) {
+    if (!canRemove || !collection || !onlineSessionCurrent(owner) || pending.has(track.path)) return
+    var state = onlineStore.get()
+    if (track.onlineProvider !== owner.provider || state.provider !== owner.provider ||
+        String(state.playlistId) !== String(collection.id) ||
+        !!accountLikedPlaylist(owner.provider, collection.id) !== !!ownLiked) return
+    pending.add(track.path)
+    redraw(function (n) { return n + 1 })
+    try {
+      if (ownLiked) return await toggleLikeTrack(track, false)
+      await postJson(API + 'online/playlist-remove', {
+        provider: owner.provider, playlistId: collection.id,
+        song: { id: track.onlineId, songid: track.onlineId, title: track.title, artist: track.artist,
+          album: track.album, fileId: track.fileId },
       })
-      .catch(function (error) { if (onlineSessionCurrent(owner)) showToast(errorText(error)) })
+      if (!onlineSessionCurrent(owner)) return
+      showToast(t('p3.removedFromPlaylist'))
+      await refreshChangedOnlinePlaylist(owner, collection)
+    } catch (error) {
+      if (onlineSessionCurrent(owner)) showToast(errorText(error))
+    } finally {
+      pending.delete(track.path)
+      redraw(function (n) { return n + 1 })
+    }
   }
   // 已显示的歌曲可以直接点播。剩下的页只追加到本次创建的队列，永不重启或覆盖后来点的歌曲。
   function playWholePlaylist(shuffle, startTrack) {

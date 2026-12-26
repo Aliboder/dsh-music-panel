@@ -18,10 +18,13 @@ function P3OnlineAlbumPage(props) {
       coverUrl: '',
     }
   }
+  var sameAlbum = collection && props.online.albumProvider === props.route.source &&
+    (collection.albumId ? String(props.online.albumId) === String(collection.albumId)
+      : !props.online.albumId && props.online.albumName === collection.album && props.online.albumArtist === (collection.artist || ''))
   useEffect(function () {
-    if (!collection) return
-    if (String(props.online.albumId) !== String(collection.albumId || collection.album || '') || props.online.albumPhase === 'idle' || props.online.albumPhase === 'error') void openOnlineAlbum(collection)
+    if (collection && (!sameAlbum || props.online.albumPhase === 'idle' || props.online.albumPhase === 'error')) void openOnlineAlbum(collection)
   }, [props.route.param, props.route.source])
+  if (collection && !sameAlbum) return h(P3Skeleton, { count: 8 })
   var items = p3OnlineTrackList(props.online.albumSongs)
   if (props.online.albumPhase === 'loading') return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, h(P3Skeleton, { count: 8 })))
   if (props.online.albumPhase === 'error') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: props.online.albumError, retry: function () { void openOnlineAlbum(collection) } }))
@@ -70,21 +73,27 @@ function P3OnlineArtistPage(props) {
     }
   }
   var [detail, setDetail] = useState(null)
+  var sameArtist = collection && props.online.artistProvider === props.route.source &&
+    String(props.online.artistName) === String(collection.artist) &&
+    (!collection.artistId || String(props.online.artistId || '') === String(collection.artistId))
   useEffect(function () {
     if (!collection) return
-    if (String(props.online.artistName) !== String(collection.artist) || props.online.artistPhase === 'idle' || props.online.artistPhase === 'error') {
+    if (!sameArtist || props.online.artistPhase === 'idle' || props.online.artistPhase === 'error') {
       void openOnlineArtist({
         onlineProvider: collection.onlineProvider,
         artist: collection.artist,
         artistsDetail: collection.artistId ? [{ name: collection.artist, id: collection.artistId }] : [],
       })
     }
+    var active = true
     if (collection.artistId) {
       getJson(API + 'online/artist?provider=' + encodeURIComponent(collection.onlineProvider) + '&id=' + encodeURIComponent(collection.artistId))
-        .then(function (body) { setDetail(body || null) })
-        .catch(function () { setDetail(null) })
+        .then(function (body) { if (active) setDetail(body || null) })
+        .catch(function () { if (active) setDetail(null) })
     }
+    return function () { active = false }
   }, [props.route.param, props.route.source])
+  if (collection && !sameArtist) return h(P3Skeleton, { count: 8 })
   var items = p3OnlineTrackList(props.online.artistSongs)
   var total = Number(props.online.artistTotal) || items.length
   var albums = detail && Array.isArray(detail.albums) ? detail.albums : []
@@ -122,7 +131,7 @@ function P3OnlineArtistPage(props) {
       h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
       // Folia 的 artist-reload：整页重新读一次（歌 + 专辑）。
       h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () {
-        void openOnlineArtist({ onlineProvider: artistProvider, artist: artistName, artistsDetail: artistId ? [{ name: artistName, id: artistId }] : [] })
+        void openOnlineArtist({ onlineProvider: artistProvider, artist: artistName, artistsDetail: artistId ? [{ name: artistName, id: artistId }] : [] }, undefined, true)
         if (artistId) {
           getJson(API + 'online/artist?provider=' + encodeURIComponent(artistProvider) + '&id=' + encodeURIComponent(artistId))
             .then(function (body) { setDetail(body || null) })
@@ -204,7 +213,7 @@ function P3OnlineArtistSongsPage(props) {
   useEffect(function () {
     var store = props.online
     if (target.artist !== '') {
-      var sameArtist = String(store.artistAllArtistId || '') === target.artistId &&
+      var sameArtist = store.artistAllProvider === target.provider && String(store.artistAllArtistId || '') === target.artistId &&
         String(store.artistAllArtist || '') === target.artist
       if (!sameArtist || store.artistAllPhase === 'idle' || store.artistAllPhase === 'error') {
         void openArtistSongsList(target.provider, target.artistId, target.artist)
@@ -216,6 +225,10 @@ function P3OnlineArtistSongsPage(props) {
   function reload() {
     if (target.artist !== '') void openArtistSongsList(target.provider, target.artistId, target.artist)
     else if (target.artistId !== '') void openArtistSongsLayerByArtistId(target.provider, target.artistId)
+  }
+  if (props.online.artistAllProvider && (props.online.artistAllProvider !== target.provider ||
+      String(props.online.artistAllArtistId || '') !== target.artistId || (target.artist && props.online.artistAllArtist !== target.artist))) {
+    return h(P3Skeleton, { count: 8 })
   }
   var items = p3OnlineTrackList(props.online.artistAllSongs)
   var total = Number(props.online.artistAllTotal) || items.length

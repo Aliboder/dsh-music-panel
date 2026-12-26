@@ -249,7 +249,7 @@ function ContextMenu(props) {
     items.push({
       key: 'remove',
       icon: 'trash',
-      label: online ? t('online.removeFromHistory') : t('page.removeTrack'),
+      label: layer.props.removeLabel || t('page.removeTrack'),
       run: layer.props.onRemove,
     })
   }

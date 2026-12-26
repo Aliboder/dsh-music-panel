@@ -151,6 +151,17 @@ function onlineSessionCurrent(session) {
 }
 
 function forgetOnlineSession(provider) {
+  var state = onlineStore.get()
+  if (!provider || state.albumProvider === provider) {
+    if (typeof albumLoadToken !== 'undefined') albumLoadToken++
+    onlineStore.set({ albumProvider: '', albumId: '', albumPhase: 'idle', albumSongs: [], albumName: '', albumCover: '', albumArtist: '' })
+  }
+  if (!provider || state.artistProvider === provider || state.artistAllProvider === provider) {
+    if (typeof artistLoadToken !== 'undefined') artistLoadToken++
+    if (typeof artistAllLoadToken !== 'undefined') artistAllLoadToken++
+    onlineStore.set({ artistProvider: '', artistAllProvider: '', artistPhase: 'idle', artistAllPhase: 'idle',
+      artistName: '', artistId: '', artistSongs: [], artistAllSongs: [], artistAllLoading: false })
+  }
   if (provider) onlineSessions.delete(provider)
   else onlineSessions.clear()
   if (typeof p3PageData !== 'undefined') {

@@ -5,7 +5,7 @@ var albumLoadToken = 0
 var artistLoadToken = 0
 
 async function openOnlineAlbum(track) {
-  if (!track || !track.album) return
+  if (!track || (!track.album && !track.albumId)) return
   var provider = track.onlineProvider || onlineStore.get().provider
   // Providers without the albums capability have no album endpoint (Qishui's car API has
   // none); say so instead of opening a page that can only fail. Unknown capabilities

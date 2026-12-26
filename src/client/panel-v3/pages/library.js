@@ -263,6 +263,7 @@ function P3FoldersPage(props) {
 function P3RecentPage(props) {
   var items = p3OnlineHistory(props.route.source)
 
+  removeRecent.label = t('online.removeFromHistory')
   function removeRecent(track) {
     if (!track || !track.onlineProvider || !track.onlineId) return
     removeHistory({ provider: track.onlineProvider, id: track.onlineId })

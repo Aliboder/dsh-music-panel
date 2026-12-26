@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "7d134838d0eb"
+    var CLIENT_BUILD = "2695a8f8dcae"
 
     // ── src/client/app/runtime.js
     /**
@@ -39500,6 +39500,17 @@ window.__ModuleLoader__.load({
     }
 
     function forgetOnlineSession(provider) {
+      var state = onlineStore.get()
+      if (!provider || state.albumProvider === provider) {
+        if (typeof albumLoadToken !== 'undefined') albumLoadToken++
+        onlineStore.set({ albumProvider: '', albumId: '', albumPhase: 'idle', albumSongs: [], albumName: '', albumCover: '', albumArtist: '' })
+      }
+      if (!provider || state.artistProvider === provider || state.artistAllProvider === provider) {
+        if (typeof artistLoadToken !== 'undefined') artistLoadToken++
+        if (typeof artistAllLoadToken !== 'undefined') artistAllLoadToken++
+        onlineStore.set({ artistProvider: '', artistAllProvider: '', artistPhase: 'idle', artistAllPhase: 'idle',
+          artistName: '', artistId: '', artistSongs: [], artistAllSongs: [], artistAllLoading: false })
+      }
       if (provider) onlineSessions.delete(provider)
       else onlineSessions.clear()
       if (typeof p3PageData !== 'undefined') {
@@ -40303,7 +40314,7 @@ window.__ModuleLoader__.load({
     var artistLoadToken = 0
 
     async function openOnlineAlbum(track) {
-      if (!track || !track.album) return
+      if (!track || (!track.album && !track.albumId)) return
       var provider = track.onlineProvider || onlineStore.get().provider
       // Providers without the albums capability have no album endpoint (Qishui's car API has
       // none); say so instead of opening a page that can only fail. Unknown capabilities
@@ -40405,7 +40416,7 @@ window.__ModuleLoader__.load({
       return { artist: artist, provider: provider, artistId: artistId }
     }
 
-    async function openOnlineArtist(track, artistOverride) {
+    async function openOnlineArtist(track, artistOverride, force) {
       var names = trackArtistNames(track)
       var artist = String(artistOverride || (names.length > 0 ? names[0] : (track && track.artist)) || '').trim()
       if (artist === '') return
@@ -40426,7 +40437,8 @@ window.__ModuleLoader__.load({
       // Folia keeps the artist resource in memory per key: going back to the same artist
       // in one session shows the list instead of fetching it again.
       if (
-        String(state.artistProvider || '') === provider &&
+        !force && String(state.artistProvider || '') === provider &&
+        String(state.artistId || '') === artistId &&
         String(state.artistName || '') === artist &&
         Array.isArray(state.artistSongs) &&
         state.artistSongs.length > 0
@@ -40502,8 +40514,10 @@ window.__ModuleLoader__.load({
      */
     async function openArtistSongsLayerByArtistId(provider, artistId) {
       var state = onlineStore.get()
-      if (state.artistAllPhase === 'loading') return
-      if (String(state.artistAllArtistId) === String(artistId) && state.artistAllPhase === 'ready') return
+      if (state.artistAllProvider === provider && String(state.artistAllArtistId) === String(artistId) &&
+          (state.artistAllPhase === 'loading' || state.artistAllPhase === 'ready')) return
+      var ticket = ++artistAllLoadToken
+      onlineStore.set({ artistAllProvider: provider, artistAllArtistId: artistId, artistAllPhase: 'loading', artistAllSongs: [] })
       var name = ''
       try {
         var detail = await getJson(
@@ -40513,7 +40527,7 @@ window.__ModuleLoader__.load({
       } catch {
         name = ''
       }
-      await openArtistSongsList(provider, artistId, name || artistId)
+      if (ticket === artistAllLoadToken) await openArtistSongsList(provider, artistId, name || artistId)
     }
 
     /**
@@ -54793,7 +54807,7 @@ window.__ModuleLoader__.load({
         items.push({
           key: 'remove',
           icon: 'trash',
-          label: online ? t('online.removeFromHistory') : t('page.removeTrack'),
+          label: layer.props.removeLabel || t('page.removeTrack'),
           run: layer.props.onRemove,
         })
       }
@@ -57866,7 +57880,7 @@ window.__ModuleLoader__.load({
         y: event ? event.clientY : 20,
         visiblePaths: paths,
         ...(typeof onRemove === 'function'
-          ? { onRemove: function () { onRemove(track) } }
+          ? { removeLabel: onRemove.label, onRemove: function () { onRemove(track) } }
           : {}),
         playSelected: function () {
           if (selected.length > 0) p3PlayList(selected, 0, true)
@@ -58292,7 +58306,8 @@ window.__ModuleLoader__.load({
           props.onRemove ? h(IconButton, {
             icon: 'trash',
             size: 20,
-            title: t('p3.removeFromPlaylist'),
+            title: props.onRemove.label || t('p3.removeFromPlaylist'),
+            disabled: props.onRemove.pending && props.onRemove.pending(track),
             onClick: function (event) { event.stopPropagation(); props.onRemove(track) },
           }) : null,
           h(IconButton, {
@@ -59869,6 +59884,7 @@ window.__ModuleLoader__.load({
     function P3RecentPage(props) {
       var items = p3OnlineHistory(props.route.source)
 
+      removeRecent.label = t('online.removeFromHistory')
       function removeRecent(track) {
         if (!track || !track.onlineProvider || !track.onlineId) return
         removeHistory({ provider: track.onlineProvider, id: track.onlineId })
@@ -61058,28 +61074,35 @@ window.__ModuleLoader__.load({
       var totalCount = Number(props.online.playlistTrackCount) || items.length
       var caps = p3SourceCaps(props.route.source)
       var canRemove = ownLiked ? caps.likeWrite === true : collection && collection.isOwned === true && caps.playlistTrackMutations === true
-      function removeTrack(track) {
-        if (!canRemove || !collection) return
-        if (ownLiked) return toggleLikeTrack(track, false)
-        var owner = onlineAccountSession(props.route.source)
-        postJson(API + 'online/playlist-remove', {
-          provider: props.route.source,
-          playlistId: collection.id,
-          song: {
-            id: track.onlineId,
-            songid: track.onlineId,
-            title: track.title,
-            artist: track.artist,
-            album: track.album,
-            fileId: track.fileId,
-          },
-        })
-          .then(function () {
-            if (!onlineSessionCurrent(owner)) return
-            showToast(t('p3.removedFromPlaylist'))
-            return refreshChangedOnlinePlaylist(owner, collection)
+      var owner = onlineAccountSession(props.route.source)
+      var pending = useRef(new Set()).current
+      var redraw = useState(0)[1]
+      removeTrack.label = t(ownLiked ? 'page.unfavorite' : 'p3.removeFromPlaylist')
+      removeTrack.pending = function (track) { return pending.has(track.path) }
+      async function removeTrack(track) {
+        if (!canRemove || !collection || !onlineSessionCurrent(owner) || pending.has(track.path)) return
+        var state = onlineStore.get()
+        if (track.onlineProvider !== owner.provider || state.provider !== owner.provider ||
+            String(state.playlistId) !== String(collection.id) ||
+            !!accountLikedPlaylist(owner.provider, collection.id) !== !!ownLiked) return
+        pending.add(track.path)
+        redraw(function (n) { return n + 1 })
+        try {
+          if (ownLiked) return await toggleLikeTrack(track, false)
+          await postJson(API + 'online/playlist-remove', {
+            provider: owner.provider, playlistId: collection.id,
+            song: { id: track.onlineId, songid: track.onlineId, title: track.title, artist: track.artist,
+              album: track.album, fileId: track.fileId },
           })
-          .catch(function (error) { if (onlineSessionCurrent(owner)) showToast(errorText(error)) })
+          if (!onlineSessionCurrent(owner)) return
+          showToast(t('p3.removedFromPlaylist'))
+          await refreshChangedOnlinePlaylist(owner, collection)
+        } catch (error) {
+          if (onlineSessionCurrent(owner)) showToast(errorText(error))
+        } finally {
+          pending.delete(track.path)
+          redraw(function (n) { return n + 1 })
+        }
       }
       // 已显示的歌曲可以直接点播。剩下的页只追加到本次创建的队列，永不重启或覆盖后来点的歌曲。
       function playWholePlaylist(shuffle, startTrack) {
@@ -61165,10 +61188,13 @@ window.__ModuleLoader__.load({
           coverUrl: '',
         }
       }
+      var sameAlbum = collection && props.online.albumProvider === props.route.source &&
+        (collection.albumId ? String(props.online.albumId) === String(collection.albumId)
+          : !props.online.albumId && props.online.albumName === collection.album && props.online.albumArtist === (collection.artist || ''))
       useEffect(function () {
-        if (!collection) return
-        if (String(props.online.albumId) !== String(collection.albumId || collection.album || '') || props.online.albumPhase === 'idle' || props.online.albumPhase === 'error') void openOnlineAlbum(collection)
+        if (collection && (!sameAlbum || props.online.albumPhase === 'idle' || props.online.albumPhase === 'error')) void openOnlineAlbum(collection)
       }, [props.route.param, props.route.source])
+      if (collection && !sameAlbum) return h(P3Skeleton, { count: 8 })
       var items = p3OnlineTrackList(props.online.albumSongs)
       if (props.online.albumPhase === 'loading') return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, h(P3Skeleton, { count: 8 })))
       if (props.online.albumPhase === 'error') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: props.online.albumError, retry: function () { void openOnlineAlbum(collection) } }))
@@ -61217,21 +61243,27 @@ window.__ModuleLoader__.load({
         }
       }
       var [detail, setDetail] = useState(null)
+      var sameArtist = collection && props.online.artistProvider === props.route.source &&
+        String(props.online.artistName) === String(collection.artist) &&
+        (!collection.artistId || String(props.online.artistId || '') === String(collection.artistId))
       useEffect(function () {
         if (!collection) return
-        if (String(props.online.artistName) !== String(collection.artist) || props.online.artistPhase === 'idle' || props.online.artistPhase === 'error') {
+        if (!sameArtist || props.online.artistPhase === 'idle' || props.online.artistPhase === 'error') {
           void openOnlineArtist({
             onlineProvider: collection.onlineProvider,
             artist: collection.artist,
             artistsDetail: collection.artistId ? [{ name: collection.artist, id: collection.artistId }] : [],
           })
         }
+        var active = true
         if (collection.artistId) {
           getJson(API + 'online/artist?provider=' + encodeURIComponent(collection.onlineProvider) + '&id=' + encodeURIComponent(collection.artistId))
-            .then(function (body) { setDetail(body || null) })
-            .catch(function () { setDetail(null) })
+            .then(function (body) { if (active) setDetail(body || null) })
+            .catch(function () { if (active) setDetail(null) })
         }
+        return function () { active = false }
       }, [props.route.param, props.route.source])
+      if (collection && !sameArtist) return h(P3Skeleton, { count: 8 })
       var items = p3OnlineTrackList(props.online.artistSongs)
       var total = Number(props.online.artistTotal) || items.length
       var albums = detail && Array.isArray(detail.albums) ? detail.albums : []
@@ -61269,7 +61301,7 @@ window.__ModuleLoader__.load({
           h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
           // Folia 的 artist-reload：整页重新读一次（歌 + 专辑）。
           h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () {
-            void openOnlineArtist({ onlineProvider: artistProvider, artist: artistName, artistsDetail: artistId ? [{ name: artistName, id: artistId }] : [] })
+            void openOnlineArtist({ onlineProvider: artistProvider, artist: artistName, artistsDetail: artistId ? [{ name: artistName, id: artistId }] : [] }, undefined, true)
             if (artistId) {
               getJson(API + 'online/artist?provider=' + encodeURIComponent(artistProvider) + '&id=' + encodeURIComponent(artistId))
                 .then(function (body) { setDetail(body || null) })
@@ -61351,7 +61383,7 @@ window.__ModuleLoader__.load({
       useEffect(function () {
         var store = props.online
         if (target.artist !== '') {
-          var sameArtist = String(store.artistAllArtistId || '') === target.artistId &&
+          var sameArtist = store.artistAllProvider === target.provider && String(store.artistAllArtistId || '') === target.artistId &&
             String(store.artistAllArtist || '') === target.artist
           if (!sameArtist || store.artistAllPhase === 'idle' || store.artistAllPhase === 'error') {
             void openArtistSongsList(target.provider, target.artistId, target.artist)
@@ -61363,6 +61395,10 @@ window.__ModuleLoader__.load({
       function reload() {
         if (target.artist !== '') void openArtistSongsList(target.provider, target.artistId, target.artist)
         else if (target.artistId !== '') void openArtistSongsLayerByArtistId(target.provider, target.artistId)
+      }
+      if (props.online.artistAllProvider && (props.online.artistAllProvider !== target.provider ||
+          String(props.online.artistAllArtistId || '') !== target.artistId || (target.artist && props.online.artistAllArtist !== target.artist))) {
+        return h(P3Skeleton, { count: 8 })
       }
       var items = p3OnlineTrackList(props.online.artistAllSongs)
       var total = Number(props.online.artistAllTotal) || items.length
@@ -61881,7 +61917,7 @@ window.__ModuleLoader__.load({
     function P3PageSwitch(props) {
       var route = props.route
       if (route.source && route.source !== 'local') {
-        props = Object.assign({}, props, { key: onlineAccountSession(route.source).serial })
+        props = Object.assign({}, props, { key: [route.source, onlineAccountSession(route.source).serial, route.param || ''].join(':') })
       }
       if (route.page === 'songs') {
         if (route.source === 'local') return h(P3LocalSongsPage, props)

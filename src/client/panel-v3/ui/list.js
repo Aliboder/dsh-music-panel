@@ -99,7 +99,8 @@ function P3Row(props) {
       props.onRemove ? h(IconButton, {
         icon: 'trash',
         size: 20,
-        title: t('p3.removeFromPlaylist'),
+        title: props.onRemove.label || t('p3.removeFromPlaylist'),
+        disabled: props.onRemove.pending && props.onRemove.pending(track),
         onClick: function (event) { event.stopPropagation(); props.onRemove(track) },
       }) : null,
       h(IconButton, {
