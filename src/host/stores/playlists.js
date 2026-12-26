@@ -205,7 +205,15 @@ export function createPlaylists({ dir }) {
       playlist.updatedAt = Math.max(Date.now(), playlist.updatedAt + 1)
       const next = rows.slice()
       next[index] = playlist
-      if (patch.move === -1 || patch.move === 1) {
+      // Folia reorderFoliaPlaylists 的 id 排列。复用条目重排校验，避免覆盖其他窗口刚改过的顺序。
+      if (patch.orderedPlaylistIds !== undefined) {
+        if (patch.move !== undefined || !Array.isArray(patch.orderedPlaylistIds) || !Array.isArray(patch.expectedPlaylistIds)) return false
+        const ordered = reorderFoliaPlaylistEntries(
+          next.map(row => ({ key: row.id, row })), patch.orderedPlaylistIds, patch.expectedPlaylistIds,
+        )
+        if (!ordered) return false
+        next.splice(0, next.length, ...ordered.map(entry => entry.row))
+      } else if (patch.move === -1 || patch.move === 1) {
         const dest = index + patch.move
         if (dest < 0 || dest >= rows.length) return false
         next.splice(index, 1)

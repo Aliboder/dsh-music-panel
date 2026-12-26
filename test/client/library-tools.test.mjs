@@ -46,6 +46,35 @@ test('导入歌单只接收当前库内路径，整单写入且失败不留空�
   } finally { await rm(dir, { force: true, recursive: true }) }
 })
 
+test('歌单顺序和名称一起保存，拒绝过期、缺项、重复和混用新旧排序的请求', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'music-order-'))
+  t.after(() => rm(dir, { force: true, recursive: true }))
+  const store = createPlaylists({ dir })
+  const first = await store.create('一', [songs[1].id])
+  const second = await store.create('二')
+  const third = await store.create('三')
+  const original = await store.list()
+  const ids = original.map(row => row.id)
+  const ordered = [first.id, third.id, second.id]
+  const patch = { name: '新名称', expectedUpdatedAt: first.updatedAt, expectedPlaylistIds: ids, orderedPlaylistIds: ordered }
+  for (const invalid of [
+    { expectedPlaylistIds: ordered }, { orderedPlaylistIds: ids.slice(1) }, { orderedPlaylistIds: [first.id, first.id, second.id] },
+    { orderedPlaylistIds: [first.id, 'missing', second.id] }, { move: -1 }, { expectedUpdatedAt: -1 },
+  ]) {
+    assert.equal(await store.update(first.id, { ...patch, ...invalid }), false)
+  }
+  assert.deepEqual(await store.list(), original)
+  assert.ok(await store.update(first.id, patch))
+  const current = await createPlaylists({ dir }).list()
+  assert.deepEqual(current.map(row => row.id), ordered)
+  assert.deepEqual(current[0].trackPaths, first.trackPaths)
+  assert.equal(current[0].name, patch.name)
+  assert.equal(await store.update(second.id, { ...patch, expectedUpdatedAt: second.updatedAt }), false)
+  assert.deepEqual(await store.list(), current)
+  assert.ok(await store.update(first.id, { move: 1 }))
+  assert.deepEqual((await store.list()).map(row => row.id), [third.id, first.id, second.id])
+})
+
 const model = await readFile('src/client/components/library/organizer-model.js', 'utf8')
 const make = getJson => Function('getJson', 'API', model + '\nreturn { preview: p3OrganizePreview, start: p3StartMetadataFill }')(getJson, '/music/')
 
