@@ -4,7 +4,7 @@
 function P3PageSwitch(props) {
   var route = props.route
   if (route.source && route.source !== 'local') {
-    props = Object.assign({}, props, { key: [route.source, onlineAccountSession(route.source).serial, route.param || ''].join(':') })
+    props = Object.assign({}, props, { key: [route.source, onlineAccountSession(route.source).serial, route.param || '', route.page === 'search' || route.page === 'searchAlbums' ? route.query : ''].join(':') })
   }
   if (route.page === 'songs') {
     if (route.source === 'local') return h(P3LocalSongsPage, props)
@@ -28,7 +28,7 @@ function P3PageSwitch(props) {
   if (route.page === 'artistSongs') return h(P3OnlineArtistSongsPage, props)
   if (route.page === 'playlist') return h(P3PlaylistPage, props)
   if (route.page === 'search' && route.source === 'lxmusic') return h(P3LxSearchPage, props)
-  if (route.page === 'search') return h(P3CollectionSearch, Object.assign({}, props, { key: route.source }))
+  if (route.page === 'search') return h(P3CollectionSearch, props)
   if (route.page === 'searchAlbums') return h(P3SearchAlbumsPage, props)
   return h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Empty, { icon: 'search', title: t('p3.pageMissing') }))
 }

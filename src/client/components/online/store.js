@@ -17,6 +17,7 @@ var onlineStore = createStore({
   provider: 'netease',
   phase: 'idle', // idle | searching | ready | error
   query: '',
+  searchProvider: '',
   results: [],
   searchPage: 1,
   searchTotal: 0,

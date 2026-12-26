@@ -241,8 +241,9 @@ function p3OnlineArtistSongs() {
   return onlineStore.get().artistSongs || []
 }
 
-function p3OnlineSearchResults() {
-  return p3OnlineTrackList(onlineStore.get().results || [])
+function p3SearchMatches(route, online) {
+  return online.provider === route.source && online.searchProvider === route.source &&
+    online.query === String(route.query || '').trim()
 }
 
 function p3LocalTracksFor(route, library, prefs) {
@@ -321,7 +322,7 @@ function p3CurrentTracks(state, library, online, prefs) {
   if (page === 'album') return p3OnlineTrackList(p3OnlineAlbumsFromStore())
   if (page === 'artist') return p3OnlineTrackList(p3OnlineArtistSongs())
   if (page === 'artistSongs') return p3OnlineTrackList(online.artistAllSongs || [])
-  if (page === 'search') return p3OnlineSearchResults()
+  if (page === 'search') return p3SearchMatches(route, online) ? p3OnlineTrackList(online.results || []) : []
   return []
 }
 

@@ -39,7 +39,7 @@ async function mountLibrary(page) {
       playlists: [{ id: 'list', name: '海边', trackPaths: tracks.slice(0, 9).map(t => t.path) }],
     }
     const mock = {
-      songs, playlists, providers, scripts: [], platforms: [], items: playlists, albums: playlists, collections: playlists, channels: playlists,
+      songs, results: songs, playlists, providers, scripts: [], platforms: [], items: playlists, albums: playlists, collections: playlists, channels: playlists,
       artists: [{ id: '11', name: '白川' }], sections: [{ title: '歌单推荐', items: songs.map(song => ({ kind: 'song', song })) }],
       stats: { [tracks[0].path]: { plays: 2, playSeconds: 350 } },
     }
@@ -87,6 +87,55 @@ async function inspect(page) {
 // 等待路由更新、布局测量与异步模拟响应，避免把前一页当成本页。
 async function settle(page) {
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => done())))))
+}
+
+async function checkSearch(page) {
+  await page.evaluate(() => {
+    const before = window.fetch
+    window.pagesRequested = []
+    window.fetch = async input => {
+      const url = new URL(input, location.href)
+      if (!url.pathname.endsWith('/online/search')) return before(input)
+      const q = url.searchParams.get('q')
+      const page = Number(url.searchParams.get('page'))
+      if (url.searchParams.get('kind') === 'album') {
+        if (q === '只有专辑') await new Promise(resolve => { window.finishAlbum = resolve })
+        return Response.json({ ok:true, collections:q === '只有专辑' ? [{ id:'1', name:'等待中的专辑' }] : [] })
+      }
+      if (q === '漫游') await new Promise(resolve => { window.finishOld = resolve })
+      if (q === '新关键字') {
+        pagesRequested.push(page)
+        if (pagesRequested.length === 2) return Response.json({ ok:false, error:'test' }, {status:503})
+      }
+      const id = String(Math.min(page, 2))
+      const row = { id, title:q + id, artist:'歌手', provider:'netease' }
+      return Response.json({ ok:true, page, results:q === '只有专辑' ? [] : [row, row], hasMore:q === '新关键字' })
+    }
+    browse(['netease','search',null,'旧关键字'])
+  })
+  const rows = page.locator('.mpv3-content .mpv3-row')
+  await rows.filter({hasText:'旧关键字'}).waitFor()
+  await page.evaluate(() => panel.p3RouteStore.set({ query:'漫游' }))
+  await page.waitForFunction(() => typeof window.finishOld === 'function')
+  assert.equal(await rows.count(), 0, '切换关键词不可残留旧结果')
+  await page.evaluate(() => panel.p3RouteStore.set({ query:'新关键字' }))
+  const retry = page.locator('.mpv3-list-footer button')
+  await retry.filter({hasText:'重试'}).waitFor()
+  await page.evaluate(() => finishOld())
+  assert.equal(await rows.count(), 1)
+  await retry.click()
+  await rows.filter({hasText:'新关键字2'}).waitFor()
+  await retry.waitFor({state:'detached'})
+  assert.equal(await rows.count(), 2)
+  assert.deepEqual(await page.evaluate(() => pagesRequested), [1,2,2,3], '分页错误要等手动重试，重复页要停止')
+  await page.evaluate(() => panel.p3RouteStore.set({ query:'只有专辑' }))
+  await page.waitForFunction(() => typeof window.finishAlbum === 'function' && panel.onlineStore.get().phase === 'ready')
+  assert.equal(await page.locator('.mpv3-empty').count(), 0, '专辑仍在加载时不应提前显示无结果')
+  await page.evaluate(() => finishAlbum())
+  await page.getByText('等待中的专辑').first().waitFor()
+  await page.evaluate(() => panel.p3RouteStore.set({ query:'新关键字' }))
+  await rows.filter({hasText:'新关键字2'}).waitFor()
+  assert.deepEqual(await page.evaluate(() => pagesRequested), [1,2,2,3], '返回搜索结果应恢复已加载的页')
 }
 
 async function checkPodcasts(page) {
@@ -210,6 +259,7 @@ export async function checkPages(page) {
   await page.waitForSelector('.mpv3-loading-grid[aria-busy=true]')
   await page.evaluate(() => panel.libraryStore.set({phase:'ready'}))
   await page.waitForSelector('.mpv3-empty')
+  await checkSearch(page)
   await checkPodcasts(page)
   for (const width of [330, 940]) {
     await page.setViewportSize({ width, height: 610 })
@@ -225,5 +275,5 @@ export async function checkPages(page) {
     await page.evaluate(() => settingsTab(null))
     await page.waitForSelector('.mp-sheet-body', { state:'detached' })
   }
-  console.log('长列表键盘操作、歌单筛选、选中状态、加载占位、封面失败、播客竞态和七页设置通过')
+  console.log('长列表键盘操作、歌单筛选、选中状态、加载占位、封面失败、搜索分页、播客竞态和七页设置通过')
 }

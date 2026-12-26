@@ -625,7 +625,7 @@ assert.ok(!classesOf(onlineTree).has('mpv3-account-btn'), 'the separate account 
 
 
 internals.onlineStore.set({
-  provider: 'netease', phase: 'ready', searchTotal: 1, searchPage: 1,
+  provider: 'netease', searchProvider: 'netease', query: 'Online', phase: 'ready', searchTotal: 1, searchPage: 1,
   providers: { netease: { loggedIn: true, capabilities: { recent: true, searchAlbums: true, searchPlaylists: true, search: true } } },
   results: [{ provider: 'netease', id: '42', title: 'Online Song', artist: 'Online Artist', album: 'Online Album', durationSec: 210, coverUrl: '', qualityHint: '' }],
 })

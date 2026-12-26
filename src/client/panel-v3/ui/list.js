@@ -134,7 +134,6 @@ function P3List(props) {
   var [headerHeight, setHeaderHeight] = useState(0)
   var [focusPath, setFocusPath] = useState(props.focusPath || (items[0] ? items[0].path : ''))
   var rowHeight = 76
-  var [moreBusy, setMoreBusy] = useState(false)
 
   useLayoutEffect(function () {
     var el = scrollRef.current
@@ -248,18 +247,14 @@ function P3List(props) {
   if (items.length === 0) total = headerHeight + 240
 
   function requestMore() {
-    if (props.hasMore !== true || props.loadingMore === true || moreBusy || typeof props.onLoadMore !== 'function') return
-    setMoreBusy(true)
+    if (props.hasMore !== true || props.loadingMore === true || typeof props.onLoadMore !== 'function') return
+    // 各数据源同步拦截重入。只读数据源的忙碌状态，避免快速失败时本地状态卡住。
     props.onLoadMore()
   }
 
   useEffect(function () {
-    if (props.loadingMore !== true) setMoreBusy(false)
-  }, [props.loadingMore, items.length])
-
-  useEffect(function () {
     if (!props.loadMoreError && props.hasMore === true && items.length > 0 && total <= viewport + 400) requestMore()
-  }, [items.length, total, viewport, props.hasMore, props.loadingMore])
+  }, [items.length, total, viewport, props.hasMore, props.loadingMore, props.loadMoreError])
 
   return h(
     'div',
@@ -309,10 +304,10 @@ function P3List(props) {
             h('div', { className: 'mpv3-more' },
               h(Button, {
                 variant: 'ghost',
-                disabled: props.loadingMore === true || moreBusy,
+                disabled: props.loadingMore === true,
                 title: props.loadMoreError || '',
                 onClick: requestMore,
-              }, props.loadingMore === true || moreBusy ? t('p3.loadingMore') : props.loadMoreError ? t('p3.retry') : t('p3.loadMore')),
+              }, props.loadingMore === true ? t('p3.loadingMore') : props.loadMoreError ? t('p3.retry') : t('p3.loadMore')),
             ),
           )
         : null,

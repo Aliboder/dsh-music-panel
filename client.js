@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "746193727242"
+    var CLIENT_BUILD = "233f504527cc"
 
     // ── src/client/app/runtime.js
     /**
@@ -40165,6 +40165,7 @@ window.__ModuleLoader__.load({
       provider: 'netease',
       phase: 'idle', // idle | searching | ready | error
       query: '',
+      searchProvider: '',
       results: [],
       searchPage: 1,
       searchTotal: 0,
@@ -40439,6 +40440,8 @@ window.__ModuleLoader__.load({
       var more = append === true && targetPage > 1
       var state = onlineStore.get()
       var provider = state.provider
+      if (more && (state.phase !== 'ready' || state.query !== query || state.searchProvider !== provider ||
+          state.searchLoadingMore || !state.searchHasMore || targetPage !== state.searchPage + 1)) return
       var token = (onlineSearchToken += 1)
       var cacheKey = provider + '|' + query
       if (!more) {
@@ -40447,8 +40450,9 @@ window.__ModuleLoader__.load({
           onlineStore.set({
             phase: 'ready',
             query: query,
+            searchProvider: provider,
             results: cached.results,
-            searchPage: 1,
+            searchPage: cached.page,
             searchTotal: cached.total,
             searchHasMore: cached.hasMore === true,
             searchLoadingMore: false,
@@ -40458,10 +40462,11 @@ window.__ModuleLoader__.load({
         }
       }
       if (more) {
-        onlineStore.set({ searchLoadingMore: true })
+        onlineStore.set({ searchLoadingMore: true, error: '' })
       } else {
         onlineStore.set({
           phase: 'searching',
+          searchProvider: provider,
           query: query,
           error: '',
           results: [],
@@ -40481,39 +40486,40 @@ window.__ModuleLoader__.load({
             '&page=' +
             String(targetPage),
         )
-        if (token !== onlineSearchToken) return
+        if (token !== onlineSearchToken || onlineStore.get().provider !== provider) return
         var incoming = Array.isArray(body.results) ? body.results : []
-        var results = more ? (onlineStore.get().results || []).slice() : []
+        var previous = more ? state.results : []
+        var results = previous.slice()
+        var seen = new Set(previous.map(function (item) { return String(item.id) }))
         incoming.forEach(function (item) {
-          var path = 'online:' + provider + ':' + item.id
-          if (!results.some(function (existing) { return 'online:' + provider + ':' + existing.id === path })) {
-            results.push(item)
-          }
+          if (!item || item.id == null || seen.has(String(item.id))) return
+          seen.add(String(item.id))
+          results.push(item)
         })
-        onlineStore.set({
+        // Folia useSearchNavigationStore：服务端游标前进且这一页有新内容，才允许自动追页。
+        var pageNumber = Number(body.page) || targetPage
+        var advanced = results.length > previous.length && (!more || pageNumber > state.searchPage)
+        var total = Math.max(results.length, Number(body.total) || (more ? state.searchTotal : 0))
+        var next = {
           phase: 'ready',
           results: results,
-          searchPage: Number(body.page) || targetPage,
-          searchTotal: Number(body.total) || results.length,
-          // The Host answers whether another page exists: a one-shot search (KuGou's single
-          // capped request, a Subsonic list) has none, and the button must not keep asking.
-          searchHasMore: body.hasMore === true,
+          searchPage: pageNumber,
+          searchTotal: total,
+          searchHasMore: body.hasMore === true && advanced,
           searchLoadingMore: false,
-        })
-        if (!more) {
-          if (searchCache.size >= SEARCH_CACHE_LIMIT) searchCache.delete(searchCache.keys().next().value)
-          searchCache.set(cacheKey, {
-            at: Date.now(),
-            results: results.slice(),
-            total: Number(body.total) || results.length,
-            hasMore: body.hasMore === true,
-          })
+          error: '',
         }
+        onlineStore.set(next)
+        // 保留翻到的页，返回详情前的搜索位置时无需再从第一页开始。
+        searchCache.delete(cacheKey)
+        if (searchCache.size >= SEARCH_CACHE_LIMIT) searchCache.delete(searchCache.keys().next().value)
+        searchCache.set(cacheKey, {
+          at: Date.now(), page: pageNumber, results: results, total: total, hasMore: next.searchHasMore,
+        })
       } catch (error) {
-        if (token !== onlineSearchToken) return
+        if (token !== onlineSearchToken || onlineStore.get().provider !== provider) return
         if (more) {
-          onlineStore.set({ searchLoadingMore: false })
-          showToast(errorText(error))
+          onlineStore.set({ searchLoadingMore: false, error: errorText(error) })
         } else {
           onlineStore.set({ phase: 'error', error: errorText(error) })
         }
@@ -58967,8 +58973,9 @@ window.__ModuleLoader__.load({
       return onlineStore.get().artistSongs || []
     }
 
-    function p3OnlineSearchResults() {
-      return p3OnlineTrackList(onlineStore.get().results || [])
+    function p3SearchMatches(route, online) {
+      return online.provider === route.source && online.searchProvider === route.source &&
+        online.query === String(route.query || '').trim()
     }
 
     function p3LocalTracksFor(route, library, prefs) {
@@ -59047,7 +59054,7 @@ window.__ModuleLoader__.load({
       if (page === 'album') return p3OnlineTrackList(p3OnlineAlbumsFromStore())
       if (page === 'artist') return p3OnlineTrackList(p3OnlineArtistSongs())
       if (page === 'artistSongs') return p3OnlineTrackList(online.artistAllSongs || [])
-      if (page === 'search') return p3OnlineSearchResults()
+      if (page === 'search') return p3SearchMatches(route, online) ? p3OnlineTrackList(online.results || []) : []
       return []
     }
 
@@ -59968,7 +59975,6 @@ window.__ModuleLoader__.load({
       var [headerHeight, setHeaderHeight] = useState(0)
       var [focusPath, setFocusPath] = useState(props.focusPath || (items[0] ? items[0].path : ''))
       var rowHeight = 76
-      var [moreBusy, setMoreBusy] = useState(false)
 
       useLayoutEffect(function () {
         var el = scrollRef.current
@@ -60082,18 +60088,14 @@ window.__ModuleLoader__.load({
       if (items.length === 0) total = headerHeight + 240
 
       function requestMore() {
-        if (props.hasMore !== true || props.loadingMore === true || moreBusy || typeof props.onLoadMore !== 'function') return
-        setMoreBusy(true)
+        if (props.hasMore !== true || props.loadingMore === true || typeof props.onLoadMore !== 'function') return
+        // 各数据源同步拦截重入。只读数据源的忙碌状态，避免快速失败时本地状态卡住。
         props.onLoadMore()
       }
 
       useEffect(function () {
-        if (props.loadingMore !== true) setMoreBusy(false)
-      }, [props.loadingMore, items.length])
-
-      useEffect(function () {
         if (!props.loadMoreError && props.hasMore === true && items.length > 0 && total <= viewport + 400) requestMore()
-      }, [items.length, total, viewport, props.hasMore, props.loadingMore])
+      }, [items.length, total, viewport, props.hasMore, props.loadingMore, props.loadMoreError])
 
       return h(
         'div',
@@ -60143,10 +60145,10 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'mpv3-more' },
                   h(Button, {
                     variant: 'ghost',
-                    disabled: props.loadingMore === true || moreBusy,
+                    disabled: props.loadingMore === true,
                     title: props.loadMoreError || '',
                     onClick: requestMore,
-                  }, props.loadingMore === true || moreBusy ? t('p3.loadingMore') : props.loadMoreError ? t('p3.retry') : t('p3.loadMore')),
+                  }, props.loadingMore === true ? t('p3.loadingMore') : props.loadMoreError ? t('p3.retry') : t('p3.loadMore')),
                 ),
               )
             : null,
@@ -63401,14 +63403,9 @@ window.__ModuleLoader__.load({
       var [albumState, setAlbumState] = useState({ phase: canAlbums ? 'idle' : 'disabled', items: [], total: 0, page: 1 })
 
       useEffect(function () {
-        if (local) return undefined
-        if (query === '') {
-          onlineStore.set({ phase: 'idle', results: [], searchTotal: 0 })
-          return undefined
-        }
-        var timer = setTimeout(function () { void searchOnline(query) }, 250)
-        return function () { clearTimeout(timer) }
-      }, [query, source, local, lxPlatform])
+        // 顶栏已在回车时提交。切换来源时等外壳同步 provider，避免向上一平台提交关键词。
+        if (!local && query && props.online.provider === source) void searchOnline(query)
+      }, [query, source, local, lxPlatform, props.online.provider])
 
       useEffect(function () {
         if (!canAlbums) {
@@ -63425,23 +63422,18 @@ window.__ModuleLoader__.load({
         }
         var cancelled = false
         setAlbumState({ phase: 'loading', items: [], total: 0 })
-        var timer = setTimeout(function () {
-          getJson(API + 'online/search?provider=' + encodeURIComponent(source) + '&kind=album&q=' + encodeURIComponent(query) + '&page=1')
-            .then(function (body) {
-              if (cancelled) return
-              var items = Array.isArray(body.collections) ? body.collections : []
-              setAlbumState({ phase: 'ready', items: items, total: Number(body.total) || items.length, page: 1 })
-            })
-            .catch(function () {
-              if (cancelled) return
-              // A failed album strip must not hide the song results; the section disappears.
-              setAlbumState({ phase: 'error', items: [], total: 0 })
-            })
-        }, 250)
-        return function () {
-          cancelled = true
-          clearTimeout(timer)
-        }
+        getJson(API + 'online/search?provider=' + encodeURIComponent(source) + '&kind=album&q=' + encodeURIComponent(query) + '&page=1')
+          .then(function (body) {
+            if (cancelled) return
+            var items = Array.isArray(body.collections) ? body.collections : []
+            setAlbumState({ phase: 'ready', items: items, total: Number(body.total) || items.length, page: 1 })
+          })
+          .catch(function () {
+            if (cancelled) return
+            // A failed album strip must not hide the song results; the section disappears.
+            setAlbumState({ phase: 'error', items: [], total: 0 })
+          })
+        return function () { cancelled = true }
       }, [canAlbums, local, query, source, lxPlatform])
 
       var matches = useMemo(function () {
@@ -63449,21 +63441,24 @@ window.__ModuleLoader__.load({
       }, [local, query, props.library.tracks])
       var sorted = useMemo(function () { return p3SortLocal(matches, props.prefs) },
         [matches, props.prefs.sortBy, props.prefs.sortDir])
-      var tracks = local ? sorted : p3OnlineSearchResults()
+      var current = local || p3SearchMatches(route, props.online)
+      var tracks = local ? sorted : current ? p3OnlineTrackList(props.online.results || []) : []
       var onlineGroups = local ? null : p3OnlineSearchGroups(tracks, source)
       var artistList = local ? (query ? p3LocalArtists(props.library, props.prefs, query, matches) : []) : (onlineGroups ? onlineGroups.artists : [])
       var bestArtist = source === 'lxmusic' ? null : p3BestSearchArtist(artistList, query)
       var albums = local ? (query ? p3LocalAlbums(props.library, props.prefs, query, matches) : []) : albumState.items
-      var songTotal = local ? tracks.length : (props.online.searchTotal || tracks.length)
+      var songTotal = local || !current ? tracks.length : (props.online.searchTotal || tracks.length)
       var resultCount = songTotal + albums.length + (bestArtist ? 1 : 0)
       var artistCover = bestArtist
         ? (local ? (bestArtist.coverTrack ? trackCoverSrc(bestArtist.coverTrack, 320) : '') : p3OnlineCover(bestArtist, source, 'artist'))
         : ''
       var artistCount = bestArtist && Array.isArray(bestArtist.tracks) ? bestArtist.tracks.length : 0
 
+      var waiting = !local && (!current || props.online.phase === 'searching' || props.online.phase === 'idle' ||
+        (props.online.phase === 'ready' && !tracks.length && canAlbums && (albumState.phase === 'loading' || albumState.phase === 'idle')))
       var pageHead = h(P3PageHead, {
         title: query ? t('p3.searchTitle', { q: query }) : t('page.search'),
-        count: query ? resultCount + ' ' + t('p3.unitResult') : '',
+        count: query && !waiting ? resultCount + ' ' + t('p3.unitResult') : '',
       })
 
       function goBackFromSearch() {
@@ -63481,7 +63476,7 @@ window.__ModuleLoader__.load({
           h(P3Empty, { icon: 'search', title: t('p3.searchEmpty'), hint: t('p3.searchEmptyHint'), actions: backAction }))
       }
 
-      if (!local && (props.online.phase === 'searching' || props.online.phase === 'idle')) {
+      if (waiting) {
         return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
           pageHead,
           h(P3Skeleton, { count: 8 }),
@@ -63613,6 +63608,7 @@ window.__ModuleLoader__.load({
         favoriteSet: props.favoriteSet, selectedSet: props.selectedSet,
         hasMore: !local && props.online.searchHasMore === true,
         loadingMore: !local && props.online.searchLoadingMore === true,
+        loadMoreError: !local && props.online.error,
         onLoadMore: function () { void searchOnline(query, (props.online.searchPage || 1) + 1, true) },
       })
     }
@@ -63653,12 +63649,12 @@ window.__ModuleLoader__.load({
         return function () { cancelled = true }
       }, [provider, query, kind, reload])
 
-      // 洛雪只有 hasMore，没有全量条数。不能用当前页的条数判断是否还可翻页。
-      var hasMore = provider === 'lxmusic' ? state.hasMore === true : state.items.length < state.total
+      // Host 统一处理只有总数或只有 hasMore 的音源。
+      var hasMore = state.hasMore === true && state.items.length > 0
       function loadMore() {
         if (state.loadingMore || state.phase !== 'ready' || !hasMore) return
         var nextPage = (Number(state.page) || 1) + 1
-        setState(function (current) { return Object.assign({}, current, { loadingMore: true }) })
+        setState(function (current) { return Object.assign({}, current, { loadingMore: true, error: '' }) })
         getJson(API + 'online/search?provider=' + encodeURIComponent(provider) + '&kind=' + kind + '&q=' + encodeURIComponent(query) + '&page=' + nextPage)
           .then(function (body) {
             var incoming = Array.isArray(body.collections) ? body.collections : []
@@ -63675,17 +63671,16 @@ window.__ModuleLoader__.load({
               return {
                 phase: 'ready',
                 items: merged,
-                hasMore: body.hasMore === true && merged.length > current.items.length,
+                hasMore: body.hasMore === true && merged.length > current.items.length && (Number(body.page) || nextPage) > current.page,
                 total: Math.max(Number(body.total) || current.total, merged.length),
-                page: nextPage,
+                page: Number(body.page) || nextPage,
                 error: '',
                 loadingMore: false,
               }
             })
           })
           .catch(function (error) {
-            setState(function (current) { return Object.assign({}, current, { loadingMore: false }) })
-            showToast(errorText(error))
+            setState(function (current) { return Object.assign({}, current, { loadingMore: false, error: errorText(error) }) })
           })
       }
 
@@ -63730,8 +63725,8 @@ window.__ModuleLoader__.load({
           },
         }),
         hasMore ? h('div', { className: 'mpv3-more' },
-          h(Button, { variant: 'ghost', disabled: state.loadingMore === true, onClick: loadMore },
-            state.loadingMore === true ? t('p3.loadingMore') : t('p3.loadMore')),
+          h(Button, { variant: 'ghost', disabled: state.loadingMore === true, title: state.error, onClick: loadMore },
+            state.loadingMore === true ? t('p3.loadingMore') : state.error ? t('p3.retry') : t('p3.loadMore')),
         ) : null,
       ))
     }
@@ -63743,7 +63738,7 @@ window.__ModuleLoader__.load({
     function P3PageSwitch(props) {
       var route = props.route
       if (route.source && route.source !== 'local') {
-        props = Object.assign({}, props, { key: [route.source, onlineAccountSession(route.source).serial, route.param || ''].join(':') })
+        props = Object.assign({}, props, { key: [route.source, onlineAccountSession(route.source).serial, route.param || '', route.page === 'search' || route.page === 'searchAlbums' ? route.query : ''].join(':') })
       }
       if (route.page === 'songs') {
         if (route.source === 'local') return h(P3LocalSongsPage, props)
@@ -63767,7 +63762,7 @@ window.__ModuleLoader__.load({
       if (route.page === 'artistSongs') return h(P3OnlineArtistSongsPage, props)
       if (route.page === 'playlist') return h(P3PlaylistPage, props)
       if (route.page === 'search' && route.source === 'lxmusic') return h(P3LxSearchPage, props)
-      if (route.page === 'search') return h(P3CollectionSearch, Object.assign({}, props, { key: route.source }))
+      if (route.page === 'search') return h(P3CollectionSearch, props)
       if (route.page === 'searchAlbums') return h(P3SearchAlbumsPage, props)
       return h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Empty, { icon: 'search', title: t('p3.pageMissing') }))
     }
