@@ -95,7 +95,7 @@ function p3PageMeta(state, library, online, prefs) {
 function p3CurrentAlbum(source) {
   if (source === 'local') {
     var route = p3RouteStore.get()
-    return p3LocalAlbums(libraryStore.get(), prefsStore.get()).filter(function (item) { return item.key === route.param })[0] || null
+    return p3LocalEntity(p3LocalAlbums(libraryStore.get(), prefsStore.get()), route.param, libraryStore.get()) || null
   }
   var album = p3Collection.get().album
   var store = onlineStore.get()
@@ -111,7 +111,7 @@ function p3CurrentAlbum(source) {
 function p3CurrentArtist(source) {
   if (source === 'local') {
     var route = p3RouteStore.get()
-    return p3LocalArtists(libraryStore.get(), prefsStore.get()).filter(function (item) { return item.name === route.param })[0] || null
+    return p3LocalEntity(p3LocalArtists(libraryStore.get(), prefsStore.get()), route.param, libraryStore.get()) || null
   }
   var artist = p3Collection.get().artist
   var store = onlineStore.get()

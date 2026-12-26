@@ -435,3 +435,32 @@ test('下架状态从转存到歌单重读不丢失',async t=>{
   assert.equal(row.unavailable,true)
   assert.equal(row.unavailableReason,'taken-down')
 })
+
+test('父子根目录各自统计，曲库与目录播放列表不重复',()=>{
+  const ctx = libraryHarness()
+  const lib = {roots:['D:/Music','D:/Music/Album'],config:{},tracks:[{path:'D:/Music/Album/1.mp3',libraryRoot:'D:/Music'}]}
+  const folders = ctx.p3LocalFolders(lib)
+  assert.deepEqual(Array.from(folders,f=>f.totalTrackCount),[1,1])
+  for (const value of lib.roots) assert.equal(ctx.p3LocalTracksFor({page:'songs',filter:{kind:'folder',value}},lib,{}).length,1)
+  assert.equal(lib.tracks.length,1)
+})
+
+import { reconcileLibraryGroups } from '../../src/host/services/media/library-groups.js'
+test('整体改名保留 ID，已知不同歌手重名不自动合并，手工合并后旧专辑详情可跳转',()=>{
+  const ctx = libraryHarness()
+  const members = new Map()
+  function build(a,b,manual) {
+    const tracks = assignLibraryGroups([a,b].map((name,i)=>({name:i+'.mp3',path:'/music/'+i+'.mp3',artist:name,album:name,
+      ...(manual ? {albumGroup:'merge',originalTags:{}} : {})})))
+    return {tracks,entityRedirects:reconcileLibraryGroups(tracks,members).redirects}
+  }
+  const before = build('A','B')
+  const changed = build('C','B')
+  const oldId = before.tracks[0].albumEntityId
+  assert.equal(changed.tracks[0].albumEntityId,oldId)
+  assert.equal(changed.tracks[0].artistEntityIds[0],before.tracks[0].artistEntityIds[0])
+  assert.equal(ctx.p3LocalArtists(build('B','B'),{}).length,2)
+  const lib = build('B','B',true)
+  assert.equal(ctx.p3LocalArtists(lib,{}).length,1)
+  assert.equal(ctx.p3LocalTracksFor({page:'album',param:oldId},lib,{}).length,2)
+})

@@ -1735,6 +1735,7 @@ export {
   createLyricFallbackGate,
   createLyricPrematchStore,
   createWatchTimers,
+  followEntityRedirect,
   getAlbumImportContextKey,
   getFolderCoverPriority,
   getNavidromeScrobbleThresholdSeconds,

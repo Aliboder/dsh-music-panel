@@ -5,7 +5,7 @@ import { extensionOf } from '../../stores/config.js'
 import { createLibraryLabels } from '../../stores/library-labels.js'
 import { createLibraryIndex } from '../../stores/library-index.js'
 import { scanLibraryRoot, folderFilter } from './library-scan.js'
-import { assignLibraryGroups } from './library-groups.js'
+import { assignLibraryGroups, reconcileLibraryGroups } from './library-groups.js'
 import { readTrackMeta } from './meta.js'
 
 const CACHE_TTL_MS = 30_000
@@ -66,6 +66,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
   const index = dir ? createLibraryIndex(dir) : null
   const labels = createLibraryLabels(dir)
   const catalog = new Map()
+  let members
   let configKey = null
   let revision = 0
   let lastCheck = 0
@@ -107,6 +108,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       }
       for (const root of catalog.keys()) if (!roots.includes(root)) catalog.delete(root)
       index?.retain(roots)
+      if (members) for (const [path, row] of members) if (!roots.includes(row.root)) members.delete(path)
       configKey = key
     }
     return { roots, active, config, key, settings, ignored: folderFilter(settings), hiddenTracks: new Set(settings.hiddenTracks) }
@@ -247,9 +249,29 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
         })
       }
     }
+    const tracks = assignLibraryGroups(uniqueTracks(rows))
+    let entityRedirects = {}
+    if (view.active.length && !paused && !closed && configKey === view.key) {
+      members ??= index?.readMembers() ?? new Map()
+      const result = reconcileLibraryGroups(tracks, members)
+      entityRedirects = result.redirects
+      const removed = []
+      if (!task) {
+        const visible = new Set(tracks.map(track => track.path))
+        for (const [path, member] of members) {
+          const state = catalog.get(member.root)
+          if (!visible.has(path) && state && !state.offline && !state.unreadable?.size &&
+              view.active.includes(member.root) && !view.ignored(path) && !view.hiddenTracks.has(path)) {
+            removed.push(path)
+            members.delete(path)
+          }
+        }
+      }
+      index?.saveMembers(result.changes, removed)
+    }
     return {
-      labelVersion: overlay.version, undoCount: overlay.undo.length,
-      tracks: assignLibraryGroups(uniqueTracks(rows)), roots: view.roots, warnings, truncated: false,
+      entityRedirects, labelVersion: overlay.version, undoCount: overlay.undo.length,
+      tracks, roots: view.roots, warnings, truncated: false,
       empty: view.roots.length === 0, cached, unavailable, offlineRoots, ...status(),
     }
   }
@@ -281,6 +303,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
     configKey = null
     progress = {}
     catalog.clear()
+    members = undefined
     searchCache.clear()
     lastCheck = 0
     revision++

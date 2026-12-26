@@ -31,7 +31,7 @@ export { isLyricSearchStoppedFor, nextLyricSearchMisses } from '../../folia/src/
 export { keyOfScope, navidromePlayAccount } from '../../folia/src/components/app/home/explore/recentPlays'
 export { computeImportedAssignments } from '../../folia/src/utils/localLibraryImportAssignment'
 export { getAlbumImportContextKey, normalizeLocalLibraryName } from '../../folia/src/utils/localLibraryNames'
-export { buildLocalLibraryIndex } from '../../folia/src/utils/localLibraryIndex'
+export { buildLocalLibraryIndex, followEntityRedirect } from '../../folia/src/utils/localLibraryIndex'
 export { isLocalFolderIgnored } from '../../folia/src/services/localLibraryFolderIgnore'
 export { reorderFoliaPlaylistEntries, removeFoliaPlaylistEntries } from '../../folia/src/utils/foliaPlaylistEntries'
 

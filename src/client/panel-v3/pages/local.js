@@ -287,7 +287,7 @@ function P3AlbumPage(props) {
       meta: h('div', { className: 'mpv3-hero-meta-line' },
         album.artist === t('library.compilation') ? h('span', null, album.artist) : h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () {
           var names = items[0] ? trackArtistNames(items[0]) : []
-          p3PushCollection(p3LocalArtistDescriptor({ name: names.length > 0 ? names[0] : album.artist }))
+          p3PushCollection(p3LocalArtistDescriptor({ id: items[0]?.artistEntityIds?.[0], name: names.length > 0 ? names[0] : album.artist }))
         } }, album.artist),
         album.year ? h('span', null, '· ' + album.year) : null,
         h('span', null, '· ' + items.length + ' ' + t('p3.unitSong')),
@@ -320,6 +320,7 @@ function P3ArtistPage(props) {
   var albums = p3LocalAlbums(props.library, props.prefs).filter(function (item) {
     return item.tracks.some(function (track) {
       var names = trackArtistNames(track)
+      if (track.artistEntityIds && artist.id) return track.artistEntityIds.includes(artist.id)
       return names.length ? names.includes(artist.name) : artist.name === t('page.unknownArtist')
     })
   })
@@ -339,7 +340,7 @@ function P3ArtistPage(props) {
       h('div', { className: 'mpv3-section' },
         h('div', { className: 'mpv3-section-head' },
           h('strong', null, t('p3.hotSongs')),
-          h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'artist', value: artist.name } }) } }, t('p3.allSongs')),
+          h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'artist', value: artist.name, entityId: artist.id } }) } }, t('p3.allSongs')),
         ),
         h('div', { className: 'mpv3-plain-list' }, hot.map(function (track, index) {
           return h(P3Row, {

@@ -340,3 +340,19 @@ test('目录忽略保留文件，重启仍生效，解除后只刷新指定目�
   config.ignoredFolders = []
   assert.equal((await lib.scan({refresh:true,roots:[root]})).tracks.length,2)
 })
+
+test('实体随索引重启、移动子目录与重建保留，清空索引后释放', async t => {
+  const { create, root, second, dir } = await setup(t)
+  const lib = create({readMeta:async()=>({artist:'artist',album:'album'})})
+  const first = (await lib.scan()).tracks.find(row=>row.path===second)
+  const moved = join(root,'moved')
+  await rename(join(root,'album'),moved)
+  const load = async library => (await library.scan({refresh:true})).tracks.find(row=>row.path===join(moved,'second.oga'))
+  const after = await load(lib)
+  assert.equal(after.albumEntityId,first.albumEntityId)
+  lib.dispose()
+  const next = create({readMeta:async()=>({artist:'artist',album:'album'})})
+  assert.equal((await load(next)).albumEntityId,first.albumEntityId)
+  await clearOneCategory({dir,roots:[root],category:'library',stores:{library:next}})
+  assert.notEqual((await load(next)).albumEntityId,first.albumEntityId)
+})

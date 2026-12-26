@@ -49,6 +49,7 @@ function p3SortLocal(list, prefs) {
 }
 
 function p3LocalAlbumKey(track) {
+  if (track.albumEntityId) return track.albumEntityId
   if (track.albumGroup) return 'compilation:' + track.albumGroup
   if (track.albumEntity) return track.albumEntity
   return (track.artist || t('page.unknownArtist')) + '|' + (track.album || t('page.unknownAlbum'))
@@ -92,9 +93,10 @@ function p3LocalArtists(library, prefs, query, matches) {
   tracks.forEach(function (track) {
     var names = trackArtistNames(track)
     if (!names.length) names.push(t('page.unknownArtist'))
-    names.forEach(function (name) {
-      if (!byArtist.has(name)) byArtist.set(name, { key: name, tracks: [] })
-      byArtist.get(name).tracks.push(track)
+    names.forEach(function (name, i) {
+      var id = track.artistEntityIds?.[i] || name
+      if (!byArtist.has(id)) byArtist.set(id, { key: name, id: id, tracks: [] })
+      byArtist.get(id).tracks.push(track)
     })
   })
   var groups = Array.from(byArtist.values())
@@ -106,7 +108,7 @@ function p3LocalArtists(library, prefs, query, matches) {
       if (group.tracks[i].hasCover === true) { cover = group.tracks[i]; break }
     }
     return {
-      name: group.key,
+      id: group.id, name: group.key,
       coverTrack: cover,
       tracks: group.tracks,
       albumCount: Object.keys(albumKeys).length,
@@ -118,6 +120,21 @@ function p3LocalArtists(library, prefs, query, matches) {
   })
   p3LocalCache.artists = { tracks: library && library.tracks, key: cacheKey, value: artists }
   return artists
+}
+
+function p3LocalEntity(items, param, library) {
+  var id = Object.hasOwn(library.entityRedirects || {}, param) ? library.entityRedirects[param] : param
+  return items.find(function (item) { return (item.id || item.key) === id }) || items.find(function (item) {
+    if (item.id) return item.name === param
+    var first = item.tracks[0]
+    return first && (first.albumGroup ? 'compilation:' + first.albumGroup : first.albumEntity) === param
+  })
+}
+
+function p3FolderContains(dir, file) {
+  var base = p3FolderPath(dir) + '/'
+  var path = p3FolderPath(file)
+  return /^[A-Za-z]:|^\/\//.test(base) ? path.toLowerCase().startsWith(base.toLowerCase()) : path.startsWith(base)
 }
 
 function p3FolderPath(path) {
@@ -163,8 +180,14 @@ function p3LocalFolders(library) {
   p3LocalTracks(library).forEach(function (track) {
     var dir = trackDirOf(track)
     if (track.libraryRoot === '/' && track.path.lastIndexOf('/') === 0) dir = '/'
-    var root = track.libraryRoot || dir
-    songs.push({ folderName: add(root, dir) })
+    var found = false
+    roots.forEach(function (snapshot) {
+      var root = snapshot.tree.name
+      if (!p3FolderContains(root, track.path)) return
+      songs.push({ folderName: add(root, dir) })
+      found = true
+    })
+    if (!found && !(library.roots || []).length) songs.push({ folderName: add(track.libraryRoot || dir, dir) })
   })
   ;(config.ignoredFolders || []).forEach(function (path) {
     roots.forEach(function (snapshot, base) {
@@ -230,6 +253,7 @@ function p3LocalTracksFor(route, library, prefs) {
     route.query || '',
     route.filter && route.filter.kind ? route.filter.kind : '',
     route.filter && route.filter.value ? route.filter.value : '',
+    route.filter?.entityId || '',
     prefs.sortBy || '',
     prefs.sortDir || '',
   ].join('|')
@@ -248,12 +272,12 @@ function p3LocalTracksFor(route, library, prefs) {
   if (page === 'songs') {
     var songs = filterTracks(p3LocalTracks(library), route.query || '')
     if (route.filter && route.filter.kind === 'folder') {
-      var prefix = p3FolderPath(route.filter.value) + '/'
-      songs = songs.filter(function (track) { return p3FolderPath(track.path).startsWith(prefix) })
+      songs = songs.filter(function (track) { return p3FolderContains(route.filter.value, track.path) })
     }
     if (route.filter && route.filter.kind === 'artist') {
       songs = songs.filter(function (track) {
         var names = trackArtistNames(track)
+        if (route.filter.entityId && track.artistEntityIds) return track.artistEntityIds.includes(route.filter.entityId)
         return names.length ? names.includes(route.filter.value) : route.filter.value === t('page.unknownArtist')
       })
     }
@@ -264,11 +288,11 @@ function p3LocalTracksFor(route, library, prefs) {
   } else if (page === 'playlist') {
     value = p3PlaylistTracks(route.param)
   } else if (page === 'album') {
-    var album = p3LocalAlbums(library, prefs).filter(function (item) { return item.key === route.param })[0]
+    var album = p3LocalEntity(p3LocalAlbums(library, prefs), route.param, library)
     value = album ? album.tracks.map(p3LocalSortRow).sort(mpLibraryTools().compareLocalAlbumSongs)
       .map(function (row) { return row.track }) : []
   } else if (page === 'artist') {
-    var artist = p3LocalArtists(library, prefs).filter(function (item) { return item.name === route.param })[0]
+    var artist = p3LocalEntity(p3LocalArtists(library, prefs), route.param, library)
     value = artist ? p3SortLocal(artist.tracks, prefs) : []
   } else if (page === 'search') {
     value = p3SortLocal(filterTracks(p3LocalTracks(library), route.query || ''), prefs)

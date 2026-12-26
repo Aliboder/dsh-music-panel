@@ -12,7 +12,7 @@ var libraryStore = createStore({
   warnings: [],
   error: '',
   scannedAt: 0,
-  scanning: false, revision: 0, progress: {}, offlineRoots: [], unavailable: 0, indexError: '',
+  scanning: false, revision: 0, progress: {}, offlineRoots: [], entityRedirects: {}, unavailable: 0, indexError: '',
   config: null,
   favorites: [],
   playlists: [],
@@ -41,7 +41,7 @@ function resetLibraryIndexView() {
   libraryLoadPromise = null
   libraryStore.set({
     phase: 'idle', config: null, tracks: [], roots: [], warnings: [], scannedAt: 0, indexBytes: 0, error: '',
-    scanning: false, revision: 0, progress: {}, offlineRoots: [], unavailable: 0, indexError: '',
+    scanning: false, revision: 0, progress: {}, offlineRoots: [], entityRedirects: {}, unavailable: 0, indexError: '',
   })
 }
 
@@ -83,6 +83,7 @@ async function loadLibrary(refresh, mode, root) {
     libraryStore.set({
       phase: body.scanning && !tracks.length ? 'loading' : 'ready',
       labelVersion: body.labelVersion || '', undoCount: Number(body.undoCount) || 0,
+      entityRedirects: body.entityRedirects || {},
       tracks: tracks, scanning: body.scanning === true, revision: Number(body.revision) || 0,
       progress: body.progress || {}, indexError: body.indexError || '',
       offlineRoots: body.offlineRoots || [], unavailable: Number(body.unavailable) || 0,

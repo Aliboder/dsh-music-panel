@@ -11,6 +11,10 @@ const SCHEMA = `
   CREATE TABLE IF NOT EXISTS roots (
     root TEXT PRIMARY KEY, config TEXT NOT NULL, snapshot TEXT NOT NULL
   ) WITHOUT ROWID;
+  CREATE TABLE IF NOT EXISTS entity_members (
+    path TEXT PRIMARY KEY, root TEXT NOT NULL REFERENCES roots(root) ON DELETE CASCADE,
+    assignment TEXT NOT NULL
+  ) WITHOUT ROWID;
   CREATE TABLE IF NOT EXISTS tracks (
     root TEXT NOT NULL REFERENCES roots(root) ON DELETE CASCADE,
     path TEXT NOT NULL, metadata TEXT NOT NULL, version INTEGER NOT NULL,
@@ -107,9 +111,27 @@ export function createLibraryIndex(dir) {
     })
   }
 
+  function readMembers() {
+    return access(false, db => {
+      if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name='entity_members'").get()) return new Map()
+      const rows = db.prepare('SELECT path,assignment FROM entity_members').all()
+      return new Map(rows.map(row => [row.path, JSON.parse(row.assignment)]))
+    }) ?? new Map()
+  }
+
+  function saveMembers(changes, removed) {
+    if (!changes.length && !removed.length) return
+    access(true, db => {
+      const drop = db.prepare('DELETE FROM entity_members WHERE path=?')
+      for (const path of removed) drop.run(path)
+      const save = db.prepare('INSERT OR REPLACE INTO entity_members VALUES(?,?,?)')
+      for (const [path, row] of changes) save.run(path, row.root, JSON.stringify(row))
+    })
+  }
+
   function bytes() {
     try { return statSync(file).size } catch { return 0 }
   }
 
-  return { load, commit, retain, bytes, error: () => failure }
+  return { load, commit, retain, readMembers, saveMembers, bytes, error: () => failure }
 }

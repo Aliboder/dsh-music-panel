@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "677ef008df62"
+    var CLIENT_BUILD = "da72c300c755"
 
     // ── src/client/app/runtime.js
     /**
@@ -38485,7 +38485,7 @@ window.__ModuleLoader__.load({
       warnings: [],
       error: '',
       scannedAt: 0,
-      scanning: false, revision: 0, progress: {}, offlineRoots: [], unavailable: 0, indexError: '',
+      scanning: false, revision: 0, progress: {}, offlineRoots: [], entityRedirects: {}, unavailable: 0, indexError: '',
       config: null,
       favorites: [],
       playlists: [],
@@ -38514,7 +38514,7 @@ window.__ModuleLoader__.load({
       libraryLoadPromise = null
       libraryStore.set({
         phase: 'idle', config: null, tracks: [], roots: [], warnings: [], scannedAt: 0, indexBytes: 0, error: '',
-        scanning: false, revision: 0, progress: {}, offlineRoots: [], unavailable: 0, indexError: '',
+        scanning: false, revision: 0, progress: {}, offlineRoots: [], entityRedirects: {}, unavailable: 0, indexError: '',
       })
     }
 
@@ -38556,6 +38556,7 @@ window.__ModuleLoader__.load({
         libraryStore.set({
           phase: body.scanning && !tracks.length ? 'loading' : 'ready',
           labelVersion: body.labelVersion || '', undoCount: Number(body.undoCount) || 0,
+          entityRedirects: body.entityRedirects || {},
           tracks: tracks, scanning: body.scanning === true, revision: Number(body.revision) || 0,
           progress: body.progress || {}, indexError: body.indexError || '',
           offlineRoots: body.offlineRoots || [], unavailable: Number(body.unavailable) || 0,
@@ -57712,6 +57713,7 @@ window.__ModuleLoader__.load({
     }
 
     function p3LocalAlbumKey(track) {
+      if (track.albumEntityId) return track.albumEntityId
       if (track.albumGroup) return 'compilation:' + track.albumGroup
       if (track.albumEntity) return track.albumEntity
       return (track.artist || t('page.unknownArtist')) + '|' + (track.album || t('page.unknownAlbum'))
@@ -57755,9 +57757,10 @@ window.__ModuleLoader__.load({
       tracks.forEach(function (track) {
         var names = trackArtistNames(track)
         if (!names.length) names.push(t('page.unknownArtist'))
-        names.forEach(function (name) {
-          if (!byArtist.has(name)) byArtist.set(name, { key: name, tracks: [] })
-          byArtist.get(name).tracks.push(track)
+        names.forEach(function (name, i) {
+          var id = track.artistEntityIds?.[i] || name
+          if (!byArtist.has(id)) byArtist.set(id, { key: name, id: id, tracks: [] })
+          byArtist.get(id).tracks.push(track)
         })
       })
       var groups = Array.from(byArtist.values())
@@ -57769,7 +57772,7 @@ window.__ModuleLoader__.load({
           if (group.tracks[i].hasCover === true) { cover = group.tracks[i]; break }
         }
         return {
-          name: group.key,
+          id: group.id, name: group.key,
           coverTrack: cover,
           tracks: group.tracks,
           albumCount: Object.keys(albumKeys).length,
@@ -57781,6 +57784,21 @@ window.__ModuleLoader__.load({
       })
       p3LocalCache.artists = { tracks: library && library.tracks, key: cacheKey, value: artists }
       return artists
+    }
+
+    function p3LocalEntity(items, param, library) {
+      var id = Object.hasOwn(library.entityRedirects || {}, param) ? library.entityRedirects[param] : param
+      return items.find(function (item) { return (item.id || item.key) === id }) || items.find(function (item) {
+        if (item.id) return item.name === param
+        var first = item.tracks[0]
+        return first && (first.albumGroup ? 'compilation:' + first.albumGroup : first.albumEntity) === param
+      })
+    }
+
+    function p3FolderContains(dir, file) {
+      var base = p3FolderPath(dir) + '/'
+      var path = p3FolderPath(file)
+      return /^[A-Za-z]:|^\/\//.test(base) ? path.toLowerCase().startsWith(base.toLowerCase()) : path.startsWith(base)
     }
 
     function p3FolderPath(path) {
@@ -57826,8 +57844,14 @@ window.__ModuleLoader__.load({
       p3LocalTracks(library).forEach(function (track) {
         var dir = trackDirOf(track)
         if (track.libraryRoot === '/' && track.path.lastIndexOf('/') === 0) dir = '/'
-        var root = track.libraryRoot || dir
-        songs.push({ folderName: add(root, dir) })
+        var found = false
+        roots.forEach(function (snapshot) {
+          var root = snapshot.tree.name
+          if (!p3FolderContains(root, track.path)) return
+          songs.push({ folderName: add(root, dir) })
+          found = true
+        })
+        if (!found && !(library.roots || []).length) songs.push({ folderName: add(track.libraryRoot || dir, dir) })
       })
       ;(config.ignoredFolders || []).forEach(function (path) {
         roots.forEach(function (snapshot, base) {
@@ -57893,6 +57917,7 @@ window.__ModuleLoader__.load({
         route.query || '',
         route.filter && route.filter.kind ? route.filter.kind : '',
         route.filter && route.filter.value ? route.filter.value : '',
+        route.filter?.entityId || '',
         prefs.sortBy || '',
         prefs.sortDir || '',
       ].join('|')
@@ -57911,12 +57936,12 @@ window.__ModuleLoader__.load({
       if (page === 'songs') {
         var songs = filterTracks(p3LocalTracks(library), route.query || '')
         if (route.filter && route.filter.kind === 'folder') {
-          var prefix = p3FolderPath(route.filter.value) + '/'
-          songs = songs.filter(function (track) { return p3FolderPath(track.path).startsWith(prefix) })
+          songs = songs.filter(function (track) { return p3FolderContains(route.filter.value, track.path) })
         }
         if (route.filter && route.filter.kind === 'artist') {
           songs = songs.filter(function (track) {
             var names = trackArtistNames(track)
+            if (route.filter.entityId && track.artistEntityIds) return track.artistEntityIds.includes(route.filter.entityId)
             return names.length ? names.includes(route.filter.value) : route.filter.value === t('page.unknownArtist')
           })
         }
@@ -57927,11 +57952,11 @@ window.__ModuleLoader__.load({
       } else if (page === 'playlist') {
         value = p3PlaylistTracks(route.param)
       } else if (page === 'album') {
-        var album = p3LocalAlbums(library, prefs).filter(function (item) { return item.key === route.param })[0]
+        var album = p3LocalEntity(p3LocalAlbums(library, prefs), route.param, library)
         value = album ? album.tracks.map(p3LocalSortRow).sort(mpLibraryTools().compareLocalAlbumSongs)
           .map(function (row) { return row.track }) : []
       } else if (page === 'artist') {
-        var artist = p3LocalArtists(library, prefs).filter(function (item) { return item.name === route.param })[0]
+        var artist = p3LocalEntity(p3LocalArtists(library, prefs), route.param, library)
         value = artist ? p3SortLocal(artist.tracks, prefs) : []
       } else if (page === 'search') {
         value = p3SortLocal(filterTracks(p3LocalTracks(library), route.query || ''), prefs)
@@ -58199,8 +58224,8 @@ window.__ModuleLoader__.load({
       return {
         type: 'artist',
         source: 'local',
-        id: artist.name,
-        param: artist.name,
+        id: artist.id || artist.name,
+        param: artist.id || artist.name,
         name: artist.name || '',
         artist: artist.name || '',
         coverTrack: artist.coverTrack || null,
@@ -59767,7 +59792,7 @@ window.__ModuleLoader__.load({
     function p3CurrentAlbum(source) {
       if (source === 'local') {
         var route = p3RouteStore.get()
-        return p3LocalAlbums(libraryStore.get(), prefsStore.get()).filter(function (item) { return item.key === route.param })[0] || null
+        return p3LocalEntity(p3LocalAlbums(libraryStore.get(), prefsStore.get()), route.param, libraryStore.get()) || null
       }
       var album = p3Collection.get().album
       var store = onlineStore.get()
@@ -59783,7 +59808,7 @@ window.__ModuleLoader__.load({
     function p3CurrentArtist(source) {
       if (source === 'local') {
         var route = p3RouteStore.get()
-        return p3LocalArtists(libraryStore.get(), prefsStore.get()).filter(function (item) { return item.name === route.param })[0] || null
+        return p3LocalEntity(p3LocalArtists(libraryStore.get(), prefsStore.get()), route.param, libraryStore.get()) || null
       }
       var artist = p3Collection.get().artist
       var store = onlineStore.get()
@@ -60152,7 +60177,7 @@ window.__ModuleLoader__.load({
           meta: h('div', { className: 'mpv3-hero-meta-line' },
             album.artist === t('library.compilation') ? h('span', null, album.artist) : h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () {
               var names = items[0] ? trackArtistNames(items[0]) : []
-              p3PushCollection(p3LocalArtistDescriptor({ name: names.length > 0 ? names[0] : album.artist }))
+              p3PushCollection(p3LocalArtistDescriptor({ id: items[0]?.artistEntityIds?.[0], name: names.length > 0 ? names[0] : album.artist }))
             } }, album.artist),
             album.year ? h('span', null, '· ' + album.year) : null,
             h('span', null, '· ' + items.length + ' ' + t('p3.unitSong')),
@@ -60185,6 +60210,7 @@ window.__ModuleLoader__.load({
       var albums = p3LocalAlbums(props.library, props.prefs).filter(function (item) {
         return item.tracks.some(function (track) {
           var names = trackArtistNames(track)
+          if (track.artistEntityIds && artist.id) return track.artistEntityIds.includes(artist.id)
           return names.length ? names.includes(artist.name) : artist.name === t('page.unknownArtist')
         })
       })
@@ -60204,7 +60230,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'mpv3-section' },
             h('div', { className: 'mpv3-section-head' },
               h('strong', null, t('p3.hotSongs')),
-              h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'artist', value: artist.name } }) } }, t('p3.allSongs')),
+              h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'artist', value: artist.name, entityId: artist.id } }) } }, t('p3.allSongs')),
             ),
             h('div', { className: 'mpv3-plain-list' }, hot.map(function (track, index) {
               return h(P3Row, {

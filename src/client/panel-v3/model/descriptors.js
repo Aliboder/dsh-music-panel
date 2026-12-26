@@ -111,8 +111,8 @@ function p3LocalArtistDescriptor(artist) {
   return {
     type: 'artist',
     source: 'local',
-    id: artist.name,
-    param: artist.name,
+    id: artist.id || artist.name,
+    param: artist.id || artist.name,
     name: artist.name || '',
     artist: artist.name || '',
     coverTrack: artist.coverTrack || null,
