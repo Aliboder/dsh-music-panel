@@ -55,6 +55,20 @@ function SettingsSheet(props) {
   var galleryPair = useState(false)
   var galleryOpen = galleryPair[0]
   var setGalleryOpen = galleryPair[1]
+  // Folia SettingsModal 的切页复位。在绘制前完成，不干扰当前页修改选项时的滚动。
+  var contentScrollRef = useRef(null)
+  var settingsNavRef = useRef(null)
+  useLayoutEffect(function () {
+    if (contentScrollRef.current) contentScrollRef.current.scrollTop = 0
+    var nav = settingsNavRef.current
+    var active = nav && nav.querySelector('[aria-current="page"]')
+    if (active && nav.clientHeight && nav.scrollHeight > nav.clientHeight) {
+      var bounds = nav.getBoundingClientRect()
+      var box = active.getBoundingClientRect()
+      if (box.top < bounds.top) nav.scrollTop -= bounds.top - box.top + 4
+      else if (box.bottom > bounds.bottom) nav.scrollTop += box.bottom - bounds.bottom + 4
+    }
+  }, [tab, props.open, galleryOpen])
   var cachePair = useState(null)
   var builtinLoudness =
     typeof window !== 'undefined' &&
@@ -799,6 +813,15 @@ function SettingsSheet(props) {
           key: item.key,
           type: 'button',
           className: cx('mp-sheet-tab', tab === item.key && 'is-on'),
+          'aria-current': tab === item.key ? 'page' : undefined,
+          onKeyDown: function (event) {
+            var indexByKey = { ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: SETTINGS_TABS.length - 1 }
+            if (!Object.hasOwn(indexByKey, event.key) || event.altKey || event.metaKey || event.ctrlKey) return
+            event.preventDefault()
+            var next = (indexByKey[event.key] + SETTINGS_TABS.length) % SETTINGS_TABS.length
+            settingsNavRef.current.querySelectorAll('.mp-sheet-tab')[next].focus({ preventScroll: true })
+            setTab(SETTINGS_TABS[next].key)
+          },
           onClick: function () {
             setTab(item.key)
           },
@@ -841,10 +864,15 @@ function SettingsSheet(props) {
         : [
             h(
               'div',
-              { key: 'nav', className: 'mp-sheet-nav' },
+              { key: 'nav', ref: settingsNavRef, className: 'mp-sheet-nav', role: 'navigation', 'aria-label': t('page.settings') },
               h('div', { className: 'mp-sheet-title' }, t('page.settings')),
               settingsNavItems(),
             ),
+            h(P3TabStrip, {
+              key: 'compact', className: 'mp-sheet-compact-tabs', value: tab,
+              label: t('page.settings'), onChange: setTab,
+              items: SETTINGS_TABS.map(function (item) { return { value: item.key, label: t(item.label) } }),
+            }),
             h(
               'button',
               {
@@ -857,7 +885,7 @@ function SettingsSheet(props) {
               },
               icon('x', 16),
             ),
-            h('div', { key: 'body', className: 'mp-sheet-body' }, body, resetDialog()),
+            h('div', { key: 'body', ref: contentScrollRef, className: 'mp-sheet-body' }, body, resetDialog()),
           ],
     ),
   )

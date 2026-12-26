@@ -38,7 +38,7 @@ function P3TabStrip(props) {
     var el = track.current
     if (el) el.scrollBy({ left: direction * el.clientWidth * 0.82 })
   }
-  return h('div', { className: cx('mpv3-tab-strip', props.className), ref: strip },
+  return h('div', { className: cx('mpv3-tab-strip', props.className), 'data-scroll': overflow ? edge || 'middle' : undefined, ref: strip },
     overflow ? h(IconButton, { icon: 'chevronLeft', title: t('p3.scrollLeft'), disabled: edge === 'left', onClick: function () { scroll(-1) } }) : null,
     h('div', { ref: track, className: 'mpv3-tab-track', onScroll: updateEdge },
       h(KitSegmentedTabs, { items: props.items, value: props.value, size: 'sm', label: props.label, onChange: props.onChange })),

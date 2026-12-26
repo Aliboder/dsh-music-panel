@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "7b93cacf70ef"
+    var CLIENT_BUILD = "88da020fafc5"
 
     // ── src/client/app/runtime.js
     /**
@@ -44445,10 +44445,20 @@ window.__ModuleLoader__.load({
       '@media (min-width:981px){.mp-np-body{justify-content:flex-start;padding-left:0;padding-right:0;--mp-split-w:24px;--mp-gap-w:var(--mp-pane-gap-w,60px);--mp-lyric-fit:min(var(--mp-lyric-w,560px),calc((100% - 0.5*var(--mp-cover,480px) - var(--mp-gap-w) - 2*var(--mp-split-w))/1.5))}.mp-np-split{display:flex;flex:0 0 var(--mp-split-w)}.mp-np-split[data-side="left"]{flex:0 0 var(--mp-gap-w)}.mp-np-left{flex:none;margin-left:calc((100% - 1.5*var(--mp-cover,480px) - var(--mp-gap-w) - 0.5*var(--mp-lyric-fit))/2)}.mp-np-right{flex:none;width:var(--mp-lyric-fit);max-width:none;min-width:0;margin-left:0}}',
 
       '@media (max-width:900px){.mp-sheet{width:calc(100vw - 24px);height:min(560px,calc(100dvh - 24px));grid-template-columns:152px minmax(0,1fr)}.mp-sheet-nav{padding:12px 8px}.mp-sheet-body{padding:14px 44px 20px 16px}}',
-      '@media (max-width:720px){.mp-sheet-nav{padding-right:48px}.mp-sheet-close{top:8px;right:8px}.mp-sheet{width:calc(100vw - 16px);height:calc(100dvh - 16px);grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.mp-sheet-nav{flex-direction:row;align-items:center;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.07));padding:8px}.mp-sheet-title{display:none}.mp-sheet-tab{flex:none;white-space:nowrap;height:30px}.mp-sheet-nav>div:last-child{margin-top:0!important;margin-left:auto}.mp-sheet-body{padding:12px 14px 18px}}',
+      '.mp-sheet-nav{min-height:0;overflow-y:auto;overscroll-behavior:contain}',
+      '.mp-sheet-nav .mp-sheet-tab{flex-shrink:0}',
+      '.mp-sheet-nav .mp-sheet-nav-group{font-size:11px;line-height:16px;letter-spacing:normal}',
+      '.mp-sheet .mp-sheet-compact-tabs{display:none}',
+      '.mp-sheet-body{min-width:0;min-height:0;overscroll-behavior:contain;overflow-wrap:anywhere;container:settings-body / inline-size}',
+      '.mp-sheet-body .mp-root-add{display:grid;grid-template-columns:minmax(0,1fr) auto auto}',
+      '.mp-sheet-body .mp-root-add>:first-child,.mp-sheet-body .mp-root-add input{min-width:0;width:100%;box-sizing:border-box}',
+      '.mp-sheet-body .mp-root-add button{white-space:nowrap}',
+      '.mp-sheet-body .mp-set-control>[role=tablist]{min-width:0;max-width:100%}',
+      '@container settings-body (max-width:340px){.mp-set-control [role=tab]{min-width:0;padding-inline:2px;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:16px}.mp-sheet-body .mp-set-control:has(>[role=tablist]){width:100%}.mp-sheet-body .mp-set-control>[role=tablist]{width:100%;height:auto;min-height:36px}}',
+      '@container settings-body (max-width:390px){.mp-sheet-body .mp-root-add{grid-template-columns:1fr auto auto}.mp-sheet-body .mp-root-add>:first-child{grid-column:1/-1}.mp-sheet-body .mp-root-add>:nth-child(2){grid-column:2}}',
+      '@media (max-width:720px){.mp-sheet .mp-sheet-nav{display:none}.mp-sheet .mp-sheet-close{top:10px;right:8px}.mp-kit-sheet .mp-sheet{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.mp-sheet .mp-sheet-compact-tabs{display:flex;margin:8px 44px 8px 8px}.mp-sheet .mp-sheet-body{padding:12px 14px 18px;border-top:.5px solid var(--dsw-alias-border-l1)}}',
       // 设定弹窗在窄屏仍要容纳在宿主 Modal 的可用区域内，避免右侧的开关被裁切。
       '.mp-kit-sheet .mp-sheet{max-width:100%;max-height:100%;color:var(--dsw-alias-label-primary)}',
-      '@media (max-width:720px){.mp-sheet-nav-group{display:none}}',
       '.mp-lx-card{margin-bottom:16px;overflow-wrap:anywhere}.mp-lx-card .mp-set-card-body{padding-bottom:10px}',
       '.mp-lx-card .mp-set-control,.mp-lx-card .mp-select{max-width:100%;min-width:0;box-sizing:border-box}',
       '@media (max-width:620px){.mp-online-grid{grid-template-columns:1fr}.mp-online-name{font-size:13px}}',
@@ -46023,6 +46033,9 @@ window.__ModuleLoader__.load({
     .mpv3-viewbar > :is(button,.mpv3-menu-anchor) { flex: none; white-space: nowrap; }
     .mpv3-tab-strip { display: flex; align-items: center; min-width: 0; max-width: 100%; }
     .mpv3-tab-track { min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .mpv3-tab-strip[data-scroll] .mpv3-tab-track { mask-image: linear-gradient(to right, transparent, var(--dsw-alias-label-primary) var(--mp-fade-left, 16px), var(--dsw-alias-label-primary) calc(100% - var(--mp-fade-right, 16px)), transparent); }
+    .mpv3-tab-strip[data-scroll=left] { --mp-fade-left: 0px; }
+    .mpv3-tab-strip[data-scroll=right] { --mp-fade-right: 0px; }
     .mpv3-tab-strip .mp-iconbtn:disabled { opacity: .38; }
     .mpv3-tab-track > [role=tablist] { width: max-content; white-space: nowrap; }
     .mpv3-tab-track [role=tab]:focus-visible { outline-offset: -2px; }
@@ -55180,6 +55193,20 @@ window.__ModuleLoader__.load({
       var galleryPair = useState(false)
       var galleryOpen = galleryPair[0]
       var setGalleryOpen = galleryPair[1]
+      // Folia SettingsModal 的切页复位。在绘制前完成，不干扰当前页修改选项时的滚动。
+      var contentScrollRef = useRef(null)
+      var settingsNavRef = useRef(null)
+      useLayoutEffect(function () {
+        if (contentScrollRef.current) contentScrollRef.current.scrollTop = 0
+        var nav = settingsNavRef.current
+        var active = nav && nav.querySelector('[aria-current="page"]')
+        if (active && nav.clientHeight && nav.scrollHeight > nav.clientHeight) {
+          var bounds = nav.getBoundingClientRect()
+          var box = active.getBoundingClientRect()
+          if (box.top < bounds.top) nav.scrollTop -= bounds.top - box.top + 4
+          else if (box.bottom > bounds.bottom) nav.scrollTop += box.bottom - bounds.bottom + 4
+        }
+      }, [tab, props.open, galleryOpen])
       var cachePair = useState(null)
       var builtinLoudness =
         typeof window !== 'undefined' &&
@@ -55924,6 +55951,15 @@ window.__ModuleLoader__.load({
               key: item.key,
               type: 'button',
               className: cx('mp-sheet-tab', tab === item.key && 'is-on'),
+              'aria-current': tab === item.key ? 'page' : undefined,
+              onKeyDown: function (event) {
+                var indexByKey = { ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: SETTINGS_TABS.length - 1 }
+                if (!Object.hasOwn(indexByKey, event.key) || event.altKey || event.metaKey || event.ctrlKey) return
+                event.preventDefault()
+                var next = (indexByKey[event.key] + SETTINGS_TABS.length) % SETTINGS_TABS.length
+                settingsNavRef.current.querySelectorAll('.mp-sheet-tab')[next].focus({ preventScroll: true })
+                setTab(SETTINGS_TABS[next].key)
+              },
               onClick: function () {
                 setTab(item.key)
               },
@@ -55966,10 +56002,15 @@ window.__ModuleLoader__.load({
             : [
                 h(
                   'div',
-                  { key: 'nav', className: 'mp-sheet-nav' },
+                  { key: 'nav', ref: settingsNavRef, className: 'mp-sheet-nav', role: 'navigation', 'aria-label': t('page.settings') },
                   h('div', { className: 'mp-sheet-title' }, t('page.settings')),
                   settingsNavItems(),
                 ),
+                h(P3TabStrip, {
+                  key: 'compact', className: 'mp-sheet-compact-tabs', value: tab,
+                  label: t('page.settings'), onChange: setTab,
+                  items: SETTINGS_TABS.map(function (item) { return { value: item.key, label: t(item.label) } }),
+                }),
                 h(
                   'button',
                   {
@@ -55982,7 +56023,7 @@ window.__ModuleLoader__.load({
                   },
                   icon('x', 16),
                 ),
-                h('div', { key: 'body', className: 'mp-sheet-body' }, body, resetDialog()),
+                h('div', { key: 'body', ref: contentScrollRef, className: 'mp-sheet-body' }, body, resetDialog()),
               ],
         ),
       )
@@ -64437,7 +64478,7 @@ window.__ModuleLoader__.load({
         var el = track.current
         if (el) el.scrollBy({ left: direction * el.clientWidth * 0.82 })
       }
-      return h('div', { className: cx('mpv3-tab-strip', props.className), ref: strip },
+      return h('div', { className: cx('mpv3-tab-strip', props.className), 'data-scroll': overflow ? edge || 'middle' : undefined, ref: strip },
         overflow ? h(IconButton, { icon: 'chevronLeft', title: t('p3.scrollLeft'), disabled: edge === 'left', onClick: function () { scroll(-1) } }) : null,
         h('div', { ref: track, className: 'mpv3-tab-track', onScroll: updateEdge },
           h(KitSegmentedTabs, { items: props.items, value: props.value, size: 'sm', label: props.label, onChange: props.onChange })),

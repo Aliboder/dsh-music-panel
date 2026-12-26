@@ -12,6 +12,9 @@ P3_CSS += `
 .mpv3-viewbar > :is(button,.mpv3-menu-anchor) { flex: none; white-space: nowrap; }
 .mpv3-tab-strip { display: flex; align-items: center; min-width: 0; max-width: 100%; }
 .mpv3-tab-track { min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.mpv3-tab-strip[data-scroll] .mpv3-tab-track { mask-image: linear-gradient(to right, transparent, var(--dsw-alias-label-primary) var(--mp-fade-left, 16px), var(--dsw-alias-label-primary) calc(100% - var(--mp-fade-right, 16px)), transparent); }
+.mpv3-tab-strip[data-scroll=left] { --mp-fade-left: 0px; }
+.mpv3-tab-strip[data-scroll=right] { --mp-fade-right: 0px; }
 .mpv3-tab-strip .mp-iconbtn:disabled { opacity: .38; }
 .mpv3-tab-track > [role=tablist] { width: max-content; white-space: nowrap; }
 .mpv3-tab-track [role=tab]:focus-visible { outline-offset: -2px; }
