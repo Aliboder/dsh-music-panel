@@ -5,6 +5,9 @@
  */
 
 var MP_I18N_ZH_PANEL = {
+    'p3.libraryLoadFailed': "暂时无法读取本地曲库",
+    'p3.libraryLoadHint': "请稍后重试。如果仍然无法加载，请检查 DSH 是否正常运行。",
+    'p3.libraryStale': "曲库刷新失败，仍显示上次的结果。",
     'lyricSource.netease': '网易云音乐',
     'lyricSource.amll': 'AMLL 歌词库',
     'lyricSource.qq': 'QQ 音乐',

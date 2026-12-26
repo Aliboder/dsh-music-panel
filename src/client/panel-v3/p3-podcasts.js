@@ -173,12 +173,14 @@ function P3PodcastPage(props) {
           : null,
       )
     }
-    return h(P3GridPage, { scrollRef: scrollRef, route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-      h('div', { className: 'mpv3-podcast-head' },
+    return h(P3GridPage, {
+      scrollRef: scrollRef,
+      header: h('div', { className: 'mpv3-podcast-head' },
         h(Button, { variant: 'ghost', onClick: leavePodcast }, icon('back', 14), ' ' + t('p3.podcastBack')),
         h('div', { className: 'mpv3-grow' }),
         snap.podcastMode === true ? h(Button, { variant: 'outline', onClick: function () { player.exitPodcast() } }, t('p3.podcastExit')) : null,
       ),
+    },
       h(P3Hero, {
         title: channel.name,
         eyebrow: t('p3.podcasts'),

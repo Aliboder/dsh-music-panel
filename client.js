@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "233f504527cc"
+    var CLIENT_BUILD = "670d1e379fc2"
 
     // ── src/client/app/runtime.js
     /**
@@ -2673,6 +2673,9 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_PANEL = {
+        'p3.libraryLoadFailed': "暂时无法读取本地曲库",
+        'p3.libraryLoadHint': "请稍后重试。如果仍然无法加载，请检查 DSH 是否正常运行。",
+        'p3.libraryStale': "曲库刷新失败，仍显示上次的结果。",
         'lyricSource.netease': '网易云音乐',
         'lyricSource.amll': 'AMLL 歌词库',
         'lyricSource.qq': 'QQ 音乐',
@@ -5349,6 +5352,9 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_PANEL = {
+        'p3.libraryLoadFailed': "Couldn’t load the local library",
+        'p3.libraryLoadHint': "Try again in a moment. If the problem persists, check that DSH is running.",
+        'p3.libraryStale': "Couldn’t refresh the library. Showing previous results.",
         'lyricSource.netease': 'NetEase Cloud Music',
         'lyricSource.amll': 'AMLLDB',
         'lyricSource.qq': 'QQ Music',
@@ -46162,6 +46168,9 @@ window.__ModuleLoader__.load({
     .mpv3-empty > span { font-size: 13px; line-height: 20px; max-width: 32em; }
     .mpv3-empty-actions { margin-top: 8px; }
     .mpv3-empty-actions > div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .mpv3-library-status { display: flex; align-items: center; gap: 8px; margin: 4px 16px; padding: 6px 12px; background: var(--dsw-alias-bg-layer-2); border-radius: var(--dsw-radius-md); color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 20px; }
+    .mpv3-library-status > :is(svg,button) { flex: none; }
+    .mpv3-library-status > span { flex: 1; min-width: 0; }
     .mpv3-loading-grid .mpv3-skeleton-line { width: 66%; margin-top: 12px; }
     .mpv3-content > .mpv3-skeleton-list { min-height: 0; overflow: hidden; padding-inline: 16px; }
     .mpv3-card-cover, .mpv3-hero-cover, .mpv3-entity-cover, .mpv3-row-cover { color: var(--dsw-alias-label-secondary); }
@@ -60461,12 +60470,14 @@ window.__ModuleLoader__.load({
               : null,
           )
         }
-        return h(P3GridPage, { scrollRef: scrollRef, route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-          h('div', { className: 'mpv3-podcast-head' },
+        return h(P3GridPage, {
+          scrollRef: scrollRef,
+          header: h('div', { className: 'mpv3-podcast-head' },
             h(Button, { variant: 'ghost', onClick: leavePodcast }, icon('back', 14), ' ' + t('p3.podcastBack')),
             h('div', { className: 'mpv3-grow' }),
             snap.podcastMode === true ? h(Button, { variant: 'outline', onClick: function () { player.exitPodcast() } }, t('p3.podcastExit')) : null,
           ),
+        },
           h(P3Hero, {
             title: channel.name,
             eyebrow: t('p3.podcasts'),
@@ -60832,6 +60843,10 @@ window.__ModuleLoader__.load({
       p3PlayList(playable, Math.floor(Math.random() * playable.length))
     }
 
+    function p3UsesLibraryIndex(route) {
+      return route.source === 'local' && !['stats', 'playlists', 'playlist', 'recent'].includes(route.page)
+    }
+
     function p3PageMeta(state, library, online, prefs) {
       var route = state || p3RouteStore.get()
       var page = route.page
@@ -60844,7 +60859,7 @@ window.__ModuleLoader__.load({
           var songs = p3CurrentTracks(route, library, online, prefs)
           title = t('v2.allSongs')
           count = songs.length + ' ' + t('p3.unitSong')
-          var status = libraryScanText(library)
+          var status = library.phase === 'error' ? '' : libraryScanText(library)
           if (status) count = songs.length ? count + ' · ' + status : status
         } else {
           title = t('v2.allSongs')
@@ -60892,6 +60907,10 @@ window.__ModuleLoader__.load({
         title = route.query ? t('p3.searchTitle', { q: route.query }) : t('page.search')
         count = ''
         parent = t('page.search')
+      }
+      if (p3UsesLibraryIndex(route) && !(library.tracks || []).length) {
+        if (library.phase === 'error') count = ''
+        else if (library.phase === 'loading') count = libraryScanText(library) || t('v2.loading')
       }
       var snapshot = p3CollectionNavStore.get().snapshot
       if (snapshot && snapshot.stack.length > 0) {
@@ -61023,7 +61042,7 @@ window.__ModuleLoader__.load({
     function P3GridPage(props) {
       return h('div', { className: cx('mpv3-scroll', props.className), ref: props.scrollRef },
         h('div', { className: 'mpv3-scroll-inner is-static' },
-          h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs, actions: props.actions }),
+          props.header || h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs, actions: props.actions }),
           props.children,
         ),
       )
@@ -63204,7 +63223,8 @@ window.__ModuleLoader__.load({
       var items = p3OnlineTrackList(props.online.artistAllSongs)
       var total = Number(props.online.artistAllTotal) || items.length
       var phase = props.online.artistAllPhase
-      var title = target.name || (target.artist ? t('p3.allSongs') + ' · ' + target.artist : t('p3.allSongs'))
+      var artistName = target.artist || props.online.artistAllArtist
+      var title = target.name || (artistName ? t('p3.allSongs') + ' · ' + artistName : t('p3.allSongs'))
       if (phase === 'idle' && items.length === 0 && target.artist === '' && target.artistId === '') {
         // Nothing identifies the artist: never sit on a skeleton that can never finish.
         return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
@@ -63220,7 +63240,7 @@ window.__ModuleLoader__.load({
       return h(P3List, {
         items: items,
         header: h(P3Hero, {
-          eyebrow: t('p3.allSongs'),
+          eyebrow: t('v2.artist'),
           title: title,
           coverSrc: p3OnlineCover(collection, target.provider, 'artist'),
           round: true,
@@ -64641,7 +64661,8 @@ window.__ModuleLoader__.load({
       var collection = useStore(p3CollectionNavStore)
       var selection = useStore(selectionStore)
       var snap = usePlayerSnapshot()
-      var statsPage = route.page === 'stats'
+      // 歌单和统计可单独读取。曲库索引失败不应盖住这些页面，或清空已有的列表。
+      var usesLibrary = p3UsesLibraryIndex(route)
       // Folia warms the covers for the rows below the fold while the page is idle.
       useEffect(function () {
         if (typeof mpWhenIdle !== 'function') return undefined
@@ -64666,13 +64687,26 @@ window.__ModuleLoader__.load({
         return set
       }, [selection.paths])
       var filter = route.filter
-      var localLoading = route.source === 'local' && (props.library.phase === 'idle' || props.library.phase === 'loading') && (props.library.tracks || []).length === 0
-      if (localLoading && !statsPage) {
+      var failed = usesLibrary && props.library.phase === 'error'
+      var pending = usesLibrary && (props.library.phase === 'idle' || props.library.phase === 'loading')
+      function retryLibrary() { void loadLibrary(false, 'background') }
+      if ((pending || failed) && !(props.library.tracks || []).length) {
         return h('main', { className: 'mpv3-content' },
-          h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { grid: route.page === 'albums' || route.page === 'playlists', count: 8 })),
+          h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs },
+            failed ? h(P3Empty, {
+              icon: 'warning', title: t('p3.libraryLoadFailed'),
+              hint: t('p3.libraryLoadHint'), hintTitle: props.library.error,
+              actions: h(Button, { variant: 'primary', onClick: retryLibrary }, t('p3.retry')),
+            }) : h(P3Skeleton, { grid: route.page === 'albums' || route.page === 'artists', count: 8 }),
+          ),
         )
       }
       return h('main', { className: 'mpv3-content' },
+        failed ? h('div', { className: 'mpv3-library-status', role: 'status' },
+          icon('warning', 16),
+          h('span', { title: props.library.error }, t('p3.libraryStale')),
+          h(Button, { variant: 'ghost', size: 'sm', onClick: retryLibrary }, t('p3.retry')),
+        ) : null,
         filter ? h('div', { className: 'mpv3-filterbar' },
           h('button', { type: 'button', className: 'mpv3-chip', onClick: function () { p3SetBrowseFilter(null) } },
             icon('folder', 12),

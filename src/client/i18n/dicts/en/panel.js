@@ -5,6 +5,9 @@
  */
 
 var MP_I18N_EN_PANEL = {
+    'p3.libraryLoadFailed': "Couldn’t load the local library",
+    'p3.libraryLoadHint': "Try again in a moment. If the problem persists, check that DSH is running.",
+    'p3.libraryStale': "Couldn’t refresh the library. Showing previous results.",
     'lyricSource.netease': 'NetEase Cloud Music',
     'lyricSource.amll': 'AMLLDB',
     'lyricSource.qq': 'QQ Music',

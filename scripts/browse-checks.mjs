@@ -259,6 +259,24 @@ export async function checkPages(page) {
   await page.waitForSelector('.mpv3-loading-grid[aria-busy=true]')
   await page.evaluate(() => panel.libraryStore.set({phase:'ready'}))
   await page.waitForSelector('.mpv3-empty')
+  await page.evaluate(() => panel.libraryStore.set({phase:'error',error:'test'}))
+  const empty = page.locator('.mpv3-content .mpv3-empty')
+  await empty.filter({hasText:'暂时无法读取本地曲库'}).waitFor()
+  await empty.locator('button').click()
+  const cards = page.locator('.mpv3-grid .mpv3-card')
+  await cards.first().waitFor()
+  await page.evaluate(() => panel.libraryStore.set({phase:'error',error:'test'}))
+  const status = page.locator('.mpv3-library-status')
+  await status.waitFor()
+  assert.equal(await cards.count(), 7, '刷新失败时仍能浏览上一次读取的曲库')
+  assert.deepEqual((await inspect(page)).overflow, [])
+  await status.locator('button').click()
+  await status.waitFor({state:'detached'})
+  await page.evaluate(() => {
+    browse(['local','playlists'])
+    panel.libraryStore.set({phase:'error',error:'test',tracks:[]})
+  })
+  await cards.filter({hasText:'海边'}).first().waitFor()
   await checkSearch(page)
   await checkPodcasts(page)
   for (const width of [330, 940]) {
@@ -275,5 +293,5 @@ export async function checkPages(page) {
     await page.evaluate(() => settingsTab(null))
     await page.waitForSelector('.mp-sheet-body', { state:'detached' })
   }
-  console.log('长列表键盘操作、歌单筛选、选中状态、加载占位、封面失败、搜索分页、播客竞态和七页设置通过')
+  console.log('长列表键盘操作、歌单筛选、选中状态、加载占位、曲库重试、封面失败、搜索分页、播客竞态和七页设置通过')
 }

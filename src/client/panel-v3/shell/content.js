@@ -7,7 +7,8 @@ function P3Content(props) {
   var collection = useStore(p3CollectionNavStore)
   var selection = useStore(selectionStore)
   var snap = usePlayerSnapshot()
-  var statsPage = route.page === 'stats'
+  // 歌单和统计可单独读取。曲库索引失败不应盖住这些页面，或清空已有的列表。
+  var usesLibrary = p3UsesLibraryIndex(route)
   // Folia warms the covers for the rows below the fold while the page is idle.
   useEffect(function () {
     if (typeof mpWhenIdle !== 'function') return undefined
@@ -32,13 +33,26 @@ function P3Content(props) {
     return set
   }, [selection.paths])
   var filter = route.filter
-  var localLoading = route.source === 'local' && (props.library.phase === 'idle' || props.library.phase === 'loading') && (props.library.tracks || []).length === 0
-  if (localLoading && !statsPage) {
+  var failed = usesLibrary && props.library.phase === 'error'
+  var pending = usesLibrary && (props.library.phase === 'idle' || props.library.phase === 'loading')
+  function retryLibrary() { void loadLibrary(false, 'background') }
+  if ((pending || failed) && !(props.library.tracks || []).length) {
     return h('main', { className: 'mpv3-content' },
-      h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { grid: route.page === 'albums' || route.page === 'playlists', count: 8 })),
+      h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs },
+        failed ? h(P3Empty, {
+          icon: 'warning', title: t('p3.libraryLoadFailed'),
+          hint: t('p3.libraryLoadHint'), hintTitle: props.library.error,
+          actions: h(Button, { variant: 'primary', onClick: retryLibrary }, t('p3.retry')),
+        }) : h(P3Skeleton, { grid: route.page === 'albums' || route.page === 'artists', count: 8 }),
+      ),
     )
   }
   return h('main', { className: 'mpv3-content' },
+    failed ? h('div', { className: 'mpv3-library-status', role: 'status' },
+      icon('warning', 16),
+      h('span', { title: props.library.error }, t('p3.libraryStale')),
+      h(Button, { variant: 'ghost', size: 'sm', onClick: retryLibrary }, t('p3.retry')),
+    ) : null,
     filter ? h('div', { className: 'mpv3-filterbar' },
       h('button', { type: 'button', className: 'mpv3-chip', onClick: function () { p3SetBrowseFilter(null) } },
         icon('folder', 12),

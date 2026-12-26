@@ -245,7 +245,8 @@ function P3OnlineArtistSongsPage(props) {
   var items = p3OnlineTrackList(props.online.artistAllSongs)
   var total = Number(props.online.artistAllTotal) || items.length
   var phase = props.online.artistAllPhase
-  var title = target.name || (target.artist ? t('p3.allSongs') + ' · ' + target.artist : t('p3.allSongs'))
+  var artistName = target.artist || props.online.artistAllArtist
+  var title = target.name || (artistName ? t('p3.allSongs') + ' · ' + artistName : t('p3.allSongs'))
   if (phase === 'idle' && items.length === 0 && target.artist === '' && target.artistId === '') {
     // Nothing identifies the artist: never sit on a skeleton that can never finish.
     return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
@@ -261,7 +262,7 @@ function P3OnlineArtistSongsPage(props) {
   return h(P3List, {
     items: items,
     header: h(P3Hero, {
-      eyebrow: t('p3.allSongs'),
+      eyebrow: t('v2.artist'),
       title: title,
       coverSrc: p3OnlineCover(collection, target.provider, 'artist'),
       round: true,

@@ -19,6 +19,10 @@ function p3ShuffleAll(items) {
   p3PlayList(playable, Math.floor(Math.random() * playable.length))
 }
 
+function p3UsesLibraryIndex(route) {
+  return route.source === 'local' && !['stats', 'playlists', 'playlist', 'recent'].includes(route.page)
+}
+
 function p3PageMeta(state, library, online, prefs) {
   var route = state || p3RouteStore.get()
   var page = route.page
@@ -31,7 +35,7 @@ function p3PageMeta(state, library, online, prefs) {
       var songs = p3CurrentTracks(route, library, online, prefs)
       title = t('v2.allSongs')
       count = songs.length + ' ' + t('p3.unitSong')
-      var status = libraryScanText(library)
+      var status = library.phase === 'error' ? '' : libraryScanText(library)
       if (status) count = songs.length ? count + ' · ' + status : status
     } else {
       title = t('v2.allSongs')
@@ -79,6 +83,10 @@ function p3PageMeta(state, library, online, prefs) {
     title = route.query ? t('p3.searchTitle', { q: route.query }) : t('page.search')
     count = ''
     parent = t('page.search')
+  }
+  if (p3UsesLibraryIndex(route) && !(library.tracks || []).length) {
+    if (library.phase === 'error') count = ''
+    else if (library.phase === 'loading') count = libraryScanText(library) || t('v2.loading')
   }
   var snapshot = p3CollectionNavStore.get().snapshot
   if (snapshot && snapshot.stack.length > 0) {

@@ -135,6 +135,9 @@ P3_CSS += `
 .mpv3-empty > span { font-size: 13px; line-height: 20px; max-width: 32em; }
 .mpv3-empty-actions { margin-top: 8px; }
 .mpv3-empty-actions > div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.mpv3-library-status { display: flex; align-items: center; gap: 8px; margin: 4px 16px; padding: 6px 12px; background: var(--dsw-alias-bg-layer-2); border-radius: var(--dsw-radius-md); color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 20px; }
+.mpv3-library-status > :is(svg,button) { flex: none; }
+.mpv3-library-status > span { flex: 1; min-width: 0; }
 .mpv3-loading-grid .mpv3-skeleton-line { width: 66%; margin-top: 12px; }
 .mpv3-content > .mpv3-skeleton-list { min-height: 0; overflow: hidden; padding-inline: 16px; }
 .mpv3-card-cover, .mpv3-hero-cover, .mpv3-entity-cover, .mpv3-row-cover { color: var(--dsw-alias-label-secondary); }
