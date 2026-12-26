@@ -14,6 +14,7 @@ function closeP3Playlist() {
 
 function P3PlaylistDialog(props) {
   var state = useStore(p3PlaylistDialogStore)
+  var playlists = useStore(libraryStore).playlists || []
   var mode = state.mode
   var playlist = state.playlist
   var [name, setName] = useState('')
@@ -74,6 +75,15 @@ function P3PlaylistDialog(props) {
   var footer = []
   footer.push(h(Button, { key: 'cancel', variant: 'ghost', onClick: close, disabled: busy }, t('page.cancel')))
   if (mode === 'manage' && !confirmDelete) {
+    var index = playlists.findIndex(function (row) { return row.id === playlist.id })
+    ;[-1, 1].forEach(function (step) {
+      footer.push(h(Button, { key: 'move' + step, variant: 'ghost', disabled: busy || index < 0 || !playlists[index + step],
+        onClick: async function () {
+          setBusy(true)
+          if (await patchPlaylist(playlist.id, { move: step, expectedUpdatedAt: playlist.updatedAt })) closeP3Playlist()
+          setBusy(false)
+        } }, t(step < 0 ? 'library.moveUp' : 'library.moveDown')))
+    })
     footer.push(h(Button, { key: 'delete', variant: 'ghost', onClick: function () { setConfirmDelete(true) }, disabled: busy }, t('page.delete')))
   }
   if (confirmDelete) {

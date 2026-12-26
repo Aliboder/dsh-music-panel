@@ -175,3 +175,48 @@ test('普通云歌单删除不重置已加载列表，页游标跟随已确认�
   assert.equal(state.playlistNextOffset,1)
   assert.equal(state.playlistTrackCount,19)
 })
+
+import { createPlaylists } from '../../src/host/stores/playlists.js'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+test('混合歌单保留缺失文件，禁止换库复用相同 NAS ID，追加去重且不保存凭据', async () => {
+  const ctx = libraryHarness('components/library/portable','components/ui/shared/queue-manager')
+  const scope = 'a'.repeat(64)
+  const song = {path:'online:navidrome:19',onlineProvider:'navidrome', onlineId:'19',title:'old',token:'private'}
+  const playlist = {id:'abc',trackPaths:['old.flac'],updatedAt:1}
+  ctx.libraryStore.set({playlists:[playlist],tracks:[]})
+  ctx.onlineStore.set({providers:{navidrome:{loggedIn:true,libraryScope:scope}}})
+  let body
+  ctx.patchPlaylist = async (_,patch) => { body = patch; return true }
+  await ctx.savePlaylistTracks('abc','',[song,song])
+  assert.equal(body.add.length,1)
+  assert.equal(body.onlineEntries[0].libraryScope,scope)
+  assert.ok(!JSON.stringify(body).includes('private'))
+  playlist.trackPaths.push(...body.add)
+  playlist.onlineEntries = body.onlineEntries
+  const list = ctx.playlistTracks(playlist)
+  assert.equal(list[0].unavailableReason,'local-missing')
+  assert.ok(!list[1].unavailable)
+  ctx.onlineStore.set({providers:{navidrome:{loggedIn:true,libraryScope:'b'.repeat(64)}}})
+  assert.equal(ctx.playlistTracks(playlist)[1].unavailableReason,'account')
+})
+
+test('落盘与重启保持混合顺序，过期编辑和不完整排列均被拒绝', async t => {
+  const dir = await mkdtemp(join(tmpdir(),'music-mix-'))
+  t.after(()=>rm(dir,{recursive:true,force:true}))
+  const store = createPlaylists({dir})
+  const list = await store.create('mix',['a'])
+  const row = {id:'1',provider:'qq',token:'private'}
+  const order = ['online:qq:1','a']
+  const result = await store.update(list.id,{add:order,onlineEntries:[row]})
+  assert.equal(result.onlineEntries[0].token,undefined)
+  assert.equal(await store.update(list.id,{orderedPaths:order,expectedPaths:['a']}),false)
+  assert.equal(await store.update(list.id,{orderedPaths:['a','a'],expectedPaths:result.trackPaths}),false)
+  const outcomes = await Promise.all([0,1].map(()=>store.update(list.id,{expectedUpdatedAt:result.updatedAt,orderedPaths:order,expectedPaths:result.trackPaths})))
+  assert.equal(outcomes.filter(Boolean).length,1)
+  const [saved] = await createPlaylists({dir}).list()
+  assert.deepEqual(saved.trackPaths,order)
+  assert.equal(saved.onlineEntries.length,1)
+})

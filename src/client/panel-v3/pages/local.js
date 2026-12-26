@@ -102,6 +102,72 @@ function p3PlaylistSearchRow(props) {
       : null,
   )
 }
+function P3PlaylistEditor(props) {
+  var playlist = props.playlist
+  var items = props.items
+  var [path, setPath] = useState((items.find(function (row) { return row.unavailableReason === 'local-missing' }) || items[0]).path)
+  var [query, setQuery] = useState('')
+  var [candidate, setCandidate] = useState('')
+  var [position, setPosition] = useState('')
+  var [busy, setBusy] = useState(false)
+  var active = items.find(function (item) { return item.path === path })
+  var missing = active && active.unavailableReason === 'local-missing'
+  var [pick, setPick] = useState('')
+  var available = useMemo(function () {
+    if (!missing) return []
+    var known = new Set(playlist.trackPaths)
+    return props.tracks.filter(function (track) { return !track.unavailable && !known.has(track.path) })
+  }, [missing, props.tracks, playlist])
+  var suggested = useMemo(function () {
+    if (!missing) return ''
+    var hint = mpLocalMatchHint(active)
+    var tools = mpLibraryTools()
+    var match = tools.matchFoliaLocalSong({ path: hint.filePath, fileName: hint.fileName },
+      tools.buildFoliaLocalMatchIndex(available.map(mpLocalMatchHint)))
+    return match ? match.id : ''
+  }, [path, available])
+  var options = query ? filterTracks(available, query).slice(0, 50) : available.filter(function (row) { return row.path === suggested })
+  var target = candidate || (!query && suggested)
+  var at = Number(position) - 1
+  var moving = Number.isInteger(at) && at >= 0 && at < items.length && playlist.trackPaths[at] !== path
+  function choose(next) {
+    setPath(next)
+    setCandidate('')
+    setQuery('')
+    setPosition('')
+  }
+  async function save() {
+    if (busy || !active) return
+    var paths = playlist.trackPaths.slice()
+    var patch = { expectedUpdatedAt: playlist.updatedAt }
+    if (missing && target) {
+      paths[paths.indexOf(path)] = target
+      patch.replacePaths = paths
+    } else if (moving) {
+      paths.splice(paths.indexOf(path), 1)
+      paths.splice(at, 0, path)
+      patch.orderedPaths = paths
+      patch.expectedPaths = playlist.trackPaths
+    } else return
+    setBusy(true)
+    if (await patchPlaylist(playlist.id, patch)) props.onClose()
+    setBusy(false)
+  }
+  return h(KitModal, { title: t('library.editList'), onClose: props.onClose,
+    footer: h(Button, { variant: 'primary', disabled: busy || !active || !(moving || (missing && target)), onClick: save }, t('page.save')) },
+    h(KitInput, { label: t('p3.playlistSearchPlaceholder'), value: pick, onChange: setPick }),
+    h(KitSelect, { label: t('v2.songs'), value: path, onChange: choose,
+      options: items.map(function (row,i) { return { value: row.path, label: (i+1) + ' · ' + row.title + ' · ' + (row.artist || '') } })
+        .filter(function (opt) { return opt.value === path || opt.label.toLowerCase().includes(pick.toLowerCase()) }) }),
+    active ? h('p', { className: 'mp-kit-text' }, active.path) : null,
+    missing ? h('div', { className: 'mpv3-dialog-field' },
+      h(KitInput, { label: t('library.relink'), value: query, onChange: function (value) { setQuery(value); setCandidate('') } }),
+      options.length ? h(KitSelect, { label: t('library.replaceWith'), value: target || '', onChange: setCandidate,
+        options: options.map(function (row) { return { value: row.path, label: row.title + ' · ' + row.path } }) }) : null,
+      target ? h('p', { className: 'mp-kit-text' }, target) : null) : null,
+    h(KitInput, { disabled: !!target, label: t('library.moveTo', { n: items.length }), value: position, onChange: setPosition }))
+}
+
 function P3PlaylistPage(props) {
   var source = props.route.source
   if (source !== 'local') return h(P3OnlinePlaylistPage, props)
@@ -111,6 +177,9 @@ function P3PlaylistPage(props) {
   var setSearchQuery = searchPair[1]
   var locate = useStore(p3LocateStore)
   var playlist = p3CurrentPlaylist('local')
+  var [editing, setEditing] = useState(false)
+  useStore(selectionStore)
+  var selected = selectedPathSet()
   // Locate must see the whole playlist, not the user's last search filter.
   useEffect(function () {
     var request = locate
@@ -128,9 +197,21 @@ function P3PlaylistPage(props) {
   var cover = items[0]
   var shownItems = searchQuery.trim() === '' ? items : items.filter(function (track) { return p3TrackMatches(track, searchQuery) })
   var searching = searchQuery.trim() !== ''
+  var batch = shownItems.filter(function (row) { return selected[row.path] })
+  var missing = items.filter(function (row) { return row.unavailableReason === 'local-missing' })
+  function removeRows(rows) {
+    pushLayer('confirm', { title: t('p3.removeFromPlaylist'), text: t('library.removeOnly', { n: rows.length, name: playlist.name }),
+      onConfirm: function () { return patchPlaylist(playlist.id, {
+        remove: rows.map(function (row) { return row.path }), expectedUpdatedAt: playlist.updatedAt,
+      }) } })
+  }
+  function removeOne(row) { removeRows([row]) }
+  removeOne.label = t('p3.removeFromPlaylist')
   return h(P3List, {
     items: shownItems,
     header: h('div', null,
+      editing && items.length ? h(P3PlaylistEditor, { playlist: playlist, items: items, tracks: props.library.tracks,
+        onClose: function () { setEditing(false) } }) : null,
       h(P3Hero, {
         eyebrow: t('v2.playlist'),
         title: playlist.name,
@@ -139,6 +220,10 @@ function P3PlaylistPage(props) {
         actions: h('div', { className: 'mpv3-hero-actions' },
           h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
           h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+          items.length ? h(Button, { variant: 'ghost', onClick: function () { setEditing(true) } }, t('library.editList')) : null,
+          batch.length ? h(Button, { variant: 'ghost', onClick: function () { removeRows(batch) } }, t('p3.removeFromPlaylist') + ' · ' + batch.length) : null,
+          missing.length ? h(Button, { variant: 'ghost', disabled: props.library.scanning || props.library.phase !== 'ready',
+            onClick: function () { removeRows(missing) } }, t('library.removeMissing', { n: missing.length })) : null,
           h(Button, { variant: 'ghost', onClick: function () { mpExportPortable(playlist.name, items, playlist.trackPaths.length) } }, t('transfer.export')),
           h(Button, { variant: 'ghost', onClick: function () { p3ExportPlaylist(playlist, items) } }, t('library.export')),
           h(IconButton, { icon: 'more', title: t('page.more'), onClick: function () { openP3Playlist('manage', playlist) } }),
@@ -149,7 +234,8 @@ function P3PlaylistPage(props) {
     currentPath: props.currentPath,
     playing: props.playing,
     favoriteSet: props.favoriteSet,
-    selectedSet: {},
+    selectedSet: selected,
+    onRemove: removeOne,
     resetKey: 'playlist:' + playlist.id,
     empty: searching
       ? h(P3Empty, { icon: 'search', title: t('p3.playlistSearchEmpty') })

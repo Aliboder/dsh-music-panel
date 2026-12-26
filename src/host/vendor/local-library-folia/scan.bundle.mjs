@@ -1672,6 +1672,26 @@ var computeImportedAssignments = (songs, lookup, preserveNonImportAssignments, c
 // folia/src/services/localLibraryFolderIgnore.ts
 var isLocalFolderIgnored = (path, ignoredPaths) => ignoredPaths.some((ignored) => path === ignored || path.startsWith(`${ignored}/`));
 
+// folia/src/utils/foliaPlaylistEntries.ts
+var removeFoliaPlaylistEntries = (entries, keys) => {
+  const drop = new Set(keys);
+  return entries.filter((entry) => !drop.has(entry.key));
+};
+var reorderFoliaPlaylistEntries = (entries, orderedKeys, expectedKeys) => {
+  if (entries.length !== expectedKeys.length || entries.some((entry, index) => entry.key !== expectedKeys[index])) {
+    return null;
+  }
+  const byKey = new Map(entries.map((entry) => [entry.key, entry]));
+  if (orderedKeys.length !== entries.length || new Set(orderedKeys).size !== orderedKeys.length) return null;
+  const next = [];
+  for (const key of orderedKeys) {
+    const entry = byKey.get(key);
+    if (!entry) return null;
+    next.push(entry);
+  }
+  return next;
+};
+
 // src/folia-build/local-library.ts
 async function planImport(handle, songs, previous) {
   try {
@@ -1705,5 +1725,7 @@ export {
   nextLyricSearchMisses,
   normalizeLocalLibraryName,
   planImport,
+  removeFoliaPlaylistEntries,
+  reorderFoliaPlaylistEntries,
   repairLatin1DecodedGbkText
 };

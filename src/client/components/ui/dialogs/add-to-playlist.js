@@ -9,6 +9,7 @@ function AddToPlaylistDialog(props) {
     : layerProps.track
       ? [layerProps.track.path]
       : []
+  var tracks = layerProps.tracks || (layerProps.track ? [layerProps.track] : paths.map(trackByPath))
   var playlists = Array.isArray(library.playlists) ? library.playlists : []
   var pair = useState('')
   var name = pair[0]
@@ -18,13 +19,12 @@ function AddToPlaylistDialog(props) {
   var setBusy = busyPair[1]
 
   function addTo(id) {
-    if (busy || paths.length === 0) return
+    if (busy || !tracks.length) return
     setBusy(true)
-    addToPlaylist(id, paths).then(function (ok) {
+    savePlaylistTracks(id, '', tracks).then(function (ok) {
       setBusy(false)
       if (ok) {
         popLayer()
-        showToast(t('page.addedToPlaylist'))
       }
     })
   }
@@ -33,14 +33,10 @@ function AddToPlaylistDialog(props) {
     var value = name.trim()
     if (value === '' || busy) return
     setBusy(true)
-    createPlaylist(value).then(function (created) {
-      if (created && created.id) return addToPlaylist(created.id, paths)
-      return false
-    }).then(function (ok) {
+    savePlaylistTracks('', value, tracks).then(function (ok) {
       setBusy(false)
       if (ok !== false) {
         popLayer()
-        showToast(t('page.addedToPlaylist'))
       }
     })
   }

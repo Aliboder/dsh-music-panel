@@ -46,6 +46,12 @@ const result = await build({
     name: 'folia-local-scan',
     setup(builder) {
       // Host 自行读媒体时长并保存歌词状态，抽取上游无浏览器依赖的判定。
+      builder.onLoad({ filter: /foliaPlaylistEntries\.ts$/ }, ({ path }) => {
+        const source = readFileSync(path, 'utf8')
+        const start = source.indexOf('export const removeFoliaPlaylistEntries')
+        if (start < 0) throw Error('请复核 Folia 歌单顺序校验')
+        return { loader: 'ts', contents: source.slice(start) }
+      })
       builder.onLoad({ filter: /localLibraryFolderIgnore\.ts$/ }, ({ path }) => ({
         loader: 'ts', contents: declarations('export const isLocalFolderIgnored', 'export async function setLocalFolderIgnored', readFileSync(path, 'utf8')),
       }))

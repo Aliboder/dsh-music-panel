@@ -2,8 +2,7 @@
  * User playlists for dsh-music-panel.
  *
  * One JSON file under `<DSH_HOME>/music/playlists.json`. Tracks are stored by
- * path; the client resolves them against the scanned library, so a moved or
- * deleted file simply drops out of the playlist view instead of breaking it.
+ * path or portable reference. Missing items remain available for manual repair.
  *
  * @module dsh-music-panel/playlists
  */
@@ -11,6 +10,8 @@
 import { randomUUID } from 'node:crypto'
 import { readJsonWithBackup, writeJsonAtomic } from './json-store.js'
 import { join } from 'node:path'
+
+import { removeFoliaPlaylistEntries, reorderFoliaPlaylistEntries } from '../vendor/local-library-folia/scan.bundle.mjs'
 
 const MAX_PLAYLISTS = 200
 const MAX_TRACKS = 5000
@@ -23,13 +24,14 @@ export function playlistReferences(entries, paths) {
   if (!Array.isArray(entries) || !entries.length) return result
   const allowed = new Set(paths)
   const text = value => typeof value === 'string' ? value.slice(0, 500) : ''
-  for (const row of entries.slice(0, MAX_TRACKS)) {
+  for (const row of entries.slice(0, MAX_TRACKS * 2)) {
     const provider = text(row?.provider)
     const id = typeof row?.id === 'string' ? row.id : ''
     const key = 'online:' + provider + ':' + id
     if (!allowed.has(key) || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(provider) ||
         provider === 'local' || !id || id.length > 512 || /[\x00-\x1f]|:\/\/|[?#]/.test(id)) continue
-    result[key] = { provider, id, title: text(row.title), artist: text(row.artist), album: text(row.album),
+    const scoped = (provider === 'navidrome' || provider === 'fnmusic') && /^[a-f0-9]{64}$/.test(row.libraryScope)
+    result[key] = { provider, id, ...(scoped ? { libraryScope: row.libraryScope } : {}), title: text(row.title), artist: text(row.artist), album: text(row.album),
       durationSec: Number.isFinite(row.durationSec) ? Math.max(0, row.durationSec) : 0 }
   }
   return result
@@ -40,6 +42,18 @@ function playlistTracks(paths, entries) {
   if (!Array.isArray(entries) || !entries.length) return { trackPaths }
   const onlineEntries = Object.values(playlistReferences(entries, trackPaths))
   return onlineEntries.length ? { trackPaths, onlineEntries } : { trackPaths }
+}
+
+// 只保存源歌单标识、账号摘要和上次导入的条目。手工追加的曲目不归远端管理。
+function sourceOf(origin, paths) {
+  if (!origin || typeof origin !== 'object') return {}
+  const { provider, id, scope } = origin
+  if (typeof provider !== 'string' || typeof id !== 'string' ||
+      !playlistReferences([{ provider, id }], ['online:' + provider + ':' + id])['online:' + provider + ':' + id] ||
+      typeof scope !== 'string' || (scope !== 'guest' && !/^[a-f0-9]{64}$/.test(scope))) return {}
+  const local = new Set(paths)
+  const imported = normalizeTrackPaths(origin.imported).filter(path => local.has(path))
+  return { origin: { provider, id, scope, imported } }
 }
 
 function cleanName(value) {
@@ -77,6 +91,7 @@ export function createPlaylists({ dir }) {
         id: typeof row.id === 'string' && row.id !== '' ? row.id : randomUUID(),
         name: cleanName(row.name) || DEFAULT_NAME,
         ...playlistTracks(row.trackPaths, row.onlineEntries),
+        ...sourceOf(row.origin, normalizeTrackPaths(row.trackPaths)),
         createdAt: Number.isFinite(row.createdAt) ? row.createdAt : Date.now(),
         updatedAt: Number.isFinite(row.updatedAt) ? row.updatedAt : Date.now(),
       }))
@@ -84,17 +99,25 @@ export function createPlaylists({ dir }) {
     return cache
   }
 
-  async function save() {
-    await writeJsonAtomic(file, { playlists: cache })
+  // Serialise whole-file writes. Readers never see a failed or half-written update.
+  let tail = Promise.resolve()
+  const serial = operation => (...args) => {
+    const result = tail.then(() => operation(...args))
+    tail = result.catch(() => {})
+    return result
+  }
+  async function save(rows) {
+    await writeJsonAtomic(file, { playlists: rows })
+    cache = rows
   }
 
-  return {
+  const api = {
     async list() {
       const rows = await load()
-      return rows.map((row) => ({ ...row, trackPaths: row.trackPaths.slice() }))
+      return structuredClone(rows)
     },
 
-    async create(name, initialPaths = [], onlineEntries = []) {
+    async create(name, initialPaths = [], onlineEntries = [], origin) {
       const rows = await load()
       if (rows.length >= MAX_PLAYLISTS) return null
       const now = Date.now()
@@ -102,51 +125,69 @@ export function createPlaylists({ dir }) {
         id: randomUUID(),
         name: cleanName(name) || DEFAULT_NAME,
         ...playlistTracks(initialPaths, onlineEntries),
+        ...sourceOf(origin, normalizeTrackPaths(initialPaths)),
         createdAt: now,
         updatedAt: now,
       }
-      rows.unshift(playlist)
-      try { await save() }
-      catch (error) {
-        const position = rows.indexOf(playlist)
-        if (position >= 0) rows.splice(position, 1)
-        throw error
-      }
-      return { ...playlist, trackPaths: playlist.trackPaths.slice() }
+      await save([playlist, ...rows])
+      return structuredClone(playlist)
     },
 
     /**
      * @param {string} id
-     * @param {{ name?: string, add?: string[], remove?: string[] }} patch
+     * @param {object} patch
      */
     async update(id, patch) {
       const rows = await load()
-      const playlist = rows.find((row) => row.id === id)
-      if (playlist === undefined) return null
-
-      if (typeof patch?.name === 'string') {
-        const name = cleanName(patch.name)
-        if (name !== '') playlist.name = name
+      const index = rows.findIndex(row => row.id === id)
+      if (index < 0) return null
+      const playlist = { ...rows[index] }
+      if (patch.expectedUpdatedAt !== undefined && patch.expectedUpdatedAt !== playlist.updatedAt) return false
+      if (typeof patch.name === 'string') playlist.name = cleanName(patch.name) || playlist.name
+      const entries = playlist.trackPaths.map(key => ({ key }))
+      if (Array.isArray(patch.orderedPaths)) {
+        const order = reorderFoliaPlaylistEntries(entries, patch.orderedPaths, patch.expectedPaths || [])
+        if (!order) return false
+        playlist.trackPaths = order.map(row => row.key)
+      } else if (Array.isArray(patch.replacePaths)) {
+        if (patch.expectedUpdatedAt === undefined || !patch.replacePaths.length) return false
+        playlist.trackPaths = normalizeTrackPaths(patch.replacePaths)
+      } else {
+        if (Array.isArray(patch.remove)) {
+          playlist.trackPaths = removeFoliaPlaylistEntries(entries, patch.remove).map(row => row.key)
+        }
+        if (Array.isArray(patch.add)) {
+          const combined = [...new Set(playlist.trackPaths.concat(patch.add))]
+          if (combined.length > MAX_TRACKS) return false
+          playlist.trackPaths = normalizeTrackPaths(combined)
+        }
       }
-      if (Array.isArray(patch?.add)) {
-        playlist.trackPaths = normalizeTrackPaths(playlist.trackPaths.concat(patch.add))
+      const refs = [...(Array.isArray(patch.onlineEntries) ? patch.onlineEntries : []), ...(playlist.onlineEntries || [])]
+      const nextRefs = playlistReferences(refs, playlist.trackPaths)
+      if (playlist.trackPaths.some(key => key.startsWith('online:') && !nextRefs[key] && !rows[index].trackPaths.includes(key))) return false
+      if (Object.keys(nextRefs).length) playlist.onlineEntries = Object.values(nextRefs)
+      else delete playlist.onlineEntries
+      if (playlist.origin) {
+        const imported = Array.isArray(patch.imported) && Array.isArray(patch.replacePaths) ? patch.imported : playlist.origin.imported
+        Object.assign(playlist, sourceOf({ ...playlist.origin, imported }, playlist.trackPaths))
       }
-      if (Array.isArray(patch?.remove)) {
-        const drop = new Set(patch.remove.filter((item) => typeof item === 'string'))
-        playlist.trackPaths = playlist.trackPaths.filter((path) => !drop.has(path))
+      playlist.updatedAt = Math.max(Date.now(), playlist.updatedAt + 1)
+      const next = rows.slice()
+      next[index] = playlist
+      if (patch.move === -1 || patch.move === 1) {
+        const dest = index + patch.move
+        if (dest < 0 || dest >= rows.length) return false
+        next.splice(index, 1)
+        next.splice(dest, 0, playlist)
       }
-      if (playlist.onlineEntries) playlist.onlineEntries = Object.values(playlistReferences(playlist.onlineEntries, playlist.trackPaths))
-      playlist.updatedAt = Date.now()
-      await save()
-      return { ...playlist, trackPaths: playlist.trackPaths.slice() }
+      await save(next)
+      return structuredClone(playlist)
     },
 
     async remove(id) {
       const rows = await load()
-      const index = rows.findIndex((row) => row.id === id)
-      if (index < 0) return false
-      rows.splice(index, 1)
-      await save()
+      if (!rows.some(row => row.id === id)) return false
+      await save(rows.filter(row => row.id !== id))
       return true
     },
 
@@ -155,4 +196,6 @@ export function createPlaylists({ dir }) {
       cache = null
     },
   }
+  for (const name of ['list','create','update','remove']) api[name] = serial(api[name])
+  return api
 }

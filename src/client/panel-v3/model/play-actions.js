@@ -3,7 +3,8 @@
  */
 
 function p3UnavailableText(track, badge) {
-  if (track && track.onlineProvider) return track.unavailableLabel ||
+  if (track && track.unavailableLabel) return track.unavailableLabel
+  if (track && track.onlineProvider) return
     t(track.unavailableReason === 'taken-down' ? 'online.takenDown' : 'online.unplayable')
   return t(badge ? 'index.offline' : 'index.reconnect')
 }

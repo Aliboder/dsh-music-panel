@@ -33,7 +33,7 @@ export async function handlePlaylistsRoutes(ctx, req, res, route) {
         }
         if (paths.some(path => !known.has(path))) return err(res, 409, 'CHANGED', '曲库发生变化，请重新导入')
       }
-      const created = await playlists.create(body?.name, paths, body?.onlineEntries)
+      const created = await playlists.create(body?.name, paths, body?.onlineEntries, body?.origin)
       if (created === null) return err(res, 400, 'LIMIT', '播放列表数量已达上限')
       return ok(res, 200, { ok: true, playlist: created })
     }
@@ -44,11 +44,23 @@ export async function handlePlaylistsRoutes(ctx, req, res, route) {
       if (method === 'PATCH') {
         let body
         try {
-          body = await readJson(req)
+          body = await readJson(req, 16 * 1024 * 1024)
         } catch {
           return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
         }
+        if (Array.isArray(body?.replacePaths) || Array.isArray(body?.add)) {
+          const paths = body.replacePaths || body.add
+          if (paths.length > 5000) return err(res, 400, 'LIMIT', '歌单至多 5000 首')
+          const known = new Set(Object.keys(playlistReferences(body.onlineEntries, paths)))
+          const old = (await playlists.list()).find(row => row.id === id)
+          for (const path of old?.trackPaths || []) known.add(path)
+          if (paths.some(path => !known.has(path))) {
+            for (const track of (await ctx.library.scan({current:true})).tracks) known.add(track.path)
+          }
+          if (paths.some(path => !known.has(path))) return err(res, 409, 'CHANGED', '曲库发生变化，请重新载入')
+        }
         const updated = await playlists.update(id, body !== null && typeof body === 'object' ? body : {})
+        if (updated === false) return err(res, 409, 'CHANGED', '歌单内容已变化或超出容量，请重新载入')
         if (updated === null) return err(res, 404, 'NOT_FOUND', '没有这个播放列表')
         return ok(res, 200, { ok: true, playlist: updated })
       }

@@ -38,7 +38,7 @@ function ContextMenu(props) {
     selection.paths.indexOf(track.path) >= 0
   if (multi) {
     var selectedPaths = selection.paths.slice()
-    if (online) {
+    if (online || (layer.props.selectedSongs || []).some(function (row) { return row.onlineProvider })) {
       if (typeof layer.props.playSelected === 'function') {
         items.push({
           key: 'play',
@@ -50,6 +50,10 @@ function ContextMenu(props) {
         })
       }
       var selectedSongs = layer.props.selectedSongs
+      if (selectedSongs && selectedSongs.length) items.push({
+        key: 'add-local-selected', icon: 'plus', label: t('library.addLocal'),
+        run: function () { pushLayer('addTo', { tracks: selectedSongs }) },
+      })
       if (canAddOnlineSelection(track.onlineProvider, selectedSongs)) {
         items.push({
           key: 'add-cloud-selected', icon: 'plus', label: t('online.addToCloudPlaylist'),
@@ -201,6 +205,10 @@ function ContextMenu(props) {
       icon: songLike.isLiked ? 'heartFill' : 'heart',
       label: songLike.isLiked ? t('page.unfavorite') : t('page.favorite'),
       run: songLike.onLike,
+    })
+    if (!track.unavailable) items.push({
+      key: 'add-local', icon: 'plus', label: t('library.addLocal'),
+      run: function () { pushLayer('addTo', { track: track }) },
     })
     items.push({
       key: 'add-cloud',

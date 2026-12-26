@@ -76,7 +76,7 @@ function P3ViewBar(props) {
       return
     }
     if (key === 'add') {
-      if (source === 'local' && selected.length > 0) pushLayer('addTo', { paths: selected.map(function (track) { return track.path }) })
+      if (source === 'local' && selected.length > 0) pushLayer('addTo', { tracks: selected })
       else if (canAddOnlineSelection(source, selected)) {
         pushLayer('onlineAddTo', { provider: source, songs: selected })
       } else showToast(t('p3.onlineWriteUnsupported'))

@@ -33,3 +33,4 @@ export { computeImportedAssignments } from '../../folia/src/utils/localLibraryIm
 export { getAlbumImportContextKey, normalizeLocalLibraryName } from '../../folia/src/utils/localLibraryNames'
 export { buildLocalLibraryIndex } from '../../folia/src/utils/localLibraryIndex'
 export { isLocalFolderIgnored } from '../../folia/src/services/localLibraryFolderIgnore'
+export { reorderFoliaPlaylistEntries, removeFoliaPlaylistEntries } from '../../folia/src/utils/foliaPlaylistEntries'

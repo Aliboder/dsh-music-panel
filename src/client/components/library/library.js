@@ -207,12 +207,15 @@ async function revealTrackPath(path) {
   }
 }
 
+var playlistReadToken = 0
 async function loadPlaylists() {
+  var token = ++playlistReadToken
   try {
     var body = await getJson(API + 'playlists')
+    if (token !== playlistReadToken) return
     libraryStore.set({ playlists: Array.isArray(body.playlists) ? body.playlists : [] })
   } catch (error) {
-    libraryStore.set({ playlists: [] })
+    if (token === playlistReadToken) showToast(errorText(error))
   }
 }
 
@@ -249,9 +252,40 @@ async function removePlaylist(id) {
   }
 }
 
+async function savePlaylistTracks(id, name, tracks) {
+  var target = id && playlistById(id)
+  if (id && !target) return false
+  var tools = mpLibraryTools()
+  var known = new Set(target ? target.trackPaths : [])
+  var input = []
+  var originals = new Map()
+  tracks.forEach(function (track) {
+    if (!track || track.unavailable || known.has(track.path) || track.isStage || track.sourceRef?.kind === 'stage') return
+    var entry = mpPortableEntry(track)
+    if (!entry) return
+    input.push(entry.song)
+    originals.set(tools.getPlaybackSongKey(entry.song), track)
+  })
+  var entries = tools.appendFoliaPlaylistEntries([], input).entries
+  var draft = queuePlaylistDraft(entries.map(function (entry) { return originals.get(entry.key) }), onlineStore.get().providers)
+  var count = draft.trackPaths.length
+  if (known.size + count > 5000) { showToast(t('transfer.limit')); return false }
+  if (count) {
+    if (id) {
+      if (!await patchPlaylist(id, { add: draft.trackPaths, onlineEntries: draft.onlineEntries, expectedUpdatedAt: target.updatedAt })) return false
+    } else {
+      try {
+        await postJson(API + 'playlists', Object.assign({ name: name }, draft))
+        await loadPlaylists()
+      } catch (error) { showToast(errorText(error)); return false }
+    }
+  }
+  showToast(t('library.addResult', { n: count, skip: tracks.length - count }))
+  return count > 0
+}
+
 async function addToPlaylist(id, paths) {
-  var list = Array.isArray(paths) ? paths : [paths]
-  return patchPlaylist(id, { add: list })
+  return savePlaylistTracks(id, '', (Array.isArray(paths) ? paths : [paths]).map(trackByPath))
 }
 
 var statsRequest = 0
@@ -363,12 +397,40 @@ async function saveConfig(patch) {
 function playlistTracks(playlist) {
   if (!playlist || !Array.isArray(playlist.trackPaths)) return []
   var out = []
+  var state = onlineStore.get()
+  var providers = state.providers || {}
+  var tools = mpLibraryTools()
+  var deps = {
+    isNavidromeConfigured: function () { return !!providers.navidrome?.loggedIn && providers.navidrome.enabled !== false },
+    isSourceRegistered: function (id) { return !!providers[id] },
+    isSourceSwitchedOn: function (id) { return providers[id]?.enabled !== false },
+    hasLocalSong: function (id) { return !!trackByPath(id) },
+  }
   var online = new Map()
   ;(playlist.onlineEntries || []).forEach(function (row) { online.set('online:' + row.provider + ':' + row.id, row) })
   for (var i = 0; i < playlist.trackPaths.length; i += 1) {
     var path = playlist.trackPaths[i]
-    var track = online.has(path) ? onlineTrackOf(online.get(path)) : trackByPath(path)
-    if (track !== null) out.push(track)
+    var row = online.get(path)
+    var track = row ? onlineTrackOf(row) : trackByPath(path)
+    if (!row && track) { out.push(track); continue }
+    var provider = row && row.provider
+    var ref = { kind: !row ? 'local' : provider === 'navidrome' ? 'navidrome' : 'online', providerId: provider, mediaId: row ? row.id : path }
+    var reason = tools.resolveFoliaEntryAvailability({ song: { sourceRef: ref } }, deps).state
+    if (row && row.libraryScope && row.libraryScope !== providers[provider]?.libraryScope) reason = 'account'
+    if (provider === 'fnmusic' && !providers[provider]?.loggedIn) reason = 'account'
+    if (!track) {
+      track = { path: path, title: path.split(/[\\/]/).pop(), artist: '', album: '', name: path.split(/[\\/]/).pop() }
+      if (path.startsWith('online:')) reason = 'source-missing'
+    }
+    if (row?.libraryScope) track.libraryScope = row.libraryScope
+    if (reason !== 'available') {
+      track.unavailable = true
+      track.unavailableReason = reason
+      track.unavailableLabel = reason === 'local-missing' ? t('library.missingFile')
+        : reason === 'source-off' ? t('library.sourceOff')
+        : reason === 'source-missing' ? t('library.sourceMissing') : t('library.connectServer')
+    }
+    out.push(track)
   }
   return out
 }

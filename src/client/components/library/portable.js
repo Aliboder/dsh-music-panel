@@ -54,7 +54,13 @@ function mpPortablePlaylist(text, tracks, tools) {
     var row = mpReadPortable(entry, index, tools)
     if (!row || paths.has(row.path)) { skip++; continue }
     paths.add(row.path)
-    if (row.online) online.push(row.online)
+    if (row.online) {
+      var provider = row.online.provider
+      if ((provider === 'navidrome' || provider === 'fnmusic') && typeof onlineStore !== 'undefined') {
+        row.online.libraryScope = onlineStore.get().providers[provider]?.libraryScope
+      }
+      online.push(row.online)
+    }
   }
   return { name: file.name, trackPaths: Array.from(paths), onlineEntries: online, skipped: skip }
 }

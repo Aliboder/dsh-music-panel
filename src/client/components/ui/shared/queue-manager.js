@@ -7,7 +7,7 @@ function QueueManagerButton(props) {
 }
 
 // 复用本地歌单的跨平台引用，不保存播放地址、账号信息或平台侧车。
-function queuePlaylistDraft(queue) {
+function queuePlaylistDraft(queue, providers) {
   var paths = new Set()
   var online = []
   queue.forEach(function (track) {
@@ -16,7 +16,10 @@ function queuePlaylistDraft(queue) {
     if (track.onlineProvider) {
       var ref = entry.song.sourceRef
       if (track.path !== 'online:' + track.onlineProvider + ':' + ref.mediaId) return
-      online.push({ provider: track.onlineProvider, id: ref.mediaId, title: track.title || '',
+      var nas = track.onlineProvider === 'navidrome' || track.onlineProvider === 'fnmusic'
+      var scope = nas && (track.libraryScope || providers?.[track.onlineProvider]?.libraryScope)
+      if (nas && providers && !scope) return
+      online.push({ ...(scope ? { libraryScope: scope } : {}), provider: track.onlineProvider, id: ref.mediaId, title: track.title || '',
         artist: track.artist || '', album: track.album || '', durationSec: Number(track.durationSec) || 0 })
     }
     paths.add(track.path)
@@ -27,7 +30,7 @@ function queuePlaylistDraft(queue) {
 function SaveQueueDialog(props) {
   var [name, setName] = useState('')
   var [busy, setBusy] = useState(false)
-  var draft = useMemo(function () { return queuePlaylistDraft(props.queue) }, [props.queue])
+  var draft = useMemo(function () { return queuePlaylistDraft(props.queue, onlineStore.get().providers) }, [props.queue])
   var count = draft.trackPaths.length
   var disabled = busy || !name.trim() || !count || count > 5000
   async function save() {

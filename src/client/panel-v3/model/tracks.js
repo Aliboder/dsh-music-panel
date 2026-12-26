@@ -226,6 +226,7 @@ function p3LocalTracksFor(route, library, prefs) {
     cached.tracks === (library && library.tracks) &&
     cached.favorites === (library && library.favorites) &&
     cached.playlists === (library && library.playlists) &&
+    (page !== 'playlist' || cached.providers === onlineStore.get().providers) &&
     cached.key === cacheKey
   ) {
     return cached.value
@@ -273,6 +274,7 @@ function p3LocalTracksFor(route, library, prefs) {
     tracks: library && library.tracks,
     favorites: library && library.favorites,
     playlists: library && library.playlists,
+    providers: page === 'playlist' ? onlineStore.get().providers : null,
     key: cacheKey,
     value: value,
   }
