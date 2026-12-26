@@ -60,7 +60,7 @@ function P3PlayerBar(props) {
     ),
     h('div', { className: 'mpv3-player-center' },
       h(IconButton, {
-        icon: playModeIcon(mode), size: 18, disabled: !current, active: mode !== 'sequence',
+        icon: playModeIcon(mode), size: 20, disabled: !current, active: mode !== 'sequence',
         className: 'mpv3-player-mode', title: playModeLabel(mode), onClick: function () { cyclePlayMode(snap) },
       }),
       h(IconButton, { icon: 'prev', size: 20, className: 'mpv3-player-skip', disabled: !current,

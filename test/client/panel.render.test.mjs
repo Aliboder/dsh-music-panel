@@ -216,6 +216,14 @@ modeThird[0].props.onClick()
 assert.equal(internals.player.getSnapshot().playMode, 'sequence')
 assert.equal(internals.player.getSnapshot().loop, 'none')
 assert.equal(modeThird.length, 1)
+const modeShapes = [modeFirst, modeSecond, modeThird].map(([button]) => {
+  const paths = []
+  walk(button, node => { if (node.type === 'path') paths.push(node.props.d) })
+  assert.ok(paths.length, button.props.title + ' has an icon')
+  return paths.join(' ')
+})
+assert.equal(new Set(modeShapes).size, 3, 'each playback mode has a distinct glyph')
+assert.doesNotMatch(modeShapes[0], /M2 2l20 20/, 'sequence should not look like a disabled control')
 assert.equal(modeButtons(panel())[0].props.title, '顺序播放', 'the cycle returns to play-in-order')
 
 // 队列规则：A B C D 为原顺序；进入随机时当前歌固定第一位、其余随机；切出随机还原原顺序；

@@ -45,7 +45,7 @@ function playModeLabel(mode) {
 }
 
 function playModeIcon(mode) {
-  return mode === 'one' ? 'repeatOne' : mode === 'random' ? 'shuffle' : 'repeatOff'
+  return mode === 'one' ? 'repeatOne' : mode === 'random' ? 'shuffle' : 'sequence'
 }
 
 function applyPlayMode(mode) {

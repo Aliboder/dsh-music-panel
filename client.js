@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "3fd97496a1fb"
+    var CLIENT_BUILD = "231fa7c75a3c"
 
     // ── src/client/app/runtime.js
     /**
@@ -7405,32 +7405,23 @@ window.__ModuleLoader__.load({
           ['path', { d: 'M21 13v2a4 4 0 01-4 4H3' }],
         ],
       },
-      repeatOff: {
+      // 播放模式在底栏、队列和播放页共用，按 16–20px 的实际尺寸留出箭头和数字的间隙。
+      sequence: {
         parts: [
-          ['path', { d: 'M17 2l4 4-4 4' }],
-          ['path', { d: 'M3 11V9a4 4 0 014-4h14' }],
-          ['path', { d: 'M7 22l-4-4 4-4' }],
-          ['path', { d: 'M21 13v2a4 4 0 01-4 4H3' }],
-          ['path', { d: 'M2 2l20 20' }],
+          ['path', { d: 'M3 5h18M3 11.5h10M3 18h18m-3.5-3.5L21 18l-3.5 3.5' }],
         ],
       },
       repeatOne: {
         parts: [
-          ['path', { d: 'M17 2l4 4-4 4' }],
-          ['path', { d: 'M3 11V9a4 4 0 014-4h14' }],
-          ['path', { d: 'M7 22l-4-4 4-4' }],
-          ['path', { d: 'M21 13v2a4 4 0 01-4 4H3' }],
-          ['path', { d: 'M12 10v4' }],
-          ['path', { d: 'M11 11l1-1' }],
+          ['path', { d: 'M3 12v-2a5 5 0 0 1 5-5h13M17.5 1.5 21 5l-3.5 3.5' }],
+          ['path', { d: 'M21 12v2a5 5 0 0 1-5 5H3M6.5 22.5 3 19l3.5-3.5' }],
+          ['path', { d: 'M10 10l2.5-2v8', strokeWidth: 2.1 }],
         ],
       },
       shuffle: {
         parts: [
-          ['path', { d: 'M16 3h5v5' }],
-          ['path', { d: 'M4 20L21 3' }],
-          ['path', { d: 'M21 16v5h-5' }],
-          ['path', { d: 'M15 15l6 6' }],
-          ['path', { d: 'M4 4l5 5' }],
+          ['path', { d: 'M3 18h1.5C11 18 13 6 19.5 6H21M17.5 2.5 21 6l-3.5 3.5' }],
+          ['path', { d: 'M3 6h1.5c2 0 3.6 1.2 5 3M14.5 15c1.4 1.8 3 3 5 3H21M17.5 14.5 21 18l-3.5 3.5' }],
         ],
       },
       x: {
@@ -32031,7 +32022,7 @@ window.__ModuleLoader__.load({
     }
 
     function playModeIcon(mode) {
-      return mode === 'one' ? 'repeatOne' : mode === 'random' ? 'shuffle' : 'repeatOff'
+      return mode === 'one' ? 'repeatOne' : mode === 'random' ? 'shuffle' : 'sequence'
     }
 
     function applyPlayMode(mode) {
@@ -64299,7 +64290,7 @@ window.__ModuleLoader__.load({
         ),
         h('div', { className: 'mpv3-player-center' },
           h(IconButton, {
-            icon: playModeIcon(mode), size: 18, disabled: !current, active: mode !== 'sequence',
+            icon: playModeIcon(mode), size: 20, disabled: !current, active: mode !== 'sequence',
             className: 'mpv3-player-mode', title: playModeLabel(mode), onClick: function () { cyclePlayMode(snap) },
           }),
           h(IconButton, { icon: 'prev', size: 20, className: 'mpv3-player-skip', disabled: !current,
