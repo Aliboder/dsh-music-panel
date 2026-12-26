@@ -9,26 +9,26 @@
  * @module dsh-music-panel/folia-adapters/lyrics-match/cross-source
  */
 
-let readyIds: readonly string[] = []
+import { lyricContext } from '../../lyrics-match-context'
 
 /** Host 启动/注册表变化时调一次：当前能参与匹配的源 id（按顺序）。 */
 export const setLyricsMatchParticipants = (ids: readonly string[]): void => {
-  readyIds = ids.map((id) => String(id))
+  lyricContext().readyIds = ids.map((id) => String(id))
 }
 
 export const isParticipantReady = (feature: string, source: unknown): boolean => (
-  feature === 'lyrics' && readyIds.includes(String(source ?? ''))
+  feature === 'lyrics' && lyricContext().readyIds.includes(String(source ?? ''))
 )
 
 /** 上游只读 ready/skipped 用于日志与顺序；这里如实给出 ready，skipped 留空。 */
 export const participants = (feature: string, _options?: { report?: boolean }) => ({
   feature,
-  declared: [...readyIds],
-  ready: [...readyIds],
+  declared: [...lyricContext().readyIds],
+  ready: [...lyricContext().readyIds],
   skipped: [] as Array<{ id: string; reason: string }>,
 })
 
-export const clearLyricsMatchParticipants = (): void => { readyIds = [] }
+export const clearLyricsMatchParticipants = (): void => { lyricContext().readyIds = [] }
 
 // 平台能力和账号可用性由 DSH 在配置匹配源时确定，无后台候补通路。
 export const participantRoute = (feature: string, source: unknown) => (

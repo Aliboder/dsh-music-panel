@@ -13,6 +13,7 @@ import {
   calculateMatchScoreDetails,
   configureAmllDb,
   configureLyricsMatch,
+  withLyricContext,
 } from '../../vendor/lyrics-folia/match.bundle.mjs'
 
 /** 我们的平铺歌 → 上游 SongResult（字段名不同，语义直译）。 */
@@ -129,6 +130,9 @@ function configureFromIo(io) {
   }
   configureLyricsMatch({ sources, ready: order })
   configureAmllDb({
+    // DSH 的 AMLL 适配只按 ID 读取。缺省文字搜索在上游用 [] 表示无候选，
+    // 返回 null 表示请求失败，会使真正的空结果永远无法累计。
+    search: async () => [],
     fetchLyrics: async (platform, ids) => {
       if (typeof io.fetchAmll !== 'function') return null
       for (const id of ids) {
@@ -155,7 +159,11 @@ export function setLyricsDiagnostics(log) {
 }
 
 /** 自动匹配：上游的 autoMatchBestLyric，结果换回路由/记录用的形状。 */
-export async function findBestLyricsViaFolia(track, io) {
+export function findBestLyricsViaFolia(track, io) {
+  return withLyricContext(() => matchLyrics(track, io))
+}
+
+async function matchLyrics(track, io) {
   const title = String(track?.title ?? '').trim()
   if (title === '') {
     diagnostics?.warn('歌词匹配跳过：没有歌名', { file: typeof track?.file === 'string' ? track.file : '' })

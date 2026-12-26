@@ -12,6 +12,7 @@
  * @module dsh-music-panel/folia-build/lyrics-match-host-entry
  */
 import { resolveFoliumSourceLyricsResult } from '../../folia/src/mods/folium/lyricsSource'
+export { withLyricContext } from '../folia-adapters/lyrics-match-context'
 import { configureAmllDb } from '../folia-adapters/utils/lyrics/providers/amllDbProvider'
 import { setLyricsMatchParticipants } from '../folia-adapters/services/onlineMusic/crossSource'
 import { registerLyricsMatchProvider } from '../folia-adapters/services/onlineMusic/providerRegistry'

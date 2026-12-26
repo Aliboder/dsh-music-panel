@@ -94,3 +94,41 @@ console.log('lyrics-folia-bundle.test ok')
   assert.equal(calculateMatchScoreDetails({ ...target, artist: 'Yūki' }, candidate).score, 100)
   assert.ok(calculateMatchScoreDetails(target, { ...candidate, durationMs: 311000 }, 'lyrics', aliases).score < 75)
 }
+
+// 两个并发的 Host 匹配请求在同一平台交错，搜索结束后仍应调用自己的取词函数。
+{
+  const { findBestLyricsViaFolia: find } = await import('../../src/host/services/lyrics/lyrics-folia.js')
+  const calls = []
+  const entered = Promise.withResolvers()
+  const gate = Promise.withResolvers()
+  const match = title => find({ title, artist: 'Synthetic', durationMs: 90000 }, {
+    order: ['qq'],
+    search: async () => {
+      if (title === 'First') { entered.resolve(); await gate.promise }
+      return [{ id: title, title, artist: 'Synthetic', durationMs: 90000 }]
+    },
+    fetchLyric: async (_, id) => {
+      calls.push([title, id])
+      return { lines: [{ text: 'Test', t: 0, end: 1 }] }
+    },
+  })
+  const first = match('First')
+  await entered.promise
+  await match('Second')
+  gate.resolve()
+  await first
+  assert.deepEqual(calls, [['Second', 'Second'], ['First', 'First']])
+
+  for (const offline of [false, true]) {
+    let outcome
+    await find({ title: 'Probe', artist: 'Synthetic', durationMs: 90000 }, {
+      order: ['qq'],
+      onOutcome: value => { outcome = value },
+      search: async () => {
+        if (offline) throw Error('offline')
+        return []
+      },
+    })
+    assert.equal(outcome, offline ? 'unreached' : 'none')
+  }
+}

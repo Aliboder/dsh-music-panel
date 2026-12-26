@@ -22,19 +22,20 @@ export interface LyricsMatchProvider {
   }
 }
 
-const providers = new Map<string, LyricsMatchProvider>()
+import { lyricContext } from '../../lyrics-match-context'
 
 /** 登记/替换一个平台的 provider；返回撤销函数。 */
 export const registerLyricsMatchProvider = (id: string, provider: LyricsMatchProvider): (() => void) => {
+  const { providers } = lyricContext()
   providers.set(String(id), provider)
   return () => { if (providers.get(String(id)) === provider) providers.delete(String(id)) }
 }
 
 export const getOnlineMusicProvider = (id: unknown): LyricsMatchProvider | undefined => (
-  providers.get(String(id ?? ''))
+  lyricContext().providers.get(String(id ?? ''))
 )
 
-export const listOnlineMusicProviders = (): LyricsMatchProvider[] => [...providers.values()]
+export const listOnlineMusicProviders = (): LyricsMatchProvider[] => [...lyricContext().providers.values()]
 
 /** 测试用：清空。 */
-export const clearLyricsMatchProviders = (): void => { providers.clear() }
+export const clearLyricsMatchProviders = (): void => { lyricContext().providers.clear() }

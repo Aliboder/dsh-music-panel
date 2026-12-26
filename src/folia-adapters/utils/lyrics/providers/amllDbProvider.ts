@@ -19,10 +19,10 @@ export interface AmllDbHooks {
   fetchLyrics?: (platform: 'ncm' | 'qq', ids: string[]) => Promise<unknown | null>
 }
 
-let hooks: AmllDbHooks = {}
+import { lyricContext } from '../../../lyrics-match-context'
 
 export const configureAmllDb = (next: AmllDbHooks): void => {
-  hooks = { ...next }
+  lyricContext().hooks = { ...next }
 }
 
 type AmllDbMusicId = number | string | null | undefined
@@ -43,6 +43,7 @@ export function getAmllDbMusicIds(
 }
 
 export async function fetchAmllDbLyrics(platform: 'ncm' | 'qq', ids: string[]): Promise<unknown | null> {
+  const { hooks } = lyricContext()
   if (typeof hooks.fetchLyrics !== 'function') return null
   const ordered = ids.filter((id) => id !== '')
   if (ordered.length === 0) return null
@@ -54,6 +55,7 @@ export async function fetchAmllDbLyrics(platform: 'ncm' | 'qq', ids: string[]): 
 }
 
 export async function searchAmllDbSongs(params: unknown, pageSize: number): Promise<unknown[] | null> {
+  const { hooks } = lyricContext()
   if (typeof hooks.search !== 'function') return null
   try {
     return await hooks.search(params, pageSize)

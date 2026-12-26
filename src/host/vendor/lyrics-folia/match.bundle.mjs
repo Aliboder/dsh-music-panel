@@ -8844,10 +8844,19 @@ var resolveFoliumSourceLyricsResult = async (raw, label) => {
   };
 };
 
+// src/folia-adapters/lyrics-match-context.ts
+import { AsyncLocalStorage } from "node:async_hooks";
+function newContext() {
+  return { providers: /* @__PURE__ */ new Map(), readyIds: [], hooks: {} };
+}
+var shared = newContext();
+var contexts = new AsyncLocalStorage();
+var lyricContext = () => contexts.getStore() ?? shared;
+var withLyricContext = (run) => contexts.run(newContext(), run);
+
 // src/folia-adapters/utils/lyrics/providers/amllDbProvider.ts
-var hooks = {};
 var configureAmllDb = (next) => {
-  hooks = { ...next };
+  lyricContext().hooks = { ...next };
 };
 var normalizeMusicIds = (ids) => ids.map((id) => String(id ?? "").trim()).filter((id, index, all) => id !== "" && all.indexOf(id) === index);
 function getAmllDbMusicIds(platform, song) {
@@ -8857,6 +8866,7 @@ function getAmllDbMusicIds(platform, song) {
   return normalizeMusicIds(platform === "qq" ? [song.qqMid, song.id, numeric] : [song.id]);
 }
 async function fetchAmllDbLyrics(platform, ids) {
+  const { hooks } = lyricContext();
   if (typeof hooks.fetchLyrics !== "function") return null;
   const ordered = ids.filter((id) => id !== "");
   if (ordered.length === 0) return null;
@@ -8867,6 +8877,7 @@ async function fetchAmllDbLyrics(platform, ids) {
   }
 }
 async function searchAmllDbSongs(params, pageSize) {
+  const { hooks } = lyricContext();
   if (typeof hooks.search !== "function") return null;
   try {
     return await hooks.search(params, pageSize);
@@ -8876,28 +8887,27 @@ async function searchAmllDbSongs(params, pageSize) {
 }
 
 // src/folia-adapters/services/onlineMusic/crossSource.ts
-var readyIds = [];
 var setLyricsMatchParticipants = (ids) => {
-  readyIds = ids.map((id) => String(id));
+  lyricContext().readyIds = ids.map((id) => String(id));
 };
-var isParticipantReady = (feature, source) => feature === "lyrics" && readyIds.includes(String(source ?? ""));
+var isParticipantReady = (feature, source) => feature === "lyrics" && lyricContext().readyIds.includes(String(source ?? ""));
 var participants = (feature, _options) => ({
   feature,
-  declared: [...readyIds],
-  ready: [...readyIds],
+  declared: [...lyricContext().readyIds],
+  ready: [...lyricContext().readyIds],
   skipped: []
 });
 var participantRoute = (feature, source) => isParticipantReady(feature, source) ? "source" : null;
 
 // src/folia-adapters/services/onlineMusic/providerRegistry.ts
-var providers = /* @__PURE__ */ new Map();
 var registerLyricsMatchProvider = (id, provider) => {
+  const { providers } = lyricContext();
   providers.set(String(id), provider);
   return () => {
     if (providers.get(String(id)) === provider) providers.delete(String(id));
   };
 };
-var getOnlineMusicProvider = (id) => providers.get(String(id ?? ""));
+var getOnlineMusicProvider = (id) => lyricContext().providers.get(String(id ?? ""));
 
 // folia/src/utils/lyrics/duration.ts
 var MAX_REASONABLE_SONG_DURATION_MS = 12 * 60 * 60 * 1e3;
@@ -9125,8 +9135,8 @@ var sharedCount = (a, b) => [...a].filter((char) => b.has(char)).length;
 function isSameHanName(a, b) {
   if (!a.characters || !b.characters) return false;
   if (a.han.size < HAN_NAME_MIN_CHARACTERS || b.han.size < HAN_NAME_MIN_CHARACTERS) return false;
-  const shared = sharedCount(a.characters, b.characters);
-  return shared / (a.characters.size + b.characters.size - shared) >= HAN_NAME_MIN_SHARE;
+  const shared2 = sharedCount(a.characters, b.characters);
+  return shared2 / (a.characters.size + b.characters.size - shared2) >= HAN_NAME_MIN_SHARE;
 }
 function isSameArtistCredit(a, b) {
   if (a.key.replace(/\s+/gu, "") === b.key.replace(/\s+/gu, "") || sortedWords(a.key) === sortedWords(b.key)) return true;
@@ -10353,5 +10363,6 @@ export {
   hasRenderableLyrics,
   isLyricMatchSourceOffered,
   resolveFoliumSourceLyricsResult,
-  searchLyricsByMatchSource
+  searchLyricsByMatchSource,
+  withLyricContext
 };
