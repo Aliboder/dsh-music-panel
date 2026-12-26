@@ -75,7 +75,7 @@ function P3ExploreLead(props) {
     h(P3ExploreSectionHead, { section: section, moreBusy: props.moreBusy, onMore: props.onMore }),
     h('div', { className: 'mp-explore-lead' },
       h('button', { type: 'button', className: 'mp-explore-lead-main', onClick: function () { props.onPick(main) } },
-        h('div', { className: 'mp-explore-lead-cover' }, main.cover ? h('img', { src: p3OnlineCoverSrcOf(main, props.source), alt: '', loading: 'lazy' }) : null),
+        h('div', { className: 'mp-explore-lead-cover' }, h(P3Artwork, { src: p3OnlineCoverSrcOf(main, props.source) })),
         h('div', { className: 'mp-explore-lead-text' },
           h('div', { className: 'mp-explore-lead-title' }, main.title),
           main.subtitle ? h('div', { className: 'mp-explore-lead-sub' }, main.subtitle) : null,
@@ -84,7 +84,7 @@ function P3ExploreLead(props) {
       ),
       rest.length > 0 ? h('div', { className: 'mp-explore-list' }, rest.map(function (face) {
         return h('button', { key: face.key, type: 'button', className: 'mp-explore-line', onClick: function () { props.onPick(face) } },
-          h('div', { className: 'mp-explore-line-cover' }, face.cover ? h('img', { src: p3OnlineCoverSrcOf(face, props.source), alt: '', loading: 'lazy' }) : null),
+          h('div', { className: 'mp-explore-line-cover' }, h(P3Artwork, { src: p3OnlineCoverSrcOf(face, props.source), size: 16 })),
           h('div', { className: 'mp-explore-line-text' },
             h('div', { className: 'mp-explore-line-title' }, face.title),
             face.subtitle ? h('div', { className: 'mp-explore-line-sub' }, face.subtitle) : null,
@@ -103,7 +103,7 @@ function P3ExploreRow(props) {
   var scroll = function (direction) {
     var node = rowRef.current
     if (!node) return
-    node.scrollBy({ left: direction * node.clientWidth * 0.8, behavior: 'smooth' })
+    node.scrollBy({ left: direction * node.clientWidth * 0.8, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
   if (items.length === 0) return null
   return h('div', { className: 'mp-explore-section' },
@@ -123,7 +123,7 @@ function P3ExploreRow(props) {
         title: face.title,
       },
         h('div', { className: 'mp-explore-card-cover' },
-          face.cover ? h('img', { src: p3OnlineCoverSrcOf(face, props.source), alt: '', loading: 'lazy', decoding: 'async' }) : null,
+          h(P3Artwork, { src: p3OnlineCoverSrcOf(face, props.source) }),
           face.durationMs > 0 ? h('span', { className: 'mp-explore-chip' }, p3ExploreDuration(face.durationMs)) : null,
         ),
         h('div', { className: 'mp-explore-card-title' }, face.title),

@@ -66,6 +66,10 @@ P3_CSS += `
 .mpv3-page-actions > * { max-width: 100%; }
 .mpv3-row { transition: background-color .12s ease; }
 .mpv3-row-cover { background-color: var(--dsw-alias-bg-layer-2); }
+.mpv3-row:is(:focus-within,.is-cur) .mpv3-row-cover svg { visibility: hidden; }
+@media (hover: hover) {
+  .mpv3-row:hover .mpv3-row-cover svg { visibility: hidden; }
+}
 .mpv3-row-title-text, .mpv3-row-main, .mpv3-row-sub > *, .mpv3-row-acts { min-width: 0; }
 .mpv3-row-sub > .mpv3-artist-link, .mpv3-card :is(.mpv3-card-sub,.mpv3-card-title) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .mpv3-row-sub .mpv3-artist-sep { flex: none; }
@@ -114,5 +118,85 @@ P3_CSS += `
     .mpv3-row-time { display: none; }
     .mpv3-row:not(:hover,:focus-within,.is-cur,.is-selected) .mpv3-row-acts:has(.is-on) { opacity: 1; }
   }
+}
+`
+
+/* 共用页面状态、封面与集合详情。 */
+P3_CSS += `
+.mpv3-empty-wrap { box-sizing: border-box; min-height: 180px; padding: 24px 16px; }
+.mpv3-scroll-inner.is-static:has(> .mpv3-empty-wrap) { min-height: 100%; display: flex; flex-direction: column; }
+.mpv3-scroll-inner.is-static > .mpv3-empty-wrap { height: auto; flex: 1; }
+.mpv3-empty { min-width: 0; overflow-wrap: anywhere; gap: 8px; }
+.mpv3-empty .mpv3-empty-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--dsw-radius-lg); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); margin-bottom: 4px; }
+.mpv3-empty strong { font-size: 16px; line-height: 24px; color: var(--dsw-alias-label-primary); }
+.mpv3-empty > span { font-size: 13px; line-height: 20px; max-width: 32em; }
+.mpv3-empty-actions { margin-top: 8px; }
+.mpv3-empty-actions > div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.mpv3-loading-grid .mpv3-skeleton-line { width: 66%; margin-top: 12px; }
+.mpv3-content > .mpv3-skeleton-list { min-height: 0; overflow: hidden; padding-inline: 16px; }
+.mpv3-card-cover, .mpv3-hero-cover, .mpv3-entity-cover, .mpv3-row-cover { color: var(--dsw-alias-label-secondary); }
+.mpv3-card-cover, .mpv3-hero-cover { box-shadow: var(--dsw-elevation-soft); }
+.mpv3-card-cover { width: 100%; }
+.mpv3-card-cover img, .mpv3-hero-cover img, .mpv3-entity-cover img { min-width: 0; min-height: 0; display: block; }
+.mpv3-artwork-fallback { display: grid; place-items: center; width: 100%; height: 100%; color: var(--dsw-alias-label-secondary); }
+.mpv3-grid .mpv3-card-cover > .mpv3-artwork-fallback {
+  background: radial-gradient(circle, transparent 40%, var(--dsw-alias-border-l1) 40.5%, transparent 41%, transparent 45%, var(--dsw-alias-border-l1) 45.5%, transparent 46%);
+}
+.mpv3-grid .mpv3-card { border-radius: var(--dsw-radius-md); }
+.mpv3-grid .mpv3-card-title { font-weight: 600; }
+.mpv3-card:focus-visible .mpv3-card-title { color: var(--dsw-alias-state-business-primary); }
+.mpv3-hero { padding-block: 22px; align-items: center; }
+.mpv3-hero-info { padding-bottom: 0; overflow-wrap: anywhere; }
+.mpv3-hero-title { font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.mpv3-hero-meta-line, .mpv3-hero-meta > *, .mpv3-hero-actions > *, .mpv3-hero-meta-line > * { min-width: 0; max-width: 100%; }
+.mpv3-hero-actions { margin-top: 12px; }
+.mpv3-hero-actions .mpv3-hero-actions, .mpv3-page-actions .mpv3-hero-actions { margin-top: 0; flex: 1; }
+.mpv3-section-head { align-items: center; justify-content: space-between; }
+.mpv3-section-head > strong { font-size: 16px; line-height: 24px; }
+.mpv3-section-head > .mpv3-text-link { color: var(--dsw-alias-state-business-primary); }
+.mpv3-plain-list > .mpv3-entity-row { min-width: 0; }
+.mpv3-entity-cover.is-round, .mpv3-hero-cover.is-round { corner-shape: round; }
+.mpv3-folder-row { padding-inline-start: min(var(--mp-folder-indent), 20cqi); gap: 8px; min-height: 54px; height: auto; padding-block: 6px; }
+.mpv3-folder-row > :not(.mpv3-entity-main) { flex: none; }
+.mpv3-folder-row .mpv3-entity-main { justify-content: flex-start; flex: 1 1 0; overflow: hidden; }
+.mpv3-folder-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mpv3-folder-count { flex: none; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
+.mpv3-folder-image { width: 32px; height: 32px; overflow: hidden; border-radius: var(--dsw-radius-sm); }
+.mpv3-folder-image img { width: 100%; height: 100%; object-fit: cover; }
+.mpv3-filterbar .mpv3-chip { max-width: 100%; }
+.mpv3-filterbar .mpv3-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.mpv3-filterbar .mpv3-chip svg { flex: none; }
+@container music (max-width: 1079px) {
+  .mpv3-entity-title, .mpv3-search-artist-name { font-size: 16px; line-height: 24px; }
+  .mpv3-entity-sub, .mpv3-search-artist-sub { font-size: 14px; line-height: 20px; }
+}
+@container music (max-width: 720px) {
+  .mp-explore-lead { flex-direction: column; gap: 12px; }
+  .mp-explore-lead .mp-explore-lead-main { flex: auto; max-width: 100%; min-height: 0; }
+  .mpv3-hero { padding-block: 16px; }
+  .mpv3-hero-actions { gap: 6px; }
+  .mpv3-hero-search { max-width: none; }
+  .mpv3-entity-row { gap: 10px; padding-inline-end: 8px; }
+  .mpv3-entity-row:not(.mpv3-folder-row) { padding-inline-start: 8px; height: 64px; }
+  .mpv3-entity-cover { width: 48px; height: 48px; }
+  .mpv3-folder-row { gap: 4px; }
+}
+@container music (max-width: 540px) {
+  .mpv3-hero { display: grid; grid-template-columns: 80px minmax(0,1fr); gap: 12px; }
+  .mpv3-hero-info { display: contents; }
+  .mpv3-hero-cover, .mpv3-hero-cover.is-round { grid-row: 1 / 4; width: 80px; height: 80px; font-size: 28px; }
+  .mpv3-hero-eyebrow,.mpv3-hero-meta,.mpv3-hero-title { grid-column: 2; margin: 0; }
+  .mpv3-hero-eyebrow { align-self: end; }
+  .mpv3-hero-meta { align-self: start; }
+  .mpv3-hero-info > .mpv3-hero-actions { margin-top: 4px; grid-column: 1 / -1; }
+  .mpv3-hero-info > .mpv3-hero-actions > .mpv3-hero-actions { min-width: 0; }
+  .mpv3-entity-title { font-size: 14px; line-height: 22px; }
+  .mpv3-entity-sub { font-size: 13px; line-height: 20px; }
+  .mpv3-folder-row { padding-inline-start: min(var(--mp-folder-indent), 10cqi); padding-inline-end: 0; }
+  .mpv3-folder-action { display: none; }
+  .mpv3-folder-row > button { padding-inline: 6px; }
+}
+@container music (max-width: 390px) {
+  .mpv3-folder-count { display: none; }
 }
 `

@@ -60,7 +60,7 @@ function P3OnlineAlbumsPage(props) {
     })
     return function () { controller.abort() }
   }, [source, owner, reload, type])
-  if (state.phase === 'loading') return h(P3GridPage, { actions: choices, route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 6 }))
+  if (state.phase === 'loading') return h(P3GridPage, { actions: choices, route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { grid: true, count: 6 }))
   if (state.phase === 'error') return h(P3GridPage, { actions: choices, route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: state.error, retry: function () { setState({ phase: 'loading', items: [] }); setReload(reload + 1) } }))
   return h(P3GridPage, { actions: choices, route: props.route, library: props.library, online: props.online, prefs: props.prefs },
     state.items.length === 0
@@ -105,8 +105,8 @@ function P3OnlineArtistsPage(props) {
             className: 'mpv3-entity-row',
             onClick: function () { p3PushCollection(p3OnlineArtistDescriptor(props.route.source, artist)) },
           },
-            h('span', { className: 'mpv3-entity-cover is-round', style: artist.cover ? undefined : { background: p3Gradient(artist.name) } },
-              artist.cover ? h('img', { src: p3OnlineCover(artist, props.route.source, 'artist'), alt: '' }) : h('span', null, p3Initial(artist.name)),
+            h('span', { className: 'mpv3-entity-cover is-round', style: { background: p3Gradient(artist.name) } },
+              h(P3Artwork, { src: artist.cover ? p3OnlineCover(artist, props.route.source, 'artist') : '', initial: p3Initial(artist.name) }),
             ),
             h('span', { className: 'mpv3-entity-main' },
               h('span', { className: 'mpv3-entity-title' }, artist.name),

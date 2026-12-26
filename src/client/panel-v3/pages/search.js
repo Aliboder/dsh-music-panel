@@ -262,9 +262,7 @@ function P3SearchPage(props) {
       },
     },
       h('span', { className: 'mpv3-search-artist-cover' },
-        artistCover
-          ? h('img', { src: artistCover, alt: '' })
-          : h('span', null, p3Initial(bestArtist.name)),
+        h(P3Artwork, { src: artistCover, initial: p3Initial(bestArtist.name) }),
       ),
       h('span', { className: 'mpv3-search-artist-meta' },
         h('span', { className: 'mpv3-search-artist-name' }, bestArtist.name),
@@ -318,11 +316,11 @@ function P3SearchPage(props) {
       return h('button', {
         key: face.key,
         type: 'button',
-        className: 'mpv3-card mpv3-hcard',
+        className: 'mpv3-card mpv3-hcard', title: face.name,
         onClick: function () { openAlbum(album) },
       },
         h('span', { className: 'mpv3-card-cover' },
-          face.coverSrc ? h('img', { src: face.coverSrc, alt: '' }) : h('span', { className: 'mpv3-hcard-fallback' }, icon('disc', 22)),
+          h(P3Artwork, { src: face.coverSrc, size: 22 }),
         ),
         h('span', { className: 'mpv3-card-title' }, face.name),
         h('span', { className: 'mpv3-card-sub' }, face.subtitle),
@@ -455,7 +453,7 @@ function P3SearchAlbumsPage(props) {
   if (state.phase === 'loading') {
     return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
       head,
-      h(P3Skeleton, { count: 10 }),
+      h(P3Skeleton, { grid: true, count: 10 }),
     ))
   }
   if (state.phase === 'error') {

@@ -313,7 +313,7 @@ function P3DiscoverPage(props) {
       title: card.name,
     },
       h('div', { className: 'mp-radio-cover' },
-        coverItem.coverUrl ? h('img', { src: p3OnlineCover(coverItem, source, 'playlist'), alt: '', loading: 'lazy', decoding: 'async' }) : null,
+        h(P3Artwork, { src: coverItem.coverUrl ? p3OnlineCover(coverItem, source, 'playlist') : '' }),
         card.kind === 'fm' ? h('span', { className: 'mp-radio-badge' }, 'FM') : null,
         card.kind === 'daily' ? h('span', { className: 'mp-radio-badge' }, t('p3.dailyBadge')) : null,
         radioPlaying ? h('span', { className: 'mp-radio-badge is-playing' }, playerSnap.playing ? t('p3.radioNowPlaying') : t('v2.paused')) : null,
@@ -327,7 +327,7 @@ function P3DiscoverPage(props) {
   if (state.phase === 'loading') {
     return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
       head,
-      h(P3Skeleton, { count: 8 }),
+      h(P3Skeleton, { grid: true, count: 8 }),
     ))
   }
   if (state.phase === 'error') {

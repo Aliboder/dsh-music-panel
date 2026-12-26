@@ -30,7 +30,7 @@ function P3PlaylistsPage(props) {
   var lists = local ? props.library.playlists || [] : myPlaylistsFor(props.online, source)
   var phase = local ? 'ready' : props.online.playlistsPhase
   if (checking || !lists || phase === 'loading' || phase === 'idle') {
-    return h(P3GridPage, props, h(P3Skeleton, { count: 6 }))
+    return h(P3GridPage, props, h(P3Skeleton, { grid: true, count: 6 }))
   }
   if (phase === 'error') {
     return h(P3GridPage, props,
@@ -148,7 +148,7 @@ function P3UserAlbumsPage(props) {
 
   if (state.phase === 'loading') {
     return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-      h(P3Skeleton, { count: 8 }),
+      h(P3Skeleton, { grid: true, count: 8 }),
     )
   }
   if (state.phase === 'error') {
@@ -221,11 +221,11 @@ function P3ArtistsPage(props) {
           return h('button', {
             key: artist.name,
             type: 'button',
-            className: 'mpv3-entity-row',
+            className: 'mpv3-entity-row', title: artist.name,
             onClick: function () { p3PushCollection(p3LocalArtistDescriptor(artist)) },
           },
-            h('span', { className: 'mpv3-entity-cover', style: artist.coverTrack ? undefined : { background: p3Gradient(artist.name) } },
-              artist.coverTrack ? h(Cover, { src: trackCoverSrc(artist.coverTrack, 320), iconSize: 14 }) : h('span', null, p3Initial(artist.name)),
+            h('span', { className: 'mpv3-entity-cover is-round', style: { background: p3Gradient(artist.name) } },
+              h(P3Artwork, { src: artist.coverTrack ? trackCoverSrc(artist.coverTrack, 128) : '', initial: p3Initial(artist.name) }),
             ),
             h('span', { className: 'mpv3-entity-main' },
               h('span', { className: 'mpv3-entity-title' }, artist.name),
@@ -260,15 +260,15 @@ function P3FoldersPage(props) {
     }
     var disabled = busy || props.library.scanning
     return h('div', { key: folder.id },
-      h('div', { className: 'mpv3-entity-row', style: { paddingInlineStart: Math.min(12, folder.depth) * 16 } },
+      h('div', { className: 'mpv3-entity-row mpv3-folder-row', style: { '--mp-folder-indent': Math.min(12, folder.depth) * 16 + 'px' } },
         folder.children.length ? h(IconButton, { title: folder.name, expanded: !shut, icon: shut ? 'right' : 'down', size: 15,
           onClick: function () { setCollapsed(Object.assign({}, collapsed, { [folder.id]: !shut })) },
         }) : icon('folder', 15),
-        image ? h('img', { src: image, alt: '', width: 32, height: 32, loading: 'lazy' }) : null,
+        image ? h('span', { className: 'mpv3-folder-image' }, h(P3Artwork, { src: image, glyph: 'folder', size: 16 })) : null,
         h(Button, { variant: 'ghost', className: 'mpv3-entity-main', title: folder.path, disabled: !folder.totalTrackCount,
           onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'folder', value: folder.path } }) },
-        }, folder.name, ' · ', folder.totalTrackCount + ' ' + t('p3.unitSong')),
-        !folder.ignored ? h(Button, { variant: 'ghost', disabled: disabled, onClick: editArtwork }, t('page.replaceCover')) : null,
+        }, h('span', { className: 'mpv3-folder-name' }, folder.name), h('span', { className: 'mpv3-folder-count' }, folder.totalTrackCount + ' ' + t('p3.unitSong'))),
+        !folder.ignored ? h(Button, { variant: 'ghost', disabled: disabled, onClick: editArtwork, icon: 'disc', title: t('page.replaceCover'), 'aria-label': t('page.replaceCover') }, h('span', { className: 'mpv3-folder-action' }, t('page.replaceCover'))) : null,
         folder.depth ? h(Button, { variant: 'ghost', disabled: disabled, onClick: function () { void toggle(folder) } },
           t(folder.ignored ? 'library.restoreFolder' : 'library.ignoreFolder'))
         : h(Button, { variant: 'ghost', disabled: disabled,

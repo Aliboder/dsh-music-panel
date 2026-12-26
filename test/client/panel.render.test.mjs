@@ -654,18 +654,18 @@ assert.ok(textOf(onlineSearch).includes('Online Song'), 'online song search rend
       assert.doesNotMatch(textOf(page(source)), /Private list|1 个歌单/)
       assert.match(textOf(page(source)), /登录后查看我的歌单/)
     }
-    assert.ok(classesOf(page('qq')).has('mpv3-skeleton-list'))
+    assert.ok(classesOf(page('qq')).has('mpv3-loading-grid'))
     assert.doesNotMatch(textOf(page('qq')), /Private list|1 个歌单/)
     assert.doesNotMatch(JSON.stringify(internals.navGroupsFor('qq', 0)), /Private list/)
     assert.match(textOf(page('local')), /Commute/)
     internals.onlineStore.set({ playlists: [], playlistsPhase: 'loading' })
     assert.match(textOf(page('fnmusic')), /登录后查看我的歌单/)
     internals.onlineStore.set({ playlistsPhase: 'error', error: 'old provider failed' })
-    assert.ok(classesOf(page('qq')).has('mpv3-skeleton-list'))
+    assert.ok(classesOf(page('qq')).has('mpv3-loading-grid'))
     internals.onlineStore.set({ playlistsProvider: 'fnmusic', playlists: [old], playlistsPhase: 'ready' })
     assert.match(textOf(page('fnmusic')), /登录后查看我的歌单/)
     internals.onlineStore.set({ providers: { ...providers, fnmusic: { ...guest, status: 'unknown', hydration: 'loading' } } })
-    assert.ok(classesOf(page('fnmusic')).has('mpv3-skeleton-list'))
+    assert.ok(classesOf(page('fnmusic')).has('mpv3-loading-grid'))
   } finally {
     internals.onlineStore.set(before)
   }

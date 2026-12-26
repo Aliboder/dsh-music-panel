@@ -95,22 +95,17 @@ function Cover(props) {
     [props.src],
   )
   var source = failed ? '' : props.src || ''
-  return h(
-    'div',
-    { className: props.className, style: props.style },
-    source === ''
-      ? icon(props.icon || 'note', props.iconSize || 15)
-      : h('img', {
-          src: source,
-          alt: '',
-          loading: 'lazy',
-          decoding: 'async',
-          draggable: false,
-          onError: function () {
-            setFailed(true)
-          },
-        }),
-  )
+  var content = source === ''
+    ? props.fallback || icon(props.icon || 'note', props.iconSize || 15)
+    : h('img', {
+        src: source,
+        alt: '',
+        loading: 'lazy',
+        decoding: 'async',
+        draggable: false,
+        onError: function () { setFailed(true) },
+      })
+  return props.bare ? content : h('div', { className: props.className, style: props.style }, content)
 }
 
 function Spinner() {

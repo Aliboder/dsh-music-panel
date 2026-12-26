@@ -162,7 +162,7 @@ function P3PodcastPage(props) {
             title: t('p3.podcastPlay'),
           },
             h('span', { className: 'mpv3-entity-cover' },
-              program.cover ? h('img', { src: program.cover, alt: '', loading: 'lazy' }) : h('span', null, icon('disc', 20)),
+              h(P3Artwork, { src: program.cover, size: 20 }),
             ),
             h('span', { className: 'mpv3-entity-main' },
               h('span', { className: 'mpv3-entity-title' }, program.title),
@@ -195,7 +195,7 @@ function P3PodcastPage(props) {
   }
 
   var content
-  if (phase === 'loading') content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 8 }))
+  if (phase === 'loading') content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { grid: true, count: 8 }))
   else if (phase === 'error') content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
     h(P3Empty, {
       icon: 'warning',

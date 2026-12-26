@@ -35,7 +35,7 @@ function P3Content(props) {
   var localLoading = route.source === 'local' && (props.library.phase === 'idle' || props.library.phase === 'loading') && (props.library.tracks || []).length === 0
   if (localLoading && !statsPage) {
     return h('main', { className: 'mpv3-content' },
-      h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 8 })),
+      h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { grid: route.page === 'albums' || route.page === 'playlists', count: 8 })),
     )
   }
   return h('main', { className: 'mpv3-content' },

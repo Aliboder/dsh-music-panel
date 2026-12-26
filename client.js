@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "aa375489a5aa"
+    var CLIENT_BUILD = "7b93cacf70ef"
 
     // ── src/client/app/runtime.js
     /**
@@ -44799,22 +44799,17 @@ window.__ModuleLoader__.load({
         [props.src],
       )
       var source = failed ? '' : props.src || ''
-      return h(
-        'div',
-        { className: props.className, style: props.style },
-        source === ''
-          ? icon(props.icon || 'note', props.iconSize || 15)
-          : h('img', {
-              src: source,
-              alt: '',
-              loading: 'lazy',
-              decoding: 'async',
-              draggable: false,
-              onError: function () {
-                setFailed(true)
-              },
-            }),
-      )
+      var content = source === ''
+        ? props.fallback || icon(props.icon || 'note', props.iconSize || 15)
+        : h('img', {
+            src: source,
+            alt: '',
+            loading: 'lazy',
+            decoding: 'async',
+            draggable: false,
+            onError: function () { setFailed(true) },
+          })
+      return props.bare ? content : h('div', { className: props.className, style: props.style }, content)
     }
 
     function Spinner() {
@@ -46082,6 +46077,10 @@ window.__ModuleLoader__.load({
     .mpv3-page-actions > * { max-width: 100%; }
     .mpv3-row { transition: background-color .12s ease; }
     .mpv3-row-cover { background-color: var(--dsw-alias-bg-layer-2); }
+    .mpv3-row:is(:focus-within,.is-cur) .mpv3-row-cover svg { visibility: hidden; }
+    @media (hover: hover) {
+      .mpv3-row:hover .mpv3-row-cover svg { visibility: hidden; }
+    }
     .mpv3-row-title-text, .mpv3-row-main, .mpv3-row-sub > *, .mpv3-row-acts { min-width: 0; }
     .mpv3-row-sub > .mpv3-artist-link, .mpv3-card :is(.mpv3-card-sub,.mpv3-card-title) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .mpv3-row-sub .mpv3-artist-sep { flex: none; }
@@ -46130,6 +46129,86 @@ window.__ModuleLoader__.load({
         .mpv3-row-time { display: none; }
         .mpv3-row:not(:hover,:focus-within,.is-cur,.is-selected) .mpv3-row-acts:has(.is-on) { opacity: 1; }
       }
+    }
+    `
+
+    /* 共用页面状态、封面与集合详情。 */
+    P3_CSS += `
+    .mpv3-empty-wrap { box-sizing: border-box; min-height: 180px; padding: 24px 16px; }
+    .mpv3-scroll-inner.is-static:has(> .mpv3-empty-wrap) { min-height: 100%; display: flex; flex-direction: column; }
+    .mpv3-scroll-inner.is-static > .mpv3-empty-wrap { height: auto; flex: 1; }
+    .mpv3-empty { min-width: 0; overflow-wrap: anywhere; gap: 8px; }
+    .mpv3-empty .mpv3-empty-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--dsw-radius-lg); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); margin-bottom: 4px; }
+    .mpv3-empty strong { font-size: 16px; line-height: 24px; color: var(--dsw-alias-label-primary); }
+    .mpv3-empty > span { font-size: 13px; line-height: 20px; max-width: 32em; }
+    .mpv3-empty-actions { margin-top: 8px; }
+    .mpv3-empty-actions > div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .mpv3-loading-grid .mpv3-skeleton-line { width: 66%; margin-top: 12px; }
+    .mpv3-content > .mpv3-skeleton-list { min-height: 0; overflow: hidden; padding-inline: 16px; }
+    .mpv3-card-cover, .mpv3-hero-cover, .mpv3-entity-cover, .mpv3-row-cover { color: var(--dsw-alias-label-secondary); }
+    .mpv3-card-cover, .mpv3-hero-cover { box-shadow: var(--dsw-elevation-soft); }
+    .mpv3-card-cover { width: 100%; }
+    .mpv3-card-cover img, .mpv3-hero-cover img, .mpv3-entity-cover img { min-width: 0; min-height: 0; display: block; }
+    .mpv3-artwork-fallback { display: grid; place-items: center; width: 100%; height: 100%; color: var(--dsw-alias-label-secondary); }
+    .mpv3-grid .mpv3-card-cover > .mpv3-artwork-fallback {
+      background: radial-gradient(circle, transparent 40%, var(--dsw-alias-border-l1) 40.5%, transparent 41%, transparent 45%, var(--dsw-alias-border-l1) 45.5%, transparent 46%);
+    }
+    .mpv3-grid .mpv3-card { border-radius: var(--dsw-radius-md); }
+    .mpv3-grid .mpv3-card-title { font-weight: 600; }
+    .mpv3-card:focus-visible .mpv3-card-title { color: var(--dsw-alias-state-business-primary); }
+    .mpv3-hero { padding-block: 22px; align-items: center; }
+    .mpv3-hero-info { padding-bottom: 0; overflow-wrap: anywhere; }
+    .mpv3-hero-title { font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+    .mpv3-hero-meta-line, .mpv3-hero-meta > *, .mpv3-hero-actions > *, .mpv3-hero-meta-line > * { min-width: 0; max-width: 100%; }
+    .mpv3-hero-actions { margin-top: 12px; }
+    .mpv3-hero-actions .mpv3-hero-actions, .mpv3-page-actions .mpv3-hero-actions { margin-top: 0; flex: 1; }
+    .mpv3-section-head { align-items: center; justify-content: space-between; }
+    .mpv3-section-head > strong { font-size: 16px; line-height: 24px; }
+    .mpv3-section-head > .mpv3-text-link { color: var(--dsw-alias-state-business-primary); }
+    .mpv3-plain-list > .mpv3-entity-row { min-width: 0; }
+    .mpv3-entity-cover.is-round, .mpv3-hero-cover.is-round { corner-shape: round; }
+    .mpv3-folder-row { padding-inline-start: min(var(--mp-folder-indent), 20cqi); gap: 8px; min-height: 54px; height: auto; padding-block: 6px; }
+    .mpv3-folder-row > :not(.mpv3-entity-main) { flex: none; }
+    .mpv3-folder-row .mpv3-entity-main { justify-content: flex-start; flex: 1 1 0; overflow: hidden; }
+    .mpv3-folder-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .mpv3-folder-count { flex: none; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
+    .mpv3-folder-image { width: 32px; height: 32px; overflow: hidden; border-radius: var(--dsw-radius-sm); }
+    .mpv3-folder-image img { width: 100%; height: 100%; object-fit: cover; }
+    .mpv3-filterbar .mpv3-chip { max-width: 100%; }
+    .mpv3-filterbar .mpv3-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+    .mpv3-filterbar .mpv3-chip svg { flex: none; }
+    @container music (max-width: 1079px) {
+      .mpv3-entity-title, .mpv3-search-artist-name { font-size: 16px; line-height: 24px; }
+      .mpv3-entity-sub, .mpv3-search-artist-sub { font-size: 14px; line-height: 20px; }
+    }
+    @container music (max-width: 720px) {
+      .mp-explore-lead { flex-direction: column; gap: 12px; }
+      .mp-explore-lead .mp-explore-lead-main { flex: auto; max-width: 100%; min-height: 0; }
+      .mpv3-hero { padding-block: 16px; }
+      .mpv3-hero-actions { gap: 6px; }
+      .mpv3-hero-search { max-width: none; }
+      .mpv3-entity-row { gap: 10px; padding-inline-end: 8px; }
+      .mpv3-entity-row:not(.mpv3-folder-row) { padding-inline-start: 8px; height: 64px; }
+      .mpv3-entity-cover { width: 48px; height: 48px; }
+      .mpv3-folder-row { gap: 4px; }
+    }
+    @container music (max-width: 540px) {
+      .mpv3-hero { display: grid; grid-template-columns: 80px minmax(0,1fr); gap: 12px; }
+      .mpv3-hero-info { display: contents; }
+      .mpv3-hero-cover, .mpv3-hero-cover.is-round { grid-row: 1 / 4; width: 80px; height: 80px; font-size: 28px; }
+      .mpv3-hero-eyebrow,.mpv3-hero-meta,.mpv3-hero-title { grid-column: 2; margin: 0; }
+      .mpv3-hero-eyebrow { align-self: end; }
+      .mpv3-hero-meta { align-self: start; }
+      .mpv3-hero-info > .mpv3-hero-actions { margin-top: 4px; grid-column: 1 / -1; }
+      .mpv3-hero-info > .mpv3-hero-actions > .mpv3-hero-actions { min-width: 0; }
+      .mpv3-entity-title { font-size: 14px; line-height: 22px; }
+      .mpv3-entity-sub { font-size: 13px; line-height: 20px; }
+      .mpv3-folder-row { padding-inline-start: min(var(--mp-folder-indent), 10cqi); padding-inline-end: 0; }
+      .mpv3-folder-action { display: none; }
+      .mpv3-folder-row > button { padding-inline: 6px; }
+    }
+    @container music (max-width: 390px) {
+      .mpv3-folder-count { display: none; }
     }
     `
 
@@ -60031,12 +60110,12 @@ window.__ModuleLoader__.load({
         return h('button', {
           key: item.key || item.id || item.name,
           type: 'button',
-          className: 'mpv3-card',
+          className: 'mpv3-card', title: [item.name || item.title, item.subtitle || item.artist].filter(Boolean).join(' · '),
           onClick: function () { props.onOpen(item) },
           onContextMenu: props.onMenu ? function (event) { event.preventDefault(); props.onMenu(item, event) } : undefined,
         },
-          h('div', { className: 'mpv3-card-cover', style: item.coverSrc ? undefined : { background: p3Gradient(item.name || item.title) } },
-            item.coverSrc ? h('img', { src: item.coverSrc, alt: '', loading: 'lazy', decoding: 'async' }) : h('span', { className: 'mpv3-card-fallback' }, icon(item.glyph || 'disc', 56)),
+          h('div', { className: 'mpv3-card-cover', style: { background: p3Gradient(item.name || item.title) } },
+            h(P3Artwork, { src: item.coverSrc, glyph: item.glyph, size: 44 }),
           ),
           h('div', { className: 'mpv3-card-title' }, item.name || item.title || ''),
           h('div', { className: 'mpv3-card-sub' }, item.subtitle || item.artist || ''),
@@ -60054,14 +60133,14 @@ window.__ModuleLoader__.load({
        ============================================================ */
 
     function P3PageHead(props) {
-      var count = props.count || ''
+      var count = props.count ?? ''
       return h(
         'div',
         { className: 'mpv3-page-head' },
         h(
           'div',
           { className: 'mpv3-page-head-main' },
-          h('h1', { className: 'mpv3-page-title' }, props.title),
+          h('h1', { className: 'mpv3-page-title', title: typeof props.title === 'string' ? props.title : undefined }, props.title),
           count !== '' ? h('span', { className: 'mpv3-page-count' }, count) : null,
         ),
         props.actions ? h('div', { className: 'mpv3-page-actions' }, props.actions) : null,
@@ -60071,11 +60150,11 @@ window.__ModuleLoader__.load({
     function P3Empty(props) {
       return h(
         'div',
-        { className: 'mpv3-empty-wrap' },
+        { className: 'mpv3-empty-wrap', role: 'status' },
         h(
           'div',
           { className: 'mpv3-empty' },
-          icon(props.icon || 'music', 28),
+          h('div', { className: 'mpv3-empty-icon', 'aria-hidden': 'true' }, icon(props.icon || 'music', 28)),
           h('strong', null, props.title || ''),
           props.hint
             ? h('span', { title: props.hintTitle ? String(props.hintTitle) : undefined }, props.hint)
@@ -60087,6 +60166,15 @@ window.__ModuleLoader__.load({
 
     function P3Skeleton(props) {
       var count = props.count || 8
+      var status = { role: 'status', 'aria-busy': true, 'aria-label': t('v2.loading') }
+      if (props.grid) {
+        return h('div', Object.assign({ className: 'mpv3-grid mpv3-loading-grid' }, status),
+          Array.from({ length: count }, function (_, i) {
+            return h('div', { key: i, 'aria-hidden': 'true' },
+              h('div', { className: 'mpv3-skeleton mpv3-card-cover' }),
+              h('div', { className: 'mpv3-skeleton mpv3-skeleton-line' }))
+          }))
+      }
       var rows = []
       for (var i = 0; i < count; i += 1) {
         rows.push(h('div', { key: i, className: 'mpv3-skeleton-row' },
@@ -60098,23 +60186,26 @@ window.__ModuleLoader__.load({
           h('span', { className: 'mpv3-skeleton mpv3-skeleton-time' }),
         ))
       }
-      return h('div', { className: 'mpv3-skeleton-list' }, rows)
+      return h('div', Object.assign({ className: 'mpv3-skeleton-list' }, status), rows)
     }
 
     function p3Gradient(text) {
       var hash = 0
       var value = String(text || '')
       for (var i = 0; i < value.length; i += 1) hash = (hash * 31 + value.charCodeAt(i)) | 0
-      var index = Math.abs(hash) % 6
-      var colors = [
-        'linear-gradient(135deg,#4b6bff,#8b5cf6)',
-        'linear-gradient(135deg,#ff6b6b,#ffa14a)',
-        'linear-gradient(135deg,#0f9b8e,#43e0b0)',
-        'linear-gradient(135deg,#f7b733,#fc4a1a)',
-        'linear-gradient(135deg,#8e2de2,#4a00e0)',
-        'linear-gradient(135deg,#2b5876,#4e4376)',
-      ]
-      return colors[index]
+      // 沿用相同标题生成相同封面的规则，色彩和明暗由宿主决定。
+      var tones = ['var(--dsw-alias-state-business-primary)', 'var(--dsw-alias-state-success-primary)', 'var(--dsw-alias-label-secondary)', 'var(--dsw-alias-state-warn-primary)']
+      var tone = tones[Math.abs(hash) % tones.length]
+      return 'linear-gradient(145deg,color-mix(in srgb,' + tone + ' 26%,var(--dsw-alias-bg-layer-2)),color-mix(in srgb,' + tone + ' 6%,var(--dsw-alias-bg-layer-1)))'
+    }
+
+    // 所有封面格都保留原尺寸，拿不到图片时显示图标或首字。图片地址改变后重新尝试。
+    function P3Artwork(props) {
+      return h(Cover, {
+        bare: true, src: props.src,
+        fallback: h('span', { className: 'mpv3-artwork-fallback', 'aria-hidden': 'true' },
+          props.initial || icon(props.glyph || 'disc', props.size || 24)),
+      })
     }
 
     function p3Initial(value) {
@@ -60125,14 +60216,14 @@ window.__ModuleLoader__.load({
 
     function P3Hero(props) {
       return h('div', { className: 'mpv3-hero' },
-        h('div', { className: cx('mpv3-hero-cover', props.round && 'is-round'), style: props.coverSrc ? undefined : { background: p3Gradient(props.title) } },
-          props.coverSrc ? h('img', { src: props.coverSrc, alt: '', loading: 'lazy', decoding: 'async' }) : h('span', null, p3Initial(props.title)),
+        h('div', { className: cx('mpv3-hero-cover', props.round && 'is-round'), style: { background: p3Gradient(props.title) } },
+          h(P3Artwork, { src: props.coverSrc, initial: p3Initial(props.title) }),
         ),
         h('div', { className: 'mpv3-hero-info' },
           h('div', { className: 'mpv3-hero-eyebrow' }, props.eyebrow || ''),
-          h('h1', { className: 'mpv3-hero-title' }, props.title),
+          h('h1', { className: 'mpv3-hero-title', title: props.title }, props.title),
           h('div', { className: 'mpv3-hero-meta' }, props.meta || null),
-          h('div', { className: 'mpv3-hero-actions' }, props.actions || null),
+          props.actions ? h('div', { className: 'mpv3-hero-actions' }, props.actions) : null,
         ),
       )
     }
@@ -60307,7 +60398,7 @@ window.__ModuleLoader__.load({
                 title: t('p3.podcastPlay'),
               },
                 h('span', { className: 'mpv3-entity-cover' },
-                  program.cover ? h('img', { src: program.cover, alt: '', loading: 'lazy' }) : h('span', null, icon('disc', 20)),
+                  h(P3Artwork, { src: program.cover, size: 20 }),
                 ),
                 h('span', { className: 'mpv3-entity-main' },
                   h('span', { className: 'mpv3-entity-title' }, program.title),
@@ -60340,7 +60431,7 @@ window.__ModuleLoader__.load({
       }
 
       var content
-      if (phase === 'loading') content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 8 }))
+      if (phase === 'loading') content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { grid: true, count: 8 }))
       else if (phase === 'error') content = h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
         h(P3Empty, {
           icon: 'warning',
@@ -60452,7 +60543,7 @@ window.__ModuleLoader__.load({
         h(P3ExploreSectionHead, { section: section, moreBusy: props.moreBusy, onMore: props.onMore }),
         h('div', { className: 'mp-explore-lead' },
           h('button', { type: 'button', className: 'mp-explore-lead-main', onClick: function () { props.onPick(main) } },
-            h('div', { className: 'mp-explore-lead-cover' }, main.cover ? h('img', { src: p3OnlineCoverSrcOf(main, props.source), alt: '', loading: 'lazy' }) : null),
+            h('div', { className: 'mp-explore-lead-cover' }, h(P3Artwork, { src: p3OnlineCoverSrcOf(main, props.source) })),
             h('div', { className: 'mp-explore-lead-text' },
               h('div', { className: 'mp-explore-lead-title' }, main.title),
               main.subtitle ? h('div', { className: 'mp-explore-lead-sub' }, main.subtitle) : null,
@@ -60461,7 +60552,7 @@ window.__ModuleLoader__.load({
           ),
           rest.length > 0 ? h('div', { className: 'mp-explore-list' }, rest.map(function (face) {
             return h('button', { key: face.key, type: 'button', className: 'mp-explore-line', onClick: function () { props.onPick(face) } },
-              h('div', { className: 'mp-explore-line-cover' }, face.cover ? h('img', { src: p3OnlineCoverSrcOf(face, props.source), alt: '', loading: 'lazy' }) : null),
+              h('div', { className: 'mp-explore-line-cover' }, h(P3Artwork, { src: p3OnlineCoverSrcOf(face, props.source), size: 16 })),
               h('div', { className: 'mp-explore-line-text' },
                 h('div', { className: 'mp-explore-line-title' }, face.title),
                 face.subtitle ? h('div', { className: 'mp-explore-line-sub' }, face.subtitle) : null,
@@ -60480,7 +60571,7 @@ window.__ModuleLoader__.load({
       var scroll = function (direction) {
         var node = rowRef.current
         if (!node) return
-        node.scrollBy({ left: direction * node.clientWidth * 0.8, behavior: 'smooth' })
+        node.scrollBy({ left: direction * node.clientWidth * 0.8, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
       }
       if (items.length === 0) return null
       return h('div', { className: 'mp-explore-section' },
@@ -60500,7 +60591,7 @@ window.__ModuleLoader__.load({
             title: face.title,
           },
             h('div', { className: 'mp-explore-card-cover' },
-              face.cover ? h('img', { src: p3OnlineCoverSrcOf(face, props.source), alt: '', loading: 'lazy', decoding: 'async' }) : null,
+              h(P3Artwork, { src: p3OnlineCoverSrcOf(face, props.source) }),
               face.durationMs > 0 ? h('span', { className: 'mp-explore-chip' }, p3ExploreDuration(face.durationMs)) : null,
             ),
             h('div', { className: 'mp-explore-card-title' }, face.title),
@@ -61269,7 +61360,7 @@ window.__ModuleLoader__.load({
       var lists = local ? props.library.playlists || [] : myPlaylistsFor(props.online, source)
       var phase = local ? 'ready' : props.online.playlistsPhase
       if (checking || !lists || phase === 'loading' || phase === 'idle') {
-        return h(P3GridPage, props, h(P3Skeleton, { count: 6 }))
+        return h(P3GridPage, props, h(P3Skeleton, { grid: true, count: 6 }))
       }
       if (phase === 'error') {
         return h(P3GridPage, props,
@@ -61387,7 +61478,7 @@ window.__ModuleLoader__.load({
 
       if (state.phase === 'loading') {
         return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-          h(P3Skeleton, { count: 8 }),
+          h(P3Skeleton, { grid: true, count: 8 }),
         )
       }
       if (state.phase === 'error') {
@@ -61460,11 +61551,11 @@ window.__ModuleLoader__.load({
               return h('button', {
                 key: artist.name,
                 type: 'button',
-                className: 'mpv3-entity-row',
+                className: 'mpv3-entity-row', title: artist.name,
                 onClick: function () { p3PushCollection(p3LocalArtistDescriptor(artist)) },
               },
-                h('span', { className: 'mpv3-entity-cover', style: artist.coverTrack ? undefined : { background: p3Gradient(artist.name) } },
-                  artist.coverTrack ? h(Cover, { src: trackCoverSrc(artist.coverTrack, 320), iconSize: 14 }) : h('span', null, p3Initial(artist.name)),
+                h('span', { className: 'mpv3-entity-cover is-round', style: { background: p3Gradient(artist.name) } },
+                  h(P3Artwork, { src: artist.coverTrack ? trackCoverSrc(artist.coverTrack, 128) : '', initial: p3Initial(artist.name) }),
                 ),
                 h('span', { className: 'mpv3-entity-main' },
                   h('span', { className: 'mpv3-entity-title' }, artist.name),
@@ -61499,15 +61590,15 @@ window.__ModuleLoader__.load({
         }
         var disabled = busy || props.library.scanning
         return h('div', { key: folder.id },
-          h('div', { className: 'mpv3-entity-row', style: { paddingInlineStart: Math.min(12, folder.depth) * 16 } },
+          h('div', { className: 'mpv3-entity-row mpv3-folder-row', style: { '--mp-folder-indent': Math.min(12, folder.depth) * 16 + 'px' } },
             folder.children.length ? h(IconButton, { title: folder.name, expanded: !shut, icon: shut ? 'right' : 'down', size: 15,
               onClick: function () { setCollapsed(Object.assign({}, collapsed, { [folder.id]: !shut })) },
             }) : icon('folder', 15),
-            image ? h('img', { src: image, alt: '', width: 32, height: 32, loading: 'lazy' }) : null,
+            image ? h('span', { className: 'mpv3-folder-image' }, h(P3Artwork, { src: image, glyph: 'folder', size: 16 })) : null,
             h(Button, { variant: 'ghost', className: 'mpv3-entity-main', title: folder.path, disabled: !folder.totalTrackCount,
               onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'folder', value: folder.path } }) },
-            }, folder.name, ' · ', folder.totalTrackCount + ' ' + t('p3.unitSong')),
-            !folder.ignored ? h(Button, { variant: 'ghost', disabled: disabled, onClick: editArtwork }, t('page.replaceCover')) : null,
+            }, h('span', { className: 'mpv3-folder-name' }, folder.name), h('span', { className: 'mpv3-folder-count' }, folder.totalTrackCount + ' ' + t('p3.unitSong'))),
+            !folder.ignored ? h(Button, { variant: 'ghost', disabled: disabled, onClick: editArtwork, icon: 'disc', title: t('page.replaceCover'), 'aria-label': t('page.replaceCover') }, h('span', { className: 'mpv3-folder-action' }, t('page.replaceCover'))) : null,
             folder.depth ? h(Button, { variant: 'ghost', disabled: disabled, onClick: function () { void toggle(folder) } },
               t(folder.ignored ? 'library.restoreFolder' : 'library.ignoreFolder'))
             : h(Button, { variant: 'ghost', disabled: disabled,
@@ -62159,7 +62250,7 @@ window.__ModuleLoader__.load({
           title: card.name,
         },
           h('div', { className: 'mp-radio-cover' },
-            coverItem.coverUrl ? h('img', { src: p3OnlineCover(coverItem, source, 'playlist'), alt: '', loading: 'lazy', decoding: 'async' }) : null,
+            h(P3Artwork, { src: coverItem.coverUrl ? p3OnlineCover(coverItem, source, 'playlist') : '' }),
             card.kind === 'fm' ? h('span', { className: 'mp-radio-badge' }, 'FM') : null,
             card.kind === 'daily' ? h('span', { className: 'mp-radio-badge' }, t('p3.dailyBadge')) : null,
             radioPlaying ? h('span', { className: 'mp-radio-badge is-playing' }, playerSnap.playing ? t('p3.radioNowPlaying') : t('v2.paused')) : null,
@@ -62173,7 +62264,7 @@ window.__ModuleLoader__.load({
       if (state.phase === 'loading') {
         return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
           head,
-          h(P3Skeleton, { count: 8 }),
+          h(P3Skeleton, { grid: true, count: 8 }),
         ))
       }
       if (state.phase === 'error') {
@@ -62448,7 +62539,7 @@ window.__ModuleLoader__.load({
         })
         return function () { controller.abort() }
       }, [source, owner, reload, type])
-      if (state.phase === 'loading') return h(P3GridPage, { actions: choices, route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 6 }))
+      if (state.phase === 'loading') return h(P3GridPage, { actions: choices, route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { grid: true, count: 6 }))
       if (state.phase === 'error') return h(P3GridPage, { actions: choices, route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: state.error, retry: function () { setState({ phase: 'loading', items: [] }); setReload(reload + 1) } }))
       return h(P3GridPage, { actions: choices, route: props.route, library: props.library, online: props.online, prefs: props.prefs },
         state.items.length === 0
@@ -62493,8 +62584,8 @@ window.__ModuleLoader__.load({
                 className: 'mpv3-entity-row',
                 onClick: function () { p3PushCollection(p3OnlineArtistDescriptor(props.route.source, artist)) },
               },
-                h('span', { className: 'mpv3-entity-cover is-round', style: artist.cover ? undefined : { background: p3Gradient(artist.name) } },
-                  artist.cover ? h('img', { src: p3OnlineCover(artist, props.route.source, 'artist'), alt: '' }) : h('span', null, p3Initial(artist.name)),
+                h('span', { className: 'mpv3-entity-cover is-round', style: { background: p3Gradient(artist.name) } },
+                  h(P3Artwork, { src: artist.cover ? p3OnlineCover(artist, props.route.source, 'artist') : '', initial: p3Initial(artist.name) }),
                 ),
                 h('span', { className: 'mpv3-entity-main' },
                   h('span', { className: 'mpv3-entity-title' }, artist.name),
@@ -63369,9 +63460,7 @@ window.__ModuleLoader__.load({
           },
         },
           h('span', { className: 'mpv3-search-artist-cover' },
-            artistCover
-              ? h('img', { src: artistCover, alt: '' })
-              : h('span', null, p3Initial(bestArtist.name)),
+            h(P3Artwork, { src: artistCover, initial: p3Initial(bestArtist.name) }),
           ),
           h('span', { className: 'mpv3-search-artist-meta' },
             h('span', { className: 'mpv3-search-artist-name' }, bestArtist.name),
@@ -63425,11 +63514,11 @@ window.__ModuleLoader__.load({
           return h('button', {
             key: face.key,
             type: 'button',
-            className: 'mpv3-card mpv3-hcard',
+            className: 'mpv3-card mpv3-hcard', title: face.name,
             onClick: function () { openAlbum(album) },
           },
             h('span', { className: 'mpv3-card-cover' },
-              face.coverSrc ? h('img', { src: face.coverSrc, alt: '' }) : h('span', { className: 'mpv3-hcard-fallback' }, icon('disc', 22)),
+              h(P3Artwork, { src: face.coverSrc, size: 22 }),
             ),
             h('span', { className: 'mpv3-card-title' }, face.name),
             h('span', { className: 'mpv3-card-sub' }, face.subtitle),
@@ -63562,7 +63651,7 @@ window.__ModuleLoader__.load({
       if (state.phase === 'loading') {
         return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
           head,
-          h(P3Skeleton, { count: 10 }),
+          h(P3Skeleton, { grid: true, count: 10 }),
         ))
       }
       if (state.phase === 'error') {
@@ -64539,7 +64628,7 @@ window.__ModuleLoader__.load({
       var localLoading = route.source === 'local' && (props.library.phase === 'idle' || props.library.phase === 'loading') && (props.library.tracks || []).length === 0
       if (localLoading && !statsPage) {
         return h('main', { className: 'mpv3-content' },
-          h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 8 })),
+          h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { grid: route.page === 'albums' || route.page === 'playlists', count: 8 })),
         )
       }
       return h('main', { className: 'mpv3-content' },
