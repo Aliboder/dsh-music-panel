@@ -31,7 +31,7 @@ export function playlistReferences(entries, paths) {
     if (!allowed.has(key) || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(provider) ||
         provider === 'local' || !id || id.length > 512 || /[\x00-\x1f]|:\/\/|[?#]/.test(id)) continue
     const scoped = (provider === 'navidrome' || provider === 'fnmusic') && /^[a-f0-9]{64}$/.test(row.libraryScope)
-    result[key] = { provider, id, ...(scoped ? { libraryScope: row.libraryScope } : {}), title: text(row.title), artist: text(row.artist), album: text(row.album),
+    result[key] = { provider, id, ...(row.unavailable === true ? { unavailable: true, unavailableReason: row.unavailableReason === 'taken-down' ? 'taken-down' : 'unavailable' } : {}), ...(scoped ? { libraryScope: row.libraryScope } : {}), title: text(row.title), artist: text(row.artist), album: text(row.album),
       durationSec: Number.isFinite(row.durationSec) ? Math.max(0, row.durationSec) : 0 }
   }
   return result
@@ -50,7 +50,7 @@ function sourceOf(origin, paths) {
   const { provider, id, scope } = origin
   if (typeof provider !== 'string' || typeof id !== 'string' ||
       !playlistReferences([{ provider, id }], ['online:' + provider + ':' + id])['online:' + provider + ':' + id] ||
-      typeof scope !== 'string' || (scope !== 'guest' && !/^[a-f0-9]{64}$/.test(scope))) return {}
+      typeof scope !== 'string' || (scope !== 'guest' && scope !== 'unconfirmed' && !/^[a-f0-9]{64}$/.test(scope))) return {}
   const local = new Set(paths)
   const imported = normalizeTrackPaths(origin.imported).filter(path => local.has(path))
   const links = []
@@ -59,7 +59,13 @@ function sourceOf(origin, paths) {
     if (local.has(row?.path) && typeof row.key === 'string' && row.key.startsWith(prefix) &&
         row.key.length <= prefix.length + 512 && !/[\x00-\x1f?#]|:\/\//.test(row.key)) links.push({ path: row.path, key: row.key })
   }
-  return { origin: { provider, id, scope, imported, links } }
+  return { origin: { provider, id, scope, imported, links,
+    ...(typeof origin.name === 'string' ? { name: origin.name.slice(0, 200) } : {}),
+    ...(origin.collectionType === 'album' ? { collectionType: 'album' } : {}),
+    ...(typeof origin.playVia === 'string' && /^[a-z0-9._-]{1,128}$/i.test(origin.playVia) ? { playVia: origin.playVia } : {}),
+    ...(Number.isSafeInteger(origin.savedAt) ? { savedAt: origin.savedAt } : {}),
+    ...(Number.isSafeInteger(origin.refreshedAt) ? { refreshedAt: origin.refreshedAt } : {}),
+  } }
 }
 
 function cleanName(value) {
@@ -176,7 +182,25 @@ export function createPlaylists({ dir }) {
       if (playlist.origin) {
         const imported = Array.isArray(patch.imported) && Array.isArray(patch.replacePaths) ? patch.imported : playlist.origin.imported
         const links = Array.isArray(patch.links) && Array.isArray(patch.replacePaths) ? patch.links : playlist.origin.links
-        Object.assign(playlist, sourceOf({ ...playlist.origin, imported, links }, playlist.trackPaths))
+        const source = { ...playlist.origin, imported, links }
+        if (patch.relink && patch.replacePaths) {
+          const { from, to } = patch.relink
+          const before = rows[index].trackPaths
+          if (!before.includes(from) || before.includes(to) || typeof to !== 'string' ||
+              from.startsWith('online:') || to.startsWith('online:') || playlist.trackPaths.length !== before.length ||
+              before.some((key, i) => playlist.trackPaths[i] !== (key === from ? to : key))) return false
+          source.imported = source.imported.map(path => path === from ? to : path)
+          source.links = source.links.map(row => row.path === from ? { path: to, key: row.key } : row)
+        }
+        if (patch.refreshScope && patch.replacePaths) {
+          if (source.scope !== 'unconfirmed' && source.scope !== patch.refreshScope) return false
+          source.scope = patch.refreshScope
+          source.playVia = patch.playVia
+          source.refreshedAt = Date.now()
+        }
+        const updated = sourceOf(source, playlist.trackPaths)
+        if (!updated.origin) return false
+        Object.assign(playlist, updated)
       }
       playlist.updatedAt = Math.max(Date.now(), playlist.updatedAt + 1)
       const next = rows.slice()

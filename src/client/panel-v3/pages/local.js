@@ -144,6 +144,7 @@ function P3PlaylistEditor(props) {
     if (missing && target) {
       paths[paths.indexOf(path)] = target
       patch.replacePaths = paths
+      patch.relink = { from: path, to: target }
     } else if (moving) {
       paths.splice(paths.indexOf(path), 1)
       paths.splice(at, 0, path)
@@ -248,7 +249,7 @@ function P3PlaylistPage(props) {
           batch.length ? h(Button, { variant: 'ghost', onClick: function () { removeRows(batch) } }, t('p3.removeFromPlaylist') + ' · ' + batch.length) : null,
           missing.length ? h(Button, { variant: 'ghost', disabled: props.library.scanning || props.library.phase !== 'ready',
             onClick: function () { removeRows(missing, true) } }, t('library.removeMissing', { n: missing.length })) : null,
-          h(Button, { variant: 'ghost', onClick: function () { mpExportPortable(playlist.name, items, playlist.trackPaths.length) } }, t('transfer.export')),
+          h(Button, { variant: 'ghost', onClick: function () { mpExportPortable(playlist.name, items, playlist.trackPaths.length, playlist.origin) } }, t('transfer.export')),
           h(Button, { variant: 'ghost', onClick: function () { p3ExportPlaylist(playlist, items) } }, t('library.export')),
           h(IconButton, { icon: 'more', title: t('page.more'), onClick: function () { openP3Playlist('manage', playlist) } }),
           h('div', { className: 'mpv3-hero-search' }, p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length })),

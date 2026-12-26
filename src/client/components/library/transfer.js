@@ -7,8 +7,10 @@ function mpTransferScope(provider) {
   return provider === 'navidrome' || provider === 'fnmusic' ? '' : 'guest'
 }
 
-async function mpReadTransfer(provider, id, cancelled, progress) {
-  var first = await fetchPlaylistPage(provider, id, 0, true)
+async function mpReadTransfer(provider, id, cancelled, progress, origin) {
+  var first = origin?.collectionType === 'album'
+    ? await getJson(API + 'online/album?provider=' + encodeURIComponent(provider) + '&id=' + encodeURIComponent(id) + '&name=' + encodeURIComponent(origin.name || ''))
+    : await fetchPlaylistPage(provider, id, 0, true)
   if (cancelled()) return null
   var rows = first.songs
   var total = first.trackCount
@@ -50,7 +52,7 @@ function mpTransferDraft(tracks, playlist, existing, choices) {
   function convert(track) {
     var entry = mpPortableEntry(track)
     if (!entry) throw Error(t('batch.partialPlaylist'))
-    rows.set(entry.key, track)
+    if (!rows.has(entry.key)) rows.set(entry.key, track)
     return entry
   }
   var original = tracks.map(function (track) {
@@ -104,6 +106,15 @@ function P3TransferAction(props) {
   var [opened, setOpened] = useState(null)
   function open() {
     var scope = mpTransferScope(props.provider)
+    if (scope && props.playlist?.origin?.scope === 'unconfirmed') {
+      var owner = onlineAccountSession(props.provider)
+      return pushLayer('confirm', { title: t('library.syncOrigin'),
+        text: t('library.originPrompt', { source: props.provider, id: props.id, name: props.playlist.origin.name || props.name }),
+        onConfirm: function () {
+          if (onlineSessionCurrent(owner) && mpTransferScope(props.provider) === scope) setOpened({ owner: owner, scope: scope })
+          else showToast(t('library.sameAccount'))
+        } })
+    }
     if (!scope || (props.playlist && props.playlist.origin.scope !== scope)) return showToast(t('library.sameAccount'))
     setOpened({ owner: onlineAccountSession(props.provider), scope: scope })
   }
@@ -120,7 +131,7 @@ function P3TransferDialog(props) {
   var [count, setCount] = useState(0)
   var [busy, setBusy] = useState(false)
   var [choices, setChoices] = useState(new Map())
-  var [via, setVia] = useState('')
+  var [via, setVia] = useState(props.playlist?.origin?.playVia || '')
   var [index, setIndex] = useState(0)
   var [matches, setMatches] = useState(null)
   var [attempt, retry] = useState(0)
@@ -141,11 +152,22 @@ function P3TransferDialog(props) {
     var active = true
     setError('')
     setCount(0)
-    mpReadTransfer(provider, props.id, function () { return !active || !current() }, setCount)
+    mpReadTransfer(provider, props.id, function () { return !active || !current() }, setCount, props.playlist?.origin)
       .then(function (items) {
         if (!active) return
         if (!items || !current()) setError(t('library.sameAccount'))
-        else setTracks(items)
+        else {
+          setTracks(items)
+          if (!sources.includes(via)) setVia('')
+          else if (via === 'lxmusic') {
+            var map = new Map()
+            items.forEach(function (track) {
+              var match = mpLxTransferChoice(track, platforms)
+              if (match) map.set(track.path, match)
+            })
+            setChoices(map)
+          }
+        }
       }).catch(function (e) { if (active) setError(errorText(e)) })
     return function () { active = false; serial.current++ }
   }, [attempt])
@@ -200,11 +222,11 @@ function P3TransferDialog(props) {
       if (props.playlist) {
         if (!await patchPlaylist(props.playlist.id, {
           expectedUpdatedAt: props.playlist.updatedAt, replacePaths: draft.trackPaths, onlineEntries: draft.onlineEntries,
-          imported: draft.imported, links: draft.links,
+          imported: draft.imported, links: draft.links, refreshScope: props.scope, playVia: via,
         })) return
       } else {
         await postJson(API + 'playlists', { name: name.trim(), trackPaths: draft.trackPaths, onlineEntries: draft.onlineEntries,
-          origin: { provider: provider, id: props.id, scope: props.scope, imported: draft.imported, links: draft.links } })
+          origin: { provider: provider, id: props.id, name: props.name, savedAt: Date.now(), playVia: via, scope: props.scope, imported: draft.imported, links: draft.links } })
         await loadPlaylists()
       }
       showToast(t('settings.saved'))

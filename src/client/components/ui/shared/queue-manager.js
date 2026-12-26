@@ -17,9 +17,10 @@ function queuePlaylistDraft(queue, providers) {
       var ref = entry.song.sourceRef
       if (track.path !== 'online:' + track.onlineProvider + ':' + ref.mediaId) return
       var nas = track.onlineProvider === 'navidrome' || track.onlineProvider === 'fnmusic'
-      var scope = nas && (track.libraryScope || providers?.[track.onlineProvider]?.libraryScope)
+      var scope = nas && (track.libraryScope ?? providers?.[track.onlineProvider]?.libraryScope)
       if (nas && providers && !scope) return
-      online.push({ ...(scope ? { libraryScope: scope } : {}), provider: track.onlineProvider, id: ref.mediaId, title: track.title || '',
+      var blocked = track.unavailable && !['account','source-off','source-missing','navidrome-unconfigured','matching-only'].includes(track.unavailableReason)
+      online.push({ ...(blocked ? { unavailable: true, unavailableReason: track.unavailableReason } : {}), ...(scope ? { libraryScope: scope } : {}), provider: track.onlineProvider, id: ref.mediaId, title: track.title || '',
         artist: track.artist || '', album: track.album || '', durationSec: Number(track.durationSec) || 0 })
     }
     paths.add(track.path)

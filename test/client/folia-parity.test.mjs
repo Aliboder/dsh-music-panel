@@ -394,3 +394,44 @@ test('删除后过滤新请求中的旧数据，返回时恢复快照，更新�
   ctx.invalidateProviderPlaylists('qq')
   assert.equal(ctx.playlistCache.size,0)
 })
+
+test('原版 JSON 保留换源关系，不泄露账号，移动文件再刷新仍为同一条目', async t => {
+  const ctx = transferHarness()
+  const dir = await mkdtemp(join(tmpdir(),'music-cross-'))
+  t.after(()=>rm(dir,{recursive:true,force:true}))
+  const store = createPlaylists({dir})
+  const tracks = ['5','6'].map(id=>ctx.onlineTrackOf({provider:'netease',id,title:'Title '+id}))
+  const local = { path:'D:/Music/old.mp3', size:30, durationSec:120, title:'old' }
+  const draft = ctx.mpTransferDraft(tracks,null,[],new Map([[tracks[0].path,local]]))
+  const origin = {provider:'netease',id:'91',scope:ctx.mpTransferScope('netease'),playVia:'local',
+    imported:draft.imported,links:draft.links,token:'sensitive'}
+  const text = ctx.mpWritePlaylist('list',[local,tracks[1]],origin).content
+  assert.doesNotMatch(text,/sensitive|ffffffffff|D:\/Music/)
+  const imported = ctx.mpPortablePlaylist(text,[ctx.mpLocalMatchHint(local)],ctx.mpLibraryTools())
+  assert.equal(imported.origin.scope,'unconfirmed')
+  assert.equal(imported.origin.playVia,'local')
+  assert.equal(imported.origin.links[0].key,tracks[0].path)
+  const list = await store.create('list',imported.trackPaths,imported.onlineEntries,imported.origin)
+  const to = 'E:/Albums/new.mp3'
+  const moved = await store.update(list.id,{expectedUpdatedAt:list.updatedAt,replacePaths:[to,tracks[1].path],relink:{from:local.path,to}})
+  assert.equal(moved.origin.links[0].path,to)
+  assert.ok(moved.origin.imported.includes(to))
+  const next = ctx.mpTransferDraft(tracks,moved,[{...local,path:to},tracks[1]],new Map())
+  assert.deepEqual(Array.from(next.trackPaths),[to,tracks[1].path])
+  const refreshed = await store.update(list.id,{expectedUpdatedAt:moved.updatedAt,replacePaths:next.trackPaths,refreshScope:origin.scope})
+  assert.equal(refreshed.origin.scope,origin.scope)
+  assert.ok(refreshed.origin.refreshedAt)
+})
+
+test('下架状态从转存到歌单重读不丢失',async t=>{
+  const ctx = transferHarness()
+  const dir = await mkdtemp(join(tmpdir(),'music-unavail-'))
+  t.after(()=>rm(dir,{recursive:true,force:true}))
+  const song = ctx.onlineTrackOf({provider:'netease',id:'85',unavailable:true,unavailableReason:'taken-down'})
+  const draft = ctx.mpTransferDraft([song],null,[],new Map())
+  await createPlaylists({dir}).create('offline',draft.trackPaths,draft.onlineEntries)
+  const [list] = await createPlaylists({dir}).list()
+  const row = ctx.playlistTracks(list)[0]
+  assert.equal(row.unavailable,true)
+  assert.equal(row.unavailableReason,'taken-down')
+})

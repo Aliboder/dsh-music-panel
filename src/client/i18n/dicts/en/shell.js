@@ -66,6 +66,7 @@ var MP_I18N_EN_SHELL = {
     'library.excludedFile': "Ignored or hidden",
     'library.pendingFile': "Waiting for scan",
     'library.noMissing': "No missing files confirmed. All entries kept.",
+    'library.originPrompt': "Read {source} · {name} ({id}) using this account? The source from the file is linked only when you save.",
     'library.missingFile': "Missing file",
     'library.sourceOff': "Source disabled",
     'library.sourceMissing': "Source unavailable",

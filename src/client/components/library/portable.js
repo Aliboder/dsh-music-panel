@@ -49,16 +49,23 @@ function mpPortablePlaylist(text, tracks, tools) {
   var index = tools.buildFoliaLocalMatchIndex(tracks)
   var paths = new Set()
   var online = []
+  var origin = file.origin && {
+    provider: file.origin.sourceId, id: file.origin.collectionId, name: file.origin.name,
+    savedAt: file.origin.savedAt, refreshedAt: file.origin.refreshedAt, playVia: file.origin.playVia,
+    collectionType: file.origin.collectionType, scope: 'unconfirmed', imported: [], links: [],
+  }
   var skip = file.invalidCount + file.mismatchedIdCount
   for (var entry of file.entries) {
     var row = mpReadPortable(entry, index, tools)
     if (!row || paths.has(row.path)) { skip++; continue }
     paths.add(row.path)
+    if (origin && entry.fromOrigin) origin.imported.push(row.path)
+    if (origin && entry.originalKey) origin.links.push({ path: row.path, key: entry.originalKey })
     if (row.online) {
       online.push(row.online)
     }
   }
-  return { name: file.name, trackPaths: Array.from(paths), onlineEntries: online, skipped: skip }
+  return { name: file.name, trackPaths: Array.from(paths), onlineEntries: online, skipped: skip, ...(origin ? { origin: origin } : {}) }
 }
 
 function mpSaveLibraryFile(name, suffix, text) {
@@ -71,15 +78,27 @@ function mpSaveLibraryFile(name, suffix, text) {
   } finally { setTimeout(function () { URL.revokeObjectURL(url) }, 3000) }
 }
 
-function mpWritePlaylist(name, tracks) {
+function mpWritePlaylist(name, tracks, origin) {
   tracks = tracks.filter(function (row) { return row && (row.onlineProvider || !row.unavailable) })
-  var entries = tracks.map(mpPortableEntry).filter(Boolean)
+  var imported = new Set(origin?.imported)
+  var links = new Map((origin?.links || []).map(function (row) { return [row.path, row.key] }))
+  var entries = tracks.map(function (track) {
+    var entry = mpPortableEntry(track)
+    if (entry && imported.has(track.path)) entry.fromOrigin = true
+    if (entry && links.has(track.path)) entry.originalKey = links.get(track.path)
+    return entry
+  }).filter(Boolean)
+  var source = origin && {
+    sourceId: origin.provider, collectionId: origin.id, name: origin.name || name,
+    savedAt: origin.savedAt || Date.now(), refreshedAt: origin.refreshedAt,
+    playVia: origin.playVia, collectionType: origin.collectionType,
+  }
   var songs = tracks.filter(function (track) { return track && !track.onlineProvider }).map(mpLocalHint)
-  return mpLibraryTools().serializeFoliaPlaylistFile({ entries: entries, name: name, createdAt: Date.now() }, songs)
+  return mpLibraryTools().serializeFoliaPlaylistFile({ entries: entries, name: name, origin: source, createdAt: Date.now() }, songs)
 }
 
-function mpExportPortable(name, tracks, count) {
-  var output = mpWritePlaylist(name, tracks)
+function mpExportPortable(name, tracks, count, origin) {
+  var output = mpWritePlaylist(name, tracks, origin)
   if (output.exportedCount) mpSaveLibraryFile(name, '.folia-playlist.json', output.content)
   showToast(t('library.exported', { count: output.exportedCount, skip: (count || tracks.length) - output.exportedCount }))
 }

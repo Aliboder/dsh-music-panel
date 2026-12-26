@@ -11,6 +11,14 @@ const result = await build({
   plugins: [{
     name: 'unused-desktop-imports',
     setup(build) {
+      // Folia 写出本地替代项的 originalKey，但默认读回时只给在线项保留它。
+      // DSH 支持原歌换成本地文件，沿用下一行相同的 ENTRY_KEY 校验。
+      build.onLoad({ filter: /foliaPlaylistFile\.ts$/ }, async ({ path }) => {
+        const text = await readFile(path, 'utf8')
+        const gate = "if (song.source === 'local') return { ...song, ...common };"
+        if (!text.includes(gate)) throw Error('请复核 Folia 本地替代项解析')
+        return { loader: 'ts', contents: text.replace(gate, '') }
+      })
       build.onResolve({ filter: /^\.\/db$/ }, ({ path, importer }) =>
         importer.endsWith('localLibraryDirectoryTree.ts') ? { path, external: true, sideEffects: false } : undefined)
       // 复用原版记录算法，沿用 DSH 的存储键和清理范围。
