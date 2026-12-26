@@ -411,6 +411,12 @@ export async function checkArtistDetails(page) {
     await artist.waitFor()
     const meta = page.locator('.mpv3-hero-meta')
     assert.match(await meta.innerText(), /48:00/)
+    for (const width of [357, 790]) {
+      await page.setViewportSize({ width, height: 666 })
+      const sizes = await page.locator('.mpv3-album-artist').evaluateAll(links =>
+        links.map(link => link.offsetHeight / parseFloat(getComputedStyle(link).lineHeight)))
+      assert.ok(sizes.length === 2 && sizes.every(lines => lines < 2), '并排的短歌手名不应折成单字两行')
+    }
     await artist.click()
     await page.waitForFunction(() => panel.p3RouteStore.get().param === 'b')
     const preview = page.locator('.mpv3-artist-preview')
