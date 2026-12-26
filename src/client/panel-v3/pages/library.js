@@ -233,7 +233,7 @@ function p3PlayAlbumCard(item) {
 function P3AlbumsPage(props) {
   if (props.route.source !== 'local') return h(P3OnlineAlbumsPage, props)
   var albums = p3LocalAlbums(props.library, props.prefs, props.route.query)
-  var search = props.route.page === 'search'
+  var search = props.route.page === 'search' || props.route.page === 'searchAlbums'
   return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs,
     header: search ? p3SearchGridHead(props.route.query, albums.length, 'p3.unitAlbum') : null },
     search && !albums.length ? p3SearchNoMatch('disc') : albums.length === 0

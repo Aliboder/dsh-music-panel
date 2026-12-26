@@ -26,6 +26,21 @@ function p3NavCaptureScroll() {
     query: view?.querySelector('.mpv3-list-search input')?.value || '',
   }
   var active = document.activeElement
+  var shelf = view?.querySelector('.mpv3-hrow')
+  if (shelf) {
+    var cards = shelf.querySelectorAll('.mpv3-hcard')
+    var focused = shelf.contains(active) && active.matches('.mpv3-hcard')
+    var start = shelf.getBoundingClientRect().left
+    // 只量一张卡的宽度，按等宽列求出当前页起点，避免滚到末尾后遍历所有封面。
+    var width = (cards[0]?.offsetWidth || 0) + (parseFloat(getComputedStyle(shelf).columnGap) || 0)
+    var card = focused ? active : cards[Math.round(shelf.scrollLeft / (width || 1))]
+    position.shelf = {
+      count: cards.length, left: shelf.scrollLeft, focused: focused,
+      key: card?.querySelector('[data-mp-album]')?.dataset.mpAlbum,
+      offset: card ? card.getBoundingClientRect().left - start : 0,
+      all: active?.matches('.mpv3-album-all'),
+    }
+  }
   if (!view?.contains(active)) return position
   var entry = active.closest('.mpv3-row, [data-mp-entry]')
   if (!entry) return position
@@ -90,7 +105,13 @@ function p3RestoreStaticPosition(main, position) {
   return function () { observer.disconnect() }
 }
 
+// 在线列表可能延迟返回。用户已经继续输入时，不能抢走输入框的焦点。
+function p3CanRestoreFocus() {
+  return !document.activeElement?.matches('input, textarea, [contenteditable="true"], [role="textbox"]')
+}
+
 function p3RestoreEntryFocus(entry, position) {
+  if (!p3CanRestoreFocus()) return
   var target
   if (entry.dataset.path === position.path) {
     if (position.artist) target = Array.from(entry.querySelectorAll('.mpv3-artist-link')).find(function (button) { return button.title === position.artist })

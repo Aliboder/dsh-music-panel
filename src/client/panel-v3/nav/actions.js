@@ -80,6 +80,7 @@ function p3SelectSearchSource(source) {
 function p3SetSearchKind(kind) {
   p3SearchStore.set({ scroll: 0 })
   p3SearchKindStore.set(function () { return kind })
+  if (p3RouteStore.get().restore) p3SyncRoute({ scroll: false })
   p3SaveNav()
 }
 

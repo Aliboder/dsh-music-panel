@@ -464,3 +464,43 @@ export async function checkArtistDetails(page) {
     })
   }
 }
+
+export async function checkSearchReturn(page) {
+  await page.setViewportSize({ width: 628, height: 646 })
+  await page.evaluate(() => {
+    seedMusic()
+    panel.p3SelectBrowseTab('songs')
+    const { tracks } = panel.libraryStore.get()
+    panel.libraryStore.set({ tracks: Array.from({ length: 34 }, (_, i) => ({
+      ...tracks[i % tracks.length], title: '候鸟 ' + i, artist: '候鸟', album: '飞行日志 ' + String(i + 1).padStart(2, '0'),
+      path: 'D:/Music/search-' + i + '.flac',
+    })) })
+    panel.p3SetSearchQuery('候鸟')
+  })
+  const shelf = page.locator('.mpv3-hrow')
+  const cards = shelf.locator('.mpv3-hcard')
+  const left = () => shelf.evaluate(el => el.scrollLeft)
+  await shelf.evaluate(el => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }))
+  await cards.nth(16).scrollIntoViewIfNeeded()
+  await cards.nth(16).focus()
+  const title = await cards.nth(16).getAttribute('title')
+  const before = await left()
+  assert.ok(before > 0)
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => panel.p3RouteStore.get().page === 'album')
+  await page.evaluate(() => panel.p3GoBack())
+  await page.waitForFunction(title => document.activeElement.title === title, title)
+  assert.ok(Math.abs(await left() - before) < 2)
+  await page.keyboard.press('ArrowRight')
+  assert.ok(await cards.nth(17).evaluate(el => document.activeElement === el))
+  await page.locator('.mpv3-album-all').click()
+  await page.waitForFunction(() => document.querySelectorAll('.mpv3-grid .mpv3-card').length === 34)
+  await page.setViewportSize({ width: 352, height: 646 })
+  await page.evaluate(() => panel.p3GoBack())
+  await page.waitForFunction(() => document.activeElement.matches('.mpv3-album-all'))
+  assert.ok(await left() > 0, '从全部专辑返回保留专辑栏位置')
+  await page.evaluate(() => panel.p3SetSearchQuery('飞行日志'))
+  await page.waitForFunction(() => document.querySelectorAll('.mpv3-hcard').length === 12)
+  assert.equal(await left(), 0, '输入新的搜索词，从第一张专辑开始')
+  await page.evaluate(() => { panel.p3SetSearchQuery(''); seedMusic(); panel.p3SelectBrowseTab('songs') })
+}

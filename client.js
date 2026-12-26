@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "8de5cd065add"
+    var CLIENT_BUILD = "2f196d18d282"
 
     // ── src/client/app/runtime.js
     /**
@@ -58726,6 +58726,21 @@ window.__ModuleLoader__.load({
         query: view?.querySelector('.mpv3-list-search input')?.value || '',
       }
       var active = document.activeElement
+      var shelf = view?.querySelector('.mpv3-hrow')
+      if (shelf) {
+        var cards = shelf.querySelectorAll('.mpv3-hcard')
+        var focused = shelf.contains(active) && active.matches('.mpv3-hcard')
+        var start = shelf.getBoundingClientRect().left
+        // 只量一张卡的宽度，按等宽列求出当前页起点，避免滚到末尾后遍历所有封面。
+        var width = (cards[0]?.offsetWidth || 0) + (parseFloat(getComputedStyle(shelf).columnGap) || 0)
+        var card = focused ? active : cards[Math.round(shelf.scrollLeft / (width || 1))]
+        position.shelf = {
+          count: cards.length, left: shelf.scrollLeft, focused: focused,
+          key: card?.querySelector('[data-mp-album]')?.dataset.mpAlbum,
+          offset: card ? card.getBoundingClientRect().left - start : 0,
+          all: active?.matches('.mpv3-album-all'),
+        }
+      }
       if (!view?.contains(active)) return position
       var entry = active.closest('.mpv3-row, [data-mp-entry]')
       if (!entry) return position
@@ -58790,7 +58805,13 @@ window.__ModuleLoader__.load({
       return function () { observer.disconnect() }
     }
 
+    // 在线列表可能延迟返回。用户已经继续输入时，不能抢走输入框的焦点。
+    function p3CanRestoreFocus() {
+      return !document.activeElement?.matches('input, textarea, [contenteditable="true"], [role="textbox"]')
+    }
+
     function p3RestoreEntryFocus(entry, position) {
+      if (!p3CanRestoreFocus()) return
       var target
       if (entry.dataset.path === position.path) {
         if (position.artist) target = Array.from(entry.querySelectorAll('.mpv3-artist-link')).find(function (button) { return button.title === position.artist })
@@ -59057,6 +59078,7 @@ window.__ModuleLoader__.load({
     function p3SetSearchKind(kind) {
       p3SearchStore.set({ scroll: 0 })
       p3SearchKindStore.set(function () { return kind })
+      if (p3RouteStore.get().restore) p3SyncRoute({ scroll: false })
       p3SaveNav()
     }
 
@@ -62520,7 +62542,7 @@ window.__ModuleLoader__.load({
     function P3AlbumsPage(props) {
       if (props.route.source !== 'local') return h(P3OnlineAlbumsPage, props)
       var albums = p3LocalAlbums(props.library, props.prefs, props.route.query)
-      var search = props.route.page === 'search'
+      var search = props.route.page === 'search' || props.route.page === 'searchAlbums'
       return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs,
         header: search ? p3SearchGridHead(props.route.query, albums.length, 'p3.unitAlbum') : null },
         search && !albums.length ? p3SearchNoMatch('disc') : albums.length === 0
@@ -64292,8 +64314,8 @@ window.__ModuleLoader__.load({
 
     function P3SearchMatch(props) {
       return h(Button, { variant: 'ghost', className: cx('mpv3-match', props.className),
-        title: [props.name, props.subtitle].filter(Boolean).join(' · '), onClick: props.onClick },
-        h('span', { className: 'mpv3-match-line' },
+        tabIndex: props.tabIndex, title: [props.name, props.subtitle].filter(Boolean).join(' · '), onClick: props.onClick },
+        h('span', { className: 'mpv3-match-line', 'data-mp-album': props.albumKey },
           h('span', { className: cx('mpv3-match-art', props.round && 'is-round') },
             h(P3Artwork, { src: props.cover, initial: props.round ? p3Initial(props.name) : undefined, size: 20 })),
           h('span', { className: 'mpv3-match-text' },
@@ -64314,7 +64336,9 @@ window.__ModuleLoader__.load({
     // 用一整页卡片作步长，滚动时只更新这个分区，避免重建歌曲列表。
     function P3SearchAlbums(props) {
       var row = useRef(null)
-      var [limit, setLimit] = useState(12)
+      var saved = props.restore?.shelf
+      var [limit, setLimit] = useState(Math.max(12, saved?.count || 0))
+      var [index, setIndex] = useState(0)
       var [hidden, setHidden] = useState({ before: false, after: false })
       var albums = props.albums
       var measure = useCallback(function () {
@@ -64325,6 +64349,29 @@ window.__ModuleLoader__.load({
           return current.before === before && current.after === after ? current : { before: before, after: after }
         })
       }, [])
+      // 沿用 Folia ExploreParts.useRow 在布局阶段复位的时机。按专辑标识找回原卡片，
+      // 窗口变窄时把偏移限制在能看清整张卡片的范围内，避免平滑滚动从头扫过。
+      var restored = useRef(false)
+      useLayoutEffect(function () {
+        var element = row.current
+        if (!element || !saved || restored.current) return
+        restored.current = true
+        var match = saved.key && Array.from(element.querySelectorAll('[data-mp-album]')).find(function (node) {
+          return node.dataset.mpAlbum === saved.key
+        })
+        var card = match ? match.closest('.mpv3-hcard') : null
+        var left = saved.left
+        if (card) {
+          var offset = Math.max(0, Math.min(saved.offset, element.clientWidth - card.offsetWidth))
+          left = element.scrollLeft + card.getBoundingClientRect().left - element.getBoundingClientRect().left - offset
+          setIndex(Array.prototype.indexOf.call(element.children, card))
+        }
+        element.scrollTo({ left: left, behavior: 'instant' })
+        if (props.restore.focus && p3CanRestoreFocus()) {
+          if (saved.all) element.parentNode.querySelector('.mpv3-album-all')?.focus({ preventScroll: true })
+          else if (saved.focused && card) card.focus({ preventScroll: true })
+        }
+      }, [saved, props.restore])
       useLayoutEffect(function () {
         measure()
         if (!row.current || typeof ResizeObserver === 'undefined') return
@@ -64341,22 +64388,27 @@ window.__ModuleLoader__.load({
       function onScroll(event) {
         var el = event.currentTarget
         measure()
+        if (!el.contains(document.activeElement)) {
+          var width = (el.firstElementChild?.offsetWidth || 0) + (parseFloat(getComputedStyle(el).columnGap) || 0)
+          if (width > 0) setIndex(Math.min(limit - 1, Math.round(el.scrollLeft / width)))
+        }
         if (limit < albums.length && el.scrollLeft + el.clientWidth >= el.scrollWidth - 360) setLimit(limit + 12)
       }
       function moveFocus(event) {
-        if (event.altKey || event.ctrlKey || event.metaKey) return
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home') return
         var active = event.target.closest('.mpv3-hcard')
         if (!active) return
-        var next = event.key === 'ArrowRight' ? active.nextElementSibling : active.previousElementSibling
+        var next = event.key === 'Home' ? row.current.firstElementChild
+          : event.key === 'ArrowRight' ? active.nextElementSibling : active.previousElementSibling
         if (!next) return
         event.preventDefault()
         next.focus({ preventScroll: true })
         var el = row.current
         var item = next.getBoundingClientRect()
         var bounds = el.getBoundingClientRect()
-        if (item.left < bounds.left) el.scrollLeft -= bounds.left - item.left
-        else if (item.right > bounds.right) el.scrollLeft += item.right - bounds.right
+        var delta = item.left < bounds.left ? item.left - bounds.left : Math.max(0, item.right - bounds.right)
+        if (delta) el.scrollBy({ left: delta, behavior: 'instant' })
       }
       return h('div', { className: 'mpv3-search-albums' },
         h('div', { className: 'mpv3-section-head' },
@@ -64367,11 +64419,15 @@ window.__ModuleLoader__.load({
           hidden.before || hidden.after ? h('div', { className: 'mpv3-album-controls' },
             h(IconButton, { icon: 'chevronLeft', title: t('p3.scrollLeft'), disabled: !hidden.before, onClick: function () { scrollRow(-1) } }),
             h(IconButton, { icon: 'chevronRight', title: t('p3.scrollRight'), disabled: !hidden.after, onClick: function () { scrollRow(1) } })) : null),
-        h('div', { className: 'mpv3-hrow', ref: row, onScroll: onScroll, onKeyDown: moveFocus },
-          albums.slice(0, limit).map(function (album) {
+        h('div', { className: 'mpv3-hrow', ref: row, onScroll: onScroll, onKeyDown: moveFocus,
+          onFocus: function (event) {
+            if (event.target.matches('.mpv3-hcard')) setIndex(Array.prototype.indexOf.call(event.currentTarget.children, event.target))
+          } },
+          albums.slice(0, limit).map(function (album, slot) {
             var face = props.face(album)
             return h(P3SearchMatch, {
-              key: face.key, className: 'mpv3-hcard', name: face.name, cover: face.coverSrc, subtitle: face.subtitle,
+              key: face.key, albumKey: face.key, tabIndex: Math.min(index, albums.length - 1) === slot ? 0 : -1,
+              className: 'mpv3-hcard', name: face.name, cover: face.coverSrc, subtitle: face.subtitle,
               onClick: function () { props.onOpen(album) },
             })
           }),
@@ -64480,7 +64536,7 @@ window.__ModuleLoader__.load({
           h(P3Empty, { icon: 'search', title: t('p3.searchNoResult'), hint: t('p3.searchNoResultHint'), actions: backAction }))
       }
 
-      var artistRow = bestArtist ? h('div', { className: 'mpv3-search-artist' },
+      var artistRow = bestArtist ? h('div', { className: 'mpv3-search-artist', 'data-mp-entry': 'artist:' + (bestArtist.id || bestArtist.name) },
         h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.artist'))),
         h(P3SearchMatch, {
           name: bestArtist.name, round: true, cover: artistCover,
@@ -64509,10 +64565,9 @@ window.__ModuleLoader__.load({
 
       // 「查看全部」：作为导航栈的一层推进去（和专辑/歌手页同一套返回逻辑）。
       function openAllAlbums() {
-        if (local) return p3SetSearchKind('album')
         p3PushCollection({
           type: 'searchAlbums',
-          source: 'online',
+          source: local ? 'local' : 'online',
           provider: source,
           id: 'searchAlbums:' + query,
           param: 'searchAlbums:' + query,
@@ -64524,7 +64579,7 @@ window.__ModuleLoader__.load({
 
       var albumCount = Number(albumState.total) || albums.length
       var albumRow = canAlbums && albums.length ? h(P3SearchAlbums, {
-        key: albumKey, albums: albums, count: albumCount, hasMore: albumState.hasMore,
+        key: albumKey, restore: route.restore, albums: albums, count: albumCount, hasMore: albumState.hasMore,
         face: albumFace, onOpen: openAlbum, onOpenAll: openAllAlbums,
       }) : null
 
@@ -64705,7 +64760,7 @@ window.__ModuleLoader__.load({
       if (route.page === 'playlist') return h(P3PlaylistPage, props)
       if (route.page === 'search' && route.source === 'lxmusic') return h(P3LxSearchPage, props)
       if (route.page === 'search') return h(P3CollectionSearch, props)
-      if (route.page === 'searchAlbums') return h(P3SearchAlbumsPage, props)
+      if (route.page === 'searchAlbums') return h(route.source === 'local' ? P3AlbumsPage : P3SearchAlbumsPage, props)
       return h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Empty, { icon: 'search', title: t('p3.pageMissing') }))
     }
 
