@@ -493,7 +493,7 @@ async function checkPlayerBar(page) {
     const bar = page.locator('.mpv3-player')
     for (const theme of ['light','dark']) {
       await page.emulateMedia({colorScheme:theme})
-      for (const width of [320,401,560,561,760,761,1000,1001,1376]) {
+      for (const width of [320,360,361,420,421,480,481,760,880,881,1080,1081,1376]) {
         await page.evaluate(([w,t]) => mountBar(w,false,t),[width,theme])
         await page.waitForFunction(w => document.querySelector('.mpv3-player')?.offsetWidth === w,width,{timeout:3000})
         const issues = await bar.evaluate(node => {
@@ -511,9 +511,11 @@ async function checkPlayerBar(page) {
               }
             }
           }
-          const play = bounds(node.querySelector('.mpv3-player-play'))
-          if (Math.abs(play.x+play.width/2-rect.x-rect.width/2)>1) problems.push('off-center')
-          if (node.querySelector('.mp-seek').offsetWidth < 110) problems.push('seek too short')
+          const controls = bounds(node.querySelector('.mpv3-player-center'))
+          const timeline = bounds(node.querySelector('.mpv3-player-seek'))
+          if (controls.right >= timeline.left || Math.abs(controls.y+controls.height/2-timeline.y-timeline.height/2)>1) problems.push('timeline not beside controls')
+          if (rect.height > (rect.width > 880 ? 64 : 86)) problems.push('bar too tall')
+          if (node.querySelector('.mp-seek').offsetWidth < (rect.width <= 360 ? 78 : 110)) problems.push('seek too short')
           return problems
         })
         assert.deepEqual(issues,[],theme+' '+width+'px '+JSON.stringify(issues))
@@ -539,7 +541,7 @@ async function checkPlayerBar(page) {
     await page.locator('.mpv3-player.is-empty').waitFor({timeout:3000})
     assert.equal(await bar.locator('.mpv3-player-play').isDisabled(),true)
     assert.equal(await bar.locator('.mp-seek').count(),0)
-    console.log('播放底栏深浅色、九档宽度、长播客、键盘、音量和空队列通过')
+    console.log('播放底栏深浅色、横排布局与各档宽度、长播客、键盘、音量和空队列通过')
   } finally {
     await page.evaluate(()=>restoreBar())
     await page.setViewportSize(viewport)
