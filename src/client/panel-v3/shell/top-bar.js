@@ -51,6 +51,7 @@ function P3TopBar(props) {
   var [lxPending, setLxPending] = useState('')
   var [draft, setDraft] = useState('')
   var [historyOpen, setHistoryOpen] = useState(false)
+  var [historyChoice, setHistoryChoice] = useState('')
   var [contactOpen, setContactOpen] = useState(false)
   var source = route.source
   var info = p3SourceInfo(source)
@@ -61,7 +62,22 @@ function P3TopBar(props) {
   var loggedIn = p3SourceLoggedIn(source)
   var checking = p3SourceChecking(source)
   var avatarUrl = p3AccountPictureSrc(info.avatarUrl)
-  var history = Array.isArray(prefs.searchHistory) ? prefs.searchHistory : []
+  var history = useMemo(function () {
+    return prefs.searchHistory?.length ? mpLibraryTools().sanitizeSearchHistory(prefs.searchHistory) : []
+  }, [prefs.searchHistory])
+  // Folia 的 buildSearchMatches。回车默认搜索输入的内容，重复的词不再列作历史候选。
+  var typed = history.length ? mpLibraryTools().normalizeSearchHistoryQuery(draft).toLowerCase() : ''
+  var matches = history.filter(function (item) {
+    return !typed || (item.toLowerCase().includes(typed) && item.toLowerCase() !== typed)
+  })
+  var showHistory = historyOpen && matches.length > 0
+  var activeIndex = showHistory ? matches.indexOf(historyChoice) : -1
+  useLayoutEffect(function () {
+    if (!showHistory || !searchRef.current) return
+    var list = searchRef.current.querySelector('.mpv3-history-list')
+    if (activeIndex < 0) list.scrollTop = 0
+    else list.children[activeIndex].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [showHistory, activeIndex, typed])
   var sourceItems = p3SourceList().map(function (item) {
     return {
       key: item.id,
@@ -103,7 +119,8 @@ function P3TopBar(props) {
   // navigate or hit the search APIs; Enter commits, Escape backs out.
   useEffect(function () {
     setDraft(search.open ? String(search.query || '') : '')
-    setHistoryOpen(false)
+    setHistoryChoice('')
+    setHistoryOpen(!search.open && !!searchRef.current && document.activeElement === searchRef.current.querySelector('input'))
   }, [search.open, search.query])
   useEffect(function () {
     if (!historyOpen || typeof document === 'undefined') return undefined
@@ -116,26 +133,24 @@ function P3TopBar(props) {
     }
   }, [historyOpen])
 
-  function searchValue() {
-    return draft
+  function rememberSearch(text) {
+    var next = mpLibraryTools().withSearchHistoryQuery(history, text)
+    if (next.length !== history.length || next.some(function (item, i) { return item !== history[i] })) {
+      setPrefs({ searchHistory: next })
+    }
   }
 
-  function rememberSearch(text) {
-    var value = String(text || '').trim()
-    if (value === '') return
-    var next = [value].concat(
-      (Array.isArray(prefs.searchHistory) ? prefs.searchHistory : []).filter(function (item) {
-        return item !== value
-      }),
-    ).slice(0, 8)
-    setPrefs({ searchHistory: next })
+  function focusField() {
+    var field = searchRef.current?.querySelector('input')
+    if (field) field.focus({ preventScroll: true })
   }
 
   function submitSearch(value) {
-    var text = String(value || '').trim()
+    var text = value.trim()
     if (text === '') return
     setDraft(text)
     setHistoryOpen(false)
+    setHistoryChoice('')
     rememberSearch(text)
     // Folia commits library/search view changes as a transition so a large result
     // list cannot hold up the input frame.
@@ -144,57 +159,67 @@ function P3TopBar(props) {
   }
 
   function onFocusSearch() {
-    if (!search.open && draft.trim() === '' && history.length > 0) setHistoryOpen(true)
+    setHistoryChoice('')
+    setHistoryOpen(history.length > 0)
   }
 
-  function onChangeSearch(event) {
-    var value = event.target.value
+  function onChangeSearch(value) {
     setDraft(value)
-    var empty = value.trim() === ''
-    setHistoryOpen(!search.open && empty && history.length > 0)
-    // Erasing the whole field exits an open result page immediately; everything
-    // else waits for Enter instead of firing a request per keystroke.
-    if (empty && search.open) p3SetSearchQuery('')
+    onFocusSearch()
+    // 清空已提交的搜索才退出结果页。输入联想只读本机历史。
+    if (value.trim() === '' && search.open) p3SetSearchQuery('')
   }
 
   function onSearchKey(event) {
-    // Chinese IME commits with Enter too; never submit the composition.
     if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
     if (event.key === 'Enter') {
       event.preventDefault()
-      submitSearch(draft)
+      if (activeIndex >= 0) pickHistory(historyChoice)
+      else submitSearch(draft)
+    } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && matches.length && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault()
+      var down = event.key === 'ArrowDown'
+      var index = activeIndex < 0 ? (down ? 0 : matches.length - 1) : activeIndex + (down ? 1 : -1)
+      setHistoryOpen(true)
+      setHistoryChoice(matches[index] || '')
     } else if (event.key === 'Escape') {
       event.preventDefault()
-      if (historyOpen) {
+      event.stopPropagation()
+      if (showHistory) {
         setHistoryOpen(false)
-        return
-      }
-      if (p3CanGoBack()) p3GoBack()
-      else setDraft('')
+        setHistoryChoice('')
+      } else if (draft !== (search.open ? search.query : '')) {
+        setDraft(search.open ? search.query : '')
+      } else if (p3CanGoBack()) p3GoBack()
+      else event.target.blur()
     }
   }
 
   function pickHistory(text) {
+    focusField()
     submitSearch(text)
   }
 
   function removeHistory(text) {
-    var next = (Array.isArray(prefs.searchHistory) ? prefs.searchHistory : []).filter(function (item) {
-      return item !== text
-    })
+    var next = mpLibraryTools().withoutSearchHistoryQuery(history, text)
     setPrefs({ searchHistory: next })
+    focusField()
+    setHistoryChoice('')
     if (next.length === 0) setHistoryOpen(false)
   }
 
   function clearHistory() {
     setPrefs({ searchHistory: [] })
+    focusField()
     setHistoryOpen(false)
+    setHistoryChoice('')
   }
 
   function clearSearch() {
     setDraft('')
-    setHistoryOpen(false)
-    if (search.open) p3CloseSearch()
+    focusField()
+    onFocusSearch()
+    if (search.open) p3SetSearchQuery('')
   }
 
   // 菜单和快捷页签共用一次切换，不改变当前搜索词、导航栈或播放队列。
@@ -329,80 +354,45 @@ function P3TopBar(props) {
         if (next === null || next === undefined || !event.currentTarget.contains(next)) setHistoryOpen(false)
       },
     },
-      icon('search', 14),
-      h('input', {
-        id: 'p3-search',
-        type: 'search',
-        value: searchValue(),
-        placeholder: lxSearch || t('p3.searchPlaceholder'),
-        autoComplete: 'off',
-        onFocus: onFocusSearch,
-        onChange: onChangeSearch,
-        onKeyDown: onSearchKey,
-        'aria-label': lxSearch || t('page.search'),
+      h(KitInput, {
+        type: 'search', icon: 'search', className: 'mpv3-search-box',
+        value: draft, placeholder: lxSearch || t('p3.searchPlaceholder'),
+        label: lxSearch || t('page.search'), onChange: onChangeSearch, onKeyDown: onSearchKey,
+        inputProps: {
+          id: 'p3-search', autoComplete: 'off', onFocus: onFocusSearch, onClick: onFocusSearch,
+          role: 'combobox', 'aria-autocomplete': 'list', 'aria-haspopup': 'grid',
+          'aria-expanded': showHistory, 'aria-controls': showHistory ? 'p3-search-recent' : undefined,
+          'aria-activedescendant': activeIndex >= 0 ? 'p3-recent-' + activeIndex : undefined,
+        },
       }),
-      !collection.snapshot && searchValue() !== ''
-        ? h('button', { type: 'button', className: 'mpv3-search-clear', title: t('p3.clearSearch'), onClick: clearSearch }, icon('close', 13))
+      !collection.snapshot && draft !== ''
+        ? h(IconButton, { className: 'mpv3-search-clear', title: t('p3.clearSearch'), icon: 'close', size: 14, onClick: clearSearch })
         : null,
-      historyOpen && !search.open && searchValue().trim() === '' && history.length > 0
-        ? h(
-            'div',
-            {
-              className: 'mpv3-search-history',
-            },
-            h(
-              'div',
-              { className: 'mpv3-search-history-head' },
-              h('span', { className: 'mpv3-search-history-title' }, t('p3.searchHistory')),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'mpv3-search-history-clear',
-                  onMouseDown: function (event) { event.preventDefault() },
-                  onClick: clearHistory,
-                },
-                t('p3.clearSearchHistory'),
-              ),
-            ),
-            h(
-              'div',
-              { className: 'mpv3-search-history-chips' },
-              history.map(function (text) {
-                return h(
-                  'span',
-                  { key: text, className: 'mpv3-search-history-chip' },
-                  h(
-                    'button',
-                    {
-                      type: 'button',
-                      className: 'mpv3-search-history-chip-text',
-                      title: text,
-                      onMouseDown: function (event) { event.preventDefault() },
-                      onClick: function () { pickHistory(text) },
-                    },
-                    text,
-                  ),
-                  h(
-                    'button',
-                    {
-                      type: 'button',
-                      className: 'mpv3-search-history-chip-remove',
-                      title: t('p3.removeSearchHistory'),
-                      'aria-label': t('p3.removeSearchHistory'),
-                      onMouseDown: function (event) { event.preventDefault() },
-                      onClick: function (event) {
-                        event.stopPropagation()
-                        removeHistory(text)
-                      },
-                    },
-                    icon('close', 11),
-                  ),
-                )
-              }),
-            ),
-          )
-        : null,
+      showHistory ? h('div', {
+        className: 'mpv3-search-history',
+        onMouseDown: function (event) { if (event.target.closest('button')) event.preventDefault() },
+        onKeyDown: function (event) {
+          if (event.key !== 'Escape') return
+          event.preventDefault()
+          event.stopPropagation()
+          focusField()
+          setHistoryOpen(false)
+        },
+      },
+        h('div', { className: 'mpv3-search-history-head' },
+          h('span', null, t('p3.searchHistory')),
+          typed ? null : h(Button, { variant: 'ghost', className: 'mpv3-search-history-clear', onClick: clearHistory }, t('p3.clearSearchHistory'))),
+        h('div', { className: 'mpv3-history-list', id: 'p3-search-recent', role: 'grid', 'aria-label': t('p3.searchHistory') },
+          matches.map(function (text, index) {
+            return h('div', { key: text, className: 'mpv3-history-row', role: 'row', 'aria-selected': activeIndex === index },
+              h('div', { role: 'gridcell', id: 'p3-recent-' + index },
+                h(Button, { variant: 'ghost', className: 'mpv3-history-pick', icon: 'clock', title: text,
+                  onClick: function () { pickHistory(text) } }, h('span', null, text))),
+              h('div', { role: 'gridcell' }, h(IconButton, {
+                icon: 'close', size: 13, title: t('p3.removeSearchHistory') + ' · ' + text, className: 'mpv3-history-remove',
+                onClick: function () { removeHistory(text) },
+              })))
+          }))) : null,
     ),
     h(IconButton, { icon: 'settings', size: 16, title: t('page.settings'), onClick: function () { pushLayer('settings') } }),
     contactOpen ? h(P3ContactDialog, { onClose: function () { setContactOpen(false) } }) : null,

@@ -3,6 +3,7 @@
  */
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { runInNewContext } from 'node:vm'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -30,7 +31,18 @@ test('Enter commits and records the query', () => {
   assert.match(shell, /submitSearch\(draft\)/)
   assert.match(shell, /rememberSearch\(text\)/)
   assert.match(shell, /setPrefs\(\{ searchHistory: next \}\)/)
-  assert.match(shell, /\.slice\(0, 8\)/)
+  assert.match(shell, /withSearchHistoryQuery\(history, text\)/)
+})
+
+test('Folia 历史清洗、排序、删除和超长文本规则与搜索框一起生效', () => {
+  const tools = runInNewContext(read('src/client/components/library/tools.bundle.js') + '\ncreateLibraryTools()')
+  const values = tools.sanitizeSearchHistory([null, 1, '  ', 'White   Roses ', 'white roses', ' 林间 ', '简晴'])
+  assert.deepEqual([...values], ['White Roses', '林间', '简晴'])
+  const again = tools.withSearchHistoryQuery(values, ' white  roses')
+  assert.deepEqual([...again], ['white roses', '林间', '简晴'])
+  assert.deepEqual([...tools.withoutSearchHistoryQuery(again,'WHITE  ROSES')], ['林间', '简晴'])
+  assert.deepEqual([...tools.withSearchHistoryQuery(again, '长'.repeat(101))], [...again])
+  assert.equal(tools.sanitizeSearchHistory(Array.from({length: 30}, (_,i)=>String(i))).length, 12)
 })
 
 test('recent searches render as a selectable dropdown with a clear action', () => {

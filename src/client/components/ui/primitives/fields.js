@@ -91,6 +91,7 @@ function KitInput(props) {
     return h(
       HostInput,
       {
+        ...props.inputProps,
         value: value,
         type: props.type || 'text',
         placeholder: props.placeholder || '',
@@ -110,6 +111,7 @@ function KitInput(props) {
     { className: cx('mp-kit-input-wrap', props.className) },
     props.icon ? icon(props.icon, 15) : null,
     h('input', {
+      ...props.inputProps,
       className: 'mp-kit-input',
       type: props.type || 'text',
       value: value,

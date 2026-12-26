@@ -41,3 +41,4 @@ export { createLocalMetadataCoverLane } from '../../folia/src/services/localMeta
 export { localCollectionCoverKey, resolveLocalCollectionCover, resolveLocalCollectionPosterFolder, buildCoverPicks } from '../../folia/src/library/core/collection/cover/localCollectionCover'
 export { buildSettingsSearchEntries, searchSettings } from '../../folia/src/components/modal/settings/navigation/settingsNavSearch'
 export { orderRows, rowStatus } from '../../folia/src/components/login/platformRows'
+export { normalizeSearchHistoryQuery, sanitizeSearchHistory, withSearchHistoryQuery, withoutSearchHistoryQuery } from '../../folia/src/utils/searchHistory'

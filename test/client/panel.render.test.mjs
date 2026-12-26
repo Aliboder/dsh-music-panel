@@ -594,7 +594,7 @@ assert.ok(internals.p3Tabs('navidrome').indexOf('artists') >= 0, 'Navidrome expo
     assert.equal(internals.p3RouteStore.get().query, '晴天')
     assert.equal(internals.onlineStore.get().provider, 'lxmusic')
     assert.equal(platformTabs()[1].props['aria-selected'], 'true')
-    assert.equal(nodesWithClass(bar(), 'mpv3-search')[0].children.find(child => child?.type === 'input').props.placeholder, '在网易云搜索')
+    assert.equal(nodesWithClass(bar(), 'mpv3-search-box')[0].children.find(child => child?.type === 'input').props.placeholder, '在网易云搜索')
   } finally { globalThis.fetch = original }
   internals.onlineStore.set({ providers: { lxmusic: { ...platformInfo, platforms: ['kg'] } } })
   assert.equal(nodesWithClass(bar(), 'mpv3-lx-platforms').length, 0)
