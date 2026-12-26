@@ -130,7 +130,9 @@ function createOnlineTab(deps) {
                       var address = row.querySelector('input[type=url]')
                       if (!address) return
                       address.focus({ preventScroll: true })
-                      row.scrollIntoView({ block: 'start', inline: 'nearest' })
+                      var body = row.closest('.mp-sheet-body')
+                      var head = body.querySelector('.mp-set-page-head')
+                      body.scrollTop += row.getBoundingClientRect().top - head.getBoundingClientRect().bottom - 8
                     })
                   },
                   children: t('online.navidromeConnect'),

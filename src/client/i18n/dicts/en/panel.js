@@ -5,6 +5,7 @@
  */
 
 var MP_I18N_EN_PANEL = {
+    'p3.albumsFailed': "Couldn’t load albums",
     'settings.find': "Search settings",
     'settings.findCount': "{n} results",
     'settings.noHits': "No matching settings",

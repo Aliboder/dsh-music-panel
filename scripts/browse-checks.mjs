@@ -223,6 +223,17 @@ async function checkRecentSearches(page) {
 
 async function checkSearchLayout(page) {
   const field = page.locator('#p3-search')
+  await field.fill('1')
+  await field.press('Enter')
+  const shelf = page.locator('.mpv3-hrow')
+  const controls = page.locator('.mpv3-album-controls button')
+  await shelf.waitFor()
+  await controls.last().click()
+  await page.waitForFunction(() => document.querySelector('.mpv3-hrow')?.scrollLeft > 10)
+  await controls.first().click()
+  await page.waitForFunction(() => document.querySelector('.mpv3-hrow')?.scrollLeft < 1)
+  await shelf.locator('button').first().press('ArrowRight')
+  assert.ok(await shelf.locator('button').nth(1).evaluate(el => el === document.activeElement))
   await field.fill('白川')
   await field.press('Enter')
   const row = page.locator('.mpv3-content .mpv3-row').first()
@@ -264,15 +275,23 @@ async function checkSearch(page) {
   await page.evaluate(() => {
     const before = window.fetch
     window.pagesRequested = []
+    window.albumAttempts = {}
+    window.countSongReads = 0
     window.fetch = async input => {
       const url = new URL(input, location.href)
       if (!url.pathname.endsWith('/online/search')) return before(input)
       const q = url.searchParams.get('q')
       const page = Number(url.searchParams.get('page'))
       if (url.searchParams.get('kind') === 'album') {
+        if (q.startsWith('失败')) {
+          albumAttempts[q] = (albumAttempts[q] || 0) + 1
+          if (albumAttempts[q] === 1) return Response.json({ok:false,error:'test'}, {status:503})
+          return Response.json({ok:true, collections:[{id:'retry', name:'重试后的专辑'}]})
+        }
         if (q === '只有专辑') await new Promise(resolve => { window.finishAlbum = resolve })
         return Response.json({ ok:true, collections:q === '只有专辑' ? [{ id:'1', name:'等待中的专辑' }] : [] })
       }
+      if (q.startsWith('失败')) countSongReads++
       if (q === '漫游') await new Promise(resolve => { window.finishOld = resolve })
       if (q === '新关键字') {
         pagesRequested.push(page)
@@ -280,7 +299,7 @@ async function checkSearch(page) {
       }
       const id = String(Math.min(page, 2))
       const row = { id, title:q + id, artist:'歌手', provider:'netease' }
-      return Response.json({ ok:true, page, results:q === '只有专辑' ? [] : [row, row], hasMore:q === '新关键字' })
+      return Response.json({ ok:true, page, results:q === '只有专辑' || q === '失败空' ? [] : [row, row], hasMore:q === '新关键字' })
     }
     browse(['netease','search',null,'旧关键字'])
   })
@@ -299,6 +318,17 @@ async function checkSearch(page) {
   await retry.waitFor({state:'detached'})
   assert.equal(await rows.count(), 2)
   assert.deepEqual(await page.evaluate(() => pagesRequested), [1,2,2,3], '分页错误要等手动重试，重复页要停止')
+  await page.evaluate(() => panel.p3RouteStore.set({query:'失败有歌'}))
+  const shelfRetry = page.locator('.mpv3-album-failed button')
+  await shelfRetry.waitFor()
+  assert.equal(await rows.count(), 1, '专辑失败不能隐藏歌曲')
+  await shelfRetry.click()
+  await page.getByText('重试后的专辑').first().waitFor()
+  await page.evaluate(() => panel.p3RouteStore.set({query:'失败空'}))
+  const error = page.locator('.mpv3-empty').filter({hasText:'专辑加载失败'})
+  await error.locator('button').click()
+  await page.getByText('重试后的专辑').first().waitFor()
+  assert.equal(await page.evaluate(() => countSongReads), 2, '重试专辑不能重复请求歌曲')
   await page.evaluate(() => panel.p3RouteStore.set({ query:'只有专辑' }))
   await page.waitForFunction(() => typeof window.finishAlbum === 'function' && panel.onlineStore.get().phase === 'ready')
   assert.equal(await page.locator('.mpv3-empty').count(), 0, '专辑仍在加载时不应提前显示无结果')

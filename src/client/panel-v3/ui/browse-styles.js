@@ -31,7 +31,7 @@ P3_CSS += `
 .mpv3-tab-strip[data-scroll] .mpv3-tab-track { mask-image: linear-gradient(to right, transparent, var(--dsw-alias-label-primary) var(--mp-fade-left, 16px), var(--dsw-alias-label-primary) calc(100% - var(--mp-fade-right, 16px)), transparent); }
 .mpv3-tab-strip[data-scroll=left] { --mp-fade-left: 0px; }
 .mpv3-tab-strip[data-scroll=right] { --mp-fade-right: 0px; }
-.mpv3-tab-strip .mp-iconbtn:disabled { opacity: .38; }
+:is(.mpv3-tab-strip,.mpv3-album-controls) .mp-iconbtn:disabled { opacity: .38; cursor: default; background: transparent; }
 .mpv3-tab-track > [role=tablist] { width: max-content; white-space: nowrap; }
 .mpv3-tab-track [role=tab]:focus-visible { outline-offset: -2px; }
 .mpv3-selection-bar > * { flex: none; white-space: nowrap; }
@@ -235,19 +235,37 @@ P3_CSS += `
 .mpv3-matches { display: flex; gap: 20px; padding: 0 6px 14px; }
 .mpv3-matches > * { min-width: 0; }
 .mpv3-search-artist { flex: 0 1 clamp(210px, 29cqi, 330px); }
-.mpv3-search-albums { flex: 1; }
+.mpv3-search-albums { flex: 1; container: album-list / inline-size; }
 .mpv3-search-summary .mpv3-section-head { padding: 0 0 6px; min-height: 28px; align-items: center; }
 .mpv3-search-summary .mpv3-section-head > span { margin-inline-start: 0; }
 .mpv3-search-summary .mpv3-section-head > button { margin-inline-start: auto; }
 .mpv3-search-summary .mpv3-song-head { padding: 0 6px 2px; }
 .mpv3-search-summary .mpv3-section-head strong { font-size: 15px; }
-.mpv3-hrow { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.mpv3-hrow { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .mpv3-matches .mpv3-match {
   min-width: 0; height: auto; padding: 0; width: 100%; text-align: start; scroll-snap-align: start;
-  background: var(--dsw-alias-bg-layer-2); border-radius: var(--dsw-radius-lg); outline-offset: -2px;
+  background: color-mix(in srgb,var(--dsw-alias-label-primary) 3%,var(--dsw-alias-bg-layer-2)); border-radius: var(--dsw-radius-lg); outline-offset: -2px;
 }
-.mpv3-matches .mpv3-hcard { flex: 0 0 min(100%,clamp(222px,24cqi,310px)); }
+.mpv3-matches .mpv3-hcard { flex: 0 0 100%; }
 .mpv3-matches .mpv3-hcard:only-child { flex-basis: min(100%, 380px); }
+.mpv3-album-controls { display: flex; flex: none; gap: 2px; }
+.mpv3-album-controls .mp-iconbtn { width: 26px; height: 26px; }
+.mpv3-album-failed { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--dsw-alias-label-secondary); padding: 0 6px 8px; }
+@media (prefers-reduced-motion: no-preference) { .mpv3-hrow { scroll-behavior: smooth; } }
+@container album-list (min-width: 425px) {
+  .mpv3-hrow .mpv3-hcard:not(:only-child) { flex-basis: calc((100% - 10px) / 2); }
+}
+@container album-list (min-width: 675px) {
+  .mpv3-hrow:has(> :nth-child(3)) .mpv3-hcard:not(:only-child) { flex-basis: calc((100% - 20px) / 3); }
+}
+@container album-list (min-width: 960px) {
+  .mpv3-hrow:has(> :nth-child(4)) .mpv3-hcard:not(:only-child) { flex-basis: calc((100% - 30px) / 4); }
+}
+@container album-list (max-width: 260px) {
+  .mpv3-search-albums .mpv3-section-head { gap: 3px; }
+  .mpv3-search-albums .mpv3-album-all { padding-inline: 3px; white-space: nowrap; }
+  .mpv3-search-albums .mpv3-album-count { display: none; }
+}
 .mpv3-matches .mpv3-match > span { min-width: 0; width: 100%; }
 .mpv3-match-line { box-sizing: border-box; display: flex; align-items: center; width: 100%; min-width: 0; gap: 12px; padding: 10px 12px; }
 .mpv3-match-art { flex: none; width: 54px; height: 54px; border-radius: var(--dsw-radius-sm); overflow: hidden; }
@@ -272,7 +290,7 @@ P3_CSS += `
   .mpv3-match-line > svg { display: none; }
   .mpv3-match-name { font-size: 14px; }
 }
-@container music (max-width: 380px) {
+@container music (max-width: 434px) {
   .mpv3-matches { flex-direction: column; gap: 6px; }
   .mpv3-search-artist { flex-basis: auto; }
   .mpv3-search-summary .mpv3-section-head { min-height: 22px; padding-bottom: 4px; }

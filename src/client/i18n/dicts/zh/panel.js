@@ -5,6 +5,7 @@
  */
 
 var MP_I18N_ZH_PANEL = {
+    'p3.albumsFailed': "专辑加载失败",
     'settings.find': "搜索设置",
     'settings.findCount': "{n} 项结果",
     'settings.noHits': "没有匹配的设置",

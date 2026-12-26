@@ -76,7 +76,12 @@ function P3TopBar(props) {
     if (!showHistory || !searchRef.current) return
     var list = searchRef.current.querySelector('.mpv3-history-list')
     if (activeIndex < 0) list.scrollTop = 0
-    else list.children[activeIndex].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    else {
+      var choice = list.children[activeIndex].getBoundingClientRect()
+      var bounds = list.getBoundingClientRect()
+      if (choice.top < bounds.top) list.scrollTop -= bounds.top - choice.top
+      if (choice.bottom > bounds.bottom) list.scrollTop += choice.bottom - bounds.bottom
+    }
   }, [showHistory, activeIndex, typed])
   var sourceItems = p3SourceList().map(function (item) {
     return {
