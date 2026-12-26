@@ -297,3 +297,24 @@ test('Folia 自然文件名、修改时间和同名专辑曲序沿用当前列�
     assert.equal(sorted.map(r=>r.trackNumber).join(','),'1,2,10')
   }
 })
+
+test('失效本地行保留在歌单中，导出和播放略过缺失文件', () => {
+  const ctx = libraryHarness('components/library/portable','components/library/m3u')
+  const playlist = {name:'Test',trackPaths:['/absent.mp3','/active.mp3']}
+  ctx.libraryStore.set({tracks:[{path:'/active.mp3',name:'active.mp3',title:'Active',durationSec:100}]})
+  const rows = ctx.playlistTracks(playlist)
+  assert.equal(rows.length,2)
+  const output = ctx.mpWritePlaylist('Test',rows)
+  assert.equal(output.exportedCount,1)
+  assert.ok(!output.content.includes('absent.mp3'))
+  let count
+  ctx.createLibraryTools = ()=>({
+    splitLocalLibraryArtistNames:()=>[],
+    serializeFoliaPlaylistToM3u8:(_,songs)=>{count=songs.length;return {exportedCount:0}},
+  })
+  ctx.p3ExportPlaylist(playlist,rows)
+  assert.equal(count,1)
+  ctx.player = {playList: list=>{count=list.length}}
+  ctx.p3PlayList(rows,0,true)
+  assert.equal(count,1)
+})

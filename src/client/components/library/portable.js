@@ -76,6 +76,7 @@ function mpSaveLibraryFile(name, suffix, text) {
 }
 
 function mpWritePlaylist(name, tracks) {
+  tracks = tracks.filter(function (row) { return row && (row.onlineProvider || !row.unavailable) })
   var entries = tracks.map(mpPortableEntry).filter(Boolean)
   var songs = tracks.filter(function (track) { return track && !track.onlineProvider }).map(mpLocalHint)
   return mpLibraryTools().serializeFoliaPlaylistFile({ entries: entries, name: name, createdAt: Date.now() }, songs)

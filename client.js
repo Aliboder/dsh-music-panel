@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "37da3f09ef8c"
+    var CLIENT_BUILD = "8a1bd1703d0b"
 
     // ── src/client/app/runtime.js
     /**
@@ -38981,6 +38981,7 @@ window.__ModuleLoader__.load({
     }
 
     function mpWritePlaylist(name, tracks) {
+      tracks = tracks.filter(function (row) { return row && (row.onlineProvider || !row.unavailable) })
       var entries = tracks.map(mpPortableEntry).filter(Boolean)
       var songs = tracks.filter(function (track) { return track && !track.onlineProvider }).map(mpLocalHint)
       return mpLibraryTools().serializeFoliaPlaylistFile({ entries: entries, name: name, createdAt: Date.now() }, songs)
@@ -39337,7 +39338,7 @@ window.__ModuleLoader__.load({
     function p3ExportPlaylist(playlist, tracks) {
       var tools = createLibraryTools()
       var entries = playlist.trackPaths.map(function (path) { return { key: 'local:' + path } })
-      var songs = tracks.filter(function (track) { return !track.onlineProvider && !/[\r\n]/.test(track.path) }).map(function (track) {
+      var songs = tracks.filter(function (track) { return !track.unavailable && !track.onlineProvider && !/[\r\n]/.test(track.path) }).map(function (track) {
         return { id: track.path, filePath: track.path, title: track.title, duration: (track.durationSec || 0) * 1000,
           importedMetadata: { artistNames: tools.splitLocalLibraryArtistNames(track.artist) } }
       })

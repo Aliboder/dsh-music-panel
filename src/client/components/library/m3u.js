@@ -87,7 +87,7 @@ function P3ImportPlaylist(props) {
 function p3ExportPlaylist(playlist, tracks) {
   var tools = createLibraryTools()
   var entries = playlist.trackPaths.map(function (path) { return { key: 'local:' + path } })
-  var songs = tracks.filter(function (track) { return !track.onlineProvider && !/[\r\n]/.test(track.path) }).map(function (track) {
+  var songs = tracks.filter(function (track) { return !track.unavailable && !track.onlineProvider && !/[\r\n]/.test(track.path) }).map(function (track) {
     return { id: track.path, filePath: track.path, title: track.title, duration: (track.durationSec || 0) * 1000,
       importedMetadata: { artistNames: tools.splitLocalLibraryArtistNames(track.artist) } }
   })
