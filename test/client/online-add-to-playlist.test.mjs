@@ -82,7 +82,7 @@ assert.match(onlineDialog, /onlineAddPlaylists\(body\.playlists\)/, 'the dialog 
 // keeps its rows in a scrolling list so a long account list is reachable).
 const localDialog = dialogsSrc()
 assert.match(localDialog, /className: 'mp-pick-list'/, 'the local picker scrolls its playlist list')
-assert.match(onlineDialog, /mp-set-card-body mp-pick-list/, 'the online picker scrolls its playlist list')
+for (const dialog of [localDialog, onlineDialog]) assert.match(dialog, /h\(PlaylistPickerBody,/, 'both pickers use the same scrollable list')
 const theme = themeCss()
 const rule = /\.mp-pick-list\{([^}]*)\}/.exec(theme)
 assert.ok(rule !== null, 'the scroll container has a rule')

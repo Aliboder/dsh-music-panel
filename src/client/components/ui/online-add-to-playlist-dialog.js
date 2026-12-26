@@ -69,16 +69,6 @@ async function addOnlineSongs(owner, playlist, rows, report) {
   }
 }
 
-function OnlineNewPlaylistRow(props) {
-  var name = useState('')
-  var value = name[0].trim()
-  return h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-    h(KitInput, { value: name[0], label: t('v2.playlistName'), placeholder: t('v2.playlistName'),
-      disabled: props.busy, onChange: name[1] }),
-    h(Button, { variant: 'outline', size: 'sm', disabled: props.busy || !value,
-      onClick: function () { props.create(value) } }, t('batch.createAdd')))
-}
-
 function OnlineAddToPlaylistDialog(props) {
   var layer = props.layer || {}
   var target = onlineAddTarget(layer.props)
@@ -86,6 +76,9 @@ function OnlineAddToPlaylistDialog(props) {
   var provider = target.provider
   var rows = (layer.props && layer.props.songs) || [song]
   var owner = useState(function () { return onlineAccountSession(provider) })[0]
+  var online = useStore(onlineStore)
+  var current = onlineSessionCurrent(owner)
+  var [reload, setReload] = useState(0)
   var writing = useRef(false)
   var progress = useState('')
 
@@ -104,20 +97,23 @@ function OnlineAddToPlaylistDialog(props) {
 
   useEffect(
     function () {
+      if (!current) return undefined
       if (provider === '') {
         setPhase('error')
         setError(t('sheet.noProvider'))
         return undefined
       }
+      setPhase('loading')
+      setError('')
       var cancelled = false
       getJson(API + 'online/my-playlists?provider=' + encodeURIComponent(provider))
         .then(function (body) {
-          if (cancelled) return
+          if (cancelled || !onlineSessionCurrent(owner)) return
           setPlaylists(onlineAddPlaylists(body.playlists))
           setPhase('ready')
         })
         .catch(function (loadError) {
-          if (cancelled) return
+          if (cancelled || !onlineSessionCurrent(owner)) return
           setPhase('error')
           setError(errorText(loadError))
         })
@@ -125,12 +121,18 @@ function OnlineAddToPlaylistDialog(props) {
         cancelled = true
       }
     },
-    [provider],
+    [provider, current, reload],
   )
 
-  var capabilities = (onlineStore.get().providers[provider] || {}).capabilities || {}
+  var capabilities = online.providers[provider]?.capabilities || {}
+  var items = useMemo(function () {
+    return current ? (playlists || []).map(function (row) {
+      return { row: row, id: row.id, name: String(row.name || ''), count: Number(row.trackCount) || 0,
+        src: p3OnlineCover(row, provider, 'playlist') }
+    }) : []
+  }, [provider, current, playlists])
   async function add(playlist, newName) {
-    if (!song || writing.current) return
+    if (!song || writing.current || !onlineSessionCurrent(owner)) return
     writing.current = true
     setBusy(newName ? 'creating' : String(playlist.id))
     setError('')
@@ -168,64 +170,15 @@ function OnlineAddToPlaylistDialog(props) {
     }
   }
 
-  var body = h(
-    'div',
-    { className: 'mp-set-card' },
-    h(
-      'div',
-      // Same scrolling list as the local picker: the account can hold more playlists than
-      // the dialog is tall (Folia's picker scrolls its list instead of clipping it).
-      { className: 'mp-set-card-body mp-pick-list' },
-      phase === 'loading'
-        ? h('div', { className: 'mp-folder-state' }, h(Spinner), h('span', null, t('sheet.loadingPlaylists')))
-        : null,
-      phase === 'ready' && capabilities.playlistCreate && capabilities.playlistAdd
-        ? h(OnlineNewPlaylistRow, { key: playlists.length, busy: !!busy, create: function (name) { void add(null, name) } })
-        : null,
-      busy && progress[0] ? h('div', { role: 'status' }, progress[0]) : null,
-      error ? h('div', { className: 'mp-online-error' }, error) : null,
-      phase === 'ready' && playlists.length === 0
-        ? h('div', { className: 'mp-folder-state' }, t('sheet.noPlaylists'))
-        : null,
-      phase === 'ready'
-        ? (playlists || []).map(function (playlist) {
-            var playlistId = String(playlist.id)
-            var count = Number(playlist.trackCount) || 0
-            return h(
-              SetRow,
-              {
-                key: playlistId,
-                label: String(playlist.name || ''),
-                desc: count + ' ' + t('v2.songs'),
-              },
-              h(
-                Button,
-                {
-                  variant: 'outline',
-                  size: 'sm',
-                  disabled: busy !== '',
-                  onClick: function () {
-                    add(playlist)
-                  },
-                },
-                busy === playlistId ? t('sheet.saving') : t('online.addToCloudPlaylist'),
-              ),
-            )
-          })
-        : null,
-    ),
-  )
-
-  return h(
-    KitModal,
-    {
-      title: t('online.addToCloudPlaylist') + (rows.length > 1 ? ' · ' + t('batch.selected', { n: rows.length }) : ''),
-      onClose: popLayer,
-      small: true,
-      footer: [
-        h(Button, { key: 'cancel', variant: 'ghost', onClick: popLayer }, t('page.cancel')),
-      ],
-    },
-    body,
-  )
+  // 批量写入中断后仅展示已完成数量。只有读取失败才允许在此原地重试。
+  var canRetry = phase === 'error' && !playlists && provider && current
+  return h(KitModal, {
+    title: t('online.addToCloudPlaylist'), className: 'mp-playlist-picker', small: true, onClose: popLayer,
+  }, h(PlaylistPickerBody, {
+    key: playlists?.length || 0, provider: provider, songs: rows, items: items, busy: busy,
+    phase: current ? phase : 'error', error: current ? error : t('batch.accountChanged'), progress: progress[0],
+    retry: canRetry ? function () { setReload(function (n) { return n + 1 }) } : null,
+    onPick: function (playlist) { void add(playlist) },
+    onCreate: capabilities.playlistCreate && capabilities.playlistAdd ? function (name) { void add(null, name) } : null,
+  }))
 }

@@ -5,6 +5,9 @@
  */
 
 var MP_I18N_ZH_PANEL = {
+    'p3.filterPlaylists': "搜索歌单",
+    'p3.noPlaylistMatch': "没有匹配的歌单",
+    'p3.alreadyInList': "已添加",
     'p3.likedCount': "新增收藏 {n} 首",
     'p3.unlikedCount': "取消收藏 {n} 首",
     'p3.skippedCount': "跳过 {n} 首不可用歌曲",

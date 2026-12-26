@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "6a2c5c16d56b"
+    var CLIENT_BUILD = "2b0747a71817"
 
     // ── src/client/app/runtime.js
     /**
@@ -2676,6 +2676,9 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_PANEL = {
+        'p3.filterPlaylists': "搜索歌单",
+        'p3.noPlaylistMatch': "没有匹配的歌单",
+        'p3.alreadyInList': "已添加",
         'p3.likedCount': "新增收藏 {n} 首",
         'p3.unlikedCount': "取消收藏 {n} 首",
         'p3.skippedCount': "跳过 {n} 首不可用歌曲",
@@ -5382,6 +5385,9 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_PANEL = {
+        'p3.filterPlaylists': "Search playlists",
+        'p3.noPlaylistMatch': "No matching playlists",
+        'p3.alreadyInList': "Added",
         'p3.likedCount': "New favorites · {n}",
         'p3.unlikedCount': "Removed from favorites · {n}",
         'p3.skippedCount': "Unavailable · {n}",
@@ -43141,10 +43147,35 @@ window.__ModuleLoader__.load({
       '.mp-srow-title{font-size:14px;line-height:19px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.mp-srow-sub{font-size:12px;line-height:17px;color:var(--dsw-alias-label-tertiary,#8a8a93);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.mp-srow-meta{font-size:12px;color:var(--dsw-alias-label-tertiary,#8a8a93);font-variant-numeric:tabular-nums;flex:none}',
-      // 「加入歌单」两个弹窗的歌单列表：自己滚，不靠弹窗裁切。上限用视口高度的一半多一点，
-      // 上下留出标题与「新建歌单」那一行；歌单少时高度自然收窄。
-      '.mp-pick-list{max-height:min(56vh,420px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}',
-      '.mp-pick-list > *{flex:none}',
+      '.mp-playlist-picker .mp-kit-body,.mp-playlist-picker .mp-d-body{font-family:var(--dsw-font-family,system-ui,sans-serif)}',
+      '.mp-picker{display:flex;flex-direction:column;gap:12px;min-width:0;max-height:max(260px,min(680px,100dvh - 160px))}',
+      '.mp-pick-summary,.mp-pick-filter,.mp-pick-create,.mp-pick-entry,.mp-pick-stack,.mp-pick-included,.mp-pick-problem,.mp-pick-notice{display:flex;align-items:center;gap:10px;min-width:0}',
+      '.mp-picker>:not(.mp-pick-list){flex:none}',
+      '.mp-pick-summary{padding-bottom:12px;border-bottom:.5px solid var(--dsw-alias-border-l1)}',
+      '.mp-pick-stack{gap:0}',
+      '.mp-pick-art{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:var(--dsw-radius-sm);overflow:hidden;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-tertiary)}',
+      '.mp-pick-art img{width:100%;height:100%;object-fit:cover}',
+      '.mp-pick-stack .mp-pick-art{width:42px;height:42px;box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1)}',
+      '.mp-pick-stack .mp-pick-art+.mp-pick-art{margin-left:-25px}',
+      '.mp-pick-caption{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;flex:1;text-align:start}',
+      '.mp-pick-caption>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:18px;font-size:13px;font-weight:500}',
+      '.mp-pick-caption>span,.mp-pick-included,.mp-pick-notice,.mp-pick-progress{color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:400}',
+      '.mp-pick-summary .mp-pick-caption>strong{font-size:14px}',
+      '.mp-pick-list{min-height:80px;max-height:min(50dvh,390px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-block:4px}',
+      '.mp-picker:has(.mp-pick-filter) .mp-pick-list{height:min(50dvh,390px)}',
+      '.mp-picker .mp-pick-new{min-height:34px}',
+      '.mp-pick-list .mp-pick-row{display:flex;width:100%;height:auto;min-height:50px;padding:7px 8px;box-sizing:border-box}',
+      '.mp-pick-row:focus-visible{outline-offset:-2px}',
+      '.mp-pick-entry{width:100%;flex:1}',
+      '.mp-pick-entry>svg{color:var(--dsw-alias-label-tertiary)}',
+      '.mp-pick-included{gap:4px}',
+      '.mp-pick-filter,.mp-pick-create{gap:6px}',
+      '.mp-pick-filter>:first-child,.mp-pick-create>:first-child{flex:1;min-width:0}',
+      '.mp-pick-create button{white-space:nowrap;flex:none}',
+      '.mp-pick-problem{font-size:13px;line-height:20px;color:var(--dsw-alias-state-error-primary);overflow-wrap:anywhere}',
+      '.mp-pick-problem span{flex:1}',
+      '.mp-pick-notice{min-height:80px;justify-content:center}',
+      '.mp-picker .mp-pick-new{width:100%}',
       '.mp-stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;padding:6px 10px 16px}',
       '.mp-stat-card{padding:14px 16px;border-radius:12px;border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.07));background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04))}',
       '.mp-stat-k{font-size:11px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
@@ -47045,6 +47076,7 @@ window.__ModuleLoader__.load({
       var section = sectionPair[0]
       var setSection = sectionPair[1]
       var modalPair = useState(false)
+      var [pickerOpen, setPickerOpen] = useState(false)
       var modalOpen = modalPair[0]
       var setModalOpen = modalPair[1]
 
@@ -47442,6 +47474,18 @@ window.__ModuleLoader__.load({
               },
               h(IconButton, { icon: 'info', title: t('gallery.caseTooltip') }),
             ),
+            h(GalleryCase, {
+                title: t('library.addLocal'), adapter: 'PlaylistPickerBody', code: 'h(PlaylistPickerBody, { songs, items, onPick })',
+              },
+              h(Button, { icon: 'plus', onClick: function () { setPickerOpen(true) } }, t('v2.newPlaylist')),
+              pickerOpen ? h(KitModal, { title: t('library.addLocal'), small: true, className: 'mp-playlist-picker',
+                onClose: function () { setPickerOpen(false) } }, h(PlaylistPickerBody, {
+                phase: 'ready', songs: [{ title: t('gallery.tabSongs') }],
+                items: Array.from({ length: 8 }, function (_, i) {
+                  return { row: {}, id: i, name: t('v2.playlist') + ' ' + (i + 1), included: i === 1, count: i + 1 }
+                }),
+                onPick: function () { setPickerOpen(false) }, onCreate: function () { setPickerOpen(false) },
+              })) : null),
             h(GalleryCase, {
                 title: t('gallery.caseModal'),
                 adapter: 'KitModal',
@@ -56980,110 +57024,153 @@ window.__ModuleLoader__.load({
     }
 
     // ── src/client/components/ui/dialogs/add-to-playlist.js
-    /**
-     * Split from src/client/components/ui/dialogs.js.
-     */
+    // Folia components/shared/PlaylistSelectionDialog.tsx 的歌曲摘要、筛选和就地新建。
+    // DSH 用自身的 Modal、Input、Button 和封面代理，避免引入上游主题和登录运行时。
+    function PlaylistPickerBody(props) {
+      var [query, setQuery] = useState('')
+      var [name, setName] = useState(null)
+      var container = useRef(null)
+      var list = useRef(null)
+      var returnToNew = useRef(false)
+      var creating = name !== null
+      var busy = !!props.busy
+      var choices = props.items || []
+      var songs = props.songs.filter(Boolean)
+      var first = songs[0] || {}
+      var title = songs.length > 1 ? t('batch.selected', { n: songs.length }) : first.title || first.name || ''
+      var caption = songs.length > 1 ? songs.slice(0, 3).map(function (row) { return row.title || row.name }).filter(Boolean).join(LANG === 'zh' ? '、' : ', ') : first.artist
+      var source = props.provider ? sourceLabelOf(props.provider) : t('page.tabLocal')
+      var needle = query.trim().toLocaleLowerCase()
+      var shown = needle ? choices.filter(function (item) { return item.name.toLocaleLowerCase().includes(needle) }) : choices
+      var searchable = choices.length > 6 || query !== ''
+      var ready = props.phase === 'ready'
+      var covers = Array.from(new Set(songs.slice(0, 3).map(function (song) { return trackCoverSrc(song, 96) }).filter(Boolean)))
+      if (!covers.length) covers = ['']
+      useLayoutEffect(function () {
+        if (list.current) list.current.scrollTop = 0
+      }, [query, ready])
+      useLayoutEffect(function () {
+        if (!ready) return
+        var selector = creating ? '.mp-pick-create input' : returnToNew.current ? '.mp-pick-new' : '.mp-pick-filter input'
+        returnToNew.current = creating
+        container.current?.querySelector(selector)?.focus({ preventScroll: true })
+      }, [creating, ready])
+      function create() {
+        if (busy || !name?.trim()) return
+        props.onCreate(name.trim())
+      }
+      function keys(event) {
+        if (busy || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+        var key = event.key
+        if (key === 'Escape' && (creating || query)) {
+          event.preventDefault()
+          event.stopPropagation()
+          if (creating) {
+            setName(null)
+          } else {
+            setQuery('')
+            container.current.querySelector('.mp-pick-filter input')?.focus()
+          }
+          return
+        }
+        if (event.target.closest('.mp-pick-create')) {
+          if (key === 'Enter' && event.target.tagName === 'INPUT') {
+            event.preventDefault()
+            create()
+          }
+          return
+        }
+        var field = container.current.querySelector('.mp-pick-filter input')
+        var row = event.target.closest('.mp-pick-row')
+        if (!row && event.target !== field) return
+        var fromInput = event.target === field
+        if (!['ArrowDown','ArrowUp'].includes(key) && !(fromInput ? key === 'Enter' : key === 'Home' || key === 'End')) return
+        event.preventDefault()
+        var buttons = Array.from(list.current.querySelectorAll('.mp-pick-row:not(:disabled)'))
+        var index = buttons.indexOf(row)
+        if (key === 'ArrowUp') index = fromInput ? buttons.length - 1 : index - 1
+        else if (key === 'Home') index = 0
+        else if (key === 'End') index = buttons.length - 1
+        else index++
+        if (index < 0 && field) field.focus()
+        else buttons[Math.max(0, Math.min(index, buttons.length - 1))]?.focus()
+      }
+      return h('div', { className: 'mp-picker', ref: container, onKeyDown: keys },
+        h('div', { className: 'mp-pick-summary' },
+          h('div', { className: 'mp-pick-stack' }, covers.map(function (url, i) {
+            return h('span', { key: i, className: 'mp-pick-art' }, h(P3Artwork, { src: url, glyph: 'music', size: 18 }))
+          })),
+          h('div', { className: 'mp-pick-caption' }, h('strong', { title: title }, title),
+            h('span', { title: caption }, [source, caption].filter(Boolean).join(' · ')))),
+        props.phase === 'loading' ? h('div', { className: 'mp-pick-notice', role: 'status' }, h(Spinner), t('sheet.loadingPlaylists')) : null,
+        props.error ? h('div', { role: 'alert', className: 'mp-pick-problem' }, h('span', null, props.error),
+          props.retry ? h(Button, { variant: 'outline', icon: 'refresh', onClick: props.retry }, t('p3.retry')) : null) : null,
+        busy && props.progress ? h('div', { role: 'status', className: 'mp-pick-progress' }, props.progress) : null,
+        ready && searchable ? h('div', { className: 'mp-pick-filter' },
+          h(KitInput, { icon: 'search', value: query, placeholder: t('p3.filterPlaylists'), disabled: busy, onChange: setQuery }),
+          query ? h(IconButton, { icon: 'x', title: t('p3.clearSearch'), disabled: busy, onClick: function () {
+            setQuery('')
+            container.current.querySelector('.mp-pick-filter input')?.focus()
+          } }) : null) : null,
+        ready ? h('div', { className: 'mp-pick-list', ref: list, 'aria-busy': busy },
+          !shown.length ? h('div', { className: 'mp-pick-notice', role: 'status' },
+            needle ? t('p3.noPlaylistMatch') : props.provider ? t('sheet.noPlaylists') : t('v2.noPlaylists')) : null,
+          shown.map(function (item) {
+            var saving = props.busy === String(item.id)
+            return h(Button, { key: item.id, variant: 'ghost', className: 'mp-pick-row', title: item.name,
+              disabled: busy || item.included || !songs.length, onClick: function () { props.onPick(item.row) } },
+              h('span', { className: 'mp-pick-entry' },
+                h('span', { className: 'mp-pick-art' }, h(P3Artwork, { src: item.src, glyph: item.row.isLike ? 'heart' : 'music', size: 16 })),
+                h('span', { className: 'mp-pick-caption' }, h('strong', null, item.name), h('span', null, p3CountText(item.count))),
+                saving ? h('span', { role: 'status', 'aria-label': t('sheet.saving') }, h(Spinner))
+                  : item.included ? h('span', { className: 'mp-pick-included' }, icon('check', 14), t('p3.alreadyInList'))
+                    : icon('plus', 16)))
+          })) : null,
+        ready && props.onCreate ? creating ? h('div', { className: 'mp-pick-create' },
+          h(KitInput, { value: name, disabled: busy, placeholder: t('v2.playlistName'), onChange: setName }),
+          h(Button, { variant: 'primary', disabled: busy || !name.trim(), onClick: create }, props.busy === 'creating' ? t('sheet.saving') : t('batch.createAdd')),
+          h(IconButton, { icon: 'x', title: t('page.cancel'), disabled: busy, onClick: function () { setName(null) } }))
+          : h(Button, { variant: 'outline', icon: 'plus', className: 'mp-pick-new', disabled: busy, onClick: function () { setName(query.trim()) } }, t('v2.newPlaylist'))
+          : null)
+    }
+
     function AddToPlaylistDialog(props) {
       var library = useStore(libraryStore)
-      var layerProps = props.layer.props || {}
-      var paths = Array.isArray(layerProps.paths)
-        ? layerProps.paths.slice()
-        : layerProps.track
-          ? [layerProps.track.path]
-          : []
-      var tracks = layerProps.tracks || (layerProps.track ? [layerProps.track] : paths.map(trackByPath))
-      var playlists = Array.isArray(library.playlists) ? library.playlists : []
-      var pair = useState('')
-      var name = pair[0]
-      var setName = pair[1]
-      var busyPair = useState(false)
-      var busy = busyPair[0]
-      var setBusy = busyPair[1]
-
-      function addTo(id) {
-        if (busy || !tracks.length) return
-        setBusy(true)
-        savePlaylistTracks(id, '', tracks).then(function (ok) {
-          setBusy(false)
-          if (ok) {
-            popLayer()
-          }
+      var layer = props.layer
+      var info = layer.props || {}
+      var [busy, setBusy] = useState('')
+      var writing = useRef(false)
+      var tracks = useMemo(function () {
+        if (info.tracks) return info.tracks
+        if (info.track) return [info.track]
+        return (info.paths || []).map(trackByPath).filter(Boolean)
+      }, [layer])
+      var items = useMemo(function () {
+        return (library.playlists || []).map(function (row) {
+          var paths = row.trackPaths || []
+          var known = tracks.length > 1 ? new Set(paths) : null
+          return { id: row.id, name: row.name || '', row: row, count: paths.length, src: p3PlaylistThumb(row),
+            included: tracks.length > 0 && tracks.every(function (song) { return known ? known.has(song.path) : paths.includes(song.path) }) }
         })
+      }, [tracks, library.playlists, library.tracks, library.collectionCovers])
+      async function save(id, name) {
+        if (writing.current || !tracks.length) return
+        writing.current = true
+        setBusy(id ? String(id) : 'creating')
+        try {
+          if (await savePlaylistTracks(id, name, tracks) && topLayer() === layer) popLayer()
+        } finally {
+          writing.current = false
+          setBusy('')
+        }
       }
-
-      function createAndAdd() {
-        var value = name.trim()
-        if (value === '' || busy) return
-        setBusy(true)
-        savePlaylistTracks('', value, tracks).then(function (ok) {
-          setBusy(false)
-          if (ok !== false) {
-            popLayer()
-          }
-        })
-      }
-
-      return h(
-        KitModal,
-        {
-          title: t('page.addToPlaylist'),
-          small: true,
-          onClose: popLayer,
-        },
-        playlists.length === 0
-          ? h('p', { className: 'mp-set-desc' }, t('v2.noPlaylists'))
-          : h(
-              // The list scrolls on its own (Folia's PlaylistSelectionDialog keeps the rows in
-              // a scrolling list inside the dialog): before, a library with more playlists
-              // than the dialog is tall simply cut the rest off with no way to reach them.
-              'div',
-              { className: 'mp-pick-list', role: 'list' },
-              playlists.map(function (playlist) {
-                return h(
-                  'button',
-                  {
-                    key: playlist.id,
-                    type: 'button',
-                    role: 'listitem',
-                    className: 'mp-srow',
-                    onClick: function () {
-                      addTo(playlist.id)
-                    },
-                  },
-                  h('div', { className: 'mp-srow-cover' }, icon('list', 16)),
-                  h(
-                    'div',
-                    { className: 'mp-srow-main' },
-                    h('div', { className: 'mp-srow-title' }, playlist.name),
-                    h('div', { className: 'mp-srow-sub' }, (playlist.trackPaths || []).length + ''),
-                  ),
-                  icon('chevronRight', 14),
-                )
-              }),
-            ),
-        h(
-          'div',
-          { style: { display: 'flex', gap: '8px', paddingTop: '6px' } },
-          h('input', {
-            type: 'text',
-            value: name,
-            autoFocus: true,
-            placeholder: t('v2.newPlaylist'),
-            className: 'mp-kit-input',
-            onChange: function (event) {
-              setName(event.target.value)
-            },
-            onKeyDown: function (event) {
-              if (event.key === 'Enter') createAndAdd()
-            },
-          }),
-          h(
-            Button,
-            { variant: 'primary', icon: 'plus', disabled: busy || name.trim() === '', onClick: createAndAdd },
-            t('page.create'),
-          ),
-        ),
-      )
+      return h(KitModal, {
+        title: t('library.addLocal'), className: 'mp-playlist-picker', small: true, onClose: popLayer,
+      }, h(PlaylistPickerBody, {
+        songs: tracks, items: items, phase: 'ready', busy: busy,
+        onPick: function (row) { void save(row.id, '') },
+        onCreate: function (name) { void save('', name) },
+      }))
     }
 
     // ── src/client/components/ui/dialogs/login.js
@@ -62011,6 +62098,28 @@ window.__ModuleLoader__.load({
     /**
      * 本地曲库页：歌单、用户专辑、专辑、歌手、文件夹、统计与最近播放。
      */
+    // 歌单网格与添加弹窗共用。命中自定义封面或首张可用封面后就停止读取曲目。
+    function p3PlaylistThumb(playlist) {
+      var saved = p3CollectionImage('playlist', playlist.id)
+      if (saved) return saved
+      var online
+      for (var path of playlist.trackPaths || []) {
+        var track
+        if (path.startsWith('online:')) {
+          if (!online) online = new Map((playlist.onlineEntries || []).map(function (row) { return ['online:' + row.provider + ':' + row.id, row] }))
+          var entry = online.get(path)
+          if (!entry || (entry.libraryScope && entry.libraryScope !== onlineStore.get().providers[entry.provider]?.libraryScope)) continue
+          track = onlineTrackOf(entry)
+        } else {
+          track = trackByPath(path)
+          if (!track?.hasCover) continue
+        }
+        var src = trackCoverSrc(track, 160)
+        if (src) return src
+      }
+      return ''
+    }
+
     function P3PlaylistsPage(props) {
       var source = props.route.source
       function playlistGlyph(playlist) {
@@ -62048,12 +62157,11 @@ window.__ModuleLoader__.load({
         )
       }
       var items = local ? lists.map(function (playlist) {
-        var tracks = playlistTracks(playlist)
         return {
           id: playlist.id,
           name: playlist.name,
-          subtitle: p3CountText(tracks.length),
-          coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(tracks.find(function (row) { return row.hasCover || row.onlineProvider }), 320)),
+          subtitle: p3CountText(playlist.trackPaths?.length || 0),
+          coverSrc: p3PlaylistThumb(playlist),
           glyph: playlistGlyph(playlist),
           playlist: playlist,
         }
@@ -70526,16 +70634,6 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function OnlineNewPlaylistRow(props) {
-      var name = useState('')
-      var value = name[0].trim()
-      return h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-        h(KitInput, { value: name[0], label: t('v2.playlistName'), placeholder: t('v2.playlistName'),
-          disabled: props.busy, onChange: name[1] }),
-        h(Button, { variant: 'outline', size: 'sm', disabled: props.busy || !value,
-          onClick: function () { props.create(value) } }, t('batch.createAdd')))
-    }
-
     function OnlineAddToPlaylistDialog(props) {
       var layer = props.layer || {}
       var target = onlineAddTarget(layer.props)
@@ -70543,6 +70641,9 @@ window.__ModuleLoader__.load({
       var provider = target.provider
       var rows = (layer.props && layer.props.songs) || [song]
       var owner = useState(function () { return onlineAccountSession(provider) })[0]
+      var online = useStore(onlineStore)
+      var current = onlineSessionCurrent(owner)
+      var [reload, setReload] = useState(0)
       var writing = useRef(false)
       var progress = useState('')
 
@@ -70561,20 +70662,23 @@ window.__ModuleLoader__.load({
 
       useEffect(
         function () {
+          if (!current) return undefined
           if (provider === '') {
             setPhase('error')
             setError(t('sheet.noProvider'))
             return undefined
           }
+          setPhase('loading')
+          setError('')
           var cancelled = false
           getJson(API + 'online/my-playlists?provider=' + encodeURIComponent(provider))
             .then(function (body) {
-              if (cancelled) return
+              if (cancelled || !onlineSessionCurrent(owner)) return
               setPlaylists(onlineAddPlaylists(body.playlists))
               setPhase('ready')
             })
             .catch(function (loadError) {
-              if (cancelled) return
+              if (cancelled || !onlineSessionCurrent(owner)) return
               setPhase('error')
               setError(errorText(loadError))
             })
@@ -70582,12 +70686,18 @@ window.__ModuleLoader__.load({
             cancelled = true
           }
         },
-        [provider],
+        [provider, current, reload],
       )
 
-      var capabilities = (onlineStore.get().providers[provider] || {}).capabilities || {}
+      var capabilities = online.providers[provider]?.capabilities || {}
+      var items = useMemo(function () {
+        return current ? (playlists || []).map(function (row) {
+          return { row: row, id: row.id, name: String(row.name || ''), count: Number(row.trackCount) || 0,
+            src: p3OnlineCover(row, provider, 'playlist') }
+        }) : []
+      }, [provider, current, playlists])
       async function add(playlist, newName) {
-        if (!song || writing.current) return
+        if (!song || writing.current || !onlineSessionCurrent(owner)) return
         writing.current = true
         setBusy(newName ? 'creating' : String(playlist.id))
         setError('')
@@ -70625,66 +70735,17 @@ window.__ModuleLoader__.load({
         }
       }
 
-      var body = h(
-        'div',
-        { className: 'mp-set-card' },
-        h(
-          'div',
-          // Same scrolling list as the local picker: the account can hold more playlists than
-          // the dialog is tall (Folia's picker scrolls its list instead of clipping it).
-          { className: 'mp-set-card-body mp-pick-list' },
-          phase === 'loading'
-            ? h('div', { className: 'mp-folder-state' }, h(Spinner), h('span', null, t('sheet.loadingPlaylists')))
-            : null,
-          phase === 'ready' && capabilities.playlistCreate && capabilities.playlistAdd
-            ? h(OnlineNewPlaylistRow, { key: playlists.length, busy: !!busy, create: function (name) { void add(null, name) } })
-            : null,
-          busy && progress[0] ? h('div', { role: 'status' }, progress[0]) : null,
-          error ? h('div', { className: 'mp-online-error' }, error) : null,
-          phase === 'ready' && playlists.length === 0
-            ? h('div', { className: 'mp-folder-state' }, t('sheet.noPlaylists'))
-            : null,
-          phase === 'ready'
-            ? (playlists || []).map(function (playlist) {
-                var playlistId = String(playlist.id)
-                var count = Number(playlist.trackCount) || 0
-                return h(
-                  SetRow,
-                  {
-                    key: playlistId,
-                    label: String(playlist.name || ''),
-                    desc: count + ' ' + t('v2.songs'),
-                  },
-                  h(
-                    Button,
-                    {
-                      variant: 'outline',
-                      size: 'sm',
-                      disabled: busy !== '',
-                      onClick: function () {
-                        add(playlist)
-                      },
-                    },
-                    busy === playlistId ? t('sheet.saving') : t('online.addToCloudPlaylist'),
-                  ),
-                )
-              })
-            : null,
-        ),
-      )
-
-      return h(
-        KitModal,
-        {
-          title: t('online.addToCloudPlaylist') + (rows.length > 1 ? ' · ' + t('batch.selected', { n: rows.length }) : ''),
-          onClose: popLayer,
-          small: true,
-          footer: [
-            h(Button, { key: 'cancel', variant: 'ghost', onClick: popLayer }, t('page.cancel')),
-          ],
-        },
-        body,
-      )
+      // 批量写入中断后仅展示已完成数量。只有读取失败才允许在此原地重试。
+      var canRetry = phase === 'error' && !playlists && provider && current
+      return h(KitModal, {
+        title: t('online.addToCloudPlaylist'), className: 'mp-playlist-picker', small: true, onClose: popLayer,
+      }, h(PlaylistPickerBody, {
+        key: playlists?.length || 0, provider: provider, songs: rows, items: items, busy: busy,
+        phase: current ? phase : 'error', error: current ? error : t('batch.accountChanged'), progress: progress[0],
+        retry: canRetry ? function () { setReload(function (n) { return n + 1 }) } : null,
+        onPick: function (playlist) { void add(playlist) },
+        onCreate: capabilities.playlistCreate && capabilities.playlistAdd ? function (name) { void add(null, name) } : null,
+      }))
     }
 
     // ── src/client/components/ui/lyric-file.js

@@ -1,6 +1,28 @@
 /**
  * 本地曲库页：歌单、用户专辑、专辑、歌手、文件夹、统计与最近播放。
  */
+// 歌单网格与添加弹窗共用。命中自定义封面或首张可用封面后就停止读取曲目。
+function p3PlaylistThumb(playlist) {
+  var saved = p3CollectionImage('playlist', playlist.id)
+  if (saved) return saved
+  var online
+  for (var path of playlist.trackPaths || []) {
+    var track
+    if (path.startsWith('online:')) {
+      if (!online) online = new Map((playlist.onlineEntries || []).map(function (row) { return ['online:' + row.provider + ':' + row.id, row] }))
+      var entry = online.get(path)
+      if (!entry || (entry.libraryScope && entry.libraryScope !== onlineStore.get().providers[entry.provider]?.libraryScope)) continue
+      track = onlineTrackOf(entry)
+    } else {
+      track = trackByPath(path)
+      if (!track?.hasCover) continue
+    }
+    var src = trackCoverSrc(track, 160)
+    if (src) return src
+  }
+  return ''
+}
+
 function P3PlaylistsPage(props) {
   var source = props.route.source
   function playlistGlyph(playlist) {
@@ -38,12 +60,11 @@ function P3PlaylistsPage(props) {
     )
   }
   var items = local ? lists.map(function (playlist) {
-    var tracks = playlistTracks(playlist)
     return {
       id: playlist.id,
       name: playlist.name,
-      subtitle: p3CountText(tracks.length),
-      coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(tracks.find(function (row) { return row.hasCover || row.onlineProvider }), 320)),
+      subtitle: p3CountText(playlist.trackPaths?.length || 0),
+      coverSrc: p3PlaylistThumb(playlist),
       glyph: playlistGlyph(playlist),
       playlist: playlist,
     }

@@ -17,6 +17,7 @@ function ComponentGallery(props) {
   var section = sectionPair[0]
   var setSection = sectionPair[1]
   var modalPair = useState(false)
+  var [pickerOpen, setPickerOpen] = useState(false)
   var modalOpen = modalPair[0]
   var setModalOpen = modalPair[1]
 
@@ -414,6 +415,18 @@ function ComponentGallery(props) {
           },
           h(IconButton, { icon: 'info', title: t('gallery.caseTooltip') }),
         ),
+        h(GalleryCase, {
+            title: t('library.addLocal'), adapter: 'PlaylistPickerBody', code: 'h(PlaylistPickerBody, { songs, items, onPick })',
+          },
+          h(Button, { icon: 'plus', onClick: function () { setPickerOpen(true) } }, t('v2.newPlaylist')),
+          pickerOpen ? h(KitModal, { title: t('library.addLocal'), small: true, className: 'mp-playlist-picker',
+            onClose: function () { setPickerOpen(false) } }, h(PlaylistPickerBody, {
+            phase: 'ready', songs: [{ title: t('gallery.tabSongs') }],
+            items: Array.from({ length: 8 }, function (_, i) {
+              return { row: {}, id: i, name: t('v2.playlist') + ' ' + (i + 1), included: i === 1, count: i + 1 }
+            }),
+            onPick: function () { setPickerOpen(false) }, onCreate: function () { setPickerOpen(false) },
+          })) : null),
         h(GalleryCase, {
             title: t('gallery.caseModal'),
             adapter: 'KitModal',

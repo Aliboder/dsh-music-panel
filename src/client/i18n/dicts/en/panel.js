@@ -5,6 +5,9 @@
  */
 
 var MP_I18N_EN_PANEL = {
+    'p3.filterPlaylists': "Search playlists",
+    'p3.noPlaylistMatch': "No matching playlists",
+    'p3.alreadyInList': "Added",
     'p3.likedCount': "New favorites · {n}",
     'p3.unlikedCount': "Removed from favorites · {n}",
     'p3.skippedCount': "Unavailable · {n}",
