@@ -92,21 +92,22 @@ export async function albumSongs(provider, id, cookie = '', session = {}, hint =
 }
 
 /** 一位歌手的专辑：上游 artist_detail 给名字与头像，artist_albums 一页 50 张。 */
-export async function artistAlbums(provider, id, cookie = '', session = {}) {
+export async function artistAlbums(provider, id, cookie = '', session = {}, page = {}) {
   const artistId = String(id ?? '').trim()
   if (artistId === '') return { artist: null, albums: [] }
   const catalog = capabilities('catalog@1')
   let detail = null
   let answer = null
   try {
-    detail = await catalog.getArtistDetail(artistId)
-    answer = await catalog.getArtistAlbums(artistId, ARTIST_ALBUM_SIZE, 0)
+    if (!page.offset) detail = await catalog.getArtistDetail(artistId)
+    answer = await catalog.getArtistAlbums(artistId, page.limit || ARTIST_ALBUM_SIZE, page.offset || 0)
   } catch (error) {
     throw kugouError(error)
   }
   const items = Array.isArray(answer?.items) ? answer.items : []
   rememberCollections(items)
   return {
+    ...(page.limit ? { hasMore: answer?.hasMore === true } : {}),
     artist: detail === null || detail === undefined ? null : artistCardOf(detail),
     albums: items.map(albumCardOf).filter((album) => album.id !== ''),
   }

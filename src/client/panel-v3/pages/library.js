@@ -31,6 +31,9 @@ function P3PlaylistsPage(props) {
     }
   })
   var items = source === 'local' ? local : online
+  if (props.filterName) items = items.filter(function (row) {
+    return String(row.name || '').toLowerCase().includes(props.filterName.toLowerCase())
+  })
   if (source !== 'local' && items.length === 0 && props.online.playlistsPhase === 'loading') {
     return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 6 }))
   }

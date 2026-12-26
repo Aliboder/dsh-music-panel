@@ -123,8 +123,12 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
       try {
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
-        const result = await omni.artistAlbums(provider, id, { cookie, session })
-        return ok(res, 200, { ok: true, provider, artist: result.artist, albums: result.albums })
+        const page = {
+          limit: Math.min(100, Math.max(1, parseInt(params.get('limit'), 10) || 50)),
+          offset: Math.min(10000, Math.max(0, parseInt(params.get('offset'), 10) || 0)),
+        }
+        const result = await omni.artistAlbums(provider, id, { cookie, session, page })
+        return ok(res, 200, { ok: true, provider, artist: result.artist, albums: result.albums, hasMore: result.hasMore === true })
       } catch (error) {
         return err(res, 502, 'ARTIST_FAILED', error instanceof Error ? error.message : '歌手专辑获取失败')
       }

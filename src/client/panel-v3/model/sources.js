@@ -139,7 +139,7 @@ function p3Tabs(source) {
 }
 
 function p3SearchKinds(source) {
-  if (source === 'local') return ['song']
+  if (source === 'local') return ['song', 'album', 'playlist']
   var info = p3SourceInfo(source)
   if (Array.isArray(info.searchKinds) && info.searchKinds.length > 0) return info.searchKinds.slice()
   var caps = p3SourceCaps(source)

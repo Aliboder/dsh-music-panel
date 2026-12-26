@@ -20,3 +20,4 @@ export { recentPlayRecordsOf, replayedSongsOf, forgetPlays, resetRecentPlays, no
 export { getPlaybackSongKey } from '../../folia/src/utils/appPlaybackGuards'
 export { compareLocalAlbumSongs, compareLocalFolderSongs, formatLocalAlbumTrackLabel } from '../../folia/src/utils/localSongSorting'
 export { buildLocalLibraryDirectoryTrees } from '../../folia/src/services/localLibraryDirectoryTree'
+export { createArtistResource } from '../../folia/src/library/core/artist/artistResource.service'

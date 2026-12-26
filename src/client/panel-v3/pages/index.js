@@ -28,7 +28,7 @@ function P3PageSwitch(props) {
   if (route.page === 'artistSongs') return h(P3OnlineArtistSongsPage, props)
   if (route.page === 'playlist') return h(P3PlaylistPage, props)
   if (route.page === 'search' && route.source === 'lxmusic') return h(P3LxSearchPage, props)
-  if (route.page === 'search') return h(P3SearchPage, Object.assign({}, props, { key: route.source }))
+  if (route.page === 'search') return h(P3CollectionSearch, Object.assign({}, props, { key: route.source }))
   if (route.page === 'searchAlbums') return h(P3SearchAlbumsPage, props)
   return h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Empty, { icon: 'search', title: t('p3.pageMissing') }))
 }

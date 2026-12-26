@@ -55,6 +55,7 @@ var MP_I18N_ZH_SHELL = {
     'library.restoreFolder': "恢复扫描",
     'library.ignoreFolder': "忽略目录",
     'library.refreshRoot': "刷新此目录",
+    'library.retryAlbums': "已加载 {n} 张专辑，点击继续加载",
     'stats.rangeWeek': '近一周',
     'stats.rangeMonth': '近一月',
     'stats.rangeYear': '近一年',

@@ -139,3 +139,25 @@ test('目录树统计所有后代，保留忽略入口，前缀相同的相邻�
   const list = ctx.p3LocalTracksFor({page:'songs',filter:{kind:'folder',value:'E:\\音频\\a'}}, library,{})
   assert.equal(list.length,1)
 })
+
+test('歌手专辑断页保留已读数据，重试只读断点并去重', async () => {
+  const calls = []
+  const artist = { source:'online', id:'artist' }
+  const resource = libraryHarness().mpLibraryTools().createArtistResource('artist',artist,{
+    getArtistDetail: () => null, getArtistSongs: () => ({items:[]}), wait: () => {}, reportError() {},
+    getArtistAlbums: (_, { limit, offset }) => {
+      calls.push([limit,offset])
+      if (calls.length === 2) throw Error('offline')
+      return { items:(offset ? ['A','B'] : ['A']).map(id=>({id})), hasMore: !offset }
+    },
+  })
+  resource.ensure(artist)
+  await new Promise(setImmediate)
+  assert.equal(resource.getSnapshot().albumSync.state,'interrupted')
+  assert.equal(resource.getSnapshot().albums.length,1)
+  resource.retryAlbums()
+  await new Promise(setImmediate)
+  assert.deepEqual(calls,[[50,0],[50,50],[50,50]])
+  assert.equal(resource.getSnapshot().albums.length,2)
+  resource.dispose()
+})

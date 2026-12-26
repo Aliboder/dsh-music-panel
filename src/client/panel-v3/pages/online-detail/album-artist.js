@@ -73,25 +73,39 @@ function P3OnlineArtistPage(props) {
     }
   }
   var [detail, setDetail] = useState(null)
+  var resource = useRef(null)
   var sameArtist = collection && props.online.artistProvider === props.route.source &&
     String(props.online.artistName) === String(collection.artist) &&
     (!collection.artistId || String(props.online.artistId || '') === String(collection.artistId))
   useEffect(function () {
     if (!collection) return
-    if (!sameArtist || props.online.artistPhase === 'idle' || props.online.artistPhase === 'error') {
-      void openOnlineArtist({
-        onlineProvider: collection.onlineProvider,
-        artist: collection.artist,
-        artistsDetail: collection.artistId ? [{ name: collection.artist, id: collection.artistId }] : [],
-      })
-    }
-    var active = true
-    if (collection.artistId) {
-      getJson(API + 'online/artist?provider=' + encodeURIComponent(collection.onlineProvider) + '&id=' + encodeURIComponent(collection.artistId))
-        .then(function (body) { if (active) setDetail(body || null) })
-        .catch(function () { if (active) setDetail(null) })
-    }
-    return function () { active = false }
+    var provider = collection.onlineProvider
+    var id = collection.artistId
+    var descriptor = { source: 'online', providerId: provider, id: id }
+    var force = false
+    var service = mpLibraryTools().createArtistResource(props.route.param, descriptor, {
+      // DSH 把首屏歌曲放在共享 store，歌手卡片随专辑第一页返回。
+      getArtistDetail: function () { return null },
+      getArtistSongs: async function () {
+        await openOnlineArtist({ onlineProvider: provider, artist: collection.artist,
+          artistsDetail: id ? [{ name: collection.artist, id: id }] : [] }, undefined, force)
+        var state = onlineStore.get()
+        return { items: state.artistSongs || [], hasMore: state.artistHasMore }
+      },
+      getArtistAlbums: async function (_, page) {
+        if (!id) return { items: [] }
+        var body = await getJson(API + 'online/artist?provider=' + encodeURIComponent(provider) +
+          '&id=' + encodeURIComponent(id) + '&limit=' + page.limit + '&offset=' + page.offset)
+        return { items: body.albums || [], hasMore: body.hasMore === true }
+      },
+      wait: function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms) }) },
+      reportError: function (message, error) { console.warn('[Music:Artist]', message, errorText(error)) },
+    })
+    resource.current = service
+    var off = service.subscribe(function () { setDetail(service.getSnapshot()) })
+    service.ensure(descriptor)
+    force = true
+    return function () { off(); service.dispose(); resource.current = null }
   }, [props.route.param, props.route.source])
   if (collection && !sameArtist) return h(P3Skeleton, { count: 8 })
   var items = p3OnlineTrackList(props.online.artistSongs)
@@ -131,12 +145,7 @@ function P3OnlineArtistPage(props) {
       h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
       // Folia 的 artist-reload：整页重新读一次（歌 + 专辑）。
       h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () {
-        void openOnlineArtist({ onlineProvider: artistProvider, artist: artistName, artistsDetail: artistId ? [{ name: artistName, id: artistId }] : [] }, undefined, true)
-        if (artistId) {
-          getJson(API + 'online/artist?provider=' + encodeURIComponent(artistProvider) + '&id=' + encodeURIComponent(artistId))
-            .then(function (body) { setDetail(body || null) })
-            .catch(function () { setDetail(null) })
-        }
+        if (resource.current) resource.current.reload()
       } }, t('p3.reload')),
       hasMoreSongs
         ? h(Button, { variant: 'ghost', icon: 'list', onClick: openAllSongs }, t('p3.allSongs'))
@@ -148,7 +157,7 @@ function P3OnlineArtistPage(props) {
       hero,
       props.online.artistPhase === 'loading' ? h(P3Skeleton, { count: 6 }) : null,
       props.online.artistPhase === 'error' ? p3FailureEmpty({ source: props.route.source, error: props.online.artistError, retry: function () {
-        void openOnlineArtist({ onlineProvider: collection && collection.onlineProvider || props.route.source, artist: collection && collection.artist || '', artistsDetail: collection && collection.artistId ? [{ name: collection.artist, id: collection.artistId }] : [] })
+        if (resource.current) resource.current.reload()
       } }) : null,
       items.length > 0 ? h('div', { className: 'mpv3-section' },
         h('div', { className: 'mpv3-section-head' }, h('strong', null, t('p3.hotSongs')),
@@ -173,6 +182,9 @@ function P3OnlineArtistPage(props) {
                 t('p3.allSongs') + (total > 0 ? ' · ' + total + ' ' + t('p3.unitSong') : '')))
           : null,
       ) : null,
+      detail && detail.albumSync && detail.albumSync.state === 'interrupted'
+        ? h(Button, { variant: 'ghost', onClick: function () { if (resource.current) resource.current.retryAlbums() } },
+          t('library.retryAlbums', { n: albums.length })) : null,
       albums.length > 0 ? h('div', { className: 'mpv3-section' },
         h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.albums'))),
         h(P3Grid, {

@@ -159,6 +159,11 @@ const source = createFoliaSource({ definition, sourceId: 'netease', texts, quali
 // ── 歌手页：一页一页读到尾，游标按上游给的行数前进 ────────────────────────
 {
   calls.length = 0
+  const first = await source.artistSongs('Artist', { artistId: 'ar-9', page: { limit: 10, offset: 0 } })
+  assert.deepEqual(calls.splice(0), [['getArtistSongs', 'ar-9', 10, 0]])
+  assert.equal(first.songs.length, 10)
+  assert.equal(first.hasMore, true)
+  assert.equal(first.nextOffset, 10)
   const answered = await source.artistSongs('Artist', { artistId: 'ar-9' })
   assert.equal(answered.songs.length, 250)
   assert.equal(answered.hasMore, false)

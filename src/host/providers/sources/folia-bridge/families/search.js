@@ -63,27 +63,29 @@ export function applySearchFamily(source, ctx) {
   if (hasMethod(catalog, 'getArtistSongs')) {
     source.artistSongs = async (artist, ctx = {}) => {
       try {
-        // 歌手的全部歌曲一次读齐，按路由的页形状交出去（{songs,total,hasMore,nextOffset}）：
-        // 上游给的是 FoliumSourceSong，必须先过 DTO，否则客户端拿到的是上游字段名。
-        const answered = await allPages((limit, offset) => catalog.getArtistSongs(ctx.artistId || String(artist ?? ''), limit, offset))
+        const get = (limit, offset) => catalog.getArtistSongs(ctx.artistId || String(artist ?? ''), limit, offset)
+        const offset = ctx.page?.offset || 0
+        const answered = ctx.page?.limit ? await get(ctx.page.limit, offset) : await allPages(get)
         const songs = songsOf(answered.items, sourceId, texts)
         return {
           songs,
           total: Number(answered.total) || songs.length,
-          hasMore: false,
-          nextOffset: songs.length,
+          hasMore: !!ctx.page?.limit && answered.hasMore === true && answered.items.length > 0,
+          nextOffset: Number(answered.nextOffset) || offset + answered.items.length,
         }
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }
   if (hasMethod(catalog, 'getArtistAlbums')) {
-    source.artistAlbums = async (id) => {
+    source.artistAlbums = async (id, { page } = {}) => {
       try {
         const [artist, albums] = await Promise.all([
-          hasMethod(catalog, 'getArtistDetail') ? catalog.getArtistDetail(String(id)) : null,
-          allPages((limit, offset) => catalog.getArtistAlbums(String(id), limit, offset)),
+          !page?.offset && hasMethod(catalog, 'getArtistDetail') ? catalog.getArtistDetail(String(id)) : null,
+          page?.limit ? catalog.getArtistAlbums(String(id), page.limit, page.offset || 0)
+            : allPages((limit, offset) => catalog.getArtistAlbums(String(id), limit, offset)),
         ])
         return {
+          ...(page?.limit ? { hasMore: albums.hasMore === true } : {}),
           artist: artist ? artistCardOf(artist, sourceId, texts) : { id: String(id), name: '', source: sourceId, type: 'artist', cover: '' },
           albums: (albums.items ?? []).map((item) => albumCardOf(item, sourceId, texts)),
         }

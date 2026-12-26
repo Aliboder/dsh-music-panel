@@ -624,7 +624,7 @@ internals.onlineStore.set({
 internals.p3RouteStore.set({ source: 'netease', page: 'search', param: null, filter: null, query: 'Online', history: [], scroll: {} })
 const onlineSearch = panel()
 assert.ok(classesOf(onlineSearch).has('mpv3-search-artist'), 'online search puts the best artist first')
-assert.ok(!classesOf(onlineSearch).has('mpv3-search-kinds'), 'online search has no kind tabs')
+assert.ok(textOf(onlineSearch).includes('歌单') && textOf(onlineSearch).includes('专辑'), 'supported search kinds are discoverable')
 assert.ok(textOf(onlineSearch).includes('Online Song'), 'online song search renders results')
 
 // Exercise the generated client and the actual row + hero callbacks, including a stale

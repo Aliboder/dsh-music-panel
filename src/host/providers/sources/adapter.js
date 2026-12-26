@@ -96,7 +96,7 @@ export function createOnlineAdapter(spec) {
     },
     artistAlbums(id, ctx) {
       const { cookie, session } = parts(ctx)
-      return call('artistAlbums', id, cookie, session)
+      return call('artistAlbums', id, cookie, session, ctx?.page)
     },
     songs(ctx, size) {
       const { cookie, session } = parts(ctx)

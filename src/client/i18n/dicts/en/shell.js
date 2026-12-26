@@ -55,6 +55,7 @@ var MP_I18N_EN_SHELL = {
     'library.restoreFolder': "Restore folder",
     'library.ignoreFolder': "Ignore folder",
     'library.refreshRoot': "Refresh folder",
+    'library.retryAlbums': "{n} albums loaded · Retry loading more",
     'stats.rangeWeek': '7 days',
     'stats.rangeMonth': '30 days',
     'stats.rangeYear': '1 year',

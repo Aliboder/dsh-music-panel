@@ -87,6 +87,36 @@ function P3LxSearchPage(props) {
   )
 }
 
+function P3CollectionSearch(props) {
+  var source = props.route.source
+  var query = String(props.route.query || '').trim()
+  var active = useStore(p3SearchKindStore)
+  var supported = p3SearchKinds(source)
+  var ownLists = source === 'local' || source === 'navidrome' || source === 'fnmusic'
+  var kinds = ['song', 'album', 'playlist'].filter(function (kind) {
+    return supported.includes(kind) || (ownLists && kind === 'playlist')
+  })
+  var kind = kinds.includes(active) ? active : 'song'
+  useEffect(function () {
+    if (query && kind === 'playlist' && ownLists && source !== 'local' &&
+        props.online.playlistsProvider !== source) void loadMyPlaylists(source)
+  }, [source, kind, query])
+  if (!query || kinds.length < 2) return h(P3SearchPage, props)
+  var labels = { song: 'v2.songs', album: 'v2.albums', playlist: 'v2.playlists' }
+  var results
+  if (kind === 'song') results = h(P3SearchPage, props)
+  else if (kind === 'album' && source === 'local') results = h(P3AlbumsPage, props)
+  else if (kind === 'playlist' && ownLists) {
+    var online = props.online.playlistsProvider === source ? props.online : Object.assign({}, props.online, { playlists: [] })
+    results = h(P3PlaylistsPage, Object.assign({}, props, { online: online, filterName: query }))
+  } else results = h(P3SearchAlbumsPage, Object.assign({}, props, { playlists: kind === 'playlist', key: kind + '|' + query }))
+  return h(React.Fragment, null,
+    h('div', { className: 'mpv3-viewbar' }, h(KitSegmentedTabs, {
+      items: kinds.map(function (key) { return { value: key, label: t(labels[key]) } }),
+      label: t('p3.searchKinds'), size: 'sm', value: kind, onChange: p3SetSearchKind,
+    })), results)
+}
+
 function p3SearchSources(active, providers, hasLocal) {
   var declarations = Object.keys(providers).filter(function (id) {
     var info = providers[id]
