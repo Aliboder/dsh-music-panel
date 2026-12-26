@@ -47,6 +47,9 @@ function onlineTrackOf(result) {
   // 取流就报「Invalid NetEase id: undefined」（探索页的最近播放点开必现）。
   var id = result.id === undefined || result.id === null || result.id === '' ? (result.onlineId === undefined || result.onlineId === null ? '' : result.onlineId) : result.id
   return {
+    ...((provider === 'navidrome' || provider === 'fnmusic') ? {
+      libraryScope: result.libraryScope ?? (typeof onlineStore !== 'undefined' && onlineStore.get().providers[provider]?.libraryScope || ''),
+    } : {}),
     path: 'online:' + provider + ':' + id,
     title: result.title || result.name || result.songname || '',
     artist: result.artist || (Array.isArray(result.artists) ? result.artists.join(' / ') : ''),

@@ -26,6 +26,20 @@ import {
   ONLINE_QUALITY_LADDER, ONLINE_REFERERS, ONLINE_UA, cdnFailureMessage, nextLowerOnlineQuality, onlineAudioMime, onlineLyricKey, onlineReferer, onlineSongId, peekFirstChunk, rangeStartOf, replayGainHeaders, retriableCdnStatus, sniffAudioMime, sniffFileAudioMime, writeUpstreamBody,
 } from './stream.js'
 
+import { currentListeningScopes } from '../../../stores/stats-scope.js'
+
+export async function matchesWriteScope(body, ctx) {
+  const provider = String(body.provider || '')
+  if (!ctx.providerStore?.summary) return !body.writeScope
+  const current = (await currentListeningScopes(ctx.providerStore, ctx.accountStore, provider)).get(provider)
+  if (!current || current !== body.writeScope) return false
+  if (provider === 'navidrome' || provider === 'fnmusic') {
+    const scope = await ctx.accountScope(provider)
+    if (!scope || (body.songs || [body.song]).some(row => row?.libraryScope && row.libraryScope !== scope)) return false
+  }
+  return true
+}
+
 function ok(res, ...args) { sendJson(res, ...args); return true }
 function err(res, ...args) { fail(res, ...args); return true }
 
@@ -316,8 +330,10 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
       }
       const song = { ...rawSong, id: songId }
       try {
+        if (!await matchesWriteScope(body, ctx)) return err(res, 409, 'ACCOUNT_CHANGED', '账号已变化或尚未就绪，请刷新后重试')
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
+        if (!await matchesWriteScope(body, ctx)) return err(res, 409, 'ACCOUNT_CHANGED', '账号已变化或尚未就绪，请刷新后重试')
         await omni.setLiked(provider, song, body?.on === true, { cookie, session })
         return ok(res, 200, { ok: true, liked: body?.on === true })
       } catch (error) {
@@ -334,8 +350,10 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
         return err(res, 400, 'BAD_REQUEST', '名称为空或该平台不支持创建歌单')
       }
       try {
+        if (!await matchesWriteScope(body, ctx)) return err(res, 409, 'ACCOUNT_CHANGED', '账号已变化或尚未就绪，请刷新后重试')
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
+        if (!await matchesWriteScope(body, ctx)) return err(res, 409, 'ACCOUNT_CHANGED', '账号已变化或尚未就绪，请刷新后重试')
         const playlist = await omni.createPlaylist(provider, { cookie, session }, name)
         if (!playlist?.id) throw new Error('平台未返回歌单编号，请先刷新我的歌单')
         return ok(res, 200, { ok: true, playlist })
@@ -365,8 +383,10 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
       const songs = rows.map(item => ({ ...item, id: onlineSongId(item) }))
       const song = batch ? songs : songs[0]
       try {
+        if (!await matchesWriteScope(body, ctx)) return err(res, 409, 'ACCOUNT_CHANGED', '账号已变化或尚未就绪，请刷新后重试')
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
+        if (!await matchesWriteScope(body, ctx)) return err(res, 409, 'ACCOUNT_CHANGED', '账号已变化或尚未就绪，请刷新后重试')
         await omni.addToPlaylist(provider, song, playlistId, { cookie, session })
         return ok(res, 200, { ok: true })
       } catch (error) {
@@ -405,7 +425,9 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
         return err(res, 400, 'BAD_REQUEST', '缺少 provider / type / id')
       }
       try {
+        if (!await matchesWriteScope(body, ctx)) return err(res, 409, 'ACCOUNT_CHANGED', '账号已变化或尚未就绪，请刷新后重试')
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+        if (!await matchesWriteScope(body, ctx)) return err(res, 409, 'ACCOUNT_CHANGED', '账号已变化或尚未就绪，请刷新后重试')
         await omni.subscribeCollection(provider, type, id, subscribed, { cookie })
         return ok(res, 200, { ok: true, subscribed })
       } catch (error) {
@@ -428,8 +450,10 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
         return err(res, 400, 'BAD_REQUEST', '缺少 provider / playlistId / song')
       }
       try {
+        if (!await matchesWriteScope(body, ctx)) return err(res, 409, 'ACCOUNT_CHANGED', '账号已变化或尚未就绪，请刷新后重试')
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
+        if (!await matchesWriteScope(body, ctx)) return err(res, 409, 'ACCOUNT_CHANGED', '账号已变化或尚未就绪，请刷新后重试')
         await omni.removeFromPlaylist(provider, { ...rawSong, id: songId }, playlistId, { cookie, session })
         return ok(res, 200, { ok: true })
       } catch (error) {

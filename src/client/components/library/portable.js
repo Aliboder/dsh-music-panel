@@ -55,10 +55,6 @@ function mpPortablePlaylist(text, tracks, tools) {
     if (!row || paths.has(row.path)) { skip++; continue }
     paths.add(row.path)
     if (row.online) {
-      var provider = row.online.provider
-      if ((provider === 'navidrome' || provider === 'fnmusic') && typeof onlineStore !== 'undefined') {
-        row.online.libraryScope = onlineStore.get().providers[provider]?.libraryScope
-      }
       online.push(row.online)
     }
   }

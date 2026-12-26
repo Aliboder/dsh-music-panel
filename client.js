@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "8a1bd1703d0b"
+    var CLIENT_BUILD = "0a67ff3aa9ad"
 
     // ── src/client/app/runtime.js
     /**
@@ -4043,6 +4043,12 @@ window.__ModuleLoader__.load({
         'library.removeResult': "已完成 {n} / {total} 首",
         'library.addResult': "新增 {n} 首，跳过重复或不可用的 {skip} 首",
         'library.addLocal': "添加到本地歌单",
+        'library.bind': "关联当前音乐库",
+        'library.confirmBind': "将「{name}」关联到当前音乐库 {server} 的同一歌曲 ID？请先核对来源。",
+        'library.bindPreview': "确认后，自建库歌曲将关联到当前连接的对应音乐库。未连接的歌曲可稍后在编辑歌单中关联。",
+        'library.excludedFile': "已忽略或隐藏",
+        'library.pendingFile': "等待扫描完成",
+        'library.noMissing': "没有确认缺失的文件，已保留所有记录",
         'library.missingFile': "文件未找到",
         'library.sourceOff': "音源已关闭",
         'library.sourceMissing': "音源未加载",
@@ -6679,6 +6685,12 @@ window.__ModuleLoader__.load({
         'library.removeResult': "Completed {n} of {total} tracks",
         'library.addResult': "Added {n} · Skipped {skip} duplicates or unavailable tracks",
         'library.addLocal': "Add to local playlist",
+        'library.bind': "Link current library",
+        'library.confirmBind': "Link “{name}” to the same song ID in {server}? Check the source first.",
+        'library.bindPreview': "Confirm to link server tracks to their currently connected libraries. Offline entries can be linked in Edit playlist later.",
+        'library.excludedFile': "Ignored or hidden",
+        'library.pendingFile': "Waiting for scan",
+        'library.noMissing': "No missing files confirmed. All entries kept.",
         'library.missingFile': "Missing file",
         'library.sourceOff': "Source disabled",
         'library.sourceMissing': "Source unavailable",
@@ -20536,6 +20548,11 @@ window.__ModuleLoader__.load({
     }
 
     function postJson(url, payload, options) {
+      // 在发起写入时固定账号。Host 取凭据前后都要核对。
+      if (payload?.provider && /^online\/(like|subscription|playlist-(add|create|remove))$/.test(url.slice(API.length))) {
+        var account = onlineStore.get().providers[payload.provider]
+        payload = Object.assign({ writeScope: account?.statsScope || null }, payload)
+      }
       return fetch(url, {
         method: 'POST',
         credentials: 'same-origin',
@@ -20737,6 +20754,9 @@ window.__ModuleLoader__.load({
       // 取流就报「Invalid NetEase id: undefined」（探索页的最近播放点开必现）。
       var id = result.id === undefined || result.id === null || result.id === '' ? (result.onlineId === undefined || result.onlineId === null ? '' : result.onlineId) : result.id
       return {
+        ...((provider === 'navidrome' || provider === 'fnmusic') ? {
+          libraryScope: result.libraryScope ?? (typeof onlineStore !== 'undefined' && onlineStore.get().providers[provider]?.libraryScope || ''),
+        } : {}),
         path: 'online:' + provider + ':' + id,
         title: result.title || result.name || result.songname || '',
         artist: result.artist || (Array.isArray(result.artists) ? result.artists.join(' / ') : ''),
@@ -32799,6 +32819,7 @@ window.__ModuleLoader__.load({
           coverArtId: track.coverArtId || '',
           onlineProvider: track.onlineProvider || '',
           onlineId: track.onlineId || '',
+          ...(track.libraryScope ? { libraryScope: track.libraryScope } : {}),
           qualityHint: track.qualityHint || '',
           // The artist page opens on catalog ids; a restored queue must keep them too.
           artistsDetail: Array.isArray(track.artistsDetail) ? track.artistsDetail : [],
@@ -32940,6 +32961,7 @@ window.__ModuleLoader__.load({
             onlineUrl: onlineStreamUrl(entry.onlineProvider, entry.onlineId),
             onlineProvider: entry.onlineProvider,
             onlineId: entry.onlineId,
+            ...(entry.libraryScope ? { libraryScope: entry.libraryScope } : {}),
             qualityHint: entry.qualityHint || '',
             artistsDetail: Array.isArray(entry.artistsDetail) ? entry.artistsDetail : [],
             ...(entry.sourcePlaylist && typeof entry.sourcePlaylist === 'object' ? { sourcePlaylist: entry.sourcePlaylist } : {}),
@@ -38843,6 +38865,21 @@ window.__ModuleLoader__.load({
       }
     }
 
+    function mpLocalAbsence(path, state) {
+      var config = state.config || {}
+      function key(value) {
+        var normalized = value.replace(/\\/g, '/').replace(/\/+$/, '')
+        return /^[a-z]:|^\/\//i.test(normalized) ? normalized.toLowerCase() : normalized
+      }
+      var file = key(path)
+      function contains(dir) { return file.startsWith(key(dir) + '/') }
+      if ((config.ignoredFolders || []).some(contains) || (config.hiddenRoots || []).some(contains) ||
+          (config.hiddenTracks || []).some(function (p) { return key(p) === file })) return 'local-ignored'
+      if ((state.offlineRoots || []).some(contains) || (config.roots && !config.roots.some(contains))) return 'local-offline'
+      if (state.scanning || state.phase === 'loading') return 'local-pending'
+      return 'local-missing'
+    }
+
     function playlistTracks(playlist) {
       if (!playlist || !Array.isArray(playlist.trackPaths)) return []
       var out = []
@@ -38861,11 +38898,15 @@ window.__ModuleLoader__.load({
         var path = playlist.trackPaths[i]
         var row = online.get(path)
         var track = row ? onlineTrackOf(row) : trackByPath(path)
-        if (!row && track) { out.push(track); continue }
+        if (!row && track && !track.unavailable) { out.push(track); continue }
         var provider = row && row.provider
         var ref = { kind: !row ? 'local' : provider === 'navidrome' ? 'navidrome' : 'online', providerId: provider, mediaId: row ? row.id : path }
         var reason = tools.resolveFoliaEntryAvailability({ song: { sourceRef: ref } }, deps).state
-        if (row && row.libraryScope && row.libraryScope !== providers[provider]?.libraryScope) reason = 'account'
+        if (!row) reason = track?.unavailable ? 'local-offline' : mpLocalAbsence(path, libraryStore.get())
+        if (row && (provider === 'navidrome' || provider === 'fnmusic')) {
+          track.libraryScope = row.libraryScope || ''
+          if (!row.libraryScope || row.libraryScope !== providers[provider]?.libraryScope) reason = 'account'
+        }
         if (provider === 'fnmusic' && !providers[provider]?.loggedIn) reason = 'account'
         if (!track) {
           track = { path: path, title: path.split(/[\\/]/).pop(), artist: '', album: '', name: path.split(/[\\/]/).pop() }
@@ -38873,9 +38914,13 @@ window.__ModuleLoader__.load({
         }
         if (row?.libraryScope) track.libraryScope = row.libraryScope
         if (reason !== 'available') {
+          track = Object.assign({}, track)
           track.unavailable = true
           track.unavailableReason = reason
           track.unavailableLabel = reason === 'local-missing' ? t('library.missingFile')
+            : reason === 'local-ignored' ? t('library.excludedFile')
+            : reason === 'local-pending' ? t('library.pendingFile')
+            : reason === 'local-offline' ? t('index.offline')
             : reason === 'source-off' ? t('library.sourceOff')
             : reason === 'source-missing' ? t('library.sourceMissing') : t('library.connectServer')
         }
@@ -38960,10 +39005,6 @@ window.__ModuleLoader__.load({
         if (!row || paths.has(row.path)) { skip++; continue }
         paths.add(row.path)
         if (row.online) {
-          var provider = row.online.provider
-          if ((provider === 'navidrome' || provider === 'fnmusic') && typeof onlineStore !== 'undefined') {
-            row.online.libraryScope = onlineStore.get().providers[provider]?.libraryScope
-          }
           online.push(row.online)
         }
       }
@@ -39298,6 +39339,14 @@ window.__ModuleLoader__.load({
           if (portable) {
             if (!result) return showToast(t('transfer.bad'))
             if (result.trackPaths.length > 5000) return showToast(t('transfer.limit'))
+            // Worker 不接触登录状态。预览快照固定目标，确认时再次校验。
+            var providers = onlineStore.get().providers
+            result.onlineEntries.forEach(function (row) {
+              if (row.provider === 'navidrome' || row.provider === 'fnmusic') {
+                var info = providers[row.provider]
+                if (info?.loggedIn && info.libraryScope) row.libraryScope = info.libraryScope
+              }
+            })
             return setPreview(result)
           }
           var count = result.matchedSongIds.length
@@ -39319,6 +39368,9 @@ window.__ModuleLoader__.load({
           footer: h(Button, { variant: 'primary', disabled: !preview.trackPaths.length || busy, onClick: async function () {
             setBusy(true)
             try {
+              if (preview.onlineEntries.some(function (row) {
+                return row.libraryScope && row.libraryScope !== onlineStore.get().providers[row.provider]?.libraryScope
+              })) throw new Error(t('batch.accountChanged'))
               await postJson(API + 'playlists', preview)
               setPreview(null)
               await loadPlaylists()
@@ -39326,6 +39378,8 @@ window.__ModuleLoader__.load({
           } }, t('transfer.import')) },
           h('strong', null, t('transfer.summary', { local: preview.trackPaths.length - preview.onlineEntries.length,
             online: preview.onlineEntries.length, skip: preview.skipped })),
+          preview.onlineEntries.some(function (row) { return row.provider === 'navidrome' || row.provider === 'fnmusic' })
+            ? h('p', null, t('library.bindPreview')) : null,
           h('p', null, t('transfer.hint'))) : null,
         h('input', { ref: file, type: 'file', accept: '.m3u,.m3u8,.json', hidden: true, onChange: importFile }),
         h(Button, { variant: 'ghost', onClick: function () {
@@ -59815,7 +59869,8 @@ window.__ModuleLoader__.load({
       var [position, setPosition] = useState('')
       var [busy, setBusy] = useState(false)
       var active = items.find(function (item) { return item.path === path })
-      var missing = active && active.unavailableReason === 'local-missing'
+      var missing = active && ['local-missing','local-offline'].includes(active.unavailableReason)
+      var binding = active?.unavailableReason === 'account' && !active.libraryScope && onlineStore.get().providers[active.onlineProvider]
       var [pick, setPick] = useState('')
       var available = useMemo(function () {
         if (!missing) return []
@@ -59864,6 +59919,16 @@ window.__ModuleLoader__.load({
           options: items.map(function (row,i) { return { value: row.path, label: (i+1) + ' · ' + row.title + ' · ' + (row.artist || '') } })
             .filter(function (opt) { return opt.value === path || opt.label.toLowerCase().includes(pick.toLowerCase()) }) }),
         active ? h('p', { className: 'mp-kit-text' }, active.path) : null,
+        binding?.loggedIn && binding.libraryScope ? h(Button, { disabled: busy, onClick: function () {
+          pushLayer('confirm', { title: t('library.bind'), text: t('library.confirmBind', { name: active.title, server: binding.server || binding.nickname || active.onlineProvider }),
+            onConfirm: async function () {
+              if (onlineStore.get().providers[active.onlineProvider]?.libraryScope !== binding.libraryScope) return showToast(t('batch.accountChanged'))
+              var refs = playlist.onlineEntries.map(function (row) {
+                return 'online:' + row.provider + ':' + row.id === path ? Object.assign({}, row, { libraryScope: binding.libraryScope }) : row
+              })
+              if (await patchPlaylist(playlist.id, { onlineEntries: refs, expectedUpdatedAt: playlist.updatedAt })) props.onClose()
+            } })
+        } }, t('library.bind')) : null,
         missing ? h('div', { className: 'mpv3-dialog-field' },
           h(KitInput, { label: t('library.relink'), value: query, onChange: function (value) { setQuery(value); setCandidate('') } }),
           options.length ? h(KitSelect, { label: t('library.replaceWith'), value: target || '', onChange: setCandidate,
@@ -59903,10 +59968,20 @@ window.__ModuleLoader__.load({
       var searching = searchQuery.trim() !== ''
       var batch = shownItems.filter(function (row) { return selected[row.path] })
       var missing = items.filter(function (row) { return row.unavailableReason === 'local-missing' })
-      function removeRows(rows) {
+      async function removeRows(rows, verify) {
+        if (verify === true) {
+          try {
+            var check = await sendJson('PATCH', API + 'playlists/' + encodeURIComponent(playlist.id), {
+              onlyMissing: 'preview', remove: rows.map(function (row) { return row.path }), expectedUpdatedAt: playlist.updatedAt,
+            })
+            var confirmed = new Set(check.remove)
+            rows = rows.filter(function (row) { return confirmed.has(row.path) })
+            if (!rows.length) return showToast(t('library.noMissing'))
+          } catch (error) { return showToast(errorText(error)) }
+        }
         pushLayer('confirm', { title: t('p3.removeFromPlaylist'), text: t('library.removeOnly', { n: rows.length, name: playlist.name }),
           onConfirm: function () { return patchPlaylist(playlist.id, {
-            remove: rows.map(function (row) { return row.path }), expectedUpdatedAt: playlist.updatedAt,
+            onlyMissing: verify === true, remove: rows.map(function (row) { return row.path }), expectedUpdatedAt: playlist.updatedAt,
           }) } })
       }
       function removeOne(row) { removeRows([row]) }
@@ -59930,7 +60005,7 @@ window.__ModuleLoader__.load({
               items.length ? h(Button, { variant: 'ghost', onClick: function () { setEditing(true) } }, t('library.editList')) : null,
               batch.length ? h(Button, { variant: 'ghost', onClick: function () { removeRows(batch) } }, t('p3.removeFromPlaylist') + ' · ' + batch.length) : null,
               missing.length ? h(Button, { variant: 'ghost', disabled: props.library.scanning || props.library.phase !== 'ready',
-                onClick: function () { removeRows(missing) } }, t('library.removeMissing', { n: missing.length })) : null,
+                onClick: function () { removeRows(missing, true) } }, t('library.removeMissing', { n: missing.length })) : null,
               h(Button, { variant: 'ghost', onClick: function () { mpExportPortable(playlist.name, items, playlist.trackPaths.length) } }, t('transfer.export')),
               h(Button, { variant: 'ghost', onClick: function () { p3ExportPlaylist(playlist, items) } }, t('library.export')),
               h(IconButton, { icon: 'more', title: t('page.more'), onClick: function () { openP3Playlist('manage', playlist) } }),

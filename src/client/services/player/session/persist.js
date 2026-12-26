@@ -61,6 +61,7 @@ function createPlaybackPersistence(deps) {
       coverArtId: track.coverArtId || '',
       onlineProvider: track.onlineProvider || '',
       onlineId: track.onlineId || '',
+      ...(track.libraryScope ? { libraryScope: track.libraryScope } : {}),
       qualityHint: track.qualityHint || '',
       // The artist page opens on catalog ids; a restored queue must keep them too.
       artistsDetail: Array.isArray(track.artistsDetail) ? track.artistsDetail : [],
@@ -202,6 +203,7 @@ function createPlaybackPersistence(deps) {
         onlineUrl: onlineStreamUrl(entry.onlineProvider, entry.onlineId),
         onlineProvider: entry.onlineProvider,
         onlineId: entry.onlineId,
+        ...(entry.libraryScope ? { libraryScope: entry.libraryScope } : {}),
         qualityHint: entry.qualityHint || '',
         artistsDetail: Array.isArray(entry.artistsDetail) ? entry.artistsDetail : [],
         ...(entry.sourcePlaylist && typeof entry.sourcePlaylist === 'object' ? { sourcePlaylist: entry.sourcePlaylist } : {}),

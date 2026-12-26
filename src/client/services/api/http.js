@@ -38,6 +38,11 @@ async function getJson(url, options) {
 }
 
 function postJson(url, payload, options) {
+  // 在发起写入时固定账号。Host 取凭据前后都要核对。
+  if (payload?.provider && /^online\/(like|subscription|playlist-(add|create|remove))$/.test(url.slice(API.length))) {
+    var account = onlineStore.get().providers[payload.provider]
+    payload = Object.assign({ writeScope: account?.statsScope || null }, payload)
+  }
   return fetch(url, {
     method: 'POST',
     credentials: 'same-origin',

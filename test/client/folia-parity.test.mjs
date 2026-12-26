@@ -318,3 +318,38 @@ test('失效本地行保留在歌单中，导出和播放略过缺失文件', ()
   ctx.p3PlayList(rows,0,true)
   assert.equal(count,1)
 })
+
+import { confirmedMissing } from '../../src/host/http/routes/playlists.js'
+import { matchesWriteScope } from '../../src/host/http/routes/online/library.js'
+import { currentListeningScopes } from '../../src/host/stores/stats-scope.js'
+import { sanitizePlayback } from '../../src/host/services/playback/playback.js'
+
+test('批量清理只接受已授权、可访问且未忽略目录中确认缺失的歌曲', async t => {
+  const dir = await mkdtemp(join(tmpdir(),'music-presence-'))
+  t.after(()=>rm(dir,{recursive:true,force:true}))
+  const file = join(dir,'gone.mp3'), hidden = join(dir,'hidden.mp3')
+  const config = {roots:[dir],hiddenTracks:[hidden],ignoredFolders:[join(dir,'skip')]}
+  const paths = [file,hidden,join(dir,'skip','a.mp3'),join(dir,'offline','a.mp3'),join(dir,'..','other.mp3'), 'online:qq:a']
+  assert.deepEqual(await confirmedMissing(config,paths),[file])
+  const ctx = libraryHarness()
+  ctx.libraryStore.set({config,phase:'ready',offlineRoots:[join(dir,'offline')]})
+  assert.deepEqual(Array.from(ctx.playlistTracks({trackPaths:paths.slice(1,4)}),x=>x.unavailableReason),
+    ['local-ignored','local-ignored','local-offline'])
+})
+
+test('无身份的旧 NAS 条目必须确认，队列保留范围，切换账号拒绝旧写入', async () => {
+  const ctx = libraryHarness()
+  const scope = 'a'.repeat(64)
+  ctx.onlineStore.set({providers:{navidrome:{loggedIn:true,libraryScope:scope}}})
+  const path = 'online:navidrome:5'
+  const entry = ctx.playlistTracks({trackPaths:[path],onlineEntries:[{provider:'navidrome',id:'5'}]})[0]
+  assert.equal(entry.unavailableReason,'account')
+  const track = ctx.onlineTrackOf({provider:'navidrome',id:'5'})
+  assert.equal(sanitizePlayback({queue:[track]}).queue[0].libraryScope,scope)
+  let accountId = '1'
+  const providerStore = {summary:async()=>({qq:{loggedIn:true,accountId}})}
+  const body = {provider:'qq', writeScope:(await currentListeningScopes(providerStore,null,'qq')).get('qq')}
+  assert.equal(await matchesWriteScope(body,{providerStore}),true)
+  accountId = '2'
+  assert.equal(await matchesWriteScope(body,{providerStore}),false)
+})

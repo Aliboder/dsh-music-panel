@@ -168,7 +168,7 @@ export function createPlaylists({ dir }) {
           playlist.trackPaths = normalizeTrackPaths(combined)
         }
       }
-      const refs = [...(Array.isArray(patch.onlineEntries) ? patch.onlineEntries : []), ...(playlist.onlineEntries || [])]
+      const refs = [...(playlist.onlineEntries || []), ...(Array.isArray(patch.onlineEntries) ? patch.onlineEntries : [])]
       const nextRefs = playlistReferences(refs, playlist.trackPaths)
       if (playlist.trackPaths.some(key => key.startsWith('online:') && !nextRefs[key] && !rows[index].trackPaths.includes(key))) return false
       if (Object.keys(nextRefs).length) playlist.onlineEntries = Object.values(nextRefs)

@@ -1,10 +1,38 @@
 /**
  * 播放状态路由：歌单、播放状态、进度、统计与单曲播放记录。
  */
+import { stat, realpath, lstat } from 'node:fs/promises'
+import { resolve, relative, dirname, isAbsolute, sep } from 'node:path'
+import { folderFilter } from '../../services/media/library-scan.js'
 import { playlistReferences } from '../../stores/playlists.js'
 import { listeningView, scopedOnlinePath } from '../../stores/stats-scope.js'
 import { validListeningSample } from '../../stores/stats.js'
 import { fail, readJson, sendJson } from '../http.js'
+
+// 只有父目录与根都可达、目标确实不存在时，才允许批量移除引用。
+export async function confirmedMissing(config, paths) {
+  const ignored = folderFilter(config)
+  const hidden = new Set([...(config.hiddenRoots || []), ...(config.hiddenTracks || [])].map(p => resolve(p)))
+  const roots = config.roots.map(p => resolve(p)).filter(root => !hidden.has(root))
+  const inside = (root, path) => {
+    const rel = relative(root, path)
+    return !isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep)
+  }
+  const missing = []
+  for (const path of paths) {
+    if (!isAbsolute(path) || hidden.has(resolve(path)) || ignored(path)) continue
+    const root = roots.find(root => inside(root, path))
+    if (!root) continue
+    try {
+      const parent = await realpath(dirname(path))
+      if (!inside(await realpath(root), parent) || !(await stat(parent)).isDirectory()) continue
+      try { await lstat(path) } catch (e) {
+        if (e.code === 'ENOENT' && (await stat(root)).isDirectory()) missing.push(path)
+      }
+    } catch { /* 无权限、目录离线或路径不明确，保留引用 */ }
+  }
+  return missing
+}
 
 function ok(res, ...args) { sendJson(res, ...args); return true }
 function err(res, ...args) { fail(res, ...args); return true }
@@ -47,6 +75,16 @@ export async function handlePlaylistsRoutes(ctx, req, res, route) {
           body = await readJson(req, 16 * 1024 * 1024)
         } catch {
           return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
+        }
+        if (body?.onlyMissing) {
+          const old = (await playlists.list()).find(row => row.id === id)
+          if (!old || old.updatedAt !== body.expectedUpdatedAt || !Array.isArray(body.remove))
+            return err(res, 409, 'CHANGED', '歌单已改变，请重新载入')
+          const requested = new Set(body.remove)
+          const remove = await confirmedMissing(await settings.read(), old.trackPaths.filter(path => requested.has(path)))
+          if (body.onlyMissing === 'preview') return ok(res, 200, { ok: true, remove })
+          if (!remove.length) return err(res, 409, 'CHANGED', '未确认文件缺失，已保留歌单记录')
+          body = { expectedUpdatedAt: old.updatedAt, remove }
         }
         if (Array.isArray(body?.replacePaths) || Array.isArray(body?.add)) {
           const paths = body.replacePaths || body.add

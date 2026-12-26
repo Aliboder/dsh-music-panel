@@ -47,6 +47,14 @@ function P3ImportPlaylist(props) {
       if (portable) {
         if (!result) return showToast(t('transfer.bad'))
         if (result.trackPaths.length > 5000) return showToast(t('transfer.limit'))
+        // Worker 不接触登录状态。预览快照固定目标，确认时再次校验。
+        var providers = onlineStore.get().providers
+        result.onlineEntries.forEach(function (row) {
+          if (row.provider === 'navidrome' || row.provider === 'fnmusic') {
+            var info = providers[row.provider]
+            if (info?.loggedIn && info.libraryScope) row.libraryScope = info.libraryScope
+          }
+        })
         return setPreview(result)
       }
       var count = result.matchedSongIds.length
@@ -68,6 +76,9 @@ function P3ImportPlaylist(props) {
       footer: h(Button, { variant: 'primary', disabled: !preview.trackPaths.length || busy, onClick: async function () {
         setBusy(true)
         try {
+          if (preview.onlineEntries.some(function (row) {
+            return row.libraryScope && row.libraryScope !== onlineStore.get().providers[row.provider]?.libraryScope
+          })) throw new Error(t('batch.accountChanged'))
           await postJson(API + 'playlists', preview)
           setPreview(null)
           await loadPlaylists()
@@ -75,6 +86,8 @@ function P3ImportPlaylist(props) {
       } }, t('transfer.import')) },
       h('strong', null, t('transfer.summary', { local: preview.trackPaths.length - preview.onlineEntries.length,
         online: preview.onlineEntries.length, skip: preview.skipped })),
+      preview.onlineEntries.some(function (row) { return row.provider === 'navidrome' || row.provider === 'fnmusic' })
+        ? h('p', null, t('library.bindPreview')) : null,
       h('p', null, t('transfer.hint'))) : null,
     h('input', { ref: file, type: 'file', accept: '.m3u,.m3u8,.json', hidden: true, onChange: importFile }),
     h(Button, { variant: 'ghost', onClick: function () {

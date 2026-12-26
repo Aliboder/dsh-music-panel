@@ -111,7 +111,8 @@ function P3PlaylistEditor(props) {
   var [position, setPosition] = useState('')
   var [busy, setBusy] = useState(false)
   var active = items.find(function (item) { return item.path === path })
-  var missing = active && active.unavailableReason === 'local-missing'
+  var missing = active && ['local-missing','local-offline'].includes(active.unavailableReason)
+  var binding = active?.unavailableReason === 'account' && !active.libraryScope && onlineStore.get().providers[active.onlineProvider]
   var [pick, setPick] = useState('')
   var available = useMemo(function () {
     if (!missing) return []
@@ -160,6 +161,16 @@ function P3PlaylistEditor(props) {
       options: items.map(function (row,i) { return { value: row.path, label: (i+1) + ' · ' + row.title + ' · ' + (row.artist || '') } })
         .filter(function (opt) { return opt.value === path || opt.label.toLowerCase().includes(pick.toLowerCase()) }) }),
     active ? h('p', { className: 'mp-kit-text' }, active.path) : null,
+    binding?.loggedIn && binding.libraryScope ? h(Button, { disabled: busy, onClick: function () {
+      pushLayer('confirm', { title: t('library.bind'), text: t('library.confirmBind', { name: active.title, server: binding.server || binding.nickname || active.onlineProvider }),
+        onConfirm: async function () {
+          if (onlineStore.get().providers[active.onlineProvider]?.libraryScope !== binding.libraryScope) return showToast(t('batch.accountChanged'))
+          var refs = playlist.onlineEntries.map(function (row) {
+            return 'online:' + row.provider + ':' + row.id === path ? Object.assign({}, row, { libraryScope: binding.libraryScope }) : row
+          })
+          if (await patchPlaylist(playlist.id, { onlineEntries: refs, expectedUpdatedAt: playlist.updatedAt })) props.onClose()
+        } })
+    } }, t('library.bind')) : null,
     missing ? h('div', { className: 'mpv3-dialog-field' },
       h(KitInput, { label: t('library.relink'), value: query, onChange: function (value) { setQuery(value); setCandidate('') } }),
       options.length ? h(KitSelect, { label: t('library.replaceWith'), value: target || '', onChange: setCandidate,
@@ -199,10 +210,20 @@ function P3PlaylistPage(props) {
   var searching = searchQuery.trim() !== ''
   var batch = shownItems.filter(function (row) { return selected[row.path] })
   var missing = items.filter(function (row) { return row.unavailableReason === 'local-missing' })
-  function removeRows(rows) {
+  async function removeRows(rows, verify) {
+    if (verify === true) {
+      try {
+        var check = await sendJson('PATCH', API + 'playlists/' + encodeURIComponent(playlist.id), {
+          onlyMissing: 'preview', remove: rows.map(function (row) { return row.path }), expectedUpdatedAt: playlist.updatedAt,
+        })
+        var confirmed = new Set(check.remove)
+        rows = rows.filter(function (row) { return confirmed.has(row.path) })
+        if (!rows.length) return showToast(t('library.noMissing'))
+      } catch (error) { return showToast(errorText(error)) }
+    }
     pushLayer('confirm', { title: t('p3.removeFromPlaylist'), text: t('library.removeOnly', { n: rows.length, name: playlist.name }),
       onConfirm: function () { return patchPlaylist(playlist.id, {
-        remove: rows.map(function (row) { return row.path }), expectedUpdatedAt: playlist.updatedAt,
+        onlyMissing: verify === true, remove: rows.map(function (row) { return row.path }), expectedUpdatedAt: playlist.updatedAt,
       }) } })
   }
   function removeOne(row) { removeRows([row]) }
@@ -226,7 +247,7 @@ function P3PlaylistPage(props) {
           items.length ? h(Button, { variant: 'ghost', onClick: function () { setEditing(true) } }, t('library.editList')) : null,
           batch.length ? h(Button, { variant: 'ghost', onClick: function () { removeRows(batch) } }, t('p3.removeFromPlaylist') + ' · ' + batch.length) : null,
           missing.length ? h(Button, { variant: 'ghost', disabled: props.library.scanning || props.library.phase !== 'ready',
-            onClick: function () { removeRows(missing) } }, t('library.removeMissing', { n: missing.length })) : null,
+            onClick: function () { removeRows(missing, true) } }, t('library.removeMissing', { n: missing.length })) : null,
           h(Button, { variant: 'ghost', onClick: function () { mpExportPortable(playlist.name, items, playlist.trackPaths.length) } }, t('transfer.export')),
           h(Button, { variant: 'ghost', onClick: function () { p3ExportPlaylist(playlist, items) } }, t('library.export')),
           h(IconButton, { icon: 'more', title: t('page.more'), onClick: function () { openP3Playlist('manage', playlist) } }),

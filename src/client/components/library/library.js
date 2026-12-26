@@ -395,6 +395,21 @@ async function saveConfig(patch) {
   }
 }
 
+function mpLocalAbsence(path, state) {
+  var config = state.config || {}
+  function key(value) {
+    var normalized = value.replace(/\\/g, '/').replace(/\/+$/, '')
+    return /^[a-z]:|^\/\//i.test(normalized) ? normalized.toLowerCase() : normalized
+  }
+  var file = key(path)
+  function contains(dir) { return file.startsWith(key(dir) + '/') }
+  if ((config.ignoredFolders || []).some(contains) || (config.hiddenRoots || []).some(contains) ||
+      (config.hiddenTracks || []).some(function (p) { return key(p) === file })) return 'local-ignored'
+  if ((state.offlineRoots || []).some(contains) || (config.roots && !config.roots.some(contains))) return 'local-offline'
+  if (state.scanning || state.phase === 'loading') return 'local-pending'
+  return 'local-missing'
+}
+
 function playlistTracks(playlist) {
   if (!playlist || !Array.isArray(playlist.trackPaths)) return []
   var out = []
@@ -413,11 +428,15 @@ function playlistTracks(playlist) {
     var path = playlist.trackPaths[i]
     var row = online.get(path)
     var track = row ? onlineTrackOf(row) : trackByPath(path)
-    if (!row && track) { out.push(track); continue }
+    if (!row && track && !track.unavailable) { out.push(track); continue }
     var provider = row && row.provider
     var ref = { kind: !row ? 'local' : provider === 'navidrome' ? 'navidrome' : 'online', providerId: provider, mediaId: row ? row.id : path }
     var reason = tools.resolveFoliaEntryAvailability({ song: { sourceRef: ref } }, deps).state
-    if (row && row.libraryScope && row.libraryScope !== providers[provider]?.libraryScope) reason = 'account'
+    if (!row) reason = track?.unavailable ? 'local-offline' : mpLocalAbsence(path, libraryStore.get())
+    if (row && (provider === 'navidrome' || provider === 'fnmusic')) {
+      track.libraryScope = row.libraryScope || ''
+      if (!row.libraryScope || row.libraryScope !== providers[provider]?.libraryScope) reason = 'account'
+    }
     if (provider === 'fnmusic' && !providers[provider]?.loggedIn) reason = 'account'
     if (!track) {
       track = { path: path, title: path.split(/[\\/]/).pop(), artist: '', album: '', name: path.split(/[\\/]/).pop() }
@@ -425,9 +444,13 @@ function playlistTracks(playlist) {
     }
     if (row?.libraryScope) track.libraryScope = row.libraryScope
     if (reason !== 'available') {
+      track = Object.assign({}, track)
       track.unavailable = true
       track.unavailableReason = reason
       track.unavailableLabel = reason === 'local-missing' ? t('library.missingFile')
+        : reason === 'local-ignored' ? t('library.excludedFile')
+        : reason === 'local-pending' ? t('library.pendingFile')
+        : reason === 'local-offline' ? t('index.offline')
         : reason === 'source-off' ? t('library.sourceOff')
         : reason === 'source-missing' ? t('library.sourceMissing') : t('library.connectServer')
     }

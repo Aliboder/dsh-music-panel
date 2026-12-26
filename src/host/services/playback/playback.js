@@ -97,6 +97,7 @@ function sanitizeQueueEntry(value) {
     coverArtId: mediaId(value.coverArtId),
     onlineProvider: textField(value.onlineProvider, 32),
     onlineId: mediaId(value.onlineId),
+    ...(/^[a-f0-9]{64}$/.test(value.libraryScope) ? { libraryScope: value.libraryScope } : {}),
     qualityHint: textField(value.qualityHint, 32),
   }
   // Locate-in-source-playlist provenance must survive a plugin restart; the host
