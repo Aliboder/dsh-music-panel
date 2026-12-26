@@ -200,9 +200,9 @@ export function applyDiscoveryFamily(source, ctx) {
     }
   }
   if (hasMethod(library, 'getListeningRankCollections')) {
-    source.listeningRankCollections = async () => {
+    source.listeningRankCollections = async (user) => {
       try {
-        return (await library.getListeningRankCollections() ?? []).map((item) => playlistCardOf(item, sourceId, texts))
+        return (await library.getListeningRankCollections({ ...user, id: await currentAccountId() }) ?? []).map((item) => playlistCardOf(item, sourceId, texts))
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }
@@ -213,14 +213,11 @@ export function applyDiscoveryFamily(source, ctx) {
         const userId = await currentAccountId()
         const answered = await catalog.getListeningRankTracks(
           range === 'week' ? 'week' : 'all',
-          500,
+          ['netease', 'qq'].includes(sourceId) ? 50000 : 500,
           0,
           { id: 'listeningRank', type: 'playlist', name: '', data: {}, ...(userId === '' ? {} : { creator: { id: userId } }) },
         )
-        return songsOf(answered?.items, sourceId, texts).map((song) => ({
-          ...song,
-          listenCount: Number(song.popularity) || 0,
-        }))
+        return songsOf(answered?.items, sourceId, texts)
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }

@@ -75,3 +75,33 @@ const all = await tools.loadAllNavidromeAlbums({ getAlbumList2: (config, type, s
 assert.equal(all.length, 1201)
 assert.deepEqual(offsets, [0, 500, 1000])
 console.log('cloud, pagination, lyrics and Navidrome OK')
+
+const profile = { accountId: 'u', avatarUrl: 'avatar' }
+const call = async (pathname, id) => {
+  const res = fakeRes()
+  await handleLibraryRoutes({ isOnlineSource: () => true, profileState: async () => profile }, {}, res,
+    { pathname: '/online/' + pathname, method: 'GET', params: new URLSearchParams({ provider: 'netease', id }) })
+  return res.json()
+}
+omni.myPlaylists = async () => []
+omni.capabilities = () => ({ listeningRank: true })
+let reads = 0
+omni.listeningRank = async () => { reads++; return [{ id: '1', provider: 'netease', listenCount: 13 }] }
+const cards = (await call('my-playlists', '')).playlists
+assert.equal(reads, 0)
+assert.equal(cards[0].addable, false)
+const rank = await call('playlist-songs', cards[0].id)
+assert.equal(rank.cover, 'avatar')
+assert.equal(reads, 1)
+const shape = runInNewContext(read('services/api/online-shape.js') + '\nonlineTrackOf', { onlineStreamUrl: () => '' })
+assert.equal(shape(rank.songs[0]).listenCount, 13)
+assert.equal(shape({ provider: 'netease', id: 1 }).listenCount, undefined)
+profile.accountId = 'v'
+assert.equal((await call('playlist-songs', cards[0].id)).songs, undefined)
+assert.equal(reads, 1)
+omni.songReplacement = async () => ({ song: { id: '2', provider: 'netease' } })
+assert.equal((await call('replacement', '1')).replacement.song.id, '2')
+assert.equal((await call('replacement', '2')).replacement, null)
+omni.songReplacement = async () => ({ song: { id: '2', resourceState: false } })
+assert.equal((await call('replacement', '1')).replacement, null)
+console.log('listening ranks and replacement OK')

@@ -76,6 +76,7 @@ function onlineTrackOf(result) {
     onlineId: id,
     ...(result.variant === 'cloud' ? { variant: 'cloud', cloudOwner: /^[a-f0-9]{64}$/.test(result.cloudOwner) ? result.cloudOwner : '' } : {}),
     fileId: result.fileId || 0,
+    ...(Number.isFinite(result.listenCount) && result.listenCount >= 0 ? { listenCount: Math.floor(result.listenCount) } : {}),
     qualityHint: result.qualityHint || '',
     aliases: Array.isArray(result.aliases) ? result.aliases : [],
     translatedNames: Array.isArray(result.translatedNames) ? result.translatedNames : [],

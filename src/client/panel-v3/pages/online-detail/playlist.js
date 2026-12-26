@@ -177,7 +177,7 @@ function P3OnlinePlaylistPage(props) {
     var at = startTrack ? items.indexOf(startTrack) : 0
     if (at < 0 && startTrack) at = items.findIndex(function (track) { return track.path === startTrack.path })
     if (at < 0) return showToast(t('p3.locateNotInPlaylist'))
-    if (startTrack && !mpCanPlayTrack(startTrack)) return showToast(p3UnavailableText(startTrack))
+    if (startTrack && !mpCanPlayTrack(startTrack)) return p3PlayList(items, at)
     var playable = startTrack ? items : items.filter(function (item) { return mpCanPlayTrack(item) })
     if (!playable.length) {
       if (props.online.playlistHasMore) void syncPlaylistPages()

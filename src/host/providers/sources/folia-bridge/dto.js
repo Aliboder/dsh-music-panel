@@ -60,6 +60,7 @@ export function songOf(song, sourceId, texts) {
     translatedNames: Array.isArray(item.translatedTitles) ? item.translatedTitles.slice() : [],
     publishTime: 0,
     popularity: Number(item.row?.listenCount) || 0,
+    ...(Number.isFinite(item.row?.listenCount) && item.row.listenCount >= 0 ? { listenCount: Math.floor(item.row.listenCount) } : {}),
     songType: 0,
     mvId: '',
     isVideo: item.video === true,

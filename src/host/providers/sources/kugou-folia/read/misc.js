@@ -115,7 +115,7 @@ export async function listeningRank(provider, range, cookie = '', session = {}) 
   const rows = Array.isArray(answer?.items) ? answer.items : []
   for (const song of rows) rememberSong(song)
   return rows
-    .map((song) => ({ ...songOf(song), listenCount: Number(song?.row?.listenCount) || 0 }))
+    .map((song) => ({ ...songOf(song), ...(Number.isFinite(song?.row?.listenCount) && song.row.listenCount >= 0 ? { listenCount: Math.floor(song.row.listenCount) } : {}) }))
     .filter((song) => song.id !== '')
 }
 

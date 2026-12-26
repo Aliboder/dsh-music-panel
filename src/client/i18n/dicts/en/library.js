@@ -5,6 +5,11 @@
  */
 
 var MP_I18N_EN_LIBRARY = {
+    'online.rankPlays': "{count} plays",
+    'online.replacement': "Another version is available",
+    'online.replacementPlay': "Play this version",
+    'online.noReplacement': "This song was taken down. No alternative version is available.",
+    'online.replacementError': "Could not check other versions. Try again later.",
     'external.enable': "Follow an external player",
     'external.hint': "Requires the local Now Playing service on port 9863. When this player is paused, the chat strip, backdrop and idle screen can follow external playback.",
     'external.error': "Unavailable, retrying",

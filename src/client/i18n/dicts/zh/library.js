@@ -5,6 +5,11 @@
  */
 
 var MP_I18N_ZH_LIBRARY = {
+    'online.rankPlays': "播放 {count} 次",
+    'online.replacement': "发现其他版本",
+    'online.replacementPlay': "播放其他版本",
+    'online.noReplacement': "歌曲已下架，未找到其他可播放版本",
+    'online.replacementError': "暂时无法查询其他版本，请稍后重试",
     'external.enable': "跟随外部播放器",
     'external.hint': "需在本机运行 Now Playing 服务（端口 9863）。插件暂停时，聊天歌词、聊天背景和待机全屏可跟随外部播放。",
     'external.error': "未连接，正在重试",

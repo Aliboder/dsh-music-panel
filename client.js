@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "b597a6e9e344"
+    var CLIENT_BUILD = "3c215332814f"
 
     // ── src/client/app/runtime.js
     /**
@@ -1982,6 +1982,11 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_LIBRARY = {
+        'online.rankPlays': "播放 {count} 次",
+        'online.replacement': "发现其他版本",
+        'online.replacementPlay': "播放其他版本",
+        'online.noReplacement': "歌曲已下架，未找到其他可播放版本",
+        'online.replacementError': "暂时无法查询其他版本，请稍后重试",
         'external.enable': "跟随外部播放器",
         'external.hint': "需在本机运行 Now Playing 服务（端口 9863）。插件暂停时，聊天歌词、聊天背景和待机全屏可跟随外部播放。",
         'external.error': "未连接，正在重试",
@@ -4630,6 +4635,11 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_LIBRARY = {
+        'online.rankPlays': "{count} plays",
+        'online.replacement': "Another version is available",
+        'online.replacementPlay': "Play this version",
+        'online.noReplacement': "This song was taken down. No alternative version is available.",
+        'online.replacementError': "Could not check other versions. Try again later.",
         'external.enable': "Follow an external player",
         'external.hint': "Requires the local Now Playing service on port 9863. When this player is paused, the chat strip, backdrop and idle screen can follow external playback.",
         'external.error': "Unavailable, retrying",
@@ -20788,6 +20798,7 @@ window.__ModuleLoader__.load({
         onlineId: id,
         ...(result.variant === 'cloud' ? { variant: 'cloud', cloudOwner: /^[a-f0-9]{64}$/.test(result.cloudOwner) ? result.cloudOwner : '' } : {}),
         fileId: result.fileId || 0,
+        ...(Number.isFinite(result.listenCount) && result.listenCount >= 0 ? { listenCount: Math.floor(result.listenCount) } : {}),
         qualityHint: result.qualityHint || '',
         aliases: Array.isArray(result.aliases) ? result.aliases : [],
         translatedNames: Array.isArray(result.translatedNames) ? result.translatedNames : [],
@@ -35459,6 +35470,10 @@ window.__ModuleLoader__.load({
         if (item === currentItem()) retryAt = { token: loadToken, item: item,
           seconds: onlineLoad && onlineLoad.target || state.currentTime || pendingResumeSeconds || 0 }
         onlineLoad = null
+        if (info.case === 'taken-down' && manualToken === loadToken && item === currentItem()) {
+          manualToken = -1
+          return offerReplacement(state.queue, state.index)
+        }
         if (info.onlineStreamRefused && !info.case) {
           onError(info.message)
           return
@@ -35491,10 +35506,46 @@ window.__ModuleLoader__.load({
 
       // Keep the current deck and session intact until the Host has accepted the next
       // media request. The response is handed to MSE/Blob once, including the first Range.
+      // 仅主动点播且平台明确下架时查其他版本。请求完成、确认播放各核对一次。
+      var alternativeRequest = null
+      var manualToken = -1
+      function offerReplacement(list, at) {
+        var item = list[at]
+        cancelSelection()
+        if (!item || !['netease', 'qq'].includes(item.onlineProvider) || !item.onlineId) return showToast(p3UnavailableText(item))
+        var owner = onlineAccountSession(item.onlineProvider)
+        var task = alternativeRequest = new AbortController()
+        var original = state.queue
+        var token = loadToken
+        var current = function () {
+          return alternativeRequest === task && original === state.queue && token === loadToken && onlineSessionCurrent(owner)
+        }
+        return getJson(API + 'online/replacement?provider=' + encodeURIComponent(item.onlineProvider) +
+          '&id=' + encodeURIComponent(item.onlineId), { signal: task.signal }).then(function (body) {
+          if (!current()) return
+          if (body.error) throw Error(body.error)
+          var answer = body.replacement
+          var song = answer && answer.song && onlineTrackOf(answer.song)
+          if (!song || !mpCanPlayTrack(song) || song.path === item.path) return showToast(t('online.noReplacement'))
+          pushLayer('confirm', {
+            title: t('online.replacement'),
+            text: [item.title, '→', song.title, song.artist, song.album, answer.label].filter(Boolean).join('  '),
+            confirmLabel: t('online.replacementPlay'),
+            onConfirm: function () {
+              if (!current() || !mpCanPlayTrack(song)) return
+              var queue = list.slice()
+              queue[at] = song
+              api.playList(queue, at)
+            },
+          })
+        }).catch(function () { if (current()) showToast(t('online.replacementError')) })
+      }
       var pendingSelection = null
       var nearby = null
 
       function cancelSelection() {
+        if (alternativeRequest) alternativeRequest.abort()
+        alternativeRequest = null
         var pending = pendingSelection
         pendingSelection = null
         if (pending && pending.controller) pending.controller.abort()
@@ -36011,9 +36062,10 @@ window.__ModuleLoader__.load({
         return typeof item.onlineUrl === 'string' ? item.onlineUrl : ''
       }
 
-      function load(at, autoplay, replacement) {
+      function load(at, autoplay, replacement, manual) {
         var item = (replacement || state).queue[at]
         if (!item) return
+        if (manual && item.unavailableReason === 'taken-down') return offerReplacement((replacement || state).queue, at)
         if (!mpCanPlayTrack(item)) return showToast(p3UnavailableText(item))
         cancelSelection()
         cancelFailureSkip()
@@ -36021,6 +36073,7 @@ window.__ModuleLoader__.load({
         if (!autoplay || !actualPlaying() || mpHifiActive() || mpHifiEligible(item) ||
             !onlineUrlFor(item) || item === currentItem() || item.podcastPaid) {
           commitLoad(at, autoplay, replacement)
+          manualToken = manual ? loadToken : -1
           return
         }
         abortCrossfade()
@@ -36044,6 +36097,7 @@ window.__ModuleLoader__.load({
         }).catch(function (error) {
           if (pendingSelection !== pending) return
           cancelSelection()
+          if (manual && error.case === 'taken-down') return offerReplacement((replacement || state).queue, at)
           showToast(onlineFailureText(error.case || 'unreachable', { source: sourceLabelOf(item.onlineProvider) }),
             PlayerOnlineFailure.SKIP_DELAY_MS)
         })
@@ -37133,6 +37187,7 @@ window.__ModuleLoader__.load({
         exitRadio: function () {
           return leaveRadio('api')
         },
+        offerReplacement: offerReplacement,
         playList: function (list, at, podcastMode) {
           if (!list || list.length === 0) return
           if (!radioStarting && radioSession !== null) leaveRadio('replaced')
@@ -37142,7 +37197,7 @@ window.__ModuleLoader__.load({
           var random = mode === 'random'
           var table = random ? shuffledTable(base, base[at] || null) : base.slice()
           var change = { baseQueue: base, queue: table, podcastMode: podcastMode === true, playMode: mode, loop: LOOP_OF_MODE[mode] }
-          load(random ? 0 : at, true, change)
+          load(random ? 0 : at, true, change, true)
           // 只允许补齐这一次点播的原始队列。改序、删除、清空和下一次点播都会换掉数组。
           return function appendPlaylistPage(more) {
             if (!more.length) return true
@@ -37265,7 +37320,7 @@ window.__ModuleLoader__.load({
             api.playList(list, at)
             return
           }
-          load(at, true)
+          load(at, true, null, true)
         },
         // Folia createLibraryAccountPort.dropProviderSongs。两个顺序、播客前的队列和正在
         // 等待地址的点播必须同时更新。保留其他来源的音轨、进度和暂停状态。
@@ -37422,6 +37477,7 @@ window.__ModuleLoader__.load({
           if (typeof mpAction === 'function') mpAction('play')
           if (!leaderElection.isLeader()) return
           var selected = currentItem()
+          if (selected?.unavailableReason === 'taken-down') return offerReplacement(state.queue, state.index)
           if (selected && !mpCanPlayTrack(selected)) return showToast(p3UnavailableText(selected))
           if (selected?.resumeWaiting) return load(state.index, true)
           if (progressive !== null) {
@@ -40643,6 +40699,9 @@ window.__ModuleLoader__.load({
         onlineStore.set({
           playlistPhase: 'ready',
           playlistRefreshing: false,
+          ...(playlist.listeningRank ? { playlists: state.playlists.map(function (card) {
+            return card.id === playlist.id ? Object.assign({}, card, { cover: page.cover || card.cover, trackCount: rows.length }) : card
+          }) } : {}),
           playlistName: page.name || playlist.name || '',
           playlistSongs: rows,
           playlistTrackCount: liked && !page.hasMore ? rows.length : page.trackCount || playlist.trackCount || 0,
@@ -58522,6 +58581,7 @@ window.__ModuleLoader__.load({
     function p3PlayList(list, index, skipUnavailable) {
       if (!list || list.length === 0) return
       var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
+      if (!skipUnavailable && list[at]?.unavailableReason === 'taken-down') return player.offerReplacement(list, at)
       if (list.some(function (item) { return !mpCanPlayTrack(item) })) {
         var start = list[at]
         list = list.filter(function (item) { return mpCanPlayTrack(item) })
@@ -58545,7 +58605,7 @@ window.__ModuleLoader__.load({
     }
 
     function p3PlayTrack(list, track) {
-      if (track && !mpCanPlayTrack(track)) return showToast(p3UnavailableText(track))
+      if (track && track.unavailableReason !== 'taken-down' && !mpCanPlayTrack(track)) return showToast(p3UnavailableText(track))
       var index = -1
       ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
       p3PlayList(list || [track], index < 0 ? 0 : index)
@@ -58959,6 +59019,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'mpv3-row-main' },
           h('div', { className: 'mpv3-row-title' },
             h('span', { className: 'mpv3-row-title-text' }, trackTitleOf(track)),
+            Number.isFinite(track.listenCount) ? h(KitTag, null, t('online.rankPlays', { count: track.listenCount })) : null,
             track.unavailable ? h(KitTag, null, p3UnavailableText(track, true)) : null,
             track.qualityHint === 'VIP' ? h('span', { className: 'mpv3-vip' }, 'VIP') : null,
             current && props.playing ? h('span', { className: 'mpv3-eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')) : null,
@@ -61904,7 +61965,7 @@ window.__ModuleLoader__.load({
         var at = startTrack ? items.indexOf(startTrack) : 0
         if (at < 0 && startTrack) at = items.findIndex(function (track) { return track.path === startTrack.path })
         if (at < 0) return showToast(t('p3.locateNotInPlaylist'))
-        if (startTrack && !mpCanPlayTrack(startTrack)) return showToast(p3UnavailableText(startTrack))
+        if (startTrack && !mpCanPlayTrack(startTrack)) return p3PlayList(items, at)
         var playable = startTrack ? items : items.filter(function (item) { return mpCanPlayTrack(item) })
         if (!playable.length) {
           if (props.online.playlistHasMore) void syncPlaylistPages()

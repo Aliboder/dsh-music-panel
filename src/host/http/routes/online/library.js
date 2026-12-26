@@ -47,6 +47,21 @@ function err(res, ...args) { fail(res, ...args); return true }
 export async function handleLibraryRoutes(ctx, req, res, route) {
   const { REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches } = ctx
   const { url, pathname, method, params } = route
+    if (pathname === '/online/replacement' && method === 'GET') {
+      const provider = params.get('provider')
+      const id = (params.get('id') || '').trim()
+      if (!id || !['netease', 'qq'].includes(provider) || !isOnlineSource(provider)) {
+        return err(res, 400, 'BAD_REQUEST', '没有可查询的歌曲')
+      }
+      try {
+        const result = await omni.songReplacement(provider, {}, { id })
+        const song = result?.song
+        const available = song && song.id && String(song.id) !== id && song.resourceState !== false && !song.unavailable
+        return ok(res, 200, { ok: true, replacement: available ? result : null })
+      } catch {
+        return err(res, 502, 'REPLACEMENT_FAILED', '其他版本查询失败')
+      }
+    }
     if (pathname === '/online/cloud' && method === 'GET') {
       const provider = (params.get('provider') || '').trim()
       if (!isOnlineSource(provider)) return err(res, 400, 'BAD_PROVIDER', '未知平台')
@@ -164,32 +179,17 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
         const playlists = await omni.myPlaylists(provider, { cookie, session })
-        // Folia lists the account's listening ranking among its collections.
-        // The Host has no i18n, so the cards carry the Chinese names the rest of
-        // this Host surface already speaks.
+        // 上游 getListeningRankCollections 会下载两张完整榜单。先用账号头像占位，打开时才请求该榜。
         if (omni.capabilities(provider)?.listeningRank === true) {
-          const profile = await profileState(provider)
-          const accountId = String(profile?.accountId || 'self')
-          for (const range of ['week', 'all']) {
-            try {
-              const songs = await omni.listeningRank(provider, range, { cookie, session })
-              if (!Array.isArray(songs) || songs.length === 0) continue
-              playlists.unshift({
-                id: `listening-rank-${range}-${accountId}`,
-                name: range === 'week' ? '最近一周' : (provider === 'qq' ? '年度排行' : '所有时间'),
-                cover: songs.find((song) => song.coverUrl)?.coverUrl || '',
-                trackCount: songs.length,
-                type: 'listening',
-                listeningRank: range,
-                isOwned: false,
-                // A ranking is the platform's play counts, not a playlist this account
-                // can write into: the picker must not offer it as a target.
-                addable: false,
-                creator: profile?.nickname || '',
-              })
-            } catch {
-              // A missing route or an unreadable ranking only omits the card.
-            }
+          const profile = await profileState(provider).catch(() => null)
+          if (profile?.accountId) {
+            const cards = ['week', 'all'].map(range => ({
+              id: 'listening-rank-' + range + '-' + profile.accountId,
+              name: range === 'week' ? '最近一周' : (provider === 'qq' ? '年度排行' : '所有时间'),
+              cover: profile.avatarUrl || '', type: 'listening', listeningRank: range,
+              isOwned: false, addable: false, creator: profile.nickname || '',
+            }))
+            playlists.unshift(...cards)
           }
         }
         return ok(res, 200, { ok: true, provider, playlists })
@@ -245,12 +245,17 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
         if (id.startsWith('listening-rank-')) {
           const range = id.split('-')[2] === 'all' ? 'all' : 'week'
+          const owner = await profileState(provider)
+          if (!owner?.accountId || id !== 'listening-rank-' + range + '-' + owner.accountId) {
+            return err(res, 409, 'ACCOUNT_CHANGED', '排行账号已变更')
+          }
           const songs = await omni.listeningRank(provider, range, { cookie, session })
+          if (owner.accountId !== (await profileState(provider))?.accountId) return err(res, 409, 'ACCOUNT_CHANGED', '排行账号已变更')
           return ok(res, 200, {
             ok: true,
             provider,
             name: range === 'week' ? '最近一周' : (provider === 'qq' ? '年度排行' : '所有时间'),
-            cover: songs.find((song) => song.coverUrl)?.coverUrl || '',
+            cover: songs.find((song) => song.coverUrl)?.coverUrl || owner.avatarUrl || '',
             trackCount: songs.length,
             songs,
           })

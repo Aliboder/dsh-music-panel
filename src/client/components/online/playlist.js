@@ -438,6 +438,9 @@ async function openOnlinePlaylist(playlist, force, providerOverride, alreadySync
     onlineStore.set({
       playlistPhase: 'ready',
       playlistRefreshing: false,
+      ...(playlist.listeningRank ? { playlists: state.playlists.map(function (card) {
+        return card.id === playlist.id ? Object.assign({}, card, { cover: page.cover || card.cover, trackCount: rows.length }) : card
+      }) } : {}),
       playlistName: page.name || playlist.name || '',
       playlistSongs: rows,
       playlistTrackCount: liked && !page.hasMore ? rows.length : page.trackCount || playlist.trackCount || 0,

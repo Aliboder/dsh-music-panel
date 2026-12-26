@@ -11,6 +11,7 @@ function p3UnavailableText(track, badge) {
 function p3PlayList(list, index, skipUnavailable) {
   if (!list || list.length === 0) return
   var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
+  if (!skipUnavailable && list[at]?.unavailableReason === 'taken-down') return player.offerReplacement(list, at)
   if (list.some(function (item) { return !mpCanPlayTrack(item) })) {
     var start = list[at]
     list = list.filter(function (item) { return mpCanPlayTrack(item) })
@@ -34,7 +35,7 @@ function p3PlayList(list, index, skipUnavailable) {
 }
 
 function p3PlayTrack(list, track) {
-  if (track && !mpCanPlayTrack(track)) return showToast(p3UnavailableText(track))
+  if (track && track.unavailableReason !== 'taken-down' && !mpCanPlayTrack(track)) return showToast(p3UnavailableText(track))
   var index = -1
   ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
   p3PlayList(list || [track], index < 0 ? 0 : index)

@@ -60,6 +60,7 @@ function P3Row(props) {
     h('div', { className: 'mpv3-row-main' },
       h('div', { className: 'mpv3-row-title' },
         h('span', { className: 'mpv3-row-title-text' }, trackTitleOf(track)),
+        Number.isFinite(track.listenCount) ? h(KitTag, null, t('online.rankPlays', { count: track.listenCount })) : null,
         track.unavailable ? h(KitTag, null, p3UnavailableText(track, true)) : null,
         track.qualityHint === 'VIP' ? h('span', { className: 'mpv3-vip' }, 'VIP') : null,
         current && props.playing ? h('span', { className: 'mpv3-eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')) : null,
