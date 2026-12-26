@@ -89,8 +89,9 @@ export function createOnlineRoutes(deps) {
   async function accountScope(provider) {
     if (provider !== 'navidrome' && provider !== 'fnmusic') return ''
     const session = await providerStore?.session?.(provider)
-    if (!session?.server || !session.username) return ''
-    return createHash('sha256').update(JSON.stringify([session.server.replace(/\/+$/, ''), session.username])).digest('hex')
+    const account = provider === 'fnmusic' ? session?.accountId : session?.username
+    if (!session?.server || !account) return ''
+    return createHash('sha256').update(JSON.stringify([session.server.replace(/\/+$/, ''), account])).digest('hex')
   }
   async function storageId(provider, id) {
     if (provider !== 'navidrome' && provider !== 'fnmusic') return id

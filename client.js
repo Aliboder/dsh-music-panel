@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "43f900c67941"
+    var CLIENT_BUILD = "fc4a88d00cdf"
 
     // ── src/client/app/runtime.js
     /**
@@ -39322,7 +39322,7 @@ window.__ModuleLoader__.load({
 
     function mpHistoryScope(provider) {
       var info = onlineStore.get().providers[provider]
-      return info && info.libraryScope || (provider === 'navidrome' ? 'signed-out' : '')
+      return info && info.libraryScope || (provider === 'navidrome' || provider === 'fnmusic' ? 'signed-out' : '')
     }
 
     function onlineHistoryOfProvider(provider) {

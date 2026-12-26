@@ -60,6 +60,7 @@ test('飞牛音乐经 Host 登录、分页、搜索、歌词、拖动与封面�
     const providers = (await call('online/providers')).json().providers
     assert.equal(providers.fnmusic.loggedIn, true)
     assert.ok(providers.fnmusic.capabilities.loginPassword)
+    assert.match(providers.fnmusic.libraryScope, /^[a-f0-9]{64}$/)
     assert.equal(providers.navidrome.loggedIn, false)
     const result = (await call('online/search?provider=fnmusic&q=mock')).json().results[0]
     assert.equal(result.id, row.guid)

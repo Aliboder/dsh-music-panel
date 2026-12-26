@@ -68,12 +68,11 @@ assert.match(
 )
 
 // ── 4. the host sanitiser must not strip it ──────────────────────────────
-const playback = read('src/host/services/playback/playback.js')
-assert.match(
-  playback,
-  /coverArtId: textField\(value\.coverArtId, 256\)/,
-  'sanitizeQueueEntry must keep coverArtId instead of dropping it',
-)
+const { sanitizePlayback } = await import('../../src/host/services/playback/playback.js')
+for (const id of ['album-art', 123, 'a'.repeat(500)]) {
+  const state = sanitizePlayback({ queue: [{ path: 'online:navidrome:1', coverArtId: id }] })
+  assert.equal(state.queue[0].coverArtId, String(id).slice(0, 256))
+}
 
 console.log('  ok  trackCoverSrc resolves navidrome artwork by id')
 console.log('  ok  coverArtId survives the API result, queue snapshot and restore')

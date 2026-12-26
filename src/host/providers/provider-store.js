@@ -119,6 +119,10 @@ export function createProviderStore(options) {
           nativeSongs: data.nativeSongs === true,
         }
       }
+      if (provider === 'fnmusic') {
+        // 飞牛的登录凭据由源自行保管，缓存只需要服务器和上游返回的账号 ID。
+        return { server: data.server || '', accountId: data.accountId || '' }
+      }
       if (!DEVICE_PROVIDERS.includes(provider)) return {}
       return {
         mid: data.mid || '',

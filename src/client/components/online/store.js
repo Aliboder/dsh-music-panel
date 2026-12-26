@@ -21,7 +21,7 @@ function writeOnlineHistory(list) {
 
 function mpHistoryScope(provider) {
   var info = onlineStore.get().providers[provider]
-  return info && info.libraryScope || (provider === 'navidrome' ? 'signed-out' : '')
+  return info && info.libraryScope || (provider === 'navidrome' || provider === 'fnmusic' ? 'signed-out' : '')
 }
 
 function onlineHistoryOfProvider(provider) {
