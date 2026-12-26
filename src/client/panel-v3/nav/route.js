@@ -68,7 +68,10 @@ function p3SyncCollectionPayload() {
   })
 }
 
-function p3SyncRoute() {
-  p3RouteStore.set(p3ProjectedRoute())
+function p3SyncRoute(options) {
+  var route = p3ProjectedRoute()
+  var saved = options?.scroll === false ? null : p3NavPositionFor(route)
+  route.restore = saved ? { ...saved, focus: !!options?.back } : null
+  p3RouteStore.set(route)
   p3SyncCollectionPayload()
 }

@@ -245,7 +245,7 @@ function P3ArtistsPage(props) {
           return h('button', {
             key: artist.name,
             type: 'button',
-            className: 'mpv3-entity-row', title: artist.name,
+            className: 'mpv3-entity-row', title: artist.name, 'data-mp-entry': artist.id || artist.name,
             onClick: function () { p3PushCollection(p3LocalArtistDescriptor(artist)) },
           },
             h('span', { className: 'mpv3-entity-cover is-round', style: { background: p3Gradient(artist.name) } },

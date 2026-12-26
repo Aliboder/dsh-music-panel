@@ -227,3 +227,15 @@ test('集合封面独立于歌曲和名称，去重并限制跨目录专辑的 p
   assert.equal(picks.length, 1)
   assert.equal(picks[0].songCount, 2)
 })
+
+test('Folia 按条目标识恢复位置，筛选结果内无匹配时限制到可用范围', () => {
+  const resolve = (key, fallbackIndex, matchIndexes) => tools.resolveGridRestoreIndex({
+    target: { entryKey: key, fallbackIndex }, itemCount: matchIndexes?.length ?? 3,
+    matchIndexes, findEntryIndex: path => songs.findIndex(row => row.filePath === path),
+  })
+  assert.equal(resolve(songs[1].filePath, 0, null), 1)
+  assert.equal(resolve(songs[1].filePath, 1, [1, 2]), 0)
+  assert.equal(resolve(songs[0].filePath, 5, [1, 2]), 1)
+  assert.equal(resolve('removed', -2, null), 0)
+  assert.equal(resolve('removed', 2, []), -1)
+})

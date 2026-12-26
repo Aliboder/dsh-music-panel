@@ -42,3 +42,4 @@ export { localCollectionCoverKey, resolveLocalCollectionCover, resolveLocalColle
 export { buildSettingsSearchEntries, searchSettings } from '../../folia/src/components/modal/settings/navigation/settingsNavSearch'
 export { orderRows, rowStatus } from '../../folia/src/components/login/platformRows'
 export { normalizeSearchHistoryQuery, sanitizeSearchHistory, withSearchHistoryQuery, withoutSearchHistoryQuery } from '../../folia/src/utils/searchHistory'
+export { resolveGridRestoreIndex } from '../../folia/src/library/suites/grid/shared/gridViewRestore'

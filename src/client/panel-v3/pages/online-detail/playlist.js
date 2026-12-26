@@ -29,7 +29,7 @@ function P3OnlinePlaylistPage(props) {
       void openOnlinePlaylist(collection, false, targetProvider)
     }
   }, [props.route.param, props.route.source, props.online.provider, props.online.playlistId, !!ownLiked])
-  var searchPair = useState('')
+  var searchPair = useState(props.route.restore?.query || '')
   var searchQuery = searchPair[0]
   var setSearchQuery = searchPair[1]
   var searchLoadPair = useState(false)

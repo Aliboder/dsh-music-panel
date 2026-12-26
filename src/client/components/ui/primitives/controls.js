@@ -15,6 +15,7 @@ function IconButton(props) {
       'aria-expanded': typeof props.expanded === 'boolean' ? (props.expanded ? 'true' : 'false') : undefined,
       'aria-haspopup': props.haspopup === 'dialog' || props.haspopup === 'menu' ? props.haspopup : undefined,
       ref: props.buttonRef,
+      tabIndex: props.tabIndex,
       onClick: props.onClick,
       onContextMenu: props.onContextMenu,
     },

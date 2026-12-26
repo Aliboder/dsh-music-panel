@@ -2,53 +2,102 @@
  * 导航持久化：滚动位置、序列化、保存/恢复与旧版迁移。
  */
 
-function p3NavScrollTop() {
-  var el = document.querySelector('.mpv3-scroll')
-  return el ? el.scrollTop : 0
+// 只在现有导航栈里保存浏览位置，不把路径和焦点写入 music.ui.v4。
+function p3NavPositionFor(route) {
+  var snapshot = p3CollectionNavStore.get().snapshot
+  var position
+  if (snapshot?.stack.length) position = p3CollectionNavStore.get().scroll[p3NavScrollKey()]
+  else if (p3SearchStore.get().open) position = p3SearchStore.get().scroll
+  else position = p3BrowseStore.get().scroll[route.page]
+  if (!position || position.source !== route.source || p3LocateStore.get().path) return null
+  if (position.session && position.session !== onlineAccountSession(route.source).serial) return null
+  if (position.filter !== JSON.stringify(route.filter || null)) return null
+  return position
 }
 
-function p3NavScrollTo(top) {
-  var el = document.querySelector('.mpv3-scroll')
-  if (el) el.scrollTop = top || 0
+function p3NavCaptureScroll() {
+  var view = document.querySelector('.mpv3-content .mpv3-scroll')
+  var route = p3RouteStore.get()
+  var position = {
+    top: view?.scrollTop || 0,
+    source: route.source,
+    session: route.source !== 'local' ? onlineAccountSession(route.source).serial : 0,
+    filter: JSON.stringify(route.filter || null),
+    query: view?.querySelector('.mpv3-list-search input')?.value || '',
+  }
+  var active = document.activeElement
+  if (!view?.contains(active)) return position
+  var entry = active.closest('.mpv3-row, [data-mp-entry]')
+  if (!entry) return position
+  var rect = entry.getBoundingClientRect()
+  var bounds = view.getBoundingClientRect()
+  if (rect.bottom <= bounds.top || rect.top >= bounds.bottom) return position
+  position.offset = rect.top - bounds.top
+  if (entry.classList.contains('mpv3-row')) {
+    position.path = entry.dataset.path
+    position.index = Number(entry.dataset.index)
+    if (active.matches('.mpv3-artist-link')) position.artist = active.title
+    if (active.matches('.mpv3-row-album')) position.album = true
+  } else {
+    position.entry = entry.dataset.mpEntry
+  }
+  return position
 }
 
 function p3NavScrollKey() {
   var snapshot = p3CollectionNavStore.get().snapshot
-  if (snapshot && snapshot.stack.length > 0) {
-    return 'collection:' + p3CollectionKey(snapshot.stack[snapshot.stack.length - 1])
-  }
-  if (p3SearchStore.get().open) return 'search'
-  return 'browse:' + p3BrowseStore.get().tab
+  return p3CollectionKey(snapshot.stack.at(-1))
 }
 
 function p3NavSaveScroll() {
-  var top = p3NavScrollTop()
-  var key = p3NavScrollKey()
-  var snapshot = p3CollectionNavStore.get().snapshot
-  if (snapshot && snapshot.stack.length > 0) {
-    var scroll = Object.assign({}, p3CollectionNavStore.get().scroll)
-    scroll[key] = top
-    p3CollectionNavStore.set({ scroll: scroll })
-    return
+  var position = p3NavCaptureScroll()
+  var collection = p3CollectionNavStore.get()
+  if (collection.snapshot?.stack.length) {
+    p3CollectionNavStore.set({ scroll: { ...collection.scroll, [p3NavScrollKey()]: position } })
+  } else if (p3SearchStore.get().open) {
+    p3SearchStore.set({ scroll: position })
+  } else {
+    var browse = p3BrowseStore.get()
+    p3BrowseStore.set({ scroll: { ...browse.scroll, [browse.tab]: position } })
   }
-  if (p3SearchStore.get().open) {
-    p3SearchStore.set({ scroll: top })
-    return
-  }
-  var browse = p3BrowseStore.get()
-  var next = Object.assign({}, browse.scroll)
-  next[browse.tab] = top
-  p3BrowseStore.set({ scroll: next })
 }
 
-function p3NavRestoreScroll() {
-  var key = p3NavScrollKey()
-  var top = 0
-  var snapshot = p3CollectionNavStore.get().snapshot
-  if (snapshot && snapshot.stack.length > 0) top = p3CollectionNavStore.get().scroll[key] || 0
-  else if (p3SearchStore.get().open) top = p3SearchStore.get().scroll || 0
-  else top = p3BrowseStore.get().scroll[p3BrowseStore.get().tab] || 0
-  window.requestAnimationFrame(function () { p3NavScrollTo(top) })
+function p3VisibleOffset(view, offset, height) {
+  return Math.max(0, Math.min(offset, view.clientHeight - height))
+}
+
+// 静态网格按卡片身份复位，改变列数后仍看得到打开过的那一张。虚拟歌曲行由 P3List 处理。
+function p3RestoreStaticPosition(main, position) {
+  if (!main || !position) return
+  function apply() {
+    var view = main.querySelector('.mpv3-scroll')
+    if (!view) return false
+    if (view.querySelector('.mpv3-list-header')) return true
+    if (view.querySelector('.mpv3-loading-grid, .mpv3-skeleton-list')) return false
+    var entry
+    if (position.entry) {
+      entry = Array.from(view.querySelectorAll('[data-mp-entry]')).find(function (node) { return node.dataset.mpEntry === position.entry })
+    } else if (position.path) {
+      entry = Array.from(view.querySelectorAll('.mpv3-row')).find(function (node) { return node.dataset.path === position.path })
+    }
+    view.scrollTop = entry ? view.scrollTop + entry.getBoundingClientRect().top - view.getBoundingClientRect().top - p3VisibleOffset(view, position.offset, entry.offsetHeight) : position.top
+    if (entry && position.focus) p3RestoreEntryFocus(entry, position)
+    return true
+  }
+  if (apply() || typeof MutationObserver !== 'function') return
+  var observer = new MutationObserver(function () { if (apply()) observer.disconnect() })
+  observer.observe(main, { childList: true, subtree: true })
+  return function () { observer.disconnect() }
+}
+
+function p3RestoreEntryFocus(entry, position) {
+  var target
+  if (entry.dataset.path === position.path) {
+    if (position.artist) target = Array.from(entry.querySelectorAll('.mpv3-artist-link')).find(function (button) { return button.title === position.artist })
+    if (position.album) target = entry.querySelector('.mpv3-row-album')
+  }
+  if (!target || target.disabled || !target.getClientRects().length) target = entry
+  target.focus({ preventScroll: true })
 }
 
 function p3SerializeCollection(snapshot) {
@@ -100,9 +149,8 @@ function p3SaveNav() {
 }
 
 function p3SyncNav(options) {
-  p3SyncRoute()
+  p3SyncRoute(options)
   p3SaveNav()
-  if (!options || options.scroll !== false) p3NavRestoreScroll()
 }
 
 function p3ReadStoredNav() {

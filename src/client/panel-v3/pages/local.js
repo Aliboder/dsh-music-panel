@@ -181,7 +181,7 @@ function P3PlaylistPage(props) {
   var source = props.route.source
   if (source !== 'local') return h(P3OnlinePlaylistPage, props)
   var items = p3CurrentTracks(props.route, props.library, props.online, props.prefs)
-  var searchPair = useState('')
+  var searchPair = useState(props.route.restore?.query || '')
   var searchQuery = searchPair[0]
   var setSearchQuery = searchPair[1]
   var locate = useStore(p3LocateStore)

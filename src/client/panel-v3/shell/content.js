@@ -4,6 +4,8 @@
 
 function P3Content(props) {
   var route = useStore(p3RouteStore)
+  var main = useRef(null)
+  useLayoutEffect(function () { return p3RestoreStaticPosition(main.current, route.restore) }, [route])
   var collection = useStore(p3CollectionNavStore)
   var selection = useStore(selectionStore)
   var snap = usePlayerSnapshot()
@@ -37,7 +39,7 @@ function P3Content(props) {
   var pending = usesLibrary && (props.library.phase === 'idle' || props.library.phase === 'loading')
   function retryLibrary() { void loadLibrary(false, 'background') }
   if ((pending || failed) && !(props.library.tracks || []).length) {
-    return h('main', { className: 'mpv3-content' },
+    return h('main', { className: 'mpv3-content', ref: main },
       h(P3GridPage, { route: route, library: props.library, online: props.online, prefs: props.prefs },
         failed ? h(P3Empty, {
           icon: 'warning', title: t('p3.libraryLoadFailed'),
@@ -47,7 +49,7 @@ function P3Content(props) {
       ),
     )
   }
-  return h('main', { className: 'mpv3-content' },
+  return h('main', { className: 'mpv3-content', ref: main },
     failed ? h('div', { className: 'mpv3-library-status', role: 'status' },
       icon('warning', 16),
       h('span', { title: props.library.error }, t('p3.libraryStale')),

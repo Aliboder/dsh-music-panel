@@ -257,3 +257,64 @@ export async function checkTrackMenus(page) {
     assert.ok(await button.evaluate(el => document.activeElement === el))
   }
 }
+
+export async function checkReturnPosition(page) {
+  await page.setViewportSize({ width: 910, height: 648 })
+  await page.evaluate(() => {
+    seedMusic()
+    panel.p3SelectBrowseTab('songs')
+    const { tracks } = panel.libraryStore.get()
+    const rows = Array.from({ length: 160 }, (_, i) => ({
+      ...tracks[i % tracks.length], path: 'D:/Music/demo-' + i + '.flac',
+      title: 'Track ' + String(i).padStart(3, '0'), album: '专辑 ' + String(i).padStart(3, '0'),
+    }))
+    panel.libraryStore.set({ tracks: rows })
+  })
+  const list = page.locator('.mpv3-content .mpv3-scroll').first()
+  const activeIndex = () => page.evaluate(() => Number(document.activeElement.closest('.mpv3-row')?.dataset.index))
+  await page.waitForSelector('.mpv3-row[data-index="0"]')
+  await list.press('ArrowDown')
+  assert.equal(await activeIndex(), 0, '从列表进入时应落在第一首')
+  await page.keyboard.press('PageDown')
+  assert.ok(await activeIndex() > 1)
+  await page.keyboard.press('PageUp')
+  assert.equal(await activeIndex(), 0)
+  await list.evaluate(el => { el.scrollTop = 5680 })
+  const row = page.locator('.mpv3-row[data-index="76"]')
+  await row.locator('.mpv3-artist-link').first().focus()
+  const saved = await row.evaluate(el => ({ path: el.dataset.path, top: el.getBoundingClientRect().top }))
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => panel.p3RouteStore.get().page === 'artist')
+  await page.evaluate(() => {
+    panel.libraryStore.set({ tracks: panel.libraryStore.get().tracks.slice(6) })
+    panel.p3GoBack()
+  })
+  await page.waitForFunction(path => document.activeElement.matches('.mpv3-artist-link')
+    && document.activeElement.closest('.mpv3-row').dataset.path === path, saved.path)
+  assert.ok(Math.abs(await page.evaluate(() => document.activeElement.closest('.mpv3-row').getBoundingClientRect().top) - saved.top) < 2)
+  const index = await activeIndex()
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => panel.p3RouteStore.get().page === 'artist')
+  await page.evaluate(path => {
+    panel.libraryStore.set({ tracks: panel.libraryStore.get().tracks.filter(t => t.path !== path) })
+    panel.p3GoBack()
+  }, saved.path)
+  await page.waitForFunction(() => document.activeElement.matches('.mpv3-row'))
+  assert.equal(await activeIndex(), index, '原曲已移除时焦点落在原位置，避免误触其他歌曲的链接')
+
+  await page.evaluate(() => panel.p3SelectBrowseTab('albums'))
+  const card = page.locator('.mpv3-card').nth(48)
+  await card.scrollIntoViewIfNeeded()
+  const key = await card.getAttribute('data-mp-entry')
+  await card.press('Enter')
+  await page.waitForFunction(() => panel.p3RouteStore.get().page === 'album')
+  await page.setViewportSize({ width: 520, height: 540 })
+  await page.evaluate(() => panel.p3GoBack())
+  await page.waitForFunction(key => document.activeElement.dataset.mpEntry === key, key)
+  assert.ok(await card.evaluate(el => {
+    const view = el.closest('.mpv3-scroll').getBoundingClientRect()
+    const rect = el.getBoundingClientRect()
+    return rect.top >= view.top - 1 && rect.bottom <= view.bottom + 1
+  }), '调整列数后仍然能看到原专辑')
+  await page.evaluate(() => { seedMusic(); panel.p3SelectBrowseTab('songs') })
+}

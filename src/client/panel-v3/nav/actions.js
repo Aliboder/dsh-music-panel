@@ -20,6 +20,7 @@ function p3OpenSearch() {
   var browse = p3BrowseStore.get()
   var search = p3SearchStore.get()
   if (search.open) return
+  if (!p3CollectionNavStore.get().snapshot) p3NavSaveScroll()
   if (p3CollectionNavStore.get().snapshot) {
     p3CollectionNavStore.set({ snapshot: null, scroll: {} })
   }
@@ -41,10 +42,10 @@ function p3CloseSearch() {
 
 function p3SetSearchQuery(value) {
   var text = String(value === undefined || value === null ? '' : value)
-  if (p3CollectionNavStore.get().snapshot) {
+  var search = p3SearchStore.get()
+  if (search.open && p3CollectionNavStore.get().snapshot) {
     p3CollectionNavStore.set({ snapshot: null, scroll: {} })
   }
-  var search = p3SearchStore.get()
   if (text === '') {
     // Deleting the whole query exits search instead of leaving a blank overlay
     // that hides the small back control.
@@ -104,6 +105,7 @@ function p3OpenCollection(item, origin) {
   if (!item) return
   var snapshot = p3CollectionNavStore.get().snapshot
   if (!snapshot || snapshot.stack.length === 0) {
+    p3NavSaveScroll()
     p3CollectionNavStore.set({
       snapshot: { origin: origin === 'search' || p3SearchStore.get().open ? 'search' : 'browse', stack: [item] },
       scroll: {},
@@ -139,7 +141,7 @@ function p3PopCollection() {
     snapshot: stack.length > 0 ? { origin: snapshot.origin, stack: stack } : null,
     scroll: p3CollectionNavStore.get().scroll,
   })
-  p3SyncNav()
+  p3SyncNav({ back: true })
   return true
 }
 
