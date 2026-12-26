@@ -24,6 +24,7 @@ async function previewImport(settings, input, validateRoots) {
       delete patch.roots
       delete patch.hiddenRoots
       delete patch.hiddenTracks
+      delete patch.ignoredFolders
     }
   }
   if (patch.cacheDir) {
@@ -38,7 +39,7 @@ async function previewImport(settings, input, validateRoots) {
   const next = settings.preview(current, patch)
   const changes = {}
   const previous = {}
-  for (const key of ['roots', 'hiddenRoots', 'hiddenTracks', 'depth', 'extensions', 'cacheDir', 'watchFolders']) {
+  for (const key of ['roots', 'hiddenRoots', 'hiddenTracks', 'ignoredFolders', 'depth', 'extensions', 'cacheDir', 'watchFolders']) {
     if (JSON.stringify(current[key]) === JSON.stringify(next[key])) continue
     previous[key] = current[key]
     changes[key] = next[key]
@@ -158,6 +159,7 @@ export async function handleConfigRoutes(ctx, req, res, route) {
       // subset of roots); it used to be read by the scanner but never written by the route.
       if (Array.isArray(body?.hiddenRoots)) patch.hiddenRoots = body.hiddenRoots
       if (Array.isArray(body?.hideTracks)) patch.hideTracks = body.hideTracks
+      if (Array.isArray(body?.ignoredFolders)) patch.ignoredFolders = body.ignoredFolders
       if (Array.isArray(body?.hiddenTracks)) patch.hiddenTracks = body.hiddenTracks
       if (body?.restoreHiddenTracks === true) patch.hiddenTracks = []
       if (body?.depth !== undefined) patch.depth = body.depth

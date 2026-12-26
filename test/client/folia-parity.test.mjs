@@ -128,3 +128,14 @@ test('本地同目录合辑按碟号和曲序播放，保留手工拆分与不�
   const key = ctx.p3LocalAlbumKey(tracks[0])
   assert.equal(ctx.p3LocalTracksFor({page:'album',param:key},lib,{}).map(x=>x.title).join(''),'ZMA')
 })
+
+test('目录树统计所有后代，保留忽略入口，前缀相同的相邻目录不能混入', () => {
+  const ctx = libraryHarness()
+  const library = {roots:['E:\\音频'], config:{ignoredFolders:['E:\\音频\\隐藏']},
+    tracks:['a\\子','ab'].map(dir=>({name:'1.mp3',libraryRoot:'E:\\音频',path:'E:\\音频\\'+dir+'\\1.mp3'}))}
+  const [root] = ctx.p3LocalFolders(library)
+  assert.equal(root.totalTrackCount,2)
+  assert.equal(root.children.find(f=>f.ignored).name,'隐藏')
+  const list = ctx.p3LocalTracksFor({page:'songs',filter:{kind:'folder',value:'E:\\音频\\a'}}, library,{})
+  assert.equal(list.length,1)
+})

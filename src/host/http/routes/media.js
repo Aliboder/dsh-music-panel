@@ -13,7 +13,10 @@ export async function handleMediaRoutes(ctx, req, res, route) {
   const { pathname, method, params } = route
     if (pathname === '/library' && (method === 'GET' || method === 'HEAD')) {
       const config = await settings.read()
+      const root = params.get('root')
+      if (root && !config.roots.includes(root)) return err(res, 400, 'BAD_ROOT', '音乐目录已变更')
       const result = await library.scan({
+        ...(root ? { roots: [root] } : {}),
         refresh: params.get('refresh') === '1',
         background: params.get('background') === '1',
         current: params.get('current') === '1',

@@ -4,7 +4,7 @@ import { pinyin } from 'pinyin-pro'
 import { extensionOf } from '../../stores/config.js'
 import { createLibraryLabels } from '../../stores/library-labels.js'
 import { createLibraryIndex } from '../../stores/library-index.js'
-import { scanLibraryRoot } from './library-scan.js'
+import { scanLibraryRoot, folderFilter } from './library-scan.js'
 import { assignLibraryGroups } from './library-groups.js'
 import { readTrackMeta } from './meta.js'
 
@@ -17,7 +17,7 @@ function fallbackTitle(name) {
 }
 
 function visibleInConfig(track, view) {
-  if (view.hiddenTracks.has(track.path) || !view.settings.extensions.includes(track.ext)) return false
+  if (view.ignored(track.path) || view.hiddenTracks.has(track.path) || !view.settings.extensions.includes(track.ext)) return false
   return !track.folder || track.folder.split(sep).length <= view.settings.depth
 }
 
@@ -95,7 +95,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
     const roots = [...new Set(settings.roots.map(root => resolve(root)))]
     const hidden = new Set((settings.hiddenRoots || []).map(root => resolve(root)))
     const active = roots.filter(root => !hidden.has(root))
-    const config = JSON.stringify([settings.depth, settings.extensions, settings.hiddenTracks || []])
+    const config = JSON.stringify([settings.depth, settings.extensions, settings.hiddenTracks || [], settings.ignoredFolders || []])
     const key = JSON.stringify([roots, active, config])
     if (!paused && !closed && configKey !== key) {
       task?.controller.abort()
@@ -109,7 +109,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       index?.retain(roots)
       configKey = key
     }
-    return { roots, active, config, key, settings, hiddenTracks: new Set(settings.hiddenTracks) }
+    return { roots, active, config, key, settings, ignored: folderFilter(settings), hiddenTracks: new Set(settings.hiddenTracks) }
   }
 
   function status() {

@@ -48,7 +48,7 @@ async function mpPlanSettingsImport(parsed) {
   })
   var host = parsed.host || {}
   var patch = {}
-  var sample = { roots: [], hiddenRoots: [], hiddenTracks: [], depth: 0, extensions: [], cacheDir: '', watchFolders: false }
+  var sample = { roots: [], hiddenRoots: [], hiddenTracks: [], ignoredFolders: [], depth: 0, extensions: [], cacheDir: '', watchFolders: false }
   Object.keys(sample).forEach(function (key) {
     var value = host[key]
     if (value === undefined) return
@@ -58,6 +58,7 @@ async function mpPlanSettingsImport(parsed) {
   if (host.roots !== undefined && !patch.roots) {
     delete patch.hiddenRoots
     delete patch.hiddenTracks
+    delete patch.ignoredFolders
   }
   if (Object.keys(patch).length) {
     var body = await postJson(API + 'config', { previewImport: patch })

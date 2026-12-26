@@ -6,11 +6,21 @@ import { readFile, readdir, stat } from 'node:fs/promises'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { isAllowedName } from '../../stores/config.js'
 import {
-  createFoliaIgnoreMatcher, isIgnoredByFoliaMatchers, getFolderCoverPriority,
+  isLocalFolderIgnored, createFoliaIgnoreMatcher, isIgnoredByFoliaMatchers, getFolderCoverPriority,
   EMBEDDED_METADATA_VERSION, IMPORT_CONCURRENCY, mapWithConcurrency, planImport,
 } from '../../vendor/local-library-folia/scan.bundle.mjs'
 
 const SKIP_DIRS = new Set(['node_modules', 'System Volume Information', '$RECYCLE.BIN', '@eaDir'])
+
+function folderKey(path) {
+  const normalized = path.split(sep).join('/')
+  return process.platform === 'win32' ? normalized.toLowerCase() : normalized
+}
+
+export function folderFilter(settings) {
+  const ignored = (settings.ignoredFolders || []).map(folderKey)
+  return path => ignored.length > 0 && isLocalFolderIgnored(folderKey(path), ignored)
+}
 
 function directory(path, depth, context, matchers = [], prefix = '') {
   return {
@@ -36,7 +46,7 @@ function directory(path, depth, context, matchers = [], prefix = '') {
         if (entry.name.startsWith('.')) continue
         const full = join(path, entry.name)
         const local = prefix ? prefix + '/' + entry.name : entry.name
-        if (matchers.length && isIgnoredByFoliaMatchers(matchers, local, entry.isDirectory())) {
+        if (context.ignored(full) || (matchers.length && isIgnoredByFoliaMatchers(matchers, local, entry.isDirectory()))) {
           context.excluded.add(full)
           continue
         }
@@ -85,7 +95,7 @@ export async function scanLibraryRoot({ root, settings, previous, rebuild, signa
   const art = new Map()
   const handle = directory(root, settings.depth, {
     excluded, art,
-    signal, unreadable, extensions: settings.extensions, hidden: new Set(settings.hiddenTracks),
+    signal, unreadable, extensions: settings.extensions, hidden: new Set(settings.hiddenTracks), ignored: folderFilter(settings),
   })
   const songs = (previous?.tracks || []).map(row => ({
     id: row.track.path,

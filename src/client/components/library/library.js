@@ -57,7 +57,7 @@ function libraryScanText(library) {
   return ''
 }
 
-async function loadLibrary(refresh, mode) {
+async function loadLibrary(refresh, mode, root) {
   var token = ++libraryToken
   libraryReading = true
   var background = mode === 'background'
@@ -71,6 +71,7 @@ async function loadLibrary(refresh, mode) {
   }
   try {
     var query = refresh === true ? '?refresh=1' : ''
+    if (refresh && root) query += '&root=' + encodeURIComponent(root)
     if (background) query += query ? '&background=1' : '?background=1'
     if (current) query = '?current=1&background=1'
     var body = rebuilding

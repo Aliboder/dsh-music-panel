@@ -46,11 +46,14 @@ export function createSettings({ dshHome, seed } = {}) {
     const cacheDir = config.cacheDir === '' ? '' : resolve(expandHome(config.cacheDir))
     // Removing the last covering root also forgets its exclusions. Re-adding
     // a folder is therefore a fresh import, including previously hidden files.
-    const hiddenTracks = config.hiddenTracks.filter((path) => isAbsolute(path) && config.roots.some((root) => {
+    const children = paths => paths.filter((path) => isAbsolute(path) && config.roots.some((root) => {
       const rel = relative(root, path)
       return rel !== '' && rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel)
     }))
-    return { ...config, cacheDir, hiddenTracks }
+    const { ignoredFolders = [], ...rest } = config
+    const folders = children(ignoredFolders).map(path => resolve(path))
+    return { ...rest, cacheDir, hiddenTracks: children(config.hiddenTracks),
+      ...(folders.length ? { ignoredFolders: folders } : {}) }
   }
 
   async function read() {

@@ -237,27 +237,38 @@ function P3ArtistsPage(props) {
 
 function P3FoldersPage(props) {
   var folders = p3LocalFolders(props.library)
+  var [collapsed, setCollapsed] = useState({})
+  var [busy, setBusy] = useState(false)
+  async function toggle(folder) {
+    setBusy(true)
+    try {
+      var current = (libraryStore.get().config || {}).ignoredFolders || []
+      await saveConfig({ ignoredFolders: folder.ignored
+        ? current.filter(function (path) { return p3FolderPath(path) !== p3FolderPath(folder.path) })
+        : current.concat(folder.path) })
+    } finally { setBusy(false) }
+  }
+  function row(folder) {
+    var shut = collapsed[folder.id]
+    var disabled = busy || props.library.scanning
+    return h('div', { key: folder.id },
+      h('div', { className: 'mpv3-entity-row', style: { paddingInlineStart: Math.min(12, folder.depth) * 16 } },
+        folder.children.length ? h(Button, { variant: 'ghost', 'aria-expanded': !shut, 'aria-label': folder.name,
+          onClick: function () { setCollapsed(Object.assign({}, collapsed, { [folder.id]: !shut })) },
+        }, icon(shut ? 'right' : 'down', 15)) : icon('folder', 15),
+        h(Button, { variant: 'ghost', className: 'mpv3-entity-main', title: folder.path, disabled: !folder.totalTrackCount,
+          onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'folder', value: folder.path } }) },
+        }, folder.name, ' · ', folder.totalTrackCount + ' ' + t('p3.unitSong')),
+        folder.depth ? h(Button, { variant: 'ghost', disabled: disabled, onClick: function () { void toggle(folder) } },
+          t(folder.ignored ? 'library.restoreFolder' : 'library.ignoreFolder'))
+        : h(Button, { variant: 'ghost', disabled: disabled,
+          onClick: function () { void loadLibrary(true, 'background', folder.path) } }, t('library.refreshRoot'))),
+      shut ? null : folder.children.map(row))
+  }
   return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
     folders.length === 0
       ? h(P3Empty, { icon: 'folder', title: t('p3.noFolders'), hint: t('p3.noFoldersHint') })
-      : h('div', { className: 'mpv3-plain-list' }, folders.map(function (folder) {
-          return h('button', {
-            key: folder.path,
-            type: 'button',
-            className: 'mpv3-entity-row',
-            onClick: function () {
-              p3SelectBrowseTab('songs', { filter: { kind: 'folder', value: folder.path } })
-            },
-          },
-            h('span', { className: 'mpv3-entity-cover is-folder' }, icon('folder', 15)),
-            h('span', { className: 'mpv3-entity-main' },
-              h('span', { className: 'mpv3-entity-title' }, folder.path),
-              h('span', { className: 'mpv3-entity-sub' }, folder.tracks.length + ' ' + t('p3.unitSong')),
-            ),
-            icon('right', 16),
-          )
-        })),
-  )
+      : h('div', { className: 'mpv3-plain-list' }, folders.map(row)))
 }
 
 function P3RecentPage(props) {

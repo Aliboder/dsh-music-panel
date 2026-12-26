@@ -108,14 +108,63 @@ function p3LocalArtists(library, prefs, query, matches) {
   return artists
 }
 
+function p3FolderPath(path) {
+  return String(path || '').replace(/\\/g, '/').replace(/\/+$/, '')
+}
+
 function p3LocalFolders(library) {
   var cached = p3LocalCache.folders
-  if (cached && cached.tracks === (library && library.tracks)) return cached.value
-  var groups = groupTracks(p3LocalTracks(library), function (track) { return trackDirOf(track) })
-  var value = groups.map(function (group) {
-    return { path: group.key, name: folderNameOf(group.key), tracks: group.tracks }
-  }).sort(function (a, b) { return a.path.localeCompare(b.path, 'zh') })
-  p3LocalCache.folders = { tracks: library && library.tracks, value: value }
+  var config = library.config || {}
+  if (cached && cached.tracks === library.tracks && cached.config === config && cached.roots === library.roots) return cached.value
+  var roots = new Map()
+  var nodes = new Map()
+  var actual = new Map()
+  var songs = []
+  function add(root, path, ignored) {
+    var base = p3FolderPath(root)
+    var key = 'root' + base
+    if (!roots.has(base)) {
+      var tree = { name: root, relativePath: key, children: [] }
+      roots.set(base, { rootFolderName: key, tree: tree })
+      nodes.set(key, tree)
+      actual.set(key, root)
+    }
+    var dir = base
+    var parent = nodes.get(key)
+    p3FolderPath(path).slice(base.length).split('/').filter(Boolean).forEach(function (name) {
+      dir += '/' + name
+      key += '/' + name
+      if (!nodes.has(key)) {
+        var node = { name: name, relativePath: key, children: [] }
+        nodes.set(key, node)
+        actual.set(key, root.indexOf('\\') >= 0 ? dir.replace(/\//g, '\\') : dir)
+        parent.children.push(node)
+      }
+      parent = nodes.get(key)
+    })
+    if (ignored) parent.ignored = true
+    return key
+  }
+  ;(library.roots || []).forEach(function (root) {
+    if (!(config.hiddenRoots || []).includes(root)) add(root, root)
+  })
+  p3LocalTracks(library).forEach(function (track) {
+    var dir = trackDirOf(track)
+    var root = track.libraryRoot || dir
+    songs.push({ folderName: add(root, dir) })
+  })
+  ;(config.ignoredFolders || []).forEach(function (path) {
+    roots.forEach(function (snapshot, base) {
+      if (p3FolderPath(path).startsWith(base + '/')) add(snapshot.tree.name, path, true)
+    })
+  })
+  function restorePath(node) {
+    node.path = actual.get(node.path)
+    node.children.forEach(restorePath)
+    return node
+  }
+  var value = mpLibraryTools().buildLocalLibraryDirectoryTrees(Array.from(roots.values()), songs).map(restorePath)
+  p3LocalCache.folders = { tracks: library.tracks, config: config, roots: library.roots, value: value }
   return value
 }
 
@@ -185,7 +234,8 @@ function p3LocalTracksFor(route, library, prefs) {
   if (page === 'songs') {
     var songs = filterTracks(p3LocalTracks(library), route.query || '')
     if (route.filter && route.filter.kind === 'folder') {
-      songs = songs.filter(function (track) { return trackDirOf(track) === route.filter.value })
+      var prefix = p3FolderPath(route.filter.value) + '/'
+      songs = songs.filter(function (track) { return p3FolderPath(track.path).startsWith(prefix) })
     }
     if (route.filter && route.filter.kind === 'artist') {
       songs = songs.filter(function (track) {
@@ -193,7 +243,12 @@ function p3LocalTracksFor(route, library, prefs) {
         return names.length ? names.includes(route.filter.value) : route.filter.value === t('page.unknownArtist')
       })
     }
-    value = p3SortLocal(songs, prefs)
+    if (route.filter && route.filter.kind === 'folder' && (!prefs.sortBy || prefs.sortBy === 'name')) {
+      var compare = mpLibraryTools().compareLocalFolderSongs
+      value = songs.slice().sort(function (a,b) {
+        return compare({fileName:a.name, filePath:a.path}, {fileName:b.name, filePath:b.path}, 'fileName', prefs.sortDir)
+      })
+    } else value = p3SortLocal(songs, prefs)
   } else if (page === 'favorites') {
     var favorites = p3FavoriteSet(library.favorites)
     value = p3SortLocal(p3LocalTracks(library).filter(function (track) { return favorites[track.path] === true }), prefs)

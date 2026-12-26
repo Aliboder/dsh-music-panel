@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "4ce87fc7f71e"
+    var CLIENT_BUILD = "00e89c8d83b0"
 
     // ── src/client/app/runtime.js
     /**
@@ -4035,6 +4035,9 @@ window.__ModuleLoader__.load({
         'editor.close': '关闭',
         'library.alias': "搜索别名（用顿号分隔）",
         'library.splitAlbum': "拆分为独立专辑",
+        'library.restoreFolder': "恢复扫描",
+        'library.ignoreFolder': "忽略目录",
+        'library.refreshRoot': "刷新此目录",
         'stats.rangeWeek': '近一周',
         'stats.rangeMonth': '近一月',
         'stats.rangeYear': '近一年',
@@ -6636,6 +6639,9 @@ window.__ModuleLoader__.load({
         'editor.close': 'Close',
         'library.alias': "Search aliases (separate with 、)",
         'library.splitAlbum': "Split into a separate album",
+        'library.restoreFolder': "Restore folder",
+        'library.ignoreFolder': "Ignore folder",
+        'library.refreshRoot': "Refresh folder",
         'stats.rangeWeek': '7 days',
         'stats.rangeMonth': '30 days',
         'stats.rangeYear': '1 year',
@@ -38435,7 +38441,7 @@ window.__ModuleLoader__.load({
       return ''
     }
 
-    async function loadLibrary(refresh, mode) {
+    async function loadLibrary(refresh, mode, root) {
       var token = ++libraryToken
       libraryReading = true
       var background = mode === 'background'
@@ -38449,6 +38455,7 @@ window.__ModuleLoader__.load({
       }
       try {
         var query = refresh === true ? '?refresh=1' : ''
+        if (refresh && root) query += '&root=' + encodeURIComponent(root)
         if (background) query += query ? '&background=1' : '?background=1'
         if (current) query = '?current=1&background=1'
         var body = rebuilding
@@ -53454,7 +53461,7 @@ window.__ModuleLoader__.load({
       })
       var host = parsed.host || {}
       var patch = {}
-      var sample = { roots: [], hiddenRoots: [], hiddenTracks: [], depth: 0, extensions: [], cacheDir: '', watchFolders: false }
+      var sample = { roots: [], hiddenRoots: [], hiddenTracks: [], ignoredFolders: [], depth: 0, extensions: [], cacheDir: '', watchFolders: false }
       Object.keys(sample).forEach(function (key) {
         var value = host[key]
         if (value === undefined) return
@@ -53464,6 +53471,7 @@ window.__ModuleLoader__.load({
       if (host.roots !== undefined && !patch.roots) {
         delete patch.hiddenRoots
         delete patch.hiddenTracks
+        delete patch.ignoredFolders
       }
       if (Object.keys(patch).length) {
         var body = await postJson(API + 'config', { previewImport: patch })
@@ -57184,14 +57192,63 @@ window.__ModuleLoader__.load({
       return artists
     }
 
+    function p3FolderPath(path) {
+      return String(path || '').replace(/\\/g, '/').replace(/\/+$/, '')
+    }
+
     function p3LocalFolders(library) {
       var cached = p3LocalCache.folders
-      if (cached && cached.tracks === (library && library.tracks)) return cached.value
-      var groups = groupTracks(p3LocalTracks(library), function (track) { return trackDirOf(track) })
-      var value = groups.map(function (group) {
-        return { path: group.key, name: folderNameOf(group.key), tracks: group.tracks }
-      }).sort(function (a, b) { return a.path.localeCompare(b.path, 'zh') })
-      p3LocalCache.folders = { tracks: library && library.tracks, value: value }
+      var config = library.config || {}
+      if (cached && cached.tracks === library.tracks && cached.config === config && cached.roots === library.roots) return cached.value
+      var roots = new Map()
+      var nodes = new Map()
+      var actual = new Map()
+      var songs = []
+      function add(root, path, ignored) {
+        var base = p3FolderPath(root)
+        var key = 'root' + base
+        if (!roots.has(base)) {
+          var tree = { name: root, relativePath: key, children: [] }
+          roots.set(base, { rootFolderName: key, tree: tree })
+          nodes.set(key, tree)
+          actual.set(key, root)
+        }
+        var dir = base
+        var parent = nodes.get(key)
+        p3FolderPath(path).slice(base.length).split('/').filter(Boolean).forEach(function (name) {
+          dir += '/' + name
+          key += '/' + name
+          if (!nodes.has(key)) {
+            var node = { name: name, relativePath: key, children: [] }
+            nodes.set(key, node)
+            actual.set(key, root.indexOf('\\') >= 0 ? dir.replace(/\//g, '\\') : dir)
+            parent.children.push(node)
+          }
+          parent = nodes.get(key)
+        })
+        if (ignored) parent.ignored = true
+        return key
+      }
+      ;(library.roots || []).forEach(function (root) {
+        if (!(config.hiddenRoots || []).includes(root)) add(root, root)
+      })
+      p3LocalTracks(library).forEach(function (track) {
+        var dir = trackDirOf(track)
+        var root = track.libraryRoot || dir
+        songs.push({ folderName: add(root, dir) })
+      })
+      ;(config.ignoredFolders || []).forEach(function (path) {
+        roots.forEach(function (snapshot, base) {
+          if (p3FolderPath(path).startsWith(base + '/')) add(snapshot.tree.name, path, true)
+        })
+      })
+      function restorePath(node) {
+        node.path = actual.get(node.path)
+        node.children.forEach(restorePath)
+        return node
+      }
+      var value = mpLibraryTools().buildLocalLibraryDirectoryTrees(Array.from(roots.values()), songs).map(restorePath)
+      p3LocalCache.folders = { tracks: library.tracks, config: config, roots: library.roots, value: value }
       return value
     }
 
@@ -57261,7 +57318,8 @@ window.__ModuleLoader__.load({
       if (page === 'songs') {
         var songs = filterTracks(p3LocalTracks(library), route.query || '')
         if (route.filter && route.filter.kind === 'folder') {
-          songs = songs.filter(function (track) { return trackDirOf(track) === route.filter.value })
+          var prefix = p3FolderPath(route.filter.value) + '/'
+          songs = songs.filter(function (track) { return p3FolderPath(track.path).startsWith(prefix) })
         }
         if (route.filter && route.filter.kind === 'artist') {
           songs = songs.filter(function (track) {
@@ -57269,7 +57327,12 @@ window.__ModuleLoader__.load({
             return names.length ? names.includes(route.filter.value) : route.filter.value === t('page.unknownArtist')
           })
         }
-        value = p3SortLocal(songs, prefs)
+        if (route.filter && route.filter.kind === 'folder' && (!prefs.sortBy || prefs.sortBy === 'name')) {
+          var compare = mpLibraryTools().compareLocalFolderSongs
+          value = songs.slice().sort(function (a,b) {
+            return compare({fileName:a.name, filePath:a.path}, {fileName:b.name, filePath:b.path}, 'fileName', prefs.sortDir)
+          })
+        } else value = p3SortLocal(songs, prefs)
       } else if (page === 'favorites') {
         var favorites = p3FavoriteSet(library.favorites)
         value = p3SortLocal(p3LocalTracks(library).filter(function (track) { return favorites[track.path] === true }), prefs)
@@ -59709,27 +59772,38 @@ window.__ModuleLoader__.load({
 
     function P3FoldersPage(props) {
       var folders = p3LocalFolders(props.library)
+      var [collapsed, setCollapsed] = useState({})
+      var [busy, setBusy] = useState(false)
+      async function toggle(folder) {
+        setBusy(true)
+        try {
+          var current = (libraryStore.get().config || {}).ignoredFolders || []
+          await saveConfig({ ignoredFolders: folder.ignored
+            ? current.filter(function (path) { return p3FolderPath(path) !== p3FolderPath(folder.path) })
+            : current.concat(folder.path) })
+        } finally { setBusy(false) }
+      }
+      function row(folder) {
+        var shut = collapsed[folder.id]
+        var disabled = busy || props.library.scanning
+        return h('div', { key: folder.id },
+          h('div', { className: 'mpv3-entity-row', style: { paddingInlineStart: Math.min(12, folder.depth) * 16 } },
+            folder.children.length ? h(Button, { variant: 'ghost', 'aria-expanded': !shut, 'aria-label': folder.name,
+              onClick: function () { setCollapsed(Object.assign({}, collapsed, { [folder.id]: !shut })) },
+            }, icon(shut ? 'right' : 'down', 15)) : icon('folder', 15),
+            h(Button, { variant: 'ghost', className: 'mpv3-entity-main', title: folder.path, disabled: !folder.totalTrackCount,
+              onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'folder', value: folder.path } }) },
+            }, folder.name, ' · ', folder.totalTrackCount + ' ' + t('p3.unitSong')),
+            folder.depth ? h(Button, { variant: 'ghost', disabled: disabled, onClick: function () { void toggle(folder) } },
+              t(folder.ignored ? 'library.restoreFolder' : 'library.ignoreFolder'))
+            : h(Button, { variant: 'ghost', disabled: disabled,
+              onClick: function () { void loadLibrary(true, 'background', folder.path) } }, t('library.refreshRoot'))),
+          shut ? null : folder.children.map(row))
+      }
       return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
         folders.length === 0
           ? h(P3Empty, { icon: 'folder', title: t('p3.noFolders'), hint: t('p3.noFoldersHint') })
-          : h('div', { className: 'mpv3-plain-list' }, folders.map(function (folder) {
-              return h('button', {
-                key: folder.path,
-                type: 'button',
-                className: 'mpv3-entity-row',
-                onClick: function () {
-                  p3SelectBrowseTab('songs', { filter: { kind: 'folder', value: folder.path } })
-                },
-              },
-                h('span', { className: 'mpv3-entity-cover is-folder' }, icon('folder', 15)),
-                h('span', { className: 'mpv3-entity-main' },
-                  h('span', { className: 'mpv3-entity-title' }, folder.path),
-                  h('span', { className: 'mpv3-entity-sub' }, folder.tracks.length + ' ' + t('p3.unitSong')),
-                ),
-                icon('right', 16),
-              )
-            })),
-      )
+          : h('div', { className: 'mpv3-plain-list' }, folders.map(row)))
     }
 
     function P3RecentPage(props) {

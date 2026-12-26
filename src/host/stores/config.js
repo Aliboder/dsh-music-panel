@@ -88,6 +88,9 @@ export function normalizeConfig(raw) {
         .slice(0, MAX_ROOTS)
     : []
 
+  const ignoredFolders = Array.isArray(input.ignoredFolders)
+    ? [...new Set(input.ignoredFolders.filter(path => typeof path === 'string' && path && path.length <= MAX_ROOT_LENGTH))]
+    : []
   const hiddenTracks = Array.isArray(input.hiddenTracks)
     ? [...new Set(input.hiddenTracks.filter((path) => typeof path === 'string' && path !== '' && path.length <= MAX_ROOT_LENGTH))]
     : []
@@ -118,7 +121,7 @@ export function normalizeConfig(raw) {
 
   const diagnostics = input.diagnostics !== false
 
-  return { roots, hiddenRoots, hiddenTracks, depth, extensions, onlineQuality, cacheDir, watchFolders, updateCheck, updateCheckIntervalHours, diagnostics }
+  return { roots, hiddenRoots, hiddenTracks, ...(ignoredFolders.length ? { ignoredFolders } : {}), depth, extensions, onlineQuality, cacheDir, watchFolders, updateCheck, updateCheckIntervalHours, diagnostics }
 }
 
 /**

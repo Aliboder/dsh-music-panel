@@ -325,3 +325,18 @@ test('库内整理不动音乐文件，重建重启保留，整批校验、撤�
   assert.equal(get(await next.scan()).title, track.title)
   next.dispose()
 })
+
+test('目录忽略保留文件，重启仍生效，解除后只刷新指定目录', async t => {
+  const { create, config, root, second } = await setup(t)
+  let lib = create()
+  assert.equal((await lib.scan()).tracks.length, 2)
+  config.ignoredFolders = [join(root,'album')]
+  assert.equal((await lib.scan({refresh:true})).tracks.length, 1)
+  lib.dispose()
+  lib = create()
+  t.after(() => lib.dispose())
+  assert.equal((await lib.scan()).tracks.length,1)
+  assert.equal(await readFile(second,'utf8'),'second')
+  config.ignoredFolders = []
+  assert.equal((await lib.scan({refresh:true,roots:[root]})).tracks.length,2)
+})
