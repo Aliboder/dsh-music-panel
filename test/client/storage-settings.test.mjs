@@ -146,6 +146,61 @@ test('存储页文案在两种语言里都定义', () => {
 
 console.log('storage-settings.test.mjs ok')
 
+test('配置读取失败、旧请求和清空前的回复都不能覆盖当前目录', async () => {
+  const pending = []
+  const context = {
+    API: '/music/',
+    getJson: () => new Promise(resolve => pending.push(resolve)),
+    postJson: async (_, config) => ({ config, effectiveCacheDir: 'D:/new-cache' }),
+  }
+  runInNewContext(['stores/store.js', 'components/library/library.js']
+    .map(file => readFileSync(join(clientDir, file), 'utf8')).join('\n'), context)
+  const current = () => context.libraryStore.get()
+  const old = { config: { roots: ['D:/Old'] }, effectiveCacheDir: 'D:/old-cache' }
+  const newer = { roots: ['D:/Music'] }
+  const slow = context.loadConfig()
+  const fast = context.loadConfig()
+  pending.pop()({ config: newer })
+  await fast
+  pending.shift()(old)
+  await slow
+  assert.equal(current().config, newer, '旧的设置页回复不能覆盖新配置')
+
+  for (const invalid of [{}, { config: {} }]) {
+    const read = context.loadConfig()
+    pending.shift()(invalid)
+    assert.equal(await read, null)
+    assert.equal(current().config, newer, '缺少目录列表的回复保留最后一次成功配置')
+  }
+  const incomplete = context.loadLibrary(false)
+  pending.shift()({ config: {}, tracks: [] })
+  await incomplete
+  assert.equal(current().config, newer)
+  const beforeSave = context.loadConfig()
+  const catalog = context.loadLibrary(false)
+  const saved = { roots: ['D:/Music', 'D:/Live'] }
+  await context.saveHostConfig(saved)
+  pending.shift()(old)
+  pending.shift()({ ...old, tracks: [{ title: 'Latest' }] })
+  await Promise.all([beforeSave, catalog])
+  assert.equal(current().config, saved)
+  assert.equal(current().cacheDir, 'D:/new-cache')
+  assert.equal(current().tracks[0].title, 'Latest')
+
+  const previous = context.loadConfig()
+  const save = context.saveConfig(newer)
+  await new Promise(resolve => setImmediate(resolve))
+  pending.shift()(old)
+  pending.shift()({ tracks: [] })
+  await Promise.all([previous, save])
+  assert.equal(current().config, newer)
+  const stale = context.loadConfig()
+  context.resetLibraryIndexView()
+  pending.shift()(old)
+  await stale
+  assert.equal(current().config, null)
+})
+
 test('后台扫描保留曲库，首个版本号变化即更新，清空时丢弃过期响应', async () => {
   const requests = []
   const pending = []
@@ -158,7 +213,7 @@ test('后台扫描保留曲库，首个版本号变化即更新，清空时丢�
   const current = () => context.libraryStore.get()
   const startup = context.loadLibrary(false, 'background')
   assert.equal(requests[0], '/music/library?background=1')
-  pending.shift()({ tracks: [{ title: 'Saved' }], config: { watchFolders: false }, revision: 0, scanning: true })
+  pending.shift()({ tracks: [{ title: 'Saved' }], config: { roots: [], watchFolders: false }, revision: 0, scanning: true })
   await startup
   assert.equal(current().phase, 'ready')
   assert.equal(current().tracks[0].title, 'Saved')

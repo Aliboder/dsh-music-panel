@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "536534f49dd3"
+    var CLIENT_BUILD = "e12831921674"
 
     // ── src/client/app/runtime.js
     /**
@@ -38746,6 +38746,8 @@ window.__ModuleLoader__.load({
     })
 
     var libraryToken = 0
+    // Folia onlineHomeFeeds 的请求序号。配置跨页共享，保存成功或清空时也要让在途读取失效。
+    var libraryConfigTicket = 0
     // The in-flight load the control drainer shares with the panel: with the panel closed nothing
     // else would fetch the tracks a local `play` action searches.
     var libraryLoadPromise = null
@@ -38757,6 +38759,7 @@ window.__ModuleLoader__.load({
       libraryPathIndex = new WeakMap()
       if (typeof p3LocalCache !== 'undefined') p3LocalCache = { albums: null, artists: null, folders: null, songs: null }
       libraryToken++
+      libraryConfigTicket++
       libraryReading = false
       libraryLoadPromise = null
       libraryStore.set({
@@ -38781,6 +38784,7 @@ window.__ModuleLoader__.load({
 
     async function loadLibrary(refresh, mode, root) {
       var token = ++libraryToken
+      var initialConfig = libraryStore.get().config
       libraryReading = true
       var background = mode === 'background'
       var current = mode === 'current'
@@ -38801,6 +38805,8 @@ window.__ModuleLoader__.load({
           : await getJson(API + 'library' + query)
         if (token !== libraryToken) return
         var tracks = Array.isArray(body.tracks) ? body.tracks : []
+        // 扫描可慢于设置页读写。曲目照常更新，目录使用最新的设置。
+        var currentConfig = libraryStore.get().config
         libraryStore.set({
           phase: body.scanning && !tracks.length ? 'loading' : 'ready',
           collectionCovers: body.collectionCovers || {},
@@ -38812,7 +38818,7 @@ window.__ModuleLoader__.load({
           roots: Array.isArray(body.roots) ? body.roots : [],
           warnings: Array.isArray(body.warnings) ? body.warnings : [],
           scannedAt: body.scannedAt || 0, indexBytes: body.indexBytes || 0,
-          config: body.config || libraryStore.get().config,
+          config: currentConfig === initialConfig && Array.isArray(body.config?.roots) ? body.config : currentConfig,
           error: '',
         })
       } catch (error) {
@@ -39067,14 +39073,16 @@ window.__ModuleLoader__.load({
     }
 
     async function loadConfig() {
+      var ticket = ++libraryConfigTicket
       try {
         var body = await getJson(API + 'config')
+        if (ticket !== libraryConfigTicket || !Array.isArray(body.config?.roots)) return null
         libraryStore.set({
-          config: body.config || null,
+          config: body.config,
           cacheDir: typeof body.effectiveCacheDir === 'string' ? body.effectiveCacheDir : '',
           defaultCacheDir: typeof body.defaultCacheDir === 'string' ? body.defaultCacheDir : '',
         })
-        return body.config || null
+        return body.config
       } catch (error) {
         return null
       }
@@ -39084,6 +39092,7 @@ window.__ModuleLoader__.load({
     async function saveHostConfig(patch) {
       try {
         var body = await postJson(API + 'config', patch)
+        libraryConfigTicket++
         libraryStore.set({
           config: body.config || null,
           cacheDir: typeof body.effectiveCacheDir === 'string' ? body.effectiveCacheDir : '',
@@ -39136,6 +39145,7 @@ window.__ModuleLoader__.load({
     async function saveConfig(patch) {
       try {
         var body = await postJson(API + 'config', patch)
+        libraryConfigTicket++
         libraryStore.set({ config: body.config || null })
         await loadLibrary(true, 'background')
         return true

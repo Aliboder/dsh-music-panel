@@ -26,6 +26,8 @@ var libraryStore = createStore({
 })
 
 var libraryToken = 0
+// Folia onlineHomeFeeds 的请求序号。配置跨页共享，保存成功或清空时也要让在途读取失效。
+var libraryConfigTicket = 0
 // The in-flight load the control drainer shares with the panel: with the panel closed nothing
 // else would fetch the tracks a local `play` action searches.
 var libraryLoadPromise = null
@@ -37,6 +39,7 @@ function resetLibraryIndexView() {
   libraryPathIndex = new WeakMap()
   if (typeof p3LocalCache !== 'undefined') p3LocalCache = { albums: null, artists: null, folders: null, songs: null }
   libraryToken++
+  libraryConfigTicket++
   libraryReading = false
   libraryLoadPromise = null
   libraryStore.set({
@@ -61,6 +64,7 @@ function libraryScanText(library) {
 
 async function loadLibrary(refresh, mode, root) {
   var token = ++libraryToken
+  var initialConfig = libraryStore.get().config
   libraryReading = true
   var background = mode === 'background'
   var current = mode === 'current'
@@ -81,6 +85,8 @@ async function loadLibrary(refresh, mode, root) {
       : await getJson(API + 'library' + query)
     if (token !== libraryToken) return
     var tracks = Array.isArray(body.tracks) ? body.tracks : []
+    // 扫描可慢于设置页读写。曲目照常更新，目录使用最新的设置。
+    var currentConfig = libraryStore.get().config
     libraryStore.set({
       phase: body.scanning && !tracks.length ? 'loading' : 'ready',
       collectionCovers: body.collectionCovers || {},
@@ -92,7 +98,7 @@ async function loadLibrary(refresh, mode, root) {
       roots: Array.isArray(body.roots) ? body.roots : [],
       warnings: Array.isArray(body.warnings) ? body.warnings : [],
       scannedAt: body.scannedAt || 0, indexBytes: body.indexBytes || 0,
-      config: body.config || libraryStore.get().config,
+      config: currentConfig === initialConfig && Array.isArray(body.config?.roots) ? body.config : currentConfig,
       error: '',
     })
   } catch (error) {
@@ -347,14 +353,16 @@ async function loadStats(range, offset, background, source) {
 }
 
 async function loadConfig() {
+  var ticket = ++libraryConfigTicket
   try {
     var body = await getJson(API + 'config')
+    if (ticket !== libraryConfigTicket || !Array.isArray(body.config?.roots)) return null
     libraryStore.set({
-      config: body.config || null,
+      config: body.config,
       cacheDir: typeof body.effectiveCacheDir === 'string' ? body.effectiveCacheDir : '',
       defaultCacheDir: typeof body.defaultCacheDir === 'string' ? body.defaultCacheDir : '',
     })
-    return body.config || null
+    return body.config
   } catch (error) {
     return null
   }
@@ -364,6 +372,7 @@ async function loadConfig() {
 async function saveHostConfig(patch) {
   try {
     var body = await postJson(API + 'config', patch)
+    libraryConfigTicket++
     libraryStore.set({
       config: body.config || null,
       cacheDir: typeof body.effectiveCacheDir === 'string' ? body.effectiveCacheDir : '',
@@ -416,6 +425,7 @@ async function mpAddMusicRoot(path) {
 async function saveConfig(patch) {
   try {
     var body = await postJson(API + 'config', patch)
+    libraryConfigTicket++
     libraryStore.set({ config: body.config || null })
     await loadLibrary(true, 'background')
     return true
