@@ -8,12 +8,13 @@ function P3Menu(props) {
   var [position, setPosition] = useState(null)
   var focusedRef = useRef(false)
   useLayoutEffect(function () {
-    if (!open || !props.anchor || !ref.current) return
+    if (!open || !(props.point || props.anchor) || !ref.current) return
     var menu = ref.current
     function place() {
-      var anchorRect = props.anchor.getBoundingClientRect()
+      var point = props.point
+      var anchorRect = point ? { left: point.x, top: point.y, bottom: point.y } : props.anchor.getBoundingClientRect()
       var rect = menu.getBoundingClientRect()
-      var left = props.align === 'right' ? anchorRect.right - rect.width : anchorRect.left
+      var left = !point && props.align === 'right' ? anchorRect.right - rect.width : anchorRect.left
       var top = anchorRect.bottom + 6
       left = clamp(left, 8, Math.max(8, window.innerWidth - rect.width - 8))
       if (top + rect.height > window.innerHeight - 8 && anchorRect.top > window.innerHeight - anchorRect.bottom) top = anchorRect.top - rect.height - 6
@@ -22,16 +23,16 @@ function P3Menu(props) {
     }
     place()
     var observer = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null
-    if (observer) { observer.observe(menu); observer.observe(props.anchor) }
+    if (observer) { observer.observe(menu); if (props.anchor) observer.observe(props.anchor) }
     window.addEventListener('resize', place)
     return function () {
       observer?.disconnect()
       window.removeEventListener('resize', place)
     }
-  }, [open, props.anchor, props.align])
+  }, [open, props.anchor, props.align, props.point?.x, props.point?.y])
   function focusAnchor() {
     var anchor = props.anchor
-    var trigger = anchor?.matches('button') ? anchor : anchor?.querySelector('button')
+    var trigger = props.point || anchor?.matches('button') ? anchor : anchor?.querySelector('button')
     trigger?.focus({ preventScroll: true })
   }
   useEffect(function () {
@@ -40,7 +41,7 @@ function P3Menu(props) {
       if (ref.current && event.target && ref.current.contains(event.target)) return
       // 触发按钮本身也算自己人：再点它是关菜单，不是「点外面」再被 click 打开。
       var anchor = props.anchor
-      if (anchor && typeof anchor.contains === 'function' && event.target && anchor.contains(event.target)) return
+      if (!props.point && anchor && typeof anchor.contains === 'function' && event.target && anchor.contains(event.target)) return
       if (typeof props.onClose === 'function') props.onClose()
     }
     function key(event) {
@@ -72,6 +73,7 @@ function P3Menu(props) {
     if (entries.length === 0) return
     var at = entries.indexOf(document.activeElement)
     var last = entries.length - 1
+    if (['Tab', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Escape'].includes(event.key)) event.stopPropagation()
     if (event.key === 'Tab') {
       event.preventDefault()
       if (typeof props.onClose === 'function') props.onClose()
@@ -130,7 +132,6 @@ function P3Menu(props) {
 function P3ActionMenu(props) {
   var [open, setOpen] = useState(false)
   var anchor = useRef(null)
-  var host = hostComponent('Menu')
   var items = props.items
   function close() { setOpen(false) }
   function run(item) {
@@ -140,13 +141,50 @@ function P3ActionMenu(props) {
   return h('div', { className: 'mpv3-menu-anchor', ref: anchor },
     h(Button, { variant: 'ghost', icon: 'more', title: props.label, 'aria-label': props.label,
       'aria-expanded': open, 'aria-haspopup': 'menu', onClick: function () { setOpen(!open) } }),
-    host ? h(host, {
-      open: open, anchorRef: anchor, portal: true, align: 'end', autoFocus: true,
-      className: 'mp-action-menu', returnFocus: function () { return anchor.current?.querySelector('button') },
-      items: items.map(function (item) {
-        return item.separator ? { type: 'separator', id: item.key }
-          : { id: item.key, label: item.label, disabled: item.disabled, icon: item.icon ? icon(item.icon, 16) : undefined }
-      }),
-      onClose: close, onSelect: function (id) { run(items.find(function (item) { return item.key === id })) },
-    }) : h(P3Menu, { open: open, anchor: anchor.current, items: items, align: 'right', onClose: close, onSelect: run }))
+    h(P3ActionList, { open: open, anchorRef: anchor, items: items, onClose: close, onSelect: run }))
+}
+
+// DSH 的 anchorPoint 接收视口坐标。只在触发行所在的列表滚动时关闭右键菜单，
+// 在菜单内部滚动或移动键盘焦点都不该触发关闭。
+function P3ActionList(props) {
+  var host = hostComponent('Menu')
+  var point = props.point
+  var trigger = props.trigger
+  var anchor = props.anchorRef?.current
+  useEffect(function () {
+    if (!props.open || !point) return
+    // 焦点回到歌曲行时浏览器会先滚动，scroll 可能在下一次开菜单后才送达。
+    var start = trigger?.getBoundingClientRect()
+    function close(event) {
+      if (event.type === 'resize' || (trigger && !trigger.isConnected)) return props.onClose()
+      if (!trigger || !event.target.contains?.(trigger)) return
+      var rect = trigger.getBoundingClientRect()
+      if (start.top !== rect.top || start.left !== rect.left) props.onClose()
+    }
+    window.addEventListener('scroll', close, true)
+    window.addEventListener('resize', close)
+    return function () {
+      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('resize', close)
+    }
+  }, [props.open, point, trigger, props.onClose])
+  if (!props.open) return null
+  if (!host) return h(P3Menu, {
+    open: props.open, anchor: trigger || anchor, point: point, className: point ? 'mp-ctx' : '',
+    items: props.items, align: 'right', onClose: props.onClose, onSelect: props.onSelect,
+  })
+  return h(host, {
+    open: props.open, anchorRef: props.anchorRef, anchorPoint: point, contextual: !!point,
+    portal: true, align: point ? 'start' : 'end', autoFocus: true,
+    className: 'mp-action-menu', returnFocus: function () { return trigger || props.anchorRef?.current?.querySelector('button') },
+    selectedIds: props.items.filter(function (item) { return item.active }).map(function (item) { return item.key }),
+    items: props.items.map(function (item) {
+      return item.separator ? { type: 'separator', id: item.key }
+        : { id: item.key, label: item.label, disabled: item.disabled, danger: item.danger, icon: item.icon ? icon(item.icon, 16) : undefined }
+    }),
+    onClose: props.onClose, onSelect: function (id) {
+      var item = props.items.find(function (entry) { return entry.key === id })
+      if (item && !item.disabled) props.onSelect(item)
+    },
+  })
 }

@@ -213,3 +213,47 @@ export async function checkPlaylistHeader(page) {
   }])
   await page.evaluate(() => endHeaderTest())
 }
+
+// 在只能容纳部分菜单项的矮窗检查滚动、焦点恢复以及从菜单打开下一个弹窗。
+export async function checkTrackMenus(page) {
+  await page.setViewportSize({width:365,height:310})
+  await page.evaluate(() => browse(['local','songs']))
+  const row = page.locator('.mpv3-row').first()
+  const menu = page.getByRole('menu')
+  const waitFocus = () => page.waitForFunction(() => document.activeElement?.closest('[role=menu]') != null)
+  const dismissed = () => menu.waitFor({state:'detached'})
+  await row.click({button:'right',position:{x:290,y:21}})
+  await waitFocus()
+  await page.keyboard.press('End')
+  await page.waitForFunction(() => {
+    const element = document.activeElement
+    const rect = element?.closest('[role=menu]')?.getBoundingClientRect()
+    return rect && rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight &&
+      element.getBoundingClientRect().bottom <= rect.bottom + 1 && element.textContent.includes('从曲库移除')
+  })
+  await page.keyboard.press('Home')
+  await page.keyboard.press('Escape')
+  await dismissed()
+  await page.waitForFunction(() => document.activeElement?.matches('.mpv3-row'))
+  await row.press('Shift+F10')
+  await waitFocus()
+  await menu.getByRole('menuitem',{name:'添加到本地歌单'}).click()
+  await dismissed()
+  await page.locator('.mp-picker').waitFor()
+  await page.keyboard.press('Escape')
+  await page.locator('.mp-picker').waitFor({state:'detached'})
+  await row.getByRole('button',{name:'更多',exact:true}).press('Enter')
+  await waitFocus()
+  await row.evaluate(el => { el.closest('.mpv3-scroll').scrollTop += 45 })
+  await dismissed()
+  await page.setViewportSize({width:800,height:640})
+  for (const label of ['排序','多选']) {
+    const button = page.locator('.mpv3-viewbar').getByRole('button',{name:label,exact:true})
+    await button.click()
+    await waitFocus()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Escape')
+    await dismissed()
+    assert.ok(await button.evaluate(el => document.activeElement === el))
+  }
+}

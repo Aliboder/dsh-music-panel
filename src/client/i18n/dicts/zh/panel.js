@@ -5,6 +5,7 @@
  */
 
 var MP_I18N_ZH_PANEL = {
+    'p3.clearSelected': "取消选择",
     'p3.playlistMore': "更多歌单操作",
     'p3.playlistPosition': "歌单位置",
     'p3.playlistPositionOf': "第 {index} 位，共 {n} 个歌单",

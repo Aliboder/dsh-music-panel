@@ -53,15 +53,25 @@ function p3OpenTrackMenu(track, event, list, onRemove) {
   // collection provenance here so those queue rows can locate back too.
   var activePlaylist = p3ActivePlaylistContext()
   if (activePlaylist !== null) track = Object.assign({}, track, { sourcePlaylist: activePlaylist })
-  var paths = (list || []).map(function (item) { return item.path })
-  var selectedPaths = selectedPathSet()
-  var selected = (list || []).filter(function (item) { return selectedPaths[item.path] === true })
+  var selection = selectionStore.get()
+  var selected = []
+  if (selection.active && selection.paths.length > 1 && selection.paths.includes(track.path)) {
+    var selectedPaths = new Set(selection.paths)
+    selected = (list || []).filter(function (item) { return selectedPaths.has(item.path) })
+  }
+  var trigger = event?.currentTarget
+  var x = event?.clientX
+  var y = event?.clientY
+  if (trigger && (event.type === 'keydown' || event.type === 'click' || (!x && !y))) {
+    var rect = (trigger.querySelector('.mpv3-row-title') || trigger).getBoundingClientRect()
+    x = rect.left
+    y = rect.bottom
+  }
   pushLayer('menu', {
     selectedSongs: selected,
     track: track,
-    x: event ? event.clientX : 20,
-    y: event ? event.clientY : 20,
-    visiblePaths: paths,
+    trigger: trigger, x: x, y: y,
+    visiblePaths: selected.length > 1 ? list.map(function (item) { return item.path }) : [],
     ...(typeof onRemove === 'function'
       ? { removeLabel: onRemove.label, onRemove: function () { onRemove(track) },
           removeSelected: onRemove.batch && selected.length ? function () { onRemove.batch(selected) } : null }

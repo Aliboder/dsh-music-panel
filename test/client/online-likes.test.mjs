@@ -507,14 +507,14 @@ test('搜索与详情页多选右键可直接打开同平台批量添加，忽�
     window: { innerWidth: 1200, innerHeight: 800 }, useEffect() {}, useStore() {}, clearSelection() {}, popLayer() {},
     p3ActivePlaylistContext: () => null, libraryStore: { get: () => ({ favorites: [] }) },
     p3SourceCaps: () => ({ playlistAdd: true }), p3SourceLoggedIn: () => true, likeStateOf: () => ({}),
-    pushLayer(kind, props) { layer = { kind, props } }, icon: k => k,
+    pushLayer(kind, props) { layer = { kind, props } }, topLayer: () => layer, P3ActionList:'menu', icon: k => k,
     h(type, props, ...children) { return { type, props, children } },
   })
   vm.runInContext(['components/common/select.js', 'panel-v3/model/play-actions.js', 'components/ui/dialogs/context-menu.js'].map(source).join('\n'), ctx)
   ctx.selectionStore.set({ active: true, paths: [track(1).path, track(3).path, track(9).path] })
   ctx.p3OpenTrackMenu(list[0], null, list)
   const menu = ctx.ContextMenu({ layer })
-  menu.children.flat().find(row => row.props.key === 'add-cloud-selected').props.onClick()
+  menu.props.onSelect(menu.props.items.find(row => row.key === 'add-cloud-selected'))
   assert.equal(layer.kind, 'onlineAddTo')
   assert.equal(layer.props.provider, provider)
   assert.deepEqual(Array.from(layer.props.songs, row => row.onlineId), ['1', '3'])

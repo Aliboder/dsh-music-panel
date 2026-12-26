@@ -37,6 +37,11 @@ function P3Row(props) {
       onKeyDown: function (event) {
         // 子按钮的 Enter 应留给浏览器触发该按钮的 click。
         if (event.target !== event.currentTarget || event.defaultPrevented || event.isComposing) return
+        if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+          event.preventDefault()
+          p3OpenTrackMenu(track, event, props.list, props.onRemove)
+          return
+        }
         if ((event.ctrlKey || event.metaKey) && event.code === 'Space') {
           event.preventDefault()
           p3SelectTrack(props.list, track, true)
@@ -115,7 +120,7 @@ function P3Row(props) {
       h(IconButton, {
         icon: 'more',
         size: 20,
-        title: t('page.more'),
+        title: t('page.more'), haspopup: 'menu',
         onClick: function (event) { event.stopPropagation(); p3OpenTrackMenu(track, event, props.list, props.onRemove) },
       }),
     ),

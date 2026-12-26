@@ -93,7 +93,7 @@ function P3ViewBar(props) {
   }
   var selectItems = [
     { key: 'all', label: t('v2.selAll'), icon: 'checkCircle' },
-    { key: 'none', label: t('v2.selNone'), icon: 'xCircle' },
+    { key: 'none', label: t('v2.selNone'), icon: 'x' },
     { key: 'range', label: t('v2.selRange'), icon: 'target' },
     { key: 'invert', label: t('v2.selInvert'), icon: 'refresh' },
   ]
@@ -210,12 +210,12 @@ function P3ViewBar(props) {
     }, h('span', { className: 'mpv3-tool-label' }, t('v2.trash'))) : null,
     tracks.length > 0 ? h(IconButton, { icon: 'play', size: 16, title: t('page.playAll'), onClick: function () { p3PlayAll(tracks) } }) : null,
     h('div', { className: 'mpv3-menu-anchor', ref: sortRef },
-      h(IconButton, { icon: 'sort', size: 16, title: t('page.sort'), onClick: function () { setSortOpen(!sortOpen) } }),
-      h(P3Menu, { open: sortOpen, anchor: sortRef.current, items: sortItems, align: 'right', onSelect: pickSort, onClose: function () { setSortOpen(false) } }),
+      h(IconButton, { icon: 'sort', size: 16, title: t('page.sort'), haspopup: 'menu', expanded: sortOpen, onClick: function () { setSortOpen(!sortOpen) } }),
+      h(P3ActionList, { open: sortOpen, anchorRef: sortRef, items: sortItems, onSelect: pickSort, onClose: function () { setSortOpen(false) } }),
     ),
     tracks.length > 0 ? h('div', { className: 'mpv3-menu-anchor', ref: selectRef },
-      h(IconButton, { icon: 'checkCircle', size: 16, title: t('page.select'), onClick: function () { setSelectOpen(!selectOpen) } }),
-      h(P3Menu, { open: selectOpen, anchor: selectRef.current, items: selectItems, align: 'right', onSelect: pickSelect, onClose: function () { setSelectOpen(false) } }),
+      h(IconButton, { icon: 'checkCircle', size: 16, title: t('page.select'), haspopup: 'menu', expanded: selectOpen, onClick: function () { setSelectOpen(!selectOpen) } }),
+      h(P3ActionList, { open: selectOpen, anchorRef: selectRef, items: selectItems, onSelect: pickSelect, onClose: function () { setSelectOpen(false) } }),
     ) : null,
     route.source === 'local' && route.page === 'playlists' ? h(IconButton, { icon: 'plus', size: 16, title: t('v2.newPlaylist'), onClick: function () { openP3Playlist('create') } }) : null,
   )
