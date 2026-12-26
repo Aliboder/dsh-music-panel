@@ -112,6 +112,7 @@ function shapePlaylist(item) {
     name: item.name || '',
     cover: item.cover || '',
     trackCount: Number(item.trackCount) || 0,
+    ...(Number(item.tracksUpdatedAt) > 0 ? { tracksUpdatedAt: Number(item.tracksUpdatedAt) } : {}),
     creator: item.creator || '',
     kind: item.kind || 'own',
     isOwned: item.isOwned === true || (item.kind || 'own') !== 'collect',

@@ -1692,6 +1692,30 @@ var reorderFoliaPlaylistEntries = (entries, orderedKeys, expectedKeys) => {
   return next;
 };
 
+// folia/src/services/onlineMusic/alignedPages.ts
+var ALIGNED_PAGE_SIZE = 50;
+var ARTIST_SONGS_CAP = 1e4;
+var readAlignedPages = async (read, page, pageSize = ALIGNED_PAGE_SIZE) => {
+  const start = Math.max(0, Math.floor(page.offset));
+  const limit = Math.max(1, Math.floor(page.limit));
+  if (limit <= pageSize) return read(limit, start);
+  const end = start + limit;
+  const items = [];
+  let cursor = start;
+  let hasMore = true;
+  let total;
+  while (hasMore && cursor < end) {
+    const chunk = await read(pageSize, cursor);
+    items.push(...chunk.items);
+    if (chunk.total !== void 0) total = chunk.total;
+    hasMore = chunk.hasMore;
+    if (chunk.items.length === 0) break;
+    cursor = hasMore ? cursor + pageSize : cursor + chunk.items.length;
+  }
+  if (total !== void 0 && hasMore && total <= cursor) total = void 0;
+  return { items, ...total !== void 0 ? { total } : {}, hasMore, nextOffset: cursor };
+};
+
 // src/folia-build/local-library.ts
 async function planImport(handle, songs, previous) {
   try {
@@ -1701,6 +1725,7 @@ async function planImport(handle, songs, previous) {
   }
 }
 export {
+  ARTIST_SONGS_CAP,
   EMBEDDED_METADATA_VERSION,
   IMPORT_CONCURRENCY,
   NowPlayingProvider,
@@ -1725,6 +1750,7 @@ export {
   nextLyricSearchMisses,
   normalizeLocalLibraryName,
   planImport,
+  readAlignedPages,
   removeFoliaPlaylistEntries,
   reorderFoliaPlaylistEntries,
   repairLatin1DecodedGbkText

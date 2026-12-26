@@ -24,3 +24,5 @@ export { createArtistResource } from '../../folia/src/library/core/artist/artist
 export { appendFoliaPlaylistEntries } from '../../folia/src/utils/foliaPlaylistEntries'
 export { buildFoliaTransferEntries, refreshFoliaPlaylistEntries } from '../../folia/src/utils/foliaPlaylistTransfer'
 export { counterpartOf, counterpartSourcesOf } from '../../folia/sources/lxmusic/client/lxCounterparts'
+
+export * from '../../folia/src/library/core/collection/resource/collectionTrackSnapshot.service'

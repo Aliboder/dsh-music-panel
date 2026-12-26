@@ -1,6 +1,21 @@
 /**
  * 在线搜索、歌手曲目与取流信息。
  */
+import { readAlignedPages, ARTIST_SONGS_CAP } from '../../../vendor/local-library-folia/scan.bundle.mjs'
+
+export async function alignedArtistSongs(read, page) {
+  if (page.offset >= ARTIST_SONGS_CAP) return { songs: [], total: ARTIST_SONGS_CAP, nextOffset: page.offset, hasMore: false }
+  const result = await readAlignedPages(async (limit, offset) => {
+    const data = await read({ limit, offset })
+    if (Array.isArray(data)) return { items: data, total: data.length, hasMore: false, nextOffset: offset + data.length }
+    return { ...data, items: data.songs || [] }
+  }, { ...page, limit: Math.min(page.limit, ARTIST_SONGS_CAP - page.offset) })
+  const songs = result.items.slice(0, ARTIST_SONGS_CAP - page.offset)
+  const nextOffset = Math.min(ARTIST_SONGS_CAP, result.nextOffset ?? page.offset + songs.length)
+  return { songs, total: Math.min(result.total ?? nextOffset, ARTIST_SONGS_CAP), nextOffset,
+    hasMore: !!result.hasMore && nextOffset > page.offset && nextOffset < ARTIST_SONGS_CAP && songs.length > 0 }
+}
+
 import { createReadStream } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { fail, readJson, sendJson } from '../../http.js'
@@ -99,7 +114,9 @@ export async function handleSearchRoutes(ctx, req, res, route) {
       try {
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
-        const result = await omni.artistSongs(provider, artist, { cookie, session, artistId, page })
+        const read = part => omni.artistSongs(provider, artist, { cookie, session, artistId, page: part })
+        const result = ['qq', 'netease', 'kugou'].includes(provider)
+          ? await alignedArtistSongs(read, page) : await read(page)
         // Sources that still answer one array (Bodian, Qishui) are one-shot lists.
         const songs = Array.isArray(result) ? result : (result && Array.isArray(result.songs) ? result.songs : [])
         const total = Array.isArray(result) ? songs.length : Number(result && result.total) || songs.length

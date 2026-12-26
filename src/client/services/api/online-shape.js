@@ -50,6 +50,7 @@ function onlineTrackOf(result) {
     ...((provider === 'navidrome' || provider === 'fnmusic') ? {
       libraryScope: result.libraryScope ?? (typeof onlineStore !== 'undefined' && onlineStore.get().providers[provider]?.libraryScope || ''),
     } : {}),
+    ...(result.collectionRowId != null ? { collectionRowId: result.collectionRowId } : {}),
     path: 'online:' + provider + ':' + id,
     title: result.title || result.name || result.songname || '',
     artist: result.artist || (Array.isArray(result.artists) ? result.artists.join(' / ') : ''),

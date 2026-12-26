@@ -34,3 +34,5 @@ export { getAlbumImportContextKey, normalizeLocalLibraryName } from '../../folia
 export { buildLocalLibraryIndex } from '../../folia/src/utils/localLibraryIndex'
 export { isLocalFolderIgnored } from '../../folia/src/services/localLibraryFolderIgnore'
 export { reorderFoliaPlaylistEntries, removeFoliaPlaylistEntries } from '../../folia/src/utils/foliaPlaylistEntries'
+
+export { readAlignedPages, ARTIST_SONGS_CAP } from '../../folia/src/services/onlineMusic/alignedPages'

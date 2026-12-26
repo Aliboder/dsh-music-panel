@@ -92,9 +92,30 @@ function invalidatePlaylistPages(provider, id) {
 }
 
 // 写入可能晚于切页、关页或换号。只更新原账号的目标，不能把用户带回原来的页面。
+function playlistRowKey(song, provider) {
+  return song.collectionRowId != null ? 'row:' + song.collectionRowId : onlineSongKey(song, provider)
+}
+
+function playlistSnapshot(hit, provider, stamp) {
+  if (!hit || hit.owner !== onlineAccountSession(provider) || hit.stamp !== stamp ||
+      (!stamp && Date.now() - hit.at >= PLAYLIST_CACHE_TTL)) return null
+  return mpLibraryTools().readCollectionTrackSnapshot(hit.snapshot, stamp || hit.at)
+}
+
+function savePlaylistSnapshot(provider, id, state) {
+  var hit = playlistCache.get(playlistCacheKey(provider, id))
+  if (!hit || hit.owner !== onlineAccountSession(provider) || typeof mpLibraryTools !== 'function') return
+  hit.snapshot = mpLibraryTools().createCollectionTrackSnapshot({
+    items: state.playlistSongs, nextOffset: state.playlistNextOffset, total: state.playlistTrackCount, hasMore: state.playlistHasMore,
+  }, hit.stamp || hit.at)
+  hit.trackCount = state.playlistTrackCount
+}
+
 function refreshChangedOnlinePlaylist(owner, playlist, removed, deferSummary) {
   if (!onlineSessionCurrent(owner)) return
   var provider = owner.provider
+  var key = playlistCacheKey(provider, playlist.id)
+  var old = playlistCache.get(key)
   invalidatePlaylistPages(provider, playlist.id)
   var current = onlineStore.get()
   if (current.provider !== provider) return
@@ -103,13 +124,20 @@ function refreshChangedOnlinePlaylist(owner, playlist, removed, deferSummary) {
     // 云端确认后，已读列表原地更新。作废旧分页请求，按实际删除行数回退游标。
     playlistViewVersion += 1
     playlistResume = null
-    var songs = current.playlistSongs.filter(function (row) { return onlineSongKey(row, provider) !== removed.path })
+    var deleted = old?.owner === owner && old.deleted || new Set()
+    deleted.add(playlistRowKey(removed, provider))
+    var songs = current.playlistSongs.filter(function (row) {
+      return !deleted.has(playlistRowKey(row, provider)) && !deleted.has(onlineSongKey(row, provider))
+    })
+    playlistCache.set(key, { owner: owner, deleted: deleted, at: Date.now(), pages: {}, stamp: old?.stamp || 0 })
+    trimPlaylistCache()
     var count = current.playlistSongs.length - songs.length
     onlineStore.set({
       playlistSongs: songs, playlistTrackCount: Math.max(songs.length, (current.playlistTrackCount || 0) - count),
       playlistNextOffset: Math.max(0, (current.playlistNextOffset || 0) - count),
       playlistLoadingMore: false, playlistRefreshing: false, playlistPageError: '',
     })
+    savePlaylistSnapshot(provider, playlist.id, onlineStore.get())
     return
   }
   if (String(current.playlistId) === String(playlist.id)) return openOnlinePlaylist(playlist, true, provider)
@@ -253,7 +281,7 @@ function onlineSongsUnique(list, provider) {
   var seen = {}
   var out = []
   ;(list || []).forEach(function (song) {
-    var key = onlineSongKey(song, provider)
+    var key = playlistRowKey(song, provider)
     if (key !== '') {
       if (seen[key] === true) return
       seen[key] = true
@@ -267,9 +295,10 @@ function onlineSongsUnique(list, provider) {
  * One page from the Host. The cache stores pages, never a synthetic full list;
  * a playlist of 10k tracks must not allocate 10k rows to paint the first screen.
  */
-function fetchPlaylistPage(provider, id, offset, force) {
+function fetchPlaylistPage(provider, id, offset, force, stamp) {
+  var owner = onlineAccountSession(provider)
   var key = playlistCacheKey(provider, id)
-  var inflightKey = key + '|' + String(offset)
+  var inflightKey = key + '|' + owner.serial + '|' + String(offset) + '|' + (stamp || 0)
   if (!force && playlistInflight.has(inflightKey)) return playlistInflight.get(inflightKey)
   var controller = typeof AbortController !== 'undefined' ? new AbortController() : null
   var timer =
@@ -296,17 +325,28 @@ function fetchPlaylistPage(provider, id, offset, force) {
       throw error
     })
     .then(function (body) {
-      var songs = onlineSongsUnique(Array.isArray(body.songs) ? body.songs : [], provider)
+      var previous = playlistCache.get(key)
+      var hit = previous?.owner === owner ? previous : { owner: owner, pages: {}, at: 0 }
+      var raw = Array.isArray(body.songs) ? body.songs : []
+      var songs = onlineSongsUnique(raw, provider)
+      if (hit.deleted) songs = songs.filter(function (song) {
+        return !hit.deleted.has(playlistRowKey(song, provider)) && !hit.deleted.has(onlineSongKey(song, provider))
+      })
       var page = {
         songs: songs,
+        filtered: raw.length > 0 && !songs.length,
         name: body.name || '',
         cover: body.cover || '',
         trackCount: Number(body.trackCount) || 0,
         hasMore: body.hasMore === true,
-        nextOffset: Number(body.nextOffset) || offset + songs.length,
+        nextOffset: Number(body.nextOffset) || offset + raw.length,
       }
-      if (playlistInflight.get(inflightKey) !== request) return page
-      var hit = playlistCache.get(key) || { pages: {}, at: 0 }
+      if (playlistInflight.get(inflightKey) !== request || !onlineSessionCurrent(owner)) return page
+      if (!offset) {
+        hit.stamp = Number(stamp) || 0
+        hit.pages = {}
+        hit.snapshot = null
+      }
       hit.pages = hit.pages || {}
       hit.pages[String(offset)] = page
       hit.name = page.name || hit.name || ''
@@ -332,8 +372,10 @@ function prefetchOnlinePlaylist(playlist) {
   var provider = onlineStore.get().provider
   var key = playlistCacheKey(provider, playlist.id)
   var hit = playlistCache.get(key)
-  if (hit && playlistPageOf(hit, 0) && Date.now() - (hit.at || 0) < PLAYLIST_CACHE_TTL) return
-  void fetchPlaylistPage(provider, playlist.id, 0, false).catch(function () {
+  if (hit && hit.owner === onlineAccountSession(provider) && hit.stamp === (Number(playlist.tracksUpdatedAt) || 0)
+      && (hit.snapshot || playlistPageOf(hit, 0)) && Date.now() - hit.at < PLAYLIST_CACHE_TTL) return
+  if (hit && (hit.owner !== onlineAccountSession(provider) || hit.stamp !== (Number(playlist.tracksUpdatedAt) || 0))) invalidatePlaylistPages(provider, playlist.id)
+  void fetchPlaylistPage(provider, playlist.id, 0, false, playlist.tracksUpdatedAt).catch(function () {
     // Prefetch is best effort.
   })
 }
@@ -363,8 +405,16 @@ async function openOnlinePlaylist(playlist, force, providerOverride, alreadySync
   if (account && !alreadySynced) void loadLikedIds(provider, { force: force === true }).catch(function () {})
   var keep = reload && previous.provider === provider && String(previous.playlistId) === String(playlist.id) && previous.playlistPhase === 'ready'
   var hit = playlistCache.get(key)
-  var first = playlistPageOf(hit, 0)
-  var fresh = Boolean(first && Date.now() - (hit.at || 0) < PLAYLIST_CACHE_TTL)
+  var stamp = Number(playlist.tracksUpdatedAt) || 0
+  var owner = onlineAccountSession(provider)
+  if (hit && (hit.owner !== owner || hit.stamp !== stamp ||
+      (!stamp && playlist.trackCount && hit.trackCount && !hit.deleted && Number(playlist.trackCount) !== hit.trackCount))) {
+    invalidatePlaylistPages(provider, playlist.id)
+    hit = null
+  }
+  var snapshot = playlistSnapshot(hit, provider, stamp)
+  var first = snapshot ? { songs: snapshot.tracks, nextOffset: snapshot.nextOffset, hasMore: snapshot.hasMore } : playlistPageOf(hit, 0)
+  var fresh = !!snapshot || Boolean(first && Date.now() - (hit.at || 0) < PLAYLIST_CACHE_TTL)
   onlineStore.set(keep ? { playlistRefreshing: true, playlistLoadingMore: false, playlistPageError: '' } : {
     ...(onlineStore.get().provider === provider ? {} : { provider: provider }),
     playlistId: playlist.id,
@@ -381,9 +431,9 @@ async function openOnlinePlaylist(playlist, force, providerOverride, alreadySync
   if (fresh && force !== true) return
   if (hit) onlineStore.set({ playlistRefreshing: true })
   try {
-    var page = await fetchPlaylistPage(provider, playlist.id, 0, reload)
+    var page = await fetchPlaylistPage(provider, playlist.id, 0, reload, stamp)
     var state = onlineStore.get()
-    if (version !== playlistViewVersion || String(state.playlistId) !== String(playlist.id) || state.provider !== provider) return
+    if (!onlineSessionCurrent(owner) || version !== playlistViewVersion || String(state.playlistId) !== String(playlist.id) || state.provider !== provider) return
     var rows = mergeLikedPage(read, page.songs, keep && previous.playlistSongs)
     onlineStore.set({
       playlistPhase: 'ready',
@@ -397,6 +447,7 @@ async function openOnlinePlaylist(playlist, force, providerOverride, alreadySync
       playlistPageError: '',
       error: '',
     })
+    savePlaylistSnapshot(provider, playlist.id, onlineStore.get())
   } catch (error) {
     var current = onlineStore.get()
     if (version !== playlistViewVersion || String(current.playlistId) !== String(playlist.id) || current.provider !== provider) return
@@ -430,6 +481,7 @@ function syncPlaylistPages(append, cancelled) {
   var state = onlineStore.get()
   if (!state.playlistHasMore || state.playlistRefreshing || state.playlistPhase !== 'ready') return Promise.resolve()
   var version = playlistViewVersion
+  var owner = onlineAccountSession(state.provider)
   if (playlistSync && playlistSync.version === version) {
     if (append) playlistSync.append = append
     if (cancelled) playlistSync.cancelled = cancelled
@@ -443,7 +495,7 @@ function syncPlaylistPages(append, cancelled) {
   var delivered = state.playlistSongs.length
   function stale() {
     var now = onlineStore.get()
-    return version !== playlistViewVersion || now.provider !== provider || now.playlistId !== id ||
+    return !onlineSessionCurrent(owner) || version !== playlistViewVersion || now.provider !== provider || now.playlistId !== id ||
       (!job.append && job.cancelled && job.cancelled())
   }
   function deliver(items) {
@@ -462,11 +514,16 @@ function syncPlaylistPages(append, cancelled) {
     var result = await mpLibraryTools().syncRemainingCollectionPages({
       initialItems: current.playlistSongs, startOffset: current.playlistNextOffset,
       total: current.playlistTrackCount || undefined,
-      getKey: function (song) { return onlineSongKey(song, provider) },
+      getKey: function (song) { return playlistRowKey(song, provider) },
       isCancelled: stale,
       fetchPage: async function (offset) {
         var read = account && beginOnlineLikeRead(account)
         var page = await fetchPlaylistPage(provider, id, offset, false)
+        // 上游同步器会把空页当作中断。被删除记录占满整页时，按原始游标继续。
+        while (!stale() && page.filtered && page.hasMore && page.nextOffset > offset) {
+          offset = page.nextOffset
+          page = await fetchPlaylistPage(provider, id, offset, false)
+        }
         return { items: stale() ? [] : mergeLikedPage(read, page.songs),
           hasMore: page.hasMore, nextOffset: page.nextOffset }
       },
@@ -474,6 +531,7 @@ function syncPlaylistPages(append, cancelled) {
         if (stale()) return
         onlineStore.set({ playlistSongs: items, playlistNextOffset: offset, playlistHasMore: more,
           playlistTrackCount: more ? Math.max(current.playlistTrackCount, items.length) : items.length })
+        savePlaylistSnapshot(provider, id, onlineStore.get())
         deliver(items)
       },
     })
@@ -481,6 +539,7 @@ function syncPlaylistPages(append, cancelled) {
     if (result.status === 'failed') throw result.error
     if (!result.whole) throw new Error(t('batch.partialPlaylist'))
     onlineStore.set({ playlistHasMore: false, playlistTrackCount: result.items.length })
+    savePlaylistSnapshot(provider, id, onlineStore.get())
   })().catch(function (error) {
     if (stale()) return
     playlistResume = { version: version, append: job.append }
@@ -503,19 +562,20 @@ async function readNextPlaylistPage() {
   var version = playlistViewVersion
   var account = accountLikedPlaylist(provider, id) && onlineLikeAccount(provider)
   var read = account && beginOnlineLikeRead(account)
+  var owner = onlineAccountSession(provider)
   var offset = Number(state.playlistNextOffset) || 0
   onlineStore.set({ playlistLoadingMore: true, playlistPageError: '' })
   try {
     var page = await fetchPlaylistPage(provider, id, offset, false)
     var current = onlineStore.get()
-    if (version !== playlistViewVersion || String(current.playlistId) !== String(id) || current.provider !== provider) return
+    if (!onlineSessionCurrent(owner) || version !== playlistViewVersion || String(current.playlistId) !== String(id) || current.provider !== provider) return
     // Key on the provider song id (see onlineSongKey): Host rows carry no path, so the old
     // key never matched and a repeated page was appended a second time.
     var seen = {}
     var merged = (current.playlistSongs || []).slice()
-    merged.forEach(function (song) { seen[onlineSongKey(song, provider)] = true })
+    merged.forEach(function (song) { seen[playlistRowKey(song, provider)] = true })
     mergeLikedPage(read, page.songs || []).forEach(function (song) {
-      var key = onlineSongKey(song, provider)
+      var key = playlistRowKey(song, provider)
       if (key !== '') {
         if (seen[key] === true) return
         seen[key] = true
@@ -528,12 +588,13 @@ async function readNextPlaylistPage() {
     if (nextOffset <= offset) nextOffset = offset + page.songs.length
     onlineStore.set({
       playlistSongs: merged,
-      playlistTrackCount: account ? (page.hasMore ? Math.max(current.playlistTrackCount, merged.length) : merged.length) : page.trackCount || current.playlistTrackCount || merged.length,
+      playlistTrackCount: account || playlistCache.get(playlistCacheKey(provider, id))?.deleted ? (page.hasMore ? Math.max(current.playlistTrackCount, merged.length) : merged.length) : page.trackCount || current.playlistTrackCount || merged.length,
       playlistHasMore: page.hasMore === true && nextOffset > offset,
       playlistNextOffset: nextOffset,
       playlistLoadingMore: false,
       playlistPageError: '',
     })
+    savePlaylistSnapshot(provider, id, onlineStore.get())
   } catch (error) {
     var latest = onlineStore.get()
     if (version !== playlistViewVersion || String(latest.playlistId) !== String(id) || latest.provider !== provider) return

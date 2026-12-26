@@ -182,6 +182,7 @@ function p3PlaylistDescriptor(playlist, provider) {
       cover: item.cover || item.coverUrl || '',
       coverUrl: item.coverUrl || item.cover || '',
       trackCount: Number(item.trackCount) || 0,
+      ...(Number(item.tracksUpdatedAt) > 0 ? { tracksUpdatedAt: Number(item.tracksUpdatedAt) } : {}),
       isOwned: item.isOwned === true,
       kind: item.kind || '',
     }
@@ -194,6 +195,7 @@ function p3PlaylistDescriptor(playlist, provider) {
     name: item.name || '',
     cover: item.cover || '',
     trackCount: Number(item.trackCount) || 0,
+    ...(Number(item.tracksUpdatedAt) > 0 ? { tracksUpdatedAt: Number(item.tracksUpdatedAt) } : {}),
   }
 }
 

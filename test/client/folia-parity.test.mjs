@@ -353,3 +353,44 @@ test('无身份的旧 NAS 条目必须确认，队列保留范围，切换账号
   accountId = '2'
   assert.equal(await matchesWriteScope(body,{providerStore}),false)
 })
+
+import { alignedArtistSongs } from '../../src/host/http/routes/online/search.js'
+test('Folia 对齐分页按整页推进，平台少给一行不再重复首批', async () => {
+  const calls = []
+  const result = await alignedArtistSongs(async ({limit,offset}) => {
+    calls.push([limit,offset])
+    return {songs:[{id:offset}],hasMore:true}
+  }, {limit:100,offset:0})
+  assert.deepEqual(calls,[[50,0],[50,50]])
+  assert.equal(result.nextOffset,100)
+  assert.equal((await alignedArtistSongs(()=>assert.fail(),{limit:100,offset:10000})).hasMore,false)
+})
+
+test('删除后过滤新请求中的旧数据，返回时恢复快照，更新版本或换号必须重读', async () => {
+  const ctx = libraryHarness('components/online/playlist')
+  const card = {id:'22',provider:'qq',tracksUpdatedAt:11}
+  ctx.onlineStore.set({provider:'qq',providers:{qq:{accountId:'1'}}})
+  let requests = 0
+  ctx.getJson = async url => {
+    requests++
+    const offset = Number(new URL(url,'http://local').searchParams.get('offset'))
+    return {songs:(offset ? [4,5] : [3,4]).map(id=>({id:String(id)})),hasMore:!offset,nextOffset:offset+2,trackCount:3}
+  }
+  const ids = () => Array.from(ctx.onlineStore.get().playlistSongs,x=>x.id)
+  await ctx.openOnlinePlaylist(card)
+  ctx.refreshChangedOnlinePlaylist(ctx.onlineAccountSession('qq'),card,{path:'online:qq:4'})
+  await ctx.readNextPlaylistPage()
+  assert.deepEqual(ids(),['3','5'])
+  assert.equal(ctx.onlineStore.get().playlistNextOffset,3)
+  ctx.closeOnlinePlaylist()
+  await ctx.openOnlinePlaylist(card)
+  assert.deepEqual(ids(),['3','5'])
+  assert.equal(requests,2)
+  await ctx.openOnlinePlaylist({...card,tracksUpdatedAt:12})
+  assert.equal(requests,3)
+  ctx.onlineStore.set({providers:{qq:{accountId:'2'}}})
+  await ctx.openOnlinePlaylist({...card,tracksUpdatedAt:12})
+  assert.equal(requests,4)
+  ctx.invalidateProviderPlaylists('qq')
+  assert.equal(ctx.playlistCache.size,0)
+})
