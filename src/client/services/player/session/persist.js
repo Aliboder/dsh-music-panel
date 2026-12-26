@@ -101,25 +101,41 @@ function createPlaybackPersistence(deps) {
     return order
   }
 
-  function pack(state) {
+  function* pack(state) {
     var data = { format: 2, index: state.index, positionSec: state.currentTime, durationSec: state.duration }
     data.playMode = state.playMode
     data.loop = state.loop
     data.podcastMode = state.podcastMode === true
-    data.queue = state.queue.map(function (row) {
-      if (!row.onlineProvider && !row.sourcePlaylist) return { path: row.path, title: row.title }
-      var saved = playbackTrackSnapshot(row)
-      Object.keys(saved).forEach(function (key) {
-        var value = saved[key]
-        if (value === '' || value === false || (Array.isArray(value) && !value.length)) delete saved[key]
-      })
-      return saved
-    })
+    data.queue = []
+    // 长队列分批复制，曲库分页替换或清空队列时，不再继续构造旧快照。
+    for (var i = 0; i < state.queue.length; i++) {
+      if (i && i % 1024 === 0 && state.queue.length > 2048) yield
+      data.queue.push(packRow(state.queue[i]))
+    }
     if (state.playMode === 'random') data.baseOrder = orderOf(state.queue, state.baseQueue)
     return data
   }
 
-  function savePlaybackState(explicit) {
+  function packRow(row) {
+    if (!row.onlineProvider && !row.sourcePlaylist) return { path: row.path, title: row.title }
+    var saved = playbackTrackSnapshot(row)
+    Object.keys(saved).forEach(function (key) {
+      var value = saved[key]
+      if (value === '' || value === false || (Array.isArray(value) && !value.length)) delete saved[key]
+    })
+    return saved
+  }
+
+  function* packSession(state) {
+    var data = yield* pack(state)
+    if (state.podcastMode && deps.musicSession) {
+      var music = deps.musicSession()
+      if (music) data.music = yield* pack(music)
+    }
+    return data
+  }
+
+  async function savePlaybackState(explicit) {
     if (!deps.isLeader()) return
     var item = deps.currentItem()
     if (!item && explicit !== true) return
@@ -132,11 +148,17 @@ function createPlaybackPersistence(deps) {
       data = { revision: committed.revision, progressOnly: true, index: state.index }
     } else {
       committed = null
-      data = pack(state)
-      if (state.podcastMode && deps.musicSession) {
-        var music = deps.musicSession()
-        if (music) data.music = pack(music)
+      var steps = packSession(state)
+      var step = steps.next()
+      while (!step.done) {
+        // 页面离开时不依赖下一次调度，避免最后的进度丢失。
+        if (typeof scheduler !== 'undefined' && scheduler.yield && !(typeof document !== 'undefined' && document.hidden)) {
+          await scheduler.yield()
+          if (ticket !== writeId || !deps.isLeader()) return
+        }
+        step = steps.next()
       }
+      data = step.value
     }
     data.compact = true
     data.writer = writer
@@ -146,11 +168,11 @@ function createPlaybackPersistence(deps) {
     if (item && item.kind === 'podcast') episodePosition(item, state.currentTime)
     var snapshot = { queue: state.queue, base: state.baseQueue, index: state.index, length: state.queue.length,
       item: item, mode: state.playMode, loop: state.loop }
-    postJson(API + 'state', data).then(function (result) {
+    return postJson(API + 'state', data).then(function (result) {
       if (ticket !== writeId) return
       if (result && result.needsSnapshot && same) {
         committed = null
-        savePlaybackState()
+        return savePlaybackState(explicit)
       } else if (result && result.revision) {
         snapshot.revision = result.revision
         committed = snapshot

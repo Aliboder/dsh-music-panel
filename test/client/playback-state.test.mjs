@@ -168,3 +168,36 @@ test('节目按节目 ID 分别续听，听完删除断点，清理覆盖播放�
   assert.equal(episodePosition(episode('B')),340)
   assert.equal([...saved.keys()][0],'music.podcastPositions')
 })
+
+test('长队列分批保存，清空后取消仍在处理的旧快照', async () => {
+  const sent = []
+  let turns = 0
+  const { createPlaybackPersistence } = loadFragment('src/client/services/player/session/persist.js', {
+    API: '', scheduler: { yield: async () => { turns++ } },
+    postJson: async (_, body) => { sent.push(body); return { revision: 'r' } },
+  })
+  let state = { queue: Array.from({ length: 10000 }, (_, n) => ({ path: 't' + n })), index: 12 }
+  const api = createPlaybackPersistence({ getState: () => state, currentItem: () => state.queue[state.index], isLeader: () => true })
+  const saving = api.savePlaybackState()
+  assert.equal(turns, 1)
+  assert.equal(sent.length, 0)
+  state = { queue: [], index: -1 }
+  await api.savePlaybackState(true)
+  await saving
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].queue.length, 0)
+})
+
+test('数字型歌曲、来源歌单和播客 ID 保存后不会被当作缺失的本地文件', async () => {
+  const { sanitizePlayback } = await import('../../src/host/services/playback/playback.js')
+  const saved = sanitizePlayback({ format: 2, index: 0, queue: [{
+    path: 'online:netease:podcast:2', onlineId: 123, onlineProvider: 'netease', kind: 'podcast',
+    podcastProgramId: 2, podcastChannelId: 12, sourcePlaylist: { id: 3, provider: 'netease' },
+  }] })
+  const { api, state } = harness()
+  assert.ok(api.restorePlayback(saved, []))
+  assert.equal(state.queue[0].onlineId, '123')
+  assert.equal(state.queue[0].sourcePlaylist.id, '3')
+  assert.equal(state.queue[0].podcastProgramId, '2')
+  assert.equal(state.queue[0].podcastChannelId, '12')
+})

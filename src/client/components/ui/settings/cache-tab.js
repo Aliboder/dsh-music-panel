@@ -73,6 +73,7 @@ function createCacheTab(deps) {
     var playlistsBytes = categoryBytes('favorites') + categoryBytes('playlists')
     var lyricClientKeys = ['lyric_timeline_offsets', 'lyric_segmentations']
     var lyricsBytes = categoryBytes('lyrics') + storageBytes(lyricClientKeys)
+    var episodeKeys = ['music.podcastPositions']
     var profileBytes = storageBytes(['music.profile.v1'])
     var balanceBytes = storageBytes(['music.balance.v1'])
     var limitGb = prefs.onlineCacheLimitGb === undefined ? 5 : Number(prefs.onlineCacheLimitGb)
@@ -187,6 +188,7 @@ function createCacheTab(deps) {
           clearCacheCategory('audio'),
         ]).then(function () {
           clearLyricClient()
+          clearStorageKeys(episodeKeys)
           if (typeof clearProfileStore === 'function') clearProfileStore()
           else clearStorageKeys(['music.profile.v1'])
           if (typeof clearBalanceStore === 'function') clearBalanceStore()
@@ -310,6 +312,11 @@ function createCacheTab(deps) {
       })),
       detailRow('audio', t('data.rowAudio'), audioBytes, clearButton(function () {
         confirmClear('data.clearAudioTitle', 'data.clearAudioText', clearAudioData)
+      })),
+      detailRow('episodes', t('data.rowEpisodes'), storageBytes(episodeKeys), clearButton(function () {
+        confirmClear('data.clearEpisodesTitle', 'data.clearEpisodesText', function () {
+          runClear(function () { clearStorageKeys(episodeKeys) })
+        })
       })),
       detailRow('profile', t('data.rowProfile'), profileBytes, clearButton(function () {
         confirmClear('data.clearProfileTitle', 'data.clearProfileText', clearProfileData)

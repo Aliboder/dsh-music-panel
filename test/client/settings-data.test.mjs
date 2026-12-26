@@ -260,3 +260,9 @@ test('本机写入失败按预览快照回滚 Host，回滚冲突明确提示', 
   await assert.rejects(c.mpApplySettingsImport(plan), /backupRollbackFailed/)
   assert.equal(c.prefs.volume, 0.5)
 })
+
+test('播客断点可单独清理，并进入缓存详情和插件全量清理', () => {
+  assert.match(source, /episodeKeys = \['music.podcastPositions'\]/)
+  assert.equal(source.match(/clearStorageKeys\(episodeKeys\)/g).length, 2)
+  assert.match(source, /'music\.'/)
+})

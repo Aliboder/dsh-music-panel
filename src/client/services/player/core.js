@@ -3120,9 +3120,11 @@ var mseFallbackToken = -1
       if (!list || list.length === 0) return
       if (!radioStarting && radioSession !== null) leaveRadio('replaced')
       var base = list.slice()
-      var random = state.playMode === 'random'
+      var mode = podcastMode ? 'sequence' : state.podcastMode && savedPodcastPlayback && !radioStarting
+        ? savedPodcastPlayback.playMode : state.playMode
+      var random = mode === 'random'
       var table = random ? shuffledTable(base, base[at] || null) : base.slice()
-      var change = { baseQueue: base, queue: table, podcastMode: podcastMode === true }
+      var change = { baseQueue: base, queue: table, podcastMode: podcastMode === true, playMode: mode, loop: LOOP_OF_MODE[mode] }
       load(random ? 0 : at, true, change)
       // 只允许补齐这一次点播的原始队列。改序、删除、清空和下一次点播都会换掉数组。
       return function appendPlaylistPage(more) {
@@ -3169,6 +3171,7 @@ var mseFallbackToken = -1
       if (saved.index < 0 || !saved.queue[saved.index]) {
         api.clearQueue()
         state = playbackState.merge(saved)
+        sessionApi.savePlaybackState(true)
       } else {
         pendingResumeSeconds = saved.currentTime || null
         pendingResumePath = saved.queue[saved.index].path

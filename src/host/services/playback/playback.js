@@ -41,6 +41,10 @@ function textField(value, max = 2048) {
   return typeof value === 'string' ? value.slice(0, max) : ''
 }
 
+function mediaId(value) {
+  return Number.isSafeInteger(value) ? String(value) : textField(value, 256)
+}
+
 function numberField(value) {
   const number = Number(value)
   return Number.isFinite(number) ? number : 0
@@ -50,14 +54,14 @@ function sanitizeSourcePlaylist(value, fallbackProvider) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return null
   if (value.type && value.type !== 'playlist') return null
   const provider = textField(value.provider || value.onlineProvider || fallbackProvider, 32)
-  const id = textField(value.id, 256) || textField(value.param, 256)
+  const id = mediaId(value.id) || mediaId(value.param)
   if (id === '') return null
   const online = value.source === 'online' || provider !== ''
   const playlist = {
     type: 'playlist',
     source: online ? 'online' : 'local',
     id,
-    param: textField(value.param, 256) || id,
+    param: mediaId(value.param) || id,
     name: textField(value.name, 512),
   }
   if (online && provider !== '') {
@@ -90,9 +94,9 @@ function sanitizeQueueEntry(value) {
     hasCover: value.hasCover === true,
     // Artwork for a self-hosted provider is addressed by id, not URL; without
     // it a restored queue shows blank covers.
-    coverArtId: textField(value.coverArtId, 256),
+    coverArtId: mediaId(value.coverArtId),
     onlineProvider: textField(value.onlineProvider, 32),
-    onlineId: textField(value.onlineId, 256),
+    onlineId: mediaId(value.onlineId),
     qualityHint: textField(value.qualityHint, 32),
   }
   // Locate-in-source-playlist provenance must survive a plugin restart; the host
@@ -102,8 +106,8 @@ function sanitizeQueueEntry(value) {
     .filter(a => a && a.name).map(a => ({ id: textField(String(a.id ?? ''), 256), name: textField(a.name, 512) }))
   if (value.kind === 'podcast') {
     entry.kind = 'podcast'
-    entry.podcastProgramId = textField(value.podcastProgramId, 256)
-    entry.podcastChannelId = textField(value.podcastChannelId, 256)
+    entry.podcastProgramId = mediaId(value.podcastProgramId)
+    entry.podcastChannelId = mediaId(value.podcastChannelId)
     entry.podcastChannelName = textField(value.podcastChannelName, 512)
     entry.podcastPaid = value.podcastPaid === true
   }
@@ -202,7 +206,7 @@ export function createPlayback({ dir }) {
     file,
     read,
     write: raw => enqueue(() => write(raw)),
-    // 只有相同队列、相同索引的进度可覆盖。清空、换歌和窗口切换会让旧版本失效。
+    // 同一版本可只写索引与进度，清空或换队列会让旧版本失效。
     sync: raw => enqueue(async () => {
       if (typeof raw.writer === 'string' && raw.writer.length <= 80 && Number.isSafeInteger(raw.serial)) {
         if ((writers.get(raw.writer) || 0) >= raw.serial) return { stale: true }

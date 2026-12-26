@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "9542e111a999"
+    var CLIENT_BUILD = "43f900c67941"
 
     // ── src/client/app/runtime.js
     /**
@@ -1745,6 +1745,9 @@ window.__ModuleLoader__.load({
         'data.rowLyrics': '歌词',
         'data.rowCover': '封面',
         'data.rowAudio': '媒体文件',
+        'data.rowEpisodes': '播客续听记录',
+        'data.clearEpisodesTitle': '清空播客续听记录',
+        'data.clearEpisodesText': '清除本机保存的各期节目进度。正在收听的节目会继续记录进度。',
         'data.rowProfile': '分析数据',
         'data.rowBalance': '智能平衡数据',
         'data.rowLyricsExport': '批量导出歌词',
@@ -1762,7 +1765,7 @@ window.__ModuleLoader__.load({
         'data.clearBalanceTitle': '清空智能平衡数据',
         'data.clearBalanceText': '会删除响度均衡的历史记录。',
         'data.clearAllTitle': '清空缓存详情',
-        'data.clearAllText': '会清空歌单数据、歌词、封面、媒体文件、分析数据与智能平衡数据；设置、登录与音乐文件保留。',
+        'data.clearAllText': '会清空歌单数据、歌词、播客续听记录、封面、媒体文件、分析数据与智能平衡数据；设置、登录与音乐文件保留。',
         'data.exportDone': '已导出 {n} 首歌词',
         'data.exportEmpty': '没有可导出的歌词',
         'data.watchEnable': '自动扫描已导入文件夹',
@@ -4340,6 +4343,9 @@ window.__ModuleLoader__.load({
         'data.rowLyrics': 'Lyrics',
         'data.rowCover': 'Covers',
         'data.rowAudio': 'Media files',
+        'data.rowEpisodes': 'Podcast positions',
+        'data.clearEpisodesTitle': 'Clear podcast positions',
+        'data.clearEpisodesText': 'Remove saved positions on this device. The current episode will keep saving its progress.',
         'data.rowProfile': 'Analysis data',
         'data.rowBalance': 'Smart balance data',
         'data.rowLyricsExport': 'Export lyrics',
@@ -4357,7 +4363,7 @@ window.__ModuleLoader__.load({
         'data.clearBalanceTitle': 'Clear smart balance data',
         'data.clearBalanceText': 'Deletes the loudness-balance history.',
         'data.clearAllTitle': 'Clear cache details',
-        'data.clearAllText': 'Clears playlist data, lyrics, covers, media files, analysis and smart balance data; settings, sign-ins and music files stay.',
+        'data.clearAllText': 'Clears playlist data, lyrics, podcast positions, covers, media files, analysis and smart balance data; settings, sign-ins and music files stay.',
         'data.exportDone': 'Exported {n} lyrics',
         'data.exportEmpty': 'No lyrics to export',
         'data.watchEnable': 'Automatically rescan imported folders',
@@ -32873,25 +32879,41 @@ window.__ModuleLoader__.load({
         return order
       }
 
-      function pack(state) {
+      function* pack(state) {
         var data = { format: 2, index: state.index, positionSec: state.currentTime, durationSec: state.duration }
         data.playMode = state.playMode
         data.loop = state.loop
         data.podcastMode = state.podcastMode === true
-        data.queue = state.queue.map(function (row) {
-          if (!row.onlineProvider && !row.sourcePlaylist) return { path: row.path, title: row.title }
-          var saved = playbackTrackSnapshot(row)
-          Object.keys(saved).forEach(function (key) {
-            var value = saved[key]
-            if (value === '' || value === false || (Array.isArray(value) && !value.length)) delete saved[key]
-          })
-          return saved
-        })
+        data.queue = []
+        // 长队列分批复制，曲库分页替换或清空队列时，不再继续构造旧快照。
+        for (var i = 0; i < state.queue.length; i++) {
+          if (i && i % 1024 === 0 && state.queue.length > 2048) yield
+          data.queue.push(packRow(state.queue[i]))
+        }
         if (state.playMode === 'random') data.baseOrder = orderOf(state.queue, state.baseQueue)
         return data
       }
 
-      function savePlaybackState(explicit) {
+      function packRow(row) {
+        if (!row.onlineProvider && !row.sourcePlaylist) return { path: row.path, title: row.title }
+        var saved = playbackTrackSnapshot(row)
+        Object.keys(saved).forEach(function (key) {
+          var value = saved[key]
+          if (value === '' || value === false || (Array.isArray(value) && !value.length)) delete saved[key]
+        })
+        return saved
+      }
+
+      function* packSession(state) {
+        var data = yield* pack(state)
+        if (state.podcastMode && deps.musicSession) {
+          var music = deps.musicSession()
+          if (music) data.music = yield* pack(music)
+        }
+        return data
+      }
+
+      async function savePlaybackState(explicit) {
         if (!deps.isLeader()) return
         var item = deps.currentItem()
         if (!item && explicit !== true) return
@@ -32904,11 +32926,17 @@ window.__ModuleLoader__.load({
           data = { revision: committed.revision, progressOnly: true, index: state.index }
         } else {
           committed = null
-          data = pack(state)
-          if (state.podcastMode && deps.musicSession) {
-            var music = deps.musicSession()
-            if (music) data.music = pack(music)
+          var steps = packSession(state)
+          var step = steps.next()
+          while (!step.done) {
+            // 页面离开时不依赖下一次调度，避免最后的进度丢失。
+            if (typeof scheduler !== 'undefined' && scheduler.yield && !(typeof document !== 'undefined' && document.hidden)) {
+              await scheduler.yield()
+              if (ticket !== writeId || !deps.isLeader()) return
+            }
+            step = steps.next()
           }
+          data = step.value
         }
         data.compact = true
         data.writer = writer
@@ -32918,11 +32946,11 @@ window.__ModuleLoader__.load({
         if (item && item.kind === 'podcast') episodePosition(item, state.currentTime)
         var snapshot = { queue: state.queue, base: state.baseQueue, index: state.index, length: state.queue.length,
           item: item, mode: state.playMode, loop: state.loop }
-        postJson(API + 'state', data).then(function (result) {
+        return postJson(API + 'state', data).then(function (result) {
           if (ticket !== writeId) return
           if (result && result.needsSnapshot && same) {
             committed = null
-            savePlaybackState()
+            return savePlaybackState(explicit)
           } else if (result && result.revision) {
             snapshot.revision = result.revision
             committed = snapshot
@@ -37065,9 +37093,11 @@ window.__ModuleLoader__.load({
           if (!list || list.length === 0) return
           if (!radioStarting && radioSession !== null) leaveRadio('replaced')
           var base = list.slice()
-          var random = state.playMode === 'random'
+          var mode = podcastMode ? 'sequence' : state.podcastMode && savedPodcastPlayback && !radioStarting
+            ? savedPodcastPlayback.playMode : state.playMode
+          var random = mode === 'random'
           var table = random ? shuffledTable(base, base[at] || null) : base.slice()
-          var change = { baseQueue: base, queue: table, podcastMode: podcastMode === true }
+          var change = { baseQueue: base, queue: table, podcastMode: podcastMode === true, playMode: mode, loop: LOOP_OF_MODE[mode] }
           load(random ? 0 : at, true, change)
           // 只允许补齐这一次点播的原始队列。改序、删除、清空和下一次点播都会换掉数组。
           return function appendPlaylistPage(more) {
@@ -37114,6 +37144,7 @@ window.__ModuleLoader__.load({
           if (saved.index < 0 || !saved.queue[saved.index]) {
             api.clearQueue()
             state = playbackState.merge(saved)
+            sessionApi.savePlaybackState(true)
           } else {
             pendingResumeSeconds = saved.currentTime || null
             pendingResumePath = saved.queue[saved.index].path
@@ -52897,6 +52928,7 @@ window.__ModuleLoader__.load({
         var playlistsBytes = categoryBytes('favorites') + categoryBytes('playlists')
         var lyricClientKeys = ['lyric_timeline_offsets', 'lyric_segmentations']
         var lyricsBytes = categoryBytes('lyrics') + storageBytes(lyricClientKeys)
+        var episodeKeys = ['music.podcastPositions']
         var profileBytes = storageBytes(['music.profile.v1'])
         var balanceBytes = storageBytes(['music.balance.v1'])
         var limitGb = prefs.onlineCacheLimitGb === undefined ? 5 : Number(prefs.onlineCacheLimitGb)
@@ -53011,6 +53043,7 @@ window.__ModuleLoader__.load({
               clearCacheCategory('audio'),
             ]).then(function () {
               clearLyricClient()
+              clearStorageKeys(episodeKeys)
               if (typeof clearProfileStore === 'function') clearProfileStore()
               else clearStorageKeys(['music.profile.v1'])
               if (typeof clearBalanceStore === 'function') clearBalanceStore()
@@ -53134,6 +53167,11 @@ window.__ModuleLoader__.load({
           })),
           detailRow('audio', t('data.rowAudio'), audioBytes, clearButton(function () {
             confirmClear('data.clearAudioTitle', 'data.clearAudioText', clearAudioData)
+          })),
+          detailRow('episodes', t('data.rowEpisodes'), storageBytes(episodeKeys), clearButton(function () {
+            confirmClear('data.clearEpisodesTitle', 'data.clearEpisodesText', function () {
+              runClear(function () { clearStorageKeys(episodeKeys) })
+            })
           })),
           detailRow('profile', t('data.rowProfile'), profileBytes, clearButton(function () {
             confirmClear('data.clearProfileTitle', 'data.clearProfileText', clearProfileData)
