@@ -62,13 +62,20 @@ export function createSettings({ dshHome, seed } = {}) {
     return cached
   }
 
-  async function write(patch) {
+  function preview(current, patch) {
+    const update = { ...current, ...patch }
+    if (Array.isArray(patch?.hideTracks)) update.hiddenTracks = current.hiddenTracks.concat(patch.hideTracks)
+    return resolved(normalizeConfig(update))
+  }
+
+  async function write(patch, expected) {
     // Serialize the entire read/modify/write, including concurrent selections.
     return withJsonLock(file + ':update', async () => {
       const current = await read()
-      const update = { ...current, ...patch }
-      if (Array.isArray(patch?.hideTracks)) update.hiddenTracks = current.hiddenTracks.concat(patch.hideTracks)
-      const next = resolved(normalizeConfig(update))
+      if (expected && Object.keys(expected).some(key => JSON.stringify(current[key]) !== JSON.stringify(expected[key]))) {
+        return null
+      }
+      const next = preview(current, patch)
       await writeJsonAtomic(file, next)
       cached = next
       return next
@@ -93,6 +100,7 @@ export function createSettings({ dshHome, seed } = {}) {
     file,
     seed: base,
     read,
+    preview,
     write,
     reset,
     /** Forget the memoized value; the next read re-reads the file. */

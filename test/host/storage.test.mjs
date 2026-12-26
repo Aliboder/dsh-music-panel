@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 
 import { clearDataCategory, inspectData } from '../../src/host/services/media/plugin-data.js'
 import { createLyricState } from '../../src/host/stores/lyric-state.js'
+import { createSettings } from '../../src/host/stores/settings.js'
 import { createRoutes } from '../../src/host/http/routes.js'
 import { fakeReq, fakeRes } from '../helpers.mjs'
 
@@ -243,6 +244,41 @@ test('library revision 与 reveal-dir 的边界', async () => {
     await handle(fakeReq('/music/reveal-dir', 'POST', { 'content-type': 'application/json' }, '{"kind":"../../etc"}'), res)
     assert.equal(res.status, 400)
     assert.equal(res.json().error.code, 'BAD_REQUEST')
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+test('跨机导入只预览，不创建缓存目录、不覆盖原曲库，且拒绝过期预览', async () => {
+  const dir = await dataDir()
+  try {
+    const settings = createSettings({ dshHome: dir })
+    const { handle, calls } = routesFor(dir, { settings })
+    const saved = await settings.write({ roots: [dir], hiddenRoots: [dir] })
+    const missing = join(dir, 'missing-cache')
+    async function post(body) {
+      const res = fakeRes()
+      await handle(fakeReq('/music/config', 'POST', {}, JSON.stringify(body)), res)
+      return res
+    }
+    const res = await post({ previewImport: {
+      roots: [join(dir, 'missing')], hiddenRoots: [], watchFolders: true, cacheDir: missing,
+    } })
+    assert.equal(res.status, 200)
+    assert.deepEqual(res.json().preview.changes, { watchFolders: true })
+    assert.equal(res.json().preview.skipped.length, 2)
+    assert.equal((await readdir(dir)).includes('missing-cache'), false)
+    assert.equal(calls.sync, 0)
+    assert.deepEqual(await settings.read(), saved)
+    const { preview } = (await post({ previewImport: {
+      roots: [join(dir, 'cache'), join(dir, 'gone')], depth: 5,
+    } })).json()
+    assert.deepEqual(preview.changes.roots, [join(dir, 'cache')])
+    assert.deepEqual(preview.previous.hiddenRoots, [dir])
+    assert.equal((await post({ ...preview.changes, importExpected: preview.previous })).status, 200)
+    assert.equal((await post({ ...preview.changes, importExpected: preview.previous })).status, 409)
+    assert.equal((await post({ ...preview.previous, importExpected: preview.changes })).status, 200)
+    assert.deepEqual(await settings.read(), saved)
   } finally {
     await rm(dir, { recursive: true, force: true })
   }

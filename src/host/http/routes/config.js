@@ -3,12 +3,48 @@
  *
  * 命中返回 true；validateRoots 等依赖由 ctx 注入。
  */
-import { mkdir, readdir, stat, unlink, writeFile } from 'node:fs/promises'
-import { dirname, isAbsolute, join } from 'node:path'
+import { access, constants, mkdir, readdir, stat, unlink, writeFile } from 'node:fs/promises'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { fail, readJson, sendJson } from '../http.js'
 
 function ok(res, ...args) { sendJson(res, ...args); return true }
 function err(res, ...args) { fail(res, ...args); return true }
+
+// 导入预览沿用实际配置归一化，绝不创建目录、写配置或重启监视器。
+async function previewImport(settings, input, validateRoots) {
+  const current = await settings.read()
+  const patch = { ...input }
+  const skipped = []
+  if (Array.isArray(input.roots)) {
+    const roots = input.roots.map(path => typeof path === 'string' ? path.trim() : '')
+    const { good } = await validateRoots(roots.filter(path => isAbsolute(path) && path.length <= 4096).slice(0, 32))
+    patch.roots = good
+    skipped.push(...roots.filter(path => !isAbsolute(path) || !good.includes(resolve(path))))
+    if (roots.length && !good.length) {
+      delete patch.roots
+      delete patch.hiddenRoots
+      delete patch.hiddenTracks
+    }
+  }
+  if (patch.cacheDir) {
+    try {
+      if (!isAbsolute(patch.cacheDir) || !(await stat(patch.cacheDir)).isDirectory()) throw new Error()
+      await access(patch.cacheDir, constants.W_OK)
+    } catch {
+      skipped.push(patch.cacheDir)
+      delete patch.cacheDir
+    }
+  }
+  const next = settings.preview(current, patch)
+  const changes = {}
+  const previous = {}
+  for (const key of ['roots', 'hiddenRoots', 'hiddenTracks', 'depth', 'extensions', 'cacheDir', 'watchFolders']) {
+    if (JSON.stringify(current[key]) === JSON.stringify(next[key])) continue
+    previous[key] = current[key]
+    changes[key] = next[key]
+  }
+  return { changes, previous, skipped }
+}
 
 export async function handleConfigRoutes(ctx, req, res, route) {
   const { settings, updateChecker, cacheDirOf, defaultCacheDir, mediaCache, watcher, validateRoots } = ctx
@@ -87,6 +123,11 @@ export async function handleConfigRoutes(ctx, req, res, route) {
       } catch {
         return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
       }
+      if (body?.previewImport && typeof body.previewImport === 'object') {
+        const preview = await previewImport(settings, body.previewImport, validateRoots)
+        return ok(res, 200, { ok: true, preview })
+      }
+      const expected = body?.importExpected
       const rawRoots = Array.isArray(body?.roots) ? body.roots : null
       const patch = {}
       let skippedRoots = []
@@ -131,7 +172,8 @@ export async function handleConfigRoutes(ctx, req, res, route) {
         // created would make /online/cache fail and the page silently show zeros.
         const cacheTarget = patch.cacheDir === '' ? defaultCacheDir : patch.cacheDir
         try {
-          await mkdir(cacheTarget, { recursive: true })
+          if (expected && patch.cacheDir) await access(cacheTarget, constants.W_OK)
+          else await mkdir(cacheTarget, { recursive: true })
           const probe = join(cacheTarget, '.write-test-' + process.pid + '-' + Date.now())
           await writeFile(probe, '')
           await unlink(probe)
@@ -142,7 +184,8 @@ export async function handleConfigRoutes(ctx, req, res, route) {
       if (body?.watchFolders !== undefined) patch.watchFolders = body.watchFolders === true
       if (body?.updateCheck !== undefined) patch.updateCheck = body.updateCheck === true
       if (body?.updateCheckIntervalHours !== undefined) patch.updateCheckIntervalHours = body.updateCheckIntervalHours
-      const config = await settings.write(patch)
+      const config = await settings.write(patch, expected)
+      if (!config) return err(res, 409, 'STALE_SETTINGS', '设置已变更，请重新预览后导入')
       ctx.library?.configure?.(config)
       // The cache store and the watchers follow the new settings without a restart.
       if (mediaCache !== undefined && typeof mediaCache.setDir === 'function') mediaCache.setDir(cacheDirOf(config))
