@@ -201,6 +201,9 @@ var ICONS = {
       ['path', { d: 'M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z' }],
     ],
   },
+  chevronUp: {
+    parts: [['path', { d: 'M6 15l6-6 6 6' }]],
+  },
   chevronDown: {
     parts: [['path', { d: 'M6 9l6 6 6-6' }]],
   },
@@ -318,6 +321,10 @@ var ICONS = {
     parts: [['path', { d: 'M12 5v14M19 12l-7 7-7-7' }]],
   },
 }
+
+// 底栏主按钮已有圆形底，沿用音乐图标的实心图形，避免叠加宿主图标的外圈。
+ICONS.playSolid = ICONS.play
+ICONS.pauseSolid = ICONS.pause
 
 function merge(base, extra) {
   var out = {}

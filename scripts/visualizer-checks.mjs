@@ -172,6 +172,7 @@ export async function checkPanelControls(page) {
   await checkOnlineLists(page)
   await checkPlaylistSwitch(page)
   await checkStatsControls(page)
+  await checkPlayerBar(page)
 }
 
 // 用本机的模拟响应验证真实页面、菜单、自动刷新和分页，不读取用户的收听记录。
@@ -453,5 +454,94 @@ async function checkPlaylistSwitch(page) {
     })
     await page.getByText('New playlist',{exact:true}).waitFor({timeout:3000})
     console.log('歌单跨平台隔离、未登录提示、键盘登录与新来源加载通过',colorScheme)
+  }
+}
+
+// 固定窗口宽度，只缩放面板，复现 DSH 多栏布局。真实组件和事件，不启动音频。
+async function checkPlayerBar(page) {
+  const viewport = page.viewportSize()
+  await page.setViewportSize({ width: 1440, height: 540 })
+  await page.evaluate(() => {
+    const { player, prefsStore } = panel
+    const snapshot = player.getSnapshot()
+    const saved = prefsStore.get()
+    const original = {}
+    const calls = window.barCalls = []
+    for (const key of ['getSnapshot','getTime','toggle','next','prev','seek','setVolume']) {
+      original[key] = player[key]
+      player[key] = value => calls.push([key,value])
+    }
+    window.restoreBar = () => {
+      controlRoot.render(null)
+      Object.assign(player, original)
+      prefsStore.set(saved)
+    }
+    const track = { path:'bar-demo.flac', title:'很长的播客标题 '.repeat(20), artist:'Artist '.repeat(30), durationSec:44322 }
+    window.mountBar = (width, empty, theme) => {
+      document.documentElement.style.colorScheme = theme
+      player.getSnapshot = () => ({ ...snapshot, index:0, queue:empty?[]:Array(1234).fill(track),
+        playing:!empty, muted:false, volume:.6 })
+      player.getTime = () => ({ currentTime:3802, duration:44322, buffered:8600 })
+      prefsStore.set({sleepTimerMinutes:90,sleepDeadline:Date.now()+5400000})
+      controlRoot.render(React.createElement('div',{className:'mpv3-root',style:{width,justifyContent:'end'}},
+        React.createElement(panel.P3PlayerBar,{key:[width,empty,theme].join('/'),favoriteSet:{'bar-demo.flac':true},
+          onOpenPlayer:()=>calls.push(['open']), onToggleQueue:()=>calls.push(['queue']), onLocate:()=>calls.push(['locate']),
+        })))
+    }
+  })
+  try {
+    const bar = page.locator('.mpv3-player')
+    for (const theme of ['light','dark']) {
+      await page.emulateMedia({colorScheme:theme})
+      for (const width of [320,401,560,561,760,761,1000,1001,1376]) {
+        await page.evaluate(([w,t]) => mountBar(w,false,t),[width,theme])
+        await page.waitForFunction(w => document.querySelector('.mpv3-player')?.offsetWidth === w,width,{timeout:3000})
+        const issues = await bar.evaluate(node => {
+          const bounds = el => el.getBoundingClientRect()
+          const rect = bounds(node)
+          const problems = []
+          const fields = [...node.querySelectorAll('button,input,.mpv3-player-meta,.mpv3-player-time')].filter(el=>el.offsetWidth)
+          for (const [i,el] of fields.entries()) {
+            const a = bounds(el)
+            if (a.left < rect.left-1 || a.right > rect.right+1 || a.top < rect.top-1 || a.bottom > rect.bottom+1) problems.push(el.className)
+            for (const other of fields.slice(i+1)) {
+              const b = bounds(other)
+              if (Math.min(a.right,b.right)-Math.max(a.left,b.left)>1 && Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1) {
+                problems.push([el.className, other.className])
+              }
+            }
+          }
+          const play = bounds(node.querySelector('.mpv3-player-play'))
+          if (Math.abs(play.x+play.width/2-rect.x-rect.width/2)>1) problems.push('off-center')
+          if (node.querySelector('.mp-seek').offsetWidth < 110) problems.push('seek too short')
+          return problems
+        })
+        assert.deepEqual(issues,[],theme+' '+width+'px '+JSON.stringify(issues))
+      }
+    }
+    assert.deepEqual(await bar.locator('.mpv3-player-time').allTextContents(),['1:03:22','12:18:42'])
+    await bar.locator('.mpv3-player-play').press('Enter')
+    await bar.locator('.mpv3-player-skip').first().click()
+    await bar.locator('.mpv3-player-skip').last().click()
+    await bar.locator('.mpv3-player-locate').click()
+    await bar.locator('.mpv3-queue-btn').press('Space')
+    await bar.locator('.mpv3-player-cover').click()
+    await bar.locator('.mp-seek input').press('ArrowRight')
+    const percent = await bar.locator('.mp-volume-value').boundingBox()
+    await page.mouse.click(percent.x+percent.width/2,percent.y+percent.height/2)
+    await page.locator('.mp-volume-pop').waitFor({timeout:3000})
+    await page.keyboard.press('Escape')
+    await page.locator('.mp-volume-pop').waitFor({state:'hidden',timeout:3000})
+    const actions = await page.evaluate(()=>barCalls)
+    assert.deepEqual(actions.map(row=>row[0]),['toggle','prev','next','locate','queue','open','seek'])
+    assert.equal(actions.at(-1)[1],3802.5)
+    await page.evaluate(()=>mountBar(440,true,'dark'))
+    await page.locator('.mpv3-player.is-empty').waitFor({timeout:3000})
+    assert.equal(await bar.locator('.mpv3-player-play').isDisabled(),true)
+    assert.equal(await bar.locator('.mp-seek').count(),0)
+    console.log('播放底栏深浅色、九档宽度、长播客、键盘、音量和空队列通过')
+  } finally {
+    await page.evaluate(()=>restoreBar())
+    await page.setViewportSize(viewport)
   }
 }

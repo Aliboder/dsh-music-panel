@@ -194,6 +194,7 @@
     "src/client/components/common/head-menu.js",
     "src/client/panel-v3/p3-styles.js",
     "src/client/panel-v3/ui/stats-styles.js",
+    "src/client/panel-v3/ui/player-bar-styles.js",
     "src/client/components/ui/gallery/sections.js",
     "src/client/components/ui/gallery/case.js",
     "src/client/components/ui/gallery/index.js",

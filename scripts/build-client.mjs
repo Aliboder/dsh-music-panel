@@ -273,6 +273,7 @@ ${body}
           // drift away from the provider list again.
           isOnlineSource: isOnlineSource,
           UI_SOURCES: UI_SOURCES,
+          P3PlayerBar,
           P3Shell: typeof P3Shell === 'function' ? P3Shell : null,
           p3RouteStore: p3RouteStore,
           p3BrowseStore: typeof p3BrowseStore !== 'undefined' ? p3BrowseStore : null,
