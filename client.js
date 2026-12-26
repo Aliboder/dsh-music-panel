@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "34a49b7e0355"
+    var CLIENT_BUILD = "b344ad5cc03b"
 
     // ── src/client/app/runtime.js
     /**
@@ -21982,6 +21982,9 @@ window.__ModuleLoader__.load({
       if (exports.setFrameScheduler) exports.setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
       if (FOLIA_STYLES === null && exports.styles) {
         FOLIA_STYLES = exports.styles
+        if (FOLIA_STYLES.connectTuningReader) FOLIA_STYLES.connectTuningReader(function (key) {
+          if (key === 'nebbia_tuning') return prefsStore.get().nebbiaTuning
+        })
         if (typeof mpApplyVisualizerFrameRate === 'function') mpApplyVisualizerFrameRate()
         if (mpVisualWarmup) mpVisualWarmup()
         if (FOLIA_STYLES.connectCameraControls) FOLIA_STYLES.connectCameraControls({

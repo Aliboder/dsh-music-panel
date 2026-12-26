@@ -100,10 +100,6 @@
       "upstreamSha256": "43f21e3f6927325f2e5dcbc624e3dd940d7803d1af2c5553cd2ac7c9ef349fdf"
     },
     {
-      "path": "src/stores/visualizerSettingsPersistence.ts",
-      "upstreamSha256": "82a8cde5b48d00f4efdaf27fcf73c717de6b65d58b6ee9e8ee6f7d560dc9b991"
-    },
-    {
       "path": "src/types/visualizerModes.ts",
       "upstreamSha256": "134156089bafe5349e396e78ce79a0d52a8d89390985e611552cd88c4e2bc818"
     },

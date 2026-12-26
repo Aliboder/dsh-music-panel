@@ -15,6 +15,7 @@ const FOLIA = 'src/folia'
 const FOLIA_ADAPTERS = 'src/folia-adapters'
 
 const aliases = [
+  [/visualizerSettingsPersistence$/, 'src/folia-adapters/stores/visualizerSettingsPersistence.ts'],
   [/services\/fontStrokes$/, 'src/folia-adapters/services/fontStrokes/index.ts'],
   [/^lucide-react\/dynamicIconImports$/, 'src/folia-adapters/shims/theme-icons.ts'],
   [/useVisualizerSettingsStore$/, 'src/folia-adapters/stores/useVisualizerSettingsStore.ts'],

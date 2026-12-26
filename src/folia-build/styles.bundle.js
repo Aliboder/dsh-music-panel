@@ -126080,11 +126080,21 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/stores/visualizerSettingsPersistence.ts
-    var readStoredTuning;
+    // src/folia-adapters/stores/visualizerSettingsPersistence.ts
+    function connectTuningReader(read2) {
+      readPreference = read2;
+    }
+    var readPreference, readStoredTuning;
     var init_visualizerSettingsPersistence = __esm({
-      "folia/src/stores/visualizerSettingsPersistence.ts"() {
-        readStoredTuning = (_key, fallback) => fallback;
+      "src/folia-adapters/stores/visualizerSettingsPersistence.ts"() {
+        readStoredTuning = ({ defaults: defaults2, storage }) => {
+          try {
+            const saved = readPreference?.(storage.key);
+            return saved == null ? defaults2 : storage.read(saved);
+          } catch {
+            return defaults2;
+          }
+        };
       }
     });
   
@@ -142690,6 +142700,7 @@ function __mpStylesBundle() {
       buildTimedWords: () => buildTimedWords,
       closeMachiCameraBar: () => closeMachiCameraBar,
       connectCameraControls: () => connectCameraControls,
+      connectTuningReader: () => connectTuningReader,
       createStageBeatClock: () => createStageBeatClock,
       estimateLrcLineEndTime: () => estimateLrcLineEndTime,
       extractColors: () => extractColors,
@@ -144122,6 +144133,7 @@ function __mpStylesBundle() {
     init_types6();
     init_types2();
     init_types7();
+    init_visualizerSettingsPersistence();
     init_useVisualizerSettingsStore2();
   
     // src/folia-adapters/services/beatFx/beatFxSource.ts

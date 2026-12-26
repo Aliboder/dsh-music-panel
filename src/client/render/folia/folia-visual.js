@@ -45,6 +45,9 @@ function applyFoliaVisual(exports) {
   if (exports.setFrameScheduler) exports.setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
   if (FOLIA_STYLES === null && exports.styles) {
     FOLIA_STYLES = exports.styles
+    if (FOLIA_STYLES.connectTuningReader) FOLIA_STYLES.connectTuningReader(function (key) {
+      if (key === 'nebbia_tuning') return prefsStore.get().nebbiaTuning
+    })
     if (typeof mpApplyVisualizerFrameRate === 'function') mpApplyVisualizerFrameRate()
     if (mpVisualWarmup) mpVisualWarmup()
     if (FOLIA_STYLES.connectCameraControls) FOLIA_STYLES.connectCameraControls({

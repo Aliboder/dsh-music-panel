@@ -513,3 +513,23 @@ test('莫奈只交接正在淡出的歌曲，重复播放不交接，拖动不�
   assert.equal(saved.monetTuning.fontScale, 1.1)
   assert.equal(saved.monetTuning.portraitOffsetX, -50)
 })
+
+test('雾笺预热沿用当前场景和玻璃，缺失或损坏时仍有默认值', async () => {
+  const { buildSync } = await import('esbuild')
+  const compiled = buildSync({
+    entryPoints: [join(ROOT, 'src/folia-adapters/stores/visualizerSettingsPersistence.ts')],
+    write: false, bundle: true, format: 'esm',
+  }).outputFiles[0].text
+  const { connectTuningReader, readStoredTuning } = await import('data:text/javascript,' + encodeURIComponent(compiled))
+  const defaults = { behind: 'night', glass: 'rain' }
+  const storage = { key: 'nebbia_tuning', read: value => ({ ...defaults, ...value }) }
+  const read = () => readStoredTuning({ defaults, storage })
+  assert.equal(read(), defaults)
+  let saved = { behind: 'snowNight', glass: 'snow' }
+  connectTuningReader(key => key === storage.key ? saved : undefined)
+  assert.deepEqual(read(), saved)
+  saved = { behind: 'aquarium' }
+  assert.deepEqual(read(), { behind: 'aquarium', glass: 'rain' })
+  storage.read = () => { throw new Error('invalid tuning') }
+  assert.equal(read(), defaults)
+})
