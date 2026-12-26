@@ -6,6 +6,7 @@
     "src/client/app/client-chunks.js",
     "src/client/vendor/framer.bundle.js",
     "src/client/vendor/framer-aliases.js",
+    "src/folia-build/panel.bundle.js",
     "src/client/vendor/pixi-global.js",
     "src/client/vendor/three-global.js",
     "src/client/components/common/layers.js",

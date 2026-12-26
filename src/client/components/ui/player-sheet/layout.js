@@ -16,13 +16,23 @@ var MP_MIN_COVER = 96
 // edge reaches the button and covers it (the card is bottom-anchored at the FAB offset).
 var MP_TOP_MARGIN = 70
 var MP_BOTTOM_GAP = 24
-// The card is bottom-anchored at the real anchor offset, so its body room is
-// viewport - top margin - bottom offset - card chrome. Using the fixed bottom gap here
-// ignored that offset and let the dock slide under the clipped edge.
-function clampCardBodyHeight(measured, viewport, bottom, topClearance) {
-  var height = viewport > 0 ? viewport : (typeof window === 'undefined' ? 800 : window.innerHeight || 800)
-  var gap = bottom >= 0 ? bottom : MP_BOTTOM_GAP
-  var top = Number(topClearance) >= 0 && Number(topClearance) > 0 ? Number(topClearance) : MP_TOP_MARGIN
-  var room = height - top - gap - MP_PADDING * 2 - MP_FOLDED - MP_DOCK_HEIGHT - MP_DOCK_GAP - MP_BODY_GAP - MP_BODY_LINE - MP_BODY_UNDER
-  return Math.max(0, Math.min(measured, room))
+/** Folia PanelShell 的 tab room。DSH 的播放胶囊与页签也在面板内部。 */
+function playerCardLayout(viewport, bottom, transportHeight, dockHeight) {
+  var maxHeight = Math.max(240, Math.round((viewport - MP_TOP_MARGIN - bottom) * 0.9))
+  var headerRoom = maxHeight - MP_PADDING * 2 - transportHeight - dockHeight
+  var bodyTop = MP_BODY_GAP + MP_BODY_LINE + MP_BODY_UNDER
+  return {
+    headerRoom: headerRoom,
+    bodyTop: bodyTop,
+    tabRoom: Math.max(0, headerRoom - MP_FOLDED - bodyTop),
+  }
+}
+
+// Folia QueueTab.tsx：短队列按实际行数，长队列留半行提示可滚动。
+// 高度只由可用空间与曲数决定，测量时不读取正在运动的父级。
+function playerQueueHeight(count, room) {
+  var rows = Math.min(count, 7.5) * P3_QUEUE_ROW_H
+  var padding = P3_QUEUE_PAD_TOP + 12
+  var available = room - MP_FOLDED - padding
+  return padding + Math.max(Math.min(rows, 2 * P3_QUEUE_ROW_H), Math.min(rows, available))
 }

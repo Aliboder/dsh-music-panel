@@ -1,22 +1,7 @@
 /**
- * Floating player card — the layout of Folia's `panelTab/shell` with its motion.
- *
- * Motion is now driven by the same library Folia uses (framer-motion, bundled into
- * `src/vendor/framer.bundle.js`), so the dynamics match rather than approximate:
- *
- *   surface   motion.div, initial { opacity:0, scale:.92 } → { 1, 1 } over .3s
- *             `ease: [0.22, 1, 0.36, 1]` (KIT_EASE.out), exit over .22s, inside
- *             AnimatePresence (kitTransition('unfold' | 'move'))
- *   tab mark  motion.span with the same `layoutId` inside whichever tab is open:
- *             framer animates position AND width as one shared element (.22s)
- *   tab body  keyed page remounts with `.st-page-in` (opacity 0 + translateY 6px,
- *             .22s out) — Folia's kit.css
- *   surface h body = 12 + 1px hairline + 8 + measured content, animated .3s out
- *
- * When the host's React cannot host framer (a thin runtime, the test harness) the
- * vendor bundle fails to load and this falls back to the CSS-only card.
+ * DSH 一体化播放卡。封面、正文与页签共享 Folia 的测量和高度过渡。
+ * 收起只折叠面板，胶囊与进度条在整个播放页生命周期内保持挂载。
  */
-
 function PlayerSheet(props) {
   // Integrated mode owns the bottom bar and the panel in one persistent surface; it must
   // stay mounted while collapsed so the bar is not swapped for a second control.
@@ -74,26 +59,23 @@ function PlayerSheetInner(props) {
   var machiViewScene = machiViewScenePair[0]
   var setMachiViewScene = machiViewScenePair[1]
 
-  var bodyHPair = useState(0)
-  var bodyH = bodyHPair[0]
-  var setBodyH = bodyHPair[1]
-  // Both the viewport and the real anchor offset decide the maximum expanded height.
-  // Resizing the window must re-clamp the body, otherwise it keeps its old height.
-  var viewportPair = useState(0)
-  var viewportH = viewportPair[0]
-  var setViewportH = viewportPair[1]
-  // Integrated panel: its transport is inside the card, so the card sits on the capsule's
-  // own bottom edge instead of above it. Standalone mode keeps the old anchor.
   var cardBottom = props.bar ? 32 : props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
-
+  var rootRef = useRef(null)
+  var barRef = useRef(null)
+  var dockRef = useRef(null)
   var contentRef = useRef(null)
+  var scrollRef = useRef(null)
   var queueListRef = useRef(null)
   var underRef = useRef(null)
-  // The under-cover block grows when a long title wraps to a second line; the header cannot
-  // reserve a fixed height for it or the block slides up over the cover. Measure it.
-  var underHPair = useState(0)
-  var underH = underHPair[0]
-  var setUnderH = underHPair[1]
+  var viewport = MPPanelKit.useMeasuredSize(rootRef)
+  var barSize = MPPanelKit.useMeasuredSize(barRef)
+  var dockSize = MPPanelKit.useMeasuredSize(dockRef)
+  var content = MPPanelKit.useMeasuredSize(contentRef, index)
+  var underH = MPPanelKit.useMeasuredSize(underRef).height
+
+  useLayoutEffect(function () {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0
+  }, [index])
 
   // Four pages, one subject each: the song, the lyrics, the sound, the look. The source
   // tab used to follow the song (本地 / 歌词 / server name); it is the lyrics page now, and
@@ -124,67 +106,6 @@ function PlayerSheetInner(props) {
     [props.open, onClose],
   )
 
-  useEffect(
-    function () {
-      if (props.open !== true) return undefined
-      function update() {
-        setViewportH(window.innerHeight || 800)
-      }
-      update()
-      window.addEventListener('resize', update)
-      return function () {
-        window.removeEventListener('resize', update)
-      }
-    },
-    [props.open],
-  )
-
-  useLayoutEffect(
-    function () {
-      if (props.open !== true) return
-      var el = contentRef.current
-      if (el === null || index === 2) return
-      setBodyH(clampCardBodyHeight(el.scrollHeight, viewportH, cardBottom))
-    },
-    [props.open, index, viewportH, cardBottom],
-  )
-
-  // The under-cover block changes height with the title (one line, two lines, no album);
-  // the header follows it so the block never climbs into the cover.
-  useLayoutEffect(
-    function () {
-      var el = underRef.current
-      if (el === null) return undefined
-      setUnderH(el.offsetHeight)
-      if (typeof ResizeObserver !== 'function') return undefined
-      var observer = new ResizeObserver(function () {
-        setUnderH(el.offsetHeight)
-      })
-      observer.observe(el)
-      return function () {
-        observer.disconnect()
-      }
-    },
-    [props.open, track ? track.path : ''],
-  )
-
-  useEffect(
-    function () {
-      if (props.open !== true) return undefined
-      var el = contentRef.current
-      if (el === null || typeof ResizeObserver !== 'function') return undefined
-      var observer = new ResizeObserver(function () {
-        if (index === 2) return
-        setBodyH(clampCardBodyHeight(el.scrollHeight, viewportH, cardBottom))
-      })
-      observer.observe(el)
-      return function () {
-        observer.disconnect()
-      }
-    },
-    [props.open, index, viewportH, cardBottom],
-  )
-
   // The page computes the cover (local file cover or the provider's URL); the card
   // must not read `track.cover`, which the player object never carries.
   var cover = typeof props.cover === 'string' && props.cover !== '' ? props.cover : ''
@@ -210,44 +131,6 @@ function PlayerSheetInner(props) {
     })
   }
 
-  function coverArt(size, radius) {
-    return h(
-      'div',
-      {
-        className: 'mp-card-art',
-        onClick: isCover
-          ? undefined
-          : function () {
-              setIndex(0)
-            },
-        style: {
-          width: size === 'fill' ? '100%' : String(size) + 'px',
-          height: size === 'fill' ? '100%' : String(size) + 'px',
-          flex: '0 0 auto',
-          overflow: 'hidden',
-          borderRadius: String(radius) + 'px',
-          background: 'var(--dsw-alias-bg-layer-2,rgba(255,255,255,.06))',
-          cursor: isCover ? 'default' : 'pointer',
-          transition: 'width ' + MP_DUR_MOVE + 's cubic-bezier(.22,1,.36,1), height ' + MP_DUR_MOVE + 's cubic-bezier(.22,1,.36,1)',
-        },
-      },
-      cover !== ''
-        ? h('img', {
-            src: cover,
-            alt: '',
-            draggable: false,
-            style: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
-          })
-        : h(
-            'div',
-            { style: { width: '100%', height: '100%', display: 'grid', placeItems: 'center', opacity: '.5' } },
-            icon('music', size === 'fill' ? 44 : 18),
-          ),
-    )
-  }
-
-  // SongCredits (the block under the cover): 18/26 semibold title, 13/20 artists
-  // separated by a dim slash, 12/18 album.
   function metaBlock(compact) {
     return h(
       'div',
@@ -360,29 +243,19 @@ function PlayerSheetInner(props) {
   // The card never grows past the viewport: viewport - top margin - real bottom anchor.
   // The cover is capped by the room left after padding, dock, gap and the title block,
   // otherwise a tall cover pushes the dock under the clipped edge on short windows.
-  var viewportForLayout = viewportH > 0 ? viewportH : 800
-  var viewportForWidth = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1400
-  // The panel is wider than the old 360px card now; keep the cover a square and let it
-  // grow with the available content width instead of leaving a portrait window.
-  var panelWidthForLayout = viewportForWidth <= 560
-    ? viewportForWidth - 32
-    : viewportForWidth <= 760
-      ? Math.min(448, viewportForWidth - 220)
-      : Math.min(448, viewportForWidth - 260)
+  var viewportForLayout = viewport.height || (typeof window !== 'undefined' && window.innerHeight) || 800
+  var viewportForWidth = viewport.width || (typeof window !== 'undefined' && window.innerWidth) || 1400
+  var panelWidthForLayout = barSize.width || Math.min(448, viewportForWidth - (viewportForWidth <= 560 ? 32 : viewportForWidth <= 760 ? 220 : 260))
   var panelContentWidth = Math.max(220, panelWidthForLayout - MP_PADDING * 2)
   // The panel-wide type scale: every page uses the same width-derived multiplier, not
   // only the song header. Clamped so a narrow popover does not collapse the copy.
   var panelScale = Math.max(1, Math.min(1.35, panelWidthForLayout / 360))
-  // The listener asked for 90% of the previous maximum: the card keeps a tenth of its old
-  // free height as breathing room above the dock (and above the fullscreen button).
-  var cardMaxH = Math.max(240, Math.round((viewportForLayout - MP_TOP_MARGIN - cardBottom) * 0.9))
-  var coverRoom = cardMaxH - MP_PADDING * 2 - MP_DOCK_HEIGHT - MP_DOCK_GAP - MP_COVER_GAP - underHForLayout
+  var layout = playerCardLayout(viewportForLayout, cardBottom, barSize.height, dockSize.height || MP_DOCK_HEIGHT + MP_DOCK_GAP)
+  var coverRoom = layout.headerRoom - MP_COVER_GAP - underHForLayout
   var coverSizePx = Math.max(140, Math.min(panelContentWidth, Math.round(viewportForLayout * 0.52), Math.round(coverRoom)))
   var coverBig = String(coverSizePx) + 'px'
   var coverScale = Math.max(1, Math.min(1.45, coverSizePx / 336))
-  var headerH = isCover
-    ? 'calc(' + coverBig + ' + ' + String(MP_COVER_GAP) + 'px + ' + String(underHForLayout) + 'px)'
-    : String(MP_FOLDED) + 'px'
+  var headerH = (isCover ? coverSizePx + MP_COVER_GAP + underHForLayout : MP_FOLDED) + 'px'
   var tMorph =
     'width ' + MP_DUR_UNFOLD + 's cubic-bezier(.22,1,.36,1), height ' + MP_DUR_UNFOLD +
     's cubic-bezier(.22,1,.36,1), border-radius ' + MP_DUR_UNFOLD + 's cubic-bezier(.22,1,.36,1)'
@@ -425,7 +298,7 @@ function PlayerSheetInner(props) {
           placeItems: 'center',
           overflow: 'hidden',
           borderRadius: isCover ? '10px' : '8px',
-          background: 'var(--dsw-alias-bg-layer-2,rgba(255,255,255,.06))',
+          background: 'var(--dsw-alias-bg-layer-2)',
           cursor: isCover ? 'default' : 'pointer',
           transition: tMorph,
         },
@@ -616,7 +489,7 @@ function PlayerSheetInner(props) {
   var cardAudioPane = sheetPanes.cardAudioPane
   var bodies = [null, cardLyricsPane(), cardQueuePane(), cardAudioPane(), cardLookPane()]
 
-  var bodyHeight = isCover ? 0 : MP_BODY_GAP + MP_BODY_LINE + MP_BODY_UNDER + (bodyH > 0 ? bodyH : 0)
+  var bodyHeight = isCover ? 0 : layout.bodyTop + Math.min(content.height, layout.tabRoom)
 
   var body = h(
     'div',
@@ -638,20 +511,21 @@ function PlayerSheetInner(props) {
         flex: '0 0 auto',
         marginTop: String(MP_BODY_GAP) + 'px',
         marginInline: String(MP_PADDING) + 'px',
-        background: 'var(--dsw-alias-border-l1,rgba(255,255,255,.07))',
+        background: 'var(--dsw-alias-border-l1)',
       },
     }),
     h(
       'div',
       {
         className: 'mp-card-scroll',
+        ref: scrollRef,
         style: {
           minHeight: '0',
           flex: '1 1 auto',
           overflowY: 'auto',
           overflowX: 'hidden',
           overscrollBehavior: 'contain',
-          paddingTop: index === 2 ? '0' : String(MP_BODY_UNDER) + 'px',
+          paddingTop: String(MP_BODY_UNDER) + 'px',
           paddingInline: String(MP_PADDING) + 'px',
         },
       },
@@ -664,7 +538,7 @@ function PlayerSheetInner(props) {
           role: 'tabpanel',
           'aria-labelledby': 'mp-card-tab-' + String(index),
           className: 'mp-card-page' + (index === 2 ? ' mp-card-page-queue' : ''),
-          style: { animation: 'mp-page-in ' + MP_DUR_MOVE + 's cubic-bezier(.22,1,.36,1) backwards' },
+          style: { '--mp-queue-height': playerQueueHeight(snap.queue.length, layout.tabRoom) + 'px', animation: 'mp-page-in ' + MP_DUR_MOVE + 's cubic-bezier(.22,1,.36,1) backwards' },
         },
         bodies[index],
       ),
@@ -700,7 +574,7 @@ function PlayerSheetInner(props) {
   if (props.integrated === true) {
     return h(
       'div',
-      { className: 'mp-console-root' },
+      { className: 'mp-console-root', ref: rootRef },
       h('div', {
         className: 'mp-console-catcher' + (props.open === true ? ' is-on' : ''),
         onClick: onClose,
@@ -712,11 +586,6 @@ function PlayerSheetInner(props) {
           style: {
             bottom: '32px',
             '--mp-panel-scale': String(panelScale),
-            // The queue owns a three-region flex layout: a definite card height gives
-            // its body a real remainder to scroll, instead of relying on content height.
-            // Only while open: keeping this height while collapsed leaves an empty tall
-            // card (the panel rows go to 0fr, the bar remains).
-            ...(index === 2 && props.open === true ? { height: String(cardMaxH) + 'px' } : null),
             maxHeight: 'max(240px, calc(90% - ' + String(Math.round((MP_TOP_MARGIN + cardBottom) * 0.9 * 10) / 10) + 'px))',
           },
         },
@@ -725,15 +594,16 @@ function PlayerSheetInner(props) {
           { className: 'mp-console-panel' },
           h('div', { className: 'mp-console-panel-inner' },
             h('div', { className: 'mp-console-panel-pad' }, header, body),
+            h('div', { className: 'mp-console-dock', ref: dockRef }, dock),
           ),
         ),
-        h('div', { className: 'mp-console-dock' }, dock),
-        props.bar || null,
+        h('div', { className: 'mp-console-transport', ref: barRef }, props.bar || null),
       ),
     )
   }
 
   return h(FoliaPanelShell, {
+    rootRef: rootRef,
     framer: framer,
     right: props.anchor && props.anchor.right >= 0 ? String(props.anchor.right) + 'px' : '22px',
     bottom: String(cardBottom) + 'px',

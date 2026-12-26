@@ -174,6 +174,7 @@ export async function checkPanelControls(page) {
   await checkStatsControls(page)
   await checkPlayerBar(page)
   await checkQueuePanel(page)
+  await checkSheetMotion(page)
 }
 
 // 用本机的模拟响应验证真实页面、菜单、自动刷新和分页，不读取用户的收听记录。
@@ -631,6 +632,99 @@ async function checkQueuePanel(page) {
     console.log('播放队列长列表定位、隐藏后显示、拖动、快捷操作和清空确认通过')
   } finally {
     await page.evaluate(()=>restoreQueue())
+    await page.setViewportSize(viewport)
+  }
+}
+
+// 用浏览器自己的时间轴逐帧检查几何尺寸，慢机器也能捕捉只出现一帧的塌缩。
+async function checkSheetMotion(page) {
+  const viewport = page.viewportSize()
+  await page.evaluate(() => {
+    const { player } = panel
+    const snapshot = player.getSnapshot()
+    const original = {getSnapshot:player.getSnapshot, getTime:player.getTime}
+    const cover = document.createElement('canvas').toDataURL()
+    const track = { path:'sheet.flac', title:'测试曲目', artist:'测试歌手', album:'专辑', coverUrl:cover, durationSec:240 }
+    const state = {...snapshot, playing:true, index:902, queue:Array(1200).fill(track)}
+    player.getSnapshot = () => state
+    player.getTime = () => ({currentTime:90,duration:240,buffered:100})
+    const h = React.createElement
+    const el = s => document.querySelector(s)
+    const draw = open => ReactDOM.flushSync(() => controlRoot.render(
+      h('div',{className:'mpv3-root'},h('div',{className:'mp-np is-open'},h(panel.PlayerSheet,{
+        open, integrated:true, track, cover, lyricsPath:track.path, favoriteSet:{}, onClose:()=>draw(false),
+        bar:h(panel.NowPlayingCapsule,{embedded:true,sheetOpen:open,onToggleSheet:()=>draw(!open)}),
+      })))))
+    draw(true)
+    window.sheetTest = {
+      draw, el,
+      restore() {
+        ReactDOM.flushSync(()=>controlRoot.render(null))
+        Object.assign(player,original)
+        delete window.sheetTest
+      },
+      async select(name) {
+        const box = el('.mp-console')
+        const heights = [box.offsetHeight]
+        if (name === '展开' || name === '收起') draw(name==='展开')
+        else {
+          const tabs = [...box.querySelectorAll('.mp-card-tabs [role=tab]')]
+          tabs.find(t=>t.textContent===name).click()
+          await Promise.resolve()
+          if (tabs.find(t=>t.getAttribute('aria-selected')==='true')?.textContent!==name) throw Error('页签未选中 '+name)
+        }
+        const animations = box.getAnimations({subtree:true}).filter(a=>a.effect.getTiming().iterations!==Infinity)
+        animations.forEach(a=>a.pause())
+        for (const time of [0,16,33,66,100,150,200,250,300]) {
+          for (const a of animations) a.currentTime=time
+          heights.push(box.offsetHeight)
+        }
+        animations.forEach(a=>a.finish())
+        return heights
+      },
+    }
+  })
+  try {
+    for (const [width,height] of [[1376,976],[1060,720],[480,540]]) {
+      await page.setViewportSize({width,height})
+      await page.waitForTimeout(420)
+      const results = await page.evaluate(async () => {
+        const {el,select} = sheetTest
+        const names = ['歌曲','播放列表','歌词','音频','外观']
+        const rows = []
+        let from = names[0]
+        // 每对页签都走一遍正向和反向，特意重复「歌曲→列表→歌词」来检查上页高度残留。
+        for (let i=0;i<names.length;i++) {
+          for (const to of [names[i],...names.slice(i+1).flatMap(t=>[t,names[i]])]) {
+            if (from===to) continue
+            const heights = await select(to)
+            const rect = el('.mp-console').getBoundingClientRect()
+            rows.push({from,to,heights,top:rect.top,bottom:rect.bottom,scrollTop:el('.mp-card-scroll').scrollTop})
+            from=to
+            if (to==='歌词') el('.mp-card-scroll').scrollTop=355
+          }
+        }
+        await select('歌曲')
+        await select('播放列表')
+        rows.push({from:'队列',to:'收起',heights:await select('收起')})
+        rows.push({from:'胶囊',to:'展开',heights:await select('展开')})
+        await select('歌曲')
+        return rows
+      })
+      for (const {from,to,heights,top,bottom,scrollTop} of results) {
+        const context = width+' '+from+'→'+to+' '+heights.join('/')
+        const lo = Math.min(heights[0],heights.at(-1)), hi = Math.max(heights[0],heights.at(-1))
+        assert.ok(Math.abs(heights[0]-heights[1])<=1, '首帧跳变 '+context)
+        assert.ok(Math.min(...heights)>=lo-1 && Math.max(...heights)<=hi+1, '高度越界 '+context)
+        if (top!==undefined) {
+          assert.ok(top>=69 && Math.abs(bottom-height+32)<=1,'锚点越界 '+context)
+          assert.equal(scrollTop,0,'滚动串页 '+context)
+        }
+      }
+    }
+    console.log('播放卡五页双向切换、滚动重置、展开收起与三档窗口高度通过')
+  } finally {
+    await page.evaluate(()=>sheetTest.restore())
     await page.setViewportSize(viewport)
   }
 }

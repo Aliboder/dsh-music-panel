@@ -76,6 +76,7 @@ function createQueuePane(deps) {
             h(QueueVirtualList, {
               listRef: queueListRef,
               count: queue.length,
+              initialIndex: current,
               rowHeight: P3_QUEUE_ROW_H,
               renderRow: function (at, position) {
                 var track = queue[at]

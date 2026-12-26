@@ -56,7 +56,8 @@ test('队列 page: Folia row, move and remove actions', () => {
     assert.ok(queue.includes(token), 'the queue carries ' + token)
   }
   assert.match(sheet, /mp-card-page-queue/, 'the queue page is a flex page')
-  assert.match(sheet, /index === 2 && props\.open === true \? \{ height: String\(cardMaxH\)/, 'the fixed queue card height applies only while the sheet is open')
+  assert.doesNotMatch(sheet, /height: String\(cardMaxH\)/, 'queue must not override the outer card height')
+  assert.match(sheet, /initialIndex: current/, 'open near the current queue position')
   assert.match(sheet, /mp-card-body-wrap' \+ \(index === 2 \? ' is-queue'/, 'the body switches to the queue flex layout')
   assert.match(sheet, /function QueueVirtualList\(/, 'the queue renders a window of rows')
   assert.match(sheet, /var P3_QUEUE_ROW_H = 64/, 'virtual rows use the real 64px row height')
@@ -168,10 +169,10 @@ test('opening the queue locates the playing row without jumping under a click', 
 
 test('the cover header reserves the measured title block, not a fixed guess', () => {
   assert.match(sheet, /underHForLayout = underH > 0 \? underH : 114/, 'the one-line fallback is explicit')
-  assert.match(sheet, /headerH = isCover[\s\S]{0,220}underHForLayout/, 'the header uses the measured height')
+  assert.match(sheet, /headerH = \(isCover[\s\S]{0,220}underHForLayout/, 'the header uses the measured height')
   assert.doesNotMatch(sheet, /\+ 108px\)/, 'the old fixed reserve that slid a wrapped title onto the cover is gone')
   assert.match(sheet, /underRef = useRef\(null\)/, 'the under block is measured through a ref')
-  assert.match(sheet, /setUnderH\(el\.offsetHeight\)/, 'its real height feeds the header')
+  assert.match(sheet, /MPPanelKit.useMeasuredSize\(underRef\).height/, 'its real height feeds the header')
 })
 
 test('the song page keeps its actions and drops the settings gear', () => {

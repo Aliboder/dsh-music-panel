@@ -65,6 +65,7 @@ function FoliaPanelShell(props) {
     'div',
     {
       className: 'mp-card-root',
+      ref: props.rootRef,
       'data-card-motion': framer ? 'framer' : 'css',
       role: 'dialog',
       'aria-modal': 'false',
