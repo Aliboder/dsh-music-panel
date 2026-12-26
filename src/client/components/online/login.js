@@ -18,8 +18,25 @@ function mpWaitForSources() {
   return tools.builtinSourcesSettled()
 }
 
+// Folia accountRead 按代次忽略失效任务。DSH 还需在发出请求前拦住旧的延时轮询，
+// 否则它会取得更新的 token，让用户刚发出的刷新失效。
+function scheduleProvidersRetry(token) {
+  if (token !== providersLoadToken || providersRetryCount >= 6) return
+  providersRetryTimer = setTimeout(function () {
+    if (token !== providersLoadToken) return
+    providersRetryTimer = null
+    providersRetryCount += 1
+    void loadProviders()
+  }, 1500)
+}
+
 async function loadProviders(forceProvider) {
   var token = ++providersLoadToken
+  var pending = providersRetryTimer !== null
+  if (pending) {
+    clearTimeout(providersRetryTimer)
+    providersRetryTimer = null
+  }
   onlineStore.set({ providersPhase: 'loading' })
   try {
     var body = await getJson(API + 'online/providers')
@@ -45,16 +62,8 @@ async function loadProviders(forceProvider) {
       var row = providers[id]
       return row && (row.status === 'unknown' || row.hydration === 'loading')
     })
-    if (waiting && providersRetryCount < 6) {
-      providersRetryCount += 1
-      if (providersRetryTimer !== null) clearTimeout(providersRetryTimer)
-      providersRetryTimer = setTimeout(function () {
-        providersRetryTimer = null
-        void loadProviders()
-      }, 1500)
-    } else if (!waiting) {
-      providersRetryCount = 0
-    }
+    if (waiting) scheduleProvidersRetry(token)
+    else providersRetryCount = 0
     // Folia hydrates the liked set together with the source list. Without this
     // the heart had no state to read and rendered empty even for a liked song.
     Object.keys(providers).forEach(function (provider) {
@@ -65,6 +74,8 @@ async function loadProviders(forceProvider) {
     })
   } catch (error) {
     if (token !== providersLoadToken) return
+    // 手动刷新临时失败时，继续之前尚未完成的确认，仍受原轮询上限约束。
+    if (pending) scheduleProvidersRetry(token)
     // Provider status only drives labels. Mark ready so the source menu never
     // waits forever for a failed background request.
     onlineStore.set({ providersPhase: 'ready' })

@@ -554,3 +554,49 @@ test('账号尚未确认时不读歌单，重新登录后只接受当前会话�
   await load
   assert.notEqual(state().playlists[0]?.name, 'Old account')
 })
+
+test('更新账号状态时撤销旧轮询，迟到的回调不会覆盖手动刷新', async () => {
+  const f = fixture()
+  const timers = new Set()
+  f.ctx.setTimeout = fn => { timers.add(fn); return fn }
+  f.ctx.clearTimeout = fn => timers.delete(fn)
+  f.ctx.getJson = async () => ({ providers: { netease: { status: 'unknown' } } })
+  await f.ctx.loadProviders()
+  assert.equal(timers.size, 1)
+  const old = f.ctx.providersRetryTimer
+  const wait = delayed()
+  let reads = 0
+  f.ctx.getJson = () => { reads += 1; return wait.promise }
+  const manual = f.ctx.loadProviders()
+  assert.equal(timers.size, 0, '请求开始时就应撤销前一次轮询')
+  old()
+  assert.equal(reads, 1, '旧回调已经排进事件循环时也不能再发请求')
+  wait.resolve({ providers: { netease: { status: 'anonymous', loggedIn: false } } })
+  await manual
+  assert.equal(f.ctx.providersRetryTimer, null)
+  assert.equal(f.ctx.providersRetryCount, 0)
+  assert.equal(f.state().providers.netease.status, 'anonymous')
+})
+
+test('刷新失败不吞掉已有的状态确认，连续未确认时轮询仍有上限', async () => {
+  const f = fixture()
+  const timers = new Set()
+  f.ctx.setTimeout = fn => { timers.add(fn); return fn }
+  f.ctx.clearTimeout = fn => timers.delete(fn)
+  const loading = async () => ({ providers: { netease: { hydration: 'loading' } } })
+  f.ctx.getJson = loading
+  await f.ctx.loadProviders()
+  f.ctx.getJson = async () => { throw Error('offline') }
+  await f.ctx.loadProviders()
+  assert.equal(timers.size, 1)
+  f.ctx.getJson = loading
+  for (let n = 0; n < 6; n += 1) {
+    const [fn] = timers
+    assert.equal(timers.size, 1)
+    timers.delete(fn)
+    fn()
+    await turn()
+  }
+  assert.equal(timers.size, 0)
+  assert.equal(f.ctx.providersRetryTimer, null)
+})
