@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "f294446e84ec"
+    var CLIENT_BUILD = "a0f561672c8f"
 
     // ── src/client/app/runtime.js
     /**
@@ -2673,6 +2673,11 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_PANEL = {
+        'settings.find': "搜索设置",
+        'settings.findCount': "{n} 项结果",
+        'settings.noHits': "没有匹配的设置",
+        'settings.trySearch': "试试「音质」「歌词」或「定时」。",
+        'settings.automixRequiresTransition': "开启上方的「过渡」后，可以按歌曲节奏自动衔接。",
         'p3.libraryLoadFailed': "暂时无法读取本地曲库",
         'p3.libraryLoadHint': "请稍后重试。如果仍然无法加载，请检查 DSH 是否正常运行。",
         'p3.libraryStale': "曲库刷新失败，仍显示上次的结果。",
@@ -5352,6 +5357,11 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_PANEL = {
+        'settings.find': "Search settings",
+        'settings.findCount': "{n} results",
+        'settings.noHits': "No matching settings",
+        'settings.trySearch': "Try lyrics, quality, or timer.",
+        'settings.automixRequiresTransition': "Turn on transitions above to enable Automix.",
         'p3.libraryLoadFailed': "Couldn’t load the local library",
         'p3.libraryLoadHint': "Try again in a moment. If the problem persists, check that DSH is running.",
         'p3.libraryStale': "Couldn’t refresh the library. Showing previous results.",
@@ -44466,6 +44476,51 @@ window.__ModuleLoader__.load({
       '@container settings-body (max-width:340px){.mp-set-control [role=tab]{min-width:0;padding-inline:2px;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:16px}.mp-sheet-body .mp-set-control:has(>[role=tablist]){width:100%}.mp-sheet-body .mp-set-control>[role=tablist]{width:100%;height:auto;min-height:36px}}',
       '@container settings-body (max-width:390px){.mp-sheet-body .mp-root-add{grid-template-columns:1fr auto auto}.mp-sheet-body .mp-root-add>:first-child{grid-column:1/-1}.mp-sheet-body .mp-root-add>:nth-child(2){grid-column:2}}',
       '@media (max-width:720px){.mp-sheet .mp-sheet-nav{display:none}.mp-sheet .mp-sheet-close{top:10px;right:8px}.mp-sheet{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.mp-sheet .mp-sheet-compact-tabs{display:flex;margin:8px 44px 8px 8px}.mp-sheet .mp-sheet-body{padding:12px 14px 18px;border-top:.5px solid var(--dsw-alias-border-l1)}}',
+      // 切换搜索时保留已挂载的正文和编辑草稿。组件预览独占弹窗，不套用分栏。
+      ".mp-kit-modal.mp-kit-sheet:has(.mp-settings-find),.mp-sheet:has(.mp-settings-find){width:min(880px,calc(100vw - 28px));height:min(680px,calc(100dvh - 40px))}",
+      ".mp-sheet:has(.mp-settings-find){grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}",
+      ".mp-settings-find,.mp-sheet .mp-sheet-nav{min-width:0;grid-column:1;background:color-mix(in srgb,var(--dsw-alias-label-primary) 3%,var(--dsw-alias-bg-layer-1));border-right:.5px solid var(--dsw-alias-border-l1)}",
+      ".mp-settings-find{grid-row:1;padding:16px 12px 8px}",
+      ".mp-settings-find .mp-sheet-title{padding:0 8px 14px;font-size:16px;line-height:24px;font-weight:600}",
+      ".mp-sheet .mp-sheet-nav{grid-row:2;padding:8px 12px 16px}",
+      ".mp-sheet-nav .mp-sheet-tab{height:36px;gap:10px;border-radius:var(--dsw-radius-md);font-size:14px}",
+      ".mp-sheet-nav .mp-sheet-nav-group{padding-block:16px 6px;font-weight:500}",
+      ".mp-sheet-nav .mp-sheet-nav-group:first-child{padding-top:2px}",
+      ".mp-sheet-nav .mp-sheet-tab.is-on{color:var(--dsw-alias-state-business-primary);font-weight:500}",
+      ".mp-settings-field{position:relative;display:flex;align-items:center}",
+      ".mp-settings-field>:first-child,.mp-settings-field input{min-width:0;width:100%;box-sizing:border-box}",
+      ".mp-settings-field input{padding-right:30px}",
+      ".mp-settings-field .mp-settings-clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:24px;height:24px}",
+      ".mp-sheet .mp-sheet-body,.mp-settings-results{grid-column:2;grid-row:1/-1;padding:0 24px 24px;scroll-padding-top:64px}",
+      ".mp-settings-results{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain}",
+      ".mp-sheet:has(.mp-settings-results) .mp-sheet-body{display:none}",
+      ".mp-sheet-body>.mp-set-page-head,.mp-settings-hits>.mp-set-page-head{position:sticky;top:0;z-index:2;min-height:56px;background:var(--dsw-alias-bg-layer-1);align-items:center;padding-right:32px;gap:8px;flex-wrap:wrap;border-bottom:.5px solid var(--dsw-alias-border-l1);margin-bottom:16px}",
+      ".mp-sheet .mp-set-page-head h2{margin:0;font-size:16px;line-height:24px;font-weight:600}",
+      ".mp-sheet .mp-set-page-meta{font-size:12px;color:var(--dsw-alias-label-secondary);white-space:normal}",
+      ".mp-settings-hits .mp-setting-result{display:flex;align-items:center;justify-content:space-between;width:100%;height:auto;min-height:56px;padding:10px 12px;text-align:left;white-space:normal;gap:10px;border-radius:var(--dsw-radius-md)}",
+      ".mp-setting-result-text{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:14px;line-height:20px;font-weight:500;overflow-wrap:anywhere}",
+      ".mp-setting-path{font-size:12px;line-height:18px;font-weight:400;color:var(--dsw-alias-label-secondary)}",
+      ".mp-settings-hits .mp-setting-result:focus-visible{background:var(--dsw-alias-interactive-bg-hover);outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:-2px}",
+      ".mp-sheet-body .is-setting-hit:focus{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:-2px;border-radius:var(--dsw-radius-md)}",
+      ".mp-sheet-body .mp-set-row.is-setting-hit:focus{margin-inline:-10px;padding-inline:10px;outline:none;background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 10%,transparent)}",
+      ".mp-sheet-body .mp-set-row.is-setting-hit:focus .mp-set-label{color:var(--dsw-alias-state-business-primary)}",
+      ".mp-sheet-body>.mp-set-page-head+.mp-set-group>.mp-set-group-head{padding-top:2px}",
+      ".mp-sheet-body .mp-set-group-head>.mp-set-label{font-size:14px}",
+      ".mp-sheet-body .mp-set-control>.mp-set-val{width:auto;max-width:100%;text-wrap:balance}",
+      ".mp-sheet-body .mp-set-row:has(>.mp-set-control>[role=switch]:only-child){flex-direction:row;flex-wrap:nowrap;align-items:center;gap:14px}",
+      ".mp-sheet-body .mp-set-row:has(>.mp-set-control>[role=switch]:only-child)>.mp-set-text{flex:1 1 auto}",
+      ".mp-sheet-body .mp-set-control:has(>[role=switch]:only-child){flex:none}",
+      "@media (max-width:720px){",
+      ".mp-kit-modal.mp-kit-sheet:has(.mp-settings-find),.mp-sheet:has(.mp-settings-find){width:calc(100vw - 24px);height:calc(100dvh - 24px)}",
+      ".mp-sheet:has(.mp-settings-find){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}",
+      ".mp-settings-find{padding:10px 48px 8px 12px;grid-column:1;grid-row:1;background:none;border:0}",
+      ".mp-settings-find .mp-sheet-title,.mp-sheet:has(.mp-settings-results) .mp-sheet-compact-tabs{display:none}",
+      ".mp-sheet .mp-sheet-compact-tabs{grid-column:1;grid-row:2;margin:0 12px 8px}",
+      ".mp-sheet .mp-sheet-body,.mp-settings-results{grid-column:1;grid-row:3;padding:0 14px 18px;scroll-padding-top:52px}",
+      ".mp-settings-results{grid-row:2/-1}",
+      ".mp-sheet .mp-set-page-head{min-height:44px;margin-bottom:12px;padding-right:0}",
+      ".mp-sheet .mp-set-page-head h2{font-size:15px}",
+      "}",
       // 设定弹窗在窄屏仍要容纳在宿主 Modal 的可用区域内，避免右侧的开关被裁切。
       '.mp-kit-sheet .mp-sheet{max-width:100%;max-height:100%;color:var(--dsw-alias-label-primary)}',
       '.mp-lx-card{margin-bottom:16px;overflow-wrap:anywhere}.mp-lx-card .mp-set-card-body{padding-bottom:10px}',
@@ -47293,6 +47348,14 @@ window.__ModuleLoader__.load({
                 code: "h(QueueManagerButton, { snap })",
             }, h(QueueManagerButton, { snap: { index: -1, queue: [] } }),
               h(QueueManagerButton, { snap: { index: 0, queue: [{ path: 'online:demo:1', title: 'Demo', onlineProvider: 'demo', onlineId: '1' }] } })),
+            h(GalleryCase, {
+                title: t('settings.find'), adapter: 'SettingsSearchResults', wide: true,
+                code: "h(SettingsSearchResults, { hits, onPick })",
+            }, h(SettingsSearchResults, { hits: mpLibraryTools().searchSettings(mpSettingsEntries(), 'fps', LANG), onPick: function () {} })),
+            h(GalleryCase, {
+                title: t('p3.searchTitle', { q: 'Demo' }), adapter: 'P3SearchMatch', wide: true,
+                code: "h(P3SearchMatch, { name, subtitle, round: true, onClick })",
+            }, h(P3SearchMatch, { name: 'Demo', subtitle: t('v2.lyrics'), round: true, onClick: function () {} })),
             h(GalleryCase, {
                 title: t('quality.style'), adapter: 'StyleQualityRows', wide: true,
                 code: "h(StyleQualityRows, { prefs, styleId, patch })",
@@ -52221,7 +52284,7 @@ window.__ModuleLoader__.load({
     function settingsGroup(key, labelKey, rows, foot, action) {
       return h(
         'section',
-        { key: 'group-' + key, className: 'mp-set-group' },
+        { key: 'group-' + key, 'data-setting': labelKey, className: 'mp-set-group' },
         h(
           'div',
           { className: 'mp-set-group-head' },
@@ -52452,7 +52515,7 @@ window.__ModuleLoader__.load({
       function group(key, labelKey, rows, foot) {
         return h(
           'section',
-          { key: key, className: 'mp-set-group' },
+          { key: key, 'data-setting': labelKey, className: 'mp-set-group' },
           h('div', { className: 'mp-set-group-head' }, h('span', { className: 'mp-set-label' }, t(labelKey))),
           h('div', { className: 'mp-set-card' }, h('div', { className: 'mp-set-card-body' }, rows)),
           foot ? h('div', { key: 'foot', className: 'mp-set-foot' }, foot) : null,
@@ -52463,7 +52526,7 @@ window.__ModuleLoader__.load({
         h(
           SetRow,
           { key: 'hifi-enabled', label: t('settings.hifiEnabled'), desc: t('settings.hifiEnabledDesc') },
-          h(Switch, { value: prefs.hifiEnabled, onChange: function (value) { mpHifiReset(); patchPrefs({ hifiEnabled: value }) } }),
+          h(Switch, { label: t('settings.hifiEnabled'), value: prefs.hifiEnabled, onChange: function (value) { mpHifiReset(); patchPrefs({ hifiEnabled: value }) } }),
         ),
         h(
           SetRow,
@@ -52485,7 +52548,7 @@ window.__ModuleLoader__.load({
         h(
           SetRow,
           { key: 'hifi-exclusive', label: t('settings.hifiExclusive'), desc: t('settings.hifiExclusiveDesc') },
-          h(Switch, { value: prefs.hifiExclusive, onChange: function (value) { pushConfig({ hifiExclusive: value }) } }),
+          h(Switch, { label: t('settings.hifiExclusive'), value: prefs.hifiExclusive, onChange: function (value) { pushConfig({ hifiExclusive: value }) } }),
         ),
         h(
           SetRow,
@@ -52513,7 +52576,7 @@ window.__ModuleLoader__.load({
         h(
           SetRow,
           { key: 'hifi-software-volume', label: t('settings.hifiSoftwareVolume'), desc: t('settings.hifiSoftwareVolumeDesc') },
-          h(Switch, { value: prefs.hifiSoftwareVolume, onChange: function (value) { pushConfig({ hifiSoftwareVolume: value }) } }),
+          h(Switch, { label: t('settings.hifiSoftwareVolume'), value: prefs.hifiSoftwareVolume, onChange: function (value) { pushConfig({ hifiSoftwareVolume: value }) } }),
         ),
       ]
 
@@ -52721,17 +52784,16 @@ window.__ModuleLoader__.load({
               },
             }),
           ),
-          crossfadeOn
-            ? h(SetRow, {
-                key: 'automix',
-                label: t('settings.automix'),
-                desc: t('settings.automixHint'),
-              }, h(Switch, {
-                label: t('settings.automix'),
-                value: prefs.automixEnabled === true,
-                onChange: function (value) { patchPrefs({ automixEnabled: value }) },
-              }))
-            : null,
+          h(SetRow, {
+            key: 'automix',
+            label: t('settings.automix'),
+            desc: t(crossfadeOn ? 'settings.automixHint' : 'settings.automixRequiresTransition'),
+          }, h(Switch, {
+            label: t('settings.automix'),
+            disabled: !crossfadeOn,
+            value: crossfadeOn && prefs.automixEnabled === true,
+            onChange: function (value) { patchPrefs({ automixEnabled: value }) },
+          })),
           crossfadeOn && !prefs.automixEnabled
             ? h(
                 SetRow,
@@ -52855,6 +52917,7 @@ window.__ModuleLoader__.load({
               desc: t('settings.playbackFadeHint'),
             },
             h(Switch, {
+              label: t('settings.playbackFade'),
               value: prefs.playbackFade !== false,
               onChange: function (value) {
                 patchPrefs({ playbackFade: value })
@@ -52893,6 +52956,7 @@ window.__ModuleLoader__.load({
               desc: t('settings.autoSkipUnplayableDesc'),
             },
             h(Switch, {
+              label: t('settings.autoSkipUnplayable'),
               value: prefs.autoSkipUnplayable === true,
               onChange: function (value) { patchPrefs({ autoSkipUnplayable: value }) },
             }),
@@ -52905,6 +52969,7 @@ window.__ModuleLoader__.load({
               desc: t('settings.shuffleRoundNoRepeatDesc'),
             },
             h(Switch, {
+              label: t('settings.shuffleRoundNoRepeat'),
               value: prefs.shuffleRoundNoRepeat === true,
               onChange: function (value) { patchPrefs({ shuffleRoundNoRepeat: value }) },
             }),
@@ -52917,6 +52982,7 @@ window.__ModuleLoader__.load({
               desc: t('settings.preventSleepDesc') + (wakeLockAvailable ? '' : ' ' + t('settings.preventSleepUnsupported')),
             },
             h(Switch, {
+              label: t('settings.preventSleep'),
               value: prefs.preventSleepDuringPlayback === true,
               disabled: !wakeLockAvailable,
               onChange: function (value) {
@@ -52946,6 +53012,7 @@ window.__ModuleLoader__.load({
             SetRow,
             { key: 'resume', label: t('settings.resumeOnStart') },
             h(Switch, {
+              label: t('settings.resumeOnStart'),
               value: prefs.resumeOnStart === true,
               onChange: function (value) { patchPrefs({ resumeOnStart: value }) },
             }),
@@ -52960,6 +53027,7 @@ window.__ModuleLoader__.load({
               desc: t('settings.autoResumeHint'),
             },
             h(Switch, {
+              label: t('settings.autoResume'),
               value: prefs.autoResume === true,
               disabled: prefs.resumeOnStart !== true,
               onChange: function (value) { patchPrefs({ autoResume: value }) },
@@ -52969,6 +53037,7 @@ window.__ModuleLoader__.load({
             SetRow,
             { key: 'per', label: t('settings.rememberPerTrack') },
             h(Switch, {
+              label: t('settings.rememberPerTrack'),
               value: prefs.rememberPerTrack === true,
               onChange: function (value) { patchPrefs({ rememberPerTrack: value }) },
             }),
@@ -53000,6 +53069,7 @@ window.__ModuleLoader__.load({
               desc: t('settings.playbackReportsHint') + (reportSupported ? '' : ' ' + t('settings.playbackReportsUnavailable')),
             },
             h(Switch, {
+              label: t('settings.playbackReports'),
               value: prefs.playbackReports === true,
               onChange: function (value) { patchPrefs({ playbackReports: value }) },
             }),
@@ -53145,7 +53215,7 @@ window.__ModuleLoader__.load({
       else if (update.phase === 'ready') status = t('update.upToDate')
       // 版本信息用 About 页的既有信息表（mp-about-rows），操作项走设置页的标准卡片，
       // 这样和同页其他选项一样有卡片内的 14px 横向留白，不会贴着边框。
-      return h('div', { key: 'update', className: 'mp-about-update' },
+      return h('div', { key: 'update', 'data-setting': 'update.current', className: 'mp-about-update' },
         h('div', { key: 'info', className: 'mp-about-rows' },
           h('div', { className: 'mp-about-row' }, h('span', null, t('update.current')), h('strong', null, update.current || APP_VERSION)),
           h('div', { className: 'mp-about-row' }, h('span', null, t('update.latest')), h('strong', null, update.latest || '—')),
@@ -53160,6 +53230,7 @@ window.__ModuleLoader__.load({
               status !== '' ? h('div', { key: 'update-status', className: 'mp-set-desc mp-about-update-status' }, status) : null,
               h(SetRow, { key: 'update-auto', label: t('update.auto'), desc: t('update.autoDesc') },
                 h(Switch, {
+                  label: t('update.auto'),
                   value: config.updateCheck !== false,
                   onChange: function (value) { void saveHostConfig({ updateCheck: value }) },
                 }),
@@ -53185,7 +53256,7 @@ window.__ModuleLoader__.load({
       var setGalleryOpen = scope.setGalleryOpen
         var kit = typeof hostKitState === 'function' ? hostKitState() : { state: hostUi ? 'native' : 'fallback', missing: [] }
         return [
-          settingsPageHead('v2.about', 'v' + APP_VERSION),
+          settingsPageHead('v2.about'),
           h(
             'div',
             { key: 'card', className: 'mp-about-card' },
@@ -53392,6 +53463,7 @@ window.__ModuleLoader__.load({
               desc: t('settings.composerListButtonDesc'),
             },
             h(Switch, {
+              label: t('settings.composerListButton'),
               value: prefs.composerListButton !== false,
               onChange: function (value) {
                 patchPrefs({ composerListButton: value })
@@ -53688,6 +53760,7 @@ window.__ModuleLoader__.load({
               SetRow,
               { key: 'filter-copyright', label: t('settings.lyricFilterCopyright'), desc: t('settings.lyricFilterCopyrightDesc') },
               h(Switch, {
+                label: t('settings.lyricFilterCopyright'),
                 value: lyricFilterPresets().indexOf('copyright') >= 0,
                 onChange: function (value) {
                   toggleLyricFilterPreset('copyright', value)
@@ -53698,6 +53771,7 @@ window.__ModuleLoader__.load({
               SetRow,
               { key: 'filter-source', label: t('settings.lyricFilterSource') },
               h(Switch, {
+                label: t('settings.lyricFilterSource'),
                 value: lyricFilterPresets().indexOf('lyricSource') >= 0,
                 onChange: function (value) {
                   toggleLyricFilterPreset('lyricSource', value)
@@ -53781,7 +53855,7 @@ window.__ModuleLoader__.load({
       var platformLabels = state ? state.platforms.map(function (id) {
         return { value: id, label: lxPlatformName(id) }
       }) : []
-      return h('section', { className: 'mp-set-card mp-lx-card', 'aria-busy': busy },
+      return h('section', { 'data-setting': 'lx.name', className: 'mp-set-card mp-lx-card', 'aria-busy': busy },
         h('div', { className: 'mp-set-card-head' },
           h('div', { className: 'mp-set-card-title' }, icon('music', 13), t('lx.name')),
           h(Switch, {
@@ -53890,6 +53964,13 @@ window.__ModuleLoader__.load({
      * 其余依赖都是「当前在线状态」与导航表单草稿。
      */
 
+    // 搜索和实际卡片都只列出宿主已注册、支持登录的平台。
+    function mpSettingsProviders() {
+      return availableSources().filter(function (provider) {
+        return provider !== 'local' && (supports(provider, 'loginQr') || supports(provider, 'loginPassword'))
+      })
+    }
+
     /**
      * @param {{online: object, busy: boolean, navForm: object, navOpen: string, setNavOpen: Function}} deps
      */
@@ -53913,11 +53994,7 @@ window.__ModuleLoader__.load({
 
       function onlineTab() {
         var providers = online.providers || {}
-        // Only platforms that declare a sign-in flow get a card here; the list comes
-        // from whatever the host registered, so a new platform needs no client edit.
-        var ids = availableSources().filter(function (provider) {
-          return provider !== 'local' && (supports(provider, 'loginQr') || supports(provider, 'loginPassword'))
-        })
+        var ids = mpSettingsProviders()
         var logged = ids.filter(function (provider) {
           return providers[provider] && providers[provider].loggedIn === true
         }).length
@@ -53934,7 +54011,7 @@ window.__ModuleLoader__.load({
           var busy = form.phase === 'loading'
           return h(
             'div',
-            { key: provider, className: cx('mp-online-card', 'is-navidrome', info.loggedIn === true && 'is-logged', open === true && info.loggedIn !== true && 'is-expanded') },
+            { key: provider, 'data-setting': 'provider:' + provider, className: cx('mp-online-card', 'is-navidrome', info.loggedIn === true && 'is-logged', open === true && info.loggedIn !== true && 'is-expanded') },
             h(
               'div',
               { className: 'mp-online-card-head' },
@@ -54084,7 +54161,7 @@ window.__ModuleLoader__.load({
           if (provider === 'navidrome') return navidromeCard(info, navForm, navOpen, setNavOpen)
           return h(
             'div',
-            { key: provider, className: cx('mp-online-card', 'is-' + provider, info.loggedIn === true && 'is-logged') },
+            { key: provider, 'data-setting': 'provider:' + provider, className: cx('mp-online-card', 'is-' + provider, info.loggedIn === true && 'is-logged') },
             h(
               'div',
               { className: 'mp-online-card-head' },
@@ -54151,7 +54228,7 @@ window.__ModuleLoader__.load({
           settingsPageHead('v2.online', t('online.loggedCount', { n: logged, total: ids.length })),
           h(SettingsNowPlayingCard, { key: 'now-playing' }),
           h(LxMusicSettings, { key: 'lxmusic' }),
-          h('div', { key: 'accounts-head', className: 'mp-set-label' }, t('online.groupAccounts')),
+          h('div', { key: 'accounts-head', 'data-setting': 'online.groupAccounts', className: 'mp-set-label' }, t('online.groupAccounts')),
           h('div', { key: 'grid', className: 'mp-online-grid' }, ids.map(card)),
           h(
             'div',
@@ -54293,7 +54370,7 @@ window.__ModuleLoader__.load({
           ),
           h(
             'section',
-            { key: 'folders', className: 'mp-set-card' },
+            { key: 'folders', 'data-setting': 'settings.foldersTitle', className: 'mp-set-card' },
             h(
               'div',
               { className: 'mp-set-card-head' },
@@ -54346,7 +54423,7 @@ window.__ModuleLoader__.load({
           ),
           h(
             'section',
-            { key: 'scan', className: 'mp-set-card' },
+            { key: 'scan', 'data-setting': 'settings.scanSettings', className: 'mp-set-card' },
             h(
               'div',
               { className: 'mp-set-card-head' },
@@ -54383,7 +54460,7 @@ window.__ModuleLoader__.load({
           ),
           h(
             'section',
-            { key: 'trash', className: 'mp-set-card' },
+            { key: 'trash', 'data-setting': 'v2.trash', className: 'mp-set-card' },
             h(
               'div',
               { className: 'mp-set-card-head' },
@@ -54677,6 +54754,7 @@ window.__ModuleLoader__.load({
             SetRow,
             { key: 'cache-enable', label: t('data.cacheEnable'), desc: t('data.cacheEnableDesc') },
             h(Switch, {
+              label: t('data.cacheEnable'),
               value: prefs.onlineCacheEnabled === true,
               onChange: function (value) {
                 patchPrefs({ onlineCacheEnabled: value })
@@ -54771,6 +54849,7 @@ window.__ModuleLoader__.load({
             SetRow,
             { key: 'watch-folders', label: t('data.watchEnable'), desc: t('data.watchEnableDesc') },
             h(Switch, {
+              label: t('data.watchEnable'),
               value: config.watchFolders === true,
               onChange: function (value) {
                 void saveHostConfig({ watchFolders: value })
@@ -54820,7 +54899,7 @@ window.__ModuleLoader__.load({
           h('div', { key: 'reset-head', className: 'mp-set-label' }, t('data.groupDanger')),
           h(
             'div',
-            { key: 'danger', className: 'mp-data-danger' },
+            { key: 'danger', 'data-setting': 'data.groupDanger', className: 'mp-data-danger' },
             h('div', { className: 'mp-data-danger-title' }, t('data.resetTitle')),
             h('p', { className: 'mp-data-danger-desc' }, t('data.resetHint')),
             h(
@@ -55209,6 +55288,183 @@ window.__ModuleLoader__.load({
         }))
     }
 
+    // ── src/client/components/ui/settings/search.js
+    /**
+     * 设置搜索。只索引静态选项名称和可登录的平台名，不挂载其他页，不读取输入值或账号。
+     * 每组首项是分组的词典键。条件行尚未显示时，沿用 Folia 的 groupId 回到所在分组。
+     */
+    var MP_SETTINGS_CATALOG = {
+      appearance: [
+        ['settings.groupComposer', 'settings.composerListButton'],
+        ['settings.performance', 'settings.visualizerFrameRate', 'settings.lyricRenderScale', 'settings.lyricAntialias',
+          'quality.style', 'quality.scale', 'quality.aa', 'settings.perfCheck'],
+        ['settings.groupPlayerLook', 'sheet.lyricStyle', 'sheet.background', 'settings.lyricIntensity', 'sheet.themeSource', 'settings.themeAccent'],
+        ['settings.groupAmbient', 'external.enable', 'settings.idleLyrics', 'settings.idleLyricsDelay', 'settings.chatLyricsBackground', 'settings.chatLyricsFrameRate'],
+      ],
+      lyrics: [
+        ['settings.lyricGroupSource', 'settings.lyricAutoBest', 'settings.lyricMatchPriority', 'settings.lyricKeepProviderWordTiming', 'settings.lyricLocalPriority'],
+        ['settings.lyricGroupTiming', 'settings.lyricGlobalOffset', 'settings.lyricFilter'],
+        ['settings.lyricGroupFormat', 'settings.lyricFormatOrder'],
+        ['settings.lyricGroupPlugin', 'page.translation', 'settings.subtitleOverlayBackground', 'settings.composerLyrics',
+          'settings.composerFloatLongWords', 'settings.composerTranslation', 'settings.composerLyricColor'],
+      ],
+      playback: [
+        ['settings.groupTransition', 'settings.transition', 'settings.automix', 'settings.crossfadeSeconds'],
+        ['settings.groupSound', 'settings.outputDevice', 'settings.replayGain', 'settings.playbackFade'],
+        ['settings.hifiGroup', 'settings.hifiEnabled', 'settings.hifiRuntime', 'settings.hifiExclusive', 'settings.hifiDevice',
+          'settings.hifiDsd', 'settings.hifiSoftwareVolume'],
+        ['settings.groupBehavior', 'settings.queueAddBehavior', 'settings.autoSkipUnplayable', 'settings.shuffleRoundNoRepeat',
+          'settings.preventSleep', 'settings.voiceInputPause'],
+        ['settings.groupPlugin', 'settings.resumeOnStart', 'settings.autoResume', 'settings.rememberPerTrack', 'settings.onlineQuality',
+          'settings.playbackReports', 'reports.nas', 'settings.audioFocusDucking', 'settings.audioFocusDuckLevel',
+          'settings.audioFocusFade', 'settings.sleepTimer'],
+      ],
+      online: [
+        ['lx.name', 'lx.enable', 'lx.script', 'lx.platform'],
+        ['online.groupAccounts', 'online.login'],
+      ],
+      library: [
+        ['settings.foldersTitle', 'settings.addFolder', 'index.rebuild'],
+        ['settings.scanSettings', 'settings.depth'],
+        ['v2.trash', 'v2.trash'],
+      ],
+      cache: [
+        ['data.groupMedia', 'data.cacheEnable', 'data.cacheDir', 'data.cacheLimit', 'data.cacheSongs'],
+        ['data.groupDetails', 'data.rowPlaylists', 'data.rowLyrics', 'data.imageRow', 'data.rowCover', 'data.rowAudio',
+          'data.rowEpisodes', 'data.rowProfile', 'data.rowBalance', 'data.clearAll'],
+        ['data.groupWatch', 'data.watchEnable'],
+        ['data.groupBackup', 'data.backupRow'],
+        ['data.groupDanger', 'data.resetTitle'],
+      ],
+      about: [
+        ['update.current', 'update.rowLabel', 'update.auto', 'update.interval'],
+        ['about.diagnostics', 'v2.hostKit', 'about.componentTest'],
+      ],
+    }
+
+    function mpSettingsEntries() {
+      var groups = []
+      var options = {}
+      SETTINGS_TABS.forEach(function (tab) {
+        if (tab.group) groups.push({ label: t(tab.group), items: [] })
+        groups[groups.length - 1].items.push({ id: tab.key, label: t(tab.label) })
+        var rows = []
+        MP_SETTINGS_CATALOG[tab.key].forEach(function (keys) {
+          var group = { id: keys[0], titleKey: keys[0] }
+          var labels = keys.slice(1)
+          if (group.id === 'online.groupAccounts') {
+            mpSettingsProviders().forEach(function (id) { labels.push('provider:' + id) })
+          }
+          labels.forEach(function (id) { rows.push({ id: id, labelKey: id, group: group }) })
+        })
+        options[tab.key] = rows
+      })
+      function translate(key) {
+        return key.startsWith('provider:') ? sourceLabelOf(key.slice(9)) : t(key)
+      }
+      return mpLibraryTools().buildSettingsSearchEntries(groups, options, translate, { isElectron: true })
+        .filter(function (entry) { return !entry.groupId || entry.targetId !== entry.groupId })
+    }
+
+    // 仅在设置正文内定位。聚焦内容容器，不执行开关、删除、登录等操作。
+    function mpRevealSetting(body, hit) {
+      var anchors = Array.from(body.querySelectorAll('[data-setting]'))
+      function anchor(id) { return anchors.find(function (el) { return el.dataset.setting === id }) }
+      var group = anchor(hit.groupId) || body
+      var target = hit.targetId ? anchor(hit.targetId) : null
+      if (!target && hit.groupId) {
+        var labels = group.querySelectorAll('.mp-set-row .mp-set-label, .mp-set-disclosure-title')
+        var label = Array.from(labels).find(function (el) { return el.textContent.trim() === hit.label })
+        target = label && label.closest('.mp-set-row,.mp-set-disclosure')
+      }
+      var el = target || group
+      var head = body.querySelector('.mp-set-page-head')
+      el.tabIndex = -1
+      el.focus({ preventScroll: true })
+      // 整组放得下时保留前置开关，否则将目标行放在可视区中间。
+      var top = head ? head.offsetHeight : 0
+      var available = body.clientHeight - top
+      var wholeGroup = group !== body && group.offsetHeight + 24 <= available
+      var start = wholeGroup ? group : el
+      var inset = wholeGroup ? 12 : Math.max(12, (available - el.offsetHeight) / 2)
+      var offset = start.getBoundingClientRect().top - body.getBoundingClientRect().top
+      body.scrollTop = el === body ? 0 : Math.max(0, body.scrollTop + offset - top - inset)
+      if (el !== body) el.classList.add('is-setting-hit')
+      return function () {
+        el.classList.remove('is-setting-hit')
+        el.removeAttribute('tabindex')
+      }
+    }
+
+    function SettingsSearchResults(props) {
+      return h('div', { className: 'mp-settings-hits' },
+        h('div', { className: 'mp-set-page-head', role: 'status' },
+          h('h2', null, t('settings.find')),
+          h('span', { className: 'mp-set-page-meta' }, t('settings.findCount', { n: props.hits.length }))),
+        props.hits.length === 0
+          ? h(P3Empty, { icon: 'search', title: t('settings.noHits'), hint: t('settings.trySearch') })
+          : props.hits.map(function (hit) {
+              return h(Button, {
+                key: hit.sectionId + '|' + hit.targetId, variant: 'ghost', className: 'mp-setting-result',
+                onClick: function () { props.onPick(hit) },
+              },
+                h('span', { className: 'mp-setting-result-text' },
+                  h('span', null, hit.label), h('span', { className: 'mp-setting-path' }, hit.path)),
+                icon('right', 14))
+            }))
+    }
+
+    // 搜索输入独立更新。正文保留挂载，避免查询时重建整页设置、清掉表单草稿。
+    function SettingsFinder(props) {
+      var [query, setQuery] = useState('')
+      var field = useRef(null)
+      var results = useRef(null)
+      var active = !!query.trim()
+      var entries = useMemo(function () { return active ? mpSettingsEntries() : [] }, [active, props.providers])
+      var hits = active ? mpLibraryTools().searchSettings(entries, query, LANG) : []
+      useLayoutEffect(function () {
+        if (results.current) results.current.scrollTop = 0
+      }, [query])
+      function clear() {
+        setQuery('')
+        field.current.querySelector('input').focus()
+      }
+      function pick(hit) {
+        setQuery('')
+        props.onPick(hit)
+      }
+      function keys(event) {
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+        if (event.key === 'Escape' && query) {
+          event.stopPropagation()
+          event.preventDefault()
+          clear()
+          return
+        }
+        if (!hits.length) return
+        if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+          event.preventDefault()
+          pick(hits[0])
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault()
+          var buttons = Array.from(results.current.querySelectorAll('.mp-setting-result'))
+          var index = buttons.indexOf(event.target)
+          var next = index + (event.key === 'ArrowDown' ? 1 : -1)
+          if (index < 0 && event.key === 'ArrowUp') next = buttons.length - 1
+          if (next < 0 || next >= buttons.length) field.current.querySelector('input').focus()
+          else buttons[next].focus()
+        }
+      }
+      return h(React.Fragment, null,
+        h('div', { className: 'mp-settings-find', ref: field, onKeyDown: keys },
+          h('div', { className: 'mp-sheet-title' }, t('page.settings')),
+          h('div', { className: 'mp-settings-field' },
+            h(KitInput, { icon: 'search', value: query, label: t('settings.find'), placeholder: t('settings.find'), onChange: setQuery }),
+            query ? h(IconButton, { className: 'mp-settings-clear', icon: 'x', title: t('p3.clearSearch'), onClick: clear }) : null)),
+        active ? h('div', { className: 'mp-settings-results', ref: results, onKeyDown: keys },
+          h(SettingsSearchResults, { key: query, hits: hits, onPick: pick })) : null)
+    }
+
     // ── src/client/components/ui/settings/shell.js
     /**
      * settings: one full-height sheet with seven tabs.
@@ -55217,13 +55473,13 @@ window.__ModuleLoader__.load({
      */
 
     var SETTINGS_TABS = [
-      { key: 'appearance', label: 'settings.tabAppearance', glyph: 'settings' },
+      { key: 'appearance', group: 'settings.navDisplay', label: 'settings.tabAppearance', glyph: 'settings' },
       { key: 'lyrics', label: 'v2.lyrics', glyph: 'note' },
       { key: 'playback', label: 'settings.tabPlayback', glyph: 'equalizer' },
-      { key: 'online', label: 'settings.tabOnline', glyph: 'refresh' },
+      { key: 'online', group: 'settings.navContent', label: 'settings.tabOnline', glyph: 'refresh' },
       { key: 'library', label: 'settings.tabLibrary', glyph: 'folder' },
       { key: 'cache', label: 'settings.tabStorage', glyph: 'trash' },
-      { key: 'about', label: 'settings.tabAbout', glyph: 'info' },
+      { key: 'about', group: 'settings.navAbout', label: 'settings.tabAbout', glyph: 'info' },
     ]
 
     // The lyric page's groups, Folia's order plus the plugin's own group last.
@@ -55281,6 +55537,30 @@ window.__ModuleLoader__.load({
           else if (box.bottom > bounds.bottom) nav.scrollTop += box.bottom - bounds.bottom + 4
         }
       }, [tab, props.open, galleryOpen])
+      // 搜索目标在切页后、绘制前消费一次。再次访问同一页不重复定位。
+      var pendingSetting = useRef(null)
+      var [jump, setJump] = useState(0)
+      function goToSetting(hit) {
+        pendingSetting.current = hit
+        setTab(hit.sectionId)
+        setJump(function (n) { return n + 1 })
+      }
+      useLayoutEffect(function () {
+        var hit = pendingSetting.current
+        if (!hit || hit.sectionId !== tab || !contentScrollRef.current) return
+        pendingSetting.current = null
+        return mpRevealSetting(contentScrollRef.current, hit)
+      }, [jump, tab, props.open, galleryOpen])
+      function findSetting(event) {
+        if (galleryOpen || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'f') return
+        if (!event.currentTarget.contains(event.target)) return
+        var field = event.currentTarget.querySelector('.mp-settings-field input')
+        if (!field) return
+        event.preventDefault()
+        event.stopPropagation()
+        field.focus()
+        field.select()
+      }
       var cachePair = useState(null)
       var builtinLoudness =
         typeof window !== 'undefined' &&
@@ -55684,6 +55964,7 @@ window.__ModuleLoader__.load({
               desc: t(prefs.autoUseBestLyric === false ? 'settings.lyricAutoBestOff' : 'settings.lyricAutoBestDesc'),
             },
             h(Switch, {
+              label: t('settings.lyricAutoBest'),
               value: prefs.autoUseBestLyric !== false,
               onChange: function (value) {
                 patchPrefs({ autoUseBestLyric: value })
@@ -55716,6 +55997,7 @@ window.__ModuleLoader__.load({
               desc: t('settings.lyricKeepProviderWordTimingDesc'),
             },
             h(Switch, {
+              label: t('settings.lyricKeepProviderWordTiming'),
               value: prefs.lyricKeepProviderWordTiming !== false,
               onChange: function (value) {
                 patchPrefs({ lyricKeepProviderWordTiming: value })
@@ -55804,6 +56086,7 @@ window.__ModuleLoader__.load({
             SetRow,
             { key: 'tr', label: t('page.translation') },
             h(Switch, {
+              label: t('page.translation'),
               value: prefs.showTranslation === true,
               onChange: function (value) {
                 patchPrefs({ showTranslation: value })
@@ -55818,6 +56101,7 @@ window.__ModuleLoader__.load({
               desc: t(subtitleBackgroundApplies ? 'settings.subtitleOverlayBackgroundDesc' : 'settings.subtitleOverlayBackgroundUnsupported'),
             },
             h(Switch, {
+              label: t('settings.subtitleOverlayBackground'),
               value: prefs.subtitleOverlayBackground !== false,
               disabled: !subtitleBackgroundApplies,
               onChange: function (value) {
@@ -55830,6 +56114,7 @@ window.__ModuleLoader__.load({
             SetRow,
             { key: 'composer-lyrics', label: t('settings.composerLyrics') },
             h(Switch, {
+              label: t('settings.composerLyrics'),
               value: prefs.composerLyrics === true,
               onChange: function (value) {
                 patchPrefs({ composerLyrics: value })
@@ -55845,6 +56130,7 @@ window.__ModuleLoader__.load({
               desc: t('settings.composerTranslationDesc'),
             },
             h(Switch, {
+              label: t('settings.composerTranslation'),
               value: prefs.composerTranslation !== false,
               onChange: function (value) {
                 patchPrefs({ composerTranslation: value })
@@ -56009,14 +56295,8 @@ window.__ModuleLoader__.load({
       function settingsNavItems() {
         var items = []
         SETTINGS_TABS.forEach(function (item, index) {
-          var groupLabel = index === 0
-            ? 'settings.navDisplay'
-            : index === 3
-              ? 'settings.navContent'
-              : index === 6
-                ? 'settings.navAbout'
-                : null
-          if (groupLabel !== null) {
+          var groupLabel = item.group
+          if (groupLabel) {
             items.push(h('div', { key: 'nav-group-' + String(index), className: 'mp-sheet-nav-group' }, t(groupLabel)))
           }
           items.push(h(
@@ -56035,6 +56315,7 @@ window.__ModuleLoader__.load({
                 setTab(SETTINGS_TABS[next].key)
               },
               onClick: function () {
+                if (item.key === tab) setJump(function (n) { return n + 1 })
                 setTab(item.key)
               },
             },
@@ -56065,7 +56346,7 @@ window.__ModuleLoader__.load({
         { headless: true, onClose: props.onClose, className: 'mp-kit-sheet' },
         h(
           'div',
-          { className: 'mp-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('page.settings') },
+          { className: 'mp-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('page.settings'), onKeyDown: findSetting },
           galleryOpen
             ? h(ComponentGallery, {
                 key: 'gallery',
@@ -56074,10 +56355,10 @@ window.__ModuleLoader__.load({
                 },
               })
             : [
+                h(SettingsFinder, { key: 'finder-' + tab + '-' + jump, providers: online.providers, onPick: goToSetting }),
                 h(
                   'div',
                   { key: 'nav', ref: settingsNavRef, className: 'mp-sheet-nav', role: 'navigation', 'aria-label': t('page.settings') },
-                  h('div', { className: 'mp-sheet-title' }, t('page.settings')),
                   settingsNavItems(),
                 ),
                 h(P3TabStrip, {
@@ -56085,18 +56366,7 @@ window.__ModuleLoader__.load({
                   label: t('page.settings'), onChange: setTab,
                   items: SETTINGS_TABS.map(function (item) { return { value: item.key, label: t(item.label) } }),
                 }),
-                h(
-                  'button',
-                  {
-                    key: 'close',
-                    type: 'button',
-                    className: 'mp-sheet-close',
-                    title: t('v2.close'),
-                    'aria-label': t('v2.close'),
-                    onClick: props.onClose,
-                  },
-                  icon('x', 16),
-                ),
+                h(IconButton, { key: 'close', className: 'mp-sheet-close', icon: 'x', title: t('v2.close'), onClick: props.onClose }),
                 h('div', { key: 'body', ref: contentScrollRef, className: 'mp-sheet-body' }, body, resetDialog()),
               ],
         ),

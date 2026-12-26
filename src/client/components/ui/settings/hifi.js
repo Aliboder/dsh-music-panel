@@ -216,7 +216,7 @@ function HifiSettings() {
   function group(key, labelKey, rows, foot) {
     return h(
       'section',
-      { key: key, className: 'mp-set-group' },
+      { key: key, 'data-setting': labelKey, className: 'mp-set-group' },
       h('div', { className: 'mp-set-group-head' }, h('span', { className: 'mp-set-label' }, t(labelKey))),
       h('div', { className: 'mp-set-card' }, h('div', { className: 'mp-set-card-body' }, rows)),
       foot ? h('div', { key: 'foot', className: 'mp-set-foot' }, foot) : null,
@@ -227,7 +227,7 @@ function HifiSettings() {
     h(
       SetRow,
       { key: 'hifi-enabled', label: t('settings.hifiEnabled'), desc: t('settings.hifiEnabledDesc') },
-      h(Switch, { value: prefs.hifiEnabled, onChange: function (value) { mpHifiReset(); patchPrefs({ hifiEnabled: value }) } }),
+      h(Switch, { label: t('settings.hifiEnabled'), value: prefs.hifiEnabled, onChange: function (value) { mpHifiReset(); patchPrefs({ hifiEnabled: value }) } }),
     ),
     h(
       SetRow,
@@ -249,7 +249,7 @@ function HifiSettings() {
     h(
       SetRow,
       { key: 'hifi-exclusive', label: t('settings.hifiExclusive'), desc: t('settings.hifiExclusiveDesc') },
-      h(Switch, { value: prefs.hifiExclusive, onChange: function (value) { pushConfig({ hifiExclusive: value }) } }),
+      h(Switch, { label: t('settings.hifiExclusive'), value: prefs.hifiExclusive, onChange: function (value) { pushConfig({ hifiExclusive: value }) } }),
     ),
     h(
       SetRow,
@@ -277,7 +277,7 @@ function HifiSettings() {
     h(
       SetRow,
       { key: 'hifi-software-volume', label: t('settings.hifiSoftwareVolume'), desc: t('settings.hifiSoftwareVolumeDesc') },
-      h(Switch, { value: prefs.hifiSoftwareVolume, onChange: function (value) { pushConfig({ hifiSoftwareVolume: value }) } }),
+      h(Switch, { label: t('settings.hifiSoftwareVolume'), value: prefs.hifiSoftwareVolume, onChange: function (value) { pushConfig({ hifiSoftwareVolume: value }) } }),
     ),
   ]
 

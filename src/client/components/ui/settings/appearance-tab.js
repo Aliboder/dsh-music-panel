@@ -31,6 +31,7 @@ function createAppearanceTab(deps) {
           desc: t('settings.composerListButtonDesc'),
         },
         h(Switch, {
+          label: t('settings.composerListButton'),
           value: prefs.composerListButton !== false,
           onChange: function (value) {
             patchPrefs({ composerListButton: value })

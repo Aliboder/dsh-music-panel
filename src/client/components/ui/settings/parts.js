@@ -13,7 +13,7 @@ function settingsPageHead(titleKey, meta) {
 function settingsGroup(key, labelKey, rows, foot, action) {
   return h(
     'section',
-    { key: 'group-' + key, className: 'mp-set-group' },
+    { key: 'group-' + key, 'data-setting': labelKey, className: 'mp-set-group' },
     h(
       'div',
       { className: 'mp-set-group-head' },

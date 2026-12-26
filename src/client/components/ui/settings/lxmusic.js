@@ -49,7 +49,7 @@ function LxMusicCard(props) {
   var platformLabels = state ? state.platforms.map(function (id) {
     return { value: id, label: lxPlatformName(id) }
   }) : []
-  return h('section', { className: 'mp-set-card mp-lx-card', 'aria-busy': busy },
+  return h('section', { 'data-setting': 'lx.name', className: 'mp-set-card mp-lx-card', 'aria-busy': busy },
     h('div', { className: 'mp-set-card-head' },
       h('div', { className: 'mp-set-card-title' }, icon('music', 13), t('lx.name')),
       h(Switch, {

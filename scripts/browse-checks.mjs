@@ -78,7 +78,7 @@ async function mountLibrary(page) {
 
 async function inspect(page) {
   return page.evaluate(() => {
-    const selector = '.mpv3-topbar,.mpv3-viewbar,.mpv3-scroll,.mpv3-content,.mpv3-page-head,.mpv3-hero,.mpv3-row,.mpv3-entity-row,.mpv3-tab-strip,.mpv3-grid,.mpv3-podcast-toolbar,.mp-sheet-body,.mp-set-row,.mpv3-stats-line'
+    const selector = '.mpv3-topbar,.mpv3-viewbar,.mpv3-scroll,.mpv3-content,.mpv3-page-head,.mpv3-hero,.mpv3-row,.mpv3-entity-row,.mpv3-tab-strip,.mpv3-grid,.mpv3-podcast-toolbar,.mp-sheet-body,.mp-settings-results,.mp-settings-find,.mp-setting-result,.mp-set-row,.mpv3-stats-line'
     const overflow = [...document.querySelectorAll(selector)].filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 2).map(e=>e.className + ' +' + (e.scrollWidth - e.clientWidth))
     return { text: document.querySelector('.mpv3-content')?.innerText.trim().replace(/\s+/g,' ').slice(0,50), overflow: [...new Set(overflow)] }
   })
@@ -87,6 +87,52 @@ async function inspect(page) {
 // 等待路由更新、布局测量与异步模拟响应，避免把前一页当成本页。
 async function settle(page) {
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => done())))))
+}
+
+async function checkSettingsSearch(page, width) {
+  const field = page.locator('.mp-settings-field input')
+  const body = page.locator('.mp-sheet-body')
+  const hit = body.locator('.is-setting-hit')
+  await field.fill('automix')
+  await page.locator('.mp-setting-result').first().waitFor()
+  assert.equal(await body.isVisible(), false)
+  assert.deepEqual((await inspect(page)).overflow, [])
+  await field.press('Enter')
+  await hit.waitFor()
+  assert.match(await hit.innerText(), /智能混音/)
+  assert.equal(await hit.locator('[role=switch]').isDisabled(),true,'查找不应打开过渡或自动混音')
+  assert.ok(await hit.evaluate(el => {
+    const section = el.closest('[data-setting]')
+    const head = document.querySelector('.mp-sheet-body>.mp-set-page-head')
+    return section.querySelector('.mp-set-row').getBoundingClientRect().top >= head.getBoundingClientRect().bottom
+  }), width + 'px 下跳转到智能混音要保留前置开关')
+  await page.keyboard.press('Control+f')
+  assert.ok(await field.evaluate(el => el === document.activeElement))
+  await field.fill('没有这项设置')
+  await page.locator('.mp-settings-results .mpv3-empty').waitFor()
+  await field.press('Escape')
+  await body.waitFor()
+  assert.equal(await field.inputValue(), '')
+  await field.fill('歌词')
+  await field.press('ArrowDown')
+  assert.ok(await page.locator('.mp-setting-result').first().evaluate(el => el === document.activeElement))
+  await page.keyboard.press('Escape')
+  await body.waitFor()
+  await field.fill('FPS')
+  await page.locator('.mp-setting-result').first().click()
+  await hit.filter({hasText:'帧率'}).waitFor()
+  await field.fill('定时')
+  await field.press('Enter')
+  await hit.filter({hasText:'定时'}).waitFor()
+  assert.ok(await hit.evaluate(el => {
+    const box = el.getBoundingClientRect()
+    const parent = el.closest('.mp-sheet-body')
+    return box.bottom <= parent.getBoundingClientRect().bottom + 1 && box.top >= parent.querySelector('.mp-set-page-head').getBoundingClientRect().bottom
+  }), width + 'px 应滚到目标行')
+  await field.fill('清空插件')
+  await field.press('Enter')
+  await body.waitFor()
+  assert.equal(await page.locator('.mp-data-danger.is-setting-hit').count(), 1, '仅定位危险操作，不触发确认框')
 }
 
 async function checkSearchLayout(page) {
@@ -331,6 +377,7 @@ export async function checkPages(page) {
       assert.deepEqual((await inspect(page)).overflow, [], width + 'px ' + tab)
       await body.evaluate(el => { el.scrollTop = 240 })
     }
+    await checkSettingsSearch(page, width)
     await page.evaluate(() => settingsTab(null))
     await page.waitForSelector('.mp-sheet-body', { state:'detached' })
   }

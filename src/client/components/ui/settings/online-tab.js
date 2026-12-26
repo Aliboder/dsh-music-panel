@@ -5,6 +5,13 @@
  * 其余依赖都是「当前在线状态」与导航表单草稿。
  */
 
+// 搜索和实际卡片都只列出宿主已注册、支持登录的平台。
+function mpSettingsProviders() {
+  return availableSources().filter(function (provider) {
+    return provider !== 'local' && (supports(provider, 'loginQr') || supports(provider, 'loginPassword'))
+  })
+}
+
 /**
  * @param {{online: object, busy: boolean, navForm: object, navOpen: string, setNavOpen: Function}} deps
  */
@@ -28,11 +35,7 @@ function createOnlineTab(deps) {
 
   function onlineTab() {
     var providers = online.providers || {}
-    // Only platforms that declare a sign-in flow get a card here; the list comes
-    // from whatever the host registered, so a new platform needs no client edit.
-    var ids = availableSources().filter(function (provider) {
-      return provider !== 'local' && (supports(provider, 'loginQr') || supports(provider, 'loginPassword'))
-    })
+    var ids = mpSettingsProviders()
     var logged = ids.filter(function (provider) {
       return providers[provider] && providers[provider].loggedIn === true
     }).length
@@ -49,7 +52,7 @@ function createOnlineTab(deps) {
       var busy = form.phase === 'loading'
       return h(
         'div',
-        { key: provider, className: cx('mp-online-card', 'is-navidrome', info.loggedIn === true && 'is-logged', open === true && info.loggedIn !== true && 'is-expanded') },
+        { key: provider, 'data-setting': 'provider:' + provider, className: cx('mp-online-card', 'is-navidrome', info.loggedIn === true && 'is-logged', open === true && info.loggedIn !== true && 'is-expanded') },
         h(
           'div',
           { className: 'mp-online-card-head' },
@@ -199,7 +202,7 @@ function createOnlineTab(deps) {
       if (provider === 'navidrome') return navidromeCard(info, navForm, navOpen, setNavOpen)
       return h(
         'div',
-        { key: provider, className: cx('mp-online-card', 'is-' + provider, info.loggedIn === true && 'is-logged') },
+        { key: provider, 'data-setting': 'provider:' + provider, className: cx('mp-online-card', 'is-' + provider, info.loggedIn === true && 'is-logged') },
         h(
           'div',
           { className: 'mp-online-card-head' },
@@ -266,7 +269,7 @@ function createOnlineTab(deps) {
       settingsPageHead('v2.online', t('online.loggedCount', { n: logged, total: ids.length })),
       h(SettingsNowPlayingCard, { key: 'now-playing' }),
       h(LxMusicSettings, { key: 'lxmusic' }),
-      h('div', { key: 'accounts-head', className: 'mp-set-label' }, t('online.groupAccounts')),
+      h('div', { key: 'accounts-head', 'data-setting': 'online.groupAccounts', className: 'mp-set-label' }, t('online.groupAccounts')),
       h('div', { key: 'grid', className: 'mp-online-grid' }, ids.map(card)),
       h(
         'div',

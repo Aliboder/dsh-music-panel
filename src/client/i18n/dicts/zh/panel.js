@@ -5,6 +5,11 @@
  */
 
 var MP_I18N_ZH_PANEL = {
+    'settings.find': "搜索设置",
+    'settings.findCount': "{n} 项结果",
+    'settings.noHits': "没有匹配的设置",
+    'settings.trySearch': "试试「音质」「歌词」或「定时」。",
+    'settings.automixRequiresTransition': "开启上方的「过渡」后，可以按歌曲节奏自动衔接。",
     'p3.libraryLoadFailed': "暂时无法读取本地曲库",
     'p3.libraryLoadHint': "请稍后重试。如果仍然无法加载，请检查 DSH 是否正常运行。",
     'p3.libraryStale': "曲库刷新失败，仍显示上次的结果。",

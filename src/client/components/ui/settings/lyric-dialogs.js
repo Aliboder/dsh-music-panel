@@ -133,6 +133,7 @@ function createLyricDialogs(deps) {
           SetRow,
           { key: 'filter-copyright', label: t('settings.lyricFilterCopyright'), desc: t('settings.lyricFilterCopyrightDesc') },
           h(Switch, {
+            label: t('settings.lyricFilterCopyright'),
             value: lyricFilterPresets().indexOf('copyright') >= 0,
             onChange: function (value) {
               toggleLyricFilterPreset('copyright', value)
@@ -143,6 +144,7 @@ function createLyricDialogs(deps) {
           SetRow,
           { key: 'filter-source', label: t('settings.lyricFilterSource') },
           h(Switch, {
+            label: t('settings.lyricFilterSource'),
             value: lyricFilterPresets().indexOf('lyricSource') >= 0,
             onChange: function (value) {
               toggleLyricFilterPreset('lyricSource', value)

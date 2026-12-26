@@ -517,6 +517,14 @@ function ComponentGallery(props) {
         }, h(QueueManagerButton, { snap: { index: -1, queue: [] } }),
           h(QueueManagerButton, { snap: { index: 0, queue: [{ path: 'online:demo:1', title: 'Demo', onlineProvider: 'demo', onlineId: '1' }] } })),
         h(GalleryCase, {
+            title: t('settings.find'), adapter: 'SettingsSearchResults', wide: true,
+            code: "h(SettingsSearchResults, { hits, onPick })",
+        }, h(SettingsSearchResults, { hits: mpLibraryTools().searchSettings(mpSettingsEntries(), 'fps', LANG), onPick: function () {} })),
+        h(GalleryCase, {
+            title: t('p3.searchTitle', { q: 'Demo' }), adapter: 'P3SearchMatch', wide: true,
+            code: "h(P3SearchMatch, { name, subtitle, round: true, onClick })",
+        }, h(P3SearchMatch, { name: 'Demo', subtitle: t('v2.lyrics'), round: true, onClick: function () {} })),
+        h(GalleryCase, {
             title: t('quality.style'), adapter: 'StyleQualityRows', wide: true,
             code: "h(StyleQualityRows, { prefs, styleId, patch })",
         }, h(StyleQualityRows, { prefs: qualityPrefs, styleId: 'tune', patch: setQualityPrefs })),

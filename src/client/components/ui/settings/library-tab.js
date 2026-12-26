@@ -124,7 +124,7 @@ function createLibraryTab(deps) {
       ),
       h(
         'section',
-        { key: 'folders', className: 'mp-set-card' },
+        { key: 'folders', 'data-setting': 'settings.foldersTitle', className: 'mp-set-card' },
         h(
           'div',
           { className: 'mp-set-card-head' },
@@ -177,7 +177,7 @@ function createLibraryTab(deps) {
       ),
       h(
         'section',
-        { key: 'scan', className: 'mp-set-card' },
+        { key: 'scan', 'data-setting': 'settings.scanSettings', className: 'mp-set-card' },
         h(
           'div',
           { className: 'mp-set-card-head' },
@@ -214,7 +214,7 @@ function createLibraryTab(deps) {
       ),
       h(
         'section',
-        { key: 'trash', className: 'mp-set-card' },
+        { key: 'trash', 'data-setting': 'v2.trash', className: 'mp-set-card' },
         h(
           'div',
           { className: 'mp-set-card-head' },

@@ -5,13 +5,13 @@
  */
 
 var SETTINGS_TABS = [
-  { key: 'appearance', label: 'settings.tabAppearance', glyph: 'settings' },
+  { key: 'appearance', group: 'settings.navDisplay', label: 'settings.tabAppearance', glyph: 'settings' },
   { key: 'lyrics', label: 'v2.lyrics', glyph: 'note' },
   { key: 'playback', label: 'settings.tabPlayback', glyph: 'equalizer' },
-  { key: 'online', label: 'settings.tabOnline', glyph: 'refresh' },
+  { key: 'online', group: 'settings.navContent', label: 'settings.tabOnline', glyph: 'refresh' },
   { key: 'library', label: 'settings.tabLibrary', glyph: 'folder' },
   { key: 'cache', label: 'settings.tabStorage', glyph: 'trash' },
-  { key: 'about', label: 'settings.tabAbout', glyph: 'info' },
+  { key: 'about', group: 'settings.navAbout', label: 'settings.tabAbout', glyph: 'info' },
 ]
 
 // The lyric page's groups, Folia's order plus the plugin's own group last.
@@ -69,6 +69,30 @@ function SettingsSheet(props) {
       else if (box.bottom > bounds.bottom) nav.scrollTop += box.bottom - bounds.bottom + 4
     }
   }, [tab, props.open, galleryOpen])
+  // 搜索目标在切页后、绘制前消费一次。再次访问同一页不重复定位。
+  var pendingSetting = useRef(null)
+  var [jump, setJump] = useState(0)
+  function goToSetting(hit) {
+    pendingSetting.current = hit
+    setTab(hit.sectionId)
+    setJump(function (n) { return n + 1 })
+  }
+  useLayoutEffect(function () {
+    var hit = pendingSetting.current
+    if (!hit || hit.sectionId !== tab || !contentScrollRef.current) return
+    pendingSetting.current = null
+    return mpRevealSetting(contentScrollRef.current, hit)
+  }, [jump, tab, props.open, galleryOpen])
+  function findSetting(event) {
+    if (galleryOpen || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'f') return
+    if (!event.currentTarget.contains(event.target)) return
+    var field = event.currentTarget.querySelector('.mp-settings-field input')
+    if (!field) return
+    event.preventDefault()
+    event.stopPropagation()
+    field.focus()
+    field.select()
+  }
   var cachePair = useState(null)
   var builtinLoudness =
     typeof window !== 'undefined' &&
@@ -472,6 +496,7 @@ function SettingsSheet(props) {
           desc: t(prefs.autoUseBestLyric === false ? 'settings.lyricAutoBestOff' : 'settings.lyricAutoBestDesc'),
         },
         h(Switch, {
+          label: t('settings.lyricAutoBest'),
           value: prefs.autoUseBestLyric !== false,
           onChange: function (value) {
             patchPrefs({ autoUseBestLyric: value })
@@ -504,6 +529,7 @@ function SettingsSheet(props) {
           desc: t('settings.lyricKeepProviderWordTimingDesc'),
         },
         h(Switch, {
+          label: t('settings.lyricKeepProviderWordTiming'),
           value: prefs.lyricKeepProviderWordTiming !== false,
           onChange: function (value) {
             patchPrefs({ lyricKeepProviderWordTiming: value })
@@ -592,6 +618,7 @@ function SettingsSheet(props) {
         SetRow,
         { key: 'tr', label: t('page.translation') },
         h(Switch, {
+          label: t('page.translation'),
           value: prefs.showTranslation === true,
           onChange: function (value) {
             patchPrefs({ showTranslation: value })
@@ -606,6 +633,7 @@ function SettingsSheet(props) {
           desc: t(subtitleBackgroundApplies ? 'settings.subtitleOverlayBackgroundDesc' : 'settings.subtitleOverlayBackgroundUnsupported'),
         },
         h(Switch, {
+          label: t('settings.subtitleOverlayBackground'),
           value: prefs.subtitleOverlayBackground !== false,
           disabled: !subtitleBackgroundApplies,
           onChange: function (value) {
@@ -618,6 +646,7 @@ function SettingsSheet(props) {
         SetRow,
         { key: 'composer-lyrics', label: t('settings.composerLyrics') },
         h(Switch, {
+          label: t('settings.composerLyrics'),
           value: prefs.composerLyrics === true,
           onChange: function (value) {
             patchPrefs({ composerLyrics: value })
@@ -633,6 +662,7 @@ function SettingsSheet(props) {
           desc: t('settings.composerTranslationDesc'),
         },
         h(Switch, {
+          label: t('settings.composerTranslation'),
           value: prefs.composerTranslation !== false,
           onChange: function (value) {
             patchPrefs({ composerTranslation: value })
@@ -797,14 +827,8 @@ function SettingsSheet(props) {
   function settingsNavItems() {
     var items = []
     SETTINGS_TABS.forEach(function (item, index) {
-      var groupLabel = index === 0
-        ? 'settings.navDisplay'
-        : index === 3
-          ? 'settings.navContent'
-          : index === 6
-            ? 'settings.navAbout'
-            : null
-      if (groupLabel !== null) {
+      var groupLabel = item.group
+      if (groupLabel) {
         items.push(h('div', { key: 'nav-group-' + String(index), className: 'mp-sheet-nav-group' }, t(groupLabel)))
       }
       items.push(h(
@@ -823,6 +847,7 @@ function SettingsSheet(props) {
             setTab(SETTINGS_TABS[next].key)
           },
           onClick: function () {
+            if (item.key === tab) setJump(function (n) { return n + 1 })
             setTab(item.key)
           },
         },
@@ -853,7 +878,7 @@ function SettingsSheet(props) {
     { headless: true, onClose: props.onClose, className: 'mp-kit-sheet' },
     h(
       'div',
-      { className: 'mp-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('page.settings') },
+      { className: 'mp-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('page.settings'), onKeyDown: findSetting },
       galleryOpen
         ? h(ComponentGallery, {
             key: 'gallery',
@@ -862,10 +887,10 @@ function SettingsSheet(props) {
             },
           })
         : [
+            h(SettingsFinder, { key: 'finder-' + tab + '-' + jump, providers: online.providers, onPick: goToSetting }),
             h(
               'div',
               { key: 'nav', ref: settingsNavRef, className: 'mp-sheet-nav', role: 'navigation', 'aria-label': t('page.settings') },
-              h('div', { className: 'mp-sheet-title' }, t('page.settings')),
               settingsNavItems(),
             ),
             h(P3TabStrip, {
@@ -873,18 +898,7 @@ function SettingsSheet(props) {
               label: t('page.settings'), onChange: setTab,
               items: SETTINGS_TABS.map(function (item) { return { value: item.key, label: t(item.label) } }),
             }),
-            h(
-              'button',
-              {
-                key: 'close',
-                type: 'button',
-                className: 'mp-sheet-close',
-                title: t('v2.close'),
-                'aria-label': t('v2.close'),
-                onClick: props.onClose,
-              },
-              icon('x', 16),
-            ),
+            h(IconButton, { key: 'close', className: 'mp-sheet-close', icon: 'x', title: t('v2.close'), onClick: props.onClose }),
             h('div', { key: 'body', ref: contentScrollRef, className: 'mp-sheet-body' }, body, resetDialog()),
           ],
     ),

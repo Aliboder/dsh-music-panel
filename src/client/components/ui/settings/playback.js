@@ -47,17 +47,16 @@ function playbackTab(scope) {
           },
         }),
       ),
-      crossfadeOn
-        ? h(SetRow, {
-            key: 'automix',
-            label: t('settings.automix'),
-            desc: t('settings.automixHint'),
-          }, h(Switch, {
-            label: t('settings.automix'),
-            value: prefs.automixEnabled === true,
-            onChange: function (value) { patchPrefs({ automixEnabled: value }) },
-          }))
-        : null,
+      h(SetRow, {
+        key: 'automix',
+        label: t('settings.automix'),
+        desc: t(crossfadeOn ? 'settings.automixHint' : 'settings.automixRequiresTransition'),
+      }, h(Switch, {
+        label: t('settings.automix'),
+        disabled: !crossfadeOn,
+        value: crossfadeOn && prefs.automixEnabled === true,
+        onChange: function (value) { patchPrefs({ automixEnabled: value }) },
+      })),
       crossfadeOn && !prefs.automixEnabled
         ? h(
             SetRow,
@@ -181,6 +180,7 @@ function playbackTab(scope) {
           desc: t('settings.playbackFadeHint'),
         },
         h(Switch, {
+          label: t('settings.playbackFade'),
           value: prefs.playbackFade !== false,
           onChange: function (value) {
             patchPrefs({ playbackFade: value })
@@ -219,6 +219,7 @@ function playbackTab(scope) {
           desc: t('settings.autoSkipUnplayableDesc'),
         },
         h(Switch, {
+          label: t('settings.autoSkipUnplayable'),
           value: prefs.autoSkipUnplayable === true,
           onChange: function (value) { patchPrefs({ autoSkipUnplayable: value }) },
         }),
@@ -231,6 +232,7 @@ function playbackTab(scope) {
           desc: t('settings.shuffleRoundNoRepeatDesc'),
         },
         h(Switch, {
+          label: t('settings.shuffleRoundNoRepeat'),
           value: prefs.shuffleRoundNoRepeat === true,
           onChange: function (value) { patchPrefs({ shuffleRoundNoRepeat: value }) },
         }),
@@ -243,6 +245,7 @@ function playbackTab(scope) {
           desc: t('settings.preventSleepDesc') + (wakeLockAvailable ? '' : ' ' + t('settings.preventSleepUnsupported')),
         },
         h(Switch, {
+          label: t('settings.preventSleep'),
           value: prefs.preventSleepDuringPlayback === true,
           disabled: !wakeLockAvailable,
           onChange: function (value) {
@@ -272,6 +275,7 @@ function playbackTab(scope) {
         SetRow,
         { key: 'resume', label: t('settings.resumeOnStart') },
         h(Switch, {
+          label: t('settings.resumeOnStart'),
           value: prefs.resumeOnStart === true,
           onChange: function (value) { patchPrefs({ resumeOnStart: value }) },
         }),
@@ -286,6 +290,7 @@ function playbackTab(scope) {
           desc: t('settings.autoResumeHint'),
         },
         h(Switch, {
+          label: t('settings.autoResume'),
           value: prefs.autoResume === true,
           disabled: prefs.resumeOnStart !== true,
           onChange: function (value) { patchPrefs({ autoResume: value }) },
@@ -295,6 +300,7 @@ function playbackTab(scope) {
         SetRow,
         { key: 'per', label: t('settings.rememberPerTrack') },
         h(Switch, {
+          label: t('settings.rememberPerTrack'),
           value: prefs.rememberPerTrack === true,
           onChange: function (value) { patchPrefs({ rememberPerTrack: value }) },
         }),
@@ -326,6 +332,7 @@ function playbackTab(scope) {
           desc: t('settings.playbackReportsHint') + (reportSupported ? '' : ' ' + t('settings.playbackReportsUnavailable')),
         },
         h(Switch, {
+          label: t('settings.playbackReports'),
           value: prefs.playbackReports === true,
           onChange: function (value) { patchPrefs({ playbackReports: value }) },
         }),

@@ -31,7 +31,7 @@ function AboutUpdateCard() {
   else if (update.phase === 'ready') status = t('update.upToDate')
   // 版本信息用 About 页的既有信息表（mp-about-rows），操作项走设置页的标准卡片，
   // 这样和同页其他选项一样有卡片内的 14px 横向留白，不会贴着边框。
-  return h('div', { key: 'update', className: 'mp-about-update' },
+  return h('div', { key: 'update', 'data-setting': 'update.current', className: 'mp-about-update' },
     h('div', { key: 'info', className: 'mp-about-rows' },
       h('div', { className: 'mp-about-row' }, h('span', null, t('update.current')), h('strong', null, update.current || APP_VERSION)),
       h('div', { className: 'mp-about-row' }, h('span', null, t('update.latest')), h('strong', null, update.latest || '—')),
@@ -46,6 +46,7 @@ function AboutUpdateCard() {
           status !== '' ? h('div', { key: 'update-status', className: 'mp-set-desc mp-about-update-status' }, status) : null,
           h(SetRow, { key: 'update-auto', label: t('update.auto'), desc: t('update.autoDesc') },
             h(Switch, {
+              label: t('update.auto'),
               value: config.updateCheck !== false,
               onChange: function (value) { void saveHostConfig({ updateCheck: value }) },
             }),
@@ -71,7 +72,7 @@ function aboutTab(scope) {
   var setGalleryOpen = scope.setGalleryOpen
     var kit = typeof hostKitState === 'function' ? hostKitState() : { state: hostUi ? 'native' : 'fallback', missing: [] }
     return [
-      settingsPageHead('v2.about', 'v' + APP_VERSION),
+      settingsPageHead('v2.about'),
       h(
         'div',
         { key: 'card', className: 'mp-about-card' },

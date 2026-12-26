@@ -5,6 +5,11 @@
  */
 
 var MP_I18N_EN_PANEL = {
+    'settings.find': "Search settings",
+    'settings.findCount': "{n} results",
+    'settings.noHits': "No matching settings",
+    'settings.trySearch': "Try lyrics, quality, or timer.",
+    'settings.automixRequiresTransition': "Turn on transitions above to enable Automix.",
     'p3.libraryLoadFailed': "Couldn’t load the local library",
     'p3.libraryLoadHint': "Try again in a moment. If the problem persists, check that DSH is running.",
     'p3.libraryStale': "Couldn’t refresh the library. Showing previous results.",

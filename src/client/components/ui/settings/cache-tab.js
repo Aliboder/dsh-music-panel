@@ -237,6 +237,7 @@ function createCacheTab(deps) {
         SetRow,
         { key: 'cache-enable', label: t('data.cacheEnable'), desc: t('data.cacheEnableDesc') },
         h(Switch, {
+          label: t('data.cacheEnable'),
           value: prefs.onlineCacheEnabled === true,
           onChange: function (value) {
             patchPrefs({ onlineCacheEnabled: value })
@@ -331,6 +332,7 @@ function createCacheTab(deps) {
         SetRow,
         { key: 'watch-folders', label: t('data.watchEnable'), desc: t('data.watchEnableDesc') },
         h(Switch, {
+          label: t('data.watchEnable'),
           value: config.watchFolders === true,
           onChange: function (value) {
             void saveHostConfig({ watchFolders: value })
@@ -380,7 +382,7 @@ function createCacheTab(deps) {
       h('div', { key: 'reset-head', className: 'mp-set-label' }, t('data.groupDanger')),
       h(
         'div',
-        { key: 'danger', className: 'mp-data-danger' },
+        { key: 'danger', 'data-setting': 'data.groupDanger', className: 'mp-data-danger' },
         h('div', { className: 'mp-data-danger-title' }, t('data.resetTitle')),
         h('p', { className: 'mp-data-danger-desc' }, t('data.resetHint')),
         h(
