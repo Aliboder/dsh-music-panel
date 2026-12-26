@@ -5,6 +5,8 @@
  */
 
 var MP_I18N_EN_ONLINE = {
+    'online.noAccounts': "No sign-in options available",
+    'online.credentialsRequired': "Enter your username and password.",
     'online.settingsHint': 'Sign in for more tracks; playback quality lives under Playback control. Cookies stay on this machine.',
     'online.loggedCount': '{n} of {total} signed in',
     'online.groupAccounts': 'Platform accounts',

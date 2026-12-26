@@ -40,3 +40,4 @@ export { acceptsAutomaticMetadataCandidate } from '../../folia/src/services/onli
 export { createLocalMetadataCoverLane } from '../../folia/src/services/localMetadataCoverLane'
 export { localCollectionCoverKey, resolveLocalCollectionCover, resolveLocalCollectionPosterFolder, buildCoverPicks } from '../../folia/src/library/core/collection/cover/localCollectionCover'
 export { buildSettingsSearchEntries, searchSettings } from '../../folia/src/components/modal/settings/navigation/settingsNavSearch'
+export { orderRows, rowStatus } from '../../folia/src/components/login/platformRows'

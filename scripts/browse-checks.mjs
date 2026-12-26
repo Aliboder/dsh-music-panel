@@ -78,7 +78,7 @@ async function mountLibrary(page) {
 
 async function inspect(page) {
   return page.evaluate(() => {
-    const selector = '.mpv3-topbar,.mpv3-viewbar,.mpv3-scroll,.mpv3-content,.mpv3-page-head,.mpv3-hero,.mpv3-row,.mpv3-entity-row,.mpv3-tab-strip,.mpv3-grid,.mpv3-podcast-toolbar,.mp-sheet-body,.mp-settings-results,.mp-settings-find,.mp-setting-result,.mp-set-row,.mpv3-stats-line'
+    const selector = '.mpv3-topbar,.mpv3-viewbar,.mpv3-scroll,.mpv3-content,.mpv3-page-head,.mpv3-hero,.mpv3-row,.mpv3-entity-row,.mpv3-tab-strip,.mpv3-grid,.mpv3-podcast-toolbar,.mp-sheet-body,.mp-online-card,.mp-settings-results,.mp-settings-find,.mp-setting-result,.mp-set-row,.mpv3-stats-line'
     const overflow = [...document.querySelectorAll(selector)].filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 2).map(e=>e.className + ' +' + (e.scrollWidth - e.clientWidth))
     return { text: document.querySelector('.mpv3-content')?.innerText.trim().replace(/\s+/g,' ').slice(0,50), overflow: [...new Set(overflow)] }
   })
@@ -87,6 +87,51 @@ async function inspect(page) {
 // 等待路由更新、布局测量与异步模拟响应，避免把前一页当成本页。
 async function settle(page) {
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => done())))))
+}
+
+async function checkAccountSettings(page) {
+  await page.evaluate(() => {
+    const before = window.fetch
+    window.restoreAccountTest = () => { window.fetch = before }
+    window.fetch = async url => {
+      if (!new URL(url, location.href).pathname.endsWith('/online/providers')) return before(url)
+      const providers = {}
+      for (const id of ['qq', 'bodian', 'navidrome', 'fnmusic', 'kugouLite', 'qishui', 'netease']) {
+        providers[id] = {
+          id, name: id, configured: false, loggedIn: id === 'kugouLite',
+          nickname: id === 'kugouLite' ? '很长的账号昵称'.repeat(10) : '',
+          status: id === 'bodian' ? 'unknown' : 'anonymous',
+          error: id === 'qq' ? 'auth-required' : '',
+          capabilities: id === 'navidrome' || id === 'fnmusic' ? {loginPassword:true} : {loginQr:true},
+        }
+      }
+      return Response.json({ok:true, providers})
+    }
+  })
+  const rows = page.locator('.mp-online-grid .mp-online-card')
+  const field = page.locator('.mp-settings-field input')
+  await page.locator('.mp-online-empty button').click()
+  await rows.nth(6).waitFor()
+  assert.match(await rows.filter({hasText:'QQ'}).innerText(), /登录已过期/)
+  assert.equal(await rows.filter({hasText:'正在确认'}).locator('button').count(),0)
+  assert.deepEqual((await inspect(page)).overflow, [])
+  await field.fill('飞牛')
+  await field.press('Enter')
+  const target = page.locator('.mp-online-card.is-setting-hit')
+  await target.locator('.mp-online-connect-btn').waitFor()
+  assert.equal(await target.getAttribute('data-setting'), 'provider:fnmusic')
+  await target.locator('.mp-online-connect-btn').click()
+  const address = page.locator('.mp-online-card.is-expanded input[type=url]')
+  await settle(page)
+  assert.ok(await address.evaluate(el => el === document.activeElement))
+  await address.fill('test-server')
+  await page.locator('.mp-online-card.is-expanded .mp-navidrome-footer button').last().click()
+  assert.match(await page.locator('.mp-online-error').innerText(), /用户名和密码/)
+  await field.fill('fps')
+  await field.press('Escape')
+  assert.equal(await address.inputValue(), 'test-server', '查找设置不能清空服务器草稿')
+  assert.deepEqual((await inspect(page)).overflow, [])
+  await page.evaluate(() => window.restoreAccountTest())
 }
 
 async function checkSettingsSearch(page, width) {
@@ -375,6 +420,10 @@ export async function checkPages(page) {
       await body.waitFor()
       assert.equal(await body.evaluate(el => el.scrollTop), 0, tab + ' 应从顶部打开')
       assert.deepEqual((await inspect(page)).overflow, [], width + 'px ' + tab)
+      if (tab === 'online') await checkAccountSettings(page)
+      if (tab === 'about') {
+        assert.doesNotMatch(await body.innerText(), /已是最新版本/, '缺失线上版本号时不能宣称已是最新')
+      }
       await body.evaluate(el => { el.scrollTop = 240 })
     }
     await checkSettingsSearch(page, width)

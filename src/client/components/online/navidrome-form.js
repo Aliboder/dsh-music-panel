@@ -62,7 +62,7 @@ function useNavidromeForm(provider) {
       return
     }
     if (username === '' || password === '') {
-      setError(t('online.accountHint'))
+      setError(t('online.credentialsRequired'))
       return
     }
     setPhase('loading')

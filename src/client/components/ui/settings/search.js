@@ -62,7 +62,7 @@ function mpSettingsEntries() {
       var group = { id: keys[0], titleKey: keys[0] }
       var labels = keys.slice(1)
       if (group.id === 'online.groupAccounts') {
-        mpSettingsProviders().forEach(function (id) { labels.push('provider:' + id) })
+        mpSettingsAccounts().forEach(function (row) { labels.push('provider:' + row.providerId) })
       }
       labels.forEach(function (id) { rows.push({ id: id, labelKey: id, group: group }) })
     })
@@ -93,7 +93,7 @@ function mpRevealSetting(body, hit) {
   // 整组放得下时保留前置开关，否则将目标行放在可视区中间。
   var top = head ? head.offsetHeight : 0
   var available = body.clientHeight - top
-  var wholeGroup = group !== body && group.offsetHeight + 24 <= available
+  var wholeGroup = group !== body && group.contains(el) && group.offsetHeight + 24 <= available
   var start = wholeGroup ? group : el
   var inset = wholeGroup ? 12 : Math.max(12, (available - el.offsetHeight) / 2)
   var offset = start.getBoundingClientRect().top - body.getBoundingClientRect().top

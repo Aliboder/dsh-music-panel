@@ -5,6 +5,7 @@
  */
 
 var MP_I18N_EN_ABOUT = {
+    'update.unknown': "The latest version is unavailable.",
     'about.tagline': 'Local and online music, one panel.',
     'about.version': 'Version',
     'about.project': 'Project',

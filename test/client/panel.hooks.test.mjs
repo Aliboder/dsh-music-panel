@@ -82,12 +82,12 @@ assert.equal(
 
 assert.equal((source.match(/useNavidromeForm\('fnmusic'\)/g) || []).length, 1,
   'FnMusic gets a separate form at the SettingsSheet level')
-assert.match(source, /navidromeCard\(info, deps.fnForm, deps.fnPair\[0\], deps.fnPair\[1\]\)/)
+assert.match(source, /navidromeCard\(info, status, deps.fnForm, deps.fnPair\[0\], deps.fnPair\[1\]\)/)
 
 // ── 3. the navidrome card takes the form as a parameter ───────────────────
 assert.match(
   source,
-  /function navidromeCard\(info, form, open, setOpen\)/,
+  /function navidromeCard\(info, status, form, open, setOpen\)/,
   'navidromeCard must receive the form and open state from its caller instead of creating its own state',
 )
 

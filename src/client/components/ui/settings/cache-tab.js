@@ -359,7 +359,7 @@ function createCacheTab(deps) {
     ]
 
     return [
-      settingsPageHead('v2.dataTab'),
+      settingsPageHead('settings.tabStorage'),
       settingsGroup('mediaCache', 'data.groupMedia', mediaRows),
       settingsGroup(
         'cacheDetails',

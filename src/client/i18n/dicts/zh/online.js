@@ -5,6 +5,8 @@
  */
 
 var MP_I18N_ZH_ONLINE = {
+    'online.noAccounts': "暂无可登录的平台",
+    'online.credentialsRequired': "请填写用户名和密码",
     'online.settingsHint': '登录后可播放更多曲目；音质在「播放控制」里设置。Cookie 只保存在本机。',
     'online.loggedCount': '已登录 {n} / {total}',
     'online.groupAccounts': '平台账号',

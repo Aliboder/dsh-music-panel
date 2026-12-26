@@ -116,7 +116,7 @@ function createLibraryTab(deps) {
           })
     return [
       settingsPageHead(
-        'v2.library',
+        'settings.tabLibrary',
         t('settings.scannedTracks', { n: (library.tracks || []).length })
           + ((library.warnings || []).length > 0
             ? ' · ' + t('settings.scanWarnings', { n: library.warnings.length })

@@ -154,7 +154,7 @@ function createAppearanceTab(deps) {
       perfResult ? h('div', { key: 'perf-check-result', className: 'mp-set-hint-line' }, perfSummary(perfResult)) : null,
     ]
     return [
-      settingsPageHead('v2.appearance', t('settings.appearanceMeta')),
+      settingsPageHead('settings.tabAppearance', t('settings.appearanceMeta')),
       settingsGroup('composer', 'settings.groupComposer', composerRows, t('settings.composerGroupHint')),
       settingsGroup('performance', 'settings.performance', perfRows),
       settingsGroup('look', 'settings.groupPlayerLook', lookRows, t('settings.appearancePlayerHint')),

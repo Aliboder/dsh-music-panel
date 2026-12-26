@@ -178,7 +178,9 @@ test('search history is covered by the music. prefs clear scope', () => {
 })
 test('settings pages share page heads, grouped cards and disclosures', () => {
   assert.match(source, /function settingsPageHead\(titleKey, meta\)/)
-  for (const key of ['v2.appearance', 'v2.lyrics', 'v2.playback', 'v2.online', 'v2.library', 'v2.dataTab', 'v2.about']) {
+  const tabs = runInNewContext(source.match(/var SETTINGS_TABS = (\[[\s\S]+?\n\])/)[1])
+  assert.equal(tabs.length, 7)
+  for (const { label: key } of tabs) {
     assert.match(source, new RegExp("settingsPageHead\\(\\s*'" + key.replace(/\./g, '\\.') + "'"), 'page head: ' + key)
   }
   assert.ok(source.includes("settingsDisclosure('lyric-style',"), 'the lyric style grid is folded')

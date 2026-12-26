@@ -435,7 +435,7 @@ function playbackTab(scope) {
     ]
 
     return [
-      settingsPageHead('v2.playback', prefs.hifiEnabled ? t('settings.hifiMetaOn') : t('settings.hifiMetaOff')),
+      settingsPageHead('settings.tabPlayback', prefs.hifiEnabled ? t('settings.hifiMetaOn') : t('settings.hifiMetaOff')),
       settingsGroup('transition', 'settings.groupTransition', transitionRows),
       settingsGroup('sound', 'settings.groupSound', soundRows),
       h('div', { key: 'hifi' }, h(HifiSettingsView)),

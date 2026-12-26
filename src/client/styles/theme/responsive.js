@@ -210,7 +210,6 @@ var MP_THEME_CSS_RESPONSIVE = [
   '.mp-kit-sheet .mp-sheet{max-width:100%;max-height:100%;color:var(--dsw-alias-label-primary)}',
   '.mp-lx-card{margin-bottom:16px;overflow-wrap:anywhere}.mp-lx-card .mp-set-card-body{padding-bottom:10px}',
   '.mp-lx-card .mp-set-control,.mp-lx-card .mp-select{max-width:100%;min-width:0;box-sizing:border-box}',
-  '@media (max-width:620px){.mp-online-grid{grid-template-columns:1fr}.mp-online-name{font-size:13px}}',
   '@media (max-width:620px){.mp-set-row{flex-direction:column;align-items:stretch;gap:6px}.mp-set-text{flex:0 0 auto}.mp-set-control{justify-content:flex-start;margin-left:0}.mp-set-control select,.mp-range{max-width:100%}}',
   '@media (max-width:900px){.mp-meta-modal{width:calc(100vw - 24px)}}',
   '@media (max-width:760px){.mp-meta-hero{flex-wrap:wrap;align-items:flex-start}.mp-meta-cover{width:80px;height:80px}.mp-meta-actions{width:100%;justify-content:flex-start;margin-top:4px}.mp-meta-actions .mp-btn{flex:1 1 140px;justify-content:center}.mp-meta-body{max-height:min(70vh,620px)}.mp-meta-work{grid-template-columns:1fr}.mp-meta-lyrics .mp-meta-textarea{min-height:200px}}',

@@ -5,6 +5,7 @@
  */
 
 var MP_I18N_ZH_ABOUT = {
+    'update.unknown': "暂时无法获取最新版本号",
     'about.tagline': '本地与在线音乐，一个面板。',
     'about.version': '版本',
     'about.project': '项目',

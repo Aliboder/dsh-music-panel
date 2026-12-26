@@ -28,7 +28,7 @@ function AboutUpdateCard() {
   else if (update.phase === 'offline') status = t('update.offline')
   else if (update.phase === 'error' || update.failed === true) status = t('update.failed')
   else if (update.updateAvailable === true && update.latest !== '') status = t('update.available', { version: 'v' + update.latest })
-  else if (update.phase === 'ready') status = t('update.upToDate')
+  else if (update.phase === 'ready') status = t(update.latest ? 'update.upToDate' : 'update.unknown')
   // 版本信息用 About 页的既有信息表（mp-about-rows），操作项走设置页的标准卡片，
   // 这样和同页其他选项一样有卡片内的 14px 横向留白，不会贴着边框。
   return h('div', { key: 'update', 'data-setting': 'update.current', className: 'mp-about-update' },
@@ -72,7 +72,7 @@ function aboutTab(scope) {
   var setGalleryOpen = scope.setGalleryOpen
     var kit = typeof hostKitState === 'function' ? hostKitState() : { state: hostUi ? 'native' : 'fallback', missing: [] }
     return [
-      settingsPageHead('v2.about'),
+      settingsPageHead('settings.tabAbout'),
       h(
         'div',
         { key: 'card', className: 'mp-about-card' },
