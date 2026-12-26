@@ -57,9 +57,11 @@ function cyclePlayMode(snap) {
   applyPlayMode(PLAY_MODES[(PLAY_MODES.indexOf(current) + 1) % PLAY_MODES.length])
 }
 
-/** Position of a track in a list, by path (restored queues hold fresh row objects). */
+/** 先找同一行，旧存档的独立副本再按路径匹配。 */
 function queueIndexOf(list, track) {
   if (!Array.isArray(list) || track === null || track === undefined) return -1
+  var exact = list.indexOf(track)
+  if (exact >= 0) return exact
   var path = typeof track.path === 'string' ? track.path : ''
   if (path === '') return -1
   for (var i = 0; i < list.length; i += 1) {

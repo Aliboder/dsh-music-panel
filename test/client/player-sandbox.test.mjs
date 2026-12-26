@@ -394,3 +394,36 @@ test('批量入队不抢播，空队列、重复和不可用歌曲只写入一�
   assert.equal(state.playing, old.playing)
   assert.equal(state.baseQueue.length, 2)
 })
+
+test('批量下一首在重复项后顺序插入，切换随机再还原保留当前项', async () => {
+  player.setPlayMode('sequence')
+  player.playList([track('same'), track('same'), track('last')], 1)
+  await settle()
+  const key = 'music.prefs.v2'
+  const prefs = window.localStorage.getItem(key)
+  window.localStorage.setItem(key, JSON.stringify({ ...JSON.parse(prefs), queueAddBehavior: 'next' }))
+  try {
+    assert.equal(player.enqueueMany([track('x'), track('y')]), 2)
+    player.setPlayMode('random')
+    player.setPlayMode('sequence')
+    const snap = player.getSnapshot()
+    assert.equal(snap.index, 1)
+    assert.deepEqual(snap.queue.map(row => row.title), ['same', 'same', 'x', 'y', 'last'])
+  } finally {
+    window.localStorage.setItem(key, prefs)
+  }
+})
+
+test('退出节目来源恢复原音乐队列，播客期间不混入热门歌', async () => {
+  player.playList([track('music')], 0)
+  await settle()
+  player.playPodcastList([{ ...track('talk'), onlineProvider: 'netease', onlineId: '22', path: 'online:netease:22' }], 0)
+  await settle()
+  assert.equal(player.getSnapshot().podcastMode, true)
+  assert.equal(player.enqueueMany([track('pop')]), 0)
+  player.dropProviderSongs('netease')
+  await settle()
+  const snap = player.getSnapshot()
+  assert.equal(snap.podcastMode, false)
+  assert.equal(snap.queue[snap.index].title, 'music')
+})

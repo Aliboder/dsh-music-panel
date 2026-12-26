@@ -67,13 +67,14 @@ function playerFunction(name) {
 const policy = read('src/client/services/player/engine/online-failure.js')
 const events = []
 const handlers = new Function('showToast', 'onlineFailureSkipOrStop', 'onError', 'sourceLabelOf', 't',
-  [policy, ...['onlineStreamFailure', 'onlineFailureText', 'reportOnlineFailure'].map(playerFunction),
-    'return { onlineStreamFailure, reportOnlineFailure }'].join('\n'))(
+  [policy, 'let onlineLoad = {target: 42}, retryAt, loadToken = 8; const active = {onlineProvider:"qq"}, currentItem = () => active', ...['onlineStreamFailure', 'onlineFailureText', 'reportOnlineFailure'].map(playerFunction),
+    'return { onlineStreamFailure, reportOnlineFailure, active, retry: () => retryAt }'].join('\n'))(
   msg => events.push(msg), id => events.push(id), reason => events.push(reason), id => id, key => key,
 )
 for (const info of [{ case: 'sign-in-needed', message: 'QQMusicApi login required' }, { message: 'CDN 403' }]) {
   const refusal = await handlers.onlineStreamFailure({ status: 502, json: async () => ({ error: info }) })
-  handlers.reportOnlineFailure({ onlineProvider: 'qq' }, refusal)
+  handlers.reportOnlineFailure(info.case ? handlers.active : { onlineProvider: 'qq' }, refusal)
+  assert.deepEqual(handlers.retry(), {token: 8, item: handlers.active, seconds: 42})
 }
 assert.deepEqual(events, ['online.failSignIn', 'sign-in-needed', 'CDN 403'])
 

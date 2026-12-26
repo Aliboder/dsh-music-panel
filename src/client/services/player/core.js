@@ -3204,9 +3204,14 @@ var mseFallbackToken = -1
         return true
       })
       if (!added.length) return 0
+      var next = state.index >= 0 && readPrefs().queueAddBehavior === 'next'
+      function insert(list, at) {
+        if (!next || at < 0) return list.concat(added)
+        return list.slice(0, at + 1).concat(added, list.slice(at + 1))
+      }
       state = playbackState.merge({
-        queue: state.queue.concat(added),
-        baseQueue: state.baseQueue.concat(added),
+        queue: insert(state.queue, state.index),
+        baseQueue: insert(state.baseQueue, next ? queueIndexOf(state.baseQueue, currentItem()) : -1),
       })
       emit()
       sessionApi.savePlaybackState(true)
@@ -3257,9 +3262,17 @@ var mseFallbackToken = -1
         savedPodcastPlayback = Object.assign({}, savedPodcastPlayback, music,
           music.index < 0 ? { currentTime: 0, duration: 0, playing: false } : {})
       }
-      if (pendingSelection && !keep((pendingSelection.replacement || state).queue[pendingSelection.at])) cancelSelection()
+      if (pendingSelection) {
+        var pendingQueue = (pendingSelection.replacement || state).queue
+        if (pendingQueue.some(function (row) { return !keep(row) })) cancelSelection()
+      }
       var next = trim(state)
       if (next.queue.length === state.queue.length && !state.podcastMode) return
+      if (!keep(currentItem()) && state.podcastMode && savedPodcastPlayback) {
+        api.exitPodcast()
+        sessionApi.savePlaybackState(true)
+        return
+      }
       if (!keep(currentItem())) {
         if (mpHifiActive()) mpHifiStop()
         api.clear()

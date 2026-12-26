@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "c79f1d747025"
+    var CLIENT_BUILD = "7ff94c1ab98c"
 
     // ── src/client/app/runtime.js
     /**
@@ -31947,9 +31947,11 @@ window.__ModuleLoader__.load({
       applyPlayMode(PLAY_MODES[(PLAY_MODES.indexOf(current) + 1) % PLAY_MODES.length])
     }
 
-    /** Position of a track in a list, by path (restored queues hold fresh row objects). */
+    /** 先找同一行，旧存档的独立副本再按路径匹配。 */
     function queueIndexOf(list, track) {
       if (!Array.isArray(list) || track === null || track === undefined) return -1
+      var exact = list.indexOf(track)
+      if (exact >= 0) return exact
       var path = typeof track.path === 'string' ? track.path : ''
       if (path === '') return -1
       for (var i = 0; i < list.length; i += 1) {
@@ -37118,9 +37120,14 @@ window.__ModuleLoader__.load({
             return true
           })
           if (!added.length) return 0
+          var next = state.index >= 0 && readPrefs().queueAddBehavior === 'next'
+          function insert(list, at) {
+            if (!next || at < 0) return list.concat(added)
+            return list.slice(0, at + 1).concat(added, list.slice(at + 1))
+          }
           state = playbackState.merge({
-            queue: state.queue.concat(added),
-            baseQueue: state.baseQueue.concat(added),
+            queue: insert(state.queue, state.index),
+            baseQueue: insert(state.baseQueue, next ? queueIndexOf(state.baseQueue, currentItem()) : -1),
           })
           emit()
           sessionApi.savePlaybackState(true)
@@ -37171,9 +37178,17 @@ window.__ModuleLoader__.load({
             savedPodcastPlayback = Object.assign({}, savedPodcastPlayback, music,
               music.index < 0 ? { currentTime: 0, duration: 0, playing: false } : {})
           }
-          if (pendingSelection && !keep((pendingSelection.replacement || state).queue[pendingSelection.at])) cancelSelection()
+          if (pendingSelection) {
+            var pendingQueue = (pendingSelection.replacement || state).queue
+            if (pendingQueue.some(function (row) { return !keep(row) })) cancelSelection()
+          }
           var next = trim(state)
           if (next.queue.length === state.queue.length && !state.podcastMode) return
+          if (!keep(currentItem()) && state.podcastMode && savedPodcastPlayback) {
+            api.exitPodcast()
+            sessionApi.savePlaybackState(true)
+            return
+          }
           if (!keep(currentItem())) {
             if (mpHifiActive()) mpHifiStop()
             api.clear()
@@ -39247,7 +39262,7 @@ window.__ModuleLoader__.load({
 
     function mpHistoryScope(provider) {
       var info = onlineStore.get().providers[provider]
-      return info && info.libraryScope || ''
+      return info && info.libraryScope || (provider === 'navidrome' ? 'signed-out' : '')
     }
 
     function onlineHistoryOfProvider(provider) {
