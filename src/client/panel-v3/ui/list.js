@@ -24,7 +24,7 @@ function P3Row(props) {
       tabIndex: props.tabIndex === 0 ? 0 : -1,
       onClick: function (event) {
         if (event.detail > 1) return
-        p3SelectTrack(props.list, track, event.metaKey || event.ctrlKey)
+        p3SelectTrack(props.list, track, event.metaKey || event.ctrlKey, event.shiftKey)
       },
       onDoubleClick: function (event) {
         if (event.target.closest('button') || track.unavailable) return
@@ -37,6 +37,11 @@ function P3Row(props) {
       onKeyDown: function (event) {
         // 子按钮的 Enter 应留给浏览器触发该按钮的 click。
         if (event.target !== event.currentTarget || event.defaultPrevented || event.isComposing) return
+        if ((event.ctrlKey || event.metaKey) && event.code === 'Space') {
+          event.preventDefault()
+          p3SelectTrack(props.list, track, true)
+          return
+        }
         if (event.key === 'Enter' && !track.unavailable) {
           event.preventDefault()
           playListNow(props.list, track)
@@ -224,6 +229,9 @@ function P3List(props) {
     else return false
     var next = items[index]
     if (!next) return false
+    if (event.shiftKey && row && event.target === row) {
+      selectTrackIn(items, next, event.ctrlKey || event.metaKey, true, row.dataset.path)
+    }
     var mounted = scrollRef.current.querySelector('.mpv3-vrow[data-index="' + index + '"] .mpv3-row')
     pendingFocus.current = mounted ? null : index
     if (mounted) mounted.focus({ preventScroll: true })
@@ -270,6 +278,13 @@ function P3List(props) {
       },
       onKeyDown: function (event) {
         if (event.defaultPrevented || event.isComposing || event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a' &&
+            (event.target === event.currentTarget || event.target.classList.contains('mpv3-row'))) {
+          event.preventDefault()
+          cancelRangePick()
+          selectAllIn(items)
+          return
+        }
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
           if (focusIndex(event)) event.preventDefault()
         }

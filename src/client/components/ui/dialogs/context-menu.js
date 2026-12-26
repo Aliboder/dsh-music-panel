@@ -128,19 +128,7 @@ function ContextMenu(props) {
       icon: 'heart',
       label: allFavorite ? t('page.unfavorite') : t('page.favoriteSelected'),
       run: function () {
-        var targets = allFavorite
-          ? selectedPaths.slice()
-          : selectedPaths.filter(function (path) {
-              return favoriteSet[path] !== true
-            })
-        void (async function () {
-          try {
-            for (var index = 0; index < targets.length; index += 1) await toggleFavorite(targets[index])
-            showToast(allFavorite ? t('page.unfavorite') : t('page.favoriteSelected'))
-          } catch (error) {
-            showToast(errorText(error))
-          }
-        })()
+        void setLocalFavorites(selectedPaths, !allFavorite)
       },
     })
     items.push({

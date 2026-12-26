@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "e12831921674"
+    var CLIENT_BUILD = "6a2c5c16d56b"
 
     // ── src/client/app/runtime.js
     /**
@@ -2676,6 +2676,12 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_PANEL = {
+        'p3.likedCount': "新增收藏 {n} 首",
+        'p3.unlikedCount': "取消收藏 {n} 首",
+        'p3.skippedCount': "跳过 {n} 首不可用歌曲",
+        'p3.alreadyLiked': "已收藏",
+        'p3.selectionMore': "更多选中操作",
+        'p3.rangeHint': "Shift 连选 · Ctrl 多选",
         'p3.oneAlbum': "1 张专辑",
         'p3.oneArtist': "1 位歌手",
         'p3.oneFolder': "1 个文件夹",
@@ -5376,6 +5382,12 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_PANEL = {
+        'p3.likedCount': "New favorites · {n}",
+        'p3.unlikedCount': "Removed from favorites · {n}",
+        'p3.skippedCount': "Unavailable · {n}",
+        'p3.alreadyLiked': "Liked",
+        'p3.selectionMore': "More selection actions",
+        'p3.rangeHint': "Shift for range · Ctrl for multiple",
         'p3.oneAlbum': "1 album",
         'p3.oneArtist': "1 artist",
         'p3.oneFolder': "1 folder",
@@ -38904,9 +38916,13 @@ window.__ModuleLoader__.load({
       return set
     }
 
+    // 收藏列表是整份快照，慢查询不能覆盖较新的收藏写入。
+    var mpFavoriteRevision = 0
     async function loadFavorites() {
+      var revision = mpFavoriteRevision
       try {
         var body = await getJson(API + 'favorites')
+        if (revision !== mpFavoriteRevision) return
         libraryStore.set({ favorites: favoritePaths(body.favorites) })
       } catch (error) {
         // Favorites are optional; the panel still works without them.
@@ -38917,11 +38933,32 @@ window.__ModuleLoader__.load({
       if (!path) return
       try {
         var body = await postJson(API + 'favorites', { path: path })
+        mpFavoriteRevision++
         libraryStore.set({ favorites: favoritePaths(body.favorites) })
       } catch (error) {
         showToast(errorText(error))
       }
     }
+
+    async function setLocalFavorites(paths, favorite) {
+      var unique = Array.from(new Set(paths.filter(Boolean)))
+      var changed = 0
+      var skipped = 0
+      try {
+        for (var i = 0; i < unique.length; i += 256) {
+          var body = await postJson(API + 'favorites/set', { paths: unique.slice(i, i + 256), favorite: favorite })
+          mpFavoriteRevision++
+          libraryStore.set({ favorites: favoritePaths(body.favorites) })
+          changed += body.changed
+          skipped += body.skipped
+        }
+        var message = t(favorite ? 'p3.likedCount' : 'p3.unlikedCount', { n: changed })
+        showToast(skipped ? message + ' · ' + t('p3.skippedCount', { n: skipped }) : message)
+      } catch (error) {
+        showToast((changed ? t(favorite ? 'p3.likedCount' : 'p3.unlikedCount', { n: changed }) + ' · ' : '') + errorText(error))
+      }
+    }
+
     /**
      * Show a local file in its folder. The row menu and the details panel share this request so a
      * change to the route or the wording only has one place to go.
@@ -42710,6 +42747,7 @@ window.__ModuleLoader__.load({
     }
 
     function setSelectionMode(active) {
+      if (!active) cancelRangePick()
       var state = selectionStore.get()
       selectionStore.set({ active: active === true, paths: active === true ? state.paths : [] })
     }
@@ -42720,10 +42758,11 @@ window.__ModuleLoader__.load({
       var at = list.indexOf(path)
       if (at >= 0) list.splice(at, 1)
       else list.push(path)
-      selectionStore.set({ active: list.length > 0 ? state.active : false, paths: list })
+      selectionStore.set({ active: list.length > 0 ? state.active : false, paths: list, anchor: at < 0 ? path : list.at(-1) })
     }
 
     function clearSelection() {
+      cancelRangePick()
       selectionStore.set({ active: false, paths: [] })
     }
 
@@ -42774,33 +42813,41 @@ window.__ModuleLoader__.load({
      * Click handler for list rows/cards: replace (or toggle with Ctrl), or handle
      * one range pick when the user chose 区域选择.
      */
-    function selectTrackIn(list, track, additive) {
-      var paths = (list || []).map(function (item) {
-        return item.path
-      })
+    function selectTrackIn(list, track, additive, extend, from) {
+      var state = selectionStore.get()
+      if (extend && !rangePick.active) {
+        var anchor = state.paths.includes(state.anchor) ? state.anchor : state.paths[0] || from
+        var first = anchor && list.findIndex(function (item) { return item.path === anchor })
+        var last = list.indexOf(track)
+        if (anchor && first >= 0 && last >= 0) {
+          var range = list.slice(Math.min(first, last), Math.max(first, last) + 1).map(function (item) { return item.path })
+          selectionStore.set({ active: true, anchor: anchor, paths: additive ? Array.from(new Set(state.paths.concat(range))) : range })
+          return
+        }
+      }
       if (rangePick.active) {
         if (rangePick.anchor === '') {
           rangePick.anchor = track.path
-          selectionStore.set({ active: true, paths: [track.path] })
+          selectionStore.set({ active: true, paths: [track.path], anchor: track.path })
           return
         }
+        var paths = list.map(function (item) { return item.path })
         var start = paths.indexOf(rangePick.anchor)
         var end = paths.indexOf(track.path)
         if (start < 0 || end < 0) {
           rangePick.anchor = track.path
-          selectionStore.set({ active: true, paths: [track.path] })
+          selectionStore.set({ active: true, paths: [track.path], anchor: track.path })
           return
         }
         var from = Math.min(start, end)
         var to = Math.max(start, end)
-        selectionStore.set({ active: true, paths: paths.slice(from, to + 1) })
+        selectionStore.set({ active: true, anchor: rangePick.anchor, paths: paths.slice(from, to + 1) })
         rangePick.active = false
         rangePick.anchor = ''
         return
       }
-      var state = selectionStore.get()
       if (additive) {
-        if (!state.active) selectionStore.set({ active: true, paths: [track.path] })
+        if (!state.active) selectionStore.set({ active: true, paths: [track.path], anchor: track.path })
         else toggleSelected(track.path)
         return
       }
@@ -42808,7 +42855,7 @@ window.__ModuleLoader__.load({
         clearSelection()
         return
       }
-      selectionStore.set({ active: true, paths: [track.path] })
+      selectionStore.set({ active: true, paths: [track.path], anchor: track.path })
     }
 
     async function batchEditTags(paths, patch) {
@@ -44934,6 +44981,7 @@ window.__ModuleLoader__.load({
             title: props.title,
             'aria-label': props['aria-label'],
             'aria-expanded': props['aria-expanded'],
+            'aria-haspopup': props['aria-haspopup'],
             'aria-pressed': props['aria-pressed'],
           },
           props.children,
@@ -44954,6 +45002,7 @@ window.__ModuleLoader__.load({
           title: props.title,
           'aria-label': props['aria-label'],
           'aria-expanded': props['aria-expanded'],
+          'aria-haspopup': props['aria-haspopup'],
           'aria-pressed': props['aria-pressed'],
         },
         props.icon ? icon(props.icon, 14) : null,
@@ -46220,11 +46269,25 @@ window.__ModuleLoader__.load({
     :is(.mpv3-tab-strip,.mpv3-album-controls) .mp-iconbtn:disabled { opacity: .38; cursor: default; background: transparent; }
     .mpv3-tab-track > [role=tablist] { width: max-content; white-space: nowrap; }
     .mpv3-tab-track [role=tab]:focus-visible { outline-offset: -2px; }
-    .mpv3-selection-bar > * { flex: none; white-space: nowrap; }
-    .mpv3-viewbar:has(.mpv3-selection-bar) { flex-wrap: wrap; }
-    .mpv3-selection-bar { flex: 1 1 max-content; max-width: 100%; flex-wrap: wrap; justify-content: flex-end; overflow: visible; }
+    .mpv3-selection-bar {
+      display: flex; align-items: center; flex: 0 0 auto; margin-left: auto; gap: 4px;
+      box-sizing: border-box; max-width: 100%; overflow: visible; white-space: nowrap;
+    }
+    .mpv3-selection-count { color: var(--dsw-alias-state-business-primary); font-variant-numeric: tabular-nums; }
+    .mpv3-selection-hint { margin-right: 8px; color: var(--dsw-alias-label-tertiary); }
+    .mpv3-selection-bar > * { flex: none; }
+    .mpv3-selection-bar .mpv3-menu-anchor { margin-inline-end: 6px; }
     @container music (max-width: 1240px) {
       .mpv3-selection-hint { display: none; }
+    }
+    @container music (max-width: 970px) {
+      .mpv3-selection-label { display: none; }
+    }
+    @container music (max-width: 580px) {
+      .mpv3-viewbar:has(.mpv3-selection-bar) { flex-wrap: wrap; row-gap: 6px; }
+      .mpv3-viewbar:has(.mpv3-selection-bar) .mpv3-tab-strip { flex: 1 1 100%; }
+      .mpv3-selection-bar { flex: 1 1 100%; gap: 2px; }
+      .mpv3-selection-count { margin-right: auto; padding-left: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     }
     @container music (max-width: 860px) {
       .mpv3-update-pill span { display: none; }
@@ -46248,8 +46311,6 @@ window.__ModuleLoader__.load({
       .mpv3-topbar { gap: 4px; padding-inline: 6px; }
       .mpv3-viewbar { gap: 0; padding-inline: 6px; }
       .mpv3-trash-btn { padding-inline: 6px; }
-      .mpv3-selection-bar { gap: 4px; justify-content: flex-start; }
-      .mpv3-selection-bar .mpv3-sel-btn { padding-inline: 6px; }
       .mpv3-scroll { padding-inline: 10px; }
     }
     @container music (max-width: 380px) {
@@ -47279,6 +47340,12 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { key: 'grid', className: 'mp-gallery-grid' },
+            h(GalleryCase, {
+                title: t('p3.selectionMore'), adapter: 'P3ActionMenu', code: 'h(P3ActionMenu, { label, items })',
+              }, h(P3ActionMenu, { label: t('p3.selectionMore'), items: [
+                { key: 'all', label: t('v2.selAll'), icon: 'checkCircle', run: function () { showToast(t('v2.selAll')) } },
+                { key: 'batch', label: t('page.batchEdit'), icon: 'edit', disabled: true },
+              ] })),
             h(GalleryCase, {
                 title: t('gallery.caseSegmented'),
                 adapter: 'KitSegmented',
@@ -56679,19 +56746,7 @@ window.__ModuleLoader__.load({
           icon: 'heart',
           label: allFavorite ? t('page.unfavorite') : t('page.favoriteSelected'),
           run: function () {
-            var targets = allFavorite
-              ? selectedPaths.slice()
-              : selectedPaths.filter(function (path) {
-                  return favoriteSet[path] !== true
-                })
-            void (async function () {
-              try {
-                for (var index = 0; index < targets.length; index += 1) await toggleFavorite(targets[index])
-                showToast(allFavorite ? t('page.unfavorite') : t('page.favoriteSelected'))
-              } catch (error) {
-                showToast(errorText(error))
-              }
-            })()
+            void setLocalFavorites(selectedPaths, !allFavorite)
           },
         })
         items.push({
@@ -59734,8 +59789,8 @@ window.__ModuleLoader__.load({
        selection / playback / menus
        ============================================================ */
 
-    function p3SelectTrack(list, track, additive) {
-      selectTrackIn(list || [], track, additive === true)
+    function p3SelectTrack(list, track, additive, extend) {
+      selectTrackIn(list || [], track, additive === true, extend)
     }
 
     /**
@@ -60244,24 +60299,34 @@ window.__ModuleLoader__.load({
     function P3Menu(props) {
       var open = props.open === true
       var ref = useRef(null)
-      var anchorRect = props.anchor && props.anchor.getBoundingClientRect ? props.anchor.getBoundingClientRect() : null
       var [position, setPosition] = useState(null)
       var focusedRef = useRef(false)
-      useEffect(function () {
-        if (!open || !anchorRect) return undefined
+      useLayoutEffect(function () {
+        if (!open || !props.anchor || !ref.current) return
         var menu = ref.current
-        if (!menu) return undefined
-        var rect = menu.getBoundingClientRect()
-        var left = props.align === 'right' ? anchorRect.right - rect.width : anchorRect.left
-        var top = anchorRect.bottom + 6
-        left = clamp(left, 8, window.innerWidth - rect.width - 8)
-        if (top + rect.height > window.innerHeight - 8) top = anchorRect.top - rect.height - 6
-        top = clamp(top, 8, window.innerHeight - rect.height - 8)
-        setPosition({ left: left, top: top })
-        return undefined
-      }, [open, props.anchor, props.items])
+        function place() {
+          var anchorRect = props.anchor.getBoundingClientRect()
+          var rect = menu.getBoundingClientRect()
+          var left = props.align === 'right' ? anchorRect.right - rect.width : anchorRect.left
+          var top = anchorRect.bottom + 6
+          left = clamp(left, 8, Math.max(8, window.innerWidth - rect.width - 8))
+          if (top + rect.height > window.innerHeight - 8 && anchorRect.top > window.innerHeight - anchorRect.bottom) top = anchorRect.top - rect.height - 6
+          top = clamp(top, 8, Math.max(8, window.innerHeight - rect.height - 8))
+          setPosition(function (prev) { return prev && prev.left === left && prev.top === top ? prev : { left: left, top: top } })
+        }
+        place()
+        var observer = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null
+        if (observer) { observer.observe(menu); observer.observe(props.anchor) }
+        window.addEventListener('resize', place)
+        return function () {
+          observer?.disconnect()
+          window.removeEventListener('resize', place)
+        }
+      }, [open, props.anchor, props.align])
       function focusAnchor() {
-        if (props.anchor && typeof props.anchor.focus === 'function') props.anchor.focus()
+        var anchor = props.anchor
+        var trigger = anchor?.matches('button') ? anchor : anchor?.querySelector('button')
+        trigger?.focus({ preventScroll: true })
       }
       useEffect(function () {
         if (!open) return undefined
@@ -60273,7 +60338,7 @@ window.__ModuleLoader__.load({
           if (typeof props.onClose === 'function') props.onClose()
         }
         function key(event) {
-          if (event.key === 'Escape' && typeof props.onClose === 'function') {
+          if (!event.defaultPrevented && event.key === 'Escape' && typeof props.onClose === 'function') {
             props.onClose()
             focusAnchor()
           }
@@ -60287,15 +60352,15 @@ window.__ModuleLoader__.load({
       }, [open, props.onClose])
       useEffect(function () {
         if (!open) { focusedRef.current = false; return }
-        if (focusedRef.current) return
+        if (focusedRef.current || !position) return
         var menu = ref.current
         if (!menu) return
-        var chosen = menu.querySelector('.mpv3-menu-item.is-on') || menu.querySelector('.mpv3-menu-item:not(:disabled)')
+        var chosen = menu.querySelector('.mpv3-menu-item.is-on:not(:disabled)') || menu.querySelector('.mpv3-menu-item:not(:disabled)')
         if (chosen && typeof chosen.focus === 'function') {
           chosen.focus()
           focusedRef.current = true
         }
-      }, [open])
+      }, [open, position])
       function onMenuKey(event) {
         var entries = Array.prototype.slice.call(event.currentTarget.querySelectorAll('.mpv3-menu-item:not(:disabled)'))
         if (entries.length === 0) return
@@ -60339,6 +60404,7 @@ window.__ModuleLoader__.load({
               className: cx('mpv3-menu-item', item.danger === true && 'is-danger', item.active === true && 'is-on'),
               disabled: item.disabled === true,
               onClick: function () {
+                focusAnchor()
                 if (typeof props.onSelect === 'function') props.onSelect(item)
               },
             },
@@ -60353,6 +60419,31 @@ window.__ModuleLoader__.load({
     /* ============================================================
        shared view parts
        ============================================================ */
+
+    /** 轻量操作菜单。DSH 的 portal 允许页头操作越过滚动列表裁剪边界。 */
+    function P3ActionMenu(props) {
+      var [open, setOpen] = useState(false)
+      var anchor = useRef(null)
+      var host = hostComponent('Menu')
+      var items = props.items
+      function close() { setOpen(false) }
+      function run(item) {
+        close()
+        if (item && !item.disabled) item.run()
+      }
+      return h('div', { className: 'mpv3-menu-anchor', ref: anchor },
+        h(Button, { variant: 'toolbar', icon: 'more', title: props.label, 'aria-label': props.label,
+          'aria-expanded': open, 'aria-haspopup': 'menu', onClick: function () { setOpen(!open) } }),
+        host ? h(host, {
+          open: open, anchorRef: anchor, portal: true, align: 'end', autoFocus: true,
+          className: 'mp-action-menu', returnFocus: function () { return anchor.current?.querySelector('button') },
+          items: items.map(function (item) {
+            return item.separator ? { type: 'separator', id: item.key }
+              : { id: item.key, label: item.label, disabled: item.disabled, icon: item.icon ? icon(item.icon, 16) : undefined }
+          }),
+          onClose: close, onSelect: function (id) { run(items.find(function (item) { return item.key === id })) },
+        }) : h(P3Menu, { open: open, anchor: anchor.current, items: items, align: 'right', onClose: close, onSelect: run }))
+    }
 
     // ── src/client/panel-v3/ui/list.js
     /**
@@ -60381,7 +60472,7 @@ window.__ModuleLoader__.load({
           tabIndex: props.tabIndex === 0 ? 0 : -1,
           onClick: function (event) {
             if (event.detail > 1) return
-            p3SelectTrack(props.list, track, event.metaKey || event.ctrlKey)
+            p3SelectTrack(props.list, track, event.metaKey || event.ctrlKey, event.shiftKey)
           },
           onDoubleClick: function (event) {
             if (event.target.closest('button') || track.unavailable) return
@@ -60394,6 +60485,11 @@ window.__ModuleLoader__.load({
           onKeyDown: function (event) {
             // 子按钮的 Enter 应留给浏览器触发该按钮的 click。
             if (event.target !== event.currentTarget || event.defaultPrevented || event.isComposing) return
+            if ((event.ctrlKey || event.metaKey) && event.code === 'Space') {
+              event.preventDefault()
+              p3SelectTrack(props.list, track, true)
+              return
+            }
             if (event.key === 'Enter' && !track.unavailable) {
               event.preventDefault()
               playListNow(props.list, track)
@@ -60581,6 +60677,9 @@ window.__ModuleLoader__.load({
         else return false
         var next = items[index]
         if (!next) return false
+        if (event.shiftKey && row && event.target === row) {
+          selectTrackIn(items, next, event.ctrlKey || event.metaKey, true, row.dataset.path)
+        }
         var mounted = scrollRef.current.querySelector('.mpv3-vrow[data-index="' + index + '"] .mpv3-row')
         pendingFocus.current = mounted ? null : index
         if (mounted) mounted.focus({ preventScroll: true })
@@ -60627,6 +60726,13 @@ window.__ModuleLoader__.load({
           },
           onKeyDown: function (event) {
             if (event.defaultPrevented || event.isComposing || event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a' &&
+                (event.target === event.currentTarget || event.target.classList.contains('mpv3-row'))) {
+              event.preventDefault()
+              cancelRangePick()
+              selectAllIn(items)
+              return
+            }
             if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
               if (focusIndex(event)) event.preventDefault()
             }
@@ -65022,6 +65128,7 @@ window.__ModuleLoader__.load({
       var selectRef = useRef(null)
       var [sortOpen, setSortOpen] = useState(false)
       var [selectOpen, setSelectOpen] = useState(false)
+      var [savingLikes, setSavingLikes] = useState(false)
       var source = route.source
       var tabs = p3Tabs(source)
       var active = route.page
@@ -65083,16 +65190,33 @@ window.__ModuleLoader__.load({
         else if (item.key === 'invert') invertSelectionIn(tracks)
       }
 
+      async function likeSelection(targets) {
+        if (savingLikes || !targets.length) return
+        setSavingLikes(true)
+        try {
+          var local = targets.filter(function (song) { return !song.onlineProvider })
+          var cloud = targets.filter(function (song) { return song.onlineProvider }).map(function (song) {
+            return { song: song, session: onlineAccountSession(song.onlineProvider) }
+          })
+          if (local.length) await setLocalFavorites(local.map(function (song) { return song.path }), true)
+          for (var item of cloud) {
+            if (!onlineSessionCurrent(item.session)) { showToast(t('batch.accountChanged')); break }
+            var result = await toggleLikeTrack(item.song, true)
+            if (result?.ok === false) break
+          }
+        } finally {
+          setSavingLikes(false)
+        }
+      }
+
+      function actionButton(key, label, glyph, run, disabled) {
+        return h(Button, { key: key, icon: glyph, title: label, 'aria-label': label, disabled: disabled,
+          variant: 'ghost', onClick: run }, h('span', { className: 'mpv3-selection-label' }, label))
+      }
+
       function selectionAction(key) {
         if (key === 'done') { setSelectionMode(false); return }
         if (key === 'play') { if (selected.length > 0) p3PlayList(selected, 0, true); return }
-        if (key === 'like') {
-          selected.forEach(function (track) {
-            var like = likeStateOf(track, props.favoriteSet)
-            if (!track.onlineProvider || (!like.isLiked && !like.disabled)) like.onLike()
-          })
-          return
-        }
         if (key === 'add') {
           if (source === 'local' && selected.length > 0) pushLayer('addTo', { tracks: selected })
           else if (canAddOnlineSelection(source, selected)) {
@@ -65123,18 +65247,30 @@ window.__ModuleLoader__.load({
           })
         : null
       if (selecting) {
+        var favorites = p3FavoriteSet(props.library.favorites)
+        var eligible = selected.filter(function (row) { return !row.unavailable && !likeStateOf(row, favorites).disabled })
+        var targets = eligible.filter(function (row) { return !likeStateOf(row, favorites).isLiked })
+        var alreadyLiked = eligible.length > 0 && !targets.length
+        var more = [
+          { key: 'all', label: t('v2.selAll'), icon: 'checkCircle', run: function () { selectAllIn(tracks) } },
+          { key: 'invert', label: t('v2.selInvert'), icon: 'refresh', run: function () { invertSelectionIn(tracks) } },
+        ]
+        if (source === 'local' && selected.every(function (row) { return !row.onlineProvider && !row.unavailable })) {
+          more.push({ key: 'batch', label: t('page.batchEdit'), icon: 'edit', run: function () { selectionAction('batch') } })
+          if (active !== 'playlist') more.push({ key: 'remove', label: t('p3.removeOptions'), icon: 'trash', run: function () { selectionAction('remove') } })
+        }
         return h('div', { className: 'mpv3-viewbar' },
           tabRow,
-          h('div', { className: 'mpv3-grow' }),
           h('div', { className: 'mpv3-selection-bar' },
-            h('strong', { className: 'mpv3-selection-count' }, t('p3.selectedCount', { n: selected.length })),
-            h('span', { className: 'mpv3-selection-hint' }, t('p3.selectionMultiHint')),
-            h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('play') } }, icon('play', 14), t('page.play')),
-            h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('like') } }, icon('heart', 14), t('page.favorite')),
-            h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('add') } }, icon('plus', 14), t('p3.addToPlaylist')),
-            source === 'local' && selected.every(function (row) { return !row.onlineProvider && !row.unavailable }) ? h(Button, { variant: 'ghost', className: 'mpv3-sel-btn', onClick: function () { selectionAction('batch') } }, icon('edit', 14), t('page.batchEdit')) : null,
-            source === 'local' && active !== 'playlist' ? h(Button, { variant: 'ghost', onClick: function () { selectionAction('remove') } }, t('p3.removeOptions')) : null,
-            h('button', { type: 'button', className: 'mpv3-sel-btn is-primary', onClick: function () { selectionAction('done') } }, t('page.done')),
+            h('strong', { className: 'mpv3-selection-count', role: 'status' }, t('p3.selectedCount', { n: selected.length })),
+            h('span', { className: 'mpv3-selection-hint' }, t('p3.rangeHint')),
+            actionButton('play', t('page.play'), 'play', function () { selectionAction('play') }),
+            eligible.length ? actionButton('like', savingLikes ? t('sheet.saving') : alreadyLiked ? t('p3.alreadyLiked') : t('page.favorite'),
+              alreadyLiked ? 'heartFill' : 'heart', function () { void likeSelection(targets) }, savingLikes || alreadyLiked) : null,
+            source === 'local' || canAddOnlineSelection(source, selected)
+              ? actionButton('add', t('p3.addToPlaylist'), 'plus', function () { selectionAction('add') }) : null,
+            h(P3ActionMenu, { label: t('p3.selectionMore'), items: more }),
+            h(Button, { variant: 'primary', onClick: function () { selectionAction('done') } }, t('page.done')),
           ),
         )
       }
@@ -65578,7 +65714,7 @@ window.__ModuleLoader__.load({
           if (event.key === 'Escape') {
             var hostModal = typeof document !== 'undefined' ? document.querySelector('[role="dialog"][aria-modal="true"]') : null
             if (hostModal !== null && hostModal.closest('.mpv3-root') === null) return
-            if (isRangePicking()) { cancelRangePick(); return }
+            if (isRangePicking()) { clearSelection(); return }
             if (popLayer()) return
             if (selectionStore.get().active === true) { setSelectionMode(false); return }
             if (queueOpen) { setQueueOpen(false); return }

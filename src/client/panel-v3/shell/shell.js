@@ -153,7 +153,7 @@ function P3Shell() {
       if (event.key === 'Escape') {
         var hostModal = typeof document !== 'undefined' ? document.querySelector('[role="dialog"][aria-modal="true"]') : null
         if (hostModal !== null && hostModal.closest('.mpv3-root') === null) return
-        if (isRangePicking()) { cancelRangePick(); return }
+        if (isRangePicking()) { clearSelection(); return }
         if (popLayer()) return
         if (selectionStore.get().active === true) { setSelectionMode(false); return }
         if (queueOpen) { setQueueOpen(false); return }

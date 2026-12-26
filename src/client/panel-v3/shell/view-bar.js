@@ -54,6 +54,7 @@ function P3ViewBar(props) {
   var selectRef = useRef(null)
   var [sortOpen, setSortOpen] = useState(false)
   var [selectOpen, setSelectOpen] = useState(false)
+  var [savingLikes, setSavingLikes] = useState(false)
   var source = route.source
   var tabs = p3Tabs(source)
   var active = route.page
@@ -115,16 +116,33 @@ function P3ViewBar(props) {
     else if (item.key === 'invert') invertSelectionIn(tracks)
   }
 
+  async function likeSelection(targets) {
+    if (savingLikes || !targets.length) return
+    setSavingLikes(true)
+    try {
+      var local = targets.filter(function (song) { return !song.onlineProvider })
+      var cloud = targets.filter(function (song) { return song.onlineProvider }).map(function (song) {
+        return { song: song, session: onlineAccountSession(song.onlineProvider) }
+      })
+      if (local.length) await setLocalFavorites(local.map(function (song) { return song.path }), true)
+      for (var item of cloud) {
+        if (!onlineSessionCurrent(item.session)) { showToast(t('batch.accountChanged')); break }
+        var result = await toggleLikeTrack(item.song, true)
+        if (result?.ok === false) break
+      }
+    } finally {
+      setSavingLikes(false)
+    }
+  }
+
+  function actionButton(key, label, glyph, run, disabled) {
+    return h(Button, { key: key, icon: glyph, title: label, 'aria-label': label, disabled: disabled,
+      variant: 'ghost', onClick: run }, h('span', { className: 'mpv3-selection-label' }, label))
+  }
+
   function selectionAction(key) {
     if (key === 'done') { setSelectionMode(false); return }
     if (key === 'play') { if (selected.length > 0) p3PlayList(selected, 0, true); return }
-    if (key === 'like') {
-      selected.forEach(function (track) {
-        var like = likeStateOf(track, props.favoriteSet)
-        if (!track.onlineProvider || (!like.isLiked && !like.disabled)) like.onLike()
-      })
-      return
-    }
     if (key === 'add') {
       if (source === 'local' && selected.length > 0) pushLayer('addTo', { tracks: selected })
       else if (canAddOnlineSelection(source, selected)) {
@@ -155,18 +173,30 @@ function P3ViewBar(props) {
       })
     : null
   if (selecting) {
+    var favorites = p3FavoriteSet(props.library.favorites)
+    var eligible = selected.filter(function (row) { return !row.unavailable && !likeStateOf(row, favorites).disabled })
+    var targets = eligible.filter(function (row) { return !likeStateOf(row, favorites).isLiked })
+    var alreadyLiked = eligible.length > 0 && !targets.length
+    var more = [
+      { key: 'all', label: t('v2.selAll'), icon: 'checkCircle', run: function () { selectAllIn(tracks) } },
+      { key: 'invert', label: t('v2.selInvert'), icon: 'refresh', run: function () { invertSelectionIn(tracks) } },
+    ]
+    if (source === 'local' && selected.every(function (row) { return !row.onlineProvider && !row.unavailable })) {
+      more.push({ key: 'batch', label: t('page.batchEdit'), icon: 'edit', run: function () { selectionAction('batch') } })
+      if (active !== 'playlist') more.push({ key: 'remove', label: t('p3.removeOptions'), icon: 'trash', run: function () { selectionAction('remove') } })
+    }
     return h('div', { className: 'mpv3-viewbar' },
       tabRow,
-      h('div', { className: 'mpv3-grow' }),
       h('div', { className: 'mpv3-selection-bar' },
-        h('strong', { className: 'mpv3-selection-count' }, t('p3.selectedCount', { n: selected.length })),
-        h('span', { className: 'mpv3-selection-hint' }, t('p3.selectionMultiHint')),
-        h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('play') } }, icon('play', 14), t('page.play')),
-        h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('like') } }, icon('heart', 14), t('page.favorite')),
-        h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('add') } }, icon('plus', 14), t('p3.addToPlaylist')),
-        source === 'local' && selected.every(function (row) { return !row.onlineProvider && !row.unavailable }) ? h(Button, { variant: 'ghost', className: 'mpv3-sel-btn', onClick: function () { selectionAction('batch') } }, icon('edit', 14), t('page.batchEdit')) : null,
-        source === 'local' && active !== 'playlist' ? h(Button, { variant: 'ghost', onClick: function () { selectionAction('remove') } }, t('p3.removeOptions')) : null,
-        h('button', { type: 'button', className: 'mpv3-sel-btn is-primary', onClick: function () { selectionAction('done') } }, t('page.done')),
+        h('strong', { className: 'mpv3-selection-count', role: 'status' }, t('p3.selectedCount', { n: selected.length })),
+        h('span', { className: 'mpv3-selection-hint' }, t('p3.rangeHint')),
+        actionButton('play', t('page.play'), 'play', function () { selectionAction('play') }),
+        eligible.length ? actionButton('like', savingLikes ? t('sheet.saving') : alreadyLiked ? t('p3.alreadyLiked') : t('page.favorite'),
+          alreadyLiked ? 'heartFill' : 'heart', function () { void likeSelection(targets) }, savingLikes || alreadyLiked) : null,
+        source === 'local' || canAddOnlineSelection(source, selected)
+          ? actionButton('add', t('p3.addToPlaylist'), 'plus', function () { selectionAction('add') }) : null,
+        h(P3ActionMenu, { label: t('p3.selectionMore'), items: more }),
+        h(Button, { variant: 'primary', onClick: function () { selectionAction('done') } }, t('page.done')),
       ),
     )
   }

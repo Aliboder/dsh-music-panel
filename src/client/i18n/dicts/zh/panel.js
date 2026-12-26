@@ -5,6 +5,12 @@
  */
 
 var MP_I18N_ZH_PANEL = {
+    'p3.likedCount': "新增收藏 {n} 首",
+    'p3.unlikedCount': "取消收藏 {n} 首",
+    'p3.skippedCount': "跳过 {n} 首不可用歌曲",
+    'p3.alreadyLiked': "已收藏",
+    'p3.selectionMore': "更多选中操作",
+    'p3.rangeHint': "Shift 连选 · Ctrl 多选",
     'p3.oneAlbum': "1 张专辑",
     'p3.oneArtist': "1 位歌手",
     'p3.oneFolder': "1 个文件夹",

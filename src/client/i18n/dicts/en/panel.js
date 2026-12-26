@@ -5,6 +5,12 @@
  */
 
 var MP_I18N_EN_PANEL = {
+    'p3.likedCount': "New favorites · {n}",
+    'p3.unlikedCount': "Removed from favorites · {n}",
+    'p3.skippedCount': "Unavailable · {n}",
+    'p3.alreadyLiked': "Liked",
+    'p3.selectionMore': "More selection actions",
+    'p3.rangeHint': "Shift for range · Ctrl for multiple",
     'p3.oneAlbum': "1 album",
     'p3.oneArtist': "1 artist",
     'p3.oneFolder': "1 folder",

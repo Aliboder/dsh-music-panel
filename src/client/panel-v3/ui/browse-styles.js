@@ -34,11 +34,25 @@ P3_CSS += `
 :is(.mpv3-tab-strip,.mpv3-album-controls) .mp-iconbtn:disabled { opacity: .38; cursor: default; background: transparent; }
 .mpv3-tab-track > [role=tablist] { width: max-content; white-space: nowrap; }
 .mpv3-tab-track [role=tab]:focus-visible { outline-offset: -2px; }
-.mpv3-selection-bar > * { flex: none; white-space: nowrap; }
-.mpv3-viewbar:has(.mpv3-selection-bar) { flex-wrap: wrap; }
-.mpv3-selection-bar { flex: 1 1 max-content; max-width: 100%; flex-wrap: wrap; justify-content: flex-end; overflow: visible; }
+.mpv3-selection-bar {
+  display: flex; align-items: center; flex: 0 0 auto; margin-left: auto; gap: 4px;
+  box-sizing: border-box; max-width: 100%; overflow: visible; white-space: nowrap;
+}
+.mpv3-selection-count { color: var(--dsw-alias-state-business-primary); font-variant-numeric: tabular-nums; }
+.mpv3-selection-hint { margin-right: 8px; color: var(--dsw-alias-label-tertiary); }
+.mpv3-selection-bar > * { flex: none; }
+.mpv3-selection-bar .mpv3-menu-anchor { margin-inline-end: 6px; }
 @container music (max-width: 1240px) {
   .mpv3-selection-hint { display: none; }
+}
+@container music (max-width: 970px) {
+  .mpv3-selection-label { display: none; }
+}
+@container music (max-width: 580px) {
+  .mpv3-viewbar:has(.mpv3-selection-bar) { flex-wrap: wrap; row-gap: 6px; }
+  .mpv3-viewbar:has(.mpv3-selection-bar) .mpv3-tab-strip { flex: 1 1 100%; }
+  .mpv3-selection-bar { flex: 1 1 100%; gap: 2px; }
+  .mpv3-selection-count { margin-right: auto; padding-left: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
 @container music (max-width: 860px) {
   .mpv3-update-pill span { display: none; }
@@ -62,8 +76,6 @@ P3_CSS += `
   .mpv3-topbar { gap: 4px; padding-inline: 6px; }
   .mpv3-viewbar { gap: 0; padding-inline: 6px; }
   .mpv3-trash-btn { padding-inline: 6px; }
-  .mpv3-selection-bar { gap: 4px; justify-content: flex-start; }
-  .mpv3-selection-bar .mpv3-sel-btn { padding-inline: 6px; }
   .mpv3-scroll { padding-inline: 10px; }
 }
 @container music (max-width: 380px) {

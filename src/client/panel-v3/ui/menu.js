@@ -5,24 +5,34 @@
 function P3Menu(props) {
   var open = props.open === true
   var ref = useRef(null)
-  var anchorRect = props.anchor && props.anchor.getBoundingClientRect ? props.anchor.getBoundingClientRect() : null
   var [position, setPosition] = useState(null)
   var focusedRef = useRef(false)
-  useEffect(function () {
-    if (!open || !anchorRect) return undefined
+  useLayoutEffect(function () {
+    if (!open || !props.anchor || !ref.current) return
     var menu = ref.current
-    if (!menu) return undefined
-    var rect = menu.getBoundingClientRect()
-    var left = props.align === 'right' ? anchorRect.right - rect.width : anchorRect.left
-    var top = anchorRect.bottom + 6
-    left = clamp(left, 8, window.innerWidth - rect.width - 8)
-    if (top + rect.height > window.innerHeight - 8) top = anchorRect.top - rect.height - 6
-    top = clamp(top, 8, window.innerHeight - rect.height - 8)
-    setPosition({ left: left, top: top })
-    return undefined
-  }, [open, props.anchor, props.items])
+    function place() {
+      var anchorRect = props.anchor.getBoundingClientRect()
+      var rect = menu.getBoundingClientRect()
+      var left = props.align === 'right' ? anchorRect.right - rect.width : anchorRect.left
+      var top = anchorRect.bottom + 6
+      left = clamp(left, 8, Math.max(8, window.innerWidth - rect.width - 8))
+      if (top + rect.height > window.innerHeight - 8 && anchorRect.top > window.innerHeight - anchorRect.bottom) top = anchorRect.top - rect.height - 6
+      top = clamp(top, 8, Math.max(8, window.innerHeight - rect.height - 8))
+      setPosition(function (prev) { return prev && prev.left === left && prev.top === top ? prev : { left: left, top: top } })
+    }
+    place()
+    var observer = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null
+    if (observer) { observer.observe(menu); observer.observe(props.anchor) }
+    window.addEventListener('resize', place)
+    return function () {
+      observer?.disconnect()
+      window.removeEventListener('resize', place)
+    }
+  }, [open, props.anchor, props.align])
   function focusAnchor() {
-    if (props.anchor && typeof props.anchor.focus === 'function') props.anchor.focus()
+    var anchor = props.anchor
+    var trigger = anchor?.matches('button') ? anchor : anchor?.querySelector('button')
+    trigger?.focus({ preventScroll: true })
   }
   useEffect(function () {
     if (!open) return undefined
@@ -34,7 +44,7 @@ function P3Menu(props) {
       if (typeof props.onClose === 'function') props.onClose()
     }
     function key(event) {
-      if (event.key === 'Escape' && typeof props.onClose === 'function') {
+      if (!event.defaultPrevented && event.key === 'Escape' && typeof props.onClose === 'function') {
         props.onClose()
         focusAnchor()
       }
@@ -48,15 +58,15 @@ function P3Menu(props) {
   }, [open, props.onClose])
   useEffect(function () {
     if (!open) { focusedRef.current = false; return }
-    if (focusedRef.current) return
+    if (focusedRef.current || !position) return
     var menu = ref.current
     if (!menu) return
-    var chosen = menu.querySelector('.mpv3-menu-item.is-on') || menu.querySelector('.mpv3-menu-item:not(:disabled)')
+    var chosen = menu.querySelector('.mpv3-menu-item.is-on:not(:disabled)') || menu.querySelector('.mpv3-menu-item:not(:disabled)')
     if (chosen && typeof chosen.focus === 'function') {
       chosen.focus()
       focusedRef.current = true
     }
-  }, [open])
+  }, [open, position])
   function onMenuKey(event) {
     var entries = Array.prototype.slice.call(event.currentTarget.querySelectorAll('.mpv3-menu-item:not(:disabled)'))
     if (entries.length === 0) return
@@ -100,6 +110,7 @@ function P3Menu(props) {
           className: cx('mpv3-menu-item', item.danger === true && 'is-danger', item.active === true && 'is-on'),
           disabled: item.disabled === true,
           onClick: function () {
+            focusAnchor()
             if (typeof props.onSelect === 'function') props.onSelect(item)
           },
         },
@@ -114,3 +125,28 @@ function P3Menu(props) {
 /* ============================================================
    shared view parts
    ============================================================ */
+
+/** 轻量操作菜单。DSH 的 portal 允许页头操作越过滚动列表裁剪边界。 */
+function P3ActionMenu(props) {
+  var [open, setOpen] = useState(false)
+  var anchor = useRef(null)
+  var host = hostComponent('Menu')
+  var items = props.items
+  function close() { setOpen(false) }
+  function run(item) {
+    close()
+    if (item && !item.disabled) item.run()
+  }
+  return h('div', { className: 'mpv3-menu-anchor', ref: anchor },
+    h(Button, { variant: 'toolbar', icon: 'more', title: props.label, 'aria-label': props.label,
+      'aria-expanded': open, 'aria-haspopup': 'menu', onClick: function () { setOpen(!open) } }),
+    host ? h(host, {
+      open: open, anchorRef: anchor, portal: true, align: 'end', autoFocus: true,
+      className: 'mp-action-menu', returnFocus: function () { return anchor.current?.querySelector('button') },
+      items: items.map(function (item) {
+        return item.separator ? { type: 'separator', id: item.key }
+          : { id: item.key, label: item.label, disabled: item.disabled, icon: item.icon ? icon(item.icon, 16) : undefined }
+      }),
+      onClose: close, onSelect: function (id) { run(items.find(function (item) { return item.key === id })) },
+    }) : h(P3Menu, { open: open, anchor: anchor.current, items: items, align: 'right', onClose: close, onSelect: run }))
+}

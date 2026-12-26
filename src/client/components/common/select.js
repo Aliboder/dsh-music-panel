@@ -17,6 +17,7 @@ function selectedPathSet() {
 }
 
 function setSelectionMode(active) {
+  if (!active) cancelRangePick()
   var state = selectionStore.get()
   selectionStore.set({ active: active === true, paths: active === true ? state.paths : [] })
 }
@@ -27,10 +28,11 @@ function toggleSelected(path) {
   var at = list.indexOf(path)
   if (at >= 0) list.splice(at, 1)
   else list.push(path)
-  selectionStore.set({ active: list.length > 0 ? state.active : false, paths: list })
+  selectionStore.set({ active: list.length > 0 ? state.active : false, paths: list, anchor: at < 0 ? path : list.at(-1) })
 }
 
 function clearSelection() {
+  cancelRangePick()
   selectionStore.set({ active: false, paths: [] })
 }
 
@@ -81,33 +83,41 @@ function cancelRangePick() {
  * Click handler for list rows/cards: replace (or toggle with Ctrl), or handle
  * one range pick when the user chose 区域选择.
  */
-function selectTrackIn(list, track, additive) {
-  var paths = (list || []).map(function (item) {
-    return item.path
-  })
+function selectTrackIn(list, track, additive, extend, from) {
+  var state = selectionStore.get()
+  if (extend && !rangePick.active) {
+    var anchor = state.paths.includes(state.anchor) ? state.anchor : state.paths[0] || from
+    var first = anchor && list.findIndex(function (item) { return item.path === anchor })
+    var last = list.indexOf(track)
+    if (anchor && first >= 0 && last >= 0) {
+      var range = list.slice(Math.min(first, last), Math.max(first, last) + 1).map(function (item) { return item.path })
+      selectionStore.set({ active: true, anchor: anchor, paths: additive ? Array.from(new Set(state.paths.concat(range))) : range })
+      return
+    }
+  }
   if (rangePick.active) {
     if (rangePick.anchor === '') {
       rangePick.anchor = track.path
-      selectionStore.set({ active: true, paths: [track.path] })
+      selectionStore.set({ active: true, paths: [track.path], anchor: track.path })
       return
     }
+    var paths = list.map(function (item) { return item.path })
     var start = paths.indexOf(rangePick.anchor)
     var end = paths.indexOf(track.path)
     if (start < 0 || end < 0) {
       rangePick.anchor = track.path
-      selectionStore.set({ active: true, paths: [track.path] })
+      selectionStore.set({ active: true, paths: [track.path], anchor: track.path })
       return
     }
     var from = Math.min(start, end)
     var to = Math.max(start, end)
-    selectionStore.set({ active: true, paths: paths.slice(from, to + 1) })
+    selectionStore.set({ active: true, anchor: rangePick.anchor, paths: paths.slice(from, to + 1) })
     rangePick.active = false
     rangePick.anchor = ''
     return
   }
-  var state = selectionStore.get()
   if (additive) {
-    if (!state.active) selectionStore.set({ active: true, paths: [track.path] })
+    if (!state.active) selectionStore.set({ active: true, paths: [track.path], anchor: track.path })
     else toggleSelected(track.path)
     return
   }
@@ -115,7 +125,7 @@ function selectTrackIn(list, track, additive) {
     clearSelection()
     return
   }
-  selectionStore.set({ active: true, paths: [track.path] })
+  selectionStore.set({ active: true, paths: [track.path], anchor: track.path })
 }
 
 async function batchEditTags(paths, patch) {

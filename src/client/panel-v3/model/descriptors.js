@@ -6,8 +6,8 @@
    selection / playback / menus
    ============================================================ */
 
-function p3SelectTrack(list, track, additive) {
-  selectTrackIn(list || [], track, additive === true)
+function p3SelectTrack(list, track, additive, extend) {
+  selectTrackIn(list || [], track, additive === true, extend)
 }
 
 /**

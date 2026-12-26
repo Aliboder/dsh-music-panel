@@ -1,5 +1,6 @@
 // 由 test-visualizers.mjs --pages 运行。只使用合成数据，所有接口均在浏览器内部响应。
 import assert from 'node:assert/strict'
+import { checkSelectionBar } from './interaction-checks.mjs'
 
 const routes = [
   ...['songs','albums','artists','folders','favorites','playlists','stats'].map(key => ['local',key]),
@@ -493,6 +494,7 @@ export async function checkPages(page) {
   await page.evaluate(() => { document.getElementById('stage').style.width = '100%'; browse(['local','songs']) })
   await page.setViewportSize({ width: 440, height: 650 })
   await settle(page)
+  await checkSelectionBar(page)
   await page.locator('.mpv3-row').nth(3).focus()
   await page.keyboard.press('ArrowDown')
   await page.waitForFunction(() => document.activeElement.dataset.index === '4')

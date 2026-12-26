@@ -313,6 +313,12 @@ function ComponentGallery(props) {
         'div',
         { key: 'grid', className: 'mp-gallery-grid' },
         h(GalleryCase, {
+            title: t('p3.selectionMore'), adapter: 'P3ActionMenu', code: 'h(P3ActionMenu, { label, items })',
+          }, h(P3ActionMenu, { label: t('p3.selectionMore'), items: [
+            { key: 'all', label: t('v2.selAll'), icon: 'checkCircle', run: function () { showToast(t('v2.selAll')) } },
+            { key: 'batch', label: t('page.batchEdit'), icon: 'edit', disabled: true },
+          ] })),
+        h(GalleryCase, {
             title: t('gallery.caseSegmented'),
             adapter: 'KitSegmented',
             code: "h(KitSegmented, { id, value, label, options, onChange })",

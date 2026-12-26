@@ -184,9 +184,13 @@ function favoriteSet() {
   return set
 }
 
+// 收藏列表是整份快照，慢查询不能覆盖较新的收藏写入。
+var mpFavoriteRevision = 0
 async function loadFavorites() {
+  var revision = mpFavoriteRevision
   try {
     var body = await getJson(API + 'favorites')
+    if (revision !== mpFavoriteRevision) return
     libraryStore.set({ favorites: favoritePaths(body.favorites) })
   } catch (error) {
     // Favorites are optional; the panel still works without them.
@@ -197,11 +201,32 @@ async function toggleFavorite(path) {
   if (!path) return
   try {
     var body = await postJson(API + 'favorites', { path: path })
+    mpFavoriteRevision++
     libraryStore.set({ favorites: favoritePaths(body.favorites) })
   } catch (error) {
     showToast(errorText(error))
   }
 }
+
+async function setLocalFavorites(paths, favorite) {
+  var unique = Array.from(new Set(paths.filter(Boolean)))
+  var changed = 0
+  var skipped = 0
+  try {
+    for (var i = 0; i < unique.length; i += 256) {
+      var body = await postJson(API + 'favorites/set', { paths: unique.slice(i, i + 256), favorite: favorite })
+      mpFavoriteRevision++
+      libraryStore.set({ favorites: favoritePaths(body.favorites) })
+      changed += body.changed
+      skipped += body.skipped
+    }
+    var message = t(favorite ? 'p3.likedCount' : 'p3.unlikedCount', { n: changed })
+    showToast(skipped ? message + ' · ' + t('p3.skippedCount', { n: skipped }) : message)
+  } catch (error) {
+    showToast((changed ? t(favorite ? 'p3.likedCount' : 'p3.unlikedCount', { n: changed }) + ' · ' : '') + errorText(error))
+  }
+}
+
 /**
  * Show a local file in its folder. The row menu and the details panel share this request so a
  * change to the route or the wording only has one place to go.
