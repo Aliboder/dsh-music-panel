@@ -142,7 +142,17 @@ function P3OnlineArtistPage(props) {
         void openOnlineArtist({ onlineProvider: collection && collection.onlineProvider || props.route.source, artist: collection && collection.artist || '', artistsDetail: collection && collection.artistId ? [{ name: collection.artist, id: collection.artistId }] : [] })
       } }) : null,
       items.length > 0 ? h('div', { className: 'mpv3-section' },
-        h('div', { className: 'mpv3-section-head' }, h('strong', null, t('p3.hotSongs'))),
+        h('div', { className: 'mpv3-section-head' }, h('strong', null, t('p3.hotSongs')),
+          h(Button, { variant: 'ghost', icon: 'list', disabled: !player.canAppendMusic(), onClick: function () {
+            mpLibraryTools().addArtistTopSongsToQueue({
+              songs: items.slice(0, ARTIST_TOP_SONG_SIZE).map(function (row) {
+                return { id: row.onlineId, providerId: row.onlineProvider, unavailable: row.unavailable, track: row }
+              }),
+              addAllToQueue: function (rows) { return player.enqueueMany(rows.map(function (row) { return row.track })) },
+              setStatus: function (status) { showToast(status.text) },
+              t: function (_, params) { return params ? t('p3.hotAdded', { n: params.count }) : t('p3.hotNothing') },
+            })
+          } }, t('p3.addHotQueue'))),
         h('div', { className: 'mpv3-plain-list' }, items.slice(0, ARTIST_TOP_SONG_SIZE).map(function (track, index) {
           return h(P3Row, { key: track.path, track: track, index: index, list: items, currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selected: false, tabIndex: -1 })
         })),

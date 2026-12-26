@@ -137,3 +137,16 @@ test('Folia 歌单跨设备恢复本地和两个在线源，跳过重复、歧�
     assert.equal((await ctx.playlists.list())[0].onlineEntries.length,1)
   } finally { await rm(dir, {recursive:true,force:true}) }
 })
+
+test('Folia 歌手热门歌曲按来源去重，保留顺序并只反馈实际添加数量', () => {
+  let message
+  const a = { id: '1', providerId: 'qq' }
+  const b = { id: '1', providerId: 'netease' }
+  assert.equal(tools.addArtistTopSongsToQueue({
+    songs: [a, { ...a }, { id: '2', unavailable: true }, b],
+    addAllToQueue(rows) { assert.deepEqual(rows, [a, b]); return 1 },
+    setStatus(status) { message = status.text },
+    t: (_, params) => String(params.count),
+  }), 1)
+  assert.equal(message, '1')
+})

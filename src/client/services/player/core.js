@@ -3194,6 +3194,24 @@ var mseFallbackToken = -1
       emit()
       sessionApi.savePlaybackState()
     },
+    canAppendMusic: function () { return !state.podcastMode && radioSession === null },
+    enqueueMany: function (tracks) {
+      if (!api.canAppendMusic()) return 0
+      var seen = new Set(state.queue.map(function (row) { return row.path }))
+      var added = tracks.filter(function (row) {
+        if (!row || !row.path || row.unavailable || seen.has(row.path)) return false
+        seen.add(row.path)
+        return true
+      })
+      if (!added.length) return 0
+      state = playbackState.merge({
+        queue: state.queue.concat(added),
+        baseQueue: state.baseQueue.concat(added),
+      })
+      emit()
+      sessionApi.savePlaybackState(true)
+      return added.length
+    },
     /** Append one track to the queue without interrupting playback. */
     enqueue: function (track) {
       if (track === null || track === undefined || typeof track.path !== 'string' || track.path === '') return

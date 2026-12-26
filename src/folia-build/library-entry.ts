@@ -13,3 +13,4 @@ export { syncRemainingCollectionPages } from '../../folia/src/library/core/colle
 export { matchTrackIndexes } from '../../folia/src/library/core/collection/collectionQuery'
 export * from '../../folia/src/library/core/collection/mutations/collectionSaves.service'
 export { resolveParticipants } from '../../folia/src/services/onlineMusic/crossSource'
+export { addArtistTopSongsToQueue } from '../../folia/src/utils/artistTopSongsQueue'

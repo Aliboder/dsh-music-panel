@@ -14,6 +14,9 @@ const result = await build({
       build.onResolve({ filter: /onlineMusic\/songMetadata$/ }, () => ({
         path: resolve(fileURLToPath(new URL('../src/folia-adapters/services/onlineMusic/songMetadata.ts', import.meta.url))),
       }))
+      build.onResolve({ filter: /onlineMusic\/songAvailability$/ }, () => ({
+        path: resolve(fileURLToPath(new URL('../src/folia-adapters/services/onlineMusic/songAvailability.ts', import.meta.url))),
+      }))
       // 只调用 crossSource 的纯函数 resolveParticipants，账号和启用状态来自 DSH Host。
       build.onResolve({ filter: /\/(providerRegistry|sourceReadiness|useOnlineProviderAccountStore|lyricSources|sourceDeclarations)$/ },
         ({ path, importer }) => importer.endsWith('crossSource.ts') ? { path, external: true, sideEffects: false } : undefined)
