@@ -29,7 +29,7 @@ function P3UpdatePill() {
 function LxPlatformTabs(props) {
   if (!props.platforms || props.platforms.length < 2) return null
   return h('div', { className: 'mpv3-lx-platforms', 'aria-busy': Boolean(props.pending) },
-    h(KitSegmentedTabs, {
+    h(P3TabStrip, {
       label: t('lx.platform'), size: 'sm',
       items: props.platforms.map(function (id) { return { value: id, label: lxPlatformName(id) } }),
       value: props.platform,
@@ -275,9 +275,9 @@ function P3TopBar(props) {
       size: 'sm',
       icon: 'back',
       className: 'mpv3-back-btn',
-      title: t('page.back'),
+      title: t('page.back'), 'aria-label': t('page.back'),
       onClick: function () { p3GoBack() },
-    }, t('page.back')) : null,
+    }, h('span', { className: 'mpv3-tool-label' }, t('page.back'))) : null,
     h('div', { className: 'mpv3-source-wrap' },
       h('button', {
         type: 'button',
@@ -285,9 +285,9 @@ function P3TopBar(props) {
         className: 'mpv3-source-btn',
         'aria-haspopup': 'menu',
         'aria-expanded': sourceOpen ? 'true' : 'false',
-        'aria-label': t('p3.switchSource') + ' · ' + (lx ? t('lx.name') : t('p3.account')),
+        'aria-label': t('p3.switchSource') + ' · ' + p3SourceLabel(source),
         onClick: function () { setSourceOpen(!sourceOpen) },
-        title: t('p3.switchSource'),
+        title: t('p3.switchSource') + ' · ' + p3SourceLabel(source),
       },
         h('span', { className: cx('mpv3-source-avatar', source === 'local' && 'is-local') },
           avatarUrl
@@ -318,9 +318,9 @@ function P3TopBar(props) {
       size: 'sm',
       icon: 'user',
       className: 'mpv3-contact-btn',
-      title: t('contact.title'),
+      title: t('contact.title'), 'aria-label': t('contact.title'),
       onClick: function () { setContactOpen(true) },
-    }, t('contact.join')),
+    }, h('span', { className: 'mpv3-tool-label' }, t('contact.join'))),
     h('div', {
       ref: searchRef,
       className: 'mpv3-search',

@@ -1,6 +1,51 @@
 /**
  * 视图栏：页签/来源切换与筛选。
  */
+// 只滚动标签自身。scrollIntoView 会把外层 DSH 工作区一起带走。
+function P3TabStrip(props) {
+  var strip = useRef(null)
+  var track = useRef(null)
+  var [overflow, setOverflow] = useState(false)
+  var [edge, setEdge] = useState('left')
+  function updateEdge() {
+    var el = track.current
+    if (el) setEdge(el.scrollLeft < 1 ? 'left' : el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 ? 'right' : '')
+  }
+  useLayoutEffect(function () {
+    var el = track.current
+    var wrap = strip.current
+    if (!el || !wrap || !el.firstElementChild) return
+    function reveal() {
+      var wide = el.firstElementChild.scrollWidth > wrap.clientWidth + 1
+      setOverflow(wide)
+      var active = el.querySelector('[aria-selected="true"]')
+      if (wide && active) {
+        var bounds = el.getBoundingClientRect()
+        var tab = active.getBoundingClientRect()
+        if (tab.left < bounds.left) el.scrollLeft += tab.left - bounds.left - 4
+        else if (tab.right > bounds.right) el.scrollLeft += tab.right - bounds.right + 4
+      }
+      updateEdge()
+    }
+    reveal()
+    if (typeof ResizeObserver !== 'function') return
+    var observer = new ResizeObserver(reveal)
+    observer.observe(wrap)
+    observer.observe(el.firstElementChild)
+    return function () { observer.disconnect() }
+  }, [props.value, props.items.length, overflow])
+  function scroll(direction) {
+    var el = track.current
+    if (el) el.scrollBy({ left: direction * el.clientWidth * 0.82 })
+  }
+  return h('div', { className: cx('mpv3-tab-strip', props.className), ref: strip },
+    overflow ? h(IconButton, { icon: 'chevronLeft', title: t('p3.scrollLeft'), disabled: edge === 'left', onClick: function () { scroll(-1) } }) : null,
+    h('div', { ref: track, className: 'mpv3-tab-track', onScroll: updateEdge },
+      h(KitSegmentedTabs, { items: props.items, value: props.value, size: 'sm', label: props.label, onChange: props.onChange })),
+    overflow ? h(IconButton, { icon: 'chevronRight', title: t('p3.scrollRight'), disabled: edge === 'right', onClick: function () { scroll(1) } }) : null,
+  )
+}
+
 function P3ViewBar(props) {
   var route = useStore(p3RouteStore)
   var selection = useStore(selectionStore)
@@ -101,13 +146,13 @@ function P3ViewBar(props) {
   // Tabs stay on their row while songs are selected: the selection actions take the place of
   // the usual right-hand cluster, never the whole bar (the bar used to hide the tabs).
   var tabRow = route.page !== 'search' && tabs.length > 0
-    ? h('div', { className: 'mpv3-tabs' }, h(KitSegmentedTabs, {
+    ? h(P3TabStrip, {
+        className: 'mpv3-tabs',
         items: tabItems,
         value: active,
-        size: 'sm',
         label: t('p3.sections'),
         onChange: function (next) { p3SelectBrowseTab(next) },
-      }))
+      })
     : null
   if (selecting) {
     return h('div', { className: 'mpv3-viewbar' },
@@ -130,9 +175,9 @@ function P3ViewBar(props) {
     tabRow,
     h('div', { className: 'mpv3-grow' }),
     source === 'local' && route.page === 'songs' ? h(Button, {
-      variant: 'toolbar', icon: 'trash', title: t('v2.trash'),
+      variant: 'toolbar', icon: 'trash', className: 'mpv3-trash-btn', title: t('v2.trash'), 'aria-label': t('v2.trash'),
       onClick: function () { pushLayer('trash', {}) },
-    }, t('v2.trash')) : null,
+    }, h('span', { className: 'mpv3-tool-label' }, t('v2.trash'))) : null,
     tracks.length > 0 ? h(IconButton, { icon: 'play', size: 16, title: t('page.playAll'), onClick: function () { p3PlayAll(tracks) } }) : null,
     h('div', { className: 'mpv3-menu-anchor', ref: sortRef },
       h(IconButton, { icon: 'sort', size: 16, title: t('page.sort'), onClick: function () { setSortOpen(!sortOpen) } }),

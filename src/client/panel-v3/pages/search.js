@@ -77,7 +77,7 @@ function P3LxSearchPage(props) {
   if (!props.route.query || p3SearchKinds('lxmusic').indexOf('playlist') < 0) return h(P3SearchPage, props)
   var playlists = kind === 'playlist'
   return h(React.Fragment, null,
-    h('div', { className: 'mpv3-viewbar' }, h(KitSegmentedTabs, {
+    h('div', { className: 'mpv3-viewbar' }, h(P3TabStrip, {
       items: [{ value: 'song', label: t('v2.songs') }, { value: 'playlist', label: t('v2.playlists') }],
       label: t('p3.searchKinds'), size: 'sm', value: playlists ? 'playlist' : 'song', onChange: p3SetSearchKind,
     })),
@@ -110,7 +110,7 @@ function P3CollectionSearch(props) {
     results = h(P3PlaylistsPage, Object.assign({}, props, { filterName: query }))
   } else results = h(P3SearchAlbumsPage, Object.assign({}, props, { playlists: kind === 'playlist', key: kind + '|' + query }))
   return h(React.Fragment, null,
-    h('div', { className: 'mpv3-viewbar' }, h(KitSegmentedTabs, {
+    h('div', { className: 'mpv3-viewbar' }, h(P3TabStrip, {
       items: kinds.map(function (key) { return { value: key, label: t(labels[key]) } }),
       label: t('p3.searchKinds'), size: 'sm', value: kind, onChange: p3SetSearchKind,
     })), results)
@@ -139,8 +139,8 @@ function p3SearchSources(active, providers, hasLocal) {
 function P3SearchSourceTabs(props) {
   var ids = p3SearchSources(props.source, props.providers, props.hasLocal)
   if (ids.length < 2) return null
-  return h('div', { className: 'mpv3-viewbar', style: { overflowX: 'auto', flexShrink: 0 } },
-    h(KitSegmentedTabs, { label: t('online.searchSource'), size: 'sm', value: props.source,
+  return h('div', { className: 'mpv3-viewbar' },
+    h(P3TabStrip, { label: t('online.searchSource'), size: 'sm', value: props.source,
       items: ids.map(function (id) { return { value: id, label: p3SourceLabel(id) } }),
       onChange: props.onChange }))
 }
