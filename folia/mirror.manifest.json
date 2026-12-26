@@ -256,7 +256,8 @@
       "src/services/localLyricSearchStop.ts": "a50649d559ce27464392ad8e5bf7e7574635ec250e648db1640496dcacb4c862",
       "src/services/lyricFallback/gate.ts": "6f6a4d3c13290f91e77d793bd9f06763d9b0d7d9f741dd785d58bf833271576e",
       "src/services/onlineMetadataSearchService.ts": "3f86543d021f75df4e715ada0b916fa893fc150ef8ea0107c662319a910efbbb",
-      "src/services/localMetadataCoverLane.ts": "3b70e96b3b3fc4e9a656acc26b96f6287cca449e7eb44f780457fa1254c4f778"
+      "src/services/localMetadataCoverLane.ts": "3b70e96b3b3fc4e9a656acc26b96f6287cca449e7eb44f780457fa1254c4f778",
+      "src/library/core/collection/cover/localCollectionCover.ts": "7d33ced55075d3d263238a9145b1eb0179689c5192d39945f852ae88e8ee0ab7"
     }
   }
 }

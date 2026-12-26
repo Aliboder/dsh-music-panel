@@ -15,7 +15,7 @@ function P3PlaylistsPage(props) {
       id: playlist.id,
       name: playlist.name,
       subtitle: tracks.length + ' ' + t('p3.unitSong'),
-      coverSrc: tracks[0] ? trackCoverSrc(tracks[0], 320) : '',
+      coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(tracks.find(function (row) { return row.hasCover || row.onlineProvider }), 320)),
       glyph: playlistGlyph(playlist),
       playlist: playlist,
     }
@@ -204,10 +204,12 @@ function P3AlbumsPage(props) {
               key: album.key,
               name: album.name,
               subtitle: album.artist + (album.year ? ' · ' + album.year : ''),
-              coverSrc: album.coverTrack ? trackCoverSrc(album.coverTrack, 320) : '',
+              coverSrc: p3CollectionImage('album', album.key, trackCoverSrc(album.coverTrack, 320)),
+              tracks: album.tracks, coverTrack: album.coverTrack,
             }
           }),
           onOpen: function (item) { p3PushCollection(p3LocalAlbumDescriptor(item)) },
+          onMenu: function (item) { p3EditCollectionCover('album', item.key, item.tracks, item.name) },
         }),
   )
 }
@@ -253,15 +255,23 @@ function P3FoldersPage(props) {
   }
   function row(folder) {
     var shut = collapsed[folder.id]
+    var image = p3CollectionImage('folder', folder.path)
+    function editArtwork() {
+      p3EditCollectionCover('folder', folder.path, props.library.tracks.filter(function (song) {
+        return p3FolderContains(folder.path, song.path)
+      }), folder.name)
+    }
     var disabled = busy || props.library.scanning
     return h('div', { key: folder.id },
       h('div', { className: 'mpv3-entity-row', style: { paddingInlineStart: Math.min(12, folder.depth) * 16 } },
         folder.children.length ? h(IconButton, { title: folder.name, expanded: !shut, icon: shut ? 'right' : 'down', size: 15,
           onClick: function () { setCollapsed(Object.assign({}, collapsed, { [folder.id]: !shut })) },
         }) : icon('folder', 15),
+        image ? h('img', { src: image, alt: '', width: 32, height: 32, loading: 'lazy' }) : null,
         h(Button, { variant: 'ghost', className: 'mpv3-entity-main', title: folder.path, disabled: !folder.totalTrackCount,
           onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'folder', value: folder.path } }) },
         }, folder.name, ' · ', folder.totalTrackCount + ' ' + t('p3.unitSong')),
+        !folder.ignored ? h(Button, { variant: 'ghost', disabled: disabled, onClick: editArtwork }, t('page.replaceCover')) : null,
         folder.depth ? h(Button, { variant: 'ghost', disabled: disabled, onClick: function () { void toggle(folder) } },
           t(folder.ignored ? 'library.restoreFolder' : 'library.ignoreFolder'))
         : h(Button, { variant: 'ghost', disabled: disabled,

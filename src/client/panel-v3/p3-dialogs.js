@@ -103,6 +103,10 @@ function P3PlaylistDialog(props) {
     confirmDelete
       ? h('p', { className: 'mp-kit-text' }, t('p3.playlistDeleteConfirm', { name: playlist && playlist.name || '' }))
       : h('div', { className: 'mpv3-dialog-field' },
+          mode === 'manage' && playlist ? h(Button, { variant: 'ghost', disabled: busy, onClick: function () {
+            close()
+            p3EditCollectionCover('playlist', playlist.id, playlistTracks(playlist), playlist.name)
+          } }, t('page.replaceCover')) : null,
           h(KitInput, {
             value: name,
             placeholder: t('v2.playlistName'),

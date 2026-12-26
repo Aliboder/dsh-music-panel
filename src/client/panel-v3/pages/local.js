@@ -206,7 +206,7 @@ function P3PlaylistPage(props) {
       h(P3Empty, { icon: 'list', title: t('p3.playlistMissing'), actions: h(Button, { variant: 'ghost', onClick: function () { p3GoBack() } }, t('page.back')) }),
     ))
   }
-  var cover = items[0]
+  var cover = items.find(function (row) { return row.hasCover || row.onlineProvider })
   var shownItems = searchQuery.trim() === '' ? items : items.filter(function (track) { return p3TrackMatches(track, searchQuery) })
   var searching = searchQuery.trim() !== ''
   var batch = shownItems.filter(function (row) { return selected[row.path] })
@@ -238,7 +238,7 @@ function P3PlaylistPage(props) {
       h(P3Hero, {
         eyebrow: t('v2.playlist'),
         title: playlist.name,
-        coverSrc: cover ? trackCoverSrc(cover, 320) : '',
+        coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(cover, 320)),
         meta: h('span', null, items.length + ' ' + t('p3.unitSong')),
         actions: h('div', { className: 'mpv3-hero-actions' },
           h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
@@ -251,6 +251,7 @@ function P3PlaylistPage(props) {
             onClick: function () { removeRows(missing, true) } }, t('library.removeMissing', { n: missing.length })) : null,
           h(Button, { variant: 'ghost', onClick: function () { mpExportPortable(playlist.name, items, playlist.trackPaths.length, playlist.origin) } }, t('transfer.export')),
           h(Button, { variant: 'ghost', onClick: function () { p3ExportPlaylist(playlist, items) } }, t('library.export')),
+          h(Button, { variant: 'ghost', onClick: function () { p3EditCollectionCover('playlist', playlist.id, items, playlist.name) } }, t('page.replaceCover')),
           h(IconButton, { icon: 'more', title: t('page.more'), onClick: function () { openP3Playlist('manage', playlist) } }),
           h('div', { className: 'mpv3-hero-search' }, p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length })),
         ),
@@ -283,7 +284,7 @@ function P3AlbumPage(props) {
     header: h(P3Hero, {
       eyebrow: t('v2.album'),
       title: album.name,
-      coverSrc: album.coverTrack ? trackCoverSrc(album.coverTrack, 320) : '',
+      coverSrc: p3CollectionImage('album', album.key, trackCoverSrc(album.coverTrack, 320)),
       meta: h('div', { className: 'mpv3-hero-meta-line' },
         album.artist === t('library.compilation') ? h('span', null, album.artist) : h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () {
           var names = items[0] ? trackArtistNames(items[0]) : []
@@ -295,6 +296,7 @@ function P3AlbumPage(props) {
       actions: h('div', { className: 'mpv3-hero-actions' },
         h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
         h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+        h(Button, { variant: 'ghost', onClick: function () { p3EditCollectionCover('album', album.key, album.tracks, album.name) } }, t('page.replaceCover')),
       ),
     }),
     currentPath: props.currentPath,
@@ -364,7 +366,7 @@ function P3ArtistPage(props) {
               key: item.key,
               name: item.name,
               subtitle: item.artist + (item.year ? ' · ' + item.year : ''),
-              coverSrc: item.coverTrack ? trackCoverSrc(item.coverTrack, 320) : '',
+              coverSrc: p3CollectionImage('album', item.key, trackCoverSrc(item.coverTrack, 320)),
             }
           }),
           onOpen: function (item) { p3PushCollection(p3LocalAlbumDescriptor(item)) },

@@ -92,7 +92,8 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
         const size = Number(params.get('size')) || 200
         const offset = Math.max(Number(params.get('offset')) || 0, 0)
-        if (omni.useNativeSongs(provider, session)) {
+        const view = provider === 'navidrome' && ['random', 'starred'].includes(params.get('view')) ? params.get('view') : ''
+        if (!view && omni.useNativeSongs(provider, session)) {
           const page = await omni.nativeSongs(provider, { session }, {
             offset,
             limit: size,
@@ -108,7 +109,7 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
             offset: page.offset,
           })
         }
-        const songs = await omni.songs(provider, { cookie, session }, size)
+        const songs = await omni.songs(provider, { cookie, session }, size, view)
         return ok(res, 200, { ok: true, provider, native: false, songs, total: songs.length, offset: 0 })
       } catch (error) {
         return err(res, 502, 'SONGS_FAILED', error instanceof Error ? error.message : '歌曲列表获取失败')

@@ -3,13 +3,29 @@
  */
 
 function P3OnlineSongsPage(props) {
-  return h(P3PagedSongs, props)
+  var [view, setView] = useState('library')
+  var [batch, setBatch] = useState(0)
+  if (props.route.source !== 'navidrome') return h(P3PagedSongs, props)
+  var actions = h('div', { className: 'mpv3-hero-actions' },
+    h(KitSelect, { label: t('library.ndSongView'), value: view, onChange: setView, options: [
+      { value: 'library', label: t('library.ndLibrary') }, { value: 'starred', label: t('library.ndStarred') },
+      { value: 'random', label: t('library.ndRandom') },
+    ] }),
+    view === 'random' ? h(Button, { variant: 'ghost', onClick: function () { setBatch(batch + 1) } }, t('library.ndAnother')) : null)
+  return h(P3PagedSongs, Object.assign({}, props, { key: view + batch, view: view, actions: actions }))
 }
 
 function P3OnlineAlbumsPage(props) {
   var [state, setState] = useState({ phase: 'loading', items: [] })
   var [reload, setReload] = useState(0)
+  var [type, setType] = useState('alphabeticalByName')
   var source = props.route.source
+  var choices = source === 'navidrome' ? h(KitSelect, {
+    label: t('library.ndAlbumView'), value: type, onChange: setType, options: [
+      { value: 'alphabeticalByName', label: t('library.ndAll') }, { value: 'newest', label: t('library.ndAdded') },
+      { value: 'recent', label: t('library.ndPlayed') },
+    ],
+  }) : null
   var owner = onlineAccountSession(source)
   useEffect(function () {
     var controller = new AbortController()
@@ -21,7 +37,9 @@ function P3OnlineAlbumsPage(props) {
       return Array.isArray(body.albums) ? body.albums : []
     }
     setState({ phase: 'loading', items: [] })
-    var load = source === 'navidrome'
+    var load = source === 'navidrome' && type !== 'alphabeticalByName'
+      ? read({}, type, mpLibraryTools().NAVIDROME_RECENT_ALBUM_LIMIT, 0)
+      : source === 'navidrome'
       ? mpLibraryTools().loadAllNavidromeAlbums({ getAlbumList2: read }, {}, current)
       : read({}, 'alphabeticalByName', 200, 0)
     load.then(function (items) {
@@ -32,10 +50,10 @@ function P3OnlineAlbumsPage(props) {
       if (current()) setState({ phase: 'error', items: [], error: errorText(error) })
     })
     return function () { controller.abort() }
-  }, [source, owner, reload])
-  if (state.phase === 'loading') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 6 }))
-  if (state.phase === 'error') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: state.error, retry: function () { setState({ phase: 'loading', items: [] }); setReload(reload + 1) } }))
-  return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+  }, [source, owner, reload, type])
+  if (state.phase === 'loading') return h(P3GridPage, { actions: choices, route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 6 }))
+  if (state.phase === 'error') return h(P3GridPage, { actions: choices, route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: state.error, retry: function () { setState({ phase: 'loading', items: [] }); setReload(reload + 1) } }))
+  return h(P3GridPage, { actions: choices, route: props.route, library: props.library, online: props.online, prefs: props.prefs },
     state.items.length === 0
       ? h(P3Empty, { icon: 'disc', title: t('p3.noAlbums') })
       : h(P3Grid, {

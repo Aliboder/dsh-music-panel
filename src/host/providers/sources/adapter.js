@@ -98,9 +98,9 @@ export function createOnlineAdapter(spec) {
       const { cookie, session } = parts(ctx)
       return call('artistAlbums', id, cookie, session, ctx?.page)
     },
-    songs(ctx, size) {
+    songs(ctx, size, view) {
       const { cookie, session } = parts(ctx)
-      return call('songs', cookie, session, size)
+      return call('songs', cookie, session, size, view)
     },
     nativeSongs(ctx, options) {
       const { session } = parts(ctx)

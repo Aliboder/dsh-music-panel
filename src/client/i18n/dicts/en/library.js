@@ -5,6 +5,21 @@
  */
 
 var MP_I18N_EN_LIBRARY = {
+    'library.ndSongView': "Songs from",
+    'library.ndLibrary': "Server library",
+    'library.ndStarred': "Server favorites",
+    'library.ndRandom': "100 random songs",
+    'library.ndAnother': "Refresh sample",
+    'library.ndAlbumView': "Album view",
+    'library.ndAll': "All albums",
+    'library.ndAdded': "Recently added",
+    'library.ndPlayed': "Recently played",
+    'library.badImage': "Choose an image up to 8 MB or check poster.png in this folder.",
+    'library.chooseImage': "Choose image",
+    'library.chooseCover': "You can also select a song cover. Only this collection changes.",
+    'library.autoCover': "Restore automatic cover",
+    'library.poster': "Use poster.png",
+    'library.savingCover': "Saving cover…",
     'library.fillArtist': "Fill missing artists",
     'library.fillAlbum': "Fill missing albums",
     'library.fillTitle': "Correct titles",

@@ -200,6 +200,8 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
 
   async function organize(input) {
     if (paused || closed) throw Error('曲库正在清理')
+    if (input?.collection?.id && !await artwork.read(input.collection.id)) throw Error('封面已不存在')
+    if (paused || closed) throw Error('曲库正在清理')
     const count = await labels.update(input, async () => {
       const view = configure(await getSettings())
       const tracks = new Map()
@@ -277,7 +279,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       index?.saveMembers(result.changes, removed)
     }
     return {
-      entityRedirects, labelVersion: overlay.version, undoCount: overlay.undo.length,
+      entityRedirects, collectionCovers: overlay.covers || {}, labelVersion: overlay.version, undoCount: overlay.undo.length,
       tracks, roots: view.roots, warnings, truncated: false,
       empty: view.roots.length === 0, cached, unavailable, offlineRoots, ...status(),
     }

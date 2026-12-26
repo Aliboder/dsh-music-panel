@@ -5,6 +5,21 @@
  */
 
 var MP_I18N_ZH_LIBRARY = {
+    'library.ndSongView': "歌曲来源",
+    'library.ndLibrary': "服务器曲库",
+    'library.ndStarred': "服务器收藏",
+    'library.ndRandom': "随机 100 首",
+    'library.ndAnother': "换一批",
+    'library.ndAlbumView': "专辑范围",
+    'library.ndAll': "全部专辑",
+    'library.ndAdded': "最近添加",
+    'library.ndPlayed': "最近播放",
+    'library.badImage': "图片不可用，请选择 8 MB 以内的图片或检查目录中的 poster.png",
+    'library.chooseImage': "从电脑选择图片",
+    'library.chooseCover': "也可直接点选歌曲封面。只更改此集合，不写入歌曲文件。",
+    'library.autoCover': "恢复自动封面",
+    'library.poster': "使用 poster.png",
+    'library.savingCover': "正在保存封面…",
     'library.fillArtist': "补全歌手",
     'library.fillAlbum': "补全专辑",
     'library.fillTitle': "修正歌名",

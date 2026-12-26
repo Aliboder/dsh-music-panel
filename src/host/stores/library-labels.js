@@ -20,6 +20,16 @@ export function createLibraryLabels(dir) {
       if (!file) throw Error('当前曲库不支持保存整理记录')
       const data = await read()
       if (input?.version !== data.version) throw Error('整理记录已更新，请重新预览')
+      if (input.collection) {
+        const { key, id } = input.collection
+        if (typeof key !== 'string' || key.length > 4096 || !/^(album|playlist|folder):.+$/.test(key) ||
+            (id !== null && !isArtworkId(id))) throw Error('集合封面无效')
+        const covers = { ...data.covers }
+        if (id) covers[key] = id
+        else delete covers[key]
+        await writeJsonAtomic(file, { ...data, version: randomUUID(), covers }, { compact: true })
+        return 1
+      }
       const values = { ...data.values }
       const undo = []
       if (input.undo === true) {
@@ -60,7 +70,7 @@ export function createLibraryLabels(dir) {
         }
       }
       if (!undo.length && input.undo !== true) return 0
-      await writeJsonAtomic(file, { version: randomUUID(), values, undo }, { compact: true })
+      await writeJsonAtomic(file, { version: randomUUID(), values, undo, covers: data.covers }, { compact: true })
       return input.undo === true ? data.undo.length : undo.length
     })
     pending = task.catch(() => {})

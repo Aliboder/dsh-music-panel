@@ -1,3 +1,4 @@
+import { createHash as hashCover } from 'node:crypto'
 /**
  * Track metadata via `music-metadata`, plus a small cover-art cache.
  *
@@ -98,6 +99,7 @@ export async function readTrackMeta(file, retry) {
       sampleRate: finite(format.sampleRate),
       bitrate: finite(format.bitrate),
       codec: textOf(format.codec),
+      ...(common.picture?.[0]?.data?.length ? { pictureId: hashCover('sha256').update(common.picture[0].data).digest('hex') } : {}),
       hasCover: Array.isArray(common.picture) && common.picture.length > 0,
     }
   } catch (error) {
@@ -116,7 +118,7 @@ export async function readTrackMeta(file, retry) {
  */
 export async function readCover(file, mtime, folderCover = '', size = 0) {
   const generation = epoch
-  if (/^cover\.(?:jpe?g|png)$/i.test(folderCover)) {
+  if (/^(?:cover\.(?:jpe?g|png)|poster\.png)$/i.test(folderCover)) {
     const path = join(dirname(file), folderCover)
     const info = await lstat(path).catch(() => null)
     if (info?.isFile() && info.size > 0 && info.size <= 24 * 1024 * 1024) {
@@ -128,6 +130,7 @@ export async function readCover(file, mtime, folderCover = '', size = 0) {
       })
       if (image) return image
     }
+    if (folderCover === 'poster.png') return null
   }
   return loadCover(file + ':' + mtime, size, generation, async () => {
     const { selectCover } = await loadMusicMetadata()

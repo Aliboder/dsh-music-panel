@@ -188,3 +188,13 @@ test('独立封面队列仅重试失败图片，不影响其他字段', async ()
   assert.equal(attempts, 3)
   assert.equal(changes[1].artist, 'kept')
 })
+
+test('集合封面独立于歌曲和名称，去重并限制跨目录专辑的 poster', () => {
+  const target = { type: 'album', id: 'old', entityId: 'abc' }
+  assert.equal(tools.localCollectionCoverKey(target), 'album:abc')
+  assert.equal(tools.resolveLocalCollectionPosterFolder(target, [{ folderName: 'a' }, { folderName: 'b' }]), null)
+  assert.equal(tools.resolveLocalCollectionPosterFolder(target, [{ folderName: 'a' }]), 'a')
+  const picks = tools.buildCoverPicks([{ id: 'a', covers: ['same'] }, { id: 'b', covers: ['same'] }, { id: 'c', covers: [] }])
+  assert.equal(picks.length, 1)
+  assert.equal(picks[0].songCount, 2)
+})

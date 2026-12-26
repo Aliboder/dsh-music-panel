@@ -7,7 +7,7 @@ function P3PagedSongs(props) {
   var source = props.route.source
   var cloud = props.cloud
   var owner = onlineAccountSession(source)
-  var order = cloud ? '' : '&sort=' + encodeURIComponent(props.prefs.sortBy || '') + '&order=' + encodeURIComponent(props.prefs.sortDir || 'asc')
+  var order = cloud ? '' : '&view=' + encodeURIComponent(props.view || '') + '&sort=' + encodeURIComponent(props.prefs.sortBy || '') + '&order=' + encodeURIComponent(props.prefs.sortDir || 'asc')
   var key = JSON.stringify([source, owner.serial, cloud, order])
   var [page, setPage] = useState(null)
   var [attempt, setAttempt] = useState(0)
@@ -48,7 +48,7 @@ function P3PagedSongs(props) {
     return function () { controller.abort() }
   }, [key, attempt])
   var retry = function () { setAttempt(function (n) { return n + 1 }) }
-  var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
+  var head = h(P3PageHeadFor, { actions: props.actions, route: props.route, library: props.library, online: props.online, prefs: props.prefs })
   if (!current) return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, head, h(P3Skeleton, { count: 8 })))
   if (!current.items.length) return h(P3GridPage, props, current.error
     ? p3FailureEmpty({ source: source, error: current.error, retry: retry })

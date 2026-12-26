@@ -218,6 +218,13 @@ export async function setStarred(config, id, on) {
   return true
 }
 
+/** 收藏视图保留服务器顺序和歌曲封面，不借用本机收藏。 */
+export async function starredSongs(config) {
+  const body = await requestJson(config, 'getStarred2.view', {})
+  const list = body.starred2?.song
+  return Array.isArray(list) ? list.map(songOf).filter(Boolean) : []
+}
+
 /** Ids of every starred song. */
 export async function starredIds(config) {
   const body = await requestJson(config, 'getStarred2.view', {})

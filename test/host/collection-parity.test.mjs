@@ -105,3 +105,16 @@ assert.equal((await call('replacement', '2')).replacement, null)
 omni.songReplacement = async () => ({ song: { id: '2', resourceState: false } })
 assert.equal((await call('replacement', '1')).replacement, null)
 console.log('listening ranks and replacement OK')
+
+const { starredSongs } = await import('../../src/host/providers/navidrome/api.js')
+const types = []
+globalThis.fetch = async url => {
+  const parsed = new URL(String(url))
+  const album = parsed.pathname.includes('getAlbumList2')
+  types.push(album ? parsed.searchParams.get('type') : 'starred')
+  return Response.json({ 'subsonic-response': { status: 'ok', version: '1.16.1',
+    albumList2: { album: [] }, starred2: { song: [{ id: '9', title: 'Demo', coverArt: 'img' }] } } })
+}
+for (const type of ['recent', 'newest']) await albums(options, 500, 0, type)
+assert.equal((await starredSongs(options))[0].id, '9')
+assert.deepEqual(types, ['recent', 'newest', 'starred'])

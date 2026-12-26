@@ -280,7 +280,7 @@ function P3SearchPage(props) {
       key: local ? String(album.key || '') : String(album.id || album.name || ''),
       name: String(album.name || ''),
       subtitle: String(local ? album.artist : (album.artist || album.creator || '')),
-      coverSrc: local ? (album.coverTrack ? trackCoverSrc(album.coverTrack, 320) : '') : p3OnlineCover(album, source, 'album'),
+      coverSrc: local ? p3CollectionImage('album', album.key, trackCoverSrc(album.coverTrack, 320)) : p3OnlineCover(album, source, 'album'),
       album: album,
     }
   }

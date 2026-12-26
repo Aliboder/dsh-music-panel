@@ -7,4 +7,4 @@
 export { makeToken, credentialsFromPassword, normalizeServer, authQuery, ping } from './navidrome/auth.js';
 export { artistsOf, songOf, replayGainOf, albumOf, artistOf } from './navidrome/shapes.js';
 export { forgetNativeToken, forgetAllNativeTokens } from './navidrome/native.js';
-export { search, searchAlbums, songGain, resolveStream, coverArtUrl, songs, nativeSongs, artists, albums, artistAlbums, albumSongs, setStarred, scrobble, starredIds, addSongToPlaylist, myPlaylists, playlistSongs, playlistSongsPage, lyric } from './navidrome/api.js';
+export { search, searchAlbums, songGain, resolveStream, coverArtUrl, songs, nativeSongs, artists, albums, artistAlbums, albumSongs, setStarred, scrobble, starredIds, starredSongs, addSongToPlaylist, myPlaylists, playlistSongs, playlistSongsPage, lyric } from './navidrome/api.js';

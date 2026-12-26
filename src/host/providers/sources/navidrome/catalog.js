@@ -81,7 +81,9 @@ export async function lyric(provider, id, cookie = '', session = {}) {
   }
 }
 
-export async function songs(provider, cookie = '', session = {}, size = 200) {
+export async function songs(provider, cookie = '', session = {}, size = 200, view) {
+  if (view === 'starred') return ND.starredSongs(navidromeConfig(session))
+  if (view === 'random') return ND.songs(navidromeConfig(session), 100)
   return await ND.songs(navidromeConfig(session), size)
 }
 

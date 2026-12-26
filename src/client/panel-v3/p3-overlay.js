@@ -141,6 +141,7 @@ function OverlayRoot() {
     if (layer.kind === 'onlineLyric') return h(OnlineLyricDialog, { key: 'onlineLyric', layer: layer })
     if (layer.kind === 'trash') return h(TrashDialog, { key: 'trash', layer: layer })
     if (layer.kind === 'details') return h(TrackDetailsDialog, { key: 'details', layer: layer })
+    if (layer.kind === 'collectionCover') return h(P3CollectionCoverDialog, { key: layer.props.key, layer: layer })
     if (layer.kind === 'confirm') return h(ConfirmDialog, { key: 'confirm', layer: layer })
     if (layer.kind === 'newPlaylist') return h(NewPlaylistDialog, { key: 'newPlaylist', layer: layer })
     if (layer.kind === 'folderPicker') return h(FolderPickerDialog, { key: 'folderPicker', layer: layer })
