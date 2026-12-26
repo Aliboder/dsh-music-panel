@@ -26,6 +26,7 @@ import { createServiceStatus } from './online/service-status.js'
 import { createStreamUrlCache } from './online/stream-cache.js'
 import { createDesktopMedia } from './online/desktop-media.js'
 import { createReportGate } from './online/report-gate.js'
+import { currentListeningScopes } from '../../stores/stats-scope.js'
 import { createAmllClient } from '../../services/lyrics/amll.js'
 import { pickBestLyricCandidate } from '../../services/lyrics/lyrics-match.js'
 import { classifyOnlineFailure } from '../../services/playback/online-failure.js'
@@ -444,6 +445,7 @@ export function createOnlineRoutes(deps) {
     }
     fail(res, 404, 'NOT_FOUND', '接口不存在')
   }
+  handle.listeningScopes = only => currentListeningScopes(providerStore, accountStore, only)
   handle.storageId = storageId
   handle.clearDesktopMedia = function () {
     desktopMedia.clear()

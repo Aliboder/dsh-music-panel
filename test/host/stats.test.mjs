@@ -3,6 +3,7 @@ import { clearOneCategory, clearAllPluginData } from '../../src/host/app/data-cl
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { listeningScope, listeningView, scopedOnlinePath } from '../../src/host/stores/stats-scope.js'
 import { createStats, dayKey, playThreshold } from '../../src/host/stores/stats.js'
 
 const dir = await mkdtemp(join(tmpdir(), 'dsh-music-stats-'))
@@ -209,3 +210,67 @@ for (const scope of ['stats', 'all']) {
 
 console.log('stats.test.mjs ok')
 
+
+// 保留旧时段的全局合计。新时段按账号记，过滤发生在日志分页之前。
+{
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-music-scopes-'))
+  const original = Date.now
+  const now = new Date(2026, 6, 10, 10, 30).getTime()
+  Date.now = () => now
+  try {
+    const song = 'online:qq:123'
+    const hours = Array(24).fill(0)
+    hours[9] = 35
+    await writeFile(join(dir, 'stats.json'), JSON.stringify({
+      tracks: { file: { playSeconds: 15 }, [song]: { playSeconds: 20 } },
+      history: [{ id: 'before', path: song, seconds: 20, endedAt: now - 3600000 }],
+      hourly: { [dayKey()]: hours }, hourTotals: hours,
+    }))
+    const store = createStats({ dir })
+    const account = id => listeningScope('qq', { loggedIn: true }, { user: { id } })
+    const a = await account('account-a')
+    const b = await account('account-b')
+    const view = (source, id = a) => listeningView(source, new Map([['qq', id]]))
+    await store.listen('file', { id: 'here', seconds: 7, counted: true })
+    await store.listen(scopedOnlinePath(a, song), { id: 'first', seconds: 15, counted: true })
+    await store.listen(scopedOnlinePath(a, song), { id: 'first', seconds: 30, counted: true })
+    for (let i = 0; i < 32; i++) {
+      await store.listen(scopedOnlinePath(b, song), { id: 'other-' + i, seconds: 10, counted: true })
+    }
+    const fresh = createStats({ dir })
+    const local = view('local')
+    assert.deepEqual(Object.keys(await fresh.summarize('all', local)), ['file'])
+    assert.equal((await fresh.summarize('all', local)).file.playSeconds, 22)
+    const own = await fresh.activity('week', 0, local)
+    assert.equal(own.hours[9], 0)
+    assert.equal(own.hours[10], 7)
+    assert.equal(own.historyTotal, 1)
+    assert.equal(own.history[0].path, 'file')
+    assert.equal((await fresh.summarize('year', view('qq')))[song].plays, 1)
+    assert.equal((await fresh.summarize('all', view('qq', b)))[song].playSeconds, 320)
+    assert.deepEqual(await fresh.summarize('all', view('qq', null)), {})
+    const page2 = await fresh.activity('month', 30, view('qq', b))
+    assert.equal(page2.historyTotal, 32)
+    assert.equal(page2.history.length, 2)
+    assert.equal(page2.history[0].path, song)
+    assert.equal(page2.hours[10], 320)
+    for (const range of ['all', 'week', 'month', 'year']) {
+      const result = await fresh.activity(range, 0, view('all'))
+      assert.equal(result.hours[9], 35)
+      assert.equal(result.hours[10], 37)
+      assert.equal(result.historyTotal, 3)
+      assert.equal(result.history.at(-1).path, 'legacy:' + song)
+    }
+    const legacy = view('legacy:qq')
+    assert.equal((await fresh.summarize('all', legacy))['legacy:' + song].playSeconds, 20)
+    assert.deepEqual([...legacy.legacySources], ['qq'])
+    assert.equal((await fresh.activity('all', 0, legacy)).hours.some(Boolean), false)
+    assert.ok(!(await readFile(join(dir, 'stats.db'), 'utf8')).includes('account-a'))
+    await clearOneCategory({ dir, roots: [], category: 'stats', stores: { stats: fresh } })
+    assert.equal((await fresh.activity('all', 0, local)).hours.some(Boolean), false)
+    assert.deepEqual(await fresh.summarize('all', view('all')), {})
+  } finally {
+    Date.now = original
+    await rm(dir, { recursive: true, force: true })
+  }
+}

@@ -1,6 +1,7 @@
 /**
  * 播放上报、缓存统计与清理、平台列表。
  */
+import { listeningScope } from '../../../stores/stats-scope.js'
 import { createReadStream } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { fail, readJson, sendJson } from '../../http.js'
@@ -194,6 +195,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
           // 登录态本身也以这里算出来的为准：移植源没登录时，旧快照的 loggedIn 不能让界面以为已登录；
           // 同时把旧快照里的昵称/头像/会员信息一并清掉。
           loggedIn: storedSignedIn,
+          statsScope: await listeningScope(source.id, row, account, providerStore),
           ...(storedSignedIn && (source.id === 'navidrome' || source.id === 'fnmusic')
             ? { libraryScope: await ctx.accountScope(source.id) } : {}),
           ...(checking ? { nickname: '', avatarUrl: '', accountId: '', vip: false, vipExpiresAt: '' } : {}),

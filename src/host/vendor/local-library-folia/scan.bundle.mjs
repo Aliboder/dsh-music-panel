@@ -1482,6 +1482,11 @@ var nextLyricSearchMisses = (song, ask, now) => {
   return { inputs: ask.inputs, count: (before?.count ?? 0) + 1, sources: [...ask.sources], bestLyric: ask.bestLyric, at: now };
 };
 
+// folia/src/components/app/home/explore/recentPlays.ts
+var scopeOf = (providerId, accountId) => `${providerId}:${accountId}`;
+var keyOfScope = (scope) => scope.kind === "online" ? scopeOf(scope.providerId, scope.accountId) : scope.kind === "local" ? "#local:" : `#navidrome:${scope.accountId}`;
+var navidromePlayAccount = (config) => config?.serverUrl && config.username ? `${config.username}@${config.serverUrl.replace(/\/+$/, "")}` : "";
+
 // src/folia-build/local-library.ts
 async function planImport(handle, songs, previous) {
   try {
@@ -1505,7 +1510,9 @@ export {
   isIgnoredByFoliaMatchers,
   isLyricSearchStoppedFor,
   isRelevantLocalLibraryChange,
+  keyOfScope,
   mapWithConcurrency,
+  navidromePlayAccount,
   nextLyricSearchMisses,
   planImport,
   repairLatin1DecodedGbkText

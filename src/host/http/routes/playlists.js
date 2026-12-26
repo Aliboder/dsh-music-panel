@@ -2,6 +2,7 @@
  * 播放状态路由：歌单、播放状态、进度、统计与单曲播放记录。
  */
 import { playlistReferences } from '../../stores/playlists.js'
+import { listeningView, scopedOnlinePath } from '../../stores/stats-scope.js'
 import { validListeningSample } from '../../stores/stats.js'
 import { fail, readJson, sendJson } from '../http.js'
 
@@ -141,9 +142,14 @@ export async function handlePlaylistsRoutes(ctx, req, res, route) {
       }
       const requested = String(params.get('range') || 'all')
       const range = ['week', 'month', 'year'].includes(requested) ? requested : 'all'
-      const tracks = await stats.summarize(range)
-      const activity = stats.activity ? await stats.activity(range, params.get('offset')) : {}
-      return ok(res, 200, { ok: true, range, tracks, ...activity })
+      const source = params.get('source') || 'all'
+      if (!/^(?:legacy:)?[a-zA-Z0-9_-]{1,64}$/.test(source)) return err(res, 400, 'BAD_SOURCE', '无效的统计来源')
+      const scopes = source === 'local' || source.startsWith('legacy:')
+        ? new Map() : await online.listeningScopes(source === 'all' ? undefined : source)
+      const view = listeningView(source, scopes)
+      const tracks = await stats.summarize(range, view)
+      const activity = stats.activity ? await stats.activity(range, params.get('offset'), view) : {}
+      return ok(res, 200, { ok: true, range, source, tracks, legacySources: [...view.legacySources], ...activity })
     }
 
     if (pathname === '/stats/listen' && method === 'POST') {
@@ -163,7 +169,11 @@ export async function handlePlaylistsRoutes(ctx, req, res, route) {
           || /[\x00-\x1f]|:\/\//.test(onlineId)) {
           return err(res, 400, 'BAD_SONG', '无效的在线歌曲标识')
         }
-        path = 'online:' + onlineProvider + ':' + onlineId
+        const scope = (await online.listeningScopes(onlineProvider)).get(onlineProvider)
+        if (!scope || (body.statsScope !== undefined && body.statsScope !== scope)) {
+          return err(res, 409, 'STALE_ACCOUNT', '统计账号已变化或尚未就绪')
+        }
+        path = scopedOnlinePath(scope, 'online:' + onlineProvider + ':' + onlineId)
       } else {
         path = await resolveTrack(body.path, (await settings.read()).roots)
         if (path === null) return err(res, 404, 'NOT_FOUND', '文件不在已配置的音乐目录内')

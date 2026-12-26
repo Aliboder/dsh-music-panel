@@ -15,6 +15,7 @@
 
 import { writeJsonAtomic } from './json-store.js'
 import { readFile } from 'node:fs/promises'
+import { pathScope } from './stats-scope.js'
 import { statsDatabase } from './stats-db.js'
 import { join } from 'node:path'
 
@@ -181,7 +182,8 @@ export function createStats({ dir }) {
     }
     const hourly = {}
     for (const [key, hours] of Object.entries(parsed?.hourly || {})) {
-      if (/^\d{4}-\d{2}-\d{2}$/.test(key) && key >= cutoff) hourly[key] = hoursOf(hours)
+      const [day, scope] = key.split('|')
+      if ((day === 'total' && scope) || (/^\d{4}-\d{2}-\d{2}$/.test(day) && day >= cutoff)) hourly[key] = hoursOf(hours)
     }
     const history = []
     for (const row of Array.isArray(parsed?.history) ? parsed.history.slice(-KEEP_SESSIONS) : []) {
@@ -222,7 +224,7 @@ export function createStats({ dir }) {
   }
 
   // 将本次新增的实际收听秒数按整点切开，避免把跨午夜的进度全算给第二天。
-  function addInterval(entry, end, seconds, days) {
+  function addInterval(entry, end, seconds, days, scope) {
     end = Math.round(end / 100) * 100
     let cursor = end - Math.round(seconds * 1000)
     while (cursor < end) {
@@ -233,9 +235,13 @@ export function createStats({ dir }) {
       const bucket = bucketOf(entry, cursor)
       bucket.seconds = rounded(bucket.seconds + delta)
       bucket.lastAt = next - 1
-      days.add(dayKey(cursor))
-      const hours = cache.hourly[dayKey(cursor)] ??= hoursOf()
-      hours[hour] = rounded(hours[hour] + delta)
+      // 同一事务写旧版总表和分来源的日/累计时段。历史总表没有来源，不反推旧明细。
+      const day = dayKey(cursor)
+      for (const key of [day, day + '|' + scope, 'total|' + scope]) {
+        days.add(key)
+        const hours = cache.hourly[key] ??= hoursOf()
+        hours[hour] = rounded(hours[hour] + delta)
+      }
       cache.hourTotals[hour] = rounded(cache.hourTotals[hour] + delta)
       cursor = next
     }
@@ -313,7 +319,7 @@ export function createStats({ dir }) {
       entry.playSeconds = rounded(entry.playSeconds + delta)
       entry.lastPlayedAt = now
       const days = new Set()
-      addInterval(entry, now, delta, days)
+      addInterval(entry, now, delta, days, pathScope(path))
       if (count) {
         entry.plays++
         const bucket = bucketOf(entry, now)
@@ -337,28 +343,32 @@ export function createStats({ dir }) {
       return true
     },
 
-    async activity(range = 'all', offset = 0) {
+    async activity(range = 'all', offset = 0, view) {
       await load()
       const now = Date.now()
       const today = dayKey(now)
       const cutoff = rangeStart(range, now)
-      const hours = cutoff ? hoursOf() : cache.hourTotals.slice()
-      if (cutoff) {
-        for (const [day, row] of Object.entries(cache.hourly)) {
-          if (day < cutoff || day > today) continue
-          for (let i = 0; i < 24; i++) hours[i] += row[i]
-        }
+      // 全部音乐沿用原始总数，仅扣除当前不可见的账号。单一来源只使用可归属时段。
+      const all = !view || view.all
+      const hours = all && !cutoff ? cache.hourTotals.slice() : hoursOf()
+      for (const [key, row] of Object.entries(cache.hourly)) {
+        const [day, scope] = key.split('|')
+        if (cutoff ? (day < cutoff || day > today) : day !== 'total') continue
+        if (!scope && !all) continue
+        if (scope && (!view || view.includes(scope) === all)) continue
+        const sign = scope && all ? -1 : 1
+        for (let i = 0; i < 24; i++) hours[i] += sign * row[i]
       }
       const since = cutoff || rangeStart('year', now)
       const rows = cache.history.filter(row => {
         const day = dayKey(row.endedAt)
-        return day >= since && day <= today
+        return day >= since && day <= today && (!view || view.project(row.path) !== null)
       }).sort((a, b) => b.endedAt - a.endedAt)
       const start = Math.max(0, Math.trunc(finiteOr(offset, 0)))
       const history = rows.slice(start, start + PAGE_SIZE).map(({ path, startedAt, endedAt, seconds }) => (
-        { path, startedAt, endedAt, seconds }
+        { path: view ? view.project(path) : path, startedAt, endedAt, seconds }
       ))
-      return { hours: hours.map(rounded), history, historyTotal: rows.length, offset: start, pageSize: PAGE_SIZE }
+      return { hours: hours.map(value => Math.max(0, rounded(value))), history, historyTotal: rows.length, offset: start, pageSize: PAGE_SIZE }
     },
 
     /** Per-track resume point, used when "remember per track" is enabled. */
@@ -386,13 +396,16 @@ export function createStats({ dir }) {
     },
 
     /** Aggregate active tracks over 7/30/365 local calendar days or all time. */
-    async summarize(range = 'all') {
+    async summarize(range = 'all', view) {
       const tracks = await load()
       const now = Date.now()
       const since = rangeStart(range, now)
       const today = dayKey(now)
       const out = {}
-      for (const [path, entry] of Object.entries(tracks)) {
+      for (const [key, entry] of Object.entries(tracks)) {
+        if (!entry.plays && !entry.playSeconds) continue
+        const path = view ? view.project(key) : key
+        if (path === null) continue
         if (since === null) {
           if (entry.plays > 0 || entry.playSeconds > 0) {
             out[path] = {

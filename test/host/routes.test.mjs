@@ -292,6 +292,49 @@ assert.equal(res.json().tracks[file].playSeconds, 60)
   assert.equal(result.tracks['online:qq:a1'].artist, 'A')
   assert.equal(result.historyTotal, 2)
   assert.equal(result.hours.length, 24)
+  const scoped = async (handler, source) => {
+    const response = fakeRes()
+    await handler(fakeReq('/music/stats?range=all&source=' + source), response)
+    assert.equal(response.status, 200)
+    return response.json()
+  }
+  assert.deepEqual(Object.keys((await scoped(route, 'local')).tracks), [file])
+  assert.equal((await scoped(route, 'local')).historyTotal, 1)
+  assert.equal((await scoped(route, 'qq')).historyTotal, 1)
+
+  let user = 'one'
+  let server = 'https://one.example.org'
+  const providerStore = {
+    summary: async () => Object.fromEntries(['qq','fnmusic','navidrome'].map(id => [id, { loggedIn: !!user }])),
+    session: async () => ({ server, username: user, accountId: user }),
+  }
+  const accountStore = { summary: async () => ({ qq: { user: { id: user } } }) }
+  const active = createRoutes({ settings, library, stats, providerStore, accountStore })
+  for (const provider of ['qq', 'fnmusic', 'navidrome']) {
+    const post = async extra => {
+      const response = fakeRes()
+      await active(fakeReq('/music/stats/listen', 'POST', {}, JSON.stringify({
+        ...online, id: 'session-' + provider, onlineProvider: provider, ...extra,
+      })), response)
+      return response.status
+    }
+    assert.equal(await post({ statsScope: 'obsolete' }), 409)
+    assert.equal(await post({}), 200)
+    assert.equal((await scoped(active, provider)).historyTotal, 1)
+    user = 'two'
+    assert.equal((await scoped(active, provider)).historyTotal, 0)
+    user = ''
+    assert.equal((await scoped(active, provider)).historyTotal, provider === 'qq' ? 1 : 0)
+    user = 'one'
+    server = 'https://two.example.org'
+    assert.equal((await scoped(active, provider)).historyTotal, provider === 'qq' ? 1 : 0)
+    server = 'https://one.example.org'
+    assert.equal((await scoped(active, provider)).historyTotal, 1)
+  }
+  user = 'two'
+  assert.deepEqual(Object.keys((await scoped(active, 'all')).tracks), [file])
+  user = 'one'
+  assert.equal((await scoped(active, 'all')).historyTotal, 4)
 }
 
 // Favourites and lyrics calibration.
