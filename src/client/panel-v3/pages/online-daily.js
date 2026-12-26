@@ -111,7 +111,7 @@ function P3DailyPage(props) {
     currentPath: props.currentPath,
     playing: props.playing,
     favoriteSet: props.favoriteSet,
-    selectedSet: {},
+    selectedSet: props.selectedSet,
     resetKey: 'daily:' + props.route.source + ':' + songs.length,
     empty: h(P3Empty, { icon: 'music', title: t('p3.dailyEmpty'), hint: t('p3.dailyEmptyHint') }),
   })

@@ -13,7 +13,7 @@ let input, reads = 0
 const ctx = createContext({
   API: '/music/', searchCache: cache, onlineSearchToken: 3,
   t: key => key, icon: name => name, Switch: 'switch', Button: 'button', KitSelect: 'select', Spinner: 'spinner',
-  KitSegmentedTabs: 'tabs', SetRow: 'row', React: { Fragment: 'fragment' },
+  P3TabStrip: 'tabs', SetRow: 'row', React: { Fragment: 'fragment' },
   h: (type, props, ...children) => ({ type, props, children: children.filter(Boolean) }),
   useState(initial) {
     const slot = index++
@@ -47,6 +47,7 @@ assert.equal(ctx.p3SourceStatus('lxmusic'), 'online.providerKugouLite')
 assert.equal(ctx.p3DefaultPage('lxmusic'), 'explore')
 const props = { route: { source: 'lxmusic', query: 'hello' } }
 const tabs = ctx.P3LxSearchPage(props)
+assert.equal(tabs.children[0].children[0].type, 'tabs')
 assert.equal(tabs.children[1].props.playlists, true)
 ctx.onlineStore.set({ providers: { lxmusic: { platform: 'kw', searchKinds: ['song'] } } })
 assert.equal(ctx.P3LxSearchPage(props).type, ctx.P3SearchPage)

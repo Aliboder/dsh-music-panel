@@ -160,7 +160,7 @@ var MP_THEME_CSS_RESPONSIVE = [
   '.mp-sheet-body .mp-set-control>[role=tablist]{min-width:0;max-width:100%}',
   '@container settings-body (max-width:340px){.mp-set-control [role=tab]{min-width:0;padding-inline:2px;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:16px}.mp-sheet-body .mp-set-control:has(>[role=tablist]){width:100%}.mp-sheet-body .mp-set-control>[role=tablist]{width:100%;height:auto;min-height:36px}}',
   '@container settings-body (max-width:390px){.mp-sheet-body .mp-root-add{grid-template-columns:1fr auto auto}.mp-sheet-body .mp-root-add>:first-child{grid-column:1/-1}.mp-sheet-body .mp-root-add>:nth-child(2){grid-column:2}}',
-  '@media (max-width:720px){.mp-sheet .mp-sheet-nav{display:none}.mp-sheet .mp-sheet-close{top:10px;right:8px}.mp-kit-sheet .mp-sheet{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.mp-sheet .mp-sheet-compact-tabs{display:flex;margin:8px 44px 8px 8px}.mp-sheet .mp-sheet-body{padding:12px 14px 18px;border-top:.5px solid var(--dsw-alias-border-l1)}}',
+  '@media (max-width:720px){.mp-sheet .mp-sheet-nav{display:none}.mp-sheet .mp-sheet-close{top:10px;right:8px}.mp-sheet{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.mp-sheet .mp-sheet-compact-tabs{display:flex;margin:8px 44px 8px 8px}.mp-sheet .mp-sheet-body{padding:12px 14px 18px;border-top:.5px solid var(--dsw-alias-border-l1)}}',
   // 设定弹窗在窄屏仍要容纳在宿主 Modal 的可用区域内，避免右侧的开关被裁切。
   '.mp-kit-sheet .mp-sheet{max-width:100%;max-height:100%;color:var(--dsw-alias-label-primary)}',
   '.mp-lx-card{margin-bottom:16px;overflow-wrap:anywhere}.mp-lx-card .mp-set-card-body{padding-bottom:10px}',

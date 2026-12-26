@@ -1,0 +1,229 @@
+// 由 test-visualizers.mjs --pages 运行。只使用合成数据，所有接口均在浏览器内部响应。
+import assert from 'node:assert/strict'
+
+const routes = [
+  ...['songs','albums','artists','folders','favorites','playlists','stats'].map(key => ['local',key]),
+  ['local','album','简晴|漫步海岸'], ['local','artist','简晴'], ['local','playlist','list'],
+  ['local','search',null,'海岸'], ['local','search',null,'没有匹配的结果'],
+  ...['playlists','discover','explore','daily','userAlbums','cloud','podcasts','recent','stats','albums','artists'].map(key => ['netease',key]),
+  ['netease','search',null,'白川'], ['netease','searchAlbums','searchAlbums:白川','白川'],
+  ['netease','artist','netease:白川'], ['netease','artistSongs','netease:11'],
+  ['netease','album','netease:1'], ['netease','playlist','netease:1'],
+  ['navidrome','songs'], ['fnmusic','playlists'], ['lxmusic','search',null,'白川'],
+]
+
+async function mountLibrary(page) {
+  await page.evaluate(() => {
+    const h = React.createElement
+    const p = window.panel
+    const names = ['漫步海岸', '夜行列车', '公园的午后', '城市声音', 'Under the Pier', '南岛手记', '一道晚霞']
+    const artists = ['简晴', '白川', '顾岸', '叶云', 'Kai', '清和', '林间']
+    const tracks = Array.from({ length: 360 }, (_, i) => ({
+      path: 'D:/Music/' + i % 7 + '/' + i + '.flac',
+      title: names[i % 7] + ' ' + (i + 1), artist: artists[i % 7], album: names[i % 7],
+      durationSec: 200 + i, hasCover: i % 7 === 3,
+    }))
+    const songs = tracks.slice(0, 8).map((row, i) => ({
+      provider: 'netease', id: String(i + 1), title: row.title, artist: row.artist,
+      album: row.album, durationSec: row.durationSec, coverUrl: '',
+    }))
+    const playlists = [{ id: '1', name: '晚风', trackCount: 8 }]
+    const capabilities = { userPlaylists: true, search: true, searchAlbums: true, browseArtists: true,
+      recommendations: true, explore: true, userCloud: true, userAlbums: true, browseAlbums: true }
+    const providers = {
+      netease: { id: 'netease', name: '网易云', loggedIn: true, configured: true, capabilities },
+      fnmusic: { id: 'fnmusic', name: '飞牛音乐', loggedIn: false, status: 'anonymous', configured: false, capabilities },
+    }
+    const library = {
+      phase: 'ready', tracks, roots: ['D:/Music'], favorites: [tracks[0].path],
+      playlists: [{ id: 'list', name: '海边', trackPaths: tracks.slice(0, 9).map(t => t.path) }],
+    }
+    const mock = {
+      songs, playlists, providers, scripts: [], platforms: [], items: playlists, albums: playlists, collections: playlists, channels: playlists,
+      artists: [{ id: '11', name: '白川' }], sections: [{ title: '歌单推荐', items: songs.map(song => ({ kind: 'song', song })) }],
+      stats: { [tracks[0].path]: { plays: 2, playSeconds: 350 } },
+    }
+    window.fetch = async url => {
+      const path = new URL(url, location.href).pathname
+      const data = path.endsWith('/stats') ? { tracks: mock.stats }
+        : path.endsWith('/online/cache') ? { songs: 0, bytes: 0 }
+        : path.endsWith('/online/lxmusic') ? {} // 缺少脚本清单也应能重试
+        : path.startsWith('/music/online/') ? mock : library
+      return Response.json({ ok: true, ...data })
+    }
+    localStorage.setItem('music.startupGuide.intro.v1', '1')
+    p.prefsStore.set({ onlineRelaunchNoticeAck: '2026-11-online-platforms' })
+    window.seedMusic = () => {
+      p.libraryStore.set(library)
+      p.onlineStore.set({
+        providers, providersPhase: 'ready', provider: 'netease',
+        playlistsProvider: 'netease', playlistsPhase: 'ready', playlists,
+        artistName: '白川', artistProvider: 'netease', artistId: '11', artistPhase: 'ready', artistSongs: songs,
+        artistAllProvider: 'netease', artistAllArtistId: '11', artistAllArtist: '白川', artistAllSongs: songs, artistAllPhase: 'ready',
+        albumName: '海边', albumId: '1', albumProvider: 'netease', albumSongs: songs, albumPhase: 'ready',
+        playlistName: '晚风', playlistId: '1', playlistSongs: songs, playlistPhase: 'ready',
+        results: songs, phase: 'ready', searchTotal: 8,
+      })
+    }
+    window.browse = ([source, page, param = null, query = '']) => {
+      seedMusic()
+      p.p3RouteStore.set({ source, page, query, param, filter: null })
+    }
+    window.settingsTab = tab => p.overlayStore.set({ layers: tab ? [{ kind: 'settings', props: { tab } }] : [] })
+    controlRoot.render(h(p.P3Shell))
+  })
+  await page.waitForSelector('.mpv3-root')
+  await page.evaluate(() => seedMusic())
+}
+
+async function inspect(page) {
+  return page.evaluate(() => {
+    const selector = '.mpv3-topbar,.mpv3-viewbar,.mpv3-scroll,.mpv3-content,.mpv3-page-head,.mpv3-hero,.mpv3-row,.mpv3-entity-row,.mpv3-tab-strip,.mpv3-grid,.mpv3-podcast-toolbar,.mp-sheet-body,.mp-set-row,.mpv3-stats-line'
+    const overflow = [...document.querySelectorAll(selector)].filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 2).map(e=>e.className + ' +' + (e.scrollWidth - e.clientWidth))
+    return { text: document.querySelector('.mpv3-content')?.innerText.trim().replace(/\s+/g,' ').slice(0,50), overflow: [...new Set(overflow)] }
+  })
+}
+
+// 等待路由更新、布局测量与异步模拟响应，避免把前一页当成本页。
+async function settle(page) {
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => done())))))
+}
+
+async function checkPodcasts(page) {
+  await page.evaluate(() => {
+    const before = window.fetch
+    const responses = [{ id: 'a', name: '频道 A' }, { id: 'b', name: '频道 B' }]
+    const programs = [
+      { id:'skipped', title:'无音频' }, { id:'one', title:'甲', mainTrackId:'1' }, { id:'two', title:'乙', mainTrackId:'2' },
+    ]
+    let searches = 0
+    let pages = 0
+    panel.player.playPodcastList = (tracks, index) => { window.selectedEpisode = tracks[index]?.title }
+    window.fetch = async input => {
+      const url = new URL(input, location.href)
+      if (!url.pathname.includes('/podcasts')) return before(input)
+      const params = url.searchParams
+      if (url.pathname.endsWith('/programs')) {
+        if (params.get('id') === 'a') {
+          await new Promise(resolve => { window.finishA = resolve })
+          return Response.json({ ok:true, programs:[{ id:'old', title:'迟到的旧节目' }] })
+        }
+        if (Number(params.get('offset'))) {
+          if (++pages === 1) return Response.json({ ok:false, error:'test' }, {status:503})
+          return Response.json({ ok:true, programs:[programs[2], { id:'three', title:'丙', mainTrackId:'3' }] })
+        }
+        return Response.json({ ok:true, programs, nextOffset:3, hasMore:true })
+      }
+      if (params.get('mode') === 'search') {
+        if (++searches === 1) return Response.json({ ok:false, error:'test' }, {status:503})
+        return Response.json({ ok:true, channels:params.get('q') === '星空' ? responses : [] })
+      }
+      return Response.json({ ok:true, channels:[] })
+    }
+    browse(['netease','podcasts'])
+  })
+  const input = page.locator('.mpv3-podcast-toolbar input')
+  await input.fill('星空')
+  await input.press('Enter')
+  await page.locator('.mpv3-empty-actions button').click()
+  const cards = page.locator('.mpv3-grid .mpv3-card')
+  await cards.first().click()
+  await page.waitForFunction(() => window.finishA !== undefined)
+  await page.locator('.mpv3-podcast-head button').first().click()
+  assert.equal(await input.inputValue(), '星空')
+  await cards.nth(1).click()
+  const rows = page.locator('.mpv3-content .mpv3-entity-row')
+  await rows.nth(2).click()
+  assert.equal(await page.evaluate(() => selectedEpisode), '乙')
+  await page.evaluate(() => finishA())
+  const more = page.locator('.mpv3-content .mpv3-more button')
+  await more.click()
+  await page.locator('.mpv3-plain-list [role=status]').waitFor()
+  await more.click()
+  await rows.nth(3).waitFor()
+  assert.deepEqual(await page.locator('.mpv3-entity-title').allTextContents(), ['无音频', '甲', '乙', '丙'])
+}
+
+export async function checkPages(page) {
+  page.setDefaultTimeout(4000)
+  await mountLibrary(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [340, 760, 1200]) {
+    await page.setViewportSize({ width: 1240, height: 700 })
+    await page.evaluate(w => {
+      document.body.toggleAttribute('data-ds-dark-theme', w !== 760)
+      document.getElementById('stage').style.width = w + 'px'
+    }, width)
+    for (const route of routes) {
+      await page.evaluate(route => browse(route), route)
+      await settle(page)
+      const result = await inspect(page)
+      const note = width + 'px ' + route.join('/')
+      assert.ok(result.text, note)
+      assert.deepEqual(result.overflow, [], note + ' 不应出现横向溢出')
+      if (route[0] === 'fnmusic') {
+        assert.equal(await page.locator('.mpv3-content .mpv3-card').count(), 0)
+        assert.equal(await page.locator('.mpv3-empty-actions button').count(), 1)
+      }
+    }
+    console.log(width + 'px ' + routes.length + ' 个页面场景通过')
+  }
+  await page.evaluate(() => { document.getElementById('stage').style.width = '100%'; browse(['local','songs']) })
+  await page.setViewportSize({ width: 440, height: 650 })
+  await settle(page)
+  await page.locator('.mpv3-row').nth(3).focus()
+  await page.keyboard.press('ArrowDown')
+  await page.waitForFunction(() => document.activeElement.dataset.index === '4')
+  await page.keyboard.press('End')
+  await page.waitForFunction(() => document.activeElement.dataset.index === '359')
+  assert.ok(await page.locator('.mpv3-row').count() < 24)
+  await page.keyboard.press('Home')
+  await page.waitForFunction(() => document.activeElement.dataset.index === '0')
+  await page.locator('.mpv3-artist-link').first().press('Enter')
+  await page.waitForFunction(() => panel.p3RouteStore.get().page === 'artist')
+  assert.equal(await page.evaluate(() => panel.player.getSnapshot().queue.length), 0)
+  await page.evaluate(() => { panel.p3GoBack(); panel.p3SelectBrowseTab('stats') })
+  await settle(page)
+  assert.ok(await page.evaluate(() => {
+    const strip = document.querySelector('.mpv3-tabs .mpv3-tab-track')
+    const outer = strip.getBoundingClientRect()
+    const active = strip.querySelector('[aria-selected=true]').getBoundingClientRect()
+    return active.left >= outer.left - 1 && active.right <= outer.right + 1
+  }), '选中末尾标签要自动滚入视区')
+  await page.evaluate(() => browse(['local','albums']))
+  await page.waitForFunction(() => document.querySelectorAll('.mpv3-grid .mpv3-artwork-fallback').length >= 7)
+  await page.evaluate(() => browse(['local','album','简晴|漫步海岸']))
+  await page.locator('.mpv3-row').first().click({ modifiers: ['Control'] })
+  await page.waitForSelector('.mpv3-row.is-selected')
+  await page.evaluate(() => {
+    panel.selectionStore.set({active:false,paths:[]})
+    browse(['local','playlist','list'])
+  })
+  const filter = page.locator('.mpv3-list-search input')
+  await filter.fill('海岸')
+  await filter.press('Home')
+  assert.equal(await filter.evaluate(el => el === document.activeElement && el.selectionStart === 0), true)
+  await page.evaluate(() => {
+    browse(['local','albums'])
+    panel.libraryStore.set({phase:'loading',tracks:[]})
+  })
+  await page.waitForSelector('.mpv3-loading-grid[aria-busy=true]')
+  await page.evaluate(() => panel.libraryStore.set({phase:'ready'}))
+  await page.waitForSelector('.mpv3-empty')
+  await checkPodcasts(page)
+  for (const width of [330, 940]) {
+    await page.setViewportSize({ width, height: 610 })
+    for (const tab of ['appearance','lyrics','playback','online','library','cache','about']) {
+      await page.evaluate(tab => settingsTab(tab), tab)
+      await settle(page)
+      const body = page.locator('.mp-sheet-body')
+      await body.waitFor()
+      assert.equal(await body.evaluate(el => el.scrollTop), 0, tab + ' 应从顶部打开')
+      assert.deepEqual((await inspect(page)).overflow, [], width + 'px ' + tab)
+      await body.evaluate(el => { el.scrollTop = 240 })
+    }
+    await page.evaluate(() => settingsTab(null))
+    await page.waitForSelector('.mp-sheet-body', { state:'detached' })
+  }
+  console.log('长列表键盘操作、歌单筛选、选中状态、加载占位、封面失败、播客竞态和七页设置通过')
+}

@@ -163,7 +163,7 @@ function P3Shell() {
         return
       }
       if (event.code === 'Space') {
-        if (event.target.closest('button,a,[role="button"],[role="slider"]')) return
+        if (event.target.closest('button,a,[role=button],[role=slider]')) return
         event.preventDefault()
         player.toggle()
         return

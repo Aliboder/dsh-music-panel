@@ -297,7 +297,7 @@ function P3RecentPage(props) {
     currentPath: props.currentPath,
     playing: props.playing,
     favoriteSet: props.favoriteSet,
-    selectedSet: {},
+    selectedSet: props.selectedSet,
     onRemove: removeRecent,
     resetKey: 'recent:' + props.route.source,
     empty: h(P3Empty, { icon: 'clock', title: t('p3.noRecent'), hint: t('p3.noRecentHint') }),

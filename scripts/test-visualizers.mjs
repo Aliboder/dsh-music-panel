@@ -145,12 +145,16 @@ try {
         now: api.player.getPlaybackTime().currentTime, duration: 48, chromeVisible: true, ...extra,
       }))
       return api.FOLIA_STYLE_META.map(item => item.id).concat('pendolo')
-    }, { cold, controls: sheetStress || process.argv.includes('--controls'), images: !cold && process.argv.includes('--images') })
+    }, { cold, controls: sheetStress || process.argv.includes('--controls') || process.argv.includes('--pages'), images: !cold && process.argv.includes('--images') })
   }
   const modes = await setup(cold ? 'classic' : null)
   assert.equal(modes.length, 19)
   const selected = process.argv.slice(2).filter(value => !value.startsWith('--'))
-  if (sheetStress) {
+  if (process.argv.includes('--pages')) {
+    const { checkPages } = await import('./browse-checks.mjs')
+    await checkPages(page)
+    assert.deepEqual(errors, [])
+  } else if (sheetStress) {
     await checkSheetStress(page, selected.length ? selected : ['classic','nebbia','monet'])
     assert.deepEqual(errors, [])
   } else if (process.argv.includes('--controls')) {
@@ -301,7 +305,7 @@ try {
     }
   }
   if (process.argv.includes('--images')) await checkStageImages(page)
-  if (!process.argv.includes('--controls')) console.log('歌词舞台渲染通过')
+  if (!process.argv.includes('--controls') && !process.argv.includes('--pages')) console.log('歌词舞台渲染通过')
 } finally {
   await browser.close()
   server.closeAllConnections()

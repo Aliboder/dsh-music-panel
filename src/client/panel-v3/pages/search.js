@@ -366,7 +366,7 @@ function P3SearchPage(props) {
   return h(P3List, {
     key: source + '|' + lxPlatform + '|' + query,
     header: header, items: tracks, currentPath: props.currentPath, playing: props.playing,
-    favoriteSet: props.favoriteSet,
+    favoriteSet: props.favoriteSet, selectedSet: props.selectedSet,
     hasMore: !local && props.online.searchHasMore === true,
     loadingMore: !local && props.online.searchLoadingMore === true,
     onLoadMore: function () { void searchOnline(query, (props.online.searchPage || 1) + 1, true) },

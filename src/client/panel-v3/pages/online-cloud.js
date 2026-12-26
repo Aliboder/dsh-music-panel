@@ -59,6 +59,6 @@ function P3PagedSongs(props) {
   return h(P3List, {
     items: rendered,
     header: h('div', null, head, current.error ? h('div', { role: 'status' }, current.error, h(Button, { variant: 'ghost', onClick: retry }, t('library.retryPage'))) : null),
-    currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selectedSet: {}, resetKey: key,
+    currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selectedSet: props.selectedSet, resetKey: key,
   })
 }

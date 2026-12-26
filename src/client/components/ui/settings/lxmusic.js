@@ -106,7 +106,13 @@ function LxMusicSettings() {
     setBusy(true)
     setError('')
     try {
-      setState(await action())
+      var next = await action()
+      if (!Array.isArray(next?.scripts) || !Array.isArray(next.platforms)) {
+        setState(null)
+        setError(t('p3.loadFailed'))
+        return
+      }
+      setState(next)
     } catch (err) {
       setError(lxMusicError(err))
     } finally {

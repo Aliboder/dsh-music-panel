@@ -157,6 +157,9 @@ P3_CSS += `
 .mpv3-section-head { align-items: center; justify-content: space-between; }
 .mpv3-section-head > strong { font-size: 16px; line-height: 24px; }
 .mpv3-section-head > .mpv3-text-link { color: var(--dsw-alias-state-business-primary); }
+.mpv3-podcast-toolbar > :first-child { min-width: 0; flex: 1 1 180px; }
+.mpv3-podcast-toolbar input { width: 100%; min-width: 0; box-sizing: border-box; }
+.mpv3-podcast-toolbar > button { flex: none; white-space: nowrap; }
 .mpv3-plain-list > .mpv3-entity-row { min-width: 0; }
 .mpv3-entity-cover.is-round, .mpv3-hero-cover.is-round { corner-shape: round; }
 .mpv3-folder-row { padding-inline-start: min(var(--mp-folder-indent), 20cqi); gap: 8px; min-height: 54px; height: auto; padding-block: 6px; }

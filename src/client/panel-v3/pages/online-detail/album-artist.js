@@ -54,7 +54,7 @@ function P3OnlineAlbumPage(props) {
     currentPath: props.currentPath,
     playing: props.playing,
     favoriteSet: props.favoriteSet,
-    selectedSet: {},
+    selectedSet: props.selectedSet,
     resetKey: 'online-album:' + props.route.param,
     empty: h(P3Empty, { icon: 'disc', title: t('page.noResults') }),
   })
@@ -274,7 +274,7 @@ function P3OnlineArtistSongsPage(props) {
     currentPath: props.currentPath,
     playing: props.playing,
     favoriteSet: props.favoriteSet,
-    selectedSet: {},
+    selectedSet: props.selectedSet,
     hasMore: props.online.artistAllHasMore === true,
     loadingMore: props.online.artistAllLoading === true,
     loadMoreError: props.online.artistAllError || '',
