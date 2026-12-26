@@ -448,7 +448,7 @@ async function checkPlaylistSwitch(page) {
       panel.overlayStore.set({layers:[]})
       openTestList('qq','playlists')
     })
-    await page.locator('.mpv3-skeleton-list').waitFor({timeout:3000})
+    await page.locator('.mpv3-loading-grid[aria-busy=true] .mpv3-skeleton.mpv3-card-cover').first().waitFor({timeout:3000})
     assert.equal(await page.getByText('Private playlist',{exact:true}).count(),0)
     await page.evaluate(() => {
       panel.onlineStore.set({provider:'qq', playlistsProvider:'qq', playlists:[{provider:'qq',id:'1',name:'New playlist'}]})
