@@ -107,7 +107,7 @@ test('快速切换日期只使用最后一次响应，清空后在途请求不�
   runInNewContext(source('components/library/library.js'), context)
   const first = context.loadStats('week')
   const second = context.loadStats('year', 30)
-  assert.equal(pending[1].url, '/music/stats?range=year&offset=30')
+  assert.equal(pending[1].url, '/music/stats?range=year&offset=30&source=local')
   pending[1].resolve({ tracks: { b: {} }, history: [{ path: 'b' }], offset: 30, hours: [3] })
   await second
   pending[0].resolve({ tracks: { a: {} } })
@@ -213,4 +213,79 @@ test('Navidrome 单独授权，拖动不计入阈值，暂停再播不重复提�
   audio.paused = false
   tick(8)
   assert.deepEqual(reports(), ['now-playing','submission'])
+})
+
+test('收听按开始时的账号上报，临时缺失身份时等待就绪', () => {
+  const item = { path: 'online:qq:x', onlineProvider: 'qq', onlineId: 'x' }
+  const { context, session, posts, tick } = recorder(item)
+  const providers = { qq: { statsScope: null } }
+  context.onlineStore = { get: () => ({ providers }) }
+  session.resetSession(item)
+  tick(6)
+  assert.equal(posts.length, 0)
+  providers.qq.statsScope = 'qq:A'
+  tick(1)
+  assert.equal(posts[0].statsScope, 'qq:A')
+  providers.qq.statsScope = 'qq:B'
+  tick(16)
+  assert.equal(posts.at(-1).statsScope, 'qq:A')
+  session.resetSession(item)
+  tick(6)
+  assert.equal(posts.at(-1).statsScope, 'qq:B')
+})
+
+test('切换来源、账号及全部音乐时拦截在途结果，保留当前来源翻页', async () => {
+  const providers = { qq: { statsScope: 'qq:A' } }
+  const pending = []
+  const context = {
+    API: '/music/', onlineStore: { get: () => ({ providers }) },
+    getJson: url => new Promise(resolve => pending.push({ url, resolve })),
+    createStore: state => ({ get: () => state, set: patch => Object.assign(state, patch) }),
+  }
+  runInNewContext(source('components/library/library.js'), context)
+  const first = context.loadStats('week', 0, false, 'qq')
+  providers.qq.statsScope = 'qq:B'
+  pending.shift().resolve({ tracks: { a: {} } })
+  await first
+  const state = context.libraryStore.get()
+  assert.equal(state.stats.a, undefined)
+  const second = context.loadStats('week', 0, false, 'all')
+  providers.qq.statsScope = 'qq:'
+  pending.shift().resolve({ tracks: { b: {} } })
+  await second
+  assert.equal(state.stats.b, undefined)
+  const local = context.loadStats('week', 0, false, 'local')
+  const legacy = context.loadStats('week', 0, false, 'legacy:qq')
+  pending[1].resolve({ tracks: { old: {} }, legacySources: ['qq'] })
+  await legacy
+  pending[0].resolve({ tracks: { local: {} } })
+  await local
+  assert.deepEqual(Object.keys(state.stats), ['old'])
+  assert.equal(state.statsLegacySources[0], 'qq')
+  const page = context.loadStats('week', 30)
+  assert.match(pending.at(-1).url, /offset=30&source=legacy%3Aqq$/)
+  pending.at(-1).resolve({ offset: 30 })
+  await page
+  assert.equal(state.statsActivity.offset, 30)
+})
+
+test('本地和当前账号的榜单、日志及播放全部都排除其他来源，旧私有库只读', () => {
+  const stats = {
+    a: { playSeconds: 100 }, 'online:qq:1': { playSeconds: 80 },
+    'legacy:online:qq:1': { playSeconds: 60 }, 'legacy:online:navidrome:1': { playSeconds: 40 },
+  }
+  const api = { onlineStreamUrl: () => 'stream', p3PlayList(queue) { api.queue = queue } }
+  runInNewContext(source('services/api/online-shape.js') + '\n' + source('panel-v3/model/stats.js'), api)
+  const rows = statsSource => api.p3LocalStats({ stats, statsSource, tracks: [{ path: 'a' }] })
+  for (const [source, path] of [['local', 'a'], ['qq', 'online:qq:1'], ['legacy:qq', 'legacy:online:qq:1']]) {
+    const list = rows(source)
+    const history = api.p3StatsHistoryRows(list, Object.keys(stats).map(path => ({ path })))
+    assert.deepEqual(Array.from(history, row => row.path), [path])
+    api.p3PlayStats(list)
+    assert.deepEqual(Array.from(api.queue, item => item.path), [path.replace(/^legacy:/, '')])
+    assert.equal(api.p3StatsCurrent(list[0], api.queue[0]), true)
+  }
+  assert.equal(api.p3StatsCurrent(rows('qq')[0], api.queue[0]), false)
+  assert.equal(rows('all').length, 4)
+  assert.equal(rows('legacy:navidrome')[0].available, false)
 })

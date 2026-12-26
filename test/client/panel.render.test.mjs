@@ -285,7 +285,7 @@ for (const page of ['favorites', 'playlists', 'stats', 'albums', 'artists', 'fol
   assert.ok(classesOf(tree).has('mpv3-content'), 'view ' + page + ' renders content')
 }
 
-// Host 接口使用 playSeconds，统计页加载后展示总时长、线上歌曲与 24 小时分布。
+// Host 接口使用 playSeconds，本地统计只展示本地歌曲和 24 小时分布，旧响应含在线记录也不能混入。
 internals.p3RouteStore.set({ source: 'local', page: 'stats', param: null, filter: null, query: '' })
 internals.libraryStore.set({
   statsPhase: 'ready',
@@ -298,12 +298,12 @@ internals.libraryStore.set({
 })
 const statsView = panel()
 assert.ok(classesOf(statsView).has('mpv3-stats-plot'))
-assert.match(textOf(statsView), /Online track/)
+assert.doesNotMatch(textOf(statsView), /Online track|Guest/)
 assert.match(textOf(statsView), /16:00–17:00/)
-assert.match(textOf(statsView).replace(/\s+/g, ' '), /2 (小时|hr)/)
+assert.match(textOf(statsView).replace(/\s+/g, ' '), /1 (小时|hr) 59/)
 const statsButtons = nodesWithClass(statsView, 'mpv3-stats-action')
-assert.equal(statsButtons.length, 3)
-assert.equal(statsButtons[2].props.disabled, true)
+assert.equal(statsButtons.length, 2)
+assert.equal(statsButtons[1].props.disabled, true)
 assert.equal(nodesWithClass(statsView, 'mpv3-stats-row')[0].props['aria-current'], 'true')
 const { playList: originalPlayList, toggle: originalToggle } = internals.player
 try {
@@ -312,8 +312,7 @@ try {
   internals.player.toggle = () => events.push('toggle')
   statsButtons[0].props.onClick()
   statsButtons[1].props.onClick()
-  statsButtons[2].props.onClick()
-  assert.deepEqual(events, ['toggle', [['D:/Music/a.mp3', 'online:qq:321'], 1]])
+  assert.deepEqual(events, ['toggle'])
 } finally {
   internals.player.playList = originalPlayList
   internals.player.toggle = originalToggle

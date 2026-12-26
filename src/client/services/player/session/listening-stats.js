@@ -15,10 +15,18 @@ function createListeningSession(deps) {
   var RECENT_PLAY_SECONDS = 5
   var MAX_STEP_SECONDS = 2
 
+  // 只在开始收听时绑定账号。切换账号后未送达的进度不能算给新账号。
+  function sessionScope(item) {
+    if (!item || !item.onlineProvider || typeof onlineStore === 'undefined') return undefined
+    var row = (onlineStore.get().providers || {})[item.onlineProvider]
+    return row ? row.statsScope : null
+  }
+
   function resetSession(item) {
     session = {
       id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
       item: item,
+      statsScope: sessionScope(item),
       path: item ? item.path : '',
       seconds: 0,
       pending: 0,
@@ -126,6 +134,9 @@ function createListeningSession(deps) {
       title: item.title || '', artist: item.artist || '', durationSec: Number(item.durationSec) || 0,
     }
     if (item.onlineProvider && item.onlineId != null) {
+      if (session.statsScope == null) session.statsScope = sessionScope(item)
+      if (session.statsScope === null) return
+      if (session.statsScope) sample.statsScope = session.statsScope
       sample.onlineProvider = String(item.onlineProvider)
       sample.onlineId = String(item.onlineId)
     } else if (isLocalTrack(item)) {

@@ -17,6 +17,9 @@ var libraryStore = createStore({
   favorites: [],
   playlists: [],
   stats: {},
+  statsSource: 'local',
+  statsOwner: '',
+  statsLegacySources: [],
   statsRange: 'all',
   statsPhase: 'idle',
   statsActivity: {},
@@ -255,22 +258,44 @@ var statsRequest = 0
 function clearListeningStats() {
   statsRequest++
   player.clearListening()
-  libraryStore.set({ stats: {}, statsRange: 'all', statsActivity: {}, statsPhase: 'idle' })
+  libraryStore.set({
+    stats: {}, statsSource: 'local', statsOwner: '', statsLegacySources: [],
+    statsRange: 'all', statsActivity: {}, statsPhase: 'idle',
+  })
 }
 
-async function loadStats(range, offset, background) {
-  if (background && libraryStore.get().statsPhase === 'loading') return
+// 即使停留在「全部音乐」，任一平台换号也要使上次的结果失效。
+function statsOwnerOf(source) {
+  if (source === 'local' || source.startsWith('legacy:') || typeof onlineStore === 'undefined') return ''
+  var providers = onlineStore.get().providers || {}
+  var ids = source === 'all' ? Object.keys(providers).sort() : [source]
+  return JSON.stringify(ids.map(function (id) {
+    var row = providers[id]
+    return [id, row && row.statsScope, row && row.loggedIn]
+  }))
+}
+
+async function loadStats(range, offset, background, source) {
+  var state = libraryStore.get()
+  if (background && state.statsPhase === 'loading') return
+  var selected = source || state.statsSource || 'local'
+  var owner = statsOwnerOf(selected)
   var ticket = ++statsRequest
   var next = ['week', 'month', 'year'].indexOf(range) >= 0 ? range : 'all'
   var start = Math.max(0, Number(offset) || 0)
-  var changed = libraryStore.get().statsRange !== next
-  if (changed) libraryStore.set({ stats: {}, statsActivity: {}, statsRange: next, statsPhase: 'loading' })
+  var changed = state.statsRange !== next || state.statsSource !== selected || state.statsOwner !== owner
+  if (changed) libraryStore.set({
+    stats: {}, statsActivity: {}, statsRange: next, statsPhase: 'loading', statsSource: selected, statsOwner: owner,
+  })
   else if (!background) libraryStore.set({ statsPhase: 'loading' })
+  function current() { return ticket === statsRequest && owner === statsOwnerOf(selected) }
   try {
-    var body = await getJson(API + 'stats?range=' + next + '&offset=' + start)
-    if (ticket !== statsRequest) return
+    var body = await getJson(API + 'stats?range=' + next + '&offset=' + start + '&source=' + encodeURIComponent(selected))
+    if (!current()) return
+    if (body.source && body.source !== selected) throw new Error('Unexpected stats source')
     libraryStore.set({
       stats: body.tracks || {},
+      statsLegacySources: body.legacySources || [],
       statsPhase: 'ready',
       statsActivity: {
         hours: body.hours || [], history: body.history || [], historyTotal: body.historyTotal || 0,
@@ -278,7 +303,7 @@ async function loadStats(range, offset, background) {
       },
     })
   } catch (error) {
-    if (ticket === statsRequest && !background) libraryStore.set({ statsPhase: 'error' })
+    if (current() && (!background || changed)) libraryStore.set({ statsPhase: 'error' })
   }
 }
 

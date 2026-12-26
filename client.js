@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "fc4a88d00cdf"
+    var CLIENT_BUILD = "59c5f9adb980"
 
     // ── src/client/app/runtime.js
     /**
@@ -32577,10 +32577,18 @@ window.__ModuleLoader__.load({
       var RECENT_PLAY_SECONDS = 5
       var MAX_STEP_SECONDS = 2
 
+      // 只在开始收听时绑定账号。切换账号后未送达的进度不能算给新账号。
+      function sessionScope(item) {
+        if (!item || !item.onlineProvider || typeof onlineStore === 'undefined') return undefined
+        var row = (onlineStore.get().providers || {})[item.onlineProvider]
+        return row ? row.statsScope : null
+      }
+
       function resetSession(item) {
         session = {
           id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
           item: item,
+          statsScope: sessionScope(item),
           path: item ? item.path : '',
           seconds: 0,
           pending: 0,
@@ -32688,6 +32696,9 @@ window.__ModuleLoader__.load({
           title: item.title || '', artist: item.artist || '', durationSec: Number(item.durationSec) || 0,
         }
         if (item.onlineProvider && item.onlineId != null) {
+          if (session.statsScope == null) session.statsScope = sessionScope(item)
+          if (session.statsScope === null) return
+          if (session.statsScope) sample.statsScope = session.statsScope
           sample.onlineProvider = String(item.onlineProvider)
           sample.onlineId = String(item.onlineId)
         } else if (isLocalTrack(item)) {
@@ -38505,6 +38516,9 @@ window.__ModuleLoader__.load({
       favorites: [],
       playlists: [],
       stats: {},
+      statsSource: 'local',
+      statsOwner: '',
+      statsLegacySources: [],
       statsRange: 'all',
       statsPhase: 'idle',
       statsActivity: {},
@@ -38743,22 +38757,44 @@ window.__ModuleLoader__.load({
     function clearListeningStats() {
       statsRequest++
       player.clearListening()
-      libraryStore.set({ stats: {}, statsRange: 'all', statsActivity: {}, statsPhase: 'idle' })
+      libraryStore.set({
+        stats: {}, statsSource: 'local', statsOwner: '', statsLegacySources: [],
+        statsRange: 'all', statsActivity: {}, statsPhase: 'idle',
+      })
     }
 
-    async function loadStats(range, offset, background) {
-      if (background && libraryStore.get().statsPhase === 'loading') return
+    // 即使停留在「全部音乐」，任一平台换号也要使上次的结果失效。
+    function statsOwnerOf(source) {
+      if (source === 'local' || source.startsWith('legacy:') || typeof onlineStore === 'undefined') return ''
+      var providers = onlineStore.get().providers || {}
+      var ids = source === 'all' ? Object.keys(providers).sort() : [source]
+      return JSON.stringify(ids.map(function (id) {
+        var row = providers[id]
+        return [id, row && row.statsScope, row && row.loggedIn]
+      }))
+    }
+
+    async function loadStats(range, offset, background, source) {
+      var state = libraryStore.get()
+      if (background && state.statsPhase === 'loading') return
+      var selected = source || state.statsSource || 'local'
+      var owner = statsOwnerOf(selected)
       var ticket = ++statsRequest
       var next = ['week', 'month', 'year'].indexOf(range) >= 0 ? range : 'all'
       var start = Math.max(0, Number(offset) || 0)
-      var changed = libraryStore.get().statsRange !== next
-      if (changed) libraryStore.set({ stats: {}, statsActivity: {}, statsRange: next, statsPhase: 'loading' })
+      var changed = state.statsRange !== next || state.statsSource !== selected || state.statsOwner !== owner
+      if (changed) libraryStore.set({
+        stats: {}, statsActivity: {}, statsRange: next, statsPhase: 'loading', statsSource: selected, statsOwner: owner,
+      })
       else if (!background) libraryStore.set({ statsPhase: 'loading' })
+      function current() { return ticket === statsRequest && owner === statsOwnerOf(selected) }
       try {
-        var body = await getJson(API + 'stats?range=' + next + '&offset=' + start)
-        if (ticket !== statsRequest) return
+        var body = await getJson(API + 'stats?range=' + next + '&offset=' + start + '&source=' + encodeURIComponent(selected))
+        if (!current()) return
+        if (body.source && body.source !== selected) throw new Error('Unexpected stats source')
         libraryStore.set({
           stats: body.tracks || {},
+          statsLegacySources: body.legacySources || [],
           statsPhase: 'ready',
           statsActivity: {
             hours: body.hours || [], history: body.history || [], historyTotal: body.historyTotal || 0,
@@ -38766,7 +38802,7 @@ window.__ModuleLoader__.load({
           },
         })
       } catch (error) {
-        if (ticket === statsRequest && !background) libraryStore.set({ statsPhase: 'error' })
+        if (current() && (!background || changed)) libraryStore.set({ statsPhase: 'error' })
       }
     }
 
@@ -57410,6 +57446,7 @@ window.__ModuleLoader__.load({
     }
 
     function p3StatsTrack(path, entry) {
+      if (path.startsWith('legacy:online:')) path = path.slice(7)
       var online = /^online:([^:]+):(.+)$/.exec(path)
       var track = { path: path, title: entry.title || '', artist: entry.artist || '', durationSec: entry.durationSec || 0 }
       if (online) {
@@ -57428,10 +57465,17 @@ window.__ModuleLoader__.load({
         if (!entry) return
         // 暂时未挂载的音乐目录也保留在总数里，避免重扫时总时长突然缩水。
         var track = local.get(path) || p3StatsTrack(path, entry)
+        var legacy = path.startsWith('legacy:online:')
+        var provider = track.onlineProvider
+        var source = legacy ? 'legacy:' + provider : provider || 'local'
+        if (library.statsSource && library.statsSource !== 'all' && library.statsSource !== source) return
+        // 旧私有库的同一个 ID 在另一台服务器上可能对应完全不同的歌曲。
+        var privateHistory = legacy && (provider === 'navidrome' || provider === 'fnmusic')
         entries.push({
+          source: source,
           path: path,
           track: track,
-          available: !track.unavailable && (local.has(path) || !!track.onlineProvider),
+          available: !privateHistory && !track.unavailable && (local.has(path) || !!track.onlineProvider),
           seconds: Number(entry.playSeconds) || 0,
           plays: Number(entry.plays) || 0,
           lastPlayedAt: Number(entry.lastPlayedAt) || 0,
@@ -57481,7 +57525,7 @@ window.__ModuleLoader__.load({
     }
 
     function p3StatsCurrent(row, current) {
-      return !!(row.available && current && row.path === current.path &&
+      return !!(row.available && current && row.track.path === current.path && !!current.statsLegacy === row.path.startsWith('legacy:') &&
         (!row.log || current.statsLogAt === row.log.startedAt))
     }
 
@@ -57494,6 +57538,7 @@ window.__ModuleLoader__.load({
       var queue = playable.map(function (row) {
         // 点击时才组装在线播放地址。日志标识只跟随本次队列，不修改原始曲库。
         var track = row.track.onlineProvider ? onlineTrackOf(row.track) : row.track
+        if (row.path.startsWith('legacy:')) track.statsLegacy = true
         return row.log ? Object.assign({}, track, { statsLogAt: row.log.startedAt }) : track
       })
       p3PlayList(queue, index)
