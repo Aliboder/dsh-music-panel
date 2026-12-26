@@ -168,4 +168,80 @@ export async function checkPanelControls(page) {
   })
   assert.deepEqual(state, [[1, 3], false])
   console.log('热门歌曲批量入队、去重和跳过不可用曲目通过')
+  await checkStatsControls(page)
+}
+
+// 用本机的模拟响应验证真实页面、菜单、自动刷新和分页，不读取用户的收听记录。
+async function checkStatsControls(page) {
+  let account = 'A'
+  const requests = []
+  await page.route('**/music/stats?*', async route => {
+    const query = new URL(route.request().url()).searchParams
+    const source = query.get('source')
+    const offset = Number(query.get('offset'))
+    requests.push([source, query.get('range'), offset])
+    const rows = [
+      ['local', 'local-file', 'Local sample', 200],
+      ['netease', 'online:netease:1', 'Online ' + account, 120],
+      ['legacy:netease', 'legacy:online:netease:1', 'Older sample', 90],
+    ].filter(([id]) => id === source || source === 'all')
+    const tracks = Object.fromEntries(rows.map(([, path, title, playSeconds]) => [
+      path, { title, artist: title + ' artist', plays: 1, playSeconds },
+    ]))
+    const history = rows.map(([, path, , seconds]) => ({ path, startedAt: 1700000000000 - offset, seconds }))
+    await route.fulfill({ json: {
+      ok: true, tracks, source, offset, history, pageSize: 30, historyTotal: 31, legacySources: ['netease'],
+      hours: Array.from({ length: 24 }, (_, hour) => hour === 15 ? 90 : 0),
+    } })
+  })
+  await page.evaluate(() => {
+    window.setStatsAccount = id => panel.onlineStore.set({
+      providersPhase: 'ready',
+      providers: { netease: { loggedIn: true, accountId: id, statsScope: 'netease:' + id } },
+    })
+    setStatsAccount('A')
+    panel.libraryStore.set({ tracks: [{ path: 'local-file', title: 'Local sample', artist: 'Local sample artist' }] })
+    function Screen({ source }) {
+      const read = store => React.useSyncExternalStore(store.subscribe, store.get)
+      return React.createElement(panel.P3PageSwitch, {
+        route: { source, page: 'stats' }, prefs: {},
+        library: read(panel.libraryStore), online: read(panel.onlineStore),
+      })
+    }
+    window.openStats = source => controlRoot.render(React.createElement(Screen, { source }))
+    openStats('local')
+  })
+  const titles = page.locator('.mpv3-stats-name strong')
+  async function expectRows(...expected) {
+    await titles.getByText(expected[0], { exact: true }).first().waitFor({ timeout: 4000 })
+    assert.deepEqual(await titles.allTextContents(), expected)
+  }
+  async function choose(label) {
+    await page.getByRole('button', { name: '统计来源' }).press('Enter')
+    await page.getByRole('option', { name: label, exact: true }).press('Enter')
+  }
+  await expectRows('Local sample')
+  await choose('全部音乐')
+  await expectRows('Local sample', 'Online A', 'Older sample')
+  account = 'B'
+  await page.evaluate(() => setStatsAccount('B'))
+  await page.getByText('Online B', { exact: true }).waitFor({ timeout: 4000 })
+  await expectRows('Local sample', 'Online B', 'Older sample')
+  await choose('网易云 · 旧记录')
+  await expectRows('Older sample')
+  await page.evaluate(() => openStats('netease'))
+  await expectRows('Online B')
+  await page.getByRole('tab', { name: '近一周' }).press('Enter')
+  await expectRows('Online B')
+  await page.getByRole('tab', { name: '播放日志' }).press('Enter')
+  await page.getByRole('button', { name: '下一页' }).press('Enter')
+  await page.getByText('2 / 2', { exact: true }).waitFor({ timeout: 4000 })
+  const updated = page.waitForResponse(r => r.url().includes('/music/stats?'))
+  await page.evaluate(() => window.dispatchEvent(new Event('dsh-music:stats')))
+  await updated
+  assert.deepEqual(requests.slice(-2), [['netease', 'week', 30], ['netease', 'week', 30]])
+  await page.evaluate(() => openStats('local'))
+  await expectRows('Local sample')
+  assert.deepEqual(requests.at(-1), ['local', 'week', 0])
+  console.log('收听统计来源、旧记录、账号切换、日期、翻页和后台刷新通过')
 }
