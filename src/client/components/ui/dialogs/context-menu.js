@@ -38,6 +38,9 @@ function ContextMenu(props) {
     selection.paths.indexOf(track.path) >= 0
   if (multi) {
     var selectedPaths = selection.paths.slice()
+    if (layer.props.removeSelected) items.push({
+      key: 'remove-selected', icon: 'trash', label: layer.props.removeLabel, run: layer.props.removeSelected,
+    })
     if (online || (layer.props.selectedSongs || []).some(function (row) { return row.onlineProvider })) {
       if (typeof layer.props.playSelected === 'function') {
         items.push({
@@ -157,7 +160,7 @@ function ContextMenu(props) {
       },
     })
     items.push({ key: 'sep-multi', separator: true })
-    items.push({
+    if (!layer.props.removeSelected) items.push({
       key: 'remove-options',
       icon: 'xCircle',
       label: t('p3.removeOptions'),
@@ -210,7 +213,7 @@ function ContextMenu(props) {
       key: 'add-local', icon: 'plus', label: t('library.addLocal'),
       run: function () { pushLayer('addTo', { track: track }) },
     })
-    items.push({
+    if (!track.unavailable) items.push({
       key: 'add-cloud',
       icon: 'plus',
       label: t('online.addToCloudPlaylist'),
@@ -223,7 +226,7 @@ function ContextMenu(props) {
       },
     })
     // Folia 的 recommendations@1.dislikeSong：有推荐能力的平台才给这一项。
-    if (p3SourceCaps(track.onlineProvider).recommendations === true) {
+    if (!track.unavailable && p3SourceCaps(track.onlineProvider).recommendations === true) {
       items.push({
         key: 'dislike',
         icon: 'trash',
@@ -235,7 +238,7 @@ function ContextMenu(props) {
         },
       })
     }
-  } else {
+  } else if (!track.unavailable) {
     items.push({
       key: 'fav',
       icon: favorite ? 'heartFill' : 'heart',
@@ -262,8 +265,8 @@ function ContextMenu(props) {
     })
   }
   items.push({ key: 'sep1', separator: true })
-  if (!online) {
-    items.push({
+  if (!online && !track.unavailable) {
+    if (!layer.props.onRemove) items.push({
       key: 'remove-library',
       icon: 'xCircle',
       label: t('p3.removeLibrary'),

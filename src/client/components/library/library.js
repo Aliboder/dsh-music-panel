@@ -35,6 +35,7 @@ var libraryReading = false
 
 function resetLibraryIndexView() {
   libraryPathIndex = new WeakMap()
+  if (typeof p3LocalCache !== 'undefined') p3LocalCache = { albums: null, artists: null, folders: null, songs: null }
   libraryToken++
   libraryReading = false
   libraryLoadPromise = null

@@ -38,7 +38,7 @@ var onlineStore = createStore({
   playlistPageError: '',
   playlistPhase: 'idle',
   playlistRefreshing: false,
-  albumId: '',
+  albumId: '', albumLookup: '',
   albumName: '',
   albumArtist: '',
   albumCover: '',
@@ -136,7 +136,7 @@ function forgetOnlineSession(provider) {
   var state = onlineStore.get()
   if (!provider || state.albumProvider === provider) {
     if (typeof albumLoadToken !== 'undefined') albumLoadToken++
-    onlineStore.set({ albumProvider: '', albumId: '', albumPhase: 'idle', albumSongs: [], albumName: '', albumCover: '', albumArtist: '' })
+    onlineStore.set({ albumProvider: '', albumId: '', albumLookup: '', albumPhase: 'idle', albumSongs: [], albumName: '', albumCover: '', albumArtist: '' })
   }
   if (!provider || state.artistProvider === provider || state.artistAllProvider === provider) {
     if (typeof artistLoadToken !== 'undefined') artistLoadToken++
@@ -192,7 +192,7 @@ function resetOnlineAccountData(provider) {
     playlistPageError: '',
     playlistPhase: 'idle',
     playlistRefreshing: false,
-    albumId: '',
+    albumId: '', albumLookup: '',
     albumName: '',
     albumArtist: '',
     albumCover: '',

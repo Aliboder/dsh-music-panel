@@ -20,10 +20,10 @@ function P3OnlineAlbumPage(props) {
   }
   var sameAlbum = collection && props.online.albumProvider === props.route.source &&
     (collection.albumId ? String(props.online.albumId) === String(collection.albumId)
-      : !props.online.albumId && props.online.albumName === collection.album && props.online.albumArtist === (collection.artist || ''))
+      : !props.online.albumId && props.online.albumLookup === JSON.stringify([collection.album || '', collection.artist || '']))
   useEffect(function () {
     if (collection && (!sameAlbum || props.online.albumPhase === 'idle' || props.online.albumPhase === 'error')) void openOnlineAlbum(collection)
-  }, [props.route.param, props.route.source])
+  }, [props.route.param, props.route.source, collection && collection.album, collection && collection.artist])
   if (collection && !sameAlbum) return h(P3Skeleton, { count: 8 })
   var items = p3OnlineTrackList(props.online.albumSongs)
   if (props.online.albumPhase === 'loading') return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, h(P3Skeleton, { count: 8 })))
@@ -79,7 +79,7 @@ function P3OnlineArtistPage(props) {
     (!collection.artistId || String(props.online.artistId || '') === String(collection.artistId))
   useEffect(function () {
     if (!collection) return
-    var provider = collection.onlineProvider
+    var provider = collection.onlineProvider || props.route.source
     var id = collection.artistId
     var descriptor = { source: 'online', providerId: provider, id: id }
     var force = false
@@ -106,7 +106,7 @@ function P3OnlineArtistPage(props) {
     service.ensure(descriptor)
     force = true
     return function () { off(); service.dispose(); resource.current = null }
-  }, [props.route.param, props.route.source])
+  }, [props.route.param, props.route.source, collection && collection.artistId])
   if (collection && !sameArtist) return h(P3Skeleton, { count: 8 })
   var items = p3OnlineTrackList(props.online.artistSongs)
   var total = Number(props.online.artistTotal) || items.length

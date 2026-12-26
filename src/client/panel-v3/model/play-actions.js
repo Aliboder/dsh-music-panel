@@ -61,7 +61,8 @@ function p3OpenTrackMenu(track, event, list, onRemove) {
     y: event ? event.clientY : 20,
     visiblePaths: paths,
     ...(typeof onRemove === 'function'
-      ? { removeLabel: onRemove.label, onRemove: function () { onRemove(track) } }
+      ? { removeLabel: onRemove.label, onRemove: function () { onRemove(track) },
+          removeSelected: onRemove.batch && selected.length ? function () { onRemove.batch(selected) } : null }
       : {}),
     playSelected: function () {
       if (selected.length > 0) p3PlayList(selected, 0, true)

@@ -167,6 +167,9 @@ function likeStateOf(track, favoriteSet) {
   var provider = track.onlineProvider
   var isLiked = Boolean(favoriteSet && favoriteSet[track.path] === true)
   var reason = ''
+  if (['account','source-off','source-missing','navidrome-unconfigured','local-missing'].includes(track.unavailableReason)) {
+    return { isLiked: false, disabled: true, reason: track.unavailableLabel, onLike: function () {} }
+  }
   if (provider) {
     var info = onlineStore.get().providers[provider]
     var data = onlineStore.get().liked[provider]

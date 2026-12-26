@@ -206,6 +206,7 @@ function P3PlaylistPage(props) {
       }) } })
   }
   function removeOne(row) { removeRows([row]) }
+  removeOne.batch = removeRows
   removeOne.label = t('p3.removeFromPlaylist')
   return h(P3List, {
     items: shownItems,

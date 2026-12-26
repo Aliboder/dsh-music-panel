@@ -35,6 +35,11 @@ function P3ViewBar(props) {
       { key: 'artist', label: t('v2.sortArtist'), icon: 'user', active: prefs.sortBy === 'artist' },
       { key: 'duration', label: t('v2.sortDuration'), icon: 'clock', active: prefs.sortBy === 'duration' },
       { key: 'added', label: t('v2.sortAdded'), icon: 'clock', active: prefs.sortBy === 'added' },
+      ...(source === 'local' && ['songs', 'favorites', 'artist', 'search'].includes(active) ? [
+        { key: 'fileName', label: t('library.sortFileName'), icon: 'folder', active: prefs.sortBy === 'fileName' },
+        { key: 'fileLastModified', label: t('library.sortModified'), icon: 'clock', active: prefs.sortBy === 'fileLastModified' },
+        { key: 'albumTrack', label: t('library.sortPosition'), icon: 'disc', active: prefs.sortBy === 'albumTrack' },
+      ] : []),
       { separator: true, key: 'sep' },
       { key: 'asc', label: t('p3.asc'), icon: 'up', active: prefs.sortDir !== 'desc' },
       { key: 'desc', label: t('p3.desc'), icon: 'down', active: prefs.sortDir === 'desc' },
@@ -114,8 +119,8 @@ function P3ViewBar(props) {
         h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('play') } }, icon('play', 14), t('page.play')),
         h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('like') } }, icon('heart', 14), t('page.favorite')),
         h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('add') } }, icon('plus', 14), t('p3.addToPlaylist')),
-        source === 'local' ? h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('batch') } }, icon('edit', 14), t('page.batchEdit')) : null,
-        source === 'local' ? h(Button, { variant: 'ghost', onClick: function () { selectionAction('remove') } }, t('p3.removeOptions')) : null,
+        source === 'local' && selected.every(function (row) { return !row.onlineProvider && !row.unavailable }) ? h(Button, { variant: 'ghost', className: 'mpv3-sel-btn', onClick: function () { selectionAction('batch') } }, icon('edit', 14), t('page.batchEdit')) : null,
+        source === 'local' && active !== 'playlist' ? h(Button, { variant: 'ghost', onClick: function () { selectionAction('remove') } }, t('p3.removeOptions')) : null,
         h('button', { type: 'button', className: 'mpv3-sel-btn is-primary', onClick: function () { selectionAction('done') } }, t('page.done')),
       ),
     )

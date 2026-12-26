@@ -264,3 +264,36 @@ test('转存遇到空歌单、残页、账号变更或超过容量时不提交�
   assert.equal(ctx.mpSameRecording(song,{...song,durationSec:210}),false)
   assert.equal(ctx.mpSameRecording(song,{...song,durationSec:201}),true)
 })
+
+import { createSettings } from '../../src/host/stores/settings.js'
+import { clearOneCategory, clearAllPluginData } from '../../src/host/app/data-clear.js'
+
+test('移除根目录或重置时清掉目录排除，歌单分类清理同时清掉来源与替代映射', async t => {
+  const home = await mkdtemp(join(tmpdir(),'music-reset-library-'))
+  t.after(()=>rm(home,{recursive:true,force:true}))
+  const settings = createSettings({dshHome:home})
+  const root = join(home,'library')
+  const patch = { roots:[root],ignoredFolders:[root,join(root,'skip'),join(home,'not-root')] }
+  assert.deepEqual((await settings.write(patch)).ignoredFolders,[join(root,'skip')])
+  assert.equal((await settings.write({ roots:[] })).ignoredFolders,undefined)
+  await settings.write(patch)
+  const dir = settings.dir
+  const playlists = createPlaylists({dir})
+  const origin = {provider:'qq',id:'1',scope:'guest',imported:['a'],links:[{path:'a',key:'online:qq:2'}]}
+  await playlists.create('local',['a'],[],origin)
+  assert.equal((await playlists.list())[0].origin.links.length,1)
+  await clearOneCategory({dir,roots:[],category:'playlists',stores:{playlists}})
+  assert.equal((await playlists.list()).length,0)
+  await clearAllPluginData({dir,roots:[],resetData:()=>settings.reset()})
+  settings.invalidate()
+  assert.equal((await settings.read()).ignoredFolders,undefined)
+})
+
+test('Folia 自然文件名、修改时间和同名专辑曲序沿用当前列表顺序', () => {
+  const ctx = libraryHarness()
+  const rows = [10,2,1].map(i=>({name:i+'.flac',path:i+'.flac',album:'A',albumEntity:'1',trackNumber:i,mtime:20-i}))
+  for (const sortBy of ['fileName','albumTrack','fileLastModified']) {
+    const sorted = ctx.p3SortLocal(rows,{sortBy,sortDir:sortBy==='fileLastModified'?'desc':'asc'})
+    assert.equal(sorted.map(r=>r.trackNumber).join(','),'1,2,10')
+  }
+})

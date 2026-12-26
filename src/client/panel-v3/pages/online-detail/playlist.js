@@ -139,6 +139,7 @@ function P3OnlinePlaylistPage(props) {
       showToast(t('library.removeResult', { n: done, total: batch.length }))
     } })
   }
+  removeTrack.batch = confirmBatch
   removeTrack.label = t(ownLiked ? 'page.unfavorite' : 'p3.removeFromPlaylist')
   removeTrack.pending = function (track) { return pending.has(track.path) }
   async function removeTrack(track, group) {
@@ -190,7 +191,8 @@ function P3OnlinePlaylistPage(props) {
     if (typeof append === 'function') void syncPlaylistPages(append)
   }
 
-  if (props.online.playlistPhase === 'loading') {
+  if (props.online.playlistPhase === 'loading' || (collection && (String(props.online.playlistId) !== String(collection.id) ||
+      props.online.provider !== props.route.source))) {
     // Same page head as the loaded/error states: a skeleton alone looked like a
     // broken page with no title and no way back.
     return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 8 }))

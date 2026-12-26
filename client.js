@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "c88d380d7a60"
+    var CLIENT_BUILD = "37da3f09ef8c"
 
     // ── src/client/app/runtime.js
     /**
@@ -4067,6 +4067,9 @@ window.__ModuleLoader__.load({
         'library.keepSource': "保留原音源",
         'library.transferPreview': "共 {n} 首，新增 {added} 首，换源 {swapped} 首。原歌单移除的 {detached} 首仍保留在本地。",
         'library.playVia': "可选播放来源（洛雪按 ID 转换，其他来源逐首确认）",
+        'library.sortFileName': "按文件名",
+        'library.sortModified': "按文件修改时间",
+        'library.sortPosition': "按专辑与曲序",
         'stats.rangeWeek': '近一周',
         'stats.rangeMonth': '近一月',
         'stats.rangeYear': '近一年',
@@ -6700,6 +6703,9 @@ window.__ModuleLoader__.load({
         'library.keepSource': "Keep original source",
         'library.transferPreview': "{n} tracks · {added} added · {swapped} switched. Keeping {detached} tracks removed from the source.",
         'library.playVia': "Optional playback source (LX uses exact IDs, other matches need confirmation)",
+        'library.sortFileName': "File name",
+        'library.sortModified': "File modification time",
+        'library.sortPosition': "Album and track number",
         'stats.rangeWeek': '7 days',
         'stats.rangeMonth': '30 days',
         'stats.rangeYear': '1 year',
@@ -38477,6 +38483,7 @@ window.__ModuleLoader__.load({
 
     function resetLibraryIndexView() {
       libraryPathIndex = new WeakMap()
+      if (typeof p3LocalCache !== 'undefined') p3LocalCache = { albums: null, artists: null, folders: null, songs: null }
       libraryToken++
       libraryReading = false
       libraryLoadPromise = null
@@ -39653,7 +39660,7 @@ window.__ModuleLoader__.load({
       playlistPageError: '',
       playlistPhase: 'idle',
       playlistRefreshing: false,
-      albumId: '',
+      albumId: '', albumLookup: '',
       albumName: '',
       albumArtist: '',
       albumCover: '',
@@ -39751,7 +39758,7 @@ window.__ModuleLoader__.load({
       var state = onlineStore.get()
       if (!provider || state.albumProvider === provider) {
         if (typeof albumLoadToken !== 'undefined') albumLoadToken++
-        onlineStore.set({ albumProvider: '', albumId: '', albumPhase: 'idle', albumSongs: [], albumName: '', albumCover: '', albumArtist: '' })
+        onlineStore.set({ albumProvider: '', albumId: '', albumLookup: '', albumPhase: 'idle', albumSongs: [], albumName: '', albumCover: '', albumArtist: '' })
       }
       if (!provider || state.artistProvider === provider || state.artistAllProvider === provider) {
         if (typeof artistLoadToken !== 'undefined') artistLoadToken++
@@ -39807,7 +39814,7 @@ window.__ModuleLoader__.load({
         playlistPageError: '',
         playlistPhase: 'idle',
         playlistRefreshing: false,
-        albumId: '',
+        albumId: '', albumLookup: '',
         albumName: '',
         albumArtist: '',
         albumCover: '',
@@ -40569,6 +40576,7 @@ window.__ModuleLoader__.load({
       var token = (albumLoadToken += 1)
       onlineStore.set({
         albumId: String(track.albumId || ''),
+        albumLookup: JSON.stringify([track.album || '', track.artist || '']),
         albumName: String(track.album || ''),
         albumArtist: String(track.artist || ''),
         albumCover: String(track.coverUrl || ''),
@@ -40620,7 +40628,7 @@ window.__ModuleLoader__.load({
     function closeOnlineAlbum() {
       albumLoadToken += 1
       onlineStore.set({
-        albumId: '',
+        albumId: '', albumLookup: '',
         albumName: '',
         albumArtist: '',
         albumCover: '',
@@ -41256,6 +41264,9 @@ window.__ModuleLoader__.load({
       var provider = track.onlineProvider
       var isLiked = Boolean(favoriteSet && favoriteSet[track.path] === true)
       var reason = ''
+      if (['account','source-off','source-missing','navidrome-unconfigured','local-missing'].includes(track.unavailableReason)) {
+        return { isLiked: false, disabled: true, reason: track.unavailableLabel, onLike: function () {} }
+      }
       if (provider) {
         var info = onlineStore.get().providers[provider]
         var data = onlineStore.get().liked[provider]
@@ -54208,6 +54219,8 @@ window.__ModuleLoader__.load({
             // Discard the session's seen ids and any in-flight continuation
             // before the short delay leading up to the window reload.
             resetLibraryIndexView()
+            playlistReadToken++
+            libraryStore.set({ playlists: [], favorites: [] })
             resetOnlineAccountData()
             player.clearOnlineRequests()
             player.exitRadio()
@@ -54844,6 +54857,9 @@ window.__ModuleLoader__.load({
         selection.paths.indexOf(track.path) >= 0
       if (multi) {
         var selectedPaths = selection.paths.slice()
+        if (layer.props.removeSelected) items.push({
+          key: 'remove-selected', icon: 'trash', label: layer.props.removeLabel, run: layer.props.removeSelected,
+        })
         if (online || (layer.props.selectedSongs || []).some(function (row) { return row.onlineProvider })) {
           if (typeof layer.props.playSelected === 'function') {
             items.push({
@@ -54963,7 +54979,7 @@ window.__ModuleLoader__.load({
           },
         })
         items.push({ key: 'sep-multi', separator: true })
-        items.push({
+        if (!layer.props.removeSelected) items.push({
           key: 'remove-options',
           icon: 'xCircle',
           label: t('p3.removeOptions'),
@@ -55016,7 +55032,7 @@ window.__ModuleLoader__.load({
           key: 'add-local', icon: 'plus', label: t('library.addLocal'),
           run: function () { pushLayer('addTo', { track: track }) },
         })
-        items.push({
+        if (!track.unavailable) items.push({
           key: 'add-cloud',
           icon: 'plus',
           label: t('online.addToCloudPlaylist'),
@@ -55029,7 +55045,7 @@ window.__ModuleLoader__.load({
           },
         })
         // Folia 的 recommendations@1.dislikeSong：有推荐能力的平台才给这一项。
-        if (p3SourceCaps(track.onlineProvider).recommendations === true) {
+        if (!track.unavailable && p3SourceCaps(track.onlineProvider).recommendations === true) {
           items.push({
             key: 'dislike',
             icon: 'trash',
@@ -55041,7 +55057,7 @@ window.__ModuleLoader__.load({
             },
           })
         }
-      } else {
+      } else if (!track.unavailable) {
         items.push({
           key: 'fav',
           icon: favorite ? 'heartFill' : 'heart',
@@ -55068,8 +55084,8 @@ window.__ModuleLoader__.load({
         })
       }
       items.push({ key: 'sep1', separator: true })
-      if (!online) {
-        items.push({
+      if (!online && !track.unavailable) {
+        if (!layer.props.onRemove) items.push({
           key: 'remove-library',
           icon: 'xCircle',
           label: t('p3.removeLibrary'),
@@ -57519,7 +57535,19 @@ window.__ModuleLoader__.load({
 
     var p3LocalCache = { albums: null, artists: null, folders: null, songs: null }
 
+    function p3LocalSortRow(track) {
+      return { track: track, title: track.title, fileName: track.name || '', filePath: track.path, fileLastModified: track.mtime,
+        trackNumber: track.trackNumber, discNumber: track.discNumber, group: { name: track.album || '', entityId: p3LocalAlbumKey(track) } }
+    }
+
     function p3SortLocal(list, prefs) {
+      if (['fileName','fileLastModified','albumTrack'].includes(prefs.sortBy)) {
+        var compare = mpLibraryTools().compareLocalFolderSongs
+        function albumOf(row) { return row.group }
+        return list.map(p3LocalSortRow).sort(function (a,b) {
+          return compare(a, b, prefs.sortBy, prefs.sortDir, albumOf)
+        }).map(function (row) { return row.track })
+      }
       return sortTracks(list, prefs.sortBy || 'title', prefs.sortDir === 'desc' ? 'desc' : 'asc')
     }
 
@@ -57609,7 +57637,7 @@ window.__ModuleLoader__.load({
       var songs = []
       function add(root, path, ignored) {
         var base = p3FolderPath(root)
-        var key = 'root' + base
+        var key = 'root:' + encodeURIComponent(base)
         if (!roots.has(base)) {
           var tree = { name: root, relativePath: key, children: [] }
           roots.set(base, { rootFolderName: key, tree: tree })
@@ -57637,6 +57665,7 @@ window.__ModuleLoader__.load({
       })
       p3LocalTracks(library).forEach(function (track) {
         var dir = trackDirOf(track)
+        if (track.libraryRoot === '/' && track.path.lastIndexOf('/') === 0) dir = '/'
         var root = track.libraryRoot || dir
         songs.push({ folderName: add(root, dir) })
       })
@@ -57731,12 +57760,7 @@ window.__ModuleLoader__.load({
             return names.length ? names.includes(route.filter.value) : route.filter.value === t('page.unknownArtist')
           })
         }
-        if (route.filter && route.filter.kind === 'folder' && (!prefs.sortBy || prefs.sortBy === 'name')) {
-          var compare = mpLibraryTools().compareLocalFolderSongs
-          value = songs.slice().sort(function (a,b) {
-            return compare({fileName:a.name, filePath:a.path}, {fileName:b.name, filePath:b.path}, 'fileName', prefs.sortDir)
-          })
-        } else value = p3SortLocal(songs, prefs)
+        value = p3SortLocal(songs, prefs)
       } else if (page === 'favorites') {
         var favorites = p3FavoriteSet(library.favorites)
         value = p3SortLocal(p3LocalTracks(library).filter(function (track) { return favorites[track.path] === true }), prefs)
@@ -57744,11 +57768,8 @@ window.__ModuleLoader__.load({
         value = p3PlaylistTracks(route.param)
       } else if (page === 'album') {
         var album = p3LocalAlbums(library, prefs).filter(function (item) { return item.key === route.param })[0]
-        value = album ? album.tracks.slice().sort(function (a, b) {
-          return mpLibraryTools().compareLocalAlbumSongs(
-            { title: a.title, fileName: a.name, filePath: a.path, discNumber: a.discNumber, trackNumber: a.trackNumber },
-            { title: b.title, fileName: b.name, filePath: b.path, discNumber: b.discNumber, trackNumber: b.trackNumber })
-        }) : []
+        value = album ? album.tracks.map(p3LocalSortRow).sort(mpLibraryTools().compareLocalAlbumSongs)
+          .map(function (row) { return row.track }) : []
       } else if (page === 'artist') {
         var artist = p3LocalArtists(library, prefs).filter(function (item) { return item.name === route.param })[0]
         value = artist ? p3SortLocal(artist.tracks, prefs) : []
@@ -57968,11 +57989,17 @@ window.__ModuleLoader__.load({
           if (paths.indexOf(track.path) >= 0) return active
         }
       }
-      if (!track.onlineProvider) {
+      if (!track.onlineProvider || track.libraryScope || track.onlineProvider !== 'navidrome' && track.onlineProvider !== 'fnmusic') {
         var playlists = libraryStore.get().playlists || []
         for (var i = 0; i < playlists.length; i += 1) {
           var playlist = playlists[i]
           if (playlist && Array.isArray(playlist.trackPaths) && playlist.trackPaths.indexOf(track.path) >= 0) {
+            if (track.onlineProvider && track.libraryScope) {
+              var match = (playlist.onlineEntries || []).find(function (row) {
+                return row.provider === track.onlineProvider && row.id === String(track.onlineId) && row.libraryScope === track.libraryScope
+              })
+              if (!match) continue
+            }
             return p3PlaylistDescriptor(playlist, '')
           }
         }
@@ -58199,7 +58226,8 @@ window.__ModuleLoader__.load({
         y: event ? event.clientY : 20,
         visiblePaths: paths,
         ...(typeof onRemove === 'function'
-          ? { removeLabel: onRemove.label, onRemove: function () { onRemove(track) } }
+          ? { removeLabel: onRemove.label, onRemove: function () { onRemove(track) },
+              removeSelected: onRemove.batch && selected.length ? function () { onRemove.batch(selected) } : null }
           : {}),
         playSelected: function () {
           if (selected.length > 0) p3PlayList(selected, 0, true)
@@ -59881,6 +59909,7 @@ window.__ModuleLoader__.load({
           }) } })
       }
       function removeOne(row) { removeRows([row]) }
+      removeOne.batch = removeRows
       removeOne.label = t('p3.removeFromPlaylist')
       return h(P3List, {
         items: shownItems,
@@ -61515,6 +61544,7 @@ window.__ModuleLoader__.load({
           showToast(t('library.removeResult', { n: done, total: batch.length }))
         } })
       }
+      removeTrack.batch = confirmBatch
       removeTrack.label = t(ownLiked ? 'page.unfavorite' : 'p3.removeFromPlaylist')
       removeTrack.pending = function (track) { return pending.has(track.path) }
       async function removeTrack(track, group) {
@@ -61566,7 +61596,8 @@ window.__ModuleLoader__.load({
         if (typeof append === 'function') void syncPlaylistPages(append)
       }
 
-      if (props.online.playlistPhase === 'loading') {
+      if (props.online.playlistPhase === 'loading' || (collection && (String(props.online.playlistId) !== String(collection.id) ||
+          props.online.provider !== props.route.source))) {
         // Same page head as the loaded/error states: a skeleton alone looked like a
         // broken page with no title and no way back.
         return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 8 }))
@@ -61636,10 +61667,10 @@ window.__ModuleLoader__.load({
       }
       var sameAlbum = collection && props.online.albumProvider === props.route.source &&
         (collection.albumId ? String(props.online.albumId) === String(collection.albumId)
-          : !props.online.albumId && props.online.albumName === collection.album && props.online.albumArtist === (collection.artist || ''))
+          : !props.online.albumId && props.online.albumLookup === JSON.stringify([collection.album || '', collection.artist || '']))
       useEffect(function () {
         if (collection && (!sameAlbum || props.online.albumPhase === 'idle' || props.online.albumPhase === 'error')) void openOnlineAlbum(collection)
-      }, [props.route.param, props.route.source])
+      }, [props.route.param, props.route.source, collection && collection.album, collection && collection.artist])
       if (collection && !sameAlbum) return h(P3Skeleton, { count: 8 })
       var items = p3OnlineTrackList(props.online.albumSongs)
       if (props.online.albumPhase === 'loading') return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, h(P3Skeleton, { count: 8 })))
@@ -61695,7 +61726,7 @@ window.__ModuleLoader__.load({
         (!collection.artistId || String(props.online.artistId || '') === String(collection.artistId))
       useEffect(function () {
         if (!collection) return
-        var provider = collection.onlineProvider
+        var provider = collection.onlineProvider || props.route.source
         var id = collection.artistId
         var descriptor = { source: 'online', providerId: provider, id: id }
         var force = false
@@ -61722,7 +61753,7 @@ window.__ModuleLoader__.load({
         service.ensure(descriptor)
         force = true
         return function () { off(); service.dispose(); resource.current = null }
-      }, [props.route.param, props.route.source])
+      }, [props.route.param, props.route.source, collection && collection.artistId])
       if (collection && !sameArtist) return h(P3Skeleton, { count: 8 })
       var items = p3OnlineTrackList(props.online.artistSongs)
       var total = Number(props.online.artistTotal) || items.length
@@ -63138,6 +63169,11 @@ window.__ModuleLoader__.load({
           { key: 'artist', label: t('v2.sortArtist'), icon: 'user', active: prefs.sortBy === 'artist' },
           { key: 'duration', label: t('v2.sortDuration'), icon: 'clock', active: prefs.sortBy === 'duration' },
           { key: 'added', label: t('v2.sortAdded'), icon: 'clock', active: prefs.sortBy === 'added' },
+          ...(source === 'local' && ['songs', 'favorites', 'artist', 'search'].includes(active) ? [
+            { key: 'fileName', label: t('library.sortFileName'), icon: 'folder', active: prefs.sortBy === 'fileName' },
+            { key: 'fileLastModified', label: t('library.sortModified'), icon: 'clock', active: prefs.sortBy === 'fileLastModified' },
+            { key: 'albumTrack', label: t('library.sortPosition'), icon: 'disc', active: prefs.sortBy === 'albumTrack' },
+          ] : []),
           { separator: true, key: 'sep' },
           { key: 'asc', label: t('p3.asc'), icon: 'up', active: prefs.sortDir !== 'desc' },
           { key: 'desc', label: t('p3.desc'), icon: 'down', active: prefs.sortDir === 'desc' },
@@ -63217,8 +63253,8 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('play') } }, icon('play', 14), t('page.play')),
             h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('like') } }, icon('heart', 14), t('page.favorite')),
             h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('add') } }, icon('plus', 14), t('p3.addToPlaylist')),
-            source === 'local' ? h('button', { type: 'button', className: 'mpv3-sel-btn', onClick: function () { selectionAction('batch') } }, icon('edit', 14), t('page.batchEdit')) : null,
-            source === 'local' ? h(Button, { variant: 'ghost', onClick: function () { selectionAction('remove') } }, t('p3.removeOptions')) : null,
+            source === 'local' && selected.every(function (row) { return !row.onlineProvider && !row.unavailable }) ? h(Button, { variant: 'ghost', className: 'mpv3-sel-btn', onClick: function () { selectionAction('batch') } }, icon('edit', 14), t('page.batchEdit')) : null,
+            source === 'local' && active !== 'playlist' ? h(Button, { variant: 'ghost', onClick: function () { selectionAction('remove') } }, t('p3.removeOptions')) : null,
             h('button', { type: 'button', className: 'mpv3-sel-btn is-primary', onClick: function () { selectionAction('done') } }, t('page.done')),
           ),
         )

@@ -61,11 +61,17 @@ function p3SourcePlaylistOf(track) {
       if (paths.indexOf(track.path) >= 0) return active
     }
   }
-  if (!track.onlineProvider) {
+  if (!track.onlineProvider || track.libraryScope || track.onlineProvider !== 'navidrome' && track.onlineProvider !== 'fnmusic') {
     var playlists = libraryStore.get().playlists || []
     for (var i = 0; i < playlists.length; i += 1) {
       var playlist = playlists[i]
       if (playlist && Array.isArray(playlist.trackPaths) && playlist.trackPaths.indexOf(track.path) >= 0) {
+        if (track.onlineProvider && track.libraryScope) {
+          var match = (playlist.onlineEntries || []).find(function (row) {
+            return row.provider === track.onlineProvider && row.id === String(track.onlineId) && row.libraryScope === track.libraryScope
+          })
+          if (!match) continue
+        }
         return p3PlaylistDescriptor(playlist, '')
       }
     }

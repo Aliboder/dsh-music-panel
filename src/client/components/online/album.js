@@ -19,6 +19,7 @@ async function openOnlineAlbum(track) {
   var token = (albumLoadToken += 1)
   onlineStore.set({
     albumId: String(track.albumId || ''),
+    albumLookup: JSON.stringify([track.album || '', track.artist || '']),
     albumName: String(track.album || ''),
     albumArtist: String(track.artist || ''),
     albumCover: String(track.coverUrl || ''),
@@ -70,7 +71,7 @@ async function openOnlineAlbum(track) {
 function closeOnlineAlbum() {
   albumLoadToken += 1
   onlineStore.set({
-    albumId: '',
+    albumId: '', albumLookup: '',
     albumName: '',
     albumArtist: '',
     albumCover: '',
