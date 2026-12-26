@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "58e78d49b166"
+    var CLIENT_BUILD = "8de5cd065add"
 
     // ── src/client/app/runtime.js
     /**
@@ -2676,6 +2676,8 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_PANEL = {
+        'p3.previewAdded': "已加入 {n} 首歌曲",
+        'p3.queuePreview': "加入队列 · {n} 首",
         'p3.playNamed': "播放「{name}」",
         'p3.clearSelected': "取消选择",
         'p3.playlistMore': "更多歌单操作",
@@ -5391,6 +5393,8 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_PANEL = {
+        'p3.previewAdded': "Added {n} tracks to the queue",
+        'p3.queuePreview': "Add to queue · {n}",
         'p3.playNamed': "Play “{name}”",
         'p3.clearSelected': "Clear selection",
         'p3.playlistMore': "More playlist actions",
@@ -46501,6 +46505,15 @@ window.__ModuleLoader__.load({
     .mpv3-hero-info { padding-bottom: 0; overflow-wrap: anywhere; }
     .mpv3-hero-title { font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
     .mpv3-hero-meta-line, .mpv3-hero-meta > *, .mpv3-hero-actions > *, .mpv3-hero-meta-line > * { min-width: 0; max-width: 100%; }
+    .mpv3-album-artists { display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; }
+    .mpv3-album-artists .mpv3-album-artist {
+      min-width: 0; max-width: 100%; height: auto; min-height: 22px; padding: 0 3px;
+      font: inherit; color: var(--dsw-alias-label-secondary); white-space: normal; overflow-wrap: anywhere;
+    }
+    .mpv3-album-artists > span { display: inline-flex; align-items: center; min-width: 0; gap: 4px; }
+    .mpv3-album-artists .mpv3-album-artist:first-child { margin-inline-start: -3px; }
+    .mpv3-album-artists .mpv3-album-artist:is(:focus-visible,:hover) { color: var(--dsw-alias-state-business-primary); text-decoration: underline; }
+    .mpv3-artist-preview .mpv3-section-head { flex-wrap: wrap; gap: 4px 8px; padding-inline-end: 0; }
     .mpv3-hero-actions { margin-top: 12px; }
     .mpv3-hero-actions .mpv3-hero-actions, .mpv3-page-actions .mpv3-hero-actions { margin-top: 0; flex: 1; }
     .mpv3-section-head { align-items: center; justify-content: space-between; }
@@ -58759,7 +58772,7 @@ window.__ModuleLoader__.load({
       function apply() {
         var view = main.querySelector('.mpv3-scroll')
         if (!view) return false
-        if (view.querySelector('.mpv3-list-header')) return true
+        if (!position.entry && view.querySelector('.mpv3-list-header')) return true
         if (view.querySelector('.mpv3-loading-grid, .mpv3-skeleton-list')) return false
         var entry
         if (position.entry) {
@@ -58783,6 +58796,7 @@ window.__ModuleLoader__.load({
         if (position.artist) target = Array.from(entry.querySelectorAll('.mpv3-artist-link')).find(function (button) { return button.title === position.artist })
         if (position.album) target = entry.querySelector('.mpv3-row-album')
       }
+      if (position.entry && !entry.matches('button')) target = entry.querySelector('button')
       if (!target || target.disabled || !target.getClientRects().length) target = entry
       target.focus({ preventScroll: true })
     }
@@ -59634,7 +59648,7 @@ window.__ModuleLoader__.load({
         var album = p3LocalEntity(p3LocalAlbums(library, prefs), route.param, library)
         value = album ? album.tracks.map(p3LocalSortRow).sort(mpLibraryTools().compareLocalAlbumSongs)
           .map(function (row) { return row.track }) : []
-      } else if (page === 'artist') {
+      } else if (page === 'artist' || page === 'artistSongs') {
         var artist = p3LocalEntity(p3LocalArtists(library, prefs), route.param, library)
         value = artist ? p3SortLocal(artist.tracks, prefs) : []
       } else if (page === 'search') {
@@ -60032,7 +60046,7 @@ window.__ModuleLoader__.load({
       p3PushCollection(p3LocalAlbumDescriptorForTrack(track))
     }
 
-    function p3OpenArtist(track, name) {
+    function p3OpenArtist(track, name, index) {
       if (!track) return
       var artist = name || track.artist || ''
       if (track.onlineProvider && track.onlineProvider !== 'local') {
@@ -60044,7 +60058,8 @@ window.__ModuleLoader__.load({
         p3PushCollection(p3OnlineArtistDescriptor(track.onlineProvider, { artist: artist, artistId: id, coverUrl: track.coverUrl || '' }))
         return
       }
-      p3PushCollection({ type: 'artist', source: 'local', id: artist, param: artist, name: artist, artist: artist })
+      var slot = index === undefined ? trackArtistNames(track).indexOf(artist) : index
+      p3PushCollection(p3LocalArtistDescriptor({ id: track.artistEntityIds?.[slot], name: artist }))
     }
 
     function p3OpenPlaylist(playlist, provider) {
@@ -60593,7 +60608,7 @@ window.__ModuleLoader__.load({
         },
         h('div', { className: 'mpv3-row-cover-wrap' },
           h('div', { className: 'mpv3-row-cover', style: track.hasCover === true || track.onlineProvider ? undefined : { background: p3Gradient(track.title) } },
-            h(Cover, { src: trackCoverSrc(track, 128), iconSize: 21 }),
+            h(Cover, { src: props.coverSrc || trackCoverSrc(track, 128), iconSize: 21 }),
           ),
           h('button', {
             type: 'button',
@@ -60625,7 +60640,7 @@ window.__ModuleLoader__.load({
                       key: 'artist-' + index, title: name,
                       type: 'button',
                       className: 'mpv3-text-link mpv3-artist-link', tabIndex: actionTab,
-                      onClick: function (event) { event.stopPropagation(); p3OpenArtist(track, name) },
+                      onClick: function (event) { event.stopPropagation(); p3OpenArtist(track, name, index) },
                     }, name),
                   ]
                 })
@@ -60638,7 +60653,7 @@ window.__ModuleLoader__.load({
           title: album, tabIndex: album ? actionTab : -1, disabled: !album,
           onClick: function (event) { event.stopPropagation(); p3OpenAlbum(track) },
         }, album),
-        h('span', { className: 'mpv3-row-time' }, fmtClock(track.durationSec || 0)),
+        h('span', { className: 'mpv3-row-time' }, fmtTime(Number(track.durationSec))),
         h('div', { className: 'mpv3-row-acts' },
           h(IconButton, {
             icon: like.isLiked ? 'heartFill' : 'heart',
@@ -60918,8 +60933,12 @@ window.__ModuleLoader__.load({
       event.stopPropagation()
       if (next < 0 || next > last) return
       var card = grid.children[next].querySelector('.mpv3-card')
+      p3FocusInView(card)
+    }
+
+    function p3FocusInView(card) {
       card.focus({ preventScroll: true })
-      var view = grid.closest('.mpv3-scroll')
+      var view = card.closest('.mpv3-scroll')
       if (!view) return
       var rect = card.getBoundingClientRect()
       var bounds = view.getBoundingClientRect()
@@ -61632,6 +61651,94 @@ window.__ModuleLoader__.load({
       p3PlayList(playable, Math.floor(Math.random() * playable.length))
     }
 
+    // 只计算完整集合的时长。部分曲目时长未知时，避免把小计当作总时长。
+    function p3TrackSummary(items, expected) {
+      var count = p3CountText(items.length)
+      if (!items.length || expected > items.length) return count
+      var total = 0
+      for (var i = 0; i < items.length; i += 1) {
+        var seconds = Number(items[i].durationSec)
+        if (!Number.isFinite(seconds) || seconds <= 0) return count
+        total += seconds
+      }
+      return count + ' · ' + fmtTime(total)
+    }
+
+    function p3AlbumMeta(items, artist, year, expected) {
+      var track = items[0]
+      var label = String(artist || '').trim()
+      if (!label && track?.artist && items.every(function (row) { return row.artist === track.artist })) label = track.artist
+      var names = track && label === track.artist ? trackArtistNames(track) : []
+      var canOpen = names.length && (!track.onlineProvider || p3SourceCaps(track.onlineProvider)?.artists !== false)
+      var summary = [year, p3TrackSummary(items, expected)].filter(Boolean).join(' · ')
+      return h('div', { className: 'mpv3-hero-meta-line' },
+        canOpen ? h('div', { className: 'mpv3-album-artists' }, names.map(function (name, index) {
+          return h('span', { key: name, 'data-mp-entry': 'artist:' + name },
+            index > 0 ? h('span', { 'aria-hidden': 'true' }, ' / ') : null,
+            h(Button, { variant: 'ghost', className: 'mpv3-album-artist', title: name,
+              onClick: function () { p3OpenArtist(track, name, index) } }, name))
+        })) : label ? h('span', null, label) : null,
+        h('span', null, (label ? '· ' : '') + summary),
+      )
+    }
+
+    function p3FirstTrackCover(items) {
+      for (var i = 0; i < items.length; i += 1) {
+        var src = trackCoverSrc(items[i], 320)
+        if (src) return src
+      }
+      return ''
+    }
+
+    function P3ArtistPreview(props) {
+      var items = props.items
+      var local = props.local
+      var preview = items.slice(0, ARTIST_TOP_SONG_SIZE)
+      var [focus, setFocus] = useState(0)
+      function move(event) {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing || event.defaultPrevented) return
+        var row = event.target.closest('.mpv3-row')
+        if (!row) return
+        var index = Number(row.dataset.index)
+        if (event.key === 'Home') index = 0
+        else if (event.key === 'End') index = preview.length - 1
+        else if (event.key === 'ArrowUp') index = Math.max(0, index - 1)
+        else if (event.key === 'ArrowDown') index = Math.min(preview.length - 1, index + 1)
+        else return
+        event.preventDefault()
+        if (event.shiftKey && event.target === row) selectTrackIn(items, preview[index], false, true, row.dataset.path)
+        p3FocusInView(event.currentTarget.children[index])
+      }
+      function enqueue() {
+        mpLibraryTools().addArtistTopSongsToQueue({
+          songs: preview.map(function (row) {
+            return { id: local ? row.path : row.onlineId, providerId: row.onlineProvider, unavailable: row.unavailable, track: row }
+          }),
+          addAllToQueue: function (rows) { return player.enqueueMany(rows.map(function (row) { return row.track })) },
+          setStatus: function (status) { showToast(status.text) },
+          t: function (_, params) { return params ? t(local ? 'p3.previewAdded' : 'p3.hotAdded', { n: params.count }) : t('p3.hotNothing') },
+        })
+      }
+      var canQueue = player.canAppendMusic() && preview.some(function (row) { return !row.unavailable })
+      return h('div', { className: 'mpv3-artist-preview' },
+        h('div', { className: 'mpv3-section-head' },
+          h('strong', null, t(local ? 'v2.songs' : 'p3.hotSongs')),
+          h(Button, { variant: 'ghost', icon: 'list', disabled: !canQueue, onClick: enqueue },
+            local ? t('p3.queuePreview', { n: preview.length }) : t('p3.addHotQueue'))),
+        h('div', { className: 'mpv3-plain-list', onKeyDown: move }, preview.map(function (track, index) {
+          return h(P3Row, {
+            key: track.path, track: track, index: index, list: items,
+            coverSrc: local && !track.hasCover && !track.artworkId ? trackCoverSrc(props.covers.get(p3LocalAlbumKey(track)), 128) : '',
+            currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet,
+            selected: props.selectedSet?.[track.path] === true,
+            tabIndex: index === Math.min(focus, preview.length - 1) ? 0 : -1,
+            onFocus: function () { setFocus(index) },
+          })
+        })),
+        props.children,
+      )
+    }
+
     function p3UsesLibraryIndex(route) {
       return route.source === 'local' && !['stats', 'playlists', 'playlist', 'recent'].includes(route.page)
     }
@@ -61686,7 +61793,7 @@ window.__ModuleLoader__.load({
       } else if (page === 'artistSongs') {
         var songsLayer = p3Collection.get().artistSongs
         title = songsLayer ? songsLayer.name : t('p3.allSongs')
-        count = p3CountText(Number(onlineStore.get().artistAllTotal) || 0)
+        count = p3CountText(source === 'local' ? p3LocalTracksFor(route, library, prefs).length : Number(onlineStore.get().artistAllTotal) || 0)
       } else if (page === 'playlist') {
         var playlist = p3CurrentPlaylist(source)
         title = playlist ? playlist.name : t('v2.playlist')
@@ -62046,7 +62153,6 @@ window.__ModuleLoader__.load({
         { key: 'exports', separator: true },
         { key: 'folia', label: t('transfer.export'), icon: 'download', run: function () { mpExportPortable(playlist.name, items, playlist.trackPaths.length, playlist.origin) } },
         { key: 'm3u', label: t('library.export'), icon: 'download', run: function () { p3ExportPlaylist(playlist, items) } })
-      var duration = items.reduce(function (sum, row) { return row.durationSec > 0 ? sum + Number(row.durationSec) : NaN }, 0)
       function removeOne(row) { removeRows([row]) }
       removeOne.batch = removeRows
       removeOne.label = t('p3.removeFromPlaylist')
@@ -62059,7 +62165,7 @@ window.__ModuleLoader__.load({
             eyebrow: t('v2.playlist'),
             title: playlist.name,
             coverSrc: p3PlaylistThumb(playlist, 320),
-            meta: h('span', null, p3CountText(items.length), duration > 0 ? ' · ' + fmtTime(duration) : null),
+            meta: h('span', null, p3TrackSummary(items)),
             actions: h('div', { className: 'mpv3-hero-actions' },
               h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
               h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
@@ -62101,17 +62207,10 @@ window.__ModuleLoader__.load({
           eyebrow: t('v2.album'),
           title: album.name,
           coverSrc: p3CollectionImage('album', album.key, trackCoverSrc(album.coverTrack, 320)),
-          meta: h('div', { className: 'mpv3-hero-meta-line' },
-            album.artist === t('library.compilation') ? h('span', null, album.artist) : h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () {
-              var names = items[0] ? trackArtistNames(items[0]) : []
-              p3PushCollection(p3LocalArtistDescriptor({ id: items[0]?.artistEntityIds?.[0], name: names.length > 0 ? names[0] : album.artist }))
-            } }, album.artist),
-            album.year ? h('span', null, '· ' + album.year) : null,
-            h('span', null, '· ' + p3CountText(items.length)),
-          ),
+          meta: p3AlbumMeta(items, album.artist, album.year),
           actions: h('div', { className: 'mpv3-hero-actions' },
-            h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
-            h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+            h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
+            h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
             h(Button, { variant: 'ghost', onClick: function () { p3EditCollectionCover('album', album.key, album.tracks, album.name) } }, t('page.replaceCover')),
           ),
         }),
@@ -62133,14 +62232,23 @@ window.__ModuleLoader__.load({
         ))
       }
       var items = p3CurrentTracks(props.route, props.library, props.online, props.prefs)
-      var previewLimit = 10
-      var hot = items.slice(0, previewLimit)
+      function openAllSongs() {
+        p3PushCollection({
+          type: 'artistSongs', source: 'local', id: artist.id || artist.name, artist: artist.name,
+          name: t('p3.allSongs') + ' · ' + artist.name, trackCount: items.length,
+        })
+      }
       var albums = p3LocalAlbums(props.library, props.prefs).filter(function (item) {
         return item.tracks.some(function (track) {
           var names = trackArtistNames(track)
           if (track.artistEntityIds && artist.id) return track.artistEntityIds.includes(artist.id)
           return names.length ? names.includes(artist.name) : artist.name === t('page.unknownArtist')
         })
+      })
+      // Folia deriveLocalArtist 给缺少单曲封面的预览行补同专辑封面。
+      var covers = new Map()
+      albums.forEach(function (album) {
+        if (album.coverTrack) covers.set(album.key, album.coverTrack)
       })
       return h('div', { className: 'mpv3-scroll' },
         h('div', { className: 'mpv3-scroll-inner is-static' },
@@ -62149,31 +62257,21 @@ window.__ModuleLoader__.load({
             title: artist.name,
             coverSrc: artist.coverTrack ? trackCoverSrc(artist.coverTrack, 320) : '',
             round: true,
-            meta: h('span', null, p3CountText(albums.length, 'p3.unitAlbum') + ' · ' + p3CountText(items.length)),
+            meta: h('span', null, p3CountText(albums.length, 'p3.unitAlbum') + ' · ' + p3TrackSummary(items)),
             actions: h('div', { className: 'mpv3-hero-actions' },
-              h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
-              h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+              h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
+              h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+              items.length > ARTIST_TOP_SONG_SIZE
+                ? h(Button, { variant: 'ghost', icon: 'list', onClick: openAllSongs }, t('p3.allSongs')) : null,
             ),
           }),
-          h('div', { className: 'mpv3-section' },
-            h('div', { className: 'mpv3-section-head' },
-              h('strong', null, t('p3.hotSongs')),
-              h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'artist', value: artist.name, entityId: artist.id } }) } }, t('p3.allSongs')),
-            ),
-            h('div', { className: 'mpv3-plain-list' }, hot.map(function (track, index) {
-              return h(P3Row, {
-                key: track.path,
-                track: track,
-                index: index,
-                list: items,
-                currentPath: props.currentPath,
-                playing: props.playing,
-                favoriteSet: props.favoriteSet,
-                selected: props.selectedSet?.[track.path] === true,
-                tabIndex: -1,
-              })
-            })),
-          ),
+          items.length ? h('div', { className: 'mpv3-section' },
+            h(P3ArtistPreview, { local: true, covers: covers, items: items, currentPath: props.currentPath, playing: props.playing,
+              favoriteSet: props.favoriteSet, selectedSet: props.selectedSet },
+              items.length > ARTIST_TOP_SONG_SIZE ? h('div', { className: 'mpv3-more' },
+                h(Button, { variant: 'ghost', icon: 'list', onClick: openAllSongs },
+                  t('p3.allSongs') + ' · ' + p3CountText(items.length))) : null),
+          ) : null,
           albums.length > 0 ? h('div', { className: 'mpv3-section' },
             h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.albums'))),
             h(P3Grid, {
@@ -62445,7 +62543,7 @@ window.__ModuleLoader__.load({
           ? h(P3Empty, { icon: 'user', title: t('p3.noArtists'), hint: t('p3.noArtistsHint') })
           : h('div', { className: 'mpv3-plain-list' }, artists.map(function (artist) {
               return h('button', {
-                key: artist.name,
+                key: artist.id || artist.name,
                 type: 'button',
                 className: 'mpv3-entity-row', title: artist.name, 'data-mp-entry': artist.id || artist.name,
                 onClick: function () { p3PushCollection(p3LocalArtistDescriptor(artist)) },
@@ -63836,11 +63934,11 @@ window.__ModuleLoader__.load({
         header: h(P3Hero, {
           eyebrow: t('v2.album'),
           title: props.online.albumName || (collection && collection.album) || t('v2.album'),
-          coverSrc: p3OnlineCover({ coverUrl: props.online.albumCover || (collection && collection.coverUrl) || '', id: collection && collection.albumId, coverArtId: collection && collection.coverArtId }, props.route.source, 'album'),
-          meta: h('span', null, (props.online.albumArtist || '') + (items.length ? ' · ' + p3CountText(items.length) : '')),
+          coverSrc: p3OnlineCover({ coverUrl: props.online.albumCover || (collection && collection.coverUrl) || '', id: collection && collection.albumId, coverArtId: collection && collection.coverArtId }, props.route.source, 'album') || p3FirstTrackCover(items),
+          meta: p3AlbumMeta(items, props.online.albumArtist || collection?.artist, collection?.year, collection?.trackCount),
           actions: h('div', { className: 'mpv3-hero-actions' },
-            h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
-            h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+            h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
+            h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
             // Folia 的 grid-reload-online-collection：跳过缓存重新读整张专辑。
             h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () {
               void openOnlineAlbum({
@@ -63940,12 +64038,13 @@ window.__ModuleLoader__.load({
       var hero = h(P3Hero, {
         eyebrow: t('v2.artist'),
         title: artistName,
-        coverSrc: p3OnlineCover(collection, props.route.source, 'artist'),
+        coverSrc: p3OnlineCover(collection, props.route.source, 'artist') || p3FirstTrackCover(items),
         round: true,
-        meta: h('span', null, (albums.length ? p3CountText(albums.length, 'p3.unitAlbum') + ' · ' : '') + p3CountText(total)),
+        meta: h('span', null, [albums.length ? p3CountText(albums.length, 'p3.unitAlbum') : '',
+          total > 0 || props.online.artistPhase === 'ready' ? p3CountText(total) : ''].filter(Boolean).join(' · ')),
         actions: h('div', { className: 'mpv3-hero-actions' },
-          h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
-          h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+          h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
+          h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
           // Folia 的 artist-reload：整页重新读一次（歌 + 专辑）。
           h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () {
             if (resource.current) resource.current.reload()
@@ -63963,20 +64062,8 @@ window.__ModuleLoader__.load({
             if (resource.current) resource.current.reload()
           } }) : null,
           items.length > 0 ? h('div', { className: 'mpv3-section' },
-            h('div', { className: 'mpv3-section-head' }, h('strong', null, t('p3.hotSongs')),
-              h(Button, { variant: 'ghost', icon: 'list', disabled: !player.canAppendMusic(), onClick: function () {
-                mpLibraryTools().addArtistTopSongsToQueue({
-                  songs: items.slice(0, ARTIST_TOP_SONG_SIZE).map(function (row) {
-                    return { id: row.onlineId, providerId: row.onlineProvider, unavailable: row.unavailable, track: row }
-                  }),
-                  addAllToQueue: function (rows) { return player.enqueueMany(rows.map(function (row) { return row.track })) },
-                  setStatus: function (status) { showToast(status.text) },
-                  t: function (_, params) { return params ? t('p3.hotAdded', { n: params.count }) : t('p3.hotNothing') },
-                })
-              } }, t('p3.addHotQueue'))),
-            h('div', { className: 'mpv3-plain-list' }, items.slice(0, ARTIST_TOP_SONG_SIZE).map(function (track, index) {
-              return h(P3Row, { key: track.path, track: track, index: index, list: items, currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selected: props.selectedSet?.[track.path] === true, tabIndex: -1 })
-            })),
+            h(P3ArtistPreview, { items: items, currentPath: props.currentPath, playing: props.playing,
+              favoriteSet: props.favoriteSet, selectedSet: props.selectedSet }),
             // 热门只有十首：底部再给一次入口，不然很容易以为这位歌手就这几首歌
             // （Folia 只在页头有 pill，这里是按产品要求补的可发现性）。
             hasMoreSongs
@@ -64071,8 +64158,8 @@ window.__ModuleLoader__.load({
           round: true,
           meta: h('span', null, p3CountText(total)),
           actions: h('div', { className: 'mpv3-hero-actions' },
-            h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
-            h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+            h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
+            h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
           ),
         }),
         currentPath: props.currentPath,
@@ -64611,6 +64698,9 @@ window.__ModuleLoader__.load({
       if (route.page === 'podcasts') return h(P3PodcastPage, props)
       if (route.page === 'album') return h(P3AlbumPage, props)
       if (route.page === 'artist') return h(P3ArtistPage, props)
+      if (route.page === 'artistSongs' && route.source === 'local') {
+        return h(P3LocalList, Object.assign({}, props, { items: p3LocalTracksFor(route, props.library, props.prefs) }))
+      }
       if (route.page === 'artistSongs') return h(P3OnlineArtistSongsPage, props)
       if (route.page === 'playlist') return h(P3PlaylistPage, props)
       if (route.page === 'search' && route.source === 'lxmusic') return h(P3LxSearchPage, props)

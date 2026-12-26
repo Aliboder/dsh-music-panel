@@ -72,7 +72,7 @@ function p3RestoreStaticPosition(main, position) {
   function apply() {
     var view = main.querySelector('.mpv3-scroll')
     if (!view) return false
-    if (view.querySelector('.mpv3-list-header')) return true
+    if (!position.entry && view.querySelector('.mpv3-list-header')) return true
     if (view.querySelector('.mpv3-loading-grid, .mpv3-skeleton-list')) return false
     var entry
     if (position.entry) {
@@ -96,6 +96,7 @@ function p3RestoreEntryFocus(entry, position) {
     if (position.artist) target = Array.from(entry.querySelectorAll('.mpv3-artist-link')).find(function (button) { return button.title === position.artist })
     if (position.album) target = entry.querySelector('.mpv3-row-album')
   }
+  if (position.entry && !entry.matches('button')) target = entry.querySelector('button')
   if (!target || target.disabled || !target.getClientRects().length) target = entry
   target.focus({ preventScroll: true })
 }

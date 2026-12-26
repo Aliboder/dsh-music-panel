@@ -210,7 +210,7 @@ function p3OpenAlbum(track) {
   p3PushCollection(p3LocalAlbumDescriptorForTrack(track))
 }
 
-function p3OpenArtist(track, name) {
+function p3OpenArtist(track, name, index) {
   if (!track) return
   var artist = name || track.artist || ''
   if (track.onlineProvider && track.onlineProvider !== 'local') {
@@ -222,7 +222,8 @@ function p3OpenArtist(track, name) {
     p3PushCollection(p3OnlineArtistDescriptor(track.onlineProvider, { artist: artist, artistId: id, coverUrl: track.coverUrl || '' }))
     return
   }
-  p3PushCollection({ type: 'artist', source: 'local', id: artist, param: artist, name: artist, artist: artist })
+  var slot = index === undefined ? trackArtistNames(track).indexOf(artist) : index
+  p3PushCollection(p3LocalArtistDescriptor({ id: track.artistEntityIds?.[slot], name: artist }))
 }
 
 function p3OpenPlaylist(playlist, provider) {

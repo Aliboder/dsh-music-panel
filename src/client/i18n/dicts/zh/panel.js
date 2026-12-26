@@ -5,6 +5,8 @@
  */
 
 var MP_I18N_ZH_PANEL = {
+    'p3.previewAdded': "已加入 {n} 首歌曲",
+    'p3.queuePreview': "加入队列 · {n} 首",
     'p3.playNamed': "播放「{name}」",
     'p3.clearSelected': "取消选择",
     'p3.playlistMore': "更多歌单操作",

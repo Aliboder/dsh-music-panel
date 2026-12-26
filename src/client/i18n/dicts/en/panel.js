@@ -5,6 +5,8 @@
  */
 
 var MP_I18N_EN_PANEL = {
+    'p3.previewAdded': "Added {n} tracks to the queue",
+    'p3.queuePreview': "Add to queue · {n}",
     'p3.playNamed': "Play “{name}”",
     'p3.clearSelected': "Clear selection",
     'p3.playlistMore': "More playlist actions",

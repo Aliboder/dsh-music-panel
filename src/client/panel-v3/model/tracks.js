@@ -292,7 +292,7 @@ function p3LocalTracksFor(route, library, prefs) {
     var album = p3LocalEntity(p3LocalAlbums(library, prefs), route.param, library)
     value = album ? album.tracks.map(p3LocalSortRow).sort(mpLibraryTools().compareLocalAlbumSongs)
       .map(function (row) { return row.track }) : []
-  } else if (page === 'artist') {
+  } else if (page === 'artist' || page === 'artistSongs') {
     var artist = p3LocalEntity(p3LocalArtists(library, prefs), route.param, library)
     value = artist ? p3SortLocal(artist.tracks, prefs) : []
   } else if (page === 'search') {

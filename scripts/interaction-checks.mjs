@@ -385,3 +385,82 @@ export async function checkCollectionCards(page) {
     })
   }
 }
+
+export async function checkArtistDetails(page) {
+  await page.setViewportSize({ width: 790, height: 666 })
+  const art = '**/music/library/artwork?id=duet-artwork'
+  await page.route(art, route => route.fulfill({ contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="12"/></svg>' }))
+  await page.evaluate(() => {
+    seedMusic()
+    panel.p3SelectBrowseTab('albums')
+    const { tracks } = panel.libraryStore.get()
+    const rows = Array.from({ length: 16 }, (_, i) => ({
+      ...tracks[i % tracks.length], title: String(i).padStart(2, '0'),
+      artist: '南风 / 白川', artistEntityIds: ['n', 'b'], albumEntityId: 'duet',
+      album: '二重唱', durationSec: 180, path: 'D:/Music/duet-' + i + '.flac',
+      hasCover: i === 0, artworkId: i === 0 ? 'duet-artwork' : '',
+    }))
+    panel.libraryStore.set({ tracks: [...rows, { ...tracks[0], artist: '白川', artistEntityIds: ['other'] }] })
+    window.savedEnqueue = panel.player.enqueueMany
+    panel.player.enqueueMany = rows => { window.artistQueue = rows; return rows.length }
+  })
+  try {
+    await page.locator('[data-mp-entry="duet"]').click()
+    const artist = page.locator('.mpv3-album-artist').last()
+    await artist.waitFor()
+    const meta = page.locator('.mpv3-hero-meta')
+    assert.match(await meta.innerText(), /48:00/)
+    await artist.click()
+    await page.waitForFunction(() => panel.p3RouteStore.get().param === 'b')
+    const preview = page.locator('.mpv3-artist-preview')
+    await preview.waitFor()
+    assert.equal(await preview.locator('.mpv3-row').count(), 10)
+    await page.waitForFunction(() => document.querySelector('.mpv3-artist-preview .mpv3-row-cover img')?.naturalWidth > 0)
+    const coverSources = await preview.locator('.mpv3-row-cover img').evaluateAll(nodes => nodes.map(el => el.src))
+    assert.equal(coverSources.length, 10, '缺封面的预览歌曲复用本专辑封面')
+    assert.equal(new Set(coverSources).size, 1)
+    await preview.locator('.mpv3-section-head button').click()
+    assert.equal(await page.evaluate(() => window.artistQueue.length), 10)
+    await preview.locator('.mpv3-row').first().press('ArrowDown')
+    await page.keyboard.press('End')
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.index), '9')
+    await preview.locator('.mpv3-more button').click()
+    await page.waitForFunction(() => panel.p3RouteStore.get().page === 'artistSongs')
+    await page.locator('.mpv3-vrow').first().waitFor()
+    await page.locator('.mpv3-scroll').first().press('End')
+    await page.waitForFunction(() => document.activeElement.dataset.index === '15')
+    assert.equal(await page.evaluate(() => panel.p3RouteStore.get().source), 'local')
+    await page.evaluate(() => panel.p3GoBack())
+    await preview.waitFor()
+    await page.evaluate(() => panel.p3GoBack())
+    await page.waitForFunction(() => document.activeElement.matches('.mpv3-album-artist') && document.activeElement.title === '白川')
+    await page.evaluate(() => panel.libraryStore.set({
+      tracks: panel.libraryStore.get().tracks.slice(0, 2).map((row, i) => i ? { ...row, durationSec: 0 } : row),
+    }))
+    await page.waitForFunction(() => !document.querySelector('.mpv3-hero-meta')?.textContent.includes(':'))
+    await artist.click()
+    await preview.waitFor()
+    assert.equal(await preview.locator('.mpv3-more').count(), 0)
+    await page.evaluate(() => {
+      panel.p3SelectBrowseTab('songs')
+      browse(['netease', 'album', 'netease:1'])
+      const { albumSongs } = panel.onlineStore.get()
+      panel.onlineStore.set({ albumArtist: '', albumCover: '', albumSongs: albumSongs.map((row, i) =>
+        ({ ...row, artist: String(i), coverUrl: i === 1 ? 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>' : '' })) })
+    })
+    await page.locator('.mpv3-hero-cover img').waitFor()
+    assert.doesNotMatch((await meta.innerText()).trim(), /^·/)
+    await page.evaluate(() => panel.onlineStore.set({ albumSongs: [] }))
+    await page.waitForFunction(() => document.querySelectorAll('.mpv3-hero-actions button:disabled').length >= 2)
+  } finally {
+    await page.unroute(art)
+    await page.evaluate(() => {
+      panel.player.enqueueMany = window.savedEnqueue
+      delete window.savedEnqueue
+      delete window.artistQueue
+      seedMusic()
+      panel.p3SelectBrowseTab('songs')
+    })
+  }
+}

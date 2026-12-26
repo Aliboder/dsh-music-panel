@@ -256,7 +256,7 @@ function P3ArtistsPage(props) {
       ? h(P3Empty, { icon: 'user', title: t('p3.noArtists'), hint: t('p3.noArtistsHint') })
       : h('div', { className: 'mpv3-plain-list' }, artists.map(function (artist) {
           return h('button', {
-            key: artist.name,
+            key: artist.id || artist.name,
             type: 'button',
             className: 'mpv3-entity-row', title: artist.name, 'data-mp-entry': artist.id || artist.name,
             onClick: function () { p3PushCollection(p3LocalArtistDescriptor(artist)) },

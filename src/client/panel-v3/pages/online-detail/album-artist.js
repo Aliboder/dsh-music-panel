@@ -33,11 +33,11 @@ function P3OnlineAlbumPage(props) {
     header: h(P3Hero, {
       eyebrow: t('v2.album'),
       title: props.online.albumName || (collection && collection.album) || t('v2.album'),
-      coverSrc: p3OnlineCover({ coverUrl: props.online.albumCover || (collection && collection.coverUrl) || '', id: collection && collection.albumId, coverArtId: collection && collection.coverArtId }, props.route.source, 'album'),
-      meta: h('span', null, (props.online.albumArtist || '') + (items.length ? ' · ' + p3CountText(items.length) : '')),
+      coverSrc: p3OnlineCover({ coverUrl: props.online.albumCover || (collection && collection.coverUrl) || '', id: collection && collection.albumId, coverArtId: collection && collection.coverArtId }, props.route.source, 'album') || p3FirstTrackCover(items),
+      meta: p3AlbumMeta(items, props.online.albumArtist || collection?.artist, collection?.year, collection?.trackCount),
       actions: h('div', { className: 'mpv3-hero-actions' },
-        h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
-        h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+        h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
+        h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
         // Folia 的 grid-reload-online-collection：跳过缓存重新读整张专辑。
         h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () {
           void openOnlineAlbum({
@@ -137,12 +137,13 @@ function P3OnlineArtistPage(props) {
   var hero = h(P3Hero, {
     eyebrow: t('v2.artist'),
     title: artistName,
-    coverSrc: p3OnlineCover(collection, props.route.source, 'artist'),
+    coverSrc: p3OnlineCover(collection, props.route.source, 'artist') || p3FirstTrackCover(items),
     round: true,
-    meta: h('span', null, (albums.length ? p3CountText(albums.length, 'p3.unitAlbum') + ' · ' : '') + p3CountText(total)),
+    meta: h('span', null, [albums.length ? p3CountText(albums.length, 'p3.unitAlbum') : '',
+      total > 0 || props.online.artistPhase === 'ready' ? p3CountText(total) : ''].filter(Boolean).join(' · ')),
     actions: h('div', { className: 'mpv3-hero-actions' },
-      h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
-      h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+      h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
+      h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
       // Folia 的 artist-reload：整页重新读一次（歌 + 专辑）。
       h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () {
         if (resource.current) resource.current.reload()
@@ -160,20 +161,8 @@ function P3OnlineArtistPage(props) {
         if (resource.current) resource.current.reload()
       } }) : null,
       items.length > 0 ? h('div', { className: 'mpv3-section' },
-        h('div', { className: 'mpv3-section-head' }, h('strong', null, t('p3.hotSongs')),
-          h(Button, { variant: 'ghost', icon: 'list', disabled: !player.canAppendMusic(), onClick: function () {
-            mpLibraryTools().addArtistTopSongsToQueue({
-              songs: items.slice(0, ARTIST_TOP_SONG_SIZE).map(function (row) {
-                return { id: row.onlineId, providerId: row.onlineProvider, unavailable: row.unavailable, track: row }
-              }),
-              addAllToQueue: function (rows) { return player.enqueueMany(rows.map(function (row) { return row.track })) },
-              setStatus: function (status) { showToast(status.text) },
-              t: function (_, params) { return params ? t('p3.hotAdded', { n: params.count }) : t('p3.hotNothing') },
-            })
-          } }, t('p3.addHotQueue'))),
-        h('div', { className: 'mpv3-plain-list' }, items.slice(0, ARTIST_TOP_SONG_SIZE).map(function (track, index) {
-          return h(P3Row, { key: track.path, track: track, index: index, list: items, currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selected: props.selectedSet?.[track.path] === true, tabIndex: -1 })
-        })),
+        h(P3ArtistPreview, { items: items, currentPath: props.currentPath, playing: props.playing,
+          favoriteSet: props.favoriteSet, selectedSet: props.selectedSet }),
         // 热门只有十首：底部再给一次入口，不然很容易以为这位歌手就这几首歌
         // （Folia 只在页头有 pill，这里是按产品要求补的可发现性）。
         hasMoreSongs
@@ -268,8 +257,8 @@ function P3OnlineArtistSongsPage(props) {
       round: true,
       meta: h('span', null, p3CountText(total)),
       actions: h('div', { className: 'mpv3-hero-actions' },
-        h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
-        h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+        h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
+        h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
       ),
     }),
     currentPath: props.currentPath,

@@ -211,6 +211,15 @@ P3_CSS += `
 .mpv3-hero-info { padding-bottom: 0; overflow-wrap: anywhere; }
 .mpv3-hero-title { font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
 .mpv3-hero-meta-line, .mpv3-hero-meta > *, .mpv3-hero-actions > *, .mpv3-hero-meta-line > * { min-width: 0; max-width: 100%; }
+.mpv3-album-artists { display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; }
+.mpv3-album-artists .mpv3-album-artist {
+  min-width: 0; max-width: 100%; height: auto; min-height: 22px; padding: 0 3px;
+  font: inherit; color: var(--dsw-alias-label-secondary); white-space: normal; overflow-wrap: anywhere;
+}
+.mpv3-album-artists > span { display: inline-flex; align-items: center; min-width: 0; gap: 4px; }
+.mpv3-album-artists .mpv3-album-artist:first-child { margin-inline-start: -3px; }
+.mpv3-album-artists .mpv3-album-artist:is(:focus-visible,:hover) { color: var(--dsw-alias-state-business-primary); text-decoration: underline; }
+.mpv3-artist-preview .mpv3-section-head { flex-wrap: wrap; gap: 4px 8px; padding-inline-end: 0; }
 .mpv3-hero-actions { margin-top: 12px; }
 .mpv3-hero-actions .mpv3-hero-actions, .mpv3-page-actions .mpv3-hero-actions { margin-top: 0; flex: 1; }
 .mpv3-section-head { align-items: center; justify-content: space-between; }

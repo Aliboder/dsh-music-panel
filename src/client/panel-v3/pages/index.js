@@ -25,6 +25,9 @@ function P3PageSwitch(props) {
   if (route.page === 'podcasts') return h(P3PodcastPage, props)
   if (route.page === 'album') return h(P3AlbumPage, props)
   if (route.page === 'artist') return h(P3ArtistPage, props)
+  if (route.page === 'artistSongs' && route.source === 'local') {
+    return h(P3LocalList, Object.assign({}, props, { items: p3LocalTracksFor(route, props.library, props.prefs) }))
+  }
   if (route.page === 'artistSongs') return h(P3OnlineArtistSongsPage, props)
   if (route.page === 'playlist') return h(P3PlaylistPage, props)
   if (route.page === 'search' && route.source === 'lxmusic') return h(P3LxSearchPage, props)

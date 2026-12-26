@@ -58,7 +58,7 @@ function P3Row(props) {
     },
     h('div', { className: 'mpv3-row-cover-wrap' },
       h('div', { className: 'mpv3-row-cover', style: track.hasCover === true || track.onlineProvider ? undefined : { background: p3Gradient(track.title) } },
-        h(Cover, { src: trackCoverSrc(track, 128), iconSize: 21 }),
+        h(Cover, { src: props.coverSrc || trackCoverSrc(track, 128), iconSize: 21 }),
       ),
       h('button', {
         type: 'button',
@@ -90,7 +90,7 @@ function P3Row(props) {
                   key: 'artist-' + index, title: name,
                   type: 'button',
                   className: 'mpv3-text-link mpv3-artist-link', tabIndex: actionTab,
-                  onClick: function (event) { event.stopPropagation(); p3OpenArtist(track, name) },
+                  onClick: function (event) { event.stopPropagation(); p3OpenArtist(track, name, index) },
                 }, name),
               ]
             })
@@ -103,7 +103,7 @@ function P3Row(props) {
       title: album, tabIndex: album ? actionTab : -1, disabled: !album,
       onClick: function (event) { event.stopPropagation(); p3OpenAlbum(track) },
     }, album),
-    h('span', { className: 'mpv3-row-time' }, fmtClock(track.durationSec || 0)),
+    h('span', { className: 'mpv3-row-time' }, fmtTime(Number(track.durationSec))),
     h('div', { className: 'mpv3-row-acts' },
       h(IconButton, {
         icon: like.isLiked ? 'heartFill' : 'heart',
@@ -383,8 +383,12 @@ function p3GridKeyDown(event) {
   event.stopPropagation()
   if (next < 0 || next > last) return
   var card = grid.children[next].querySelector('.mpv3-card')
+  p3FocusInView(card)
+}
+
+function p3FocusInView(card) {
   card.focus({ preventScroll: true })
-  var view = grid.closest('.mpv3-scroll')
+  var view = card.closest('.mpv3-scroll')
   if (!view) return
   var rect = card.getBoundingClientRect()
   var bounds = view.getBoundingClientRect()
