@@ -172,7 +172,7 @@ function P3OnlineArtistPage(props) {
             })
           } }, t('p3.addHotQueue'))),
         h('div', { className: 'mpv3-plain-list' }, items.slice(0, ARTIST_TOP_SONG_SIZE).map(function (track, index) {
-          return h(P3Row, { key: track.path, track: track, index: index, list: items, currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selected: false, tabIndex: -1 })
+          return h(P3Row, { key: track.path, track: track, index: index, list: items, currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selected: props.selectedSet?.[track.path] === true, tabIndex: -1 })
         })),
         // 热门只有十首：底部再给一次入口，不然很容易以为这位歌手就这几首歌
         // （Folia 只在页头有 pill，这里是按产品要求补的可发现性）。

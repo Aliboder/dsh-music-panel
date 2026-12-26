@@ -3,19 +3,13 @@
  */
 
 function P3LocalList(props) {
-  var selection = useStore(selectionStore)
-  var selectedSet = useMemo(function () {
-    var set = {}
-    ;(selection.paths || []).forEach(function (path) { set[path] = true })
-    return set
-  }, [selection.paths])
   return h(P3List, {
     items: props.items,
     header: h(P3PageHeadFor, { actions: props.actions, route: props.route, library: props.library, online: props.online, prefs: props.prefs }),
     currentPath: props.currentPath,
     playing: props.playing,
     favoriteSet: props.favoriteSet,
-    selectedSet: selectedSet,
+    selectedSet: props.selectedSet,
     resetKey: [props.route.source, props.route.page, props.route.param, props.route.query, props.prefs.sortBy, props.prefs.sortDir].join('|'),
     empty: props.empty || h(P3Empty, { icon: 'music', title: t('page.noResults') }),
   })
@@ -353,7 +347,7 @@ function P3ArtistPage(props) {
             currentPath: props.currentPath,
             playing: props.playing,
             favoriteSet: props.favoriteSet,
-            selected: false,
+            selected: props.selectedSet?.[track.path] === true,
             tabIndex: -1,
           })
         })),

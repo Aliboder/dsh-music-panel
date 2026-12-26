@@ -144,6 +144,7 @@ function P3Shell() {
 
   useEffect(function () {
     function onKey(event) {
+      if (event.defaultPrevented || event.isComposing || event.target?.isContentEditable) return
       var tag = event.target && event.target.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
         if (event.key === 'Escape' && event.target.blur) event.target.blur()
@@ -162,14 +163,14 @@ function P3Shell() {
         return
       }
       if (event.code === 'Space') {
-        if (event.target.closest('button')) return
+        if (event.target.closest('button,a,[role="button"],[role="slider"]')) return
         event.preventDefault()
         player.toggle()
         return
       }
       if ((event.ctrlKey || event.metaKey) && event.key === 'ArrowRight') { event.preventDefault(); player.next(); return }
       if ((event.ctrlKey || event.metaKey) && event.key === 'ArrowLeft') { event.preventDefault(); player.prev(); return }
-      if (event.key === '/') {
+      if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !document.querySelector('[role="dialog"][aria-modal="true"]')) {
         event.preventDefault()
         var input = document.getElementById('p3-search')
         if (input) input.focus()

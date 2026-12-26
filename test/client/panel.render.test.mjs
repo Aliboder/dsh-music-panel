@@ -916,7 +916,9 @@ assert.equal(internals.p3RouteStore.get().page, 'search', 'restored collection r
 assert.equal(internals.p3RouteStore.get().query, 'Alpha', 'restored search keeps the submitted query')
 internals.p3SelectBrowseTab('songs')
 
+let rowPlays = 0
 const multiArtistRow = internals.P3Row({
+  playTrack() { rowPlays++ },
   track: { path: 'online:test:1', title: 'Multi', artist: '周杰伦 / 李硕 / 张鑫', album: 'Live', durationSec: 120, onlineProvider: 'kugouLite', id: '1' },
   index: 0,
   list: [],
@@ -927,6 +929,15 @@ const multiArtistRow = internals.P3Row({
   tabIndex: -1,
 })
 assert.equal(nodesWithClass(multiArtistRow, 'mpv3-artist-link').length, 3, 'each artist gets its own hover link')
+const pressEnter = (target, extra = {}) => multiArtistRow.props.onKeyDown({
+  key: 'Enter', currentTarget: multiArtistRow, target, preventDefault() {}, ...extra,
+})
+pressEnter(nodesWithClass(multiArtistRow, 'mpv3-artist-link')[0])
+pressEnter(nodesWithClass(multiArtistRow, 'mpv3-row-play')[0])
+pressEnter(multiArtistRow, { defaultPrevented: true })
+assert.equal(rowPlays, 0, 'Enter on a child button must keep its own action')
+pressEnter(multiArtistRow)
+assert.equal(rowPlays, 1, 'Enter on the row itself still plays the track')
 
 window.localStorage.setItem('music.ui.v3', JSON.stringify({ source: 'local', page: 'album', param: 'Artist A|Album One' }))
 window.localStorage.removeItem('music.ui.v4')

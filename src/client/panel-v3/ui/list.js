@@ -7,16 +7,17 @@ function P3Row(props) {
   // 在线歌单这类「整张集合」的页面可以把起播换成自己的取数逻辑（点哪首从哪首起，队列仍是整张）。
   var playListNow = typeof props.playTrack === 'function' ? props.playTrack : p3PlayTrack
   var current = props.currentPath === track.path
-  var selection = useStore(selectionStore)
-  var selected = props.selected === true || (selection.paths || []).indexOf(track.path) >= 0
+  var selected = props.selected === true
   var like = likeStateOf(track, props.favoriteSet)
   var artistNames = trackArtistNames(track)
   var album = track.album || ''
+  var title = trackTitleOf(track)
   return h(
     'div',
     {
       className: cx('mpv3-row', current && 'is-cur', selected && 'is-selected'),
       role: 'row',
+      'aria-current': current ? 'true' : undefined,
       'aria-selected': selected ? 'true' : 'false',
       'data-path': track.path,
       'data-index': props.index,
@@ -26,7 +27,7 @@ function P3Row(props) {
         p3SelectTrack(props.list, track, event.metaKey || event.ctrlKey)
       },
       onDoubleClick: function (event) {
-        if (event.target.closest('button')) return
+        if (event.target.closest('button') || track.unavailable) return
         playListNow(props.list, track)
       },
       onContextMenu: function (event) {
@@ -34,7 +35,9 @@ function P3Row(props) {
         p3OpenTrackMenu(track, event, props.list, props.onRemove)
       },
       onKeyDown: function (event) {
-        if (event.key === 'Enter') {
+        // 子按钮的 Enter 应留给浏览器触发该按钮的 click。
+        if (event.target !== event.currentTarget || event.defaultPrevented || event.isComposing) return
+        if (event.key === 'Enter' && !track.unavailable) {
           event.preventDefault()
           playListNow(props.list, track)
         }
@@ -59,7 +62,7 @@ function P3Row(props) {
     ),
     h('div', { className: 'mpv3-row-main' },
       h('div', { className: 'mpv3-row-title' },
-        h('span', { className: 'mpv3-row-title-text' }, trackTitleOf(track)),
+        h('span', { className: 'mpv3-row-title-text', title: title }, title),
         Number.isFinite(track.listenCount) ? h(KitTag, null, t('online.rankPlays', { count: track.listenCount })) : null,
         track.unavailable ? h(KitTag, null, p3UnavailableText(track, true)) : null,
         track.qualityHint === 'VIP' ? h('span', { className: 'mpv3-vip' }, 'VIP') : null,
@@ -71,7 +74,7 @@ function P3Row(props) {
               return [
                 index > 0 ? h('span', { key: 'sep-' + index, className: 'mpv3-artist-sep' }, ' / ') : null,
                 h('button', {
-                  key: 'artist-' + index,
+                  key: 'artist-' + index, title: name,
                   type: 'button',
                   className: 'mpv3-text-link mpv3-artist-link',
                   onClick: function (event) { event.stopPropagation(); p3OpenArtist(track, name) },
@@ -120,10 +123,11 @@ function P3List(props) {
   var route = useStore(p3RouteStore)
   var selection = useStore(selectionStore)
   var selectedSet = useMemo(function () {
-    var set = {}
+    if (props.selectedSet) return props.selectedSet
+    var set = Object.create(null)
     ;(selection.paths || []).forEach(function (path) { set[path] = true })
     return set
-  }, [selection.paths])
+  }, [props.selectedSet, selection.paths])
   var scrollRef = useRef(null)
   var [scrollTop, setScrollTop] = useState(0)
   var [viewport, setViewport] = useState(600)
@@ -132,7 +136,7 @@ function P3List(props) {
   var rowHeight = 76
   var [moreBusy, setMoreBusy] = useState(false)
 
-  useEffect(function () {
+  useLayoutEffect(function () {
     var el = scrollRef.current
     if (!el) return undefined
     function measure() { setViewport(el.clientHeight || 600) }
@@ -146,7 +150,7 @@ function P3List(props) {
     }
   }, [])
 
-  useEffect(function () {
+  useLayoutEffect(function () {
     var header = scrollRef.current ? scrollRef.current.querySelector('.mpv3-list-header') : null
     if (!header) { setHeaderHeight(0); return }
     var update = function () { setHeaderHeight(header.offsetHeight || 0) }
@@ -154,7 +158,7 @@ function P3List(props) {
     var observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
     if (observer) observer.observe(header)
     return function () { if (observer) observer.disconnect() }
-  }, [props.header, items.length])
+  }, [])
 
   // Virtual rows live only near the viewport. A locate request first moves the list
   // scroll position to the target index, so the row mounts and p3LocateRow can find it.
@@ -189,7 +193,7 @@ function P3List(props) {
     }, 0)
     return function () { window.clearTimeout(timer) }
   }, [locate.token, items, headerHeight, viewport, route.page, route.source, route.param])
-  useEffect(function () {
+  useLayoutEffect(function () {
     if (scrollRef.current) scrollRef.current.scrollTop = 0
     setScrollTop(0)
   }, [props.resetKey])
@@ -199,7 +203,7 @@ function P3List(props) {
   }, [items.length])
 
   var pendingFocus = useRef(null)
-  useEffect(function () {
+  useLayoutEffect(function () {
     var index = pendingFocus.current
     if (index === null || !scrollRef.current) return
     var row = scrollRef.current.querySelector('.mpv3-vrow[data-index="' + index + '"] .mpv3-row')
@@ -209,8 +213,11 @@ function P3List(props) {
     row.scrollIntoView({ block: 'nearest' })
   })
   function focusIndex(event) {
-    var index = 0
-    items.forEach(function (item, at) { if (item.path === focusPath) index = at })
+    // 以真实焦点为准，不在每次方向键事件中扫描整张歌单。
+    var row = event.target.closest('.mpv3-row')
+    if (event.target !== event.currentTarget && !row) return false
+    var index = row ? Number(row.dataset.index) : Math.max(0, Math.floor((scrollRef.current.scrollTop - headerHeight) / rowHeight))
+    index = Math.min(index, items.length - 1)
     if (event.key === 'ArrowDown') index = Math.min(items.length - 1, index + 1)
     else if (event.key === 'ArrowUp') index = Math.max(0, index - 1)
     else if (event.key === 'Home') index = 0
@@ -218,7 +225,9 @@ function P3List(props) {
     else return false
     var next = items[index]
     if (!next) return false
-    pendingFocus.current = index
+    var mounted = scrollRef.current.querySelector('.mpv3-vrow[data-index="' + index + '"] .mpv3-row')
+    pendingFocus.current = mounted ? null : index
+    if (mounted) mounted.focus({ preventScroll: true })
     setFocusPath(next.path)
     // Home/End 的目标可能还没有挂载，先让虚拟窗口包含目标行。
     var el = scrollRef.current
@@ -260,10 +269,12 @@ function P3List(props) {
       tabIndex: 0,
       onScroll: function (event) {
         var top = event.currentTarget.scrollTop
-        setScrollTop(top)
+        // 浏览器负责逐像素滚动。跨过一行才更新虚拟窗口，保留四行预渲染余量。
+        setScrollTop(Math.floor(top / rowHeight) * rowHeight)
         if (!props.loadMoreError && top + viewport >= total - 400) requestMore()
       },
       onKeyDown: function (event) {
+        if (event.defaultPrevented || event.isComposing || event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
           if (focusIndex(event)) event.preventDefault()
         }

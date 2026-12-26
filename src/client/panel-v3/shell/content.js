@@ -27,7 +27,7 @@ function P3Content(props) {
   var favorites = useMemo(function () { return p3FavoriteSet(props.library.favorites) }, [props.library.favorites])
   var current = snap.queue[snap.index] || null
   var selectedSet = useMemo(function () {
-    var set = {}
+    var set = Object.create(null)
     ;(selection.paths || []).forEach(function (path) { set[path] = true })
     return set
   }, [selection.paths])

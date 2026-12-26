@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "abc251d5b9e3"
+    var CLIENT_BUILD = "aa375489a5aa"
 
     // ── src/client/app/runtime.js
     /**
@@ -59712,16 +59712,17 @@ window.__ModuleLoader__.load({
       // 在线歌单这类「整张集合」的页面可以把起播换成自己的取数逻辑（点哪首从哪首起，队列仍是整张）。
       var playListNow = typeof props.playTrack === 'function' ? props.playTrack : p3PlayTrack
       var current = props.currentPath === track.path
-      var selection = useStore(selectionStore)
-      var selected = props.selected === true || (selection.paths || []).indexOf(track.path) >= 0
+      var selected = props.selected === true
       var like = likeStateOf(track, props.favoriteSet)
       var artistNames = trackArtistNames(track)
       var album = track.album || ''
+      var title = trackTitleOf(track)
       return h(
         'div',
         {
           className: cx('mpv3-row', current && 'is-cur', selected && 'is-selected'),
           role: 'row',
+          'aria-current': current ? 'true' : undefined,
           'aria-selected': selected ? 'true' : 'false',
           'data-path': track.path,
           'data-index': props.index,
@@ -59731,7 +59732,7 @@ window.__ModuleLoader__.load({
             p3SelectTrack(props.list, track, event.metaKey || event.ctrlKey)
           },
           onDoubleClick: function (event) {
-            if (event.target.closest('button')) return
+            if (event.target.closest('button') || track.unavailable) return
             playListNow(props.list, track)
           },
           onContextMenu: function (event) {
@@ -59739,7 +59740,9 @@ window.__ModuleLoader__.load({
             p3OpenTrackMenu(track, event, props.list, props.onRemove)
           },
           onKeyDown: function (event) {
-            if (event.key === 'Enter') {
+            // 子按钮的 Enter 应留给浏览器触发该按钮的 click。
+            if (event.target !== event.currentTarget || event.defaultPrevented || event.isComposing) return
+            if (event.key === 'Enter' && !track.unavailable) {
               event.preventDefault()
               playListNow(props.list, track)
             }
@@ -59764,7 +59767,7 @@ window.__ModuleLoader__.load({
         ),
         h('div', { className: 'mpv3-row-main' },
           h('div', { className: 'mpv3-row-title' },
-            h('span', { className: 'mpv3-row-title-text' }, trackTitleOf(track)),
+            h('span', { className: 'mpv3-row-title-text', title: title }, title),
             Number.isFinite(track.listenCount) ? h(KitTag, null, t('online.rankPlays', { count: track.listenCount })) : null,
             track.unavailable ? h(KitTag, null, p3UnavailableText(track, true)) : null,
             track.qualityHint === 'VIP' ? h('span', { className: 'mpv3-vip' }, 'VIP') : null,
@@ -59776,7 +59779,7 @@ window.__ModuleLoader__.load({
                   return [
                     index > 0 ? h('span', { key: 'sep-' + index, className: 'mpv3-artist-sep' }, ' / ') : null,
                     h('button', {
-                      key: 'artist-' + index,
+                      key: 'artist-' + index, title: name,
                       type: 'button',
                       className: 'mpv3-text-link mpv3-artist-link',
                       onClick: function (event) { event.stopPropagation(); p3OpenArtist(track, name) },
@@ -59825,10 +59828,11 @@ window.__ModuleLoader__.load({
       var route = useStore(p3RouteStore)
       var selection = useStore(selectionStore)
       var selectedSet = useMemo(function () {
-        var set = {}
+        if (props.selectedSet) return props.selectedSet
+        var set = Object.create(null)
         ;(selection.paths || []).forEach(function (path) { set[path] = true })
         return set
-      }, [selection.paths])
+      }, [props.selectedSet, selection.paths])
       var scrollRef = useRef(null)
       var [scrollTop, setScrollTop] = useState(0)
       var [viewport, setViewport] = useState(600)
@@ -59837,7 +59841,7 @@ window.__ModuleLoader__.load({
       var rowHeight = 76
       var [moreBusy, setMoreBusy] = useState(false)
 
-      useEffect(function () {
+      useLayoutEffect(function () {
         var el = scrollRef.current
         if (!el) return undefined
         function measure() { setViewport(el.clientHeight || 600) }
@@ -59851,7 +59855,7 @@ window.__ModuleLoader__.load({
         }
       }, [])
 
-      useEffect(function () {
+      useLayoutEffect(function () {
         var header = scrollRef.current ? scrollRef.current.querySelector('.mpv3-list-header') : null
         if (!header) { setHeaderHeight(0); return }
         var update = function () { setHeaderHeight(header.offsetHeight || 0) }
@@ -59859,7 +59863,7 @@ window.__ModuleLoader__.load({
         var observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
         if (observer) observer.observe(header)
         return function () { if (observer) observer.disconnect() }
-      }, [props.header, items.length])
+      }, [])
 
       // Virtual rows live only near the viewport. A locate request first moves the list
       // scroll position to the target index, so the row mounts and p3LocateRow can find it.
@@ -59894,7 +59898,7 @@ window.__ModuleLoader__.load({
         }, 0)
         return function () { window.clearTimeout(timer) }
       }, [locate.token, items, headerHeight, viewport, route.page, route.source, route.param])
-      useEffect(function () {
+      useLayoutEffect(function () {
         if (scrollRef.current) scrollRef.current.scrollTop = 0
         setScrollTop(0)
       }, [props.resetKey])
@@ -59904,7 +59908,7 @@ window.__ModuleLoader__.load({
       }, [items.length])
 
       var pendingFocus = useRef(null)
-      useEffect(function () {
+      useLayoutEffect(function () {
         var index = pendingFocus.current
         if (index === null || !scrollRef.current) return
         var row = scrollRef.current.querySelector('.mpv3-vrow[data-index="' + index + '"] .mpv3-row')
@@ -59914,8 +59918,11 @@ window.__ModuleLoader__.load({
         row.scrollIntoView({ block: 'nearest' })
       })
       function focusIndex(event) {
-        var index = 0
-        items.forEach(function (item, at) { if (item.path === focusPath) index = at })
+        // 以真实焦点为准，不在每次方向键事件中扫描整张歌单。
+        var row = event.target.closest('.mpv3-row')
+        if (event.target !== event.currentTarget && !row) return false
+        var index = row ? Number(row.dataset.index) : Math.max(0, Math.floor((scrollRef.current.scrollTop - headerHeight) / rowHeight))
+        index = Math.min(index, items.length - 1)
         if (event.key === 'ArrowDown') index = Math.min(items.length - 1, index + 1)
         else if (event.key === 'ArrowUp') index = Math.max(0, index - 1)
         else if (event.key === 'Home') index = 0
@@ -59923,7 +59930,9 @@ window.__ModuleLoader__.load({
         else return false
         var next = items[index]
         if (!next) return false
-        pendingFocus.current = index
+        var mounted = scrollRef.current.querySelector('.mpv3-vrow[data-index="' + index + '"] .mpv3-row')
+        pendingFocus.current = mounted ? null : index
+        if (mounted) mounted.focus({ preventScroll: true })
         setFocusPath(next.path)
         // Home/End 的目标可能还没有挂载，先让虚拟窗口包含目标行。
         var el = scrollRef.current
@@ -59965,10 +59974,12 @@ window.__ModuleLoader__.load({
           tabIndex: 0,
           onScroll: function (event) {
             var top = event.currentTarget.scrollTop
-            setScrollTop(top)
+            // 浏览器负责逐像素滚动。跨过一行才更新虚拟窗口，保留四行预渲染余量。
+            setScrollTop(Math.floor(top / rowHeight) * rowHeight)
             if (!props.loadMoreError && top + viewport >= total - 400) requestMore()
           },
           onKeyDown: function (event) {
+            if (event.defaultPrevented || event.isComposing || event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return
             if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
               if (focusIndex(event)) event.preventDefault()
             }
@@ -60858,19 +60869,13 @@ window.__ModuleLoader__.load({
      */
 
     function P3LocalList(props) {
-      var selection = useStore(selectionStore)
-      var selectedSet = useMemo(function () {
-        var set = {}
-        ;(selection.paths || []).forEach(function (path) { set[path] = true })
-        return set
-      }, [selection.paths])
       return h(P3List, {
         items: props.items,
         header: h(P3PageHeadFor, { actions: props.actions, route: props.route, library: props.library, online: props.online, prefs: props.prefs }),
         currentPath: props.currentPath,
         playing: props.playing,
         favoriteSet: props.favoriteSet,
-        selectedSet: selectedSet,
+        selectedSet: props.selectedSet,
         resetKey: [props.route.source, props.route.page, props.route.param, props.route.query, props.prefs.sortBy, props.prefs.sortDir].join('|'),
         empty: props.empty || h(P3Empty, { icon: 'music', title: t('page.noResults') }),
       })
@@ -61208,7 +61213,7 @@ window.__ModuleLoader__.load({
                 currentPath: props.currentPath,
                 playing: props.playing,
                 favoriteSet: props.favoriteSet,
-                selected: false,
+                selected: props.selectedSet?.[track.path] === true,
                 tabIndex: -1,
               })
             })),
@@ -62987,7 +62992,7 @@ window.__ModuleLoader__.load({
                 })
               } }, t('p3.addHotQueue'))),
             h('div', { className: 'mpv3-plain-list' }, items.slice(0, ARTIST_TOP_SONG_SIZE).map(function (track, index) {
-              return h(P3Row, { key: track.path, track: track, index: index, list: items, currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selected: false, tabIndex: -1 })
+              return h(P3Row, { key: track.path, track: track, index: index, list: items, currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selected: props.selectedSet?.[track.path] === true, tabIndex: -1 })
             })),
             // 热门只有十首：底部再给一次入口，不然很容易以为这位歌手就这几首歌
             // （Folia 只在页头有 pill，这里是按产品要求补的可发现性）。
@@ -64052,7 +64057,7 @@ window.__ModuleLoader__.load({
 
       function onSearchKey(event) {
         // Chinese IME commits with Enter too; never submit the composition.
-        if (event.isComposing || event.keyCode === 229) return
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
         if (event.key === 'Enter') {
           event.preventDefault()
           submitSearch(draft)
@@ -64526,7 +64531,7 @@ window.__ModuleLoader__.load({
       var favorites = useMemo(function () { return p3FavoriteSet(props.library.favorites) }, [props.library.favorites])
       var current = snap.queue[snap.index] || null
       var selectedSet = useMemo(function () {
-        var set = {}
+        var set = Object.create(null)
         ;(selection.paths || []).forEach(function (path) { set[path] = true })
         return set
       }, [selection.paths])
@@ -64892,6 +64897,7 @@ window.__ModuleLoader__.load({
 
       useEffect(function () {
         function onKey(event) {
+          if (event.defaultPrevented || event.isComposing || event.target?.isContentEditable) return
           var tag = event.target && event.target.tagName
           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
             if (event.key === 'Escape' && event.target.blur) event.target.blur()
@@ -64910,14 +64916,14 @@ window.__ModuleLoader__.load({
             return
           }
           if (event.code === 'Space') {
-            if (event.target.closest('button')) return
+            if (event.target.closest('button,a,[role="button"],[role="slider"]')) return
             event.preventDefault()
             player.toggle()
             return
           }
           if ((event.ctrlKey || event.metaKey) && event.key === 'ArrowRight') { event.preventDefault(); player.next(); return }
           if ((event.ctrlKey || event.metaKey) && event.key === 'ArrowLeft') { event.preventDefault(); player.prev(); return }
-          if (event.key === '/') {
+          if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !document.querySelector('[role="dialog"][aria-modal="true"]')) {
             event.preventDefault()
             var input = document.getElementById('p3-search')
             if (input) input.focus()

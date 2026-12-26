@@ -159,7 +159,7 @@ function P3TopBar(props) {
 
   function onSearchKey(event) {
     // Chinese IME commits with Enter too; never submit the composition.
-    if (event.isComposing || event.keyCode === 229) return
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
     if (event.key === 'Enter') {
       event.preventDefault()
       submitSearch(draft)
