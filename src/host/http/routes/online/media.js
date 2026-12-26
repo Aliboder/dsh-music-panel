@@ -39,7 +39,7 @@ export async function handleMediaRoutes(ctx, req, res, route) {
       const id = (params.get('id') || '').trim()
       if (!omni.supportsReplayGain(provider)) {
         // A cached copy keeps the provider's gain; a miss has no platform data.
-        const cached = mediaCache === undefined ? null : await mediaCache.lookup(provider, id)
+        const cached = mediaCache === undefined ? null : await mediaCache.lookup(provider, await ctx.storageId(provider, id))
         const cachedGain = cached && cached.replayGain ? cached.replayGain : null
         return ok(res, 200, {
           ok: true,

@@ -56,7 +56,7 @@ export async function handleCoversRoutes(ctx, req, res, route) {
         const buffer = Buffer.from(await upstream.arrayBuffer())
         res.writeHead(200, {
           'content-type': type,
-          'cache-control': 'private, max-age=86400',
+          'cache-control': 'private, no-store',
           'content-length': String(buffer.length),
         })
         return res.end(buffer)
@@ -97,7 +97,7 @@ export async function handleCoversRoutes(ctx, req, res, route) {
       const kind = (params.get('kind') || '').trim()
       // Stable resource identity: playlist/album covers use a kind prefix so a playlist
       // never shares a cache entry with a song or another collection id.
-      const cacheId = kind !== '' ? kind + '-' + id : id
+      const cacheId = !id ? '' : await ctx.storageId(provider, kind !== '' ? kind + '-' + id : id)
       // 1) A cover cached with a played-through song, or a collection cover cached on
       // first fetch (Folia caches covers by resource, not by the remote URL). The caller
       // also sends the remote URL, used when nothing is cached yet.

@@ -153,7 +153,7 @@ function LoginDialog(props) {
             if (next === 'success') {
               finishedRef.current = true
               stop('success')
-              resetOnlineAccountData()
+              resetOnlineAccountData(onlineStore.get().providers[provider]?.loggedIn ? provider : null)
               void loadProviders()
               void loadMyPlaylists(provider)
               showToast(t('online.loginSuccess'))

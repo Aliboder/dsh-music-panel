@@ -228,7 +228,7 @@ function P3TopBar(props) {
     }
     if (item.key === 'logout') {
       postJson(API + 'online/logout', { provider: source }).then(function () {
-        resetOnlineAccountData()
+        resetOnlineAccountData(source)
         void loadProviders()
         showToast(t('p3.loggedOut'))
       }).catch(function (error) { showToast(errorText(error)) })

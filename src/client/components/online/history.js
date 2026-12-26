@@ -4,6 +4,7 @@
 function rememberOnline(track) {
   var entry = {
     provider: track.onlineProvider,
+    scope: mpHistoryScope(track.onlineProvider),
     id: track.onlineId || '',
     title: track.title || '',
     artist: track.artist || '',
@@ -26,17 +27,17 @@ function rememberOnline(track) {
   var state = onlineStore.get()
   var next = [entry].concat(
     state.history.filter(function (item) {
-      return !(item.provider === entry.provider && item.id === entry.id)
+      return !(item.provider === entry.provider && item.id === entry.id && (item.scope || '') === entry.scope)
     }),
   )
-  onlineStore.set({ history: next })
+  onlineStore.set({ history: next.slice(0, ONLINE_HISTORY_MAX) })
   writeOnlineHistory(next)
 }
 
 function removeHistory(entry) {
   var state = onlineStore.get()
   var next = state.history.filter(function (item) {
-    return !(item.provider === entry.provider && item.id === entry.id)
+    return !(item.provider === entry.provider && item.id === entry.id && (item.scope || '') === (entry.scope || ''))
   })
   onlineStore.set({ history: next })
   writeOnlineHistory(next)

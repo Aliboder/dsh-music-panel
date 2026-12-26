@@ -11,6 +11,7 @@
  * @module dsh-music-panel/routes/online
  */
 
+import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { fail, readJson, sendJson } from '../http.js'
@@ -84,6 +85,18 @@ export function createOnlineRoutes(deps) {
     clearPayload: async () => {},
   }
   // Folia's media cache: written only after a full play, read before the provider is asked.
+  // 自建库的 ID 只在本服务器内唯一。不要把密码、签名或凭据放入缓存名。
+  async function accountScope(provider) {
+    if (provider !== 'navidrome' && provider !== 'fnmusic') return ''
+    const session = await providerStore?.session?.(provider)
+    if (!session?.server || !session.username) return ''
+    return createHash('sha256').update(JSON.stringify([session.server.replace(/\/+$/, ''), session.username])).digest('hex')
+  }
+  async function storageId(provider, id) {
+    if (provider !== 'navidrome' && provider !== 'fnmusic') return id
+    const scope = await accountScope(provider)
+    return createHash('sha256').update(JSON.stringify([scope, id])).digest('hex')
+  }
   const mediaCache = deps.mediaCache
   const cacheWriter = mediaCache === undefined
     ? null
@@ -101,6 +114,8 @@ export function createOnlineRoutes(deps) {
   const desktopMedia = createDesktopMedia((req, res, route) => handleStreamingRoutes(onlineCtx, req, res, route))
   function dropStreams(id) {
     streamCache.dropProvider(id)
+    cacheWriter?.dropProvider(id)
+    deps.localLyricMatcher?.clear?.()
     desktopMedia.dropProvider(id)
   }
   deps.sourceModules?.onChange(dropStreams)
@@ -157,14 +172,15 @@ export function createOnlineRoutes(deps) {
     if (mediaCache === undefined) return false
     if (cacheWriter !== null && cacheWriter.isDistrusted(provider, id)) return false
     const quality = typeof options.quality === 'string' && options.quality !== '' ? options.quality : ''
-    const cached = await mediaCache.lookup(provider, id)
+    const storedId = await storageId(provider, id)
+    const cached = await mediaCache.lookup(provider, storedId)
     if (cached === null) return false
     if (req.desktopTrack && (cached.size !== req.desktopTrack.size ||
         (cached.quality && cached.quality !== req.desktopTrack.quality))) return false
     if (options.anyQuality !== true && cached.quality !== '' && quality !== '' && cached.quality !== quality) {
       return false
     }
-    void mediaCache.touch(provider, id)
+    void mediaCache.touch(provider, storedId)
     if (cacheWriter !== null) cacheWriter.noteStream(provider, id, { preview: false })
     const rangeHeader = req.headers.range
     const cachedMime = await sniffFileAudioMime(cached.file)
@@ -241,6 +257,7 @@ export function createOnlineRoutes(deps) {
           ...(user !== null && user.nickname !== '' ? { nickname: user.nickname } : {}),
         })
       }
+      dropStreams(id)
       invalidateProviderCaches(id)
       // A sign-in is the best moment to read the account; the client does not
       // wait for it, and the snapshot is shown on the next providers read.
@@ -249,6 +266,7 @@ export function createOnlineRoutes(deps) {
     clear: async (id) => {
       if (providerStore !== undefined) await providerStore.clear(id)
       if (accountReads !== undefined) await accountReads.signOut(id)
+      dropStreams(id)
       invalidateProviderCaches(id)
     },
   }
@@ -390,7 +408,7 @@ export function createOnlineRoutes(deps) {
   // Now-playing events must not consume a counted play or the other provider's rate limit.
   const nasReports = { 'now-playing': createReportGate({ maxPerWindow: 600, minGapMs: 300 }),
     submission: createReportGate({ maxPerWindow: 360, minGapMs: 300 }) }
-  const onlineCtx = { nasReports, localLyricMatcher: deps.localLyricMatcher, getHandle: function () { return handle }, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamCache, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches }
+  const onlineCtx = { storageId, accountScope, nasReports, localLyricMatcher: deps.localLyricMatcher, getHandle: function () { return handle }, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamCache, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches }
 
   onlineCtx.desktopMedia = desktopMedia
   onlineCtx.invalidateProviderCaches = (provider) => {

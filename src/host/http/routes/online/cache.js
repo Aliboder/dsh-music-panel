@@ -54,6 +54,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
       // the source lists — quality.js); serveCachedAudio matches copies against that same level.
       const quality = omni.qualityFor(provider, preferred)
       const result = await cacheWriter.storePlayed({
+        cacheId: await ctx.storageId(provider, id),
         provider,
         id,
         quality,
@@ -88,7 +89,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
       if (!isOnlineSource(provider) || id === '') {
         return err(res, 400, 'BAD_REQUEST', '缺少 provider / id')
       }
-      const cached = mediaCache === undefined || cacheWriter?.isDistrusted(provider, id) ? null : await mediaCache.lookup(provider, id)
+      const cached = mediaCache === undefined || cacheWriter?.isDistrusted(provider, id) ? null : await mediaCache.lookup(provider, await ctx.storageId(provider, id))
       return ok(res, 200, {
         ok: true,
         cached: cached !== null,
@@ -193,6 +194,8 @@ export async function handleCacheRoutes(ctx, req, res, route) {
           // 登录态本身也以这里算出来的为准：移植源没登录时，旧快照的 loggedIn 不能让界面以为已登录；
           // 同时把旧快照里的昵称/头像/会员信息一并清掉。
           loggedIn: storedSignedIn,
+          ...(storedSignedIn && (source.id === 'navidrome' || source.id === 'fnmusic')
+            ? { libraryScope: await ctx.accountScope(source.id) } : {}),
           ...(checking ? { nickname: '', avatarUrl: '', accountId: '', vip: false, vipExpiresAt: '' } : {}),
           ...(source.folia === true && !storedSignedIn ? { nickname: '', avatarUrl: '', accountId: '', vip: false, vipExpiresAt: '' } : {}),
           displayName: source.displayName,

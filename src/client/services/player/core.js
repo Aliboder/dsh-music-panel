@@ -3222,6 +3222,47 @@ var mseFallbackToken = -1
       }
       load(at, true)
     },
+    // Folia createLibraryAccountPort.dropProviderSongs。两个顺序、播客前的队列和正在
+    // 等待地址的点播必须同时更新。保留其他来源的音轨、进度和暂停状态。
+    dropProviderSongs: function (provider) {
+      if (!provider) return
+      function keep(row) { return !row || row.onlineProvider !== provider }
+      function trim(list) {
+        var queue = list.queue.filter(keep)
+        var old = list.queue[list.index]
+        var index = keep(old) && old ? list.queue.slice(0, list.index).filter(keep).length : -1
+        return { queue: queue, baseQueue: list.baseQueue.filter(keep), index: index }
+      }
+      sessionApi.invalidateRestore()
+      if (savedPodcastPlayback) {
+        var music = trim(savedPodcastPlayback)
+        savedPodcastPlayback = Object.assign({}, savedPodcastPlayback, music,
+          music.index < 0 ? { currentTime: 0, duration: 0, playing: false } : {})
+      }
+      if (pendingSelection && !keep((pendingSelection.replacement || state).queue[pendingSelection.at])) cancelSelection()
+      var next = trim(state)
+      if (next.queue.length === state.queue.length && !state.podcastMode) return
+      if (!keep(currentItem())) {
+        if (mpHifiActive()) mpHifiStop()
+        api.clear()
+        next.podcastMode = false
+        pendingAutoplay = false
+        retryAt = null
+        sessionApi.resetSession(null)
+      } else {
+        cancelNearby()
+        cancelPrefetch()
+        abortCrossfade()
+      }
+      state = playbackState.merge(next)
+      emit()
+      media.syncMediaSession()
+      sessionApi.savePlaybackState(true)
+      if (next.index >= 0) {
+        sessionApi.prefetchLyricsAround()
+        maybePrefetchNext()
+      }
+    },
     clearOnlineRequests: function () {
       xfadeDeclined = null
       abortCrossfade()

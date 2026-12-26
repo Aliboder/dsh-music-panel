@@ -13,7 +13,7 @@ var MP_PLAYS_MAX_STEP_SECONDS = 2
 function mpPlaysAccountOf(provider) {
   try {
     var info = (onlineStore.get().providers || {})[provider] || {}
-    return String(info.accountId || (info.user && info.user.id) || info.nickname || '')
+    return String(info.libraryScope || info.accountId || (info.user && info.user.id) || info.nickname || '')
   } catch (error) { return '' }
 }
 
@@ -52,7 +52,7 @@ function startRecentPlaysRecorder() {
   function tick() {
     var track = currentTrack()
     if (!track) { state.key = ''; return }
-    var key = String(track.onlineProvider) + ':' + String(track.onlineId || track.id || '')
+    var key = mpPlaysAccountOf(track.onlineProvider) + ':' + String(track.onlineProvider) + ':' + String(track.onlineId || track.id || '')
     if (state.key !== key) {
       state.key = key
       state.heard = 0

@@ -19,9 +19,15 @@ function writeOnlineHistory(list) {
   storageSet(ONLINE_HISTORY_KEY, list.slice(0, ONLINE_HISTORY_MAX))
 }
 
+function mpHistoryScope(provider) {
+  var info = onlineStore.get().providers[provider]
+  return info && info.libraryScope || ''
+}
+
 function onlineHistoryOfProvider(provider) {
+  var scope = mpHistoryScope(provider)
   return onlineStore.get().history.filter(function (item) {
-    return item.provider === provider
+    return item.provider === provider && (item.scope || '') === scope
   })
 }
 
@@ -159,7 +165,9 @@ function forgetOnlineSession(provider) {
   searchCache.forEach(function (_, key) { if (!provider || key.startsWith(provider + '|')) searchCache.delete(key) })
 }
 
-function resetOnlineAccountData() {
+function resetOnlineAccountData(provider) {
+  if (provider && typeof player !== 'undefined' && player.dropProviderSongs) player.dropProviderSongs(provider)
+  if (typeof MPLyricLoader !== 'undefined') MPLyricLoader.invalidate()
   forgetOnlineSession()
   if (providersRetryTimer !== null) clearTimeout(providersRetryTimer)
   if (playlistRetryTimer !== null) clearTimeout(playlistRetryTimer)

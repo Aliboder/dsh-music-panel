@@ -11,6 +11,11 @@ async function loadProviders(forceProvider) {
     var previous = onlineStore.get().providers
     Object.keys(previous).forEach(function (id) {
       if (onlineLikeUser(previous[id]) === onlineLikeUser(providers[id])) return
+      if (previous[id].loggedIn && providers[id] && providers[id].status !== 'unknown' &&
+          providers[id].hydration !== 'loading' && typeof player !== 'undefined' && player.dropProviderSongs) {
+        player.dropProviderSongs(id)
+        if (typeof MPLyricLoader !== 'undefined') MPLyricLoader.invalidate()
+      }
       forgetOnlineSession(id)
       forgetOnlineLikes(id)
       invalidateProviderPlaylists(id)
@@ -74,7 +79,7 @@ async function getLoginSession(provider) {
 async function logoutProvider(provider) {
   try {
     await postJson(API + 'online/logout', { provider: provider })
-    resetOnlineAccountData()
+    resetOnlineAccountData(provider)
     await loadProviders()
     showToast(t('online.logoutDone'))
   } catch (error) {

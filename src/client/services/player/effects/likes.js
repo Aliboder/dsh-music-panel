@@ -6,7 +6,7 @@ var onlineLikeAccounts = new Map()
 
 function onlineLikeUser(info) {
   if (!info || !info.loggedIn) return ''
-  return JSON.stringify([info.server || '', String((info.user && info.user.id) || info.accountId || info.nickname || '')])
+  return JSON.stringify([info.libraryScope || info.server || '', String((info.user && info.user.id) || info.accountId || info.nickname || '')])
 }
 
 function likeMediaId(provider, value) {

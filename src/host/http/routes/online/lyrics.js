@@ -40,7 +40,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
         return err(res, 400, 'BAD_REQUEST', '缺少 provider / id')
       }
       try {
-        const cached = mediaCache === undefined ? null : await mediaCache.lookup(provider, id)
+        const cached = mediaCache === undefined ? null : await mediaCache.lookup(provider, await ctx.storageId(provider, id))
         if (cached === null) {
           return ok(res, 200, { ok: true, cached: false })
         }
@@ -76,7 +76,8 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
         // "instrumental" verdict, then the platform lyric cached by the last play.
         // 解析顺序（记录 > 导入 > 匹配 > 缓存 > 平台）在 app/online-lyric-resolver.js。
         return ok(res, 200, await resolveOnlineLyric(
-          { lyricRecords, providerStore, omni, fetchLyricSource, payloadHasWords, onlineLyricKey },
+          { lyricRecords, providerStore, omni, fetchLyricSource, payloadHasWords,
+            onlineLyricKey: async (source, key) => onlineLyricKey(source, await ctx.storageId(source, key)) },
           { provider, id },
         ))
       } catch (error) {
@@ -110,7 +111,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
         if (params.get('warm') === '1') {
           if (library && matchable) {
             const active = library.retain(key, params.get('current'))
-            const record = await lyricRecords.get(onlineLyricKey(provider, id))
+            const record = await lyricRecords.get(onlineLyricKey(provider, await ctx.storageId(provider, id)))
             if (active() && !record?.markedPureMusic && !record?.noAutoMatch && !record?.matched && record?.source !== 'imported') {
               library.prematches.start(key, fingerprint, run, Boolean)
             }
@@ -148,7 +149,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
           // A line-level answer must not be remembered when word timing was asked for.
           && (params.get('requireWordLevel') !== '1' || match.wordLevel === true)
         if (persist) {
-          const lyricKey = onlineLyricKey(provider, id)
+          const lyricKey = onlineLyricKey(provider, await ctx.storageId(provider, id))
           await lyricRecords.writePayload(lyricKey, {
             text: match.lrc,
             formatHint: '',
@@ -182,7 +183,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       const provider = (params.get('provider') || '').trim()
       const id = (params.get('id') || '').trim()
       if (!isOnlineSource(provider) || id === '') return err(res, 400, 'BAD_REQUEST', '缺少 provider / id')
-      const record = await lyricRecords.get(onlineLyricKey(provider, id))
+      const record = await lyricRecords.get(onlineLyricKey(provider, await ctx.storageId(provider, id)))
       return ok(res, 200, {
         ok: true,
         source: record?.source ?? null,
@@ -201,7 +202,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       const provider = String(body?.provider ?? '').trim()
       const id = String(body?.id ?? '').trim()
       if (!isOnlineSource(provider) || id === '') return err(res, 400, 'BAD_REQUEST', '缺少 provider / id')
-      const lyricKey = onlineLyricKey(provider, id)
+      const lyricKey = onlineLyricKey(provider, await ctx.storageId(provider, id))
       const requested = body?.source === null || body?.source === undefined || body?.source === 'auto'
         ? null
         : String(body.source)
@@ -241,7 +242,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       if (!isOnlineSource(provider) || id === '') return err(res, 400, 'BAD_REQUEST', '缺少 provider / id')
       const text = typeof body?.text === 'string' ? body.text : ''
       if (text.trim() === '') return err(res, 400, 'EMPTY', '歌词为空')
-      const lyricKey = onlineLyricKey(provider, id)
+      const lyricKey = onlineLyricKey(provider, await ctx.storageId(provider, id))
       const payload = await lyricRecords.writePayload(lyricKey, {
         text,
         formatHint: typeof body?.formatHint === 'string' ? body.formatHint : '',

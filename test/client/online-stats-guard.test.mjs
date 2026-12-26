@@ -18,7 +18,7 @@ test('isLocalTrack 排除在线曲目', () => {
 test('统计使用专用端口，位置上报仍先判断本地曲目', () => {
   assert.doesNotMatch(player, /postJson\(API \+ '(play|playback)'/)
   assert.match(player, /postJson\(API \+ 'stats\/listen'/)
-  assert.match(player, /function flushSessionPosition\(\) \{\n    if \(deps\.sessionPath\(\) === '' \|\| deps\.sessionPath\(\)\.indexOf\('online:'\) === 0/)
+  assert.match(player, /function flushSessionPosition\(\) \{[\s\S]*?episodePosition\(current,[\s\S]*?if \(deps\.sessionPath\(\) === '' \|\| deps\.sessionPath\(\)\.indexOf\('online:'\) === 0/)
 })
 
 test('三处 position 读取都只在本地曲目上发生', () => {

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "fc533750833f"
+    var CLIENT_BUILD = "b3513efdc508"
 
     // ── src/client/app/runtime.js
     /**
@@ -27200,7 +27200,7 @@ window.__ModuleLoader__.load({
     function mpPlaysAccountOf(provider) {
       try {
         var info = (onlineStore.get().providers || {})[provider] || {}
-        return String(info.accountId || (info.user && info.user.id) || info.nickname || '')
+        return String(info.libraryScope || info.accountId || (info.user && info.user.id) || info.nickname || '')
       } catch (error) { return '' }
     }
 
@@ -27239,7 +27239,7 @@ window.__ModuleLoader__.load({
       function tick() {
         var track = currentTrack()
         if (!track) { state.key = ''; return }
-        var key = String(track.onlineProvider) + ':' + String(track.onlineId || track.id || '')
+        var key = mpPlaysAccountOf(track.onlineProvider) + ':' + String(track.onlineProvider) + ':' + String(track.onlineId || track.id || '')
         if (state.key !== key) {
           state.key = key
           state.heard = 0
@@ -37081,6 +37081,47 @@ window.__ModuleLoader__.load({
           }
           load(at, true)
         },
+        // Folia createLibraryAccountPort.dropProviderSongs。两个顺序、播客前的队列和正在
+        // 等待地址的点播必须同时更新。保留其他来源的音轨、进度和暂停状态。
+        dropProviderSongs: function (provider) {
+          if (!provider) return
+          function keep(row) { return !row || row.onlineProvider !== provider }
+          function trim(list) {
+            var queue = list.queue.filter(keep)
+            var old = list.queue[list.index]
+            var index = keep(old) && old ? list.queue.slice(0, list.index).filter(keep).length : -1
+            return { queue: queue, baseQueue: list.baseQueue.filter(keep), index: index }
+          }
+          sessionApi.invalidateRestore()
+          if (savedPodcastPlayback) {
+            var music = trim(savedPodcastPlayback)
+            savedPodcastPlayback = Object.assign({}, savedPodcastPlayback, music,
+              music.index < 0 ? { currentTime: 0, duration: 0, playing: false } : {})
+          }
+          if (pendingSelection && !keep((pendingSelection.replacement || state).queue[pendingSelection.at])) cancelSelection()
+          var next = trim(state)
+          if (next.queue.length === state.queue.length && !state.podcastMode) return
+          if (!keep(currentItem())) {
+            if (mpHifiActive()) mpHifiStop()
+            api.clear()
+            next.podcastMode = false
+            pendingAutoplay = false
+            retryAt = null
+            sessionApi.resetSession(null)
+          } else {
+            cancelNearby()
+            cancelPrefetch()
+            abortCrossfade()
+          }
+          state = playbackState.merge(next)
+          emit()
+          media.syncMediaSession()
+          sessionApi.savePlaybackState(true)
+          if (next.index >= 0) {
+            sessionApi.prefetchLyricsAround()
+            maybePrefetchNext()
+          }
+        },
         clearOnlineRequests: function () {
           xfadeDeclined = null
           abortCrossfade()
@@ -39131,9 +39172,15 @@ window.__ModuleLoader__.load({
       storageSet(ONLINE_HISTORY_KEY, list.slice(0, ONLINE_HISTORY_MAX))
     }
 
+    function mpHistoryScope(provider) {
+      var info = onlineStore.get().providers[provider]
+      return info && info.libraryScope || ''
+    }
+
     function onlineHistoryOfProvider(provider) {
+      var scope = mpHistoryScope(provider)
       return onlineStore.get().history.filter(function (item) {
-        return item.provider === provider
+        return item.provider === provider && (item.scope || '') === scope
       })
     }
 
@@ -39271,7 +39318,9 @@ window.__ModuleLoader__.load({
       searchCache.forEach(function (_, key) { if (!provider || key.startsWith(provider + '|')) searchCache.delete(key) })
     }
 
-    function resetOnlineAccountData() {
+    function resetOnlineAccountData(provider) {
+      if (provider && typeof player !== 'undefined' && player.dropProviderSongs) player.dropProviderSongs(provider)
+      if (typeof MPLyricLoader !== 'undefined') MPLyricLoader.invalidate()
       forgetOnlineSession()
       if (providersRetryTimer !== null) clearTimeout(providersRetryTimer)
       if (playlistRetryTimer !== null) clearTimeout(playlistRetryTimer)
@@ -39343,6 +39392,7 @@ window.__ModuleLoader__.load({
     function rememberOnline(track) {
       var entry = {
         provider: track.onlineProvider,
+        scope: mpHistoryScope(track.onlineProvider),
         id: track.onlineId || '',
         title: track.title || '',
         artist: track.artist || '',
@@ -39365,17 +39415,17 @@ window.__ModuleLoader__.load({
       var state = onlineStore.get()
       var next = [entry].concat(
         state.history.filter(function (item) {
-          return !(item.provider === entry.provider && item.id === entry.id)
+          return !(item.provider === entry.provider && item.id === entry.id && (item.scope || '') === entry.scope)
         }),
       )
-      onlineStore.set({ history: next })
+      onlineStore.set({ history: next.slice(0, ONLINE_HISTORY_MAX) })
       writeOnlineHistory(next)
     }
 
     function removeHistory(entry) {
       var state = onlineStore.get()
       var next = state.history.filter(function (item) {
-        return !(item.provider === entry.provider && item.id === entry.id)
+        return !(item.provider === entry.provider && item.id === entry.id && (item.scope || '') === (entry.scope || ''))
       })
       onlineStore.set({ history: next })
       writeOnlineHistory(next)
@@ -40392,6 +40442,11 @@ window.__ModuleLoader__.load({
         var previous = onlineStore.get().providers
         Object.keys(previous).forEach(function (id) {
           if (onlineLikeUser(previous[id]) === onlineLikeUser(providers[id])) return
+          if (previous[id].loggedIn && providers[id] && providers[id].status !== 'unknown' &&
+              providers[id].hydration !== 'loading' && typeof player !== 'undefined' && player.dropProviderSongs) {
+            player.dropProviderSongs(id)
+            if (typeof MPLyricLoader !== 'undefined') MPLyricLoader.invalidate()
+          }
           forgetOnlineSession(id)
           forgetOnlineLikes(id)
           invalidateProviderPlaylists(id)
@@ -40455,7 +40510,7 @@ window.__ModuleLoader__.load({
     async function logoutProvider(provider) {
       try {
         await postJson(API + 'online/logout', { provider: provider })
-        resetOnlineAccountData()
+        resetOnlineAccountData(provider)
         await loadProviders()
         showToast(t('online.logoutDone'))
       } catch (error) {
@@ -40542,7 +40597,7 @@ window.__ModuleLoader__.load({
           setPassword('')
           setPhase('idle')
           setNotice(provider === 'fnmusic' ? t('online.loginSuccess') : t('online.navidromeOk', { version: (result && result.serverVersion) || 'ok' }))
-          resetOnlineAccountData()
+          resetOnlineAccountData(provider)
           await loadProviders()
           showToast(t('online.loginSuccess'))
         } catch (error) {
@@ -40589,7 +40644,7 @@ window.__ModuleLoader__.load({
 
     function onlineLikeUser(info) {
       if (!info || !info.loggedIn) return ''
-      return JSON.stringify([info.server || '', String((info.user && info.user.id) || info.accountId || info.nickname || '')])
+      return JSON.stringify([info.libraryScope || info.server || '', String((info.user && info.user.id) || info.accountId || info.nickname || '')])
     }
 
     function likeMediaId(provider, value) {
@@ -54797,7 +54852,7 @@ window.__ModuleLoader__.load({
                 if (next === 'success') {
                   finishedRef.current = true
                   stop('success')
-                  resetOnlineAccountData()
+                  resetOnlineAccountData(onlineStore.get().providers[provider]?.loggedIn ? provider : null)
                   void loadProviders()
                   void loadMyPlaylists(provider)
                   showToast(t('online.loginSuccess'))
@@ -61948,7 +62003,7 @@ window.__ModuleLoader__.load({
         }
         if (item.key === 'logout') {
           postJson(API + 'online/logout', { provider: source }).then(function () {
-            resetOnlineAccountData()
+            resetOnlineAccountData(source)
             void loadProviders()
             showToast(t('p3.loggedOut'))
           }).catch(function (error) { showToast(errorText(error)) })

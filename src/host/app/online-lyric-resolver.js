@@ -26,7 +26,7 @@ export async function resolveOnlineLyric(deps, target) {
   /** 路由负责写响应；这里只回答「该交回哪份歌词」。 */
   const answer = (payload) => payload
 
-    const lyricKey = onlineLyricKey(provider, id)
+    const lyricKey = await onlineLyricKey(provider, id)
     const record = await lyricRecords.get(lyricKey)
     let payload = record === null ? null : await lyricRecords.readPayload(lyricKey)
     // A record written before the payload kept word timing can carry matched.wordLevel

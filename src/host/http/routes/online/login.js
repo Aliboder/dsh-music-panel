@@ -225,7 +225,7 @@ export async function handleLoginRoutes(ctx, req, res, route) {
         const result = await omni.loginPassword(provider, body)
         if (result.error) return err(res, 400, result.error, result.message)
         await providerStore?.setLogin(provider, result.session)
-        if (provider === 'fnmusic') ctx.invalidateProviderCaches?.(provider)
+        ctx.invalidateProviderCaches?.(provider)
         return ok(res, 200, { ok: true, ...result.info })
       } catch (error) {
         return err(
@@ -250,6 +250,7 @@ export async function handleLoginRoutes(ctx, req, res, route) {
       }
       // The bridge clears the stored session and drops any pending QR state.
       await login.logout(provider)
+      ctx.invalidateProviderCaches?.(provider)
       if (accountReads !== undefined) await accountReads.signOut(provider)
       // The native-API token cache is optional per source; a source without one must
       // not turn a sign-out into a failed request (or an unhandled rejection).

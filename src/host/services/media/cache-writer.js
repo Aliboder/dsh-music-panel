@@ -49,6 +49,13 @@ function limitBytesOf(limitGb) {
 export function createCacheWriter(deps) {
   const { mediaCache, omni, providerStore, isAllowedCoverUrl, userAgent, refererFor } = deps
   /** Songs whose last stream was a provider-marked preview clip. */
+  const epochs = new Map()
+  function dropProvider(provider) {
+    epochs.set(provider, (epochs.get(provider) || 0) + 1)
+    for (const set of [previewed, distrusted]) {
+      for (const key of set) if (key.startsWith(provider + ':')) set.delete(key)
+    }
+  }
   const previewed = new Set()
   /** Songs whose cached copy failed to play in this session (Folia's distrust mark). */
   const distrusted = new Set()
@@ -144,9 +151,12 @@ export function createCacheWriter(deps) {
       previewed.delete(keyOf(provider, id))
       return { stored: false, reason: 'preview' }
     }
-    const existing = await mediaCache.lookup(provider, id)
+    const epoch = epochs.get(provider)
+    const cacheId = input.cacheId || id
+    const existing = await mediaCache.lookup(provider, cacheId)
+    if (epoch !== epochs.get(provider)) return { stored: false, reason: 'signed-out' }
     if (existing !== null && existing.quality === quality && !isDistrusted(provider, id)) {
-      await mediaCache.touch(provider, id)
+      await mediaCache.touch(provider, cacheId)
       return { stored: false, reason: 'cached', quality }
     }
     let stream = null
@@ -184,9 +194,10 @@ export function createCacheWriter(deps) {
       const { verdict } = holdPlayLength({ durationMs: stated * 1000 }, measured)
       if (verdict === 'clip') return { stored: false, reason: 'clip' }
       if (existing !== null && verdict !== 'whole') return { stored: false, reason: 'not-whole' }
+      if (epoch !== epochs.get(provider)) return { stored: false, reason: 'signed-out' }
       const written = await mediaCache.store({
         provider,
-        id,
+        id: cacheId,
         quality,
         replayGain: stream.replayGain || null,
         mime: mime || 'audio/mpeg',
@@ -196,7 +207,7 @@ export function createCacheWriter(deps) {
       if (written === null) return { stored: false, reason: 'store-failed' }
       clearDistrusted(provider, id)
       await mediaCache.prune(limitBytesOf(input?.limitGb))
-      const cover = await storeCover(provider, id, input?.coverUrl)
+      const cover = await storeCover(provider, cacheId, input?.coverUrl)
       return { stored: true, quality, cover }
     } catch (error) {
       return { stored: false, reason: error?.name === 'AbortError' ? 'timeout' : 'download-failed' }
@@ -206,6 +217,7 @@ export function createCacheWriter(deps) {
   }
 
   return {
+    dropProvider,
     noteStream,
     markDistrusted,
     isDistrusted,

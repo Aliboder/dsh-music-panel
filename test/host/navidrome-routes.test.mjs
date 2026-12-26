@@ -223,6 +223,27 @@ test('Navidrome reports now playing separately and counts short tracks at half d
 // ── runner ───────────────────────────────────────────────────────────────
 
 let failed = 0
+test('退出后旧取流预检立即失效，同 ID 的缓存跟随服务器身份', async () => {
+  let account = {server:'https://a.example.org', username:'listener', token:'token',salt:'s'}
+  const ids = []
+  const providerStore = {...makeStore(), session:async()=>account,clear:async()=>{account={}}}
+  const routes = createRoutes({settings,library,providerStore,mediaCache:{lookup:async(_,id)=>{ids.push(id);return null}}})
+  async function request(path,post) {
+    const response=fakeRes()
+    await routes(fakeReq('/music/online/'+path,post?'POST':'GET',{'content-type':'application/json'},post),response)
+    return response.json()
+  }
+  const item='?provider=navidrome&id=test&quality=standard'
+  assert.equal((await request('stream-info'+item)).ok,true)
+  await request('cache-info'+item)
+  await request('logout','{"provider":"navidrome"}')
+  assert.equal((await request('stream-info'+item)).ok,false)
+  account={server:'https://b.example.org',username:'listener'}
+  await request('cache-info'+item)
+  assert.equal(ids.length,2)
+  assert.notEqual(ids[0],ids[1])
+})
+
 for (const { name, fn } of tests) {
   try {
     await fn()
