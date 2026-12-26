@@ -37,13 +37,11 @@ var MP_THEME_CSS_PLAYER = [
   '.mp-seek{position:relative;flex:1;height:18px;display:flex;align-items:center;min-width:0;cursor:pointer}',
   // 歌单内搜索：放在 Hero 操作行最右侧（和按钮同一行），样式与顶栏搜索一致。
   '.mpv3-hero-search{margin-left:auto;flex:1 1 180px;display:flex;justify-content:flex-end;min-width:0;max-width:340px}',
-  '.mpv3-list-search{display:flex;align-items:center;gap:6px;height:32px;width:100%;max-width:320px;min-width:0;padding:0 10px;border:.5px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}',
-  '.mpv3-list-search:focus-within{border-color:var(--dsw-alias-state-business-primary)}',
-  '.mpv3-list-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}',
+  '.mpv3-list-search{display:flex;align-items:center;gap:6px;width:100%;min-width:0}',
+  '.mpv3-list-search>:first-child{flex:1;min-width:0}',
   '.mpv3-list-search input:focus-visible{outline:none}',
-  '.mpv3-list-search input::placeholder{color:var(--dsw-alias-label-tertiary)}',
-  '.mpv3-list-search-hint,.mpv3-list-search-count{font-size:12px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;flex:none}',
-  '.mpv3-list-search-clear{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;padding:2px;flex:none}',
+  '.mpv3-list-search .mp-kit-input-wrap:focus-within{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color);outline-offset:2px}',
+  '.mpv3-list-search-count{font-size:12px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}',
   // 进度条上的高潮起点标记（Folia 的 chorus marker）。
   '.mp-seek-chorus{position:absolute;top:50%;transform:translate(-50%,-50%);width:2px;height:10px;border-radius:1px;background:var(--dsw-alias-state-business-primary,#7aaaff);opacity:.9;pointer-events:none;z-index:2}',
   '.mp-wave-seek .mp-seek-chorus{height:14px}',

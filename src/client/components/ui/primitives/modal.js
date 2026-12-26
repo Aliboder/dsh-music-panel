@@ -24,8 +24,9 @@ function KitModal(props) {
       var token = tokenRef.current
       MP_MODAL_STACK.push(token)
       function onKey(event) {
-        if (event.key !== 'Escape') return
+        if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.key !== 'Escape') return
         if (MP_MODAL_STACK[MP_MODAL_STACK.length - 1] !== token) return
+        event.preventDefault()
         event.stopPropagation()
         if (typeof closeRef.current === 'function') closeRef.current()
       }

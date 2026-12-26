@@ -2,7 +2,7 @@
  * 本地曲库页：歌单、用户专辑、专辑、歌手、文件夹、统计与最近播放。
  */
 // 歌单网格与添加弹窗共用。命中自定义封面或首张可用封面后就停止读取曲目。
-function p3PlaylistThumb(playlist) {
+function p3PlaylistThumb(playlist, size) {
   var saved = p3CollectionImage('playlist', playlist.id)
   if (saved) return saved
   var online
@@ -17,7 +17,7 @@ function p3PlaylistThumb(playlist) {
       track = trackByPath(path)
       if (!track?.hasCover) continue
     }
-    var src = trackCoverSrc(track, 160)
+    var src = trackCoverSrc(track, size || 160)
     if (src) return src
   }
   return ''

@@ -1,6 +1,6 @@
 // 由 test-visualizers.mjs --pages 运行。只使用合成数据，所有接口均在浏览器内部响应。
 import assert from 'node:assert/strict'
-import { checkSelectionBar, checkPlaylistPickers } from './interaction-checks.mjs'
+import { checkSelectionBar, checkPlaylistPickers, checkPlaylistHeader } from './interaction-checks.mjs'
 
 const routes = [
   ...['songs','albums','artists','folders','favorites','playlists','stats'].map(key => ['local',key]),
@@ -578,5 +578,6 @@ export async function checkPages(page) {
   }
   await checkDirectoryPicker(page)
   await checkPlaylistPickers(page)
-  console.log('长列表键盘操作、歌单筛选、选中状态、加载占位、曲库重试、封面失败、搜索分页、播客竞态、搜索历史、七页设置与目录选择通过')
+  await checkPlaylistHeader(page)
+  console.log('长列表键盘操作、选曲、歌单筛选与管理、添加歌单、加载占位、曲库重试、封面失败、搜索分页、播客竞态、搜索历史、七页设置与目录选择通过')
 }

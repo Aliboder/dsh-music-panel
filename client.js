@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "2b0747a71817"
+    var CLIENT_BUILD = "70dc79296f16"
 
     // ── src/client/app/runtime.js
     /**
@@ -2676,6 +2676,10 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_PANEL = {
+        'p3.playlistMore': "更多歌单操作",
+        'p3.playlistPosition': "歌单位置",
+        'p3.playlistPositionOf': "第 {index} 位，共 {n} 个歌单",
+        'p3.playlistSaved': "歌单已更新",
         'p3.filterPlaylists': "搜索歌单",
         'p3.noPlaylistMatch': "没有匹配的歌单",
         'p3.alreadyInList': "已添加",
@@ -5385,6 +5389,10 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_PANEL = {
+        'p3.playlistMore': "More playlist actions",
+        'p3.playlistPosition': "Position",
+        'p3.playlistPositionOf': "{index} of {n} playlists",
+        'p3.playlistSaved': "Playlist updated",
         'p3.filterPlaylists': "Search playlists",
         'p3.noPlaylistMatch': "No matching playlists",
         'p3.alreadyInList': "Added",
@@ -42810,6 +42818,10 @@ window.__ModuleLoader__.load({
       showToast(t('v2.rangePickHint'))
     }
 
+    function isRangePicking() {
+      return rangePick.active
+    }
+
     function cancelRangePick() {
       rangePick.active = false
       rangePick.anchor = ''
@@ -43148,6 +43160,14 @@ window.__ModuleLoader__.load({
       '.mp-srow-sub{font-size:12px;line-height:17px;color:var(--dsw-alias-label-tertiary,#8a8a93);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.mp-srow-meta{font-size:12px;color:var(--dsw-alias-label-tertiary,#8a8a93);font-variant-numeric:tabular-nums;flex:none}',
       '.mp-playlist-picker .mp-kit-body,.mp-playlist-picker .mp-d-body{font-family:var(--dsw-font-family,system-ui,sans-serif)}',
+      '.mp-playlist-fields,.mp-playlist-name{display:flex;flex-direction:column;gap:14px;min-width:0}',
+      '.mp-playlist-name{gap:6px;font-size:13px}',
+      '.mp-playlist-summary,.mp-playlist-position{display:flex;align-items:center;gap:8px;min-width:0;padding-bottom:12px;border-bottom:.5px solid var(--dsw-alias-border-l1)}',
+      '.mp-playlist-summary .mp-pick-art{width:48px;height:48px}',
+      '.mp-playlist-summary>button,.mp-playlist-position>button{flex:none;white-space:nowrap}',
+      '.mp-playlist-position .mp-pick-caption>span{font-variant-numeric:tabular-nums;white-space:normal}',
+      '.mp-playlist-fields .mp-playlist-delete{align-self:flex-start;color:var(--dsw-alias-state-error-primary)}',
+      '.mp-playlist-manage .mp-kit-text{overflow-wrap:anywhere}',
       '.mp-picker{display:flex;flex-direction:column;gap:12px;min-width:0;max-height:max(260px,min(680px,100dvh - 160px))}',
       '.mp-pick-summary,.mp-pick-filter,.mp-pick-create,.mp-pick-entry,.mp-pick-stack,.mp-pick-included,.mp-pick-problem,.mp-pick-notice{display:flex;align-items:center;gap:10px;min-width:0}',
       '.mp-picker>:not(.mp-pick-list){flex:none}',
@@ -43236,13 +43256,11 @@ window.__ModuleLoader__.load({
       '.mp-seek{position:relative;flex:1;height:18px;display:flex;align-items:center;min-width:0;cursor:pointer}',
       // 歌单内搜索：放在 Hero 操作行最右侧（和按钮同一行），样式与顶栏搜索一致。
       '.mpv3-hero-search{margin-left:auto;flex:1 1 180px;display:flex;justify-content:flex-end;min-width:0;max-width:340px}',
-      '.mpv3-list-search{display:flex;align-items:center;gap:6px;height:32px;width:100%;max-width:320px;min-width:0;padding:0 10px;border:.5px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}',
-      '.mpv3-list-search:focus-within{border-color:var(--dsw-alias-state-business-primary)}',
-      '.mpv3-list-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}',
+      '.mpv3-list-search{display:flex;align-items:center;gap:6px;width:100%;min-width:0}',
+      '.mpv3-list-search>:first-child{flex:1;min-width:0}',
       '.mpv3-list-search input:focus-visible{outline:none}',
-      '.mpv3-list-search input::placeholder{color:var(--dsw-alias-label-tertiary)}',
-      '.mpv3-list-search-hint,.mpv3-list-search-count{font-size:12px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;flex:none}',
-      '.mpv3-list-search-clear{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;padding:2px;flex:none}',
+      '.mpv3-list-search .mp-kit-input-wrap:focus-within{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color);outline-offset:2px}',
+      '.mpv3-list-search-count{font-size:12px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}',
       // 进度条上的高潮起点标记（Folia 的 chorus marker）。
       '.mp-seek-chorus{position:absolute;top:50%;transform:translate(-50%,-50%);width:2px;height:10px;border-radius:1px;background:var(--dsw-alias-state-business-primary,#7aaaff);opacity:.9;pointer-events:none;z-index:2}',
       '.mp-wave-seek .mp-seek-chorus{height:14px}',
@@ -45334,8 +45352,9 @@ window.__ModuleLoader__.load({
           var token = tokenRef.current
           MP_MODAL_STACK.push(token)
           function onKey(event) {
-            if (event.key !== 'Escape') return
+            if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.key !== 'Escape') return
             if (MP_MODAL_STACK[MP_MODAL_STACK.length - 1] !== token) return
+            event.preventDefault()
             event.stopPropagation()
             if (typeof closeRef.current === 'function') closeRef.current()
           }
@@ -46478,7 +46497,7 @@ window.__ModuleLoader__.load({
       .mp-explore-lead .mp-explore-lead-main { flex: auto; max-width: 100%; min-height: 0; }
       .mpv3-hero { padding-block: 16px; }
       .mpv3-hero-actions { gap: 6px; }
-      .mpv3-hero-search { max-width: none; }
+      .mpv3-hero-actions .mpv3-hero-search { max-width: none; flex-basis: 100%; }
       .mpv3-entity-row { gap: 10px; padding-inline-end: 8px; }
       .mpv3-entity-row:not(.mpv3-folder-row) { padding-inline-start: 8px; height: 64px; }
       .mpv3-entity-cover { width: 48px; height: 48px; }
@@ -57127,7 +57146,7 @@ window.__ModuleLoader__.load({
                     : icon('plus', 16)))
           })) : null,
         ready && props.onCreate ? creating ? h('div', { className: 'mp-pick-create' },
-          h(KitInput, { value: name, disabled: busy, placeholder: t('v2.playlistName'), onChange: setName }),
+          h(KitInput, { value: name, inputProps: props.provider ? undefined : { maxLength: 80 }, disabled: busy, placeholder: t('v2.playlistName'), onChange: setName }),
           h(Button, { variant: 'primary', disabled: busy || !name.trim(), onClick: create }, props.busy === 'creating' ? t('sheet.saving') : t('batch.createAdd')),
           h(IconButton, { icon: 'x', title: t('page.cancel'), disabled: busy, onClick: function () { setName(null) } }))
           : h(Button, { variant: 'outline', icon: 'plus', className: 'mp-pick-new', disabled: busy, onClick: function () { setName(query.trim()) } }, t('v2.newPlaylist'))
@@ -60519,7 +60538,7 @@ window.__ModuleLoader__.load({
         if (item && !item.disabled) item.run()
       }
       return h('div', { className: 'mpv3-menu-anchor', ref: anchor },
-        h(Button, { variant: 'toolbar', icon: 'more', title: props.label, 'aria-label': props.label,
+        h(Button, { variant: 'ghost', icon: 'more', title: props.label, 'aria-label': props.label,
           'aria-expanded': open, 'aria-haspopup': 'menu', onClick: function () { setOpen(!open) } }),
         host ? h(host, {
           open: open, anchorRef: anchor, portal: true, align: 'end', autoFocus: true,
@@ -61801,24 +61820,27 @@ window.__ModuleLoader__.load({
     }
 
     function p3PlaylistSearchRow(props) {
+      function update(value) {
+        if (value.trim() !== props.value.trim() && (selectionStore.get().paths.length || isRangePicking())) clearSelection()
+        props.onChange(value)
+      }
       return h('div', { className: 'mpv3-list-search' },
-        icon('search', 13),
-        h('input', {
-          type: 'search',
-          value: props.value,
-          placeholder: t('p3.playlistSearchPlaceholder'),
-          'aria-label': t('p3.playlistSearchPlaceholder'),
-          autoComplete: 'off',
-          onChange: function (event) { props.onChange(event.target.value) },
+        h(KitInput, {
+          value: props.value, icon: 'search', placeholder: t('p3.playlistSearchPlaceholder'),
+          inputProps: { autoComplete: 'off', role: 'searchbox' }, onChange: update,
+          onKeyDown: function (event) {
+            if (event.key !== 'Escape' || !props.value || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+            event.preventDefault()
+            event.stopPropagation()
+            update('')
+          },
         }),
-        props.loading === true ? h('span', { className: 'mpv3-list-search-hint' }, t('p3.playlistSearchLoading')) : null,
-        props.value !== '' && props.loading !== true
-          ? h('span', { className: 'mpv3-list-search-count' }, props.matched + ' / ' + props.total)
-          : null,
-        props.value !== ''
-          ? h('button', { type: 'button', className: 'mpv3-list-search-clear', title: t('p3.clearSearch'), onClick: function () { props.onChange('') } }, icon('close', 12))
-          : null,
-      )
+        props.loading ? h('span', { role: 'status', title: t('p3.playlistSearchLoading'), 'aria-label': t('p3.playlistSearchLoading') }, h(Spinner)) :
+          props.value.trim() ? h('span', { className: 'mpv3-list-search-count', role: 'status' }, props.matched + ' / ' + props.total) : null,
+        props.value ? h(IconButton, { icon: 'x', title: t('p3.clearSearch'), onClick: function (event) {
+          event.currentTarget.closest('.mpv3-list-search').querySelector('input').focus({ preventScroll: true })
+          update('')
+        } }) : null)
     }
     function P3PlaylistEditor(props) {
       var playlist = props.playlist
@@ -61924,7 +61946,6 @@ window.__ModuleLoader__.load({
           h(P3Empty, { icon: 'list', title: t('p3.playlistMissing'), actions: h(Button, { variant: 'ghost', onClick: function () { p3GoBack() } }, t('page.back')) }),
         ))
       }
-      var cover = items.find(function (row) { return row.hasCover || row.onlineProvider })
       var shownItems = searchQuery.trim() === '' ? items : items.filter(function (track) { return p3TrackMatches(track, searchQuery) })
       var searching = searchQuery.trim() !== ''
       var batch = shownItems.filter(function (row) { return selected[row.path] })
@@ -61945,6 +61966,17 @@ window.__ModuleLoader__.load({
             onlyMissing: verify === true, remove: rows.map(function (row) { return row.path }), expectedUpdatedAt: playlist.updatedAt,
           }) } })
       }
+      // Folia GridView 把管理、修复和导出放在菜单里，常用播放操作保持可见。
+      var actions = [
+        { key: 'manage', label: t('p3.playlistManage'), icon: 'edit', run: function () { openP3Playlist('manage', playlist) } },
+        { key: 'cover', label: t('page.replaceCover'), icon: 'disc', run: function () { p3EditCollectionCover('playlist', playlist.id, items, playlist.name) } },
+      ]
+      if (items.length) actions.push(
+        { key: 'order', label: t('library.editList'), icon: 'sort', run: function () { setEditing(true) } },
+        { key: 'exports', separator: true },
+        { key: 'folia', label: t('transfer.export'), icon: 'download', run: function () { mpExportPortable(playlist.name, items, playlist.trackPaths.length, playlist.origin) } },
+        { key: 'm3u', label: t('library.export'), icon: 'download', run: function () { p3ExportPlaylist(playlist, items) } })
+      var duration = items.reduce(function (sum, row) { return row.durationSec > 0 ? sum + Number(row.durationSec) : NaN }, 0)
       function removeOne(row) { removeRows([row]) }
       removeOne.batch = removeRows
       removeOne.label = t('p3.removeFromPlaylist')
@@ -61956,21 +61988,17 @@ window.__ModuleLoader__.load({
           h(P3Hero, {
             eyebrow: t('v2.playlist'),
             title: playlist.name,
-            coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(cover, 320)),
-            meta: h('span', null, p3CountText(items.length)),
+            coverSrc: p3PlaylistThumb(playlist, 320),
+            meta: h('span', null, p3CountText(items.length), duration > 0 ? ' · ' + fmtTime(duration) : null),
             actions: h('div', { className: 'mpv3-hero-actions' },
-              h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
-              h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+              h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
+              h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+              h(P3ActionMenu, { label: t('p3.playlistMore'), items: actions }),
               playlist.origin ? h(P3TransferAction, { provider: playlist.origin.provider, id: playlist.origin.id,
                 name: playlist.name, playlist: playlist, items: items }) : null,
-              items.length ? h(Button, { variant: 'ghost', onClick: function () { setEditing(true) } }, t('library.editList')) : null,
               batch.length ? h(Button, { variant: 'ghost', onClick: function () { removeRows(batch) } }, t('p3.removeFromPlaylist') + ' · ' + batch.length) : null,
               missing.length ? h(Button, { variant: 'ghost', disabled: props.library.scanning || props.library.phase !== 'ready',
                 onClick: function () { removeRows(missing, true) } }, t('library.removeMissing', { n: missing.length })) : null,
-              h(Button, { variant: 'ghost', onClick: function () { mpExportPortable(playlist.name, items, playlist.trackPaths.length, playlist.origin) } }, t('transfer.export')),
-              h(Button, { variant: 'ghost', onClick: function () { p3ExportPlaylist(playlist, items) } }, t('library.export')),
-              h(Button, { variant: 'ghost', onClick: function () { p3EditCollectionCover('playlist', playlist.id, items, playlist.name) } }, t('page.replaceCover')),
-              h(IconButton, { icon: 'more', title: t('page.more'), onClick: function () { openP3Playlist('manage', playlist) } }),
               h('div', { className: 'mpv3-hero-search' }, p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length })),
             ),
           }),
@@ -62099,7 +62127,7 @@ window.__ModuleLoader__.load({
      * 本地曲库页：歌单、用户专辑、专辑、歌手、文件夹、统计与最近播放。
      */
     // 歌单网格与添加弹窗共用。命中自定义封面或首张可用封面后就停止读取曲目。
-    function p3PlaylistThumb(playlist) {
+    function p3PlaylistThumb(playlist, size) {
       var saved = p3CollectionImage('playlist', playlist.id)
       if (saved) return saved
       var online
@@ -62114,7 +62142,7 @@ window.__ModuleLoader__.load({
           track = trackByPath(path)
           if (!track?.hasCover) continue
         }
-        var src = trackCoverSrc(track, 160)
+        var src = trackCoverSrc(track, size || 160)
         if (src) return src
       }
       return ''
@@ -64529,126 +64557,118 @@ window.__ModuleLoader__.load({
       p3PlaylistDialogStore.set({ open: false, mode: 'create', playlist: null })
     }
 
+    // 名称与位置同为草稿，沿用 Folia 排列校验。取消和关闭不写入任何排序。
     function P3PlaylistDialog(props) {
-      var state = useStore(p3PlaylistDialogStore)
-      var playlists = useStore(libraryStore).playlists || []
-      var mode = state.mode
-      var playlist = state.playlist
-      var [name, setName] = useState('')
+      var playlist = props.playlist
+      var [name, setName] = useState(playlist?.name || '')
       var [busy, setBusy] = useState(false)
       var [confirmDelete, setConfirmDelete] = useState(false)
-
-      useEffect(function () {
-        if (!state.open) return
-        setName(playlist && playlist.name ? playlist.name : '')
-        setBusy(false)
-        setConfirmDelete(false)
-      }, [state.open, playlist && playlist.id])
-
-      if (!state.open) return null
-
+      var library = useStore(libraryStore)
+      var [ids] = useState(function () {
+        return (library.playlists || []).map(function (row) { return row.id })
+      })
+      var initial = playlist ? ids.indexOf(playlist.id) : -1
+      var [position, setPosition] = useState(initial)
+      var coverLayer = useStore(overlayStore).layers.at(-1)
+      var field = useRef(null)
+      var value = name.trim()
+      var moved = position !== initial
+      var changed = moved || value !== playlist?.name
+      var disabled = busy || !value || !changed
+      var choosingCover = playlist && coverLayer?.kind === 'collectionCover' && coverLayer.props.target?.playlistId === playlist.id
+      useLayoutEffect(function () {
+        if (!choosingCover && !confirmDelete) field.current?.querySelector('input')?.focus({ preventScroll: true })
+      }, [choosingCover, confirmDelete])
+      if (choosingCover) return null
       function close() {
         if (busy) return
-        closeP3Playlist()
+        if (confirmDelete) setConfirmDelete(false)
+        else props.onClose()
       }
-
-      function save() {
-        var value = name.trim()
-        if (value === '' || busy) return
+      async function save() {
+        if (disabled || confirmDelete) return
         setBusy(true)
-        if (mode === 'create') {
-          createPlaylist(value).then(function (created) {
-            setBusy(false)
-            if (!created) return
-            closeP3Playlist()
-            p3OpenPlaylist(created)
-          })
-          return
-        }
-        if (!playlist) { setBusy(false); return }
-        patchPlaylist(playlist.id, { name: value }).then(function (ok) {
-          setBusy(false)
-          if (!ok) return
-          closeP3Playlist()
-          showToast(t('p3.playlistRenamed'))
-        })
+        try {
+          if (!playlist) {
+            var created = await createPlaylist(value)
+            if (created && props.current()) {
+              props.onClose()
+              props.onCreated(created)
+            }
+            return
+          }
+          var patch = { name: value, expectedUpdatedAt: playlist.updatedAt }
+          if (moved) {
+            var order = ids.slice()
+            order.splice(initial, 1)
+            order.splice(position, 0, playlist.id)
+            patch.expectedPlaylistIds = ids
+            patch.orderedPlaylistIds = order
+          }
+          if (await patchPlaylist(playlist.id, patch) && props.current()) {
+            props.onClose()
+            showToast(t(moved ? 'p3.playlistSaved' : 'p3.playlistRenamed'))
+          }
+        } finally { setBusy(false) }
       }
-
-      function remove() {
-        if (!playlist || busy) return
+      async function remove() {
+        if (!playlist || busy || !confirmDelete) return
         setBusy(true)
-        removePlaylist(playlist.id).then(function (ok) {
-          setBusy(false)
-          if (!ok) return
+        try {
+          if (!await removePlaylist(playlist.id) || !props.current()) return
           var snapshot = p3CollectionNavStore.get().snapshot
-          var top = snapshot && snapshot.stack.length > 0 ? snapshot.stack[snapshot.stack.length - 1] : null
-          closeP3Playlist()
-          if (top && top.type === 'playlist' && top.id === playlist.id && top.source === 'local') p3GoBack()
+          var top = snapshot && snapshot.stack.at(-1)
+          props.onClose()
+          if (top?.type === 'playlist' && top.id === playlist.id && top.source === 'local') p3GoBack()
           showToast(t('p3.playlistDeleted'))
-        })
+        } finally { setBusy(false) }
       }
-
-      var title = mode === 'create' ? t('v2.newPlaylist') : confirmDelete ? t('p3.playlistDeleteTitle') : t('p3.playlistManage')
-      var footer = []
-      footer.push(h(Button, { key: 'cancel', variant: 'ghost', onClick: close, disabled: busy }, t('page.cancel')))
-      if (mode === 'manage' && !confirmDelete) {
-        var index = playlists.findIndex(function (row) { return row.id === playlist.id })
-        ;[-1, 1].forEach(function (step) {
-          footer.push(h(Button, { key: 'move' + step, variant: 'ghost', disabled: busy || index < 0 || !playlists[index + step],
-            onClick: async function () {
-              setBusy(true)
-              if (await patchPlaylist(playlist.id, { move: step, expectedUpdatedAt: playlist.updatedAt })) closeP3Playlist()
-              setBusy(false)
-            } }, t(step < 0 ? 'library.moveUp' : 'library.moveDown')))
-        })
-        footer.push(h(Button, { key: 'delete', variant: 'ghost', onClick: function () { setConfirmDelete(true) }, disabled: busy }, t('page.delete')))
+      function step(delta) {
+        var title = t(delta < 0 ? 'library.moveUp' : 'library.moveDown')
+        return h(Button, { variant: 'outline', icon: delta < 0 ? 'chevronUp' : 'chevronDown', title: title, 'aria-label': title,
+          disabled: busy || !ids[position + delta], onClick: function () { setPosition(position + delta) } })
       }
-      if (confirmDelete) {
-        footer.push(h(Button, { key: 'remove', variant: 'primary', onClick: remove, disabled: busy }, t('page.delete')))
-      } else {
-        footer.push(h(Button, {
-          key: 'save',
-          variant: 'primary',
-          disabled: busy || name.trim() === '',
-          onClick: save,
-        }, mode === 'create' ? t('page.create') : t('page.done')))
-      }
-
-      return h(
-        KitModal,
-        { title: title, small: true, onClose: close, footer: footer },
-        confirmDelete
-          ? h('p', { className: 'mp-kit-text' }, t('p3.playlistDeleteConfirm', { name: playlist && playlist.name || '' }))
-          : h('div', { className: 'mpv3-dialog-field' },
-              mode === 'manage' && playlist ? h(Button, { variant: 'ghost', disabled: busy, onClick: function () {
-                close()
-                p3EditCollectionCover('playlist', playlist.id, playlistTracks(playlist), playlist.name)
-              } }, t('page.replaceCover')) : null,
-              h(KitInput, {
-                value: name,
-                placeholder: t('v2.playlistName'),
-                label: t('v2.playlistName'),
-                disabled: busy,
-                onChange: function (value) { setName(value) },
-                onKeyDown: function (event) {
-                  if (event.key === 'Enter') {
-                    event.preventDefault()
-                    save()
-                  }
-                },
-              }),
-            ),
-      )
+      var footer = [
+        h(Button, { key: 'cancel', variant: 'ghost', onClick: close, disabled: busy }, t('page.cancel')),
+        confirmDelete ? h(Button, { key: 'remove', variant: 'primary', onClick: remove, disabled: busy }, t('page.delete'))
+          : h(Button, { key: 'save', variant: 'primary', disabled: disabled, onClick: save },
+            t(busy ? 'sheet.saving' : playlist ? 'page.save' : 'page.create')),
+      ]
+      return h(KitModal, {
+        title: t(!playlist ? 'v2.newPlaylist' : confirmDelete ? 'p3.playlistDeleteTitle' : 'p3.playlistManage'),
+        className: 'mp-playlist-manage', small: true, warning: confirmDelete, onClose: close, footer: footer,
+      }, confirmDelete
+        ? h('p', { className: 'mp-kit-text' }, t('p3.playlistDeleteConfirm', { name: playlist.name }))
+        : h('div', { className: 'mp-playlist-fields', ref: field },
+          playlist ? h('div', { className: 'mp-playlist-summary' },
+            h('span', { className: 'mp-pick-art' }, h(P3Artwork, { src: p3PlaylistThumb(playlist), glyph: 'playlist' })),
+            h('div', { className: 'mp-pick-caption' }, h('strong', { title: playlist.name }, playlist.name), h('span', null, p3CountText(playlist.trackPaths?.length || 0))),
+            h(Button, { variant: 'ghost', disabled: busy, onClick: function () {
+              p3EditCollectionCover('playlist', playlist.id, playlistTracks(playlist), playlist.name)
+            } }, t('page.replaceCover'))) : null,
+          h('div', { className: 'mp-playlist-name' },
+            playlist ? h('span', null, t('v2.playlistName')) : null,
+            h(KitInput, { value: name, label: t('v2.playlistName'), placeholder: t('v2.playlistName'), disabled: busy,
+              inputProps: { maxLength: 80, autoComplete: 'off' }, onChange: setName, onKeyDown: function (event) {
+                if (event.key !== 'Enter' || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+                event.preventDefault()
+                void save()
+              } })),
+          playlist && ids.length > 1 && initial !== -1 ? h('div', { className: 'mp-playlist-position' },
+            h('div', { className: 'mp-pick-caption' }, h('strong', null, t('p3.playlistPosition')),
+              h('span', { role: 'status' }, t('p3.playlistPositionOf', { index: position + 1, n: ids.length }))),
+            step(-1), step(1)) : null,
+          playlist ? h(Button, { className: 'mp-playlist-delete', variant: 'ghost', disabled: busy, icon: 'trash',
+            onClick: function () { setConfirmDelete(true) } }, t('p3.playlistDeleteTitle')) : null))
     }
 
     function P3PlaylistDialogHost() {
       var state = useStore(p3PlaylistDialogStore)
-      return h(P3PlaylistDialog, {
-        open: state.open,
-        mode: state.mode,
-        playlist: state.playlist,
-        onClose: closeP3Playlist,
-      })
+      return state.open ? h(P3PlaylistDialog, {
+        key: state.playlist?.id || 'create', playlist: state.playlist,
+        current: function () { return p3PlaylistDialogStore.get() === state },
+        onClose: closeP3Playlist, onCreated: p3OpenPlaylist,
+      }) : null
     }
 
     // ── src/client/app/brand.js
@@ -65813,7 +65833,7 @@ window.__ModuleLoader__.load({
 
       useEffect(function () {
         function onKey(event) {
-          if (event.defaultPrevented || event.isComposing || event.target?.isContentEditable) return
+          if (event.defaultPrevented || event.isComposing || event.target?.isContentEditable || MP_MODAL_STACK.length) return
           var tag = event.target && event.target.tagName
           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
             if (event.key === 'Escape' && event.target.blur) event.target.blur()
@@ -66041,7 +66061,11 @@ window.__ModuleLoader__.load({
       return h(KitModal, { title: t('batch.saveQueue'), small: true, onClose: function () { if (!busy) props.onClose() },
         footer: h(Button, { variant: 'primary', disabled: disabled, onClick: save }, t('page.save')) },
         h(KitInput, { value: name, label: t('v2.playlistName'), placeholder: t('v2.playlistName'), disabled: busy,
-          onChange: setName, onKeyDown: function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); void save() } } }),
+          inputProps: { maxLength: 80, autoFocus: true }, onChange: setName, onKeyDown: function (event) {
+            if (event.key !== 'Enter' || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+            event.preventDefault()
+            void save()
+          } }),
         h('p', null, count > 5000 ? t('transfer.limit') : t('transfer.summary', {
           local: count - draft.onlineEntries.length, online: draft.onlineEntries.length, skip: draft.skipped,
         })))
@@ -72824,74 +72848,10 @@ window.__ModuleLoader__.load({
       return h('span', { className: 'mp-side-icon' }, icon('note', 16))
     }
     function NewPlaylistDialog(props) {
-      var pair = useState('')
-      var name = pair[0]
-      var setName = pair[1]
-      var busyPair = useState(false)
-      var busy = busyPair[0]
-      var setBusy = busyPair[1]
-
-      function create() {
-        var value = name.trim()
-        if (value === '' || busy) return
-        setBusy(true)
-        createPlaylist(value).then(function (created) {
-          setBusy(false)
-          if (created) {
-            popLayer()
-            p3Navigate('playlist', created.id)
-          }
-        })
-      }
-
-      return h(
-        'div',
-        { className: 'mp-overlay is-on' },
-        h('div', { className: 'mp-scrim', onClick: function () { popLayer() } }),
-        h(
-          'div',
-          { className: 'mp-dialog is-sm', role: 'dialog', 'aria-label': t('v2.newPlaylist') },
-          h(
-            'div',
-            { className: 'mp-d-head' },
-            h('div', { className: 'mp-d-title' }, t('v2.newPlaylist')),
-            h('div', { className: 'mp-spacer' }),
-            h(IconButton, { icon: 'x', title: t('v2.close'), onClick: function () { popLayer() } }),
-          ),
-          h(
-            'div',
-            { className: 'mp-d-body' },
-            h('input', {
-              type: 'text',
-              value: name,
-              placeholder: t('v2.playlistName'),
-              autoFocus: true,
-              style: {
-                height: '32px',
-                padding: '0 10px',
-                borderRadius: '8px',
-                border: '1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.07))',
-                background: 'var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04))',
-                color: 'inherit',
-                font: 'inherit',
-                outline: 'none',
-              },
-              onChange: function (event) {
-                setName(event.target.value)
-              },
-              onKeyDown: function (event) {
-                if (event.key === 'Enter') create()
-              },
-            }),
-          ),
-          h(
-            'div',
-            { className: 'mp-d-foot' },
-            h(Button, { variant: 'ghost', onClick: function () { popLayer() } }, t('page.cancel')),
-            h(Button, { variant: 'primary', disabled: busy, onClick: create }, t('page.create')),
-          ),
-        ),
-      )
+      return h(P3PlaylistDialog, {
+        current: function () { return topLayer() === props.layer },
+        onClose: popLayer, onCreated: function (created) { p3Navigate('playlist', created.id) },
+      })
     }
 
     function apply(ctx) {

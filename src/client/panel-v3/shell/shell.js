@@ -144,7 +144,7 @@ function P3Shell() {
 
   useEffect(function () {
     function onKey(event) {
-      if (event.defaultPrevented || event.isComposing || event.target?.isContentEditable) return
+      if (event.defaultPrevented || event.isComposing || event.target?.isContentEditable || MP_MODAL_STACK.length) return
       var tag = event.target && event.target.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
         if (event.key === 'Escape' && event.target.blur) event.target.blur()

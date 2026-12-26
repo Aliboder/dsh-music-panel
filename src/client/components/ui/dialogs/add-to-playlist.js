@@ -101,7 +101,7 @@ function PlaylistPickerBody(props) {
                 : icon('plus', 16)))
       })) : null,
     ready && props.onCreate ? creating ? h('div', { className: 'mp-pick-create' },
-      h(KitInput, { value: name, disabled: busy, placeholder: t('v2.playlistName'), onChange: setName }),
+      h(KitInput, { value: name, inputProps: props.provider ? undefined : { maxLength: 80 }, disabled: busy, placeholder: t('v2.playlistName'), onChange: setName }),
       h(Button, { variant: 'primary', disabled: busy || !name.trim(), onClick: create }, props.busy === 'creating' ? t('sheet.saving') : t('batch.createAdd')),
       h(IconButton, { icon: 'x', title: t('page.cancel'), disabled: busy, onClick: function () { setName(null) } }))
       : h(Button, { variant: 'outline', icon: 'plus', className: 'mp-pick-new', disabled: busy, onClick: function () { setName(query.trim()) } }, t('v2.newPlaylist'))

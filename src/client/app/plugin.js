@@ -6,74 +6,10 @@ function MusicSideIcon() {
   return h('span', { className: 'mp-side-icon' }, icon('note', 16))
 }
 function NewPlaylistDialog(props) {
-  var pair = useState('')
-  var name = pair[0]
-  var setName = pair[1]
-  var busyPair = useState(false)
-  var busy = busyPair[0]
-  var setBusy = busyPair[1]
-
-  function create() {
-    var value = name.trim()
-    if (value === '' || busy) return
-    setBusy(true)
-    createPlaylist(value).then(function (created) {
-      setBusy(false)
-      if (created) {
-        popLayer()
-        p3Navigate('playlist', created.id)
-      }
-    })
-  }
-
-  return h(
-    'div',
-    { className: 'mp-overlay is-on' },
-    h('div', { className: 'mp-scrim', onClick: function () { popLayer() } }),
-    h(
-      'div',
-      { className: 'mp-dialog is-sm', role: 'dialog', 'aria-label': t('v2.newPlaylist') },
-      h(
-        'div',
-        { className: 'mp-d-head' },
-        h('div', { className: 'mp-d-title' }, t('v2.newPlaylist')),
-        h('div', { className: 'mp-spacer' }),
-        h(IconButton, { icon: 'x', title: t('v2.close'), onClick: function () { popLayer() } }),
-      ),
-      h(
-        'div',
-        { className: 'mp-d-body' },
-        h('input', {
-          type: 'text',
-          value: name,
-          placeholder: t('v2.playlistName'),
-          autoFocus: true,
-          style: {
-            height: '32px',
-            padding: '0 10px',
-            borderRadius: '8px',
-            border: '1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.07))',
-            background: 'var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04))',
-            color: 'inherit',
-            font: 'inherit',
-            outline: 'none',
-          },
-          onChange: function (event) {
-            setName(event.target.value)
-          },
-          onKeyDown: function (event) {
-            if (event.key === 'Enter') create()
-          },
-        }),
-      ),
-      h(
-        'div',
-        { className: 'mp-d-foot' },
-        h(Button, { variant: 'ghost', onClick: function () { popLayer() } }, t('page.cancel')),
-        h(Button, { variant: 'primary', disabled: busy, onClick: create }, t('page.create')),
-      ),
-    ),
-  )
+  return h(P3PlaylistDialog, {
+    current: function () { return topLayer() === props.layer },
+    onClose: popLayer, onCreated: function (created) { p3Navigate('playlist', created.id) },
+  })
 }
 
 function apply(ctx) {

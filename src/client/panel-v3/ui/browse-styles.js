@@ -212,7 +212,7 @@ P3_CSS += `
   .mp-explore-lead .mp-explore-lead-main { flex: auto; max-width: 100%; min-height: 0; }
   .mpv3-hero { padding-block: 16px; }
   .mpv3-hero-actions { gap: 6px; }
-  .mpv3-hero-search { max-width: none; }
+  .mpv3-hero-actions .mpv3-hero-search { max-width: none; flex-basis: 100%; }
   .mpv3-entity-row { gap: 10px; padding-inline-end: 8px; }
   .mpv3-entity-row:not(.mpv3-folder-row) { padding-inline-start: 8px; height: 64px; }
   .mpv3-entity-cover { width: 48px; height: 48px; }

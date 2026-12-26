@@ -48,7 +48,11 @@ function SaveQueueDialog(props) {
   return h(KitModal, { title: t('batch.saveQueue'), small: true, onClose: function () { if (!busy) props.onClose() },
     footer: h(Button, { variant: 'primary', disabled: disabled, onClick: save }, t('page.save')) },
     h(KitInput, { value: name, label: t('v2.playlistName'), placeholder: t('v2.playlistName'), disabled: busy,
-      onChange: setName, onKeyDown: function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); void save() } } }),
+      inputProps: { maxLength: 80, autoFocus: true }, onChange: setName, onKeyDown: function (event) {
+        if (event.key !== 'Enter' || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+        event.preventDefault()
+        void save()
+      } }),
     h('p', null, count > 5000 ? t('transfer.limit') : t('transfer.summary', {
       local: count - draft.onlineEntries.length, online: draft.onlineEntries.length, skip: draft.skipped,
     })))

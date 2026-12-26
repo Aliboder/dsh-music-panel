@@ -77,24 +77,27 @@ function p3TrackMatches(track, query) {
 }
 
 function p3PlaylistSearchRow(props) {
+  function update(value) {
+    if (value.trim() !== props.value.trim() && (selectionStore.get().paths.length || isRangePicking())) clearSelection()
+    props.onChange(value)
+  }
   return h('div', { className: 'mpv3-list-search' },
-    icon('search', 13),
-    h('input', {
-      type: 'search',
-      value: props.value,
-      placeholder: t('p3.playlistSearchPlaceholder'),
-      'aria-label': t('p3.playlistSearchPlaceholder'),
-      autoComplete: 'off',
-      onChange: function (event) { props.onChange(event.target.value) },
+    h(KitInput, {
+      value: props.value, icon: 'search', placeholder: t('p3.playlistSearchPlaceholder'),
+      inputProps: { autoComplete: 'off', role: 'searchbox' }, onChange: update,
+      onKeyDown: function (event) {
+        if (event.key !== 'Escape' || !props.value || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+        event.preventDefault()
+        event.stopPropagation()
+        update('')
+      },
     }),
-    props.loading === true ? h('span', { className: 'mpv3-list-search-hint' }, t('p3.playlistSearchLoading')) : null,
-    props.value !== '' && props.loading !== true
-      ? h('span', { className: 'mpv3-list-search-count' }, props.matched + ' / ' + props.total)
-      : null,
-    props.value !== ''
-      ? h('button', { type: 'button', className: 'mpv3-list-search-clear', title: t('p3.clearSearch'), onClick: function () { props.onChange('') } }, icon('close', 12))
-      : null,
-  )
+    props.loading ? h('span', { role: 'status', title: t('p3.playlistSearchLoading'), 'aria-label': t('p3.playlistSearchLoading') }, h(Spinner)) :
+      props.value.trim() ? h('span', { className: 'mpv3-list-search-count', role: 'status' }, props.matched + ' / ' + props.total) : null,
+    props.value ? h(IconButton, { icon: 'x', title: t('p3.clearSearch'), onClick: function (event) {
+      event.currentTarget.closest('.mpv3-list-search').querySelector('input').focus({ preventScroll: true })
+      update('')
+    } }) : null)
 }
 function P3PlaylistEditor(props) {
   var playlist = props.playlist
@@ -200,7 +203,6 @@ function P3PlaylistPage(props) {
       h(P3Empty, { icon: 'list', title: t('p3.playlistMissing'), actions: h(Button, { variant: 'ghost', onClick: function () { p3GoBack() } }, t('page.back')) }),
     ))
   }
-  var cover = items.find(function (row) { return row.hasCover || row.onlineProvider })
   var shownItems = searchQuery.trim() === '' ? items : items.filter(function (track) { return p3TrackMatches(track, searchQuery) })
   var searching = searchQuery.trim() !== ''
   var batch = shownItems.filter(function (row) { return selected[row.path] })
@@ -221,6 +223,17 @@ function P3PlaylistPage(props) {
         onlyMissing: verify === true, remove: rows.map(function (row) { return row.path }), expectedUpdatedAt: playlist.updatedAt,
       }) } })
   }
+  // Folia GridView 把管理、修复和导出放在菜单里，常用播放操作保持可见。
+  var actions = [
+    { key: 'manage', label: t('p3.playlistManage'), icon: 'edit', run: function () { openP3Playlist('manage', playlist) } },
+    { key: 'cover', label: t('page.replaceCover'), icon: 'disc', run: function () { p3EditCollectionCover('playlist', playlist.id, items, playlist.name) } },
+  ]
+  if (items.length) actions.push(
+    { key: 'order', label: t('library.editList'), icon: 'sort', run: function () { setEditing(true) } },
+    { key: 'exports', separator: true },
+    { key: 'folia', label: t('transfer.export'), icon: 'download', run: function () { mpExportPortable(playlist.name, items, playlist.trackPaths.length, playlist.origin) } },
+    { key: 'm3u', label: t('library.export'), icon: 'download', run: function () { p3ExportPlaylist(playlist, items) } })
+  var duration = items.reduce(function (sum, row) { return row.durationSec > 0 ? sum + Number(row.durationSec) : NaN }, 0)
   function removeOne(row) { removeRows([row]) }
   removeOne.batch = removeRows
   removeOne.label = t('p3.removeFromPlaylist')
@@ -232,21 +245,17 @@ function P3PlaylistPage(props) {
       h(P3Hero, {
         eyebrow: t('v2.playlist'),
         title: playlist.name,
-        coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(cover, 320)),
-        meta: h('span', null, p3CountText(items.length)),
+        coverSrc: p3PlaylistThumb(playlist, 320),
+        meta: h('span', null, p3CountText(items.length), duration > 0 ? ' · ' + fmtTime(duration) : null),
         actions: h('div', { className: 'mpv3-hero-actions' },
-          h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
-          h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+          h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
+          h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+          h(P3ActionMenu, { label: t('p3.playlistMore'), items: actions }),
           playlist.origin ? h(P3TransferAction, { provider: playlist.origin.provider, id: playlist.origin.id,
             name: playlist.name, playlist: playlist, items: items }) : null,
-          items.length ? h(Button, { variant: 'ghost', onClick: function () { setEditing(true) } }, t('library.editList')) : null,
           batch.length ? h(Button, { variant: 'ghost', onClick: function () { removeRows(batch) } }, t('p3.removeFromPlaylist') + ' · ' + batch.length) : null,
           missing.length ? h(Button, { variant: 'ghost', disabled: props.library.scanning || props.library.phase !== 'ready',
             onClick: function () { removeRows(missing, true) } }, t('library.removeMissing', { n: missing.length })) : null,
-          h(Button, { variant: 'ghost', onClick: function () { mpExportPortable(playlist.name, items, playlist.trackPaths.length, playlist.origin) } }, t('transfer.export')),
-          h(Button, { variant: 'ghost', onClick: function () { p3ExportPlaylist(playlist, items) } }, t('library.export')),
-          h(Button, { variant: 'ghost', onClick: function () { p3EditCollectionCover('playlist', playlist.id, items, playlist.name) } }, t('page.replaceCover')),
-          h(IconButton, { icon: 'more', title: t('page.more'), onClick: function () { openP3Playlist('manage', playlist) } }),
           h('div', { className: 'mpv3-hero-search' }, p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length })),
         ),
       }),

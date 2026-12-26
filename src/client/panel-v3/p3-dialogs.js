@@ -12,124 +12,116 @@ function closeP3Playlist() {
   p3PlaylistDialogStore.set({ open: false, mode: 'create', playlist: null })
 }
 
+// 名称与位置同为草稿，沿用 Folia 排列校验。取消和关闭不写入任何排序。
 function P3PlaylistDialog(props) {
-  var state = useStore(p3PlaylistDialogStore)
-  var playlists = useStore(libraryStore).playlists || []
-  var mode = state.mode
-  var playlist = state.playlist
-  var [name, setName] = useState('')
+  var playlist = props.playlist
+  var [name, setName] = useState(playlist?.name || '')
   var [busy, setBusy] = useState(false)
   var [confirmDelete, setConfirmDelete] = useState(false)
-
-  useEffect(function () {
-    if (!state.open) return
-    setName(playlist && playlist.name ? playlist.name : '')
-    setBusy(false)
-    setConfirmDelete(false)
-  }, [state.open, playlist && playlist.id])
-
-  if (!state.open) return null
-
+  var library = useStore(libraryStore)
+  var [ids] = useState(function () {
+    return (library.playlists || []).map(function (row) { return row.id })
+  })
+  var initial = playlist ? ids.indexOf(playlist.id) : -1
+  var [position, setPosition] = useState(initial)
+  var coverLayer = useStore(overlayStore).layers.at(-1)
+  var field = useRef(null)
+  var value = name.trim()
+  var moved = position !== initial
+  var changed = moved || value !== playlist?.name
+  var disabled = busy || !value || !changed
+  var choosingCover = playlist && coverLayer?.kind === 'collectionCover' && coverLayer.props.target?.playlistId === playlist.id
+  useLayoutEffect(function () {
+    if (!choosingCover && !confirmDelete) field.current?.querySelector('input')?.focus({ preventScroll: true })
+  }, [choosingCover, confirmDelete])
+  if (choosingCover) return null
   function close() {
     if (busy) return
-    closeP3Playlist()
+    if (confirmDelete) setConfirmDelete(false)
+    else props.onClose()
   }
-
-  function save() {
-    var value = name.trim()
-    if (value === '' || busy) return
+  async function save() {
+    if (disabled || confirmDelete) return
     setBusy(true)
-    if (mode === 'create') {
-      createPlaylist(value).then(function (created) {
-        setBusy(false)
-        if (!created) return
-        closeP3Playlist()
-        p3OpenPlaylist(created)
-      })
-      return
-    }
-    if (!playlist) { setBusy(false); return }
-    patchPlaylist(playlist.id, { name: value }).then(function (ok) {
-      setBusy(false)
-      if (!ok) return
-      closeP3Playlist()
-      showToast(t('p3.playlistRenamed'))
-    })
+    try {
+      if (!playlist) {
+        var created = await createPlaylist(value)
+        if (created && props.current()) {
+          props.onClose()
+          props.onCreated(created)
+        }
+        return
+      }
+      var patch = { name: value, expectedUpdatedAt: playlist.updatedAt }
+      if (moved) {
+        var order = ids.slice()
+        order.splice(initial, 1)
+        order.splice(position, 0, playlist.id)
+        patch.expectedPlaylistIds = ids
+        patch.orderedPlaylistIds = order
+      }
+      if (await patchPlaylist(playlist.id, patch) && props.current()) {
+        props.onClose()
+        showToast(t(moved ? 'p3.playlistSaved' : 'p3.playlistRenamed'))
+      }
+    } finally { setBusy(false) }
   }
-
-  function remove() {
-    if (!playlist || busy) return
+  async function remove() {
+    if (!playlist || busy || !confirmDelete) return
     setBusy(true)
-    removePlaylist(playlist.id).then(function (ok) {
-      setBusy(false)
-      if (!ok) return
+    try {
+      if (!await removePlaylist(playlist.id) || !props.current()) return
       var snapshot = p3CollectionNavStore.get().snapshot
-      var top = snapshot && snapshot.stack.length > 0 ? snapshot.stack[snapshot.stack.length - 1] : null
-      closeP3Playlist()
-      if (top && top.type === 'playlist' && top.id === playlist.id && top.source === 'local') p3GoBack()
+      var top = snapshot && snapshot.stack.at(-1)
+      props.onClose()
+      if (top?.type === 'playlist' && top.id === playlist.id && top.source === 'local') p3GoBack()
       showToast(t('p3.playlistDeleted'))
-    })
+    } finally { setBusy(false) }
   }
-
-  var title = mode === 'create' ? t('v2.newPlaylist') : confirmDelete ? t('p3.playlistDeleteTitle') : t('p3.playlistManage')
-  var footer = []
-  footer.push(h(Button, { key: 'cancel', variant: 'ghost', onClick: close, disabled: busy }, t('page.cancel')))
-  if (mode === 'manage' && !confirmDelete) {
-    var index = playlists.findIndex(function (row) { return row.id === playlist.id })
-    ;[-1, 1].forEach(function (step) {
-      footer.push(h(Button, { key: 'move' + step, variant: 'ghost', disabled: busy || index < 0 || !playlists[index + step],
-        onClick: async function () {
-          setBusy(true)
-          if (await patchPlaylist(playlist.id, { move: step, expectedUpdatedAt: playlist.updatedAt })) closeP3Playlist()
-          setBusy(false)
-        } }, t(step < 0 ? 'library.moveUp' : 'library.moveDown')))
-    })
-    footer.push(h(Button, { key: 'delete', variant: 'ghost', onClick: function () { setConfirmDelete(true) }, disabled: busy }, t('page.delete')))
+  function step(delta) {
+    var title = t(delta < 0 ? 'library.moveUp' : 'library.moveDown')
+    return h(Button, { variant: 'outline', icon: delta < 0 ? 'chevronUp' : 'chevronDown', title: title, 'aria-label': title,
+      disabled: busy || !ids[position + delta], onClick: function () { setPosition(position + delta) } })
   }
-  if (confirmDelete) {
-    footer.push(h(Button, { key: 'remove', variant: 'primary', onClick: remove, disabled: busy }, t('page.delete')))
-  } else {
-    footer.push(h(Button, {
-      key: 'save',
-      variant: 'primary',
-      disabled: busy || name.trim() === '',
-      onClick: save,
-    }, mode === 'create' ? t('page.create') : t('page.done')))
-  }
-
-  return h(
-    KitModal,
-    { title: title, small: true, onClose: close, footer: footer },
-    confirmDelete
-      ? h('p', { className: 'mp-kit-text' }, t('p3.playlistDeleteConfirm', { name: playlist && playlist.name || '' }))
-      : h('div', { className: 'mpv3-dialog-field' },
-          mode === 'manage' && playlist ? h(Button, { variant: 'ghost', disabled: busy, onClick: function () {
-            close()
-            p3EditCollectionCover('playlist', playlist.id, playlistTracks(playlist), playlist.name)
-          } }, t('page.replaceCover')) : null,
-          h(KitInput, {
-            value: name,
-            placeholder: t('v2.playlistName'),
-            label: t('v2.playlistName'),
-            disabled: busy,
-            onChange: function (value) { setName(value) },
-            onKeyDown: function (event) {
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                save()
-              }
-            },
-          }),
-        ),
-  )
+  var footer = [
+    h(Button, { key: 'cancel', variant: 'ghost', onClick: close, disabled: busy }, t('page.cancel')),
+    confirmDelete ? h(Button, { key: 'remove', variant: 'primary', onClick: remove, disabled: busy }, t('page.delete'))
+      : h(Button, { key: 'save', variant: 'primary', disabled: disabled, onClick: save },
+        t(busy ? 'sheet.saving' : playlist ? 'page.save' : 'page.create')),
+  ]
+  return h(KitModal, {
+    title: t(!playlist ? 'v2.newPlaylist' : confirmDelete ? 'p3.playlistDeleteTitle' : 'p3.playlistManage'),
+    className: 'mp-playlist-manage', small: true, warning: confirmDelete, onClose: close, footer: footer,
+  }, confirmDelete
+    ? h('p', { className: 'mp-kit-text' }, t('p3.playlistDeleteConfirm', { name: playlist.name }))
+    : h('div', { className: 'mp-playlist-fields', ref: field },
+      playlist ? h('div', { className: 'mp-playlist-summary' },
+        h('span', { className: 'mp-pick-art' }, h(P3Artwork, { src: p3PlaylistThumb(playlist), glyph: 'playlist' })),
+        h('div', { className: 'mp-pick-caption' }, h('strong', { title: playlist.name }, playlist.name), h('span', null, p3CountText(playlist.trackPaths?.length || 0))),
+        h(Button, { variant: 'ghost', disabled: busy, onClick: function () {
+          p3EditCollectionCover('playlist', playlist.id, playlistTracks(playlist), playlist.name)
+        } }, t('page.replaceCover'))) : null,
+      h('div', { className: 'mp-playlist-name' },
+        playlist ? h('span', null, t('v2.playlistName')) : null,
+        h(KitInput, { value: name, label: t('v2.playlistName'), placeholder: t('v2.playlistName'), disabled: busy,
+          inputProps: { maxLength: 80, autoComplete: 'off' }, onChange: setName, onKeyDown: function (event) {
+            if (event.key !== 'Enter' || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+            event.preventDefault()
+            void save()
+          } })),
+      playlist && ids.length > 1 && initial !== -1 ? h('div', { className: 'mp-playlist-position' },
+        h('div', { className: 'mp-pick-caption' }, h('strong', null, t('p3.playlistPosition')),
+          h('span', { role: 'status' }, t('p3.playlistPositionOf', { index: position + 1, n: ids.length }))),
+        step(-1), step(1)) : null,
+      playlist ? h(Button, { className: 'mp-playlist-delete', variant: 'ghost', disabled: busy, icon: 'trash',
+        onClick: function () { setConfirmDelete(true) } }, t('p3.playlistDeleteTitle')) : null))
 }
 
 function P3PlaylistDialogHost() {
   var state = useStore(p3PlaylistDialogStore)
-  return h(P3PlaylistDialog, {
-    open: state.open,
-    mode: state.mode,
-    playlist: state.playlist,
-    onClose: closeP3Playlist,
-  })
+  return state.open ? h(P3PlaylistDialog, {
+    key: state.playlist?.id || 'create', playlist: state.playlist,
+    current: function () { return p3PlaylistDialogStore.get() === state },
+    onClose: closeP3Playlist, onCreated: p3OpenPlaylist,
+  }) : null
 }

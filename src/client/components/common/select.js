@@ -74,6 +74,10 @@ function beginRangePick() {
   showToast(t('v2.rangePickHint'))
 }
 
+function isRangePicking() {
+  return rangePick.active
+}
+
 function cancelRangePick() {
   rangePick.active = false
   rangePick.anchor = ''

@@ -138,7 +138,7 @@ function P3ActionMenu(props) {
     if (item && !item.disabled) item.run()
   }
   return h('div', { className: 'mpv3-menu-anchor', ref: anchor },
-    h(Button, { variant: 'toolbar', icon: 'more', title: props.label, 'aria-label': props.label,
+    h(Button, { variant: 'ghost', icon: 'more', title: props.label, 'aria-label': props.label,
       'aria-expanded': open, 'aria-haspopup': 'menu', onClick: function () { setOpen(!open) } }),
     host ? h(host, {
       open: open, anchorRef: anchor, portal: true, align: 'end', autoFocus: true,

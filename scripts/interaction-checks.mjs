@@ -112,9 +112,12 @@ export async function checkPlaylistPickers(page) {
   await page.keyboard.press('Enter')
   await page.waitForFunction(() => window.pickFinish !== undefined)
   assert.ok(await rows.first().isDisabled())
-  await page.evaluate(() => { settingsTab('library'); pickFinish() })
-  await page.locator('.mp-sheet-body').waitFor()
-  assert.equal(await page.evaluate(() => panel.overlayStore.get().layers.at(-1)?.kind),'settings')
+  await page.evaluate(() => {
+    panel.overlayStore.set({layers:[{kind:'confirm',props:{title:'新的操作', text:'另一个弹窗'}}]})
+    pickFinish()
+  })
+  await page.getByText('另一个弹窗',{exact:true}).waitFor()
+  assert.equal(await page.evaluate(() => panel.overlayStore.get().layers.at(-1)?.kind),'confirm')
   await page.evaluate(() => startPicker(true))
   const retry = picker.locator('.mp-pick-problem button')
   await retry.waitFor()
@@ -132,4 +135,81 @@ export async function checkPlaylistPickers(page) {
   assert.equal(await page.evaluate(() => pickPosts.length),1)
   await page.evaluate(() => stopPickCheck())
   await picker.waitFor({state:'detached'})
+}
+
+// 在窄窗从歌单进管理。确认取消和中文输入法不会写入，改名和移动只保存一次。
+export async function checkPlaylistHeader(page) {
+  await page.setViewportSize({width:345,height:640})
+  await page.evaluate(() => {
+    browse(['local','playlist','list'])
+    const p = panel
+    const before = window.fetch
+    const {playlists} = p.libraryStore.get()
+    const rows = [{...playlists[0], updatedAt:6}, {id:'two',name:'二',trackPaths:[]}, {id:'three',name:'三',trackPaths:[]}]
+    p.libraryStore.set({playlists: rows})
+    window.listChanges = []
+    window.fetch = async (url, init) => {
+      const path = new URL(url,location.href).pathname
+      if (path.endsWith('/playlists/list') && init?.method) {
+        listChanges.push({method:init.method, body:init.body && JSON.parse(init.body)})
+        return Response.json({ok:true})
+      }
+      if (path.endsWith('/playlists')) return Response.json({ok:true, playlists:rows})
+      return before(url,init)
+    }
+    window.endHeaderTest = () => {
+      window.fetch = before
+      p.libraryStore.set({ playlists })
+    }
+  })
+  const filter = page.locator('.mpv3-list-search input')
+  const first = page.locator('.mpv3-row').first()
+  await first.click({modifiers:['Control']})
+  await first.press('Escape')
+  assert.deepEqual(await page.evaluate(() => panel.selectionStore.get().paths), [])
+  await first.click({modifiers:['Control']})
+  await filter.fill('ZZZ')
+  await page.locator('.mpv3-list-search-count').filter({hasText:'0 /'}).waitFor()
+  assert.deepEqual(await page.evaluate(() => panel.selectionStore.get().paths), [])
+  await filter.press('Escape')
+  assert.equal(await filter.inputValue(),'')
+  assert.ok(await filter.evaluate(e => e === document.activeElement))
+  await filter.fill('1')
+  await page.locator('.mpv3-list-search button').click()
+  assert.ok(await filter.evaluate(e => e === document.activeElement && !e.value))
+  const menu = page.getByRole('button',{name:'更多歌单操作'})
+  const dialog = page.locator('.mp-playlist-manage')
+  const input = dialog.locator('input')
+  const button = name => dialog.getByRole('button',{name,exact:true})
+  const open = async () => {
+    await menu.click()
+    await page.getByRole('menuitem',{name:'调整顺序与修复'}).waitFor()
+    await page.getByRole('menuitem',{name:'管理歌单'}).click()
+    await input.waitFor()
+    assert.equal(await button('上移').isDisabled(),true)
+    assert.equal(await button('保存').isDisabled(),true)
+    assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
+      [...el.querySelectorAll('button')].every(b => b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1)))
+  }
+  await open()
+  await button('下移').click()
+  await input.fill('改名草稿')
+  await input.dispatchEvent('keydown',{key:'Enter',isComposing:true,bubbles:true})
+  await dialog.locator('.mp-playlist-delete').click()
+  await button('取消').click()
+  assert.equal(await input.inputValue(),'改名草稿')
+  await button('取消').click()
+  await dialog.waitFor({state:'detached'})
+  assert.deepEqual(await page.evaluate(() => listChanges), [])
+  await open()
+  await button('下移').click()
+  await button('下移').click()
+  assert.ok(await button('下移').isDisabled())
+  await input.fill('  新歌单  ')
+  await input.press('Enter')
+  await dialog.waitFor({state:'detached'})
+  assert.deepEqual(await page.evaluate(() => listChanges), [{
+    method:'PATCH', body:{name:'新歌单',expectedUpdatedAt:6, expectedPlaylistIds:['list','two','three'],orderedPlaylistIds:['two','three','list']},
+  }])
+  await page.evaluate(() => endHeaderTest())
 }
