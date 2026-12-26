@@ -107,8 +107,7 @@ function P3CollectionSearch(props) {
   if (kind === 'song') results = h(P3SearchPage, props)
   else if (kind === 'album' && source === 'local') results = h(P3AlbumsPage, props)
   else if (kind === 'playlist' && ownLists) {
-    var online = props.online.playlistsProvider === source ? props.online : Object.assign({}, props.online, { playlists: [] })
-    results = h(P3PlaylistsPage, Object.assign({}, props, { online: online, filterName: query }))
+    results = h(P3PlaylistsPage, Object.assign({}, props, { filterName: query }))
   } else results = h(P3SearchAlbumsPage, Object.assign({}, props, { playlists: kind === 'playlist', key: kind + '|' + query }))
   return h(React.Fragment, null,
     h('div', { className: 'mpv3-viewbar' }, h(KitSegmentedTabs, {

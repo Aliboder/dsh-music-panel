@@ -104,7 +104,9 @@ function P3Shell() {
 
   useEffect(function () {
     if (route.source !== 'local') {
-      if (onlineStore.get().provider !== route.source) closeOnlinePlaylist()
+      var previous = onlineStore.get()
+      if (previous.playlistsProvider && previous.playlistsProvider !== route.source) clearMyPlaylists()
+      if (previous.provider !== route.source) closeOnlinePlaylist()
       onlineStore.set({ provider: route.source })
       void loadProviders()
       // Do not ask for playlists before the provider is hydrated: at app start the

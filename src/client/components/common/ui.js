@@ -171,7 +171,7 @@ function navGroupsFor(source, favoritesCount) {
   var library = libraryStore.get()
   if (isOnlineSource(source)) {
     var online = onlineStore.get()
-    var playlists = sortOnlinePlaylists(online.playlists || [])
+    var playlists = sortOnlinePlaylists(myPlaylistsFor(online, source) || [])
     var signedIn = (online.providers[source] || {}).loggedIn === true
     // Navidrome can enumerate a whole library, so it gets the same browse shape
     // as the local library — songs, artists, albums. Artist and album rows open

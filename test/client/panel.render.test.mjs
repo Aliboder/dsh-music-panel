@@ -627,6 +627,42 @@ assert.ok(classesOf(onlineSearch).has('mpv3-search-artist'), 'online search puts
 assert.ok(textOf(onlineSearch).includes('歌单') && textOf(onlineSearch).includes('专辑'), 'supported search kinds are discoverable')
 assert.ok(textOf(onlineSearch).includes('Online Song'), 'online song search renders results')
 
+// 路由已切换，外壳的 effect 尚未运行。上一来源的歌单、数量和请求状态都不能穿过首帧。
+{
+  const before = internals.onlineStore.get()
+  const signed = { loggedIn: true, status: 'authenticated', capabilities: { userPlaylists: true } }
+  const guest = { loggedIn: false, status: 'anonymous', configured: true, capabilities: signed.capabilities }
+  const providers = { netease: signed, qq: signed, fnmusic: guest, navidrome: { ...guest, configured: false } }
+  const old = { provider: 'netease', id: '1', name: 'Private list', trackCount: 269 }
+  const page = source => internals.P3PageSwitch({
+    route: { source, page: 'playlists' }, prefs: internals.prefsStore.get(),
+    library: internals.libraryStore.get(), online: internals.onlineStore.get(),
+  })
+  try {
+    internals.onlineStore.set({ providers, providersPhase: 'ready', provider: 'netease',
+      playlistsProvider: 'netease', playlistsPhase: 'ready', playlists: [old] })
+    assert.match(textOf(page('netease')), /Private list/)
+    for (const source of ['fnmusic', 'navidrome']) {
+      assert.doesNotMatch(textOf(page(source)), /Private list|1 个歌单/)
+      assert.match(textOf(page(source)), /登录后查看我的歌单/)
+    }
+    assert.ok(classesOf(page('qq')).has('mpv3-skeleton-list'))
+    assert.doesNotMatch(textOf(page('qq')), /Private list|1 个歌单/)
+    assert.doesNotMatch(JSON.stringify(internals.navGroupsFor('qq', 0)), /Private list/)
+    assert.match(textOf(page('local')), /Commute/)
+    internals.onlineStore.set({ playlists: [], playlistsPhase: 'loading' })
+    assert.match(textOf(page('fnmusic')), /登录后查看我的歌单/)
+    internals.onlineStore.set({ playlistsPhase: 'error', error: 'old provider failed' })
+    assert.ok(classesOf(page('qq')).has('mpv3-skeleton-list'))
+    internals.onlineStore.set({ playlistsProvider: 'fnmusic', playlists: [old], playlistsPhase: 'ready' })
+    assert.match(textOf(page('fnmusic')), /登录后查看我的歌单/)
+    internals.onlineStore.set({ providers: { ...providers, fnmusic: { ...guest, status: 'unknown', hydration: 'loading' } } })
+    assert.ok(classesOf(page('fnmusic')).has('mpv3-skeleton-list'))
+  } finally {
+    internals.onlineStore.set(before)
+  }
+}
+
 // Exercise the generated client and the actual row + hero callbacks, including a stale
 // response from the platform after the write. No live account or platform is used.
 {

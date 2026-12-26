@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "3ac2de16acdd"
+    var CLIENT_BUILD = "3c3e429ca829"
 
     // ── src/client/app/runtime.js
     /**
@@ -31397,7 +31397,7 @@ window.__ModuleLoader__.load({
       var library = libraryStore.get()
       if (isOnlineSource(source)) {
         var online = onlineStore.get()
-        var playlists = sortOnlinePlaylists(online.playlists || [])
+        var playlists = sortOnlinePlaylists(myPlaylistsFor(online, source) || [])
         var signedIn = (online.providers[source] || {}).loggedIn === true
         // Navidrome can enumerate a whole library, so it gets the same browse shape
         // as the local library — songs, artists, albums. Artist and album rows open
@@ -40518,11 +40518,36 @@ window.__ModuleLoader__.load({
      * 在线歌单：分页缓存、预取、打开/关闭与滚动加载。
      */
 
+    // 对齐 Folia accounts[providerId]。路由在外壳 effect 之前就会渲染，不能直接读上一个平台的歌单。
+    function playlistAccountReady(state, provider) {
+      var info = state.providers[provider]
+      return !!info && info.loggedIn === true && info.status !== 'unknown' && info.hydration !== 'loading'
+    }
+
+    // null 表示当前来源尚无可读的歌单快照，[] 表示该来源的列表为空。
+    function myPlaylistsFor(state, provider) {
+      return state.playlistsProvider === provider && playlistAccountReady(state, provider) ? state.playlists : null
+    }
+
+    function clearMyPlaylists() {
+      playlistLoadToken += 1
+      if (playlistRetryTimer !== null) clearTimeout(playlistRetryTimer)
+      playlistRetryTimer = null
+      playlistRetryCount = 0
+      onlineStore.set({ playlists: [], playlistsPhase: 'idle', playlistsRefreshing: false, playlistsProvider: '', authExpired: '' })
+    }
+
     async function loadMyPlaylists(provider) {
-      var target = provider || onlineStore.get().provider
-      var token = (playlistLoadToken += 1)
       var snapshot = onlineStore.get()
-      var keep = snapshot.playlistsProvider === target && (snapshot.playlists || []).length > 0
+      var target = provider || snapshot.provider
+      if (snapshot.provider !== target || !playlistAccountReady(snapshot, target)) return
+      var owner = onlineAccountSession(target)
+      var token = (playlistLoadToken += 1)
+      function isCurrent() {
+        var state = onlineStore.get()
+        return token === playlistLoadToken && state.provider === target && state.playlistsProvider === target && onlineSessionCurrent(owner)
+      }
+      var keep = snapshot.playlistsProvider === target && snapshot.playlists.length > 0
       onlineStore.set(
         keep
           ? { playlistsPhase: 'ready', playlistsRefreshing: true, playlistsProvider: target, error: '' }
@@ -40530,7 +40555,7 @@ window.__ModuleLoader__.load({
       )
       try {
         var body = await getJson(API + 'online/my-playlists?provider=' + encodeURIComponent(target))
-        if (token !== playlistLoadToken) return
+        if (!isCurrent()) return
         var incoming = Array.isArray(body.playlists) ? body.playlists : []
         playlistRetryCount = 0
         if (playlistRetryTimer !== null) {
@@ -40547,7 +40572,7 @@ window.__ModuleLoader__.load({
           authExpired: '',
         })
       } catch (error) {
-        if (token !== playlistLoadToken) return
+        if (!isCurrent()) return
         var state = onlineStore.get()
         if (state.playlistsProvider === target && (state.playlists || []).length > 0) {
           // Stale-while-revalidate: keep the last good list visible.
@@ -40569,13 +40594,11 @@ window.__ModuleLoader__.load({
           })
           // At app start the provider's session may still be restoring when the first
           // collection read lands. Retry twice automatically; the manual button remains.
-          var info = (onlineStore.get().providers || {})[target] || {}
-          if (info.loggedIn === true && info.status !== 'unknown' && info.hydration !== 'loading'
-            && playlistRetryTimer === null && playlistRetryCount < 2) {
+          if (playlistAccountReady(state, target) && playlistRetryTimer === null && playlistRetryCount < 2) {
             playlistRetryCount += 1
             playlistRetryTimer = setTimeout(function () {
               playlistRetryTimer = null
-              if (onlineStore.get().provider === target) void loadMyPlaylists(target)
+              if (isCurrent()) void loadMyPlaylists(target)
             }, 1200 * playlistRetryCount)
           }
         }
@@ -40663,10 +40686,7 @@ window.__ModuleLoader__.load({
       invalidatePlaylistPages(provider)
       var state = onlineStore.get()
       if (state.provider === provider) closeOnlinePlaylist()
-      if (state.playlistsProvider === provider) {
-        playlistLoadToken += 1
-        onlineStore.set({ playlists: [], playlistsPhase: 'idle', playlistsRefreshing: false, playlistsProvider: '' })
-      }
+      if (state.playlistsProvider === provider) clearMyPlaylists()
     }
 
     function refreshAccountLikedList(provider) {
@@ -56060,8 +56080,8 @@ window.__ModuleLoader__.load({
                   finishedRef.current = true
                   stop('success')
                   resetOnlineAccountData(onlineStore.get().providers[provider]?.loggedIn ? provider : null)
+                  // 外壳在当前账号确认后统一读取歌单，避免与恢复登录态并发。
                   void loadProviders()
-                  void loadMyPlaylists(provider)
                   showToast(t('online.loginSuccess'))
                   popLayer()
                   return
@@ -60225,9 +60245,8 @@ window.__ModuleLoader__.load({
       } else if (page === 'folders') {
         count = p3LocalFolders(library).length + ' ' + t('p3.unitFolder')
       } else if (page === 'playlists') {
-        count = source === 'local'
-          ? (library.playlists || []).length + ' ' + t('p3.unitPlaylist')
-          : (onlineStore.get().playlists || []).length + ' ' + t('p3.unitPlaylist')
+        var lists = source === 'local' ? library.playlists : myPlaylistsFor(online, source)
+        if (lists && (source === 'local' || online.playlistsPhase === 'ready')) count = lists.length + ' ' + t('p3.unitPlaylist')
       } else if (page === 'stats') {
         count = ''
       } else if (page === 'recent') {
@@ -60755,46 +60774,10 @@ window.__ModuleLoader__.load({
         if (playlist && playlist.isLike === true) return 'heart'
         return 'list'
       }
-      var local = (props.library.playlists || []).map(function (playlist) {
-        var tracks = playlistTracks(playlist)
-        return {
-          id: playlist.id,
-          name: playlist.name,
-          subtitle: tracks.length + ' ' + t('p3.unitSong'),
-          coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(tracks.find(function (row) { return row.hasCover || row.onlineProvider }), 320)),
-          glyph: playlistGlyph(playlist),
-          playlist: playlist,
-        }
-      })
-      var online = sortOnlinePlaylists(props.online.playlists || []).map(function (playlist) {
-        return {
-          id: playlist.id,
-          name: playlist.name || '',
-          subtitle: playlist.listeningRank && playlist.trackCount == null ? playlist.creator : (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
-          coverSrc: playlist.listeningRank ? (playlist.cover ? API + 'online/cover?url=' + encodeURIComponent(playlist.cover) : '') : p3OnlineCover(playlist, source, 'playlist'),
-          glyph: playlistGlyph(playlist),
-          playlist: playlist,
-        }
-      })
-      var items = source === 'local' ? local : online
-      if (props.filterName) items = items.filter(function (row) {
-        return String(row.name || '').toLowerCase().includes(props.filterName.toLowerCase())
-      })
-      if (source !== 'local' && items.length === 0 && props.online.playlistsPhase === 'loading') {
-        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 6 }))
-      }
-      if (source !== 'local' && items.length === 0 && props.online.playlistsPhase === 'error' && p3SourceLoggedIn(source)) {
-        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-          p3FailureEmpty({ source: source, error: props.online.error, retry: function () { void loadMyPlaylists(source) } }),
-        )
-      }
-      if (source !== 'local' && p3SourceChecking(source) && items.length === 0) {
-        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-          h(P3Skeleton, { count: 6 }),
-        )
-      }
-      if (source !== 'local' && !p3SourceLoggedIn(source) && items.length === 0) {
-        return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+      var local = source === 'local'
+      var checking = !local && p3SourceChecking(source)
+      if (!local && !checking && !p3SourceLoggedIn(source)) {
+        return h(P3GridPage, props,
           h(P3Empty, {
             icon: 'user',
             title: t('p3.loginForPlaylists'),
@@ -60809,6 +60792,39 @@ window.__ModuleLoader__.load({
           }),
         )
       }
+      var lists = local ? props.library.playlists || [] : myPlaylistsFor(props.online, source)
+      var phase = local ? 'ready' : props.online.playlistsPhase
+      if (checking || !lists || phase === 'loading' || phase === 'idle') {
+        return h(P3GridPage, props, h(P3Skeleton, { count: 6 }))
+      }
+      if (phase === 'error') {
+        return h(P3GridPage, props,
+          p3FailureEmpty({ source: source, error: props.online.error, retry: function () { void loadMyPlaylists(source) } }),
+        )
+      }
+      var items = local ? lists.map(function (playlist) {
+        var tracks = playlistTracks(playlist)
+        return {
+          id: playlist.id,
+          name: playlist.name,
+          subtitle: tracks.length + ' ' + t('p3.unitSong'),
+          coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(tracks.find(function (row) { return row.hasCover || row.onlineProvider }), 320)),
+          glyph: playlistGlyph(playlist),
+          playlist: playlist,
+        }
+      }) : sortOnlinePlaylists(lists).map(function (playlist) {
+        return {
+          id: playlist.id,
+          name: playlist.name || '',
+          subtitle: playlist.listeningRank && playlist.trackCount == null ? playlist.creator : (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
+          coverSrc: playlist.listeningRank ? (playlist.cover ? API + 'online/cover?url=' + encodeURIComponent(playlist.cover) : '') : p3OnlineCover(playlist, source, 'playlist'),
+          glyph: playlistGlyph(playlist),
+          playlist: playlist,
+        }
+      })
+      if (props.filterName) items = items.filter(function (row) {
+        return String(row.name || '').toLowerCase().includes(props.filterName.toLowerCase())
+      })
       return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs,
         actions: source === 'local' ? h(P3ImportPlaylist, { tracks: props.library.tracks || [] }) : null },
         items.length === 0
@@ -62724,8 +62740,7 @@ window.__ModuleLoader__.load({
       if (kind === 'song') results = h(P3SearchPage, props)
       else if (kind === 'album' && source === 'local') results = h(P3AlbumsPage, props)
       else if (kind === 'playlist' && ownLists) {
-        var online = props.online.playlistsProvider === source ? props.online : Object.assign({}, props.online, { playlists: [] })
-        results = h(P3PlaylistsPage, Object.assign({}, props, { online: online, filterName: query }))
+        results = h(P3PlaylistsPage, Object.assign({}, props, { filterName: query }))
       } else results = h(P3SearchAlbumsPage, Object.assign({}, props, { playlists: kind === 'playlist', key: kind + '|' + query }))
       return h(React.Fragment, null,
         h('div', { className: 'mpv3-viewbar' }, h(KitSegmentedTabs, {
@@ -64320,7 +64335,9 @@ window.__ModuleLoader__.load({
 
       useEffect(function () {
         if (route.source !== 'local') {
-          if (onlineStore.get().provider !== route.source) closeOnlinePlaylist()
+          var previous = onlineStore.get()
+          if (previous.playlistsProvider && previous.playlistsProvider !== route.source) clearMyPlaylists()
+          if (previous.provider !== route.source) closeOnlinePlaylist()
           onlineStore.set({ provider: route.source })
           void loadProviders()
           // Do not ask for playlists before the provider is hydrated: at app start the

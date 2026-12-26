@@ -51,9 +51,8 @@ function p3PageMeta(state, library, online, prefs) {
   } else if (page === 'folders') {
     count = p3LocalFolders(library).length + ' ' + t('p3.unitFolder')
   } else if (page === 'playlists') {
-    count = source === 'local'
-      ? (library.playlists || []).length + ' ' + t('p3.unitPlaylist')
-      : (onlineStore.get().playlists || []).length + ' ' + t('p3.unitPlaylist')
+    var lists = source === 'local' ? library.playlists : myPlaylistsFor(online, source)
+    if (lists && (source === 'local' || online.playlistsPhase === 'ready')) count = lists.length + ' ' + t('p3.unitPlaylist')
   } else if (page === 'stats') {
     count = ''
   } else if (page === 'recent') {

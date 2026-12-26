@@ -9,46 +9,10 @@ function P3PlaylistsPage(props) {
     if (playlist && playlist.isLike === true) return 'heart'
     return 'list'
   }
-  var local = (props.library.playlists || []).map(function (playlist) {
-    var tracks = playlistTracks(playlist)
-    return {
-      id: playlist.id,
-      name: playlist.name,
-      subtitle: tracks.length + ' ' + t('p3.unitSong'),
-      coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(tracks.find(function (row) { return row.hasCover || row.onlineProvider }), 320)),
-      glyph: playlistGlyph(playlist),
-      playlist: playlist,
-    }
-  })
-  var online = sortOnlinePlaylists(props.online.playlists || []).map(function (playlist) {
-    return {
-      id: playlist.id,
-      name: playlist.name || '',
-      subtitle: playlist.listeningRank && playlist.trackCount == null ? playlist.creator : (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
-      coverSrc: playlist.listeningRank ? (playlist.cover ? API + 'online/cover?url=' + encodeURIComponent(playlist.cover) : '') : p3OnlineCover(playlist, source, 'playlist'),
-      glyph: playlistGlyph(playlist),
-      playlist: playlist,
-    }
-  })
-  var items = source === 'local' ? local : online
-  if (props.filterName) items = items.filter(function (row) {
-    return String(row.name || '').toLowerCase().includes(props.filterName.toLowerCase())
-  })
-  if (source !== 'local' && items.length === 0 && props.online.playlistsPhase === 'loading') {
-    return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 6 }))
-  }
-  if (source !== 'local' && items.length === 0 && props.online.playlistsPhase === 'error' && p3SourceLoggedIn(source)) {
-    return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-      p3FailureEmpty({ source: source, error: props.online.error, retry: function () { void loadMyPlaylists(source) } }),
-    )
-  }
-  if (source !== 'local' && p3SourceChecking(source) && items.length === 0) {
-    return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-      h(P3Skeleton, { count: 6 }),
-    )
-  }
-  if (source !== 'local' && !p3SourceLoggedIn(source) && items.length === 0) {
-    return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
+  var local = source === 'local'
+  var checking = !local && p3SourceChecking(source)
+  if (!local && !checking && !p3SourceLoggedIn(source)) {
+    return h(P3GridPage, props,
       h(P3Empty, {
         icon: 'user',
         title: t('p3.loginForPlaylists'),
@@ -63,6 +27,39 @@ function P3PlaylistsPage(props) {
       }),
     )
   }
+  var lists = local ? props.library.playlists || [] : myPlaylistsFor(props.online, source)
+  var phase = local ? 'ready' : props.online.playlistsPhase
+  if (checking || !lists || phase === 'loading' || phase === 'idle') {
+    return h(P3GridPage, props, h(P3Skeleton, { count: 6 }))
+  }
+  if (phase === 'error') {
+    return h(P3GridPage, props,
+      p3FailureEmpty({ source: source, error: props.online.error, retry: function () { void loadMyPlaylists(source) } }),
+    )
+  }
+  var items = local ? lists.map(function (playlist) {
+    var tracks = playlistTracks(playlist)
+    return {
+      id: playlist.id,
+      name: playlist.name,
+      subtitle: tracks.length + ' ' + t('p3.unitSong'),
+      coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(tracks.find(function (row) { return row.hasCover || row.onlineProvider }), 320)),
+      glyph: playlistGlyph(playlist),
+      playlist: playlist,
+    }
+  }) : sortOnlinePlaylists(lists).map(function (playlist) {
+    return {
+      id: playlist.id,
+      name: playlist.name || '',
+      subtitle: playlist.listeningRank && playlist.trackCount == null ? playlist.creator : (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
+      coverSrc: playlist.listeningRank ? (playlist.cover ? API + 'online/cover?url=' + encodeURIComponent(playlist.cover) : '') : p3OnlineCover(playlist, source, 'playlist'),
+      glyph: playlistGlyph(playlist),
+      playlist: playlist,
+    }
+  })
+  if (props.filterName) items = items.filter(function (row) {
+    return String(row.name || '').toLowerCase().includes(props.filterName.toLowerCase())
+  })
   return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs,
     actions: source === 'local' ? h(P3ImportPlaylist, { tracks: props.library.tracks || [] }) : null },
     items.length === 0

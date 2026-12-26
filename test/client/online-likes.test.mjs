@@ -520,3 +520,37 @@ test('搜索与详情页多选右键可直接打开同平台批量添加，忽�
   assert.deepEqual(Array.from(layer.props.songs, row => row.onlineId), ['1', '3'])
   assert.equal(ctx.canAddOnlineSelection(provider, [track(1), { onlineProvider: 'qq', onlineId: '3' }]), false)
 })
+
+test('切到未登录平台不请求歌单，旧来源迟到的成功和错误不能回写', async () => {
+  for (const fail of [false, true]) {
+    const { ctx, provider, info, state } = fixture()
+    const wait = delayed()
+    const requests = []
+    ctx.getJson = url => { requests.push(url); return wait.promise }
+    const pending = ctx.loadMyPlaylists(provider)
+    ctx.onlineStore.set({ provider: 'fnmusic', providers: { [provider]: info, fnmusic: { loggedIn: false, configured: true } } })
+    if (fail) wait.reject(Error('401 from old provider'))
+    else wait.resolve({ playlists: [{ name: 'Late' }] })
+    await pending
+    assert.notEqual(state().playlists[0]?.name, 'Late')
+    assert.equal(state().authExpired, '')
+    await ctx.loadMyPlaylists('fnmusic')
+    await ctx.loadMyPlaylists(provider)
+    assert.equal(requests.length, 1)
+  }
+})
+
+test('账号尚未确认时不读歌单，重新登录后只接受当前会话的返回', async () => {
+  const { ctx, provider, info, state, events } = fixture()
+  ctx.onlineStore.set({ providers: { [provider]: { ...info, hydration: 'loading' } } })
+  await ctx.loadMyPlaylists(provider)
+  assert.deepEqual(events, [])
+  ctx.onlineStore.set({ providers: { [provider]: info } })
+  const wait = delayed()
+  ctx.getJson = () => wait.promise
+  const load = ctx.loadMyPlaylists(provider)
+  ctx.forgetOnlineSession(provider)
+  wait.resolve({ playlists: [{ name: 'Old account' }] })
+  await load
+  assert.notEqual(state().playlists[0]?.name, 'Old account')
+})

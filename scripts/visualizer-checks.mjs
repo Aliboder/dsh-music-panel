@@ -170,6 +170,7 @@ export async function checkPanelControls(page) {
   console.log('热门歌曲批量入队、去重和跳过不可用曲目通过')
   await checkLibraryControls(page)
   await checkOnlineLists(page)
+  await checkPlaylistSwitch(page)
   await checkStatsControls(page)
 }
 
@@ -417,4 +418,40 @@ async function checkOnlineLists(page) {
   assert.deepEqual(views,['library','starred'])
   await page.unroute('**/music/online/songs?*')
   console.log('云盘同页重试、去重和 Navidrome 专辑、收藏切换通过')
+}
+
+// 保留旧平台的快照，验证路由切换的第一帧也不读取旧标题、数量和封面。
+async function checkPlaylistSwitch(page) {
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme })
+    await page.evaluate(scheme => {
+      document.documentElement.style.colorScheme = scheme
+      panel.onlineStore.set({ provider:'netease', providersPhase:'ready', providers:{
+        netease:{ loggedIn:true, status:'authenticated', accountId:'a' },
+        fnmusic:{ loggedIn:false, status:'anonymous', configured:true },
+        qq:{ loggedIn:true, status:'authenticated', accountId:'b' },
+      }, playlistsProvider:'netease', playlistsPhase:'ready',
+      playlists:[{provider:'netease',id:'1',name:'Private playlist',trackCount:269}] })
+      openTestList('netease','playlists')
+    }, colorScheme)
+    await page.getByText('Private playlist',{exact:true}).waitFor({timeout:3000})
+    await page.evaluate(() => openTestList('fnmusic','playlists'))
+    await page.getByText('登录后查看我的歌单',{exact:true}).waitFor({timeout:3000})
+    assert.equal(await page.getByText('Private playlist',{exact:true}).count(),0)
+    assert.equal(await page.locator('.mpv3-page-count').count(),0)
+    await page.getByRole('button',{name:'登录',exact:true}).press('Enter')
+    assert.equal(await page.evaluate(() => panel.overlayStore.get().layers.at(-1)?.props?.tab),'online')
+    await page.evaluate(() => {
+      panel.overlayStore.set({layers:[]})
+      openTestList('qq','playlists')
+    })
+    await page.locator('.mpv3-skeleton-list').waitFor({timeout:3000})
+    assert.equal(await page.getByText('Private playlist',{exact:true}).count(),0)
+    await page.evaluate(() => {
+      panel.onlineStore.set({provider:'qq', playlistsProvider:'qq', playlists:[{provider:'qq',id:'1',name:'New playlist'}]})
+      openTestList('qq','playlists')
+    })
+    await page.getByText('New playlist',{exact:true}).waitFor({timeout:3000})
+    console.log('歌单跨平台隔离、未登录提示、键盘登录与新来源加载通过',colorScheme)
+  }
 }

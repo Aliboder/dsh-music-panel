@@ -154,8 +154,8 @@ function LoginDialog(props) {
               finishedRef.current = true
               stop('success')
               resetOnlineAccountData(onlineStore.get().providers[provider]?.loggedIn ? provider : null)
+              // 外壳在当前账号确认后统一读取歌单，避免与恢复登录态并发。
               void loadProviders()
-              void loadMyPlaylists(provider)
               showToast(t('online.loginSuccess'))
               popLayer()
               return

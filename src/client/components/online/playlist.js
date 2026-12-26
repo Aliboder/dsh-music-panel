@@ -2,11 +2,36 @@
  * 在线歌单：分页缓存、预取、打开/关闭与滚动加载。
  */
 
+// 对齐 Folia accounts[providerId]。路由在外壳 effect 之前就会渲染，不能直接读上一个平台的歌单。
+function playlistAccountReady(state, provider) {
+  var info = state.providers[provider]
+  return !!info && info.loggedIn === true && info.status !== 'unknown' && info.hydration !== 'loading'
+}
+
+// null 表示当前来源尚无可读的歌单快照，[] 表示该来源的列表为空。
+function myPlaylistsFor(state, provider) {
+  return state.playlistsProvider === provider && playlistAccountReady(state, provider) ? state.playlists : null
+}
+
+function clearMyPlaylists() {
+  playlistLoadToken += 1
+  if (playlistRetryTimer !== null) clearTimeout(playlistRetryTimer)
+  playlistRetryTimer = null
+  playlistRetryCount = 0
+  onlineStore.set({ playlists: [], playlistsPhase: 'idle', playlistsRefreshing: false, playlistsProvider: '', authExpired: '' })
+}
+
 async function loadMyPlaylists(provider) {
-  var target = provider || onlineStore.get().provider
-  var token = (playlistLoadToken += 1)
   var snapshot = onlineStore.get()
-  var keep = snapshot.playlistsProvider === target && (snapshot.playlists || []).length > 0
+  var target = provider || snapshot.provider
+  if (snapshot.provider !== target || !playlistAccountReady(snapshot, target)) return
+  var owner = onlineAccountSession(target)
+  var token = (playlistLoadToken += 1)
+  function isCurrent() {
+    var state = onlineStore.get()
+    return token === playlistLoadToken && state.provider === target && state.playlistsProvider === target && onlineSessionCurrent(owner)
+  }
+  var keep = snapshot.playlistsProvider === target && snapshot.playlists.length > 0
   onlineStore.set(
     keep
       ? { playlistsPhase: 'ready', playlistsRefreshing: true, playlistsProvider: target, error: '' }
@@ -14,7 +39,7 @@ async function loadMyPlaylists(provider) {
   )
   try {
     var body = await getJson(API + 'online/my-playlists?provider=' + encodeURIComponent(target))
-    if (token !== playlistLoadToken) return
+    if (!isCurrent()) return
     var incoming = Array.isArray(body.playlists) ? body.playlists : []
     playlistRetryCount = 0
     if (playlistRetryTimer !== null) {
@@ -31,7 +56,7 @@ async function loadMyPlaylists(provider) {
       authExpired: '',
     })
   } catch (error) {
-    if (token !== playlistLoadToken) return
+    if (!isCurrent()) return
     var state = onlineStore.get()
     if (state.playlistsProvider === target && (state.playlists || []).length > 0) {
       // Stale-while-revalidate: keep the last good list visible.
@@ -53,13 +78,11 @@ async function loadMyPlaylists(provider) {
       })
       // At app start the provider's session may still be restoring when the first
       // collection read lands. Retry twice automatically; the manual button remains.
-      var info = (onlineStore.get().providers || {})[target] || {}
-      if (info.loggedIn === true && info.status !== 'unknown' && info.hydration !== 'loading'
-        && playlistRetryTimer === null && playlistRetryCount < 2) {
+      if (playlistAccountReady(state, target) && playlistRetryTimer === null && playlistRetryCount < 2) {
         playlistRetryCount += 1
         playlistRetryTimer = setTimeout(function () {
           playlistRetryTimer = null
-          if (onlineStore.get().provider === target) void loadMyPlaylists(target)
+          if (isCurrent()) void loadMyPlaylists(target)
         }, 1200 * playlistRetryCount)
       }
     }
@@ -147,10 +170,7 @@ function invalidateProviderPlaylists(provider) {
   invalidatePlaylistPages(provider)
   var state = onlineStore.get()
   if (state.provider === provider) closeOnlinePlaylist()
-  if (state.playlistsProvider === provider) {
-    playlistLoadToken += 1
-    onlineStore.set({ playlists: [], playlistsPhase: 'idle', playlistsRefreshing: false, playlistsProvider: '' })
-  }
+  if (state.playlistsProvider === provider) clearMyPlaylists()
 }
 
 function refreshAccountLikedList(provider) {
