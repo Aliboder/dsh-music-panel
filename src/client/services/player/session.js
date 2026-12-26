@@ -42,7 +42,7 @@ function createPlayerSession(deps) {
       var at = state.index + offset
       if (state.loop === 'all') at = (at + queue.length) % queue.length
       var item = queue[at]
-      if (!item || seen.has(item.path)) continue
+      if (!item || seen.has(item.path) || !mpCanPlayTrack(item)) continue
       seen.add(item.path)
       tracks.push(item)
     }
@@ -57,7 +57,7 @@ function createPlayerSession(deps) {
     var around = [current].concat(nearbyTracks()).filter(function (item) {
       return item.onlineProvider && item.onlineProvider !== 'navidrome'
     })
-    var next = nextQueueIndex(state.queue.length, state.index, state.loop)
+    var next = mpPlayableIndex(state.queue, state.index, state.loop)
     MPLyricLoader.prefetch(around, state.queue[next], current)
   }
 

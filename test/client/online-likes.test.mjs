@@ -477,7 +477,11 @@ test('保留译名、别名和下架原因，明确点播不跳歌，播放全�
     showToast: text => notices.push(text), player: { playList: (list, at) => { played.push([list.length, list[at].onlineId]) } },
     rememberOnline() {},
   })
-  vm.runInContext(['services/api/online-shape.js', 'panel-v3/model/play-actions.js', 'panel-v3/pages/common.js'].map(source).join('\n'), ctx)
+  vm.runInContext(['stores/store.js','components/library/tools.bundle.js','components/library/library.js',
+    'services/api/online-shape.js', 'panel-v3/model/play-actions.js', 'panel-v3/pages/common.js'].map(source).join('\n'), ctx)
+  const tools = ctx.createLibraryTools()
+  ctx.mpLibraryTools = () => tools
+  ctx.onlineStore = ctx.createStore({providers:{qq:{enabled:true}},providersPhase:'ready'})
   const removed = ctx.onlineTrackOf({ id: '1', provider: 'qq', resourceState: false, unavailableReason: 'taken-down' })
   const active = ctx.onlineTrackOf({ id: '2', provider: 'qq', resourceState: null, aliases: ['alias'], translatedNames: ['translated'] })
   assert.equal(active.aliases[0], 'alias')

@@ -83,6 +83,7 @@ export function createRegistry() {
           ? source.availability()
           : { configured: true },
         requiresAccount: source.requiresAccount !== false,
+        ...(source.matchingOnly === true ? { matchingOnly: true } : {}),
         // Folia 移植源：登录态在它自己的存储里（/online/providers 据此核对，而不是信旧 sessions.json）。
         folia: source.folia === true,
       }))

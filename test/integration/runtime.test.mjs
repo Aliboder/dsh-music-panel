@@ -188,10 +188,16 @@ assert.equal(bestLyricNoId.status, 400, 'best-lyric needs the track id')
     },
   })
   try {
-    const create = name => post('/music/online/playlist-create', { provider: 'netease', name })
+    const writeScope = map.netease.statsScope
+    assert.ok(writeScope)
+    const create = name => post('/music/online/playlist-create', { provider: 'netease', name, writeScope })
+    for (const stale of [undefined,'stale']) {
+      const denied = await post('/music/online/playlist-create',{provider:'netease',name:'Test',writeScope:stale})
+      assert.equal(denied.status,409)
+    }
     assert.equal((await create(' ')).status, 400)
     assert.deepEqual((await create(' Test ')).body.playlist, { id: 'new', name: 'Test', addable: true })
-    const add = songs => post('/music/online/playlist-add', { provider: 'netease', playlistId: '77', songs })
+    const add = songs => post('/music/online/playlist-add', { provider: 'netease', playlistId: '77', songs, writeScope })
     const row = { onlineProvider: 'netease', onlineId: '1' }
     assert.equal((await add([row, { onlineProvider: 'qq', onlineId: '2' }])).status, 400)
     assert.equal((await add(Array(51).fill(row))).status, 400)

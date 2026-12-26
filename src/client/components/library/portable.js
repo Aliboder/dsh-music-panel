@@ -24,7 +24,7 @@ function mpPortableEntry(track) {
   if (kind === 'online') ref.providerId = provider
   var song = { sourceRef: ref, name: track.title || id, id: id, durationMs: Math.round((track.durationSec || 0) * 1000),
     album: { name: track.album || '' }, artists: track.artist ? [{ name: track.artist }] : [] }
-  return { key: (kind === 'online' ? 'online:' + provider : kind) + ':' + id, song: song, addedAt: Date.now() }
+  return { key: (kind === 'online' ? 'online:' + provider : kind) + ':' + id, song: mpLibraryTools().toStoredSongSnapshot(song), addedAt: Date.now() }
 }
 
 function mpReadPortable(entry, index, tools) {

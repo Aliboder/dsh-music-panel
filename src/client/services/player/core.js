@@ -288,7 +288,10 @@ var mseFallbackToken = -1
     Promise.resolve(result).catch(function () { return false }).then(function (appended) {
       if (token !== radioWaitToken || radioSession === null) return
       radioPending = false
-      if (appended === true && state.index < state.queue.length - 1) load(state.index + 1, true)
+      if (appended === true && state.index < state.queue.length - 1) {
+        var next = mpPlayableIndex(state.queue, state.index, 'none')
+        if (next >= 0) load(next, true)
+      }
     })
     return true
   }
@@ -448,7 +451,7 @@ var mseFallbackToken = -1
     load: load,
     musicSession: function () { return savedPodcastPlayback },
     restoreMusic: function (value) { savedPodcastPlayback = value },
-    setPendingResume: function (value) { pendingResumeSeconds = value; pendingResumePath = null },
+    setPendingResume: function (value, path) { pendingResumeSeconds = value; pendingResumePath = path || null },
     isLeader: function () { return leaderElection.isLeader() },
   })
 
@@ -676,7 +679,7 @@ var mseFallbackToken = -1
       radioTryContinue()
       return
     }
-    var nextAtEnd = nextQueueIndex(state.queue.length, state.index, state.loop)
+    var nextAtEnd = mpPlayableIndex(state.queue, state.index, state.loop)
     if (nextAtEnd < 0) { stopElement(); return }
     load(nextAtEnd, true)
   }
@@ -756,7 +759,7 @@ var mseFallbackToken = -1
         streak: errorStreak,
         queueLength: state.queue.length,
       })
-      var skipTo = onlineDecision.action === 'skip' ? nextQueueIndex(state.queue.length, state.index, state.loop) : -1
+      var skipTo = onlineDecision.action === 'skip' ? mpPlayableIndex(state.queue, state.index, state.loop) : -1
       if (skipTo < 0) {
         stopElement()
         if (onlineDecision.action === 'skip' && radioTryContinue()) return
@@ -773,7 +776,7 @@ var mseFallbackToken = -1
       stopElement()
       return
     }
-    var nextAfterError = nextQueueIndex(state.queue.length, state.index, state.loop)
+    var nextAfterError = mpPlayableIndex(state.queue, state.index, state.loop)
     if (nextAfterError < 0) {
       errorStreak = 0
       stopElement()
@@ -987,7 +990,7 @@ var mseFallbackToken = -1
     var token = profileToken
     var stillCurrent = function () { return token === profileToken }
     if (state.index < 0 || state.queue.length < 2) return
-    var next = nextQueueIndex(state.queue.length, state.index, state.loop)
+    var next = mpPlayableIndex(state.queue, state.index, state.loop)
     if (next < 0 || next === state.index) return
     var item = state.queue[next]
     if (!item || typeof item.path !== 'string' || item.path === '') return
@@ -1466,7 +1469,7 @@ var mseFallbackToken = -1
       autoSkip: autoSkip,
       streak: errorStreak,
       queueLength: state.queue.length,
-    }).action === 'skip' ? nextQueueIndex(state.queue.length, state.index, state.loop) : -1
+    }).action === 'skip' ? mpPlayableIndex(state.queue, state.index, state.loop) : -1
     if (next < 0) {
       errorStreak = 0
       stopElement()
@@ -2002,6 +2005,7 @@ var mseFallbackToken = -1
   function load(at, autoplay, replacement) {
     var item = (replacement || state).queue[at]
     if (!item) return
+    if (!mpCanPlayTrack(item)) return showToast(p3UnavailableText(item))
     cancelSelection()
     cancelFailureSkip()
     cancelRadioWait()
@@ -2042,7 +2046,11 @@ var mseFallbackToken = -1
     retryAt = null
     xfadeDeclined = null
     var item = (replacement || state).queue[at]
-    if (!item) return
+    if (!item || !mpCanPlayTrack(item)) {
+      if (prepared?.response?.body) void prepared.response.body.cancel().catch(function () {})
+      return
+    }
+    if (item.resumeWaiting) delete item.resumeWaiting
     // A cancelled resume must not seek a different song to the previous position.
     if (pendingResumePath !== null && pendingResumePath !== item.path) pendingResumeSeconds = null
     if (item.kind === 'podcast' && pendingResumeSeconds === null) {
@@ -2272,7 +2280,7 @@ var mseFallbackToken = -1
     var settings = readPrefs()
     if (crossfadeFadeSeconds(settings) <= 0 || state.loop === 'one' || progressive || isPreviewSession()) return
     if (state.index < 0 || state.queue.length < 2) return
-    var next = nextQueueIndex(state.queue.length, state.index, state.loop)
+    var next = mpPlayableIndex(state.queue, state.index, state.loop)
     if (next < 0 || next === state.index) return
     var item = state.queue[next]
     if (!item || onlineUrlFor(item) === '') return
@@ -2317,7 +2325,7 @@ var mseFallbackToken = -1
   /** Phase one: measure both sides while there is still time to fetch B. */
   function prepareCrossfade(nextAt) {
     var item = state.queue[nextAt]
-    if (!item || audio === null || analyser === null) return
+    if (!mpCanPlayTrack(item) || audio === null || analyser === null) return
     var token = (xfadeToken += 1)
     xfadePending = true
     xfadeNext = nextAt
@@ -2464,7 +2472,7 @@ var mseFallbackToken = -1
     }
     if (xfadePending) return
     if (state.index < 0 || state.queue.length < 2) return
-    var next = nextQueueIndex(state.queue.length, state.index, state.loop)
+    var next = mpPlayableIndex(state.queue, state.index, state.loop)
     if (next < 0 || next === state.index) return
     if (state.queue[next] === xfadeDeclined || prefetchAbort !== null) return
     if (onlineRequests.cooling(state.queue[next].onlineProvider, 'prefetch')) return
@@ -2484,7 +2492,7 @@ var mseFallbackToken = -1
   }
 
   function beginCrossfadePlayback(prepared) {
-    if (prepared === null || prepared === undefined) return abortCrossfade()
+    if (!prepared || !mpCanPlayTrack(prepared.item)) return abortCrossfade()
     if (audioB === null || audioContext === null || foliaTransport === null) return abortCrossfade()
     var remaining = (state.duration > 0 ? state.duration : audio.duration || 0) - audio.currentTime
     var fade = Math.min(prepared.plan.overlap, remaining - 0.05)
@@ -3181,6 +3189,7 @@ var mseFallbackToken = -1
     },
     /** Insert one track immediately after the current one, without interrupting playback. */
     enqueueNext: function (track) {
+      if (!mpCanPlayTrack(track)) return
       if (track === null || track === undefined || typeof track.path !== 'string' || track.path === '') return
       if (state.queue.length === 0 || state.index < 0) {
         api.playList([track], 0)
@@ -3202,7 +3211,7 @@ var mseFallbackToken = -1
       if (!api.canAppendMusic()) return 0
       var seen = new Set(state.queue.map(function (row) { return row.path }))
       var added = tracks.filter(function (row) {
-        if (!row || !row.path || row.unavailable || seen.has(row.path)) return false
+        if (!row || !row.path || !mpCanPlayTrack(row) || seen.has(row.path)) return false
         seen.add(row.path)
         return true
       })
@@ -3222,6 +3231,7 @@ var mseFallbackToken = -1
     },
     /** Append one track to the queue without interrupting playback. */
     enqueue: function (track) {
+      if (!mpCanPlayTrack(track)) return
       if (track === null || track === undefined || typeof track.path !== 'string' || track.path === '') return
       if (state.queue.length === 0) {
         api.playList([track], 0)
@@ -3392,6 +3402,7 @@ var mseFallbackToken = -1
     },
     /** Move a queue entry to play right after the current track. */
     playNext: function (at) {
+      if (!mpCanPlayTrack(state.queue[at])) return
       var order = state.queue.map(function (_, i) { return i })
       var next = mpLibraryTools().moveQueueItemToNext(order, at, state.index)
       if (next !== order) api.reorderQueue(next)
@@ -3401,6 +3412,9 @@ var mseFallbackToken = -1
       cancelFailureSkip()
       if (typeof mpAction === 'function') mpAction('play')
       if (!leaderElection.isLeader()) return
+      var selected = currentItem()
+      if (selected && !mpCanPlayTrack(selected)) return showToast(p3UnavailableText(selected))
+      if (selected?.resumeWaiting) return load(state.index, true)
       if (progressive !== null) {
         progressive.autoplay = true
         if (progressive.pausedAt && Date.now() - progressive.pausedAt >= 240000 && renewProgressive(progressive)) return
@@ -3422,7 +3436,8 @@ var mseFallbackToken = -1
         return
       }
       if (state.index < 0) {
-        if (state.queue.length > 0) load(0, true)
+        var firstPlayable = mpPlayableIndex(state.queue, -1, state.loop)
+        if (firstPlayable >= 0) load(firstPlayable, true)
         return
       }
       if (audio === null) return
@@ -3498,7 +3513,7 @@ var mseFallbackToken = -1
       if (typeof mpAction === 'function') mpAction('next')
       if (state.queue.length === 0) return
       var change = pendingSelection && pendingSelection.replacement
-      var next = nextQueueIndex((change || state).queue.length, pendingSelection ? pendingSelection.at : state.index, state.loop)
+      var next = mpPlayableIndex((change || state).queue, pendingSelection ? pendingSelection.at : state.index, state.loop)
       if (next < 0 && pendingSelection) return
       if (next < 0) {
         radioTryContinue()
@@ -3509,7 +3524,7 @@ var mseFallbackToken = -1
     prev: function () {
       if (typeof mpAction === 'function') mpAction('prev')
       var change = pendingSelection && pendingSelection.replacement
-      var previous = prevQueueIndex((change || state).queue.length, pendingSelection ? pendingSelection.at : state.index, state.loop)
+      var previous = mpPlayableIndex((change || state).queue, pendingSelection ? pendingSelection.at : state.index, state.loop, true)
       if (previous < 0) return
       load(previous, true, change)
     },

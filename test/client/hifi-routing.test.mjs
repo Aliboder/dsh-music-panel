@@ -142,7 +142,15 @@ assert.ok(volumeCall.body.volume > 70 && volumeCall.body.volume < 85, 'the playe
 player.next()
 await new Promise((resolve) => setTimeout(resolve, 30))
 assert.equal(calls.filter((call) => call.path === 'music/hifi/load').at(-1).body.path, 'D:/music/hifi-next.flac', 'next loads the next song through mpv')
-player.playList([{ path: 'online:navidrome:7', title: 'Navidrome Test', onlineProvider: 'navidrome', onlineId: '7', durationSec: 100 }], 0)
+const libraryScope = 'a'.repeat(64)
+plugin.__internals.onlineStore.set({providersPhase:'ready',providers:{navidrome:{enabled:true,loggedIn:true,libraryScope}}})
+const nas = { path: 'online:navidrome:7', title: 'Navidrome Test', onlineProvider: 'navidrome', onlineId: '7', durationSec: 100 }
+const beforeNas = calls.filter(call=>call.path==='music/hifi/load').length
+player.playList([nas], 0)
+player.playList([{...nas,libraryScope:'b'.repeat(64)}], 0)
+await new Promise(resolve=>setTimeout(resolve,30))
+assert.equal(calls.filter(call=>call.path==='music/hifi/load').length,beforeNas,'unbound or foreign NAS tracks must not reach mpv')
+player.playList([{...nas, libraryScope}], 0)
 await new Promise((resolve) => setTimeout(resolve, 30))
 const navLoad = calls.filter((call) => call.path === 'music/hifi/load').at(-1)
 assert.ok(navLoad, 'Navidrome playback calls the Host mpv load endpoint')

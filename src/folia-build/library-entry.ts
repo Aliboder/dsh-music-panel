@@ -26,3 +26,11 @@ export { buildFoliaTransferEntries, refreshFoliaPlaylistEntries } from '../../fo
 export { counterpartOf, counterpartSourcesOf } from '../../folia/sources/lxmusic/client/lxCounterparts'
 
 export * from '../../folia/src/library/core/collection/resource/collectionTrackSnapshot.service'
+
+export { readPlaybackProviders } from '../folia-adapters/services/onlineMusic/omni'
+export { isQueueSongPlayable, isRestoredSongPlayable } from '../../folia/src/components/app/playback/playableSong'
+export { isTrackShownUnplayable } from '../../folia/src/services/foliaPlaylist/trackSourceState'
+export { isSongSourceMissing } from '../../folia/src/services/onlineMusic/songAvailability'
+export { builtinSourcesSettled, setBuiltinSourcesSettled } from '../../folia/src/services/onlineMusic/sourceReadiness'
+export { nextPlayableQueueIndex } from '../../folia/src/utils/playbackNeighbors'
+export { toStoredSongSnapshot } from '../../folia/src/utils/songSnapshot'

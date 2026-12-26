@@ -93,7 +93,7 @@ function invalidatePlaylistPages(provider, id) {
 
 // 写入可能晚于切页、关页或换号。只更新原账号的目标，不能把用户带回原来的页面。
 function playlistRowKey(song, provider) {
-  return song.collectionRowId != null ? 'row:' + song.collectionRowId : onlineSongKey(song, provider)
+  return song?.collectionRowId != null ? 'row:' + song.collectionRowId : onlineSongKey(song, provider)
 }
 
 function playlistSnapshot(hit, provider, stamp) {

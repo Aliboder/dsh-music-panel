@@ -167,7 +167,7 @@ function likeStateOf(track, favoriteSet) {
   var provider = track.onlineProvider
   var isLiked = Boolean(favoriteSet && favoriteSet[track.path] === true)
   var reason = ''
-  if (['account','source-off','source-missing','navidrome-unconfigured','local-missing'].includes(track.unavailableReason)) {
+  if (['account','source-off','source-missing','navidrome-unconfigured','local-missing','local-offline','local-ignored','local-pending','matching-only'].includes(track.unavailableReason)) {
     return { isLiked: false, disabled: true, reason: track.unavailableLabel, onLike: function () {} }
   }
   if (provider) {
@@ -175,7 +175,8 @@ function likeStateOf(track, favoriteSet) {
     var data = onlineStore.get().liked[provider]
     var id = likeMediaId(provider, track.onlineId || track.path)
     isLiked = !!data && (Object.prototype.hasOwnProperty.call(data.wanted, id) ? data.wanted[id] : data.ids.has(id))
-    if (!info || !info.capabilities || !info.capabilities.likeWrite || !info.capabilities.likes) reason = t('p3.onlineWriteUnsupported')
+    if ((provider === 'navidrome' || provider === 'fnmusic') && (!track.libraryScope || track.libraryScope !== info?.libraryScope)) reason = t('library.connectServer')
+    else if (!info || !info.capabilities || !info.capabilities.likeWrite || !info.capabilities.likes) reason = t('p3.onlineWriteUnsupported')
     else if (!info.loggedIn) reason = t('sheet.loginToLike')
   }
   return {
@@ -198,8 +199,10 @@ function toggleLikeTrack(track, requested) {
   if (!account || !id) return
   var before = account.ids.has(id)
   var next = typeof requested === 'boolean' ? requested : !state.isLiked
+  var writeScope = onlineStore.get().providers[provider]?.statsScope
   var press = account.presses.press(id, next, async function (on, signal) {
-    await postJson(API + 'online/like', { provider: provider, song: track, on: on }, { signal: signal })
+    if (signal.aborted || !likeAccountCurrent(account)) throw new Error(t('batch.accountChanged'))
+    await postJson(API + 'online/like', { provider: provider, song: track, on: on, ...(writeScope ? { writeScope: writeScope } : {}) }, { signal: signal })
     if (signal.aborted || !likeAccountCurrent(account)) return
     account.ids = new Set(account.ids)
     if (on) account.ids.add(id)

@@ -115,7 +115,7 @@ export async function handleSearchRoutes(ctx, req, res, route) {
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
         const read = part => omni.artistSongs(provider, artist, { cookie, session, artistId, page: part })
-        const result = ['qq', 'netease', 'kugou'].includes(provider)
+        const result = ['qq', 'netease', 'kugouLite'].includes(provider)
           ? await alignedArtistSongs(read, page) : await read(page)
         // Sources that still answer one array (Bodian, Qishui) are one-shot lists.
         const songs = Array.isArray(result) ? result : (result && Array.isArray(result.songs) ? result.songs : [])

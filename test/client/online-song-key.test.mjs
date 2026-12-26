@@ -63,8 +63,10 @@ assert.deepEqual(listed.map((row) => row.id || row.path), ['a', 'b', 'online:qq:
 // The playlist merge keys on that identity instead of the (missing) path, and stops when
 // the Host cursor refuses to advance.
 const source = onlineSrc()
-assert.match(source, /seen\[onlineSongKey\(song, provider\)\]/, 'the merge keys on provider song id')
-assert.match(source, /onlineSongsUnique\(Array\.isArray\(body\.songs\)/, 'every page is deduped as it arrives')
+assert.deepEqual(unique([{id:'a',collectionRowId:1},{id:'a',collectionRowId:2},{id:'a',collectionRowId:1}], 'qq')
+  .map(row=>row.collectionRowId),[1,2])
+assert.match(source, /seen\[playlistRowKey\(song, provider\)\]/, 'use row id first and provider song id otherwise')
+assert.match(source, /var raw = Array\.isArray\(body\.songs\).*\s+var songs = onlineSongsUnique\(raw, provider\)/, 'dedupe each page without changing the raw cursor')
 assert.match(source, /nextOffset <= offset/, 'a cursor that cannot advance ends the list')
 
 console.log('online-song-key.test.mjs ok')

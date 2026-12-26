@@ -464,3 +464,49 @@ test('整体改名保留 ID，已知不同歌手重名不自动合并，手工�
   assert.equal(ctx.p3LocalArtists(lib,{}).length,1)
   assert.equal(ctx.p3LocalTracksFor({page:'album',param:oldId},lib,{}).length,2)
 })
+
+test('同一队列按实时音源状态跨过下架、匹配专用、未连接和跨服歌曲，保留恢复资格',()=>{
+  const ctx = libraryHarness('services/player/rules/playback-neighbors')
+  const scope = 'a'.repeat(64)
+  const providers = {qq:{enabled:true},navidrome:{enabled:true,loggedIn:true,libraryScope:scope},netease:{matchingOnly:true}}
+  ctx.onlineStore.set({providers,providersPhase:'ready'})
+  const nas = ctx.onlineTrackOf({provider:'navidrome',id:'1'})
+  const matching = ctx.onlineTrackOf({provider:'netease',id:'3'})
+  const gone = ctx.onlineTrackOf({provider:'qq',id:'2',unavailable:true,unavailableReason:'taken-down'})
+  const queue = [{path:'a'},gone,matching,nas,{path:'b'}]
+  assert.equal(ctx.mpPlayableIndex(queue,0,'none'),3)
+  assert.equal(ctx.mpCanPlayTrack(gone,true),true)
+  assert.equal(ctx.mpCanPlayTrack(matching,true),true)
+  assert.equal(ctx.mpCanPlayTrack(gone),false)
+  ctx.onlineStore.set({providers:{...providers,navidrome:{...providers.navidrome,libraryScope:'b'.repeat(64)}}})
+  assert.equal(ctx.mpPlayableIndex(queue,0,'none'),4)
+  assert.equal(ctx.mpPlayableIndex(queue,4,'none',true),0)
+  assert.equal(ctx.mpPlayableIndex(queue.slice(1,4),0,'all'),-1)
+  ctx.onlineStore.set({providers:{...providers,netease:{enabled:true}}})
+  assert.equal(ctx.mpPlayableIndex(queue,0,'none'),2)
+  assert.equal(ctx.mpCanPlayTrack(nas),true)
+})
+
+test('恢复等音源就绪，离线自建库保留位置但不会加载错账号或自动播放',async()=>{
+  const ctx = libraryHarness('components/online/login','services/player/session/persist')
+  ctx.onlineStore.set({providersPhase:'loading'})
+  const scope = 'a'.repeat(64)
+  const saved = {queue:[{path:'online:navidrome:1',onlineId:'1',onlineProvider:'navidrome',libraryScope:scope}],index:0,positionSec:42}
+  const state = {queue:[],index:-1}
+  Object.assign(ctx,{setTimeout,clearTimeout,readPrefs:()=>({resumeOnStart:true,autoResume:true}),
+    storedPlayMode:()=> 'sequence',LOOP_OF_MODE:{},getJson:async()=>({state:saved})})
+  const api=ctx.createPlaybackPersistence({getState:()=>state,currentItem:()=>state.queue[state.index],
+    patch:patch=>Object.assign(state,patch),getMedia:()=>({syncMediaSession(){}}),
+    setPendingResume(){},resetSession(){},load:()=>{state.loaded=true}})
+  api.tryRestore()
+  await new Promise(r=>setImmediate(r))
+  assert.equal(state.queue.length,0)
+  ctx.onlineStore.set({providersPhase:'ready',providers:{navidrome:{loggedIn:false}}})
+  await new Promise(r=>setImmediate(r))
+  assert.equal(state.queue.length,1)
+  assert.equal(state.currentTime,42)
+  assert.equal(state.loaded,undefined)
+  assert.equal(state.queue[0].resumeWaiting,true)
+  ctx.onlineStore.set({providers:{navidrome:{loggedIn:true,libraryScope:scope}}})
+  assert.equal(ctx.mpCanPlayTrack(state.queue[0]),true)
+})

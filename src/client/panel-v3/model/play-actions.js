@@ -11,10 +11,10 @@ function p3UnavailableText(track, badge) {
 function p3PlayList(list, index, skipUnavailable) {
   if (!list || list.length === 0) return
   var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
-  if (list.some(function (item) { return item && item.unavailable })) {
+  if (list.some(function (item) { return !mpCanPlayTrack(item) })) {
     var start = list[at]
-    list = list.filter(function (item) { return !item.unavailable })
-    if (!list.length || (start && start.unavailable && !skipUnavailable)) return showToast(p3UnavailableText(start))
+    list = list.filter(function (item) { return mpCanPlayTrack(item) })
+    if (!list.length || (start && !mpCanPlayTrack(start) && !skipUnavailable)) return showToast(p3UnavailableText(start))
     at = Math.max(0, list.indexOf(start))
   }
   // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
@@ -27,14 +27,14 @@ function p3PlayList(list, index, skipUnavailable) {
       })
   var append = player.playList(queue, at)
   if (typeof append === 'function') return function (more) {
-    return append(more.filter(function (song) { return !song.unavailable }).map(function (song) {
+    return append(more.filter(function (song) { return mpCanPlayTrack(song) }).map(function (song) {
       return context ? Object.assign({}, song, { sourcePlaylist: context }) : song
     }))
   }
 }
 
 function p3PlayTrack(list, track) {
-  if (track && track.unavailable) return showToast(p3UnavailableText(track))
+  if (track && !mpCanPlayTrack(track)) return showToast(p3UnavailableText(track))
   var index = -1
   ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
   p3PlayList(list || [track], index < 0 ? 0 : index)

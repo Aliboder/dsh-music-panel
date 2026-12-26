@@ -194,7 +194,8 @@ test('不可用的本地曲目不加入队列，保留所点曲目在可用列�
     t: key => key, showToast: key => calls.push(key), p3ActivePlaylistContext: () => null,
     player: { playList: (tracks, index) => calls.push([tracks.length, index]) },
   }
-  runInNewContext(readFileSync(join(clientDir, 'panel-v3/model/play-actions.js'), 'utf8'), context)
+  runInNewContext(['stores/store.js','components/library/library.js','panel-v3/model/play-actions.js']
+    .map(file => readFileSync(join(clientDir, file), 'utf8')).join('\n'), context)
   const items = [{ path: 'offline', unavailable: true }, { path: 'ok' }, { path: 'last' }]
   context.p3PlayTrack(items, items[0])
   context.p3PlayTrack(items, items[2])

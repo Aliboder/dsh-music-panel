@@ -272,6 +272,20 @@ async function checkLibraryControls(page) {
     })
     await page.getByText('调整顺序与修复',{exact:true}).first().waitFor()
     assert.equal(await button('保存').isDisabled(),true)
+    await page.evaluate(() => {
+      const nas = { path:'online:navidrome:42', title:'Legacy', onlineProvider:'navidrome',
+        onlineId:'42', unavailable:true, unavailableReason:'account', libraryScope:'' }
+      panel.onlineStore.set({providers:{...panel.onlineStore.get().providers,
+        navidrome:{enabled:true,loggedIn:true,libraryScope:'a'.repeat(64)}}})
+      controlRoot.render(React.createElement(panel.P3PlaylistEditor, {
+        key:'legacy', playlist:{trackPaths:[nas.path],onlineEntries:[{provider:'navidrome',id:'42'}]},
+        items:[nas], tracks:[], onClose() {},
+      }))
+    })
+    await button('关联当前音乐库').waitFor()
+    assert.equal(await button('保存').isDisabled(),true)
+    await button('关联当前音乐库').focus()
+    assert.equal(await button('关联当前音乐库').evaluate(el=>el===document.activeElement),true)
     const gate = Promise.withResolvers()
     await page.route('**/music/online/playlist-songs?*', async route => {
       await gate.promise

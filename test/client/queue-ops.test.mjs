@@ -85,7 +85,7 @@ test('播放面板下一首播放与 Folia 一致，覆盖前移、后移、当�
     const queue = Array.from({ length: n }, (_, i) => i)
     let order = queue
     const api = { reorderQueue: indices => { order = Array.from(indices) } }
-    Function('api', 'state', 'mpLibraryTools', 'return ({' + method + '}).playNext')(api, { queue, index }, () => tools)(at)
+    Function('api', 'state', 'mpLibraryTools', 'mpCanPlayTrack', 'return ({' + method + '}).playNext')(api, { queue, index }, () => tools, () => true)(at)
     const expected = queue.filter(i => i !== at)
     if (at !== index) expected.splice(expected.indexOf(index) + 1, 0, at)
     assert.deepEqual(order, at === index ? queue : expected)
@@ -93,7 +93,8 @@ test('播放面板下一首播放与 Folia 一致，覆盖前移、后移、当�
 })
 
 test('保存混合队列只传可携带的字段并报告重复项和播客', () => {
-  const { mpPortableEntry } = loadFragment('src/client/components/library/portable.js')
+  const tools = loadFragment('src/client/components/library/tools.bundle.js').createLibraryTools()
+  const { mpPortableEntry } = loadFragment('src/client/components/library/portable.js', { mpLibraryTools: () => tools })
   const { queuePlaylistDraft } = loadFragment('src/client/components/ui/shared/queue-manager.js', { mpPortableEntry })
   const song = { path: 'online:netease:1', onlineProvider: 'netease', onlineId: '1', onlineUrl: 'private', data: { cookie: 'private' } }
   const result = queuePlaylistDraft([{ path: 'a' }, song, song, { kind: 'podcast', path: 'p' }])

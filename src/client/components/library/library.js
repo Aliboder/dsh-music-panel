@@ -396,6 +396,46 @@ async function saveConfig(patch) {
   }
 }
 
+// 只在判断时读取音源，队列里的旧对象不能把短暂的离线状态永久冻结。
+function mpPlaybackTools() {
+  var tools = mpLibraryTools()
+  tools.readPlaybackProviders(mpPlaybackProviders, onlineStore.subscribe)
+  return tools
+}
+
+function mpPlaybackProviders() { return onlineStore.get().providers }
+
+function mpSourceSong(track) {
+  var provider = track.onlineProvider
+  var transient = ['account','source-off','source-missing','navidrome-unconfigured','matching-only'].includes(track.unavailableReason)
+  return { id: track.onlineId, isNavidrome: provider === 'navidrome',
+    sourceRef: { kind: provider === 'navidrome' ? 'navidrome' : 'online', providerId: provider, mediaId: String(track.onlineId) },
+    unavailable: !!track.unavailable && !transient, unavailableLabel: track.unavailableLabel }
+}
+
+function mpCanPlayTrack(track, restoring) {
+  if (!track) return false
+  if (!track.onlineProvider) {
+    if (restoring) return true
+    var live = trackByPath(track.path)
+    return live ? !live.unavailable : !track.unavailable
+  }
+  var state = onlineStore.get()
+  var provider = track.onlineProvider
+  var info = state.providers[provider]
+  var tools = mpPlaybackTools()
+  var song = mpSourceSong(track)
+  if (restoring) {
+    return tools.isRestoredSongPlayable(song) || tools.isSongSourceMissing(song) || !!info?.requiresAccount
+  }
+  if (provider === 'navidrome' || provider === 'fnmusic') {
+    if (!info?.loggedIn || !track.libraryScope || track.libraryScope !== info.libraryScope || info.matchingOnly || song.unavailable) return false
+  }
+  if (info?.requiresAccount && (!info.loggedIn || info.hydration === 'loading')) return false
+  if (!info && state.providersPhase === 'idle' && !track.restored) return !track.unavailable
+  return tools.isQueueSongPlayable(song) && !tools.isTrackShownUnplayable(song)
+}
+
 function mpLocalAbsence(path, state) {
   var config = state.config || {}
   function key(value) {
@@ -438,7 +478,8 @@ function playlistTracks(playlist) {
       track.libraryScope = row.libraryScope || ''
       if (!row.libraryScope || row.libraryScope !== providers[provider]?.libraryScope) reason = 'account'
     }
-    if (provider === 'fnmusic' && !providers[provider]?.loggedIn) reason = 'account'
+    if (row && providers[provider]?.matchingOnly) reason = 'matching-only'
+    if ((provider === 'fnmusic' || providers[provider]?.requiresAccount) && !providers[provider]?.loggedIn) reason = 'account'
     if (!track) {
       track = { path: path, title: path.split(/[\\/]/).pop(), artist: '', album: '', name: path.split(/[\\/]/).pop() }
       if (path.startsWith('online:')) reason = 'source-missing'
@@ -452,6 +493,7 @@ function playlistTracks(playlist) {
         : reason === 'local-ignored' ? t('library.excludedFile')
         : reason === 'local-pending' ? t('library.pendingFile')
         : reason === 'local-offline' ? t('index.offline')
+        : reason === 'matching-only' ? t('library.matchOnly')
         : reason === 'source-off' ? t('library.sourceOff')
         : reason === 'source-missing' ? t('library.sourceMissing') : t('library.connectServer')
     }

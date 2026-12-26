@@ -158,7 +158,7 @@ function P3OnlinePlaylistPage(props) {
       await postJson(API + 'online/playlist-remove', {
         provider: owner.provider, playlistId: collection.id,
         song: { id: track.onlineId, songid: track.onlineId, title: track.title, artist: track.artist,
-          album: track.album, fileId: track.fileId },
+          album: track.album, fileId: track.fileId, libraryScope: track.libraryScope, collectionRowId: track.collectionRowId },
       })
       if (!onlineSessionCurrent(owner)) return
       if (!group) showToast(t('p3.removedFromPlaylist'))
@@ -177,8 +177,8 @@ function P3OnlinePlaylistPage(props) {
     var at = startTrack ? items.indexOf(startTrack) : 0
     if (at < 0 && startTrack) at = items.findIndex(function (track) { return track.path === startTrack.path })
     if (at < 0) return showToast(t('p3.locateNotInPlaylist'))
-    if (startTrack && startTrack.unavailable) return showToast(p3UnavailableText(startTrack))
-    var playable = startTrack ? items : items.filter(function (item) { return !item.unavailable })
+    if (startTrack && !mpCanPlayTrack(startTrack)) return showToast(p3UnavailableText(startTrack))
+    var playable = startTrack ? items : items.filter(function (item) { return mpCanPlayTrack(item) })
     if (!playable.length) {
       if (props.online.playlistHasMore) void syncPlaylistPages()
       return showToast(t('online.noPlayableLoaded'))

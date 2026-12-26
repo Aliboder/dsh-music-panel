@@ -210,6 +210,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
           availability: source.availability,
           configured: omni.configured(source.id, summary[source.id]),
           requiresAccount: source.requiresAccount,
+          ...(source.matchingOnly ? { matchingOnly: true } : {}),
           status: status,
           user: storedSignedIn ? user : null,
           collections: Array.isArray(account?.collections) ? account.collections : [],

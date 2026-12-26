@@ -30,12 +30,13 @@ import { currentListeningScopes } from '../../../stores/stats-scope.js'
 
 export async function matchesWriteScope(body, ctx) {
   const provider = String(body.provider || '')
-  if (!ctx.providerStore?.summary) return !body.writeScope
+  if (!ctx.providerStore?.summary) return false
   const current = (await currentListeningScopes(ctx.providerStore, ctx.accountStore, provider)).get(provider)
   if (!current || current !== body.writeScope) return false
   if (provider === 'navidrome' || provider === 'fnmusic') {
     const scope = await ctx.accountScope(provider)
-    if (!scope || (body.songs || [body.song]).some(row => row?.libraryScope && row.libraryScope !== scope)) return false
+    const songs = Array.isArray(body.songs) ? body.songs : body.song ? [body.song] : []
+    if (!scope || songs.some(row => row?.libraryScope !== scope)) return false
   }
   return true
 }

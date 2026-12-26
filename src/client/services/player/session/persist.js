@@ -61,6 +61,8 @@ function createPlaybackPersistence(deps) {
       coverArtId: track.coverArtId || '',
       onlineProvider: track.onlineProvider || '',
       onlineId: track.onlineId || '',
+      ...(track.unavailable && track.onlineProvider && !['account','source-off','source-missing','matching-only','navidrome-unconfigured'].includes(track.unavailableReason)
+        ? { unavailable: true, unavailableReason: track.unavailableReason } : {}),
       ...(track.libraryScope ? { libraryScope: track.libraryScope } : {}),
       qualityHint: track.qualityHint || '',
       // The artist page opens on catalog ids; a restored queue must keep them too.
@@ -202,8 +204,10 @@ function createPlaybackPersistence(deps) {
         } : {}),
         onlineUrl: onlineStreamUrl(entry.onlineProvider, entry.onlineId),
         onlineProvider: entry.onlineProvider,
-        onlineId: entry.onlineId,
-        ...(entry.libraryScope ? { libraryScope: entry.libraryScope } : {}),
+        onlineId: entry.onlineId, restored: true,
+        ...(entry.unavailable ? { unavailable: true, unavailableReason: entry.unavailableReason } : {}),
+        ...((entry.onlineProvider === 'navidrome' || entry.onlineProvider === 'fnmusic')
+          ? { libraryScope: entry.libraryScope || '' } : {}),
         qualityHint: entry.qualityHint || '',
         artistsDetail: Array.isArray(entry.artistsDetail) ? entry.artistsDetail : [],
         ...(entry.sourcePlaylist && typeof entry.sourcePlaylist === 'object' ? { sourcePlaylist: entry.sourcePlaylist } : {}),
@@ -219,7 +223,7 @@ function createPlaybackPersistence(deps) {
     return local
   }
 
-  function restorePlayback(saved, tracks) {
+  function restorePlayback(saved, tracks, library) {
     if (!saved || !Array.isArray(saved.queue) || saved.queue.length === 0) return false
     var byPath = {}
     ;(Array.isArray(tracks) ? tracks : []).forEach(function (track) {
@@ -229,6 +233,16 @@ function createPlaybackPersistence(deps) {
       var mode = storedPlayMode(record)
       var rows = record.queue.map(function (entry) {
         var row = trackFromSaved(entry, byPath)
+        if (!row && library) {
+          var path = typeof entry === 'string' ? entry : entry?.path
+          if (path && !path.startsWith('online:')) {
+            var reason = mpLocalAbsence(path, library)
+            if (reason !== 'local-missing' || library.phase === 'error') row = {
+              path: path, title: entry.title || path.split(/[\\/]/).pop(), unavailable: true, unavailableReason: reason,
+            }
+          }
+        }
+        if (row && typeof mpCanPlayTrack === 'function' && !mpCanPlayTrack(row, true)) return null
         return row ? Object.assign({}, row) : null
       })
       var active = rows.filter(Boolean)
@@ -249,10 +263,12 @@ function createPlaybackPersistence(deps) {
     var restored = unpack(saved)
     if (!restored.queue.length) return false
     if (deps.restoreMusic) deps.restoreMusic(restored.podcastMode && saved.music ? unpack(saved.music) : null)
+    var selected = restored.queue[restored.index]
+    if (selected && typeof mpCanPlayTrack === 'function' && !mpCanPlayTrack(selected)) selected.resumeWaiting = true
     deps.patch(restored)
     deps.getMedia().syncMediaSession()
-    deps.setPendingResume(restored.currentTime || null)
-    if (restored.index < 0) return true
+    deps.setPendingResume(restored.currentTime || null, selected?.path)
+    if (restored.index < 0 || selected.resumeWaiting) return true
     deps.resetSession(restored.queue[restored.index])
     deps.load(restored.index, readPrefs().autoResume === true)
     return true
@@ -269,13 +285,18 @@ function createPlaybackPersistence(deps) {
       .then(async function (result) {
         var saved = result && result.state
         if (!saved || !Array.isArray(saved.queue) || !saved.queue.length) return
-        var needsLibrary = saved.queue.concat(saved.baseQueue || [], saved.music ? saved.music.queue : []).some(function (row) {
+        var all = saved.queue.concat(saved.baseQueue || [], saved.music?.queue || [])
+        var sources = all.some(function (row) { return !!row?.onlineProvider }) && typeof mpWaitForSources === 'function'
+          ? mpWaitForSources() : null
+        var needsLibrary = all.some(function (row) {
           return typeof row === 'string' || (row && !(row.onlineId && row.onlineProvider))
         })
         var current = typeof libraryStore !== 'undefined' && libraryStore.get()
-        var body = !needsLibrary ? null : current && current.phase === 'ready' ? current : await getJson(API + 'library')
+        var body = !needsLibrary ? null : current && current.phase === 'ready' ? current :
+          await getJson(API + 'library').catch(function () { return { phase: 'error', tracks: [] } })
+        if (sources) await sources
         if (writeId === beforeWrite && deps.getState().queue === beforeQueue &&
-            deps.currentItem() === beforeRestore) restorePlayback(saved, body && body.tracks)
+            deps.currentItem() === beforeRestore) restorePlayback(saved, body && body.tracks, body)
       })
       .catch(function () {
         // Resume is best effort.

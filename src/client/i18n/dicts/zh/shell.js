@@ -67,6 +67,7 @@ var MP_I18N_ZH_SHELL = {
     'library.pendingFile': "等待扫描完成",
     'library.noMissing': "没有确认缺失的文件，已保留所有记录",
     'library.originPrompt': "文件声明的来源为 {source} · {name}（{id}）。确认使用当前账号读取？保存刷新结果后才会关联。",
+    'library.matchOnly': "此音源仅用于匹配",
     'library.missingFile': "文件未找到",
     'library.sourceOff': "音源已关闭",
     'library.sourceMissing': "音源未加载",
