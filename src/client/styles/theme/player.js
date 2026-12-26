@@ -121,11 +121,11 @@ var MP_THEME_CSS_PLAYER = [
   // .mp-np is the dark fullscreen stage and sets a fixed light text colour for its own
   // layers. The console is a host-theme surface inside it; reset the inherited colour
   // here so SegmentedTabs' currentColor (and its hover fills) follow the host theme.
-  '.mp-console{color:var(--dsw-alias-label-primary);position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#232324) 95%,transparent);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent,0 30px 80px rgba(0,0,0,.55));backdrop-filter:blur(40px) saturate(1.3);overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
+  '.mp-console{color:var(--dsw-alias-label-primary);position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent);isolation:isolate;overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
   '.mp-np.is-chrome-hidden .mp-console{opacity:0;transform:translateY(10px);pointer-events:none}',
   '.mp-console-panel{display:grid;grid-template-rows:0fr;min-height:0;overflow:hidden}',
   '.mp-console-panel-inner{display:flex;flex-direction:column;justify-content:flex-end;min-height:0;overflow:hidden}',
-  '.mp-console-panel-pad{display:flex;flex-direction:column;flex:none;padding:12px}',
+  '.mp-console-panel-pad{box-sizing:border-box;display:flex;flex-direction:column;flex:none;padding:12px;overflow-y:auto;overscroll-behavior:contain}',
   '.mp-console-transport{flex:none}',
   '.mp-console .mp-set-label{font-size:calc(13px * var(--mp-panel-scale,1));line-height:calc(18px * var(--mp-panel-scale,1))}',
   '.mp-console .mp-tuning-grid .mp-set-row .mp-set-label{font-size:calc(13px * var(--mp-panel-scale,1));line-height:calc(18px * var(--mp-panel-scale,1))}',

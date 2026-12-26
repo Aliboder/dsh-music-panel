@@ -84,17 +84,28 @@ function PlayerSheetInner(props) {
   var dockRef = useRef(null)
   var contentRef = useRef(null)
   var scrollRef = useRef(null)
+  var padRef = useRef(null)
   var queueListRef = useRef(null)
   var underRef = useRef(null)
   var viewport = MPPanelKit.useMeasuredSize(rootRef)
   var barSize = MPPanelKit.useMeasuredSize(barRef)
   var dockSize = MPPanelKit.useMeasuredSize(dockRef)
-  var content = MPPanelKit.useMeasuredSize(contentRef, index)
+  // 收起时保留内容到网格动画结束。随后卸载列表波形和设置控件，保留页签与上次高度。
+  var [retained, setRetained] = useState(props.open === true)
+  var showPage = props.open === true || (retained && !reduced)
+  useEffect(function () {
+    if (props.open || reduced) { setRetained(props.open === true); return undefined }
+    if (!retained) return undefined
+    var timer = setTimeout(function () { setRetained(false) }, MPPanelKit.KIT_MOTION.unfold * 1000 + 50)
+    return function () { clearTimeout(timer) }
+  }, [props.open, reduced, retained])
+  var content = MPPanelKit.useMeasuredSize(contentRef, showPage ? index : -1)
   var underH = MPPanelKit.useMeasuredSize(underRef).height
 
   useLayoutEffect(function () {
     if (scrollRef.current) scrollRef.current.scrollTop = 0
-  }, [index])
+    if (padRef.current) padRef.current.scrollTop = 0
+  }, [index, showPage])
 
   var isOnlineTrack = track !== null && Boolean(track.onlineProvider)
   var isNavidromeTrack = isOnlineTrack && track.onlineProvider === 'navidrome'
@@ -123,7 +134,8 @@ function PlayerSheetInner(props) {
   // The page computes the cover (local file cover or the provider's URL); the card
   // must not read `track.cover`, which the player object never carries.
   var cover = typeof props.cover === 'string' && props.cover !== '' ? props.cover : ''
-  var likeInfo = props.like || null
+  // 在线收藏由本组件的 onlineStore 订阅刷新，不依赖播放进度刷新父级。
+  var likeInfo = props.like || (props.integrated ? likeStateOf(track, favoriteSet) : null)
   var favorite = likeInfo !== null ? likeInfo.isLiked === true : track !== null && favoriteSet[track.path] === true
   var title = track ? track.title || '' : ''
   var artist = track ? track.artist || '' : ''
@@ -286,7 +298,7 @@ function PlayerSheetInner(props) {
         transition: 'height var(--st-dur-unfold) var(--st-ease-out)',
       },
     },
-    // Cover: the same element at two sizes.
+    // 让封面和歌曲信息保持正常文档流。过渡中信息始终紧跟封面下沿。
     h(
       'div',
       {
@@ -297,9 +309,7 @@ function PlayerSheetInner(props) {
               selectTab(0)
             },
         style: {
-          position: 'absolute',
-          left: '0',
-          top: '0',
+          position: 'relative',
           width: isCover ? coverBig : String(MP_FOLDED) + 'px',
           height: isCover ? coverBig : String(MP_FOLDED) + 'px',
           display: 'grid',
@@ -308,6 +318,7 @@ function PlayerSheetInner(props) {
           borderRadius: isCover ? '10px' : '8px',
           background: 'var(--dsw-alias-bg-layer-2)',
           cursor: isCover ? 'default' : 'pointer',
+          zIndex: 1,
           transition: tMorph,
         },
       },
@@ -330,6 +341,7 @@ function PlayerSheetInner(props) {
       {
         type: 'button',
         className: 'mp-card-folded-line',
+        inert: isCover || undefined,
         onClick: function () {
           selectTab(0)
         },
@@ -392,6 +404,7 @@ function PlayerSheetInner(props) {
       {
         type: 'button',
         className: 'mp-card-like',
+        inert: isCover || undefined,
         title: likeInfo && likeInfo.disabled ? likeInfo.reason : favorite ? t('page.unfavorite') : t('page.favorite'),
         disabled: likeInfo !== null && likeInfo.disabled === true,
         onClick: function (event) {
@@ -425,12 +438,11 @@ function PlayerSheetInner(props) {
       'div',
       {
         className: 'mp-card-under',
+        inert: !isCover || undefined,
         ref: underRef,
         style: {
-          position: 'absolute',
-          left: '4px',
-          right: '4px',
-          bottom: '0',
+          marginInline: '4px',
+          marginTop: MP_COVER_GAP + 'px',
           display: 'flex',
           flexDirection: 'column',
           opacity: isCover ? '1' : '0',
@@ -446,7 +458,7 @@ function PlayerSheetInner(props) {
   )
   // 仅构建选中的页。上一页直接复用已提交的元素，淡出期间不再测量或响应输入。
   var pageContent = useMemo(function () {
-    if (index === 0) return null
+    if (!showPage || index === 0) return null
     return renderSheetPage({
       index: index, props: props, prefs: prefs, onClose: onClose, integrated: props.integrated,
       track: track, snap: snap, ui: ui, online: online, localThemeState: localThemeState,
@@ -456,7 +468,7 @@ function PlayerSheetInner(props) {
       machiViewScene: machiViewScene, setMachiViewScene: setMachiViewScene,
       lookPicker: lookPicker, setLookPicker: setLookPicker,
     })
-  }, [index, props, prefs, snap, ui, online, localThemeState, sheetFolds, machiViewScene, lookPicker])
+  }, [index, showPage, props, prefs, snap, ui, online, localThemeState, sheetFolds, machiViewScene, lookPicker])
 
   var [leaving, setLeaving] = useState(null)
   function selectTab(next) {
@@ -539,7 +551,7 @@ function PlayerSheetInner(props) {
         },
       },
       leaving ? pageNode(leaving.index, leaving.content, leaving) : null,
-      pageNode(index, pageContent, null),
+      showPage ? pageNode(index, pageContent, null) : null,
     ),
   )
 
@@ -590,7 +602,11 @@ function PlayerSheetInner(props) {
           'div',
           { className: 'mp-console-panel', inert: props.open ? undefined : true, 'aria-hidden': props.open ? undefined : 'true' },
           h('div', { className: 'mp-console-panel-inner' },
-            h('div', { className: 'mp-console-panel-pad' }, header, body),
+            h('div', {
+              className: 'mp-console-panel-pad',
+              ref: padRef,
+              style: { maxHeight: (layout.headerRoom + MP_PADDING * 2) + 'px' },
+            }, header, body),
             h('div', { className: 'mp-console-dock', ref: dockRef }, dock),
           ),
         ),

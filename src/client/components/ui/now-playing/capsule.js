@@ -7,10 +7,7 @@
  */
 function NowPlayingCapsule(props) {
   var snap = usePlayerSnapshot()
-  var time = usePlayerTime()
   var track = snap.queue[snap.index] || null
-  var duration = effectivePlayerDuration(time.duration, track ? track.durationSec : 0, time.preview === true)
-  var position = Math.min(Number(time.currentTime) || 0, duration || 0)
   // 顺序 → 随机 → 单曲：和面板播放条、播放页右侧是同一个三段轮转。
   var mode = playModeOf(snap)
   var embedded = props.embedded === true
@@ -70,13 +67,7 @@ function NowPlayingCapsule(props) {
         'div',
         { className: 'mp-cap-body' },
         h('div', { className: 'mp-cap-title', title: track ? trackTitleOf(track) : '' }, track ? trackTitleOf(track) : t('page.noTrack')),
-        h(
-          'div',
-          { className: 'mp-cap-seek' },
-          h('span', { className: 'mp-cap-time' }, fmtClock(position)),
-          h(SeekBar, { fallbackDuration: track ? Number(track.durationSec) || 0 : 0 }),
-          h('span', { className: 'mp-cap-time' }, fmtClock(duration)),
-        ),
+        h(NowPlayingCapsuleTime, { fallbackDuration: track ? Number(track.durationSec) || 0 : 0 }),
       ),
       h(
         'div',
@@ -102,5 +93,18 @@ function NowPlayingCapsule(props) {
         }),
       ),
     ),
+  )
+}
+
+function NowPlayingCapsuleTime(props) {
+  var time = usePlayerTime()
+  var duration = effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true)
+  var position = Math.min(Number(time.currentTime) || 0, duration || 0)
+  return h(
+    'div',
+    { className: 'mp-cap-seek' },
+    h('span', { className: 'mp-cap-time' }, fmtClock(position)),
+    h(SeekBar, { fallbackDuration: props.fallbackDuration }),
+    h('span', { className: 'mp-cap-time' }, fmtClock(duration)),
   )
 }

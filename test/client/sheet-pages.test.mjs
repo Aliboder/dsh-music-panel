@@ -38,7 +38,7 @@ test('five tabs, one subject each', () => {
   )
   assert.match(sheet, /var TAB_PAGES = \[2, 0, 1, 3, 4\]/, 'the tab order maps back to the page indices')
   assert.doesNotMatch(sheet, /var bodies = /, 'no eager build of every pane')
-  assert.match(sheet, /if \(index === 0\) return null/, 'cover page bypasses pane construction')
+  assert.match(sheet, /if \(!showPage \|\| index === 0\) return null/, 'cover page bypasses pane construction')
   assert.match(sheet, /h\(KitSegmentedTabs, \{/, 'the dock is the official SegmentedTabs')
 })
 

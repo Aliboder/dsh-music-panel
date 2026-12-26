@@ -1,6 +1,6 @@
 // 在真实 Chromium 里运行提交进仓的客户端与三个按需分包，使用合成的时间轴和封面。
 // 运行 npm run test:visualizers；可用 DSH_CHROME_PATH 指定 Chromium 或用参数筛选样式。
-import { checkPanelControls, checkStageImages, checkColdStarts, checkSwitches } from './visualizer-checks.mjs'
+import { checkSheetStress, checkPanelControls, checkStageImages, checkColdStarts, checkSwitches } from './visualizer-checks.mjs'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -44,6 +44,7 @@ try {
   const base = 'http://127.0.0.1:' + server.address().port + '/'
   const cold = process.argv.includes('--cold')
   const stress = process.argv.includes('--stress')
+  const sheetStress = process.argv.includes('--sheet-stress')
   const page = await browser.newPage({ viewport: cold ? { width: 720, height: 480 } : { width: 1000, height: 650 }, deviceScaleFactor: stress ? 1.5 : 1, locale: 'zh-CN' })
   const errors = []
   page.on('pageerror', error => errors.push(String(error.stack).slice(0, 430)))
@@ -54,6 +55,14 @@ try {
   async function setup(saved) {
     await page.goto(base)
     await page.addScriptTag({ content: runtime })
+    if (sheetStress) await page.evaluate(() => {
+      const create = React.createElement
+      React.createElement = function (type, props, ...children) {
+        if (window.sheetCounts && type === window.panel.PlayerSheet) sheetCounts.sheet++
+        if (window.sheetCounts && props?.className === 'mp-cap-seek') sheetCounts.seek++
+        return create(type, props, ...children)
+      }
+    })
     await page.evaluate(saved => {
       window.defs = {}
       window.__ModuleLoader__ = { load(d) { defs[d.chunk || d.id] = d } }
@@ -136,12 +145,15 @@ try {
         now: api.player.getPlaybackTime().currentTime, duration: 48, chromeVisible: true, ...extra,
       }))
       return api.FOLIA_STYLE_META.map(item => item.id).concat('pendolo')
-    }, { cold, controls: process.argv.includes('--controls'), images: !cold && process.argv.includes('--images') })
+    }, { cold, controls: sheetStress || process.argv.includes('--controls'), images: !cold && process.argv.includes('--images') })
   }
   const modes = await setup(cold ? 'classic' : null)
   assert.equal(modes.length, 19)
   const selected = process.argv.slice(2).filter(value => !value.startsWith('--'))
-  if (process.argv.includes('--controls')) {
+  if (sheetStress) {
+    await checkSheetStress(page, selected.length ? selected : ['classic','nebbia','monet'])
+    assert.deepEqual(errors, [])
+  } else if (process.argv.includes('--controls')) {
     await checkPanelControls(page)
     // 云盘第二页刻意返回一次 503，必须且只能有一次 Folia 自动重试。
     assert.deepEqual(errors.map(message => message.split('\n')[0]), [

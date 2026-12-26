@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "986e37b13ac1"
+    var CLIENT_BUILD = "ef5e7aee65d9"
 
     // ── src/client/app/runtime.js
     /**
@@ -43133,11 +43133,11 @@ window.__ModuleLoader__.load({
       // .mp-np is the dark fullscreen stage and sets a fixed light text colour for its own
       // layers. The console is a host-theme surface inside it; reset the inherited colour
       // here so SegmentedTabs' currentColor (and its hover fills) follow the host theme.
-      '.mp-console{color:var(--dsw-alias-label-primary);position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#232324) 95%,transparent);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent,0 30px 80px rgba(0,0,0,.55));backdrop-filter:blur(40px) saturate(1.3);overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
+      '.mp-console{color:var(--dsw-alias-label-primary);position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent);isolation:isolate;overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
       '.mp-np.is-chrome-hidden .mp-console{opacity:0;transform:translateY(10px);pointer-events:none}',
       '.mp-console-panel{display:grid;grid-template-rows:0fr;min-height:0;overflow:hidden}',
       '.mp-console-panel-inner{display:flex;flex-direction:column;justify-content:flex-end;min-height:0;overflow:hidden}',
-      '.mp-console-panel-pad{display:flex;flex-direction:column;flex:none;padding:12px}',
+      '.mp-console-panel-pad{box-sizing:border-box;display:flex;flex-direction:column;flex:none;padding:12px;overflow-y:auto;overscroll-behavior:contain}',
       '.mp-console-transport{flex:none}',
       '.mp-console .mp-set-label{font-size:calc(13px * var(--mp-panel-scale,1));line-height:calc(18px * var(--mp-panel-scale,1))}',
       '.mp-console .mp-tuning-grid .mp-set-row .mp-set-label{font-size:calc(13px * var(--mp-panel-scale,1));line-height:calc(18px * var(--mp-panel-scale,1))}',
@@ -49240,10 +49240,7 @@ window.__ModuleLoader__.load({
      */
     function NowPlayingCapsule(props) {
       var snap = usePlayerSnapshot()
-      var time = usePlayerTime()
       var track = snap.queue[snap.index] || null
-      var duration = effectivePlayerDuration(time.duration, track ? track.durationSec : 0, time.preview === true)
-      var position = Math.min(Number(time.currentTime) || 0, duration || 0)
       // 顺序 → 随机 → 单曲：和面板播放条、播放页右侧是同一个三段轮转。
       var mode = playModeOf(snap)
       var embedded = props.embedded === true
@@ -49303,13 +49300,7 @@ window.__ModuleLoader__.load({
             'div',
             { className: 'mp-cap-body' },
             h('div', { className: 'mp-cap-title', title: track ? trackTitleOf(track) : '' }, track ? trackTitleOf(track) : t('page.noTrack')),
-            h(
-              'div',
-              { className: 'mp-cap-seek' },
-              h('span', { className: 'mp-cap-time' }, fmtClock(position)),
-              h(SeekBar, { fallbackDuration: track ? Number(track.durationSec) || 0 : 0 }),
-              h('span', { className: 'mp-cap-time' }, fmtClock(duration)),
-            ),
+            h(NowPlayingCapsuleTime, { fallbackDuration: track ? Number(track.durationSec) || 0 : 0 }),
           ),
           h(
             'div',
@@ -49335,6 +49326,19 @@ window.__ModuleLoader__.load({
             }),
           ),
         ),
+      )
+    }
+
+    function NowPlayingCapsuleTime(props) {
+      var time = usePlayerTime()
+      var duration = effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true)
+      var position = Math.min(Number(time.currentTime) || 0, duration || 0)
+      return h(
+        'div',
+        { className: 'mp-cap-seek' },
+        h('span', { className: 'mp-cap-time' }, fmtClock(position)),
+        h(SeekBar, { fallbackDuration: props.fallbackDuration }),
+        h('span', { className: 'mp-cap-time' }, fmtClock(duration)),
       )
     }
 
@@ -50951,7 +50955,7 @@ window.__ModuleLoader__.load({
       // 本地 tab: the timeline offset, the lyric source's name, the lyric text to export.
       // 两条纯规则（来源标签、导出 LRC）在 now-playing/lyric-text.js。
       var lyricSourceLabel = nowPlayingLyricSourceLabel(lyricSource)
-      var lyricsText = nowPlayingLyricExportText(lyrics)
+      var lyricsText = useMemo(function () { return nowPlayingLyricExportText(lyrics) }, [lyrics])
 
       // The parsed document the lines on screen came from, before the display-time pass:
       // a change of the listener's line rules re-runs that pass on it (Folia's setter does
@@ -51008,6 +51012,194 @@ window.__ModuleLoader__.load({
         : null
       // A broken visualizer must only lose its own stage, not blank the player page.
       var safeLyricStage = lyricStage === null ? null : h(SilentBoundary, null, lyricStage)
+      // 歌词舞台订阅播放时钟。面板只在曲目、设置、歌词或交互状态变化时重建，
+      // 胶囊进度和队列内部的播放器订阅仍然独立更新。
+      var playerSheet = useMemo(function () {
+        return h(PlayerSheet, {
+          activeStyleId: lyricStyleId,
+          open: sheetOpen && props.open === true,
+          integrated: true,
+          bar: h(NowPlayingCapsule, {
+            embedded: true,
+            onToggleQueue: toggleQueue,
+            sheetOpen: sheetOpen,
+            sheetBtnRef: wordBtnRef,
+            onToggleSheet: togglePlayerSheet,
+          }),
+          // Same cover the page itself shows (local file cover or the provider's).
+          cover: cover,
+          songTitle: track ? trackTitleOf(track) : '',
+          canLocate: track !== null,
+          offsetMs: offsetMs,
+          onOffsetChange: setLyricOffset,
+          lyricSourceLabel: lyricSourceLabel,
+          lyricsText: lyricsText,
+          lyricsPath: trackPath,
+          onLyricsSaved: function () {
+            MPLyricLoader.invalidate(trackPath)
+            setLyricReload(lyricReload + 1)
+          },
+          accentCss: mpAccentCss(flowAccent),
+          gainAutoEstimated: snap.gainEstimated === true,
+          gainAvailable: snap.gainAvailable === true,
+          gainMode: gainMode,
+          gainAppliedDb: typeof snap.gainAppliedDb === 'number' ? snap.gainAppliedDb : null,
+          onGainModeChange: function (next) {
+            // The panel writes the mode; the engine applies it at once (Folia's store select).
+            if (player && typeof player.setGainMode === 'function') player.setGainMode(next)
+            else setPrefs({ replayGainMode: next })
+          },
+          lyricSources: sourceInfo,
+          // Folia keeps the choice on the song, not in a global setting: each switch
+          // writes the record through the Host and the panel re-reads this track.
+          onSwitchLyricSource: function (key) {
+            var isOnline = track !== null && Boolean(track.onlineProvider)
+            var request
+            if (isOnline) {
+              var record = {
+                provider: String(track.onlineProvider),
+                id: String(track.onlineId || ''),
+              }
+              request = key === 'pure'
+                ? postJson(API + 'online/lyric-choice', Object.assign({}, record, { pureMusic: true }))
+                : postJson(API + 'online/lyric-choice', Object.assign({}, record, { source: key === 'imported' ? 'imported' : 'online' }))
+            } else {
+              request = key === 'pure'
+                ? postJson(API + 'lyrics/pure-music', { path: trackPath, marked: true })
+                : postJson(API + 'lyrics/choice', { path: trackPath, source: key })
+            }
+            request
+              .then(function () {
+                MPLyricLoader.invalidate(trackPath)
+                setLyricReload(function (value) {
+                  return value + 1
+                })
+              })
+              .catch(function (error) {
+                if (typeof showToast === 'function') showToast(errorText(error))
+              })
+          },
+          onResetLyricSource: function () {
+            var request = track !== null && track.onlineProvider
+              ? postJson(API + 'online/lyric-choice', {
+                  provider: String(track.onlineProvider),
+                  id: String(track.onlineId || ''),
+                  source: null,
+                })
+              : postJson(API + 'lyrics/choice', { path: trackPath, source: 'auto' })
+            request
+              .then(function () {
+                MPLyricLoader.invalidate(trackPath)
+                setLyricReload(function (value) {
+                  return value + 1
+                })
+              })
+              .catch(function (error) {
+                if (typeof showToast === 'function') showToast(errorText(error))
+              })
+          },
+          lyricSegCount: lyricSegCount,
+          onOpenLyricSegmentation: openLyricSegmentation,
+          onOpenLyricFile: function () {
+            pushLayer('lyricFile', {
+              path: trackPath,
+              name: (trackPath.split(/[\\/]/).pop() || 'lyrics').replace(/\.[^.]+$/, ''),
+              text: lyricsText,
+              entry: currentLyricFileEntry(track, lyricDocRef.current, lyricSource, offsetMs),
+              // An online song imports onto its record; there is no file to write.
+              online: track !== null && track.onlineProvider
+                ? { provider: String(track.onlineProvider), id: String(track.onlineId || '') }
+                : null,
+              onSaved: function () {
+                MPLyricLoader.invalidate(trackPath)
+                setLyricReload(lyricReload + 1)
+              },
+            })
+          },
+          anchor: sheetAnchor,
+          onClose: function () {
+            setSheetOpen(false)
+            if (wordBtnRef.current) wordBtnRef.current.focus({ preventScroll: true })
+          },
+          track: track,
+          favoriteSet: props.favoriteSet,
+          onOpenLyricSettings: toggleLyricSettings,
+          onAction: function (key) {
+            if (key === 'favorite') {
+              if (track !== null) toggleLikeTrack(track)
+              return
+            }
+            if (key === 'addToPlaylist') {
+              setSheetOpen(false)
+              if (track === null) return
+              if (track.onlineProvider) {
+                pushLayer('onlineAddTo', { provider: track.onlineProvider, song: track })
+              } else {
+                pushLayer('addTo', { paths: [track.path] })
+              }
+              return
+            }
+            if (key === 'locate') {
+              setSheetOpen(false)
+              if (typeof props.onLocate === 'function') props.onLocate()
+              return
+            }
+            if (key === 'outputDevice') {
+              // 声音与设备 is a settings row; the card sends the reader there instead of
+              // growing a device picker of its own.
+              setSheetOpen(false)
+              pushLayer('settings', { tab: 'playback' })
+              return
+            }
+            if (key === 'settings') {
+              // The theme row's ▤: appearance lives in the settings sheet.
+              setSheetOpen(false)
+              pushLayer('settings', { tab: 'appearance' })
+              return
+            }
+            if (key === 'lyricSettings') {
+              toggleLyricSettings()
+              return
+            }
+            if (key === 'matchOnline') {
+              // The 本地 tab's "在线匹配" row: open the match window over the panel.
+              // Folia keeps this entry for online songs too (`OnlineSongLyricMatch`);
+              // there it only writes the song's lyric record.
+              setSheetOpen(false)
+              if (track !== null) {
+                pushLayer('lyricMatch', {
+                  track: {
+                    path: track.path,
+                    title: trackTitleOf(track),
+                    artist: trackArtistOf(track),
+                    album: track.album || '',
+                    durationSec: Number(track.durationSec) || 0,
+                    coverUrl: cover,
+                    markedPureMusic: sourceInfo !== null && sourceInfo.markedPureMusic === true,
+                    onlineProvider: track.onlineProvider || '',
+                    onlineId: track.onlineId || '',
+                  },
+                  online: Boolean(track.onlineProvider),
+                  applyToRecord: true,
+                  onSaved: function () {
+                    MPLyricLoader.invalidate(track.path)
+                    setLyricReload(function (value) {
+                      return value + 1
+                    })
+                  },
+                })
+              }
+              return
+            }
+            // The remaining actions only close the card; their destinations live
+            // outside the player.
+            setSheetOpen(false)
+          },
+        })
+      }, [
+        props, snap, prefs, track, trackPath, cover, flowAccent, sheetOpen, sheetAnchor, settingsOpen,
+        lyricStyleId, lyricsText, lyrics, offsetMs, lyricSource, lyricSourceLabel, lyricReload, lyricSegCount, sourceInfo,
+      ])
       return h(
         'div',
         {
@@ -51171,189 +51363,7 @@ window.__ModuleLoader__.load({
             { className: 'mp-np-right' },
             safeLyricStage,
           ),
-          // Always mounted: the bottom bar is part of the same persistent console as the panel.
-          h(PlayerSheet, {
-                activeStyleId: lyricStyleId,
-                open: sheetOpen,
-                integrated: true,
-                bar: h(NowPlayingCapsule, {
-                  embedded: true,
-                  onToggleQueue: toggleQueue,
-                  sheetOpen: sheetOpen,
-                  sheetBtnRef: wordBtnRef,
-                  onToggleSheet: togglePlayerSheet,
-                }),
-                // Same cover the page itself shows (local file cover or the provider's).
-                cover: track === null ? '' : trackCoverSrc(track),
-                songTitle: track ? trackTitleOf(track) : '',
-                // One SongLike for both kinds of track (see src/47-likes.js).
-                like: likeStateOf(track, props.favoriteSet),
-                canLocate: track !== null,
-                offsetMs: offsetMs,
-                onOffsetChange: setLyricOffset,
-                lyricSourceLabel: lyricSourceLabel,
-                lyricsText: lyricsText,
-                lyricsPath: trackPath,
-                onLyricsSaved: function () {
-                  MPLyricLoader.invalidate(trackPath)
-                  setLyricReload(lyricReload + 1)
-                },
-                accentCss: mpAccentCss(flowAccent),
-                gainAutoEstimated: snap.gainEstimated === true,
-                gainAvailable: snap.gainAvailable === true,
-                gainMode: gainMode,
-                gainAppliedDb: typeof snap.gainAppliedDb === 'number' ? snap.gainAppliedDb : null,
-                onGainModeChange: function (next) {
-                  // The panel writes the mode; the engine applies it at once (Folia's store select).
-                  if (player && typeof player.setGainMode === 'function') player.setGainMode(next)
-                  else setPrefs({ replayGainMode: next })
-                },
-                lyricSources: sourceInfo,
-                // Folia keeps the choice on the song, not in a global setting: each switch
-                // writes the record through the Host and the panel re-reads this track.
-                onSwitchLyricSource: function (key) {
-                  var isOnline = track !== null && Boolean(track.onlineProvider)
-                  var request
-                  if (isOnline) {
-                    var record = {
-                      provider: String(track.onlineProvider),
-                      id: String(track.onlineId || ''),
-                    }
-                    request = key === 'pure'
-                      ? postJson(API + 'online/lyric-choice', Object.assign({}, record, { pureMusic: true }))
-                      : postJson(API + 'online/lyric-choice', Object.assign({}, record, { source: key === 'imported' ? 'imported' : 'online' }))
-                  } else {
-                    request = key === 'pure'
-                      ? postJson(API + 'lyrics/pure-music', { path: trackPath, marked: true })
-                      : postJson(API + 'lyrics/choice', { path: trackPath, source: key })
-                  }
-                  request
-                    .then(function () {
-                      MPLyricLoader.invalidate(trackPath)
-                      setLyricReload(function (value) {
-                        return value + 1
-                      })
-                    })
-                    .catch(function (error) {
-                      if (typeof showToast === 'function') showToast(errorText(error))
-                    })
-                },
-                onResetLyricSource: function () {
-                  var request = track !== null && track.onlineProvider
-                    ? postJson(API + 'online/lyric-choice', {
-                        provider: String(track.onlineProvider),
-                        id: String(track.onlineId || ''),
-                        source: null,
-                      })
-                    : postJson(API + 'lyrics/choice', { path: trackPath, source: 'auto' })
-                  request
-                    .then(function () {
-                      MPLyricLoader.invalidate(trackPath)
-                      setLyricReload(function (value) {
-                        return value + 1
-                      })
-                    })
-                    .catch(function (error) {
-                      if (typeof showToast === 'function') showToast(errorText(error))
-                    })
-                },
-                lyricSegCount: lyricSegCount,
-                onOpenLyricSegmentation: openLyricSegmentation,
-                onOpenLyricFile: function () {
-                  pushLayer('lyricFile', {
-                    path: trackPath,
-                    name: (trackPath.split(/[\\/]/).pop() || 'lyrics').replace(/\.[^.]+$/, ''),
-                    text: lyricsText,
-                    entry: currentLyricFileEntry(track, lyricDocRef.current, lyricSource, offsetMs),
-                    // An online song imports onto its record; there is no file to write.
-                    online: track !== null && track.onlineProvider
-                      ? { provider: String(track.onlineProvider), id: String(track.onlineId || '') }
-                      : null,
-                    onSaved: function () {
-                      MPLyricLoader.invalidate(trackPath)
-                      setLyricReload(lyricReload + 1)
-                    },
-                  })
-                },
-                anchor: sheetAnchor,
-                onClose: function () {
-                  setSheetOpen(false)
-                },
-                track: track,
-                favoriteSet: props.favoriteSet,
-                onOpenLyricSettings: toggleLyricSettings,
-                onAction: function (key) {
-                  if (key === 'favorite') {
-                    if (track !== null) toggleLikeTrack(track)
-                    return
-                  }
-                  if (key === 'addToPlaylist') {
-                    setSheetOpen(false)
-                    if (track === null) return
-                    if (track.onlineProvider) {
-                      pushLayer('onlineAddTo', { provider: track.onlineProvider, song: track })
-                    } else {
-                      pushLayer('addTo', { paths: [track.path] })
-                    }
-                    return
-                  }
-                  if (key === 'locate') {
-                    setSheetOpen(false)
-                    if (typeof props.onLocate === 'function') props.onLocate()
-                    return
-                  }
-                  if (key === 'outputDevice') {
-                    // 声音与设备 is a settings row; the card sends the reader there instead of
-                    // growing a device picker of its own.
-                    setSheetOpen(false)
-                    pushLayer('settings', { tab: 'playback' })
-                    return
-                  }
-                  if (key === 'settings') {
-                    // The theme row's ▤: appearance lives in the settings sheet.
-                    setSheetOpen(false)
-                    pushLayer('settings', { tab: 'appearance' })
-                    return
-                  }
-                  if (key === 'lyricSettings') {
-                    toggleLyricSettings()
-                    return
-                  }
-                  if (key === 'matchOnline') {
-                    // The 本地 tab's "在线匹配" row: open the match window over the panel.
-                    // Folia keeps this entry for online songs too (`OnlineSongLyricMatch`);
-                    // there it only writes the song's lyric record.
-                    setSheetOpen(false)
-                    if (track !== null) {
-                      pushLayer('lyricMatch', {
-                        track: {
-                          path: track.path,
-                          title: trackTitleOf(track),
-                          artist: trackArtistOf(track),
-                          album: track.album || '',
-                          durationSec: Number(track.durationSec) || 0,
-                          coverUrl: cover,
-                          markedPureMusic: sourceInfo !== null && sourceInfo.markedPureMusic === true,
-                          onlineProvider: track.onlineProvider || '',
-                          onlineId: track.onlineId || '',
-                        },
-                        online: Boolean(track.onlineProvider),
-                        applyToRecord: true,
-                        onSaved: function () {
-                          MPLyricLoader.invalidate(track.path)
-                          setLyricReload(function (value) {
-                            return value + 1
-                          })
-                        },
-                      })
-                    }
-                    return
-                  }
-                  // The remaining actions only close the card; their destinations live
-                  // outside the player.
-                  setSheetOpen(false)
-                },
-              }),
+          playerSheet,
           h('div', {
             className: 'mp-np-split',
             'data-side': 'right',
@@ -64836,8 +64846,7 @@ window.__ModuleLoader__.load({
         padding: String(MP_PANEL_SHELL.padding) + 'px',
         borderRadius: 'var(--dsw-radius-xl,20px)',
         pointerEvents: 'auto',
-        background: 'color-mix(in srgb, var(--dsw-alias-bg-layer-1) 95%, transparent)',
-        backdropFilter: 'blur(40px) saturate(1.3)',
+        background: 'var(--dsw-alias-bg-layer-1)',
         border: 0,
         boxShadow: 'var(--dsw-elevation-prominent)',
         transformOrigin: 'calc(100% - 24px) calc(100% + 24px)',
@@ -67992,17 +68001,28 @@ window.__ModuleLoader__.load({
       var dockRef = useRef(null)
       var contentRef = useRef(null)
       var scrollRef = useRef(null)
+      var padRef = useRef(null)
       var queueListRef = useRef(null)
       var underRef = useRef(null)
       var viewport = MPPanelKit.useMeasuredSize(rootRef)
       var barSize = MPPanelKit.useMeasuredSize(barRef)
       var dockSize = MPPanelKit.useMeasuredSize(dockRef)
-      var content = MPPanelKit.useMeasuredSize(contentRef, index)
+      // 收起时保留内容到网格动画结束。随后卸载列表波形和设置控件，保留页签与上次高度。
+      var [retained, setRetained] = useState(props.open === true)
+      var showPage = props.open === true || (retained && !reduced)
+      useEffect(function () {
+        if (props.open || reduced) { setRetained(props.open === true); return undefined }
+        if (!retained) return undefined
+        var timer = setTimeout(function () { setRetained(false) }, MPPanelKit.KIT_MOTION.unfold * 1000 + 50)
+        return function () { clearTimeout(timer) }
+      }, [props.open, reduced, retained])
+      var content = MPPanelKit.useMeasuredSize(contentRef, showPage ? index : -1)
       var underH = MPPanelKit.useMeasuredSize(underRef).height
 
       useLayoutEffect(function () {
         if (scrollRef.current) scrollRef.current.scrollTop = 0
-      }, [index])
+        if (padRef.current) padRef.current.scrollTop = 0
+      }, [index, showPage])
 
       var isOnlineTrack = track !== null && Boolean(track.onlineProvider)
       var isNavidromeTrack = isOnlineTrack && track.onlineProvider === 'navidrome'
@@ -68031,7 +68051,8 @@ window.__ModuleLoader__.load({
       // The page computes the cover (local file cover or the provider's URL); the card
       // must not read `track.cover`, which the player object never carries.
       var cover = typeof props.cover === 'string' && props.cover !== '' ? props.cover : ''
-      var likeInfo = props.like || null
+      // 在线收藏由本组件的 onlineStore 订阅刷新，不依赖播放进度刷新父级。
+      var likeInfo = props.like || (props.integrated ? likeStateOf(track, favoriteSet) : null)
       var favorite = likeInfo !== null ? likeInfo.isLiked === true : track !== null && favoriteSet[track.path] === true
       var title = track ? track.title || '' : ''
       var artist = track ? track.artist || '' : ''
@@ -68194,7 +68215,7 @@ window.__ModuleLoader__.load({
             transition: 'height var(--st-dur-unfold) var(--st-ease-out)',
           },
         },
-        // Cover: the same element at two sizes.
+        // 让封面和歌曲信息保持正常文档流。过渡中信息始终紧跟封面下沿。
         h(
           'div',
           {
@@ -68205,9 +68226,7 @@ window.__ModuleLoader__.load({
                   selectTab(0)
                 },
             style: {
-              position: 'absolute',
-              left: '0',
-              top: '0',
+              position: 'relative',
               width: isCover ? coverBig : String(MP_FOLDED) + 'px',
               height: isCover ? coverBig : String(MP_FOLDED) + 'px',
               display: 'grid',
@@ -68216,6 +68235,7 @@ window.__ModuleLoader__.load({
               borderRadius: isCover ? '10px' : '8px',
               background: 'var(--dsw-alias-bg-layer-2)',
               cursor: isCover ? 'default' : 'pointer',
+              zIndex: 1,
               transition: tMorph,
             },
           },
@@ -68238,6 +68258,7 @@ window.__ModuleLoader__.load({
           {
             type: 'button',
             className: 'mp-card-folded-line',
+            inert: isCover || undefined,
             onClick: function () {
               selectTab(0)
             },
@@ -68300,6 +68321,7 @@ window.__ModuleLoader__.load({
           {
             type: 'button',
             className: 'mp-card-like',
+            inert: isCover || undefined,
             title: likeInfo && likeInfo.disabled ? likeInfo.reason : favorite ? t('page.unfavorite') : t('page.favorite'),
             disabled: likeInfo !== null && likeInfo.disabled === true,
             onClick: function (event) {
@@ -68333,12 +68355,11 @@ window.__ModuleLoader__.load({
           'div',
           {
             className: 'mp-card-under',
+            inert: !isCover || undefined,
             ref: underRef,
             style: {
-              position: 'absolute',
-              left: '4px',
-              right: '4px',
-              bottom: '0',
+              marginInline: '4px',
+              marginTop: MP_COVER_GAP + 'px',
               display: 'flex',
               flexDirection: 'column',
               opacity: isCover ? '1' : '0',
@@ -68354,7 +68375,7 @@ window.__ModuleLoader__.load({
       )
       // 仅构建选中的页。上一页直接复用已提交的元素，淡出期间不再测量或响应输入。
       var pageContent = useMemo(function () {
-        if (index === 0) return null
+        if (!showPage || index === 0) return null
         return renderSheetPage({
           index: index, props: props, prefs: prefs, onClose: onClose, integrated: props.integrated,
           track: track, snap: snap, ui: ui, online: online, localThemeState: localThemeState,
@@ -68364,7 +68385,7 @@ window.__ModuleLoader__.load({
           machiViewScene: machiViewScene, setMachiViewScene: setMachiViewScene,
           lookPicker: lookPicker, setLookPicker: setLookPicker,
         })
-      }, [index, props, prefs, snap, ui, online, localThemeState, sheetFolds, machiViewScene, lookPicker])
+      }, [index, showPage, props, prefs, snap, ui, online, localThemeState, sheetFolds, machiViewScene, lookPicker])
 
       var [leaving, setLeaving] = useState(null)
       function selectTab(next) {
@@ -68447,7 +68468,7 @@ window.__ModuleLoader__.load({
             },
           },
           leaving ? pageNode(leaving.index, leaving.content, leaving) : null,
-          pageNode(index, pageContent, null),
+          showPage ? pageNode(index, pageContent, null) : null,
         ),
       )
 
@@ -68498,7 +68519,11 @@ window.__ModuleLoader__.load({
               'div',
               { className: 'mp-console-panel', inert: props.open ? undefined : true, 'aria-hidden': props.open ? undefined : 'true' },
               h('div', { className: 'mp-console-panel-inner' },
-                h('div', { className: 'mp-console-panel-pad' }, header, body),
+                h('div', {
+                  className: 'mp-console-panel-pad',
+                  ref: padRef,
+                  style: { maxHeight: (layout.headerRoom + MP_PADDING * 2) + 'px' },
+                }, header, body),
                 h('div', { className: 'mp-console-dock', ref: dockRef }, dock),
               ),
             ),

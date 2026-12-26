@@ -636,6 +636,85 @@ async function checkQueuePanel(page) {
   }
 }
 
+// 真实播放页、合成时间和封面。帧间隔只用来比较同机条件，不设不同 GPU 通用的帧率门槛。
+export async function checkSheetStress(page, modes) {
+  await page.setViewportSize({width:960,height:720})
+  await page.evaluate(() => {
+    const {player} = panel
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = 'teal'
+    ctx.fillRect(0,0,300,150)
+    const track = {path:'online:netease:1', onlineProvider:'netease', onlineId:'1', title:'切换测试',
+      artist:'Artist', album:'Album', durationSec:280, coverUrl:canvas.toDataURL()}
+    const state = {...player.getSnapshot(), queue:Array(1200).fill(track), playing:true, index:902}
+    const listeners = new Set()
+    let seconds = 120
+    player.getSnapshot = () => state
+    player.subscribeTime = fn => { listeners.add(fn); return ()=>listeners.delete(fn) }
+    player.getTime = player.getPlaybackTime = () => ({currentTime:seconds,duration:280,buffered:240})
+    window.tickSheet = () => { seconds++; for (const fn of listeners) fn() }
+    const h = React.createElement
+    controlRoot.render(h('div',{className:'mpv3-root'},h(panel.NowPlaying,{open:true,favoriteSet:{},onClose(){}})))
+  })
+  await page.locator('.mp-cap-actions button:last-of-type').click()
+  await page.locator('.mp-card-tabs [role=tab]').filter({hasText:'音频'}).click()
+  await page.waitForTimeout(700)
+  const clock = await page.evaluate(async () => {
+    window.sheetCounts = {sheet:0, seek:0}
+    for (let i=0;i<12;i++) {
+      tickSheet()
+      await new Promise(requestAnimationFrame)
+    }
+    const result = {...sheetCounts, time:document.querySelector('.mp-cap-time').textContent}
+    window.sheetCounts = null
+    return result
+  })
+  assert.equal(clock.time,'2:12')
+  assert.ok(clock.seek>0 && clock.sheet===0, '播放时钟造成面板重建或进度未更新 '+JSON.stringify(clock))
+  console.log('播放时钟更新 12 次',clock)
+  for (const mode of modes) {
+    await page.evaluate(mode=>panel.prefsStore.set({lyricStyle:mode}),mode)
+    await page.waitForFunction(mode=>{
+      const layers = document.querySelectorAll('[data-visualizer-style]')
+      return layers.length===1 && layers[0].dataset.visualizerStyle===mode && !layers[0].inert
+    }, mode, {timeout:24000})
+    await page.waitForTimeout(600)
+    for (const blur of [false,true]) {
+      const override = blur && await page.addStyleTag({content:'.mp-console{backdrop-filter:blur(40px) saturate(1.3);background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 95%,transparent)}'})
+      const result = await page.evaluate(async () => {
+        const tabs = [...document.querySelectorAll('.mp-card-tabs [role=tab]')]
+        const nextFrame = () => new Promise(requestAnimationFrame)
+        const times = []
+        let last = await nextFrame()
+        for (const name of ['歌曲','播放列表','歌词','外观','音频']) {
+          const start = last
+          tabs.find(t=>t.textContent===name).click()
+          tickSheet()
+          do {
+            const now = await nextFrame()
+            times.push(now-last)
+            last = now
+          } while (last-start<380)
+          if (!document.querySelector('.mp-console.is-open .mp-card-tabs [role=tab][aria-selected=true]')?.textContent.includes(name)) throw Error('切换失败 '+name+' '+document.querySelector('.mp-console')?.className+' '+document.querySelector('.mp-card-tabs [aria-selected=true]')?.textContent)
+        }
+        times.sort((a,b)=>a-b)
+        const mean = times.reduce((x,y)=>x+y,0)/times.length
+        return {frames:times.length,mean:Math.round(mean),p95:Math.round(times[Math.ceil(times.length*0.95)-1])}
+      })
+      console.log(mode,blur?'原 40px 模糊':'当前主题底色','帧间隔 ms',result)
+      if (override) await override.evaluate(n=>n.remove())
+    }
+  }
+  await page.locator('.mp-card-tabs [role=tab]').filter({hasText:'播放列表'}).click()
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(()=>!document.querySelector('.mp-card-page'))
+  assert.ok(await page.evaluate(()=>document.activeElement===document.querySelector('.mp-cap-actions button:last-of-type')),'收起后未返回设置按钮')
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('.mp-console.is-open .mpv3-queue-row.is-cur')
+  await page.evaluate(()=>controlRoot.render(null))
+}
+
 // 用浏览器自己的时间轴逐帧检查几何尺寸，慢机器也能捕捉只出现一帧的塌缩。
 async function checkSheetMotion(page) {
   const viewport = page.viewportSize()
@@ -678,6 +757,9 @@ async function checkSheetMotion(page) {
         for (const time of [0,16,33,66,100,150,200,250,300]) {
           for (const a of animations) a.currentTime=time
           heights.push(box.offsetHeight)
+          const art = el('.mp-card-art').getBoundingClientRect()
+          const meta = el('.mp-card-under').getBoundingClientRect()
+          if (meta.top < art.bottom-1) throw Error('歌名与封面重叠 '+name+' '+time+'ms')
         }
         animations.forEach(a=>a.finish())
         return heights

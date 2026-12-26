@@ -193,7 +193,7 @@ function NowPlaying(props) {
   // 本地 tab: the timeline offset, the lyric source's name, the lyric text to export.
   // 两条纯规则（来源标签、导出 LRC）在 now-playing/lyric-text.js。
   var lyricSourceLabel = nowPlayingLyricSourceLabel(lyricSource)
-  var lyricsText = nowPlayingLyricExportText(lyrics)
+  var lyricsText = useMemo(function () { return nowPlayingLyricExportText(lyrics) }, [lyrics])
 
   // The parsed document the lines on screen came from, before the display-time pass:
   // a change of the listener's line rules re-runs that pass on it (Folia's setter does
@@ -250,6 +250,194 @@ function NowPlaying(props) {
     : null
   // A broken visualizer must only lose its own stage, not blank the player page.
   var safeLyricStage = lyricStage === null ? null : h(SilentBoundary, null, lyricStage)
+  // 歌词舞台订阅播放时钟。面板只在曲目、设置、歌词或交互状态变化时重建，
+  // 胶囊进度和队列内部的播放器订阅仍然独立更新。
+  var playerSheet = useMemo(function () {
+    return h(PlayerSheet, {
+      activeStyleId: lyricStyleId,
+      open: sheetOpen && props.open === true,
+      integrated: true,
+      bar: h(NowPlayingCapsule, {
+        embedded: true,
+        onToggleQueue: toggleQueue,
+        sheetOpen: sheetOpen,
+        sheetBtnRef: wordBtnRef,
+        onToggleSheet: togglePlayerSheet,
+      }),
+      // Same cover the page itself shows (local file cover or the provider's).
+      cover: cover,
+      songTitle: track ? trackTitleOf(track) : '',
+      canLocate: track !== null,
+      offsetMs: offsetMs,
+      onOffsetChange: setLyricOffset,
+      lyricSourceLabel: lyricSourceLabel,
+      lyricsText: lyricsText,
+      lyricsPath: trackPath,
+      onLyricsSaved: function () {
+        MPLyricLoader.invalidate(trackPath)
+        setLyricReload(lyricReload + 1)
+      },
+      accentCss: mpAccentCss(flowAccent),
+      gainAutoEstimated: snap.gainEstimated === true,
+      gainAvailable: snap.gainAvailable === true,
+      gainMode: gainMode,
+      gainAppliedDb: typeof snap.gainAppliedDb === 'number' ? snap.gainAppliedDb : null,
+      onGainModeChange: function (next) {
+        // The panel writes the mode; the engine applies it at once (Folia's store select).
+        if (player && typeof player.setGainMode === 'function') player.setGainMode(next)
+        else setPrefs({ replayGainMode: next })
+      },
+      lyricSources: sourceInfo,
+      // Folia keeps the choice on the song, not in a global setting: each switch
+      // writes the record through the Host and the panel re-reads this track.
+      onSwitchLyricSource: function (key) {
+        var isOnline = track !== null && Boolean(track.onlineProvider)
+        var request
+        if (isOnline) {
+          var record = {
+            provider: String(track.onlineProvider),
+            id: String(track.onlineId || ''),
+          }
+          request = key === 'pure'
+            ? postJson(API + 'online/lyric-choice', Object.assign({}, record, { pureMusic: true }))
+            : postJson(API + 'online/lyric-choice', Object.assign({}, record, { source: key === 'imported' ? 'imported' : 'online' }))
+        } else {
+          request = key === 'pure'
+            ? postJson(API + 'lyrics/pure-music', { path: trackPath, marked: true })
+            : postJson(API + 'lyrics/choice', { path: trackPath, source: key })
+        }
+        request
+          .then(function () {
+            MPLyricLoader.invalidate(trackPath)
+            setLyricReload(function (value) {
+              return value + 1
+            })
+          })
+          .catch(function (error) {
+            if (typeof showToast === 'function') showToast(errorText(error))
+          })
+      },
+      onResetLyricSource: function () {
+        var request = track !== null && track.onlineProvider
+          ? postJson(API + 'online/lyric-choice', {
+              provider: String(track.onlineProvider),
+              id: String(track.onlineId || ''),
+              source: null,
+            })
+          : postJson(API + 'lyrics/choice', { path: trackPath, source: 'auto' })
+        request
+          .then(function () {
+            MPLyricLoader.invalidate(trackPath)
+            setLyricReload(function (value) {
+              return value + 1
+            })
+          })
+          .catch(function (error) {
+            if (typeof showToast === 'function') showToast(errorText(error))
+          })
+      },
+      lyricSegCount: lyricSegCount,
+      onOpenLyricSegmentation: openLyricSegmentation,
+      onOpenLyricFile: function () {
+        pushLayer('lyricFile', {
+          path: trackPath,
+          name: (trackPath.split(/[\\/]/).pop() || 'lyrics').replace(/\.[^.]+$/, ''),
+          text: lyricsText,
+          entry: currentLyricFileEntry(track, lyricDocRef.current, lyricSource, offsetMs),
+          // An online song imports onto its record; there is no file to write.
+          online: track !== null && track.onlineProvider
+            ? { provider: String(track.onlineProvider), id: String(track.onlineId || '') }
+            : null,
+          onSaved: function () {
+            MPLyricLoader.invalidate(trackPath)
+            setLyricReload(lyricReload + 1)
+          },
+        })
+      },
+      anchor: sheetAnchor,
+      onClose: function () {
+        setSheetOpen(false)
+        if (wordBtnRef.current) wordBtnRef.current.focus({ preventScroll: true })
+      },
+      track: track,
+      favoriteSet: props.favoriteSet,
+      onOpenLyricSettings: toggleLyricSettings,
+      onAction: function (key) {
+        if (key === 'favorite') {
+          if (track !== null) toggleLikeTrack(track)
+          return
+        }
+        if (key === 'addToPlaylist') {
+          setSheetOpen(false)
+          if (track === null) return
+          if (track.onlineProvider) {
+            pushLayer('onlineAddTo', { provider: track.onlineProvider, song: track })
+          } else {
+            pushLayer('addTo', { paths: [track.path] })
+          }
+          return
+        }
+        if (key === 'locate') {
+          setSheetOpen(false)
+          if (typeof props.onLocate === 'function') props.onLocate()
+          return
+        }
+        if (key === 'outputDevice') {
+          // 声音与设备 is a settings row; the card sends the reader there instead of
+          // growing a device picker of its own.
+          setSheetOpen(false)
+          pushLayer('settings', { tab: 'playback' })
+          return
+        }
+        if (key === 'settings') {
+          // The theme row's ▤: appearance lives in the settings sheet.
+          setSheetOpen(false)
+          pushLayer('settings', { tab: 'appearance' })
+          return
+        }
+        if (key === 'lyricSettings') {
+          toggleLyricSettings()
+          return
+        }
+        if (key === 'matchOnline') {
+          // The 本地 tab's "在线匹配" row: open the match window over the panel.
+          // Folia keeps this entry for online songs too (`OnlineSongLyricMatch`);
+          // there it only writes the song's lyric record.
+          setSheetOpen(false)
+          if (track !== null) {
+            pushLayer('lyricMatch', {
+              track: {
+                path: track.path,
+                title: trackTitleOf(track),
+                artist: trackArtistOf(track),
+                album: track.album || '',
+                durationSec: Number(track.durationSec) || 0,
+                coverUrl: cover,
+                markedPureMusic: sourceInfo !== null && sourceInfo.markedPureMusic === true,
+                onlineProvider: track.onlineProvider || '',
+                onlineId: track.onlineId || '',
+              },
+              online: Boolean(track.onlineProvider),
+              applyToRecord: true,
+              onSaved: function () {
+                MPLyricLoader.invalidate(track.path)
+                setLyricReload(function (value) {
+                  return value + 1
+                })
+              },
+            })
+          }
+          return
+        }
+        // The remaining actions only close the card; their destinations live
+        // outside the player.
+        setSheetOpen(false)
+      },
+    })
+  }, [
+    props, snap, prefs, track, trackPath, cover, flowAccent, sheetOpen, sheetAnchor, settingsOpen,
+    lyricStyleId, lyricsText, lyrics, offsetMs, lyricSource, lyricSourceLabel, lyricReload, lyricSegCount, sourceInfo,
+  ])
   return h(
     'div',
     {
@@ -413,189 +601,7 @@ function NowPlaying(props) {
         { className: 'mp-np-right' },
         safeLyricStage,
       ),
-      // Always mounted: the bottom bar is part of the same persistent console as the panel.
-      h(PlayerSheet, {
-            activeStyleId: lyricStyleId,
-            open: sheetOpen,
-            integrated: true,
-            bar: h(NowPlayingCapsule, {
-              embedded: true,
-              onToggleQueue: toggleQueue,
-              sheetOpen: sheetOpen,
-              sheetBtnRef: wordBtnRef,
-              onToggleSheet: togglePlayerSheet,
-            }),
-            // Same cover the page itself shows (local file cover or the provider's).
-            cover: track === null ? '' : trackCoverSrc(track),
-            songTitle: track ? trackTitleOf(track) : '',
-            // One SongLike for both kinds of track (see src/47-likes.js).
-            like: likeStateOf(track, props.favoriteSet),
-            canLocate: track !== null,
-            offsetMs: offsetMs,
-            onOffsetChange: setLyricOffset,
-            lyricSourceLabel: lyricSourceLabel,
-            lyricsText: lyricsText,
-            lyricsPath: trackPath,
-            onLyricsSaved: function () {
-              MPLyricLoader.invalidate(trackPath)
-              setLyricReload(lyricReload + 1)
-            },
-            accentCss: mpAccentCss(flowAccent),
-            gainAutoEstimated: snap.gainEstimated === true,
-            gainAvailable: snap.gainAvailable === true,
-            gainMode: gainMode,
-            gainAppliedDb: typeof snap.gainAppliedDb === 'number' ? snap.gainAppliedDb : null,
-            onGainModeChange: function (next) {
-              // The panel writes the mode; the engine applies it at once (Folia's store select).
-              if (player && typeof player.setGainMode === 'function') player.setGainMode(next)
-              else setPrefs({ replayGainMode: next })
-            },
-            lyricSources: sourceInfo,
-            // Folia keeps the choice on the song, not in a global setting: each switch
-            // writes the record through the Host and the panel re-reads this track.
-            onSwitchLyricSource: function (key) {
-              var isOnline = track !== null && Boolean(track.onlineProvider)
-              var request
-              if (isOnline) {
-                var record = {
-                  provider: String(track.onlineProvider),
-                  id: String(track.onlineId || ''),
-                }
-                request = key === 'pure'
-                  ? postJson(API + 'online/lyric-choice', Object.assign({}, record, { pureMusic: true }))
-                  : postJson(API + 'online/lyric-choice', Object.assign({}, record, { source: key === 'imported' ? 'imported' : 'online' }))
-              } else {
-                request = key === 'pure'
-                  ? postJson(API + 'lyrics/pure-music', { path: trackPath, marked: true })
-                  : postJson(API + 'lyrics/choice', { path: trackPath, source: key })
-              }
-              request
-                .then(function () {
-                  MPLyricLoader.invalidate(trackPath)
-                  setLyricReload(function (value) {
-                    return value + 1
-                  })
-                })
-                .catch(function (error) {
-                  if (typeof showToast === 'function') showToast(errorText(error))
-                })
-            },
-            onResetLyricSource: function () {
-              var request = track !== null && track.onlineProvider
-                ? postJson(API + 'online/lyric-choice', {
-                    provider: String(track.onlineProvider),
-                    id: String(track.onlineId || ''),
-                    source: null,
-                  })
-                : postJson(API + 'lyrics/choice', { path: trackPath, source: 'auto' })
-              request
-                .then(function () {
-                  MPLyricLoader.invalidate(trackPath)
-                  setLyricReload(function (value) {
-                    return value + 1
-                  })
-                })
-                .catch(function (error) {
-                  if (typeof showToast === 'function') showToast(errorText(error))
-                })
-            },
-            lyricSegCount: lyricSegCount,
-            onOpenLyricSegmentation: openLyricSegmentation,
-            onOpenLyricFile: function () {
-              pushLayer('lyricFile', {
-                path: trackPath,
-                name: (trackPath.split(/[\\/]/).pop() || 'lyrics').replace(/\.[^.]+$/, ''),
-                text: lyricsText,
-                entry: currentLyricFileEntry(track, lyricDocRef.current, lyricSource, offsetMs),
-                // An online song imports onto its record; there is no file to write.
-                online: track !== null && track.onlineProvider
-                  ? { provider: String(track.onlineProvider), id: String(track.onlineId || '') }
-                  : null,
-                onSaved: function () {
-                  MPLyricLoader.invalidate(trackPath)
-                  setLyricReload(lyricReload + 1)
-                },
-              })
-            },
-            anchor: sheetAnchor,
-            onClose: function () {
-              setSheetOpen(false)
-            },
-            track: track,
-            favoriteSet: props.favoriteSet,
-            onOpenLyricSettings: toggleLyricSettings,
-            onAction: function (key) {
-              if (key === 'favorite') {
-                if (track !== null) toggleLikeTrack(track)
-                return
-              }
-              if (key === 'addToPlaylist') {
-                setSheetOpen(false)
-                if (track === null) return
-                if (track.onlineProvider) {
-                  pushLayer('onlineAddTo', { provider: track.onlineProvider, song: track })
-                } else {
-                  pushLayer('addTo', { paths: [track.path] })
-                }
-                return
-              }
-              if (key === 'locate') {
-                setSheetOpen(false)
-                if (typeof props.onLocate === 'function') props.onLocate()
-                return
-              }
-              if (key === 'outputDevice') {
-                // 声音与设备 is a settings row; the card sends the reader there instead of
-                // growing a device picker of its own.
-                setSheetOpen(false)
-                pushLayer('settings', { tab: 'playback' })
-                return
-              }
-              if (key === 'settings') {
-                // The theme row's ▤: appearance lives in the settings sheet.
-                setSheetOpen(false)
-                pushLayer('settings', { tab: 'appearance' })
-                return
-              }
-              if (key === 'lyricSettings') {
-                toggleLyricSettings()
-                return
-              }
-              if (key === 'matchOnline') {
-                // The 本地 tab's "在线匹配" row: open the match window over the panel.
-                // Folia keeps this entry for online songs too (`OnlineSongLyricMatch`);
-                // there it only writes the song's lyric record.
-                setSheetOpen(false)
-                if (track !== null) {
-                  pushLayer('lyricMatch', {
-                    track: {
-                      path: track.path,
-                      title: trackTitleOf(track),
-                      artist: trackArtistOf(track),
-                      album: track.album || '',
-                      durationSec: Number(track.durationSec) || 0,
-                      coverUrl: cover,
-                      markedPureMusic: sourceInfo !== null && sourceInfo.markedPureMusic === true,
-                      onlineProvider: track.onlineProvider || '',
-                      onlineId: track.onlineId || '',
-                    },
-                    online: Boolean(track.onlineProvider),
-                    applyToRecord: true,
-                    onSaved: function () {
-                      MPLyricLoader.invalidate(track.path)
-                      setLyricReload(function (value) {
-                        return value + 1
-                      })
-                    },
-                  })
-                }
-                return
-              }
-              // The remaining actions only close the card; their destinations live
-              // outside the player.
-              setSheetOpen(false)
-            },
-          }),
+      playerSheet,
       h('div', {
         className: 'mp-np-split',
         'data-side': 'right',
