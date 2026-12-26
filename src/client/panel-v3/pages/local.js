@@ -364,14 +364,8 @@ function P3ArtistPage(props) {
       albums.length > 0 ? h('div', { className: 'mpv3-section' },
         h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.albums'))),
         h(P3Grid, {
-          items: albums.map(function (item) {
-            return {
-              key: item.key,
-              name: item.name,
-              subtitle: item.artist + (item.year ? ' · ' + item.year : ''),
-              coverSrc: p3CollectionImage('album', item.key, trackCoverSrc(item.coverTrack, 320)),
-            }
-          }),
+          items: albums.map(p3LocalAlbumCard),
+          onPlay: p3PlayAlbumCard,
           onOpen: function (item) { p3PushCollection(p3LocalAlbumDescriptor(item)) },
         }),
       ) : null,

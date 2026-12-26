@@ -176,7 +176,35 @@ P3_CSS += `
 .mpv3-grid .mpv3-card-cover > .mpv3-artwork-fallback {
   background: radial-gradient(circle, transparent 40%, var(--dsw-alias-border-l1) 40.5%, transparent 41%, transparent 45%, var(--dsw-alias-border-l1) 45.5%, transparent 46%);
 }
-.mpv3-grid .mpv3-card { border-radius: var(--dsw-radius-md); }
+.mpv3-grid-item { min-width: 0; position: relative; }
+.mpv3-grid .mpv3-card { width: 100%; border-radius: var(--dsw-radius-md); }
+.mpv3-grid .mpv3-card:hover .mpv3-card-cover { transform: none; }
+.mpv3-card-overlay {
+  position: absolute; inset: 0 0 auto; aspect-ratio: 1; padding: 10px;
+  box-sizing: border-box; pointer-events: none; display: flex; align-items: flex-end; justify-content: flex-end;
+}
+.mpv3-grid-item .mpv3-card-play {
+  height: 36px; width: 36px; padding: 0; border-radius: 50%; corner-shape: round;
+  box-shadow: var(--dsw-elevation-soft); pointer-events: auto;
+}
+.mpv3-grid-item .mpv3-card-more { position: absolute; bottom: 0; right: 0; width: 28px; padding: 0; }
+.mpv3-grid-item.has-action .mpv3-card-sub { padding-inline-end: 32px; }
+.mpv3-grid-item .mpv3-card-title, .mpv3-grid-item .mpv3-card-sub { box-sizing: border-box; max-width: 100%; }
+@media (hover: hover) and (pointer: fine) {
+  .mpv3-grid-item:not(:hover,:focus-within) :is(.mpv3-card-play,.mpv3-card-more) {
+    visibility: hidden; opacity: 0; pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mpv3-grid-item .mpv3-card-cover img { transition: transform .24s ease-out; }
+  .mpv3-grid-item:is(:hover,:focus-within) .mpv3-card-cover img { transform: scale(1.035); }
+  .mpv3-grid-item :is(.mpv3-card-play,.mpv3-card-more) { transition: opacity .14s, transform .18s ease-out; }
+  .mpv3-grid-item .mpv3-card-play:hover { transform: scale(1.06); }
+  .mpv3-grid-item .mpv3-card-play:active { transform: scale(.96); }
+  @media (hover: hover) and (pointer: fine) {
+    .mpv3-grid-item:not(:hover,:focus-within) .mpv3-card-play { transform: translateY(5px); }
+  }
+}
 .mpv3-grid .mpv3-card-title { font-weight: 600; }
 .mpv3-card:focus-visible .mpv3-card-title { color: var(--dsw-alias-state-business-primary); }
 .mpv3-hero { padding-block: 22px; align-items: center; }

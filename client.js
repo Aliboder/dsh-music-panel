@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "2d36770b6464"
+    var CLIENT_BUILD = "58e78d49b166"
 
     // ── src/client/app/runtime.js
     /**
@@ -2676,6 +2676,7 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_PANEL = {
+        'p3.playNamed': "播放「{name}」",
         'p3.clearSelected': "取消选择",
         'p3.playlistMore': "更多歌单操作",
         'p3.playlistPosition': "歌单位置",
@@ -5390,6 +5391,7 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_PANEL = {
+        'p3.playNamed': "Play “{name}”",
         'p3.clearSelected': "Clear selection",
         'p3.playlistMore': "More playlist actions",
         'p3.playlistPosition': "Position",
@@ -45027,6 +45029,7 @@ window.__ModuleLoader__.load({
             icon: props.icon ? icon(props.icon, 16) : undefined,
             className: props.className,
             disabled: props.disabled === true,
+            tabIndex: props.tabIndex,
             onClick: props.onClick,
             title: props.title,
             'aria-label': props['aria-label'],
@@ -45048,6 +45051,7 @@ window.__ModuleLoader__.load({
             props.className,
           ),
           disabled: props.disabled === true,
+          tabIndex: props.tabIndex,
           onClick: props.onClick,
           title: props.title,
           'aria-label': props['aria-label'],
@@ -46462,7 +46466,35 @@ window.__ModuleLoader__.load({
     .mpv3-grid .mpv3-card-cover > .mpv3-artwork-fallback {
       background: radial-gradient(circle, transparent 40%, var(--dsw-alias-border-l1) 40.5%, transparent 41%, transparent 45%, var(--dsw-alias-border-l1) 45.5%, transparent 46%);
     }
-    .mpv3-grid .mpv3-card { border-radius: var(--dsw-radius-md); }
+    .mpv3-grid-item { min-width: 0; position: relative; }
+    .mpv3-grid .mpv3-card { width: 100%; border-radius: var(--dsw-radius-md); }
+    .mpv3-grid .mpv3-card:hover .mpv3-card-cover { transform: none; }
+    .mpv3-card-overlay {
+      position: absolute; inset: 0 0 auto; aspect-ratio: 1; padding: 10px;
+      box-sizing: border-box; pointer-events: none; display: flex; align-items: flex-end; justify-content: flex-end;
+    }
+    .mpv3-grid-item .mpv3-card-play {
+      height: 36px; width: 36px; padding: 0; border-radius: 50%; corner-shape: round;
+      box-shadow: var(--dsw-elevation-soft); pointer-events: auto;
+    }
+    .mpv3-grid-item .mpv3-card-more { position: absolute; bottom: 0; right: 0; width: 28px; padding: 0; }
+    .mpv3-grid-item.has-action .mpv3-card-sub { padding-inline-end: 32px; }
+    .mpv3-grid-item .mpv3-card-title, .mpv3-grid-item .mpv3-card-sub { box-sizing: border-box; max-width: 100%; }
+    @media (hover: hover) and (pointer: fine) {
+      .mpv3-grid-item:not(:hover,:focus-within) :is(.mpv3-card-play,.mpv3-card-more) {
+        visibility: hidden; opacity: 0; pointer-events: none;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .mpv3-grid-item .mpv3-card-cover img { transition: transform .24s ease-out; }
+      .mpv3-grid-item:is(:hover,:focus-within) .mpv3-card-cover img { transform: scale(1.035); }
+      .mpv3-grid-item :is(.mpv3-card-play,.mpv3-card-more) { transition: opacity .14s, transform .18s ease-out; }
+      .mpv3-grid-item .mpv3-card-play:hover { transform: scale(1.06); }
+      .mpv3-grid-item .mpv3-card-play:active { transform: scale(.96); }
+      @media (hover: hover) and (pointer: fine) {
+        .mpv3-grid-item:not(:hover,:focus-within) .mpv3-card-play { transform: translateY(5px); }
+      }
+    }
     .mpv3-grid .mpv3-card-title { font-weight: 600; }
     .mpv3-card:focus-visible .mpv3-card-title { color: var(--dsw-alias-state-business-primary); }
     .mpv3-hero { padding-block: 22px; align-items: center; }
@@ -47400,6 +47432,12 @@ window.__ModuleLoader__.load({
                 { key: 'all', label: t('v2.selAll'), icon: 'checkCircle', run: function () { showToast(t('v2.selAll')) } },
                 { key: 'batch', label: t('page.batchEdit'), icon: 'edit', disabled: true },
               ] })),
+            h(GalleryCase, {
+                title: t('v2.albums'),
+                adapter: 'P3Grid',
+                code: "h(P3Grid, { items, onOpen, onPlay })",
+              }, h(P3Grid, { items: [{ key: 'sample', name: t('v2.album'), glyph: 'disc', subtitle: t('v2.artist') }],
+                onOpen: function () { showToast(t('v2.album')) }, onPlay: function () { showToast(t('page.playAll')) } })),
             h(GalleryCase, {
                 title: t('gallery.caseSegmented'),
                 adapter: 'KitSegmented',
@@ -60031,7 +60069,7 @@ window.__ModuleLoader__.load({
       return t(badge ? 'index.offline' : 'index.reconnect')
     }
 
-    function p3PlayList(list, index, skipUnavailable) {
+    function p3PlayList(list, index, skipUnavailable, playlistContext) {
       if (!list || list.length === 0) return
       var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
       if (!skipUnavailable && list[at]?.unavailableReason === 'taken-down') return player.offerReplacement(list, at)
@@ -60043,7 +60081,7 @@ window.__ModuleLoader__.load({
       }
       // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
       // 队列/播放状态会原样保存这个字段，重启后也能定位。
-      var context = p3ActivePlaylistContext()
+      var context = playlistContext === undefined ? p3ActivePlaylistContext() : playlistContext
       var queue = context === null
         ? list
         : list.map(function (item) {
@@ -60858,22 +60896,79 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // 网格由容器决定列数。焦点只移动当前面板，避免宿主外层跟着滚动。
+    function p3GridKeyDown(event) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      var tile = event.target.closest('.mpv3-grid-item')
+      var grid = event.currentTarget
+      if (!tile || tile.parentNode !== grid) return
+      var index = Number(tile.dataset.index)
+      var last = grid.children.length - 1
+      var next
+      if (event.key === 'Home') next = 0
+      else if (event.key === 'End') next = last
+      else if (event.key === 'ArrowLeft') next = index - 1
+      else if (event.key === 'ArrowRight') next = index + 1
+      else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        var columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length
+        next = event.key === 'ArrowUp' ? index - columns : index + columns
+        if (next > last && Math.floor(index / columns) < Math.floor(last / columns)) next = last
+      } else return
+      event.preventDefault()
+      event.stopPropagation()
+      if (next < 0 || next > last) return
+      var card = grid.children[next].querySelector('.mpv3-card')
+      card.focus({ preventScroll: true })
+      var view = grid.closest('.mpv3-scroll')
+      if (!view) return
+      var rect = card.getBoundingClientRect()
+      var bounds = view.getBoundingClientRect()
+      if (rect.top < bounds.top + 6) view.scrollTop += rect.top - bounds.top - 6
+      else if (rect.bottom > bounds.bottom - 6) view.scrollTop += rect.bottom - bounds.bottom + 6
+    }
+
     function P3Grid(props) {
       var items = props.items || []
-      return h('div', { className: 'mpv3-grid' }, items.map(function (item) {
-        return h('button', {
-          key: item.key || item.id || item.name,
-          type: 'button',
-          'data-mp-entry': item.key || item.id || item.name,
-          className: 'mpv3-card', title: [item.name || item.title, item.subtitle || item.artist].filter(Boolean).join(' · '),
-          onClick: function () { props.onOpen(item) },
-          onContextMenu: props.onMenu ? function (event) { event.preventDefault(); props.onMenu(item, event) } : undefined,
-        },
-          h('div', { className: 'mpv3-card-cover', style: { background: p3Gradient(item.name || item.title) } },
-            h(P3Artwork, { src: item.coverSrc, glyph: item.glyph, size: 44 }),
+      // 一个网格只保留一个 Tab 入口。移动时只改前后两张，避免重绘整页封面。
+      var cursor = useRef(0)
+      var current = Math.min(cursor.current, Math.max(0, items.length - 1))
+      useLayoutEffect(function () { cursor.current = current }, [current])
+      function onFocus(event) {
+        var tile = event.target.closest('.mpv3-grid-item')
+        if (!tile || tile.parentNode !== event.currentTarget) return
+        var index = Number(tile.dataset.index)
+        if (cursor.current === index) return
+        var previous = event.currentTarget.children[cursor.current]
+        if (previous) previous.querySelectorAll('button').forEach(function (button) { button.tabIndex = -1 })
+        tile.querySelectorAll('button').forEach(function (button) { button.tabIndex = 0 })
+        cursor.current = index
+      }
+      return h('div', { className: 'mpv3-grid', onKeyDown: p3GridKeyDown, onFocus: onFocus }, items.map(function (item, index) {
+        var name = item.name || item.title || ''
+        var key = item.key || item.id || name
+        var tabIndex = current === index ? 0 : -1
+        var play = props.onPlay && item.playable !== false ? t('p3.playNamed', { name: name }) : ''
+        var more = props.onMenu && props.menuLabel ? props.menuLabel + ' · ' + name : ''
+        return h('div', { key: key, className: cx('mpv3-grid-item', more && 'has-action'), 'data-index': index },
+          h('button', {
+            type: 'button', tabIndex: tabIndex,
+            'data-mp-entry': key,
+            className: 'mpv3-card', title: [name, item.subtitle || item.artist].filter(Boolean).join(' · '),
+            onClick: function () { props.onOpen(item) },
+            onContextMenu: props.onMenu ? function (event) { event.preventDefault(); props.onMenu(item, event) } : undefined,
+          },
+            h('div', { className: 'mpv3-card-cover', style: { background: p3Gradient(name) } },
+              h(P3Artwork, { src: item.coverSrc, glyph: item.glyph, size: 44 }),
+            ),
+            h('div', { className: 'mpv3-card-title' }, name),
+            h('div', { className: 'mpv3-card-sub' }, item.subtitle || item.artist || ''),
           ),
-          h('div', { className: 'mpv3-card-title' }, item.name || item.title || ''),
-          h('div', { className: 'mpv3-card-sub' }, item.subtitle || item.artist || ''),
+          play ? h('div', { className: 'mpv3-card-overlay' },
+            h(Button, { variant: 'primary', size: 'md', className: 'mpv3-card-play', tabIndex: tabIndex, title: play, 'aria-label': play,
+              onClick: function () { props.onPlay(item) } }, icon('playSolid', 19)),
+          ) : null,
+          more ? h(Button, { variant: 'ghost', className: 'mpv3-card-more', tabIndex: tabIndex, icon: 'more', title: more, 'aria-label': more,
+            onClick: function (event) { props.onMenu(item, event) } }) : null,
         )
       }))
     }
@@ -62082,14 +62177,8 @@ window.__ModuleLoader__.load({
           albums.length > 0 ? h('div', { className: 'mpv3-section' },
             h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.albums'))),
             h(P3Grid, {
-              items: albums.map(function (item) {
-                return {
-                  key: item.key,
-                  name: item.name,
-                  subtitle: item.artist + (item.year ? ' · ' + item.year : ''),
-                  coverSrc: p3CollectionImage('album', item.key, trackCoverSrc(item.coverTrack, 320)),
-                }
-              }),
+              items: albums.map(p3LocalAlbumCard),
+              onPlay: p3PlayAlbumCard,
               onOpen: function (item) { p3PushCollection(p3LocalAlbumDescriptor(item)) },
             }),
           ) : null,
@@ -62165,6 +62254,7 @@ window.__ModuleLoader__.load({
           name: playlist.name,
           subtitle: p3CountText(playlist.trackPaths?.length || 0),
           coverSrc: p3PlaylistThumb(playlist),
+          playable: !!playlist.trackPaths?.length,
           glyph: playlistGlyph(playlist),
           playlist: playlist,
         }
@@ -62194,6 +62284,10 @@ window.__ModuleLoader__.load({
           : h(P3Grid, {
               items: items,
               onOpen: function (item) { p3OpenPlaylist(item.playlist, source === 'local' ? '' : source) },
+              onPlay: local ? function (item) {
+                p3PlayList(playlistTracks(item.playlist), 0, true, p3PlaylistDescriptor(item.playlist, ''))
+              } : null,
+              menuLabel: t('p3.playlistManage'),
               onMenu: source === 'local' ? function (item) { openP3Playlist('manage', item.playlist) } : null,
             }),
       )
@@ -62311,6 +62405,20 @@ window.__ModuleLoader__.load({
         ),
       )
     }
+    function p3LocalAlbumCard(album) {
+      return {
+        key: album.key, name: album.name, artist: album.artist, year: album.year,
+        subtitle: [album.artist, album.year].filter(Boolean).join(' · '),
+        coverSrc: p3CollectionImage('album', album.key, trackCoverSrc(album.coverTrack, 320)),
+        tracks: album.tracks, coverTrack: album.coverTrack,
+      }
+    }
+
+    function p3PlayAlbumCard(item) {
+      // 搜索结果中的 tracks 可能只是匹配的几首。沿用专辑详情页的完整曲目和碟号、曲序。
+      p3PlayAll(p3LocalTracksFor({ page: 'album', param: item.key }, libraryStore.get(), prefsStore.get()))
+    }
+
     function P3AlbumsPage(props) {
       if (props.route.source !== 'local') return h(P3OnlineAlbumsPage, props)
       var albums = p3LocalAlbums(props.library, props.prefs, props.route.query)
@@ -62320,16 +62428,10 @@ window.__ModuleLoader__.load({
         search && !albums.length ? p3SearchNoMatch('disc') : albums.length === 0
           ? h(P3Empty, { icon: 'disc', title: t('p3.noAlbums'), hint: t('p3.noAlbumsHint') })
           : h(P3Grid, {
-              items: albums.map(function (album) {
-                return {
-                  key: album.key,
-                  name: album.name,
-                  subtitle: album.artist + (album.year ? ' · ' + album.year : ''),
-                  coverSrc: p3CollectionImage('album', album.key, trackCoverSrc(album.coverTrack, 320)),
-                  tracks: album.tracks, coverTrack: album.coverTrack,
-                }
-              }),
+              items: albums.map(p3LocalAlbumCard),
               onOpen: function (item) { p3PushCollection(p3LocalAlbumDescriptor(item)) },
+              onPlay: p3PlayAlbumCard,
+              menuLabel: t('page.replaceCover'),
               onMenu: function (item) { p3EditCollectionCover('album', item.key, item.tracks, item.name) },
             }),
       )

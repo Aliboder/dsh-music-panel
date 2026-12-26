@@ -8,7 +8,7 @@ function p3UnavailableText(track, badge) {
   return t(badge ? 'index.offline' : 'index.reconnect')
 }
 
-function p3PlayList(list, index, skipUnavailable) {
+function p3PlayList(list, index, skipUnavailable, playlistContext) {
   if (!list || list.length === 0) return
   var at = Math.max(0, Math.min(Number(index) || 0, list.length - 1))
   if (!skipUnavailable && list[at]?.unavailableReason === 'taken-down') return player.offerReplacement(list, at)
@@ -20,7 +20,7 @@ function p3PlayList(list, index, skipUnavailable) {
   }
   // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
   // 队列/播放状态会原样保存这个字段，重启后也能定位。
-  var context = p3ActivePlaylistContext()
+  var context = playlistContext === undefined ? p3ActivePlaylistContext() : playlistContext
   var queue = context === null
     ? list
     : list.map(function (item) {

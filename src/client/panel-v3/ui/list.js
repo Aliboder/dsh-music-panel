@@ -361,22 +361,79 @@ function P3List(props) {
   )
 }
 
+// 网格由容器决定列数。焦点只移动当前面板，避免宿主外层跟着滚动。
+function p3GridKeyDown(event) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  var tile = event.target.closest('.mpv3-grid-item')
+  var grid = event.currentTarget
+  if (!tile || tile.parentNode !== grid) return
+  var index = Number(tile.dataset.index)
+  var last = grid.children.length - 1
+  var next
+  if (event.key === 'Home') next = 0
+  else if (event.key === 'End') next = last
+  else if (event.key === 'ArrowLeft') next = index - 1
+  else if (event.key === 'ArrowRight') next = index + 1
+  else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+    var columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length
+    next = event.key === 'ArrowUp' ? index - columns : index + columns
+    if (next > last && Math.floor(index / columns) < Math.floor(last / columns)) next = last
+  } else return
+  event.preventDefault()
+  event.stopPropagation()
+  if (next < 0 || next > last) return
+  var card = grid.children[next].querySelector('.mpv3-card')
+  card.focus({ preventScroll: true })
+  var view = grid.closest('.mpv3-scroll')
+  if (!view) return
+  var rect = card.getBoundingClientRect()
+  var bounds = view.getBoundingClientRect()
+  if (rect.top < bounds.top + 6) view.scrollTop += rect.top - bounds.top - 6
+  else if (rect.bottom > bounds.bottom - 6) view.scrollTop += rect.bottom - bounds.bottom + 6
+}
+
 function P3Grid(props) {
   var items = props.items || []
-  return h('div', { className: 'mpv3-grid' }, items.map(function (item) {
-    return h('button', {
-      key: item.key || item.id || item.name,
-      type: 'button',
-      'data-mp-entry': item.key || item.id || item.name,
-      className: 'mpv3-card', title: [item.name || item.title, item.subtitle || item.artist].filter(Boolean).join(' · '),
-      onClick: function () { props.onOpen(item) },
-      onContextMenu: props.onMenu ? function (event) { event.preventDefault(); props.onMenu(item, event) } : undefined,
-    },
-      h('div', { className: 'mpv3-card-cover', style: { background: p3Gradient(item.name || item.title) } },
-        h(P3Artwork, { src: item.coverSrc, glyph: item.glyph, size: 44 }),
+  // 一个网格只保留一个 Tab 入口。移动时只改前后两张，避免重绘整页封面。
+  var cursor = useRef(0)
+  var current = Math.min(cursor.current, Math.max(0, items.length - 1))
+  useLayoutEffect(function () { cursor.current = current }, [current])
+  function onFocus(event) {
+    var tile = event.target.closest('.mpv3-grid-item')
+    if (!tile || tile.parentNode !== event.currentTarget) return
+    var index = Number(tile.dataset.index)
+    if (cursor.current === index) return
+    var previous = event.currentTarget.children[cursor.current]
+    if (previous) previous.querySelectorAll('button').forEach(function (button) { button.tabIndex = -1 })
+    tile.querySelectorAll('button').forEach(function (button) { button.tabIndex = 0 })
+    cursor.current = index
+  }
+  return h('div', { className: 'mpv3-grid', onKeyDown: p3GridKeyDown, onFocus: onFocus }, items.map(function (item, index) {
+    var name = item.name || item.title || ''
+    var key = item.key || item.id || name
+    var tabIndex = current === index ? 0 : -1
+    var play = props.onPlay && item.playable !== false ? t('p3.playNamed', { name: name }) : ''
+    var more = props.onMenu && props.menuLabel ? props.menuLabel + ' · ' + name : ''
+    return h('div', { key: key, className: cx('mpv3-grid-item', more && 'has-action'), 'data-index': index },
+      h('button', {
+        type: 'button', tabIndex: tabIndex,
+        'data-mp-entry': key,
+        className: 'mpv3-card', title: [name, item.subtitle || item.artist].filter(Boolean).join(' · '),
+        onClick: function () { props.onOpen(item) },
+        onContextMenu: props.onMenu ? function (event) { event.preventDefault(); props.onMenu(item, event) } : undefined,
+      },
+        h('div', { className: 'mpv3-card-cover', style: { background: p3Gradient(name) } },
+          h(P3Artwork, { src: item.coverSrc, glyph: item.glyph, size: 44 }),
+        ),
+        h('div', { className: 'mpv3-card-title' }, name),
+        h('div', { className: 'mpv3-card-sub' }, item.subtitle || item.artist || ''),
       ),
-      h('div', { className: 'mpv3-card-title' }, item.name || item.title || ''),
-      h('div', { className: 'mpv3-card-sub' }, item.subtitle || item.artist || ''),
+      play ? h('div', { className: 'mpv3-card-overlay' },
+        h(Button, { variant: 'primary', size: 'md', className: 'mpv3-card-play', tabIndex: tabIndex, title: play, 'aria-label': play,
+          onClick: function () { props.onPlay(item) } }, icon('playSolid', 19)),
+      ) : null,
+      more ? h(Button, { variant: 'ghost', className: 'mpv3-card-more', tabIndex: tabIndex, icon: 'more', title: more, 'aria-label': more,
+        onClick: function (event) { props.onMenu(item, event) } }) : null,
     )
   }))
 }

@@ -65,6 +65,7 @@ function P3PlaylistsPage(props) {
       name: playlist.name,
       subtitle: p3CountText(playlist.trackPaths?.length || 0),
       coverSrc: p3PlaylistThumb(playlist),
+      playable: !!playlist.trackPaths?.length,
       glyph: playlistGlyph(playlist),
       playlist: playlist,
     }
@@ -94,6 +95,10 @@ function P3PlaylistsPage(props) {
       : h(P3Grid, {
           items: items,
           onOpen: function (item) { p3OpenPlaylist(item.playlist, source === 'local' ? '' : source) },
+          onPlay: local ? function (item) {
+            p3PlayList(playlistTracks(item.playlist), 0, true, p3PlaylistDescriptor(item.playlist, ''))
+          } : null,
+          menuLabel: t('p3.playlistManage'),
           onMenu: source === 'local' ? function (item) { openP3Playlist('manage', item.playlist) } : null,
         }),
   )
@@ -211,6 +216,20 @@ function P3UserAlbumsPage(props) {
     ),
   )
 }
+function p3LocalAlbumCard(album) {
+  return {
+    key: album.key, name: album.name, artist: album.artist, year: album.year,
+    subtitle: [album.artist, album.year].filter(Boolean).join(' · '),
+    coverSrc: p3CollectionImage('album', album.key, trackCoverSrc(album.coverTrack, 320)),
+    tracks: album.tracks, coverTrack: album.coverTrack,
+  }
+}
+
+function p3PlayAlbumCard(item) {
+  // 搜索结果中的 tracks 可能只是匹配的几首。沿用专辑详情页的完整曲目和碟号、曲序。
+  p3PlayAll(p3LocalTracksFor({ page: 'album', param: item.key }, libraryStore.get(), prefsStore.get()))
+}
+
 function P3AlbumsPage(props) {
   if (props.route.source !== 'local') return h(P3OnlineAlbumsPage, props)
   var albums = p3LocalAlbums(props.library, props.prefs, props.route.query)
@@ -220,16 +239,10 @@ function P3AlbumsPage(props) {
     search && !albums.length ? p3SearchNoMatch('disc') : albums.length === 0
       ? h(P3Empty, { icon: 'disc', title: t('p3.noAlbums'), hint: t('p3.noAlbumsHint') })
       : h(P3Grid, {
-          items: albums.map(function (album) {
-            return {
-              key: album.key,
-              name: album.name,
-              subtitle: album.artist + (album.year ? ' · ' + album.year : ''),
-              coverSrc: p3CollectionImage('album', album.key, trackCoverSrc(album.coverTrack, 320)),
-              tracks: album.tracks, coverTrack: album.coverTrack,
-            }
-          }),
+          items: albums.map(p3LocalAlbumCard),
           onOpen: function (item) { p3PushCollection(p3LocalAlbumDescriptor(item)) },
+          onPlay: p3PlayAlbumCard,
+          menuLabel: t('page.replaceCover'),
           onMenu: function (item) { p3EditCollectionCover('album', item.key, item.tracks, item.name) },
         }),
   )

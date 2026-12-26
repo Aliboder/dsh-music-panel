@@ -318,3 +318,70 @@ export async function checkReturnPosition(page) {
   }), '调整列数后仍然能看到原专辑')
   await page.evaluate(() => { seedMusic(); panel.p3SelectBrowseTab('songs') })
 }
+
+export async function checkCollectionCards(page) {
+  await page.setViewportSize({ width: 750, height: 644 })
+  await page.evaluate(() => {
+    seedMusic()
+    const { tracks, playlists } = panel.libraryStore.get()
+    window.savedPlayList = panel.player.playList
+    window.cardQueues = []
+    panel.player.playList = (queue, at) => { window.cardQueues.push({ queue, at }) }
+    const ordered = tracks.map((t, i) => ({ ...t, album: '唱片' + i }))
+    ordered[0] = { ...ordered[0], trackNumber: 2 }
+    ordered[1] = { ...ordered[1], trackNumber: 1, album: ordered[0].album, artist: ordered[0].artist }
+    panel.libraryStore.set({ tracks: ordered, playlists: [
+      { ...playlists[0], id: 'test-list', trackPaths: [tracks[3].path, tracks[2].path] },
+      { name: '空歌单', id: 'empty-list', trackPaths: [] },
+    ] })
+    panel.p3SelectBrowseTab('albums')
+  })
+  try {
+    const cards = page.locator('.mpv3-grid-item')
+    const active = () => page.evaluate(() => Number(document.activeElement.closest('.mpv3-grid-item')?.dataset.index))
+    await cards.first().locator('.mpv3-card').focus()
+    const cols = await cards.first().evaluate(el => getComputedStyle(el.parentNode).gridTemplateColumns.split(' ').length)
+    await page.keyboard.press('ArrowDown')
+    assert.equal(await active(), cols)
+    await page.keyboard.press('ArrowRight')
+    assert.equal(await active(), cols + 1)
+    await page.keyboard.press('End')
+    assert.equal(await active(), await cards.count() - 1)
+    await page.keyboard.press('Home')
+    assert.equal(await active(), 0)
+    assert.equal(await page.locator('.mpv3-grid-item:not(:focus-within) button:not([tabindex="-1"])').count(), 0)
+    const album = cards.filter({ hasText: '唱片0' })
+    await album.locator('.mpv3-card').focus()
+    await page.keyboard.press('Tab')
+    assert.ok(await album.locator('.mpv3-card-play').evaluate(el => el === document.activeElement))
+    await page.keyboard.press('Enter')
+    const result = await page.evaluate(() => {
+      const { tracks } = panel.libraryStore.get()
+      const paths = window.cardQueues.map(({ queue, at }) => [at, ...queue.map(t => t.path)])
+      return { paths, expected: [0, tracks[1].path, tracks[0].path], route: panel.p3RouteStore.get().page }
+    })
+    assert.deepEqual(result.paths, [result.expected])
+    assert.equal(result.route, 'albums')
+    await page.evaluate(() => panel.p3SelectBrowseTab('playlists'))
+    const filled = page.locator('[data-mp-entry="test-list"]')
+    await filled.hover()
+    await page.locator('.mpv3-card-play').click()
+    assert.equal(await cards.filter({ hasText: '空歌单' }).locator('.mpv3-card-play').count(), 0)
+    const { queue } = await page.evaluate(() => window.cardQueues[1])
+    assert.equal(queue.length, 2)
+    assert.ok(queue.every(track => track.sourcePlaylist?.id === 'test-list'))
+    assert.equal(await page.evaluate(() => panel.p3RouteStore.get().page), 'playlists')
+    await filled.click()
+    await page.waitForFunction(() => panel.p3RouteStore.get().page === 'playlist')
+    await page.evaluate(() => panel.p3GoBack())
+    await page.waitForFunction(() => document.activeElement.dataset.mpEntry === 'test-list')
+  } finally {
+    await page.evaluate(() => {
+      panel.player.playList = window.savedPlayList
+      delete window.savedPlayList
+      delete window.cardQueues
+      seedMusic()
+      panel.p3SelectBrowseTab('songs')
+    })
+  }
+}

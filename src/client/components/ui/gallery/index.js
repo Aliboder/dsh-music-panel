@@ -322,6 +322,12 @@ function ComponentGallery(props) {
             { key: 'batch', label: t('page.batchEdit'), icon: 'edit', disabled: true },
           ] })),
         h(GalleryCase, {
+            title: t('v2.albums'),
+            adapter: 'P3Grid',
+            code: "h(P3Grid, { items, onOpen, onPlay })",
+          }, h(P3Grid, { items: [{ key: 'sample', name: t('v2.album'), glyph: 'disc', subtitle: t('v2.artist') }],
+            onOpen: function () { showToast(t('v2.album')) }, onPlay: function () { showToast(t('page.playAll')) } })),
+        h(GalleryCase, {
             title: t('gallery.caseSegmented'),
             adapter: 'KitSegmented',
             code: "h(KitSegmented, { id, value, label, options, onChange })",
