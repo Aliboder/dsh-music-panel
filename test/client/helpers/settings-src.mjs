@@ -15,7 +15,7 @@ const ORDER = [
   'lyric-controls.js', 'parts.js', 'hifi.js',
   'appearance-tab.js', 'lyric-dialogs.js',
   'online-tab.js', 'library-tab.js', 'cache-tab.js',
-  'tabs.js', 'shell.js', 'playback.js', 'about.js',
+  'tabs.js', 'backup.js', 'shell.js', 'playback.js', 'about.js',
 ]
 
 export function settingsSrc() {

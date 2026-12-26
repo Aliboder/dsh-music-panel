@@ -1,6 +1,6 @@
 // 在真实 Chromium 里运行提交进仓的客户端与三个按需分包，使用合成的时间轴和封面。
 // 运行 npm run test:visualizers；可用 DSH_CHROME_PATH 指定 Chromium 或用参数筛选样式。
-import { checkStageImages, checkColdStarts, checkSwitches } from './visualizer-checks.mjs'
+import { checkPanelControls, checkStageImages, checkColdStarts, checkSwitches } from './visualizer-checks.mjs'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -98,7 +98,7 @@ try {
       }
     }, saved)
     for (const path of saved ? ['client.js'] : ['client.visual.js', 'client.backgrounds.js', 'client.pendolo.js', 'client.js']) await page.addScriptTag({ path })
-    return page.evaluate(async ({ cold, images }) => {
+    return page.evaluate(async ({ cold, images, controls }) => {
       if (images) localStorage.setItem('music.prefs.v2', JSON.stringify({ monetPortraitImage: { name: 'old', url: document.createElement('canvas').toDataURL() } }))
       const plugin = defs['dsh-music-panel'].factory(rq)
       plugin.apply({ effect: fn => fn(), slots: { inject(n, fn) { fn(); return () => {} }, register() { return () => {} } } })
@@ -111,6 +111,10 @@ try {
         }
       }
       const root = createRoot(document.getElementById('stage'))
+      if (controls) {
+        window.controlRoot = root
+        return api.FOLIA_STYLE_META.map(item => item.id).concat('pendolo')
+      }
       const cover = document.createElement('canvas')
       const ctx = cover.getContext('2d')
       ctx.fillStyle = 'teal'
@@ -132,12 +136,15 @@ try {
         now: api.player.getPlaybackTime().currentTime, duration: 48, chromeVisible: true, ...extra,
       }))
       return api.FOLIA_STYLE_META.map(item => item.id).concat('pendolo')
-    }, { cold, images: !cold && process.argv.includes('--images') })
+    }, { cold, controls: process.argv.includes('--controls'), images: !cold && process.argv.includes('--images') })
   }
   const modes = await setup(cold ? 'classic' : null)
   assert.equal(modes.length, 19)
   const selected = process.argv.slice(2).filter(value => !value.startsWith('--'))
-  if (cold) await checkColdStarts(page, setup, selected.length ? selected : modes, errors)
+  if (process.argv.includes('--controls')) {
+    await checkPanelControls(page)
+    assert.deepEqual(errors, [])
+  } else if (cold) await checkColdStarts(page, setup, selected.length ? selected : modes, errors)
   else if (stress) await checkSwitches(page, errors)
   else for (const mode of selected.length ? selected : modes) {
     await page.evaluate(mode => show(mode), mode)
@@ -279,7 +286,7 @@ try {
     }
   }
   if (process.argv.includes('--images')) await checkStageImages(page)
-  console.log('歌词舞台渲染通过')
+  if (!process.argv.includes('--controls')) console.log('歌词舞台渲染通过')
 } finally {
   await browser.close()
   server.closeAllConnections()

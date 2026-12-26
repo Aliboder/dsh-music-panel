@@ -25,7 +25,7 @@ var LYRIC_GROUP_DEFS = [
 var LYRIC_FORMAT_FALLBACK = ['lrc', 'vtt', 'ttml', 'qrc', 'yrc', 'krc']
 var LYRIC_GLOBAL_OFFSET_LIMIT_MS = 2000
 
-var MP_COMPOSER_LYRIC_COLOR_PRESETS = ['#7aaaff', '#5ad1e6', '#63d58b', '#f2c94c', '#ff9f5a', '#ff7ab6', '#b48cff', '#f2f2f2']
+var MP_COMPOSER_LYRIC_COLOR_PRESETS = ['#7aaaff', '#5ad1e6', '#63d58b', '#f2c94c', '#ff9f5a', '#ff7ab6', '#b48cff', '#f2f2f2'] // dsh-ui-allow 用户选择的歌词内容色值，存入偏好
 
 
 
@@ -82,6 +82,7 @@ function SettingsSheet(props) {
   var backupBusy = backupBusyPair[0]
   var setBackupBusy = backupBusyPair[1]
   var backupFileRef = useRef(null)
+  var [backupPlan, setBackupPlan] = useState(null)
   var storageTickPair = useState(0)
   var storageTick = storageTickPair[0]
   var setStorageTick = storageTickPair[1]
@@ -414,7 +415,7 @@ function SettingsSheet(props) {
     })
   }
 
-  var settingsTabs = createSettingsTabs({ prefs: prefs, library: library, online: online, cache: cache, setCache: setCache, data: data, setData: setData, setResetStage: setResetStage, backupOpen: backupOpen, setBackupOpen: setBackupOpen, storageTick: storageTick, setStorageTick: setStorageTick, rootDraft: rootDraft, setRootDraft: setRootDraft, busy: busy, setBusy: setBusy, navForm: navForm, fnForm: fnForm, fnPair: fnPair, navOpen: navOpen, setNavOpen: setNavOpen, disclosures: disclosures, setDisclosures: setDisclosures, lyricOffsetOpen: lyricOffsetOpen, setLyricOffsetOpen: setLyricOffsetOpen, lyricOffsetDraft: lyricOffsetDraft, setLyricOffsetDraft: setLyricOffsetDraft, lyricFilterOpen: lyricFilterOpen, setLyricFilterOpen: setLyricFilterOpen, perfResult: perfResult, patchPrefs: patchPrefs, lyricFilterPresets: lyricFilterPresets, toggleLyricFilterPreset: toggleLyricFilterPreset, perfSummary: perfSummary, runPerfCheck: runPerfCheck, backupDialog: backupDialog })
+  var settingsTabs = createSettingsTabs({ loadConfig: loadConfig, prefs: prefs, library: library, online: online, cache: cache, setCache: setCache, data: data, setData: setData, setResetStage: setResetStage, backupOpen: backupOpen, setBackupOpen: setBackupOpen, storageTick: storageTick, setStorageTick: setStorageTick, rootDraft: rootDraft, setRootDraft: setRootDraft, busy: busy, setBusy: setBusy, navForm: navForm, fnForm: fnForm, fnPair: fnPair, navOpen: navOpen, setNavOpen: setNavOpen, disclosures: disclosures, setDisclosures: setDisclosures, lyricOffsetOpen: lyricOffsetOpen, setLyricOffsetOpen: setLyricOffsetOpen, lyricOffsetDraft: lyricOffsetDraft, setLyricOffsetDraft: setLyricOffsetDraft, lyricFilterOpen: lyricFilterOpen, setLyricFilterOpen: setLyricFilterOpen, perfResult: perfResult, patchPrefs: patchPrefs, lyricFilterPresets: lyricFilterPresets, toggleLyricFilterPreset: toggleLyricFilterPreset, perfSummary: perfSummary, runPerfCheck: runPerfCheck, backupDialog: backupDialog })
   var appearanceTab = settingsTabs.appearanceTab
   var lyricFormatOrder = settingsTabs.lyricFormatOrder
   var lyricFormatSummary = settingsTabs.lyricFormatSummary
@@ -699,65 +700,40 @@ function SettingsSheet(props) {
     if (backupFileRef.current && typeof backupFileRef.current.click === 'function') backupFileRef.current.click()
   }
 
-  function readBackupFile(event) {
+  async function readBackupFile(event) {
     var input = event && event.target
     var file = input && input.files && input.files[0]
-    if (!file) return
-    var reader = new FileReader()
-    reader.onload = function () {
-      try {
-        var parsed = JSON.parse(String(reader.result || ''))
-        if (!parsed || parsed.format !== 'dsh-music-panel.backup' || parsed.version !== 1) {
-          throw new Error(t('data.backupBadFile'))
-        }
-        var host = parsed.host && typeof parsed.host === 'object' ? parsed.host : {}
-        var patch = {}
-        if (Array.isArray(host.roots)) patch.roots = host.roots
-        if (Array.isArray(host.hiddenRoots)) patch.hiddenRoots = host.hiddenRoots
-        if (Array.isArray(host.hiddenTracks)) patch.hiddenTracks = host.hiddenTracks
-        if (host.depth !== undefined) patch.depth = host.depth
-        if (Array.isArray(host.extensions)) patch.extensions = host.extensions
-        if (typeof host.cacheDir === 'string') patch.cacheDir = host.cacheDir
-        if (typeof host.watchFolders === 'boolean') patch.watchFolders = host.watchFolders
-        // A backup from another computer names folders and a cache directory that may not
-        // exist here: drop the missing folders and retry without the cache path rather than
-        // failing the whole restore.
-        patch.allowMissingRoots = true
-        setBackupBusy(true)
-        function restoreHost() {
-          return saveHostConfig(patch).then(function (body) {
-            if (body || patch.cacheDir === undefined) return body
-            delete patch.cacheDir
-            return saveHostConfig(patch)
-          })
-        }
-        restoreHost().then(async function (body) {
-          if (!body) return
-          var source = parsed.prefs && typeof parsed.prefs === 'object' ? parsed.prefs : {}
-          var allowed = typeof prefKeys === 'function' ? prefKeys() : []
-          var prefsPatch = {}
-          allowed.forEach(function (key) {
-            if (source[key] !== undefined) prefsPatch[key] = source[key]
-          })
-          if (Object.keys(prefsPatch).length > 0) {
-            await mpRestoreImagePrefs(prefsPatch)
-          }
-          setBackupOpen(false)
-          var skipped = Array.isArray(body.skippedRoots) ? body.skippedRoots.length : 0
-          showToast(skipped > 0 ? t('data.backupImportedSkipped', { n: skipped }) : t('data.backupImported'))
-          void loadLibrary(true)
-        }).catch(mpImageFailure).finally(function () { setBackupBusy(false) })
-      } catch (error) {
-        setBackupBusy(false)
-        showToast(errorText(error))
+    if (!file || backupBusy) return
+    input.value = ''
+    setBackupBusy(true)
+    try {
+      setBackupPlan(await mpPlanSettingsImport(JSON.parse(await file.text())))
+    } catch (error) {
+      showToast(error instanceof SyntaxError ? t('data.backupBadFile') : errorText(error))
+    } finally { setBackupBusy(false) }
+  }
+
+  function closeBackup() {
+    if (backupBusy) return
+    setBackupOpen(false)
+    setBackupPlan(null)
+  }
+
+  async function applyBackup() {
+    if (backupBusy || !backupPlan) return
+    setBackupBusy(true)
+    try {
+      var changedHost = await mpApplySettingsImport(backupPlan)
+      if (changedHost) {
+        await loadConfig()
+        void loadLibrary(true)
       }
-    }
-    reader.onerror = function () {
-      setBackupBusy(false)
-      showToast(t('data.backupBadFile'))
-    }
-    reader.readAsText(file)
-    if (input) input.value = ''
+      closeBackup()
+      showToast(t('data.backupImported'))
+    } catch (error) {
+      await loadConfig()
+      showToast(errorText(error))
+    } finally { setBackupBusy(false) }
   }
 
   function backupDialog() {
@@ -767,26 +743,17 @@ function SettingsSheet(props) {
       {
         key: 'backup',
         title: t('data.backupTitle'),
-        small: true,
-        onClose: function () {
-          if (!backupBusy) setBackupOpen(false)
-        },
+        small: !backupPlan,
+        onClose: closeBackup,
         footer: [
-          h(
-            Button,
-            {
-              key: 'close',
-              variant: 'ghost',
-              disabled: backupBusy,
-              onClick: function () {
-                setBackupOpen(false)
-              },
-            },
-            t('v2.close'),
-          ),
+          h(Button, { key: 'close', variant: 'ghost', disabled: backupBusy, onClick: closeBackup }, t('v2.close')),
+          backupPlan ? h(Button, {
+            key: 'apply', variant: 'primary', onClick: applyBackup,
+            disabled: backupBusy || !backupPlan.groups.some(function (group) { return group.selected }),
+          }, t('data.importApply')) : null,
         ],
       },
-      h(
+      backupPlan ? h(BackupPreview, { plan: backupPlan, onChange: setBackupPlan, busy: backupBusy }) : h(
         'div',
         { className: 'mp-kit-body' },
         h('p', { className: 'mp-set-desc' }, t('data.backupHint')),

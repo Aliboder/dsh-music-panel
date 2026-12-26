@@ -193,6 +193,7 @@ function createSettingsTabs(deps) {
   var addRoot = libraryModule.addRoot
   // 「存储与缓存」页签与两个 localStorage 助手在 settings/cache-tab.js。
   var cacheModule = createCacheTab({
+    setBackupOpen: setBackupOpen,
     prefs: prefs,
     patchPrefs: patchPrefs,
     library: library,

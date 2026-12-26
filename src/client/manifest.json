@@ -236,6 +236,7 @@
     "src/client/components/ui/settings/library-tab.js",
     "src/client/components/ui/settings/cache-tab.js",
     "src/client/components/ui/settings/tabs.js",
+    "src/client/components/ui/settings/backup.js",
     "src/client/components/ui/settings/shell.js",
     "src/client/components/ui/dialogs/context-menu.js",
     "src/client/components/ui/dialogs/add-to-playlist.js",

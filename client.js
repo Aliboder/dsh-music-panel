@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "7ff94c1ab98c"
+    var CLIENT_BUILD = "9542e111a999"
 
     // ── src/client/app/runtime.js
     /**
@@ -1776,7 +1776,20 @@ window.__ModuleLoader__.load({
         'data.backupImport': '导入备份',
         'data.backupExported': '备份已导出',
         'data.backupImported': '设置已导入',
-        'data.backupImportedSkipped': '已恢复；{n} 个文件夹在本机不存在，已跳过',
+        'data.importPlayback': '播放与音频',
+        'data.importStage': '歌词舞台、外观与图片',
+        'data.importLyrics': '歌词与字幕',
+        'data.importGeneral': '其他偏好',
+        'data.importFolders': '曲库目录与扫描',
+        'data.importCache': '缓存目录',
+        'data.importChoose': '仅列出有变化的设置。目录默认不导入，选中后会替换本机设置。',
+        'data.importUnchanged': '没有需要导入的更改。',
+        'data.importSkipped': '已跳过 {n} 项无效设置或不可用目录。',
+        'data.importCount': '{n} 项更改',
+        'data.importNoRoots': '清空曲库目录列表',
+        'data.importDefault': '默认缓存目录',
+        'data.importApply': '导入所选项',
+        'data.backupRollbackFailed': '导入失败，目录设置未能自动恢复，请检查曲库与缓存目录。',
         'data.backupBadFile': '不是有效的备份文件',
         'data.backupUnavailable': '当前环境不支持下载',
         'data.category.other': '其他',
@@ -4358,7 +4371,20 @@ window.__ModuleLoader__.load({
         'data.backupImport': 'Import backup',
         'data.backupExported': 'Backup exported',
         'data.backupImported': 'Settings imported',
-        'data.backupImportedSkipped': 'Restored; {n} folders do not exist on this machine and were skipped',
+        'data.importPlayback': 'Playback and audio',
+        'data.importStage': 'Stage, appearance and images',
+        'data.importLyrics': 'Lyrics and subtitles',
+        'data.importGeneral': 'Other preferences',
+        'data.importFolders': 'Library folders and scanning',
+        'data.importCache': 'Cache folder',
+        'data.importChoose': 'Only changed settings are shown. Folder changes are off by default. Selecting them replaces your current settings.',
+        'data.importUnchanged': 'No changes to import.',
+        'data.importSkipped': 'Skipped {n} invalid settings or unavailable folders.',
+        'data.importCount': '{n} changes',
+        'data.importNoRoots': 'Clear the library folder list',
+        'data.importDefault': 'Default cache folder',
+        'data.importApply': 'Import selected',
+        'data.backupRollbackFailed': 'Import failed. Check your folder settings because they could not be restored.',
         'data.backupBadFile': 'Not a valid backup file',
         'data.backupUnavailable': 'Downloading is not available here',
         'data.category.other': 'Other',
@@ -24688,7 +24714,7 @@ window.__ModuleLoader__.load({
       mpReleaseImageUrls(keep)
       if (obsolete.length) await mpImageTransaction('readwrite', function (store) {
         obsolete.forEach(function (id) { store.delete(id) })
-      })
+      }).catch(mpImageFailure) // 引用已提交，清理旧图失败不能误触发配置回滚。
     }
 
     function mpImageFailure(error) {
@@ -24741,9 +24767,9 @@ window.__ModuleLoader__.load({
       return files
     }
 
-    function mpRestoreImagePrefs(patch) {
+    function mpRestoreImagePrefs(patch, prepared) {
       return mpQueueImages(async function () {
-        var files = await mpPrepareImageImport(patch, false)
+        var files = prepared || await mpPrepareImageImport(patch, false)
         var merged = Object.assign({}, readPrefs(), patch)
         normalizeTuningPrefs(merged)
         Object.keys(patch).forEach(function (key) { patch[key] = merged[key] })
@@ -32002,6 +32028,9 @@ window.__ModuleLoader__.load({
       'startRadio',
       'appendTracks',
       'exitRadio',
+      'enqueueMany',
+      'canAppendMusic',
+      'dropProviderSongs',
     ]
     /** The snapshot fields this bundle reads; an older engine's state has no such keys. */
     var PLAYER_REQUIRED_STATE = ['gainAppliedDb', 'gainEstimated', 'gainAvailable', 'gainTags', 'quality', 'qualityRequested', 'qualitySource', 'podcastMode']
@@ -45179,6 +45208,10 @@ window.__ModuleLoader__.load({
       var selectValue = selectPair[0]
       var setSelectValue = selectPair[1]
 
+      var [previewPlan, setPreviewPlan] = useState({ skipped: 1, groups: [
+        { id: 'playback', selected: true, changes: [{ key: 'volume' }] },
+        { id: 'folders', selected: false, changes: [{ key: 'depth' }] },
+      ] })
       var [qualityPrefs, setQualityPrefs] = useState({})
       var [motionPrefs, setMotionPrefs] = useState({ composerLyrics: true })
       var [lxPlatform, setLxPlatform] = useState('wy')
@@ -45234,6 +45267,11 @@ window.__ModuleLoader__.load({
                 h(Button, { variant: 'ghost' }, t('gallery.ghost')),
                 h(Button, { variant: 'toolbar' }, t('gallery.toolbar')),
               ),
+              h(GalleryCase, {
+                title: t('p3.addHotQueue'), adapter: 'Button',
+                code: "h(Button, { variant: 'ghost', icon: 'list' }, t('p3.addHotQueue'))",
+              }, h(Button, { variant: 'ghost', icon: 'list' }, t('p3.addHotQueue')),
+              h(Button, { variant: 'ghost', icon: 'list', disabled: true }, t('p3.addHotQueue'))),
               h(GalleryCase, {
                 title: t('library.organize'),
                 adapter: 'Button',
@@ -45353,6 +45391,10 @@ window.__ModuleLoader__.load({
                 onChange: setSelectValue,
               }),
             ),
+            h(GalleryCase, {
+                title: t('data.backupTitle'), adapter: 'BackupPreview',
+                code: "h(BackupPreview, { plan, onChange, busy })",
+              }, h(BackupPreview, { plan: previewPlan, onChange: setPreviewPlan, busy: false })),
             h(GalleryCase, {
                 title: t('gallery.caseSwitch'),
                 adapter: 'Switch',
@@ -52809,6 +52851,7 @@ window.__ModuleLoader__.load({
       var busy = deps.busy
       var setBusy = deps.setBusy
       var backupDialog = deps.backupDialog
+      var setBackupOpen = deps.setBackupOpen
 
       /** localStorage 里这些键占的字节（UTF-16 每字符 2 字节）；私有模式读不到就算 0。 */
       function storageBytes(keys) {
@@ -53372,6 +53415,7 @@ window.__ModuleLoader__.load({
       var addRoot = libraryModule.addRoot
       // 「存储与缓存」页签与两个 localStorage 助手在 settings/cache-tab.js。
       var cacheModule = createCacheTab({
+        setBackupOpen: setBackupOpen,
         prefs: prefs,
         patchPrefs: patchPrefs,
         library: library,
@@ -53412,6 +53456,135 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // ── src/client/components/ui/settings/backup.js
+    // 对齐 Folia services/settingsTransfer/settingsImportPlan 的分组差异和选择性写入。
+    // DSH v1 同时包含 Host 配置、偏好和 IndexedDB 图片，缺失字段保持原值。
+    function mpSameBackupValue(left, right) {
+      if (left === right) return true
+      if (left === undefined || right === undefined) return false
+      try { return JSON.stringify(left) === JSON.stringify(right) } catch { return false }
+    }
+
+    function mpBackupGroup(key) {
+      function matches(prefixes) { return prefixes.split(' ').some(function (prefix) { return key.startsWith(prefix) }) }
+      if (MP_IMAGE_SLOTS[key] || key.endsWith('Tuning') || matches('bg np theme visualizer lyricStyle lyricRender lyricAntialias lyricIntensity lyricBeat lyricColor lyricTheme latent')) return 'stage'
+      if (matches('lyric subtitle showTranslation showHarmony harmony externalLyrics autoUseBestLyric composer idleLyrics chatLyrics')) return 'lyrics'
+      if (matches('volume audio hifi play voice replay loop resume sleep autoResume remember normalize eq crossfade automix queue autoSkip shuffle preventSleep onlineQuality wave')) return 'playback'
+      return 'general'
+    }
+
+    function mpBackupShape(key, value) {
+      if (MP_IMAGE_SLOTS[key] === 1) return value === null || (typeof value === 'object' && !Array.isArray(value))
+      if (key === 'lyricStyleRandomPool') return value === null || Array.isArray(value)
+      if (key === 'bgUrlSelectedId') return value === null || typeof value === 'string'
+      var sample = prefDefaultOf(key)
+      return value !== null && typeof value === typeof sample && Array.isArray(value) === Array.isArray(sample)
+    }
+
+    async function mpPlanSettingsImport(parsed) {
+      if (!parsed || parsed.format !== 'dsh-music-panel.backup' || parsed.version !== 1) throw new Error(t('data.backupBadFile'))
+      var groups = []
+      var skipped = 0
+      function add(id, key, value, previous, host) {
+        if (mpSameBackupValue(value, previous)) return
+        var group = groups.find(function (item) { return item.id === id })
+        if (!group) {
+          group = { id: id, selected: id !== 'folders' && id !== 'cache', changes: [] }
+          groups.push(group)
+        }
+        group.changes.push({ key: key, value: value, previous: previous, host: host })
+      }
+      var current = readPrefs()
+      var source = parsed.prefs || {}
+      var allowed = new Set(prefKeys())
+      if (Object.keys(MP_IMAGE_SLOTS).some(function (key) { return source[key] && mpImageItems(current[key]).length })) {
+        // 可读时按实际图片比较。旧图片已丢失时仍允许从备份修复。
+        try { current = await mpBackupImagePrefs() } catch {}
+      }
+      Object.keys(source).forEach(function (key) {
+        if (!allowed.has(key) || !mpBackupShape(key, source[key])) { skipped++; return }
+        add(mpBackupGroup(key), key, source[key], current[key], false)
+      })
+      var host = parsed.host || {}
+      var patch = {}
+      var sample = { roots: [], hiddenRoots: [], hiddenTracks: [], depth: 0, extensions: [], cacheDir: '', watchFolders: false }
+      Object.keys(sample).forEach(function (key) {
+        var value = host[key]
+        if (value === undefined) return
+        if (Array.isArray(sample[key]) ? Array.isArray(value) && value.every(function (v) { return typeof v === 'string' }) : typeof value === typeof sample[key]) patch[key] = value
+        else skipped++
+      })
+      if (host.roots !== undefined && !patch.roots) {
+        delete patch.hiddenRoots
+        delete patch.hiddenTracks
+      }
+      if (Object.keys(patch).length) {
+        var body = await postJson(API + 'config', { previewImport: patch })
+        var preview = body.preview
+        if (!preview) throw new Error(t('data.backupBadFile'))
+        skipped += preview.skipped.length
+        Object.keys(preview.changes).forEach(function (key) {
+          var id = key === 'cacheDir' ? 'cache' : 'folders'
+          add(id, key, preview.changes[key], preview.previous[key], true)
+        })
+      }
+      return { groups: groups, skipped: skipped }
+    }
+
+    async function mpApplySettingsImport(plan) {
+      var prefsPatch = {}
+      var patch = {}
+      var previous = {}
+      plan.groups.forEach(function (group) {
+        if (!group.selected) return
+        group.changes.forEach(function (change) {
+          if (change.host) {
+            patch[change.key] = change.value
+            previous[change.key] = change.previous
+          } else prefsPatch[change.key] = change.value
+        })
+      })
+      // 只解码选中的图片，验证全部通过后才可写 Host。
+      var prepared = await mpPrepareImageImport(prefsPatch, false)
+      var changedHost = Object.keys(patch).length > 0
+      if (changedHost) await postJson(API + 'config', Object.assign({ importExpected: previous }, patch))
+      try {
+        if (Object.keys(prefsPatch).length) await mpRestoreImagePrefs(prefsPatch, prepared)
+      } catch (error) {
+        if (changedHost) {
+          try { await postJson(API + 'config', Object.assign({ importExpected: patch }, previous)) }
+          catch { throw new Error(t('data.backupRollbackFailed') + ' ' + errorText(error)) }
+        }
+        throw error
+      }
+      return changedHost
+    }
+
+    function BackupPreview(props) {
+      var backupPlan = props.plan
+      var labels = {
+        playback: t('data.importPlayback'), stage: t('data.importStage'), lyrics: t('data.importLyrics'),
+        general: t('data.importGeneral'), folders: t('data.importFolders'), cache: t('data.importCache'),
+      }
+      return h('div', { className: 'mp-kit-body' },
+        h('p', { className: 'mp-set-desc' }, backupPlan.groups.length ? t('data.importChoose') : t('data.importUnchanged')),
+        backupPlan.skipped ? h('p', { className: 'mp-set-desc' }, t('data.importSkipped', { n: backupPlan.skipped })) : null,
+        backupPlan.groups.map(function (group) {
+          var label = labels[group.id]
+          var path = group.changes.find(function (item) { return item.key === 'cacheDir' || item.key === 'roots' })
+          var desc = t('data.importCount', { n: group.changes.length })
+          if (path) desc += ' · ' + (Array.isArray(path.value) ? path.value.join(' / ') || t('data.importNoRoots') : path.value || t('data.importDefault'))
+          return h(SetRow, { key: group.id, label: label, desc: desc },
+            h(Switch, { label: label, value: group.selected, disabled: props.busy, onChange: function (value) {
+              props.onChange(function (plan) {
+                return Object.assign({}, plan, { groups: plan.groups.map(function (item) {
+                  return item.id === group.id ? Object.assign({}, item, { selected: value }) : item
+                }) })
+              })
+            } }))
+        }))
+    }
+
     // ── src/client/components/ui/settings/shell.js
     /**
      * settings: one full-height sheet with seven tabs.
@@ -53440,7 +53613,7 @@ window.__ModuleLoader__.load({
     var LYRIC_FORMAT_FALLBACK = ['lrc', 'vtt', 'ttml', 'qrc', 'yrc', 'krc']
     var LYRIC_GLOBAL_OFFSET_LIMIT_MS = 2000
 
-    var MP_COMPOSER_LYRIC_COLOR_PRESETS = ['#7aaaff', '#5ad1e6', '#63d58b', '#f2c94c', '#ff9f5a', '#ff7ab6', '#b48cff', '#f2f2f2']
+    var MP_COMPOSER_LYRIC_COLOR_PRESETS = ['#7aaaff', '#5ad1e6', '#63d58b', '#f2c94c', '#ff9f5a', '#ff7ab6', '#b48cff', '#f2f2f2'] // dsh-ui-allow 用户选择的歌词内容色值，存入偏好
 
 
 
@@ -53497,6 +53670,7 @@ window.__ModuleLoader__.load({
       var backupBusy = backupBusyPair[0]
       var setBackupBusy = backupBusyPair[1]
       var backupFileRef = useRef(null)
+      var [backupPlan, setBackupPlan] = useState(null)
       var storageTickPair = useState(0)
       var storageTick = storageTickPair[0]
       var setStorageTick = storageTickPair[1]
@@ -53829,7 +54003,7 @@ window.__ModuleLoader__.load({
         })
       }
 
-      var settingsTabs = createSettingsTabs({ prefs: prefs, library: library, online: online, cache: cache, setCache: setCache, data: data, setData: setData, setResetStage: setResetStage, backupOpen: backupOpen, setBackupOpen: setBackupOpen, storageTick: storageTick, setStorageTick: setStorageTick, rootDraft: rootDraft, setRootDraft: setRootDraft, busy: busy, setBusy: setBusy, navForm: navForm, fnForm: fnForm, fnPair: fnPair, navOpen: navOpen, setNavOpen: setNavOpen, disclosures: disclosures, setDisclosures: setDisclosures, lyricOffsetOpen: lyricOffsetOpen, setLyricOffsetOpen: setLyricOffsetOpen, lyricOffsetDraft: lyricOffsetDraft, setLyricOffsetDraft: setLyricOffsetDraft, lyricFilterOpen: lyricFilterOpen, setLyricFilterOpen: setLyricFilterOpen, perfResult: perfResult, patchPrefs: patchPrefs, lyricFilterPresets: lyricFilterPresets, toggleLyricFilterPreset: toggleLyricFilterPreset, perfSummary: perfSummary, runPerfCheck: runPerfCheck, backupDialog: backupDialog })
+      var settingsTabs = createSettingsTabs({ loadConfig: loadConfig, prefs: prefs, library: library, online: online, cache: cache, setCache: setCache, data: data, setData: setData, setResetStage: setResetStage, backupOpen: backupOpen, setBackupOpen: setBackupOpen, storageTick: storageTick, setStorageTick: setStorageTick, rootDraft: rootDraft, setRootDraft: setRootDraft, busy: busy, setBusy: setBusy, navForm: navForm, fnForm: fnForm, fnPair: fnPair, navOpen: navOpen, setNavOpen: setNavOpen, disclosures: disclosures, setDisclosures: setDisclosures, lyricOffsetOpen: lyricOffsetOpen, setLyricOffsetOpen: setLyricOffsetOpen, lyricOffsetDraft: lyricOffsetDraft, setLyricOffsetDraft: setLyricOffsetDraft, lyricFilterOpen: lyricFilterOpen, setLyricFilterOpen: setLyricFilterOpen, perfResult: perfResult, patchPrefs: patchPrefs, lyricFilterPresets: lyricFilterPresets, toggleLyricFilterPreset: toggleLyricFilterPreset, perfSummary: perfSummary, runPerfCheck: runPerfCheck, backupDialog: backupDialog })
       var appearanceTab = settingsTabs.appearanceTab
       var lyricFormatOrder = settingsTabs.lyricFormatOrder
       var lyricFormatSummary = settingsTabs.lyricFormatSummary
@@ -54114,65 +54288,40 @@ window.__ModuleLoader__.load({
         if (backupFileRef.current && typeof backupFileRef.current.click === 'function') backupFileRef.current.click()
       }
 
-      function readBackupFile(event) {
+      async function readBackupFile(event) {
         var input = event && event.target
         var file = input && input.files && input.files[0]
-        if (!file) return
-        var reader = new FileReader()
-        reader.onload = function () {
-          try {
-            var parsed = JSON.parse(String(reader.result || ''))
-            if (!parsed || parsed.format !== 'dsh-music-panel.backup' || parsed.version !== 1) {
-              throw new Error(t('data.backupBadFile'))
-            }
-            var host = parsed.host && typeof parsed.host === 'object' ? parsed.host : {}
-            var patch = {}
-            if (Array.isArray(host.roots)) patch.roots = host.roots
-            if (Array.isArray(host.hiddenRoots)) patch.hiddenRoots = host.hiddenRoots
-            if (Array.isArray(host.hiddenTracks)) patch.hiddenTracks = host.hiddenTracks
-            if (host.depth !== undefined) patch.depth = host.depth
-            if (Array.isArray(host.extensions)) patch.extensions = host.extensions
-            if (typeof host.cacheDir === 'string') patch.cacheDir = host.cacheDir
-            if (typeof host.watchFolders === 'boolean') patch.watchFolders = host.watchFolders
-            // A backup from another computer names folders and a cache directory that may not
-            // exist here: drop the missing folders and retry without the cache path rather than
-            // failing the whole restore.
-            patch.allowMissingRoots = true
-            setBackupBusy(true)
-            function restoreHost() {
-              return saveHostConfig(patch).then(function (body) {
-                if (body || patch.cacheDir === undefined) return body
-                delete patch.cacheDir
-                return saveHostConfig(patch)
-              })
-            }
-            restoreHost().then(async function (body) {
-              if (!body) return
-              var source = parsed.prefs && typeof parsed.prefs === 'object' ? parsed.prefs : {}
-              var allowed = typeof prefKeys === 'function' ? prefKeys() : []
-              var prefsPatch = {}
-              allowed.forEach(function (key) {
-                if (source[key] !== undefined) prefsPatch[key] = source[key]
-              })
-              if (Object.keys(prefsPatch).length > 0) {
-                await mpRestoreImagePrefs(prefsPatch)
-              }
-              setBackupOpen(false)
-              var skipped = Array.isArray(body.skippedRoots) ? body.skippedRoots.length : 0
-              showToast(skipped > 0 ? t('data.backupImportedSkipped', { n: skipped }) : t('data.backupImported'))
-              void loadLibrary(true)
-            }).catch(mpImageFailure).finally(function () { setBackupBusy(false) })
-          } catch (error) {
-            setBackupBusy(false)
-            showToast(errorText(error))
+        if (!file || backupBusy) return
+        input.value = ''
+        setBackupBusy(true)
+        try {
+          setBackupPlan(await mpPlanSettingsImport(JSON.parse(await file.text())))
+        } catch (error) {
+          showToast(error instanceof SyntaxError ? t('data.backupBadFile') : errorText(error))
+        } finally { setBackupBusy(false) }
+      }
+
+      function closeBackup() {
+        if (backupBusy) return
+        setBackupOpen(false)
+        setBackupPlan(null)
+      }
+
+      async function applyBackup() {
+        if (backupBusy || !backupPlan) return
+        setBackupBusy(true)
+        try {
+          var changedHost = await mpApplySettingsImport(backupPlan)
+          if (changedHost) {
+            await loadConfig()
+            void loadLibrary(true)
           }
-        }
-        reader.onerror = function () {
-          setBackupBusy(false)
-          showToast(t('data.backupBadFile'))
-        }
-        reader.readAsText(file)
-        if (input) input.value = ''
+          closeBackup()
+          showToast(t('data.backupImported'))
+        } catch (error) {
+          await loadConfig()
+          showToast(errorText(error))
+        } finally { setBackupBusy(false) }
       }
 
       function backupDialog() {
@@ -54182,26 +54331,17 @@ window.__ModuleLoader__.load({
           {
             key: 'backup',
             title: t('data.backupTitle'),
-            small: true,
-            onClose: function () {
-              if (!backupBusy) setBackupOpen(false)
-            },
+            small: !backupPlan,
+            onClose: closeBackup,
             footer: [
-              h(
-                Button,
-                {
-                  key: 'close',
-                  variant: 'ghost',
-                  disabled: backupBusy,
-                  onClick: function () {
-                    setBackupOpen(false)
-                  },
-                },
-                t('v2.close'),
-              ),
+              h(Button, { key: 'close', variant: 'ghost', disabled: backupBusy, onClick: closeBackup }, t('v2.close')),
+              backupPlan ? h(Button, {
+                key: 'apply', variant: 'primary', onClick: applyBackup,
+                disabled: backupBusy || !backupPlan.groups.some(function (group) { return group.selected }),
+              }, t('data.importApply')) : null,
             ],
           },
-          h(
+          backupPlan ? h(BackupPreview, { plan: backupPlan, onChange: setBackupPlan, busy: backupBusy }) : h(
             'div',
             { className: 'mp-kit-body' },
             h('p', { className: 'mp-set-desc' }, t('data.backupHint')),
@@ -70520,6 +70660,7 @@ window.__ModuleLoader__.load({
           foliaPendoloLines: typeof foliaPendoloLines === 'function' ? foliaPendoloLines : null,
           foliaAudioBands: typeof foliaAudioBands === 'function' ? foliaAudioBands : null,
           // Local theme generation (folia-local-theme.js): pure build + store.
+          P3OnlineArtistPage,
           mpChangeImages, mpBackupImagePrefs, mpRestoreImagePrefs, mpClearImages, mpImageBytes,
           mpClearVisualThemes, mpEnsureLocalTheme,
           mpBuildLocalTheme: typeof mpBuildLocalTheme === 'function' ? mpBuildLocalTheme : null,

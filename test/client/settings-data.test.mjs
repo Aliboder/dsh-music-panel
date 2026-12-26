@@ -30,7 +30,7 @@ test('舞台图片参与分类清理、导入导出和全量清空，主题缓�
   assert.match(source, /mpClearImages\(true\)/)
   assert.match(source, /mpClearVisualThemes\(\)/)
   assert.match(source, /mpBackupImagePrefs\(\)/)
-  assert.match(source, /mpRestoreImagePrefs\(prefsPatch\)/)
+  assert.match(source, /mpRestoreImagePrefs\(prefsPatch, prepared\)/)
   assert.match(assets, /indexedDB.deleteDatabase\(MP_IMAGE_DB\)/)
   assert.match(assets, /URL.revokeObjectURL/)
   for (const slot of ['monetBackgroundImage', 'monetPortraitImage', 'cappellaCustomAvatarImages', 'cappellaCustomEmojiImages', 'temperaLayerImageAssets']) {
@@ -191,4 +191,72 @@ test('settings pages share page heads, grouped cards and disclosures', () => {
   for (const nav of ['settings.navDisplay', 'settings.navContent', 'settings.navAbout']) {
     assert.ok(source.includes(nav), 'navigation group ' + nav)
   }
+})
+
+function backupContext() {
+  const requests = []
+  const prefs = { volume: 0.5, lyricFontStyle: 'old', monetPortraitImage: null, sortDir: 'asc' }
+  const context = {
+    API: 'music/', t: key => key, errorText: String, requests,
+    readPrefs: () => ({ ...prefs }), prefKeys: () => Object.keys(prefs),
+    prefDefaultOf: key => prefs[key], normalizeTuningPrefs() {},
+    savePrefs: (patch, strict) => { assert.equal(strict, true); Object.assign(prefs, patch) },
+    postJson: async (url, payload) => {
+      assert.equal(url, 'music/config')
+      requests.push(JSON.parse(JSON.stringify(payload)))
+      if (payload.previewImport) return { preview: { changes: { depth: 5 }, previous: { depth: 4 }, skipped: ['gone'] } }
+      return { ok: true }
+    },
+    prefs,
+  }
+  for (const file of ['stores/visual-assets.js', 'components/ui/settings/backup.js']) {
+    runInNewContext(readFileSync(join(root, 'src/client', file), 'utf8'), context)
+  }
+  return context
+}
+
+function backupInput(prefs) {
+  return { format: 'dsh-music-panel.backup', version: 1, host: { depth: 5, roots: ['gone'], credentials: 'ignored' }, prefs }
+}
+
+test('导入按组预览差异，跳过未知键和错误类型，取消的组与原目录都不写入', async () => {
+  const c = backupContext()
+  await assert.rejects(c.mpPlanSettingsImport({ version: 2 }), /backupBadFile/)
+  const plan = await c.mpPlanSettingsImport(backupInput({ volume: 0.8, sortDir: 'asc', foo: true, lyricFontStyle: 1 }))
+  assert.deepEqual(Array.from(plan.groups, g => g.id), ['playback', 'folders'])
+  assert.equal(plan.groups[1].selected, false)
+  assert.equal(plan.skipped, 3)
+  assert.equal(c.prefs.volume, 0.5)
+  assert.deepEqual(c.requests, [{ previewImport: { depth: 5, roots: ['gone'] } }])
+  assert.equal(await c.mpApplySettingsImport(plan), false)
+  assert.equal(c.requests.length, 1)
+  assert.equal(c.prefs.volume, 0.8)
+  assert.equal(c.prefs.lyricFontStyle, 'old')
+  assert.equal(c.prefs.foo, undefined)
+})
+
+test('损坏图片在提交前被拒绝，取消该组仍可导入目录和播放选项', async () => {
+  const c = backupContext()
+  const plan = await c.mpPlanSettingsImport(backupInput({ volume: 0.8, monetPortraitImage: { url: 'broken' } }))
+  plan.groups.forEach(g => { g.selected = true })
+  await assert.rejects(c.mpApplySettingsImport(plan), /backupBadFile/)
+  assert.equal(c.prefs.volume, 0.5)
+  assert.equal(c.requests.length, 1)
+  plan.groups.find(g => g.id === 'stage').selected = false
+  assert.equal(await c.mpApplySettingsImport(plan), true)
+  assert.deepEqual(c.requests[1], { depth: 5, importExpected: { depth: 4 } })
+  assert.equal(c.prefs.volume, 0.8)
+})
+
+test('本机写入失败按预览快照回滚 Host，回滚冲突明确提示', async () => {
+  const c = backupContext()
+  const plan = await c.mpPlanSettingsImport(backupInput({ volume: 0.8 }))
+  plan.groups.forEach(g => { g.selected = true })
+  c.savePrefs = () => { throw Error('quota') }
+  await assert.rejects(c.mpApplySettingsImport(plan), /quota/)
+  assert.deepEqual(c.requests[2], { depth: 4, importExpected: { depth: 5 } })
+  const post = c.postJson
+  c.postJson = (url, body) => { if (body.depth === 4) throw Error('conflict'); return post(url, body) }
+  await assert.rejects(c.mpApplySettingsImport(plan), /backupRollbackFailed/)
+  assert.equal(c.prefs.volume, 0.5)
 })

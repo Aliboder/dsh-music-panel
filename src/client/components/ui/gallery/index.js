@@ -28,6 +28,10 @@ function ComponentGallery(props) {
   var selectValue = selectPair[0]
   var setSelectValue = selectPair[1]
 
+  var [previewPlan, setPreviewPlan] = useState({ skipped: 1, groups: [
+    { id: 'playback', selected: true, changes: [{ key: 'volume' }] },
+    { id: 'folders', selected: false, changes: [{ key: 'depth' }] },
+  ] })
   var [qualityPrefs, setQualityPrefs] = useState({})
   var [motionPrefs, setMotionPrefs] = useState({ composerLyrics: true })
   var [lxPlatform, setLxPlatform] = useState('wy')
@@ -83,6 +87,11 @@ function ComponentGallery(props) {
             h(Button, { variant: 'ghost' }, t('gallery.ghost')),
             h(Button, { variant: 'toolbar' }, t('gallery.toolbar')),
           ),
+          h(GalleryCase, {
+            title: t('p3.addHotQueue'), adapter: 'Button',
+            code: "h(Button, { variant: 'ghost', icon: 'list' }, t('p3.addHotQueue'))",
+          }, h(Button, { variant: 'ghost', icon: 'list' }, t('p3.addHotQueue')),
+          h(Button, { variant: 'ghost', icon: 'list', disabled: true }, t('p3.addHotQueue'))),
           h(GalleryCase, {
             title: t('library.organize'),
             adapter: 'Button',
@@ -202,6 +211,10 @@ function ComponentGallery(props) {
             onChange: setSelectValue,
           }),
         ),
+        h(GalleryCase, {
+            title: t('data.backupTitle'), adapter: 'BackupPreview',
+            code: "h(BackupPreview, { plan, onChange, busy })",
+          }, h(BackupPreview, { plan: previewPlan, onChange: setPreviewPlan, busy: false })),
         h(GalleryCase, {
             title: t('gallery.caseSwitch'),
             adapter: 'Switch',

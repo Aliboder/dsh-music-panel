@@ -27,6 +27,7 @@ function createCacheTab(deps) {
   var busy = deps.busy
   var setBusy = deps.setBusy
   var backupDialog = deps.backupDialog
+  var setBackupOpen = deps.setBackupOpen
 
   /** localStorage 里这些键占的字节（UTF-16 每字符 2 字节）；私有模式读不到就算 0。 */
   function storageBytes(keys) {

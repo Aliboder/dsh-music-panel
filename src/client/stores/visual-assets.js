@@ -136,7 +136,7 @@ async function mpCommitImages(patch, files) {
   mpReleaseImageUrls(keep)
   if (obsolete.length) await mpImageTransaction('readwrite', function (store) {
     obsolete.forEach(function (id) { store.delete(id) })
-  })
+  }).catch(mpImageFailure) // 引用已提交，清理旧图失败不能误触发配置回滚。
 }
 
 function mpImageFailure(error) {
@@ -189,9 +189,9 @@ async function mpPrepareImageImport(patch, migration) {
   return files
 }
 
-function mpRestoreImagePrefs(patch) {
+function mpRestoreImagePrefs(patch, prepared) {
   return mpQueueImages(async function () {
-    var files = await mpPrepareImageImport(patch, false)
+    var files = prepared || await mpPrepareImageImport(patch, false)
     var merged = Object.assign({}, readPrefs(), patch)
     normalizeTuningPrefs(merged)
     Object.keys(patch).forEach(function (key) { patch[key] = merged[key] })

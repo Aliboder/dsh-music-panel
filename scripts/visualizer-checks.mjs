@@ -118,3 +118,54 @@ export async function checkSwitches(page, errors) {
   assert.ok(heaps.at(-1) < Math.max(heaps[0], heaps[1]) + 40, '多轮卸载后 JS 堆异常增长')
   await cdp.detach()
 }
+
+/** 用编译后的页面检查备份入口和批量入队，全程只用本地模拟数据。 */
+export async function checkPanelControls(page) {
+  await page.evaluate(() => {
+    controlRoot.render(React.createElement(panel.SettingsSheet, { open: true, initialTab: 'cache', onClose() {} }))
+  })
+  const button = name => page.getByRole('button', { name, exact: true })
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme })
+    await page.evaluate(s => { document.documentElement.style.colorScheme = s }, colorScheme)
+    await button('管理').press('Enter')
+    const volume = colorScheme === 'light' ? 0.34 : 0.77
+    const backup = { format: 'dsh-music-panel.backup', version: 1, prefs: { volume, unknownSetting: 1 }, host: { depth: 4 } }
+    const gate = Promise.withResolvers()
+    await page.route('**/music/config', async route => {
+      if (route.request().method() !== 'POST') return route.fallback()
+      await gate.promise
+      await route.fulfill({ json: { ok: true, preview: { changes: {}, skipped: [] } } })
+    })
+    await page.locator('input[type=file][accept*="json"]').last().setInputFiles({
+      name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)),
+    })
+    try { assert.equal(await button('导入备份').isDisabled(), true) }
+    finally { gate.resolve() }
+    const select = page.getByRole('switch', { name: '播放与音频' })
+    await select.press('Space')
+    assert.equal(await button('导入所选项').isDisabled(), true)
+    await select.press('Space')
+    await button('导入所选项').press('Enter')
+    await page.waitForFunction(v => JSON.parse(localStorage.getItem('music.prefs.v2')).volume === v, volume)
+    await page.unroute('**/music/config')
+    console.log('导入入口、加载、禁用和键盘操作通过', colorScheme)
+  }
+  await page.evaluate(() => {
+    const list = [{ id: 1 }, { id: 2, resourceState: false }, { id: 3 }]
+      .map(song => ({ name: 'Sample' + song.id, provider: 'netease', artist: 'Artist', ...song }))
+    controlRoot.render(React.createElement(panel.P3OnlineArtistPage, {
+      route: { source: 'netease', param: 'netease:Artist' },
+      online: { artistSongs: list, artistName: 'Artist', artistPhase: 'ready' },
+      favoriteSet: new Set(),
+    }))
+  })
+  await button('热门歌曲加入队列').press('Enter')
+  await button('热门歌曲加入队列').press('Enter')
+  const state = await page.evaluate(() => {
+    const snapshot = panel.player.getSnapshot()
+    return [snapshot.queue.map(item => item.onlineId), snapshot.playing]
+  })
+  assert.deepEqual(state, [[1, 3], false])
+  console.log('热门歌曲批量入队、去重和跳过不可用曲目通过')
+}
