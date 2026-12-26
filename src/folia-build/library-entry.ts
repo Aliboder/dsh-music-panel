@@ -39,3 +39,4 @@ export { loadAllNavidromeAlbums, NAVIDROME_RECENT_ALBUM_LIMIT } from '../../foli
 export { acceptsAutomaticMetadataCandidate } from '../../folia/src/services/onlineMetadataSearchService'
 export { createLocalMetadataCoverLane } from '../../folia/src/services/localMetadataCoverLane'
 export { localCollectionCoverKey, resolveLocalCollectionCover, resolveLocalCollectionPosterFolder, buildCoverPicks } from '../../folia/src/library/core/collection/cover/localCollectionCover'
+export { buildSettingsSearchEntries, searchSettings } from '../../folia/src/components/modal/settings/navigation/settingsNavSearch'

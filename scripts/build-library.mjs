@@ -11,6 +11,12 @@ const result = await build({
   plugins: [{
     name: 'unused-desktop-imports',
     setup(build) {
+      // 设置检索保留 Folia 的分组、可见性和排序，只把桌面命令表换成音乐插件的设置别名。
+      build.onResolve({ filter: /\/command-palette\/commandRegistry$/ }, ({ importer }) => {
+        if (importer.endsWith('settingsNavSearch.ts')) {
+          return { path: fileURLToPath(new URL('../src/folia-adapters/components/command-palette/commandRegistry.ts', import.meta.url)) }
+        }
+      })
       // 只保留上游批量匹配的严格验收，评分在 Host 已完成，避免把桌面数据库和词典打进页面。
       build.onLoad({ filter: /onlineMetadataSearchService\.ts$/ }, async ({ path }) => {
         const source = await readFile(path, 'utf8')

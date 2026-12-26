@@ -266,3 +266,23 @@ test('播客断点可单独清理，并进入缓存详情和插件全量清理',
   assert.equal(source.match(/clearStorageKeys\(episodeKeys\)/g).length, 2)
   assert.match(source, /'music\.'/)
 })
+
+test('Folia 设置搜索按标题、分组与插件别名定位，过滤本机不可用的项', () => {
+  const library = readFileSync(join(root, 'src/client/components/library/tools.bundle.js'), 'utf8')
+  const tools = runInNewContext(library + '\ncreateLibraryTools()')
+  const group = { id: 'settings.performance', titleKey: 'performance' }
+  const entries = tools.buildSettingsSearchEntries(
+    [{ label: '显示与播放', items: [{ id: 'appearance', label: '外观与布局' }] }],
+    { appearance: [
+      { id: 'settings.visualizerFrameRate', labelKey: 'frame', group },
+      { id: 'hidden', labelKey: 'absent', group, available: () => false },
+    ] },
+    key => ({ performance: '性能', frame: '帧率上限' }[key]), { isElectron: true },
+  )
+  assert.equal(entries.length, 3)
+  const search = q => tools.searchSettings(entries, q, 'zh')
+  assert.equal(search(' FPS ')[0].targetId, 'settings.visualizerFrameRate')
+  assert.equal(search('性能')[0].targetId, 'settings.performance')
+  assert.equal(search('帧率')[0].path, '外观与布局 › 性能')
+  assert.equal(search('   ').length, 0)
+})
